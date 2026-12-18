@@ -190,6 +190,7 @@ extern void *__cpReg;
 typedef union { u8 u8; u16 u16; u32 u32; } GXWGPipe;
 extern volatile GXWGPipe GXWGFifo : 0xCC008000;
 void fn_8011DBD4(void *, void *);
+void fn_8011E094();
 void fn_8011DC3C(void *, void *);
 s32 fn_8010060C();
 s32 fn_80100818(s32);
@@ -3467,21 +3468,20 @@ s32 fn_80104868(u32 arg0, s32 arg1, u32 arg2, s32 arg3) {
     extern s32 lbl_801FFA60;
     extern s32 lbl_801FFA68;
     extern u8 lbl_801D0CB0[];
-    extern void fn_800F6D70(s32 *);
+    extern void fn_800F6D70(s32 *, u32);
     extern void fn_801040B8(void);
-    extern void fn_800F6FCC(void *, u64, void *);
-    u32 t;
-    u32 *p;
+    extern void fn_800F6FCC(void *, s32, s32, void *);
+    u32 *p = (u32 *)0xCC006000;
+    s32 t;
     lbl_801FFA68 = arg3;
-    p = (u32 *)0xCC006000;
     lbl_801FFA60 = 0;
     p[2] = arg0 | 0xE1000000;
     p[3] = arg2 >> 2;
     p[4] = arg1;
     p[7] = 1;
     t = (*(u32 *)0x800000F8 >> 2) * 10;
-    fn_800F6D70((s32 *)lbl_801D0CB0);
-    fn_800F6FCC(lbl_801D0CB0, t, fn_801040B8);
+    fn_800F6D70((s32 *)lbl_801D0CB0, 0x80000000);
+    fn_800F6FCC(lbl_801D0CB0, 0, t, fn_801040B8);
     return 1;
 }
 
@@ -3856,11 +3856,12 @@ void fn_80106418(u32 arg0) {
         return;
     }
     if (arg0 & 1) {
-        lbl_801FFAFC = var_r4 = 0;
+        var_r4 = 0;
+        lbl_801FFAFC = var_r4;
         if (lbl_801FFAE8 != 0U) {
-            lbl_801FFAF0 = 0;
+            lbl_801FFAF0 = var_r4;
             temp_r31 = lbl_801FFAC8;
-            lbl_801FFAE8 = 0U;
+            lbl_801FFAE8 = var_r4;
             lbl_801FFAC8 = lbl_801D0DA0;
             M2C_FIELD(temp_r31, s32 *, 0xC) = 0xA;
             if (M2C_FIELD(temp_r31, void (**)(s32, void *), 0x28) != NULL) {
@@ -3895,22 +3896,22 @@ void fn_80106558(void) {
     case 13:
     case 15: {
         void *old;
-        void (*cb)(s32);
         fn_80107F74();
         old = lbl_801FFAC8;
         lbl_801FFAC8 = buf + 0x80;
-        cb = M2C_FIELD(old, void (**)(s32), 0x28);
-        if (cb != 0) {
-            cb(-4);
+        if (M2C_FIELD(old, void (**)(s32), 0x28) != 0) {
+            M2C_FIELD(old, void (**)(s32), 0x28)(-4);
         }
         fn_801067D0();
         break;
     }
-    default:
+    default: {
+        u32 t = *(u32 *)0x800000F8 / 4;
         fn_801078E0();
         fn_800F6D70((s32 *)(buf + 0xB0));
-        fn_800F6FCC(buf + 0xB0, 0x10624DD3, 0, ((*(u32 *)0x800000F8 / 4) / 1000) * 0x47E, &fn_80106514);
+        fn_800F6FCC(buf + 0xB0, 0x10624DD3, 0, (t / 1000) * 0x47E, &fn_80106514);
         break;
+    }
     }
 }
 
@@ -5304,7 +5305,7 @@ void fn_8011CA70(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4) {
 
 void fn_8011CB10(s32 arg0, u8 arg1, s32 arg2, s32 arg3, u8 arg4) {
     u32 v = (arg0 << 16);
-    v = (v & 0xFFFF0000) | (u16)(((arg4 << 8) & 0xFF00) | arg1);
+    v = (v & 0xFFFF0000) | (((arg4 << 8) & 0xFF00) | arg1);
     v = (v & 0xFFC7FFFF) | (arg3 << 19);
     v = (v & 0xFF3FFFFF) | (arg2 << 22);
     *(u8 *)0xCC008000 = 0x61;
