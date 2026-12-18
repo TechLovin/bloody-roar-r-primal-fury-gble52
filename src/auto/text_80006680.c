@@ -489,6 +489,18 @@ void fn_8001B524(char *arg0) {
     }
 }
 
+void fn_8001B55C(char *arg0) {
+    if (arg0 != 0) {
+        fn_80149E88(*(void **)(arg0 + 0x30), fn_8001B4D4, 0);
+    }
+}
+
+void fn_8001B594(char *arg0, int arg1) {
+    if (arg0 != 0) {
+        fn_80149E88(*(void **)(*(char **)(arg0 + 0x38) + arg1 * 0xB4 + 0xA8), fn_8001B484, 0);
+    }
+}
+
 void fn_8001C268(void *arg0, s32 arg1) {
     M2C_FIELD(arg0, s32 *, 0x28C) = (s32) (arg1 << 8);
 }
@@ -1823,11 +1835,7 @@ s32 fn_800C4304(s32 a, s32 b, s32 c, s32 d) {
             ret = 0x46;
             break;
         case -14:
-            ret = 0x1A;
-            break;
         case -128:
-            ret = 0x1A;
-            break;
         default:
             ret = 0x1A;
             break;
