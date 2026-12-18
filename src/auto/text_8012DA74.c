@@ -13,18 +13,16 @@ typedef struct Obj8012DA74 {
 void fn_8012DA74(s32 arg0) {
     u32 fn_80136468(s32);
     void fn_801366CC(s32);
-    void fn_8012D578(void *);
-    extern char *lbl_801FFCE8;
-    s32 off;
+    void fn_8012D578(Obj8012DA74 *);
+    extern Obj8012DA74 *lbl_801FFCE8;
 
     if ((u32) (arg0 + 0x10000) != 0xFFFF) {
         if (fn_80136468(arg0) != 0U) {
             fn_801366CC(arg0);
         }
-        off = arg0 * 0x408;
-        *(s32 *) (lbl_801FFCE8 + off + 0xF4) = arg0;
-        fn_8012D578(lbl_801FFCE8 + off);
-        *(s8 *) (lbl_801FFCE8 + off + 0x11C) = 0;
+        lbl_801FFCE8[arg0].unkF4 = arg0;
+        fn_8012D578(&lbl_801FFCE8[arg0]);
+        lbl_801FFCE8[arg0].unk11C = 0;
     }
 }
 
