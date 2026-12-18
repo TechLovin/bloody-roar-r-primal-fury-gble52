@@ -7218,10 +7218,8 @@ void fn_8016C370(int argi) {
     if (old != NULL) {
         if (old != NULL) {
             u16 *r = &old->refs;
-            int z;
-            if (*r == 0xFFFF) {
-                z = 1;
-            } else {
+            int z = (*r == 0xFFFF);
+            if (!z) {
                 z = (*r)-- == 0;
             }
             if (z != 0 && old != NULL) {
@@ -7231,7 +7229,7 @@ void fn_8016C370(int argi) {
             }
         }
     }
-    if (arg != NULL && lbl_80200070 != 0) {
+    if (arg != NULL && (u32)lbl_80200070 != 0) {
         u16 *r = &((RefObj *)lbl_80200070)->refs;
         (*r)++;
         if (*r == 0xFFFF) {
@@ -7762,21 +7760,3 @@ void fn_80177E5C(s32 arg0, s32 arg1, s32 arg2, s32 arg3) {
     M2C_UNK fn_80177E80(s32, s32, s32, s32, s32);
     fn_80177E80(arg0, arg1, arg2, arg3, arg2);
 }
-typedef struct N80165 {
-    u8 pad0[2];
-    u16 h2;
-    u16 pad4;
-    u16 h6;
-    s32 w8;
-    f32 fC;
-    f32 f10;
-    f32 f14;
-    f32 f18;
-    f32 f1C;
-    u8 pad20[0xC];
-    f32 f2C;
-    u8 pad30[0xC];
-    u8 data3C[1];
-} N80165;
-
-typedef struct N80165B { u8 pad0[0x16]; u16 h16; } N80165B;
