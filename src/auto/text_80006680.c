@@ -3,6 +3,16 @@
 
 typedef struct V3 { f32 x, y, z; } V3;
 typedef struct { u8 pad[0x34]; u32 length; u8 pad2[0]; } FileInfoTmp;
+typedef struct {
+    s16 unk0;
+    s16 unk2;
+    s16 unk4;
+    s32 *unk8;
+    s32 unkC;
+    s32 unk10;
+    s32 unk14;
+} Unk801AA3A8;
+extern Unk801AA3A8 lbl_801AA3A8;
 extern s32 lbl_801FF4A4;
 static inline void vlsub3(f32 *r, f32 *a, f32 *b) {
     s32 i;
