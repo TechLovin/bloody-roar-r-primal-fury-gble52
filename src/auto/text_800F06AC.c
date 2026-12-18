@@ -3420,6 +3420,25 @@ void fn_80103D00(void) {
     OSInitAlarm();
 }
 
+void fn_801040B8(s32 arg0, void *arg1) {
+    extern void (*lbl_801FFA68)(s32);
+    extern void __OSMaskInterrupts(u32);
+    extern void OSClearContext(void *);
+    extern void OSSetCurrentContext(void *);
+    u8 ctx[0x2C8];
+    void (*f)(s32);
+    __OSMaskInterrupts(0x400);
+    OSClearContext(ctx);
+    OSSetCurrentContext(ctx);
+    f = lbl_801FFA68;
+    lbl_801FFA68 = 0;
+    if (f != 0) {
+        f(0x10);
+    }
+    OSClearContext(ctx);
+    OSSetCurrentContext(arg1);
+}
+
 extern s32 fn_80104550(u32, s32);
 void fn_80104238(s32 arg0, s32 arg1, u32 arg2, s32 arg3) {
     extern s32 lbl_801D0C48[];
