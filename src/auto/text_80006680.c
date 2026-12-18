@@ -4176,6 +4176,12 @@ s32 fn_800E8E4C(u8 *arg0, u32 arg1) {
     return 0;
 }
 
+void fn_800E9718(void) {
+    extern char lbl_801CC700[];
+    void fn_800FA78C(char *, s32, s32);
+    fn_800FA78C(lbl_801CC700, 1, 0);
+}
+
 void fn_800EB07C(void) {
     M2C_UNK fn_800E9CDC();
     M2C_UNK fn_800EB8EC();
