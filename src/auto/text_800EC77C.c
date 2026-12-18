@@ -33,6 +33,8 @@ s32 fn_800FF9FC(s32);
 s32 fn_800FFA74(s32, s32);
 s32 fn_800FFA6C(u8 *, s32);
 f32 fabsf(f32);
+f32 fn_800F0134(f32);
+void fn_800F0114(f32);
 
 static inline s32 __init_check(void) {
     s32 r = 0;
