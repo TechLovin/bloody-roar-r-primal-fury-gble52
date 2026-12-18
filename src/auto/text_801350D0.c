@@ -18,3 +18,12 @@ u8 fn_80135230(u8 arg0, u8 arg1) {
     return lbl_801F09C8[arg0];
 }
 
+extern u8 lbl_801F6E88[][16];
+extern u8 lbl_801F6F08[];
+u8 fn_801352B8(u8 arg0, u8 arg1) {
+    if (arg1 != 0xFF) {
+        return lbl_801F6E88[arg1][arg0];
+    }
+    return lbl_801F6F08[arg0];
+}
+
