@@ -207,6 +207,53 @@ void fn_80101438(void) {
     SISetSamplingRate(SamplingRate_801FFA00);
 }
 
+extern s32 lbl_801FFA18;
+extern u32 lbl_801FFA08;
+extern u8 lbl_801FFA10;
+extern u8 lbl_801A0948[];
+s32 OSDisableInterrupts(void);
+void OSRestoreInterrupts(s32);
+void fn_800FD2CC(void *);
+#pragma scheduling off
+s32 fn_80101684(s32 arg0) {
+    s32 old;
+    s32 en;
+    old = lbl_801FFA18;
+    en = OSDisableInterrupts();
+    lbl_801FFA18 = arg0;
+    OSRestoreInterrupts(en);
+    return old;
+}
+#pragma scheduling reset
+u8 *fn_8010170C(u32 arg0) {
+    u8 *p = lbl_801A0948;
+    switch (arg0) {
+    case 0: return p;
+    case 1: return p + 0x26;
+    case 4: return p + 0x4C;
+    case 5: return p + 0x72;
+    case 20: return p;
+    case 21: return p + 0x26;
+    case 8: return p + 0x98;
+    case 9: return p + 0xBE;
+    case 2: return p + 0xE4;
+    case 3: return p + 0x10A;
+    case 16: return p + 0x4C;
+    case 17: return p + 0x72;
+    }
+    return 0;
+}
+
+#pragma peephole off
+void fn_80101E0C(void) {
+    s32 en = OSDisableInterrupts();
+    u32 old = lbl_801FFA08;
+    do {
+        fn_800FD2CC(&lbl_801FFA10);
+    } while (old == lbl_801FFA08);
+    OSRestoreInterrupts(en);
+}
+#pragma peephole reset
 s32 __DBIsExceptionMarked(u8 arg0) {
     extern void *__DBInterface;
     return M2C_FIELD(__DBInterface, s32 *, 4) & (1 << arg0);
