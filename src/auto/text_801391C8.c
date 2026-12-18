@@ -232,6 +232,13 @@ f32 fn_80155AD8(void) {
     return lbl_80201D4C;
 }
 
+s32 fn_80157338(void *arg0) {
+    if (arg0 != NULL) {
+        return M2C_FIELD(arg0, s32 *, 8);
+    }
+    return 0;
+}
+
 s32 fn_8015AF64(void) {
     return 0;
 }
