@@ -857,6 +857,18 @@ void fn_80153BBC(s32 arg0) {
     }
 }
 
+void *fn_80153BEC(void) {
+    void *fn_80154220(void *);
+    extern char lbl_801FB34C[];
+    extern M2C_UNK lbl_801FF230;
+    extern M2C_UNK lbl_801FF23C;
+    void *p = fn_80154220(lbl_801FB34C);
+    if (p == NULL) {
+        fn_801615F4(&lbl_801FF230, 0x344, &lbl_801FF23C);
+    }
+    return p;
+}
+
 void *fn_80153C68(void) {
     extern char lbl_801FB320[];
     return lbl_801FB320;
