@@ -4002,6 +4002,18 @@ void fn_80024620(s32 a) {
     }
 }
 
+void fn_800247D8(s32 arg0) {
+    u8 *g = (u8 *)&lbl_801AAFF8;
+    u8 *p = g;
+    s32 i;
+    for (i = 0; i < *(s32 *)(g + 0x54); i++) {
+        if (*(u16 *)(p + 0xA4) & 1) {
+            fn_8003C55C(p + 0xA4, arg0);
+        }
+        p += 0x170;
+    }
+}
+
 s32 fn_80024858(void) {
     s32 *g = (s32 *)&lbl_801AAFF8;
     if (g[3] == 0) {
