@@ -6009,12 +6009,11 @@ s32 fn_800BDA5C(s32 arg0) {
 s32 fn_800BDB24(s32 arg0);
 s32 fn_800BDA80(s32 arg0) {
     if (fn_800BDA5C(arg0) != 0) {
-        s32 t = fn_800BDB24(arg0);
-        if (t < 0x19) {
-            if (t < 0x17) {
-            } else {
-                fn_800BDFE8(arg0);
-            }
+        switch (fn_800BDB24(arg0)) {
+        case 0x17:
+        case 0x18:
+            fn_800BDFE8(arg0);
+            break;
         }
         return 1;
     }
