@@ -240,6 +240,7 @@ s32 fn_801016C8(s32 arg0) {
 
 #pragma scheduling reset
 
+#pragma scheduling off
 u8 *fn_8010170C(u32 arg0) {
     switch (arg0) {
     case 0: return lbl_801A0948;
