@@ -3224,6 +3224,15 @@ void fn_80155E24(void) {
     fn_801543A0(lbl_801FB3D0, 0xC, 4);
 }
 
+extern char lbl_801FB3FC[];
+extern char lbl_801FF288[];
+extern char lbl_801FF290[];
+extern char lbl_801FF258[];
+extern char lbl_801A6D68[];
+void fn_80155E54(void) {
+    memset(lbl_801FB3FC, 0, 0x194);
+}
+
 void fn_801562C0(void *arg0) {
     M2C_UNK fn_801545D4(s32);
     if (arg0 != NULL) {
