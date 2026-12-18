@@ -44,6 +44,25 @@ u8 fn_8013D03C(s32 arg0) {
     return var_r3;
 }
 
+u8 fn_8013D108(s32 arg0) {
+    u8 fn_8011D468();
+    extern u8 lbl_801FFE9D;
+    u8 var_r31;
+    u8 var_r3;
+
+    if (arg0 != 0) {
+        var_r31 = 1;
+    } else {
+        var_r31 = 0;
+    }
+    var_r3 = var_r31;
+    if ((u8) lbl_801FFE9D != var_r31) {
+        var_r3 = fn_8011D468();
+        lbl_801FFE9D = var_r31;
+    }
+    return var_r3;
+}
+
 void fn_8013D1B0(void) {
     extern s8 lbl_801FFE58;
     extern s8 lbl_801FFE60;
