@@ -54,6 +54,32 @@ s32 fn_8013C4D4(void) {
     return temp_r3;
 }
 
+void fn_8013C608(void) {
+    fn_8015AEB4(0, 0x18);
+}
+
+void fn_8013C62C(void *self) {
+    char *p = self;
+    int i;
+    void *v;
+    fn_8013F8EC(*(void **)(p + 0x64));
+    if (*(void **)(p + 0x5C) != 0) {
+        fn_8015AEB4(*(void **)(p + 0x5C), 0x10);
+    }
+    if (*(void **)(p + 0xA8) != 0) {
+        fn_8015AEB4(*(void **)(p + 0xA8), 0x20);
+    }
+    if (*(u32 *)(p + 0x6C) != 0) {
+        for (i = 0; (v = *(void **)(*(char **)(p + 0x6C) + i)) != 0; i += 4) {
+            if (v != 0) {
+                fn_8015AEB4(v, 0x10);
+            }
+        }
+        fn_80157B9C(*(void **)(p + 0x6C));
+    }
+    (*(void (**)(void *))(*(char **)(lbl_801A54C0 + 0x14) + 0x30))(self);
+}
+
 extern char lbl_801A54C0[];
 extern u32 lbl_801FFE50;
 extern u32 lbl_801FFE54;
