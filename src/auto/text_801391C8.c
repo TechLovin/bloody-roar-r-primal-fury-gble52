@@ -4,6 +4,33 @@
 extern void fn_801572BC(u8 *a, u8 *b);
 extern s32 fn_8013C4D4(void);
 extern s32 fn_8013C558(void);
+
+typedef struct QNode {
+    struct QNode *next;
+    s32 unk4;
+    u8 unk8;
+    u8 unk9;
+    u8 unkA;
+    u16 unkC;
+    u16 unkE;
+    s32 unk10;
+    s32 unk14;
+    s32 unk18;
+    s32 unk1C;
+} QNode;
+
+typedef struct QPool {
+    u16 max;
+    u16 pad;
+    QNode *free;
+} QPool;
+
+typedef struct QList {
+    u32 pad0;
+    u16 count;
+    u16 pad6;
+    QNode *head;
+} QList;
 extern void *memcpy(void *, const void *, u32);
 extern u8 lbl_801A7218[];
 extern u8 lbl_801FF32C;
@@ -3637,6 +3664,20 @@ void fn_801562C0(void *arg0) {
         fn_8013F5B0(M2C_FIELD(arg0, s32 *, 0x18), arg0, M2C_FIELD(M2C_FIELD(arg0, void **, 0), s32 *, 0x40));
         fn_801545D4(M2C_FIELD(arg0, s32 *, 0x1C));
     }
+}
+
+u32 fn_801553E8(s32);
+void fn_80155530(u32);
+void fn_801552C8(u32, s32);
+void fn_80156480(void *);
+s32 fn_80156308(void *arg0, void *arg1) {
+    fn_80156480((char *)arg1 + 4);
+    if (*(u32 *)((char *)arg0 + 0x1C) != 0) {
+        fn_80155530(*(u32 *)((char *)arg0 + 0x1C));
+    }
+    *(u32 *)((char *)arg0 + 0x1C) = fn_801553E8(*(s32 *)((char *)arg1 + 0x10));
+    fn_801552C8(*(u32 *)((char *)arg0 + 0x1C), *(s32 *)((char *)arg1 + 0x10));
+    return 0;
 }
 
 extern char lbl_801A6ED0[];
