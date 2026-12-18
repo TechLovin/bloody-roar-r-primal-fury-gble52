@@ -208,20 +208,19 @@ int TRKGetNextEvent(unsigned char *ev) {
 }
 
 s32 fn_800F1378(void *arg) {
-    TRKEvQ *q = (TRKEvQ *)lbl_801CDDF8;
     s32 ret = 0;
-    fn_800F3824(q);
-    if (q->count == 2) {
+    fn_800F3824(lbl_801CDDF8);
+    if (lbl_801CDDF8[1] == 2) {
         ret = 0x100;
     } else {
-        s32 idx = (q->first + q->count) % 2;
-        fn_800F1294(&q->ev[idx], arg);
-        q->ev[idx].b = q->next;
-        q->next++;
-        if (q->next < 0x100) {
-            q->next = 0x100;
+        s32 *ev = &lbl_801CDDF8[3 + ((lbl_801CDDF8[2] + lbl_801CDDF8[1]) % 2) * 3];
+        fn_800F1294(ev, arg);
+        ev[1] = lbl_801CDDF8[9];
+        lbl_801CDDF8[9]++;
+        if ((u32)lbl_801CDDF8[9] < 0x100) {
+            lbl_801CDDF8[9] = 0x100;
         }
-        q->count++;
+        lbl_801CDDF8[1]++;
     }
     fn_800F382C(lbl_801CDDF8);
     return ret;
@@ -238,10 +237,11 @@ void fn_800F1458(void *arg0, s8 arg1) {
     M2C_FIELD(arg0, s32 *, 8) = -1;
 }
 
+#pragma optimization_level 1
 void TRKDestructEvent(unsigned char *event) {
     fn_800F1798(*(s32 *)(event + 8));
 }
-
+#pragma optimization_level reset
 extern s32 TRKInitializeEndian(void);
 extern s32 TRKInitializeEventQueue(void);
 extern s32 TRKInitializeMessageBuffers(void);
@@ -299,17 +299,18 @@ void TRKNubWelcome(void) {
 }
 
 s32 TRKInitializeEndian(void) {
+    s32 ret = 0;
     union { u8 b[4]; u32 w; } u;
-    ((s32 *)&lbl_801CDE20)[0] = 1;
+    lbl_801CDE20[0] = 1;
     u.b[0] = 0x12; u.b[1] = 0x34; u.b[2] = 0x56; u.b[3] = 0x78;
     if (u.w == 0x12345678) {
-        ((s32 *)&lbl_801CDE20)[0] = 1;
+        lbl_801CDE20[0] = 1;
     } else if (u.w == 0x78563412) {
-        ((s32 *)&lbl_801CDE20)[0] = 0;
+        lbl_801CDE20[0] = 0;
     } else {
-        return 1;
+        ret = 1;
     }
-    return 0;
+    return ret;
 }
 
 #pragma peephole reset
@@ -330,15 +331,17 @@ void fn_800F1650(void *arg0, s32 arg1) {
 
 extern char lbl_801CDE28[];
 s32 TRKInitializeMessageBuffers(void) {
-    int i;
-    char *p = lbl_801CDE28;
-    for (i = 0; i < 3; i++) {
+    char *p;
+    int i = 0;
+    p = lbl_801CDE28 + i * 0x890;
+    do {
         fn_800F381C(p);
         fn_800F3824(p);
         fn_800F1650(p, 0);
         fn_800F382C(p);
+        i++;
         p += 0x890;
-    }
+    } while (i < 3);
     return 0;
 }
 
@@ -620,6 +623,16 @@ void TRKPostInterruptEvent(void) {
     fn_800F1458(evt, type);
     fn_800F1378(evt);
 }
+
+s32 fn_800F491C(s32 arg0) {
+    if (arg0 != 0) {
+        gTRKCPUState[0x1F8 / 4] |= 0x400;
+    } else {
+        gTRKCPUState[0x1F8 / 4] &= ~0x400;
+    }
+    return 0;
+}
+
 #pragma peephole reset
 s32 fn_800F5594(void) {
     return 0x54;
