@@ -9791,12 +9791,9 @@ void fn_800B764C(u8 *obj) {
 s32 fn_800B7768(f32 *a, f32 *b, f32 f) {
     extern f32 lbl_802011F8;
     extern f32 lbl_80201200;
-    f32 z;
     *a -= f;
-    z = lbl_802011F8;
-    if (*a <= z) {
-        *b = z;
-        *a = z;
+    if (*a <= lbl_802011F8) {
+        *a = *b = lbl_802011F8;
         return 1;
     }
     *b = lbl_80201200 / *a;
