@@ -108,6 +108,7 @@ extern s32 lbl_801FCDC8[];
 void fn_801615F4(void *, int, void *);
 extern char lbl_801A838C[];
 extern char lbl_801FF420[];
+s32 fn_80170C50(s32 arg0);
 extern s16 lbl_80200056;
 extern s16 lbl_8020005C;
 extern s32 lbl_80200068;
