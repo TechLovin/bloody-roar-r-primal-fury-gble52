@@ -293,6 +293,11 @@ void fn_80117E34(void *arg0, s32 arg1, s32 arg2) {
     M2C_FIELD(arg0, s32 *, 0x10) = arg2;
 }
 
+void fn_801180C8(void) {
+    M2C_UNK fn_801180E8();
+    fn_801180E8();
+}
+
 s32 fn_80118338(void) {
     extern s32 lbl_801FFC60;
     return lbl_801FFC60;
