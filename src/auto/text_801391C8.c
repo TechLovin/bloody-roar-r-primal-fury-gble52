@@ -870,6 +870,7 @@ extern s32 lbl_801A7A04[];
 extern s32 lbl_801FF370;
 extern s32 lbl_801FF378;
 extern s32 lbl_801A77F0[];
+extern s32 lbl_801A77C8[];
 
 void fn_8013D77C(void) {
     s32 v = lbl_801FFEA0;
@@ -5647,15 +5648,21 @@ void fn_801705F8(s8 arg0, s16 arg1) {
         }
     }
     p = lbl_802000D8;
-    if (p != NULL) {
+    if (lbl_802000D8 != NULL) {
         lbl_802000D8 = p->next;
         p->next = NULL;
         p->unk32 = 1;
         p->unk31 = 0;
         p->unk30 = arg0;
-        p->unk10 = p->unkC = p->unk8 = lbl_80202000;
-        p->unk1C = p->unk18 = p->unk14 = lbl_80202000;
-        p->unk2C = p->unk28 = p->unk24 = lbl_80202004;
+        p->unk10 = lbl_80202000;
+        p->unkC = lbl_80202000;
+        p->unk8 = lbl_80202000;
+        p->unk1C = lbl_80202000;
+        p->unk18 = lbl_80202000;
+        p->unk14 = lbl_80202000;
+        p->unk2C = lbl_80202004;
+        p->unk28 = lbl_80202004;
+        p->unk24 = lbl_80202004;
         p->unk9C = 0;
         p->unkA2 = 0;
         p->unk4 = 0;
@@ -5743,8 +5750,8 @@ void fn_801709F8(void) {
     PoolObj *p;
     s32 i;
     u32 *a = lbl_801FCD48;
-    u32 *b = lbl_801FCD48 + 0x10;
-    u32 *c = lbl_801FCD48 + 0x20;
+    u32 *b = a + 0x10;
+    u32 *c = a + 0x20;
     p = lbl_802000E0;
     while (p != NULL) {
         PoolObj *next = p->next;
@@ -5753,15 +5760,18 @@ void fn_801709F8(void) {
     }
     lbl_802000E0 = NULL;
     for (i = 0; i < 0x10; i++) {
-        p = (PoolObj *)c[i];
+        p = (PoolObj *)*c;
         while (p != NULL) {
             PoolObj *next = p->next;
             fn_80157B9C(p);
             p = next;
         }
-        c[i] = 0;
-        a[i] = 0;
-        b[i] = 0;
+        *c = 0;
+        *a = 0;
+        *b = 0;
+        c++;
+        a++;
+        b++;
     }
 }
 
