@@ -4015,6 +4015,18 @@ ZSub *fn_8001AE84(s32 arg0) {
     }
     return 0;
 }
+
+void fn_8001AF28(u8 *arg0, s32 arg1) {
+    s32 i;
+    if (arg0 != NULL) {
+        for (i = 0; i < 2; i++) {
+            if (*(u32 *)(arg0 + 0x110 + i * 4) != 0) {
+                fn_801584C4(*(u32 *)(arg0 + 0x110 + i * 4), arg1);
+            }
+        }
+    }
+}
+
 #pragma dont_inline reset
 
 void fn_8001B484(LOwner *arg0) {
@@ -4307,16 +4319,17 @@ s32 fn_8001D0BC(void *arg0) {
 
 void fn_8001D0FC(Chr8001C *o) {
     s32 v = o->f40->f18;
+    s32 w;
     if ((v & 0xF00) == 0x200) {
         fn_8008F5E8(0x308, v + (o->f4 << 8), 0x7F00, 0);
     } else {
         fn_8008F5E8(0x308, v, 0x7F00, 0);
     }
-    v = o->f40->f1C;
-    if ((v & 0xF00) == 0x200) {
-        fn_8008F5E8(0x308, v + (o->f4 << 8), 0x7F00, 0x14);
+    w = o->f40->f1C;
+    if ((w & 0xF00) == 0x200) {
+        fn_8008F5E8(0x308, w + (o->f4 << 8), 0x7F00, 0x14);
     } else {
-        fn_8008F5E8(0x308, v, 0x7F00, 0x14);
+        fn_8008F5E8(0x308, w, 0x7F00, 0x14);
     }
 }
 
@@ -5470,6 +5483,14 @@ void fn_800393D8(u8 *arg0) {
     *(f32 *)(arg0 + 0x204) = z;
     *(f32 *)(arg0 + 0x208) = z;
     *(s32 *)(arg0 + 0x20C) = 0;
+}
+
+void fn_80039488(void *arg0) {
+    f32 v[3];
+    fn_80012874(*(void **)((char *)arg0 + 0x108), v);
+    *(f32 *)((char *)arg0 + 0x1FC) = v[0] - *(f32 *)((char *)arg0 + 0x17C);
+    *(f32 *)((char *)arg0 + 0x200) = v[1] - *(f32 *)((char *)arg0 + 0x180);
+    *(f32 *)((char *)arg0 + 0x204) = v[2] - *(f32 *)((char *)arg0 + 0x184);
 }
 
 extern f32 lbl_80200680;
