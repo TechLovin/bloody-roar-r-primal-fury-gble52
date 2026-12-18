@@ -4593,6 +4593,15 @@ void fn_8015A92C(void *arg0) {
     }
 }
 
+void fn_8015AA50(s32 n) {
+    extern void OSReport(const char *, ...);
+    extern char lbl_801FF360;
+    s32 i;
+    for (i = 0; i < n; i++) {
+        OSReport(&lbl_801FF360);
+    }
+}
+
 s32 fn_8015AF64(void) {
     return 0;
 }
