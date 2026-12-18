@@ -115,8 +115,8 @@ void TRKIdle(void) {
     }
 }
 
-extern f32 lbl_8019E5B8;
-extern f32 lbl_8019E5BC;
+extern f32 lbl_8019E5B8[];
+extern f32 lbl_8019E5BC[];
 extern f64 lbl_80201738;
 extern f64 lbl_80201740;
 extern f64 lbl_80201748;
@@ -129,12 +129,14 @@ f64 fn_800F06AC(f64 x) {
         g = lbl_80201740 * g * (lbl_80201748 - x * (g * g));
         g = lbl_80201740 * g * (lbl_80201748 - x * (g * g));
         return x * g;
-    } else if (x == lbl_80201738) {
-        return lbl_80201738;
-    } else if (x != lbl_80201738) {
-        return lbl_8019E5B8;
     }
-    return lbl_8019E5BC;
+    if (lbl_80201738 == x) {
+        return lbl_80201738;
+    }
+    if (x != lbl_80201738) {
+        return lbl_8019E5B8[0];
+    }
+    return lbl_8019E5BC[0];
 }
 
 f32 fn_800F0E7C(f32 x) {
@@ -1389,6 +1391,14 @@ void OSSetArenaLo(s32 arg0) {
 
 s32 fn_800F8440(void) {
     return *(s32 *)0x800000D4;
+}
+
+void OSClearContext(OSCtx *ctx) {
+    ctx->mode = 0;
+    ctx->state = 0;
+    if (ctx == *(OSCtx **)0x800000D8) {
+        *(OSCtx **)0x800000D8 = 0;
+    }
 }
 
 s32 fn_800FA930(void) {
