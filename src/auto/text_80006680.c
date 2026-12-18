@@ -424,6 +424,21 @@ void fn_80007678(s32 arg0) {
     }
 }
 
+void *memset(void *, int, unsigned long);
+void fn_80007778(Hdr *arg0, Blk *arg1, s32 arg2) {
+    memset(arg1, 0, arg2);
+    arg0->e = 1;
+    arg0->c = arg1;
+    arg0->b = arg1;
+    arg0->d = 0;
+    arg1->c = 0;
+    arg1->b = (Blk *)&arg0->b;
+    arg1->a = (Blk *)&arg0->b;
+    arg1->size = arg2;
+    arg0->f = arg2;
+    arg0->a = arg1;
+}
+
 s32 fn_800083D4(void) {
     extern s32 lbl_801FF478;
     lbl_801FF478 += 1;
