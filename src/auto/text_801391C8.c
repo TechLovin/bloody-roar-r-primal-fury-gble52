@@ -2828,6 +2828,17 @@ void fn_8014DDDC(void) {
     fn_801543A0(lbl_801F9A38, 0x48, 4);
 }
 
+void fn_8014DE0C(s32 arg0, s32 arg1) {
+    fn_801472A8();
+    fn_801189AC(arg0, 9, 1, 4, 0);
+    fn_801189AC(arg0, 0xB, 1, 5, 0);
+    fn_8013D768();
+    fn_8013CC18(arg1 | 0x28000000);
+    fn_80118498(9, 1);
+    fn_80118498(0xB, 1);
+    fn_8011DCDC(0);
+}
+
 f32 fn_8014E7E8(f32 d) {
     extern f32 lbl_80201C20;
     extern f64 lbl_80201C28;
@@ -3372,22 +3383,14 @@ f32 fn_801522FC(f32 farg0, f32 farg1, f32 farg2, f32 farg3, f32 farg4, f32 farg5
     extern f32 lbl_80201CB8;
     extern f32 lbl_80201CBC;
     extern f32 lbl_80201CC0;
-    f32 temp_f10;
-    f32 temp_f10_2;
-    f32 temp_f11;
-    f32 temp_f11_2;
-    f32 temp_f1;
-    f32 temp_f9;
-    f32 temp_f9_2;
-
-    temp_f11_2 = farg1 * farg1;
-    temp_f10_2 = farg0 * farg0;
-    temp_f11 = temp_f11_2 * farg0;
-    temp_f9_2 = temp_f10_2 * (temp_f11_2 * farg1);
-    temp_f10 = lbl_80201CBC * temp_f11_2 * temp_f10_2;
-    temp_f9 = temp_f9_2 - temp_f11;
-    temp_f1 = lbl_80201CB8 * temp_f9_2 * farg0;
-    return (farg5 * temp_f9) + ((farg4 * (farg1 + (temp_f9 - temp_f11))) + ((farg2 * (lbl_80201CC0 + (temp_f1 - temp_f10))) + (farg3 * (-temp_f1 + temp_f10))));
+    f32 a = farg0 * farg0;
+    f32 b = farg1 * farg1;
+    f32 c = b * farg0;
+    f32 d = a * (b * farg1);
+    f32 e = lbl_80201CBC * b * a;
+    f32 f = d - c;
+    f32 g = lbl_80201CB8 * d * farg0;
+    return (farg5 * f) + ((farg4 * (farg1 + (f - c))) + ((farg2 * (lbl_80201CC0 + (g - e))) + (farg3 * (-g + e))));
 }
 
 void fn_80152B90(s32 arg0, s32 arg1) {
@@ -3986,23 +3989,20 @@ void fn_801564C8(Hd *h, f32 farg0) {
     Nd *o;
     if (h != NULL) {
         if (h->flags & 1) {
-            if (h->tgt != NULL) {
-                o = h->tgt->node;
+            if (h->tgt != NULL && (o = h->tgt->node) != NULL) {
                 if (o != NULL) {
-                    if (o != NULL) {
-                        u32 fl;
-                        s32 r;
-                        if (o == NULL) {
-                            fn_801615F4(&lbl_801FF2AC, 0x232, &lbl_801FF2B4);
-                        }
-                        fl = o->flags;
-                        r = (!(fl & 0x800000) && (fl & 0x40));
-                        if (r != 0) {
-                            fn_8014D598(o);
-                        }
+                    u32 fl;
+                    s32 r;
+                    if (o == NULL) {
+                        fn_801615F4(&lbl_801FF2AC, 0x232, &lbl_801FF2B4);
                     }
-                    fn_80103888((char *)o + 0x44, &h->val, &h->val);
+                    fl = o->flags;
+                    r = (!(fl & 0x800000) && (fl & 0x40));
+                    if (r != 0) {
+                        fn_8014D598(o);
+                    }
                 }
+                fn_80103888((char *)o + 0x44, &h->val, &h->val);
             }
             h->flags &= ~1;
         }
@@ -4614,6 +4614,29 @@ void fn_8015B570(s32 *arg0, u8 arg1) {
         ((u8 *)arg0)[0x10]++;
         break;
     }
+}
+
+void fn_8015C39C(s32 *arg0, s32 a1, s32 a2, s32 a3, s32 a4, s32 a5, s32 a6, s32 a7, s32 a8) {
+    s32 kind;
+    if (arg0 == 0) {
+        fn_801615F4(&lbl_801FF370, 0x2B5, &lbl_801FF378);
+    }
+    if (arg0 == 0) {
+        kind = 0;
+    } else if ((u32)arg0 + 0x10000 == 0xFFFF) {
+        kind = 2;
+    } else if ((u32)arg0 + 0x10000 == 0xFFFE) {
+        kind = 3;
+    } else {
+        kind = *arg0;
+    }
+    if (kind != 1) {
+        fn_801615F4(&lbl_801FF370, 0x2B6, lbl_801A77F0);
+    }
+    fn_8015BDC0(arg0, a1, a2, 0);
+    fn_8015BDC0(arg0, a3, a4, 1);
+    fn_8015BDC0(arg0, a5, a6, 2);
+    fn_8015BDC0(arg0, a7, a8, 3);
 }
 
 void fn_8015C888(s32 *arg0, s32 a1, s32 a2, s32 a3, s32 a4, s32 a5, s32 a6, s32 a7, s32 a8) {
@@ -5563,6 +5586,7 @@ u8 fn_8017156C(BitReader *r) {
 s32 fn_80171C50(BitReader *r) {
     s32 n = r->bits;
     u32 v;
+    s32 ret;
     if (n < 0) {
         u32 *p = r->ptr;
         n = 31;
@@ -5572,8 +5596,9 @@ s32 fn_80171C50(BitReader *r) {
     } else {
         v = r->cache;
     }
+    ret = (v >> n) & 1;
     r->bits = n - 1;
-    return (v >> n) & 1;
+    return ret;
 }
 
 s32 fn_80171C90(BitReader *r) {
