@@ -61,6 +61,10 @@ void DBOpen(void) {
 
 }
 
+s32 Hu_IsStub(void) {
+    return 0;
+}
+
 void fn_8010B51C(void) {
 
 }
