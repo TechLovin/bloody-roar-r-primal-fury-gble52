@@ -75,8 +75,9 @@ extern volatile u16 __DSPRegs[];
 #define SIREG6C00 (*(volatile u32 *)0xCC006C00)
 extern u32 lbl_801FFB3C;
 extern void fn_80109DD8(void);
-void fn_801003A8(void *);
-void fn_80100474(void *);
+s32 fn_801003A8(void *);
+s32 fn_80100474(void *);
+extern u32 lbl_801D0AA0[4];
 s32 fn_8010060C();
 s32 fn_80100818(s32);
 typedef struct Node { struct Node *next; int unk4; int unk8; } Node;
