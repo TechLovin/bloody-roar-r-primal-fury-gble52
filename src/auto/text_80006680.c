@@ -14,6 +14,10 @@ extern f32 lbl_80200188, lbl_8020018C, lbl_80200190, lbl_80200194;
 extern int fn_80007870(void *, int, void *);
 void fn_8008B22C(void);
 void fn_8008C364(void);
+extern s32 lbl_80197DB8[];
+extern char fn_800BFDD4[];
+s32 *fn_80007F88(s32, void *, s32);
+void fn_800C5284(s32);
 
 typedef struct ObjA3 {
     u8 pad0[2];
@@ -1873,6 +1877,36 @@ void *fn_800BDB64(s32 arg0) {
 s32 fn_800BF1FC(s32 arg0) {
     extern s32 lbl_801FED98;
     return lbl_801FED98 & arg0;
+}
+
+u32 fn_800BF208(s32 arg0) {
+    s32 var_r4;
+    switch (arg0 & 3) {
+    case 1:
+        var_r4 = 0x19C0;
+        break;
+    case 2:
+        var_r4 = 0xFC0;
+        break;
+    case 3:
+        var_r4 = 0x19C0;
+        break;
+    default:
+        var_r4 = 0x1C0;
+        break;
+    }
+    switch (arg0 & 0xF0) {
+    default:
+        var_r4 += 0x800;
+        break;
+    case 16:
+        var_r4 += 0x2200;
+        break;
+    case 32:
+        var_r4 += 0x2000;
+        break;
+    }
+    return (u32) (var_r4 + 0x1FFF) >> 13;
 }
 
 extern s32 lbl_80197DB8[];
