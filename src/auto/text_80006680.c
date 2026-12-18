@@ -13,6 +13,7 @@ typedef struct Node800B { u8 pad0[8]; struct Node800B *next; struct Node800B *ch
 typedef struct Slot8001C1B8 { char pad[0x34]; s32 a, b, c, d; } Slot8001C1B8;
 typedef struct Glob8001C1B8 { char pad[0x664]; Slot8001C1B8 *slot; } Glob8001C1B8;
 void fn_800083E8(s32 n);
+void fn_800B7170(s32 *arg0);
 void fn_800A5ED8(s32, s32);
 void fn_800A5F90(s8 a, s8 b, s8 c);
 void fn_800A600C(s16 arg0, s16 arg1);
