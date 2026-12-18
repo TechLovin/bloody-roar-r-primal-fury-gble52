@@ -463,7 +463,13 @@ void fn_8001A3A4(void) {
 
 void fn_8001B484(LOwner *arg0) {
     LNode *n;
-    if (!(arg0->flags & 0x4020)) {
+    int ok;
+    if (arg0->flags & 0x4020) {
+        ok = 0;
+    } else {
+        ok = 1;
+    }
+    if (ok) {
         for (n = arg0->list; n != 0; n = n->next) {
             if (n->obj != 0) {
                 n->obj->flags |= 0x04000000;
@@ -1864,13 +1870,14 @@ s32 fn_800C43D4(s32 a, s32 b, s32 c, s32 d) {
         break;
     default:
     case 1:
-        ret = 0x1F;
         switch (r) {
         case -5:
             ret = 0x46;
             break;
         case -14:
         case -128:
+        default:
+            ret = 0x1F;
             break;
         }
         break;
