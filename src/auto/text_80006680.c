@@ -5824,6 +5824,10 @@ void fn_80041C20(char *arg0) {
     fn_80008924(lbl_8017F380, *(s32 *)(arg0 + 0x500), *(s16 *)(arg0 + 0x504), *(s16 *)(arg0 + 0x506));
 }
 
+void fn_80041C5C(char *arg0) {
+    fn_80008924(lbl_8017F398, *(s32 *)(arg0 + 0x7E8), *(s16 *)(arg0 + 0x7EC), *(s16 *)(arg0 + 0x7EE));
+}
+
 void fn_80042910(void) {
 
 }
@@ -7423,8 +7427,8 @@ void fn_800A3EA8(void) {
     typedef struct { u8 pad[0x1C4]; s32 f1C4; s32 f1C8; s32 f1CC; s32 f1D0; } BlkB;
     extern BlkA lbl_801AEEC0;
     extern BlkB lbl_80196940;
-    BlkA *a = &lbl_801AEEC0;
     BlkB *b = &lbl_80196940;
+    BlkA *a = &lbl_801AEEC0;
     if (a->f64 != 0U) {
         fn_800077F8(lbl_801A8760, a->f64);
     }
