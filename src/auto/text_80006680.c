@@ -21,6 +21,7 @@ typedef struct St80026 { s32 pad0[2]; s32 f8; s32 fC; s32 f10; s32 f14; u8 pad18
 typedef struct UnkObjBF { u8 pad[0x14]; u32 r : 8; u32 g : 8; u32 b : 8; u32 a : 8; } UnkObjBF;
 typedef struct UnkObj800A6 { u8 pad[0x14]; u32 color; } UnkObj800A6;
 typedef struct TblEnt { s32 a; s32 b; s32 c; } TblEnt;
+typedef struct SndBuf711 { u8 pad[0x2C]; u8 *cur; } SndBuf711;
 typedef struct SndObj { u8 pad0[8]; u32 flags; u8 pad1[0x33 - 0xC]; u8 unk33; u8 pad34; u8 unk35; u8 unk36; u8 unk37; } SndObj;
 typedef struct SndEnt { u8 pad[0x4c]; s32 unk4C; u8 pad50[4]; u8 unk54, unk55, unk56, unk57; u8 pad58[4]; s32 unk5C; } SndEnt;
 void fn_800A497C(u32, s32, u8, u8, u8);
@@ -7122,7 +7123,7 @@ s32 fn_800B321C(void *arg0, s32 arg1) {
 }
 
 extern u16 fn_8003A930(void *, s32);
-u16 fn_800B3384(BufState *s, char *arg1, s32 arg2) {
+u32 fn_800B3384(BufState *s, char *arg1, s32 arg2) {
     s32 neg = 0;
     u32 ret = 0;
     s32 t = fn_800468F4(0);
@@ -7366,6 +7367,45 @@ void fn_800BBBF8(void) {
     M2C_UNK fn_800BBC94(M2C_UNK);
     fn_800BBC94(-1);
     fn_800BBC24(0);
+}
+
+s32 fn_800BBC94(s32 arg0) {
+    extern s32 fn_80114328(s32, s32, void *);
+    extern void fn_80114694(void *);
+    extern void fn_801146EC(void);
+    extern s32 fn_800BBB4C(s32);
+    extern char fn_800BBB58;
+    extern s32 lbl_801FF798;
+    extern s32 lbl_801FF79C;
+    extern s32 lbl_801FF7A0;
+    extern s32 lbl_801FF7A4;
+    extern s32 lbl_801FF7A8;
+    extern s32 lbl_801FF7AC;
+    extern s32 lbl_801FF7B0;
+    extern s32 lbl_801FF7B4;
+    s32 var_r3;
+
+    var_r3 = arg0;
+    if (var_r3 < 0) {
+        lbl_801FF798 = -1;
+        fn_80114694(&fn_800BBB4C);
+        var_r3 = lbl_801FF798;
+        if (var_r3 < 0) {
+            var_r3 = 0;
+        }
+    }
+    lbl_801FF79C = var_r3;
+    lbl_801FF7B4 = 1;
+    lbl_801FF7AC = 0;
+    lbl_801FF7A8 = 0;
+    lbl_801FF7A0 = 0;
+    lbl_801FF7A4 = 0;
+    if (fn_80114328(lbl_801FF79C, 0, &fn_800BBB58) == 0) {
+        fn_801146EC();
+        return 0;
+    }
+    lbl_801FF7B0 = 1;
+    return 1;
 }
 
 void fn_800BBD34(void) {
