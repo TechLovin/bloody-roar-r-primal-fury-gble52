@@ -246,6 +246,9 @@ typedef struct N80165 {
     u8 data3C[1];
 } N80165;
 
+typedef struct VT58 { s32 pad0; void (*cb)(void *); } VT58;
+typedef struct Own { u8 pad0[0x50]; s32 cnt; u8 pad54[4]; VT58 *vt; } Own;
+typedef struct Emitter { struct Emitter *next; u8 pad4[0x19]; u8 id; u8 pad1e[0x6A]; Own *own; void *x8c; } Emitter;
 typedef struct RO { u8 pad0[2]; u16 idx; u16 u4; u16 u6; s32 u8; f32 uC; f32 u10; f32 u14; f32 u18; f32 u1C; u8 pad20[0xC]; f32 u2C; u8 pad30[0xC]; u8 u3C[1]; } RO;
 extern u8 lbl_801FC678[];
 extern f32 lbl_80201EE8;
@@ -7248,7 +7251,8 @@ typedef s32 (*Fn801657D4)(s32, s32, s32, s32, u16, void *, u16, u16, f32, f32, f
 s32 fn_80165A60(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4) {
     extern s32 fn_801657D4(s32, s32, s32, s32, u16, void *, u16, u16, f32, f32, f32, f32, f32, f32, f32, f32, f32, s32, s32);
     extern u8 lbl_801FC678[];
-    s32 *t;
+    u8 *base = lbl_801FC678;
+    u8 *tbl;
     N80165 *p;
     N80165B *q;
     u16 idx;
@@ -7259,16 +7263,16 @@ s32 fn_80165A60(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4) {
     if (arg2 >= 0x40) {
         return 0;
     }
-    t = (s32 *)lbl_801FC678 + arg2;
-    if (arg3 >= t[0x100]) {
+    tbl = base + arg2 * 4;
+    if (arg3 >= *(s32 *)(tbl + 0x400)) {
         return 0;
     }
-    p = ((N80165 **)t[0x140])[arg3];
+    p = *(N80165 **)(*(u8 **)(tbl + 0x500) + arg3 * 4);
     if (p == NULL) {
         return 0;
     }
     idx = p->h2;
-    q = ((N80165B **)t[0x80])[idx];
+    q = *(N80165B **)(*(u8 **)(tbl + 0x200) + idx * 4);
     if (q != NULL) {
         var = q->h16;
     } else {
