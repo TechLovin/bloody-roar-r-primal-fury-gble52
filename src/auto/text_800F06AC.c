@@ -22,6 +22,7 @@ typedef struct TRKDbgState {
 } TRKDbgState;
 extern TRKDbgState lbl_8019E6AC;
 void fn_800F4C8C(s32);
+typedef struct { u32 w[5]; } TRKInsn5;
 
 typedef struct Buf { u8 pad0[8]; s32 cnt; u32 pos; u8 data[0x880]; } Buf;
 typedef struct SIPacketX {
