@@ -1943,7 +1943,7 @@ void fn_801577BC(void) {
     extern char lbl_801A7120[];
     extern long long lbl_801FFFA0;
     long long t = OSGetTime();
-    *(float *)(lbl_801A7120 + 8) = fn_800EC580(t - lbl_801FFFA0) / (float)(*(unsigned int *)0x800000F8 / 240);
+    *(float *)(lbl_801A7120 + 8) = fn_800EC580(t - lbl_801FFFA0) / (float)((*(unsigned int *)0x800000F8 / 4) / 60);
 }
 
 void fn_80157834(int arg0) {
