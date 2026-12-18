@@ -2217,23 +2217,21 @@ void fn_8000DAB0(s32 arg0) {
     extern s32 fn_80007DC4(s16, s32);
     extern char lbl_801AA400[];
     char *p = lbl_801AA400;
-    s16 *m = (s16 *)(p + 2);
-    char *h = p + 8;
     if (arg0 == 0) {
         *(s16 *)(p + 0) = 0;
-        *m = 0;
+        *(s16 *)(p + 2) = 0;
         *(s32 *)(p + 4) = 0;
-        *(s32 *)h = 1;
-        *(char **)(p + 0xC) = h;
-        *(char **)(p + 0x10) = h;
+        *(s32 *)(p + 8) = 1;
+        *(char **)(p + 0xC) = p + 8;
+        *(char **)(p + 0x10) = p + 8;
         return;
     }
     *(s16 *)(p + 0) = 0;
-    *m = arg0;
-    *(s32 *)(p + 4) = fn_80007DC4(*m, 0xA4);
-    *(s32 *)h = 1;
-    *(char **)(p + 0xC) = h;
-    *(char **)(p + 0x10) = h;
+    *(s16 *)(p + 2) = arg0;
+    *(s32 *)(p + 4) = fn_80007DC4(*(s16 *)(p + 2), 0xA4);
+    *(s32 *)(p + 8) = 1;
+    *(char **)(p + 0xC) = p + 8;
+    *(char **)(p + 0x10) = p + 8;
     *(s32 *)(p + 0x14) = 0;
     *(s32 *)(p + 0x18) = 0;
     *(s32 *)(p + 0x1C) = 0x14;
@@ -4234,16 +4232,17 @@ void fn_80042910(void) {
 
 void fn_80045430(void *arg0, s32 arg1) {
     extern f32 lbl_80200708;
+    f32 z = lbl_80200708;
     M2C_FIELD(arg0, s32 *, 8) = 0;
     M2C_FIELD(arg0, s32 *, 4) = arg1;
     M2C_FIELD(arg0, s32 *, 0x40) = 0;
     M2C_FIELD(arg0, s32 *, 0x44) = 0;
     M2C_FIELD(arg0, s32 *, 0x48) = 0;
     M2C_FIELD(arg0, s32 *, 0x4C) = 0;
-    M2C_FIELD(arg0, f32 *, 0x34) = lbl_80200708;
-    M2C_FIELD(arg0, f32 *, 0x30) = lbl_80200708;
-    M2C_FIELD(arg0, f32 *, 0x38) = lbl_80200708;
-    M2C_FIELD(arg0, f32 *, 0x3C) = lbl_80200708;
+    M2C_FIELD(arg0, f32 *, 0x34) = z;
+    M2C_FIELD(arg0, f32 *, 0x30) = z;
+    M2C_FIELD(arg0, f32 *, 0x38) = z;
+    M2C_FIELD(arg0, f32 *, 0x3C) = z;
 }
 
 void fn_80045DDC(s32 arg0, s32 arg1) {
@@ -4470,6 +4469,20 @@ s32 fn_80047FFC(void) {
 
 void fn_80048058(void) {
 
+}
+
+void fn_80048BA8(void *arg0) {
+    s32 i;
+    s32 n = M2C_FIELD(arg0, s32 *, 0x38);
+    u8 *p = 0;
+    for (i = 0; i < n; i++) {
+        p += 16;
+    }
+    n = M2C_FIELD(arg0, s32 *, 0x40);
+    p = 0;
+    for (i = 0; i < n; i++) {
+        p += 0x34;
+    }
 }
 
 s32 fn_8005082C(void) {
@@ -5642,30 +5655,34 @@ s32 fn_800A5A24(u32 arg0, u16 arg1) {
 
 s32 fn_800A5B60(u16 arg0) {
     extern IdTable800A lbl_801AEEC0;
-    IdTable800A *t = &lbl_801AEEC0;
-    u32 i;
-    u16 *p;
-    u32 id = arg0;
     s32 ret = 0;
-    if (id == 0) return ret;
-    p = t->ids;
-    for (i = 0; i < t->count; i++, p++) {
-        if (id == *p) return t->vals[i];
+    u16 *p;
+    u32 i;
+    IdTable800A *t = &lbl_801AEEC0;
+    if (arg0 != 0) {
+        p = t->ids;
+        for (i = 0; i < t->count; p++, i++) {
+            if (arg0 == *p) {
+                ret = t->vals[i];
+                break;
+            }
+        }
     }
     return ret;
 }
 
 s32 fn_800A5BB8(s32 arg0, u32 arg1) {
-    extern s32 lbl_801AEEC0[];
-    s32 base = lbl_801AEEC0[0x68 / 4];
+    extern struct { s32 pad[25]; s32 start; s32 cur; s32 used; s32 count; } lbl_801AEEC0;
+    s32 *t = &lbl_801AEEC0.pad[25];
+    s32 base = t[1];
     s32 end = base + arg0;
-    if ((u32)(end - lbl_801AEEC0[0x64 / 4]) > 0x40000) {
+    if ((u32)(end - t[0]) > 0x40000) {
         return 0;
     }
-    lbl_801AEEC0[0x68 / 4] = end;
-    lbl_801AEEC0[0x6C / 4] = lbl_801AEEC0[0x68 / 4] - lbl_801AEEC0[0x64 / 4];
+    t[1] = end;
+    t[2] = t[1] - t[0];
     if (arg1 != 0) {
-        lbl_801AEEC0[0x70 / 4]++;
+        t[3]++;
     }
     return base;
 }
@@ -5680,8 +5697,8 @@ void fn_800A5D7C(u32 arg0) {
     if (i > 7) {
         i = 7;
     }
-    lbl_801AEEC0[i + 3] = 0;
     lbl_801AEEC0[i + 11] = 0;
+    lbl_801AEEC0[i + 3] = 0;
 }
 
 extern void *fn_800A5C1C(s32, s32);
