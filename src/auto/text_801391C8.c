@@ -2815,10 +2815,8 @@ void fn_8014DD24(void) {
     extern char lbl_801A6608[];
     extern char lbl_801A71B0[];
     void fn_8015A960(void *, void *, void *, void *, int, int);
-    void fn_8014D93C(void);
     void fn_80149F90(void);
     void fn_8014E624(void);
-    void fn_8014E958(void);
     void fn_8014B558(void);
     void fn_8014D9A0(void);
     void fn_8014A884(void);
@@ -4589,13 +4587,12 @@ void fn_8015857C(void **head, void *item) {
     extern char lbl_801A7350[];
     void **p;
     if (head != NULL) {
-        if (item != NULL) {
-        } else {
-            return;
+        if (item == NULL) {
+            goto end;
         }
         for (p = *head; p != NULL; p = (void **)*p) {
             if (p[1] == item) {
-                return;
+                goto end;
             }
         }
         *head = fn_801579CC(*head, item);
@@ -4607,6 +4604,7 @@ void fn_8015857C(void **head, void *item) {
             }
         }
     }
+end:;
 }
 
 void fn_80158628(void **arg0, void *arg1) {
