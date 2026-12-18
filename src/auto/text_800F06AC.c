@@ -200,6 +200,10 @@ extern u32 lbl_801D0AA0[4];
 extern void *__peReg;
 extern void *gx;
 extern void *__cpReg;
+typedef struct LN { struct LN *next; struct LN *prev; u32 pad8; s32 key; u8 type; u8 idx; } LN;
+typedef struct LH { char pad[0xE64]; LN *head[3]; } LH;
+extern LH *lbl_801FFCA0;
+extern LN *lbl_801FFCA4;
 typedef union { u8 u8; u16 u16; u32 u32; } GXWGPipe;
 extern volatile GXWGPipe GXWGFifo : 0xCC008000;
 void fn_8011DBD4(void *, void *);
@@ -4320,8 +4324,8 @@ s32 fn_801076AC(u32 *arg0, s32 arg1) {
     extern s32 lbl_801FEF60;
     extern void *lbl_801FFAC8;
     extern s32 lbl_801FFAD4;
-    s32 r;
     s32 en;
+    s32 r;
     arg0[2] = 8;
     arg0[10] = arg1;
     if (lbl_801FEF60 != 0 && (arg0[2] == 1 || (arg0[2] - 4) <= 1 || arg0[2] == 0xE)) {
@@ -4343,6 +4347,7 @@ s32 fn_80107768(u32 *arg0, s32 arg1) {
     extern s32 lbl_801FEF60;
     extern void *lbl_801FFAC8;
     extern s32 lbl_801FFAD4;
+    s32 pad[2];
     s32 r;
     s32 en;
     arg0[2] = 9;
@@ -4366,6 +4371,7 @@ s32 fn_80107824(u32 *arg0, s32 arg1) {
     extern s32 lbl_801FEF60;
     extern void *lbl_801FFAC8;
     extern s32 lbl_801FFAD4;
+    s32 pad[2];
     s32 r;
     s32 en;
     arg0[2] = 0xA;
@@ -5065,16 +5071,17 @@ void fn_80110744(s32 arg0, s32 arg1) {
     OSRestoreInterrupts(en);
 }
 
+#pragma optimization_level 1
 void fn_80111028(s32 arg0, s32 arg1) {
     s32 fn_800F919C();
     void fn_801109D0(s32, s32, s32);
     fn_801109D0(arg0, fn_800F919C(), arg1);
 }
-
+#pragma optimization_level reset
 s32 fn_80111070(s32 arg0, s8 *arg1) {
     s8 *p = (s8 *)(arg0 + 8);
-    s32 i;
-    for (i = 0x20; i >= 0; i--) {
+    s32 i = 0x20;
+    while (i-- >= 0) {
         s8 a = *p++;
         s8 b = *arg1++;
         if (a != b) {
