@@ -4204,6 +4204,25 @@ void fn_8015B008(void) {
     *(void **)(lbl_801A7620 + 0x38) = fn_8015AFDC;
 }
 
+s32 fn_8015B474(void *arg0, s32 arg1, s32 *arg2) {
+    extern char lbl_801A77B0[];
+    extern char lbl_801FF368;
+    u32 idx;
+    s32 *r;
+    idx = ((u32 (*)(void *))(*(void ***)arg0)[0x3C / 4])(arg0);
+    if (idx >= *(u32 *)((char *)arg0 + 8)) {
+        fn_801615F4(&lbl_801FF368, 0x71, lbl_801A77B0);
+    }
+    r = (s32 *)fn_8015B374(arg0, idx, arg1, 0);
+    if (arg2 != 0) {
+        *arg2 = r != 0;
+    }
+    if (r != 0) {
+        return r[2];
+    }
+    return 0;
+}
+
 s32 fn_8015B534(s32 *arg0) {
     if (arg0 == 0) {
         return 0;
@@ -4215,6 +4234,21 @@ s32 fn_8015B534(s32 *arg0) {
         return 3;
     }
     return *arg0;
+}
+
+void fn_8015B570(s32 *arg0, u8 arg1) {
+    switch (fn_8015B534(arg0)) {
+    case 1:
+        if (arg1 == 1) {
+            arg0[2] = arg0[2] + 1;
+        } else {
+            arg0[5] = arg0[5] + 1;
+        }
+        break;
+    case 4:
+        ((u8 *)arg0)[0x10] = ((u8 *)arg0)[0x10] + 1;
+        break;
+    }
 }
 
 void fn_8015EB68(void) {
