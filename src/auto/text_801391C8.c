@@ -1230,6 +1230,29 @@ void fn_8014DCC0(void *self) {
     (*(void (**)(void *))(*(char **)(lbl_801A6608 + 0x14) + 0x38))(self);
 }
 
+void fn_8014DD24(void) {
+    extern char lbl_801A6608[];
+    extern char lbl_801A71B0[];
+    void fn_8015A960(void *, void *, void *, void *, int, int);
+    void fn_8014D93C(void);
+    void fn_80149F90(void);
+    void fn_8014E624(void);
+    void fn_8014E958(void);
+    void fn_8014B558(void);
+    void fn_8014D9A0(void);
+    void fn_8014A884(void);
+    fn_8015A960(lbl_801A6608, lbl_801A71B0, lbl_801A6608 + 0x39C, lbl_801A6608 + 0x3B4, 0x54, 0x88);
+    *(void **)(lbl_801A6608 + 0x2C) = fn_8014D93C;
+    *(void **)(lbl_801A6608 + 0x30) = fn_8014DC28;
+    *(void **)(lbl_801A6608 + 0x38) = fn_8014DCC0;
+    *(void **)(lbl_801A6608 + 0x40) = fn_80149F90;
+    *(void **)(lbl_801A6608 + 0x44) = fn_8014E624;
+    *(void **)(lbl_801A6608 + 0x48) = fn_8014E958;
+    *(void **)(lbl_801A6608 + 0x3C) = fn_8014B558;
+    *(void **)(lbl_801A6608 + 0x4C) = fn_8014D9A0;
+    *(void **)(lbl_801A6608 + 0x50) = fn_8014A884;
+}
+
 void fn_8014DDDC(void) {
     fn_801543A0(lbl_801F9A38, 0x48, 4);
 }
