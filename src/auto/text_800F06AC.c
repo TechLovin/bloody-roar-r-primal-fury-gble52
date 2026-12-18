@@ -3,6 +3,9 @@
 
 void __GXFlushTextureState(void);
 
+extern s32 fn_8010CD08(s32, void (*)(s32, s32));
+extern s32 fn_8010CE3C(s32, void (*)(s32, s32));
+
 typedef struct Ent12 { s32 a; s32 b; s32 c; } Ent12;
 
 typedef struct DvdSlot {
@@ -3787,6 +3790,29 @@ s32 fn_80102C74(void) {
     return 0;
 }
 
+s32 fn_80102CDC(void) {
+    extern char lbl_801D0BF0[];
+    s32 enabled;
+    s32 r;
+    u32 a, b, c;
+    VIInfo *vi;
+    enabled = OSDisableInterrupts();
+    a = *(volatile u16 *)0xCC00202C & 0x7FF;
+    do {
+        c = a;
+        a = *(volatile u16 *)0xCC00202C & 0x7FF;
+    } while (c != a);
+    b = *(volatile u16 *)0xCC00202E & 0x7FF;
+    vi = (VIInfo *)lbl_801FFA48;
+    if ((a - 1) * 2 + (b - 1) / vi->unk1A < vi->unk18) {
+        r = 1;
+    } else {
+        r = 0;
+    }
+    OSRestoreInterrupts(enabled);
+    return (r ^ 1) ^ (*(u16 *)(lbl_801D0BF0 + 0xA) & 1);
+}
+
 u32 fn_80102D84(void) {
     extern u8 *lbl_801FFA48;
     extern void OSRestoreInterrupts();
@@ -5940,8 +5966,69 @@ s32 fn_8010AA88(void) {
     return lbl_801FFB8C;
 }
 
+void fn_8010B41C(void) {
+    extern QEnt *lbl_801FFBB0;
+    extern QEnt *lbl_801FFBBC;
+    extern void (*lbl_801FFBC4)(QEnt *);
+    extern u32 lbl_801FFBC8;
+    void fn_8010A86C(int, int, u32);
+    if (lbl_801FFBBC == NULL && lbl_801FFBB0 != NULL) {
+        lbl_801FFBBC = lbl_801FFBB0;
+        lbl_801FFBB0 = lbl_801FFBB0->next;
+    }
+    if (lbl_801FFBBC != NULL) {
+        if (lbl_801FFBBC->unk18 <= lbl_801FFBC8) {
+            if (lbl_801FFBBC->unk8 == 0) {
+                fn_8010A86C(lbl_801FFBBC->unk10, lbl_801FFBBC->unk14, lbl_801FFBBC->unk18);
+            } else {
+                fn_8010A86C(lbl_801FFBBC->unk14, lbl_801FFBBC->unk10, lbl_801FFBBC->unk18);
+            }
+            lbl_801FFBC4 = lbl_801FFBBC->unk1C;
+        } else if (lbl_801FFBBC->unk8 == 0) {
+            fn_8010A86C(lbl_801FFBBC->unk10, lbl_801FFBBC->unk14, lbl_801FFBC8);
+        } else {
+            fn_8010A86C(lbl_801FFBBC->unk14, lbl_801FFBBC->unk10, lbl_801FFBC8);
+        }
+        lbl_801FFBBC->unk18 -= lbl_801FFBC8;
+        lbl_801FFBBC->unk10 += lbl_801FFBC8;
+        lbl_801FFBBC->unk14 += lbl_801FFBC8;
+    }
+}
+
 void fn_8010B51C(void) {
 
+}
+
+void fn_8010B520(void) {
+    extern QEnt *lbl_801FFBA8;
+    extern QEnt *lbl_801FFBB8;
+    extern QEnt *lbl_801FFBBC;
+    extern void (*lbl_801FFBC0)(QEnt *);
+    extern void (*lbl_801FFBC4)(QEnt *);
+    void fn_8010A86C(int, int, u32);
+    void fn_8010B41C(void);
+    if (lbl_801FFBC0 != NULL) {
+        lbl_801FFBC0(lbl_801FFBB8);
+        lbl_801FFBB8 = NULL;
+        lbl_801FFBC0 = NULL;
+    } else if (lbl_801FFBC4 != NULL) {
+        lbl_801FFBC4(lbl_801FFBBC);
+        lbl_801FFBBC = NULL;
+        lbl_801FFBC4 = NULL;
+    }
+    if (lbl_801FFBA8 != NULL) {
+        if (lbl_801FFBA8->unk8 == 0) {
+            fn_8010A86C(lbl_801FFBA8->unk10, lbl_801FFBA8->unk14, lbl_801FFBA8->unk18);
+        } else {
+            fn_8010A86C(lbl_801FFBA8->unk14, lbl_801FFBA8->unk10, lbl_801FFBA8->unk18);
+        }
+        lbl_801FFBC0 = lbl_801FFBA8->unk1C;
+        lbl_801FFBB8 = lbl_801FFBA8;
+        lbl_801FFBA8 = lbl_801FFBA8->next;
+    }
+    if (lbl_801FFBB8 == NULL) {
+        fn_8010B41C();
+    }
 }
 
 void fn_8010B5EC(void) {
@@ -6118,7 +6205,7 @@ void fn_8010C494(s32 arg0) {
         cb(arg0, fn_800FEA7C(arg0) != 0 ? 1 : -3);
     }
 }
-
+#pragma peephole on
 s32 fn_8010C518(s32 chan, s32 flag) {
     extern s32 EXISelect(s32, u32, u32);
     extern s32 EXIImm(s32, u32 *, s32, s32, s32);
@@ -7464,17 +7551,18 @@ void fn_80118960(void) {
 
 void fn_80118D08(void) {
     u8 i = 0;
-    for (; i < 8; i++) {
+    s32 off = 0;
+    for (; i < 8; i++, off += 4) {
         if (*(u8 *)((u8 *)gx + 0x4F2) & (1 << i)) {
-            *(volatile u8 *)0xCC008000 = 8;
-            *(volatile u8 *)0xCC008000 = i | 0x70;
-            *(volatile u32 *)0xCC008000 = ((u32 *)((u8 *)gx + 0x1C))[i];
-            *(volatile u8 *)0xCC008000 = 8;
-            *(volatile u8 *)0xCC008000 = i | 0x80;
-            *(volatile u32 *)0xCC008000 = ((u32 *)((u8 *)gx + 0x3C))[i];
-            *(volatile u8 *)0xCC008000 = 8;
-            *(volatile u8 *)0xCC008000 = i | 0x90;
-            *(volatile u32 *)0xCC008000 = ((u32 *)((u8 *)gx + 0x5C))[i];
+            GXWGFifo.u8 = 8;
+            GXWGFifo.u8 = i | 0x70;
+            GXWGFifo.u32 = *(u32 *)((u8 *)gx + (off + 0x1C));
+            GXWGFifo.u8 = 8;
+            GXWGFifo.u8 = i | 0x80;
+            GXWGFifo.u32 = *(u32 *)((u8 *)gx + (off + 0x3C));
+            GXWGFifo.u8 = 8;
+            GXWGFifo.u8 = i | 0x90;
+            GXWGFifo.u32 = *(u32 *)((u8 *)gx + (off + 0x5C));
         }
     }
     *(u8 *)((u8 *)gx + 0x4F2) = 0;
