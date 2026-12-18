@@ -2614,6 +2614,12 @@ void fn_800E7D18(s32 arg0) {
     fn_800098EC(arg0);
 }
 
+void *fn_800E828C(void) {
+    extern void *lbl_801FEEE4[2];
+    extern s32 lbl_801FF894;
+    return lbl_801FEEE4[(lbl_801FF894 ^ 1) & 1];
+}
+
 u16 fn_800E82A4(void) {
     extern u16 lbl_801FF892;
     return lbl_801FF892;
