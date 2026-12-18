@@ -20,6 +20,15 @@ void fn_8013D1C8(void) {
     fn_801472A8();
 }
 
+void fn_8013D64C(s32 arg0) {
+    M2C_UNK fn_8011AB00(u8);
+    extern s32 lbl_801FFEA8;
+    if ((s32) lbl_801FFEA8 != arg0) {
+        fn_8011AB00((u8) arg0);
+        lbl_801FFEA8 = arg0;
+    }
+}
+
 void fn_8013D768(void) {
     extern s32 lbl_801FFEA0;
     lbl_801FFEA0 = 0;
