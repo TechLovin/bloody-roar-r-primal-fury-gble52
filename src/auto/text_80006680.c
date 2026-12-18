@@ -31,6 +31,7 @@ extern void fn_80008924(const char *, ...);
 extern char lbl_801FD888;
 extern char lbl_801FD890;
 extern char lbl_801FD898;
+void fn_8000A3D0(ObjA3 *);
 void fn_8000A6B0(ObjA3 *);
 void fn_8000A6E8(ObjA3 *);
 void fn_8000A474(ObjA3 *);
