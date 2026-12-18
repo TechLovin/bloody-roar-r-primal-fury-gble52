@@ -2899,17 +2899,19 @@ void fn_8013D240(s32);
 #pragma push
 #pragma inline_depth(0)
 void fn_8014F440(void) {
-    u8 spC[0x48];
-    s32 i;
+    u8 spC[0x40];
     s32 sp8;
+    s32 i;
     fn_8011A694(spC, lbl_80201C3C, lbl_80201C40, lbl_80201C40);
     fn_8011A6A4(spC, lbl_80201C3C, lbl_80201C40, lbl_80201C40);
     fn_8011A428(spC, lbl_80201C3C, lbl_80201C40, lbl_80201C40, lbl_80201C3C, lbl_80201C40, lbl_80201C40);
     sp8 = lbl_801FF1BC;
     fn_8011A6C0(spC, &sp8);
-    for (i = 0; i < 8; i++) {
+    i = 0;
+    do {
         fn_8011A6E8(spC, fn_80141E6C(i));
-    }
+        i++;
+    } while (i < 8);
     fn_8013D240(-1);
 }
 #pragma pop
@@ -3888,6 +3890,7 @@ void fn_80157948(void *arg0, int arg1) {
     memset(p, 0, 8);
     *(int *)((char *)p + 4) = arg1;
     fn_80157A50(arg0, p);
+    return;
 }
 
 int fn_80157A50(int *arg0, int *arg1) {
@@ -5024,3 +5027,5 @@ void fn_80177E5C(s32 arg0, s32 arg1, s32 arg2, s32 arg3) {
     M2C_UNK fn_80177E80(s32, s32, s32, s32, s32);
     fn_80177E80(arg0, arg1, arg2, arg3, arg2);
 }
+typedef struct { char pad[4]; char a[0xC]; s32 unk10; } Src80156308;
+typedef struct { char pad[0x1C]; u32 unk1C; } Dst80156308;
