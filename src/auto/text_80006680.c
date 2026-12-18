@@ -4067,8 +4067,8 @@ s32 fn_800249F4(void) {
 
 s32 fn_80024A30(void) {
     u8 *g = (u8 *)&lbl_801AAFF8;
-    s16 *p = (s16 *)(g + 0xA4);
     u8 *b = g + 0xA4;
+    s16 *p = (s16 *)(g + 0xA4);
     s32 i;
     for (i = 0; i < *(s32 *)(g + 0x54); i++) {
         if (p[3] == 3) {
