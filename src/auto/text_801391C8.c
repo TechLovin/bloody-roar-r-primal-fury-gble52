@@ -3640,6 +3640,7 @@ void fn_80155B50(void **arg0, void **arg1) {
     extern char lbl_801FF258;
     extern char lbl_801FF27C;
     void *list;
+    void *result;
     void **p;
     u32 *src;
     void *n;
@@ -3652,6 +3653,7 @@ void fn_80155B50(void **arg0, void **arg1) {
             arg0[0] = (void *)fn_80155AD8;
         }
         src = (u32 *)arg1[1];
+        result = NULL;
         list = NULL;
         p = &list;
         if (src != NULL) {
@@ -3665,8 +3667,9 @@ void fn_80155B50(void **arg0, void **arg1) {
                 ((u32 *)*p)[1] = src[0];
                 p = (void **)*p;
             }
+            result = list;
         }
-        arg0[1] = list;
+        arg0[1] = result;
         arg0[2] = (void *)-1;
     }
 }
@@ -4451,6 +4454,32 @@ void fn_8015B570(s32 *arg0, u8 arg1) {
     }
 }
 
+s32 fn_8015CBAC(u8 *a, s32 idx, u8 *c) {
+    u8 *e = a + idx * 8;
+    u8 *t = *(u8 **)(e + 0x48);
+    u8 k = t[0xE];
+    s32 i;
+    u8 *p;
+    if (k != 0xFF) {
+        if (k < 4) return -1;
+        e[0x44] = 5;
+        e[0x46] = lbl_801A7A04[t[0xE] - 4];
+        return 0;
+    }
+    p = c + 8;
+    for (i = 4; i < 8; i++, p += 2) {
+        if (p[0xD] == 0) {
+            c[i * 2 + 0xD] = 1;
+            t[0xE] = i;
+            t[0xF] = 3;
+            a[idx * 8 + 0x44] = 5;
+            a[idx * 8 + 0x46] = lbl_801A7A04[i - 4];
+            return 0;
+        }
+    }
+    return -1;
+}
+
 extern s32 lbl_801A7A04[];
 void fn_8015D860(s32);
 void fn_8015DD80(void *arg0, s32 arg1) {
@@ -4470,11 +4499,12 @@ void fn_8015DD80(void *arg0, s32 arg1) {
 
 void fn_8015E4C4(u32 *a, s32 *b, u8 *node, s32 n, s32 depth) {
     s32 i;
-    for (i = 0; i < n; i++) {
-        if (a[i] == (u32)node) {
+    u32 *q = a;
+    for (i = 0; i < n; i++, q++) {
+        if (*q == (u32)node) {
             if (b[i] < depth) {
-                s32 j;
                 u8 *c = node;
+                s32 j;
                 b[i] = depth;
                 for (j = 0; j < 4; j++, c += 8) {
                     if (c[0x24] == 1) fn_8015E4C4(a, b, *(u8 **)(c + 0x28), n, depth + 1);
@@ -4640,6 +4670,17 @@ void fn_80162AD4(N8016 *arg0, s32 arg1, u8 arg2) {
     for (n = *(N8016 **)(lbl_801FFFE0 + arg0->b3 * 4); n != NULL && n->b5 > arg0->b5; n = n->next) {
     }
     fn_80162874(arg0, (s32)n);
+}
+
+void fn_80162BBC(N8016 *arg0, s32 arg1, N8016 *arg2) {
+    extern void fn_80162874(void *, s32);
+    extern u8 lbl_801FFFC8;
+    u8 lvl = (&lbl_801FFFC8)[1];
+    u8 t5 = arg2->b5;
+    arg0->x1C = arg1;
+    arg0->b3 = lvl + 1;
+    arg0->b5 = t5;
+    fn_80162874(arg0, (s32)arg2);
 }
 
 void fn_80162FCC(N8016 *arg0, u8 arg1) {
