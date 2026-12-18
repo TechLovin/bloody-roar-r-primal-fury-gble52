@@ -916,6 +916,13 @@ s32 fn_80143690(void *arg0) {
     return M2C_FIELD(arg0, s32 *, 0x28);
 }
 
+M2C_UNK fn_80102FB0(s32, s32);
+M2C_UNK fn_80144324();
+void fn_8014428C(s32 arg0, s32 arg1) {
+    fn_80144324();
+    fn_80102FB0(arg0, arg1);
+}
+
 void *fn_80153BEC(void);
 extern void fn_80103100(void *, void *);
 void fn_801450F0(void *arg0, s32 arg1);
