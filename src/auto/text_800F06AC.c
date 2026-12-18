@@ -611,6 +611,12 @@ s32 fn_80105B48(u32 arg0) {
     return 3;
 }
 
+void fn_80105F90(void);
+void fn_80105F90(void) {
+    extern Node fn_80105FB8;
+    fn_801046B4(&fn_80105FB8);
+}
+
 extern Node fn_801066EC;
 void fn_801066C4(void) {
     fn_801045E4(&fn_801066EC);
