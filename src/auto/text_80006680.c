@@ -10,6 +10,9 @@ static inline void lv4sub(LV4 *r, LV4 *a, LV4 *b) { r->x = a->x - b->x; r->y = a
 static inline void lv4scale(LV4 *r, f32 t) { r->x *= t; r->y *= t; r->z *= t; r->w *= t; }
 static inline void lv4add(LV4 *r, LV4 *a, LV4 *b) { r->x = a->x + b->x; r->y = a->y + b->y; r->z = a->z + b->z; r->w = a->w + b->w; }
 typedef struct Node161 { struct Node161 *next; s32 id; u16 key; } Node161;
+extern s32 lbl_801FF634;
+s32 fn_80124F10(s32, s32, s32, s32, s32, s32, s32, s32);
+void fn_8014D92C(void *);
 extern u8 lbl_8017B838[];
 extern u8 lbl_801A8990[];
 typedef struct Blk32 { s32 w[8]; } Blk32;
@@ -3596,6 +3599,20 @@ void fn_80012874(void *arg0, f32 *arg1) {
     arg1[0] = *(f32 *)(q + 0x50);
     arg1[1] = *(f32 *)(q + 0x60);
     arg1[2] = *(f32 *)(q + 0x70);
+}
+
+extern f32 lbl_801AA450[];
+void fn_80012AB4(f32 *o) {
+    if (lbl_801FF4D0 < 0) {
+        if (lbl_801FF4D8 == o) {
+            lbl_801FF4D0 = 1;
+        }
+        return;
+    }
+    o[0x14] += lbl_801AA450[3];
+    o[0x18] += lbl_801AA450[7];
+    o[0x1C] += lbl_801AA450[11];
+    lbl_801FF4D0++;
 }
 
 void fn_80012F88(void) {
