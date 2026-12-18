@@ -109,6 +109,11 @@ s32 fn_800FA930(void) {
     return *(s32 *)0x80000028;
 }
 
+void fn_800FB054(void) {
+    extern s32 lbl_801FF9A0;
+    lbl_801FF9A0 = 1;
+}
+
 s32 fn_800FFA6C(void) {
     return 4;
 }
