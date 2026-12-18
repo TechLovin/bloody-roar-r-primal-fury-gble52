@@ -17,6 +17,10 @@ s32 fn_800F3824(void) {
     return 0;
 }
 
+s32 fn_800F382C(void) {
+    return 0;
+}
+
 void TRKUARTInterruptHandler(void) {
 
 }
