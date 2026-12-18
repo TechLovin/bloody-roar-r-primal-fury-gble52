@@ -3216,7 +3216,6 @@ void fn_8015123C(u8 *arg0) {
     }
 }
 
-extern u8 lbl_801FB2F0[];
 void fn_80151E08(s16 arg0) {
     s32 en = OSDisableInterrupts();
     *(s16 *)(lbl_801FB098 + 0x2C) = arg0;
