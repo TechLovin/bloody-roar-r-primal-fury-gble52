@@ -7,6 +7,7 @@ typedef struct Blk32 { s32 w[8]; } Blk32;
 typedef struct Own8001C { u8 pad0[0x120]; u32 f120; u8 pad124[0x10]; u32 f134; } Own8001C;
 typedef struct Chr8001C { u8 pad0[4]; s32 f4; u8 pad8[0x30]; Own8001C *f38; u8 pad3C[4]; struct { u8 pad[0x18]; u32 f18; u32 f1C; } *f40; u8 pad44[0xC8]; u32 *f10C; u8 pad110[0x24]; u32 f134; u8 pad138[4]; s32 f13C; u8 pad140[0x12C]; s32 f26C; s32 f270; s32 f274; s32 f278; u8 pad27C[4]; s32 f280; u8 pad284[0x590]; s32 f814; } Chr8001C;
 void fn_8002B078();
+void fn_80034170(void *);
 typedef struct HeapBlk { struct HeapBlk *next; struct HeapBlk *prev; u32 size; s32 used; } HeapBlk;
 extern f32 lbl_802002A0;
 extern f32 lbl_802002C4;
@@ -4193,6 +4194,21 @@ s32 fn_8001D0BC(void *arg0) {
     return M2C_FIELD(M2C_FIELD(arg0, void **, 0x40), s32 *, 0x24);
 }
 
+void fn_8001D0FC(Chr8001C *o) {
+    u32 v = o->f40->f18;
+    if ((v & 0xF00) == 0x200) {
+        fn_8008F5E8(0x308, v + (o->f4 << 8), 0x7F00, 0);
+    } else {
+        fn_8008F5E8(0x308, v, 0x7F00, 0);
+    }
+    v = o->f40->f1C;
+    if ((v & 0xF00) == 0x200) {
+        fn_8008F5E8(0x308, v + (o->f4 << 8), 0x7F00, 0x14);
+    } else {
+        fn_8008F5E8(0x308, v, 0x7F00, 0x14);
+    }
+}
+
 extern void fn_80008924(const char *, ...);
 extern s32 lbl_8017CD0C[];
 extern char lbl_8017C95C[];
@@ -5349,11 +5365,11 @@ extern f32 lbl_80200680;
 void fn_80012874(void *, f32 *);
 void fn_800125D4(void *, void *);
 void fn_80011F5C(void *, s32);
-s16 fn_80039624(void *arg0, s32 arg1) {
+s32 fn_80039624(void *arg0, s32 arg1) {
     return (s16) (arg1 + (s32) (lbl_80200680 * *(f32 *)((char *)*(void **)((char *)*(void **)((char *)arg0 + 0x108) + 0x38) + 0x30)));
 }
 
-s16 fn_8003965C(void *arg0, s32 arg1) {
+s32 fn_8003965C(void *arg0, s32 arg1) {
     return (s16) (arg1 - (s32) (lbl_80200680 * *(f32 *)((char *)*(void **)((char *)*(void **)((char *)arg0 + 0x108) + 0x38) + 0x30)));
 }
 
