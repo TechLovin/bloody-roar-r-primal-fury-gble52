@@ -7220,9 +7220,8 @@ void fn_80094780(EObj *o) {
         ok = 1;
     }
     if (ok != 0) {
-        n = o->f18;
-        if (n != NULL) {
-            while (n != NULL) {
+        if (o->f18 != NULL) {
+            for (n = o->f18; n != NULL; n = n->next) {
                 void **c = *(void ***)((u8 *)n + 8);
                 if (c != NULL && c[2] != NULL) {
                     u8 *q = c[2];
@@ -7234,7 +7233,6 @@ void fn_80094780(EObj *o) {
                         q = *(u8 **)(q + 8);
                     }
                 }
-                n = *(N3 **)((u8 *)n + 4);
             }
         }
     }
