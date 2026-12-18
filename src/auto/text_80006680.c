@@ -4915,14 +4915,17 @@ void fn_800B0B04(void *arg0, void *arg1) {
 f32 fn_800B0B30(u32 arg0, f32 farg0) {
     extern f32 lbl_801973F0[][2];
     u32 i;
+    f32 res;
     if (arg0 != 0U) {
         i = arg0 - 1;
         if (i > 7U) {
             i = 7;
         }
-        return (f32) (s32) (farg0 * lbl_801973F0[i][0]) * lbl_801973F0[i][1];
+        res = (f32) (s32) (farg0 * lbl_801973F0[i][0]) * lbl_801973F0[i][1];
+    } else {
+        res = (f32) (s32) farg0;
     }
-    return (f32) (s32) farg0;
+    return res;
 }
 
 void fn_800B0BC8(f32 *out, void *a, f32 *v) {
@@ -5109,22 +5112,42 @@ s32 fn_800B15EC(s32 arg0) {
 
 void fn_800B1640(s32 arg0, s32 *arg1, u32 arg2) {
     extern void fn_800EF078(s32, void *);
-    extern char lbl_801FED08[];
-    s32 *p = arg1 + 0;
+    extern char lbl_801FED08;
+    s32 *p = arg1;
     u8 first = 0;
     u8 bit = 1;
-    u8 i;
-    for (i = 0; i < 0x20; i++) {
+    u8 i = 0;
+    s32 sh = 1;
+    while (i < 0x20) {
         if (arg2 & bit) {
             if (first) {
-                fn_800EF078(arg0, lbl_801FED08);
+                fn_800EF078(arg0, &lbl_801FED08);
             }
             fn_800EF078(arg0, (void *)*p);
             first = 1;
         }
-        bit = bit << 1;
+        bit = bit << sh;
         p++;
+        i++;
     }
+}
+
+void fn_800B16DC(s32 *p, s32 arg1, s16 arg2, s16 arg3) {
+    extern f32 lbl_802011B8;
+    *(s16 *)((char *)p + 8) = arg2;
+    *(s16 *)((char *)p + 0xA) = arg3;
+    p[3] = 0; p[4] = 0; p[5] = 0; p[6] = 0; p[8] = 0; p[7] = 0;
+    p[9] = 0; p[10] = 0; p[11] = 0; p[12] = 0; p[13] = 0; p[14] = 0;
+    p[15] = 0; p[16] = 0; p[17] = 0; p[18] = 0; p[19] = 0; p[20] = 0;
+    p[21] = 0; p[22] = 0; p[23] = 0; p[24] = 0; p[25] = 0; p[26] = 0;
+    p[27] = 0; p[28] = 0;
+    ((f32 *)p)[29] = lbl_802011B8;
+    ((f32 *)p)[30] = lbl_802011B8;
+    ((f32 *)p)[31] = lbl_802011B8;
+    ((f32 *)p)[32] = lbl_802011B8;
+    p[33] = 0; p[34] = 0; p[35] = 0; p[36] = 0;
+    p[37] = 0; p[38] = 0; p[39] = 0; p[40] = 0;
+    p[41] = arg1;
 }
 
 void fn_800B1ACC(s16 arg0) {
@@ -6929,6 +6952,14 @@ void fn_800EAA08(void) {
         }
         *(u64 *)(r + 0x148) = *(u64 *)(r + 0x140);
         *(s64 *)(r + 0x140) = OSGetTime();
+    }
+}
+
+void fn_800EAD6C(void) {
+    extern u8 *lbl_801FF8B8;
+    u8 *p = lbl_801FF8B8;
+    if (p != NULL) {
+        *(u16 *)(p + 0x164) &= ~4;
     }
 }
 
