@@ -6,6 +6,7 @@ typedef struct Obj8958 { int a; int b; int c; int d; int e; int f; f32 k; f32 l;
 typedef struct LNode { struct LNode *prev; struct LNode *next; struct LObj *obj; } LNode;
 typedef struct LObj { int unk0; u32 flags; } LObj;
 typedef struct LOwner { char pad[0x14]; u32 flags; LNode *list; } LOwner;
+typedef struct FNode { struct FNode *next; void *data; } FNode;
 typedef struct PNode { u32 *item; void *unk4; struct PNode *next; } PNode;
 typedef struct PHead { u32 unk0; s16 unk4; u32 *unk8; u32 unkC; PNode *unk10; PNode *unk14; } PHead;
 typedef struct PLnk { u32 unk0; struct PLnk **unk4; } PLnk;
