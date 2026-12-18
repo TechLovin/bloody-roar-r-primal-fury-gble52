@@ -3595,6 +3595,13 @@ s32 fn_8008F5C0(s32 arg0) {
     return lbl_801FF614;
 }
 
+void fn_8008FAB4(void) {
+    if (fn_80091560() != 0U) {
+        fn_80091568();
+        fn_8000E92C(fn_80107970());
+    }
+}
+
 void fn_80091378(s32 arg0) {
     extern s32 lbl_801FF660;
     lbl_801FF660 = arg0;
