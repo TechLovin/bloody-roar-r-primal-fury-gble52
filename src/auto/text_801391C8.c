@@ -45,6 +45,11 @@ void fn_8014F160(void) {
 
 }
 
+s32 fn_8014F5EC(void) {
+    extern s32 lbl_801FF1A0;
+    return lbl_801FF1A0;
+}
+
 s32 fn_8015AF64(void) {
     return 0;
 }
