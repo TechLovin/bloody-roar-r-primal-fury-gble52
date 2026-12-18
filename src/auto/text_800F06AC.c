@@ -146,15 +146,38 @@ void usr_put_initialize(void) {
 
 }
 
-s32 fn_800F381C(void) {
+void fn_800F331C(s32 arg0) {
+    s32 r5;
+    switch (fn_800F4C9C()) {
+    case 0:
+        r5 = 0;
+        break;
+    case 0x704:
+        r5 = 0x21;
+        break;
+    case 0x705:
+        r5 = 0x22;
+        break;
+    case 0x706:
+        r5 = 0x20;
+        break;
+    default:
+        r5 = 1;
+        break;
+    }
+    fn_800F21E4(arg0, 0x80, r5);
+    return;
+}
+
+s32 fn_800F381C(void *a) {
     return 0;
 }
 
-s32 fn_800F3824(void) {
+s32 fn_800F3824(void *a) {
     return 0;
 }
 
-s32 fn_800F382C(void) {
+s32 fn_800F382C(void *a) {
     return 0;
 }
 
@@ -270,27 +293,28 @@ s32 fn_800F3CF0(void) {
 
 s32 fn_800F3D3C(s32 first, u32 last, void *buf, s32 *size, s32 write) {
     TRKExcStatus_t saved;
-    TRKExcStatus_t *st = &gTRKExceptionStatus_8019E69C;
     s32 count;
     s32 err;
+    u32 *regs;
 
     if (last > 0x24) {
         return 0x701;
     }
+    saved = gTRKExceptionStatus_8019E69C;
     count = last - first + 1;
-    saved = *st;
-    ((u8 *)st)[0xD] = 0;
+    regs = &gTRKCPUState[first];
+    ((u8 *)&gTRKExceptionStatus_8019E69C)[0xD] = 0;
     *size = count * 4;
     if (write != 0) {
-        err = fn_800F1B48(buf, &gTRKCPUState[first], count);
+        err = fn_800F1B48(buf, regs, count);
     } else {
-        err = fn_800F1E1C(buf, &gTRKCPUState[first], count);
+        err = fn_800F1E1C(buf, regs, count);
     }
-    if (((u8 *)st)[0xD] != 0) {
+    if (((u8 *)&gTRKExceptionStatus_8019E69C)[0xD] != 0) {
         *size = 0;
         err = 0x702;
     }
-    *st = saved;
+    gTRKExceptionStatus_8019E69C = saved;
     return err;
 }
 
