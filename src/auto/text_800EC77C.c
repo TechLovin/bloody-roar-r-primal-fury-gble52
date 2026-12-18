@@ -57,10 +57,10 @@ s32 fwide(FileFlags *f, s32 mode) {
             f->mode2 = 1;
         }
         return mode;
-    case 1:
-        return -1;
     case 2:
         return 1;
+    case 1:
+        return -1;
     default:
         return (s32)f;
     }
@@ -71,7 +71,7 @@ s32 fn_800FFA74(s32, s32);
 s32 fn_800FFA6C(u8 *, s32);
 extern s32 lbl_801FF910;
 f32 fn_800EF3BC(f32 x) {
-    return __fabs(x);
+    return fabsf(x);
 }
 
 void fn_800EFBDC(void) {
