@@ -2716,11 +2716,14 @@ void fn_801636B8(void *arg0, s32 arg1) {
     fn_8014B3A4(temp_r31, 0, fn_80163504(arg1), 0);
 }
 
+extern s32 lbl_801FF3D0;
+extern s32 lbl_801FF3D4;
+extern void *lbl_801FFFD4;
+extern char **lbl_801FFFE4;
+extern u64 fn_800EC534(u64, s32);
 void fn_801636FC(void **arg0) {
     s32 var_r0;
     u16 temp_r4;
-    void *temp_r4_2;
-    void *temp_r4_3;
 
     if (arg0 != NULL) {
         temp_r4 = M2C_FIELD(arg0, u16 *, 4);
@@ -2732,10 +2735,10 @@ void fn_801636FC(void **arg0) {
             var_r0 = -(s32) temp_r4 == 0;
         }
         if ((var_r0 != 0) && (arg0 != NULL)) {
-            temp_r4_2 = *arg0;
-            M2C_FIELD(temp_r4_2, M2C_UNK (**)(void **, void *), 0x30)(arg0, temp_r4_2);
-            temp_r4_3 = *arg0;
-            M2C_FIELD(temp_r4_3, M2C_UNK (**)(void **, void *), 0x34)(arg0, temp_r4_3);
+            void *t = *arg0;
+            M2C_FIELD(t, void (**)(void **), 0x30)(arg0);
+            t = *arg0;
+            M2C_FIELD(t, void (**)(void **), 0x34)(arg0);
         }
     }
 }
@@ -2758,6 +2761,18 @@ void fn_8016383C(s32 arg0) {
     temp_r3_3 = temp_r3_2 + 1;
     lbl_80200009 = temp_r3_3;
     lbl_80200008 = temp_r3_3 + 1;
+}
+
+s32 fn_80163884(char *arg0, LNode *arg1) {
+    LNode **p = (LNode **)(arg0 + 4);
+    s32 sum = 0;
+    while (*p != NULL) {
+        sum += (*p)->val;
+        p = (LNode **)*p;
+    }
+    *p = arg1;
+    (*p)->next = NULL;
+    return sum;
 }
 
 void fn_80164D64(s32 arg0, s32 arg1, s32 arg2) {
