@@ -119,12 +119,12 @@ void fn_8013C748(void) {
 }
 
 void fn_8013CC9C(s32 *arg0, s32 *arg1, s32 *arg2, f64 farg0) {
-    extern struct { s32 a; s32 b; s32 c; u8 d; } lbl_801F9900;
+    extern s32 lbl_801F9900[];
     extern f64 lbl_80201AD0;
-    lbl_801F9900.a = *arg0;
-    lbl_801F9900.b = *arg1;
-    lbl_801F9900.c = *arg2;
-    lbl_801F9900.d = lbl_80201AD0 * farg0;
+    lbl_801F9900[0] = *arg0;
+    lbl_801F9900[1] = *arg1;
+    lbl_801F9900[2] = *arg2;
+    *(u8 *)&lbl_801F9900[3] = lbl_80201AD0 * farg0;
 }
 
 void fn_8013CCE0(f32 farg0) {
@@ -463,6 +463,33 @@ void fn_8013F144(void **arg0) {
     }
 }
 
+extern char lbl_801A5D80[];
+extern char lbl_801A7620[];
+extern u32 lbl_801FFEC0;
+extern s32 lbl_801FFEC8;
+extern List8013F2B8 *lbl_801FFECC;
+void fn_8013C3D0(void *);
+void fn_8015E090(void *);
+void fn_8015B710(void *, int, int);
+void fn_8013EFDC(void);
+void fn_8013F120(void);
+void fn_8013E320(void);
+void fn_8013E460(void);
+void fn_8013EF64(void);
+void fn_8013E0C8(void);
+void fn_8013F31C(void *);
+void fn_8013F3B8(void *);
+void fn_8013F3B8(void *self) {
+    if ((u32)self == lbl_801FFEC0) {
+        lbl_801FFEC0 = 0;
+    }
+    if ((u32)self == (u32)lbl_801A5D80) {
+        lbl_801FFEC8 = 0;
+        lbl_801FFECC = 0;
+    }
+    (*(void (**)(void *))(*(char **)(lbl_801A5D80 + 0x14) + 0x38))(self);
+}
+
 void *fn_8013F4F8(void) {
     extern char lbl_801F99A0[];
     return lbl_801F99A0;
@@ -737,19 +764,17 @@ void **fn_80145544(u32 *arg0) {
     extern u32 fn_8015B148();
     extern void **fn_8015B08C();
     extern M2C_UNK fn_801615F4(M2C_UNK *, M2C_UNK, M2C_UNK *);
-    extern M2C_UNK lbl_801A6158;
+    extern char lbl_801A6158[];
     extern M2C_UNK lbl_801FF0F8;
     extern M2C_UNK lbl_801FF100;
-    extern M2C_UNK *lbl_801FFF00;
+    extern char *lbl_801FFF00;
     void **var_r31;
-    M2C_UNK *var_r3;
 
     if (arg0 != NULL) {
         if ((*arg0 == 0U) || (fn_8015B148() == 0U)) {
-            var_r3 = lbl_801FFF00;
-            if (var_r3 != NULL) {
-            } else {
-                var_r3 = &lbl_801A6158;
+            char *var_r3 = lbl_801FFF00;
+            if (var_r3 == NULL) {
+                var_r3 = lbl_801A6158;
             }
             var_r31 = fn_8015B08C(var_r3);
             if (var_r31 == NULL) {
