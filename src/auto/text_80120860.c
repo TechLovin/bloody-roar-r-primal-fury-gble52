@@ -9,6 +9,8 @@ static inline s16 sext(s16 v, int n) {
 }
 
 u8 *fn_80120860(u8 *p, s16 *a, s16 *b) {
+    s16 t;
+    int n;
     u8 c0 = p[0];
     u8 c1 = p[1];
     if (c0 == 0x80 && c1 == 0) {
@@ -24,11 +26,21 @@ u8 *fn_80120860(u8 *p, s16 *a, s16 *b) {
     c0 = p[0];
     c1 = p[1];
     if (c0 & 0x80) {
-        *b = (s16)((s16)(((c0 << 8) & 0x7F00) | c1) * 2) >> 1;
-        return p + 2;
+        n = 1;
+        t = ((c0 << 8) & 0x7F00) | c1;
+        t <<= n;
+        t >>= n;
+        *b = t;
+        p += 2;
+    } else {
+        n = 9;
+        t = c0;
+        t <<= n;
+        t >>= n;
+        *b = t;
+        p += 1;
     }
-    *b = (s16)((s16)c0 << 9) >> 9;
-    return p + 1;
+    return p;
 }
 
 void fn_80120B1C(List *list, Node *n) {
