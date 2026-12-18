@@ -270,32 +270,30 @@ s32 fn_800F3CF0(void) {
 
 s32 fn_800F1B48(void *, u32 *, s32);
 s32 fn_800F1E1C(void *, u32 *, s32);
-s32 fn_800F4C9C(void);
 void fn_800F21E4(s32, s32, s32);
 s32 fn_800F3D3C(s32 first, u32 last, void *buf, s32 *size, s32 write) {
     TRKExcStatus_t saved;
+    TRKExcStatus_t *st = &gTRKExceptionStatus_8019E69C;
     s32 count;
     s32 err;
-    u32 *regs;
 
     if (last > 0x24) {
         return 0x701;
     }
-    saved = gTRKExceptionStatus_8019E69C;
     count = last - first + 1;
-    regs = &gTRKCPUState[first];
-    ((u8 *)&gTRKExceptionStatus_8019E69C)[0xD] = 0;
+    saved = *st;
+    ((u8 *)st)[0xD] = 0;
     *size = count * 4;
     if (write != 0) {
-        err = fn_800F1B48(buf, regs, count);
+        err = fn_800F1B48(buf, &gTRKCPUState[first], count);
     } else {
-        err = fn_800F1E1C(buf, regs, count);
+        err = fn_800F1E1C(buf, &gTRKCPUState[first], count);
     }
-    if (((u8 *)&gTRKExceptionStatus_8019E69C)[0xD] != 0) {
+    if (((u8 *)st)[0xD] != 0) {
         *size = 0;
         err = 0x702;
     }
-    gTRKExceptionStatus_8019E69C = saved;
+    *st = saved;
     return err;
 }
 
