@@ -415,6 +415,16 @@ s32 fn_80157338(void *arg0) {
     return 0;
 }
 
+s32 *fn_80157AC0(s32 arg0, s32 *arg1) {
+    extern M2C_UNK lbl_801FF2E8;
+    extern M2C_UNK lbl_801FF300;
+    if (arg1 == NULL) {
+        fn_801615F4(&lbl_801FF2E8, 0xCA, &lbl_801FF300);
+    }
+    *arg1 = arg0;
+    return arg1;
+}
+
 void fn_80158F90(void) {
     M2C_UNK fn_80158BB4();
     fn_80158BB4();
