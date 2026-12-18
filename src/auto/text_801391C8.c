@@ -1746,14 +1746,13 @@ void fn_8013F144(void **arg0) {
 
 void *fn_8013F198(void) {
     extern void *fn_8015B08C();
-    extern void fn_801615F4(void *, s32, void *);
+    extern void fn_801615F4(void *, int, void *);
     extern char lbl_801A5D80[];
-    extern char lbl_801FF098[];
-    extern char lbl_801FF0A0[];
+    extern char lbl_801FF098, lbl_801FF0A0;
     extern char *lbl_801FFEC0;
     void *r = fn_8015B08C(lbl_801FFEC0 ? lbl_801FFEC0 : lbl_801A5D80);
     if (r == NULL) {
-        fn_801615F4(lbl_801FF098, 0x432, lbl_801FF0A0);
+        fn_801615F4(&lbl_801FF098, 0x432, &lbl_801FF0A0);
     }
     return r;
 }
@@ -6548,7 +6547,7 @@ void fn_801615F4(void *a, int b, void *c) {
 
 void fn_8016164C(void *a, s32 b, void *c) {
     extern void OSReport(const char *, ...);
-    extern void fn_800F8BAC(void *, s32, void *);
+    extern void fn_800F8BAC(void *, s32, void *, ...);
     extern void fn_8016155C(void);
     extern char lbl_801A7C00[];
     extern char lbl_801FBE18[];
