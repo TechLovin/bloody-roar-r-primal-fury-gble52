@@ -44,21 +44,24 @@ static inline s32 __init_check(void) {
 }
 
 void __prep_buffer(void *arg0);
-s32 __flush_buffer(void *arg0, s32 *arg1) {
+s32 __flush_buffer(FlushFile *f, s32 *arg1) {
     s32 r;
-    s32 n = M2C_FIELD(arg0, s32 *, 0x20) - M2C_FIELD(arg0, s32 *, 0x18);
+    s32 n = f->unk20 - f->unk18;
     if (n != 0) {
-        M2C_FIELD(arg0, s32 *, 0x24) = n;
-        r = M2C_FIELD(arg0, s32 (**)(s32, s32, void *, s32), 0x3C)(M2C_FIELD(arg0, s32 *, 0x0), M2C_FIELD(arg0, s32 *, 0x18), (char *) arg0 + 0x24, M2C_FIELD(arg0, s32 *, 0x44));
+        f->unk24 = n;
+        r = f->unk3C(f->unk0, f->unk18, &f->unk24, f->unk44);
         if (arg1 != NULL) {
-            *arg1 = M2C_FIELD(arg0, s32 *, 0x24);
+            *arg1 = f->unk24;
         }
         if (r != 0) {
             return r;
         }
-        M2C_FIELD(arg0, s32 *, 0x14) += M2C_FIELD(arg0, s32 *, 0x24);
+        f->unk14 += f->unk24;
     }
-    __prep_buffer(arg0);
+    f->unk20 = f->unk18;
+    f->unk24 = f->unk1C;
+    f->unk24 = f->unk24 - (f->unk14 & f->unk28);
+    f->unk30 = f->unk14;
     return 0;
 }
 
@@ -84,15 +87,13 @@ s32 fn_800ECD40(s32 arg0) {
 s32 wcstombs(s8 *dst, u16 *src, u32 n) {
     s32 i = 0;
     s8 c;
-    if (n > 0) {
-        do {
-            c = *src++;
-            *dst++ = c;
-            if (c == 0) {
-                break;
-            }
-            i++;
-        } while (--n != 0);
+    for (; n > 0; n--) {
+        c = *src++;
+        *dst++ = c;
+        if (c == 0) {
+            break;
+        }
+        i++;
     }
     return i;
 }
@@ -102,8 +103,9 @@ s32 fn_800ED080(u8 *a, u8 *b, s32 n) {
     b--;
     n++;
     while (--n != 0) {
-        u8 x = *++a;
-        u8 y = *++b;
+        u8 y, x;
+        x = *++a;
+        y = *++b;
         if (x != y) {
             return x < y ? -1 : 1;
         }
@@ -236,8 +238,8 @@ char* fn_800EF078(char* dst, const char* src) {
 }
 
 char* fn_800EF0A4(char* dst, const char* src, size_t n) {
-    unsigned char* d = (unsigned char*)dst - 1;
     const unsigned char* s = (const unsigned char*)src - 1;
+    unsigned char* d = (unsigned char*)dst - 1;
     n++;
     while (--n) {
         if (!(*++d = *++s)) {
@@ -251,15 +253,15 @@ char* fn_800EF0A4(char* dst, const char* src, size_t n) {
 char* fn_800EF0E8(char* dst, const char* src) {
     register unsigned char* d = (unsigned char*)dst;
     register const unsigned char* s = (const unsigned char*)src;
-    register unsigned long w, lw;
-    register int a = (unsigned long)s & 3;
+    register unsigned long w, lw, mask;
+    register unsigned long a = (unsigned long)s & 3;
     if (((unsigned long)d & 3) != a) {
         goto bytes;
     }
     if (a) {
         if (!(*d = *s)) return dst;
         {
-            int n = 3 - a;
+            unsigned long n = 3 - a;
             for (; n; n--) {
                 if (!(*++d = *++s)) return dst;
             }
@@ -269,13 +271,14 @@ char* fn_800EF0E8(char* dst, const char* src) {
     }
     w = *(unsigned long*)s;
     lw = lbl_801FEF14;
-    if (!((w + lw) & lbl_801FEF10)) {
+    mask = lbl_801FEF10;
+    if (!((w + lw) & mask)) {
         unsigned long* wd = (unsigned long*)d - 1;
         unsigned long* ws = (unsigned long*)s;
         do {
             *++wd = w;
             w = *++ws;
-        } while (!((w + lw) & lbl_801FEF10));
+        } while (!((w + lw) & mask));
         d = (unsigned char*)(wd + 1);
         s = (unsigned char*)ws;
     }
@@ -286,9 +289,9 @@ bytes:
     return dst;
 }
 
-size_t strlen(const char* s) {
+size_t strlen(const char* str) {
+    const unsigned char* s = (const unsigned char*)str - 1;
     size_t len = -1;
-    s--;
     do {
         len++;
     } while (*++s);
