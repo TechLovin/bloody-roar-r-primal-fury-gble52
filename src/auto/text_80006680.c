@@ -1,6 +1,8 @@
 /* Functions from 0x80006680 to 0x800EBFE8, found by decomp-toolkit. */
 #include "common.h"
 
+typedef struct V3 { f32 x, y, z; } V3;
+
 static inline void vsub3(f32 *r, f32 *a, f32 *b) {
     r[0] = a[0] - b[0];
     r[1] = a[1] - b[1];
