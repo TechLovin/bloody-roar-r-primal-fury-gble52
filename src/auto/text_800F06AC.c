@@ -114,6 +114,10 @@ void fn_800FB054(void) {
     lbl_801FF9A0 = 1;
 }
 
+s32 fn_800FC5A4(void) {
+    return *(s32 *)0x800000E4;
+}
+
 s32 fn_800FFA6C(void) {
     return 4;
 }
