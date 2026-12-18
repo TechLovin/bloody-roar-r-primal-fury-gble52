@@ -1390,6 +1390,20 @@ void fn_801468D0(N8014683C *arg0, u32 arg1, f32 farg0) {
     }
 }
 
+void fn_80146944(void *arg0, s32 arg1, f32 *arg2) {
+    char *p;
+    if (arg0 != NULL && (*(u16 *)((char *)arg0 + 0xC) & 0x3000) == 0x1000) {
+        p = *(char **)((char *)arg0 + 0x14);
+        if (*(u16 *)p & 2) {
+            p = *(char **)(p + 0x1C);
+            p += arg1 * 4;
+            *(f32 *)(p - 8) = *arg2;
+        } else {
+            *(f32 *)(p + 0x1C) = *arg2;
+        }
+    }
+}
+
 #pragma auto_inline reset
 void **fn_80146C94(void **arg0) {
     extern u32 fn_8015B148();
