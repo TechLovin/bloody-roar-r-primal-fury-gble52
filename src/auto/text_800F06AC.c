@@ -809,6 +809,7 @@ s32 fn_80107D6C(void) {
     return 0x80000000;
 }
 
+#pragma scheduling off
 s32 __PADDisableRecalibration(s32 arg0) {
     s32 en = OSDisableInterrupts();
     s32 old;
