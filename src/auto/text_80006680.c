@@ -3321,13 +3321,12 @@ void fn_80017210(F7Set *a, s32 mode, s32 mask) {
     s32 i;
     for (i = 0; i < a->count; i++) {
         F7Ent *e = &a->ents[i];
-        u32 v = e->flags;
-        if (v & mask) {
+        if (e->flags & mask) {
             switch (mode) {
-            case 0: e->flags = v | 1; break;
-            case 1: e->flags = v & ~1; break;
-            case 2: e->flags = v | 2; break;
-            case 3: e->flags = v & ~2; break;
+            case 0: e->flags |= 1; break;
+            case 1: e->flags &= ~1; break;
+            case 2: e->flags |= 2; break;
+            case 3: e->flags &= ~2; break;
             }
         }
     }
