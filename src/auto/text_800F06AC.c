@@ -244,6 +244,14 @@ typedef struct Fifo8011 {
     u8 saved[0x4F8];
 } Fifo8011;
 typedef struct QNode { struct QNode *next; struct QNode *prev; } QNode;
+typedef struct TNode {
+    int state;
+    unsigned prio;
+    int unk_8;
+    char pad[0x2C];
+    struct TNode *next;
+    struct TNode *prev;
+} TNode;
 extern QNode lbl_801D0DF8[4];
 typedef struct SramView { char pad[8]; u16 a[1]; } SramView;
 typedef struct MsgQ { char pad[8]; char queue[8]; void **msgArray; s32 msgCount; s32 firstIndex; s32 usedCount; } MsgQ;
@@ -6125,6 +6133,21 @@ void fn_8010EE28(s32 arg0, s32 arg1) {
     }
 }
 
+void fn_8010EEF8(s32 arg0, s32 arg1) {
+    char *p = lbl_801D0ED8 + arg0 * 0x110;
+    void (*cb)(s32, s32);
+    if (arg1 < 0 || (arg1 = fn_8010E9B8(arg0, *(s32 *)(p + 0xC) * ((u32)(*(char **)(p + 0x84) - *(char **)(p + 0x80)) >> 13), 0x2000, *(s32 *)(p + 0x84), fn_8010EE28)) < 0) {
+        if (*(u32 *)(p + 0xD0) == 0) {
+            fn_8010D1C4((s32 *)p, arg1);
+        }
+        cb = *(void (**)(s32, s32))(p + 0xD8);
+        if (cb != 0) {
+            *(s32 *)(p + 0xD8) = 0;
+            cb(arg0, arg1);
+        }
+    }
+}
+
 s32 fn_8010F97C(s32 arg0) {
     s32 fn_8010F234();
     s32 fn_8010F4B8(s32, s32);
@@ -7204,8 +7227,8 @@ void fn_801180E8(s32 *a) {
     a[1] = *(u32 *)((u8 *)__piReg + 0x10) + 0x80000000;
     a[6] = (*(u32 *)((u8 *)__piReg + 0x14) & 0xFBFFFFFF) + 0x80000000;
     if (lbl_801FFC6C != 0) {
-        a[5] = (*(u16 *)((u8 *)__cpReg + 0x38) | (*(u16 *)((u8 *)__cpReg + 0x3A) << 16)) + 0x80000000;
-        a[7] = *(u16 *)((u8 *)__cpReg + 0x30) | (*(u16 *)((u8 *)__cpReg + 0x32) << 16);
+        a[5] = ((*(u16 *)((u8 *)__cpReg + 0x3A) << 16) | *(u16 *)((u8 *)__cpReg + 0x38)) + 0x80000000;
+        a[7] = (*(u16 *)((u8 *)__cpReg + 0x32) << 16) | *(u16 *)((u8 *)__cpReg + 0x30);
     } else {
         a[7] = a[6] - a[5];
         if (a[7] < 0) {
@@ -7284,19 +7307,20 @@ void fn_80118960(void) {
 }
 
 void fn_80118D08(void) {
-    u8 i;
+    u8 *g = gx;
     s32 off = 0;
-    for (i = 0; i < 8; i++, off += 4) {
-        if (*(u8 *)((u8 *)gx + 0x4F2) & (1 << i)) {
+    u8 i = 0;
+    for (; i < 8; i++, off += 4) {
+        if (g[0x4F2] & (1 << i)) {
             *(volatile u8 *)0xCC008000 = 8;
             *(volatile u8 *)0xCC008000 = i | 0x70;
-            *(volatile u32 *)0xCC008000 = *(u32 *)((u8 *)gx + 0x1C + off);
+            *(volatile u32 *)0xCC008000 = *(u32 *)(g + 0x1C + off);
             *(volatile u8 *)0xCC008000 = 8;
             *(volatile u8 *)0xCC008000 = i | 0x80;
-            *(volatile u32 *)0xCC008000 = *(u32 *)((u8 *)gx + 0x3C + off);
+            *(volatile u32 *)0xCC008000 = *(u32 *)(g + 0x3C + off);
             *(volatile u8 *)0xCC008000 = 8;
             *(volatile u8 *)0xCC008000 = i | 0x90;
-            *(volatile u32 *)0xCC008000 = *(u32 *)((u8 *)gx + 0x5C + off);
+            *(volatile u32 *)0xCC008000 = *(u32 *)(g + 0x5C + off);
         }
     }
     *(u8 *)((u8 *)gx + 0x4F2) = 0;
