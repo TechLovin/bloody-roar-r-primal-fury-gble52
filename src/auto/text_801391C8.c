@@ -15,6 +15,7 @@ typedef struct Node8016360C {
     u8 pad14[8];
     void (*cb)(struct Node8016360C *, s32);
 } Node8016360C;
+typedef struct LNode { struct LNode *next; u8 val; } LNode;
 typedef struct E146 { u32 id; u32 pad; } E146;
 typedef struct R146 { u16 pad0[3]; u16 cnt; } R146;
 typedef struct N146 { struct N146 *next; R146 *res; } N146;
@@ -940,13 +941,13 @@ s32 fn_80142BCC(char *p, s32 arg1) {
 }
 
 void fn_80143408(void *arg0) {
-    s32 a[3];
-    s32 b[3];
-    s32 c[3];
-    s32 d[3];
+    s32 x[1];
+    char a[12];
+    char b[12];
+    char c[12];
     u32 *p;
     if (!(*(u32 *)((char *)arg0 + 8) & 2) && fn_80144210(arg0) != 0) {
-        d[0] = 0;
+        x[0] = 0;
         fn_801437A8(arg0, (s32)a);
         fn_80143D30(arg0, b);
         fn_801436D0(arg0, (s32)c);
