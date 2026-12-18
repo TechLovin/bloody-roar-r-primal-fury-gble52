@@ -46,6 +46,21 @@ void fn_8000A224(void) {
     fn_80151C9C();
 }
 
+void fn_8000A300(void *arg0, s32 arg1, s8 arg2) {
+    M2C_FIELD(arg0, s16 *, 0) = 0;
+    M2C_FIELD(arg0, s8 *, 2) = 0;
+    M2C_FIELD(arg0, s8 *, 3) = 0;
+    M2C_FIELD(arg0, s8 *, 4) = 0;
+    M2C_FIELD(arg0, s8 *, 5) = 0;
+    M2C_FIELD(arg0, s32 *, 8) = arg1;
+    M2C_FIELD(arg0, s8 *, 6) = arg2;
+    M2C_FIELD(arg0, s8 *, 7) = 1;
+    M2C_FIELD(arg0, void **, 0x10) = arg0;
+    M2C_FIELD(arg0, s16 *, 0x14) = 0;
+    M2C_FIELD(arg0, s16 *, 0x16) = 0;
+    M2C_FIELD(arg0, s32 *, 0x18) = 0;
+}
+
 s32 fn_8000B7E8(void) {
     extern u32 lbl_801FF498;
     lbl_801FF498 = (lbl_801FF498 * 0x41C64E6D) + 0x3039;
