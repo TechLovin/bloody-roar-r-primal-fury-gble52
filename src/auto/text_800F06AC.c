@@ -5,6 +5,20 @@ void __GXFlushTextureState(void);
 
 typedef struct Ent12 { s32 a; s32 b; s32 c; } Ent12;
 
+typedef struct OSResetFn {
+    void *func;
+    u32 priority;
+    struct OSResetFn *next;
+    struct OSResetFn *prev;
+} OSResetFn;
+
+typedef struct OSResetQueue {
+    OSResetFn *head;
+    OSResetFn *tail;
+} OSResetQueue;
+
+extern OSResetQueue ResetFunctionQueue_801FF9A8;
+
 typedef struct GXFifoObjTmp {
     u8 *base;
     u8 *end;
@@ -3753,6 +3767,41 @@ void fn_80103448(f32 m[3][4], f32 x, f32 y, f32 z) {
     m[2][3] = zero;
 }
 
+void fn_801036A0(f32 *m, f32 t, f32 b, f32 l, f32 r, f32 n, f32 sx, f32 sy, f32 ox, f32 oy) {
+    f32 tmp = 1.0f / (r - l);
+    f32 tn = 2.0f * n;
+    f32 tmp2 = 1.0f / (t - b);
+    m[0] = sx * (tn * tmp);
+    m[1] = 0.0f;
+    m[2] = sx * (tmp * (r + l)) - ox;
+    m[3] = 0.0f;
+    m[4] = 0.0f;
+    m[5] = sy * (tn * tmp2);
+    m[6] = sy * (tmp2 * (t + b)) - oy;
+    m[7] = 0.0f;
+    m[8] = 0.0f;
+    m[9] = 0.0f;
+    m[10] = 1.0f;
+    m[11] = 0.0f;
+}
+
+void fn_80103734(f32 *m, f32 fov, f32 aspect, f32 a, f32 b, f32 c, f32 d) {
+    extern f32 fn_800F02C0(f32, f32);
+    f32 cot = 1.0f / fn_800F02C0(0.017453292f * (0.5f * fov), 0.5f);
+    m[0] = a * (cot / aspect);
+    m[1] = 0.0f;
+    m[2] = -b;
+    m[3] = 0.0f;
+    m[4] = 0.0f;
+    m[5] = cot * c;
+    m[6] = -d;
+    m[7] = 0.0f;
+    m[8] = 0.0f;
+    m[9] = 0.0f;
+    m[10] = 1.0f;
+    m[11] = 0.0f;
+}
+
 void fn_80103800(f32 m[4][4], f32 t, f32 b, f32 l, f32 r, f32 sS, f32 sT, f32 tS, f32 tT) {
     f32 one = 1.0f;
     f32 tmp = one / (r - l);
@@ -3892,6 +3941,21 @@ void fn_80103D00(void) {
     lbl_801D0C48[0] = -1;
     fn_80104B10(0, 0);
     OSInitAlarm();
+}
+
+void fn_80104034(void) {
+    extern s32 lbl_801FFAA4;
+    extern s32 lbl_801D0C48[];
+    extern void fn_80104128(s32, s32, s32, s32);
+    extern s32 fn_80104550(u32, s32);
+    s32 *p = lbl_801D0C48 + lbl_801FFAA4 * 5;
+    if (p[0] == 1) {
+        lbl_801FFAA4 += 1;
+        fn_80104128(p[1], p[2], p[3], p[4]);
+    } else if (p[0] == 2) {
+        lbl_801FFAA4 += 1;
+        fn_80104550(p[3], p[4]);
+    }
 }
 
 void fn_801040B8(s32 arg0, void *arg1) {
@@ -5605,18 +5669,21 @@ void fn_8010A55C(s32 arg0, void *arg1) {
     extern s32 lbl_801FFB4C;
     extern s32 lbl_801FFB50;
     extern void fn_8010A5EC(s32);
-    FullCtx sp;
-    *(volatile u16 *)0xCC00500A = (u16)((*(volatile u16 *)0xCC00500A & ~0xA0) | 8);
-    OSClearContext(&sp.c);
-    OSSetCurrentContext(&sp.c);
-    if (lbl_801FFB4C != 0) {
-        if (lbl_801FFB50 != 0) {
+    void OSClearContext(void *);
+    void OSSetCurrentContext(void *);
+    u8 ctx[0x2C8];
+    u16 *p = (u16 *)0xCC005000;
+    p[5] = (u16) ((p[5] & 0xFFFFFF5F) | 8);
+    OSClearContext(ctx);
+    OSSetCurrentContext(ctx);
+    if ((u32)lbl_801FFB4C != 0) {
+        if ((u32)lbl_801FFB50 != 0) {
             fn_8010A5EC(lbl_801FFB4C);
         } else {
             ((void (*)(void))lbl_801FFB4C)();
         }
     }
-    OSClearContext(&sp.c);
+    OSClearContext(ctx);
     OSSetCurrentContext(arg1);
 }
 
@@ -5960,6 +6027,21 @@ s32 fn_801114BC(void) {
     return 0;
 }
 
+extern s32 fn_8010E9B8(s32, s32, s32, s32, void *);
+extern void fn_80111C44(void);
+#pragma peephole off
+void fn_80111DB4(s32 arg0, s32 arg1) {
+    void fn_8010D1C4(s32, s32);
+    char *p = lbl_801D0ED8 + arg0 * 0x110;
+    void (*cb)(s32, s32);
+    if (arg1 < 0 || (arg1 = fn_8010E9B8(arg0, *(s32 *)(p + 0xC) * *(u16 *)(*(char **)(p + 0xC0) + 0x10), *(s32 *)(p + 0xC), *(s32 *)(p + 0xB4), fn_80111C44), arg1 < 0)) {
+        cb = *(void (**)(s32, s32))(p + 0xD0);
+        *(s32 *)(p + 0xD0) = 0;
+        fn_8010D1C4((s32)p, arg1);
+        cb(arg0, arg1);
+    }
+}
+#pragma peephole on
 extern s32 fn_8010ECD8(s32, u16, void (*)(s32, s32));
 #pragma peephole off
 void fn_80111F78(s32 arg0, s32 arg1) {
@@ -6171,8 +6253,6 @@ void fn_80113A80(s32 arg0, s8 *arg1) {
                     }
                 } else if (arg0 == 2) {
                     lim += run;
-                    run = 0;
-                    continue;
                 }
                 run = 0;
             }
@@ -6187,21 +6267,20 @@ void fn_80113A80(s32 arg0, s8 *arg1) {
 
 s32 fn_80113C88(u32 arg0, s32 *arg1, s32 arg2) {
     u32 start = OSGetTick();
+    u32 base = 0x80000000u - start;
     u32 div;
     u32 d;
-    while (1) {
-        div = *(u32 *)0x800000F8 >> 2;
+    do {
+        div = *(u32 *)0x800000F8 / 4;
         if (*arg1 == arg2) {
             return 1;
         }
         d = OSGetTick() - start;
-        if (d & 0x80000000) {
-            d = (0x80000000 - start) + OSGetTick();
+        if (d >> 31) {
+            d = base + OSGetTick();
         }
-        if (d / div >= arg0) {
-            return 0;
-        }
-    }
+    } while (d / div < arg0);
+    return 0;
 }
 
 void fn_80113FA0(void) {
@@ -6256,6 +6335,30 @@ s32 fn_80114694(u32 arg0) {
 u8 fn_801146EC(void) {
     extern u8 lbl_801FFC08;
     return lbl_801FFC08;
+}
+
+s32 fn_801146F4(s32 arg0, u32 arg1) {
+    extern s32 lbl_801FFC0C;
+    extern s32 fn_801137A0(void *);
+    if (lbl_801FFC0C == 0) {
+        lbl_801FFC08 = 1;
+        return 0;
+    }
+    if (arg0 <= 0 || arg0 >= 0x10) {
+        lbl_801FFC08 = 0xE;
+        return 0;
+    }
+    if (arg1 == 0) {
+        lbl_801FFC08 = 0xD;
+        return 0;
+    }
+    if (fn_801137A0(lbl_801D1120) == 0) {
+        lbl_801FFC08 = 0xB;
+        return 0;
+    }
+    memcpy((void *)arg1, (u8 *)lbl_801D1120 + arg0 * 0x18, 4);
+    lbl_801FFC08 = 0;
+    return 1;
 }
 
 s32 fn_801147C4(s32 arg0, s32 *arg1) {
@@ -7099,7 +7202,7 @@ void fn_80119744(void) {
     n = w * *(u16 *)((u8 *)gx + 6);
     GXWGFifo.u8 = 0x98;
     GXWGFifo.u16 = w;
-    for (i = 0; i < (n + 3) >> 2; i++) {
+    for (i = 0; i < n; i += 4) {
         GXWGFifo.u32 = 0;
     }
     *(u16 *)((u8 *)gx + 2) = 1;
@@ -7498,6 +7601,21 @@ void fn_8011B864(s32 a, s32 b) {
     *(u32 *)0xCC008000 = p[0xB8 / 4];
     *(u8 *)0xCC008000 = 0x61;
     *(u32 *)0xCC008000 = p[0xD8 / 4];
+    *(u16 *)((u8 *)gx + 2) = 0;
+}
+
+void fn_8011BCEC(u32 a, u32 b, u32 c, u32 d, u32 e, u32 f, u32 g, u32 h, u8 i, u32 j) {
+    u32 v = b;
+    v = (v & ~0xC) | (c << 2);
+    v = (v & ~0x70) | (d << 4);
+    v = (v & ~0x180) | (j << 7);
+    v = (v & ~0x1E00) | (e << 9);
+    v = (v & ~0xE000) | (f << 13);
+    v = (v & ~0x70000) | (g << 16);
+    v = (v & ~0x80000) | (i << 19);
+    v = (v & ~0xF00000) | ((h << 20) & 0xFF00000);
+    GXWGFifo.u8 = 0x61;
+    GXWGFifo.u32 = ((a + 0x10) << 24) | (v & 0xFFFFFF);
     *(u16 *)((u8 *)gx + 2) = 0;
 }
 
