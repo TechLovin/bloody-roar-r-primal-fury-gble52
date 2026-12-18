@@ -1539,6 +1539,69 @@ void *fn_801469EC(void **arg0) {
     return result;
 }
 
+void *fn_80146ACC(u16 *arg0) {
+    extern M2C_UNK fn_801615F4(M2C_UNK *, M2C_UNK, M2C_UNK *);
+    extern M2C_UNK lbl_801FF120;
+    extern char lbl_801A6320[];
+    extern void *fn_8015ACF0(int);
+    extern void *fn_80157BD0(int);
+    extern f32 lbl_80201BA0;
+    u16 *n;
+    int i;
+    n = fn_8015ACF0(0x20);
+    if (n == NULL) {
+        fn_801615F4(&lbl_801FF120, 0x1E2, (M2C_UNK *)lbl_801A6320);
+    }
+    memset(n, 0, 0x20);
+    n[0] = arg0[0];
+    n[1] = arg0[1];
+    *(u32 *)(n + 2) = *(u32 *)(arg0 + 2);
+    *(u32 *)(n + 4) = *(u32 *)(arg0 + 4);
+    *(u32 *)(n + 6) = *(u32 *)(arg0 + 6);
+    *(u32 *)(n + 8) = *(u32 *)(arg0 + 8);
+    *(u32 *)(n + 10) = *(u32 *)(arg0 + 10);
+    *(u32 *)(n + 12) = *(u32 *)(arg0 + 12);
+    if (n[0] & 2) {
+        *(f32 **)(n + 14) = fn_80157BD0(n[1] * 4);
+        for (i = 0; i < n[1];) {
+            (*(f32 **)(n + 14))[i++] = lbl_80201BA0;
+        }
+    } else {
+        *(f32 *)(n + 14) = lbl_80201BA0;
+    }
+    return n;
+}
+
+s32 fn_80146BC8(u8 *arg0, u8 *arg1) {
+    extern M2C_UNK fn_8016164C(M2C_UNK *, M2C_UNK, M2C_UNK *);
+    extern M2C_UNK lbl_801FF120;
+    extern char lbl_801A632C[];
+    extern void *fn_80146C94(void *);
+    extern void *fn_80146ACC(void *);
+    extern void *fn_801469EC(void *);
+    extern void fn_8014F6B4(s32);
+    *(void **)(arg0 + 4) = fn_80146C94(*(void **)(arg1 + 4));
+    *(u32 *)(arg0 + 8) = *(u32 *)(arg1 + 8);
+    *(u16 *)(arg0 + 0xC) = *(u16 *)(arg1 + 0xC);
+    *(u16 *)(arg0 + 0xE) = *(u16 *)(arg1 + 0xE);
+    *(u32 *)(arg0 + 0x10) = *(u32 *)(arg1 + 0x10);
+    switch (*(u16 *)(arg0 + 0xC) & 0x3000) {
+    case 0:
+        break;
+    case 0x1000:
+        *(void **)(arg0 + 0x14) = fn_80146ACC(*(void **)(arg1 + 0x14));
+        break;
+    case 0x2000:
+        *(void **)(arg0 + 0x14) = fn_801469EC(*(void **)(arg1 + 0x14));
+        break;
+    default:
+        fn_8016164C(&lbl_801FF120, 0x22A, (M2C_UNK *)lbl_801A632C);
+        break;
+    }
+    fn_8014F6B4(1);
+    return 0;
+}
+
 #pragma auto_inline reset
 void **fn_80146C94(void **arg0) {
     extern u32 fn_8015B148();
