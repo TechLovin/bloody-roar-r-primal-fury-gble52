@@ -938,6 +938,21 @@ void fn_801534EC(void *arg0, void *arg1) {
     M2C_FIELD(arg1, f32 *, 8) = (f32) M2C_FIELD(arg0, f32 *, 0x2C);
 }
 
+void fn_80153AAC(f32 *a, f32 *b, f32 *c, f32 t) {
+    c[0] = t * a[0] + b[0];
+    c[1] = t * a[1] + b[1];
+    c[2] = t * a[2] + b[2];
+    c[3] = t * a[3] + b[3];
+    c[4] = t * a[4] + b[4];
+    c[5] = t * a[5] + b[5];
+    c[6] = t * a[6] + b[6];
+    c[7] = t * a[7] + b[7];
+    c[8] = t * a[8] + b[8];
+    c[9] = t * a[9] + b[9];
+    c[10] = t * a[10] + b[10];
+    c[11] = t * a[11] + b[11];
+}
+
 void *fn_80153B70(void) {
     void *fn_80154220(void *);
     extern char lbl_801FB320[];
@@ -1030,6 +1045,14 @@ s32 fn_80153E0C(u32 arg0) {
     }
     fn_801615F4(&lbl_801FF240, 0x84, &lbl_801FF248);
     return 0;
+}
+
+void fn_80153EAC(s32 arg0, s32 arg1) {
+    extern s32 lbl_801A6D48[];
+    lbl_801A6D48[1] = arg1;
+    lbl_801A6D48[0] = arg1;
+    lbl_801A6D48[3] = arg0;
+    lbl_801A6D48[2] = arg0;
 }
 
 void *fn_801544C4(void) {
