@@ -372,8 +372,15 @@ typedef struct {
     s32 f5C, pad60, f64, f68, f6C, f70;
 } S_8013D7D8;
 
+typedef struct Node8013 {
+    struct Node8013 *next;
+    s32 unk4;
+    s32 unk8;
+} Node8013;
+
 extern s32 lbl_801FFEA4;
 extern s32 lbl_801FFEA0;
+extern void fn_8013D320(void *);
 
 #pragma dont_inline on
 void fn_801391C8(s32 arg0) {
