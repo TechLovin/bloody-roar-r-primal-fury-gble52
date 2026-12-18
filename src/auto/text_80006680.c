@@ -786,6 +786,19 @@ void fn_800B2F68(s32 *arg0, s32 arg1) {
     *arg0 &= arg1;
 }
 
+s32 fn_800B321C(void *arg0, s32 arg1) {
+    if (!(M2C_FIELD(arg0, s32 *, 0) & 0x40000000)) {
+        if (arg1 == 1) {
+            return (s32) (M2C_FIELD(arg0, s32 *, 0x14) * 0x64) / (s32) M2C_FIELD(arg0, s32 *, 0x10);
+        }
+        if (arg1 != 0) {
+            return (s32) (M2C_FIELD(arg0, s32 *, 0x14) * 0x64) / (s32) M2C_FIELD(arg0, s32 *, 8);
+        }
+        return (s32) (M2C_FIELD(arg0, s32 *, 0x10) * 0x64) / (s32) M2C_FIELD(arg0, s32 *, 8);
+    }
+    return 0;
+}
+
 void fn_800B3704(void *arg0, s32 arg1, s32 arg2, s32 arg3) {
     M2C_FIELD(arg0, s32 *, 4) = arg1;
     M2C_FIELD(arg0, s32 *, 0x10) = arg2;
