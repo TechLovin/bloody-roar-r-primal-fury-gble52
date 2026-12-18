@@ -641,6 +641,13 @@ void fn_8014595C(void **arg0) {
     }
 }
 
+int fn_80145A04(unsigned char *arg0, int arg1) {
+    if (arg0 != NULL) {
+        arg0[0x10] = (arg0[0x10] & 0xF0) | (arg1 & 0xF);
+    }
+    return arg1;
+}
+
 s32 fn_80145A24(void *arg0) {
     if (arg0 == NULL) {
         return 0;
