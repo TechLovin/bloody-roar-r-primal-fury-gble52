@@ -330,6 +330,12 @@ typedef struct ObjA3 {
 } ObjA3;
 extern void fn_80008924(const char *, ...);
 typedef struct { f32 x, y, z; } Vec3_;
+static inline void getpos2(char *m, Vec3_ *out) {
+    Vec3_ v;
+    f32 *p = (f32 *)(m + 0x44);
+    v.x = p[3]; v.y = p[7]; v.z = p[11];
+    out->x = v.x; out->y = v.y; out->z = v.z;
+}
 static inline Vec3_ getpos(char *m) {
     Vec3_ v;
     f32 *p = (f32 *)(m + 0x44);
@@ -5866,20 +5872,16 @@ void fn_80041C98(char *arg0) {
 }
 
 f32 fn_80041CD8(char *arg0, char *arg1) {
-    f32 a[3], b[3], c[3];
-    f32 *p;
+    Vec3_ a, b, c;
     f32 d1, d2;
-    p = (f32 *)(*(char **)(*(char **)(*(char **)(arg0 + 0x108) + 0x38) + 0x4E0) + 0x44);
-    a[0] = p[3]; a[1] = p[7]; a[2] = p[11];
-    p = (f32 *)(*(char **)(*(char **)(*(char **)(arg1 + 0x108) + 0x38) + 0x4E0) + 0x44);
-    b[0] = p[3]; b[1] = p[7]; b[2] = p[11];
-    p = (f32 *)(*(char **)(*(char **)(*(char **)(arg1 + 0x108) + 0x38) + 0x2C4) + 0x44);
-    c[0] = p[3]; c[1] = p[7]; c[2] = p[11];
-    a[1] = lbl_802006E8;
-    b[1] = lbl_802006E8;
-    c[1] = lbl_802006E8;
-    d1 = fn_80103CB4(a, b);
-    d2 = fn_80103CB4(a, c);
+    a = getpos(*(char **)(*(char **)(*(char **)(arg0 + 0x108) + 0x38) + 0x4E0));
+    b = getpos(*(char **)(*(char **)(*(char **)(arg1 + 0x108) + 0x38) + 0x4E0));
+    c = getpos(*(char **)(*(char **)(*(char **)(arg1 + 0x108) + 0x38) + 0x2C4));
+    a.y = lbl_802006E8;
+    b.y = lbl_802006E8;
+    c.y = lbl_802006E8;
+    d1 = fn_80103CB4(&a.x, &b.x);
+    d2 = fn_80103CB4(&a.x, &c.x);
     if (d1 > d2) {
         return d2;
     }
@@ -6155,21 +6157,23 @@ s32 fn_8005082C(void) {
 }
 
 void fn_8005172C(u32 a, u32 b, s32 c, s32 fmt, ...) {
-    extern void fn_800ED580(char *, s32, void *);
+    extern void fn_800ED580(void *, s32, void *);
     extern void fn_800A73DC(s32);
     extern void fn_800A71CC(u8, u8);
     extern void fn_800A7B30(s32);
-    extern void fn_800A6BB0(char *);
+    extern void fn_800A6BB0(void *);
     extern void fn_800A7A8C(s32);
     VaList ap;
-    char buf[0x108];
     va_start_(ap, fmt);
-    fn_800ED580(buf, fmt, ap);
-    fn_800A73DC(c);
-    fn_800A71CC(a, b);
-    fn_800A7B30(1);
-    fn_800A6BB0(buf);
-    fn_800A7A8C(-2);
+    {
+        char buf[0x100];
+        fn_800ED580(buf, fmt, ap);
+        fn_800A73DC(c);
+        fn_800A71CC(a, b);
+        fn_800A7B30(1);
+        fn_800A6BB0(buf);
+        fn_800A7A8C(-2);
+    }
 }
 
 s32 fn_80053D18(void) {
