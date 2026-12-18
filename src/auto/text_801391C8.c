@@ -6083,8 +6083,8 @@ extern u8 lbl_801FF358;
 extern char lbl_801A765C[], lbl_801A7694[];
 extern void *memcpy(void *, const void *, unsigned long);
 void fn_8015A960(void *arg0, void *arg1, void *a, void *b, int w, int h) {
-    F8015 *self = arg0;
     F8015 *parent = arg1;
+    F8015 *self = arg0;
     self->flags = 1;
     self->p8 = a;
     self->pC = b;
@@ -6097,7 +6097,7 @@ void fn_8015A960(void *arg0, void *arg1, void *a, void *b, int w, int h) {
     self->i24 = 0;
     if (parent != 0) {
         if (!(parent->flags & 1)) {
-            ((void (*)(F8015 *))parent->vt)(parent);
+            ((void (*)(void))parent->vt)();
         }
         if (self->s10 < parent->s10) {
             fn_801615F4(&lbl_801FF358, 0x5D, lbl_801A765C);
@@ -8241,9 +8241,11 @@ void **fn_80170A94(void **arg0, s32 arg1) {
 extern u32 lbl_801FCD48[];
 void fn_80170B7C(u32 *arg0, u32 *arg1) {
     u8 *b = (u8 *)arg0;
-    char *s = lbl_801A84F0;
+    char *s;
     u32 *t = lbl_801FCD48;
-    t[b[0x1d]] = 1;
+    u32 one = 1;
+    s = lbl_801A84F0;
+    t[b[0x1d]] = one;
     if (arg1 == NULL) {
         if ((u32 *)t[32 + b[0x1d]] != arg0) {
             fn_801615F4(s, 0x8A, s + 0xC);
