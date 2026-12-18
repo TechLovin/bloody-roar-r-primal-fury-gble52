@@ -287,6 +287,15 @@ void fn_801192CC(s32 arg0) {
     M2C_FIELD(__peReg, u16 *, 2) = (u16) ((M2C_FIELD(__peReg, u16 *, 2) & 0xFFFFFFEF) | ((arg0 * 0x10) & 0xFF0));
 }
 
+void fn_8011A428(void *arg0, f32 farg0, f32 farg1, f32 farg2, f32 farg3, f32 farg4, f32 farg5) {
+    M2C_FIELD(arg0, f32 *, 0x10) = farg0;
+    M2C_FIELD(arg0, f32 *, 0x14) = farg1;
+    M2C_FIELD(arg0, f32 *, 0x18) = farg2;
+    M2C_FIELD(arg0, f32 *, 0x1C) = farg3;
+    M2C_FIELD(arg0, f32 *, 0x20) = farg4;
+    M2C_FIELD(arg0, f32 *, 0x24) = farg5;
+}
+
 void fn_8011A694(void *arg0, f32 farg0, f32 farg1, f32 farg2) {
     M2C_FIELD(arg0, f32 *, 0x28) = farg0;
     M2C_FIELD(arg0, f32 *, 0x2C) = farg1;
