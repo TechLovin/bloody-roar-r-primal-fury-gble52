@@ -3152,6 +3152,8 @@ void fn_80150C20(u8 *arg0, u8 arg1, u8 arg2, u8 arg3) {
 void fn_8015123C(u8 *arg0) {
     u32 *flags = (u32 *)arg0;
     switch (lbl_801FB098[0x29]) {
+    case 0:
+        break;
     case 1:
         if (*flags & 0xC) {
             *flags &= ~3;
