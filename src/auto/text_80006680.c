@@ -1039,19 +1039,26 @@ extern void *fn_8014F5EC();
 extern void fn_800F7574(void *, void *);
 u32 fn_8000C0CC(void) {
     FileInfoTmp info;
+    u32 size;
     if (fn_80104B8C() < 0) {
         return 0;
     }
     if (fn_80104E80(&info) == 0) {
         return 0;
     }
+    size = (info.length + 0x1F) & ~0x1F;
     fn_80104FBC(&info, info.length);
-    return (info.length + 0x1F) & ~0x1F;
+    return size;
 }
 
 s32 fn_8000C134(void) {
     extern s32 lbl_801FF4A4;
     return lbl_801FF4A4;
+}
+
+void fn_8000C17C(void *arg0) {
+    lbl_801FF4A4 -= 1;
+    fn_800F7574(fn_8014F5EC(), arg0);
 }
 
 void fn_8000C840(void) {
