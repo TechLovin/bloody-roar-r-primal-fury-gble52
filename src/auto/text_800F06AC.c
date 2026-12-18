@@ -673,9 +673,6 @@ s32 fn_800F49DC(void) {
 }
 
 s32 fn_800F4A4C(void) {
-    void fn_800F491C(s32);
-    s32 fn_800F4958();
-    void fn_800F49DC();
     if (lbl_8019E6AC.active != 0) {
         fn_800F491C(0);
         if (fn_800F4958() != 0) {
@@ -687,16 +684,18 @@ s32 fn_800F4A4C(void) {
     return lbl_8019E6AC.active;
 }
 
+#pragma peephole off
+#pragma scheduling off
 s32 fn_800F4AB4(s32 arg0, s32 arg1) {
-    s32 fn_800F49DC(void *);
+    s32 fn_800F49DC();
     if (arg1 != 0) {
         return 0x703;
     }
     lbl_8019E6AC.mode = 0;
     lbl_8019E6AC.count = arg0;
-    return fn_800F49DC(&lbl_8019E6AC);
+    return fn_800F49DC();
 }
-
+#pragma scheduling reset
 s32 fn_800F4AF8(u32 arg0, u32 arg1, s32 arg2) {
     if (arg2 != 0) {
         return 0x703;
@@ -706,9 +705,19 @@ s32 fn_800F4AF8(u32 arg0, u32 arg1, s32 arg2) {
     lbl_8019E6AC.hi = arg1;
     return fn_800F49DC();
 }
-
+#pragma scheduling reset
+#pragma peephole reset
 u32 fn_800F4B40(void) {
     return gTRKCPUState[0x80 / 4];
+}
+
+s32 fn_800F4C40(u32 arg0, u32 arg1, u32 arg2) {
+    void fn_800F390C(u32, u32);
+    if (arg1 >= arg2) {
+        return 0x700;
+    }
+    fn_800F390C(arg1, arg2 - arg1);
+    return 0;
 }
 
 #pragma peephole reset
@@ -1850,3 +1859,4 @@ void fn_8011E9B0(void) {
 extern char lbl_801A0C10[];
 void OSDumpContext(void *);
 void PPCHalt(void);
+typedef struct { u32 w[5]; } TRKInsn5;
