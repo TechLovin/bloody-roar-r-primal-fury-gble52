@@ -5699,9 +5699,9 @@ s32 fn_800A5AC4(s32 arg0, s32 arg1) {
     extern IdTable800A lbl_801AEEC0;
     IdTable800A *t = &lbl_801AEEC0;
     if ((u32)arg0 != 0 && (u16)arg1 != 0) {
+        u32 i = 0;
         u16 *cnt = &t->count;
         u16 *ids = t->ids;
-        u32 i = 0;
         u16 *p = ids;
         for (; i < *cnt; i++, p++) {
             if ((u16)arg1 == *p) break;
@@ -6837,6 +6837,23 @@ void fn_800BBBF8(void) {
     M2C_UNK fn_800BBC94(M2C_UNK);
     fn_800BBC94(-1);
     fn_800BBC24(0);
+}
+
+void fn_800BBD34(void) {
+    extern s32 lbl_801FF790;
+    extern s32 lbl_801FF7A0;
+    extern s32 lbl_801FF7A4;
+    extern s32 lbl_801FF7AC;
+    extern s32 lbl_801FF7B0;
+    extern void fn_801145CC(void);
+    extern void fn_801158B0(void);
+    lbl_801FF790 = 0;
+    lbl_801FF7AC = 0;
+    lbl_801FF7A0 = 0;
+    lbl_801FF7A4 = 0;
+    fn_801158B0();
+    fn_801145CC();
+    lbl_801FF7B0 = 0;
 }
 
 void fn_800BCB94(void) {
