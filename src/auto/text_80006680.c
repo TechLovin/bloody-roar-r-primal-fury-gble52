@@ -4756,6 +4756,40 @@ void fn_8001AF28(u8 *arg0, s32 arg1) {
     }
 }
 
+int fn_8001AF94(arg0)
+u8 *arg0;
+{
+    extern char lbl_8017C760[], lbl_8017C76C[], lbl_801FD9F0, lbl_801FD9F8;
+    extern f32 lbl_80200330, lbl_80200334;
+    extern void *fn_80157C6C();
+    extern void fn_801615F4(void *, int, void *);
+    extern void fn_80145064(void *, s32);
+    extern void fn_80157EEC(void *, s32, s32);
+    extern void fn_80144EEC(void *, f32);
+    extern void fn_80144F14(void *, f32);
+    u8 *p = fn_80157C6C();
+    if (p == NULL) {
+        fn_801615F4(lbl_8017C760, 0x73, &lbl_801FD9F0);
+    }
+    *(u8 **)(p + 0x24) = arg0;
+    switch (*(u16 *)(arg0 + 8) & 3) {
+    case 1:
+        fn_80145064(*(void **)(p + 4), 3);
+        break;
+    case 2:
+    case 3:
+        fn_80145064(*(void **)(p + 4), 2);
+        break;
+    default:
+        fn_801615F4(lbl_8017C76C, 0x12D, &lbl_801FD9F8);
+        break;
+    }
+    fn_80157EEC(p, 0x200, 0x200);
+    fn_80144EEC(*(void **)(p + 4), lbl_80200330);
+    fn_80144F14(*(void **)(p + 4), lbl_80200334);
+    return (int)p;
+}
+
 #pragma dont_inline reset
 
 void fn_8001B484(LOwner *arg0) {
