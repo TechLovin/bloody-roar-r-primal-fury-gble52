@@ -162,6 +162,14 @@ void fn_80105140(s32, void *, s32);
 u32 fn_80104FE0(s32, s32, u32);
 void OSReport(const char *, ...);
 void DBPrintf(const char *fmt, ...);
+typedef struct {
+    char gpr;
+    char fpr;
+    char reserved[2];
+    char *input_arg_area;
+    char *reg_save_area;
+} VaList_[1];
+s32 vprintf(const char *fmt, void *args);
 void fn_80105418(void *a, DvdCtx *b);
 static inline int DvdEntValid(DvdEnt *e) {
     if (!(e->flags & 0xFF000000)) {
@@ -2726,11 +2734,9 @@ s32 fn_80104AE4(void) {
 s32 fn_80104AF8(void) {
     extern s32 lbl_801FFA68;
     s32 old;
-    u32 *p = (u32 *)0xCC006000;
-    s32 zero = 0;
-    p[1] = zero;
+    *(volatile u32 *)0xCC006004 = 0;
     old = lbl_801FFA68;
-    lbl_801FFA68 = zero;
+    lbl_801FFA68 = 0;
     return old;
 }
 
