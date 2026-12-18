@@ -2830,7 +2830,7 @@ void fn_80012F8C(void *arg0, void *arg1) {
 
 void fn_80012FBC(void *arg0, s32 idx, s32 mode) {
     s16 *cnt = *(s16 **)((char *)arg0 + 0x24);
-    void *p;
+    char *e;
     if (cnt == NULL) {
         idx = -1;
     } else if (*cnt <= 0) {
@@ -2838,10 +2838,10 @@ void fn_80012FBC(void *arg0, s32 idx, s32 mode) {
     } else if (idx >= *cnt) {
         idx = -1;
     }
-    p = *(void **)(*(char **)((char *)arg0 + 0x38) + idx * 0xB4 + 0xB0);
+    e = *(char **)((char *)arg0 + 0x38) + idx * 0xB4;
     switch (mode) {
-    case 0: fn_801391D0(p, 1); break;
-    case 1: fn_801391E8(p, 1); break;
+    case 0: fn_801391D0(*(void **)(e + 0xB0), 1); break;
+    case 1: fn_801391E8(*(void **)(e + 0xB0), 1); break;
     }
 }
 
@@ -5710,6 +5710,7 @@ void fn_8009EE24(s32 arg0) {
 }
 
 void fn_800A58DC(S800A58DC *p, u16 n) {
+    s32 pad[4];
     p->unk0 = n;
     p->unk2 = 0;
     p->unk4 = (void *)fn_80007870(lbl_801A8760, n << 2);
@@ -6090,6 +6091,15 @@ void fn_800A6868(u8 arg0) {
         fn_800A497C(lbl_801AEF0C[arg0], 0x10, lbl_801FF710->unk35, lbl_801FF710->unk36, lbl_801FF710->unk37);
         lbl_801FF728 = 0;
     }
+}
+
+void fn_800A6A30(s32 *p) {
+    extern s32 lbl_801FF710;
+    lbl_801FF710 = 0;
+    if (*p != 0) {
+        fn_800077F8(lbl_801A8760, *p);
+    }
+    fn_800077F8(lbl_801A8760, (s32)p);
 }
 
 void fn_800AA594(void *arg0, s32 arg1, s32 arg2) {
@@ -6716,6 +6726,27 @@ void fn_800B2F68(s32 *arg0, s32 arg1) {
     *arg0 &= arg1;
 }
 
+s32 fn_800B313C(BufState *s) {
+    if (s->flags & 0x20000000) {
+        return s->rem;
+    }
+    if (s->pos < s->count) {
+        if (s->flags & 0x40000000) {
+            s->rem -= (s->data[s->pos] >> 16) + 1;
+        }
+        s->data[s->pos] = (s->hi << 16) | s->lo;
+        s->pos++;
+        if (s->flags & 0x40000000) {
+            s->rem -= (s->data[s->pos] >> 16) + 1;
+        }
+    }
+    s->data[s->pos] = 0xFFFF;
+    s->hi = 0;
+    s->lo = 0xFFFF;
+    s->flags |= 0x20000000;
+    return s->rem;
+}
+
 s32 fn_800B321C(void *arg0, s32 arg1) {
     if (!(M2C_FIELD(arg0, s32 *, 0) & 0x40000000)) {
         if (arg1 == 1) {
@@ -6731,25 +6762,24 @@ s32 fn_800B321C(void *arg0, s32 arg1) {
 
 extern u16 fn_8003A930(void *, s32);
 u16 fn_800B3384(BufState *s, char *arg1, s32 arg2) {
-    s32 neg = 0;
+    u16 ret = 0;
     s32 t = fn_800468F4();
-    u16 r;
     if (!(s->flags & 0x10)) {
-        if ((s16)(t + *(s32 *)(arg1 + 0x18C)) < 0) {
+        s32 neg;
+        if ((((t + *(s32 *)(arg1 + 0x18C)) << 16) >> 16) < 0) {
             neg = 0;
         } else {
             neg = 1;
         }
-        r = fn_8003A930(lbl_801AA6A0 + *(s32 *)((char *)s + 4) * 16 + 0x914, arg2);
+        ret = fn_8003A930(lbl_801AA6A0 + *(s32 *)((char *)s + 4) * 16 + 0x914, arg2);
         if (neg != 0) {
-            u16 v = r & ~3;
-            if (r & 2) v |= 1;
-            if (r & 1) v |= 2;
-            r = v;
+            u16 v = ret & ~3;
+            if (ret & 2) v |= 1;
+            if (ret & 1) v |= 2;
+            ret = v;
         }
-        return r;
     }
-    return 0;
+    return ret;
 }
 
 void fn_800B3704(void *arg0, s32 arg1, s32 arg2, s32 arg3) {
