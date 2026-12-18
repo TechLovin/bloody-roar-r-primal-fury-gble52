@@ -14098,6 +14098,18 @@ s32 *fn_800D8C58(s32 a, u8 *arg1, s32 *arg2) {
     return arg2 + 2;
 }
 
+s32 *fn_800D8FD4(s32 a, u8 *arg1, s32 *arg2) {
+    extern void fn_80008544(s32, s32, s32);
+    *(s32 *)(lbl_801A8D78 + 0x60) = arg2[0];
+    *(s32 *)(lbl_801A8D78 + 0x64) = arg2[1];
+    *(s32 *)(lbl_801A8D78 + 0x68) = arg2[2];
+    *(f32 *)(lbl_801A8D78 + 0x460) = *(f32 *)&arg2[0];
+    *(f32 *)(lbl_801A8D78 + 0x464) = *(f32 *)&arg2[1];
+    *(f32 *)(lbl_801A8D78 + 0x468) = *(f32 *)&arg2[2];
+    fn_80008544(0x10, 0x800, 1);
+    return arg2 + 3;
+}
+
 char *fn_800DB5F0(s32 a0, s32 a1, char *arg2) {
     extern void fn_80008544(s32, s32, s32);
     char *p = (char *)lbl_801A8D78;
