@@ -217,8 +217,7 @@ typedef struct PoolB {
     s32 f30;
 } PoolB;
 
-typedef struct N162 { u8 pad0[2]; u8 idx; u8 pad3[5]; struct N162 *next; struct N162 *prev; } N162;
-typedef struct N163 { u16 id; u16 pad; struct N163 *next0; struct N163 *next; } N163;
+typedef struct N163 { u16 id; u8 idx; u8 pad; struct N163 *next0; struct N163 *next; struct N163 *prev; } N163;
 typedef struct N155 { struct N155 *next; unsigned key; int val; } N155;
 typedef struct R155 { u16 pad; u16 pad2; u16 pad3; u16 cnt; } R155;
 typedef struct O155 { struct O155 *next; int a; R155 *res; } O155;
@@ -2996,7 +2995,7 @@ void fn_8014A404(Obj8014A404 *p, f32 farg0) {
         }
     }
 }
-
+#pragma dont_inline reset
 void fn_8014A47C(void *arg0) {
     char *p = arg0;
     char *cur;
@@ -6078,10 +6077,11 @@ void fn_80161FDC(Nd161 *n) {
     }
     t = n->type;
     fn_80161DDC(n);
-    if (t->head == n) {
+    p = t->head;
+    if (p == n) {
         t->head = n->next0;
     } else {
-        for (p = t->head; p->next0 != n; p = p->next0) ;
+        while (p->next0 != n) p = p->next0;
         p->next0 = n->next0;
     }
     fn_80154378(lbl_801FC30C, (s32)n);
@@ -6670,31 +6670,33 @@ void fn_80165DF4(s32 idx, RefObj *obj) {
 }
 
 void fn_80165EF0(RefObj *obj, s32 idx) {
-    if (idx >= 0 && idx <= 8) {
-        s32 i;
-        RefObj **p = lbl_801FCC78;
-        for (i = 0; i < 8; i++) {
-            if (*p == obj) {
-                fn_8014BAC8(*p);
-                *p = NULL;
-            }
-            p++;
+    RefObj **p;
+    s32 i;
+    if (idx < 0 || idx > 8) {
+        return;
+    }
+    p = lbl_801FCC78;
+    for (i = 0; i < 8; i++) {
+        if (*p == obj) {
+            fn_8014BAC8(*p);
+            *p = NULL;
         }
-        if (idx != 0) {
-            lbl_801FCC78[idx - 1] = obj;
-            if (obj != NULL) {
-                obj->refs++;
-                if (obj->refs == 0xFFFF) {
-                    fn_801615F4(lbl_801A8120, 0x5D, lbl_801A812C);
-                }
+        p++;
+    }
+    if (idx != 0) {
+        lbl_801FCC78[idx - 1] = obj;
+        if (obj != NULL) {
+            obj->refs++;
+            if (obj->refs == 0xFFFF) {
+                fn_801615F4(lbl_801A8120, 0x5D, lbl_801A812C);
             }
         }
     }
 }
 
 void fn_80165FB4(void) {
-    s32 i;
     RefObj **p = lbl_801FCC78;
+    s32 i;
     for (i = 0; i < 8; i++) {
         if (*p != NULL) {
             fn_8014BAC8(*p);
