@@ -761,19 +761,20 @@ void fn_80007E34(Pool *arg0, s32 arg1, s32 arg2) {
 s32 *fn_80007EFC(s32 arg0, void *arg1, s32 arg2) {
     AllocNode *n = (AllocNode *)fn_80007870(lbl_801A8760, arg2 + 0x10);
     AllocNode *head;
+    AllocNode *next;
     if (n == NULL) {
         return NULL;
     }
     head = (AllocNode *)&lbl_801A8778 + arg0;
-    n->next = head->next;
+    next = head->next;
+    n->next = next;
     n->prev = head;
-    n->next->prev = n;
+    next->prev = n;
     head->next = n;
     n->unk8 = (s32)arg1;
     n->unkC = 0;
     return (s32 *)(n + 1);
 }
-
 s32 *fn_80007F88(s32 arg0, void *arg1, s32 arg2) {
     AllocNode *n = (AllocNode *)fn_80007870(lbl_801A8760, arg2 + 0x10);
     AllocNode *tail;
@@ -2564,6 +2565,30 @@ loop_1:
 void fn_80013BC4(void) {
     M2C_UNK fn_80156E5C(M2C_UNK);
     fn_80156E5C(0);
+}
+
+s32 fn_80013BE8(void *arg0) {
+    void *t = *(void **)((char *)arg0 + 0x20);
+    u32 *p;
+    s32 n;
+    p = *(u32 **)((char *)t + 4);
+    if (p != NULL) {
+        n = 0;
+        while (*p != 0) { p++; n++; }
+        return n;
+    }
+    p = *(u32 **)((char *)t + 8);
+    if (p != NULL) {
+        n = 0;
+        while (*p != 0) { p++; n++; }
+        return n;
+    }
+    p = *(u32 **)((char *)t + 0xC);
+    if (p != NULL) {
+        n = 0;
+        while (*p != 0) { p++; n++; }
+    }
+    return n;
 }
 
 void fn_80013E00(void *arg0) {
@@ -7145,7 +7170,7 @@ s32 fn_800EAD88(void) {
     return *(u16 *)(p + 0x150);
 }
 
-u16 fn_800EADA4(void) {
+s32 fn_800EADA4(void) {
     extern u8 *lbl_801FF8B8;
     if (lbl_801FF8B8 == NULL) {
         return -1;
@@ -7193,5 +7218,33 @@ void fn_800EB0AC(s32 arg0) {
     } else {
         fn_800FA78C(lbl_801CDA70, 1, 0);
     }
+}
+
+s32 fn_800EB0FC(void *dst, s32 off, s32 size) {
+    extern char lbl_801CC760[];
+    extern u8 *lbl_801FF8B8;
+    extern u32 lbl_801FF8C8;
+    extern u8 *lbl_801FF8D0;
+    void fn_800FAC54(void *);
+    void fn_800FAD30(void *);
+    void *memcpy(void *, const void *, u32);
+    u8 *base = lbl_801FF8B8;
+    u8 *e;
+    u32 i;
+    fn_800FAC54(lbl_801CC760 + 0x1370);
+    e = lbl_801FF8D0;
+    for (i = 0; i < lbl_801FF8C8; i++, e += 0x14) {
+        if (*(u16 *)(e + 0x12) == *(u16 *)(base + 0x15A) && *(u16 *)(e + 0x10) == 2
+            && *(s32 *)(e + 8) <= off && off < *(s32 *)(e + 0xC)) {
+            if (off + size > *(s32 *)(e + 0xC)) {
+                size = *(s32 *)(e + 0xC) - off;
+            }
+            memcpy(dst, (u8 *)*(s32 *)e + off - *(s32 *)(e + 8), size);
+            fn_800FAD30(lbl_801CC760 + 0x1370);
+            return size;
+        }
+    }
+    fn_800FAD30(lbl_801CC760 + 0x1370);
+    return 0;
 }
 
