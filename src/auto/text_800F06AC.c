@@ -705,14 +705,14 @@ s32 fn_800F1E98(void) {
 }
 
 void TRKGetInput(void) {
-    u8 sp8;
     s32 id;
     void *buf;
+    u8 sp8;
 
     id = fn_800F1E98();
     if (id != -1) {
         buf = fn_800F176C(id);
-        fn_800F1840(0, 0);
+        fn_800F1840(buf, 0);
         fn_800F1BC4(buf, &sp8);
         if (sp8 < 0x80) {
             fn_800F1FE4(id);
@@ -1430,7 +1430,9 @@ void TRKUARTInterruptHandler(void) {
 }
 
 s32 TRKInitializeIntDrivenUART(s32 a, s32 b, s32 c, unsigned char **d) {
-    ((void (*)(unsigned char **, void (*)(s32, s32)))gDBCommTable[0])(d, TRKEXICallBack);
+    void **tbl = gDBCommTable;
+    void (*fn)(unsigned char **, void (*)(s32, s32)) = tbl[0];
+    fn(d, TRKEXICallBack);
     return 0;
 }
 
@@ -1862,6 +1864,24 @@ u32 fn_800FE88C(s32 chan, u32 val) {
     return old;
 }
 
+extern u8 Ecb_801D0840[];
+extern s32 OSDisableInterrupts(void);
+extern void OSRestoreInterrupts(s32);
+extern s32 __EXIProbe(s32);
+extern s32 fn_800FF680(s32, s32, s32 *);
+void fn_800FE160(s32 arg0, u32 *arg1);
+s32 fn_800FEA7C(s32 chan) {
+    u8 *ecb = Ecb_801D0840 + chan * 0x40;
+    s32 buf;
+    if (__EXIProbe(chan) != 0 && *(s32 *)(ecb + 0x20) == 0) {
+        if (fn_800FF680(chan, 0, &buf) != 0) {
+            return 1;
+        }
+        return 0;
+    }
+    return 0;
+}
+
 s32 fn_800FF9FC(void) {
     s32 OSGetConsoleType();
     extern s32 lbl_801FF9E0;
@@ -1925,7 +1945,7 @@ s32 fn_801003A8(void *arg) {
     s32 en = OSDisableInterrupts();
     s32 i;
     for (i = 0; i < 4; i++) {
-        if (lbl_801D0AA0[i] == (u32)arg) {
+        if ((u32)arg == lbl_801D0AA0[i]) {
             OSRestoreInterrupts(en);
             return 1;
         }
