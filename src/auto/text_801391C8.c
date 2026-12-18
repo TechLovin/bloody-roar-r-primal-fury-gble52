@@ -6774,6 +6774,28 @@ void fn_80163B40(u8 *arg0, f32 x, f32 y, f32 w, f32 h) {
     *(volatile u8 *)0xCC008000 = r6;
 }
 
+extern f32 lbl_801FF3D8;
+extern f32 lbl_801FF3DC;
+extern u8 lbl_801FF3E0;
+void fn_80163FC4(u8 arg0, f32 farg0, f32 farg1) {
+    s32 sp14[12];
+    lbl_801FF3D8 = farg0;
+    lbl_801FF3DC = farg1;
+    lbl_801FF3E0 = arg0;
+    fn_801472A8();
+    fn_8011DCDC(0);
+    fn_8014428C(fn_80145108(), (s32)sp14);
+    fn_8011DC60((s32)sp14, 0);
+    fn_8013CCF0(lbl_801FF3E0, 5);
+    fn_8013CEDC((lbl_801FF3E0 & 0x7F) << 1, 5);
+    fn_8013CC18(0x68000002);
+    fn_801189AC(0, 9, 0, 4, 0);
+    fn_801189AC(0, 0xB, 1, 5, 0);
+    fn_80118498(9, 1);
+    fn_80118498(0xB, 1);
+    fn_8013CD54(0);
+}
+
 void fn_80164754(u32 arg0, s32 arg1) {
     ListNode80164 *prev = NULL;
     ListNode80164 *n = lbl_80200010;
