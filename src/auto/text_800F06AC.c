@@ -905,7 +905,6 @@ void fn_8010A058(s32 arg0) {
     *(s32 *)0xCC006C0C = arg0;
 }
 
-#pragma scheduling off
 void fn_8010A064(u32 arg0) {
     s32 en;
     u32 a;
