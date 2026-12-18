@@ -863,6 +863,20 @@ s32 fn_8013C340(u32 arg0) {
     return 0;
 }
 
+void *fn_8013C444(void) {
+    extern void *fn_8015B08C();
+    extern void fn_801615F4(void *, int, void *);
+    extern char lbl_801A54C0[];
+    extern u32 lbl_801FFE50;
+    extern char lbl_801FF048;
+    extern char lbl_801FF070;
+    void *var_r31 = fn_8015B08C(lbl_801FFE50 ? (char *)lbl_801FFE50 : lbl_801A54C0);
+    if (var_r31 == NULL) {
+        fn_801615F4(&lbl_801FF048, 0x803, &lbl_801FF070);
+    }
+    return var_r31;
+}
+
 void fn_8013C4A0(void **arg0) {
     void *temp_r4;
 
