@@ -175,6 +175,10 @@ void fn_8008C3C8(void) {
 
 }
 
+s32 fn_8008F0AC(void) {
+    return 1;
+}
+
 s32 fn_80091560(void) {
     extern s32 lbl_801FF65C;
     return lbl_801FF65C;
