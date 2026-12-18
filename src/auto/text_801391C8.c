@@ -1405,6 +1405,23 @@ void fn_8013E2D8(void *arg0) {
     }
 }
 
+s32 fn_8013E320(s32* arg0, s32* arg1) {
+    extern s32 fn_80139FEC(s32);
+    extern s32 fn_8013F1F4(void);
+    extern void *fn_8015ACF0(int);
+    arg0[1] = arg1[1];
+    arg0[2] = fn_80139FEC(arg1[2]);
+    arg0[3] = fn_8013F1F4();
+    memcpy((void*)arg0[3], (void*)arg1[3], 0x14);
+    arg0[1] |= 0x1000;
+    if (arg1[5] != 0) {
+        arg0[4] = (s32)fn_8015ACF0(0xC);
+        memcpy((void*)arg0[4], (void*)arg1[5], 0xC);
+    }
+    arg0[5] = 0;
+    return 0;
+}
+
 void **fn_8013E3C0(void **arg0) {
     extern u32 fn_8015B148();
     extern void **fn_8015B08C();
@@ -6952,8 +6969,8 @@ void fn_801654D4(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4) {
 }
 
 extern void fn_801657D4(s32, s32, s32, s32, s32, s32, s32, s32, f32, s32, s32);
-void fn_80165B48(s32 a0, s32 a1, s32 a2, s32 a3, s32 a4, s32 a5, s32 a6, s32 a7, f32 f) {
-    fn_801657D4(0, a0, a1, a2, a3, a4, a5, a6, f, a7, 1);
+void fn_80165B48(s32 a0, s32 a1, s32 a2, s32 a3, s32 a4, s32 a5, s32 a6, s32 a7, s32 f) {
+    fn_801657D4(0, a0, a1, a2, a3, a4, a5, a6, *(f32 *)&f, a7, 1);
 }
 
 void fn_80165DF4(s32 idx, RefObj *obj) {
@@ -7091,7 +7108,6 @@ extern void fn_80165D98(void);
 extern void fn_8016A2A4(void);
 extern void fn_8016C370(int);
 extern void *fn_8016A0D4(void *, void *);
-extern void *fn_80166628(void *, void *);
 extern char lbl_801A838C[];
 extern char lbl_801FF420[];
 void fn_8016A07C(void) {
@@ -7201,10 +7217,14 @@ void fn_8016C370(int argi) {
     RefObj *old = (RefObj *)lbl_80200070;
     if (old != NULL) {
         if (old != NULL) {
-            if (old->refs != 0xFFFF) {
-                old->refs--;
+            u16 *r = &old->refs;
+            int z;
+            if (*r == 0xFFFF) {
+                z = 1;
+            } else {
+                z = (*r)-- == 0;
             }
-            if (old->refs == 0) {
+            if (z != 0 && old != NULL) {
                 void **o = (void **)old;
                 ((void (*)(void *))(*(void ***)((u8 *)o + 0))[0x30 / 4])(o);
                 ((void (*)(void *))(*(void ***)((u8 *)o + 0))[0x34 / 4])(o);
@@ -7212,8 +7232,9 @@ void fn_8016C370(int argi) {
         }
     }
     if (arg != NULL && lbl_80200070 != 0) {
-        ((RefObj *)lbl_80200070)->refs++;
-        if (((RefObj *)lbl_80200070)->refs == 0xFFFF) {
+        u16 *r = &((RefObj *)lbl_80200070)->refs;
+        (*r)++;
+        if (*r == 0xFFFF) {
             fn_801615F4(lbl_801A83FC, 0x5D, lbl_801A8408);
         }
     }
