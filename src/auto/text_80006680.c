@@ -21,6 +21,10 @@ typedef struct Obj14 {
     u8 pad3C[4];
 } Obj14;
 
+extern f32 lbl_802002A4;
+s32 fn_80014E2C(Obj14 *, s32, s32);
+s32 fn_80014E90(Obj14 *, s32, s32, f32);
+
 void fn_80006680(void) {
     M2C_UNK OSInit();
     M2C_UNK fn_80101994();
