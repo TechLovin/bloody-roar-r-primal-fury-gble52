@@ -713,12 +713,11 @@ s32 fn_80007D6C(s32 arg0, void *arg1, s32 arg2) {
 }
 
 void fn_80007E34(Pool *arg0, s32 arg1, s32 arg2) {
-    s32 size;
-    s32 stride;
+    s32 size = (arg2 + 0x1F) & ~0x1F;
     u32 n;
     char *p;
+    s32 stride;
 
-    size = (arg2 + 0x1F) & ~0x1F;
     arg0->size = size;
     n = arg1 - 1;
     p = (char *)arg0 + 0x10;
@@ -726,10 +725,12 @@ void fn_80007E34(Pool *arg0, s32 arg1, s32 arg2) {
     stride = size + 4;
     arg0->first = (void **)p;
     arg0->head = arg0->first;
-    for (; n != 0; n--) {
-        char *next = p + stride;
-        *(char **)p = next;
-        p = next;
+    if (n > 0) {
+        do {
+            char *next = p + stride;
+            *(char **)p = next;
+            p = next;
+        } while (--n != 0);
     }
     *(void **)p = NULL;
 }
@@ -2902,7 +2903,7 @@ s32 fn_800240B4(void) {
     return 0;
 }
 
-s32 fn_800242F0(void) {
+s32 fn_800242F0(s32 arg0) {
     u8 *g = (u8 *)&lbl_801AAFF8;
     SelE *sel;
     s32 v;
@@ -4877,6 +4878,16 @@ void fn_800B3704(void *arg0, s32 arg1, s32 arg2, s32 arg3) {
 f32 fn_800B6EF8(void *arg0) {
     extern f32 lbl_80201288;
     return lbl_80201288 * (f32) fn_80006854(M2C_FIELD(arg0, f32 *, 4), M2C_FIELD(arg0, f32 *, 0));
+}
+
+void fn_800B6F44(f32 *out, f32 x) {
+    extern f32 lbl_8020128C;
+    extern f32 lbl_802011F8;
+    s32 a = ((s32)(lbl_8020128C * x) + 2) >> 2;
+    out[0] = lbl_801FF46C[(a + 0x1000) & 0x3FFF];
+    out[1] = lbl_801FF46C[a & 0x3FFF];
+    out[3] = lbl_802011F8;
+    out[2] = lbl_802011F8;
 }
 
 void fn_800B7170(s32 *arg0) {
