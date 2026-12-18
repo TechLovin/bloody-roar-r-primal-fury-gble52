@@ -1362,14 +1362,17 @@ void fn_80146810(s32 arg0) {
 
 #pragma auto_inline off
 void fn_8014683C(N8014683C *a, M8014683C *b) {
-    if (a != NULL && b != NULL) {
-        for (; a != NULL; a = a->next, b = (b != NULL) ? b->next : NULL) {
-            if (a != NULL) {
-                if (a->unk18 != NULL) {
-                    fn_8013F8EC(a->unk18);
-                }
-                a->unk18 = (void *)fn_8013F7BC(b->unk4);
+    N8014683C *p;
+    M8014683C *q;
+    if (a == NULL || b == NULL) {
+        return;
+    }
+    for (p = a, q = b; p != NULL; p = p->next, q = (q != NULL) ? q->next : NULL) {
+        if (p != NULL) {
+            if (p->unk18 != NULL) {
+                fn_8013F8EC(p->unk18);
             }
+            p->unk18 = (void *)fn_8013F7BC(q->unk4);
         }
     }
 }
