@@ -11,6 +11,8 @@ extern void fn_80151BBC();
 
 typedef struct { s32 a; s32 b; } Pair8;
 
+typedef struct RefObj { u8 pad[4]; u16 refs; } RefObj;
+
 typedef struct Obj161F10 {
     u8 pad[0xC];
     u8 unkC;
@@ -6008,6 +6010,28 @@ void *fn_80161F10(s32 arg0, s32 arg1, u8 arg2) {
     p->x14 = arg1;
     fn_80161C7C(p, 3);
     return p;
+}
+
+extern Fl161 lbl_801FC338[];
+extern u8 lbl_801FC30C[];
+extern Nd161 *lbl_801FFFF8;
+void fn_80161FDC(Nd161 *n) {
+    Ty161 *t;
+    Nd161 *p;
+    if (!lbl_801FC338[0].a && n == lbl_801FFFF8) {
+        lbl_801FC338[0].c = 1;
+        return;
+    }
+    t = n->type;
+    fn_80161DDC(n);
+    if (t->head == n) {
+        t->head = n->next0;
+    } else {
+        p = t->head;
+        while (p->next0 != n) p = p->next0;
+        p->next0 = n->next0;
+    }
+    fn_80154378(lbl_801FC30C, (s32)n);
 }
 
 void fn_801623A4(s32 arg0, s32 arg1, s32 arg2) {
