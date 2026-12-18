@@ -561,8 +561,6 @@ f32 fn_800EFEE4(f32);
 extern f32 lbl_8020170C;
 extern f32 lbl_80201710;
 extern f32 lbl_8020171C;
-u32 fwrite(void *, u32, u32, s32);
-void *memcpy(void *, const void *, u32);
 f32 fn_800F01E8(f32 y, f32 x) {
     s32 sy = *(s32 *)&y & 0x80000000;
     s32 sx = *(s32 *)&x & 0x80000000;
