@@ -4815,18 +4815,16 @@ s32 fn_800E9748(void) {
     return 1;
 }
 
-s32 fn_800E9D28(void *arg0, u32 arg1) {
+s32 fn_800E9D28(RingBuf *arg0, u32 arg1) {
     extern u32 lbl_801FF89C;
     s32 var_r4;
     u16 temp_r6;
-    u32 b;
-    u32 a;
 
-    if (M2C_FIELD(arg0, u16 *, 0x162) & 8) {
-        temp_r6 = M2C_FIELD(arg0, u16 *, 0x164);
+    if (arg0->unk162 & 8) {
+        temp_r6 = arg0->unk164;
         if (!(temp_r6 & 0x3C)) {
-            if (M2C_FIELD(M2C_FIELD(arg0, char **, 0xF8) + (M2C_FIELD(arg0, u16 *, 0x160) * 0x10), u32 *, 0xC) == 0) {
-                M2C_FIELD(arg0, u16 *, 0x164) = temp_r6 | 0x38;
+            if (arg0->ents[arg0->unk160].unkC == 0) {
+                arg0->unk164 = temp_r6 | 0x38;
                 return 2;
             }
         } else if (temp_r6 & 0x20) {
@@ -4834,49 +4832,46 @@ s32 fn_800E9D28(void *arg0, u32 arg1) {
         }
     }
     if (lbl_801FF89C != 0) {
-        a = M2C_FIELD(arg0, u32 *, 0x10C);
-        b = M2C_FIELD(arg0, u32 *, 0x108);
-        if ((a < b && b - a > arg1) || (a > b && (M2C_FIELD(arg0, u32 *, 0x110) + (b - M2C_FIELD(arg0, u32 *, 0x104))) - a > arg1)) {
-            var_r4 = M2C_FIELD(arg0, u16 *, 0x15E) - M2C_FIELD(arg0, u16 *, 0x160);
+        if ((arg0->unk10C < arg0->unk108 && arg0->unk108 - arg0->unk10C > arg1) || (arg0->unk10C > arg0->unk108 && (arg0->unk110 + (arg0->unk108 - arg0->unk104)) - arg0->unk10C > arg1)) {
+            var_r4 = arg0->unk15E - arg0->unk160;
             if (var_r4 < 0) {
-                var_r4 += M2C_FIELD(arg0, s32 *, 0x130);
+                var_r4 += arg0->unk130;
             }
             if (var_r4 > 2) {
                 return 1;
             }
-            return 2;
         }
         return 2;
     }
     return 0;
 }
 
-void fn_800E9F80(void *arg0, void *arg1) {
-    char *temp_r5;
+void fn_800E9F80(RingBuf *arg0, RingOut *arg1) {
+    RingEnt *temp_r5;
     u32 var_r7;
     u32 temp_r6;
     u32 temp_r8;
     s32 temp_r0;
-    u16 temp_r0_2;
+    u16 idx;
 
-    temp_r5 = M2C_FIELD(arg0, char **, 0xF8) + (M2C_FIELD(arg0, u16 *, 0x160) * 0x10);
-    M2C_FIELD(arg1, u32 *, 4) = M2C_FIELD(temp_r5, u32 *, 0xC);
-    var_r7 = M2C_FIELD(temp_r5, u32 *, 4);
-    temp_r6 = M2C_FIELD(arg0, u32 *, 0x10C);
+    temp_r5 = &arg0->ents[arg0->unk160];
+    arg1->unk4 = temp_r5->unkC;
+    var_r7 = temp_r5->unk4;
+    temp_r6 = arg0->unk10C;
     temp_r8 = temp_r6 + 0x3C0;
-    if (var_r7 == M2C_FIELD(arg0, u32 *, 0x104)) {
-        var_r7 = M2C_FIELD(arg0, u32 *, 0x110);
+    if (var_r7 == arg0->unk104) {
+        var_r7 = arg0->unk110;
     }
     if (temp_r8 > var_r7 && (temp_r0 = temp_r8 - var_r7, temp_r0 < 0x3C0)) {
-        M2C_FIELD(arg1, s32 *, 8) = (temp_r0 * 2) / 3;
+        arg1->unk8 = (temp_r0 * 2) / 3;
     } else {
-        M2C_FIELD(arg1, s32 *, 8) = -1;
+        arg1->unk8 = -1;
     }
     if (temp_r6 < var_r7 && var_r7 <= temp_r8) {
-        temp_r0_2 = M2C_FIELD(arg0, u16 *, 0x160) + 1;
-        M2C_FIELD(arg0, u16 *, 0x160) = temp_r0_2;
-        if (temp_r0_2 >= M2C_FIELD(arg0, u32 *, 0x130)) {
-            M2C_FIELD(arg0, u16 *, 0x160) = 0;
+        idx = arg0->unk160 + 1;
+        arg0->unk160 = idx;
+        if (idx >= arg0->unk130) {
+            arg0->unk160 = 0;
         }
     }
 }
