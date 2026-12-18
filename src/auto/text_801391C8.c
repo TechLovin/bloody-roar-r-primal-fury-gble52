@@ -1315,19 +1315,19 @@ void **fn_80146C94(void **arg0) {
     extern M2C_UNK lbl_801FF128;
     void **var_r31;
 
-    if (arg0 == NULL) {
-        return NULL;
-    }
-    if ((*arg0 == NULL) || (fn_8015B148(*arg0) == 0U)) {
-        var_r31 = fn_80146DA0();
-    } else {
-        var_r31 = fn_8015B08C();
-        if (var_r31 == NULL) {
-            fn_801615F4(&lbl_801FF120, 0x247, &lbl_801FF128);
+    if (arg0 != NULL) {
+        if ((*arg0 == NULL) || (fn_8015B148(*arg0) == 0U)) {
+            var_r31 = fn_80146DA0();
+        } else {
+            var_r31 = fn_8015B08C();
+            if (var_r31 == NULL) {
+                fn_801615F4(&lbl_801FF120, 0x247, &lbl_801FF128);
+            }
         }
+        ((void (*)(void *, void *))((void **)*var_r31)[0x44 / 4])(var_r31, arg0);
+        return var_r31;
     }
-    ((void (*)(void *, void *))((void **)*var_r31)[0x44 / 4])(var_r31, arg0);
-    return var_r31;
+    return NULL;
 }
 
 void fn_80146D2C(void *arg0) {
