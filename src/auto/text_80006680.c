@@ -10466,7 +10466,8 @@ void fn_800B3454(char *arg0) {
 extern u16 lbl_801FF770;
 extern s32 lbl_801B0D60[];
 void fn_800B34CC(char *arg0, u32 arg1) {
-    if (arg1 == 0 && !(**(u16 **)(arg0 + 0x2c) & 1)) {
+    u16 *p = *(u16 **)(arg0 + 0x2c);
+    if (arg1 == 0 && !(*p & 1)) {
         fn_8014179C(*(void **)(arg0 + 0x28));
         fn_80145108();
         fn_80141220();
