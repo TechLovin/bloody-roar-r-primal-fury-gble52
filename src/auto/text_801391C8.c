@@ -15,6 +15,9 @@ typedef struct Node8016360C {
     u8 pad14[8];
     void (*cb)(struct Node8016360C *, s32);
 } Node8016360C;
+extern void *lbl_801FFFD4;
+extern u8 *lbl_801FFFE4;
+extern u64 fn_800EC534(u64, s32);
 typedef struct LNode { struct LNode *next; u8 val; } LNode;
 typedef struct E146 { u32 id; u32 pad; } E146;
 typedef struct R146 { u16 pad0[3]; u16 cnt; } R146;
