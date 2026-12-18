@@ -725,6 +725,13 @@ int fn_800086DC(int arg0, int arg1) {
     return lbl_801A8958.e;
 }
 
+extern char lbl_801FD860;
+extern char lbl_801FD864;
+void fn_80008910(f32 a, f32 b) {
+    lbl_801A8958.i = a;
+    lbl_801A8958.j = b;
+}
+
 void fn_80009A48() {
     M2C_UNK fn_80150ADC(M2C_UNK);
     fn_80150ADC(1);
@@ -3970,9 +3977,9 @@ void fn_800B71A8(void *arg0, s32 arg1, s32 arg2) {
 }
 
 void fn_800B71C4(void *arg0, s32 arg1, s32 arg2) {
-    char *base = *(char **)((char *)arg0 + 0x100);
-    char *p = base + (arg1 << 7);
-    *(s32 *)(p + 4) &= ~arg2;
+    Chan80 *c = *(Chan80 **)((char *)arg0 + 0x100);
+    s32 m = ~arg2;
+    c[arg1].b &= m;
 }
 
 void fn_800B71E0(void *arg0, s32 arg1, s32 arg2) {
