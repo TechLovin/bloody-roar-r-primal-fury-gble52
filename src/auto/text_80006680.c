@@ -3,12 +3,6 @@
 
 typedef struct V3 { f32 x, y, z; } V3;
 typedef struct TblEnt { s32 a; s32 b; s32 c; } TblEnt;
-typedef struct Tbl8000 {
-    s16 unk0;
-    s16 unk2;
-    s32 unk4;
-    TblEnt *unk8;
-} Tbl8000;
 s64 OSGetTime();
 int OSDisableInterrupts();
 int OSRestoreInterrupts();
