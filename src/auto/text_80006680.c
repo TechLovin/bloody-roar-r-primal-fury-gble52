@@ -112,6 +112,11 @@ s32 fn_80013AC4(void) {
     return 0;
 }
 
+void fn_80013BC4(void) {
+    M2C_UNK fn_80156E5C(M2C_UNK);
+    fn_80156E5C(0);
+}
+
 void fn_800160D0(void) {
 
 }
