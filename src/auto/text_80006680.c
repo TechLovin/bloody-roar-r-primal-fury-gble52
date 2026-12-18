@@ -7278,6 +7278,11 @@ void fn_80096D34(void) {
     }
 }
 
+void fn_80097244(void *arg0) {
+    fn_80096F38(arg0, 0);
+    fn_80096D9C(arg0);
+}
+
 void fn_80096F38(void *a, s32 b);
 void fn_80096D9C(void *a);
 void fn_8009727C(void *arg0) {
