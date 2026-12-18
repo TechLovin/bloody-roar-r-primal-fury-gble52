@@ -355,6 +355,16 @@ void fn_800565DC(void) {
     fn_8001356C();
 }
 
+s32 fn_8005A6E0(void *arg0) {
+    M2C_UNK fn_8005A768();
+    M2C_FIELD(arg0, s32 *, 0) = 0;
+    M2C_FIELD(arg0, s32 *, 4) = 0;
+    M2C_FIELD(arg0, s32 *, 8) = 0;
+    M2C_FIELD(arg0, s32 *, 0xC) = 0;
+    fn_8005A768();
+    return 0;
+}
+
 s32 fn_8005A718(void) {
     return 0;
 }
