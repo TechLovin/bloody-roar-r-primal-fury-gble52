@@ -127,7 +127,9 @@ void *fn_801395C0(void) {
 void fn_8013961C(void **arg0, void **arg1) {
     extern void fn_80146EF8();
     while (arg0 != NULL && arg1 != NULL) {
-        fn_80146EF8(arg0[3], arg1[3]);
+        if (arg0 != NULL && arg1 != NULL) {
+            fn_80146EF8(arg0[3], arg1[3]);
+        }
         arg0 = (void **) arg0[1];
         arg1 = (void **) arg1[1];
     }
