@@ -332,6 +332,14 @@ void fn_8013F570(void *arg0, f32 farg0) {
     }
 }
 
+void fn_8013F9C8(s32 arg0) {
+    void fn_80154378(void *, s32);
+    extern char lbl_801F99A0[];
+    if (arg0 != 0) {
+        fn_80154378(lbl_801F99A0, arg0);
+    }
+}
+
 void fn_801406EC(void *arg0, f32 farg0) {
     if (arg0 != NULL) {
         M2C_FIELD(arg0, f32 *, 8) = farg0;
