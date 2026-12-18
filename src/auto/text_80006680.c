@@ -5495,6 +5495,7 @@ void fn_8008B204(void);
 void fn_800879F8(s32 arg0) {
     switch (arg0) {
     case 0:
+    case 1:
         break;
     case 2:
         fn_8008B204();
