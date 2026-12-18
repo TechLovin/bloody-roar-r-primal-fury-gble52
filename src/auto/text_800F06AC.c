@@ -208,6 +208,10 @@ typedef struct Slot801D1120 {
     s32 unk14;
 } Slot801D1120;
 extern Slot801D1120 lbl_801D1120[];
+extern void fn_80114C8C(Slot801D1120 *);
+extern s32 fn_80114A70(s32, s32, void *);
+void fn_801132A4(s32, u32);
+extern u8 lbl_801FFC08;
 typedef struct Node { struct Node *next; int unk4; int unk8; } Node;
 typedef struct DvdCtx { u8 pad0[0x30]; s32 unk30; u32 unk34; void (*unk38)(void); } DvdCtx;
 typedef struct DvdEnt { u32 flags; s32 unk4; s32 unk8; } DvdEnt;
@@ -5452,6 +5456,16 @@ void fn_8011CDC0(u8 arg0) {
     *p = (*p & 0xFFFFC3FF) | ((arg0 - 1) << 10);
     p = (u32 *)((u8 *)gx + 0x4F4);
     *p |= 4;
+}
+
+void fn_8011D5F8(u32 arg0, u32 arg1) {
+    u32 *p = (u32 *)((u8 *)gx + 0x1D4);
+    *p = (*p & ~0xFF) | (arg1 & 0xFF);
+    p = (u32 *)((u8 *)gx + 0x1D4);
+    *p = (*p & ~0x100) | ((arg0 & 0xFF) << 8);
+    *(u8 *)0xCC008000 = 0x61;
+    *(u32 *)0xCC008000 = *(u32 *)((u8 *)gx + 0x1D4);
+    *(u16 *)((u8 *)gx + 2) = 0;
 }
 
 void fn_8011D64C(u32 arg0, u32 arg1) {
