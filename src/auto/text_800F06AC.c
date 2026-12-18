@@ -2293,20 +2293,24 @@ extern void (*lbl_801FF9B0)(void);
 extern s64 lbl_801FF9C8;
 extern void Reset(u32);
 void fn_800FB320(s32 arg0) {
-    volatile u16 *p;
+    M2C_UNK ICFlashInvalidate(M2C_UNK);
+    M2C_UNK OSDisableInterrupts();
+    M2C_UNK Reset(s32);
     OSDisableInterrupts();
-    p = (volatile u16 *)0xCC002000;
-    p[1] = 0;
-    ICFlashInvalidate();
-    Reset(arg0 << 3);
+    M2C_FIELD((void *)0xCC002000, s16 *, 2) = 0;
+    ICFlashInvalidate(0xCC002000);
+    Reset(arg0 * 8);
 }
 
 u32 OSGetResetCode(void) {
-    volatile u32 *p = (volatile u32 *)0xCC003000;
+    u32 ret;
     if (*(u8 *)0x800030E2 != 0) {
-        return 0x80000000;
+        ret = 0x80000000;
+    } else {
+        volatile u32 *p = (volatile u32 *)0xCC003000;
+        ret = (p[9] & ~7) >> 3;
     }
-    return (p[9] & 0xFFFFFFF8) >> 3;
+    return ret;
 }
 
 void __OSResetSWInterruptHandler(void) {
@@ -3788,7 +3792,50 @@ void fn_80106110(void) {
     }
 }
 
-extern Node fn_801066EC;
+void fn_80106418(u32 arg0) {
+    extern void *lbl_801FFAC8;
+    extern u32 lbl_801FFAE8;
+    extern void (*lbl_801FFAEC)(s32, void *);
+    extern s32 lbl_801FFAF0;
+    extern s32 lbl_801FFAFC;
+    extern char lbl_801D0DA0[];
+    void *temp_r31;
+
+    if (arg0 == 0x10) {
+        M2C_FIELD(lbl_801FFAC8, s32 *, 0xC) = -1;
+        fn_80108288(0x01234568);
+        fn_801078E0();
+        fn_801059DC(0);
+        return;
+    }
+    if (arg0 & 1) {
+        s32 var_r4 = 0;
+        lbl_801FFAFC = 0;
+        if (lbl_801FFAE8 != 0U) {
+            lbl_801FFAF0 = 0;
+            temp_r31 = lbl_801FFAC8;
+            lbl_801FFAE8 = 0U;
+            lbl_801FFAC8 = lbl_801D0DA0;
+            M2C_FIELD(temp_r31, s32 *, 0xC) = 0xA;
+            if (M2C_FIELD(temp_r31, void (**)(s32, void *), 0x28) != NULL) {
+                M2C_FIELD(temp_r31, void (**)(s32, void *), 0x28)(-3, temp_r31);
+            }
+            if (lbl_801FFAEC != NULL) {
+                lbl_801FFAEC(0, temp_r31);
+            }
+            fn_801067D0();
+            var_r4 = 1;
+        }
+        if (var_r4 == 0) {
+            M2C_FIELD(lbl_801FFAC8, s32 *, 0xC) = 1;
+            fn_80106A18(lbl_801FFAC8);
+        }
+    } else {
+        fn_80104740(&fn_80105BFC);
+    }
+}
+
+void fn_801066EC(void);
 void fn_801066C4(void) {
     fn_801045E4(&fn_801066EC);
 }
