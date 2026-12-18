@@ -9,6 +9,9 @@ typedef struct {
     s32 f5C, pad60, f64, f68, f6C, f70;
 } S_8013D7D8;
 
+extern s32 lbl_801FFEA4;
+extern s32 lbl_801FFEA0;
+
 void fn_801391C8(s32 arg0) {
     extern s32 lbl_801FFE4C;
     lbl_801FFE4C = arg0;
