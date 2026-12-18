@@ -1361,17 +1361,15 @@ void fn_80146810(s32 arg0) {
 }
 
 #pragma auto_inline off
-void fn_8014683C(void *a, void *b) {
+void fn_8014683C(N8014683C *a, M8014683C *b) {
     if (a != NULL && b != NULL) {
-        while (a != NULL) {
+        for (; a != NULL; a = a->next, b = (b != NULL) ? b->next : NULL) {
             if (a != NULL) {
-                if (M2C_FIELD(a, void **, 0x18) != NULL) {
-                    fn_8013F8EC(M2C_FIELD(a, void **, 0x18));
+                if (a->unk18 != NULL) {
+                    fn_8013F8EC(a->unk18);
                 }
-                M2C_FIELD(a, s32 *, 0x18) = fn_8013F7BC(M2C_FIELD(b, s32 *, 4));
+                a->unk18 = (void *)fn_8013F7BC(b->unk4);
             }
-            a = M2C_FIELD(a, void **, 4);
-            b = (b != NULL) ? M2C_FIELD(b, void **, 0) : NULL;
         }
     }
 }
@@ -2110,6 +2108,15 @@ s32 fn_80157B10(s32 *arg0) {
         return v;
     }
     return 0;
+}
+
+void fn_80157B58(void) {
+    extern char lbl_801A71B0[];
+    extern char lbl_801A71EC[];
+    extern char lbl_801A7620[];
+    extern char lbl_801FF308[4];
+    void fn_8015A960(void *, void *, void *, void *, int, int);
+    fn_8015A960(lbl_801A71B0, lbl_801A7620, lbl_801A71EC, lbl_801FF308, 0x3C, 8);
 }
 
 void *fn_80157C30(void) {
