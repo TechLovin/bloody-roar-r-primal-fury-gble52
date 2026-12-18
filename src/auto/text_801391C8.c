@@ -4072,6 +4072,26 @@ void fn_80173A28(u8 *arg0, s32 arg1, u8 *arg2, s32 arg3) {
 }
 
 extern void (*lbl_801A8598[4])(s32, s32, s32, s32);
+
+typedef struct PlaneA {
+    u8 pad0[0x18];
+    s32 offs[4];
+    u16 stride;
+    u8 pad2A[6];
+    u8 shx;
+    u8 shy;
+    u8 pad32[2];
+    u8 cnt;
+    u8 pad35[3];
+} PlaneA;
+
+typedef struct PlaneB {
+    u8 pad0[0x14];
+    s32 dst;
+    s32 src;
+    u8 pad1C[0x18];
+} PlaneB;
+
 void fn_80174E4C(void *arg0, void *arg1, s32 arg2, s32 arg3) {
     s32 i;
     s32 j;
