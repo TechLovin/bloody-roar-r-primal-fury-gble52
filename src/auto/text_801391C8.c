@@ -4508,23 +4508,8 @@ void fn_8015B570(s32 *arg0, u8 arg1) {
     }
 }
 
-extern s32 lbl_801FF370, lbl_801FF378, lbl_801A77F0;
 void fn_8015C49C(s32 *, s32, s32, s32);
 void fn_8015BDC0(s32 *, s32, s32, s32);
-void fn_8015C988(s32 *arg0, s32 arg1, s8 arg2) {
-    if (arg0 == 0) {
-        fn_801615F4(&lbl_801FF370, 0x347, &lbl_801FF378);
-    }
-    if (fn_8015B534(arg0) != 1) {
-        fn_801615F4(&lbl_801FF370, 0x348, &lbl_801A77F0);
-    }
-    arg0[0x64 / 4] = arg1;
-    if (arg2 == -1) {
-        ((u8 *)arg0)[0x68] = 0xFF;
-    } else {
-        ((u8 *)arg0)[0x68] = arg2;
-    }
-}
 
 s32 fn_8015CBAC(u8 *a, s32 idx, u8 *c) {
     u8 *e = a + idx * 8;
