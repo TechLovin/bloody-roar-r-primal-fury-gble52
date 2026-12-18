@@ -147,6 +147,18 @@ s32 fn_80013EFC(void *arg0) {
     return 0;
 }
 
+s32 fn_80014540(s32 *arg0) {
+    s32 temp_r4;
+
+    temp_r4 = *arg0;
+    if (temp_r4 & 0x200) {
+        *arg0 = temp_r4 & 0xFFFFFDFF;
+        *arg0 ^= 4;
+        return 1;
+    }
+    return 0;
+}
+
 void fn_800160D0(void) {
 
 }
