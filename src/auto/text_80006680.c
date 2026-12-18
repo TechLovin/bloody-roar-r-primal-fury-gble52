@@ -802,6 +802,7 @@ s32 *fn_80008064(s32 arg0, s32 arg1, AllocNode **arg2) {
     AllocNode *tail;
     AllocNode *next;
     AllocNode *head = *arg2;
+    AllocNode *base;
     if (head == NULL) {
         n = NULL;
     } else {
@@ -811,7 +812,8 @@ s32 *fn_80008064(s32 arg0, s32 arg1, AllocNode **arg2) {
     if (n == NULL) {
         return NULL;
     }
-    tail = ((AllocNode *)&lbl_801A8778 + (arg0 + 1) % 30)->prev;
+    base = (AllocNode *)&lbl_801A8778;
+    tail = (base + (arg0 + 1) % 30)->prev;
     next = tail->next;
     n->next = next;
     n->prev = tail;
