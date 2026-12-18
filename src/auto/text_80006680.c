@@ -7277,7 +7277,8 @@ void fn_80094D00(u8 *arg0, u32 arg1) {
     void fn_801436D0(s32, f32 *);
     void *fn_8016317C(s32);
     u8 *p;
-    f32 sp[4];
+    f32 sp[3];
+    s32 pad;
     if (arg1 == 0) {
         p = *(u8 **)(arg0 + 0x2C);
         if (lbl_801FF680 != -1 && lbl_801FF680 >= -1 && lbl_801FF680 < 4) {
@@ -9267,16 +9268,16 @@ void fn_800B3704(void *arg0, s32 arg1, s32 arg2, s32 arg3) {
 }
 
 void fn_800B6DFC(u8 *obj, s32 i, s32 k, s32 v) {
-    u8 *p = *(u8 **)(obj + 0x100);
+    BoneSlot *p = *(BoneSlot **)(obj + 0x100);
     if (p != NULL) {
-        p += i << 7;
+        p += i;
         switch (k) {
-        case 1: *(s32 *)(p + 0x10) = v; break;
-        case 2: *(s32 *)(p + 0x50) = v; break;
-        case 3: *(s32 *)(p + 0x8) = v; break;
-        case 4: *(s32 *)(p + 0xC) = v; break;
+        case 1: p->f10 = v; break;
+        case 2: p->f50 = v; break;
+        case 3: p->f8 = v; break;
+        case 4: p->fC = v; break;
         default:
-            if (k < 1) *(s32 *)(p + 0x7C + k * 4) = v;
+            if (k < 1) p->w7C[k] = v;
             break;
         }
     }
@@ -9436,6 +9437,23 @@ void fn_800B764C(u8 *obj) {
         *(s32 *)(obj + 0x108) = 0;
         *(s32 *)(obj + 0x104) = 0;
     }
+}
+
+extern f32 lbl_80201200;
+void fn_800B783C(f32 *a, f32 *b, f32 *c, f32 t) {
+    f32 d[4];
+    d[0] = b[0] - a[0];
+    d[1] = b[1] - a[1];
+    d[2] = b[2] - a[2];
+    d[3] = b[3] - a[3];
+    d[0] *= t;
+    d[1] *= t;
+    d[2] *= t;
+    d[3] *= t;
+    c[0] = a[0] + d[0];
+    c[1] = a[1] + d[1];
+    c[2] = a[2] + d[2];
+    c[3] = a[3] + d[3];
 }
 
 #pragma auto_inline on
