@@ -3564,6 +3564,31 @@ s32 fn_8008F0AC(void) {
     return 1;
 }
 
+extern void fn_8008F5E8(s32, s32, s32, s32);
+extern s32 fn_80091560(void);
+extern s32 fn_80091568(void);
+extern s32 fn_80107970(void);
+s32 fn_8008F4F0(u32 arg0) {
+    s32 v;
+    switch (arg0) {
+    case 1: v = 6; break;
+    case 2: v = 2; break;
+    case 3: v = 7; break;
+    case 4: v = 3; break;
+    case 5: v = 4; break;
+    case 6: v = 5; break;
+    case 7: v = 1; break;
+    case 8: v = 8; break;
+    case 9: v = 9; break;
+    case 10: v = 0x15; break;
+    case 0:
+    default: v = 9; break;
+    }
+    fn_8008F5E8(0x203, v, 0, 0);
+    fn_8008F5E8(0x200, v, 0, 0);
+    return 1;
+}
+
 s32 fn_8008F5C0(s32 arg0) {
     extern s32 lbl_801FF614;
     lbl_801FF614 |= arg0;
