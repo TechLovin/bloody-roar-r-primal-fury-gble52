@@ -1941,6 +1941,15 @@ s32 fn_80157338(void *arg0) {
     return 0;
 }
 
+void fn_801576D0(void) {
+    extern long long OSGetTime();
+    extern float fn_800EC580(long long);
+    extern char lbl_801A7120[];
+    extern long long lbl_801FFFA0;
+    long long t = OSGetTime();
+    *(float *)lbl_801A7120 = fn_800EC580(t - lbl_801FFFA0) / (float)((*(unsigned int *)0x800000F8 / 4) / 60);
+}
+
 void fn_80157744(void) {
     extern long long OSGetTime();
     extern float fn_800EC580(long long);
@@ -2164,17 +2173,13 @@ void fn_8016360C(void) {
     extern s32 lbl_801FFFE4;
     void *temp_r31;
     void *var_r30;
-    void **tbl;
-    void (*fn)(void *, s32);
 
-    tbl = (void **) (lbl_801FFFE4 + (M2C_FIELD(&lbl_801FFFC8, u8 *, 1) * 4));
-    var_r30 = tbl[1];
+    var_r30 = M2C_FIELD((lbl_801FFFE4 + (M2C_FIELD(&lbl_801FFFC8, u8 *, 1) * 4)), void **, 4);
     while (var_r30 != NULL) {
-        fn = M2C_FIELD(var_r30, void (**)(void *, s32), 0x1C);
-        if (fn != NULL) {
+        if (((M2C_UNK (*)(void *, M2C_UNK)) M2C_FIELD(var_r30, M2C_UNK (**)(void *, M2C_UNK), 0x1C)) != NULL) {
             temp_r31 = lbl_801FFFD8;
             lbl_801FFFD8 = var_r30;
-            fn(var_r30, 0);
+            M2C_FIELD(var_r30, M2C_UNK (**)(void *, M2C_UNK), 0x1C)(var_r30, 0);
             lbl_801FFFD8 = temp_r31;
         }
         var_r30 = M2C_FIELD(var_r30, void **, 0x10);
@@ -2206,12 +2211,11 @@ void fn_801636FC(void **arg0) {
 
     if (arg0 != NULL) {
         temp_r4 = M2C_FIELD(arg0, u16 *, 4);
-        var_r0 = temp_r4 == 0xFFFF;
-        if (var_r0 != 0) {
-
+        if (temp_r4 == 0xFFFF) {
+            var_r0 = 1;
         } else {
             M2C_FIELD(arg0, u16 *, 4) = (u16) (temp_r4 - 1);
-            var_r0 = -(s32) temp_r4 == 0;
+            var_r0 = temp_r4 == 0;
         }
         if ((var_r0 != 0) && (arg0 != NULL)) {
             temp_r4_2 = *arg0;
@@ -2225,21 +2229,14 @@ void fn_801636FC(void **arg0) {
 void fn_8016383C(s32 arg0) {
     s8 fn_80163884(s32, char *);
     extern char lbl_801A7DC0[];
-    extern s8 lbl_80200008;
-    extern s8 lbl_80200009;
-    extern s8 lbl_8020000A;
-    extern s8 lbl_8020000B;
-    s8 temp_r3;
-    s8 temp_r3_2;
-    s8 temp_r3_3;
+    extern s8 lbl_80200008[4];
+    s8 v;
+    s32 i;
 
-    temp_r3 = fn_80163884(arg0, lbl_801A7DC0);
-    lbl_8020000B = temp_r3;
-    temp_r3_2 = temp_r3 + 1;
-    lbl_8020000A = temp_r3_2;
-    temp_r3_3 = temp_r3_2 + 1;
-    lbl_80200009 = temp_r3_3;
-    lbl_80200008 = temp_r3_3 + 1;
+    v = fn_80163884(arg0, lbl_801A7DC0);
+    for (i = 3; i >= 0; i--) {
+        lbl_80200008[i] = v++;
+    }
 }
 
 void fn_80164D64(s32 arg0, s32 arg1, s32 arg2) {
