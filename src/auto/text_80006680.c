@@ -701,6 +701,14 @@ void fn_8008C0D4(s32 arg0, s32 arg1) {
     fn_80103B98(arg1, arg1);
 }
 
+void fn_8008C11C(s32 arg0) {
+    void fn_80103B58(s32, s32, void *);
+    void fn_80103BF4(void *);
+    char spC[8];
+    fn_80103B58(arg0 + 0x14, arg0 + 8, spC);
+    fn_80103BF4(spC);
+}
+
 void fn_8008C338(s32 arg0) {
     extern char lbl_801A8760[];
     void fn_800077F8(void *, s32);
