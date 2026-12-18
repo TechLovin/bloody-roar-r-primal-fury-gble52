@@ -349,6 +349,7 @@ s32 fn_800F3CF0(void) {
     }
     return var_r3;
 }
+#pragma dont_inline reset
 
 s32 fn_800F3D3C(s32 first, u32 last, void *buf, s32 *size, s32 write) {
     TRKExcStatus_t saved;
