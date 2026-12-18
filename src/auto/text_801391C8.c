@@ -660,6 +660,15 @@ void fn_80164D64(s32 arg0, s32 arg1, s32 arg2) {
     lbl_80200048 = arg2;
 }
 
+void fn_801654D4(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4) {
+    M2C_UNK fn_80165028(s32, s32, s32, s32, s32);
+    M2C_UNK fn_80165148(s32, s32, s32);
+    if (arg0 < 0x40) {
+        fn_80165148(arg1, arg2, arg4);
+        fn_80165028(arg0, arg1, arg2, arg3, arg4);
+    }
+}
+
 void fn_80166184(s32 arg0) {
     extern s32 lbl_80200050;
     lbl_80200050 = arg0;
