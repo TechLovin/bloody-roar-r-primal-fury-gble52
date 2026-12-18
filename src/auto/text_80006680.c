@@ -2873,8 +2873,6 @@ void fn_8001B660(void *arg0, int arg1) {
     }
 }
 
-extern void fn_8001B954(void *, int);
-extern float fn_80047458(int);
 void fn_8001B6A4(void *arg0) {
     f32 fn_80047458(M2C_UNK);
     char *p = arg0;
