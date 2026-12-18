@@ -57,6 +57,7 @@ s32 fn_800EF1BC(void) {
 }
 
 s32 fn_800EF1C4(s32 unused, s32 arg1, s32 *arg2) {
+    s32 pad[2];
     if (__init_check() != 0) {
         return 1;
     }
@@ -71,6 +72,7 @@ u8 fn_800EF25C(s32 unused, u8 *arg1, u32 *arg2) {
     s32 r;
     u32 n;
     u8 res;
+    s32 pad[2];
     if (__init_check() != 0) {
         return 1;
     }
