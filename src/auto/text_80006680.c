@@ -147,6 +147,12 @@ void fn_8003B7E0(void) {
 
 }
 
+void fn_8003B7E4(void *arg0) {
+    M2C_FIELD(arg0, s32 *, 0x40) = 0;
+    M2C_FIELD(arg0, s32 *, 0x4C) = (s32) (M2C_FIELD(arg0, s32 *, 0x4C) + 1);
+    M2C_FIELD(arg0, s32 *, 0x5C) = 0;
+}
+
 void fn_8003D618(void) {
 
 }
