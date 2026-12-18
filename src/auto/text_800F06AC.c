@@ -27,6 +27,9 @@ struct TH_800FD4BC { char pad[0x2E0]; TH_800FD4BC *next; TH_800FD4BC *prev; };
 extern s32 fn_800FAE68(N800FAF *);
 
 typedef struct TN_800FC894 { char pad[0x2cc]; s32 a; s32 b; } TN_800FC894;
+typedef struct TT_800FC698 TT_800FC698;
+typedef struct TL_800FC698 { TT_800FC698 *thr; char pad[0xC]; struct TL_800FC698 *next; } TL_800FC698;
+struct TT_800FC698 { char pad[0x2d0]; s32 prio; s32 base; char pad2[0x1c]; TL_800FC698 *list; };
 extern TN_800FC894 *fn_800FC6D4(TN_800FC894 *, s32);
 
 extern s32 lbl_801CDE20[];
@@ -1807,6 +1810,23 @@ void fn_800FA72C(MQ *mq, void *msgArray, s32 msgCount) {
     mq->firstIndex = 0;
     mq->usedCount = 0;
 }
+
+s32 fn_800FA78C(MsgQ *mq, void *msg, s32 flags) {
+    s32 en = OSDisableInterrupts();
+    while (mq->msgCount <= mq->usedCount) {
+        if (!(flags & 1)) {
+            OSRestoreInterrupts(en);
+            return 0;
+        }
+        fn_800FD2CC(mq);
+    }
+    mq->msgArray[(mq->firstIndex + mq->usedCount) % mq->msgCount] = msg;
+    mq->usedCount++;
+    fn_800FD3B8(mq->queue);
+    OSRestoreInterrupts(en);
+    return 1;
+}
+
 #pragma peephole on
 s32 fn_800FA930(void) {
     return *(s32 *)0x80000028;
@@ -3333,16 +3353,19 @@ s32 fn_8011B850(s32 arg0) {
 void fn_8011B864(s32 a, s32 b) {
     u32 v = M2C_FIELD(gx, u32 *, 0x45C + a * 4);
     u32 w;
+    u32 x, y;
     u32 *p;
     p = (u32 *)((u8 *)gx + b * 4);
     p[0xB8 / 4] = (p[0xB8 / 4] & 0xFFFF0000 & ~0x3FF) | (v & 0x3FF);
     p = (u32 *)((u8 *)gx + b * 4);
     p[0xD8 / 4] = (p[0xD8 / 4] & 0xFFFF0000 & ~0x3FF) | ((v >> 10) & 0x3FF);
     w = M2C_FIELD(gx, u32 *, 0x47C + a * 4);
+    y = (((w >> 2) & 3) == 1);
+    x = ((w & 3) == 1);
     p = (u32 *)((u8 *)gx + b * 4);
-    p[0xB8 / 4] = (p[0xB8 / 4] & 0xFFFEFFFF) | (((w & 3) == 1) << 16);
+    p[0xB8 / 4] = (p[0xB8 / 4] & 0xFFFEFFFF) | (x << 16);
     p = (u32 *)((u8 *)gx + b * 4);
-    p[0xD8 / 4] = (p[0xD8 / 4] & 0xFFFEFFFF) | ((((w >> 2) & 3) == 1) << 16);
+    p[0xD8 / 4] = (p[0xD8 / 4] & 0xFFFEFFFF) | (y << 16);
     *(u8 *)0xCC008000 = 0x61;
     p = (u32 *)((u8 *)gx + b * 4);
     *(u32 *)0xCC008000 = p[0xB8 / 4];
