@@ -485,12 +485,6 @@ void fn_8001D364(char *arg0) {
     fn_80008924(lbl_8017C98C, *(s32 *)(arg0 + 0x2A8), *(s32 *)(arg0 + 0x2AC), *(s32 *)(arg0 + 0x2B0), *(s32 *)(arg0 + 0x2B4), *(s32 *)(arg0 + 0x238));
 }
 
-extern void fn_80008924(const char *, ...);
-extern s32 lbl_8017CD0C[];
-extern char lbl_8017C95C[];
-extern char lbl_8017C98C[];
-extern char lbl_8017C8C4[];
-extern char jumptable_8017C798[];
 s32 fn_8001D3D4(s32 arg0) {
     return lbl_8017CD0C[arg0];
 }
@@ -1677,6 +1671,30 @@ s32 fn_800C3E04(void) {
     return 1;
 }
 
+s32 fn_800C420C(s32 arg0) {
+    int fn_800BE570();
+    s32 r = fn_800BE570();
+    switch (fn_800BDB24(arg0)) {
+    case 0:
+        return 0;
+    default:
+    case 1:
+        switch (r) {
+        case -3:
+        case -12:
+        case -128:
+            return 0x42;
+        case -8:
+            return 0x38;
+        case -9:
+            return 0x3A;
+        case -5:
+            return 0x46;
+        }
+        return r;
+    }
+}
+
 s32 fn_800BE8A4(s32, s32, s32, s32, s32);
 s32 fn_800BE570();
 s32 fn_800BEA24(s32, s32, s32, s32, s32);
@@ -1696,7 +1714,13 @@ s32 fn_800C4304(s32 a, s32 b, s32 c, s32 d) {
         return 0x16;
     default:
     case 1:
-        if (r == -5) return 0x46;
+        switch (r) {
+        case -14:
+        case -128:
+            return 0x1A;
+        case -5:
+            return 0x46;
+        }
         return 0x1A;
     }
 }
