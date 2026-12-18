@@ -6196,8 +6196,8 @@ void fn_8005172C(u32 a, u32 b, s32 c, s32 fmt, ...) {
     extern void fn_800A7B30(s32);
     extern void fn_800A6BB0(void *);
     extern void fn_800A7A8C(s32);
-    struct { VaList ap; } v;
     struct { char b[0x100]; } buf;
+    struct { VaList ap; } v;
     va_start_(v.ap, fmt);
     fn_800ED580(&buf, fmt, v.ap);
     fn_800A73DC(c);
@@ -9667,11 +9667,14 @@ void fn_800B77AC(LV3 *a, LV3 *b, LV3 *c, f32 t) {
 }
 
 extern f32 lbl_80201200;
-void fn_800B783C(LV4 *a, LV4 *b, LV4 *c, f32 t) {
-    LV4 d;
-    lv4sub(&d, b, a);
-    lv4scale(&d, t);
-    lv4add(c, a, &d);
+void fn_800B783C(f32 *a, f32 *b, f32 *c, f32 t) {
+    f32 d[4];
+    f32 *p;
+    int i;
+    p = d;
+    for (i = 0; i < 4; i++) p[i] = b[i] - a[i];
+    for (i = 0; i < 4; i++) p[i] *= t;
+    for (i = 0; i < 4; i++) c[i] = a[i] + p[i];
 }
 
 #pragma auto_inline on
