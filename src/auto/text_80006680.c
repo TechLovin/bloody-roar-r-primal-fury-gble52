@@ -14,6 +14,11 @@ s32 fn_8000BB90(void) {
     return 0;
 }
 
+s32 fn_8000C134(void) {
+    extern s32 lbl_801FF4A4;
+    return lbl_801FF4A4;
+}
+
 void fn_8000C840(void) {
 
 }
