@@ -1758,24 +1758,24 @@ s32 fn_800F5E78(s32 arg0) {
 
 s32 fn_800F5F24(s32 arg0, s32 *arg1, s32 arg2) {
     volatile u32 *base = (volatile u32 *)0xCC000000;
-    volatile u32 *cr = base + 0x6800 / 4;
+    volatile u32 *cr = base + 0x6828 / 4;
     volatile u32 *st;
     u32 sp24;
     u32 sp20;
     u32 err;
-    cr[0x28 / 4] = (base[0x6828 / 4] & 0x405) | 0xC0;
+    *cr = (base[0x6828 / 4] & 0x405) | 0xC0;
     sp24 = ((arg0 << 8) & 0x01FFFC00) | 0xA0000000;
     err = !fn_800F6188(&sp24, 4, 1);
-    st = base + 0x6800 / 4;
-    while (st[0x34 / 4] & 1) {}
+    st = base + 0x6834 / 4;
+    while (*st & 1) {}
     while (arg2 != 0) {
         sp20 = *arg1++;
         err |= !fn_800F6188(&sp20, 4, 1);
-        while (st[0x34 / 4] & 1) {}
+        while (*st & 1) {}
         arg2 -= 4;
         if (arg2 < 0) arg2 = 0;
     }
-    cr[0x28 / 4] = cr[0x28 / 4] & 0x405;
+    *cr = *cr & 0x405;
     return !err;
 }
 
@@ -2419,6 +2419,7 @@ void fn_800FB98C(void) {
     fn_800FB6F4();
 }
 
+#pragma peephole off
 s32 *__OSLockSram(void) {
     extern s32 Scb_801CFE00[];
     s32 *sram = Scb_801CFE00;
@@ -2433,7 +2434,7 @@ s32 *__OSLockSram(void) {
     }
     return sram;
 }
-
+#pragma peephole on
 s32 *fn_800FBCB4(void) {
     extern s32 Scb_801CFE00[];
     s32 *sram = Scb_801CFE00;
@@ -2492,6 +2493,7 @@ s32 fn_800FC194(void) {
     return locked;
 }
 
+#pragma peephole off
 void fn_800FC214(s32 arg0) {
     typedef struct { s32 pad[0x11]; s32 en; s32 lock; } SB;
     extern s32 Scb_801CFE00[];
@@ -2517,7 +2519,7 @@ void fn_800FC214(s32 arg0) {
     base[0x13] = base[0x13] | flag;
     fn_800FBD10(1, 0);
 }
-
+#pragma peephole on
 u16 fn_800FC2B8(s32 idx) {
     extern s32 Scb_801CFE00[];
     extern void fn_800FBD10(s32, s32);
@@ -4312,6 +4314,75 @@ void fn_801066EC(void) {
     }
 }
 
+s32 fn_801076AC(u32 *arg0, s32 arg1) {
+    extern void DCInvalidateRange(void *, u32);
+    extern s32 fn_80107FAC(s32, QNode *);
+    extern s32 lbl_801FEF60;
+    extern void *lbl_801FFAC8;
+    extern s32 lbl_801FFAD4;
+    s32 r;
+    s32 en;
+    arg0[2] = 8;
+    arg0[10] = arg1;
+    if (lbl_801FEF60 != 0 && (arg0[2] == 1 || (arg0[2] - 4) <= 1 || arg0[2] == 0xE)) {
+        DCInvalidateRange((void *)arg0[6], arg0[5]);
+    }
+    en = OSDisableInterrupts();
+    arg0[3] = 2;
+    r = fn_80107FAC(1, (QNode *)arg0);
+    if (lbl_801FFAC8 == 0 && lbl_801FFAD4 == 0) {
+        fn_801067D0();
+    }
+    OSRestoreInterrupts(en);
+    return r;
+}
+
+s32 fn_80107768(u32 *arg0, s32 arg1) {
+    extern void DCInvalidateRange(void *, u32);
+    extern s32 fn_80107FAC(s32, QNode *);
+    extern s32 lbl_801FEF60;
+    extern void *lbl_801FFAC8;
+    extern s32 lbl_801FFAD4;
+    s32 r;
+    s32 en;
+    arg0[2] = 9;
+    arg0[10] = arg1;
+    if (lbl_801FEF60 != 0 && (arg0[2] == 1 || (arg0[2] - 4) <= 1 || arg0[2] == 0xE)) {
+        DCInvalidateRange((void *)arg0[6], arg0[5]);
+    }
+    en = OSDisableInterrupts();
+    arg0[3] = 2;
+    r = fn_80107FAC(1, (QNode *)arg0);
+    if (lbl_801FFAC8 == 0 && lbl_801FFAD4 == 0) {
+        fn_801067D0();
+    }
+    OSRestoreInterrupts(en);
+    return r;
+}
+
+s32 fn_80107824(u32 *arg0, s32 arg1) {
+    extern void DCInvalidateRange(void *, u32);
+    extern s32 fn_80107FAC(s32, QNode *);
+    extern s32 lbl_801FEF60;
+    extern void *lbl_801FFAC8;
+    extern s32 lbl_801FFAD4;
+    s32 r;
+    s32 en;
+    arg0[2] = 0xA;
+    arg0[10] = arg1;
+    if (lbl_801FEF60 != 0 && (arg0[2] == 1 || (arg0[2] - 4) <= 1 || arg0[2] == 0xE)) {
+        DCInvalidateRange((void *)arg0[6], arg0[5]);
+    }
+    en = OSDisableInterrupts();
+    arg0[3] = 2;
+    r = fn_80107FAC(1, (QNode *)arg0);
+    if (lbl_801FFAC8 == 0 && lbl_801FFAD4 == 0) {
+        fn_801067D0();
+    }
+    OSRestoreInterrupts(en);
+    return r;
+}
+
 s32 fn_80107924(s32 *arg0) {
     s32 en = OSDisableInterrupts();
     s32 v = arg0[3];
@@ -4494,6 +4565,29 @@ s32 fn_8010810C(void *arg0) {
     next[1] = prev;
     OSRestoreInterrupts(en);
     return 1;
+}
+
+extern s32 lbl_801FFB10;
+extern char *lbl_801FFB14;
+extern s32 lbl_801FFB18;
+void fn_80108304(s32 arg0, s32 arg1) {
+    if (arg0 > 0) {
+        switch (lbl_801FFB10) {
+        case 0:
+            lbl_801FFB10 = 1;
+            fn_80107388(arg1, (void *)lbl_801FFB14, 0x20, 0x420, fn_80108304);
+            break;
+        case 1:
+            lbl_801FFB10 = 2;
+            fn_80107388(arg1, *(void **)(lbl_801FFB14 + 0x10), (*(s32 *)(lbl_801FFB14 + 8) + 0x1F) & ~0x1F, *(s32 *)(lbl_801FFB14 + 4), fn_80108304);
+            break;
+        }
+    } else if (arg0 == -1) {
+    } else if (arg0 == -4) {
+        lbl_801FFB10 = 0;
+        fn_801078E0();
+        fn_80107458(arg1, lbl_801FFB18, fn_80108304);
+    }
 }
 
 u32 fn_80109E38(u32 arg0) {
@@ -4970,6 +5064,46 @@ void fn_80110744(s32 arg0, s32 arg1) {
     }
     OSRestoreInterrupts(en);
 }
+
+void fn_80111028(s32 arg0, s32 arg1) {
+    s32 fn_800F919C();
+    void fn_801109D0(s32, s32, s32);
+    fn_801109D0(arg0, fn_800F919C(), arg1);
+}
+
+s32 fn_80111070(s32 arg0, s8 *arg1) {
+    s8 *p = (s8 *)(arg0 + 8);
+    s32 i;
+    for (i = 0x20; i >= 0; i--) {
+        s8 a = *p++;
+        s8 b = *arg1++;
+        if (a != b) {
+            return 0;
+        }
+        if (b == 0) {
+            return 1;
+        }
+    }
+    if (*arg1 == 0) {
+        return 1;
+    }
+    return 0;
+}
+
+s32 fn_801110D8(u8 *arg0, u8 *arg1) {
+    extern char lbl_801D10F8[];
+    s32 fn_800ED080(u8 *, u8 *, s32);
+    if (*arg1 == 0xFF) {
+        return -4;
+    }
+    if (*(char **)(arg0 + 0x10C) == lbl_801D10F8
+        || (fn_800ED080(arg1, *(u8 **)(arg0 + 0x10C), 4) == 0
+            && fn_800ED080(arg1 + 4, *(u8 **)(arg0 + 0x10C) + 4, 2) == 0)) {
+        return 0;
+    }
+    return -0xA;
+}
+
 #pragma peephole on
 s32 fn_80111170(void *arg0) {
     if ((u8) M2C_FIELD(arg0, u8 *, 0) == 0xFF) {
@@ -4979,6 +5113,17 @@ s32 fn_80111170(void *arg0) {
         return 0;
     }
     return -0xA;
+}
+
+void fn_80111468(s32 *arg0) {
+    s32 fn_8010D10C(s32, s32 *);
+    void fn_8010D1C4(s32, s32);
+    s32 spC;
+
+    if (fn_8010D10C(*arg0, &spC) >= 0) {
+        *arg0 = -1;
+        fn_8010D1C4(spC, 0);
+    }
 }
 
 s32 fn_801114BC(void) {
