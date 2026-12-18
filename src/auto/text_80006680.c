@@ -4978,7 +4978,7 @@ void fn_800EAA08(void) {
             }
         }
         *(u64 *)(r + 0x148) = *(u64 *)(r + 0x140);
-        *(u64 *)(r + 0x140) = OSGetTime();
+        *(s64 *)(r + 0x140) = OSGetTime();
     }
 }
 
