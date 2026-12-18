@@ -221,6 +221,17 @@ s32 fn_80036278(void *arg0) {
     return 1;
 }
 
+void fn_8003AA44(void *arg0) {
+    M2C_FIELD(arg0, s16 *, 0x36C) = 0;
+    M2C_FIELD(arg0, s16 *, 0x36E) = 0;
+    M2C_FIELD(arg0, s16 *, 0x370) = 0;
+    M2C_FIELD(arg0, s16 *, 0x372) = 0;
+    M2C_FIELD(arg0, s16 *, 0x374) = 0;
+    M2C_FIELD(arg0, s16 *, 0x376) = 0;
+    M2C_FIELD(arg0, s16 *, 0x378) = 0;
+    M2C_FIELD(arg0, s16 *, 0x37A) = 0;
+}
+
 void fn_8003B7E0(void) {
 
 }
