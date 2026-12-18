@@ -143,6 +143,11 @@ void fn_801139C0(s32 arg0) {
     lbl_801FEFA8 = arg0;
 }
 
+u8 fn_801146EC(void) {
+    extern u8 lbl_801FFC08;
+    return lbl_801FFC08;
+}
+
 s32 fn_80118338(void) {
     extern s32 lbl_801FFC60;
     return lbl_801FFC60;
