@@ -1776,6 +1776,32 @@ void fn_801473E8(s32 *p) {
     lbl_801FFF1C = 0;
 }
 
+void fn_80147468(void *arg0) {
+    Ent147468 *e;
+    s32 id;
+    fn_80118960();
+    e = *(Ent147468 **)((char *)arg0 + 8);
+    while ((id = e->id) != 0xFF) {
+        switch (id) {
+        case 9:
+        case 10:
+        case 0x19:
+            fn_80118498(*(u32 *)e, 1);
+            fn_801189AC(0, *(u32 *)e, e->b, 4, 0);
+            break;
+        case 0: case 1: case 2: case 3: case 4: case 5: case 6: case 7: case 8:
+            fn_80118498(*(u32 *)e, e->a);
+            break;
+        default:
+            fn_80118498(*(u32 *)e, e->a);
+            fn_801189AC(0, *(u32 *)e, e->b, e->c, e->d);
+            break;
+        }
+        e++;
+    }
+    lbl_801FFF20 = 0;
+}
+
 void fn_8014979C(void *arg0) {
     M2C_UNK fn_801490B0();
     M2C_UNK fn_801491E0();
