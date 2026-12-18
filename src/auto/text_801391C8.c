@@ -143,6 +143,12 @@ void fn_801391D0(void *arg0, s32 arg1) {
     }
 }
 
+void fn_801391E8(void *arg0, s32 arg1) {
+    if (arg0 != NULL) {
+        M2C_FIELD(arg0, s32 *, 0x14) &= ~arg1;
+    }
+}
+
 void **fn_801394B4(void **arg0) {
     extern u32 fn_8015B148();
     extern void **fn_8015B08C();
