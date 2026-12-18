@@ -1628,26 +1628,7 @@ s32 fn_8000CD90(s32 arg) {
 }
 
 u32 fn_8000CE28(char *name) {
-    extern char lbl_801AA3C0[];
-    char **p;
-    char *e;
-    s32 s;
-    s32 len;
-    for (p = *(char ***)(lbl_801AA3C0 + 0x18); ; p = (char **)p[2]) {
-        e = *p;
-        if (e == (char *)1) {
-            e = 0;
-            break;
-        }
-        s = (s32)name;
-        len = strlen((char *)s);
-        if (len > 0xF) {
-            s = len + s - 0xF;
-        }
-        if (fn_800EEF54((s32)(e + 0x1C), s) == 0) {
-            break;
-        }
-    }
+    char *e = (char *)fn_8000CCF4(name);
     if (e == 0) {
         return 0;
     }
@@ -2997,7 +2978,7 @@ void fn_80026200(s32 arg0) {
 void fn_80026370(void) {
     extern St80026 lbl_801AB6B0;
     St80026 *s = &lbl_801AB6B0;
-    Ent80026 *p = *(Ent80026 **)((char *)&lbl_801AAFF8 + s->f8 * 4 + 0x668);
+    Ent80026 *p = ((Ent80026 **)((char *)&lbl_801AAFF8 + 0x668))[s->f8];
     if ((s->fC & 0x40) && p != NULL && s->f14 != p->f21C) {
         s->fC &= ~0x40;
     }
