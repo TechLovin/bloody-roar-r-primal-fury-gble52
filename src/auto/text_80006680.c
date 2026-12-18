@@ -6638,6 +6638,17 @@ s32 fn_8006BE44(void *arg0) {
     return 0;
 }
 
+s32 fn_8006BEBC(void *arg0);
+s32 fn_8006BE60(void) {
+    extern s32 lbl_801FF598;
+    if (!(*(u32 *)&lbl_801AAFF8 & 0x81)) {
+        fn_8006BEBC((void *)lbl_801FF598);
+        lbl_801FF598 += 1;
+        return 0;
+    }
+    return 1;
+}
+
 s32 fn_8006BEAC(void) {
     return 0;
 }
@@ -7616,6 +7627,7 @@ void fn_8009FAE4(void) {
     extern void fn_8009A770(void);
     extern void fn_80099AF8(void);
     extern void fn_80096D34(void);
+    s32 buf[6];
     s32 h;
     s32 *p;
     h = fn_801623A4(0x9000, 0x14, 0);
@@ -9739,12 +9751,16 @@ s32 fn_800B7768(f32 *a, f32 *b, f32 f) {
 
 void fn_800B77AC(f32 *a, f32 *b, f32 *c, f32 t) {
     f32 d[3];
-    f32 *p;
-    int i;
-    p = d;
-    for (i = 0; i < 3; i++) p[i] = b[i] - a[i];
-    for (i = 0; i < 3; i++) p[i] *= t;
-    for (i = 0; i < 3; i++) c[i] = a[i] + p[i];
+    f32 *p = d;
+    p[0] = b[0] - a[0];
+    p[1] = b[1] - a[1];
+    p[2] = b[2] - a[2];
+    p[0] *= t;
+    p[1] *= t;
+    p[2] *= t;
+    c[0] = a[0] + p[0];
+    c[1] = a[1] + p[1];
+    c[2] = a[2] + p[2];
 }
 
 extern f32 lbl_80201200;
