@@ -4157,21 +4157,3 @@ typedef struct ThreadQ2 {
     s32 c;
     s32 d;
 } ThreadQ2;
-typedef struct FMutex FMutex;
-typedef struct FThread FThread;
-struct FMutex {
-    void *q_head;
-    void *q_tail;
-    FThread *thread;
-    s32 count;
-    FMutex *next;
-    FMutex *prev;
-};
-struct FThread {
-    u8 pad[0x2d0];
-    s32 prio;
-    u8 pad2[0x1c];
-    FMutex *mutex;
-    FMutex *mhead;
-    FMutex *mtail;
-};
