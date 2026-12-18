@@ -14,6 +14,21 @@ typedef struct RQThread {
 typedef struct RQQueue { RQThread *head; RQThread *tail; } RQQueue;
 extern u32 RunQueueBits_801FF9D0;
 
+typedef struct WThreadQ { struct WThread *head; struct WThread *tail; } WThreadQ;
+typedef struct WThread {
+    char pad0[0x2c8];
+    u16 state;
+    char pad1[6];
+    s32 priority;
+    char pad2[0xc];
+    WThreadQ *queue;
+    struct WThread *next;
+    struct WThread *prev;
+} WThread;
+extern s32 Reschedule_801FF9D8;
+extern s32 RunQueueHint_801FF9D4;
+extern void (*_ctors[])(void);
+
 typedef struct MQ {
     u32 q0[2];
     u32 q1[2];
@@ -1756,6 +1771,13 @@ void OSClearContext(OSCtx *ctx) {
     }
 }
 
+extern u32 __OSErrorTable[];
+u32 OSSetErrorHandler(u16 error, u32 handler) {
+    u32 old = __OSErrorTable[error];
+    __OSErrorTable[error] = handler;
+    return old;
+}
+
 s32 fn_800F9B44(s32 arg0) {
     extern u16 lbl_801FEF38;
     extern u8 *lbl_801FF970;
@@ -2640,24 +2662,21 @@ f32 fn_80103C30(Vec3_ *a, Vec3_ *b) {
 }
 
 void fn_80104A28(void) {
-    extern s32 lbl_801FFA70;
-    extern u32 lbl_801FFA74;
+    extern u64 lbl_801FFA70;
     extern s32 lbl_801FFA78;
     u64 start;
-    u64 now;
     u32 wait;
     u32 reg;
+    u32 *p = (u32 *)0xCC003024;
     *(u32 *)0xCC006004 = 2;
-    reg = *(u32 *)0xCC003024;
-    *(u32 *)0xCC003024 = (reg & ~4) | 1;
+    reg = *p;
+    *p = (reg & ~4) | 1;
     start = __OSGetSystemTime();
     wait = (*(u32 *)0x800000F8 / 4 / 125000) * 12 / 8;
     while ((s64)(__OSGetSystemTime() - start) < (s64)wait) {}
-    *(u32 *)0xCC003024 = reg | 5;
+    *p = reg | 5;
     lbl_801FFA78 = 1;
-    now = __OSGetSystemTime();
-    lbl_801FFA74 = (u32)now;
-    lbl_801FFA70 = now >> 32;
+    lbl_801FFA70 = __OSGetSystemTime();
 }
 
 s32 fn_80104AE4(void) {
@@ -2671,10 +2690,11 @@ s32 fn_80104AE4(void) {
 s32 fn_80104AF8(void) {
     extern s32 lbl_801FFA68;
     s32 old;
-    s32 *p = (s32 *)0xCC006000;
-    p[1] = 0;
+    u32 *p = (u32 *)0xCC006000;
+    s32 zero = 0;
+    p[1] = zero;
     old = lbl_801FFA68;
-    lbl_801FFA68 = 0;
+    lbl_801FFA68 = zero;
     return old;
 }
 
