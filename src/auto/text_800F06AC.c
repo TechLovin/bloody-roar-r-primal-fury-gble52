@@ -3141,8 +3141,8 @@ void fn_80103448(f32 m[3][4], f32 x, f32 y, f32 z) {
 }
 
 void fn_801039CC(f32 *m, f32 fov, f32 aspect, f32 n, f32 f) {
-    extern f32 fn_800F02C0(f32, f32);
-    f32 cot = 1.0f / fn_800F02C0(0.017453292f * (0.5f * fov), 0.5f);
+    extern f32 fn_800F02C0(f32);
+    f32 cot = 1.0f / fn_800F02C0(0.017453292f * (0.5f * fov));
     f32 tmp;
     m[0] = cot / aspect;
     tmp = 1.0f / (f - n);
@@ -3152,7 +3152,7 @@ void fn_801039CC(f32 *m, f32 fov, f32 aspect, f32 n, f32 f) {
     m[10] = -n * tmp;
     m[11] = tmp * -(f * n);
     m[12] = 0.0f; m[13] = 0.0f;
-    m[14] = 1.0f;
+    m[14] = -1.0f;
     m[15] = 0.0f;
 }
 
@@ -3968,19 +3968,22 @@ s32 fn_8010F97C(s32 arg0) {
     s32 sum;
 
     r = fn_8010F234();
-    if (r < 0) {
-        return r;
+    if (r >= 0) {
+        sum = fn_8010F4B8(arg0, 0);
+        sum += fn_8010F6F8(arg0, 0);
+        switch (sum) {
+        case 0:
+            r = 0;
+            break;
+        case 1:
+            r = -6;
+            break;
+        default:
+            r = -6;
+            break;
+        }
     }
-    sum = fn_8010F4B8(arg0, 0);
-    sum += fn_8010F6F8(arg0, 0);
-    switch (sum) {
-    case 0:
-        return 0;
-    case 1:
-        return -6;
-    default:
-        return -6;
-    }
+    return r;
 }
 
 void fn_8010FF98(s32 a, s32 b) {
@@ -4570,6 +4573,13 @@ void fn_8011B864(s32 a, s32 b) {
     *(u8 *)0xCC008000 = 0x61;
     *(u32 *)0xCC008000 = p[0xD8 / 4];
     *(u16 *)((u8 *)gx + 2) = 0;
+}
+
+void fn_8011C1F4(u8 arg0) {
+    u32 *p = (u32 *)((u8 *)gx + 0x204);
+    *p = (*p & 0xFFF8FFFF) | (arg0 << 16);
+    p = (u32 *)((u8 *)gx + 0x4F4);
+    *p |= 6;
 }
 
 extern void fn_8011BCEC();
