@@ -227,13 +227,13 @@ void fn_8013DFE0(void *arg0, s32 arg1) {
     }
 }
 
-void fn_8013DFF8(void *arg0, void *arg1) {
+void fn_8013DFF8(Obj8013DFF8 *arg0, Obj8013DFF8 *arg1) {
     if (arg0 != NULL && arg1 != NULL) {
-        if (M2C_FIELD(arg0, void **, 0x14) != NULL) {
-            fn_8013F8EC(M2C_FIELD(arg0, void **, 0x14));
+        if (arg0->unk14 != NULL) {
+            fn_8013F8EC(arg0->unk14);
         }
-        M2C_FIELD(arg0, s32 *, 0x14) = fn_8013F7BC(M2C_FIELD(arg1, s32 *, 4));
-        fn_80139A28(M2C_FIELD(arg0, s32 *, 8), M2C_FIELD(arg1, s32 *, 8));
+        arg0->unk14 = (void *) fn_8013F7BC(arg1->unk4);
+        fn_80139A28(arg0->unk8, arg1->unk8);
     }
 }
 
