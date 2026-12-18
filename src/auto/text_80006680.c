@@ -2016,9 +2016,8 @@ s32 fn_8000CFB4(s32 arg, s32 arg1, s32 arg2, s32 arg3) {
     s32 s;
     char *e;
     s32 len;
-    char *name = (char *)arg;
     for (p = *(char ***)(lbl_801AA3C0 + 0x18); (e = *p) != (char *)1; p = (char **)p[2]) {
-        s = (s32)name;
+        s = arg;
         n = e + 0x1C;
         len = strlen((char *)s);
         if (len > 0xF) {
@@ -3339,7 +3338,7 @@ void fn_80017210(F7Set *a, s32 mode, s32 mask) {
 
 void fn_8001729C(F7NodeA *a, F7ListA *b) {
     extern f32 lbl_802002D0;
-    f32 z = lbl_802002D0;
+    f32 z;
     a->unk20 = 0;
     a->unk28 = 0;
     b->tail->prev = a;
@@ -3349,6 +3348,7 @@ void fn_8001729C(F7NodeA *a, F7ListA *b) {
     b->tail = a;
     b->count = b->count + 1;
     a->unkC = 0;
+    z = lbl_802002D0;
     a->f10 = z;
     a->f14 = z;
     a->f18 = z;
@@ -3359,15 +3359,15 @@ void fn_8001729C(F7NodeA *a, F7ListA *b) {
 
 extern f32 lbl_802002D0;
 void fn_800172F4(F7NodeA *a, F7ListA *b) {
-    F7NodeA *m;
     F7NodeA *n = a->prev;
-    if (n != NULL) {
-        m = a->next;
+    if (n == NULL) return;
+    {
+        F7NodeA *m = a->next;
         n->next = m;
         m->prev = n;
-        a->prev = NULL;
-        b->count--;
     }
+    a->prev = NULL;
+    b->count--;
 }
 
 void fn_8001A3A4(void) {
@@ -4105,8 +4105,8 @@ void fn_80024BF0(u16 *arg0, s32 arg1) {
 
 s32 fn_80024C8C(s32 arg0) {
     u8 *g = (u8 *)&lbl_801AAFF8;
-    u8 *p = g + 0xA4;
     u8 *q = lbl_801A8C74;
+    u8 *p = g + 0xA4;
     s32 i;
     for (i = 0; i < *(s32 *)(g + 0x54); i++) {
         s32 f = 0;
@@ -7124,7 +7124,7 @@ s32 fn_800B321C(void *arg0, s32 arg1) {
 extern u16 fn_8003A930(void *, s32);
 u16 fn_800B3384(BufState *s, char *arg1, s32 arg2) {
     s32 neg = 0;
-    u16 ret = 0;
+    u32 ret = 0;
     s32 t = fn_800468F4(0);
     if (!(s->flags & 0x10)) {
         if ((((t + *(s32 *)(arg1 + 0x18C)) << 16) >> 16) < 0) {
@@ -7134,7 +7134,7 @@ u16 fn_800B3384(BufState *s, char *arg1, s32 arg2) {
         }
         ret = fn_8003A930(lbl_801AA6A0 + *(s32 *)((char *)s + 4) * 16 + 0x914, arg2);
         if (neg != 0) {
-            u16 v = ret & ~3;
+            u32 v = ret & ~3;
             if (ret & 2) v |= 1;
             if (ret & 1) v |= 2;
             ret = v;
