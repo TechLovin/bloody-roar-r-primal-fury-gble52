@@ -3047,14 +3047,12 @@ u32 fn_80102D84(void) {
     extern void OSRestoreInterrupts();
     u8 *st = lbl_801FFA48;
     u32 v, h, h2, x;
-    volatile u16 *reg = (volatile u16 *)0xCC002000;
-    volatile u16 *vc = reg + 0x16;
     OSDisableInterrupts();
-    h = *vc & 0x7FF;
+    h = *(volatile u16 *)0xCC00202C & 0x7FF;
     do {
         h2 = h;
-        h = *vc & 0x7FF;
-        x = reg[0x17] & 0x7FF;
+        x = *(volatile u16 *)0xCC00202E & 0x7FF;
+        h = *(volatile u16 *)0xCC00202C & 0x7FF;
     } while (h2 != h);
     v = (h - 1) * 2 + (x - 1) / *(u16 *)(lbl_801FFA48 + 0x1A);
     OSRestoreInterrupts();
@@ -3140,6 +3138,27 @@ void fn_80103448(f32 m[3][4], f32 x, f32 y, f32 z) {
     m[2][0] = m[2][1] = zero;
     m[2][2] = z;
     m[2][3] = zero;
+}
+
+void fn_801039CC(f32 *m, f32 fov, f32 aspect, f32 n, f32 f) {
+    extern f32 fn_800F02C0(f32, f32);
+    extern f32 lbl_802017D8;
+    extern f32 lbl_802017E0;
+    extern f32 lbl_802017E4;
+    extern f32 lbl_802017E8;
+    extern f32 lbl_802017EC;
+    f32 cot = lbl_802017D8 / fn_800F02C0(lbl_802017EC * (lbl_802017E8 * fov), lbl_802017E8);
+    f32 tmp;
+    m[0] = cot / aspect;
+    m[1] = lbl_802017E0; m[2] = lbl_802017E0; m[3] = lbl_802017E0; m[4] = lbl_802017E0;
+    m[5] = cot;
+    m[6] = lbl_802017E0; m[7] = lbl_802017E0; m[8] = lbl_802017E0; m[9] = lbl_802017E0;
+    tmp = lbl_802017D8 / (f - n);
+    m[10] = -n * tmp;
+    m[11] = tmp * -(f * n);
+    m[12] = lbl_802017E0; m[13] = lbl_802017E0;
+    m[14] = lbl_802017E4;
+    m[15] = lbl_802017E0;
 }
 
 void fn_80103A9C(f32 m[4][4], f32 t, f32 b, f32 l, f32 r, f32 n, f32 f) {
@@ -3944,6 +3963,12 @@ s32 fn_8010EA1C(void *arg0) {
 
 s32 fn_8010EE20(void *arg0) {
     return M2C_FIELD(arg0, s32 *, 0x84);
+}
+
+void fn_8010FF98(s32 a, s32 b) {
+    void fn_8010FA08(s32, void *, s32);
+    s32 sp10;
+    fn_8010FA08(a, &sp10, b);
 }
 
 extern char lbl_801D0ED8[];
