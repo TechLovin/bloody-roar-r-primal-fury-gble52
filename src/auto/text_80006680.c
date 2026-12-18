@@ -7019,27 +7019,26 @@ s32 fn_8004ACA0(s32 arg0) {
 }
 
 void fn_8004B188(s16 *arg0) {
-    s16 *t = lbl_801AA188;
     switch (arg0[0x36 / 2]) {
     case 0:
-        arg0[0x38 / 2] = t[0x14 / 2];
-        arg0[0x3A / 2] = t[0x24 / 2];
-        arg0[0x3C / 2] = t[0x1C / 2];
+        arg0[0x38 / 2] = lbl_801AA188[0x14 / 2];
+        arg0[0x3A / 2] = lbl_801AA188[0x24 / 2];
+        arg0[0x3C / 2] = lbl_801AA188[0x1C / 2];
         break;
     case 1:
-        arg0[0x38 / 2] = t[0x16 / 2];
-        arg0[0x3A / 2] = t[0x26 / 2];
-        arg0[0x3C / 2] = t[0x1E / 2];
+        arg0[0x38 / 2] = lbl_801AA188[0x16 / 2];
+        arg0[0x3A / 2] = lbl_801AA188[0x26 / 2];
+        arg0[0x3C / 2] = lbl_801AA188[0x1E / 2];
         break;
     case 2:
-        arg0[0x38 / 2] = t[0x18 / 2];
-        arg0[0x3A / 2] = t[0x28 / 2];
-        arg0[0x3C / 2] = t[0x20 / 2];
+        arg0[0x38 / 2] = lbl_801AA188[0x18 / 2];
+        arg0[0x3A / 2] = lbl_801AA188[0x28 / 2];
+        arg0[0x3C / 2] = lbl_801AA188[0x20 / 2];
         break;
     case 3:
-        arg0[0x38 / 2] = t[0x1A / 2];
-        arg0[0x3A / 2] = t[0x2A / 2];
-        arg0[0x3C / 2] = t[0x22 / 2];
+        arg0[0x38 / 2] = lbl_801AA188[0x1A / 2];
+        arg0[0x3A / 2] = lbl_801AA188[0x2A / 2];
+        arg0[0x3C / 2] = lbl_801AA188[0x22 / 2];
         break;
     }
 }
