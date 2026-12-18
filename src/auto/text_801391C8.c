@@ -148,6 +148,11 @@ s32 fn_8014F600(void) {
     return lbl_801FFF68;
 }
 
+void fn_8014F6B4(s32 arg0) {
+    extern s32 lbl_801FFF7C;
+    lbl_801FFF7C |= arg0;
+}
+
 f32 fn_80155AD8(void) {
     extern f32 lbl_80201D4C;
     return lbl_80201D4C;
