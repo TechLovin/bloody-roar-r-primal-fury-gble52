@@ -1056,8 +1056,8 @@ void fn_800F50E0(u32 arg0) {
 
 void fn_800F5140(void) {
     extern u32 lbl_8019E6C0[];
-    u32 mask = *(u32 *)fn_800F5098(0x44);
     s32 i;
+    u32 mask = *(u32 *)fn_800F5098(0x44);
     for (i = 0; i <= 14; i++) {
         if (mask & (1 << i)) {
             fn_800F50E0(lbl_8019E6C0[i]);
