@@ -1586,7 +1586,7 @@ void *fn_8000CC30(s32 arg0, const char *arg1) {
     head[2] = (s32)(node + 1);
     len = strlen(arg1);
     if (len > 0xF) {
-        arg1 = arg1 + len;
+        arg1 = len + arg1;
         arg1 -= 0xF;
     }
     fn_800EF0E8(node + 7, arg1);
@@ -3984,10 +3984,11 @@ void fn_800A6024(s16 arg0) {
 }
 
 void fn_800A6038(s16 arg0, s16 arg1) {
-    extern void *lbl_801FF704;
-    if (lbl_801FF704 != NULL) {
-        *(s16 *)((u8 *)lbl_801FF704 + 0x10) = arg0;
-        *(s16 *)((u8 *)lbl_801FF704 + 0x12) = arg1;
+    extern u8 *lbl_801FF704;
+    u8 *p = lbl_801FF704;
+    if (p != NULL) {
+        *(s16 *)(p + 0x10) = arg0;
+        *(s16 *)(p + 0x12) = arg1;
     }
 }
 
@@ -4003,6 +4004,14 @@ void fn_800A6064(u8 arg0, u8 arg1, u8 arg2) {
     if (lbl_801FF704 != NULL) {
         u32 *p = (u32 *)((u8 *)lbl_801FF704 + 0x14);
         *p = (arg0 << 24) | (arg1 << 16) | (arg2 << 8) | (*p & 0xFF);
+    }
+}
+
+void fn_800A608C(u8 arg0) {
+    extern void *lbl_801FF704;
+    if (lbl_801FF704 != NULL) {
+        u32 *p = (u32 *)((u8 *)lbl_801FF704 + 0x14);
+        *p = (*p & ~0xFF) | arg0;
     }
 }
 
