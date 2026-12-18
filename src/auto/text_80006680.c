@@ -2669,7 +2669,7 @@ void fn_80022048(s32 *a, s32 b) {
     case 8:
     case 9:
     case 13:
-        break;
+        return;
     case 2:
     case 3:
     case 5:
@@ -3968,6 +3968,14 @@ void fn_800A5FF8(s8 arg0) {
     extern void *lbl_801FF704;
     if (lbl_801FF704 != NULL) {
         *(s8 *)((u8 *)lbl_801FF704 + 7) = arg0;
+    }
+}
+
+void fn_800A600C(s16 arg0, s16 arg1) {
+    extern void *lbl_801FF704;
+    if (lbl_801FF704 != NULL) {
+        *(s16 *)((u8 *)lbl_801FF704 + 8) = arg0;
+        *(s16 *)((u8 *)lbl_801FF704 + 0xA) = arg1;
     }
 }
 
