@@ -1414,7 +1414,7 @@ s32 fn_8013E320(s32* arg0, s32* arg1) {
     arg0[3] = fn_8013F1F4();
     memcpy((void*)arg0[3], (void*)arg1[3], 0x14);
     arg0[1] |= 0x1000;
-    if (arg1[5] != 0) {
+    if ((u32)arg1[5] != 0) {
         arg0[4] = (s32)fn_8015ACF0(0xC);
         memcpy((void*)arg0[4], (void*)arg1[5], 0xC);
     }
@@ -6969,8 +6969,8 @@ void fn_801654D4(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4) {
 }
 
 extern void fn_801657D4(s32, s32, s32, s32, s32, s32, s32, s32, f32, s32, s32);
-void fn_80165B48(s32 a0, s32 a1, s32 a2, s32 a3, s32 a4, s32 a5, s32 a6, s32 a7, s32 f) {
-    fn_801657D4(0, a0, a1, a2, a3, a4, a5, a6, *(f32 *)&f, a7, 1);
+void fn_80165B48(s32 a0, s32 a1, s32 a2, s32 a3, s32 a4, s32 a5, s32 a6, s32 a7, f32 f) {
+    fn_801657D4(0, a0, a1, a2, a3, a4, a5, a6, f, a7, 1);
 }
 
 void fn_80165DF4(s32 idx, RefObj *obj) {
