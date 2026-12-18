@@ -257,3 +257,8 @@ void fn_8011D704(void) {
 
 }
 
+void fn_8011E9B0(void) {
+    extern void *__cpReg;
+    M2C_FIELD(__cpReg, s16 *, 4) = 4;
+}
+
