@@ -4080,7 +4080,7 @@ void fn_801066EC(void) {
     extern u8 lbl_801D0D20[];
     extern s32 lbl_801FFAE4;
     extern void *lbl_801FFAC8;
-    extern Node fn_80106514;
+    extern void fn_80106514(void);
     u8 *buf = lbl_801D0D20;
     *(u32 *)0xCC006004 = 0;
     M2C_FIELD(lbl_801FFAC8, s32 *, 0xC) = 3;
@@ -4714,13 +4714,13 @@ void fn_801132A4(s32 arg0, u32 arg1) {
 }
 
 s32 fn_80113328(s32 arg0, s32 arg1) {
+    Slot801D1120 *s = lbl_801D1120;
     s32 ret = 0;
     if (fn_80114A70(arg0, arg1, fn_801132A4) != 0) {
-        Slot801D1120 *p = &lbl_801D1120[arg0];
-        p->unk14 = 0;
+        s[arg0].unk14 = 0;
         ret = 1;
-        p->unk10 = 0;
-        p->unkC = 0;
+        s[arg0].unk10 = 0;
+        s[arg0].unkC = 0;
     }
     return ret;
 }
