@@ -6554,24 +6554,24 @@ void fn_801615F4(void *a, int b, void *c) {
     extern void OSReport(const char *, ...);
     extern void fn_8016164C(void *, s32, void *);
     extern char lbl_801A7BE8[];
-    extern char lbl_801FF3A8[];
-    OSReport(lbl_801A7BE8, c);
-    fn_8016164C(a, b, lbl_801FF3A8);
+    extern char lbl_801FF3A8;
+    OSReport(lbl_801A7BE8, (int)c);
+    fn_8016164C(a, b, &lbl_801FF3A8);
 }
 
 void fn_8016164C(void *a, s32 b, void *c) {
     extern void OSReport(const char *, ...);
-    extern void fn_800F8BAC(void *, s32, void *, ...);
+    extern void fn_800F8BAC(int, int, int, ...);
     extern void fn_8016155C(void);
     extern char lbl_801A7C00[];
     extern char lbl_801FBE18[];
     extern void (*lbl_801FFFB8)(const char *, ...);
     if (lbl_801FFFB8 != NULL) {
         fn_8016155C();
-        OSReport(lbl_801A7C00, c, a, b);
+        OSReport(lbl_801A7C00, (int)c, (int)a, b);
         lbl_801FFFB8(lbl_801FBE18);
     }
-    fn_800F8BAC(a, b, c);
+    fn_800F8BAC((int)a, b, (int)c);
 }
 
 extern M2C_UNK lbl_801FF3B4;
@@ -6649,6 +6649,13 @@ void fn_80161BF8(s8 arg0, s32 arg1) {
     extern s8 lbl_801FF3C4;
     lbl_801FF3C4 = arg0;
     fn_80161C20(arg1);
+}
+
+extern u8 lbl_801FF3C4;
+extern f32 lbl_801FF3C0;
+extern void fn_80125108(int, int, int, int);
+void fn_80161C20(int arg) {
+    fn_80125108((int)(lbl_801FF3C4 * lbl_801FF3C0), arg, 0, 1);
 }
 
 void fn_80161DDC(Nd161 *n) {
@@ -8203,16 +8210,17 @@ void **fn_80170A94(void **arg0, s32 arg1) {
 extern u32 lbl_801FCD48[];
 void fn_80170B7C(u32 *arg0, u32 *arg1) {
     u32 *t = lbl_801FCD48;
+    char *s = lbl_801A84F0;
     u8 *b = (u8 *)arg0;
     t[b[0x1d]] = 1;
     if (arg1 == NULL) {
         if ((u32 *)t[32 + b[0x1d]] != arg0) {
-            fn_801615F4(lbl_801A84F0, 0x8A, lbl_801A84F0 + 0xC);
+            fn_801615F4(s, 0x8A, s + 0xC);
         }
         t[32 + b[0x1d]] = *arg0;
     } else {
         if ((u32 *)*arg1 != arg0) {
-            fn_801615F4(lbl_801A84F0, 0x8D, lbl_801A84F0 + 0x30);
+            fn_801615F4(s, 0x8D, s + 0x30);
         }
         *arg1 = *arg0;
     }
