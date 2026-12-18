@@ -4485,9 +4485,6 @@ void fn_800172F4(F7NodeA *a, F7ListA *b) {
     }
 }
 
-extern f32 lbl_802002D4;
-extern s32 fn_80017E34(void *, s32, s32 *);
-extern void fn_80017324(void *, s32);
 void *fn_80017D7C(s32 *arg0, s32 arg1, s32 arg2, LstHead *arg3) {
     LstEnt *e;
     LstNode *p;
