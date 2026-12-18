@@ -910,9 +910,9 @@ void fn_8013F41C(void) {
 }
 
 void fn_8013F4C8(void) {
-    M2C_UNK fn_801543A0(M2C_UNK *, M2C_UNK, M2C_UNK);
-    extern M2C_UNK lbl_801F99A0;
-    fn_801543A0(&lbl_801F99A0, 0x1C, 4);
+    M2C_UNK fn_801543A0(void *, M2C_UNK, M2C_UNK);
+    extern char lbl_801F99A0[];
+    fn_801543A0(lbl_801F99A0, 0x1C, 4);
 }
 
 void *fn_8013F4F8(void) {
@@ -954,8 +954,9 @@ void fn_8013F570(void *arg0, f32 farg0) {
 f32 fn_8013F760(f32 farg0, f32 farg1) {
     f32 fn_800EC580();
     M2C_UNK fn_800EC634(f32);
+    extern double __fabs(double);
     f32 x;
-    if (fabs(farg1) > fabs(farg0)) {
+    if (__fabs(farg1) > __fabs(farg0)) {
         x = farg0;
     } else {
         x = farg0 / farg1;
