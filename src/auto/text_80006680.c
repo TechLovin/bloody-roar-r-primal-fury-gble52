@@ -222,16 +222,16 @@ void fn_80006D40(f32 *v, f32 *w, f32 k) {
     }
 }
 
-void fn_80006EF4(void *arg0, void *arg1) {
+void fn_80006EF4(f32 *arg0, f32 *arg1) {
     extern s32 fn_80006854(f32, f32);
     extern f32 lbl_80200120;
     extern f64 lbl_80200128;
     extern f64 lbl_80200130;
     extern f32 lbl_80200140;
-    f32 y = M2C_FIELD(arg1, f32 *, 4);
+    f32 y = arg1[1];
     f32 d;
-    M2C_FIELD(arg0, f32 *, 4) = lbl_80200140 * (f32) fn_80006854(M2C_FIELD(arg1, f32 *, 8), y);
-    d = y * y + M2C_FIELD(arg1, f32 *, 8) * M2C_FIELD(arg1, f32 *, 8);
+    arg0[1] = lbl_80200140 * (f32) fn_80006854(arg1[2], y);
+    d = y * y + arg1[2] * arg1[2];
     if (d > lbl_80200120) {
         volatile f32 s;
         f64 r = __frsqrte(d);
@@ -241,9 +241,9 @@ void fn_80006EF4(void *arg0, void *arg1) {
         s = (f32) ((f64) d * r);
         d = s;
     }
-    M2C_FIELD(arg0, f32 *, 0) = lbl_80200140 * (f32) fn_80006854(d, M2C_FIELD(arg1, f32 *, 0));
-    M2C_FIELD(arg0, f32 *, 8) = lbl_80200120;
-    M2C_FIELD(arg0, f32 *, 0xC) = M2C_FIELD(arg1, f32 *, 0xC);
+    arg0[0] = lbl_80200140 * (f32) fn_80006854(d, arg1[0]);
+    arg0[2] = lbl_80200120;
+    arg0[3] = arg1[3];
 }
 
 extern f32 *lbl_801FF46C;
@@ -1195,13 +1195,13 @@ void *fn_80013784(void) {
     typedef struct { s32 v; } W;
     extern W lbl_8020027C;
     W sp14 = lbl_8020027C;
-    W sp10;
     W pad[2];
-    s32 *p = (s32 *)&sp10;
     void *r = fn_80142174();
     fn_8014070C(r, 0);
-    sp10 = sp14;
-    fn_80141FAC(r, p);
+    {
+        W sp10 = sp14;
+        fn_80141FAC(r, (s32 *)&sp10);
+    }
     return r;
 }
 
