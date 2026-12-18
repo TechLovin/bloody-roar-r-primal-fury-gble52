@@ -584,18 +584,20 @@ void fn_800F1BC4(struct Buf800F2 *a, void *b) {
 }
 
 void fn_800F1BE8(Buf800F2 *arg0, u8 *arg1) {
-    u16 tmp;
     u8 *p;
     s32 r;
-    if (lbl_801CDE20[0] != 0) {
-        p = arg1;
-    } else {
-        p = (u8 *)&tmp;
-    }
-    r = fn_800F1914(arg0, p, 2);
-    if (lbl_801CDE20[0] == 0 && r == 0) {
-        arg1[0] = p[1];
-        arg1[1] = p[0];
+    {
+        u8 tmp[2];
+        if (lbl_801CDE20[0] != 0) {
+            p = arg1;
+        } else {
+            p = tmp;
+        }
+        r = fn_800F1914(arg0, p, 2);
+        if (lbl_801CDE20[0] == 0 && r == 0) {
+            arg1[0] = p[1];
+            arg1[1] = p[0];
+        }
     }
 }
 
@@ -639,15 +641,50 @@ void fn_800F1CF8(Buf800F2 *arg0, u8 *arg1) {
     }
 }
 
+s32 fn_800F1E98(void) {
+    extern s32 fn_800F5800(void);
+    extern s32 fn_800F5830(void *, s32);
+    extern void fn_800F16D0(s32 *, void **);
+    extern void fn_800F1798(s32);
+    extern void fn_800F21E4(void *, s32, s32);
+    void *spC;
+    s32 sp8;
+    s32 len;
+    s32 n;
+
+    len = fn_800F5800();
+    if (len > 0) {
+        fn_800F16D0(&sp8, &spC);
+        if (len > 0x880) {
+            do {
+                if (len > 0x880) {
+                    n = 0x880;
+                } else {
+                    n = len;
+                }
+                fn_800F5830((char *)spC + 0x10, n);
+                len -= n;
+            } while (len > 0);
+            fn_800F21E4(spC, 0xFF, 6);
+        } else if (fn_800F5830((char *)spC + 0x10, len) == 0) {
+            *(s32 *)((char *)spC + 8) = len;
+            return sp8;
+        }
+    }
+    if (sp8 != -1) {
+        fn_800F1798(sp8);
+    }
+    return -1;
+}
+
 void fn_800F1FE4(s32 arg0) {
     extern s32 lbl_801CF7D8[];
     s32 sp10;
     s32 sp8[2];
-    s32 *p = lbl_801CF7D8;
     fn_800F1458(sp8, 2);
     sp10 = arg0;
-    p[0] = -1;
-    ((void (*)(void *, void *))fn_800F1378)(sp8, p);
+    lbl_801CF7D8[0] = -1;
+    fn_800F1378(sp8);
 }
 
 #pragma scheduling reset
@@ -1424,6 +1461,18 @@ u32 __OSGetExceptionHandler(u8 type) {
     return OSExceptionTable_801FF940[idx];
 }
 
+extern u32 PPCMfhid2(void);
+extern void PPCMthid2(u32);
+extern void DecrementerExceptionHandler(void);
+extern AlarmQueue_t AlarmQueue_801FF950;
+void OSInitAlarm(void) {
+    if (__OSGetExceptionHandler(8) != (u32)DecrementerExceptionHandler) {
+        AlarmQueue_801FF950.head = 0;
+        AlarmQueue_801FF950.tail = 0;
+        __OSSetExceptionHandler(8, (u32)DecrementerExceptionHandler);
+    }
+}
+
 void fn_800F6D70(s32 *arg0) {
     *arg0 = 0;
 }
@@ -1604,6 +1653,37 @@ void _ExitProcess(void) {
     PPCHalt();
 }
 
+void fn_800FE160(s32 arg0, u32 *arg1) {
+    extern u8 Ecb_801D0840[];
+    extern void __OSMaskInterrupts(u32);
+    extern void __OSUnmaskInterrupts(u32);
+    extern u32 fn_800F9F14(s32);
+    u32 *e = (u32 *)(Ecb_801D0840 + 0x80);
+    switch (arg0) {
+    case 0:
+        if ((arg1[0] == 0 && *e == 0) || (arg1[3] & 0x10)) {
+            __OSMaskInterrupts(0x410000);
+        } else {
+            __OSUnmaskInterrupts(0x410000);
+        }
+        break;
+    case 1:
+        if (arg1[0] == 0 || (arg1[3] & 0x10)) {
+            __OSMaskInterrupts(0x80000);
+        } else {
+            __OSUnmaskInterrupts(0x80000);
+        }
+        break;
+    case 2:
+        if (fn_800F9F14(0x19) == 0 || (arg1[3] & 0x10)) {
+            __OSMaskInterrupts(0x40);
+        } else {
+            __OSUnmaskInterrupts(0x40);
+        }
+        break;
+    }
+}
+
 extern u8 Ecb_801D0840[];
 extern void __OSMaskInterrupts(u32);
 extern void __OSUnmaskInterrupts(u32);
@@ -1612,6 +1692,8 @@ extern s32 EXIImm(s32, s32, s32, s32, s32);
 extern s32 EXISync(s32);
 extern void fn_800FE844(s32, s32, s32, s32);
 s32 fn_800FE4B0(s32 chan, s32 data, s32 len, s32 type) {
+    extern s32 EXIImm(s32, s32, s32, s32, s32);
+    extern s32 EXISync(s32);
     s32 n;
     while (len != 0) {
         if (len < 4) {
@@ -1632,9 +1714,12 @@ s32 fn_800FE4B0(s32 chan, s32 data, s32 len, s32 type) {
 }
 
 s32 EXIDma(s32 chan, u32 addr, s32 len, s32 type, u32 cb) {
+    extern u8 Ecb_801D0840[];
+    extern void __OSUnmaskInterrupts(u32);
+    extern void fn_800FE844(s32, s32, s32, s32);
     u32 *ecb = (u32 *)(Ecb_801D0840 + chan * 0x40);
     s32 en = OSDisableInterrupts();
-    volatile u32 *regs;
+    u32 *regs;
     if ((ecb[3] & 3) || !(ecb[3] & 4)) {
         OSRestoreInterrupts(en);
         return 0;
@@ -1642,10 +1727,10 @@ s32 EXIDma(s32 chan, u32 addr, s32 len, s32 type, u32 cb) {
     ecb[1] = cb;
     if (ecb[1] != 0) {
         fn_800FE844(chan, 0, 1, 0);
-        __OSUnmaskInterrupts(0x200000 >> (chan * 3));
+        __OSUnmaskInterrupts(0x200000U >> (chan * 3));
     }
     ecb[3] |= 1;
-    regs = (volatile u32 *)(0xCC006800 + chan * 0x14);
+    regs = (u32 *)(0xCC006800 + chan * 0x14);
     regs[1] = addr & 0x03FFFFE0;
     regs[2] = len;
     regs[3] = (type << 2) | 3;
@@ -1683,17 +1768,18 @@ void SIInit(void) {
     extern void __OSSetInterruptHandler(s32, void*);
     extern void __OSUnmaskInterrupts(u32);
     SIStateX *si = &Packet_801D0900;
-    volatile u32 *reg;
-    si->packet[3].chan = -1;
-    si->packet[2].chan = -1;
-    si->packet[1].chan = -1;
-    si->packet[0].chan = -1;
+    volatile u32 *reg = __SIRegs;
+    s32 m = -1;
+    si->packet[3].chan = m;
+    si->packet[2].chan = m;
+    si->packet[1].chan = m;
+    si->packet[0].chan = m;
     Si_801A07E0.poll = 0;
     SISetSamplingRate(0);
-    reg = &__SIRegs[0x34 / 4];
-    while (*reg & 1) {
+    reg += 13;
+    if (!(*reg & 1)) {
+        *reg = 0x80000000;
     }
-    *reg = 0x80000000;
     __OSSetInterruptHandler(0x14, SIInterruptHandler_800FFFCC);
     __OSUnmaskInterrupts(0x800);
     SIGetType(0);
@@ -1703,11 +1789,14 @@ void SIInit(void) {
 }
 
 void fn_80100894(s32 arg0, u32 arg1) {
-    *(volatile u32 *)((u8 *)__SIRegs + arg0 * 12) = arg1;
+    u32 *r = (u32 *)0xCC006400;
+    *(u32 *)((u8 *)r + arg0 * 12) = arg1;
 }
 
 void fn_801008A8(void) {
-    __SIRegs[0x38 / 4] = 0x80000000;
+    u32 v = 0x80000000;
+    volatile u32 *r = (volatile u32 *)0xCC006400;
+    r[0x38 / 4] = v;
 }
 
 u32 SISetXY(u32 x, u32 y) {
