@@ -1,6 +1,12 @@
 /* Functions from 0x801391C8 to 0x8017882C, found by decomp-toolkit. */
 #include "common.h"
 
+typedef struct Node8016360C {
+    u8 pad0[0x10];
+    struct Node8016360C *next;
+    u8 pad14[8];
+    void (*cb)(struct Node8016360C *, s32);
+} Node8016360C;
 typedef struct E146 { u32 id; u32 pad; } E146;
 typedef struct R146 { u16 pad0[3]; u16 cnt; } R146;
 typedef struct N146 { struct N146 *next; R146 *res; } N146;
@@ -1939,6 +1945,13 @@ s32 fn_80157338(void *arg0) {
         return M2C_FIELD(arg0, s32 *, 8);
     }
     return 0;
+}
+
+void fn_80157650(void) {
+    struct B90 { char b[0x90]; };
+    extern char lbl_801A7090[];
+    *(struct B90 *)lbl_801A7090 = *(struct B90 *)(lbl_801A7090 + 0x90);
+    memset(lbl_801A7090 + 0x90, 0, 0x90);
 }
 
 void fn_801576A8(void) {
