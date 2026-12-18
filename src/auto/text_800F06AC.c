@@ -2018,8 +2018,10 @@ void fn_800F7600(FHeap *arg0, u32 arg1, s32 arg2) {
     extern s32 lbl_801FF95C;
     extern u32 lbl_801FF960;
     extern u32 lbl_801FF964;
-    s32 i;
     s32 off;
+    s32 i;
+    u32 end;
+    s32 size = arg2 * sizeof(FHeap);
     lbl_801FF958 = arg0;
     lbl_801FF95C = arg2;
     off = 0;
@@ -2031,8 +2033,9 @@ void fn_800F7600(FHeap *arg0, u32 arg1, s32 arg2) {
         p->free = 0;
     }
     lbl_801FF964 = arg1 & ~0x1F;
+    end = (u32)lbl_801FF958 + size;
     lbl_801FEF20 = -1;
-    lbl_801FF960 = ((u32)(lbl_801FF958 + arg2) + 0x1F) & ~0x1F;
+    lbl_801FF960 = (end + 0x1F) & ~0x1F;
 }
 
 s32 OSGetArenaHi(void) {
@@ -4477,8 +4480,8 @@ s32 fn_801072AC(void *p, s32 arg1, s32 arg2, s32 arg3, void *arg4, s32 arg5) {
     extern void *lbl_801FFAC8;
     extern s32 lbl_801FFAD4;
     s32 pad[2];
-    s32 r;
     s32 en;
+    s32 r;
     Req72AC *a = (Req72AC *)p;
     a->state = 1;
     a->f18 = arg1;
@@ -4946,6 +4949,35 @@ void fn_801087AC(s32 arg0, s32 arg1) {
             fn_800FC33C(arg0, 0);
             OSRestoreInterrupts(ints);
         }
+    }
+}
+
+void fn_8010886C(s32 arg0, u32 arg1) {
+    extern s32 fn_80101218(s32, void *);
+    extern void *memset(void *, s32, u32);
+    extern void fn_80108944(void);
+    extern u8 lbl_801D0E98[];
+    extern s32 lbl_801FEF78;
+    extern u32 lbl_801FEF80;
+    extern u32 lbl_801FFB24;
+    extern u32 lbl_801FFB28;
+    extern u32 lbl_801FFB30;
+    u32 sp[4];
+    u32 pad[1];
+    s32 c;
+    if ((arg1 & 0xF) == 0) {
+        c = lbl_801FEF78;
+        lbl_801FFB24 |= 0x80000000U >> c;
+        fn_80100B00(c, sp);
+        fn_80100894(c, lbl_801FEF80 | 0x400000);
+        fn_80100924(lbl_801FFB24);
+        lbl_801FFB30 |= 0x80000000U >> lbl_801FEF78;
+    }
+    lbl_801FEF78 = __cntlzw(lbl_801FFB28);
+    if (lbl_801FEF78 != 0x20) {
+        lbl_801FFB28 &= ~(0x80000000U >> lbl_801FEF78);
+        memset(lbl_801D0E98 + lbl_801FEF78 * 0xC, 0, 0xC);
+        fn_80101218(lbl_801FEF78, fn_80108944);
     }
 }
 
@@ -5800,13 +5832,13 @@ s32 fn_80116BAC(u32 arg0) {
 
 void fn_80117DC4(s32 *arg0, s32 arg1, s32 arg2);
 void fn_80117E34(void *arg0, s32 arg1, s32 arg2);
-void GXInitFifoBase(s32 *arg0, s32 arg1, u32 arg2) {
-    arg0[0] = arg1;
-    arg0[1] = arg1 + (arg2 - 4);
+void GXInitFifoBase(s32 *arg0, u8 *arg1, u32 arg2) {
+    arg0[0] = (s32)arg1;
+    arg0[1] = (s32)(arg1 + arg2 - 4);
     arg0[2] = arg2;
     arg0[7] = 0;
-    fn_80117E34(arg0, arg2 - 0x4000, (arg2 >> 1) & 0x7FFFFFE0);
-    fn_80117DC4(arg0, arg1, arg1);
+    fn_80117E34(arg0, arg2 - 0x4000, arg2 / 2 & 0x7FFFFFE0);
+    fn_80117DC4(arg0, (s32)arg1, (s32)arg1);
 }
 
 #pragma peephole off
@@ -5905,8 +5937,6 @@ void fn_80118960(void) {
 
 void fn_80118DA4(s32 arg0, u32 arg1, u8 arg2) {
     s32 r;
-    s32 i;
-    u32 c;
     if (arg0 == 0x19) {
         arg0 = 0xA;
     }
@@ -5915,17 +5945,17 @@ void fn_80118DA4(s32 arg0, u32 arg1, u8 arg2) {
     GXWGFifo.u8 = 8;
     GXWGFifo.u8 = r | 0xA0;
     GXWGFifo.u32 = arg1;
-    i = r - 0xC;
-    if (i >= 0 && i < 4) {
-        ((u32 *)gx)[0x22 + i] = arg1;
+    if (r - 0xC >= 0 && r - 0xC < 4) {
+        u8 *g = (u8 *)gx + (r - 0xC) * 4;
+        *(u32 *)(g + 0x88) = arg1;
     }
-    c = arg2;
+    arg1 = arg2;
     GXWGFifo.u8 = 8;
     GXWGFifo.u8 = r | 0xB0;
-    GXWGFifo.u32 = c;
-    i = r - 0xC;
-    if (i >= 0 && i < 4) {
-        ((u32 *)gx)[0x26 + i] = c;
+    GXWGFifo.u32 = arg1;
+    if (r - 0xC >= 0 && r - 0xC < 4) {
+        u8 *g = (u8 *)gx + (r - 0xC) * 4;
+        *(u32 *)(g + 0x98) = arg1;
     }
 }
 
@@ -7212,3 +7242,10 @@ typedef struct ThreadQ2 {
     s32 c;
     s32 d;
 } ThreadQ2;
+typedef struct GXFifoObjTmp {
+    u8 *base;
+    u8 *end;
+    u32 size;
+    u32 unk_0xC[4];
+    s32 dist;
+} GXFifoObjTmp;
