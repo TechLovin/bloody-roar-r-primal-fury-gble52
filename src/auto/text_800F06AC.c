@@ -3505,16 +3505,16 @@ s32 fn_80104900(u32 arg0, s32 arg1) {
     extern u8 lbl_801D0CB0[];
     extern void fn_800F6D70(s32 *, u32);
     extern void fn_801040B8(void);
-    extern void fn_800F6FCC(void *, u32, u32, s32, void *);
+    extern void fn_800F6FCC(void *, s32, s32, void *);
+    u32 *p = (u32 *)0xCC006000;
     s32 t;
-    u32 x;
     lbl_801FFA68 = arg1;
     lbl_801FFA60 = 0;
-    *(u32 *)0xCC006008 = arg0 | 0xE2000000;
-    *(u32 *)0xCC00601C = 1;
+    p[2] = arg0 | 0xE2000000;
+    p[7] = 1;
     t = (*(u32 *)0x800000F8 >> 2) * 10;
     fn_800F6D70((s32 *)lbl_801D0CB0, 0x80000000);
-    fn_800F6FCC(lbl_801D0CB0, x, 0, t, fn_801040B8);
+    fn_800F6FCC(lbl_801D0CB0, 0, t, fn_801040B8);
     return 1;
 }
 
@@ -4052,6 +4052,40 @@ s32 fn_80107D6C(void) {
     return 0x80000000;
 }
 
+s32 fn_80107FAC(s32 idx, QNode *node) {
+    s32 en = OSDisableInterrupts();
+    QNode *q = &lbl_801D0DF8[idx];
+    node->prev = q->prev;
+    q->prev->next = node;
+    node->next = q;
+    q->prev = node;
+    OSRestoreInterrupts(en);
+    return 1;
+}
+
+QNode *fn_80108014(void) {
+    s32 en = OSDisableInterrupts();
+    s32 i;
+    for (i = 0; i < 4; i++) {
+        QNode *q = &lbl_801D0DF8[i];
+        if (q->next != q) {
+            QNode *n;
+            OSRestoreInterrupts(en);
+            en = OSDisableInterrupts();
+            q = &lbl_801D0DF8[i];
+            n = q->next;
+            q->next = n->next;
+            n->next->prev = q;
+            OSRestoreInterrupts(en);
+            n->next = 0;
+            n->prev = 0;
+            return n;
+        }
+    }
+    OSRestoreInterrupts(en);
+    return 0;
+}
+
 u32 fn_80109E38(u32 arg0) {
     u32 old = lbl_801FFB3C;
     lbl_801FFB3C = arg0;
@@ -4570,6 +4604,34 @@ void fn_801126DC(void) {
     if (((M2C_UNK (*)()) lbl_801FFBFC) != NULL) {
         lbl_801FFBFC();
     }
+}
+
+void fn_801132A4(s32 arg0, u32 arg1) {
+    if (arg1 == 0x10) {
+        lbl_801D1120[arg0].unkC = 1;
+    }
+    if (arg1 == 0x20) {
+        lbl_801D1120[arg0].unkC = 1;
+    }
+    if (arg1 == 1) {
+        lbl_801D1120[arg0].unk10 = 1;
+    }
+    if (arg1 == 2) {
+        lbl_801D1120[arg0].unk10 = 1;
+    }
+    if (arg1 == 0x100) {
+        lbl_801D1120[arg0].unk10 = 1;
+    }
+}
+
+extern void fn_80114C8C(Slot801D1120 *);
+extern s32 fn_80114A70(s32, s32, void *);
+extern void fn_801132A4(s32, u32);
+extern void *memset(void *, int, unsigned long);
+void fn_801133A0(s32 arg0) {
+    Slot801D1120 *p = &lbl_801D1120[arg0];
+    p->unk14 = 0;
+    fn_80114C8C(p);
 }
 
 void fn_801139C0(s32 arg0) {
@@ -5390,6 +5452,24 @@ void fn_8011CDC0(u8 arg0) {
     *p = (*p & 0xFFFFC3FF) | ((arg0 - 1) << 10);
     p = (u32 *)((u8 *)gx + 0x4F4);
     *p |= 4;
+}
+
+void fn_8011D64C(u32 arg0, u32 arg1) {
+    u32 v = ((arg1 & 0xFF) & ~2) | ((arg0 & 0xFF) << 1);
+    *(u8 *)0xCC008000 = 0x61;
+    *(u32 *)0xCC008000 = (v & 0xFFFFFF) | 0x44000000;
+    *(u16 *)((u8 *)gx + 2) = 0;
+}
+
+void fn_8011D684(u32 arg0, u32 arg1) {
+    u32 *p = (u32 *)((u8 *)gx + 0x7C);
+    *p = (*p & ~0x700000) | ((arg1 & 0xFF) << 22);
+    *(u8 *)0xCC008000 = 0x61;
+    *(u32 *)0xCC008000 = *(u32 *)((u8 *)gx + 0x7C);
+    __GXFlushTextureState();
+    *(u8 *)0xCC008000 = 0x61;
+    *(u32 *)0xCC008000 = (arg0 & 0xFF) | 0x68000000;
+    __GXFlushTextureState();
 }
 
 void fn_8011D704(void) {
