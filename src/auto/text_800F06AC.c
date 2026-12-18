@@ -1006,6 +1006,7 @@ void fn_8010A86C(s32 arg0, u32 arg1, u32 arg2, u32 arg3) {
     OSRestoreInterrupts(en);
 }
 
+#pragma scheduling off
 s32 fn_8010A95C(s32 arg0) {
     s32 old;
     s32 en;
