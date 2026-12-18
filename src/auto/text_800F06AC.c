@@ -123,6 +123,11 @@ void fn_800FB054(void) {
     lbl_801FF9A0 = 1;
 }
 
+void OSInitThreadQueue(void *arg0) {
+    M2C_FIELD(arg0, s32 *, 4) = 0;
+    M2C_FIELD(arg0, s32 *, 0) = 0;
+}
+
 s32 fn_800FC5A4(void) {
     return *(s32 *)0x800000E4;
 }
