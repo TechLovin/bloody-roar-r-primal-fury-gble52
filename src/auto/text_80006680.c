@@ -2180,6 +2180,25 @@ void fn_800BD64C(void) {
     lbl_801FF788 = 0;
 }
 
+void fn_800BD658(FNode *arg0) {
+    extern char lbl_801A8760[];
+    extern void fn_800077F8(void *, void *);
+    extern u32 lbl_801FF78C;
+    FNode *n;
+    if (lbl_801FF78C != 0) {
+        fn_800077F8(lbl_801A8760, (void *)lbl_801FF78C);
+        lbl_801FF78C = 0;
+    }
+    while (arg0 != NULL) {
+        n = arg0;
+        arg0 = arg0->next;
+        if (n->data != NULL) {
+            fn_800077F8(lbl_801A8760, n->data);
+        }
+        fn_800077F8(lbl_801A8760, n);
+    }
+}
+
 void fn_800BD6EC(void) {
     extern char lbl_801A8760[];
     extern void fn_800077F8(void *, void *);
@@ -2668,8 +2687,8 @@ s32 fn_800E7A18(u16 *arg0, u32 arg1) {
     void *memset(void *, int, u32);
     void fn_800EA3D4(void *, int);
     void fn_80126080(s32, u32, int, int, int);
-    u32 off;
     u16 *buf;
+    u32 off;
     off = ((arg1 + 0x1E0) / 960) * 0x3C0;
     if (off >= 0x4B00) {
         off -= 0x4B00;
