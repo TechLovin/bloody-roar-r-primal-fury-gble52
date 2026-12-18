@@ -248,6 +248,11 @@ u16 fn_800E82A4(void) {
     return lbl_801FF892;
 }
 
+u16 fn_800E82AC(void) {
+    extern u16 lbl_801FF890;
+    return lbl_801FF890;
+}
+
 s32 fn_800E8B4C(void) {
     extern s32 lbl_801FF894;
     return lbl_801FF894;
