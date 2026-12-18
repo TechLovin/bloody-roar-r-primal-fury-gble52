@@ -3127,6 +3127,7 @@ void fn_8013D240(s32);
 u8 fn_801507F8(void) {
     s32 en;
     u8 v;
+    s32 pad[2];
     en = OSDisableInterrupts();
     v = lbl_801FB098[3];
     OSRestoreInterrupts(en);
