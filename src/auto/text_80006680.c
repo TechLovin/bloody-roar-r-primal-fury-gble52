@@ -1536,12 +1536,29 @@ void *fn_8006C780(s32 arg0, s32 arg1, s32 arg2) {
     return p;
 }
 
+void *fn_8006C828(s32 arg0, s32 arg1, s32 arg2) {
+    Obj6D *p = (Obj6D *)fn_80007EFC(arg1, fn_8006D0BC, 0x2C);
+    char *q;
+    if (p == NULL) {
+        return NULL;
+    }
+    p->f0 = 0;
+    p->f4 = arg2;
+    q = fn_8000F478(arg0, 0x10);
+    if (q == NULL) {
+        fn_800085D0(p);
+        return NULL;
+    }
+    fn_8006C8D0(p, *(s32 *)(q + 0x3C), (s32)q, 0);
+    return p;
+}
+
 void fn_8006CA4C(Obj6C *o, s32 a, s32 b, s32 c) {
     o->f4 = a + 1;
     o->f8 = b;
     o->fC = c;
     o->f0 = o->f8 + ((u32)(o->f4 * 0x60) >> 2) + o->fC * (o->f4 - 1);
-    o->f10 = (void *)((int (*)(void *, int))fn_80007870)(lbl_801A8760, o->f0 << 2);
+    o->f10 = (void *)fn_80007870(lbl_801A8760, o->f0 << 2, (void *)b);
     o->f14 = (char *)o->f10 + ((o->f4 * 0x60) & ~3);
     o->f18 = o->f14 + o->f8 * 4;
     memset(o->f10, 0, (o->f4 * 0x60) & ~3);
