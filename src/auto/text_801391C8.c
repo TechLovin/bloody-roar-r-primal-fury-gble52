@@ -1116,6 +1116,7 @@ void fn_8013D7D8(S_8013D7D8 *a) {
 }
 
 extern s32 fn_8013DB98(u32);
+#pragma dont_inline on
 void fn_8013D8D0(Node8013 *arg0) {
     s32 max = 0;
     Node8013 *p = arg0;
@@ -1131,7 +1132,7 @@ void fn_8013D8D0(Node8013 *arg0) {
     fn_8011CDC0((u8)lbl_801FFEA0);
     lbl_801FFEA0 = 0;
 }
-
+#pragma dont_inline reset
 s32 fn_8013D948(s32 arg0) {
     extern u8 lbl_801FF088;
     extern u8 lbl_801FF090;
@@ -6639,32 +6640,33 @@ void fn_801654D4(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4) {
 }
 
 void fn_80165DF4(s32 idx, RefObj *obj) {
-    if (idx >= 0 && idx <= 8) {
-        if (idx != 0) {
-            RefObj **slot = &lbl_801FCC78[idx - 1];
-            RefObj *old = *slot;
-            if (old != obj) {
-                if (old != NULL) {
-                    fn_8014BAC8(obj);
-                }
-                *slot = obj;
-                if (obj != NULL) {
-                    obj->refs++;
-                    if (obj->refs == 0xFFFF) {
-                        fn_801615F4(lbl_801A8120, 0x5D, lbl_801A812C);
-                    }
+    RefObj **slot;
+    s32 i;
+    if (idx < 0 || idx > 8) {
+        return;
+    }
+    if (idx != 0) {
+        slot = &lbl_801FCC78[idx];
+        if (*--slot != obj) {
+            if (*slot != NULL) {
+                fn_8014BAC8(obj);
+            }
+            *slot = obj;
+            if (obj != NULL) {
+                obj->refs++;
+                if (obj->refs == 0xFFFF) {
+                    fn_801615F4(lbl_801A8120, 0x5D, lbl_801A812C);
                 }
             }
-        } else {
-            s32 i;
-            RefObj **p = lbl_801FCC78;
-            for (i = 0; i < 8; i++) {
-                if (*p == obj) {
-                    fn_8014BAC8(*p);
-                    *p = NULL;
-                }
-                p++;
+        }
+    } else {
+        slot = lbl_801FCC78;
+        for (i = 0; i < 8; i++) {
+            if (*slot == obj) {
+                fn_8014BAC8(*slot);
+                *slot = NULL;
             }
+            slot++;
         }
     }
 }
