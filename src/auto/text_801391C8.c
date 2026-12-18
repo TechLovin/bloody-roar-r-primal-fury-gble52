@@ -2442,6 +2442,17 @@ void fn_8014F6C4(void) {
     fn_8014DDDC();
 }
 
+s32 fn_8014FA00(s32 arg0) {
+    extern u8 lbl_801FAEA0[];
+    s32 old;
+    s32 en;
+    old = *(s32 *)(lbl_801FAEA0 + 0x1DC);
+    en = OSDisableInterrupts();
+    *(s32 *)(lbl_801FAEA0 + 0x1DC) = arg0;
+    OSRestoreInterrupts(en);
+    return old;
+}
+
 void fn_8014FE90(void) {
     extern u8 lbl_801F9AA0[];
     *(s32 *)(lbl_801F9AA0 + 0x15E0) = 0;
@@ -2464,19 +2475,20 @@ s32 fn_8014FED4(void) {
 #pragma dont_inline reset
 
 void fn_80150234(s32 arg0) {
+    u8 *p = lbl_801F9AA0;
     s32 id;
-    if (*(s32 *)(lbl_801F9AA0 + 0x15D4) >= 2) {
+    if (*(s32 *)(p + 0x15D4) >= 2) {
         id = -1;
-        do {
+        while (id == -1) {
             fn_80101E0C();
             id = fn_8014FEE4();
-        } while (id == -1);
-        fn_8014FFE8(lbl_801F9AA0 + 0x1400, *(s32 *)(lbl_801F9AA0 + id * 0x60 + 0x1458), arg0);
+        }
+        fn_8014FFE8(p + 0x1400, *(s32 *)(p + id * 0x60 + 0x1458), arg0);
         do {
             fn_801191B4();
         } while (fn_8014FED4() == 0);
-        *(s32 *)(lbl_801F9AA0 + 0x15E0) = 1;
-        *(s32 *)(lbl_801F9AA0 + 0x15E4) = id;
+        *(s32 *)(p + 0x15E0) = 1;
+        *(s32 *)(p + 0x15E4) = id;
         fn_80119200();
     }
 }
