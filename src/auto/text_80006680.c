@@ -17,6 +17,8 @@ typedef struct PHead { u32 unk0; s16 unk4; u32 *unk8; u32 unkC; PNode *unk10; PN
 typedef struct PLnk { u32 unk0; struct PLnk **unk4; } PLnk;
 typedef struct PRing { u32 unk0; u32 unk4; PLnk *unk8; } PRing;
 typedef struct PFree { struct PFree *next; } PFree;
+typedef struct ZSub { u8 pad[8]; u16 flags; u8 padA[2]; struct ZSub *next; } ZSub;
+typedef struct ZNode { u16 id; u8 pad2[6]; struct ZNode *next; u8 padC[0x1C]; ZSub *sub; } ZNode;
 typedef struct PEnt { u32 unk0; u32 unk4; void *unk8; void *unkC; void *unk10; char name[0x10]; u32 unk24; u32 unk28; u32 unk2C; u32 unk30; u32 unk34; u32 unk38; u32 unk3C; } PEnt;
 extern PHead lbl_801AA428;
 void fn_8000F230(void *, const char *);
