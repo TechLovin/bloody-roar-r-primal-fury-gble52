@@ -1423,6 +1423,12 @@ void fn_800C8E1C(void) {
     fn_8016C954(0xFFFF);
 }
 
+void fn_800C8E44(s32 arg0) {
+    extern char lbl_801A8760[];
+    void fn_800077F8(void *, s32);
+    fn_800077F8(lbl_801A8760, arg0);
+}
+
 void fn_800C9700(void) {
     M2C_UNK fn_800085D0();
     extern s32 lbl_801FF828;
