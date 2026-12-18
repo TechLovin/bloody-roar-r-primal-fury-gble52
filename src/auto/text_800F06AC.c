@@ -182,7 +182,7 @@ typedef struct Q_800FAE68 {
 } Q_800FAE68;
 
 extern s32 fn_800FAE68(void *);
-extern s32 fn_8010CB54(s32, s32, s32);
+extern s32 fn_8010CB54();
 
 typedef struct S_8010CF58 {
     char pad0[0x94];
@@ -6061,10 +6061,9 @@ s32 fn_8010AA88(void) {
 
 void fn_8010AA90(u32 unused, void *arg1) {
     u8 ctx[0x2C8];
-    u16 *p = (u16 *)0xCC005000;
     void OSClearContext(void *);
     void OSSetCurrentContext(void *);
-    p[5] = (u16) ((p[5] & 0xFFFFFF77) | 0x20);
+    *(volatile u16 *)0xCC00500A = (u16) ((*(volatile u16 *)0xCC00500A & 0xFFFFFF77) | 0x20);
     OSClearContext(ctx);
     OSSetCurrentContext(ctx);
     if ((u32) lbl_801FFB88 != 0) {
@@ -6435,20 +6434,20 @@ void fn_8010C774(char *arg0) {
 
 #pragma scheduling off
 s32 fn_8010CF58(s32 arg0, s32 arg1, void *arg2) {
-    char *p = lbl_801D0ED8 + arg0 * 0x110;
+    S_8010CF58 *p = (S_8010CF58 *)(lbl_801D0ED8 + arg0 * 0x110);
     s32 r;
-    *(u8 *)(p + 0x94) = 0xF1;
-    *(u8 *)(p + 0x95) = ((u32)arg1 >> 17) & 0x7F;
-    *(u8 *)(p + 0x96) = (u32)arg1 >> 9;
-    *(s32 *)(p + 0xA0) = 3;
-    *(s32 *)(p + 0xA4) = -1;
-    *(s32 *)(p + 0xA8) = 3;
+    p->cmd[0] = 0xF1;
+    p->cmd[1] = ((u32)arg1 >> 17) & 0x7F;
+    p->cmd[2] = (u32)arg1 >> 9;
+    p->len = 3;
+    p->unkA4 = -1;
+    p->unkA8 = 3;
     r = fn_8010CB54(arg0, 0, 3);
     if (r == -1) {
         r = 0;
     } else if (r >= 0) {
-        if (fn_800FE4B0(arg0, (s32)(p + 0x94), *(s32 *)(p + 0xA0), 1) == 0) {
-            *(s32 *)(p + 0xCC) = 0;
+        if (fn_800FE4B0(arg0, (s32)p->cmd, p->len, 1) == 0) {
+            p->unkCC = 0;
             r = -3;
         } else {
             r = 0;
