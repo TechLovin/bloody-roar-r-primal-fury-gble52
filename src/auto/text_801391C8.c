@@ -2924,6 +2924,17 @@ void *fn_80154524(void *arg0, u32 arg1, u32 arg2) {
     return NULL;
 }
 
+void fn_80154590(void *arg0, s32 arg1, f32 *arg2) {
+    extern f64 lbl_80201D30;
+    if (arg0 != NULL && arg1 == 1) {
+        if (*arg2 >= lbl_80201D30) {
+            M2C_FIELD(arg0, u32 *, 4) |= 0x80000000;
+        } else {
+            M2C_FIELD(arg0, u32 *, 4) &= 0x7FFFFFFF;
+        }
+    }
+}
+
 extern char lbl_801FB378[];
 void fn_80155628(s32 arg0) {
     extern char lbl_801FB378[];
