@@ -14,6 +14,21 @@ void fn_8013A1FC(void);
 void fn_8013B364(void);
 void fn_8013C62C(void *);
 void fn_8013C6E8(void *);
+typedef struct PoolNode {
+    char pad0[4];
+    struct PoolNode *unk4;
+    int unk8;
+    int unkC;
+} PoolNode;
+typedef struct Pool {
+    char pad0[0x14];
+    int unk14;
+    int unk18;
+    int unk1C;
+    int unk20;
+    int unk24;
+    struct Pool *unk28;
+} Pool;
 typedef struct Node8014595C {
     struct Node8014595C *next;
 } Node8014595C;
