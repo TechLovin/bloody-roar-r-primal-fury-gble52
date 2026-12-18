@@ -185,6 +185,11 @@ void fn_8013D64C(s32 arg0) {
     }
 }
 
+void fn_8013D738(void) {
+    fn_80119110((u8)lbl_801FFEA4);
+    lbl_801FFEA4 = 0;
+}
+
 void fn_8013D768(void) {
     extern s32 lbl_801FFEA0;
     lbl_801FFEA0 = 0;
