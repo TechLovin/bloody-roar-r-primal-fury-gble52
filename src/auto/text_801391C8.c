@@ -843,6 +843,14 @@ void fn_80144EEC(void *arg0, f32 farg0) {
     }
 }
 
+f32 fn_80144EFC(void *arg0) {
+    extern f32 lbl_80201B30;
+    if (arg0 == NULL) {
+        return lbl_80201B30;
+    }
+    return M2C_FIELD(arg0, f32 *, 0x3C);
+}
+
 void fn_80144F14(void *arg0, f32 farg0) {
     if (arg0 != NULL) {
         M2C_FIELD(arg0, f32 *, 0x3C) = farg0;
