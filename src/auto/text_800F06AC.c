@@ -16,6 +16,7 @@ extern void *gDBCommTable[7];
 s32 AMC_IsStub(void);
 s32 Hu_IsStub(void);
 void fn_800F1798(s32);
+void fn_800F1FE4(s32);
 void fn_800F1800(void *, u8);
 typedef struct TRKEvQ {
     s32 pad0;
