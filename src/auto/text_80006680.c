@@ -4010,6 +4010,13 @@ s32 fn_80046740(void) {
     return o;
 }
 
+void fn_8008F5E8(s32, s32, s32, s32);
+void fn_800470B0(s32 arg0) {
+    *(s32 *)(lbl_801A8D78 + 0x60) = 6;
+    *(s32 *)(lbl_801A8D78 + 0x64) = arg0;
+    fn_800083E8(0x200);
+}
+
 void *fn_80047480(void) {
     u8 *p = *(u8 **)(*(u8 **)((u8 *)&lbl_801AAFF8 + 0x664) + 0x2C);
     if (p == NULL) {
