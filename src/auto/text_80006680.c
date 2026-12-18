@@ -104,6 +104,14 @@ void fn_8001C268(void *arg0, s32 arg1) {
     M2C_FIELD(arg0, s32 *, 0x28C) = (s32) (arg1 << 8);
 }
 
+void fn_8001C274(void *arg0, s32 arg1) {
+    if (arg1 < 0) {
+        M2C_FIELD(arg0, s32 *, 0x290) = -1;
+        return;
+    }
+    M2C_FIELD(arg0, s32 *, 0x290) = (s32) (arg1 << 8);
+}
+
 void fn_8001CA9C(void *arg0) {
     M2C_FIELD(arg0, s32 *, 0x7F4) = -1;
     M2C_FIELD(arg0, s32 *, 0x7F8) = -1;
