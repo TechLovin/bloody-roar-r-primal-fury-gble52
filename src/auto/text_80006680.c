@@ -4,6 +4,9 @@
 typedef struct Node { struct Node *next; int unk4; u32 unk8; } Node;
 typedef struct Obj6C { s32 f0, f4, f8, fC; void *f10; char *f14; char *f18; } Obj6C;
 typedef struct Obj6D { s32 f0; s32 f4; } Obj6D;
+extern void fn_8006C8D0(void *, s32, s32, s32);
+extern void fn_8006D0BC(void);
+extern void *fn_8000F478(s32, s32);
 typedef struct Obj8958 { int a; int b; int c; int d; int e; int f; f32 k; f32 l; f32 g; f32 h; f32 i; f32 j; u8 m; u8 n; u8 o; u8 p; u8 q; } Obj8958;
 typedef struct LNode { struct LNode *prev; struct LNode *next; struct LObj *obj; } LNode;
 typedef struct LObj { int unk0; u32 flags; } LObj;
@@ -1465,6 +1468,17 @@ s32 fn_8006BEAC(void) {
 
 s32 fn_8006BEB4(void) {
     return 0;
+}
+
+void fn_8006CA4C(Obj6C *o, s32 a, s32 b, s32 c) {
+    o->f4 = a + 1;
+    o->f8 = b;
+    o->fC = c;
+    o->f0 = o->f8 + ((o->f4 * 0x60) >> 2) + o->fC * (o->f4 - 1);
+    o->f10 = (void *)fn_80007870(lbl_801A8760, o->f0 << 2, lbl_801A8760);
+    o->f14 = (char *)o->f10 + ((o->f4 * 0x60) & ~3);
+    o->f18 = o->f14 + o->f8 * 4;
+    memset(o->f10, 0, (o->f4 * 0x60) & ~3);
 }
 
 extern void fn_8006C8D0(void *, s32, s32, s32);
