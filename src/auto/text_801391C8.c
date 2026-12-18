@@ -3972,6 +3972,26 @@ void fn_80157E7C(void *arg0) {
     fn_80119B58(*(u16 *)(t + 4), *(u16 *)(t + 6), 0x20, 0);
 }
 
+void fn_80158628(void **arg0, void *arg1) {
+    if (arg0 != 0) {
+        if (arg1 != 0) {
+            while (*arg0 != 0) {
+                if (((void **)*arg0)[1] == arg1) {
+                    fn_8014BAC8(arg1);
+                    *arg0 = (void *)fn_80157B10((s32 *)*arg0);
+                    return;
+                }
+                arg0 = (void **)*arg0;
+            }
+        } else {
+            while (*arg0 != 0) {
+                fn_8014BAC8(((void **)*arg0)[1]);
+                *arg0 = (void *)fn_80157B10((s32 *)*arg0);
+            }
+        }
+    }
+}
+
 extern u8 lbl_801A7218[];
 extern u8 lbl_801FF32C;
 extern f32 lbl_80201DD0;
