@@ -3779,18 +3779,15 @@ s32 fn_80156308(Dst80156308 *arg0, Src80156308 *arg1) {
 }
 
 void fn_80156370(Dst80156308 *arg0, Src80156308 *arg1) {
-    if (arg0 != NULL) {
-        if (arg1 != NULL) {
-            fn_80156480(arg0, (s32)arg1->a);
-            if (arg0->unk1C != 0) {
-                fn_80155530(arg0->unk1C);
-            }
-            arg0->unk1C = fn_801553E8(arg1->unk10);
-            fn_801552C8(arg0->unk1C, arg1->unk10);
-            return;
-        }
+    if (arg0 == NULL || arg1 == NULL) {
         return;
     }
+    fn_80156480(arg0, (s32)arg1->a);
+    if (arg0->unk1C != 0) {
+        fn_80155530(arg0->unk1C);
+    }
+    arg0->unk1C = fn_801553E8(arg1->unk10);
+    fn_801552C8(arg0->unk1C, arg1->unk10);
 }
 
 extern char lbl_801A6ED0[];
