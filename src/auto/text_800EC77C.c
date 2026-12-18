@@ -28,3 +28,8 @@ void fn_800F0114(void) {
     fn_800EFEE4();
 }
 
+void fn_800F0304(void) {
+    M2C_UNK fn_800F0344();
+    fn_800F0344();
+}
+
