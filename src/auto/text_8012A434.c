@@ -1,3 +1,21 @@
 // Code of main that had no source file yet: decomp.wtf gave it this one.
 // split_file divides it into the game's real files (file_status shows its range).
 #include "common.h"
+
+extern u16 fn_80135F78(s32, s32);
+extern s32 lbl_801E226C[];
+s16 fn_8012A434(s32 arg0, u32 arg1, u32 arg2) {
+    s32 v;
+    if (arg1 != 0) {
+        v = fn_80135F78(arg0, arg2);
+    } else {
+        arg2 &= 0x1F;
+        if (arg2 < 0x10) {
+            v = ((s32*)(arg0 + arg2 * 4))[43];
+        } else {
+            v = lbl_801E226C[arg2 - 16];
+        }
+    }
+    return v;
+}
+typedef struct { u8 pad[0xAC]; s32 tbl[16]; } T8012A434;
