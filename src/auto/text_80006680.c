@@ -7804,13 +7804,12 @@ int fn_8008E740(int a) {
 
 extern void fn_80091570(u8, u8);
 extern void fn_80161BF8(u8, s32);
-int fn_8008E7AC(int v) {
-    u8 t;
+int fn_8008E7AC(int a) {
+    s16 v = a;
     if (v < 0) {
         v = lbl_801AA12C[5];
     }
-    t = (((v * 0x64) / 100) * 0x7A) / 100;
-    fn_80161BF8(t, 0);
+    fn_80161BF8((((v * 0x64) / 100) * 0x7A) / 100, 0);
 }
 
 void fn_8008E818(s32 arg0) {
@@ -12237,6 +12236,14 @@ void fn_800DD494(char *arg0) {
     extern void fn_800077F8(void *, s32);
     extern void fn_800085D0(void *);
     fn_800077F8(lbl_801A8760, *(s32 *)(arg0 + 0x44));
+    fn_800085D0(arg0);
+}
+
+void fn_800DE810(char *arg0) {
+    extern char lbl_801A8760[];
+    extern void fn_800077F8(void *, s32);
+    extern void fn_800085D0(void *);
+    fn_800077F8(lbl_801A8760, *(s32 *)(arg0 + 0x14));
     fn_800085D0(arg0);
 }
 
