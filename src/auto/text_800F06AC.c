@@ -559,7 +559,6 @@ void usr_put_initialize(void) {
 
 }
 
-#pragma scheduling off
 s32 fn_800F2268(s32 arg0) {
     s32 sp8;
     s32 r = fn_800F21E4(arg0, 0x80, 0);
