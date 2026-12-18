@@ -1963,6 +1963,11 @@ void* __OSSetInterruptHandler(s16 type, void* handler) {
     return old;
 }
 
+extern u32 fn_800F9F9C(u32, u32);
+u32 fn_800F9F14(s32 type) {
+    return (u32)InterruptHandlerTable_801FF980[(s16)type];
+}
+
 void __OSInterruptInit(void) {
     extern void *memset(void *, int, u32);
     extern void ExternalInterruptHandler(void);
@@ -4499,11 +4504,12 @@ void fn_8011AB00(u8 arg0) {
     *(u8 *)0xCC008000 = 0x10;
     *(u32 *)0xCC008000 = 0x1009;
     *(u32 *)0xCC008000 = arg0;
-    *(u32 *)((u8 *)gx + 0x4F4) |= 4;
+    p = (u32 *)((u8 *)gx + 0x4F4);
+    *p |= 4;
 }
 
 void fn_8011AE8C(s32 arg0, u16 arg1, u16 arg2, s32 *arg3, s32 *arg4, s32 *arg5) {
-    s32 sw, sh;
+    s32 sh, sw;
     switch (arg0) {
     case 0: case 8: case 14:
         sw = 3; sh = 3; break;
@@ -4525,8 +4531,8 @@ void fn_8011AE8C(s32 arg0, u16 arg1, u16 arg2, s32 *arg3, s32 *arg4, s32 *arg5) 
     if (arg2 == 0) {
         arg2 = 1;
     }
-    *arg3 = (arg1 + ((1 << sw) - 1)) >> sw;
-    *arg4 = (arg2 + ((1 << sh) - 1)) >> sh;
+    *arg3 = (arg1 + (1 << sw) - 1) >> sw;
+    *arg4 = (arg2 + (1 << sh) - 1) >> sh;
     *arg5 = (arg0 == 6 || arg0 == 0x16) ? 2 : 1;
 }
 
@@ -4752,18 +4758,20 @@ void fn_8011E028(s32 arg0, s32 arg1) {
 
 void fn_8011DC3C(void *, void *);
 void fn_8011E06C(s32 arg0) {
+    u8 *g = gx;
     *(u8 *)0xCC008000 = 0x10;
     *(u32 *)0xCC008000 = 0x1005;
     *(u32 *)0xCC008000 = arg0;
-    *(u16 *)((u8 *)gx + 2) = 1;
+    *(u16 *)(g + 2) = 1;
 }
 
 void fn_8011E094(s32 arg0) {
+    u8 *g = gx;
     u32 v;
     if (arg0 < 5) {
         *(u8 *)0xCC008000 = 8;
         *(u8 *)0xCC008000 = 0x30;
-        v = *(u32 *)((u8 *)gx + 0x80);
+        v = *(u32 *)(g + 0x80);
         *(u32 *)0xCC008000 = v;
         *(u8 *)0xCC008000 = 0x10;
         *(u32 *)0xCC008000 = 0x1018;
@@ -4771,7 +4779,7 @@ void fn_8011E094(s32 arg0) {
     } else {
         *(u8 *)0xCC008000 = 8;
         *(u8 *)0xCC008000 = 0x40;
-        v = *(u32 *)((u8 *)gx + 0x84);
+        v = *(u32 *)(g + 0x84);
         *(u32 *)0xCC008000 = v;
         *(u8 *)0xCC008000 = 0x10;
         *(u32 *)0xCC008000 = 0x1019;
