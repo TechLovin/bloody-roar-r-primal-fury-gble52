@@ -6988,6 +6988,30 @@ u16 fn_80169FBC(void) {
     return lbl_801FF428;
 }
 
+void fn_80169FE4(s32 n) {
+    void **p;
+    s32 i = n - 1;
+    lbl_8020007C = NULL;
+    lbl_80200080 = NULL;
+    while (i >= 0) {
+        p = (void **)fn_80157BD0(0x94);
+        memset(p, 0, 0x94);
+        if (p == NULL) {
+            break;
+        }
+        i--;
+        *p = lbl_80200080;
+        lbl_80200080 = p;
+    }
+    lbl_8020005C = 0;
+    lbl_80200056 = 0;
+    lbl_80200074 = 0;
+    lbl_80200070 = 0;
+    lbl_80200068 = 0;
+    lbl_8020006C = 0;
+    lbl_80200078 = 0;
+}
+
 extern void fn_80157B9C(void *);
 extern void fn_80165D98(void);
 extern void fn_8016A2A4(void);
@@ -7073,18 +7097,22 @@ void *fn_8016BBD8(s32 a, s32 b, s32 c, RefObj *obj) {
 
 extern void *fn_8016BC70();
 extern void fn_801615F4(void *, int, void *);
-void *fn_8016C2C8(s32 a, s32 b, s32 c, s32 d, s32 e, RefObj *obj) {
+void *fn_8016C2C8(s32 a, s32 b, s32 c, RefObj *obj) {
     extern char lbl_801A83FC[];
     extern char lbl_801A8408[];
     u8 *r = (u8 *)fn_8016BC70();
     if (r == NULL) {
         return NULL;
     }
-    *(RefObj **)(r + 0x10) = obj;
-    if (obj != NULL) {
-        obj->refs++;
-        if (obj->refs == 0xFFFF) {
-            fn_801615F4(lbl_801A83FC, 0x5D, lbl_801A8408);
+    if (r != NULL) {
+        *(RefObj **)(r + 0x10) = obj;
+        if (obj != NULL) {
+            if (obj != NULL) {
+                obj->refs++;
+                if (obj->refs == 0xFFFF) {
+                    fn_801615F4(lbl_801A83FC, 0x5D, lbl_801A8408);
+                }
+            }
         }
     }
     *(u16 *)(r + 0x16) |= 0x200;
