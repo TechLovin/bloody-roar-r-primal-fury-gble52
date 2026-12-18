@@ -744,6 +744,11 @@ void fn_800B3704(void *arg0, s32 arg1, s32 arg2, s32 arg3) {
     M2C_FIELD(arg0, s32 *, 0x18) = arg3;
 }
 
+f32 fn_800B6EF8(void *arg0) {
+    extern f32 lbl_80201288;
+    return lbl_80201288 * (f32) fn_80006854(M2C_FIELD(arg0, f32 *, 4), M2C_FIELD(arg0, f32 *, 0));
+}
+
 void fn_800B7170(s32 *arg0) {
     *arg0 |= 1;
 }
