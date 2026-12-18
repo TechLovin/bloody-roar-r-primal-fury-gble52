@@ -205,6 +205,22 @@ s32 fn_80013AC4(void) {
     return 0;
 }
 
+s32 fn_80013ACC(void) {
+    extern s32 lbl_801FF4F0;
+    s32 var_r31;
+
+    var_r31 = 0;
+loop_1:
+    if (fn_8016317C(0x7000) != 0U) {
+        fn_8016247C();
+        var_r31 += 1;
+        goto loop_1;
+    }
+    fn_80156E5C(0);
+    lbl_801FF4F0 = 0;
+    return var_r31;
+}
+
 void fn_80013BC4(void) {
     M2C_UNK fn_80156E5C(M2C_UNK);
     fn_80156E5C(0);
