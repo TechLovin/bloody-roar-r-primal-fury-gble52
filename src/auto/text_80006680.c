@@ -1072,6 +1072,23 @@ void fn_8000C17C(void *arg0) {
     fn_800F7574(fn_8014F5EC(), arg0);
 }
 
+void fn_8000C424(void) {
+    s32 **tbl;
+    s32 i;
+    Unk801AA3A8 *g = &lbl_801AA3A8;
+    if (g->unk0 != 0) {
+        g->unk0 = 1;
+        g->unk2 = 0;
+        tbl = &g->unk8;
+        for (i = 0; i < g->unk4; i++) {
+            (*tbl)[i * 3] = 0;
+            (*tbl)[i * 3 + 1] = 0;
+            (*tbl)[i * 3 + 2] = 0;
+        }
+        g->unk14 = g->unk10;
+    }
+}
+
 void fn_8000C840(void) {
 
 }
