@@ -3,6 +3,7 @@
 
 typedef struct { f32 x, y, z; } LV3;
 typedef struct { f32 x, y, z, w; } LV4;
+typedef struct { s32 a, b, c; } Vec12_13858;
 static inline void lv3sub(LV3 *r, LV3 *a, LV3 *b) { r->x = a->x - b->x; r->y = a->y - b->y; r->z = a->z - b->z; }
 static inline void lv3scale(LV3 *r, f32 t) { r->x *= t; r->y *= t; r->z *= t; }
 static inline void lv3add(LV3 *r, LV3 *a, LV3 *b) { r->x = a->x + b->x; r->y = a->y + b->y; r->z = a->z + b->z; }
