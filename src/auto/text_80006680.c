@@ -3,6 +3,10 @@
 
 typedef struct Node { struct Node *next; int unk4; u32 unk8; } Node;
 typedef struct Obj8958 { int a; int b; int c; int d; int e; int f; f32 k; f32 l; f32 g; f32 h; f32 i; f32 j; u8 m; u8 n; u8 o; u8 p; u8 q; } Obj8958;
+typedef struct LNode { struct LNode *prev; struct LNode *next; struct LObj *obj; } LNode;
+typedef struct LObj { int unk0; u32 flags; } LObj;
+typedef struct LOwner { char pad[0x14]; u32 flags; LNode *list; } LOwner;
+extern void fn_80149E88(void *, void *, int);
 extern Node lbl_801A8778;
 extern char lbl_801A8760[];
 extern Obj8958 lbl_801A8958;
@@ -151,6 +155,12 @@ void fn_8000A300(void *arg0, s32 arg1, s8 arg2) {
     M2C_FIELD(arg0, s16 *, 0x14) = 0;
     M2C_FIELD(arg0, s16 *, 0x16) = 0;
     M2C_FIELD(arg0, s32 *, 0x18) = 0;
+}
+
+void fn_8000A6B0(ObjA3 *o) {
+    if (o->f4 == 0) {
+        fn_80008924(lbl_801FD888);
+    }
 }
 
 void fn_8000B22C(void) {
@@ -1776,22 +1786,29 @@ s32 fn_800BE570();
 s32 fn_800BEA24(s32, s32, s32, s32, s32);
 s32 fn_800C43D4(s32 a, s32 b, s32 c, s32 d) {
     s32 r = fn_800BEA24(a, b, c, d, 1);
+    s32 ret;
     switch (fn_800BDB24(a)) {
+    case 0:
+        ret = 0;
+        break;
+    case 2:
+        ret = 0x16;
+        break;
     default:
     case 1:
         switch (r) {
+        case -5:
+            ret = 0x46;
+            break;
         case -14:
         case -128:
         default:
-            return 0x1F;
-        case -5:
-            return 0x46;
+            ret = 0x1F;
+            break;
         }
-    case 2:
-        return 0x16;
-    case 0:
-        return 0;
+        break;
     }
+    return ret;
 }
 
 s32 fn_800C52C8(void *arg0, s32 arg1) {
