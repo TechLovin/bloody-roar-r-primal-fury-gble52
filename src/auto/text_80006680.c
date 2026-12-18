@@ -11,6 +11,11 @@ typedef struct TblEnt { s32 a; s32 b; s32 c; } TblEnt;
 typedef struct Slot8001C1B8 { char pad[0x34]; s32 a, b, c, d; } Slot8001C1B8;
 typedef struct Glob8001C1B8 { char pad[0x664]; Slot8001C1B8 *slot; } Glob8001C1B8;
 void fn_800083E8(s32 n);
+void fn_800A5ED8(s32, s32);
+void fn_800A5F90(s8 a, s8 b, s8 c);
+void fn_800A600C(s16 arg0, s16 arg1);
+void fn_800A6038(s16 arg0, s16 arg1);
+void fn_800A6218(void);
 static inline s32 *pool_get(s32 **fl) {
     s32 *n = *fl;
     s32 *r;
@@ -4852,6 +4857,15 @@ void fn_800B71C4(void *arg0, s32 arg1, s32 arg2) {
 void fn_800B71E0(void *arg0, s32 arg1, s32 arg2) {
     s32 *p = (s32 *)(*(char **)((char *)arg0 + 0x100) + (arg1 << 7));
     p[0] |= arg2;
+}
+
+void fn_800B083C(f32 *v);
+void fn_800B0850(f32 *v);
+void fn_800B0868(f32 *v);
+void fn_800B7170(s32 *arg0);
+void fn_800B71F8(char *arg0, s32 arg1, s32 arg2) {
+    s32 *p = (s32 *)(*(char **)(arg0 + 0x100) + (arg1 << 7));
+    p[0] &= ~arg2;
 }
 
 void fn_800B78F8(f32 *arg0, f32 *arg1) {
