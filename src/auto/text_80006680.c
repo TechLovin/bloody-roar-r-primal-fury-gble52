@@ -4121,18 +4121,3 @@ void fn_800EB07C(void) {
     fn_800EB8EC();
     fn_800E9CDC();
 }
-static inline void vsub3(f32 *r, f32 *a, f32 *b) {
-    r[0] = a[0] - b[0];
-    r[1] = a[1] - b[1];
-    r[2] = a[2] - b[2];
-}
-static inline void vscale3(f32 *r, f32 *a, f32 s) {
-    r[0] = a[0] * s;
-    r[1] = a[1] * s;
-    r[2] = a[2] * s;
-}
-static inline void vadd3(f32 *r, f32 *a, f32 *b) {
-    r[0] = a[0] + b[0];
-    r[1] = a[1] + b[1];
-    r[2] = a[2] + b[2];
-}
