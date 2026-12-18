@@ -841,7 +841,7 @@ u8 fn_8013D090(s32 arg0, u8 arg1) {
     }
     var_r3 = var_r31;
     if (((u8) lbl_801FFE9B != var_r31) || ((u8) lbl_801FFE9C != arg1)) {
-        var_r3 = fn_8011D5F8(var_r31, arg1);
+        var_r3 = fn_8011D5F8(var_r3, arg1);
         lbl_801FFE9B = var_r31;
         lbl_801FFE9C = arg1;
     }
@@ -929,8 +929,9 @@ extern u8 lbl_801FFE9C;
 void fn_8013D240(s32 arg0) {
     extern struct E { s32 mask; void (*fn)(void); } lbl_801A5AB0[];
     struct E *e = lbl_801A5AB0;
-    while (e->mask != 0) {
-        if (arg0 & e->mask) {
+    s32 m;
+    while ((m = e->mask) != 0) {
+        if (arg0 & m) {
             e->fn();
         }
         e++;
