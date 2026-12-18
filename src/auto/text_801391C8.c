@@ -310,6 +310,15 @@ void fn_80144F5C(void *arg0, s16 arg1, s16 arg2, s16 arg3, s16 arg4) {
     }
 }
 
+void fn_80144FA4(void *arg0, void *arg1) {
+    if (arg0 != NULL) {
+        M2C_FIELD(arg0, f32 *, 0xC) = (f32) M2C_FIELD(arg1, s16 *, 0);
+        M2C_FIELD(arg0, f32 *, 0x10) = (f32) M2C_FIELD(arg1, s16 *, 2);
+        M2C_FIELD(arg0, f32 *, 0x14) = (f32) M2C_FIELD(arg1, s16 *, 4);
+        M2C_FIELD(arg0, f32 *, 0x18) = (f32) M2C_FIELD(arg1, s16 *, 6);
+    }
+}
+
 void fn_80145030(void *arg0, f32 farg0, f32 farg1, f32 farg2, f32 farg3) {
     if (arg0 != NULL) {
         M2C_FIELD(arg0, f32 *, 0xC) = farg0;
