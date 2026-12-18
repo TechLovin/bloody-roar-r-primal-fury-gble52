@@ -1295,6 +1295,24 @@ void fn_8013DC68(void) {
     } while (i < 4);
 }
 
+s32 fn_8013DD34(s32 arg0) {
+    extern u8 lbl_801FF088;
+    extern u8 lbl_801FF090;
+    switch (arg0) {
+    case 0: return 1;
+    case 1: return 2;
+    case 2: return 3;
+    case 3: return 4;
+    case 4: return 5;
+    case 5: return 6;
+    case 6: return 7;
+    case 7: return 8;
+    case 0xFF: return 0;
+    }
+    fn_801615F4(&lbl_801FF088, 0x3F3, &lbl_801FF090);
+    return 0;
+}
+
 void fn_8013DF30(void) {
     extern u8 lbl_801A5B20[];
     extern u8 lbl_801A5CC0[];
