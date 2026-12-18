@@ -12511,7 +12511,7 @@ void fn_800E2334(char *arg0) {
     fn_800085D0(arg0);
 }
 
-void *fn_800E2374(char *arg0, s16 arg1, s16 arg2, s16 arg3) {
+void *fn_800E2374(char *arg0, s32 arg1, s32 arg2, s32 arg3) {
     char *r = (char *)fn_80007F88(0x10, fn_800E2434, 0x64);
     if (r == NULL) {
         return NULL;
