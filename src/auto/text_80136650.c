@@ -11,6 +11,20 @@ typedef struct {
 extern Ent_80136650 *lbl_801FFDC4;
 extern u8 lbl_801FFDF0;
 
+void fn_80136650(s32 arg0) {
+    Ent_80136650 *e = &lbl_801FFDC4[arg0];
+    switch (e->stateA4) {
+    case 0:
+        e->unkC4 = 10;
+        lbl_801FFDC4[arg0].flags[lbl_801FFDF0] |= 0x40;
+        break;
+    case 1:
+        e->unkC4 = 10;
+        lbl_801FFDC4[arg0].flags[lbl_801FFDF0] |= 0x40;
+        break;
+    }
+}
+
 void fn_801366CC(s32 arg0) {
     lbl_801FFDC4[arg0].flags[lbl_801FFDF0] |= 0x20;
 }
