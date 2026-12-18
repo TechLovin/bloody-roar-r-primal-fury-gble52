@@ -1877,6 +1877,17 @@ void __OSReschedule(void) {
     }
 }
 
+int fn_800FD4BC(TQ_800FD4BC *queue) {
+    TH_800FD4BC *thread;
+    if (queue->head != 0 && queue->head->prev != 0) return 0;
+    if (queue->tail != 0 && queue->tail->next != 0) return 0;
+    for (thread = queue->head; thread != 0; thread = thread->next) {
+        if (thread->next != 0 && thread != thread->next->prev) return 0;
+        if (thread->prev != 0 && thread != thread->prev->next) return 0;
+    }
+    return 1;
+}
+
 extern long long OSGetTime(void);
 long long __OSGetSystemTime(void) {
     long enabled;
