@@ -214,6 +214,7 @@ extern u32 lbl_801D0AA0[4];
 extern void *__peReg;
 extern void *gx;
 extern void *__cpReg;
+typedef struct { u8 pad[0x88]; u32 a[4]; u32 b[4]; } GXTmp80118DA4;
 typedef struct LN { struct LN *next; struct LN *prev; u32 pad8; s32 key; u8 type; u8 idx; } LN;
 typedef struct LH { char pad[0xE64]; LN *head[3]; } LH;
 extern LH *lbl_801FFCA0;
@@ -2018,12 +2019,16 @@ void fn_800F7600(FHeap *arg0, u32 arg1, s32 arg2) {
     extern u32 lbl_801FF960;
     extern u32 lbl_801FF964;
     s32 i;
+    s32 off;
     lbl_801FF958 = arg0;
     lbl_801FF95C = arg2;
+    off = 0;
     for (i = 0; i < lbl_801FF95C; i++) {
-        lbl_801FF958[i].size = -1;
-        lbl_801FF958[i].allocated = 0;
-        lbl_801FF958[i].free = 0;
+        FHeap *p = (FHeap *)((u8 *)lbl_801FF958 + off);
+        p->size = -1;
+        off += sizeof(FHeap);
+        p->allocated = 0;
+        p->free = 0;
     }
     lbl_801FF964 = arg1 & ~0x1F;
     lbl_801FEF20 = -1;
@@ -4471,10 +4476,10 @@ s32 fn_801072AC(void *p, s32 arg1, s32 arg2, s32 arg3, void *arg4, s32 arg5) {
     extern s32 lbl_801FEF60;
     extern void *lbl_801FFAC8;
     extern s32 lbl_801FFAD4;
-    Req72AC *a = (Req72AC *)p;
     s32 pad[2];
     s32 r;
     s32 en;
+    Req72AC *a = (Req72AC *)p;
     a->state = 1;
     a->f18 = arg1;
     a->f14 = arg2;
@@ -4925,23 +4930,22 @@ void fn_801087AC(s32 arg0, s32 arg1) {
     extern u32 lbl_801FFB30;
     extern u32 lbl_801FFB34;
     extern u32 lbl_801FFB38;
-    u32 mask = 0x80000000U >> arg0;
     s32 ints;
-    if (!(lbl_801FFB24 & mask)) {
-        return;
-    }
-    if (!(arg1 & 0xF)) {
-        fn_80108544(arg0);
-    }
-    if (arg1 & 8) {
-        ints = OSDisableInterrupts();
-        fn_801009C0(mask);
-        lbl_801FFB24 &= ~mask;
-        lbl_801FFB30 &= ~mask;
-        lbl_801FFB34 &= ~mask;
-        lbl_801FFB38 &= ~mask;
-        fn_800FC33C(arg0, 0);
-        OSRestoreInterrupts(ints);
+    u32 mask = 0x80000000U >> arg0;
+    if (lbl_801FFB24 & mask) {
+        if (!(arg1 & 0xF)) {
+            fn_80108544(arg0);
+        }
+        if (arg1 & 8) {
+            ints = OSDisableInterrupts();
+            fn_801009C0(mask);
+            lbl_801FFB24 &= ~mask;
+            lbl_801FFB30 &= ~mask;
+            lbl_801FFB34 &= ~mask;
+            lbl_801FFB38 &= ~mask;
+            fn_800FC33C(arg0, 0);
+            OSRestoreInterrupts(ints);
+        }
     }
 }
 
@@ -5792,6 +5796,17 @@ s32 fn_80116BAC(u32 arg0) {
         return 0;
     }
     return (s32)((u8 *)gx + 0x2D0 + (arg0 << 4));
+}
+
+void fn_80117DC4(s32 *arg0, s32 arg1, s32 arg2);
+void fn_80117E34(void *arg0, s32 arg1, s32 arg2);
+void GXInitFifoBase(s32 *arg0, s32 arg1, u32 arg2) {
+    arg0[0] = arg1;
+    arg0[1] = arg1 + (arg2 - 4);
+    arg0[2] = arg2;
+    arg0[7] = 0;
+    fn_80117E34(arg0, arg2 - 0x4000, (arg2 >> 1) & 0x7FFFFFE0);
+    fn_80117DC4(arg0, arg1, arg1);
 }
 
 #pragma peephole off
