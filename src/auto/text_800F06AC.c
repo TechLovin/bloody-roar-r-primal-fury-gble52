@@ -5776,7 +5776,6 @@ s32 fn_80109FEC(void) {
 
 extern s32 lbl_801FFB48;
 extern u32 lbl_801FFB3C;
-extern void fn_80109DD8(void);
 s32 fn_8010A13C(void);
 s32 fn_8010A22C(void);
 s32 fn_8010A314(void);
