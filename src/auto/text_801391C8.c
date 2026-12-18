@@ -1,6 +1,17 @@
 /* Functions from 0x801391C8 to 0x8017882C, found by decomp-toolkit. */
 #include "common.h"
 
+typedef struct Obj80139708 {
+    void **vt;
+    struct Obj80139708 *next;
+} Obj80139708;
+typedef struct Node80139708 {
+    char pad[8];
+    Obj80139708 *obj;
+    Obj80139708 *list;
+} Node80139708;
+extern char lbl_801A53A0[];
+extern char lbl_801A7620[];
 void fn_8013F9C8(s32 arg0);
 extern char lbl_801A54C0[];
 extern u32 lbl_801FFE50;
