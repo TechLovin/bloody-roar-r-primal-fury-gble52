@@ -9,6 +9,12 @@ typedef struct FreeCell {
     long size;
 } FreeCell;
 
+typedef struct FHeap {
+    long size;
+    FreeCell *free;
+    FreeCell *allocated;
+} FHeap;
+
 typedef struct FMutex FMutex;
 typedef struct FThread FThread;
 struct FMutex {
@@ -4369,6 +4375,32 @@ void fn_801066EC(void) {
         fn_800F6FCC(buf + 0xB0, 0x10624DD3, 0, ((*(u32 *)0x800000F8 / 4) / 1000) * 0x47E, &fn_80106514);
         break;
     }
+}
+
+s32 fn_8010752C(u32 *arg0, s32 arg1, s32 arg2, s32 arg3) {
+    extern void DCInvalidateRange(void *, u32);
+    extern s32 fn_80107FAC(s32, QNode *);
+    extern s32 lbl_801FEF60;
+    extern u32 lbl_801FFAC8;
+    extern s32 lbl_801FFAD4;
+    s32 pad[2];
+    s32 r;
+    s32 en;
+    arg0[2] = 6;
+    arg0[5] = arg1;
+    arg0[4] = arg2;
+    arg0[10] = arg3;
+    if (lbl_801FEF60 != 0 && (arg0[2] == 1 || (arg0[2] - 4) <= 1 || arg0[2] == 0xE)) {
+        DCInvalidateRange((void *)arg0[6], arg0[5]);
+    }
+    en = OSDisableInterrupts();
+    arg0[3] = 2;
+    r = fn_80107FAC(1, (QNode *)arg0);
+    if (lbl_801FFAC8 == 0 && lbl_801FFAD4 == 0) {
+        fn_801067D0();
+    }
+    OSRestoreInterrupts(en);
+    return r;
 }
 
 s32 fn_801075F0(u32 *arg0, s32 arg1) {
