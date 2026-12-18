@@ -1393,7 +1393,7 @@ void fn_8000C868(void) {
     lbl_801FF4BC = 0;
 }
 
-void fn_8000C874(s16 arg0) {
+void fn_8000C874(s32 arg0) {
     extern s32 fn_80007DC4(s16, s32);
     extern char lbl_801AA3C0[];
     char *p = lbl_801AA3C0;
@@ -1450,6 +1450,7 @@ s32 fn_8000C9C8(u32 *arg0) {
     u32 *next;
     u32 *link;
     u32 *head;
+    u32 *q;
     if (arg0 == NULL) {
         return 0;
     }
@@ -1463,8 +1464,9 @@ s32 fn_8000C9C8(u32 *arg0) {
     next = (u32 *)arg0[3];
     prev[2] = (u32)next;
     next[1] = (u32)prev;
-    *link = *(u32 *)*(u32 *)(p + 0xC);
-    **(u32 **)(p + 0xC) = (u32)link;
+    q = *(u32 **)(p + 0xC);
+    *link = *q;
+    *q = (u32)link;
     return *head;
 }
 
