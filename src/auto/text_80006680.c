@@ -5246,6 +5246,35 @@ void fn_8001EADC(u8 *arg0) {
     }
 }
 
+s32 fn_8001FEF4(u8 *arg0) {
+    extern s32 fn_8001EB84();
+    u32 f = *(u32 *)(arg0 + 0x120);
+    if (!(f & 0x40)) {
+        switch (f & 0x2800) {
+        case 0:
+            *(u32 *)(arg0 + 0x124) |= 0x4000;
+            break;
+        case 0x2000:
+            *(u32 *)(arg0 + 0x124) |= 0x4000;
+            {
+                s32 r = fn_8001EB84();
+                if (r >= 0) return r;
+            }
+            break;
+        case 0x800:
+        case 0x2800:
+            if (!(f & 0x4000)) {
+                s32 r;
+                *(u32 *)(arg0 + 0x124) |= 0x4000;
+                r = fn_8001EB84();
+                if (r >= 0) return r;
+            }
+            break;
+        }
+    }
+    return -2;
+}
+
 s32 fn_80020108(void *arg0) {
     s32 fn_8001EB84();
     extern s32 lbl_801FF518;
