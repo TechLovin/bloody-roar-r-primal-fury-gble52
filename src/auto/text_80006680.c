@@ -2294,6 +2294,15 @@ void fn_800C54CC(void *arg0, void *arg1, void *arg2, f32 farg0) {
     M2C_FIELD(arg0, f32 *, 4) = (f32) ((farg0 * M2C_FIELD(arg1, f32 *, 4)) + (temp_f3 * M2C_FIELD(arg2, f32 *, 4)));
 }
 
+void fn_800C5C08(EObj *o) {
+    s32 pad[2];
+    if (o != NULL) {
+        if (eobj_check(o)) {
+            fn_8014D598(o);
+        }
+    }
+}
+
 void fn_800C6AF4(s32 arg0) {
     extern char lbl_801A8760[];
     void fn_800077F8(void *, s32);
