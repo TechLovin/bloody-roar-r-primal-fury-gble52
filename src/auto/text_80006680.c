@@ -3199,6 +3199,30 @@ void fn_8003AA44(void *arg0) {
     M2C_FIELD(arg0, s16 *, 0x37A) = 0;
 }
 
+s32 fn_8003ABBC(void *arg0) {
+    char *p = arg0;
+    char *q = p + 0x2BC;
+    s32 r = 0;
+    u16 t;
+    if (*(u32 *)(p + 0x120) & 0x800) {
+        t = *(u16 *)(p + 0x36E);
+        if (((t & 0xF) == 0 || (t & 0xC)) && (*(u16 *)(p + 0x376) & 0x200)) {
+            r = 1;
+            if (*(u32 *)(q + 0x84) >= (u32)lbl_801AA188[0x30]) {
+                r = 2;
+            }
+        }
+    }
+    t = *(u16 *)(p + 0x36E);
+    if (((t & 0xF) == 0 || (t & 8)) && (*(u16 *)(p + 0x376) & 0x200)) {
+        r = 1;
+        if (*(u32 *)(q + 0x84) >= (u32)lbl_801AA188[0x30]) {
+            r = 2;
+        }
+    }
+    return r;
+}
+
 extern char lbl_8017ED18[];
 void fn_8003B510(void *, s32);
 void fn_8003AC58(void *arg0) {
