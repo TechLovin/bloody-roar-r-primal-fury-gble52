@@ -169,6 +169,8 @@ extern char lbl_801D0ED8[];
 void fn_800F7034(void *);
 s32 OSDisableInterrupts(void);
 void OSRestoreInterrupts(s32);
+typedef struct QNode { struct QNode *next; struct QNode *prev; } QNode;
+extern QNode lbl_801D0DF8[4];
 typedef struct SramView { char pad[8]; u16 a[1]; } SramView;
 typedef struct MsgQ { char pad[8]; char queue[8]; void **msgArray; s32 msgCount; s32 firstIndex; s32 usedCount; } MsgQ;
 extern void fn_800FD2CC(void *);
