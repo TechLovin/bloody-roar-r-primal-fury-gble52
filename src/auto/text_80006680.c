@@ -7302,9 +7302,8 @@ void fn_8008E0FC(void) {
     }
 }
 
-void fn_8008E190(s16 arg0) {
-    s32 sp8 = 0;
-    s32 r = fn_80124F10(arg0 + 0x80, 0xFF, 0x40, 0, 2, 0x5B, lbl_801FF634, 0x5D);
+void fn_8008E190(s32 arg0) {
+    s32 r = fn_80124F10(arg0 + 0x80, 0xFF, 0x40, 0, 2, 0x5B, lbl_801FF634, 0x5D, 0);
     if (lbl_801FFFC0 != NULL || (fn_8008E0FC(), lbl_801FFFC0 != NULL)) {
         Node161 *t = lbl_801FFFC0;
         lbl_801FFFC0 = t->next;
