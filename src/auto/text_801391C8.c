@@ -4037,6 +4037,13 @@ u32 fn_80159278(void) {
     return (u32) *lbl_801FF340 >> 0x10U;
 }
 
+f32 fn_801592A8(void) {
+    extern u32 *lbl_801FF340;
+    extern f32 lbl_80201DD8;
+    *lbl_801FF340 = (*lbl_801FF340 * 0x343FD) + 0x269EC3;
+    return (f32)((u32)*lbl_801FF340 >> 16) / lbl_80201DD8;
+}
+
 s32 fn_80159300(s32 arg0) {
     extern u32 *lbl_801FF340;
     *lbl_801FF340 = (*lbl_801FF340 * 0x343FD) + 0x269EC3;
