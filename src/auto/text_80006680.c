@@ -1708,6 +1708,24 @@ void fn_8000FEEC(void *arg0, u32 arg1) {
     }
 }
 
+void fn_8000FF1C(u8 *p) {
+    void fn_800077F8(void *, void *);
+    extern char lbl_801A8760[];
+    if (p != NULL) {
+        if (!(*(u32 *)(p + 0x3c) & 1)) {
+            if (*(u32 *)(p + 0x20) != 0U) fn_800077F8(lbl_801A8760, *(void **)(p + 0x20));
+            if (*(u32 *)(p + 0x24) != 0U) fn_800077F8(lbl_801A8760, *(void **)(p + 0x24));
+            if (*(u32 *)(p + 0x28) != 0U) fn_800077F8(lbl_801A8760, *(void **)(p + 0x28));
+            if (*(u32 *)(p + 0x2c) != 0U) fn_800077F8(lbl_801A8760, *(void **)(p + 0x2c));
+            if (*(u32 *)(p + 0x30) != 0U) fn_800077F8(lbl_801A8760, *(void **)(p + 0x30));
+            if (*(u32 *)(p + 0x38) != 0U) fn_800077F8(lbl_801A8760, *(void **)(p + 0x38));
+        } else {
+            fn_800077F8(lbl_801A8760, (void *)(*(u32 *)(p + 0x20) - 0x20));
+        }
+        fn_800077F8(lbl_801A8760, p);
+    }
+}
+
 void fn_80011238(EObj *o) {
     ENode *n;
     ENode *first;
