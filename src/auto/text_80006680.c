@@ -4626,6 +4626,25 @@ s32 fn_800E7A18(u16 *arg0, u32 arg1) {
     return 0;
 }
 
+s32 fn_800E7AAC(u16 *arg0, u32 arg1) {
+    extern s32 lbl_801FF880;
+    void *memset(void *, int, u32);
+    void fn_800EA64C(void *, int);
+    void fn_80126080(s32, u32, int, int, int);
+    u16 *buf;
+    u32 off;
+    u32 pad[4];
+    off = ((arg1 + 0x1E0) / 960) * 0x3C0;
+    if (off >= 0x4B00) {
+        off -= 0x4B00;
+    }
+    buf = arg0 + off;
+    memset(buf, 0, 0x780);
+    fn_800EA64C(buf, 0x3C0);
+    fn_80126080(lbl_801FF880, off, 0x3C0, 0, 0);
+    return 0;
+}
+
 void fn_800E7CE8(void) {
     M2C_UNK fn_800EA8C4();
     M2C_UNK fn_800EA968();
