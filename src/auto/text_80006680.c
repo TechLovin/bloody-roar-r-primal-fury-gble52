@@ -69,3 +69,7 @@ void fn_8006CB4C(void) {
 
 }
 
+void fn_8006CB50(void) {
+
+}
+
