@@ -37,6 +37,10 @@ s32 EXI2_Poll(void) {
     return 0;
 }
 
+s32 EXI2_ReadN(void) {
+    return 0;
+}
+
 void EXI2_Reserve(void) {
 
 }
