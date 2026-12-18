@@ -1559,11 +1559,12 @@ void *fn_8006C828(s32 arg0, s32 arg1, s32 arg2) {
 }
 
 void fn_8006CA4C(Obj6C *o, s32 a, s32 b, s32 c) {
+    void *u;
     o->f4 = a + 1;
     o->f8 = b;
     o->fC = c;
     o->f0 = o->f8 + ((u32)(o->f4 * 0x60) >> 2) + o->fC * (o->f4 - 1);
-    o->f10 = (void *)fn_80007870(lbl_801A8760, o->f0 << 2, (void *)b);
+    o->f10 = (void *)fn_80007870(lbl_801A8760, o->f0 << 2, u);
     o->f14 = (char *)o->f10 + ((o->f4 * 0x60) & ~3);
     o->f18 = o->f14 + o->f8 * 4;
     memset(o->f10, 0, (o->f4 * 0x60) & ~3);
@@ -2839,10 +2840,7 @@ void fn_800C9E48(void) {
 extern void fn_80103930(s32, f32, f32, f32, f32, f32, f32);
 extern void fn_801039CC(s32, f32, f32, f32, f32);
 extern void fn_80103A9C(s32, f32, f32, f32, f32, f32, f32);
-extern void fn_8014428C(void *, void *);
-extern void fn_800CA2C0(void *, void *);
-extern void fn_8011D914(void *, void *, void *, void *, void *, void *, f32, f32, f32);
-extern void fn_800CA234(void *, void *, s32);
+
 s32 fn_800CA174(char *p, s32 arg1) {
     s32 r;
     switch (*(u8 *)(p + 0x50)) {
