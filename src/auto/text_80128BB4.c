@@ -2,7 +2,14 @@
 // split_file divides it into the game's real files (file_status shows its range).
 #include "common.h"
 
-extern char lbl_801E3F30[];
+typedef struct {
+    char pad0[0x4E00];
+    char unk_4E00[0xA620 - 0x4E00];
+    char unk_A620[4];
+    s16 unk_A624;
+} Unk3F30;
+extern Unk3F30 lbl_801E3F30;
+#define lbl_801E3F30 (&lbl_801E3F30)
 extern u16 lbl_801FFD0E;
 extern u16 *lbl_801FFD48;
 extern s32 fn_80128BA4(void *, void *);
