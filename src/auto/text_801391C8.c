@@ -1,6 +1,9 @@
 /* Functions from 0x801391C8 to 0x8017882C, found by decomp-toolkit. */
 #include "common.h"
 
+extern s32 fn_8013C4D4(void);
+extern s32 fn_8013C558(void);
+extern void *memcpy(void *, const void *, u32);
 extern u8 lbl_801A7218[];
 extern u8 lbl_801FF32C;
 extern f32 lbl_80201DD0;
@@ -2531,12 +2534,13 @@ void fn_80149CB0(char *arg0) {
 }
 
 void fn_8014BE9C(Nd *o) {
-    Nd *c;
+    u32 t;
     u32 f;
     while (o != NULL) {
+        Nd *c;
         u32 m = 0x8FFFFFFF;
         for (c = o->child; c != NULL; c = c->next) {
-            u32 t = c->flags;
+            t = c->flags;
             m |= (t | (t << 10)) & 0x70000000;
         }
         f = o->flags;
@@ -4718,12 +4722,11 @@ void fn_801738C0(u8 *base, s32 idx, u8 *dst) {
     u16 w = *(u16 *)(e + 0x28);
     u16 h = *(u16 *)(e + 8);
     s32 step = w * 4;
-    s32 v = *(s32 *)(e + 4);
     s32 i;
     buf[0] = idx;
-    buf[1] = v;
-    buf[2] = v;
-    buf[3] = v + *(u16 *)(e + 0xC) * 2;
+    buf[1] = *pp;
+    buf[2] = *pp;
+    buf[3] = *pp + *(u16 *)(e + 0xC) * 2;
     fn_80173784(base, dst, w, buf, h);
     dst += step;
     buf[1] = *pp;
