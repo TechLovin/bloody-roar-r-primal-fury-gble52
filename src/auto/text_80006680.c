@@ -3439,18 +3439,20 @@ void fn_80022F58(s32 arg0) {
     void fn_800083A0(void);
     void fn_80024D64(s32);
     extern u8 fn_80024D94[];
+    s32 *h;
     switch (arg0) {
     case 0:
-        *fn_80007F88(2, fn_80024D94, 8) = 0;
+        h = fn_80007F88(2, fn_80024D94, 8);
+        *h = 0;
         fn_800083A0();
-        return;
+        break;
     case 1:
         lbl_801AAFF8.f10 = 0;
-        return;
+        break;
     case 2:
         fn_80024D64(0);
         lbl_801AAFF8.f10 = 0;
-        return;
+        break;
     }
 }
 
