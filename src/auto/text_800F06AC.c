@@ -194,6 +194,18 @@ void fn_8011E094();
 void fn_8011DC3C(void *, void *);
 s32 fn_8010060C();
 s32 fn_80100818(s32);
+typedef struct Slot801D1120 {
+    u8 unk0;
+    u8 unk1;
+    u8 unk2;
+    u8 pad3;
+    s32 pad4;
+    s32 pad8;
+    s32 unkC;
+    s32 unk10;
+    s32 unk14;
+} Slot801D1120;
+extern Slot801D1120 lbl_801D1120[];
 typedef struct Node { struct Node *next; int unk4; int unk8; } Node;
 typedef struct DvdCtx { u8 pad0[0x30]; s32 unk30; u32 unk34; void (*unk38)(void); } DvdCtx;
 typedef struct DvdEnt { u32 flags; s32 unk4; s32 unk8; } DvdEnt;
@@ -3491,16 +3503,16 @@ s32 fn_80104900(u32 arg0, s32 arg1) {
     extern u8 lbl_801D0CB0[];
     extern void fn_800F6D70(s32 *, u32);
     extern void fn_801040B8(void);
-    extern void fn_800F6FCC(void *, s32, s32, void *);
-    u32 *p = (u32 *)0xCC006000;
+    extern void fn_800F6FCC(void *, u32, u32, s32, void *);
     s32 t;
+    u32 x;
     lbl_801FFA68 = arg1;
     lbl_801FFA60 = 0;
-    p[2] = arg0 | 0xE2000000;
-    p[7] = 1;
+    *(u32 *)0xCC006008 = arg0 | 0xE2000000;
+    *(u32 *)0xCC00601C = 1;
     t = (*(u32 *)0x800000F8 >> 2) * 10;
     fn_800F6D70((s32 *)lbl_801D0CB0, 0x80000000);
-    fn_800F6FCC(lbl_801D0CB0, 0, t, fn_801040B8);
+    fn_800F6FCC(lbl_801D0CB0, x, 0, t, fn_801040B8);
     return 1;
 }
 
@@ -5329,13 +5341,13 @@ void fn_8011C7E4(s32 arg0, u8 *arg1) {
 }
 
 void fn_8011CA70(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4) {
-    u8 *g = (u8 *)gx;
-    u32 *a = (u32 *)(g + (arg0 * 8) + 0x1B0);
-    u32 *b = (u32 *)(g + ((arg0 * 2 + 1) * 4) + 0x1B0);
+    u32 *a = (u32 *)((u8 *)gx + (arg0 * 8) + 0x1B0);
+    u32 *b;
     *a = (*a & 0xFFFFFFFC) | arg1;
     *a = (*a & 0xFFFFFFF3) | (arg2 * 4);
     *(u8 *)0xCC008000 = 0x61;
     *(u32 *)0xCC008000 = *a;
+    b = (u32 *)((u8 *)gx + ((arg0 * 2 + 1) * 4) + 0x1B0);
     *b = (*b & 0xFFFFFFFC) | arg3;
     *b = (*b & 0xFFFFFFF3) | (arg4 * 4);
     *(u8 *)0xCC008000 = 0x61;
@@ -5383,6 +5395,7 @@ void fn_8011D704(void) {
 }
 
 void fn_8011DA88(f32 *arg0, s32 arg1) {
+    u8 *g;
     M2C_FIELD(gx, s32 *, 0x420) = arg1;
     M2C_FIELD(gx, f32 *, 0x424) = arg0[0];
     M2C_FIELD(gx, f32 *, 0x42C) = arg0[5];
@@ -5397,18 +5410,19 @@ void fn_8011DA88(f32 *arg0, s32 arg1) {
     }
     GXWGFifo.u8 = 0x10;
     GXWGFifo.u32 = 0x61020;
-    *(volatile f32 *)0xCC008000 = M2C_FIELD(gx, f32 *, 0x424);
-    *(volatile f32 *)0xCC008000 = M2C_FIELD(gx, f32 *, 0x428);
-    *(volatile f32 *)0xCC008000 = M2C_FIELD(gx, f32 *, 0x42C);
-    *(volatile f32 *)0xCC008000 = M2C_FIELD(gx, f32 *, 0x430);
-    *(volatile f32 *)0xCC008000 = M2C_FIELD(gx, f32 *, 0x434);
-    *(volatile f32 *)0xCC008000 = M2C_FIELD(gx, f32 *, 0x438);
-    GXWGFifo.u32 = M2C_FIELD(gx, u32 *, 0x420);
-    *(u16 *)((u8 *)gx + 2) = 1;
+    g = gx;
+    *(volatile f32 *)0xCC008000 = *(f32 *)(g + 0x424);
+    *(volatile f32 *)0xCC008000 = *(f32 *)(g + 0x428);
+    *(volatile f32 *)0xCC008000 = *(f32 *)(g + 0x42C);
+    *(volatile f32 *)0xCC008000 = *(f32 *)(g + 0x430);
+    *(volatile f32 *)0xCC008000 = *(f32 *)(g + 0x434);
+    *(volatile f32 *)0xCC008000 = *(f32 *)(g + 0x438);
+    GXWGFifo.u32 = *(u32 *)(g + 0x420);
+    *(u16 *)(g + 2) = 1;
 }
 
 void fn_8011DB5C(f32 *arg0) {
-    arg0[0] = M2C_FIELD(gx, u32 *, 0x420);
+    arg0[0] = (f32)M2C_FIELD(gx, u32 *, 0x420);
     arg0[1] = M2C_FIELD(gx, f32 *, 0x424);
     arg0[2] = M2C_FIELD(gx, f32 *, 0x428);
     arg0[3] = M2C_FIELD(gx, f32 *, 0x42C);
@@ -5436,9 +5450,8 @@ void fn_8011DC9C(void *p, s32 arg1) {
 void fn_8011E094();
 void fn_8011DCDC(u32 arg0) {
     u32 *p = (u32 *)((u8 *)gx + 0x80);
-    u32 v = *p;
-    *p = (v & ~0x3F) | arg0;
-    fn_8011E094(0, (u8 *)gx + 0x80);
+    *p = (*p & ~0x3F) | arg0;
+    fn_8011E094(0, p);
 }
 
 void fn_8011DD18(void *p, u32 arg1, s32 arg2) {
