@@ -153,6 +153,10 @@ s32 fn_80118338(void) {
     return lbl_801FFC60;
 }
 
+s32 fn_8011B3A4(void *arg0) {
+    return M2C_FIELD(arg0, s32 *, 0x14);
+}
+
 void fn_8011D704(void) {
 
 }
