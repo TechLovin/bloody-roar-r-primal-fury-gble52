@@ -89,3 +89,7 @@ void fn_800AFCDC(void) {
 
 }
 
+void fn_800B1104(void) {
+
+}
+
