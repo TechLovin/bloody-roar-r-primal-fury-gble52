@@ -1840,6 +1840,28 @@ s32 fn_800FA78C(MsgQ *mq, void *msg, s32 flags) {
     return 1;
 }
 
+s32 fn_800FA854(MsgQ *mq, void **msg, s32 flags) {
+    s32 block;
+    s32 en;
+    en = OSDisableInterrupts();
+    block = flags & 1;
+    while (mq->usedCount == 0) {
+        if (block == 0) {
+            OSRestoreInterrupts(en);
+            return 0;
+        }
+        fn_800FD2CC(mq->queue);
+    }
+    if (msg != 0) {
+        *msg = mq->msgArray[mq->firstIndex];
+    }
+    mq->firstIndex = (mq->firstIndex + 1) % mq->msgCount;
+    mq->usedCount--;
+    fn_800FD3B8(mq);
+    OSRestoreInterrupts(en);
+    return 1;
+}
+
 #pragma peephole on
 s32 fn_800FA930(void) {
     return *(s32 *)0x80000028;
@@ -2213,27 +2235,28 @@ s32 fn_800FECBC(s32 chan) {
 }
 
 s32 EXILock(s32 chan, u32 dev, u32 cb) {
-    u32 *ecb = (u32 *)(Ecb_801D0840 + chan * 0x40);
+    s32 *ecb = (s32 *)(Ecb_801D0840 + chan * 0x40);
     s32 enabled = OSDisableInterrupts();
-    s32 i;
+    s32 i, n;
     if (ecb[3] & 0x10) {
         if (cb != 0) {
-            for (i = 0; i < (s32)ecb[9]; i++) {
-                if (dev == ecb[10 + i * 2]) {
+            n = ecb[9];
+            for (i = 0; i < n; i++) {
+                if ((u32)ecb[10 + i * 2] == dev) {
                     OSRestoreInterrupts(enabled);
                     return 0;
                 }
             }
-            ecb[10 + ecb[9] * 2 + 1] = cb;
+            ecb[10 + n * 2 + 1] = cb;
             ecb[10 + ecb[9] * 2] = dev;
             ecb[9]++;
         }
         OSRestoreInterrupts(enabled);
         return 0;
     }
-    ecb[3] = ecb[3] | 0x10;
+    ecb[3] |= 0x10;
     ecb[6] = dev;
-    fn_800FE160(chan, ecb);
+    fn_800FE160(chan, (u32 *)ecb);
     OSRestoreInterrupts(enabled);
     return 1;
 }
@@ -2597,15 +2620,44 @@ f32 fn_80103BDC(void *arg0) {
     return M2C_ERROR(/* unknown instruction: ps_sum0 $f1, $f1, $f0, $f0 */);
 }
 
-f32 fn_80103BF4(Vec3_ *v) {
-    f32 s = v->x * v->x + v->y * v->y + v->z * v->z;
-    f32 r = __frsqrte(s);
-    r = r * 0.5f * (3.0f - r * r * s);
-    return s * (r >= 0.0f ? r : s);
+f32 fn_80103BF4(void *arg0) {
+    extern f32 lbl_802017F0;
+    extern f32 lbl_802017F4;
+    f32 temp_f0;
+    f32 temp_f0_2;
+    f32 temp_f1;
+
+    M2C_ERROR(/* unknown instruction: ps_mul $f0, $f0, $f0 */);
+    M2C_ERROR(/* unknown instruction: ps_madd $f1, $f1, $f1, $f0 */);
+    temp_f1 = M2C_ERROR(/* unknown instruction: ps_sum0 $f1, $f1, $f0, $f0 */);
+    temp_f0_2 = __frsqrte(temp_f1);
+    temp_f0 = -((temp_f0_2 * temp_f0_2 * temp_f1) - lbl_802017F4) * (temp_f0_2 * lbl_802017F0);
+    return temp_f1 * ((temp_f0 >= 0.0f) ? temp_f0 : temp_f1);
 }
 
 f32 fn_80103C30(Vec3_ *a, Vec3_ *b) {
     return a->x * b->x + a->y * b->y + a->z * b->z;
+}
+
+void fn_80104A28(void) {
+    extern s32 lbl_801FFA70;
+    extern u32 lbl_801FFA74;
+    extern s32 lbl_801FFA78;
+    u64 start;
+    u64 now;
+    u32 wait;
+    u32 reg;
+    *(u32 *)0xCC006004 = 2;
+    reg = *(u32 *)0xCC003024;
+    *(u32 *)0xCC003024 = (reg & ~4) | 1;
+    start = __OSGetSystemTime();
+    wait = (*(u32 *)0x800000F8 / 4 / 125000) * 12 / 8;
+    while ((s64)(__OSGetSystemTime() - start) < (s64)wait) {}
+    *(u32 *)0xCC003024 = reg | 5;
+    lbl_801FFA78 = 1;
+    now = __OSGetSystemTime();
+    lbl_801FFA74 = (u32)now;
+    lbl_801FFA70 = now >> 32;
 }
 
 s32 fn_80104AE4(void) {
@@ -2614,6 +2666,37 @@ s32 fn_80104AE4(void) {
     lbl_801FFA60 = 1;
     lbl_801FFA80 = 1;
     return 1;
+}
+
+s32 fn_80104AF8(void) {
+    extern s32 lbl_801FFA68;
+    s32 old;
+    s32 *p = (s32 *)0xCC006000;
+    p[1] = 0;
+    old = lbl_801FFA68;
+    lbl_801FFA68 = 0;
+    return old;
+}
+
+void fn_80104B10(s32 a, s32 b) {
+    extern s32 lbl_801FFA84;
+    extern s32 lbl_801FFA88;
+    s32 en = OSDisableInterrupts();
+    lbl_801FFA84 = a;
+    lbl_801FFA88 = b;
+    OSRestoreInterrupts(en);
+}
+
+void fn_80104B54(void) {
+    extern u32 lbl_801FFAA8;
+    extern DvdEnt *lbl_801FFAB0;
+    extern s32 lbl_801FFAB4;
+    lbl_801FFAA8 = 0x80000000;
+    lbl_801FFAAC = *(DvdEnt **)0x80000038;
+    if (lbl_801FFAAC != NULL) {
+        lbl_801FFAB4 = lbl_801FFAAC->unk8;
+        lbl_801FFAB0 = lbl_801FFAAC + lbl_801FFAB4;
+    }
 }
 
 s32 fn_80105294(u8 *a, u32 b) {
@@ -3480,11 +3563,10 @@ s32 fn_8011B850(s32 arg0) {
 }
 
 void fn_8011B864(s32 a, s32 b) {
-    u32 v;
+    u32 v = M2C_FIELD(gx, u32 *, 0x45C + a * 4);
     u32 w;
     u32 *p;
     p = (u32 *)((u8 *)gx + b * 4);
-    v = M2C_FIELD(gx, u32 *, 0x45C + a * 4);
     p[0xB8 / 4] = (p[0xB8 / 4] & 0xFFFF0000 & ~0x3FF) | (v & 0x3FF);
     p = (u32 *)((u8 *)gx + b * 4);
     p[0xD8 / 4] = (p[0xD8 / 4] & 0xFFFF0000 & ~0x3FF) | ((v >> 10) & 0x3FF);
