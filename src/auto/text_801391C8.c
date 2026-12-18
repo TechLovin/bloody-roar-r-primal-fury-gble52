@@ -914,6 +914,12 @@ void fn_801450B4(void *arg0, f32 farg0, f32 farg1, f32 farg2, f32 farg3) {
     }
 }
 
+void fn_801450D8(void *arg0, s32 arg1) {
+    if (arg0 != NULL) {
+        M2C_FIELD(arg0, s32 *, 8) |= arg1;
+    }
+}
+
 void fn_801450F0(void *arg0, s32 arg1) {
     if (arg0 != NULL) {
         M2C_FIELD(arg0, s32 *, 8) &= ~arg1;
@@ -1412,6 +1418,15 @@ s32 fn_80153F94(void) {
         n = *(char **)(n + 0x28);
     }
     return sum;
+}
+
+void fn_80154378(void *a0, s32 a1) {
+    PoolNode *arg0 = a0;
+    PoolNode *arg1 = (PoolNode *)a1;
+    arg1->unk4 = arg0->unk4;
+    arg0->unk4 = arg1;
+    arg0->unkC = arg0->unkC + 1;
+    arg0->unk8 = arg0->unk8 - 1;
 }
 
 void fn_80154480(void) {
