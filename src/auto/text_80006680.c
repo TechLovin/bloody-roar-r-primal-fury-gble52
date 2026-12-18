@@ -952,7 +952,7 @@ int fn_800086DC(int arg0, int arg1) {
 
 void fn_8000878C(void) {
     void fn_800077F8(void *, u32);
-    if (lbl_801A8958.e != 0) {
+    if ((u32) lbl_801A8958.e != 0) {
         fn_800077F8(lbl_801A8760, lbl_801A8958.e);
     }
     lbl_801A8958.e = 0;
