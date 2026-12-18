@@ -3463,6 +3463,14 @@ void fn_80155E84(N155 **tab, unsigned key, int val) {
     *slot = n;
 }
 
+void fn_801546C0(void *, f32);
+void fn_801560B8(void *arg0, f32 farg0) {
+    if (arg0 != NULL) {
+        fn_8013F570(M2C_FIELD(arg0, void **, 0x18), farg0);
+        fn_801546C0(M2C_FIELD(arg0, void **, 0x1C), farg0);
+    }
+}
+
 void fn_801562C0(void *arg0) {
     M2C_UNK fn_801545D4(s32);
     if (arg0 != NULL) {
