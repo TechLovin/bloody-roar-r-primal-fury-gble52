@@ -3780,8 +3780,8 @@ void fn_801059DC(u32 arg0) {
         return;
     }
     temp_r31 = lbl_801FFAC8;
-    lbl_801FFAC8 = lbl_801D0DA0;
     lbl_801FFAE0 = 1;
+    lbl_801FFAC8 = lbl_801D0DA0;
     if (M2C_FIELD(temp_r31, void (**)(s32, void *), 0x28) != NULL) {
         M2C_FIELD(temp_r31, void (**)(s32, void *), 0x28)(-1, temp_r31);
     }
@@ -4731,10 +4731,11 @@ s32 fn_80113328(s32 arg0, s32 arg1) {
     Slot801D1120 *s = lbl_801D1120;
     s32 ret = 0;
     if (fn_80114A70(arg0, arg1, fn_801132A4) != 0) {
-        s[arg0].unk14 = 0;
+        Slot801D1120 *p = s + arg0;
+        p->unk14 = 0;
         ret = 1;
-        s[arg0].unk10 = 0;
-        s[arg0].unkC = 0;
+        p->unk10 = 0;
+        p->unkC = 0;
     }
     return ret;
 }
@@ -5608,9 +5609,9 @@ void fn_8011D5F8(u32 arg0, u32 arg1) {
 }
 
 void fn_8011D64C(u8 arg0, u8 arg1) {
-    u32 v = (arg1 & ~2) | (arg0 << 1);
+    u32 v = ((arg1 & ~2) | (arg0 << 1)) & 0xFFFFFF;
     GXWGFifo.u8 = 0x61;
-    GXWGFifo.u32 = (v & 0xFFFFFF) | 0x44000000;
+    GXWGFifo.u32 = v | 0x44000000;
     *(u16 *)((u8 *)gx + 2) = 0;
 }
 
@@ -5627,6 +5628,39 @@ void fn_8011D684(u8 arg0, u8 arg1) {
 
 void fn_8011D704(void) {
 
+}
+
+s32 fn_8011D7D0(void) {
+    extern void *gx;
+    extern void *__piReg;
+    extern char lbl_801D38B8[];
+    extern s32 lbl_801FFC98;
+    extern void fn_801195DC();
+    extern void fn_801180E8();
+    extern void GXSetCPUFifo();
+    extern s32 OSDisableInterrupts();
+    extern void *memcpy(void *, const void *, u32);
+    u32 pi;
+    s32 en;
+    s32 save;
+    if (*(u32 *)((u8 *)gx + 0x4F4) != 0) {
+        fn_801195DC();
+    }
+    pi = (*(u32 *)((u8 *)__piReg + 0x14) >> 26) & 1;
+    fn_801180E8(lbl_801D38B8);
+    GXSetCPUFifo(lbl_801FFC98);
+    if (*(u8 *)((u8 *)gx + 0x4F1) != 0) {
+        en = OSDisableInterrupts();
+        save = *(s32 *)((u8 *)gx + 8);
+        memcpy(gx, lbl_801D38B8 + 0x24, 0x4F8);
+        *(s32 *)((u8 *)gx + 8) = save;
+        OSRestoreInterrupts(en);
+    }
+    *(u8 *)((u8 *)gx + 0x4F0) = 0;
+    if (pi == 0) {
+        return *(s32 *)(lbl_801D38B8 + 0x1C);
+    }
+    return 0;
 }
 
 void fn_8011D8A4(u32 arg0, u32 arg1) {
