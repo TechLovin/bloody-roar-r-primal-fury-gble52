@@ -218,6 +218,11 @@ void fn_800A5C18(void) {
 
 }
 
+void fn_800A6218(void) {
+    extern s32 lbl_801FF704;
+    lbl_801FF704 = 0;
+}
+
 void fn_800AFCDC(void) {
 
 }
