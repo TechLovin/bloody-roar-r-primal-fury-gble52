@@ -4880,12 +4880,8 @@ void fn_800B71E0(void *arg0, s32 arg1, s32 arg2) {
     p[0] |= arg2;
 }
 
-void fn_800B083C(f32 *v);
-void fn_800B0850(f32 *v);
-void fn_800B0868(f32 *v);
-void fn_800B7170(s32 *arg0);
-void fn_800B71F8(char *arg0, s32 arg1, s32 arg2) {
-    s32 *p = (s32 *)(*(char **)(arg0 + 0x100) + (arg1 << 7));
+void fn_800B71F8(void *arg0, s32 arg1, s32 arg2) {
+    s32 *p = (s32 *)(*(char **)((char *)arg0 + 0x100) + (arg1 << 7));
     p[0] &= ~arg2;
 }
 
