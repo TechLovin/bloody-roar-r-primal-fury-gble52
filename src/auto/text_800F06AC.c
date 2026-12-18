@@ -662,13 +662,53 @@ s32 fn_800F4958(void) {
 }
 
 s32 fn_800F49DC(void) {
+    s32 ret = 0;
     lbl_8019E6AC.active = 1;
     fn_800F491C(1);
     if (lbl_8019E6AC.mode == 0 || lbl_8019E6AC.mode == 0x10) {
         lbl_8019E6AC.count--;
     }
-    fn_800F4C8C(0);
-    return 0;
+    fn_800F4C8C(ret);
+    return ret;
+}
+
+s32 fn_800F4A4C(void) {
+    void fn_800F491C(s32);
+    s32 fn_800F4958();
+    void fn_800F49DC();
+    if (lbl_8019E6AC.active != 0) {
+        fn_800F491C(0);
+        if (fn_800F4958() != 0) {
+            lbl_8019E6AC.active = 0;
+        } else {
+            fn_800F49DC();
+        }
+    }
+    return lbl_8019E6AC.active;
+}
+
+s32 fn_800F4AB4(s32 arg0, s32 arg1) {
+    s32 fn_800F49DC(void *);
+    if (arg1 != 0) {
+        return 0x703;
+    }
+    lbl_8019E6AC.mode = 0;
+    lbl_8019E6AC.count = arg0;
+    return fn_800F49DC(&lbl_8019E6AC);
+}
+
+s32 fn_800F4AF8(u32 arg0, u32 arg1, s32 arg2) {
+    if (arg2 != 0) {
+        return 0x703;
+    }
+    lbl_8019E6AC.mode = 1;
+    lbl_8019E6AC.lo = arg0;
+    lbl_8019E6AC.hi = arg1;
+    return fn_800F49DC();
+}
+
+u32 fn_800F4B40(void) {
+    return gTRKCPUState[0x80 / 4];
 }
 
 #pragma peephole reset
