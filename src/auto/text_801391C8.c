@@ -4467,7 +4467,7 @@ s32 fn_8015CBAC(u8 *a, s32 idx, u8 *c) {
         return 0;
     }
     p = c + 8;
-    for (i = 4; i < 8; i++, p += 2) {
+    for (i = 4; i < 8; p += 2, i++) {
         if (p[0xD] == 0) {
             c[i * 2 + 0xD] = 1;
             t[0xE] = i;
@@ -4675,8 +4675,8 @@ void fn_80162B3C(N8016 *arg0, s32 arg1, u8 arg2) {
     extern void fn_80162874(void *, s32);
     extern u8 lbl_801FFFC8;
     extern u8 *lbl_801FFFE0;
-    s32 off;
     N8016 *n;
+    s32 off;
     u8 lvl = (&lbl_801FFFC8)[1];
     arg0->x1C = arg1;
     arg0->b3 = lvl + 1;
