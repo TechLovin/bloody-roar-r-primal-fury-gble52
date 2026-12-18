@@ -371,6 +371,19 @@ void fn_800B1104(void) {
 
 }
 
+void fn_800B116C(void) {
+    extern s32 lbl_801FF758;
+    extern s32 lbl_801FF75C;
+    extern s32 lbl_801FF760;
+    extern s32 lbl_801FF764;
+    extern s32 lbl_801FF768;
+    lbl_801FF760 = 0;
+    lbl_801FF75C = 0;
+    lbl_801FF758 = 0;
+    lbl_801FF764 = 0;
+    lbl_801FF768 = 0;
+}
+
 void fn_800B1ACC(s16 arg0) {
     extern void *lbl_801FF76C;
     if ((void *) lbl_801FF76C != NULL) {
