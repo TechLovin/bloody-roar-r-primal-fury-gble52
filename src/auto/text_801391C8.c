@@ -1107,12 +1107,8 @@ void fn_8013DC68(void) {
     u32 i = 0;
     do {
         if (p->flag != 0) {
-            s32 r = fn_8013DC68_map(i);
-            s32 a = p->a;
-            s32 b = p->b;
-            q->a = a;
-            q->b = b;
-            fn_8011C858(r, q);
+            Pair8 v = *(Pair8 *)p;
+            fn_8011C858(fn_8013DC68_map(i), q);
             p->flag = 0;
         }
         i++;
@@ -2887,8 +2883,8 @@ void fn_8014A404(void *arg0, f32 farg0) {
 
 void fn_8014A47C(void *arg0) {
     char *p = arg0;
-    char *prev;
     char *cur;
+    char *prev;
     if (p != NULL) {
         if (*(char **)(p + 0x14) == NULL) {
             return;
@@ -4045,11 +4041,12 @@ void fn_8015463C(void **arg0, u32 arg1, f32 farg0) {
 void fn_801546C0(void *arg0, f32 farg0) {
     extern void fn_8013F570(void *, f32);
     N801546C0 *p = arg0;
-    if (arg0 != NULL) {
-        for (; p != NULL; p = p->next) {
-            if (p != NULL && p->unk18 != NULL) {
-                fn_8013F570(p->unk18, farg0);
-            }
+    if (arg0 == NULL) {
+        return;
+    }
+    for (; p != NULL; p = p->next) {
+        if (p != NULL && p->unk18 != NULL) {
+            fn_8013F570(p->unk18, farg0);
         }
     }
 }
@@ -5908,17 +5905,17 @@ void fn_80161EA0(Nd161 *n) {
 }
 
 void *fn_80161F10(s32 arg0, s32 arg1, u8 arg2) {
-    extern char lbl_801A7C30[];
+    extern u8 lbl_801A7C30;
     extern char lbl_801FC30C[];
-    extern char lbl_801FF3C8[];
+    extern u8 lbl_801FF3C8;
     extern u8 lbl_801FFFC8;
     extern void fn_80161C7C(void *, int);
     Obj161F10 *p = (Obj161F10 *)fn_80154220(lbl_801FC30C);
     if (p == NULL) {
-        fn_801615F4(lbl_801A7C30, 0x1F, lbl_801FF3C8);
+        fn_801615F4(&lbl_801A7C30, 0x1F, &lbl_801FF3C8);
     }
     if (arg2 > (&lbl_801FFFC8)[2]) {
-        fn_801615F4(lbl_801A7C30, 0xD8, lbl_801A7C30 + 0xC);
+        fn_801615F4(&lbl_801A7C30, 0xD8, &lbl_801A7C30 + 0xC);
     }
     p->unkC = arg2;
     p->b = 0;
