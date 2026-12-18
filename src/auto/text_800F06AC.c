@@ -265,6 +265,15 @@ s32 fn_8011B3A4(void *arg0) {
     return M2C_FIELD(arg0, s32 *, 0x14);
 }
 
+s32 fn_8011B83C(s32 arg0) {
+    extern void *gx;
+    s32 temp_r0;
+
+    temp_r0 = M2C_FIELD(gx, s32 *, 0x410);
+    M2C_FIELD(gx, s32 *, 0x410) = arg0;
+    return temp_r0;
+}
+
 void fn_8011D704(void) {
 
 }
