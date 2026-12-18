@@ -4823,7 +4823,7 @@ s32 fn_8010810C(void *arg0) {
 
 void fn_80108288(u32 arg0) {
     extern u8 fn_8010816C(s32);
-    s8 var_r31;
+    u8 var_r31;
     u32 temp_r0;
     u32 var_r31_2;
     u8 temp_r3;
@@ -4841,7 +4841,7 @@ void fn_80108288(u32 arg0) {
         }
         var_r31 = temp_r3 + (var_r31_2 * 0x1E);
     }
-    *(s8 *)((char *)fn_800FBCB4() + 0x24) = var_r31;
+    *(u8 *)((char *)fn_800FBCB4() + 0x24) = var_r31;
     fn_800FC03C(1);
 }
 
