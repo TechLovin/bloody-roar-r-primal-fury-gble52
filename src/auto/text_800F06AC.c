@@ -1515,13 +1515,11 @@ u8 fn_800F6D10(void) {
 extern void DecrementerExceptionHandler(void);
 extern AlarmQueue_t AlarmQueue_801FF950;
 void OSInitAlarm(void) {
-    u32 handler = (u32)DecrementerExceptionHandler;
-    if (__OSGetExceptionHandler(8) == handler) {
-        return;
+    if ((void *)__OSGetExceptionHandler(8) != (void *)DecrementerExceptionHandler) {
+        AlarmQueue_801FF950.tail = 0;
+        AlarmQueue_801FF950.head = 0;
+        __OSSetExceptionHandler(8, (u32)DecrementerExceptionHandler);
     }
-    AlarmQueue_801FF950.tail = 0;
-    AlarmQueue_801FF950.head = 0;
-    __OSSetExceptionHandler(8, handler);
 }
 
 void fn_800F6D70(s32 *arg0) {
