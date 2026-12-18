@@ -5005,12 +5005,12 @@ void *fn_800B11CC(Node800B *arg0, u32 arg1, s32 arg2) {
         return arg0;
     }
     lbl_801FF758 += 1;
-    arg0 = (arg0 != NULL) ? arg0->child : NULL;
+    arg0 = (arg0 == NULL) ? NULL : arg0->child;
     if (arg0 != NULL) {
         lbl_801FF764 += 1;
         while (arg0 != NULL) {
             fn_800B11CC(arg0, arg1, arg2);
-            arg0 = (arg0 != NULL) ? arg0->next : NULL;
+            arg0 = (arg0 == NULL) ? NULL : arg0->next;
         }
         lbl_801FF764 -= 1;
     }
@@ -5020,8 +5020,9 @@ void *fn_800B11CC(Node800B *arg0, u32 arg1, s32 arg2) {
 s32 fn_800B1598(u8 arg0) {
     extern s32 *lbl_801FFFEC;
     s32 n = 0;
-    while (lbl_801FFFEC[arg0] != 0) {
-        fn_8016247C(lbl_801FFFEC[arg0]);
+    s32 v;
+    while ((v = lbl_801FFFEC[arg0]) != 0) {
+        fn_8016247C(v);
         n++;
     }
     return n;
@@ -5183,6 +5184,7 @@ void fn_800B71F8(void *arg0, s32 arg1, s32 arg2) {
     p[0] &= ~arg2;
 }
 
+#pragma inline_depth(0)
 #pragma auto_inline off
 void fn_800B7340(char *arg0, s32 arg1) {
     extern f32 lbl_802011F8;
@@ -5218,6 +5220,7 @@ void fn_800B7340(char *arg0, s32 arg1) {
     }
 }
 #pragma auto_inline on
+#pragma inline_depth(1000)
 void fn_800B78F8(f32 *arg0, f32 *arg1) {
     extern s32 fn_80006854(f32, f32);
     extern f32 lbl_802011F8;
