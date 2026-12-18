@@ -59,7 +59,6 @@ void TRKHandleRequestEvent(unsigned char *event) {
     fn_800F2078();
 }
 #pragma peephole reset
-#pragma scheduling reset
 
 void TRKNubMainLoop(void) {
     unsigned char event[12];
