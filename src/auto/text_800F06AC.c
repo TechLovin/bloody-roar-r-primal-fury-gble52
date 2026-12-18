@@ -574,6 +574,17 @@ void fn_80101E0C(void) {
     } while (old == lbl_801FFA08);
     OSRestoreInterrupts(en);
 }
+
+extern char lbl_801A0C10[];
+void OSDumpContext(void *);
+void PPCHalt(void);
+void fn_80102EC0(void) {
+    u32 ctx = *(u32 *)0xC0;
+    OSReport(lbl_801A0C10, ctx);
+    OSDumpContext((void *)(ctx + 0x80000000));
+    PPCHalt();
+}
+
 #pragma peephole reset
 s32 __DBIsExceptionMarked(u8 arg0) {
     extern void *__DBInterface;
@@ -1253,4 +1264,6 @@ void fn_8011E9B0(void) {
     extern void *__cpReg;
     M2C_FIELD(__cpReg, s16 *, 4) = 4;
 }
-
+extern char lbl_801A0C10[];
+void OSDumpContext(void *);
+void PPCHalt(void);
