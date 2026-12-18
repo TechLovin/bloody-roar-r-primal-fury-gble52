@@ -9201,11 +9201,3 @@ typedef struct ThreadQ2 {
     s32 c;
     s32 d;
 } ThreadQ2;
-typedef struct Slot {
-    char pad0[4];
-    s32 unk4;
-    char pad8[0x84];
-    char q[0x54];
-    char t[0x2C];
-    u32 unk10C;
-} Slot;
