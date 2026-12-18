@@ -906,10 +906,10 @@ s16 fn_8000ABE8(s32 a) {
 
 void fn_8000AD30(void) {
     extern char lbl_801A8760[];
-    extern void fn_800077F8(void *);
+    extern void fn_800077F8(void *, u32);
     u32 *p = (u32 *)((char *)lbl_801AA1F8 + 0xC);
     if (*p != 0) {
-        fn_800077F8(lbl_801A8760);
+        fn_800077F8(lbl_801A8760, *p);
     }
     *p = 0;
 }
