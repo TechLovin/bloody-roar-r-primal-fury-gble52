@@ -1000,15 +1000,12 @@ s32 fn_8007BD9C(s32 arg0, s32 arg1, s32 arg2) {
 }
 
 void fn_8008B190(void) {
-    extern void fn_8001A3C4(void *, s32);
-    extern void fn_800A5AC4(s32);
+    extern void *fn_8001A3C4(void *, s32);
+    extern void fn_800A5AC4(void *, s32);
     extern u8 lbl_80188450[];
-    fn_8001A3C4(lbl_80188450, 0x800);
-    fn_800A5AC4(0x6A);
-    fn_8001A3C4(lbl_80188450 + 0x10, 0x800);
-    fn_800A5AC4(0x6B);
-    fn_8001A3C4(lbl_80188450 + 0x20, 0x800);
-    fn_800A5AC4(0x69);
+    fn_800A5AC4(fn_8001A3C4(lbl_80188450, 0x800), 0x6A);
+    fn_800A5AC4(fn_8001A3C4(lbl_80188450 + 0x10, 0x800), 0x6B);
+    fn_800A5AC4(fn_8001A3C4(lbl_80188450 + 0x20, 0x800), 0x69);
     fn_8008B5F0();
     fn_8008C364();
     fn_8008B22C();
@@ -1074,8 +1071,8 @@ void fn_8008C11C(s32 arg0) {
 }
 
 void fn_8008C304(void) {
-    extern u32 **lbl_801FFFEC;
-    while (**(u32 **)&lbl_801FFFEC != 0) {
+    extern void **lbl_801FFFEC;
+    while (*lbl_801FFFEC != 0) {
         fn_8016247C();
     }
 }
@@ -1102,8 +1099,8 @@ void fn_8008C3C8(void) {
 }
 
 void fn_8008C608(void) {
-    extern u32 **lbl_801FFFEC;
-    while (*(u32 *)((u8 *)*(u32 **)&lbl_801FFFEC + 0xA0) != 0) {
+    extern struct { u8 pad[0xA0]; void *unkA0; } *lbl_801FFFEC;
+    while (lbl_801FFFEC->unkA0 != 0) {
         fn_8016247C();
     }
 }
