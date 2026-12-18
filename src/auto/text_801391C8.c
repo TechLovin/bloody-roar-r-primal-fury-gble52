@@ -1871,17 +1871,17 @@ void fn_801409F0(void *arg0, f32 farg0) {
     }
 }
 
-void fn_80140A70(s32 arg0, void *arg1) {
+void fn_80140A70(void *arg0, void *arg1) {
     extern void fn_80103B58(void *, void *, void *);
     extern void fn_80103B98(void *, void *);
-    extern void fn_8014206C(s32, void *);
-    extern void fn_80142134(s32, void *);
+    extern void fn_8014206C(void *, void *);
+    extern void fn_80142134(void *, void *);
     struct V12 { s32 a, b, c; };
     extern struct V12 lbl_8017B2D0;
     extern struct V12 lbl_8017B2DC;
     struct V12 v1 = lbl_8017B2D0;
     struct V12 v2 = lbl_8017B2DC;
-    if (arg0 != 0) {
+    if (arg0 != NULL) {
         fn_8014206C(arg0, &v1);
         fn_80142134(arg0, &v2);
         fn_80103B58(&v2, &v1, arg1);
