@@ -6017,7 +6017,7 @@ void fn_800A6734(void) {
         P->unkC = *(f32 *)&P->unk14;
         P->unk10 = *(f32 *)&P->unk18;
         P->unk1C = 0;
-        fn_800A6AD4(lbl_801FF710);
+        fn_800A6AD4();
     }
     #undef P
 }
