@@ -1486,6 +1486,7 @@ s32 fn_800F57D0(void) {
     return ((s32 (*)(void *))gDBCommTable[1])(gDBCommTable);
 }
 
+#pragma scheduling off
 void fn_800F5800(void) {
     ((void (*)(void *))gDBCommTable[2])(gDBCommTable);
 }
@@ -2872,6 +2873,38 @@ void fn_8010B7E8(u32 arg0) {
     volatile u16 *r = (volatile u16 *)0xCC005000;
     r[0] = arg0 >> 16;
     r[1] = arg0;
+}
+
+void fn_8010B7FC(void) {
+    extern char lbl_801A11F8[];
+    extern s32 lbl_801FFBD0;
+    extern s32 lbl_801FFBE0;
+    extern s32 lbl_801FFBE4;
+    extern s32 lbl_801FFBE8;
+    extern s32 lbl_801FFBEC;
+    s32 OSDisableInterrupts(void);
+    void OSRestoreInterrupts(s32);
+    void __OSSetInterruptHandler(s32, void *);
+    void __OSUnmaskInterrupts(u32);
+    extern void fn_8010B974(void);
+    void fn_8010B924(const char *fmt, ...);
+    s32 en;
+    volatile u16 *r = (volatile u16 *)0xCC005000;
+
+    fn_8010B924(lbl_801A11F8, lbl_801A11F8 + 0x20, lbl_801A11F8 + 0x2C);
+    if (lbl_801FFBD0 != 1) {
+        en = OSDisableInterrupts();
+        __OSSetInterruptHandler(7, fn_8010B974);
+        __OSUnmaskInterrupts(0x01000000);
+        r[5] = (r[5] & ~0xA8) | 0x800;
+        r[5] = r[5] & ~0xAC;
+        lbl_801FFBE0 = 0;
+        lbl_801FFBEC = 0;
+        lbl_801FFBE4 = 0;
+        lbl_801FFBE8 = 0;
+        lbl_801FFBD0 = 1;
+        OSRestoreInterrupts(en);
+    }
 }
 
 void *fn_8010B8B4(void *arg0) {
