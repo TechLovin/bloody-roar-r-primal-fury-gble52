@@ -179,6 +179,9 @@ extern s32 fn_800F382C(void *);
 extern void *fn_80003244(void *, void *, s32);
 extern s32 fn_800F21E4(s32, s32, s32);
 extern s32 fn_800F429C(u8 *);
+extern s32 fn_800F20FC(s32, s32, s32);
+extern s32 fn_800F2194(s32);
+extern u8 gTRKInterruptVectorTable[];
 
 typedef struct {
     u32 pad0, pad4;
@@ -485,6 +488,39 @@ s32 fn_800F2058(void) {
 
 void usr_put_initialize(void) {
 
+}
+
+void fn_800F246C(Buf800F *arg0) {
+    extern s32 fn_800F20FC(s32, s32, s32);
+    extern s32 fn_800F2194(s32);
+    u8 sp8[32];
+    s32 r;
+
+    if (arg0->size != 1) {
+        fn_800F21E4((s32)arg0, 0x80, 2);
+        return;
+    }
+    fn_800F20FC((s32)arg0, 0x80, 0);
+    r = fn_800F429C(sp8);
+    if (r == 0) {
+        r = fn_800F1870(arg0, sp8, 0x20);
+    }
+    if (r == 0) {
+        u32 n = arg0->pos;
+        if (n >= 0x880) {
+            r = 0x301;
+        } else {
+            arg0->pos = n + 1;
+            r = 0;
+            arg0->data[n] = 2;
+            arg0->size += 1;
+        }
+    }
+    if (r != 0) {
+        fn_800F21E4((s32)arg0, 0x80, 3);
+        return;
+    }
+    fn_800F2194((s32)arg0);
 }
 
 extern s32 fn_800F5594(void);
@@ -996,8 +1032,9 @@ u32 fn_800F5098(u32 arg0) {
 void fn_800F50E0(u32 arg0) {
     extern u8 gTRKInterruptVectorTable[];
     void fn_800F390C(u32, u32);
-    u32 t = fn_800F5098(arg0);
-    fn_80003244((void *)t, gTRKInterruptVectorTable + arg0, 0x100);
+    u32 t;
+    t = fn_800F5098(arg0);
+    fn_80003244((void *)t, (void *)((u32)gTRKInterruptVectorTable + arg0), 0x100);
     fn_800F390C(t, 0x100);
 }
 
