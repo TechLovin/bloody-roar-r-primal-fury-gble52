@@ -3605,8 +3605,9 @@ s32 fn_8008F5C0(s32 arg0) {
 }
 
 s32 fn_8008F5D4(s32 arg0) {
-    extern volatile s32 lbl_801FF614;
-    return lbl_801FF614 &= ~arg0;
+    extern s32 lbl_801FF614;
+    lbl_801FF614 &= ~arg0;
+    return lbl_801FF614;
 }
 
 void fn_8008FAB4(void) {
@@ -3964,9 +3965,8 @@ void fn_800B7198(s32 arg0) {
 }
 
 void fn_800B71A8(void *arg0, s32 arg1, s32 arg2) {
-    char *base = *(char **)((char *)arg0 + 0x100);
-    char *p = base + (arg1 << 7);
-    *(s32 *)(p + 4) |= arg2;
+    Chan80 *c = *(Chan80 **)((char *)arg0 + 0x100);
+    c[arg1].b |= arg2;
 }
 
 void fn_800B71C4(void *arg0, s32 arg1, s32 arg2) {
