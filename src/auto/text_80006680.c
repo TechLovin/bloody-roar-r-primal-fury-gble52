@@ -594,9 +594,9 @@ void fn_80011238(EObj *o) {
 
 void fn_800114F0(EOwner *p, s32 mode) {
     u8 sp[0x30];
-    s32 off;
-    ESlot *s;
     s32 i;
+    ESlot *s;
+    s32 off;
     EObj *o;
     fn_80102F84(sp);
     off = 0;
@@ -655,16 +655,9 @@ void fn_800115E8(EOwner *p) {
 }
 
 void fn_800116E4(EObj *o) {
-    s32 r;
+    s32 pad[2];
     if (o != NULL) {
-        if (o == NULL) {
-            fn_801615F4(&lbl_801FD918, 0x232, &lbl_801FD920);
-        }
-        r = 0;
-        if (!(o->f14 & 0x800000) && (o->f14 & 0x40)) {
-            r = 1;
-        }
-        if (r != 0) {
+        if (eobj_check(o)) {
             fn_8014D598(o);
         }
     }
