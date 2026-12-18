@@ -4378,7 +4378,7 @@ s32 fn_80090DE4(void) {
 
 void fn_80091058(s32 arg0) {
     extern char lbl_801AD380[];
-    extern s32 lbl_801FF650;
+    extern u32 lbl_801FF650;
     extern s32 lbl_801FF668;
     fn_8010A058(arg0 + lbl_801FF668);
     if (lbl_801FF650 != 0) {
