@@ -151,6 +151,14 @@ s32 fn_800FC5A4(void) {
     return *(s32 *)0x800000E4;
 }
 
+void __OSReschedule(void) {
+    M2C_UNK SelectThread(M2C_UNK);
+    extern s32 RunQueueHint_801FF9D4;
+    if ((s32) RunQueueHint_801FF9D4 != 0) {
+        SelectThread(0);
+    }
+}
+
 void __init_user(void) {
     M2C_UNK __init_cpp();
     __init_cpp();
