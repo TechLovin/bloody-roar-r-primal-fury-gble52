@@ -2871,20 +2871,17 @@ void fn_8013D240(s32);
 #pragma push
 #pragma inline_depth(0)
 void fn_8014F440(void) {
-    u8 spC[0x40];
-    s32 sp8;
+    u8 spC[0x48];
     s32 i;
-    s32 *p = &sp8;
+    s32 sp8;
     fn_8011A694(spC, lbl_80201C3C, lbl_80201C40, lbl_80201C40);
     fn_8011A6A4(spC, lbl_80201C3C, lbl_80201C40, lbl_80201C40);
     fn_8011A428(spC, lbl_80201C3C, lbl_80201C40, lbl_80201C40, lbl_80201C3C, lbl_80201C40, lbl_80201C40);
     sp8 = lbl_801FF1BC;
-    fn_8011A6C0(spC, p);
-    i = 0;
-    do {
+    fn_8011A6C0(spC, &sp8);
+    for (i = 0; i < 8; i++) {
         fn_8011A6E8(spC, fn_80141E6C(i));
-        i++;
-    } while (i < 8);
+    }
     fn_8013D240(-1);
 }
 #pragma pop
@@ -3503,9 +3500,10 @@ void fn_80155C3C(void *arg0, void *arg1) {
     extern M2C_UNK lbl_801FF27C;
     extern char lbl_801FB3A4[];
     extern void *fn_80154220(void *);
-    void **p;
     u32 *src;
+    void **p;
     void *list;
+    void *res;
     void *n;
     s32 pad[2];
     memset(arg0, 0, 0x10);
@@ -3516,9 +3514,11 @@ void fn_80155C3C(void *arg0, void *arg1) {
             *(u32 *)arg0 = 0;
         }
         src = *(u32 **)((char *)arg1 + 4);
-        list = NULL;
+        res = NULL;
         p = &list;
-        if (src != NULL) {
+        list = NULL;
+        if (src == NULL) {
+        } else {
             for (; src[1] != 0; src += 2) {
                 n = fn_80154220(lbl_801FB3A4);
                 if (n == NULL) {
@@ -3529,8 +3529,9 @@ void fn_80155C3C(void *arg0, void *arg1) {
                 ((u32 *)*p)[1] = src[0];
                 p = (void **)*p;
             }
+            res = list;
         }
-        *(void **)((char *)arg0 + 4) = list;
+        *(void **)((char *)arg0 + 4) = res;
         *(s32 *)((char *)arg0 + 8) = -1;
         *(u8 *)((char *)arg0 + 0xC) = 1;
     }
@@ -3934,6 +3935,17 @@ void *fn_80157C6C(void) {
     fn_80145030(*(void **)(p + 4), lbl_80201DB8, lbl_80201DBC, lbl_80201DB8, lbl_80201DBC);
     fn_80144F5C(*(void **)(p + 4), 0, 0x100, 0, 0x100);
     return p;
+}
+
+void fn_80157E7C(void *arg0) {
+    extern char lbl_801FF318;
+    u8 *t;
+    if (arg0 == NULL) {
+        fn_801615F4(lbl_801A7218, 0xF5, &lbl_801FF318);
+    }
+    t = *(u8 **)(*(u8 **)((u8 *)arg0 + 8) + 0x58);
+    fn_80119A54(0, 0, *(u16 *)(t + 4), *(u16 *)(t + 6));
+    fn_80119B58(*(u16 *)(t + 4), *(u16 *)(t + 6), 0x20, 0);
 }
 
 extern u8 lbl_801A7218[];
