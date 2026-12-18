@@ -919,8 +919,7 @@ s32 fn_80143690(void *arg0) {
 M2C_UNK fn_80102FB0(s32, s32);
 M2C_UNK fn_80144324();
 void fn_8014428C(s32 arg0, s32 arg1) {
-    fn_80144324();
-    fn_80102FB0(arg0, arg1);
+    fn_80102FB0(fn_80144324(arg0), arg1);
 }
 
 void *fn_80153BEC(void);
