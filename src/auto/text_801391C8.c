@@ -1055,6 +1055,16 @@ void fn_80153EAC(s32 arg0, s32 arg1) {
     lbl_801A6D48[2] = arg0;
 }
 
+void fn_80153EC8(s32 *arg0, s32 *arg1) {
+    extern s32 lbl_801A6D48[];
+    if (arg0 != NULL) {
+        *arg0 = lbl_801A6D48[2];
+    }
+    if (arg1 != NULL) {
+        *arg1 = lbl_801A6D48[0];
+    }
+}
+
 void *fn_801544C4(void) {
     extern char lbl_801FB378[];
     return lbl_801FB378;
