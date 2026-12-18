@@ -42,9 +42,9 @@ void fn_8012C878(void) {
 }
 
 void fn_8012C8E0(void) {
-    LN8012 *prev;
-    LN8012 *cur;
     int i;
+    LN8012 *cur;
+    LN8012 *prev;
     lbl_801FFD78 = lbl_801EE588;
     lbl_801FFD70 = 0;
     lbl_801FFD74 = 0;
