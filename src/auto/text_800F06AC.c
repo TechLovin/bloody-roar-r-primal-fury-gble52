@@ -3793,18 +3793,18 @@ s32 fn_80102C74(void) {
 
 s32 fn_80102CDC(void) {
     extern char lbl_801D0BF0[];
-    volatile u16 *reg = (volatile u16 *)0xCC002000;
+    volatile VIRegs *reg = (volatile VIRegs *)0xCC002000;
     s32 enabled;
     s32 r;
     u32 a, b, c;
     VIInfo *vi;
     enabled = OSDisableInterrupts();
-    a = reg[0x2C / 2] & 0x7FF;
+    a = reg->line & 0x7FF;
     do {
         c = a;
-        a = reg[0x2C / 2] & 0x7FF;
+        a = reg->line & 0x7FF;
     } while (c != a);
-    b = reg[0x2E / 2] & 0x7FF;
+    b = reg->count & 0x7FF;
     vi = (VIInfo *)lbl_801FFA48;
     if ((a - 1) * 2 + (b - 1) / vi->unk1A < vi->unk18) {
         r = 1;
@@ -6199,6 +6199,7 @@ void fn_8010C3EC(s32 arg0) {
     }
 }
 
+#pragma scheduling off
 void fn_8010C494(s32 arg0) {
     char *p = lbl_801D0ED8 + arg0 * 0x110;
     void (*cb)(s32, s32) = *(void (**)(s32, s32))(p + 0xDC);
@@ -6236,22 +6237,16 @@ s32 fn_8010C5D8(s32 arg0, s32 *arg1) {
     s32 EXIDeselect(s32);
     u32 cmd;
     s32 err;
-    s32 ret;
     if (!EXISelect(arg0, 0, 4)) {
         return -3;
     }
     cmd = 0x83000000;
-    err = 0;
-    err |= !EXIImm(arg0, (s32)&cmd, 2, 1, 0);
+    err = !EXIImm(arg0, (s32)&cmd, 2, 1, 0);
     err |= !EXISync(arg0);
     err |= !EXIImm(arg0, (s32)arg1, 1, 0, 0);
     err |= !EXISync(arg0);
     err |= !EXIDeselect(arg0);
-    ret = 0;
-    if (err) {
-        ret = -3;
-    }
-    return ret;
+    return err ? -3 : 0;
 }
 
 void fn_8010D0D4(void *arg0) {
@@ -6315,11 +6310,8 @@ void fn_8010E79C(s32 arg0, s32 arg1) {
         p->unkB8 += 0x200;
         p->unkB0 += 0x200;
         p->unkB4 += 0x200;
-        if (--p->unkAC > 0) {
-            arg1 = fn_8010CD08(arg0, fn_8010E79C);
-            if (arg1 >= 0) {
-                return;
-            }
+        if (--p->unkAC > 0 && (arg1 = fn_8010CD08(arg0, fn_8010E79C)) >= 0) {
+            return;
         }
     }
     if (p->unkD0 == 0) {
@@ -6359,11 +6351,8 @@ void fn_8010E8DC(s32 arg0, s32 arg1) {
         p->unkB8 += 0x80;
         p->unkB0 += 0x80;
         p->unkB4 += 0x80;
-        if (--p->unkAC > 0) {
-            arg1 = fn_8010CE3C(arg0, fn_8010E8DC);
-            if (arg1 >= 0) {
-                return;
-            }
+        if (--p->unkAC > 0 && (arg1 = fn_8010CE3C(arg0, fn_8010E8DC)) >= 0) {
+            return;
         }
     }
     if (p->unkD0 == 0) {
