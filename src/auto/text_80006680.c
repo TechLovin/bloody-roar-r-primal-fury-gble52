@@ -1698,6 +1698,16 @@ void fn_8000FEA8(void *arg0, u32 arg1) {
     }
 }
 
+void fn_8000FEEC(void *arg0, u32 arg1) {
+    void fn_8000BB98();
+    void fn_8000BC78();
+    if (arg1 == 0U) {
+        fn_8000BB98();
+    } else {
+        fn_8000BC78();
+    }
+}
+
 void fn_80011238(EObj *o) {
     ENode *n;
     ENode *first;
