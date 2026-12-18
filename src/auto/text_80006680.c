@@ -917,6 +917,12 @@ void fn_8009EDCC(s32 arg0) {
     fn_80154378(lbl_801ADE0C, arg0);
 }
 
+void fn_8009EDF8(s32 arg0) {
+    extern char lbl_801ADE38[];
+    void fn_80154378(void *, s32);
+    fn_80154378(lbl_801ADE38, arg0);
+}
+
 void fn_800A5C18(void) {
 
 }
