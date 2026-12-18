@@ -142,6 +142,11 @@ s32 fn_800FFA6C(void) {
     return 4;
 }
 
+s32 __DBIsExceptionMarked(u8 arg0) {
+    extern void *__DBInterface;
+    return M2C_FIELD(__DBInterface, s32 *, 4) & (1 << arg0);
+}
+
 s32 fn_80104AE4(void) {
     extern s32 lbl_801FFA60;
     extern s32 lbl_801FFA80;
