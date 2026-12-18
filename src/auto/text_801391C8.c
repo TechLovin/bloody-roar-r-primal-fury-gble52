@@ -7264,7 +7264,7 @@ void fn_80169EEC(u32 arg0) {
                         prev = r;
                         while (*prev != next) {
                             if (prev == NULL) {
-                                fn_801615F4(lbl_801A838C, 0x5A4, lbl_801FF420);
+                                fn_801615F4(lbl_801A838C, 0x5A4, &lbl_801FF420[0]);
                             }
                             prev = *prev;
                         }
