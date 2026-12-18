@@ -655,6 +655,23 @@ s32 fn_8009E198(void) {
     return 0;
 }
 
+void fn_8009EB24(void) {
+    M2C_UNK fn_8009EE9C(M2C_UNK, M2C_UNK, M2C_UNK);
+    M2C_UNK fn_8009EFB8(M2C_UNK, M2C_UNK);
+    M2C_UNK fn_8009F0D0(M2C_UNK, M2C_UNK);
+    M2C_UNK fn_8009F248(M2C_UNK, M2C_UNK);
+    M2C_UNK fn_800B3510();
+    extern s32 lbl_801FEC5C;
+    if ((s32) lbl_801FEC5C != 0) {
+        fn_8009EE9C(0, 0, 0);
+        fn_8009EFB8(0, 0);
+        fn_8009F0D0(0, 0);
+        fn_8009F248(0, 0);
+        lbl_801FEC5C = 0;
+    }
+    fn_800B3510();
+}
+
 void fn_800A5C18(void) {
 
 }
