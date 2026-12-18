@@ -1789,16 +1789,17 @@ void __OSContextInit(void) {
     DBPrintf("FPU-unavailable handler installed\n");
 }
 
+#pragma scheduling off
 void OSReport(const char *msg, ...) {
     VaList_ args;
     __builtin_va_info(&args);
     vprintf(msg, args);
 }
-
+#pragma scheduling reset
 extern u32 __OSErrorTable[];
-u32 OSSetErrorHandler(s32 error, u32 handler) {
-    u32 old = __OSErrorTable[(u16)error];
-    __OSErrorTable[(u16)error] = handler;
+u32 OSSetErrorHandler(u32 error, u32 handler) {
+    u32 old = __OSErrorTable[error & 0xFFFF];
+    __OSErrorTable[error & 0xFFFF] = handler;
     return old;
 }
 
@@ -1913,6 +1914,7 @@ s32 fn_800FA930(void) {
     return *(s32 *)0x80000028;
 }
 
+#pragma scheduling off
 s32 fn_800FA93C(s32 arg0) {
     if (arg0 != 0) {
         *(u16 *)0xCC004010 = 0xFF;
@@ -1920,7 +1922,7 @@ s32 fn_800FA93C(s32 arg0) {
     }
     return 1;
 }
-
+#pragma scheduling reset
 void OSInitThreadQueue();
 void fn_800FAC1C(s32 *arg0) {
     OSInitThreadQueue();
@@ -2176,7 +2178,7 @@ extern void __OSUnmaskInterrupts(u32);
 extern u32 fn_800F9F14(s32);
 extern s32 EXIImm(s32, s32, s32, s32, s32);
 extern s32 EXISync(s32);
-extern void fn_800FE844(s32, s32, s32, s32);
+extern u32 fn_800FE844(s32, s32, s32, s32);
 s32 fn_800FE4B0(s32 chan, s32 data, s32 len, s32 type) {
     extern s32 EXIImm(s32, s32, s32, s32, s32);
     extern s32 EXISync(s32);
@@ -2326,7 +2328,7 @@ s32 EXILock(s32 chan, u32 dev, u32 cb) {
 extern void OSSetCurrentContext(void *);
 extern void fn_800ED0F0(void *, void *, s32);
 s32 EXIUnlock(s32 chan) {
-    u32 *ecb = (u32 *)(Ecb_801D0840 + chan * 0x40);
+    volatile u32 *ecb = (volatile u32 *)(Ecb_801D0840 + chan * 0x40);
     s32 en = OSDisableInterrupts();
     void (*cb)(s32, s32);
     if (!(ecb[3] & 0x10)) {
@@ -2334,12 +2336,13 @@ s32 EXIUnlock(s32 chan) {
         return 0;
     }
     ecb[3] &= ~0x10;
-    fn_800FE160(chan, ecb);
+    fn_800FE160(chan, (u32 *)ecb);
     if ((s32)ecb[9] > 0) {
-        ecb[9]--;
+        s32 n = ecb[9] - 1;
         cb = (void (*)(s32, s32))ecb[11];
-        if ((s32)ecb[9] > 0) {
-            fn_800ED0F0(&ecb[10], &ecb[12], ecb[9] * 8);
+        ecb[9] = n;
+        if (n > 0) {
+            fn_800ED0F0((void *)&ecb[10], (void *)&ecb[12], ecb[9] * 8);
         }
         cb(chan, 0);
     }
