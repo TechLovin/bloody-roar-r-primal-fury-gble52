@@ -130,6 +130,10 @@ s32 fn_8010EA1C(void *arg0) {
     return M2C_FIELD(arg0, s32 *, 0x88);
 }
 
+s32 fn_8010EE20(void *arg0) {
+    return M2C_FIELD(arg0, s32 *, 0x84);
+}
+
 s32 fn_801114BC(void) {
     return 0;
 }
