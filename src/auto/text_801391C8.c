@@ -916,6 +916,21 @@ s32 fn_80143690(void *arg0) {
     return M2C_FIELD(arg0, s32 *, 0x28);
 }
 
+void *fn_80153BEC(void);
+extern void fn_80103100(void *, void *);
+void fn_801450F0(void *arg0, s32 arg1);
+void *fn_801442C0(void *arg0) {
+    char *p = arg0;
+    if (*(u32 *)(p + 8) & 0x80000000) {
+        if (*(void **)(p + 0x88) == NULL) {
+            *(void **)(p + 0x88) = fn_80153BEC();
+        }
+        fn_80103100(p + 0x54, *(void **)(p + 0x88));
+        fn_801450F0(p, 0x80000000);
+    }
+    return *(void **)(p + 0x88);
+}
+
 f32 fn_80144C08(void *arg0) {
     extern f32 lbl_80201B30;
     if (arg0 == NULL || *(u8 *)((char *)arg0 + 0x50) != 1) {
