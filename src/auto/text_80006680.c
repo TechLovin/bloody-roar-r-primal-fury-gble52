@@ -2987,7 +2987,7 @@ void fn_80026370(void) {
 void fn_800263C0(void) {
     extern St80026 lbl_801AB6B0;
     St80026 *s = &lbl_801AB6B0;
-    Ent80026 *p = *(Ent80026 **)((char *)&lbl_801AAFF8 + s->f8 * 4 + 0x668);
+    Ent80026 *p = ((Ent80026 **)((char *)&lbl_801AAFF8 + 0x668))[s->f8];
     if (s->fC & 0x81) {
         if ((s->fC & 0x20) && (s->fC & 0x40) && s->f10 != p->f230) {
             s->fC &= ~0x40;
@@ -5198,10 +5198,10 @@ void fn_800BECA4(s32 arg0) {
         case -1:
             *temp_r28 = 2;
             break;
-        case -2:
         default:
         case -10:
         case -128:
+        case 1:
             *temp_r28 = 1;
             var_r26 = 0;
             break;
