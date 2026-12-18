@@ -7,7 +7,7 @@ extern s32 fn_8013C4D4(void);
 extern s32 fn_8013C558(void);
 extern u8 lbl_801FB2F0[];
 extern u8 lbl_801FB098[];
-extern void fn_80151BBC(void *);
+extern void fn_80151BBC();
 
 extern u16 lbl_8020005A;
 extern void *lbl_802000D8;
