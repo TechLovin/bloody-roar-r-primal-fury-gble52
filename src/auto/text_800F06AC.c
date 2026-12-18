@@ -287,6 +287,14 @@ void fn_8010C1F8(void) {
 
 }
 
+s32 fn_8010D538(s32 arg0) {
+    s32 fn_801107E0(M2C_UNK);
+    if ((arg0 == 0) && ((fn_801107E0(0) == -1) || (fn_801107E0(1) == -1))) {
+        return 0;
+    }
+    return 1;
+}
+
 s32 fn_8010EA1C(void *arg0) {
     return M2C_FIELD(arg0, s32 *, 0x88);
 }
