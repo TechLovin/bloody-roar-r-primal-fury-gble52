@@ -246,7 +246,7 @@ typedef struct Slot801D1120 {
     s32 unk14;
 } Slot801D1120;
 extern Slot801D1120 lbl_801D1120[];
-extern void fn_80114C8C(Slot801D1120 *);
+extern s32 fn_80114C8C(Slot801D1120 *);
 extern s32 fn_80114A70(s32, s32, void *);
 void fn_801132A4(s32, u32);
 extern u8 lbl_801FFC08;
