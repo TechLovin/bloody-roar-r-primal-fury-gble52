@@ -858,10 +858,14 @@ void fn_80144F5C(void *arg0, s16 arg1, s16 arg2, s16 arg3, s16 arg4) {
 
 void fn_80144F78(void *arg0, s32 *arg1) {
     if (arg0 != NULL) {
-        arg1[0] = M2C_FIELD(arg0, s32 *, 0xC);
-        arg1[1] = M2C_FIELD(arg0, s32 *, 0x10);
-        arg1[2] = M2C_FIELD(arg0, s32 *, 0x14);
-        arg1[3] = M2C_FIELD(arg0, s32 *, 0x18);
+        s32 a = M2C_FIELD(arg0, s32 *, 0xC);
+        s32 b = M2C_FIELD(arg0, s32 *, 0x10);
+        s32 c = M2C_FIELD(arg0, s32 *, 0x14);
+        s32 d = M2C_FIELD(arg0, s32 *, 0x18);
+        arg1[0] = a;
+        arg1[1] = b;
+        arg1[2] = c;
+        arg1[3] = d;
     }
 }
 
@@ -1909,4 +1913,4 @@ void fn_80177460(void *arg0, void *arg1) {
     M2C_FIELD(arg0, u8 *, 8) = (u8) M2C_FIELD(arg1, u8 *, 4);
     M2C_FIELD(arg0, u8 *, 9) = (u8) M2C_FIELD(arg1, u8 *, 5);
 }
-
+typedef struct { s32 w[4]; } Q4_80144F78;
