@@ -4639,19 +4639,23 @@ void fn_8001B954(void *arg0, s32 arg1) {
 extern f32 lbl_80200378;
 extern f32 lbl_8020037C;
 s32 fn_8001BD6C(void *arg0) {
+    extern f32 lbl_80200378;
+    extern f32 lbl_8020037C;
     u32 old;
     u32 v;
+    u32 was;
     s32 ret;
     u8 *p = arg0;
     old = *(u32 *)(p + 0x124);
     ret = 0;
     *(u32 *)(p + 0x124) = old & 0x7FFFFFFF;
+    was = old & 0x80000000;
     v = *(u32 *)(p + 0x124);
     if (v & 0x80000) {
         *(u32 *)(p + 0x124) = v | 0x80000000;
     } else if ((*(u32 *)p & 0x10000) && (**(u32 **)(p + 0x38) & 0x8000)) {
         *(u32 *)(p + 0x124) = v | 0x80000000;
-        if ((old & 0x80000000) == 0) {
+        if (was == 0) {
             ret = 1;
         }
     }
@@ -10439,6 +10443,17 @@ u32 fn_800B3384(BufState *s, char *arg1, s32 arg2) {
     }
     return ret;
 }
+
+extern u16 lbl_801FF770;
+extern s32 lbl_801B0D60[];
+void fn_800B34CC(char *arg0, u32 arg1) {
+    if (arg1 == 0 && !(**(u16 **)(arg0 + 0x2c) & 1)) {
+        fn_8014179C(*(void **)(arg0 + 0x28));
+        fn_80145108();
+        fn_80141220();
+    }
+}
+
 #pragma dont_inline reset
 void fn_800B3704(void *arg0, s32 arg1, s32 arg2, s32 arg3) {
     M2C_FIELD(arg0, s32 *, 4) = arg1;
@@ -11901,7 +11916,6 @@ void fn_800C882C(s32 *arg0) {
     fn_800077F8(lbl_801A8760, (s32)arg0);
 }
 
-extern char lbl_801FEE6C[4];
 void fn_800C886C(char *arg0) {
     fn_800087DC(0x28, 0x24);
     fn_80008924(lbl_8019A04C, arg0 + 0x258);
@@ -12647,9 +12661,9 @@ void fn_800E435C(s32 arg0) {
 void fn_800E4BEC(void *arg0) {
     extern void **lbl_801FF850;
     extern void **lbl_801FF854;
-    void **n;
-    void **e;
     void **h;
+    void **e;
+    void **n;
     n = ((void ***)arg0)[8];
     while ((e = (void **)n[0]) != (void **)1) {
         void **prev = (void **)e[1];
