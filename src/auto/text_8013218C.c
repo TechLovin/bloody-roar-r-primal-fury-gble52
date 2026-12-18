@@ -46,3 +46,17 @@ void fn_8013218C(Obj *o) {
         o->active = 0;
     }
 }
+
+s32 fn_801321EC(Buf *buf, u8 *src) {
+    if (buf->count < 7) {
+        buf->e[buf->count].a = src[3];
+        buf->e[buf->count].r = (src[0] << 8) | (src[0] << 1);
+        buf->e[buf->count].g = (src[1] << 8) | (src[1] << 1);
+        buf->e[buf->count].b = (src[2] << 8) | (src[2] << 1);
+        buf->e[buf->count].src = src;
+        buf->count++;
+        return 1;
+    }
+    return 0;
+}
+
