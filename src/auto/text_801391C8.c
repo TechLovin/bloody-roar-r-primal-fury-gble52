@@ -1965,6 +1965,13 @@ s32 fn_80157338(void *arg0) {
     return 0;
 }
 
+void fn_8015760C(void) {
+    extern char lbl_801A6F78[];
+    extern char lbl_801A71B0[];
+    void fn_8015A960(void *, void *, void *, void *, int, int);
+    fn_8015A960(lbl_801A6F78 + 0x40, lbl_801A71B0, lbl_801A6F78 + 0xF4, lbl_801A6F78 + 0x10C, 0x3C, 0x54);
+}
+
 void fn_80157650(void) {
     struct B90 { char b[0x90]; };
     extern struct B90 lbl_801A7090[];
