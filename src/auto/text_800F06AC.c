@@ -76,6 +76,15 @@ extern void TRKDestructEvent(unsigned char *);
 extern void TRKGetInput(void);
 #pragma dont_inline on
 #pragma peephole off
+extern f32 lbl_8017A8B4[];
+extern f32 lbl_8017ADC8[];
+extern f32 lbl_80201760;
+extern f32 lbl_80201768;
+extern f32 lbl_80201788;
+extern f32 lbl_8020178C;
+extern f32 lbl_80201790;
+extern f32 lbl_80201794;
+void fn_800F4B50(void);
 void TRKHandleSupportEvent(void) {
     fn_800F4B50();
 }
@@ -84,6 +93,25 @@ void TRKIdle(void) {
     if (fn_800F4C7C() == 0) {
         fn_800F593C();
     }
+}
+
+f32 fn_800F0E7C(f32 x) {
+    f32 *c = lbl_8017ADC8;
+    s32 i, k;
+    f32 t, r;
+    union { s32 i; f32 f; } u;
+    if (x > lbl_80201788) {
+        return lbl_80201760;
+    }
+    if (x < lbl_8020178C) {
+        return lbl_80201768;
+    }
+    i = (s32)x;
+    k = i + 0x58;
+    u.i = (k + 0x27) << 23;
+    t = x - (f32)i;
+    r = t * (t * (t * (t * (t * (t * (t * (t * c[0x244 / 4] + c[0x240 / 4]) + c[0x23C / 4]) + c[0x238 / 4]) + c[0x234 / 4]) + c[0x230 / 4]) + c[0x22C / 4]) + c[0x228 / 4]);
+    return lbl_8017A8B4[k] * (u.f * (lbl_80201790 + (lbl_80201794 + r)));
 }
 
 void TRKHandleRequestEvent(unsigned char *event) {
@@ -179,7 +207,71 @@ void fn_800F1458(void *arg0, s8 arg1) {
     M2C_FIELD(arg0, s32 *, 4) = 0;
     M2C_FIELD(arg0, s32 *, 8) = -1;
 }
-#pragma dont_inline reset
+
+extern s32 TRKInitializeEndian(void);
+extern s32 TRKInitializeEventQueue(void);
+extern s32 TRKInitializeMessageBuffers(void);
+extern s32 TRKInitializeDispatcher(void);
+extern s32 TRKInitializeIntDrivenUART(s32, s32, s32, unsigned char **);
+extern void TRKTargetSetInputPendingPtr(unsigned char *);
+extern s32 TRKInitializeSerialHandler(void);
+extern s32 TRKInitializeTarget(void);
+void usr_put_initialize(void);
+s32 fn_800F2058(void);
+s32 TRKInitializeNub(void) {
+    s32 err;
+    s32 uartErr;
+
+    err = TRKInitializeEndian();
+    if (err == 0) {
+        usr_put_initialize();
+    }
+    if (err == 0) {
+        err = TRKInitializeEventQueue();
+    }
+    if (err == 0) {
+        err = TRKInitializeMessageBuffers();
+    }
+    if (err == 0) {
+        err = TRKInitializeDispatcher();
+    }
+    if (err == 0) {
+        uartErr = TRKInitializeIntDrivenUART(0xE100, 1, 0, gTRKInputPendingPtr);
+        TRKTargetSetInputPendingPtr(gTRKInputPendingPtr[0]);
+        if (uartErr != 0) {
+            err = uartErr;
+        }
+    }
+    if (err == 0) {
+        err = TRKInitializeSerialHandler();
+    }
+    if (err == 0) {
+        err = TRKInitializeTarget();
+    }
+    return err;
+}
+
+#pragma scheduling off
+#pragma peephole off
+s32 TRKTerminateNub(void) {
+    fn_800F2058();
+    return 0;
+}
+
+extern void TRK_board_display(char *);
+extern char gTRKWelcome[];
+void TRKNubWelcome(void) {
+    TRK_board_display(gTRKWelcome);
+}
+
+#pragma peephole reset
+#pragma scheduling reset
+
+extern void fn_800F5874(void *, s32);
+void fn_800F1628(s32 *arg0) {
+    s32 v = arg0[2];
+    fn_800F5874(arg0 + 4, v);
+}
 
 void fn_800F1650(void *arg0, s32 arg1) {
     M2C_FIELD(arg0, s32 *, 4) = arg1;
@@ -436,13 +528,15 @@ s32 fn_800F4340(u8 *arg0) {
 extern u32 gTRKState[];
 void fn_800F1378(void *);
 s32 fn_800F3CF0();
+#pragma peephole off
 void TRKPostInterruptEvent(void) {
     u8 evt[12];
     s32 sp8;
-    s32 type;
+    s8 type;
+    s32 *p = (s32 *)&gTRKState[0x9c / 4];
 
-    if (gTRKState[0x9c / 4] != 0) {
-        gTRKState[0x9c / 4] = 0;
+    if (*p != 0) {
+        *p = 0;
         return;
     }
     switch ((u16)gTRKCPUState[0x2f8 / 4]) {
@@ -462,7 +556,7 @@ void TRKPostInterruptEvent(void) {
     fn_800F1458(evt, type);
     fn_800F1378(evt);
 }
-
+#pragma peephole reset
 s32 fn_800F5594(void) {
     return 0x54;
 }
