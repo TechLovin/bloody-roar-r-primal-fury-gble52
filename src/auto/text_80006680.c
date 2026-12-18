@@ -8831,6 +8831,20 @@ void fn_800C5C08(EObj *o) {
     }
 }
 
+extern void fn_800C8E70(void);
+extern void fn_800C6144(void);
+extern void fn_800C6B20(void);
+extern void fn_800C6BA4(void);
+extern void fn_800C6E5C(void);
+extern void fn_8016C370(int);
+void fn_800C6044(void) {
+    fn_800C8E70();
+    fn_800C6144();
+    fn_800C6B20();
+    fn_800C6BA4();
+    fn_800C6E5C();
+}
+
 void fn_800C6AF4(s32 arg0) {
     extern char lbl_801A8760[];
     void fn_800077F8(void *, s32);
