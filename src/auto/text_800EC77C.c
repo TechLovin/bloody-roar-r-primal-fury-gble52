@@ -53,7 +53,7 @@ s32 __flush_buffer(FlushFile *f, s32 *arg1) {
     s32 n = f->unk20 - f->unk18;
     if (n != 0) {
         f->unk24 = n;
-        if ((f->flags5 >> 3) & 1) {
+        if (((u32) f->flags5 << 24 >> 27) & 1) {
         }
         r = f->unk3C(f->unk0, f->unk18, &f->unk24, f->unk44);
         if (arg1 != NULL) {
@@ -421,6 +421,52 @@ void fn_800EFBDC(void) {
     fn_800EFD44();
 }
 
+s32 fn_800EFBFC(f64 x) {
+    s32 hx = *(s32 *)&x;
+    s32 lx = *((s32 *)&x + 1);
+    switch (hx & 0x7FF00000) {
+    case 0x7FF00000:
+        if ((hx & 0xFFFFF) || lx != 0) {
+            return 1;
+        }
+        return 2;
+    case 0:
+        if ((hx & 0xFFFFF) || lx != 0) {
+            return 5;
+        }
+        return 3;
+    default:
+        return 4;
+    }
+}
+
+f64 fn_800EFC7C(f64 x, f64 y) {
+    s32 *px = (s32 *)&x;
+    s32 *py = (s32 *)&y;
+    *px = (*px & 0x7FFFFFFF) | (*py & 0x80000000);
+    return x;
+}
+
+f64 fn_800EFCA8(f64 x, s32 *eptr) {
+    s32 hx = *(s32 *)&x;
+    s32 lx = *((s32 *)&x + 1);
+    s32 ix = hx & 0x7FFFFFFF;
+    *eptr = 0;
+    if (ix >= 0x7FF00000 || (ix | lx) == 0) {
+        return x;
+    }
+    if (ix < 0x00100000) {
+        x *= 18014398509481984.0;
+        hx = *(s32 *)&x;
+        ix = hx & 0x7FFFFFFF;
+        *eptr = -54;
+    }
+    *eptr += (ix >> 20) - 1022;
+    hx = (hx & 0x800FFFFF) | 0x3FE00000;
+    *(s32 *)&x = hx;
+    return x;
+}
+
 void fn_800EFEBC(void) {
     M2C_UNK fn_800EF3C4();
     fn_800EF3C4();
@@ -428,6 +474,10 @@ void fn_800EFEBC(void) {
 
 f32 fn_800EFEDC(f32 x) {
     return __fabsf(x);
+}
+
+void fn_800F00D8(f32 x) {
+    fn_800F0114(x * fn_800F0134(1.0f - x * x));
 }
 
 void fn_800F0114(f32 x) {
