@@ -1015,7 +1015,7 @@ s32 fn_8000B9A4(s32 arg0, s32 arg1) {
     extern s32 fn_80104EF4(s32, void *);
     extern void fn_80104FBC(void *);
     extern s32 fn_80105448(void *, s32, s32, s32, s32);
-    extern void fn_8000CAEC(s32, s32, s32);
+    extern s32 fn_8000CAEC(s32, s32, s32);
     extern char lbl_8017BA50[];
     u8 sp10[0x40];
     s32 temp_r31;
