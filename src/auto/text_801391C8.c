@@ -494,6 +494,39 @@ void fn_8013EF64(void);
 void fn_8013E0C8(void);
 void fn_8013F31C(void *);
 void fn_8013F3B8(void *);
+void fn_8013F31C(void *self) {
+    char *p = self;
+    fn_8013F8EC(*(void **)(p + 0x14));
+    fn_8015AEB4(*(void **)(p + 0xC), 0x14);
+    fn_8013C3D0(*(void **)(p + 0x8));
+    if (*(void **)(p + 0x18) != 0) {
+        fn_8015E090(*(void **)(p + 0x18));
+    }
+    if (*(void **)(p + 0x1C) != 0) {
+        fn_8015B710(*(void **)(p + 0x1C), 7, 1);
+    }
+    if (*(void **)(p + 0x10) != 0) {
+        fn_8015AEB4(*(void **)(p + 0x10), 0xC);
+    }
+    (*(void (**)(void *))(*(char **)(lbl_801A5D80 + 0x14) + 0x30))(self);
+}
+
+extern char lbl_801A5D80[];
+extern char lbl_801A7620[];
+extern u32 lbl_801FFEC0;
+extern s32 lbl_801FFEC8;
+extern List8013F2B8 *lbl_801FFECC;
+void fn_8013C3D0(void *);
+void fn_8015E090(void *);
+void fn_8015B710(void *, int, int);
+void fn_8013EFDC(void);
+void fn_8013F120(void);
+void fn_8013E320(void);
+void fn_8013E460(void);
+void fn_8013EF64(void);
+void fn_8013E0C8(void);
+void fn_8013F31C(void *);
+void fn_8013F3B8(void *);
 void fn_8013F3B8(void *self) {
     if ((u32)self == lbl_801FFEC0) {
         lbl_801FFEC0 = 0;
