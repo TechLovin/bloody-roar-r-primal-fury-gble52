@@ -26,6 +26,9 @@ struct TH_800FD4BC { char pad[0x2E0]; TH_800FD4BC *next; TH_800FD4BC *prev; };
 
 extern s32 fn_800FAE68(N800FAF *);
 
+typedef struct TN_800FC894 { char pad[0x2cc]; s32 a; s32 b; } TN_800FC894;
+extern TN_800FC894 *fn_800FC6D4(TN_800FC894 *, s32);
+
 extern s32 lbl_801CDE20[];
 extern void DBInitComm(void), DBInitInterrupts(void), DBQueryData(void), DBRead(void), DBWrite(void);
 void DBOpen(void);
