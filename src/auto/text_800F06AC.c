@@ -177,6 +177,13 @@ extern s32 fn_800F381C(void *);
 extern s32 fn_800F3824(void *);
 extern s32 fn_800F382C(void *);
 extern void *fn_80003244(void *, void *, s32);
+
+typedef struct {
+    u32 pad0, pad4;
+    u32 size;
+    u32 pos;
+    u8 data[0x880];
+} Buf800F;
 extern s32 lbl_801CDDF8[];
 s32 TRKInitializeEventQueue(void) {
     fn_800F381C(lbl_801CDDF8);
@@ -374,6 +381,27 @@ s32 fn_800F1840(u32 *arg0, u32 arg1) {
             arg0[2] = arg1;
         }
     }
+    return ret;
+}
+
+s32 fn_800F1870(u8 *arg0, u8 *arg1, u32 arg2) {
+    s32 ret = 0;
+    u32 off;
+    if (arg2 == 0) {
+        return 0;
+    }
+    off = *(u32 *)(arg0 + 0xC);
+    if (0x880 - off < arg2) {
+        ret = 0x301;
+        arg2 = 0x880 - off;
+    }
+    if (arg2 == 1) {
+        arg0[off + 0x10] = *arg1;
+    } else {
+        fn_80003244(arg0 + (off + 0x10), arg1, arg2);
+    }
+    *(u32 *)(arg0 + 0xC) += arg2;
+    *(u32 *)(arg0 + 8) = *(u32 *)(arg0 + 0xC);
     return ret;
 }
 
@@ -746,32 +774,28 @@ s32 fn_800F4C40(u32 arg0, u32 arg1, u32 arg2) {
 extern TRKInsn5 lbl_8017B040;
 void fn_800F4F6C();
 void fn_800F4CC4(s32 arg0, u32 arg1, s32 arg2) {
-    TRKInsn5 buf;
-    buf = lbl_8017B040;
+    u32 buf[5];
+    *(TRKInsn5 *)buf = lbl_8017B040;
     if (arg2 != 0) {
-        buf.w[0] = ((arg1 & 0xFE0) << 6) | 0x7C800000 | ((arg1 & 0x1F) << 16) | 0x2A6;
-        buf.w[1] = 0x90830000;
+        buf[0] = ((arg1 & 0xFE0) << 6) | 0x7C800000 | ((arg1 & 0x1F) << 16) | 0x2A6;
+        buf[1] = 0x90830000;
     } else {
-        buf.w[0] = 0x80830000;
-        buf.w[1] = ((arg1 & 0xFE0) << 6) | 0x7C800000 | ((arg1 & 0x1F) << 16) | 0x3A6;
+        buf[0] = 0x80830000;
+        buf[1] = ((arg1 & 0xFE0) << 6) | 0x7C800000 | ((arg1 & 0x1F) << 16) | 0x3A6;
     }
-    fn_800F4F6C(arg0, buf.w);
+    fn_800F4F6C(arg0, buf);
 }
 
 extern TRKInsn5 lbl_8017B054;
+void fn_800F4F6C(s32, u32 *, s32);
 void fn_800F4D74(s32 arg0, u32 arg1, s32 arg2) {
-    u32 buf[5];
-    buf[0] = lbl_8017B054.w[0];
-    buf[1] = lbl_8017B054.w[1];
-    buf[2] = lbl_8017B054.w[2];
-    buf[3] = lbl_8017B054.w[3];
-    buf[4] = lbl_8017B054.w[4];
+    TRKInsn5 buf = lbl_8017B054;
     if (arg2 != 0) {
-        buf[0] = (arg1 << 21) | 0xF0030000;
+        buf.w[0] = (arg1 << 21) | 0xF0030000;
     } else {
-        buf[0] = (arg1 << 21) | 0xE0030000;
+        buf.w[0] = (arg1 << 21) | 0xE0030000;
     }
-    fn_800F4F6C(arg0, buf);
+    fn_800F4F6C(arg0, buf.w, arg2);
 }
 
 #pragma peephole reset
