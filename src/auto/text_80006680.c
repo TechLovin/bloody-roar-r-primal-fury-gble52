@@ -1131,6 +1131,23 @@ u16 fn_800E82AC(void) {
     return lbl_801FF890;
 }
 
+s32 fn_800E8ADC(void) {
+    s32 fn_800EACF0();
+    if (fn_800EACF0() == 5) {
+        return 0;
+    }
+    if (fn_800EACF0() == 0) {
+        return 1;
+    }
+    if (fn_800EACF0() == 1) {
+        return -1;
+    }
+    if (fn_800EACF0() == 2) {
+        return 2;
+    }
+    return 0;
+}
+
 s32 fn_800E8B4C(void) {
     extern s32 lbl_801FF894;
     return lbl_801FF894;
