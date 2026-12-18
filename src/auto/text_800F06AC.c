@@ -580,8 +580,9 @@ void OSDumpContext(void *);
 void PPCHalt(void);
 void fn_80102EC0(void) {
     u32 ctx = *(u32 *)0xC0;
+    void *p = (void *)(ctx + 0x80000000);
     OSReport(lbl_801A0C10, ctx);
-    OSDumpContext((void *)(ctx + 0x80000000));
+    OSDumpContext(p);
     PPCHalt();
 }
 
@@ -1057,6 +1058,9 @@ s32 fn_8010B7B0(void) {
 
 s32 fn_8010B7C0(void) {
     return ((u16) *(u16 *)0xCC005004 >> 0xFU) & 1;
+}
+
+void fn_8010B924(const char *fmt, ...) {
 }
 
 void fn_8010C1F8(void) {
