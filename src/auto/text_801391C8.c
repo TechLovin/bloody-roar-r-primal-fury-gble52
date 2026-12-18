@@ -24,6 +24,7 @@ typedef struct Obj161F10 {
 
 typedef struct Nd161 Nd161;
 typedef struct Ty161 { u8 pad0[2]; u8 idx; u8 pad3[0x15]; Nd161 *head; } Ty161;
+typedef struct Fl161 { u8 a:1; u8 b:1; u8 c:1; u8 rest:5; } Fl161;
 struct Nd161 { Nd161 *next0; Nd161 *next; Nd161 *prev; u8 lvl; u8 pad2[3]; Ty161 *type; };
 
 typedef struct N801546C0 {
@@ -1107,8 +1108,10 @@ void fn_8013DC68(void) {
     u32 i = 0;
     do {
         if (p->flag != 0) {
-            Pair8 v = *(Pair8 *)p;
-            fn_8011C858(fn_8013DC68_map(i), q);
+            s32 r = fn_8013DC68_map(i);
+            q->a = p->a;
+            q->b = p->b;
+            fn_8011C858(r, q);
             p->flag = 0;
         }
         i++;
@@ -2869,13 +2872,29 @@ void fn_80149CB0(char *arg0) {
     }
 }
 
-void fn_8014A404(void *arg0, f32 farg0) {
+void fn_8014A260(void *arg0, s32 arg1, f32 farg0) {
+    extern void fn_8015463C(void **, u32, f32);
     char *p = arg0;
     if (p != NULL) {
-        fn_8014A260(p, 0x7FF, farg0);
+        if (arg1 & 1) {
+            fn_8013F570(*(void **)(p + 0x7C), farg0);
+        }
+        if (!(*(u32 *)(p + 0x14) & 0x4020)) {
+            fn_801392B8(*(void **)(p + 0x18), arg1, farg0);
+        }
+        fn_8015463C(*(void ***)(p + 0x80), arg1, farg0);
+    }
+}
+
+void fn_8014A404(void *arg0, f32 farg0) {
+    char *p;
+    char *c;
+    if (arg0 != NULL) {
+        fn_8014A260(arg0, 0x7FF, farg0);
+        p = arg0;
         if (!(*(u32 *)(p + 0x14) & 0x1000)) {
-            for (p = *(char **)(p + 0x10); p != NULL; p = *(char **)(p + 8)) {
-                fn_8014A2F8(p, 0x7FF, farg0);
+            for (c = *(char **)(p + 0x10); c != NULL; c = *(char **)(c + 8)) {
+                fn_8014A2F8(c, 0x7FF, farg0);
             }
         }
     }
@@ -2899,6 +2918,28 @@ void fn_8014A47C(void *arg0) {
             }
             prev = cur;
         }
+    }
+}
+
+void fn_8014B2F0(void *arg0) {
+    extern void fn_801545D4(void *);
+    char *p = arg0;
+    if (p != NULL) {
+        fn_8013F504();
+        if (p != NULL) {
+            fn_80149B84(p);
+            fn_8013F5B0(*(s32 *)(p + 0x7C), p, *(s32 *)(*(char **)p + 0x50));
+            fn_801545D4(*(void **)(p + 0x80));
+            if (!(*(u32 *)(p + 0x14) & 0x4020)) {
+                fn_80139338(*(void **)(p + 0x18));
+            }
+        }
+        if (!(*(u32 *)(p + 0x14) & 0x1000)) {
+            for (p = *(char **)(p + 0x10); p != NULL; p = *(char **)(p + 8)) {
+                fn_8014B1CC(p);
+            }
+        }
+        fn_8013F514();
     }
 }
 
@@ -5905,21 +5946,24 @@ void fn_80161EA0(Nd161 *n) {
 }
 
 void *fn_80161F10(s32 arg0, s32 arg1, u8 arg2) {
-    extern u8 lbl_801A7C30;
+    extern char lbl_801A7C30[];
     extern char lbl_801FC30C[];
     extern u8 lbl_801FF3C8;
     extern u8 lbl_801FFFC8;
     extern void fn_80161C7C(void *, int);
+    char *file = lbl_801A7C30;
     Obj161F10 *p = (Obj161F10 *)fn_80154220(lbl_801FC30C);
+    u32 t;
     if (p == NULL) {
-        fn_801615F4(&lbl_801A7C30, 0x1F, &lbl_801FF3C8);
+        fn_801615F4(file, 0x1F, &lbl_801FF3C8);
     }
     if (arg2 > (&lbl_801FFFC8)[2]) {
-        fn_801615F4(&lbl_801A7C30, 0xD8, &lbl_801A7C30 + 0xC);
+        fn_801615F4(file, 0xD8, file + 0xC);
     }
     p->unkC = arg2;
     p->b = 0;
-    p->a = p->b;
+    t = p->b;
+    p->a = t;
     p->c = 3;
     p->x10 = arg0;
     p->x14 = arg1;
