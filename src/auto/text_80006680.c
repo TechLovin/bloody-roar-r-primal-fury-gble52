@@ -9314,11 +9314,11 @@ void fn_800B6EA8(u8 *obj, s32 i, s32 k, s16 v) {
     if (p != NULL) {
         p += i;
         switch (k) {
-        case 8: p->f58 = v; break;
-        case 9: p->f5A = v; break;
         default:
             if (k < 8) p->h5C[k] = v;
             break;
+        case 8: p->f58 = v; break;
+        case 9: p->f5A = v; break;
         }
     }
 }
