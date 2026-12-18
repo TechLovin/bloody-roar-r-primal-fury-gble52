@@ -38,7 +38,6 @@ extern TRKDbgState lbl_8019E6AC;
 void fn_800F4C8C(s32);
 typedef struct { u32 w[5]; } TRKInsn5;
 typedef struct { void *head; void *tail; } AlarmQueue_t;
-static inline u32 rd24(u32 *r) { return r[9]; }
 u32 PPCMfhid2(void);
 void PPCMthid2(u32);
 s32 ICFlashInvalidate(void);
@@ -1359,6 +1358,7 @@ void TRKEXICallBack(s32 arg0, s32 arg1) {
     TRKLoadContext(arg1, 0x500);
 }
 
+#pragma peephole off
 void InitMetroTRKCommTable(s32 arg0) {
     if (arg0 == 1) {
         Hu_IsStub();
@@ -1380,7 +1380,7 @@ void InitMetroTRKCommTable(s32 arg0) {
         gDBCommTable[6] = EXI2_Unreserve;
     }
 }
-
+#pragma peephole reset
 void TRKUARTInterruptHandler(void) {
 
 }
@@ -1508,7 +1508,7 @@ void __OSPSInit(void) {
 }
 
 u8 fn_800F6D10(void) {
-    return rd24((volatile u32 *)0xCC006000);
+    return rd24((u32 *)0xCC006000);
 }
 
 extern void DecrementerExceptionHandler(void);
