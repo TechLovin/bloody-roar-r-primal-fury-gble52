@@ -4094,6 +4094,14 @@ void fn_800AFCDC(void) {
 
 }
 
+void fn_800B083C(f32 *v) {
+    extern f32 lbl_802011B8;
+    f32 z = lbl_802011B8;
+    v[2] = z;
+    v[1] = z;
+    v[0] = z;
+}
+
 void fn_800B08DC(void *arg0, u8 arg1, void *arg2) {
     switch ((s32) arg1) {                           /* irregular */
     case 0x78:
