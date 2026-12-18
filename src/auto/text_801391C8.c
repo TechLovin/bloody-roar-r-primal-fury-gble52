@@ -1077,6 +1077,22 @@ void fn_8013D7D8(S_8013D7D8 *a) {
     fn_8011C9AC(a->f8, a->f70);
 }
 
+s32 fn_8013D948(s32 arg0) {
+    extern u8 lbl_801FF088;
+    extern u8 lbl_801FF090;
+    switch (arg0) {
+    case 0: return 1;
+    case 1: return 2;
+    case 2: return 1;
+    case 3: return 2;
+    case 4: return 1;
+    case 5: return 2;
+    case 0xFF: return 0;
+    }
+    fn_801615F4(&lbl_801FF088, 0x291, &lbl_801FF090);
+    return 0;
+}
+
 s32 fn_8013DAC8(u32 arg0) {
     extern u8 lbl_801FF088;
     extern u8 lbl_801FF090;
@@ -5981,7 +5997,6 @@ void *fn_80161F10(s32 arg0, s32 arg1, u8 arg2) {
     extern void fn_80161C7C(void *, int);
     char *file = lbl_801A7C30;
     Obj161F10 *p = (Obj161F10 *)fn_80154220(lbl_801FC30C);
-    u32 t;
     if (p == NULL) {
         fn_801615F4(file, 0x1F, &lbl_801FF3C8);
     }
@@ -5989,10 +6004,9 @@ void *fn_80161F10(s32 arg0, s32 arg1, u8 arg2) {
         fn_801615F4(file, 0xD8, file + 0xC);
     }
     p->unkC = arg2;
-    p->b = 0;
-    t = p->b;
-    p->a = t;
-    p->c = 3;
+    Obj161_setB(p, 0);
+    Obj161_setA(p, p->b);
+    Obj161_setC(p, 3);
     p->x10 = arg0;
     p->x14 = arg1;
     fn_80161C7C(p, 3);
