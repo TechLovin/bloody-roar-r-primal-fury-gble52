@@ -207,6 +207,11 @@ s32 fn_80053D18(void) {
     return 0;
 }
 
+void fn_800565DC(void) {
+    M2C_UNK fn_8001356C();
+    fn_8001356C();
+}
+
 s32 fn_8005A718(void) {
     return 0;
 }
