@@ -1,6 +1,7 @@
 /* Functions from 0x801391C8 to 0x8017882C, found by decomp-toolkit. */
 #include "common.h"
 
+typedef struct N163 { u16 id; u16 pad; struct N163 *next0; struct N163 *next; } N163;
 typedef struct N155 { struct N155 *next; unsigned key; int val; } N155;
 typedef struct R155 { u16 pad; u16 pad2; u16 pad3; u16 cnt; } R155;
 typedef struct O155 { struct O155 *next; int a; R155 *res; } O155;
@@ -958,14 +959,14 @@ void fn_8013F570(void *arg0, f32 farg0) {
 
 f32 fn_8013F760(f32 farg0, f32 farg1) {
     f32 fn_800EC580();
-    M2C_UNK fn_800EC634(f32);
+    f32 fn_800EC634(f32);
     f32 x;
     if (__fabsf(farg1) > __fabsf(farg0)) {
         x = farg0;
     } else {
         x = farg0 / farg1;
     }
-    fn_800EC634(x);
+    x = fn_800EC634(x);
     return farg0 - farg1 * fn_800EC580();
 }
 
@@ -4115,15 +4116,15 @@ void fn_801706E8(void *arg0, s32 arg1) {
 
 void fn_80173A28(u8 *arg0, s32 arg1, u8 *arg2, s32 arg3) {
     u8 *d = arg0 + arg1;
+    u8 *s = arg2 + arg3;
     *(s32 *)arg0 = *(s32 *)arg2;
-    arg2 += arg3;
-    *(s32 *)d = *(s32 *)arg2;
-    arg2 += arg3;
+    *(s32 *)d = *(s32 *)s;
+    s += arg3;
     d += arg1;
-    *(s32 *)d = *(s32 *)arg2;
-    arg2 += arg3;
+    *(s32 *)d = *(s32 *)s;
+    s += arg3;
     d += arg1;
-    *(s32 *)d = *(s32 *)arg2;
+    *(s32 *)d = *(s32 *)s;
 }
 
 extern void (*lbl_801A8598[4])(s32, s32, s32, s32);
@@ -4148,19 +4149,20 @@ typedef struct PlaneB {
 } PlaneB;
 
 void fn_80174E4C(PlaneA *arg0, PlaneB *arg1, s32 arg2, s32 arg3) {
-    s32 i;
+    void (**fn)(s32, s32, s32, s32) = &lbl_801A8598[((arg2 << 1) & 2) | (arg3 & 1)];
+    s32 i = 0;
     s32 j;
-    s32 base;
     s32 *p;
     u8 cnt;
-    for (i = 0; i < 3; i++) {
+    s32 base;
+    for (; i < 3; i++) {
         p = arg0->offs;
         j = 0;
         cnt = arg0->cnt;
         base = (arg2 >> (arg0->shx + 1)) + ((arg3 >> (arg0->shy + 1)) * arg0->stride + arg1->src);
         for (; j < cnt; j++) {
             s32 off = *p++;
-            lbl_801A8598[((arg2 << 1) & 2) | (arg3 & 1)](arg1->dst + off, arg0->stride, base + off, arg0->stride);
+            (*fn)(arg1->dst + off, arg0->stride, base + off, arg0->stride);
         }
         arg1++;
         arg0++;
@@ -4180,22 +4182,28 @@ void fn_80177460(void *arg0, void *arg1) {
 }
 
 s32 fn_80177484(void *arg0) {
-    s32 a;
-    s32 b;
-    s32 c;
-    s32 d;
+    s32 temp_r6;
+    s32 temp_r7;
+    s32 var_r4;
+    s32 var_r5;
+    u16 temp_r3;
+    u16 temp_r4;
 
-    a = M2C_FIELD(arg0, u16 *, 4) / 4;
-    b = a;
-    if (M2C_FIELD(arg0, u8 *, 8) == 2) {
-        b = a >> 1;
+    temp_r4 = M2C_FIELD(arg0, u16 *, 4);
+    temp_r6 = (s32) temp_r4 / 4;
+    if ((u8) M2C_FIELD(arg0, u8 *, 8) == 2) {
+        var_r4 = temp_r6 >> 1;
+    } else {
+        var_r4 = temp_r6;
     }
-    c = M2C_FIELD(arg0, u16 *, 6) / 4;
-    d = c;
-    if (M2C_FIELD(arg0, u8 *, 9) == 2) {
-        d = c >> 1;
+    temp_r3 = M2C_FIELD(arg0, u16 *, 6);
+    temp_r7 = (s32) temp_r3 / 4;
+    if ((u8) M2C_FIELD(arg0, u8 *, 9) == 2) {
+        var_r5 = temp_r7 >> 1;
+    } else {
+        var_r5 = temp_r7;
     }
-    return ((((a + 2) * (c + 2)) + ((b + 2) * (d + 2) * 2)) * 2) + 0x6CD8;
+    return ((((temp_r6 + 2) * (temp_r7 + 2)) + ((var_r4 + 2) * (var_r5 + 2) * 2)) * 2) + 0x6CD8;
 }
 
 void fn_80177E5C(s32 arg0, s32 arg1, s32 arg2, s32 arg3) {
