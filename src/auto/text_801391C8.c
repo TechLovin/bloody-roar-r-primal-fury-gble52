@@ -2218,16 +2218,17 @@ void fn_80149AF0(void) {
 
 void fn_80149CB0(char *arg0) {
     extern void fn_80149B84(void *);
-    char *a;
     char *b;
+    char *a;
     if (arg0 != NULL) {
         fn_80149B84(arg0);
         if (!(*(u32 *)(arg0 + 0x14) & 0x1000)) {
             for (a = *(char **)(arg0 + 0x10); a != NULL; a = *(char **)(a + 8)) {
-                if (a != NULL) {
-                    fn_80149B84(a);
-                    if (!(*(u32 *)(a + 0x14) & 0x1000)) {
-                        for (b = *(char **)(a + 0x10); b != NULL; b = *(char **)(b + 8)) {
+                char *c = a;
+                if (c != NULL) {
+                    fn_80149B84(c);
+                    if (!(*(u32 *)(c + 0x14) & 0x1000)) {
+                        for (b = *(char **)(c + 0x10); b != NULL; b = *(char **)(b + 8)) {
                             fn_80149CB0(b);
                         }
                     }
