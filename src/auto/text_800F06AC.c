@@ -591,6 +591,9 @@ s32 __DBIsExceptionMarked(u8 arg0) {
     return M2C_FIELD(__DBInterface, s32 *, 4) & (1 << arg0);
 }
 
+void DBPrintf(const char *fmt, ...) {
+}
+
 s32 fn_80104AE4(void) {
     extern s32 lbl_801FFA60;
     extern s32 lbl_801FFA80;
