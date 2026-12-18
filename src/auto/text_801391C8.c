@@ -630,6 +630,11 @@ void *fn_80153CA4(void) {
     return lbl_801FB34C;
 }
 
+void *fn_801544C4(void) {
+    extern char lbl_801FB378[];
+    return lbl_801FB378;
+}
+
 s32 fn_801544DC(void *arg0) {
     if (arg0 != NULL) {
         return M2C_FIELD(arg0, s32 *, 4);
