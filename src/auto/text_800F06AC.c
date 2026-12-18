@@ -3420,6 +3420,31 @@ void fn_80103D00(void) {
     OSInitAlarm();
 }
 
+extern s32 fn_80104550(u32, s32);
+void fn_80104238(s32 arg0, s32 arg1, u32 arg2, s32 arg3) {
+    extern s32 lbl_801D0C48[];
+    extern s32 lbl_801FFA88;
+    extern s32 lbl_801FFAA4;
+    u32 base = arg2 & 0xFFFF8000;
+    s32 addr;
+    if (base == 0) {
+        addr = 0;
+    } else {
+        addr = base + lbl_801FFA88;
+    }
+    lbl_801D0C48[0] = 2;
+    lbl_801D0C48[3] = addr;
+    lbl_801D0C48[4] = arg3;
+    lbl_801D0C48[5] = 1;
+    lbl_801D0C48[6] = arg0;
+    lbl_801D0C48[7] = arg1;
+    lbl_801D0C48[8] = arg2;
+    lbl_801D0C48[9] = arg3;
+    lbl_801D0C48[10] = -1;
+    lbl_801FFAA4 = 0;
+    fn_80104550(addr, arg3);
+}
+
 s32 fn_80104550(u32 arg0, s32 arg1) {
     extern s32 lbl_801FFA60;
     extern s32 lbl_801FFA68;
@@ -4101,9 +4126,12 @@ s32 fn_80107D6C(void) {
 }
 
 s32 fn_80107FAC(s32 idx, QNode *node) {
+    QNode *q;
+    QNode *prev;
     s32 en = OSDisableInterrupts();
-    QNode *q = &lbl_801D0DF8[idx];
-    q->prev->next = node;
+    q = &lbl_801D0DF8[idx];
+    prev = q->prev;
+    prev->next = node;
     node->prev = q->prev;
     node->next = q;
     q->prev = node;
@@ -4669,21 +4697,34 @@ void fn_801126DC(void) {
 }
 
 void fn_801132A4(s32 arg0, u32 arg1) {
+    Slot801D1120 *s = lbl_801D1120;
     if (arg1 == 0x10) {
-        lbl_801D1120[arg0].unkC = 1;
+        s[arg0].unkC = 1;
     }
     if (arg1 == 0x20) {
-        lbl_801D1120[arg0].unkC = 1;
+        s[arg0].unkC = 1;
     }
     if (arg1 == 1) {
-        lbl_801D1120[arg0].unk10 = 1;
+        s[arg0].unk10 = 1;
     }
     if (arg1 == 2) {
-        lbl_801D1120[arg0].unk10 = 1;
+        s[arg0].unk10 = 1;
     }
     if (arg1 == 0x100) {
-        lbl_801D1120[arg0].unk10 = 1;
+        s[arg0].unk10 = 1;
     }
+}
+
+s32 fn_80113328(s32 arg0, s32 arg1) {
+    s32 ret = 0;
+    if (fn_80114A70(arg0, arg1, fn_801132A4) != 0) {
+        Slot801D1120 *p = &lbl_801D1120[arg0];
+        p->unk14 = 0;
+        ret = 1;
+        p->unk10 = 0;
+        p->unkC = 0;
+    }
+    return ret;
 }
 
 extern void fn_80114C8C(Slot801D1120 *);
@@ -4691,7 +4732,8 @@ extern s32 fn_80114A70(s32, s32, void *);
 extern void fn_801132A4(s32, u32);
 extern void *memset(void *, int, unsigned long);
 void fn_801133A0(s32 arg0) {
-    Slot801D1120 *p = &lbl_801D1120[arg0];
+    Slot801D1120 *base = lbl_801D1120;
+    Slot801D1120 *p = base + arg0;
     p->unk14 = 0;
     fn_80114C8C(p);
 }
