@@ -126,6 +126,19 @@ void fn_80006BA0(void *arg0) {
 }
 
 extern f32 *lbl_801FF46C;
+extern f32 lbl_80200120, lbl_80200138, lbl_8020013C;
+void fn_80006CBC(f32 *out, s32 x, s32 y, f32 scale) {
+    s32 a = (x + 2) >> 2;
+    s32 b = (y + 2) >> 2;
+    out[0] = lbl_801FF46C[(a + 0x1000) & 0x3FFF] * lbl_801FF46C[(b + 0x1000) & 0x3FFF];
+    out[1] = lbl_801FF46C[b & 0x3FFF];
+    out[2] = lbl_801FF46C[a & 0x3FFF] * lbl_801FF46C[(b + 0x1000) & 0x3FFF];
+    out[0] *= scale;
+    out[1] *= scale;
+    out[2] *= scale;
+}
+
+extern f32 *lbl_801FF46C;
 extern f32 lbl_80200148;
 extern u8 lbl_801FF338, lbl_801FF33C;
 extern u8 *lbl_801FF340;
