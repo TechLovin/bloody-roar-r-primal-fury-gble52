@@ -3722,13 +3722,13 @@ void fn_801587CC(S801587CC *arg0, S801587CC *arg1, s32 arg2, void *arg3, s32 arg
     arg0->f50 = arg4;
 }
 
-s32 fn_80158A14(void *arg0, s32 arg1) {
+s32 fn_80158A14(PoolB *arg0, s32 arg1) {
     s32 fn_800EEF54(s32, s32);
     u32 i;
 
-    for (i = 0; i < M2C_FIELD(arg0, u32 *, 0xC); i++) {
-        if (fn_800EEF54(M2C_FIELD(arg0, s32 *, 0x30) + M2C_FIELD(M2C_FIELD(arg0, s32 *, 0x28) + i * 8, s32 *, 4), arg1) == 0) {
-            return M2C_FIELD(arg0, s32 *, 0x20) + M2C_FIELD(M2C_FIELD(arg0, s32 *, 0x28) + i * 8, s32 *, 0);
+    for (i = 0; i < arg0->fC; i++) {
+        if (fn_800EEF54(arg0->f30 + arg0->f28[i].off, arg1) == 0) {
+            return arg0->f20 + arg0->f28[i].id;
         }
     }
     return 0;
@@ -3741,21 +3741,21 @@ s32 fn_80158AB8(PoolA *arg0, s32 arg1) {
     return arg0->f30 + arg0->f2C[arg1].off;
 }
 
-void fn_80158AF0(void *arg0, s32 arg1, u32 arg2) {
+void fn_80158AF0(PoolA *arg0, s32 arg1, u32 arg2) {
     s32 fn_800EEF54(s32, s32);
     u32 i;
     u32 var_r29;
     u32 *temp_r3;
 
     var_r29 = -1;
-    for (i = 0; i < M2C_FIELD(arg0, u32 *, 0x10); i++) {
-        if (fn_800EEF54(arg1, M2C_FIELD(arg0, s32 *, 0x30) + M2C_FIELD(M2C_FIELD(arg0, s32 *, 0x2C) + i * 8, s32 *, 4)) == 0) {
-            var_r29 = M2C_FIELD(M2C_FIELD(arg0, s32 *, 0x2C) + i * 8, u32 *, 0);
+    for (i = 0; i < arg0->f10; i++) {
+        if (fn_800EEF54(arg1, arg0->f30 + arg0->f2C[i].off) == 0) {
+            var_r29 = arg0->f2C[i].id;
             break;
         }
     }
-    while (var_r29 + 0x10000 != 0xFFFFFFFF && var_r29 < M2C_FIELD(arg0, u32 *, 4)) {
-        temp_r3 = (u32 *)(M2C_FIELD(arg0, s32 *, 0x20) + var_r29);
+    while (var_r29 + 0x10000 != 0xFFFFFFFF && var_r29 < arg0->f4) {
+        temp_r3 = (u32 *)(arg0->f20 + var_r29);
         var_r29 = *temp_r3;
         *temp_r3 = arg2;
     }
@@ -3922,6 +3922,30 @@ void fn_80162448(s32 arg0, void *arg1) {
     fn_80162170(3, arg0, M2C_FIELD(arg1, u8 *, 2), M2C_FIELD(arg1, u8 *, 4), arg1);
 }
 
+void fn_80162990(N8016 *arg0, s32 arg1, u8 arg2, u8 arg3) {
+    extern void fn_80162874(void *, s32);
+    extern void fn_801615F4(void *, int, void *);
+    extern u8 lbl_801FFFC8[];
+    extern u8 *lbl_801FFFE0;
+    extern char lbl_801A7CA0[];
+    extern char lbl_801A7CB0[];
+    N8016 *n;
+    if (arg2 > lbl_801FFFC8[1]) {
+        fn_801615F4(lbl_801A7CA0, 0xCD, lbl_801A7CB0);
+    }
+    arg0->x1C = arg1;
+    arg0->b3 = arg2;
+    arg0->b5 = arg3;
+    for (n = *(N8016 **)(lbl_801FFFE4 + arg0->b3 * 4); n != NULL && n->b5 < arg0->b5; n = n->prev) {
+    }
+    if (n != NULL) {
+        n = n->next;
+    } else {
+        n = *(N8016 **)(lbl_801FFFE0 + arg0->b3 * 4);
+    }
+    fn_80162874(arg0, (s32)n);
+}
+
 void fn_80162A64(N8016 *arg0, s32 arg1, N8016 *arg2) {
     extern void fn_80162874(void *, s32);
     arg0->x1C = arg1;
@@ -3986,11 +4010,11 @@ N163 *fn_80163148(u16 id, u8 idx) {
 void fn_8016317C(u16 id) {
     extern N163 **lbl_801FFFEC;
     extern u8 lbl_801FFFC8;
-    s32 i;
     N163 *n;
+    s32 i = 0;
     s32 cnt = lbl_801FFFC8;
     N163 **tbl = lbl_801FFFEC;
-    for (i = 0; i <= cnt; i++) {
+    for (; i <= cnt; i++) {
         n = tbl[(u8)i];
         while (n != 0) {
             if (n->id == id) {
