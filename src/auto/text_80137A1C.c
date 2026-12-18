@@ -6,9 +6,8 @@ extern int OSDisableInterrupts(void);
 extern int OSEnableInterrupts(void);
 extern void (*lbl_801FFE20)(void);
 extern s32 lbl_801FFE28;
-extern u32 lbl_801FFE2C;
-extern u32 lbl_801FFE30;
-#pragma scheduling off
+extern volatile u32 lbl_801FFE2C;
+extern volatile u32 lbl_801FFE30;
 void fn_80137A1C(void) {
     int en;
     lbl_801FFE28 = 1;
