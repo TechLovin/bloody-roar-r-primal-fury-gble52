@@ -225,6 +225,11 @@ void fn_8013F144(void **arg0) {
     }
 }
 
+void *fn_8013F4F8(void) {
+    extern char lbl_801F99A0[];
+    return lbl_801F99A0;
+}
+
 void fn_8013F504(void) {
     extern s32 lbl_801FFED4;
     extern s32 lbl_801FFED8;
