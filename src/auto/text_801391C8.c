@@ -2828,6 +2828,23 @@ void fn_8014DDDC(void) {
     fn_801543A0(lbl_801F9A38, 0x48, 4);
 }
 
+f32 fn_8014E7E8(f32 d) {
+    extern f32 lbl_80201C20;
+    extern f64 lbl_80201C28;
+    extern f64 lbl_80201C30;
+    f32 len = d;
+    if (d > lbl_80201C20) {
+        f32 y;
+        f64 r = __frsqrte(d);
+        r = lbl_80201C28 * r * (lbl_80201C30 - ((f64) d * (r * r)));
+        r = lbl_80201C28 * r * (lbl_80201C30 - ((f64) d * (r * r)));
+        r = lbl_80201C28 * r * (lbl_80201C30 - ((f64) d * (r * r)));
+        y = (f32) ((f64) d * r);
+        len = y;
+    }
+    return len;
+}
+
 void fn_8014EEB0(void) {
     extern void fn_80153C38(u32);
     extern void fn_80154378(void *, void *);
@@ -3966,12 +3983,11 @@ void **fn_801563E8(void **arg0) {
 extern char lbl_801FF2AC, lbl_801FF2B4;
 extern void fn_8014D598(void *);
 extern void fn_80103888(void *, void *, void *);
-void fn_801564C8(void *arg0, f32 farg0) {
-    if (arg0 != NULL) {
-        if (M2C_FIELD(arg0, u32 *, 8) & 1) {
-            void *p = M2C_FIELD(arg0, void **, 0x18);
-            if (p != NULL) {
-                Nd *o = M2C_FIELD(p, Nd **, 0x18);
+void fn_801564C8(Hd *h, f32 farg0) {
+    if (h != NULL) {
+        if (h->flags & 1) {
+            if (h->tgt != NULL) {
+                Nd *o = h->tgt->node;
                 if (o != NULL) {
                     if (o != NULL) {
                         u32 fl;
@@ -3985,13 +4001,13 @@ void fn_801564C8(void *arg0, f32 farg0) {
                             fn_8014D598(o);
                         }
                     }
-                    fn_80103888((char *)o + 0x44, (char *)arg0 + 0xC, (char *)arg0 + 0xC);
+                    fn_80103888((char *)o + 0x44, &h->val, &h->val);
                 }
             }
-            M2C_FIELD(arg0, u32 *, 8) &= ~1;
+            h->flags &= ~1;
         }
-        M2C_FIELD(arg0, f32 *, 0xC) = farg0;
-        M2C_FIELD(arg0, u32 *, 8) |= 2;
+        h->val = farg0;
+        h->flags |= 2;
     }
 }
 
@@ -4625,8 +4641,6 @@ void fn_8015C988(s32 *arg0, s32 arg1, s32 arg2) {
     }
 }
 
-void fn_8015C49C(s32 *, s32, s32, s32);
-void fn_8015BDC0(s32 *, s32, s32, s32);
 
 s32 fn_8015CBAC(u8 *a, s32 idx, u8 *c) {
     u8 *e = a + idx * 8;
@@ -5542,7 +5556,19 @@ s32 fn_80171C90(BitReader *r) {
     u32 *tree = r->tree;
     s32 idx = tree[1];
     while (idx >= 0x100) {
-        idx = tree[2 + idx + fn_80171C50(r) * 0x200];
+        s32 n = r->bits;
+        u32 v;
+        if (n < 0) {
+            u32 *p = r->ptr;
+            n = 31;
+            r->ptr = p + 1;
+            v = *p;
+            r->cache = v;
+        } else {
+            v = r->cache;
+        }
+        r->bits = n - 1;
+        idx = tree[2 + idx + ((v >> n) & 1) * 0x200];
     }
     return tree[2 + idx];
 }
