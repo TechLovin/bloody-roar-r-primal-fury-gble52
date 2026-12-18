@@ -1,6 +1,7 @@
 /* Functions from 0x801391C8 to 0x8017882C, found by decomp-toolkit. */
 #include "common.h"
 
+typedef struct { u8 p0[8]; u16 f8; u8 pA[6]; u16 f10; u8 p12[6]; u8 f18; u8 f19; } St801FAEA0;
 extern M2C_UNK lbl_801FF0D0;
 extern M2C_UNK lbl_801FF0D8;
 typedef struct Obj141EDC Obj141EDC;
