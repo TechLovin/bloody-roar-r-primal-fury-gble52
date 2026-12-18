@@ -2965,16 +2965,11 @@ void fn_8001B6A4(void *arg0) {
 void fn_8001B7A0(void *arg0, int arg1, int arg2) {
     void fn_8000A244(s32, s32, s32);
     s32 fn_8003FF88(s32);
-    switch (fn_8003FF88(-1)) {
-    case 3:
-    case 4:
-    case 5:
-        break;
-    default:
+    s32 r = fn_8003FF88(-1);
+    if (r == 6 || r > 6 || r < 3) {
         if (*(int *)((char *)arg0 + 0x10) == 0) {
             fn_8000A244(*(int *)((char *)arg0 + 4), arg1, arg2);
         }
-        break;
     }
 }
 
@@ -4001,6 +3996,14 @@ s32 fn_80046740(void) {
     fn_801450B4(o, lbl_8020070C, lbl_80200848, lbl_8020070C, lbl_80200844);
     fn_80145074(o, lbl_8020084C, lbl_80200854);
     return o;
+}
+
+void *fn_80047480(void) {
+    u8 *p = *(u8 **)(*(u8 **)((u8 *)&lbl_801AAFF8 + 0x664) + 0x2C);
+    if (p == NULL) {
+        return lbl_801A8D78;
+    }
+    return p + 0x7C;
 }
 
 void fn_80048058(void) {
