@@ -1,6 +1,26 @@
 /* Functions from 0x801391C8 to 0x8017882C, found by decomp-toolkit. */
 #include "common.h"
 
+typedef struct Obj141EDC Obj141EDC;
+struct Obj141EDC {
+    void **vtbl;
+    u16 cnt;
+    u16 pad;
+    s32 unk8;
+    Obj141EDC *next;
+};
+void fn_801417DC(Obj141EDC *);
+static inline int dec141EDC(Obj141EDC *o) {
+    int r;
+    if (o->cnt == 0xFFFF) {
+        r = 1;
+    } else {
+        u16 c = o->cnt;
+        o->cnt = c - 1;
+        r = (c == 0);
+    }
+    return r;
+}
 void fn_801437A8(void *arg0, s32 arg1);
 void fn_801436D0(void *arg0, s32 arg1);
 void fn_80143D30(void *arg0, void *arg1);
