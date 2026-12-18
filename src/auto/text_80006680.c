@@ -186,7 +186,7 @@ void fn_8000AB10(s32 a) {
         fn_80008924((char *)&lbl_801FD890);
         break;
     case 1:
-        fn_80008924(lbl_801FD898);
+        fn_80008924((char *)&lbl_801FD898);
         break;
     }
 }
