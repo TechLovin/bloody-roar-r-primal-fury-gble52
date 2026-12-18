@@ -1379,11 +1379,12 @@ void fn_8014683C(N8014683C *a, M8014683C *b) {
     }
 }
 
-void fn_801468D0(N8014683C *arg0, s32 arg1, f32 farg0) {
+void fn_801468D0(N8014683C *arg0, u32 arg1, f32 farg0) {
+    N8014683C *p;
     if (arg0 != NULL) {
-        for (; arg0 != NULL; arg0 = arg0->next) {
-            if (arg0 != NULL && (arg1 & 8) != 0) {
-                fn_8013F570(arg0->unk18, farg0);
+        for (p = arg0; p != NULL; p = p->next) {
+            if (p != NULL && (arg1 & 8) != 0) {
+                fn_8013F570(p->unk18, farg0);
             }
         }
     }
