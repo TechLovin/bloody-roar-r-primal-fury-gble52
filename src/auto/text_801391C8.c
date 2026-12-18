@@ -17,6 +17,17 @@ typedef struct N8016 {
     s32 x18;
     s32 x1C;
 } N8016;
+typedef struct V3 { f32 x, y, z; } V3;
+typedef struct S801587CC {
+    s32 a, b, c;
+    V3 v0C;
+    V3 v18;
+    V3 v24;
+    V3 v30;
+    f32 f3C, f40, f44, f48, f4C;
+    s32 f50;
+} S801587CC;
+
 typedef struct N163 { u16 id; u16 pad; struct N163 *next0; struct N163 *next; } N163;
 typedef struct N155 { struct N155 *next; unsigned key; int val; } N155;
 typedef struct R155 { u16 pad; u16 pad2; u16 pad3; u16 cnt; } R155;
@@ -3732,6 +3743,22 @@ void fn_80162414(s32 arg0, void *arg1) {
 
 void fn_80162448(s32 arg0, void *arg1) {
     fn_80162170(3, arg0, M2C_FIELD(arg1, u8 *, 2), M2C_FIELD(arg1, u8 *, 4), arg1);
+}
+
+extern N163 **lbl_801FFFEC;
+extern void fn_80162C3C(void *, u8);
+extern void fn_80162874(void *, s32);
+extern char lbl_801A7D08[];
+extern char lbl_801A7D18[];
+N163 *fn_80163148(u16 id, u8 idx) {
+    N163 *n = lbl_801FFFEC[idx];
+    while (n != 0) {
+        if (n->id == id) {
+            return n;
+        }
+        n = n->next;
+    }
+    return 0;
 }
 
 void fn_80163294(u8 *arg0, u8 arg1, s32 arg2, s32 arg3) {
