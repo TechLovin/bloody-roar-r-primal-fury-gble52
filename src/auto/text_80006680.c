@@ -5,6 +5,16 @@ typedef struct Node { struct Node *next; int unk4; u32 unk8; } Node;
 typedef struct Obj6C { s32 f0, f4, f8, fC; void *f10; char *f14; char *f18; } Obj6C;
 typedef struct Obj6D { s32 f0; s32 f4; } Obj6D;
 extern void fn_8000878C(void);
+extern f32 *lbl_801FF46C;
+static inline int relRef(u16 *cnt) {
+    u16 old;
+    if (*cnt == 0xFFFF) {
+        return 1;
+    }
+    old = *cnt;
+    *cnt = old - 1;
+    return old == 0;
+}
 extern void fn_80164820(void *);
 extern void fn_8000B380(void);
 extern void fn_80164D98(void);
@@ -1857,10 +1867,10 @@ void fn_8008CBF4(void) {
         }
     }
     if (lbl_801A8C34[10] & 0x1000) {
-        lbl_801FE9F4 = lbl_80200E44;
         lbl_801FE9F0 = lbl_80200E20;
-        lbl_801FE9F8 = lbl_80200E50;
+        lbl_801FE9F4 = lbl_80200E44;
         lbl_801FE9FC = lbl_80200E44;
+        lbl_801FE9F8 = lbl_80200E50;
         lbl_801FEA00 = lbl_80200DF4;
     }
     fn_80008924(lbl_8018863C, lbl_801FE9F0, lbl_801FE9F4, lbl_801FE9F8);
