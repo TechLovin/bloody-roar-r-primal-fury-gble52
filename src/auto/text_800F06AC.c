@@ -315,6 +315,11 @@ s32 fn_80105B48(u32 arg0) {
     return 3;
 }
 
+extern Node fn_801066EC;
+void fn_801066C4(void) {
+    fn_801045E4(&fn_801066EC);
+}
+
 s32 fn_80107A1C(s32 arg0) {
     extern s32 lbl_801FEF60;
     s32 temp_r0;
