@@ -766,12 +766,11 @@ void fn_80007A84(void *arg0) {
     AllocNode *head = (AllocNode *)((char *)arg0 + 4);
     AllocNode *n = head;
     u32 max1, max2;
+    s32 cnt = 0;
     do {
-        switch (n->unkC) {
-        case 0:
-            break;
-        case 1:
-            break;
+        if (n->unkC == 0) {
+            cnt++;
+        } else if (n->unkC != 1) {
         }
         n = n->next;
     } while (n != head);
@@ -799,16 +798,12 @@ void fn_80007B18(void *arg0) {
     AllocNode *head = (AllocNode *)((char *)arg0 + 4);
     AllocNode *n = head;
     s32 cnt = 0;
+    s32 z = 0;
     do {
-        switch (n->unkC) {
-        case 0:
+        if (n->unkC == 0) {
             cnt++;
-            break;
-        case 1:
-            break;
-        default:
-            *(s32 *)1 = 0;
-            break;
+        } else if (n->unkC != 1) {
+            *(s32 *)1 = z;
         }
         n = n->next;
     } while (n != head);
@@ -4635,13 +4630,15 @@ void fn_8002AFE0(void) {
 void fn_8002AFE4(u8 *arg0, s32 arg1) {
     s32 fn_800C5B7C(void *, void *, s32);
     switch (arg1) {
-    case 3: case 4: case 5: case 6: case 7: case 8: case 9: case 10: case 11:
-    case 12: case 13: case 14: case 15: case 16: case 17: case 18: case 19: case 20:
+    case 3: case 6: case 10: case 14: case 17: case 20:
         *(void **)(lbl_801A8D78 + 0x860) = 0;
         *(s32 *)(lbl_801A8D78 + 0x864) = fn_800C5B7C(*(void **)(arg0 + 0x10C), *(void **)(arg0 + 0x108), arg1);
         *(s32 *)(lbl_801A8D78 + 0x54) = 0;
         *(s32 *)(lbl_801A8D78 + 0x58) = 3;
         fn_80008544(0x10, 0x800, 1);
+        break;
+    case 4: case 5: case 7: case 8: case 9: case 11: case 12: case 13:
+    case 15: case 16: case 18: case 19:
         break;
     }
 }
@@ -7306,11 +7303,13 @@ void fn_800A79E8(u32 arg0) {
     if (*(u32 *)(lbl_801A8D78 + 0x3C) == 0 && lbl_801FF710 != NULL) {
         if (lbl_801FF710->cur != NULL) {
             *lbl_801FF710->cur++ = 0x8F;
-            *(lbl_801FF710->cur + 3) = arg0;
-            *(lbl_801FF710->cur + 2) = arg0 >> 8;
-            *(lbl_801FF710->cur + 1) = arg0 >> 16;
-            *(lbl_801FF710->cur + 0) = arg0 >> 24;
-            lbl_801FF710->cur += 4;
+            q = lbl_801FF710->cur;
+            q[3] = arg0;
+            q[2] = arg0 >> 8;
+            q[1] = arg0 >> 16;
+            q[0] = arg0 >> 24;
+            q += 4;
+            lbl_801FF710->cur = q;
             if (*(u32 *)(lbl_801A8D78 + 0x3C) == 0 && lbl_801FF710 != NULL) {
                 q = lbl_801FF710->cur;
                 if (q != NULL) {
@@ -7362,6 +7361,7 @@ void fn_800AA608(u8 *arg0, s16 arg1, s16 arg2, s16 arg3, s16 arg4) {
     extern void fn_80144F40(s32, s16 *);
     extern void fn_80144FA4(s32, s16 *);
     s16 v[4];
+    s32 pad[2];
     s32 p = *(s32 *)(arg0 + 0x28);
     v[0] = arg1;
     v[1] = arg2;
