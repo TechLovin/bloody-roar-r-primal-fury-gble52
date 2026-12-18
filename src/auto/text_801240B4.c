@@ -4,6 +4,7 @@
 typedef struct Ent {
     u8 pad0[0xEC];
     u32 next;
+    u32 pad_F0;
     u32 id;
     u8 padF8[0x114 - 0xF8];
     u64 flags;
@@ -16,3 +17,20 @@ typedef struct Ent {
 extern Ent *lbl_801FFCE8;
 extern u32 fn_8012CE70(void);
 extern void fn_8013452C(s32, u8, s32);
+
+s32 fn_801240B4(s32 a, s32 b) {
+    s32 ret = 0;
+    u32 i = fn_8012CE70();
+    while (i != -1) {
+        Ent *e = &lbl_801FFCE8[(u8)i];
+        if (i != e->id) break;
+        if (e->flags & 2) {
+            fn_8013452C(a, e->b20F, b);
+        } else {
+            fn_8013452C(a, e->b122, b);
+        }
+        ret = 1;
+        i = e->next;
+    }
+    return ret;
+}
