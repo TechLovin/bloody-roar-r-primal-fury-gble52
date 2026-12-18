@@ -4193,6 +4193,21 @@ void fn_80156D98(u32 self) {
     (*(void (**)(u32))(*(char **)(lbl_801A6ED0 + 0x14) + 0x38))(self);
 }
 
+void fn_80156DE0(void) {
+    extern char lbl_801A6ED0[];
+    extern char lbl_801A71B0[];
+    void fn_8015A960(void *, void *, void *, void *, int, int);
+    void fn_80156D44(void *);
+    void fn_80156D98(void *);
+    void fn_80156308(void *);
+    void fn_80156170(void *);
+    fn_8015A960(lbl_801A6ED0, lbl_801A71B0, lbl_801A6ED0 + 0x84, lbl_801A6ED0 + 0x9C, 0x44, 0x20);
+    *(void **)(lbl_801A6ED0 + 0x30) = fn_80156D44;
+    *(void **)(lbl_801A6ED0 + 0x38) = fn_80156D98;
+    *(void **)(lbl_801A6ED0 + 0x3C) = fn_80156308;
+    *(void **)(lbl_801A6ED0 + 0x40) = fn_80156170;
+}
+
 void *fn_8015723C(void *arg0) {
     extern u8 lbl_801A6FB8[];
     extern char lbl_801FF2C0;
@@ -4526,8 +4541,10 @@ void fn_801584C4(char *obj, s32 val) {
     }
     cur = *(s32 *)(obj + 0x1c);
     if (cur == 0 || val == 0) {
-        if (cur == 0 && val == 0) {
-            return;
+        if (cur == 0) {
+            if (val == 0) {
+                return;
+            }
         }
         *(s32 *)(obj + 0x1c) = val;
         if (val != 0) {
