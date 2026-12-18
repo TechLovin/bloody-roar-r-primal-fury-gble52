@@ -13993,6 +13993,3 @@ void *__va_arg(__va_list_struct *ap, unsigned char type) {
     }
     return addr;
 }
-typedef struct LstHead { s32 pad0; s32 pad4; struct LstNode *list; struct LstEnt *res; s32 cnt; } LstHead;
-typedef struct LstNode { struct LstEnt *ent; s32 pad4; struct LstNode *next; } LstNode;
-typedef struct LstEnt { s32 pad0[3]; struct LstEnt *chain; s32 pad10[0x1C]; s32 flags; } LstEnt;
