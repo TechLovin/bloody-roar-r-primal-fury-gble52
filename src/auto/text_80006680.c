@@ -795,15 +795,20 @@ void fn_80007A84(void *arg0) {
 }
 
 void fn_80007B18(void *arg0) {
-    AllocNode *head = (AllocNode *)((char *)arg0 + 4);
-    AllocNode *n = head;
-    s32 cnt = 0;
+    AllocNode *n = (AllocNode *)((char *)arg0 + 4);
+    AllocNode *head = n;
     s32 z = 0;
+    s32 cnt = 0;
     do {
-        if (n->unkC == 0) {
+        switch (n->unkC) {
+        case 0:
             cnt++;
-        } else if (n->unkC != 1) {
+            break;
+        case 1:
+            break;
+        default:
             *(s32 *)1 = z;
+            break;
         }
         n = n->next;
     } while (n != head);
@@ -1279,6 +1284,27 @@ u8 *fn_80009974(u8 *arg0) {
 void fn_80009A48() {
     M2C_UNK fn_80150ADC(M2C_UNK);
     fn_80150ADC(1);
+}
+
+extern char lbl_8017B818[];
+extern void fn_80151C04();
+void fn_8000A130(char *arg0) {
+    fn_80008924(lbl_8017B818 + 0x60, *(s32 *)(arg0 + 0x24), *(s32 *)(arg0 + 0x28), *(s32 *)(arg0 + 0x2C), *(s32 *)(arg0 + 0x20), *(s32 *)(arg0 + 0x38));
+    fn_80008924(lbl_8017B818 + 0x78, *(f32 *)(arg0 + 4), *(f32 *)(arg0 + 8));
+    fn_80008924(lbl_8017B818 + 0x78, *(f32 *)(arg0 + 0xC), *(f32 *)(arg0 + 0x10));
+    fn_80008924(lbl_8017B818 + 0x8C, *(f32 *)(arg0 + 0x14), *(f32 *)(arg0 + 0x18));
+}
+
+void fn_8000A1C4(u8 arg0, s32 arg1) {
+    switch (arg1) {
+    case 3:
+        fn_80151D14(arg0, 0, 0xA, 0, &lbl_801FD868);
+        break;
+    case 2:
+    case 0:
+        fn_80151C04(arg0);
+        break;
+    }
 }
 
 void fn_8000A224(void) {
@@ -4601,6 +4627,28 @@ void fn_800263C0(void) {
             }
             s->f14 = p->f21C;
             s->fC |= 0x40;
+        }
+    }
+}
+
+void fn_8002A064(u8 *arg0, void *arg1, u32 *arg2) {
+    extern u8 lbl_801AB6B0[];
+    u32 *fn_8006CDC0(void *, void *, s32 **, s32 **, u32 *);
+    void fn_8002A130(s32 *, s32, u32, u32 *);
+    s32 *sp18;
+    s32 *sp14;
+    u8 *p = *(u8 **)(*(u8 **)(arg0 + 0x10) + 0x38);
+    s32 ok;
+    if ((*(u32 *)(lbl_801AB6B0 + 0xC) & 1) && p != 0 && *(s32 *)(lbl_801AB6B0 + 8) == *(s32 *)(p + 4)
+        && ((*(u32 *)(lbl_801AB6B0 + 0xC) & 0x20) || *(s32 *)(p + 0x230) == *(s32 *)(lbl_801AB6B0 + 0x10))) {
+        ok = 1;
+    } else {
+        ok = 0;
+    }
+    if (ok) {
+        fn_8006CDC0(arg0, arg1, &sp18, &sp14, arg2);
+        if ((u8 *)sp18 == p + 0x12C) {
+            fn_8002A130(sp14, *sp14, (*arg2 >> 8) & 0xFFFFFF, arg2);
         }
     }
 }
