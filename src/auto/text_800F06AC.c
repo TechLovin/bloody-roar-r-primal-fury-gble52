@@ -157,6 +157,12 @@ s32 fn_800FFA6C(void) {
     return 4;
 }
 
+void fn_80101438(void) {
+    M2C_UNK SISetSamplingRate(s32);
+    extern s32 SamplingRate_801FFA00;
+    SISetSamplingRate(SamplingRate_801FFA00);
+}
+
 s32 __DBIsExceptionMarked(u8 arg0) {
     extern void *__DBInterface;
     return M2C_FIELD(__DBInterface, s32 *, 4) & (1 << arg0);
