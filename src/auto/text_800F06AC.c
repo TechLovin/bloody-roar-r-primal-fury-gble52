@@ -28,8 +28,8 @@ struct FThread {
     FMutex *mtail;
 };
 
-extern void __OSMaskInterrupts(u32);
-extern void __OSUnmaskInterrupts(u32);
+extern u32 __OSMaskInterrupts(u32);
+extern u32 __OSUnmaskInterrupts(u32);
 
 typedef struct { f32 x, y, z; } Vec3_;
 
@@ -4651,8 +4651,8 @@ void fn_8011C2CC(void) {
     }
 }
 
-void fn_8011C560(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4) {
-    u32 *p = &((u32 *)((u8 *)gx + 0x130))[arg0];
+void fn_8011C560(u32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4) {
+    u32 *p = (u32 *)((u8 *)gx + (arg0 * 4 + 0x130));
     *p = (*p & 0xFFFF0FFF) | (arg1 << 12);
     *p = (*p & 0xFFFFF0FF) | (arg2 << 8);
     *p = (*p & 0xFFFFFF0F) | (arg3 << 4);
