@@ -1812,18 +1812,22 @@ void fn_800FA72C(MQ *mq, void *msgArray, s32 msgCount) {
 }
 
 s32 fn_800FA78C(MsgQ *mq, void *msg, s32 flags) {
-    s32 en = OSDisableInterrupts();
-    flags &= 1;
-    while (mq->usedCount >= mq->msgCount) {
-        if (flags == 0) {
+    s32 en;
+    s32 block = flags;
+    void *m = msg;
+    MsgQ *q = mq;
+    en = OSDisableInterrupts();
+    block &= 1;
+    while (q->msgCount <= q->usedCount) {
+        if (block == 0) {
             OSRestoreInterrupts(en);
             return 0;
         }
-        fn_800FD2CC(mq);
+        fn_800FD2CC(q);
     }
-    mq->msgArray[(mq->firstIndex + mq->usedCount) % mq->msgCount] = msg;
-    mq->usedCount++;
-    fn_800FD3B8(mq->queue);
+    q->msgArray[(q->firstIndex + q->usedCount) % q->msgCount] = m;
+    q->usedCount++;
+    fn_800FD3B8(q->queue);
     OSRestoreInterrupts(en);
     return 1;
 }
@@ -2180,8 +2184,39 @@ s32 fn_800FECBC(s32 chan) {
     return ret;
 }
 
+s32 EXILock(s32 chan, u32 dev, u32 cb) {
+    u32 *ecb = (u32 *)(Ecb_801D0840 + chan * 0x40);
+    s32 enabled = OSDisableInterrupts();
+    s32 i;
+    if (ecb[3] & 0x10) {
+        if (cb != 0) {
+            for (i = 0; i < (s32)ecb[9]; i++) {
+                if (ecb[10 + i * 2] == dev) {
+                    OSRestoreInterrupts(enabled);
+                    return 0;
+                }
+            }
+            ecb[10 + ecb[9] * 2 + 1] = cb;
+            ecb[10 + ecb[9] * 2] = dev;
+            ecb[9]++;
+        }
+        OSRestoreInterrupts(enabled);
+        return 0;
+    }
+    ecb[3] |= 0x10;
+    ecb[6] = dev;
+    fn_800FE160(chan, ecb);
+    OSRestoreInterrupts(enabled);
+    return 1;
+}
+
 s32 fn_800FF640(s32 chan) {
     return *(s32 *)(Ecb_801D0840 + chan * 0x40 + 0xC);
+}
+
+void fn_800FF658(void) {
+    s32 sp10;
+    fn_800FF680(0, 0, &sp10);
 }
 
 s32 fn_800FF9FC(void) {
@@ -3348,6 +3383,15 @@ void GXInitTlutRegion(s32 *arg0, s32 arg1, s32 arg2) {
     *arg0 = (*arg0 & 0xFFFFFC00) | ((u32) (arg1 + 0xFFF80000) >> 9U);
     *arg0 = (*arg0 & 0xFFE003FF) | (arg2 << 0xA);
     *arg0 = (*arg0 & 0xFFFFFF) | 0x65000000;
+}
+
+void fn_8011B7F4(void) {
+    __GXFlushTextureState();
+    *(u8 *)0xCC008000 = 0x61;
+    *(u32 *)0xCC008000 = 0x66001000;
+    *(u8 *)0xCC008000 = 0x61;
+    *(u32 *)0xCC008000 = 0x66001100;
+    __GXFlushTextureState();
 }
 
 s32 fn_8011B83C(s32 arg0) {
