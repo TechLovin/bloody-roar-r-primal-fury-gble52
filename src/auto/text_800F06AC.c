@@ -819,7 +819,7 @@ u32 fn_800F4B40(void) {
 }
 
 s32 fn_800F33A0(u8, u32, u32 *, u8 *, s32, s32);
-void fn_800F4B50(void) {
+int fn_800F4B50_tmp(void) {
     u8 sp8;
     u8 spC[4];
     u32 *p28;
