@@ -447,6 +447,20 @@ s32 fn_800F1870(Buf800F *arg0, u8 *arg1, u32 arg2) {
     return ret;
 }
 
+static inline s32 put8_800F(Buf800F *b, u8 *p) {
+    u32 pos = b->pos;
+    s32 r;
+    if (pos >= 0x880) {
+        r = 0x301;
+    } else {
+        b->pos = pos + 1;
+        r = 0;
+        b->data[pos] = *p;
+        b->size += 1;
+    }
+    return r;
+}
+
 typedef struct Buf800F2 {
     u8 pad[8];
     u32 size;
@@ -482,6 +496,61 @@ s32 fn_800F19A0(Buf800F *arg0, s16 v) {
     return fn_800F1870(arg0, src, 2);
 }
 
+s32 fn_800F19F4(Buf800F *arg0, s32 v) {
+    u8 buf[4];
+    s32 tmp = v;
+    u8 *src;
+    if (lbl_801CDE20[0] != 0) {
+        src = (u8 *)&tmp;
+    } else {
+        buf[0] = ((u8 *)&tmp)[3];
+        buf[1] = ((u8 *)&tmp)[2];
+        buf[2] = ((u8 *)&tmp)[1];
+        buf[3] = ((u8 *)&tmp)[0];
+        src = buf;
+    }
+    return fn_800F1870(arg0, src, 4);
+}
+
+s32 fn_800F1A58(Buf800F *arg0, u64 v) {
+    u8 buf[8];
+    u64 tmp = v;
+    u8 *src;
+    if (lbl_801CDE20[0] != 0) {
+        src = (u8 *)&tmp;
+    } else {
+        buf[0] = ((u8 *)&tmp)[7];
+        buf[1] = ((u8 *)&tmp)[6];
+        buf[2] = ((u8 *)&tmp)[5];
+        buf[3] = ((u8 *)&tmp)[4];
+        buf[4] = ((u8 *)&tmp)[3];
+        buf[5] = ((u8 *)&tmp)[2];
+        buf[6] = ((u8 *)&tmp)[1];
+        buf[7] = ((u8 *)&tmp)[0];
+        src = buf;
+    }
+    return fn_800F1870(arg0, src, 8);
+}
+
+s32 fn_800F1AE0(Buf800F *arg0, u8 *arg1, s32 arg2) {
+    s32 ret = 0;
+    s32 i = 0;
+    while (ret == 0 && i < arg2) {
+        u32 pos = arg0->pos;
+        if (pos >= 0x880) {
+            ret = 0x301;
+        } else {
+            arg0->pos = pos + 1;
+            ret = 0;
+            arg0->data[pos] = *arg1;
+            arg0->size += 1;
+        }
+        i++;
+        arg1++;
+    }
+    return ret;
+}
+
 s32 fn_800F2058(void) {
     return 0;
 }
@@ -492,11 +561,11 @@ void usr_put_initialize(void) {
 
 #pragma scheduling off
 s32 fn_800F2268(s32 arg0) {
-    u8 sp8[8];
+    s32 sp8;
     s32 r = fn_800F21E4(arg0, 0x80, 0);
     if (r == 0) {
-        fn_800F1458(sp8, 1);
-        fn_800F1378(sp8);
+        fn_800F1458(&sp8, 1);
+        fn_800F1378(&sp8);
     }
     return r;
 }
