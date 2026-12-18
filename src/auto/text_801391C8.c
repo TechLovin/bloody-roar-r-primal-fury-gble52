@@ -5516,6 +5516,42 @@ void fn_8016FE24(void) {
     lbl_802000D0 = -1;
 }
 
+extern u16 lbl_80200054;
+extern u16 lbl_802000DC;
+extern f32 lbl_80202000;
+extern f32 lbl_80202004;
+extern u32 lbl_801FCD48[];
+extern void *lbl_802000E0;
+s32 fn_8017050C(s32 arg0, s16 arg1) {
+    s32 n = 0;
+    PoolObj *p;
+    lbl_8020005A = 0;
+    lbl_80200054 = 0;
+    lbl_802000DC = arg1;
+    lbl_802000D8 = NULL;
+    while (n < arg0) {
+        p = (PoolObj *)fn_80157BD0(arg1);
+        if (p == NULL) {
+            return n;
+        }
+        memset(p, 0, arg1);
+        n++;
+        p->next = lbl_802000D8;
+        lbl_802000D8 = p;
+    }
+    return n;
+}
+
+void fn_801705B0(void) {
+    PoolObj *p = lbl_802000D8;
+    while (p != NULL) {
+        PoolObj *next = p->next;
+        fn_80157B9C(p);
+        p = next;
+    }
+    lbl_802000D8 = NULL;
+}
+
 void fn_801706E8(void *arg0, s32 arg1) {
     s32 fn_801705F8(s32, u16);
     M2C_FIELD(arg0, s32 *, 0x54) = fn_801705F8(arg1, M2C_FIELD(arg0, u16 *, 0x1C));
