@@ -1470,6 +1470,17 @@ s32 fn_8006BEB4(void) {
     return 0;
 }
 
+void *fn_8006C658(s32 arg0, s32 arg1, s32 arg2, s32 arg3) {
+    Obj6D *p = (Obj6D *)fn_80007F88(arg2, fn_8006D0BC, 0x2C);
+    if (p == NULL) {
+        return NULL;
+    }
+    p->f0 = 0;
+    p->f4 = arg3;
+    fn_8006C8D0(p, arg0, 0, arg1);
+    return p;
+}
+
 void fn_8006CA4C(Obj6C *o, s32 a, s32 b, s32 c) {
     o->f4 = a + 1;
     o->f8 = b;
