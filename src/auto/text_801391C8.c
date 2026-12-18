@@ -2,6 +2,9 @@
 #include "common.h"
 
 void fn_8013F9C8(s32 arg0);
+typedef struct Node8014595C {
+    struct Node8014595C *next;
+} Node8014595C;
 typedef struct Obj8013F8EC {
     char pad[0x14];
     void *unk14;
@@ -228,6 +231,7 @@ void fn_8011C9AC(s32, s32);
 void fn_8011CA18(s32, s32, s32);
 void fn_8011CBE4(s32, s32, s32, s32);
 void fn_8013D7D8(S_8013D7D8 *a) {
+    s32 r;
     fn_8011CBE4(a->f8, a->fC, a->f10, a->f14);
     if (a->f4 == 0) {
         fn_8011C3BC(a->f8, a->f18);
@@ -632,15 +636,12 @@ void fn_80145934(u32 arg0) {
 void fn_8014595C(void **arg0) {
     void fn_80145934(u32);
     void fn_80146810(s32);
-    void **a;
-    void **b;
-    void **c;
     if (arg0 != NULL) {
-        a = (void **)*arg0;
+        void **a = (void **)*arg0;
         if (a != NULL) {
-            b = (void **)*a;
+            void **b = (void **)*a;
             if (b != NULL) {
-                c = (void **)*b;
+                void **c = (void **)*b;
                 if (c != NULL) {
                     fn_8014595C((void **)*c);
                     fn_80145934((u32)c);
