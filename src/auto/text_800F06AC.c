@@ -1,5 +1,31 @@
 /* Functions from 0x800F06AC to 0x8011EB90, found by decomp-toolkit. */
 #include "common.h"
+
+typedef struct SIPacketX {
+    s32 chan;
+    u32 output;
+    u32 outputBytes;
+    u32 input;
+    u32 inputBytes;
+    u32 callback;
+    u32 pad[2];
+} SIPacketX;
+
+typedef struct SIStateX {
+    SIPacketX packet[4];
+    u8 alarm[4][0x28];
+    u8 pad[0x30];
+    s32 inputValid[4];
+    u32 input[4][2];
+} SIStateX;
+
+extern SIStateX Packet_801D0900;
+extern u8 lbl_801D0980[];
+extern u32 Type_801A07F4[];
+s32 OSDisableInterrupts(void);
+void OSRestoreInterrupts(s32);
+s32 fn_8010060C(s32, s32, s32, s32, s32);
+s32 fn_80100818(s32);
 typedef struct Node { struct Node *next; int unk4; int unk8; } Node;
 
 
