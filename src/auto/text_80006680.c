@@ -3996,12 +3996,11 @@ void fn_8001ADD8(u8 *arg0, s32 arg1) {
         }
         for (i = 0; i < 2; i++) {
             if (*(u32 *)(arg0 + 0x110 + i * 4) != 0) {
-                fn_8001B2A8(*(s32 *)(*(u8 **)(arg0 + 0x38) + 0x2C4), *(s32 *)(arg0 + 0x118 + i * 4), arg1);
+                fn_8001B2A8(*(u32 *)(arg0 + 0x110 + i * 4), *(s32 *)(*(u8 **)(arg0 + 0x38) + 0x2C4), *(s32 *)(arg0 + 0x118 + i * 4), arg1);
             }
         }
     }
 }
-
 ZSub *fn_8001AE84(s32 arg0) {
     extern ZNode **lbl_801FFFEC;
     extern u8 lbl_801FFFC8;
