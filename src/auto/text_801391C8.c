@@ -3703,9 +3703,7 @@ void fn_801587CC(S801587CC *arg0, S801587CC *arg1, s32 arg2, void *arg3, s32 arg
     if (arg0 == NULL) {
         fn_801615F4(lbl_801A7218, 0x31B, &lbl_801FF32C);
     }
-    arg0->a = arg1->a;
-    arg0->b = arg1->b;
-    arg0->c = arg1->c;
+    *(V3 *)arg0 = *(V3 *)arg1;
     fn_80103B58(arg2, arg1, &arg0->v24);
     fn_80103B98(&arg0->v24, &arg0->v30);
     fn_80103B98(arg3, &sp1C);
@@ -3738,8 +3736,8 @@ s32 fn_80158AB8(PoolA *arg0, s32 arg1) {
 
 void fn_80158AF0(PoolA *arg0, s32 arg1, u32 arg2) {
     s32 fn_800EEF54(s32, s32);
-    u32 i;
     u32 var_r29;
+    u32 i;
     u32 *temp_r3;
 
     var_r29 = -1;
@@ -3749,11 +3747,14 @@ void fn_80158AF0(PoolA *arg0, s32 arg1, u32 arg2) {
             break;
         }
     }
-    while (var_r29 + 0x10000 != 0xFFFFFFFF && var_r29 < arg0->f4) {
+    if (var_r29 == 0xFFFF0000 + 0xFFFF + 1 - 0x10000 + 0xFFFF0000) {
+        return;
+    }
+    do {
         temp_r3 = (u32 *)(arg0->f20 + var_r29);
         var_r29 = *temp_r3;
         *temp_r3 = arg2;
-    }
+    } while (var_r29 + 0x10000 != 0xFFFFFFFF && var_r29 < arg0->f4);
 }
 
 #pragma auto_inline reset
