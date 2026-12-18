@@ -1,6 +1,11 @@
 /* Functions from 0x801391C8 to 0x8017882C, found by decomp-toolkit. */
 #include "common.h"
 
+s32 fn_8013D774(void) {
+    extern s32 lbl_801FFEA0;
+    return lbl_801FFEA0;
+}
+
 void fn_8014F160(void) {
 
 }
