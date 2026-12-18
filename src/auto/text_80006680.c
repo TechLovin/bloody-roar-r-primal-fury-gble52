@@ -244,6 +244,16 @@ void fn_80034204(void) {
 
 }
 
+void fn_80036224(void *arg0) {
+    M2C_UNK fn_80036034();
+    M2C_FIELD(arg0, s32 *, 0x24C) = 0;
+    M2C_FIELD(arg0, s32 *, 0x254) = 0;
+    M2C_FIELD(arg0, s32 *, 0x258) = 0;
+    M2C_FIELD(arg0, s32 *, 0x25C) = 0;
+    M2C_FIELD(arg0, s32 *, 0x264) = 0;
+    fn_80036034();
+}
+
 s32 fn_8003625C(void *arg0) {
     return M2C_FIELD(arg0, s32 *, 0x260) >= 0x1E00;
 }
