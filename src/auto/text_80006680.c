@@ -840,6 +840,20 @@ loop_1:
     goto loop_1;
 }
 
+void fn_8000B7A4(void) {
+    extern void fn_8000C134(void);
+    extern void fn_800F76DC(void);
+    extern void fn_8014F5EC(void);
+    extern void fn_8014F5F4(void);
+    extern s16 lbl_801AA188[];
+    if (lbl_801AA188[0] > 1) {
+        fn_8014F5F4();
+        fn_8014F5EC();
+        fn_800F76DC();
+        fn_8000C134();
+    }
+}
+
 s32 fn_8000B7E8(void) {
     extern u32 lbl_801FF498;
     lbl_801FF498 = (lbl_801FF498 * 0x41C64E6D) + 0x3039;
@@ -1246,6 +1260,13 @@ void fn_8000C424(void) {
         }
         g->unk14 = g->unk10;
     }
+}
+
+s16 fn_8000C738(void) {
+    if (lbl_801AA3A8.unk0 == 0) {
+        return -2;
+    }
+    return lbl_801AA3A8.unk2;
 }
 
 void fn_8000C840(void) {
