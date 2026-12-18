@@ -9,3 +9,7 @@ void TRKUARTInterruptHandler(void) {
 
 }
 
+void EXI2_Init(void) {
+
+}
+
