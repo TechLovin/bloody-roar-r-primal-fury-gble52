@@ -148,6 +148,11 @@ void __init_user(void) {
     __init_cpp();
 }
 
+void _ExitProcess(void) {
+    M2C_UNK PPCHalt();
+    PPCHalt();
+}
+
 s32 fn_800FFA6C(void) {
     return 4;
 }
