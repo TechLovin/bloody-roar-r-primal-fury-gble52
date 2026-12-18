@@ -4522,6 +4522,21 @@ void fn_8001B5D8(char *arg0, int arg1) {
     }
 }
 
+void fn_8001B61C(void *arg0, s32 arg1) {
+    struct E { char pad[0xB0]; char *list; };
+    struct E *ents;
+    char *n;
+    if (arg0 != 0) {
+        ents = *(struct E **)((char *)arg0 + 0x38);
+        for (n = ents[arg1].list; n != 0; n = *(char **)(n + 4)) {
+            char *o = *(char **)(n + 8);
+            if (o != 0) {
+                *(unsigned *)(o + 4) |= 0x04000000;
+            }
+        }
+    }
+}
+
 void fn_8001B660(void *arg0, int arg1) {
     struct E { char pad[0xB0]; char *list; };
     struct E *ents;
@@ -12608,29 +12623,33 @@ void fn_800E435C(s32 arg0) {
     fn_800077F8(lbl_801A8760, arg0);
 }
 
-void fn_800E4BEC(s32 *arg0) {
-    extern s32 **lbl_801FF850;
-    extern s32 **lbl_801FF854;
-    s32 *n = (s32 *)arg0[8];
-    s32 *e;
-    while ((e = (s32 *)n[0]) != (s32 *)1) {
-        s32 *prev = (s32 *)e[1];
-        s32 *cell = e - 1;
-        s32 *next = (s32 *)e[2];
-        prev[2] = (s32)next;
-        next[1] = (s32)prev;
-        *cell = (s32)*lbl_801FF854;
-        *lbl_801FF854 = cell;
-        n = (s32 *)n[2];
+void fn_800E4BEC(void *arg0) {
+    extern void **lbl_801FF850;
+    extern void **lbl_801FF854;
+    void **n;
+    void **e;
+    void **h;
+    n = ((void ***)arg0)[8];
+    while ((e = (void **)n[0]) != (void **)1) {
+        void **prev = (void **)e[1];
+        void **ent = e - 1;
+        void **next = (void **)e[2];
+        prev[2] = next;
+        next[1] = prev;
+        h = lbl_801FF854;
+        ent[0] = *h;
+        *h = ent;
+        n = (void **)n[2];
     }
     {
-        s32 *prev = (s32 *)arg0[2];
-        s32 *cell = arg0 - 1;
-        s32 *next = (s32 *)arg0[3];
-        prev[2] = (s32)next;
-        next[1] = (s32)prev;
-        *cell = (s32)*lbl_801FF850;
-        *lbl_801FF850 = cell;
+        void **a = ((void ***)arg0)[2];
+        void **b = ((void ***)arg0)[3];
+        void **ent = (void **)arg0 - 1;
+        a[2] = b;
+        b[1] = a;
+        h = lbl_801FF850;
+        ent[0] = *h;
+        *h = ent;
     }
 }
 
