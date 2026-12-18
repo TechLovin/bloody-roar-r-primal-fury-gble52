@@ -7,6 +7,17 @@ typedef struct TblEnt { s32 a; s32 b; s32 c; } TblEnt;
 typedef struct Slot8001C1B8 { char pad[0x34]; s32 a, b, c, d; } Slot8001C1B8;
 typedef struct Glob8001C1B8 { char pad[0x664]; Slot8001C1B8 *slot; } Glob8001C1B8;
 void fn_800083E8(s32 n);
+static inline s32 *pool_get(s32 **fl) {
+    s32 *n = *fl;
+    s32 *r;
+    if (n == 0) {
+        r = 0;
+    } else {
+        r = n + 1;
+        *fl = (s32 *)*n;
+    }
+    return r;
+}
 typedef struct Obj8001C104 { char pad[0x110]; f32 a, b, c; char pad2[8]; u32 flags; } Obj8001C104;
 typedef struct Chan80 { s32 a; s32 b; char pad[0x78]; } Chan80;
 typedef struct {
