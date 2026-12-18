@@ -1199,14 +1199,13 @@ void *fn_80013784(void) {
     typedef struct { s32 v; } W;
     extern W lbl_8020027C;
     W sp14 = lbl_8020027C;
+    W sp10;
     W pad[2];
-    void *r = fn_80142174();
-    fn_8014070C(r, 0);
-    {
-        W sp10 = sp14;
-        fn_80141FAC(r, (s32 *)&sp10);
-    }
-    return r;
+    s32 r = (s32)fn_80142174();
+    fn_8014070C((void *)r, 0);
+    sp10 = sp14;
+    fn_80141FAC((void *)r, (s32 *)&sp10);
+    return (void *)r;
 }
 
 void *fn_800137D8(void) {
@@ -3262,6 +3261,21 @@ void fn_800C9700(void) {
         fn_800085D0();
         lbl_801FF828 = 0;
     }
+}
+
+s32 fn_800C9828(BndA *a) {
+    BndB *p = *(BndB **)((char *)&lbl_801AAFF8 + 0x668);
+    f32 v;
+    if (p == NULL) {
+        v = lbl_802013A8;
+    } else {
+        v = p->f154;
+    }
+    if (a->f44 < v) {
+        a->f44 = v;
+        a->f30 = -a->f30;
+    }
+    return 0;
 }
 
 extern f32 lbl_802013A8;
