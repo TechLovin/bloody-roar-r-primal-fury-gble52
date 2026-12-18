@@ -148,6 +148,11 @@ u8 fn_801146EC(void) {
     return lbl_801FFC08;
 }
 
+void fn_80116570(void) {
+    extern s32 lbl_801FFC2C;
+    lbl_801FFC2C = 0;
+}
+
 s32 fn_80118338(void) {
     extern s32 lbl_801FFC60;
     return lbl_801FFC60;
