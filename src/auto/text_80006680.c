@@ -1396,10 +1396,10 @@ void fn_8000C868(void) {
 s32 fn_8000C918(u32 arg0, u32 arg1) {
     extern void fn_8000C9C8();
     extern char lbl_801AA3C0[];
-    s32 count = 0;
     u32 **cur;
     u32 **next;
     u32 *d;
+    s32 count = 0;
 
     if (*(u32 *)(lbl_801AA3C0 + 0xC) == 0) {
         return 0;
@@ -1416,6 +1416,28 @@ s32 fn_8000C918(u32 arg0, u32 arg1) {
         cur = next;
     }
     return count;
+}
+
+extern s32 fn_8000CCF4();
+extern s32 fn_8000BB98(s32);
+extern s32 fn_80007DA8(void *, s32);
+extern s32 fn_8000CB28(s32, s32, s32, s32);
+extern void fn_800077F8(void *, s32);
+s32 fn_8000CA2C(s32 arg0, s32 arg1) {
+    s32 res;
+    s32 blk;
+    u32 r;
+    r = fn_8000CCF4();
+    if (r != 0) {
+        return r;
+    }
+    blk = fn_8000BB98(arg0);
+    if (blk == 0) {
+        return 0;
+    }
+    res = fn_8000CB28(arg0, blk, fn_80007DA8(lbl_801A8760, blk), arg1);
+    fn_800077F8(lbl_801A8760, blk);
+    return res;
 }
 
 s32 fn_8000D82C(s32 arg0) {
