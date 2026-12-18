@@ -1291,6 +1291,7 @@ u32 fn_8000E92C(s32 arg0) {
     case 2: *(s32 *)(lbl_801A8D78 + 0x136C) = 2; *p |= 1; break;
     case 3: *(s32 *)(lbl_801A8D78 + 0x136C) = 3; *p |= 1; break;
     case 4: *(s32 *)(lbl_801A8D78 + 0x136C) = 4; *p |= 3; break;
+    case 5: case 6: case 7: case 8: case 9: case 10: case 11: break;
     }
     return *p & 1;
 }
@@ -1330,6 +1331,27 @@ void fn_8000EBC4(s32 arg0) {
         h->unk10 = n;
         h->unk14 = n;
     }
+}
+
+s32 fn_8000EC4C(u32 arg0, s32 arg1) {
+    PNode *n;
+    PEnt *e;
+    PNode *next;
+    s32 i = 0;
+    if (lbl_801AA428.unk8 == NULL) {
+        return 0;
+    }
+    n = lbl_801AA428.unk14;
+    while ((u32)n->item != 1) {
+        next = n->next;
+        e = (PEnt *)n->item;
+        if ((arg1 & 2) && e->unk30 == arg0) { fn_8000EEAC((u32 *)e); i++; }
+        if ((arg1 & 4) && e->unk34 == arg0) { fn_8000EEAC((u32 *)e); i++; }
+        if ((arg1 & 8) && e->unk38 == arg0) { fn_8000EEAC((u32 *)e); i++; }
+        if ((arg1 & 0x10) && e->unk3C == arg0) { fn_8000EEAC((u32 *)e); i++; }
+        n = next;
+    }
+    return i;
 }
 
 s32 fn_8000ED48(s32 arg0, u32 arg1, u32 arg2) {
