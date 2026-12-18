@@ -1333,7 +1333,7 @@ void fn_8000EBC4(s32 arg0) {
     }
 }
 
-s32 fn_8000EC4C(u32 arg0, s32 arg1) {
+s32 fn_8000EC4C(u32 arg0, u32 arg1) {
     PNode *n;
     PEnt *e;
     PNode *next;
@@ -2901,20 +2901,21 @@ f32 fn_801446C4(s32);
 f32 fn_80144C08(s32);
 void fn_80144C2C(s32, f32);
 void fn_8008C154(s32 o, f32 *p) {
-    struct { f32 d[3]; f32 a[3]; f32 b[3]; } s;
+    f32 d[3];
+    f32 a[3];
+    f32 b[3];
     f32 v;
-    s32 i;
 
-    fn_801437A8(o, s.a);
-    for (i = 0; i < 3; i++) s.d[i] = p[2 + i] - s.a[i];
-    for (i = 0; i < 3; i++) s.d[i] *= p[8];
-    for (i = 0; i < 3; i++) s.a[i] += s.d[i];
-    fn_80143814(o, s.a);
-    fn_801436D0(o, s.b);
-    for (i = 0; i < 3; i++) s.d[i] = p[5 + i] - s.b[i];
-    for (i = 0; i < 3; i++) s.d[i] *= p[8];
-    for (i = 0; i < 3; i++) s.b[i] += s.d[i];
-    fn_8014373C(o, s.b);
+    fn_801437A8(o, a);
+    vsub3(d, p + 2, a);
+    vscale3(d, d, p[8]);
+    vadd3(a, a, d);
+    fn_80143814(o, a);
+    fn_801436D0(o, b);
+    vsub3(d, p + 5, b);
+    vscale3(d, d, p[8]);
+    vadd3(b, b, d);
+    fn_8014373C(o, b);
     v = fn_801446C4(o);
     fn_80144888(o, p[8] * (p[10] - v) + v);
     v = fn_80144C08(o);
