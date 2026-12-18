@@ -827,6 +827,20 @@ void fn_8000B850(void) {
     fn_8000C874(0);
 }
 
+void fn_8000B88C(s16 arg0) {
+    extern char lbl_8017BA18[];
+    extern s16 lbl_801FF4A0;
+    extern void fn_8000B310(const char *, ...);
+    extern void fn_8000C840();
+    lbl_801FF4A0 = arg0;
+    if (lbl_801FF4A0 == 1) {
+        fn_8000C840();
+    } else if (lbl_801FF4A0 >= 0 && lbl_801FF4A0 < 3) {
+    } else {
+        fn_8000B310(lbl_8017BA18);
+    }
+}
+
 s16 fn_8000B8F0(void) {
     extern s16 lbl_801FF4A0;
     return lbl_801FF4A0;
@@ -868,15 +882,14 @@ s32 fn_8000B9A4(s32 arg0, s32 arg1) {
     extern s32 fn_80105448(void *, s32, s32, s32, s32);
     extern void fn_8000CAEC(s32, s32, s32);
     extern char lbl_8017BA50[];
-    u8 sp10[0x44];
-    s32 sp44;
+    u8 sp10[0x40];
     s32 temp_r31;
     s32 temp_r30;
-    if (fn_80104EF4(arg0, sp10) == 0) {
-        fn_8000B310(lbl_8017BA50, arg0);
+    s32 name = arg0;
+    if (fn_80104EF4(name, sp10) == 0) {
+        fn_8000B310(lbl_8017BA50, name);
     }
-    sp44 = *(s32 *)(sp10 + 0x34);
-    temp_r31 = (sp44 + 0x1F) & ~0x1F;
+    temp_r31 = (*(s32 *)(sp10 + 0x34) + 0x1F) & ~0x1F;
     temp_r30 = fn_80105448(sp10, arg1, temp_r31, 0, 2);
     fn_80104FBC(sp10);
     fn_8000CAEC(arg0, arg1, temp_r30);
@@ -1153,6 +1166,13 @@ u32 fn_8000C0CC(void) {
 s32 fn_8000C134(void) {
     extern s32 lbl_801FF4A4;
     return lbl_801FF4A4;
+}
+
+void fn_8000C13C(s32 arg0) {
+    extern void *fn_8014F5EC();
+    extern void fn_800F7478();
+    fn_800F7478(fn_8014F5EC(), arg0);
+    lbl_801FF4A4 += 1;
 }
 
 void fn_8000C17C(void *arg0) {
@@ -2258,18 +2278,20 @@ extern char lbl_80180D5C[];
 extern s32 lbl_801FF578;
 s32 fn_80053D20(void) {
     switch (lbl_801AAFF8.f10) {
-    case 0:
+    case 5:
+    case 6:
         fn_800249A8(0);
         return 0;
-    case 1:
-        fn_800249A8(0);
-        return 1;
     case 2:
         fn_800249A8(0);
         return 1;
+    case 9:
+        fn_800249A8(0);
+        return 1;
     case 3:
-        return 0;
     case 4:
+    case 7:
+    case 8:
         return 1;
     default:
         return 0;
