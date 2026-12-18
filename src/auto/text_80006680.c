@@ -4280,6 +4280,14 @@ void fn_800B1C18(s16 arg0) {
     }
 }
 
+void fn_800B1C2C(s32 arg0) {
+    extern u8 *lbl_801FF76C;
+    u8 *p = lbl_801FF76C;
+    if (p != NULL) {
+        *(u16 *)(p + 6) |= arg0;
+    }
+}
+
 void fn_800B2094(void *arg0, void *arg1) {
     M2C_FIELD(arg0, f32 *, 0xB0) = (f32) M2C_FIELD(arg1, f32 *, 0);
     M2C_FIELD(arg0, f32 *, 0xB4) = (f32) M2C_FIELD(arg1, f32 *, 4);
