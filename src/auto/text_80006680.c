@@ -23,6 +23,10 @@ void fn_8000C840(void) {
 
 }
 
+s32 fn_8000C844(void) {
+    return 0;
+}
+
 void fn_8000FE38(void) {
 
 }
