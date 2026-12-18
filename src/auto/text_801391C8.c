@@ -1378,6 +1378,13 @@ s32 fn_80153F94(void) {
     return sum;
 }
 
+void fn_80154480(void) {
+    extern char lbl_801FB378[];
+    extern char lbl_801FB3A4[];
+    fn_801543A0(lbl_801FB378, 0x1C, 4);
+    fn_801543A0(lbl_801FB3A4, 0xC, 4);
+}
+
 void *fn_801544C4(void) {
     extern char lbl_801FB378[];
     return lbl_801FB378;
