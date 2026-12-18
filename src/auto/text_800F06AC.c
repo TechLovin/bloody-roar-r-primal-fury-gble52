@@ -4560,13 +4560,13 @@ void fn_80119994(u16 arg0, u16 arg1, u16 arg2, u16 arg3) {
     *p = (*p & 0xFFFFFF) | 0x4A000000;
 }
 
-void fn_80119A54(u16 arg0, s32 arg1, u16 arg2, u16 arg3) {
+void fn_80119A54(u16 arg0, u16 arg1, u16 arg2, u16 arg3) {
     u32 *p;
     *(u32 *)((u8 *)gx + 0x1F0) = 0;
     p = (u32 *)((u8 *)gx + 0x1F0);
     *p = (*p & 0xFFFFFC00) | arg0;
     p = (u32 *)((u8 *)gx + 0x1F0);
-    *p = (*p & 0xFFF003FF) | ((arg1 << 10) & 0x03FFFC00);
+    *p = (*p & 0xFFF003FF) | (arg1 << 10);
     p = (u32 *)((u8 *)gx + 0x1F0);
     *p = (*p & 0xFFFFFF) | 0x49000000;
     *(u32 *)((u8 *)gx + 0x1F4) = 0;
@@ -4934,6 +4934,7 @@ void fn_8011C5E0(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4) {
 
 void fn_8011C664(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5) {
     u32 *p = (u32 *)((u8 *)gx + arg0 * 4 + 0x130);
+    u32 v;
     *p = (*p & 0xFFFBFFFF) | ((arg1 << 18) & 0x40000);
     if (arg1 <= 1) {
         *p = (*p & 0xFFCFFFFF) | (arg3 << 20);
@@ -4944,8 +4945,9 @@ void fn_8011C664(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5) {
     }
     *p = (*p & 0xFFF7FFFF) | ((arg4 << 19) & 0x07F80000);
     *p = (*p & 0xFF3FFFFF) | (arg5 << 22);
+    v = *p;
     *(u8 *)0xCC008000 = 0x61;
-    *(u32 *)0xCC008000 = *p;
+    *(u32 *)0xCC008000 = v;
     *(u16 *)((u8 *)gx + 2) = 0;
 }
 
