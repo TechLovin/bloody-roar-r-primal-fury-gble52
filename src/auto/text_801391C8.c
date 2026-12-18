@@ -114,6 +114,11 @@ void fn_8013C748(void) {
     *(void **)(lbl_801A54C0 + 0x48) = fn_80139AF4;
 }
 
+void fn_8013CCE0(f32 farg0) {
+    extern f32 lbl_801F9900[];
+    lbl_801F9900[4] = farg0;
+}
+
 void fn_8013CCF0(u8 arg0, s32 arg1) {
     extern void fn_801197CC(u8, s32);
     extern u8 lbl_801FFE58;
