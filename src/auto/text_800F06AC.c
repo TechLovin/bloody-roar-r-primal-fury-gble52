@@ -1806,6 +1806,13 @@ s32 fn_800FA930(void) {
     return *(s32 *)0x80000028;
 }
 
+void OSInitThreadQueue();
+void fn_800FAC1C(s32 *arg0) {
+    OSInitThreadQueue();
+    arg0[2] = 0;
+    arg0[3] = 0;
+}
+
 s32 fn_800FAF68(N800FAF *arg0) {
     N800FAF *p = arg0->unk2F0;
     while (p != NULL && (p = p->unk8) != NULL) {
