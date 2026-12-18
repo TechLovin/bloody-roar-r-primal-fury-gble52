@@ -470,6 +470,14 @@ s32 fn_8000F1D8(u32 arg0, u32 arg1) {
     return i;
 }
 
+void fn_8000F230(void *dst, const char *s) {
+    s32 len = strlen(s);
+    if (len > 15) {
+        s = s + len - 15;
+    }
+    fn_800EF0E8(dst, (u32 *)s);
+}
+
 void fn_8000FE38(void) {
 
 }
@@ -1948,9 +1956,10 @@ u32 fn_800BF208(s32 arg0) {
     return (u32) (var_r4 + 0x1FFF) >> 13;
 }
 
+void fn_800C5284(s32 *, s32);
 void fn_800BF6CC(s32 arg0, s32 arg1) {
-    if (arg1 < 4 && lbl_80197DB8[arg1] == 0) {
-        fn_800C5284(arg0);
+    if (arg1 < 4 && (u32) lbl_80197DB8[arg1] == 0) {
+        fn_800C5284(&lbl_80197DB8[arg1], arg0);
     }
 }
 
