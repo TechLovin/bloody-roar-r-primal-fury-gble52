@@ -1634,6 +1634,15 @@ void OSClearContext(OSCtx *ctx) {
         *(OSCtx **)0x800000D8 = 0;
     }
 }
+
+extern void** InterruptHandlerTable_801FF980;
+void* __OSSetInterruptHandler(s16 type, void* handler) {
+    void** p = InterruptHandlerTable_801FF980 + type;
+    void* old = *p;
+    *p = handler;
+    return old;
+}
+
 #pragma peephole reset
 s32 fn_800FA930(void) {
     return *(s32 *)0x80000028;
@@ -1859,6 +1868,47 @@ s32 fn_80100310(s32 arg0) {
     *reg = v;
     OSRestoreInterrupts(en);
     return ret;
+}
+
+s32 fn_801003A8(void *arg) {
+    s32 en = OSDisableInterrupts();
+    s32 i;
+    for (i = 0; i < 4; i++) {
+        if (lbl_801D0AA0[i] == (u32)arg) {
+            OSRestoreInterrupts(en);
+            return 1;
+        }
+    }
+    for (i = 0; i < 4; i++) {
+        if (lbl_801D0AA0[i] == 0) {
+            lbl_801D0AA0[i] = (u32)arg;
+            fn_80100310(1);
+            OSRestoreInterrupts(en);
+            return 1;
+        }
+    }
+    OSRestoreInterrupts(en);
+    return 0;
+}
+
+s32 fn_80100474(void *arg) {
+    s32 en = OSDisableInterrupts();
+    s32 i;
+    for (i = 0; i < 4; i++) {
+        if (lbl_801D0AA0[i] == (u32)arg) {
+            lbl_801D0AA0[i] = 0;
+            for (i = 0; i < 4; i++) {
+                if (lbl_801D0AA0[i] != 0) break;
+            }
+            if (i == 4) {
+                fn_80100310(0);
+            }
+            OSRestoreInterrupts(en);
+            return 1;
+        }
+    }
+    OSRestoreInterrupts(en);
+    return 0;
 }
 
 void SIInit(void) {
