@@ -3355,7 +3355,6 @@ s32 fn_8011B83C(s32 arg0) {
     return temp_r0;
 }
 
-void __GXFlushTextureState(void);
 s32 fn_8011B850(s32 arg0) {
     s32 temp_r0;
     temp_r0 = M2C_FIELD(gx, s32 *, 0x414);
