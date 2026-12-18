@@ -4298,33 +4298,42 @@ s32 fn_80014E2C(Obj14 *arg0, s32 arg1, s32 arg2) {
 s32 fn_80014E90(Obj14 *arg0, s32 arg1, s32 arg2, f32 farg0) {
     extern void fn_800156A8(void *, s32);
     extern s32 fn_80014F68(void *);
+    typedef struct {
+        u32 flags;
+        u8 pad4[0x10];
+        f32 unk14;
+        u8 pad18[4];
+        u32 *unk1C;
+        s32 unk20;
+    } O;
+    O *o = (O *)arg0;
     s16 a;
-    u32 t;
+    u32 *t;
     s16 *p = (s16 *)arg1;
     if (p == 0) {
         return 0;
     }
-    *(s32 *)((u8 *)arg0 + 0x1c) = 0;
+    o->unk1C = 0;
     a = p[2];
     if (arg2 < a || arg2 >= a + p[3]) {
         return 0;
     }
-    t = ((u32 *)*(u32 *)(p + 4))[arg2 - a];
+    t = (u32 *)((u32 *)*(u32 *)(p + 4))[arg2 - a];
     if (t == 0) {
         return 0;
     }
-    *(u32 *)((u8 *)arg0 + 0x1c) = t;
-    *(s32 *)((u8 *)arg0 + 0x20) = arg2;
+    o->unk1C = t;
+    o->unk20 = arg2;
     if (0.0f == farg0) {
-        *(f32 *)((u8 *)arg0 + 0x14) = *(f32 *)(*(u8 **)((u8 *)arg0 + 0x1c) + 8);
+        o->unk14 = *(f32 *)((u8 *)o->unk1C + 8);
     } else {
-        *(f32 *)((u8 *)arg0 + 0x14) = farg0;
+        o->unk14 = farg0;
     }
-    if (!(arg0->flags & 0x80)) {
-        fn_800156A8(arg0, 0);
+    if (!(o->flags & 0x80)) {
+        fn_800156A8(o, 0);
     }
-    arg0->flags &= ~2;
-    return fn_80014F68(arg0);
+    o->flags &= ~2;
+    return fn_80014F68(o);
 }
 
 void fn_800160D0(void) {
