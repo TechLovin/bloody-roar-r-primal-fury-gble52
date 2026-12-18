@@ -38,9 +38,9 @@ s32 fn_8012CD60(void *arg0) {
 }
 
 s32 fn_8012CD74(void *arg0, u32 flag) {
-    u32 id;
-    Node *cur;
-    Node *prev;
+    register unsigned long id;
+    register Node *cur;
+    register Node *prev;
     Node *n;
     do { id = lbl_801FFD70++; } while (id == -1);
     prev = NULL;
@@ -55,11 +55,10 @@ s32 fn_8012CD74(void *arg0, u32 flag) {
         prev = cur;
         cur = cur->next;
     }
-    n = lbl_801FFD78;
-    if (n == NULL) {
+    if ((n = lbl_801FFD78) == NULL) {
         return -1;
     }
-    if ((lbl_801FFD78 = n->next) != NULL) {
+    if ((lbl_801FFD78 = lbl_801FFD78->next) != NULL) {
         lbl_801FFD78->prev = NULL;
     }
     if (prev == NULL) {
@@ -73,10 +72,10 @@ s32 fn_8012CD74(void *arg0, u32 flag) {
         cur->prev = n;
     }
     n->key = id;
-    n->val = M2C_FIELD(arg0, s32 *, 0xF4);
+    n->val = M2C_FIELD(arg0, s32 *, (u32)0xF4);
     M2C_FIELD(arg0, Node **, 0xFC) = flag ? n : NULL;
     M2C_FIELD(arg0, Node **, 0xF8) = n;
-    if (flag != 0) {
+    if (flag) {
         return id;
     }
     return M2C_FIELD(arg0, s32 *, 0xF4);
@@ -90,7 +89,7 @@ s32 fn_8012CE70(u32 key) {
             if (n->key == key) {
                 goto found;
             }
-            if (n->key > key) {
+            if (key < n->key) {
                 break;
             }
             n = n->next;
@@ -105,31 +104,30 @@ found:
 }
 
 void fn_8012CEC0(void *arg0) {
-    u8 *e = lbl_801EE588 + ((M2C_FIELD(arg0, u32 *, 0xF4) & 0xFF) << 2);
-    u8 *p = e + 0x8C0;
-    u8 *base = lbl_801EE588;
-    if (*(u16 *)(e + 0x8C2) != 1) {
+    Tbl *t = (Tbl *) lbl_801EE588;
+    Ent *e = &t->ent[M2C_FIELD(arg0, u32 *, 0xF4) & 0xFF];
+    Link *l;
+    if (e->state != 1) {
         return;
     }
-    if (p[0] != 0xFF) {
-        base[p[0] * 4 + 0x8C1] = p[1];
+    if (e->prev != 0xFF) {
+        t->ent[e->prev].next = e->next;
     } else {
-        base[M2C_FIELD(arg0, u8 *, 0x10C) + 0x9C0] = p[1];
+        t->head[M2C_FIELD(arg0, u8 *, 0x10C)] = e->next;
     }
-    if (p[1] != 0xFF) {
-        base[p[1] * 4 + 0x8C0] = p[0];
-    } else if (p[0] == 0xFF) {
-        u8 *q = base + (M2C_FIELD(arg0, u8 *, 0x10C) << 2);
-        u16 *r = (u16 *)(q + 0xAC0);
-        if (*(u16 *)(q + 0xAC2) != 0xFFFF) {
-            *(u16 *)(base + *(u16 *)(q + 0xAC2) * 4 + 0xAC0) = r[0];
+    if (e->next != 0xFF) {
+        t->ent[e->next].prev = e->prev;
+    } else if (e->prev == 0xFF) {
+        l = &t->link[M2C_FIELD(arg0, u8 *, 0x10C)];
+        if (l->next != 0xFFFF) {
+            t->link[l->next].prev = l->prev;
         } else {
-            lbl_801FFD7C = r[0];
+            lbl_801FFD7C = l->prev;
         }
-        if (r[0] != 0xFFFF) {
-            *(u16 *)(base + r[0] * 4 + 0xAC2) = r[1];
+        if (l->prev != 0xFFFF) {
+            t->link[l->prev].next = l->next;
         }
     }
-    *(u16 *)(p + 2) = 0;
+    e->state = 0;
 }
 
