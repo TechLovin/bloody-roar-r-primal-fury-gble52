@@ -2505,7 +2505,6 @@ s32 fn_800FE4B0(s32 chan, s32 data, s32 len, s32 type) {
 
 s32 EXIDma(s32 chan, u32 addr, s32 len, s32 type, u32 cb) {
     extern u8 Ecb_801D0840[];
-    extern void __OSUnmaskInterrupts(u32);
     extern void fn_800FE844(s32, s32, s32, s32);
     volatile u32 *exiRegs = (volatile u32 *)0xCC006800;
     volatile u32 *ecb = (volatile u32 *)(Ecb_801D0840 + chan * 0x40);
@@ -3138,7 +3137,9 @@ void fn_80103448(f32 m[3][4], f32 x, f32 y, f32 z) {
 
 void fn_801039CC(f32 *m, f32 fov, f32 aspect, f32 n, f32 f) {
     extern f32 fn_800F02C0(f32);
-    f32 cot = 1.0f / fn_800F02C0(0.017453292f * (fov * 0.5f));
+    extern f32 lbl_802017E8;
+    extern f32 lbl_802017EC;
+    f32 cot = 1.0f / fn_800F02C0(lbl_802017EC * (lbl_802017E8 * fov));
     f32 tmp;
     m[0] = cot / aspect;
     tmp = 1.0f / (f - n);
@@ -4662,7 +4663,7 @@ void fn_8011C560(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4) {
 }
 
 void fn_8011C5E0(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4) {
-    u32 *p = (u32 *)((u8 *)gx + (arg0 * 4 + 0x170));
+    u32 *p = (u32 *)((u32)gx + (arg0 * 4 + 0x170));
     *p = (*p & 0xFFFF1FFF) | (arg1 << 13);
     *p = (*p & 0xFFFFE3FF) | (arg2 << 10);
     *p = (*p & 0xFFFFFC7F) | (arg3 << 7);
