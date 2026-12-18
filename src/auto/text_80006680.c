@@ -11529,6 +11529,15 @@ s32 fn_800C52C8(void *arg0, s32 arg1) {
     return M2C_FIELD(arg0, s32 *, 8) + (arg1 * 8);
 }
 
+void fn_800C540C(f32 *out, s32 x, s32 y) {
+    s32 a = (x + 2) >> 2;
+    s32 b = (y + 2) >> 2;
+    f32 s = lbl_801FF46C[a & 0x3FFF];
+    out[0] = -s * lbl_801FF46C[(b + 0x1000) & 0x3FFF];
+    out[1] = lbl_801FF46C[(a + 0x1000) & 0x3FFF];
+    out[2] = s * lbl_801FF46C[b & 0x3FFF];
+}
+
 void fn_800C546C(f32 *out, s32 x, s32 y) {
     s32 a = (x + 2) >> 2;
     f32 s = lbl_801FF46C[a & 0x3FFF];
