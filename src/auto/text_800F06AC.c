@@ -690,12 +690,14 @@ void fn_800F1DA8(Buf800F2 *arg0, u8 *arg1, s32 arg2) {
     }
 }
 
+#pragma scheduling off
+#pragma peephole off
 s32 fn_800F1E1C(Buf800F2 *arg0, u32 *arg1, s32 n) {
-    s32 r = 0;
     s32 i = 0;
-    while (r == 0 && i < n) {
-        r = fn_800F1C68(arg0, (u8 *)&arg1[i]);
-        i++;
+    u32 *p = &arg1[i];
+    s32 r = 0;
+    for (; r == 0 && i < n; i++, p++) {
+        r = fn_800F1C68(arg0, (u8 *)p);
     }
     return r;
 }
@@ -2308,9 +2310,6 @@ extern u8 lbl_801FFA10;
 extern u8 lbl_801A0948[];
 s32 OSDisableInterrupts(void);
 void OSRestoreInterrupts(s32);
-typedef struct TH_800FD4BC TH_800FD4BC;
-typedef struct TQ_800FD4BC { TH_800FD4BC *head; TH_800FD4BC *tail; } TQ_800FD4BC;
-struct TH_800FD4BC { char pad[0x2E0]; TH_800FD4BC *next; TH_800FD4BC *prev; };
 void fn_800FD2CC(void *);
 #pragma scheduling off
 s32 fn_80101684(s32 arg0) {
