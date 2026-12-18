@@ -73,6 +73,15 @@ void fn_8013F504(void) {
     lbl_801FFED8 = 0;
 }
 
+void fn_8013F570(void *arg0, f32 farg0) {
+    M2C_UNK fn_80145A40(s32);
+    if (arg0 != NULL) {
+        M2C_FIELD(arg0, f32 *, 4) = farg0;
+        M2C_FIELD(arg0, s32 *, 0) = (s32) ((M2C_FIELD(arg0, s32 *, 0) & 0xBFFFFFFF) | 0x08000000);
+        fn_80145A40(M2C_FIELD(arg0, s32 *, 0x14));
+    }
+}
+
 void fn_801406EC(void *arg0, f32 farg0) {
     if (arg0 != NULL) {
         M2C_FIELD(arg0, f32 *, 8) = farg0;
