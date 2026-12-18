@@ -5198,26 +5198,22 @@ void fn_8001DFAC(void *arg0) {
 
 void fn_8001EADC(u8 *arg0) {
     extern s32 lbl_801FF520;
-    u32 a;
-    u16 h;
     if (*(s32 *)((u8 *)&lbl_801AAFF8 + 0x68C) != 0) {
         if (*(u32 *)((u8 *)lbl_801AA12C + 0x54) & 0x100) return;
     }
-    h = *(u16 *)(arg0 + 0x36E);
-    if (!(h & 0x400)) return;
+    if (!(*(u16 *)(arg0 + 0x36E) & 0x400)) return;
     if (*(u32 *)(arg0 + 0x128) & 0x01000000) return;
-    a = *(u32 *)(arg0 + 0x124);
-    if (!(a & 0x1000)) return;
-    if (a & 0x400) return;
-    if (h & 0x80) {
+    if (!(*(u32 *)(arg0 + 0x124) & 0x1000)) return;
+    if (*(u32 *)(arg0 + 0x124) & 0x400) return;
+    if (*(u16 *)(arg0 + 0x36E) & 0x80) {
         if ((*(u32 *)(arg0 + 0x11C) & 1) || (lbl_801FF520 & 2)) {
-            *(u32 *)(arg0 + 0x124) = *(u32 *)(arg0 + 0x124) | 2;
+            *(u32 *)(arg0 + 0x124) |= 2;
         }
-        *(u32 *)(arg0 + 0x124) = *(u32 *)(arg0 + 0x124) | 1;
+        *(u32 *)(arg0 + 0x124) |= 1;
         return;
     }
     if (!(lbl_801FF520 & 1)) {
-        *(u32 *)(arg0 + 0x124) = a | 1;
+        *(u32 *)(arg0 + 0x124) |= 1;
     }
 }
 
@@ -6005,7 +6001,11 @@ void fn_80025FD0(u8 *arg0, s32 arg1) {
     s->f18 = 0;
     s->f1C = 0;
     for (i = 0; i < 16; i++) {
-        for (j = 0; j < 16; j++) {
+        for (j = 0; j < 8; j++) {
+            s->w[i][j] = 0;
+            s->b[i][j] = 0;
+        }
+        for (j = 8; j < 16; j++) {
             s->w[i][j] = 0;
             s->b[i][j] = 0;
         }
