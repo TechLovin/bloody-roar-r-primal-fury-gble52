@@ -14,6 +14,12 @@ void fn_800EEEB0(s32 arg0) {
     lbl_801FEF08 = arg0;
 }
 
+s32 fn_800EEEB8(void) {
+    extern u32 lbl_801FEF08;
+    lbl_801FEF08 = (lbl_801FEF08 * 0x41C64E6D) + 0x3039;
+    return ((u32) lbl_801FEF08 >> 0x10U) & 0x7FFF;
+}
+
 s32 fn_800EF1BC(void) {
     return 0;
 }
