@@ -3686,6 +3686,16 @@ void fn_800C8E44(s32 arg0) {
     fn_800077F8(lbl_801A8760, arg0);
 }
 
+void fn_800C9458(char *arg0) {
+    extern s32 lbl_801FF828;
+    extern void fn_8016C954(int, int);
+    if (lbl_801FF828 != 0 && (*(unsigned long long *)(arg0 + 0x20) & 0x40000000ULL) != 0) {
+        fn_8016C954(0xFFFF, 0);
+        fn_8016C954(0xFFFF, 1);
+        fn_8016C954(0xFFFF, 2);
+    }
+}
+
 extern void *lbl_801FCDC8[16];
 void fn_80165CC0();
 void fn_800C9510(u32 lo, u32 hi) {
