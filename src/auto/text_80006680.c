@@ -1074,7 +1074,8 @@ void fn_8008C11C(s32 arg0) {
 
 void fn_8008C304(void) {
     extern void **lbl_801FFFEC;
-    while (*lbl_801FFFEC != 0) {
+    void *p;
+    while ((p = *lbl_801FFFEC) != 0) {
         fn_8016247C();
     }
 }
@@ -1600,18 +1601,15 @@ s32 fn_800BDB00(s32 arg0) {
     return 1;
 }
 
-extern s32 lbl_801FF7F8[];
-extern u16 lbl_801FF7D0[];
-extern u32 lbl_801FF7C8[];
 extern char lbl_801C61E0[];
 s32 fn_800BDB24(s32 arg0) {
-    extern s32 lbl_801FF7F8[2];
-    return lbl_801FF7F8[arg0];
+    extern M2C_UNK lbl_801FF7F8;
+    return *(s32 *)(&lbl_801FF7F8 + (arg0 * 4));
 }
 
 u16 fn_800BDB34(s32 arg0) {
-    extern u16 lbl_801FF7D0[4];
-    return lbl_801FF7D0[arg0];
+    extern M2C_UNK lbl_801FF7D0;
+    return *(u16 *)(&lbl_801FF7D0 + (arg0 * 2));
 }
 
 void *fn_800BDB64(s32 arg0) {
