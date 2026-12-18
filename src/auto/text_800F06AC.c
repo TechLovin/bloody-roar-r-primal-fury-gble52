@@ -30,6 +30,7 @@ extern SIRegsX Si_801A07E0;
 extern volatile u16 __DSPRegs[];
 #define DSPREG(off) __DSPRegs[(off) / 2]
 #define SIREG6C00 (*(volatile u32 *)0xCC006C00)
+extern u32 lbl_801FFB3C;
 s32 fn_8010060C();
 s32 fn_80100818(s32);
 typedef struct Node { struct Node *next; int unk4; int unk8; } Node;
@@ -813,14 +814,15 @@ s32 fn_80107D6C(void) {
 s32 __PADDisableRecalibration(s32 arg0) {
     s32 en = OSDisableInterrupts();
     s32 old;
-    if (*(volatile u8 *)0x800030E3 & 0x40) {
+    u8 *p = (u8 *)0x800030E3;
+    if (*p & 0x40) {
         old = 1;
     } else {
         old = 0;
     }
-    *(volatile u8 *)0x800030E3 = *(volatile u8 *)0x800030E3 & 0xBF;
+    *p &= 0xBF;
     if (arg0 != 0) {
-        *(volatile u8 *)0x800030E3 = *(volatile u8 *)0x800030E3 | 0x40;
+        *p |= 0x40;
     }
     OSRestoreInterrupts(en);
     return old;
@@ -841,12 +843,9 @@ s32 fn_80109F08(s32 arg0) {
 #pragma scheduling off
 void fn_80109F4C(u32 arg0, u32 arg1) {
     s32 en = OSDisableInterrupts();
-    volatile u16 *a = __DSPRegs;
-    volatile u16 *b = __DSPRegs;
-    volatile u16 *c = __DSPRegs;
-    a[0x30 / 2] = (a[0x30 / 2] & 0xFC00) | (arg0 >> 16);
-    b[0x32 / 2] = (b[0x32 / 2] & 0xFFE0) | (arg0 & 0xFFFF);
-    c[0x36 / 2] = (c[0x36 / 2] & 0x8000) | ((arg1 >> 5) & 0xFFFF);
+    DSPREG(0x30) = (DSPREG(0x30) & 0xFC00) | (arg0 >> 16);
+    DSPREG(0x32) = (DSPREG(0x32) & 0xFFE0) | (arg0 & 0xFFFF);
+    DSPREG(0x36) = (DSPREG(0x36) & 0x8000) | ((arg1 >> 5) & 0xFFFF);
     OSRestoreInterrupts(en);
 }
 #pragma scheduling reset
@@ -859,6 +858,29 @@ s32 fn_80109FEC(void) {
     return (*(u16 *)0xCC00503A << 5) & 0xFFFE0;
 }
 
+extern s32 lbl_801FFB48;
+extern u32 lbl_801FFB3C;
+extern void fn_80109DD8(void);
+void fn_801003A8(void *);
+void fn_80100474(void *);
+s32 fn_8010A13C(void);
+s32 fn_8010A22C(void);
+s32 fn_8010A314(void);
+void fn_8010A324(u32);
+u8 fn_8010A340(void);
+void fn_8010A350(u32);
+u8 fn_8010A36C(void);
+void fn_8010A644(void);
+s32 fn_80109FFC(s32 arg0) {
+    s32 old;
+    s32 en;
+    old = lbl_801FFB48;
+    en = OSDisableInterrupts();
+    lbl_801FFB48 = arg0;
+    OSRestoreInterrupts(en);
+    return old;
+}
+
 void fn_8010A040(void) {
     *(s32 *)0xCC006C00 = (*(s32 *)0xCC006C00 & 0xFFFFFFDF) | 0x20;
 }
@@ -867,8 +889,56 @@ void fn_8010A058(s32 arg0) {
     *(s32 *)0xCC006C0C = arg0;
 }
 
+void fn_8010A064(u32 arg0) {
+    u32 a;
+    u32 b;
+    s32 en;
+    if (arg0 != fn_8010A13C()) {
+        if (fn_8010A314() == 0 && arg0 == 1) {
+            a = fn_8010A36C();
+            b = fn_8010A340();
+            fn_8010A350(0);
+            fn_8010A324(0);
+            en = OSDisableInterrupts();
+            fn_8010A644();
+            SIREG6C00 = (SIREG6C00 & ~0x20) | 0x20;
+            SIREG6C00 = (SIREG6C00 & ~1) | 1;
+            OSRestoreInterrupts(en);
+            fn_8010A324(a);
+            fn_8010A350(b);
+        } else {
+            SIREG6C00 = (SIREG6C00 & ~1) | arg0;
+        }
+    }
+}
+
 s32 fn_8010A13C(void) {
     return *(s32 *)0xCC006C00 & 1;
+}
+
+void fn_8010A14C(u32 arg0) {
+    u32 a, b, c, d;
+    s32 en;
+    if (arg0 != fn_8010A22C()) {
+        SIREG6C00 &= ~0x40;
+        if (arg0 == 0) {
+            a = fn_8010A340();
+            b = fn_8010A36C();
+            c = SIREG6C00 & 1;
+            d = fn_8010A314();
+            fn_8010A324(0);
+            fn_8010A350(0);
+            en = OSDisableInterrupts();
+            fn_8010A644();
+            SIREG6C00 = (SIREG6C00 & ~0x20) | 0x20;
+            SIREG6C00 = (SIREG6C00 & ~2) | (d << 1);
+            SIREG6C00 = (SIREG6C00 & ~1) | c;
+            SIREG6C00 |= 0x40;
+            OSRestoreInterrupts(en);
+            fn_8010A324(a);
+            fn_8010A350(b);
+        }
+    }
 }
 
 s32 fn_8010A22C(void) {
@@ -887,6 +957,72 @@ u8 fn_8010A36C(void) {
     return (u8) ((u32) *(u32 *)0xCC006C04 >> 8U);
 }
 
+extern s32 lbl_801FFB88;
+extern s32 lbl_801FFB98;
+extern s32 lbl_801FFB9C;
+extern s32* lbl_801FFBA0;
+extern s32 lbl_801FFBA4;
+extern void __OSSetInterruptHandler(s32, void*);
+extern void __OSUnmaskInterrupts(u32);
+extern void fn_8010AA90(void);
+extern void fn_8010AB08(void);
+s32 fn_8010A828(s32 arg0) {
+    s32 old;
+    s32 en;
+    old = lbl_801FFB88;
+    en = OSDisableInterrupts();
+    lbl_801FFB88 = arg0;
+    OSRestoreInterrupts(en);
+    return old;
+}
+
+void fn_8010A86C(s32 arg0, u32 arg1, u32 arg2, u32 arg3) {
+    volatile u16* r = (volatile u16*)0xCC005000;
+    s32 en = OSDisableInterrupts();
+    r[0x10] = (r[0x10] & 0xFC00) | (arg1 >> 16);
+    r[0x11] = (r[0x11] & 0x1F) | (arg1 & 0xFFFF);
+    r[0x12] = (r[0x12] & 0xFC00) | (arg2 >> 16);
+    r[0x13] = (r[0x13] & 0x1F) | (arg2 & 0xFFFF);
+    r[0x14] = (r[0x14] & 0x7FFF) | (arg0 << 15);
+    r[0x14] = (r[0x14] & 0xFC00) | (arg3 >> 16);
+    r[0x15] = (r[0x15] & 0x1F) | (arg3 & 0xFFFF);
+    OSRestoreInterrupts(en);
+}
+
+s32 fn_8010A95C(s32 arg0) {
+    s32 old;
+    s32 en;
+    en = OSDisableInterrupts();
+    old = lbl_801FFB98;
+    lbl_801FFB98 = old + arg0;
+    *lbl_801FFBA0 = arg0;
+    lbl_801FFBA0 = lbl_801FFBA0 + 1;
+    lbl_801FFB9C = lbl_801FFB9C - 1;
+    OSRestoreInterrupts(en);
+    return old;
+}
+
+s32 fn_8010A9C4(s32* arg0, s32 arg1) {
+    s32 en;
+    volatile u16* r;
+    if (lbl_801FFBA4 == 1) {
+        return 0x4000;
+    }
+    en = OSDisableInterrupts();
+    lbl_801FFB88 = 0;
+    __OSSetInterruptHandler(6, fn_8010AA90);
+    __OSUnmaskInterrupts(0x2000000);
+    lbl_801FFB9C = arg1;
+    lbl_801FFB98 = 0x4000;
+    lbl_801FFBA0 = arg0;
+    r = (volatile u16*)0xCC005000;
+    r[0xD] = (r[0xD] & 0xFF00) | (*(volatile u16*)0xCC00501A & 0xFF);
+    fn_8010AB08();
+    lbl_801FFBA4 = 1;
+    OSRestoreInterrupts(en);
+    return lbl_801FFB98;
+}
+#pragma scheduling reset
 s32 fn_8010AA80(void) {
     return 0x4000;
 }
