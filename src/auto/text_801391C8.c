@@ -3964,6 +3964,24 @@ void fn_8015463C(void **arg0, u32 arg1, f32 farg0) {
     }
 }
 
+void fn_8015472C(N801546C0 *a, N801546C0 *b) {
+    extern void fn_8013F8EC(void *);
+    extern s32 fn_8013F7BC(s32);
+    N801546C0 *p;
+    N801546C0 *q;
+    if (a == NULL || b == NULL) {
+        return;
+    }
+    for (p = a, q = b; p != NULL && q != NULL; p = p->next, q = q->next) {
+        if (p != NULL && q != NULL) {
+            if (p->unk18 != NULL) {
+                fn_8013F8EC(p->unk18);
+            }
+            p->unk18 = (void *)fn_8013F7BC(q->unk4);
+        }
+    }
+}
+
 void *fn_801555CC(void) {
     extern char lbl_801FB378[];
     extern char lbl_801FF258;
