@@ -166,6 +166,21 @@ void fn_80139200(void *a, void *b, void *c) {
     }
 }
 
+void fn_801392B8(void *a, s32 arg1, f32 farg0) {
+    void fn_801468D0(s32, s32, f32);
+    void fn_8013E060(s32, s32, f32);
+    void *p;
+    if (a == NULL) {
+        return;
+    }
+    for (p = a; p != NULL; p = M2C_FIELD(p, void **, 4)) {
+        if (p != NULL) {
+            fn_801468D0(M2C_FIELD(p, s32 *, 0xC), arg1, farg0);
+            fn_8013E060(M2C_FIELD(p, s32 *, 8), arg1, farg0);
+        }
+    }
+}
+
 void **fn_801394B4(void **arg0) {
     extern u32 fn_8015B148();
     extern void **fn_8015B08C();
