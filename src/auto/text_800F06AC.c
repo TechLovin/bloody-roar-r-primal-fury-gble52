@@ -3711,10 +3711,12 @@ extern s32 lbl_801FFA50;
 void fn_80101E60(void *, void *, void *, void *, void *);
 void fn_80102134(u16, u16, u8, u16, u16, u16, u16, u16, s32);
 void fn_80102B8C(s32 arg0) {
-    s32 en = OSDisableInterrupts();
-    *(s32 *)(lbl_801D0B00 + 0x120) = arg0;
+    u8 *b = lbl_801D0B00;
+    s32 en;
+    en = OSDisableInterrupts();
+    *(s32 *)(b + 0x120) = arg0;
     lbl_801FFA50 = 1;
-    fn_80101E60(lbl_801D0B00 + 0xF0, lbl_801D0B00 + 0x124, lbl_801D0B00 + 0x128, lbl_801D0B00 + 0x13C, lbl_801D0B00 + 0x140);
+    fn_80101E60(b + 0xF0, b + 0x124, b + 0x128, b + 0x13C, b + 0x140);
     OSRestoreInterrupts(en);
 }
 
@@ -5532,6 +5534,31 @@ s32 fn_80108DA4(u32 arg0) {
     }
     OSRestoreInterrupts(ints);
     return 1;
+}
+
+void fn_80109504(s32 arg0) {
+    extern s32 __PADSpec;
+    extern void fn_80109564();
+    extern void fn_801096D8();
+    extern void fn_8010984C();
+    extern s32 lbl_801FEF84;
+    extern void (*lbl_801FEF88)();
+    __PADSpec = 0;
+    switch (arg0) {
+    case 0:
+        lbl_801FEF88 = fn_80109564;
+        break;
+    case 1:
+        lbl_801FEF88 = fn_801096D8;
+        break;
+    case 2:
+    case 3:
+    case 4:
+    case 5:
+        lbl_801FEF88 = fn_8010984C;
+        break;
+    }
+    lbl_801FEF84 = arg0;
 }
 
 u32 fn_80109E38(u32 arg0) {
