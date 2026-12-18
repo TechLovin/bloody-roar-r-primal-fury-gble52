@@ -6003,9 +6003,9 @@ void *fn_80161F10(s32 arg0, s32 arg1, u8 arg2) {
         fn_801615F4(file, 0xD8, file + 0xC);
     }
     p->unkC = arg2;
-    Obj161_setB(p, 0);
-    Obj161_setA(p, p->b);
-    Obj161_setC(p, 3);
+    p->b = 0;
+    p->a = p->b;
+    p->c = 3;
     p->x10 = arg0;
     p->x14 = arg1;
     fn_80161C7C(p, 3);
@@ -6032,6 +6032,20 @@ void fn_80161FDC(Nd161 *n) {
         p->next0 = n->next0;
     }
     fn_80154378(lbl_801FC30C, (s32)n);
+}
+
+void fn_8016208C(Ty161 *t) {
+    Nd161 *p = t->head;
+    Nd161 *next;
+    for (; p != NULL; p = next) {
+        next = p->next0;
+        if (!lbl_801FC338[0].a && p == lbl_801FFFF8) {
+            lbl_801FC338[0].c = 1;
+        } else {
+            fn_80161EA0(p);
+            fn_80154378(lbl_801FC30C, (s32)p);
+        }
+    }
 }
 
 void fn_801623A4(s32 arg0, s32 arg1, s32 arg2) {
