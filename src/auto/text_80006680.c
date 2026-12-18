@@ -2581,22 +2581,26 @@ void fn_80013BC4(void) {
 
 s32 fn_80013BE8(void *arg0) {
     u32 **t = *(u32 ***)((char *)arg0 + 0x20);
+    u32 *p;
     s32 n;
-    if (t[1] != NULL) {
-        u32 *p = t[1];
-        for (n = 0; *p != 0; p++) n++;
+    p = t[1];
+    if (p != NULL) {
+        n = 0;
+        while (*p != 0) { p++; n++; }
         return n;
     }
-    if (t[2] != NULL) {
-        u32 *p = t[2];
-        for (n = 0; *p != 0; p++) n++;
+    p = t[2];
+    if (p != NULL) {
+        n = 0;
+        while (*p != 0) { p++; n++; }
         return n;
     }
-    if (t[3] != NULL) {
-        u32 *p = t[3];
-        for (n = 0; *p != 0; p++) n++;
-        return n;
+    p = t[3];
+    if (p != NULL) {
+        n = 0;
+        while (*p != 0) { p++; n++; }
     }
+    return n;
 }
 
 void fn_80013E00(void *arg0) {
@@ -7290,14 +7294,4 @@ s32 fn_800EB1D4(s32 arg0) {
     }
     fn_800FAD30(b + 0x1370);
     return 0;
-}
-extern f32 lbl_80201578;
-extern f32 lbl_8020157C;
-static inline f32 clamp800EA(f32 x) {
-    if (x < lbl_80201578) {
-        x = lbl_80201578;
-    } else if (x > lbl_8020157C) {
-        x = lbl_8020157C;
-    }
-    return x;
 }
