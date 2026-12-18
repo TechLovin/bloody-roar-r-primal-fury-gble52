@@ -3774,8 +3774,9 @@ void fn_801059DC(u32 arg0) {
     void *temp_r31;
 
     if (arg0 == 0x10U) {
-        M2C_FIELD(lbl_801FFAC8, s32 *, 0xC) = -1;
-        fn_80105A84(lbl_801FFAC8);
+        void *p = lbl_801FFAC8;
+        M2C_FIELD(p, s32 *, 0xC) = -1;
+        fn_80105A84(p);
         return;
     }
     temp_r31 = lbl_801FFAC8;
@@ -4012,6 +4013,19 @@ void fn_80106418(u32 arg0) {
     } else {
         fn_80104740(&fn_80105BFC);
     }
+}
+
+void fn_80106514(void) {
+    extern void DCInvalidateRange(void *, u32);
+    extern void fn_80106624(void *);
+    extern void fn_801078E0(void);
+    extern char lbl_801D0D20[];
+    extern void *lbl_801FFAC8;
+    extern void (*lbl_801FFB0C)(void *);
+    fn_801078E0();
+    DCInvalidateRange(lbl_801D0D20, 0x20);
+    lbl_801FFB0C = fn_80106624;
+    fn_80106624(lbl_801FFAC8);
 }
 
 void fn_80106558(void) {
@@ -4745,11 +4759,10 @@ void fn_801139C8(u8 *arg0) {
     u8 i;
     u8 j;
     memset(arg0, 0, 0x10);
-    p = lbl_801D1120;
-    for (i = 0; i < 0x10; i++, p++) {
+    for (i = 0, p = lbl_801D1120; i < 0x10; p++, i++) {
         if (p->unk2 != 0) {
             for (j = 0; j < p->unk1; j++) {
-                s32 idx = j + p->unk0;
+                s32 idx = p->unk0 + j;
                 if (idx < 0x10) {
                     arg0[idx] = i + 1;
                 } else {
@@ -5594,21 +5607,21 @@ void fn_8011D5F8(u32 arg0, u32 arg1) {
     *(u16 *)((u8 *)gx + 2) = 0;
 }
 
-void fn_8011D64C(u32 arg0, u32 arg1) {
-    u32 v = ((arg1 & 0xFF) & ~2) | ((arg0 & 0xFF) << 1);
+void fn_8011D64C(u8 arg0, u8 arg1) {
+    u32 v = (arg1 & ~2) | (arg0 << 1);
     GXWGFifo.u8 = 0x61;
     GXWGFifo.u32 = (v & 0xFFFFFF) | 0x44000000;
     *(u16 *)((u8 *)gx + 2) = 0;
 }
 
-void fn_8011D684(u32 arg0, u32 arg1) {
+void fn_8011D684(u8 arg0, u8 arg1) {
     u32 *p = (u32 *)((u8 *)gx + 0x7C);
-    *p = (*p & ~0x400000) | ((arg1 & 0xFF) << 22);
+    *p = (*p & ~0x400000) | (arg1 << 22);
     GXWGFifo.u8 = 0x61;
     GXWGFifo.u32 = *(u32 *)((u8 *)gx + 0x7C);
     __GXFlushTextureState();
     GXWGFifo.u8 = 0x61;
-    GXWGFifo.u32 = (arg0 & 0xFF) | 0x68000000;
+    GXWGFifo.u32 = arg0 | 0x68000000;
     __GXFlushTextureState();
 }
 
