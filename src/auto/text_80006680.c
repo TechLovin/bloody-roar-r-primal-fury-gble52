@@ -8,6 +8,8 @@ typedef struct LObj { int unk0; u32 flags; } LObj;
 typedef struct LOwner { char pad[0x14]; u32 flags; LNode *list; } LOwner;
 typedef struct PNode { u32 *item; void *unk4; struct PNode *next; } PNode;
 typedef struct PHead { u32 unk0; s16 unk4; u32 *unk8; u32 unkC; PNode *unk10; PNode *unk14; } PHead;
+typedef struct PLnk { u32 unk0; struct PLnk **unk4; } PLnk;
+typedef struct PRing { u32 unk0; u32 unk4; PLnk *unk8; } PRing;
 typedef struct PFree { struct PFree *next; } PFree;
 typedef struct PEnt { u32 unk0; u32 unk4; void *unk8; void *unkC; void *unk10; char name[0x10]; u32 unk24; u32 unk28; u32 unk2C; u32 unk30; u32 unk34; u32 unk38; u32 unk3C; } PEnt;
 extern PHead lbl_801AA428;
@@ -577,10 +579,10 @@ void fn_80011238(EObj *o) {
 }
 
 void fn_800114F0(EOwner *p, s32 mode) {
-    u8 sp[0x40];
+    u8 sp[0x30];
+    EObj *o;
     s32 i;
     ESlot *s;
-    EObj *o;
     s32 off;
     fn_80102F84(sp);
     off = 0;
