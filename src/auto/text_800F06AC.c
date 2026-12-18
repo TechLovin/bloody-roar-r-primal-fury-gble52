@@ -4761,7 +4761,7 @@ void fn_801139C8(u8 *arg0) {
     u8 j;
     memset(arg0, 0, 0x10);
     p = lbl_801D1120;
-    for (i = 0; i < 0x10; i++, p++) {
+    for (i = 0; i < 0x10; p++, i++) {
         if (p->unk2 != 0) {
             for (j = 0; j < p->unk1; j++) {
                 if (j + p->unk0 < 0x10) {
@@ -4953,7 +4953,7 @@ void fn_801182A0(u8 arg0, u8 arg1) {
     *(u16 *)((u8 *)__cpReg + 2) = *(u32 *)((u8 *)gx + 8);
 }
 
-s32 fn_80118338(void) {
+s32 fn_80118338(void *arg0) {
     extern s32 lbl_801FFC60;
     return lbl_801FFC60;
 }
@@ -5609,9 +5609,9 @@ void fn_8011D5F8(u32 arg0, u32 arg1) {
 }
 
 void fn_8011D64C(u8 arg0, u8 arg1) {
-    u32 v = ((arg1 & ~2) | (arg0 << 1)) & 0xFFFFFF;
+    u32 v = (((arg1 & ~2) | (arg0 << 1)) & 0xFFFFFF) | 0x44000000;
     GXWGFifo.u8 = 0x61;
-    GXWGFifo.u32 = v | 0x44000000;
+    GXWGFifo.u32 = v;
     *(u16 *)((u8 *)gx + 2) = 0;
 }
 
@@ -5628,6 +5628,32 @@ void fn_8011D684(u8 arg0, u8 arg1) {
 
 void fn_8011D704(void) {
 
+}
+
+void fn_8011D708(s32 arg0, s32 arg1) {
+    extern void *gx;
+    extern char lbl_801D38B8[];
+    extern s32 lbl_801FFC98;
+    extern void fn_801195DC();
+    extern void GXSetCPUFifo();
+    extern void *memcpy(void *, const void *, u32);
+    s32 r = ((s32 (*)(void *))fn_80118338)(lbl_801D38B8);
+    if (*(u32 *)((u8 *)gx + 0x4F4) != 0) {
+        fn_801195DC();
+    }
+    if (*(u8 *)((u8 *)gx + 0x4F1) != 0) {
+        memcpy(lbl_801D38B8 + 0x24, gx, 0x4F8);
+    }
+    *(s32 *)(lbl_801D38B8 + 0) = arg0;
+    *(s32 *)(lbl_801D38B8 + 4) = arg0 + (arg1 - 4);
+    *(s32 *)(lbl_801D38B8 + 8) = arg1;
+    *(s32 *)(lbl_801D38B8 + 0x1C) = 0;
+    *(s32 *)(lbl_801D38B8 + 0x14) = arg0;
+    *(s32 *)(lbl_801D38B8 + 0x18) = arg0;
+    *(u8 *)((u8 *)gx + 0x4F0) = 1;
+    ((void (*)(s32, void *))fn_801180C8)(r, gx);
+    lbl_801FFC98 = r;
+    GXSetCPUFifo(lbl_801D38B8);
 }
 
 s32 fn_8011D7D0(void) {
