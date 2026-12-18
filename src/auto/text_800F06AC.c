@@ -5154,7 +5154,7 @@ void fn_80110744(s32 arg0, s32 arg1) {
 #pragma optimization_level 0
 void fn_80111028(s32 arg0, s32 arg1) {
     s32 fn_800F919C();
-    void fn_801109D0(s32, s32, s32);
+    M2C_UNK fn_801109D0(s32, s32, s32);
     fn_801109D0(arg0, fn_800F919C(), arg1);
 }
 #pragma optimization_level reset
@@ -5579,6 +5579,15 @@ void fn_80118E30(void) {
     *(s8 *)0xCC008000 = 0x48;
 }
 
+void fn_80119110(u8 arg0) {
+    u32 *p = (u32 *)((u8 *)gx + 0x204);
+    *p = (*p & 0xFFFFFFF0) | arg0;
+    GXWGFifo.u8 = 0x10;
+    GXWGFifo.u32 = 0x103F;
+    GXWGFifo.u32 = arg0;
+    *(u32 *)((u8 *)gx + 0x4F4) |= 4;
+}
+
 extern void fn_800F6458();
 void fn_80119158(void) {
     if (*(u32 *)((u8 *)gx + 0x4F4) != 0) {
@@ -5593,6 +5602,33 @@ void fn_80119158(void) {
     *(u32 *)0xCC008000 = 0;
     *(u32 *)0xCC008000 = 0;
     fn_800F6458();
+}
+
+void fn_801191B4(void) {
+    extern u8 lbl_801FFC88;
+    extern u8 lbl_801FFC8C;
+    s32 en = OSDisableInterrupts();
+    while (lbl_801FFC88 == 0) {
+        fn_800FD2CC(&lbl_801FFC8C);
+    }
+    OSRestoreInterrupts(en);
+}
+
+void fn_80119200(void) {
+    extern s8 lbl_801FFC88;
+    extern u8 lbl_801FFC8C;
+    extern void fn_80119158(void);
+    s32 en = OSDisableInterrupts();
+    *(u8 *)0xCC008000 = 0x61;
+    *(u32 *)0xCC008000 = 0x45000002;
+    fn_80119158();
+    lbl_801FFC88 = 0;
+    OSRestoreInterrupts(en);
+    en = OSDisableInterrupts();
+    while (lbl_801FFC88 == 0) {
+        fn_800FD2CC(&lbl_801FFC8C);
+    }
+    OSRestoreInterrupts(en);
 }
 
 void fn_80119280(void) {
@@ -6226,30 +6262,29 @@ void fn_8011CDC0(u8 arg0) {
 void fn_8011D16C(u8 arg0, u16 arg1, u16 *arg2) {
     u32 r;
     if (arg0 != 0) {
-        *(u8 *)0xCC008000 = 0x61;
         r = arg2[1] << 12;
         r = (r & ~0xFFF) | (arg2[0] & 0xFFF);
-        *(u32 *)0xCC008000 = (r & 0xFFFFFF) | 0xE9000000;
-        arg2 += 2;
-        *(u8 *)0xCC008000 = 0x61;
-        r = arg2[1] << 12;
-        r = (r & ~0xFFF) | (arg2[0] & 0xFFF);
-        *(u32 *)0xCC008000 = (0xEA000000 & ~0xFFFFFF) | (r & 0xFFFFFF);
-        *(u8 *)0xCC008000 = 0x61;
+        GXWGFifo.u8 = 0x61;
+        GXWGFifo.u32 = (r & 0xFFFFFF) | 0xE9000000;
         r = arg2[3] << 12;
         r = (r & ~0xFFF) | (arg2[2] & 0xFFF);
-        *(u32 *)0xCC008000 = (0xEB000000 & ~0xFFFFFF) | (r & 0xFFFFFF);
-        *(u8 *)0xCC008000 = 0x61;
+        GXWGFifo.u8 = 0x61;
+        GXWGFifo.u32 = (0xEA000000 & ~0xFFFFFF) | (r & 0xFFFFFF);
         r = arg2[5] << 12;
         r = (r & ~0xFFF) | (arg2[4] & 0xFFF);
-        *(u32 *)0xCC008000 = (0xEC000000 & ~0xFFFFFF) | (r & 0xFFFFFF);
-        *(u8 *)0xCC008000 = 0x61;
+        GXWGFifo.u8 = 0x61;
+        GXWGFifo.u32 = (0xEB000000 & ~0xFFFFFF) | (r & 0xFFFFFF);
         r = arg2[7] << 12;
         r = (r & ~0xFFF) | (arg2[6] & 0xFFF);
-        *(u32 *)0xCC008000 = (r & 0xFFFFFF) | 0xED000000;
+        GXWGFifo.u8 = 0x61;
+        GXWGFifo.u32 = (0xEC000000 & ~0xFFFFFF) | (r & 0xFFFFFF);
+        r = arg2[9] << 12;
+        r = (r & ~0xFFF) | (arg2[8] & 0xFFF);
+        GXWGFifo.u8 = 0x61;
+        GXWGFifo.u32 = (r & 0xFFFFFF) | 0xED000000;
     }
-    *(u8 *)0xCC008000 = 0x61;
-    *(u32 *)0xCC008000 = ((((arg1 + 0x156) & 0xFFFFFBFF) | ((arg0 << 10) & 0x3FC00)) & 0xFFFFFF) | 0xE8000000;
+    GXWGFifo.u8 = 0x61;
+    GXWGFifo.u32 = ((((arg1 + 0x156) & 0xFFFFFBFF) | ((arg0 << 10) & 0x3FC00)) & 0xFFFFFF) | 0xE8000000;
     *(u16 *)((u8 *)gx + 2) = 0;
 }
 
