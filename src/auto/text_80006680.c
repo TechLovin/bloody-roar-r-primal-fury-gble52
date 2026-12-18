@@ -7606,14 +7606,14 @@ s32 fn_800EB1D4(s32 arg0) {
 }
 
 s32 fn_800EB5AC(void) {
-    s32 fn_80107924();
+    s32 fn_80107924(void *);
     extern u32 lbl_801FF8CC;
     extern void *lbl_801FF8E0;
     if (lbl_801FF8E0 != NULL) {
         if (lbl_801FF8CC != 0) {
             return -1;
         }
-        return fn_80107924();
+        return fn_80107924(lbl_801FF8E0);
     }
     return -1;
 }
