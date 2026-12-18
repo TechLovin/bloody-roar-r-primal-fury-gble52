@@ -4199,6 +4199,14 @@ s32 fn_8002EA94(void) {
     return 0;
 }
 
+void fn_8002FC40(s32 *arg0) {
+    extern void fn_80008924(void *, ...);
+    extern char lbl_8017E460[];
+    extern char lbl_8017E490[];
+    fn_80008924(lbl_8017E460, arg0[0], arg0[1], arg0[2], arg0[3], arg0[4], arg0[4] / 60, (arg0[4] % 60) * 100 / 60);
+    fn_80008924(lbl_8017E490, arg0[5], arg0[6], arg0[7], arg0[8], arg0[9], arg0[10], arg0[11], arg0[12]);
+}
+
 void fn_80030C34(s32 *arg0) {
     M2C_UNK fn_80041418(M2C_UNK, M2C_UNK);
     s32 temp_r3;
