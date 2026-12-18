@@ -202,6 +202,31 @@ void fn_80007178(void) {
     fn_800A3E4C();
 }
 
+extern f32 lbl_80200120, lbl_80200138, lbl_8020013C;
+void fn_8000726C(void) {
+    void fn_801576D0();
+    s32 fn_80150484();
+    void fn_801504D4();
+    void fn_80150234();
+    void fn_801502DC();
+    extern s16 lbl_801AA188[];
+    extern u8 lbl_801FAEA0[];
+    if (lbl_801AA188[0] != 0) {
+        fn_801576D0();
+    }
+    if (fn_80150484() != 0) {
+        if (*(u16 *)(lbl_801FAEA0 + 8) <= 0x108 || lbl_801FAEA0[0x19] == 0) {
+            fn_801504D4();
+            fn_80150234(0);
+            fn_801502DC();
+            return;
+        }
+        fn_801504D4();
+        fn_80150234(2);
+        fn_801502DC();
+    }
+}
+
 void fn_80007624() {
 
 }
