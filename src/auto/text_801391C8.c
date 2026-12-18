@@ -2453,6 +2453,14 @@ void fn_8014F02C(s32 arg0) {
     lbl_801FFF40 = arg0;
 }
 
+void fn_8014F148(s32 arg0) {
+    extern s32 lbl_801F9A74[];
+    extern s32 lbl_801FF1AC;
+    extern s32 lbl_801FFF6C;
+    lbl_801F9A74[3] = lbl_801FF1AC;
+    lbl_801FFF6C = arg0;
+}
+
 void fn_8014F160(void) {
 
 }
