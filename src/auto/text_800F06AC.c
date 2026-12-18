@@ -29,6 +29,7 @@ extern SIRegsX Si_801A07E0;
 #define __SIRegs ((volatile u32 *)0xCC006400)
 extern volatile u16 __DSPRegs[];
 #define DSPREG(off) __DSPRegs[(off) / 2]
+#define SIREG6C00 (*(volatile u32 *)0xCC006C00)
 s32 fn_8010060C();
 s32 fn_80100818(s32);
 typedef struct Node { struct Node *next; int unk4; int unk8; } Node;
@@ -835,14 +836,18 @@ s32 fn_80109F08(s32 arg0) {
     return old;
 }
 
+#pragma scheduling off
 void fn_80109F4C(u32 arg0, u32 arg1) {
     s32 en = OSDisableInterrupts();
-    DSPREG(0x30) = (DSPREG(0x30) & 0xFC00) | (arg0 >> 16);
-    DSPREG(0x32) = (DSPREG(0x32) & 0xFFE0) | (arg0 & 0xFFFF);
-    DSPREG(0x36) = (DSPREG(0x36) & 0x8000) | ((arg1 >> 5) & 0xFFFF);
+    volatile u16 *a = __DSPRegs;
+    volatile u16 *b = __DSPRegs;
+    volatile u16 *c = __DSPRegs;
+    a[0x30 / 2] = (a[0x30 / 2] & 0xFC00) | (arg0 >> 16);
+    b[0x32 / 2] = (b[0x32 / 2] & 0xFFE0) | (arg0 & 0xFFFF);
+    c[0x36 / 2] = (c[0x36 / 2] & 0x8000) | ((arg1 >> 5) & 0xFFFF);
     OSRestoreInterrupts(en);
 }
-
+#pragma scheduling reset
 extern volatile u16 __DSPRegs[];
 void fn_80109FD4(void) {
     __DSPRegs[0x36 / 2] |= 0x8000;
