@@ -3142,23 +3142,18 @@ void fn_80103448(f32 m[3][4], f32 x, f32 y, f32 z) {
 
 void fn_801039CC(f32 *m, f32 fov, f32 aspect, f32 n, f32 f) {
     extern f32 fn_800F02C0(f32, f32);
-    extern f32 lbl_802017D8;
-    extern f32 lbl_802017E0;
-    extern f32 lbl_802017E4;
-    extern f32 lbl_802017E8;
-    extern f32 lbl_802017EC;
-    f32 cot = lbl_802017D8 / fn_800F02C0(lbl_802017EC * (lbl_802017E8 * fov), lbl_802017E8);
+    f32 cot = 1.0f / fn_800F02C0(0.017453292f * (0.5f * fov), 0.5f);
     f32 tmp;
     m[0] = cot / aspect;
-    m[1] = lbl_802017E0; m[2] = lbl_802017E0; m[3] = lbl_802017E0; m[4] = lbl_802017E0;
+    tmp = 1.0f / (f - n);
+    m[1] = 0.0f; m[2] = 0.0f; m[3] = 0.0f; m[4] = 0.0f;
     m[5] = cot;
-    m[6] = lbl_802017E0; m[7] = lbl_802017E0; m[8] = lbl_802017E0; m[9] = lbl_802017E0;
-    tmp = lbl_802017D8 / (f - n);
+    m[6] = 0.0f; m[7] = 0.0f; m[8] = 0.0f; m[9] = 0.0f;
     m[10] = -n * tmp;
     m[11] = tmp * -(f * n);
-    m[12] = lbl_802017E0; m[13] = lbl_802017E0;
-    m[14] = lbl_802017E4;
-    m[15] = lbl_802017E0;
+    m[12] = 0.0f; m[13] = 0.0f;
+    m[14] = 1.0f;
+    m[15] = 0.0f;
 }
 
 void fn_80103A9C(f32 m[4][4], f32 t, f32 b, f32 l, f32 r, f32 n, f32 f) {
@@ -3965,10 +3960,41 @@ s32 fn_8010EE20(void *arg0) {
     return M2C_FIELD(arg0, s32 *, 0x84);
 }
 
+s32 fn_8010F97C(s32 arg0) {
+    s32 fn_8010F234();
+    s32 fn_8010F4B8(s32, s32);
+    s32 fn_8010F6F8(s32, s32);
+    s32 r;
+    s32 sum;
+
+    r = fn_8010F234();
+    if (r < 0) {
+        return r;
+    }
+    sum = fn_8010F4B8(arg0, 0);
+    sum += fn_8010F6F8(arg0, 0);
+    switch (sum) {
+    case 0:
+        return 0;
+    case 1:
+        return -6;
+    default:
+        return -6;
+    }
+}
+
 void fn_8010FF98(s32 a, s32 b) {
     void fn_8010FA08(s32, void *, s32);
     s32 sp10;
     fn_8010FA08(a, &sp10, b);
+}
+
+s32 fn_8010FFC0(s32 a) {
+    s32 fn_800FEA7C(s32);
+    if (*(u8 *)0x800030E3 & 0x80) {
+        return 0;
+    }
+    return fn_800FEA7C(a);
 }
 
 extern char lbl_801D0ED8[];
