@@ -67,6 +67,19 @@ s32 fn_800ED080(u8 *a, u8 *b, s32 n) {
     return 0;
 }
 
+void *memchr(const void *s, int c, unsigned long n) {
+    const unsigned char *p;
+    unsigned char ch = (unsigned char)c;
+    p = (const unsigned char *)s - 1;
+    n++;
+    while (--n) {
+        if (*++p == ch) {
+            return (void *)p;
+        }
+    }
+    return 0;
+}
+
 extern void fn_800ED1CC(void *dst, const void *src, unsigned long n);
 extern void fn_800ED27C(void *dst, const void *src, unsigned long n);
 extern void fn_800ED340(void *dst, const void *src, unsigned long n);
