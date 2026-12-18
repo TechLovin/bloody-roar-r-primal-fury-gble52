@@ -53,6 +53,37 @@ void fn_8000A6B0(ObjA3 *);
 void fn_8000A6E8(ObjA3 *);
 void fn_8000A474(ObjA3 *);
 
+extern void fn_801615F4(void *, int, void *);
+extern char lbl_801FD918, lbl_801FD920;
+extern void fn_8014D598(void *);
+extern void fn_8014D808(void *);
+extern void fn_8014C11C(void *, int);
+extern void fn_8014C31C(void *, int);
+extern void fn_8014B2F0(void *);
+extern void fn_80149CB0(void *);
+extern char fn_80010BAC[];
+extern s32 lbl_801FF4D0, lbl_801FF4D4, lbl_801FF4DC, lbl_801FF4E0;
+extern void *lbl_801FF4D8;
+extern void *lbl_801FF4E4;
+
+typedef struct EVt { u8 pad[0x40]; void *f40; } EVt;
+typedef struct EObj { EVt *vt; u8 pad4[0x10]; u32 f14; void *f18; u8 pad1C[0x68]; void *f84; } EObj;
+typedef struct ESlot { u32 flags; u8 pad4[0xA4]; EObj *obj; void *link; } ESlot;
+typedef struct EOwner { u32 flags; u8 pad4[0x2C]; void *f30; s32 count; ESlot *slots; } EOwner;
+typedef struct ENode { struct ENode *prev; struct ENode *next; } ENode;
+
+static inline s32 eobj_check(EObj *o) {
+    s32 r;
+    if (o == NULL) {
+        fn_801615F4(&lbl_801FD918, 0x232, &lbl_801FD920);
+    }
+    r = 0;
+    if (!(o->f14 & 0x800000) && (o->f14 & 0x40)) {
+        r = 1;
+    }
+    return r;
+}
+
 typedef struct Obj14 {
     u32 flags;
     u8 pad4[8];
@@ -439,8 +470,8 @@ u32 *fn_8000F170(u32 arg0, u32 arg1, s32 arg2) {
     }
     n = lbl_801AA428.unk14;
     while ((u32)n->item != 1) {
+        u32 f = *n->item;
         u32 *it = n->item;
-        u32 f = *it;
         n = n->next;
         if ((f & arg0) && !(f & arg1)) {
             if (i >= arg2) {
@@ -473,7 +504,7 @@ s32 fn_8000F1D8(u32 arg0, u32 arg1) {
 void fn_8000F230(void *dst, const char *s) {
     s32 len = strlen(s);
     if (len > 15) {
-        s = s + len - 15;
+        s = &s[len] - 15;
     }
     fn_800EF0E8(dst, (u32 *)s);
 }
