@@ -6865,6 +6865,21 @@ void fn_80048BA8(void *arg0) {
     }
 }
 
+extern void fn_8004ACEC(void);
+extern char lbl_8017F584[];
+extern char lbl_8017F594[];
+extern char lbl_801FE140[];
+extern char lbl_801FE148[];
+extern char lbl_801FE150[];
+extern char lbl_801FE158[];
+extern char lbl_801FE160[];
+s32 fn_8004ACA0(s32 arg0) {
+    s32 *p = fn_80007EFC(0xA, fn_8004ACEC, 0x30);
+    p[7] = 0;
+    p[3] = arg0;
+    return 0;
+}
+
 s32 fn_8004C2D8(void) {
     extern void *fn_80007870(void *, s32);
     extern void fn_8004C328(void);
