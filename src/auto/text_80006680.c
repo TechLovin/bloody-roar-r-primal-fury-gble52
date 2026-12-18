@@ -2614,10 +2614,11 @@ void fn_80021D60(void) {
 }
 
 void fn_80021D74(void) {
-    s32 v = lbl_801AAFF8.f10;
-    if (v == 2) {
-    } else if (v >= 2) {
-    } else {
+    if (lbl_801AAFF8.f10 == 2) {
+        return;
+    }
+    if (lbl_801AAFF8.f10 >= 2) {
+        return;
     }
 }
 
@@ -4128,6 +4129,15 @@ void fn_800B0850(f32 *v) {
     v[0] = z;
 }
 
+void fn_800B0868(f32 *v) {
+    extern f32 lbl_802011B8;
+    extern f32 lbl_802011BC;
+    v[3] = lbl_802011B8;
+    v[2] = lbl_802011B8;
+    v[1] = lbl_802011B8;
+    v[0] = lbl_802011BC;
+}
+
 void fn_800B08DC(void *arg0, u8 arg1, void *arg2) {
     switch ((s32) arg1) {                           /* irregular */
     case 0x78:
@@ -4164,6 +4174,13 @@ void fn_800B0A8C(void *arg0, void *arg1) {
     M2C_FIELD(arg1, f32 *, 8) = (f32) M2C_FIELD(arg0, f32 *, 0x2C);
 }
 
+void fn_800B0AA8(f32 *arg0) {
+    extern f32 lbl_802011B8;
+    arg0[0xB] = lbl_802011B8;
+    arg0[7] = lbl_802011B8;
+    arg0[3] = lbl_802011B8;
+}
+
 void fn_800B0ABC(void *arg0, void *arg1) {
     M2C_FIELD(arg1, f32 *, 0xC) = (f32) M2C_FIELD(arg0, f32 *, 0);
     M2C_FIELD(arg1, f32 *, 0x1C) = (f32) M2C_FIELD(arg0, f32 *, 4);
@@ -4180,6 +4197,12 @@ void fn_800B0AE8(void *arg0, void *arg1) {
     M2C_FIELD(arg1, f32 *, 0xC) = (f32) M2C_FIELD(arg0, f32 *, 0xC);
     M2C_FIELD(arg1, f32 *, 0x1C) = (f32) M2C_FIELD(arg0, f32 *, 0x1C);
     M2C_FIELD(arg1, f32 *, 0x2C) = (f32) M2C_FIELD(arg0, f32 *, 0x2C);
+}
+
+void fn_800B0B04(void *arg0, void *arg1) {
+    extern char lbl_801973C0[];
+    void fn_80102FE4(void *, void *, void *);
+    fn_80102FE4(arg0, lbl_801973C0, arg1);
 }
 
 f32 fn_800B0ED0(void *arg0) {
