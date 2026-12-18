@@ -8,6 +8,15 @@ extern s32 fn_8010CE3C(s32, void (*)(s32, s32));
 
 typedef struct Ent12 { s32 a; s32 b; s32 c; } Ent12;
 
+typedef struct Slot {
+    char pad0[4];
+    s32 unk4;
+    char pad8[0x84];
+    char q[0x54];
+    char t[0x2C];
+    u32 unk10C;
+} Slot;
+
 typedef struct DvdSlot {
     s32 unk0;
     u8 pad4[0xAC - 4];
@@ -6257,6 +6266,7 @@ s32 fn_8010C5D8(s32 arg0, s32 *arg1) {
     return err ? -3 : 0;
 }
 
+#pragma scheduling off
 s32 fn_8010C6C8(s32 arg0) {
     s32 EXISelect(s32, s32, s32);
     s32 EXISync(s32);
@@ -6272,7 +6282,7 @@ s32 fn_8010C6C8(s32 arg0) {
     err |= !EXIDeselect(arg0);
     return err ? -3 : 0;
 }
-
+#pragma scheduling reset
 void fn_8010C774(char *arg0) {
     s32 chan = 0;
     char *p = lbl_801D0ED8;
