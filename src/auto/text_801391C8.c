@@ -982,6 +982,24 @@ void fn_8013C748(void) {
     *(void **)(lbl_801A54C0 + 0x48) = fn_80139AF4;
 }
 
+void fn_8013CB88(s32 arg0, s32 arg1) {
+    S_8013D7D8 s;
+    if (fn_8013D774() == 0) {
+        s.f4 = 0;
+        s.f8 = fn_8013D77C();
+        s.fC = 0xFF;
+        s.f10 = 0xFF;
+        s.f14 = 4;
+        s.f18 = 4;
+        fn_8013D7D8(&s);
+    }
+    fn_8013C9F4(arg0, arg1);
+    fn_8013DC68();
+    fn_8013D7A8();
+    fn_8013D738();
+    fn_8013C7DC(arg0);
+}
+
 #pragma push
 #pragma dont_inline on
 void fn_8013CC18(s32 arg0) {
