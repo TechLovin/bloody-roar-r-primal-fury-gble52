@@ -514,6 +514,7 @@ s32 arg1;
     Blk *start = *arg0;
     Blk *b = start;
     u32 want = (arg1 + 0x1F) & ~0x1F;
+    int ret = 0;
     do {
         if (b->c == 0) {
             u32 avail = b->size - 0x20;
@@ -531,12 +532,13 @@ s32 arg1;
                 }
                 b->c = 1;
                 *arg0 = b->a;
-                return (int)((u8 *)b + 0x20);
+                ret = (int)((u8 *)b + 0x20);
+                break;
             }
         }
         b = b->a;
     } while (b != start);
-    return 0;
+    return ret;
 }
 
 s32 fn_800083D4(void) {
@@ -1052,6 +1054,12 @@ s32 fn_8000EDFC(u32 arg0, u32 arg1) {
     return i;
 }
 
+s32 fn_8000F094(s32 arg0) {
+    s32 old = *(s32 *)&lbl_801AA428;
+    *(s32 *)&lbl_801AA428 = arg0;
+    return old;
+}
+
 PEnt *fn_8000F0A8(const char *name) {
     PHead *h = &lbl_801AA428;
     PEnt *e;
@@ -1129,8 +1137,7 @@ s32 fn_8000F1D8(u32 arg0, u32 arg1) {
 void fn_8000F230(void *dst, const char *s) {
     s32 len = strlen(s);
     if (len > 15) {
-        s += len;
-        s -= 15;
+        s = (const char *)(len + (s32)s - 15);
     }
     fn_800EF0E8(dst, (u32 *)s);
 }
