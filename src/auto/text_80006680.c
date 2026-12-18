@@ -242,6 +242,19 @@ s32 fn_8001D07C(void *arg0) {
     return M2C_FIELD(M2C_FIELD(arg0, void **, 0x40), s32 *, 0x24);
 }
 
+s32 fn_8001D0BC(void *arg0) {
+    s32 temp_r4;
+
+    temp_r4 = M2C_FIELD(arg0, s32 *, 0x20);
+    if (!(temp_r4 & 0xF)) {
+        return M2C_FIELD(M2C_FIELD(arg0, void **, 0x40), s32 *, 0x20);
+    }
+    if ((s32) (temp_r4 / 16) == 3) {
+        return M2C_FIELD(M2C_FIELD(arg0, void **, 0x40), s32 *, 0x28);
+    }
+    return M2C_FIELD(M2C_FIELD(arg0, void **, 0x40), s32 *, 0x24);
+}
+
 void fn_80022774(void *arg0, s32 arg1) {
     M2C_FIELD(arg0, s32 *, 0x788) = arg1;
 }
