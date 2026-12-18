@@ -26,6 +26,11 @@ s32 fn_80140754(void) {
     return lbl_801FFEF0;
 }
 
+s32 fn_8014075C(void) {
+    extern s32 lbl_801FFEE8;
+    return lbl_801FFEE8;
+}
+
 void fn_8014F160(void) {
 
 }
