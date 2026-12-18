@@ -1615,8 +1615,7 @@ s32 fn_8000F1D8(u32 arg0, u32 arg1) {
 void fn_8000F230(void *dst, const char *s) {
     s32 len = strlen(s);
     if (len > 15) {
-        s = (const char *)((s32)s + len);
-        s -= 15;
+        s = (const char *)(len + (s32)s - 15);
     }
     fn_800EF0E8(dst, (u32 *)s);
 }
@@ -1686,6 +1685,17 @@ void fn_8000FEA0(void) {
 
 void fn_8000FEA4(void) {
 
+}
+
+void fn_8000FEA8(void *arg0, u32 arg1) {
+    void fn_80007870(void *, void *);
+    void fn_8000790C(void *, void *);
+    extern char lbl_801A8760[];
+    if (arg1 == 0U) {
+        fn_80007870(lbl_801A8760, arg0);
+    } else {
+        fn_8000790C(lbl_801A8760, arg0);
+    }
 }
 
 void fn_80011238(EObj *o) {
@@ -3092,20 +3102,34 @@ f32 fn_801446C4(s32);
 f32 fn_80144C08(s32);
 void fn_80144C2C(s32, f32);
 void fn_8008C154(s32 o, f32 *p) {
-    f32 d[3];
-    f32 a[3];
-    f32 b[3];
     f32 v;
+    f32 *dp;
+    f32 b[3];
+    f32 a[3];
+    f32 d[3];
 
+    dp = d;
     fn_801437A8(o, a);
-    vlsub3(d, p + 2, a);
-    vlscale3(d, p[8]);
-    vladd3(a, d);
+    dp[0] = p[2] - a[0];
+    dp[1] = p[3] - a[1];
+    dp[2] = p[4] - a[2];
+    dp[0] = p[8] * dp[0];
+    dp[1] *= p[8];
+    dp[2] *= p[8];
+    a[0] += dp[0];
+    a[1] += dp[1];
+    a[2] += dp[2];
     fn_80143814(o, a);
     fn_801436D0(o, b);
-    vlsub3(d, p + 5, b);
-    vlscale3(d, p[8]);
-    vladd3(b, d);
+    dp[0] = p[5] - b[0];
+    dp[1] = p[6] - b[1];
+    dp[2] = p[7] - b[2];
+    dp[0] = p[8] * dp[0];
+    dp[1] *= p[8];
+    dp[2] *= p[8];
+    b[0] += dp[0];
+    b[1] += dp[1];
+    b[2] += dp[2];
     fn_8014373C(o, b);
     v = fn_801446C4(o);
     fn_80144888(o, p[8] * (p[10] - v) + v);
@@ -3958,8 +3982,10 @@ s32 fn_800BE8A4(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4) {
         case -5:
             *temp_r26 |= 0x10;
         default:
+        case -9:
         case -14:
         case -128:
+        case 1:
             *temp_r27 = 1;
             var_r24 = 0;
             break;
