@@ -1681,22 +1681,25 @@ u32 fn_8000CEC0(s32 arg, s32 dst) {
     char *name = (char *)arg;
     char **p;
     char *e;
-    char *s;
+    s32 s;
     s32 len;
     s32 size;
     s32 off;
-    for (p = *(char ***)(lbl_801AA3C0 + 0x18); (e = *p) != (char *)1; p = (char **)p[2]) {
-        s = name;
-        len = strlen(s);
-        if (len > 0xF) {
-            s = s + len - 0xF;
+    for (p = *(char ***)(lbl_801AA3C0 + 0x18); ; p = (char **)p[2]) {
+        e = *p;
+        if (e == (char *)1) {
+            e = 0;
+            break;
         }
-        if (fn_800EEF54((s32)(e + 0x1C), (s32)s) == 0) {
-            goto done;
+        s = (s32)name;
+        len = strlen((char *)s);
+        if (len > 0xF) {
+            s = len + s - 0xF;
+        }
+        if (fn_800EEF54((s32)(e + 0x1C), s) == 0) {
+            break;
         }
     }
-    e = 0;
-done:
     if (e == 0) {
         return 0;
     }
@@ -2899,6 +2902,14 @@ void fn_800261E8(s32 arg0) {
 void fn_80026200(s32 arg0) {
     extern s32 lbl_801AB6B0[];
     lbl_801AB6B0[3] ^= arg0;
+}
+
+void fn_80026370(void) {
+    extern s32 lbl_801AB6B0[];
+    s32 *p = *(s32 **)((char *)&lbl_801AAFF8 + lbl_801AB6B0[2] * 4 + 0x668);
+    if ((lbl_801AB6B0[3] & 0x40) && p != NULL && lbl_801AB6B0[5] != p[0x21C / 4]) {
+        lbl_801AB6B0[3] &= ~0x40;
+    }
 }
 
 void fn_8002AFE0(void) {
@@ -5056,8 +5067,8 @@ s32 fn_800BF068(s32 arg0, void *arg1, u32 arg2, s32 arg3, s32 arg4) {
 }
 
 void fn_800BF110(s32 arg0, s32 arg1, s32 arg2) {
-    s32 *temp_r30;
     s32 *temp_r31;
+    s32 *temp_r30;
     s32 var_r29;
 
     var_r29 = 0x7FFFFFFF;
