@@ -43,6 +43,7 @@ s32 fn_80104B8C();
 void fn_80105140(s32, void *, s32);
 u32 fn_80104FE0(s32, s32, u32);
 void OSReport(const char *, ...);
+void fn_80105418(void *a, DvdCtx *b);
 
 
 extern unsigned char *gTRKInputPendingPtr[];
