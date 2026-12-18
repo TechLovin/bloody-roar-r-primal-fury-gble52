@@ -892,6 +892,10 @@ u32 *fn_80075C84(void *arg0, u8 *arg1, u32 *arg2) {
     return arg2;
 }
 
+s32 fn_8007BD7C(s32 arg0, s32 arg1, s32 arg2) {
+    return arg2;
+}
+
 s32 fn_8007BD84(s32 arg0, s32 arg1, s32 arg2) {
     return arg2;
 }
