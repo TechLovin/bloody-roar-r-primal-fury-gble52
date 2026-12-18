@@ -493,6 +493,7 @@ Blk *arg1;
     Blk *p = arg1[-2].a;
     Blk *blk = arg1 - 2;
     Blk *next = blk->b;
+    Blk *pa = p->a;
     blk->c = 0;
     *arg0 = blk;
     if (next->c == 0) {
@@ -505,7 +506,7 @@ Blk *arg1;
     if (p->c == 0) {
         blk->a = p->a;
         blk->size += p->size;
-        p->a->b = blk;
+        pa->b = blk;
     }
 }
 
@@ -3505,25 +3506,28 @@ void fn_800C9700(void) {
 
 s32 fn_800C9734(Obj90 *arg0) {
     extern void **lbl_801FF838;
-    void **head = (void **)*lbl_801FF838;
+    void **pool = lbl_801FF838;
+    void **head = (void **)*pool;
     PoolEnt *e;
     if (head == NULL) {
         e = NULL;
     } else {
         e = (PoolEnt *)(head + 1);
-        *lbl_801FF838 = *head;
+        *pool = *head;
     }
     if (e != NULL) {
         u8 *t;
+        f32 *q;
         arg0->m90 = e;
         t = arg0->m20;
         t[0] = 0xE1;
         t[1] = 2;
         e->a = arg0->m2A;
         e->p = (f32 *)(arg0->m88->m10 + 0x44);
-        e->x = e->p[3];
-        e->y = e->p[7];
-        e->z = e->p[11];
+        q = e->p;
+        e->x = q[3];
+        e->y = q[7];
+        e->z = q[11];
     }
     return 0;
 }
