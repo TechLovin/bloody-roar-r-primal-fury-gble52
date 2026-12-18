@@ -3913,6 +3913,13 @@ void fn_801061F4(void) {
     fn_8010498C(M2C_FIELD(lbl_801FFACC, u8 *, 8), 0xA, fn_80106418);
 }
 
+void fn_80106228(void) {
+    extern void fn_801042B8(void *, s32, s32, void *);
+    extern void fn_80106374(void);
+    extern char lbl_801D0D20[];
+    fn_801042B8(lbl_801D0D20, 0x20, 0x420, fn_80106374);
+}
+
 void fn_80106374(u32 arg0) {
     extern void *lbl_801FFAC8;
     extern void *lbl_801FFAD0;
