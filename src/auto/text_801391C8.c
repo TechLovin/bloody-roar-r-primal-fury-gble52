@@ -4931,29 +4931,3 @@ void fn_80177E5C(s32 arg0, s32 arg1, s32 arg2, s32 arg3) {
     M2C_UNK fn_80177E80(s32, s32, s32, s32, s32);
     fn_80177E80(arg0, arg1, arg2, arg3, arg2);
 }
-typedef struct QNode {
-    struct QNode *next;
-    s32 unk4;
-    u8 unk8;
-    u8 unk9;
-    u8 unkA;
-    u16 unkC;
-    u16 unkE;
-    s32 unk10;
-    s32 unk14;
-    s32 unk18;
-    s32 unk1C;
-} QNode;
-
-typedef struct QPool {
-    u16 max;
-    u16 pad;
-    QNode *free;
-} QPool;
-
-typedef struct QList {
-    u32 pad0;
-    u16 count;
-    u16 pad6;
-    QNode *head;
-} QList;
