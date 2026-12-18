@@ -7496,7 +7496,6 @@ void fn_8011C1F4(u8 arg0) {
     *p |= 6;
 }
 
-extern void fn_8011BCEC();
 void fn_8011C220(s32 a) {
     fn_8011BCEC(a, 0, 0, 0, 0, 0, 0, 0, 0, 0);
 }
