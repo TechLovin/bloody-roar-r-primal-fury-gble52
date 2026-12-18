@@ -9,7 +9,7 @@ extern f32 lbl_802002A0;
 extern f32 lbl_802002C4;
 extern f32 lbl_8017C1B4[];
 extern u32 lbl_8017C3EC[];
-extern char lbl_801FD9D4[], lbl_801FD9DC[], lbl_801FD92C[];
+extern char lbl_801FD9D4, lbl_801FD9DC, lbl_801FD92C;
 typedef struct { char pad0[4]; s16 a; s16 count; char pad8[8]; f32 *vals; } AnimTbl;
 typedef struct { char pad0[4]; AnimTbl *tbl; } AnimInner;
 typedef struct { char pad0[0x1c]; AnimInner *inner; } AnimObj;
