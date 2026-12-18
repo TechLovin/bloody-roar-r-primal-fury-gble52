@@ -130,7 +130,7 @@ void fn_800070DC(void) {
     fn_8014FA00(0);
 }
 
-void fn_80007624(void) {
+void fn_80007624() {
 
 }
 
