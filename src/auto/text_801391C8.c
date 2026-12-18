@@ -6168,6 +6168,37 @@ void fn_80162448(s32 arg0, void *arg1) {
     fn_80162170(3, arg0, M2C_FIELD(arg1, u8 *, 2), M2C_FIELD(arg1, u8 *, 4), arg1);
 }
 
+void fn_8016247C(N163 *n) {
+    extern N163 *lbl_801FFFDC;
+    extern N163 **lbl_801FFFE8;
+    extern N163 **lbl_801FFFEC;
+    extern u8 lbl_801FC2E0[];
+    extern void fn_80163310();
+    extern void fn_80163238();
+    extern int fn_80162C3C();
+    if (!lbl_801FC338[0].a && n == lbl_801FFFDC) {
+        lbl_801FC338[0].b = 1;
+        return;
+    }
+    fn_80163310(n);
+    fn_80163238(n);
+    fn_8016208C((Ty161 *)n);
+    if (n->pad != 0xFF) {
+        fn_80162C3C(n);
+    }
+    if (n->prev != NULL) {
+        n->prev->next = n->next;
+    } else {
+        lbl_801FFFEC[n->idx] = n->next;
+    }
+    if (n->next != NULL) {
+        n->next->prev = n->prev;
+    } else {
+        lbl_801FFFE8[n->idx] = n->prev;
+    }
+    fn_80154378(lbl_801FC2E0, (s32)n);
+}
+
 void fn_801628D4(N164 *n, s32 val, u8 idx, u8 prio) {
     extern struct { u8 a; u8 b; } lbl_801FFFC8;
     extern N164 **lbl_801FFFE0;
