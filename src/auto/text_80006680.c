@@ -2907,14 +2907,14 @@ void fn_8008C154(s32 o, f32 *p) {
     f32 v;
 
     fn_801437A8(o, a);
-    vsub3(d, p + 2, a);
-    vscale3(d, d, p[8]);
-    vadd3(a, a, d);
+    vlsub3(d, p + 2, a);
+    vlscale3(d, p[8]);
+    vladd3(a, d);
     fn_80143814(o, a);
     fn_801436D0(o, b);
-    vsub3(d, p + 5, b);
-    vscale3(d, d, p[8]);
-    vadd3(b, b, d);
+    vlsub3(d, p + 5, b);
+    vlscale3(d, p[8]);
+    vladd3(b, d);
     fn_8014373C(o, b);
     v = fn_801446C4(o);
     fn_80144888(o, p[8] * (p[10] - v) + v);
@@ -4553,6 +4553,41 @@ void fn_800E435C(s32 arg0) {
     fn_800077F8(lbl_801A8760, arg0);
 }
 
+void fn_800E5914(void *arg0) {
+    extern void **lbl_801FF850;
+    extern void **lbl_801FF854;
+    void fn_800085D0(void);
+    void **p;
+    void **n;
+    void **q;
+    p = ((void ***)arg0)[3];
+    while ((n = (void **)p[0]) != (void **)1) {
+        q = (void **)n[8];
+        while (q[0] != (void *)1) {
+            void **e = (void **)q[0];
+            void **prev = (void **)e[1];
+            void **ent = e - 1;
+            void **next = (void **)e[2];
+            prev[2] = next;
+            next[1] = prev;
+            ent[0] = *lbl_801FF854;
+            *lbl_801FF854 = ent;
+            q = (void **)q[2];
+        }
+        {
+            void **a = (void **)n[2];
+            void **b = (void **)n[3];
+            void **ent = n - 1;
+            a[2] = b;
+            b[1] = a;
+            ent[0] = *lbl_801FF850;
+            *lbl_801FF850 = ent;
+        }
+        p = (void **)p[2];
+    }
+    fn_800085D0();
+}
+
 void fn_800E79A4(void *arg0) {
     extern s32 **lbl_801FF84C;
     extern char lbl_801A8760[];
@@ -4579,6 +4614,7 @@ s32 fn_800E7A18(u16 *arg0, u32 arg1) {
     void fn_80126080(s32, u32, int, int, int);
     u16 *buf;
     u32 off;
+    u32 pad[4];
     off = ((arg1 + 0x1E0) / 960) * 0x3C0;
     if (off >= 0x4B00) {
         off -= 0x4B00;
