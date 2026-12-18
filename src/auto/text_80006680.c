@@ -6838,8 +6838,6 @@ s32 fn_8003E648(void) {
     return 0;
 }
 
-extern void fn_800239C4(void *, s32);
-extern f32 lbl_80200714;
 extern void fn_8003FA24(s32);
 s32 fn_8003E650(s32 *arg0, u32 arg1) {
     if (arg1 != 0) {
