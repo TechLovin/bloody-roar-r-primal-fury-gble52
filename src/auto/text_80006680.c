@@ -3288,6 +3288,25 @@ s32 fn_800101EC(u32 **arg0) {
     return i;
 }
 
+static inline u32 *fn_800105A8_first(void) {
+    u32 *n;
+    u32 v;
+    s32 i;
+    if (lbl_801AA440.f0 <= 0) {
+        return NULL;
+    }
+    n = lbl_801AA440.fC;
+    i = 0;
+    while ((v = *n) != 1) {
+        if (i == 0) {
+            return (u32 *)v;
+        }
+        n = *(u32 **)(n + 2);
+        i++;
+    }
+    return NULL;
+}
+
 void fn_800114F0(EOwner *, s32);
 void fn_8001AD14(u8 *);
 void fn_8001040C(void *arg0) {
@@ -5535,9 +5554,7 @@ void fn_80039488(void *arg0) {
 
 extern f32 lbl_80200680;
 s16 fn_80039624(void *arg0, s32 arg1) {
-    s16 r = arg1;
-    r += (s32) (lbl_80200680 * *(f32 *)((char *)*(void **)((char *)*(void **)((char *)arg0 + 0x108) + 0x38) + 0x30));
-    return r;
+    return (s16) (arg1 + (s32) (lbl_80200680 * *(f32 *)((char *)*(void **)((char *)*(void **)((char *)arg0 + 0x108) + 0x38) + 0x30)));
 }
 
 s16 fn_8003965C(void *arg0, s32 arg1) {
