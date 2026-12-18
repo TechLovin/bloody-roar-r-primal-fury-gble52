@@ -26,6 +26,16 @@ typedef struct N801546C0 {
 } N801546C0;
 typedef struct { s32 a; s32 b; s32 flag; } Ent12;
 
+static inline s32 fn_8013DC68_map(s32 i) {
+    switch (i) {
+    case 0: return 1;
+    case 1: return 2;
+    case 2: return 3;
+    case 3: return 0;
+    }
+    return 1;
+}
+
 typedef struct Node161 { struct Node161 *next; s32 id; u16 key; } Node161;
 extern Node161 **lbl_801FFFC4;
 extern Node161 *lbl_801FFFC0;
