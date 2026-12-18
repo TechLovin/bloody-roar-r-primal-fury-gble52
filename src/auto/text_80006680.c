@@ -4638,7 +4638,7 @@ s32 fn_8001BD6C(void *arg0) {
     extern f32 lbl_8020037C;
     u32 old;
     u32 v;
-    u32 was;
+    s32 was;
     s32 ret;
     u8 *p = arg0;
     old = *(u32 *)(p + 0x124);
@@ -4655,7 +4655,7 @@ s32 fn_8001BD6C(void *arg0) {
         }
     }
     if (ret != 0) {
-        *(s32 *)(p + 0x1D0) = *(s32 *)(p + 0x190) + (*(s32 *)(p + 0x194) + 0x8000);
+        *(s32 *)(p + 0x1D0) = *(s32 *)(p + 0x190) + *(s32 *)(p + 0x194) + 0x8000;
         *(f32 *)(p + 0x1D4) = lbl_80200378;
         *(f32 *)(p + 0x1D8) = lbl_8020037C;
     }
@@ -12688,11 +12688,14 @@ void fn_800E4BEC(void *arg0) {
     void **h;
     void **e;
     void **n;
+    void **prev;
+    void **ent;
+    void **next;
     n = ((void ***)arg0)[8];
     while ((e = (void **)n[0]) != (void **)1) {
-        void **prev = (void **)e[1];
-        void **ent = e - 1;
-        void **next = (void **)e[2];
+        prev = (void **)e[1];
+        ent = e - 1;
+        next = (void **)e[2];
         prev[2] = next;
         next[1] = prev;
         h = lbl_801FF854;
@@ -12700,16 +12703,14 @@ void fn_800E4BEC(void *arg0) {
         *h = ent;
         n = (void **)n[2];
     }
-    {
-        void **a = ((void ***)arg0)[2];
-        void **b = ((void ***)arg0)[3];
-        void **ent = (void **)arg0 - 1;
-        a[2] = b;
-        b[1] = a;
-        h = lbl_801FF850;
-        ent[0] = *h;
-        *h = ent;
-    }
+    prev = ((void ***)arg0)[2];
+    next = ((void ***)arg0)[3];
+    ent = (void **)arg0 - 1;
+    prev[2] = next;
+    next[1] = prev;
+    h = lbl_801FF850;
+    ent[0] = *h;
+    *h = ent;
 }
 
 void fn_800E5914(void *arg0) {
