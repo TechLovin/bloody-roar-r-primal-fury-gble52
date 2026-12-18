@@ -8473,6 +8473,25 @@ s32 fn_80091120(void) {
     return r;
 }
 
+void fn_80091180(void) {
+    extern s32 lbl_801FF650, lbl_801FF654, lbl_801FF658, lbl_801FF65C, lbl_801FF660, lbl_801FF664, lbl_801FF668;
+    extern u8 lbl_801FF66C, lbl_801FF66D;
+    lbl_801FF65C = 0;
+    lbl_801FF660 = 0;
+    lbl_801FF664 = 0;
+    lbl_801FF668 = 0xBB80;
+    lbl_801FF66C = 0xFF;
+    lbl_801FF650 = 0;
+    lbl_801FF654 = 0;
+    lbl_801FF658 = 0;
+    lbl_801FF66D = 0xFF;
+    fn_8010A324(0);
+    fn_8010A350(0);
+    fn_80109FFC(fn_80091058);
+    fn_8010A040();
+    fn_8010A064(0);
+}
+
 extern void fn_800910A0(int, int);
 extern void fn_801075F0(void *, void (*)(int, int));
 void fn_80091314(s32 arg0) {
