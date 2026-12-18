@@ -355,6 +355,20 @@ void fn_80034170(void *arg0) {
     fn_8001708C(M2C_FIELD(arg0, s32 *, 0x148), 2);
 }
 
+void fn_80034198(void *arg0) {
+    f32 fn_80047458(M2C_UNK);
+    M2C_FIELD(arg0, s32 *, 0x13C) = -1;
+    M2C_FIELD(arg0, s32 *, 0x140) = 0;
+    M2C_FIELD(arg0, s16 *, 0x144) = 0;
+    M2C_FIELD(arg0, s16 *, 0x146) = 0;
+    if (!(M2C_FIELD(arg0, s32 *, 0) & 4)) {
+        M2C_FIELD(arg0, s32 *, 0x14C) = 0;
+        M2C_FIELD(arg0, s32 *, 0x150) = 0;
+    }
+    M2C_FIELD(arg0, f32 *, 0x154) = fn_80047458(0);
+    fn_8001708C(M2C_FIELD(arg0, s32 *, 0x148), 2);
+}
+
 void fn_80034204(void) {
 
 }
