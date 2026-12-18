@@ -757,6 +757,30 @@ void fn_80007E34(Pool *arg0, s32 arg1, s32 arg2) {
     *(void **)p = NULL;
 }
 
+s32 *fn_80008064(s32 arg0, s32 arg1, AllocNode **arg2) {
+    AllocNode *n;
+    AllocNode *tail;
+    AllocNode *head = *arg2;
+    if (head == NULL) {
+        n = NULL;
+    } else {
+        n = (AllocNode *)((char *)head + 4);
+        *arg2 = *(AllocNode **)head;
+    }
+    if (n == NULL) {
+        return NULL;
+    }
+    tail = ((AllocNode *)&lbl_801A8778 + (arg0 + 1) % 30)->prev;
+    n->next = tail->next;
+    n->prev = tail;
+    n->next->prev = n;
+    tail->next = n;
+    n->unk8 = arg1;
+    n->unkC = 0;
+    n->unkC = (s32)arg2;
+    return (s32 *)(n + 1);
+}
+
 s32 fn_800083D4(void) {
     extern s32 lbl_801FF478;
     lbl_801FF478 += 1;
@@ -4925,6 +4949,7 @@ f32 fn_800B0B30(u32 arg0, f32 farg0) {
     extern f32 lbl_801973F0[][2];
     u32 i;
     f32 res;
+    f64 tmp;
     if (arg0 != 0U) {
         i = arg0 - 1;
         if (i > 7U) {
@@ -6978,6 +7003,14 @@ void fn_800EAD6C(void) {
     if (p != NULL) {
         *(u16 *)(p + 0x164) &= ~4;
     }
+}
+
+u16 fn_800EADA4(void) {
+    extern u8 *lbl_801FF8B8;
+    if (lbl_801FF8B8 == NULL) {
+        return -1;
+    }
+    return *(u16 *)(lbl_801FF8B8 + 0x152);
 }
 
 void fn_800EB07C(void) {
