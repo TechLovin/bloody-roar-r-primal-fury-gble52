@@ -2899,11 +2899,9 @@ void DBPrintf(const char *fmt, ...) {
 }
 
 void fn_80103A9C(f32 m[4][4], f32 t, f32 b, f32 l, f32 r, f32 n, f32 f) {
+    f32 tmp = 1.0f / (r - l);
+    f32 tmp2 = 1.0f / (t - b);
     f32 tmp3;
-    f32 tmp2;
-    f32 tmp;
-    tmp = 1.0f / (r - l);
-    tmp2 = 1.0f / (t - b);
     m[0][0] = 2.0f * tmp;
     m[0][1] = 0.0f;
     m[0][2] = 0.0f;
@@ -2912,9 +2910,9 @@ void fn_80103A9C(f32 m[4][4], f32 t, f32 b, f32 l, f32 r, f32 n, f32 f) {
     m[1][1] = 2.0f * tmp2;
     m[1][2] = 0.0f;
     m[1][3] = -(t + b) * tmp2;
+    tmp3 = 1.0f / (f - n);
     m[2][0] = 0.0f;
     m[2][1] = 0.0f;
-    tmp3 = 1.0f / (f - n);
     m[2][2] = -1.0f * tmp3;
     m[2][3] = -f * tmp3;
     m[3][0] = 0.0f;
@@ -2958,6 +2956,28 @@ f32 fn_80103BF4(void *arg0) {
 
 f32 fn_80103C30(Vec3_ *a, Vec3_ *b) {
     return a->x * b->x + a->y * b->y + a->z * b->z;
+}
+
+s32 fn_8010498C(s32 arg0, s32 arg1, s32 arg2) {
+    extern s32 lbl_801FFA60;
+    extern s32 lbl_801FFA68;
+    extern u8 lbl_801D0CB0[];
+    extern void fn_800F6D70(s32 *);
+    extern void fn_801040B8(void);
+    extern void fn_800F6FCC(void *, s32, s32, void *);
+    s32 v = 0;
+    s32 t;
+    lbl_801FFA68 = arg2;
+    lbl_801FFA60 = 0;
+    if (arg0 != 0) {
+        v = 0x10000;
+    }
+    *(u32 *)0xCC006008 = arg1 | (v | 0xE4000000);
+    *(u32 *)0xCC00601C = 1;
+    t = (*(u32 *)0x800000F8 >> 2) * 10;
+    fn_800F6D70((s32 *)lbl_801D0CB0);
+    fn_800F6FCC(lbl_801D0CB0, 0, t, fn_801040B8);
+    return 1;
 }
 
 void fn_80104A28(void) {
@@ -3014,6 +3034,33 @@ void fn_80104B54(void) {
         lbl_801FFAB4 = lbl_801FFAAC->unk8;
         lbl_801FFAB0 = lbl_801FFAAC + lbl_801FFAB4;
     }
+}
+
+s32 fn_80104E80(s32 a, DvdCtx *b) {
+    extern u32 lbl_801FFAB4;
+    int ok;
+    if (a >= 0 && (u32)a < lbl_801FFAB4) {
+        if (!(lbl_801FFAAC[a].flags & 0xFF000000)) {
+            ok = 0;
+        } else {
+            ok = 1;
+        }
+        if (ok != 0) {
+            return 0;
+        }
+        b->unk30 = lbl_801FFAAC[a].unk4;
+        b->unk34 = lbl_801FFAAC[a].unk8;
+        b->unk38 = NULL;
+        *(s32 *)((u8 *)b + 0xC) = 0;
+        return 1;
+    }
+    return 0;
+}
+
+s32 fn_80104FBC(void) {
+    extern void fn_80107C9C(void);
+    fn_80107C9C();
+    return 1;
 }
 
 s32 fn_80105294(u8 *a, u32 b) {
@@ -4032,3 +4079,21 @@ typedef struct ThreadQ2 {
     s32 c;
     s32 d;
 } ThreadQ2;
+typedef struct FMutex FMutex;
+typedef struct FThread FThread;
+struct FMutex {
+    void *q_head;
+    void *q_tail;
+    FThread *thread;
+    s32 count;
+    FMutex *next;
+    FMutex *prev;
+};
+struct FThread {
+    u8 pad[0x2d0];
+    s32 prio;
+    u8 pad2[0x1c];
+    FMutex *mutex;
+    FMutex *mhead;
+    FMutex *mtail;
+};
