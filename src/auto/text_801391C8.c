@@ -1649,6 +1649,19 @@ void **fn_80145544(void **arg0) {
     return NULL;
 }
 
+void fn_80145810(void *self) {
+    extern char lbl_801A6158[];
+    extern u32 lbl_801FFF00;
+    extern s32 lbl_801FFF04;
+    if ((u32)self == lbl_801FFF00) {
+        lbl_801FFF00 = 0;
+    }
+    if ((u32)self == (u32)lbl_801A6158) {
+        lbl_801FFF04 = 0;
+    }
+    (*(void (**)(void *))(*(char **)(lbl_801A6158 + 0x14) + 0x38))(self);
+}
+
 void fn_80145870(void) {
     extern char lbl_801A6158[];
     extern char lbl_801A71B0[];
