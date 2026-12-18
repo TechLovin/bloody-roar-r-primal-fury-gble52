@@ -2102,6 +2102,37 @@ void fn_800FAC54(FMutex *m) {
     }
     OSRestoreInterrupts(en);
 }
+
+extern s32 fn_800FC698(TT_800FC698 *);
+void fn_800FAD30(FMutex *m) {
+    s32 en = OSDisableInterrupts();
+    FT2 *cur = (FT2 *)fn_800FC5A4();
+    FMutex *next;
+    FMutex *prev;
+    if (m->thread == (FThread *)cur) {
+        if (--m->count == 0) {
+            next = m->next;
+            prev = m->prev;
+            if (next == 0) {
+                cur->mtail = prev;
+            } else {
+                next->prev = prev;
+            }
+            if (prev == 0) {
+                cur->mhead = next;
+            } else {
+                prev->next = next;
+            }
+            m->thread = 0;
+            if (cur->prio < cur->base) {
+                cur->prio = fn_800FC698((TT_800FC698 *)cur);
+            }
+            fn_800FD3B8(m);
+        }
+    }
+    OSRestoreInterrupts(en);
+}
+
 #pragma scheduling reset
 s32 fn_800FAF68(N800FAF *arg0) {
     N800FAF *p = arg0->unk2F0;
@@ -4174,9 +4205,9 @@ void fn_801198DC(s32 arg0) {
     *p |= 4;
 }
 
-void fn_8011992C(u32 arg0) {
+void fn_8011992C(u8 arg0) {
     u32 *p = (u32 *)((u8 *)gx + 0x204);
-    *p = (*p & 0xFFF7FFFF) | ((arg0 << 19) & 0x07F80000);
+    *p = (*p & 0xFFF7FFFF) | (arg0 << 19);
     *(u8 *)0xCC008000 = 0x61;
     *(u32 *)0xCC008000 = 0xFE080000;
     *(u8 *)0xCC008000 = 0x61;
@@ -4184,9 +4215,8 @@ void fn_8011992C(u32 arg0) {
 }
 #pragma scheduling reset
 void fn_80119970(void) {
-    u8 *g;
+    u8 *g = gx;
     *(u8 *)0xCC008000 = 0x61;
-    g = gx;
     *(u32 *)0xCC008000 = *(u32 *)(g + 0x204);
     *(u16 *)(g + 2) = 0;
 }
@@ -4378,28 +4408,31 @@ void fn_8011B864(s32 a, s32 b) {
 }
 
 extern void fn_8011BCEC();
+void fn_8011C220(s32 a) {
+    fn_8011BCEC(a, 0, 0, 0, 0, 0, 0, 0, 0, 0);
+}
+
+extern void fn_8011BCEC();
 void fn_8011C2CC(void) {
-    u8 *g = gx;
+    u32 r5;
     u32 mask = 0;
     s32 i = 0;
-    u32 r5;
-    u32 n = (*(u32 *)(g + 0x204) >> 16) & 7;
+    u32 n = (M2C_FIELD(gx, u32 *, 0x204) >> 16) & 7;
     for (; i < n; i++) {
-        u32 v = *(u32 *)(g + 0x120);
         switch (i) {
-        case 0: r5 = v & 7; break;
-        case 1: r5 = (v >> 6) & 7; break;
-        case 2: r5 = (v >> 12) & 7; break;
-        case 3: r5 = (v >> 18) & 7; break;
+        case 0: r5 = M2C_FIELD(gx, u32 *, 0x120) & 7; break;
+        case 1: r5 = (M2C_FIELD(gx, u32 *, 0x120) >> 6) & 7; break;
+        case 2: r5 = (M2C_FIELD(gx, u32 *, 0x120) >> 12) & 7; break;
+        case 3: r5 = (M2C_FIELD(gx, u32 *, 0x120) >> 18) & 7; break;
         }
         mask |= 1 << r5;
     }
     {
-        u32 t = *(u32 *)(g + 0x124);
+        u32 t = M2C_FIELD(gx, u32 *, 0x124);
         if ((t & 0xFF) != mask) {
-            *(u32 *)(g + 0x124) = (t & ~0xFF) | mask;
+            M2C_FIELD(gx, u32 *, 0x124) = (t & ~0xFF) | mask;
             *(u8 *)0xCC008000 = 0x61;
-            *(u32 *)0xCC008000 = *(u32 *)((u8 *)gx + 0x124);
+            *(u32 *)0xCC008000 = M2C_FIELD(gx, u32 *, 0x124);
             *(u16 *)((u8 *)gx + 2) = 0;
         }
     }
@@ -4426,6 +4459,7 @@ void fn_8011DC9C(void *p, s32 arg1) {
 }
 
 void fn_8011DD9C(s32);
+void fn_8011DD9C();
 void fn_8011DEB8(void) {
     fn_8011DD9C(1);
 }
@@ -4437,6 +4471,38 @@ void fn_8011DEDC(f32 *arg0) {
     arg0[3] = M2C_FIELD(gx, f32 *, 0x448);
     arg0[4] = M2C_FIELD(gx, f32 *, 0x44C);
     arg0[5] = M2C_FIELD(gx, f32 *, 0x450);
+}
+
+extern void *gx;
+void fn_8011DD9C(s32);
+void fn_8011DF28(s32 arg0, s32 arg1, s32 arg2, s32 arg3) {
+    u32 *p;
+    s32 a = arg0 + 0x156;
+    s32 b = arg1 + 0x156;
+    p = (u32 *)((u8 *)gx + 0xF8);
+    *p = (*p & 0xFFFFF800) | b;
+    p = (u32 *)((u8 *)gx + 0xF8);
+    *p = (*p & 0xFF800FFF) | (a << 12);
+    p = (u32 *)((u8 *)gx + 0xFC);
+    *p = (*p & 0xFFFFF800) | (b + (arg3 - 1));
+    p = (u32 *)((u8 *)gx + 0xFC);
+    *p = (*p & 0xFF800FFF) | ((a + (arg2 - 1)) << 12);
+    *(u8 *)0xCC008000 = 0x61;
+    *(u32 *)0xCC008000 = M2C_FIELD(gx, u32 *, 0xF8);
+    *(u8 *)0xCC008000 = 0x61;
+    *(u32 *)0xCC008000 = M2C_FIELD(gx, u32 *, 0xFC);
+    *(u16 *)((u8 *)gx + 2) = 0;
+}
+
+void fn_8011DFD8(s32 *arg0, s32 *arg1, s32 *arg2, s32 *arg3) {
+    u32 r7 = M2C_FIELD(gx, u32 *, 0xF8);
+    u32 r8 = M2C_FIELD(gx, u32 *, 0xFC);
+    u32 r9 = (r7 & 0x7FF000) >> 12;
+    u32 r7b = r7 & 0x7FF;
+    *arg0 = r9 - 0x156;
+    *arg1 = r7b - 0x156;
+    *arg2 = (((r8 & 0x7FF000) >> 12) - r9) + 1;
+    *arg3 = ((r8 & 0x7FF) - r7b) + 1;
 }
 
 void fn_8011E9B0(void) {
