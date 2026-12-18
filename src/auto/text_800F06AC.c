@@ -657,6 +657,7 @@ void fn_800F1CF8(Buf800F2 *arg0, u8 *arg1) {
     }
 }
 
+#pragma dont_inline on
 void fn_800F1DA8(Buf800F2 *arg0, u8 *arg1, s32 arg2) {
     s32 ret = 0;
     s32 i = 0;
@@ -665,8 +666,7 @@ void fn_800F1DA8(Buf800F2 *arg0, u8 *arg1, s32 arg2) {
         i++;
     }
 }
-
-#pragma scheduling off
+#pragma dont_inline reset
 s32 fn_800F1E98(void) {
     extern s32 fn_800F5800(void);
     extern s32 fn_800F5830(void *, s32);
@@ -728,6 +728,12 @@ s32 fn_800F2058(void) {
 
 void usr_put_initialize(void) {
 
+}
+
+s32 TRKInitializeDispatcher(void) {
+    extern s32 lbl_801CF7F0;
+    lbl_801CF7F0 = 0x20;
+    return 0;
 }
 
 s32 fn_800F20FC(s32 a0, s32 a1, s32 a2) {
@@ -1403,6 +1409,11 @@ void TRKUARTInterruptHandler(void) {
 
 }
 
+s32 TRKInitializeIntDrivenUART(s32 a, s32 b, s32 c, unsigned char **d) {
+    ((void (*)(unsigned char **, void (*)(s32, s32)))gDBCommTable[0])(d, TRKEXICallBack);
+    return 0;
+}
+
 void EXI2_Init(void) {
 
 }
@@ -1854,7 +1865,7 @@ void SIInit(void) {
     extern void SIInterruptHandler_800FFFCC(void);
     extern u32 SIGetType(s32);
     extern void SISetSamplingRate(s32);
-    extern void __OSSetInterruptHandler(s32, void*);
+    extern void* __OSSetInterruptHandler(s16, void*);
     extern void __OSUnmaskInterrupts(u32);
     SIStateX *si = &Packet_801D0900;
     volatile u32 *reg = __SIRegs;
