@@ -252,6 +252,16 @@ extern s32 fn_80114C8C(Slot801D1120 *);
 extern s32 fn_80114A70(s32, s32, void *);
 void fn_801132A4(s32, u32);
 extern u8 lbl_801FFC08;
+static inline s32 chk801145CC(s32 n) {
+    if (n <= 0 || n >= 0x10) {
+        lbl_801FFC08 = 0xE;
+        return 0;
+    }
+    if (lbl_801D1120[n].unk2 & 2) {
+        return 1;
+    }
+    return 0;
+}
 typedef struct Node { struct Node *next; int unk4; int unk8; } Node;
 typedef struct DvdCtx { u8 pad0[0x30]; s32 unk30; u32 unk34; void (*unk38)(void); } DvdCtx;
 typedef struct DvdEnt { u32 flags; s32 unk4; s32 unk8; } DvdEnt;
