@@ -184,6 +184,17 @@ typedef struct Q_800FAE68 {
 extern s32 fn_800FAE68(void *);
 extern s32 fn_8010CB54(s32, s32, s32);
 
+typedef struct S_8010CF58 {
+    char pad0[0x94];
+    u8 cmd[3];
+    char pad97[9];
+    s32 len;
+    s32 unkA4;
+    s32 unkA8;
+    char padAC[0x20];
+    s32 unkCC;
+} S_8010CF58;
+
 typedef struct TN_800FC894 { char pad[0x2cc]; s32 a; s32 b; } TN_800FC894;
 typedef struct TT_800FC698 TT_800FC698;
 typedef struct TL_800FC698 { TT_800FC698 *thr; char pad[0xC]; struct TL_800FC698 *next; } TL_800FC698;
@@ -2724,8 +2735,8 @@ void fn_800FADF8(void* qv) {
 
 s32 fn_800FAE68(void *arg0) {
     Q_800FAE68 *q = arg0;
-    T_800FAE68 *h = q->head;
     T_800FAE68 *t;
+    T_800FAE68 *h = q->head;
     s32 prev = 0;
     if (h != 0 && h->unk2E4 != 0) return 0;
     if (q->tail != 0 && q->tail->unk2E0 != 0) return 0;
@@ -6048,6 +6059,21 @@ s32 fn_8010AA88(void) {
     return lbl_801FFB8C;
 }
 
+void fn_8010AA90(u32 unused, void *arg1) {
+    u8 ctx[0x2C8];
+    u16 *p = (u16 *)0xCC005000;
+    void OSClearContext(void *);
+    void OSSetCurrentContext(void *);
+    p[5] = (u16) ((p[5] & 0xFFFFFF77) | 0x20);
+    OSClearContext(ctx);
+    OSSetCurrentContext(ctx);
+    if ((u32) lbl_801FFB88 != 0) {
+        ((void (*)(void)) lbl_801FFB88)();
+    }
+    OSClearContext(ctx);
+    OSSetCurrentContext(arg1);
+}
+
 void fn_8010B41C(void) {
     extern QEnt *lbl_801FFBB0;
     extern QEnt *lbl_801FFBBC;
@@ -6743,8 +6769,8 @@ void fn_8010EAF8(s32 arg0, s32 arg1) {
 
 extern s32 fn_8010ED74(s32, char *, s32);
 s32 fn_8010ECD8(s32 arg0, u16 arg1, void (*arg2)(s32, s32)) {
-    u8 *q;
     u8 *p = (u8 *)lbl_801D0ED8 + arg0 * 0x110;
+    u8 *q;
     u16 *e;
 
     if (*(s32 *)p == 0) {
