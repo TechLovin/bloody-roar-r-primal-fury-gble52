@@ -5,6 +5,19 @@ void __GXFlushTextureState(void);
 
 typedef struct Ent12 { s32 a; s32 b; s32 c; } Ent12;
 
+typedef struct DvdSlot {
+    s32 unk0;
+    u8 pad4[0xAC - 4];
+    s32 unkAC;
+    s32 unkB0;
+    s32 unkB4;
+    s32 unkB8;
+    u8 padBC[0xD0 - 0xBC];
+    s32 unkD0;
+    void (*unkD4)(s32, s32);
+    u8 padD8[0x110 - 0xD8];
+} DvdSlot;
+
 typedef struct QEnt {
     struct QEnt *next;
     int pad4;
