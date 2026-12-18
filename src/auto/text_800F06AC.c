@@ -226,28 +226,40 @@ s32 fn_80101684(s32 arg0) {
     OSRestoreInterrupts(en);
     return old;
 }
+
+extern s32 lbl_801FFA1C;
+s32 fn_801016C8(s32 arg0) {
+    s32 old;
+    s32 en;
+    old = lbl_801FFA1C;
+    en = OSDisableInterrupts();
+    lbl_801FFA1C = arg0;
+    OSRestoreInterrupts(en);
+    return old;
+}
+
 #pragma scheduling reset
 
 u8 *fn_8010170C(u32 arg0) {
-    u8 *p = lbl_801A0948;
     switch (arg0) {
-    case 0: return p;
-    case 1: return p + 0x26;
-    case 4: return p + 0x4C;
-    case 5: return p + 0x72;
-    case 20: return p;
-    case 21: return p + 0x26;
-    case 8: return p + 0x98;
-    case 9: return p + 0xBE;
-    case 2: return p + 0xE4;
-    case 3: return p + 0x10A;
-    case 16: return p + 0x4C;
-    case 17: return p + 0x72;
+    case 0: return lbl_801A0948;
+    case 1: return lbl_801A0948 + 0x26;
+    case 4: return lbl_801A0948 + 0x4C;
+    case 5: return lbl_801A0948 + 0x72;
+    case 20: return lbl_801A0948;
+    case 21: return lbl_801A0948 + 0x26;
+    case 8: return lbl_801A0948 + 0x98;
+    case 9: return lbl_801A0948 + 0xBE;
+    case 2: return lbl_801A0948 + 0xE4;
+    case 3: return lbl_801A0948 + 0x10A;
+    case 16: return lbl_801A0948 + 0x4C;
+    case 17: return lbl_801A0948 + 0x72;
+    default: return 0;
     }
-    return 0;
 }
 
-#pragma scheduling off
+#pragma scheduling reset
+#pragma peephole off
 void fn_80101E0C(void) {
     s32 en = OSDisableInterrupts();
     u32 old = lbl_801FFA08;
@@ -256,7 +268,7 @@ void fn_80101E0C(void) {
     } while (old == lbl_801FFA08);
     OSRestoreInterrupts(en);
 }
-#pragma scheduling reset
+#pragma peephole reset
 s32 __DBIsExceptionMarked(u8 arg0) {
     extern void *__DBInterface;
     return M2C_FIELD(__DBInterface, s32 *, 4) & (1 << arg0);
