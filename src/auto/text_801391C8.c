@@ -144,6 +144,13 @@ void fn_80144F14(void *arg0, f32 farg0) {
     }
 }
 
+u8 fn_8014504C(void *arg0) {
+    if (arg0 == NULL) {
+        return 1U;
+    }
+    return M2C_FIELD(arg0, u8 *, 0x50);
+}
+
 void fn_80145064(void *arg0, s8 arg1) {
     if (arg0 != NULL) {
         M2C_FIELD(arg0, s8 *, 0x50) = arg1;
