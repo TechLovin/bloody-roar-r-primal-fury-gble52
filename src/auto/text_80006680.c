@@ -2562,24 +2562,21 @@ f32 fn_801446C4(s32);
 f32 fn_80144C08(s32);
 void fn_80144C2C(s32, f32);
 void fn_8008C154(s32 o, f32 *p) {
-    V3 d;
-    V3 a;
-    V3 b;
+    f32 d[3];
+    f32 a[3];
+    f32 b[3];
     f32 v;
-    f32 *pd = &d.x;
-    f32 *pa = &a.x;
-    f32 *pb = &b.x;
 
-    fn_801437A8(o, pa);
-    vlsub3(pd, p + 2, pa);
-    vlscale3(pd, p[8]);
-    vladd3(pa, pd);
-    fn_80143814(o, pa);
-    fn_801436D0(o, pb);
-    vlsub3(pd, p + 5, pb);
-    vlscale3(pd, p[8]);
-    vladd3(pb, pd);
-    fn_8014373C(o, pb);
+    fn_801437A8(o, a);
+    vlsub3(d, p + 2, a);
+    vlscale3(d, p[8]);
+    vladd3(a, d);
+    fn_80143814(o, a);
+    fn_801436D0(o, b);
+    vlsub3(d, p + 5, b);
+    vlscale3(d, p[8]);
+    vladd3(b, d);
+    fn_8014373C(o, b);
     v = fn_801446C4(o);
     fn_80144888(o, p[8] * (p[10] - v) + v);
     v = fn_80144C08(o);
@@ -3689,11 +3686,10 @@ void fn_800C8E44(s32 arg0) {
     fn_800077F8(lbl_801A8760, arg0);
 }
 
-s32 fn_800C9588(void *arg0, u32 arg1) {
-    s32 *state = (s32 *)((u8 *)arg0 + 4);
+s32 fn_800C9588(St588 *arg0, u32 arg1) {
     if (arg1 != 0) {
         if (arg1 & 1) {
-            *state = 0xF0;
+            arg0->state = 0xF0;
             return 1;
         }
         if ((arg1 & 0x800) && *(s32 *)(lbl_801A8D78 + 0x58) == 0x3E9) {
@@ -3702,9 +3698,9 @@ s32 fn_800C9588(void *arg0, u32 arg1) {
         }
         return 0;
     }
-    switch (*state) {
+    switch (arg0->state) {
     case 0:
-        *state = 1;
+        arg0->state = 1;
     case 1:
         if (lbl_801AA1F8[0] != 0) {
             return 0;
@@ -3712,10 +3708,9 @@ s32 fn_800C9588(void *arg0, u32 arg1) {
         fn_80169EEC(0);
         fn_8016B984(0);
         break;
-    default:
-        if (*state >= 0xF0 && *state < 0xF2) {
-            fn_800C9700();
-        }
+    case 0xF0:
+    case 0xF1:
+        fn_800C9700();
         break;
     }
     return 0;
@@ -3727,18 +3722,16 @@ extern void fn_80165CC0();
 extern void fn_8016A200();
 extern void fn_800C9700(void);
 void fn_800C9660(void) {
-    void **p = lbl_801FCDC8;
+    void **p;
     void *next;
     s32 i;
     void *n;
-    for (i = 0; i < 16; i++, p++) {
-        n = *p;
-        while (n != NULL) {
+    for (i = 0, p = lbl_801FCDC8; i < 16; i++, p++) {
+        for (n = *p; n != NULL; n = next) {
             next = *(void **)n;
             if (*((u8 *)n + 8) < 0x1C) {
                 fn_80165CC0();
             }
-            n = next;
         }
     }
     n = lbl_8020007C;
