@@ -7395,6 +7395,7 @@ void fn_800AA9A8(u8 *arg0) {
     extern void fn_800AB444(s32);
     extern void fn_800AEC00(void *);
     extern void fn_800AB470(s32);
+    s32 pad[2];
     if (!(**(u32 **)(arg0 + 0x2c) & 1) && fn_801434BC(*(s32 *)(arg0 + 0x28)) != 0) {
         fn_8016351C(arg0, 7);
         fn_8014366C();
