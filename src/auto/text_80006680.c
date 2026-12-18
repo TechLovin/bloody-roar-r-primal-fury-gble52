@@ -139,6 +139,10 @@ s32 fn_80053D18(void) {
     return 0;
 }
 
+s32 fn_8005A718(void) {
+    return 0;
+}
+
 void fn_8006CB4C(void) {
 
 }
