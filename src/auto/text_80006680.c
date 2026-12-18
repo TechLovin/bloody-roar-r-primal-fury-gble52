@@ -1,6 +1,7 @@
 /* Functions from 0x80006680 to 0x800EBFE8, found by decomp-toolkit. */
 #include "common.h"
 
+typedef struct Unk800A5 { u8 pad0[4]; u16 flags; u8 pad6[0x17]; s8 unk1D; s8 unk1E; s8 unk1F; } Unk800A5;
 typedef struct V3 { f32 x, y, z; } V3;
 typedef struct TblEnt { s32 a; s32 b; s32 c; } TblEnt;
 typedef struct Slot8001C1B8 { char pad[0x34]; s32 a, b, c, d; } Slot8001C1B8;
@@ -901,6 +902,16 @@ s16 fn_8000ABE8(s32 a) {
         p[0] = a;
     }
     return p[0];
+}
+
+void fn_8000AD30(void) {
+    extern char lbl_801A8760[];
+    extern void fn_800077F8(void *);
+    u32 *p = (u32 *)((char *)lbl_801AA1F8 + 0xC);
+    if (*p != 0) {
+        fn_800077F8(lbl_801A8760);
+    }
+    *p = 0;
 }
 
 void fn_8000B22C(void) {
@@ -2432,20 +2443,22 @@ void fn_8001C0F0(void *arg0) {
 }
 
 void fn_8001C104(void *arg0, s32 arg1, f32 farg0, f32 farg1) {
+    f32 t;
     if (!(*(s32 *)((char *)arg0 + 0x124) & 0x10)) {
         *(f32 *)((char *)arg0 + 0x110) = farg0;
         *(f32 *)((char *)arg0 + 0x114) = farg1;
-        *(f32 *)((char *)arg0 + 0x118) = (*(f32 *)((char *)arg0 + 0x114) - *(f32 *)((char *)arg0 + 0x110)) / ((f32)arg1 / lbl_80200384);
+        t = (f32)arg1 / lbl_80200384;
+        *(f32 *)((char *)arg0 + 0x118) = (*(f32 *)((char *)arg0 + 0x114) - *(f32 *)((char *)arg0 + 0x110)) / t;
     }
 }
 
 void fn_8001C15C(void *arg0, s32 arg1, f32 farg0, f32 farg1) {
-    f32 d;
+    f32 t;
     if (!(*(s32 *)((char *)arg0 + 0x124) & 0x10)) {
         *(f32 *)((char *)arg0 + 0x110) = farg0;
         *(f32 *)((char *)arg0 + 0x114) = farg1;
-        d = *(f32 *)((char *)arg0 + 0x114) - *(f32 *)((char *)arg0 + 0x110);
-        *(f32 *)((char *)arg0 + 0x118) = d / ((f32)arg1 / lbl_80200384 + d);
+        t = (f32)arg1 / lbl_80200384;
+        *(f32 *)((char *)arg0 + 0x118) = (*(f32 *)((char *)arg0 + 0x114) - *(f32 *)((char *)arg0 + 0x110)) / (t + (*(f32 *)((char *)arg0 + 0x114) - *(f32 *)((char *)arg0 + 0x110)));
     }
 }
 
@@ -2600,10 +2613,11 @@ void fn_80021D60(void) {
 }
 
 void fn_80021D74(void) {
-    if (lbl_801AAFF8.f10 == 2) {
+    s32 v = lbl_801AAFF8.f10;
+    if (v == 2) {
         return;
     }
-    if (lbl_801AAFF8.f10 >= 2) {
+    if (v >= 2) {
         return;
     }
 }
