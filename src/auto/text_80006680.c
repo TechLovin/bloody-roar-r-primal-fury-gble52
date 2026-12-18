@@ -2803,23 +2803,23 @@ s32 fn_8000DD20(char *name) {
 
 s32 fn_8000E25C(s32 arg0) {
     s32 off = arg0 * 0x88;
-    void *p = lbl_801FF4C8[arg0].f4;
-    if (p != NULL) {
+    s32 p = (s32)lbl_801FF4C8[arg0].f4;
+    if (p != 0) {
         switch (*(u32 *)((char *)lbl_801FF4C8 + off) & 0xF) {
         case 0:
-            fn_8000C17C(p);
+            fn_8000C17C((void *)p);
             break;
         case 1:
-            fn_800077F8(lbl_801A8760, (s32)p);
+            fn_800077F8(lbl_801A8760, p);
             break;
         case 2:
-            fn_8000C17C(p);
+            fn_8000C17C((void *)p);
             break;
         case 3:
-            fn_800077F8(lbl_801A8760, (s32)p);
+            fn_800077F8(lbl_801A8760, p);
             break;
         case 4:
-            fn_800077F8(lbl_801A8760, (s32)p);
+            fn_800077F8(lbl_801A8760, p);
             break;
         }
     }
@@ -4779,15 +4779,16 @@ s32 fn_80024950(s32 arg0) {
 
 #pragma dont_inline on
 s32 fn_800249A8(s32 unused) {
-    u8 *q = (u8 *)&lbl_801AAFF8;
-    s16 *p = (s16 *)(q + 0xA4);
+    u8 *g = (u8 *)&lbl_801AAFF8;
+    s16 *p = (s16 *)(g + 0xA4);
     s32 n = 0;
     s32 i;
-    for (i = 0; i < *(s32 *)((u8 *)&lbl_801AAFF8 + 0x54); i++) {
-        if ((*(u16 *)(q + 0xA4) & 1) && p[3] == 0) {
+    s32 cnt = lbl_801AAFF8.f54;
+    for (i = 0; i < cnt; i++) {
+        if ((*(u16 *)(g + 0xA4) & 1) && p[3] == 0) {
             n++;
         }
-        q += 0x170;
+        g += 0x170;
         p = (s16 *)((u8 *)p + 0x170);
     }
     return n;
@@ -7766,10 +7767,10 @@ void fn_800A7F78(u32 arg0, u32 arg1) {
             p = (*wp)++;
             *p = 0x97;
             p = *(u8 **)(lbl_801FF710 + 0x2C);
-            p[3] = arg0; p[2] = arg0 >> 8; p[1] = arg0 >> 16; p[0] = arg0 >> 24;
+            p[0] = arg0 >> 24; p[1] = arg0 >> 16; p[2] = arg0 >> 8; p[3] = arg0;
             *(u8 **)(lbl_801FF710 + 0x2C) = p + 4;
             p = *(u8 **)(lbl_801FF710 + 0x2C);
-            p[3] = arg1; p[2] = arg1 >> 8; p[1] = arg1 >> 16; p[0] = arg1 >> 24;
+            p[0] = arg1 >> 24; p[1] = arg1 >> 16; p[2] = arg1 >> 8; p[3] = arg1;
             *(u8 **)(lbl_801FF710 + 0x2C) = p + 4;
             if (*flag == 0 && lbl_801FF710 != NULL) {
                 p = *(u8 **)(lbl_801FF710 + 0x2C);
