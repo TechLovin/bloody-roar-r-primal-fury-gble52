@@ -1815,6 +1815,44 @@ s32 fn_801407B0(s32 i) {
     return 0;
 }
 
+void fn_801409F0(void *arg0, f32 farg0) {
+    extern void fn_8013F570(s32, f32);
+    extern void fn_801421D0(void *);
+    extern void fn_801421E8(void *);
+    extern void fn_801560B8(f32);
+    void *p;
+    if (arg0 == NULL) {
+        return;
+    }
+    for (p = arg0; p != NULL; p = M2C_FIELD(p, void **, 0xC)) {
+        if (p != NULL) {
+            fn_8013F570(M2C_FIELD(p, s32 *, 0x48), farg0);
+            fn_801421D0(p);
+            fn_801560B8(farg0);
+            fn_801421E8(p);
+            fn_801560B8(farg0);
+        }
+    }
+}
+
+void fn_80140A70(s32 arg0, s32 arg1) {
+    extern void fn_80103B58(void *, void *, s32);
+    extern void fn_80103B98(s32, s32);
+    extern void fn_8014206C(s32, void *);
+    extern void fn_80142134(s32, void *);
+    struct V12 { s32 a, b, c; };
+    extern struct V12 lbl_8017B2D0;
+    extern struct V12 lbl_8017B2DC;
+    struct V12 v1 = lbl_8017B2D0;
+    struct V12 v2 = lbl_8017B2DC;
+    if (arg0 != 0) {
+        fn_8014206C(arg0, &v1);
+        fn_80142134(arg0, &v2);
+        fn_80103B58(&v2, &v1, arg1);
+        fn_80103B98(arg1, arg1);
+    }
+}
+
 void fn_8014179C(void *arg0) {
     LNode14179C *p;
     for (p = arg0; p != 0; p = p->next) {
