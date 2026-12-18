@@ -250,17 +250,53 @@ void fn_800F3944(void *dst, int val, unsigned long n) {
     }
 }
 
+s32 fn_800F3A08(void) {
+    return M2C_ERROR(/* unknown instruction: mfmsr $r3 */);
+}
+
 s32 fn_800F3B8C(void *, void *, u32 *, s32, s32);
-s32 fn_800F3CF0(void *a, void *b) {
-    u32 sp8 = 4;
-    s32 r = fn_800F3B8C(a, b, &sp8, 0, 1);
-    if (r != 0) {
-        return r;
+s32 fn_800F3CF0(void) {
+    s32 fn_800F3B8C(u32 *, M2C_UNK, M2C_UNK);
+    u32 sp8;
+    s32 var_r3;
+
+    sp8 = 4U;
+    var_r3 = fn_800F3B8C(&sp8, 0, 1);
+    if ((var_r3 == 0) && (sp8 != 4U)) {
+        var_r3 = 0x700;
     }
-    if (sp8 != 4) {
-        return 0x700;
+    return var_r3;
+}
+
+s32 fn_800F1B48(void *, u32 *, s32);
+s32 fn_800F1E1C(void *, u32 *, s32);
+s32 fn_800F4C9C(void);
+void fn_800F21E4(s32, s32, s32);
+s32 fn_800F3D3C(s32 first, u32 last, void *buf, s32 *size, s32 write) {
+    TRKExcStatus_t saved;
+    s32 count;
+    s32 err;
+    u32 *regs;
+
+    if (last > 0x24) {
+        return 0x701;
     }
-    return r;
+    saved = gTRKExceptionStatus_8019E69C;
+    count = last - first + 1;
+    regs = &gTRKCPUState[first];
+    ((u8 *)&gTRKExceptionStatus_8019E69C)[0xD] = 0;
+    *size = count * 4;
+    if (write != 0) {
+        err = fn_800F1B48(buf, regs, count);
+    } else {
+        err = fn_800F1E1C(buf, regs, count);
+    }
+    if (((u8 *)&gTRKExceptionStatus_8019E69C)[0xD] != 0) {
+        *size = 0;
+        err = 0x702;
+    }
+    gTRKExceptionStatus_8019E69C = saved;
+    return err;
 }
 
 s32 fn_800F4274(void *arg0) {
@@ -268,6 +304,42 @@ s32 fn_800F4274(void *arg0) {
     M2C_FIELD(arg0, s8 *, 1) = 8;
     M2C_FIELD(arg0, s8 *, 2) = 1;
     M2C_FIELD(arg0, s8 *, 3) = 0xA;
+    return 0;
+}
+
+s32 fn_800F429C(u8 *p) {
+    p[0] = 0x7A;
+    p[1] = 0;
+    p[2] = 0x4F;
+    p[3] = 7;
+    p[4] = 0;
+    p[5] = 0;
+    p[6] = 0;
+    p[7] = 0;
+    p[8] = 0;
+    p[9] = 0;
+    p[0xA] = 0;
+    p[0xB] = 0;
+    p[0xC] = 0;
+    p[0xD] = 0;
+    p[0xE] = 0;
+    p[0xF] = 0;
+    p[0x10] = 1;
+    p[0x11] = 0;
+    p[0x12] = 3;
+    p[0x13] = 0;
+    p[0x14] = 0;
+    p[0x15] = 0;
+    p[0x16] = 0;
+    p[0x17] = 0;
+    p[0x18] = 0;
+    p[0x19] = 0;
+    p[0x1A] = 3;
+    p[0x1B] = 0;
+    p[0x1C] = 0;
+    p[0x1D] = 0;
+    p[0x1E] = 0;
+    p[0x1F] = 0x80;
     return 0;
 }
 
