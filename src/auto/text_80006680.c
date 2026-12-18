@@ -4326,7 +4326,7 @@ void fn_80090D44(u8 arg0) {
     }
 }
 
-void fn_80090D60(void) {
+s32 fn_80090D60(void) {
     extern char lbl_801AD2F0[];
     extern s32 lbl_801FF650;
     extern s32 lbl_801FF65C;
@@ -4334,6 +4334,7 @@ void fn_80090D60(void) {
     extern u8 lbl_801FF66D;
     extern s32 lbl_801FF668;
     Unk90D60 *p;
+    s32 r;
     fn_8010A324(lbl_801FF66C);
     fn_8010A350(lbl_801FF66D);
     fn_8010A040();
@@ -4342,9 +4343,14 @@ void fn_80090D60(void) {
     fn_801076AC(lbl_801AD2F0, 0);
     p = (Unk90D60 *)lbl_801FF650;
     lbl_801FF65C = 1;
-    if (p != 0 && p->cb != 0 && (p->flags & 1)) {
-        p->cb();
+    r = (s32)p;
+    if (p != 0 && p->cb != 0) {
+        r = p->flags & 1;
+        if (r != 0) {
+            r = ((s32 (*)(void))p->cb)();
+        }
     }
+    return r;
 }
 
 void fn_80090DE4(void) {
