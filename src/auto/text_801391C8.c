@@ -1,6 +1,11 @@
 /* Functions from 0x801391C8 to 0x8017882C, found by decomp-toolkit. */
 #include "common.h"
 
+extern u8 lbl_801A7218[];
+extern u8 lbl_801FF32C;
+extern f32 lbl_80201DD0;
+extern f32 lbl_80201DD4;
+
 typedef struct N163 { u16 id; u16 pad; struct N163 *next0; struct N163 *next; } N163;
 typedef struct N155 { struct N155 *next; unsigned key; int val; } N155;
 typedef struct R155 { u16 pad; u16 pad2; u16 pad3; u16 cnt; } R155;
@@ -3516,6 +3521,38 @@ void *fn_80157C6C(void) {
     fn_80144F5C(*(void **)(p + 4), 0, 0x100, 0, 0x100);
     return p;
 }
+
+extern u8 lbl_801A7218[];
+extern u8 lbl_801FF32C;
+extern f32 lbl_80201DD0;
+extern f32 lbl_80201DD4;
+void fn_801587CC(void *arg0, void *arg1, s32 arg2, void *arg3, s32 arg4) {
+    u8 sp1C[12];
+    void fn_801615F4(void *, int, void *);
+    void fn_80103B58(s32, void *, void *);
+    void fn_80103B98(void *, void *);
+    f32 fn_80103BF4(void *);
+    void fn_80103C50(void *, void *, void *);
+
+    if (arg0 == NULL) {
+        fn_801615F4(lbl_801A7218, 0x31B, &lbl_801FF32C);
+    }
+    M2C_FIELD(arg0, s32 *, 0) = M2C_FIELD(arg1, s32 *, 0);
+    M2C_FIELD(arg0, s32 *, 4) = M2C_FIELD(arg1, s32 *, 4);
+    M2C_FIELD(arg0, s32 *, 8) = M2C_FIELD(arg1, s32 *, 8);
+    fn_80103B58(arg2, arg1, (u8 *)arg0 + 0x24);
+    fn_80103B98((u8 *)arg0 + 0x24, (u8 *)arg0 + 0x30);
+    fn_80103B98(arg3, sp1C);
+    fn_80103C50((u8 *)arg0 + 0x30, sp1C, (u8 *)arg0 + 0x18);
+    fn_80103C50((u8 *)arg0 + 0x18, (u8 *)arg0 + 0x30, (u8 *)arg0 + 0xC);
+    M2C_FIELD(arg0, f32 *, 0x3C) = fn_80103BF4((u8 *)arg0 + 0x24);
+    M2C_FIELD(arg0, f32 *, 0x4C) = lbl_80201DD0;
+    M2C_FIELD(arg0, f32 *, 0x40) = lbl_80201DD0;
+    M2C_FIELD(arg0, f32 *, 0x48) = lbl_80201DD4;
+    M2C_FIELD(arg0, f32 *, 0x44) = lbl_80201DD4;
+    M2C_FIELD(arg0, s32 *, 0x50) = arg4;
+}
+
 #pragma auto_inline reset
 void fn_80158F90(void) {
     M2C_UNK fn_80158BB4();
