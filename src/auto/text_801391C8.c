@@ -1866,6 +1866,16 @@ void fn_8013FB14(void *arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4) {
     }
 }
 
+void fn_8013FB88(void *arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4) {
+    s32 f = arg1 & 0x200;
+    while (arg0 != NULL) {
+        if (f != 0 && *(void **)((char *)arg0 + 0x18) != NULL) {
+            fn_8013F9F8(*(void **)((char *)arg0 + 0x18), arg0, 0xA, arg2, arg3, arg4);
+        }
+        arg0 = *(void **)arg0;
+    }
+}
+
 void fn_801406EC(void *arg0, f32 farg0) {
     if (arg0 != NULL) {
         M2C_FIELD(arg0, f32 *, 8) = farg0;
