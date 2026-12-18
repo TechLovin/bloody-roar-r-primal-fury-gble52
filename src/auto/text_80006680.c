@@ -206,6 +206,10 @@ void fn_800AFCDC(void) {
 
 }
 
+s32 fn_800B10FC(s32 arg0) {
+    return arg0 + 0x44;
+}
+
 void fn_800B1104(void) {
 
 }
