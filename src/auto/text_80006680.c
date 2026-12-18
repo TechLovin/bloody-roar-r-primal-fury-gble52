@@ -4218,6 +4218,19 @@ s32 fn_80014B68(s32 *arg0, s32 arg1) {
     return 0;
 }
 
+u32 fn_80014DE4(s32 *arg0, s32 arg1);
+u32 fn_80014DE4(s32 *arg0, s32 arg1) {
+    s16 a;
+    if (arg0 == 0) {
+        return 0;
+    }
+    a = ((s16 *)arg0)[2];
+    if (arg1 < a || arg1 >= a + ((s16 *)arg0)[3]) {
+        return 0;
+    }
+    return ((u32 *)arg0[2])[arg1 - a];
+}
+
 void fn_800160D0(void) {
 
 }
