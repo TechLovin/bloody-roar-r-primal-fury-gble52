@@ -900,6 +900,12 @@ void fn_801450B4(void *arg0, f32 farg0, f32 farg1, f32 farg2, f32 farg3) {
     }
 }
 
+void fn_801450F0(void *arg0, s32 arg1) {
+    if (arg0 != NULL) {
+        M2C_FIELD(arg0, s32 *, 8) &= ~arg1;
+    }
+}
+
 s32 fn_80145108(void) {
     extern s32 lbl_801FFF04;
     return lbl_801FFF04;
