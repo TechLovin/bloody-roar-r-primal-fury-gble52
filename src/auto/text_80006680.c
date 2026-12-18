@@ -14,6 +14,35 @@ typedef struct {
 } Unk801AA3A8;
 extern Unk801AA3A8 lbl_801AA3A8;
 extern s32 lbl_801FF4A4;
+typedef struct RingEnt {
+    u8 pad0[4];
+    u32 unk4;
+    u8 pad8[4];
+    u32 unkC;
+} RingEnt;
+
+typedef struct RingBuf {
+    u8 pad0[0xF8];
+    RingEnt *ents;
+    u8 padFC[8];
+    u32 unk104;
+    u32 unk108;
+    u32 unk10C;
+    u32 unk110;
+    u8 pad114[0x1C];
+    u32 unk130;
+    u8 pad134[0x2A];
+    u16 unk15E;
+    u16 unk160;
+    u16 unk162;
+    u16 unk164;
+} RingBuf;
+
+typedef struct RingOut {
+    u8 pad0[4];
+    u32 unk4;
+    s32 unk8;
+} RingOut;
 static inline void vlsub3(f32 *r, f32 *a, f32 *b) {
     s32 i;
     for (i = 0; i < 3; i++) r[i] = a[i] - b[i];
@@ -2997,7 +3026,7 @@ void fn_8008CBF4(void) {
     }
     if (lbl_801A8C34[10] & 0x1000) {
         lbl_801FE9F0 = lbl_80200E20;
-        lbl_801FE9F4 = lbl_801FE9FC = lbl_80200E44;
+        lbl_801FE9FC = lbl_801FE9F4 = lbl_80200E44;
         lbl_801FE9F8 = lbl_80200E50;
         lbl_801FEA00 = lbl_80200DF4;
     }
@@ -4784,6 +4813,72 @@ s32 fn_800E9748(void) {
     while (fn_800FA854(lbl_801CC6A0, &sp, 0) != 0) {}
     while (fn_800FA854(lbl_801CC700, &sp, 0) != 0) {}
     return 1;
+}
+
+s32 fn_800E9D28(void *arg0, u32 arg1) {
+    extern u32 lbl_801FF89C;
+    s32 var_r4;
+    u16 temp_r6;
+    u32 b;
+    u32 a;
+
+    if (M2C_FIELD(arg0, u16 *, 0x162) & 8) {
+        temp_r6 = M2C_FIELD(arg0, u16 *, 0x164);
+        if (!(temp_r6 & 0x3C)) {
+            if (M2C_FIELD(M2C_FIELD(arg0, char **, 0xF8) + (M2C_FIELD(arg0, u16 *, 0x160) * 0x10), u32 *, 0xC) == 0) {
+                M2C_FIELD(arg0, u16 *, 0x164) = temp_r6 | 0x38;
+                return 2;
+            }
+        } else if (temp_r6 & 0x20) {
+            return 2;
+        }
+    }
+    if (lbl_801FF89C != 0) {
+        a = M2C_FIELD(arg0, u32 *, 0x10C);
+        b = M2C_FIELD(arg0, u32 *, 0x108);
+        if ((a < b && b - a > arg1) || (a > b && (M2C_FIELD(arg0, u32 *, 0x110) + (b - M2C_FIELD(arg0, u32 *, 0x104))) - a > arg1)) {
+            var_r4 = M2C_FIELD(arg0, u16 *, 0x15E) - M2C_FIELD(arg0, u16 *, 0x160);
+            if (var_r4 < 0) {
+                var_r4 += M2C_FIELD(arg0, s32 *, 0x130);
+            }
+            if (var_r4 > 2) {
+                return 1;
+            }
+            return 2;
+        }
+        return 2;
+    }
+    return 0;
+}
+
+void fn_800E9F80(void *arg0, void *arg1) {
+    char *temp_r5;
+    u32 var_r7;
+    u32 temp_r6;
+    u32 temp_r8;
+    s32 temp_r0;
+    u16 temp_r0_2;
+
+    temp_r5 = M2C_FIELD(arg0, char **, 0xF8) + (M2C_FIELD(arg0, u16 *, 0x160) * 0x10);
+    M2C_FIELD(arg1, u32 *, 4) = M2C_FIELD(temp_r5, u32 *, 0xC);
+    var_r7 = M2C_FIELD(temp_r5, u32 *, 4);
+    temp_r6 = M2C_FIELD(arg0, u32 *, 0x10C);
+    temp_r8 = temp_r6 + 0x3C0;
+    if (var_r7 == M2C_FIELD(arg0, u32 *, 0x104)) {
+        var_r7 = M2C_FIELD(arg0, u32 *, 0x110);
+    }
+    if (temp_r8 > var_r7 && (temp_r0 = temp_r8 - var_r7, temp_r0 < 0x3C0)) {
+        M2C_FIELD(arg1, s32 *, 8) = (temp_r0 * 2) / 3;
+    } else {
+        M2C_FIELD(arg1, s32 *, 8) = -1;
+    }
+    if (temp_r6 < var_r7 && var_r7 <= temp_r8) {
+        temp_r0_2 = M2C_FIELD(arg0, u16 *, 0x160) + 1;
+        M2C_FIELD(arg0, u16 *, 0x160) = temp_r0_2;
+        if (temp_r0_2 >= M2C_FIELD(arg0, u32 *, 0x130)) {
+            M2C_FIELD(arg0, u16 *, 0x160) = 0;
+        }
+    }
 }
 
 void fn_800EB07C(void) {
