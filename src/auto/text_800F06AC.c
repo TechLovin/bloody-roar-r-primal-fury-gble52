@@ -176,6 +176,12 @@ s32 fn_80104AE4(void) {
     return 1;
 }
 
+void fn_80105560(void) {
+    M2C_UNK fn_800FD3B8(M2C_UNK *);
+    extern M2C_UNK lbl_801FFAC0;
+    fn_800FD3B8(&lbl_801FFAC0);
+}
+
 s32 fn_801056E8(void) {
     return 1;
 }
