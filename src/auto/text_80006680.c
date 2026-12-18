@@ -6705,6 +6705,22 @@ void fn_8006CB50(void) {
 
 }
 
+s32 fn_8006CB54(s32 c, s32 *out, s32 r5) {
+    switch (c) {
+    case 0x30: *out = (s32)lbl_801A8D78; break;
+    case 0x32: *out = (s32)lbl_801A8C74; break;
+    case 0x33: *out = (s32)lbl_801A8C34; break;
+    case 0x34: *out = (s32)lbl_801AA0EC; break;
+    case 0x39: *out = (s32)lbl_801AA12C; break;
+    case 0x3A: *out = (s32)lbl_801AA188; break;
+    case 0x3B: *out = (s32)lbl_801AA1F8; break;
+    case 0x3C: *out = (s32)&lbl_801AAFF8; break;
+    case 0x3E: *out = r5 + 4; r5 += 8; break;
+    case 0x3F: r5 += 4; *out = r5; break;
+    }
+    return r5;
+}
+
 s32 fn_8007253C(s32 arg0, s32 arg1, s32 arg2) {
     return arg2;
 }
