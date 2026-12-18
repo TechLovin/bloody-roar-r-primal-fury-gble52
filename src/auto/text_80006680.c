@@ -269,7 +269,7 @@ typedef struct Blk { struct Blk *a; struct Blk *b; s32 size; s32 c; } Blk;
 typedef struct Hdr { Blk *a; Blk *b; Blk *c; s32 d; s32 e; s32 f; } Hdr;
 typedef struct GSt { s32 pad0[4]; s32 f10; u8 pad14[0x40]; s32 f54; } GSt;
 extern GSt lbl_801AAFF8;
-extern void fn_800239C4(void *, s32);
+extern void fn_800239C4();
 extern f32 lbl_80200708;
 extern f32 lbl_8020070C;
 extern f32 lbl_80200710;
@@ -12344,7 +12344,7 @@ void fn_800BBC24(void) {
     extern s32 lbl_801FF7AC;
     s32 fn_8011591C();
     void fn_800BBB58(s32);
-    s32 v;
+    s32 v, r;
     if (lbl_801FF7AC == 0) {
         v = 1;
     } else if (fn_8011591C() == 0) {
@@ -12352,10 +12352,15 @@ void fn_800BBC24(void) {
     } else {
         v = 0;
     }
-    if (v != 0) {
-        if (v != 1) {
-            fn_800BBB58(1);
-        }
+    if (v == 0) {
+        r = 0;
+    } else if (v == 1) {
+        r = 0;
+    } else {
+        fn_800BBB58(1);
+        r = 1;
+    }
+    if (r != 0) {
     }
 }
 
