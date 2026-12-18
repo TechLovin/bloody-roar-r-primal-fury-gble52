@@ -61,6 +61,7 @@ f32 fabsf(f32);
 #define __HI(x) *(s32 *)&x
 #define __LO(x) *(1 + (s32 *)&x)
 f32 fn_800F0134(f32);
+#define FN_RET void
 void fn_800F0114(f32);
 
 static inline s32 __init_check(void) {
@@ -283,6 +284,19 @@ void fn_800ED27C(void *dst0, const void *src0, unsigned long n) {
 
 void __stdio_atexit(void) {
 
+}
+
+void fn_800ED4AC(char *s, const char *fmt, ...) {
+    StrCtx ctx;
+    va_list args;
+    u32 n;
+    u32 max = -1;
+    va_start(args, fmt);
+    ctx.s = s;
+    ctx.max = max;
+    ctx.count = 0;
+    n = __pformatter(fn_800ED674, &ctx, fmt, args);
+    s[n < max ? n : -2] = 0;
 }
 
 extern s32 __pformatter(void *, void *, const char *, va_list);
