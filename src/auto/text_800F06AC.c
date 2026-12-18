@@ -3498,10 +3498,11 @@ s32 fn_801045E4(void *arg0) {
     extern s32 lbl_801FFA60;
     extern s32 lbl_801FFA68;
     extern s32 lbl_801FFA7C;
+    u32 *p = (u32 *)0xCC006000;
     lbl_801FFA68 = (s32)arg0;
     lbl_801FFA7C = 1;
     lbl_801FFA60 = 0;
-    *(u32 *)0xCC006004 = 2;
+    p[1] = 2;
     return 1;
 }
 
@@ -3534,11 +3535,12 @@ s32 fn_801046B4(void *arg0) {
     extern void fn_800F6D70(s32 *, u32);
     extern void fn_801040B8(void);
     extern void fn_800F6FCC(void *, s32, s32, void *);
+    u32 *p = (u32 *)0xCC006000;
     s32 t;
     lbl_801FFA68 = (s32)arg0;
     lbl_801FFA60 = 0;
-    *(u32 *)0xCC006008 = 0xE3000000;
-    *(u32 *)0xCC00601C = 1;
+    p[2] = 0xE3000000;
+    p[7] = 1;
     t = (*(u32 *)0x800000F8 >> 2) * 10;
     fn_800F6D70((s32 *)lbl_801D0CB0, 0x80000000);
     fn_800F6FCC(lbl_801D0CB0, 0, t, fn_801040B8);
@@ -4226,7 +4228,6 @@ s32 fn_80107D74(void) {
     s32 state;
     s32 *cur;
     u32 reg;
-    volatile u32 *pi = (volatile u32 *)0xCC006000;
 
     en = OSDisableInterrupts();
     if (lbl_801FFAE0 != 0) {
@@ -4261,7 +4262,7 @@ s32 fn_80107D74(void) {
         break;
     case 0:
     case 8:
-        reg = pi[1];
+        reg = ((u32 *)0xCC006000)[1];
         if (((reg >> 2) & 1) || (reg & 1)) {
             res = 0;
         } else {
@@ -4826,6 +4827,16 @@ s32 fn_80111170(void *arg0) {
 
 s32 fn_801114BC(void) {
     return 0;
+}
+
+void fn_801125C4(s32 arg0) {
+    extern s32 lbl_801FEFA0;
+    extern s32 lbl_801FFBF0;
+    lbl_801FEFA0 = -1;
+    lbl_801FFBF0 = 0;
+    if (arg0 < 2) {
+        fn_800FE88C(arg0, 0);
+    }
 }
 
 void fn_80112600(void) {
