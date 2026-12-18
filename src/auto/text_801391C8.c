@@ -4448,6 +4448,23 @@ void fn_8015B570(s32 *arg0, u8 arg1) {
     }
 }
 
+extern s32 lbl_801A7A04[];
+void fn_8015D860(s32);
+void fn_8015DD80(void *arg0, s32 arg1) {
+    void **p = arg0;
+    fn_8015D860(arg1);
+    for (; p != 0; p = (void **)*p) {
+        u8 *q = (u8 *)p;
+        u8 *t = *(u8 **)(q + 0x74);
+        if (t != 0) {
+            *(s32 *)(q + 0x10) = *(s32 *)(t + 0xC);
+            *(s32 *)(q + 0xC) = *(s32 *)(*(u8 **)(q + 0x74) + 0xA4);
+        }
+        fn_8013D77C();
+        fn_8013D7D8((void *)p);
+    }
+}
+
 void fn_8015EB68(void) {
 
 }
