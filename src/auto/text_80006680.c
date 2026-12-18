@@ -2,6 +2,8 @@
 #include "common.h"
 
 typedef struct { f32 x, y, z; } LV3;
+extern f32 lbl_802002D4;
+extern s32 fn_80017E34(void *, s32, s32 *);
 typedef struct LstHead { s32 pad0; s32 pad4; struct LstNode *list; struct LstEnt *res; s32 cnt; } LstHead;
 typedef struct LstNode { struct LstEnt *ent; s32 pad4; struct LstNode *next; } LstNode;
 typedef struct LstEnt { s32 pad0[3]; struct LstEnt *chain; s32 pad10[8]; s32 flags; } LstEnt;
