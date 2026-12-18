@@ -3909,6 +3909,30 @@ void fn_80155E84(N155 **tab, unsigned key, int val) {
     *slot = n;
 }
 
+void *fn_80156030(int tabi, void *keyp, int found_) {
+    N155 **tab = (N155 **)tabi;
+    unsigned key = (unsigned)keyp;
+    s32 *found = (s32 *)found_;
+    N155 *n;
+    if (tab == NULL) {
+        tab = (N155 **)lbl_801FB3FC;
+    }
+    n = tab[key % 0x65];
+    while (n != NULL) {
+        if (n->key == key) {
+            if (found != NULL) {
+                *found = 1;
+            }
+            return (void *)n->val;
+        }
+        n = n->next;
+    }
+    if (found != NULL) {
+        *found = 0;
+    }
+    return 0;
+}
+
 void fn_801546C0(void *, f32);
 void fn_801560B8(void *arg0, f32 farg0) {
     if (arg0 != NULL) {
