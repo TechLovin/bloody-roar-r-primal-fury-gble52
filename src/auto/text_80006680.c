@@ -4595,7 +4595,6 @@ void fn_800B0868(f32 *v) {
     v[0] = lbl_802011BC;
 }
 
-#pragma dont_inline reset
 void fn_800B0884(f32 *v) {
     extern f32 lbl_802011B8;
     extern f32 lbl_802011BC;
@@ -4841,6 +4840,23 @@ void fn_800B116C(void) {
     lbl_801FF758 = 0;
     lbl_801FF764 = 0;
     lbl_801FF768 = 0;
+}
+
+s32 fn_800B1188(s32 arg0) {
+    extern s32 lbl_801FF758;
+    extern s32 lbl_801FF75C;
+    extern s32 lbl_801FF760;
+    extern s32 lbl_801FF764;
+    switch (arg0) {
+    case 1:
+        return lbl_801FF75C;
+    case 2:
+        return lbl_801FF760;
+    case 3:
+        return lbl_801FF764;
+    default:
+        return lbl_801FF758;
+    }
 }
 
 extern s32 lbl_801FF758;
