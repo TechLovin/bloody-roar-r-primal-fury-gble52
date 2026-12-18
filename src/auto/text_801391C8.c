@@ -5195,7 +5195,7 @@ int fn_80157948(void *arg0, int arg1) {
     }
     memset(p, 0, 8);
     *(int *)((char *)p + 4) = arg1;
-    fn_80157A50(arg0, p);
+    return fn_80157A50(arg0, p);
 }
 
 int fn_80157A50(int *arg0, int *arg1) {
