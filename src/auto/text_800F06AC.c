@@ -4127,12 +4127,9 @@ s32 fn_80107D6C(void) {
 }
 
 s32 fn_80107FAC(s32 idx, QNode *node) {
-    QNode *q;
-    QNode *prev;
     s32 en = OSDisableInterrupts();
-    q = &lbl_801D0DF8[idx];
-    prev = q->prev;
-    prev->next = node;
+    QNode *q = &lbl_801D0DF8[idx];
+    q->prev->next = node;
     node->prev = q->prev;
     node->next = q;
     q->prev = node;
@@ -5593,8 +5590,8 @@ void fn_8011D5F8(u32 arg0, u32 arg1) {
     *p = (*p & ~0xFF) | (arg1 & 0xFF);
     p = (u32 *)((u8 *)gx + 0x1D4);
     *p = (*p & ~0x100) | ((arg0 & 0xFF) << 8);
-    *(u8 *)0xCC008000 = 0x61;
-    *(u32 *)0xCC008000 = *(u32 *)((u8 *)gx + 0x1D4);
+    GXWGFifo.u8 = 0x61;
+    GXWGFifo.u32 = *(u32 *)((u8 *)gx + 0x1D4);
     *(u16 *)((u8 *)gx + 2) = 0;
 }
 
