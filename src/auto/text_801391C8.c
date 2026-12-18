@@ -1425,6 +1425,18 @@ void fn_80146944(void *arg0, s32 arg1, f32 *arg2) {
     }
 }
 
+void fn_80146990(void *arg0) {
+    void *p;
+
+    if (arg0 != NULL) {
+        for (p = arg0; p != NULL; p = M2C_FIELD(p, void **, 4)) {
+            if (p != NULL) {
+                fn_8013F5B0(M2C_FIELD(p, s32 *, 0x18), p, M2C_FIELD(M2C_FIELD(p, void **, 0), s32 *, 0x48));
+            }
+        }
+    }
+}
+
 #pragma auto_inline reset
 void **fn_80146C94(void **arg0) {
     extern u32 fn_8015B148();
