@@ -2391,16 +2391,13 @@ extern void fn_8011B7F4(void);
 void fn_8014F608(s32 arg0) {
     extern s32 lbl_801FFF68;
     St801FAEA0 *s = (St801FAEA0 *)lbl_801FAEA0;
-    s32 a, b;
     lbl_801FFF68 = arg0;
     if (s->f19 != 0) {
         fn_8011D4A8(2, lbl_801FF1A8);
     } else {
         fn_8011D4A8(lbl_801FFF70, 0);
     }
-    b = s->f10;
-    a = s->f8;
-    fn_8011D684(s->f18, (u32)(a - b) >> 31);
+    fn_8011D684(s->f18, s->f8 < s->f10);
     if (lbl_801FFF7C != 0) {
         if (lbl_801FFF7C & 1) {
             fn_80118E30();
