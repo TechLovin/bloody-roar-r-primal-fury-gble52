@@ -1077,6 +1077,24 @@ s32 fn_80153EF8(void) {
     return sum;
 }
 
+s32 fn_80153F2C(void) {
+    if (lbl_801A6D48[0] != 0) {
+        return lbl_801A6D48[3];
+    }
+    fn_8014F5EC();
+    return fn_800F76DC();
+}
+
+s32 fn_80153F68(void) {
+    s32 sum = 0;
+    char *n = lbl_801FFF88;
+    while (n != NULL) {
+        sum += *(s32 *)(n + 0x20) * *(s32 *)(n + 8);
+        n = *(char **)(n + 0x28);
+    }
+    return sum;
+}
+
 void *fn_801544C4(void) {
     extern char lbl_801FB378[];
     return lbl_801FB378;
