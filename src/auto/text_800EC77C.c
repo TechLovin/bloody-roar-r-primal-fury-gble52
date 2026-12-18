@@ -1,6 +1,22 @@
 /* Functions from 0x800EC77C to 0x800F067C, found by decomp-toolkit. */
 #include "common.h"
 
+typedef struct {
+    char gpr;
+    char fpr;
+    char reserved[2];
+    char *input_arg_area;
+    char *reg_save_area;
+} __va_list_struct;
+typedef __va_list_struct va_list[1];
+#define va_start(ap, fmt) ((void)fmt, __builtin_va_info(&ap))
+
+typedef struct {
+    char *s;
+    u32 max;
+    u32 count;
+} StrCtx;
+
 f32 fn_800F0304(void);
 f32 fn_800F0324(f32 x);
 
@@ -548,27 +564,25 @@ extern f32 lbl_8020171C;
 u32 fwrite(void *, u32, u32, s32);
 void *memcpy(void *, const void *, u32);
 f32 fn_800F01E8(f32 y, f32 x) {
-    f32 fy = y;
-    f32 fx = x;
-    s32 sy = *(s32 *)&fy & 0x80000000;
-    s32 sx = *(s32 *)&fx & 0x80000000;
+    s32 sy = *(s32 *)&y & 0x80000000;
+    s32 sx = *(s32 *)&x & 0x80000000;
     if (sx == sy) {
         if (sx != 0) {
-            return fn_800EFEE4(fy / fx) - lbl_8020171C;
+            return fn_800EFEE4(y / x) - lbl_8020171C;
         }
-        if (fx != lbl_80201710) {
-            return fn_800EFEE4(fy / fx);
+        if (x != lbl_80201710) {
+            return fn_800EFEE4(y / x);
         }
         return lbl_8020170C;
     }
-    if (fx < lbl_80201710) {
-        return lbl_8020171C + fn_800EFEE4(fy / fx);
+    if (x < lbl_80201710) {
+        return lbl_8020171C + fn_800EFEE4(y / x);
     }
-    if (fx != lbl_80201710) {
-        return fn_800EFEE4(fy / fx);
+    if (x != lbl_80201710) {
+        return fn_800EFEE4(y / x);
     }
-    *(s32 *)&fy = sy + 0x3FC90FDB;
-    return fy;
+    *(s32 *)&y = sy + 0x3FC90FDB;
+    return y;
 }
 
 f32 fn_800F02C0(f32 x) {
