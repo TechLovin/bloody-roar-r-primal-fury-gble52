@@ -73,6 +73,10 @@ void fn_8010C1F8(void) {
 
 }
 
+s32 fn_801114BC(void) {
+    return 0;
+}
+
 void fn_8011D704(void) {
 
 }
