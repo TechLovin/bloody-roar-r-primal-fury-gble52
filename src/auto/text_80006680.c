@@ -211,6 +211,15 @@ void fn_8003D618(void) {
 
 }
 
+void fn_8003DCBC(void *arg0, void *arg1) {
+    M2C_FIELD(arg0, void **, 0x38) = arg1;
+    if (arg1 == NULL) {
+        M2C_FIELD(arg0, s32 *, 0x34) = 0;
+        return;
+    }
+    M2C_FIELD(arg0, s32 *, 0x34) = (s32) M2C_FIELD(arg1, s32 *, 0x30);
+}
+
 s32 fn_8003E2E0(void) {
     return 0;
 }
