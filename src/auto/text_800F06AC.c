@@ -1905,10 +1905,10 @@ s32 fn_800FC5A4(void) {
 }
 
 void fn_800FC894(TN_800FC894 *p, s32 prio) {
-    while (p->a <= 0 && p->b > prio) {
+    do {
+        if (p->a > 0 || p->b <= prio) break;
         p = fn_800FC6D4(p, prio);
-        if (p == NULL) break;
-    }
+    } while (p != NULL);
 }
 
 void __OSReschedule(void) {
@@ -3326,6 +3326,27 @@ s32 fn_8011B850(s32 arg0) {
     temp_r0 = M2C_FIELD(gx, s32 *, 0x414);
     M2C_FIELD(gx, s32 *, 0x414) = arg0;
     return temp_r0;
+}
+
+void fn_8011B864(s32 a, s32 b) {
+    u32 v = M2C_FIELD(gx, u32 *, 0x45C + a * 4);
+    u32 w;
+    u32 *p;
+    p = (u32 *)((u8 *)gx + b * 4);
+    p[0xB8 / 4] = (p[0xB8 / 4] & 0xFFFF0000 & ~0x3FF) | (v & 0x3FF);
+    p = (u32 *)((u8 *)gx + b * 4);
+    p[0xD8 / 4] = (p[0xD8 / 4] & 0xFFFF0000 & ~0x3FF) | ((v >> 10) & 0x3FF);
+    w = M2C_FIELD(gx, u32 *, 0x47C + a * 4);
+    p = (u32 *)((u8 *)gx + b * 4);
+    p[0xB8 / 4] = (p[0xB8 / 4] & 0xFFFEFFFF) | (((w & 3) == 1) << 16);
+    p = (u32 *)((u8 *)gx + b * 4);
+    p[0xD8 / 4] = (p[0xD8 / 4] & 0xFFFEFFFF) | ((((w >> 2) & 3) == 1) << 16);
+    *(u8 *)0xCC008000 = 0x61;
+    p = (u32 *)((u8 *)gx + b * 4);
+    *(u32 *)0xCC008000 = p[0xB8 / 4];
+    *(u8 *)0xCC008000 = 0x61;
+    *(u32 *)0xCC008000 = p[0xD8 / 4];
+    *(u16 *)((u8 *)gx + 2) = 0;
 }
 
 void fn_8011D704(void) {
