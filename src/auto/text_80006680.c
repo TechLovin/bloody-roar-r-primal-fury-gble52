@@ -91,6 +91,7 @@ void fn_8008C364(void);
 extern s32 lbl_80197DB8[];
 extern char fn_800BFDD4[];
 s32 *fn_80007F88(s32, void *, s32);
+extern void fn_800C9700(void);
 
 typedef struct ObjA3 {
     u8 pad0[2];
