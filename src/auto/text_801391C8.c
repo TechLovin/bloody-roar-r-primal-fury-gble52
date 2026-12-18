@@ -633,17 +633,20 @@ void fn_80145934(u32 arg0) {
     }
 }
 
-void fn_8014595C(Node8014595C *arg0) {
+void fn_8014595C(void **arg0) {
     void fn_80145934(u32);
     void fn_80146810(s32);
-    Node8014595C *a;
-    Node8014595C *b;
-    Node8014595C *c;
+    void **a;
+    void **b;
+    void **c;
     if (arg0 != NULL) {
-        if ((a = arg0->next) != NULL) {
-            if ((b = a->next) != NULL) {
-                if ((c = b->next) != NULL) {
-                    fn_8014595C(c->next);
+        a = (void **)*arg0;
+        if (a != NULL) {
+            b = (void **)*a;
+            if (b != NULL) {
+                c = (void **)*b;
+                if (c != NULL) {
+                    fn_8014595C((void **)*c);
                     fn_80145934((u32)c);
                 }
                 if (b != NULL) {
@@ -847,6 +850,18 @@ void fn_801534EC(void *arg0, void *arg1) {
     M2C_FIELD(arg1, f32 *, 0) = (f32) M2C_FIELD(arg0, f32 *, 0xC);
     M2C_FIELD(arg1, f32 *, 4) = (f32) M2C_FIELD(arg0, f32 *, 0x1C);
     M2C_FIELD(arg1, f32 *, 8) = (f32) M2C_FIELD(arg0, f32 *, 0x2C);
+}
+
+void *fn_80153B70(void) {
+    void *fn_80154220(void *);
+    extern char lbl_801FB320[];
+    extern M2C_UNK lbl_801FF230;
+    extern M2C_UNK lbl_801FF238;
+    void *p = fn_80154220(lbl_801FB320);
+    if (p == NULL) {
+        fn_801615F4(&lbl_801FF230, 0x325, &lbl_801FF238);
+    }
+    return p;
 }
 
 void fn_80153BBC(s32 arg0) {
