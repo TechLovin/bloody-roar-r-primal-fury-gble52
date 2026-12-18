@@ -155,6 +155,10 @@ s32 fn_8006BEAC(void) {
     return 0;
 }
 
+s32 fn_8006BEB4(void) {
+    return 0;
+}
+
 void fn_8006CB4C(void) {
 
 }
