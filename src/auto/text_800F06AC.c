@@ -5017,7 +5017,6 @@ void fn_8011E028(s32 arg0, s32 arg1) {
     *(u16 *)((u8 *)gx + 2) = 0;
 }
 
-void fn_8011DC3C(void *, void *);
 void fn_8011E06C(s32 arg0) {
     GXWGFifo.u8 = 0x10;
     GXWGFifo.u32 = 0x1005;
