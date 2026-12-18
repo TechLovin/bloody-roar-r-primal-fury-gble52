@@ -7958,6 +7958,32 @@ void fn_801709F8(void) {
     }
 }
 
+void **fn_80170A94(void **arg0, s32 arg1) {
+    void **n;
+    if (lbl_802000E0 == NULL) {
+        lbl_802000E0 = (void *)fn_80157BD0(0x98);
+        memset(lbl_802000E0, 0, 0x98);
+    }
+    n = lbl_802000E0;
+    if (lbl_802000E0 == NULL) {
+        return NULL;
+    }
+    lbl_8020005E += 1;
+    if (lbl_8020005E > lbl_80200058) {
+        lbl_80200058 = lbl_8020005E;
+    }
+    lbl_802000E0 = *n;
+    if (arg0 == NULL) {
+        *n = (void *)lbl_801FCDC8[arg1];
+        lbl_801FCDC8[arg1] = (s32)n;
+    } else {
+        *n = *arg0;
+        *arg0 = n;
+    }
+    lbl_801FCD48[arg1] = 1;
+    return n;
+}
+
 s32 fn_80170C50(s32 arg0) {
     s32 ok = 0;
     if (arg0 >= 0 && arg0 < 0x10) {
