@@ -8,6 +8,12 @@ typedef struct Node {
     u32 unkC;
 } Node;
 
+typedef struct NodePool {
+    u8 pad[0x280];
+    Node nodes[64];
+} NodePool;
+
+extern NodePool lbl_801F7208;
 extern Node lbl_801F7488[64];
 extern s32 lbl_801FFE00;
 extern s32 lbl_801FFE04;
@@ -41,5 +47,56 @@ s32 fn_80137834(u8 arg0, u32 *arg1) {
         *arg1 = lbl_801F7488[arg0].unk8;
     }
     return lbl_801F7488[arg0].size;
+}
+
+void fn_8013786C(u8 arg0) {
+    Node *node = &lbl_801F7488[arg0];
+    Node *cur = lbl_801FFE10;
+    Node *prev = NULL;
+    Node *n;
+    u32 min;
+    u32 r;
+
+    while (cur != NULL) {
+        if (cur == node) {
+            if (prev != NULL) {
+                prev->next = node->next;
+            } else {
+                lbl_801FFE10 = node->next;
+            }
+            break;
+        }
+        prev = cur;
+        cur = cur->next;
+    }
+    if (node->size == lbl_801FFE08) {
+        min = -1;
+        node->next = lbl_801FFE18;
+        lbl_801FFE18 = node;
+        for (n = lbl_801FFE10; n != NULL; n = n->next) {
+            if (n->size <= min) {
+                min = n->size;
+            }
+        }
+        n = lbl_801FFE14;
+        while (n != NULL) {
+            Node *next = n->next;
+            if (n->size < min) {
+                lbl_801FFE14 = next;
+                n->next = lbl_801FFE18;
+                lbl_801FFE18 = n;
+            }
+            n = next;
+        }
+        if (min + 0x10000 != -1) {
+            r = min;
+        } else {
+            r = lbl_801FFE00;
+        }
+        lbl_801FFE08 = r;
+        return;
+    }
+    node->next = lbl_801FFE14;
+    lbl_801FFE14 = node;
 }
 
