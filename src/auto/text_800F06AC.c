@@ -81,6 +81,15 @@ void fn_800F6D70(s32 *arg0) {
     *arg0 = 0;
 }
 
+s32 fn_800F75F0(s32 arg0) {
+    extern s32 lbl_801FEF20;
+    s32 temp_r0;
+
+    temp_r0 = lbl_801FEF20;
+    lbl_801FEF20 = arg0;
+    return temp_r0;
+}
+
 s32 OSGetArenaHi(void) {
     extern s32 __OSArenaHi_801FF968;
     return __OSArenaHi_801FF968;
