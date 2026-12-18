@@ -939,11 +939,12 @@ s32 fn_800083E8(s32 arg0) {
 }
 
 s32 fn_80008508(void *arg0) {
-    s32 r = -1;
     s32 (*f)() = *(s32 (**)())((char *)arg0 - 8);
+    s32 r;
     if (f != NULL) {
-        s32 t = f();
-        r = t;
+        r = f();
+    } else {
+        r = -1;
     }
     return r;
 }
@@ -1105,7 +1106,7 @@ void fn_80009920(u8 *arg0) {
         arg0 = lbl_801A8C14;
     }
     lbl_801FF494 = arg0;
-    fn_80009974(NULL);
+    fn_80009974(arg0);
 }
 
 u8 *fn_80009974(u8 *arg0) {
@@ -6919,6 +6920,27 @@ void fn_800A7640(u8 arg0, u8 arg1, u8 arg2) {
     }
 }
 
+void fn_800A76F0(s16 arg0, s16 arg1) {
+    extern u8 lbl_801A8D78[];
+    extern SndBuf711 *lbl_801FF710;
+    u8 *q;
+    if (*(u32 *)(lbl_801A8D78 + 0x3C) == 0 && lbl_801FF710 != NULL) {
+        if (lbl_801FF710->cur != NULL) {
+            *lbl_801FF710->cur++ = 0x8B;
+            *lbl_801FF710->cur++ = arg0 >> 8;
+            *lbl_801FF710->cur++ = arg0;
+            *lbl_801FF710->cur++ = arg1 >> 8;
+            *lbl_801FF710->cur++ = arg1;
+            if (*(u32 *)(lbl_801A8D78 + 0x3C) == 0 && lbl_801FF710 != NULL) {
+                q = lbl_801FF710->cur;
+                if (q != NULL) {
+                    *q = 0;
+                }
+            }
+        }
+    }
+}
+
 void fn_800AA594(void *arg0, s32 arg1, s32 arg2) {
     void *temp_r3;
 
@@ -8867,6 +8889,19 @@ void fn_800C54CC(void *arg0, void *arg1, void *arg2, f32 farg0) {
     temp_f3 = lbl_80201318 - farg0;
     M2C_FIELD(arg0, f32 *, 0) = (f32) ((farg0 * M2C_FIELD(arg1, f32 *, 0)) + (temp_f3 * M2C_FIELD(arg2, f32 *, 0)));
     M2C_FIELD(arg0, f32 *, 4) = (f32) ((farg0 * M2C_FIELD(arg1, f32 *, 4)) + (temp_f3 * M2C_FIELD(arg2, f32 *, 4)));
+}
+
+s32 fn_800C5B7C(void *arg0, void *arg1, s16 arg2) {
+    s16 *p;
+    if (*(u32 *)arg0 & 4) {
+        p = *(s16 **)((char *)arg0 + 0x28);
+    } else {
+        p = *(s16 **)((char *)arg0 + 0x24);
+    }
+    if (arg2 < p[0]) {
+        arg2 = p[arg2 + 1];
+    }
+    return *(s32 *)(*(char **)((char *)arg1 + 0x38) + arg2 * 0xB4 + 0xA8) + 0x44;
 }
 
 s32 fn_800C5BC4(void *arg0, void *arg1, s16 arg2) {
