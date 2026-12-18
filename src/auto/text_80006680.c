@@ -3,6 +3,11 @@
 
 extern u8 lbl_8017B838[];
 extern u8 lbl_801A8990[];
+void fn_80151974(s32, void *, s32, void *);
+void fn_80151E08(s32);
+void fn_80009920(u8 *arg0);
+void fn_80009A6C(void);
+void OSGetResetCode(void);
 
 typedef struct Unk800A5 { u8 pad0[4]; u16 flags; u8 pad6[0x17]; s8 unk1D; s8 unk1E; s8 unk1F; } Unk800A5;
 typedef struct V3 { f32 x, y, z; } V3;
@@ -757,8 +762,8 @@ s32 arg1;
 }
 
 s32 fn_80007B64(s32 arg0) {
-    Node *p = (Node *)(arg0 + 4);
-    Node *head = p;
+    Node *head = (Node *)(arg0 + 4);
+    Node *p = head;
     s32 a = 0;
     s32 z = 0;
     do {
@@ -769,7 +774,7 @@ s32 fn_80007B64(s32 arg0) {
         case 0:
             break;
         default:
-            *(s32 *)1 = z;
+            *(s32 *)((char *)head + 1) = z;
             break;
         }
         p = p->next;
@@ -3924,11 +3929,11 @@ void fn_80022310(s32 arg0) {
     }
 }
 
-u8 *fn_80022344(void) {
-    u8 *p = lbl_801AA6A0;
-    memcpy(p + 0x90, lbl_801AA12C, 0x5C);
-    memcpy(p + 0x24, lbl_801AA188, 0x6C);
-    return p;
+void *fn_80022344(void) {
+    void *r = lbl_801AA6A0;
+    memcpy((u8 *)r + 0x90, lbl_801AA12C, 0x5C);
+    memcpy((u8 *)lbl_801AA6A0 + 0x24, lbl_801AA188, 0x6C);
+    return lbl_801AA6A0;
 }
 
 void fn_800225B0(s16 *p) {
@@ -4479,6 +4484,20 @@ void fn_80025060(void) {
 
 s32 fn_80025064(void) {
     return 0;
+}
+
+extern void fn_80025338(s32);
+extern void fn_80022310(s32);
+void fn_80025E6C(void) {
+    s32 *g = (s32 *)&lbl_801AAFF8;
+    if (g[0] & 0x40) {
+        fn_80025338(0);
+    }
+    fn_80022310(g[3]);
+    g[8] = g[8] + 1;
+    if (g[3] < 8 && g[3] >= 0) {
+        g[7] = g[7] + 1;
+    }
 }
 
 void fn_800261E8(s32 arg0) {
@@ -7100,14 +7119,14 @@ void fn_800A77B4(s16 arg0) {
     extern SndBuf711 *lbl_801FF710;
     u8 *q;
     u8 *p;
-    u8 lo, hi;
+    u32 lo, hi;
     s32 v;
     if (*(u32 *)(lbl_801A8D78 + 0x3C) == 0 && lbl_801FF710 != NULL) {
         if (lbl_801FF710->cur != NULL) {
             *lbl_801FF710->cur++ = 0x9E;
             v = arg0;
-            lo = v;
-            hi = v >> 8;
+            lo = v & 0xFF;
+            hi = (u32)v >> 8;
             p = lbl_801FF710->cur;
             p[1] = lo;
             p[0] = hi;
