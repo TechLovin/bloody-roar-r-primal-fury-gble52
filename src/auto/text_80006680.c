@@ -341,6 +341,16 @@ void fn_80014324(Obj14 *arg0, s32 arg1, s32 arg2, s32 arg3) {
     }
 }
 
+s32 fn_800143EC(Obj14 *arg0, s32 arg1) {
+    s32 i;
+    for (i = 0; i < arg0->unk38; i++) {
+        if (fn_80014E2C(arg0, arg0->unk34[i], arg1) != 0) {
+            return i;
+        }
+    }
+    return -1;
+}
+
 s32 fn_80014540(s32 *arg0) {
     s32 temp_r4;
 
