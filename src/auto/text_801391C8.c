@@ -21,6 +21,15 @@ static inline int dec141EDC(Obj141EDC *o) {
     }
     return r;
 }
+typedef struct LNode141D4C {
+    struct LNode141D4C *next;
+    struct { u8 pad[8]; u16 flags; } *data;
+} LNode141D4C;
+typedef struct LNode14179C {
+    u8 pad[0xC];
+    struct LNode14179C *next;
+} LNode14179C;
+void fn_8014167C(void *);
 void fn_801437A8(void *arg0, s32 arg1);
 void fn_801436D0(void *arg0, s32 arg1);
 void fn_80143D30(void *arg0, void *arg1);
@@ -892,6 +901,41 @@ s32 fn_80140754(void) {
 s32 fn_8014075C(void) {
     extern s32 lbl_801FFEE8;
     return lbl_801FFEE8;
+}
+
+void fn_80141EDC(void *arg0) {
+    M2C_UNK fn_801417DC(void *);
+    s32 var_r0;
+    u16 temp_r4;
+    void *temp_r30;
+    void *temp_r4_2;
+    void *temp_r4_3;
+    void *var_r29;
+
+    var_r29 = arg0;
+loop_9:
+    if (var_r29 != NULL) {
+        temp_r30 = M2C_FIELD(var_r29, void **, 0xC);
+        fn_801417DC(var_r29);
+        if (var_r29 != NULL) {
+            temp_r4 = M2C_FIELD(var_r29, u16 *, 4);
+            var_r0 = temp_r4 == 0xFFFF;
+            if (var_r0 != 0) {
+
+            } else {
+                M2C_FIELD(var_r29, u16 *, 4) = (u16) (temp_r4 - 1);
+                var_r0 = -(s32) temp_r4 == 0;
+            }
+            if ((var_r0 != 0) && (var_r29 != NULL)) {
+                temp_r4_2 = M2C_FIELD(var_r29, void **, 0);
+                M2C_FIELD(temp_r4_2, M2C_UNK (**)(void *, void *), 0x30)(var_r29, temp_r4_2);
+                temp_r4_3 = M2C_FIELD(var_r29, void **, 0);
+                M2C_FIELD(temp_r4_3, M2C_UNK (**)(void *, void *), 0x34)(var_r29, temp_r4_3);
+            }
+        }
+        var_r29 = temp_r30;
+        goto loop_9;
+    }
 }
 
 void fn_80141FAC(void *arg0, s32 *arg1) {
