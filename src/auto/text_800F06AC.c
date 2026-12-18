@@ -883,9 +883,9 @@ s32 fn_8010A13C(void);
 s32 fn_8010A22C(void);
 s32 fn_8010A314(void);
 void fn_8010A324(u32);
-u8 fn_8010A340(void);
+u32 fn_8010A340(void);
 void fn_8010A350(u32);
-u8 fn_8010A36C(void);
+u32 fn_8010A36C(void);
 void fn_8010A644(void);
 s32 fn_80109FFC(s32 arg0) {
     s32 old;
@@ -965,11 +965,11 @@ s32 fn_8010A314(void) {
     return ((u32) *(u32 *)0xCC006C00 >> 1U) & 1;
 }
 
-u8 fn_8010A340(void) {
+u32 fn_8010A340(void) {
     return (u8) *(s32 *)0xCC006C04;
 }
 
-u8 fn_8010A36C(void) {
+u32 fn_8010A36C(void) {
     return (u8) ((u32) *(u32 *)0xCC006C04 >> 8U);
 }
 
