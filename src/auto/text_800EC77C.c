@@ -67,6 +67,49 @@ s32 fn_800ED080(u8 *a, u8 *b, s32 n) {
     return 0;
 }
 
+extern void fn_800ED1CC(void *dst, const void *src, unsigned long n);
+extern void fn_800ED27C(void *dst, const void *src, unsigned long n);
+extern void fn_800ED340(void *dst, const void *src, unsigned long n);
+extern void fn_800ED3EC(void *dst, const void *src, unsigned long n);
+void *fn_800ED0F0(void *dst, const void *src, unsigned long n) {
+    const unsigned char *p;
+    unsigned char *q;
+    int rev = (unsigned long)src < (unsigned long)dst;
+
+    if (n >= 32) {
+        if (((unsigned long)dst ^ (unsigned long)src) & 3) {
+            if (!rev) {
+                fn_800ED27C(dst, src, n);
+            } else {
+                fn_800ED1CC(dst, src, n);
+            }
+        } else {
+            if (!rev) {
+                fn_800ED3EC(dst, src, n);
+            } else {
+                fn_800ED340(dst, src, n);
+            }
+        }
+        return dst;
+    }
+    if (!rev) {
+        p = (const unsigned char *)src - 1;
+        q = (unsigned char *)dst - 1;
+        n++;
+        while (--n) {
+            *++q = *++p;
+        }
+    } else {
+        p = (const unsigned char *)src + n;
+        q = (unsigned char *)dst + n;
+        n++;
+        while (--n) {
+            *--q = *--p;
+        }
+    }
+    return dst;
+}
+
 void __stdio_atexit(void) {
 
 }
