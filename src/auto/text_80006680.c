@@ -9955,12 +9955,11 @@ s32 fn_800B1A2C(u8 *arg0) {
 
 void fn_800B1A68(s16 arg0, u16 arg1) {
     extern LblObj *lbl_801FF76C;
-    LblObj *p = lbl_801FF76C;
-    if (p != NULL) {
+    if (lbl_801FF76C != NULL) {
         if (arg1 & 0x400) {
-            p->flags = arg1 & ~0x400;
+            lbl_801FF76C->flags = arg1 & ~0x400;
         } else {
-            p->flags = arg1 | 0x400;
+            lbl_801FF76C->flags = arg1 | 0x400;
         }
         lbl_801FF76C->unkA = 0;
         lbl_801FF76C->unkC = arg0;
