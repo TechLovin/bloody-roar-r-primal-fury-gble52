@@ -110,6 +110,11 @@ s32 fn_801114BC(void) {
     return 0;
 }
 
+void fn_801139C0(s32 arg0) {
+    extern s32 lbl_801FEFA8;
+    lbl_801FEFA8 = arg0;
+}
+
 s32 fn_80118338(void) {
     extern s32 lbl_801FFC60;
     return lbl_801FFC60;
