@@ -106,6 +106,8 @@ extern char lbl_801A84F0[];
 extern char lbl_801A8534[];
 extern s32 lbl_801FCDC8[];
 void fn_801615F4(void *, int, void *);
+extern char lbl_801A838C[];
+extern char lbl_801FF420[];
 extern s16 lbl_80200056;
 extern s16 lbl_8020005C;
 extern s32 lbl_80200068;
@@ -7141,6 +7143,32 @@ void *fn_8016C2C8(s32 a, s32 b, s32 c, RefObj *obj) {
     *(u16 *)(r + 0x16) |= 0x200;
     lbl_80200074 = fn_80157948((void *)lbl_80200074, (int)r);
     return r;
+}
+
+void fn_8016C370(int argi) {
+    extern char lbl_801A83FC[];
+    extern char lbl_801A8408[];
+    RefObj *arg = (RefObj *)argi;
+    RefObj *old = (RefObj *)lbl_80200070;
+    if (old != NULL) {
+        if (old != NULL) {
+            if (old->refs != 0xFFFF) {
+                old->refs--;
+            }
+            if (old->refs == 0) {
+                void **o = (void **)old;
+                ((void (*)(void *))(*(void ***)((u8 *)o + 0))[0x30 / 4])(o);
+                ((void (*)(void *))(*(void ***)((u8 *)o + 0))[0x34 / 4])(o);
+            }
+        }
+    }
+    if (arg != NULL && lbl_80200070 != 0) {
+        ((RefObj *)lbl_80200070)->refs++;
+        if (((RefObj *)lbl_80200070)->refs == 0xFFFF) {
+            fn_801615F4(lbl_801A83FC, 0x5D, lbl_801A8408);
+        }
+    }
+    lbl_80200070 = (s32)arg;
 }
 
 void fn_8016C470(s32 arg0) {
