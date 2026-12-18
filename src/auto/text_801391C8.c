@@ -6,6 +6,21 @@ void fn_801391C8(s32 arg0) {
     lbl_801FFE4C = arg0;
 }
 
+s32 fn_8013C4D4(void) {
+    s32 fn_8015ACF0(M2C_UNK);
+    M2C_UNK memset(s32, M2C_UNK, M2C_UNK);
+    extern M2C_UNK lbl_801FF048;
+    extern M2C_UNK lbl_801FF064;
+    s32 temp_r3;
+
+    temp_r3 = fn_8015ACF0(0x10);
+    if (temp_r3 == 0) {
+        fn_801615F4(&lbl_801FF048, 0x820, &lbl_801FF064);
+    }
+    memset(temp_r3, 0, 0x10);
+    return temp_r3;
+}
+
 u8 fn_8013CFE8(s32 arg0) {
     u8 fn_8011D370();
     extern u8 lbl_801FFE99;
