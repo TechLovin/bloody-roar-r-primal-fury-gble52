@@ -25,6 +25,7 @@ void fn_8013A1FC(void);
 void fn_8013B364(void);
 void fn_8013C62C(void *);
 void fn_8013C6E8(void *);
+void fn_801543A0(void *, int, int);
 typedef struct PoolNode {
     char pad0[4];
     struct PoolNode *unk4;
