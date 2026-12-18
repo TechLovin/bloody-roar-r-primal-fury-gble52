@@ -2,7 +2,7 @@
 #include "common.h"
 
 typedef struct {
-    s32 pad0, f4, f8, fC, f10, f14, f18, f1C, f20, f24, f28, f2C, f30;
+    s32 pad0; u32 f4; s32 f8, fC, f10, f14, f18, f1C, f20, f24, f28, f2C, f30;
     u8 f34; u8 pad35[3];
     s32 f38, f3C, f40, f44, f48, f4C, f50, f54;
     u8 f58; u8 pad59[3];
@@ -183,6 +183,34 @@ void fn_8013D768(void) {
 s32 fn_8013D774(void) {
     extern s32 lbl_801FFEA0;
     return lbl_801FFEA0;
+}
+
+s32 fn_8013DD34();
+void fn_80119110(u8);
+void fn_8013D9F8(s32);
+void fn_8011C3BC(s32, s32);
+void fn_8011C560(s32, s32, s32, s32, s32);
+void fn_8011C5E0(s32, s32, s32, s32, s32);
+void fn_8011C664(s32, s32, s32, s32, u8, s32);
+void fn_8011C724(s32, s32, s32, s32, u8, s32);
+void fn_8011C940(s32, s32);
+void fn_8011C9AC(s32, s32);
+void fn_8011CA18(s32, s32, s32);
+void fn_8011CBE4(s32, s32, s32, s32);
+void fn_8013D7D8(S_8013D7D8 *a) {
+    fn_8011CBE4(a->f8, a->fC, a->f10, a->f14);
+    if (a->f4 == 0) {
+        fn_8011C3BC(a->f8, a->f18);
+        fn_8011CA18(a->f8, 0, 0);
+        return;
+    }
+    fn_8011C664(a->f8, a->f18, a->f30, a->f2C, a->f34, a->f38);
+    fn_8011C560(a->f8, a->f1C, a->f20, a->f24, a->f28);
+    fn_8011C724(a->f8, a->f3C, a->f54, a->f50, a->f58, a->f5C);
+    fn_8011C5E0(a->f8, a->f40, a->f44, a->f48, a->f4C);
+    fn_8011CA18(a->f8, a->f64, a->f68);
+    fn_8011C940(a->f8, a->f6C);
+    fn_8011C9AC(a->f8, a->f70);
 }
 
 void fn_8013DF88(void) {
