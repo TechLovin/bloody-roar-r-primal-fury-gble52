@@ -3,6 +3,7 @@
 
 typedef struct V3 { f32 x, y, z; } V3;
 typedef struct TblEnt { s32 a; s32 b; s32 c; } TblEnt;
+typedef struct Chan80 { s32 a; s32 b; char pad[0x78]; } Chan80;
 typedef struct {
     char gpr;
     char fpr;
@@ -1951,16 +1952,15 @@ u32 fn_80010160(s32 arg0) {
 }
 
 void *fn_800101C0(s32 arg0) {
-    L440 *p = &lbl_801AA440;
     u32 *n;
-    if (arg0 == 0) {
-        n = p->fC;
-        while (*n != 1) {
-            n = *(u32 **)(n + 2);
-        }
-        return n;
+    if (arg0 != 0) {
+        return &lbl_801AA440;
     }
-    return p;
+    n = lbl_801AA440.fC;
+    while (*n != 1) {
+        n = *(u32 **)(n + 2);
+    }
+    return n;
 }
 
 s32 fn_800101EC(u32 **arg0) {
@@ -3606,8 +3606,7 @@ s32 fn_8008F5C0(s32 arg0) {
 
 s32 fn_8008F5D4(s32 arg0) {
     extern volatile s32 lbl_801FF614;
-    lbl_801FF614 &= ~arg0;
-    return lbl_801FF614;
+    return lbl_801FF614 &= ~arg0;
 }
 
 void fn_8008FAB4(void) {
@@ -3965,13 +3964,15 @@ void fn_800B7198(s32 arg0) {
 }
 
 void fn_800B71A8(void *arg0, s32 arg1, s32 arg2) {
-    s32 *p = (s32 *)(*(char **)((char *)arg0 + 0x100) + (arg1 << 7));
-    p[1] |= arg2;
+    char *base = *(char **)((char *)arg0 + 0x100);
+    char *p = base + (arg1 << 7);
+    *(s32 *)(p + 4) |= arg2;
 }
 
 void fn_800B71C4(void *arg0, s32 arg1, s32 arg2) {
-    s32 *p = (s32 *)(*(char **)((char *)arg0 + 0x100) + (arg1 << 7));
-    p[1] &= ~arg2;
+    char *base = *(char **)((char *)arg0 + 0x100);
+    char *p = base + (arg1 << 7);
+    *(s32 *)(p + 4) &= ~arg2;
 }
 
 void fn_800B71E0(void *arg0, s32 arg1, s32 arg2) {
