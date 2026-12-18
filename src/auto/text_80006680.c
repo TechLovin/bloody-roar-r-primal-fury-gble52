@@ -1,6 +1,15 @@
 /* Functions from 0x80006680 to 0x800EBFE8, found by decomp-toolkit. */
 #include "common.h"
 
+void fn_80006680(void) {
+    M2C_UNK OSInit();
+    M2C_UNK fn_80101994();
+    M2C_UNK fn_8010580C();
+    OSInit();
+    fn_80101994();
+    fn_8010580C();
+}
+
 void fn_800066A8(void) {
     M2C_UNK fn_8000B22C();
     fn_8000B22C();
