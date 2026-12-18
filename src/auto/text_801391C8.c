@@ -700,6 +700,52 @@ s32 fn_8013A168(u32 arg0) {
     return 0;
 }
 
+s32 fn_8013C144(s32 arg0) {
+    extern M2C_UNK lbl_801FF048;
+    extern char lbl_801A580C[];
+    extern void fn_8016164C(M2C_UNK *, M2C_UNK, char *);
+    switch (arg0) {
+    case 30: return 0;
+    case 31: return 1;
+    case 32: return 2;
+    case 33: return 3;
+    case 34: return 4;
+    case 35: return 5;
+    case 36: return 6;
+    case 37: return 7;
+    case 38: return 8;
+    case 39: return 9;
+    case 40: return 10;
+    }
+    fn_8016164C(&lbl_801FF048, 0x740, lbl_801A580C);
+    return -1;
+}
+
+s32 fn_8013C1F4(s32 arg0) {
+    extern M2C_UNK lbl_801FF048;
+    extern M2C_UNK lbl_801FF06C;
+    extern char lbl_801A58AC[];
+    extern void OSReport(char *, ...);
+    extern void fn_8016164C(M2C_UNK *, M2C_UNK, M2C_UNK *);
+    u32 x = arg0;
+    switch (x) {
+    case 0: return 30;
+    case 1: return 33;
+    case 2: return 36;
+    case 3: return 39;
+    case 4: return 42;
+    case 5: return 45;
+    case 6: return 48;
+    case 7: return 51;
+    case 8: return 54;
+    case 9: return 57;
+    case 10: return 60;
+    }
+    OSReport(lbl_801A58AC);
+    fn_8016164C(&lbl_801FF048, 0x760, &lbl_801FF06C);
+    return 60;
+}
+
 s32 fn_8013C2B0(u32 arg0) {
     extern M2C_UNK lbl_801FF048;
     extern M2C_UNK lbl_801FF060;
@@ -7153,6 +7199,7 @@ extern u8 lbl_801FC678[];
 extern f32 lbl_80201EE8;
 typedef s32 (*Fn801657D4)(s32, s32, s32, s32, u16, void *, u16, u16, f32, f32, f32, f32, f32, f32, f32, f32, f32, s32, s32);
 s32 fn_80165A60(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4) {
+    extern s32 fn_801657D4(s32, s32, s32, s32, u16, void *, u16, u16, f32, f32, f32, f32, f32, f32, f32, f32, f32, s32, s32);
     u8 *tbl;
     N80165 *p;
     N80165B *q;
@@ -7179,7 +7226,7 @@ s32 fn_80165A60(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4) {
     } else {
         var = 0;
     }
-    return ((Fn801657D4)fn_801657D4)(arg0, arg1, arg2, p->w8, idx, p->data3C, p->h6, var,
+    return fn_801657D4(arg0, arg1, arg2, p->w8, idx, p->data3C, p->h6, var,
                        lbl_80201EE8, lbl_80201EE8, lbl_80201EE8, p->f14, p->f18, p->f1C, p->f2C, p->fC,
                        p->f10, 0, arg4);
 }
@@ -7195,15 +7242,16 @@ s32 fn_80165BC8(s32 a, s32 b, s32 c) {
     RO *o;
     u16 v;
     s32 *t;
+    s32 i = b;
     if (a >= 8) return 0;
-    if (b >= 0x40) return 0;
-    base = lbl_801FC678 + b * 4;
+    if (i >= 0x40) return 0;
+    base = lbl_801FC678 + i * 4;
     if (c >= *(s32 *)(base + 0x400)) return 0;
     o = ((RO **)*(s32 *)(base + 0x500))[c];
     if (o == NULL) return 0;
     t = ((s32 **)*(s32 *)(base + 0x200))[o->idx];
     if (t != NULL) v = *(u16 *)((u8 *)t + 0x16); else v = 0;
-    return fn_801657D4(0, a, b, o->u8, o->idx, o->u3C, o->u6, v, lbl_80201EE8, lbl_80201EE8, lbl_80201EE8, o->u14, o->u18, o->u1C, o->u2C, o->uC, o->u10, 0, 1);
+    return fn_801657D4(0, a, i, o->u8, o->idx, o->u3C, o->u6, v, lbl_80201EE8, lbl_80201EE8, lbl_80201EE8, o->u14, o->u18, o->u1C, o->u2C, o->uC, o->u10, 0, 1);
 }
 
 void fn_80165DF4(s32 idx, RefObj *obj) {
@@ -7303,14 +7351,19 @@ void fn_8016618C(void *arg0, s32 arg1) {
 }
 
 void fn_80169EEC(u32 arg0) {
+    void **next;
+    void **cur;
+    void **prev;
     s32 i;
+    s32 pad[4];
     for (i = 0; i < 16; i++, arg0 >>= 1) {
         if (!(arg0 & 0x10000)) {
-            void **prev = NULL;
-            void **cur = (void **)fn_80170C50(i);
+            prev = NULL;
+            cur = (void **)fn_80170C50(i);
             while (cur != NULL) {
-                void **next = *cur;
-                void **r = (void **)fn_80166628(cur, prev);
+                void **r;
+                next = *cur;
+                r = (void **)fn_80166628(cur, prev);
                 if (next != NULL) {
                     if (*cur == next) {
                         prev = cur;
@@ -7318,7 +7371,7 @@ void fn_80169EEC(u32 arg0) {
                         prev = r;
                         while (*prev != next) {
                             if (prev == NULL) {
-                                fn_801615F4(lbl_801A838C, 0x5A4, (void *)&lbl_801FF420);
+                                fn_801615F4(lbl_801A838C, 0x5A4, &lbl_801FF420);
                             }
                             prev = *prev;
                         }
