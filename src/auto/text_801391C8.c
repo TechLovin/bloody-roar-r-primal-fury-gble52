@@ -736,6 +736,7 @@ s32 fn_8013BF9C(u32 arg0) {
     case 4: return 16;
     case 5: return 17;
     case 6: return 18;
+    case 7: break;
     }
     fn_801615F4(&lbl_801FF048, 0x6d5, &lbl_801FF060);
     return 12;
