@@ -804,6 +804,29 @@ void fn_800AFCDC(void) {
 
 }
 
+void fn_800B08DC(void *arg0, u8 arg1, void *arg2) {
+    switch ((s32) arg1) {                           /* irregular */
+    case 0x78:
+    case 0x58:
+        M2C_FIELD(arg2, f32 *, 0) = (f32) M2C_FIELD(arg0, f32 *, 0);
+        M2C_FIELD(arg2, f32 *, 4) = (f32) M2C_FIELD(arg0, f32 *, 0x10);
+        M2C_FIELD(arg2, f32 *, 8) = (f32) M2C_FIELD(arg0, f32 *, 0x20);
+        return;
+    case 0x79:
+    case 0x59:
+        M2C_FIELD(arg2, f32 *, 0) = (f32) M2C_FIELD(arg0, f32 *, 4);
+        M2C_FIELD(arg2, f32 *, 4) = (f32) M2C_FIELD(arg0, f32 *, 0x14);
+        M2C_FIELD(arg2, f32 *, 8) = (f32) M2C_FIELD(arg0, f32 *, 0x24);
+        return;
+    case 0x7A:
+    case 0x5A:
+        M2C_FIELD(arg2, f32 *, 0) = (f32) M2C_FIELD(arg0, f32 *, 8);
+        M2C_FIELD(arg2, f32 *, 4) = (f32) M2C_FIELD(arg0, f32 *, 0x18);
+        M2C_FIELD(arg2, f32 *, 8) = (f32) M2C_FIELD(arg0, f32 *, 0x28);
+        return;
+    }
+}
+
 void fn_800B0A1C(void *arg0, s32 arg1, void *arg2) {
     f32 fn_800B0B30(s32, f32);
     M2C_FIELD(arg2, f32 *, 0) = fn_800B0B30(arg1, M2C_FIELD(arg0, f32 *, 0));
