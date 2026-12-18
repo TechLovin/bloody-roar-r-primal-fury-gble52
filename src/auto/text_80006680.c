@@ -577,6 +577,15 @@ void fn_800C6BA4(void) {
     fn_800C6BC4();
 }
 
+void fn_800C6E5C(void) {
+    M2C_UNK fn_800C6E84();
+    M2C_UNK fn_800C8A90();
+    M2C_UNK fn_800C8B94();
+    fn_800C6E84();
+    fn_800C8A90();
+    fn_800C8B94();
+}
+
 void fn_800C89D4(void) {
 
 }
