@@ -2106,10 +2106,10 @@ void fn_800FAC54(FMutex *m) {
 extern s32 fn_800FC698(TT_800FC698 *);
 void fn_800FAD30(FMutex *m) {
     s32 en = OSDisableInterrupts();
-    FT2 *cur = (FT2 *)fn_800FC5A4();
+    FT2 *cur = (FT2 *)(fn_800FC5A4() + 0);
     FMutex *next;
     FMutex *prev;
-    if (m->thread == (FThread *)cur) {
+    if ((u32)m->thread == (u32)cur) {
         if (--m->count == 0) {
             next = m->next;
             prev = m->prev;
@@ -4412,12 +4412,18 @@ void fn_8011C220(s32 a) {
     fn_8011BCEC(a, 0, 0, 0, 0, 0, 0, 0, 0, 0);
 }
 
+void fn_8011C268(s32 a, s32 b, u8 c, u8 d, s32 e) {
+    s32 x = d ? 6 : 0;
+    fn_8011BCEC(a, b, 0, c ? 7 : 0, e, x, x, 0, 0, 0);
+}
+
 extern void fn_8011BCEC();
 void fn_8011C2CC(void) {
     u32 r5;
     u32 mask = 0;
     s32 i = 0;
     u32 n = (M2C_FIELD(gx, u32 *, 0x204) >> 16) & 7;
+    u32 t;
     for (; i < n; i++) {
         switch (i) {
         case 0: r5 = M2C_FIELD(gx, u32 *, 0x120) & 7; break;
@@ -4427,14 +4433,12 @@ void fn_8011C2CC(void) {
         }
         mask |= 1 << r5;
     }
-    {
-        u32 t = M2C_FIELD(gx, u32 *, 0x124);
-        if ((t & 0xFF) != mask) {
-            M2C_FIELD(gx, u32 *, 0x124) = (t & ~0xFF) | mask;
-            *(u8 *)0xCC008000 = 0x61;
-            *(u32 *)0xCC008000 = M2C_FIELD(gx, u32 *, 0x124);
-            *(u16 *)((u8 *)gx + 2) = 0;
-        }
+    t = M2C_FIELD(gx, u32 *, 0x124);
+    if ((u8)t != mask) {
+        M2C_FIELD(gx, u32 *, 0x124) = (t & ~0xFF) | mask;
+        *(u8 *)0xCC008000 = 0x61;
+        *(u32 *)0xCC008000 = M2C_FIELD(gx, u32 *, 0x124);
+        *(u16 *)((u8 *)gx + 2) = 0;
     }
 }
 
@@ -4497,11 +4501,13 @@ void fn_8011DF28(s32 arg0, s32 arg1, s32 arg2, s32 arg3) {
 void fn_8011DFD8(s32 *arg0, s32 *arg1, s32 *arg2, s32 *arg3) {
     u32 r7 = M2C_FIELD(gx, u32 *, 0xF8);
     u32 r8 = M2C_FIELD(gx, u32 *, 0xFC);
-    u32 r9 = (r7 & 0x7FF000) >> 12;
+    u32 m = r7 & 0x7FF000;
+    u32 r9 = m >> 12;
     u32 r7b = r7 & 0x7FF;
+    u32 n = r8 & 0x7FF000;
     *arg0 = r9 - 0x156;
     *arg1 = r7b - 0x156;
-    *arg2 = (((r8 & 0x7FF000) >> 12) - r9) + 1;
+    *arg2 = ((n >> 12) - r9) + 1;
     *arg3 = ((r8 & 0x7FF) - r7b) + 1;
 }
 
