@@ -4716,7 +4716,7 @@ void fn_8001BE00(void *arg0) {
 }
 
 void fn_8001BE98(void *arg0) {
-    s32 fn_800211F4(s32);
+    s32 fn_800211F4(void *, s32);
     s32 fn_8003ABBC(void *, s32);
     void fn_8003AC58(void *);
     extern s32 lbl_801FF510;
@@ -4724,7 +4724,7 @@ void fn_8001BE98(void *arg0) {
     s32 temp_r3;
 
     lbl_801FF510 = 0;
-    temp_r31 = fn_800211F4(0);
+    temp_r31 = fn_800211F4(arg0, 0);
     if (lbl_801FF510 == 0 && fn_8003ABBC(arg0, 0) != 0) {
         fn_8003AC58(arg0);
     }
@@ -4914,6 +4914,8 @@ s32 fn_8001D1AC(void *arg0, s32 arg1) {
         case 0x21C:
             arg1 = *(s32 *)(*(u8 **)(p + 0x40) + 0x10);
             break;
+        case 0x21A:
+        case 0x21B:
         default:
             if ((fn_80159278() >> 8) & 1) {
                 arg1 = *(s32 *)(*(u8 **)(p + 0x40) + 0x2C);
@@ -10579,14 +10581,24 @@ void fn_800B34CC(char *arg0, u32 arg1) {
     }
 }
 
-void fn_800B3660(char *arg0, s32 arg1, s32 arg2) {
+s32 fn_800B3660(char *arg0, s32 arg1, s32 arg2) {
     s32 r;
     *(s32 *)(arg0 + 0x18) = arg1;
     *(s32 *)(arg0 + 0x1c) = arg2;
     r = fn_80145544(arg0);
     if (lbl_801FF770 < 0x80) {
         lbl_801B0D60[lbl_801FF770] = r;
-        lbl_801FF770 += 1;
+        lbl_801FF770++;
+    }
+    return r;
+}
+
+void fn_800B36B4(void) {
+    void *u;
+    s32 r = fn_80142634(u);
+    if ((&lbl_801FF770)[1] < 0x80) {
+        lbl_801B0D60[0x100 + (&lbl_801FF770)[1]] = r;
+        (&lbl_801FF770)[1]++;
     }
 }
 
@@ -11707,6 +11719,15 @@ void fn_800C1678(s32 arg0) {
     p[1] = arg0;
 }
 
+s32 fn_800C3D4C(u8 *arg0, u32 arg1) {
+    s32 sum = 0;
+    u32 i;
+    for (i = 0; i < arg1; i++) {
+        sum += arg0[i];
+    }
+    return sum;
+}
+
 s32 fn_800C3DD0(void) {
     s32 fn_800BD940();
     if (fn_800BD940() == 1) {
@@ -11730,10 +11751,14 @@ s32 fn_800C40A8(s32 arg0) {
     switch (fn_800BDB24(arg0)) {
     case 0:
         return 0;
+    case 1:
     default:
         switch (e) {
         case -13:
             return 0x44;
+        case -128:
+        case -6:
+            return 0x43;
         case -3:
             return 0x42;
         default:
@@ -11751,8 +11776,13 @@ s32 fn_800C414C(s32 arg0) {
         return 0;
     case 0x10:
         return 0x23;
+    case 1:
     default:
         switch (e) {
+        case -10:
+        case -3:
+        case -128:
+            return 0x42;
         case -13:
             return 0x44;
         case -6:
@@ -13556,12 +13586,13 @@ void *__va_arg(__va_list_struct *ap, unsigned char type) {
         inc = 2;
     }
     if (reg < max_reg) {
-        int r = reg + even;
-        *regp = r + inc;
-        addr = ap->reg_save_area + (base + r * stride);
+        reg += even;
+        *regp = reg + inc;
+        addr = ap->reg_save_area + (base + reg * stride);
     } else {
+        int mask = ~(size - 1);
         *regp = 8;
-        addr = (char *)(~(size - 1) & ((size + (int)ap->input_arg_area) - 1));
+        addr = (char *)(mask & ((size + (int)ap->input_arg_area) - 1));
         ap->input_arg_area = addr + size;
     }
     if (type == 0) {
