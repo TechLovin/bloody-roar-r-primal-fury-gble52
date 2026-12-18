@@ -13633,10 +13633,10 @@ void fn_800C8B94(void) {
     extern char fn_800C8E1C[], fn_800C8C20[], fn_800C8E44[], lbl_8019A70C[], lbl_801A8760[];
     void *fn_80007870(void *, s32);
     void fn_800C8FB4(s32, void *, void *, void *, void *);
-    void fn_801628D4(void *, s32, s32);
+    void fn_801628D4(s32, void *, s32, s32);
     void *p;
-    fn_801623A4(0x13, 0x10, 0);
-    fn_801628D4(fn_800C8E1C, 0xD, 0);
+    s32 h = fn_801623A4(0x13, 0x10, 0);
+    fn_801628D4(h, fn_800C8E1C, 0xD, 0);
     p = fn_80007870(lbl_801A8760, 0x18);
     memset(p, 0, 0x18);
     fn_800C8FB4(0, lbl_8019A70C, p, fn_800C8C20, fn_800C8E44);
