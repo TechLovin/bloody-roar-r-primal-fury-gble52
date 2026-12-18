@@ -626,6 +626,11 @@ void fn_800C89D8(void) {
 
 }
 
+void fn_800C8E1C(void) {
+    M2C_UNK fn_8016C954(M2C_UNK);
+    fn_8016C954(0xFFFF);
+}
+
 void fn_800C9A68(void) {
 
 }
