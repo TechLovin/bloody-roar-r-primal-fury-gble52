@@ -1434,6 +1434,10 @@ s32 TRKInitializeIntDrivenUART(s32 a, s32 b, s32 c, unsigned char **d) {
     return 0;
 }
 
+void fn_800F57D0(void) {
+    ((void (*)(void *))gDBCommTable[1])(gDBCommTable);
+}
+
 void EXI2_Init(void) {
 
 }
@@ -1837,6 +1841,25 @@ s32 EXIDma(s32 chan, u32 addr, s32 len, s32 type, u32 cb) {
     exiRegs[chan * 5 + 3] = (type << 2) | 3;
     OSRestoreInterrupts(en);
     return 1;
+}
+
+extern s32 __EXIProbe(s32);
+extern s32 fn_800FF680(s32, s32, s32 *);
+void fn_800FE160(s32 arg0, u32 *arg1);
+u32 fn_800FE88C(s32 chan, u32 val) {
+    u32 *ecb = (u32 *)(Ecb_801D0840 + chan * 0x40);
+    u32 old;
+    s32 en;
+    en = OSDisableInterrupts();
+    old = *ecb;
+    *ecb = val;
+    if (chan != 2) {
+        fn_800FE160(chan, ecb);
+    } else {
+        fn_800FE160(0, (u32 *)Ecb_801D0840);
+    }
+    OSRestoreInterrupts(en);
+    return old;
 }
 
 s32 fn_800FF9FC(void) {
