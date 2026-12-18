@@ -2,6 +2,18 @@
 #include "common.h"
 
 void fn_8013F9C8(s32 arg0);
+extern char lbl_801A54C0[];
+extern u32 lbl_801FFE50;
+extern u32 lbl_801FFE54;
+void fn_8015AEB4(void *, int);
+void fn_80157B9C(void *);
+void fn_8013F8EC(void *);
+void fn_80139AF4(void);
+void fn_80139EC4(void);
+void fn_8013A1FC(void);
+void fn_8013B364(void);
+void fn_8013C62C(void *);
+void fn_8013C6E8(void *);
 typedef struct Node8014595C {
     struct Node8014595C *next;
 } Node8014595C;
