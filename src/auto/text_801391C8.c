@@ -918,6 +918,21 @@ void fn_80142980(void *self) {
     (*(void (**)(void *))(*(char **)(lbl_801A5FF8 + 0x14) + 0x38))(self);
 }
 
+void fn_801429E0(void) {
+    extern char lbl_801A5FF8[];
+    extern char lbl_801A71B0[];
+    void fn_8015A960(void *, void *, void *, void *, int, int);
+    void fn_8014280C(void *);
+    void fn_80142980(void *);
+    void fn_80142200(void *);
+    void fn_801407E0(void *);
+    fn_8015A960(lbl_801A5FF8, lbl_801A71B0, lbl_801A5FF8 + 0x13C, lbl_801A5FF8 + 0x154, 0x44, 0xD4);
+    *(void **)(lbl_801A5FF8 + 0x30) = fn_8014280C;
+    *(void **)(lbl_801A5FF8 + 0x38) = fn_80142980;
+    *(void **)(lbl_801A5FF8 + 0x3C) = fn_80142200;
+    *(void **)(lbl_801A5FF8 + 0x40) = fn_801407E0;
+}
+
 extern void fn_80103930(s32, f32, f32, f32, f32, f32, f32);
 extern void fn_801039CC(s32, f32, f32, f32, f32);
 extern void fn_80103A9C(s32, f32, f32, f32, f32, f32, f32);
