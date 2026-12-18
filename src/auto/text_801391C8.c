@@ -8,6 +8,9 @@ typedef struct ListNode80164 {
 
 typedef struct { u8 p0[0xc]; s32 fC; s32 f10; s32 f14; s32 f18; s32 f1C; } St801F9A68;
 typedef struct { u8 p0[8]; u16 f8; u8 pA[6]; u16 f10; u8 p12[6]; u8 f18; u8 f19; } St801FAEA0;
+extern ListNode80164 *lbl_80200010;
+extern ListNode80164 *fn_801579CC(ListNode80164 *, void *);
+extern void fn_80164754(u32 arg0, s32 arg1);
 extern M2C_UNK lbl_801FF0D0;
 extern M2C_UNK lbl_801FF0D8;
 typedef struct N8014EF5C {
@@ -2580,6 +2583,7 @@ u32 fn_8014F37C(s32 arg0) {
     extern void fn_8016164C(void *, s32, void *);
     extern u8 lbl_801A6AC0[];
     extern s32 lbl_801FEF20;
+    u8 *base = lbl_801A6AC0;
     u32 ret;
     u32 lo;
     u32 hi;
@@ -2588,13 +2592,13 @@ u32 fn_8014F37C(s32 arg0) {
     if (lo == 0 && hi == 0) {
         ret = fn_800F7478(lbl_801FEF20, arg0);
         if (ret == 0) {
-            fn_8016164C(lbl_801A6AC0, 0x128, lbl_801A6AC0 + 0x34);
+            fn_8016164C(base, 0x128, base + 0x34);
         }
     } else {
         ret = lo;
         lo += arg0;
         if (lo > OSGetArenaHi()) {
-            fn_8016164C(lbl_801A6AC0, 0x12F, lbl_801A6AC0 + 0x5C);
+            fn_8016164C(base, 0x12F, base + 0x5C);
         }
         OSSetArenaLo(lo);
     }
@@ -3477,6 +3481,22 @@ void fn_8015AF6C(void) {
 
 }
 
+void fn_8015AF70(void **arg0) {
+    char *p;
+    char *q;
+    s32 n;
+    extern char *fn_8015AAA0(s32);
+    p = (char *)arg0[0];
+    *(s32 *)(p + 0x20) -= 1;
+    if (arg0 != 0) {
+        n = *(s16 *)(p + 0x10);
+        q = fn_8015AAA0(((n + 0x1F) / 32) - 1);
+        arg0[0] = *(void **)(q + 0xC);
+        *(void **)(q + 0xC) = arg0;
+        *(s32 *)(q + 8) += 1;
+    }
+}
+
 extern s32 lbl_801FFFA8;
 extern s32 lbl_801FFFAC;
 extern s32 lbl_801FFFB0;
@@ -4056,4 +4076,35 @@ void fn_80177460(void *arg0, void *arg1) {
     M2C_FIELD(arg0, u8 *, 8) = (u8) M2C_FIELD(arg1, u8 *, 4);
     M2C_FIELD(arg0, u8 *, 9) = (u8) M2C_FIELD(arg1, u8 *, 5);
 }
+
+s32 fn_80177484(void *arg0) {
+    s32 temp_r6;
+    s32 temp_r7;
+    s32 var_r4;
+    s32 var_r5;
+    u16 temp_r3;
+    u16 temp_r4;
+
+    temp_r4 = M2C_FIELD(arg0, u16 *, 4);
+    temp_r6 = (s32) temp_r4 / 4;
+    if ((u8) M2C_FIELD(arg0, u8 *, 8) == 2) {
+        var_r4 = (s32) temp_r4 / 8;
+    } else {
+        var_r4 = temp_r6;
+    }
+    temp_r3 = M2C_FIELD(arg0, u16 *, 6);
+    temp_r7 = (s32) temp_r3 / 4;
+    if ((u8) M2C_FIELD(arg0, u8 *, 9) == 2) {
+        var_r5 = (s32) temp_r3 / 8;
+    } else {
+        var_r5 = temp_r7;
+    }
+    return ((((temp_r6 + 2) * (temp_r7 + 2)) + ((var_r4 + 2) * (var_r5 + 2) * 2)) * 2) + 0x6CD8;
+}
+
+void fn_80177E5C(s32 arg0, s32 arg1, s32 arg2) {
+    M2C_UNK fn_80177E80(s32);
+    fn_80177E80(arg2);
+}
+
 extern void (*lbl_801A8598[4])(s32, s32, s32, s32);
