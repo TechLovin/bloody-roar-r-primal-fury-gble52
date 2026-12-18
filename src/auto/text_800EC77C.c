@@ -19,9 +19,9 @@ typedef struct {
 
 
 extern s32 __pformatter(void *, void *, const char *, va_list);
-extern void fn_800ED674(void);
+extern void fn_800ED674(s32 *p, void *src, u32 n);
 extern u8 __files[];
-extern void __FileWrite(void);
+extern s32 __FileWrite(s32 file, void *buf, u32 n);
 
 f32 fn_800F0304(void);
 f32 fn_800F0324(f32 x);
