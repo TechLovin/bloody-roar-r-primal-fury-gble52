@@ -178,6 +178,25 @@ void _ExitProcess(void) {
     PPCHalt();
 }
 
+s32 fn_800FF9FC(void) {
+    s32 OSGetConsoleType();
+    extern s32 lbl_801FF9E0;
+    extern s32 lbl_801FF9E4;
+    extern s32 lbl_801FF9E8;
+    extern s32 lbl_801FF9EC;
+    if ((u32) (lbl_801FF9EC + 0x5A010000) == 0x5AU) {
+        return 0;
+    }
+    if (!(OSGetConsoleType() & 0x10000000)) {
+        lbl_801FF9E8 = 0;
+        return 2;
+    }
+    lbl_801FF9E8 = 0xA5FF005A;
+    lbl_801FF9E0 = 0;
+    lbl_801FF9E4 = 1;
+    return 0;
+}
+
 s32 fn_800FFA6C(void) {
     return 4;
 }
