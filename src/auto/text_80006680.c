@@ -247,6 +247,8 @@ extern void fn_80149E88(void *, void *, int);
 extern Node lbl_801A8778;
 extern char lbl_801A8760[];
 extern Obj8958 lbl_801A8958;
+typedef struct { s32 w[7]; s32 a; s32 b; s32 tail[5]; } S384B0;
+typedef struct { s32 w[7]; s32 a; s32 b; s32 tail[13]; } S38A74;
 extern f32 lbl_80200188, lbl_8020018C, lbl_80200190, lbl_80200194;
 extern int fn_80007870();
 void fn_8008B22C(void);
