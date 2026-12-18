@@ -339,21 +339,21 @@ void fn_8013F570(void *arg0, f32 farg0) {
     }
 }
 
-void fn_8013F8EC(void *arg0) {
+void fn_8013F8EC(Obj8013F8EC *arg0) {
     void fn_8014595C(void *);
     void fn_8014BAC8(void *);
     if (arg0 != NULL) {
         if (arg0 != NULL) {
-            if (*(void **)((char *)arg0 + 0x14) != NULL) {
-                fn_8014595C(*(void **)((char *)arg0 + 0x14));
+            if (arg0->unk14 != NULL) {
+                fn_8014595C(arg0->unk14);
             }
-            *(void **)((char *)arg0 + 0x14) = NULL;
+            arg0->unk14 = NULL;
         }
         if (arg0 != NULL) {
-            if (*(void **)((char *)arg0 + 0x18) != NULL) {
-                fn_8014BAC8(*(void **)((char *)arg0 + 0x18));
+            if (arg0->unk18 != NULL) {
+                fn_8014BAC8(arg0->unk18);
             }
-            *(void **)((char *)arg0 + 0x18) = NULL;
+            arg0->unk18 = NULL;
         }
         fn_8013F9C8((s32)arg0);
     }
