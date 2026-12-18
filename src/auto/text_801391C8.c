@@ -5616,7 +5616,7 @@ void fn_80161AA0(u16 arg0) {
     while (n != NULL) {
         Node161 *next = n->next;
         if (n->key == arg0) {
-            if (fn_80125064(n->id) + 0x10000 == 0xffff) {
+            if ((u32)(fn_80125064(n->id) + 0x10000) == 0xffff) {
                 Node161 **pp = lbl_801FFFC4;
                 while (*pp != NULL) {
                     if (*pp == n) {
