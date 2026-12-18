@@ -33,6 +33,12 @@ typedef struct Buf {
     Ent e[7];
 } Buf;
 
+typedef struct V {
+    u8 pad[0x58];
+    Ent cur;
+    Ent next;
+} V;
+
 void fn_8013218C(Obj *o) {
     if (o->active != 0) {
         if (o->prev != 0) {
@@ -56,6 +62,26 @@ s32 fn_801321EC(Buf *buf, u8 *src) {
         buf->e[buf->count].src = src;
         buf->count++;
         return 1;
+    }
+    return 0;
+}
+
+s32 fn_80132294(Buf *buf, u8 *src) {
+    s32 i;
+    u8 *p = (u8 *)buf;
+    for (i = 0; i < buf->count; i++, p += 0xC) {
+        if (*(u8 **)(p + 0x60) == src) {
+            p = (u8 *)buf + i * 0xC;
+            while (i <= buf->count - 2) {
+                i++;
+                *(u32 *)(p + 0x58) = *(u32 *)(p + 0x64);
+                *(u32 *)(p + 0x5C) = *(u32 *)(p + 0x68);
+                *(u32 *)(p + 0x60) = *(u32 *)(p + 0x6C);
+                p += 0xC;
+            }
+            buf->count--;
+            return 1;
+        }
     }
     return 0;
 }
