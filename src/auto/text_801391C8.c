@@ -2076,6 +2076,14 @@ void fn_80147468(void *arg0) {
     lbl_801FFF20 = 0;
 }
 
+void fn_80149098(s32 arg0, s32 arg1) {
+    extern struct { s32 a; s32 b; s32 c; s32 d; } lbl_801F9A28;
+    lbl_801F9A28.a = arg0;
+    lbl_801F9A28.b = arg1;
+    lbl_801F9A28.c = arg0;
+    lbl_801F9A28.d = arg1;
+}
+
 void fn_8014979C(void *arg0) {
     M2C_UNK fn_801490B0();
     M2C_UNK fn_801491E0();
