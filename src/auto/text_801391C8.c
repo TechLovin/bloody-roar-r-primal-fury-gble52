@@ -6457,6 +6457,7 @@ void fn_80162F40(N8016 *arg0, u8 arg1) {
     extern u8 lbl_801FFFC8;
     extern u8 *lbl_801FFFE0;
     N8016 *n;
+    s32 pad[2];
     u8 b = (&lbl_801FFFC8)[1] + 1;
     fn_80162C3C(arg0, arg1);
     arg0->b3 = b;
