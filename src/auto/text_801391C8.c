@@ -217,6 +217,7 @@ typedef struct PoolB {
     s32 f30;
 } PoolB;
 
+typedef struct N164 { u8 pad0[3]; u8 idx; u8 pad4; u8 prio; u8 pad6[0xE]; struct N164 *link; u32 pad18; s32 val; } N164;
 typedef struct N163 { u16 id; u8 idx; u8 pad; struct N163 *next0; struct N163 *next; struct N163 *prev; } N163;
 typedef struct N155 { struct N155 *next; unsigned key; int val; } N155;
 typedef struct R155 { u16 pad; u16 pad2; u16 pad3; u16 cnt; } R155;
