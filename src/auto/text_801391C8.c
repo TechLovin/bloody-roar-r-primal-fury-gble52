@@ -9,6 +9,11 @@ extern u8 lbl_801FB2F0[];
 extern u8 lbl_801FB098[];
 extern void fn_80151BBC();
 
+typedef struct Node161 { struct Node161 *next; s32 id; u16 key; } Node161;
+extern Node161 **lbl_801FFFC4;
+extern Node161 *lbl_801FFFC0;
+s32 fn_80124ED0(s32);
+s32 fn_80125064(s32);
 void fn_80140C74(s32);
 void fn_8014C688(void *);
 s32 fn_8014EC20(s32, s32, s32);
@@ -4509,6 +4514,30 @@ void fn_80156DE0(void) {
     *(void **)(lbl_801A6ED0 + 0x38) = fn_80156D98;
     *(void **)(lbl_801A6ED0 + 0x3C) = fn_80156308;
     *(void **)(lbl_801A6ED0 + 0x40) = fn_80156170;
+}
+
+void fn_801571B0(void *a, void *b) {
+    extern void fn_8011DEDC(void *);
+    u8 *d = a;
+    u8 *s = b;
+    u8 tmp[0x20];
+    if (d != NULL) {
+        if (s != NULL) {
+            *(u32 *)(d + 8) = *(u32 *)s;
+            *(f32 *)(d + 0x10) = *(f32 *)(s + 8);
+            *(f32 *)(d + 0x14) = *(f32 *)(s + 0xC);
+            *(u32 *)(d + 0x18) = *(u32 *)(s + 0x10);
+        } else {
+            fn_8011DEDC(tmp);
+            *(u32 *)(d + 8) = 2;
+            *(f32 *)(d + 0x10) = *(f32 *)(tmp + 0x10);
+            *(f32 *)(d + 0x14) = *(f32 *)(tmp + 0x14);
+            d[0x18] = 0xFF;
+            d[0x19] = 0xFF;
+            d[0x1A] = 0xFF;
+            d[0x1B] = 0xFF;
+        }
+    }
 }
 
 void *fn_8015723C(void *arg0) {
