@@ -2454,8 +2454,6 @@ void fn_8014FE90(void) {
 }
 
 extern u8 lbl_801F9AA0[];
-extern s32 OSDisableInterrupts(void);
-extern void OSRestoreInterrupts(s32);
 extern void fn_80101E0C(void);
 extern s32 fn_8014FEE4(void);
 extern void fn_8014FFE8(void *, s32, s32);
@@ -2471,6 +2469,7 @@ s32 fn_8014FED4(void) {
 void fn_80150234(s32 arg0) {
     s32 id;
     if (*(s32 *)(lbl_801F9AA0 + 0x15D4) >= 2) {
+        id = -1;
         do {
             fn_80101E0C();
             id = fn_8014FEE4();
