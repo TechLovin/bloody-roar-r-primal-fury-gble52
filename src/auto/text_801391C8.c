@@ -893,6 +893,26 @@ void fn_80141FCC(void *arg0, s32 arg1, f32 farg0, f32 farg1) {
     }
 }
 
+void fn_801420AC(void *arg0, s32 arg1) {
+    struct S { char pad[0x1C]; void *unk1C; } *p = arg0;
+    extern void fn_80156480(void *, s32);
+    extern void *fn_80156CE8();
+    extern M2C_UNK fn_801615F4(M2C_UNK *, M2C_UNK, M2C_UNK *);
+    extern M2C_UNK lbl_801A60DC[];
+    extern M2C_UNK lbl_801FF0D0;
+    extern M2C_UNK lbl_801FF0E4;
+    if (p == NULL) {
+        fn_801615F4(&lbl_801FF0D0, 0x572, &lbl_801FF0E4);
+    }
+    if (p->unk1C == NULL) {
+        p->unk1C = fn_80156CE8();
+        if (p->unk1C == NULL) {
+            fn_801615F4(&lbl_801FF0D0, 0x575, lbl_801A60DC);
+        }
+    }
+    fn_80156480(p->unk1C, arg1);
+}
+
 extern void fn_80156744();
 s32 fn_80142134(void *arg0) {
     if (arg0 != NULL && *(void **)((char *)arg0 + 0x1C) != NULL) {
@@ -2884,8 +2904,10 @@ s32 fn_80163884(char *arg0, LNode *arg1) {
 }
 
 void fn_801638BC(s32 *arg0) {
-    arg0[0] = lbl_801FF3D0;
-    arg0[1] = lbl_801FF3D4;
+    s32 a = lbl_801FF3D0;
+    s32 b = lbl_801FF3D4;
+    arg0[0] = a;
+    arg0[1] = b;
 }
 
 void fn_80164D64(s32 arg0, s32 arg1, s32 arg2) {
