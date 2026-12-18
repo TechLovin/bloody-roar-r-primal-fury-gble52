@@ -35,7 +35,7 @@ void fn_8012DF70(void *arg0) {
 void fn_8012DFCC(void *arg0) {
     s32 v = *(s32 *)((u8 *)arg0 + 0xF4);
     u8 a, b, c;
-    if (v != -1 && (a = *((u8 *)arg0 + 0x121)) != 0xFF) {
+    if ((u32)(v + 0x10000) != 0xFFFF && (a = *((u8 *)arg0 + 0x121)) != 0xFF) {
         b = *((u8 *)arg0 + 0x122);
         c = v;
         if (b == 0xFF) {
