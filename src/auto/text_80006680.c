@@ -2217,23 +2217,23 @@ void fn_8000DAB0(s32 arg0) {
     extern s32 fn_80007DC4(s16, s32);
     extern char lbl_801AA400[];
     char *p = lbl_801AA400;
-    s16 *h = (s16 *)(p + 2);
+    s16 *m = (s16 *)(p + 2);
+    char *h = p + 8;
     if (arg0 == 0) {
-        arg0 = 0;
-        *(s16 *)(p + 0) = arg0;
-        *(s16 *)(p + 2) = arg0;
-        *(s32 *)(p + 4) = arg0;
-        *(s32 *)(p + 8) = 1;
-        *(char **)(p + 0xC) = p + 8;
-        *(char **)(p + 0x10) = p + 8;
+        *(s16 *)(p + 0) = 0;
+        *m = 0;
+        *(s32 *)(p + 4) = 0;
+        *(s32 *)h = 1;
+        *(char **)(p + 0xC) = h;
+        *(char **)(p + 0x10) = h;
         return;
     }
     *(s16 *)(p + 0) = 0;
-    *(s16 *)(p + 2) = arg0;
-    *(s32 *)(p + 4) = fn_80007DC4(*h, 0xA4);
-    *(s32 *)(p + 8) = 1;
-    *(char **)(p + 0xC) = p + 8;
-    *(char **)(p + 0x10) = p + 8;
+    *m = arg0;
+    *(s32 *)(p + 4) = fn_80007DC4(*m, 0xA4);
+    *(s32 *)h = 1;
+    *(char **)(p + 0xC) = h;
+    *(char **)(p + 0x10) = h;
     *(s32 *)(p + 0x14) = 0;
     *(s32 *)(p + 0x18) = 0;
     *(s32 *)(p + 0x1C) = 0x14;
@@ -4232,6 +4232,43 @@ void fn_80042910(void) {
 
 }
 
+void fn_80045430(void *arg0, s32 arg1) {
+    extern f32 lbl_80200708;
+    M2C_FIELD(arg0, s32 *, 8) = 0;
+    M2C_FIELD(arg0, s32 *, 4) = arg1;
+    M2C_FIELD(arg0, s32 *, 0x40) = 0;
+    M2C_FIELD(arg0, s32 *, 0x44) = 0;
+    M2C_FIELD(arg0, s32 *, 0x48) = 0;
+    M2C_FIELD(arg0, s32 *, 0x4C) = 0;
+    M2C_FIELD(arg0, f32 *, 0x34) = lbl_80200708;
+    M2C_FIELD(arg0, f32 *, 0x30) = lbl_80200708;
+    M2C_FIELD(arg0, f32 *, 0x38) = lbl_80200708;
+    M2C_FIELD(arg0, f32 *, 0x3C) = lbl_80200708;
+}
+
+void fn_80045DDC(s32 arg0, s32 arg1) {
+    extern void fn_800083E8(s32);
+    extern f32 lbl_8020070C;
+    extern f64 lbl_80200838;
+    s32 v = arg0;
+    M2C_FIELD(lbl_801A8D78, s32 *, 0x60) = 2;
+    if (arg1 < 0) {
+        M2C_FIELD(lbl_801A8D78, s32 *, 0x64) = 2;
+        if (v >= 0x320) {
+            v = 0x320;
+        }
+        M2C_FIELD(lbl_801A8D78, f32 *, 0xF60) = lbl_8020070C;
+        M2C_FIELD(lbl_801A8D78, f32 *, 0xF64) = lbl_80200838 * (f32) (v / 48);
+        M2C_FIELD(lbl_801A8D78, f32 *, 0xF68) = lbl_8020070C;
+    } else {
+        M2C_FIELD(lbl_801A8D78, s32 *, 0x64) = 1;
+        M2C_FIELD(lbl_801A8D78, f32 *, 0xF60) = lbl_80200838 * (f32) (arg0 / 3);
+        M2C_FIELD(lbl_801A8D78, f32 *, 0xF64) = lbl_8020070C;
+        M2C_FIELD(lbl_801A8D78, f32 *, 0xF68) = lbl_8020070C;
+    }
+    fn_800083E8(0x400);
+}
+
 extern f32 lbl_8020070C;
 extern f32 lbl_80200710;
 extern f32 lbl_80200750;
@@ -4981,11 +5018,11 @@ s32 fn_8007BD9C(s32 arg0, s32 arg1, s32 arg2) {
 
 void fn_8008B190(void) {
     extern void *fn_8001A3C4(void *, s32);
-    extern void fn_800A5AC4(void *, s32);
+    extern s32 fn_800A5AC4(s32, s32);
     extern u8 lbl_80188450[];
-    fn_800A5AC4(fn_8001A3C4(lbl_80188450, 0x800), 0x6A);
-    fn_800A5AC4(fn_8001A3C4(lbl_80188450 + 0x10, 0x800), 0x6B);
-    fn_800A5AC4(fn_8001A3C4(lbl_80188450 + 0x20, 0x800), 0x69);
+    fn_800A5AC4((s32)fn_8001A3C4(lbl_80188450, 0x800), 0x6A);
+    fn_800A5AC4((s32)fn_8001A3C4(lbl_80188450 + 0x10, 0x800), 0x6B);
+    fn_800A5AC4((s32)fn_8001A3C4(lbl_80188450 + 0x20, 0x800), 0x69);
     fn_8008B5F0();
     fn_8008C364();
     fn_8008B22C();
@@ -5603,8 +5640,48 @@ s32 fn_800A5A24(u32 arg0, u16 arg1) {
     return -1;
 }
 
+s32 fn_800A5B60(u16 arg0) {
+    extern IdTable800A lbl_801AEEC0;
+    IdTable800A *t = &lbl_801AEEC0;
+    u32 i;
+    u16 *p;
+    u32 id = arg0;
+    s32 ret = 0;
+    if (id == 0) return ret;
+    p = t->ids;
+    for (i = 0; i < t->count; i++, p++) {
+        if (id == *p) return t->vals[i];
+    }
+    return ret;
+}
+
+s32 fn_800A5BB8(s32 arg0, u32 arg1) {
+    extern s32 lbl_801AEEC0[];
+    s32 base = lbl_801AEEC0[0x68 / 4];
+    s32 end = base + arg0;
+    if ((u32)(end - lbl_801AEEC0[0x64 / 4]) > 0x40000) {
+        return 0;
+    }
+    lbl_801AEEC0[0x68 / 4] = end;
+    lbl_801AEEC0[0x6C / 4] = lbl_801AEEC0[0x68 / 4] - lbl_801AEEC0[0x64 / 4];
+    if (arg1 != 0) {
+        lbl_801AEEC0[0x70 / 4]++;
+    }
+    return base;
+}
+
 void fn_800A5C18(void) {
 
+}
+
+void fn_800A5D7C(u32 arg0) {
+    extern s32 lbl_801AEEC0[];
+    u32 i = arg0;
+    if (i > 7) {
+        i = 7;
+    }
+    lbl_801AEEC0[i + 3] = 0;
+    lbl_801AEEC0[i + 11] = 0;
 }
 
 extern void *fn_800A5C1C(s32, s32);
@@ -7036,9 +7113,9 @@ void fn_800BE7BC(s32 arg0, s32 arg1) {
         case -1:
             *temp_r30 = 2;
             break;
+        case -2:
         default:
         case -10:
-        case -3:
         case -128:
             *temp_r30 = 1;
             var_r28 = 0;
