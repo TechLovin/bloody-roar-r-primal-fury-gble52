@@ -84,6 +84,22 @@ void fn_8013954C(void **arg0) {
     }
 }
 
+void *fn_801395C0(void) {
+    extern void *fn_8015B08C();
+    extern M2C_UNK fn_801615F4(M2C_UNK *, M2C_UNK, M2C_UNK *);
+    extern char lbl_801A53A0[];
+    extern M2C_UNK lbl_801FF030;
+    extern M2C_UNK lbl_801FF03C;
+    extern char *lbl_801FFE48;
+    void *var_r31;
+
+    var_r31 = fn_8015B08C(lbl_801FFE48 ? lbl_801FFE48 : lbl_801A53A0);
+    if (var_r31 == NULL) {
+        fn_801615F4(&lbl_801FF030, 0x214, &lbl_801FF03C);
+    }
+    return var_r31;
+}
+
 extern char lbl_801A53A0[];
 extern char lbl_801A7620[];
 extern u32 lbl_801FFE48;
