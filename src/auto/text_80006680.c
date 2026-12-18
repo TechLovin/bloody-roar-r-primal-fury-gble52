@@ -676,10 +676,11 @@ s32 fn_8003E648(void) {
 }
 
 void fn_8003FC80(void) {
-    extern char lbl_801ABBE8[];
+    extern s32 lbl_801ABBE8[];
     extern void fn_8003F018(s32, s32, s32, s32);
     extern void fn_8003F524(s32, void *);
-    s32 *p = (s32 *)(lbl_801ABBE8 + 0x410);
+    s32 *p = lbl_801ABBE8 + 0x104;
+    s32 a, b;
     p[0] = 2;
     p[1] = 0;
     p[2] = 0;
@@ -689,7 +690,8 @@ void fn_8003FC80(void) {
     p[6] = 0;
     p[7] = 0;
     fn_8003F524(0, lbl_801ABBE8);
-    fn_8003F018(3, p[3], 0, 0);
+    a = p[3];
+    fn_8003F018(3, a, 0, 0);
 }
 
 void fn_8003FCF4(void) {
