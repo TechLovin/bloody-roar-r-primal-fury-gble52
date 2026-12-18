@@ -342,6 +342,12 @@ u32 fn_80159278(void) {
     return (u32) *lbl_801FF340 >> 0x10U;
 }
 
+void fn_8015A92C(void *arg0) {
+    if (!(M2C_FIELD(arg0, s32 *, 4) & 1)) {
+        M2C_FIELD(arg0, M2C_UNK (**)(), 0)();
+    }
+}
+
 s32 fn_8015AF64(void) {
     return 0;
 }
