@@ -693,8 +693,8 @@ void fn_8003FC80(void) {
 }
 
 void fn_8003FCF4(void) {
-    extern s32 lbl_801ABFF8;
-    lbl_801ABFF8 = 1;
+    extern s32 lbl_801ABFF8[];
+    lbl_801ABFF8[0] = 1;
 }
 
 void fn_8003FD04(void) {
