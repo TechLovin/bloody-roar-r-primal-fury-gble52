@@ -1601,15 +1601,15 @@ s32 fn_8000CCF4(char *name) {
     extern char lbl_801AA3C0[];
     char **p;
     char *e;
-    char *s;
+    s32 s;
     s32 len;
     for (p = *(char ***)(lbl_801AA3C0 + 0x18); (e = *p) != (char *)1; p = (char **)p[2]) {
-        s = name;
-        len = strlen(s);
+        s = (s32)name;
+        len = strlen((char *)s);
         if (len > 0xF) {
-            s = s + len - 0xF;
+            s = len + s - 0xF;
         }
-        if (fn_800EEF54((s32)(e + 0x1C), (s32)s) == 0) {
+        if (fn_800EEF54((s32)(e + 0x1C), s) == 0) {
             return (s32)e;
         }
     }
@@ -2876,6 +2876,11 @@ void fn_80025060(void) {
 
 s32 fn_80025064(void) {
     return 0;
+}
+
+void fn_800261E8(s32 arg0) {
+    extern s32 lbl_801AB6B0[];
+    lbl_801AB6B0[3] &= ~arg0;
 }
 
 void fn_8002AFE0(void) {
