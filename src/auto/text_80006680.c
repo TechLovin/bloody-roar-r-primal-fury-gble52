@@ -707,6 +707,11 @@ void fn_8003FD14(void) {
     lbl_801ABFF8[0] = 0;
 }
 
+void fn_8003FF2C(void) {
+    extern s32 lbl_801ABFF8[];
+    lbl_801ABFF8[0] = 0;
+}
+
 s32 fn_8003FF88(s32 arg0) {
     extern char lbl_801ABFF8[];
     s32 *p = (s32 *)lbl_801ABFF8;
