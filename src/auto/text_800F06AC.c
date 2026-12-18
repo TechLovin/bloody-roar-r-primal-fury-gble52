@@ -75,7 +75,6 @@ extern void TRKTargetInterrupt(unsigned char *);
 extern void TRKDestructEvent(unsigned char *);
 extern void TRKGetInput(void);
 #pragma dont_inline on
-#pragma scheduling off
 #pragma peephole off
 void TRKHandleSupportEvent(void) {
     fn_800F4B50();
@@ -126,6 +125,48 @@ void TRKNubMainLoop(void) {
         }
     }
 }
+
+extern s32 fn_800F381C(void *);
+extern s32 fn_800F3824(void *);
+extern s32 fn_800F382C(void *);
+extern void *fn_80003244(void *, void *, s32);
+extern s32 lbl_801CDDF8[];
+s32 TRKInitializeEventQueue(void) {
+    fn_800F381C(lbl_801CDDF8);
+    fn_800F3824(lbl_801CDDF8);
+    lbl_801CDDF8[1] = 0;
+    lbl_801CDDF8[2] = 0;
+    lbl_801CDDF8[9] = 0x100;
+    fn_800F382C(lbl_801CDDF8);
+    return 0;
+}
+
+void fn_800F1294(void *dst, void *src) {
+    fn_80003244(dst, src, 0xC);
+}
+
+#pragma peephole off
+int TRKGetNextEvent(unsigned char *ev) {
+    s32 r = 0;
+    s32 *q = lbl_801CDDF8;
+    s32 *cnt, *idx;
+    fn_800F3824(q);
+    cnt = &q[1];
+    if (q[1] > 0) {
+        idx = &q[2];
+        fn_800F1294(ev, (u8 *)q + q[2] * 0xC + 0xC);
+        *cnt = *cnt - 1;
+        *idx = *idx + 1;
+        if (*idx == 2) {
+            *idx = 0;
+        }
+        r = 1;
+    }
+    fn_800F382C(lbl_801CDDF8);
+    return r;
+}
+#pragma peephole reset
+
 #pragma scheduling reset
 #pragma dont_inline reset
 void fn_800F1458(void *arg0, s8 arg1) {
