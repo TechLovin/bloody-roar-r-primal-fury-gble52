@@ -283,6 +283,11 @@ s32 fn_80157338(void *arg0) {
     return 0;
 }
 
+void fn_80158F90(void) {
+    M2C_UNK fn_80158BB4();
+    fn_80158BB4();
+}
+
 s32 fn_8015AF64(void) {
     return 0;
 }
