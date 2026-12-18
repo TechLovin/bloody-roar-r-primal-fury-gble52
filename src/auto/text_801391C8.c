@@ -28,6 +28,19 @@ void fn_801615F4(void *, int, void *);
 typedef struct HdTgt { char pad[0x18]; void *node; } HdTgt;
 typedef struct Hd { char pad0[8]; u32 flags; f32 val; char pad1[8]; HdTgt *tgt; } Hd;
 
+typedef struct PoolObj {
+    struct PoolObj *next;
+    s32 unk4;
+    f32 unk8, unkC, unk10, unk14, unk18, unk1C, unk20, unk24, unk28, unk2C;
+    u8 unk30;
+    u8 unk31;
+    s16 unk32;
+    u8 pad34[0x68];
+    s32 unk9C;
+    s16 unkA0;
+    u8 unkA2;
+} PoolObj;
+
 typedef struct RcObj RcObj;
 struct RcObj {
     RcObj *next;
@@ -5511,14 +5524,18 @@ u8 fn_8017156C(BitReader *r) {
 
 s32 fn_80171C50(BitReader *r) {
     s32 n = r->bits;
+    u32 v;
     if (n < 0) {
         u32 *p = r->ptr;
         n = 31;
         r->ptr = p + 1;
-        r->cache = *p;
+        v = *p;
+        r->cache = v;
+    } else {
+        v = r->cache;
     }
     r->bits = n - 1;
-    return (r->cache >> n) & 1;
+    return (v >> n) & 1;
 }
 
 s32 fn_80171C90(BitReader *r) {
