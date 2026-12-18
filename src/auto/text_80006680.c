@@ -3974,6 +3974,13 @@ void fn_800A5FDC(s32 a) {
     }
 }
 
+void fn_800A5FF8(s8 arg0) {
+    extern void *lbl_801FF704;
+    if (lbl_801FF704 != NULL) {
+        *(s8 *)((u8 *)lbl_801FF704 + 7) = arg0;
+    }
+}
+
 void fn_800A6218(void) {
     extern s32 lbl_801FF704;
     lbl_801FF704 = 0;
