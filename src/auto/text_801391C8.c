@@ -4618,26 +4618,27 @@ void fn_8015B570(s32 *arg0, u8 arg1) {
 }
 
 void fn_8015C39C(s32 *arg0, s32 a1, s32 a2, s32 a3, s32 a4, s32 a5, s32 a6, s32 a7, s32 a8) {
+    s32 *p = arg0;
     s32 kind;
-    if (arg0 == 0) {
+    if (p == 0) {
         fn_801615F4(&lbl_801FF370, 0x2B5, &lbl_801FF378);
     }
-    if (arg0 == 0) {
+    if (p == 0) {
         kind = 0;
-    } else if ((u32)arg0 + 0x10000 == 0xFFFF) {
+    } else if ((u32)p + 0x10000 == 0xFFFF) {
         kind = 2;
-    } else if ((u32)arg0 + 0x10000 == 0xFFFE) {
+    } else if ((u32)p + 0x10000 == 0xFFFE) {
         kind = 3;
     } else {
-        kind = *arg0;
+        kind = *p;
     }
     if (kind != 1) {
         fn_801615F4(&lbl_801FF370, 0x2B6, lbl_801A77F0);
     }
-    fn_8015BDC0(arg0, a1, a2, 0);
-    fn_8015BDC0(arg0, a3, a4, 1);
-    fn_8015BDC0(arg0, a5, a6, 2);
-    fn_8015BDC0(arg0, a7, a8, 3);
+    fn_8015BDC0(p, a1, a2, 0);
+    fn_8015BDC0(p, a3, a4, 1);
+    fn_8015BDC0(p, a5, a6, 2);
+    fn_8015BDC0(p, a7, a8, 3);
 }
 
 void fn_8015C888(s32 *arg0, s32 a1, s32 a2, s32 a3, s32 a4, s32 a5, s32 a6, s32 a7, s32 a8) {
@@ -5604,11 +5605,12 @@ s32 fn_80171C50(BitReader *r) {
 }
 
 s32 fn_80171C90(BitReader *r) {
-    u32 *tree = r->tree;
-    s32 idx = tree[1];
+    char *tree = (char *)r->tree;
+    s32 idx = *(s32 *)(tree + 4);
     while (idx >= 0x100) {
         s32 n = r->bits;
         u32 v;
+        s32 bit;
         if (n < 0) {
             u32 *p = r->ptr;
             n = 31;
@@ -5618,10 +5620,11 @@ s32 fn_80171C90(BitReader *r) {
         } else {
             v = r->cache;
         }
+        bit = (v >> n) & 1;
         r->bits = n - 1;
-        idx = tree[2 + idx + ((v >> n) & 1) * 0x200];
+        idx = *(s32 *)(tree + (bit << 11) + idx * 4 + 8);
     }
-    return tree[2 + idx];
+    return *(s32 *)(tree + idx * 4 + 8);
 }
 
 void fn_801736F8(u8 *base, u8 *dst, s32 stride, u8 *st) {
