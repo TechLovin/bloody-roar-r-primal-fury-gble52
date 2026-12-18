@@ -318,6 +318,15 @@ void fn_8006CB50(void) {
 
 }
 
+void fn_8008B204(void) {
+    M2C_UNK fn_8008C304();
+    M2C_UNK fn_8008C608();
+    M2C_UNK fn_8008B5EC();
+    fn_8008C304();
+    fn_8008C608();
+    fn_8008B5EC();
+}
+
 void fn_8008B5EC(void) {
 
 }
