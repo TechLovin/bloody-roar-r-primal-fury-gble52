@@ -948,6 +948,20 @@ void fn_8013F570(void *arg0, f32 farg0) {
         fn_80145A40(M2C_FIELD(arg0, s32 *, 0x14));
     }
 }
+
+f32 fn_8013F760(f32 farg0, f32 farg1) {
+    f32 fn_800EC580();
+    M2C_UNK fn_800EC634(f32);
+    f32 x;
+    if (fabs(farg1) > fabs(farg0)) {
+        x = farg0;
+    } else {
+        x = farg0 / farg1;
+    }
+    fn_800EC634(x);
+    return farg0 - farg1 * fn_800EC580();
+}
+
 #pragma dont_inline reset
 
 typedef struct N8014683C {
