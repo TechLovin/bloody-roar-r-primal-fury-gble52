@@ -191,6 +191,13 @@ void fn_8008C3C8(void) {
 
 }
 
+void fn_8008E5B0(void) {
+    extern s32 lbl_801FF634;
+    extern s32 lbl_801FF638;
+    lbl_801FF634 = 0;
+    lbl_801FF638 = 0;
+}
+
 s32 fn_8008F0AC(void) {
     return 1;
 }
