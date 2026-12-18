@@ -916,6 +916,7 @@ void *fn_80142634(void **arg0) {
     void *head;
     void **tail = &head;
     void **var_r31;
+    s32 pad[2];
 
     while (arg0 != NULL) {
         if ((*arg0 == NULL) || (fn_8015B148(*arg0) == 0U)) {
