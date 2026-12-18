@@ -905,6 +905,22 @@ s32 fn_80145108(void) {
     return lbl_801FFF04;
 }
 
+void *fn_80145110(void) {
+    extern void *fn_8015B08C();
+    extern M2C_UNK fn_801615F4(M2C_UNK *, M2C_UNK, M2C_UNK *);
+    extern char lbl_801A6158[];
+    extern M2C_UNK lbl_801FF0F8;
+    extern M2C_UNK lbl_801FF100;
+    extern char *lbl_801FFF00;
+    void *var_r31;
+
+    var_r31 = fn_8015B08C(lbl_801FFF00 ? lbl_801FFF00 : lbl_801A6158);
+    if (var_r31 == NULL) {
+        fn_801615F4(&lbl_801FF0F8, 0x739, &lbl_801FF100);
+    }
+    return var_r31;
+}
+
 void **fn_80145544(void **arg0) {
     extern u32 fn_8015B148();
     extern void **fn_8015B08C();
