@@ -403,6 +403,21 @@ s32 fn_800F1870(Buf800F *arg0, u8 *arg1, u32 arg2) {
     return ret;
 }
 
+s32 fn_800F1914(u8 *arg0, void *arg1, u32 arg2) {
+    s32 ret = 0;
+    u32 rem;
+    if (arg2 != 0) {
+        rem = *(u32 *)(arg0 + 8) - *(u32 *)(arg0 + 0xC);
+        if (arg2 > rem) {
+            ret = 0x302;
+            arg2 = rem;
+        }
+        fn_80003244(arg1, arg0 + *(u32 *)(arg0 + 0xC) + 0x10, arg2);
+        *(u32 *)(arg0 + 0xC) += arg2;
+    }
+    return ret;
+}
+
 s32 fn_800F2058(void) {
     return 0;
 }
@@ -682,6 +697,42 @@ void TRKPostInterruptEvent(void) {
     fn_800F1378(evt);
 }
 
+s32 fn_800F19A0();
+s32 fn_800F19F4();
+void fn_800F390C();
+extern u8 lbl_801CF890[];
+void fn_800F4804(void *arg0) {
+    s32 sp8;
+    s32 r;
+
+    r = fn_800F19F4(arg0, gTRKCPUState[0x80 / 4]);
+    if (r == 0) {
+        r = fn_800F3CF0(&sp8, gTRKCPUState[0x80 / 4]);
+    }
+    if (r == 0) {
+        r = fn_800F19F4(arg0, sp8);
+    }
+    if (r == 0) {
+        fn_800F19A0(arg0, (u16)gTRKCPUState[0x2F8 / 4]);
+    }
+}
+
+void fn_800F4894(void *arg0) {
+    s32 sp8;
+    s32 r;
+
+    r = fn_800F19F4(arg0, gTRKExceptionStatus_8019E69C.a);
+    if (r == 0) {
+        r = fn_800F3CF0(&sp8, gTRKExceptionStatus_8019E69C.a);
+    }
+    if (r == 0) {
+        r = fn_800F19F4(arg0, sp8);
+    }
+    if (r == 0) {
+        fn_800F19A0(arg0, *(u16 *)((u8 *)&gTRKExceptionStatus_8019E69C + 8));
+    }
+}
+
 s32 fn_800F491C(s32 arg0) {
     if (arg0 != 0) {
         gTRKCPUState[0x1F8 / 4] |= 0x400;
@@ -769,6 +820,15 @@ s32 fn_800F4C40(u32 arg0, u32 arg1, u32 arg2) {
     return 0;
 }
 
+int fn_800F4C7C(void) {
+    return *(int *)((char *)gTRKState + 0x98);
+}
+
+int fn_800F4C9C() {
+    fn_800F4C8C(1);
+    return 0;
+}
+
 extern TRKInsn5 lbl_8017B040;
 int fn_800F4F6C();
 void fn_800F4CC4(s32 arg0, u32 arg1, s32 arg2) {
@@ -793,6 +853,13 @@ void fn_800F4D74(s32 arg0, u32 arg1, s32 arg2) {
         buf.w[0] = (arg1 << 21) | 0xE0030000;
     }
     fn_800F4F6C(arg0, buf.w, arg2);
+}
+
+int fn_800F4F6C(void *arg0, u32 *arg1) {
+    arg1[4] = 0x4E800020;
+    fn_800F390C(arg1, 0x14);
+    ((void (*)(void *, void *))arg1)(arg0, lbl_801CF890);
+    return 0;
 }
 
 #pragma peephole reset
