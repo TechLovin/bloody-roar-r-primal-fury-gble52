@@ -1601,18 +1601,18 @@ void *fn_8000CC30(s32 arg0, const char *arg1) {
 
 s32 fn_8000CCF4(char *name) {
     extern char lbl_801AA3C0[];
-    char *s;
+    s32 s;
     char *e;
     char **p;
     s32 len;
     for (p = *(char ***)(lbl_801AA3C0 + 0x18); (e = *p) != (char *)1; p = (char **)p[2]) {
-        s = name;
-        len = strlen(s);
+        s = (s32)name;
+        len = strlen((char *)s);
         if (len > 0xF) {
-            s += len;
+            s = len + s;
             s -= 0xF;
         }
-        if (fn_800EEF54((s32)(e + 0x1C), (s32)s) == 0) {
+        if (fn_800EEF54((s32)(e + 0x1C), s) == 0) {
             return (s32)e;
         }
     }
@@ -2910,10 +2910,10 @@ void fn_80026200(s32 arg0) {
 }
 
 void fn_80026370(void) {
-    extern s32 lbl_801AB6B0[];
-    s32 *p = *(s32 **)((char *)&lbl_801AAFF8 + lbl_801AB6B0[2] * 4 + 0x668);
-    if ((lbl_801AB6B0[3] & 0x40) && p != NULL && lbl_801AB6B0[5] != p[0x21C / 4]) {
-        lbl_801AB6B0[3] &= ~0x40;
+    extern St80026 lbl_801AB6B0;
+    Ent80026 *p = *(Ent80026 **)((char *)&lbl_801AAFF8 + lbl_801AB6B0.f8 * 4 + 0x668);
+    if ((lbl_801AB6B0.fC & 0x40) && p != NULL && lbl_801AB6B0.f14 != p->f21C) {
+        lbl_801AB6B0.fC &= ~0x40;
     }
 }
 
@@ -4562,6 +4562,25 @@ void fn_800B1104(void) {
 
 }
 
+void *fn_800B1108(u8 *p) {
+    u8 t = p[6];
+    if (t == lbl_80200009) {
+        void *q = *(void **)(p + 0x28);
+        if (q != 0) {
+            fn_8014B2F0(q);
+        }
+        return q;
+    }
+    if (t == lbl_8020000A) {
+        void *q = *(void **)(p + 0x28);
+        if (q != 0) {
+            fn_8014097C(q);
+        }
+        return q;
+    }
+    return p;
+}
+
 void fn_800B116C(void) {
     extern s32 lbl_801FF758;
     extern s32 lbl_801FF75C;
@@ -5044,14 +5063,14 @@ s32 fn_800BE8A4(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4) {
 void fn_800BECA4(s32 arg0) {
     s32 *temp_r28;
     s32 *temp_r29;
-    s32 var_r26;
     s32 var_r27;
+    s32 var_r26;
     s32 var_r3;
 
     var_r26 = 0x7FFFFFFF;
-    temp_r29 = (s32 *)(&lbl_801FF7E8 + arg0);
-    temp_r28 = (s32 *)(&lbl_801FF7F8 + arg0);
     var_r27 = 1;
+    temp_r28 = (s32 *)(&lbl_801FF7F8 + arg0);
+    temp_r29 = (s32 *)(&lbl_801FF7E8 + arg0);
     do {
         if (var_r27 != 0) {
             var_r3 = fn_80112450(arg0, *temp_r29, lbl_801C61E0 + arg0 * 0x6C, 0);
@@ -5072,7 +5091,7 @@ void fn_800BECA4(s32 arg0) {
         case -1:
             *temp_r28 = 2;
             break;
-        case -5:
+        case -4:
         default:
         case -10:
         case -128:
