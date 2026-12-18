@@ -721,7 +721,7 @@ s32 fn_80007D6C(void *arg1, s32 arg2) {
 
 #pragma dont_inline on
 s32 fn_80007DA8(void *arg0, s32 arg1) {
-    if (arg1 == 0) {
+    if ((u32)arg1 == 0U) {
         return 0;
     }
     return *(s32 *)(arg1 - 0x18) - 0x20;
