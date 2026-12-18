@@ -706,6 +706,7 @@ s32 fn_800F19A0();
 s32 fn_800F19F4();
 void fn_800F390C();
 extern u8 lbl_801CF890[];
+#pragma peephole reset
 void fn_800F4804(void *arg0) {
     s32 sp8;
     s32 r;
@@ -737,6 +738,7 @@ void fn_800F4894(void *arg0) {
         fn_800F19A0(arg0, *(u16 *)((u8 *)&gTRKExceptionStatus_8019E69C + 8));
     }
 }
+#pragma peephole off
 
 s32 fn_800F491C(s32 arg0) {
     if (arg0 != 0) {
