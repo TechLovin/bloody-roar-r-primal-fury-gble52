@@ -252,6 +252,8 @@ extern s32 fn_80114C8C(Slot801D1120 *);
 extern s32 fn_80114A70(s32, s32, void *);
 void fn_801132A4(s32, u32);
 extern u8 lbl_801FFC08;
+void fn_801195DC(void);
+void fn_8011BCEC(u32, u32, u32, u32, u32, u32, u32, u32, u8, u32);
 static inline s32 chk801145CC(s32 n) {
     if (n <= 0 || n >= 0x10) {
         lbl_801FFC08 = 0xE;
@@ -5598,6 +5600,26 @@ void fn_8010A4E0(u32 unused, void *arg1) {
     OSClearContext(ctx);
     OSSetCurrentContext(arg1);
 }
+
+void fn_8010A55C(s32 arg0, void *arg1) {
+    extern s32 lbl_801FFB4C;
+    extern s32 lbl_801FFB50;
+    extern void fn_8010A5EC(s32);
+    FullCtx sp;
+    *(volatile u16 *)0xCC00500A = (u16)((*(volatile u16 *)0xCC00500A & ~0xA0) | 8);
+    OSClearContext(&sp.c);
+    OSSetCurrentContext(&sp.c);
+    if (lbl_801FFB4C != 0) {
+        if (lbl_801FFB50 != 0) {
+            fn_8010A5EC(lbl_801FFB4C);
+        } else {
+            ((void (*)(void))lbl_801FFB4C)();
+        }
+    }
+    OSClearContext(&sp.c);
+    OSSetCurrentContext(arg1);
+}
+
 #pragma scheduling reset
 extern s32 lbl_801FFB88;
 extern s32 lbl_801FFB98;
@@ -6124,33 +6146,33 @@ void fn_801139C8(u8 *arg0) {
 
 void fn_80113A80(s32 arg0, s8 *arg1) {
     u8 buf[16];
+    u8 *p;
+    u8 i;
+    u8 lim;
     s8 best;
     u8 run;
-    u8 lim;
-    u8 i;
     fn_801139C8(buf);
     run = 0;
     best = 0;
     lim = (arg0 == 0) ? 0x10 : 0;
-    for (i = 0; i <= 0x10; i++) {
-        if (buf[i] != 0 || i == 0x10) {
+    p = buf;
+    for (i = 0; i <= 0x10; i++, p++) {
+        if (*p != 0 || i == 0x10) {
             if (run != 0) {
-                switch (arg0) {
-                case 0:
+                if (arg0 == 0) {
                     if (lim > run) {
                         lim = run;
                         best = i - run;
                     }
-                    break;
-                case 1:
+                } else if (arg0 == 1) {
                     if (lim < run) {
                         lim = run;
                         best = i - run;
                     }
-                    break;
-                case 2:
+                } else if (arg0 == 2) {
                     lim += run;
-                    break;
+                    run = 0;
+                    continue;
                 }
                 run = 0;
             }
@@ -6165,7 +6187,6 @@ void fn_80113A80(s32 arg0, s8 *arg1) {
 
 s32 fn_80113C88(u32 arg0, s32 *arg1, s32 arg2) {
     u32 start = OSGetTick();
-    s32 base = 0x80000000 - start;
     u32 div;
     u32 d;
     while (1) {
@@ -6175,7 +6196,7 @@ s32 fn_80113C88(u32 arg0, s32 *arg1, s32 arg2) {
         }
         d = OSGetTick() - start;
         if (d & 0x80000000) {
-            d = base + OSGetTick();
+            d = (0x80000000 - start) + OSGetTick();
         }
         if (d / div >= arg0) {
             return 0;
@@ -6208,16 +6229,7 @@ void fn_801145CC(void) {
         lbl_801FFC08 = 1;
     } else {
         for (i = 1; i < 0x10; i++) {
-            s32 ok;
-            if (i <= 0 || i >= 0x10) {
-                lbl_801FFC08 = 0xE;
-                ok = 0;
-            } else if (lbl_801D1120[i].unk2 & 2) {
-                ok = 1;
-            } else {
-                ok = 0;
-            }
-            if (ok != 0) {
+            if (chk801145CC(i) != 0) {
                 fn_80114C8C(&lbl_801D1120[i]);
             }
         }
