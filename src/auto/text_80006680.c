@@ -938,6 +938,16 @@ s32 fn_800083E8(s32 arg0) {
     return r;
 }
 
+void *fn_80008628(u32 arg0) {
+    Node *p = &lbl_801A8778;
+    for (;;) {
+        p = p->next;
+        if (p == &lbl_801A8778) break;
+        if (p->unk8 == arg0) return (char *)p + 0x10;
+    }
+    return NULL;
+}
+
 int fn_8000865C(void) {
     Node *p = &lbl_801A8778;
     int n = 0;
