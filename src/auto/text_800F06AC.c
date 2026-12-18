@@ -16,7 +16,7 @@ extern u32 gTRKCPUState[];
 typedef struct TRKDbgState {
     s32 active;
     u8 mode;
-    s32 count;
+    u32 count;
     u32 lo;
     u32 hi;
 } TRKDbgState;
@@ -639,6 +639,35 @@ s32 fn_800F491C(s32 arg0) {
     } else {
         gTRKCPUState[0x1F8 / 4] &= ~0x400;
     }
+    return 0;
+}
+
+s32 fn_800F4958(void) {
+    s32 ret = 1;
+    if (lbl_8019E6AC.active != 0 && (u16)gTRKCPUState[0x2f8 / 4] == 0xD00) {
+        switch (lbl_8019E6AC.mode) {
+        case 0:
+            if (lbl_8019E6AC.count != 0) {
+                ret = 0;
+            }
+            break;
+        case 1:
+            if (gTRKCPUState[0x80 / 4] >= lbl_8019E6AC.lo && gTRKCPUState[0x80 / 4] <= lbl_8019E6AC.hi) {
+                ret = 0;
+            }
+            break;
+        }
+    }
+    return ret;
+}
+
+s32 fn_800F49DC(void) {
+    lbl_8019E6AC.active = 1;
+    fn_800F491C(1);
+    if (lbl_8019E6AC.mode == 0 || lbl_8019E6AC.mode == 0x10) {
+        lbl_8019E6AC.count--;
+    }
+    fn_800F4C8C(0);
     return 0;
 }
 
