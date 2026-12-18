@@ -77,3 +77,7 @@ void fn_8008B5EC(void) {
 
 }
 
+void fn_8008C3C8(void) {
+
+}
+
