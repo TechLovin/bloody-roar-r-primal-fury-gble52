@@ -23,6 +23,18 @@ void fn_801368F4(s32 arg0) {
     lbl_801FFDC4[arg0].flags0[lbl_801FFDF0] |= 0x40;
 }
 
+void fn_8013691C(s32 arg0, u16 arg1) {
+    Ent801369EC *e = &lbl_801FFDC4[arg0];
+    if (arg1 >= 0x4000) {
+        arg1 = 0x3FFF;
+    }
+    if (e->unkE4 == 0xFF || e->unk38[e->unkE4] != ((arg1 << 4) & 0xFFFF0)) {
+        e->unk38[lbl_801FFDF0] = (arg1 << 4) & 0xFFFF0;
+        e->flags0[lbl_801FFDF0] |= 8;
+        e->unkE4 = lbl_801FFDF0;
+    }
+}
+
 void fn_801369EC(s32 arg0, u8 arg1) {
     if (arg1 == 0) {
         lbl_801FFDC4[arg0].flags |= 0x80000000;
