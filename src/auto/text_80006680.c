@@ -254,7 +254,6 @@ extern void fn_80149E88(void *, void *, int);
 typedef struct Ent12 {
     char pad0[0xB0];
     void *obj;
-    char padB4[4];
 } Ent12;
 extern Node lbl_801A8778;
 extern char lbl_801A8760[];
@@ -3214,6 +3213,19 @@ s32 fn_80014540(s32 *arg0) {
 
 void fn_800160D0(void) {
 
+}
+
+extern f32 lbl_802002D0;
+void fn_800172F4(void *a, void *b) {
+    s32 *p = (s32 *)a;
+    s32 *n = (s32 *)p[1];
+    if (n != NULL) {
+        s32 *m = (s32 *)p[2];
+        n[2] = (s32)m;
+        m[1] = (s32)n;
+        p[1] = 0;
+        ((s32 *)b)[5] = ((s32 *)b)[5] - 1;
+    }
 }
 
 void fn_8001A3A4(void) {
