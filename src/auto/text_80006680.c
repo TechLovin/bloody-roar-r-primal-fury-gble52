@@ -71,6 +71,10 @@ void fn_80022EEC(void) {
 
 }
 
+s32 fn_800240B4(void) {
+    return 0;
+}
+
 void fn_80025060(void) {
 
 }
