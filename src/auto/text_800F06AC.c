@@ -3,6 +3,13 @@
 
 extern s32 lbl_801CDE20;
 void fn_800F1798(s32);
+typedef struct TRKEvQ {
+    s32 pad0;
+    s32 count;
+    s32 first;
+    struct { s32 a; s32 b; s32 c; } ev[2];
+    u32 next;
+} TRKEvQ;
 typedef struct { s32 a, b, c, d; } TRKExcStatus_t;
 extern TRKExcStatus_t gTRKExceptionStatus_8019E69C;
 extern u32 gTRKCPUState[];
