@@ -3895,11 +3895,11 @@ s32 fn_80013858(void) {
     extern f32 lbl_80200278;
     extern Word13858 lbl_80200284;
     extern f32 lbl_80200288;
-    Word13858 sp10;
     Word13858 sp20 = lbl_80200284;
     f32 f31 = lbl_80200278;
     f32 f30 = lbl_80200288;
     Vec12_13858 v = lbl_8017888C;
+    Word13858 sp10;
     s32 r31;
 
     r31 = fn_80142174();
@@ -5731,6 +5731,11 @@ void fn_80034198(void *arg0) {
 
 void fn_80034204(void) {
 
+}
+
+extern char lbl_8017E4D8[];
+void fn_80035CB0(char *arg0) {
+    fn_80008924(lbl_8017E4D8, *(s32 *)(arg0 + 0x13C), *(s32 *)(arg0 + 0x140), *(s16 *)(arg0 + 0x144), *(s16 *)(arg0 + 0x146));
 }
 
 void fn_80036224(void *arg0) {
@@ -9914,17 +9919,15 @@ void fn_800B1AE0(u32 arg0, f32 farg0, f32 farg1) {
 
 void fn_800B1B6C(u32 arg0, f32 farg0, f32 farg1, f32 farg2) {
     extern LblObj *lbl_801FF76C;
-    s32 m;
     LblEnt *q;
     if (lbl_801FF76C != NULL && arg0 < 4U && !(lbl_801FF76C->flags & 0x800)) {
-        m = ~(1 << arg0);
-        lbl_801FF76C->unk4 &= m;
+        lbl_801FF76C->unk4 &= ~(1 << arg0);
         lbl_801FF76C->e[arg0].v3 = farg0;
         lbl_801FF76C->e[arg0].v2 = farg1;
         lbl_801FF76C->e[arg0].v0 = farg2;
         q = &lbl_801FF76C->e[arg0];
         q->v1 = (q->v2 - q->v3) / q->v0;
-        lbl_801FF76C->unkA &= m;
+        lbl_801FF76C->unkA &= ~(1 << arg0);
     }
 }
 
