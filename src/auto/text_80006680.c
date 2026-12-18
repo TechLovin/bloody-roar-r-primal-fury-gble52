@@ -2213,6 +2213,32 @@ s32 fn_8000D9F0(s32 arg0, s32 arg1) {
     return -1;
 }
 
+void fn_8000DAB0(s32 arg0) {
+    extern s32 fn_80007DC4(s16, s32);
+    extern char lbl_801AA400[];
+    char *p = lbl_801AA400;
+    if (arg0 == 0) {
+        *(s16 *)(p + 0) = 0;
+        *(s16 *)(p + 2) = 0;
+        *(s32 *)(p + 4) = 0;
+        *(s32 *)(p + 8) = 1;
+        *(char **)(p + 0xC) = p + 8;
+        *(char **)(p + 0x10) = p + 8;
+        return;
+    }
+    *(s16 *)(p + 0) = 0;
+    *(s16 *)(p + 2) = arg0;
+    *(s32 *)(p + 4) = fn_80007DC4(*(s16 *)(p + 2), 0xA4);
+    *(s32 *)(p + 8) = 1;
+    *(char **)(p + 0xC) = p + 8;
+    *(char **)(p + 0x10) = p + 8;
+    *(s32 *)(p + 0x14) = 0;
+    *(s32 *)(p + 0x18) = 0;
+    *(s32 *)(p + 0x1C) = 0x14;
+    *(s32 *)(p + 0x20) = 0;
+    *(s32 *)(p + 0x24) = 0;
+}
+
 void fn_8000E3CC(s32 arg0) {
     s32 i, j;
     E88 *p;
@@ -5555,11 +5581,11 @@ void fn_800A59F8(u8 *p) {
 s32 fn_800A5A24(u32 arg0, u16 arg1) {
     extern IdTable800A lbl_801AEEC0;
     IdTable800A *t = &lbl_801AEEC0;
-    u16 *cnt = &t->count;
-    u16 **ids = &t->ids;
     u32 i;
     u16 *p;
     if (arg0 != 0 && arg1 != 0) {
+        u16 *cnt = &t->count;
+        u16 **ids = &t->ids;
         if (*cnt < t->cap) {
             p = *ids;
             for (i = 0; i < *cnt; i++, p++) {
@@ -5681,6 +5707,22 @@ void fn_800A60C0(f32 farg0) {
     }
     if (lbl_801FF704 != NULL) {
         *(u16 *)(lbl_801FF704 + 4) |= 0x800;
+    }
+}
+
+void fn_800A60EC(s32 arg0, f32 farg0) {
+    extern u8 *lbl_801FF704;
+    if (lbl_801FF704 != NULL) {
+        *(u16 *)(lbl_801FF704 + 4) |= arg0;
+    }
+    if ((arg0 & 0x200) && lbl_801FF704 != NULL) {
+        *(f32 *)(lbl_801FF704 + 0x24) = farg0;
+    }
+    if ((arg0 & 0x400) && lbl_801FF704 != NULL) {
+        *(f32 *)(lbl_801FF704 + 0x28) = farg0;
+    }
+    if ((arg0 & 0x800) && lbl_801FF704 != NULL) {
+        *(f32 *)(lbl_801FF704 + 0x2C) = farg0;
     }
 }
 
