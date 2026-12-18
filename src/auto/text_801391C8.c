@@ -1116,10 +1116,10 @@ extern s32 lbl_801FF378;
 extern s32 lbl_801A77F0[];
 extern s32 lbl_801A77C8[];
 
-void fn_8013D77C(void) {
+s32 fn_8013D77C(void) {
     s32 v = lbl_801FFEA0;
     lbl_801FFEA0 = v + 1;
-    fn_8013D9F8(v);
+    return fn_8013D9F8(v);
 }
 
 void fn_8013D7A8(void) {
@@ -6413,18 +6413,18 @@ void fn_80162DAC(N8016 *arg0, u8 arg1, u8 arg2) {
     fn_80162874(arg0, next);
 }
 
-void fn_80162E78(void *arg0, void *arg1) {
+void fn_80162E78(u8 *arg0, u8 *arg1) {
     extern int fn_80162C3C();
     extern int fn_80162874();
     u8 b;
     u8 a;
     u8 pad[16];
-    a = ((u8 *)arg1)[5];
-    b = ((u8 *)arg1)[3];
+    a = arg1[5];
+    b = arg1[3];
     fn_80162C3C();
-    ((u8 *)arg0)[3] = b;
-    ((u8 *)arg0)[5] = a;
-    fn_80162874(arg0, arg1);
+    arg0[3] = b;
+    arg0[5] = a;
+    fn_80162874(&arg0[0], &arg1[0]);
 }
 
 void fn_80162FCC(N8016 *arg0, u8 arg1) {
