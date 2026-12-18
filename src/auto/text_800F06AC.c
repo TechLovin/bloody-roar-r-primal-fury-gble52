@@ -1393,6 +1393,7 @@ s32 fn_800F8440(void) {
     return *(s32 *)0x800000D4;
 }
 
+#pragma peephole off
 void OSClearContext(OSCtx *ctx) {
     ctx->mode = 0;
     ctx->state = 0;
@@ -1400,7 +1401,7 @@ void OSClearContext(OSCtx *ctx) {
         *(OSCtx **)0x800000D8 = 0;
     }
 }
-
+#pragma peephole reset
 s32 fn_800FA930(void) {
     return *(s32 *)0x80000028;
 }
@@ -1474,6 +1475,15 @@ void __OSReschedule(void) {
     if ((s32) RunQueueHint_801FF9D4 != 0) {
         SelectThread(0);
     }
+}
+
+long long __OSGetSystemTime(void) {
+    long enabled;
+    long long t;
+    enabled = OSDisableInterrupts();
+    t = *(long long *)0x800030D8 + OSGetTime();
+    OSRestoreInterrupts(enabled);
+    return t;
 }
 
 void __init_user(void) {
