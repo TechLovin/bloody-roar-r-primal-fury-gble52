@@ -177,8 +177,10 @@ void fn_8000A33C(ObjA3 *o) {
 }
 
 void fn_8000A6B0(ObjA3 *o) {
-    if ((s32)o->f4 == 0) {
+    switch (o->f4) {
+    case 0:
         fn_80008924(&lbl_801FD888);
+        break;
     }
 }
 
