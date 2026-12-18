@@ -225,6 +225,13 @@ s32 fn_80145108(void) {
     return lbl_801FFF04;
 }
 
+void fn_80145934(u32 arg0) {
+    M2C_UNK fn_80146810();
+    if (arg0 != 0U) {
+        fn_80146810();
+    }
+}
+
 s32 fn_80145A24(void *arg0) {
     if (arg0 == NULL) {
         return 0;
