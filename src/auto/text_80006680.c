@@ -5674,6 +5674,16 @@ void fn_800A60AC(f32 farg0) {
     }
 }
 
+void fn_800A60C0(f32 farg0) {
+    extern u8 *lbl_801FF704;
+    if (lbl_801FF704 != NULL) {
+        *(f32 *)(lbl_801FF704 + 0x2C) = farg0;
+    }
+    if (lbl_801FF704 != NULL) {
+        *(u16 *)(lbl_801FF704 + 4) |= 0x800;
+    }
+}
+
 void fn_800A6218(void) {
     extern s32 lbl_801FF704;
     lbl_801FF704 = 0;
