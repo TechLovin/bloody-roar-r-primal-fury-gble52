@@ -597,6 +597,13 @@ s32 fn_801544DC(void *arg0) {
     return 0;
 }
 
+extern char lbl_801FB378[];
+void fn_80155628(s32 arg0) {
+    extern char lbl_801FB378[];
+    void fn_80154378(void *, s32);
+    fn_80154378(lbl_801FB378, arg0);
+}
+
 f32 fn_80155AD8(void) {
     extern f32 lbl_80201D4C;
     return lbl_80201D4C;
