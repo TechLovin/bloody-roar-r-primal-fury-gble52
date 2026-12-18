@@ -2,6 +2,11 @@
 #include "common.h"
 
 void fn_8013F9C8(s32 arg0);
+typedef struct Obj8013F8EC {
+    char pad[0x14];
+    void *unk14;
+    void *unk18;
+} Obj8013F8EC;
 
 typedef struct {
     s32 pad0; u32 f4; s32 f8, fC, f10, f14, f18, f1C, f20, f24, f28, f2C, f30;
