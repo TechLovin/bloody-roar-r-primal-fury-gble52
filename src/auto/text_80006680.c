@@ -369,6 +369,11 @@ s32 fn_8008F05C(void) {
     return 1;
 }
 
+s32 fn_8008F084(void) {
+    fn_80091380(1);
+    return 1;
+}
+
 s32 fn_8008F0AC(void) {
     return 1;
 }
