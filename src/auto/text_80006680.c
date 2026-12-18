@@ -720,6 +720,15 @@ void fn_800C8E1C(void) {
     fn_8016C954(0xFFFF);
 }
 
+void fn_800C9700(void) {
+    M2C_UNK fn_800085D0();
+    extern s32 lbl_801FF828;
+    if ((s32) lbl_801FF828 != 0) {
+        fn_800085D0();
+        lbl_801FF828 = 0;
+    }
+}
+
 void fn_800C9A68(void) {
 
 }
