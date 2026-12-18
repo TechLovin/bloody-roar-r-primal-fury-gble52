@@ -12322,9 +12322,9 @@ char *fn_800DB6D4(s32 a0, s32 a1, char *arg2) {
     extern void fn_80008544(s32, s32, s32);
     extern char *fn_800C5B7C(void *, void *, s32);
     char *p;
+    char *r30;
     char *r29;
     s32 r28;
-    char *r30;
     char *t;
     p = (char *)lbl_801A8D78;
     r29 = *(char **)(p + 0x86C);
