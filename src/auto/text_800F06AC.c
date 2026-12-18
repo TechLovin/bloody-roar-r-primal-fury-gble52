@@ -1,6 +1,10 @@
 /* Functions from 0x800F06AC to 0x8011EB90, found by decomp-toolkit. */
 #include "common.h"
 
+s32 fn_800F2058(void) {
+    return 0;
+}
+
 void usr_put_initialize(void) {
 
 }
