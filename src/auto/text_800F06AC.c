@@ -1696,11 +1696,7 @@ s32 fn_800FE4B0(s32 chan, s32 data, s32 len, s32 type) {
     extern s32 EXISync(s32);
     s32 n;
     while (len != 0) {
-        if (len < 4) {
-            n = len;
-        } else {
-            n = 4;
-        }
+        n = (len < 4) ? len : 4;
         if (EXIImm(chan, data, n, type, 0) == 0) {
             return 0;
         }
