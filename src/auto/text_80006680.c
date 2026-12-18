@@ -4,6 +4,11 @@
 typedef struct Node { struct Node *next; int unk4; u32 unk8; } Node;
 typedef struct Obj6C { s32 f0, f4, f8, fC; void *f10; char *f14; char *f18; } Obj6C;
 typedef struct Obj6D { s32 f0; s32 f4; } Obj6D;
+extern void fn_8000878C(void);
+extern void fn_80164820(void *);
+extern void fn_8000B380(void);
+extern void fn_80164D98(void);
+extern void **lbl_801FF470;
 extern void fn_8006C8D0(void *, s32, s32, s32);
 extern void fn_8006D0BC(void);
 extern void *fn_8000F478(s32, s32);
