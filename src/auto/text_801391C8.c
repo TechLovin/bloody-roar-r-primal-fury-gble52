@@ -3485,14 +3485,17 @@ void fn_8015AF6C(void) {
 void fn_8015AF70(void **arg0) {
     char *p;
     char *q;
+    s32 n;
     extern char *fn_8015AAA0(s32);
     p = (char *)arg0[0];
+    n = *(s16 *)(p + 0x10);
     *(s32 *)(p + 0x20) -= 1;
-    if (arg0 == 0) return;
-    q = fn_8015AAA0(((*(s16 *)(p + 0x10) + 0x1F) / 32) - 1);
-    arg0[0] = *(void **)(q + 0xC);
-    *(void **)(q + 0xC) = arg0;
-    *(s32 *)(q + 8) += 1;
+    if (arg0 != 0) {
+        q = fn_8015AAA0(((n + 0x1F) / 32) - 1);
+        arg0[0] = *(void **)(q + 0xC);
+        *(void **)(q + 0xC) = arg0;
+        *(s32 *)(q + 8) += 1;
+    }
 }
 
 extern s32 lbl_801FFFA8;
@@ -4129,5 +4132,3 @@ void fn_80177E5C(s32 arg0, s32 arg1, s32 arg2) {
     M2C_UNK fn_80177E80(s32);
     fn_80177E80(arg2);
 }
-
-extern void (*lbl_801A8598[4])(s32, s32, s32, s32);
