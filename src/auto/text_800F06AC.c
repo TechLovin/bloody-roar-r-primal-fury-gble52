@@ -33,6 +33,10 @@ void EXI2_EnableInterrupts(void) {
 
 }
 
+s32 EXI2_Poll(void) {
+    return 0;
+}
+
 void EXI2_Reserve(void) {
 
 }
