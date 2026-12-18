@@ -860,15 +860,15 @@ extern u32 *fn_8006CC18(void *, s32 **, u32 *);
 extern u32 *fn_8006CDC0(void *, s32 **, s32 **, u32 *);
 extern s32 fn_8001A3C4(s32, s32);
 u32 *fn_80075C84(void *arg0, u8 *arg1, u32 *arg2) {
-    u32 *fn_8006CC18(void *, s32 **, u32 *);
-    u32 *fn_8006CDC0(void *, s32 **, s32 **, u32 *);
+    u32 *fn_8006CC18(void *, u8 *, s32 **, u32 *);
+    u32 *fn_8006CDC0(void *, u8 *, s32 **, s32 **, u32 *);
     s32 fn_8001A3C4(u32 *, s32);
     s32 *sp18;
     s32 *sp14;
     s32 r;
     switch ((*arg2 >> 16) & 0xFF) {
     case 0:
-        arg2 = fn_8006CC18(arg1, &sp18, arg2);
+        arg2 = fn_8006CC18(arg0, arg1, &sp18, arg2);
         r = fn_8001A3C4(arg2, *sp18 | 8);
         *(s32 *)(arg1 + 0x4C) = r;
         *(s32 *)(arg1 + 0x54) = r;
@@ -883,7 +883,7 @@ u32 *fn_80075C84(void *arg0, u8 *arg1, u32 *arg2) {
         arg2++;
         break;
     case 1:
-        arg2 = fn_8006CDC0(arg1, &sp18, &sp14, arg2);
+        arg2 = fn_8006CDC0(arg0, arg1, &sp18, &sp14, arg2);
         r = fn_8001A3C4((u32 *)*sp18, *sp14 | 8);
         *(s32 *)(arg1 + 0x4C) = r;
         *(s32 *)(arg1 + 0x54) = r;
