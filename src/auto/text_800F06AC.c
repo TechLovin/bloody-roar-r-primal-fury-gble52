@@ -227,9 +227,9 @@ void fn_800FB98C(void) {
     fn_800FB6F4();
 }
 
-void __OSUnlockSram(void) {
-    extern void fn_800FBD10(s32);
-    fn_800FBD10(0);
+void __OSUnlockSram(s32 commit) {
+    extern void fn_800FBD10(s32, s32);
+    fn_800FBD10(commit, 0);
 }
 
 void fn_800FC03C(void) {
@@ -240,6 +240,30 @@ void fn_800FC03C(void) {
 s32 __OSSyncSram(void) {
     extern char Scb_801CFE00[];
     return *(s32 *)(Scb_801CFE00 + 0x4C);
+}
+
+s32 fn_800FC194(void) {
+    extern char Scb_801CFE00[];
+    extern s32 OSDisableInterrupts(void);
+    extern void OSRestoreInterrupts(s32);
+    extern void fn_800FBD10(s32, s32);
+    char *sram = Scb_801CFE00;
+    s32 enabled = OSDisableInterrupts();
+    s32 locked;
+    if (*(s32 *)(sram + 0x48) != 0) {
+        OSRestoreInterrupts(enabled);
+        sram = 0;
+    } else {
+        *(s32 *)(sram + 0x44) = enabled;
+        *(s32 *)(sram + 0x48) = 1;
+    }
+    if (*(u8 *)(sram + 0x13) & 4) {
+        locked = 1;
+    } else {
+        locked = 0;
+    }
+    fn_800FBD10(0, 0);
+    return locked;
 }
 
 void OSInitThreadQueue(void *arg0) {
