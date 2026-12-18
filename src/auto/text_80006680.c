@@ -11851,6 +11851,14 @@ void fn_800C6BA4(void) {
     fn_800C6BC4();
 }
 
+void fn_800C6BC4(void) {
+    void *fn_801623A4(s32, s32, s32);
+    void fn_801628D4(void *, void *, s32, s32);
+    void fn_800C6C04();
+    void *a = fn_801623A4(0xE, 0xD, 0);
+    fn_801628D4(a, fn_800C6C04, 0xB, 0);
+}
+
 void fn_800C6E5C(void) {
     M2C_UNK fn_800C6E84();
     M2C_UNK fn_800C8A90();
