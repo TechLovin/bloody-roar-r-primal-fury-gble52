@@ -42,6 +42,11 @@ void fn_8000C85C(s32 arg0, s32 arg1) {
     lbl_801FF4B8 = arg1;
 }
 
+void fn_8000C868(void) {
+    extern s32 lbl_801FF4BC;
+    lbl_801FF4BC = 0;
+}
+
 void fn_8000FE38(void) {
 
 }
