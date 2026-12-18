@@ -3425,6 +3425,7 @@ void fn_80104238(s32 arg0, s32 arg1, u32 arg2, s32 arg3) {
     extern s32 lbl_801D0C48[];
     extern s32 lbl_801FFA88;
     extern s32 lbl_801FFAA4;
+    s32 *p = lbl_801D0C48;
     u32 base = arg2 & 0xFFFF8000;
     s32 addr;
     if (base == 0) {
@@ -3432,15 +3433,15 @@ void fn_80104238(s32 arg0, s32 arg1, u32 arg2, s32 arg3) {
     } else {
         addr = base + lbl_801FFA88;
     }
-    lbl_801D0C48[0] = 2;
-    lbl_801D0C48[3] = addr;
-    lbl_801D0C48[4] = arg3;
-    lbl_801D0C48[5] = 1;
-    lbl_801D0C48[6] = arg0;
-    lbl_801D0C48[7] = arg1;
-    lbl_801D0C48[8] = arg2;
-    lbl_801D0C48[9] = arg3;
-    lbl_801D0C48[10] = -1;
+    p[0] = 2;
+    p[3] = addr;
+    p[4] = arg3;
+    p[5] = 1;
+    p[6] = arg0;
+    p[7] = arg1;
+    p[8] = arg2;
+    p[9] = arg3;
+    p[10] = -1;
     lbl_801FFAA4 = 0;
     fn_80104550(addr, arg3);
 }
@@ -4743,6 +4744,27 @@ void fn_801139C0(s32 arg0) {
     lbl_801FEFA8 = arg0;
 }
 
+void fn_801139C8(u8 *arg0) {
+    Slot801D1120 *p;
+    u8 i;
+    u8 j;
+    memset(arg0, 0, 0x10);
+    p = lbl_801D1120;
+    for (i = 0; i < 0x10; i++, p++) {
+        if (p->unk2 != 0) {
+            for (j = 0; j < p->unk1; j++) {
+                s32 idx = j + p->unk0;
+                if (idx < 0x10) {
+                    arg0[idx] = i + 1;
+                } else {
+                    lbl_801FFC08 = 0xD;
+                }
+            }
+        }
+    }
+    arg0[0] = 0xFF;
+}
+
 void fn_80113FA0(void) {
     M2C_UNK fn_80113D18();
     fn_80113D18();
@@ -5578,19 +5600,19 @@ void fn_8011D5F8(u32 arg0, u32 arg1) {
 
 void fn_8011D64C(u32 arg0, u32 arg1) {
     u32 v = ((arg1 & 0xFF) & ~2) | ((arg0 & 0xFF) << 1);
-    *(u8 *)0xCC008000 = 0x61;
-    *(u32 *)0xCC008000 = (v & 0xFFFFFF) | 0x44000000;
+    GXWGFifo.u8 = 0x61;
+    GXWGFifo.u32 = (v & 0xFFFFFF) | 0x44000000;
     *(u16 *)((u8 *)gx + 2) = 0;
 }
 
 void fn_8011D684(u32 arg0, u32 arg1) {
     u32 *p = (u32 *)((u8 *)gx + 0x7C);
-    *p = (*p & ~0x700000) | ((arg1 & 0xFF) << 22);
-    *(u8 *)0xCC008000 = 0x61;
-    *(u32 *)0xCC008000 = *(u32 *)((u8 *)gx + 0x7C);
+    *p = (*p & ~0x400000) | ((arg1 & 0xFF) << 22);
+    GXWGFifo.u8 = 0x61;
+    GXWGFifo.u32 = *(u32 *)((u8 *)gx + 0x7C);
     __GXFlushTextureState();
-    *(u8 *)0xCC008000 = 0x61;
-    *(u32 *)0xCC008000 = (arg0 & 0xFF) | 0x68000000;
+    GXWGFifo.u8 = 0x61;
+    GXWGFifo.u32 = (arg0 & 0xFF) | 0x68000000;
     __GXFlushTextureState();
 }
 
