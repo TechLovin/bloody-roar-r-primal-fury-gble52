@@ -61,8 +61,8 @@ f32 fabsf(f32);
 #define __HI(x) *(s32 *)&x
 #define __LO(x) *(1 + (s32 *)&x)
 f32 fn_800F0134(f32);
-#define FN_RET void
-void fn_800F0114(f32);
+#define FN_RET f32
+f32 fn_800F0114(f32);
 
 static inline s32 __init_check(void) {
     s32 r = 0;
