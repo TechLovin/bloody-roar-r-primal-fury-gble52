@@ -156,6 +156,8 @@ typedef struct SIStateX {
 extern SIStateX Packet_801D0900;
 extern u8 lbl_801D0980[];
 extern u32 Type_801A07F4[];
+extern char lbl_801D0ED8[];
+void fn_800F7034(void *);
 s32 OSDisableInterrupts(void);
 void OSRestoreInterrupts(s32);
 typedef struct SramView { char pad[8]; u16 a[1]; } SramView;
