@@ -336,6 +336,7 @@ s32 fn_800F3A08(void) {
 }
 
 s32 fn_800F3B8C(void *, void *, u32 *, s32, s32);
+#pragma dont_inline on
 s32 fn_800F3CF0(void) {
     s32 fn_800F3B8C(u32 *, M2C_UNK, M2C_UNK);
     u32 sp8;
@@ -433,8 +434,9 @@ s32 fn_800F4340(u8 *arg0) {
 
 extern u32 gTRKState[];
 void fn_800F1378(void *);
+s32 fn_800F3CF0();
 void TRKPostInterruptEvent(void) {
-    u8 evt[4];
+    u8 evt[12];
     s32 sp8;
     s32 type;
 
@@ -445,7 +447,7 @@ void TRKPostInterruptEvent(void) {
     switch ((u16)gTRKCPUState[0x2f8 / 4]) {
     case 0x700:
     case 0xd00:
-        ((s32 (*)(s32 *, u32))fn_800F3CF0)(&sp8, gTRKCPUState[0x80 / 4]);
+        fn_800F3CF0(&sp8, gTRKCPUState[0x80 / 4]);
         if (sp8 == 0x0fe00000) {
             type = 5;
         } else {
