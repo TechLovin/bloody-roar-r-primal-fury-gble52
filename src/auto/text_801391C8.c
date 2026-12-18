@@ -213,6 +213,11 @@ void fn_8013D77C(void) {
     fn_8013D9F8(v);
 }
 
+void fn_8013D7A8(void) {
+    fn_8011CDC0((u8)lbl_801FFEA0);
+    lbl_801FFEA0 = 0;
+}
+
 void fn_8011C3BC(s32, s32);
 void fn_8011C560(s32, s32, s32, s32, s32);
 void fn_8011C5E0(s32, s32, s32, s32, s32);
