@@ -905,6 +905,21 @@ s32 fn_8014075C(void) {
     return lbl_801FFEE8;
 }
 
+s32 fn_80141E6C(u32 arg0) {
+    switch (arg0) {
+    case 0: return 1;
+    case 1: return 2;
+    case 2: return 4;
+    case 3: return 8;
+    case 4: return 0x10;
+    case 5: return 0x20;
+    case 6: return 0x40;
+    case 7: return 0x80;
+    case 8: return 0x100;
+    default: return 0;
+    }
+}
+
 void fn_80141EDC(void *arg0) {
     M2C_UNK fn_801417DC(void *);
     s32 var_r0;
