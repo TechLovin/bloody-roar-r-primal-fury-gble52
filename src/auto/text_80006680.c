@@ -3644,15 +3644,15 @@ f32 fn_80016924(AnimObj *obj, s32 idx) {
 void fn_80016B90(u32 *p) {
     u32 flags;
     u32 i;
-    fn_80008924(lbl_801FD9D4);
+    fn_80008924(&lbl_801FD9D4[0]);
     flags = *p;
     for (i = 0; i < 32; i++) {
         if (flags & 1) {
-            fn_80008924(lbl_801FD9DC, lbl_8017C3EC[i]);
+            fn_80008924(&lbl_801FD9DC[0], lbl_8017C3EC[i]);
         }
         flags >>= 1;
     }
-    fn_80008924(lbl_801FD92C);
+    fn_80008924(&lbl_801FD92C[0]);
 }
 
 void fn_80017154(F7Set *a, F7Src *b) {
@@ -3754,6 +3754,17 @@ s32 fn_8001A544(u32 fmt, s32 w, s32 h) {
         return (((w + 3) & ~3) * ((h + 3) & ~3)) << 2;
     default:
         return 0;
+    }
+}
+
+void fn_8001AD14(u8 *arg0) {
+    s32 i;
+    if (arg0 != NULL) {
+        for (i = 0; i < 2; i++) {
+            if (*(u32 *)(arg0 + 0x110 + i * 4) != 0) {
+                fn_80157D6C(*(u32 *)(arg0 + 0x110 + i * 4));
+            }
+        }
     }
 }
 
@@ -4540,9 +4551,12 @@ void fn_80024684(s32 arg0) {
 void fn_800247D8(s32 arg0);
 void fn_80024750(s32 unused) {
     s32 *g = (s32 *)&lbl_801AAFF8;
-    switch (g[3]) {
-    case 0: fn_800247D8(0); break;
-    case 7: fn_800247D8(2); break;
+    if (g[3] == 7) {
+        fn_800247D8(2);
+    } else if (g[3] < 7) {
+        if (g[3] >= 0) {
+            fn_800247D8(0);
+        }
     }
     *(s32 *)(lbl_801A8D78 + 0x4C) = -1;
     *(s32 *)(lbl_801A8D78 + 0x44) = 3;
@@ -7559,17 +7573,20 @@ void fn_800A8278(s16 arg0, s16 arg1) {
     extern SndBuf711 *lbl_801FF710;
     u8 *q;
     u32 a, b;
+    u8 a0, b0;
     if (*(u32 *)(lbl_801A8D78 + 0x3C) == 0 && lbl_801FF710 != NULL) {
         if (lbl_801FF710->cur != NULL) {
             *lbl_801FF710->cur++ = 0x9A;
             a = arg0;
             b = arg1;
+            a0 = a;
+            b0 = b;
             q = lbl_801FF710->cur;
-            q[1] = a;
+            q[1] = a0;
             q[0] = a >> 8;
             lbl_801FF710->cur = q + 2;
             q = lbl_801FF710->cur;
-            q[1] = b;
+            q[1] = b0;
             q[0] = b >> 8;
             lbl_801FF710->cur = q + 2;
             lbl_801FF710->cur += 0x14;
