@@ -1316,8 +1316,9 @@ void fn_80145DA4(void *arg0) {
 }
 
 void fn_80146638(void *arg0, s32 arg1, s32 arg2, f32 farg0) {
-    for (; arg0 != NULL; arg0 = *(void **)arg0) {
-        fn_80145F9C(arg0, arg1, arg2, farg0);
+    void *p;
+    for (p = arg0; p != NULL; p = *(void **)p) {
+        fn_80145F9C(p, arg1, arg2, farg0);
     }
 }
 
