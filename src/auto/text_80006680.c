@@ -2455,13 +2455,11 @@ void fn_8001C0F0(void *arg0) {
     *(f32 *)((char *)arg0 + 0x118) = z;
 }
 
-void fn_8001C104(void *arg0, s32 arg1, f32 farg0, f32 farg1) {
-    f32 t;
-    if (!(*(s32 *)((char *)arg0 + 0x124) & 0x10)) {
-        *(f32 *)((char *)arg0 + 0x110) = farg0;
-        *(f32 *)((char *)arg0 + 0x114) = farg1;
-        t = (f32)arg1 / lbl_80200384;
-        *(f32 *)((char *)arg0 + 0x118) = (*(f32 *)((char *)arg0 + 0x114) - *(f32 *)((char *)arg0 + 0x110)) / t;
+void fn_8001C104(Obj8001C104 *o, s32 arg1, f32 farg0, f32 farg1) {
+    if (!(o->flags & 0x10)) {
+        o->a = farg0;
+        o->b = farg1;
+        o->c = (o->b - o->a) / ((f32)arg1 / lbl_80200384);
     }
 }
 
@@ -2645,7 +2643,7 @@ void fn_80021F70(s32 *a, s32 b) {
     case 8:
     case 9:
     case 13:
-        break;
+        return;
     case 2:
     case 3:
     case 5:
