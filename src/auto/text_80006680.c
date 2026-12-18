@@ -1928,31 +1928,29 @@ void fn_80054064(char *a) {
 }
 
 s32 fn_80054C10(void *arg0, s32 idx) {
-    char *p = (char *)lbl_80178B48;
+    s32 *p = lbl_80178B48;
     switch (lbl_801AAFF8.f10) {
     case 0:
         if (*(u32 *)((char *)arg0 + 0x148) & 1) {
-            return *(s32 *)(p + idx * 4 + 0xe0);
+            return (p + 0x38)[idx];
         }
-        return *(s32 *)(p + idx * 4 + 0xcc);
+        return (p + 0x33)[idx];
     case 1:
-        return *(s32 *)(p + idx * 4 + 0xe0);
+        return (p + 0x38)[idx];
     case 2:
-        return *(s32 *)(p + idx * 4 + 0xf4);
+        return (p + 0x3d)[idx];
     case 3:
-        return *(s32 *)(p + idx * 4 + 0x108);
+        return (p + 0x42)[idx];
     case 4:
-        return *(s32 *)(p + idx * 4 + 0x11c);
+        return (p + 0x47)[idx];
     case 5:
-        return *(s32 *)(p + idx * 4 + 0x130);
+        return (p + 0x4c)[idx];
     case 6: return 0;
     case 7: return 0;
     case 8: return 0;
     case 9: return 0;
     case 10: return 0;
     case 11: return 0;
-    case 12: return 0;
-    case 13: return 0;
     default:
         return 0;
     }
