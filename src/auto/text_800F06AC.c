@@ -4759,12 +4759,12 @@ void fn_801139C8(u8 *arg0) {
     u8 i;
     u8 j;
     memset(arg0, 0, 0x10);
-    for (i = 0, p = lbl_801D1120; i < 0x10; p++, i++) {
+    p = lbl_801D1120;
+    for (i = 0; i < 0x10; i++, p++) {
         if (p->unk2 != 0) {
             for (j = 0; j < p->unk1; j++) {
-                s32 idx = p->unk0 + j;
-                if (idx < 0x10) {
-                    arg0[idx] = i + 1;
+                if (j + p->unk0 < 0x10) {
+                    arg0[j + p->unk0] = i + 1;
                 } else {
                     lbl_801FFC08 = 0xD;
                 }
@@ -5627,6 +5627,21 @@ void fn_8011D684(u8 arg0, u8 arg1) {
 
 void fn_8011D704(void) {
 
+}
+
+void fn_8011D8A4(u32 arg0, u32 arg1) {
+    extern void *gx;
+    extern void fn_801195DC();
+    extern void fn_80119744();
+    if (*(u32 *)((u8 *)gx + 0x4F4) != 0) {
+        fn_801195DC();
+    }
+    if (*(u32 *)gx == 0) {
+        fn_80119744();
+    }
+    *(u8 *)0xCC008000 = 0x40;
+    *(u32 *)0xCC008000 = arg0;
+    *(u32 *)0xCC008000 = arg1;
 }
 
 void fn_8011DA88(f32 *arg0, s32 arg1) {
