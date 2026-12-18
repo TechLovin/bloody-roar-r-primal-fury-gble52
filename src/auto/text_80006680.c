@@ -102,6 +102,14 @@ void fn_8000C868(void) {
     lbl_801FF4BC = 0;
 }
 
+s32 fn_8000E53C(void) {
+    u32 fn_8000E46C();
+    if (fn_8000E46C() == 0U) {
+        return 1;
+    }
+    return 0;
+}
+
 void fn_8000EA2C(void) {
     M2C_UNK fn_801505FC(M2C_UNK);
     fn_801505FC(0);
