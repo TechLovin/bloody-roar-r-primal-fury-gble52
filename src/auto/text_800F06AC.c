@@ -2475,6 +2475,7 @@ void fn_800FC214(s32 arg0) {
     u32 flag = (arg0 << 2) & 4;
     s32 enabled = OSDisableInterrupts();
     s32 *lock = &sram[0x12];
+    u8 v;
     if (*lock != 0) {
         OSRestoreInterrupts(enabled);
         sram = 0;
@@ -2482,11 +2483,12 @@ void fn_800FC214(s32 arg0) {
         sram[0x11] = enabled;
         *lock = 1;
     }
-    if (flag == (*((u8 *)sram + 0x13) & 4)) {
+    v = *((u8 *)sram + 0x13);
+    if (flag == (v & 4)) {
         fn_800FBD10(0, 0);
         return;
     }
-    *((u8 *)sram + 0x13) &= ~4;
+    *((u8 *)sram + 0x13) = v & ~4;
     *((u8 *)sram + 0x13) |= flag;
     fn_800FBD10(1, 0);
 }
@@ -5226,7 +5228,9 @@ void fn_80117E34(void *arg0, s32 arg1, s32 arg2) {
     M2C_FIELD(arg0, s32 *, 0x10) = arg2;
 }
 
-void fn_801180C8(s32 arg0, void *arg1) {
+void fn_801180C8(arg0)
+s32 arg0;
+{
     M2C_UNK fn_801180E8();
     fn_801180E8();
 }
