@@ -1489,6 +1489,7 @@ s32 fn_800F57D0(void) {
 }
 
 #pragma scheduling off
+#pragma peephole off
 void fn_800F5800(void) {
     ((void (*)(void *))gDBCommTable[2])(gDBCommTable);
 }
@@ -1783,7 +1784,7 @@ void __OSModuleInit(void) {
 void OSInitThreadQueue(void *arg0);
 void fn_800FA72C(s32 *arg0, s32 arg1, s32 arg2) {
     OSInitThreadQueue(arg0);
-    OSInitThreadQueue(arg0 + 2);
+    OSInitThreadQueue(&arg0[2]);
     arg0[4] = arg1;
     arg0[5] = arg2;
     arg0[6] = 0;
@@ -2892,8 +2893,9 @@ s32 fn_8010B7D0(void) {
 }
 
 void fn_8010B7E8(u32 arg0) {
-    DSPREG(0) = arg0 >> 16;
-    DSPREG(2) = arg0;
+    u16 hi = arg0 >> 16;
+    *(volatile u16 *)0xCC005000 = hi;
+    *(volatile u16 *)0xCC005002 = arg0;
 }
 
 void fn_8010B7FC(void) {
