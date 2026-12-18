@@ -1862,19 +1862,25 @@ u32 OSSetErrorHandler(u32 error, u32 handler) {
 
 u16 fn_800F919C(void) {
     extern u16 lbl_801FEF38;
-    if (lbl_801FEF38 > 1) {
-        s32 v = *(s32 *)0x800000CC;
-        if (v == 0) {
-            if (*(u16 *)0xCC00206E & 2) {
-                lbl_801FEF38 = 1;
-            } else {
-                lbl_801FEF38 = 0;
+    s32 temp_r0;
+    u16 var_r0;
+
+    if ((u16) lbl_801FEF38 > 1U) {
+        temp_r0 = *(s32 *)0x800000CC;
+        if (temp_r0 != 0) {
+            if (temp_r0 >= 0) {
+
             }
-        } else if (v < 0) {
             lbl_801FEF38 = 0;
         } else {
-            lbl_801FEF38 = 0;
+            if (*(u16 *)0xCC00206E & 2) {
+                var_r0 = 1;
+            } else {
+                var_r0 = 0;
+            }
+            lbl_801FEF38 = var_r0;
         }
+        return lbl_801FEF38;
     }
     return lbl_801FEF38;
 }
@@ -4159,25 +4165,26 @@ void fn_8011992C(u32 arg0) {
 }
 
 void fn_80119970(void) {
+    u8 *g = gx;
     *(u8 *)0xCC008000 = 0x61;
-    *(u32 *)0xCC008000 = *(u32 *)((u8 *)gx + 0x204);
-    *(u16 *)((u8 *)gx + 2) = 0;
+    *(u32 *)0xCC008000 = *(u32 *)(g + 0x204);
+    *(u16 *)(g + 2) = 0;
 }
 
-void fn_80119994(u16 arg0, u32 arg1, u16 arg2, u16 arg3) {
+void fn_80119994(u16 arg0, u16 arg1, u16 arg2, u16 arg3) {
     u32 *p;
     *(u32 *)((u8 *)gx + 0x1E0) = 0;
     p = (u32 *)((u8 *)gx + 0x1E0);
     *p = (*p & 0xFFFFFC00) | arg0;
     p = (u32 *)((u8 *)gx + 0x1E0);
-    *p = (*p & 0xFFF003FF) | ((arg1 << 10) & 0x03FFFC00);
+    *p = (*p & 0xFFF003FF) | (arg1 << 10);
     p = (u32 *)((u8 *)gx + 0x1E0);
     *p = (*p & 0xFFFFFF) | 0x49000000;
     *(u32 *)((u8 *)gx + 0x1E4) = 0;
     p = (u32 *)((u8 *)gx + 0x1E4);
-    *p = (*p & 0xFFFFFC00) | (u16)(arg2 - 1);
+    *p = (*p & 0xFFFFFC00) | (arg2 - 1);
     p = (u32 *)((u8 *)gx + 0x1E4);
-    *p = (*p & 0xFFF003FF) | ((u16)(arg3 - 1) << 10);
+    *p = (*p & 0xFFF003FF) | ((arg3 - 1) << 10);
     p = (u32 *)((u8 *)gx + 0x1E4);
     *p = (*p & 0xFFFFFF) | 0x4A000000;
 }
@@ -4348,6 +4355,32 @@ void fn_8011B864(s32 a, s32 b) {
     *(u8 *)0xCC008000 = 0x61;
     *(u32 *)0xCC008000 = p[0xD8 / 4];
     *(u16 *)((u8 *)gx + 2) = 0;
+}
+
+extern void fn_8011BCEC();
+void fn_8011C2CC(void) {
+    u8 *g = gx;
+    u32 mask = 0;
+    s32 i;
+    u32 n = (*(u32 *)(g + 0x204) >> 16) & 7;
+    for (i = 0; i < n; i++) {
+        u32 r5;
+        u32 v = *(u32 *)(g + 0x120);
+        switch (i) {
+        case 0: r5 = v & 7; break;
+        case 1: r5 = (v >> 6) & 7; break;
+        case 2: r5 = (v >> 12) & 7; break;
+        case 3: r5 = (v >> 18) & 7; break;
+        }
+        mask |= 1 << r5;
+    }
+    {
+        u32 t = *(u32 *)(g + 0x124);
+        if ((t & 0xFF) != mask) {
+            *(u32 *)(g + 0x124) = (t & ~0xFF) | mask;
+            __GXFlushTextureState();
+        }
+    }
 }
 
 void fn_8011D704(void) {
