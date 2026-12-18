@@ -4277,6 +4277,23 @@ u32 fn_80014DE4(s32 *arg0, s32 arg1) {
     return ((u32 *)arg0[2])[arg1 - a];
 }
 
+s32 fn_80014E2C(Obj14 *arg0, s32 arg1, s32 arg2) {
+    s16 a;
+    s16 *p = (s16 *)arg1;
+    if (p == 0) {
+        return 0;
+    }
+    *(s32 *)((u8 *)arg0 + 0x1c) = 0;
+    a = p[2];
+    if (arg2 < a || arg2 >= a + p[3]) {
+        return 0;
+    }
+    if (((u32 *)*(u32 *)(p + 4))[arg2 - a] == 0) {
+        return 0;
+    }
+    return 1;
+}
+
 void fn_800160D0(void) {
 
 }
@@ -6945,6 +6962,32 @@ void fn_8004B188(s16 *arg0) {
     }
 }
 
+void fn_8004B244(s16 *arg0) {
+    s16 *t = lbl_801AA188;
+    switch (arg0[0x36 / 2]) {
+    case 0:
+        t[0x14 / 2] = arg0[0x38 / 2];
+        t[0x24 / 2] = arg0[0x3A / 2];
+        t[0x1C / 2] = arg0[0x3C / 2];
+        break;
+    case 1:
+        t[0x16 / 2] = arg0[0x38 / 2];
+        t[0x26 / 2] = arg0[0x3A / 2];
+        t[0x1E / 2] = arg0[0x3C / 2];
+        break;
+    case 2:
+        t[0x18 / 2] = arg0[0x38 / 2];
+        t[0x28 / 2] = arg0[0x3A / 2];
+        t[0x20 / 2] = arg0[0x3C / 2];
+        break;
+    case 3:
+        t[0x1A / 2] = arg0[0x38 / 2];
+        t[0x2A / 2] = arg0[0x3A / 2];
+        t[0x22 / 2] = arg0[0x3C / 2];
+        break;
+    }
+}
+
 s32 fn_8004C2D8(void) {
     extern void *fn_80007870(void *, s32);
     extern void fn_8004C328(void);
@@ -8436,9 +8479,8 @@ void fn_80091314(s32 arg0) {
     extern char lbl_801AD3B0[];
     extern u32 lbl_801FF65C;
     extern s32 lbl_801FF678;
-    u32 prev;
     if (lbl_801FF65C != 3) {
-        prev = lbl_801FF65C;
+        u32 prev = lbl_801FF65C;
         lbl_801FF678 = arg0;
         lbl_801FF65C = 3;
         if (prev == 1) {
