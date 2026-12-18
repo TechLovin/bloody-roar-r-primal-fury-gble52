@@ -488,8 +488,8 @@ void fn_800077F8(arg0, arg1)
 Blk **arg0;
 Blk *arg1;
 {
+    Blk *p = arg1[-2].a;
     Blk *blk = arg1 - 2;
-    Blk *p = blk->a;
     Blk *next = blk->b;
     blk->c = 0;
     *arg0 = blk;
@@ -514,8 +514,8 @@ s32 arg1;
     Blk *start = *arg0;
     Blk *b = start;
     u32 want = (arg1 + 0x1F) & ~0x1F;
-    int ret = 0;
-    do {
+    int ret;
+    for (;;) {
         if (b->c == 0) {
             u32 avail = b->size - 0x20;
             if (avail >= want) {
@@ -537,7 +537,11 @@ s32 arg1;
             }
         }
         b = b->a;
-    } while (b != start);
+        if (b == start) {
+            ret = 0;
+            break;
+        }
+    }
     return ret;
 }
 
@@ -1033,18 +1037,18 @@ void fn_8000EBA0(void) {
     fn_800A7B30(0x80);
 }
 
-extern void fn_8000EEAC(u32 *);
-extern s32 fn_8000F288(void *, s32);
 s32 fn_8000EDFC(u32 arg0, u32 arg1) {
+    PNode *next;
     PNode *n;
     s32 i = 0;
+    u32 *it;
     if (lbl_801AA428.unk8 == NULL) {
         return 0;
     }
     n = lbl_801AA428.unk14;
     while ((u32)n->item != 1) {
-        u32 *it = n->item;
-        PNode *next = n->next;
+        it = n->item;
+        next = n->next;
         if ((arg0 == 0 || (*it & arg0)) && !(*it & arg1)) {
             fn_8000EEAC(it);
             i++;
@@ -2064,9 +2068,9 @@ void fn_800564D4(void) {
 
 void fn_80056504(void *arg0) {
     s32 h2;
+    s32 h;
     s32 i;
     s32 r;
-    s32 h;
     if (arg0 != 0) {
         for (i = 0;; i++) {
             r = fn_8001345C(arg0, i, 0);
@@ -3493,6 +3497,43 @@ void fn_800C9700(void) {
         fn_800085D0();
         lbl_801FF828 = 0;
     }
+}
+
+s32 fn_800C9734(Obj90 *arg0) {
+    extern void **lbl_801FF838;
+    void **head = (void **)*lbl_801FF838;
+    PoolEnt *e;
+    if (head == NULL) {
+        e = NULL;
+    } else {
+        e = (PoolEnt *)(head + 1);
+        *lbl_801FF838 = *head;
+    }
+    if (e != NULL) {
+        u8 *t;
+        arg0->m90 = e;
+        t = arg0->m20;
+        t[0] = 0xE1;
+        t[1] = 2;
+        e->a = arg0->m2A;
+        e->p = (f32 *)(arg0->m88->m10 + 0x44);
+        e->x = e->p[3];
+        e->y = e->p[7];
+        e->z = e->p[11];
+    }
+    return 0;
+}
+
+s32 fn_800C97B4(Obj90 *arg0) {
+    extern void **lbl_801FF838;
+    void *ent = arg0->m90;
+    if (ent != NULL) {
+        void **p = (void **)((u8 *)ent - 4);
+        *p = *lbl_801FF838;
+        *lbl_801FF838 = p;
+        arg0->m90 = NULL;
+    }
+    return 0;
 }
 
 s32 fn_800C97E4(BndC *a, u8 idx, f32 val) {
