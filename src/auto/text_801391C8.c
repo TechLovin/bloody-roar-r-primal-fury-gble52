@@ -912,6 +912,19 @@ void fn_8014179C(void *arg0) {
     }
 }
 
+void *fn_80141D4C(u32 arg0) {
+    extern LNode141D4C *lbl_801FFEE4;
+    LNode141D4C *n = lbl_801FFEE4;
+    u32 m = arg0 & 3;
+    while (n != 0) {
+        if (m == (n->data->flags & 3)) {
+            return n->data;
+        }
+        n = n->next;
+    }
+    return 0;
+}
+
 s32 fn_80141D80(s32 arg0) {
     s32 r;
     switch (arg0) {
