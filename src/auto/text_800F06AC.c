@@ -4313,7 +4313,6 @@ void fn_8010580C(void) {
     extern void __OSUnmaskInterrupts(u32);
     char *s = (char *)lbl_801A1018;
     s32 t;
-    u32 *p;
     if (lbl_801FFB08 == 0) {
         OSInitAlarm();
         lbl_801FFB08 = 1;
@@ -4325,10 +4324,9 @@ void fn_8010580C(void) {
         __OSSetInterruptHandler(0x15, fn_80103D40);
         __OSUnmaskInterrupts(0x400);
         OSInitThreadQueue(&lbl_801FFAC0);
-        *(u32 *)0xCC006000 = 0x2A;
-        *(u32 *)0xCC006004 = 0;
-        p = (u32 *)(lbl_801FFAD0 + 0x20);
-        t = *p;
+        ((u32 *)0xCC006000)[0] = 0x2A;
+        ((u32 *)0xCC006000)[1] = 0;
+        t = *(u32 *)(lbl_801FFAD0 + 0x20);
         if ((u32)(t + 0x1AE00000) == 0x7C22) {
             OSReport(s);
             OSReport(s + 0x18);
@@ -4361,8 +4359,8 @@ void fn_8010595C(u32 arg0) {
     }
     if (arg0 & 1) {
         p = lbl_801FFAC8;
-        lbl_801FFAC8 = lbl_801D0DA0;
         lbl_801FFAFC = 0;
+        lbl_801FFAC8 = lbl_801D0DA0;
         *(s32 *)((char *)p + 0xC) = 0;
         if (*(void (**)(s32))((char *)p + 0x28) != NULL) {
             (*(void (**)(s32))((char *)p + 0x28))(0);
