@@ -1836,12 +1836,21 @@ u32 OSSetErrorHandler(u32 error, u32 handler) {
 
 u16 fn_800F919C(void) {
     extern u16 lbl_801FEF38;
+    s32 v;
     if (lbl_801FEF38 > 1) {
-        if (*(s32 *)0x800000CC == 0) {
-            lbl_801FEF38 = (*(u16 *)0xCC00206E & 2) ? 1 : 0;
+        v = *(s32 *)0x800000CC;
+        if (v == 0) {
+            if (*(u16 *)0xCC00206E & 2) {
+                lbl_801FEF38 = 1;
+            } else {
+                lbl_801FEF38 = 0;
+            }
+        } else if (v < 0) {
+            lbl_801FEF38 = 0;
         } else {
             lbl_801FEF38 = 0;
         }
+        return lbl_801FEF38;
     }
     return lbl_801FEF38;
 }
@@ -3954,9 +3963,21 @@ void fn_801180C8(void) {
     fn_801180E8();
 }
 
+void fn_80118210(void) {
+    u32 *p = (u32 *)((u8 *)gx + 8);
+    *p = (*p & ~1) | 1;
+    *(u16 *)((u8 *)__cpReg + 2) = *(u32 *)((u8 *)gx + 8);
+}
+
 void fn_80118238(void) {
     u32 *p = (u32 *)((u8 *)gx + 8);
     *p = *p & ~1;
+    *(u16 *)((u8 *)__cpReg + 2) = *(u32 *)((u8 *)gx + 8);
+}
+
+void fn_8011825C(u8 arg0) {
+    u32 *p = (u32 *)((u8 *)gx + 8);
+    *p = (*p & ~0x10) | ((arg0 != 0) << 4);
     *(u16 *)((u8 *)__cpReg + 2) = *(u32 *)((u8 *)gx + 8);
 }
 
