@@ -4207,6 +4207,17 @@ void fn_80014B04(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4) {
     }
 }
 
+u32 fn_80014DE4(s32 *arg0, s32 arg1);
+s32 fn_80014B68(s32 *arg0, s32 arg1) {
+    s32 i;
+    for (i = 0; i < arg0[0x38 / 4]; i++) {
+        if (fn_80014DE4(((s32 **)arg0[0x34 / 4])[i], arg1) != 0) {
+            return 1;
+        }
+    }
+    return 0;
+}
+
 void fn_800160D0(void) {
 
 }
