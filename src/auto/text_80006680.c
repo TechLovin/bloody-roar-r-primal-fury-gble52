@@ -514,6 +514,13 @@ void fn_8001B594(char *arg0, int arg1) {
     }
 }
 
+void fn_8001B5D8(char *arg0, int arg1) {
+    if (arg0 != 0) {
+        char *p = *(char **)(arg0 + 0x38) + arg1 * 0xB4;
+        fn_80149E88(*(void **)(p + 0xA8), fn_8001B4D4, 0);
+    }
+}
+
 void fn_8001C268(void *arg0, s32 arg1) {
     M2C_FIELD(arg0, s32 *, 0x28C) = (s32) (arg1 << 8);
 }
