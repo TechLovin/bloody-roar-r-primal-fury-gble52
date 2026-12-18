@@ -580,6 +580,15 @@ s32 fn_8003E648(void) {
     return 0;
 }
 
+s32 fn_8003FF88(s32 arg0) {
+    extern s32 lbl_801ABFF8;
+    if (arg0 < 0) {
+        return lbl_801ABFF8;
+    }
+    lbl_801ABFF8 = arg0;
+    return arg0;
+}
+
 s32 fn_8003FFA8(s32 arg0) {
     extern struct { s32 unk0; char pad[0x10]; s32 unk14; } lbl_801ABFF8;
     if (arg0 < 0) {
@@ -1303,6 +1312,12 @@ void fn_800C54CC(void *arg0, void *arg1, void *arg2, f32 farg0) {
     temp_f3 = lbl_80201318 - farg0;
     M2C_FIELD(arg0, f32 *, 0) = (f32) ((farg0 * M2C_FIELD(arg1, f32 *, 0)) + (temp_f3 * M2C_FIELD(arg2, f32 *, 0)));
     M2C_FIELD(arg0, f32 *, 4) = (f32) ((farg0 * M2C_FIELD(arg1, f32 *, 4)) + (temp_f3 * M2C_FIELD(arg2, f32 *, 4)));
+}
+
+void fn_800C6AF4(s32 arg0) {
+    extern char lbl_801A8760[];
+    void fn_800077F8(void *, s32);
+    fn_800077F8(lbl_801A8760, arg0);
 }
 
 void fn_800C6BA4(void) {
