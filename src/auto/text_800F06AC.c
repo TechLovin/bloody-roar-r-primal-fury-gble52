@@ -169,6 +169,16 @@ extern char lbl_801D0ED8[];
 void fn_800F7034(void *);
 s32 OSDisableInterrupts(void);
 void OSRestoreInterrupts(s32);
+typedef struct Fifo8011 {
+    u32 base;
+    u32 end;
+    u32 size;
+    u32 pad0c[2];
+    u32 rdPtr;
+    u32 wrPtr;
+    u32 cnt;
+    u8 saved[0x4F8];
+} Fifo8011;
 typedef struct QNode { struct QNode *next; struct QNode *prev; } QNode;
 extern QNode lbl_801D0DF8[4];
 typedef struct SramView { char pad[8]; u16 a[1]; } SramView;
@@ -3484,6 +3494,17 @@ s32 fn_80104550(u32 arg0, s32 arg1) {
     return 1;
 }
 
+s32 fn_801045E4(void *arg0) {
+    extern s32 lbl_801FFA60;
+    extern s32 lbl_801FFA68;
+    extern s32 lbl_801FFA7C;
+    lbl_801FFA68 = (s32)arg0;
+    lbl_801FFA7C = 1;
+    lbl_801FFA60 = 0;
+    *(u32 *)0xCC006004 = 2;
+    return 1;
+}
+
 s32 fn_80104610(u32 arg0, s32 arg1) {
     extern s32 lbl_801FFA60;
     extern s32 lbl_801FFA68;
@@ -3503,6 +3524,42 @@ s32 fn_80104610(u32 arg0, s32 arg1) {
     t = (*(u32 *)0x800000F8 >> 2) * 10;
     fn_800F6D70((s32 *)lbl_801D0CB0);
     fn_800F6FCC(lbl_801D0CB0, t, fn_801040B8);
+    return 1;
+}
+
+s32 fn_801046B4(void *arg0) {
+    extern s32 lbl_801FFA60;
+    extern s32 lbl_801FFA68;
+    extern u8 lbl_801D0CB0[];
+    extern void fn_800F6D70(s32 *, u32);
+    extern void fn_801040B8(void);
+    extern void fn_800F6FCC(void *, s32, s32, void *);
+    s32 t;
+    lbl_801FFA68 = (s32)arg0;
+    lbl_801FFA60 = 0;
+    *(u32 *)0xCC006008 = 0xE3000000;
+    *(u32 *)0xCC00601C = 1;
+    t = (*(u32 *)0x800000F8 >> 2) * 10;
+    fn_800F6D70((s32 *)lbl_801D0CB0, 0x80000000);
+    fn_800F6FCC(lbl_801D0CB0, 0, t, fn_801040B8);
+    return 1;
+}
+
+s32 fn_80104740(void *arg0) {
+    extern s32 lbl_801FFA60;
+    extern s32 lbl_801FFA68;
+    extern u8 lbl_801D0CB0[];
+    extern void fn_800F6D70(s32 *, u32);
+    extern void fn_801040B8(void);
+    extern void fn_800F6FCC(void *, s32, s32, void *);
+    s32 t;
+    lbl_801FFA68 = (s32)arg0;
+    lbl_801FFA60 = 0;
+    *(u32 *)0xCC006008 = 0xE0000000;
+    *(u32 *)0xCC00601C = 1;
+    t = (*(u32 *)0x800000F8 >> 2) * 10;
+    fn_800F6D70((s32 *)lbl_801D0CB0, 0x80000000);
+    fn_800F6FCC(lbl_801D0CB0, 0, t, fn_801040B8);
     return 1;
 }
 
@@ -4157,6 +4214,63 @@ void fn_80107D48(void) {
 
 s32 fn_80107D6C(void) {
     return 0x80000000;
+}
+
+s32 fn_80107D74(void) {
+    extern s32 lbl_801FFAE0;
+    extern s32 lbl_801FFAD8;
+    extern s32 *lbl_801FFAC8;
+    extern char lbl_801D0DA0[];
+    s32 en;
+    s32 res;
+    s32 state;
+    s32 *cur;
+    u32 reg;
+    volatile u32 *pi = (volatile u32 *)0xCC006000;
+
+    en = OSDisableInterrupts();
+    if (lbl_801FFAE0 != 0) {
+        state = -1;
+    } else if (lbl_801FFAD8 != 0) {
+        state = 8;
+    } else {
+        cur = lbl_801FFAC8;
+        if (cur == NULL) {
+            state = 0;
+        } else if ((char *)cur == lbl_801D0DA0) {
+            state = 0;
+        } else {
+            state = cur[3];
+        }
+    }
+    switch (state) {
+    case 1:
+    case 2:
+    case 9:
+    case 10:
+        res = 1;
+        break;
+    case -1:
+    case 3:
+    case 4:
+    case 5:
+    case 6:
+    case 7:
+    case 11:
+        res = 0;
+        break;
+    case 0:
+    case 8:
+        reg = pi[1];
+        if (((reg >> 2) & 1) || (reg & 1)) {
+            res = 0;
+        } else {
+            res = 1;
+        }
+        break;
+    }
+    OSRestoreInterrupts(en);
+    return res;
 }
 
 s32 fn_80107FAC(s32 idx, QNode *node) {
