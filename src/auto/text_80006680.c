@@ -3947,18 +3947,18 @@ extern u8 lbl_801AA6A0[];
 extern s16 lbl_801AA12C[];
 extern s16 lbl_801AA188[];
 void *memcpy(void *, const void *, unsigned long);
-void fn_80022688(u8 *base) {
+void fn_80022688(s16 *base) {
     s16 *p;
     int i, j;
-    *(s16 *)(base + 0x7D4) = 0;
-    *(s16 *)(base + 0x7D2) = 0;
-    *(s16 *)(base + 0x7D6) = -1;
-    p = (s16 *)(base + 0x508);
+    base[0x7D4 / 2] = 0;
+    base[0x7D2 / 2] = 0;
+    base[0x7D6 / 2] = -1;
+    p = base;
     for (i = 0; i < 4; i++) {
         for (j = 0; j < 16; j++) {
-            p[j * 5 + 0] = 0;
-            p[j * 5 + 1] = 0;
-            p[j * 5 + 2] = 0;
+            p[0x284 + j * 5 + 0] = 0;
+            p[0x284 + j * 5 + 1] = 0;
+            p[0x284 + j * 5 + 2] = 0;
         }
         p += 0x50;
     }
