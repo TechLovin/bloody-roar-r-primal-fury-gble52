@@ -400,6 +400,14 @@ f32 fn_80155AD8(void) {
     return lbl_80201D4C;
 }
 
+void fn_801562C0(void *arg0) {
+    M2C_UNK fn_801545D4(s32);
+    if (arg0 != NULL) {
+        fn_8013F5B0(M2C_FIELD(arg0, s32 *, 0x18), arg0, M2C_FIELD(M2C_FIELD(arg0, void **, 0), s32 *, 0x40));
+        fn_801545D4(M2C_FIELD(arg0, s32 *, 0x1C));
+    }
+}
+
 s32 fn_80157338(void *arg0) {
     if (arg0 != NULL) {
         return M2C_FIELD(arg0, s32 *, 8);
