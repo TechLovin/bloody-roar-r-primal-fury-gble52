@@ -5694,11 +5694,13 @@ void fn_800A5C18(void) {
 void fn_800A5D7C(u32 arg0) {
     extern s32 lbl_801AEEC0[];
     u32 i = arg0;
+    s32 *p;
     if (i > 7) {
         i = 7;
     }
-    lbl_801AEEC0[i + 11] = 0;
-    lbl_801AEEC0[i + 3] = 0;
+    p = lbl_801AEEC0 + i;
+    p[11] = 0;
+    p[3] = 0;
 }
 
 extern void *fn_800A5C1C(s32, s32);
