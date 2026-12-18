@@ -87,6 +87,10 @@ void fn_8002B078(void) {
 
 }
 
+s32 fn_8002EA94(void) {
+    return 0;
+}
+
 void fn_80034204(void) {
 
 }
