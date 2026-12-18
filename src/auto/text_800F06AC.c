@@ -403,6 +403,13 @@ s32 fn_800F1870(Buf800F *arg0, u8 *arg1, u32 arg2) {
     return ret;
 }
 
+typedef struct Buf800F2 {
+    u8 pad[8];
+    u32 size;
+    u32 pos;
+    u8 data[1];
+} Buf800F2;
+
 s32 fn_800F1914(u8 *arg0, void *arg1, u32 arg2) {
     s32 ret = 0;
     u32 rem;
