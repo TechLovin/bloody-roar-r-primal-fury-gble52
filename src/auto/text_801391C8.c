@@ -905,6 +905,25 @@ s32 fn_8014075C(void) {
     return lbl_801FFEE8;
 }
 
+s32 fn_80141D80(s32 arg0) {
+    s32 r;
+    switch (arg0) {
+    case 0x1: r = 0; break;
+    case 0x2: r = 1; break;
+    case 0x4: r = 2; break;
+    case 0x8: r = 3; break;
+    case 0x10: r = 4; break;
+    case 0x20: r = 5; break;
+    case 0x40: r = 6; break;
+    case 0x80: r = 7; break;
+    case 0x100: r = 8; break;
+    default:
+        fn_801615F4(&lbl_801FF0D0, 0x487, &lbl_801FF0D8);
+        break;
+    }
+    return r;
+}
+
 s32 fn_80141E6C(u32 arg0) {
     switch (arg0) {
     case 0: return 1;
