@@ -6677,6 +6677,7 @@ void fn_80040E70(s16 *arg0, s32 arg1);
 void fn_80040E70(s16 *arg0, s32 arg1) {
     s16 *p = arg0;
     s32 i;
+    s32 pad[2];
     for (i = 0; i < arg1 - 1; i++) {
         s32 r = i + (((s32)fn_80159278() >> 8) % (arg1 - i));
         s16 t = *p;
@@ -7009,24 +7010,41 @@ void fn_80048BA8(void *arg0) {
 s32 fn_8004ABA0(s32 arg0, u16 arg1) {
     extern char lbl_8017F584[];
     extern char lbl_8017F594[];
-    extern char lbl_801FE140[];
-    extern char lbl_801FE148[];
-    extern char lbl_801FE150[];
-    extern char lbl_801FE158[];
-    extern char lbl_801FE160[];
-    switch (arg1) {
-    case 0x100: fn_80008924(lbl_8017F584); break;
-    case 0x101: fn_80008924(lbl_8017F594); break;
-    case 0x102: fn_80008924(lbl_801FE140); break;
-    case 0x103: fn_80008924(lbl_801FE148); break;
-    case 0x104: fn_80008924(lbl_801FE150); break;
-    case 0x105: fn_80008924(lbl_801FE158); break;
-    case 0x106: fn_80008924(lbl_801FE160); break;
-    case 0x1FF: break;
-    default:
-        if (arg1 >= 1 && arg1 < 7) break;
-        return 1;
+    extern char lbl_801FE140[8];
+    extern char lbl_801FE148[8];
+    extern char lbl_801FE150[8];
+    extern char lbl_801FE158[8];
+    extern char lbl_801FE160[8];
+    if (arg1 != 0x103) {
+        if (arg1 < 0x103) {
+            if (arg1 != 0x100) {
+                if (arg1 < 0x100) {
+                    if (arg1 < 7 && arg1 >= 1) {
+                        return 0;
+                    }
+                    return 1;
+                }
+                if (arg1 < 0x102) {
+                    fn_80008924(lbl_8017F594);
+                } else {
+                    fn_80008924(lbl_801FE140);
+                }
+                return 0;
+            }
+            fn_80008924(lbl_8017F584);
+            return 0;
+        }
+        if (arg1 == 0x1FF) return 0;
+        if (arg1 == 0x106) {
+            fn_80008924(lbl_801FE160);
+        } else if (arg1 >= 0x105) {
+            fn_80008924(lbl_801FE158);
+        } else {
+            fn_80008924(lbl_801FE150);
+        }
+        return 0;
     }
+    fn_80008924(lbl_801FE148);
     return 0;
 }
 
