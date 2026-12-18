@@ -207,6 +207,12 @@ s32 fn_8013D774(void) {
     return lbl_801FFEA0;
 }
 
+void fn_8013D77C(void) {
+    s32 v = lbl_801FFEA0;
+    lbl_801FFEA0 = v + 1;
+    fn_8013D9F8(v);
+}
+
 void fn_8011C3BC(s32, s32);
 void fn_8011C560(s32, s32, s32, s32, s32);
 void fn_8011C5E0(s32, s32, s32, s32, s32);
