@@ -5,15 +5,16 @@
 extern int OSDisableInterrupts(void);
 extern int OSEnableInterrupts(void);
 extern void (*lbl_801FFE20)(void);
-extern volatile s32 lbl_801FFE28;
+extern s32 lbl_801FFE28;
 extern u32 lbl_801FFE2C;
 extern u32 lbl_801FFE30;
+#pragma scheduling off
 void fn_80137A1C(void) {
     int en;
     lbl_801FFE28 = 1;
-    if (lbl_801FFE2C) {
+    if (lbl_801FFE2C != 0) {
         lbl_801FFE2C = 0;
-        if (!lbl_801FFE30) {
+        if (lbl_801FFE30 == 0) {
             lbl_801FFE30 = 1;
             en = OSEnableInterrupts();
             lbl_801FFE20();
