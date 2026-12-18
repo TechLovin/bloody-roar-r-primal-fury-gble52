@@ -3964,6 +3964,34 @@ void fn_800C9AA4(void) {
     fn_800C9D50();
 }
 
+void fn_800C9AD4(void) {
+    extern char lbl_8019A8F0[];
+    extern char lbl_801A8760[];
+    extern s32 *lbl_801FF830;
+    extern u8 lbl_8020000B;
+    s32 *a;
+    s32 *b;
+    void *fn_801623A4(s32, s32, s32);
+    s32 fn_80145544(void *);
+    M2C_UNK fn_801631CC(void *, u8, s32);
+    M2C_UNK fn_80162AD4(void *, void *, s32);
+    M2C_UNK fn_800C9B9C();
+    M2C_UNK fn_800C9BF8();
+    void *fn_80007870(void *, s32);
+    M2C_UNK fn_80163294(void *, s32, void *, void *);
+    void *memset(void *, s32, u32);
+    a = fn_801623A4(0xA06E, 0xA, 0);
+    fn_801631CC(a, lbl_8020000B, fn_80145544(lbl_8019A8F0));
+    fn_80162AD4(a, fn_800C9B9C, 0xE);
+    a[9] = 0;
+    a[8] = 0x1000;
+    b = fn_80007870(lbl_801A8760, 8);
+    memset(b, 0, 8);
+    b[1] = (s32)a;
+    fn_80163294(a, 0x14, fn_800C9BF8, b);
+    lbl_801FF830 = b;
+}
+
 void fn_800C9B9C(void *arg0) {
     M2C_UNK fn_8013D240(M2C_UNK);
     s32 fn_801434BC(s32);
@@ -4023,6 +4051,29 @@ void fn_800C9C24(void) {
     lbl_801FF83C = fn_80007DC4(0x190, 0x48);
     lbl_801FF838 = fn_80007DC4(4, 0x14);
     lbl_801FF834 = fn_80007DC4(0x20, 0x40);
+}
+
+void fn_800C9D50(void) {
+    M2C_UNK fn_800077F8(void *, s32);
+    extern char lbl_801A8760[];
+    extern s32 lbl_801FF834, lbl_801FF838, lbl_801FF83C, lbl_801FF840, lbl_801FF844, lbl_801FF848, lbl_801FF84C, lbl_801FF850, lbl_801FF854, lbl_801FF858, lbl_801FF85C, lbl_801FF860, lbl_801FF864, lbl_801FF868, lbl_801FF86C, lbl_801FF870, lbl_801FF874;
+    fn_800077F8(lbl_801A8760, lbl_801FF874);
+    fn_800077F8(lbl_801A8760, lbl_801FF870);
+    fn_800077F8(lbl_801A8760, lbl_801FF86C);
+    fn_800077F8(lbl_801A8760, lbl_801FF868);
+    fn_800077F8(lbl_801A8760, lbl_801FF864);
+    fn_800077F8(lbl_801A8760, lbl_801FF860);
+    fn_800077F8(lbl_801A8760, lbl_801FF85C);
+    fn_800077F8(lbl_801A8760, lbl_801FF858);
+    fn_800077F8(lbl_801A8760, lbl_801FF854);
+    fn_800077F8(lbl_801A8760, lbl_801FF850);
+    fn_800077F8(lbl_801A8760, lbl_801FF84C);
+    fn_800077F8(lbl_801A8760, lbl_801FF848);
+    fn_800077F8(lbl_801A8760, lbl_801FF844);
+    fn_800077F8(lbl_801A8760, lbl_801FF840);
+    fn_800077F8(lbl_801A8760, lbl_801FF83C);
+    fn_800077F8(lbl_801A8760, lbl_801FF838);
+    fn_800077F8(lbl_801A8760, lbl_801FF834);
 }
 
 void fn_800C9E48(void) {
