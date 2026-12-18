@@ -60,11 +60,12 @@ s32 fn_800F382C(void) {
 }
 
 void fn_800F3944(void *dst, int val, unsigned long n) {
-    unsigned char *cp = (unsigned char *)dst - 1;
+    unsigned char *cp = (unsigned char *)dst;
     unsigned long v = (unsigned char)val;
     unsigned long i;
     unsigned long *lp;
 
+    cp--;
     if (n >= 32) {
         i = (~(unsigned long)cp) & 3;
         if (i) {
@@ -226,6 +227,21 @@ void fn_800FB98C(void) {
     fn_800FB6F4();
 }
 
+void __OSUnlockSram(void) {
+    extern void fn_800FBD10(s32);
+    fn_800FBD10(0);
+}
+
+void fn_800FC03C(void) {
+    extern void fn_800FBD10(s32);
+    fn_800FBD10(0x14);
+}
+
+s32 __OSSyncSram(void) {
+    extern char Scb_801CFE00[];
+    return *(s32 *)(Scb_801CFE00 + 0x4C);
+}
+
 void OSInitThreadQueue(void *arg0) {
     M2C_FIELD(arg0, s32 *, 4) = 0;
     M2C_FIELD(arg0, s32 *, 0) = 0;
@@ -277,40 +293,43 @@ s32 fn_800FFA6C(void) {
 }
 
 s32 fn_80100A2C(s32 chan) {
+    SIStateX *si = &Packet_801D0900;
     u32 status;
-    OSDisableInterrupts();
-    status = *(u32 *)0xCC006438 >> ((3 - chan) * 8);
+    s32 en = OSDisableInterrupts();
+    status = *(volatile u32 *)0xCC006438;
+    status >>= (3 - chan) * 8;
     if (status & 8) {
         if (!(Type_801A07F4[chan] & 0x80)) {
             Type_801A07F4[chan] = 8;
         }
     }
-    OSRestoreInterrupts(0);
+    OSRestoreInterrupts(en);
     if (status & 0x20) {
-        u32 *reg = (u32 *)(0xCC006400 + chan * 0xC);
-        Packet_801D0900.input[chan][0] = reg[1];
-        Packet_801D0900.input[chan][1] = reg[2];
-        Packet_801D0900.inputValid[chan] = 1;
+        volatile u32 *regs = (volatile u32 *)0xCC006400;
+        si->input[chan][0] = regs[chan * 3 + 1];
+        si->input[chan][1] = regs[chan * 3 + 2];
+        si->inputValid[chan] = 1;
         return 1;
     }
     return 0;
 }
 
 s32 fn_80100B00(s32 chan, u32 *data) {
+    SIStateX *si = &Packet_801D0900;
     s32 en;
     s32 valid;
     en = OSDisableInterrupts();
     if (fn_80100818(chan) & 0x20) {
-        u32 *reg = (u32 *)(0xCC006400 + chan * 0xC);
-        Packet_801D0900.input[chan][0] = reg[1];
-        Packet_801D0900.input[chan][1] = reg[2];
-        Packet_801D0900.inputValid[chan] = 1;
+        volatile u32 *reg = (volatile u32 *)(0xCC006400 + chan * 0xC);
+        si->input[chan][0] = reg[1];
+        si->input[chan][1] = reg[2];
+        si->inputValid[chan] = 1;
     }
-    valid = Packet_801D0900.inputValid[chan];
-    Packet_801D0900.inputValid[chan] = 0;
+    valid = si->inputValid[chan];
+    si->inputValid[chan] = 0;
     if (valid) {
-        data[0] = Packet_801D0900.input[chan][0];
-        data[1] = Packet_801D0900.input[chan][1];
+        data[0] = si->input[chan][0];
+        data[1] = si->input[chan][1];
     }
     OSRestoreInterrupts(en);
     return valid;
@@ -319,7 +338,7 @@ s32 fn_80100B00(s32 chan, u32 *data) {
 void fn_80100BC4(u8 *arg0) {
     SIPacketX *p = &Packet_801D0900.packet[(arg0 - lbl_801D0980) / 0x28];
     if (p->chan != -1) {
-        if (fn_8010060C(p->output, p->outputBytes, p->input, p->inputBytes, p->callback) != 0) {
+        if (fn_8010060C(p->chan, p->output, p->outputBytes, p->input, p->inputBytes, p->callback) != 0) {
             p->chan = -1;
         }
     }
