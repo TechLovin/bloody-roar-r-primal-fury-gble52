@@ -3310,6 +3310,11 @@ void fn_80022EEC(void) {
 
 }
 
+s32 fn_80022EF0(void *arg0) {
+    *(s32 *)((u8 *)arg0 + 0x10) = *(s32 *)((u8 *)arg0 + 0x10) * 0x41C64E6D + 0x3039;
+    return (*(s32 *)((u8 *)arg0 + 0x10) / 65536) & 0x7FFF;
+}
+
 extern s32 fn_8003DED8(void *, s32);
 extern void fn_8002E124(void *, s32);
 extern void fn_8003E098();
@@ -4113,6 +4118,22 @@ void fn_80047678(void *arg0, s32 arg1) {
         case 3: arg1 = 2; break;
         }
         fn_8008F5E8(0x300, b + arg1, 0x7F00, 0);
+    }
+}
+
+void fn_80047FB8(s32 *p, s32 arg1) {
+    u32 flags = p[0];
+    if (flags & 0x20) {
+        return;
+    }
+    if (p[23] >= 0x7D0) {
+        return;
+    }
+    if (!(flags & 0x2000)) {
+        p[23] = p[23] + arg1;
+    }
+    if (p[23] >= 0x7D0) {
+        p[0] |= 0x20;
     }
 }
 
