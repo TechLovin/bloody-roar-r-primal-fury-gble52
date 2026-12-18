@@ -37,3 +37,7 @@ void fn_8010B51C(void) {
 
 }
 
+void fn_8010C1F8(void) {
+
+}
+
