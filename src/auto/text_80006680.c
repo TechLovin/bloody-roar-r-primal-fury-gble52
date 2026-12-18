@@ -1,6 +1,11 @@
 /* Functions from 0x80006680 to 0x800EBFE8, found by decomp-toolkit. */
 #include "common.h"
 
+static inline void push_free(s32 **head, s32 *n) {
+    *--n = (s32) *head;
+    *head = n;
+}
+
 typedef struct { f32 x, y, z; } LV3;
 typedef struct Slot4A618 {
     u32 flags;
