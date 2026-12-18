@@ -14,7 +14,7 @@ typedef struct SIPacketX {
 typedef struct SIStateX {
     SIPacketX packet[4];
     u8 alarm[4][0x28];
-    u8 pad[0x30];
+    u8 pad[0x90];
     s32 inputValid[4];
     u32 input[4][2];
 } SIStateX;
@@ -57,6 +57,53 @@ s32 fn_800F3824(void) {
 
 s32 fn_800F382C(void) {
     return 0;
+}
+
+void fn_800F3944(void *dst, int val, unsigned long n) {
+    unsigned char *cp = (unsigned char *)dst - 1;
+    unsigned long v = (unsigned char)val;
+    unsigned long i;
+    unsigned long *lp;
+
+    if (n >= 32) {
+        i = (~(unsigned long)cp) & 3;
+        if (i) {
+            n -= i;
+            do {
+                *++cp = v;
+            } while (--i);
+        }
+        if (v) {
+            v |= v << 24 | v << 16 | v << 8;
+        }
+        lp = (unsigned long *)(cp - 3);
+        i = n >> 5;
+        if (i) {
+            do {
+                *++lp = v;
+                *++lp = v;
+                *++lp = v;
+                *++lp = v;
+                *++lp = v;
+                *++lp = v;
+                *++lp = v;
+                *++lp = v;
+            } while (--i);
+        }
+        i = (n & 31) >> 2;
+        if (i) {
+            do {
+                *++lp = v;
+            } while (--i);
+        }
+        cp = (unsigned char *)lp + 3;
+        n &= 3;
+    }
+    if (n) {
+        do {
+            *++cp = v;
+        } while (--n);
+    }
 }
 
 s32 fn_800F4274(void *arg0) {
@@ -227,6 +274,55 @@ s32 fn_800FF9FC(void) {
 
 s32 fn_800FFA6C(void) {
     return 4;
+}
+
+s32 fn_80100A2C(s32 chan) {
+    u32 status;
+    OSDisableInterrupts();
+    status = *(u32 *)0xCC006438 >> ((3 - chan) * 8);
+    if (status & 8) {
+        if (!(Type_801A07F4[chan] & 0x80)) {
+            Type_801A07F4[chan] = 8;
+        }
+    }
+    OSRestoreInterrupts(0);
+    if (status & 0x20) {
+        u32 *reg = (u32 *)(0xCC006400 + chan * 0xC);
+        Packet_801D0900.input[chan][0] = reg[1];
+        Packet_801D0900.input[chan][1] = reg[2];
+        Packet_801D0900.inputValid[chan] = 1;
+        return 1;
+    }
+    return 0;
+}
+
+s32 fn_80100B00(s32 chan, u32 *data) {
+    s32 en;
+    s32 valid;
+    en = OSDisableInterrupts();
+    if (fn_80100818(chan) & 0x20) {
+        u32 *reg = (u32 *)(0xCC006400 + chan * 0xC);
+        Packet_801D0900.input[chan][0] = reg[1];
+        Packet_801D0900.input[chan][1] = reg[2];
+        Packet_801D0900.inputValid[chan] = 1;
+    }
+    valid = Packet_801D0900.inputValid[chan];
+    Packet_801D0900.inputValid[chan] = 0;
+    if (valid) {
+        data[0] = Packet_801D0900.input[chan][0];
+        data[1] = Packet_801D0900.input[chan][1];
+    }
+    OSRestoreInterrupts(en);
+    return valid;
+}
+
+void fn_80100BC4(u8 *arg0) {
+    SIPacketX *p = &Packet_801D0900.packet[(arg0 - lbl_801D0980) / 0x28];
+    if (p->chan != -1) {
+        if (fn_8010060C(p->output, p->outputBytes, p->input, p->inputBytes, p->callback) != 0) {
+            p->chan = -1;
+        }
+    }
 }
 
 void fn_80101438(void) {
