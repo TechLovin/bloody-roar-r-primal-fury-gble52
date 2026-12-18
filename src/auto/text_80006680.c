@@ -938,6 +938,15 @@ s32 fn_800083E8(s32 arg0) {
     return r;
 }
 
+s32 fn_80008508(void *arg0) {
+    s32 r = -1;
+    s32 (*f)() = *(s32 (**)())((char *)arg0 - 8);
+    if (f != NULL) {
+        r = f();
+    }
+    return r;
+}
+
 void *fn_80008628(u32 arg0) {
     Node *p = &lbl_801A8778;
     for (;;) {
@@ -4012,6 +4021,42 @@ void fn_80024620(s32 a) {
     }
 }
 
+void fn_80024684(s32 arg0) {
+    s32 *g = (s32 *)&lbl_801AAFF8;
+    switch (g[3]) {
+    case 2:
+    case 7:
+        break;
+    case 0:
+    case 1:
+    case 3:
+    case 4:
+    case 5:
+    case 6:
+        switch (g[4]) {
+        case 0: case 1: case 3: case 4: case 7: case 8:
+        case 10: case 11: case 12: case 13:
+            break;
+        case 2:
+        case 6:
+        case 9:
+            fn_8002FC10(0);
+            g[0] = arg0;
+            g[3] = 2;
+            g[8] = 0;
+            break;
+        case 5:
+            g[0] = 1;
+            g[3] = 7;
+            g[8] = 0;
+            g[0x684 / 4] = 3;
+            fn_8002FC10(6);
+            break;
+        }
+        break;
+    }
+}
+
 void fn_800247D8(s32 arg0) {
     u8 *g = (u8 *)&lbl_801AAFF8;
     u8 *p = g;
@@ -6843,19 +6888,24 @@ void fn_800AB298(s32 arg0, s32 arg1, u32 arg2, s32 arg3) {
     s32 h;
     u32 *p;
     if (lbl_801FF708 == NULL && (h = fn_801623A4(0xB000, 0x28, 0xFF)) != 0) {
-        if ((p = (u32 *)fn_80007870(lbl_801A8760, 0x14)) != NULL) {
+        p = (u32 *)fn_80007870(lbl_801A8760, 0x14);
+        if (p != NULL) {
             p[0] = arg3;
             p[1] = 0;
-            p[2] = arg2 != 0U ? arg2 : 0;
+            if (arg2 != 0U) {
+                p[2] = arg2;
+            } else {
+                p[2] = 0;
+            }
             p[4] = 0;
             p[3] = 0;
             lbl_801FF708 = p;
             fn_80163294(h, 0xE0, fn_800AABE0);
             fn_801628D4(h, fn_800AB0BC, arg0, arg1);
             fn_80161F10(h, fn_800AB268, 0);
-        } else {
-            fn_8016247C(h);
+            return;
         }
+        fn_8016247C(h);
     }
 }
 
