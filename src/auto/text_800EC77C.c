@@ -18,6 +18,11 @@ s32 fn_800EF1BC(void) {
     return 0;
 }
 
+void fn_800EFBDC(void) {
+    M2C_UNK fn_800EFD44();
+    fn_800EFD44();
+}
+
 void fn_800EFEBC(void) {
     M2C_UNK fn_800EF3C4();
     fn_800EF3C4();
