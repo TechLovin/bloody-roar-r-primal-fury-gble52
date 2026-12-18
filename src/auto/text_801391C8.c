@@ -6026,8 +6026,8 @@ extern Fl161 lbl_801FC338[];
 extern u8 lbl_801FC30C[];
 extern Nd161 *lbl_801FFFF8;
 void fn_80161FDC(Nd161 *n) {
-    Ty161 *t;
     Nd161 *p;
+    Ty161 *t;
     if (!lbl_801FC338[0].a && n == lbl_801FFFF8) {
         lbl_801FC338[0].c = 1;
         return;
@@ -7148,3 +7148,4 @@ void fn_80177E5C(s32 arg0, s32 arg1, s32 arg2, s32 arg3) {
     M2C_UNK fn_80177E80(s32, s32, s32, s32, s32);
     fn_80177E80(arg0, arg1, arg2, arg3, arg2);
 }
+typedef struct N162 { u8 pad0[2]; u8 idx; u8 pad3[5]; struct N162 *next; struct N162 *prev; } N162;
