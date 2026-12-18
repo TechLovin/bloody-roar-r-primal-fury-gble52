@@ -561,8 +561,33 @@ void usr_put_initialize(void) {
 
 }
 
-#pragma peephole off
-#pragma scheduling off
+s32 fn_800F20FC(s32 a0, s32 a1, s32 a2) {
+    u32 n;
+    fn_800F1800((void *)a0, 1);
+    n = *(u32 *)(a0 + 0xC);
+    if (n < 0x880U) {
+        *(u32 *)(a0 + 0xC) = n + 1;
+        *(u8 *)(a0 + n + 0x10) = a1;
+        *(s32 *)(a0 + 8) += 1;
+    }
+    n = *(u32 *)(a0 + 0xC);
+    if (n < 0x880U) {
+        *(u32 *)(a0 + 0xC) = n + 1;
+        *(u8 *)(a0 + n + 0x10) = a2;
+        *(s32 *)(a0 + 8) += 1;
+    }
+}
+#pragma scheduling reset
+#pragma peephole reset
+s32 fn_800F2194(s32 arg0) {
+    s32 var_r31 = 3;
+    s32 r;
+    do {
+        r = fn_800F1628((s32 *)arg0);
+        var_r31 -= 1;
+        if (r == 0) break;
+    } while (var_r31 > 0);
+}
 s32 fn_800F21E4(s32 arg0, s32 arg1, s32 arg2) {
     void fn_800F20FC(void);
     void fn_800F2194(s32);
@@ -1237,6 +1262,34 @@ void fn_800F5E3C(void) {
 
 s32 Hu_IsStub(void) {
     return 0;
+}
+
+extern u8 *BootInfo_801FF930;
+u32 OSGetConsoleType(void) {
+    u32 type;
+    if (BootInfo_801FF930 != NULL) {
+        type = *(u32 *)(BootInfo_801FF930 + 0x2C);
+        if (type == 0) {
+            type = 0x10000002;
+        }
+    } else {
+        type = 0x10000002;
+    }
+    return type;
+}
+
+extern u32 *OSExceptionTable_801FF940;
+u32 __OSSetExceptionHandler(u8 type, u32 handler) {
+    u32 idx = type;
+    u32 *p = &OSExceptionTable_801FF940[idx];
+    u32 old = *p;
+    *p = handler;
+    return old;
+}
+
+u32 __OSGetExceptionHandler(u8 type) {
+    u32 idx = type;
+    return OSExceptionTable_801FF940[idx];
 }
 
 void fn_800F6D70(s32 *arg0) {
