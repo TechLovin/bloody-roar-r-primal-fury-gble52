@@ -261,7 +261,7 @@ typedef struct N80165B { u8 pad0[0x16]; u16 h16; } N80165B;
 typedef struct N164 { u8 pad0[3]; u8 idx; u8 pad4; u8 prio; u8 pad6[0xE]; struct N164 *link; u32 pad18; s32 val; } N164;
 typedef struct N163 { u16 id; u8 idx; u8 pad; struct N163 *next0; struct N163 *next; struct N163 *prev; } N163;
 typedef struct F8015 { void (**vt)(void); u32 flags; void *p8; void *pC; s16 s10; s16 s12; struct F8015 *parent; struct F8015 *next; struct F8015 *c1C; int i20; int i24; } F8015;
-typedef struct N162 { u16 id; u8 idx; u8 pad; int a; int b; int c; struct N162 *next; struct N162 *prev; } N162;
+typedef struct N162 { u16 id; u8 pad; u8 idx; int a; int b; int c; struct N162 *next; struct N162 *prev; } N162;
 typedef struct N155 { struct N155 *next; unsigned key; int val; } N155;
 typedef struct R155 { u16 pad; u16 pad2; u16 pad3; u16 cnt; } R155;
 typedef struct O155 { struct O155 *next; int a; R155 *res; } O155;
