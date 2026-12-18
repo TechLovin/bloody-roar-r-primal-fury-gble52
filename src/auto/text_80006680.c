@@ -820,6 +820,19 @@ void fn_8008B204(void) {
     fn_8008B5EC();
 }
 
+void fn_8008B22C(void) {
+    s32 *fn_80007F88(s32, void *, s32);
+    void *memset(void *, s32, s32);
+    extern char fn_8008B284[];
+    s32 *temp_r3;
+
+    temp_r3 = fn_80007F88(0xF, fn_8008B284, 8);
+    if (temp_r3 != NULL) {
+        memset(temp_r3, 0, 8);
+        *temp_r3 = 0;
+    }
+}
+
 void fn_8008B5EC(void) {
 
 }
