@@ -38,7 +38,7 @@ extern TRKDbgState lbl_8019E6AC;
 void fn_800F4C8C(s32);
 typedef struct { u32 w[5]; } TRKInsn5;
 typedef struct { void *head; void *tail; } AlarmQueue_t;
-static inline u32 rd24(volatile u32 *r) { return r[9]; }
+static inline u32 rd24(u32 *r) { return r[9]; }
 u32 PPCMfhid2(void);
 void PPCMthid2(u32);
 s32 ICFlashInvalidate(void);
@@ -1508,10 +1508,7 @@ void __OSPSInit(void) {
 }
 
 u8 fn_800F6D10(void) {
-    u32 *base = (u32 *)0xCC006000;
-    u32 *p = base;
-    p += 9;
-    return *p;
+    return rd24((volatile u32 *)0xCC006000);
 }
 
 extern void DecrementerExceptionHandler(void);
@@ -1767,6 +1764,7 @@ s32 EXIDma(s32 chan, u32 addr, s32 len, s32 type, u32 cb) {
     volatile u32 *exiRegs = (volatile u32 *)0xCC006800;
     volatile u32 *ecb = (volatile u32 *)(Ecb_801D0840 + chan * 0x40);
     s32 en = OSDisableInterrupts();
+    volatile u32 *reg;
     if ((ecb[3] & 3) || !(ecb[3] & 4)) {
         OSRestoreInterrupts(en);
         return 0;
@@ -1777,9 +1775,10 @@ s32 EXIDma(s32 chan, u32 addr, s32 len, s32 type, u32 cb) {
         __OSUnmaskInterrupts(0x200000U >> (chan * 3));
     }
     ecb[3] |= 1;
-    exiRegs[chan * 5 + 1] = addr & 0x03FFFFE0;
-    exiRegs[chan * 5 + 2] = len;
-    exiRegs[chan * 5 + 3] = (type << 2) | 3;
+    reg = exiRegs + chan * 5;
+    reg[1] = addr & 0x03FFFFE0;
+    reg[2] = len;
+    reg[3] = (type << 2) | 3;
     OSRestoreInterrupts(en);
     return 1;
 }
