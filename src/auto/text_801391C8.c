@@ -3708,10 +3708,13 @@ void fn_801545D4(void *arg0) {
 
 void fn_8015463C(void **arg0, u32 arg1, f32 farg0) {
     void fn_8013F570(void *, f32);
-    void **p;
-    for (p = arg0; p != NULL; p = (void **)*p) {
-        if (p != NULL && p[6] != NULL && (arg1 & 0x80) != 0) {
-            fn_8013F570(p[6], farg0);
+    void **p = arg0;
+    if (p != NULL) {
+        while (p != NULL) {
+            if (p != NULL && p[6] != NULL && (arg1 & 0x80) != 0) {
+                fn_8013F570(p[6], farg0);
+            }
+            p = (void **)*p;
         }
     }
 }
@@ -4034,6 +4037,32 @@ void fn_8015659C(Hd *h, f32 farg0) {
             h->flags &= ~1;
         }
         *(f32 *)((char *)h + 0x10) = farg0;
+        h->flags |= 2;
+    }
+}
+
+void fn_80156670(Hd *h, f32 farg0) {
+    Nd *o;
+    if (h != NULL) {
+        if (h->flags & 1) {
+            if (h->tgt != NULL && (o = h->tgt->node) != NULL) {
+                if (o != NULL) {
+                    u32 fl;
+                    s32 r;
+                    if (o == NULL) {
+                        fn_801615F4(&lbl_801FF2AC, 0x232, &lbl_801FF2B4);
+                    }
+                    fl = o->flags;
+                    r = (!(fl & 0x800000) && (fl & 0x40));
+                    if (r != 0) {
+                        fn_8014D598(o);
+                    }
+                }
+                fn_80103888((char *)o + 0x44, &h->val, &h->val);
+            }
+            h->flags &= ~1;
+        }
+        *(f32 *)((char *)h + 0x14) = farg0;
         h->flags |= 2;
     }
 }
@@ -5552,6 +5581,35 @@ void fn_801705B0(void) {
     lbl_802000D8 = NULL;
 }
 
+void fn_801705F8(s8 arg0, s16 arg1) {
+    PoolObj *p;
+    if (lbl_802000D8 == NULL) {
+        lbl_802000D8 = (void *)fn_80157BD0(lbl_802000DC);
+        if (lbl_802000D8 != NULL) {
+            memset(lbl_802000D8, 0, lbl_802000DC);
+        }
+    }
+    p = lbl_802000D8;
+    if (p != NULL) {
+        lbl_802000D8 = p->next;
+        p->next = NULL;
+        p->unk32 = 1;
+        p->unk31 = 0;
+        p->unk30 = arg0;
+        p->unk10 = p->unkC = p->unk8 = lbl_80202000;
+        p->unk1C = p->unk18 = p->unk14 = lbl_80202000;
+        p->unk2C = p->unk28 = p->unk24 = lbl_80202004;
+        p->unk9C = 0;
+        p->unkA2 = 0;
+        p->unk4 = 0;
+        p->unkA0 = arg1;
+        lbl_8020005A += 1;
+        if (lbl_8020005A > lbl_80200054) {
+            lbl_80200054 = lbl_8020005A;
+        }
+    }
+}
+
 void fn_801706E8(void *arg0, s32 arg1) {
     s32 fn_801705F8(s32, u16);
     M2C_FIELD(arg0, s32 *, 0x54) = fn_801705F8(arg1, M2C_FIELD(arg0, u16 *, 0x1C));
@@ -5618,6 +5676,38 @@ s32 fn_80170838(RcObj *arg0) {
     return r;
 }
 
+extern u16 lbl_80200054;
+extern u16 lbl_802000DC;
+extern f32 lbl_80202000;
+extern f32 lbl_80202004;
+extern u32 lbl_801FCD48[];
+extern void *lbl_802000E0;
+void fn_801709F8(void) {
+    PoolObj *p;
+    s32 i;
+    u32 *a = lbl_801FCD48;
+    u32 *b = lbl_801FCD48 + 0x10;
+    u32 *c = lbl_801FCD48 + 0x20;
+    p = lbl_802000E0;
+    while (p != NULL) {
+        PoolObj *next = p->next;
+        fn_80157B9C(p);
+        p = next;
+    }
+    lbl_802000E0 = NULL;
+    for (i = 0; i < 0x10; i++) {
+        p = (PoolObj *)c[i];
+        while (p != NULL) {
+            PoolObj *next = p->next;
+            fn_80157B9C(p);
+            p = next;
+        }
+        c[i] = 0;
+        a[i] = 0;
+        b[i] = 0;
+    }
+}
+
 s32 fn_80170C50(s32 arg0) {
     s32 ok = 0;
     if (arg0 >= 0 && arg0 < 0x10) {
@@ -5633,6 +5723,7 @@ u8 fn_8017156C(BitReader *r) {
     s32 n = r->bits;
     u32 v;
     u32 *p;
+    u8 res;
     if (n >= 7) {
         v = r->cache >> (n - 7);
         n -= 8;
@@ -5645,15 +5736,16 @@ u8 fn_8017156C(BitReader *r) {
         n += 24;
     }
     r->bits = n;
-    return v;
+    res = v;
+    return res;
 }
 
 s32 fn_80171C50(BitReader *r) {
-    s32 n = r->bits;
     u32 v;
-    s32 ret;
+    u32 *p;
+    s32 n = r->bits;
     if (n < 0) {
-        u32 *p = r->ptr;
+        p = r->ptr;
         n = 31;
         r->ptr = p + 1;
         v = *p;
@@ -5661,9 +5753,8 @@ s32 fn_80171C50(BitReader *r) {
     } else {
         v = r->cache;
     }
-    ret = (v >> n) & 1;
     r->bits = n - 1;
-    return ret;
+    return (v >> n) & 1;
 }
 
 s32 fn_80171C90(BitReader *r) {
