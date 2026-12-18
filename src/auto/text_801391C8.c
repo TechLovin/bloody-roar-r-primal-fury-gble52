@@ -849,12 +849,9 @@ void fn_80144F14(void *arg0, f32 farg0) {
     }
 }
 
-void fn_80144F40(void *arg0, s32 *arg1) {
+void fn_80144F40(void *arg0, Q2_80144F40 *arg1) {
     if (arg0 != NULL) {
-        s32 b = arg1[1];
-        s32 a = arg1[0];
-        *(s32 *)((char *)arg0 + 0x1C) = a;
-        *(s32 *)((char *)arg0 + 0x20) = b;
+        *(Q2_80144F40 *)((char *)arg0 + 0x1C) = *arg1;
     }
 }
 
