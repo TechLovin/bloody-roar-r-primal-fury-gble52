@@ -10,6 +10,16 @@ extern u8 lbl_801FB098[];
 extern void fn_80151BBC();
 
 typedef struct { s32 a; s32 b; } Pair8;
+
+typedef struct N801546C0 {
+    struct N801546C0 *next;
+    int unk4;
+    void *unk8;
+    void *unkC;
+    int unk10;
+    int unk14;
+    void *unk18;
+} N801546C0;
 typedef struct { s32 a; s32 b; s32 flag; } Ent12;
 
 typedef struct Node161 { struct Node161 *next; s32 id; u16 key; } Node161;
@@ -3039,14 +3049,14 @@ void fn_8014ED98(void) {
 
 void fn_8014EDE8(void) {
     extern s32 lbl_801FFF50, lbl_801FFF58;
-    u8 *base;
+    u8 *base = (u8 *)fn_80145108() + 0x54;
     u8 *p;
-    base = (u8 *)fn_80145108() + 0x54;
+    u8 *q;
     for (p = *(u8 **)&lbl_801FFF50; p != 0; p = *(u8 **)(p + 0x3C)) {
         (*(void (**)(void *, u8 *, u8 *, s32, s32))(**(u8 ***)(p + 0x34) + 0x48))(*(void **)(p + 0x34), *(u8 **)(p + 0x30) ? *(u8 **)(p + 0x30) : base, p, 4, *(s32 *)(p + 0x38));
     }
-    for (p = *(u8 **)&lbl_801FFF58; p != 0; p = *(u8 **)(p + 0x40)) {
-        (*(void (**)(void *, u8 *, u8 *, s32, s32))(**(u8 ***)(p + 0x34) + 0x48))(*(void **)(p + 0x34), *(u8 **)(p + 0x30) ? *(u8 **)(p + 0x30) : base, p, 2, *(s32 *)(p + 0x38));
+    for (q = *(u8 **)&lbl_801FFF58; q != 0; q = *(u8 **)(q + 0x40)) {
+        (*(void (**)(void *, u8 *, u8 *, s32, s32))(**(u8 ***)(q + 0x34) + 0x48))(*(void **)(q + 0x34), *(u8 **)(q + 0x30) ? *(u8 **)(q + 0x30) : base, q, 2, *(s32 *)(q + 0x38));
     }
     fn_8014EEB0();
 }
