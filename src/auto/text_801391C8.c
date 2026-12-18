@@ -4175,6 +4175,31 @@ void fn_80156744(Hd *h, V3_6744 *out) {
     *out = *(V3_6744 *)((char *)h + 0xC);
 }
 
+void fn_80156C18(Hd *h, f32 farg0) {
+    Nd *o;
+    if (h != NULL) {
+        if (h->flags & 1) {
+            if (h->tgt != NULL && (o = h->tgt->node) != NULL) {
+                if (o != NULL) {
+                    u32 fl;
+                    s32 r;
+                    if (o == NULL) {
+                        fn_801615F4(&lbl_801FF2AC, 0x232, &lbl_801FF2B4);
+                    }
+                    fl = o->flags;
+                    r = (!(fl & 0x800000) && (fl & 0x40));
+                    if (r != 0) {
+                        fn_8014D598(o);
+                    }
+                }
+                fn_80103888((char *)o + 0x44, &h->val, &h->val);
+            }
+            h->flags &= ~1;
+        }
+        *(f32 *)((char *)h + 0x14) += farg0;
+    }
+}
+
 void fn_80156D44(void *self) {
     extern char lbl_801A6ED0[];
     extern void fn_80155530(void *);
