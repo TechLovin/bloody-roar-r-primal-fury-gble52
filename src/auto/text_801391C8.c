@@ -716,6 +716,7 @@ s32 fn_8013C144(s32 arg0) {
     case 38: return 8;
     case 39: return 9;
     case 40: return 10;
+    case 60: break;
     }
     fn_8016164C(&lbl_801FF048, 0x740, lbl_801A580C);
     return -1;
