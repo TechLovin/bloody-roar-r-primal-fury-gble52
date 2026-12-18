@@ -37,3 +37,7 @@ void fn_80025060(void) {
 
 }
 
+void fn_8002AFE0(void) {
+
+}
+
