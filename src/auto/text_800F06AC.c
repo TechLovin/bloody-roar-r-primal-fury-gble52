@@ -6381,11 +6381,13 @@ s32 fn_8010D3A8(s32 arg0, u16 *arg1) {
     s32 *c;
     s32 *q;
     s32 en;
+    s32 *d;
     s32 r = fn_8010D10C(arg0, (void **)&c);
     if (r < 0) {
         return r;
     }
-    *arg1 = *(u16 *)(*(s32 *)((char *)c + 0x80) + 0x24);
+    d = *(s32 **)((char *)c + 0x80);
+    *arg1 = *(u16 *)((char *)d + 0x24);
     q = c;
     en = OSDisableInterrupts();
     if (*q != 0) {
@@ -6614,7 +6616,7 @@ void fn_8010EAF8(s32 arg0, s32 arg1) {
         }
     }
 }
-#pragma peephole reset
+#pragma scheduling off
 void fn_8010ED74(s32 arg0, char *arg1, s32 arg2) {
     char *p;
     *(u16 *)(arg1 + 4) += 1;
@@ -6624,7 +6626,7 @@ void fn_8010ED74(s32 arg0, char *arg1, s32 arg2) {
     *(s32 *)(p + 0xD8) = arg2;
     fn_8010CF58(arg0, *(s32 *)(p + 0xC) * ((u32)(arg1 - *(char **)(p + 0x80)) >> 13), fn_8010EAF8);
 }
-
+#pragma scheduling reset
 s32 fn_8010EE20(void *arg0) {
     return M2C_FIELD(arg0, s32 *, 0x84);
 }
