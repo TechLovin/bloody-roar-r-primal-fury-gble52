@@ -11,7 +11,9 @@ typedef struct {
 
 typedef struct {
     s32 unk0;
-    u8 pad4[0x10];
+    u8 pad4;
+    u8 flags5;
+    u8 pad6[0xE];
     s32 unk14;
     s32 unk18;
     s32 unk1C;
@@ -169,42 +171,42 @@ void *fn_800ED0F0(void *dst, const void *src, unsigned long n) {
     return dst;
 }
 
-void fn_800ED1CC(void *dst, const void *src, unsigned long n) {
+void fn_800ED1CC(void *dst0, const void *src0, unsigned long n) {
     unsigned long i, v1, v2;
     unsigned int src_offset, left_shift, right_shift;
-    unsigned char *d;
-    const unsigned char *s;
+    unsigned char *dst = dst0;
+    const unsigned char *src = src0;
 
-    d = (unsigned char *)dst + n;
-    s = (const unsigned char *)src + n;
-    i = (unsigned long)d & 3;
+    src += n;
+    dst += n;
+    i = (unsigned long)dst & 3;
     if (i) {
         n -= i;
         do {
-            *--d = *--s;
+            *--dst = *--src;
         } while (--i);
     }
-    src_offset = (unsigned long)s & 3;
+    src_offset = (unsigned long)src & 3;
     left_shift = src_offset << 3;
     right_shift = 32 - left_shift;
-    s += 4 - src_offset;
-    v1 = *(unsigned long *)(s -= 4);
+    src += 4 - src_offset;
+    v1 = *(unsigned long *)(src -= 4);
     i = n >> 3;
     do {
-        v2 = *(unsigned long *)(s -= 4);
-        *(unsigned long *)(d -= 4) = (v2 << left_shift) | (v1 >> right_shift);
-        v1 = *(unsigned long *)(s -= 4);
-        *(unsigned long *)(d -= 4) = (v1 << left_shift) | (v2 >> right_shift);
+        v2 = *(unsigned long *)(src -= 4);
+        *(unsigned long *)(dst -= 4) = (v2 << left_shift) | (v1 >> right_shift);
+        v1 = *(unsigned long *)(src -= 4);
+        *(unsigned long *)(dst -= 4) = (v1 << left_shift) | (v2 >> right_shift);
     } while (--i);
     if (n & 4) {
-        v2 = *(unsigned long *)(s -= 4);
-        *(unsigned long *)(d -= 4) = (v2 << left_shift) | (v1 >> right_shift);
+        v2 = *(unsigned long *)(src -= 4);
+        *(unsigned long *)(dst -= 4) = (v2 << left_shift) | (v1 >> right_shift);
     }
     n &= 3;
     if (n) {
-        s += src_offset;
+        src += src_offset;
         do {
-            *--d = *--s;
+            *--dst = *--src;
         } while (--n);
     }
 }
