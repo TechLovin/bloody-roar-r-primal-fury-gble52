@@ -1697,6 +1697,22 @@ void fn_801472A8(void) {
     lbl_801FFF20 = 0;
 }
 
+void fn_801472D4(u8 *arg0) {
+    extern void fn_80118DA4(s32, s32, u8);
+    extern u8 *lbl_801FFF1C;
+    u8 *p;
+    if (lbl_801FFF1C != arg0) {
+        p = arg0;
+        while (*(s32 *)p != 0xFF) {
+            if (*(s32 *)(p + 4) != 1) {
+                fn_80118DA4(*(s32 *)p, *(s32 *)(p + 0x14), (u8)*(u16 *)(p + 0x12));
+            }
+            p += 0x18;
+        }
+        lbl_801FFF1C = arg0;
+    }
+}
+
 void fn_8014979C(void *arg0) {
     M2C_UNK fn_801490B0();
     M2C_UNK fn_801491E0();
