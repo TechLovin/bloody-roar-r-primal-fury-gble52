@@ -24,6 +24,9 @@ extern u8 lbl_801D0980[];
 extern u32 Type_801A07F4[];
 s32 OSDisableInterrupts(void);
 void OSRestoreInterrupts(s32);
+typedef struct SIRegsX { u32 pad; u32 poll; } SIRegsX;
+extern SIRegsX Si_801A07E0;
+#define __SIRegs ((volatile u32 *)0xCC006400)
 s32 fn_8010060C();
 s32 fn_80100818(s32);
 typedef struct Node { struct Node *next; int unk4; int unk8; } Node;
@@ -243,21 +246,22 @@ s32 __OSSyncSram(void) {
 }
 
 s32 fn_800FC194(void) {
-    extern char Scb_801CFE00[];
+    extern s32 Scb_801CFE00[];
     extern s32 OSDisableInterrupts(void);
     extern void OSRestoreInterrupts(s32);
     extern void fn_800FBD10(s32, s32);
-    char *sram = Scb_801CFE00;
+    s32 *sram = Scb_801CFE00;
     s32 enabled = OSDisableInterrupts();
     s32 locked;
-    if (*(s32 *)(sram + 0x48) != 0) {
+    s32 *lock = &Scb_801CFE00[0x12];
+    if (*lock != 0) {
         OSRestoreInterrupts(enabled);
         sram = 0;
     } else {
-        *(s32 *)(sram + 0x44) = enabled;
-        *(s32 *)(sram + 0x48) = 1;
+        sram[0x11] = enabled;
+        *lock = 1;
     }
-    if (*(u8 *)(sram + 0x13) & 4) {
+    if (*((u8 *)sram + 0x13) & 4) {
         locked = 1;
     } else {
         locked = 0;
