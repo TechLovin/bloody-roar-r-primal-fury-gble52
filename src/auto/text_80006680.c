@@ -9,6 +9,7 @@ static inline void lv3add(LV3 *r, LV3 *a, LV3 *b) { r->x = a->x + b->x; r->y = a
 static inline void lv4sub(LV4 *r, LV4 *a, LV4 *b) { r->x = a->x - b->x; r->y = a->y - b->y; r->z = a->z - b->z; r->w = a->w - b->w; }
 static inline void lv4scale(LV4 *r, f32 t) { r->x *= t; r->y *= t; r->z *= t; r->w *= t; }
 static inline void lv4add(LV4 *r, LV4 *a, LV4 *b) { r->x = a->x + b->x; r->y = a->y + b->y; r->z = a->z + b->z; r->w = a->w + b->w; }
+typedef struct Node161 { struct Node161 *next; s32 id; u16 key; } Node161;
 extern u8 lbl_8017B838[];
 extern u8 lbl_801A8990[];
 typedef struct Blk32 { s32 w[8]; } Blk32;
@@ -6211,6 +6212,26 @@ s32 fn_8005082C(void) {
     return 0;
 }
 
+s32 fn_80050834(void) {
+    switch (lbl_801AAFF8.f10) {
+    case 5:
+    case 6:
+        if (fn_800249A8(0)) {
+            return 0;
+        }
+        return 1;
+    default:
+        return 1;
+    case 0:
+    case 1:
+    case 10:
+    case 11:
+    case 12:
+    case 13:
+        return 1;
+    }
+}
+
 void fn_8005172C(u32 a, u32 b, s32 c, s32 fmt, ...) {
     extern void fn_800ED580(void *, s32, void *);
     extern void fn_800A73DC(s32);
@@ -6617,14 +6638,15 @@ s32 fn_80069388(void) {
 
 void fn_8006BDA8(s32 arg0) {
     extern u8 lbl_80185130[];
+    u8 *b = lbl_80185130;
     s32 t;
     void *p;
     fn_8000CAD4(0x2000);
-    t = fn_8000E06C(lbl_80185130, 0);
-    fn_800A5AC4(fn_8001A3C4((s32)(lbl_80185130 + 0x14), 0x800), 0x6E);
+    t = fn_8000E06C(b, 0);
+    fn_800A5AC4(fn_8001A3C4((s32)(b + 0x14), 0x800), 0x6E);
     fn_8000E338(t);
     fn_8000CAD4(0);
-    p = fn_8006C780((s32)(lbl_80185130 + 0x24), 5, 0);
+    p = fn_8006C780((s32)(b + 0x24), 5, 0);
     if (p != 0) {
         *(s32 *)(*(u8 **)((u8 *)p + 0x18) + 0x68) = arg0;
     }
@@ -9750,35 +9772,20 @@ s32 fn_800B7768(f32 *a, f32 *b, f32 f) {
 }
 
 void fn_800B77AC(f32 *a, f32 *b, f32 *c, f32 t) {
+    int i;
     f32 d[3];
-    f32 *p = d;
-    p[0] = b[0] - a[0];
-    p[1] = b[1] - a[1];
-    p[2] = b[2] - a[2];
-    p[0] *= t;
-    p[1] *= t;
-    p[2] *= t;
-    c[0] = a[0] + p[0];
-    c[1] = a[1] + p[1];
-    c[2] = a[2] + p[2];
+    for (i = 0; i < 3; i++) d[i] = b[i] - a[i];
+    for (i = 0; i < 3; i++) d[i] *= t;
+    for (i = 0; i < 3; i++) c[i] = a[i] + d[i];
 }
 
 extern f32 lbl_80201200;
 void fn_800B783C(f32 *a, f32 *b, f32 *c, f32 t) {
+    int i;
     f32 d[4];
-    f32 *p = d;
-    p[0] = b[0] - a[0];
-    p[1] = b[1] - a[1];
-    p[2] = b[2] - a[2];
-    p[3] = b[3] - a[3];
-    p[0] *= t;
-    p[1] *= t;
-    p[2] *= t;
-    p[3] *= t;
-    c[0] = a[0] + p[0];
-    c[1] = a[1] + p[1];
-    c[2] = a[2] + p[2];
-    c[3] = a[3] + p[3];
+    for (i = 0; i < 4; i++) d[i] = b[i] - a[i];
+    for (i = 0; i < 4; i++) d[i] *= t;
+    for (i = 0; i < 4; i++) c[i] = a[i] + d[i];
 }
 
 #pragma auto_inline on
