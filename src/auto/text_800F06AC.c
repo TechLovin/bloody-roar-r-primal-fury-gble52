@@ -5580,8 +5580,8 @@ void fn_8011CDC0(u8 arg0) {
 void fn_8011D5B8(u32 arg0) {
     u32 *p = (u32 *)((u8 *)gx + 0x1D0);
     *p = (*p & ~4) | ((arg0 & 0xFF) << 2);
-    *(u8 *)0xCC008000 = 0x61;
-    *(u32 *)0xCC008000 = *(u32 *)((u8 *)gx + 0x1D0);
+    GXWGFifo.u8 = 0x61;
+    GXWGFifo.u32 = *(u32 *)((u8 *)gx + 0x1D0);
     *(u16 *)((u8 *)gx + 2) = 0;
 }
 
