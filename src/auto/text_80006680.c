@@ -4422,13 +4422,3 @@ void fn_800EB07C(void) {
     fn_800EB8EC();
     fn_800E9CDC();
 }
-typedef struct {
-    s16 unk0;
-    s16 unk2;
-    s16 unk4;
-    s32 *unk8;
-    s32 unkC;
-    s32 unk10;
-    s32 unk14;
-} Unk801AA3A8;
-extern Unk801AA3A8 lbl_801AA3A8;
