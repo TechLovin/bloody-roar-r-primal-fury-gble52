@@ -2,6 +2,7 @@
 #include "common.h"
 
 typedef struct V3 { f32 x, y, z; } V3;
+typedef struct { u8 pad[0x34]; u32 length; u8 pad2[8]; } FileInfoTmp;
 static inline void vlsub3(f32 *r, f32 *a, f32 *b) {
     s32 i;
     for (i = 0; i < 3; i++) r[i] = a[i] - b[i];
@@ -818,6 +819,45 @@ void fn_8000B850(void) {
 s16 fn_8000B8F0(void) {
     extern s16 lbl_801FF4A0;
     return lbl_801FF4A0;
+}
+
+s32 fn_8000BA58(s32 arg0, s32 arg1, s32 arg2, s32 arg3) {
+    extern void fn_8000B310(const char *, ...);
+    extern u32 fn_8000CFB4();
+    extern s32 fn_8000BAF4(s32, s32, s32, s32);
+    extern char lbl_8017BA68[];
+    extern s16 lbl_801FF4A0;
+    u32 temp_r3;
+
+    temp_r3 = fn_8000CFB4();
+    if (temp_r3 != 0U) {
+        return temp_r3;
+    }
+    switch (lbl_801FF4A0) {
+    case 0:
+        return fn_8000BAF4(arg0, arg1, arg2, arg3);
+    default:
+        fn_8000B310(lbl_8017BA68);
+        return 0;
+    }
+}
+
+s32 fn_8000BAF4(s32 arg0, s32 arg1, s32 arg2, s32 arg3) {
+    extern void fn_8000B310(const char *, ...);
+    extern s32 fn_80104EF4(void *);
+    extern void fn_80104FBC(void *);
+    extern void fn_80105448(void *, s32, s32, s32, s32);
+    extern char lbl_8017BA50[];
+    u8 sp18[0x40];
+    s32 temp_r31;
+
+    if (fn_80104EF4(sp18) == 0) {
+        fn_8000B310(lbl_8017BA50, arg0);
+    }
+    temp_r31 = (arg3 + 0x1F) & 0xFFFFFFE0;
+    fn_80105448(sp18, arg1, temp_r31, arg2, 2);
+    fn_80104FBC(sp18);
+    return temp_r31;
 }
 
 s32 fn_8000BB90(void) {
