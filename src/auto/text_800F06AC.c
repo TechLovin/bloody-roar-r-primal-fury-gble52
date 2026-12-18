@@ -11,6 +11,14 @@ struct FMutex {
     FMutex *next;
     FMutex *prev;
 };
+typedef struct FT2 {
+    u8 pad[0x2d0];
+    s32 prio;
+    s32 base;
+    u8 pad2[0x1c];
+    FMutex *mhead;
+    FMutex *mtail;
+} FT2;
 struct FThread {
     u8 pad[0x2d0];
     s32 prio;
@@ -1656,6 +1664,17 @@ void DBClose(void) {
 
 void DBOpen(void) {
 
+}
+
+s32 DBRead(s32 arg0, s32 arg1) {
+    extern s8 lbl_801FF92C;
+    s32 intr = OSDisableInterrupts();
+    s32 base = (lbl_801FF920 & 0x10000) ? 0x1000 : 0;
+    fn_800F6000(base + 0x1E000, (s32 *)arg0, (arg1 + 3) & ~3);
+    lbl_801FF924 = 0;
+    lbl_801FF92C = 0;
+    OSRestoreInterrupts(intr);
+    return 0;
 }
 
 void fn_800F5E3C(void) {
@@ -4163,10 +4182,11 @@ void fn_8011992C(u32 arg0) {
     *(u8 *)0xCC008000 = 0x61;
     *(u32 *)0xCC008000 = *(u32 *)((u8 *)gx + 0x204);
 }
-
+#pragma scheduling reset
 void fn_80119970(void) {
-    u8 *g = gx;
+    u8 *g;
     *(u8 *)0xCC008000 = 0x61;
+    g = gx;
     *(u32 *)0xCC008000 = *(u32 *)(g + 0x204);
     *(u16 *)(g + 2) = 0;
 }
@@ -4361,10 +4381,10 @@ extern void fn_8011BCEC();
 void fn_8011C2CC(void) {
     u8 *g = gx;
     u32 mask = 0;
-    s32 i;
+    s32 i = 0;
+    u32 r5;
     u32 n = (*(u32 *)(g + 0x204) >> 16) & 7;
-    for (i = 0; i < n; i++) {
-        u32 r5;
+    for (; i < n; i++) {
         u32 v = *(u32 *)(g + 0x120);
         switch (i) {
         case 0: r5 = v & 7; break;
@@ -4378,13 +4398,36 @@ void fn_8011C2CC(void) {
         u32 t = *(u32 *)(g + 0x124);
         if ((t & 0xFF) != mask) {
             *(u32 *)(g + 0x124) = (t & ~0xFF) | mask;
-            __GXFlushTextureState();
+            *(u8 *)0xCC008000 = 0x61;
+            *(u32 *)0xCC008000 = *(u32 *)((u8 *)gx + 0x124);
+            *(u16 *)((u8 *)gx + 2) = 0;
         }
     }
 }
 
 void fn_8011D704(void) {
 
+}
+
+void fn_8011DBD4(void *, void *);
+void fn_8011DC08(void *, void *);
+void fn_8011DC60(s32 arg1) {
+    *(u8 *)0xCC008000 = 0x10;
+    *(u32 *)0xCC008000 = (arg1 * 4) | 0xB0000;
+    fn_8011DBD4((void *)0xCC008000, (void *)0xCC008000);
+}
+
+void fn_8011DC9C(void *p, s32 arg1) {
+    u32 v;
+    *(u8 *)0xCC008000 = 0x10;
+    v = (arg1 * 3 + 0x400) | 0x80000;
+    *(u32 *)0xCC008000 = v;
+    fn_8011DC08(p, (void *)0xCC008000);
+}
+
+void fn_8011DD9C(s32);
+void fn_8011DEB8(void) {
+    fn_8011DD9C(1);
 }
 
 void fn_8011E9B0(void) {
