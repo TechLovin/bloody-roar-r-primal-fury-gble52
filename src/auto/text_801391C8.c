@@ -940,11 +940,13 @@ s32 fn_80142BCC(char *p, s32 arg1) {
 }
 
 void fn_80143408(void *arg0) {
-    s32 c[3];
-    s32 b[3];
     s32 a[3];
+    s32 b[3];
+    s32 c[3];
+    s32 d[3];
     u32 *p;
     if (!(*(u32 *)((char *)arg0 + 8) & 2) && fn_80144210(arg0) != 0) {
+        d[0] = 0;
         fn_801437A8(arg0, (s32)a);
         fn_80143D30(arg0, b);
         fn_801436D0(arg0, (s32)c);
@@ -2515,18 +2517,16 @@ void fn_80157B9C(void *arg0) {
 }
 
 s32 fn_80157BD0(s32 arg0) {
-    s32 fn_800F7478(s32);
-    extern M2C_UNK lbl_801A7208;
-    extern M2C_UNK lbl_801FF310;
+    extern char lbl_801A7208[];
+    extern char lbl_801FF310;
     s32 temp_r3;
 
     if (arg0 <= 0) {
         return 0;
     }
-    fn_8014F5EC();
-    temp_r3 = fn_800F7478(arg0);
+    temp_r3 = fn_800F7478(fn_8014F5EC(), arg0);
     if (temp_r3 == 0) {
-        fn_801615F4(&lbl_801A7208, 0x34, &lbl_801FF310);
+        fn_801615F4(lbl_801A7208, 0x34, &lbl_801FF310);
     }
     return temp_r3;
 }
