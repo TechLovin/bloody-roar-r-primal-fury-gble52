@@ -20,6 +20,12 @@ void fn_80006BA0(void *arg0) {
     fn_80006854(M2C_FIELD(arg0, f32 *, 8), M2C_FIELD(arg0, f32 *, 0));
 }
 
+void fn_800070DC(void) {
+    M2C_UNK fn_8014FA00(M2C_UNK);
+    fn_801505FC(1);
+    fn_8014FA00(0);
+}
+
 void fn_80007624(void) {
 
 }
