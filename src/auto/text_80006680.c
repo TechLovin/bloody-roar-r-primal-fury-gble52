@@ -198,7 +198,7 @@ extern void fn_800A5AC4(s32, s32);
 extern void fn_80067554(void *);
 extern void fn_80067ED0(void *, s32);
 extern void fn_8008F5E8(s32, s32, s32, s32);
-s32 fn_80067514(void *arg0);
+s32 fn_80067514();
 void *fn_8006C780(s32 arg0, s32 arg1, s32 arg2);
 extern f32 *lbl_801FF46C;
 static inline int relRef(u16 *cnt) {
