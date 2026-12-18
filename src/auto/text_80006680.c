@@ -1,6 +1,18 @@
 /* Functions from 0x80006680 to 0x800EBFE8, found by decomp-toolkit. */
 #include "common.h"
 
+typedef struct Obj14 {
+    u32 flags;
+    u8 pad4[8];
+    f32 unkC;
+    u8 pad10[8];
+    f32 unk18;
+    u8 pad1C[0x18];
+    s32 *unk34;
+    s32 unk38;
+    u8 pad3C[4];
+} Obj14;
+
 void fn_80006680(void) {
     M2C_UNK OSInit();
     M2C_UNK fn_80101994();
