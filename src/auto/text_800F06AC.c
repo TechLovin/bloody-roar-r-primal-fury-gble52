@@ -5,6 +5,18 @@ void __GXFlushTextureState(void);
 
 typedef struct Ent12 { s32 a; s32 b; s32 c; } Ent12;
 
+typedef struct QEnt {
+    struct QEnt *next;
+    int pad4;
+    int unk8;
+    int padC;
+    int unk10;
+    int unk14;
+    u32 unk18;
+    void *unk1C;
+} QEnt;
+typedef struct VIInfo { char pad[0x18]; u16 unk18; u16 unk1A; } VIInfo;
+
 typedef struct OSResetFn {
     void *func;
     u32 priority;
@@ -3739,19 +3751,18 @@ void fn_80102BF8(s32 arg0) {
 }
 
 s32 fn_80102C74(void) {
-    volatile u16 *p = (volatile u16 *)0xCC00202C;
+    volatile u16 *vi = (volatile u16 *)0xCC002000;
     u8 *st;
     u32 v, h, h2, x;
-    h = p[0] & 0x7FF;
+    h = vi[0x2C / 2] & 0x7FF;
     do {
         h2 = h;
-        h = p[0] & 0x7FF;
-        x = p[1] & 0x7FF;
+        h = vi[0x2C / 2] & 0x7FF;
+        x = vi[0x2E / 2] & 0x7FF;
     } while (h2 != h);
     st = lbl_801FFA48;
     v = (h - 1) * 2 + (x - 1) / *(u16 *)(st + 0x1A);
-    if (v < *(u16 *)(st + 0x18)) return 1;
-    return 0;
+    return v < *(u16 *)(st + 0x18);
 }
 
 u32 fn_80102D84(void) {
