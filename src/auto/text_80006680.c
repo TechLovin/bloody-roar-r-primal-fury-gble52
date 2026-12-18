@@ -600,6 +600,13 @@ s32 fn_800BBB4C(s32 arg0) {
     return 0;
 }
 
+void fn_800BBBF8(void) {
+    M2C_UNK fn_800BBC24(M2C_UNK);
+    M2C_UNK fn_800BBC94(M2C_UNK);
+    fn_800BBC94(-1);
+    fn_800BBC24(0);
+}
+
 void fn_800BCB94(void) {
     extern s32 lbl_801FF790;
     lbl_801FF790 = 0;
