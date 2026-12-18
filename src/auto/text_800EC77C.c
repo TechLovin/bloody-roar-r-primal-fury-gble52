@@ -33,6 +33,8 @@ s32 fn_800FF9FC(s32);
 s32 fn_800FFA74(s32, s32);
 s32 fn_800FFA6C(u8 *, s32);
 f32 fabsf(f32);
+#define __HI(x) *(s32 *)&x
+#define __LO(x) *(1 + (s32 *)&x)
 f32 fn_800F0134(f32);
 void fn_800F0114(f32);
 
