@@ -1,2 +1,29 @@
 /* Functions from 0x8012C878 to 0x8012CA0C, found by decomp-toolkit. */
 #include "common.h"
+
+typedef struct LN8012 {
+    struct LN8012 *next;
+    struct LN8012 *prev;
+    u32 key;
+    u32 pad;
+} LN8012;
+
+typedef struct E8012 {
+    u8 pad0[0x34];
+    u32 unk34;
+    u8 pad38[0x4C - 0x38];
+    u32 unk4C;
+    u8 pad50[0xAA - 0x50];
+    u16 unkAA;
+    u8 pad_AC[0x408 - 0xAC];
+} E8012;
+
+typedef struct { u8 pad[0x210]; u8 cnt; } T801E19D8;
+
+extern E8012 *lbl_801FFCE8;
+extern u32 lbl_801FFD54, lbl_801FFD58, lbl_801FFD60, lbl_801FFD64;
+extern T801E19D8 lbl_801E19D8;
+extern LN8012 lbl_801EE588[];
+extern LN8012 *lbl_801FFD78;
+extern u32 lbl_801FFD70;
+extern LN8012 *lbl_801FFD74;
