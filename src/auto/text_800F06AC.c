@@ -905,35 +905,37 @@ void fn_8010A058(s32 arg0) {
     *(s32 *)0xCC006C0C = arg0;
 }
 
+#pragma scheduling off
 void fn_8010A064(u32 arg0) {
     s32 en;
     u32 a;
     u32 b;
-    if (arg0 != fn_8010A13C()) {
-        if ((u32)fn_8010A314() == 0 && arg0 == 1) {
-            a = fn_8010A36C();
-            b = fn_8010A340();
-            fn_8010A350(0);
-            fn_8010A324(0);
-            en = OSDisableInterrupts();
-            fn_8010A644();
-            SIREG6C00 = (SIREG6C00 & ~0x20) | 0x20;
-            SIREG6C00 = (SIREG6C00 & ~1) | 1;
-            OSRestoreInterrupts(en);
-            fn_8010A324(a);
-            fn_8010A350(b);
-        } else {
-            SIREG6C00 = (SIREG6C00 & ~1) | arg0;
-        }
+    if (arg0 == fn_8010A13C()) {
+        return;
     }
+    if ((u32)fn_8010A314() == 0 && arg0 == 1) {
+        a = fn_8010A36C();
+        b = fn_8010A340();
+        fn_8010A350(0);
+        fn_8010A324(0);
+        en = OSDisableInterrupts();
+        fn_8010A644();
+        SIREG6C00 = (SIREG6C00 & ~0x20) | 0x20;
+        SIREG6C00 = (SIREG6C00 & ~1) | 1;
+        OSRestoreInterrupts(en);
+        fn_8010A324(a);
+        fn_8010A350(b);
+        return;
+    }
+    SIREG6C00 = (SIREG6C00 & ~1) | arg0;
 }
-
+#pragma scheduling reset
 s32 fn_8010A13C(void) {
     return *(s32 *)0xCC006C00 & 1;
 }
 
 void fn_8010A14C(u32 arg0) {
-    u32 a, b, d, c;
+    u32 d, c, a, b;
     s32 en;
     if (arg0 != fn_8010A22C()) {
         SIREG6C00 &= ~0x40;
@@ -1221,6 +1223,7 @@ void fn_801193E4(u32 arg0, u32 arg1, u32 *arg2) {
     *arg2 = *(u32 *)v;
 }
 
+#pragma scheduling off
 void fn_8011940C(u32 unused, void *arg1) {
     extern void *__peReg;
     extern void (*lbl_801FFC80)(u16);
@@ -1238,7 +1241,7 @@ void fn_8011940C(u32 unused, void *arg1) {
     }
     M2C_FIELD(__peReg, u16 *, 0xA) = (u16) ((M2C_FIELD(__peReg, u16 *, 0xA) & 0xFFFFFFFB) | 4);
 }
-
+#pragma scheduling reset
 extern s32 lbl_801FFC84;
 #pragma scheduling off
 s32 fn_80119494(s32 arg0) {
