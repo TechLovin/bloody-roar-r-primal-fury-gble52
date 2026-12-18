@@ -1630,10 +1630,12 @@ s32 fn_800BDB00(s32 arg0) {
 }
 
 extern char lbl_801C61E0[];
+#pragma dont_inline on
 s32 fn_800BDB24(s32 arg0) {
     extern M2C_UNK lbl_801FF7F8;
     return *(s32 *)(&lbl_801FF7F8 + arg0);
 }
+#pragma dont_inline reset
 
 u16 fn_800BDB34(s32 arg0) {
     extern M2C_UNK lbl_801FF7D0;
