@@ -77,6 +77,10 @@ s32 Hu_IsStub(void) {
     return 0;
 }
 
+void fn_800F6D70(s32 *arg0) {
+    *arg0 = 0;
+}
+
 s32 OSGetArenaHi(void) {
     extern s32 __OSArenaHi_801FF968;
     return __OSArenaHi_801FF968;
