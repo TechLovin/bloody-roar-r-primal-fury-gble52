@@ -124,6 +124,26 @@ void fn_80006BA0(void *arg0) {
     fn_80006854(M2C_FIELD(arg0, f32 *, 8), M2C_FIELD(arg0, f32 *, 0));
 }
 
+extern f32 *lbl_801FF46C;
+extern f32 lbl_80200148;
+extern u8 lbl_801FF338, lbl_801FF33C;
+extern u8 *lbl_801FF340;
+extern s16 lbl_801AA188[];
+extern u8 lbl_801FAEA0[];
+void fn_8000700C(f32 *out, f32 *in) {
+    f32 *tbl = lbl_801FF46C;
+    s32 a = ((s32)(lbl_80200148 * in[0]) + 2) >> 2;
+    s32 b = ((s32)(lbl_80200148 * in[1]) + 2) >> 2;
+    f32 c = tbl[a & 0x3FFF];
+    f32 d = tbl[(a + 0x1000) & 0x3FFF];
+    f32 e = tbl[(b + 0x1000) & 0x3FFF];
+    f32 f = tbl[b & 0x3FFF];
+    out[0] = d;
+    out[1] = c * e;
+    out[2] = c * f;
+    out[3] = in[3];
+}
+
 void fn_800070DC(void) {
     M2C_UNK fn_8014FA00(M2C_UNK);
     fn_801505FC(1);
@@ -594,9 +614,9 @@ void fn_80011238(EObj *o) {
 
 void fn_800114F0(EOwner *p, s32 mode) {
     u8 sp[0x30];
-    s32 i;
     ESlot *s;
     s32 off;
+    s32 i;
     EObj *o;
     fn_80102F84(sp);
     off = 0;
