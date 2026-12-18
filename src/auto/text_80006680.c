@@ -3900,6 +3900,7 @@ s32 fn_80013858(void) {
     f32 f30 = lbl_80200288;
     Vec12_13858 v = lbl_8017888C;
     Word13858 sp10;
+    s32 pad[2];
     s32 r31;
 
     r31 = fn_80142174();
@@ -5583,6 +5584,30 @@ s32 fn_8002E5A8(u8 *arg0) {
         return 0;
     }
     return 0;
+}
+
+extern s32 fn_8002F7A4(u8 *);
+s32 fn_8002E8A4(u8 *arg0) {
+    s32 r = 1;
+    if (*(s32 *)(arg0 + 0xE0) != 0) {
+        *(s32 *)(arg0 + 0xE0) = *(s32 *)(arg0 + 0xE0) - 1;
+        return 1;
+    }
+    switch (*(s32 *)(arg0 + 0xD0)) {
+    case 0:
+        if (fn_8002E64C(arg0) != 0) {
+            *(s32 *)(arg0 + 0xD0) = *(s32 *)(arg0 + 0xD0) + 1;
+        }
+        break;
+    case 1:
+        fn_8002F7A4(arg0);
+        *(s32 *)(arg0 + 0xD0) = *(s32 *)(arg0 + 0xD0) + 1;
+        break;
+    case 2:
+        r = 0;
+        break;
+    }
+    return r;
 }
 
 s32 fn_8002EA94(void) {
