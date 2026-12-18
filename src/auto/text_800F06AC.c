@@ -232,9 +232,9 @@ void __OSUnlockSram(s32 commit) {
     fn_800FBD10(commit, 0);
 }
 
-void fn_800FC03C(void) {
-    extern void fn_800FBD10(s32);
-    fn_800FBD10(0x14);
+void fn_800FC03C(s32 commit) {
+    extern void fn_800FBD10(s32, s32);
+    fn_800FBD10(commit, 0x14);
 }
 
 s32 __OSSyncSram(void) {
