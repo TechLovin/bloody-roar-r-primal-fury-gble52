@@ -6585,6 +6585,20 @@ void fn_801654D4(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4) {
     }
 }
 
+extern RefObj *lbl_801FCC78[8];
+extern char lbl_801A8120[];
+extern char lbl_801A812C[];
+void fn_8016601C(u8 *arg0) {
+    u32 flags = *(u32 *)(arg0 + 4);
+    if (flags & 0x8000) {
+        RefObj **slot = (RefObj **)((u8 *)lbl_801FCC78 + ((flags >> 10) & 0x1C));
+        if (*slot != NULL) {
+            fn_8014BAC8(*slot);
+            *slot = NULL;
+        }
+    }
+}
+
 void fn_80166184(s32 arg0) {
     extern s32 lbl_80200050;
     lbl_80200050 = arg0;
