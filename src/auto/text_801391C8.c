@@ -391,6 +391,17 @@ typedef struct {
     s32 f5C, pad60, f64, f68, f6C, f70;
 } S_8013D7D8;
 
+s32 fn_8013D9F8(u32);
+s32 fn_8013DD34();
+void fn_8013D738(void);
+s32 fn_8013D774(void);
+s32 fn_8013D77C(void);
+void fn_8013D7A8(void);
+void fn_8013D7D8(S_8013D7D8 *);
+void fn_8013DC68(void);
+void fn_8013C9F4(s32, s32);
+void fn_8013C7DC(s32);
+
 typedef struct Node8013 {
     struct Node8013 *next;
     s32 unk4;
@@ -6446,9 +6457,8 @@ void fn_80162F40(N8016 *arg0, u8 arg1) {
     extern u8 lbl_801FFFC8;
     extern u8 *lbl_801FFFE0;
     N8016 *n;
-    u8 lvl = (&lbl_801FFFC8)[1];
-    u8 b = lvl + 1;
-    fn_80162C3C(arg0, lvl);
+    u8 b = (&lbl_801FFFC8)[1] + 1;
+    fn_80162C3C(arg0, arg1);
     arg0->b3 = b;
     arg0->b5 = arg1;
     for (n = *(N8016 **)(lbl_801FFFE0 + arg0->b3 * 4); n != NULL && n->b5 > arg0->b5; n = n->next) {
