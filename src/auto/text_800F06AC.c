@@ -1369,16 +1369,16 @@ void InitMetroTRKCommTable(s32 arg0) {
         gDBCommTable[4] = DBWrite;
         gDBCommTable[5] = DBOpen;
         gDBCommTable[6] = DBClose;
-    } else {
-        AMC_IsStub();
-        gDBCommTable[0] = EXI2_Init;
-        gDBCommTable[1] = EXI2_EnableInterrupts;
-        gDBCommTable[2] = EXI2_Poll;
-        gDBCommTable[3] = EXI2_ReadN;
-        gDBCommTable[4] = EXI2_WriteN;
-        gDBCommTable[5] = EXI2_Reserve;
-        gDBCommTable[6] = EXI2_Unreserve;
+        return;
     }
+    AMC_IsStub();
+    gDBCommTable[0] = EXI2_Init;
+    gDBCommTable[1] = EXI2_EnableInterrupts;
+    gDBCommTable[2] = EXI2_Poll;
+    gDBCommTable[3] = EXI2_ReadN;
+    gDBCommTable[4] = EXI2_WriteN;
+    gDBCommTable[5] = EXI2_Reserve;
+    gDBCommTable[6] = EXI2_Unreserve;
 }
 #pragma peephole reset
 void TRKUARTInterruptHandler(void) {
@@ -1508,17 +1508,19 @@ void __OSPSInit(void) {
 }
 
 u8 fn_800F6D10(void) {
-    return rd24((u32 *)0xCC006000);
+    return (u8) M2C_FIELD((void *)0xCC006000, s32 *, 0x24);
 }
 
 extern void DecrementerExceptionHandler(void);
 extern AlarmQueue_t AlarmQueue_801FF950;
 void OSInitAlarm(void) {
-    if ((u32)DecrementerExceptionHandler != __OSGetExceptionHandler(8)) {
-        AlarmQueue_801FF950.tail = 0;
-        AlarmQueue_801FF950.head = 0;
-        __OSSetExceptionHandler(8, (u32)DecrementerExceptionHandler);
+    u32 handler = (u32)DecrementerExceptionHandler;
+    if (__OSGetExceptionHandler(8) == handler) {
+        return;
     }
+    AlarmQueue_801FF950.tail = 0;
+    AlarmQueue_801FF950.head = 0;
+    __OSSetExceptionHandler(8, handler);
 }
 
 void fn_800F6D70(s32 *arg0) {
@@ -1761,10 +1763,9 @@ s32 EXIDma(s32 chan, u32 addr, s32 len, s32 type, u32 cb) {
     extern u8 Ecb_801D0840[];
     extern void __OSUnmaskInterrupts(u32);
     extern void fn_800FE844(s32, s32, s32, s32);
-    volatile u32 *exiRegs = (volatile u32 *)0xCC006800;
     volatile u32 *ecb = (volatile u32 *)(Ecb_801D0840 + chan * 0x40);
     s32 en = OSDisableInterrupts();
-    volatile u32 *reg;
+    volatile u32 *exiRegs;
     if ((ecb[3] & 3) || !(ecb[3] & 4)) {
         OSRestoreInterrupts(en);
         return 0;
@@ -1775,10 +1776,10 @@ s32 EXIDma(s32 chan, u32 addr, s32 len, s32 type, u32 cb) {
         __OSUnmaskInterrupts(0x200000U >> (chan * 3));
     }
     ecb[3] |= 1;
-    reg = exiRegs + chan * 5;
-    reg[1] = addr & 0x03FFFFE0;
-    reg[2] = len;
-    reg[3] = (type << 2) | 3;
+    exiRegs = (volatile u32 *)0xCC006800;
+    exiRegs[chan * 5 + 1] = addr & 0x03FFFFE0;
+    exiRegs[chan * 5 + 2] = len;
+    exiRegs[chan * 5 + 3] = (type << 2) | 3;
     OSRestoreInterrupts(en);
     return 1;
 }
@@ -2347,8 +2348,6 @@ s32 fn_80109FEC(void) {
 extern s32 lbl_801FFB48;
 extern u32 lbl_801FFB3C;
 extern void fn_80109DD8(void);
-void fn_801003A8(void *);
-void fn_80100474(void *);
 s32 fn_8010A13C(void);
 s32 fn_8010A22C(void);
 s32 fn_8010A314(void);
