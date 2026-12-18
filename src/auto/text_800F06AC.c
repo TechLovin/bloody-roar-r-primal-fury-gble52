@@ -1582,6 +1582,13 @@ s32 fn_800F5830(void) {
     return -1;
 }
 
+s32 fn_800F5874(void *a, s32 b) {
+    if (((s32 (*)(void *, s32))gDBCommTable[4])(a, b) == 0) {
+        return 0;
+    }
+    return -1;
+}
+
 #pragma peephole reset
 void fn_800F58B8(void) {
     ((void (**)(void *))gDBCommTable)[5](gDBCommTable);
@@ -1855,9 +1862,8 @@ u32 OSSetErrorHandler(u32 error, u32 handler) {
 
 u16 fn_800F919C(void) {
     extern u16 lbl_801FEF38;
-    s32 v;
     if (lbl_801FEF38 > 1) {
-        v = *(s32 *)0x800000CC;
+        s32 v = *(s32 *)0x800000CC;
         if (v == 0) {
             if (*(u16 *)0xCC00206E & 2) {
                 lbl_801FEF38 = 1;
@@ -1869,7 +1875,6 @@ u16 fn_800F919C(void) {
         } else {
             lbl_801FEF38 = 0;
         }
-        return lbl_801FEF38;
     }
     return lbl_801FEF38;
 }
@@ -4130,6 +4135,51 @@ void fn_801194D8(u32 unused, void *arg1) {
         OSSetCurrentContext(arg1);
     }
     fn_800FD3B8(&lbl_801FFC8C);
+}
+
+void fn_801198DC(s32 arg0) {
+    u32 *p;
+    switch (arg0) {
+    case 1: arg0 = 2; break;
+    case 2: arg0 = 1; break;
+    }
+    p = (u32 *)((u8 *)gx + 0x204);
+    *p = (*p & 0xFFFF3FFF) | (arg0 << 14);
+    p = (u32 *)((u8 *)gx + 0x4F4);
+    *p |= 4;
+}
+
+void fn_8011992C(u32 arg0) {
+    u32 *p = (u32 *)((u8 *)gx + 0x204);
+    *p = (*p & 0xFFF7FFFF) | ((arg0 << 19) & 0x07F80000);
+    *(u8 *)0xCC008000 = 0x61;
+    *(u32 *)0xCC008000 = 0xFE080000;
+    *(u8 *)0xCC008000 = 0x61;
+    *(u32 *)0xCC008000 = *(u32 *)((u8 *)gx + 0x204);
+}
+
+void fn_80119970(void) {
+    *(u8 *)0xCC008000 = 0x61;
+    *(u32 *)0xCC008000 = *(u32 *)((u8 *)gx + 0x204);
+    *(u16 *)((u8 *)gx + 2) = 0;
+}
+
+void fn_80119994(u16 arg0, u32 arg1, u16 arg2, u16 arg3) {
+    u32 *p;
+    *(u32 *)((u8 *)gx + 0x1E0) = 0;
+    p = (u32 *)((u8 *)gx + 0x1E0);
+    *p = (*p & 0xFFFFFC00) | arg0;
+    p = (u32 *)((u8 *)gx + 0x1E0);
+    *p = (*p & 0xFFF003FF) | ((arg1 << 10) & 0x03FFFC00);
+    p = (u32 *)((u8 *)gx + 0x1E0);
+    *p = (*p & 0xFFFFFF) | 0x49000000;
+    *(u32 *)((u8 *)gx + 0x1E4) = 0;
+    p = (u32 *)((u8 *)gx + 0x1E4);
+    *p = (*p & 0xFFFFFC00) | (u16)(arg2 - 1);
+    p = (u32 *)((u8 *)gx + 0x1E4);
+    *p = (*p & 0xFFF003FF) | ((u16)(arg3 - 1) << 10);
+    p = (u32 *)((u8 *)gx + 0x1E4);
+    *p = (*p & 0xFFFFFF) | 0x4A000000;
 }
 
 u32 fn_80119D70(f32 farg0) {
