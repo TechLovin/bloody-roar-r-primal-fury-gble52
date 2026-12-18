@@ -10,3 +10,11 @@ void fn_801351EC(u8 arg0, u8 arg1, u8 arg2) {
         lbl_801F09C8[arg0] = arg2;
     }
 }
+
+u8 fn_80135230(u8 arg0, u8 arg1) {
+    if (arg1 != 0xFF) {
+        return lbl_801F0948[arg1][arg0];
+    }
+    return lbl_801F09C8[arg0];
+}
+
