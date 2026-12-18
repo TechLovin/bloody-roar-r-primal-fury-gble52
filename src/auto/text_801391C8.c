@@ -856,6 +856,15 @@ void fn_80144F5C(void *arg0, s16 arg1, s16 arg2, s16 arg3, s16 arg4) {
     }
 }
 
+void fn_80144F78(void *arg0, s32 *arg1) {
+    if (arg0 != NULL) {
+        arg1[0] = M2C_FIELD(arg0, s32 *, 0xC);
+        arg1[1] = M2C_FIELD(arg0, s32 *, 0x10);
+        arg1[2] = M2C_FIELD(arg0, s32 *, 0x14);
+        arg1[3] = M2C_FIELD(arg0, s32 *, 0x18);
+    }
+}
+
 void fn_80144FA4(void *arg0, void *arg1) {
     if (arg0 != NULL) {
         M2C_FIELD(arg0, f32 *, 0xC) = (f32) M2C_FIELD(arg1, s16 *, 0);
@@ -1197,6 +1206,10 @@ void fn_8014DC28(void *self) {
     (*(void (**)(void *))(*(char **)(lbl_801A6608 + 0x14) + 0x30))(self);
 }
 
+void fn_8014DDDC(void) {
+    fn_801543A0(lbl_801F9A38, 0x48, 4);
+}
+
 void fn_8014EF50(s32 arg0, s32 arg1) {
     extern s32 lbl_801FFF44;
     extern s32 lbl_801FFF48;
@@ -1460,6 +1473,38 @@ void fn_80154378(void *a0, s32 a1) {
     arg0->unk4 = arg1;
     arg0->unkC = arg0->unkC + 1;
     arg0->unk8 = arg0->unk8 - 1;
+}
+
+void fn_801543A0(void *a0, int arg1, int arg2) {
+    Pool *arg0 = a0;
+    extern char lbl_801A6D58[];
+    extern char lbl_801FF250[];
+    extern char *lbl_801FFF88;
+    extern void fn_801615F4(void *, int, void *);
+    if (arg0 == 0) {
+        fn_801615F4(lbl_801A6D58, 0x184, lbl_801FF250);
+    }
+    if (arg0 != 0) {
+        Pool **p = (Pool **)&lbl_801FFF88;
+        Pool *n;
+        while ((n = *p) != 0) {
+            if (n == arg0) {
+                *p = n->unk28;
+            } else {
+                p = &n->unk28;
+            }
+        }
+    } else {
+        lbl_801FFF88 = 0;
+    }
+    memset((s32)arg0, 0, 0x2C);
+    arg0->unk14 = -1;
+    arg0->unk18 = 0;
+    arg0->unk1C = -1;
+    arg0->unk24 = arg2 - 1;
+    arg0->unk20 = (arg1 + arg0->unk24) & ~arg0->unk24;
+    arg0->unk28 = (Pool *)lbl_801FFF88;
+    lbl_801FFF88 = (char *)arg0;
 }
 
 void fn_80154480(void) {
