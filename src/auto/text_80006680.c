@@ -874,9 +874,8 @@ void fn_80008310(s32 a, s32 b) {
 }
 
 void fn_800083A0(void *arg0) {
-    void (*f)(void *, s32) = *(void (**)(void *, s32))((char *)arg0 - 8);
-    if (f != NULL) {
-        f(arg0, 0);
+    if (*(void (**)(void *, s32))((char *)arg0 - 8) != NULL) {
+        (*(void (**)(void *, s32))((char *)arg0 - 8))(arg0, 0);
     }
 }
 
