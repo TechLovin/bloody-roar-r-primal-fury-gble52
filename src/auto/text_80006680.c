@@ -713,7 +713,6 @@ s32 fn_80007D6C(s32 arg0, s32 *arg1, s32 arg2) {
 void fn_80007E34(Pool *arg0, s32 arg1, s32 arg2) {
     s32 size = (arg2 + 0x1F) & ~0x1F;
     u32 n;
-    u32 i;
     char *p;
     s32 stride;
 
@@ -724,7 +723,7 @@ void fn_80007E34(Pool *arg0, s32 arg1, s32 arg2) {
     stride = size + 4;
     arg0->first = (void **)p;
     arg0->head = arg0->first;
-    for (i = 0; i < n; i++) {
+    for (; n > 0; n--) {
         char *next = p + stride;
         *(char **)p = next;
         p = next;
@@ -2936,6 +2935,7 @@ s32 fn_800243D0(void) {
     u8 *g = (u8 *)&lbl_801AAFF8;
     SelE *sel;
     s32 v;
+    s32 pad[2];
     if (*(s16 *)(g + 0xAA) != 0) {
         sel = (SelE *)(g + 0xA4);
     } else if (*(s16 *)(g + 0x21A) != 0) {
@@ -3195,6 +3195,14 @@ void fn_8003AA44(void *arg0) {
     M2C_FIELD(arg0, s16 *, 0x376) = 0;
     M2C_FIELD(arg0, s16 *, 0x378) = 0;
     M2C_FIELD(arg0, s16 *, 0x37A) = 0;
+}
+
+extern char lbl_8017ED18[];
+void fn_8003B510(void *, s32);
+void fn_8003AC58(void *arg0) {
+    if (!(*(u32 *)((char *)arg0 + 0x120) & 0x400000)) {
+        *(s32 *)((char *)arg0 + 0x2BC + 0x84) = 0;
+    }
 }
 
 void fn_8003B7E0(void) {
@@ -4829,6 +4837,15 @@ void *fn_800B11CC(Node800B *arg0, u32 arg1, s32 arg2) {
         lbl_801FF764 -= 1;
     }
     return lbl_801FF768;
+}
+
+s32 fn_800B1598(u8 arg0) {
+    s32 n = 0;
+    do {
+        fn_8016247C();
+        n++;
+    } while (lbl_801FFFEC[arg0] != 0);
+    return n;
 }
 
 void fn_800B1ACC(s16 arg0) {
