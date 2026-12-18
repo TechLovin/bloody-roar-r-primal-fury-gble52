@@ -2373,6 +2373,7 @@ void fn_800564D4(void) {
 }
 
 void fn_80056504(void *arg0) {
+    s32 pad[2];
     s32 h2;
     s32 h;
     s32 i;
