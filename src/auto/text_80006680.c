@@ -828,17 +828,23 @@ void fn_8000B850(void) {
     fn_8000C874(0);
 }
 
-void fn_8000B88C(s16 arg0) {
+void fn_8000B88C(s32 arg0) {
     extern char lbl_8017BA18[];
     extern s16 lbl_801FF4A0;
     extern void fn_8000B310(const char *, ...);
     extern void fn_8000C840();
-    lbl_801FF4A0 = arg0;
-    if (lbl_801FF4A0 == 1) {
+    lbl_801FF4A0 = (s16)arg0;
+    switch (lbl_801FF4A0) {
+    case 0:
+        break;
+    case 1:
         fn_8000C840();
-    } else if (lbl_801FF4A0 >= 0 && lbl_801FF4A0 < 3) {
-    } else {
+        break;
+    case 2:
+        break;
+    default:
         fn_8000B310(lbl_8017BA18);
+        break;
     }
 }
 
