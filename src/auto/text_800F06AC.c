@@ -396,7 +396,7 @@ s32 fn_800F1870(Buf800F *arg0, u8 *arg1, u32 arg2) {
     if (arg2 == 1) {
         arg0->data[arg0->pos] = *arg1;
     } else {
-        memcpy(arg0->data + arg0->pos, arg1, arg2);
+        fn_80003244(arg0->data + arg0->pos, arg1, arg2);
     }
     arg0->pos += arg2;
     arg0->size = arg0->pos;
@@ -770,7 +770,7 @@ s32 fn_800F4C40(u32 arg0, u32 arg1, u32 arg2) {
 }
 
 extern TRKInsn5 lbl_8017B040;
-void fn_800F4F6C();
+int fn_800F4F6C();
 void fn_800F4CC4(s32 arg0, u32 arg1, s32 arg2) {
     u32 buf[5];
     *(TRKInsn5 *)buf = lbl_8017B040;
