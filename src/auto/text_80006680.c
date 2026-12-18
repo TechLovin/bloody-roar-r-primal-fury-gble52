@@ -16,6 +16,11 @@ s32 fn_800083D4(void) {
     return lbl_801FF478;
 }
 
+void fn_8000A224(void) {
+    M2C_UNK fn_80151C9C();
+    fn_80151C9C();
+}
+
 s16 fn_8000B8F0(void) {
     extern s16 lbl_801FF4A0;
     return lbl_801FF4A0;
