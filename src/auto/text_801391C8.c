@@ -25,6 +25,9 @@ extern char lbl_801A8534[];
 extern s32 lbl_801FCDC8[];
 void fn_801615F4(void *, int, void *);
 
+typedef struct HdTgt { char pad[0x18]; void *node; } HdTgt;
+typedef struct Hd { char pad0[8]; u32 flags; f32 val; char pad1[8]; HdTgt *tgt; } Hd;
+
 typedef struct RcObj RcObj;
 struct RcObj {
     RcObj *next;
