@@ -2107,6 +2107,38 @@ s32 fn_8000D82C(s32 arg0) {
     return -1;
 }
 
+s32 fn_8000D8C0(s32 arg0) {
+    M2C_UNK fn_8000DB64();
+    void *fn_8000DC64(s32);
+    void *fn_8000DD20();
+    s32 temp_r31;
+    s32 temp_r4;
+    void *temp_r3;
+    void *temp_r3_2;
+
+    temp_r3 = fn_8000DD20();
+    if (temp_r3 != NULL) {
+        temp_r4 = M2C_FIELD(temp_r3, s32 *, 0);
+        if (temp_r4 & 0x200) {
+            return -1;
+        }
+        if (!(temp_r4 & 0x100)) {
+            return -1;
+        }
+        temp_r31 = M2C_FIELD(temp_r3, s32 *, 0x10);
+        fn_8000DB64();
+        return temp_r31;
+    }
+    temp_r3_2 = fn_8000DC64(arg0);
+    M2C_FIELD(temp_r3_2, s32 *, 0) = 4;
+    M2C_FIELD(temp_r3_2, s32 *, 0x14) = 2;
+    M2C_FIELD(temp_r3_2, s32 *, 0x10) = 0;
+    M2C_FIELD(temp_r3_2, s32 *, 0x18) = 0;
+    M2C_FIELD(temp_r3_2, s32 *, 0x1C) = 0;
+    M2C_FIELD(temp_r3_2, s32 *, 0x20) = 0;
+    return -1;
+}
+
 void fn_8000E3CC(s32 arg0) {
     s32 i, j;
     E88 *p;
@@ -6681,9 +6713,10 @@ s32 fn_800BE6C8(s32 arg0) {
         case -1:
             *temp_r28 = 2;
             break;
-        case -2:
-        case -128:
         default:
+        case -2:
+        case -3:
+        case -128:
             *temp_r28 = 1;
             var_r27 = 0;
             break;
