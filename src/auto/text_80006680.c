@@ -2807,6 +2807,16 @@ s32 fn_800240B4(void) {
     return 0;
 }
 
+void fn_800232E0(s32);
+void fn_8002FC10(s32);
+void fn_80051E30(s32);
+void fn_80023B40(s32);
+void fn_80023CE0(s32);
+s32 fn_800244C8(void) {
+    ((s32 *)&lbl_801AAFF8)[5] = 7;
+    return 0;
+}
+
 void fn_80025060(void) {
 
 }
