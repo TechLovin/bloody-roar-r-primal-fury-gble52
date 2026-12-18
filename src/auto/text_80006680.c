@@ -6542,6 +6542,13 @@ s32 fn_8005A728(void) {
     return 0;
 }
 
+s32 fn_8005A768(void *arg0) {
+    *(s32 *)((char *)arg0 + 0xC) = 0;
+    *(s32 *)(lbl_801A8D78 + 0x60) = 0;
+    fn_800083E8(0x20000);
+    return 0;
+}
+
 void fn_8008E818(s32 arg0);
 void fn_8005AC58(u8 *arg0) {
     s32 fn_800FC194(void);
