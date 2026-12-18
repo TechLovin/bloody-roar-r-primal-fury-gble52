@@ -96,6 +96,7 @@ extern u8 lbl_801D0980[];
 extern u32 Type_801A07F4[];
 s32 OSDisableInterrupts(void);
 void OSRestoreInterrupts(s32);
+typedef struct MsgQ { char pad[8]; char queue[8]; void **msgArray; s32 msgCount; s32 firstIndex; s32 usedCount; } MsgQ;
 typedef struct SIRegsX { u32 pad; u32 poll; u32 pad2[10]; } SIRegsX;
 extern SIRegsX Si_801A07E0;
 #define __SIRegs ((volatile u32 *)0xCC006400)
@@ -1901,6 +1902,13 @@ void OSInitThreadQueue(void *arg0) {
 
 s32 fn_800FC5A4(void) {
     return *(s32 *)0x800000E4;
+}
+
+void fn_800FC894(TN_800FC894 *p, s32 prio) {
+    while (p->a <= 0 && p->b > prio) {
+        p = fn_800FC6D4(p, prio);
+        if (p == NULL) break;
+    }
 }
 
 void __OSReschedule(void) {
