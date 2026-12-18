@@ -2461,6 +2461,7 @@ void fn_80146DFC(O146 *arg0, E146 **arg1) {
     }
 }
 
+#pragma dont_inline on
 void fn_801472A8(void) {
     M2C_UNK fn_80118960();
     extern s32 lbl_801FFF1C;
@@ -2469,6 +2470,7 @@ void fn_801472A8(void) {
     lbl_801FFF1C = 0;
     lbl_801FFF20 = 0;
 }
+#pragma dont_inline reset
 
 void fn_801472D4(u8 *arg0) {
     extern void fn_80118DA4(s32, s32, u8);
