@@ -2581,9 +2581,9 @@ u32 fn_8014F37C(s32 arg0) {
     extern void OSSetArenaLo(s32);
     extern u32 fn_800F7478(s32, s32);
     extern void fn_8016164C(void *, s32, void *);
-    extern u8 lbl_801A6AC0[];
+    extern char lbl_801A6AC0[];
     extern s32 lbl_801FEF20;
-    u8 *base = lbl_801A6AC0;
+    char *base = lbl_801A6AC0;
     u32 ret;
     u32 lo;
     u32 hi;
@@ -3333,6 +3333,7 @@ void *fn_801578EC(void) {
     return p;
 }
 
+#pragma dont_inline on
 void fn_80157948(void *arg0, int arg1) {
     extern char lbl_801FB590[];
     extern char lbl_801FF2E8;
@@ -3484,17 +3485,14 @@ void fn_8015AF6C(void) {
 void fn_8015AF70(void **arg0) {
     char *p;
     char *q;
-    s32 n;
     extern char *fn_8015AAA0(s32);
     p = (char *)arg0[0];
     *(s32 *)(p + 0x20) -= 1;
-    if (arg0 != 0) {
-        n = *(s16 *)(p + 0x10);
-        q = fn_8015AAA0(((n + 0x1F) / 32) - 1);
-        arg0[0] = *(void **)(q + 0xC);
-        *(void **)(q + 0xC) = arg0;
-        *(s32 *)(q + 8) += 1;
-    }
+    if (arg0 == 0) return;
+    q = fn_8015AAA0(((*(s16 *)(p + 0x10) + 0x1F) / 32) - 1);
+    arg0[0] = *(void **)(q + 0xC);
+    *(void **)(q + 0xC) = arg0;
+    *(s32 *)(q + 8) += 1;
 }
 
 extern s32 lbl_801FFFA8;
@@ -3817,6 +3815,31 @@ void fn_80163B40(u8 *arg0, f32 x, f32 y, f32 w, f32 h) {
     *(volatile u8 *)0xCC008000 = r6;
 }
 
+void fn_80164754(u32 arg0, s32 arg1) {
+    ListNode80164 *prev = NULL;
+    ListNode80164 *n = lbl_80200010;
+    u32 *p;
+    while (n != NULL) {
+        u32 *d = n->data;
+        if (arg0 == d[0]) {
+            return;
+        }
+        if ((s32)d[1] <= arg1) {
+            prev = n;
+        }
+        n = n->next;
+    }
+    p = (u32 *)fn_80157BD0(8);
+    p[0] = arg0;
+    p[1] = arg1;
+    if (prev != NULL) {
+        fn_80157948(prev, (int)p);
+    } else {
+        lbl_80200010 = fn_801579CC(lbl_80200010, p);
+    }
+}
+#pragma auto_inline reset
+
 extern ListNode80164 *lbl_80200010;
 extern f32 lbl_801A7090[3];
 extern f32 lbl_80200018, lbl_8020001C, lbl_80200020;
@@ -3829,6 +3852,7 @@ void fn_801647FC(u32 arg0) {
     fn_80164754(arg0, 0x80);
 }
 
+#pragma auto_inline off
 void fn_80164820(u32 arg0) {
     ListNode80164 *prev = NULL;
     ListNode80164 *n = lbl_80200010;
@@ -3847,7 +3871,6 @@ void fn_80164820(u32 arg0) {
         n = n->next;
     }
 }
-
 void fn_80164C90(void) {
     lbl_80200018 = lbl_801A7090[0];
     lbl_8020001C = lbl_801A7090[1];
@@ -4031,18 +4054,18 @@ void fn_801706E8(void *arg0, s32 arg1) {
     M2C_FIELD(arg0, s32 *, 0x54) = fn_801705F8(arg1, M2C_FIELD(arg0, u16 *, 0x1C));
 }
 
-void fn_80173A28(s32 *arg0, s32 arg1, s32 *arg2, s32 arg3) {
-    s32 *d = arg0;
-    d[0] = arg2[0];
+void fn_80173A28(u8 *arg0, s32 arg1, u8 *arg2, s32 arg3) {
+    u8 *d = arg0;
+    *(s32 *)d = *(s32 *)arg2;
     arg2 += arg3;
     d += arg1;
-    d[0] = arg2[0];
+    *(s32 *)d = *(s32 *)arg2;
     arg2 += arg3;
     d += arg1;
-    d[0] = arg2[0];
+    *(s32 *)d = *(s32 *)arg2;
     arg2 += arg3;
     d += arg1;
-    d[0] = arg2[0];
+    *(s32 *)d = *(s32 *)arg2;
 }
 
 extern void (*lbl_801A8598[4])(s32, s32, s32, s32);
@@ -4058,7 +4081,7 @@ void fn_80174E4C(void *arg0, void *arg1, s32 arg2, s32 arg3) {
         base = (arg2 >> (M2C_FIELD(arg0, u8 *, 0x30) + 1)) + (((arg3 >> (M2C_FIELD(arg0, u8 *, 0x31) + 1)) * M2C_FIELD(arg0, u16 *, 0x28)) + M2C_FIELD(arg1, s32 *, 0x18));
         for (j = 0; j < cnt; j++) {
             s32 off = *p++;
-            lbl_801A8598[(arg3 & 1) | ((arg2 & 1) << 1)](M2C_FIELD(arg1, s32 *, 0x14) + off, M2C_FIELD(arg0, u16 *, 0x28), base + off, M2C_FIELD(arg0, u16 *, 0x28));
+            lbl_801A8598[((arg2 << 1) & 2) | (arg3 & 1)](M2C_FIELD(arg1, s32 *, 0x14) + off, M2C_FIELD(arg0, u16 *, 0x28), base + off, M2C_FIELD(arg0, u16 *, 0x28));
         }
         arg1 = (u8 *)arg1 + 0x34;
         arg0 = (u8 *)arg0 + 0x38;
