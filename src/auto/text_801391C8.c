@@ -6388,6 +6388,15 @@ void fn_8015DD80(void *arg0, s32 arg1) {
     }
 }
 
+void fn_8015E090(void *p) {
+    extern void fn_8015AEB4(void *, s32);
+    while (p != NULL) {
+        void *next = *(void **)p;
+        fn_8015AEB4(p, 0x78);
+        p = next;
+    }
+}
+
 void fn_8015E4C4(u8 **a, s32 *b, u8 *node, s32 n, s32 depth) {
     s32 i;
     for (i = 0; i < n; i++) {
