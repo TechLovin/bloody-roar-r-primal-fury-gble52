@@ -114,6 +114,17 @@ void fn_8013C748(void) {
     *(void **)(lbl_801A54C0 + 0x48) = fn_80139AF4;
 }
 
+void fn_8013CCF0(u8 arg0, s32 arg1) {
+    extern void fn_801197CC(u8, s32);
+    extern u8 lbl_801FFE58;
+    extern s32 lbl_801FFE5C;
+    if (lbl_801FFE58 != arg0 || lbl_801FFE5C != arg1) {
+        fn_801197CC(arg0, arg1);
+        lbl_801FFE58 = arg0;
+        lbl_801FFE5C = arg1;
+    }
+}
+
 void fn_8013CD94(s32 arg0, s32 arg1, s32 arg2, s32 arg3) {
     M2C_UNK fn_8011D26C(s32, s32, s32, s32);
     extern s32 lbl_801FFE6C;
