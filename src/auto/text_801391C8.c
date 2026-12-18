@@ -854,10 +854,12 @@ void fn_8013D738(void) {
     lbl_801FFEA4 = 0;
 }
 
+#pragma dont_inline on
 void fn_8013D768(void) {
     extern s32 lbl_801FFEA0;
     lbl_801FFEA0 = 0;
 }
+#pragma dont_inline reset
 
 s32 fn_8013D774(void) {
     extern s32 lbl_801FFEA0;
@@ -5741,20 +5743,18 @@ u8 fn_8017156C(BitReader *r) {
 }
 
 s32 fn_80171C50(BitReader *r) {
-    u32 v;
-    u32 *p;
     s32 n = r->bits;
+    u32 v;
     if (n < 0) {
-        p = r->ptr;
         n = 31;
-        r->ptr = p + 1;
-        v = *p;
+        v = *r->ptr++;
         r->cache = v;
     } else {
         v = r->cache;
     }
+    v >>= n;
     r->bits = n - 1;
-    return (v >> n) & 1;
+    return v & 1;
 }
 
 s32 fn_80171C90(BitReader *r) {
