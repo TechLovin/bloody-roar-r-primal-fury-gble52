@@ -3,10 +3,11 @@
 
 extern u32 lbl_801E1618[][16];
 void fn_80121D68(u32 arg0, u8 arg1, u8 arg2) {
-    u32 t = arg0 * 8;
+    u32 t;
     if (arg1 == 0xFF) {
         arg1 = 8;
     }
+    t = arg0 * 8;
     lbl_801E1618[arg1][arg2] = (t * 0x600) / 240;
 }
 
