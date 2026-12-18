@@ -107,3 +107,7 @@ void fn_80166184(s32 arg0) {
     lbl_80200050 = arg0;
 }
 
+void fn_8016618C(void *arg0, s32 arg1) {
+    M2C_FIELD(arg0, s32 *, 0x58) = arg1;
+}
+
