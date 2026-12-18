@@ -11,6 +11,7 @@ typedef struct PHead { u32 unk0; s16 unk4; u32 *unk8; u32 unkC; PNode *unk10; PN
 typedef struct PFree { struct PFree *next; } PFree;
 typedef struct PEnt { u32 unk0; u32 unk4; void *unk8; void *unkC; void *unk10; char name[0x10]; u32 unk24; u32 unk28; u32 unk2C; u32 unk30; u32 unk34; u32 unk38; u32 unk3C; } PEnt;
 extern PHead lbl_801AA428;
+void fn_8000F230(void *, const char *);
 extern void fn_800EF0E8(void *, u32 *);
 extern void fn_80149E88(void *, void *, int);
 extern Node lbl_801A8778;
@@ -521,6 +522,41 @@ void fn_8000FEA0(void) {
 
 void fn_8000FEA4(void) {
 
+}
+
+void fn_800115E8(EOwner *p) {
+    s32 i;
+    ESlot *s;
+    EObj *o;
+    s32 off = 0;
+    for (i = 0; i < p->count; i++) {
+        s = (ESlot *)((char *)p->slots + off);
+        o = s->obj;
+        if (o != NULL) {
+            if (!(s->flags & 2) && (s->flags & 0x1C0)) {
+                s->flags &= ~0x1C0;
+                if (o != NULL) {
+                    if (!eobj_check(o)) {
+                        fn_8014D808(o);
+                    }
+                }
+            }
+        }
+        off += 0xB4;
+    }
+    if (p->flags & 0x40) {
+        fn_8014B2F0(p->f30);
+    } else {
+        fn_80149CB0(p->f30);
+    }
+}
+
+void fn_800116E4(EObj *o) {
+    if (o != NULL) {
+        if (eobj_check(o)) {
+            fn_8014D598(o);
+        }
+    }
 }
 
 void fn_80012F88(void) {
