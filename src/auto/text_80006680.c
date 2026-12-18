@@ -1996,6 +1996,21 @@ void fn_800B7188(s32 arg0) {
     lbl_801FF780 |= arg0;
 }
 
+extern f32 lbl_8020128C;
+void fn_800B7A10(f32 *out, f32 *in) {
+    f32 *tbl = lbl_801FF46C;
+    s32 a = ((s32)(lbl_8020128C * in[0]) + 2) >> 2;
+    s32 b = ((s32)(lbl_8020128C * in[1]) + 2) >> 2;
+    f32 c = tbl[a & 0x3FFF];
+    f32 d = tbl[(a + 0x1000) & 0x3FFF];
+    f32 e = tbl[(b + 0x1000) & 0x3FFF];
+    f32 f = tbl[b & 0x3FFF];
+    out[0] = d;
+    out[1] = c * e;
+    out[2] = c * f;
+    out[3] = in[3];
+}
+
 void fn_800B7CD4(void *arg0, void *arg1) {
     M2C_FIELD(arg0, f32 *, 0) = (f32) M2C_FIELD(arg1, f32 *, 0);
     M2C_FIELD(arg0, f32 *, 4) = (f32) M2C_FIELD(arg1, f32 *, 4);
