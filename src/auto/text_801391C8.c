@@ -3393,9 +3393,11 @@ void fn_80157B58(void) {
     fn_8015A960(lbl_801A71B0, lbl_801A7620, lbl_801A71EC, lbl_801FF308, 0x3C, 8);
 }
 
+#pragma dont_inline on
 void fn_80157B9C(void *arg0) {
     fn_800F7574(fn_8014F5EC(), arg0);
 }
+#pragma dont_inline reset
 
 s32 fn_80157BD0(s32 arg0) {
     extern char lbl_801A7208[];
@@ -3485,13 +3487,11 @@ void fn_8015AF6C(void) {
 void fn_8015AF70(void **arg0) {
     char *p;
     char *q;
-    s32 n;
     extern char *fn_8015AAA0(s32);
     p = (char *)arg0[0];
-    n = *(s16 *)(p + 0x10);
     *(s32 *)(p + 0x20) -= 1;
     if (arg0 != 0) {
-        q = fn_8015AAA0(((n + 0x1F) / 32) - 1);
+        q = fn_8015AAA0(((*(s16 *)(p + 0x10) + 0x1F) / 32) - 1);
         arg0[0] = *(void **)(q + 0xC);
         *(void **)(q + 0xC) = arg0;
         *(s32 *)(q + 8) += 1;
