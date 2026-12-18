@@ -893,6 +893,15 @@ void fn_80141FCC(void *arg0, s32 arg1, f32 farg0, f32 farg1) {
     }
 }
 
+s32 fn_8014206C(void *arg0) {
+    extern void fn_80156744();
+    if (arg0 != NULL && *(void **)((char *)arg0 + 0x18) != NULL) {
+        fn_80156744(*(void **)((char *)arg0 + 0x18));
+        return 1;
+    }
+    return 0;
+}
+
 void fn_801420AC(void *arg0, s32 arg1) {
     struct S { char pad[0x1C]; void *unk1C; } *p = arg0;
     extern void fn_80156480(void *, s32);
