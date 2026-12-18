@@ -250,6 +250,18 @@ extern u8 lbl_801A0DB4[];
 void fn_800F8BAC(void *, int, void *, ...);
 s32 fn_801072AC(void *, s32, s32, s32, void *, s32);
 void fn_80108288(u32);
+typedef struct Req72AC {
+    u32 pad0[2];
+    u32 state;
+    s32 status;
+    s32 f10;
+    s32 f14;
+    s32 f18;
+    u32 pad1c;
+    s32 f20;
+    u32 pad24;
+    void *f28;
+} Req72AC;
 s32 fn_80104B8C();
 void fn_80105140(s32, void *, s32);
 u32 fn_80104FE0(s32, s32, u32);
@@ -4880,6 +4892,32 @@ void fn_801086E8(s32 arg0, u32 arg1) {
         lbl_801FFB28 &= ~(0x80000000U >> lbl_801FEF78);
         memset(lbl_801D0E98 + lbl_801FEF78 * 0xC, 0, 0xC);
         fn_80101218(lbl_801FEF78, fn_80108944);
+    }
+}
+
+void fn_801087AC(s32 arg0, s32 arg1) {
+    extern s32 OSDisableInterrupts();
+    extern void OSRestoreInterrupts(s32);
+    extern u32 lbl_801FFB24;
+    extern u32 lbl_801FFB30;
+    extern u32 lbl_801FFB34;
+    extern u32 lbl_801FFB38;
+    u32 mask = 0x80000000U >> arg0;
+    s32 ints;
+    if (lbl_801FFB24 & mask) {
+        if (!(arg1 & 0xF)) {
+            fn_80108544(arg0);
+        }
+        if (arg1 & 8) {
+            ints = OSDisableInterrupts();
+            fn_801009C0(mask);
+            lbl_801FFB24 &= ~mask;
+            lbl_801FFB30 &= ~mask;
+            lbl_801FFB34 &= ~mask;
+            lbl_801FFB38 &= ~mask;
+            fn_800FC33C(arg0, 0);
+            OSRestoreInterrupts(ints);
+        }
     }
 }
 
