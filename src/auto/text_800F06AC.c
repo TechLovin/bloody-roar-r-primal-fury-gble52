@@ -1561,7 +1561,6 @@ s32 fn_800F5830(void) {
 }
 
 #pragma peephole reset
-#pragma scheduling reset
 void fn_800F58B8(void) {
     ((void (**)(void *))gDBCommTable)[5](gDBCommTable);
 }
@@ -1569,6 +1568,7 @@ void fn_800F58B8(void) {
 void fn_800F58E8(void) {
     ((void (**)(void *))gDBCommTable)[6](gDBCommTable);
 }
+#pragma scheduling reset
 
 void EXI2_Init(void) {
 
@@ -2899,14 +2899,15 @@ void DBPrintf(const char *fmt, ...) {
 }
 
 void fn_80103A9C(f32 m[4][4], f32 t, f32 b, f32 l, f32 r, f32 n, f32 f) {
-    f32 tmp = 1.0f / (r - l);
-    f32 tmp2;
     f32 tmp3;
+    f32 tmp2;
+    f32 tmp;
+    tmp = 1.0f / (r - l);
+    tmp2 = 1.0f / (t - b);
     m[0][0] = 2.0f * tmp;
     m[0][1] = 0.0f;
     m[0][2] = 0.0f;
     m[0][3] = -(r + l) * tmp;
-    tmp2 = 1.0f / (t - b);
     m[1][0] = 0.0f;
     m[1][1] = 2.0f * tmp2;
     m[1][2] = 0.0f;
