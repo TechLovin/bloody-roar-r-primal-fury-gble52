@@ -2614,9 +2614,10 @@ void fn_80021D60(void) {
 }
 
 void fn_80021D74(void) {
-    if (lbl_801AAFF8.f10 != 2) {
-        if (lbl_801AAFF8.f10 < 2) {
-        }
+    s32 v = lbl_801AAFF8.f10;
+    if (v == 2) {
+    } else if (v >= 2) {
+    } else {
     }
 }
 
@@ -4106,6 +4107,15 @@ void fn_800AFCDC(void) {
 void fn_800B083C(f32 *v) {
     extern f32 lbl_802011B8;
     f32 z = lbl_802011B8;
+    v[2] = z;
+    v[1] = z;
+    v[0] = z;
+}
+
+void fn_800B0850(f32 *v) {
+    extern f32 lbl_802011B8;
+    f32 z = lbl_802011B8;
+    v[3] = z;
     v[2] = z;
     v[1] = z;
     v[0] = z;
