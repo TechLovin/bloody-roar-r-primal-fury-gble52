@@ -10,6 +10,9 @@ typedef struct St80026 { s32 pad0[2]; s32 f8; s32 fC; s32 f10; s32 f14; u8 pad18
 typedef struct UnkObjBF { u8 pad[0x14]; u32 r : 8; u32 g : 8; u32 b : 8; u32 a : 8; } UnkObjBF;
 typedef struct UnkObj800A6 { u8 pad[0x14]; u32 color; } UnkObj800A6;
 typedef struct TblEnt { s32 a; s32 b; s32 c; } TblEnt;
+typedef struct SndObj { u8 pad0[8]; u32 flags; u8 pad1[0x33 - 0xC]; u8 unk33; u8 pad34; u8 unk35; u8 unk36; u8 unk37; } SndObj;
+typedef struct SndEnt { u8 pad[0x4c]; s32 unk4C; u8 pad50[4]; u8 unk54, unk55, unk56, unk57; u8 pad58[4]; s32 unk5C; } SndEnt;
+void fn_800A497C(u32, s32, u8, u8, u8);
 typedef struct Node800B { u8 pad0[8]; struct Node800B *next; u8 padC[4]; struct Node800B *child; } Node800B;
 typedef struct Slot8001C1B8 { char pad[0x34]; s32 a, b, c, d; } Slot8001C1B8;
 typedef struct Glob8001C1B8 { char pad[0x664]; Slot8001C1B8 *slot; } Glob8001C1B8;
@@ -4305,6 +4308,23 @@ void fn_8008FAB4(void) {
     }
 }
 
+extern void fn_801076AC(void *, int);
+extern void fn_80107824(void *, void *);
+extern void fn_8010A040(void);
+extern void fn_8010A058(s32);
+extern void fn_8010A064(int);
+extern void fn_8010A324(u8);
+extern void fn_8010A350(u8);
+extern void fn_80090E5C(void);
+void fn_80090D44(u8 arg0) {
+    extern s32 lbl_801FF664;
+    extern s32 lbl_801FF674;
+    if (arg0 == 0) {
+        lbl_801FF674 = 1;
+        lbl_801FF664 = 0;
+    }
+}
+
 void fn_80091378(s32 arg0) {
     extern s32 lbl_801FF660;
     lbl_801FF660 = arg0;
@@ -5017,13 +5037,11 @@ f32 fn_800B6EF8(void *arg0) {
 void fn_800B6F44(f32 *out, f32 x) {
     extern f32 lbl_8020128C;
     extern f32 lbl_802011F8;
-    f32 *tbl = lbl_801FF46C;
-    f32 z = lbl_802011F8;
     s32 a = ((s32)(lbl_8020128C * x) + 2) >> 2;
+    f32 *tbl = lbl_801FF46C;
     out[0] = tbl[(a + 0x1000) & 0x3FFF];
     out[1] = lbl_801FF46C[a & 0x3FFF];
-    out[3] = z;
-    out[2] = z;
+    out[3] = out[2] = lbl_802011F8;
 }
 
 void fn_800B70B4(char *arg0, s32 arg1, s32 arg2, s32 arg3) {
