@@ -2860,6 +2860,20 @@ void fn_80013048(void) {
     }
 }
 
+void fn_800130F8(void *arg0, s32 idx, s32 mode) {
+    s16 *cnt = *(s16 **)((char *)arg0 + 0x24);
+    if (cnt == NULL) {
+        idx = -1;
+    } else if (*cnt <= 0) {
+        idx = -1;
+    } else if (idx >= *cnt) {
+        idx = -1;
+    }
+    lbl_801FF4EC = mode;
+    lbl_801FF4E8 = *(void **)(*(char **)((char *)arg0 + 0x38) + idx * 0xB4 + 0xB0);
+    fn_80149E88(*(void **)((char *)arg0 + 0x30), fn_80013048, 0);
+}
+
 s32 fn_80013258(void) {
     return 0;
 }
@@ -6680,6 +6694,18 @@ void fn_800B2EB4(BufState *s) {
     s->data = 0;
     s->count = 0;
     s->flags = 0;
+    s->rem = 0;
+    s->pos = 0;
+    s->hi = 0;
+    s->lo = 0xFFFF;
+}
+
+void fn_800B2EE0(BufState *s, s32 size, u32 flags, s32 alloc) {
+    if (alloc != 0) {
+        s->data = (u32 *)fn_80007870(lbl_801A8760, size + 4);
+        s->count = size / 4;
+    }
+    s->flags = flags;
     s->rem = 0;
     s->pos = 0;
     s->hi = 0;
