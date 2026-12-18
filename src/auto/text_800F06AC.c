@@ -302,7 +302,7 @@ extern volatile u16 __DSPRegs[];
 #define DSPREG(off) __DSPRegs[(off) / 2]
 #define SIREG6C00 (*(volatile u32 *)0xCC006C00)
 extern u32 lbl_801FFB3C;
-extern void fn_80109DD8(void);
+extern void fn_80109DD8(u32, void *);
 s32 fn_801003A8(void *);
 s32 fn_80100474(void *);
 extern u32 lbl_801D0AA0[4];
@@ -2719,6 +2719,27 @@ void fn_800FADF8(void* qv) {
         *(char**)(p + 8) = 0;
         fn_800FD3B8(p);
     }
+}
+
+s32 fn_800FAE68(void *arg0) {
+    Q_800FAE68 *q = arg0;
+    s32 prev = 0;
+    T_800FAE68 *t;
+    if (q->head != 0 && q->head->unk2E4 != 0) return 0;
+    if (q->tail != 0 && q->tail->unk2E0 != 0) return 0;
+    for (t = q->head; t != 0; t = t->unk2E0) {
+        if (t->unk2E0 != 0 && t != t->unk2E0->unk2E4) return 0;
+        if (t->unk2E4 != 0 && t != t->unk2E4->unk2E0) return 0;
+        if (t->unk2C8 != 4) return 0;
+        if (t->unk2D0 < prev) return 0;
+        prev = t->unk2D0;
+    }
+    if (q->unk8 != 0) {
+        if (q->unkC <= 0) return 0;
+    } else {
+        if (q->unkC != 0) return 0;
+    }
+    return 1;
 }
 
 #pragma scheduling reset
