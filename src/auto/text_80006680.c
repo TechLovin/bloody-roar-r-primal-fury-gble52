@@ -2,6 +2,13 @@
 #include "common.h"
 
 typedef struct V3 { f32 x, y, z; } V3;
+typedef struct TblEnt { s32 a; s32 b; s32 c; } TblEnt;
+typedef struct Tbl8000 {
+    s16 unk0;
+    s16 unk2;
+    s32 unk4;
+    TblEnt *unk8;
+} Tbl8000;
 s64 OSGetTime();
 int OSDisableInterrupts();
 int OSRestoreInterrupts();
@@ -3146,7 +3153,7 @@ void fn_8008CBF4(void) {
     }
     if (lbl_801A8C34[10] & 0x1000) {
         lbl_801FE9F0 = lbl_80200E20;
-        lbl_801FE9FC = lbl_801FE9F4 = lbl_80200E44;
+        lbl_801FE9F4 = lbl_801FE9FC = lbl_80200E44;
         lbl_801FE9F8 = lbl_80200E50;
         lbl_801FEA00 = lbl_80200DF4;
     }
