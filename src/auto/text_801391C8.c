@@ -151,6 +151,18 @@ void fn_8013F120(void) {
     fn_8013BC20(0);
 }
 
+void fn_8013F144(void **arg0) {
+    void *temp_r4;
+    void *temp_r4_2;
+
+    if (arg0 != NULL) {
+        temp_r4 = *arg0;
+        M2C_FIELD(temp_r4, M2C_UNK (**)(void **, void *), 0x30)(arg0, temp_r4);
+        temp_r4_2 = *arg0;
+        M2C_FIELD(temp_r4_2, M2C_UNK (**)(void **, void *), 0x34)(arg0, temp_r4_2);
+    }
+}
+
 void fn_8013F504(void) {
     extern s32 lbl_801FFED4;
     extern s32 lbl_801FFED8;
