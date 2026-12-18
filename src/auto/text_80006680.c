@@ -1033,17 +1033,18 @@ s32 fn_8000BFDC(void) {
 }
 
 extern s32 fn_80104B8C();
-extern s32 fn_80104E80(void *);
+extern s32 fn_80104E80(s32, void *);
 extern void fn_80104FBC(void *, s32);
 extern void *fn_8014F5EC();
 extern void fn_800F7574(void *, void *);
 u32 fn_8000C0CC(void) {
     FileInfoTmp info;
     u32 size;
-    if (fn_80104B8C() < 0) {
+    s32 h = fn_80104B8C();
+    if (h < 0) {
         return 0;
     }
-    if (fn_80104E80(&info) == 0) {
+    if (fn_80104E80(h, &info) == 0) {
         return 0;
     }
     size = (info.length + 0x1F) & ~0x1F;
