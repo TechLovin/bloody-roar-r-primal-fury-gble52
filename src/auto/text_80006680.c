@@ -14359,8 +14359,8 @@ s32 *fn_800D90C8(s32 a, u8 *arg1, s32 *arg2) {
 
 s32 *fn_800D9150(s32 a, u8 *arg1, s32 *arg2) {
     extern void fn_80008544(s32, s32, s32);
-    s32 (*f)(void *, void *, s32) = (s32 (*)(void *, void *, s32))fn_800C5B7C;
-    *(s32 *)(lbl_801A8D78 + 0x864) = f(*(void **)(arg1 + 0x10C), *(void **)(arg1 + 0x108), arg2[0]);
+    extern s32 fn_800C5B7C(void *, void *, s32);
+    *(s32 *)(lbl_801A8D78 + 0x864) = fn_800C5B7C(*(void **)(arg1 + 0x10C), *(void **)(arg1 + 0x108), arg2[0]);
     *(s32 *)(lbl_801A8D78 + 0x60) = arg2[1];
     *(f32 *)(lbl_801A8D78 + 0x460) = *(f32 *)&arg2[2];
     fn_80008544(0x10, 0x800, 1);
