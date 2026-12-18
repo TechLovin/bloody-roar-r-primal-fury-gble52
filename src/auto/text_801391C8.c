@@ -85,6 +85,12 @@ void fn_80144EEC(void *arg0, f32 farg0) {
     }
 }
 
+void fn_80144F14(void *arg0, f32 farg0) {
+    if (arg0 != NULL) {
+        M2C_FIELD(arg0, f32 *, 0x3C) = farg0;
+    }
+}
+
 s32 fn_80145108(void) {
     extern s32 lbl_801FFF04;
     return lbl_801FFF04;
