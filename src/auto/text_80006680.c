@@ -2108,11 +2108,10 @@ int fn_8000D724() {
     }
     n = *(PNode **)(lbl_801AA400 + 0x10);
     while ((u32)n->item != 1) {
-        u32 f = *n->item;
-        n = n->next;
-        if (!(f & 0x100)) {
+        if (!(*n->item & 0x100)) {
             i++;
         }
+        n = n->next;
     }
     return i;
 }
