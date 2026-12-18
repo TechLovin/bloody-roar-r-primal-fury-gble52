@@ -1663,9 +1663,10 @@ u32 fn_8000CE28(char *name) {
             s = len + s;
             s -= 0xF;
         }
-        if (fn_800EEF54((s32)n, s) == 0) {
-            goto done;
+        if (fn_800EEF54((s32)n, s) != 0) {
+            continue;
         }
+        goto done;
     }
     e = 0;
 done:
@@ -4688,7 +4689,7 @@ void fn_800B1038(f32 *out, f32 *in) {
     extern f32 lbl_802011E4;
     f32 *tbl = lbl_801FF46C;
     f32 y;
-    f32 pad;
+    f32 pad[2];
     s32 a = ((s32)(lbl_802011E0 * in[0]) + 2) >> 2;
     s32 b = ((s32)(lbl_802011E0 * in[1]) + 2) >> 2;
     f32 c = tbl[(a + 0x1000) & 0x3FFF];
