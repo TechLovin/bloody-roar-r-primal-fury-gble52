@@ -1,6 +1,8 @@
 /* Functions from 0x801391C8 to 0x8017882C, found by decomp-toolkit. */
 #include "common.h"
 
+extern M2C_UNK lbl_801FF0D0;
+extern M2C_UNK lbl_801FF0D8;
 typedef struct Obj141EDC Obj141EDC;
 struct Obj141EDC {
     void **vtbl;
