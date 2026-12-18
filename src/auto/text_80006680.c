@@ -1588,6 +1588,14 @@ void fn_800BD7EC(void) {
     lbl_801FF7C8 = 0;
 }
 
+s32 fn_800BDB00(s32 arg0) {
+    extern u32 lbl_801FF7C8[2];
+    if (lbl_801FF7C8[arg0] & 2) {
+        return 0;
+    }
+    return 1;
+}
+
 extern s32 lbl_801FF7F8[];
 extern u16 lbl_801FF7D0[];
 extern u32 lbl_801FF7C8[];
