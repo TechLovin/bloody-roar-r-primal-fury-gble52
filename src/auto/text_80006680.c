@@ -3397,9 +3397,9 @@ s32 fn_80022EF0(LcgObj *arg0) {
     return (arg0->seed / 65536) & 0x7FFF;
 }
 
-s32 fn_80022F1C(void *arg0, s32 arg1, s32 arg2) {
-    *(s32 *)((u8 *)arg0 + 0x10) = *(s32 *)((u8 *)arg0 + 0x10) * 0x41C64E6D + 0x3039;
-    return arg1 + ((u32)(((*(s32 *)((u8 *)arg0 + 0x10) / 65536) & 0x7FFF) * (arg2 - arg1)) >> 15);
+s32 fn_80022F1C(LcgObj *arg0, s32 arg1, s32 arg2) {
+    arg0->seed = arg0->seed * 0x41C64E6D + 0x3039;
+    return arg1 + ((u32)(((arg0->seed / 65536) & 0x7FFF) * (arg2 - arg1)) >> 15);
 }
 
 extern s32 fn_8003DED8(void *, s32);
