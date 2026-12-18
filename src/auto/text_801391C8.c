@@ -176,6 +176,13 @@ void fn_8014F6B4(s32 arg0) {
     lbl_801FFF7C |= arg0;
 }
 
+s32 fn_801544DC(void *arg0) {
+    if (arg0 != NULL) {
+        return M2C_FIELD(arg0, s32 *, 4);
+    }
+    return 0;
+}
+
 f32 fn_80155AD8(void) {
     extern f32 lbl_80201D4C;
     return lbl_80201D4C;
