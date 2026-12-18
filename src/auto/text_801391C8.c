@@ -1191,14 +1191,14 @@ void fn_8014DC28(void *);
 void fn_8014DCC0(void *);
 void fn_8014DC28(void *self) {
     char *p = self;
-    void *fn_80156030(int, void *, int);
-    void fn_80155F80(void *, void *);
+    void *fn_80156030(int, s32, int);
+    void fn_80155F80(int, s32);
     void fn_80153BBC(u32);
     void fn_80153C38(u32);
     extern char lbl_801A6608[];
     (*(void (**)(void *))(*(char **)p + 0x4C))(self);
-    if (fn_80156030(0, *(void **)(p + 0x84), 0) == self) {
-        fn_80155F80(0, *(void **)(p + 0x84));
+    if (fn_80156030(0, *(s32 *)(p + 0x84), 0) == self) {
+        fn_80155F80(0, *(s32 *)(p + 0x84));
     }
     if (*(u32 *)(p + 0x74) != 0) {
         fn_80153BBC(*(u32 *)(p + 0x74));
@@ -1521,6 +1521,7 @@ void fn_801543A0(void *arg0, int arg1, int arg2) {
     extern char lbl_801FF250;
     extern char *lbl_801FFF88;
     extern void fn_801615F4(void *, int, void *);
+    Pool *q;
     if (arg0 == 0) {
         fn_801615F4(lbl_801A6D58, 0x184, &lbl_801FF250);
     }
@@ -1538,13 +1539,14 @@ void fn_801543A0(void *arg0, int arg1, int arg2) {
         lbl_801FFF88 = 0;
     }
     memset((s32)arg0, 0, 0x2C);
-    ((Pool *)arg0)->unk14 = -1;
-    ((Pool *)arg0)->unk18 = 0;
-    ((Pool *)arg0)->unk1C = -1;
-    ((Pool *)arg0)->unk24 = arg2 - 1;
-    ((Pool *)arg0)->unk20 = (arg1 + ((Pool *)arg0)->unk24) & ~((Pool *)arg0)->unk24;
-    ((Pool *)arg0)->unk28 = (Pool *)lbl_801FFF88;
-    lbl_801FFF88 = (char *)arg0;
+    q = arg0;
+    q->unk14 = -1;
+    q->unk18 = 0;
+    q->unk1C = -1;
+    q->unk24 = arg2 - 1;
+    q->unk20 = (arg1 + q->unk24) & ~q->unk24;
+    q->unk28 = (Pool *)lbl_801FFF88;
+    lbl_801FFF88 = (char *)q;
 }
 
 void fn_80154480(void) {
