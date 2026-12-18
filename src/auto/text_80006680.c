@@ -480,7 +480,13 @@ void fn_8001B484(LOwner *arg0) {
 
 void fn_8001B4D4(LOwner *arg0) {
     LNode *n;
-    if (!(arg0->flags & 0x4020)) {
+    int ok;
+    if (arg0->flags & 0x4020) {
+        ok = 0;
+    } else {
+        ok = 1;
+    }
+    if (ok) {
         for (n = arg0->list; n != 0; n = n->next) {
             if (n->obj != 0) {
                 n->obj->flags &= ~0x04000000;
