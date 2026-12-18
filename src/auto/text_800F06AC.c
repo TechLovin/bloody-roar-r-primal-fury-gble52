@@ -31,6 +31,7 @@ struct FThread {
 };
 
 extern u32 __OSMaskInterrupts(u32);
+long long __OSGetSystemTime(void);
 extern s32 lbl_801FF9B4;
 extern s32 lbl_801FF9B8;
 extern void (*lbl_801FF9B0)(void);
@@ -3419,18 +3420,18 @@ s32 fn_801047CC(u32 arg0, s32 arg1) {
     extern u8 lbl_801D0CB0[];
     extern void fn_800F6D70(s32 *);
     extern void fn_801040B8(void);
-    extern void fn_800F6FCC(void *, s32, s32, void *);
-    s32 t;
+    extern void fn_800F6FCC(void *, u64, void *);
+    u32 t;
     lbl_801FFA68 = arg1;
     lbl_801FFA60 = 0;
-    t = (*(u32 *)0x800000F8 >> 2) * 10;
     *(u32 *)0xCC006008 = 0x12000000;
     *(u32 *)0xCC006010 = 0x20;
     *(u32 *)0xCC006014 = arg0;
     *(u32 *)0xCC006018 = 0x20;
     *(u32 *)0xCC00601C = 3;
+    t = (*(u32 *)0x800000F8 >> 2) * 10;
     fn_800F6D70((s32 *)lbl_801D0CB0);
-    fn_800F6FCC(lbl_801D0CB0, 0, t, fn_801040B8);
+    fn_800F6FCC(lbl_801D0CB0, t, fn_801040B8);
     return 1;
 }
 
@@ -4141,6 +4142,55 @@ void fn_8010B924(const char *fmt, ...) {
 
 void fn_8010C1F8(void) {
 
+}
+
+void fn_8010D0D4(void *arg0) {
+    void *r0;
+    void *r3 = arg0;
+    if (r3 != NULL) {
+        r0 = r3;
+    } else {
+        r0 = lbl_801D0ED8 + 0x220;
+    }
+    *(void **)(lbl_801D0ED8 + 0x10C) = r0;
+    if (r3 != NULL) {
+    } else {
+        r3 = lbl_801D0ED8 + 0x220;
+    }
+    *(void **)(lbl_801D0ED8 + 0x21C) = r3;
+}
+
+s32 fn_8010D10C(s32 arg0, void **arg1) {
+    s32 ret;
+    char *p = lbl_801D0ED8 + arg0 * 0x110;
+    s32 en;
+    if (arg0 < 0 || arg0 >= 2 || *(u32 *)(p + 0x10C) == 0) {
+        return -0x80;
+    }
+    en = OSDisableInterrupts();
+    if (*(s32 *)p == 0) {
+        ret = -3;
+    } else if (*(s32 *)(p + 4) == -1) {
+        ret = -1;
+    } else {
+        *(s32 *)(p + 4) = -1;
+        ret = 0;
+        *(s32 *)(p + 0xD0) = 0;
+        *arg1 = p;
+    }
+    OSRestoreInterrupts(en);
+    return ret;
+}
+
+s32 fn_8010D1C4(s32 *arg0, s32 arg1) {
+    s32 en = OSDisableInterrupts();
+    if (arg0[0] != 0) {
+        arg0[1] = arg1;
+    } else if (arg0[1] == -1) {
+        arg0[1] = arg1;
+    }
+    OSRestoreInterrupts(en);
+    return arg1;
 }
 
 s32 fn_8010D228(s32 arg0) {
