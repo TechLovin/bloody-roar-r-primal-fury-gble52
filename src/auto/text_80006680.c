@@ -61,6 +61,24 @@ void fn_8000A300(void *arg0, s32 arg1, s8 arg2) {
     M2C_FIELD(arg0, s32 *, 0x18) = 0;
 }
 
+void fn_8000B22C(void) {
+    M2C_UNK OSResetSystem(M2C_UNK, M2C_UNK, M2C_UNK);
+    M2C_UNK fn_80007108();
+    M2C_UNK fn_800072EC();
+    M2C_UNK fn_8014F9A8(M2C_UNK);
+    fn_8000A224();
+    fn_8014F9A8(0);
+    fn_8014FA00(0);
+    fn_801505FC(1);
+    fn_800072EC();
+    fn_80007108();
+    fn_800072EC();
+    fn_80007108();
+    OSResetSystem(0, 1, 0);
+loop_1:
+    goto loop_1;
+}
+
 s32 fn_8000B7E8(void) {
     extern u32 lbl_801FF498;
     lbl_801FF498 = (lbl_801FF498 * 0x41C64E6D) + 0x3039;
