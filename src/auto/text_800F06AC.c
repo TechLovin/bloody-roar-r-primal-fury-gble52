@@ -3764,18 +3764,19 @@ void fn_80102BF8(s32 arg0) {
 }
 
 s32 fn_80102C74(void) {
-    volatile u16 *vi = (volatile u16 *)0xCC002000;
+    volatile u16 *p = (volatile u16 *)0xCC00202C;
     u8 *st;
     u32 v, h, h2, x;
-    h = vi[0x2C / 2] & 0x7FF;
+    h = p[0] & 0x7FF;
     do {
         h2 = h;
-        h = vi[0x2C / 2] & 0x7FF;
-        x = vi[0x2E / 2] & 0x7FF;
+        h = p[0] & 0x7FF;
+        x = p[1] & 0x7FF;
     } while (h2 != h);
     st = lbl_801FFA48;
     v = (h - 1) * 2 + (x - 1) / *(u16 *)(st + 0x1A);
-    return v < *(u16 *)(st + 0x18);
+    if (v < *(u16 *)(st + 0x18)) return 1;
+    return 0;
 }
 
 u32 fn_80102D84(void) {
@@ -6183,9 +6184,10 @@ void fn_80110744(s32 arg0, s32 arg1) {
 
 s32 fn_801107E0(s32 arg0) {
     void *tmp;
-    char *p;
     s32 en;
-    s32 r = fn_8010D10C(arg0, &tmp);
+    char *p;
+    s32 r;
+    r = fn_8010D10C(arg0, &tmp);
     if (r < 0) {
         return r;
     }
@@ -6679,31 +6681,31 @@ void fn_80115734(s32 arg0, s32 arg1, u32 arg2) {
     switch (arg1) {
     case 1:
         lbl_801FFC24 = arg0;
-        return;
+        break;
     case 2:
         lbl_801FFC24 = 0;
-        return;
+        break;
     case 0x100:
         switch (arg2 & 0xF00000) {
         case 0x200000:
             if ((arg2 & 0xFFFF) == 0x120) {
                 lbl_801FFC28 = 1;
             }
-            return;
+            break;
         case 0xF00000:
             lbl_801FEFB4 = 1;
             if (lbl_801FFC3C != 0) {
                 lbl_801FFC3C = 2;
             }
-            return;
+            break;
         }
-        return;
+        break;
     case 0x10:
         lbl_801FFC30 = 0x10;
-        return;
+        break;
     case 0x20:
         lbl_801FFC30 = 0x20;
-        return;
+        break;
     }
 }
 
