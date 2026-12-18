@@ -6038,6 +6038,34 @@ void fn_8010B8B4(s32 *arg0) {
 void fn_8010B924(const char *fmt, ...) {
 }
 
+void fn_8010C164(TNode *node) {
+    extern TNode *lbl_801FFBE4;
+    extern TNode *lbl_801FFBE8;
+    extern TNode *lbl_801FFBEC;
+    node->unk_8 = 0;
+    node->state = 3;
+    if (lbl_801FFBE8 == node) {
+        if (node->next != NULL) {
+            lbl_801FFBE8 = node->next;
+            node->next->prev = NULL;
+            return;
+        }
+        lbl_801FFBEC = NULL;
+        lbl_801FFBE4 = NULL;
+        lbl_801FFBE8 = NULL;
+        return;
+    }
+    if (lbl_801FFBE4 == node) {
+        lbl_801FFBE4 = node->prev;
+        node->prev->next = NULL;
+        lbl_801FFBEC = lbl_801FFBE8;
+        return;
+    }
+    lbl_801FFBEC = node->next;
+    node->prev->next = node->next;
+    node->next->prev = node->prev;
+}
+
 void fn_8010C1F8(void) {
 
 }
