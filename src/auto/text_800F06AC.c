@@ -6278,8 +6278,8 @@ void fn_8010C774(char *arg0) {
     char *p = lbl_801D0ED8;
     void (*cb)(s32, s32);
     if (arg0 != p + 0xE0) {
-        chan = 1;
         p = p + 0x110;
+        chan = 1;
         if (arg0 != lbl_801D0ED8 + 0x1F0) {
             chan = 2;
         }
@@ -6506,6 +6506,18 @@ void fn_8010E8DC(s32 arg0, s32 arg1) {
         p->unkD4 = NULL;
         cb(arg0, arg1);
     }
+}
+
+s32 fn_8010E9B8(s32 arg0, s32 arg1, s32 arg2, s32 arg3, void *arg4) {
+    DvdSlot *p = (DvdSlot *)lbl_801D0ED8 + arg0;
+    if (p->unk0 == 0) {
+        return -3;
+    }
+    p->unkD4 = arg4;
+    p->unkAC = (u32)arg2 >> 7;
+    p->unkB0 = arg1;
+    p->unkB4 = arg3;
+    return fn_8010CE3C(arg0, fn_8010E8DC);
 }
 
 s32 fn_8010EA1C(void *arg0) {
