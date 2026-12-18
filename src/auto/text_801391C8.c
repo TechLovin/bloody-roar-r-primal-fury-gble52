@@ -5162,9 +5162,8 @@ s32 fn_8015F238(s32);
 s32 fn_8015FBF4(s32);
 void fn_80160FD4(s32);
 s32 fn_80161278(s32 arg0) {
-    s32 var_r30;
     s32 self = arg0;
-    var_r30 = 0;
+    s32 var_r30 = 0;
     if (fn_8015B534() != 1) {
         return 0;
     }
