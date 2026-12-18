@@ -3196,6 +3196,10 @@ void fn_801193A0(s32 arg0) {
     M2C_FIELD(__peReg, u16 *, 2) = (u16) ((M2C_FIELD(__peReg, u16 *, 2) & 0xFFFFFFFB) | ((arg0 * 4) & 0x3FC));
 }
 
+void fn_801193BC(u8 arg0, s32 arg1, s32 arg2) {
+    M2C_FIELD(__peReg, u16 *, 0) = (u16) ((((arg0 & 0xFFFFFFF1) | (arg1 * 2)) & 0xFFFFFFEF) | ((arg2 * 0x10) & 0xFF0));
+}
+
 void fn_801193E4(u32 arg0, u32 arg1, u32 *arg2) {
     u32 v = ((arg0 * 4) & 0x3FFFC) | 0xC8000000;
     v = (v & 0xFFC00FFF) | ((arg1 << 0xC) & 0x0FFFF000);
