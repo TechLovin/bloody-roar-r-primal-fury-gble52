@@ -5927,7 +5927,7 @@ extern s32 lbl_801FFB9C;
 extern s32* lbl_801FFBA0;
 extern s32 lbl_801FFBA4;
 extern void* __OSSetInterruptHandler(s16, void*);
-extern void fn_8010AA90(void);
+extern void fn_8010AA90(u32, void *);
 extern void fn_8010AB08(void);
 #pragma scheduling off
 s32 fn_8010A828(s32 arg0) {
@@ -6152,6 +6152,45 @@ void fn_8010B8B4(s32 *arg0) {
 }
 
 void fn_8010B924(const char *fmt, ...) {
+}
+
+void fn_8010C0C4(void *arg0) {
+    extern void *lbl_801FFBE4;
+    extern void *lbl_801FFBE8;
+    extern void *lbl_801FFBEC;
+    void *temp_r4;
+    void *var_r5;
+
+    if (lbl_801FFBE8 == NULL) {
+        lbl_801FFBEC = arg0;
+        lbl_801FFBE4 = arg0;
+        lbl_801FFBE8 = arg0;
+        M2C_FIELD(arg0, void **, 0x3C) = NULL;
+        M2C_FIELD(arg0, void **, 0x38) = NULL;
+        return;
+    }
+    var_r5 = lbl_801FFBE8;
+    while (var_r5 != NULL) {
+        if ((u32) M2C_FIELD(arg0, u32 *, 4) < (u32) M2C_FIELD(var_r5, u32 *, 4)) {
+            M2C_FIELD(arg0, void **, 0x3C) = M2C_FIELD(var_r5, void **, 0x3C);
+            M2C_FIELD(var_r5, void **, 0x3C) = arg0;
+            M2C_FIELD(arg0, void **, 0x38) = var_r5;
+            temp_r4 = M2C_FIELD(arg0, void **, 0x3C);
+            if (temp_r4 == NULL) {
+                lbl_801FFBE8 = arg0;
+            } else {
+                M2C_FIELD(temp_r4, void **, 0x38) = arg0;
+            }
+            break;
+        }
+        var_r5 = M2C_FIELD(var_r5, void **, 0x38);
+    }
+    if (var_r5 == NULL) {
+        M2C_FIELD(lbl_801FFBE4, void **, 0x38) = arg0;
+        M2C_FIELD(arg0, void **, 0x38) = NULL;
+        M2C_FIELD(arg0, void **, 0x3C) = lbl_801FFBE4;
+        lbl_801FFBE4 = arg0;
+    }
 }
 
 void fn_8010C164(TNode *node) {
