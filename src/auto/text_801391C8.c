@@ -38,6 +38,12 @@ void fn_8013F504(void) {
     lbl_801FFED8 = 0;
 }
 
+void fn_801406EC(void *arg0, f32 farg0) {
+    if (arg0 != NULL) {
+        M2C_FIELD(arg0, f32 *, 8) = farg0;
+    }
+}
+
 s32 fn_8014073C(void) {
     extern s32 lbl_801FFEEC;
     return lbl_801FFEEC;
