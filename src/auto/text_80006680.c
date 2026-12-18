@@ -6441,7 +6441,8 @@ extern s16 lbl_8017F0F4[];
 void fn_8003FE3C(s32 arg0) {
     extern u8 lbl_801ABBE8[];
     s32 *g = (s32 *)(lbl_801ABBE8 + 0x410);
-    g[0] = 3;
+    lbl_801ABBE8[0x410 + 3] = 3;
+    *(s32 *)(lbl_801ABBE8 + 0x410) = 3;
     if (arg0 < 0) {
         g[3] = fn_8003EAFC(3, 0);
         if (g[3] < 0) {
@@ -6703,7 +6704,7 @@ s32 fn_80046740(void) {
 
 static inline u8 *fn_80046868_get(void) {
     extern u8 lbl_8020000B;
-    extern void fn_800132CC(void);
+    extern void fn_800132CC(u8 *);
     extern s32 fn_80046740(void);
     void *fn_8016317C(s32);
     void *fn_801623A4(s32, s32, s32);
