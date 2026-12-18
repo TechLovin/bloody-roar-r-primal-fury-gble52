@@ -366,6 +366,22 @@ void fn_8014F6C4(void) {
     fn_8014DDDC();
 }
 
+void fn_80150C20(u8 *arg0, u8 arg1, u8 arg2, u8 arg3) {
+    u8 temp_r7;
+
+    temp_r7 = *arg0;
+    if (temp_r7 < arg2) {
+        *arg0 = 0;
+        return;
+    }
+    if (temp_r7 > arg3) {
+        *arg0 = arg3;
+    }
+    if (arg1 == 1) {
+        *arg0 -= arg2;
+    }
+}
+
 void fn_801534EC(void *arg0, void *arg1) {
     M2C_FIELD(arg1, f32 *, 0) = (f32) M2C_FIELD(arg0, f32 *, 0xC);
     M2C_FIELD(arg1, f32 *, 4) = (f32) M2C_FIELD(arg0, f32 *, 0x1C);
