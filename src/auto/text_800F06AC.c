@@ -352,7 +352,6 @@ void usr_put_initialize(void) {
 
 extern s32 fn_800F5594(void);
 extern s32 fn_800F21E4(s32, s32, s32);
-extern s32 lbl_801CDE20;
 void fn_800F30B4(s32 arg0) {
     if (fn_800F4C7C() == 0) {
         fn_800F21E4(arg0, 0x80, 0x16);
