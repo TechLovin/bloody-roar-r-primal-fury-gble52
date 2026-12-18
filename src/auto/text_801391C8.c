@@ -2862,6 +2862,12 @@ void fn_801544F4(void *arg0, s32 arg1) {
     }
 }
 
+void fn_8015450C(void *arg0, s32 arg1) {
+    if (arg0 != NULL) {
+        M2C_FIELD(arg0, s32 *, 4) &= ~arg1;
+    }
+}
+
 extern char lbl_801FB378[];
 void fn_80155628(s32 arg0) {
     extern char lbl_801FB378[];
