@@ -6169,14 +6169,15 @@ void fn_80162448(s32 arg0, void *arg1) {
 }
 
 void fn_801628D4(N164 *n, s32 val, u8 idx, u8 prio) {
-    extern u8 lbl_801FFFC8[];
+    extern struct { u8 a; u8 b; } lbl_801FFFC8;
     extern N164 **lbl_801FFFE0;
     extern char lbl_801A7CA0[];
     extern char lbl_801A7CB0[];
     extern void fn_801615F4(void *, int, void *);
     extern void fn_80162874(N164 *);
     N164 *p;
-    if (idx > lbl_801FFFC8[1]) {
+    s32 pad[2];
+    if (idx > lbl_801FFFC8.b) {
         fn_801615F4(lbl_801A7CA0, 0xA7, lbl_801A7CB0);
     }
     n->val = val;
