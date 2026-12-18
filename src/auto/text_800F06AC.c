@@ -438,6 +438,13 @@ void fn_8011B5A8(void *arg0, u32 arg1, s32 arg2, s16 arg3) {
     M2C_FIELD(arg0, s16 *, 8) = arg3;
 }
 
+void GXInitTlutRegion(s32 *arg0, s32 arg1, s32 arg2) {
+    *arg0 = 0;
+    *arg0 = (*arg0 & 0xFFFFFC00) | ((u32) (arg1 + 0xFFF80000) >> 9U);
+    *arg0 = (*arg0 & 0xFFE003FF) | (arg2 << 0xA);
+    *arg0 = (*arg0 & 0xFFFFFF) | 0x65000000;
+}
+
 s32 fn_8011B83C(s32 arg0) {
     extern void *gx;
     s32 temp_r0;
