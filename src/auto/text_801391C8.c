@@ -1125,6 +1125,17 @@ s32 fn_80145D48(u8 **arg0) {
     return var_r5;
 }
 
+void fn_80145DA4(void *arg0) {
+    u8 *p = (u8 *)arg0;
+    if (!(p[0x10] & 0x40)) {
+        return;
+    }
+    p[0x12] = p[0x11];
+    p[0x10] &= ~0x40;
+    p[0x10] |= 0x80;
+    *(f32 *)(p + 0x20) = *(f32 *)(p + 0x24);
+}
+
 extern char lbl_801F99F8[];
 void fn_80154378(void *, s32);
 void fn_80146810(s32 arg0) {
