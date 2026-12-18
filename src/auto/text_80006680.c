@@ -483,6 +483,11 @@ s32 fn_800C52C8(void *arg0, s32 arg1) {
     return M2C_FIELD(arg0, s32 *, 8) + (arg1 * 8);
 }
 
+void fn_800C6BA4(void) {
+    M2C_UNK fn_800C6BC4();
+    fn_800C6BC4();
+}
+
 void fn_800C89D4(void) {
 
 }
