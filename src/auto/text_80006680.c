@@ -1920,6 +1920,12 @@ void fn_800BF718(void) {
     }
 }
 
+void fn_800C0414(s32 arg0) {
+    s32 *p = fn_80007F88(0x13, fn_800BFDD4, 0x38);
+    p[0] = 0;
+    p[1] = arg0;
+}
+
 s32 fn_800C3DD0(void) {
     s32 fn_800BD940();
     if (fn_800BD940() == 1) {
