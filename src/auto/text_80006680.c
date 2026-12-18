@@ -3374,10 +3374,10 @@ void fn_80022774(void *arg0, s32 arg1) {
 }
 
 s32 fn_80022E94(void *arg0) {
-    extern u8 lbl_801A8C74[];
+    extern E64 lbl_801A8C74[];
     void *temp_r4 = *(void **)((u8 *)arg0 + 0x3C);
     if (temp_r4 == NULL) {
-        return *(s32 *)(lbl_801A8C74 + (*(s32 *)((u8 *)arg0 + 0x14) << 6) + 0x24);
+        return lbl_801A8C74[*(s32 *)((u8 *)arg0 + 0x14)].f24;
     }
     if (*(s32 *)((u8 *)arg0 + 0x10) == 0) {
         return *(s32 *)((u8 *)temp_r4 + 0x14);
@@ -4487,7 +4487,8 @@ void fn_8005C244(s32 arg0) {
     fn_8000CAD4(0);
     p = fn_8006C780((s32)(b + 0x1D40), 5, 0);
     if (p != 0) {
-        *(s32 *)(p->f18 + 0x68) = arg0;
+        s32 *c = (s32 *)p->f18;
+        c[0x1A] = arg0;
     }
 }
 
