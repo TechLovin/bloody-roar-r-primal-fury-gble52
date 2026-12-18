@@ -143,6 +143,11 @@ s32 fn_800FC5A4(void) {
     return *(s32 *)0x800000E4;
 }
 
+void __init_user(void) {
+    M2C_UNK __init_cpp();
+    __init_cpp();
+}
+
 s32 fn_800FFA6C(void) {
     return 4;
 }
