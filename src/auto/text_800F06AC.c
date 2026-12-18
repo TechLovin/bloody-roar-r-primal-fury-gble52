@@ -824,6 +824,10 @@ int fn_800F4C7C(void) {
     return *(int *)((char *)gTRKState + 0x98);
 }
 
+void fn_800F4C8C(s32 arg0) {
+    *(s32 *)((char *)gTRKState + 0x98) = arg0;
+}
+
 int fn_800F4C9C() {
     fn_800F4C8C(1);
     return 0;
