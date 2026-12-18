@@ -310,8 +310,8 @@ char *fn_800EEEDC(const char *s, int c) {
 }
 
 char *strchr(const char *s, int c) {
-    const u8 ch = c;
     const u8 *p = (const u8 *)s - 1;
+    const u8 ch = c;
     u32 v;
     while ((v = *++p) != 0) {
         if (v == ch) {
