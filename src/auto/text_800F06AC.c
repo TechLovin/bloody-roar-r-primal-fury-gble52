@@ -1756,6 +1756,29 @@ s32 fn_800F5E78(s32 arg0) {
     return !err;
 }
 
+s32 fn_800F5F24(s32 arg0, s32 *arg1, s32 arg2) {
+    volatile u32 *base = (volatile u32 *)0xCC000000;
+    volatile u32 *cr = base + 0x6800 / 4;
+    volatile u32 *st;
+    u32 sp24;
+    u32 sp20;
+    u32 err;
+    cr[0x28 / 4] = (base[0x6828 / 4] & 0x405) | 0xC0;
+    sp24 = ((arg0 << 8) & 0x01FFFC00) | 0xA0000000;
+    err = !fn_800F6188(&sp24, 4, 1);
+    st = base + 0x6800 / 4;
+    while (st[0x34 / 4] & 1) {}
+    while (arg2 != 0) {
+        sp20 = *arg1++;
+        err |= !fn_800F6188(&sp20, 4, 1);
+        while (st[0x34 / 4] & 1) {}
+        arg2 -= 4;
+        if (arg2 < 0) arg2 = 0;
+    }
+    cr[0x28 / 4] = cr[0x28 / 4] & 0x405;
+    return !err;
+}
+
 s32 fn_800F6000(s32 arg0, s32 *arg1, s32 arg2) {
     volatile u32 *regs = (volatile u32 *)0xCC006800;
     volatile u32 *r;
@@ -2470,29 +2493,28 @@ s32 fn_800FC194(void) {
 }
 
 void fn_800FC214(s32 arg0) {
+    typedef struct { s32 pad[0x11]; s32 en; s32 lock; } SB;
     extern s32 Scb_801CFE00[];
     extern void fn_800FBD10(s32, s32);
     s32 pad[2];
+    u8 *base = (u8 *)Scb_801CFE00;
     s32 *sram = Scb_801CFE00;
     u32 flag = (arg0 << 2) & 4;
     s32 enabled = OSDisableInterrupts();
     s32 *lock = &sram[0x12];
-    u8 v;
     if (*lock != 0) {
         OSRestoreInterrupts(enabled);
-        sram = 0;
+        base = 0;
     } else {
         sram[0x11] = enabled;
         *lock = 1;
     }
-    v = *((u8 *)sram + 0x13);
-    if (flag == (v & 4)) {
+    if (flag == (base[0x13] & 4)) {
         fn_800FBD10(0, 0);
         return;
     }
-    *((u8 *)sram + 0x13) = v & ~4;
-    v = *((u8 *)sram + 0x13);
-    *((u8 *)sram + 0x13) = v | flag;
+    base[0x13] = base[0x13] & ~4;
+    base[0x13] = base[0x13] | flag;
     fn_800FBD10(1, 0);
 }
 
@@ -2564,14 +2586,14 @@ s32 fn_800FC5A4(void) {
     return *(s32 *)0x800000E4;
 }
 
+#pragma peephole off
 s32 OSDisableScheduler(void) {
     s32 enabled = OSDisableInterrupts();
-    s32 count = Reschedule_801FF9D8;
-    Reschedule_801FF9D8 = count + 1;
+    s32 count = Reschedule_801FF9D8++;
     OSRestoreInterrupts(enabled);
     return count;
 }
-
+#pragma peephole on
 s32 OSEnableScheduler(void) {
     s32 enabled = OSDisableInterrupts();
     s32 count = Reschedule_801FF9D8--;
@@ -4290,13 +4312,14 @@ void fn_801066EC(void) {
     }
 }
 
-s32 fn_80107924(void *arg0) {
-    s32 en;
+s32 fn_80107924(s32 *arg0) {
+    s32 en = OSDisableInterrupts();
+    s32 v = arg0[3];
     s32 ret;
-    en = OSDisableInterrupts();
-    ret = *(s32 *)((char *)arg0 + 0xC);
-    if (ret == 3) {
+    if (v == 3) {
         ret = 1;
+    } else {
+        ret = v;
     }
     OSRestoreInterrupts(en);
     return ret;
@@ -4981,12 +5004,10 @@ void fn_80112600(void) {
 
 void fn_80112630(u32 unused, void *arg1) {
     extern void (*lbl_801FFBF4)(void);
-    extern s32 __peReg_cc[];
     u8 ctx[0x2C8];
     void OSClearContext(void *);
     void OSSetCurrentContext(void *);
-    s32 *reg = (s32 *)0xCC003000;
-    *reg = 0x1000;
+    *(volatile s32 *)0xCC003000 = 0x1000;
     if (lbl_801FFBF4 != 0) {
         OSClearContext(ctx);
         OSSetCurrentContext(ctx);
@@ -5025,10 +5046,7 @@ s32 fn_8011271C(s32 (*arg0)(s32)) {
     extern s32 lbl_801FFBF0;
     s32 buf;
     s32 i;
-    if (lbl_801FEFA0 != -1) {
-        return 0;
-    }
-    if (arg0 == 0) {
+    if (lbl_801FEFA0 != -1 || arg0 == 0) {
         return 0;
     }
     lbl_801FFBF0 = 0;
@@ -5037,10 +5055,8 @@ s32 fn_8011271C(s32 (*arg0)(s32)) {
             while (fn_800FEAFC(i) == 0) {
             }
         }
-        if (fn_800FF680(i, lbl_801FFBF0, &buf) != 0 && buf == 0x1010000) {
-            if (arg0(i) == 0) {
-                return 1;
-            }
+        if (fn_800FF680(i, lbl_801FFBF0, &buf) != 0 && buf == 0x1010000 && arg0(i) == 0) {
+            return 1;
         }
     }
     return 1;
@@ -6047,7 +6063,7 @@ void fn_8011D708(u32 arg0, u32 arg1) {
     extern void GXSetCPUFifo();
     extern void *memcpy(void *, const void *, u32);
     Fifo8011 *f = &lbl_801D38B8;
-    s32 r = fn_80118338(f);
+    s32 r = fn_80118338();
     if (*(u32 *)((u8 *)gx + 0x4F4) != 0) {
         fn_801195DC();
     }
