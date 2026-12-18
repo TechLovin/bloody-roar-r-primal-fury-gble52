@@ -6361,6 +6361,7 @@ void fn_80162CF8(N164 *n, u8 idx, u8 prio) {
     extern void fn_80162874(N164 *);
     extern void fn_80162C3C();
     N164 *p;
+    s32 pad[2];
     if (idx > lbl_801FFFC8.b) {
         fn_801615F4(lbl_801A7CA0, 0x1F7, lbl_801A7CB0);
     }
