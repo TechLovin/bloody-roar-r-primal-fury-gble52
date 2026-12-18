@@ -4487,6 +4487,19 @@ void fn_800172F4(F7NodeA *a, F7ListA *b) {
     }
 }
 
+void fn_8001762C(s32 arg0, s32 arg1, s32 arg2, LstHead *arg3) {
+    LstNode *p;
+    LstEnt *e;
+    for (p = arg3->list; (e = p->ent) != (LstEnt *)1; p = p->next) {
+        if (!(e->flags & arg1) && (e->flags & arg0)) {
+            s32 n = *(s32 *)((char *)e + 0x34);
+            if (n != 0 && !(n & 0x80000000)) {
+                fn_80017324(e, arg2);
+            }
+        }
+    }
+}
+
 void fn_800176BC(void *arg0) {
     f32 best = lbl_802002D4;
     char *a;
