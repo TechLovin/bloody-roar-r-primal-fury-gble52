@@ -69,6 +69,7 @@ extern s32 fn_801623A4(s32, s32, s32);
 extern void fn_801631CC(s32, s32, s32);
 extern void fn_801628D4(s32, void *, s32, s32);
 extern void fn_8000878C(void);
+extern s32 fn_8001A3C4(s32, s32);
 extern f32 *lbl_801FF46C;
 static inline int relRef(u16 *cnt) {
     u16 old;
@@ -1169,8 +1170,8 @@ s32 fn_8000C134(void) {
 }
 
 void fn_8000C13C(s32 arg0) {
-    extern void *fn_8014F5EC();
-    extern void fn_800F7478();
+    extern s32 fn_8014F5EC();
+    extern s32 fn_800F7478();
     fn_800F7478(fn_8014F5EC(), arg0);
     lbl_801FF4A4 += 1;
 }
