@@ -235,6 +235,22 @@ void fn_8001C274(void *arg0, s32 arg1) {
     M2C_FIELD(arg0, s32 *, 0x290) = (s32) (arg1 << 8);
 }
 
+void fn_8001C3E4(void *arg0, s32 arg1) {
+    s32 temp_r5;
+    s32 var_r6;
+
+    temp_r5 = M2C_FIELD(arg0, s32 *, 0x120);
+    var_r6 = 0x100;
+    if ((temp_r5 & 0x80000000) && !(temp_r5 & 0x40000000) && ((s32) M2C_FIELD(arg0, s32 *, 0x21C) != 0xBE)) {
+        var_r6 = M2C_FIELD(arg0, s32 *, 0x820);
+    }
+    if (arg1 != 0) {
+        var_r6 = arg1;
+    }
+    M2C_FIELD(arg0, s32 *, 0x218) = var_r6;
+    M2C_FIELD(M2C_FIELD(M2C_FIELD(arg0, void **, 0x30), void **, 0x18), s32 *, 0x2C) = var_r6;
+}
+
 void fn_8001CA9C(void *arg0) {
     M2C_FIELD(arg0, s32 *, 0x7F4) = -1;
     M2C_FIELD(arg0, s32 *, 0x7F8) = -1;
