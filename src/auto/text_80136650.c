@@ -10,3 +10,7 @@ typedef struct {
 } Ent_80136650;
 extern Ent_80136650 *lbl_801FFDC4;
 extern u8 lbl_801FFDF0;
+
+void fn_801366CC(s32 arg0) {
+    lbl_801FFDC4[arg0].flags[lbl_801FFDF0] |= 0x20;
+}
