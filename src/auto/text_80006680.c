@@ -8881,11 +8881,13 @@ void fn_80093650(f32 *arg0, s32 arg1, f32 *arg2) {
             arg0[7] = arg2[2];
             arg0[8] = arg2[3];
             break;
-        case 2:
-            arg0[13] = lbl_80200F14 * arg2[0];
-            arg0[14] = lbl_80200F14 * arg2[1];
-            arg0[15] = lbl_80200F14 * arg2[2];
+        case 2: {
+            f32 s = lbl_80200F14;
+            arg0[13] = s * arg2[0];
+            arg0[14] = s * arg2[1];
+            arg0[15] = s * arg2[2];
             break;
+        }
         }
         *(u32 *)arg0 |= 0x1C0;
         *(u32 *)arg0 |= 5;
