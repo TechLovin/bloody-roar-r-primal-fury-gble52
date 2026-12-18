@@ -232,6 +232,13 @@ extern SIStateX Packet_801D0900;
 extern u8 lbl_801D0980[];
 extern u32 Type_801A07F4[];
 extern char lbl_801D0ED8[];
+extern void fn_8010F084(void *, s32, void *, void *);
+extern void fn_800F7D94(void *, s32);
+extern s32 fn_8010CF58(s32, s32, void *);
+extern s32 fn_8010E9B8(s32, s32, s32, s32, void *);
+void fn_8010EA24(s32 arg0, s32 arg1);
+s32 fn_8010D1C4(s32 *arg0, s32 arg1);
+void fn_8010EAF8(s32 arg0, s32 arg1);
 void fn_800F7034(void *);
 void fn_801078E0(void);
 s32 OSDisableInterrupts(void);
@@ -3793,18 +3800,19 @@ s32 fn_80102C74(void) {
 
 s32 fn_80102CDC(void) {
     extern char lbl_801D0BF0[];
-    volatile VIRegs *reg = (volatile VIRegs *)0xCC002000;
+    volatile u16 *p = (volatile u16 *)0xCC002000;
+    volatile u16 *q = (volatile u16 *)0xCC002000;
     s32 enabled;
     s32 r;
     u32 a, b, c;
     VIInfo *vi;
     enabled = OSDisableInterrupts();
-    a = reg->line & 0x7FF;
+    a = p[0x16] & 0x7FF;
     do {
         c = a;
-        a = reg->line & 0x7FF;
+        a = p[0x16] & 0x7FF;
+        b = q[0x17] & 0x7FF;
     } while (c != a);
-    b = reg->count & 0x7FF;
     vi = (VIInfo *)lbl_801FFA48;
     if ((a - 1) * 2 + (b - 1) / vi->unk1A < vi->unk18) {
         r = 1;
@@ -6295,6 +6303,23 @@ s32 fn_8010D228(s32 arg0) {
     return *(s32 *)(lbl_801D0ED8 + arg0 * 0x110 + 4);
 }
 
+s32 fn_8010D4B4(s32 arg0, s32 *arg1) {
+    s32 *c;
+    s32 en;
+    if (fn_8010D10C(arg0, (void **)&c) < 0) {
+        return -1;
+    }
+    *arg1 = c[3];
+    en = OSDisableInterrupts();
+    if (*c != 0) {
+        c[1] = 0;
+    } else if (c[1] == -1) {
+        c[1] = 0;
+    }
+    OSRestoreInterrupts(en);
+    return 0;
+}
+
 s32 fn_8010D538(s32 arg0) {
     s32 fn_801107E0(M2C_UNK);
     if ((arg0 == 0) && ((fn_801107E0(0) == -1) || (fn_801107E0(1) == -1))) {
@@ -6303,24 +6328,59 @@ s32 fn_8010D538(s32 arg0) {
     return 1;
 }
 
+s32 fn_8010D838(void) {
+    extern void fn_800EEEB0(s32);
+    extern s32 fn_800EEEB8(void);
+    extern u32 OSGetTick(void);
+    u32 sh = 1;
+    u32 n = 0;
+    s32 r;
+    OSGetTick();
+    fn_800EEEB0(0);
+    r = (fn_800EEEB8() & 0x1F) + 1;
+    while (r < 4 && n < 10) {
+        fn_800EEEB0(OSGetTick() << sh);
+        sh++;
+        if (sh > 0x10) {
+            sh = 1;
+        }
+        r = (fn_800EEEB8() & 0x1F) + 1;
+        n++;
+    }
+    if (r < 4) {
+        r = 4;
+    }
+    return r;
+}
+
+void fn_8010E408(u32 arg0) {
+    char *c = lbl_801D0ED8;
+    s32 v;
+    if ((char *)arg0 != c + 0x30) {
+        c = c + 0x110;
+    }
+    v = *(s32 *)(c + 0x80);
+    fn_8010B7E8(0xFF000000);
+    while (fn_8010B7B0() != 0) {
+    }
+    fn_8010B7E8(v);
+    while (fn_8010B7B0() != 0) {
+    }
+}
+
 void fn_8010E79C(s32 arg0, s32 arg1) {
     DvdSlot *p = (DvdSlot *)lbl_801D0ED8 + arg0;
     void (*cb)(s32, s32);
-    if (arg1 >= 0) {
-        p->unkB8 += 0x200;
-        p->unkB0 += 0x200;
-        p->unkB4 += 0x200;
-        if (--p->unkAC > 0 && (arg1 = fn_8010CD08(arg0, fn_8010E79C)) >= 0) {
-            return;
+    s32 cnt;
+    if (arg1 < 0 || (p->unkB8 += 0x200, p->unkB0 += 0x200, p->unkB4 += 0x200, cnt = p->unkAC - 1, p->unkAC = cnt, cnt <= 0) || (arg1 = fn_8010CD08(arg0, fn_8010E79C)) < 0) {
+        if (p->unkD0 == 0) {
+            fn_8010D1C4((s32 *)p, arg1);
         }
-    }
-    if (p->unkD0 == 0) {
-        fn_8010D1C4((s32 *)p, arg1);
-    }
-    cb = p->unkD4;
-    if (cb != NULL) {
-        p->unkD4 = NULL;
-        cb(arg0, arg1);
+        cb = p->unkD4;
+        if (cb != NULL) {
+            p->unkD4 = NULL;
+            cb(arg0, arg1);
+        }
     }
 }
 
@@ -6347,26 +6407,46 @@ void fn_8010E8DC(s32 arg0, s32 arg1);
 void fn_8010E8DC(s32 arg0, s32 arg1) {
     DvdSlot *p = (DvdSlot *)lbl_801D0ED8 + arg0;
     void (*cb)(s32, s32);
-    if (arg1 >= 0) {
-        p->unkB8 += 0x80;
-        p->unkB0 += 0x80;
-        p->unkB4 += 0x80;
-        if (--p->unkAC > 0 && (arg1 = fn_8010CE3C(arg0, fn_8010E8DC)) >= 0) {
-            return;
+    s32 cnt;
+    if (arg1 < 0 || (p->unkB8 += 0x80, p->unkB0 += 0x80, p->unkB4 += 0x80, cnt = p->unkAC - 1, p->unkAC = cnt, cnt <= 0) || (arg1 = fn_8010CE3C(arg0, fn_8010E8DC)) < 0) {
+        if (p->unkD0 == 0) {
+            fn_8010D1C4((s32 *)p, arg1);
         }
-    }
-    if (p->unkD0 == 0) {
-        fn_8010D1C4((s32 *)p, arg1);
-    }
-    cb = p->unkD4;
-    if (cb != NULL) {
-        p->unkD4 = NULL;
-        cb(arg0, arg1);
+        cb = p->unkD4;
+        if (cb != NULL) {
+            p->unkD4 = NULL;
+            cb(arg0, arg1);
+        }
     }
 }
 
 s32 fn_8010EA1C(void *arg0) {
     return M2C_FIELD(arg0, s32 *, 0x88);
+}
+
+void fn_8010EA24(s32 arg0, s32 arg1) {
+    char *c = lbl_801D0ED8 + arg0 * 0x110;
+    void (*cb)(s32, s32);
+    if (arg1 >= 0) {
+        u32 base = *(u32 *)(c + 0x80);
+        u32 a = base + 0x6000;
+        u32 b = base + 0x8000;
+        if (*(u32 *)(c + 0x88) == a) {
+            *(u32 *)(c + 0x88) = b;
+            memcpy((void *)b, (void *)a, 0x2000);
+        } else {
+            *(u32 *)(c + 0x88) = a;
+            memcpy((void *)a, (void *)b, 0x2000);
+        }
+    }
+    if (*(u32 *)(c + 0xD0) == 0) {
+        fn_8010D1C4((s32 *)c, arg1);
+    }
+    cb = *(void (**)(s32, s32))(c + 0xD8);
+    if (cb != 0) {
+        *(void **)(c + 0xD8) = 0;
+        cb(arg0, arg1);
+    }
 }
 
 s32 fn_8010EE20(void *arg0) {
