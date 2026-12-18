@@ -328,6 +328,18 @@ void fn_8011269C(void) {
     }
 }
 
+void fn_801126DC(void) {
+    M2C_UNK EXIDeselect(s32);
+    M2C_UNK EXIUnlock(s32);
+    extern s32 lbl_801FEFA0;
+    extern M2C_UNK (*lbl_801FFBFC)();
+    EXIDeselect(lbl_801FEFA0);
+    EXIUnlock(lbl_801FEFA0);
+    if (((M2C_UNK (*)()) lbl_801FFBFC) != NULL) {
+        lbl_801FFBFC();
+    }
+}
+
 void fn_801139C0(s32 arg0) {
     extern s32 lbl_801FEFA8;
     lbl_801FEFA8 = arg0;
