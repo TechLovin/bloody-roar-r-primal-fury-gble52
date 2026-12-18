@@ -33,3 +33,7 @@ void fn_80022EEC(void) {
 
 }
 
+void fn_80025060(void) {
+
+}
+
