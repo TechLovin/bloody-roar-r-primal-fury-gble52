@@ -3,6 +3,17 @@
 
 typedef struct { f32 x, y, z; } Vec3_;
 
+typedef struct RQThread {
+    char pad[0x2D0];
+    s32 priority;
+    char pad2[0x8];
+    struct RQQueue *queue;
+    struct RQThread *next;
+    struct RQThread *prev;
+} RQThread;
+typedef struct RQQueue { RQThread *head; RQThread *tail; } RQQueue;
+extern u32 RunQueueBits_801FF9D0;
+
 typedef struct MQ {
     u32 q0[2];
     u32 q1[2];
@@ -1815,16 +1826,15 @@ void fn_800FA72C(MQ *mq, void *msgArray, s32 msgCount) {
 
 s32 fn_800FA78C(MsgQ *mq, void *msg, s32 flags) {
     s32 en = OSDisableInterrupts();
-    s32 block = flags & 1;
     while (mq->msgCount <= mq->usedCount) {
-        if (block == 0) {
+        if (!(flags & 1)) {
             OSRestoreInterrupts(en);
             return 0;
         }
         fn_800FD2CC(mq);
     }
     mq->msgArray[(mq->firstIndex + mq->usedCount) % mq->msgCount] = msg;
-    mq->usedCount += 1;
+    mq->usedCount++;
     fn_800FD3B8(mq->queue);
     OSRestoreInterrupts(en);
     return 1;
@@ -2189,7 +2199,7 @@ s32 EXILock(s32 chan, u32 dev, u32 cb) {
     if (ecb[3] & 0x10) {
         if (cb != 0) {
             for (i = 0; i < (s32)ecb[9]; i++) {
-                if (ecb[10 + i * 2] == dev) {
+                if (dev == ecb[10 + i * 2]) {
                     OSRestoreInterrupts(enabled);
                     return 0;
                 }
@@ -2201,7 +2211,7 @@ s32 EXILock(s32 chan, u32 dev, u32 cb) {
         OSRestoreInterrupts(enabled);
         return 0;
     }
-    ecb[3] |= 0x10;
+    ecb[3] = ecb[3] | 0x10;
     ecb[6] = dev;
     fn_800FE160(chan, ecb);
     OSRestoreInterrupts(enabled);
@@ -2212,9 +2222,9 @@ s32 fn_800FF640(s32 chan) {
     return *(s32 *)(Ecb_801D0840 + chan * 0x40 + 0xC);
 }
 
-void fn_800FF658(void) {
-    s32 sp10;
-    fn_800FF680(0, 0, &sp10);
+void fn_800FF658(s32 chan) {
+    s32 sp10[2];
+    fn_800FF680(chan, 0, sp10);
 }
 
 s32 fn_800FF9FC(void) {
@@ -2552,6 +2562,28 @@ s32 __DBIsExceptionMarked(u8 arg0) {
 }
 
 void DBPrintf(const char *fmt, ...) {
+}
+
+void fn_80103B98(Vec3_ *a, Vec3_ *b) {
+    f32 s = a->x * a->x + a->y * a->y + a->z * a->z;
+    f32 r = __frsqrte(s);
+    r = r * 0.5f * (3.0f - r * r * s);
+    b->x = a->x * r; b->y = a->y * r; b->z = a->z * r;
+}
+
+f32 fn_80103BDC(Vec3_ *v) {
+    return v->x * v->x + v->y * v->y + v->z * v->z;
+}
+
+f32 fn_80103BF4(Vec3_ *v) {
+    f32 s = v->x * v->x + v->y * v->y + v->z * v->z;
+    f32 r = __frsqrte(s);
+    r = r * 0.5f * (3.0f - r * r * s);
+    return s * (r >= 0.0f ? r : s);
+}
+
+f32 fn_80103C30(Vec3_ *a, Vec3_ *b) {
+    return a->x * b->x + a->y * b->y + a->z * b->z;
 }
 
 s32 fn_80104AE4(void) {
@@ -3378,6 +3410,7 @@ void fn_8011B5A8(void *arg0, u32 arg1, s32 arg2, s16 arg3) {
 
 void fn_8011B5F0(u32 *arg0, s32 arg1) {
     u32 *r = ((u32 *(*)(s32))M2C_FIELD(gx, void **, 0x414))(arg1);
+    u32 t, u;
     __GXFlushTextureState();
     *(u8 *)0xCC008000 = 0x61;
     *(u32 *)0xCC008000 = arg0[1];
@@ -3385,8 +3418,10 @@ void fn_8011B5F0(u32 *arg0, s32 arg1) {
     *(u32 *)0xCC008000 = r[0];
     __GXFlushTextureState();
     arg0[0] = (arg0[0] & 0xFFFFFC00) | (r[0] & 0x3FF);
-    r[1] = arg0[0];
-    r[2] = arg0[1];
+    t = arg0[0];
+    u = arg0[1];
+    r[1] = t;
+    r[2] = u;
     r[3] = arg0[2];
 }
 
@@ -3423,21 +3458,19 @@ s32 fn_8011B850(s32 arg0) {
 }
 
 void fn_8011B864(s32 a, s32 b) {
-    u32 v = M2C_FIELD(gx, u32 *, 0x45C + a * 4);
+    u32 v;
     u32 w;
-    u32 x, y;
     u32 *p;
     p = (u32 *)((u8 *)gx + b * 4);
+    v = M2C_FIELD(gx, u32 *, 0x45C + a * 4);
     p[0xB8 / 4] = (p[0xB8 / 4] & 0xFFFF0000 & ~0x3FF) | (v & 0x3FF);
     p = (u32 *)((u8 *)gx + b * 4);
     p[0xD8 / 4] = (p[0xD8 / 4] & 0xFFFF0000 & ~0x3FF) | ((v >> 10) & 0x3FF);
     w = M2C_FIELD(gx, u32 *, 0x47C + a * 4);
-    y = (((w >> 2) & 3) == 1);
-    x = ((w & 3) == 1);
     p = (u32 *)((u8 *)gx + b * 4);
-    p[0xB8 / 4] = (p[0xB8 / 4] & 0xFFFEFFFF) | (x << 16);
+    p[0xB8 / 4] = (p[0xB8 / 4] & 0xFFFEFFFF) | (((w & 3) == 1) << 16);
     p = (u32 *)((u8 *)gx + b * 4);
-    p[0xD8 / 4] = (p[0xD8 / 4] & 0xFFFEFFFF) | (y << 16);
+    p[0xD8 / 4] = (p[0xD8 / 4] & 0xFFFEFFFF) | ((((w >> 2) & 3) == 1) << 16);
     *(u8 *)0xCC008000 = 0x61;
     p = (u32 *)((u8 *)gx + b * 4);
     *(u32 *)0xCC008000 = p[0xB8 / 4];
