@@ -782,6 +782,7 @@ void **fn_80145544(void **arg0) {
     extern M2C_UNK lbl_801FF100;
     extern char *lbl_801FFF00;
     void **var_r31;
+    s32 pad[2];
 
     if (arg0 != NULL) {
         if ((*arg0 == NULL) || (fn_8015B148(*arg0) == 0U)) {
