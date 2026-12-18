@@ -811,7 +811,7 @@ s32 *fn_80008064(s32 arg0, s32 arg1, AllocNode **arg2) {
     if (n == NULL) {
         return NULL;
     }
-    tail = (&((AllocNode *)&lbl_801A8778)[(arg0 + 1) % 30])->prev;
+    tail = ((AllocNode *)&lbl_801A8778 + (arg0 + 1) % 30)->prev;
     next = tail->next;
     n->next = next;
     n->prev = tail;
@@ -7232,17 +7232,18 @@ void fn_800EB0AC(s32 arg0) {
 }
 
 s32 fn_800EB0FC(void *dst, s32 off, s32 size) {
-    extern struct { u8 pad[0x1310]; u8 q[0x60]; u8 m[0x10]; } lbl_801CC760;
+    extern char lbl_801CC760[];
     extern u8 *lbl_801FF8B8;
     extern u32 lbl_801FF8C8;
     extern u8 *lbl_801FF8D0;
     void fn_800FAC54(void *);
     void fn_800FAD30(void *);
     void *memcpy(void *, const void *, u32);
+    char *b = lbl_801CC760;
     u8 *base = lbl_801FF8B8;
     u8 *e;
     u32 i;
-    fn_800FAC54(lbl_801CC760.m);
+    fn_800FAC54(b + 0x1370);
     e = lbl_801FF8D0;
     for (i = 0; i < lbl_801FF8C8; i++, e += 0x14) {
         if (*(u16 *)(e + 0x12) == *(u16 *)(base + 0x15A) && *(u16 *)(e + 0x10) == 2
@@ -7251,11 +7252,11 @@ s32 fn_800EB0FC(void *dst, s32 off, s32 size) {
                 size = *(s32 *)(e + 0xC) - off;
             }
             memcpy(dst, (u8 *)*(s32 *)e + off - *(s32 *)(e + 8), size);
-            fn_800FAD30(lbl_801CC760.m);
+            fn_800FAD30(b + 0x1370);
             return size;
         }
     }
-    fn_800FAD30(lbl_801CC760.m);
+    fn_800FAD30(b + 0x1370);
     return 0;
 }
 
