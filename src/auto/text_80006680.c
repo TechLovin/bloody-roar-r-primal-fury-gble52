@@ -7442,7 +7442,7 @@ s32 fn_800EB5F4(u8 *arg0, s32 arg1) {
     void fn_800FAD30(void *);
     u8 *b = lbl_801CC760;
     u8 *p = lbl_801FF8B8;
-    s32 off, n, left;
+    s32 left, n, off;
     u8 *e;
     u32 i;
     if (lbl_801FF8DC < lbl_801FF8D4 + arg1) {
