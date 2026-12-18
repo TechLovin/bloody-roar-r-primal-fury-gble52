@@ -26,6 +26,12 @@ void fn_8000A224(void) {
     fn_80151C9C();
 }
 
+s32 fn_8000B7E8(void) {
+    extern u32 lbl_801FF498;
+    lbl_801FF498 = (lbl_801FF498 * 0x41C64E6D) + 0x3039;
+    return ((u32) lbl_801FF498 >> 0x10U) & 0x7FFF;
+}
+
 s16 fn_8000B8F0(void) {
     extern s16 lbl_801FF4A0;
     return lbl_801FF4A0;
