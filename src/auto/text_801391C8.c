@@ -342,6 +342,28 @@ s32 fn_8013C4D4(void) {
     return temp_r3;
 }
 
+void fn_8013C52C(u32 arg0) {
+    M2C_UNK fn_8015AEB4(M2C_UNK);
+    if (arg0 != 0U) {
+        fn_8015AEB4(0x10);
+    }
+}
+
+s32 fn_8013C558(void) {
+    s32 fn_8015ACF0(M2C_UNK);
+    M2C_UNK memset(s32, M2C_UNK, M2C_UNK);
+    extern M2C_UNK lbl_801FF048;
+    extern M2C_UNK lbl_801FF074;
+    s32 temp_r3;
+
+    temp_r3 = fn_8015ACF0(0x20);
+    if (temp_r3 == 0) {
+        fn_801615F4(&lbl_801FF048, 0x84B, &lbl_801FF074);
+    }
+    memset(temp_r3, 0, 0x20);
+    return temp_r3;
+}
+
 void fn_8013C608(void *a) {
     fn_8015AEB4(a, 0x18);
 }
@@ -2448,6 +2470,40 @@ void fn_8014EF50(s32 arg0, s32 arg1) {
     lbl_801FFF48 = arg1;
 }
 
+void fn_8014EF5C(O8014EF5C *o) {
+    extern void fn_8014EA20(void *);
+    extern void (*lbl_801FFF40)(s32, u32, u32, void *);
+    N8014EF5C *n;
+    s32 ok;
+    s32 pad[2];
+    if (o != NULL) {
+        if (o->flags & 0x4020) {
+            ok = 0;
+        } else {
+            ok = 1;
+        }
+        if (ok != 0) {
+            fn_8014EA20(o);
+            return;
+        }
+        if (o->flags & 0x20) {
+            ok = 1;
+        } else {
+            ok = 0;
+        }
+        if (ok != 0 && lbl_801FFF40 != NULL) {
+            n = o->list;
+            while (n != NULL) {
+                if (n->w & 0x80000000) {
+                    lbl_801FFF40(0, n->w & 0x3F, (n->w >> 6) & 0xFFFFFF, o);
+                }
+                n->w &= 0x7FFFFFFF;
+                n = n->next;
+            }
+        }
+    }
+}
+
 void fn_8014F02C(s32 arg0) {
     extern s32 lbl_801FFF40;
     lbl_801FFF40 = arg0;
@@ -2463,6 +2519,36 @@ void fn_8014F148(s32 arg0) {
 
 void fn_8014F160(void) {
 
+}
+
+u32 fn_8014F37C(s32 arg0) {
+    extern s32 OSGetArenaLo(void);
+    extern s32 OSGetArenaHi(void);
+    extern void OSSetArenaLo(s32);
+    extern u32 fn_800F7478(s32, s32);
+    extern void fn_8016164C(void *, s32, void *);
+    extern u8 lbl_801A6AC0[];
+    extern s32 lbl_801FEF20;
+    u8 *base = lbl_801A6AC0;
+    u32 lo;
+    u32 hi;
+    u32 ret;
+    lo = (OSGetArenaLo() + 0x1F) & ~0x1F;
+    hi = OSGetArenaHi() & ~0x1F;
+    if (lo == 0 && hi == 0) {
+        ret = fn_800F7478(lbl_801FEF20, arg0);
+        if (ret == 0) {
+            fn_8016164C(base, 0x128, base + 0x34);
+        }
+    } else {
+        ret = lo;
+        lo += arg0;
+        if (lo > OSGetArenaHi()) {
+            fn_8016164C(base, 0x12F, base + 0x5C);
+        }
+        OSSetArenaLo(lo);
+    }
+    return ret;
 }
 
 extern St801F9A68 lbl_801F9A68;
