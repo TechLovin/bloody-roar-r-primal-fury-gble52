@@ -1980,6 +1980,34 @@ void __OSInterruptInit(void) {
     __OSSetExceptionHandler(4, (u32)ExternalInterruptHandler);
 }
 
+u32 __OSMaskInterrupts(u32 mask) {
+    s32 en = OSDisableInterrupts();
+    u32 prev = *(u32*)0x800000C4;
+    u32 cur = *(u32*)0x800000C8;
+    u32 m = mask & ~(prev | cur);
+    prev |= mask;
+    *(u32*)0x800000C4 = prev;
+    cur |= prev;
+    while (m = fn_800F9F9C(m, cur)) {
+    }
+    OSRestoreInterrupts(en);
+    return prev;
+}
+
+u32 __OSUnmaskInterrupts(u32 mask) {
+    s32 en = OSDisableInterrupts();
+    u32 prev = *(u32*)0x800000C4;
+    u32 cur = *(u32*)0x800000C8;
+    u32 m = mask & (prev | cur);
+    prev &= ~mask;
+    *(u32*)0x800000C4 = prev;
+    cur |= prev;
+    while (m = fn_800F9F9C(m, cur)) {
+    }
+    OSRestoreInterrupts(en);
+    return prev;
+}
+
 void __OSModuleInit(void) {
     *(void**)0x800030CC = 0;
     *(void**)0x800030C8 = 0;
@@ -4499,7 +4527,8 @@ void fn_8011A6C0(u8 *arg0, u8 *arg1) {
 }
 
 void fn_8011AB00(u8 arg0) {
-    u32 *p = (u32 *)((u8 *)gx + 0x204);
+    u8 *g = gx;
+    u32 *p = (u32 *)(g + 0x204);
     *p = (*p & 0xFFFFFF8F) | (arg0 << 4);
     *(u8 *)0xCC008000 = 0x10;
     *(u32 *)0xCC008000 = 0x1009;
@@ -4509,7 +4538,7 @@ void fn_8011AB00(u8 arg0) {
 }
 
 void fn_8011AE8C(s32 arg0, u16 arg1, u16 arg2, s32 *arg3, s32 *arg4, s32 *arg5) {
-    s32 sh, sw;
+    s32 sw, sh;
     switch (arg0) {
     case 0: case 8: case 14:
         sw = 3; sh = 3; break;
@@ -4751,9 +4780,12 @@ void fn_8011DFD8(s32 *arg0, s32 *arg1, s32 *arg2, s32 *arg3) {
 }
 
 void fn_8011E028(s32 arg0, s32 arg1) {
+    u8 *g = gx;
+    u32 a = ((u32)(arg0 + 0x156) >> 1) & 0xFFF003FF;
+    u32 b = (u32)(arg1 + 0x156) >> 1;
     *(u8 *)0xCC008000 = 0x61;
-    *(u32 *)0xCC008000 = ((((u32)(arg0 + 0x156) >> 1) & 0xFFF003FF) | (((u32)(arg1 + 0x156) >> 1) << 10)) & 0xFFFFFF | 0x59000000;
-    *(u16 *)((u8 *)gx + 2) = 0;
+    *(u32 *)0xCC008000 = ((a | (b << 10)) & 0xFFFFFF) | 0x59000000;
+    *(u16 *)(g + 2) = 0;
 }
 
 void fn_8011DC3C(void *, void *);
