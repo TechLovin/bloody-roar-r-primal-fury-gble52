@@ -3297,12 +3297,10 @@ void fn_8001040C(void *arg0) {
     void **p = (void **)arg0;
     void **temp_r5;
     void **temp_r6;
-    void *q;
     fn_800114F0(arg0, 1);
     fn_8001AD14(arg0);
-    q = p[0x2C / 4];
-    if (q != 0) {
-        fn_8016247C(q);
+    if (p[0x2C / 4] != 0) {
+        fn_8016247C(p[0x2C / 4]);
     } else {
         fn_8014BCDC((s32)p[0x30 / 4]);
     }
@@ -3988,6 +3986,37 @@ void fn_8001ADD8(u8 *arg0, s32 arg1) {
         }
     }
 }
+
+ZSub *fn_8001AE84(s32 arg0) {
+    extern ZNode **lbl_801FFFEC;
+    extern u8 lbl_801FFFC8;
+    s32 i;
+    s32 cnt = -1;
+    ZNode *n;
+    ZSub *s;
+    ZSub *next;
+    for (i = 0; i <= lbl_801FFFC8; i++) {
+        for (n = lbl_801FFFEC[i & 0xFF]; n != 0; n = n->next) {
+            if (n->id == 0x6000) {
+                if (n == 0) {
+                    break;
+                }
+                for (s = n->sub; s != 0; s = next) {
+                    next = (s == 0) ? 0 : s->next;
+                    if (s->flags & 3) {
+                        cnt++;
+                        if (cnt == arg0) {
+                            return s;
+                        }
+                    }
+                }
+            }
+        }
+    }
+    return 0;
+}
+#pragma dont_inline reset
+
 void fn_8001B484(LOwner *arg0) {
     LNode *n;
     int ok;
@@ -5449,8 +5478,9 @@ s16 fn_80039624(void *arg0, s32 arg1) {
     return r;
 }
 
-s32 fn_8003965C(void *arg0, s32 arg1) {
-    return (s16) (arg1 - (s32) (lbl_80200680 * *(f32 *)((char *)*(void **)((char *)*(void **)((char *)arg0 + 0x108) + 0x38) + 0x30)));
+s16 fn_8003965C(void *arg0, s32 arg1) {
+    s16 r = arg1 - (s32) (lbl_80200680 * *(f32 *)((char *)*(void **)((char *)*(void **)((char *)arg0 + 0x108) + 0x38) + 0x30));
+    return r;
 }
 
 void fn_8003AA44(void *arg0) {
