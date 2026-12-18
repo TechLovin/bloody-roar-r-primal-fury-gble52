@@ -3,7 +3,6 @@
 typedef struct {
     char pad0[0x24];
     u32 flags[0x80 / 4];
-    u8 padA4[0x20];
     u8 stateA4;
     char padA5[0xC4 - 0xA5];
     s32 unkC4;
