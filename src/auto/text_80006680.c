@@ -17,6 +17,7 @@ void fn_800A5F90(s8 a, s8 b, s8 c);
 void fn_800A600C(s16 arg0, s16 arg1);
 void fn_800A6038(s16 arg0, s16 arg1);
 void fn_800A6218(void);
+s32 fn_800E8ADC(void);
 static inline s32 *pool_get(s32 **fl) {
     s32 *n = *fl;
     s32 *r;
@@ -1689,28 +1690,28 @@ u32 fn_8000CEC0(s32 arg, s32 dst) {
     extern s32 lbl_801FF4BC;
     extern void DCInvalidateRange(s32, s32);
     extern void fn_8010B654(char *, s32, s32, s32, s32, s32, s32, void (*)(void));
-    char *name = (char *)arg;
     char **p;
-    char *e;
+    char *n;
     s32 s;
+    char *e;
+    char *name = (char *)arg;
     s32 len;
     s32 size;
     s32 off;
-    for (p = *(char ***)(lbl_801AA3C0 + 0x18); ; p = (char **)p[2]) {
-        e = *p;
-        if (e == (char *)1) {
-            e = 0;
-            break;
-        }
+    for (p = *(char ***)(lbl_801AA3C0 + 0x18); (e = *p) != (char *)1; p = (char **)p[2]) {
         s = (s32)name;
+        n = e + 0x1C;
         len = strlen((char *)s);
         if (len > 0xF) {
-            s = len + s - 0xF;
+            s = len + s;
+            s -= 0xF;
         }
-        if (fn_800EEF54((s32)(e + 0x1C), s) == 0) {
-            break;
+        if (fn_800EEF54((s32)n, s) == 0) {
+            goto done;
         }
     }
+    e = 0;
+done:
     if (e == 0) {
         return 0;
     }
@@ -2923,11 +2924,12 @@ s32 fn_800243D0(void) {
         v = 0x11;
     }
     switch (k) {
-    case 0: case 1: case 2: case 3: case 4: case 5: case 6: case 7: case 8:
+    case 1: case 2: case 3: case 4: case 6: case 7: case 8:
+    case 10: case 11: case 12: case 13: case 14: case 16: case 17:
         fn_800E8C14(0x15, v | 0x100);
         break;
     default:
-        fn_800242F0();
+        fn_800242F(v);
         return 0;
     }
     return 1;
