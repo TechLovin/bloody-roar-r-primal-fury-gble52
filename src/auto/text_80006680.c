@@ -67,6 +67,10 @@ void fn_800160D0(void) {
 
 }
 
+void fn_80022774(void *arg0, s32 arg1) {
+    M2C_FIELD(arg0, s32 *, 0x788) = arg1;
+}
+
 void fn_80022EEC(void) {
 
 }
