@@ -268,9 +268,6 @@ s32 fn_800F3CF0(void) {
     return var_r3;
 }
 
-s32 fn_800F1B48(void *, u32 *, s32);
-s32 fn_800F1E1C(void *, u32 *, s32);
-void fn_800F21E4(s32, s32, s32);
 s32 fn_800F3D3C(s32 first, u32 last, void *buf, s32 *size, s32 write) {
     TRKExcStatus_t saved;
     TRKExcStatus_t *st = &gTRKExceptionStatus_8019E69C;
