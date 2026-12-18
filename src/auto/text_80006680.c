@@ -10,6 +10,10 @@ s16 fn_8000B8F0(void) {
     return lbl_801FF4A0;
 }
 
+s32 fn_8000BB90(void) {
+    return 0;
+}
+
 void fn_8000C840(void) {
 
 }
