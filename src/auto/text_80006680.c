@@ -2,6 +2,13 @@
 #include "common.h"
 
 typedef struct { f32 x, y, z; } LV3;
+typedef struct {
+    char gpr;
+    char fpr;
+    char reserved[2];
+    char *input_arg_area;
+    char *reg_save_area;
+} __va_list_struct;
 typedef struct { f32 x, y, z, w; } LV4;
 typedef struct { s32 a, b, c; } Vec12_13858;
 typedef struct { s32 w; } Word13858;
