@@ -72,6 +72,18 @@ void fn_801391C8(s32 arg0) {
     lbl_801FFE4C = arg0;
 }
 
+void fn_8013954C(void **arg0) {
+    void **next;
+    while (arg0 != NULL) {
+        next = (void **) arg0[1];
+        if (arg0 != NULL) {
+            ((void (*)(void *))((void **)arg0[0])[0x30 / 4])(arg0);
+            ((void (*)(void *))((void **)arg0[0])[0x34 / 4])(arg0);
+        }
+        arg0 = next;
+    }
+}
+
 extern char lbl_801A53A0[];
 extern char lbl_801A7620[];
 extern u32 lbl_801FFE48;
