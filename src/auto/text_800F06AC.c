@@ -1813,8 +1813,9 @@ void fn_800FA72C(MQ *mq, void *msgArray, s32 msgCount) {
 
 s32 fn_800FA78C(MsgQ *mq, void *msg, s32 flags) {
     s32 en = OSDisableInterrupts();
-    while (mq->msgCount <= mq->usedCount) {
-        if (!(flags & 1)) {
+    flags &= 1;
+    while (mq->usedCount >= mq->msgCount) {
+        if (flags == 0) {
             OSRestoreInterrupts(en);
             return 0;
         }
@@ -1924,6 +1925,18 @@ void OSInitThreadQueue(void *arg0) {
 
 s32 fn_800FC5A4(void) {
     return *(s32 *)0x800000E4;
+}
+
+s32 fn_800FC698(TT_800FC698 *t) {
+    s32 best = t->base;
+    TL_800FC698 *l;
+    for (l = t->list; l != NULL; l = l->next) {
+        TT_800FC698 *o = l->thr;
+        if (o != NULL && o->prio < best) {
+            best = o->prio;
+        }
+    }
+    return best;
 }
 
 void fn_800FC894(TN_800FC894 *p, s32 prio) {
