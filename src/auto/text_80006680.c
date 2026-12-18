@@ -115,6 +115,10 @@ s32 fn_8003E2E0(void) {
     return 0;
 }
 
+s32 fn_8003E648(void) {
+    return 0;
+}
+
 void fn_80042910(void) {
 
 }
