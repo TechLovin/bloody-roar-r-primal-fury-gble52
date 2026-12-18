@@ -414,6 +414,30 @@ void fn_801472A8(void) {
     lbl_801FFF20 = 0;
 }
 
+void fn_8014979C(void *arg0) {
+    M2C_UNK fn_801490B0();
+    M2C_UNK fn_801491E0();
+    M2C_UNK fn_80149430();
+    s32 temp_r0;
+
+    temp_r0 = M2C_FIELD(arg0, u16 *, 0xC) & 0x3000;
+    switch (temp_r0) {                              /* irregular */
+    case 0x0:
+        if ((u32) M2C_FIELD(arg0, u32 *, 0x14) == 0U) {
+            fn_801490B0();
+            return;
+        }
+        fn_801491E0();
+        return;
+    case 0x1000:
+        fn_801490B0();
+        return;
+    case 0x2000:
+        fn_80149430();
+        return;
+    }
+}
+
 s32 fn_8014C104(void *arg0) {
     if (arg0 != NULL) {
         return M2C_FIELD(arg0, s32 *, 0x14);
