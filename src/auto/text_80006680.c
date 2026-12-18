@@ -3,6 +3,12 @@
 
 typedef struct Unk800A5 { u8 pad0[4]; u16 flags; u8 pad6[0x17]; s8 unk1D; s8 unk1E; s8 unk1F; } Unk800A5;
 typedef struct V3 { f32 x, y, z; } V3;
+typedef struct F7NodeA { s32 unk0; struct F7NodeA *prev; struct F7NodeA *next; s32 unkC; f32 f10, f14, f18, f1C; s32 unk20; s32 unk24; s32 unk28; s32 unk2C; s32 unk30; } F7NodeA;
+typedef struct F7ListA { s32 unk0; s32 unk4; F7NodeA *tail; s32 unkC; s32 unk10; s32 count; } F7ListA;
+typedef struct F7Ent { u32 flags; void *ptr; s32 id; s32 unkC; char pad[0x30]; } F7Ent;
+typedef struct F7Set { char pad[0x34]; s32 count; char *tbl; F7Ent *ents; } F7Set;
+typedef struct F7Rec { char pad[0xA8]; char *p; char pad2[0xB4 - 0xAC]; } F7Rec;
+typedef struct F7Src { char pad[0x38]; F7Rec *recs; } F7Src;
 extern u16 fn_8003A930(void *, s32);
 typedef struct S800A58DC { u16 unk0; s16 unk2; void *unk4; void *unk8; f32 unkC; f32 unk10; s32 unk14; s32 unk18; s32 unk1C; s32 unk20; s32 unk24; s32 unk28; s32 unk2C; s32 unk30; s32 unk34; s32 unk38; s32 unk3C; s32 unk40; s32 unk44; s32 unk48; } S800A58DC;
 typedef struct BufState { u32 flags; u32 *data; s32 count; u16 hi; u16 lo; s32 pos; s32 rem; } BufState;
@@ -2004,13 +2010,13 @@ s32 fn_8000CFB4(s32 arg, s32 arg1, s32 arg2, s32 arg3) {
     extern s32 lbl_801FF4BC;
     extern void DCInvalidateRange(s32, s32);
     extern void fn_8010B654(char *, s32, s32, s32, s32, s32, s32, void (*)(void));
+    char *name = (char *)arg;
     char **p;
     char *n;
     s32 s;
     char *e;
     s32 len;
     s32 pos;
-    char *name = (char *)arg;
     for (p = *(char ***)(lbl_801AA3C0 + 0x18); (e = *p) != (char *)1; p = (char **)p[2]) {
         s = (s32)name;
         n = e + 0x1C;
@@ -2966,15 +2972,17 @@ void fn_80012FBC(void *arg0, s32 idx, s32 mode) {
 }
 
 void fn_80013048(void) {
-    void *p;
-    for (p = fn_8014C0CC(); p != NULL; p = p != NULL ? *(void **)((char *)p + 4) : NULL) {
+    void *p = fn_8014C0CC();
+    while (p != NULL) {
         if (p == lbl_801FF4E8) {
+            p = p != NULL ? *(void **)((char *)p + 4) : NULL;
             continue;
         }
         switch (lbl_801FF4EC) {
         case 0: fn_801391D0(p, 1); break;
         case 1: fn_801391E8(p, 1); break;
         }
+        p = p != NULL ? *(void **)((char *)p + 4) : NULL;
     }
 }
 
@@ -6305,12 +6313,11 @@ void fn_800A6B0C(u32 arg0) {
         if (q != NULL) {
             *(u8 **)(lbl_801FF710 + 0x2C) = q + 1;
             *q = 0x81;
-            q = *(u8 **)(lbl_801FF710 + 0x2C);
-            q[3] = arg0;
-            q[2] = arg0 >> 8;
-            q[1] = arg0 >> 16;
-            q[0] = arg0 >> 24;
-            *(u8 **)(lbl_801FF710 + 0x2C) = q + 4;
+            *(*(u8 **)(lbl_801FF710 + 0x2C) + 3) = arg0;
+            *(*(u8 **)(lbl_801FF710 + 0x2C) + 2) = arg0 >> 8;
+            *(*(u8 **)(lbl_801FF710 + 0x2C) + 1) = arg0 >> 16;
+            *(*(u8 **)(lbl_801FF710 + 0x2C) + 0) = arg0 >> 24;
+            *(u8 **)(lbl_801FF710 + 0x2C) += 4;
             if (*(u32 *)(lbl_801A8D78 + 0x3C) == 0 && lbl_801FF710 != NULL) {
                 q = *(u8 **)(lbl_801FF710 + 0x2C);
                 if (q != NULL) {
