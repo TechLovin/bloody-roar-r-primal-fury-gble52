@@ -3253,34 +3253,40 @@ void fn_801638BC(s32 *arg0) {
 }
 
 void fn_80163B40(u8 *arg0, f32 x, f32 y, f32 w, f32 h) {
+    extern void fn_80119668(int, int, int);
     f32 x2, y2;
+    u8 r0, r4, r5, r6;
     fn_80119668(0x80, 0, 4);
     x2 = x + w;
+    *(volatile f32 *)0xCC008000 = x;
     y2 = y + h;
-    *(volatile f32 *)0xCC008000 = x;
     *(volatile f32 *)0xCC008000 = y;
-    *(volatile u8 *)0xCC008000 = arg0[0];
-    *(volatile u8 *)0xCC008000 = arg0[1];
-    *(volatile u8 *)0xCC008000 = arg0[2];
-    *(volatile u8 *)0xCC008000 = arg0[3];
+    r6 = arg0[3];
+    r5 = arg0[2];
+    r4 = arg0[1];
+    r0 = arg0[0];
+    *(volatile u8 *)0xCC008000 = r0;
+    *(volatile u8 *)0xCC008000 = r4;
+    *(volatile u8 *)0xCC008000 = r5;
+    *(volatile u8 *)0xCC008000 = r6;
     *(volatile f32 *)0xCC008000 = x2;
     *(volatile f32 *)0xCC008000 = y;
-    *(volatile u8 *)0xCC008000 = arg0[0];
-    *(volatile u8 *)0xCC008000 = arg0[1];
-    *(volatile u8 *)0xCC008000 = arg0[2];
-    *(volatile u8 *)0xCC008000 = arg0[3];
+    *(volatile u8 *)0xCC008000 = r0;
+    *(volatile u8 *)0xCC008000 = r4;
+    *(volatile u8 *)0xCC008000 = r5;
+    *(volatile u8 *)0xCC008000 = r6;
     *(volatile f32 *)0xCC008000 = x2;
     *(volatile f32 *)0xCC008000 = y2;
-    *(volatile u8 *)0xCC008000 = arg0[0];
-    *(volatile u8 *)0xCC008000 = arg0[1];
-    *(volatile u8 *)0xCC008000 = arg0[2];
-    *(volatile u8 *)0xCC008000 = arg0[3];
+    *(volatile u8 *)0xCC008000 = r0;
+    *(volatile u8 *)0xCC008000 = r4;
+    *(volatile u8 *)0xCC008000 = r5;
+    *(volatile u8 *)0xCC008000 = r6;
     *(volatile f32 *)0xCC008000 = x;
     *(volatile f32 *)0xCC008000 = y2;
-    *(volatile u8 *)0xCC008000 = arg0[0];
-    *(volatile u8 *)0xCC008000 = arg0[1];
-    *(volatile u8 *)0xCC008000 = arg0[2];
-    *(volatile u8 *)0xCC008000 = arg0[3];
+    *(volatile u8 *)0xCC008000 = r0;
+    *(volatile u8 *)0xCC008000 = r4;
+    *(volatile u8 *)0xCC008000 = r5;
+    *(volatile u8 *)0xCC008000 = r6;
 }
 
 void fn_80164D64(s32 arg0, s32 arg1, s32 arg2) {
