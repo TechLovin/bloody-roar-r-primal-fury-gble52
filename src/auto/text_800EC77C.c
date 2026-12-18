@@ -287,8 +287,8 @@ void __stdio_atexit(void) {
 }
 
 void fn_800ED4AC(char *s, const char *fmt, ...) {
-    StrCtx ctx;
     va_list args;
+    StrCtx ctx;
     u32 n;
     u32 max = -1;
     va_start(args, fmt);
@@ -296,7 +296,10 @@ void fn_800ED4AC(char *s, const char *fmt, ...) {
     ctx.max = max;
     ctx.count = 0;
     n = __pformatter(fn_800ED674, &ctx, fmt, args);
-    s[n < max ? n : -2] = 0;
+    if (n >= max) {
+        n = -2;
+    }
+    s[n] = 0;
 }
 
 extern s32 __pformatter(void *, void *, const char *, va_list);
@@ -306,11 +309,15 @@ extern void __FileWrite(void);
 void fn_800ED580(char *s, const char *fmt, va_list args) {
     StrCtx ctx;
     u32 n;
+    u32 max = -1;
     ctx.s = s;
-    ctx.max = -1;
+    ctx.max = max;
     ctx.count = 0;
     n = __pformatter(fn_800ED674, &ctx, fmt, args);
-    s[n < ctx.max ? n : -2] = 0;
+    if (n >= max) {
+        n = -2;
+    }
+    s[n] = 0;
 }
 
 extern s32 fwide(FileFlags *, s32);
@@ -576,7 +583,7 @@ void fn_800F00D8(f32 x) {
     fn_800F0114(x * fn_800F0134(1.0f - x * x));
 }
 
-FN_RET fn_800F0114(f32 x) {
+f32 fn_800F0114(f32 x) {
     M2C_UNK fn_800EFEE4();
     fn_800EFEE4();
 }
