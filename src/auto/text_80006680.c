@@ -4004,8 +4004,7 @@ void fn_800A6050(s32 arg0) {
 void fn_800A6064(u8 arg0, u8 arg1, u8 arg2) {
     extern void *lbl_801FF704;
     if (lbl_801FF704 != NULL) {
-        u32 *p = (u32 *)((u8 *)lbl_801FF704 + 0x14);
-        *p = (arg0 << 24) | (arg1 << 16) | (arg2 << 8) | (*p & 0xFF);
+        *(u32 *)((u8 *)lbl_801FF704 + 0x14) = (arg0 << 24) | (arg1 << 16) | (arg2 << 8) | (*(u32 *)((u8 *)lbl_801FF704 + 0x14) & 0xFF);
     }
 }
 
@@ -4138,6 +4137,15 @@ void fn_800B0868(f32 *v) {
     v[0] = lbl_802011BC;
 }
 
+void fn_800B0884(f32 *v) {
+    extern f32 lbl_802011B8;
+    extern f32 lbl_802011BC;
+    v[3] = lbl_802011B8;
+    v[2] = lbl_802011B8;
+    v[0] = lbl_802011B8;
+    v[1] = lbl_802011BC;
+}
+
 void fn_800B08DC(void *arg0, u8 arg1, void *arg2) {
     switch ((s32) arg1) {                           /* irregular */
     case 0x78:
@@ -4158,6 +4166,21 @@ void fn_800B08DC(void *arg0, u8 arg1, void *arg2) {
         M2C_FIELD(arg2, f32 *, 4) = (f32) M2C_FIELD(arg0, f32 *, 0x18);
         M2C_FIELD(arg2, f32 *, 8) = (f32) M2C_FIELD(arg0, f32 *, 0x28);
         return;
+    }
+}
+
+void fn_800B09D8(f32 *arg0, f32 *arg1, f32 lo, f32 hi) {
+    if (arg0[1] < lo) {
+        arg1[1] = lo;
+    }
+    if (arg0[2] < lo) {
+        arg1[2] = lo;
+    }
+    if (arg0[1] > hi) {
+        arg1[1] = hi;
+    }
+    if (arg0[2] > hi) {
+        arg1[2] = hi;
     }
 }
 
