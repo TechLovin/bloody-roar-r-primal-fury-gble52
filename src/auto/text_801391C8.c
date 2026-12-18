@@ -897,10 +897,12 @@ s32 fn_80143690(void *arg0) {
 }
 
 void fn_80144C2C(void *arg0, f32 farg0) {
-    if (arg0 != NULL) {
-        if (*(u8 *)((char *)arg0 + 0x50) == 1) {
-            *(f32 *)((char *)arg0 + 0x40) = farg0;
-        }
+    if (arg0 == NULL) {
+        return;
+    }
+    if (*(u8 *)((char *)arg0 + 0x50) == 1) {
+        *(f32 *)((char *)arg0 + 0x40) = farg0;
+        return;
     }
 }
 
@@ -1946,6 +1948,21 @@ void fn_80157948(void *arg0, int arg1) {
     memset(p, 0, 8);
     *(int *)((char *)p + 4) = arg1;
     fn_80157A50(arg0, p);
+}
+
+int fn_80157A50(int *arg0, int *arg1) {
+    extern char lbl_801FF2E8;
+    extern char lbl_801FF2F8;
+    if (arg1 == 0) {
+        fn_801615F4(&lbl_801FF2E8, 0xB3, &lbl_801FF2F8);
+    }
+    if (arg0 != 0) {
+        *arg1 = *arg0;
+        *arg0 = (int)arg1;
+        return (int)arg0;
+    }
+    *arg1 = 0;
+    return (int)arg1;
 }
 
 s32 *fn_80157AC0(s32 arg0, s32 *arg1) {
