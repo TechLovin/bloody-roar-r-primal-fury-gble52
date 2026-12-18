@@ -25,7 +25,7 @@ extern char lbl_801A8534[];
 extern s32 lbl_801FCDC8[];
 void fn_801615F4(void *, int, void *);
 
-typedef struct HdTgt { char pad[0x18]; void *node; } HdTgt;
+typedef struct HdTgt { char pad[0x18]; struct Nd *node; } HdTgt;
 typedef struct Hd { char pad0[8]; u32 flags; f32 val; char pad1[8]; HdTgt *tgt; } Hd;
 
 typedef struct PoolObj {
@@ -3983,10 +3983,11 @@ extern char lbl_801FF2AC, lbl_801FF2B4;
 extern void fn_8014D598(void *);
 extern void fn_80103888(void *, void *, void *);
 void fn_801564C8(Hd *h, f32 farg0) {
+    Nd *o;
     if (h != NULL) {
         if (h->flags & 1) {
             if (h->tgt != NULL) {
-                Nd *o = h->tgt->node;
+                o = h->tgt->node;
                 if (o != NULL) {
                     if (o != NULL) {
                         u32 fl;
@@ -4613,6 +4614,29 @@ void fn_8015B570(s32 *arg0, u8 arg1) {
         ((u8 *)arg0)[0x10]++;
         break;
     }
+}
+
+void fn_8015C888(s32 *arg0, s32 a1, s32 a2, s32 a3, s32 a4, s32 a5, s32 a6, s32 a7, s32 a8) {
+    s32 kind;
+    if (arg0 == 0) {
+        fn_801615F4(&lbl_801FF370, 0x337, &lbl_801FF378);
+    }
+    if (arg0 == 0) {
+        kind = 0;
+    } else if ((u32)arg0 + 0x10000 == 0xFFFF) {
+        kind = 2;
+    } else if ((u32)arg0 + 0x10000 == 0xFFFE) {
+        kind = 3;
+    } else {
+        kind = *arg0;
+    }
+    if (kind != 1) {
+        fn_801615F4(&lbl_801FF370, 0x338, lbl_801A77F0);
+    }
+    fn_8015C49C(arg0, a1, a2, 0);
+    fn_8015C49C(arg0, a3, a4, 1);
+    fn_8015C49C(arg0, a5, a6, 2);
+    fn_8015C49C(arg0, a7, a8, 3);
 }
 
 void fn_8015C988(s32 *arg0, s32 arg1, s32 arg2) {
@@ -5520,11 +5544,12 @@ s32 fn_80170C50(s32 arg0) {
 u8 fn_8017156C(BitReader *r) {
     s32 n = r->bits;
     u32 v;
+    u32 *p;
     if (n >= 7) {
         v = r->cache >> (n - 7);
         n -= 8;
     } else {
-        u32 *p = r->ptr;
+        p = r->ptr;
         r->ptr = p + 1;
         v = r->cache << (7 - n);
         n += 24;
