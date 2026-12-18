@@ -7062,8 +7062,9 @@ u16 fn_80169FBC(void) {
 }
 
 void fn_80169FE4(s32 n) {
+    s32 i;
     void **p;
-    s32 i = n - 1;
+    i = n - 1;
     lbl_8020007C = NULL;
     lbl_80200080 = NULL;
     while (i >= 0) {
@@ -7740,3 +7741,21 @@ void fn_80177E5C(s32 arg0, s32 arg1, s32 arg2, s32 arg3) {
     M2C_UNK fn_80177E80(s32, s32, s32, s32, s32);
     fn_80177E80(arg0, arg1, arg2, arg3, arg2);
 }
+typedef struct N80165 {
+    u8 pad0[2];
+    u16 h2;
+    u16 pad4;
+    u16 h6;
+    s32 w8;
+    f32 fC;
+    f32 f10;
+    f32 f14;
+    f32 f18;
+    f32 f1C;
+    u8 pad20[0xC];
+    f32 f2C;
+    u8 pad30[0xC];
+    u8 data3C[1];
+} N80165;
+
+typedef struct N80165B { u8 pad0[0x16]; u16 h16; } N80165B;
