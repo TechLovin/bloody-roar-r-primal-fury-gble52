@@ -228,6 +228,11 @@ void fn_800A671C(void) {
     lbl_801FF710 = 0;
 }
 
+void fn_800A6728(void) {
+    extern s32 lbl_801FF710;
+    lbl_801FF710 = 0;
+}
+
 void fn_800AFCDC(void) {
 
 }
