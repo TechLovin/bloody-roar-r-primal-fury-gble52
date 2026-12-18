@@ -103,7 +103,6 @@ extern f32 lbl_80201788;
 extern f32 lbl_8020178C;
 extern f32 lbl_80201790;
 extern f32 lbl_80201794;
-void fn_800F4B50(void);
 void TRKHandleSupportEvent(void) {
     fn_800F4B50();
 }
@@ -410,18 +409,17 @@ typedef struct Buf800F2 {
     u8 data[1];
 } Buf800F2;
 
-s32 fn_800F1914(u8 *arg0, void *arg1, u32 arg2) {
+s32 fn_800F1914(Buf800F2 *arg0, void *arg1, u32 arg2) {
     s32 ret = 0;
-    u32 rem;
-    if (arg2 != 0) {
-        rem = *(u32 *)(arg0 + 8) - *(u32 *)(arg0 + 0xC);
-        if (arg2 > rem) {
-            ret = 0x302;
-            arg2 = rem;
-        }
-        fn_80003244(arg1, arg0 + *(u32 *)(arg0 + 0xC) + 0x10, arg2);
-        *(u32 *)(arg0 + 0xC) += arg2;
+    if (arg2 == 0) {
+        return 0;
     }
+    if (arg2 > arg0->size - arg0->pos) {
+        ret = 0x302;
+        arg2 = arg0->size - arg0->pos;
+    }
+    fn_80003244(arg1, &arg0->data[arg0->pos], arg2);
+    arg0->pos = arg0->pos + arg2;
     return ret;
 }
 
@@ -816,6 +814,31 @@ s32 fn_800F4AF8(u32 arg0, u32 arg1, s32 arg2) {
 #pragma peephole reset
 u32 fn_800F4B40(void) {
     return gTRKCPUState[0x80 / 4];
+}
+
+s32 fn_800F33A0(u8, u32, u32 *, u8 *, s32, s32);
+void fn_800F4B50(void) {
+    u8 sp8;
+    u8 spC[4];
+    u32 *p28;
+    s32 r29;
+    u8 cmd = gTRKCPUState[3];
+
+    if (cmd != 0xD1 && cmd != 0xD0) {
+        fn_800F1458(spC, 4);
+        fn_800F1378(spC);
+        return;
+    }
+    p28 = (u32 *)gTRKCPUState[5];
+    r29 = fn_800F33A0((u8)gTRKCPUState[4], gTRKCPUState[6], p28, &sp8, 1, cmd == 0xD1);
+    if (sp8 == 0 && r29 != 0) {
+        sp8 = 1;
+    }
+    gTRKCPUState[3] = sp8;
+    if (cmd == 0xD1) {
+        fn_800F390C(gTRKCPUState[6], *p28);
+    }
+    gTRKCPUState[0x80 / 4] += 4;
 }
 
 s32 fn_800F4C40(u32 arg0, u32 arg1, u32 arg2) {
