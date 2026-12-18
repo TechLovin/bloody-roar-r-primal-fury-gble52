@@ -1635,9 +1635,10 @@ s32 fn_8000CD90(s32 arg) {
             s = len + s;
             s -= 0xF;
         }
-        if (fn_800EEF54((s32)n, s) == 0) {
-            goto done;
+        if (fn_800EEF54((s32)n, s) != 0) {
+            continue;
         }
+        goto done;
     }
     e = 0;
 done:
@@ -2817,7 +2818,7 @@ void fn_80022EEC(void) {
 
 extern s32 fn_8003DED8(void *, s32);
 extern void fn_8002E124(void *, s32);
-extern void fn_8003E098(void *, void *, s32);
+extern void fn_8003E098();
 extern s32 fn_800244C8(void);
 extern void fn_800B1C18(s16);
 extern void fn_800E8C14(s32, s32);
@@ -4691,8 +4692,8 @@ void fn_800B1038(f32 *out, f32 *in) {
     extern f32 lbl_802011E0;
     extern f32 lbl_802011E4;
     f32 *tbl = lbl_801FF46C;
-    f32 pad;
     f32 y;
+    f32 pad;
     s32 a = ((s32)(lbl_802011E0 * in[0]) + 2) >> 2;
     s32 b = ((s32)(lbl_802011E0 * in[1]) + 2) >> 2;
     f32 c = tbl[(a + 0x1000) & 0x3FFF];
