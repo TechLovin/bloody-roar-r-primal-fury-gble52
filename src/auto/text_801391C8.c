@@ -1028,6 +1028,26 @@ void fn_8013D64C(s32 arg0) {
     }
 }
 
+void fn_8013D68C(Node8013 *arg0) {
+    extern s32 lbl_801FFEA8;
+    extern s32 fn_8013D948(s32);
+    s32 max = 0;
+    Node8013 *p = arg0;
+    while (p != NULL) {
+        s32 v = fn_8013D948(p->unk4);
+        if (v > max) {
+            max = v;
+        }
+        fn_8013D320(p);
+        p = p->next;
+    }
+    max = (u8)max;
+    if (lbl_801FFEA8 != max) {
+        fn_8011AB00((u8)max);
+        lbl_801FFEA8 = max;
+    }
+}
+
 void fn_8013D708(void) {
     s32 v = fn_8013DD34();
     if (v > lbl_801FFEA4) {
@@ -6601,6 +6621,18 @@ void fn_801654D4(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4) {
     if (arg0 < 0x40) {
         fn_80165148(arg1, arg2, arg4);
         fn_80165028(arg0, arg1, arg2, arg3, arg4);
+    }
+}
+
+void fn_80165FB4(void) {
+    s32 i;
+    RefObj **p = lbl_801FCC78;
+    for (i = 0; i < 8; i++) {
+        if (*p != NULL) {
+            fn_8014BAC8(*p);
+            *p = NULL;
+        }
+        p++;
     }
 }
 
