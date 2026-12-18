@@ -31,6 +31,10 @@ s32 fn_8000C84C(void) {
     return 0;
 }
 
+s32 fn_8000C854(void) {
+    return 0;
+}
+
 void fn_8000FE38(void) {
 
 }
