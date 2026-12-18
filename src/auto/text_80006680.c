@@ -5065,6 +5065,17 @@ void fn_800AB3B8(s32 arg0) {
     fn_800077F8(lbl_801A8760, arg0);
 }
 
+void fn_800AB404(void) {
+    extern s32 *lbl_801FF70C;
+    if (lbl_801FF70C != NULL) {
+        lbl_801FF70C[2] = 0;
+        lbl_801FF70C[1] = 0;
+        lbl_801FF70C[4] = 0;
+        lbl_801FF70C[3] = 0;
+        lbl_801FF70C[0] &= ~1;
+    }
+}
+
 s32 fn_800AB444(s32 arg0) {
     extern s32 *lbl_801FF70C;
     if ((s32 *) lbl_801FF70C != NULL) {
