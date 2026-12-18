@@ -866,6 +866,10 @@ int fn_800F4F6C(void *arg0, u32 *arg1) {
     return 0;
 }
 
+void TRKTargetSetInputPendingPtr(unsigned char *arg0) {
+    *(unsigned char **)((char *)gTRKState + 0xA0) = arg0;
+}
+
 #pragma peephole reset
 s32 fn_800F5594(void) {
     return 0x54;
