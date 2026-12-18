@@ -3257,7 +3257,7 @@ void fn_80151C04(u8 arg0) {
         pool->free = n;
         n = next;
     }
-    OSRestoreInterrupts(0);
+    OSRestoreInterrupts();
 }
 
 void fn_80151C9C(void) {
@@ -4551,6 +4551,29 @@ void fn_80162AD4(N8016 *arg0, s32 arg1, u8 arg2) {
     fn_80162874(arg0, (s32)n);
 }
 
+void fn_80162FCC(N8016 *arg0, u8 arg1) {
+    extern void fn_80162874(void *, s32);
+    extern int fn_80162C3C();
+    extern u8 lbl_801FFFC8;
+    extern u8 *lbl_801FFFE0;
+    u8 b;
+    s32 off;
+    N8016 *n;
+    b = (&lbl_801FFFC8)[1] + 1;
+    fn_80162C3C((&lbl_801FFFC8)[1], &lbl_801FFFC8);
+    arg0->b3 = b;
+    arg0->b5 = arg1;
+    off = arg0->b3 * 4;
+    for (n = *(N8016 **)(lbl_801FFFE4 + off); n != NULL && n->b5 < arg0->b5; n = n->prev) {
+    }
+    if (n != NULL) {
+        n = n->next;
+    } else {
+        n = *(N8016 **)(lbl_801FFFE0 + off);
+    }
+    fn_80162874(arg0, (s32)n);
+}
+
 void fn_80163070(u8 *arg0, u8 *arg1) {
     extern M2C_UNK lbl_801FFFC8;
     extern int fn_80162C3C();
@@ -5082,12 +5105,12 @@ s32 fn_80170720(RcObj *arg0, RcObj *arg1) {
     return ++arg1->refs;
 }
 
-u16 fn_8017075C(void *arg0, void *arg1) {
-    if ((arg1 == NULL) || (arg0 == NULL) || (*(void **)((char *)arg0 + 0x54) != NULL)) {
+s32 fn_8017075C(RcObj *arg0, RcObj *arg1) {
+    if ((arg1 == NULL) || (arg0 == NULL) || (arg0->unk54 != NULL)) {
         return -1;
     }
-    *(void **)((char *)arg0 + 0x54) = arg1;
-    return ++*(u16 *)((char *)arg1 + 0x32);
+    arg0->unk54 = arg1;
+    return ++arg1->refs;
 }
 
 u16 fn_80170798(void *arg0) {
