@@ -279,6 +279,20 @@ void __stdio_atexit(void) {
 
 }
 
+extern s32 __pformatter(void *, void *, const char *, va_list);
+extern void fn_800ED674(void);
+extern u8 __files[];
+extern void __FileWrite(void);
+void fn_800ED580(char *s, const char *fmt, va_list args) {
+    StrCtx ctx;
+    u32 n;
+    ctx.s = s;
+    ctx.max = -1;
+    ctx.count = 0;
+    n = __pformatter(fn_800ED674, &ctx, fmt, args);
+    s[n < ctx.max ? n : -2] = 0;
+}
+
 void fn_800EEEB0(s32 arg0) {
     extern s32 lbl_801FEF08;
     lbl_801FEF08 = arg0;
@@ -541,13 +555,14 @@ void fn_800F0114(f32 x) {
 f32 fn_800F0134(f32 x) {
     extern f32 lbl_8019E5B8[];
     extern f32 lbl_8019E5BC[];
-    if (x > 0.0f) {
+    f32 zero = 0.0f;
+    if (x > zero) {
         f32 y = __frsqrte(x);
         y = 0.5f * y * -(x * (y * y) - 3.0f);
         y = 0.5f * y * -(x * (y * y) - 3.0f);
         return 0.5f * y * -(x * (y * y) - 3.0f);
     }
-    if (0.0f != x) {
+    if (x != zero) {
         return lbl_8019E5B8[0];
     }
     return lbl_8019E5BC[0];
@@ -562,8 +577,9 @@ extern f32 lbl_8020170C;
 extern f32 lbl_80201710;
 extern f32 lbl_8020171C;
 f32 fn_800F01E8(f32 y, f32 x) {
-    s32 sy = *(s32 *)&y & 0x80000000;
-    s32 sx = *(s32 *)&x & 0x80000000;
+    s32 sx, sy;
+    sy = *(s32 *)&y & 0x80000000;
+    sx = *(s32 *)&x & 0x80000000;
     if (sx == sy) {
         if (sx != 0) {
             return fn_800EFEE4(y / x) - lbl_8020171C;
