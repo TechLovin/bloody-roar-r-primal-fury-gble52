@@ -2847,10 +2847,10 @@ s32 fn_80023EA4(s32 arg0) {
         r2 = fn_8003DED8(sel, 1);
         if (*(s8 *)lbl_801AA12C == 0) {
             if (r2 >= 0) {
-                fn_8003E098(sel, &lbl_801FDE90, 1);
+                fn_8003E098(r2, sel, &lbl_801FDE90, 1);
             }
         } else if (r2 >= 0) {
-            fn_8003E098(sel, (void *)1, 1);
+            fn_8003E098(r2, sel, lbl_801AA12C, 1);
         }
     }
     return r;
