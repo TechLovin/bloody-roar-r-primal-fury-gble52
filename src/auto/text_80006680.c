@@ -119,6 +119,10 @@ s32 fn_8003E648(void) {
     return 0;
 }
 
+void fn_800415E4(void *arg0, s32 arg1) {
+    M2C_FIELD(arg0, s32 *, 0x4FC) = arg1;
+}
+
 void fn_80042910(void) {
 
 }
