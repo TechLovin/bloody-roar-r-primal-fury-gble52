@@ -27,6 +27,7 @@ void OSRestoreInterrupts(s32);
 typedef struct SIRegsX { u32 pad; u32 poll; u32 pad2[10]; } SIRegsX;
 extern SIRegsX Si_801A07E0;
 #define __SIRegs ((volatile u32 *)0xCC006400)
+#define DSPREG(off) (*(volatile u16 *)(0xCC005000 + (off)))
 s32 fn_8010060C();
 s32 fn_80100818(s32);
 typedef struct Node { struct Node *next; int unk4; int unk8; } Node;
@@ -637,18 +638,25 @@ void fn_80105560(void) {
 s32 fn_80105584(s32 a, s32 *b) {
     u8 buf[0x80];
     s32 i = fn_80104B8C();
+    int ok;
     if (i < 0) {
         fn_80105140(lbl_801FFAB8, buf, 0x80);
         OSReport((char *)lbl_801A0DB4, a, buf);
         return 0;
     }
     if (!(lbl_801FFAAC[i].flags & 0xFF000000)) {
-        return 0;
+        ok = 0;
+    } else {
+        ok = 1;
     }
-    b[0] = i;
-    b[1] = i + 1;
-    b[2] = lbl_801FFAAC[i].unk8;
-    return 1;
+    if (ok == 0) {
+        return 0;
+    } else {
+        b[0] = i;
+        b[1] = i + 1;
+        b[2] = lbl_801FFAAC[i].unk8;
+        return 1;
+    }
 }
 
 s32 fn_801056E8(void) {
@@ -797,6 +805,43 @@ void fn_80107D48(void) {
 
 s32 fn_80107D6C(void) {
     return 0x80000000;
+}
+
+s32 __PADDisableRecalibration(s32 arg0) {
+    s32 en = OSDisableInterrupts();
+    volatile u8 *p = (volatile u8 *)0x800030E3;
+    s32 old = (*p & 0x40) ? 1 : 0;
+    *p = *p & 0xBF;
+    if (arg0 != 0) {
+        *p = *p | 0x40;
+    }
+    OSRestoreInterrupts(en);
+    return old;
+}
+
+extern s32 lbl_801FFB4C;
+s32 fn_80109F08(s32 arg0) {
+    s32 old;
+    s32 en;
+    old = lbl_801FFB4C;
+    en = OSDisableInterrupts();
+    lbl_801FFB4C = arg0;
+    OSRestoreInterrupts(en);
+    return old;
+}
+
+void fn_80109F4C(u32 arg0, u32 arg1) {
+    s32 en = OSDisableInterrupts();
+    volatile u16 *regs = (volatile u16 *)0xCC005000;
+    regs[0x30 / 2] = (regs[0x30 / 2] & 0xFC00) | (arg0 >> 16);
+    regs[0x32 / 2] = (regs[0x32 / 2] & 0xFFE0) | (arg0 & 0xFFFF);
+    regs[0x36 / 2] = (regs[0x36 / 2] & 0x8000) | ((arg1 >> 5) & 0xFFFF);
+    OSRestoreInterrupts(en);
+}
+
+void fn_80109FD4(void) {
+    volatile u16 *regs = (volatile u16 *)0xCC005000;
+    regs[0x36 / 2] = regs[0x36 / 2] | 0x8000;
 }
 
 s32 fn_80109FEC(void) {
