@@ -2295,6 +2295,13 @@ s32 fn_80053D20(void) {
     case 9:
         fn_800249A8(0);
         return 1;
+    case 0:
+    case 1:
+    case 10:
+    case 11:
+    case 12:
+    case 13:
+        return 0;
     case 3:
     case 4:
     case 7:
