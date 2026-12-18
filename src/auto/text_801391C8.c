@@ -2721,8 +2721,10 @@ s32 fn_80157338(void *arg0) {
 
 static int fn_801574D4_dec(u16 *r) {
     int v = (*r == 0xFFFF);
-    if (!v) {
+    if (v == 0) {
         v = ((*r)-- == 0);
+    } else {
+        v = v;
     }
     return v;
 }
