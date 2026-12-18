@@ -4091,8 +4091,9 @@ void fn_80024BF0(u16 *arg0, s32 arg1) {
         break;
     case 1:
         p = g;
-        for (i = 0; i < *(s32 *)(g + 0x54);) {
-            i++;
+        n = 0;
+        while (n < *(s32 *)(g + 0x54)) {
+            n++;
             *(u16 *)(p + 0xA4) &= ~4;
             p += 0x170;
         }
@@ -7396,6 +7397,7 @@ s32 fn_800BBC94(s32 arg0) {
     extern s32 lbl_801FF7B0;
     extern s32 lbl_801FF7B4;
     s32 var_r3;
+    s32 pad[2];
 
     var_r3 = arg0;
     if (var_r3 < 0) {
