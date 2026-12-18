@@ -129,6 +129,11 @@ void fn_800FB054(void) {
     lbl_801FF9A0 = 1;
 }
 
+void fn_800FB98C(void) {
+    M2C_UNK fn_800FB6F4();
+    fn_800FB6F4();
+}
+
 void OSInitThreadQueue(void *arg0) {
     M2C_FIELD(arg0, s32 *, 4) = 0;
     M2C_FIELD(arg0, s32 *, 0) = 0;
