@@ -2103,10 +2103,11 @@ void __OSInitSystemCall(void) {
     extern char __OSSystemCallVectorEnd[];
     extern void *memcpy(void *, const void *, u32);
     extern void DCFlushRangeNoSync(u32, u32);
-    memcpy((void *)0x80000C00, __OSSystemCallVectorStart, __OSSystemCallVectorEnd - __OSSystemCallVectorStart);
-    DCFlushRangeNoSync(0x80000C00, 0x100);
+    u32 dst = 0x80000C00;
+    memcpy((void *)dst, __OSSystemCallVectorStart, __OSSystemCallVectorEnd - __OSSystemCallVectorStart);
+    DCFlushRangeNoSync(dst, 0x100);
     __sync();
-    ICInvalidateRange(0x80000C00, 0x100);
+    ICInvalidateRange(dst, 0x100);
 }
 
 void OSInitThreadQueue(void *arg0) {
@@ -2900,20 +2901,21 @@ void DBPrintf(const char *fmt, ...) {
 }
 
 void fn_80103A9C(f32 m[4][4], f32 t, f32 b, f32 l, f32 r, f32 n, f32 f) {
-    f32 tmp = 1.0f / (r - l);
-    f32 tmp2 = 1.0f / (t - b);
     f32 tmp3;
+    f32 tmp2;
+    f32 tmp = 1.0f / (r - l);
     m[0][0] = 2.0f * tmp;
     m[0][1] = 0.0f;
     m[0][2] = 0.0f;
     m[0][3] = -(r + l) * tmp;
+    tmp2 = 1.0f / (t - b);
     m[1][0] = 0.0f;
     m[1][1] = 2.0f * tmp2;
     m[1][2] = 0.0f;
     m[1][3] = -(t + b) * tmp2;
-    tmp3 = 1.0f / (f - n);
     m[2][0] = 0.0f;
     m[2][1] = 0.0f;
+    tmp3 = 1.0f / (f - n);
     m[2][2] = -1.0f * tmp3;
     m[2][3] = -f * tmp3;
     m[3][0] = 0.0f;
@@ -3764,6 +3766,81 @@ s32 fn_80116178(s32 *arg0) {
 void fn_80116570(void) {
     extern s32 lbl_801FFC2C;
     lbl_801FFC2C = 0;
+}
+
+s32 fn_8011657C(s32 arg0, s32 arg1, s32 arg2, s32 arg3) {
+    extern s32 fn_801162C4();
+    extern s32 fn_8011670C(s32, s32);
+    extern char lbl_801D1340[];
+    extern s32 lbl_801FFC30;
+    extern s32 lbl_801FFC44;
+    extern s32 lbl_801FFC48;
+    lbl_801FFC48 += 1;
+    *(s32 *)(lbl_801D1340 + 8) = 4;
+    *(s32 *)(lbl_801D1340 + 0xC) = lbl_801FFC48;
+    *(s32 *)(lbl_801D1340 + 0) = 0x18;
+    *(s16 *)(lbl_801D1340 + 4) = 0;
+    *(s16 *)(lbl_801D1340 + 6) = 0x120;
+    *(s32 *)(lbl_801D1340 + 0x10) = arg0;
+    *(s32 *)(lbl_801D1340 + 0x14) = arg2;
+    lbl_801FFC30 = 0;
+    if (fn_801162C4(1, 0) != 0) {
+        if (arg3 == 0) {
+            return fn_8011670C(arg1, arg2);
+        }
+        lbl_801FFC44 = arg2;
+        return 0;
+    }
+    return -1;
+}
+
+s32 fn_80116640(s32 arg0, s32 arg1, s32 arg2, s32 arg3) {
+    extern s32 fn_801162C4();
+    extern s32 fn_80116970(s32, s32);
+    extern char lbl_801D1340[];
+    extern s32 lbl_801FFC30;
+    extern s32 lbl_801FFC44;
+    extern s32 lbl_801FFC48;
+    lbl_801FFC48 += 1;
+    *(s32 *)(lbl_801D1340 + 8) = 6;
+    *(s32 *)(lbl_801D1340 + 0xC) = lbl_801FFC48;
+    *(s32 *)(lbl_801D1340 + 0) = 0x1C;
+    *(s16 *)(lbl_801D1340 + 4) = 0;
+    *(s16 *)(lbl_801D1340 + 6) = 0x120;
+    *(s32 *)(lbl_801D1340 + 0x10) = arg0;
+    *(s32 *)(lbl_801D1340 + 0x14) = arg2;
+    if (fn_801162C4(1, 0) != 0) {
+        lbl_801FFC30 = 0;
+        if (arg3 == 0) {
+            return fn_80116970(arg1, arg2);
+        }
+        lbl_801FFC44 = arg2;
+        return 0;
+    }
+    return -1;
+}
+
+s32 fn_80116B30(void) {
+    extern void *gx;
+    extern s32 fn_8011B3A4();
+    s32 t = fn_8011B3A4();
+    u32 n;
+    if (t != 8 && t != 9 && t != 0xA) {
+        n = *(u32 *)((u8 *)gx + 0x2C8);
+        *(u32 *)((u8 *)gx + 0x2C8) = n + 1;
+        return (s32)((u8 *)gx + ((n & 7) << 4) + 0x208);
+    }
+    n = *(u32 *)((u8 *)gx + 0x2CC);
+    *(u32 *)((u8 *)gx + 0x2CC) = n + 1;
+    return (s32)((u8 *)gx + ((n & 3) << 4) + 0x288);
+}
+
+s32 fn_80116BAC(u32 arg0) {
+    extern void *gx;
+    if (arg0 >= 0x14) {
+        return 0;
+    }
+    return (s32)((u8 *)gx + 0x2D0 + (arg0 << 4));
 }
 
 void fn_80117E34(void *arg0, s32 arg1, s32 arg2) {
