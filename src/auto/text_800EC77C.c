@@ -101,16 +101,12 @@ s32 wcstombs(s8 *dst, u16 *src, u32 n) {
     return i;
 }
 
-s32 fn_800ED080(u8 *a, u8 *b, s32 n) {
-    u8 *p = a - 1;
-    b--;
-    n++;
-    while (--n != 0) {
-        u8 y, x;
-        x = *++p;
-        y = *++b;
-        if (x != y) {
-            return x < y ? -1 : 1;
+s32 fn_800ED080(const void *s1, const void *s2, u32 n) {
+    const u8 *su1;
+    const u8 *su2;
+    for (su1 = (const u8 *) s1 - 1, su2 = (const u8 *) s2 - 1, n++; --n;) {
+        if (*++su1 != *++su2) {
+            return (*su1 < *su2) ? -1 : 1;
         }
     }
     return 0;
@@ -208,6 +204,50 @@ void fn_800ED1CC(void *dst0, const void *src0, unsigned long n) {
         src += src_offset;
         do {
             *--dst = *--src;
+        } while (--n);
+    }
+}
+
+void fn_800ED27C(void *dst0, const void *src0, unsigned long n) {
+    unsigned long i, v1, v2;
+    unsigned int src_offset, left_shift, right_shift;
+    const unsigned char *src = src0;
+    unsigned char *dst = dst0;
+    unsigned long *ws, *wd;
+
+    src--;
+    dst--;
+    i = (-(unsigned long)dst0) & 3;
+    if (i) {
+        n -= i;
+        do {
+            *++dst = *++src;
+        } while (--i);
+    }
+    src_offset = (unsigned long)(src + 1) & 3;
+    left_shift = src_offset << 3;
+    right_shift = 32 - left_shift;
+    ws = (unsigned long *)(src + 1 - src_offset) - 1;
+    wd = (unsigned long *)(dst + 1) - 1;
+    v1 = *++ws;
+    i = n >> 3;
+    do {
+        v2 = *++ws;
+        *++wd = (v1 << left_shift) | (v2 >> right_shift);
+        v1 = *++ws;
+        *++wd = (v2 << left_shift) | (v1 >> right_shift);
+    } while (--i);
+    if (n & 4) {
+        v2 = *++ws;
+        *++wd = (v1 << left_shift) | (v2 >> right_shift);
+    }
+    src = (unsigned char *)ws + 3;
+    dst = (unsigned char *)wd + 3;
+    n &= 3;
+    if (n) {
+        src -= 4 - src_offset;
+        do {
+            *++dst = *++src;
         } while (--n);
     }
 }
