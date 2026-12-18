@@ -2607,6 +2607,14 @@ void fn_80150234(s32 arg0) {
     }
 }
 
+s32 fn_80150484(void) {
+    s32 r;
+    OSDisableInterrupts();
+    r = *(s32 *)(lbl_801FAEA0 + 0x178) == 0;
+    OSRestoreInterrupts();
+    return r;
+}
+
 void fn_801504D4(void) {
     typedef struct { s32 w[22]; } S58;
     u8 *p = lbl_801F9AA0;
@@ -2931,6 +2939,18 @@ void fn_80154590(void *arg0, s32 arg1, f32 *arg2) {
             M2C_FIELD(arg0, u32 *, 4) |= 0x80000000;
         } else {
             M2C_FIELD(arg0, u32 *, 4) &= 0x7FFFFFFF;
+        }
+    }
+}
+
+void fn_801545D4(void *arg0) {
+    extern void fn_80154590();
+    void *p;
+    if (arg0 != NULL) {
+        for (p = arg0; p != NULL; p = M2C_FIELD(p, void **, 0)) {
+            if (p != NULL) {
+                fn_8013F5B0(M2C_FIELD(p, s32 *, 0x18), p, (s32)&fn_80154590);
+            }
         }
     }
 }
