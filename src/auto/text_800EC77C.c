@@ -1,6 +1,15 @@
 /* Functions from 0x800EC77C to 0x800F067C, found by decomp-toolkit. */
 #include "common.h"
 
+typedef struct {
+    u32 pad : 16;
+    u32 a : 7;
+    u32 mode : 3;
+    u32 b : 2;
+    u32 mode2 : 2;
+    u32 c : 2;
+} FileFlags;
+
 void __prep_buffer(void *arg0) {
     M2C_FIELD(arg0, s32 *, 0x20) = (s32) M2C_FIELD(arg0, s32 *, 0x18);
     M2C_FIELD(arg0, s32 *, 0x24) = (s32) M2C_FIELD(arg0, s32 *, 0x1C);
