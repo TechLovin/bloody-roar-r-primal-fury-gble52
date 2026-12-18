@@ -4111,6 +4111,22 @@ s32 fn_800E8B4C(void) {
     return lbl_801FF894;
 }
 
+void fn_800E8B54(void) {
+    s32 fn_800EACF0();
+    void fn_800EAD50();
+    void fn_800EB5AC();
+    s32 fn_8000E92C();
+    if (fn_800E8ADC() != 0 && (fn_800EB5AC(), fn_8000E92C() != 0) && (*(u32 *)(lbl_801A8D78 + 0x1370) & 0x10)) {
+        if (fn_800EACF0() == 0) {
+            fn_800EAD50();
+            return;
+        }
+        if (fn_800EACF0() != 1) {
+            fn_800EACF0();
+        }
+    }
+}
+
 void fn_800EB07C(void) {
     M2C_UNK fn_800E9CDC();
     M2C_UNK fn_800EB8EC();
