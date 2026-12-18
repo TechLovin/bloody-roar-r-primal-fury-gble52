@@ -334,6 +334,29 @@ void fn_8014F6B4(s32 arg0) {
     lbl_801FFF7C |= arg0;
 }
 
+void fn_8014F6C4(void) {
+    M2C_UNK fn_8013D2A0();
+    M2C_UNK fn_8013F4C8();
+    M2C_UNK fn_80145904();
+    M2C_UNK fn_8014DDDC();
+    M2C_UNK fn_80153C74();
+    M2C_UNK fn_80153CB0();
+    M2C_UNK fn_80154480();
+    M2C_UNK fn_80155E24();
+    M2C_UNK fn_80157890();
+    M2C_UNK fn_80157C3C();
+    fn_80157890();
+    fn_8013F4C8();
+    fn_80145904();
+    fn_80155E24();
+    fn_80153C74();
+    fn_80153CB0();
+    fn_80154480();
+    fn_8013D2A0();
+    fn_80157C3C();
+    fn_8014DDDC();
+}
+
 void fn_801534EC(void *arg0, void *arg1) {
     M2C_FIELD(arg1, f32 *, 0) = (f32) M2C_FIELD(arg0, f32 *, 0xC);
     M2C_FIELD(arg1, f32 *, 4) = (f32) M2C_FIELD(arg0, f32 *, 0x1C);
