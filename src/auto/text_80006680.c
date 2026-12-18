@@ -4130,9 +4130,10 @@ void fn_800B0850(f32 *v) {
 void fn_800B0868(f32 *v) {
     extern f32 lbl_802011B8;
     extern f32 lbl_802011BC;
-    v[3] = lbl_802011B8;
-    v[2] = lbl_802011B8;
-    v[1] = lbl_802011B8;
+    f32 z = lbl_802011B8;
+    v[3] = z;
+    v[2] = z;
+    v[1] = z;
     v[0] = lbl_802011BC;
 }
 
