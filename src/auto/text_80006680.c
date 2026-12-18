@@ -15,6 +15,16 @@ typedef struct SndObj { u8 pad0[8]; u32 flags; u8 pad1[0x33 - 0xC]; u8 unk33; u8
 typedef struct SndEnt { u8 pad[0x4c]; s32 unk4C; u8 pad50[4]; u8 unk54, unk55, unk56, unk57; u8 pad58[4]; s32 unk5C; } SndEnt;
 void fn_800A497C(u32, s32, u8, u8, u8);
 void fn_800A6868(u8);
+extern f32 lbl_80201578;
+extern f32 lbl_8020157C;
+static inline f32 clamp800EA(f32 x) {
+    if (x < lbl_80201578) {
+        x = lbl_80201578;
+    } else if (x > lbl_8020157C) {
+        x = lbl_8020157C;
+    }
+    return x;
+}
 typedef struct Node800B { u8 pad0[8]; struct Node800B *next; u8 padC[4]; struct Node800B *child; } Node800B;
 typedef struct Slot8001C1B8 { char pad[0x34]; s32 a, b, c, d; } Slot8001C1B8;
 typedef struct Glob8001C1B8 { char pad[0x664]; Slot8001C1B8 *slot; } Glob8001C1B8;
@@ -2624,12 +2634,14 @@ void fn_80013E24(f32 *arg0, f32 *arg1);
 s32 fn_80013E48(void *arg0, f32 *arg1, f32 *arg2) {
     V2f v;
     void *p;
+    f32 lo, hi;
     v.x = lbl_80200298;
     v.y = lbl_8020029C;
     for (p = *(void **)((char *)arg0 + 0x30); p != NULL; p = *(void **)((char *)p + 8)) {
         fn_80140008(p, 6, 0xFFFF, fn_80013E24, 2, &v.x);
     }
-    if (v.y < lbl_80200298) {
+    hi = v.y;
+    if (hi < lbl_80200298) {
         *arg1 = lbl_80200298;
         *arg2 = lbl_8020029C;
         return -1;
