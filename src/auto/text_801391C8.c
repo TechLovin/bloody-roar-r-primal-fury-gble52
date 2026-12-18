@@ -300,6 +300,11 @@ void fn_8015EB68(void) {
 
 }
 
+void fn_80161768(void) {
+    M2C_UNK fn_80161788();
+    fn_80161788();
+}
+
 void fn_80166184(s32 arg0) {
     extern s32 lbl_80200050;
     lbl_80200050 = arg0;
