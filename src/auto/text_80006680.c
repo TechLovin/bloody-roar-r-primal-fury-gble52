@@ -3,6 +3,14 @@
 
 typedef struct V3 { f32 x, y, z; } V3;
 typedef struct TblEnt { s32 a; s32 b; s32 c; } TblEnt;
+typedef struct {
+    char gpr;
+    char fpr;
+    char reserved[2];
+    char *input_arg_area;
+    char *reg_save_area;
+} VaList[1];
+#define va_start_(ap, fmt) __builtin_va_info(&ap)
 s64 OSGetTime();
 int OSDisableInterrupts();
 int OSRestoreInterrupts();
@@ -870,6 +878,10 @@ loop_1:
     goto loop_1;
 }
 
+void fn_8000B310(void *fmt, ...) {
+    *(s32 *)1 = 0;
+}
+
 void fn_8000B7A4(void) {
     extern void fn_8000C134(void);
     extern void fn_800F76DC(void);
@@ -1311,9 +1323,10 @@ s32 fn_8000C758(s32 arg0) {
         return -2;
     }
     for (i = 0; i < lbl_801AA3A8.unk2; i++) {
-        t = (TblEnt *)lbl_801AA3A8.unk8;
-        if (fn_800EEF54(t[i].a, arg0) == 0) {
-            if (((TblEnt *)lbl_801AA3A8.unk8)[i].c != 0) {
+        t = (TblEnt *)lbl_801AA3A8.unk8 + i;
+        if (fn_800EEF54(((TblEnt *)lbl_801AA3A8.unk8)[i].a, arg0) == 0) {
+            t = (TblEnt *)lbl_801AA3A8.unk8 + i;
+            if (t->c != 0) {
                 return i;
             }
             return -1;
@@ -1326,7 +1339,8 @@ s32 fn_8000C758(s32 arg0) {
 }
 
 u32 fn_8000C81C(s32 arg0) {
-    return (((TblEnt *)lbl_801AA3A8.unk8)[arg0].c + 0x7FF) & 0xFFFFF800;
+    TblEnt *t = (TblEnt *)lbl_801AA3A8.unk8 + arg0;
+    return (t->c + 0x7FF) & 0xFFFFF800;
 }
 
 void fn_8000C840(void) {
