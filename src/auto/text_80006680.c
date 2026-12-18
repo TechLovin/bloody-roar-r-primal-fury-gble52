@@ -249,6 +249,12 @@ void fn_800AFCDC(void) {
 
 }
 
+void fn_800B0AD8(void *arg0, f32 farg0, f32 farg1, f32 farg2) {
+    M2C_FIELD(arg0, f32 *, 0xC) = farg0;
+    M2C_FIELD(arg0, f32 *, 0x1C) = farg1;
+    M2C_FIELD(arg0, f32 *, 0x2C) = farg2;
+}
+
 s32 fn_800B10FC(s32 arg0) {
     return arg0 + 0x44;
 }
