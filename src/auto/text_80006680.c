@@ -60,6 +60,8 @@ typedef struct PEnt { u32 unk0; u32 unk4; void *unk8; void *unkC; void *unk10; c
 extern PHead lbl_801AA428;
 void fn_8000F230(void *, const char *);
 extern void fn_800EF0E8(void *, u32 *);
+extern void fn_8000EEAC(u32 *);
+extern s32 fn_8000F288(void *, s32);
 extern void fn_80149E88(void *, void *, int);
 extern Node lbl_801A8778;
 extern char lbl_801A8760[];
@@ -2071,6 +2073,7 @@ void fn_80056504(void *arg0) {
     s32 h;
     s32 i;
     s32 r;
+    s32 s;
     if (arg0 != 0) {
         for (i = 0;; i++) {
             r = fn_8001345C(arg0, i, 0);
@@ -2081,7 +2084,8 @@ void fn_80056504(void *arg0) {
         }
     } else {
         h2 = fn_801623A4(0x6000, 10, 0x80);
-        fn_801631CC(h2, lbl_8020000A, fn_80142634(lbl_80180AFC));
+        s = fn_80142634(lbl_80180AFC);
+        fn_801631CC(h2, lbl_8020000A, s);
         fn_801628D4(h2, (void *)fn_800135B4, 0, 0x80);
     }
 }
@@ -3528,9 +3532,10 @@ s32 fn_800C97B4(Obj90 *arg0) {
     extern void **lbl_801FF838;
     void *ent = arg0->m90;
     if (ent != NULL) {
+        void **pool = lbl_801FF838;
         void **p = (void **)((u8 *)ent - 4);
-        *p = *lbl_801FF838;
-        *lbl_801FF838 = p;
+        *p = *pool;
+        *pool = p;
         arg0->m90 = NULL;
     }
     return 0;
