@@ -1186,19 +1186,9 @@ void fn_8000900C(void) {
 }
 
 void fn_8000984C(void) {
-    s32 *s;
-    s32 a, b;
     fn_80151974(5, lbl_801A8990, 0xC, lbl_801A8990 + 0x104);
     fn_80151E08(3);
-    s = (s32 *)lbl_8017B838;
-    a = s[0]; b = s[1];
-    *(s32 *)(lbl_801A8990 + 0x284) = a; *(s32 *)(lbl_801A8990 + 0x288) = b;
-    a = s[2]; b = s[3];
-    *(s32 *)(lbl_801A8990 + 0x28C) = a; *(s32 *)(lbl_801A8990 + 0x290) = b;
-    a = s[4]; b = s[5];
-    *(s32 *)(lbl_801A8990 + 0x294) = a; *(s32 *)(lbl_801A8990 + 0x298) = b;
-    a = s[6]; b = s[7];
-    *(s32 *)(lbl_801A8990 + 0x29C) = a; *(s32 *)(lbl_801A8990 + 0x2A0) = b;
+    *(Blk32 *)(lbl_801A8990 + 0x284) = *(Blk32 *)lbl_8017B838;
     fn_80009920((u8 *)1);
     fn_80009A6C();
     OSGetResetCode();
@@ -7316,12 +7306,11 @@ void fn_800A79E8(u32 arg0) {
     if (*(u32 *)(lbl_801A8D78 + 0x3C) == 0 && lbl_801FF710 != NULL) {
         if (lbl_801FF710->cur != NULL) {
             *lbl_801FF710->cur++ = 0x8F;
-            q = lbl_801FF710->cur;
-            q[3] = arg0;
-            q[2] = arg0 >> 8;
-            q[1] = arg0 >> 16;
-            q[0] = arg0 >> 24;
-            lbl_801FF710->cur = q + 4;
+            *(lbl_801FF710->cur + 3) = arg0;
+            *(lbl_801FF710->cur + 2) = arg0 >> 8;
+            *(lbl_801FF710->cur + 1) = arg0 >> 16;
+            *(lbl_801FF710->cur + 0) = arg0 >> 24;
+            lbl_801FF710->cur += 4;
             if (*(u32 *)(lbl_801A8D78 + 0x3C) == 0 && lbl_801FF710 != NULL) {
                 q = lbl_801FF710->cur;
                 if (q != NULL) {
