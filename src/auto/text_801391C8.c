@@ -2986,12 +2986,15 @@ void fn_8014A260(void *arg0, s32 arg1, f32 farg0) {
     }
 }
 
-void fn_8014A404(Obj8014A404 *p, f32 farg0) {
-    if (p != NULL) {
-        fn_8014A260(&p->unk0, 0x7FF, farg0);
-        if (!(p->flags & 0x1000)) {
-            for (p = p->child; p != NULL; p = p->next) {
-                fn_8014A2F8(p, 0x7FF, farg0);
+void fn_8014A404(void *arg0, f32 farg0) {
+    char *p;
+    char *c;
+    if (arg0 != NULL) {
+        fn_8014A260(arg0, 0x7FF, farg0);
+        p = arg0;
+        if (!(*(u32 *)(p + 0x14) & 0x1000)) {
+            for (c = *(char **)(p + 0x10); c != NULL; c = *(char **)(c + 8)) {
+                fn_8014A2F8(c, 0x7FF, farg0);
             }
         }
     }
@@ -6102,6 +6105,25 @@ void fn_8016208C(Ty161 *t) {
     }
 }
 
+void fn_80162114(N163 *n, N163 *p) {
+    extern N163 **lbl_801FFFE8;
+    extern N163 **lbl_801FFFEC;
+    u8 i = n->idx;
+    n->prev = p;
+    if (p != NULL) {
+        n->next = p->next;
+        p->next = n;
+    } else {
+        n->next = lbl_801FFFEC[i];
+        lbl_801FFFEC[i] = n;
+    }
+    if (n->next != NULL) {
+        n->next->prev = n;
+        return;
+    }
+    lbl_801FFFE8[i] = n;
+}
+
 void fn_801623A4(s32 arg0, s32 arg1, s32 arg2) {
     fn_80162170(0, arg0, arg1, arg2, 0);
 }
@@ -6677,14 +6699,16 @@ void fn_80165EF0(RefObj *obj, s32 idx) {
     if (idx < 0 || idx > 8) {
         return;
     }
+    i = 0;
     p = lbl_801FCC78;
-    for (i = 0; i < 8; i++) {
+    do {
         if (*p == obj) {
             fn_8014BAC8(*p);
             *p = NULL;
         }
+        i++;
         p++;
-    }
+    } while (i < 8);
     if (idx != 0) {
         lbl_801FCC78[idx - 1] = obj;
         if (obj != NULL) {
@@ -6697,15 +6721,18 @@ void fn_80165EF0(RefObj *obj, s32 idx) {
 }
 
 void fn_80165FB4(void) {
-    RefObj **p = lbl_801FCC78;
+    RefObj **p;
     s32 i;
-    for (i = 0; i < 8; i++) {
+    i = 0;
+    p = lbl_801FCC78;
+    do {
         if (*p != NULL) {
             fn_8014BAC8(*p);
             *p = NULL;
         }
+        i++;
         p++;
-    }
+    } while (i < 8);
 }
 
 extern RefObj *lbl_801FCC78[8];
