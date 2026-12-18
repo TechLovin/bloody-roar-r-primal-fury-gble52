@@ -40,7 +40,7 @@ extern u8 lbl_801A8D78[];
 extern s16 lbl_801AA12C[];
 extern s16 lbl_801AA1F8[];
 extern void fn_80102F84(void *);
-extern void fn_80151D14(u8, s32, s32, const char *, ...);
+extern void fn_80151D14();
 void fn_8000A3D0(ObjA3 *);
 void fn_8000A6B0(ObjA3 *);
 void fn_8000A6E8(ObjA3 *);
