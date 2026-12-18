@@ -4620,6 +4620,7 @@ void fn_800A678C(u8 arg0, s32 arg1, u32 arg2, s32 arg3) {
     extern SndObj *lbl_801FF710;
     extern u32 lbl_801AEEC0[];
     u8 *e = (u8 *)lbl_801AEEC0;
+    u8 b = arg2 >> 16;
     if (lbl_801FF710 == NULL) {
         return;
     }
@@ -4628,9 +4629,9 @@ void fn_800A678C(u8 arg0, s32 arg1, u32 arg2, s32 arg3) {
     }
     e += arg0 * 4;
     *(s32 *)(e + 0x4C) = arg1;
-    e[0x54] = 0x80 / (u8)(arg2 >> 16);
+    e[0x54] = 0x80 / b;
     e[0x55] = 0x80 / (u8)(arg2 >> 8);
-    e[0x56] = arg2 >> 16;
+    e[0x56] = b;
     e[0x57] = arg2;
     *(s32 *)(e + 0x5C) = arg3;
 }
@@ -5156,7 +5157,7 @@ u8 fn_800B1C88(void) {
 }
 
 extern u8 *lbl_801FF76C;
-void fn_800083A0(void);
+void fn_800083A0();
 u16 fn_800B1CA4(void) {
     u8 *p = lbl_801FF76C;
     if (p != NULL) {
