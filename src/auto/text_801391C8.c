@@ -2584,6 +2584,12 @@ void fn_80150234(s32 arg0) {
     }
 }
 
+void fn_80150484_dummy_never_used(void);
+void fn_801505FC(s32 arg0) {
+    *(s32 *)(lbl_801FAEA0 + 0x3C) = arg0;
+    lbl_801FAEA0[0x54] = 1;
+}
+
 void fn_80150C20(u8 *arg0, u8 arg1, u8 arg2, u8 arg3) {
     u8 temp_r7;
 
