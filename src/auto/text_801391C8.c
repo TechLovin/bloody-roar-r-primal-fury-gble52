@@ -902,6 +902,20 @@ s32 fn_8013C340(u32 arg0) {
     return 0;
 }
 
+#pragma dont_inline on
+void fn_8013C3D0(void *arg0) {
+    void *next;
+    while (arg0 != NULL) {
+        next = ((void **)arg0)[2];
+        if (arg0 != NULL) {
+            ((void (*)(void *))((void **)((void **)arg0)[0])[0x30 / 4])(arg0);
+            ((void (*)(void *))((void **)((void **)arg0)[0])[0x34 / 4])(arg0);
+        }
+        arg0 = next;
+    }
+}
+#pragma dont_inline reset
+
 void *fn_8013C444(void) {
     extern void *fn_8015B08C();
     extern void fn_801615F4(void *, int, void *);
@@ -6806,6 +6820,26 @@ void fn_8016247C(N163 *n) {
     fn_80154378(lbl_801FC2E0, (s32)n);
 }
 
+void fn_80162874(void *arg0, s32 arg1) {
+    extern u8 *lbl_801FFFE0;
+    N162 *n = arg0;
+    N162 *p = (N162 *)arg1;
+    u8 i = n->idx;
+    n->prev = p;
+    if (p != 0) {
+        n->next = p->next;
+        p->next = n;
+    } else {
+        n->next = *(N162 **)(lbl_801FFFE4 + i * 4);
+        *(N162 **)(lbl_801FFFE4 + i * 4) = n;
+    }
+    if (n->next != 0) {
+        n->next->prev = n;
+        return;
+    }
+    *(N162 **)(lbl_801FFFE0 + i * 4) = n;
+}
+
 void fn_801628D4(N164 *n, s32 val, u8 idx, u8 prio) {
     extern struct { u8 a; u8 b; } lbl_801FFFC8;
     extern N164 **lbl_801FFFE0;
@@ -7551,13 +7585,17 @@ void fn_80165CC0(Emitter *arg0) {
     }
 }
 
+struct PoolNode *next;
+u8 pad[0x19];
+u8 idx;
 void fn_80165D98(void) {
-    int i;
+    void **next;
     void **p;
+    int i;
     for (i = 0; i < 16; i++) {
         p = (void **)fn_80170C50(i);
         while (p != NULL) {
-            void **next = (void **)*p;
+            next = (void **)*p;
             fn_80165CC0((Emitter *)p);
             p = next;
         }
