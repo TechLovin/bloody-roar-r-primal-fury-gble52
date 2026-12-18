@@ -300,6 +300,13 @@ s32 fn_801114BC(void) {
     return 0;
 }
 
+void fn_80112600(void) {
+    extern M2C_UNK (*lbl_801FFBF4)();
+    if (((M2C_UNK (*)()) lbl_801FFBF4) != NULL) {
+        lbl_801FFBF4();
+    }
+}
+
 void fn_801139C0(s32 arg0) {
     extern s32 lbl_801FEFA8;
     lbl_801FEFA8 = arg0;
