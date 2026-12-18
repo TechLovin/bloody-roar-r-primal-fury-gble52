@@ -859,11 +859,12 @@ void fn_800082A8(void) {
 }
 
 void fn_80008310(s32 a, s32 b) {
+    Node *q;
     Node *p = (Node *)((char *)&lbl_801A8778 + a * 16);
     s32 i;
     s32 pad[2];
     for (i = a; i < b; i++) {
-        Node *q = p;
+        q = p;
         for (;;) {
             q = q->next;
             if (((ObjA3 *)q)->f8 == NULL) break;
@@ -2849,6 +2850,7 @@ void fn_8001B660(void *arg0, int arg1) {
 extern void fn_8001B954(void *, int);
 extern float fn_80047458(int);
 void fn_8001B6A4(void *arg0) {
+    f32 fn_80047458(M2C_UNK);
     char *p = arg0;
     *(int *)(p + 0x120) = 0;
     *(int *)(p + 0x124) = 0;
@@ -2886,12 +2888,12 @@ void fn_8001B6A4(void *arg0) {
     *(int *)(p + 0x2B0) = 0;
     *(int *)(p + 0x2B4) = 0;
     *(int *)(p + 0x2B8) = 0;
-    *(float *)(p + 0x154) = fn_80047458(0);
+    *(f32 *)(p + 0x154) = fn_80047458(0);
     *(int *)(p + 0x81C) = 0x208;
     *(int *)(p + 0x820) = 0x100;
     *(int *)(p + 0x824) = 0x100;
     *(int *)(p + 0x828) = 0x100;
-    ((void (*)(void *, int))fn_8001B954)(p, 0);
+    fn_8001B954(p, 0);
 }
 
 extern f32 lbl_80200380;
@@ -5978,6 +5980,21 @@ s32 fn_800BDA5C(s32 arg0) {
         return 0;
     }
     return 1;
+}
+
+s32 fn_800BDB24(s32 arg0);
+s32 fn_800BDA80(s32 arg0) {
+    extern u32 lbl_801FF7C8[2];
+    if (!(lbl_801FF7C8[arg0] & 1)) {
+        s32 t = fn_800BDB24(arg0);
+        if (t < 0x19) {
+            if (t >= 0x17) {
+                fn_800BDFE8(arg0);
+            }
+        }
+        return 1;
+    }
+    return 0;
 }
 
 s32 fn_800BDB00(s32 arg0) {
