@@ -84,7 +84,7 @@ static inline int DvdEntValid(DvdEnt *e) {
 
 
 extern unsigned char *gTRKInputPendingPtr[];
-extern void fn_800F4B50(void);
+extern int fn_800F4B50(void);
 extern int fn_800F4C7C(void);
 extern void fn_800F593C(void);
 extern void fn_800F176C(int);
