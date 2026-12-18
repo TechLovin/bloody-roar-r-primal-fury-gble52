@@ -490,9 +490,27 @@ void usr_put_initialize(void) {
 
 }
 
+#pragma peephole off
+#pragma scheduling off
+s32 fn_800F2268(s32 arg0) {
+    u8 sp8[8];
+    s32 r = fn_800F21E4(arg0, 0x80, 0);
+    if (r == 0) {
+        fn_800F1458(sp8, 1);
+        fn_800F1378(sp8);
+    }
+    return r;
+}
+#pragma scheduling reset
+#pragma peephole reset
+s32 fn_800F22B8(s32 arg0) {
+    extern void fn_800051CC(void);
+    fn_800F21E4(arg0, 0x80, 0);
+    fn_800051CC();
+    return 0;
+}
+
 void fn_800F246C(Buf800F *arg0) {
-    extern s32 fn_800F20FC(s32, s32, s32);
-    extern s32 fn_800F2194(s32);
     u8 sp8[32];
     s32 r;
 
@@ -1030,12 +1048,21 @@ u32 fn_800F5098(u32 arg0) {
 }
 
 void fn_800F50E0(u32 arg0) {
-    extern u8 gTRKInterruptVectorTable[];
     void fn_800F390C(u32, u32);
-    u32 t;
-    t = fn_800F5098(arg0);
-    fn_80003244((void *)t, (void *)((u32)gTRKInterruptVectorTable + arg0), 0x100);
+    u32 t = fn_800F5098(arg0);
+    fn_80003244((void *)t, gTRKInterruptVectorTable + arg0, 0x100);
     fn_800F390C(t, 0x100);
+}
+
+void fn_800F5140(void) {
+    extern u32 lbl_8019E6C0[];
+    u32 mask = *(u32 *)fn_800F5098(0x44);
+    s32 i;
+    for (i = 0; i <= 14; i++) {
+        if (mask & (1 << i)) {
+            fn_800F50E0(lbl_8019E6C0[i]);
+        }
+    }
 }
 
 #pragma peephole reset
