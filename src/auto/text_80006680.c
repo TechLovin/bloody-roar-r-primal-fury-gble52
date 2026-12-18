@@ -10,7 +10,7 @@ typedef struct St80026 { s32 pad0[2]; s32 f8; s32 fC; s32 f10; s32 f14; u8 pad18
 typedef struct UnkObjBF { u8 pad[0x14]; u32 r : 8; u32 g : 8; u32 b : 8; u32 a : 8; } UnkObjBF;
 typedef struct UnkObj800A6 { u8 pad[0x14]; u32 color; } UnkObj800A6;
 typedef struct TblEnt { s32 a; s32 b; s32 c; } TblEnt;
-typedef struct Node800B { u8 pad0[8]; struct Node800B *next; struct Node800B *child; } Node800B;
+typedef struct Node800B { u8 pad0[8]; struct Node800B *next; u8 padC[4]; struct Node800B *child; } Node800B;
 typedef struct Slot8001C1B8 { char pad[0x34]; s32 a, b, c, d; } Slot8001C1B8;
 typedef struct Glob8001C1B8 { char pad[0x664]; Slot8001C1B8 *slot; } Glob8001C1B8;
 void fn_800083E8(s32 n);
@@ -5017,11 +5017,13 @@ f32 fn_800B6EF8(void *arg0) {
 void fn_800B6F44(f32 *out, f32 x) {
     extern f32 lbl_8020128C;
     extern f32 lbl_802011F8;
+    f32 *tbl = lbl_801FF46C;
+    f32 z = lbl_802011F8;
     s32 a = ((s32)(lbl_8020128C * x) + 2) >> 2;
-    out[0] = lbl_801FF46C[(a + 0x1000) & 0x3FFF];
+    out[0] = tbl[(a + 0x1000) & 0x3FFF];
     out[1] = lbl_801FF46C[a & 0x3FFF];
-    out[3] = lbl_802011F8;
-    out[2] = lbl_802011F8;
+    out[3] = z;
+    out[2] = z;
 }
 
 void fn_800B70B4(char *arg0, s32 arg1, s32 arg2, s32 arg3) {
