@@ -28,8 +28,7 @@ void fn_80136488(s32 arg0) {
 }
 
 void fn_80136490(s32 arg0, s32 arg1) {
-    extern u8 *lbl_801FFDC4;
-    u8 *p = lbl_801FFDC4 + arg0 * 0xF0;
-    *(s32 *)(p + 0x1C) = arg1;
+    extern Ent80136490 *lbl_801FFDC4;
+    lbl_801FFDC4[arg0].f1C = arg1;
 }
 
