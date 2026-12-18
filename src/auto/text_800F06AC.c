@@ -1818,7 +1818,8 @@ s32 fn_800F7A5C(s32 arg0, s32 arg1) {
     s32 m = arg1 - 1;
     s32 mask = ~m;
     s32 r = (__OSArenaLo_801FEF28 + m) & mask;
-    __OSArenaLo_801FEF28 = (r + arg0 + m) & mask;
+    s32 e = r + arg0;
+    __OSArenaLo_801FEF28 = (e + m) & mask;
     return r;
 }
 
@@ -1826,41 +1827,42 @@ extern u32 OSGetTick(void);
 extern void __dcbf(void *, int);
 extern void __dcbst(void *, int);
 void __OSStopAudioSystem(void) {
+    volatile u16 *dsp = (volatile u16 *)0xCC005000;
     u32 t;
-    ((volatile u16 *)0xCC005000)[5] = 0x804;
-    ((volatile u16 *)0xCC005000)[27] &= ~0x8000;
-    while (((volatile u16 *)0xCC005000)[5] & 0x400) {}
-    while (((volatile u16 *)0xCC005000)[5] & 0x200) {}
-    ((volatile u16 *)0xCC005000)[5] = 0x8AC;
-    ((volatile u16 *)0xCC005000)[0] = 0;
-    while ((((u32)((volatile u16 *)0xCC005000)[2] << 16) | ((volatile u16 *)0xCC005000)[3]) & 0x80000000) {}
+    dsp[5] = 0x804;
+    dsp[27] &= ~0x8000;
+    while (dsp[5] & 0x400) {}
+    while (dsp[5] & 0x200) {}
+    dsp[5] = 0x8AC;
+    dsp[0] = 0;
+    while ((((u32)dsp[2] << 16) | dsp[3]) & 0x80000000) {}
     t = OSGetTick();
     while ((s32)(OSGetTick() - t) < 0x2C) {}
-    ((volatile u16 *)0xCC005000)[5] |= 1;
-    while (((volatile u16 *)0xCC005000)[5] & 1) {}
+    dsp[5] |= 1;
+    while (dsp[5] & 1) {}
 }
 
 void DCFlushRangeNoSync(u8 *addr, u32 nBytes) {
-    u32 i;
+    u32 i, n;
     if (nBytes > 0) {
         if ((u32)addr & 0x1F) nBytes += 0x20;
-        i = (nBytes + 0x1F) >> 5;
-        do {
+        n = (nBytes + 0x1F) >> 5;
+        for (i = 0; i < n; i++) {
             __dcbf(addr, 0);
             addr += 0x20;
-        } while (--i != 0);
+        }
     }
 }
 
 void fn_800F7DF8(u8 *addr, u32 nBytes) {
-    u32 i;
+    u32 i, n;
     if (nBytes > 0) {
         if ((u32)addr & 0x1F) nBytes += 0x20;
-        i = (nBytes + 0x1F) >> 5;
-        do {
+        n = (nBytes + 0x1F) >> 5;
+        for (i = 0; i < n; i++) {
             __dcbst(addr, 0);
             addr += 0x20;
-        } while (--i != 0);
+        }
     }
 }
 
@@ -2036,38 +2038,36 @@ void __OSInterruptInit(void) {
 }
 
 u32 __OSMaskInterrupts(u32 mask) {
-    s32 en;
     u32 prev;
+    s32 en;
     u32 cur;
     u32 m;
-    u32 nm;
     en = OSDisableInterrupts();
     prev = *(u32*)0x800000C4;
     cur = *(u32*)0x800000C8;
     m = mask & ~(prev | cur);
-    nm = mask | prev;
-    *(u32*)0x800000C4 = nm;
-    nm |= cur;
-    while (m = fn_800F9F9C(m, nm)) {
+    mask |= prev;
+    *(u32*)0x800000C4 = mask;
+    mask |= cur;
+    while (m = fn_800F9F9C(m, mask)) {
     }
     OSRestoreInterrupts(en);
     return prev;
 }
 
 u32 __OSUnmaskInterrupts(u32 mask) {
-    s32 en;
     u32 prev;
+    s32 en;
     u32 cur;
     u32 m;
-    u32 nm;
     en = OSDisableInterrupts();
     prev = *(u32*)0x800000C4;
     cur = *(u32*)0x800000C8;
     m = mask & (prev | cur);
-    nm = prev & ~mask;
-    *(u32*)0x800000C4 = nm;
-    nm |= cur;
-    while (m = fn_800F9F9C(m, nm)) {
+    mask = prev & ~mask;
+    *(u32*)0x800000C4 = mask;
+    mask |= cur;
+    while (m = fn_800F9F9C(m, mask)) {
     }
     OSRestoreInterrupts(en);
     return prev;
@@ -2236,9 +2236,8 @@ void fn_800FAD30(FMutex *m) {
 void fn_800FADF8(void* qv) {
     char* q = qv;
     char* p;
-    char* next;
-    for (p = *(char**)(q + 0x2F4); p != 0; p = *(char**)(q + 0x2F4)) {
-        next = *(char**)(p + 0x10);
+    while ((p = *(char**)(q + 0x2F4)) != 0) {
+        char* next = *(char**)(p + 0x10);
         if (next == 0) {
             *(char**)(q + 0x2F8) = 0;
         } else {
@@ -3352,16 +3351,17 @@ s32 fn_80104550(u32 arg0, s32 arg1) {
     extern u8 lbl_801D0CB0[];
     extern void fn_800F6D70(s32 *);
     extern void fn_801040B8(void);
-    extern void fn_800F6FCC(void *, s32, s32, void *);
-    s32 t;
+    extern void fn_800F6FCC(void *, u64, void *);
+    u32 *io = (u32 *)0xCC006000;
+    u32 t;
     lbl_801FFA68 = arg1;
     lbl_801FFA60 = 0;
-    *(u32 *)0xCC006008 = 0xAB000000;
-    *(u32 *)0xCC00600C = arg0 >> 2;
-    *(u32 *)0xCC00601C = 1;
+    io[2] = 0xAB000000;
+    io[3] = arg0 >> 2;
+    io[7] = 1;
     t = (*(u32 *)0x800000F8 >> 2) * 10;
     fn_800F6D70((s32 *)lbl_801D0CB0);
-    fn_800F6FCC(lbl_801D0CB0, 0, t, fn_801040B8);
+    fn_800F6FCC(lbl_801D0CB0, t, fn_801040B8);
     return 1;
 }
 
@@ -3371,19 +3371,20 @@ s32 fn_80104610(u32 arg0, s32 arg1) {
     extern u8 lbl_801D0CB0[];
     extern void fn_800F6D70(s32 *);
     extern void fn_801040B8(void);
-    extern void fn_800F6FCC(void *, s32, s32, void *);
-    s32 t;
+    extern void fn_800F6FCC(void *, u64, void *);
+    u32 *io = (u32 *)0xCC006000;
+    u32 t;
     lbl_801FFA68 = arg1;
     lbl_801FFA60 = 0;
     *(u32 *)0xCC006008 = 0xA8000040;
-    *(u32 *)0xCC00600C = 0;
-    *(u32 *)0xCC006010 = 0x20;
-    *(u32 *)0xCC006014 = arg0;
-    *(u32 *)0xCC006018 = 0x20;
-    *(u32 *)0xCC00601C = 3;
+    io[3] = 0;
+    io[4] = 0x20;
+    io[5] = arg0;
+    io[6] = 0x20;
+    io[7] = 3;
     t = (*(u32 *)0x800000F8 >> 2) * 10;
     fn_800F6D70((s32 *)lbl_801D0CB0);
-    fn_800F6FCC(lbl_801D0CB0, 0, t, fn_801040B8);
+    fn_800F6FCC(lbl_801D0CB0, t, fn_801040B8);
     return 1;
 }
 
@@ -4852,6 +4853,13 @@ void fn_8011C2CC(void) {
     }
 }
 
+void __GXFlushTextureState(void) {
+    u8 *g = gx;
+    *(u8 *)0xCC008000 = 0x61;
+    *(u32 *)0xCC008000 = *(u32 *)(g + 0x124);
+    *(u16 *)(g + 2) = 0;
+}
+
 void fn_8011C560(u32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4) {
     u32 *p = (u32 *)((u8 *)gx + (arg0 * 4 + 0x130));
     *p = (*p & 0xFFFF0FFF) | (arg1 << 12);
@@ -4888,8 +4896,8 @@ void fn_8011C664(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5) {
     *p = (*p & 0xFFF7FFFF) | ((arg4 << 19) & 0x07F80000);
     *p = (*p & 0xFF3FFFFF) | (arg5 << 22);
     *(u8 *)0xCC008000 = 0x61;
-    *(u32 *)0xCC008000 = *p;
     g = gx;
+    *(u32 *)0xCC008000 = *p;
     *(u16 *)(g + 2) = 0;
 }
 
@@ -4907,16 +4915,18 @@ void fn_8011C724(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5) {
     *p = (*p & 0xFFF7FFFF) | ((arg4 << 19) & 0x07F80000);
     *p = (*p & 0xFF3FFFFF) | (arg5 << 22);
     *(u8 *)0xCC008000 = 0x61;
-    *(u32 *)0xCC008000 = *p;
     g = gx;
+    *(u32 *)0xCC008000 = *p;
     *(u16 *)(g + 2) = 0;
 }
 
 void fn_8011C7E4(s32 arg0, u8 *arg1) {
-    u32 a = ((arg0 * 2 + 0xE0) << 24) | (((arg1[3] << 12) | arg1[0]) & 0xFFFFF);
-    u32 b = ((arg0 * 2 + 0xE1) << 24) | (((arg1[1] << 12) | arg1[2]) & 0xFFFFF);
+    s32 t = arg0 * 2;
+    u32 a = (((t + 0xE0) << 24) & ~0xFFFFF) | (((arg1[3] << 12) | arg1[0]) & 0xFFFFF);
+    u32 b = (((t + 0xE1) << 24) & ~0xFFFFF) | (((arg1[1] << 12) | arg1[2]) & 0xFFFFF);
     u8 *g;
     *(u8 *)0xCC008000 = 0x61;
+    g = gx;
     *(u32 *)0xCC008000 = a;
     *(u8 *)0xCC008000 = 0x61;
     *(u32 *)0xCC008000 = b;
@@ -4924,7 +4934,6 @@ void fn_8011C7E4(s32 arg0, u8 *arg1) {
     *(u32 *)0xCC008000 = b;
     *(u8 *)0xCC008000 = 0x61;
     *(u32 *)0xCC008000 = b;
-    g = gx;
     *(u16 *)(g + 2) = 0;
 }
 
@@ -4997,11 +5006,11 @@ void fn_8011DFD8(s32 *arg0, s32 *arg1, s32 *arg2, s32 *arg3) {
     *arg3 = ((r8 & 0x7FF) - r7b) + 1;
 }
 
-void fn_8011DBD4(void *, void *);
 void fn_8011E028(s32 arg0, s32 arg1) {
     u32 reg = (u32)(arg0 + 0x156) >> 1;
     u32 v = (u32)(arg1 + 0x156) >> 1;
-    reg = (reg & 0xFFF003FF) | (v << 10);
+    u32 hi = v << 10;
+    reg = (reg & 0xFFF003FF) | hi;
     reg = (reg & 0xFFFFFF) | 0x59000000;
     GXWGFifo.u8 = 0x61;
     GXWGFifo.u32 = reg;
