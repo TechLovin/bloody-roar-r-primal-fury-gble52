@@ -6324,6 +6324,18 @@ void fn_8011C858(s32 arg0, s16 *arg1) {
     *(u16 *)(g + 2) = 0;
 }
 
+void fn_8011C940(s32 arg0, s32 arg1) {
+    u32 *p = (u32 *)((u8 *)gx + (arg0 >> 1) * 4 + 0x1B0);
+    if (arg0 & 1) {
+        *p = (*p & ~0x7C000) | (arg1 << 14);
+    } else {
+        *p = (*p & ~0x1F0) | (arg1 << 4);
+    }
+    GXWGFifo.u8 = 0x61;
+    GXWGFifo.u32 = *p;
+    *(u16 *)((u8 *)gx + 2) = 0;
+}
+
 void fn_8011C9AC(s32 arg0, s32 arg1) {
     u32 *p = (u32 *)((u8 *)gx + (arg0 >> 1) * 4 + 0x1B0);
     if (arg0 & 1) {
