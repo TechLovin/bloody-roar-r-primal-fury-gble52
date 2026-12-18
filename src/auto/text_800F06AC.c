@@ -640,7 +640,6 @@ void fn_800F1CF8(Buf800F2 *arg0, u8 *arg1) {
     }
 }
 
-#pragma peephole off
 s32 fn_800F1E98(void) {
     extern s32 fn_800F5800(void);
     extern s32 fn_800F5830(void *, s32);
@@ -676,7 +675,8 @@ s32 fn_800F1E98(void) {
     }
     return -1;
 }
-#pragma peephole reset
+#pragma scheduling off
+#pragma scheduling reset
 void fn_800F1FE4(s32 arg0) {
     extern s32 lbl_801CF7D8[];
     s32 sp10;
@@ -1462,11 +1462,12 @@ u32 __OSGetExceptionHandler(u8 type) {
 }
 
 u8 fn_800F6D10(void) {
-    return *(volatile u32 *)0xCC006024;
+    volatile u32 *r = (volatile u32 *)0xCC006000;
+    return r[0x24 / 4];
 }
 
-extern s32 PPCMfhid2();
-extern void PPCMthid2(s32);
+extern int PPCMfhid2();
+extern void PPCMthid2(int);
 extern void DecrementerExceptionHandler(void);
 extern AlarmQueue_t AlarmQueue_801FF950;
 void OSInitAlarm(void) {
@@ -1717,10 +1718,9 @@ s32 EXIDma(s32 chan, u32 addr, s32 len, s32 type, u32 cb) {
     extern u8 Ecb_801D0840[];
     extern void __OSUnmaskInterrupts(u32);
     extern void fn_800FE844(s32, s32, s32, s32);
-    s32 en;
-    u32 *ecb = (u32 *)(Ecb_801D0840 + chan * 0x40);
+    u32 *ecb = (u32 *)Ecb_801D0840 + chan * 16;
     u32 *regs;
-    en = OSDisableInterrupts();
+    s32 en = OSDisableInterrupts();
     if ((ecb[3] & 3) || !(ecb[3] & 4)) {
         OSRestoreInterrupts(en);
         return 0;
@@ -1731,7 +1731,7 @@ s32 EXIDma(s32 chan, u32 addr, s32 len, s32 type, u32 cb) {
         __OSUnmaskInterrupts(0x200000U >> (chan * 3));
     }
     ecb[3] |= 1;
-    regs = (u32 *)(0xCC006800 + chan * 0x14);
+    regs = (u32 *)0xCC006800 + chan * 5;
     regs[1] = addr & 0x03FFFFE0;
     regs[2] = len;
     regs[3] = (type << 2) | 3;
@@ -1764,10 +1764,14 @@ s32 fn_800FFA6C(void) {
 
 s32 fn_80100310(s32 arg0) {
     u32 *st = (u32 *)&Packet_801D0900;
-    volatile u32 *reg = &__SIRegs[13];
+    u32 *reg;
+    s32 en;
     s32 ret;
     u32 v;
-    OSDisableInterrupts();
+    en = OSDisableInterrupts();
+    reg = (u32 *)0xCC006400;
+    v = *++reg;
+    reg = (u32 *)0xCC006434;
     v = *reg;
     if (v & 0x08000000) {
         ret = 1;
@@ -1785,7 +1789,7 @@ s32 fn_80100310(s32 arg0) {
     }
     v &= 0x7FFFFFFE;
     *reg = v;
-    OSRestoreInterrupts(v);
+    OSRestoreInterrupts(en);
     return ret;
 }
 
