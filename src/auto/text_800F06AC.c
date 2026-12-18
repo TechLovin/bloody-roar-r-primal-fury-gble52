@@ -1722,11 +1722,11 @@ s32 DBRead(s32 arg0, s32 arg1) {
     return 0;
 }
 
-void fn_800F5DFC(s32 arg0) {
+void fn_800F5DFC(s32 arg0, s32 arg1, s32 arg2) {
     extern M2C_UNK (*lbl_801FF91C)(s16);
     *(s32 *)0xCC003000 = 0x1000;
     if (((M2C_UNK (*)(s16)) lbl_801FF91C) != NULL) {
-        lbl_801FF91C(arg0);
+        lbl_801FF91C((s16)arg0);
     }
 }
 
@@ -1740,19 +1740,18 @@ void fn_800F5E3C(void) {
 }
 
 s32 fn_800F5E78(s32 arg0) {
-    volatile u32 *base = (volatile u32 *)0xCC000000;
-    volatile u32 *cr = (volatile u32 *)0xCC006800;
-    volatile u32 *st;
+    volatile u32 *regs = (volatile u32 *)0xCC006800;
+    volatile u32 *csr = regs + 0x28 / 4;
+    volatile u32 *cr = regs + 0x34 / 4;
     u32 sp18;
     u32 err;
-    cr[0x28 / 4] = (base[0x6828 / 4] & 0x405) | 0xC0;
+    *csr = (*(volatile u32 *)0xCC006828 & 0x405) | 0xC0;
     sp18 = 0x40000000;
     err = !fn_800F6188(&sp18, 2, 1);
-    st = base + 0x6800 / 4;
-    while (st[0x34 / 4] & 1) {}
+    while (*cr & 1) {}
     err |= !fn_800F6188((void *)arg0, 4, 0);
-    while (st[0x34 / 4] & 1) {}
-    cr[0x28 / 4] = cr[0x28 / 4] & 0x405;
+    while (*cr & 1) {}
+    *csr = *csr & 0x405;
     return !err;
 }
 
@@ -1829,7 +1828,7 @@ void __OSPSInit(void) {
     __mtspr(912, 0);
 }
 
-u8 fn_800F6D10(void) {
+u32 fn_800F6D10(void) {
     return (u8) M2C_FIELD((void *)0xCC006000, s32 *, 0x24);
 }
 
@@ -2396,6 +2395,21 @@ void fn_800FB98C(void) {
     fn_800FB6F4();
 }
 
+s32 *__OSLockSram(void) {
+    extern s32 Scb_801CFE00[];
+    s32 *sram = Scb_801CFE00;
+    s32 enabled = OSDisableInterrupts();
+    s32 *lock = &sram[0x12];
+    if (*lock != 0) {
+        OSRestoreInterrupts(enabled);
+        sram = 0;
+    } else {
+        sram[0x11] = enabled;
+        *lock = 1;
+    }
+    return sram;
+}
+
 s32 *fn_800FBCB4(void) {
     extern s32 Scb_801CFE00[];
     s32 *sram = Scb_801CFE00;
@@ -2547,7 +2561,8 @@ s32 fn_800FC5A4(void) {
 
 s32 OSDisableScheduler(void) {
     s32 enabled = OSDisableInterrupts();
-    s32 count = Reschedule_801FF9D8++;
+    s32 count = Reschedule_801FF9D8;
+    Reschedule_801FF9D8 = count + 1;
     OSRestoreInterrupts(enabled);
     return count;
 }
