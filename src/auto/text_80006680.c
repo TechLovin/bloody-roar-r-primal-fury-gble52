@@ -465,6 +465,16 @@ s32 fn_8001D0BC(void *arg0) {
     return M2C_FIELD(M2C_FIELD(arg0, void **, 0x40), s32 *, 0x24);
 }
 
+extern void fn_80008924(const char *, ...);
+extern s32 lbl_8017CD0C[];
+extern char lbl_8017C95C[];
+extern char lbl_8017C98C[];
+extern char lbl_8017C8C4[];
+extern char jumptable_8017C798[];
+s32 fn_8001D3D4(s32 arg0) {
+    return lbl_8017CD0C[arg0];
+}
+
 s32 fn_80020108(void *arg0) {
     s32 fn_8001EB84();
     extern s32 lbl_801FF518;
