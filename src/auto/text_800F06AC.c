@@ -87,7 +87,7 @@ extern unsigned char *gTRKInputPendingPtr[];
 extern int fn_800F4B50(void);
 extern int fn_800F4C7C(void);
 extern void fn_800F593C(void);
-extern void fn_800F176C(int);
+extern void *fn_800F176C(s32);
 extern void fn_800F2078(void);
 extern int TRKGetNextEvent(unsigned char *);
 extern void TRKTargetInterrupt(unsigned char *);
@@ -820,10 +820,10 @@ u32 fn_800F4B40(void) {
 }
 
 int fn_800F4B50(void) {
-    u8 spC[4];
+    u8 spC[8];
     u8 sp8;
-    u32 *p28;
     s32 r29;
+    u32 *p28;
     u8 cmd = gTRKCPUState[3];
 
     if (cmd != 0xD1 && cmd != 0xD0) {
