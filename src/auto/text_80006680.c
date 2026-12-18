@@ -101,3 +101,7 @@ void fn_800C89D4(void) {
 
 }
 
+void fn_800C89D8(void) {
+
+}
+
