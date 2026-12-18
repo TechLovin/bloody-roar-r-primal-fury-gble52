@@ -1341,8 +1341,7 @@ s32 fn_8000C758(s32 arg0) {
 }
 
 u32 fn_8000C81C(s32 arg0) {
-    TblEnt *t = (TblEnt *)lbl_801AA3A8.unk8 + arg0;
-    return (t->c + 0x7FF) & 0xFFFFF800;
+    return (lbl_801AA3A8.unk8[arg0 * 3 + 2] + 0x7FF) & 0xFFFFF800;
 }
 
 void fn_8000C840(void) {
