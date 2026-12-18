@@ -3653,6 +3653,7 @@ void *fn_8015723C(void *arg0) {
     extern u8 lbl_801A6FB8[];
     extern char lbl_801FF2C0;
     extern char lbl_801FF2CC;
+    s32 pad[2];
     void *p = (void *)fn_8015B08C(lbl_801A6FB8);
     if (p == NULL) {
         fn_801615F4(&lbl_801FF2C0, 0xE2, &lbl_801FF2CC);
