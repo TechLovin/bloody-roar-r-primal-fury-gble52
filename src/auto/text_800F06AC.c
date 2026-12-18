@@ -159,6 +159,7 @@ s32 fn_80104B8C();
 void fn_80105140(s32, void *, s32);
 u32 fn_80104FE0(s32, s32, u32);
 void OSReport(const char *, ...);
+void DBPrintf(const char *fmt, ...);
 void fn_80105418(void *a, DvdCtx *b);
 static inline int DvdEntValid(DvdEnt *e) {
     if (!(e->flags & 0xFF000000)) {
@@ -2094,6 +2095,14 @@ void __init_user(void) {
     __init_cpp();
 }
 
+void __init_cpp(void) {
+    void (**f)(void) = _ctors;
+    while (*f != 0) {
+        (*f)();
+        f++;
+    }
+}
+
 void _ExitProcess(void) {
     M2C_UNK PPCHalt();
     PPCHalt();
@@ -2667,9 +2676,10 @@ void fn_80104A28(void) {
     u64 start;
     u32 wait;
     u32 reg;
-    u32 *p = (u32 *)0xCC003024;
+    u32 *p = (u32 *)0xCC003000;
     *(u32 *)0xCC006004 = 2;
-    reg = *p;
+    reg = p[9];
+    p += 9;
     *p = (reg & ~4) | 1;
     start = __OSGetSystemTime();
     wait = (*(u32 *)0x800000F8 / 4 / 125000) * 12 / 8;
