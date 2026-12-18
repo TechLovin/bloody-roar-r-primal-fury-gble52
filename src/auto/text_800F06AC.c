@@ -6610,7 +6610,6 @@ void fn_8010EA24(s32 arg0, s32 arg1) {
     }
 }
 
-#pragma peephole off
 void fn_8010EAF8(s32 arg0, s32 arg1) {
     char *p = lbl_801D0ED8 + arg0 * 0x110;
     void (*cb)(s32, s32);
