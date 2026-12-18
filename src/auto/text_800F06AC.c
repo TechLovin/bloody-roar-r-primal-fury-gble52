@@ -243,6 +243,12 @@ void fn_80118E30(void) {
     *(s8 *)0xCC008000 = 0x48;
 }
 
+void fn_8011A694(void *arg0, f32 farg0, f32 farg1, f32 farg2) {
+    M2C_FIELD(arg0, f32 *, 0x28) = farg0;
+    M2C_FIELD(arg0, f32 *, 0x2C) = farg1;
+    M2C_FIELD(arg0, f32 *, 0x30) = farg2;
+}
+
 s32 fn_8011B3A4(void *arg0) {
     return M2C_FIELD(arg0, s32 *, 0x14);
 }
