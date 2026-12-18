@@ -19,10 +19,4 @@ void fn_8012DA74(s32 arg0) {
         *(s8 *) (lbl_801FFCE8 + off + 0x11C) = 0;
     }
 }
-typedef struct Obj8012DA74 {
-    char pad0[0xF4];
-    s32 unkF4;
-    char padF8[0x11C - 0xF8];
-    s8 unk11C;
-    char pad11D[0x408 - 0x11D];
-} Obj8012DA74_unused;
+
