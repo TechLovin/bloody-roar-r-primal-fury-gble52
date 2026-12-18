@@ -338,12 +338,12 @@ s32 TRKInitializeEndian(void) {
 #pragma peephole reset
 #pragma scheduling reset
 
-extern void fn_800F5874(void *, s32);
+extern s32 fn_800F5874(void *, s32);
 #pragma peephole off
 #pragma scheduling off
-void fn_800F1628(s32 *arg0) {
+s32 fn_800F1628(s32 *arg0) {
     s32 v = arg0[2];
-    fn_800F5874(arg0 + 4, v);
+    return fn_800F5874(arg0 + 4, v);
 }
 #pragma scheduling reset
 #pragma peephole reset
@@ -496,6 +496,7 @@ s32 fn_800F19A0(Buf800F *arg0, s16 v) {
     return fn_800F1870(arg0, src, 2);
 }
 
+#pragma peephole off
 s32 fn_800F19F4(Buf800F *arg0, s32 v) {
     u8 buf[4];
     s32 tmp = v;
@@ -511,22 +512,21 @@ s32 fn_800F19F4(Buf800F *arg0, s32 v) {
     }
     return fn_800F1870(arg0, src, 4);
 }
-
+#pragma peephole reset
 s32 fn_800F1A58(Buf800F *arg0, u64 v) {
     u8 buf[8];
-    u64 tmp = v;
     u8 *src;
     if (lbl_801CDE20[0] != 0) {
-        src = (u8 *)&tmp;
+        src = (u8 *)&v;
     } else {
-        buf[0] = ((u8 *)&tmp)[7];
-        buf[1] = ((u8 *)&tmp)[6];
-        buf[2] = ((u8 *)&tmp)[5];
-        buf[3] = ((u8 *)&tmp)[4];
-        buf[4] = ((u8 *)&tmp)[3];
-        buf[5] = ((u8 *)&tmp)[2];
-        buf[6] = ((u8 *)&tmp)[1];
-        buf[7] = ((u8 *)&tmp)[0];
+        buf[0] = ((u8 *)&v)[7];
+        buf[1] = ((u8 *)&v)[6];
+        buf[2] = ((u8 *)&v)[5];
+        buf[3] = ((u8 *)&v)[4];
+        buf[4] = ((u8 *)&v)[3];
+        buf[5] = ((u8 *)&v)[2];
+        buf[6] = ((u8 *)&v)[1];
+        buf[7] = ((u8 *)&v)[0];
         src = buf;
     }
     return fn_800F1870(arg0, src, 8);
@@ -537,20 +537,22 @@ s32 fn_800F1AE0(Buf800F *arg0, u8 *arg1, s32 arg2) {
     s32 i = 0;
     while (ret == 0 && i < arg2) {
         u32 pos = arg0->pos;
+        s32 r;
         if (pos >= 0x880) {
-            ret = 0x301;
+            r = 0x301;
         } else {
             arg0->pos = pos + 1;
-            ret = 0;
+            r = 0;
             arg0->data[pos] = *arg1;
             arg0->size += 1;
         }
+        ret = r;
         i++;
         arg1++;
     }
     return ret;
 }
-
+#pragma scheduling reset
 s32 fn_800F2058(void) {
     return 0;
 }
@@ -559,6 +561,22 @@ void usr_put_initialize(void) {
 
 }
 
+#pragma peephole off
+#pragma scheduling off
+s32 fn_800F21E4(s32 arg0, s32 arg1, s32 arg2) {
+    void fn_800F20FC(void);
+    void fn_800F2194(s32);
+    fn_800F20FC();
+    fn_800F2194(arg0);
+}
+s32 fn_800F2218(s32 arg0) {
+    return fn_800F21E4(arg0, 0x80, 0x10);
+}
+s32 fn_800F21E4(s32, s32, s32);
+s32 fn_800F2240(s32 arg0) {
+    return fn_800F21E4(arg0, 0x80, 0);
+}
+#pragma peephole reset
 s32 fn_800F2268(s32 arg0) {
     s32 sp8;
     s32 r = fn_800F21E4(arg0, 0x80, 0);
@@ -1132,9 +1150,36 @@ void fn_800F5140(void) {
     }
 }
 
+s32 TRKInitializeTarget(void) {
+    extern u32 gTRKState[];
+    extern u32 lbl_801CFD78[];
+    gTRKState[0x98 / 4] = 1;
+    gTRKState[0x8C / 4] = fn_800F3A08();
+    lbl_801CFD78[0] = 0xE0000000;
+    return 0;
+}
+#pragma scheduling reset
 #pragma peephole reset
 s32 fn_800F5594(void) {
     return 0x54;
+}
+
+s32 TRKInitializeNub(void);
+void TRKNubWelcome(void);
+void TRKNubMainLoop(void);
+s32 TRKTerminateNub(void);
+extern s32 TRK_mainError_801CFD80;
+void OSEnableScheduler(void);
+void TRKLoadContext(s32, s32);
+extern s32 TRKInitializeNub(void);
+extern void TRKNubWelcome(void);
+extern void TRKNubMainLoop(void);
+extern s32 TRKTerminateNub(void);
+extern void OSEnableScheduler(void);
+extern void TRKLoadContext(s32, s32);
+void TRKEXICallBack(s32 arg0, s32 arg1) {
+    OSEnableScheduler();
+    TRKLoadContext(arg1, 0x500);
 }
 
 void TRKUARTInterruptHandler(void) {
