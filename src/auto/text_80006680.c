@@ -287,6 +287,13 @@ void fn_800B1104(void) {
 
 }
 
+void fn_800B1ACC(s16 arg0) {
+    extern void *lbl_801FF76C;
+    if ((void *) lbl_801FF76C != NULL) {
+        M2C_FIELD(lbl_801FF76C, s16 *, 0xE) = arg0;
+    }
+}
+
 void fn_800B2F68(s32 *arg0, s32 arg1) {
     *arg0 &= arg1;
 }
