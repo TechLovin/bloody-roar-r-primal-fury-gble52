@@ -3219,6 +3219,28 @@ void fn_8015123C(u8 *arg0) {
     }
 }
 
+void fn_80151C04(u8 arg0) {
+    QList *q = (QList *)(lbl_801FB2F0 + arg0 * 0xC);
+    QPool *pool = (QPool *)(lbl_801FB098 + 0x2C);
+    QNode *n;
+    QNode *next;
+    QNode **pp;
+    s32 en;
+    en = OSDisableInterrupts();
+    for (n = q->head; n != NULL; n = next) {
+        next = n->next;
+        pp = &q->head;
+        while (*pp != n) {
+            pp = &(*pp)->next;
+        }
+        *pp = next;
+        q->count--;
+        n->next = pool->free;
+        pool->free = n;
+    }
+    OSRestoreInterrupts(en);
+}
+
 void fn_80151C9C(void) {
     u8 i;
     for (i = 0; i < 4; i++) {
