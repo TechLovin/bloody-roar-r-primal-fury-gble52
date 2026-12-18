@@ -87,6 +87,15 @@ void DBOpen(void) {
 
 }
 
+void fn_800F5E3C(void) {
+    extern M2C_UNK (*lbl_801FF918)(M2C_UNK);
+    extern s8 lbl_801FF92C;
+    lbl_801FF92C = 1;
+    if (((M2C_UNK (*)(M2C_UNK)) lbl_801FF918) != NULL) {
+        lbl_801FF918(0);
+    }
+}
+
 s32 Hu_IsStub(void) {
     return 0;
 }
