@@ -21,6 +21,11 @@ void fn_8013DF88(void) {
     lbl_801FFEA0 = 0;
 }
 
+void fn_8013DFB4(void) {
+    extern s32 lbl_801FFEA4;
+    lbl_801FFEA4 = 0;
+}
+
 void fn_8013DFC0(s32 arg0) {
     extern s32 lbl_801FFEC4;
     lbl_801FFEC4 = arg0;
