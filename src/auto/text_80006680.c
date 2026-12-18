@@ -6705,6 +6705,28 @@ s32 fn_8003E2E0(void) {
     return 0;
 }
 
+extern s32 lbl_801FF538;
+extern s32 lbl_801FF53C;
+extern void fn_8003DD68(void *, s32);
+void *fn_8003E2E8(s32 arg0, s32 arg1) {
+    u8 *p = (u8 *)arg1;
+    switch (arg1) {
+    case 0:
+        p = lbl_801AA6A0 + 0xEC;
+        break;
+    case 1:
+        p = lbl_801AA6A0 + 0x204;
+        break;
+    case 2:
+        p = lbl_801AA6A0 + 0x434;
+        break;
+    case 3:
+        p = lbl_801AA6A0 + 0x31C;
+        break;
+    }
+    return p + arg0 * 0x1C;
+}
+
 s32 fn_8003E648(void) {
     return 0;
 }
