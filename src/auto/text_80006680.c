@@ -8587,6 +8587,19 @@ s32 fn_8008E870(void) {
     return 0;
 }
 
+int fn_8008F00C(void) {
+    u32 fn_80091560();
+    void fn_80091314(s32);
+    if (fn_80091560() == 0U) {
+        return 1;
+    }
+    if (fn_80091560() == 3U) {
+        return 0;
+    }
+    fn_80091314(0);
+    return 0;
+}
+
 s32 fn_8008F05C(void) {
     M2C_UNK fn_80091380(M2C_UNK);
     fn_80091380(0);
