@@ -7,6 +7,7 @@ typedef struct TblEnt { s32 a; s32 b; s32 c; } TblEnt;
 typedef struct Slot8001C1B8 { char pad[0x34]; s32 a, b, c, d; } Slot8001C1B8;
 typedef struct Glob8001C1B8 { char pad[0x664]; Slot8001C1B8 *slot; } Glob8001C1B8;
 void fn_800083E8(s32 n);
+typedef struct Obj8001C104 { char pad[0x110]; f32 a, b, c; char pad2[8]; u32 flags; } Obj8001C104;
 typedef struct Chan80 { s32 a; s32 b; char pad[0x78]; } Chan80;
 typedef struct {
     char gpr;
@@ -3930,6 +3931,15 @@ void fn_8009EE24(s32 arg0) {
 
 void fn_800A5C18(void) {
 
+}
+
+void fn_800A5F90(s8 a, s8 b, s8 c) {
+    extern Unk800A5 *lbl_801FF704;
+    if (lbl_801FF704 != NULL) {
+        lbl_801FF704->unk1D = a;
+        lbl_801FF704->unk1E = b;
+        lbl_801FF704->unk1F = c;
+    }
 }
 
 void fn_800A5FAC(s16 a) {
