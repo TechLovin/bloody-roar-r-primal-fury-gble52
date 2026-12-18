@@ -5067,7 +5067,6 @@ s32 fn_8007BD9C(s32 arg0, s32 arg1, s32 arg2) {
 
 void fn_8008B190(void) {
     extern void *fn_8001A3C4(void *, s32);
-    extern s32 fn_800A5AC4(s32, s32);
     extern u8 lbl_80188450[];
     fn_800A5AC4((s32)fn_8001A3C4(lbl_80188450, 0x800), 0x6A);
     fn_800A5AC4((s32)fn_8001A3C4(lbl_80188450 + 0x10, 0x800), 0x6B);
