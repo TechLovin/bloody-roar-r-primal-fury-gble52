@@ -4065,6 +4065,19 @@ s32 fn_800249F4(void) {
     return n;
 }
 
+s32 fn_80024A30(void) {
+    u8 *g = (u8 *)&lbl_801AAFF8;
+    s16 *p = (s16 *)(g + 0xA4);
+    s32 i;
+    for (i = 0; i < *(s32 *)(g + 0x54); i++) {
+        if (p[3] == 3) {
+            return *(s32 *)(g + 0xA4 + i * 0x170 + 0x18) / 114;
+        }
+        p = (s16 *)((u8 *)p + 0x170);
+    }
+    return -1;
+}
+
 extern u8 lbl_801A8C74[];
 s32 fn_80024BA8(void) {
     u8 *g = (u8 *)&lbl_801AAFF8;
@@ -5496,6 +5509,13 @@ void fn_80087A28(void) {
         memset(temp_r3, 0, 8);
         *temp_r3 = 0;
     }
+}
+
+s32 fn_800885B4(void) {
+    extern char fn_800885F0[];
+    s32 *p = fn_80007F88(5, fn_800885F0, 0x10);
+    *p = 0;
+    return 0;
 }
 
 void fn_8008B190(void) {
