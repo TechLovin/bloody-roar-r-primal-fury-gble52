@@ -240,23 +240,23 @@ s32 fn_801016C8(s32 arg0) {
 
 #pragma scheduling reset
 
-#pragma scheduling off
 u8 *fn_8010170C(u32 arg0) {
+    u8 *p = lbl_801A0948;
     switch (arg0) {
-    case 0: return lbl_801A0948;
-    case 1: return lbl_801A0948 + 0x26;
-    case 4: return lbl_801A0948 + 0x4C;
-    case 5: return lbl_801A0948 + 0x72;
-    case 20: return lbl_801A0948;
-    case 21: return lbl_801A0948 + 0x26;
-    case 8: return lbl_801A0948 + 0x98;
-    case 9: return lbl_801A0948 + 0xBE;
-    case 2: return lbl_801A0948 + 0xE4;
-    case 3: return lbl_801A0948 + 0x10A;
-    case 16: return lbl_801A0948 + 0x4C;
-    case 17: return lbl_801A0948 + 0x72;
-    default: return 0;
+    case 0: return p;
+    case 1: return p + 0x26;
+    case 4: return p + 0x4C;
+    case 5: return p + 0x72;
+    case 20: return p;
+    case 21: return p + 0x26;
+    case 8: return p + 0x98;
+    case 9: return p + 0xBE;
+    case 2: return p + 0xE4;
+    case 3: return p + 0x10A;
+    case 16: return p + 0x4C;
+    case 17: return p + 0x72;
     }
+    return 0;
 }
 
 #pragma scheduling reset
