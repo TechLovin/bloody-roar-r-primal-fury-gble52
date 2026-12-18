@@ -6845,6 +6845,29 @@ s32 fn_800AB470(s32 arg0) {
     return 0;
 }
 
+void fn_800AB744(u32 *arg0) {
+    extern u32 *lbl_801FF70C;
+    if (lbl_801FF70C != NULL && arg0 != NULL) {
+        if (lbl_801FF70C[0] & 1) {
+            if (lbl_801FF70C[3] != 0) {
+                *(u32 *)lbl_801FF70C[4] = (u32)arg0;
+                lbl_801FF70C[4] = (u32)arg0;
+                return;
+            }
+            lbl_801FF70C[4] = (u32)arg0;
+            lbl_801FF70C[3] = (u32)arg0;
+            return;
+        }
+        if (lbl_801FF70C[1] != 0) {
+            *(u32 *)lbl_801FF70C[2] = (u32)arg0;
+            lbl_801FF70C[2] = (u32)arg0;
+            return;
+        }
+        lbl_801FF70C[2] = (u32)arg0;
+        lbl_801FF70C[1] = (u32)arg0;
+    }
+}
+
 void fn_800AFAA4(s32 arg0) {
     extern s32 lbl_801FF714;
     lbl_801FF714 = (lbl_801FF714 & 0x3F & ~0xFFFFFFC0) | (arg0 & 0xFFFFFFC0);
