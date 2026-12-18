@@ -2900,7 +2900,7 @@ void fn_8001B5D8(char *arg0, int arg1) {
 }
 
 void fn_8001B660(void *arg0, int arg1) {
-    struct E { char pad[0xB0]; char *list; char pad2[4]; };
+    struct E { char pad[0xB0]; char *list; };
     struct E *ents;
     char *n;
     if (arg0 != 0) {
