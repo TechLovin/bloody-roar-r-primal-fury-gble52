@@ -1644,6 +1644,12 @@ void fn_800E2A58(void *arg0) {
     }
 }
 
+void fn_800E435C(s32 arg0) {
+    extern char lbl_801A8760[];
+    void fn_800077F8(void *, s32);
+    fn_800077F8(lbl_801A8760, arg0);
+}
+
 void fn_800E7CE8(void) {
     M2C_UNK fn_800EA8C4();
     M2C_UNK fn_800EA968();
