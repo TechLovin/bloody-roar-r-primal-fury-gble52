@@ -12,6 +12,19 @@ extern void fn_80151BBC(void *);
 extern u16 lbl_8020005A;
 extern void *lbl_802000D8;
 
+typedef struct BitReader {
+    u32 *ptr;
+    u32 unk4;
+    u32 cache;
+    s32 bits;
+    u32 *tree;
+} BitReader;
+
+extern char lbl_801A84F0[];
+extern char lbl_801A8534[];
+extern s32 lbl_801FCDC8[];
+void fn_801615F4(void *, int, void *);
+
 typedef struct RcObj RcObj;
 struct RcObj {
     RcObj *next;
