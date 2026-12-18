@@ -291,7 +291,7 @@ void fn_800070DC(void) {
 }
 
 u8 fn_80007108(void) {
-    u8 fn_801507F8();
+    s32 fn_801507F8();
     void fn_80157650();
     void fn_801576A8();
     void fn_801577BC();
@@ -1921,15 +1921,17 @@ void fn_80054064(char *a) {
     s32 i;
     E54 *p = (E54 *)a;
     for (i = 0; i < lbl_801AAFF8.f54; i++, p = (E54 *)((char *)p + 4)) {
-        if (p->f38 != 0 && p->f48 < 0) {
-            if (p->f38 & 2) {
+        s32 f = p->f38;
+        if (f != 0 && p->f48 < 0) {
+            if (f & 2) {
                 p->f48 = 1;
             }
-            if (p->f38 & 4) {
+            f = p->f38;
+            if (f & 4) {
                 ((E54 *)(a + i * 4))->f48 = 0;
                 return;
             }
-            if (p->f38 & 8) {
+            if (f & 8) {
                 ((E54 *)(a + i * 4))->f48 = 0;
                 return;
             }
@@ -1955,12 +1957,11 @@ s32 fn_80054C10(void *arg0, s32 idx) {
         return (p + 0x47)[idx];
     case 5:
         return (p + 0x4c)[idx];
-    case 6: return 0;
-    case 7: return 0;
-    case 8: return 0;
     case 9: return 0;
     case 10: return 0;
     case 11: return 0;
+    case 12: return 0;
+    case 13: return 0;
     default:
         return 0;
     }
