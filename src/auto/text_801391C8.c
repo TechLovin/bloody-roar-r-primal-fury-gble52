@@ -510,6 +510,20 @@ s32 fn_801421E8(void *arg0) {
     return 0;
 }
 
+extern char lbl_801A5FF8[];
+extern u32 lbl_801FFEE0;
+extern u32 lbl_801FFEE4;
+void fn_80142980(void *);
+void fn_80142980(void *self) {
+    if ((u32)self == lbl_801FFEE0) {
+        lbl_801FFEE0 = 0;
+    }
+    if ((u32)self == (u32)lbl_801A5FF8) {
+        lbl_801FFEE4 = 0;
+    }
+    (*(void (**)(void *))(*(char **)(lbl_801A5FF8 + 0x14) + 0x38))(self);
+}
+
 void fn_8014366C(void) {
     M2C_UNK fn_8014ED98();
     M2C_UNK fn_8014EDE8();
