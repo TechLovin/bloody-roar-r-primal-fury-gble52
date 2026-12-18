@@ -1,6 +1,14 @@
 /* Functions from 0x801391C8 to 0x8017882C, found by decomp-toolkit. */
 #include "common.h"
 
+typedef struct {
+    s32 pad0, f4, f8, fC, f10, f14, f18, f1C, f20, f24, f28, f2C, f30;
+    u8 f34; u8 pad35[3];
+    s32 f38, f3C, f40, f44, f48, f4C, f50, f54;
+    u8 f58; u8 pad59[3];
+    s32 f5C, pad60, f64, f68, f6C, f70;
+} S_8013D7D8;
+
 void fn_801391C8(s32 arg0) {
     extern s32 lbl_801FFE4C;
     lbl_801FFE4C = arg0;
