@@ -2017,6 +2017,14 @@ s32 fn_800FC5A4(void) {
     return *(s32 *)0x800000E4;
 }
 
+s32 OSEnableScheduler(void) {
+    s32 old = OSDisableInterrupts();
+    s32 r = Reschedule_801FF9D8;
+    Reschedule_801FF9D8 = r - 1;
+    OSRestoreInterrupts(old);
+    return r;
+}
+
 void fn_800FC630(RQThread *thread) {
     RQQueue *queue = thread->queue;
     RQThread *next = thread->next;
@@ -2325,7 +2333,6 @@ s32 EXILock(s32 chan, u32 dev, u32 cb) {
     return 1;
 }
 
-extern void OSSetCurrentContext(void *);
 extern void fn_800ED0F0(void *, void *, s32);
 s32 EXIUnlock(s32 chan) {
     volatile u32 *ecb = (volatile u32 *)(Ecb_801D0840 + chan * 0x40);
