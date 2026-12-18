@@ -4199,6 +4199,19 @@ s32 fn_800145E8(Obj14 *arg0, Obj14 *arg1, s32 arg2, f32 farg0) {
     return -1;
 }
 
+extern void fn_8001469C(s32, s32, s32);
+void fn_80014B04(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4) {
+    s32 i;
+    s32 off = 0;
+    s32 a = arg1 + (off << 6);
+    s32 b = arg0 + (off << 6);
+    for (i = 0; i < arg2; i++) {
+        fn_8001469C(b, a, arg4);
+        a += 0x40;
+        b += 0x40;
+    }
+}
+
 void fn_800160D0(void) {
 
 }
@@ -11874,7 +11887,7 @@ extern char lbl_8019A04C[];
 extern char lbl_8019A060[];
 extern char lbl_8019A078[];
 extern char lbl_80199908[];
-extern char lbl_801FEE6C[];
+extern char lbl_801FEE6C[4];
 void fn_800C882C(s32 *arg0) {
     fn_80010494(*arg0);
     fn_800077F8(lbl_801A8760, (s32)arg0);
