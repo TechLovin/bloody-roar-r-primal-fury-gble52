@@ -700,6 +700,24 @@ s32 fn_8013A168(u32 arg0) {
     return 0;
 }
 
+s32 fn_8013C024(u32 arg0) {
+    extern M2C_UNK lbl_801FF048;
+    extern M2C_UNK lbl_801FF060;
+    extern void fn_801615F4(M2C_UNK *, M2C_UNK, M2C_UNK *);
+    switch (arg0) {
+    case 0: return 0;
+    case 1: return 1;
+    case 2: return 2;
+    case 3: return 3;
+    case 4: return 4;
+    case 5: return 5;
+    case 6: return 6;
+    case 7: return 7;
+    }
+    fn_801615F4(&lbl_801FF048, 0x6fb, &lbl_801FF060);
+    return 0;
+}
+
 s32 fn_8013C0B4(u32 arg0) {
     extern M2C_UNK lbl_801FF048;
     extern M2C_UNK lbl_801FF060;
