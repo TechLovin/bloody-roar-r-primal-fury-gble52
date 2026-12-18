@@ -560,6 +560,15 @@ s32 fn_8003E648(void) {
     return 0;
 }
 
+s32 fn_8003FFA8(s32 arg0) {
+    extern struct { s32 unk0; char pad[0x10]; s32 unk14; } lbl_801ABFF8;
+    if (arg0 < 0) {
+        return lbl_801ABFF8.unk14;
+    }
+    lbl_801ABFF8.unk14 = arg0;
+    return arg0;
+}
+
 void *fn_8003FFC8(void) {
     extern char lbl_801ABFF8[];
     return lbl_801ABFF8;
@@ -921,6 +930,12 @@ void fn_8009EDF8(s32 arg0) {
     extern char lbl_801ADE38[];
     void fn_80154378(void *, s32);
     fn_80154378(lbl_801ADE38, arg0);
+}
+
+void fn_8009EE24(s32 arg0) {
+    extern char lbl_801ADE64[];
+    void fn_80154378(void *, s32);
+    fn_80154378(lbl_801ADE64, arg0);
 }
 
 void fn_800A5C18(void) {
