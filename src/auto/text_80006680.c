@@ -4052,6 +4052,25 @@ s32 fn_80024950(s32 arg0) {
     return n;
 }
 
+extern u8 lbl_801A8C74[];
+s32 fn_80024BA8(void) {
+    u8 *g = (u8 *)&lbl_801AAFF8;
+    s16 *p = (s16 *)(g + 0xA4);
+    s32 n = 0;
+    s32 i;
+    for (i = 0; i < *(s32 *)(g + 0x54); i++) {
+        s16 v = p[3];
+        if (v == 1) {
+            n++;
+        }
+        if (v == 2) {
+            n++;
+        }
+        p = (s16 *)((u8 *)p + 0x170);
+    }
+    return n;
+}
+
 void fn_80025060(void) {
 
 }
