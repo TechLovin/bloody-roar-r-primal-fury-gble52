@@ -1004,15 +1004,14 @@ s32 fn_80145A24(void *arg0) {
 
 void fn_80145AE4(void *arg0, s32 arg1, s32 arg2, f32 farg0) {
     extern void fn_80145F9C(void *, s32, s32, f32);
-    void *p;
 
-    for (p = arg0; p != NULL; p = *(void **)p) {
-        if (p != NULL) {
-            if (*(u8 *)((char *)p + 0x12) == 6) {
-                fn_80145F9C(p, arg1, arg2, farg0);
+    for (; arg0 != NULL; arg0 = *(void **)arg0) {
+        if (arg0 != NULL) {
+            if (*(u8 *)((char *)arg0 + 0x12) == 6) {
+                fn_80145F9C(arg0, arg1, arg2, farg0);
             }
-            if (p != NULL) {
-                *(u8 *)((char *)p + 0x10) &= 0xF0;
+            if (arg0 != NULL) {
+                *(u8 *)((char *)arg0 + 0x10) &= 0xF0;
             }
         }
     }
