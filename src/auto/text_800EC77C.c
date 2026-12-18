@@ -5,9 +5,8 @@ typedef struct {
     u32 pad : 16;
     u32 a : 7;
     u32 mode : 3;
-    u32 b : 2;
     u32 mode2 : 2;
-    u32 c : 2;
+    u32 c : 4;
 } FileFlags;
 
 void __prep_buffer(void *arg0) {
