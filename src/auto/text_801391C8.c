@@ -217,6 +217,7 @@ typedef struct PoolB {
     s32 f30;
 } PoolB;
 
+typedef struct N162 { u8 pad0[2]; u8 idx; u8 pad3[5]; struct N162 *next; struct N162 *prev; } N162;
 typedef struct N163 { u16 id; u16 pad; struct N163 *next0; struct N163 *next; } N163;
 typedef struct N155 { struct N155 *next; unsigned key; int val; } N155;
 typedef struct R155 { u16 pad; u16 pad2; u16 pad3; u16 cnt; } R155;
@@ -1113,6 +1114,23 @@ void fn_8013D7D8(S_8013D7D8 *a) {
     fn_8011CA18(a->f8, a->f64, a->f68);
     fn_8011C940(a->f8, a->f6C);
     fn_8011C9AC(a->f8, a->f70);
+}
+
+extern s32 fn_8013DB98(u32);
+void fn_8013D8D0(Node8013 *arg0) {
+    s32 max = 0;
+    Node8013 *p = arg0;
+    while (p != NULL) {
+        s32 v = fn_8013DB98(p->unk8);
+        if (v > max) {
+            max = v;
+        }
+        fn_8013D7D8((S_8013D7D8 *)p);
+        p = p->next;
+    }
+    lbl_801FFEA0 = max;
+    fn_8011CDC0((u8)lbl_801FFEA0);
+    lbl_801FFEA0 = 0;
 }
 
 s32 fn_8013D948(s32 arg0) {
@@ -6617,6 +6635,37 @@ void fn_801654D4(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4) {
     if (arg0 < 0x40) {
         fn_80165148(arg1, arg2, arg4);
         fn_80165028(arg0, arg1, arg2, arg3, arg4);
+    }
+}
+
+void fn_80165DF4(s32 idx, RefObj *obj) {
+    if (idx >= 0 && idx <= 8) {
+        if (idx != 0) {
+            RefObj **slot = &lbl_801FCC78[idx - 1];
+            RefObj *old = *slot;
+            if (old != obj) {
+                if (old != NULL) {
+                    fn_8014BAC8(obj);
+                }
+                *slot = obj;
+                if (obj != NULL) {
+                    obj->refs++;
+                    if (obj->refs == 0xFFFF) {
+                        fn_801615F4(lbl_801A8120, 0x5D, lbl_801A812C);
+                    }
+                }
+            }
+        } else {
+            s32 i;
+            RefObj **p = lbl_801FCC78;
+            for (i = 0; i < 8; i++) {
+                if (*p == obj) {
+                    fn_8014BAC8(*p);
+                    *p = NULL;
+                }
+                p++;
+            }
+        }
     }
 }
 
