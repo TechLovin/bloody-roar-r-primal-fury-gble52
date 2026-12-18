@@ -468,24 +468,27 @@ void fn_8000EBA0(void) {
 }
 
 PEnt *fn_8000F0A8(const char *name) {
+    PHead *h = &lbl_801AA428;
     PEnt *e;
     PFree *f;
-    lbl_801AA428.unk4++;
-    f = *(PFree **)lbl_801AA428.unk8;
+    PRing *r;
+    h->unk4++;
+    f = *(PFree **)h->unk8;
     if (f == NULL) {
         e = NULL;
     } else {
         e = (PEnt *)((u32 *)f + 1);
-        *(PFree **)lbl_801AA428.unk8 = f->next;
+        *(PFree **)h->unk8 = f->next;
     }
     if (e == NULL) {
         *(u32 *)1 = 0;
     }
-    ((PNode *)lbl_801AA428.unk10->unk4)->unk4 = &e->unk8;
+    r = (PRing *)h->unk10;
+    r->unk8->unk4 = (PLnk **)&e->unk8;
     e->unk8 = e;
-    e->unkC = lbl_801AA428.unk10;
-    e->unk10 = lbl_801AA428.unk10->unk4;
-    lbl_801AA428.unk10->unk4 = &e->unk8;
+    e->unkC = r;
+    e->unk10 = r->unk8;
+    r->unk8 = (PLnk *)&e->unk8;
     fn_8000F230(e->name, name);
     e->unk0 = 0;
     e->unk4 = 0;
@@ -541,7 +544,8 @@ s32 fn_8000F1D8(u32 arg0, u32 arg1) {
 void fn_8000F230(void *dst, const char *s) {
     s32 len = strlen(s);
     if (len > 15) {
-        s = &s[len] - 15;
+        s += len;
+        s -= 15;
     }
     fn_800EF0E8(dst, (u32 *)s);
 }
@@ -560,19 +564,29 @@ void fn_8000FEA4(void) {
 
 void fn_80011238(EObj *o) {
     ENode *n;
+    ENode *first;
+    s32 ok;
+    s32 pad[2];
     fn_8014C31C(o, 0x600000);
     if (lbl_801FF4D4 == lbl_801FF4D0) {
         lbl_801FF4D8 = o;
     }
     lbl_801FF4D0++;
-    if (!(o->f14 & 0x4020)) {
-        n = o->f18;
-        if (n != NULL) {
-            for (; n != NULL; n = n->next) {
+    if (o->f14 & 0x4020) {
+        ok = 0;
+    } else {
+        ok = 1;
+    }
+    if (ok != 0) {
+        first = o->f18;
+        if (first != NULL) {
+            n = first;
+            while (n != NULL) {
                 if (lbl_801FF4E0 == lbl_801FF4DC) {
                     lbl_801FF4E4 = n;
                 }
                 lbl_801FF4DC++;
+                n = n->next;
             }
         }
     }
@@ -580,10 +594,10 @@ void fn_80011238(EObj *o) {
 
 void fn_800114F0(EOwner *p, s32 mode) {
     u8 sp[0x30];
-    EObj *o;
-    s32 i;
-    ESlot *s;
     s32 off;
+    ESlot *s;
+    s32 i;
+    EObj *o;
     fn_80102F84(sp);
     off = 0;
     for (i = 0; i < p->count; i++) {
