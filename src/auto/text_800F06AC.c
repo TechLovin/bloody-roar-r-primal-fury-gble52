@@ -4430,6 +4430,15 @@ void fn_8011DEB8(void) {
     fn_8011DD9C(1);
 }
 
+void fn_8011DEDC(f32 *arg0) {
+    arg0[0] = M2C_FIELD(gx, f32 *, 0x43C);
+    arg0[1] = M2C_FIELD(gx, f32 *, 0x440);
+    arg0[2] = M2C_FIELD(gx, f32 *, 0x444);
+    arg0[3] = M2C_FIELD(gx, f32 *, 0x448);
+    arg0[4] = M2C_FIELD(gx, f32 *, 0x44C);
+    arg0[5] = M2C_FIELD(gx, f32 *, 0x450);
+}
+
 void fn_8011E9B0(void) {
     extern void *__cpReg;
     M2C_FIELD(__cpReg, s16 *, 4) = 4;
