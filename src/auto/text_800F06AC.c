@@ -1255,7 +1255,7 @@ void fn_801194D8(u32 unused, void *arg1) {
     extern void *__peReg;
     extern void (*lbl_801FFC84_f)(void);
     extern s8 lbl_801FFC88;
-    extern u8 lbl_801FFC8C[];
+    extern u8 lbl_801FFC8C;
     u8 ctx[0x2C8];
     void OSClearContext(void *);
     void OSSetCurrentContext(void *);
@@ -1269,7 +1269,7 @@ void fn_801194D8(u32 unused, void *arg1) {
         OSClearContext(ctx);
         OSSetCurrentContext(arg1);
     }
-    fn_800FD3B8(lbl_801FFC8C);
+    fn_800FD3B8(&lbl_801FFC8C);
 }
 #pragma scheduling reset
 
