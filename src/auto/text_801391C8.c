@@ -2015,6 +2015,14 @@ void fn_80157834(int arg0) {
     ((int *)(lbl_801A7120 + 0x10))[arg0]++;
 }
 
+void fn_80157890(void) {
+    extern char lbl_801FB590[];
+    extern char lbl_801FB5BC[];
+    void fn_801543A0(void *, int, int);
+    fn_801543A0(lbl_801FB590, 8, 4);
+    fn_801543A0(lbl_801FB5BC, 0xC, 4);
+}
+
 void *fn_801578D4(void) {
     extern char lbl_801FB590[];
     return lbl_801FB590;
