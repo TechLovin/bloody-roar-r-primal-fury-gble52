@@ -4182,6 +4182,23 @@ s32 fn_80014570(Obj14 *arg0, Obj14 *arg1, s32 arg2) {
     return -1;
 }
 
+s32 fn_800145E8(Obj14 *arg0, Obj14 *arg1, s32 arg2, f32 farg0) {
+    s32 i;
+    f32 z = lbl_802002A4;
+    arg0->unkC = z;
+    arg0->unk18 = z;
+    if (arg0->flags & 0x200) {
+        arg0->flags &= ~0x200;
+        arg0->flags ^= 4;
+    }
+    for (i = 0; i < arg1->unk38; i++) {
+        if (fn_80014E90(arg0, arg1->unk34[i], arg2, farg0) != 0) {
+            return i;
+        }
+    }
+    return -1;
+}
+
 void fn_800160D0(void) {
 
 }
