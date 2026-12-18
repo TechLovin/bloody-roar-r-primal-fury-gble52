@@ -396,6 +396,16 @@ void fn_80139864(void) {
     *(void **)(lbl_801A53A0 + 0x40) = fn_801393A4;
 }
 
+s32 fn_8013A084(void *arg0) {
+    s32 r;
+    if (arg0 != 0) {
+        r = fn_8013C4D4();
+        memcpy((void *)r, arg0, 0x10);
+        return r;
+    }
+    return 0;
+}
+
 s32 fn_8013A0D8(void *arg0) {
     s32 r;
     if (arg0 != 0) {
