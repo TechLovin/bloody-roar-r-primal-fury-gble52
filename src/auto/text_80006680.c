@@ -79,6 +79,11 @@ void fn_8000EA2C(void) {
     fn_801505FC(0);
 }
 
+void fn_8000EBA0(void) {
+    M2C_UNK fn_800A7B30(M2C_UNK);
+    fn_800A7B30(0x80);
+}
+
 void fn_8000FE38(void) {
 
 }
