@@ -391,6 +391,12 @@ void fn_800B1ACC(s16 arg0) {
     }
 }
 
+void fn_800B2094(void *arg0, void *arg1) {
+    M2C_FIELD(arg0, f32 *, 0xB0) = (f32) M2C_FIELD(arg1, f32 *, 0);
+    M2C_FIELD(arg0, f32 *, 0xB4) = (f32) M2C_FIELD(arg1, f32 *, 4);
+    M2C_FIELD(arg0, f32 *, 0xB8) = (f32) M2C_FIELD(arg1, f32 *, 8);
+}
+
 void fn_800B2F68(s32 *arg0, s32 arg1) {
     *arg0 &= arg1;
 }
