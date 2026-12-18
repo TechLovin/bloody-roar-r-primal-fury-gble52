@@ -7005,6 +7005,15 @@ void fn_800EAD6C(void) {
     }
 }
 
+s32 fn_800EAD88(void) {
+    extern u8 *lbl_801FF8B8;
+    u8 *p = lbl_801FF8B8;
+    if (p == NULL) {
+        return -1;
+    }
+    return *(u16 *)(p + 0x150);
+}
+
 u16 fn_800EADA4(void) {
     extern u8 *lbl_801FF8B8;
     if (lbl_801FF8B8 == NULL) {
