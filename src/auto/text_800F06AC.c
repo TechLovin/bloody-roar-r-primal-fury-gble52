@@ -27,7 +27,8 @@ void OSRestoreInterrupts(s32);
 typedef struct SIRegsX { u32 pad; u32 poll; u32 pad2[10]; } SIRegsX;
 extern SIRegsX Si_801A07E0;
 #define __SIRegs ((volatile u32 *)0xCC006400)
-#define DSPREG(off) (*(volatile u16 *)(0xCC005000 + (off)))
+extern volatile u16 __DSPRegs[];
+#define DSPREG(off) __DSPRegs[(off) / 2]
 s32 fn_8010060C();
 s32 fn_80100818(s32);
 typedef struct Node { struct Node *next; int unk4; int unk8; } Node;
