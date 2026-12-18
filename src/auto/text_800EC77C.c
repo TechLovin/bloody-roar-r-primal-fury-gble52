@@ -26,6 +26,25 @@ static inline s32 __init_check(void) {
     return r;
 }
 
+void __prep_buffer(void *arg0);
+s32 __flush_buffer(void *arg0, s32 *arg1) {
+    s32 r;
+    s32 n = M2C_FIELD(arg0, s32 *, 0x20) - M2C_FIELD(arg0, s32 *, 0x18);
+    if (n != 0) {
+        M2C_FIELD(arg0, s32 *, 0x24) = n;
+        r = M2C_FIELD(arg0, s32 (**)(s32, s32, void *, s32), 0x3C)(M2C_FIELD(arg0, s32 *, 0x0), M2C_FIELD(arg0, s32 *, 0x18), (char *) arg0 + 0x24, M2C_FIELD(arg0, s32 *, 0x44));
+        if (arg1 != NULL) {
+            *arg1 = M2C_FIELD(arg0, s32 *, 0x24);
+        }
+        if (r != 0) {
+            return r;
+        }
+        M2C_FIELD(arg0, s32 *, 0x14) += M2C_FIELD(arg0, s32 *, 0x24);
+    }
+    __prep_buffer(arg0);
+    return 0;
+}
+
 void __prep_buffer(void *arg0) {
     M2C_FIELD(arg0, s32 *, 0x20) = (s32) M2C_FIELD(arg0, s32 *, 0x18);
     M2C_FIELD(arg0, s32 *, 0x24) = (s32) M2C_FIELD(arg0, s32 *, 0x1C);
@@ -47,21 +66,29 @@ u8 fn_800ECD40(s32 arg0) {
 
 s32 wcstombs(s8 *dst, u16 *src, u32 n) {
     s32 i = 0;
-    while (n-- > 0) {
-        s8 c = *src++;
-        *dst++ = c;
-        if (c == 0) {
-            break;
-        }
-        i++;
+    s8 c;
+    if (n > 0) {
+        do {
+            c = *src++;
+            *dst++ = c;
+            if (c == 0) {
+                break;
+            }
+            i++;
+        } while (--n != 0);
     }
     return i;
 }
 
 s32 fn_800ED080(u8 *a, u8 *b, s32 n) {
-    for (; n != 0; n--, a++, b++) {
-        if (*a != *b) {
-            return *a < *b ? -1 : 1;
+    a--;
+    b--;
+    n++;
+    while (--n != 0) {
+        u8 x = *++a;
+        u8 y = *++b;
+        if (x != y) {
+            return x < y ? -1 : 1;
         }
     }
     return 0;
@@ -123,6 +150,44 @@ void *fn_800ED0F0(void *dst, const void *src, unsigned long n) {
     return dst;
 }
 
+void fn_800ED1CC(void *dst, const void *src, unsigned long n) {
+    unsigned long i, v1, v2;
+    unsigned int src_offset, left_shift, right_shift;
+    const unsigned char *s = (const unsigned char *)src + n;
+    unsigned char *d = (unsigned char *)dst + n;
+
+    i = (unsigned long)d & 3;
+    if (i) {
+        n -= i;
+        do {
+            *--d = *--s;
+        } while (--i);
+    }
+    src_offset = (unsigned long)s & 3;
+    left_shift = src_offset << 3;
+    right_shift = 32 - left_shift;
+    s += 4 - src_offset;
+    v1 = *(unsigned long *)(s -= 4);
+    i = n >> 3;
+    do {
+        v2 = *(unsigned long *)(s -= 4);
+        *(unsigned long *)(d -= 4) = (v2 << left_shift) | (v1 >> right_shift);
+        v1 = *(unsigned long *)(s -= 4);
+        *(unsigned long *)(d -= 4) = (v1 << left_shift) | (v2 >> right_shift);
+    } while (--i);
+    if (n & 4) {
+        v2 = *(unsigned long *)(s -= 4);
+        *(unsigned long *)(d -= 4) = (v2 << left_shift) | (v1 >> right_shift);
+    }
+    n &= 3;
+    if (n) {
+        s += src_offset;
+        do {
+            *--d = *--s;
+        } while (--n);
+    }
+}
+
 void __stdio_atexit(void) {
 
 }
@@ -138,6 +203,10 @@ s32 fn_800EEEB8(void) {
     return ((u32) lbl_801FEF08 >> 0x10U) & 0x7FFF;
 }
 
+typedef unsigned int size_t;
+extern unsigned int lbl_801FEF10;
+extern unsigned int lbl_801FEF14;
+
 char* fn_800EF078(char* dst, const char* src) {
     const unsigned char* s = (const unsigned char*)src - 1;
     unsigned char* d = (unsigned char*)dst - 1;
@@ -147,9 +216,6 @@ char* fn_800EF078(char* dst, const char* src) {
     return dst;
 }
 
-typedef unsigned int size_t;
-extern unsigned int lbl_801FEF10;
-extern unsigned int lbl_801FEF14;
 size_t strlen(const char* s) {
     const unsigned char* p = (const unsigned char*)s - 1;
     size_t len = -1;
