@@ -648,6 +648,46 @@ void fn_8015EB68(void) {
 
 }
 
+s32 fn_8015FAEC(s32 arg0, s32 arg1, s32 arg2, s32 *arg3) {
+    s32 var_r5;
+
+    switch (arg2) {                                 /* switch 1; irregular */
+    case 1:                                         /* switch 1 */
+        var_r5 = 1;
+        break;
+    case 2:                                         /* switch 1 */
+        var_r5 = -1;
+        break;
+    default:                                        /* switch 1 */
+        var_r5 = 0;
+        break;
+    }
+    if (arg0 == 1) {
+        var_r5 = -var_r5;
+    }
+    switch (arg1) {                                 /* switch 2; irregular */
+    case 1:                                         /* switch 2 */
+        var_r5 += 1;
+        break;
+    case 2:                                         /* switch 2 */
+        var_r5 -= 1;
+        break;
+    }
+    switch (var_r5) {                               /* switch 3; irregular */
+    case 0:                                         /* switch 3 */
+        *arg3 = 0;
+        return 1;
+    case 1:                                         /* switch 3 */
+        *arg3 = 1;
+        return 1;
+    case -1:                                        /* switch 3 */
+        *arg3 = 2;
+        return 1;
+    default:                                        /* switch 3 */
+        return 0;
+    }
+}
+
 s32 fn_8015FBA4(s32 arg0) {
     switch (arg0) {                                 /* irregular */
     case 0:
