@@ -140,6 +140,15 @@ s32 fn_801056E8(void) {
     return 1;
 }
 
+s32 fn_80107A1C(s32 arg0) {
+    extern s32 lbl_801FEF60;
+    s32 temp_r0;
+
+    temp_r0 = lbl_801FEF60;
+    lbl_801FEF60 = arg0;
+    return temp_r0;
+}
+
 s32 fn_80107D6C(void) {
     return 0x80000000;
 }
