@@ -6367,6 +6367,46 @@ s32 fn_8010D228(s32 arg0) {
     return *(s32 *)(lbl_801D0ED8 + arg0 * 0x110 + 4);
 }
 
+s32 fn_8010D3A8(s32 arg0, u16 *arg1) {
+    s32 *c;
+    s32 *q;
+    s32 en;
+    s32 r = fn_8010D10C(arg0, (void **)&c);
+    if (r < 0) {
+        return r;
+    }
+    *arg1 = *(u16 *)(*(s32 *)((char *)c + 0x80) + 0x24);
+    q = c;
+    en = OSDisableInterrupts();
+    if (*q != 0) {
+        q[1] = 0;
+    } else if (q[1] == -1) {
+        q[1] = 0;
+    }
+    OSRestoreInterrupts(en);
+    return 0;
+}
+
+s32 fn_8010D430(s32 arg0, u16 *arg1) {
+    s32 *c;
+    s32 *q;
+    s32 en;
+    s32 r = fn_8010D10C(arg0, (void **)&c);
+    if (r < 0) {
+        return r;
+    }
+    *arg1 = *(u16 *)((char *)c + 8);
+    q = c;
+    en = OSDisableInterrupts();
+    if (*q != 0) {
+        q[1] = 0;
+    } else if (q[1] == -1) {
+        q[1] = 0;
+    }
+    OSRestoreInterrupts(en);
+    return 0;
+}
+
 s32 fn_8010D4B4(s32 arg0, s32 *arg1) {
     s32 *c;
     s32 *q;
@@ -6549,26 +6589,22 @@ void fn_8010EA24(s32 arg0, s32 arg1) {
     }
 }
 
+#pragma peephole off
 void fn_8010EAF8(s32 arg0, s32 arg1) {
     char *p = lbl_801D0ED8 + arg0 * 0x110;
     void (*cb)(s32, s32);
-    if (arg1 >= 0) {
-        char *q = *(char **)(p + 0x88);
-        arg1 = fn_8010E9B8(arg0, *(s32 *)(p + 0xC) * ((u32)(q - *(char **)(p + 0x80)) >> 13), 0x2000, (s32)q, fn_8010EA24);
-        if (arg1 >= 0) {
-            return;
+    if (arg1 < 0 || (arg1 = fn_8010E9B8(arg0, *(s32 *)(p + 0xC) * ((u32)(*(char **)(p + 0x88) - *(char **)(p + 0x80)) >> 13), 0x2000, *(s32 *)(p + 0x88), fn_8010EA24)) < 0) {
+        if (*(u32 *)(p + 0xD0) == 0) {
+            fn_8010D1C4((s32 *)p, arg1);
+        }
+        cb = *(void (**)(s32, s32))(p + 0xD8);
+        if (cb != 0) {
+            *(s32 *)(p + 0xD8) = 0;
+            cb(arg0, arg1);
         }
     }
-    if (*(u32 *)(p + 0xD0) == 0) {
-        fn_8010D1C4((s32 *)p, arg1);
-    }
-    cb = *(void (**)(s32, s32))(p + 0xD8);
-    if (cb != 0) {
-        *(s32 *)(p + 0xD8) = 0;
-        cb(arg0, arg1);
-    }
 }
-
+#pragma peephole reset
 void fn_8010ED74(s32 arg0, char *arg1, s32 arg2) {
     char *p;
     *(u16 *)(arg1 + 4) += 1;
