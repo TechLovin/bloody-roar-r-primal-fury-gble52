@@ -115,8 +115,8 @@ void TRKIdle(void) {
     }
 }
 
-extern f32 lbl_8019E5B8[];
-extern f32 lbl_8019E5BC[];
+extern u32 lbl_8019E5B8[];
+extern u32 lbl_8019E5BC[];
 extern f64 lbl_80201738;
 extern f64 lbl_80201740;
 extern f64 lbl_80201748;
@@ -1477,13 +1477,15 @@ void __OSReschedule(void) {
     }
 }
 
+extern long long OSGetTime(void);
 long long __OSGetSystemTime(void) {
     long enabled;
-    long long t;
+    long long time;
     enabled = OSDisableInterrupts();
-    t = *(long long *)0x800030D8 + OSGetTime();
+    time = OSGetTime();
+    time += *(long long *)0x800030D8;
     OSRestoreInterrupts(enabled);
-    return t;
+    return time;
 }
 
 void __init_user(void) {
