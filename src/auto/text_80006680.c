@@ -3729,6 +3729,7 @@ s32 fn_800131E4(s32 arg0, s32 arg1) {
     extern s32 fn_80145544(s32);
     extern void fn_8016C370(s32);
     extern f32 lbl_80200270;
+    s32 pad[2];
     s32 *temp_r3_2;
     s32 temp_r31;
     void *temp_r3;
