@@ -5,6 +5,14 @@ void __GXFlushTextureState(void);
 
 typedef struct Ent12 { s32 a; s32 b; s32 c; } Ent12;
 
+typedef struct GXFifoObjTmp {
+    u8 *base;
+    u8 *end;
+    u32 size;
+    u32 unk_0xC[4];
+    s32 dist;
+} GXFifoObjTmp;
+
 typedef struct FreeCell {
     struct FreeCell *prev;
     struct FreeCell *next;
@@ -4683,13 +4691,20 @@ s32 fn_80107C9C(u32 *arg0) {
     extern void fn_80107D48(void);
     extern char lbl_801FFAC0;
     s32 en;
+    s32 st;
+    u32 k;
 
     if (fn_80107A2C(arg0, fn_80107D48) == 0) {
         return -1;
     }
     en = OSDisableInterrupts();
-    while ((u32)(arg0[3] + 1) > 1U && arg0[3] != 0xA
-           && (arg0[3] != 3 || ((u32)(arg0[2] - 4) > 1U && arg0[2] != 0xD && arg0[2] != 0xF))) {
+    while (1) {
+        st = arg0[3];
+        if ((u32)(st + 1) <= 1U || st == 0xA) break;
+        if (st == 3) {
+            k = arg0[2];
+            if ((u32)(k - 4) <= 1U || k == 0xDU || k == 0xFU) break;
+        }
         fn_800FD2CC(&lbl_801FFAC0);
     }
     OSRestoreInterrupts(en);
@@ -4955,8 +4970,7 @@ void fn_8010886C(s32 arg0, u32 arg1) {
     extern u32 lbl_801FFB24;
     extern u32 lbl_801FFB28;
     extern u32 lbl_801FFB30;
-    u32 pad[2];
-    u32 sp[4];
+    u32 sp[3];
     s32 c;
     if ((arg1 & 0xF) == 0) {
         c = lbl_801FEF78;
