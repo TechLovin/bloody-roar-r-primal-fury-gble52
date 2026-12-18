@@ -4517,21 +4517,22 @@ void fn_8001762C(s32 arg0, s32 arg1, s32 arg2, LstHead *arg3) {
     }
 }
 
-void fn_800176BC(void *arg0) {
+void fn_800176BC(LstHead *arg0) {
     f32 best = lbl_802002D4;
+    struct { u8 pad[0x860]; void *grp; void *slot; } *g = (void *)lbl_801A8D78;
     char *a;
     char *b;
     s32 i;
-    *(void **)((char *)lbl_801A8D78 + 0x864) = NULL;
+    g->slot = NULL;
     for (a = *(char **)((char *)arg0 + 0xC); a != NULL; a = *(char **)(a + 0xC)) {
         b = *(char **)(a + 0x3C);
         for (i = 0; i < *(s32 *)(a + 0x34); i++, b += 0x40) {
             if (!(*(u32 *)b & 3)) {
                 f32 v = *(f32 *)(b + 0x1C);
                 if (best < v) {
-                    *(void **)((char *)lbl_801A8D78 + 0x864) = b;
+                    g->slot = b;
                     best = v;
-                    *(void **)((char *)lbl_801A8D78 + 0x860) = a;
+                    g->grp = a;
                 }
             }
         }
@@ -6618,8 +6619,13 @@ void fn_8003FE3C(s32 arg0) {
     extern u8 lbl_801ABBE8[];
     u8 *b = lbl_801ABBE8;
     s32 *g = (s32 *)(b + 0x410);
-    *g = 3;
-    if (arg0 >= 0) {
+    g[0] = 3;
+    if (arg0 < 0) {
+        g[3] = fn_8003EAFC(3, 0);
+        if (g[3] < 0) {
+            g[3] = 0x707;
+        }
+    } else {
         s32 i;
         s32 idx = g[1];
         u8 *p;
@@ -6639,11 +6645,6 @@ void fn_8003FE3C(s32 arg0) {
         }
         g[3] = fn_8003EAFC(idx, 0) + 1;
         ((s32 *)g[12])[4]--;
-        if (g[3] < 0) {
-            g[3] = 0x707;
-        }
-    } else {
-        g[3] = fn_8003EAFC(3, 0);
         if (g[3] < 0) {
             g[3] = 0x707;
         }
@@ -8848,10 +8849,11 @@ void fn_80091570(u8 arg0, u8 arg1) {
     extern u8 lbl_801FF66D;
     lbl_801FF66C = arg0;
     lbl_801FF66D = arg1;
-    if (lbl_801FF65C == 1) {
-        fn_8010A324();
-        fn_8010A350(arg1);
+    if (lbl_801FF65C != 1) {
+        return;
     }
+    fn_8010A324();
+    fn_8010A350(arg1);
 }
 
 void fn_80092A5C(s32 arg0) {
@@ -8893,6 +8895,13 @@ void fn_80092CBC(void *arg0) {
 void fn_80092D94(void) {
     M2C_UNK fn_8001356C();
     fn_8001356C();
+}
+
+void fn_80092DB4(u8 *arg0) {
+    if (*(u32 *)(arg0 + 0x34) != 0) {
+        fn_800077F8(lbl_801A8760, *(u32 *)(arg0 + 0x34));
+    }
+    fn_800077F8(lbl_801A8760, (s32)arg0);
 }
 
 void fn_80093650(f32 *arg0, s32 arg1, f32 *arg2) {
@@ -12889,8 +12898,8 @@ void fn_800C8F24(char *arg0) {
     char *n = *(char **)(arg0 + 0xC);
     char *e;
     while ((e = *(char **)n) != (char *)1) {
-        char *b = *(char **)(e + 0xC);
         char *a = *(char **)(e + 8);
+        char *b = *(char **)(e + 0xC);
         *(char **)(a + 8) = b;
         *(char **)(b + 4) = a;
         if (*(void **)(e + 0x40) != NULL) {
