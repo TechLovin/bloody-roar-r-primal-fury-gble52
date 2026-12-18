@@ -471,6 +471,11 @@ extern char lbl_8017C95C[];
 extern char lbl_8017C98C[];
 extern char lbl_8017C8C4[];
 extern char jumptable_8017C798[];
+
+void fn_8001D284(char *arg0) {
+    fn_80008924(lbl_8017C8C4, *(s32 *)(arg0 + 0x218), *(s32 *)(arg0 + 0x21C), *(s32 *)(arg0 + 0x220), *(s32 *)(arg0 + 0x224), *(s32 *)(arg0 + 0x22C));
+}
+
 void fn_8001D2C8(char *arg0) {
     fn_80008924(jumptable_8017C798 + 0x154, *(s32 *)(arg0 + 0x230), *(s32 *)(arg0 + 0x234), *(s32 *)(arg0 + 0x13C));
     fn_80008924(jumptable_8017C798 + 0x16C, *(s32 *)(arg0 + 0x268), *(s32 *)(arg0 + 0x26C), *(s32 *)(arg0 + 0x270), *(s32 *)(arg0 + 0x274));
@@ -1741,7 +1746,13 @@ s32 fn_800C43D4(s32 a, s32 b, s32 c, s32 d) {
         return 0x16;
     default:
     case 1:
-        if (r == -5) return 0x46;
+        switch (r) {
+        case -14:
+        case -128:
+            return 0x1F;
+        case -5:
+            return 0x46;
+        }
         return 0x1F;
     }
 }
