@@ -734,6 +734,10 @@ void fn_8006CB50(void) {
 
 }
 
+s32 fn_8007253C(s32 arg2) {
+    return arg2;
+}
+
 extern u8 lbl_80200008;
 extern u8 lbl_80200009;
 extern u8 lbl_8020000A;
@@ -1332,6 +1336,12 @@ void fn_800C6E5C(void) {
     fn_800C6E84();
     fn_800C8A90();
     fn_800C8B94();
+}
+
+void fn_800C732C(s32 arg0) {
+    extern char lbl_801A8760[];
+    void fn_800077F8(void *, s32);
+    fn_800077F8(lbl_801A8760, arg0);
 }
 
 void fn_800C87AC(void *arg0, s32 arg1) {
