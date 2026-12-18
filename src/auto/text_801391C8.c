@@ -3638,8 +3638,8 @@ f32 fn_80155AD8(void) {
 void fn_80155AE0(void **arg0) {
     extern void fn_8014BC2C(s32);
     extern char lbl_801FB3A4[];
-    void **p = arg0;
     void **next;
+    void **p = arg0;
     while (p != NULL) {
         next = *p;
         if (p != NULL) {
