@@ -5609,7 +5609,9 @@ void fn_8011D5F8(u32 arg0, u32 arg1) {
 }
 
 void fn_8011D64C(u8 arg0, u8 arg1) {
-    u32 v = (((arg1 & ~2) | (arg0 << 1)) & 0xFFFFFF) | 0x44000000;
+    u32 v = arg1;
+    v = (v & ~2) | (arg0 << 1);
+    v = (v & 0xFFFFFF) | 0x44000000;
     GXWGFifo.u8 = 0x61;
     GXWGFifo.u32 = v;
     *(u16 *)((u8 *)gx + 2) = 0;
