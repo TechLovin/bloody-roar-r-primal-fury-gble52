@@ -700,6 +700,15 @@ void fn_800C9E48(void) {
 
 }
 
+void fn_800E7CE8(void) {
+    M2C_UNK fn_800EA8C4();
+    M2C_UNK fn_800EA968();
+    extern M2C_UNK (*lbl_801FF88C)();
+    fn_800EA968();
+    lbl_801FF88C();
+    fn_800EA8C4();
+}
+
 u16 fn_800E82A4(void) {
     extern u16 lbl_801FF892;
     return lbl_801FF892;
