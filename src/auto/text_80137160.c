@@ -4,3 +4,9 @@
 void fn_80137160(void) {
 
 }
+
+void fn_80137178(void) {
+    extern s32 lbl_801FFDB4;
+    lbl_801FFDB4 = 0;
+}
+
