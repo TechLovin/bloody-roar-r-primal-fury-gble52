@@ -687,6 +687,15 @@ void fn_800C9A6C(void) {
 
 }
 
+void fn_800C9AA4(void) {
+    M2C_UNK fn_800C94D8();
+    M2C_UNK fn_800C9D50();
+    extern void *lbl_801FF830;
+    fn_8016247C(M2C_FIELD(lbl_801FF830, s32 *, 4));
+    fn_800C94D8();
+    fn_800C9D50();
+}
+
 void fn_800C9E48(void) {
 
 }
