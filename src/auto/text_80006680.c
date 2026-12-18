@@ -762,10 +762,10 @@ s32 arg1;
 }
 
 s32 fn_80007B64(s32 arg0) {
-    Node *head = (Node *)(arg0 + 4);
-    Node *p = head;
     s32 a = 0;
     s32 z = 0;
+    Node *p = (Node *)(arg0 + 4);
+    Node *head = p;
     do {
         switch (*(s32 *)((char *)p + 0xC)) {
         case 1:
@@ -774,7 +774,7 @@ s32 fn_80007B64(s32 arg0) {
         case 0:
             break;
         default:
-            *(s32 *)((char *)head + 1) = z;
+            *(s32 *)1 = z;
             break;
         }
         p = p->next;
@@ -3921,6 +3921,7 @@ void fn_80022048(s32 *a, s32 b) {
 }
 
 void *memcpy(void *, const void *, unsigned long);
+#pragma dont_inline on
 void fn_80022310(s32 arg0) {
     (*(s32 *)(lbl_801AA6A0 + 0x8F0))++;
     if (arg0 != 0) {
@@ -3928,6 +3929,7 @@ void fn_80022310(s32 arg0) {
         (*(s32 *)(q + 0x8F4))++;
     }
 }
+#pragma dont_inline reset
 
 void *fn_80022344(void) {
     void *r = lbl_801AA6A0;
