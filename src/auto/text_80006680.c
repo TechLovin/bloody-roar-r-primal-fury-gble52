@@ -860,6 +860,8 @@ u32 *fn_80075BA4(void *arg0, void *arg1, u32 *arg2) {
         arg2++;
         *(s32 *)(*(u8 **)((u8 *)arg0 + 0x10) + 0x30) = 0;
         break;
+    default:
+        break;
     }
     return arg2;
 }
@@ -924,6 +926,10 @@ s32 fn_8007BD8C(s32 arg0, s32 arg1, s32 arg2) {
 }
 
 s32 fn_8007BD94(s32 arg0, s32 arg1, s32 arg2) {
+    return arg2;
+}
+
+s32 fn_8007BD9C(s32 arg0, s32 arg1, s32 arg2) {
     return arg2;
 }
 
