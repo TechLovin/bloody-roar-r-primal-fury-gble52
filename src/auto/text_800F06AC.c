@@ -1935,16 +1935,14 @@ FreeCell *fn_800F73CC(FreeCell *list, FreeCell *cell) {
 
 extern FHeap *lbl_801FF958;
 void *fn_800F7478(int heap, long size) {
-    FreeCell *cell;
-    FHeap *hd;
-    long sz;
+    FHeap *hd = &lbl_801FF958[heap];
+    FreeCell *cell = hd->free;
+    long sz = (size + 0x3F) & ~0x1F;
     FreeCell *newCell;
     FreeCell *a;
     long leftover;
 
-    hd = &lbl_801FF958[heap];
-    sz = (size + 0x3F) & ~0x1F;
-    for (cell = hd->free; cell != 0; cell = cell->next) {
+    for (; cell != 0; cell = cell->next) {
         if (sz <= cell->size) break;
     }
     if (cell == 0) return 0;
@@ -4594,6 +4592,31 @@ s32 fn_80107A1C(s32 arg0) {
     return temp_r0;
 }
 
+s32 fn_80107C9C(u32 *arg0) {
+    extern s32 fn_80107A2C(void *);
+    extern void fn_80107D48(void);
+    extern char lbl_801FFAC0;
+    s32 en;
+    s32 st;
+    u32 k;
+
+    if (fn_80107A2C(fn_80107D48) == 0) {
+        return -1;
+    }
+    en = OSDisableInterrupts();
+    while (1) {
+        st = arg0[3];
+        if ((u32)(st + 1) <= 1U || st == 0xA) break;
+        if (st == 3) {
+            k = arg0[2];
+            if ((u32)(k - 4) <= 1U || k == 0xDU || k == 0xFU) break;
+        }
+        fn_800FD2CC(&lbl_801FFAC0);
+    }
+    OSRestoreInterrupts(en);
+    return 0;
+}
+
 void fn_80107D48(void) {
     M2C_UNK fn_800FD3B8(M2C_UNK *);
     extern M2C_UNK lbl_801FFAC0;
@@ -4658,6 +4681,18 @@ s32 fn_80107D74(void) {
     }
     OSRestoreInterrupts(en);
     return res;
+}
+
+void fn_80107F74(void) {
+    QNode *p = lbl_801D0DF8;
+    p[0].next = &p[0];
+    p[0].prev = &p[0];
+    p[1].next = &p[1];
+    p[1].prev = &p[1];
+    p[2].next = &p[2];
+    p[2].prev = &p[2];
+    p[3].next = &p[3];
+    p[3].prev = &p[3];
 }
 
 s32 fn_80107FAC(s32 idx, QNode *node) {
@@ -4746,6 +4781,35 @@ void fn_80108304(s32 arg0, s32 arg1) {
         lbl_801FFB10 = 0;
         fn_801078E0();
         fn_80107458(arg1, lbl_801FFB18, fn_80108304);
+    }
+}
+
+void fn_801086E8(s32 arg0, u32 arg1) {
+    extern s32 fn_80108544(s32);
+    extern s32 fn_80101218(s32, void *);
+    extern void *memset(void *, s32, u32);
+    extern void fn_80108944(void);
+    extern u8 lbl_801D0E98[];
+    extern s32 lbl_801FEF78;
+    extern u32 lbl_801FEF80;
+    extern u32 lbl_801FFB24;
+    extern u32 lbl_801FFB28;
+    u32 sp[4];
+    u32 pad[3];
+    if ((arg1 & 0xF) == 0) {
+        s32 c;
+        fn_80108544(lbl_801FEF78);
+        c = lbl_801FEF78;
+        lbl_801FFB24 |= 0x80000000U >> c;
+        fn_80100B00(c, sp);
+        fn_80100894(c, lbl_801FEF80 | 0x400000);
+        fn_80100924(lbl_801FFB24);
+    }
+    lbl_801FEF78 = __cntlzw(lbl_801FFB28);
+    if (lbl_801FEF78 != 0x20) {
+        lbl_801FFB28 &= ~(0x80000000U >> lbl_801FEF78);
+        memset(lbl_801D0E98 + lbl_801FEF78 * 0xC, 0, 0xC);
+        fn_80101218(lbl_801FEF78, fn_80108944);
     }
 }
 
@@ -5610,6 +5674,17 @@ s32 arg0;
     fn_801180E8();
 }
 
+extern void fn_80117C1C(void);
+extern s32 lbl_801FFC60, lbl_801FFC64, lbl_801FFC68, lbl_801FFC70;
+void __GXFifoInit(void) {
+    __OSSetInterruptHandler(0x11, fn_80117C1C);
+    __OSUnmaskInterrupts(0x4000);
+    lbl_801FFC68 = fn_800FC5A4();
+    lbl_801FFC70 = 0;
+    lbl_801FFC60 = 0;
+    lbl_801FFC64 = 0;
+}
+
 void fn_80118210(void) {
     u32 *p = (u32 *)((u8 *)gx + 8);
     *p = (*p & ~1) | 1;
@@ -6303,15 +6378,9 @@ void fn_8011C7E4(s32 arg0, u8 *arg1) {
 }
 
 void fn_8011C858(s32 arg0, s16 *arg1) {
-    s32 t = arg0 * 2;
-    u32 a, b;
+    u32 a = ((arg0 * 2 + 0xE0) << 24) | (((arg1[3] << 12) & 0x7FF000) | (arg1[0] & 0x7FF));
+    u32 b = ((arg0 * 2 + 0xE1) << 24) | (((arg1[1] << 12) & 0x7FF000) | (arg1[2] & 0x7FF));
     u8 *g;
-    a = (arg1[3] << 12) & 0x7FF000;
-    a = (a & ~0x7FF) | (arg1[0] & 0x7FF);
-    a = (a & 0x7FFFFF) | ((t + 0xE0) << 24);
-    b = (arg1[1] << 12) & 0x7FF000;
-    b = (b & ~0x7FF) | (arg1[2] & 0x7FF);
-    b = (b & 0x7FFFFF) | ((t + 0xE1) << 24);
     *(u8 *)0xCC008000 = 0x61;
     *(u32 *)0xCC008000 = a;
     *(u8 *)0xCC008000 = 0x61;
