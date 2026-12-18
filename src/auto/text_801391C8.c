@@ -4100,7 +4100,7 @@ void fn_80156480(void *arg0, s32 arg1_) {
 }
 
 extern char lbl_801FF2AC, lbl_801FF2B4;
-typedef struct V3_6744 { s32 a, b, c; } V3_6744;
+typedef V3_6480 V3_6744;
 extern void fn_8014D598(void *);
 extern void fn_80103888(void *, void *, void *);
 void fn_801564C8(Hd *h, f32 farg0) {
