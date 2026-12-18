@@ -4076,8 +4076,8 @@ void fn_80155530(u32 arg0) {
     extern void fn_8014BC2C(void *);
     extern void fn_80155628(void *);
     extern void fn_80155AE0(void *);
-    N801546C0 *p;
     N801546C0 *next;
+    N801546C0 *p;
     for (p = (N801546C0 *)arg0; p != NULL; p = next) {
         next = p->next;
         if (p != NULL) {
