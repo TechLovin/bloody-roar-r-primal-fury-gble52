@@ -4887,14 +4887,14 @@ s32 fn_800B1188(s32 arg0) {
     extern s32 lbl_801FF760;
     extern s32 lbl_801FF764;
     switch (arg0) {
+    default:
+        return lbl_801FF758;
     case 1:
         return lbl_801FF75C;
     case 2:
         return lbl_801FF760;
     case 3:
         return lbl_801FF764;
-    default:
-        return lbl_801FF758;
     }
 }
 
@@ -5090,6 +5090,7 @@ void fn_800B71F8(void *arg0, s32 arg1, s32 arg2) {
     p[0] &= ~arg2;
 }
 
+#pragma auto_inline off
 void fn_800B7340(char *arg0, s32 arg1) {
     extern f32 lbl_802011F8;
     s32 i;
@@ -5123,7 +5124,7 @@ void fn_800B7340(char *arg0, s32 arg1) {
         arg0 += 0x80;
     }
 }
-#pragma inline_depth(1000)
+#pragma auto_inline on
 void fn_800B78F8(f32 *arg0, f32 *arg1) {
     extern s32 fn_80006854(f32, f32);
     extern f32 lbl_802011F8;
