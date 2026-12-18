@@ -11,7 +11,7 @@ static inline void lv4scale(LV4 *r, f32 t) { r->x *= t; r->y *= t; r->z *= t; r-
 static inline void lv4add(LV4 *r, LV4 *a, LV4 *b) { r->x = a->x + b->x; r->y = a->y + b->y; r->z = a->z + b->z; r->w = a->w + b->w; }
 typedef struct Node161 { struct Node161 *next; s32 id; u16 key; } Node161;
 extern s32 lbl_801FF634;
-s32 fn_80124F10(s32, s32, s32, s32, s32, s32, s32, s32);
+s32 fn_80124F10(s32, ...);
 void fn_8014D92C(void *);
 extern u8 lbl_8017B838[];
 extern u8 lbl_801A8990[];
@@ -6251,11 +6251,6 @@ s32 fn_8005082C(void) {
 
 s32 fn_80050834(void) {
     switch (lbl_801AAFF8.f10) {
-    case 0:
-    case 1:
-    case 3:
-    case 4:
-        return 1;
     case 2:
     case 5:
     case 6:
@@ -6263,6 +6258,10 @@ s32 fn_80050834(void) {
             return 0;
         }
         return 1;
+    case 0:
+    case 1:
+    case 3:
+    case 4:
     case 7:
     case 8:
     case 9:
@@ -6270,7 +6269,6 @@ s32 fn_80050834(void) {
     case 11:
     case 12:
     case 13:
-        return 1;
     default:
         return 1;
     }
@@ -6682,17 +6680,16 @@ s32 fn_80069388(void) {
 
 void fn_8006BDA8(s32 arg0) {
     extern u8 lbl_80185130[];
-    u8 *b = lbl_80185130;
     s32 t;
-    void *p;
+    s32 *p;
     fn_8000CAD4(0x2000);
-    t = fn_8000E06C(b, 0);
-    fn_800A5AC4(fn_8001A3C4((s32)(b + 0x14), 0x800), 0x6E);
+    t = fn_8000E06C(lbl_80185130, 0);
+    fn_800A5AC4(fn_8001A3C4((s32)(lbl_80185130 + 0x14), 0x800), 0x6E);
     fn_8000E338(t);
     fn_8000CAD4(0);
-    p = fn_8006C780((s32)(b + 0x24), 5, 0);
+    p = fn_8006C780((s32)(lbl_80185130 + 0x24), 5, 0);
     if (p != 0) {
-        *(s32 *)(*(u8 **)((u8 *)p + 0x18) + 0x68) = arg0;
+        *(s32 *)(p[6] + 0x68) = arg0;
     }
 }
 
