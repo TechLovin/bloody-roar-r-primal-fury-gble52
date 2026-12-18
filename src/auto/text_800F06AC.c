@@ -208,19 +208,20 @@ int TRKGetNextEvent(unsigned char *ev) {
 }
 
 s32 fn_800F1378(void *arg) {
+    TRKEvQ *q = (TRKEvQ *)lbl_801CDDF8;
     s32 ret = 0;
-    fn_800F3824(lbl_801CDDF8);
-    if (lbl_801CDDF8[1] == 2) {
+    fn_800F3824(q);
+    if (q->count == 2) {
         ret = 0x100;
     } else {
-        s32 *ev = &lbl_801CDDF8[3 + ((lbl_801CDDF8[2] + lbl_801CDDF8[1]) % 2) * 3];
-        fn_800F1294(ev, arg);
-        ev[1] = lbl_801CDDF8[9];
-        lbl_801CDDF8[9]++;
-        if ((u32)lbl_801CDDF8[9] < 0x100) {
-            lbl_801CDDF8[9] = 0x100;
+        s32 idx = (q->first + q->count) % 2;
+        fn_800F1294(&q->ev[idx], arg);
+        q->ev[idx].b = q->next;
+        q->next++;
+        if (q->next < 0x100) {
+            q->next = 0x100;
         }
-        lbl_801CDDF8[1]++;
+        q->count++;
     }
     fn_800F382C(lbl_801CDDF8);
     return ret;
@@ -235,6 +236,10 @@ void fn_800F1458(void *arg0, s8 arg1) {
     M2C_FIELD(arg0, s8 *, 0) = arg1;
     M2C_FIELD(arg0, s32 *, 4) = 0;
     M2C_FIELD(arg0, s32 *, 8) = -1;
+}
+
+void TRKDestructEvent(unsigned char *event) {
+    fn_800F1798(*(s32 *)(event + 8));
 }
 
 extern s32 TRKInitializeEndian(void);
@@ -293,6 +298,20 @@ void TRKNubWelcome(void) {
     TRK_board_display(gTRKWelcome);
 }
 
+s32 TRKInitializeEndian(void) {
+    union { u8 b[4]; u32 w; } u;
+    lbl_801CDE20 = 1;
+    u.b[0] = 0x12; u.b[1] = 0x34; u.b[2] = 0x56; u.b[3] = 0x78;
+    if (u.w == 0x12345678) {
+        lbl_801CDE20 = 1;
+    } else if (u.w == 0x78563412) {
+        lbl_801CDE20 = 0;
+    } else {
+        return 1;
+    }
+    return 0;
+}
+
 #pragma peephole reset
 #pragma scheduling reset
 
@@ -311,17 +330,15 @@ void fn_800F1650(void *arg0, s32 arg1) {
 
 extern char lbl_801CDE28[];
 s32 TRKInitializeMessageBuffers(void) {
-    char *p;
-    int i = 0;
-    p = lbl_801CDE28 + i * 0x890;
-    do {
+    int i;
+    char *p = lbl_801CDE28;
+    for (i = 0; i < 3; i++) {
         fn_800F381C(p);
         fn_800F3824(p);
         fn_800F1650(p, 0);
         fn_800F382C(p);
-        i++;
         p += 0x890;
-    } while (i < 3);
+    }
     return 0;
 }
 
@@ -565,7 +582,7 @@ s32 fn_800F429C(u8 *p) {
 s32 fn_800F4340(u8 *arg0) {
     arg0[0] = 0;
     arg0[1] = fn_800F5594();
-    arg0[2] = lbl_801CDE20;
+    arg0[2] = ((s32 *)&lbl_801CDE20)[0];
     arg0[3] = 4;
     arg0[4] = 8;
     arg0[5] = 4;
