@@ -3,6 +3,8 @@
 
 typedef struct V3 { f32 x, y, z; } V3;
 typedef struct TblEnt { s32 a; s32 b; s32 c; } TblEnt;
+typedef struct Slot8001C1B8 { char pad[0x34]; s32 a, b, c, d; } Slot8001C1B8;
+typedef struct Glob8001C1B8 { char pad[0x664]; Slot8001C1B8 *slot; } Glob8001C1B8;
 typedef struct Chan80 { s32 a; s32 b; char pad[0x78]; } Chan80;
 typedef struct {
     char gpr;
@@ -727,6 +729,18 @@ int fn_800086DC(int arg0, int arg1) {
 
 void fn_80008828(s32 arg0) {
     lbl_801A8958.l = (f32) arg0;
+}
+
+void fn_8000885C(s32 arg0, s32 arg1, s32 arg2) {
+    extern char lbl_801FD860;
+    extern char lbl_801FD864;
+    if (arg2 != 0) {
+        fn_80008924(&lbl_801FD860);
+    } else {
+        fn_80008924(&lbl_801FD864);
+    }
+    lbl_801A8958.k = arg0;
+    lbl_801A8958.l = arg1;
 }
 
 void fn_800088F4(u8 a, u8 b, u8 c, u8 d) {
