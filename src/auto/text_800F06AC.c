@@ -703,6 +703,25 @@ s32 fn_800F1E98(void) {
     }
     return -1;
 }
+
+void TRKGetInput(void) {
+    u8 sp8;
+    s32 id;
+    void *buf;
+
+    id = fn_800F1E98();
+    if (id != -1) {
+        buf = fn_800F176C(id);
+        fn_800F1840(0, 0);
+        fn_800F1BC4(buf, &sp8);
+        if (sp8 < 0x80) {
+            fn_800F1FE4(id);
+        } else {
+            fn_800F1798(id);
+        }
+    }
+}
+
 #pragma scheduling reset
 void fn_800F1FE4(s32 arg0) {
     extern s32 lbl_801CF7D8[];
@@ -732,8 +751,8 @@ void usr_put_initialize(void) {
 }
 
 s32 TRKInitializeDispatcher(void) {
-    extern s32 lbl_801CF7F0;
-    lbl_801CF7F0 = 0x20;
+    extern s32 lbl_801CF7F0[];
+    lbl_801CF7F0[0] = 0x20;
     return 0;
 }
 
@@ -1843,6 +1862,14 @@ s32 fn_800FFA6C(void) {
     return 4;
 }
 
+s32 fn_800FFC94(s32 arg0) {
+    s32 r = 1;
+    if (Packet_801D0900.packet[arg0].chan == -1 && Si_801A07E0.pad != arg0) {
+        r = 0;
+    }
+    return r;
+}
+
 s32 fn_80100310(s32 arg0) {
     u32 *st = (u32 *)&Packet_801D0900;
     volatile u32 *reg = &__SIRegs[13];
@@ -1937,6 +1964,20 @@ void SIInit(void) {
     SIGetType(1);
     SIGetType(2);
     SIGetType(3);
+}
+
+s32 fn_80100818(s32 chan) {
+    u32 status;
+    s32 en = OSDisableInterrupts();
+    status = *(volatile u32 *)0xCC006438;
+    status >>= (3 - chan) * 8;
+    if (status & 8) {
+        if (!(Type_801A07F4[chan] & 0x80)) {
+            Type_801A07F4[chan] = 8;
+        }
+    }
+    OSRestoreInterrupts(en);
+    return status;
 }
 
 void fn_80100894(s32 arg0, u32 arg1) {
