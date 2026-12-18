@@ -177,6 +177,7 @@ extern s32 fn_800F381C(void *);
 extern s32 fn_800F3824(void *);
 extern s32 fn_800F382C(void *);
 extern void *fn_80003244(void *, void *, s32);
+extern s32 fn_800F21E4(s32, s32, s32);
 
 typedef struct {
     u32 pad0, pad4;
