@@ -244,7 +244,7 @@ u8 *fn_8010170C(u32 arg0) {
     return 0;
 }
 
-#pragma peephole off
+#pragma scheduling off
 void fn_80101E0C(void) {
     s32 en = OSDisableInterrupts();
     u32 old = lbl_801FFA08;
@@ -253,7 +253,7 @@ void fn_80101E0C(void) {
     } while (old == lbl_801FFA08);
     OSRestoreInterrupts(en);
 }
-#pragma peephole reset
+#pragma scheduling reset
 s32 __DBIsExceptionMarked(u8 arg0) {
     extern void *__DBInterface;
     return M2C_FIELD(__DBInterface, s32 *, 4) & (1 << arg0);
