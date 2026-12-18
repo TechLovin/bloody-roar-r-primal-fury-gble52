@@ -299,6 +299,15 @@ void fn_800ED580(char *s, const char *fmt, va_list args) {
     s[n < ctx.max ? n : -2] = 0;
 }
 
+extern s32 fwide(FileFlags *, s32);
+s32 vprintf(const char *fmt, va_list args) {
+    FileFlags *f = (FileFlags *)(__files + 0x48);
+    if (fwide(f, -1) >= 0) {
+        return -1;
+    }
+    return __pformatter(__FileWrite, f, fmt, args);
+}
+
 void fn_800EEEB0(s32 arg0) {
     extern s32 lbl_801FEF08;
     lbl_801FEF08 = arg0;
@@ -573,11 +582,11 @@ f32 fn_800F0134(f32 x) {
     }
     return lbl_8019E5BC[0];
 }
-#pragma dont_inline reset
+#pragma dont_inline on
 f32 fn_800F01A4(f32 x) {
     return 1.5707964f - ((f32 (*)(f32))fn_800F0114)(x * fn_800F0134(1.0f - x * x));
 }
-
+#pragma dont_inline reset
 f32 fn_800EFEE4(f32);
 extern f32 lbl_8020170C;
 extern f32 lbl_80201710;
