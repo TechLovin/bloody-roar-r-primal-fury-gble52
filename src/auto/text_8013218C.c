@@ -67,17 +67,15 @@ s32 fn_801321EC(Buf *buf, u8 *src) {
 }
 
 s32 fn_80132294(Buf *buf, u8 *src) {
-    s32 i;
     u8 *p = (u8 *)buf;
-    for (i = 0; i < buf->count; i++, p += 0xC) {
-        if (*(u8 **)(p + 0x60) == src) {
-            p = (u8 *)buf + i * 0xC;
+    s32 i;
+    for (i = 0; i < buf->count; p += 0xC, i++) {
+        if (((V *)p)->cur.src == src) {
+            V *q = (V *)((u8 *)buf + i * 0xC);
             while (i <= buf->count - 2) {
                 i++;
-                *(u32 *)(p + 0x58) = *(u32 *)(p + 0x64);
-                *(u32 *)(p + 0x5C) = *(u32 *)(p + 0x68);
-                *(u32 *)(p + 0x60) = *(u32 *)(p + 0x6C);
-                p += 0xC;
+                q->cur = q->next;
+                q = (V *)((u8 *)q + 0xC);
             }
             buf->count--;
             return 1;
