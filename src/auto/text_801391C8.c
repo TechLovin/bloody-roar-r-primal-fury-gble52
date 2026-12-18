@@ -5184,7 +5184,7 @@ void *fn_801578EC(void) {
 }
 
 #pragma dont_inline on
-void fn_80157948(void *arg0, int arg1) {
+int fn_80157948(void *arg0, int arg1) {
     extern char lbl_801FB590[];
     extern char lbl_801FF2E8;
     extern char lbl_801FF2F0;
@@ -6413,17 +6413,17 @@ void fn_80162DAC(N8016 *arg0, u8 arg1, u8 arg2) {
     fn_80162874(arg0, next);
 }
 
-void fn_80162E78(u8 *arg0, u8 *arg1) {
+void fn_80162E78(void *arg0, void *arg1) {
     extern int fn_80162C3C();
     extern int fn_80162874();
     u8 b;
     u8 a;
     u8 pad[16];
-    a = arg1[5];
-    b = arg1[3];
+    a = ((u8 *)arg1)[5];
+    b = ((u8 *)arg1)[3];
     fn_80162C3C();
-    arg0[3] = b;
-    arg0[5] = a;
+    ((u8 *)arg0)[3] = b;
+    ((u8 *)arg0)[5] = a;
     fn_80162874(arg0, arg1);
 }
 
