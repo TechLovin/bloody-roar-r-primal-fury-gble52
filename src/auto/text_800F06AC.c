@@ -362,6 +362,26 @@ s32 TRKInitializeMessageBuffers(void) {
     return 0;
 }
 
+s32 fn_800F16D0(s32 *arg0, void **arg1) {
+    s32 ret = 0x300;
+    s32 i;
+    *arg1 = NULL;
+    for (i = 0; i < 3; i++) {
+        s32 *p = fn_800F176C(i);
+        fn_800F3824(p);
+        if (p[1] == 0) {
+            fn_800F1800(p, 1);
+            fn_800F1650(p, 1);
+            *arg1 = p;
+            ret = 0;
+            *arg0 = i;
+            i = 3;
+        }
+        fn_800F382C(p);
+    }
+    return ret;
+}
+
 void *fn_800F176C(s32 arg0) {
     void *r = NULL;
     if (arg0 >= 0 && arg0 < 3) {
@@ -370,6 +390,7 @@ void *fn_800F176C(s32 arg0) {
     return r;
 }
 
+#pragma dont_inline on
 void fn_800F1798(s32 arg0) {
     char *p;
     if (arg0 != -1 && arg0 >= 0 && arg0 < 3) {
@@ -379,7 +400,7 @@ void fn_800F1798(s32 arg0) {
         fn_800F382C(p);
     }
 }
-
+#pragma dont_inline reset
 void fn_80003268(void *, int, int);
 void fn_800F1800(void *arg0, u8 arg1) {
     *(s32 *)((char *)arg0 + 8) = 0;
@@ -465,7 +486,6 @@ void usr_put_initialize(void) {
 }
 
 extern s32 fn_800F5594(void);
-extern s32 fn_800F21E4(s32, s32, s32);
 void fn_800F30B4(s32 arg0) {
     if (fn_800F4C7C() == 0) {
         fn_800F21E4(arg0, 0x80, 0x16);
@@ -960,6 +980,23 @@ int fn_800F4F6C(void *arg0, u32 *arg1) {
 
 void TRKTargetSetInputPendingPtr(unsigned char *arg0) {
     *(unsigned char **)((char *)gTRKState + 0xA0) = arg0;
+}
+
+u32 fn_800F5098(u32 arg0) {
+    extern u32 lbl_801CFD78;
+    u32 base = lbl_801CFD78;
+    if (arg0 >= base && arg0 < base + 0x4000 && (gTRKCPUState[0x238 / 4] & 3) != 0) {
+        return arg0;
+    }
+    return (arg0 & 0x3FFFFFFF) | 0x80000000;
+}
+
+void fn_800F50E0(u32 arg0) {
+    extern u8 gTRKInterruptVectorTable[];
+    void fn_800F390C(u32, u32);
+    u32 t = fn_800F5098(arg0);
+    fn_80003244((void *)t, gTRKInterruptVectorTable + arg0, 0x100);
+    fn_800F390C(t, 0x100);
 }
 
 #pragma peephole reset
