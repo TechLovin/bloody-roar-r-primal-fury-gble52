@@ -5738,6 +5738,19 @@ void fn_80109504(s32 arg0) {
     lbl_801FEF84 = arg0;
 }
 
+void fn_80109DD8(u32 unused, void *arg1) {
+    u8 ctx[0x2C8];
+    void OSClearContext(void *);
+    void OSSetCurrentContext(void *);
+    if (lbl_801FFB3C != 0) {
+        OSClearContext(ctx);
+        OSSetCurrentContext(ctx);
+        ((void (*)(void)) lbl_801FFB3C)();
+        OSClearContext(ctx);
+        OSSetCurrentContext(arg1);
+    }
+}
+
 u32 fn_80109E38(u32 arg0) {
     u32 old = lbl_801FFB3C;
     lbl_801FFB3C = arg0;
@@ -6395,6 +6408,7 @@ void fn_8010C774(char *arg0) {
     }
 }
 
+#pragma scheduling off
 s32 fn_8010CF58(s32 arg0, s32 arg1, void *arg2) {
     char *p = lbl_801D0ED8 + arg0 * 0x110;
     s32 r;
@@ -6419,7 +6433,6 @@ s32 fn_8010CF58(s32 arg0, s32 arg1, void *arg2) {
     }
     return r;
 }
-
 #pragma scheduling reset
 void fn_8010D038(void) {
     extern void OSInitAlarm(void);
@@ -6727,6 +6740,28 @@ void fn_8010EAF8(s32 arg0, s32 arg1) {
             cb(arg0, arg1);
         }
     }
+}
+
+extern s32 fn_8010ED74(s32, char *, s32);
+s32 fn_8010ECD8(s32 arg0, u16 arg1, void (*arg2)(s32, s32)) {
+    u8 *p = (u8 *)lbl_801D0ED8 + arg0 * 0x110;
+    u8 *q;
+    u16 *e;
+
+    if (*(s32 *)p == 0) {
+        return -3;
+    }
+    q = *(u8 **)(p + 0x88);
+    while (arg1 != 0xFFFF) {
+        if (arg1 < 5 || arg1 >= *(u16 *)(p + 0x10)) {
+            return -6;
+        }
+        e = (u16 *)q + arg1;
+        arg1 = *e;
+        *e = 0;
+        *(u16 *)(q + 6) += 1;
+    }
+    return fn_8010ED74(arg0, (char *)q, (s32)arg2);
 }
 
 s32 fn_8010ED74(s32 arg0, char *arg1, s32 arg2) {
