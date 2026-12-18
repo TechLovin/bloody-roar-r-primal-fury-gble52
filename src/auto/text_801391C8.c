@@ -2043,10 +2043,12 @@ void fn_801450F0(void *arg0, s32 arg1) {
     }
 }
 
+#pragma dont_inline on
 s32 fn_80145108(void) {
     extern s32 lbl_801FFF04;
     return lbl_801FFF04;
 }
+#pragma dont_inline reset
 
 void *fn_80145110(void) {
     extern void *fn_8015B08C();
