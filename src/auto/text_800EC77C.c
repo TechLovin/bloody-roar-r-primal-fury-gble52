@@ -211,9 +211,9 @@ void fn_800ED1CC(void *dst0, const void *src0, unsigned long n) {
 void fn_800ED27C(void *dst0, const void *src0, unsigned long n) {
     unsigned long i, v1, v2;
     unsigned int src_offset, left_shift, right_shift;
-    const unsigned char *src = src0;
     unsigned char *dst = dst0;
-    unsigned long *ws, *wd;
+    const unsigned char *src = src0;
+    unsigned long *wd, *ws;
 
     src--;
     dst--;
@@ -428,7 +428,7 @@ f32 fn_800EFEDC(f32 x) {
     return __fabsf(x);
 }
 
-void fn_800F0114(void) {
+void fn_800F0114(f32 x) {
     M2C_UNK fn_800EFEE4();
     fn_800EFEE4();
 }
