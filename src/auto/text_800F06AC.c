@@ -2827,7 +2827,6 @@ void SIInit(void) {
     extern u32 SIGetType(s32);
     extern void SISetSamplingRate(s32);
     extern void* __OSSetInterruptHandler(s16, void*);
-    extern void __OSUnmaskInterrupts(u32);
     SIStateX *si = &Packet_801D0900;
     volatile u32 *reg = __SIRegs;
     s32 m = -1;
@@ -4501,11 +4500,10 @@ void fn_8011AB00(u8 arg0) {
     *(u8 *)0xCC008000 = 0x10;
     *(u32 *)0xCC008000 = 0x1009;
     *(u32 *)0xCC008000 = arg0;
-    p = (u32 *)((u8 *)gx + 0x4F4);
-    *p |= 4;
+    *(u32 *)((u8 *)gx + 0x4F4) |= 4;
 }
 
-void fn_8011AE8C(u32 arg0, u16 arg1, u16 arg2, s32 *arg3, s32 *arg4, s32 *arg5) {
+void fn_8011AE8C(s32 arg0, u16 arg1, u16 arg2, s32 *arg3, s32 *arg4, s32 *arg5) {
     s32 sw, sh;
     switch (arg0) {
     case 0: case 8: case 14:
@@ -4514,6 +4512,11 @@ void fn_8011AE8C(u32 arg0, u16 arg1, u16 arg2, s32 *arg3, s32 *arg4, s32 *arg5) 
         sw = 3; sh = 2; break;
     case 3: case 4: case 5: case 6: case 10: case 19: case 22:
         sw = 2; sh = 2; break;
+    case 7: case 11: case 12: case 13: case 15: case 16: case 18: case 20: case 21: case 23:
+    case 24: case 25: case 26: case 27: case 28: case 29: case 30: case 31: case 32: case 33:
+    case 34: case 35: case 36: case 37: case 38: case 39: case 40: case 41: case 42: case 43:
+    case 44: case 45: case 46: case 47: case 48: case 49: case 50: case 51: case 52: case 53:
+    case 54: case 55: case 56: case 57: case 58: case 59: case 60:
     default:
         sh = 0; sw = 0; break;
     }
@@ -4652,7 +4655,7 @@ void fn_8011C2CC(void) {
 }
 
 void fn_8011C560(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4) {
-    u32 *p = (u32 *)((u32)gx + (arg0 * 4 + 0x130));
+    u32 *p = &((u32 *)((u8 *)gx + 0x130))[arg0];
     *p = (*p & 0xFFFF0FFF) | (arg1 << 12);
     *p = (*p & 0xFFFFF0FF) | (arg2 << 8);
     *p = (*p & 0xFFFFFF0F) | (arg3 << 4);
@@ -4740,6 +4743,36 @@ void fn_8011DFD8(s32 *arg0, s32 *arg1, s32 *arg2, s32 *arg3) {
     *arg1 = r7b - 0x156;
     *arg2 = ((n >> 12) - r9) + 1;
     *arg3 = ((r8 & 0x7FF) - r7b) + 1;
+}
+
+void fn_8011DC3C(void *, void *);
+void fn_8011E06C(s32 arg0) {
+    *(u8 *)0xCC008000 = 0x10;
+    *(u32 *)0xCC008000 = 0x1005;
+    *(u32 *)0xCC008000 = arg0;
+    *(u16 *)((u8 *)gx + 2) = 1;
+}
+
+void fn_8011E094(s32 arg0) {
+    u32 v;
+    if (arg0 < 5) {
+        *(u8 *)0xCC008000 = 8;
+        *(u8 *)0xCC008000 = 0x30;
+        v = *(u32 *)((u8 *)gx + 0x80);
+        *(u32 *)0xCC008000 = v;
+        *(u8 *)0xCC008000 = 0x10;
+        *(u32 *)0xCC008000 = 0x1018;
+        *(u32 *)0xCC008000 = v;
+    } else {
+        *(u8 *)0xCC008000 = 8;
+        *(u8 *)0xCC008000 = 0x40;
+        v = *(u32 *)((u8 *)gx + 0x84);
+        *(u32 *)0xCC008000 = v;
+        *(u8 *)0xCC008000 = 0x10;
+        *(u32 *)0xCC008000 = 0x1019;
+        *(u32 *)0xCC008000 = v;
+    }
+    *(u16 *)((u8 *)gx + 2) = 1;
 }
 
 void fn_8011E9B0(void) {
