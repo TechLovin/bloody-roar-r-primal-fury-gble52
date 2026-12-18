@@ -1,7 +1,7 @@
 /* Functions from 0x800F06AC to 0x8011EB90, found by decomp-toolkit. */
 #include "common.h"
 
-extern s32 lbl_801CDE20;
+extern s32 lbl_801CDE20[];
 void fn_800F1798(s32);
 typedef struct TRKEvQ {
     s32 pad0;
