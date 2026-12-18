@@ -2968,15 +2968,12 @@ void fn_8014A260(void *arg0, s32 arg1, f32 farg0) {
     }
 }
 
-void fn_8014A404(void *arg0, f32 farg0) {
-    char *p;
-    char *c;
-    if (arg0 != NULL) {
-        fn_8014A260(arg0, 0x7FF, farg0);
-        p = arg0;
-        if (!(*(u32 *)(p + 0x14) & 0x1000)) {
-            for (c = *(char **)(p + 0x10); c != NULL; c = *(char **)(c + 8)) {
-                fn_8014A2F8(c, 0x7FF, farg0);
+void fn_8014A404(Obj8014A404 *p, f32 farg0) {
+    if (p != NULL) {
+        fn_8014A260(&p->unk0, 0x7FF, farg0);
+        if (!(p->flags & 0x1000)) {
+            for (p = p->child; p != NULL; p = p->next) {
+                fn_8014A2F8(p, 0x7FF, farg0);
             }
         }
     }
@@ -6055,19 +6052,18 @@ extern Fl161 lbl_801FC338[];
 extern u8 lbl_801FC30C[];
 extern Nd161 *lbl_801FFFF8;
 void fn_80161FDC(Nd161 *n) {
-    Nd161 *p;
     Ty161 *t;
+    Nd161 *p;
     if (!lbl_801FC338[0].a && n == lbl_801FFFF8) {
         lbl_801FC338[0].c = 1;
         return;
     }
     t = n->type;
     fn_80161DDC(n);
-    p = t->head;
-    if (p == n) {
+    if (t->head == n) {
         t->head = n->next0;
     } else {
-        while (p->next0 != n) p = p->next0;
+        for (p = t->head; p->next0 != n; p = p->next0) ;
         p->next0 = n->next0;
     }
     fn_80154378(lbl_801FC30C, (s32)n);
@@ -6621,6 +6617,29 @@ void fn_801654D4(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4) {
     if (arg0 < 0x40) {
         fn_80165148(arg1, arg2, arg4);
         fn_80165028(arg0, arg1, arg2, arg3, arg4);
+    }
+}
+
+void fn_80165EF0(RefObj *obj, s32 idx) {
+    if (idx >= 0 && idx <= 8) {
+        s32 i;
+        RefObj **p = lbl_801FCC78;
+        for (i = 0; i < 8; i++) {
+            if (*p == obj) {
+                fn_8014BAC8(*p);
+                *p = NULL;
+            }
+            p++;
+        }
+        if (idx != 0) {
+            lbl_801FCC78[idx - 1] = obj;
+            if (obj != NULL) {
+                obj->refs++;
+                if (obj->refs == 0xFFFF) {
+                    fn_801615F4(lbl_801A8120, 0x5D, lbl_801A812C);
+                }
+            }
+        }
     }
 }
 
@@ -7189,4 +7208,3 @@ void fn_80177E5C(s32 arg0, s32 arg1, s32 arg2, s32 arg3) {
     M2C_UNK fn_80177E80(s32, s32, s32, s32, s32);
     fn_80177E80(arg0, arg1, arg2, arg3, arg2);
 }
-typedef struct N162 { u8 pad0[2]; u8 idx; u8 pad3[5]; struct N162 *next; struct N162 *prev; } N162;
