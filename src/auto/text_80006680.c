@@ -3312,6 +3312,8 @@ void fn_8001040C(void *arg0) {
     fn_800077F8(lbl_801A8760, arg0);
 }
 
+#pragma push
+#pragma dont_inline on
 void fn_800105A8(void) {
     u32 *o;
     u32 *p;
@@ -3326,7 +3328,7 @@ void fn_800105A8(void) {
         fn_8001040C(o);
     }
 }
-
+#pragma pop
 void fn_80011238(EObj *o) {
     ENode *n;
     ENode *first;
@@ -4006,8 +4008,8 @@ ZSub *fn_8001AE84(s32 arg0) {
     extern u8 lbl_801FFFC8;
     s32 i;
     s32 cnt = -1;
-    ZNode *n;
     ZSub *s;
+    ZNode *n;
     ZSub *next;
     for (i = 0; i <= lbl_801FFFC8; i++) {
         for (n = lbl_801FFFEC[i & 0xFF]; n != 0; n = n->next) {
@@ -4029,7 +4031,7 @@ ZSub *fn_8001AE84(s32 arg0) {
     }
     return 0;
 }
-
+#pragma dont_inline reset
 void fn_8001AF28(u8 *arg0, s32 arg1) {
     s32 i;
     if (arg0 != NULL) {
@@ -5513,8 +5515,10 @@ void fn_80039488(void *arg0) {
 }
 
 extern f32 lbl_80200680;
-s16 fn_80039624(void *arg0, s16 arg1) {
-    return arg1 + (s32) (lbl_80200680 * *(f32 *)((char *)*(void **)((char *)*(void **)((char *)arg0 + 0x108) + 0x38) + 0x30));
+s16 fn_80039624(void *arg0, s32 arg1) {
+    s16 r = arg1;
+    r += (s32) (lbl_80200680 * *(f32 *)((char *)*(void **)((char *)*(void **)((char *)arg0 + 0x108) + 0x38) + 0x30));
+    return r;
 }
 
 s16 fn_8003965C(void *arg0, s16 arg1) {
