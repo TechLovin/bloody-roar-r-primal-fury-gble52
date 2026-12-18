@@ -779,6 +779,13 @@ void fn_800E7CE8(void) {
     fn_800EA8C4();
 }
 
+void fn_800E7D18(s32 arg0) {
+    M2C_UNK fn_800098EC(s32);
+    M2C_UNK fn_800EAA08();
+    fn_800EAA08();
+    fn_800098EC(arg0);
+}
+
 u16 fn_800E82A4(void) {
     extern u16 lbl_801FF892;
     return lbl_801FF892;
