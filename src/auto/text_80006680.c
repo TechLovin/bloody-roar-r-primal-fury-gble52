@@ -724,3 +724,14 @@ s32 fn_800E8B4C(void) {
     return lbl_801FF894;
 }
 
+void fn_800EB07C(void) {
+    M2C_UNK fn_800E9CDC();
+    M2C_UNK fn_800EB8EC();
+    extern s32 lbl_801FF898;
+    extern s32 lbl_801FF8B8;
+    lbl_801FF8B8 = 0;
+    lbl_801FF898 = 0;
+    fn_800EB8EC();
+    fn_800E9CDC();
+}
+
