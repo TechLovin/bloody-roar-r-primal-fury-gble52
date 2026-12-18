@@ -19,6 +19,10 @@ extern Ent801369EC *lbl_801FFDC4;
 extern u8 lbl_801FFDF0;
 extern u16 lbl_801FF018[];
 extern u16 lbl_801FF020[];
+void fn_801368F4(s32 arg0) {
+    lbl_801FFDC4[arg0].flags0[lbl_801FFDF0] |= 0x40;
+}
+
 void fn_801369EC(s32 arg0, u8 arg1) {
     if (arg1 == 0) {
         lbl_801FFDC4[arg0].flags |= 0x80000000;
