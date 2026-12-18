@@ -378,6 +378,11 @@ void fn_80161BF8(s8 arg0, s32 arg1) {
     fn_80161C20(arg1);
 }
 
+void fn_80162414(s32 arg0, void *arg1) {
+    M2C_UNK fn_80162170(M2C_UNK, s32, u8, u8, void *);
+    fn_80162170(2, arg0, M2C_FIELD(arg1, u8 *, 2), M2C_FIELD(arg1, u8 *, 4), arg1);
+}
+
 void fn_80166184(s32 arg0) {
     extern s32 lbl_80200050;
     lbl_80200050 = arg0;
