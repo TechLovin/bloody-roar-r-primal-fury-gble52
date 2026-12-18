@@ -3413,15 +3413,15 @@ s32 fn_8001066C(s32 *arg0, s32 arg1) {
 }
 
 s32 *fn_80010700(s32 *arg0, s32 arg1) {
-    s32 *next;
+    u32 next;
     s32 *p;
     s32 i = 1;
     if (arg1 == 0 && !(*arg0 & 0x20000)) {
         return arg0;
     }
     p = (s32 *)arg0[6];
-    while ((u32)(next = (s32 *)p[0]) != 1) {
-        arg0 = next;
+    while ((next = p[0]) != 1) {
+        arg0 = (s32 *)next;
         if (arg1 < 0) {
             if (!(*arg0 & 0x20000)) {
                 return arg0;
@@ -7490,6 +7490,29 @@ void fn_8009EE24(s32 arg0) {
     fn_80154378(lbl_801ADE64, arg0);
 }
 
+extern s32 *fn_80007F88(s32, void *, s32);
+void fn_800A3B80(void) {
+    extern void fn_8009EB8C(void);
+    extern void fn_8009ED64(void);
+    extern void fn_800B1104(void);
+    extern void fn_8009ACAC(void);
+    extern void fn_800A3574(void);
+    extern void fn_80096D34(void);
+    s32 h;
+    s32 *p;
+    h = fn_801623A4(0x9000, 0x14, 0);
+    fn_80161F10(h, fn_8009EB8C, 0);
+    h = fn_801623A4(0x9000, 0x14, 0x80);
+    fn_80161F10(h, fn_80096D34, 0);
+    h = fn_801623A4(0x8000, 0x1E, 0x80);
+    fn_801628D4(h, fn_8009ED64, 0x14, 0xFF);
+    fn_80161F10(h, fn_800B1104, 0);
+    p = fn_80007F88(0xF, fn_8009ACAC, 0xA8);
+    *p = 0;
+    p = fn_80007F88(0xF, fn_800A3574, 0x38);
+    *p = 0;
+}
+
 extern void fn_800A51E4(s32);
 extern void fn_800AFCE0(void);
 extern void fn_800A5994(u8 *);
@@ -9535,10 +9558,11 @@ void fn_800B764C(u8 *obj) {
 s32 fn_800B7768(f32 *a, f32 *b, f32 f) {
     extern f32 lbl_802011F8;
     extern f32 lbl_80201200;
+    f32 z = lbl_802011F8;
     *a -= f;
-    if (*a <= lbl_802011F8) {
-        *b = lbl_802011F8;
-        *a = lbl_802011F8;
+    if (*a <= z) {
+        *b = z;
+        *a = z;
         return 1;
     }
     *b = lbl_80201200 / *a;
@@ -9547,19 +9571,25 @@ s32 fn_800B7768(f32 *a, f32 *b, f32 f) {
 
 void fn_800B77AC(f32 *a, f32 *b, f32 *c, f32 t) {
     f32 d[3];
-    int i;
-    for (i = 0; i < 3; i++) d[i] = b[i] - a[i];
-    for (i = 0; i < 3; i++) d[i] *= t;
-    for (i = 0; i < 3; i++) c[i] = a[i] + d[i];
+    d[0] = b[0] - a[0];
+    d[1] = b[1] - a[1];
+    d[2] = b[2] - a[2];
+    ((volatile f32*)d)[0];
+    d[0] *= t;
+    d[1] *= t;
+    d[2] *= t;
+    c[0] = a[0] + d[0];
+    c[1] = a[1] + d[1];
+    c[2] = a[2] + d[2];
 }
 
 extern f32 lbl_80201200;
 void fn_800B783C(f32 *a, f32 *b, f32 *c, f32 t) {
     f32 d[4];
     int i;
-    for (i = 0; i < 4; i++) d[i] = b[i] - a[i];
-    for (i = 0; i < 4; i++) d[i] *= t;
-    for (i = 0; i < 4; i++) c[i] = a[i] + d[i];
+    for (i = 0; i < 4; i++) { d[i] = b[i] - a[i]; }
+    for (i = 0; i < 4; i++) { d[i] *= t; }
+    for (i = 0; i < 4; i++) { c[i] = a[i] + d[i]; }
 }
 
 #pragma auto_inline on
