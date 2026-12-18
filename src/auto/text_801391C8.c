@@ -413,6 +413,22 @@ u32 *fn_8013A12C(u32 *arg0, u32 arg1) {
     return NULL;
 }
 
+s32 fn_8013A168(u32 arg0) {
+    extern M2C_UNK lbl_801FF048;
+    switch (arg0) {
+    case 0: return 0x40;
+    case 1: return 0x43;
+    case 2: return 0x46;
+    case 3: return 0x49;
+    case 4: return 0x4C;
+    case 5: return 0x4F;
+    case 6: return 0x52;
+    case 7: return 0x55;
+    }
+    fn_8016164C(&lbl_801FF048, 0x249, lbl_801A5580);
+    return 0;
+}
+
 void fn_8013C4A0(void **arg0) {
     void *temp_r4;
 
@@ -4510,10 +4526,14 @@ void fn_801706E8(void *arg0, s32 arg1) {
 void fn_801736F8(u8 *base, u8 *dst, s32 stride, u8 *st) {
     u32 **pp = (u32 **)(base + *(s32 *)st * 16 + 0x61DC);
     u32 *src = *pp;
-    *(u32 *)dst = src[0];
-    *(u32 *)(dst + stride) = src[1];
-    *(u32 *)(dst + stride * 2) = src[2];
-    *(u32 *)(dst + stride * 3) = src[3];
+    u32 a = src[0], b = src[1], c = src[2], d = src[3];
+    u8 *p = dst + stride;
+    *(u32 *)dst = a;
+    *(u32 *)p = b;
+    p += stride;
+    *(u32 *)p = c;
+    p += stride;
+    *(u32 *)p = d;
     *pp = src + 4;
     st[0x14] = st[0x10];
 }
@@ -4538,11 +4558,12 @@ void fn_801738C0(u8 *base, s32 idx, u8 *dst) {
     u16 w = *(u16 *)(e + 0x28);
     u16 h = *(u16 *)(e + 8);
     s32 step = w * 4;
+    s32 p4 = *(s32 *)(e + 4);
     s32 i;
     buf[0] = idx;
-    buf[1] = *(s32 *)(e + 4);
-    buf[2] = *(s32 *)(e + 4);
-    buf[3] = *(s32 *)(e + 4) + *(u16 *)(e + 0xC) * 2;
+    buf[1] = p4;
+    buf[2] = p4;
+    buf[3] = p4 + *(u16 *)(e + 0xC) * 2;
     fn_80173784(base, dst, w, buf, h);
     dst += step;
     buf[1] = *(s32 *)(e + 4);
@@ -4557,14 +4578,15 @@ void fn_801738C0(u8 *base, s32 idx, u8 *dst) {
 void fn_8017399C(u8 *s, u8 *d, s32 a, s32 b, s32 c) {
     s32 i;
     for (i = 0; i < 3; i++) {
+        s32 t = *(s32 *)(s + 4);
         *(s32 *)(d + 0) = 0;
         *(s32 *)(d + 4) = 0x7F;
         *(s32 *)(d + 0x10) = a;
         *(s32 *)(d + 0x1C) = b;
         *(s32 *)(d + 0x20) = c;
-        *(s32 *)(d + 8) = *(s32 *)(s + 4);
-        *(s32 *)(d + 0xC) = *(s32 *)(s + 4);
-        *(s16 *)(d + 0x24) = 8 >> s[0x30];
+        *(s32 *)(d + 8) = t;
+        *(s32 *)(d + 0xC) = t;
+        *(u16 *)(d + 0x24) = 8 >> s[0x30];
         *(s32 *)(d + 0x28) = (8 >> s[0x31]) * *(u16 *)(s + 0x28);
         *(s32 *)(d + 0x2C) = s[0x32];
         *(s32 *)(d + 0x30) = *(u16 *)(s + 0xC) * s[0x33];
