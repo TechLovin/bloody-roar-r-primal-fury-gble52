@@ -2,6 +2,23 @@
 #include "common.h"
 
 typedef struct { f32 x, y, z; } LV3;
+typedef struct Slot4A618 {
+    u32 flags;
+    s16 s4;
+    s16 s6;
+    f32 f8;
+    f32 fC;
+    f32 f10;
+    f32 f14;
+    f32 f18;
+    u8 pad1C[0x34 - 0x1C];
+    s32 handle;
+    u32 arg;
+} Slot4A618;
+typedef struct Obj4A618 {
+    u8 pad[0x58];
+    Slot4A618 slots[1];
+} Obj4A618;
 extern f32 lbl_802002D4;
 extern s32 fn_80017E34(void *, s32, s32 *);
 typedef struct LstHead { s32 pad0; s32 pad4; struct LstNode *list; struct LstEnt *res; s32 cnt; } LstHead;
@@ -6601,13 +6618,8 @@ void fn_8003FE3C(s32 arg0) {
     extern u8 lbl_801ABBE8[];
     u8 *b = lbl_801ABBE8;
     s32 *g = (s32 *)(b + 0x410);
-    g[0] = 3;
-    if (arg0 < 0) {
-        g[3] = fn_8003EAFC(3, 0);
-        if (g[3] < 0) {
-            g[3] = 0x707;
-        }
-    } else {
+    *g = 3;
+    if (arg0 >= 0) {
         s32 i;
         s32 idx = g[1];
         u8 *p;
@@ -6627,6 +6639,11 @@ void fn_8003FE3C(s32 arg0) {
         }
         g[3] = fn_8003EAFC(idx, 0) + 1;
         ((s32 *)g[12])[4]--;
+        if (g[3] < 0) {
+            g[3] = 0x707;
+        }
+    } else {
+        g[3] = fn_8003EAFC(3, 0);
         if (g[3] < 0) {
             g[3] = 0x707;
         }
@@ -12869,16 +12886,17 @@ void fn_800C8E44(s32 arg0) {
 void fn_800C8F24(char *arg0) {
     extern char lbl_801A8760[];
     extern s32 lbl_801FF820;
-    char *n;
-    for (n = *(char **)(arg0 + 0xC); *(char **)n != (char *)1; n = *(char **)(n + 8)) {
-        char *e = *(char **)n;
-        char *a = *(char **)(e + 8);
+    char *n = *(char **)(arg0 + 0xC);
+    char *e;
+    while ((e = *(char **)n) != (char *)1) {
         char *b = *(char **)(e + 0xC);
+        char *a = *(char **)(e + 8);
         *(char **)(a + 8) = b;
         *(char **)(b + 4) = a;
         if (*(void **)(e + 0x40) != NULL) {
             (*(void (**)(s32))(e + 0x40))(*(s32 *)(e + 0x38));
         }
+        n = *(char **)(n + 8);
     }
     fn_800077F8(lbl_801A8760, lbl_801FF820);
     fn_800077F8(lbl_801A8760, (s32)arg0);
