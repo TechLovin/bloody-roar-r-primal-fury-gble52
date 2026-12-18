@@ -595,8 +595,8 @@ s32 fn_800F1AE0(Buf800F *arg0, u8 *arg1, s32 arg2) {
     return ret;
 }
 
-void fn_800F1BC4(struct Buf800F2 *a, void *b) {
-    fn_800F1914(a, b, 1);
+s32 fn_800F1BC4(struct Buf800F2 *a, void *b) {
+    return fn_800F1914(a, b, 1);
 }
 
 #pragma peephole off
@@ -1765,7 +1765,7 @@ s32 EXIDma(s32 chan, u32 addr, s32 len, s32 type, u32 cb) {
     extern void fn_800FE844(s32, s32, s32, s32);
     volatile u32 *ecb = (volatile u32 *)(Ecb_801D0840 + chan * 0x40);
     s32 en = OSDisableInterrupts();
-    volatile u32 *exiRegs;
+    u32 base;
     if ((ecb[3] & 3) || !(ecb[3] & 4)) {
         OSRestoreInterrupts(en);
         return 0;
@@ -1776,10 +1776,10 @@ s32 EXIDma(s32 chan, u32 addr, s32 len, s32 type, u32 cb) {
         __OSUnmaskInterrupts(0x200000U >> (chan * 3));
     }
     ecb[3] |= 1;
-    exiRegs = (volatile u32 *)0xCC006800;
-    exiRegs[chan * 5 + 1] = addr & 0x03FFFFE0;
-    exiRegs[chan * 5 + 2] = len;
-    exiRegs[chan * 5 + 3] = (type << 2) | 3;
+    base = 0xCC006800 + chan * 0x14;
+    ((volatile u32 *)base)[1] = addr & 0x03FFFFE0;
+    ((volatile u32 *)base)[2] = len;
+    ((volatile u32 *)base)[3] = (type << 2) | 3;
     OSRestoreInterrupts(en);
     return 1;
 }
