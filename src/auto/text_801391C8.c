@@ -1,6 +1,10 @@
 /* Functions from 0x801391C8 to 0x8017882C, found by decomp-toolkit. */
 #include "common.h"
 
+typedef struct E146 { u32 id; u32 pad; } E146;
+typedef struct R146 { u16 pad0[3]; u16 cnt; } R146;
+typedef struct N146 { struct N146 *next; R146 *res; } N146;
+typedef struct O146 { struct O146 *next; N146 *list; } O146;
 typedef struct { s32 w[4]; } Q4_80144F78;
 typedef struct { s32 w[2]; } Q2_80144F40;
 typedef struct Obj80139708 {
