@@ -366,6 +366,15 @@ void fn_8016618C(void *arg0, s32 arg1) {
     M2C_FIELD(arg0, s32 *, 0x58) = arg1;
 }
 
+u16 fn_80169FBC(void) {
+    extern u16 lbl_801FF428;
+    lbl_801FF428 += 1;
+    if ((u16) lbl_801FF428 < 0x100U) {
+        lbl_801FF428 = 0x100;
+    }
+    return lbl_801FF428;
+}
+
 void fn_8016FE24(void) {
     extern s32 lbl_802000D0;
     lbl_802000D0 = -1;
