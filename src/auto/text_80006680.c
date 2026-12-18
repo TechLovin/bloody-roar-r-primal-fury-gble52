@@ -365,8 +365,9 @@ s32 fn_800143EC(Obj14 *arg0, s32 arg1) {
 
 s32 fn_80014478(Obj14 *arg0, s32 arg1, f32 farg0) {
     s32 i;
-    arg0->unkC = lbl_802002A4;
-    arg0->unk18 = lbl_802002A4;
+    f32 z = lbl_802002A4;
+    arg0->unkC = z;
+    arg0->unk18 = z;
     if (arg0->flags & 0x200) {
         arg0->flags &= ~0x200;
         arg0->flags ^= 4;
