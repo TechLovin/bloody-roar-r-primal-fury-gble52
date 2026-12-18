@@ -5097,6 +5097,15 @@ void fn_800B1C48(s32 arg0) {
     }
 }
 
+s32 fn_800B1C64(u16 arg0) {
+    extern u8 *lbl_801FF76C;
+    u8 *p = lbl_801FF76C;
+    if (p != NULL) {
+        return *(u16 *)(p + 6) & arg0;
+    }
+    return 0;
+}
+
 u8 fn_800B1C88(void) {
     extern u8 *lbl_801FF76C;
     u8 *p = lbl_801FF76C;
@@ -5233,38 +5242,38 @@ void fn_800B71F8(void *arg0, s32 arg1, s32 arg2) {
 
 #pragma inline_depth(0)
 #pragma auto_inline off
-void fn_800B7340(char *arg0, s32 arg1) {
+void fn_800B7340(char *p, s32 n) {
     extern f32 lbl_802011F8;
+    s32 i;
     f32 z = lbl_802011F8;
-    s32 i = 0;
-    for (; i < arg1; i++) {
-        *(s32 *)(arg0 + 0x0) = 0;
-        *(s32 *)(arg0 + 0x4) = 0;
-        *(s32 *)(arg0 + 0x8) = 0;
-        *(s32 *)(arg0 + 0xC) = 0;
-        *(s32 *)(arg0 + 0x10) = 0;
-        fn_800B0868((f32 *)(arg0 + 0x14));
-        fn_800B0850((f32 *)(arg0 + 0x24));
-        fn_800B0850((f32 *)(arg0 + 0x34));
-        fn_800B083C((f32 *)(arg0 + 0x44));
-        *(s32 *)(arg0 + 0x50) = 0;
-        *(f32 *)(arg0 + 0x54) = z;
-        *(s16 *)(arg0 + 0x5A) = 0;
-        *(s16 *)(arg0 + 0x58) = 0;
-        *(s16 *)(arg0 + 0x5C) = 0;
-        *(s16 *)(arg0 + 0x5E) = 0;
-        *(s16 *)(arg0 + 0x60) = 0;
-        *(s16 *)(arg0 + 0x62) = -1;
-        *(s16 *)(arg0 + 0x64) = -1;
-        *(s16 *)(arg0 + 0x66) = -1;
-        *(s16 *)(arg0 + 0x68) = -1;
-        *(s16 *)(arg0 + 0x6A) = -1;
-        *(f32 *)(arg0 + 0x6C) = z;
-        *(f32 *)(arg0 + 0x70) = z;
-        *(f32 *)(arg0 + 0x74) = z;
-        *(f32 *)(arg0 + 0x78) = z;
-        *(s32 *)(arg0 + 0x7C) = 0;
-        arg0 += 0x80;
+    for (i = 0; i < n; i++) {
+        *(s32 *)(p + 0x0) = 0;
+        *(s32 *)(p + 0x4) = 0;
+        *(s32 *)(p + 0x8) = 0;
+        *(s32 *)(p + 0xC) = 0;
+        *(s32 *)(p + 0x10) = 0;
+        fn_800B0868((f32 *)(p + 0x14));
+        fn_800B0850((f32 *)(p + 0x24));
+        fn_800B0850((f32 *)(p + 0x34));
+        fn_800B083C((f32 *)(p + 0x44));
+        *(s32 *)(p + 0x50) = 0;
+        *(f32 *)(p + 0x54) = z;
+        *(s16 *)(p + 0x5A) = 0;
+        *(s16 *)(p + 0x58) = 0;
+        *(s16 *)(p + 0x5C) = 0;
+        *(s16 *)(p + 0x5E) = 0;
+        *(s16 *)(p + 0x60) = 0;
+        *(s16 *)(p + 0x62) = -1;
+        *(s16 *)(p + 0x64) = -1;
+        *(s16 *)(p + 0x66) = -1;
+        *(s16 *)(p + 0x68) = -1;
+        *(s16 *)(p + 0x6A) = -1;
+        *(f32 *)(p + 0x6C) = z;
+        *(f32 *)(p + 0x70) = z;
+        *(f32 *)(p + 0x74) = z;
+        *(f32 *)(p + 0x78) = z;
+        *(s32 *)(p + 0x7C) = 0;
+        p += 0x80;
     }
 }
 #pragma auto_inline on
