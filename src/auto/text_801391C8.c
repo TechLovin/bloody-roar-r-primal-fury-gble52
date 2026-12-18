@@ -12,6 +12,7 @@ extern void fn_80151BBC();
 void fn_80140C74(s32);
 void fn_8014C688(void *);
 s32 fn_8014EC20(s32, s32, s32);
+void fn_8014EEB0(void);
 typedef struct Obj58 { void **vt; struct Obj58 *next; u8 pad[0xC]; u32 flags; struct Obj58 *child; } Obj58;
 
 extern u16 lbl_8020005A;
