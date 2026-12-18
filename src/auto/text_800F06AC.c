@@ -252,6 +252,12 @@ void fn_80113FC0(void) {
     lbl_801FFC18 |= 0x2000;
 }
 
+void fn_80113FDC(void) {
+    extern u16 lbl_801FFC18;
+    lbl_801FFC18 &= 0xFFFF0FFF;
+    lbl_801FFC18 |= 0x2000;
+}
+
 u8 fn_801146EC(void) {
     extern u8 lbl_801FFC08;
     return lbl_801FFC08;
