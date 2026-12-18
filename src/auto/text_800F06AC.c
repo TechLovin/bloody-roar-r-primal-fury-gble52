@@ -361,6 +361,14 @@ s32 TRKInitializeMessageBuffers(void) {
     return 0;
 }
 
+void *fn_800F176C(s32 arg0) {
+    void *r = NULL;
+    if (arg0 >= 0 && arg0 < 3) {
+        r = lbl_801CDE28 + arg0 * 0x890;
+    }
+    return r;
+}
+
 void fn_80003268(void *, int, int);
 void fn_800F1800(void *arg0, u8 arg1) {
     *(s32 *)((char *)arg0 + 8) = 0;
@@ -819,6 +827,7 @@ u32 fn_800F4B40(void) {
     return gTRKCPUState[0x80 / 4];
 }
 
+#pragma peephole off
 int fn_800F4B50(void) {
     u8 spC[8];
     u8 sp8;
@@ -843,7 +852,7 @@ int fn_800F4B50(void) {
     gTRKCPUState[0x80 / 4] += 4;
     return r29;
 }
-
+#pragma peephole reset
 int fn_800F4B50_tmp(void) {
     u8 sp8;
     u8 spC[4];
@@ -885,11 +894,12 @@ void fn_800F4C8C(s32 arg0) {
     *(s32 *)((char *)gTRKState + 0x98) = arg0;
 }
 
+#pragma scheduling off
 int fn_800F4C9C() {
     fn_800F4C8C(1);
     return 0;
 }
-
+#pragma scheduling reset
 extern TRKInsn5 lbl_8017B040;
 int fn_800F4F6C();
 void fn_800F4CC4(s32 arg0, u32 arg1, s32 arg2) {
