@@ -1228,6 +1228,45 @@ void fn_800C9AA4(void) {
     fn_800C9D50();
 }
 
+void fn_800C9C24(void) {
+    s32 fn_80007DC4(M2C_UNK, M2C_UNK);
+    s32 fn_80008040(M2C_UNK, M2C_UNK);
+    extern s32 lbl_801FF834;
+    extern s32 lbl_801FF838;
+    extern s32 lbl_801FF83C;
+    extern s32 lbl_801FF840;
+    extern s32 lbl_801FF844;
+    extern s32 lbl_801FF848;
+    extern s32 lbl_801FF84C;
+    extern s32 lbl_801FF850;
+    extern s32 lbl_801FF854;
+    extern s32 lbl_801FF858;
+    extern s32 lbl_801FF85C;
+    extern s32 lbl_801FF860;
+    extern s32 lbl_801FF864;
+    extern s32 lbl_801FF868;
+    extern s32 lbl_801FF86C;
+    extern s32 lbl_801FF870;
+    extern s32 lbl_801FF874;
+    lbl_801FF874 = fn_80008040(0x3C, 0x70);
+    lbl_801FF870 = fn_80008040(0x18, 0x78);
+    lbl_801FF86C = fn_80008040(0x10, 0x38);
+    lbl_801FF868 = fn_80008040(0x10, 0x11C);
+    lbl_801FF864 = fn_80008040(0x10, 0x48);
+    lbl_801FF860 = fn_80008040(0x18, 0x58);
+    lbl_801FF85C = fn_80008040(0x18, 0x70);
+    lbl_801FF858 = fn_80008040(0x28, 0x90);
+    lbl_801FF854 = fn_80007DC4(0x320, 0x18);
+    lbl_801FF850 = fn_80007DC4(0x12C, 0x70);
+    lbl_801FF84C = fn_80007DC4(0x78, 0x44);
+    lbl_801FF848 = fn_80007DC4(0x8C, 0x70);
+    lbl_801FF844 = fn_80007DC4(0x8C, 0x10);
+    lbl_801FF840 = fn_80007DC4(0x78, 0xA4);
+    lbl_801FF83C = fn_80007DC4(0x190, 0x48);
+    lbl_801FF838 = fn_80007DC4(4, 0x14);
+    lbl_801FF834 = fn_80007DC4(0x20, 0x40);
+}
+
 void fn_800C9E48(void) {
 
 }
