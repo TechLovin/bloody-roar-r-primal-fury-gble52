@@ -25,3 +25,7 @@ void EXI2_Unreserve(void) {
 
 }
 
+void DBClose(void) {
+
+}
+
