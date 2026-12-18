@@ -190,6 +190,10 @@ void fn_8010B51C(void) {
 
 }
 
+s32 fn_8010B7B0(void) {
+    return ((u16) *(u16 *)0xCC005000 >> 0xFU) & 1;
+}
+
 void fn_8010C1F8(void) {
 
 }
