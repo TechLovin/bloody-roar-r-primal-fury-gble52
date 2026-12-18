@@ -188,6 +188,13 @@ s32 fn_80145108(void) {
     return lbl_801FFF04;
 }
 
+s32 fn_80145A24(void *arg0) {
+    if (arg0 == NULL) {
+        return 0;
+    }
+    return M2C_FIELD(arg0, u8 *, 0x10) & 0xF;
+}
+
 s32 fn_8014C104(void *arg0) {
     if (arg0 != NULL) {
         return M2C_FIELD(arg0, s32 *, 0x14);
