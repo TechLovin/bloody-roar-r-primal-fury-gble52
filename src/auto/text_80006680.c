@@ -4011,8 +4011,7 @@ void fn_800A6064(u8 arg0, u8 arg1, u8 arg2) {
 void fn_800A608C(u8 arg0) {
     extern void *lbl_801FF704;
     if (lbl_801FF704 != NULL) {
-        u32 *p = (u32 *)((u8 *)lbl_801FF704 + 0x14);
-        *p = (*p & ~0xFF) | arg0;
+        *(u32 *)((u8 *)lbl_801FF704 + 0x14) = (*(u32 *)((u8 *)lbl_801FF704 + 0x14) & ~0xFF) | arg0;
     }
 }
 
@@ -4258,6 +4257,14 @@ void fn_800B1ACC(s16 arg0) {
     extern void *lbl_801FF76C;
     if ((void *) lbl_801FF76C != NULL) {
         M2C_FIELD(lbl_801FF76C, s16 *, 0xE) = arg0;
+    }
+}
+
+void fn_800B1C04(s8 arg0) {
+    extern u8 *lbl_801FF76C;
+    u8 *p = lbl_801FF76C;
+    if (p != NULL) {
+        *(s8 *)(p + 0xB) = arg0;
     }
 }
 
