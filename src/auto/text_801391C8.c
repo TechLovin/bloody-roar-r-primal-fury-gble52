@@ -11,6 +11,10 @@ extern void fn_80151BBC();
 
 typedef struct { s32 a; s32 b; } Pair8;
 
+typedef struct Nd161 Nd161;
+typedef struct Ty161 { u8 pad0[2]; u8 idx; u8 pad3[0x15]; Nd161 *head; } Ty161;
+struct Nd161 { Nd161 *next0; Nd161 *next; Nd161 *prev; u8 lvl; u8 pad2[3]; Ty161 *type; };
+
 typedef struct N801546C0 {
     struct N801546C0 *next;
     int unk4;
@@ -1071,6 +1075,32 @@ s32 fn_8013DB98(u32 arg0) {
     }
     fn_801615F4(&lbl_801FF088, 0x31A, &lbl_801FF090);
     return 0;
+}
+
+void fn_8013DC68(void) {
+    extern s32 lbl_801A5AF0[];
+    extern void fn_8011C858(s32, Pair8 *);
+    Pair8 tmp;
+    Ent12 *p = (Ent12 *)lbl_801A5AF0;
+    u32 i = 0;
+    do {
+        if (p->flag != 0) {
+            s32 r;
+            switch (i) {
+            case 0: r = 1; break;
+            case 1: r = 2; break;
+            case 2: r = 3; break;
+            case 3: r = 0; break;
+            default: r = 1; break;
+            }
+            tmp.a = p->a;
+            tmp.b = p->b;
+            fn_8011C858(r, &tmp);
+            p->flag = 0;
+        }
+        i++;
+        p++;
+    } while (i < 4);
 }
 
 void fn_8013DF30(void) {
