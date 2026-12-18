@@ -2661,6 +2661,14 @@ void fn_80021F70(s32 *a, s32 b) {
 void fn_80022048(s32 *a, s32 b) {
     u16 *p = (u16 *)(lbl_801AA6A0 + 0x54c + *(s16 *)((u8 *)a + 0xA) * 0x32);
     switch (lbl_801AAFF8.f10) {
+    case 0:
+    case 1:
+    case 4:
+    case 7:
+    case 8:
+    case 9:
+    case 13:
+        break;
     case 2:
     case 3:
     case 5:
@@ -3928,6 +3936,13 @@ void fn_800A5FAC(s16 a) {
     extern Unk800A5 *lbl_801FF704;
     if (lbl_801FF704 != NULL) {
         lbl_801FF704->flags = a;
+    }
+}
+
+void fn_800A5FC0(s32 a) {
+    extern Unk800A5 *lbl_801FF704;
+    if (lbl_801FF704 != NULL) {
+        lbl_801FF704->flags &= a;
     }
 }
 
