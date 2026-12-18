@@ -2762,7 +2762,9 @@ void fn_800FB9AC(void) {
     extern s32 fn_800FBA0C(void *, s32, s32);
     char *sram = Scb_801CFE00;
     s32 *flush = (s32 *)(sram + 0x40);
-    *(s32 *)(sram + 0x4C) = fn_800FBA0C(sram + *flush, *flush, 0x40 - *flush);
+    s32 r;
+    r = fn_800FBA0C(sram + *flush, *flush, 0x40 - *flush);
+    *(s32 *)(sram + 0x4C) = r;
     if (*(s32 *)(sram + 0x4C) != 0) {
         *flush = 0x40;
     }
@@ -3987,11 +3989,14 @@ void fn_80104034(void) {
     extern s32 lbl_801D0C48[];
     extern void fn_80104128(s32, s32, s32, s32);
     extern s32 fn_80104550(u32, s32);
-    s32 *p = lbl_801D0C48 + lbl_801FFAA4 * 5;
-    if (p[0] == 1) {
+    s32 off = lbl_801FFAA4 * 0x14;
+    s32 type = *(s32 *)((u8 *)lbl_801D0C48 + off);
+    if (type == 1) {
+        s32 *p = (s32 *)((u8 *)lbl_801D0C48 + off);
         lbl_801FFAA4 += 1;
         fn_80104128(p[1], p[2], p[3], p[4]);
-    } else if (p[0] == 2) {
+    } else if (type == 2) {
+        s32 *p = (s32 *)((u8 *)lbl_801D0C48 + off);
         lbl_801FFAA4 += 1;
         fn_80104550(p[3], p[4]);
     }
@@ -5723,8 +5728,7 @@ void fn_8010A55C(s32 arg0, void *arg1) {
     OSClearContext(&sp.c);
     OSSetCurrentContext(arg1);
 }
-
-#pragma scheduling reset
+#pragma dont_inline on
 extern s32 lbl_801FFB88;
 extern s32 lbl_801FFB98;
 extern s32 lbl_801FFB9C;
@@ -6263,8 +6267,8 @@ void fn_801139C8(u8 *arg0) {
 }
 
 void fn_80113A80(s32 arg0, s8 *arg1) {
-    u8 lim;
     u8 buf[16];
+    u8 lim;
     u8 *p;
     u8 i;
     s8 best;
@@ -6274,7 +6278,7 @@ void fn_80113A80(s32 arg0, s8 *arg1) {
     best = 0;
     lim = (arg0 == 0) ? 0x10 : 0;
     p = buf;
-    for (i = 0; i <= 0x10; i++, p++) {
+    for (i = 0; i <= 0x10; p++, i++) {
         if (*p != 0 || i == 0x10) {
             if (run != 0) {
                 if (arg0 == 0) {
@@ -6376,6 +6380,7 @@ u8 fn_801146EC(void) {
 s32 fn_801146F4(s32 arg0, u32 arg1) {
     extern s32 lbl_801FFC0C;
     extern s32 fn_801137A0(void *);
+    u8 buf[16];
     if (lbl_801FFC0C == 0) {
         lbl_801FFC08 = 1;
     } else if (arg0 <= 0 || arg0 >= 0x10) {
@@ -7230,8 +7235,8 @@ void fn_80119744(void) {
     u32 i;
     u32 n;
     u16 w;
+    n = *(u16 *)((u8 *)gx + 4) * *(u16 *)((u8 *)gx + 6);
     w = *(u16 *)((u8 *)gx + 4);
-    n = w * *(u16 *)((u8 *)gx + 6);
     GXWGFifo.u8 = 0x98;
     GXWGFifo.u16 = w;
     for (i = 0; i < n; i += 4) {
