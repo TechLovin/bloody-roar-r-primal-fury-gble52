@@ -725,6 +725,10 @@ int fn_800086DC(int arg0, int arg1) {
     return lbl_801A8958.e;
 }
 
+void fn_80008828(s32 arg0) {
+    lbl_801A8958.l = (f32) arg0;
+}
+
 void fn_800088F4(u8 a, u8 b, u8 c, u8 d) {
     lbl_801A8958.n = a;
     lbl_801A8958.o = b;
