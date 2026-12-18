@@ -3739,18 +3739,18 @@ void fn_80102BF8(s32 arg0) {
 }
 
 s32 fn_80102C74(void) {
-    extern u8 *lbl_801FFA48;
-    volatile u16 *r = (volatile u16 *)0xCC002000;
-    u32 a, b, x;
+    volatile u16 *p = (volatile u16 *)0xCC00202C;
     u8 *st;
-    b = r[0x2C / 2] & 0x7FF;
+    u32 v, h, h2, x;
+    h = p[0] & 0x7FF;
     do {
-        a = b;
-        b = r[0x2C / 2] & 0x7FF;
-    } while (a != b);
-    x = r[0x2E / 2] & 0x7FF;
+        h2 = h;
+        h = p[0] & 0x7FF;
+        x = p[1] & 0x7FF;
+    } while (h2 != h);
     st = lbl_801FFA48;
-    if ((b - 1) * 2 + (x - 1) / *(u16 *)(st + 0x1A) < *(u16 *)(st + 0x18)) return 1;
+    v = (h - 1) * 2 + (x - 1) / *(u16 *)(st + 0x1A);
+    if (v < *(u16 *)(st + 0x18)) return 1;
     return 0;
 }
 
@@ -6074,6 +6074,7 @@ s32 fn_8010EE20(void *arg0) {
 extern void fn_8010F084(void *, s32, void *, void *);
 extern void fn_800F7D94(void *, s32);
 extern s32 fn_8010CF58(s32, s32, void *);
+extern s32 fn_8010E9B8(s32, s32, s32, s32, void *);
 void fn_8010EE28(s32 arg0, s32 arg1) {
     char *p = lbl_801D0ED8 + arg0 * 0x110;
     void (*cb)(s32, s32);
