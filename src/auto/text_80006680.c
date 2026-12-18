@@ -4172,6 +4172,16 @@ s32 fn_80014540(s32 *arg0) {
     return 0;
 }
 
+s32 fn_80014570(Obj14 *arg0, Obj14 *arg1, s32 arg2) {
+    s32 i;
+    for (i = 0; i < arg1->unk38; i++) {
+        if (fn_80014E2C(arg0, arg1->unk34[i], arg2) != 0) {
+            return i;
+        }
+    }
+    return -1;
+}
+
 void fn_800160D0(void) {
 
 }
@@ -12428,6 +12438,26 @@ void fn_800DFE70(char *arg0) {
 void fn_800E0ED0(char *arg0) {
     fn_800077F8(lbl_801A8760, *(s32 *)(arg0 + 0x28));
     fn_800085D0(arg0);
+}
+
+void *fn_800E2374(char *arg0, s16 arg1, s16 arg2, s16 arg3) {
+    char *r = (char *)fn_80007F88(0x10, fn_800E2434, 0x64);
+    if (r == NULL) {
+        return NULL;
+    }
+    memset(r, 0, 0x64);
+    *(s32 *)(r + 4) = 0;
+    *(char **)(r + 8) = arg0;
+    if (arg0 != NULL) {
+        *(s32 *)(r + 0xC) = *(s32 *)(arg0 + 0x14) + 1;
+    }
+    *(s32 *)(r + 0x10) = *(s32 *)(arg0 + 0x108);
+    *(s32 *)(r + 0x48) = 8;
+    *(s16 *)(r + 0x50) = arg1;
+    *(s16 *)(r + 0x52) = arg2;
+    *(s16 *)(r + 0x54) = arg3;
+    *(s16 *)(r + 0x58) = -1;
+    return r;
 }
 
 void fn_800E2A00(void *arg0) {
