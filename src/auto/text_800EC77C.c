@@ -576,7 +576,7 @@ void fn_800F00D8(f32 x) {
     fn_800F0114(x * fn_800F0134(1.0f - x * x));
 }
 
-void fn_800F0114(f32 x) {
+FN_RET fn_800F0114(f32 x) {
     M2C_UNK fn_800EFEE4();
     fn_800EFEE4();
 }
