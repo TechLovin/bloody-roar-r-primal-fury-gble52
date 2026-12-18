@@ -3,6 +3,7 @@
 
 extern u8 lbl_8017B838[];
 extern u8 lbl_801A8990[];
+typedef struct Blk32 { s32 w[8]; } Blk32;
 void fn_80151974(s32, void *, s32, void *);
 void fn_80151E08(s32);
 void fn_80009920(u8 *arg0);
@@ -759,6 +760,39 @@ s32 arg1;
         }
     }
     return ret;
+}
+
+void fn_80007A84(void *arg0) {
+    AllocNode *head = (AllocNode *)((char *)arg0 + 4);
+    AllocNode *n = head;
+    u32 max1, max2;
+    do {
+        switch (n->unkC) {
+        case 0:
+            break;
+        case 1:
+            break;
+        }
+        n = n->next;
+    } while (n != head);
+    n = head;
+    max1 = 0;
+    do {
+        if (n->unkC == 0) {
+            u32 s = n->unk8 - 0x40;
+            if (max1 < s) max1 = s;
+        }
+        n = n->next;
+    } while (n != head);
+    n = head;
+    max2 = 0;
+    do {
+        if (n->unkC == 0) {
+            u32 s = n->unk8 - 0x40;
+            if (max2 < s) max2 = s;
+        }
+        n = n->next;
+    } while (n != head);
 }
 
 void fn_80007B18(void *arg0) {
