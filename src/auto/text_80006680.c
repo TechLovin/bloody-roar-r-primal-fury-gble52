@@ -5794,6 +5794,30 @@ void fn_80036B00(char *arg0) {
     }
 }
 
+void fn_80036B58(char *arg0) {
+    s32 v;
+    s32 add;
+    s32 f;
+    if (*(s32 *)(arg0 + 0x240) < 0) return;
+    if (*(s32 *)(arg0 + 0x128) & 0x810000) return;
+    f = *(s32 *)arg0;
+    if (!(f & 1)) return;
+    if (f & 8) return;
+    v = *(s32 *)(arg0 + 0x260);
+    if (v == 0x3BFF) return;
+    if (v < 0) v = 0x3BFF; else v = 0x3BFF - v;
+    add = (v * 0x32) / 15359 + 0x1E;
+    *(s32 *)(arg0 + 0x240) += add;
+    *(s32 *)(arg0 + 0x244) += (add * 0x3C) / 100;
+    if (*(s32 *)(arg0 + 0x244) > *(s32 *)(arg0 + 0x250)) {
+        *(s32 *)(arg0 + 0x244) = *(s32 *)(arg0 + 0x250);
+    }
+    if (*(s32 *)(arg0 + 0x240) > *(s32 *)(arg0 + 0x250)) {
+        *(s32 *)(arg0 + 0x240) = *(s32 *)(arg0 + 0x250);
+    }
+    *(s32 *)(arg0 + 0x260) = 0x3BFF;
+}
+
 void fn_80038488(void) {
     lbl_801AA188[0x2B] = 1;
     lbl_801AA188[0x2C] = 1;
