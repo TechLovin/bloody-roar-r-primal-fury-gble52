@@ -1048,6 +1048,20 @@ void fn_8013D7D8(S_8013D7D8 *a) {
     fn_8011C9AC(a->f8, a->f70);
 }
 
+void fn_8013DF30(void) {
+    extern u8 lbl_801A5B20[];
+    extern u8 lbl_801A5CC0[];
+    extern s32 lbl_801FFEA8;
+    extern s32 lbl_801FFEAC[2];
+    extern s32 lbl_801FFEB4[2];
+    memcpy(lbl_801A5B20, lbl_801A5CC0, 0xC0);
+    lbl_801FFEAC[0] = 1;
+    lbl_801FFEAC[1] = 1;
+    lbl_801FFEB4[0] = 1;
+    lbl_801FFEB4[1] = 1;
+    lbl_801FFEA8 = -1;
+}
+
 void fn_8013DF88(void) {
     extern s32 lbl_801FFEA0;
     lbl_801FFEA0 = 0;
@@ -3052,11 +3066,14 @@ void fn_8014EDE8(void) {
     u8 *base = (u8 *)fn_80145108() + 0x54;
     u8 *p;
     u8 *q;
+    u8 *a;
     for (p = *(u8 **)&lbl_801FFF50; p != 0; p = *(u8 **)(p + 0x3C)) {
-        (*(void (**)(void *, u8 *, u8 *, s32, s32))(**(u8 ***)(p + 0x34) + 0x48))(*(void **)(p + 0x34), *(u8 **)(p + 0x30) ? *(u8 **)(p + 0x30) : base, p, 4, *(s32 *)(p + 0x38));
+        a = *(u8 **)(p + 0x30) ? *(u8 **)(p + 0x30) : base;
+        (*(void (**)(void *, u8 *, u8 *, s32, s32))(**(u8 ***)(p + 0x34) + 0x48))(*(void **)(p + 0x34), a, p, 4, *(s32 *)(p + 0x38));
     }
     for (q = *(u8 **)&lbl_801FFF58; q != 0; q = *(u8 **)(q + 0x40)) {
-        (*(void (**)(void *, u8 *, u8 *, s32, s32))(**(u8 ***)(q + 0x34) + 0x48))(*(void **)(q + 0x34), *(u8 **)(q + 0x30) ? *(u8 **)(q + 0x30) : base, q, 2, *(s32 *)(q + 0x38));
+        a = *(u8 **)(q + 0x30) ? *(u8 **)(q + 0x30) : base;
+        (*(void (**)(void *, u8 *, u8 *, s32, s32))(**(u8 ***)(q + 0x34) + 0x48))(*(void **)(q + 0x34), a, q, 2, *(s32 *)(q + 0x38));
     }
     fn_8014EEB0();
 }
