@@ -3391,9 +3391,9 @@ void fn_80022EEC(void) {
 
 }
 
-s32 fn_80022EF0(void *arg0) {
-    *(s32 *)((u8 *)arg0 + 0x10) = *(s32 *)((u8 *)arg0 + 0x10) * 0x41C64E6D + 0x3039;
-    return (*(s32 *)((u8 *)arg0 + 0x10) / 65536) & 0x7FFF;
+s32 fn_80022EF0(LcgObj *arg0) {
+    arg0->seed = arg0->seed * 0x41C64E6D + 0x3039;
+    return (arg0->seed / 65536) & 0x7FFF;
 }
 
 s32 fn_80022F1C(void *arg0, s32 arg1, s32 arg2) {
@@ -4491,10 +4491,9 @@ void fn_8005C244(s32 arg0) {
 }
 
 s32 fn_8005C2F4(u8 *arg0, s32 arg1) {
-    u8 *q;
+    s32 *q;
     lbl_801AAFF8.pad0[0] = 1;
     lbl_801AAFF8.f10 = 1;
-    lbl_801AAFF8.pad0[0] = 1;
     ((s32 *)&lbl_801AAFF8)[5] = 2;
     if (lbl_801FE584 >= 0) {
         *(s32 *)(arg0 + 0x9C) = lbl_801FE584;
@@ -4506,31 +4505,31 @@ s32 fn_8005C2F4(u8 *arg0, s32 arg1) {
     *(s32 *)(arg0 + 0xA0) = 0;
     *(s32 *)(arg0 + 0xA4) = 0;
     *(s32 *)(arg0 + 0xA8) = 0;
-    q = arg0 + 0xAC;
-    *(s32 *)(q + 0x130) = 0;
-    *(s32 *)(q + 0x13C) = 0;
-    *(s32 *)(q + 0x134) = 0;
-    *(s32 *)(q + 0x138) = 0;
-    *(s32 *)(q + 0x140) = 0;
-    *(s32 *)(q + 0x144) = 0;
+    q = (s32 *)(arg0 + 0xAC);
+    q[0x4C] = 0;
+    q[0x4F] = 0;
+    q[0x4D] = 0;
+    q[0x4E] = 0;
+    q[0x50] = 0;
+    q[0x51] = 0;
     if (*(u32 *)(lbl_801A8D78 + 0x1370) & 0x20) {
         fn_8008F5E8(0x203, 0xA, 0, 0);
         fn_8008F5E8(0x200, 0xA, 0, 0);
         fn_80067ED0(arg0, arg1);
     } else {
-        ((s32 (*)(void *, s32))fn_80067514)(arg0, arg1);
+        fn_80067514(arg0, arg1);
     }
     return 0;
 }
 
-s32 fn_8005C3EC(u8 *arg0) {
+s32 fn_8005C3EC(u8 *arg0, s32 arg1) {
     s32 v = *(s32 *)(arg0 + 0xA0);
     if (v != 0) {
         if ((lbl_801A8C34[10] & 0x1000) && v < 0x73) {
             fn_80067554(arg0);
             return 0;
         }
-        *(s32 *)(arg0 + 0xA0) = v - 1;
+        *(s32 *)(arg0 + 0xA0) -= 1;
         return 1;
     }
     return 0;
@@ -6717,8 +6716,8 @@ s32 fn_800BE6C8(s32 arg0) {
             break;
         default:
         case -2:
-        case -3:
         case -128:
+        case -129:
             *temp_r28 = 1;
             var_r27 = 0;
             break;
