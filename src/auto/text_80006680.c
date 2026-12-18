@@ -5035,8 +5035,7 @@ void *fn_800B11CC(Node800B *arg0, u32 arg1, s32 arg2) {
         return arg0;
     }
     lbl_801FF758 += 1;
-    arg0 = (arg0 == NULL) ? NULL : arg0->child;
-    if (arg0 != NULL) {
+    if ((arg0 = (arg0 == NULL) ? NULL : arg0->child) != NULL) {
         lbl_801FF764 += 1;
         while (arg0 != NULL) {
             fn_800B11CC(arg0, arg1, arg2);
