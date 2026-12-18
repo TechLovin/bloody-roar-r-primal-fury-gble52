@@ -1900,6 +1900,14 @@ s32 fn_800FA930(void) {
     return *(s32 *)0x80000028;
 }
 
+s32 fn_800FA93C(s32 arg0) {
+    if (arg0 != 0) {
+        *(volatile u16 *)0xCC004010 = 0xFF;
+        __OSMaskInterrupts(0xF0000000);
+    }
+    return 1;
+}
+
 void OSInitThreadQueue();
 void fn_800FAC1C(s32 *arg0) {
     OSInitThreadQueue();
@@ -2358,6 +2366,13 @@ s32 fn_800FFA6C(void) {
     return 4;
 }
 
+s32 fn_800FFC74(void) {
+    if ((s32)Si_801A07E0.pad != -1) {
+        return 1;
+    }
+    return 0;
+}
+
 s32 fn_800FFC94(s32 arg0) {
     s32 r = 1;
     if (Packet_801D0900.packet[arg0].chan == -1 && (s32)Si_801A07E0.pad != arg0) {
@@ -2710,15 +2725,14 @@ void fn_80104A28(void) {
     u64 start;
     u32 wait;
     u32 reg;
-    u32 *p = (u32 *)0xCC003000;
-    *(u32 *)0xCC006004 = 2;
+    volatile u32 *p = (volatile u32 *)0xCC003000;
+    *(volatile u32 *)0xCC006004 = 2;
     reg = p[9];
-    p += 9;
-    *p = (reg & ~4) | 1;
+    p[9] = (reg & ~4) | 1;
     start = __OSGetSystemTime();
     wait = (*(u32 *)0x800000F8 / 4 / 125000) * 12 / 8;
     while ((s64)(__OSGetSystemTime() - start) < (s64)wait) {}
-    *p = reg | 5;
+    p[9] = reg | 5;
     lbl_801FFA78 = 1;
     lbl_801FFA70 = __OSGetSystemTime();
 }
