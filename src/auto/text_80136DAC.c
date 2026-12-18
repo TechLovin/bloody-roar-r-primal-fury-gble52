@@ -8,4 +8,4 @@ void fn_80136DAC(u8 arg0) {
     s32 t = arg0 * 0xBC;
     fn_801321EC(lbl_801EFB48 + t, t);
 }
-typedef struct { char b[0xBC]; } S_BC;
+
