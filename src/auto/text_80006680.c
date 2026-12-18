@@ -11663,6 +11663,27 @@ s32 fn_800C3E04(void) {
     return 1;
 }
 
+s32 fn_800C414C(s32 arg0) {
+    s32 fn_800BDB24(s32);
+    s32 fn_800BE328(void);
+    s32 e = fn_800BE328();
+    switch (fn_800BDB24(arg0)) {
+    case 0:
+        return 0;
+    case 0x10:
+        return 0x23;
+    default:
+        switch (e) {
+        case -13:
+            return 0x44;
+        case -6:
+            return 0x43;
+        default:
+            return 0x42;
+        }
+    }
+}
+
 s32 fn_800C420C(s32 arg0) {
     int fn_800BE570();
     s32 var_r31;
@@ -11776,7 +11797,7 @@ s32 fn_800C52C8(void *arg0, s32 arg1) {
 void fn_800C52D8(s32 *arg0, s32 arg1) {
     extern char lbl_801A8760[];
     void fn_800077F8(void *, s32);
-    if (*arg0 != 0) {
+    if ((u32)*arg0 != 0) {
         fn_800077F8(lbl_801A8760, *arg0);
         *arg0 = 0;
     }
@@ -13422,5 +13443,51 @@ void fn_800EB8EC(void) {
     lbl_801FF8E0 = 0;
     fn_800FA72C(lbl_801CC760 + 0x1310, lbl_801CC760 + 0x1330, 0x10);
     fn_800FAC1C(lbl_801CC760 + 0x1370);
+}
+
+void *__va_arg(__va_list_struct *ap, int type) {
+    char *addr;
+    char *regp = &ap->gpr;
+    int reg = *regp;
+    int max_reg = 8;
+    int size = 4;
+    int inc = 1;
+    int even = 0;
+    int base = 0;
+    int stride = 4;
+
+    if (type == 4) {
+        addr = (char *)(((int)ap->input_arg_area + 15) & ~15);
+        ap->input_arg_area = addr + 16;
+        return addr;
+    }
+    if (type == 3) {
+        regp = &ap->fpr;
+        reg = *regp;
+        size = 8;
+        base = 32;
+        stride = 8;
+    }
+    if (type == 2) {
+        size = 8;
+        max_reg = 7;
+        if (reg & 1) {
+            even = 1;
+        }
+        inc = 2;
+    }
+    if (reg < max_reg) {
+        int r = reg + even;
+        *regp = r + inc;
+        addr = ap->reg_save_area + (base + r * stride);
+    } else {
+        *regp = 8;
+        addr = (char *)(~(size - 1) & ((int)ap->input_arg_area + size - 1));
+        ap->input_arg_area = addr + size;
+    }
+    if (type == 0) {
+        addr = *(char **)addr;
+    }
+    return addr;
 }
 
