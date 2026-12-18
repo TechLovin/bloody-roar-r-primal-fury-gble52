@@ -3136,8 +3136,10 @@ void fn_80103448(f32 m[3][4], f32 x, f32 y, f32 z) {
 
 void fn_801039CC(f32 *m, f32 fov, f32 aspect, f32 n, f32 f) {
     extern f32 fn_800F02C0(f32, f32);
-    f32 cot = 1.0f / fn_800F02C0(0.017453292f * (0.5f * fov), aspect);
     f32 tmp;
+    f32 cot;
+    f32 half = 0.5f * fov;
+    cot = 1.0f / fn_800F02C0(0.017453292f * half, aspect);
     m[0] = cot / aspect;
     tmp = 1.0f / (f - n);
     m[1] = 0.0f; m[2] = 0.0f; m[3] = 0.0f; m[4] = 0.0f;
