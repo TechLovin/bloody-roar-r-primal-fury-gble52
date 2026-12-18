@@ -24,7 +24,7 @@ typedef struct DvdSlot {
 typedef struct QEnt {
     struct QEnt *next;
     int pad4;
-    int unk8;
+    u32 unk8;
     int padC;
     int unk10;
     int unk14;
@@ -3792,17 +3792,18 @@ s32 fn_80102C74(void) {
 
 s32 fn_80102CDC(void) {
     extern char lbl_801D0BF0[];
+    volatile u16 *reg = (volatile u16 *)0xCC002000;
     s32 enabled;
     s32 r;
     u32 a, b, c;
     VIInfo *vi;
     enabled = OSDisableInterrupts();
-    a = *(volatile u16 *)0xCC00202C & 0x7FF;
+    a = reg[0x2C / 2] & 0x7FF;
     do {
         c = a;
-        a = *(volatile u16 *)0xCC00202C & 0x7FF;
+        a = reg[0x2C / 2] & 0x7FF;
     } while (c != a);
-    b = *(volatile u16 *)0xCC00202E & 0x7FF;
+    b = reg[0x2E / 2] & 0x7FF;
     vi = (VIInfo *)lbl_801FFA48;
     if ((a - 1) * 2 + (b - 1) / vi->unk1A < vi->unk18) {
         r = 1;
@@ -5971,7 +5972,7 @@ void fn_8010B41C(void) {
     extern QEnt *lbl_801FFBBC;
     extern void (*lbl_801FFBC4)(QEnt *);
     extern u32 lbl_801FFBC8;
-    void fn_8010A86C(int, int, u32);
+    void fn_8010A86C(u32, int, int, u32);
     if (lbl_801FFBBC == NULL && lbl_801FFBB0 != NULL) {
         lbl_801FFBBC = lbl_801FFBB0;
         lbl_801FFBB0 = lbl_801FFBB0->next;
@@ -5979,15 +5980,15 @@ void fn_8010B41C(void) {
     if (lbl_801FFBBC != NULL) {
         if (lbl_801FFBBC->unk18 <= lbl_801FFBC8) {
             if (lbl_801FFBBC->unk8 == 0) {
-                fn_8010A86C(lbl_801FFBBC->unk10, lbl_801FFBBC->unk14, lbl_801FFBBC->unk18);
+                fn_8010A86C(lbl_801FFBBC->unk8, lbl_801FFBBC->unk10, lbl_801FFBBC->unk14, lbl_801FFBBC->unk18);
             } else {
-                fn_8010A86C(lbl_801FFBBC->unk14, lbl_801FFBBC->unk10, lbl_801FFBBC->unk18);
+                fn_8010A86C(lbl_801FFBBC->unk8, lbl_801FFBBC->unk14, lbl_801FFBBC->unk10, lbl_801FFBBC->unk18);
             }
             lbl_801FFBC4 = lbl_801FFBBC->unk1C;
         } else if (lbl_801FFBBC->unk8 == 0) {
-            fn_8010A86C(lbl_801FFBBC->unk10, lbl_801FFBBC->unk14, lbl_801FFBC8);
+            fn_8010A86C(lbl_801FFBBC->unk8, lbl_801FFBBC->unk10, lbl_801FFBBC->unk14, lbl_801FFBC8);
         } else {
-            fn_8010A86C(lbl_801FFBBC->unk14, lbl_801FFBBC->unk10, lbl_801FFBC8);
+            fn_8010A86C(lbl_801FFBBC->unk8, lbl_801FFBBC->unk14, lbl_801FFBBC->unk10, lbl_801FFBC8);
         }
         lbl_801FFBBC->unk18 -= lbl_801FFBC8;
         lbl_801FFBBC->unk10 += lbl_801FFBC8;
@@ -6005,7 +6006,7 @@ void fn_8010B520(void) {
     extern QEnt *lbl_801FFBBC;
     extern void (*lbl_801FFBC0)(QEnt *);
     extern void (*lbl_801FFBC4)(QEnt *);
-    void fn_8010A86C(int, int, u32);
+    void fn_8010A86C(u32, int, int, u32);
     void fn_8010B41C(void);
     if (lbl_801FFBC0 != NULL) {
         lbl_801FFBC0(lbl_801FFBB8);
@@ -6018,9 +6019,9 @@ void fn_8010B520(void) {
     }
     if (lbl_801FFBA8 != NULL) {
         if (lbl_801FFBA8->unk8 == 0) {
-            fn_8010A86C(lbl_801FFBA8->unk10, lbl_801FFBA8->unk14, lbl_801FFBA8->unk18);
+            fn_8010A86C(lbl_801FFBA8->unk8, lbl_801FFBA8->unk10, lbl_801FFBA8->unk14, lbl_801FFBA8->unk18);
         } else {
-            fn_8010A86C(lbl_801FFBA8->unk14, lbl_801FFBA8->unk10, lbl_801FFBA8->unk18);
+            fn_8010A86C(lbl_801FFBA8->unk8, lbl_801FFBA8->unk14, lbl_801FFBA8->unk10, lbl_801FFBA8->unk18);
         }
         lbl_801FFBC0 = lbl_801FFBA8->unk1C;
         lbl_801FFBB8 = lbl_801FFBA8;
@@ -6205,7 +6206,7 @@ void fn_8010C494(s32 arg0) {
         cb(arg0, fn_800FEA7C(arg0) != 0 ? 1 : -3);
     }
 }
-#pragma peephole on
+#pragma scheduling reset
 s32 fn_8010C518(s32 chan, s32 flag) {
     extern s32 EXISelect(s32, u32, u32);
     extern s32 EXIImm(s32, u32 *, s32, s32, s32);
@@ -6222,6 +6223,28 @@ s32 fn_8010C518(s32 chan, s32 flag) {
     err |= !EXIImm(chan, &cmd, 2, 1, 0);
     err |= !EXISync(chan);
     err |= !EXIDeselect(chan);
+    if (err) {
+        return -3;
+    }
+    return 0;
+}
+
+s32 fn_8010C5D8(s32 arg0, s32 *arg1) {
+    s32 EXISelect(s32, s32, s32);
+    s32 EXISync(s32);
+    s32 EXIDeselect(s32);
+    u32 cmd;
+    s32 err;
+    if (!EXISelect(arg0, 0, 4)) {
+        return -3;
+    }
+    cmd = 0x83000000;
+    err = 0;
+    err |= !EXIImm(arg0, (s32)&cmd, 2, 1, 0);
+    err |= !EXISync(arg0);
+    err |= !EXIImm(arg0, (s32)arg1, 1, 0, 0);
+    err |= !EXISync(arg0);
+    err |= !EXIDeselect(arg0);
     if (err) {
         return -3;
     }
@@ -6280,6 +6303,30 @@ s32 fn_8010D538(s32 arg0) {
         return 0;
     }
     return 1;
+}
+
+void fn_8010E79C(s32 arg0, s32 arg1) {
+    DvdSlot *p = (DvdSlot *)lbl_801D0ED8 + arg0;
+    void (*cb)(s32, s32);
+    if (arg1 >= 0) {
+        p->unkB8 += 0x200;
+        p->unkB0 += 0x200;
+        p->unkB4 += 0x200;
+        if (--p->unkAC > 0) {
+            arg1 = fn_8010CD08(arg0, fn_8010E79C);
+            if (arg1 >= 0) {
+                return;
+            }
+        }
+    }
+    if (p->unkD0 == 0) {
+        fn_8010D1C4((s32 *)p, arg1);
+    }
+    cb = p->unkD4;
+    if (cb != NULL) {
+        p->unkD4 = NULL;
+        cb(arg0, arg1);
+    }
 }
 
 extern s32 fn_8010CD08(s32, void (*)(s32, s32));
@@ -6454,8 +6501,9 @@ s32 fn_801107E0(s32 arg0) {
     void *tmp;
     char *p;
     s32 en;
-    if (fn_8010D10C(arg0, &tmp) < 0) {
-        return fn_8010D10C(arg0, &tmp);
+    s32 r = fn_8010D10C(arg0, &tmp);
+    if (r < 0) {
+        return r;
     }
     p = lbl_801D0ED8 + arg0 * 0x110;
     en = OSDisableInterrupts();
@@ -7464,14 +7512,17 @@ void fn_801180E8(s32 *a) {
     extern void *__piReg;
     extern u8 lbl_801FFC6C;
     extern void fn_80119158(void);
+    u16 *cp;
     s32 en = OSDisableInterrupts();
     fn_80119158();
     a[0] = *(u32 *)((u8 *)__piReg + 0xC) + 0x80000000;
     a[1] = *(u32 *)((u8 *)__piReg + 0x10) + 0x80000000;
     a[6] = (*(u32 *)((u8 *)__piReg + 0x14) & 0xFBFFFFFF) + 0x80000000;
     if (lbl_801FFC6C != 0) {
-        a[5] = ((*(u16 *)((u8 *)__cpReg + 0x3A) << 16) | *(u16 *)((u8 *)__cpReg + 0x38)) + 0x80000000;
-        a[7] = (*(u16 *)((u8 *)__cpReg + 0x32) << 16) | *(u16 *)((u8 *)__cpReg + 0x30);
+        cp = __cpReg;
+        a[5] = (((u32)cp[0x3A / 2] << 16) | cp[0x38 / 2]) + 0x80000000;
+        cp = __cpReg;
+        a[7] = ((u32)cp[0x32 / 2] << 16) | cp[0x30 / 2];
     } else {
         a[7] = a[6] - a[5];
         if (a[7] < 0) {
@@ -7550,19 +7601,20 @@ void fn_80118960(void) {
 }
 
 void fn_80118D08(void) {
+    u8 *g = gx;
     u8 i = 0;
     s32 off = 0;
     for (; i < 8; i++, off += 4) {
-        if (*(u8 *)((u8 *)gx + 0x4F2) & (1 << i)) {
+        if (g[0x4F2] & (1 << i)) {
             GXWGFifo.u8 = 8;
             GXWGFifo.u8 = i | 0x70;
-            GXWGFifo.u32 = *(u32 *)((u8 *)gx + (off + 0x1C));
+            GXWGFifo.u32 = *(u32 *)(g + off + 0x1C);
             GXWGFifo.u8 = 8;
             GXWGFifo.u8 = i | 0x80;
-            GXWGFifo.u32 = *(u32 *)((u8 *)gx + (off + 0x3C));
+            GXWGFifo.u32 = *(u32 *)(g + off + 0x3C);
             GXWGFifo.u8 = 8;
             GXWGFifo.u8 = i | 0x90;
-            GXWGFifo.u32 = *(u32 *)((u8 *)gx + (off + 0x5C));
+            GXWGFifo.u32 = *(u32 *)(g + off + 0x5C);
         }
     }
     *(u8 *)((u8 *)gx + 0x4F2) = 0;
