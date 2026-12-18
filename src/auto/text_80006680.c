@@ -136,6 +136,13 @@ s32 fn_8003625C(void *arg0) {
     return M2C_FIELD(arg0, s32 *, 0x260) >= 0x1E00;
 }
 
+s32 fn_80036278(void *arg0) {
+    if ((s32) M2C_FIELD(arg0, s32 *, 0x260) < 0) {
+        return 0;
+    }
+    return 1;
+}
+
 void fn_8003B7E0(void) {
 
 }
