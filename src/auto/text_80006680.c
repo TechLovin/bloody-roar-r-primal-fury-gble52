@@ -4004,9 +4004,11 @@ void fn_800A6050(s32 arg0) {
 }
 
 void fn_800A6064(u8 arg0, u8 arg1, u8 arg2) {
-    extern UnkObj800A6 *lbl_801FF704;
+    extern UnkObjBF *lbl_801FF704;
     if (lbl_801FF704 != NULL) {
-        lbl_801FF704->color = (arg0 << 24) | (arg1 << 16) | (arg2 << 8) | (lbl_801FF704->color & 0xFF);
+        lbl_801FF704->r = arg0;
+        lbl_801FF704->g = arg1;
+        lbl_801FF704->b = arg2;
     }
 }
 
@@ -4169,6 +4171,27 @@ void fn_800B08DC(void *arg0, u8 arg1, void *arg2) {
         M2C_FIELD(arg2, f32 *, 4) = (f32) M2C_FIELD(arg0, f32 *, 0x18);
         M2C_FIELD(arg2, f32 *, 8) = (f32) M2C_FIELD(arg0, f32 *, 0x28);
         return;
+    }
+}
+
+void fn_800B0974(f32 *arg0, f32 *arg1, f32 lo, f32 hi) {
+    if (arg0[0] < lo) {
+        arg1[0] = lo;
+    }
+    if (arg0[1] < lo) {
+        arg1[1] = lo;
+    }
+    if (arg0[2] < lo) {
+        arg1[2] = lo;
+    }
+    if (arg0[0] > hi) {
+        arg1[0] = hi;
+    }
+    if (arg0[1] > hi) {
+        arg1[1] = hi;
+    }
+    if (arg0[2] > hi) {
+        arg1[2] = hi;
     }
 }
 
