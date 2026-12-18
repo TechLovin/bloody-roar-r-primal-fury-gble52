@@ -5,6 +5,9 @@ extern void fn_801572BC(u8 *a, u8 *b);
 extern int fn_80157A50(int *arg0, int *arg1);
 extern s32 fn_8013C4D4(void);
 extern s32 fn_8013C558(void);
+extern u8 lbl_801FB2F0[];
+extern u8 lbl_801FB098[];
+extern void fn_80151BBC(void *);
 
 typedef struct { char pad[4]; char a[0xC]; s32 unk10; } Src80156308;
 typedef struct { char pad[0x1C]; u32 unk1C; } Dst80156308;
@@ -4201,6 +4204,36 @@ void fn_8015B008(void) {
     *(void **)(lbl_801A7620 + 0x30) = fn_8015AF6C;
     *(void **)(lbl_801A7620 + 0x34) = fn_8015AF70;
     *(void **)(lbl_801A7620 + 0x38) = fn_8015AFDC;
+}
+
+void *fn_8015B374(void *arg0, u32 arg1, s32 arg2, void ***arg3) {
+    void **p;
+    void **q;
+    p = (void **)(*(char **)((char *)arg0 + 4) + arg1 * 4);
+    if (*p == 0) {
+        return 0;
+    }
+    if (arg3 != 0) {
+        q = p;
+        while (*q != 0) {
+            void **vt = *(void ***)arg0;
+            if (((s32 (*)(void *, void *, s32))vt[0x40 / 4])(arg0, ((void **)*q)[1], arg2) == 0) {
+                *arg3 = q;
+                return *q;
+            }
+            q = (void **)*q;
+        }
+    } else {
+        q = (void **)*p;
+        while (q != 0) {
+            void **vt = *(void ***)arg0;
+            if (((s32 (*)(void *, void *, s32))vt[0x40 / 4])(arg0, q[1], arg2) == 0) {
+                return q;
+            }
+            q = (void **)*q;
+        }
+    }
+    return 0;
 }
 
 s32 fn_8015B474(void *arg0, s32 arg1, s32 *arg2) {
