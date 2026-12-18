@@ -32,6 +32,7 @@ typedef struct V2f { f32 x, y; } V2f;
 typedef struct G8017C1A8 { f32 pad[3]; f32 v[16]; } G8017C1A8;
 typedef struct Obj80013F24 { u32 flags; f32 f[16]; } Obj80013F24;
 s32 fn_800083E8(s32 n);
+void fn_8008F5E8(s32, s32, s32, s32);
 void fn_800B7170(s32 *arg0);
 void fn_800A5ED8(s32, s32);
 void fn_800A5F90(s8 a, s8 b, s8 c);
@@ -1986,6 +1987,17 @@ done:
     return *(u32 *)(e + 0x14);
 }
 
+void fn_8000D268(s32 arg0) {
+    extern char lbl_801AA3C0[];
+    char **p;
+    if (arg0 != 0) {
+        p = *(char ***)(lbl_801AA3C0 + 0x18);
+        while ((u32)*p != 1) {
+            p = (char **)p[2];
+        }
+    }
+}
+
 #pragma dont_inline reset
 s32 fn_8000D82C(s32 arg0) {
     M2C_UNK fn_8000DB64();
@@ -2980,7 +2992,12 @@ void fn_8001B7A0(void *arg0, int arg1, int arg2) {
     void fn_8000A244(s32, s32, s32);
     s32 fn_8003FF88(s32);
     s32 r = fn_8003FF88(-1);
-    if (r == 6 || r >= 6 || r < 3) {
+    if (r != 6 && r < 6) {
+        if (r < 3) {
+            goto blk;
+        }
+    } else {
+blk:
         if (*(int *)((char *)arg0 + 0x10) == 0) {
             fn_8000A244(*(int *)((char *)arg0 + 4), arg1, arg2);
         }
@@ -4240,6 +4257,21 @@ void fn_8005ACF0(void *arg0) {
     M2C_FIELD(arg0, s16 *, 0x18) = 1;
     M2C_FIELD(arg0, s16 *, 0x1A) = 1;
     M2C_FIELD(arg0, s16 *, 0x2E) = 1;
+}
+
+void fn_8005C244(s32 arg0) {
+    s32 h;
+    void *p;
+    fn_8000CAD4(0x2000);
+    h = fn_8000E06C(lbl_80181170 + 0x1D0C, 0);
+    fn_800A5AC4(fn_8001A3C4((s32)(lbl_80181170 + 0x1D20), 0x800), 0x6F);
+    fn_800A5AC4(fn_8001A3C4((s32)(lbl_80181170 + 0x1D30), 0x800), 0x69);
+    fn_8000E338(h);
+    fn_8000CAD4(0);
+    p = fn_8006C780((s32)(lbl_80181170 + 0x1D40), 5, 0);
+    if (p != 0) {
+        *(s32 *)(*(u8 **)((u8 *)p + 0x18) + 0x68) = arg0;
+    }
 }
 
 s32 fn_80067460(void) {
