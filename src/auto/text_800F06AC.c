@@ -1500,6 +1500,7 @@ s32 fn_800F5830(void) {
     return -1;
 }
 
+#pragma peephole reset
 #pragma scheduling reset
 void EXI2_Init(void) {
 
