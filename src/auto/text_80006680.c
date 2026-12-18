@@ -55,6 +55,10 @@ s32 fn_80013258(void) {
     return 0;
 }
 
+s32 fn_80013564(void) {
+    return 0;
+}
+
 void fn_800160D0(void) {
 
 }
