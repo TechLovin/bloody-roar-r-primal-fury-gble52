@@ -166,6 +166,7 @@ s32 fn_80100474(void *);
 extern u32 lbl_801D0AA0[4];
 extern void *__peReg;
 extern void *gx;
+extern void *__cpReg;
 s32 fn_8010060C();
 s32 fn_80100818(s32);
 typedef struct Node { struct Node *next; int unk4; int unk8; } Node;
