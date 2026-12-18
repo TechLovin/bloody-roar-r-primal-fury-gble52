@@ -1338,6 +1338,16 @@ void fn_801562C0(void *arg0) {
     }
 }
 
+extern char lbl_801A6ED0[];
+extern u32 lbl_801FFF98;
+void fn_80156D98(u32 self);
+void fn_80156D98(u32 self) {
+    if (self == lbl_801FFF98) {
+        lbl_801FFF98 = 0;
+    }
+    (*(void (**)(u32))(*(char **)(lbl_801A6ED0 + 0x14) + 0x38))(self);
+}
+
 s32 fn_80157338(void *arg0) {
     if (arg0 != NULL) {
         return M2C_FIELD(arg0, s32 *, 8);
