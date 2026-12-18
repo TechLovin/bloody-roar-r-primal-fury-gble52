@@ -208,6 +208,14 @@ s32 fn_8013DFC8(void *arg0) {
 }
 
 extern s32 lbl_801A5AF0[];
+typedef struct Obj8013DFF8 {
+    s32 unk0;
+    s32 unk4;
+    s32 unk8;
+    s32 unkC;
+    s32 unk10;
+    void *unk14;
+} Obj8013DFF8;
 void fn_8013F8EC();
 s32 fn_8013F7BC(s32);
 void fn_80139A28(s32, s32);
@@ -221,8 +229,8 @@ void fn_8013DFE0(void *arg0, s32 arg1) {
 
 void fn_8013DFF8(void *arg0, void *arg1) {
     if (arg0 != NULL && arg1 != NULL) {
-        if (M2C_FIELD(arg0, s32 *, 0x14) != 0) {
-            fn_8013F8EC();
+        if (M2C_FIELD(arg0, void **, 0x14) != NULL) {
+            fn_8013F8EC(M2C_FIELD(arg0, void **, 0x14));
         }
         M2C_FIELD(arg0, s32 *, 0x14) = fn_8013F7BC(M2C_FIELD(arg1, s32 *, 4));
         fn_80139A28(M2C_FIELD(arg0, s32 *, 8), M2C_FIELD(arg1, s32 *, 8));
