@@ -5096,6 +5096,15 @@ void fn_800B1C48(s32 arg0) {
     }
 }
 
+u8 fn_800B1C88(void) {
+    extern u8 *lbl_801FF76C;
+    u8 *p = lbl_801FF76C;
+    if (p != NULL) {
+        return *(u8 *)(p + 0xA);
+    }
+    return 0;
+}
+
 extern u8 *lbl_801FF76C;
 void fn_800083A0(void);
 u16 fn_800B1CA4(void) {
