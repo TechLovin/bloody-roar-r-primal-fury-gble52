@@ -6,6 +6,17 @@ extern u8 lbl_801FF32C;
 extern f32 lbl_80201DD0;
 extern f32 lbl_80201DD4;
 
+typedef struct N8016 {
+    u8 pad0[3];
+    u8 b3;
+    u8 pad4;
+    u8 b5;
+    u8 pad6[0xA];
+    struct N8016 *prev;
+    struct N8016 *next;
+    s32 x18;
+    s32 x1C;
+} N8016;
 typedef struct N163 { u16 id; u16 pad; struct N163 *next0; struct N163 *next; } N163;
 typedef struct N155 { struct N155 *next; unsigned key; int val; } N155;
 typedef struct R155 { u16 pad; u16 pad2; u16 pad3; u16 cnt; } R155;
