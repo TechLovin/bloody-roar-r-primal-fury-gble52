@@ -7366,8 +7366,8 @@ void fn_80165CC0(Emitter *arg0) {
     extern void fn_8016601C(void *);
     extern void fn_80170798(void *);
     extern void fn_80170B7C(void *, void *);
-    Emitter *cur;
     Emitter *prev = NULL;
+    Emitter *cur;
     for (cur = fn_80170C50(arg0->id); cur != NULL; prev = cur, cur = cur->next) {
         if (cur == arg0) {
             if (arg0->own != NULL) {
