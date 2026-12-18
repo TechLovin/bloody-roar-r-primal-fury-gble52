@@ -809,11 +809,15 @@ s32 fn_80107D6C(void) {
 
 s32 __PADDisableRecalibration(s32 arg0) {
     s32 en = OSDisableInterrupts();
-    volatile u8 *p = (volatile u8 *)0x800030E3;
-    s32 old = (*p & 0x40) ? 1 : 0;
-    *p = *p & 0xBF;
+    s32 old;
+    if (*(volatile u8 *)0x800030E3 & 0x40) {
+        old = 1;
+    } else {
+        old = 0;
+    }
+    *(volatile u8 *)0x800030E3 = *(volatile u8 *)0x800030E3 & 0xBF;
     if (arg0 != 0) {
-        *p = *p | 0x40;
+        *(volatile u8 *)0x800030E3 = *(volatile u8 *)0x800030E3 | 0x40;
     }
     OSRestoreInterrupts(en);
     return old;
@@ -832,18 +836,17 @@ s32 fn_80109F08(s32 arg0) {
 
 void fn_80109F4C(u32 arg0, u32 arg1) {
     s32 en = OSDisableInterrupts();
-    volatile u16 *regs = (volatile u16 *)0xCC005000;
-    regs[0x30 / 2] = (regs[0x30 / 2] & 0xFC00) | (arg0 >> 16);
-    regs[0x32 / 2] = (regs[0x32 / 2] & 0xFFE0) | (arg0 & 0xFFFF);
-    regs[0x36 / 2] = (regs[0x36 / 2] & 0x8000) | ((arg1 >> 5) & 0xFFFF);
+    DSPREG(0x30) = (DSPREG(0x30) & 0xFC00) | (arg0 >> 16);
+    DSPREG(0x32) = (DSPREG(0x32) & 0xFFE0) | (arg0 & 0xFFFF);
+    DSPREG(0x36) = (DSPREG(0x36) & 0x8000) | ((arg1 >> 5) & 0xFFFF);
     OSRestoreInterrupts(en);
 }
 
+extern volatile u16 __DSPRegs[];
 void fn_80109FD4(void) {
-    volatile u16 *regs = (volatile u16 *)0xCC005000;
-    regs[0x36 / 2] = regs[0x36 / 2] | 0x8000;
+    __DSPRegs[0x36 / 2] |= 0x8000;
 }
-
+#pragma scheduling reset
 s32 fn_80109FEC(void) {
     return (*(u16 *)0xCC00503A << 5) & 0xFFFE0;
 }
