@@ -1198,7 +1198,7 @@ void fn_8014DCC0(void *);
 void fn_8014DC28(void *self) {
     char *p = self;
     void *fn_80156030(int, void *, int);
-    void fn_80155F80(int, void *);
+    void fn_80155F80(void *, void *);
     void fn_80153BBC(u32);
     void fn_80153C38(u32);
     extern char lbl_801A6608[];
@@ -1956,4 +1956,3 @@ void fn_80177460(void *arg0, void *arg1) {
     M2C_FIELD(arg0, u8 *, 8) = (u8) M2C_FIELD(arg1, u8 *, 4);
     M2C_FIELD(arg0, u8 *, 9) = (u8) M2C_FIELD(arg1, u8 *, 5);
 }
-typedef struct { s32 w[4]; } Q4_80144F78;
