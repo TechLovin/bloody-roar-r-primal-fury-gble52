@@ -28,6 +28,7 @@ typedef struct O8014EF5C {
     u32 flags;
     N8014EF5C *list;
 } O8014EF5C;
+typedef struct Nd { u8 pad0[8]; struct Nd *next; struct Nd *parent; struct Nd *child; u32 flags; s32 val; } Nd;
 typedef struct N8014EEB0 {
     u8 pad0[0x30];
     s32 f30;
