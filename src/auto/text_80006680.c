@@ -2242,10 +2242,10 @@ void fn_8000DAB0(s32 arg0) {
 void fn_8000DBCC(void) {
     extern char lbl_801AA400[];
     char *p = lbl_801AA400;
+    u32 **fl = (u32 **)(p + 4);
     u32 *n;
     u32 *item;
     u32 *next;
-    u32 *link;
     u32 *prev;
     u32 *nx;
     u32 *q;
@@ -2256,7 +2256,6 @@ void fn_8000DBCC(void) {
     while ((item = (u32 *)*n) != (u32 *)1) {
         next = (u32 *)n[2];
         if (item != NULL) {
-            link = item - 1;
             *(s16 *)p = *(s16 *)p - 1;
             item[0] = 0;
             item[5] = 0;
@@ -2266,9 +2265,9 @@ void fn_8000DBCC(void) {
             nx = (u32 *)item[3];
             prev[2] = (u32)nx;
             nx[1] = (u32)prev;
-            q = *(u32 **)(p + 4);
-            *link = *q;
-            *q = (u32)link;
+            q = *fl;
+            item[-1] = *q;
+            *q = (u32)(item - 1);
         }
         n = next;
     }
@@ -4289,21 +4288,25 @@ void fn_80045DDC(s32 arg0, s32 arg1) {
     extern f32 lbl_8020070C;
     extern f64 lbl_80200838;
     s32 v = arg0;
-    f32 z = lbl_8020070C;
+    f32 z;
+    f32 *p;
     M2C_FIELD(lbl_801A8D78, s32 *, 0x60) = 2;
     if (arg1 < 0) {
         M2C_FIELD(lbl_801A8D78, s32 *, 0x64) = 2;
         if (v >= 0x320) {
             v = 0x320;
         }
-        M2C_FIELD(lbl_801A8D78, f32 *, 0xF60) = z;
-        M2C_FIELD(lbl_801A8D78, f32 *, 0xF64) = lbl_80200838 * (f32) (v / 48);
-        M2C_FIELD(lbl_801A8D78, f32 *, 0xF68) = z;
+        z = lbl_8020070C;
+        p = (f32 *)(lbl_801A8D78 + 0xF60);
+        p[0] = z;
+        p[1] = lbl_80200838 * (f32) (v / 48);
+        p[2] = z;
     } else {
         M2C_FIELD(lbl_801A8D78, s32 *, 0x64) = 1;
         M2C_FIELD(lbl_801A8D78, f32 *, 0xF60) = lbl_80200838 * (f32) (arg0 / 3);
-        M2C_FIELD(lbl_801A8D78, f32 *, 0xF64) = lbl_8020070C;
-        M2C_FIELD(lbl_801A8D78, f32 *, 0xF68) = lbl_8020070C;
+        z = lbl_8020070C;
+        M2C_FIELD(lbl_801A8D78, f32 *, 0xF64) = z;
+        M2C_FIELD(lbl_801A8D78, f32 *, 0xF68) = z;
     }
     fn_800083E8(0x400);
 }
@@ -7280,8 +7283,8 @@ s32 fn_800BEBA4(s32 arg0) {
     extern M2C_UNK lbl_801FF7C8;
     extern M2C_UNK lbl_801FF7E8;
     extern M2C_UNK lbl_801FF7F8;
-    s32 *temp_r28;
     s32 *temp_r29;
+    s32 *temp_r28;
     s32 temp_r3;
     s32 var_r27;
 
@@ -7295,18 +7298,18 @@ s32 fn_800BEBA4(s32 arg0) {
         var_r27 -= 1;
         temp_r3 = fn_80112324(arg0, *temp_r28, lbl_801C61E0 + arg0 * 0x6C);
         switch (temp_r3) {
+        default:
+        case -10:
+        case -128:
+            *temp_r29 = 1;
+            var_r27 = 0;
+            break;
         case 0:
             *temp_r29 = 0;
             var_r27 = 0;
             break;
         case -1:
             *temp_r29 = 2;
-            break;
-        default:
-        case -10:
-        case -128:
-            *temp_r29 = 1;
-            var_r27 = 0;
             break;
         }
     } while (var_r27 != 0);
