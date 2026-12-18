@@ -3906,8 +3906,8 @@ void fn_801647FC(u32 arg0) {
 
 #pragma auto_inline off
 void fn_80164820(u32 arg0) {
-    ListNode80164 *prev = NULL;
     ListNode80164 *n = lbl_80200010;
+    ListNode80164 *prev = NULL;
     while (n != NULL) {
         u32 *d = n->data;
         if (arg0 == d[0]) {
