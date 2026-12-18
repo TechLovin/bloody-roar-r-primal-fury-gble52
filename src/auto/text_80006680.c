@@ -559,6 +559,21 @@ void fn_8008E5B0(void) {
     lbl_801FF638 = 0;
 }
 
+void fn_8008E818(s32 arg0) {
+    M2C_UNK fn_800FC214(M2C_UNK);
+    M2C_UNK fn_8012519C(M2C_UNK);
+    switch (arg0) {                                 /* irregular */
+    case 0:
+        fn_8012519C(0);
+        fn_800FC214(0);
+        return;
+    case 1:
+        fn_8012519C(1);
+        fn_800FC214(1);
+        return;
+    }
+}
+
 s32 fn_8008F05C(void) {
     M2C_UNK fn_80091380(M2C_UNK);
     fn_80091380(0);
