@@ -495,6 +495,13 @@ void fn_8008B5EC(void) {
 
 }
 
+void fn_8008C0D4(s32 arg0, s32 arg1) {
+    M2C_UNK fn_80103B58(s32, s32, s32, s32);
+    M2C_UNK fn_80103B98(s32, s32);
+    fn_80103B58(arg0 + 0x14, arg0 + 8, arg1, arg0);
+    fn_80103B98(arg1, arg1);
+}
+
 void fn_8008C3C8(void) {
 
 }
