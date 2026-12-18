@@ -4072,6 +4072,13 @@ s32 fn_80046740(void) {
     return o;
 }
 
+extern f32 lbl_80200858;
+void fn_80047078(s32 arg0) {
+    *(s32 *)(lbl_801A8D78 + 0x60) = 7;
+    *(s32 *)(lbl_801A8D78 + 0x64) = arg0;
+    fn_800083E8(0x200);
+}
+
 void fn_8008F5E8(s32, s32, s32, s32);
 void fn_800470B0(s32 arg0) {
     *(s32 *)(lbl_801A8D78 + 0x60) = 6;
