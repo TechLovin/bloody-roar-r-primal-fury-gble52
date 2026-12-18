@@ -9287,13 +9287,13 @@ void fn_800B6DFC(u8 *obj, s32 i, s32 k, s32 v) {
     if (p != NULL) {
         p += i;
         switch (k) {
+        default:
+            if (k < 1) p->w7C[k] = v;
+            break;
         case 1: p->f10 = v; break;
         case 2: p->f50 = v; break;
         case 3: p->f8 = v; break;
         case 4: p->fC = v; break;
-        default:
-            if (k < 1) p->w7C[k] = v;
-            break;
         }
     }
 }
