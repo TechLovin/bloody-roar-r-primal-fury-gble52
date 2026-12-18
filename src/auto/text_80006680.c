@@ -6882,6 +6882,28 @@ s32 fn_800688D4(void *arg0) {
     return 0;
 }
 
+s32 fn_80068914(void *arg0, s32 arg1) {
+    switch (arg1) {
+    case 1:
+        fn_8005CD64(1);
+        fn_800613F8(arg0, 1);
+        fn_80060C48(arg0, 0);
+        fn_8005EAA8(arg0, 0, 0, 0, 0);
+        fn_8005EF58(arg0, 0, 5, 0);
+        break;
+    case 0:
+        fn_8005D224(1);
+        fn_800613F8(arg0, 0);
+        fn_80060C48(arg0, 1);
+        fn_8005EAA8(arg0, 0, 1, 0, 0);
+        break;
+    }
+    *(s32 *)((u8 *)arg0 + 0xA0) = 0x14;
+    *(s32 *)(lbl_801A8D78 + 0x60) = 7;
+    fn_800083E8(0x100000);
+    return 0;
+}
+
 s32 fn_80068CDC(void *arg0, s32 arg1) {
     switch (arg1) {
     case 1:
