@@ -1928,6 +1928,48 @@ s16 fn_80010144(void) {
     return lbl_801AA440.f0;
 }
 
+u32 fn_80010160(s32 arg0) {
+    u32 *n;
+    s32 i;
+    if (arg0 < 0) {
+        return 0;
+    }
+    if (arg0 >= lbl_801AA440.f0) {
+        return 0;
+    }
+    n = lbl_801AA440.fC;
+    for (i = 0; ; n = *(u32 **)(n + 2), i++) {
+        if (*n == 1) {
+            return 0;
+        }
+        if (i == arg0) {
+            return *n;
+        }
+    }
+}
+
+void *fn_800101C0(s32 arg0) {
+    u32 *n;
+    if (arg0 != 0) {
+        return &lbl_801AA440;
+    }
+    n = lbl_801AA440.fC;
+    while (*n != 1) {
+        n = *(u32 **)(n + 2);
+    }
+    return n;
+}
+
+s32 fn_800101EC(u32 **arg0) {
+    u32 *p = *arg0;
+    s32 i = 0;
+    while (*p != 0) {
+        p++;
+        i++;
+    }
+    return i;
+}
+
 void fn_80011238(EObj *o) {
     ENode *n;
     ENode *first;
