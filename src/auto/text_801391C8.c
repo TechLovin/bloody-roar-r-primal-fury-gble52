@@ -1713,6 +1713,26 @@ void fn_801472D4(u8 *arg0) {
     }
 }
 
+extern void fn_80118498(s32, s32);
+extern void fn_80118960(void);
+extern void fn_801189AC(s32, s32, s32, s32, u8);
+extern u8 *lbl_801FFF20;
+void fn_8014734C(u8 *arg0) {
+    s32 *p;
+    if (lbl_801FFF20 != *(u8 **)(arg0 + 8)) {
+        fn_80118960();
+        p = *(s32 **)(arg0 + 8);
+        while (p[0] != 0xFF) {
+            fn_80118498(p[0], p[1]);
+            if (p[0] >= 9 || p[0] < 0) {
+                fn_801189AC(0, p[0], p[2], p[3], *(u8 *)(p + 4));
+            }
+            p += 6;
+        }
+        lbl_801FFF20 = *(u8 **)(arg0 + 8);
+    }
+}
+
 void fn_8014979C(void *arg0) {
     M2C_UNK fn_801490B0();
     M2C_UNK fn_801491E0();
