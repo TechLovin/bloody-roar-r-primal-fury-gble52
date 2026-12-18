@@ -3477,6 +3477,19 @@ void fn_8015AF6C(void) {
 
 }
 
+extern s32 lbl_801FFFA8;
+extern s32 lbl_801FFFAC;
+extern s32 lbl_801FFFB0;
+void fn_8015AFDC(void *arg0) {
+    *(s32 *)((char *)arg0 + 0x20) = 0;
+    *(s32 *)((char *)arg0 + 0x24) = 0;
+    if ((char *)arg0 == lbl_801A7620) {
+        lbl_801FFFAC = 0;
+        lbl_801FFFA8 = 0;
+        lbl_801FFFB0 = 0;
+    }
+}
+
 void fn_8015EB68(void) {
 
 }
