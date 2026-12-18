@@ -157,6 +157,23 @@ void fn_8000A300(void *arg0, s32 arg1, s8 arg2) {
     M2C_FIELD(arg0, s32 *, 0x18) = 0;
 }
 
+void fn_8000A33C(ObjA3 *o) {
+    switch (o->f2) {
+    case 0:
+        o->f2 = o->f2 + 1;
+    case 1:
+        if (o->f3 == 0) {
+            fn_8000A474(o);
+            o->f8(o->f10, o->f7);
+        }
+        fn_8000A3D0(o);
+        break;
+    case 0xF0:
+    case 0xF8:
+        break;
+    }
+}
+
 void fn_8000A6B0(ObjA3 *o) {
     if (o->f4 == 0) {
         fn_80008924(lbl_801FD888);
@@ -1762,14 +1779,13 @@ s32 fn_800C4304(s32 a, s32 b, s32 c, s32 d) {
         break;
     default:
     case 1:
+        ret = 0x1A;
         switch (r) {
         case -5:
             ret = 0x46;
             break;
         case -14:
         case -128:
-        default:
-            ret = 0x1A;
             break;
         }
         break;
