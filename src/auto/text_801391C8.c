@@ -3037,8 +3037,8 @@ void fn_8014ED98(void) {
 
 void fn_8014EDE8(void) {
     extern s32 lbl_801FFF50, lbl_801FFF58;
-    u8 *p;
     u8 *base;
+    u8 *p;
     base = (u8 *)fn_80145108() + 0x54;
     for (p = *(u8 **)&lbl_801FFF50; p != 0; p = *(u8 **)(p + 0x3C)) {
         (*(void (**)(void *, u8 *, u8 *, s32, s32))(**(u8 ***)(p + 0x34) + 0x48))(*(void **)(p + 0x34), *(u8 **)(p + 0x30) ? *(u8 **)(p + 0x30) : base, p, 4, *(s32 *)(p + 0x38));
@@ -4556,6 +4556,7 @@ void *fn_8015711C(void *arg0) {
     extern void *fn_8015B08C();
     extern void *fn_8015723C(void *);
     extern void fn_801571B0(void *, void *);
+    s32 pad[2];
     void *p = fn_8015B08C(lbl_801A6F78);
     if (p == NULL) {
         fn_801615F4(&lbl_801FF2C0, 0x98, &lbl_801FF2C8);
