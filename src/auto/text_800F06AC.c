@@ -1,6 +1,8 @@
 /* Functions from 0x800F06AC to 0x8011EB90, found by decomp-toolkit. */
 #include "common.h"
 
+typedef struct { f32 x, y, z; } Vec3_;
+
 typedef struct MQ {
     u32 q0[2];
     u32 q1[2];
@@ -1812,22 +1814,18 @@ void fn_800FA72C(MQ *mq, void *msgArray, s32 msgCount) {
 }
 
 s32 fn_800FA78C(MsgQ *mq, void *msg, s32 flags) {
-    s32 en;
-    s32 block = flags;
-    void *m = msg;
-    MsgQ *q = mq;
-    en = OSDisableInterrupts();
-    block &= 1;
-    while (q->msgCount <= q->usedCount) {
+    s32 en = OSDisableInterrupts();
+    s32 block = flags & 1;
+    while (mq->msgCount <= mq->usedCount) {
         if (block == 0) {
             OSRestoreInterrupts(en);
             return 0;
         }
-        fn_800FD2CC(q);
+        fn_800FD2CC(mq);
     }
-    q->msgArray[(q->firstIndex + q->usedCount) % q->msgCount] = m;
-    q->usedCount++;
-    fn_800FD3B8(q->queue);
+    mq->msgArray[(mq->firstIndex + mq->usedCount) % mq->msgCount] = msg;
+    mq->usedCount += 1;
+    fn_800FD3B8(mq->queue);
     OSRestoreInterrupts(en);
     return 1;
 }
@@ -3376,6 +3374,20 @@ void fn_8011B5A8(void *arg0, u32 arg1, s32 arg2, s16 arg3) {
     M2C_FIELD(arg0, s32 *, 4) = (s32) ((M2C_FIELD(arg0, s32 *, 4) & 0xFFE00000) | ((arg1 >> 5U) & 0x01FFFFFF));
     M2C_FIELD(arg0, s32 *, 4) = (s32) ((M2C_FIELD(arg0, s32 *, 4) & 0xFFFFFF) | 0x64000000);
     M2C_FIELD(arg0, s16 *, 8) = arg3;
+}
+
+void fn_8011B5F0(u32 *arg0, s32 arg1) {
+    u32 *r = ((u32 *(*)(s32))M2C_FIELD(gx, void **, 0x414))(arg1);
+    __GXFlushTextureState();
+    *(u8 *)0xCC008000 = 0x61;
+    *(u32 *)0xCC008000 = arg0[1];
+    *(u8 *)0xCC008000 = 0x61;
+    *(u32 *)0xCC008000 = r[0];
+    __GXFlushTextureState();
+    arg0[0] = (arg0[0] & 0xFFFFFC00) | (r[0] & 0x3FF);
+    r[1] = arg0[0];
+    r[2] = arg0[1];
+    r[3] = arg0[2];
 }
 
 void GXInitTlutRegion(s32 *arg0, s32 arg1, s32 arg2) {
