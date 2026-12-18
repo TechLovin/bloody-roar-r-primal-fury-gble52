@@ -45,7 +45,7 @@ s32 fn_800EF1BC(void) {
     return 0;
 }
 
-s32 fn_800EF1C4(s32 arg1, s32 *arg2) {
+s32 fn_800EF1C4(s32 unused, s32 arg1, s32 *arg2) {
     s32 r = 0;
     if (lbl_801FF910 == 0) {
         r = fn_800FF9FC(0xE100);
@@ -63,7 +63,7 @@ s32 fn_800EF1C4(s32 arg1, s32 *arg2) {
     return 0;
 }
 
-u8 fn_800EF25C(u8 *arg1, u32 *arg2) {
+u8 fn_800EF25C(s32 unused, u8 *arg1, u32 *arg2) {
     s32 r = 0;
     u32 n;
     if (lbl_801FF910 == 0) {
@@ -126,6 +126,10 @@ void fn_800EFBDC(void) {
 void fn_800EFEBC(void) {
     M2C_UNK fn_800EF3C4();
     fn_800EF3C4();
+}
+
+f32 fn_800EFEDC(f32 x) {
+    return __fabsf(x);
 }
 
 void fn_800F0114(void) {
