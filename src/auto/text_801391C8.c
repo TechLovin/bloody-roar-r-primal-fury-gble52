@@ -746,6 +746,7 @@ void fn_8013F570(void *arg0, f32 farg0) {
     }
 }
 
+#pragma dont_inline on
 void fn_8013F8EC(Obj8013F8EC *arg0) {
     void fn_8014595C(void *);
     void fn_8014BAC8(void *);
