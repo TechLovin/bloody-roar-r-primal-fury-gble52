@@ -7713,3 +7713,28 @@ s32 fn_800EB5F4(u8 *arg0, s32 arg1) {
     return arg1;
 }
 
+s32 fn_800EB6F4(void) {
+    extern char lbl_801A8760[];
+    extern char lbl_801CDA70[];
+    extern u32 lbl_801FF8B8;
+    extern s32 lbl_801FF8C0;
+    extern s32 lbl_801FF8D0;
+    extern s32 lbl_801FF8E0;
+    void OSCancelThread();
+    void fn_80104FBC(s32);
+    void fn_800077F8(void *, s32);
+    s32 fn_800FA854(void *, void *, s32);
+    s32 sp, pad;
+    if (lbl_801FF8B8 == 0) {
+        return 0;
+    }
+    OSCancelThread();
+    fn_80104FBC(lbl_801FF8E0);
+    fn_800077F8(lbl_801A8760, lbl_801FF8C0);
+    lbl_801FF8D0 = 0;
+    lbl_801FF8C0 = 0;
+    lbl_801FF8E0 = 0;
+    while (fn_800FA854(lbl_801CDA70, &sp, 0) != 0) {}
+    return 1;
+}
+
