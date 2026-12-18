@@ -6093,7 +6093,7 @@ void fn_800A6868(u8 arg0) {
     }
 }
 
-void fn_800A6A30(s32 *p) {
+void fn_800A6A30(u32 *p) {
     extern s32 lbl_801FF710;
     lbl_801FF710 = 0;
     if (*p != 0) {
