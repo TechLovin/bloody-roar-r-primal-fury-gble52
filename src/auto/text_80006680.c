@@ -471,6 +471,19 @@ extern char lbl_8017C95C[];
 extern char lbl_8017C98C[];
 extern char lbl_8017C8C4[];
 extern char jumptable_8017C798[];
+void fn_8001D2C8(char *arg0) {
+    fn_80008924(jumptable_8017C798 + 0x154, *(s32 *)(arg0 + 0x230), *(s32 *)(arg0 + 0x234), *(s32 *)(arg0 + 0x13C));
+    fn_80008924(jumptable_8017C798 + 0x16C, *(s32 *)(arg0 + 0x268), *(s32 *)(arg0 + 0x26C), *(s32 *)(arg0 + 0x270), *(s32 *)(arg0 + 0x274));
+    fn_80008924(jumptable_8017C798 + 0x190, *(s32 *)(arg0 + 0x278), *(s32 *)(arg0 + 0x27C), *(s32 *)(arg0 + 0x280), *(s32 *)(arg0 + 0x284));
+    fn_80008924(jumptable_8017C798 + 0x1B4, *(s32 *)(arg0 + 0x28C), *(s32 *)(arg0 + 0x290));
+}
+
+extern void fn_80008924(const char *, ...);
+extern s32 lbl_8017CD0C[];
+extern char lbl_8017C95C[];
+extern char lbl_8017C98C[];
+extern char lbl_8017C8C4[];
+extern char jumptable_8017C798[];
 s32 fn_8001D3D4(s32 arg0) {
     return lbl_8017CD0C[arg0];
 }
@@ -1660,6 +1673,23 @@ s32 fn_800BE570();
 s32 fn_800BEA24(s32, s32, s32, s32, s32);
 void fn_800C42E0(s32 a, s32 b, s32 c, s32 d) {
     fn_800BE8A4(a, b, c, d, 0);
+}
+
+s32 fn_800BE8A4(s32, s32, s32, s32, s32);
+s32 fn_800BE570();
+s32 fn_800BEA24(s32, s32, s32, s32, s32);
+s32 fn_800C4304(s32 a, s32 b, s32 c, s32 d) {
+    s32 r = fn_800BE8A4(a, b, c, d, 1);
+    switch (fn_800BDB24(a)) {
+    case 0:
+        return 0;
+    case 2:
+        return 0x16;
+    default:
+    case 1:
+        if (r == -5) return 0x46;
+        return 0x1A;
+    }
 }
 
 s32 fn_800C52C8(void *arg0, s32 arg1) {
