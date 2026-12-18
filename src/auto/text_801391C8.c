@@ -543,9 +543,10 @@ void fn_8013F2B8(List8013F2B8 *arg0) {
         }
     } else {
         while (lbl_801FFECC != 0) {
-            cur = lbl_801FFECC;
-            lbl_801FFECC = cur->next;
-            cur->next = 0;
+            List8013F2B8 **n = &lbl_801FFECC->next;
+            List8013F2B8 *t = *n;
+            *n = 0;
+            lbl_801FFECC = t;
         }
     }
 }
