@@ -3040,6 +3040,15 @@ void fn_80101E0C(void) {
     OSRestoreInterrupts(en);
 }
 
+void DBInit(void) {
+    extern s32 DBVerbose;
+    extern char __DBExceptionDestination[];
+    extern void *__DBInterface;
+    __DBInterface = (void *)0x80000040;
+    *(u32 *)0x80000048 = (u32)__DBExceptionDestination + 0x80000000;
+    DBVerbose = 1;
+}
+
 extern char lbl_801A0C10[];
 void OSDumpContext(void *);
 void PPCHalt(void);
@@ -3059,6 +3068,21 @@ s32 __DBIsExceptionMarked(u8 arg0) {
 }
 
 void DBPrintf(const char *fmt, ...) {
+}
+
+void fn_80103448(f32 m[3][4], f32 x, f32 y, f32 z) {
+    m[0][0] = x;
+    m[0][1] = 0.0f;
+    m[0][2] = 0.0f;
+    m[0][3] = 0.0f;
+    m[1][0] = 0.0f;
+    m[1][1] = y;
+    m[1][2] = 0.0f;
+    m[1][3] = 0.0f;
+    m[2][0] = 0.0f;
+    m[2][1] = 0.0f;
+    m[2][2] = z;
+    m[2][3] = 0.0f;
 }
 
 void fn_80103A9C(f32 m[4][4], f32 t, f32 b, f32 l, f32 r, f32 n, f32 f) {
