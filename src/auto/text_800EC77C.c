@@ -37,6 +37,36 @@ void __kill_critical_regions(void) {
 
 }
 
+u8 fn_800ECD40(s32 arg0) {
+    extern u8 lbl_8017A4A8[];
+    if (arg0 == -1) {
+        return -1;
+    }
+    return lbl_8017A4A8[(u8) arg0];
+}
+
+s32 wcstombs(s8 *dst, u16 *src, u32 n) {
+    s32 i = 0;
+    while (n-- > 0) {
+        s8 c = *src++;
+        *dst++ = c;
+        if (c == 0) {
+            break;
+        }
+        i++;
+    }
+    return i;
+}
+
+s32 fn_800ED080(u8 *a, u8 *b, s32 n) {
+    for (; n != 0; n--, a++, b++) {
+        if (*a != *b) {
+            return *a < *b ? -1 : 1;
+        }
+    }
+    return 0;
+}
+
 void __stdio_atexit(void) {
 
 }
@@ -50,6 +80,27 @@ s32 fn_800EEEB8(void) {
     extern u32 lbl_801FEF08;
     lbl_801FEF08 = (lbl_801FEF08 * 0x41C64E6D) + 0x3039;
     return ((u32) lbl_801FEF08 >> 0x10U) & 0x7FFF;
+}
+
+char* fn_800EF078(char* dst, const char* src) {
+    const unsigned char* s = (const unsigned char*)src - 1;
+    unsigned char* d = (unsigned char*)dst - 1;
+    while (*++d) {}
+    d--;
+    while ((*++d = *++s)) {}
+    return dst;
+}
+
+typedef unsigned int size_t;
+extern unsigned int lbl_801FEF10;
+extern unsigned int lbl_801FEF14;
+size_t strlen(const char* s) {
+    const unsigned char* p = (const unsigned char*)s - 1;
+    size_t len = -1;
+    do {
+        len++;
+    } while (*++p);
+    return len;
 }
 
 s32 fn_800EF1BC(void) {
