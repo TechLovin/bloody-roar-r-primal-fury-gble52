@@ -56,6 +56,10 @@ s32 fn_800083D4(void) {
     return lbl_801FF478;
 }
 
+void fn_800086B4(void) {
+    fn_80008690(&lbl_801A8778);
+}
+
 void fn_80009A48(void) {
     M2C_UNK fn_80150ADC(M2C_UNK);
     fn_80150ADC(1);
