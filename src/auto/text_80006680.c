@@ -9,3 +9,7 @@ void fn_8000C840(void) {
 
 }
 
+void fn_8000FE38(void) {
+
+}
+
