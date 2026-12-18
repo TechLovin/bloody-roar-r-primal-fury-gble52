@@ -4664,23 +4664,21 @@ void fn_800B1104(void) {
 
 }
 
-void *fn_800B1108(u8 *p) {
+void fn_800B1108(u8 *p) {
+    extern u8 lbl_80200009;
+    extern u8 lbl_8020000A;
     u8 t = p[6];
     if (t == lbl_80200009) {
         void *q = *(void **)(p + 0x28);
         if (q != 0) {
             fn_8014B2F0(q);
         }
-        return q;
-    }
-    if (t == lbl_8020000A) {
+    } else if (t == lbl_8020000A) {
         void *q = *(void **)(p + 0x28);
         if (q != 0) {
             fn_8014097C(q);
         }
-        return q;
     }
-    return p;
 }
 
 void fn_800B116C(void) {
