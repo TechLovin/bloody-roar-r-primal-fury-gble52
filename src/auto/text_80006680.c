@@ -2379,6 +2379,8 @@ void *fn_8000DC64(const char *arg1) {
     s32 *node;
     s32 *head;
     s32 len;
+    char *dst;
+    const char *s;
 
     *(s16 *)p += 1;
     node = pool_get(*(s32 ***)(p + 4));
@@ -2388,12 +2390,14 @@ void *fn_8000DC64(const char *arg1) {
     node[2] = (s32)head;
     node[3] = head[2];
     head[2] = (s32)(node + 1);
-    len = strlen(arg1);
+    s = arg1;
+    dst = (char *)(node + 25);
+    len = strlen(s);
     if (len > 0x3F) {
-        arg1 = len + arg1;
-        arg1 -= 0x3F;
+        s = len + s;
+        s -= 0x3F;
     }
-    fn_800EF0E8(node + 25, arg1);
+    fn_800EF0E8(dst, s);
     return node;
 }
 
@@ -6283,11 +6287,13 @@ s32 fn_800A6A88(u8 *arg0, u8 arg1) {
     if (n > 4) {
         n = 4;
     }
-    for (i = 0; i < n; i++) {
+    for (i = 0; i < n; ) {
         if (i != 0) {
             r <<= 8;
         }
-        r |= *arg0++;
+        r |= *arg0;
+        i++;
+        arg0++;
     }
     return r;
 }
@@ -6944,7 +6950,7 @@ s32 fn_800B313C(BufState *s) {
         if (s->flags & 0x40000000) {
             s->rem -= (s->data[s->pos] >> 16) + 1;
         }
-        s->data[s->pos] = (s->hi << 16) + s->lo;
+        s->data[s->pos] = (u32)(s->hi << 16) | s->lo;
         s->pos++;
         if (s->flags & 0x40000000) {
             s->rem -= (s->data[s->pos] >> 16) + 1;
