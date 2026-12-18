@@ -604,7 +604,7 @@ f32 fn_800F0134(f32 x) {
 }
 #pragma dont_inline on
 f32 fn_800F01A4(f32 x) {
-    return 1.5707964f - ((f32 (*)(f32))fn_800F0114)(x * fn_800F0134(1.0f - x * x));
+    return 1.5707964f - fn_800F0114(x * fn_800F0134(1.0f - x * x));
 }
 #pragma dont_inline reset
 f32 fn_800EFEE4(f32);
