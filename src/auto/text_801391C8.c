@@ -4029,8 +4029,9 @@ void fn_80162A64(N8016 *arg0, s32 arg1, N8016 *arg2) {
 
 void fn_80162A9C(N8016 *arg0, s32 arg1, N8016 *arg2) {
     extern void fn_80162874(void *, s32);
-    u8 t3 = arg2->b3;
-    u8 t5 = arg2->b5;
+    u8 t3, t5;
+    t5 = arg2->b5;
+    t3 = arg2->b3;
     arg0->x1C = arg1;
     arg0->b3 = t3;
     arg0->b5 = t5;
