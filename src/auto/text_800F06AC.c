@@ -44,6 +44,12 @@ void fn_80105140(s32, void *, s32);
 u32 fn_80104FE0(s32, s32, u32);
 void OSReport(const char *, ...);
 void fn_80105418(void *a, DvdCtx *b);
+static inline int DvdEntValid(DvdEnt *e) {
+    if (!(e->flags & 0xFF000000)) {
+        return 0;
+    }
+    return 1;
+}
 
 
 extern unsigned char *gTRKInputPendingPtr[];
@@ -629,18 +635,14 @@ void fn_80105560(void) {
 s32 fn_80105584(s32 a, s32 *b) {
     u8 buf[0x80];
     s32 i = fn_80104B8C();
-    int ok;
     if (i < 0) {
         fn_80105140(lbl_801FFAB8, buf, 0x80);
         OSReport((char *)lbl_801A0DB4, a, buf);
         return 0;
     }
     if (!(lbl_801FFAAC[i].flags & 0xFF000000)) {
-        ok = 0;
-    } else {
-        ok = 1;
+        return 0;
     }
-    if (ok == 0) return 0;
     b[0] = i;
     b[1] = i + 1;
     b[2] = lbl_801FFAAC[i].unk8;
