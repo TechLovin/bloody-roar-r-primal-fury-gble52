@@ -719,6 +719,13 @@ s32 fn_80007D6C(void *arg1, s32 arg2) {
     return fn_8000BB90(arg2, temp_r6 - 0x20, temp_r6);
 }
 
+void fn_80007E34(Pool *arg0, s32 arg1, s32 arg2);
+s32 fn_80007DC4(s32 arg0, s32 arg1) {
+    Pool *r = (Pool *)fn_80007870(lbl_801A8760, (((arg1 + 0x1F) & ~0x1F) + 4) * arg0 + 0x10);
+    fn_80007E34(r, arg0, arg1);
+    return (s32)r;
+}
+
 void fn_80007E34(Pool *arg0, s32 arg1, s32 arg2) {
     s32 size;
     s32 stride;
@@ -5099,6 +5106,26 @@ s32 fn_800B15EC(s32 arg0) {
     return n;
 }
 
+void fn_800B1640(s32 arg0, s32 *arg1, u32 arg2) {
+    extern void fn_800EF078(s32, void *);
+    extern char lbl_801FED08[];
+    s32 *p = arg1 + 0;
+    u8 first = 0;
+    u8 bit = 1;
+    u8 i;
+    for (i = 0; i < 0x20; i++) {
+        if (arg2 & bit) {
+            if (first) {
+                fn_800EF078(arg0, lbl_801FED08);
+            }
+            fn_800EF078(arg0, (void *)*p);
+            first = 1;
+        }
+        bit = bit << 1;
+        p++;
+    }
+}
+
 void fn_800B1ACC(s16 arg0) {
     extern void *lbl_801FF76C;
     if ((void *) lbl_801FF76C != NULL) {
@@ -5213,10 +5240,8 @@ f32 fn_800B6EF8(void *arg0) {
 void fn_800B6F44(f32 *out, f32 x) {
     extern f32 lbl_8020128C;
     extern f32 lbl_802011F8;
-    f32 *tbl;
     s32 a = ((s32)(lbl_8020128C * x) + 2) >> 2;
-    tbl = lbl_801FF46C;
-    out[0] = tbl[(a + 0x1000) & 0x3FFF];
+    out[0] = lbl_801FF46C[(a + 0x1000) & 0x3FFF];
     out[1] = lbl_801FF46C[a & 0x3FFF];
     out[2] = out[3] = lbl_802011F8;
 }
