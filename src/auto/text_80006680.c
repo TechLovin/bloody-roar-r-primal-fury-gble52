@@ -3986,6 +3986,13 @@ void fn_800A6024(s16 arg0) {
     }
 }
 
+void fn_800A6050(s32 arg0) {
+    extern void *lbl_801FF704;
+    if (lbl_801FF704 != NULL) {
+        *(s32 *)((u8 *)lbl_801FF704 + 0x14) = arg0;
+    }
+}
+
 void fn_800A6218(void) {
     extern s32 lbl_801FF704;
     lbl_801FF704 = 0;
