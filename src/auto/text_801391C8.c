@@ -228,6 +228,25 @@ typedef struct PoolB {
     s32 f30;
 } PoolB;
 
+typedef struct N80165 {
+    u8 pad0[2];
+    u16 h2;
+    u16 pad4;
+    u16 h6;
+    s32 w8;
+    f32 fC;
+    f32 f10;
+    f32 f14;
+    f32 f18;
+    f32 f1C;
+    u8 pad20[0xC];
+    f32 f2C;
+    u8 pad30[0xC];
+    u8 data3C[1];
+} N80165;
+
+typedef struct N80165B { u8 pad0[0x16]; u16 h16; } N80165B;
+
 typedef struct N164 { u8 pad0[3]; u8 idx; u8 pad4; u8 prio; u8 pad6[0xE]; struct N164 *link; u32 pad18; s32 val; } N164;
 typedef struct N163 { u16 id; u8 idx; u8 pad; struct N163 *next0; struct N163 *next; struct N163 *prev; } N163;
 typedef struct N155 { struct N155 *next; unsigned key; int val; } N155;
@@ -7087,12 +7106,13 @@ void fn_80169FE4(s32 n) {
     while (i >= 0) {
         p = (void **)fn_80157BD0(0x94);
         memset(p, 0, 0x94);
-        if (p == NULL) {
+        if (p != NULL) {
+            i--;
+            *p = lbl_80200080;
+            lbl_80200080 = p;
+        } else {
             break;
         }
-        i--;
-        *p = lbl_80200080;
-        lbl_80200080 = p;
     }
     lbl_8020005C = 0;
     lbl_80200056 = 0;
