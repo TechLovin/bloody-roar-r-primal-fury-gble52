@@ -3,6 +3,7 @@
 
 typedef struct Unk800A5 { u8 pad0[4]; u16 flags; u8 pad6[0x17]; s8 unk1D; s8 unk1E; s8 unk1F; } Unk800A5;
 typedef struct V3 { f32 x, y, z; } V3;
+typedef struct Unk90D60 { char pad[0xC]; u32 flags; void (*cb)(void); } Unk90D60;
 typedef struct Pool { void **head; void **first; s32 count; s32 size; } Pool;
 typedef struct Ent80026 { u8 pad0[0x21C]; s32 f21C; u8 pad220[0x10]; s32 f230; } Ent80026;
 typedef struct St80026 { s32 pad0[2]; s32 f8; s32 fC; s32 f10; s32 f14; u8 pad18[0x508]; s32 f520; } St80026;
