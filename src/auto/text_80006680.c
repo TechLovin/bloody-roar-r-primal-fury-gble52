@@ -1,6 +1,14 @@
 /* Functions from 0x80006680 to 0x800EBFE8, found by decomp-toolkit. */
 #include "common.h"
 
+typedef struct { f32 x, y, z; } LV3;
+typedef struct { f32 x, y, z, w; } LV4;
+static inline void lv3sub(LV3 *r, LV3 *a, LV3 *b) { r->x = a->x - b->x; r->y = a->y - b->y; r->z = a->z - b->z; }
+static inline void lv3scale(LV3 *r, f32 t) { r->x *= t; r->y *= t; r->z *= t; }
+static inline void lv3add(LV3 *r, LV3 *a, LV3 *b) { r->x = a->x + b->x; r->y = a->y + b->y; r->z = a->z + b->z; }
+static inline void lv4sub(LV4 *r, LV4 *a, LV4 *b) { r->x = a->x - b->x; r->y = a->y - b->y; r->z = a->z - b->z; r->w = a->w - b->w; }
+static inline void lv4scale(LV4 *r, f32 t) { r->x *= t; r->y *= t; r->z *= t; r->w *= t; }
+static inline void lv4add(LV4 *r, LV4 *a, LV4 *b) { r->x = a->x + b->x; r->y = a->y + b->y; r->z = a->z + b->z; r->w = a->w + b->w; }
 extern u8 lbl_8017B838[];
 extern u8 lbl_801A8990[];
 typedef struct Blk32 { s32 w[8]; } Blk32;
