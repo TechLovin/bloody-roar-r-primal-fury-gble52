@@ -61,6 +61,11 @@ void fn_8014D92C(s32 arg0) {
     lbl_801FFF34 = arg0;
 }
 
+void fn_8014D934(s32 arg0) {
+    extern s32 lbl_801FFF38;
+    lbl_801FFF38 = arg0;
+}
+
 void fn_8014F160(void) {
 
 }
