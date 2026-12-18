@@ -22,7 +22,7 @@ typedef struct WThread {
     u16 state;
     char pad1[6];
     s32 priority;
-    char pad2[0xc];
+    char pad2[8];
     WThreadQ *queue;
     struct WThread *next;
     struct WThread *prev;
