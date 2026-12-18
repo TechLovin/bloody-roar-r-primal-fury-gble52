@@ -4199,9 +4199,10 @@ void fn_800B0A8C(void *arg0, void *arg1) {
 
 void fn_800B0AA8(f32 *arg0) {
     extern f32 lbl_802011B8;
-    arg0[0xB] = lbl_802011B8;
-    arg0[7] = lbl_802011B8;
-    arg0[3] = lbl_802011B8;
+    f32 z = lbl_802011B8;
+    arg0[0xB] = z;
+    arg0[7] = z;
+    arg0[3] = z;
 }
 
 void fn_800B0ABC(void *arg0, void *arg1) {
