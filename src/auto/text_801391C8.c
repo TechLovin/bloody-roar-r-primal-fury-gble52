@@ -7201,6 +7201,8 @@ extern f32 lbl_80201EE8;
 typedef s32 (*Fn801657D4)(s32, s32, s32, s32, u16, void *, u16, u16, f32, f32, f32, f32, f32, f32, f32, f32, f32, s32, s32);
 s32 fn_80165A60(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4) {
     extern s32 fn_801657D4(s32, s32, s32, s32, u16, void *, u16, u16, f32, f32, f32, f32, f32, f32, f32, f32, f32, s32, s32);
+    extern u8 lbl_801FC678[];
+    u8 *base = lbl_801FC678;
     u8 *tbl;
     N80165 *p;
     N80165B *q;
@@ -7212,7 +7214,7 @@ s32 fn_80165A60(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4) {
     if (arg2 >= 0x40) {
         return 0;
     }
-    tbl = lbl_801FC678 + arg2 * 4;
+    tbl = base + arg2 * 4;
     if (arg3 >= *(s32 *)(tbl + 0x400)) {
         return 0;
     }
@@ -7253,6 +7255,40 @@ s32 fn_80165BC8(s32 a, s32 b, s32 c) {
     t = ((s32 **)*(s32 *)(base + 0x200))[o->idx];
     if (t != NULL) v = *(u16 *)((u8 *)t + 0x16); else v = 0;
     return fn_801657D4(0, a, i, o->u8, o->idx, o->u3C, o->u6, v, lbl_80201EE8, lbl_80201EE8, lbl_80201EE8, o->u14, o->u18, o->u1C, o->u2C, o->uC, o->u10, 0, 1);
+}
+
+void fn_80165CC0(void *arg0) {
+    extern void *fn_80170C50(u8);
+    extern void fn_8016601C(void *);
+    extern void fn_80170798(void *);
+    extern void fn_80170B7C(void *, void *);
+    void **cur;
+    void *prev = NULL;
+    for (cur = fn_80170C50(*(u8 *)((u8 *)arg0 + 0x1D)); cur != NULL; prev = cur, cur = *cur) {
+        if (cur == arg0) {
+            void *p = *(void **)((u8 *)arg0 + 0x88);
+            void (*fn)(void *);
+            if (p != NULL) {
+                (*(s32 *)((u8 *)p + 0x50))--;
+            }
+            if (*(void **)((u8 *)arg0 + 0x8C) != NULL) {
+                fn_80170798(arg0);
+            }
+            fn_8016601C(cur);
+            fn_80170B7C(cur, prev);
+            p = *(void **)((u8 *)arg0 + 0x88);
+            if (p != NULL) {
+                void *q = *(void **)((u8 *)p + 0x58);
+                if (q != NULL) {
+                    fn = *(void (**)(void *))((u8 *)q + 4);
+                    if (fn != NULL) {
+                        fn(arg0);
+                    }
+                }
+            }
+            return;
+        }
+    }
 }
 
 void fn_80165DF4(s32 idx, RefObj *obj) {
@@ -7402,13 +7438,12 @@ void fn_80169FE4(s32 n) {
     while (i >= 0) {
         p = (void **)fn_80157BD0(0x94);
         memset(p, 0, 0x94);
-        if (p != NULL) {
-            i--;
-            *p = lbl_80200080;
-            lbl_80200080 = p;
-        } else {
-            break;
+        if (p == NULL) {
+            return;
         }
+        i--;
+        *p = lbl_80200080;
+        lbl_80200080 = p;
     }
     lbl_8020005C = 0;
     lbl_80200056 = 0;
