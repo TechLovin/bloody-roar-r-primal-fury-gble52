@@ -33,3 +33,7 @@ void DBOpen(void) {
 
 }
 
+void fn_8010B51C(void) {
+
+}
+
