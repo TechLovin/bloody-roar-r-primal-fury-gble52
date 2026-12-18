@@ -4235,18 +4235,22 @@ s32 fn_8002FD08(s32 *arg0) {
     extern s32 fn_80030608(void *, s32);
     extern void fn_8002FEE0(void *, s32);
     s32 r = -1;
-    s32 t = arg0[2];
-    if (t == 5) {
-        fn_8002FEE0(arg0, 0);
-    } else if (t < 5) {
-        if (t >= 3) {
-            r = fn_80030608(arg0, 0);
-            if (r >= 0) {
-                return r;
-            }
+    switch (arg0[2]) {
+    case 3:
+    case 4:
+        r = fn_80030608(arg0, 0);
+        if (r >= 0) {
+            return r;
         }
-    } else if (t < 0xD && t < 7) {
+        break;
+    case 5:
+        fn_8002FEE0(arg0, 0);
+        break;
+    case 6:
         fn_80030608(arg0, 1);
+        break;
+    case 0xC:
+        break;
     }
     return r;
 }
@@ -5478,6 +5482,19 @@ void fn_8008B204(void);
 void fn_800879F8(s32 arg0) {
     if (arg0 == 2) {
         fn_8008B204();
+    }
+}
+
+void fn_80087A28(void) {
+    extern char fn_80087A98[];
+    extern char lbl_80187508[];
+    s32 *temp_r3;
+
+    fn_800A5AC4(fn_8001A3C4((s32)lbl_80187508, 0x800), 0x69);
+    temp_r3 = fn_80007F88(6, fn_80087A98, 8);
+    if (temp_r3 != NULL) {
+        memset(temp_r3, 0, 8);
+        *temp_r3 = 0;
     }
 }
 
