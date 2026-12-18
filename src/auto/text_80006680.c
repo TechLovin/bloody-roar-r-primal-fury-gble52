@@ -4197,6 +4197,11 @@ s32 fn_8002EA94(void) {
     return 0;
 }
 
+void fn_8002FC10(s32 arg0) {
+    *(s32 *)(lbl_801A8D78 + 0x60) = arg0;
+    fn_800083E8(0x4000);
+}
+
 void fn_8002FC40(s32 *arg0) {
     extern void fn_80008924(void *, ...);
     extern char lbl_8017E460[];
