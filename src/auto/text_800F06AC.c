@@ -31,6 +31,14 @@ s32 fn_800F382C(void) {
     return 0;
 }
 
+s32 fn_800F4274(void *arg0) {
+    M2C_FIELD(arg0, s8 *, 0) = 0;
+    M2C_FIELD(arg0, s8 *, 1) = 8;
+    M2C_FIELD(arg0, s8 *, 2) = 1;
+    M2C_FIELD(arg0, s8 *, 3) = 0xA;
+    return 0;
+}
+
 s32 fn_800F5594(void) {
     return 0x54;
 }
