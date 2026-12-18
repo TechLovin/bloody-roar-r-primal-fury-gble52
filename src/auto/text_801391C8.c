@@ -396,6 +396,16 @@ void fn_80139864(void) {
     *(void **)(lbl_801A53A0 + 0x40) = fn_801393A4;
 }
 
+s32 fn_8013A0D8(void *arg0) {
+    s32 r;
+    if (arg0 != 0) {
+        r = fn_8013C558();
+        memcpy((void *)r, arg0, 0x20);
+        return r;
+    }
+    return 0;
+}
+
 extern char lbl_801A5580[];
 u32 *fn_8013A12C(u32 *arg0, u32 arg1) {
     u32 *n;
@@ -2578,20 +2588,22 @@ extern M2C_UNK lbl_801FF148;
 extern M2C_UNK lbl_801FF150;
 extern M2C_UNK lbl_801FF158;
 extern u8 lbl_801A68DC[];
-s32 fn_8014C0CC(Nd *o) {
-    s32 r;
-    if (o == NULL) {
-        return 0;
+s32 fn_8014C0CC(void *arg0) {
+    s32 var_r0;
+
+    if (arg0 != NULL) {
+        if (M2C_FIELD(arg0, s32 *, 0x14) & 0x4020) {
+            var_r0 = 0;
+        } else {
+            var_r0 = 1;
+        }
+        if (var_r0 == 0) {
+            /* Duplicate return node #5. Try simplifying control flow for better match */
+            return 0;
+        }
+        return M2C_FIELD(arg0, s32 *, 0x18);
     }
-    if (o->flags & 0x4020) {
-        r = 0;
-    } else {
-        r = 1;
-    }
-    if (r == 0) {
-        return 0;
-    }
-    return o->val;
+    return 0;
 }
 
 s32 fn_8014C104(void *arg0) {
@@ -3482,6 +3494,7 @@ void fn_80155C3C(void *arg0, void *arg1) {
     void *list;
     void **p;
     u32 *src;
+    void *res;
     s32 pad[2];
     memset(arg0, 0, 0x10);
     if (arg1 != NULL) {
@@ -3491,9 +3504,11 @@ void fn_80155C3C(void *arg0, void *arg1) {
             *(u32 *)arg0 = 0;
         }
         src = *(u32 **)((char *)arg1 + 4);
-        list = NULL;
+        res = NULL;
         p = &list;
-        if (src != NULL) {
+        list = NULL;
+        if (src == NULL) {
+        } else {
             for (; src[1] != 0; src += 2) {
                 n = fn_80154220(lbl_801FB3A4);
                 if (n == NULL) {
@@ -3504,8 +3519,9 @@ void fn_80155C3C(void *arg0, void *arg1) {
                 ((u32 *)*p)[1] = src[0];
                 p = (void **)*p;
             }
+            res = list;
         }
-        *(void **)((char *)arg0 + 4) = list;
+        *(void **)((char *)arg0 + 4) = res;
         *(s32 *)((char *)arg0 + 8) = -1;
         *(u8 *)((char *)arg0 + 0xC) = 1;
     }
