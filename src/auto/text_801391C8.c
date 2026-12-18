@@ -199,6 +199,18 @@ s32 fn_8013DFC8(void *arg0) {
     return 0;
 }
 
+extern s32 lbl_801A5AF0[];
+void fn_8013F8EC();
+s32 fn_8013F7BC(s32);
+void fn_80139A28(s32, s32);
+void fn_8013F570(void *, f32);
+void fn_80139A80(s32, s32, f32);
+void fn_8013DFE0(void *arg0, s32 arg1) {
+    if (arg0 != NULL) {
+        M2C_FIELD(arg0, s32 *, 4) |= arg1;
+    }
+}
+
 void fn_8013E2D8(void *arg0) {
     M2C_UNK fn_80139E68(s32);
     M2C_UNK fn_8013F5B0(s32, void *, s32);
