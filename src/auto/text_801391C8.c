@@ -9,6 +9,9 @@ extern u8 lbl_801FB2F0[];
 extern u8 lbl_801FB098[];
 extern void fn_80151BBC();
 
+typedef struct { s32 a; s32 b; } Pair8;
+typedef struct { s32 a; s32 b; s32 flag; } Ent12;
+
 typedef struct Node161 { struct Node161 *next; s32 id; u16 key; } Node161;
 extern Node161 **lbl_801FFFC4;
 extern Node161 *lbl_801FFFC0;
@@ -928,13 +931,12 @@ extern u8 lbl_801FFE9B;
 extern u8 lbl_801FFE9C;
 void fn_8013D240(s32 arg0) {
     extern struct E { s32 mask; void (*fn)(void); } lbl_801A5AB0[];
-    struct E *e = lbl_801A5AB0;
+    struct E *e;
     s32 m;
-    while ((m = e->mask) != 0) {
+    for (e = lbl_801A5AB0; (m = e->mask) != 0; e++) {
         if (arg0 & m) {
             e->fn();
         }
-        e++;
     }
 }
 
