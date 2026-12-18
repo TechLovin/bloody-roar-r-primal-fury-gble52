@@ -4493,6 +4493,10 @@ void fn_8011A6A4(void *arg0, f32 farg0, f32 farg1, f32 farg2) {
     M2C_FIELD(arg0, f32 *, 0x3C) = (f32) -farg2;
 }
 
+void fn_8011A6C0(u8 *arg0, u8 *arg1) {
+    *(u32 *)(arg0 + 0xC) = (arg1[0] << 24) | (arg1[1] << 16) | (arg1[2] << 8) | arg1[3];
+}
+
 s32 fn_8011B3A4(void *arg0) {
     return M2C_FIELD(arg0, s32 *, 0x14);
 }
@@ -4614,6 +4618,17 @@ void fn_8011C2CC(void) {
         *(u32 *)0xCC008000 = M2C_FIELD(gx, u32 *, 0x124);
         *(u16 *)((u8 *)gx + 2) = 0;
     }
+}
+
+void fn_8011C560(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4) {
+    u32 *p = (u32 *)((u8 *)gx + (arg0 * 4 + 0x130));
+    *p = (*p & 0xFFFF0FFF) | (arg1 << 12);
+    *p = (*p & 0xFFFFF0FF) | (arg2 << 8);
+    *p = (*p & 0xFFFFFF0F) | (arg3 << 4);
+    *p = (*p & 0xFFFFFFF0) | arg4;
+    *(u8 *)0xCC008000 = 0x61;
+    *(u32 *)0xCC008000 = *p;
+    *(u16 *)((u8 *)gx + 2) = 0;
 }
 
 void fn_8011D704(void) {
