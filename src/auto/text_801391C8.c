@@ -3261,9 +3261,9 @@ void fn_80151C04(u8 arg0) {
 }
 
 void fn_80151C9C(void) {
-    u8 i = 0;
+    s32 i = 0;
     do {
-        QList *q = (QList *)(lbl_801FB2F0 + i * 0xC);
+        QList *q = (QList *)(lbl_801FB2F0 + (u8)i * 0xC);
         QNode *n = q->head;
         s32 en = OSDisableInterrupts();
         while (n != NULL) {
@@ -3273,7 +3273,7 @@ void fn_80151C9C(void) {
         }
         OSRestoreInterrupts(en);
         i += 1;
-    } while ((s32)i < 4);
+    } while (i < 4);
 }
 
 s32 fn_80151D14(u8 arg0, s32 arg1, s32 arg2, u8 arg3, s32 arg4) {
@@ -4551,6 +4551,20 @@ void fn_80162AD4(N8016 *arg0, s32 arg1, u8 arg2) {
     fn_80162874(arg0, (s32)n);
 }
 
+void fn_80163070(u8 *arg0, u8 *arg1) {
+    extern M2C_UNK lbl_801FFFC8;
+    extern int fn_80162C3C();
+    extern int fn_80162874();
+    s8 b;
+    u8 a;
+    a = arg1[5];
+    b = M2C_FIELD(&lbl_801FFFC8, u8 *, 1) + 1;
+    fn_80162C3C(M2C_FIELD(&lbl_801FFFC8, u8 *, 1), &lbl_801FFFC8);
+    arg0[3] = b;
+    arg0[5] = a;
+    fn_80162874(arg0, arg1);
+}
+
 void fn_801630DC(u8 *arg0, u8 *arg1) {
     extern M2C_UNK lbl_801FFFC8;
     extern int fn_80162C3C();
@@ -5060,12 +5074,12 @@ void fn_801706E8(void *arg0, s32 arg1) {
 
 extern u16 lbl_8020005A;
 extern void *lbl_802000D8;
-u16 fn_80170720(void *arg0, void *arg1) {
-    if ((arg1 == NULL) || (arg0 == NULL) || (*(void **)((char *)arg0 + 0x8C) != NULL)) {
+s32 fn_80170720(RcObj *arg0, RcObj *arg1) {
+    if ((arg1 == NULL) || (arg0 == NULL) || (arg0->unk8C != NULL)) {
         return -1;
     }
-    *(void **)((char *)arg0 + 0x8C) = arg1;
-    return ++*(u16 *)((char *)arg1 + 0x32);
+    arg0->unk8C = arg1;
+    return ++arg1->refs;
 }
 
 u16 fn_8017075C(void *arg0, void *arg1) {
