@@ -1939,6 +1939,26 @@ s32 fn_800FC5A4(void) {
     return *(s32 *)0x800000E4;
 }
 
+void fn_800FC630(RQThread *thread) {
+    RQQueue *queue = thread->queue;
+    RQThread *next = thread->next;
+    RQThread *prev = thread->prev;
+    if (next == 0) {
+        queue->tail = prev;
+    } else {
+        next->prev = prev;
+    }
+    if (prev == 0) {
+        queue->head = next;
+    } else {
+        prev->next = next;
+    }
+    if (queue->head == 0) {
+        RunQueueBits_801FF9D0 &= ~(1u << (31 - thread->priority));
+    }
+    thread->queue = 0;
+}
+
 s32 fn_800FC698(TT_800FC698 *t) {
     s32 best = t->base;
     TL_800FC698 *l;
@@ -2571,8 +2591,10 @@ void fn_80103B98(Vec3_ *a, Vec3_ *b) {
     b->x = a->x * r; b->y = a->y * r; b->z = a->z * r;
 }
 
-f32 fn_80103BDC(Vec3_ *v) {
-    return v->x * v->x + v->y * v->y + v->z * v->z;
+f32 fn_80103BDC(void *arg0) {
+    M2C_ERROR(/* unknown instruction: ps_mul $f0, $f0, $f0 */);
+    M2C_ERROR(/* unknown instruction: ps_madd $f1, $f1, $f1, $f0 */);
+    return M2C_ERROR(/* unknown instruction: ps_sum0 $f1, $f1, $f0, $f0 */);
 }
 
 f32 fn_80103BF4(Vec3_ *v) {
