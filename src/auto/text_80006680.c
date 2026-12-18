@@ -14,6 +14,7 @@ typedef struct BndB { u8 p0[0x154]; f32 f154; } BndB;
 typedef struct BndD { u8 p0[0x28]; f32 *f28; } BndD;
 typedef struct BndC { u8 p0[0x20]; u8 *f20; u8 p24[0x64]; BndD *f88; f32 *f90; } BndC;
 extern s32 lbl_80178B48[];
+typedef struct E54 { u8 pad0[0x38]; u32 f38; u8 pad3C[0xc]; s32 f48; } E54;
 extern u8 lbl_8020000A;
 extern char lbl_80180AFC[];
 extern void fn_800135B4(void *, u32);
@@ -3369,6 +3370,13 @@ void fn_800C9700(void) {
         fn_800085D0();
         lbl_801FF828 = 0;
     }
+}
+
+s32 fn_800C97E4(BndC *a, u8 idx, f32 val) {
+    if (a->f90 != NULL) {
+        *(f32 *)((u8 *)a->f90 + idx) = val;
+    }
+    return 0;
 }
 
 s32 fn_800C9800(BndC *a) {
