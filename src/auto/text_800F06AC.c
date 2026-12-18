@@ -24,6 +24,7 @@ typedef struct TRKDbgState {
 extern TRKDbgState lbl_8019E6AC;
 void fn_800F4C8C(s32);
 typedef struct { u32 w[5]; } TRKInsn5;
+typedef struct { void *head; void *tail; } AlarmQueue_t;
 typedef struct OSCtx { u32 gpr[32]; u32 cr, lr, ctr, xer; double fpr[32]; u32 fpscr_pad, fpscr; u32 srr0, srr1; u16 mode, state; u32 gqr[8]; } OSCtx;
 
 typedef struct Buf { u8 pad0[8]; s32 cnt; u32 pos; u8 data[0x880]; } Buf;
@@ -129,12 +130,14 @@ f64 fn_800F06AC(f64 x) {
         g = lbl_80201740 * g * (lbl_80201748 - x * (g * g));
         g = lbl_80201740 * g * (lbl_80201748 - x * (g * g));
         return x * g;
-    } else if (x == lbl_80201738) {
-        return lbl_80201738;
-    } else if (x != lbl_80201738) {
-        return *(f32 *)lbl_8019E5B8;
     }
-    return *(f32 *)lbl_8019E5BC;
+    if (lbl_80201738 == x) {
+        return lbl_80201738;
+    }
+    if (x != lbl_80201738) {
+        return lbl_8019E5B8[0];
+    }
+    return lbl_8019E5BC[0];
 }
 
 f32 fn_800F0E7C(f32 x) {
@@ -578,6 +581,73 @@ s32 fn_800F1AE0(Buf800F *arg0, u8 *arg1, s32 arg2) {
 
 void fn_800F1BC4(struct Buf800F2 *a, void *b) {
     fn_800F1914(a, b, 1);
+}
+
+void fn_800F1BE8(Buf800F2 *arg0, u8 *arg1) {
+    u16 tmp;
+    u8 *p;
+    s32 r;
+    if (lbl_801CDE20[0] != 0) {
+        p = arg1;
+    } else {
+        p = (u8 *)&tmp;
+    }
+    r = fn_800F1914(arg0, p, 2);
+    if (lbl_801CDE20[0] == 0 && r == 0) {
+        arg1[0] = p[1];
+        arg1[1] = p[0];
+    }
+}
+
+void fn_800F1C68(Buf800F2 *arg0, u8 *arg1) {
+    u32 tmp;
+    u8 *p;
+    s32 r;
+    if (lbl_801CDE20[0] != 0) {
+        p = arg1;
+    } else {
+        p = (u8 *)&tmp;
+    }
+    r = fn_800F1914(arg0, p, 4);
+    if (lbl_801CDE20[0] == 0 && r == 0) {
+        arg1[0] = p[3];
+        arg1[1] = p[2];
+        arg1[2] = p[1];
+        arg1[3] = p[0];
+    }
+}
+
+void fn_800F1CF8(Buf800F2 *arg0, u8 *arg1) {
+    u64 tmp;
+    u8 *p;
+    s32 r;
+    if (lbl_801CDE20[0] != 0) {
+        p = arg1;
+    } else {
+        p = (u8 *)&tmp;
+    }
+    r = fn_800F1914(arg0, p, 8);
+    if (lbl_801CDE20[0] == 0 && r == 0) {
+        arg1[0] = p[7];
+        arg1[1] = p[6];
+        arg1[2] = p[5];
+        arg1[3] = p[4];
+        arg1[4] = p[3];
+        arg1[5] = p[2];
+        arg1[6] = p[1];
+        arg1[7] = p[0];
+    }
+}
+
+void fn_800F1FE4(s32 arg0) {
+    extern s32 lbl_801CF7D8[];
+    s32 sp10;
+    s32 sp8[2];
+    s32 *p = lbl_801CF7D8;
+    fn_800F1458(sp8, 2);
+    sp10 = arg0;
+    p[0] = -1;
+    ((void (*)(void *, void *))fn_800F1378)(sp8, p);
 }
 
 #pragma scheduling reset
@@ -1387,11 +1457,43 @@ void OSSetArenaLo(s32 arg0) {
     __OSArenaLo_801FEF28 = arg0;
 }
 
-u32 ICFlashInvalidate(void) {
-    u32 v = __mfspr(1008);
-    v |= 0x800;
+void ICInvalidateRange(u32 addr, u32 len) {
+    u32 n;
+    if (len > 0) {
+        n = len;
+        if (addr & 0x1F) n += 0x20;
+        n = (n + 0x1F) >> 5;
+        while (n--) {
+            __icbi(0, addr);
+            addr += 0x20;
+        }
+        __sync();
+        __isync();
+    }
+}
+
+s32 ICFlashInvalidate(void) {
+    M2C_ERROR(/* unknown instruction: mtspr HID0, $r3 */);
+    return M2C_ERROR(/* unknown instruction: mfspr $r3, HID0 */) | 0x800;
+}
+
+u32 ICEnable(void) {
+    u32 v;
+    __isync();
+    v = __mfspr(1008);
+    v |= 0x8000;
     __mtspr(1008, v);
     return v;
+}
+
+void LCDisable(void) {
+    u32 addr = 0xE0000000;
+    u32 i;
+    for (i = 0; i < 0x200; i++) {
+        __dcbi(0, addr);
+        addr += 0x20;
+    }
+    __mtspr(920, __mfspr(920) & 0x9FFFFFFF);
 }
 
 s32 fn_800F8440(void) {
@@ -1502,6 +1604,55 @@ void _ExitProcess(void) {
     PPCHalt();
 }
 
+extern u8 Ecb_801D0840[];
+extern void __OSMaskInterrupts(u32);
+extern void __OSUnmaskInterrupts(u32);
+extern u32 fn_800F9F14(s32);
+extern s32 EXIImm(s32, s32, s32, s32, s32);
+extern s32 EXISync(s32);
+extern void fn_800FE844(s32, s32, s32, s32);
+s32 fn_800FE4B0(s32 chan, s32 data, s32 len, s32 type) {
+    s32 n;
+    while (len != 0) {
+        if (len < 4) {
+            n = len;
+        } else {
+            n = 4;
+        }
+        if (EXIImm(chan, data, n, type, 0) == 0) {
+            return 0;
+        }
+        if (EXISync(chan) == 0) {
+            return 0;
+        }
+        data += n;
+        len -= n;
+    }
+    return 1;
+}
+
+s32 EXIDma(s32 chan, u32 addr, s32 len, s32 type, u32 cb) {
+    u32 *ecb = (u32 *)(Ecb_801D0840 + chan * 0x40);
+    s32 en = OSDisableInterrupts();
+    volatile u32 *regs;
+    if ((ecb[3] & 3) || !(ecb[3] & 4)) {
+        OSRestoreInterrupts(en);
+        return 0;
+    }
+    ecb[1] = cb;
+    if (ecb[1] != 0) {
+        fn_800FE844(chan, 0, 1, 0);
+        __OSUnmaskInterrupts(0x200000 >> (chan * 3));
+    }
+    ecb[3] |= 1;
+    regs = (volatile u32 *)(0xCC006800 + chan * 0x14);
+    regs[1] = addr & 0x03FFFFE0;
+    regs[2] = len;
+    regs[3] = (type << 2) | 3;
+    OSRestoreInterrupts(en);
+    return 1;
+}
+
 s32 fn_800FF9FC(void) {
     s32 OSGetConsoleType();
     extern s32 lbl_801FF9E0;
@@ -1523,6 +1674,40 @@ s32 fn_800FF9FC(void) {
 
 s32 fn_800FFA6C(void) {
     return 4;
+}
+
+void SIInit(void) {
+    extern void SIInterruptHandler_800FFFCC(void);
+    extern u32 SIGetType(s32);
+    extern void SISetSamplingRate(s32);
+    extern void __OSSetInterruptHandler(s32, void*);
+    extern void __OSUnmaskInterrupts(u32);
+    SIStateX *si = &Packet_801D0900;
+    volatile u32 *reg;
+    si->packet[3].chan = -1;
+    si->packet[2].chan = -1;
+    si->packet[1].chan = -1;
+    si->packet[0].chan = -1;
+    Si_801A07E0.poll = 0;
+    SISetSamplingRate(0);
+    reg = &__SIRegs[0x34 / 4];
+    while (*reg & 1) {
+    }
+    *reg = 0x80000000;
+    __OSSetInterruptHandler(0x14, SIInterruptHandler_800FFFCC);
+    __OSUnmaskInterrupts(0x800);
+    SIGetType(0);
+    SIGetType(1);
+    SIGetType(2);
+    SIGetType(3);
+}
+
+void fn_80100894(s32 arg0, u32 arg1) {
+    *(volatile u32 *)((u8 *)__SIRegs + arg0 * 12) = arg1;
+}
+
+void fn_801008A8(void) {
+    __SIRegs[0x38 / 4] = 0x80000000;
 }
 
 u32 SISetXY(u32 x, u32 y) {
