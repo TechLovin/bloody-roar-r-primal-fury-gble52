@@ -4090,6 +4090,20 @@ QNode *fn_80108014(void) {
     return 0;
 }
 
+s32 fn_801080B4(void) {
+    s32 en = OSDisableInterrupts();
+    s32 i;
+    for (i = 0; i < 4; i++) {
+        QNode *q = &lbl_801D0DF8[i];
+        if (q->next != q) {
+            OSRestoreInterrupts(en);
+            return 1;
+        }
+    }
+    OSRestoreInterrupts(en);
+    return 0;
+}
+
 u32 fn_80109E38(u32 arg0) {
     u32 old = lbl_801FFB3C;
     lbl_801FFB3C = arg0;
