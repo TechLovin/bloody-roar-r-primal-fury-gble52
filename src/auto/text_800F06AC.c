@@ -130,6 +130,10 @@ s32 fn_80107D6C(void) {
     return 0x80000000;
 }
 
+void fn_8010A058(s32 arg0) {
+    *(s32 *)0xCC006C0C = arg0;
+}
+
 s32 fn_8010AA80(void) {
     return 0x4000;
 }
