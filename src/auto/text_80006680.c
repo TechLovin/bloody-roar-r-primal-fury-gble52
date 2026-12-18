@@ -431,6 +431,27 @@ void fn_8000EBA0(void) {
     fn_800A7B30(0x80);
 }
 
+u32 *fn_8000F170(u32 arg0, u32 arg1, s32 arg2) {
+    PNode *n;
+    s32 i = 0;
+    if (lbl_801AA428.unk8 == NULL) {
+        return NULL;
+    }
+    n = lbl_801AA428.unk14;
+    while ((u32)n->item != 1) {
+        u32 *it = n->item;
+        u32 f = *it;
+        n = n->next;
+        if ((f & arg0) && !(f & arg1)) {
+            if (i >= arg2) {
+                return it;
+            }
+            i++;
+        }
+    }
+    return NULL;
+}
+
 extern s32 strlen(const char *);
 s32 fn_8000F1D8(u32 arg0, u32 arg1) {
     PNode *n;
@@ -1936,7 +1957,6 @@ void fn_800BF6CC(s32 arg0, s32 arg1) {
 extern s32 lbl_80197DB8[];
 extern char fn_800BFDD4[];
 void fn_800C52D8(s32 *, s32);
-void fn_800C5284(s32);
 void fn_800BF718(void) {
     s32 i;
     for (i = 2; i < 4; i++) {
