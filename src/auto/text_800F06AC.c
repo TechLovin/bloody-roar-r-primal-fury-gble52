@@ -1,6 +1,25 @@
 /* Functions from 0x800F06AC to 0x8011EB90, found by decomp-toolkit. */
 #include "common.h"
 
+typedef struct FMutex FMutex;
+typedef struct FThread FThread;
+struct FMutex {
+    void *q_head;
+    void *q_tail;
+    FThread *thread;
+    s32 count;
+    FMutex *next;
+    FMutex *prev;
+};
+struct FThread {
+    u8 pad[0x2d0];
+    s32 prio;
+    u8 pad2[0x1c];
+    FMutex *mutex;
+    FMutex *mhead;
+    FMutex *mtail;
+};
+
 extern void __OSMaskInterrupts(u32);
 
 typedef struct { f32 x, y, z; } Vec3_;
@@ -2060,38 +2079,38 @@ u16 fn_800FC2B8(s32 idx) {
     s32 *sram = Scb_801CFE00;
     s32 enabled = OSDisableInterrupts();
     s32 *lock = &sram[0x12];
+    SramView *v;
     u16 val;
     if (*lock != 0) {
         OSRestoreInterrupts(enabled);
-        sram = 0;
+        v = 0;
     } else {
         sram[0x11] = enabled;
         *lock = 1;
-        sram = Scb_801CFE00 + 5;
+        v = (SramView *)(Scb_801CFE00 + 5);
     }
-    val = *(u16 *)((char *)sram + idx * 2 + 0x1C);
+    val = v->a[idx + 3];
     fn_800FBD10(0, 0x14);
     return val;
 }
 
-void fn_800FC33C(s32 idx, u16 v) {
+void fn_800FC33C(s32 idx, u16 val) {
     extern s32 Scb_801CFE00[];
     extern void fn_800FBD10(s32, s32);
     s32 *sram = Scb_801CFE00;
     s32 enabled = OSDisableInterrupts();
     s32 *lock = &sram[0x12];
-    u16 *p;
+    SramView *v;
     if (*lock != 0) {
         OSRestoreInterrupts(enabled);
-        sram = 0;
+        v = 0;
     } else {
         sram[0x11] = enabled;
         *lock = 1;
-        sram = Scb_801CFE00 + 5;
+        v = (SramView *)(Scb_801CFE00 + 5);
     }
-    p = (u16 *)((char *)sram + idx * 2 + 0x1C);
-    if (*p != v) {
-        *p = v;
+    if (v->a[idx + 3] != val) {
+        v->a[idx + 3] = val;
         fn_800FBD10(1, 0x14);
     } else {
         fn_800FBD10(0, 0x14);
