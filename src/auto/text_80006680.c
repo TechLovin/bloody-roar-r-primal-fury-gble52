@@ -2014,6 +2014,7 @@ s32 fn_8000D294(void) {
     s32 ret = 0;
     u8 *g;
     u32 *flags;
+    s32 pad[2];
     fn_8000D364(lbl_801AA414, 0);
     fn_8008FAB4();
     fn_800E8B54();
@@ -4379,7 +4380,7 @@ s32 fn_8005C3EC(u8 *arg0) {
             fn_80067554(arg0);
             return 0;
         }
-        *(s32 *)(arg0 + 0xA0) -= 1;
+        *(s32 *)(arg0 + 0xA0) = v - 1;
         return 1;
     }
     return 0;
