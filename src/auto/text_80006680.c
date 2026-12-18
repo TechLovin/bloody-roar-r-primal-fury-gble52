@@ -2774,6 +2774,26 @@ void *fn_8000DC64(const char *arg1) {
     return node;
 }
 
+s32 fn_8000DD20(char *name) {
+    extern char lbl_801AA400[];
+    s32 s;
+    char *e;
+    char **p;
+    s32 len;
+    for (p = *(char ***)(lbl_801AA400 + 0x10); (e = *p) != (char *)1; p = (char **)p[2]) {
+        s = (s32)name;
+        len = strlen((char *)s);
+        if (len > 0x3F) {
+            s = len + s;
+            s -= 0x3F;
+        }
+        if (fn_800EEF54((s32)(e + 0x64), s) == 0) {
+            return (s32)e;
+        }
+    }
+    return 0;
+}
+
 void fn_8000E3CC(s32 arg0) {
     s32 i, j;
     E88 *p;
@@ -3798,10 +3818,12 @@ void fn_8001AD14(u8 *arg0) {
 
 void fn_8001AD70(u8 *arg0, s32 arg1, s32 arg2, s32 arg3) {
     if (arg0 != NULL) {
-        u8 *p = arg0 + arg2 * 4;
-        *(s32 *)(p + 0x110) = fn_8001AF94(arg1, arg3);
-        fn_8015857C(*(s32 *)(p + 0x110), *(s32 *)(arg0 + 0x30));
-        fn_801584C4(*(s32 *)(p + 0x110), 1);
+        s32 *p;
+        s32 v = fn_8001AF94(arg1, arg3);
+        p = (s32 *)arg0 + arg2;
+        p[0x44] = v;
+        fn_8015857C(p[0x44], *(s32 *)(arg0 + 0x30));
+        fn_801584C4(p[0x44], 1);
     }
 }
 
@@ -4675,6 +4697,22 @@ s32 fn_80024950(s32 arg0) {
     *(s32 *)(g + 0x18) = n;
     return n;
 }
+
+#pragma dont_inline on
+s32 fn_800249A8(s32 unused) {
+    u8 *g = (u8 *)&lbl_801AAFF8;
+    s16 *p = (s16 *)(g + 0xA4);
+    s32 n = 0;
+    s32 i;
+    for (i = 0; i < *(s32 *)(g + 0x54); i++) {
+        if ((*(u16 *)p & 1) && p[3] == 0) {
+            n++;
+        }
+        p = (s16 *)((u8 *)p + 0x170);
+    }
+    return n;
+}
+#pragma dont_inline reset
 
 s32 fn_800249F4(void) {
     u8 *g = (u8 *)&lbl_801AAFF8;
@@ -7601,6 +7639,23 @@ void fn_800A79E8(u32 arg0) {
             }
         }
     }
+}
+
+void fn_800A7EA4(u32 arg0, u32 arg1) {
+    extern u8 lbl_801A8D78[];
+    extern u8 *lbl_801FF710;
+    #define SP (*(u8 **)(lbl_801FF710 + 0x2C))
+    if (*(u32 *)(lbl_801A8D78 + 0x3C) == 0 && lbl_801FF710 != NULL && SP != NULL) {
+        *SP++ = 0x96;
+        SP[3] = arg0; SP[2] = arg0 >> 8; SP[1] = arg0 >> 16; SP[0] = arg0 >> 24;
+        SP += 4;
+        SP[3] = arg1; SP[2] = arg1 >> 8; SP[1] = arg1 >> 16; SP[0] = arg1 >> 24;
+        SP += 4;
+        if (*(u32 *)(lbl_801A8D78 + 0x3C) == 0 && lbl_801FF710 != NULL && SP != NULL) {
+            *SP = 0;
+        }
+    }
+    #undef SP
 }
 
 void fn_800A7F78(u32 arg0, u32 arg1) {
