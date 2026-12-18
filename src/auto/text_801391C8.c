@@ -2555,11 +2555,7 @@ void fn_8014BE9C(Nd *o) {
 Nd *fn_8014C040(Nd *o) {
     Nd *c;
     Nd *k;
-    if (o == NULL) {
-        return NULL;
-    }
-    c = o->parent;
-    if (c == NULL) {
+    if (o == NULL || (c = o->parent) == NULL) {
         return NULL;
     }
     k = c->child;
@@ -2837,6 +2833,34 @@ u32 fn_8014F37C(s32 arg0) {
         OSSetArenaLo(lo);
     }
     return ret;
+}
+
+extern u8 lbl_801FB098[];
+extern u8 lbl_801FAEA0[];
+extern s32 lbl_801FF1BC;
+extern f32 lbl_80201C3C;
+extern f32 lbl_80201C40;
+void fn_8011A428(void *, f32, f32, f32, f32, f32, f32);
+void fn_8011A694(void *, f32, f32, f32);
+void fn_8011A6A4(void *, f32, f32, f32);
+void fn_8011A6C0(void *, s32 *);
+void fn_8011A6E8(void *, s32);
+void fn_8013D240(s32);
+void fn_8014F440(void) {
+    u8 spC[0x40];
+    s32 sp8;
+    s32 i;
+    fn_8011A694(spC, lbl_80201C3C, lbl_80201C40, lbl_80201C40);
+    fn_8011A6A4(spC, lbl_80201C3C, lbl_80201C40, lbl_80201C40);
+    fn_8011A428(spC, lbl_80201C3C, lbl_80201C40, lbl_80201C40, lbl_80201C3C, lbl_80201C40, lbl_80201C40);
+    sp8 = lbl_801FF1BC;
+    fn_8011A6C0(spC, &sp8);
+    i = 0;
+    do {
+        fn_8011A6E8(spC, fn_80141E6C(i));
+        i++;
+    } while (i < 8);
+    fn_8013D240(-1);
 }
 
 extern St801F9A68 lbl_801F9A68;
@@ -4661,13 +4685,17 @@ void fn_801706E8(void *arg0, s32 arg1) {
 void fn_801736F8(u8 *base, u8 *dst, s32 stride, u8 *st) {
     u32 **pp = (u32 **)(base + *(s32 *)st * 16 + 0x61DC);
     u32 *src = *pp;
+    u32 b = src[1];
+    u32 c = src[2];
+    u32 d = src[3];
+    u32 a = src[0];
     u8 *p = dst + stride;
-    *(u32 *)dst = src[0];
-    *(u32 *)p = src[1];
+    *(u32 *)dst = a;
+    *(u32 *)p = b;
     p += stride;
-    *(u32 *)p = src[2];
+    *(u32 *)p = c;
     p += stride;
-    *(u32 *)p = src[3];
+    *(u32 *)p = d;
     *pp = src + 4;
     st[0x14] = st[0x10];
 }
