@@ -31,6 +31,7 @@ typedef struct QEnt {
     u32 unk18;
     void *unk1C;
 } QEnt;
+typedef struct VIRegs { char pad[0x2C]; u16 line; u16 count; } VIRegs;
 typedef struct VIInfo { char pad[0x18]; u16 unk18; u16 unk1A; } VIInfo;
 
 typedef struct OSResetFn {
@@ -6235,6 +6236,7 @@ s32 fn_8010C5D8(s32 arg0, s32 *arg1) {
     s32 EXIDeselect(s32);
     u32 cmd;
     s32 err;
+    s32 ret;
     if (!EXISelect(arg0, 0, 4)) {
         return -3;
     }
@@ -6245,10 +6247,11 @@ s32 fn_8010C5D8(s32 arg0, s32 *arg1) {
     err |= !EXIImm(arg0, (s32)arg1, 1, 0, 0);
     err |= !EXISync(arg0);
     err |= !EXIDeselect(arg0);
+    ret = 0;
     if (err) {
-        return -3;
+        ret = -3;
     }
-    return 0;
+    return ret;
 }
 
 void fn_8010D0D4(void *arg0) {
