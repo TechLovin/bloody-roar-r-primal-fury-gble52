@@ -490,7 +490,6 @@ void usr_put_initialize(void) {
 
 }
 
-#pragma peephole off
 #pragma scheduling off
 s32 fn_800F2268(s32 arg0) {
     u8 sp8[8];
