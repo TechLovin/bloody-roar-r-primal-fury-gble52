@@ -289,30 +289,28 @@ void fn_800ED4AC(char *s, const char *fmt, ...) {
     va_list args;
     StrCtx ctx;
     u32 n;
-    u32 max = -1;
+    u32 i;
     va_start(args, fmt);
     ctx.s = s;
-    ctx.max = max;
+    ctx.max = -1;
     ctx.count = 0;
     n = __pformatter(fn_800ED674, &ctx, fmt, args);
-    if (n >= max) {
-        n = max - 1;
+    i = n;
+    if (n >= (u32)-1) {
+        i = -2;
     }
-    s[n] = 0;
+    s[i] = 0;
 }
 
-void fn_800ED580(char *s, const char *fmt, va_list args) {
+s32 fn_800ED580(char *s, const char *fmt, va_list args) {
     StrCtx ctx;
-    u32 n;
-    u32 max = -1;
+    s32 n;
     ctx.s = s;
-    ctx.max = max;
+    ctx.max = -1;
     ctx.count = 0;
     n = __pformatter(fn_800ED674, &ctx, fmt, args);
-    if (n >= max) {
-        n = max - 1;
-    }
-    s[n] = 0;
+    s[(u32)n < (u32)-1 ? n : -2] = 0;
+    return n;
 }
 
 extern s32 fwide(FileFlags *, s32);
@@ -325,13 +323,8 @@ s32 vprintf(const char *fmt, va_list args) {
 }
 
 void fn_800ED674(s32 *p, void *src, u32 n) {
-    u32 len;
     s32 pos = p[2];
-    if (pos + n <= (u32)p[1]) {
-        len = n;
-    } else {
-        len = p[1] - pos;
-    }
+    u32 len = (pos + n <= (u32)p[1]) ? n : p[1] - pos;
     memcpy(p[0] + pos, src, len);
     p[2] += len;
 }
