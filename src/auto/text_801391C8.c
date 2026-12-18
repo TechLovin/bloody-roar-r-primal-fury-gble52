@@ -703,6 +703,24 @@ s32 fn_8013A168(u32 arg0) {
     return 0;
 }
 
+s32 fn_8013BF08(u32 arg0) {
+    extern M2C_UNK lbl_801FF048;
+    extern M2C_UNK lbl_801FF060;
+    extern void fn_801615F4(M2C_UNK *, M2C_UNK, M2C_UNK *);
+    switch (arg0) {
+    case 4: return 0;
+    case 5: return 1;
+    case 6: return 2;
+    case 7: return 3;
+    case 8: return 4;
+    case 9: return 5;
+    case 10: return 6;
+    case 11: return 7;
+    }
+    fn_801615F4(&lbl_801FF048, 0x6b0, &lbl_801FF060);
+    return 4;
+}
+
 s32 fn_8013BF9C(u32 arg0) {
     extern M2C_UNK lbl_801FF048;
     extern M2C_UNK lbl_801FF060;
@@ -7340,34 +7358,25 @@ s32 fn_80165BC8(s32 a, s32 b, s32 c) {
     return fn_801657D4(0, a, i, o->u8, o->idx, o->u3C, o->u6, v, lbl_80201EE8, lbl_80201EE8, lbl_80201EE8, o->u14, o->u18, o->u1C, o->u2C, o->uC, o->u10, 0, 1);
 }
 
-void fn_80165CC0(void *arg0) {
-    extern void *fn_80170C50(u8);
+void fn_80165CC0(Emitter *arg0) {
+    extern Emitter *fn_80170C50(u8);
     extern void fn_8016601C(void *);
     extern void fn_80170798(void *);
     extern void fn_80170B7C(void *, void *);
-    void **cur;
-    void *prev = NULL;
-    for (cur = fn_80170C50(*(u8 *)((u8 *)arg0 + 0x1D)); cur != NULL; prev = cur, cur = *cur) {
+    Emitter *cur;
+    Emitter *prev = NULL;
+    for (cur = fn_80170C50(arg0->id); cur != NULL; prev = cur, cur = cur->next) {
         if (cur == arg0) {
-            void *p = *(void **)((u8 *)arg0 + 0x88);
-            void (*fn)(void *);
-            if (p != NULL) {
-                (*(s32 *)((u8 *)p + 0x50))--;
+            if (arg0->own != NULL) {
+                arg0->own->cnt--;
             }
-            if (*(void **)((u8 *)arg0 + 0x8C) != NULL) {
+            if (arg0->x8c != NULL) {
                 fn_80170798(arg0);
             }
             fn_8016601C(cur);
             fn_80170B7C(cur, prev);
-            p = *(void **)((u8 *)arg0 + 0x88);
-            if (p != NULL) {
-                void *q = *(void **)((u8 *)p + 0x58);
-                if (q != NULL) {
-                    fn = *(void (**)(void *))((u8 *)q + 4);
-                    if (fn != NULL) {
-                        fn(arg0);
-                    }
-                }
+            if (arg0->own != NULL && arg0->own->vt != NULL && arg0->own->vt->cb != NULL) {
+                arg0->own->vt->cb(arg0);
             }
             return;
         }
