@@ -2534,8 +2534,8 @@ void fn_80149CB0(char *arg0) {
 }
 
 void fn_8014BE9C(Nd *o) {
-    u32 t;
     u32 f;
+    u32 t;
     while (o != NULL) {
         Nd *c;
         u32 m = 0x8FFFFFFF;
@@ -2552,25 +2552,47 @@ void fn_8014BE9C(Nd *o) {
     }
 }
 
+Nd *fn_8014C040(Nd *o) {
+    Nd *c;
+    if (o != NULL) {
+        c = o->parent;
+        if (c == NULL) {
+            return NULL;
+        }
+        c = c->child;
+        if (o == c) {
+            return NULL;
+        }
+        while (c != NULL) {
+            if (c->next == o) {
+                return c;
+            }
+            c = c->next;
+        }
+        fn_8016164C(&lbl_801FF158, 0x5d0, lbl_801A68DC);
+    }
+    return NULL;
+}
+
 extern void fn_8014D808(void *);
 extern M2C_UNK lbl_801FF148;
 extern M2C_UNK lbl_801FF150;
 extern M2C_UNK lbl_801FF158;
 extern u8 lbl_801A68DC[];
 s32 fn_8014C0CC(Nd *o) {
-    if (o != NULL) {
-        s32 r;
-        if (o->flags & 0x4020) {
-            r = 0;
-        } else {
-            r = 1;
-        }
-        if (r == 0) {
-            return 0;
-        }
-        return o->val;
+    s32 r;
+    if (o == NULL) {
+        return 0;
     }
-    return 0;
+    if (o->flags & 0x4020) {
+        r = 0;
+    } else {
+        r = 1;
+    }
+    if (r == 0) {
+        return 0;
+    }
+    return o->val;
 }
 
 s32 fn_8014C104(void *arg0) {
@@ -2585,11 +2607,13 @@ void fn_8014C11C(Nd *o, u32 bits) {
         if ((o->flags ^ bits) & 8) {
             if (o != NULL) {
                 s32 r;
+                u32 fl;
                 if (o == NULL) {
                     fn_801615F4(&lbl_801FF148, 0x232, &lbl_801FF150);
                 }
+                fl = o->flags;
                 r = 0;
-                if (!(o->flags & 0x800000) && (o->flags & 0x40)) {
+                if (!(fl & 0x800000) && (fl & 0x40)) {
                     r = 1;
                 }
                 if (r == 0) {
@@ -3994,8 +4018,9 @@ void fn_80162990(N8016 *arg0, s32 arg1, u8 arg2, u8 arg3) {
 
 void fn_80162A64(N8016 *arg0, s32 arg1, N8016 *arg2) {
     extern void fn_80162874(void *, s32);
-    u8 t3 = arg2->b3;
-    u8 t5 = arg2->b5;
+    u8 t3, t5;
+    t5 = arg2->b5;
+    t3 = arg2->b3;
     arg0->x1C = arg1;
     arg0->b3 = t3;
     arg0->b5 = t5;
