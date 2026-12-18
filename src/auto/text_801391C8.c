@@ -6413,18 +6413,31 @@ void fn_80162DAC(N8016 *arg0, u8 arg1, u8 arg2) {
     fn_80162874(arg0, next);
 }
 
-void fn_80162E78(u8 *arg0, u8 *arg1) {
+void fn_80162E78(N8016 *arg0, N8016 *arg1) {
     extern int fn_80162C3C();
-    extern int fn_80162874();
+    extern void fn_80162874(void *, void *);
     u8 b;
     u8 a;
     u8 pad[16];
-    a = arg1[5];
-    b = arg1[3];
+    a = arg1->b5;
+    b = arg1->b3;
     fn_80162C3C();
-    arg0[3] = b;
-    arg0[5] = a;
-    fn_80162874(&arg0[0], &arg1[0]);
+    arg0->b3 = b;
+    arg0->b5 = a;
+    fn_80162874(arg0, arg1);
+}
+
+void fn_80162EDC(N8016 *arg0, N8016 *arg1) {
+    extern void fn_80162874(void *, s32);
+    extern void fn_80162C3C(void *);
+    u8 b, a;
+    s32 pad[4];
+    a = arg1->b5;
+    b = arg1->b3;
+    fn_80162C3C(arg0);
+    arg0->b3 = b;
+    arg0->b5 = a;
+    fn_80162874(arg0, (s32)arg1->next);
 }
 
 void fn_80162FCC(N8016 *arg0, u8 arg1) {
@@ -7003,6 +7016,26 @@ void fn_8016A200(void *arg0) {
         lbl_80200078 = p;
         p = *p;
     }
+}
+
+extern void *fn_8016BC70();
+extern void fn_801615F4(void *, int, void *);
+void *fn_8016BBD8(s32 a, s32 b, s32 c, s32 d, s32 e, RefObj *obj) {
+    extern char lbl_801A83FC[];
+    extern char lbl_801A8408[];
+    u8 *r = (u8 *)fn_8016BC70();
+    if (r == NULL) {
+        return NULL;
+    }
+    *(RefObj **)(r + 0x10) = obj;
+    if (obj != NULL) {
+        obj->refs++;
+        if (obj->refs == 0xFFFF) {
+            fn_801615F4(lbl_801A83FC, 0x5D, lbl_801A8408);
+        }
+    }
+    *(u16 *)(r + 0x16) |= 0x200;
+    return r;
 }
 
 void fn_8016C470(s32 arg0) {
