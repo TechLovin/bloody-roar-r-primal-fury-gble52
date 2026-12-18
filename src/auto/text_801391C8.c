@@ -1092,7 +1092,7 @@ s32 fn_80145D48(u8 **arg0) {
 }
 
 extern char lbl_801F99F8[];
-void fn_80154378(void *);
+void fn_80154378(void *, s32);
 void fn_80146810(s32 arg0) {
     extern char lbl_801F99F8[];
     void fn_80154378(void *, s32);
