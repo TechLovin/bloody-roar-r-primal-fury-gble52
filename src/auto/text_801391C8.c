@@ -137,6 +137,12 @@ void fn_801391C8(s32 arg0) {
     lbl_801FFE4C = arg0;
 }
 
+void fn_801391D0(void *arg0, s32 arg1) {
+    if (arg0 != NULL) {
+        M2C_FIELD(arg0, s32 *, 0x14) |= arg1;
+    }
+}
+
 void **fn_801394B4(void **arg0) {
     extern u32 fn_8015B148();
     extern void **fn_8015B08C();
@@ -2362,6 +2368,38 @@ void fn_8014F160(void) {
 
 }
 
+extern St801F9A68 lbl_801F9A68;
+extern s32 lbl_801FF1A0, lbl_801FF1B4, lbl_801FF1B8, lbl_801FF3B0, lbl_801FFF60, lbl_801FFF64;
+extern s32 OSGetArenaLo(void);
+extern s32 OSGetArenaHi(void);
+extern void OSSetArenaLo(s32);
+extern void fn_800F75F0(s32);
+extern s32 fn_800F7600(s32, s32, s32);
+extern s32 fn_800F7670(s32, s32);
+extern s32 fn_800FA930(void);
+void fn_80153EAC(s32, s32);
+void fn_8014F4EC(void) {
+    s32 lo, hi, a, b;
+    s32 *g = (s32 *)&lbl_801F9A68;
+    lo = OSGetArenaLo();
+    hi = OSGetArenaHi();
+    g[3] = fn_800FA930();
+    g[4] = g[3] - OSGetArenaHi() + OSGetArenaLo() - g[5] - g[6];
+    a = fn_800F7600(lo, hi, lbl_801FF1B4);
+    OSSetArenaLo(a);
+    a = (a + 0x1F) & ~0x1F;
+    b = hi & ~0x1F;
+    lbl_801FF3B0 = fn_800F7670(a, a + lbl_801FF1B8);
+    a += lbl_801FF1B8;
+    lbl_801FFF60 = a;
+    lbl_801FFF64 = b;
+    lbl_801FF1A0 = fn_800F7670(a, b);
+    fn_800F75F0(lbl_801FF1A0);
+    g[7] = b - a;
+    fn_80153EAC(b - a, 0);
+    OSSetArenaLo(b);
+}
+
 #pragma push
 #pragma dont_inline on
 s32 fn_8014F5EC(void) {
@@ -2478,16 +2516,22 @@ s32 fn_8014FED4(void) {
 void fn_80150234(s32 arg0) {
     u8 *p = lbl_801F9AA0;
     s32 id;
-    if (*(s32 *)(p + 0x15D4) >= 2) {
+    s32 sp[4];
+    s32 n = *(s32 *)(p + 0x15D4);
+    if (n >= 2) {
+        u8 *e;
         id = -1;
-        while (id == -1) {
-            fn_80101E0C();
-            id = fn_8014FEE4();
+        if (n >= 2) {
+            do {
+                fn_80101E0C();
+                id = fn_8014FEE4();
+            } while (id == -1);
         }
-        fn_8014FFE8(p + 0x1400, ((s32 *)(p + id * 0x60))[0x1458 / 4], arg0);
-        do {
+        e = p + id * 0x60;
+        fn_8014FFE8(p + 0x1400, *(s32 *)(e + 0x1458), arg0);
+        while (fn_8014FED4() == 0) {
             fn_801191B4();
-        } while (fn_8014FED4() == 0);
+        }
         *(s32 *)(p + 0x15E0) = 1;
         *(s32 *)(p + 0x15E4) = id;
         fn_80119200();
