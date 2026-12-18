@@ -11,6 +11,15 @@ typedef struct E146 { u32 id; u32 pad; } E146;
 typedef struct R146 { u16 pad0[3]; u16 cnt; } R146;
 typedef struct N146 { struct N146 *next; R146 *res; } N146;
 typedef struct O146 { struct O146 *next; N146 *list; } O146;
+typedef struct { u32 pad0[2]; u32 flags; } F144210;
+typedef struct { u8 pad0[8]; u32 flags; F144210 *a; F144210 *b; } O144210;
+static inline s32 chk144210(F144210 *o) {
+    s32 t = 0;
+    if (o != NULL && (o->flags & 2)) {
+        t = 1;
+    }
+    return t;
+}
 typedef struct { s32 w[4]; } Q4_80144F78;
 typedef struct { s32 w[2]; } Q2_80144F40;
 typedef struct Obj80139708 {
@@ -936,6 +945,32 @@ s32 fn_80143690(void *arg0) {
         fn_801615F4(&lbl_801FF0F8, 0x299, &lbl_801FF100);
     }
     return M2C_FIELD(arg0, s32 *, 0x28);
+}
+
+s32 fn_80144210(void *arg0) {
+    s32 ret, ok;
+    ret = ok = 1;
+    if (!(*(u32 *)((char *)arg0 + 8) & 0x40000000)) {
+        u32 *o = *(u32 **)((char *)arg0 + 0x24);
+        s32 t = 0;
+        if (o != NULL && (o[2] & 2)) {
+            t = 1;
+        }
+        if (t == 0) {
+            ok = 0;
+        }
+    }
+    if (ok == 0) {
+        u32 *o = *(u32 **)((char *)arg0 + 0x28);
+        s32 t = 0;
+        if (o != NULL && (o[2] & 2)) {
+            t = 1;
+        }
+        if (t == 0) {
+            ret = 0;
+        }
+    }
+    return ret;
 }
 
 M2C_UNK fn_80102FB0(s32, s32);
