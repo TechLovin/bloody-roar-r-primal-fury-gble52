@@ -249,6 +249,7 @@ extern u8 lbl_801A0D28[];
 extern u8 lbl_801A0DB4[];
 void fn_800F8BAC(void *, int, void *, ...);
 s32 fn_801072AC(void *, s32, s32, s32, void *, s32);
+void fn_80108288(u32);
 s32 fn_80104B8C();
 void fn_80105140(s32, void *, s32);
 u32 fn_80104FE0(s32, s32, u32);
@@ -1974,8 +1975,9 @@ void *fn_800F7478(int heap, long size) {
 
 void fn_800F7574(int heap, void *ptr) {
     FHeap *hd = &lbl_801FF958[heap];
+    FreeCell *a;
     FreeCell *cell = (FreeCell *)((char *)ptr - 0x20);
-    FreeCell *a = hd->allocated;
+    a = hd->allocated;
     if (cell->next != 0) {
         cell->next->prev = cell->prev;
     }
@@ -5710,8 +5712,8 @@ s32 fn_80116BAC(u32 arg0) {
 }
 
 void fn_80117DC4(s32 *arg0, s32 arg1, s32 arg2) {
+    s32 en = OSDisableInterrupts();
     s32 t;
-    OSDisableInterrupts();
     arg0[5] = arg1;
     arg0[6] = arg2;
     arg0[7] = arg2 - arg1;
@@ -5719,7 +5721,7 @@ void fn_80117DC4(s32 *arg0, s32 arg1, s32 arg2) {
     if (t < 0) {
         arg0[7] = t + arg0[2];
     }
-    ((void (*)())OSRestoreInterrupts)();
+    OSRestoreInterrupts(en);
 }
 
 void fn_80117E34(void *arg0, s32 arg1, s32 arg2) {
