@@ -2832,17 +2832,16 @@ f32 fn_8014E7E8(f32 d) {
     extern f32 lbl_80201C20;
     extern f64 lbl_80201C28;
     extern f64 lbl_80201C30;
-    f32 len = d;
+    volatile f32 y;
     if (d > lbl_80201C20) {
-        f32 y;
         f64 r = __frsqrte(d);
         r = lbl_80201C28 * r * (lbl_80201C30 - ((f64) d * (r * r)));
         r = lbl_80201C28 * r * (lbl_80201C30 - ((f64) d * (r * r)));
         r = lbl_80201C28 * r * (lbl_80201C30 - ((f64) d * (r * r)));
         y = (f32) ((f64) d * r);
-        len = y;
+        return y;
     }
-    return len;
+    return d;
 }
 
 void fn_8014EEB0(void) {
