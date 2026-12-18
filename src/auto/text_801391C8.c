@@ -3289,6 +3289,26 @@ void fn_8014C11C(Nd *o, u32 bits) {
     }
 }
 
+void fn_8014C31C(Nd *o, u32 bits) {
+    if (o != NULL) {
+        if ((o->flags ^ bits) & 8) {
+            if (o != NULL) {
+                u32 fl;
+                s32 r;
+                if (o == NULL) {
+                    fn_801615F4(&lbl_801FF148, 0x232, &lbl_801FF150);
+                }
+                fl = o->flags;
+                r = (!(fl & 0x800000) && (fl & 0x40));
+                if (r == 0) {
+                    fn_8014D808(o);
+                }
+            }
+        }
+        o->flags &= ~bits;
+    }
+}
+
 s32 fn_8014C528(void) {
     extern void *fn_8015B08C();
     extern char lbl_801A6608[];
