@@ -809,9 +809,9 @@ s32 *fn_80007F88(s32 arg0, void *arg1, s32 arg2) {
     return (s32 *)(n + 1);
 }
 
-void fn_80008040(s32 arg1) {
-    void fn_80007DC4(s32);
-    fn_80007DC4(arg1 + 0x10);
+void fn_80008040(s32 arg0, s32 arg1) {
+    void fn_80007DC4(s32, s32);
+    fn_80007DC4(arg0, arg1 + 0x10);
 }
 
 #pragma dont_inline reset
@@ -2846,6 +2846,7 @@ void fn_8001B660(void *arg0, int arg1) {
 }
 
 extern void fn_8001B954(void *, int);
+extern float fn_80047458(int);
 void fn_8001B6A4(void *arg0) {
     char *p = arg0;
     *(int *)(p + 0x120) = 0;
@@ -2889,7 +2890,7 @@ void fn_8001B6A4(void *arg0) {
     *(int *)(p + 0x820) = 0x100;
     *(int *)(p + 0x824) = 0x100;
     *(int *)(p + 0x828) = 0x100;
-    fn_8001B954(p, 0);
+    ((void (*)(void *, int))fn_8001B954)(p, 0);
 }
 
 extern f32 lbl_80200380;
