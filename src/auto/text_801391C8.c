@@ -3490,6 +3490,20 @@ void fn_8015AFDC(void *arg0) {
     }
 }
 
+void fn_8015B008(void) {
+    void fn_8015A960(void *, void *, void *, void *, int, int);
+    void fn_8015AF0C(void);
+    void fn_8015AF64(void);
+    void fn_8015AF6C(void);
+    void fn_8015AF70(void *);
+    fn_8015A960(lbl_801A7620, 0, lbl_801A7620 + 0x114, lbl_801A7620 + 0x12C, 0x3C, 4);
+    *(void **)(lbl_801A7620 + 0x28) = fn_8015AF0C;
+    *(void **)(lbl_801A7620 + 0x2C) = fn_8015AF64;
+    *(void **)(lbl_801A7620 + 0x30) = fn_8015AF6C;
+    *(void **)(lbl_801A7620 + 0x34) = fn_8015AF70;
+    *(void **)(lbl_801A7620 + 0x38) = fn_8015AFDC;
+}
+
 void fn_8015EB68(void) {
 
 }
