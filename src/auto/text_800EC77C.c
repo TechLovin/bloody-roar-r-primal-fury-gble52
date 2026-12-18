@@ -17,6 +17,12 @@ typedef struct {
     u32 count;
 } StrCtx;
 
+struct FileFlags_;
+extern s32 __pformatter(void *, void *, const char *, va_list);
+extern void fn_800ED674(void);
+extern u8 __files[];
+extern void __FileWrite(void);
+
 f32 fn_800F0304(void);
 f32 fn_800F0324(f32 x);
 
