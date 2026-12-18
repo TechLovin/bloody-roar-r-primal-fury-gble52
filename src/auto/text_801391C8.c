@@ -246,6 +246,9 @@ typedef struct N80165 {
     u8 data3C[1];
 } N80165;
 
+typedef struct RO { u8 pad0[2]; u16 idx; u16 u4; u16 u6; s32 u8; f32 uC; f32 u10; f32 u14; f32 u18; f32 u1C; u8 pad20[0xC]; f32 u2C; u8 pad30[0xC]; u8 u3C[1]; } RO;
+extern u8 lbl_801FC678[];
+extern f32 lbl_80201EE8;
 extern void fn_801657D4(s32, s32, s32, s32, s32, s32, s32, s32, f32, s32, s32);
 typedef struct N80165B { u8 pad0[0x16]; u16 h16; } N80165B;
 
@@ -7070,6 +7073,41 @@ void fn_801654D4(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4) {
         fn_80165148(arg1, arg2, arg4);
         fn_80165028(arg0, arg1, arg2, arg3, arg4);
     }
+}
+
+extern u8 lbl_801FC678[];
+extern f32 lbl_80201EE8;
+typedef s32 (*Fn801657D4)(s32, s32, s32, s32, u16, void *, u16, u16, f32, f32, f32, f32, f32, f32, f32, f32, f32, s32, s32);
+s32 fn_80165A60(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4) {
+    u8 *tbl;
+    N80165 *p;
+    N80165B *q;
+    u16 idx;
+    u16 var;
+    if (arg1 >= 8) {
+        return 0;
+    }
+    if (arg2 >= 0x40) {
+        return 0;
+    }
+    tbl = lbl_801FC678 + arg2 * 4;
+    if (arg3 >= *(s32 *)(tbl + 0x400)) {
+        return 0;
+    }
+    p = *(N80165 **)(*(u8 **)(tbl + 0x500) + arg3 * 4);
+    if (p == NULL) {
+        return 0;
+    }
+    idx = p->h2;
+    q = *(N80165B **)(*(u8 **)(tbl + 0x200) + idx * 4);
+    if (q != NULL) {
+        var = q->h16;
+    } else {
+        var = 0;
+    }
+    return ((Fn801657D4)fn_801657D4)(arg0, arg1, arg2, p->w8, idx, p->data3C, p->h6, var,
+                       lbl_80201EE8, lbl_80201EE8, lbl_80201EE8, p->f14, p->f18, p->f1C, p->f2C, p->fC,
+                       p->f10, 0, arg4);
 }
 
 void fn_80165B48(s32 a0, s32 a1, s32 a2, s32 a3, s32 a4, s32 a5, s32 a6, s32 a7, f32 f) {
