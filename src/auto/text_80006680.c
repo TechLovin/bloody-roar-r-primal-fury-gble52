@@ -1655,6 +1655,13 @@ s32 fn_800C3E04(void) {
     return 1;
 }
 
+s32 fn_800BE8A4(s32, s32, s32, s32, s32);
+s32 fn_800BE570();
+s32 fn_800BEA24(s32, s32, s32, s32, s32);
+void fn_800C42E0(s32 a, s32 b, s32 c, s32 d) {
+    fn_800BE8A4(a, b, c, d, 0);
+}
+
 s32 fn_800C52C8(void *arg0, s32 arg1) {
     return M2C_FIELD(arg0, s32 *, 8) + (arg1 * 8);
 }
