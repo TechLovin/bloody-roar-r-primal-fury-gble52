@@ -1874,6 +1874,15 @@ void fn_800F6D70(s32 *arg0) {
     *arg0 = 0;
 }
 
+void fn_800F6FCC(void *alarm, int unused, long long tick, int handler) {
+    extern void InsertAlarm(void *, long long, int);
+    long en = OSDisableInterrupts();
+    *(int *)((char *)alarm + 0x1C) = 0;
+    *(int *)((char *)alarm + 0x18) = 0;
+    InsertAlarm(alarm, __OSGetSystemTime() + tick, handler);
+    OSRestoreInterrupts(en);
+}
+
 s32 fn_800F75F0(s32 arg0) {
     extern s32 lbl_801FEF20;
     s32 temp_r0;
