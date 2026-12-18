@@ -4086,17 +4086,13 @@ void **fn_801563E8(void **arg0) {
 }
 
 void fn_80156480(void *arg0, s32 arg1_) {
-    s32 *arg1 = (s32 *)arg1_;
-    if (arg0 != NULL) {
-        if (arg1 == NULL) {
-            return;
-        }
-        M2C_FIELD(arg0, s32 *, 0xC) = arg1[0];
-        M2C_FIELD(arg0, s32 *, 0x10) = arg1[1];
-        M2C_FIELD(arg0, s32 *, 0x14) = arg1[2];
-        M2C_FIELD(arg0, u32 *, 8) |= 2;
-        M2C_FIELD(arg0, u32 *, 8) &= ~1;
+    V3_6480 *arg1 = (V3_6480 *)arg1_;
+    if (arg0 == NULL || arg1 == NULL) {
+        return;
     }
+    *(V3_6480 *)((char *)arg0 + 0xC) = *arg1;
+    M2C_FIELD(arg0, u32 *, 8) |= 2;
+    M2C_FIELD(arg0, u32 *, 8) &= ~1;
 }
 
 extern char lbl_801FF2AC, lbl_801FF2B4;
