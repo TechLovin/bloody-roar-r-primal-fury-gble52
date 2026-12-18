@@ -975,6 +975,13 @@ s32 fn_80140764(void) {
     return 0;
 }
 
+s32 fn_801407B0(s32 i) {
+    if (i >= 0 && i < 8) {
+        return lbl_801F99D0[i];
+    }
+    return 0;
+}
+
 void fn_8014179C(void *arg0) {
     LNode14179C *p;
     for (p = arg0; p != 0; p = p->next) {
@@ -2600,6 +2607,25 @@ void fn_80150234(s32 arg0) {
     }
 }
 
+void fn_801504D4(void) {
+    typedef struct { s32 w[22]; } S58;
+    u8 *p = lbl_801F9AA0;
+    if (*(s32 *)(p + 0x15D4) > 1) {
+        return;
+    }
+    while (fn_8014FED4() != 0) {
+        fn_801191B4();
+    }
+    *(s32 *)(p + 0x15E0) = 1;
+    *(s32 *)(p + 0x15E4) = -1;
+    fn_80119200();
+    OSDisableInterrupts();
+    *(S58 *)(p + 0x157C) = *(S58 *)(p + 0x1400);
+    p[0x1454] = 0;
+    *(s32 *)(p + 0x1578) = 1;
+    OSRestoreInterrupts();
+}
+
 void fn_80150484_dummy_never_used(void);
 void fn_80150574(void *arg0) {
     typedef struct { s32 w[15]; } S3C;
@@ -2883,6 +2909,19 @@ void fn_8015450C(void *arg0, s32 arg1) {
     if (arg0 != NULL) {
         M2C_FIELD(arg0, s32 *, 4) &= ~arg1;
     }
+}
+
+void *fn_80154524(void *arg0, u32 arg1, u32 arg2) {
+    while (arg0 != NULL) {
+        u32 flags = M2C_FIELD(arg0, u32 *, 4);
+        if ((flags & 0x80000000) != 0 && (flags & 0x70000000) == arg1) {
+            if (arg2 == 0 || arg2 == (flags & 0x0FFFFFFF)) {
+                return arg0;
+            }
+        }
+        arg0 = M2C_FIELD(arg0, void **, 0);
+    }
+    return NULL;
 }
 
 extern char lbl_801FB378[];
