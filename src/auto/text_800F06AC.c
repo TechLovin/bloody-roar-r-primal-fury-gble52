@@ -609,10 +609,12 @@ s32 fn_80105294(u8 *a, u32 b) {
 
 void fn_80105418(void *a, DvdCtx *b);
 s32 fn_80105358(DvdCtx *a, s32 b, s32 c, s32 d, void (*e)(void), s32 f) {
+    s32 t;
     if (d < 0 || (u32)d >= a->unk34) {
         fn_800F8BAC(&lbl_801FEF58, 0x2E3, lbl_801A0D28);
     }
-    if (d + c < 0 || (u32)(d + c) >= a->unk34 + 0x20) {
+    t = d + c;
+    if (t < 0 || (u32)t >= a->unk34 + 0x20) {
         fn_800F8BAC(&lbl_801FEF58, 0x2E9, lbl_801A0D28);
     }
     a->unk38 = e;
