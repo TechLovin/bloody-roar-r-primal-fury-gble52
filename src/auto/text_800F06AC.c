@@ -1972,6 +1972,22 @@ void *fn_800F7478(int heap, long size) {
     return (char *)cell + 0x20;
 }
 
+void fn_800F7574(int heap, void *ptr) {
+    FHeap *hd = &lbl_801FF958[heap];
+    FreeCell *cell = (FreeCell *)((char *)ptr - 0x20);
+    FreeCell *a = hd->allocated;
+    if (cell->next != 0) {
+        cell->next->prev = cell->prev;
+    }
+    if (cell->prev == 0) {
+        a = cell->next;
+    } else {
+        cell->prev->next = cell->next;
+    }
+    hd->allocated = a;
+    hd->free = fn_800F73CC(hd->free, cell);
+}
+
 s32 fn_800F75F0(s32 arg0) {
     extern s32 lbl_801FEF20;
     s32 temp_r0;
@@ -4416,6 +4432,34 @@ void fn_801066EC(void) {
     }
 }
 
+s32 fn_801072AC(void *p, s32 arg1, s32 arg2, s32 arg3, void *arg4, s32 arg5) {
+    extern void DCInvalidateRange(void *, u32);
+    extern s32 fn_80107FAC(s32, QNode *);
+    extern s32 lbl_801FEF60;
+    extern void *lbl_801FFAC8;
+    extern s32 lbl_801FFAD4;
+    u32 *arg0 = p;
+    s32 r;
+    s32 en;
+    arg0[2] = 1;
+    arg0[6] = arg1;
+    arg0[5] = arg2;
+    arg0[4] = arg3;
+    arg0[8] = 0;
+    arg0[10] = (u32)arg4;
+    if (lbl_801FEF60 != 0 && (arg0[2] == 1 || (arg0[2] - 4) <= 1 || arg0[2] == 0xE)) {
+        DCInvalidateRange((void *)arg0[6], arg0[5]);
+    }
+    en = OSDisableInterrupts();
+    arg0[3] = 2;
+    r = fn_80107FAC(arg5, (QNode *)arg0);
+    if (lbl_801FFAC8 == 0 && lbl_801FFAD4 == 0) {
+        fn_801067D0();
+    }
+    OSRestoreInterrupts(en);
+    return r;
+}
+
 s32 fn_8010752C(u32 *arg0, s32 arg1, s32 arg2, s32 arg3) {
     extern void DCInvalidateRange(void *, u32);
     extern s32 fn_80107FAC(s32, QNode *);
@@ -4593,14 +4637,14 @@ s32 fn_80107A1C(s32 arg0) {
 }
 
 s32 fn_80107C9C(u32 *arg0) {
-    extern s32 fn_80107A2C(void *);
+    extern s32 fn_80107A2C(void *, void *);
     extern void fn_80107D48(void);
     extern char lbl_801FFAC0;
     s32 en;
     s32 st;
     u32 k;
 
-    if (fn_80107A2C(fn_80107D48) == 0) {
+    if (fn_80107A2C(arg0, fn_80107D48) == 0) {
         return -1;
     }
     en = OSDisableInterrupts();
@@ -4684,15 +4728,18 @@ s32 fn_80107D74(void) {
 }
 
 void fn_80107F74(void) {
-    QNode *p = lbl_801D0DF8;
-    p[0].next = &p[0];
-    p[0].prev = &p[0];
-    p[1].next = &p[1];
-    p[1].prev = &p[1];
-    p[2].next = &p[2];
-    p[2].prev = &p[2];
-    p[3].next = &p[3];
-    p[3].prev = &p[3];
+    QNode *a = &lbl_801D0DF8[0];
+    QNode *b = &lbl_801D0DF8[1];
+    QNode *c = &lbl_801D0DF8[2];
+    QNode *d = &lbl_801D0DF8[3];
+    a->next = a;
+    a->prev = a;
+    b->next = b;
+    b->prev = b;
+    c->next = c;
+    c->prev = c;
+    d->next = d;
+    d->prev = d;
 }
 
 s32 fn_80107FAC(s32 idx, QNode *node) {
@@ -4795,12 +4842,12 @@ void fn_801086E8(s32 arg0, u32 arg1) {
     extern u32 lbl_801FFB24;
     extern u32 lbl_801FFB28;
     u32 sp[4];
-    u32 pad[3];
+    u32 pad[1];
     if ((arg1 & 0xF) == 0) {
         s32 c;
         fn_80108544(lbl_801FEF78);
+        lbl_801FFB24 |= 0x80000000U >> lbl_801FEF78;
         c = lbl_801FEF78;
-        lbl_801FFB24 |= 0x80000000U >> c;
         fn_80100B00(c, sp);
         fn_80100894(c, lbl_801FEF80 | 0x400000);
         fn_80100924(lbl_801FFB24);
@@ -5662,6 +5709,19 @@ s32 fn_80116BAC(u32 arg0) {
     return (s32)((u8 *)gx + 0x2D0 + (arg0 << 4));
 }
 
+void fn_80117DC4(s32 *arg0, s32 arg1, s32 arg2) {
+    s32 t;
+    OSDisableInterrupts();
+    arg0[5] = arg1;
+    arg0[6] = arg2;
+    arg0[7] = arg2 - arg1;
+    t = arg0[7];
+    if (t < 0) {
+        arg0[7] = t + arg0[2];
+    }
+    ((void (*)())OSRestoreInterrupts)();
+}
+
 void fn_80117E34(void *arg0, s32 arg1, s32 arg2) {
     M2C_FIELD(arg0, s32 *, 0xC) = arg1;
     M2C_FIELD(arg0, s32 *, 0x10) = arg2;
@@ -5898,6 +5958,26 @@ void fn_801194D8(u32 unused, void *arg1) {
         OSSetCurrentContext(arg1);
     }
     fn_800FD3B8(&lbl_801FFC8C);
+}
+
+void fn_80119824(u32 arg0, u32 arg1) {
+    u32 *p = (u32 *)((u8 *)gx + 0x7C);
+    *p = (*p & 0xFFFF00FF) | ((arg0 & 0xFF) << 8);
+    p = (u32 *)((u8 *)gx + 0x7C);
+    *p = (*p & 0xFFC7FFFF) | (arg1 << 19);
+    GXWGFifo.u8 = 0x61;
+    GXWGFifo.u32 = *(u32 *)((u8 *)gx + 0x7C);
+    *(u16 *)((u8 *)gx + 2) = 0;
+}
+
+void fn_80119878(s32 arg0, u32 arg1, u32 arg2) {
+    u32 *p = (u32 *)((u8 *)gx + arg0 * 4 + 0xB8);
+    *p = (*p & 0xFFFBFFFF) | ((arg1 & 0xFF) << 18);
+    p = (u32 *)((u8 *)gx + arg0 * 4 + 0xB8);
+    *p = (*p & 0xFFF7FFFF) | ((arg2 & 0xFF) << 19);
+    GXWGFifo.u8 = 0x61;
+    GXWGFifo.u32 = *(u32 *)((u8 *)gx + arg0 * 4 + 0xB8);
+    *(u16 *)((u8 *)gx + 2) = 0;
 }
 
 void fn_801198DC(s32 arg0) {
@@ -6399,6 +6479,17 @@ void fn_8011C858(s32 arg0, s16 *arg1) {
     *(u32 *)0xCC008000 = b;
     g = gx;
     *(u16 *)(g + 2) = 0;
+}
+
+void fn_8011C8CC(s32 arg0, u8 *arg1) {
+    u32 v;
+    v = ((arg1[3] << 12) & ~0xFF) | arg1[0];
+    GXWGFifo.u8 = 0x61;
+    GXWGFifo.u32 = ((arg0 * 2 + 0xE0) << 24) | ((v & 0xFF0FFFFF) | 0x800000);
+    v = ((arg1[1] << 12) & ~0xFF) | arg1[2];
+    GXWGFifo.u8 = 0x61;
+    GXWGFifo.u32 = ((arg0 * 2 + 0xE1) << 24) | ((v & 0xFF0FFFFF) | 0x800000);
+    *(u16 *)((u8 *)gx + 2) = 0;
 }
 
 void fn_8011C940(s32 arg0, s32 arg1) {
