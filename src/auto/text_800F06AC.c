@@ -24,13 +24,72 @@ extern u8 lbl_801D0980[];
 extern u32 Type_801A07F4[];
 s32 OSDisableInterrupts(void);
 void OSRestoreInterrupts(s32);
-typedef struct SIRegsX { u32 pad; u32 poll; } SIRegsX;
+typedef struct SIRegsX { u32 pad; u32 poll; u32 pad2[10]; } SIRegsX;
 extern SIRegsX Si_801A07E0;
 #define __SIRegs ((volatile u32 *)0xCC006400)
 s32 fn_8010060C();
 s32 fn_80100818(s32);
 typedef struct Node { struct Node *next; int unk4; int unk8; } Node;
 
+
+extern unsigned char *gTRKInputPendingPtr;
+extern void fn_800F4B50(void);
+extern int fn_800F4C7C(void);
+extern void fn_800F593C(void);
+extern void fn_800F176C(int);
+extern void fn_800F2078(void);
+extern int TRKGetNextEvent(unsigned char *);
+extern void TRKTargetInterrupt(unsigned char *);
+extern void TRKDestructEvent(unsigned char *);
+extern void TRKGetInput(void);
+void TRKHandleRequestEvent(unsigned char *event) {
+    fn_800F176C(*(int *)(event + 8));
+    fn_800F2078();
+}
+
+void TRKHandleSupportEvent(void) {
+    fn_800F4B50();
+}
+
+void TRKIdle(void) {
+    if (fn_800F4C7C() == 0) {
+        fn_800F593C();
+    }
+}
+
+void TRKNubMainLoop(void) {
+    unsigned char event[24];
+    int done = 0;
+    int polled = 0;
+    while (done == 0) {
+        if (TRKGetNextEvent(event) != 0) {
+            polled = 0;
+            switch (event[0]) {
+            case 0:
+                break;
+            case 1:
+                done = 1;
+                break;
+            case 2:
+                TRKHandleRequestEvent(event);
+                break;
+            case 5:
+                TRKHandleSupportEvent();
+                break;
+            default:
+                TRKTargetInterrupt(event);
+                break;
+            }
+            TRKDestructEvent(event);
+        } else if (polled == 0 || *gTRKInputPendingPtr != 0) {
+            polled = 1;
+            TRKGetInput();
+        } else {
+            TRKIdle();
+            polled = 0;
+        }
+    }
+}
 
 void fn_800F1458(void *arg0, s8 arg1) {
     M2C_FIELD(arg0, s8 *, 0) = arg1;
@@ -250,10 +309,14 @@ s32 fn_800FC194(void) {
     extern s32 OSDisableInterrupts(void);
     extern void OSRestoreInterrupts(s32);
     extern void fn_800FBD10(s32, s32);
-    s32 *sram = Scb_801CFE00;
-    s32 enabled = OSDisableInterrupts();
+    s32 *sram;
+    s32 enabled;
     s32 locked;
-    s32 *lock = &Scb_801CFE00[0x12];
+    s32 *lock;
+    s32 a, b;
+    sram = Scb_801CFE00;
+    enabled = OSDisableInterrupts();
+    lock = &sram[0x12];
     if (*lock != 0) {
         OSRestoreInterrupts(enabled);
         sram = 0;
@@ -318,6 +381,47 @@ s32 fn_800FF9FC(void) {
 
 s32 fn_800FFA6C(void) {
     return 4;
+}
+
+u32 SISetXY(u32 x, u32 y) {
+    u32 poll = (x << 16) | (y << 8);
+    s32 enabled = OSDisableInterrupts();
+    Si_801A07E0.poll &= 0xFC0000FF;
+    Si_801A07E0.poll |= poll;
+    poll = Si_801A07E0.poll;
+    __SIRegs[12] = poll;
+    OSRestoreInterrupts(enabled);
+    return poll;
+}
+
+u32 fn_80100924(u32 poll) {
+    s32 enabled;
+    if (poll == 0) {
+        return Si_801A07E0.poll;
+    }
+    enabled = OSDisableInterrupts();
+    poll >>= 24;
+    Si_801A07E0.poll &= ~((poll >> 4) & 0xF);
+    Si_801A07E0.poll |= poll & (((poll >> 4) & 0xF) | 0x03FF0000 | 0xFFF0) & 0xFC0000FF;
+    poll = Si_801A07E0.poll;
+    __SIRegs[14] = 0x80000000;
+    __SIRegs[12] = poll;
+    OSRestoreInterrupts(enabled);
+    return poll;
+}
+
+u32 fn_801009C0(u32 poll) {
+    s32 enabled;
+    if (poll == 0) {
+        return Si_801A07E0.poll;
+    }
+    enabled = OSDisableInterrupts();
+    poll = (poll >> 24) & 0xF0;
+    poll = Si_801A07E0.poll & ~poll;
+    __SIRegs[12] = poll;
+    Si_801A07E0.poll = poll;
+    OSRestoreInterrupts(enabled);
+    return poll;
 }
 
 s32 fn_80100A2C(s32 chan) {
