@@ -21,9 +21,6 @@ typedef struct Obj161F10 {
     s32 x10;
     s32 x14;
 } Obj161F10;
-static inline void Obj161_setB(Obj161F10 *o, u32 v) { o->b = v; }
-static inline void Obj161_setA(Obj161F10 *o, u32 v) { o->a = v; }
-static inline void Obj161_setC(Obj161F10 *o, u32 v) { o->c = v; }
 
 typedef struct Nd161 Nd161;
 typedef struct Ty161 { u8 pad0[2]; u8 idx; u8 pad3[0x15]; Nd161 *head; } Ty161;
