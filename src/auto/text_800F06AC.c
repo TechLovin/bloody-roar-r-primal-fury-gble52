@@ -93,6 +93,7 @@ void TRKNubMainLoop(void) {
         }
     }
 }
+#pragma scheduling reset
 #pragma dont_inline reset
 void fn_800F1458(void *arg0, s8 arg1) {
     M2C_FIELD(arg0, s8 *, 0) = arg1;
