@@ -6824,13 +6824,15 @@ void fn_80162874(void *arg0, s32 arg1) {
     extern u8 *lbl_801FFFE0;
     N162 *n = arg0;
     N162 *p = (N162 *)arg1;
+    u8 i = n->idx;
     n->prev = p;
     if (p != 0) {
         n->next = p->next;
         p->next = n;
     } else {
-        n->next = *(N162 **)(lbl_801FFFE4 + n->idx * 4);
-        *(N162 **)(lbl_801FFFE4 + n->idx * 4) = n;
+        int off = i * 4;
+        n->next = *(N162 **)(lbl_801FFFE4 + off);
+        *(N162 **)(lbl_801FFFE4 + off) = n;
     }
     if (n->next != 0) {
         n->next->prev = n;
