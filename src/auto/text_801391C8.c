@@ -336,6 +336,12 @@ void fn_80158F90(void) {
     fn_80158BB4();
 }
 
+u32 fn_80159278(void) {
+    extern u32 *lbl_801FF340;
+    *lbl_801FF340 = (*lbl_801FF340 * 0x343FD) + 0x269EC3;
+    return (u32) *lbl_801FF340 >> 0x10U;
+}
+
 s32 fn_8015AF64(void) {
     return 0;
 }
