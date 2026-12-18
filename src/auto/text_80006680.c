@@ -3947,6 +3947,27 @@ s32 fn_80013904(void) {
     return r31;
 }
 
+void *fn_800139F8(u8 *arg0) {
+    extern void *fn_8015711C(s32);
+    extern s32 lbl_801FF4F0;
+    u8 *a = *(u8 **)(arg0 + 0x1c);
+    s32 *b;
+    u8 *r;
+    if (a == NULL) {
+        return NULL;
+    }
+    b = *(s32 **)(*(u8 **)(a + 0x28) + 0xc);
+    if (b == NULL) {
+        return NULL;
+    }
+    r = fn_8015711C(*b);
+    lbl_801FF4F0 = (s32)r;
+    if (r != NULL) {
+        *(s32 *)(r + 8) = 4;
+    }
+    return r;
+}
+
 s32 fn_80013AC4(void) {
     return 0;
 }
