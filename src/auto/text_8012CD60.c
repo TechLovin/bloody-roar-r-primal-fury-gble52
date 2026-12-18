@@ -14,6 +14,24 @@ extern Node *lbl_801FFD78;
 extern u16 lbl_801FFD7C;
 extern u8 lbl_801EE588[];
 
+typedef struct Ent {
+    u8 prev;
+    u8 next;
+    u16 state;
+} Ent;
+
+typedef struct Link {
+    u16 prev;
+    u16 next;
+} Link;
+
+typedef struct Tbl {
+    u8 unk_0[0x8C0];
+    Ent ent[64];
+    u8 head[0x100];
+    Link link[64];
+} Tbl;
+
 s32 fn_8012CD60(void *arg0) {
     M2C_FIELD(arg0, void **, 0xFC) = (void *) M2C_FIELD(arg0, void **, 0xF8);
     return M2C_FIELD(M2C_FIELD(arg0, void **, 0xF8), s32 *, 8);
