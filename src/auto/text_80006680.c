@@ -1067,6 +1067,12 @@ u16 fn_8009775C(s16 arg0) {
     return (u16) lbl_801FF69C;
 }
 
+void fn_80097B88(s32 arg0) {
+    extern char lbl_801A8760[];
+    void fn_800077F8(void *, s32);
+    fn_800077F8(lbl_801A8760, arg0);
+}
+
 s32 fn_8009E198(void) {
     return 0;
 }
