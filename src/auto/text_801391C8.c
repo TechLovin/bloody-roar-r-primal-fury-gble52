@@ -159,6 +159,16 @@ void fn_8014366C(void) {
     fn_8014EDE8();
 }
 
+s32 fn_80143690(void *arg0) {
+    M2C_UNK fn_801615F4(M2C_UNK *, M2C_UNK, M2C_UNK *);
+    extern M2C_UNK lbl_801FF0F8;
+    extern M2C_UNK lbl_801FF100;
+    if (arg0 == NULL) {
+        fn_801615F4(&lbl_801FF0F8, 0x299, &lbl_801FF100);
+    }
+    return M2C_FIELD(arg0, s32 *, 0x28);
+}
+
 f32 fn_80144ED4(void *arg0) {
     extern f32 lbl_80201B30;
     if (arg0 == NULL) {
