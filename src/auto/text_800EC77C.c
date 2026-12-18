@@ -285,21 +285,17 @@ void __stdio_atexit(void) {
 
 }
 
-void fn_800ED4AC(char *s, const char *fmt, ...) {
+s32 fn_800ED4AC(char *s, const char *fmt, ...) {
     va_list args;
     StrCtx ctx;
-    u32 n;
-    u32 i;
+    s32 n;
     va_start(args, fmt);
     ctx.s = s;
     ctx.max = -1;
     ctx.count = 0;
     n = __pformatter(fn_800ED674, &ctx, fmt, args);
-    i = n;
-    if (n >= (u32)-1) {
-        i = -2;
-    }
-    s[i] = 0;
+    s[(u32)n < (u32)-1 ? n : -2] = 0;
+    return n;
 }
 
 s32 fn_800ED580(char *s, const char *fmt, va_list args) {
