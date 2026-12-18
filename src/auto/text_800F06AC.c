@@ -79,6 +79,11 @@ s32 OSGetArenaLo(void) {
     return __OSArenaLo_801FEF28;
 }
 
+void OSSetArenaHi(s32 arg0) {
+    extern s32 __OSArenaHi_801FF968;
+    __OSArenaHi_801FF968 = arg0;
+}
+
 s32 fn_801056E8(void) {
     return 1;
 }
