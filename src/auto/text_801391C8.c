@@ -61,6 +61,15 @@ s32 fn_8013DFC8(void *arg0) {
     return 0;
 }
 
+void fn_8013E2D8(void *arg0) {
+    M2C_UNK fn_80139E68(s32);
+    M2C_UNK fn_8013F5B0(s32, void *, s32);
+    if (arg0 != NULL) {
+        fn_8013F5B0(M2C_FIELD(arg0, s32 *, 0x14), arg0, M2C_FIELD(M2C_FIELD(arg0, void **, 0), s32 *, 0x4C));
+        fn_80139E68(M2C_FIELD(arg0, s32 *, 8));
+    }
+}
+
 void fn_8013F120(void) {
     M2C_UNK fn_8013BC20(M2C_UNK);
     fn_8013BC20(0);
