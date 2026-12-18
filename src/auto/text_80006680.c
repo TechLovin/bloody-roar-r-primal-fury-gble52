@@ -6494,11 +6494,11 @@ extern s32 fn_8003F258(s32, s32);
 extern s32 fn_8003EAFC(s32, s32);
 extern u32 fn_80159278();
 extern s16 lbl_8017F0F4[];
+void fn_80040E70(s16 *arg0, s32 arg1);
 void fn_8003FE3C(s32 arg0) {
     extern u8 lbl_801ABBE8[];
     s32 *g = (s32 *)(lbl_801ABBE8 + 0x410);
-    lbl_801ABBE8[0x410 + 3] = 3;
-    *(s32 *)(lbl_801ABBE8 + 0x410) = 3;
+    g[0] = 3;
     if (arg0 < 0) {
         g[3] = fn_8003EAFC(3, 0);
         if (g[3] < 0) {
