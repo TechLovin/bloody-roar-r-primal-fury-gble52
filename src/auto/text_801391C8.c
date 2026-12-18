@@ -5365,14 +5365,15 @@ s32 fn_80161278(s32 arg0) {
     return var_r30;
 }
 
-extern char lbl_801FF3B4[];
-extern char lbl_801FF3BC[];
+extern M2C_UNK lbl_801FF3B4;
+extern M2C_UNK lbl_801FF3BC;
 extern char lbl_801A7C18[];
+extern void OSReport(const char *, ...);
 s32 fn_801616E4(s32 arg0) {
     s32 p = fn_800F7478(lbl_801FF3B0, arg0);
     if (p == 0) {
         OSReport(lbl_801A7C18);
-        fn_801615F4(lbl_801FF3B4, 0x37, lbl_801FF3BC);
+        fn_801615F4(&lbl_801FF3B4, 0x37, &lbl_801FF3BC);
     }
     return p;
 }
