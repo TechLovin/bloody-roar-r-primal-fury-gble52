@@ -1590,6 +1590,25 @@ void fn_800F58B8(void) {
 void fn_800F58E8(void) {
     ((void (**)(void *))gDBCommTable)[6](gDBCommTable);
 }
+
+extern s32 fn_800F6000(s32, s32 *, s32);
+extern void fn_800F58E8(void);
+extern void fn_800F4688(void);
+extern void fn_800F58B8(void);
+extern s32 lbl_801FF920;
+extern s32 lbl_801FF924;
+void TRK_board_display(char *msg) {
+    OSReport(msg);
+}
+
+s32 fn_800F593C(void) {
+    fn_800F4C8C(0);
+    fn_800F58E8();
+    fn_800F4688();
+    fn_800F58B8();
+    return 0;
+}
+
 #pragma scheduling reset
 
 void EXI2_Init(void) {
@@ -3976,8 +3995,15 @@ void fn_80118238(void) {
 }
 
 void fn_8011825C(u8 arg0) {
-    u32 *p = (u32 *)((u8 *)gx + 8);
-    *p = (*p & ~0x10) | ((arg0 != 0) << 4);
+    u32 v;
+    u32 *p;
+    if (arg0) {
+        v = 1;
+    } else {
+        v = 0;
+    }
+    p = (u32 *)((u8 *)gx + 8);
+    *p = (*p & ~0x10) | (v << 4);
     *(u16 *)((u8 *)__cpReg + 2) = *(u32 *)((u8 *)gx + 8);
 }
 
