@@ -2744,9 +2744,8 @@ void fn_801574D4(void *arg0) {
 void fn_801575A8(void) {
     extern char lbl_801A6F78[];
     extern char lbl_801A71B0[];
-    extern char lbl_801FF2D0[];
+    extern char lbl_801FF2D0[4];
     void fn_8015A960(void *, void *, void *, void *, int, int);
-    void fn_801574D4(void *);
     void fn_80157350(void *);
     fn_8015A960(lbl_801A6F78, lbl_801A71B0, lbl_801A6F78 + 0xF4, lbl_801FF2D0, 0x40, 0x20);
     *(void **)(lbl_801A6F78 + 0x30) = fn_801574D4;
