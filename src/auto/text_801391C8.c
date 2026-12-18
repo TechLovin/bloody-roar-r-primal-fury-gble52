@@ -426,9 +426,9 @@ void fn_80139688(void *arg0, s32 *arg1, s32 *arg2) {
     s32 sp14;
     s32 a = 0;
     s32 b = 0;
-    void *p;
-    for (p = arg0; p != NULL; p = M2C_FIELD(p, void **, 4)) {
-        fn_80147018(M2C_FIELD(p, s32 *, 0xC), &sp18, &sp14);
+    while (arg0 != NULL) {
+        fn_80147018(M2C_FIELD(arg0, s32 *, 0xC), &sp18, &sp14);
+        arg0 = M2C_FIELD(arg0, void **, 4);
         a += sp18;
         b += sp14;
     }
