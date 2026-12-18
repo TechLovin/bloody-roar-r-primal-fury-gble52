@@ -3737,11 +3737,11 @@ s32 fn_80158A14(void *arg0, s32 arg1) {
     return 0;
 }
 
-s32 fn_80158AB8(void *arg0, s32 arg1) {
-    if ((arg1 < 0) || ((u32) M2C_FIELD(arg0, u32 *, 0x10) <= (u32) arg1)) {
+s32 fn_80158AB8(PoolA *arg0, s32 arg1) {
+    if ((arg1 < 0) || (arg0->f10 <= (u32) arg1)) {
         return 0;
     }
-    return M2C_FIELD(arg0, s32 *, 0x30) + M2C_FIELD((M2C_FIELD(arg0, s32 *, 0x2C) + (arg1 * 8)), s32 *, 4);
+    return arg0->f30 + arg0->f2C[arg1].off;
 }
 
 void fn_80158AF0(void *arg0, s32 arg1, u32 arg2) {
@@ -3939,6 +3939,19 @@ void fn_80162A9C(N8016 *arg0, s32 arg1, N8016 *arg2) {
     arg0->b3 = arg2->b3;
     arg0->b5 = arg2->b5;
     fn_80162874(arg0, (s32)arg2->next);
+}
+
+void fn_80162AD4(N8016 *arg0, s32 arg1, u8 arg2) {
+    extern void fn_80162874(void *, s32);
+    extern u8 lbl_801FFFC8[];
+    extern u8 *lbl_801FFFE0;
+    N8016 *n;
+    arg0->x1C = arg1;
+    arg0->b3 = lbl_801FFFC8[1] + 1;
+    arg0->b5 = arg2;
+    for (n = *(N8016 **)(lbl_801FFFE0 + arg0->b3 * 4); n != NULL && n->b5 <= arg0->b5; n = n->next) {
+    }
+    fn_80162874(arg0, (s32)n);
 }
 
 void fn_801630DC(u8 *arg0, u8 *arg1) {
