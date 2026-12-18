@@ -7256,6 +7256,15 @@ void __GXPEInit(void) {
     *p = (u16)((((((((*p & 0xFFFFFFFB) | 4) & 0xFFFFFFF7) | 8) & 0xFFFFFFFE) | 1) & 0xFFFFFFFD) | 2);
 }
 
+void fn_801195DC(void) {
+    if (*(u32 *)((u8 *)gx + 0x4F4) & 1) fn_8011B930();
+    if (*(u32 *)((u8 *)gx + 0x4F4) & 2) fn_8011C2CC();
+    if (*(u32 *)((u8 *)gx + 0x4F4) & 4) fn_80119970();
+    if (*(u32 *)((u8 *)gx + 0x4F4) & 8) fn_801187F8();
+    if (*(u32 *)((u8 *)gx + 0x4F4) & 0x10) fn_80118D08();
+    *(u32 *)((u8 *)gx + 0x4F4) = 0;
+}
+
 void fn_8011B930(void);
 void fn_8011C2CC(void);
 void fn_80119970(void);
