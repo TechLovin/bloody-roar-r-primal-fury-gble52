@@ -2719,24 +2719,26 @@ s32 fn_80157338(void *arg0) {
     return 0;
 }
 
-void fn_801574D4(void *arg0) {
-    extern char lbl_801A6F78[];
-    void fn_8013F8EC(void *);
-    void *o = *(void **)((char *)arg0 + 0xC);
+static int fn_801574D4_dec(u16 *r) {
+    if (*r == 0xFFFF) {
+        return 1;
+    }
+    return (*r)-- == 0;
+}
+
+static void fn_801574D4_rel(void *o) {
     if (o != NULL) {
-        u16 r = *(u16 *)((char *)o + 4);
-        int z;
-        if (r == 0xFFFF) {
-            z = 1;
-        } else {
-            *(u16 *)((char *)o + 4) = r - 1;
-            z = (r == 0);
-        }
-        if (z != 0 && o != NULL) {
+        if (fn_801574D4_dec((u16 *)((char *)o + 4)) != 0 && o != NULL) {
             (*(void (**)(void *))(*(char **)o + 0x30))(o);
             (*(void (**)(void *))(*(char **)o + 0x34))(o);
         }
     }
+}
+
+void fn_801574D4(void *arg0) {
+    extern char lbl_801A6F78[];
+    void fn_8013F8EC(void *);
+    fn_801574D4_rel(*(void **)((char *)arg0 + 0xC));
     fn_8013F8EC(*(void **)((char *)arg0 + 0x1C));
     (*(void (**)(void *))(*(char **)(lbl_801A6F78 + 0x14) + 0x30))(arg0);
 }
