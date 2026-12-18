@@ -951,7 +951,7 @@ void fn_8000B88C(s32 arg0) {
 }
 
 #pragma dont_inline on
-s16 fn_8000B8F0(void) {
+s32 fn_8000B8F0(void) {
     extern s16 lbl_801FF4A0;
     return lbl_801FF4A0;
 }
@@ -1319,16 +1319,13 @@ s16 fn_8000C738(void) {
 extern s32 fn_8000C498(s32);
 extern s32 fn_800EEF54(s32, s32);
 s32 fn_8000C758(s32 arg0) {
-    TblEnt *t;
     s32 i;
     if (lbl_801AA3A8.unk0 == 0) {
         return -2;
     }
     for (i = 0; i < lbl_801AA3A8.unk2; i++) {
-        t = (TblEnt *)lbl_801AA3A8.unk8 + i;
-        if (fn_800EEF54(((TblEnt *)lbl_801AA3A8.unk8)[i].a, arg0) == 0) {
-            t = (TblEnt *)lbl_801AA3A8.unk8 + i;
-            if (t->c != 0) {
+        if (fn_800EEF54(lbl_801AA3A8.unk8[i * 3], arg0) == 0) {
+            if ((u32)lbl_801AA3A8.unk8[i * 3 + 2] != 0) {
                 return i;
             }
             return -1;
