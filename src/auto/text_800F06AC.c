@@ -566,6 +566,23 @@ s32 fn_80104AE4(void) {
     return 1;
 }
 
+extern DvdEnt *lbl_801FFAAC;
+extern s32 lbl_801FFAB8;
+extern u8 lbl_801FEF58[];
+extern u8 lbl_801A0D28[];
+extern u8 lbl_801A0DB4[];
+void fn_800F8BAC(void *, int, void *, ...);
+s32 fn_801072AC(void *, s32, s32, s32, void *, s32);
+s32 fn_80104B8C();
+void fn_80105140(s32, void *, s32);
+u32 fn_80104FE0(s32, s32, u32);
+void OSReport(const char *, ...);
+void fn_80105418(void *a, DvdCtx *b) {
+    if (b->unk38 != NULL) {
+        b->unk38();
+    }
+}
+
 void fn_80105560(void) {
     M2C_UNK fn_800FD3B8(M2C_UNK *);
     extern M2C_UNK lbl_801FFAC0;
