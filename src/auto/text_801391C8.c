@@ -1,6 +1,14 @@
 /* Functions from 0x801391C8 to 0x8017882C, found by decomp-toolkit. */
 #include "common.h"
 
+void fn_801437A8(void *arg0, s32 arg1);
+void fn_801436D0(void *arg0, s32 arg1);
+void fn_80143D30(void *arg0, void *arg1);
+void fn_80103514(void *arg0, void *arg1, void *arg2, void *arg3);
+s32 fn_80144210(void *arg0);
+void fn_801450D8(void *arg0, s32 arg1);
+void fn_801450F0(void *arg0, s32 arg1);
+
 typedef struct Node8016360C {
     u8 pad0[0x10];
     struct Node8016360C *next;
