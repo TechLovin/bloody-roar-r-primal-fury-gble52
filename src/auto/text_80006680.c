@@ -1670,7 +1670,7 @@ extern u8 lbl_8020000B;
 extern void fn_800132CC(void);
 extern void fn_80013B24(void);
 extern void fn_80012E54(void);
-extern void fn_800135B4(void);
+extern void fn_800135B4(void *, u32);
 extern void fn_8000B310(void *, ...);
 extern void fn_800EF0E8(void *, u32 *);
 extern u8 lbl_80185F9C[];
@@ -1876,8 +1876,8 @@ void fn_8008CBF4(void) {
     }
     if (lbl_801A8C34[10] & 0x1000) {
         lbl_801FE9F0 = lbl_80200E20;
-        lbl_801FE9F4 = lbl_801FE9FC = lbl_80200E44;
         lbl_801FE9F8 = lbl_80200E50;
+        lbl_801FE9FC = lbl_801FE9F4 = lbl_80200E44;
         lbl_801FEA00 = lbl_80200DF4;
     }
     fn_80008924(lbl_8018863C, lbl_801FE9F0, lbl_801FE9F4, lbl_801FE9F8);
