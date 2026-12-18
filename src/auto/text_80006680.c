@@ -4,6 +4,7 @@
 extern u8 lbl_8017B838[];
 extern u8 lbl_801A8990[];
 typedef struct Blk32 { s32 w[8]; } Blk32;
+typedef struct HeapBlk { struct HeapBlk *next; struct HeapBlk *prev; u32 size; s32 used; } HeapBlk;
 extern f32 lbl_802002A0;
 extern f32 lbl_802002C4;
 extern f32 lbl_8017C1B4[];
@@ -803,17 +804,17 @@ void *fn_800079B4(void *arg0, void *arg1, int arg2) {
 }
 
 u32 fn_80007A48(char *arg0) {
-    char *p = arg0 + 4;
     char *start = arg0 + 4;
+    char *p = start;
     u32 best = 0;
-    do {
-        int fc = *(int *)(p + 0xC);
-        if (fc == 0) {
+    while (1) {
+        if (*(int *)(p + 0xC) == 0) {
             u32 t = *(u32 *)(p + 8) - 0x40;
             if (best < t) best = t;
         }
         p = *(char **)p;
-    } while (p != start);
+        if (p == start) break;
+    }
     return best;
 }
 
@@ -3765,6 +3766,14 @@ void fn_8001AD14(u8 *arg0) {
                 fn_80157D6C(*(u32 *)(arg0 + 0x110 + i * 4));
             }
         }
+    }
+}
+
+void fn_8001AD70(u8 *arg0, s32 arg1, s32 arg2, s32 arg3) {
+    if (arg0 != NULL) {
+        *(s32 *)(arg0 + 0x110 + arg2 * 4) = fn_8001AF94(arg1, arg3);
+        fn_8015857C(*(s32 *)(arg0 + 0x110 + arg2 * 4), *(s32 *)(arg0 + 0x30));
+        fn_801584C4(*(s32 *)(arg0 + 0x110 + arg2 * 4), 1);
     }
 }
 
