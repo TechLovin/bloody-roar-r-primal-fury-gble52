@@ -905,6 +905,13 @@ s32 fn_8014075C(void) {
     return lbl_801FFEE8;
 }
 
+void fn_8014179C(void *arg0) {
+    LNode14179C *p;
+    for (p = arg0; p != 0; p = p->next) {
+        fn_8014167C(p);
+    }
+}
+
 s32 fn_80141D80(s32 arg0) {
     s32 r;
     switch (arg0) {
