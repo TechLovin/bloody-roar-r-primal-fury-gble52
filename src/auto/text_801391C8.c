@@ -2610,6 +2610,7 @@ void fn_80150234(s32 arg0) {
 s32 fn_80150484(void) {
     s32 r;
     s32 en;
+    s32 pad[2];
     en = OSDisableInterrupts();
     if (*(s32 *)(lbl_801FAEA0 + 0x178) == 0) {
         r = 1;
