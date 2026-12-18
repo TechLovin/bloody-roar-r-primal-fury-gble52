@@ -490,9 +490,9 @@ void fn_800077F8(arg0, arg1)
 Blk **arg0;
 Blk *arg1;
 {
+    Blk *p = arg1[-2].a;
     Blk *blk = arg1 - 2;
     Blk *next = blk->b;
-    Blk *p = arg1[-2].a;
     Blk *pa = p->a;
     blk->c = 0;
     *arg0 = blk;
@@ -516,16 +516,14 @@ s32 arg1;
 {
     Blk *start = *arg0;
     Blk *b = start;
-    u32 rest;
     Blk *n;
-    u32 avail;
     u32 want = (arg1 + 0x1F) & ~0x1F;
     int ret;
     for (;;) {
         if (b->c == 0) {
-            avail = b->size - 0x20;
+            u32 avail = b->size - 0x20;
             if (avail >= want) {
-                rest = avail - want;
+                u32 rest = avail - want;
                 if (rest >= 0x60) {
                     n = (Blk *)((u8 *)b + want + 0x20);
                     n->c = 0;
@@ -1044,16 +1042,17 @@ void fn_8000EBA0(void) {
 }
 
 s32 fn_8000ED48(s32 arg0, u32 arg1, u32 arg2) {
-    PNode *next;
     PNode *n;
     u32 *it;
+    PNode *next;
     s32 i = 0;
     if (lbl_801AA428.unk8 == NULL) {
         return 0;
     }
     n = lbl_801AA428.unk14;
-    while ((u32)(it = n->item) != 1) {
+    while (n->item != (u32 *)1) {
         next = n->next;
+        it = n->item;
         if (fn_8000F288(it + 5, arg0) == 0 && (arg1 == 0 || (*it & arg1)) && !(*it & arg2)) {
             fn_8000EEAC(it);
             i++;
@@ -1064,16 +1063,17 @@ s32 fn_8000ED48(s32 arg0, u32 arg1, u32 arg2) {
 }
 
 s32 fn_8000EDFC(u32 arg0, u32 arg1) {
-    PNode *next;
     PNode *n;
     u32 *it;
+    PNode *next;
     s32 i = 0;
     if (lbl_801AA428.unk8 == NULL) {
         return 0;
     }
     n = lbl_801AA428.unk14;
-    while ((u32)(it = n->item) != 1) {
+    while (n->item != (u32 *)1) {
         next = n->next;
+        it = n->item;
         if ((arg0 == 0 || (*it & arg0)) && !(*it & arg1)) {
             fn_8000EEAC(it);
             i++;
@@ -2523,6 +2523,48 @@ void fn_8008C11C(s32 arg0) {
     fn_80103BF4(spC);
 }
 
+void fn_801437A8(s32, f32 *);
+void fn_801436D0(s32, f32 *);
+f32 fn_801446C4(s32);
+f32 fn_80144C08(s32);
+void fn_80144C2C(s32, f32);
+void fn_8008C154(s32 o, f32 *p) {
+    f32 a[3];
+    f32 b[3];
+    f32 d[3];
+    f32 s;
+    f32 v;
+
+    fn_801437A8(o, a);
+    d[0] = p[2] - a[0];
+    d[1] = p[3] - a[1];
+    d[2] = p[4] - a[2];
+    s = p[8];
+    d[0] *= s;
+    d[1] *= s;
+    d[2] *= s;
+    a[0] += d[0];
+    a[1] += d[1];
+    a[2] += d[2];
+    fn_80143814(o, a);
+    fn_801436D0(o, b);
+    d[0] = p[5] - b[0];
+    d[1] = p[6] - b[1];
+    d[2] = p[7] - b[2];
+    s = p[8];
+    d[0] *= s;
+    d[1] *= s;
+    d[2] *= s;
+    b[0] += d[0];
+    b[1] += d[1];
+    b[2] += d[2];
+    fn_8014373C(o, b);
+    v = fn_801446C4(o);
+    fn_80144888(o, p[8] * (p[10] - v) + v);
+    v = fn_80144C08(o);
+    fn_80144C2C(o, p[8] * (p[9] - v) + v);
+}
+
 void *fn_8008C304(void) {
     extern void **lbl_801FFFEC;
     while (*lbl_801FFFEC != 0) {
@@ -3285,6 +3327,73 @@ void *fn_800BDB64(s32 arg0) {
     return lbl_801C61E0 + arg0 * 0x6C;
 }
 
+extern char lbl_801C62B8[];
+extern s32 lbl_801FF7C8[];
+extern s32 lbl_801FF7D4[];
+extern s32 lbl_801FF7F8[];
+s32 fn_8010D228(s32);
+s32 fn_80111AFC(void *, s32, s32, s32, s32);
+s32 fn_800BE8A4(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4) {
+    s32 *temp_r26;
+    s32 *temp_r27;
+    s32 temp_r22;
+    s32 temp_r23;
+    s32 temp_r28;
+    s32 temp_r30;
+    s32 temp_r8;
+    s32 var_r24;
+    s32 var_r25;
+    s32 var_r3;
+
+    var_r24 = 0x7FFFFFFF;
+    var_r25 = 1;
+    if (arg1 & 0x1F) {
+        lbl_801FF7F8[arg0] = 0x14;
+        return 0;
+    }
+    temp_r8 = lbl_801FF7D4[arg0];
+    temp_r22 = arg2 * temp_r8;
+    temp_r23 = arg3 * temp_r8;
+    temp_r30 = arg4 & 1;
+    temp_r28 = arg4 & 2;
+    temp_r27 = &lbl_801FF7F8[arg0];
+    temp_r26 = &lbl_801FF7C8[arg0];
+    do {
+        if ((temp_r30 != 0) || (var_r25 == 0)) {
+            var_r3 = fn_8010D228(arg0);
+        } else {
+            var_r3 = fn_80111AFC(lbl_801C62B8 + arg0 * 0x14, arg1, temp_r22, temp_r23, 0);
+        }
+        var_r24 -= 1;
+        switch (var_r3) {
+        case 0:
+            if ((var_r25 != 0) && (temp_r30 == 0) && (temp_r28 != 0)) {
+                var_r24 = 0x7FFFFFFF;
+                var_r25 = 0;
+            } else {
+                var_r24 = 0;
+            }
+            *temp_r27 = 0;
+            break;
+        case -1:
+            *temp_r27 = 2;
+            if (temp_r28 == 0) {
+                var_r24 = 0;
+            }
+            break;
+        case -5:
+            *temp_r26 |= 0x10;
+        default:
+        case -14:
+        case -128:
+            *temp_r27 = 1;
+            var_r24 = 0;
+            break;
+        }
+    } while (var_r24 != 0);
+    return var_r3;
+}
+
 s32 fn_800BF1FC(s32 arg0) {
     extern s32 lbl_801FED98;
     return lbl_801FED98 & arg0;
@@ -3555,6 +3664,34 @@ void fn_800C8E44(s32 arg0) {
     extern char lbl_801A8760[];
     void fn_800077F8(void *, s32);
     fn_800077F8(lbl_801A8760, arg0);
+}
+
+extern void *lbl_801FCDC8[];
+extern void *lbl_8020007C;
+extern void fn_80165CC0();
+extern void fn_8016A200();
+extern void fn_80169EEC(s32);
+extern void fn_8016B984(s32);
+extern void fn_800C9700(void);
+void fn_800C9660(void) {
+    void **p = lbl_801FCDC8;
+    void *next;
+    s32 i;
+    void *n;
+    for (i = 0; i < 16; i++, p++) {
+        for (n = *p; n != NULL; n = next) {
+            next = *(void **)n;
+            if (*((u8 *)n + 8) < 0x1C) {
+                fn_80165CC0();
+            }
+        }
+    }
+    for (n = lbl_8020007C; n != NULL; n = next) {
+        next = *(void **)n;
+        if (*((u8 *)n + 0x18) < 0x1C) {
+            fn_8016A200();
+        }
+    }
 }
 
 void fn_800C9700(void) {
@@ -3983,4 +4120,19 @@ void fn_800EB07C(void) {
     lbl_801FF898 = 0;
     fn_800EB8EC();
     fn_800E9CDC();
+}
+static inline void vsub3(f32 *r, f32 *a, f32 *b) {
+    r[0] = a[0] - b[0];
+    r[1] = a[1] - b[1];
+    r[2] = a[2] - b[2];
+}
+static inline void vscale3(f32 *r, f32 *a, f32 s) {
+    r[0] = a[0] * s;
+    r[1] = a[1] * s;
+    r[2] = a[2] * s;
+}
+static inline void vadd3(f32 *r, f32 *a, f32 *b) {
+    r[0] = a[0] + b[0];
+    r[1] = a[1] + b[1];
+    r[2] = a[2] + b[2];
 }
