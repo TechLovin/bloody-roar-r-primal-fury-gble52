@@ -3971,6 +3971,7 @@ void fn_800C9AD4(void) {
     extern u8 lbl_8020000B;
     s32 *a;
     s32 *b;
+    s32 n;
     void *fn_801623A4(s32, s32, s32);
     s32 fn_80145544(void *);
     M2C_UNK fn_801631CC(void *, u8, s32);
@@ -3981,7 +3982,8 @@ void fn_800C9AD4(void) {
     M2C_UNK fn_80163294(void *, s32, void *, void *);
     void *memset(void *, s32, u32);
     a = fn_801623A4(0xA06E, 0xA, 0);
-    fn_801631CC(a, lbl_8020000B, fn_80145544(lbl_8019A8F0));
+    n = fn_80145544(lbl_8019A8F0);
+    fn_801631CC(a, lbl_8020000B, n);
     fn_80162AD4(a, fn_800C9B9C, 0xE);
     a[9] = 0;
     a[8] = 0x1000;
