@@ -879,6 +879,8 @@ loop_1:
 }
 
 void fn_8000B310(void *fmt, ...) {
+    VaList ap;
+    va_start_(ap, fmt);
     *(s32 *)1 = 0;
 }
 
