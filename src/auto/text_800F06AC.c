@@ -4980,20 +4980,21 @@ s32 fn_8011271C(s32 (*arg0)(s32)) {
     extern s32 lbl_801FFBF0;
     s32 buf;
     s32 i;
-    if (lbl_801FEFA0 != -1 || arg0 == 0) {
-        return 0;
-    }
-    lbl_801FFBF0 = 0;
-    for (i = 0; i <= 2; i++) {
-        if (i < 2) {
-            while (fn_800FEAFC(i) == 0) {
+    s32 ret = 0;
+    if (lbl_801FEFA0 == -1 && arg0 != 0) {
+        lbl_801FFBF0 = 0;
+        ret = 1;
+        for (i = 0; i <= 2; i++) {
+            if (i < 2) {
+                while (fn_800FEAFC(i) == 0) {
+                }
+            }
+            if (fn_800FF680(i, lbl_801FFBF0, &buf) != 0 && buf == 0x1010000 && arg0(i) == 0) {
+                break;
             }
         }
-        if (fn_800FF680(i, lbl_801FFBF0, &buf) != 0 && buf == 0x1010000 && arg0(i) == 0) {
-            return 1;
-        }
     }
-    return 1;
+    return ret;
 }
 
 s32 fn_80112BA8(u32 arg0) {
@@ -5935,6 +5936,14 @@ void fn_8011D3F0(u32 arg0, u32 arg1, u32 arg2) {
     *(u16 *)((u8 *)gx + 2) = 0;
 }
 
+void fn_8011D468(u32 arg0) {
+    u32 *p = (u32 *)((u8 *)gx + 0x1DC);
+    *p = (*p & ~0x40) | ((arg0 & 0xFF) << 6);
+    GXWGFifo.u8 = 0x61;
+    GXWGFifo.u32 = *(u32 *)((u8 *)gx + 0x1DC);
+    *(u16 *)((u8 *)gx + 2) = 0;
+}
+
 void fn_8011D5B8(u32 arg0) {
     u32 *p = (u32 *)((u8 *)gx + 0x1D0);
     *p = (*p & ~4) | ((arg0 & 0xFF) << 2);
@@ -5981,31 +5990,30 @@ void fn_8011D704(void) {
 
 }
 
-void fn_8011D708(s32 arg0, s32 arg1) {
+void fn_8011D708(u32 arg0, u32 arg1) {
     extern void *gx;
     extern Fifo8011 lbl_801D38B8;
     extern s32 lbl_801FFC98;
     extern void fn_801195DC();
     extern void GXSetCPUFifo();
     extern void *memcpy(void *, const void *, u32);
-    Fifo8011 *f = &lbl_801D38B8;
-    s32 r = fn_80118338(f);
+    s32 r = fn_80118338(&lbl_801D38B8);
     if (*(u32 *)((u8 *)gx + 0x4F4) != 0) {
         fn_801195DC();
     }
     if (*(u8 *)((u8 *)gx + 0x4F1) != 0) {
-        memcpy(f->saved, gx, 0x4F8);
+        memcpy(lbl_801D38B8.saved, gx, 0x4F8);
     }
-    f->base = arg0;
-    f->end = arg0 + (arg1 - 4);
-    f->size = arg1;
-    f->cnt = 0;
-    f->rdPtr = arg0;
-    f->wrPtr = arg0;
+    lbl_801D38B8.base = arg0;
+    lbl_801D38B8.end = arg0 + (arg1 - 4);
+    lbl_801D38B8.size = arg1;
+    lbl_801D38B8.cnt = 0;
+    lbl_801D38B8.rdPtr = arg0;
+    lbl_801D38B8.wrPtr = arg0;
     *(u8 *)((u8 *)gx + 0x4F0) = 1;
-    fn_801180C8(r, gx);
+    fn_801180C8(r);
     lbl_801FFC98 = r;
-    GXSetCPUFifo(f);
+    GXSetCPUFifo(&lbl_801D38B8);
 }
 
 s32 fn_8011D7D0(void) {
