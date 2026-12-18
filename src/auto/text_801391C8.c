@@ -4640,26 +4640,27 @@ void fn_8015C39C(s32 *arg0, s32 a1, s32 a2, s32 a3, s32 a4, s32 a5, s32 a6, s32 
 }
 
 void fn_8015C888(s32 *arg0, s32 a1, s32 a2, s32 a3, s32 a4, s32 a5, s32 a6, s32 a7, s32 a8) {
+    s32 *p = arg0;
     s32 kind;
-    if (arg0 == 0) {
+    if (p == 0) {
         fn_801615F4(&lbl_801FF370, 0x337, &lbl_801FF378);
     }
-    if (arg0 == 0) {
+    if (p == 0) {
         kind = 0;
-    } else if ((u32)arg0 + 0x10000 == 0xFFFF) {
+    } else if ((u32)p + 0x10000 == 0xFFFF) {
         kind = 2;
-    } else if ((u32)arg0 + 0x10000 == 0xFFFE) {
+    } else if ((u32)p + 0x10000 == 0xFFFE) {
         kind = 3;
     } else {
-        kind = *arg0;
+        kind = *p;
     }
     if (kind != 1) {
         fn_801615F4(&lbl_801FF370, 0x338, lbl_801A77F0);
     }
-    fn_8015C49C(arg0, a1, a2, 0);
-    fn_8015C49C(arg0, a3, a4, 1);
-    fn_8015C49C(arg0, a5, a6, 2);
-    fn_8015C49C(arg0, a7, a8, 3);
+    fn_8015C49C(p, a1, a2, 0);
+    fn_8015C49C(p, a3, a4, 1);
+    fn_8015C49C(p, a5, a6, 2);
+    fn_8015C49C(p, a7, a8, 3);
 }
 
 void fn_8015C988(s32 *arg0, s32 arg1, s32 arg2) {
