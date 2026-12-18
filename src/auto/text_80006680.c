@@ -1575,20 +1575,22 @@ void *fn_8000CC30(s32 arg0, const char *arg1) {
     s32 *node;
     s32 *head;
     s32 len;
+    const char *s;
 
     *(s16 *)p += 1;
     node = pool_get(*(s32 ***)(p + 0xC));
+    s = arg1;
     head = *(s32 **)(p + 0x14);
     *(s32 **)(((s32 *)head[2]) + 1) = node + 1;
     node[1] = (s32)node;
     node[2] = (s32)head;
     node[3] = head[2];
     head[2] = (s32)(node + 1);
-    len = strlen(arg1);
+    len = strlen(s);
     if (len > 0xF) {
-        arg1 = len + arg1 - 0xF;
+        s = len + s - 0xF;
     }
-    fn_800EF0E8(node + 7, arg1);
+    fn_800EF0E8(node + 7, s);
     node[4] = arg0;
     return node;
 }
@@ -3974,6 +3976,13 @@ void fn_800A600C(s16 arg0, s16 arg1) {
     if (lbl_801FF704 != NULL) {
         *(s16 *)((u8 *)lbl_801FF704 + 8) = arg0;
         *(s16 *)((u8 *)lbl_801FF704 + 0xA) = arg1;
+    }
+}
+
+void fn_800A6024(s16 arg0) {
+    extern void *lbl_801FF704;
+    if (lbl_801FF704 != NULL) {
+        *(s16 *)((u8 *)lbl_801FF704 + 0xC) = arg0;
     }
 }
 
