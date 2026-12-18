@@ -3372,6 +3372,7 @@ s32 *fn_80157AC0(s32 arg0, s32 *arg1) {
     return arg1;
 }
 
+#pragma dont_inline on
 s32 fn_80157B10(s32 *arg0) {
     extern char lbl_801FB590[];
     void fn_80154378(void *, s32);
