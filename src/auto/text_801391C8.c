@@ -684,6 +684,11 @@ void *fn_801578D4(void) {
     return lbl_801FB590;
 }
 
+void *fn_801578E0(void) {
+    extern char lbl_801FB5BC[];
+    return lbl_801FB5BC;
+}
+
 s32 *fn_80157AC0(s32 arg0, s32 *arg1) {
     extern M2C_UNK lbl_801FF2E8;
     extern M2C_UNK lbl_801FF300;
