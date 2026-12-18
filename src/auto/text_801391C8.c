@@ -3849,6 +3849,30 @@ void fn_80156370(Dst80156308 *arg0, Src80156308 *arg1) {
     fn_801552C8(arg0->unk1C, arg1->unk10);
 }
 
+void **fn_801563E8(void **arg0) {
+    extern u32 fn_8015B148();
+    extern void **fn_8015B08C();
+    extern void **fn_80156CE8();
+    extern void fn_801615F4(void *, int, void *);
+    extern char lbl_801FF298;
+    extern char lbl_801FF2A4;
+    void **var_r31;
+
+    if (arg0 != NULL) {
+        if ((*arg0 == NULL) || (fn_8015B148(*arg0) == 0U)) {
+            var_r31 = fn_80156CE8();
+        } else {
+            var_r31 = fn_8015B08C();
+            if (var_r31 == NULL) {
+                fn_801615F4(&lbl_801FF298, 0x104, &lbl_801FF2A4);
+            }
+        }
+        ((void (*)(void *, void *))((void **)*var_r31)[0x3C / 4])(var_r31, arg0);
+        return var_r31;
+    }
+    return NULL;
+}
+
 extern char lbl_801A6ED0[];
 extern u32 lbl_801FFF98;
 void fn_80156D98(u32 self);
