@@ -3593,7 +3593,7 @@ s32 fn_8008F4F0(u32 arg0) {
 }
 
 s32 fn_8008F5B4(s32 arg0) {
-    extern s32 lbl_801FF614;
+    extern volatile s32 lbl_801FF614;
     lbl_801FF614 = arg0;
     return lbl_801FF614;
 }
