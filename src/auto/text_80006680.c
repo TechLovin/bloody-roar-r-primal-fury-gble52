@@ -2700,6 +2700,30 @@ void fn_800B7188(s32 arg0) {
     lbl_801FF780 |= arg0;
 }
 
+void fn_800B78F8(f32 *arg0, f32 *arg1) {
+    extern s32 fn_80006854(f32, f32);
+    extern f32 lbl_802011F8;
+    extern f64 lbl_80201290;
+    extern f64 lbl_80201298;
+    extern f32 lbl_80201288;
+    f32 y = arg1[1];
+    f32 d;
+    arg0[1] = lbl_80201288 * (f32) fn_80006854(arg1[2], y);
+    d = y * y + arg1[2] * arg1[2];
+    if (d > lbl_802011F8) {
+        volatile f32 s;
+        f64 r = __frsqrte(d);
+        r = lbl_80201290 * r * -(((f64) d * (r * r)) - lbl_80201298);
+        r = lbl_80201290 * r * -(((f64) d * (r * r)) - lbl_80201298);
+        r = lbl_80201290 * r * -(((f64) d * (r * r)) - lbl_80201298);
+        s = (f32) ((f64) d * r);
+        d = s;
+    }
+    arg0[0] = lbl_80201288 * (f32) fn_80006854(d, arg1[0]);
+    arg0[2] = lbl_802011F8;
+    arg0[3] = arg1[3];
+}
+
 extern f32 lbl_8020128C;
 void fn_800B7A10(f32 *out, f32 *in) {
     f32 *tbl = lbl_801FF46C;
