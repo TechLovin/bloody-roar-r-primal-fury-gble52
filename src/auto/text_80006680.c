@@ -1175,12 +1175,12 @@ s32 fn_8000C134(void) {
     return lbl_801FF4A4;
 }
 
-void fn_8000C13C(s32 arg0) {
+s32 fn_8000C13C(s32 arg0) {
     extern void *fn_8014F5EC();
-    extern void fn_800F7478(void *, s32);
-    void *p = fn_8014F5EC();
-    fn_800F7478(p, arg0);
+    extern s32 fn_800F7478(void *, s32);
+    s32 r = fn_800F7478(fn_8014F5EC(), arg0);
     lbl_801FF4A4++;
+    return r;
 }
 
 void fn_8000C17C(void *arg0) {
