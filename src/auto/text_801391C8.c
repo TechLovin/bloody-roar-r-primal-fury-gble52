@@ -5,6 +5,10 @@ void fn_8014F160(void) {
 
 }
 
+s32 fn_8015AF64(void) {
+    return 0;
+}
+
 void fn_8015AF6C(void) {
 
 }
