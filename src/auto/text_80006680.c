@@ -316,6 +316,14 @@ s32 fn_80053D18(void) {
     return 0;
 }
 
+void fn_800564D4(void) {
+    M2C_UNK fn_8016247C();
+    u32 fn_8016317C(M2C_UNK);
+    if (fn_8016317C(0) != 0U) {
+        fn_8016247C();
+    }
+}
+
 void fn_800565DC(void) {
     M2C_UNK fn_8001356C();
     fn_8001356C();
