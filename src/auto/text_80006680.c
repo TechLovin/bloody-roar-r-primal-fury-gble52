@@ -1072,12 +1072,12 @@ void fn_8008C11C(s32 arg0) {
     fn_80103BF4(spC);
 }
 
-void fn_8008C304(void) {
+void *fn_8008C304(void) {
     extern void **lbl_801FFFEC;
-    void *p;
-    while ((p = *lbl_801FFFEC) != 0) {
+    while (*lbl_801FFFEC != 0) {
         fn_8016247C();
     }
+    return *lbl_801FFFEC;
 }
 
 void fn_8008C338(s32 arg0) {
@@ -1103,7 +1103,8 @@ void fn_8008C3C8(void) {
 
 void fn_8008C608(void) {
     extern struct { u8 pad[0xA0]; void *unkA0; } *lbl_801FFFEC;
-    while (lbl_801FFFEC->unkA0 != 0) {
+    void *p;
+    while ((p = lbl_801FFFEC->unkA0) != 0) {
         fn_8016247C();
     }
 }
