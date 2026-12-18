@@ -3177,6 +3177,14 @@ void fn_801192E8(s32 arg0, s32 arg1, s32 arg2, s32 arg3) {
     *p = (v & 0xFFFFFF) | 0x41000000;
 }
 
+void fn_8011938C(s32 arg0, s32 arg1) {
+    M2C_FIELD(__peReg, u16 *, 4) = (u16) ((arg1 & 0xFF) | (arg0 << 8));
+}
+
+void fn_801193A0(s32 arg0) {
+    M2C_FIELD(__peReg, u16 *, 2) = (u16) ((M2C_FIELD(__peReg, u16 *, 2) & 0xFFFFFFFB) | ((arg0 * 4) & 0x3FC));
+}
+
 void fn_801193E4(u32 arg0, u32 arg1, u32 *arg2) {
     u32 v = ((arg0 * 4) & 0x3FFFC) | 0xC8000000;
     v = (v & 0xFFC00FFF) | ((arg1 << 0xC) & 0x0FFFF000);
