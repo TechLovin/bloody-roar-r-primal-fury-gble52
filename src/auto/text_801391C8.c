@@ -3710,13 +3710,12 @@ void fn_801545D4(void *arg0) {
 
 void fn_8015463C(void **arg0, u32 arg1, f32 farg0) {
     void fn_8013F570(void *, f32);
-    void **p = arg0;
-    if (p != NULL) {
-        while (p != NULL) {
+    void **p;
+    if (arg0 != NULL) {
+        for (p = arg0; p != NULL; p = (void **)*p) {
             if (p != NULL && p[6] != NULL && (arg1 & 0x80) != 0) {
                 fn_8013F570(p[6], farg0);
             }
-            p = (void **)*p;
         }
     }
 }
@@ -4674,6 +4673,34 @@ void fn_8015B570(s32 *arg0, u8 arg1) {
     }
 }
 
+void fn_8015BC08(s32 *arg0, u8 arg1, s8 arg2, s8 arg3, u8 arg4) {
+    s32 kind;
+    if (arg0 == 0) {
+        fn_801615F4(&lbl_801FF370, 0x19A, &lbl_801FF378);
+    }
+    if (arg0 == 0) {
+        kind = 0;
+    } else if ((u32)arg0 + 0x10000 == 0xFFFF) {
+        kind = 2;
+    } else if ((u32)arg0 + 0x10000 == 0xFFFE) {
+        kind = 3;
+    } else {
+        kind = *arg0;
+    }
+    if (kind != 1) {
+        fn_801615F4(&lbl_801FF370, 0x19B, lbl_801A77F0);
+    }
+    ((u8 *)arg0)[0xD] = arg1;
+    ((s8 *)arg0)[0xE] = (arg4 != 0) ? 1 : 0;
+    if (arg1 <= 1) {
+        ((s8 *)arg0)[0xF] = arg2;
+        ((s8 *)arg0)[0x10] = arg3;
+    } else {
+        ((s8 *)arg0)[0xF] = 0;
+        ((s8 *)arg0)[0x10] = 0;
+    }
+}
+
 void fn_8015BCE4(s32 *arg0, u8 arg1, s8 arg2, s8 arg3, u8 arg4) {
     s32 kind;
     if (arg0 == 0) {
@@ -5581,7 +5608,7 @@ extern f32 lbl_80202000;
 extern f32 lbl_80202004;
 extern u32 lbl_801FCD48[];
 extern void *lbl_802000E0;
-s32 fn_8017050C(s32 arg0, s16 arg1) {
+s32 fn_8017050C(s32 arg0, s32 arg1) {
     s32 n = 0;
     PoolObj *p;
     lbl_8020005A = 0;
@@ -5770,19 +5797,23 @@ u8 fn_8017156C(BitReader *r) {
     return res;
 }
 
-s32 fn_80171C50(BitReader *r) {
-    s32 n = r->bits;
-    u32 v;
-    if (n < 0) {
-        n = 31;
-        v = *r->ptr++;
-        r->cache = v;
+s32 fn_80171C50(void *arg0) {
+    s32 var_r5;
+    u32 *temp_r4;
+    u32 var_r0;
+
+    var_r5 = M2C_FIELD(arg0, s32 *, 0xC);
+    if (var_r5 < 0) {
+        temp_r4 = M2C_FIELD(arg0, u32 **, 0);
+        var_r5 = 0x1F;
+        M2C_FIELD(arg0, u32 **, 0) = (u32 *) (temp_r4 + 4);
+        var_r0 = *temp_r4;
+        M2C_FIELD(arg0, u32 *, 8) = var_r0;
     } else {
-        v = r->cache;
+        var_r0 = M2C_FIELD(arg0, u32 *, 8);
     }
-    v >>= n;
-    r->bits = n - 1;
-    return v & 1;
+    M2C_FIELD(arg0, s32 *, 0xC) = (s32) (var_r5 - 1);
+    return (var_r0 >> var_r5) & 1;
 }
 
 s32 fn_80171C90(BitReader *r) {
