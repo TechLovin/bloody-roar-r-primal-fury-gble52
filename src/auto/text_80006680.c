@@ -742,6 +742,31 @@ s32 fn_8007253C(s32 arg2) {
     return arg2;
 }
 
+void *fn_80072DE0(u8 *arg0) {
+    extern u8 lbl_80200008;
+    extern u8 lbl_80200009;
+    extern u8 lbl_8020000A;
+    extern u8 lbl_8020000B;
+    extern void fn_800132CC(void);
+    extern void fn_80013B24(void);
+    extern void fn_80012E54(void);
+    extern void fn_800135B4(void);
+    s32 t = arg0[6];
+    if (t == lbl_8020000B) {
+        return fn_800132CC;
+    }
+    if (t == lbl_80200008) {
+        return fn_80013B24;
+    }
+    if (t == lbl_80200009) {
+        return fn_80012E54;
+    }
+    if (t == lbl_8020000A) {
+        return fn_800135B4;
+    }
+    return 0;
+}
+
 extern u8 lbl_80200008;
 extern u8 lbl_80200009;
 extern u8 lbl_8020000A;
