@@ -3,6 +3,7 @@
 
 extern s32 lbl_801CDE20[];
 void fn_800F1798(s32);
+void fn_800F1800(void *, u8);
 typedef struct TRKEvQ {
     s32 pad0;
     s32 count;
