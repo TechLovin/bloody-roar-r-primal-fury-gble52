@@ -4247,12 +4247,17 @@ s32 fn_80105584(s32 a, s32 *b) {
 s32 fn_80105644(u32 *a, u32 *b) {
     extern s32 lbl_801FFAB0;
     u32 i = a[1];
-    int ok;
+    int ok, ok2;
     if (i <= a[0] || a[2] <= i) {
         return 0;
     }
     b[0] = i;
-    b[1] = DvdEntValid(&lbl_801FFAAC[i]);
+    if (!(lbl_801FFAAC[i].flags & 0xFF000000)) {
+        ok2 = 0;
+    } else {
+        ok2 = 1;
+    }
+    b[1] = ok2;
     b[2] = lbl_801FFAB0 + (lbl_801FFAAC[i].flags & 0xFFFFFF);
     if (!(lbl_801FFAAC[i].flags & 0xFF000000)) {
         ok = 0;
@@ -4269,6 +4274,24 @@ s32 fn_80105644(u32 *a, u32 *b) {
 
 s32 fn_801056E8(void) {
     return 1;
+}
+
+void fn_801056F0(DvdCtx *a, u32 b, u32 c, s32 d) {
+    extern u8 lbl_801A0C28[];
+    if ((a->unk30 + c) & 0x7FFF) {
+        fn_800F8BAC(&lbl_801FEF58, 0x4A2, lbl_801A0C28 + 0x1C8, a->unk30, c);
+    }
+    if (b == 0) {
+        b = a->unk34 - c;
+    }
+    if (b & 0x7FFF) {
+        fn_800F8BAC(&lbl_801FEF58, 0x4AC, lbl_801A0C28 + 0x230, b);
+    }
+    if (c >= a->unk34 || c + b > a->unk34) {
+        fn_800F8BAC(&lbl_801FEF58, 0x4B4, lbl_801A0C28 + 0x288, c, b);
+    }
+    a->unk38 = (void (*)(void))d;
+    fn_8010752C((u32 *)a, b, a->unk30 + c, (s32)fn_801057DC);
 }
 
 void fn_801057DC(void *a, DvdCtx *b) {
@@ -4894,10 +4917,11 @@ s32 fn_80107824(u32 *arg0, s32 arg1) {
 void fn_801078E0(void) {
     extern s32 lbl_801FFAF0;
     extern s32 lbl_801FFB00;
-    s32 *hw = (s32 *)0xCC006000;
+    volatile s32 *hw;
     fn_80104A28();
-    hw[0] = 0x2A;
-    hw[1] = *(s32 *)0xCC006004;
+    *(volatile s32 *)0xCC006000 = 0x2A;
+    hw = (volatile s32 *)0xCC006000;
+    hw[1] = *(volatile s32 *)0xCC006004;
     lbl_801FFB00 = 0;
     lbl_801FFAF0 = 0;
 }
@@ -6031,11 +6055,12 @@ s32 fn_80114694(u32 arg0) {
     if (arg0 == 0) {
         lbl_801FFC08 = 0xD;
     }
-    if (fn_8011271C() != 0) {
+    if (fn_8011271C() == 0) {
+        lbl_801FFC08 = 0xD;
+    } else {
         lbl_801FFC08 = 0;
         return 1;
     }
-    lbl_801FFC08 = 0xD;
     return 0;
 }
 
