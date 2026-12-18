@@ -34,7 +34,7 @@ typedef struct DvdCtx { u8 pad0[0x30]; s32 unk30; u32 unk34; void (*unk38)(void)
 typedef struct DvdEnt { u32 flags; s32 unk4; s32 unk8; } DvdEnt;
 extern DvdEnt *lbl_801FFAAC;
 extern s32 lbl_801FFAB8;
-extern u8 lbl_801FEF58[];
+extern u8 lbl_801FEF58;
 extern u8 lbl_801A0D28[];
 extern u8 lbl_801A0DB4[];
 void fn_800F8BAC(void *, int, void *, ...);
