@@ -8540,6 +8540,7 @@ void fn_800A67E8(u32 arg0) {
     }
 }
 
+#pragma dont_inline reset
 void fn_800A684C(u32 arg0) {
     extern SndObj *lbl_801FF710;
     if (lbl_801FF710 != NULL) {
@@ -11940,9 +11941,10 @@ s32 *fn_800D8BE8(s32 a, u8 *arg1, s32 *arg2) {
     return arg2 + 1;
 }
 
-s32 *fn_800D8C58(u8 *arg1, s32 *arg2) {
+s32 *fn_800D8C58(s32 a, u8 *arg1, s32 *arg2) {
     extern void fn_80008544(s32, s32, s32);
-    s32 r = fn_800C5B7C(*(void **)(arg1 + 0x10C), *(void **)(arg1 + 0x108), *arg2);
+    s32 (*f)(void *, void *, s32) = (s32 (*)(void *, void *, s32))fn_800C5B7C;
+    s32 r = f(*(void **)(arg1 + 0x10C), *(void **)(arg1 + 0x108), *arg2);
     *(s32 *)(lbl_801A8D78 + 0x864) = r;
     if (r != 0) {
         *(s32 *)(lbl_801A8D78 + 0x60) = arg2[1];
