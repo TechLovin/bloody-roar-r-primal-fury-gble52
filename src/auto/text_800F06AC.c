@@ -3097,6 +3097,12 @@ void fn_80118E30(void) {
     *(s8 *)0xCC008000 = 0x48;
 }
 
+void fn_80119280(void) {
+    *(u8 *)0xCC008000 = 0x61;
+    *(u32 *)0xCC008000 = M2C_FIELD(gx, u32 *, 0x1DC);
+    M2C_FIELD(gx, u16 *, 2) = 0;
+}
+
 void fn_801192A4(s32 arg0, u8 arg1) {
     M2C_FIELD(__peReg, u16 *, 6) = (u16) ((arg1 & 0xFF) | (arg0 << 8));
 }
@@ -3230,3 +3236,11 @@ void fn_8011E9B0(void) {
 extern char lbl_801A0C10[];
 void OSDumpContext(void *);
 void PPCHalt(void);
+typedef struct ThreadQ2 {
+    u8 q0[8];
+    u8 q1[8];
+    s32 a;
+    s32 b;
+    s32 c;
+    s32 d;
+} ThreadQ2;
