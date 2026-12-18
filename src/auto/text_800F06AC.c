@@ -739,6 +739,7 @@ void fn_800F4894(void *arg0) {
     }
 }
 #pragma peephole off
+#pragma scheduling reset
 
 s32 fn_800F491C(s32 arg0) {
     if (arg0 != 0) {
@@ -816,6 +817,31 @@ s32 fn_800F4AF8(u32 arg0, u32 arg1, s32 arg2) {
 #pragma peephole reset
 u32 fn_800F4B40(void) {
     return gTRKCPUState[0x80 / 4];
+}
+
+int fn_800F4B50(void) {
+    u8 spC[4];
+    u8 sp8;
+    u32 *p28;
+    s32 r29;
+    u8 cmd = gTRKCPUState[3];
+
+    if (cmd != 0xD1 && cmd != 0xD0) {
+        fn_800F1458(spC, 4);
+        fn_800F1378(spC);
+        return 0;
+    }
+    p28 = (u32 *)gTRKCPUState[5];
+    r29 = fn_800F33A0((u8)gTRKCPUState[4], gTRKCPUState[6], p28, &sp8, 1, cmd == 0xD1);
+    if (sp8 == 0 && r29 != 0) {
+        sp8 = 1;
+    }
+    gTRKCPUState[3] = sp8;
+    if (cmd == 0xD1) {
+        fn_800F390C(gTRKCPUState[6], *p28);
+    }
+    gTRKCPUState[0x80 / 4] += 4;
+    return r29;
 }
 
 int fn_800F4B50_tmp(void) {
