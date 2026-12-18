@@ -4647,6 +4647,18 @@ void fn_80097B88(s32 arg0) {
     fn_800077F8(lbl_801A8760, arg0);
 }
 
+void fn_80096F38(void *a, s32 b);
+void fn_80096D9C(void *a);
+s32 fn_80097E1C(void *arg0) {
+    u32 *p = *(u32 **)((char *)arg0 + 8);
+    s32 i = 0;
+    while (*p != 0) {
+        p++;
+        i++;
+    }
+    return i;
+}
+
 s32 fn_8009E198(void) {
     return 0;
 }
