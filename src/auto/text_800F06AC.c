@@ -430,6 +430,14 @@ s32 fn_8011B3A4(void *arg0) {
     return M2C_FIELD(arg0, s32 *, 0x14);
 }
 
+void fn_8011B5A8(void *arg0, u32 arg1, s32 arg2, s16 arg3) {
+    M2C_FIELD(arg0, s32 *, 0) = 0;
+    M2C_FIELD(arg0, s32 *, 0) = (s32) ((M2C_FIELD(arg0, s32 *, 0) & 0xFFFFF3FF) | (arg2 << 0xA));
+    M2C_FIELD(arg0, s32 *, 4) = (s32) ((M2C_FIELD(arg0, s32 *, 4) & 0xFFE00000) | ((arg1 >> 5U) & 0x01FFFFFF));
+    M2C_FIELD(arg0, s32 *, 4) = (s32) ((M2C_FIELD(arg0, s32 *, 4) & 0xFFFFFF) | 0x64000000);
+    M2C_FIELD(arg0, s16 *, 8) = arg3;
+}
+
 s32 fn_8011B83C(s32 arg0) {
     extern void *gx;
     s32 temp_r0;
