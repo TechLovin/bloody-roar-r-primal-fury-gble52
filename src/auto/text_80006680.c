@@ -560,6 +560,11 @@ s32 fn_8003E648(void) {
     return 0;
 }
 
+void *fn_8003FFC8(void) {
+    extern char lbl_801ABFF8[];
+    return lbl_801ABFF8;
+}
+
 void fn_800415A8(void *arg0) {
     M2C_FIELD(arg0, s32 *, 0x7D8) = 0;
     M2C_FIELD(arg0, s16 *, 0x7DC) = -1;
@@ -700,6 +705,17 @@ void fn_8008C338(s32 arg0) {
     extern char lbl_801A8760[];
     void fn_800077F8(void *, s32);
     fn_800077F8(lbl_801A8760, arg0);
+}
+
+void fn_8008C364(void) {
+    s32 fn_801623A4(s32, s32, s32);
+    void fn_801628D4(void *, s32, s32);
+    void fn_80161F10(s32, void *, s32);
+    extern char fn_8008C3C8[];
+    extern char fn_8008C3CC[];
+    s32 temp = fn_801623A4(0xA000, 0x28, 0x80);
+    fn_801628D4(fn_8008C3CC, 0x1E, 0x80);
+    fn_80161F10(temp, fn_8008C3C8, 0);
 }
 
 void fn_8008C3C8(void) {
