@@ -6783,24 +6783,19 @@ void fn_800AB298(s32 arg0, s32 arg1, u32 arg2, s32 arg3) {
     s32 h;
     u32 *p;
     if (lbl_801FF708 == NULL && (h = fn_801623A4(0xB000, 0x28, 0xFF)) != 0) {
-        p = (u32 *)fn_80007870(lbl_801A8760, 0x14);
-        if (p != NULL) {
+        if ((p = (u32 *)fn_80007870(lbl_801A8760, 0x14)) != NULL) {
             p[0] = arg3;
             p[1] = 0;
-            if (arg2 != 0U) {
-                p[2] = arg2;
-            } else {
-                p[2] = 0;
-            }
+            p[2] = arg2 != 0U ? arg2 : 0;
             p[4] = 0;
             p[3] = 0;
             lbl_801FF708 = p;
             fn_80163294(h, 0xE0, fn_800AABE0);
             fn_801628D4(h, fn_800AB0BC, arg0, arg1);
             fn_80161F10(h, fn_800AB268, 0);
-            return;
+        } else {
+            fn_8016247C(h);
         }
-        fn_8016247C(h);
     }
 }
 
@@ -7304,7 +7299,7 @@ s32 fn_800B1918(f32 *p, f32 a, f32 b) {
     }
     if (f & 2) {
         *p += a;
-        if (lbl_802011B8 != b && *p > b) {
+        if (b != lbl_802011B8 && *p > b) {
             *p = b;
         }
         return 1;
