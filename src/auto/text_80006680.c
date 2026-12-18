@@ -540,6 +540,18 @@ void fn_8008C3C8(void) {
 
 }
 
+s32 fn_8008E470(void) {
+    M2C_UNK fn_8008E4C8();
+    M2C_UNK fn_8008E870();
+    M2C_UNK fn_8008ECA8(M2C_UNK, M2C_UNK, M2C_UNK);
+    fn_8008E870();
+    fn_8008ECA8(0, 0, 0);
+    fn_8008ECA8(0, 1, 0);
+    fn_8008ECA8(0, 5, 0);
+    fn_8008E4C8();
+    return 0;
+}
+
 void fn_8008E5B0(void) {
     extern s32 lbl_801FF634;
     extern s32 lbl_801FF638;
