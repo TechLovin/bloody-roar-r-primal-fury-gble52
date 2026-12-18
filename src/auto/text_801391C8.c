@@ -339,6 +339,12 @@ void fn_8015EB68(void) {
 
 }
 
+void fn_80161740(s32 arg0) {
+    M2C_UNK fn_800F7574(s32, s32);
+    extern s32 lbl_801FF3B0;
+    fn_800F7574(lbl_801FF3B0, arg0);
+}
+
 void fn_80161768(void) {
     M2C_UNK fn_80161788();
     fn_80161788();
