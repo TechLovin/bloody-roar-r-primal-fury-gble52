@@ -117,6 +117,11 @@ void fn_80013BC4(void) {
     fn_80156E5C(0);
 }
 
+void fn_80013E00(void *arg0) {
+    M2C_UNK fn_8014A404(s32);
+    fn_8014A404(M2C_FIELD(arg0, s32 *, 0x30));
+}
+
 void fn_800160D0(void) {
 
 }
