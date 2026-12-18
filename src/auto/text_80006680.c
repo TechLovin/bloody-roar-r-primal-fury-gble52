@@ -4,6 +4,16 @@
 typedef struct Node { struct Node *next; int unk4; u32 unk8; } Node;
 typedef struct Obj6C { s32 f0, f4, f8, fC; void *f10; char *f14; char *f18; } Obj6C;
 typedef struct Obj6D { s32 f0; s32 f4; } Obj6D;
+typedef struct GSt { s32 pad0[4]; s32 f10; u8 pad14[0x40]; s32 f54; } GSt;
+extern GSt lbl_801AAFF8;
+extern s32 lbl_80178B48[];
+extern char lbl_80180AFC[];
+extern void fn_800135B4(void *, u32);
+extern s32 fn_8001345C(void *, s32, s32);
+extern s32 fn_80142634(void *);
+extern s32 fn_801623A4(s32, s32, s32);
+extern void fn_801631CC(s32, s32, s32);
+extern void fn_801628D4(s32, void *, s32, s32);
 extern void fn_8000878C(void);
 extern f32 *lbl_801FF46C;
 static inline int relRef(u16 *cnt) {
