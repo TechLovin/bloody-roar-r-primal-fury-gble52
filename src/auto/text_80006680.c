@@ -800,6 +800,12 @@ s32 fn_80091568(void) {
     return lbl_801FF650;
 }
 
+void fn_80092A5C(s32 arg0) {
+    extern char lbl_801A8760[];
+    void fn_800077F8(void *, s32);
+    fn_800077F8(lbl_801A8760, arg0);
+}
+
 void fn_80092C8C(void) {
     if (fn_8016317C(0) != 0U) {
         fn_8016247C();
