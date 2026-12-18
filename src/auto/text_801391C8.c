@@ -1837,7 +1837,7 @@ void fn_8013EFDC(void);
 void fn_8013F120(void);
 s32 fn_8013E320(s32 *, s32 *);
 void fn_8013E460(void);
-void fn_8013EF64(void);
+void fn_8013EF64(void *, s32, s32);
 void fn_8013E0C8(void);
 void fn_8013F31C(void *);
 void fn_8013F3B8(void *);
@@ -1870,7 +1870,7 @@ void fn_8013EFDC(void);
 void fn_8013F120(void);
 s32 fn_8013E320(s32 *, s32 *);
 void fn_8013E460(void);
-void fn_8013EF64(void);
+void fn_8013EF64(void *, s32, s32);
 void fn_8013E0C8(void);
 void fn_8013F31C(void *);
 void fn_8013F3B8(void *);
@@ -6824,20 +6824,19 @@ void fn_80162874(void *arg0, s32 arg1) {
     extern u8 *lbl_801FFFE0;
     N162 *n = arg0;
     N162 *p = (N162 *)arg1;
-    u8 i = n->idx;
     n->prev = p;
     if (p != 0) {
         n->next = p->next;
         p->next = n;
     } else {
-        n->next = *(N162 **)(lbl_801FFFE4 + i * 4);
-        *(N162 **)(lbl_801FFFE4 + i * 4) = n;
+        n->next = *(N162 **)(lbl_801FFFE4 + n->idx * 4);
+        *(N162 **)(lbl_801FFFE4 + n->idx * 4) = n;
     }
     if (n->next != 0) {
         n->next->prev = n;
         return;
     }
-    *(N162 **)(lbl_801FFFE0 + i * 4) = n;
+    *(N162 **)(lbl_801FFFE0 + n->idx * 4) = n;
 }
 
 void fn_801628D4(N164 *n, s32 val, u8 idx, u8 prio) {
@@ -8200,21 +8199,22 @@ void **fn_80170A94(void **arg0, s32 arg1) {
 }
 
 extern u32 lbl_801FCD48[];
-void fn_80170B7C(void *arg0, void **arg1) {
-    u8 idx = *((u8 *)arg0 + 0x1d);
-    lbl_801FCD48[idx] = 1;
+void fn_80170B7C(u32 *arg0, u32 *arg1) {
+    u32 *t = lbl_801FCD48;
+    u8 *b = (u8 *)arg0;
+    t[b[0x1d]] = 1;
     if (arg1 == NULL) {
-        if (lbl_801FCD48[32 + *((u8 *)arg0 + 0x1d)] != (u32)arg0) {
+        if ((u32 *)t[32 + b[0x1d]] != arg0) {
             fn_801615F4(lbl_801A84F0, 0x8A, lbl_801A84F0 + 0xC);
         }
-        lbl_801FCD48[32 + *((u8 *)arg0 + 0x1d)] = *(u32 *)arg0;
+        t[32 + b[0x1d]] = *arg0;
     } else {
-        if (*arg1 != arg0) {
+        if ((u32 *)*arg1 != arg0) {
             fn_801615F4(lbl_801A84F0, 0x8D, lbl_801A84F0 + 0x30);
         }
-        *arg1 = *(void **)arg0;
+        *arg1 = *arg0;
     }
-    *(void **)arg0 = lbl_802000E0;
+    *arg0 = (u32)lbl_802000E0;
     lbl_802000E0 = arg0;
     lbl_8020005E -= 1;
 }
