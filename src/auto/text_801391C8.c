@@ -3648,6 +3648,21 @@ void fn_80156D98(u32 self) {
     (*(void (**)(u32))(*(char **)(lbl_801A6ED0 + 0x14) + 0x38))(self);
 }
 
+void *fn_8015723C(void *arg0) {
+    extern u8 lbl_801A6FB8[];
+    extern char lbl_801FF2C0;
+    extern char lbl_801FF2CC;
+    void *p = (void *)fn_8015B08C(lbl_801A6FB8);
+    if (p == NULL) {
+        fn_801615F4(&lbl_801FF2C0, 0xE2, &lbl_801FF2CC);
+    }
+    if (p == NULL) {
+        fn_801615F4(&lbl_801FF2C0, 0xF2, &lbl_801FF2CC);
+    }
+    fn_801572BC(p, arg0);
+    return p;
+}
+
 void fn_801572BC(u8 *a, u8 *b) {
     if (a != NULL) {
         if (b != NULL) {
@@ -4023,6 +4038,21 @@ void fn_80158AF0(PoolA *arg0, s32 arg1, u32 arg2) {
         var_r29 = *temp_r3;
         *temp_r3 = arg2;
     } while (var_r29 + 0x10000 != 0xFFFFFFFF && var_r29 < arg0->f4);
+}
+
+void fn_80158EF0(void *arg0) {
+    char *p = arg0;
+    if (p != 0) {
+        if (!(*(u32 *)(p + 0x3C) & 1)) {
+            if (*(void **)(p + 0x20) != 0) fn_80157B9C(*(void **)(p + 0x20));
+            if (*(void **)(p + 0x24) != 0) fn_80157B9C(*(void **)(p + 0x24));
+            if (*(void **)(p + 0x28) != 0) fn_80157B9C(*(void **)(p + 0x28));
+            if (*(void **)(p + 0x2C) != 0) fn_80157B9C(*(void **)(p + 0x2C));
+            if (*(void **)(p + 0x30) != 0) fn_80157B9C(*(void **)(p + 0x30));
+            if (*(void **)(p + 0x38) != 0) fn_80157B9C(*(void **)(p + 0x38));
+        }
+        fn_80157B9C(arg0);
+    }
 }
 
 #pragma auto_inline reset
