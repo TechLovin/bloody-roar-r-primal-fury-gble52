@@ -4880,6 +4880,13 @@ s32 fn_800E9748(void) {
     return 1;
 }
 
+void fn_800E9CDC(void) {
+    extern u8 lbl_801CA390[];
+    void fn_800FA72C(void *, void *, int);
+    fn_800FA72C(lbl_801CA390 + 0x2310, lbl_801CA390 + 0x2330, 0x10);
+    fn_800FA72C(lbl_801CA390 + 0x2370, lbl_801CA390 + 0x2390, 0x10);
+}
+
 s32 fn_800E9D28(RingBuf *arg0, u32 arg1) {
     extern u32 lbl_801FF89C;
     s32 var_r4;
