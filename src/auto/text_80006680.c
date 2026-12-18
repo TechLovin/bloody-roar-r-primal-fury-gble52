@@ -4638,8 +4638,8 @@ s32 fn_8001BD6C(void *arg0) {
     extern f32 lbl_8020037C;
     u32 old;
     u32 v;
-    s32 was;
     s32 ret;
+    s32 was;
     u8 *p = arg0;
     old = *(u32 *)(p + 0x124);
     ret = 0;
@@ -10462,6 +10462,17 @@ void fn_800B34CC(char *arg0, u32 arg1) {
     }
 }
 
+void fn_800B3660(char *arg0, s32 arg1, s32 arg2) {
+    s32 r;
+    *(s32 *)(arg0 + 0x18) = arg1;
+    *(s32 *)(arg0 + 0x1c) = arg2;
+    r = fn_80145544(0);
+    if (lbl_801FF770 < 0x80) {
+        lbl_801B0D60[lbl_801FF770] = r;
+        lbl_801FF770 += 1;
+    }
+}
+
 #pragma dont_inline reset
 void fn_800B3704(void *arg0, s32 arg1, s32 arg2, s32 arg3) {
     M2C_FIELD(arg0, s32 *, 4) = arg1;
@@ -12685,9 +12696,9 @@ void fn_800E435C(s32 arg0) {
 void fn_800E4BEC(void *arg0) {
     extern void **lbl_801FF850;
     extern void **lbl_801FF854;
-    void **h;
-    void **e;
     void **n;
+    void **e;
+    void **h;
     void **prev;
     void **ent;
     void **next;
