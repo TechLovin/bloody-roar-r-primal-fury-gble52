@@ -51,6 +51,8 @@ s32 __flush_buffer(FlushFile *f, s32 *arg1) {
     s32 n = f->unk20 - f->unk18;
     if (n != 0) {
         f->unk24 = n;
+        if ((f->flags5 >> 3) & 1) {
+        }
         r = f->unk3C(f->unk0, f->unk18, &f->unk24, f->unk44);
         if (arg1 != NULL) {
             *arg1 = f->unk24;
@@ -87,8 +89,8 @@ s32 fn_800ECD40(s32 arg0) {
 }
 
 s32 wcstombs(s8 *dst, u16 *src, u32 n) {
-    s32 i = 0;
     s8 c;
+    s32 i = 0;
     for (; n > 0; n--) {
         c = *src++;
         *dst++ = c;
@@ -101,12 +103,12 @@ s32 wcstombs(s8 *dst, u16 *src, u32 n) {
 }
 
 s32 fn_800ED080(u8 *a, u8 *b, s32 n) {
-    a--;
+    u8 *p = a - 1;
     b--;
     n++;
     while (--n != 0) {
         u8 y, x;
-        x = *++a;
+        x = *++p;
         y = *++b;
         if (x != y) {
             return x < y ? -1 : 1;
@@ -174,8 +176,8 @@ void *fn_800ED0F0(void *dst, const void *src, unsigned long n) {
 void fn_800ED1CC(void *dst0, const void *src0, unsigned long n) {
     unsigned long i, v1, v2;
     unsigned int src_offset, left_shift, right_shift;
-    unsigned char *dst = dst0;
     const unsigned char *src = src0;
+    unsigned char *dst = dst0;
 
     src += n;
     dst += n;
@@ -255,9 +257,10 @@ char* fn_800EF0A4(char* dst, const char* src, size_t n) {
 char* fn_800EF0E8(char* dst, const char* src) {
     register unsigned char* d = (unsigned char*)dst;
     register const unsigned char* s = (const unsigned char*)src;
-    register unsigned long w, lw, mask;
+    register unsigned long lw, mask, w;
+    register unsigned long da = (unsigned long)d & 3;
     register unsigned long a = (unsigned long)s & 3;
-    if (((unsigned long)d & 3) != a) {
+    if (da != a) {
         goto bytes;
     }
     if (a) {
