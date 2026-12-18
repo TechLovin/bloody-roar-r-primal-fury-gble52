@@ -308,6 +308,16 @@ void fn_800AA594(void *arg0, s32 arg1, s32 arg2) {
     }
 }
 
+void fn_800AA5EC(void *arg0, s32 arg1, s16 arg2, s16 arg3) {
+    void *temp_r3;
+
+    temp_r3 = M2C_FIELD(arg0, void **, 0x2C);
+    if ((s32) M2C_FIELD(temp_r3, s32 *, 4) == arg1) {
+        M2C_FIELD(temp_r3, s16 *, 8) = arg2;
+        M2C_FIELD(temp_r3, s16 *, 0xA) = arg3;
+    }
+}
+
 void fn_800AABD0(void) {
     extern s32 lbl_801FF704;
     extern s32 lbl_801FF708;
