@@ -5817,6 +5817,13 @@ void fn_800415E4(void *arg0, s32 arg1) {
     M2C_FIELD(arg0, s32 *, 0x4FC) = arg1;
 }
 
+extern char lbl_8017F380[], lbl_8017F398[], lbl_8017F3B0[];
+extern f32 lbl_802006E8;
+extern f32 fn_80103CB4(f32 *, f32 *);
+void fn_80041C20(char *arg0) {
+    fn_80008924(lbl_8017F380, *(s32 *)(arg0 + 0x500), *(s16 *)(arg0 + 0x504), *(s16 *)(arg0 + 0x506));
+}
+
 void fn_80042910(void) {
 
 }
