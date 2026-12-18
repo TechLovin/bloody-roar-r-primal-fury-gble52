@@ -22,7 +22,7 @@ extern Node *lbl_801FFE10;
 extern Node *lbl_801FFE14;
 extern Node *lbl_801FFE18;
 
-void fn_80137648(s32 arg1) {
+void fn_80137648(s32 arg0, s32 arg1) {
     lbl_801FFE04 -= (arg1 + 0x1F) & 0xFFFFFFE0;
 }
 
