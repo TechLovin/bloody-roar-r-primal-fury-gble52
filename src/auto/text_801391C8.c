@@ -874,6 +874,25 @@ void fn_8016C858(void *arg0, void *arg1, void *arg2) {
     M2C_FIELD(arg2, u8 *, 3) = (u8) M2C_FIELD(arg0, u8 *, 0x7F);
 }
 
+void fn_8016FCF4(void) {
+    M2C_UNK fn_8011C664(M2C_UNK, M2C_UNK, M2C_UNK, M2C_UNK, M2C_UNK, M2C_UNK);
+    M2C_UNK fn_8011C724(M2C_UNK, M2C_UNK, M2C_UNK, M2C_UNK, M2C_UNK, M2C_UNK);
+    M2C_UNK fn_8011CA18(M2C_UNK, M2C_UNK, M2C_UNK);
+    M2C_UNK fn_8011CBE4(M2C_UNK, M2C_UNK, M2C_UNK, M2C_UNK);
+    fn_8011CBE4(0, 0, 0, 4);
+    fn_8011C664(0, 0, 0, 0, 1, 0);
+    fn_8011C724(0, 0, 0, 0, 1, 0);
+    fn_8011CBE4(1, 0, 0, 4);
+    fn_8011C664(1, 0, 0, 0, 1, 0);
+    fn_8011C724(1, 0, 0, 0, 1, 0);
+    fn_8011CBE4(2, 0, 0, 4);
+    fn_8011C664(2, 0, 0, 0, 1, 0);
+    fn_8011C724(2, 0, 0, 0, 1, 0);
+    fn_8011CA18(0, 0, 0);
+    fn_8011CA18(1, 0, 0);
+    fn_8011CA18(2, 0, 0);
+}
+
 void fn_8016FE24(void) {
     extern s32 lbl_802000D0;
     lbl_802000D0 = -1;
