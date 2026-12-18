@@ -3181,6 +3181,13 @@ void fn_8015123C(u8 *arg0) {
     }
 }
 
+extern u8 lbl_801FB2F0[];
+void fn_80151E08(s16 arg0) {
+    s32 en = OSDisableInterrupts();
+    *(s16 *)(lbl_801FB098 + 0x2C) = arg0;
+    OSRestoreInterrupts(en);
+}
+
 void fn_801534EC(void *arg0, void *arg1) {
     M2C_FIELD(arg1, f32 *, 0) = (f32) M2C_FIELD(arg0, f32 *, 0xC);
     M2C_FIELD(arg1, f32 *, 4) = (f32) M2C_FIELD(arg0, f32 *, 0x1C);
