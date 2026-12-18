@@ -984,8 +984,8 @@ void TRKTargetSetInputPendingPtr(unsigned char *arg0) {
 }
 
 u32 fn_800F5098(u32 arg0) {
-    extern u32 lbl_801CFD78;
-    u32 base = lbl_801CFD78;
+    extern u32 lbl_801CFD78[];
+    u32 base = lbl_801CFD78[0];
     if (arg0 >= base && arg0 < base + 0x4000 && (gTRKCPUState[0x238 / 4] & 3) != 0) {
         return arg0;
     }
