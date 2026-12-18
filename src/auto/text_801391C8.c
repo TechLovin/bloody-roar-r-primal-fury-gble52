@@ -15,6 +15,11 @@ void fn_8013D1B0(void) {
     lbl_801FFE68 = -1;
 }
 
+void fn_8013D1C8(void) {
+    M2C_UNK fn_801472A8();
+    fn_801472A8();
+}
+
 void fn_8013D768(void) {
     extern s32 lbl_801FFEA0;
     lbl_801FFEA0 = 0;
