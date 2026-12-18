@@ -4,7 +4,7 @@
 typedef struct { f32 x, y, z; } LV3;
 typedef struct LstHead { s32 pad0; s32 pad4; struct LstNode *list; struct LstEnt *res; s32 cnt; } LstHead;
 typedef struct LstNode { struct LstEnt *ent; s32 pad4; struct LstNode *next; } LstNode;
-typedef struct LstEnt { s32 pad0[3]; struct LstEnt *chain; s32 pad10[0x1C]; s32 flags; } LstEnt;
+typedef struct LstEnt { s32 pad0[3]; struct LstEnt *chain; s32 pad10[8]; s32 flags; } LstEnt;
 typedef struct {
     char gpr;
     char fpr;
@@ -6658,21 +6658,24 @@ s32 fn_8003FFD4(void) {
 void fn_80040E70();
 void fn_80040AD8(u8 *arg0) {
     s32 *g = (s32 *)&lbl_801AAFF8;
-    u8 *q = arg0 + *(s16 *)(arg0 + 0x34) * 12;
+    u32 *w = (u32 *)(arg0 + 0xAC) + *(s16 *)(arg0 + 0x34) * 3;
     s16 *src;
     s32 *dst;
     s32 i;
-    if (*(u32 *)(q + 0xAC) & 4) {
-        if (g[0x5C / 4] != 3) {
+    if (*w & 4) {
+        switch (g[0x5C / 4]) {
+        case 3:
+            g[0x74 / 4] = 0x10;
+            g[0x78 / 4] = 4;
+            g[0x7C / 4] = 0xF;
+            break;
+        default:
             g[0x74 / 4] = 6;
             g[0x78 / 4] = 0xC;
             g[0x7C / 4] = 0x10;
             g[0x80 / 4] = 4;
             g[0x84 / 4] = 0xF;
-        } else {
-            g[0x74 / 4] = 0x10;
-            g[0x78 / 4] = 4;
-            g[0x7C / 4] = 0xF;
+            break;
         }
     } else {
         src = lbl_8017F0F4;
@@ -8665,12 +8668,12 @@ void fn_80091314(s32 arg0) {
     extern u32 lbl_801FF65C;
     extern s32 lbl_801FF678;
     if (lbl_801FF65C != 3) {
-        u32 prev = lbl_801FF65C;
         lbl_801FF678 = arg0;
-        lbl_801FF65C = 3;
-        if (prev == 1) {
+        if (lbl_801FF65C == 1) {
+            lbl_801FF65C = 3;
             fn_801075F0(lbl_801AD3B0, fn_800910A0);
         } else {
+            lbl_801FF65C = 3;
             fn_800910A0(0, 0);
         }
     }
@@ -12542,11 +12545,10 @@ void fn_800C732C(s32 arg0) {
 
 extern char lbl_80198EC0[];
 extern void fn_800C81D8(void *, s32, s32 *);
-void fn_800C83AC(u32 *arg0, s32 arg1, s32 *arg2) {
-    char *s = lbl_80198EC0;
-    u32 *p = arg0;
+void fn_800C83AC(u32 *p, s32 arg1, s32 *arg2) {
     s32 *cnt = arg2;
     s32 a1 = arg1;
+    char *s = lbl_80198EC0;
     while (p != NULL) {
         fn_80008924(s + 0x10A8);
         *cnt += 1;
