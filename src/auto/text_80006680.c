@@ -267,6 +267,12 @@ void fn_800B2F68(s32 *arg0, s32 arg1) {
     *arg0 &= arg1;
 }
 
+void fn_800B3704(void *arg0, s32 arg1, s32 arg2, s32 arg3) {
+    M2C_FIELD(arg0, s32 *, 4) = arg1;
+    M2C_FIELD(arg0, s32 *, 0x10) = arg2;
+    M2C_FIELD(arg0, s32 *, 0x18) = arg3;
+}
+
 void fn_800B7180(s32 arg0) {
     extern s32 lbl_801FF780;
     lbl_801FF780 = arg0;
