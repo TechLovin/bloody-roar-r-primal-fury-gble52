@@ -1880,7 +1880,7 @@ s32 fn_800BF1FC(s32 arg0) {
 }
 
 u32 fn_800BF208(s32 arg0) {
-    s32 var_r4;
+    s32 var_r4 = 0x1C0;
     switch (arg0 & 3) {
     case 1:
         var_r4 = 0x19C0;
@@ -1890,9 +1890,6 @@ u32 fn_800BF208(s32 arg0) {
         break;
     case 3:
         var_r4 = 0x19C0;
-        break;
-    default:
-        var_r4 = 0x1C0;
         break;
     }
     switch (arg0 & 0xF0) {
@@ -1907,6 +1904,12 @@ u32 fn_800BF208(s32 arg0) {
         break;
     }
     return (u32) (var_r4 + 0x1FFF) >> 13;
+}
+
+void fn_800BF6CC(s32 arg0, s32 arg1) {
+    if (arg1 < 4 && lbl_80197DB8[arg1] == 0) {
+        fn_800C5284(arg0);
+    }
 }
 
 extern s32 lbl_80197DB8[];
