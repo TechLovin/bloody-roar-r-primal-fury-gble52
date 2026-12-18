@@ -58,6 +58,22 @@ void fn_801391C8(s32 arg0) {
     lbl_801FFE4C = arg0;
 }
 
+extern char lbl_801A53A0[];
+extern u32 lbl_801FFE48;
+void fn_8013F144(void **);
+void fn_80146D2C(void *);
+void fn_8013DFC0(s32);
+void fn_801393A4(void);
+void fn_80139708(void *self, int a, int b, u32 c);
+void fn_801397C0(void *self);
+void fn_8013981C(u32 self);
+void fn_8013981C(u32 self) {
+    if (self == lbl_801FFE48) {
+        lbl_801FFE48 = 0;
+    }
+    (*(void (**)(u32))(*(char **)(lbl_801A53A0 + 0x14) + 0x38))(self);
+}
+
 s32 fn_8013C4D4(void) {
     s32 fn_8015ACF0(M2C_UNK);
     M2C_UNK memset(s32, M2C_UNK, M2C_UNK);
