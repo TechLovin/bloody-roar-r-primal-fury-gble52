@@ -1114,25 +1114,22 @@ void fn_8008D870(s32 arg0) {
     extern f32 lbl_801FE9F0, lbl_801FE9F4, lbl_801FE9F8, lbl_801FE9FC, lbl_801FEA00;
     extern f32 lbl_801FEA04, lbl_801FEA08, lbl_801FEA0C, lbl_801FEA10, lbl_801FEA14;
     extern f32 lbl_80200DB4;
-    f32 sp1C;
-    f32 sp18;
-    f32 sp14;
-    f32 sp10;
-    f32 spC;
+    f32 b[2];
+    f32 a[3];
     if (arg0 != 0) {
-        spC = lbl_801FEA04;
-        sp18 = lbl_801FEA10;
-        sp10 = lbl_801FEA08;
-        sp1C = lbl_801FEA14;
-        sp14 = lbl_801FEA0C;
+        a[0] = lbl_801FEA04;
+        b[0] = lbl_801FEA10;
+        a[1] = lbl_801FEA08;
+        b[1] = lbl_801FEA14;
+        a[2] = lbl_801FEA0C;
     } else {
-        spC = lbl_801FE9F0;
-        sp18 = lbl_801FE9FC;
-        sp10 = lbl_801FE9F4;
-        sp1C = lbl_801FEA00;
-        sp14 = lbl_801FE9F8;
+        a[0] = lbl_801FE9F0;
+        b[0] = lbl_801FE9FC;
+        a[1] = lbl_801FE9F4;
+        b[1] = lbl_801FEA00;
+        a[2] = lbl_801FE9F8;
     }
-    fn_800ABDBC(0x61, &spC, &sp18, -1, 0x6A, 0x10000, 0, 0x214, lbl_80200DB4);
+    fn_800ABDBC(0x61, a, b, -1, 0x6A, 0x10000, 0, 0x214, lbl_80200DB4);
 }
 
 s32 fn_8008E470(void) {
@@ -1616,6 +1613,11 @@ u16 fn_800BDB34(s32 arg0) {
 s32 fn_800BDB44(s32 arg0) {
     extern M2C_UNK lbl_801FF7D4;
     return *(s32 *)(&lbl_801FF7D4 + arg0);
+}
+
+u16 fn_800BDB54(s32 arg0) {
+    extern M2C_UNK lbl_801FF7E4;
+    return *(u16 *)((char *)&lbl_801FF7E4 + (arg0 * 2));
 }
 
 void *fn_800BDB64(s32 arg0) {
