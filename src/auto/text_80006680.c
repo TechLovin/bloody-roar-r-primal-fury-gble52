@@ -4,6 +4,10 @@
 extern u8 lbl_8017B838[];
 extern u8 lbl_801A8990[];
 typedef struct Blk32 { s32 w[8]; } Blk32;
+typedef struct { char pad0[4]; s16 a; s16 count; char pad8[8]; f32 *vals; } AnimTbl;
+typedef struct { char pad0[4]; AnimTbl *tbl; } AnimInner;
+typedef struct { char pad0[0x1c]; AnimInner *inner; } AnimObj;
+typedef struct { u32 flags; char pad[0xc]; f32 v[4]; char pad2[8]; f32 *out; } BlendObj;
 void fn_80151974(s32, void *, s32, void *);
 void fn_80151E08(s32);
 void fn_80009920(u8 *arg0);
