@@ -3,6 +3,7 @@
 
 typedef struct Unk800A5 { u8 pad0[4]; u16 flags; u8 pad6[0x17]; s8 unk1D; s8 unk1E; s8 unk1F; } Unk800A5;
 typedef struct V3 { f32 x, y, z; } V3;
+typedef struct IdTable800A { u16 cap; u16 count; u32 *vals; u16 *ids; } IdTable800A;
 typedef struct AllocNode { struct AllocNode *next; struct AllocNode *prev; s32 unk8; s32 unkC; } AllocNode;
 typedef struct Unk90D60 { char pad[0xC]; u32 flags; void (*cb)(void); } Unk90D60;
 typedef struct Pool { void **head; void **first; s32 count; s32 size; } Pool;
@@ -6717,7 +6718,6 @@ s32 fn_800BE6C8(s32 arg0) {
         default:
         case -2:
         case -128:
-        case -129:
             *temp_r28 = 1;
             var_r27 = 0;
             break;
