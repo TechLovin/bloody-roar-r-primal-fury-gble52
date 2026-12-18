@@ -18,4 +18,4 @@ s32 fn_80124820(s32 arg0, u32 arg1) {
     }
     return 0;
 }
-typedef struct { char pad[0xF4]; u32 unkF4; char pad2[0x408 - 0xF8]; } Unk408;
+
