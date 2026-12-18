@@ -962,6 +962,18 @@ void fn_800CA2C0(void *arg0, void *arg1) {
     M2C_FIELD(arg0, f32 *, 0x14) = (f32) lbl_802013CC;
 }
 
+void fn_800E2A00(void *arg0) {
+    void *fn_8016BC70(s16, s16, s16);
+    void *temp_r3;
+
+    temp_r3 = fn_8016BC70(M2C_FIELD(arg0, s16 *, 0x50), M2C_FIELD(arg0, s16 *, 0x52), M2C_FIELD(arg0, s16 *, 0x54));
+    if (temp_r3 != NULL) {
+        M2C_FIELD(temp_r3, f32 *, 0x24) = (f32) M2C_FIELD(arg0, f32 *, 0x3C);
+        M2C_FIELD(temp_r3, f32 *, 0x28) = (f32) M2C_FIELD(arg0, f32 *, 0x40);
+        M2C_FIELD(temp_r3, f32 *, 0x2C) = (f32) M2C_FIELD(arg0, f32 *, 0x44);
+    }
+}
+
 void fn_800E7CE8(void) {
     M2C_UNK fn_800EA8C4();
     M2C_UNK fn_800EA968();
