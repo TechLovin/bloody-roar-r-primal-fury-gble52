@@ -14270,22 +14270,3 @@ void *__va_arg(__va_list_struct *ap, unsigned char type) {
     }
     return addr;
 }
-typedef struct Slot4A618 {
-    u32 flags;
-    s16 s4;
-    s16 s6;
-    f32 f8;
-    f32 fC;
-    f32 f10;
-    f32 f14;
-    f32 f18;
-    u8 pad1C[0x34 - 0x1C];
-    s32 handle;
-    u32 arg;
-    u8 pad3C[0x3C - 0x3C];
-} Slot4A618;
-
-typedef struct Obj4A618 {
-    u8 pad[0x58];
-    Slot4A618 slots[1];
-} Obj4A618;
