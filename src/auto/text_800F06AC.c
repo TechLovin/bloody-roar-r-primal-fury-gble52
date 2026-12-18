@@ -6634,7 +6634,7 @@ s32 fn_8010ED74(s32 arg0, char *arg1, s32 arg2) {
     *(s32 *)(p + 0xD8) = arg2;
     return fn_8010CF58(arg0, *(s32 *)(p + 0xC) * ((u32)(arg1 - *(char **)(p + 0x80)) >> 13), fn_8010EAF8);
 }
-#pragma peephole reset
+
 s32 fn_8010EE20(void *arg0) {
     return M2C_FIELD(arg0, s32 *, 0x84);
 }
