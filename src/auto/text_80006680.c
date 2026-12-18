@@ -2,6 +2,32 @@
 #include "common.h"
 
 typedef struct V3 { f32 x, y, z; } V3;
+static inline void *q_pop(void **head) {
+    void **n;
+    OSDisableInterrupts();
+    n = *head;
+    if (n != NULL) {
+        *head = *n;
+        *n = NULL;
+    }
+    OSRestoreInterrupts();
+    return n;
+}
+
+static inline void q_push(void **head, void **n) {
+    void **p;
+    OSDisableInterrupts();
+    p = *head;
+    if (p != NULL) {
+        while (*p != NULL) p = *p;
+        *n = NULL;
+        *p = n;
+    } else {
+        *n = NULL;
+        *head = n;
+    }
+    OSRestoreInterrupts();
+}
 typedef struct { u8 pad[0x34]; u32 length; u8 pad2[0]; } FileInfoTmp;
 typedef struct {
     s16 unk0;
@@ -846,6 +872,7 @@ void fn_8000B7A4(void) {
     extern void fn_8014F5EC(void);
     extern void fn_8014F5F4(void);
     extern s16 lbl_801AA188[];
+    s32 i;
     if (lbl_801AA188[0] > 1) {
         fn_8014F5F4();
         fn_8014F5EC();
@@ -4908,6 +4935,84 @@ void fn_800E9F80(RingBuf *arg0, RingOut *arg1) {
         if (idx >= arg0->unk130) {
             arg0->unk160 = 0;
         }
+    }
+}
+
+void fn_800EA8C4(void) {
+    extern void *lbl_801FF8A4;
+    extern void *lbl_801FF8A8;
+    extern u32 lbl_801FF8B8;
+    void **n;
+    void **p;
+    if (lbl_801FF8B8 != 0) {
+        do {
+            OSDisableInterrupts();
+            n = lbl_801FF8A8;
+            if (n != NULL) {
+                lbl_801FF8A8 = *n;
+                *n = NULL;
+            }
+            OSRestoreInterrupts();
+            if (n == NULL) break;
+            OSDisableInterrupts();
+            p = lbl_801FF8A4;
+            if (p != NULL) {
+                while (*p != NULL) p = *p;
+                *n = NULL;
+                *p = n;
+            } else {
+                *n = NULL;
+                lbl_801FF8A4 = n;
+            }
+            OSRestoreInterrupts();
+        } while (1);
+    }
+}
+
+void fn_800EA968(void) {
+    extern void *lbl_801FF89C;
+    extern void *lbl_801FF8A4;
+    extern u32 lbl_801FF8B8;
+    void **n;
+    void **p;
+    if (lbl_801FF8B8 != 0) {
+        OSDisableInterrupts();
+        n = lbl_801FF8A4;
+        if (n != NULL) {
+            lbl_801FF8A4 = *n;
+            *n = NULL;
+        }
+        OSRestoreInterrupts();
+        if (n != NULL) {
+            OSDisableInterrupts();
+            p = lbl_801FF89C;
+            if (p != NULL) {
+                while (*p != NULL) p = *p;
+                *n = NULL;
+                *p = n;
+            } else {
+                *n = NULL;
+                lbl_801FF89C = n;
+            }
+            OSRestoreInterrupts();
+        }
+    }
+}
+
+void fn_800EAA08(void) {
+    extern u8 *lbl_801FF8B8;
+    extern u8 *lbl_801FF8A4;
+    u8 *r = lbl_801FF8B8;
+    if (r != NULL) {
+        if (lbl_801FF8A4 != NULL) {
+            *(s32 *)(r + 0x11C) = *(s32 *)(lbl_801FF8A4 + 4);
+            if (*(s32 *)(lbl_801FF8A4 + 8) >= fn_80109FEC()) {
+                *(s32 *)(r + 0x11C) = *(s32 *)(r + 0x11C) + 1;
+            }
+        }
+        *(u32 *)(r + 0x14C) = *(u32 *)(r + 0x144);
+        *(u32 *)(r + 0x148) = *(u32 *)(r + 0x140);
+        *(u64 *)(r + 0x140) = OSGetTime();
     }
 }
 
