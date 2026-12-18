@@ -11979,6 +11979,20 @@ void fn_800C886C(char *arg0) {
     }
 }
 
+int fn_800C8914(char *arg0) {
+    s32 r;
+    s32 *p;
+    r = fn_8001A3C4((s32)(arg0 + 0x258), 0);
+    if (r != 0) {
+        p = (s32 *)fn_80007870(lbl_801A8760, 0x2C);
+        memset(p, 0, 0x2C);
+        p[0] = r;
+        p[1] = fn_801623A4(0xA, 0xE, 0);
+        fn_801628D4(p[1], fn_800C89D8, 0xC, 0);
+        p[2] = fn_800C8FB4(2, arg0 + 0x258, p, fn_800C89D4, fn_800C89DC);
+    }
+}
+
 void fn_800C89D4(void) {
 
 }
