@@ -846,6 +846,20 @@ s32 fn_8000B7E8(void) {
     return ((u32) lbl_801FF498 >> 0x10U) & 0x7FFF;
 }
 
+extern void fn_800EEEB0(s32);
+extern s32 lbl_801FF498;
+void fn_8000B80C(s32 arg0) {
+    s32 var_r31;
+
+    var_r31 = arg0;
+    if (var_r31 == 0) {
+        var_r31 += 1;
+    }
+    lbl_801FF498 = var_r31;
+    fn_800EEEB0(var_r31);
+    *(s32 *)lbl_801FF340 = var_r31;
+}
+
 void fn_8000B850(void) {
     M2C_UNK fn_8000B88C();
     M2C_UNK fn_8000C1BC(M2C_UNK, M2C_UNK);
