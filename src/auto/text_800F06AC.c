@@ -1965,7 +1965,6 @@ void* __OSSetInterruptHandler(s16 type, void* handler) {
 
 void __OSInterruptInit(void) {
     extern void *memset(void *, int, u32);
-    extern void __OSMaskInterrupts(u32);
     extern void ExternalInterruptHandler(void);
     InterruptHandlerTable_801FF980 = (void **)0x80003040;
     memset(InterruptHandlerTable_801FF980, 0, 0x80);
@@ -3143,7 +3142,7 @@ void fn_80103448(f32 m[3][4], f32 x, f32 y, f32 z) {
 
 void fn_801039CC(f32 *m, f32 fov, f32 aspect, f32 n, f32 f) {
     extern f32 fn_800F02C0(f32);
-    f32 cot = 1.0f / fn_800F02C0(0.017453292f * (0.5f * fov));
+    f32 cot = 1.0f / fn_800F02C0(0.017453292f * (fov * 0.5f));
     f32 tmp;
     m[0] = cot / aspect;
     tmp = 1.0f / (f - n);
@@ -4003,6 +4002,7 @@ s32 fn_8010FFC0(s32 a) {
 
 extern char lbl_801D0ED8[];
 void fn_800F7034(void *);
+#pragma peephole off
 void fn_80110744(s32 arg0, s32 arg1) {
     s32 *p = (s32 *)(lbl_801D0ED8 + arg0 * 0x110);
     s32 en = OSDisableInterrupts();
@@ -4016,7 +4016,7 @@ void fn_80110744(s32 arg0, s32 arg1) {
     }
     OSRestoreInterrupts(en);
 }
-
+#pragma peephole on
 s32 fn_80111170(void *arg0) {
     if ((u8) M2C_FIELD(arg0, u8 *, 0) == 0xFF) {
         return -4;
@@ -4496,6 +4496,39 @@ void fn_8011A6A4(void *arg0, f32 farg0, f32 farg1, f32 farg2) {
 
 void fn_8011A6C0(u8 *arg0, u8 *arg1) {
     *(u32 *)(arg0 + 0xC) = (arg1[0] << 24) | (arg1[1] << 16) | (arg1[2] << 8) | arg1[3];
+}
+
+void fn_8011AB00(u8 arg0) {
+    u32 *p = (u32 *)((u8 *)gx + 0x204);
+    *p = (*p & 0xFFFFFF8F) | (arg0 << 4);
+    *(u8 *)0xCC008000 = 0x10;
+    *(u32 *)0xCC008000 = 0x1009;
+    *(u32 *)0xCC008000 = arg0;
+    p = (u32 *)((u8 *)gx + 0x4F4);
+    *p |= 4;
+}
+
+void fn_8011AE8C(u32 arg0, u16 arg1, u16 arg2, s32 *arg3, s32 *arg4, s32 *arg5) {
+    s32 sw, sh;
+    switch (arg0) {
+    case 0: case 8: case 14:
+        sw = 3; sh = 3; break;
+    case 1: case 2: case 9: case 17:
+        sw = 3; sh = 2; break;
+    case 3: case 4: case 5: case 6: case 10: case 19: case 22:
+        sw = 2; sh = 2; break;
+    default:
+        sh = 0; sw = 0; break;
+    }
+    if (arg1 == 0) {
+        arg1 = 1;
+    }
+    if (arg2 == 0) {
+        arg2 = 1;
+    }
+    *arg3 = (arg1 + ((1 << sw) - 1)) >> sw;
+    *arg4 = (arg2 + ((1 << sh) - 1)) >> sh;
+    *arg5 = (arg0 == 6 || arg0 == 0x16) ? 2 : 1;
 }
 
 s32 fn_8011B3A4(void *arg0) {
