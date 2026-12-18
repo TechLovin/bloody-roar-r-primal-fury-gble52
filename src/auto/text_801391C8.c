@@ -220,6 +220,12 @@ void fn_8014F6B4(s32 arg0) {
     lbl_801FFF7C |= arg0;
 }
 
+void fn_801534EC(void *arg0, void *arg1) {
+    M2C_FIELD(arg1, f32 *, 0) = (f32) M2C_FIELD(arg0, f32 *, 0xC);
+    M2C_FIELD(arg1, f32 *, 4) = (f32) M2C_FIELD(arg0, f32 *, 0x1C);
+    M2C_FIELD(arg1, f32 *, 8) = (f32) M2C_FIELD(arg0, f32 *, 0x2C);
+}
+
 s32 fn_801544DC(void *arg0) {
     if (arg0 != NULL) {
         return M2C_FIELD(arg0, s32 *, 4);
