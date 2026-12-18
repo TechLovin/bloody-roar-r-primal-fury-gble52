@@ -20,6 +20,7 @@ static inline s32 chk144210(F144210 *o) {
     }
     return t;
 }
+typedef struct { s32 id; s32 a; s32 b; s32 c; u8 d; u8 pad[7]; } Ent147468;
 typedef struct { s32 w[4]; } Q4_80144F78;
 typedef struct { s32 w[2]; } Q2_80144F40;
 typedef struct Obj80139708 {
