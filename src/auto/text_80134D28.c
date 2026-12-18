@@ -11,10 +11,12 @@ u8 *fn_80134FB4(u8 arg0, u8 arg1) {
 }
 
 void fn_80134FF0(u8 arg0, u8 arg1) {
+    u8 *p;
     if (arg1 != 0xFF) {
-        lbl_801F7148[arg1][arg0] = 2;
+        p = &lbl_801F7148[arg1][arg0];
     } else {
-        lbl_801F71C8[arg0] = 2;
+        p = &lbl_801F71C8[arg0];
     }
+    *p = 2;
 }
 
