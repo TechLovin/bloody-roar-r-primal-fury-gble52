@@ -4716,10 +4716,12 @@ void fn_8001BE00(void *arg0) {
 }
 
 void fn_8001BE98(void *arg0) {
+    struct S { u8 pad[0x124]; u32 flags; u8 pad2[0x21C - 0x128]; s32 val; };
     s32 fn_800211F4(void *, s32);
     s32 fn_8003ABBC(void *, s32);
     void fn_8003AC58(void *);
     extern s32 lbl_801FF510;
+    struct S *s = arg0;
     s32 temp_r31;
     s32 temp_r3;
 
@@ -4729,12 +4731,12 @@ void fn_8001BE98(void *arg0) {
         fn_8003AC58(arg0);
     }
     temp_r3 = temp_r31 & 0x3FFF;
-    if (temp_r31 >= 0 && *(s32 *)((u8 *)arg0 + 0x21C) != temp_r3) {
-        *(s32 *)((u8 *)arg0 + 0x21C) = temp_r3;
+    if (temp_r31 >= 0 && s->val != temp_r3) {
+        s->val = temp_r3;
         if (temp_r31 & 0x8000) {
-            *(u32 *)((u8 *)arg0 + 0x124) |= 0x40;
+            s->flags |= 0x40;
         } else {
-            *(u32 *)((u8 *)arg0 + 0x124) &= ~0x40;
+            s->flags &= ~0x40;
         }
     }
 }
