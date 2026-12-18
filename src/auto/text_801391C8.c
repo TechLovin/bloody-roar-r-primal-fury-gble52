@@ -1408,6 +1408,11 @@ void *fn_80155E18(void) {
     return lbl_801FB3D0;
 }
 
+void fn_80155E24(void) {
+    extern char lbl_801FB3D0[];
+    fn_801543A0(lbl_801FB3D0, 0xC, 4);
+}
+
 void fn_801562C0(void *arg0) {
     M2C_UNK fn_801545D4(s32);
     if (arg0 != NULL) {
