@@ -849,6 +849,9 @@ s32 fn_8013D774(void) {
 }
 
 extern s32 lbl_801A7A04[];
+extern s32 lbl_801FF370;
+extern s32 lbl_801FF378;
+extern s32 lbl_801A77F0[];
 
 void fn_8013D77C(void) {
     s32 v = lbl_801FFEA0;
@@ -3333,6 +3336,28 @@ void fn_80151E08(s16 arg0) {
     OSRestoreInterrupts(en);
 }
 
+f32 fn_801522FC(f32 farg0, f32 farg1, f32 farg2, f32 farg3, f32 farg4, f32 farg5) {
+    extern f32 lbl_80201CB8;
+    extern f32 lbl_80201CBC;
+    extern f32 lbl_80201CC0;
+    f32 temp_f10;
+    f32 temp_f10_2;
+    f32 temp_f11;
+    f32 temp_f11_2;
+    f32 temp_f1;
+    f32 temp_f9;
+    f32 temp_f9_2;
+
+    temp_f11_2 = farg1 * farg1;
+    temp_f10_2 = farg0 * farg0;
+    temp_f11 = temp_f11_2 * farg0;
+    temp_f9_2 = temp_f10_2 * (temp_f11_2 * farg1);
+    temp_f10 = lbl_80201CBC * temp_f11_2 * temp_f10_2;
+    temp_f9 = temp_f9_2 - temp_f11;
+    temp_f1 = lbl_80201CB8 * temp_f9_2 * farg0;
+    return (farg5 * temp_f9) + ((farg4 * (farg1 + (temp_f9 - temp_f11))) + ((farg2 * (lbl_80201CC0 + (temp_f1 - temp_f10))) + (farg3 * (-temp_f1 + temp_f10))));
+}
+
 void fn_801534EC(void *arg0, void *arg1) {
     M2C_FIELD(arg1, f32 *, 0) = (f32) M2C_FIELD(arg0, f32 *, 0xC);
     M2C_FIELD(arg1, f32 *, 4) = (f32) M2C_FIELD(arg0, f32 *, 0x1C);
@@ -5374,6 +5399,27 @@ s32 fn_80170838(RcObj *arg0) {
     }
     arg0->unk54 = NULL;
     return r;
+}
+
+s32 fn_80171C50(BitReader *r) {
+    s32 n = r->bits;
+    if (n < 0) {
+        u32 *p = r->ptr;
+        n = 31;
+        r->ptr = p + 1;
+        r->cache = *p;
+    }
+    r->bits = n - 1;
+    return (r->cache >> n) & 1;
+}
+
+s32 fn_80171C90(BitReader *r) {
+    u32 *tree = r->tree;
+    s32 idx = tree[1];
+    while (idx >= 0x100) {
+        idx = tree[2 + idx + fn_80171C50(r) * 0x200];
+    }
+    return tree[2 + idx];
 }
 
 void fn_801736F8(u8 *base, u8 *dst, s32 stride, u8 *st) {
