@@ -443,9 +443,7 @@ s32 fn_800EFBFC(f64 x) {
 }
 
 f64 fn_800EFC7C(f64 x, f64 y) {
-    s32 *px = (s32 *)&x;
-    s32 *py = (s32 *)&y;
-    *px = (*px & 0x7FFFFFFF) | (*py & 0x80000000);
+    __HI(x) = (__HI(x) & 0x7FFFFFFF) | (__HI(y) & 0x80000000);
     return x;
 }
 
