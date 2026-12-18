@@ -580,16 +580,14 @@ s32 fn_80104AE4(void) {
 s32 fn_80105294(u8 *a, u32 b) {
     s32 s = lbl_801FFAB8;
     u32 n = fn_80104FE0(s, (s32)a, b);
-    s32 r;
+    s32 r = 0;
     if (n == b) {
-        r = 0;
         a[b - 1] = r;
     } else {
         int ok;
         if (!(lbl_801FFAAC[s].flags & 0xFF000000)) ok = 0; else ok = 1;
         if (ok != 0) {
             if (n == b - 1) {
-                r = 0;
                 a[n] = r;
                 return r;
             }
@@ -605,27 +603,16 @@ s32 fn_80105294(u8 *a, u32 b) {
 void fn_80105418(void *a, DvdCtx *b);
 s32 fn_80105358(DvdCtx *a, s32 b, s32 c, s32 d, void (*e)(void), s32 f) {
     if (d < 0 || (u32)d >= a->unk34) {
-        fn_800F8BAC(lbl_801FEF58, 0x2E3, lbl_801A0D28);
+        fn_800F8BAC(&lbl_801FEF58, 0x2E3, lbl_801A0D28);
     }
     if (d + c < 0 || (u32)(d + c) >= a->unk34 + 0x20) {
-        fn_800F8BAC(lbl_801FEF58, 0x2E9, lbl_801A0D28);
+        fn_800F8BAC(&lbl_801FEF58, 0x2E9, lbl_801A0D28);
     }
     a->unk38 = e;
     fn_801072AC(a, b, c, a->unk30 + d, fn_80105418, f);
     return 1;
 }
 
-extern DvdEnt *lbl_801FFAAC;
-extern s32 lbl_801FFAB8;
-extern u8 lbl_801FEF58[];
-extern u8 lbl_801A0D28[];
-extern u8 lbl_801A0DB4[];
-void fn_800F8BAC(void *, int, void *, ...);
-s32 fn_801072AC(void *, s32, s32, s32, void *, s32);
-s32 fn_80104B8C();
-void fn_80105140(s32, void *, s32);
-u32 fn_80104FE0(s32, s32, u32);
-void OSReport(const char *, ...);
 void fn_80105418(void *a, DvdCtx *b) {
     if (b->unk38 != NULL) {
         b->unk38();
@@ -752,14 +739,14 @@ void fn_80105F90(void) {
 
 void fn_80106110(void) {
     extern void *lbl_801FFAC8;
-    extern char lbl_801D0D20[];
+    extern u8 lbl_801D0D20[];
     extern s32 lbl_801FFAE4;
     extern void *lbl_801FFACC;
     extern void *lbl_801FFB0C;
     extern Node fn_80106260;
     int fn_801061F4();
     int fn_80106228();
-    char *buf = lbl_801D0D20;
+    u8 *buf = lbl_801D0D20;
     switch (lbl_801FFAE4) {
     case 3:
         if (fn_800ED080(buf, M2C_FIELD(lbl_801FFAC8, s32 *, 0x24), 0x1C) != 0) {
