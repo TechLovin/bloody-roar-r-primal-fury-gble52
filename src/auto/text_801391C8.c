@@ -1197,17 +1197,37 @@ void fn_8014DC28(void *);
 void fn_8014DCC0(void *);
 void fn_8014DC28(void *self) {
     char *p = self;
+    void *fn_80156030(int, void *, int);
+    void fn_80155F80(int, void *);
+    void fn_80153BBC(u32);
+    void fn_80153C38(u32);
+    extern char lbl_801A6608[];
     (*(void (**)(void *))(*(char **)p + 0x4C))(self);
     if (fn_80156030(0, *(void **)(p + 0x84), 0) == self) {
         fn_80155F80(0, *(void **)(p + 0x84));
     }
-    if (*(s32 *)(p + 0x74) != 0) {
-        fn_80153BBC(*(s32 *)(p + 0x74));
+    if (*(u32 *)(p + 0x74) != 0) {
+        fn_80153BBC(*(u32 *)(p + 0x74));
     }
-    if (*(s32 *)(p + 0x78) != 0) {
-        fn_80153C38(*(s32 *)(p + 0x78));
+    if (*(u32 *)(p + 0x78) != 0) {
+        fn_80153C38(*(u32 *)(p + 0x78));
     }
     (*(void (**)(void *))(*(char **)(lbl_801A6608 + 0x14) + 0x30))(self);
+}
+
+void fn_8014DCC0(void *self) {
+    extern char lbl_801A6608[];
+    extern u32 lbl_801FFF28;
+    extern s32 lbl_801FFF2C;
+    extern s32 lbl_801FFF3C;
+    if ((u32)self == lbl_801FFF28) {
+        lbl_801FFF28 = 0;
+    }
+    if ((u32)self == (u32)lbl_801A6608) {
+        lbl_801FFF2C = 0;
+        lbl_801FFF3C = 0;
+    }
+    (*(void (**)(void *))(*(char **)(lbl_801A6608 + 0x14) + 0x38))(self);
 }
 
 void fn_8014DDDC(void) {
