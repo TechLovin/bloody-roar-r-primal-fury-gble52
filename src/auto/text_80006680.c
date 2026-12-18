@@ -3558,11 +3558,6 @@ void fn_8005ACF0(void *arg0) {
     M2C_FIELD(arg0, s16 *, 0x2E) = 1;
 }
 
-void fn_800A5F90(s8, s8, s8);
-void fn_800A600C(s16, s16);
-void fn_800A6038(s16, s16);
-void fn_800A6218(void);
-s32 fn_800E8ADC(void);
 s32 fn_800674FC(void) {
     *(s32 *)(lbl_801A8D78 + 0x4C) = -1;
     return 0;
