@@ -2,6 +2,8 @@
 #include "common.h"
 
 typedef struct Node { struct Node *next; int unk4; u32 unk8; } Node;
+typedef struct Obj6C { s32 f0, f4, f8, fC; void *f10; char *f14; char *f18; } Obj6C;
+typedef struct Obj6D { s32 f0; s32 f4; } Obj6D;
 typedef struct Obj8958 { int a; int b; int c; int d; int e; int f; f32 k; f32 l; f32 g; f32 h; f32 i; f32 j; u8 m; u8 n; u8 o; u8 p; u8 q; } Obj8958;
 typedef struct LNode { struct LNode *prev; struct LNode *next; struct LObj *obj; } LNode;
 typedef struct LObj { int unk0; u32 flags; } LObj;
