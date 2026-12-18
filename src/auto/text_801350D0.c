@@ -20,6 +20,16 @@ u8 fn_80135230(u8 arg0, u8 arg1) {
 
 extern u8 lbl_801F6E88[][16];
 extern u8 lbl_801F6F08[];
+void fn_80135274(u8 arg0, u8 arg1, u8 arg2) {
+    if (arg1 != 0xFF) {
+        lbl_801F6E88[arg1][arg0] = arg2;
+    } else {
+        lbl_801F6F08[arg0] = arg2;
+    }
+}
+
+extern u8 lbl_801F6E88[][16];
+extern u8 lbl_801F6F08[];
 u8 fn_801352B8(u8 arg0, u8 arg1) {
     if (arg1 != 0xFF) {
         return lbl_801F6E88[arg1][arg0];
