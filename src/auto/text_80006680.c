@@ -1118,16 +1118,16 @@ void fn_8008D870(s32 arg0) {
     f32 a[3];
     if (arg0 != 0) {
         a[0] = lbl_801FEA04;
-        b[0] = lbl_801FEA10;
         a[1] = lbl_801FEA08;
-        b[1] = lbl_801FEA14;
         a[2] = lbl_801FEA0C;
+        b[0] = lbl_801FEA10;
+        b[1] = lbl_801FEA14;
     } else {
         a[0] = lbl_801FE9F0;
-        b[0] = lbl_801FE9FC;
         a[1] = lbl_801FE9F4;
-        b[1] = lbl_801FEA00;
         a[2] = lbl_801FE9F8;
+        b[0] = lbl_801FE9FC;
+        b[1] = lbl_801FEA00;
     }
     fn_800ABDBC(0x61, a, b, -1, 0x6A, 0x10000, 0, 0x214, lbl_80200DB4);
 }
