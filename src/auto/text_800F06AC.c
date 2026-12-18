@@ -583,24 +583,23 @@ void fn_800F1BC4(struct Buf800F2 *a, void *b) {
     fn_800F1914(a, b, 1);
 }
 
+#pragma peephole off
 void fn_800F1BE8(Buf800F2 *arg0, u8 *arg1) {
+    u8 sp8[2];
     u8 *p;
     s32 r;
-    {
-        u8 tmp[2];
-        if (lbl_801CDE20[0] != 0) {
-            p = arg1;
-        } else {
-            p = tmp;
-        }
-        r = fn_800F1914(arg0, p, 2);
-        if (lbl_801CDE20[0] == 0 && r == 0) {
-            arg1[0] = p[1];
-            arg1[1] = p[0];
-        }
+    if (lbl_801CDE20[0] != 0) {
+        p = arg1;
+    } else {
+        p = sp8;
+    }
+    r = fn_800F1914(arg0, p, 2);
+    if (lbl_801CDE20[0] == 0 && r == 0) {
+        arg1[0] = p[1];
+        arg1[1] = p[0];
     }
 }
-
+#pragma peephole reset
 void fn_800F1C68(Buf800F2 *arg0, u8 *arg1) {
     u32 tmp;
     u8 *p;
@@ -641,6 +640,7 @@ void fn_800F1CF8(Buf800F2 *arg0, u8 *arg1) {
     }
 }
 
+#pragma peephole off
 s32 fn_800F1E98(void) {
     extern s32 fn_800F5800(void);
     extern s32 fn_800F5830(void *, s32);
@@ -649,14 +649,14 @@ s32 fn_800F1E98(void) {
     extern void fn_800F21E4(void *, s32, s32);
     void *spC;
     s32 sp8;
-    s32 len;
     s32 n;
+    s32 len;
 
     len = fn_800F5800();
     if (len > 0) {
         fn_800F16D0(&sp8, &spC);
         if (len > 0x880) {
-            do {
+            while (len > 0) {
                 if (len > 0x880) {
                     n = 0x880;
                 } else {
@@ -664,7 +664,7 @@ s32 fn_800F1E98(void) {
                 }
                 fn_800F5830((char *)spC + 0x10, n);
                 len -= n;
-            } while (len > 0);
+            }
             fn_800F21E4(spC, 0xFF, 6);
         } else if (fn_800F5830((char *)spC + 0x10, len) == 0) {
             *(s32 *)((char *)spC + 8) = len;
@@ -676,7 +676,7 @@ s32 fn_800F1E98(void) {
     }
     return -1;
 }
-
+#pragma peephole reset
 void fn_800F1FE4(s32 arg0) {
     extern s32 lbl_801CF7D8[];
     s32 sp10;
@@ -1461,14 +1461,18 @@ u32 __OSGetExceptionHandler(u8 type) {
     return OSExceptionTable_801FF940[idx];
 }
 
-extern u32 PPCMfhid2(void);
-extern void PPCMthid2(u32);
+u8 fn_800F6D10(void) {
+    return *(volatile u32 *)0xCC006024;
+}
+
+extern s32 PPCMfhid2();
+extern void PPCMthid2(s32);
 extern void DecrementerExceptionHandler(void);
 extern AlarmQueue_t AlarmQueue_801FF950;
 void OSInitAlarm(void) {
-    if (__OSGetExceptionHandler(8) != (u32)DecrementerExceptionHandler) {
-        AlarmQueue_801FF950.head = 0;
+    if ((u32)DecrementerExceptionHandler != __OSGetExceptionHandler(8)) {
         AlarmQueue_801FF950.tail = 0;
+        AlarmQueue_801FF950.head = 0;
         __OSSetExceptionHandler(8, (u32)DecrementerExceptionHandler);
     }
 }
@@ -1713,9 +1717,10 @@ s32 EXIDma(s32 chan, u32 addr, s32 len, s32 type, u32 cb) {
     extern u8 Ecb_801D0840[];
     extern void __OSUnmaskInterrupts(u32);
     extern void fn_800FE844(s32, s32, s32, s32);
+    s32 en;
     u32 *ecb = (u32 *)(Ecb_801D0840 + chan * 0x40);
-    s32 en = OSDisableInterrupts();
     u32 *regs;
+    en = OSDisableInterrupts();
     if ((ecb[3] & 3) || !(ecb[3] & 4)) {
         OSRestoreInterrupts(en);
         return 0;
@@ -1755,6 +1760,33 @@ s32 fn_800FF9FC(void) {
 
 s32 fn_800FFA6C(void) {
     return 4;
+}
+
+s32 fn_80100310(s32 arg0) {
+    u32 *st = (u32 *)&Packet_801D0900;
+    volatile u32 *reg = &__SIRegs[13];
+    s32 ret;
+    u32 v;
+    OSDisableInterrupts();
+    v = *reg;
+    if (v & 0x08000000) {
+        ret = 1;
+    } else {
+        ret = 0;
+    }
+    if (arg0 != 0) {
+        st[0x78] = 0;
+        st[0x79] = 0;
+        st[0x7A] = 0;
+        st[0x7B] = 0;
+        v |= 0x08000000;
+    } else {
+        v &= ~0x08000000;
+    }
+    v &= 0x7FFFFFFE;
+    *reg = v;
+    OSRestoreInterrupts(v);
+    return ret;
 }
 
 void SIInit(void) {
