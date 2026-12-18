@@ -713,11 +713,12 @@ s32 fn_80007D6C(s32 arg0, s32 *arg1, s32 arg2) {
 }
 
 void fn_80007E34(Pool *arg0, s32 arg1, s32 arg2) {
-    s32 size = (arg2 + 0x1F) & ~0x1F;
-    u32 n;
     char *p;
     s32 stride;
+    u32 n;
+    s32 size;
 
+    size = (arg2 + 0x1F) & ~0x1F;
     arg0->size = size;
     n = arg1 - 1;
     p = (char *)arg0 + 0x10;
@@ -3229,6 +3230,11 @@ void fn_8003AC58(void *arg0) {
     if (!(*(u32 *)((char *)arg0 + 0x120) & 0x400000)) {
         *(s32 *)((char *)arg0 + 0x2BC + 0x84) = 0;
     }
+}
+
+void fn_8003B210(void *arg0) {
+    char *p = arg0;
+    fn_80008924(lbl_8017ED18, *(u16 *)(p + 0x36E), *(u16 *)(p + 0x370), *(u16 *)(p + 0x374), *(u16 *)(p + 0x376), *(u16 *)(p + 0x378), *(u16 *)(p + 0x37A));
 }
 
 void fn_8003B7E0(void) {
