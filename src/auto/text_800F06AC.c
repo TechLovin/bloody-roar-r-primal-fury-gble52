@@ -3135,10 +3135,8 @@ void fn_80103448(f32 m[3][4], f32 x, f32 y, f32 z) {
 }
 
 void fn_801039CC(f32 *m, f32 fov, f32 aspect, f32 n, f32 f) {
-    extern f32 fn_800F02C0(f32);
-    extern f32 lbl_802017E8;
-    extern f32 lbl_802017EC;
-    f32 cot = 1.0f / fn_800F02C0(lbl_802017EC * (lbl_802017E8 * fov));
+    extern f32 fn_800F02C0(f32, f32);
+    f32 cot = 1.0f / fn_800F02C0(0.017453292f * (0.5f * fov), aspect);
     f32 tmp;
     m[0] = cot / aspect;
     tmp = 1.0f / (f - n);
@@ -3793,7 +3791,6 @@ extern s32 lbl_801FFB9C;
 extern s32* lbl_801FFBA0;
 extern s32 lbl_801FFBA4;
 extern void* __OSSetInterruptHandler(s16, void*);
-extern void __OSUnmaskInterrupts(u32);
 extern void fn_8010AA90(void);
 extern void fn_8010AB08(void);
 #pragma scheduling off
@@ -4743,6 +4740,12 @@ void fn_8011DFD8(s32 *arg0, s32 *arg1, s32 *arg2, s32 *arg3) {
     *arg1 = r7b - 0x156;
     *arg2 = ((n >> 12) - r9) + 1;
     *arg3 = ((r8 & 0x7FF) - r7b) + 1;
+}
+
+void fn_8011E028(s32 arg0, s32 arg1) {
+    *(u8 *)0xCC008000 = 0x61;
+    *(u32 *)0xCC008000 = ((((u32)(arg0 + 0x156) >> 1) & 0xFFF003FF) | (((u32)(arg1 + 0x156) >> 1) << 10)) & 0xFFFFFF | 0x59000000;
+    *(u16 *)((u8 *)gx + 2) = 0;
 }
 
 void fn_8011DC3C(void *, void *);
