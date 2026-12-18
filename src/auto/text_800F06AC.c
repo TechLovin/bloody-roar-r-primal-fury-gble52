@@ -268,13 +268,31 @@ void TRKNubWelcome(void) {
 #pragma scheduling reset
 
 extern void fn_800F5874(void *, s32);
+#pragma peephole off
+#pragma scheduling off
 void fn_800F1628(s32 *arg0) {
     s32 v = arg0[2];
     fn_800F5874(arg0 + 4, v);
 }
-
+#pragma scheduling reset
+#pragma peephole reset
 void fn_800F1650(void *arg0, s32 arg1) {
     M2C_FIELD(arg0, s32 *, 4) = arg1;
+}
+
+extern char lbl_801CDE28[];
+s32 TRKInitializeMessageBuffers(void) {
+    int i = 0;
+    char *p = lbl_801CDE28 + i * 0x890;
+    do {
+        fn_800F381C(p);
+        fn_800F3824(p);
+        fn_800F1650(p, 0);
+        fn_800F382C(p);
+        i++;
+        p += 0x890;
+    } while (i < 3);
+    return 0;
 }
 
 s32 fn_800F2058(void) {
@@ -526,7 +544,7 @@ s32 fn_800F4340(u8 *arg0) {
 }
 
 extern u32 gTRKState[];
-void fn_800F1378(void *);
+s32 fn_800F1378(void *);
 s32 fn_800F3CF0();
 #pragma peephole off
 void TRKPostInterruptEvent(void) {
