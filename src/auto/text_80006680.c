@@ -785,6 +785,34 @@ s32 arg1;
     return ret;
 }
 
+void *fn_8000790C(char *heap, s32 size) {
+    HeapBlk *head = (HeapBlk *)(heap + 4);
+    HeapBlk *cur = head;
+    HeapBlk *best = NULL;
+    u32 bestSize = 0;
+    HeapBlk *nb;
+    s32 asz = (size + 0x1F) & ~0x1F;
+    do {
+        if (cur->used == 0 && bestSize < cur->size) {
+            bestSize = cur->size;
+            best = cur;
+        }
+        cur = cur->next;
+    } while (cur != head);
+    if (best == NULL || bestSize < (u32)(asz + 0x40)) {
+        return NULL;
+    }
+    nb = (HeapBlk *)((char *)best + bestSize - asz - 0x20);
+    nb->used = 1;
+    nb->prev = best;
+    nb->next = best->next;
+    nb->size = asz + 0x20;
+    best->next->prev = nb;
+    best->size = bestSize - asz - 0x20;
+    best->next = nb;
+    return (char *)nb + 0x20;
+}
+
 void *fn_800079B4(void *arg0, void *arg1, int arg2) {
     extern void fn_800077F8(void *, void *);
     extern void *fn_80007870(void *, u32);
@@ -804,17 +832,16 @@ void *fn_800079B4(void *arg0, void *arg1, int arg2) {
 }
 
 u32 fn_80007A48(char *arg0) {
-    char *start = arg0 + 4;
-    char *p = start;
+    char *p = arg0 + 4;
+    char *start = p;
     u32 best = 0;
-    while (1) {
+    do {
         if (*(int *)(p + 0xC) == 0) {
             u32 t = *(u32 *)(p + 8) - 0x40;
             if (best < t) best = t;
         }
         p = *(char **)p;
-        if (p == start) break;
-    }
+    } while (p != start);
     return best;
 }
 
@@ -3771,9 +3798,10 @@ void fn_8001AD14(u8 *arg0) {
 
 void fn_8001AD70(u8 *arg0, s32 arg1, s32 arg2, s32 arg3) {
     if (arg0 != NULL) {
-        *(s32 *)(arg0 + 0x110 + arg2 * 4) = fn_8001AF94(arg1, arg3);
-        fn_8015857C(*(s32 *)(arg0 + 0x110 + arg2 * 4), *(s32 *)(arg0 + 0x30));
-        fn_801584C4(*(s32 *)(arg0 + 0x110 + arg2 * 4), 1);
+        u8 *p = arg0 + arg2 * 4;
+        *(s32 *)(p + 0x110) = fn_8001AF94(arg1, arg3);
+        fn_8015857C(*(s32 *)(p + 0x110), *(s32 *)(arg0 + 0x30));
+        fn_801584C4(*(s32 *)(p + 0x110), 1);
     }
 }
 
@@ -4560,12 +4588,10 @@ void fn_80024684(s32 arg0) {
 void fn_800247D8(s32 arg0);
 void fn_80024750(s32 unused) {
     s32 *g = (s32 *)&lbl_801AAFF8;
-    if (g[3] == 7) {
-        fn_800247D8(2);
-    } else if (g[3] < 7) {
-        if (g[3] >= 0) {
-            fn_800247D8(0);
-        }
+    switch (g[3]) {
+    case 0: case 1: case 2: case 3: case 4: case 5: case 6:
+        fn_800247D8(0); break;
+    case 7: fn_800247D8(2); break;
     }
     *(s32 *)(lbl_801A8D78 + 0x4C) = -1;
     *(s32 *)(lbl_801A8D78 + 0x44) = 3;
