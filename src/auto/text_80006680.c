@@ -3293,14 +3293,13 @@ void fn_800160D0(void) {
 }
 
 void fn_80017154(F7Set *a, F7Src *b) {
-    s32 off = 0;
     s32 i;
     for (i = 0; i < a->count; i++) {
-        F7Ent *e = (F7Ent *)((char *)a->ents + off);
+        F7Ent *e = &a->ents[i];
         void *r;
         e->flags &= ~2;
         if (e->flags & 0x3C) {
-            F7Ent *f = (F7Ent *)((char *)a->ents + off);
+            F7Ent *f = &a->ents[i];
             s32 idx = f->id;
             r = NULL;
             if (idx < 0) {
@@ -3310,12 +3309,11 @@ void fn_80017154(F7Set *a, F7Src *b) {
                 if (t != NULL) r = t + 0x44;
             }
             f->ptr = r;
-            *(s32 *)((char *)a->ents + off + 0xC) = 0;
+            a->ents[i].unkC = 0;
             if (r == NULL) e->flags |= 2;
         } else {
             e->flags |= 2;
         }
-        off += 0x40;
     }
 }
 
