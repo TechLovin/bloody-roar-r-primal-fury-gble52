@@ -3040,6 +3040,24 @@ void fn_80101E0C(void) {
     OSRestoreInterrupts(en);
 }
 
+u32 fn_80102D84(void) {
+    extern u8 *lbl_801FFA48;
+    extern void OSRestoreInterrupts();
+    u8 *st = lbl_801FFA48;
+    u32 v, h, h2, x;
+    OSDisableInterrupts();
+    h = *(volatile u16 *)0xCC00202C & 0x7FF;
+    do {
+        h2 = h;
+        h = *(volatile u16 *)0xCC00202C & 0x7FF;
+        x = *(volatile u16 *)0xCC00202E & 0x7FF;
+    } while (h2 != h);
+    v = (h - 1) * 2 + (x - 1) / *(u16 *)(lbl_801FFA48 + 0x1A);
+    OSRestoreInterrupts();
+    if (v >= *(u16 *)(st + 0x18)) v -= *(u16 *)(st + 0x18);
+    return v >> 1;
+}
+
 s32 VIGetTvFormat(void) {
     extern s32 CurrTvMode_801FFA4C;
     extern void OSRestoreInterrupts(s32);
@@ -3109,18 +3127,15 @@ void fn_80103414(f32 m[3][4], f32 x, f32 y, f32 z) {
 }
 
 void fn_80103448(f32 m[3][4], f32 x, f32 y, f32 z) {
+    f32 zero = 0.0f;
     m[0][0] = x;
-    m[0][1] = 0.0f;
-    m[0][2] = 0.0f;
-    m[0][3] = 0.0f;
-    m[1][0] = 0.0f;
+    m[0][1] = m[0][2] = m[0][3] = zero;
+    m[1][0] = zero;
     m[1][1] = y;
-    m[1][2] = 0.0f;
-    m[1][3] = 0.0f;
-    m[2][0] = 0.0f;
-    m[2][1] = 0.0f;
+    m[1][2] = m[1][3] = zero;
+    m[2][0] = m[2][1] = zero;
     m[2][2] = z;
-    m[2][3] = 0.0f;
+    m[2][3] = zero;
 }
 
 void fn_80103A9C(f32 m[4][4], f32 t, f32 b, f32 l, f32 r, f32 n, f32 f) {
@@ -3182,6 +3197,17 @@ f32 fn_80103BF4(void *arg0) {
 
 f32 fn_80103C30(Vec3_ *a, Vec3_ *b) {
     return a->x * b->x + a->y * b->y + a->z * b->z;
+}
+
+extern s32 lbl_801D0C48[];
+extern s32 lbl_801FFAA4;
+extern void fn_80104B10(s32, s32);
+extern void OSInitAlarm(void);
+void fn_80103D00(void) {
+    lbl_801FFAA4 = 0;
+    lbl_801D0C48[0] = -1;
+    fn_80104B10(0, 0);
+    OSInitAlarm();
 }
 
 s32 fn_8010498C(s32 arg0, s32 arg1, s32 arg2) {
@@ -3910,6 +3936,22 @@ s32 fn_8010EE20(void *arg0) {
     return M2C_FIELD(arg0, s32 *, 0x84);
 }
 
+extern char lbl_801D0ED8[];
+void fn_800F7034(void *);
+void fn_80110744(s32 arg0, s32 arg1) {
+    s32 *p = (s32 *)(lbl_801D0ED8 + arg0 * 0x110);
+    s32 en = OSDisableInterrupts();
+    if (p[0] != 0) {
+        fn_800FE88C(arg0, 0);
+        fn_800FECBC(arg0);
+        fn_800F7034((char *)p + 0xE0);
+        p[0] = 0;
+        p[1] = arg1;
+        p[9] = 0;
+    }
+    OSRestoreInterrupts(en);
+}
+
 s32 fn_80111170(void *arg0) {
     if ((u8) M2C_FIELD(arg0, u8 *, 0) == 0xFF) {
         return -4;
@@ -4481,23 +4523,22 @@ void fn_8011C268(s32 a, s32 b, u8 c, u8 d, s32 e) {
 
 extern void fn_8011BCEC();
 void fn_8011C2CC(void) {
+    u8 *g = gx;
+    s32 i = 0;
     u32 r5;
     u32 mask = 0;
-    s32 i = 0;
-    u32 n = (M2C_FIELD(gx, u32 *, 0x204) >> 16) & 7;
-    u32 t;
+    u32 n = (*(u32 *)(g + 0x204) >> 16) & 7;
     for (; i < n; i++) {
         switch (i) {
-        case 0: r5 = M2C_FIELD(gx, u32 *, 0x120) & 7; break;
-        case 1: r5 = (M2C_FIELD(gx, u32 *, 0x120) >> 6) & 7; break;
-        case 2: r5 = (M2C_FIELD(gx, u32 *, 0x120) >> 12) & 7; break;
-        case 3: r5 = (M2C_FIELD(gx, u32 *, 0x120) >> 18) & 7; break;
+        case 0: r5 = *(u32 *)(g + 0x120) & 7; break;
+        case 1: r5 = (*(u32 *)(g + 0x120) >> 6) & 7; break;
+        case 2: r5 = (*(u32 *)(g + 0x120) >> 12) & 7; break;
+        case 3: r5 = (*(u32 *)(g + 0x120) >> 18) & 7; break;
         }
         mask |= 1 << r5;
     }
-    t = M2C_FIELD(gx, u32 *, 0x124);
-    if ((u8)t != mask) {
-        M2C_FIELD(gx, u32 *, 0x124) = (t & ~0xFF) | mask;
+    if ((u8)*(u32 *)(g + 0x124) != mask) {
+        *(u32 *)(g + 0x124) = (*(u32 *)(g + 0x124) & ~0xFF) | mask;
         *(u8 *)0xCC008000 = 0x61;
         *(u32 *)0xCC008000 = M2C_FIELD(gx, u32 *, 0x124);
         *(u16 *)((u8 *)gx + 2) = 0;
