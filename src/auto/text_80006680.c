@@ -803,13 +803,13 @@ void *fn_800079B4(void *arg0, void *arg1, int arg2) {
 }
 
 u32 fn_80007A48(char *arg0) {
+    char *p = arg0 + 4;
+    char *start = p;
     u32 best = 0;
-    char *start = arg0 + 4;
-    char *p = start;
-    u32 t;
     do {
-        if (*(int *)(p + 0xC) == 0) {
-            t = *(u32 *)(p + 8) - 0x40;
+        int fc = *(int *)(p + 0xC);
+        if (fc == 0) {
+            u32 t = *(u32 *)(p + 8) - 0x40;
             if (best < t) best = t;
         }
         p = *(char **)p;
@@ -3633,12 +3633,6 @@ void fn_800160D0(void) {
 
 }
 
-extern f32 lbl_802002A0;
-extern f32 lbl_802002C4;
-extern f32 lbl_8017C1B4[];
-extern u32 lbl_8017C3EC[];
-extern char lbl_801FD9D4[], lbl_801FD9DC[], lbl_801FD92C[];
-void fn_80008924(const char *, ...);
 f32 fn_80016924(AnimObj *obj, s32 idx) {
     AnimTbl *t = obj->inner->tbl;
     if (t->a < 0 && idx < t->count) {
