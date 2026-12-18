@@ -3045,12 +3045,14 @@ u32 fn_80102D84(void) {
     extern void OSRestoreInterrupts();
     u8 *st = lbl_801FFA48;
     u32 v, h, h2, x;
+    volatile u16 *reg = (volatile u16 *)0xCC002000;
+    volatile u16 *vc = reg + 0x16;
     OSDisableInterrupts();
-    h = *(volatile u16 *)0xCC00202C & 0x7FF;
+    h = *vc & 0x7FF;
     do {
         h2 = h;
-        h = *(volatile u16 *)0xCC00202C & 0x7FF;
-        x = *(volatile u16 *)0xCC00202E & 0x7FF;
+        h = *vc & 0x7FF;
+        x = reg[0x17] & 0x7FF;
     } while (h2 != h);
     v = (h - 1) * 2 + (x - 1) / *(u16 *)(lbl_801FFA48 + 0x1A);
     OSRestoreInterrupts();
@@ -3203,6 +3205,12 @@ extern s32 lbl_801D0C48[];
 extern s32 lbl_801FFAA4;
 extern void fn_80104B10(s32, s32);
 extern void OSInitAlarm(void);
+extern f32 fn_800F02C0(f32, f32);
+extern f32 lbl_802017D8;
+extern f32 lbl_802017E0;
+extern f32 lbl_802017E4;
+extern f32 lbl_802017E8;
+extern f32 lbl_802017EC;
 void fn_80103D00(void) {
     lbl_801FFAA4 = 0;
     lbl_801D0C48[0] = -1;
