@@ -144,6 +144,17 @@ void fn_8000700C(f32 *out, f32 *in) {
     out[3] = in[3];
 }
 
+void fn_8000709C(void) {
+    void fn_80009A48();
+    void fn_801505FC();
+    void fn_8014FA00(void *);
+    extern char fn_800098EC[];
+    fn_80009A48(0);
+    fn_801505FC(0);
+    fn_8014FA00(fn_800098EC);
+    lbl_801FF340 = &lbl_801FF338;
+}
+
 void fn_800070DC(void) {
     M2C_UNK fn_8014FA00(M2C_UNK);
     fn_801505FC(1);
@@ -2567,6 +2578,24 @@ void fn_800E435C(s32 arg0) {
     extern char lbl_801A8760[];
     void fn_800077F8(void *, s32);
     fn_800077F8(lbl_801A8760, arg0);
+}
+
+s32 fn_800E7A18(u16 *arg0, u32 arg1) {
+    extern s32 lbl_801FF87C;
+    void *memset(void *, int, u32);
+    void fn_800EA3D4(void *, int);
+    void fn_80126080(s32, u32, int, int, int);
+    u32 off;
+    u16 *buf;
+    off = ((arg1 + 0x1E0) / 960) * 0x3C0;
+    if (off >= 0x4B00) {
+        off -= 0x4B00;
+    }
+    buf = arg0 + off;
+    memset(buf, 0, 0x780);
+    fn_800EA3D4(buf, 0x3C0);
+    fn_80126080(lbl_801FF87C, off, 0x3C0, 0, 0);
+    return 0;
 }
 
 void fn_800E7CE8(void) {
