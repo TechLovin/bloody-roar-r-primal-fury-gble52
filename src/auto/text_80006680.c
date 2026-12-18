@@ -83,6 +83,10 @@ void fn_80025060(void) {
 
 }
 
+s32 fn_80025064(void) {
+    return 0;
+}
+
 void fn_8002AFE0(void) {
 
 }
