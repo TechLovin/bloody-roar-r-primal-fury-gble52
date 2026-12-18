@@ -134,6 +134,13 @@ s32 fn_801421E8(void *arg0) {
     return 0;
 }
 
+void fn_8014366C(void) {
+    M2C_UNK fn_8014ED98();
+    M2C_UNK fn_8014EDE8();
+    fn_8014ED98();
+    fn_8014EDE8();
+}
+
 f32 fn_80144ED4(void *arg0) {
     extern f32 lbl_80201B30;
     if (arg0 == NULL) {
