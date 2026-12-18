@@ -2473,7 +2473,7 @@ extern s32 lbl_801FFB98;
 extern s32 lbl_801FFB9C;
 extern s32* lbl_801FFBA0;
 extern s32 lbl_801FFBA4;
-extern void __OSSetInterruptHandler(s32, void*);
+extern void* __OSSetInterruptHandler(s16, void*);
 extern void __OSUnmaskInterrupts(u32);
 extern void fn_8010AA90(void);
 extern void fn_8010AB08(void);
