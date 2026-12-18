@@ -878,6 +878,30 @@ loop_1:
     goto loop_1;
 }
 
+void fn_8000B278(void) {
+    M2C_UNK OSResetSystem(M2C_UNK, M2C_UNK, M2C_UNK);
+    M2C_UNK fn_80007108();
+    M2C_UNK fn_800072EC();
+    u32 flags = *(u32 *)(lbl_801A8D78 + 0x1370);
+    if ((flags & 0x10) && !(flags & 4)) {
+        fn_80161B58();
+        fn_8008F00C();
+        if (fn_8000D724() == 0 && fn_800FB98C() == 0) {
+            fn_8000A224();
+            fn_8014F9A8(0);
+            fn_8014FA00(0);
+            fn_801505FC(1);
+            fn_800072EC();
+            fn_80007108();
+            fn_800072EC();
+            fn_80007108();
+            OSResetSystem(0, 1, 0);
+            while (1) {
+            }
+        }
+    }
+}
+
 void fn_8000B310(void *fmt, ...) {
     VaList ap;
     va_start_(ap, fmt);
@@ -1369,6 +1393,31 @@ void fn_8000C868(void) {
     lbl_801FF4BC = 0;
 }
 
+s32 fn_8000C918(u32 arg0, u32 arg1) {
+    extern void fn_8000C9C8();
+    extern char lbl_801AA3C0[];
+    s32 count = 0;
+    u32 **cur;
+    u32 **next;
+    u32 *d;
+
+    if (*(u32 *)(lbl_801AA3C0 + 0xC) == 0) {
+        return 0;
+    }
+    cur = *(u32 ***)(lbl_801AA3C0 + 0x18);
+    while ((d = cur[0]) != (u32 *)1) {
+        next = (u32 **)cur[2];
+        if (arg0 == 0 || (*d & arg0)) {
+            if (!(*d & arg1)) {
+                fn_8000C9C8();
+                count++;
+            }
+        }
+        cur = next;
+    }
+    return count;
+}
+
 s32 fn_8000D82C(s32 arg0) {
     M2C_UNK fn_8000DB64();
     void *fn_8000DC64(s32);
@@ -1615,7 +1664,8 @@ s32 fn_8000F1D8(u32 arg0, u32 arg1) {
 void fn_8000F230(void *dst, const char *s) {
     s32 len = strlen(s);
     if (len > 15) {
-        s = (const char *)(len + (s32)s - 15);
+        s += len;
+        s -= 15;
     }
     fn_800EF0E8(dst, (u32 *)s);
 }
