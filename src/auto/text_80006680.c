@@ -363,6 +363,12 @@ void fn_8008E5B0(void) {
     lbl_801FF638 = 0;
 }
 
+s32 fn_8008F05C(void) {
+    M2C_UNK fn_80091380(M2C_UNK);
+    fn_80091380(0);
+    return 1;
+}
+
 s32 fn_8008F0AC(void) {
     return 1;
 }
