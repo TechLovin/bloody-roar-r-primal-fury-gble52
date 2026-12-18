@@ -12,6 +12,7 @@ extern f32 lbl_802013A8;
 typedef struct BndA { u8 p0[0x30]; f32 f30; u8 p34[0x10]; f32 f44; } BndA;
 typedef struct BndB { u8 p0[0x154]; f32 f154; } BndB;
 extern s32 lbl_80178B48[];
+extern u8 lbl_8020000A;
 extern char lbl_80180AFC[];
 extern void fn_800135B4(void *, u32);
 extern s32 fn_8001345C(void *, s32, s32);
@@ -1215,13 +1216,13 @@ void *fn_800137D8(void) {
     extern W3 lbl_80178880;
     W sp20 = lbl_80200280;
     W3 sp14 = lbl_80178880;
-    W sp10;
     W pad[2];
-    s32 *p = (s32 *)&sp10;
     void *r = fn_80142174();
     fn_8014070C(r, 5);
-    sp10 = sp20;
-    fn_80141FAC(r, p);
+    {
+        W sp10 = sp20;
+        fn_80141FAC(r, (s32 *)&sp10);
+    }
     fn_80141FE4(r, (s32 *)&sp14);
     return r;
 }
