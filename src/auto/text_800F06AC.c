@@ -928,7 +928,6 @@ void fn_8010A064(u32 arg0) {
     }
     SIREG6C00 = (SIREG6C00 & ~1) | arg0;
 }
-#pragma scheduling reset
 s32 fn_8010A13C(void) {
     return *(s32 *)0xCC006C00 & 1;
 }
