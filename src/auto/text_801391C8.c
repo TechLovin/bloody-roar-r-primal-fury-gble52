@@ -239,6 +239,15 @@ s32 fn_80145A24(void *arg0) {
     return M2C_FIELD(arg0, u8 *, 0x10) & 0xF;
 }
 
+void fn_801472A8(void) {
+    M2C_UNK fn_80118960();
+    extern s32 lbl_801FFF1C;
+    extern s32 lbl_801FFF20;
+    fn_80118960();
+    lbl_801FFF1C = 0;
+    lbl_801FFF20 = 0;
+}
+
 s32 fn_8014C104(void *arg0) {
     if (arg0 != NULL) {
         return M2C_FIELD(arg0, s32 *, 0x14);
