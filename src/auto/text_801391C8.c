@@ -2510,7 +2510,10 @@ void fn_8014BE9C(Nd *o) {
 }
 
 extern void fn_8014D808(void *);
-extern u8 lbl_801FF148[], lbl_801FF150[], lbl_801FF158[], lbl_801A68DC[];
+extern M2C_UNK lbl_801FF148;
+extern M2C_UNK lbl_801FF150;
+extern M2C_UNK lbl_801FF158;
+extern u8 lbl_801A68DC[];
 s32 fn_8014C0CC(Nd *o) {
     if (o != NULL) {
         s32 r;
@@ -3381,7 +3384,7 @@ void fn_80155E84(N155 **tab, unsigned key, int val) {
     }
     n = (N155 *)fn_80154220(lbl_801FB3D0);
     if (n == NULL) {
-        fn_801615F4(lbl_801FF288, 0x43, lbl_801FF290);
+        fn_801615F4(&lbl_801FF288, 0x43, &lbl_801FF290);
     }
     memset(n, 0, 0xC);
     n->key = key;
