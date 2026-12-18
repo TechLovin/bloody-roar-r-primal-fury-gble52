@@ -141,11 +141,15 @@ s32 TRKInitializeEventQueue(void) {
     return 0;
 }
 
+#pragma dont_inline reset
+#pragma peephole reset
+#pragma scheduling off
 void fn_800F1294(void *dst, void *src) {
     fn_80003244(dst, src, 0xC);
 }
-
+#pragma scheduling reset
 #pragma peephole off
+#pragma dont_inline on
 int TRKGetNextEvent(unsigned char *ev) {
     s32 r = 0;
     s32 *q = lbl_801CDDF8;
@@ -169,11 +173,13 @@ int TRKGetNextEvent(unsigned char *ev) {
 
 #pragma scheduling reset
 #pragma dont_inline reset
+#pragma dont_inline on
 void fn_800F1458(void *arg0, s8 arg1) {
     M2C_FIELD(arg0, s8 *, 0) = arg1;
     M2C_FIELD(arg0, s32 *, 4) = 0;
     M2C_FIELD(arg0, s32 *, 8) = -1;
 }
+#pragma dont_inline reset
 
 void fn_800F1650(void *arg0, s32 arg1) {
     M2C_FIELD(arg0, s32 *, 4) = arg1;
@@ -185,6 +191,17 @@ s32 fn_800F2058(void) {
 
 void usr_put_initialize(void) {
 
+}
+
+extern s32 fn_800F5594(void);
+extern s32 fn_800F21E4(s32, s32, s32);
+extern s32 lbl_801CDE20;
+void fn_800F30B4(s32 arg0) {
+    if (fn_800F4C7C() == 0) {
+        fn_800F21E4(arg0, 0x80, 0x16);
+    } else if (fn_800F21E4(arg0, 0x80, 0) == 0) {
+        fn_800F593C();
+    }
 }
 
 void fn_800F331C(s32 arg0) {
@@ -401,6 +418,46 @@ s32 fn_800F429C(u8 *p) {
     p[0x1E] = 0;
     p[0x1F] = 0x80;
     return 0;
+}
+
+s32 fn_800F4340(u8 *arg0) {
+    arg0[0] = 0;
+    arg0[1] = fn_800F5594();
+    arg0[2] = lbl_801CDE20;
+    arg0[3] = 4;
+    arg0[4] = 8;
+    arg0[5] = 4;
+    arg0[6] = 8;
+    return 0;
+}
+
+extern u32 gTRKState[];
+void fn_800F1378(void *);
+void TRKPostInterruptEvent(void) {
+    u8 evt[4];
+    s32 sp8;
+    s32 type;
+
+    if (gTRKState[0x9c / 4] != 0) {
+        gTRKState[0x9c / 4] = 0;
+        return;
+    }
+    switch ((u16)gTRKCPUState[0x2f8 / 4]) {
+    case 0x700:
+    case 0xd00:
+        ((s32 (*)(s32 *, u32))fn_800F3CF0)(&sp8, gTRKCPUState[0x80 / 4]);
+        if (sp8 == 0x0fe00000) {
+            type = 5;
+        } else {
+            type = 3;
+        }
+        break;
+    default:
+        type = 4;
+        break;
+    }
+    fn_800F1458(evt, type);
+    fn_800F1378(evt);
 }
 
 s32 fn_800F5594(void) {
