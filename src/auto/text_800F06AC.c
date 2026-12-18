@@ -29,6 +29,7 @@ struct FThread {
 };
 
 extern void __OSMaskInterrupts(u32);
+extern void __OSUnmaskInterrupts(u32);
 
 typedef struct { f32 x, y, z; } Vec3_;
 
@@ -4626,6 +4627,17 @@ void fn_8011C560(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4) {
     *p = (*p & 0xFFFFF0FF) | (arg2 << 8);
     *p = (*p & 0xFFFFFF0F) | (arg3 << 4);
     *p = (*p & 0xFFFFFFF0) | arg4;
+    *(u8 *)0xCC008000 = 0x61;
+    *(u32 *)0xCC008000 = *p;
+    *(u16 *)((u8 *)gx + 2) = 0;
+}
+
+void fn_8011C5E0(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4) {
+    u32 *p = (u32 *)((u8 *)gx + (arg0 * 4 + 0x170));
+    *p = (*p & 0xFFFF1FFF) | (arg1 << 13);
+    *p = (*p & 0xFFFFE3FF) | (arg2 << 10);
+    *p = (*p & 0xFFFFFC7F) | (arg3 << 7);
+    *p = (*p & 0xFFFFFF8F) | (arg4 << 4);
     *(u8 *)0xCC008000 = 0x61;
     *(u32 *)0xCC008000 = *p;
     *(u16 *)((u8 *)gx + 2) = 0;
