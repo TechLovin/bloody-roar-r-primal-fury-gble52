@@ -6231,33 +6231,37 @@ s32 fn_8005082C(void) {
 }
 
 s32 fn_80050834(void) {
-    s32 r = 1;
     switch (lbl_801AAFF8.f10) {
+    case 0:
+    case 1:
+        return 1;
     case 2:
         if (fn_800249A8(0)) {
-            r = 0;
+            return 0;
         }
-        break;
+        return 1;
+    case 3:
+    case 4:
+        return 1;
     case 5:
     case 6:
         if (fn_800249A8(0)) {
-            r = 0;
+            return 0;
         }
-        break;
-    case 0:
-    case 1:
-    case 3:
-    case 4:
+        return 1;
     case 7:
     case 8:
+        return 1;
     case 9:
+        return 1;
     case 10:
     case 11:
     case 12:
     case 13:
-        break;
+        return 1;
+    default:
+        return 1;
     }
-    return r;
 }
 
 void fn_8005172C(u32 a, u32 b, s32 c, s32 fmt, ...) {
@@ -6688,11 +6692,11 @@ s32 fn_8006BE44(void *arg0) {
     return 0;
 }
 
-s32 fn_8006BEBC(void *arg0);
-s32 fn_8006BE60(void) {
+s32 fn_8006BEBC(void *arg0, s32 arg1);
+s32 fn_8006BE60(void *a) {
     extern s32 lbl_801FF598;
     if (!(*(u32 *)&lbl_801AAFF8 & 0x81)) {
-        fn_8006BEBC((void *)lbl_801FF598);
+        fn_8006BEBC(a, lbl_801FF598);
         lbl_801FF598 += 1;
         return 0;
     }
@@ -6710,7 +6714,7 @@ s32 fn_8006BEB4(void) {
 extern u8 lbl_80185130[];
 extern u8 lbl_801AA0EC[];
 extern s32 lbl_801FF598;
-s32 fn_8006BEBC(void *arg0) {
+s32 fn_8006BEBC(void *arg0, s32 arg1) {
     *(s32 *)((u8 *)arg0 + 0x88) = 0;
     *(s32 *)(lbl_801A8D78 + 0x60) = 0;
     fn_800083E8(0x10000);
@@ -7285,6 +7289,19 @@ void fn_8008E0FC(void) {
             }
         }
         n = next;
+    }
+}
+
+void fn_8008E190(s16 arg0) {
+    s32 sp8 = 0;
+    s32 r = fn_80124F10(arg0 + 0x80, 0xFF, 0x40, 0, 2, 0x5B, lbl_801FF634, 0x5D);
+    if (lbl_801FFFC0 != NULL || (fn_8008E0FC(), lbl_801FFFC0 != NULL)) {
+        Node161 *t = lbl_801FFFC0;
+        lbl_801FFFC0 = t->next;
+        t->id = r;
+        t->key = arg0;
+        t->next = *lbl_801FFFC4;
+        *lbl_801FFFC4 = t;
     }
 }
 
@@ -9824,11 +9841,13 @@ s32 fn_800B7768(f32 *a, f32 *b, f32 f) {
 }
 
 void fn_800B77AC(f32 *a, f32 *b, f32 *c, f32 t) {
-    int i;
     f32 d[3];
-    for (i = 0; i < 3; i++) d[i] = b[i] - a[i];
-    for (i = 0; i < 3; i++) d[i] *= t;
-    for (i = 0; i < 3; i++) c[i] = a[i] + d[i];
+    f32 *p;
+    int i;
+    p = d;
+    for (i = 0; i < 3; i++) p[i] = b[i] - a[i];
+    for (i = 0; i < 3; i++) p[i] *= t;
+    for (i = 0; i < 3; i++) c[i] = a[i] + p[i];
 }
 
 extern f32 lbl_80201200;
