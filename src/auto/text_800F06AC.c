@@ -1,6 +1,10 @@
 /* Functions from 0x800F06AC to 0x8011EB90, found by decomp-toolkit. */
 #include "common.h"
 
+typedef struct { s32 a, b, c, d; } TRKExcStatus_t;
+extern TRKExcStatus_t gTRKExceptionStatus_8019E69C;
+extern u32 gTRKCPUState[];
+
 typedef struct Buf { u8 pad0[8]; s32 cnt; u32 pos; u8 data[0x880]; } Buf;
 typedef struct SIPacketX {
     s32 chan;
@@ -154,6 +158,50 @@ s32 fn_800F382C(void) {
     return 0;
 }
 
+s32 fn_800F16D0(s32 *, Buf **);
+void fn_800F1798(s32);
+s32 fn_800F3678(void *, s32 *, s32, s32, s32);
+void fn_800F4804(void *);
+void fn_800F4894(void *);
+s32 fn_800F3B8C(s32, s32, u32 *, s32, s32);
+s32 fn_800F3B8C();
+s32 fn_800F3834(u8 arg0) {
+    s32 sp8;
+    Buf *spC;
+    s32 sp10;
+    s32 r;
+    s32 err;
+    u32 p;
+    Buf *b;
+
+    r = fn_800F16D0(&sp8, &spC);
+    if (r == 0) {
+        b = spC;
+        p = b->pos;
+        if (p >= 0x880) {
+            err = 0x301;
+        } else {
+            b->pos = p + 1;
+            err = 0;
+            b->data[p] = arg0;
+            b->cnt++;
+        }
+        if (err == 0) {
+            if (arg0 == 0x90) {
+                fn_800F4804(spC);
+            } else {
+                fn_800F4894(spC);
+            }
+        }
+        r = fn_800F3678(spC, &sp10, 2, 3, 1);
+        if (r == 0) {
+            fn_800F1798(sp10);
+        }
+        fn_800F1798(sp8);
+    }
+    return r;
+}
+
 void fn_800F3944(void *dst, int val, unsigned long n) {
     unsigned char *cp = (unsigned char *)dst;
     unsigned long v = (unsigned char)val;
@@ -200,6 +248,19 @@ void fn_800F3944(void *dst, int val, unsigned long n) {
             *++cp = v;
         } while (--n);
     }
+}
+
+s32 fn_800F3B8C(void *, void *, u32 *, s32, s32);
+s32 fn_800F3CF0(void *a, void *b) {
+    u32 sp8 = 4;
+    s32 r = fn_800F3B8C(a, b, &sp8, 0, 1);
+    if (r != 0) {
+        return r;
+    }
+    if (sp8 != 4) {
+        return 0x700;
+    }
+    return r;
 }
 
 s32 fn_800F4274(void *arg0) {
