@@ -17,9 +17,8 @@ f32 fabsf(f32);
 
 static inline s32 __init_check(void) {
     s32 r = 0;
-    s32 code = 0xE100;
     if (lbl_801FF910 == 0) {
-        r = fn_800FF9FC(code);
+        r = fn_800FF9FC(0xE100);
         if (r == 0) {
             lbl_801FF910 = 1;
         }
@@ -71,6 +70,7 @@ s32 fn_800EF1C4(s32 unused, s32 arg1, s32 *arg2) {
 u8 fn_800EF25C(s32 unused, u8 *arg1, u32 *arg2) {
     s32 r;
     u32 n;
+    u8 res;
     if (__init_check() != 0) {
         return 1;
     }
@@ -86,9 +86,11 @@ u8 fn_800EF25C(s32 unused, u8 *arg1, u32 *arg2) {
         arg1++;
     }
     if (r == 0) {
-        return 0;
+        res = 0;
+    } else {
+        res = 1;
     }
-    return 1;
+    return res;
 }
 
 s32 fwide(FileFlags *f, s32 mode) {
