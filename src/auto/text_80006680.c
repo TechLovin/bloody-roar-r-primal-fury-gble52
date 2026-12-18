@@ -3672,15 +3672,15 @@ f32 fn_80016924(AnimObj *obj, s32 idx) {
 void fn_80016B90(u32 *p) {
     u32 flags;
     u32 i;
-    fn_80008924(&lbl_801FD9D4[0]);
+    fn_80008924((char *)&lbl_801FD9D4);
     flags = *p;
     for (i = 0; i < 32; i++) {
         if (flags & 1) {
-            fn_80008924(&lbl_801FD9DC[0], lbl_8017C3EC[i]);
+            fn_80008924((char *)&lbl_801FD9DC, lbl_8017C3EC[i]);
         }
         flags >>= 1;
     }
-    fn_80008924(&lbl_801FD92C[0]);
+    fn_80008924((char *)&lbl_801FD92C);
 }
 
 void fn_80017154(F7Set *a, F7Src *b) {
@@ -7601,6 +7601,23 @@ void fn_800A79E8(u32 arg0) {
             }
         }
     }
+}
+
+void fn_800A7F78(u32 arg0, u32 arg1) {
+    extern u8 lbl_801A8D78[];
+    extern u8 *lbl_801FF710;
+    #define SP (*(u8 **)(lbl_801FF710 + 0x2C))
+    if (*(u32 *)(lbl_801A8D78 + 0x3C) == 0 && lbl_801FF710 != NULL && SP != NULL) {
+        *SP++ = 0x97;
+        SP[3] = arg0; SP[2] = arg0 >> 8; SP[1] = arg0 >> 16; SP[0] = arg0 >> 24;
+        SP += 4;
+        SP[3] = arg1; SP[2] = arg1 >> 8; SP[1] = arg1 >> 16; SP[0] = arg1 >> 24;
+        SP += 4;
+        if (*(u32 *)(lbl_801A8D78 + 0x3C) == 0 && lbl_801FF710 != NULL && SP != NULL) {
+            *SP = 0;
+        }
+    }
+    #undef SP
 }
 
 void fn_800A8278(s16 arg0, s16 arg1) {
