@@ -1,6 +1,9 @@
 /* Functions from 0x800EC77C to 0x800F067C, found by decomp-toolkit. */
 #include "common.h"
 
+f32 fn_800F0304(void);
+f32 fn_800F0324(f32 x);
+
 typedef struct {
     u32 unk0;
     u32 a : 7;
@@ -276,12 +279,11 @@ char *fn_800EEEDC(const char *s, int c) {
     const u8 *p = (const u8 *)s - 1;
     const u8 *last = 0;
     u32 v;
-    do {
-        v = *++p;
+    while ((v = *++p) != 0) {
         if (v == ch) {
             last = p;
         }
-    } while (v != 0);
+    }
     if (last != 0) {
         return (char *)last;
     }
@@ -295,10 +297,13 @@ char *strchr(const char *s, int c) {
     const u8 ch = c;
     const u8 *p = (const u8 *)s - 1;
     u32 v;
-    while ((v = *++p) != ch) {
-        if (v == 0) {
-            return 0;
+    while ((v = *++p) != 0) {
+        if (v == ch) {
+            return (char *)p;
         }
+    }
+    if (ch != 0) {
+        return 0;
     }
     return (char *)p;
 }
@@ -518,22 +523,52 @@ void fn_800F0114(f32 x) {
 }
 
 f32 fn_800F0134(f32 x) {
-    extern f32 lbl_8019E5B8;
-    extern f32 lbl_8019E5BC;
+    extern f32 lbl_8019E5B8[];
+    extern f32 lbl_8019E5BC[];
     if (x > 0.0f) {
         f32 y = __frsqrte(x);
         y = 0.5f * y * -(x * (y * y) - 3.0f);
         y = 0.5f * y * -(x * (y * y) - 3.0f);
         return 0.5f * y * -(x * (y * y) - 3.0f);
     }
-    if (x != 0.0f) {
-        return lbl_8019E5B8;
+    if (0.0f != x) {
+        return lbl_8019E5B8[0];
     }
-    return lbl_8019E5BC;
+    return lbl_8019E5BC[0];
 }
-
+#pragma dont_inline reset
 f32 fn_800F01A4(f32 x) {
     return 1.5707964f - ((f32 (*)(f32))fn_800F0114)(x * fn_800F0134(1.0f - x * x));
+}
+
+f32 fn_800EFEE4(f32);
+extern f32 lbl_8020170C;
+extern f32 lbl_80201710;
+extern f32 lbl_8020171C;
+u32 fwrite(void *, u32, u32, s32);
+void *memcpy(void *, const void *, u32);
+f32 fn_800F01E8(f32 y, f32 x) {
+    f32 fy = y;
+    f32 fx = x;
+    s32 sy = *(s32 *)&fy & 0x80000000;
+    s32 sx = *(s32 *)&fx & 0x80000000;
+    if (sx == sy) {
+        if (sx != 0) {
+            return fn_800EFEE4(fy / fx) - lbl_8020171C;
+        }
+        if (fx != lbl_80201710) {
+            return fn_800EFEE4(fy / fx);
+        }
+        return lbl_8020170C;
+    }
+    if (fx < lbl_80201710) {
+        return lbl_8020171C + fn_800EFEE4(fy / fx);
+    }
+    if (fx != lbl_80201710) {
+        return fn_800EFEE4(fy / fx);
+    }
+    *(s32 *)&fy = sy + 0x3FC90FDB;
+    return fy;
 }
 
 f32 fn_800F0304(void) {
