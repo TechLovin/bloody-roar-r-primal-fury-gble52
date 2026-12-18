@@ -4278,28 +4278,13 @@ static inline u8 *fn_80046868_get(void) {
 }
 
 s32 fn_80046868(void) {
-    extern u8 lbl_8020000B;
-    extern void fn_800132CC(void);
-    extern s32 fn_80046740(void);
-    void *fn_8016317C(s32);
-    void *fn_801623A4(s32, s32, s32);
-    void fn_801631CC(void *, u8, s32);
-    void fn_80162AD4(void *, void *, s32);
-    u8 *h = fn_8016317C(0);
-    if (h == NULL) {
-        h = fn_801623A4(0, 0, 0x80);
-        fn_801631CC(h, lbl_8020000B, fn_80046740());
-        fn_80162AD4(h, fn_800132CC, 0xA);
-        *(s32 *)(h + 0x24) = 0x40100401;
-        *(s32 *)(h + 0x20) = 0;
-    }
-    return *(s32 *)(h + 0x28);
+    return *(s32 *)(fn_80046868_get() + 0x28);
 }
 
 s32 fn_800468F4(void) {
     extern s32 fn_80006854(f32, f32);
     void *fn_801444D8(s32);
-    u8 *t = fn_801444D8(fn_80046868());
+    u8 *t = fn_801444D8(*(s32 *)(fn_80046868_get() + 0x28));
     return -fn_80006854(*(f32 *)(t + 0x20), *(f32 *)(t + 0x28));
 }
 
@@ -4397,6 +4382,25 @@ void fn_80047FB8(s32 *p, s32 arg1) {
     if (p[23] >= 0x7D0) {
         p[0] |= 0x20;
     }
+}
+
+s32 fn_80047FFC(void) {
+    s32 *p = *(s32 **)(*(u8 **)((u8 *)&lbl_801AAFF8 + 0x664) + 0x2C);
+    s32 f;
+    if (p == NULL) {
+        return 0;
+    }
+    f = *p;
+    if (!(f & 0x20)) {
+        return 0;
+    }
+    if (f & 0x10) {
+        if (f & 0x20000) {
+            return 1;
+        }
+        return 0;
+    }
+    return 1;
 }
 
 void fn_80048058(void) {
@@ -5551,15 +5555,19 @@ void fn_800A59F8(u8 *p) {
 s32 fn_800A5A24(u32 arg0, u16 arg1) {
     extern IdTable800A lbl_801AEEC0;
     IdTable800A *t = &lbl_801AEEC0;
+    u16 *cnt = &t->count;
+    u16 **ids = &t->ids;
     u32 i;
+    u16 *p;
     if (arg0 != 0 && arg1 != 0) {
-        if (t->count < t->cap) {
-            for (i = 0; i < t->count; i++) {
-                if (arg1 == t->ids[i]) return 2;
+        if (*cnt < t->cap) {
+            p = *ids;
+            for (i = 0; i < *cnt; i++, p++) {
+                if (arg1 == *p) return 2;
             }
             t->vals[i] = arg0;
-            t->ids[i] = arg1;
-            t->count++;
+            (*ids)[i] = arg1;
+            (*cnt)++;
             return 0;
         }
         return 1;
@@ -6912,8 +6920,8 @@ void fn_800BE7BC(s32 arg0, s32 arg1) {
     extern s32 fn_8011201C(s32, s32, s32);
     extern s32 lbl_801FF7F8[2];
     s32 *temp_r30;
-    s32 var_r28;
     s32 var_r29;
+    s32 var_r28;
     s32 var_r3;
 
     var_r28 = 0x7FFFFFFF;
@@ -6927,6 +6935,9 @@ void fn_800BE7BC(s32 arg0, s32 arg1) {
         }
         var_r28 -= 1;
         switch (var_r3) {
+        case -1:
+            *temp_r30 = 2;
+            break;
         case 0:
             if (var_r29 != 0) {
                 var_r28 = 0x7FFFFFFF;
@@ -6935,9 +6946,6 @@ void fn_800BE7BC(s32 arg0, s32 arg1) {
                 var_r28 = 0;
             }
             *temp_r30 = 0;
-            break;
-        case -1:
-            *temp_r30 = 2;
             break;
         default:
         case -10:
