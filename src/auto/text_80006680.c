@@ -3887,29 +3887,25 @@ void *fn_800137D8(void) {
 
 s32 fn_80013858(void) {
     extern void fn_8014070C(s32, s32);
-    extern void fn_80141FAC(s32, s32 *);
+    extern void fn_80141FAC(s32, Word13858 *);
     extern void fn_80141FCC(s32, s32, f32, f32);
     extern void fn_80141FE4(s32, Vec12_13858 *);
     extern s32 fn_80142174();
     extern Vec12_13858 lbl_8017888C;
     extern f32 lbl_80200278;
-    extern s32 lbl_80200284;
+    extern Word13858 lbl_80200284;
     extern f32 lbl_80200288;
-    s32 sp10[1];
-    s32 sp20[1];
-    Vec12_13858 v;
-    f32 f31;
-    f32 f30;
+    Word13858 sp10;
+    Word13858 sp20 = lbl_80200284;
+    f32 f31 = lbl_80200278;
+    f32 f30 = lbl_80200288;
+    Vec12_13858 v = lbl_8017888C;
     s32 r31;
 
-    sp20[0] = lbl_80200284;
-    f31 = lbl_80200278;
-    f30 = lbl_80200288;
-    v = lbl_8017888C;
     r31 = fn_80142174();
     fn_8014070C(r31, 6);
-    sp10[0] = sp20[0];
-    fn_80141FAC(r31, sp10);
+    sp10 = sp20;
+    fn_80141FAC(r31, &sp10);
     fn_80141FE4(r31, &v);
     fn_80141FCC(r31, 0, f30, f31);
     return r31;
@@ -5565,9 +5561,13 @@ extern s32 fn_8002E64C(u8 *);
 extern void fn_8002F634(u8 *);
 extern void fn_80023F88(s32, u8 *);
 s32 fn_8002E5A8(u8 *arg0) {
-    s32 v = *(s32 *)(arg0 + 0xD8) + 0x10;
-    if (v > 0x2C) {
-        v = *(s32 *)(arg0 + 0xD8) - 0x1D;
+    s32 t = *(s32 *)(arg0 + 0xD8);
+    s32 w = t + 0x10;
+    s32 v;
+    if (w > 0x2C) {
+        v = t - 0x1D;
+    } else {
+        v = w;
     }
     if (v == 0x2C) {
         fn_8002F634(arg0);
@@ -7599,6 +7599,15 @@ void fn_8008E5B0(void) {
     extern s32 lbl_801FF638;
     lbl_801FF634 = 0;
     lbl_801FF638 = 0;
+}
+
+int fn_8008E740(int v) {
+    u8 t;
+    if (v < 0) {
+        v = lbl_801AA12C[6];
+    }
+    t = (((v * 0x64) / 100) * 0x78) / 100;
+    fn_80091570(t, t);
 }
 
 void fn_8008E818(s32 arg0) {
@@ -9892,16 +9901,14 @@ void fn_800B1ACC(s16 arg0) {
 
 void fn_800B1AE0(u32 arg0, f32 farg0, f32 farg1) {
     extern LblObj *lbl_801FF76C;
-    s32 m;
     LblEnt *q;
     if (lbl_801FF76C != NULL && arg0 < 4U && !(lbl_801FF76C->flags & 0x800)) {
-        m = ~(1 << arg0);
-        lbl_801FF76C->unk4 &= m;
+        lbl_801FF76C->unk4 &= ~(1 << arg0);
         lbl_801FF76C->e[arg0].v2 = farg0;
         lbl_801FF76C->e[arg0].v0 = farg1;
         q = &lbl_801FF76C->e[arg0];
         q->v1 = (q->v2 - q->v3) / q->v0;
-        lbl_801FF76C->unkA &= m;
+        lbl_801FF76C->unkA &= ~(1 << arg0);
     }
 }
 
