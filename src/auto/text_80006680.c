@@ -170,6 +170,14 @@ typedef struct PEnt { u32 unk0; u32 unk4; void *unk8; void *unkC; void *unk10; c
 extern PHead lbl_801AA428;
 void fn_8000F230(void *, const char *);
 extern void fn_800EF0E8(void *, u32 *);
+typedef struct { char pad0[0x14]; u32 f14; char pad18[8]; } E20;
+typedef struct { s32 f0; s32 f4; E20 *f8; } E4;
+typedef struct { s32 f0; E4 *f4; char pad8[0x80]; } E88;
+typedef struct { s16 f0; s32 f4; void *f8; void *fC; } L440;
+extern s32 lbl_801FF4C0;
+extern E88 *lbl_801FF4C8;
+extern E88 *lbl_801FF4CC;
+extern L440 lbl_801AA440;
 extern void fn_8000EEAC(u32 *);
 extern s32 fn_8000F288(void *, s32);
 extern void fn_80149E88(void *, void *, int);
@@ -1492,15 +1500,15 @@ s32 fn_8000CA2C(s32 arg0, s32 arg1) {
     return res;
 }
 
-s32 fn_8000CAEC(void) {
+s32 fn_8000CAEC(s32 a, s32 b, s32 c) {
     extern char lbl_801AA3C0[];
-    extern s32 fn_8000CB28();
+    extern s32 fn_8000CB28(s32, s32, s32);
     if (*(u32 *)(lbl_801AA3C0 + 8) == 0) {
         return 0;
     }
-    return fn_8000CB28();
+    return fn_8000CB28(a, b, c);
 }
-
+#pragma dont_inline reset
 s32 fn_8000D82C(s32 arg0) {
     M2C_UNK fn_8000DB64();
     void *fn_8000DC64(s32);
