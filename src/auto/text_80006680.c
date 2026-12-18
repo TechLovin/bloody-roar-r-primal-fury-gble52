@@ -2915,6 +2915,7 @@ void fn_8001B660(void *arg0, int arg1) {
 }
 
 void fn_8001B6A4(void *arg0) {
+    void fn_8001B954(void *, s32);
     f32 fn_80047458(M2C_UNK);
     char *p = arg0;
     *(int *)(p + 0x120) = 0;
@@ -3609,6 +3610,14 @@ s32 fn_80036278(void *arg0) {
         return 0;
     }
     return 1;
+}
+
+void fn_80038488(void) {
+    lbl_801AA188[0x2B] = 1;
+    lbl_801AA188[0x2C] = 1;
+    lbl_801AA188[0x2D] = 0;
+    lbl_801AA188[0x2E] = 0;
+    lbl_801AA188[0x2F] = 1;
 }
 
 void fn_8003AA44(void *arg0) {
@@ -6165,13 +6174,13 @@ u16 fn_800BDF24(s32 arg0) {
     extern M2C_UNK lbl_801FF7E4;
     extern M2C_UNK lbl_801FF7F8;
     s32 fn_8010D3A8(s32, u16 *);
-    u16 *temp_r29;
-    s32 *temp_r30;
     s32 var_r28;
+    s32 *temp_r30;
+    u16 *temp_r29;
 
     temp_r29 = (u16 *)((char *)&lbl_801FF7E4 + (arg0 * 2));
-    temp_r30 = (s32 *)(&lbl_801FF7F8 + arg0);
     var_r28 = 0x7FFFFFFF;
+    temp_r30 = (s32 *)(&lbl_801FF7F8 + arg0);
     do {
         var_r28 -= 1;
         switch (fn_8010D3A8(arg0, temp_r29)) {
