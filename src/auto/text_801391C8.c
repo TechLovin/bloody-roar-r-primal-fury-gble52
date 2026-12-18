@@ -352,9 +352,9 @@ s32 fn_8013C4D4(void) {
 }
 
 void fn_8013C52C(u32 arg0) {
-    M2C_UNK fn_8015AEB4(M2C_UNK);
+    M2C_UNK fn_8015AEB4(M2C_UNK, M2C_UNK);
     if (arg0 != 0U) {
-        fn_8015AEB4(0x10);
+        fn_8015AEB4(arg0, 0x10);
     }
 }
 
@@ -3781,6 +3781,25 @@ extern void fn_80164754(u32 arg0, s32 arg1);
 extern ListNode80164 *fn_801579CC(ListNode80164 *, void *);
 void fn_801647FC(u32 arg0) {
     fn_80164754(arg0, 0x80);
+}
+
+void fn_80164820(u32 arg0) {
+    ListNode80164 *prev = NULL;
+    ListNode80164 *n = lbl_80200010;
+    while (n != NULL) {
+        u32 *d = n->data;
+        if (arg0 == d[0]) {
+            fn_80157B9C(d);
+            if (prev != NULL) {
+                prev->next = (ListNode80164 *)fn_80157B10((s32 *)n);
+            } else {
+                lbl_80200010 = (ListNode80164 *)fn_80157B10((s32 *)n);
+            }
+            return;
+        }
+        prev = n;
+        n = n->next;
+    }
 }
 
 void fn_80164D64(s32 arg0, s32 arg1, s32 arg2) {
