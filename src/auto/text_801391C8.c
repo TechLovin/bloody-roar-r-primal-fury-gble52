@@ -926,6 +926,14 @@ void fn_801406FC(void *arg0, f32 farg0) {
     }
 }
 
+extern s32 fn_80141D80();
+extern s32 lbl_801F99D0[];
+void fn_8014070C(void *arg0, s32 arg1) {
+    if (arg0 != NULL) {
+        *(u16 *)((u8 *)arg0 + 8) |= arg1;
+    }
+}
+
 s32 fn_8014073C(void) {
     extern s32 lbl_801FFEEC;
     return lbl_801FFEEC;
