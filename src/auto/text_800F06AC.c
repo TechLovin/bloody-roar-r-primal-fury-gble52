@@ -183,6 +183,8 @@ extern void *gx;
 extern void *__cpReg;
 typedef union { u8 u8; u16 u16; u32 u32; } GXWGPipe;
 extern volatile GXWGPipe GXWGFifo : 0xCC008000;
+void fn_8011DBD4(void *, void *);
+void fn_8011DC3C(void *, void *);
 s32 fn_8010060C();
 s32 fn_80100818(s32);
 typedef struct Node { struct Node *next; int unk4; int unk8; } Node;
@@ -1818,8 +1820,7 @@ s32 fn_800F7A5C(s32 arg0, s32 arg1) {
     s32 m = arg1 - 1;
     s32 mask = ~m;
     s32 r = (__OSArenaLo_801FEF28 + m) & mask;
-    s32 e = r + arg0;
-    __OSArenaLo_801FEF28 = (e + m) & mask;
+    __OSArenaLo_801FEF28 = ((s32)((u8 *)r + arg0) + m) & mask;
     return r;
 }
 
@@ -3352,7 +3353,7 @@ s32 fn_80104550(u32 arg0, s32 arg1) {
     extern void fn_800F6D70(s32 *);
     extern void fn_801040B8(void);
     extern void fn_800F6FCC(void *, u64, void *);
-    u32 *io = (u32 *)0xCC006000;
+    volatile u32 *io = (volatile u32 *)0xCC006000;
     u32 t;
     lbl_801FFA68 = arg1;
     lbl_801FFA60 = 0;
