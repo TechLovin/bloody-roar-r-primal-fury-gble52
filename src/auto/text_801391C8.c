@@ -4769,6 +4769,7 @@ void fn_8015BC08(s32 *arg0, u32 arg1, s8 arg2, s8 arg3, u8 arg4) {
 void fn_8015BCE4(s32 *arg0, u32 arg1, s8 arg2, s8 arg3, u8 arg4) {
     s32 kind;
     u8 flag;
+    s32 pad[2];
     if (arg0 == 0) {
         fn_801615F4(&lbl_801FF370, 0x1B4, &lbl_801FF378);
     }
