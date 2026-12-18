@@ -15,6 +15,17 @@ s32 fn_800FFA74(s32, s32);
 s32 fn_800FFA6C(u8 *, s32);
 f32 fabsf(f32);
 
+static inline s32 __init_check(void) {
+    s32 r = 0;
+    if (lbl_801FF910 == 0) {
+        r = fn_800FF9FC(0xE100);
+        if (r == 0) {
+            lbl_801FF910 = 1;
+        }
+    }
+    return r;
+}
+
 void __prep_buffer(void *arg0) {
     M2C_FIELD(arg0, s32 *, 0x20) = (s32) M2C_FIELD(arg0, s32 *, 0x18);
     M2C_FIELD(arg0, s32 *, 0x24) = (s32) M2C_FIELD(arg0, s32 *, 0x1C);
