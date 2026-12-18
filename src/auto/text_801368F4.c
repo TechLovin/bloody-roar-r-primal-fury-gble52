@@ -17,8 +17,8 @@ typedef struct Ent801369EC {
 
 extern Ent801369EC *lbl_801FFDC4;
 extern u8 lbl_801FFDF0;
-extern u16 lbl_801FF018[];
-extern u16 lbl_801FF020[];
+extern u16 lbl_801FF018[4];
+extern u16 lbl_801FF020[4];
 void fn_801368F4(s32 arg0) {
     lbl_801FFDC4[arg0].flags0[lbl_801FFDF0] |= 0x40;
 }
@@ -33,6 +33,18 @@ void fn_8013691C(s32 arg0, u16 arg1) {
         e->flags0[lbl_801FFDF0] |= 8;
         e->unkE4 = lbl_801FFDF0;
     }
+}
+
+void fn_80136994(s32 arg0, u8 arg1) {
+    Ent801369EC *e = &lbl_801FFDC4[arg0];
+    e->unkCC = lbl_801FF018[arg1];
+    e->flags0[0] |= 0x100;
+}
+
+void fn_801369C0(s32 arg0, u8 arg1) {
+    Ent801369EC *e = &lbl_801FFDC4[arg0];
+    e->unkCE = lbl_801FF020[arg1];
+    e->flags0[0] |= 0x80;
 }
 
 void fn_801369EC(s32 arg0, u8 arg1) {
