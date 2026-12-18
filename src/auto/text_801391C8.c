@@ -1165,6 +1165,38 @@ void fn_8014D934(s32 arg0) {
     lbl_801FFF38 = arg0;
 }
 
+extern char lbl_801A6608[];
+extern u32 lbl_801FFF28;
+extern s32 lbl_801FFF2C;
+extern char lbl_801F9A38[];
+void *fn_80156030(int, void *, int);
+void fn_80155F80(int, void *);
+void fn_80153BBC(s32);
+void fn_80153C38(s32);
+void fn_8014D93C(void);
+void fn_80149F90(void);
+void fn_8014E624(void);
+void fn_8014E958(void);
+void fn_8014B558(void);
+void fn_8014D9A0(void);
+void fn_8014A884(void);
+void fn_8014DC28(void *);
+void fn_8014DCC0(void *);
+void fn_8014DC28(void *self) {
+    char *p = self;
+    (*(void (**)(void *))(*(char **)p + 0x4C))(self);
+    if (fn_80156030(0, *(void **)(p + 0x84), 0) == self) {
+        fn_80155F80(0, *(void **)(p + 0x84));
+    }
+    if (*(s32 *)(p + 0x74) != 0) {
+        fn_80153BBC(*(s32 *)(p + 0x74));
+    }
+    if (*(s32 *)(p + 0x78) != 0) {
+        fn_80153C38(*(s32 *)(p + 0x78));
+    }
+    (*(void (**)(void *))(*(char **)(lbl_801A6608 + 0x14) + 0x30))(self);
+}
+
 void fn_8014EF50(s32 arg0, s32 arg1) {
     extern s32 lbl_801FFF44;
     extern s32 lbl_801FFF48;
@@ -1424,7 +1456,7 @@ s32 fn_80153F94(void) {
 void fn_80154378(void *a0, s32 a1) {
     PoolNode *arg0 = a0;
     PoolNode *arg1 = (PoolNode *)a1;
-    arg1->unk4 = arg0->unk4;
+    *(PoolNode **)arg1 = arg0->unk4;
     arg0->unk4 = arg1;
     arg0->unkC = arg0->unkC + 1;
     arg0->unk8 = arg0->unk8 - 1;
