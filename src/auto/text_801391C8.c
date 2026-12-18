@@ -881,6 +881,27 @@ void fn_8013D1C8(void) {
     fn_801472A8();
 }
 
+void fn_8013D1E8(void) {
+    lbl_801FFE6C = -1;
+    lbl_801FFE70 = -1;
+    lbl_801FFE74 = -1;
+    lbl_801FFE78 = -1;
+    lbl_801FFE7C = 0xFF;
+    lbl_801FFE80 = -1;
+    lbl_801FFE84 = 0xFF;
+    lbl_801FFE88 = -1;
+    lbl_801FFE8C = 0;
+    lbl_801FFE90 = -1;
+    lbl_801FFE94 = -1;
+    lbl_801FFE98 = 0;
+    lbl_801FFE99 = 0xFF;
+    lbl_801FFE9A = 0xFF;
+    lbl_801FFE9B = 0xFF;
+    lbl_801FFE9C = 0;
+    lbl_801FFE9D = 0xFF;
+    lbl_801FFE9E = 0xFF;
+}
+
 extern u8 lbl_801FFE7C;
 extern s32 lbl_801FFE80;
 extern u8 lbl_801FFE84;
