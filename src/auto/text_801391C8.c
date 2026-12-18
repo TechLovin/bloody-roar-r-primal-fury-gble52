@@ -1,6 +1,7 @@
 /* Functions from 0x801391C8 to 0x8017882C, found by decomp-toolkit. */
 #include "common.h"
 
+extern void fn_801572BC(u8 *a, u8 *b);
 extern s32 fn_8013C4D4(void);
 extern s32 fn_8013C558(void);
 extern void *memcpy(void *, const void *, u32);
@@ -3151,18 +3152,16 @@ void fn_80150C20(u8 *arg0, u8 arg1, u8 arg2, u8 arg3) {
 void fn_8015123C(u8 *arg0) {
     u32 *flags = (u32 *)arg0;
     switch (lbl_801FB098[0x29]) {
-    case 0:
-        return;
     case 1:
         if (*flags & 0xC) {
             *flags &= ~3;
         }
-        return;
+        break;
     case 2:
         if (*flags & 3) {
             *flags &= ~0xC;
         }
-        return;
+        break;
     case 3:
         if (*flags & 0xC) {
             if (*flags & 3) {
@@ -3177,7 +3176,7 @@ void fn_8015123C(u8 *arg0) {
         } else if (*flags & 3) {
             arg0[0x40] = 2;
         }
-        return;
+        break;
     }
 }
 
