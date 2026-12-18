@@ -2024,10 +2024,10 @@ void __OSInterruptInit(void) {
 }
 
 u32 __OSMaskInterrupts(u32 mask) {
-    u32 prev;
     s32 en;
     u32 cur;
     u32 m;
+    u32 prev;
     en = OSDisableInterrupts();
     prev = *(u32*)0x800000C4;
     cur = *(u32*)0x800000C8;
@@ -2035,17 +2035,19 @@ u32 __OSMaskInterrupts(u32 mask) {
     mask |= prev;
     *(u32*)0x800000C4 = mask;
     mask |= cur;
-    while (m = fn_800F9F9C(m, mask)) {
+    for (;;) {
+        m = fn_800F9F9C(m, mask);
+        if (m == 0) break;
     }
     OSRestoreInterrupts(en);
     return prev;
 }
 
 u32 __OSUnmaskInterrupts(u32 mask) {
-    u32 prev;
     s32 en;
     u32 cur;
     u32 m;
+    u32 prev;
     en = OSDisableInterrupts();
     prev = *(u32*)0x800000C4;
     cur = *(u32*)0x800000C8;
@@ -2053,7 +2055,9 @@ u32 __OSUnmaskInterrupts(u32 mask) {
     mask = prev & ~mask;
     *(u32*)0x800000C4 = mask;
     mask |= cur;
-    while (m = fn_800F9F9C(m, mask)) {
+    for (;;) {
+        m = fn_800F9F9C(m, mask);
+        if (m == 0) break;
     }
     OSRestoreInterrupts(en);
     return prev;
@@ -2223,19 +2227,17 @@ void fn_800FADF8(void* qv) {
     char* q = qv;
     char* p;
     char* next;
-    void* zero = 0;
-    while ((p = *(char**)(q + 0x2F4)) != 0) {
-        void* arg = p;
+    for (p = *(char**)(q + 0x2F4); p != 0; p = *(char**)(q + 0x2F4)) {
         next = *(char**)(p + 0x10);
         if (next == 0) {
-            *(void**)(q + 0x2F8) = zero;
+            *(char**)(q + 0x2F8) = 0;
         } else {
-            *(void**)(next + 0x14) = zero;
+            *(char**)(next + 0x14) = 0;
         }
         *(char**)(q + 0x2F4) = next;
-        *(void**)(p + 0xC) = zero;
-        *(void**)(p + 8) = zero;
-        fn_800FD3B8(arg);
+        *(char**)(p + 0xC) = 0;
+        *(char**)(p + 8) = 0;
+        fn_800FD3B8(p);
     }
 }
 
@@ -4581,6 +4583,44 @@ void fn_8011A428(void *arg0, f32 farg0, f32 farg1, f32 farg2, f32 farg3, f32 far
     M2C_FIELD(arg0, f32 *, 0x24) = farg5;
 }
 
+extern f32 lbl_80201820;
+extern f32 lbl_80201838;
+extern f32 lbl_80201850;
+void fn_8011A5C4(u8 *arg0, s32 arg1, f32 farg0, f32 farg1) {
+    f32 temp;
+    f32 var_f3;
+    f32 var_f4;
+
+    if (farg0 < lbl_80201820) {
+        arg1 = 0;
+    }
+    if (farg1 <= lbl_80201820 || farg1 >= lbl_80201838) {
+        arg1 = 0;
+    }
+    switch (arg1) {
+    case 1:
+        var_f4 = lbl_80201820;
+        var_f3 = (lbl_80201838 - farg1) / (farg1 * farg0);
+        break;
+    case 2:
+        temp = farg1 * farg0;
+        var_f3 = (lbl_80201850 * (lbl_80201838 - farg1)) / temp;
+        var_f4 = (lbl_80201850 * (lbl_80201838 - farg1)) / (farg0 * temp);
+        break;
+    case 3:
+        var_f3 = lbl_80201820;
+        var_f4 = (lbl_80201838 - farg1) / (farg0 * (farg1 * farg0));
+        break;
+    default:
+        var_f3 = lbl_80201820;
+        var_f4 = var_f3;
+        break;
+    }
+    *(f32 *)(arg0 + 0x1C) = lbl_80201838;
+    *(f32 *)(arg0 + 0x20) = var_f3;
+    *(f32 *)(arg0 + 0x24) = var_f4;
+}
+
 void fn_8011A694(void *arg0, f32 farg0, f32 farg1, f32 farg2) {
     M2C_FIELD(arg0, f32 *, 0x28) = farg0;
     M2C_FIELD(arg0, f32 *, 0x2C) = farg1;
@@ -4867,24 +4907,23 @@ void fn_8011E06C(s32 arg0) {
 }
 
 void fn_8011E094(s32 arg0) {
-    u8 *g = gx;
     u32 v;
     if (arg0 < 5) {
-        *(u8 *)0xCC008000 = 8;
-        *(u8 *)0xCC008000 = 0x30;
-        v = *(u32 *)(g + 0x80);
-        *(u32 *)0xCC008000 = v;
-        *(u8 *)0xCC008000 = 0x10;
-        *(u32 *)0xCC008000 = 0x1018;
-        *(u32 *)0xCC008000 = v;
+        GXWGFifo.u8 = 8;
+        GXWGFifo.u8 = 0x30;
+        v = *(u32 *)((u8 *)gx + 0x80);
+        GXWGFifo.u32 = v;
+        GXWGFifo.u8 = 0x10;
+        GXWGFifo.u32 = 0x1018;
+        GXWGFifo.u32 = v;
     } else {
-        *(u8 *)0xCC008000 = 8;
-        *(u8 *)0xCC008000 = 0x40;
-        v = *(u32 *)(g + 0x84);
-        *(u32 *)0xCC008000 = v;
-        *(u8 *)0xCC008000 = 0x10;
-        *(u32 *)0xCC008000 = 0x1019;
-        *(u32 *)0xCC008000 = v;
+        GXWGFifo.u8 = 8;
+        GXWGFifo.u8 = 0x40;
+        v = *(u32 *)((u8 *)gx + 0x84);
+        GXWGFifo.u32 = v;
+        GXWGFifo.u8 = 0x10;
+        GXWGFifo.u32 = 0x1019;
+        GXWGFifo.u32 = v;
     }
     *(u16 *)((u8 *)gx + 2) = 1;
 }
