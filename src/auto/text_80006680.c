@@ -3242,7 +3242,7 @@ void fn_8003B210(void *arg0) {
     fn_80008924(lbl_8017ED18, *(u16 *)(p + 0x36E), *(u16 *)(p + 0x370), *(u16 *)(p + 0x374), *(u16 *)(p + 0x376), *(u16 *)(p + 0x378), *(u16 *)(p + 0x37A));
 }
 
-void fn_8003B440(void *arg0, s16 arg1, s32 arg2) {
+void fn_8003B440(void *arg0, s32 arg1, s32 arg2) {
     char *p = arg0;
     *(u16 *)p = 0;
     if (arg1 == 0) {
