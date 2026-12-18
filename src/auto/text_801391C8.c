@@ -3321,10 +3321,11 @@ f32 fn_80155AD8(void) {
 void fn_80155D2C(O155 *o, E155 *e) {
     extern void fn_8014BC2C(void *);
     extern void *fn_80156030(int, u32, int);
-    extern char lbl_801FF258;
+    extern M2C_UNK lbl_801FF258;
     extern char lbl_801A6D68[];
     char *base = lbl_801A6D68;
     u16 *p;
+    s32 pad[2];
     if (e == NULL) {
         return;
     }
@@ -3922,6 +3923,14 @@ void fn_80162414(s32 arg0, void *arg1) {
 
 void fn_80162448(s32 arg0, void *arg1) {
     fn_80162170(3, arg0, M2C_FIELD(arg1, u8 *, 2), M2C_FIELD(arg1, u8 *, 4), arg1);
+}
+
+void fn_80162A64(N8016 *arg0, s32 arg1, N8016 *arg2) {
+    extern void fn_80162874(void *, s32);
+    arg0->x1C = arg1;
+    arg0->b3 = arg2->b3;
+    arg0->b5 = arg2->b5;
+    fn_80162874(arg0, (s32)arg2);
 }
 
 void fn_801630DC(u8 *arg0, u8 *arg1) {
