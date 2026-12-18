@@ -2920,9 +2920,18 @@ void fn_8015450C(void *arg0, s32 arg1) {
 }
 
 void *fn_80154524(void *arg0, u32 arg1, u32 arg2) {
+    if (arg0 == NULL) {
+        return NULL;
+    }
     while (arg0 != NULL) {
         u32 flags = M2C_FIELD(arg0, u32 *, 4);
-        if ((flags & 0x80000000) != 0 && (flags & 0x70000000) == arg1) {
+        s32 set;
+        if (flags & 0x80000000) {
+            set = 1;
+        } else {
+            set = 0;
+        }
+        if (set != 0 && (flags & 0x70000000) == arg1) {
             if (arg2 == 0 || arg2 == (flags & 0x0FFFFFFF)) {
                 return arg0;
             }
