@@ -394,9 +394,6 @@ void fn_80139864(void) {
 }
 
 extern char lbl_801A5580[];
-extern s32 fn_8013C4D4(void);
-extern s32 fn_8013C558(void);
-extern void *memcpy(void *, const void *, u32);
 u32 *fn_8013A12C(u32 *arg0, u32 arg1) {
     u32 *n;
     if (arg0 == NULL) {
@@ -2536,11 +2533,10 @@ void fn_80149CB0(char *arg0) {
 void fn_8014BE9C(Nd *o) {
     Nd *c;
     u32 f;
-    u32 t;
     while (o != NULL) {
         u32 m = 0x8FFFFFFF;
         for (c = o->child; c != NULL; c = c->next) {
-            t = c->flags;
+            u32 t = c->flags;
             m |= (t | (t << 10)) & 0x70000000;
         }
         f = o->flags;
@@ -3482,6 +3478,7 @@ void fn_80155C3C(void *arg0, void *arg1) {
     void *list;
     void **p;
     u32 *src;
+    s32 pad[2];
     memset(arg0, 0, 0x10);
     if (arg1 != NULL) {
         if (*(u32 *)arg1 != 0) {
