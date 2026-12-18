@@ -1974,10 +1974,9 @@ void *fn_800F7478(int heap, long size) {
 }
 
 void fn_800F7574(int heap, void *ptr) {
-    FHeap *hd = &lbl_801FF958[heap];
-    FreeCell *a;
     FreeCell *cell = (FreeCell *)((char *)ptr - 0x20);
-    a = hd->allocated;
+    FHeap *hd = &lbl_801FF958[heap];
+    FreeCell *a = hd->allocated;
     if (cell->next != 0) {
         cell->next->prev = cell->prev;
     }
@@ -4843,8 +4842,8 @@ void fn_801086E8(s32 arg0, u32 arg1) {
     extern u32 lbl_801FEF80;
     extern u32 lbl_801FFB24;
     extern u32 lbl_801FFB28;
-    u32 sp[4];
     u32 pad[1];
+    u32 sp[2];
     if ((arg1 & 0xF) == 0) {
         s32 c;
         fn_80108544(lbl_801FEF78);
@@ -5960,6 +5959,27 @@ void fn_801194D8(u32 unused, void *arg1) {
         OSSetCurrentContext(arg1);
     }
     fn_800FD3B8(&lbl_801FFC8C);
+}
+
+void fn_8011B930(void);
+void fn_8011C2CC(void);
+void fn_80119970(void);
+void fn_801187F8(void);
+void fn_80118D08(void);
+void fn_80119744(void);
+void fn_80119668(u32 arg0, u32 arg1, u16 arg2) {
+    u32 f = *(u32 *)((u8 *)gx + 0x4F4);
+    if (f != 0) {
+        if (f & 1) fn_8011B930();
+        if (*(u32 *)((u8 *)gx + 0x4F4) & 2) fn_8011C2CC();
+        if (*(u32 *)((u8 *)gx + 0x4F4) & 4) fn_80119970();
+        if (*(u32 *)((u8 *)gx + 0x4F4) & 8) fn_801187F8();
+        if (*(u32 *)((u8 *)gx + 0x4F4) & 0x10) fn_80118D08();
+        *(u32 *)((u8 *)gx + 0x4F4) = 0;
+    }
+    if (*(u32 *)gx == 0) fn_80119744();
+    GXWGFifo.u8 = arg1 | arg0;
+    GXWGFifo.u16 = arg2;
 }
 
 void fn_801197CC(u32 arg0, u32 arg1) {
