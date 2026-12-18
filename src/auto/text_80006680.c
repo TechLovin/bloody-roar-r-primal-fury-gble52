@@ -326,6 +326,12 @@ s32 fn_80013EFC(void *arg0) {
     return 0;
 }
 
+void fn_800142F4(s32 arg0) {
+    if (arg0 != 0) {
+        fn_800077F8(lbl_801A8760);
+    }
+}
+
 s32 fn_80014540(s32 *arg0) {
     s32 temp_r4;
 
@@ -883,6 +889,10 @@ u32 *fn_80075C84(void *arg0, u8 *arg1, u32 *arg2) {
         *(s32 *)(arg1 + 0x54) = r;
         break;
     }
+    return arg2;
+}
+
+s32 fn_8007BD84(s32 arg0, s32 arg1, s32 arg2) {
     return arg2;
 }
 
