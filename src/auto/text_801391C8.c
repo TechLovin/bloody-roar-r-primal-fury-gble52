@@ -6,6 +6,9 @@ extern int fn_80157A50(int *arg0, int *arg1);
 extern s32 fn_8013C4D4(void);
 extern s32 fn_8013C558(void);
 
+typedef struct { char pad[4]; char a[0xC]; s32 unk10; } Src80156308;
+typedef struct { char pad[0x1C]; u32 unk1C; } Dst80156308;
+
 typedef struct QNode {
     struct QNode *next;
     s32 unk4;
