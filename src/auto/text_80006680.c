@@ -183,7 +183,7 @@ void fn_8000A6B0(ObjA3 *o) {
 void fn_8000AB10(s32 a) {
     switch (a) {
     case 0:
-        fn_80008924(lbl_801FD890);
+        fn_80008924((char *)&lbl_801FD890);
         break;
     case 1:
         fn_80008924(lbl_801FD898);
