@@ -51,6 +51,10 @@ void fn_80012F88(void) {
 
 }
 
+s32 fn_80013258(void) {
+    return 0;
+}
+
 void fn_800160D0(void) {
 
 }
