@@ -757,9 +757,44 @@ void fn_80007E34(Pool *arg0, s32 arg1, s32 arg2) {
     *(void **)p = NULL;
 }
 
+#pragma dont_inline on
+s32 *fn_80007EFC(s32 arg0, void *arg1, s32 arg2) {
+    AllocNode *n = (AllocNode *)fn_80007870(lbl_801A8760, arg2 + 0x10);
+    AllocNode *head;
+    if (n == NULL) {
+        return NULL;
+    }
+    head = (AllocNode *)&lbl_801A8778 + arg0;
+    n->next = head->next;
+    n->prev = head;
+    n->next->prev = n;
+    head->next = n;
+    n->unk8 = (s32)arg1;
+    n->unkC = 0;
+    return (s32 *)(n + 1);
+}
+
+s32 *fn_80007F88(s32 arg0, void *arg1, s32 arg2) {
+    AllocNode *n = (AllocNode *)fn_80007870(lbl_801A8760, arg2 + 0x10);
+    AllocNode *tail;
+    if (n == NULL) {
+        return NULL;
+    }
+    tail = ((AllocNode *)&lbl_801A8778 + (arg0 + 1) % 30)->prev;
+    n->next = tail->next;
+    n->prev = tail;
+    n->next->prev = n;
+    tail->next = n;
+    n->unk8 = (s32)arg1;
+    n->unkC = 0;
+    return (s32 *)(n + 1);
+}
+#pragma dont_inline reset
+
 s32 *fn_80008064(s32 arg0, s32 arg1, AllocNode **arg2) {
     AllocNode *n;
     AllocNode *tail;
+    AllocNode *next;
     AllocNode *head = *arg2;
     if (head == NULL) {
         n = NULL;
@@ -771,9 +806,10 @@ s32 *fn_80008064(s32 arg0, s32 arg1, AllocNode **arg2) {
         return NULL;
     }
     tail = ((AllocNode *)&lbl_801A8778 + (arg0 + 1) % 30)->prev;
-    n->next = tail->next;
+    next = tail->next;
+    n->next = next;
     n->prev = tail;
-    n->next->prev = n;
+    next->prev = n;
     tail->next = n;
     n->unk8 = arg1;
     n->unkC = 0;
@@ -2547,6 +2583,24 @@ void fn_80013E24(f32 *arg0, f32 *arg1) {
         arg1[0] = arg0[1];
         arg1[1] = arg0[3];
     }
+}
+
+s32 fn_80013E48(void *arg0, f32 *arg1, f32 *arg2) {
+    f32 sp[2];
+    void *p;
+    sp[0] = lbl_80200298;
+    sp[1] = lbl_8020029C;
+    for (p = *(void **)((char *)arg0 + 0x30); p != NULL; p = *(void **)((char *)p + 8)) {
+        fn_80140008(p, 6, 0xFFFF, fn_80013E24, 2, sp);
+    }
+    if (sp[1] < lbl_80200298) {
+        *arg1 = lbl_80200298;
+        *arg2 = lbl_8020029C;
+        return -1;
+    }
+    *arg1 = sp[0];
+    *arg2 = sp[1];
+    return 0;
 }
 
 s32 fn_80013EFC(void *arg0) {
@@ -5173,11 +5227,18 @@ s32 fn_800B15EC(s32 arg0) {
 void fn_800B1640(s32 arg0, s32 *arg1, u32 arg2) {
     extern void fn_800EF078(s32, void *);
     extern char lbl_801FED08;
-    s32 *p = arg1;
-    u8 first = 0;
-    u8 bit = 1;
-    u8 i = 0;
-    s32 sh = 1;
+    s32 *p;
+    u8 first;
+    u8 bit;
+    u8 i;
+    s32 sh;
+    s32 k;
+    k = 0;
+    sh = 1;
+    p = arg1 + k;
+    first = 0;
+    bit = 1;
+    i = 0;
     while (i < 0x20) {
         if (arg2 & bit) {
             if (first) {
@@ -5194,6 +5255,7 @@ void fn_800B1640(s32 arg0, s32 *arg1, u32 arg2) {
 
 void fn_800B16DC(s32 *p, s32 arg1, s16 arg2, s16 arg3) {
     extern f32 lbl_802011B8;
+    f32 f = lbl_802011B8;
     *(s16 *)((char *)p + 8) = arg2;
     *(s16 *)((char *)p + 0xA) = arg3;
     p[3] = 0; p[4] = 0; p[5] = 0; p[6] = 0; p[8] = 0; p[7] = 0;
@@ -5201,10 +5263,10 @@ void fn_800B16DC(s32 *p, s32 arg1, s16 arg2, s16 arg3) {
     p[15] = 0; p[16] = 0; p[17] = 0; p[18] = 0; p[19] = 0; p[20] = 0;
     p[21] = 0; p[22] = 0; p[23] = 0; p[24] = 0; p[25] = 0; p[26] = 0;
     p[27] = 0; p[28] = 0;
-    ((f32 *)p)[29] = lbl_802011B8;
-    ((f32 *)p)[30] = lbl_802011B8;
-    ((f32 *)p)[31] = lbl_802011B8;
-    ((f32 *)p)[32] = lbl_802011B8;
+    ((f32 *)p)[29] = f;
+    ((f32 *)p)[30] = f;
+    ((f32 *)p)[31] = f;
+    ((f32 *)p)[32] = f;
     p[33] = 0; p[34] = 0; p[35] = 0; p[36] = 0;
     p[37] = 0; p[38] = 0; p[39] = 0; p[40] = 0;
     p[41] = arg1;
@@ -7013,6 +7075,22 @@ void fn_800EAA08(void) {
         *(u64 *)(r + 0x148) = *(u64 *)(r + 0x140);
         *(s64 *)(r + 0x140) = OSGetTime();
     }
+}
+
+s32 fn_800EACF0(void) {
+    extern u8 *lbl_801FF8B8;
+    u16 t;
+    if (lbl_801FF8B8 == NULL) {
+        return 5;
+    }
+    t = *(u16 *)(lbl_801FF8B8 + 0x164);
+    if (t & 0x10) {
+        return 2;
+    }
+    if (t & 0x22) {
+        return 1;
+    }
+    return 0;
 }
 
 void fn_800EAD30(void) {
