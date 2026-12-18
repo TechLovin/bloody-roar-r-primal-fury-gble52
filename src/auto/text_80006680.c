@@ -465,6 +465,38 @@ void fn_8000EBA0(void) {
     fn_800A7B30(0x80);
 }
 
+PEnt *fn_8000F0A8(const char *name) {
+    PEnt *e;
+    PFree *f;
+    lbl_801AA428.unk4++;
+    f = *(PFree **)lbl_801AA428.unk8;
+    if (f == NULL) {
+        e = NULL;
+    } else {
+        e = (PEnt *)((u32 *)f + 1);
+        *(PFree **)lbl_801AA428.unk8 = f->next;
+    }
+    if (e == NULL) {
+        *(u32 *)1 = 0;
+    }
+    ((PNode *)lbl_801AA428.unk10->unk4)->unk4 = &e->unk8;
+    e->unk8 = e;
+    e->unkC = lbl_801AA428.unk10;
+    e->unk10 = lbl_801AA428.unk10->unk4;
+    lbl_801AA428.unk10->unk4 = &e->unk8;
+    fn_8000F230(e->name, name);
+    e->unk0 = 0;
+    e->unk4 = 0;
+    e->unk24 = 0;
+    e->unk28 = 0;
+    e->unk2C = 0;
+    e->unk30 = 0;
+    e->unk34 = 0;
+    e->unk3C = 0;
+    e->unk38 = 0;
+    return e;
+}
+
 u32 *fn_8000F170(u32 arg0, u32 arg1, s32 arg2) {
     PNode *n;
     s32 i = 0;
@@ -524,12 +556,67 @@ void fn_8000FEA4(void) {
 
 }
 
-void fn_800115E8(EOwner *p) {
+void fn_80011238(EObj *o) {
+    ENode *n;
+    fn_8014C31C(o, 0x600000);
+    if (lbl_801FF4D4 == lbl_801FF4D0) {
+        lbl_801FF4D8 = o;
+    }
+    lbl_801FF4D0++;
+    if (!(o->f14 & 0x4020)) {
+        n = o->f18;
+        if (n != NULL) {
+            for (; n != NULL; n = n->next) {
+                if (lbl_801FF4E0 == lbl_801FF4DC) {
+                    lbl_801FF4E4 = n;
+                }
+                lbl_801FF4DC++;
+            }
+        }
+    }
+}
+
+void fn_800114F0(EOwner *p, s32 mode) {
+    u8 sp[0x40];
     s32 i;
     ESlot *s;
     EObj *o;
-    s32 off = 0;
+    s32 off;
+    fn_80102F84(sp);
+    off = 0;
     for (i = 0; i < p->count; i++) {
+        s = (ESlot *)((char *)p->slots + off);
+        o = s->obj;
+        if (o != NULL) {
+            switch (mode) {
+            case 0:
+                fn_8014C11C(o, 0x10000 - 0x8000);
+                s->link = o->f84;
+                o->f84 = s;
+                o->vt->f40 = (void *)fn_80010BAC;
+                break;
+            case 1:
+                fn_8014C31C(o, 0x10000 - 0x8000);
+                o->f84 = s->link;
+                break;
+            case 2:
+                s->flags |= 6;
+                break;
+            case 3:
+                s->flags &= ~6;
+                break;
+            }
+        }
+        off += 0xB4;
+    }
+}
+
+void fn_800115E8(EOwner *p) {
+    s32 off = 0;
+    s32 i = 0;
+    ESlot *s;
+    EObj *o;
+    for (; i < p->count; i++) {
         s = (ESlot *)((char *)p->slots + off);
         o = s->obj;
         if (o != NULL) {
@@ -552,8 +639,16 @@ void fn_800115E8(EOwner *p) {
 }
 
 void fn_800116E4(EObj *o) {
+    s32 r;
     if (o != NULL) {
-        if (eobj_check(o)) {
+        if (o == NULL) {
+            fn_801615F4(&lbl_801FD918, 0x232, &lbl_801FD920);
+        }
+        r = 0;
+        if (!(o->f14 & 0x800000) && (o->f14 & 0x40)) {
+            r = 1;
+        }
+        if (r != 0) {
             fn_8014D598(o);
         }
     }
