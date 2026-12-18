@@ -4633,6 +4633,20 @@ void fn_800A678C(u8 arg0, s32 arg1, u32 arg2, s32 arg3) {
     }
 }
 
+void fn_800A67E8(u32 arg0) {
+    extern SndObj *lbl_801FF710;
+    if (lbl_801FF710 != NULL) {
+        if (lbl_801FF710->flags & 0x30) {
+            lbl_801FF710->flags &= arg0;
+            if (!(lbl_801FF710->flags & 0x30)) {
+                fn_800A6868(lbl_801FF710->unk33);
+            }
+        } else {
+            lbl_801FF710->flags &= arg0;
+        }
+    }
+}
+
 void fn_800A684C(u32 arg0) {
     extern SndObj *lbl_801FF710;
     if (lbl_801FF710 != NULL) {
