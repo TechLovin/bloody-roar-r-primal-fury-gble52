@@ -3405,6 +3405,34 @@ s32 fn_8001066C(s32 *arg0, s32 arg1) {
     return count;
 }
 
+s32 *fn_80010700(s32 *arg0, s32 arg1) {
+    s32 *node = arg0;
+    s32 *p;
+    s32 i = 1;
+    if (arg1 == 0 && !(*arg0 & 0x20000)) {
+        return arg0;
+    }
+    p = (s32 *)arg0[6];
+    for (;;) {
+        node = (s32 *)p[0];
+        if ((u32)node == 1) {
+            return NULL;
+        }
+        if (arg1 < 0) {
+            if (!(*node & 0x20000)) {
+                return node;
+            }
+        } else if (i == arg1) {
+            if (!(*node & 0x20000)) {
+                return node;
+            }
+            return NULL;
+        }
+        p = (s32 *)p[2];
+        i++;
+    }
+}
+
 #pragma pop
 void fn_80011238(EObj *o) {
     ENode *n;
@@ -5826,6 +5854,10 @@ void fn_80041C20(char *arg0) {
 
 void fn_80041C5C(char *arg0) {
     fn_80008924(lbl_8017F398, *(s32 *)(arg0 + 0x7E8), *(s16 *)(arg0 + 0x7EC), *(s16 *)(arg0 + 0x7EE));
+}
+
+void fn_80041C98(char *arg0) {
+    fn_80008924(lbl_8017F3B0, *(s32 *)(arg0 + 0x7D8), *(s16 *)(arg0 + 0x7DC), *(s16 *)(arg0 + 0x7DE), *(s32 *)(arg0 + 0x2B0));
 }
 
 void fn_80042910(void) {
