@@ -4188,6 +4188,24 @@ s32 fn_801080B4(void) {
     return 0;
 }
 
+s32 fn_8010810C(void *arg0) {
+    s32 en;
+    void **prev;
+    void **next;
+
+    en = OSDisableInterrupts();
+    prev = ((void ***)arg0)[1];
+    next = ((void **)arg0)[0];
+    if (prev == NULL || next == NULL) {
+        OSRestoreInterrupts(en);
+        return 0;
+    }
+    *prev = next;
+    next[1] = prev;
+    OSRestoreInterrupts(en);
+    return 1;
+}
+
 u32 fn_80109E38(u32 arg0) {
     u32 old = lbl_801FFB3C;
     lbl_801FFB3C = arg0;
@@ -4731,11 +4749,10 @@ s32 fn_80113328(s32 arg0, s32 arg1) {
     Slot801D1120 *s = lbl_801D1120;
     s32 ret = 0;
     if (fn_80114A70(arg0, arg1, fn_801132A4) != 0) {
-        Slot801D1120 *p = s + arg0;
-        p->unk14 = 0;
+        s[arg0].unk14 = 0;
         ret = 1;
-        p->unk10 = 0;
-        p->unkC = 0;
+        s[arg0].unk10 = 0;
+        s[arg0].unkC = 0;
     }
     return ret;
 }
@@ -5619,12 +5636,16 @@ void fn_8011D64C(u8 arg0, u8 arg1) {
 
 void fn_8011D684(u8 arg0, u8 arg1) {
     u32 *p = (u32 *)((u8 *)gx + 0x7C);
-    *p = (*p & ~0x400000) | (arg1 << 22);
+    u32 v = *p;
+    v = (v & ~0x400000) | (arg1 << 22);
+    *p = v;
     GXWGFifo.u8 = 0x61;
     GXWGFifo.u32 = *(u32 *)((u8 *)gx + 0x7C);
     __GXFlushTextureState();
+    v = arg0;
+    v |= 0x68000000;
     GXWGFifo.u8 = 0x61;
-    GXWGFifo.u32 = arg0 | 0x68000000;
+    GXWGFifo.u32 = v;
     __GXFlushTextureState();
 }
 
@@ -5639,23 +5660,24 @@ void fn_8011D708(s32 arg0, s32 arg1) {
     extern void fn_801195DC();
     extern void GXSetCPUFifo();
     extern void *memcpy(void *, const void *, u32);
-    s32 r = ((s32 (*)(void *))fn_80118338)(lbl_801D38B8);
+    char *f = lbl_801D38B8;
+    s32 r = fn_80118338(f);
     if (*(u32 *)((u8 *)gx + 0x4F4) != 0) {
         fn_801195DC();
     }
     if (*(u8 *)((u8 *)gx + 0x4F1) != 0) {
-        memcpy(lbl_801D38B8 + 0x24, gx, 0x4F8);
+        memcpy(f + 0x24, gx, 0x4F8);
     }
-    *(s32 *)(lbl_801D38B8 + 0) = arg0;
-    *(s32 *)(lbl_801D38B8 + 4) = arg0 + (arg1 - 4);
-    *(s32 *)(lbl_801D38B8 + 8) = arg1;
-    *(s32 *)(lbl_801D38B8 + 0x1C) = 0;
-    *(s32 *)(lbl_801D38B8 + 0x14) = arg0;
-    *(s32 *)(lbl_801D38B8 + 0x18) = arg0;
+    *(s32 *)(f + 0) = arg0;
+    *(s32 *)(f + 4) = arg0 + (arg1 - 4);
+    *(s32 *)(f + 8) = arg1;
+    *(s32 *)(f + 0x1C) = 0;
+    *(s32 *)(f + 0x14) = arg0;
+    *(s32 *)(f + 0x18) = arg0;
     *(u8 *)((u8 *)gx + 0x4F0) = 1;
-    ((void (*)(s32, void *))fn_801180C8)(r, gx);
+    fn_801180C8(r, gx);
     lbl_801FFC98 = r;
-    GXSetCPUFifo(lbl_801D38B8);
+    GXSetCPUFifo(f);
 }
 
 s32 fn_8011D7D0(void) {
@@ -5668,6 +5690,7 @@ s32 fn_8011D7D0(void) {
     extern void GXSetCPUFifo();
     extern s32 OSDisableInterrupts();
     extern void *memcpy(void *, const void *, u32);
+    char *f = lbl_801D38B8;
     u32 pi;
     s32 en;
     s32 save;
@@ -5675,18 +5698,18 @@ s32 fn_8011D7D0(void) {
         fn_801195DC();
     }
     pi = (*(u32 *)((u8 *)__piReg + 0x14) >> 26) & 1;
-    fn_801180E8(lbl_801D38B8);
+    fn_801180E8(f);
     GXSetCPUFifo(lbl_801FFC98);
     if (*(u8 *)((u8 *)gx + 0x4F1) != 0) {
         en = OSDisableInterrupts();
         save = *(s32 *)((u8 *)gx + 8);
-        memcpy(gx, lbl_801D38B8 + 0x24, 0x4F8);
+        memcpy(gx, f + 0x24, 0x4F8);
         *(s32 *)((u8 *)gx + 8) = save;
         OSRestoreInterrupts(en);
     }
     *(u8 *)((u8 *)gx + 0x4F0) = 0;
     if (pi == 0) {
-        return *(s32 *)(lbl_801D38B8 + 0x1C);
+        return *(s32 *)(f + 0x1C);
     }
     return 0;
 }
