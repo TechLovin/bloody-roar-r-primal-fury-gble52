@@ -965,6 +965,16 @@ s32 fn_8014075C(void) {
     return lbl_801FFEE8;
 }
 
+extern s32 fn_80141D80();
+extern s32 lbl_801F99D0[];
+s32 fn_80140764(void) {
+    s32 i = fn_80141D80();
+    if (i >= 0 && i < 9) {
+        return lbl_801F99D0[i];
+    }
+    return 0;
+}
+
 void fn_8014179C(void *arg0) {
     LNode14179C *p;
     for (p = arg0; p != 0; p = p->next) {
