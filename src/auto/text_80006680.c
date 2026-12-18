@@ -93,3 +93,7 @@ void fn_800B1104(void) {
 
 }
 
+void fn_800BBB48(void) {
+
+}
+
