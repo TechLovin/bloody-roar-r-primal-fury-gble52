@@ -2046,6 +2046,26 @@ void fn_800F7600(FHeap *arg0, u32 arg1, s32 arg2) {
     lbl_801FF960 = (end + 0x1F) & ~0x1F;
 }
 
+s32 fn_800F7670(u32 arg0, u32 arg1) {
+    extern s32 lbl_801FF95C;
+    s32 i;
+    FHeap *hd = lbl_801FF958;
+    FreeCell *cell = (FreeCell *)((arg0 + 0x1F) & ~0x1F);
+    arg1 &= ~0x1F;
+    for (i = 0; i < lbl_801FF95C; i++, hd++) {
+        if (hd->size < 0) {
+            hd->size = arg1 - (u32)cell;
+            cell->prev = 0;
+            cell->next = 0;
+            cell->size = hd->size;
+            hd->free = cell;
+            hd->allocated = 0;
+            return i;
+        }
+    }
+    return -1;
+}
+
 s32 OSGetArenaHi(void) {
     extern s32 __OSArenaHi_801FF968;
     return __OSArenaHi_801FF968;
@@ -3588,6 +3608,15 @@ s32 __DBIsExceptionMarked(u8 arg0) {
 void DBPrintf(const char *fmt, ...) {
 }
 
+f32 fn_800F0344(f32);
+f32 fn_800F04D8(f32);
+void fn_80103268(s32, s32, f32, f32);
+void fn_801031F8(s32 arg0, s32 arg1, f32 farg0) {
+    f32 a = fn_800F04D8(farg0);
+    f32 b = fn_800F0344(farg0);
+    fn_80103268(arg0, arg1, a, b);
+}
+
 void fn_80103414(f32 m[3][4], f32 x, f32 y, f32 z) {
     m[0][0] = 1.0f;
     m[0][1] = 0.0f;
@@ -4487,10 +4516,10 @@ s32 fn_801072AC(void *p, s32 arg1, s32 arg2, s32 arg3, void *arg4, s32 arg5) {
     extern s32 lbl_801FEF60;
     extern void *lbl_801FFAC8;
     extern s32 lbl_801FFAD4;
-    s32 pad[2];
-    s32 en;
-    s32 r;
     Req72AC *a = (Req72AC *)p;
+    s32 pad[2];
+    s32 r;
+    s32 en;
     a->state = 1;
     a->f18 = arg1;
     a->f14 = arg2;
@@ -4970,10 +4999,10 @@ void fn_8010886C(s32 arg0, u32 arg1) {
     extern u32 lbl_801FFB24;
     extern u32 lbl_801FFB28;
     extern u32 lbl_801FFB30;
+    u32 pad[2];
     u32 sp[3];
-    s32 c;
     if ((arg1 & 0xF) == 0) {
-        c = lbl_801FEF78;
+        s32 c = lbl_801FEF78;
         lbl_801FFB24 |= 0x80000000U >> c;
         fn_80100B00(c, sp);
         fn_80100894(c, lbl_801FEF80 | 0x400000);
@@ -5733,6 +5762,43 @@ s32 fn_80116078(void) {
     return (lbl_801FEFB1 << 0xD) - 0x18;
 }
 
+s32 fn_8011609C(s32 arg0, u32 arg1, u32 arg2) {
+    extern u8 lbl_801FFC34;
+    extern s32 lbl_801FFC24;
+    extern u8 lbl_801FEFB1;
+    extern s32 lbl_801FFC38;
+    extern s32 lbl_801FFC3C;
+    extern s32 lbl_801FFC40;
+    extern s32 fn_80116640();
+    if (arg0 == 0) {
+        lbl_801FFC34 = 0xB0;
+    } else if (arg0 == -1) {
+        lbl_801FFC34 = 0xB0;
+    } else if (arg1 == 0) {
+        lbl_801FFC34 = 0xB0;
+    } else if (arg2 != 0) {
+        u32 lim;
+        if (lbl_801FFC24 == 0) {
+            lim = 0;
+        } else {
+            lim = (lbl_801FEFB1 << 13) - 0x18;
+        }
+        if (arg2 > lim) {
+            lbl_801FFC34 = 0xA0;
+        } else if (lbl_801FFC3C != 0) {
+            lbl_801FFC34 = 0xA1;
+        } else {
+            lbl_801FFC40 = arg1;
+            lbl_801FFC3C = 1;
+            lbl_801FFC38 = 0;
+            if (fn_80116640(arg0, arg1, arg2, 1) >= 0) {
+                return 1;
+            }
+        }
+    }
+    return 0;
+}
+
 s32 fn_80116178(s32 *arg0) {
     s32 fn_8011670C(s32, s32);
     s32 fn_80116970(s32, s32);
@@ -5752,6 +5818,33 @@ s32 fn_80116178(s32 *arg0) {
         return 1;
     }
     return 0;
+}
+
+char *fn_80116200(s32 arg0, s32 arg1, s32 arg2) {
+    extern char lbl_801D1340[];
+    extern s32 lbl_801FFC48;
+    u32 *p;
+    u32 v;
+    u16 h;
+    u16 lo;
+    lbl_801FFC48 += 1;
+    p = (u32 *)(lbl_801D1340 + 8);
+    *(s32 *)(lbl_801D1340 + 8) = arg0;
+    *(s32 *)(lbl_801D1340 + 0xC) = lbl_801FFC48;
+    *(s32 *)(lbl_801D1340 + 0) = arg1 + 0x10;
+    *(s16 *)(lbl_801D1340 + 4) = 0;
+    *(s16 *)(lbl_801D1340 + 6) = 0x120;
+    if (arg2 != 0) {
+        v = p[0];
+        p[0] = (((((v & 0xFFFF) << 8) & 0xFF00) | ((v & 0xFFFF) >> 8)) << 16) | ((((v >> 16) & 0xFF) << 8) | ((v >> 24) & 0xFF));
+        v = p[1];
+        p[1] = (((((v & 0xFFFF) << 8) & 0xFF00) | ((v & 0xFFFF) >> 8)) << 16) | ((((v >> 16) & 0xFF) << 8) | ((v >> 24) & 0xFF));
+        v = *(u32 *)lbl_801D1340;
+        *(u32 *)lbl_801D1340 = (((((v & 0xFFFF) << 8) & 0xFF00) | ((v & 0xFFFF) >> 8)) << 16) | ((((v >> 16) & 0xFF) << 8) | ((v >> 24) & 0xFF));
+        h = *(u16 *)(lbl_801D1340 + 6);
+        *(u16 *)(lbl_801D1340 + 6) = (h >> 8) | (h << 8);
+    }
+    return (char *)(p + 2);
 }
 
 void fn_80116570(void) {
@@ -5839,13 +5932,13 @@ s32 fn_80116BAC(u32 arg0) {
 
 void fn_80117DC4(s32 *arg0, s32 arg1, s32 arg2);
 void fn_80117E34(void *arg0, s32 arg1, s32 arg2);
-void GXInitFifoBase(s32 *arg0, u8 *arg1, u32 arg2) {
-    arg0[0] = (s32)arg1;
-    arg0[1] = (s32)(arg1 + arg2 - 4);
-    arg0[2] = arg2;
-    arg0[7] = 0;
-    fn_80117E34(arg0, arg2 - 0x4000, arg2 / 2 & 0x7FFFFFE0);
-    fn_80117DC4(arg0, (s32)arg1, (s32)arg1);
+void GXInitFifoBase(GXFifoObjTmp *fifo, void *base, u32 size) {
+    fifo->base = base;
+    fifo->end = (u8 *)base + size - 4;
+    fifo->size = size;
+    fifo->dist = 0;
+    fn_80117E34(fifo, size - 0x4000, (size >> 1) & 0x7FFFFFE0);
+    fn_80117DC4((s32 *)fifo, (s32)base, (s32)base);
 }
 
 #pragma peephole off
@@ -5944,7 +6037,6 @@ void fn_80118960(void) {
 
 void fn_80118DA4(s32 arg0, u32 arg1, u8 arg2) {
     s32 r;
-    s32 i;
     if (arg0 == 0x19) {
         arg0 = 0xA;
     }
@@ -5953,21 +6045,17 @@ void fn_80118DA4(s32 arg0, u32 arg1, u8 arg2) {
     GXWGFifo.u8 = 8;
     GXWGFifo.u8 = r | 0xA0;
     GXWGFifo.u32 = arg1;
-    i = r - 0xC;
-    if (i >= 0 && i < 4) {
-        GXTmp80118DA4 *g = gx;
-        u32 *p = &g->a[i];
-        *p = arg1;
+    if (r - 0xC >= 0 && r - 0xC < 4) {
+        u8 *g = (u8 *)gx + (r - 0xC) * 4;
+        *(u32 *)(g + 0x88) = arg1;
     }
     arg1 = arg2;
     GXWGFifo.u8 = 8;
     GXWGFifo.u8 = r | 0xB0;
     GXWGFifo.u32 = arg1;
-    i = r - 0xC;
-    if (i >= 0 && i < 4) {
-        GXTmp80118DA4 *g = gx;
-        u32 *p = &g->b[i];
-        *p = arg1;
+    if (r - 0xC >= 0 && r - 0xC < 4) {
+        u8 *g = (u8 *)gx + (r - 0xC) * 4;
+        *(u32 *)(g + 0x98) = arg1;
     }
 }
 
