@@ -95,6 +95,8 @@ extern void fn_80109DD8(void);
 s32 fn_801003A8(void *);
 s32 fn_80100474(void *);
 extern u32 lbl_801D0AA0[4];
+extern void *__peReg;
+extern void *gx;
 s32 fn_8010060C();
 s32 fn_80100818(s32);
 typedef struct Node { struct Node *next; int unk4; int unk8; } Node;
@@ -1777,6 +1779,16 @@ void __OSModuleInit(void) {
     *(void**)0x800030D0 = 0;
 }
 
+void OSInitThreadQueue(void *arg0);
+void fn_800FA72C(s32 *arg0, s32 arg1, s32 arg2) {
+    OSInitThreadQueue(arg0);
+    OSInitThreadQueue(arg0 + 2);
+    arg0[4] = arg1;
+    arg0[5] = arg2;
+    arg0[6] = 0;
+    arg0[7] = 0;
+}
+
 #pragma peephole reset
 s32 fn_800FA930(void) {
     return *(s32 *)0x80000028;
@@ -2875,8 +2887,9 @@ s32 fn_8010B7C0(void) {
 }
 
 s32 fn_8010B7D0(void) {
-    u32 hi = *(u16 *)0xCC005004;
-    u32 lo = *(u16 *)0xCC005006;
+    volatile u16 *r = (volatile u16 *)0xCC005000;
+    u32 hi = r[2];
+    u32 lo = r[3];
     return (hi << 16) | lo;
 }
 
@@ -2918,20 +2931,20 @@ void fn_8010B7FC(void) {
     }
 }
 
-void *fn_8010B8B4(void *arg0) {
-    extern u32 lbl_801FFBE8;
+s32 *fn_8010B8B4(s32 *arg0) {
+    extern s32 *lbl_801FFBE8;
     s32 OSDisableInterrupts(void);
     void OSRestoreInterrupts(s32);
-    void fn_8010BF38(void *);
-    void fn_8010C0C4(void *);
+    void fn_8010BF38(s32 *);
+    void fn_8010C0C4(s32 *);
     s32 en;
 
     en = OSDisableInterrupts();
     fn_8010C0C4(arg0);
-    M2C_FIELD(arg0, s32 *, 0) = 0;
-    M2C_FIELD(arg0, s32 *, 8) = 1;
+    arg0[0] = 0;
+    arg0[2] = 1;
     OSRestoreInterrupts(en);
-    if ((u32) arg0 == lbl_801FFBE8) {
+    if (arg0 == lbl_801FFBE8) {
         fn_8010BF38(arg0);
     }
     return arg0;
