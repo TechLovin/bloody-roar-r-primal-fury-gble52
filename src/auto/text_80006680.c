@@ -6269,6 +6269,16 @@ void fn_80048BA8(void *arg0) {
     }
 }
 
+s32 fn_8004C2D8(void) {
+    extern void *fn_80007870(void *, s32);
+    extern void fn_8004C328(void);
+    char *p = fn_80007870(lbl_801A8760, 0x2C);
+    *(void **)((char *)lbl_801AA1F8 + 8) = fn_8004C328;
+    *(void **)((char *)lbl_801AA1F8 + 0xC) = p;
+    *(s32 *)(p + 0x1C) = 0;
+    return 0;
+}
+
 s32 fn_8004C984(void) {
     extern void *fn_80007870(void *, s32);
     extern void fn_8004CA04(void);
