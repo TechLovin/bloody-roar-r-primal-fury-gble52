@@ -1733,6 +1733,18 @@ void fn_8014734C(u8 *arg0) {
     }
 }
 
+void fn_801473E8(s32 *p) {
+    extern void fn_80118DA4(s32, s32, u8);
+    extern s32 lbl_801FFF1C;
+    while (p[0] != 0xFF) {
+        if (p[1] != 1 && p[0] != 0x19 && (p[0] >= 0x19 || p[0] >= 0xB || p[0] < 9)) {
+            fn_80118DA4(p[0], p[5], (u8)*(u16 *)((u8 *)p + 0x12));
+        }
+        p += 6;
+    }
+    lbl_801FFF1C = 0;
+}
+
 void fn_8014979C(void *arg0) {
     M2C_UNK fn_801490B0();
     M2C_UNK fn_801491E0();
