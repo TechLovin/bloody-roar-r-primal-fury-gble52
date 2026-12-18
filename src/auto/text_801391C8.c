@@ -319,3 +319,8 @@ void fn_8016FE24(void) {
     lbl_802000D0 = -1;
 }
 
+void fn_80177440(void) {
+    M2C_UNK fn_801710F0();
+    fn_801710F0();
+}
+
