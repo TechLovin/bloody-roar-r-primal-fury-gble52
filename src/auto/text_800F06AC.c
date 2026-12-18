@@ -2724,11 +2724,12 @@ void fn_800FADF8(void* qv) {
 
 s32 fn_800FAE68(void *arg0) {
     Q_800FAE68 *q = arg0;
+    T_800FAE68 *h = q->head;
     T_800FAE68 *t;
     s32 prev = 0;
-    if (q->head != 0 && q->head->unk2E4 != 0) return 0;
+    if (h != 0 && h->unk2E4 != 0) return 0;
     if (q->tail != 0 && q->tail->unk2E0 != 0) return 0;
-    for (t = q->head; t != 0; t = t->unk2E0) {
+    for (t = h; t != 0; t = t->unk2E0) {
         if (t->unk2E0 != 0 && t != t->unk2E0->unk2E4) return 0;
         if (t->unk2E4 != 0 && t != t->unk2E4->unk2E0) return 0;
         if (t->unk2C8 != 4) return 0;
@@ -6206,41 +6207,39 @@ void fn_8010B8B4(s32 *arg0) {
 void fn_8010B924(const char *fmt, ...) {
 }
 
-void fn_8010C0C4(void *arg0) {
-    extern void *lbl_801FFBE4;
-    extern void *lbl_801FFBE8;
-    extern void *lbl_801FFBEC;
-    void *temp_r4;
-    void *var_r5;
+void fn_8010C0C4(SortNode *arg0) {
+    extern SortNode *lbl_801FFBE4;
+    extern SortNode *lbl_801FFBE8;
+    extern SortNode *lbl_801FFBEC;
+    SortNode *n;
+    SortNode *p;
 
     if (lbl_801FFBE8 == NULL) {
         lbl_801FFBEC = arg0;
         lbl_801FFBE4 = arg0;
         lbl_801FFBE8 = arg0;
-        M2C_FIELD(arg0, void **, 0x3C) = NULL;
-        M2C_FIELD(arg0, void **, 0x38) = NULL;
+        arg0->prev = NULL;
+        arg0->next = NULL;
         return;
     }
-    var_r5 = lbl_801FFBE8;
-    while (var_r5 != NULL) {
-        if ((u32) M2C_FIELD(arg0, u32 *, 4) < (u32) M2C_FIELD(var_r5, u32 *, 4)) {
-            M2C_FIELD(arg0, void **, 0x3C) = M2C_FIELD(var_r5, void **, 0x3C);
-            M2C_FIELD(var_r5, void **, 0x3C) = arg0;
-            M2C_FIELD(arg0, void **, 0x38) = var_r5;
-            temp_r4 = M2C_FIELD(arg0, void **, 0x3C);
-            if (temp_r4 == NULL) {
+    for (n = lbl_801FFBE8; n != NULL; n = n->next) {
+        if (arg0->key < n->key) {
+            arg0->prev = n->prev;
+            n->prev = arg0;
+            arg0->next = n;
+            p = arg0->prev;
+            if (p == NULL) {
                 lbl_801FFBE8 = arg0;
             } else {
-                M2C_FIELD(temp_r4, void **, 0x38) = arg0;
+                p->next = arg0;
             }
             break;
         }
-        var_r5 = M2C_FIELD(var_r5, void **, 0x38);
     }
-    if (var_r5 == NULL) {
-        M2C_FIELD(lbl_801FFBE4, void **, 0x38) = arg0;
-        M2C_FIELD(arg0, void **, 0x38) = NULL;
-        M2C_FIELD(arg0, void **, 0x3C) = lbl_801FFBE4;
+    if (n == NULL) {
+        lbl_801FFBE4->next = arg0;
+        arg0->next = NULL;
+        arg0->prev = lbl_801FFBE4;
         lbl_801FFBE4 = arg0;
     }
 }
@@ -6744,8 +6743,8 @@ void fn_8010EAF8(s32 arg0, s32 arg1) {
 
 extern s32 fn_8010ED74(s32, char *, s32);
 s32 fn_8010ECD8(s32 arg0, u16 arg1, void (*arg2)(s32, s32)) {
-    u8 *p = (u8 *)lbl_801D0ED8 + arg0 * 0x110;
     u8 *q;
+    u8 *p = (u8 *)lbl_801D0ED8 + arg0 * 0x110;
     u16 *e;
 
     if (*(s32 *)p == 0) {
