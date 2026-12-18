@@ -13,6 +13,15 @@ typedef struct TRKEvQ {
 typedef struct { s32 a, b, c, d; } TRKExcStatus_t;
 extern TRKExcStatus_t gTRKExceptionStatus_8019E69C;
 extern u32 gTRKCPUState[];
+typedef struct TRKDbgState {
+    s32 active;
+    u8 mode;
+    s32 count;
+    u32 lo;
+    u32 hi;
+} TRKDbgState;
+extern TRKDbgState lbl_8019E6AC;
+void fn_800F4C8C(s32);
 
 typedef struct Buf { u8 pad0[8]; s32 cnt; u32 pos; u8 data[0x880]; } Buf;
 typedef struct SIPacketX {
