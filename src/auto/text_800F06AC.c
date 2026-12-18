@@ -164,7 +164,25 @@ typedef struct TH_800FD4BC TH_800FD4BC;
 typedef struct TQ_800FD4BC { TH_800FD4BC *head; TH_800FD4BC *tail; } TQ_800FD4BC;
 struct TH_800FD4BC { char pad[0x2E0]; TH_800FD4BC *next; TH_800FD4BC *prev; };
 
-extern s32 fn_800FAE68(N800FAF *);
+typedef struct T_800FAE68 T_800FAE68;
+struct T_800FAE68 {
+    char pad0[0x2C8];
+    u16 unk2C8;
+    char pad2CA[6];
+    s32 unk2D0;
+    char pad2D4[0xC];
+    T_800FAE68 *unk2E0;
+    T_800FAE68 *unk2E4;
+};
+typedef struct Q_800FAE68 {
+    T_800FAE68 *head;
+    T_800FAE68 *tail;
+    s32 unk8;
+    s32 unkC;
+} Q_800FAE68;
+
+extern s32 fn_800FAE68(void *);
+extern s32 fn_8010CB54(s32, s32, s32);
 
 typedef struct TN_800FC894 { char pad[0x2cc]; s32 a; s32 b; } TN_800FC894;
 typedef struct TT_800FC698 TT_800FC698;
