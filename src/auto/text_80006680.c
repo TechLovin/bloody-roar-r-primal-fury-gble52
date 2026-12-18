@@ -204,6 +204,14 @@ s32 fn_80069380(void) {
     return 0;
 }
 
+s32 fn_8006BE44(void *arg0) {
+    M2C_FIELD(arg0, s32 *, 0x7C) = 0;
+    M2C_FIELD(arg0, s32 *, 0x80) = 0;
+    M2C_FIELD(arg0, s32 *, 0x84) = 0;
+    M2C_FIELD(arg0, s32 *, 0x88) = 0;
+    return 0;
+}
+
 s32 fn_8006BEAC(void) {
     return 0;
 }
