@@ -2093,6 +2093,24 @@ s32 fn_8000D294(void) {
     return ret;
 }
 
+int fn_8000D724() {
+    extern char lbl_801AA400[];
+    PNode *n;
+    s32 i = 0;
+    if (*(u32 *)(lbl_801AA400 + 4) == 0) {
+        return 0;
+    }
+    n = *(PNode **)(lbl_801AA400 + 0x10);
+    while ((u32)n->item != 1) {
+        u32 f = *n->item;
+        n = n->next;
+        if (!(f & 0x100)) {
+            i++;
+        }
+    }
+    return i;
+}
+
 s32 fn_8000D770(s32 arg0, s32 arg1, s32 arg2, s32 arg3) {
     M2C_UNK fn_8000DB64();
     void *fn_8000DC64(s32);
@@ -2960,7 +2978,6 @@ void fn_80013048(void) {
 
 void fn_800130F8(void *arg0, s32 idx, s32 mode) {
     s16 *cnt = *(s16 **)((char *)arg0 + 0x24);
-    Ent12 *tbl;
     if (cnt == NULL) {
         idx = -1;
     } else if (*cnt <= 0) {
@@ -2968,9 +2985,8 @@ void fn_800130F8(void *arg0, s32 idx, s32 mode) {
     } else if (idx >= *cnt) {
         idx = -1;
     }
-    tbl = *(Ent12 **)((char *)arg0 + 0x38);
+    lbl_801FF4E8 = (*(Ent12 **)((char *)arg0 + 0x38))[idx].obj;
     lbl_801FF4EC = mode;
-    lbl_801FF4E8 = tbl[idx].obj;
     fn_80149E88(*(void **)((char *)arg0 + 0x30), fn_80013048, 0);
 }
 
