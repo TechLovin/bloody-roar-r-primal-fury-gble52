@@ -261,6 +261,11 @@ void fn_801139C0(s32 arg0) {
     lbl_801FEFA8 = arg0;
 }
 
+void fn_80113FA0(void) {
+    M2C_UNK fn_80113D18();
+    fn_80113D18();
+}
+
 void fn_80113FC0(void) {
     extern u16 lbl_801FFC18;
     lbl_801FFC18 &= 0xFFFF0FFF;
