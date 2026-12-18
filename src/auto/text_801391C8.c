@@ -560,6 +560,11 @@ s32 fn_8014F5EC(void) {
     return lbl_801FF1A0;
 }
 
+void *fn_8014F5F4(void) {
+    extern char lbl_801F9A74[];
+    return lbl_801F9A74;
+}
+
 s32 fn_8014F600(void) {
     extern s32 lbl_801FFF68;
     return lbl_801FFF68;
