@@ -7792,8 +7792,7 @@ void fn_8008E5B0(void) {
     lbl_801FF638 = 0;
 }
 
-int fn_8008E740(int a) {
-    s16 v = a;
+int fn_8008E740(int v) {
     u8 t;
     if (v < 0) {
         v = lbl_801AA12C[6];
@@ -7804,8 +7803,7 @@ int fn_8008E740(int a) {
 
 extern void fn_80091570(u8, u8);
 extern void fn_80161BF8(u8, s32);
-int fn_8008E7AC(int a) {
-    s16 v = a;
+int fn_8008E7AC(int v) {
     if (v < 0) {
         v = lbl_801AA12C[5];
     }
@@ -11528,6 +11526,18 @@ s32 fn_800C52C8(void *arg0, s32 arg1) {
     return M2C_FIELD(arg0, s32 *, 8) + (arg1 * 8);
 }
 
+extern f32 lbl_80201300;
+void fn_800C5380(f32 *out, f32 x, f32 y) {
+    s32 xi = (s32)(lbl_80201300 * x);
+    s32 yi = (s32)(lbl_80201300 * y);
+    s32 a = (xi + 2) >> 2;
+    s32 b = (yi + 2) >> 2;
+    f32 s = lbl_801FF46C[a & 0x3FFF];
+    out[0] = -s * lbl_801FF46C[(b + 0x1000) & 0x3FFF];
+    out[1] = lbl_801FF46C[(a + 0x1000) & 0x3FFF];
+    out[2] = s * lbl_801FF46C[b & 0x3FFF];
+}
+
 void fn_800C540C(f32 *out, s32 x, s32 y) {
     s32 a = (x + 2) >> 2;
     s32 b = (y + 2) >> 2;
@@ -12229,6 +12239,65 @@ s32 *fn_800D8C58(s32 a, u8 *arg1, s32 *arg2) {
         fn_80008544(0x10, 0x800, 1);
     }
     return arg2 + 2;
+}
+
+char *fn_800DB5F0(s32 a0, s32 a1, char *arg2) {
+    extern void fn_80008544(s32, s32, s32);
+    char *p = (char *)lbl_801A8D78;
+    char *t = *(char **)(*(char **)(*(char **)(p + 0x870) + 0x38) + *(s32 *)arg2 * 0xB4 + 0xA8) + 0x44;
+    *(char **)(p + 0x864) = t;
+    *(s32 *)(p + 0x60) = *(s32 *)(arg2 + 0);
+    *(s32 *)(p + 0x64) = *(s32 *)(arg2 + 4);
+    *(s32 *)(p + 0x68) = *(s32 *)(arg2 + 8);
+    *(f32 *)(p + 0x464) = *(f32 *)(arg2 + 4);
+    *(f32 *)(p + 0x468) = *(f32 *)(arg2 + 8);
+    *(f32 *)(p + 0xF60) = *(f32 *)(t + 0xC);
+    *(f32 *)(p + 0xF64) = *(f32 *)(t + 0x1C);
+    *(f32 *)(p + 0xF68) = *(f32 *)(t + 0x2C);
+    if (*(char **)(p + 0x868) == 0) {
+        *(s32 *)(p + 0x54) = 0;
+    } else {
+        *(s32 *)(p + 0x54) = *(s32 *)(*(char **)(p + 0x868) + 0x14) + 1;
+    }
+    *(u32 *)((char *)lbl_801A8D78 + 0x58) = *(u32 *)(arg2 - 4) >> 16;
+    *(s32 *)((char *)lbl_801A8D78 + 0x860) = *(s32 *)(p + 0x86C);
+    fn_80008544(0x10, 0x800, 1);
+    return arg2 + 0xC;
+}
+
+char *fn_800DB6D4(s32 a0, s32 a1, char *arg2) {
+    extern void fn_80008544(s32, s32, s32);
+    extern char *fn_800C5B7C(void *, void *, s32);
+    char *p;
+    char *r29;
+    s32 r28;
+    char *r30;
+    char *t;
+    p = (char *)lbl_801A8D78;
+    r29 = *(char **)(p + 0x86C);
+    r28 = *(s32 *)(p + 0x870);
+    r30 = *(char **)(p + 0x868);
+    t = fn_800C5B7C(*(void **)(r29 + 0x10C), *(void **)(r29 + 0x108), r28);
+    *(char **)(p + 0x864) = t;
+    *(s32 *)(p + 0x60) = r28;
+    *(s32 *)(p + 0x64) = *(s32 *)(arg2 + 0);
+    *(s32 *)(p + 0x68) = *(s32 *)(arg2 + 4);
+    *(s32 *)(p + 0x6C) = *(s32 *)(arg2 + 8);
+    *(f32 *)(p + 0x464) = *(f32 *)(arg2 + 0);
+    *(f32 *)(p + 0x468) = *(f32 *)(arg2 + 4);
+    *(f32 *)(p + 0x46C) = *(f32 *)(arg2 + 8);
+    *(f32 *)(p + 0xF60) = *(f32 *)(t + 0xC);
+    *(f32 *)(p + 0xF64) = *(f32 *)(t + 0x1C);
+    *(f32 *)(p + 0xF68) = *(f32 *)(t + 0x2C);
+    if (r30 == 0) {
+        *(s32 *)(p + 0x54) = 0;
+    } else {
+        *(s32 *)(p + 0x54) = *(s32 *)(r30 + 0x14) + 1;
+    }
+    *(u32 *)((char *)lbl_801A8D78 + 0x58) = *(u32 *)(arg2 - 4) >> 16;
+    *(char **)((char *)lbl_801A8D78 + 0x860) = r29;
+    fn_80008544(0x10, 0x800, 1);
+    return arg2 + 0xC;
 }
 
 void fn_800DD494(char *arg0) {
