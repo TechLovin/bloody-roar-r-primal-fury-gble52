@@ -4003,9 +4003,9 @@ void fn_800A6050(s32 arg0) {
 }
 
 void fn_800A6064(u8 arg0, u8 arg1, u8 arg2) {
-    extern void *lbl_801FF704;
+    extern UnkObj800A6 *lbl_801FF704;
     if (lbl_801FF704 != NULL) {
-        *(u32 *)((u8 *)lbl_801FF704 + 0x14) = (arg0 << 24) | (arg1 << 16) | (arg2 << 8) | (*(u32 *)((u8 *)lbl_801FF704 + 0x14) & 0xFF);
+        lbl_801FF704->color = (arg0 << 24) | (arg1 << 16) | (arg2 << 8) | (lbl_801FF704->color & 0xFF);
     }
 }
 
@@ -4285,6 +4285,14 @@ void fn_800B1C2C(s32 arg0) {
     u8 *p = lbl_801FF76C;
     if (p != NULL) {
         *(u16 *)(p + 6) |= arg0;
+    }
+}
+
+void fn_800B1C48(s32 arg0) {
+    extern u8 *lbl_801FF76C;
+    u8 *p = lbl_801FF76C;
+    if (p != NULL) {
+        *(u16 *)(p + 6) &= arg0;
     }
 }
 
