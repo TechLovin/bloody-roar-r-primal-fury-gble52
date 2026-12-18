@@ -30,32 +30,36 @@ void fn_8011ED8C(N *n) {
 
 u32 fn_8011EDEC(s32 arg0) {
     u32 id;
-    N *a;
+    u32 cur;
     N *b;
+    N *a;
+    N *p;
     do {
-        id = lbl_801FFCB0;
         a = lbl_801FFCBC;
-        lbl_801FFCB0 = id + 1;
+        b = lbl_801FFCB8;
+        cur = lbl_801FFCB0;
+        p = a;
+        lbl_801FFCB0 = cur + 1;
+        id = cur;
         lbl_801FFCB0 &= 0x7FFFFFFF;
-        for (; a != 0; a = a->next) {
-            if (a->id == id) { id = -1; break; }
+        for (; p != 0; p = p->next) {
+            if (p->id == id) { id = -1; break; }
         }
-        for (b = lbl_801FFCB8; b != 0; b = b->next) {
-            if (b->id == id) { id = -1; break; }
+        for (p = b; p != 0; p = p->next) {
+            if (p->id == id) { id = -1; break; }
         }
     } while (id == -1);
     *(u32 *)(lbl_801D51D8 + arg0 * 0x1868 + 0xC) = id;
     return id;
 }
 
-s32 fn_8011EE88(s32 arg0) {
+s32 fn_8011EE88(u32 arg0) {
     N *p;
-    u32 k = arg0 & 0x7FFFFFFF;
     for (p = lbl_801FFCBC; p != 0; p = p->next) {
-        if (p->id == k) return *((u8 *)p + 9) | (arg0 & 0x80000000);
+        if (p->id == (arg0 & 0x7FFFFFFF)) return *((u8 *)p + 9) | (arg0 & 0x80000000);
     }
     for (p = lbl_801FFCB8; p != 0; p = p->next) {
-        if (p->id == k) return *((u8 *)p + 9) | (arg0 & 0x80000000);
+        if (p->id == (arg0 & 0x7FFFFFFF)) return *((u8 *)p + 9) | (arg0 & 0x80000000);
     }
     return -1;
 }
