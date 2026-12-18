@@ -301,10 +301,6 @@ void fn_800ED4AC(char *s, const char *fmt, ...) {
     s[n] = 0;
 }
 
-extern s32 __pformatter(void *, void *, const char *, va_list);
-extern void fn_800ED674(void);
-extern u8 __files[];
-extern void __FileWrite(void);
 void fn_800ED580(char *s, const char *fmt, va_list args) {
     StrCtx ctx;
     u32 n;
