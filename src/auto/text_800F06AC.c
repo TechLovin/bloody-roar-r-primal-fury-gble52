@@ -189,6 +189,7 @@ extern u8 lbl_801D0980[];
 extern u32 Type_801A07F4[];
 extern char lbl_801D0ED8[];
 void fn_800F7034(void *);
+void fn_801078E0(void);
 s32 OSDisableInterrupts(void);
 void OSRestoreInterrupts(s32);
 typedef struct Fifo8011 {
@@ -5890,6 +5891,33 @@ u8 fn_801146EC(void) {
     return lbl_801FFC08;
 }
 
+s32 fn_801147C4(s32 arg0, s32 *arg1) {
+    extern s32 lbl_801FFC0C;
+    extern u16 lbl_801FFC18;
+    extern s32 fn_801146F4(s32 id, u8 *buf);
+    u8 buf[8];
+    if (lbl_801FFC0C == 0) {
+        lbl_801FFC08 = 1;
+        return 0;
+    }
+    if (arg0 < 1 || arg0 >= 16) {
+        lbl_801FFC08 = 0xE;
+        return 0;
+    }
+    if (lbl_801FFC18 & 0x1000) {
+        lbl_801FFC08 = 0x15;
+        return 0;
+    }
+    if (arg1 == NULL) {
+        lbl_801FFC08 = 0xD;
+    } else if (fn_801146F4(arg0, buf) != 0) {
+        *arg1 = buf[2];
+        lbl_801FFC08 = 0;
+        return 1;
+    }
+    return 0;
+}
+
 extern s32 fn_801137A0(void *);
 extern s32 fn_80113B80(s32, s32, s32);
 extern s32 fn_801147C4(s32, s32 *);
@@ -5899,25 +5927,19 @@ s32 fn_80114884(s32 arg0, s32 arg1) {
 
     if (lbl_801FFC0C == 0) {
         lbl_801FFC08 = 1;
-        return 0;
-    }
-    if (arg0 <= 0 || arg0 >= 0x10) {
+    } else if (arg0 <= 0 || arg0 >= 0x10) {
         lbl_801FFC08 = 0xE;
-        return 0;
-    }
-    if (fn_801137A0(lbl_801D1120) == 0) {
+    } else if (fn_801137A0(lbl_801D1120) == 0) {
         lbl_801FFC08 = 0xB;
-        return 0;
-    }
-    if (fn_801147C4(arg0, &sp1C) == 0) {
+    } else if (fn_801147C4(arg0, &sp1C) == 0) {
         lbl_801FFC08 = 9;
-        return 0;
-    }
-    if (sp1C != 3) {
+    } else if (sp1C != 3) {
         lbl_801FFC08 = 0x12;
-        return 0;
+    } else {
+        arg1 |= 0x10000000;
+        return fn_80113B80(arg0, arg1, 0xA);
     }
-    return fn_80113B80(arg0, arg1 | 0x10000000, 0xA);
+    return 0;
 }
 
 s32 fn_801157F4(s32 arg0, s32 arg1, s32 arg2) {
@@ -6015,6 +6037,7 @@ s32 fn_80115BF8(s32 arg0, u32 arg1, u32 arg2) {
     extern s32 lbl_801FFC3C;
     extern s32 fn_8011657C(s32, s32);
     u32 sp18 = arg2;
+    u32 *q = &sp18;
     s32 r;
     if (arg0 == 0) {
         lbl_801FFC34 = 0xB0;
@@ -6027,14 +6050,14 @@ s32 fn_80115BF8(s32 arg0, u32 arg1, u32 arg2) {
     } else if (lbl_801FFC3C != 0) {
         lbl_801FFC34 = 0xA1;
     } else {
-        r = fn_8011657C(sp18, 0);
-        sp18 -= r;
+        r = fn_8011657C(*q, 0);
+        *q -= r;
         if (r < 0) {
             lbl_801FFC34 = 0x84;
             return -1;
         }
         lbl_801FFC34 = 0;
-        return arg2 - sp18;
+        return arg2 - *q;
     }
     return -1;
 }
