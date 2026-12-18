@@ -17,8 +17,9 @@ f32 fabsf(f32);
 
 static inline s32 __init_check(void) {
     s32 r = 0;
+    s32 code = 0xE100;
     if (lbl_801FF910 == 0) {
-        r = fn_800FF9FC(0xE100);
+        r = fn_800FF9FC(code);
         if (r == 0) {
             lbl_801FF910 = 1;
         }
@@ -57,14 +58,7 @@ s32 fn_800EF1BC(void) {
 }
 
 s32 fn_800EF1C4(s32 unused, s32 arg1, s32 *arg2) {
-    s32 r = 0;
-    if (lbl_801FF910 == 0) {
-        r = fn_800FF9FC(0xE100);
-        if (r == 0) {
-            lbl_801FF910 = 1;
-        }
-    }
-    if (r != 0) {
+    if (__init_check() != 0) {
         return 1;
     }
     if (fn_800FFA74(arg1, *arg2) != 0) {
@@ -75,21 +69,15 @@ s32 fn_800EF1C4(s32 unused, s32 arg1, s32 *arg2) {
 }
 
 u8 fn_800EF25C(s32 unused, u8 *arg1, u32 *arg2) {
-    s32 r = 0;
+    s32 r;
     u32 n;
-    if (lbl_801FF910 == 0) {
-        r = fn_800FF9FC(0xE100);
-        if (r == 0) {
-            lbl_801FF910 = 1;
-        }
-    }
-    if (r != 0) {
+    if (__init_check() != 0) {
         return 1;
     }
     n = *arg2;
     *arg2 = 0;
     r = 0;
-    while (r == 0 && *arg2 <= n) {
+    while (*arg2 <= n && r == 0) {
         r = fn_800FFA6C(arg1, 1);
         *arg2 += 1;
         if (*arg1 == 0xD) {
@@ -97,7 +85,10 @@ u8 fn_800EF25C(s32 unused, u8 *arg1, u32 *arg2) {
         }
         arg1++;
     }
-    return r != 0;
+    if (r == 0) {
+        return 0;
+    }
+    return 1;
 }
 
 s32 fwide(FileFlags *f, s32 mode) {
