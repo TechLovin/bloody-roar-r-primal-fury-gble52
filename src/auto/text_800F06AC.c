@@ -4860,12 +4860,10 @@ void fn_8011E028(s32 arg0, s32 arg1) {
 
 void fn_8011DC3C(void *, void *);
 void fn_8011E06C(s32 arg0) {
-    u8 *g;
-    *(u8 *)0xCC008000 = 0x10;
-    g = gx;
-    *(u32 *)0xCC008000 = 0x1005;
-    *(u32 *)0xCC008000 = arg0;
-    *(u16 *)(g + 2) = 1;
+    GXWGFifo.u8 = 0x10;
+    GXWGFifo.u32 = 0x1005;
+    GXWGFifo.u32 = arg0;
+    *(u16 *)((u8 *)gx + 2) = 1;
 }
 
 void fn_8011E094(s32 arg0) {
