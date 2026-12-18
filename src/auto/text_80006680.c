@@ -7252,6 +7252,18 @@ void fn_800AABD0(void) {
     lbl_801FF708 = 0;
 }
 
+void fn_800AAD70(s16 arg0) {
+    extern u8 *lbl_801FF704;
+    extern u8 *fn_800AAC14();
+    lbl_801FF704 = fn_800AAC14(0);
+    if (lbl_801FF704 != NULL) {
+        *(s16 *)(lbl_801FF704 + 0xE) = arg0;
+    }
+    if (lbl_801FF704 != NULL) {
+        *(s16 *)(lbl_801FF704 + 4) = 0;
+    }
+}
+
 void fn_800AADC8(s16 arg0) {
     extern u8 *lbl_801FF704;
     extern u8 *fn_800AAC14();
