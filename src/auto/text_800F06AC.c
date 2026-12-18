@@ -105,6 +105,10 @@ s32 fn_800F8440(void) {
     return *(s32 *)0x800000D4;
 }
 
+s32 fn_800FA930(void) {
+    return *(s32 *)0x80000028;
+}
+
 s32 fn_800FFA6C(void) {
     return 4;
 }
