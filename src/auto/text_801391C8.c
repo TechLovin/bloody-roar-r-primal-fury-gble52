@@ -659,6 +659,11 @@ f32 fn_80155AD8(void) {
     return lbl_80201D4C;
 }
 
+void *fn_80155E18(void) {
+    extern char lbl_801FB3D0[];
+    return lbl_801FB3D0;
+}
+
 void fn_801562C0(void *arg0) {
     M2C_UNK fn_801545D4(s32);
     if (arg0 != NULL) {
