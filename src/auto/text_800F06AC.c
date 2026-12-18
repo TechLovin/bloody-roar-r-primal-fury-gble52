@@ -906,11 +906,11 @@ void fn_8010A058(s32 arg0) {
 }
 
 void fn_8010A064(u32 arg0) {
+    s32 en;
     u32 a;
     u32 b;
-    s32 en;
     if (arg0 != fn_8010A13C()) {
-        if (fn_8010A314() == 0 && arg0 == 1) {
+        if ((u32)fn_8010A314() == 0 && arg0 == 1) {
             a = fn_8010A36C();
             b = fn_8010A340();
             fn_8010A350(0);
@@ -933,7 +933,7 @@ s32 fn_8010A13C(void) {
 }
 
 void fn_8010A14C(u32 arg0) {
-    u32 a, b, c, d;
+    u32 a, b, d, c;
     s32 en;
     if (arg0 != fn_8010A22C()) {
         SIREG6C00 &= ~0x40;
@@ -1013,8 +1013,9 @@ s32 fn_8010A95C(s32 arg0) {
     en = OSDisableInterrupts();
     old = lbl_801FFB98;
     lbl_801FFB98 = old + arg0;
-    *lbl_801FFBA0++ = arg0;
-    lbl_801FFB9C--;
+    *lbl_801FFBA0 = arg0;
+    lbl_801FFBA0 = lbl_801FFBA0 + 1;
+    lbl_801FFB9C = lbl_801FFB9C - 1;
     OSRestoreInterrupts(en);
     return old;
 }
@@ -1031,7 +1032,7 @@ s32 fn_8010A9C4(s32* arg0, s32 arg1) {
     lbl_801FFB9C = arg1;
     lbl_801FFB98 = 0x4000;
     lbl_801FFBA0 = arg0;
-    *(volatile u16*)0xCC00501A = (*(volatile u16*)0xCC00501A & ~0xFF) | (*(volatile u16*)0xCC00501A & 0xFF);
+    *(volatile u16*)0xCC00501A = (*(volatile u16*)0xCC00501A & 0xFF00) | (*(volatile u16*)0xCC00501A & 0xFF);
     fn_8010AB08();
     lbl_801FFBA4 = 1;
     OSRestoreInterrupts(en);
@@ -1239,6 +1240,7 @@ void fn_8011940C(u32 unused, void *arg1) {
 }
 
 extern s32 lbl_801FFC84;
+#pragma scheduling off
 s32 fn_80119494(s32 arg0) {
     s32 old;
     s32 en;
@@ -1248,6 +1250,28 @@ s32 fn_80119494(s32 arg0) {
     OSRestoreInterrupts(en);
     return old;
 }
+#pragma scheduling reset
+void fn_801194D8(u32 unused, void *arg1) {
+    extern void *__peReg;
+    extern void (*lbl_801FFC84_f)(void);
+    extern s8 lbl_801FFC88;
+    extern u8 lbl_801FFC8C[];
+    u8 ctx[0x2C8];
+    void OSClearContext(void *);
+    void OSSetCurrentContext(void *);
+    M2C_UNK fn_800FD3B8(void *);
+    M2C_FIELD(__peReg, u16 *, 0xA) = (u16) ((M2C_FIELD(__peReg, u16 *, 0xA) & 0xFFFFFFF7) | 8);
+    lbl_801FFC88 = 1;
+    if (lbl_801FFC84_f != 0) {
+        OSClearContext(ctx);
+        OSSetCurrentContext(ctx);
+        lbl_801FFC84_f();
+        OSClearContext(ctx);
+        OSSetCurrentContext(arg1);
+    }
+    fn_800FD3B8(lbl_801FFC8C);
+}
+#pragma scheduling reset
 
 void fn_8011A428(void *arg0, f32 farg0, f32 farg1, f32 farg2, f32 farg3, f32 farg4, f32 farg5) {
     M2C_FIELD(arg0, f32 *, 0x10) = farg0;
