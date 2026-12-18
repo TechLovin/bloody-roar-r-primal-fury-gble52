@@ -576,6 +576,12 @@ void *fn_801458F8(void) {
     return lbl_801F99F8;
 }
 
+void fn_80145904(void) {
+    extern char lbl_801F99F8[];
+    void fn_801543A0(void *, int, int);
+    fn_801543A0(lbl_801F99F8, 0x30, 4);
+}
+
 void fn_80145934(u32 arg0) {
     M2C_UNK fn_80146810();
     if (arg0 != 0U) {
