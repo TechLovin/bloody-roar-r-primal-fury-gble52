@@ -909,6 +909,10 @@ s32 fn_8007BD84(s32 arg0, s32 arg1, s32 arg2) {
     return arg2;
 }
 
+s32 fn_8007BD8C(s32 arg0, s32 arg1, s32 arg2) {
+    return arg2;
+}
+
 void fn_8008B204(void) {
     M2C_UNK fn_8008C304();
     M2C_UNK fn_8008C608();
