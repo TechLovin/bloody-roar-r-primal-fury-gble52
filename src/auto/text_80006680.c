@@ -11581,10 +11581,9 @@ s32 fn_800C52C8(void *arg0, s32 arg1) {
 void fn_800C5320(f32 *out, s32 x, s32 y) {
     s32 a = (x + 2) >> 2;
     s32 b = (y + 2) >> 2;
-    f32 c = lbl_801FF46C[(a + 0x1000) & 0x3FFF];
-    out[0] = c * lbl_801FF46C[(b + 0x1000) & 0x3FFF];
+    out[0] = lbl_801FF46C[(a + 0x1000) & 0x3FFF] * lbl_801FF46C[(b + 0x1000) & 0x3FFF];
     out[1] = lbl_801FF46C[a & 0x3FFF];
-    out[2] = c * lbl_801FF46C[b & 0x3FFF];
+    out[2] = lbl_801FF46C[(0x1000 + a) & 0x3FFF] * lbl_801FF46C[b & 0x3FFF];
 }
 
 extern f32 lbl_80201300;
@@ -12345,8 +12344,7 @@ char *fn_800DB5F0(s32 a0, s32 a1, char *arg2) {
     char *g = *(char **)(p + 0x870);
     char *r6 = *(char **)(p + 0x868);
     char *r7 = *(char **)(p + 0x86C);
-    char *e = *(char **)(g + 0x38) + *(s32 *)arg2 * 0xB4;
-    char *t = *(char **)(e + 0xA8) + 0x44;
+    char *t = *(char **)(((char (*)[0xB4])*(char **)(g + 0x38))[*(s32 *)arg2] + 0xA8) + 0x44;
     *(char **)(p + 0x864) = t;
     *(s32 *)(p + 0x60) = *(s32 *)(arg2 + 0);
     *(s32 *)(p + 0x64) = *(s32 *)(arg2 + 4);
@@ -12422,6 +12420,11 @@ extern void *memset(void *, int, unsigned long);
 extern char fn_800E2434[];
 void fn_800DFE70(char *arg0) {
     fn_800077F8(lbl_801A8760, *(s32 *)(arg0 + 0x60));
+    fn_800085D0(arg0);
+}
+
+void fn_800E0ED0(char *arg0) {
+    fn_800077F8(lbl_801A8760, *(s32 *)(arg0 + 0x28));
     fn_800085D0(arg0);
 }
 
