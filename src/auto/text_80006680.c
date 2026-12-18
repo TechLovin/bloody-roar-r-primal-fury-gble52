@@ -3933,13 +3933,14 @@ s32 fn_80013904(void) {
     f32 f29 = lbl_80200288;
     Vec12_13858 v1 = lbl_801788A4;
     Word13858 sp10;
+    Word13858 *p = &sp10;
     s32 pad[2];
     s32 r31;
 
     r31 = fn_80142174();
     fn_8014070C(r31, 7);
-    sp10 = sp2c;
-    fn_80141FAC(r31, &sp10);
+    *p = sp2c;
+    fn_80141FAC(r31, p);
     fn_80141FE4(r31, &v2);
     fn_801420AC(r31, &v1);
     fn_80141FCC(r31, 0, f29, f30);
@@ -11623,13 +11624,11 @@ void fn_800C679C(void *arg0) {
 
     temp_r31 = *(s32 *)((u8 *)arg0 + 0x28);
     fn_8013D240(-1);
-    if (fn_801434BC(temp_r31) == 0) {
+    if (fn_801434BC(temp_r31) != 0) {
+        fn_8016351C(arg0, 7);
+        fn_8014366C();
         fn_800C9458(arg0);
-        return;
     }
-    fn_8016351C(arg0, 7);
-    fn_8014366C();
-    fn_800C9458(arg0);
 }
 
 void fn_800C6AF4(s32 arg0) {
