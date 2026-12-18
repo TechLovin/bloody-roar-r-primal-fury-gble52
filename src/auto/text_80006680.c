@@ -1575,22 +1575,21 @@ void *fn_8000CC30(s32 arg0, const char *arg1) {
     s32 *node;
     s32 *head;
     s32 len;
-    const char *s;
 
     *(s16 *)p += 1;
     node = pool_get(*(s32 ***)(p + 0xC));
-    s = arg1;
     head = *(s32 **)(p + 0x14);
     *(s32 **)(((s32 *)head[2]) + 1) = node + 1;
     node[1] = (s32)node;
     node[2] = (s32)head;
     node[3] = head[2];
     head[2] = (s32)(node + 1);
-    len = strlen(s);
+    len = strlen(arg1);
     if (len > 0xF) {
-        s = len + s - 0xF;
+        arg1 = arg1 + len;
+        arg1 -= 0xF;
     }
-    fn_800EF0E8(node + 7, s);
+    fn_800EF0E8(node + 7, arg1);
     node[4] = arg0;
     return node;
 }
@@ -2615,12 +2614,9 @@ void fn_80021D60(void) {
 }
 
 void fn_80021D74(void) {
-    s32 v = lbl_801AAFF8.f10;
-    if (v == 2) {
-        return;
-    }
-    if (v >= 2) {
-        return;
+    if (lbl_801AAFF8.f10 != 2) {
+        if (lbl_801AAFF8.f10 < 2) {
+        }
     }
 }
 
@@ -3972,10 +3968,11 @@ void fn_800A5FF8(s8 arg0) {
 }
 
 void fn_800A600C(s16 arg0, s16 arg1) {
-    extern void *lbl_801FF704;
-    if (lbl_801FF704 != NULL) {
-        *(s16 *)((u8 *)lbl_801FF704 + 8) = arg0;
-        *(s16 *)((u8 *)lbl_801FF704 + 0xA) = arg1;
+    extern u8 *lbl_801FF704;
+    u8 *p = lbl_801FF704;
+    if (p != NULL) {
+        *(s16 *)(p + 8) = arg0;
+        *(s16 *)(p + 0xA) = arg1;
     }
 }
 
@@ -3986,10 +3983,26 @@ void fn_800A6024(s16 arg0) {
     }
 }
 
+void fn_800A6038(s16 arg0, s16 arg1) {
+    extern void *lbl_801FF704;
+    if (lbl_801FF704 != NULL) {
+        *(s16 *)((u8 *)lbl_801FF704 + 0x10) = arg0;
+        *(s16 *)((u8 *)lbl_801FF704 + 0x12) = arg1;
+    }
+}
+
 void fn_800A6050(s32 arg0) {
     extern void *lbl_801FF704;
     if (lbl_801FF704 != NULL) {
         *(s32 *)((u8 *)lbl_801FF704 + 0x14) = arg0;
+    }
+}
+
+void fn_800A6064(u8 arg0, u8 arg1, u8 arg2) {
+    extern void *lbl_801FF704;
+    if (lbl_801FF704 != NULL) {
+        u32 *p = (u32 *)((u8 *)lbl_801FF704 + 0x14);
+        *p = (arg0 << 24) | (arg1 << 16) | (arg2 << 8) | (*p & 0xFF);
     }
 }
 
