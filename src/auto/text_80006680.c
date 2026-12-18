@@ -259,6 +259,11 @@ void fn_800BBB48(void) {
 
 }
 
+void fn_800BCB94(void) {
+    extern s32 lbl_801FF790;
+    lbl_801FF790 = 0;
+}
+
 void fn_800C89D4(void) {
 
 }
