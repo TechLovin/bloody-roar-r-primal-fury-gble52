@@ -295,6 +295,11 @@ void fn_800B7180(s32 arg0) {
     lbl_801FF780 = arg0;
 }
 
+void fn_800B7188(s32 arg0) {
+    extern s32 lbl_801FF780;
+    lbl_801FF780 |= arg0;
+}
+
 void fn_800BBB48(void) {
 
 }
