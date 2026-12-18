@@ -3999,6 +3999,7 @@ void fn_80162990(N8016 *arg0, s32 arg1, u8 arg2, u8 arg3) {
     extern char lbl_801A7CA0[];
     extern char lbl_801A7CB0[];
     N8016 *n;
+    s32 off;
     N8016 *m;
     if (arg2 > (&lbl_801FFFC8)[1]) {
         fn_801615F4(lbl_801A7CA0, 0xCD, lbl_801A7CB0);
@@ -4006,12 +4007,13 @@ void fn_80162990(N8016 *arg0, s32 arg1, u8 arg2, u8 arg3) {
     arg0->x1C = arg1;
     arg0->b3 = arg2;
     arg0->b5 = arg3;
-    for (n = ((N8016 **)lbl_801FFFE4)[arg0->b3]; n != NULL && n->b5 < arg0->b5; n = n->prev) {
+    off = arg0->b3 * 4;
+    for (n = *(N8016 **)(lbl_801FFFE4 + off); n != NULL && n->b5 < arg0->b5; n = n->prev) {
     }
     if (n != NULL) {
         m = n->next;
     } else {
-        m = ((N8016 **)lbl_801FFFE0)[arg0->b3];
+        m = *(N8016 **)(lbl_801FFFE0 + off);
     }
     fn_80162874(arg0, (s32)m);
 }
@@ -4566,9 +4568,9 @@ void fn_801736F8(u8 *base, u8 *dst, s32 stride, u8 *st) {
 
 void fn_80173784(void *a, u8 *dst, s32 stride, void *st, s32 w);
 void fn_8017374C(s32 a, u8 *dst, s32 stride, u8 *st) {
+    u8 *p = dst + stride;
     u32 v = st[0x12];
     u32 x = (v << 24) | (v << 16) | (v << 8) | v;
-    u8 *p = dst + stride;
     *(u32 *)dst = x;
     *(u32 *)p = x;
     p += stride;
