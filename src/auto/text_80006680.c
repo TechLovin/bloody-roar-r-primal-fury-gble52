@@ -1615,6 +1615,31 @@ s32 fn_8000CCF4(char *name) {
     return 0;
 }
 
+s32 fn_8000CD90(s32 arg) {
+    extern char lbl_801AA3C0[];
+    char *name = (char *)arg;
+    char **p;
+    char *e;
+    char *s;
+    s32 len;
+    for (p = *(char ***)(lbl_801AA3C0 + 0x18); (e = *p) != (char *)1; p = (char **)p[2]) {
+        s = name;
+        len = strlen(s);
+        if (len > 0xF) {
+            s = s + len - 0xF;
+        }
+        if (fn_800EEF54((s32)(e + 0x1C), (s32)s) == 0) {
+            goto done;
+        }
+    }
+    e = 0;
+done:
+    if (e != 0) {
+        return 0;
+    }
+    return 1;
+}
+
 #pragma dont_inline reset
 s32 fn_8000D82C(s32 arg0) {
     M2C_UNK fn_8000DB64();
@@ -4032,9 +4057,11 @@ void fn_800A6064(u8 arg0, u8 arg1, u8 arg2) {
 }
 
 void fn_800A608C(u8 arg0) {
-    extern UnkObjBF *lbl_801FF704;
-    if (lbl_801FF704 != NULL) {
-        lbl_801FF704->a = arg0;
+    extern UnkObj800A6 *lbl_801FF704;
+    UnkObj800A6 *o = lbl_801FF704;
+    if (o != NULL) {
+        u32 c = o->color;
+        o->color = (c & ~0xFF) | arg0;
     }
 }
 
@@ -4850,6 +4877,32 @@ void fn_800BECA4(s32 arg0) {
             break;
         }
     } while (var_r26 != 0);
+}
+
+s32 fn_800BF068(s32 arg0, void *arg1, u32 arg2, s32 arg3, s32 arg4) {
+    s32 var_r8;
+
+    if (arg2 == 0U) {
+        return 1;
+    }
+    var_r8 = 0x1C0;
+    if (*(u32 *)((char *)arg1 + 0x144) != 0U) {
+        if (*(u32 *)((char *)arg1 + 0x148) != 0U) {
+            var_r8 = 0xFC0;
+        } else {
+            var_r8 = 0x19C0;
+        }
+    }
+    if (*(u32 *)((char *)arg1 + 0x16C) != 0U) {
+        var_r8 = (*(s32 *)((char *)arg1 + 0x140) << 10) + var_r8 + 0x200;
+    } else {
+        var_r8 = var_r8 + (*(s32 *)((char *)arg1 + 0x140) << 11);
+    }
+    if (var_r8 > arg4) {
+        return var_r8 - arg4;
+    }
+    fn_800BEDA4(lbl_801C61E0 + arg0 * 0x6C, 0);
+    return 0;
 }
 
 void fn_800BF110(s32 arg0, s32 arg1, s32 arg2) {
