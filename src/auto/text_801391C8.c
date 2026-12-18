@@ -620,6 +620,11 @@ void fn_801534EC(void *arg0, void *arg1) {
     M2C_FIELD(arg1, f32 *, 8) = (f32) M2C_FIELD(arg0, f32 *, 0x2C);
 }
 
+void *fn_80153C68(void) {
+    extern char lbl_801FB320[];
+    return lbl_801FB320;
+}
+
 s32 fn_801544DC(void *arg0) {
     if (arg0 != NULL) {
         return M2C_FIELD(arg0, s32 *, 4);
