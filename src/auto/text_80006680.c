@@ -1559,14 +1559,15 @@ void *fn_8000CC30(s32 arg0, const char *arg1) {
     extern char lbl_801AA3C0[];
     extern void fn_800EF0E8(void *, const char *);
     extern s32 strlen(const char *);
+    char *p = lbl_801AA3C0;
     s32 *node;
     s32 *head;
     s32 *n;
     s32 len;
     s32 **fl;
 
-    *(s16 *)lbl_801AA3C0 += 1;
-    fl = *(s32 ***)(lbl_801AA3C0 + 0xC);
+    *(s16 *)p += 1;
+    fl = *(s32 ***)(p + 0xC);
     n = *fl;
     if (n == 0) {
         node = 0;
@@ -1574,7 +1575,7 @@ void *fn_8000CC30(s32 arg0, const char *arg1) {
         node = n + 1;
         *fl = (s32 *)*n;
     }
-    head = *(s32 **)(lbl_801AA3C0 + 0x14);
+    head = *(s32 **)(p + 0x14);
     *(s32 **)(((s32 *)head[2]) + 1) = node + 1;
     node[1] = (s32)node;
     node[2] = (s32)head;
@@ -1582,7 +1583,7 @@ void *fn_8000CC30(s32 arg0, const char *arg1) {
     head[2] = (s32)(node + 1);
     len = strlen(arg1);
     if (len > 0xF) {
-        arg1 = arg1 + len - 0xF;
+        arg1 = len + arg1 - 0xF;
     }
     fn_800EF0E8(node + 7, arg1);
     node[4] = arg0;
@@ -2463,11 +2464,11 @@ void fn_8001C15C(void *arg0, s32 arg1, f32 farg0, f32 farg1) {
 }
 
 void fn_8001C1B8(void *arg0, s32 arg1, s32 arg2) {
-    Glob8001C1B8 *g = (Glob8001C1B8 *)&lbl_801AAFF8;
-    g->slot->a = 0x14;
-    g->slot->b = *(s32 *)((char *)arg0 + 4);
-    g->slot->c = arg1;
-    g->slot->d = arg2;
+    Slot8001C1B8 **p = &((Glob8001C1B8 *)&lbl_801AAFF8)->slot;
+    (*p)->a = 0x14;
+    (*p)->b = *(s32 *)((char *)arg0 + 4);
+    (*p)->c = arg1;
+    (*p)->d = arg2;
     fn_800083E8(0x100);
 }
 
@@ -2625,6 +2626,14 @@ void fn_80021D74(void) {
 void fn_80021F70(s32 *a, s32 b) {
     u16 *p = (u16 *)(lbl_801AA6A0 + 0x54c + *(s16 *)((u8 *)a + 0xA) * 0x32);
     switch (lbl_801AAFF8.f10) {
+    case 0:
+    case 1:
+    case 4:
+    case 7:
+    case 8:
+    case 9:
+    case 13:
+        break;
     case 2:
     case 3:
     case 5:
