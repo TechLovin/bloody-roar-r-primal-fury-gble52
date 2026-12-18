@@ -7240,8 +7240,6 @@ extern void fn_80165D98(void);
 extern void fn_8016A2A4(void);
 extern void fn_8016C370(int);
 extern void *fn_8016A0D4(void *, void *);
-extern char lbl_801A838C[];
-extern char lbl_801FF420[];
 void fn_8016A07C(void) {
     PoolObj *p;
     fn_80165D98();
