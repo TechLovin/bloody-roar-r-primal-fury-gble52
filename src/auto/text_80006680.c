@@ -4045,6 +4045,8 @@ void fn_8002306C(u8 *arg0) {
     case 2:
         fn_8008F5C0(4);
         break;
+    case 3:
+        break;
     }
 }
 
@@ -7098,14 +7100,17 @@ void fn_800A77B4(s16 arg0) {
     extern SndBuf711 *lbl_801FF710;
     u8 *q;
     u8 *p;
+    u8 lo, hi;
     s32 v;
     if (*(u32 *)(lbl_801A8D78 + 0x3C) == 0 && lbl_801FF710 != NULL) {
         if (lbl_801FF710->cur != NULL) {
             *lbl_801FF710->cur++ = 0x9E;
             v = arg0;
+            lo = v;
+            hi = v >> 8;
             p = lbl_801FF710->cur;
-            p[1] = v & 0xFF;
-            p[0] = (u32)v >> 8;
+            p[1] = lo;
+            p[0] = hi;
             lbl_801FF710->cur = p + 2;
             if (*(u32 *)(lbl_801A8D78 + 0x3C) == 0 && lbl_801FF710 != NULL) {
                 q = lbl_801FF710->cur;
