@@ -12407,6 +12407,13 @@ void fn_800DE810(char *arg0) {
     fn_800085D0(arg0);
 }
 
+extern void *memset(void *, int, unsigned long);
+extern char fn_800E2434[];
+void fn_800DFE70(char *arg0) {
+    fn_800077F8(lbl_801A8760, *(s32 *)(arg0 + 0x60));
+    fn_800085D0(arg0);
+}
+
 void fn_800E2A00(void *arg0) {
     void *fn_8016BC70(s16, s16, s16);
     void *temp_r3;
