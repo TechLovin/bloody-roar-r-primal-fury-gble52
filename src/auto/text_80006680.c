@@ -269,6 +269,11 @@ typedef struct Blk { struct Blk *a; struct Blk *b; s32 size; s32 c; } Blk;
 typedef struct Hdr { Blk *a; Blk *b; Blk *c; s32 d; s32 e; s32 f; } Hdr;
 typedef struct GSt { s32 pad0[4]; s32 f10; u8 pad14[0x40]; s32 f54; } GSt;
 extern GSt lbl_801AAFF8;
+extern void fn_800239C4(void *, s32);
+extern f32 lbl_80200708;
+extern f32 lbl_8020070C;
+extern f32 lbl_80200710;
+extern f32 lbl_80200714;
 typedef struct LcgObj { s32 pad0[4]; s32 seed; } LcgObj;
 typedef struct E64 { u8 pad[0x24]; s32 f24; u8 pad2[0x18]; } E64;
 typedef struct SelE { s16 pad0; s16 f2; s16 f4; s16 f6; s16 f8; s16 fA; } SelE;
@@ -5990,8 +5995,7 @@ void fn_80025E6C(void) {
 void fn_80025FD0(u8 *arg0, s32 arg1) {
     extern St80026 lbl_801AB6B0;
     St80026 *s = &lbl_801AB6B0;
-    s32 *w;
-    s32 k, j;
+    s32 i, j;
     s->f0 = 0;
     s->f4 = 0;
     s->f8 = arg1;
@@ -6000,17 +6004,15 @@ void fn_80025FD0(u8 *arg0, s32 arg1) {
     s->f14 = -1;
     s->f18 = 0;
     s->f1C = 0;
-    w = s->w[0];
-    for (k = 0; k < 256; k += 16) {
+    for (i = 0; i < 16; i++) {
         for (j = 0; j < 8; j++) {
-            w[j] = 0;
-            s->b[0][k + j] = 0;
+            s->w[i][j] = 0;
+            s->b[i][j] = 0;
         }
         for (j = 8; j < 16; j++) {
-            w[j] = 0;
-            s->b[0][k + j] = 0;
+            s->w[i][j] = 0;
+            s->b[i][j] = 0;
         }
-        w += 16;
     }
     s->f520 = 0;
     s->f524 = arg0;
