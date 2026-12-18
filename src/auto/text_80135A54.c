@@ -13,14 +13,12 @@ typedef struct S135 {
     u16 u3A4;
 } S135;
 
-u16 fn_801352FC(void *, u8, u8);
-u16 fn_80135A54(void *arg0) {
-    s32 temp_r4;
+u16 fn_801352FC(S135 *, void *, u8, u8);
 
-    temp_r4 = *(s32 *)((u8 *)arg0 + 0x218);
-    if (!(temp_r4 & 0x400)) {
-        return *(u16 *)((u8 *)arg0 + 0x3A4);
+u16 fn_80135A54(S135 *arg0) {
+    if (!(arg0->u218 & 0x400)) {
+        return arg0->u3A4;
     }
-    *(s32 *)((u8 *)arg0 + 0x218) = temp_r4 & 0xFFFFFBFF;
-    return fn_801352FC((u8 *)arg0 + 0x384, *(u8 *)((u8 *)arg0 + 0x121), *(u8 *)((u8 *)arg0 + 0x122));
+    arg0->u218 &= ~0x400;
+    return fn_801352FC(arg0, arg0->u384, arg0->u121, arg0->u122);
 }
