@@ -25,4 +25,4 @@ typedef struct Obj8012DA74 {
     char padF8[0x11C - 0xF8];
     s8 unk11C;
     char pad11D[0x408 - 0x11D];
-} Obj8012DA74;
+} Obj8012DA74_unused;
