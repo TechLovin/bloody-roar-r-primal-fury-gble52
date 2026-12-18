@@ -42,11 +42,8 @@ extern int TRKGetNextEvent(unsigned char *);
 extern void TRKTargetInterrupt(unsigned char *);
 extern void TRKDestructEvent(unsigned char *);
 extern void TRKGetInput(void);
-void TRKHandleRequestEvent(unsigned char *event) {
-    fn_800F176C(*(int *)(event + 8));
-    fn_800F2078();
-}
-
+#pragma dont_inline on
+#pragma peephole off
 void TRKHandleSupportEvent(void) {
     fn_800F4B50();
 }
@@ -56,6 +53,12 @@ void TRKIdle(void) {
         fn_800F593C();
     }
 }
+
+void TRKHandleRequestEvent(unsigned char *event) {
+    fn_800F176C(*(int *)(event + 8));
+    fn_800F2078();
+}
+#pragma peephole reset
 
 void TRKNubMainLoop(void) {
     unsigned char event[24];
@@ -81,7 +84,7 @@ void TRKNubMainLoop(void) {
                 break;
             }
             TRKDestructEvent(event);
-        } else if (polled == 0 || *gTRKInputPendingPtr != 0) {
+        } else if (polled == 0 || *gTRKInputPendingPtr[0] != 0) {
             polled = 1;
             TRKGetInput();
         } else {
@@ -90,7 +93,7 @@ void TRKNubMainLoop(void) {
         }
     }
 }
-
+#pragma dont_inline reset
 void fn_800F1458(void *arg0, s8 arg1) {
     M2C_FIELD(arg0, s8 *, 0) = arg1;
     M2C_FIELD(arg0, s32 *, 4) = 0;
@@ -384,8 +387,11 @@ s32 fn_800FFA6C(void) {
 }
 
 u32 SISetXY(u32 x, u32 y) {
-    u32 poll = (x << 16) | (y << 8);
-    s32 enabled = OSDisableInterrupts();
+    u32 poll;
+    s32 enabled;
+    poll = y << 8;
+    poll |= x << 16;
+    enabled = OSDisableInterrupts();
     Si_801A07E0.poll &= 0xFC0000FF;
     Si_801A07E0.poll |= poll;
     poll = Si_801A07E0.poll;
