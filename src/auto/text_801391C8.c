@@ -79,6 +79,12 @@ void fn_80141FAC(void *arg0, s32 *arg1) {
     M2C_FIELD(arg0, s32 *, 0x10) = (s32) *arg1;
 }
 
+void fn_80144EEC(void *arg0, f32 farg0) {
+    if (arg0 != NULL) {
+        M2C_FIELD(arg0, f32 *, 0x38) = farg0;
+    }
+}
+
 s32 fn_80145108(void) {
     extern s32 lbl_801FFF04;
     return lbl_801FFF04;
