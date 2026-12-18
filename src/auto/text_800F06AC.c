@@ -1,6 +1,8 @@
 /* Functions from 0x800F06AC to 0x8011EB90, found by decomp-toolkit. */
 #include "common.h"
 
+extern void __OSMaskInterrupts(u32);
+
 typedef struct { f32 x, y, z; } Vec3_;
 
 typedef struct RQThread {
@@ -2289,6 +2291,30 @@ s32 EXILock(s32 chan, u32 dev, u32 cb) {
     ecb[6] = dev;
     fn_800FE160(chan, (u32 *)ecb);
     OSRestoreInterrupts(enabled);
+    return 1;
+}
+
+extern void OSSetCurrentContext(void *);
+extern void fn_800ED0F0(void *, void *, s32);
+s32 EXIUnlock(s32 chan) {
+    u32 *ecb = (u32 *)(Ecb_801D0840 + chan * 0x40);
+    s32 en = OSDisableInterrupts();
+    void (*cb)(s32, s32);
+    if (!(ecb[3] & 0x10)) {
+        OSRestoreInterrupts(en);
+        return 0;
+    }
+    ecb[3] &= ~0x10;
+    fn_800FE160(chan, ecb);
+    if ((s32)ecb[9] > 0) {
+        ecb[9]--;
+        cb = (void (*)(s32, s32))ecb[11];
+        if ((s32)ecb[9] > 0) {
+            fn_800ED0F0(&ecb[10], &ecb[12], ecb[9] * 8);
+        }
+        cb(chan, 0);
+    }
+    OSRestoreInterrupts(en);
     return 1;
 }
 
