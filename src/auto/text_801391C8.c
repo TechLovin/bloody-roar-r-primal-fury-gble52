@@ -956,6 +956,24 @@ void fn_80153CB0(void) {
     fn_801543A0(lbl_801FB34C, 0x30, 4);
 }
 
+void fn_80153CE0(u8 *a, u8 *b, u8 *c) {
+    c[0] = (a[0] * b[0]) / 255;
+    c[1] = (a[1] * b[1]) / 255;
+    c[2] = (a[2] * b[2]) / 255;
+    c[3] = (a[3] * b[3]) / 255;
+}
+
+s32 fn_80153D4C(u32 arg0) {
+    s32 count = 0;
+    s32 i;
+    for (i = 0; i < 32; i++) {
+        if (arg0 & (1 << i)) {
+            count++;
+        }
+    }
+    return count;
+}
+
 void *fn_801544C4(void) {
     extern char lbl_801FB378[];
     return lbl_801FB378;
