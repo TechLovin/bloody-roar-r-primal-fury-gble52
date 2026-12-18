@@ -332,6 +332,15 @@ void fn_800142F4(s32 arg0) {
     }
 }
 
+void fn_80014324(Obj14 *arg0, s32 arg1, s32 arg2, s32 arg3) {
+    s32 i;
+    if (arg2 < arg0->unk38) {
+        for (i = 0; i < arg1; i++) {
+            arg0[i].unk34[arg2] = arg3;
+        }
+    }
+}
+
 s32 fn_80014540(s32 *arg0) {
     s32 temp_r4;
 
