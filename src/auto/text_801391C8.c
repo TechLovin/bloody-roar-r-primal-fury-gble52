@@ -4683,6 +4683,17 @@ void fn_80162BBC(N8016 *arg0, s32 arg1, N8016 *arg2) {
     fn_80162874(arg0, (s32)arg2);
 }
 
+void fn_80162BFC(N8016 *arg0, s32 arg1, N8016 *arg2) {
+    extern void fn_80162874(void *, s32);
+    extern u8 lbl_801FFFC8;
+    u8 lvl = (&lbl_801FFFC8)[1];
+    u8 t5 = arg2->b5;
+    arg0->x1C = arg1;
+    arg0->b3 = lvl + 1;
+    arg0->b5 = t5;
+    fn_80162874(arg0, (s32)arg2->next);
+}
+
 void fn_80162FCC(N8016 *arg0, u8 arg1) {
     extern void fn_80162874(void *, s32);
     extern int fn_80162C3C();
