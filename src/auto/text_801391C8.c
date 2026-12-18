@@ -3219,6 +3219,55 @@ void fn_8015123C(u8 *arg0) {
     }
 }
 
+void fn_80151C9C(void) {
+    u8 i;
+    for (i = 0; i < 4; i++) {
+        QList *q = (QList *)(lbl_801FB2F0 + i * 0xC);
+        QNode *n = q->head;
+        s32 en = OSDisableInterrupts();
+        while (n != NULL) {
+            QNode *next = n->next;
+            fn_80151BBC(q);
+            n = next;
+        }
+        OSRestoreInterrupts(en);
+    }
+}
+
+s32 fn_80151D14(u8 arg0, s32 arg1, s32 arg2, u8 arg3, s32 arg4) {
+    QList *q = (QList *)(lbl_801FB2F0 + arg0 * 0xC);
+    QPool *pool = (QPool *)(lbl_801FB098 + 0x2C);
+    s32 ret = 0;
+    QNode *n;
+    QNode **pp;
+    s32 en;
+    en = OSDisableInterrupts();
+    n = pool->free;
+    if (n != NULL && q->count < pool->max) {
+        pool->free = n->next;
+        n->unk4 = arg1;
+        n->unk8 = 0;
+        n->unk9 = arg3;
+        n->unkA = 0;
+        n->unkC = 0;
+        n->unkE = 0;
+        n->unk10 = arg2;
+        n->unk14 = 0;
+        n->unk1C = arg4;
+        n->unk18 = arg4;
+        pp = &q->head;
+        while (*pp != NULL && (*pp)->unk9 <= n->unk9) {
+            pp = &(*pp)->next;
+        }
+        n->next = *pp;
+        ret = 1;
+        *pp = n;
+        q->count++;
+    }
+    OSRestoreInterrupts(en);
+    return ret;
+}
+
 void fn_80151E08(s16 arg0) {
     s32 en = OSDisableInterrupts();
     *(s16 *)(lbl_801FB098 + 0x2C) = arg0;
@@ -3677,9 +3726,9 @@ void fn_801562C0(void *arg0) {
 u32 fn_801553E8(s32);
 void fn_80155530(u32);
 void fn_801552C8(u32, s32);
-void fn_80156480(void *);
+extern void fn_80156480(void *, s32);
 s32 fn_80156308(Dst80156308 *arg0, Src80156308 *arg1) {
-    fn_80156480(arg1->a);
+    fn_80156480(arg0, (s32)arg1->a);
     if (arg0->unk1C != 0) {
         fn_80155530(arg0->unk1C);
     }
@@ -4209,8 +4258,10 @@ void fn_8015B008(void) {
 void *fn_8015B374(void *arg0, u32 arg1, s32 arg2, void ***arg3) {
     void **p;
     void **q;
+    void **first;
     p = (void **)(*(char **)((char *)arg0 + 4) + arg1 * 4);
-    if (*p == 0) {
+    first = (void **)*p;
+    if (first == 0) {
         return 0;
     }
     if (arg3 != 0) {
@@ -4224,7 +4275,7 @@ void *fn_8015B374(void *arg0, u32 arg1, s32 arg2, void ***arg3) {
             q = (void **)*q;
         }
     } else {
-        q = (void **)*p;
+        q = first;
         while (q != 0) {
             void **vt = *(void ***)arg0;
             if (((s32 (*)(void *, void *, s32))vt[0x40 / 4])(arg0, q[1], arg2) == 0) {
@@ -4269,7 +4320,17 @@ s32 fn_8015B534(s32 *arg0) {
 }
 
 void fn_8015B570(s32 *arg0, u8 arg1) {
-    switch (fn_8015B534(arg0)) {
+    s32 kind;
+    if (arg0 == 0) {
+        kind = 0;
+    } else if ((u32)arg0 + 0x10000 == 0xFFFF) {
+        kind = 2;
+    } else if ((u32)arg0 + 0x10000 == 0xFFFE) {
+        kind = 3;
+    } else {
+        kind = *arg0;
+    }
+    switch (kind) {
     case 1:
         if (arg1 == 1) {
             arg0[2] = arg0[2] + 1;
