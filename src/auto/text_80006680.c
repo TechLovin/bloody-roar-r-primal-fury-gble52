@@ -1613,6 +1613,11 @@ u16 fn_800BDB34(s32 arg0) {
     return *(u16 *)((char *)&lbl_801FF7D0 + (arg0 * 2));
 }
 
+s32 fn_800BDB44(s32 arg0) {
+    extern M2C_UNK lbl_801FF7D4;
+    return *(s32 *)(&lbl_801FF7D4 + arg0);
+}
+
 void *fn_800BDB64(s32 arg0) {
     return lbl_801C61E0 + arg0 * 0x6C;
 }
