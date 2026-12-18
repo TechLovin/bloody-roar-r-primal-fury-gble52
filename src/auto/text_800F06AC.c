@@ -4020,7 +4020,7 @@ void fn_80106558(void) {
     extern u8 lbl_801D0D20[];
     extern s32 lbl_801FFAE4;
     extern void *lbl_801FFAC8;
-    extern Node fn_80106514;
+    extern void fn_80106514(void);
     u8 *buf = lbl_801D0D20;
     switch (lbl_801FFAE4) {
     case 4:
@@ -4730,10 +4730,9 @@ extern s32 fn_80114A70(s32, s32, void *);
 extern void fn_801132A4(s32, u32);
 extern void *memset(void *, int, unsigned long);
 void fn_801133A0(s32 arg0) {
-    Slot801D1120 *base = lbl_801D1120;
-    Slot801D1120 *p = base + arg0;
-    p->unk14 = 0;
-    fn_80114C8C(p);
+    Slot801D1120 *s = lbl_801D1120;
+    s[arg0].unk14 = 0;
+    fn_80114C8C(&s[arg0]);
 }
 
 void fn_801139C0(s32 arg0) {
