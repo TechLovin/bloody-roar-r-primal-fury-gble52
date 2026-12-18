@@ -3,6 +3,7 @@
 
 typedef struct Unk800A5 { u8 pad0[4]; u16 flags; u8 pad6[0x17]; s8 unk1D; s8 unk1E; s8 unk1F; } Unk800A5;
 typedef struct V3 { f32 x, y, z; } V3;
+typedef struct S800A58DC { u16 unk0; s16 unk2; void *unk4; void *unk8; f32 unkC; f32 unk10; s32 unk14; s32 unk18; s32 unk1C; s32 unk20; s32 unk24; s32 unk28; s32 unk2C; s32 unk30; s32 unk34; s32 unk38; s32 unk3C; s32 unk40; s32 unk44; s32 unk48; } S800A58DC;
 typedef struct BufState { u32 flags; u32 *data; s32 count; u16 hi; u16 lo; s32 pos; s32 rem; } BufState;
 typedef struct IdTable800A { u16 cap; u16 count; u32 *vals; u16 *ids; } IdTable800A;
 typedef struct AllocNode { struct AllocNode *next; struct AllocNode *prev; s32 unk8; s32 unkC; } AllocNode;
@@ -5700,8 +5701,8 @@ s32 fn_800A5AC4(s32 arg0, s32 arg1) {
     if ((u32)arg0 != 0 && (u16)arg1 != 0) {
         u16 *cnt = &t->count;
         u16 *ids = t->ids;
-        u16 *p = ids;
         u32 i = 0;
+        u16 *p = ids;
         for (; i < *cnt; i++, p++) {
             if ((u16)arg1 == *p) break;
         }
