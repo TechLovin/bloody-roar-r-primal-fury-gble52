@@ -509,7 +509,8 @@ void fn_8001B55C(char *arg0) {
 
 void fn_8001B594(char *arg0, int arg1) {
     if (arg0 != 0) {
-        fn_80149E88(*(void **)(*(char **)(arg0 + 0x38) + arg1 * 0xB4 + 0xA8), fn_8001B484, 0);
+        char *p = *(char **)(arg0 + 0x38) + arg1 * 0xB4;
+        fn_80149E88(*(void **)(p + 0xA8), fn_8001B484, 0);
     }
 }
 
