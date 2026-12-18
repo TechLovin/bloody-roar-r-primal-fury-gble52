@@ -2510,6 +2510,10 @@ void fn_80157B58(void) {
     fn_8015A960(lbl_801A71B0, lbl_801A7620, lbl_801A71EC, lbl_801FF308, 0x3C, 8);
 }
 
+void fn_80157B9C(void *arg0) {
+    fn_800F7574(fn_8014F5EC(), arg0);
+}
+
 s32 fn_80157BD0(s32 arg0) {
     s32 fn_800F7478(s32);
     extern M2C_UNK lbl_801A7208;
