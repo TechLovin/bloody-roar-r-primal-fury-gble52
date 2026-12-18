@@ -858,6 +858,29 @@ void fn_8013D1C8(void) {
     fn_801472A8();
 }
 
+extern u8 lbl_801FFE7C;
+extern s32 lbl_801FFE80;
+extern u8 lbl_801FFE84;
+extern u8 lbl_801FFE9B;
+extern u8 lbl_801FFE9C;
+void fn_8013D240(s32 arg0) {
+    extern struct { s32 mask; void (*fn)(void); } lbl_801A5AB0[];
+    int i = 0;
+    for (; lbl_801A5AB0[i].mask != 0; i++) {
+        if (arg0 & lbl_801A5AB0[i].mask) {
+            lbl_801A5AB0[i].fn();
+        }
+    }
+}
+
+void fn_8013D2A0(void) {
+    extern void fn_801543A0(void *, s32, s32);
+    extern char lbl_801F9918[];
+    fn_801543A0(lbl_801F9918, 0x1C, 4);
+    fn_801543A0(lbl_801F9918 + 0x2C, 0x14, 4);
+    fn_801543A0(lbl_801F9918 + 0x58, 0x30, 4);
+}
+
 void *fn_8013D2FC(void) {
     extern char lbl_801F9918[];
     return lbl_801F9918;
