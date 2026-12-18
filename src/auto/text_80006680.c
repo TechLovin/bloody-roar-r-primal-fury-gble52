@@ -3312,6 +3312,21 @@ void fn_8001040C(void *arg0) {
     fn_800077F8(lbl_801A8760, arg0);
 }
 
+void fn_800105A8(void) {
+    u32 *o;
+    u32 *p;
+    while ((o = (u32 *)fn_80010160(0)) != NULL) {
+        if (o[0] & 0x10000) {
+            p = (u32 *)o[0x18 / 4];
+            while (*p != 1) {
+                fn_8001040C(p);
+                p = *(u32 **)(p + 2);
+            }
+        }
+        fn_8001040C(o);
+    }
+}
+
 void fn_80011238(EObj *o) {
     ENode *n;
     ENode *first;
@@ -6291,6 +6306,39 @@ s32 fn_80067E90(void *arg0) {
     *(s32 *)(lbl_801A8D78 + 0x60) = 0xE;
     fn_800083E8(0x100000);
     return 0;
+}
+
+s32 fn_80068CDC(void *arg0, s32 arg1) {
+    switch (arg1) {
+    case 1:
+        fn_8005CD64(5);
+        fn_80066B70(arg0, 1);
+        fn_80060C48(arg0, 0);
+        fn_8005EAA8(arg0, 0, 0, 0, 0);
+        fn_8005EF58(arg0, 0, 5, 0);
+        break;
+    case 0:
+        fn_8005D224(5);
+        fn_80066B70(arg0, 0);
+        fn_80060C48(arg0, 1);
+        fn_8005EAA8(arg0, 0, 1, 0, 0);
+        break;
+    }
+    *(s32 *)((u8 *)arg0 + 0xA0) = 0x14;
+    *(s32 *)(lbl_801A8D78 + 0x60) = 9;
+    fn_800083E8(0x100000);
+    return 0;
+}
+
+void fn_80068DC8(s32 arg0) {
+    extern u8 lbl_801850B8[];
+    u8 *p;
+    *(s32 *)(lbl_801A8D78 + 0x5C) = 0;
+    fn_8005CD64(2);
+    p = fn_8006C780((s32)lbl_801850B8, 5, 0);
+    if (p != NULL) {
+        *(s32 *)(*(u8 **)(p + 0x18) + 0x68) = arg0;
+    }
 }
 
 s32 fn_80068E2C(u8 *arg0) {
