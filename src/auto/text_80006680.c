@@ -5050,6 +5050,19 @@ void fn_800AB394(void) {
     *(s32 *)(lbl_80196940 + 0x1C0) = 0;
 }
 
+void fn_800AB3B8(s32 arg0) {
+    extern char lbl_80196940[];
+    extern char lbl_801A8760[];
+    extern s32 lbl_801FF70C;
+    void fn_800077F8(void *, s32);
+    lbl_801FF70C = 0;
+    *(s32 *)(lbl_80196940 + 0x1B4) = 0;
+    *(s32 *)(lbl_80196940 + 0x1B8) = 0;
+    *(s32 *)(lbl_80196940 + 0x1BC) = 0;
+    *(s32 *)(lbl_80196940 + 0x1C0) = 0;
+    fn_800077F8(lbl_801A8760, arg0);
+}
+
 s32 fn_800AB444(s32 arg0) {
     extern s32 *lbl_801FF70C;
     if ((s32 *) lbl_801FF70C != NULL) {
