@@ -2828,6 +2828,38 @@ void fn_80012F8C(void *arg0, void *arg1) {
     fn_80163294(arg0, 1, fn_80012F88, arg1);
 }
 
+void fn_80012FBC(void *arg0, s32 idx, s32 mode) {
+    s16 *cnt = *(s16 **)((char *)arg0 + 0x24);
+    void *p;
+    if (cnt == NULL) {
+        idx = -1;
+    } else if (*cnt <= 0) {
+        idx = -1;
+    } else if (idx >= *cnt) {
+        idx = -1;
+    }
+    p = *(void **)(*(char **)((char *)arg0 + 0x38) + idx * 0xB4 + 0xB0);
+    switch (mode) {
+    case 0: fn_801391D0(p, 1); break;
+    case 1: fn_801391E8(p, 1); break;
+    }
+}
+
+void fn_80013048(void) {
+    void *p = fn_8014C0CC();
+    while (p != NULL) {
+        if (p == lbl_801FF4E8) {
+            p = p != NULL ? *(void **)((char *)p + 4) : NULL;
+            continue;
+        }
+        switch (lbl_801FF4EC) {
+        case 0: fn_801391D0(p, 1); break;
+        case 1: fn_801391E8(p, 1); break;
+        }
+        p = p != NULL ? *(void **)((char *)p + 4) : NULL;
+    }
+}
+
 s32 fn_80013258(void) {
     return 0;
 }
@@ -5669,9 +5701,9 @@ void fn_800A58DC(S800A58DC *p, u16 n) {
     p->unk4 = (void *)fn_80007870(lbl_801A8760, n << 2);
     p->unk8 = (void *)fn_80007870(lbl_801A8760, n << 1);
     p->unk2C = 0;
-    p->unkC = 0;
+    *(s32 *)&p->unkC = 0;
     p->unk30 = 0;
-    p->unk10 = 0;
+    *(s32 *)&p->unk10 = 0;
     p->unk34 = 0;
     p->unk14 = 0;
     p->unk38 = 0;
@@ -6642,6 +6674,16 @@ void fn_800B2094(void *arg0, void *arg1) {
     M2C_FIELD(arg0, f32 *, 0xB0) = (f32) M2C_FIELD(arg1, f32 *, 0);
     M2C_FIELD(arg0, f32 *, 0xB4) = (f32) M2C_FIELD(arg1, f32 *, 4);
     M2C_FIELD(arg0, f32 *, 0xB8) = (f32) M2C_FIELD(arg1, f32 *, 8);
+}
+
+void fn_800B2EB4(BufState *s) {
+    s->data = 0;
+    s->count = 0;
+    s->flags = 0;
+    s->rem = 0;
+    s->pos = 0;
+    s->hi = 0;
+    s->lo = 0xFFFF;
 }
 
 void fn_800B2F68(s32 *arg0, s32 arg1) {
