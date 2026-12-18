@@ -3409,6 +3409,17 @@ void fn_80024620(s32 a) {
     }
 }
 
+s32 fn_800248B4(void) {
+    s32 *g = (s32 *)&lbl_801AAFF8;
+    if (g[3] == 0) {
+        return 0;
+    }
+    if (**(s32 **)((u8 *)g + 0xA0) & 0x40) {
+        return 1;
+    }
+    return 0;
+}
+
 s32 fn_800248F0(void) {
     s32 *g = (s32 *)&lbl_801AAFF8;
     if (g[3] == 0) {
