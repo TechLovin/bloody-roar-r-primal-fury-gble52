@@ -3305,7 +3305,7 @@ s32 fn_80151D14(u8 arg0, s32 arg1, s32 arg2, u8 arg3, s32 arg4) {
         *pp = n;
         q->count++;
     }
-    OSRestoreInterrupts(0);
+    OSRestoreInterrupts();
     return ret;
 }
 
@@ -4608,6 +4608,16 @@ void fn_801631CC(u8 *arg0, u8 arg1, s32 arg2) {
     }
     arg0[6] = arg1;
     *(s32 *)(arg0 + 0x28) = arg2;
+}
+
+void fn_80163238(u8 *arg0) {
+    extern void **lbl_801FFFD0;
+    u8 idx = arg0[6];
+    if (idx != 0xFF) {
+        ((void (*)(void *))lbl_801FFFD0[idx])(*(void **)(arg0 + 0x28));
+        arg0[6] = 0xFF;
+        *(void **)(arg0 + 0x28) = NULL;
+    }
 }
 
 void fn_80163294(u8 *arg0, u8 arg1, s32 arg2, s32 arg3) {
