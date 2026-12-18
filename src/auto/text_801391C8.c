@@ -1,6 +1,11 @@
 /* Functions from 0x801391C8 to 0x8017882C, found by decomp-toolkit. */
 #include "common.h"
 
+typedef struct N155 { struct N155 *next; unsigned key; int val; } N155;
+typedef struct R155 { u16 pad; u16 pad2; u16 pad3; u16 cnt; } R155;
+typedef struct O155 { struct O155 *next; int a; R155 *res; } O155;
+typedef struct E155 { int a; unsigned id; } E155;
+
 typedef struct ListNode80164 {
     struct ListNode80164 *next;
     u32 *data;
@@ -954,9 +959,8 @@ void fn_8013F570(void *arg0, f32 farg0) {
 f32 fn_8013F760(f32 farg0, f32 farg1) {
     f32 fn_800EC580();
     M2C_UNK fn_800EC634(f32);
-    extern double __fabs(double);
     f32 x;
-    if (__fabs(farg1) > __fabs(farg0)) {
+    if (__fabsf(farg1) > __fabsf(farg0)) {
         x = farg0;
     } else {
         x = farg0 / farg1;
