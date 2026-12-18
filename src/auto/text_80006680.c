@@ -3355,13 +3355,13 @@ void fn_8001729C(F7NodeA *a, F7ListA *b) {
 
 extern f32 lbl_802002D0;
 void fn_800172F4(F7NodeA *a, F7ListA *b) {
-    F7NodeA *n;
     F7NodeA *m;
+    F7NodeA *n;
     n = a->prev;
     if (n != NULL) {
         m = a->next;
-        n->next = m;
         m->prev = n;
+        n->next = m;
         a->prev = NULL;
         b->count--;
     }
@@ -6505,6 +6505,24 @@ void fn_800A71CC(u8 arg0, u8 arg1) {
             *lbl_801FF710->cur++ = 0x84;
             *lbl_801FF710->cur++ = arg0;
             *lbl_801FF710->cur++ = arg1;
+            if (*(u32 *)(lbl_801A8D78 + 0x3C) == 0 && lbl_801FF710 != NULL) {
+                q = lbl_801FF710->cur;
+                if (q != NULL) {
+                    *q = 0;
+                }
+            }
+        }
+    }
+}
+
+void fn_800A7268(u8 arg0) {
+    extern u8 lbl_801A8D78[];
+    extern SndBuf711 *lbl_801FF710;
+    u8 *q;
+    if (*(u32 *)(lbl_801A8D78 + 0x3C) == 0 && lbl_801FF710 != NULL) {
+        if (lbl_801FF710->cur != NULL) {
+            *lbl_801FF710->cur++ = 0x85;
+            *lbl_801FF710->cur++ = arg0;
             if (*(u32 *)(lbl_801A8D78 + 0x3C) == 0 && lbl_801FF710 != NULL) {
                 q = lbl_801FF710->cur;
                 if (q != NULL) {
