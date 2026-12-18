@@ -1648,20 +1648,23 @@ u32 fn_8000CE28(char *name) {
     extern char lbl_801AA3C0[];
     char **p;
     char *e;
-    char *s;
+    s32 s;
     s32 len;
-    for (p = *(char ***)(lbl_801AA3C0 + 0x18); (e = *p) != (char *)1; p = (char **)p[2]) {
-        s = name;
-        len = strlen(s);
-        if (len > 0xF) {
-            s = s + len - 0xF;
+    for (p = *(char ***)(lbl_801AA3C0 + 0x18); ; p = (char **)p[2]) {
+        e = *p;
+        if (e == (char *)1) {
+            e = 0;
+            break;
         }
-        if (fn_800EEF54((s32)(e + 0x1C), (s32)s) == 0) {
-            goto done;
+        s = (s32)name;
+        len = strlen((char *)s);
+        if (len > 0xF) {
+            s = len + s - 0xF;
+        }
+        if (fn_800EEF54((s32)(e + 0x1C), s) == 0) {
+            break;
         }
     }
-    e = 0;
-done:
     if (e == 0) {
         return 0;
     }
@@ -5078,6 +5081,12 @@ void fn_800BF110(s32 arg0, s32 arg1, s32 arg2) {
             break;
         }
     } while (var_r29 != 0);
+}
+
+s32 fn_800BF1E8(s32 arg0) {
+    extern s32 lbl_801FED98;
+    lbl_801FED98 &= arg0;
+    return lbl_801FED98;
 }
 
 s32 fn_800BF1FC(s32 arg0) {
