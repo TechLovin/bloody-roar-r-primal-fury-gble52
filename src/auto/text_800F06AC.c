@@ -75,6 +75,11 @@ s32 OSGetArenaLo(void) {
     return __OSArenaLo_801FEF28;
 }
 
+s32 fn_8010AA88(void) {
+    extern s32 lbl_801FFB8C;
+    return lbl_801FFB8C;
+}
+
 void fn_8010B51C(void) {
 
 }
