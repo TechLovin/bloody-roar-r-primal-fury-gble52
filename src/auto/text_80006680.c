@@ -3,6 +3,7 @@
 
 typedef struct Unk800A5 { u8 pad0[4]; u16 flags; u8 pad6[0x17]; s8 unk1D; s8 unk1E; s8 unk1F; } Unk800A5;
 typedef struct V3 { f32 x, y, z; } V3;
+typedef struct BufState { u32 flags; u32 *data; s32 count; u16 hi; u16 lo; s32 pos; s32 rem; } BufState;
 typedef struct IdTable800A { u16 cap; u16 count; u32 *vals; u16 *ids; } IdTable800A;
 typedef struct AllocNode { struct AllocNode *next; struct AllocNode *prev; s32 unk8; s32 unkC; } AllocNode;
 typedef struct Unk90D60 { char pad[0xC]; u32 flags; void (*cb)(void); } Unk90D60;
@@ -2242,13 +2243,14 @@ void fn_8000DAB0(s32 arg0) {
 void fn_8000DBCC(void) {
     extern char lbl_801AA400[];
     char *p = lbl_801AA400;
-    u32 **fl = (u32 **)(p + 4);
     u32 *n;
     u32 *item;
     u32 *next;
+    u32 *link;
     u32 *prev;
     u32 *nx;
     u32 *q;
+    u32 **fl = (u32 **)(p + 4);
     if (*(u32 *)(p + 4) == 0) {
         return;
     }
@@ -2256,6 +2258,7 @@ void fn_8000DBCC(void) {
     while ((item = (u32 *)*n) != (u32 *)1) {
         next = (u32 *)n[2];
         if (item != NULL) {
+            link = item - 1;
             *(s16 *)p = *(s16 *)p - 1;
             item[0] = 0;
             item[5] = 0;
@@ -2266,8 +2269,8 @@ void fn_8000DBCC(void) {
             prev[2] = (u32)nx;
             nx[1] = (u32)prev;
             q = *fl;
-            item[-1] = *q;
-            *q = (u32)(item - 1);
+            *link = *q;
+            *q = (u32)link;
         }
         n = next;
     }
@@ -5693,19 +5696,24 @@ s32 fn_800A5A24(u32 arg0, u16 arg1) {
 
 s32 fn_800A5AC4(s32 arg0, s32 arg1) {
     extern IdTable800A lbl_801AEEC0;
-    u16 id = arg1;
-    u32 i;
-    if (arg0 == 0 || id == 0) return -1;
-    for (i = 0; i < lbl_801AEEC0.count; i++) {
-        if (id == lbl_801AEEC0.ids[i]) break;
+    IdTable800A *t = &lbl_801AEEC0;
+    if ((u32)arg0 != 0 && (u16)arg1 != 0) {
+        u16 *cnt = &t->count;
+        u16 *ids = t->ids;
+        u16 *p = ids;
+        u32 i = 0;
+        for (; i < *cnt; i++, p++) {
+            if ((u16)arg1 == *p) break;
+        }
+        if (i == *cnt) {
+            if (*cnt >= t->cap) return 1;
+            ids[i] = arg1;
+            (*cnt)++;
+        }
+        t->vals[i] = arg0;
+        return 0;
     }
-    if (i == lbl_801AEEC0.count) {
-        if (lbl_801AEEC0.count >= lbl_801AEEC0.cap) return 1;
-        lbl_801AEEC0.ids[i] = id;
-        lbl_801AEEC0.count++;
-    }
-    lbl_801AEEC0.vals[i] = arg0;
-    return 0;
+    return -1;
 }
 
 s32 fn_800A5B60(u16 arg0) {
@@ -7283,9 +7291,9 @@ s32 fn_800BEBA4(s32 arg0) {
     extern M2C_UNK lbl_801FF7C8;
     extern M2C_UNK lbl_801FF7E8;
     extern M2C_UNK lbl_801FF7F8;
-    s32 *temp_r29;
-    s32 *temp_r28;
     s32 temp_r3;
+    s32 *temp_r28;
+    s32 *temp_r29;
     s32 var_r27;
 
     var_r27 = 0x7FFFFFFF;
@@ -7298,18 +7306,18 @@ s32 fn_800BEBA4(s32 arg0) {
         var_r27 -= 1;
         temp_r3 = fn_80112324(arg0, *temp_r28, lbl_801C61E0 + arg0 * 0x6C);
         switch (temp_r3) {
-        default:
-        case -10:
-        case -128:
-            *temp_r29 = 1;
-            var_r27 = 0;
-            break;
         case 0:
             *temp_r29 = 0;
             var_r27 = 0;
             break;
         case -1:
             *temp_r29 = 2;
+            break;
+        default:
+        case -10:
+        case -128:
+            *temp_r29 = 1;
+            var_r27 = 0;
             break;
         }
     } while (var_r27 != 0);
