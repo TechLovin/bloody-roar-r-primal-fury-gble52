@@ -3737,6 +3737,36 @@ void fn_801057DC(void *a, DvdCtx *b) {
     }
 }
 
+void fn_801059DC(u32 arg0) {
+    extern void fn_80105A84(void *);
+    extern void fn_801067D0(void);
+    extern char lbl_801D0DA0[];
+    extern void *lbl_801FFAC8;
+    extern s32 lbl_801FFAE0;
+    extern u32 lbl_801FFAE8;
+    extern void (*lbl_801FFAEC)(s32, void *);
+    void *temp_r31;
+
+    if (arg0 == 0x10U) {
+        M2C_FIELD(lbl_801FFAC8, s32 *, 0xC) = -1;
+        fn_80105A84(lbl_801FFAC8);
+        return;
+    }
+    temp_r31 = lbl_801FFAC8;
+    lbl_801FFAC8 = lbl_801D0DA0;
+    lbl_801FFAE0 = 1;
+    if (M2C_FIELD(temp_r31, void (**)(s32, void *), 0x28) != NULL) {
+        M2C_FIELD(temp_r31, void (**)(s32, void *), 0x28)(-1, temp_r31);
+    }
+    if (lbl_801FFAE8 != 0U) {
+        lbl_801FFAE8 = 0U;
+        if (lbl_801FFAEC != NULL) {
+            lbl_801FFAEC(0, temp_r31);
+        }
+    }
+    fn_801067D0();
+}
+
 void fn_80105A84(void) {
     extern void *lbl_801FFAC8;
     extern s32 lbl_801FFAE0;
@@ -3874,6 +3904,13 @@ void fn_80106110(void) {
         fn_801061F4(lbl_801FFAC8);
         break;
     }
+}
+
+void fn_801061F4(void) {
+    extern void fn_8010498C(u8, s32, void *);
+    extern void fn_80106418(void);
+    extern void *lbl_801FFACC;
+    fn_8010498C(M2C_FIELD(lbl_801FFACC, u8 *, 8), 0xA, fn_80106418);
 }
 
 void fn_80106374(u32 arg0) {
@@ -4059,8 +4096,8 @@ s32 fn_80107D6C(void) {
 s32 fn_80107FAC(s32 idx, QNode *node) {
     s32 en = OSDisableInterrupts();
     QNode *q = &lbl_801D0DF8[idx];
-    node->prev = q->prev;
     q->prev->next = node;
+    node->prev = q->prev;
     node->next = q;
     q->prev = node;
     OSRestoreInterrupts(en);
@@ -5470,6 +5507,14 @@ void fn_8011CDC0(u8 arg0) {
     *p = (*p & 0xFFFFC3FF) | ((arg0 - 1) << 10);
     p = (u32 *)((u8 *)gx + 0x4F4);
     *p |= 4;
+}
+
+void fn_8011D5B8(u32 arg0) {
+    u32 *p = (u32 *)((u8 *)gx + 0x1D0);
+    *p = (*p & ~4) | ((arg0 & 0xFF) << 2);
+    *(u8 *)0xCC008000 = 0x61;
+    *(u32 *)0xCC008000 = *(u32 *)((u8 *)gx + 0x1D0);
+    *(u16 *)((u8 *)gx + 2) = 0;
 }
 
 void fn_8011D5F8(u32 arg0, u32 arg1) {
