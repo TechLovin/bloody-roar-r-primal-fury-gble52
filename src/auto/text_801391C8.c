@@ -4707,6 +4707,7 @@ void fn_8015B570(s32 *arg0, u8 arg1) {
 
 s32 *fn_8015BA30(s32 *arg0) {
     s32 *p;
+    s32 pad[4];
     if (arg0 == 0) {
         fn_801615F4(&lbl_801FF370, 0x127, lbl_801A77C8);
     }
