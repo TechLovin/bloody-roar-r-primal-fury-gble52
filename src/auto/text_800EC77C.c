@@ -90,14 +90,13 @@ s32 fn_800ECD40(s32 arg0) {
 
 s32 wcstombs(s8 *dst, u16 *src, u32 n) {
     s8 c;
-    s32 i = 0;
-    for (; n > 0; n--) {
+    u32 i;
+    for (i = 0; i < n; i++) {
         c = *src++;
         *dst++ = c;
         if (c == 0) {
             break;
         }
-        i++;
     }
     return i;
 }
@@ -257,10 +256,9 @@ char* fn_800EF0A4(char* dst, const char* src, size_t n) {
 char* fn_800EF0E8(char* dst, const char* src) {
     register unsigned char* d = (unsigned char*)dst;
     register const unsigned char* s = (const unsigned char*)src;
-    register unsigned long lw, mask, w;
-    register unsigned long da = (unsigned long)d & 3;
+    register unsigned long lw, mask, w, lg;
     register unsigned long a = (unsigned long)s & 3;
-    if (da != a) {
+    if (((unsigned long)d & 3) != a) {
         goto bytes;
     }
     if (a) {
@@ -274,10 +272,11 @@ char* fn_800EF0E8(char* dst, const char* src) {
         d++;
         s++;
     }
-    w = *(unsigned long*)s;
+    lg = *(unsigned long*)s;
     lw = lbl_801FEF14;
     mask = lbl_801FEF10;
-    if (!((w + lw) & mask)) {
+    w = lg;
+    if (!((lg + lw) & mask)) {
         unsigned long* wd = (unsigned long*)d - 1;
         unsigned long* ws = (unsigned long*)s;
         do {
