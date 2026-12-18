@@ -1459,6 +1459,43 @@ void fn_80146990(void *arg0) {
     }
 }
 
+void *fn_801469EC(void **arg0) {
+    extern M2C_UNK fn_801615F4(M2C_UNK *, M2C_UNK, M2C_UNK *);
+    extern M2C_UNK lbl_801FF120;
+    extern char lbl_801A6314[];
+    extern void *fn_8015ACF0(int);
+    extern void *fn_801578EC(void);
+    void *n;
+    void *result = NULL;
+    void **tail = &result;
+    void *list;
+    void **p;
+    f32 *src;
+    f32 pad[2];
+    if (arg0 == NULL) {
+        return NULL;
+    }
+    for (; *arg0 != NULL; arg0++) {
+        list = NULL;
+        p = &list;
+        src = (f32 *)*arg0;
+        for (; *(u32 *)src != 0; src += 2) {
+            n = fn_8015ACF0(0xC);
+            if (n == NULL) {
+                fn_801615F4(&lbl_801FF120, 0x1A9, (M2C_UNK *)lbl_801A6314);
+            }
+            memset(n, 0, 0xC);
+            *p = n;
+            ((f32 *)*p)[2] = src[1];
+            p = (void **)*p;
+        }
+        *tail = fn_801578EC();
+        ((void **)*tail)[1] = list;
+        tail = (void **)*tail;
+    }
+    return result;
+}
+
 #pragma auto_inline reset
 void **fn_80146C94(void **arg0) {
     extern u32 fn_8015B148();
