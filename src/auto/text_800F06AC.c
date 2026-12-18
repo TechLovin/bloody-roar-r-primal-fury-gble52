@@ -818,7 +818,6 @@ u32 fn_800F4B40(void) {
     return gTRKCPUState[0x80 / 4];
 }
 
-s32 fn_800F33A0(u8, u32, u32 *, u8 *, s32, s32);
 int fn_800F4B50_tmp(void) {
     u8 sp8;
     u8 spC[4];
