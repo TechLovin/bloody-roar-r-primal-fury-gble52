@@ -1,6 +1,7 @@
 /* Functions from 0x800F06AC to 0x8011EB90, found by decomp-toolkit. */
 #include "common.h"
 
+typedef struct Buf { u8 pad0[8]; s32 cnt; u32 pos; u8 data[0x880]; } Buf;
 typedef struct SIPacketX {
     s32 chan;
     u32 output;
@@ -829,6 +830,16 @@ s32 fn_80107D6C(void) {
     return 0x80000000;
 }
 
+u32 fn_80109E38(u32 arg0) {
+    u32 old = lbl_801FFB3C;
+    lbl_801FFB3C = arg0;
+    if (arg0 != 0) {
+        fn_801003A8(fn_80109DD8);
+    } else {
+        fn_80100474(fn_80109DD8);
+    }
+    return old;
+}
 #pragma scheduling off
 s32 __PADDisableRecalibration(s32 arg0) {
     s32 en = OSDisableInterrupts();
@@ -914,9 +925,7 @@ void fn_8010A064(u32 arg0) {
     u32 a;
     u32 b;
     if (arg0 != fn_8010A13C()) {
-        if ((u32)fn_8010A314() != 0 || arg0 != 1) {
-            SIREG6C00 = (SIREG6C00 & ~1) | arg0;
-        } else {
+        if ((u32)fn_8010A314() == 0 && arg0 == 1) {
             a = fn_8010A36C();
             b = fn_8010A340();
             fn_8010A350(0);
@@ -928,6 +937,8 @@ void fn_8010A064(u32 arg0) {
             OSRestoreInterrupts(en);
             fn_8010A324(a);
             fn_8010A350(b);
+        } else {
+            SIREG6C00 = (SIREG6C00 & ~1) | arg0;
         }
     }
 }
