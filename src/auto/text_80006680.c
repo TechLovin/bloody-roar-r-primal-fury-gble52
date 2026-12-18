@@ -7378,6 +7378,13 @@ void fn_800EAD30(void) {
     }
 }
 
+void fn_800EAD50(void) {
+    extern u8 *lbl_801FF8B8;
+    if (lbl_801FF8B8 != NULL) {
+        *(u16 *)(lbl_801FF8B8 + 0x164) |= 0x22;
+    }
+}
+
 void fn_800EAD6C(void) {
     extern u8 *lbl_801FF8B8;
     u8 *p = lbl_801FF8B8;
