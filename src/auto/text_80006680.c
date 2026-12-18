@@ -11946,6 +11946,9 @@ extern char lbl_8019A060[];
 extern char lbl_8019A078[];
 extern char lbl_80199908[];
 extern char lbl_801FEE6C[4];
+extern void fn_800C89D4(void);
+extern void fn_800C89D8(void);
+extern void fn_800C89DC(s32);
 void fn_800C882C(s32 *arg0) {
     fn_80010494(*arg0);
     fn_800077F8(lbl_801A8760, (s32)arg0);
