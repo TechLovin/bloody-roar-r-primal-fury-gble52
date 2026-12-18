@@ -403,6 +403,27 @@ s32 fn_80116078(void) {
     return (lbl_801FEFB1 << 0xD) - 0x18;
 }
 
+s32 fn_80116178(s32 *arg0) {
+    s32 fn_8011670C(s32, s32);
+    s32 fn_80116970(s32, s32);
+    extern s32 lbl_801FFC38;
+    extern s32 lbl_801FFC3C;
+    extern s32 lbl_801FFC40;
+    extern s32 lbl_801FFC44;
+    if ((s32) lbl_801FFC3C != 0) {
+        if ((s32) lbl_801FFC38 != 0) {
+            if (arg0 != NULL) {
+                *arg0 = fn_8011670C(lbl_801FFC40, lbl_801FFC44);
+            }
+        } else if (arg0 != NULL) {
+            *arg0 = fn_80116970(lbl_801FFC40, lbl_801FFC44);
+        }
+        lbl_801FFC3C = 0;
+        return 1;
+    }
+    return 0;
+}
+
 void fn_80116570(void) {
     extern s32 lbl_801FFC2C;
     lbl_801FFC2C = 0;
