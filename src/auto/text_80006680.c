@@ -187,7 +187,7 @@ int fn_800086DC(int arg0, int arg1) {
     return lbl_801A8958.e;
 }
 
-void fn_80009A48(void) {
+void fn_80009A48() {
     M2C_UNK fn_80150ADC(M2C_UNK);
     fn_80150ADC(1);
 }
