@@ -746,6 +746,16 @@ void fn_8013F570(void *arg0, f32 farg0) {
     }
 }
 
+typedef struct N8014683C {
+    s32 unk0;
+    struct N8014683C *next;
+    s32 pad[4];
+    void *unk18;
+} N8014683C;
+typedef struct M8014683C {
+    struct M8014683C *next;
+    s32 unk4;
+} M8014683C;
 #pragma dont_inline on
 void fn_8013F8EC(Obj8013F8EC *arg0) {
     void fn_8014595C(void *);
