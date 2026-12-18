@@ -7412,25 +7412,29 @@ extern void fn_800A6728(void);
 extern s32 fn_800B15EC(s32);
 extern void fn_800B1CC0(void);
 void fn_800A3EA8(void) {
-    extern struct { u8 pad[0x64]; u32 f64; s32 f68; s32 f6C; s32 f70; } lbl_801AEEC0;
-    extern struct { u8 pad[0x1C4]; s32 f1C4; s32 f1C8; s32 f1CC; s32 f1D0; } lbl_80196940;
-    if (lbl_801AEEC0.f64 != 0U) {
-        fn_800077F8(lbl_801A8760, lbl_801AEEC0.f64);
+    typedef struct { u8 pad[0x64]; u32 f64; s32 f68; s32 f6C; s32 f70; } BlkA;
+    typedef struct { u8 pad[0x1C4]; s32 f1C4; s32 f1C8; s32 f1CC; s32 f1D0; } BlkB;
+    extern BlkA lbl_801AEEC0;
+    extern BlkB lbl_80196940;
+    BlkA *a = &lbl_801AEEC0;
+    BlkB *b = &lbl_80196940;
+    if (a->f64 != 0U) {
+        fn_800077F8(lbl_801A8760, a->f64);
     }
-    lbl_801AEEC0.f68 = 0;
-    lbl_801AEEC0.f64 = 0;
-    lbl_801AEEC0.f6C = 0;
-    lbl_801AEEC0.f70 = 0;
-    fn_800A5994((u8 *)&lbl_801AEEC0);
+    a->f68 = 0;
+    a->f64 = 0;
+    a->f6C = 0;
+    a->f70 = 0;
+    fn_800A5994((u8 *)a);
     fn_800AABD0();
     fn_800AB394();
     fn_800A6728();
     fn_800B15EC(0xB000);
     fn_800B15EC(0x4000);
-    lbl_80196940.f1C4 = 0;
-    lbl_80196940.f1C8 = 0;
-    lbl_80196940.f1CC = 0;
-    lbl_80196940.f1D0 = 0;
+    b->f1C4 = 0;
+    b->f1C8 = 0;
+    b->f1CC = 0;
+    b->f1D0 = 0;
     fn_800A51E4(0xE);
     fn_800B1C18(2);
     fn_800B1CC0();
@@ -9288,10 +9292,12 @@ void fn_800B6E70(u8 *obj, s32 i, s32 k, f32 v) {
     BoneSlot *p = *(BoneSlot **)(obj + 0x100);
     if (p != NULL) {
         p += i;
-        if (k == 4) {
+        if (k != 4) {
+            if (k < 4) {
+                p->f6C[k] = v;
+            }
+        } else {
             p->f54 = v;
-        } else if (k < 4) {
-            p->f6C[k] = v;
         }
     }
 }
@@ -9437,6 +9443,19 @@ void fn_800B764C(u8 *obj) {
         *(s32 *)(obj + 0x108) = 0;
         *(s32 *)(obj + 0x104) = 0;
     }
+}
+
+void fn_800B77AC(f32 *a, f32 *b, f32 *c, f32 t) {
+    f32 d[3];
+    d[0] = b[0] - a[0];
+    d[1] = b[1] - a[1];
+    d[2] = b[2] - a[2];
+    d[0] *= t;
+    d[1] *= t;
+    d[2] *= t;
+    c[0] = a[0] + d[0];
+    c[1] = a[1] + d[1];
+    c[2] = a[2] + d[2];
 }
 
 extern f32 lbl_80201200;
