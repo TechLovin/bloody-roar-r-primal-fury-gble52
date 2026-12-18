@@ -30,6 +30,8 @@ extern SIRegsX Si_801A07E0;
 s32 fn_8010060C();
 s32 fn_80100818(s32);
 typedef struct Node { struct Node *next; int unk4; int unk8; } Node;
+typedef struct DvdCtx { u8 pad0[0x30]; s32 unk30; u32 unk34; void (*unk38)(void); } DvdCtx;
+typedef struct DvdEnt { u32 flags; s32 unk4; s32 unk8; } DvdEnt;
 
 
 extern unsigned char *gTRKInputPendingPtr[];
