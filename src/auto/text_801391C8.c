@@ -893,6 +893,26 @@ void fn_80141FCC(void *arg0, s32 arg1, f32 farg0, f32 farg1) {
     }
 }
 
+void fn_80141FE4(void *arg0, s32 arg1) {
+    struct S { char pad[0x18]; void *unk18; } *p = arg0;
+    extern void fn_80156480(void *, s32);
+    extern void *fn_80156CE8();
+    extern M2C_UNK fn_801615F4(M2C_UNK *, M2C_UNK, M2C_UNK *);
+    extern M2C_UNK lbl_801A60CC[];
+    extern M2C_UNK lbl_801FF0D0;
+    extern M2C_UNK lbl_801FF0E4;
+    if (p == NULL) {
+        fn_801615F4(&lbl_801FF0D0, 0x54E, &lbl_801FF0E4);
+    }
+    if (p->unk18 == NULL) {
+        p->unk18 = fn_80156CE8();
+        if (p->unk18 == NULL) {
+            fn_801615F4(&lbl_801FF0D0, 0x551, lbl_801A60CC);
+        }
+    }
+    fn_80156480(p->unk18, arg1);
+}
+
 s32 fn_8014206C(void *arg0) {
     extern void fn_80156744();
     if (arg0 != NULL && *(void **)((char *)arg0 + 0x18) != NULL) {
