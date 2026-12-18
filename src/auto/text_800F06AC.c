@@ -5960,6 +5960,16 @@ void fn_801194D8(u32 unused, void *arg1) {
     fn_800FD3B8(&lbl_801FFC8C);
 }
 
+void fn_801197CC(u32 arg0, u32 arg1) {
+    u32 *p = (u32 *)((u8 *)gx + 0x7C);
+    *p = (*p & ~0xFF) | (arg0 & 0xFF);
+    p = (u32 *)((u8 *)gx + 0x7C);
+    *p = (*p & 0xFFF8FFFF) | (arg1 << 16);
+    GXWGFifo.u8 = 0x61;
+    GXWGFifo.u32 = *(u32 *)((u8 *)gx + 0x7C);
+    *(u16 *)((u8 *)gx + 2) = 0;
+}
+
 void fn_80119824(u32 arg0, u32 arg1) {
     u32 *p = (u32 *)((u8 *)gx + 0x7C);
     *p = (*p & 0xFFFF00FF) | ((arg0 & 0xFF) << 8);
