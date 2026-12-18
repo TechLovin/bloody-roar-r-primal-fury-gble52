@@ -5,6 +5,12 @@ void fn_80007624(void) {
 
 }
 
+s32 fn_800083D4(void) {
+    extern s32 lbl_801FF478;
+    lbl_801FF478 += 1;
+    return lbl_801FF478;
+}
+
 s16 fn_8000B8F0(void) {
     extern s16 lbl_801FF4A0;
     return lbl_801FF4A0;
