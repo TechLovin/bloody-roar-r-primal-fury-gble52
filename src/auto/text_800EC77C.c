@@ -289,22 +289,30 @@ void fn_800ED4AC(char *s, const char *fmt, ...) {
     va_list args;
     StrCtx ctx;
     u32 n;
+    u32 max = -1;
     va_start(args, fmt);
     ctx.s = s;
-    ctx.max = -1;
+    ctx.max = max;
     ctx.count = 0;
     n = __pformatter(fn_800ED674, &ctx, fmt, args);
-    s[n < (u32)-1 ? n : -2] = 0;
+    if (n >= max) {
+        n = max - 1;
+    }
+    s[n] = 0;
 }
 
 void fn_800ED580(char *s, const char *fmt, va_list args) {
     StrCtx ctx;
     u32 n;
+    u32 max = -1;
     ctx.s = s;
-    ctx.max = -1;
+    ctx.max = max;
     ctx.count = 0;
     n = __pformatter(fn_800ED674, &ctx, fmt, args);
-    s[n < (u32)-1 ? n : -2] = 0;
+    if (n >= max) {
+        n = max - 1;
+    }
+    s[n] = 0;
 }
 
 extern s32 fwide(FileFlags *, s32);
@@ -314,6 +322,18 @@ s32 vprintf(const char *fmt, va_list args) {
         return -1;
     }
     return __pformatter(__FileWrite, f, fmt, args);
+}
+
+void fn_800ED674(s32 *p, void *src, u32 n) {
+    u32 len;
+    s32 pos = p[2];
+    if (pos + n <= (u32)p[1]) {
+        len = n;
+    } else {
+        len = p[1] - pos;
+    }
+    memcpy(p[0] + pos, src, len);
+    p[2] += len;
 }
 
 s32 __FileWrite(s32 file, void *buf, u32 n) {
@@ -607,9 +627,8 @@ extern f32 lbl_8020170C;
 extern f32 lbl_80201710;
 extern f32 lbl_8020171C;
 f32 fn_800F01E8(f32 y, f32 x) {
-    s32 sx, sy;
-    sy = *(s32 *)&y & 0x80000000;
-    sx = *(s32 *)&x & 0x80000000;
+    s32 sx = *(s32 *)&x & 0x80000000;
+    s32 sy = *(s32 *)&y & 0x80000000;
     if (sx == sy) {
         if (sx != 0) {
             return fn_800EFEE4(y / x) - lbl_8020171C;
