@@ -364,6 +364,19 @@ void fn_800F1800(void *arg0, u8 arg1) {
     }
 }
 
+s32 fn_800F1840(u32 *arg0, u32 arg1) {
+    s32 ret = 0;
+    if (arg1 > 0x880) {
+        ret = 0x301;
+    } else {
+        arg0[3] = arg1;
+        if (arg1 > arg0[2]) {
+            arg0[2] = arg1;
+        }
+    }
+    return ret;
+}
+
 s32 fn_800F2058(void) {
     return 0;
 }
@@ -733,7 +746,8 @@ s32 fn_800F4C40(u32 arg0, u32 arg1, u32 arg2) {
 extern TRKInsn5 lbl_8017B040;
 void fn_800F4F6C();
 void fn_800F4CC4(s32 arg0, u32 arg1, s32 arg2) {
-    TRKInsn5 buf = lbl_8017B040;
+    TRKInsn5 buf;
+    buf = lbl_8017B040;
     if (arg2 != 0) {
         buf.w[0] = ((arg1 & 0xFE0) << 6) | 0x7C800000 | ((arg1 & 0x1F) << 16) | 0x2A6;
         buf.w[1] = 0x90830000;
@@ -741,18 +755,23 @@ void fn_800F4CC4(s32 arg0, u32 arg1, s32 arg2) {
         buf.w[0] = 0x80830000;
         buf.w[1] = ((arg1 & 0xFE0) << 6) | 0x7C800000 | ((arg1 & 0x1F) << 16) | 0x3A6;
     }
-    fn_800F4F6C(buf.w);
+    fn_800F4F6C(arg0, buf.w);
 }
 
 extern TRKInsn5 lbl_8017B054;
-void fn_800F4D74(u32 arg0, u32 arg1, s32 arg2) {
-    TRKInsn5 buf = lbl_8017B054;
+void fn_800F4D74(s32 arg0, u32 arg1, s32 arg2) {
+    u32 buf[5];
+    buf[0] = lbl_8017B054.w[0];
+    buf[1] = lbl_8017B054.w[1];
+    buf[2] = lbl_8017B054.w[2];
+    buf[3] = lbl_8017B054.w[3];
+    buf[4] = lbl_8017B054.w[4];
     if (arg2 != 0) {
-        buf.w[0] = (arg1 << 21) | 0xF0030000;
+        buf[0] = (arg1 << 21) | 0xF0030000;
     } else {
-        buf.w[0] = (arg1 << 21) | 0xE0030000;
+        buf[0] = (arg1 << 21) | 0xE0030000;
     }
-    fn_800F4F6C(buf.w);
+    fn_800F4F6C(arg0, buf);
 }
 
 #pragma peephole reset
