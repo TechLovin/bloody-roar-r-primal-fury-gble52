@@ -2587,4 +2587,13 @@ void fn_800EB07C(void) {
     fn_800EB8EC();
     fn_800E9CDC();
 }
+typedef struct Obj6C {
+    s32 f0, f4;
+    s32 f8;
+    s32 fC;
+    void *f10;
+    char *f14;
+    char *f18;
+} Obj6C;
 
+typedef struct Obj6D { s32 f0; s32 f4; } Obj6D;
