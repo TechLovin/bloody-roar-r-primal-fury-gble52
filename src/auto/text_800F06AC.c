@@ -203,7 +203,7 @@ static inline int DvdEntValid(DvdEnt *e) {
 extern unsigned char *gTRKInputPendingPtr[];
 extern int fn_800F4B50(void);
 extern int fn_800F4C7C(void);
-extern void fn_800F593C(void);
+extern s32 fn_800F593C(void);
 extern void *fn_800F176C(s32);
 extern void fn_800F2078(void);
 extern int TRKGetNextEvent(unsigned char *);
@@ -2112,12 +2112,11 @@ s32 fn_800FC194(void) {
 u16 fn_800FC2B8(s32 idx) {
     extern s32 Scb_801CFE00[];
     extern void fn_800FBD10(s32, s32);
+    s32 pad[2];
     s32 *sram = Scb_801CFE00;
     s32 enabled = OSDisableInterrupts();
     s32 *lock = &sram[0x12];
     SramView *v;
-    u16 val;
-    s32 pad[2];
     if (*lock != 0) {
         OSRestoreInterrupts(enabled);
         v = 0;
@@ -2126,19 +2125,21 @@ u16 fn_800FC2B8(s32 idx) {
         *lock = 1;
         v = (SramView *)(Scb_801CFE00 + 5);
     }
-    val = v->a[idx + 10];
-    fn_800FBD10(0, 0x14);
-    return val;
+    {
+        u16 val = v->a[idx + 10];
+        fn_800FBD10(0, 0x14);
+        return val;
+    }
 }
 
 void fn_800FC33C(s32 idx, u16 val) {
     extern s32 Scb_801CFE00[];
     extern void fn_800FBD10(s32, s32);
+    s32 pad[2];
     s32 *sram = Scb_801CFE00;
     s32 enabled = OSDisableInterrupts();
     s32 *lock = &sram[0x12];
     SramView *v;
-    s32 pad[2];
     if (*lock != 0) {
         OSRestoreInterrupts(enabled);
         v = 0;
@@ -2150,9 +2151,9 @@ void fn_800FC33C(s32 idx, u16 val) {
     if (v->a[idx + 10] != val) {
         v->a[idx + 10] = val;
         fn_800FBD10(1, 0x14);
-    } else {
-        fn_800FBD10(0, 0x14);
+        return;
     }
+    fn_800FBD10(0, 0x14);
 }
 
 void __OSInitSystemCall(void) {
@@ -3024,20 +3025,19 @@ s32 fn_8010498C(s32 arg0, s32 arg1, s32 arg2) {
     extern u8 lbl_801D0CB0[];
     extern void fn_800F6D70(s32 *);
     extern void fn_801040B8(void);
-    extern void fn_800F6FCC(void *, s32, s32, s32, void *);
-    u32 *r = (u32 *)0xCC006000;
+    extern void fn_800F6FCC(void *, s32, s32, void *);
     s32 v = 0;
     s32 t;
     lbl_801FFA68 = arg2;
-    lbl_801FFA60 = v;
+    lbl_801FFA60 = 0;
     if (arg0 != 0) {
         v = 0x10000;
     }
-    r[2] = arg1 | (v | 0xE4000000);
-    r[7] = 1;
+    *(u32 *)0xCC006008 = arg1 | (v | 0xE4000000);
+    *(u32 *)0xCC00601C = 1;
     t = (*(u32 *)0x800000F8 >> 2) * 10;
     fn_800F6D70((s32 *)lbl_801D0CB0);
-    fn_800F6FCC(lbl_801D0CB0, 0x80000000, 0, t, fn_801040B8);
+    fn_800F6FCC(lbl_801D0CB0, 0, t, fn_801040B8);
     return 1;
 }
 
@@ -3099,22 +3099,23 @@ void fn_80104B54(void) {
 
 s32 fn_80104E80(s32 a, DvdCtx *b) {
     extern u32 lbl_801FFAB4;
-    int ok = 1;
+    int ok;
     if (a >= 0 && (u32)a < lbl_801FFAB4) {
         if (!(lbl_801FFAAC[a].flags & 0xFF000000)) {
             ok = 0;
         } else {
             ok = 1;
         }
+        if (ok != 0) {
+            return 0;
+        }
+        b->unk30 = lbl_801FFAAC[a].unk4;
+        b->unk34 = lbl_801FFAAC[a].unk8;
+        b->unk38 = NULL;
+        *(s32 *)((u8 *)b + 0xC) = 0;
+        return 1;
     }
-    if (ok != 0) {
-        return 0;
-    }
-    b->unk30 = lbl_801FFAAC[a].unk4;
-    b->unk34 = lbl_801FFAAC[a].unk8;
-    b->unk38 = NULL;
-    *(s32 *)((u8 *)b + 0xC) = 0;
-    return 1;
+    return 0;
 }
 
 s32 fn_80105294(u8 *a, u32 b);
