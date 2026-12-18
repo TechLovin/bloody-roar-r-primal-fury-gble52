@@ -2978,6 +2978,12 @@ void fn_8001B7A0(void *arg0, int arg1, int arg2) {
     }
 }
 
+void fn_8001B954(void *arg0, s32 arg1) {
+    unsigned *p = arg0;
+    p[0] &= 0xFFE07FFF;
+    *(unsigned *)((char *)arg0 + 0x124) &= 0x7FF7FFFF;
+}
+
 extern f32 lbl_80200380;
 extern f32 lbl_80200384;
 void fn_8001C0F0(void *arg0) {
@@ -3694,6 +3700,35 @@ s32 fn_80038A74(s32 arg0) {
     fn_800070DC();
     fn_80007564();
     return *(s32 *)(lbl_801A8D78 + 0x4C);
+}
+
+void fn_800393D8(u8 *arg0) {
+    extern f32 lbl_80200660;
+    *(s32 *)(arg0 + 0x1AC) = 0;
+    *(s32 *)(arg0 + 0x1B0) = 0;
+    *(f32 *)(arg0 + 0x1B4) = lbl_80200660;
+    *(f32 *)(arg0 + 0x1B8) = lbl_80200660;
+    *(f32 *)(arg0 + 0x1BC) = lbl_80200660;
+    *(f32 *)(arg0 + 0x1C0) = lbl_80200660;
+    *(s32 *)(arg0 + 0x1C4) = 0;
+    *(f32 *)(arg0 + 0x1C8) = lbl_80200660;
+    *(f32 *)(arg0 + 0x1CC) = lbl_80200660;
+    *(s32 *)(arg0 + 0x1D0) = 0;
+    *(f32 *)(arg0 + 0x1D4) = lbl_80200660;
+    *(f32 *)(arg0 + 0x1D8) = lbl_80200660;
+    *(s32 *)(arg0 + 0x1DC) = 0;
+    *(f32 *)(arg0 + 0x1E0) = lbl_80200660;
+    *(f32 *)(arg0 + 0x1E4) = lbl_80200660;
+    *(s32 *)(arg0 + 0x1E8) = 0;
+    *(f32 *)(arg0 + 0x1EC) = lbl_80200660;
+    *(f32 *)(arg0 + 0x1F0) = lbl_80200660;
+    *(f32 *)(arg0 + 0x1F4) = lbl_80200660;
+    *(f32 *)(arg0 + 0x1F8) = lbl_80200660;
+    *(f32 *)(arg0 + 0x1FC) = lbl_80200660;
+    *(f32 *)(arg0 + 0x200) = lbl_80200660;
+    *(f32 *)(arg0 + 0x204) = lbl_80200660;
+    *(f32 *)(arg0 + 0x208) = lbl_80200660;
+    *(s32 *)(arg0 + 0x20C) = 0;
 }
 
 void fn_8003AA44(void *arg0) {
@@ -6247,13 +6282,16 @@ void *fn_800BDB64(s32 arg0) {
 }
 
 u16 fn_800BDF24(s32 arg0) {
-    extern u16 lbl_801FF7E4[];
-    extern s32 lbl_801FF7F8[];
+    extern M2C_UNK lbl_801FF7E4;
+    extern M2C_UNK lbl_801FF7F8;
     s32 fn_8010D3A8(s32, u16 *);
-    u16 *temp_r29 = &lbl_801FF7E4[arg0];
-    s32 *temp_r30 = &lbl_801FF7F8[arg0];
-    s32 var_r28 = 0x7FFFFFFF;
+    s32 *temp_r30;
+    s32 var_r28;
+    u16 *temp_r29;
 
+    temp_r29 = (u16 *)((char *)&lbl_801FF7E4 + (arg0 * 2));
+    var_r28 = 0x7FFFFFFF;
+    temp_r30 = (s32 *)(&lbl_801FF7F8 + arg0 * 4);
     do {
         var_r28 -= 1;
         switch (fn_8010D3A8(arg0, temp_r29)) {
