@@ -4361,7 +4361,7 @@ void fn_8015B570(s32 *arg0, u8 arg1) {
         }
         break;
     case 4:
-        ((u8 *)arg0)[0x10] = ((u8 *)arg0)[0x10] + 1;
+        ((u8 *)arg0)[0x10]++;
         break;
     }
 }
