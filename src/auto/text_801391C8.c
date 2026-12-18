@@ -947,26 +947,20 @@ s32 fn_80143690(void *arg0) {
     return M2C_FIELD(arg0, s32 *, 0x28);
 }
 
+void fn_80144200(void *arg0) {
+    *(u32 *)((char *)arg0 + 8) |= 0xC0000000;
+}
+
 s32 fn_80144210(void *arg0) {
-    s32 ret, ok;
-    ret = ok = 1;
+    s32 ret = 1;
+    s32 ok = ret;
     if (!(*(u32 *)((char *)arg0 + 8) & 0x40000000)) {
-        u32 *o = *(u32 **)((char *)arg0 + 0x24);
-        s32 t = 0;
-        if (o != NULL && (o[2] & 2)) {
-            t = 1;
-        }
-        if (t == 0) {
+        if (chk144210(*(F144210 **)((char *)arg0 + 0x24)) == 0) {
             ok = 0;
         }
     }
     if (ok == 0) {
-        u32 *o = *(u32 **)((char *)arg0 + 0x28);
-        s32 t = 0;
-        if (o != NULL && (o[2] & 2)) {
-            t = 1;
-        }
-        if (t == 0) {
+        if (chk144210(*(F144210 **)((char *)arg0 + 0x28)) == 0) {
             ret = 0;
         }
     }
