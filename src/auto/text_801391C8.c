@@ -3396,6 +3396,7 @@ f32 fn_801522FC(f32 farg0, f32 farg1, f32 farg2, f32 farg3, f32 farg4, f32 farg5
 void fn_80152B90(s32 arg0, s32 arg1) {
     void fn_8015235C(s32, s32);
     void fn_80152800(s32);
+    s32 pad[2];
     fn_80152800(arg1);
     fn_8015235C(arg0, arg1);
 }
