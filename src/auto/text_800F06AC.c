@@ -136,6 +136,14 @@ s32 fn_800FFA6C(void) {
     return 4;
 }
 
+s32 fn_80104AE4(void) {
+    extern s32 lbl_801FFA60;
+    extern s32 lbl_801FFA80;
+    lbl_801FFA60 = 1;
+    lbl_801FFA80 = 1;
+    return 1;
+}
+
 s32 fn_801056E8(void) {
     return 1;
 }
