@@ -2877,12 +2877,14 @@ void fn_800245C0(s32 a, s32 b) {
 
 void fn_80024620(s32 a) {
     s32 *g = (s32 *)&lbl_801AAFF8;
-    if (g[3] < 8 && g[3] >= 0) {
+    switch (g[3]) {
+    case 0: case 1: case 2: case 3: case 4: case 5: case 6: case 7:
         g[0] = a | 1;
         g[3] = 3;
         g[8] = 0;
         fn_80023B40(0);
         fn_80023CE0(0);
+        break;
     }
 }
 
