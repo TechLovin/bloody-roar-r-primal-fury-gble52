@@ -73,7 +73,7 @@ void __kill_critical_regions(void) {
 
 }
 
-u8 fn_800ECD40(s32 arg0) {
+s32 fn_800ECD40(s32 arg0) {
     extern u8 lbl_8017A4A8[];
     if (arg0 == -1) {
         return -1;
@@ -235,12 +235,63 @@ char* fn_800EF078(char* dst, const char* src) {
     return dst;
 }
 
+char* fn_800EF0A4(char* dst, const char* src, size_t n) {
+    unsigned char* d = (unsigned char*)dst - 1;
+    const unsigned char* s = (const unsigned char*)src - 1;
+    n++;
+    while (--n) {
+        if (!(*++d = *++s)) {
+            while (--n) *++d = 0;
+            break;
+        }
+    }
+    return dst;
+}
+
+char* fn_800EF0E8(char* dst, const char* src) {
+    register unsigned char* d = (unsigned char*)dst;
+    register const unsigned char* s = (const unsigned char*)src;
+    register unsigned long w, lw;
+    register int a = (unsigned long)s & 3;
+    if (((unsigned long)d & 3) != a) {
+        goto bytes;
+    }
+    if (a) {
+        if (!(*d = *s)) return dst;
+        {
+            int n = 3 - a;
+            for (; n; n--) {
+                if (!(*++d = *++s)) return dst;
+            }
+        }
+        d++;
+        s++;
+    }
+    w = *(unsigned long*)s;
+    lw = lbl_801FEF14;
+    if (!((w + lw) & lbl_801FEF10)) {
+        unsigned long* wd = (unsigned long*)d - 1;
+        unsigned long* ws = (unsigned long*)s;
+        do {
+            *++wd = w;
+            w = *++ws;
+        } while (!((w + lw) & lbl_801FEF10));
+        d = (unsigned char*)(wd + 1);
+        s = (unsigned char*)ws;
+    }
+bytes:
+    if (!(*d = *s)) return dst;
+    do {
+    } while ((*++d = *++s));
+    return dst;
+}
+
 size_t strlen(const char* s) {
-    const unsigned char* p = (const unsigned char*)s - 1;
     size_t len = -1;
+    s--;
     do {
         len++;
-    } while (*++p);
+    } while (*++s);
     return len;
 }
 
