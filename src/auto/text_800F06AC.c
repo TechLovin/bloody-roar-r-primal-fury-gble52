@@ -130,6 +130,7 @@ extern u8 lbl_801D0980[];
 extern u32 Type_801A07F4[];
 s32 OSDisableInterrupts(void);
 void OSRestoreInterrupts(s32);
+typedef struct SramView { char pad[8]; u16 a[1]; } SramView;
 typedef struct MsgQ { char pad[8]; char queue[8]; void **msgArray; s32 msgCount; s32 firstIndex; s32 usedCount; } MsgQ;
 extern void fn_800FD2CC(void *);
 extern void fn_800FD3B8(void *);
