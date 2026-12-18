@@ -821,16 +821,15 @@ void fn_8013C748(void) {
 #pragma push
 #pragma dont_inline on
 void fn_8013CC18(s32 arg0) {
-    s32 sp24, sp20, sp1C, sp18, sp14, sp10;
-    s32 spC;
+    S_8013D7D8 s;
     if (fn_8013D774() == 0) {
-        sp10 = 0;
-        sp14 = fn_8013D77C();
-        sp18 = 0xFF;
-        sp1C = 0xFF;
-        sp20 = 4;
-        sp24 = 4;
-        fn_8013D7D8((S_8013D7D8*)&spC);
+        s.f4 = 0;
+        s.f8 = fn_8013D77C();
+        s.fC = 0xFF;
+        s.f10 = 0xFF;
+        s.f14 = 4;
+        s.f18 = 4;
+        fn_8013D7D8(&s);
     }
     fn_8013C9F4(arg0, 0);
     fn_8013DC68();
