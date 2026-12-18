@@ -1620,7 +1620,27 @@ s32 fn_8000CCF4(char *name) {
 }
 
 s32 fn_8000CD90(s32 arg) {
-    s32 e = fn_8000CCF4((char *)arg);
+    extern char lbl_801AA3C0[];
+    char *name = (char *)arg;
+    char **p;
+    char *e;
+    char *n;
+    s32 s;
+    s32 len;
+    for (p = *(char ***)(lbl_801AA3C0 + 0x18); (e = *p) != (char *)1; p = (char **)p[2]) {
+        s = (s32)name;
+        n = e + 0x1C;
+        len = strlen((char *)s);
+        if (len > 0xF) {
+            s = len + s;
+            s -= 0xF;
+        }
+        if (fn_800EEF54((s32)n, s) == 0) {
+            goto done;
+        }
+    }
+    e = 0;
+done:
     if (e != 0) {
         return 0;
     }
@@ -1628,7 +1648,26 @@ s32 fn_8000CD90(s32 arg) {
 }
 
 u32 fn_8000CE28(char *name) {
-    char *e = (char *)fn_8000CCF4(name);
+    extern char lbl_801AA3C0[];
+    char **p;
+    char *e;
+    char *n;
+    s32 s;
+    s32 len;
+    for (p = *(char ***)(lbl_801AA3C0 + 0x18); (e = *p) != (char *)1; p = (char **)p[2]) {
+        s = (s32)name;
+        n = e + 0x1C;
+        len = strlen((char *)s);
+        if (len > 0xF) {
+            s = len + s;
+            s -= 0xF;
+        }
+        if (fn_800EEF54((s32)n, s) == 0) {
+            goto done;
+        }
+    }
+    e = 0;
+done:
     if (e == 0) {
         return 0;
     }
@@ -3536,6 +3575,13 @@ s32 fn_80067514(void *arg0) {
     return 0;
 }
 
+s32 fn_80067E90(void *arg0) {
+    *(s32 *)((u8 *)arg0 + 0xA0) = 0xC;
+    *(s32 *)(lbl_801A8D78 + 0x60) = 0xE;
+    fn_800083E8(0x100000);
+    return 0;
+}
+
 s32 fn_80069380(void) {
     return 0;
 }
@@ -4470,18 +4516,20 @@ void fn_800B0884(f32 *v) {
 void fn_800B08A0(f32 *p) {
     extern f32 lbl_802011B8;
     extern f32 lbl_802011BC;
-    p[10] = lbl_802011BC;
-    p[5] = lbl_802011BC;
-    p[0] = lbl_802011BC;
-    p[11] = lbl_802011B8;
-    p[9] = lbl_802011B8;
-    p[8] = lbl_802011B8;
-    p[7] = lbl_802011B8;
-    p[6] = lbl_802011B8;
-    p[4] = lbl_802011B8;
-    p[3] = lbl_802011B8;
-    p[2] = lbl_802011B8;
-    p[1] = lbl_802011B8;
+    f32 z = lbl_802011BC;
+    f32 o = lbl_802011B8;
+    p[10] = z;
+    p[5] = z;
+    p[0] = z;
+    p[11] = o;
+    p[9] = o;
+    p[8] = o;
+    p[7] = o;
+    p[6] = o;
+    p[4] = o;
+    p[3] = o;
+    p[2] = o;
+    p[1] = o;
 }
 
 void fn_800B08DC(void *arg0, u8 arg1, void *arg2) {
@@ -5198,10 +5246,10 @@ void fn_800BECA4(s32 arg0) {
         case -1:
             *temp_r28 = 2;
             break;
+        case -2:
         default:
         case -10:
         case -128:
-        case 1:
             *temp_r28 = 1;
             var_r26 = 0;
             break;
