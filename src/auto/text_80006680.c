@@ -3924,6 +3924,13 @@ void fn_800A5C18(void) {
 
 }
 
+void fn_800A5FAC(s16 a) {
+    extern Unk800A5 *lbl_801FF704;
+    if (lbl_801FF704 != NULL) {
+        lbl_801FF704->flags = a;
+    }
+}
+
 void fn_800A6218(void) {
     extern s32 lbl_801FF704;
     lbl_801FF704 = 0;
