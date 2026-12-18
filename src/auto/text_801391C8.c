@@ -6,6 +6,11 @@ void fn_801391C8(s32 arg0) {
     lbl_801FFE4C = arg0;
 }
 
+void fn_8013D768(void) {
+    extern s32 lbl_801FFEA0;
+    lbl_801FFEA0 = 0;
+}
+
 s32 fn_8013D774(void) {
     extern s32 lbl_801FFEA0;
     return lbl_801FFEA0;
