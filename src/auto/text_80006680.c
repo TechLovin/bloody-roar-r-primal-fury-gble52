@@ -176,6 +176,20 @@ void fn_8000A33C(ObjA3 *o) {
     }
 }
 
+void fn_8000A3D0(ObjA3 *o) {
+    s32 i;
+    o->f8(o->f10, 0x100);
+    for (i = 1; i <= o->f6; i++) {
+        if (i == o->f7) {
+            fn_8000A6B0(o);
+        } else {
+            fn_8000A6E8(o);
+        }
+        o->f8(o->f10, i + 0x100);
+    }
+    o->f8(o->f10, 0x1FF);
+}
+
 void fn_8000A6B0(ObjA3 *o) {
     switch (o->f4) {
     case 0:
