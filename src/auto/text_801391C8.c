@@ -81,23 +81,22 @@ void fn_801393A4(void);
 void fn_80139708(void *self, int a, int b, u32 c);
 void fn_801397C0(void *self);
 void fn_8013981C(u32 self);
-void fn_80139708(void *self, int a, int b, u32 c) {
-    void *p;
+void fn_80139708(void *arg, int a, int b, u32 c) {
+    Node80139708 *self = arg;
+    Obj80139708 *p;
     u32 flag;
-    fn_8013DFC0(*(s32 *)((char *)self + 8));
+    fn_8013DFC0((s32)self->obj);
     flag = c & 0x4000000;
     if (flag == 0) {
-        void *o = *(void **)((char *)self + 8);
-        (*(void (**)(void *, u32))(*(char **)o + 0x3C))(o, c);
+        (*(void (**)(void *, u32))((char *)self->obj->vt + 0x3C))(self->obj, c);
     }
-    p = *(void **)((char *)self + 0xC);
+    p = self->list;
     while (p != 0) {
-        (*(void (**)(void *, int, int, u32))(*(char **)p + 0x3C))(p, a, b, c);
-        p = *(void **)((char *)p + 4);
+        (*(void (**)(void *, int, int, u32))((char *)p->vt + 0x3C))(p, a, b, c);
+        p = p->next;
     }
     if (flag == 0) {
-        void *o = *(void **)((char *)self + 8);
-        (*(void (**)(void *, u32))(*(char **)o + 0x50))(o, c);
+        (*(void (**)(void *, u32))((char *)self->obj->vt + 0x50))(self->obj, c);
     }
     fn_8013DFC0(0);
 }
