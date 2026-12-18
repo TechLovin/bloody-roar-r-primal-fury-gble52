@@ -1941,6 +1941,12 @@ s32 fn_80157338(void *arg0) {
     return 0;
 }
 
+void fn_801576A8(void) {
+    extern long long OSGetTime();
+    extern long long lbl_801FFFA0;
+    lbl_801FFFA0 = OSGetTime();
+}
+
 void fn_801576D0(void) {
     extern long long OSGetTime();
     extern float fn_800EC580(long long);
