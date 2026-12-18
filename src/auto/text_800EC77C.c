@@ -271,6 +271,38 @@ s32 fn_800EEEB8(void) {
     return ((u32) lbl_801FEF08 >> 0x10U) & 0x7FFF;
 }
 
+char *fn_800EEEDC(const char *s, int c) {
+    const u8 ch = c;
+    const u8 *p = (const u8 *)s - 1;
+    const u8 *last = 0;
+    u32 v;
+    do {
+        v = *++p;
+        if (v == ch) {
+            last = p;
+        }
+    } while (v != 0);
+    if (last != 0) {
+        return (char *)last;
+    }
+    if (ch != 0) {
+        return 0;
+    }
+    return (char *)p;
+}
+
+char *strchr(const char *s, int c) {
+    const u8 ch = c;
+    const u8 *p = (const u8 *)s - 1;
+    u32 v;
+    while ((v = *++p) != ch) {
+        if (v == 0) {
+            return 0;
+        }
+    }
+    return (char *)p;
+}
+
 typedef unsigned int size_t;
 extern unsigned int lbl_801FEF10;
 extern unsigned int lbl_801FEF14;
@@ -447,11 +479,12 @@ f64 fn_800EFC7C(f64 x, f64 y) {
 }
 
 f64 fn_800EFCA8(f64 x, s32 *eptr) {
-    s32 hx, ix;
+    s32 hx, ix, lx;
     hx = __HI(x);
     ix = 0x7FFFFFFF & hx;
+    lx = __LO(x);
     *eptr = 0;
-    if (ix >= 0x7FF00000 || ((ix | __LO(x)) == 0)) {
+    if (ix >= 0x7FF00000 || ((ix | lx) == 0)) {
         return x;
     }
     if (ix < 0x00100000) {
@@ -484,13 +517,32 @@ void fn_800F0114(f32 x) {
     fn_800EFEE4();
 }
 
-void fn_800F0304(void) {
-    M2C_UNK fn_800F0344();
-    fn_800F0344();
+f32 fn_800F0134(f32 x) {
+    extern f32 lbl_8019E5B8;
+    extern f32 lbl_8019E5BC;
+    if (x > 0.0f) {
+        f32 y = __frsqrte(x);
+        y = 0.5f * y * -(x * (y * y) - 3.0f);
+        y = 0.5f * y * -(x * (y * y) - 3.0f);
+        return 0.5f * y * -(x * (y * y) - 3.0f);
+    }
+    if (x != 0.0f) {
+        return lbl_8019E5B8;
+    }
+    return lbl_8019E5BC;
 }
 
-void fn_800F0324(void) {
-    M2C_UNK fn_800F04D8();
-    fn_800F04D8();
+f32 fn_800F01A4(f32 x) {
+    return 1.5707964f - ((f32 (*)(f32))fn_800F0114)(x * fn_800F0134(1.0f - x * x));
+}
+
+f32 fn_800F0304(void) {
+    f32 fn_800F0344();
+    return fn_800F0344();
+}
+
+f32 fn_800F0324(f32 x) {
+    f32 fn_800F04D8();
+    return fn_800F04D8();
 }
 
