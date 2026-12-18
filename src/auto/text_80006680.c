@@ -147,6 +147,14 @@ void fn_80006BA0(void *arg0) {
     fn_80006854(M2C_FIELD(arg0, f32 *, 8), M2C_FIELD(arg0, f32 *, 0));
 }
 
+void fn_80006C5C(f32 *out, s32 x, s32 y) {
+    s32 a = (x + 2) >> 2;
+    s32 b = (y + 2) >> 2;
+    out[0] = lbl_801FF46C[(a + 0x1000) & 0x3FFF] * lbl_801FF46C[(b + 0x1000) & 0x3FFF];
+    out[1] = lbl_801FF46C[b & 0x3FFF];
+    out[2] = lbl_801FF46C[a & 0x3FFF] * lbl_801FF46C[(b + 0x1000) & 0x3FFF];
+}
+
 extern f32 *lbl_801FF46C;
 extern f32 lbl_80200120, lbl_80200138, lbl_8020013C;
 void fn_80006CBC(f32 *out, s32 x, s32 y, f32 scale) {
