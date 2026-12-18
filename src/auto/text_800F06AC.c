@@ -121,7 +121,7 @@ struct TT_800FC698 { char pad[0x2d0]; s32 prio; s32 base; char pad2[0x1c]; TL_80
 extern TN_800FC894 *fn_800FC6D4(TN_800FC894 *, s32);
 
 extern s32 lbl_801CDE20[];
-extern void DBInitComm(void), DBInitInterrupts(void), DBQueryData(void), DBWrite(void);
+extern void DBInitComm(), DBInitInterrupts(), DBQueryData(), DBWrite(void);
 extern s32 DBRead(s32, s32);
 void DBOpen(void);
 void DBClose(void);
@@ -6023,6 +6023,19 @@ void fn_80113FDC(void) {
     lbl_801FFC18 |= 0x2000;
 }
 
+extern s32 fn_8011271C();
+s32 fn_80114694(u32 arg0) {
+    if (arg0 == 0) {
+        lbl_801FFC08 = 0xD;
+    }
+    if (fn_8011271C() == 0) {
+        lbl_801FFC08 = 0xD;
+        return 0;
+    }
+    lbl_801FFC08 = 0;
+    return 1;
+}
+
 u8 fn_801146EC(void) {
     extern u8 lbl_801FFC08;
     return lbl_801FFC08;
@@ -6132,8 +6145,8 @@ void fn_801158B0(void) {
     if (fn_80114C8C((void *)lbl_801FFC24) == 0) {
         lbl_801FFC34 = 0x87;
     } else {
-        lbl_801FFC24 = a;
         lbl_801FEFB4 = b;
+        lbl_801FFC24 = a;
         lbl_801FFC20 = a;
         lbl_801FEFB1 = b;
         lbl_801FEFB0 = b;
