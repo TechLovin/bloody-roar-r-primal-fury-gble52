@@ -3498,6 +3498,7 @@ s32 fn_80153F94(void) {
     return sum;
 }
 
+#pragma dont_inline on
 void fn_80154378(void *a0, s32 a1) {
     PoolNode *arg0 = a0;
     PoolNode *arg1 = (PoolNode *)a1;
@@ -3506,6 +3507,7 @@ void fn_80154378(void *a0, s32 a1) {
     arg0->unkC = arg0->unkC + 1;
     arg0->unk8 = arg0->unk8 - 1;
 }
+#pragma dont_inline reset
 
 void fn_801543A0(void *arg0, int arg1, int arg2) {
     extern char lbl_801A6D58[];
@@ -3631,6 +3633,21 @@ void fn_80155628(s32 arg0) {
 f32 fn_80155AD8(void) {
     extern f32 lbl_80201D4C;
     return lbl_80201D4C;
+}
+
+void fn_80155AE0(void **arg0) {
+    extern void fn_8014BC2C(s32);
+    extern char lbl_801FB3A4[];
+    void **p = arg0;
+    void **next;
+    while (p != NULL) {
+        next = *p;
+        if (p != NULL) {
+            fn_8014BC2C((s32)p[2]);
+            fn_80154378(lbl_801FB3A4, (s32)p);
+        }
+        p = next;
+    }
 }
 
 void fn_80155B50(void **arg0, void **arg1) {
@@ -4478,6 +4495,24 @@ void fn_8015B570(s32 *arg0, u8 arg1) {
     }
 }
 
+extern s32 lbl_801FF370, lbl_801FF378, lbl_801A77F0;
+void fn_8015C49C(s32 *, s32, s32, s32);
+void fn_8015BDC0(s32 *, s32, s32, s32);
+void fn_8015C988(s32 *arg0, s32 arg1, s8 arg2) {
+    if (arg0 == 0) {
+        fn_801615F4(&lbl_801FF370, 0x347, &lbl_801FF378);
+    }
+    if (fn_8015B534(arg0) != 1) {
+        fn_801615F4(&lbl_801FF370, 0x348, &lbl_801A77F0);
+    }
+    arg0[0x64 / 4] = arg1;
+    if (arg2 == -1) {
+        ((u8 *)arg0)[0x68] = 0xFF;
+    } else {
+        ((u8 *)arg0)[0x68] = arg2;
+    }
+}
+
 s32 fn_8015CBAC(u8 *a, s32 idx, u8 *c) {
     u8 *e = a + idx * 8;
     u8 *t = *(u8 **)(e + 0x48);
@@ -4700,18 +4735,16 @@ void fn_80162B3C(N8016 *arg0, s32 arg1, u8 arg2) {
     extern u8 lbl_801FFFC8;
     extern u8 *lbl_801FFFE0;
     N8016 *n;
-    s32 off;
     u8 lvl = (&lbl_801FFFC8)[1];
     arg0->x1C = arg1;
     arg0->b3 = lvl + 1;
     arg0->b5 = arg2;
-    off = arg0->b3 * 4;
-    for (n = *(N8016 **)(lbl_801FFFE4 + off); n != NULL && n->b5 < arg0->b5; n = n->prev) {
+    for (n = *(N8016 **)(lbl_801FFFE4 + arg0->b3 * 4); n != NULL && n->b5 < arg0->b5; n = n->prev) {
     }
     if (n != NULL) {
         n = n->next;
     } else {
-        n = *(N8016 **)(lbl_801FFFE0 + off);
+        n = *(N8016 **)(lbl_801FFFE0 + arg0->b3 * 4);
     }
     fn_80162874(arg0, (s32)n);
 }
