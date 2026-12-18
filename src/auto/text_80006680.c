@@ -4519,9 +4519,9 @@ void fn_80025E6C(void) {
     g[8] = g[8] + 1;
     if (g[3] < 8) {
         if (g[3] < 0) {
-            return;
+        } else {
+            g[7] = g[7] + 1;
         }
-        g[7] = g[7] + 1;
     }
 }
 
@@ -4561,6 +4561,15 @@ void fn_800263C0(void) {
             s->fC |= 0x40;
         }
     }
+}
+
+extern s32 fn_800083E8(s32);
+extern void fn_80008544(s32, s32, s32);
+extern u8 lbl_801AB6B0[];
+extern void fn_8002A130(s32 *, s32, u32, u32 *);
+void fn_8002A8E4(void) {
+    *(s32 *)(lbl_801A8D78 + 0x58) = 0x3E9;
+    fn_800083E8(0x800);
 }
 
 void fn_8002AFE0(void) {
