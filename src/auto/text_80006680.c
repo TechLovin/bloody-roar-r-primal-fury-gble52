@@ -1296,10 +1296,9 @@ u32 fn_8000E92C(s32 arg0) {
 }
 
 void fn_8000E9FC(void) {
-    M2C_UNK fn_800AA1E4(M2C_UNK);
+    M2C_UNK fn_800AA1E4(M2C_UNK, M2C_UNK);
     M2C_UNK fn_8016317C(M2C_UNK);
-    fn_8016317C(0xB000);
-    fn_800AA1E4(2);
+    fn_800AA1E4(fn_8016317C(0xB000), 2);
 }
 
 void fn_8000EA2C(void) {
