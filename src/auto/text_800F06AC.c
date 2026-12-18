@@ -32,7 +32,7 @@ s32 fn_80100818(s32);
 typedef struct Node { struct Node *next; int unk4; int unk8; } Node;
 
 
-extern unsigned char *gTRKInputPendingPtr;
+extern unsigned char *gTRKInputPendingPtr[];
 extern void fn_800F4B50(void);
 extern int fn_800F4C7C(void);
 extern void fn_800F593C(void);
