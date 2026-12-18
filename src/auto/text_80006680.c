@@ -95,6 +95,11 @@ void fn_800160D0(void) {
 
 }
 
+void fn_8001A3A4(void) {
+    M2C_UNK fn_8001A26C();
+    fn_8001A26C();
+}
+
 void fn_8001C268(void *arg0, s32 arg1) {
     M2C_FIELD(arg0, s32 *, 0x28C) = (s32) (arg1 << 8);
 }
