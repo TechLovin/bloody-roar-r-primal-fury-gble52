@@ -3554,6 +3554,27 @@ void fn_800116E4(EObj *o) {
     }
 }
 
+void fn_80010A64(void *, void *, void *);
+void fn_800127A4(void *arg0) {
+    u8 *a = arg0;
+    u8 *p = *(u8 **)(a + 0x38);
+    u8 *q = *(u8 **)(p + 0xA8);
+    if (!(*(u32 *)p & 0x10)) {
+        fn_80010A64(q, p, *(u8 **)(p + 0xA4) + 0xCC);
+        if (*(u32 *)p & 8) {
+            u8 *r = *(u8 **)(p + 0xA4);
+            fn_80102FE4(r + 0x9C, r + 0xCC, q + 0x44);
+        }
+        if (*(u8 **)(q + 0xC) != NULL) {
+            fn_80102FE4(*(u8 **)(q + 0xC) + 0x44, q + 0x44, q + 0x44);
+        } else if (*(void **)(a + 0xFC) != NULL) {
+            fn_80102FE4(*(void **)(a + 0xFC), q + 0x44, q + 0x44);
+        }
+        *(u32 *)p |= 0x1D0;
+    }
+    fn_80006854(*(f32 *)(q + 0x6C), *(f32 *)(q + 0x4C));
+}
+
 void fn_80012F88(void) {
 
 }
@@ -5880,16 +5901,20 @@ void fn_80041C98(char *arg0) {
 }
 
 f32 fn_80041CD8(char *arg0, char *arg1) {
-    Vec3_ a, b, c;
+    f32 a[3], b[3], c[3];
+    f32 *p;
     f32 d1, d2;
-    getpos2(*(char **)(*(char **)(*(char **)(arg0 + 0x108) + 0x38) + 0x4E0), &a);
-    getpos2(*(char **)(*(char **)(*(char **)(arg1 + 0x108) + 0x38) + 0x4E0), &b);
-    getpos2(*(char **)(*(char **)(*(char **)(arg1 + 0x108) + 0x38) + 0x2C4), &c);
-    a.y = lbl_802006E8;
-    b.y = lbl_802006E8;
-    c.y = lbl_802006E8;
-    d1 = fn_80103CB4(&a.x, &b.x);
-    d2 = fn_80103CB4(&a.x, &c.x);
+    p = (f32 *)(*(char **)(*(char **)(*(char **)(arg0 + 0x108) + 0x38) + 0x4E0) + 0x44);
+    a[0] = p[3]; a[1] = p[7]; a[2] = p[11];
+    p = (f32 *)(*(char **)(*(char **)(*(char **)(arg1 + 0x108) + 0x38) + 0x4E0) + 0x44);
+    b[0] = p[3]; b[1] = p[7]; b[2] = p[11];
+    p = (f32 *)(*(char **)(*(char **)(*(char **)(arg1 + 0x108) + 0x38) + 0x2C4) + 0x44);
+    c[0] = p[3]; c[1] = p[7]; c[2] = p[11];
+    a[1] = lbl_802006E8;
+    b[1] = lbl_802006E8;
+    c[1] = lbl_802006E8;
+    d1 = fn_80103CB4(a, b);
+    d2 = fn_80103CB4(a, c);
     if (d1 > d2) {
         return d2;
     }
@@ -6171,13 +6196,14 @@ void fn_8005172C(u32 a, u32 b, s32 c, s32 fmt, ...) {
     extern void fn_800A7B30(s32);
     extern void fn_800A6BB0(void *);
     extern void fn_800A7A8C(s32);
-    struct { VaList ap; char buf[0x100]; } l;
-    va_start_(l.ap, fmt);
-    fn_800ED580(l.buf, fmt, l.ap);
+    struct { VaList ap; } v;
+    struct { char b[0x100]; } buf;
+    va_start_(v.ap, fmt);
+    fn_800ED580(&buf, fmt, v.ap);
     fn_800A73DC(c);
     fn_800A71CC(a, b);
     fn_800A7B30(1);
-    fn_800A6BB0(l.buf);
+    fn_800A6BB0(&buf);
     fn_800A7A8C(-2);
 }
 
