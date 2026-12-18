@@ -169,6 +169,10 @@ s32 fn_8010A314(void) {
     return ((u32) *(u32 *)0xCC006C00 >> 1U) & 1;
 }
 
+u8 fn_8010A340(void) {
+    return (u8) *(s32 *)0xCC006C04;
+}
+
 s32 fn_8010AA80(void) {
     return 0x4000;
 }
