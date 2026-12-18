@@ -2720,7 +2720,11 @@ s32 fn_80157338(void *arg0) {
 }
 
 static int fn_801574D4_dec(u16 *r) {
-    return *r == 0xFFFF || (*r)-- == 0;
+    int v = (*r == 0xFFFF);
+    if (!v) {
+        v = ((*r)-- == 0);
+    }
+    return v;
 }
 
 static void fn_801574D4_rel(void *o) {
@@ -2937,7 +2941,6 @@ void *fn_80157C6C(void) {
     void *fn_8013C5B0(int);
     char *p = fn_80154220(lbl_801FB5E8);
     char *q;
-    f32 z;
     memset(p, 0, 0x28);
     *(void **)(p + 4) = (void *)fn_80145110();
     q = fn_8013C444();
@@ -2947,11 +2950,10 @@ void *fn_80157C6C(void) {
     *(int *)(q + 0x4C) = 0x540103;
     *(void **)(q + 0x58) = fn_8013C5B0(0x540000);
     *(void **)(p + 8) = q;
-    z = lbl_80201DB0;
-    *(f32 *)(p + 0xC) = z;
+    *(f32 *)(p + 0xC) = lbl_80201DB0;
     *(f32 *)(p + 0x10) = lbl_80201DB4;
-    *(f32 *)(p + 0x14) = z;
-    *(f32 *)(p + 0x18) = z;
+    *(f32 *)(p + 0x14) = lbl_80201DB0;
+    *(f32 *)(p + 0x18) = lbl_80201DB0;
     *(u8 *)(p + 0x20) = 0;
     *(int *)(*(char **)(*(char **)(p + 8) + 0x58) + 8) = 0;
     *(s16 *)(*(char **)(*(char **)(p + 8) + 0x58) + 4) = 0x100;
@@ -2960,7 +2962,7 @@ void *fn_80157C6C(void) {
     fn_80144F5C(*(void **)(p + 4), 0, 0x100, 0, 0x100);
     return p;
 }
-#pragma inline_depth()
+#pragma auto_inline reset
 void fn_80158F90(void) {
     M2C_UNK fn_80158BB4();
     fn_80158BB4();
