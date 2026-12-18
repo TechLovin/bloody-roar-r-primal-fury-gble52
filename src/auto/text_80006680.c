@@ -664,6 +664,14 @@ s32 fn_800BF1FC(s32 arg0) {
     return lbl_801FED98 & arg0;
 }
 
+s32 fn_800C3DD0(void) {
+    s32 fn_800BD940();
+    if (fn_800BD940() == 1) {
+        return 0;
+    }
+    return 1;
+}
+
 s32 fn_800C52C8(void *arg0, s32 arg1) {
     return M2C_FIELD(arg0, s32 *, 8) + (arg1 * 8);
 }
