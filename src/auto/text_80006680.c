@@ -7116,6 +7116,14 @@ void fn_8004B244(s16 *arg0) {
     }
 }
 
+s32 fn_8004B300(s32 arg0) {
+    extern void fn_8004B34C(void);
+    s32 *p = fn_80007EFC(0xA, fn_8004B34C, 0x40);
+    p[7] = 0;
+    p[3] = arg0;
+    return 0;
+}
+
 s32 fn_8004C2D8(void) {
     extern void *fn_80007870(void *, s32);
     extern void fn_8004C328(void);
