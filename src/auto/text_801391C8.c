@@ -2488,7 +2488,7 @@ void fn_8014DDDC(void) {
 }
 
 void fn_8014EEB0(void) {
-    extern void fn_80153C38(s32);
+    extern void fn_80153C38(u32);
     extern void fn_80154378(void *, void *);
     extern char lbl_801F9A38[];
     extern N8014EEB0 *lbl_801FFF4C;
@@ -2498,7 +2498,7 @@ void fn_8014EEB0(void) {
     N8014EEB0 *next;
     while (n != NULL) {
         next = n->next;
-        if (n->f30 != 0) {
+        if ((u32)n->f30 != 0) {
             fn_80153C38(n->f30);
         }
         fn_80154378(lbl_801F9A38, n);
@@ -2580,22 +2580,21 @@ u32 fn_8014F37C(s32 arg0) {
     extern void fn_8016164C(void *, s32, void *);
     extern u8 lbl_801A6AC0[];
     extern s32 lbl_801FEF20;
-    u8 *base = lbl_801A6AC0;
+    u32 ret;
     u32 lo;
     u32 hi;
-    u32 ret;
     lo = (OSGetArenaLo() + 0x1F) & ~0x1F;
     hi = OSGetArenaHi() & ~0x1F;
     if (lo == 0 && hi == 0) {
         ret = fn_800F7478(lbl_801FEF20, arg0);
         if (ret == 0) {
-            fn_8016164C(base, 0x128, base + 0x34);
+            fn_8016164C(lbl_801A6AC0, 0x128, lbl_801A6AC0 + 0x34);
         }
     } else {
         ret = lo;
         lo += arg0;
         if (lo > OSGetArenaHi()) {
-            fn_8016164C(base, 0x12F, base + 0x5C);
+            fn_8016164C(lbl_801A6AC0, 0x12F, lbl_801A6AC0 + 0x5C);
         }
         OSSetArenaLo(lo);
     }
