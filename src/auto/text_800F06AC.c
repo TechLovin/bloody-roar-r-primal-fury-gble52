@@ -1936,23 +1936,26 @@ FreeCell *fn_800F73CC(FreeCell *list, FreeCell *cell) {
 extern FHeap *lbl_801FF958;
 void *fn_800F7478(int heap, long size) {
     FreeCell *cell;
+    FHeap *hd;
+    long sz;
     FreeCell *newCell;
     FreeCell *a;
-    long sz = (size + 0x3F) & ~0x1F;
     long leftover;
 
-    for (cell = lbl_801FF958[heap].free; cell != 0; cell = cell->next) {
+    hd = &lbl_801FF958[heap];
+    sz = (size + 0x3F) & ~0x1F;
+    for (cell = hd->free; cell != 0; cell = cell->next) {
         if (sz <= cell->size) break;
     }
     if (cell == 0) return 0;
 
     leftover = cell->size - sz;
     if ((unsigned long)leftover < 0x40) {
-        FreeCell *f = lbl_801FF958[heap].free;
+        FreeCell *f = hd->free;
         if (cell->next != 0) cell->next->prev = cell->prev;
         if (cell->prev == 0) f = cell->next;
         else cell->prev->next = cell->next;
-        lbl_801FF958[heap].free = f;
+        hd->free = f;
     } else {
         cell->size = sz;
         newCell = (FreeCell *)((char *)cell + sz);
@@ -1961,13 +1964,13 @@ void *fn_800F7478(int heap, long size) {
         newCell->next = cell->next;
         if (newCell->next != 0) newCell->next->prev = newCell;
         if (newCell->prev != 0) newCell->prev->next = newCell;
-        else lbl_801FF958[heap].free = newCell;
+        else hd->free = newCell;
     }
-    a = lbl_801FF958[heap].allocated;
+    a = hd->allocated;
     cell->next = a;
     cell->prev = 0;
     if (a != 0) a->prev = cell;
-    lbl_801FF958[heap].allocated = cell;
+    hd->allocated = cell;
     return (char *)cell + 0x20;
 }
 
@@ -6301,9 +6304,14 @@ void fn_8011C7E4(s32 arg0, u8 *arg1) {
 
 void fn_8011C858(s32 arg0, s16 *arg1) {
     s32 t = arg0 * 2;
-    u32 a = (((t + 0xE0) << 24) & ~0x7FFFFF) | ((((arg1[3] << 12) & 0x7FF000) | (arg1[0] & 0x7FF)) & 0x7FFFFF);
-    u32 b = (((t + 0xE1) << 24) & ~0x7FFFFF) | ((((arg1[1] << 12) & 0x7FF000) | (arg1[2] & 0x7FF)) & 0x7FFFFF);
-    u8 *g = gx;
+    u32 a, b;
+    u8 *g;
+    a = (arg1[3] << 12) & 0x7FF000;
+    a = (a & ~0x7FF) | (arg1[0] & 0x7FF);
+    a = (a & 0x7FFFFF) | ((t + 0xE0) << 24);
+    b = (arg1[1] << 12) & 0x7FF000;
+    b = (b & ~0x7FF) | (arg1[2] & 0x7FF);
+    b = (b & 0x7FFFFF) | ((t + 0xE1) << 24);
     *(u8 *)0xCC008000 = 0x61;
     *(u32 *)0xCC008000 = a;
     *(u8 *)0xCC008000 = 0x61;
@@ -6312,7 +6320,20 @@ void fn_8011C858(s32 arg0, s16 *arg1) {
     *(u32 *)0xCC008000 = b;
     *(u8 *)0xCC008000 = 0x61;
     *(u32 *)0xCC008000 = b;
+    g = gx;
     *(u16 *)(g + 2) = 0;
+}
+
+void fn_8011C9AC(s32 arg0, s32 arg1) {
+    u32 *p = (u32 *)((u8 *)gx + (arg0 >> 1) * 4 + 0x1B0);
+    if (arg0 & 1) {
+        *p = (*p & ~0xF80000) | (arg1 << 19);
+    } else {
+        *p = (*p & ~0x3E00) | (arg1 << 9);
+    }
+    GXWGFifo.u8 = 0x61;
+    GXWGFifo.u32 = *p;
+    *(u16 *)((u8 *)gx + 2) = 0;
 }
 
 void fn_8011CA18(s32 arg0, s32 arg1, s32 arg2) {
