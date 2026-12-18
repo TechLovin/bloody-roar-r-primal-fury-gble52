@@ -2481,8 +2481,6 @@ void fn_800FE160(s32 arg0, u32 *arg1) {
 }
 
 extern u8 Ecb_801D0840[];
-extern void __OSMaskInterrupts(u32);
-extern void __OSUnmaskInterrupts(u32);
 extern u32 fn_800F9F14(s32);
 extern s32 EXIImm(s32, s32, s32, s32, s32);
 extern s32 EXISync(s32);
@@ -4653,7 +4651,7 @@ void fn_8011C2CC(void) {
 }
 
 void fn_8011C560(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4) {
-    u32 *p = (u32 *)((u8 *)gx + (arg0 * 4 + 0x130));
+    u32 *p = (u32 *)((u32)gx + (arg0 * 4 + 0x130));
     *p = (*p & 0xFFFF0FFF) | (arg1 << 12);
     *p = (*p & 0xFFFFF0FF) | (arg2 << 8);
     *p = (*p & 0xFFFFFF0F) | (arg3 << 4);
