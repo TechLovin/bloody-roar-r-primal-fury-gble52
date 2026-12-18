@@ -20,6 +20,6 @@ s32 fn_801247A4(u8 arg0) {
 
 void fn_801247F8(u8 arg0, s8 arg1) {
     if (lbl_801FFCC0 != 0) {
-        *(s8 *) (arg0 * 0x30 + lbl_801E1BEC + 0x2D) = arg1;
+        lbl_801E1BEC[arg0].unk2D = arg1;
     }
 }
