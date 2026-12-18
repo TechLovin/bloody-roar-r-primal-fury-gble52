@@ -394,6 +394,9 @@ void fn_80139864(void) {
 }
 
 extern char lbl_801A5580[];
+extern s32 fn_8013C4D4(void);
+extern s32 fn_8013C558(void);
+extern void *memcpy(void *, const void *, u32);
 u32 *fn_8013A12C(u32 *arg0, u32 arg1) {
     u32 *n;
     if (arg0 == NULL) {
