@@ -932,9 +932,11 @@ void fn_8013F514(void) {
     extern s32 lbl_801FFED4;
     extern s32 lbl_801FFED8;
     void *n;
+    void (*f)(void);
     if (lbl_801FFED4 != 0 && lbl_801FFED8 == 0) {
         for (n = lbl_801FFED0; n != NULL; n = M2C_FIELD(n, void **, 0)) {
-            ((void (*)(void))M2C_FIELD(n, void **, 4))();
+            f = M2C_FIELD(n, void **, 4);
+            f();
         }
     }
 }
@@ -4107,18 +4109,16 @@ void fn_801706E8(void *arg0, s32 arg1) {
 }
 
 void fn_80173A28(u8 *arg0, s32 arg1, u8 *arg2, s32 arg3) {
-    u8 *d;
-    u8 *s;
+    u8 *d = arg0 + arg1;
     *(s32 *)arg0 = *(s32 *)arg2;
-    s = arg2 + arg3;
-    d = arg0 + arg1;
-    *(s32 *)d = *(s32 *)s;
-    s += arg3;
+    arg2 += arg3;
+    *(s32 *)d = *(s32 *)arg2;
+    arg2 += arg3;
     d += arg1;
-    *(s32 *)d = *(s32 *)s;
-    s += arg3;
+    *(s32 *)d = *(s32 *)arg2;
+    arg2 += arg3;
     d += arg1;
-    *(s32 *)d = *(s32 *)s;
+    *(s32 *)d = *(s32 *)arg2;
 }
 
 extern void (*lbl_801A8598[4])(s32, s32, s32, s32);
@@ -4146,10 +4146,16 @@ void fn_80174E4C(PlaneA *arg0, PlaneB *arg1, s32 arg2, s32 arg3) {
     s32 i;
     s32 j;
     s32 base;
+    s32 *p;
+    u8 cnt;
     for (i = 0; i < 3; i++) {
+        p = arg0->offs;
+        j = 0;
+        cnt = arg0->cnt;
         base = (arg2 >> (arg0->shx + 1)) + ((arg3 >> (arg0->shy + 1)) * arg0->stride + arg1->src);
-        for (j = 0; j < arg0->cnt; j++) {
-            lbl_801A8598[((arg2 << 1) & 2) | (arg3 & 1)](arg1->dst + arg0->offs[j], arg0->stride, base + arg0->offs[j], arg0->stride);
+        for (; j < cnt; j++) {
+            s32 off = *p++;
+            lbl_801A8598[((arg2 << 1) & 2) | (arg3 & 1)](arg1->dst + off, arg0->stride, base + off, arg0->stride);
         }
         arg1++;
         arg0++;
@@ -4169,28 +4175,22 @@ void fn_80177460(void *arg0, void *arg1) {
 }
 
 s32 fn_80177484(void *arg0) {
-    s32 temp_r6;
-    s32 temp_r7;
-    s32 var_r4;
-    s32 var_r5;
-    u16 temp_r3;
-    u16 temp_r4;
+    s32 a;
+    s32 b;
+    s32 c;
+    s32 d;
 
-    temp_r4 = M2C_FIELD(arg0, u16 *, 4);
-    temp_r6 = (s32) temp_r4 / 4;
-    if ((u8) M2C_FIELD(arg0, u8 *, 8) == 2) {
-        var_r4 = temp_r6 >> 1;
-    } else {
-        var_r4 = temp_r6;
+    a = M2C_FIELD(arg0, u16 *, 4) / 4;
+    b = a;
+    if (M2C_FIELD(arg0, u8 *, 8) == 2) {
+        b = a >> 1;
     }
-    temp_r3 = M2C_FIELD(arg0, u16 *, 6);
-    temp_r7 = (s32) temp_r3 / 4;
-    if ((u8) M2C_FIELD(arg0, u8 *, 9) == 2) {
-        var_r5 = temp_r7 >> 1;
-    } else {
-        var_r5 = temp_r7;
+    c = M2C_FIELD(arg0, u16 *, 6) / 4;
+    d = c;
+    if (M2C_FIELD(arg0, u8 *, 9) == 2) {
+        d = c >> 1;
     }
-    return ((((temp_r6 + 2) * (temp_r7 + 2)) + ((var_r4 + 2) * (var_r5 + 2) * 2)) * 2) + 0x6CD8;
+    return ((((a + 2) * (c + 2)) + ((b + 2) * (d + 2) * 2)) * 2) + 0x6CD8;
 }
 
 void fn_80177E5C(s32 arg0, s32 arg1, s32 arg2, s32 arg3) {
