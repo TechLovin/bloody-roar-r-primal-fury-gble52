@@ -947,6 +947,20 @@ s32 fn_80143690(void *arg0) {
     return M2C_FIELD(arg0, s32 *, 0x28);
 }
 
+f32 fn_801441B8(f32 x, f32 y) {
+    extern f32 lbl_80201B30;
+    extern f32 lbl_80201B50;
+    extern f32 lbl_80201B54;
+    f32 fn_800F01E8(f32, f32);
+    if (lbl_80201B30 == y) {
+        if (x >= lbl_80201B30) {
+            return lbl_80201B50;
+        }
+        return lbl_80201B54;
+    }
+    return fn_800F01E8(x, y);
+}
+
 void fn_80144200(void *arg0) {
     *(u32 *)((char *)arg0 + 8) |= 0xC0000000;
 }
