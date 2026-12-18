@@ -9157,6 +9157,7 @@ void fn_8009EB24(void) {
 void fn_8009EB8C(void) {
     extern u32 lbl_801A8C34[];
     void fn_8014EF50(s32, s32);
+    u32 pad[2];
     if (lbl_801A8C34[9] & 0x800) {
         if (lbl_801A8C34[10] & 1) {
             fn_8014EF50(1, 1);
@@ -11645,26 +11646,28 @@ extern s32 lbl_801B1DE0[];
 void fn_800BBAB0(u8 *arg0) {
     u32 *p = *(u32 **)(arg0 + 0x100);
     s32 i;
-    if (p == NULL) return;
-    for (i = 0; i < *(s32 *)(arg0 + 0x34); i++) {
-        u32 f = p[1];
-        if ((f & 1) && (f & 4)) {
-            p[1] = f | 2;
+    if (p != NULL) {
+        for (i = 0; i < *(s32 *)(arg0 + 0x34); i++) {
+            u32 f = p[1];
+            if ((f & 1) && (f & 4)) {
+                p[1] = f | 2;
+            }
+            p += 0x20;
         }
-        p += 0x20;
     }
 }
 
 void fn_800BBAFC(u8 *arg0) {
     u32 *p = *(u32 **)(arg0 + 0x100);
     s32 i;
-    if (p == NULL) return;
-    for (i = 0; i < *(s32 *)(arg0 + 0x34); i++) {
-        u32 f = p[1];
-        if ((f & 1) && (f & 0x4004)) {
-            p[1] = f | 0x2000;
+    if (p != NULL) {
+        for (i = 0; i < *(s32 *)(arg0 + 0x34); i++) {
+            u32 f = p[1];
+            if ((f & 1) && (f & 0x4004)) {
+                p[1] = f | 0x2000;
+            }
+            p += 0x20;
         }
-        p += 0x20;
     }
 }
 
