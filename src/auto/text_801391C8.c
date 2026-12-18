@@ -5477,6 +5477,17 @@ s32 fn_80170838(RcObj *arg0) {
     return r;
 }
 
+s32 fn_80170C50(s32 arg0) {
+    s32 ok = 0;
+    if (arg0 >= 0 && arg0 < 0x10) {
+        ok = 1;
+    }
+    if (ok == 0) {
+        fn_801615F4(lbl_801A84F0, 0x9A, lbl_801A8534);
+    }
+    return lbl_801FCDC8[arg0];
+}
+
 u8 fn_8017156C(BitReader *r) {
     s32 n = r->bits;
     u32 v;
