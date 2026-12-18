@@ -2,21 +2,24 @@
 #include "common.h"
 
 typedef struct V3 { f32 x, y, z; } V3;
+s64 OSGetTime();
+int OSDisableInterrupts();
+int OSRestoreInterrupts();
 static inline void *q_pop(void **head) {
     void **n;
-    OSDisableInterrupts();
+    int en = OSDisableInterrupts();
     n = *head;
     if (n != NULL) {
         *head = *n;
         *n = NULL;
     }
-    OSRestoreInterrupts();
+    OSRestoreInterrupts(en);
     return n;
 }
 
 static inline void q_push(void **head, void **n) {
     void **p;
-    OSDisableInterrupts();
+    int en = OSDisableInterrupts();
     p = *head;
     if (p != NULL) {
         while (*p != NULL) p = *p;
@@ -4943,29 +4946,10 @@ void fn_800EA8C4(void) {
     extern void *lbl_801FF8A8;
     extern u32 lbl_801FF8B8;
     void **n;
-    void **p;
     if (lbl_801FF8B8 != 0) {
-        do {
-            OSDisableInterrupts();
-            n = lbl_801FF8A8;
-            if (n != NULL) {
-                lbl_801FF8A8 = *n;
-                *n = NULL;
-            }
-            OSRestoreInterrupts();
-            if (n == NULL) break;
-            OSDisableInterrupts();
-            p = lbl_801FF8A4;
-            if (p != NULL) {
-                while (*p != NULL) p = *p;
-                *n = NULL;
-                *p = n;
-            } else {
-                *n = NULL;
-                lbl_801FF8A4 = n;
-            }
-            OSRestoreInterrupts();
-        } while (1);
+        while ((n = q_pop(&lbl_801FF8A8)) != NULL) {
+            q_push(&lbl_801FF8A4, n);
+        }
     }
 }
 
@@ -4974,27 +4958,10 @@ void fn_800EA968(void) {
     extern void *lbl_801FF8A4;
     extern u32 lbl_801FF8B8;
     void **n;
-    void **p;
     if (lbl_801FF8B8 != 0) {
-        OSDisableInterrupts();
-        n = lbl_801FF8A4;
+        n = q_pop(&lbl_801FF8A4);
         if (n != NULL) {
-            lbl_801FF8A4 = *n;
-            *n = NULL;
-        }
-        OSRestoreInterrupts();
-        if (n != NULL) {
-            OSDisableInterrupts();
-            p = lbl_801FF89C;
-            if (p != NULL) {
-                while (*p != NULL) p = *p;
-                *n = NULL;
-                *p = n;
-            } else {
-                *n = NULL;
-                lbl_801FF89C = n;
-            }
-            OSRestoreInterrupts();
+            q_push(&lbl_801FF89C, n);
         }
     }
 }
@@ -5010,8 +4977,7 @@ void fn_800EAA08(void) {
                 *(s32 *)(r + 0x11C) = *(s32 *)(r + 0x11C) + 1;
             }
         }
-        *(u32 *)(r + 0x14C) = *(u32 *)(r + 0x144);
-        *(u32 *)(r + 0x148) = *(u32 *)(r + 0x140);
+        *(u64 *)(r + 0x148) = *(u64 *)(r + 0x140);
         *(u64 *)(r + 0x140) = OSGetTime();
     }
 }
