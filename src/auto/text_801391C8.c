@@ -899,6 +899,28 @@ void fn_80142980(void *self) {
     (*(void (**)(void *))(*(char **)(lbl_801A5FF8 + 0x14) + 0x38))(self);
 }
 
+extern void fn_80103930(s32, f32, f32, f32, f32, f32, f32);
+extern void fn_801039CC(s32, f32, f32, f32, f32);
+extern void fn_80103A9C(s32, f32, f32, f32, f32, f32, f32);
+s32 fn_80142BCC(char *p, s32 arg1) {
+    s32 r;
+    switch (*(u8 *)(p + 0x50)) {
+    case 1:
+        r = 0;
+        fn_801039CC(arg1, *(f32 *)(p + 0x40), *(f32 *)(p + 0x44), *(f32 *)(p + 0x38), *(f32 *)(p + 0x3C));
+        break;
+    case 2:
+        r = 0;
+        fn_80103930(arg1, *(f32 *)(p + 0x40), *(f32 *)(p + 0x44), *(f32 *)(p + 0x48), *(f32 *)(p + 0x4C), *(f32 *)(p + 0x38), *(f32 *)(p + 0x3C));
+        break;
+    case 3:
+        r = 1;
+        fn_80103A9C(arg1, *(f32 *)(p + 0x40), *(f32 *)(p + 0x44), *(f32 *)(p + 0x48), *(f32 *)(p + 0x4C), *(f32 *)(p + 0x38), *(f32 *)(p + 0x3C));
+        break;
+    }
+    return r;
+}
+
 void fn_8014366C(void) {
     M2C_UNK fn_8014ED98();
     M2C_UNK fn_8014EDE8();
