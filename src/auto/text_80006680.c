@@ -488,6 +488,28 @@ s32 fn_8005A720(void) {
     return 0;
 }
 
+void fn_8005ACF0(void *arg0) {
+    M2C_FIELD(arg0, s16 *, 0) = 2;
+    M2C_FIELD(arg0, s8 *, 2) = 9;
+    M2C_FIELD(arg0, s8 *, 3) = 0;
+    M2C_FIELD(arg0, s32 *, 4) = 0x1FC;
+    M2C_FIELD(arg0, s16 *, 8) = 0;
+    M2C_FIELD(arg0, s16 *, 0xA) = 0xA;
+    M2C_FIELD(arg0, s16 *, 0x24) = 0;
+    M2C_FIELD(arg0, s16 *, 0x26) = 0;
+    M2C_FIELD(arg0, s16 *, 0x28) = 0;
+    M2C_FIELD(arg0, s16 *, 0x2A) = 0;
+    M2C_FIELD(arg0, s16 *, 0x1C) = 0;
+    M2C_FIELD(arg0, s16 *, 0x1E) = 0;
+    M2C_FIELD(arg0, s16 *, 0x20) = 0;
+    M2C_FIELD(arg0, s16 *, 0x22) = 0;
+    M2C_FIELD(arg0, s16 *, 0x14) = 1;
+    M2C_FIELD(arg0, s16 *, 0x16) = 1;
+    M2C_FIELD(arg0, s16 *, 0x18) = 1;
+    M2C_FIELD(arg0, s16 *, 0x1A) = 1;
+    M2C_FIELD(arg0, s16 *, 0x2E) = 1;
+}
+
 s32 fn_80069380(void) {
     return 0;
 }
