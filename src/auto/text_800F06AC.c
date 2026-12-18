@@ -1859,4 +1859,3 @@ void fn_8011E9B0(void) {
 extern char lbl_801A0C10[];
 void OSDumpContext(void *);
 void PPCHalt(void);
-typedef struct { u32 w[5]; } TRKInsn5;
