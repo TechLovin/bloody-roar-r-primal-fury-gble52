@@ -27,3 +27,49 @@ extern LN8012 lbl_801EE588[];
 extern LN8012 *lbl_801FFD78;
 extern u32 lbl_801FFD70;
 extern LN8012 *lbl_801FFD74;
+
+void fn_8012C878(void) {
+    u32 i;
+    lbl_801FFD64 = 0;
+    lbl_801FFD54 = 0;
+    lbl_801FFD58 = 0;
+    lbl_801FFD60 = 0;
+    for (i = 0; i < lbl_801E19D8.cnt; i++) {
+        lbl_801FFCE8[i].unk34 = 0;
+        lbl_801FFCE8[i].unk4C = 2;
+        lbl_801FFCE8[i].unkAA = 0;
+    }
+}
+
+void fn_8012C8E0(void) {
+    LN8012 *prev;
+    LN8012 *cur;
+    int i;
+    lbl_801FFD78 = lbl_801EE588;
+    lbl_801FFD70 = 0;
+    lbl_801FFD74 = 0;
+    prev = 0;
+    cur = lbl_801EE588;
+    for (i = 0; i < 128; i++) {
+        cur->prev = prev;
+        if (prev != 0) {
+            prev->next = cur;
+        }
+        prev = cur;
+        cur++;
+    }
+    prev->next = 0;
+}
+
+void *fn_8012C9D8(u32 arg0) {
+    LN8012 *n;
+    for (n = lbl_801FFD74; n != 0; n = n->next) {
+        if (n->key == arg0) {
+            return n;
+        }
+        if (n->key > arg0) {
+            break;
+        }
+    }
+    return 0;
+}
