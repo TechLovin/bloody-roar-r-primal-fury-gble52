@@ -824,6 +824,34 @@ void fn_8013CD94(s32 arg0, s32 arg1, s32 arg2, s32 arg3) {
     }
 }
 
+u8 fn_8013CE34(s32 arg0, s32 arg1, s32 arg2) {
+    u8 fn_8011D3F0(u8, s32, u8);
+    u8 var_r31;
+    u8 var_r30;
+    u8 var_r3;
+    u8 var_r5;
+
+    if (arg0 != 0) {
+        var_r31 = 1;
+    } else {
+        var_r31 = 0;
+    }
+    var_r3 = var_r31;
+    if (arg2 != 0) {
+        var_r30 = 1;
+    } else {
+        var_r30 = 0;
+    }
+    var_r5 = var_r30;
+    if (((u8) lbl_801FFE7C != var_r31) || ((s32) lbl_801FFE80 != arg1) || ((u8) lbl_801FFE84 != var_r30)) {
+        var_r3 = fn_8011D3F0(var_r3, arg1, var_r5);
+        lbl_801FFE7C = var_r31;
+        lbl_801FFE80 = arg1;
+        lbl_801FFE84 = var_r30;
+    }
+    return var_r3;
+}
+
 void fn_8013CEDC(u8 arg0, s32 arg1) {
     extern void fn_80119824(u8, s32);
     extern u8 lbl_801FFE60;
@@ -6322,6 +6350,28 @@ void fn_80162BFC(N8016 *arg0, s32 arg1, N8016 *arg2) {
     arg0->b3 = lvl + 1;
     arg0->b5 = t5;
     fn_80162874(arg0, (s32)arg2->next);
+}
+
+void fn_80162CF8(N164 *n, u8 idx, u8 prio) {
+    extern struct { u8 a; u8 b; } lbl_801FFFC8;
+    extern N164 **lbl_801FFFE0;
+    extern char lbl_801A7CA0[];
+    extern char lbl_801A7CB0[];
+    extern void fn_801615F4(void *, int, void *);
+    extern void fn_80162874(N164 *);
+    extern void fn_80162C3C();
+    N164 *p;
+    if (idx > lbl_801FFFC8.b) {
+        fn_801615F4(lbl_801A7CA0, 0x1F7, lbl_801A7CB0);
+    }
+    fn_80162C3C(n);
+    n->idx = idx;
+    n->prio = prio;
+    p = lbl_801FFFE0[n->idx];
+    while (p != NULL && p->prio > n->prio) {
+        p = p->link;
+    }
+    fn_80162874(n);
 }
 
 void fn_80162FCC(N8016 *arg0, u8 arg1) {
