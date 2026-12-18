@@ -2,6 +2,18 @@
 #include "common.h"
 
 typedef struct V3 { f32 x, y, z; } V3;
+static inline void vlsub3(f32 *r, f32 *a, f32 *b) {
+    s32 i;
+    for (i = 0; i < 3; i++) r[i] = a[i] - b[i];
+}
+static inline void vlscale3(f32 *r, f32 s) {
+    s32 i;
+    for (i = 0; i < 3; i++) r[i] *= s;
+}
+static inline void vladd3(f32 *r, f32 *a) {
+    s32 i;
+    for (i = 0; i < 3; i++) r[i] += a[i];
+}
 
 static inline void vsub3(f32 *r, f32 *a, f32 *b) {
     r[0] = a[0] - b[0];
