@@ -106,6 +106,17 @@ extern char lbl_801A84F0[];
 extern char lbl_801A8534[];
 extern s32 lbl_801FCDC8[];
 void fn_801615F4(void *, int, void *);
+extern void *fn_8016A0D4(void *);
+extern void *fn_80166628(void *, void *);
+extern s16 lbl_80200056;
+extern s16 lbl_8020005C;
+extern s32 lbl_80200068;
+extern s32 lbl_8020006C;
+extern s32 lbl_80200070;
+extern s32 lbl_80200074;
+extern void *lbl_80200078;
+extern void *lbl_8020007C;
+extern void *lbl_80200080;
 
 typedef struct HdTgt { char pad[0x18]; struct Nd *node; } HdTgt;
 typedef struct Hd { char pad0[8]; u32 flags; f32 val; char pad1[8]; HdTgt *tgt; } Hd;
@@ -6384,20 +6395,36 @@ void fn_80162DAC(N8016 *arg0, u8 arg1, u8 arg2) {
     extern char lbl_801A7CA0[];
     extern char lbl_801A7CB0[];
     N8016 *n;
+    s32 off;
+    s32 pad[2];
     if (arg1 > (&lbl_801FFFC8)[1]) {
         fn_801615F4(lbl_801A7CA0, 0x217, lbl_801A7CB0);
     }
     fn_80162C3C(arg0);
     arg0->b3 = arg1;
     arg0->b5 = arg2;
-    for (n = *(N8016 **)(lbl_801FFFE4 + arg0->b3 * 4); n != NULL && n->b5 < arg0->b5; n = n->prev) {
+    off = arg0->b3 * 4;
+    for (n = *(N8016 **)(lbl_801FFFE4 + off); n != NULL && n->b5 < arg0->b5; n = n->prev) {
     }
     if (n != NULL) {
         n = n->next;
     } else {
-        n = *(N8016 **)(lbl_801FFFE0 + arg0->b3 * 4);
+        n = *(N8016 **)(lbl_801FFFE0 + off);
     }
     fn_80162874(arg0, (s32)n);
+}
+
+void fn_80162E78(u8 *arg0, u8 *arg1) {
+    extern int fn_80162C3C();
+    extern int fn_80162874();
+    u8 b;
+    u8 a;
+    a = arg1[5];
+    b = arg1[3];
+    fn_80162C3C();
+    arg0[3] = b;
+    arg0[5] = a;
+    fn_80162874(arg0, arg1);
 }
 
 void fn_80162FCC(N8016 *arg0, u8 arg1) {
@@ -6951,6 +6978,31 @@ void fn_8016A07C(void) {
     }
     lbl_80200080 = NULL;
     fn_8016C370(0);
+}
+
+void fn_8016A200(void *arg0) {
+    void **p = lbl_8020007C;
+    lbl_80200078 = NULL;
+    while (p != NULL) {
+        if ((void *)p == arg0) {
+            lbl_80200078 = fn_8016A0D4(lbl_80200078);
+            if (lbl_80200078 != NULL) {
+                while (*(void **)lbl_80200078 != NULL) {
+                    lbl_80200078 = *(void **)lbl_80200078;
+                }
+                return;
+            }
+            if (lbl_8020007C != NULL) {
+                lbl_80200078 = lbl_8020007C;
+                while (*(void **)lbl_80200078 != NULL) {
+                    lbl_80200078 = *(void **)lbl_80200078;
+                }
+            }
+            return;
+        }
+        lbl_80200078 = p;
+        p = *p;
+    }
 }
 
 void fn_8016C470(s32 arg0) {
