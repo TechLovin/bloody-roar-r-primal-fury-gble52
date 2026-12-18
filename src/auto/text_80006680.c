@@ -1,6 +1,14 @@
 /* Functions from 0x80006680 to 0x800EBFE8, found by decomp-toolkit. */
 #include "common.h"
 
+typedef struct Node { struct Node *next; int unk4; int unk8; } Node;
+typedef struct Obj8958 { int a; int b; int c; int d; int e; int f; f32 g; f32 h; f32 i; f32 j; f32 k; f32 l; u8 m; u8 n; u8 o; u8 p; u8 q; } Obj8958;
+extern Node lbl_801A8778;
+extern char lbl_801A8760[];
+extern Obj8958 lbl_801A8958;
+extern f32 lbl_80200188, lbl_8020018C, lbl_80200190, lbl_80200194;
+extern int fn_80007870(void *, int, void *);
+
 typedef struct Obj14 {
     u32 flags;
     u8 pad4[8];
