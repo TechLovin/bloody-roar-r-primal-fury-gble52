@@ -9573,6 +9573,15 @@ void fn_800B7DA8(void *arg0, void *arg1) {
     M2C_FIELD(arg0, f32 *, 0x2C) = (f32) M2C_FIELD(arg1, f32 *, 0x20);
 }
 
+s32 fn_800B7E0C(f32 *a, f32 f1, f32 f2) {
+    extern f32 lbl_802011F8;
+    *a += f2;
+    if (*a >= f1 || f2 == lbl_802011F8) {
+        return 1;
+    }
+    return 0;
+}
+
 void fn_800BBB48(void) {
 
 }
