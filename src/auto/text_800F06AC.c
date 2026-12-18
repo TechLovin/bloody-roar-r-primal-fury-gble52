@@ -1722,12 +1722,11 @@ s32 DBRead(s32 arg0, s32 arg1) {
     return 0;
 }
 
-void fn_800F5DFC(s16 arg0, void *ctx) {
-    extern void (*lbl_801FF91C)(s16);
-    void (*cb)(s16) = lbl_801FF91C;
-    *(volatile s32 *)0xCC003000 = 0x1000;
-    if (cb != NULL) {
-        cb(arg0);
+void fn_800F5DFC(s32 arg0) {
+    extern M2C_UNK (*lbl_801FF91C)(s16);
+    *(s32 *)0xCC003000 = 0x1000;
+    if (((M2C_UNK (*)(s16)) lbl_801FF91C) != NULL) {
+        lbl_801FF91C(arg0);
     }
 }
 
@@ -4286,6 +4285,36 @@ void fn_801066EC(void) {
         fn_800F6FCC(buf + 0xB0, 0x10624DD3, 0, ((*(u32 *)0x800000F8 / 4) / 1000) * 0x47E, &fn_80106514);
         break;
     }
+}
+
+s32 fn_80107970(void) {
+    extern char lbl_801D0DA0[];
+    extern void *lbl_801FFAC8;
+    extern s32 lbl_801FFAD8;
+    extern s32 lbl_801FFAE0;
+    s32 en = OSDisableInterrupts();
+    s32 ret;
+    if (lbl_801FFAE0 != 0) {
+        ret = -1;
+    } else if (lbl_801FFAD8 != 0) {
+        ret = 8;
+    } else {
+        void *p = lbl_801FFAC8;
+        if (p == NULL) {
+            ret = 0;
+        } else if (p == lbl_801D0DA0) {
+            ret = 0;
+        } else {
+            s32 en2 = OSDisableInterrupts();
+            ret = *(s32 *)((char *)p + 0xC);
+            if (ret == 3) {
+                ret = 1;
+            }
+            OSRestoreInterrupts(en2);
+        }
+    }
+    OSRestoreInterrupts(en);
+    return ret;
 }
 
 s32 fn_80107A1C(s32 arg0) {
