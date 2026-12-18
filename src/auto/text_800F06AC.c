@@ -887,6 +887,7 @@ u32 fn_8010A340(void);
 void fn_8010A350(u32);
 u32 fn_8010A36C(void);
 void fn_8010A644(void);
+#pragma scheduling off
 s32 fn_80109FFC(s32 arg0) {
     s32 old;
     s32 en;
@@ -896,7 +897,7 @@ s32 fn_80109FFC(s32 arg0) {
     OSRestoreInterrupts(en);
     return old;
 }
-
+#pragma scheduling reset
 void fn_8010A040(void) {
     *(s32 *)0xCC006C00 = (*(s32 *)0xCC006C00 & 0xFFFFFFDF) | 0x20;
 }
@@ -909,24 +910,23 @@ void fn_8010A064(u32 arg0) {
     s32 en;
     u32 a;
     u32 b;
-    if (arg0 == fn_8010A13C()) {
-        return;
+    if (arg0 != fn_8010A13C()) {
+        if ((u32)fn_8010A314() != 0 || arg0 != 1) {
+            SIREG6C00 = (SIREG6C00 & ~1) | arg0;
+        } else {
+            a = fn_8010A36C();
+            b = fn_8010A340();
+            fn_8010A350(0);
+            fn_8010A324(0);
+            en = OSDisableInterrupts();
+            fn_8010A644();
+            SIREG6C00 = (SIREG6C00 & ~0x20) | 0x20;
+            SIREG6C00 = (SIREG6C00 & ~1) | 1;
+            OSRestoreInterrupts(en);
+            fn_8010A324(a);
+            fn_8010A350(b);
+        }
     }
-    if ((u32)fn_8010A314() == 0 && arg0 == 1) {
-        a = fn_8010A36C();
-        b = fn_8010A340();
-        fn_8010A350(0);
-        fn_8010A324(0);
-        en = OSDisableInterrupts();
-        fn_8010A644();
-        SIREG6C00 = (SIREG6C00 & ~0x20) | 0x20;
-        SIREG6C00 = (SIREG6C00 & ~1) | 1;
-        OSRestoreInterrupts(en);
-        fn_8010A324(a);
-        fn_8010A350(b);
-        return;
-    }
-    SIREG6C00 = (SIREG6C00 & ~1) | arg0;
 }
 s32 fn_8010A13C(void) {
     return *(s32 *)0xCC006C00 & 1;
