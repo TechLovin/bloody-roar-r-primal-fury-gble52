@@ -1612,7 +1612,7 @@ void *fn_80072DE0(u8 *arg0) {
     extern void fn_800132CC(void);
     extern void fn_80013B24(void);
     extern void fn_80012E54(void);
-    extern void fn_800135B4(void);
+    extern void fn_800135B4(void *, u32);
     s32 t = arg0[6];
     if (t == lbl_8020000B) {
         return fn_800132CC;
