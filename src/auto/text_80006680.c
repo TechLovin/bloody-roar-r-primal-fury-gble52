@@ -195,6 +195,14 @@ void fn_800415A8(void *arg0) {
     M2C_FIELD(arg0, s16 *, 0x7E4) = -1;
 }
 
+void fn_800415C4(void *arg0) {
+    extern f32 lbl_802006C8;
+    M2C_FIELD(arg0, s32 *, 0x7E8) = 0;
+    M2C_FIELD(arg0, s16 *, 0x7EC) = -1;
+    M2C_FIELD(arg0, s16 *, 0x7EE) = 0;
+    M2C_FIELD(arg0, f32 *, 0x7F0) = (f32) lbl_802006C8;
+}
+
 void fn_800415E4(void *arg0, s32 arg1) {
     M2C_FIELD(arg0, s32 *, 0x4FC) = arg1;
 }
