@@ -6583,6 +6583,16 @@ s32 fn_8006BEB4(void) {
     return 0;
 }
 
+extern u8 lbl_80185130[];
+extern u8 lbl_801AA0EC[];
+extern s32 lbl_801FF598;
+s32 fn_8006BEBC(void *arg0) {
+    *(s32 *)((u8 *)arg0 + 0x88) = 0;
+    *(s32 *)(lbl_801A8D78 + 0x60) = 0;
+    fn_800083E8(0x10000);
+    return 0;
+}
+
 void *fn_8006C658(s32 arg0, s32 arg1, s32 arg2, s32 arg3) {
     Obj6D *p = (Obj6D *)fn_80007F88(arg2, fn_8006D0BC, 0x2C);
     if (p == NULL) {
@@ -9613,11 +9623,10 @@ void fn_800B764C(u8 *obj) {
 s32 fn_800B7768(f32 *a, f32 *b, f32 f) {
     extern f32 lbl_802011F8;
     extern f32 lbl_80201200;
-    f32 z = lbl_802011F8;
     *a -= f;
-    if (*a <= z) {
-        *b = z;
-        *a = z;
+    if (*a <= lbl_802011F8) {
+        *b = lbl_802011F8;
+        *a = lbl_802011F8;
         return 1;
     }
     *b = lbl_80201200 / *a;
