@@ -13657,14 +13657,14 @@ void fn_800C8E70(void) {
     extern char fn_800C91A4[], fn_800C8F24[], lbl_801A8760[];
     extern s32 lbl_801FF820;
     s32 fn_80007DC4(s32, s32);
-    void fn_80161F10(void *, s32);
+    void fn_80161F10(s32, void *, s32);
     void fn_80163294(s32, s32, void *, void *);
     void *fn_80007870(void *, s32);
     s32 h;
     s32 *p;
     lbl_801FF820 = fn_80007DC4(0x20, 0x44);
     h = fn_801623A4(0xB, 0xA, 0);
-    fn_80161F10(fn_800C91A4, 0);
+    fn_80161F10(h, fn_800C91A4, 0);
     p = fn_80007870(lbl_801A8760, 0x18);
     fn_80163294(h, 5, fn_800C8F24, p);
     p[0] = 0x80;
