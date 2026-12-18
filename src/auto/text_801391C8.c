@@ -1923,6 +1923,31 @@ void *fn_801578E0(void) {
     return lbl_801FB5BC;
 }
 
+void *fn_801578EC(void) {
+    extern char lbl_801FB590[];
+    extern char lbl_801FF2E8;
+    extern char lbl_801FF2F0;
+    void *p = (void *)fn_80154220(lbl_801FB590);
+    if (p == 0) {
+        fn_801615F4(&lbl_801FF2E8, 0x4C, &lbl_801FF2F0);
+    }
+    memset(p, 0, 8);
+    return p;
+}
+
+void fn_80157948(void *arg0, int arg1) {
+    extern char lbl_801FB590[];
+    extern char lbl_801FF2E8;
+    extern char lbl_801FF2F0;
+    void *p = (void *)fn_80154220(lbl_801FB590);
+    if (p == 0) {
+        fn_801615F4(&lbl_801FF2E8, 0x4C, &lbl_801FF2F0);
+    }
+    memset(p, 0, 8);
+    *(int *)((char *)p + 4) = arg1;
+    fn_80157A50(arg0, p);
+}
+
 s32 *fn_80157AC0(s32 arg0, s32 *arg1) {
     extern M2C_UNK lbl_801FF2E8;
     extern M2C_UNK lbl_801FF300;
