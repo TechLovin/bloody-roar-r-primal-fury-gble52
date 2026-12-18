@@ -301,6 +301,7 @@ extern SIRegsX Si_801A07E0;
 extern volatile u16 __DSPRegs[];
 #define DSPREG(off) __DSPRegs[(off) / 2]
 #define SIREG6C00 (*(volatile u32 *)0xCC006C00)
+typedef struct SortNode { u32 pad; u32 key; u8 pad2[0x30]; struct SortNode *next; struct SortNode *prev; } SortNode;
 extern u32 lbl_801FFB3C;
 extern void fn_80109DD8(u32, void *);
 s32 fn_801003A8(void *);
@@ -2723,8 +2724,8 @@ void fn_800FADF8(void* qv) {
 
 s32 fn_800FAE68(void *arg0) {
     Q_800FAE68 *q = arg0;
-    s32 prev = 0;
     T_800FAE68 *t;
+    s32 prev = 0;
     if (q->head != 0 && q->head->unk2E4 != 0) return 0;
     if (q->tail != 0 && q->tail->unk2E0 != 0) return 0;
     for (t = q->head; t != 0; t = t->unk2E0) {
@@ -2734,7 +2735,7 @@ s32 fn_800FAE68(void *arg0) {
         if (t->unk2D0 < prev) return 0;
         prev = t->unk2D0;
     }
-    if (q->unk8 != 0) {
+    if ((u32)q->unk8 != 0) {
         if (q->unkC <= 0) return 0;
     } else {
         if (q->unkC != 0) return 0;
@@ -6393,6 +6394,32 @@ void fn_8010C774(char *arg0) {
         }
     }
 }
+
+s32 fn_8010CF58(s32 arg0, s32 arg1, void *arg2) {
+    char *p = lbl_801D0ED8 + arg0 * 0x110;
+    s32 r;
+    *(u8 *)(p + 0x94) = 0xF1;
+    *(u8 *)(p + 0x95) = ((u32)arg1 >> 17) & 0x7F;
+    *(u8 *)(p + 0x96) = (u32)arg1 >> 9;
+    *(s32 *)(p + 0xA0) = 3;
+    *(s32 *)(p + 0xA4) = -1;
+    *(s32 *)(p + 0xA8) = 3;
+    r = fn_8010CB54(arg0, 0, 3);
+    if (r == -1) {
+        r = 0;
+    } else if (r >= 0) {
+        if (fn_800FE4B0(arg0, (s32)(p + 0x94), *(s32 *)(p + 0xA0), 1) == 0) {
+            *(s32 *)(p + 0xCC) = 0;
+            r = -3;
+        } else {
+            r = 0;
+        }
+        EXIDeselect(arg0);
+        EXIUnlock(arg0);
+    }
+    return r;
+}
+
 #pragma scheduling reset
 void fn_8010D038(void) {
     extern void OSInitAlarm(void);
