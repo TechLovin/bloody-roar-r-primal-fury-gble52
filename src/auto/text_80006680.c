@@ -6840,6 +6840,13 @@ s32 fn_80067E90(void *arg0) {
     return 0;
 }
 
+s32 fn_800688D4(void *arg0) {
+    *(s32 *)((u8 *)arg0 + 0xA0) = 0xF0;
+    *(s32 *)(lbl_801A8D78 + 0x60) = 6;
+    fn_800083E8(0x100000);
+    return 0;
+}
+
 s32 fn_80068CDC(void *arg0, s32 arg1) {
     switch (arg1) {
     case 1:
