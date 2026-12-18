@@ -2302,10 +2302,34 @@ void fn_800FB320(s32 arg0) {
 }
 
 u32 OSGetResetCode(void) {
+    volatile u32 *p = (volatile u32 *)0xCC003000;
     if (*(u8 *)0x800030E2 != 0) {
         return 0x80000000;
     }
-    return (*(u32 *)0xCC003024 & ~7) >> 3;
+    return (p[9] & 0xFFFFFFF8) >> 3;
+}
+
+void __OSResetSWInterruptHandler(void) {
+    u32 wait;
+    void (*cb)(void);
+    lbl_801FF9C8 = __OSGetSystemTime();
+    wait = ((*(u32 *)0x800000F8 >> 2) / 125000) * 100 / 8;
+    while ((s64)(__OSGetSystemTime() - lbl_801FF9C8) < (s64)wait) {
+        if (*(u32 *)0xCC003000 & 0x10000) {
+            break;
+        }
+    }
+    if (!(*(u32 *)0xCC003000 & 0x10000)) {
+        lbl_801FF9B4 = 1;
+        lbl_801FF9B8 = 1;
+        __OSMaskInterrupts(0x200);
+        cb = lbl_801FF9B0;
+        if (cb != 0) {
+            lbl_801FF9B0 = 0;
+            cb();
+        }
+    }
+    *(u32 *)0xCC003000 = 2;
 }
 
 void fn_800FB98C(void) {
@@ -4145,19 +4169,9 @@ void fn_8010C1F8(void) {
 }
 
 void fn_8010D0D4(void *arg0) {
-    void *r0;
-    void *r3 = arg0;
-    if (r3 != NULL) {
-        r0 = r3;
-    } else {
-        r0 = lbl_801D0ED8 + 0x220;
-    }
-    *(void **)(lbl_801D0ED8 + 0x10C) = r0;
-    if (r3 != NULL) {
-    } else {
-        r3 = lbl_801D0ED8 + 0x220;
-    }
-    *(void **)(lbl_801D0ED8 + 0x21C) = r3;
+    char *b = lbl_801D0ED8;
+    *(void **)(b + 0x10C) = arg0 ? arg0 : b + 0x220;
+    *(void **)(b + 0x21C) = arg0 ? arg0 : b + 0x220;
 }
 
 s32 fn_8010D10C(s32 arg0, void **arg1) {
