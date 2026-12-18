@@ -8392,7 +8392,6 @@ s32 fn_80091120(void) {
 
 extern void fn_800910A0(int, int);
 extern void fn_801075F0(void *, void (*)(int, int));
-extern void fn_80109FFC(void *);
 void fn_80091314(s32 arg0) {
     extern char lbl_801AD3B0[];
     extern u32 lbl_801FF65C;
