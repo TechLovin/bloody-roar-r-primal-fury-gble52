@@ -3605,15 +3605,21 @@ void **fn_8014B7B0(void **arg0) {
 }
 
 void fn_8014BC2C(void *arg0) {
-    u16 *p = arg0;
-    s32 v;
+    char *p = arg0;
     if (p != NULL) {
-        if (p[3] == 0 || --p[3] == 0) {
-            v = p[2];
-            if (v == 0xFFFF) {
-                v = -1;
+        u16 *c = (u16 *)(p + 6);
+        s32 done = !*c;
+        s32 v;
+        if (!done) {
+            *c = *c - 1;
+            done = !*c;
+        }
+        if (done) {
+            u32 w = *(u16 *)(p + 4);
+            if (w == 0xFFFF) {
+                w = -1;
             }
-            if (v < 0 && p != NULL) {
+            if ((s32)w < 0 && p != NULL) {
                 (*(void (**)(void *))(*(char **)p + 0x30))(p);
                 (*(void (**)(void *))(*(char **)p + 0x34))(p);
             }
@@ -8240,12 +8246,10 @@ void **fn_80170A94(void **arg0, s32 arg1) {
 
 extern u32 lbl_801FCD48[];
 void fn_80170B7C(u32 *arg0, u32 *arg1) {
-    u8 *b = (u8 *)arg0;
-    char *s;
     u32 *t = lbl_801FCD48;
-    u32 one = 1;
-    s = lbl_801A84F0;
-    t[b[0x1d]] = one;
+    char *s = lbl_801A84F0;
+    u8 *b = (u8 *)arg0;
+    t[b[0x1d]] = 1;
     if (arg1 == NULL) {
         if ((u32 *)t[32 + b[0x1d]] != arg0) {
             fn_801615F4(s, 0x8A, s + 0xC);
@@ -8481,22 +8485,22 @@ void fn_80177460(void *arg0, void *arg1) {
 }
 
 s32 fn_80177484(void *arg0) {
-    s32 temp_r6;
-    s32 temp_r7;
     s32 var_r4;
     s32 var_r5;
+    s32 temp_r6;
     u16 temp_r3;
+    s32 temp_r7;
     u16 temp_r4;
 
     temp_r4 = M2C_FIELD(arg0, u16 *, 4);
-    temp_r6 = (s32) temp_r4 / 4;
+    temp_r6 = temp_r4 / 4;
     if ((u8) M2C_FIELD(arg0, u8 *, 8) == 2) {
         var_r4 = temp_r6 >> 1;
     } else {
         var_r4 = temp_r6;
     }
     temp_r3 = M2C_FIELD(arg0, u16 *, 6);
-    temp_r7 = (s32) temp_r3 / 4;
+    temp_r7 = temp_r3 / 4;
     if ((u8) M2C_FIELD(arg0, u8 *, 9) == 2) {
         var_r5 = temp_r7 >> 1;
     } else {
