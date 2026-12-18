@@ -1,6 +1,9 @@
 /* Functions from 0x80006680 to 0x800EBFE8, found by decomp-toolkit. */
 #include "common.h"
 
+typedef struct PoolEnt { s32 a; f32 *p; f32 x, y, z; } PoolEnt;
+typedef struct Obj88 { u8 pad[0x10]; u8 *m10; } Obj88;
+typedef struct Obj90 { u8 pad0[0x20]; u8 *m20; u8 pad24[6]; u16 m2A; u8 pad2C[0x5C]; Obj88 *m88; u8 pad8c[4]; PoolEnt *m90; } Obj90;
 typedef struct Node { struct Node *next; int unk4; u32 unk8; } Node;
 typedef struct Obj6C { s32 f0, f4, f8, fC; void *f10; char *f14; char *f18; } Obj6C;
 typedef struct Obj6D { s32 f0; s32 f4; } Obj6D;
@@ -483,11 +486,11 @@ void fn_80007778(Hdr *arg0, Blk *arg1, s32 arg2) {
 
 void fn_800077F8(arg0, arg1)
 Blk **arg0;
-void *arg1;
+Blk *arg1;
 {
-    Blk *blk = (Blk *)((u8 *)arg1 - 0x20);
+    Blk *blk = arg1 - 2;
+    Blk *p = blk->a;
     Blk *next = blk->b;
-    Blk *p = *(Blk **)((u8 *)arg1 - 0x20);
     blk->c = 0;
     *arg0 = blk;
     if (next->c == 0) {
@@ -1994,8 +1997,8 @@ s32 fn_80053D18(void) {
 }
 
 void fn_80054064(char *a) {
-    s32 i;
     E54 *p = (E54 *)a;
+    s32 i;
     for (i = 0; i < lbl_801AAFF8.f54; i++, p = (E54 *)((char *)p + 4)) {
         s32 f = p->f38;
         if (f != 0 && p->f48 < 0) {
@@ -2053,11 +2056,12 @@ void fn_800564D4(void) {
 }
 
 void fn_80056504(void *arg0) {
+    s32 h2;
+    s32 i;
+    s32 r;
+    s32 h;
     if (arg0 != 0) {
-        s32 i;
         for (i = 0;; i++) {
-            s32 r;
-            s32 h;
             r = fn_8001345C(arg0, i, 0);
             if (r == 0) break;
             h = fn_801623A4(0x6000, 10, 0x80);
@@ -2065,7 +2069,7 @@ void fn_80056504(void *arg0) {
             fn_801628D4(h, (void *)fn_800135B4, 0, 0x80);
         }
     } else {
-        s32 h2 = fn_801623A4(0x6000, 10, 0x80);
+        h2 = fn_801623A4(0x6000, 10, 0x80);
         fn_801631CC(h2, lbl_8020000A, fn_80142634(lbl_80180AFC));
         fn_801628D4(h2, (void *)fn_800135B4, 0, 0x80);
     }
