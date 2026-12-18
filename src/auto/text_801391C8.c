@@ -3922,6 +3922,34 @@ void fn_80155E84(N155 **tab, unsigned key, int val) {
     *slot = n;
 }
 
+void fn_80155F80(int tabi, void *keyp) {
+    extern char lbl_801FB3D0[];
+    N155 **tab = (N155 **)tabi;
+    unsigned key = (unsigned)keyp;
+    N155 **slot;
+    N155 *n;
+    N155 *prev;
+    if (tab == NULL) {
+        tab = (N155 **)lbl_801FB3FC;
+    }
+    slot = &tab[key % 0x65];
+    n = *slot;
+    prev = NULL;
+    while (n != NULL) {
+        if (n->key == key) {
+            if (prev != NULL) {
+                prev->next = n->next;
+            } else {
+                *slot = n->next;
+            }
+            fn_80154378(lbl_801FB3D0, (s32)n);
+            return;
+        }
+        prev = n;
+        n = n->next;
+    }
+}
+
 void *fn_80156030(int tabi, void *keyp, int found_) {
     N155 **tab = (N155 **)tabi;
     unsigned key = (unsigned)keyp;
