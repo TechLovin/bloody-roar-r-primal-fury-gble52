@@ -3846,6 +3846,18 @@ void fn_8015463C(void **arg0, u32 arg1, f32 farg0) {
     }
 }
 
+void *fn_801555CC(void) {
+    extern char lbl_801FB378[];
+    extern char lbl_801FF258;
+    extern char lbl_801FF274;
+    void *p = (void *)fn_80154220(lbl_801FB378);
+    if (p == 0) {
+        fn_801615F4(&lbl_801FF258, 0x3C5, &lbl_801FF274);
+    }
+    memset(p, 0, 0x1C);
+    return p;
+}
+
 extern char lbl_801FB378[];
 void fn_80155628(s32 arg0) {
     extern char lbl_801FB378[];
