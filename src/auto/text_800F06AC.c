@@ -580,9 +580,10 @@ void OSDumpContext(void *);
 void PPCHalt(void);
 void fn_80102EC0(void) {
     u32 ctx = *(u32 *)0xC0;
+    void *p = (void *)(ctx + 0x80000000);
     u32 tmp[2];
     OSReport(lbl_801A0C10, ctx);
-    OSDumpContext((void *)(ctx + 0x80000000));
+    OSDumpContext(p);
     PPCHalt();
 }
 
@@ -994,15 +995,14 @@ s32 fn_8010A828(s32 arg0) {
 #pragma scheduling reset
 
 void fn_8010A86C(s32 arg0, u32 arg1, u32 arg2, u32 arg3) {
-    volatile u16* r = (volatile u16*)0xCC005000;
     s32 en = OSDisableInterrupts();
-    r[0x10] = (r[0x10] & 0xFC00) | (arg1 >> 16);
-    r[0x11] = (r[0x11] & 0x1F) | (arg1 & 0xFFFF);
-    r[0x12] = (r[0x12] & 0xFC00) | (arg2 >> 16);
-    r[0x13] = (r[0x13] & 0x1F) | (arg2 & 0xFFFF);
-    r[0x14] = (r[0x14] & 0x7FFF) | (arg0 << 15);
-    r[0x14] = (r[0x14] & 0xFC00) | (arg3 >> 16);
-    r[0x15] = (r[0x15] & 0x1F) | (arg3 & 0xFFFF);
+    *(volatile u16*)0xCC005020 = (*(volatile u16*)0xCC005020 & ~0x3FF) | (arg1 >> 16);
+    *(volatile u16*)0xCC005022 = (*(volatile u16*)0xCC005022 & ~0xFFE0) | (arg1 & 0xFFFF);
+    *(volatile u16*)0xCC005024 = (*(volatile u16*)0xCC005024 & ~0x3FF) | (arg2 >> 16);
+    *(volatile u16*)0xCC005026 = (*(volatile u16*)0xCC005026 & ~0xFFE0) | (arg2 & 0xFFFF);
+    *(volatile u16*)0xCC005028 = (*(volatile u16*)0xCC005028 & ~0x8000) | (arg0 << 15);
+    *(volatile u16*)0xCC005028 = (*(volatile u16*)0xCC005028 & ~0x3FF) | (arg3 >> 16);
+    *(volatile u16*)0xCC00502A = (*(volatile u16*)0xCC00502A & ~0xFFE0) | (arg3 & 0xFFFF);
     OSRestoreInterrupts(en);
 }
 
@@ -1012,16 +1012,14 @@ s32 fn_8010A95C(s32 arg0) {
     en = OSDisableInterrupts();
     old = lbl_801FFB98;
     lbl_801FFB98 = old + arg0;
-    *lbl_801FFBA0 = arg0;
-    lbl_801FFBA0 = lbl_801FFBA0 + 1;
-    lbl_801FFB9C = lbl_801FFB9C - 1;
+    *lbl_801FFBA0++ = arg0;
+    lbl_801FFB9C--;
     OSRestoreInterrupts(en);
     return old;
 }
 
 s32 fn_8010A9C4(s32* arg0, s32 arg1) {
     s32 en;
-    volatile u16* r;
     if (lbl_801FFBA4 == 1) {
         return 0x4000;
     }
@@ -1032,8 +1030,7 @@ s32 fn_8010A9C4(s32* arg0, s32 arg1) {
     lbl_801FFB9C = arg1;
     lbl_801FFB98 = 0x4000;
     lbl_801FFBA0 = arg0;
-    r = (volatile u16*)0xCC005000;
-    r[0xD] = (r[0xD] & 0xFF00) | (*(volatile u16*)0xCC00501A & 0xFF);
+    *(volatile u16*)0xCC00501A = (*(volatile u16*)0xCC00501A & ~0xFF) | (*(volatile u16*)0xCC00501A & 0xFF);
     fn_8010AB08();
     lbl_801FFBA4 = 1;
     OSRestoreInterrupts(en);
@@ -1213,6 +1210,42 @@ void fn_80118E30(void) {
 void fn_801192CC(s32 arg0) {
     extern void *__peReg;
     M2C_FIELD(__peReg, u16 *, 2) = (u16) ((M2C_FIELD(__peReg, u16 *, 2) & 0xFFFFFFEF) | ((arg0 * 0x10) & 0xFF0));
+}
+
+void fn_801193E4(u32 arg0, u32 arg1, u32 *arg2) {
+    u32 v = ((arg0 * 4) & 0x3FFFC) | 0xC8000000;
+    v = (v & 0xFFC00FFF) | ((arg1 << 0xC) & 0x0FFFF000);
+    v = (v & 0xFF3FFFFF) | 0x400000;
+    *arg2 = *(u32 *)v;
+}
+
+void fn_8011940C(u32 unused, void *arg1) {
+    extern void *__peReg;
+    extern void (*lbl_801FFC80)(u16);
+    u8 ctx[0x2C8];
+    u16 temp;
+    void OSClearContext(void *);
+    void OSSetCurrentContext(void *);
+    temp = M2C_FIELD(__peReg, u16 *, 0xE);
+    if (lbl_801FFC80 != 0) {
+        OSClearContext(ctx);
+        OSSetCurrentContext(ctx);
+        lbl_801FFC80(temp);
+        OSClearContext(ctx);
+        OSSetCurrentContext(arg1);
+    }
+    M2C_FIELD(__peReg, u16 *, 0xA) = (u16) ((M2C_FIELD(__peReg, u16 *, 0xA) & 0xFFFFFFFB) | 4);
+}
+
+extern s32 lbl_801FFC84;
+s32 fn_80119494(s32 arg0) {
+    s32 old;
+    s32 en;
+    old = lbl_801FFC84;
+    en = OSDisableInterrupts();
+    lbl_801FFC84 = arg0;
+    OSRestoreInterrupts(en);
+    return old;
 }
 
 void fn_8011A428(void *arg0, f32 farg0, f32 farg1, f32 farg2, f32 farg3, f32 farg4, f32 farg5) {
