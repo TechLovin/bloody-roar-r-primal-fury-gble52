@@ -4441,7 +4441,7 @@ void fn_80106374(u32 arg0) {
     extern void (*lbl_801FFB0C)(void);
     extern char lbl_801D0D20[];
     extern void fn_80105908(void);
-    extern char fn_8010595C[];
+    extern void fn_8010595C(u32);
     if (arg0 == 0x10) {
         M2C_FIELD(lbl_801FFAC8, s32 *, 0xC) = -1;
         fn_80108288(0x01234568);
@@ -5890,6 +5890,36 @@ u8 fn_801146EC(void) {
     return lbl_801FFC08;
 }
 
+extern s32 fn_801137A0(void *);
+extern s32 fn_80113B80(s32, s32, s32);
+extern s32 fn_801147C4(s32, s32 *);
+extern s32 lbl_801FFC0C;
+s32 fn_80114884(s32 arg0, s32 arg1) {
+    s32 sp1C;
+
+    if (lbl_801FFC0C == 0) {
+        lbl_801FFC08 = 1;
+        return 0;
+    }
+    if (arg0 <= 0 || arg0 >= 0x10) {
+        lbl_801FFC08 = 0xE;
+        return 0;
+    }
+    if (fn_801137A0(lbl_801D1120) == 0) {
+        lbl_801FFC08 = 0xB;
+        return 0;
+    }
+    if (fn_801147C4(arg0, &sp1C) == 0) {
+        lbl_801FFC08 = 9;
+        return 0;
+    }
+    if (sp1C != 3) {
+        lbl_801FFC08 = 0x12;
+        return 0;
+    }
+    return fn_80113B80(arg0, arg1 | 0x10000000, 0xA);
+}
+
 s32 fn_801157F4(s32 arg0, s32 arg1, s32 arg2) {
     extern s32 fn_80114328(s32, s32, s32);
     extern void fn_80115734(void);
@@ -5923,6 +5953,35 @@ s32 fn_801157F4(s32 arg0, s32 arg1, s32 arg2) {
         return 1;
     }
     return 0;
+}
+
+void fn_801158B0(void) {
+    extern u8 lbl_801FEFB0;
+    extern u8 lbl_801FEFB1;
+    extern s32 lbl_801FEFB4;
+    extern s32 lbl_801FFC20;
+    extern s32 lbl_801FFC24;
+    extern s32 lbl_801FFC28;
+    extern s32 lbl_801FFC2C;
+    extern u8 lbl_801FFC34;
+    extern s32 lbl_801FFC38;
+    extern s32 lbl_801FFC3C;
+    extern s32 lbl_801FFC40;
+    if (fn_80114C8C((void *)lbl_801FFC24) == 0) {
+        lbl_801FFC34 = 0x87;
+        return;
+    }
+    lbl_801FEFB4 = 1;
+    lbl_801FFC24 = 0;
+    lbl_801FFC20 = 0;
+    lbl_801FEFB1 = 1;
+    lbl_801FEFB0 = 1;
+    lbl_801FFC28 = 0;
+    lbl_801FFC2C = 0;
+    lbl_801FFC34 = 0;
+    lbl_801FFC3C = 0;
+    lbl_801FFC40 = 0;
+    lbl_801FFC38 = 0;
 }
 
 s32 fn_80115B44(s32 arg0) {
