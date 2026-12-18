@@ -2453,8 +2453,6 @@ void _ExitProcess(void) {
 
 void fn_800FE160(s32 arg0, u32 *arg1) {
     extern u8 Ecb_801D0840[];
-    extern void __OSMaskInterrupts(u32);
-    extern void __OSUnmaskInterrupts(u32);
     extern u32 fn_800F9F14(s32);
     u32 *e = (u32 *)(Ecb_801D0840 + 0x80);
     switch (arg0) {
