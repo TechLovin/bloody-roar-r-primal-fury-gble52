@@ -208,6 +208,14 @@ void fn_8000A6B0(ObjA3 *o) {
     }
 }
 
+void fn_8000A6E8(ObjA3 *o) {
+    switch (o->f4) {
+    case 0:
+        fn_80008924(&lbl_801FD88C);
+        break;
+    }
+}
+
 void fn_8000AB10(s32 unused, s32 a) {
     switch (a) {
     case 0:
