@@ -59,28 +59,29 @@ void TRKHandleRequestEvent(unsigned char *event) {
     fn_800F2078();
 }
 #pragma peephole reset
+#pragma scheduling reset
 
 void TRKNubMainLoop(void) {
-    unsigned char event[24];
+    unsigned char event[12];
     int done = 0;
     int polled = 0;
     while (done == 0) {
         if (TRKGetNextEvent(event) != 0) {
             polled = 0;
             switch (event[0]) {
-            case 0:
+            case 2:
+                TRKHandleRequestEvent(event);
                 break;
             case 1:
                 done = 1;
                 break;
-            case 2:
-                TRKHandleRequestEvent(event);
-                break;
-            case 5:
-                TRKHandleSupportEvent();
+            case 0:
                 break;
             default:
                 TRKTargetInterrupt(event);
+                break;
+            case 5:
+                TRKHandleSupportEvent();
                 break;
             }
             TRKDestructEvent(event);
