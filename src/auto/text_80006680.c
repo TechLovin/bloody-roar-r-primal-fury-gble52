@@ -808,6 +808,12 @@ s32 *fn_80007F88(s32 arg0, void *arg1, s32 arg2) {
     n->unkC = 0;
     return (s32 *)(n + 1);
 }
+
+void fn_80008040(s32 arg1) {
+    void fn_80007DC4(s32);
+    fn_80007DC4(arg1 + 0x10);
+}
+
 #pragma dont_inline reset
 
 s32 *fn_80008064(s32 arg0, s32 arg1, AllocNode **arg2) {
@@ -2591,24 +2597,23 @@ void fn_80013BC4(void) {
 
 s32 fn_80013BE8(void *arg0) {
     u32 **t = *(u32 ***)((char *)arg0 + 0x20);
-    u32 *p;
     s32 n;
-    p = t[1];
-    if (p != NULL) {
+    if (t[1] != NULL) {
+        u32 *p;
         n = 0;
-        while (*p != 0) { p++; n++; }
+        for (p = t[1]; *p != 0; p++) n++;
         return n;
     }
-    p = t[2];
-    if (p != NULL) {
+    if (t[2] != NULL) {
+        u32 *p;
         n = 0;
-        while (*p != 0) { p++; n++; }
+        for (p = t[2]; *p != 0; p++) n++;
         return n;
     }
-    p = t[3];
-    if (p != NULL) {
+    if (t[3] != NULL) {
+        u32 *p;
         n = 0;
-        while (*p != 0) { p++; n++; }
+        for (p = t[3]; *p != 0; p++) n++;
     }
     return n;
 }
@@ -4643,6 +4648,13 @@ void fn_80094810(s32 arg0) {
     extern char lbl_801A8760[];
     void fn_800077F8(void *, s32);
     fn_800077F8(lbl_801A8760, arg0);
+}
+
+void fn_80096F38(void *a, s32 b);
+void fn_80096D9C(void *a);
+void fn_8009727C(void *arg0) {
+    fn_80096F38(arg0, 1);
+    fn_80096D9C(arg0);
 }
 
 u16 fn_8009775C(s16 arg0) {
@@ -7209,22 +7221,12 @@ s32 fn_800EADA4(void) {
 void fn_800EADC0(f32 farg0, f32 farg1) {
     extern s16 lbl_801FF8B0;
     extern s16 lbl_801FF8B2;
-    extern f32 lbl_80201578;
-    extern f32 lbl_8020157C;
     extern f32 lbl_80201580;
     extern f32 lbl_80201584;
-    if (farg0 < lbl_80201578) {
-        farg0 = lbl_80201578;
-    } else if (farg0 > lbl_8020157C) {
-        farg0 = lbl_8020157C;
-    }
-    if (farg1 < lbl_80201578) {
-        farg1 = lbl_80201578;
-    } else if (farg1 > lbl_8020157C) {
-        farg1 = lbl_8020157C;
-    }
-    lbl_801FF8B0 = (s16)(lbl_80201580 + lbl_80201584 * farg0);
-    lbl_801FF8B2 = (s16)(lbl_80201580 + lbl_80201584 * farg1);
+    farg0 = clamp800EA(farg0);
+    farg1 = clamp800EA(farg1);
+    lbl_801FF8B0 = (s16)(lbl_80201584 * farg0 + lbl_80201580);
+    lbl_801FF8B2 = (s16)(lbl_80201584 * farg1 + lbl_80201580);
 }
 
 s32 fn_800EAE44(void) {
