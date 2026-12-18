@@ -11800,6 +11800,24 @@ void fn_800C6AF4(s32 arg0) {
     fn_800077F8(lbl_801A8760, arg0);
 }
 
+void fn_800C6B20(void) {
+    extern char lbl_8019982C[];
+    extern u8 lbl_8020000A;
+    void *fn_801623A4(s32, s32, s32);
+    s32 fn_80142634(void *);
+    void fn_801631CC(void *, u8, s32);
+    void fn_801628D4(void *, void *, s32, s32);
+    void fn_80141AB0(s32);
+    void fn_8016368C();
+    void *a;
+    s32 n;
+    a = fn_801623A4(0xD, 0xC, 0);
+    n = fn_80142634(lbl_8019982C);
+    fn_801631CC(a, lbl_8020000A, n);
+    fn_801628D4(a, fn_8016368C, 0xA, 0);
+    fn_80141AB0(n);
+}
+
 void fn_800C6BA4(void) {
     M2C_UNK fn_800C6BC4();
     fn_800C6BC4();
