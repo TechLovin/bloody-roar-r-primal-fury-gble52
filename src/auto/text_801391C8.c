@@ -1871,9 +1871,9 @@ void fn_801409F0(void *arg0, f32 farg0) {
     }
 }
 
-void fn_80140A70(s32 arg0, s32 arg1) {
-    extern void fn_80103B58(void *, void *, s32);
-    extern void fn_80103B98(s32, s32);
+void fn_80140A70(s32 arg0, void *arg1) {
+    extern void fn_80103B58(void *, void *, void *);
+    extern void fn_80103B98(void *, void *);
     extern void fn_8014206C(s32, void *);
     extern void fn_80142134(s32, void *);
     struct V12 { s32 a, b, c; };
@@ -7189,6 +7189,23 @@ void fn_80165B48(s32 a0, s32 a1, s32 a2, s32 a3, s32 a4, s32 a5, s32 a6, s32 a7,
     fn_801657D4(0, a0, a1, a2, a3, a4, a5, a6, f, a7, 1);
 }
 
+s32 fn_80165BC8(s32 a, s32 b, s32 c) {
+    extern s32 fn_801657D4(s32, s32, s32, s32, u16, void *, u16, u16, f32, f32, f32, f32, f32, f32, f32, f32, f32, s32, s32);
+    u8 *base;
+    RO *o;
+    u16 v;
+    s32 *t;
+    if (a >= 8) return 0;
+    if (b >= 0x40) return 0;
+    base = lbl_801FC678 + b * 4;
+    if (c >= *(s32 *)(base + 0x400)) return 0;
+    o = ((RO **)*(s32 *)(base + 0x500))[c];
+    if (o == NULL) return 0;
+    t = ((s32 **)*(s32 *)(base + 0x200))[o->idx];
+    if (t != NULL) v = *(u16 *)((u8 *)t + 0x16); else v = 0;
+    return fn_801657D4(0, a, b, o->u8, o->idx, o->u3C, o->u6, v, lbl_80201EE8, lbl_80201EE8, lbl_80201EE8, o->u14, o->u18, o->u1C, o->u2C, o->uC, o->u10, 0, 1);
+}
+
 void fn_80165DF4(s32 idx, RefObj *obj) {
     RefObj **slot;
     s32 i;
@@ -7301,7 +7318,7 @@ void fn_80169EEC(u32 arg0) {
                         prev = r;
                         while (*prev != next) {
                             if (prev == NULL) {
-                                fn_801615F4(lbl_801A838C, 0x5A4, &lbl_801FF420[0]);
+                                fn_801615F4(lbl_801A838C, 0x5A4, (void *)&lbl_801FF420);
                             }
                             prev = *prev;
                         }
