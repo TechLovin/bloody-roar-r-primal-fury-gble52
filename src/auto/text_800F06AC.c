@@ -589,8 +589,33 @@ void fn_80105560(void) {
     fn_800FD3B8(&lbl_801FFAC0);
 }
 
+s32 fn_80105584(s32 a, s32 *b) {
+    u8 buf[0x80];
+    s32 i = fn_80104B8C();
+    if (i < 0) {
+        fn_80105140(lbl_801FFAB8, buf, 0x80);
+        OSReport((char *)lbl_801A0DB4, a, buf);
+        return 0;
+    }
+    {
+        DvdEnt *e = &lbl_801FFAAC[i];
+        int ok = (e->flags & 0xFF000000) ? 1 : 0;
+        if (ok == 0) return 0;
+        b[0] = i;
+        b[1] = i + 1;
+        b[2] = lbl_801FFAAC[i].unk8;
+        return 1;
+    }
+}
+
 s32 fn_801056E8(void) {
     return 1;
+}
+
+void fn_801057DC(void *a, DvdCtx *b) {
+    if (b->unk38 != NULL) {
+        b->unk38();
+    }
 }
 
 extern Node fn_80105BFC;
