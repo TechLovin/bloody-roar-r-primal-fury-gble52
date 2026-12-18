@@ -1610,7 +1610,7 @@ s32 fn_800BDB24(s32 arg0) {
 
 u16 fn_800BDB34(s32 arg0) {
     extern M2C_UNK lbl_801FF7D0;
-    return *(u16 *)(&lbl_801FF7D0 + (arg0 * 2));
+    return *(u16 *)((char *)&lbl_801FF7D0 + (arg0 * 2));
 }
 
 void *fn_800BDB64(s32 arg0) {
