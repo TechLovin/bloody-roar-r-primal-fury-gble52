@@ -114,6 +114,15 @@ void fn_8013C748(void) {
     *(void **)(lbl_801A54C0 + 0x48) = fn_80139AF4;
 }
 
+void fn_8013CC9C(s32 *arg0, s32 *arg1, s32 *arg2, f64 farg0) {
+    extern struct { s32 a; s32 b; s32 c; u8 d; } lbl_801F9900;
+    extern f64 lbl_80201AD0;
+    lbl_801F9900.a = *arg0;
+    lbl_801F9900.b = *arg1;
+    lbl_801F9900.c = *arg2;
+    lbl_801F9900.d = lbl_80201AD0 * farg0;
+}
+
 void fn_8013CCE0(f32 farg0) {
     extern f32 lbl_801F9900[];
     lbl_801F9900[4] = farg0;
@@ -127,6 +136,15 @@ void fn_8013CCF0(u8 arg0, s32 arg1) {
         fn_801197CC(arg0, arg1);
         lbl_801FFE58 = arg0;
         lbl_801FFE5C = arg1;
+    }
+}
+
+void fn_8013CD54(s32 arg0) {
+    extern void fn_801198DC(s32);
+    extern s32 lbl_801FFE68;
+    if (lbl_801FFE68 != arg0) {
+        fn_801198DC(arg0);
+        lbl_801FFE68 = arg0;
     }
 }
 
@@ -709,6 +727,40 @@ void fn_801450B4(void *arg0, f32 farg0, f32 farg1, f32 farg2, f32 farg3) {
 s32 fn_80145108(void) {
     extern s32 lbl_801FFF04;
     return lbl_801FFF04;
+}
+
+void **fn_80145544(u32 *arg0) {
+    extern u32 fn_8015B148();
+    extern void **fn_8015B08C();
+    extern M2C_UNK fn_801615F4(M2C_UNK *, M2C_UNK, M2C_UNK *);
+    extern M2C_UNK lbl_801A6158;
+    extern M2C_UNK lbl_801FF0F8;
+    extern M2C_UNK lbl_801FF100;
+    extern M2C_UNK *lbl_801FFF00;
+    void **var_r31;
+    M2C_UNK *var_r3;
+
+    if (arg0 != NULL) {
+        if ((*arg0 == 0U) || (fn_8015B148() == 0U)) {
+            var_r3 = lbl_801FFF00;
+            if (var_r3 != NULL) {
+            } else {
+                var_r3 = &lbl_801A6158;
+            }
+            var_r31 = fn_8015B08C(var_r3);
+            if (var_r31 == NULL) {
+                fn_801615F4(&lbl_801FF0F8, 0x739, &lbl_801FF100);
+            }
+        } else {
+            var_r31 = fn_8015B08C();
+            if (var_r31 == NULL) {
+                fn_801615F4(&lbl_801FF0F8, 0x78E, &lbl_801FF100);
+            }
+        }
+        ((void (*)(void *, void *))((void **)*var_r31)[0x3C / 4])(var_r31, arg0);
+        return var_r31;
+    }
+    return NULL;
 }
 
 void fn_80145870(void) {
