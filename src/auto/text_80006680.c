@@ -31,7 +31,7 @@ typedef struct Glob8001C1B8 { char pad[0x664]; Slot8001C1B8 *slot; } Glob8001C1B
 typedef struct V2f { f32 x, y; } V2f;
 typedef struct G8017C1A8 { f32 pad[3]; f32 v[16]; } G8017C1A8;
 typedef struct Obj80013F24 { u32 flags; f32 f[16]; } Obj80013F24;
-void fn_800083E8(s32 n);
+s32 fn_800083E8(s32 n);
 void fn_800B7170(s32 *arg0);
 void fn_800A5ED8(s32, s32);
 void fn_800A5F90(s8 a, s8 b, s8 c);
@@ -7440,34 +7440,36 @@ s32 fn_800EB5F4(u8 *arg0, s32 arg1) {
     void fn_800FA78C(void *, s32, s32);
     void fn_800FAC54(void *);
     void fn_800FAD30(void *);
+    u8 *b = lbl_801CC760;
     u8 *p = lbl_801FF8B8;
     s32 off, n, left;
     u8 *e;
     u32 i;
     if (lbl_801FF8DC < lbl_801FF8D4 + arg1) {
         lbl_801FF8D4 = 0;
-        fn_800FAC54(lbl_801CC760 + 0x1370);
+        fn_800FAC54(b + 0x1370);
         e = lbl_801FF8D0;
         for (i = 0; i < lbl_801FF8C8; i++) {
             u16 a = *(u16 *)(e + 0x12);
-            u16 b = *(u16 *)(p + 0x15A);
-            if (a != b && (u16)(a - b) > 0x8000) {
+            u16 c = *(u16 *)(p + 0x15A);
+            if (a != c && (u16)(a - c) > 0x8000) {
                 *(u16 *)(e + 0x10) = 0;
             }
             e += 0x14;
         }
-        fn_800FAD30(lbl_801CC760 + 0x1370);
-        fn_800FA78C(lbl_801CC760 + 0x1310, 3, 1);
+        fn_800FAD30(b + 0x1370);
+        fn_800FA78C(b + 0x1310, 3, 1);
     }
     left = arg1;
     off = lbl_801FF8D4;
-    do {
+    while (1) {
         n = fn_800EB0FC(arg0, off, left);
         if (n == 0) continue;
         left -= n;
         off += n;
         arg0 += n;
-    } while (left > 0);
+        if (left <= 0) break;
+    }
     off = lbl_801FF8D4;
     lbl_801FF8D8 = off;
     lbl_801FF8D4 = off + arg1;
