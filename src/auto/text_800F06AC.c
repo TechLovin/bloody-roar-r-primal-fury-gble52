@@ -1,5 +1,7 @@
 /* Functions from 0x800F06AC to 0x8011EB90, found by decomp-toolkit. */
 #include "common.h"
+typedef struct Node { struct Node *next; int unk4; int unk8; } Node;
+
 
 void fn_800F1458(void *arg0, s8 arg1) {
     M2C_FIELD(arg0, s8 *, 0) = arg1;
@@ -275,6 +277,11 @@ void fn_80105560(void) {
 
 s32 fn_801056E8(void) {
     return 1;
+}
+
+extern Node fn_80105BFC;
+void fn_80105B20(void) {
+    fn_80104740(&fn_80105BFC);
 }
 
 s32 fn_80105B48(u32 arg0) {
