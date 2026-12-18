@@ -3771,6 +3771,18 @@ void fn_80163B40(u8 *arg0, f32 x, f32 y, f32 w, f32 h) {
     *(volatile u8 *)0xCC008000 = r6;
 }
 
+extern ListNode80164 *lbl_80200010;
+extern f32 lbl_801A7090[3];
+extern f32 lbl_80200018, lbl_8020001C, lbl_80200020;
+extern f32 lbl_80200024, lbl_80200028, lbl_8020002C;
+extern s32 lbl_80200030, lbl_80200034, lbl_80200038;
+extern f32 lbl_8020003C, lbl_80200040, lbl_80200044;
+extern void fn_80164754(u32 arg0, s32 arg1);
+extern ListNode80164 *fn_801579CC(ListNode80164 *, void *);
+void fn_801647FC(u32 arg0) {
+    fn_80164754(arg0, 0x80);
+}
+
 void fn_80164D64(s32 arg0, s32 arg1, s32 arg2) {
     extern s32 lbl_801FF3F0;
     extern s32 lbl_801FF3F4;
