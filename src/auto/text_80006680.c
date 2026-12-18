@@ -251,6 +251,11 @@ extern L440 lbl_801AA440;
 extern void fn_8000EEAC(u32 *);
 extern s32 fn_8000F288(void *, s32);
 extern void fn_80149E88(void *, void *, int);
+typedef struct Ent12 {
+    char pad0[0xB0];
+    void *obj;
+    char padB4[4];
+} Ent12;
 extern Node lbl_801A8778;
 extern char lbl_801A8760[];
 extern Obj8958 lbl_801A8958;
@@ -1993,6 +1998,45 @@ done:
     return *(u32 *)(e + 0x14);
 }
 
+s32 fn_8000CFB4(s32 arg, s32 arg1, s32 arg2, s32 arg3) {
+    extern char lbl_801AA3C0[];
+    extern char lbl_801AA3DC[];
+    extern s32 lbl_801FF4B4;
+    extern s32 lbl_801FF4BC;
+    extern void DCInvalidateRange(s32, s32);
+    extern void fn_8010B654(char *, s32, s32, s32, s32, s32, s32, void (*)(void));
+    char **p;
+    char *n;
+    s32 s;
+    char *e;
+    s32 len;
+    s32 off;
+    for (p = *(char ***)(lbl_801AA3C0 + 0x18); (e = *p) != (char *)1; p = (char **)p[2]) {
+        s = arg;
+        n = e + 0x1C;
+        len = strlen((char *)s);
+        if (len > 0xF) {
+            s = len + s;
+            s -= 0xF;
+        }
+        if (fn_800EEF54((s32)n, s) == 0) {
+            goto done;
+        }
+    }
+    e = 0;
+done:
+    if (e == 0) {
+        return 0;
+    }
+    off = *(s32 *)(e + 0x10);
+    lbl_801FF4BC = 1;
+    DCInvalidateRange(arg1, arg3);
+    fn_8010B654(lbl_801AA3DC, 0, 1, 1, lbl_801FF4B4 + (off + arg2), arg1, arg3, fn_8000C868);
+    while (lbl_801FF4BC != 0) {
+    }
+    return arg3;
+}
+
 void fn_8000D268(s32 arg0) {
     extern char lbl_801AA3C0[];
     char *base = lbl_801AA3C0;
@@ -2862,6 +2906,8 @@ void fn_80013048(void) {
 
 void fn_800130F8(void *arg0, s32 idx, s32 mode) {
     s16 *cnt = *(s16 **)((char *)arg0 + 0x24);
+    char *e;
+    void *p;
     if (cnt == NULL) {
         idx = -1;
     } else if (*cnt <= 0) {
@@ -2869,8 +2915,10 @@ void fn_800130F8(void *arg0, s32 idx, s32 mode) {
     } else if (idx >= *cnt) {
         idx = -1;
     }
+    e = *(char **)((char *)arg0 + 0x38) + idx * 0xB4;
+    p = *(void **)(e + 0xB0);
     lbl_801FF4EC = mode;
-    lbl_801FF4E8 = *(void **)(*(char **)((char *)arg0 + 0x38) + idx * 0xB4 + 0xB0);
+    lbl_801FF4E8 = p;
     fn_80149E88(*(void **)((char *)arg0 + 0x30), fn_80013048, 0);
 }
 
@@ -6734,7 +6782,7 @@ s32 fn_800B313C(BufState *s) {
         if (s->flags & 0x40000000) {
             s->rem -= (s->data[s->pos] >> 16) + 1;
         }
-        s->data[s->pos] = (s->hi << 16) | s->lo;
+        s->data[s->pos] = s->lo | (s->hi << 16);
         s->pos++;
         if (s->flags & 0x40000000) {
             s->rem -= (s->data[s->pos] >> 16) + 1;
@@ -6762,17 +6810,13 @@ s32 fn_800B321C(void *arg0, s32 arg1) {
 
 extern u16 fn_8003A930(void *, s32);
 u16 fn_800B3384(BufState *s, char *arg1, s32 arg2) {
+    s32 neg;
     u16 ret = 0;
     s32 t = fn_800468F4();
     if (!(s->flags & 0x10)) {
-        s32 neg;
-        if ((((t + *(s32 *)(arg1 + 0x18C)) << 16) >> 16) < 0) {
-            neg = 0;
-        } else {
-            neg = 1;
-        }
+        neg = (((t + *(s32 *)(arg1 + 0x18C)) << 16) >> 16) >= 0;
         ret = fn_8003A930(lbl_801AA6A0 + *(s32 *)((char *)s + 4) * 16 + 0x914, arg2);
-        if (neg != 0) {
+        if (neg) {
             u16 v = ret & ~3;
             if (ret & 2) v |= 1;
             if (ret & 1) v |= 2;
