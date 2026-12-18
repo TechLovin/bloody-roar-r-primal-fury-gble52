@@ -4311,6 +4311,33 @@ f32 fn_8015682C(Hd *h) {
     return h->val;
 }
 
+f32 fn_801568F0(Hd *h) {
+    Nd *o;
+    extern f32 lbl_80201D7C;
+    if (h == NULL) {
+        return lbl_80201D7C;
+    }
+    if (h->flags & 1) {
+        if (h->tgt != NULL && (o = h->tgt->node) != NULL) {
+            if (o != NULL) {
+                u32 fl;
+                s32 r;
+                if (o == NULL) {
+                    fn_801615F4(&lbl_801FF2AC, 0x232, &lbl_801FF2B4);
+                }
+                fl = o->flags;
+                r = (!(fl & 0x800000) && (fl & 0x40));
+                if (r != 0) {
+                    fn_8014D598(o);
+                }
+            }
+            fn_80103888((char *)o + 0x44, &h->val, &h->val);
+        }
+        h->flags &= ~1;
+    }
+    return *(f32 *)((char *)h + 0x10);
+}
+
 f32 fn_801569B4(Hd *h) {
     Nd *o;
     extern f32 lbl_80201D7C;
