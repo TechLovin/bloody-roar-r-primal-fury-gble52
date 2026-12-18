@@ -5418,9 +5418,6 @@ void fn_800393D8(u8 *arg0) {
 }
 
 extern f32 lbl_80200680;
-void fn_80012874(void *, f32 *);
-void fn_800125D4(void *, void *);
-void fn_80011F5C(void *, s32);
 s32 fn_80039624(void *arg0, s32 arg1) {
     return (s16) (arg1 + (s32) (lbl_80200680 * *(f32 *)((char *)*(void **)((char *)*(void **)((char *)arg0 + 0x108) + 0x38) + 0x30)));
 }
