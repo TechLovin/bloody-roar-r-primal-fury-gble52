@@ -3603,15 +3603,16 @@ void fn_80012874(void *arg0, f32 *arg1) {
 
 extern f32 lbl_801AA450[];
 void fn_80012AB4(f32 *o) {
+    f32 *t = lbl_801AA450;
     if (lbl_801FF4D0 < 0) {
         if (lbl_801FF4D8 == o) {
             lbl_801FF4D0 = 1;
         }
         return;
     }
-    o[0x14] += lbl_801AA450[3];
-    o[0x18] += lbl_801AA450[7];
-    o[0x1C] += lbl_801AA450[11];
+    o[0x14] += t[3];
+    o[0x18] += t[7];
+    o[0x1C] += t[11];
     lbl_801FF4D0++;
 }
 
@@ -6230,14 +6231,19 @@ s32 fn_8005082C(void) {
 }
 
 s32 fn_80050834(void) {
+    s32 r = 1;
     switch (lbl_801AAFF8.f10) {
     case 2:
+        if (fn_800249A8(0)) {
+            r = 0;
+        }
+        break;
     case 5:
     case 6:
         if (fn_800249A8(0)) {
-            return 0;
+            r = 0;
         }
-        return 1;
+        break;
     case 0:
     case 1:
     case 3:
@@ -6249,9 +6255,9 @@ s32 fn_80050834(void) {
     case 11:
     case 12:
     case 13:
-    default:
-        return 1;
+        break;
     }
+    return r;
 }
 
 void fn_8005172C(u32 a, u32 b, s32 c, s32 fmt, ...) {
@@ -9827,11 +9833,13 @@ void fn_800B77AC(f32 *a, f32 *b, f32 *c, f32 t) {
 
 extern f32 lbl_80201200;
 void fn_800B783C(f32 *a, f32 *b, f32 *c, f32 t) {
-    int i;
     f32 d[4];
-    for (i = 0; i < 4; i++) d[i] = b[i] - a[i];
-    for (i = 0; i < 4; i++) d[i] *= t;
-    for (i = 0; i < 4; i++) c[i] = a[i] + d[i];
+    f32 *p;
+    int i;
+    p = d;
+    for (i = 0; i < 4; i++) p[i] = b[i] - a[i];
+    for (i = 0; i < 4; i++) p[i] *= t;
+    for (i = 0; i < 4; i++) c[i] = a[i] + p[i];
 }
 
 #pragma auto_inline on
