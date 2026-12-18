@@ -1579,8 +1579,51 @@ void fn_8000F230(void *dst, const char *s) {
     fn_800EF0E8(dst, (u32 *)s);
 }
 
+extern void *fn_8001000C(s32, u32);
+extern void *fn_80158AB8(void *, s32);
+extern void fn_80158AF0(void *, void *, s32);
+extern void fn_80158BB4(void);
+extern void fn_80158FB0(void *, s32, void *, s32);
+extern void fn_80159100(void *, s32);
+void fn_8000FE3C(u32 **a);
+void fn_8000FE38(void);
+void fn_8000FEA0(void);
+void fn_8000FEA4(void);
+void *fn_8000FCBC(s32 a, u32 flags) {
+    s32 i;
+    void *p = fn_8001000C(a, flags & 0x800);
+    void *q;
+    if (p == 0) {
+        return 0;
+    }
+    fn_80158FB0(p, 0, (void *)fn_80158BB4, 0);
+    fn_80159100(p, 0);
+    i = 0;
+    for (;;) {
+        q = fn_80158AB8(p, i);
+        if (q == 0) break;
+        fn_80158AF0(p, q, 0);
+        i++;
+    }
+    return p;
+}
+
 void fn_8000FE38(void) {
 
+}
+
+void fn_8000FE3C(u32 **a) {
+    u32 *p = a[0];
+    u32 *q;
+    if (p != 0) {
+        q = p;
+        while (*p != 0) { q++; p++; }
+    }
+    p = a[2];
+    if (p != 0) {
+        q = p;
+        while (*p != 0) { q++; p++; }
+    }
 }
 
 void fn_8000FEA0(void) {
