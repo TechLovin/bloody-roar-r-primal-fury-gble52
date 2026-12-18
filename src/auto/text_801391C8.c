@@ -4289,8 +4289,7 @@ void *fn_8015B374(void *arg0, u32 arg1, s32 arg2, void ***arg3) {
     if (arg3 != 0) {
         q = p;
         while (*q != 0) {
-            void **vt = *(void ***)arg0;
-            if (((s32 (*)(void *, void *, s32))vt[0x40 / 4])(arg0, ((void **)*q)[1], arg2) == 0) {
+            if ((*(s32 (**)(void *, void *, s32))(*(char **)arg0 + 0x40))(arg0, ((void **)*q)[1], arg2) == 0) {
                 *arg3 = q;
                 return *q;
             }
@@ -4299,8 +4298,7 @@ void *fn_8015B374(void *arg0, u32 arg1, s32 arg2, void ***arg3) {
     } else {
         q = first;
         while (q != 0) {
-            void **vt = *(void ***)arg0;
-            if (((s32 (*)(void *, void *, s32))vt[0x40 / 4])(arg0, q[1], arg2) == 0) {
+            if ((*(s32 (**)(void *, void *, s32))(*(char **)arg0 + 0x40))(arg0, q[1], arg2) == 0) {
                 return q;
             }
             q = (void **)*q;
