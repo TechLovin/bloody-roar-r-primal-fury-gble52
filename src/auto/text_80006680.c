@@ -8582,8 +8582,10 @@ s32 fn_8008FAE8(void) {
     extern void fn_800A3C58(s32, s32);
     extern void fn_800A3EA8(void);
     extern void fn_80163388(void);
-    struct { s32 w[7]; s32 a; s32 tail[11]; } s;
+    struct { s32 w[7]; s32 a; s32 tail[10]; } s;
+    s32 pad;
 
+    pad = 0;
     s.a = 0;
     fn_800A3C58(0x100, 0);
     fn_80007420(0);
@@ -12756,6 +12758,27 @@ void fn_800C8E44(s32 arg0) {
     extern char lbl_801A8760[];
     void fn_800077F8(void *, s32);
     fn_800077F8(lbl_801A8760, arg0);
+}
+
+void fn_800C8F24(char *arg0) {
+    extern char lbl_801A8760[];
+    extern s32 lbl_801FF820;
+    char *n = *(char **)(arg0 + 0xC);
+    char *e;
+    while ((e = *(char **)n) != (char *)1) {
+        char *a = *(char **)(e + 8);
+        char *b = *(char **)(e + 0xC);
+        void (*cb)(s32);
+        *(char **)(a + 8) = b;
+        *(char **)(b + 4) = a;
+        cb = *(void (**)(s32))(e + 0x40);
+        if (cb != NULL) {
+            cb(*(s32 *)(e + 0x38));
+        }
+        n = *(char **)(n + 8);
+    }
+    fn_800077F8(lbl_801A8760, lbl_801FF820);
+    fn_800077F8(lbl_801A8760, (s32)arg0);
 }
 
 void fn_800C9390(s32 arg0, s32 arg1, s32 arg2) {
