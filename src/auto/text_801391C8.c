@@ -102,6 +102,13 @@ void fn_80139708(void *self, int a, int b, u32 c) {
     fn_8013DFC0(0);
 }
 
+void fn_801397C0(void *self) {
+    fn_8013F144(*(void ***)((char *)self + 8));
+    fn_80146D2C(*(void **)((char *)self + 0xC));
+    fn_8013F8EC(*(void **)((char *)self + 0x10));
+    (*(void (**)(void *))(*(char **)(lbl_801A53A0 + 0x14) + 0x30))(self);
+}
+
 extern char lbl_801A53A0[];
 extern u32 lbl_801FFE48;
 void fn_8013F144(void **);
