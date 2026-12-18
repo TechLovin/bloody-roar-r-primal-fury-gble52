@@ -2180,6 +2180,44 @@ void fn_800BD64C(void) {
     lbl_801FF788 = 0;
 }
 
+void fn_800BD6EC(void) {
+    extern char lbl_801A8760[];
+    extern void fn_800077F8(void *, void *);
+    extern FNode *lbl_801FF788;
+    extern u32 lbl_801FF78C;
+    extern FNode *lbl_801FF790;
+    extern u32 lbl_801FF794;
+    FNode *a = lbl_801FF788;
+    FNode *n;
+    if (lbl_801FF78C != 0) {
+        fn_800077F8(lbl_801A8760, (void *)lbl_801FF78C);
+        lbl_801FF78C = 0;
+    }
+    while (a != NULL) {
+        n = a;
+        a = a->next;
+        if (n->data != NULL) {
+            fn_800077F8(lbl_801A8760, n->data);
+        }
+        fn_800077F8(lbl_801A8760, n);
+    }
+    lbl_801FF788 = NULL;
+    a = lbl_801FF790;
+    if (lbl_801FF794 != 0) {
+        fn_800077F8(lbl_801A8760, (void *)lbl_801FF794);
+        lbl_801FF794 = 0;
+    }
+    while (a != NULL) {
+        n = a;
+        a = a->next;
+        if (n->data != NULL) {
+            fn_800077F8(lbl_801A8760, n->data);
+        }
+        fn_800077F8(lbl_801A8760, n);
+    }
+    lbl_801FF790 = NULL;
+}
+
 void fn_800BD7EC(void) {
     extern s32 lbl_801FF7C8;
     extern s32 lbl_801FF7F8;
