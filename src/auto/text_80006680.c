@@ -700,6 +700,11 @@ void fn_800B0AE8(void *arg0, void *arg1) {
     M2C_FIELD(arg1, f32 *, 0x2C) = (f32) M2C_FIELD(arg0, f32 *, 0x2C);
 }
 
+f32 fn_800B0ED0(void *arg0) {
+    extern f32 lbl_802011C8;
+    return lbl_802011C8 * (f32) fn_80006854(M2C_FIELD(arg0, f32 *, 0), -M2C_FIELD(arg0, f32 *, 8));
+}
+
 s32 fn_800B10FC(s32 arg0) {
     return arg0 + 0x44;
 }
