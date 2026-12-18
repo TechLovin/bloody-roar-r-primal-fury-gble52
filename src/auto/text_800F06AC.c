@@ -97,6 +97,10 @@ void OSSetArenaLo(s32 arg0) {
     __OSArenaLo_801FEF28 = arg0;
 }
 
+s32 fn_800FFA6C(void) {
+    return 4;
+}
+
 s32 fn_801056E8(void) {
     return 1;
 }
