@@ -1722,11 +1722,12 @@ s32 DBRead(s32 arg0, s32 arg1) {
     return 0;
 }
 
-void fn_800F5DFC(s32 arg0, s32 arg1, s32 arg2) {
-    extern M2C_UNK (*lbl_801FF91C)(s16);
-    *(s32 *)0xCC003000 = 0x1000;
-    if (((M2C_UNK (*)(s16)) lbl_801FF91C) != NULL) {
-        lbl_801FF91C((s16)arg0);
+void fn_800F5DFC(s16 arg0, void *ctx) {
+    extern void (*lbl_801FF91C)(s16);
+    void (*cb)(s16) = lbl_801FF91C;
+    *(volatile s32 *)0xCC003000 = 0x1000;
+    if (cb != NULL) {
+        cb(arg0);
     }
 }
 
@@ -5903,6 +5904,14 @@ void fn_8011CDC0(u8 arg0) {
     *p = (*p & 0xFFFFC3FF) | ((arg0 - 1) << 10);
     p = (u32 *)((u8 *)gx + 0x4F4);
     *p |= 4;
+}
+
+void fn_8011D370(u32 arg0) {
+    u32 *p = (u32 *)((u8 *)gx + 0x1D0);
+    *p = (*p & ~8) | ((arg0 & 0xFF) << 3);
+    GXWGFifo.u8 = 0x61;
+    GXWGFifo.u32 = *(u32 *)((u8 *)gx + 0x1D0);
+    *(u16 *)((u8 *)gx + 2) = 0;
 }
 
 void fn_8011D5B8(u32 arg0) {
