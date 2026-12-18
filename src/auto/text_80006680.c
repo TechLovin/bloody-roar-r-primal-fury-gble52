@@ -329,6 +329,13 @@ typedef struct ObjA3 {
     void *f10;
 } ObjA3;
 extern void fn_80008924(const char *, ...);
+typedef struct { f32 x, y, z; } Vec3_;
+static inline Vec3_ getpos(char *m) {
+    Vec3_ v;
+    f32 *p = (f32 *)(m + 0x44);
+    v.x = p[3]; v.y = p[7]; v.z = p[11];
+    return v;
+}
 extern char lbl_801FD888;
 extern char lbl_801FD890;
 extern char lbl_801FD898;
@@ -3406,31 +3413,29 @@ s32 fn_8001066C(s32 *arg0, s32 arg1) {
 }
 
 s32 *fn_80010700(s32 *arg0, s32 arg1) {
-    s32 *node = arg0;
+    s32 *next;
     s32 *p;
     s32 i = 1;
     if (arg1 == 0 && !(*arg0 & 0x20000)) {
         return arg0;
     }
     p = (s32 *)arg0[6];
-    for (;;) {
-        node = (s32 *)p[0];
-        if ((u32)node == 1) {
-            return NULL;
-        }
+    while ((u32)(next = (s32 *)p[0]) != 1) {
+        arg0 = next;
         if (arg1 < 0) {
-            if (!(*node & 0x20000)) {
-                return node;
+            if (!(*arg0 & 0x20000)) {
+                return arg0;
             }
         } else if (i == arg1) {
-            if (!(*node & 0x20000)) {
-                return node;
+            if (!(*arg0 & 0x20000)) {
+                return arg0;
             }
             return NULL;
         }
         p = (s32 *)p[2];
         i++;
     }
+    return NULL;
 }
 
 #pragma pop
@@ -5860,6 +5865,27 @@ void fn_80041C98(char *arg0) {
     fn_80008924(lbl_8017F3B0, *(s32 *)(arg0 + 0x7D8), *(s16 *)(arg0 + 0x7DC), *(s16 *)(arg0 + 0x7DE), *(s32 *)(arg0 + 0x2B0));
 }
 
+f32 fn_80041CD8(char *arg0, char *arg1) {
+    f32 a[3], b[3], c[3];
+    f32 *p;
+    f32 d1, d2;
+    p = (f32 *)(*(char **)(*(char **)(*(char **)(arg0 + 0x108) + 0x38) + 0x4E0) + 0x44);
+    a[0] = p[3]; a[1] = p[7]; a[2] = p[11];
+    p = (f32 *)(*(char **)(*(char **)(*(char **)(arg1 + 0x108) + 0x38) + 0x4E0) + 0x44);
+    b[0] = p[3]; b[1] = p[7]; b[2] = p[11];
+    p = (f32 *)(*(char **)(*(char **)(*(char **)(arg1 + 0x108) + 0x38) + 0x2C4) + 0x44);
+    c[0] = p[3]; c[1] = p[7]; c[2] = p[11];
+    a[1] = lbl_802006E8;
+    b[1] = lbl_802006E8;
+    c[1] = lbl_802006E8;
+    d1 = fn_80103CB4(a, b);
+    d2 = fn_80103CB4(a, c);
+    if (d1 > d2) {
+        return d2;
+    }
+    return d1;
+}
+
 void fn_80042910(void) {
 
 }
@@ -6126,6 +6152,24 @@ void fn_80048BA8(void *arg0) {
 
 s32 fn_8005082C(void) {
     return 0;
+}
+
+void fn_8005172C(u32 a, u32 b, s32 c, s32 fmt, ...) {
+    extern void fn_800ED580(char *, s32, void *);
+    extern void fn_800A73DC(s32);
+    extern void fn_800A71CC(u8, u8);
+    extern void fn_800A7B30(s32);
+    extern void fn_800A6BB0(char *);
+    extern void fn_800A7A8C(s32);
+    VaList ap;
+    char buf[0x108];
+    va_start_(ap, fmt);
+    fn_800ED580(buf, fmt, ap);
+    fn_800A73DC(c);
+    fn_800A71CC(a, b);
+    fn_800A7B30(1);
+    fn_800A6BB0(buf);
+    fn_800A7A8C(-2);
 }
 
 s32 fn_80053D18(void) {
@@ -9488,34 +9532,34 @@ void fn_800B764C(u8 *obj) {
     }
 }
 
+s32 fn_800B7768(f32 *a, f32 *b, f32 f) {
+    extern f32 lbl_802011F8;
+    extern f32 lbl_80201200;
+    *a -= f;
+    if (*a <= lbl_802011F8) {
+        *b = lbl_802011F8;
+        *a = lbl_802011F8;
+        return 1;
+    }
+    *b = lbl_80201200 / *a;
+    return 0;
+}
+
 void fn_800B77AC(f32 *a, f32 *b, f32 *c, f32 t) {
     f32 d[3];
-    d[0] = b[0] - a[0];
-    d[1] = b[1] - a[1];
-    d[2] = b[2] - a[2];
-    d[0] *= t;
-    d[1] *= t;
-    d[2] *= t;
-    c[0] = a[0] + d[0];
-    c[1] = a[1] + d[1];
-    c[2] = a[2] + d[2];
+    int i;
+    for (i = 0; i < 3; i++) d[i] = b[i] - a[i];
+    for (i = 0; i < 3; i++) d[i] *= t;
+    for (i = 0; i < 3; i++) c[i] = a[i] + d[i];
 }
 
 extern f32 lbl_80201200;
 void fn_800B783C(f32 *a, f32 *b, f32 *c, f32 t) {
     f32 d[4];
-    d[0] = b[0] - a[0];
-    d[1] = b[1] - a[1];
-    d[2] = b[2] - a[2];
-    d[3] = b[3] - a[3];
-    d[0] *= t;
-    d[1] *= t;
-    d[2] *= t;
-    d[3] *= t;
-    c[0] = a[0] + d[0];
-    c[1] = a[1] + d[1];
-    c[2] = a[2] + d[2];
-    c[3] = a[3] + d[3];
+    int i;
+    for (i = 0; i < 4; i++) d[i] = b[i] - a[i];
+    for (i = 0; i < 4; i++) d[i] *= t;
+    for (i = 0; i < 4; i++) c[i] = a[i] + d[i];
 }
 
 #pragma auto_inline on
