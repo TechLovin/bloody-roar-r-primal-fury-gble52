@@ -2491,9 +2491,6 @@ void fn_80149CB0(char *arg0) {
     }
 }
 
-extern void fn_8016164C(void *, s32, void *);
-extern void fn_8014D808(void *);
-extern u8 lbl_801FF148[], lbl_801FF150[], lbl_801FF158[], lbl_801A68DC[];
 void fn_8014BE9C(Nd *o) {
     while (o != NULL) {
         Nd *c;
