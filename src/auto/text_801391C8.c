@@ -426,6 +426,11 @@ s32 fn_80145108(void) {
     return lbl_801FFF04;
 }
 
+void *fn_801458F8(void) {
+    extern char lbl_801F99F8[];
+    return lbl_801F99F8;
+}
+
 void fn_80145934(u32 arg0) {
     M2C_UNK fn_80146810();
     if (arg0 != 0U) {
