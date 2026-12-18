@@ -163,7 +163,9 @@ void fn_80006BC8(void *arg0) {
     extern f64 lbl_80200130;
     f32 x = M2C_FIELD(arg0, f32 *, 0);
     f32 z = M2C_FIELD(arg0, f32 *, 8);
-    f32 d = x * x + z * z;
+    f32 a = x * x;
+    f32 b = z * z;
+    f32 d = a + b;
     if (d > lbl_80200120) {
         volatile f32 y;
         f64 r = __frsqrte(d);
@@ -1107,6 +1109,17 @@ loop_1:
         goto loop_1;
     }
     return var_r31;
+}
+
+void fn_800135B4(void *arg0, u32 arg1) {
+    if (arg1 == 0) {
+        if (lbl_801AA1F8[0] == 0) {
+            fn_8014097C(*(void **)((u8 *)arg0 + 0x28));
+        }
+        fn_8014179C(*(void **)((u8 *)arg0 + 0x28));
+        fn_80145108();
+        fn_80141220();
+    }
 }
 
 void fn_80140724(void *, s32);
