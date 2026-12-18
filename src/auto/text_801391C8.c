@@ -327,6 +327,15 @@ void fn_80139864(void) {
     *(void **)(lbl_801A53A0 + 0x40) = fn_801393A4;
 }
 
+void fn_8013C4A0(void **arg0) {
+    void *temp_r4;
+
+    if (arg0 != NULL) {
+        temp_r4 = *arg0;
+        (*(void (**)(void *))((char *)temp_r4 + 0x34))(arg0);
+    }
+}
+
 s32 fn_8013C4D4(void) {
     s32 fn_8015ACF0(M2C_UNK);
     M2C_UNK memset(s32, M2C_UNK, M2C_UNK);
@@ -3916,6 +3925,20 @@ void fn_8016FE24(void) {
 void fn_801706E8(void *arg0, s32 arg1) {
     s32 fn_801705F8(s32, u16);
     M2C_FIELD(arg0, s32 *, 0x54) = fn_801705F8(arg1, M2C_FIELD(arg0, u16 *, 0x1C));
+}
+
+void fn_80173A28(s32 *arg0, s32 arg1, s32 *arg2, s32 arg3) {
+    s32 *d = arg0;
+    d[0] = arg2[0];
+    arg2 += arg3;
+    d += arg1;
+    d[0] = arg2[0];
+    arg2 += arg3;
+    d += arg1;
+    d[0] = arg2[0];
+    arg2 += arg3;
+    d += arg1;
+    d[0] = arg2[0];
 }
 
 extern void (*lbl_801A8598[4])(s32, s32, s32, s32);
