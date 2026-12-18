@@ -6257,6 +6257,70 @@ s32 fn_8010C5D8(s32 arg0, s32 *arg1) {
     return err ? -3 : 0;
 }
 
+s32 fn_8010C6C8(s32 arg0) {
+    s32 EXISelect(s32, s32, s32);
+    s32 EXISync(s32);
+    s32 EXIDeselect(s32);
+    u32 cmd;
+    s32 err;
+    if (!EXISelect(arg0, 0, 4)) {
+        return -3;
+    }
+    cmd = 0x89000000;
+    err = !EXIImm(arg0, (s32)&cmd, 1, 1, 0);
+    err |= !EXISync(arg0);
+    err |= !EXIDeselect(arg0);
+    return err ? -3 : 0;
+}
+
+void fn_8010C774(char *arg0) {
+    s32 chan = 0;
+    char *p = lbl_801D0ED8;
+    void (*cb)(s32, s32);
+    if (arg0 != p + 0xE0) {
+        chan = 1;
+        p = p + 0x110;
+        if (arg0 != lbl_801D0ED8 + 0x1F0) {
+            chan = 2;
+        }
+    }
+    if (*(s32 *)p != 0) {
+        fn_800FE88C(chan, 0);
+        cb = *(void (**)(s32, s32))(p + 0xCC);
+        if (cb != 0) {
+            *(s32 *)(p + 0xCC) = 0;
+            cb(chan, -5);
+        }
+    }
+}
+#pragma scheduling reset
+void fn_8010D038(void) {
+    extern void OSInitAlarm(void);
+    extern void OSInitThreadQueue(void *);
+    extern void OSRegisterResetFunction(void *);
+    extern void fn_8010B7FC(void);
+    extern void fn_800F6D70(void *);
+    extern void fn_8010D0D4(u32);
+    extern char lbl_801A1370[];
+    extern char lbl_801D0ED8[];
+    char *p = lbl_801D0ED8;
+    s32 i;
+    if (*(u32 *)(p + 0x10C) == 0 || *(u32 *)(p + 0x21C) == 0) {
+        fn_8010B7FC();
+        OSInitAlarm();
+        i = 0;
+        do {
+            *(s32 *)(p + 4) = -3;
+            OSInitThreadQueue(p + 0x8C);
+            fn_800F6D70(p + 0xE0);
+            i++;
+            p += 0x110;
+        } while (i < 2);
+        fn_8010D0D4(0x80000000);
+        OSRegisterResetFunction(lbl_801A1370);
+    }
+}
+
 void fn_8010D0D4(void *arg0) {
     char *b = lbl_801D0ED8;
     *(void **)(b + 0x10C) = arg0 ? arg0 : b + 0x220;
@@ -6353,7 +6417,7 @@ s32 fn_8010D838(void) {
         n++;
     }
     if (r < 4) {
-        r = 4;
+        return 4;
     }
     return r;
 }
@@ -6476,15 +6540,20 @@ void fn_8010EA24(s32 arg0, s32 arg1) {
 void fn_8010EAF8(s32 arg0, s32 arg1) {
     char *p = lbl_801D0ED8 + arg0 * 0x110;
     void (*cb)(s32, s32);
-    if (arg1 < 0 || (arg1 = fn_8010E9B8(arg0, *(s32 *)(p + 0xC) * ((u32)(*(char **)(p + 0x88) - *(char **)(p + 0x80)) >> 13), 0x2000, *(s32 *)(p + 0x88), fn_8010EA24)) < 0) {
-        if (*(u32 *)(p + 0xD0) == 0) {
-            fn_8010D1C4((s32 *)p, arg1);
+    if (arg1 >= 0) {
+        char *q = *(char **)(p + 0x88);
+        arg1 = fn_8010E9B8(arg0, *(s32 *)(p + 0xC) * ((u32)(q - *(char **)(p + 0x80)) >> 13), 0x2000, (s32)q, fn_8010EA24);
+        if (arg1 >= 0) {
+            return;
         }
-        cb = *(void (**)(s32, s32))(p + 0xD8);
-        if (cb != 0) {
-            *(s32 *)(p + 0xD8) = 0;
-            cb(arg0, arg1);
-        }
+    }
+    if (*(u32 *)(p + 0xD0) == 0) {
+        fn_8010D1C4((s32 *)p, arg1);
+    }
+    cb = *(void (**)(s32, s32))(p + 0xD8);
+    if (cb != 0) {
+        *(s32 *)(p + 0xD8) = 0;
+        cb(arg0, arg1);
     }
 }
 
@@ -9084,3 +9153,11 @@ typedef struct ThreadQ2 {
     s32 c;
     s32 d;
 } ThreadQ2;
+typedef struct Slot {
+    char pad0[4];
+    s32 unk4;
+    char pad8[0x84];
+    char q[0x54];
+    char t[0x2C];
+    u32 unk10C;
+} Slot;
