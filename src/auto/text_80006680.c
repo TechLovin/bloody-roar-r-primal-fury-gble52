@@ -67,6 +67,17 @@ s32 fn_8000B7E8(void) {
     return ((u32) lbl_801FF498 >> 0x10U) & 0x7FFF;
 }
 
+void fn_8000B850(void) {
+    M2C_UNK fn_8000B88C();
+    M2C_UNK fn_8000C1BC(M2C_UNK, M2C_UNK);
+    M2C_UNK fn_8000C874(M2C_UNK);
+    M2C_UNK fn_8000DDBC(M2C_UNK);
+    fn_8000B88C();
+    fn_8000C1BC(0, 0);
+    fn_8000DDBC(0);
+    fn_8000C874(0);
+}
+
 s16 fn_8000B8F0(void) {
     extern s16 lbl_801FF4A0;
     return lbl_801FF4A0;
