@@ -387,6 +387,26 @@ void fn_80139864(void) {
     *(void **)(lbl_801A53A0 + 0x40) = fn_801393A4;
 }
 
+extern s32 fn_8013C4D4(void);
+extern s32 fn_8013C558(void);
+extern void *memcpy(void *, const void *, u32);
+extern char lbl_801A5580[];
+u32 *fn_8013A12C(u32 *arg0, u32 arg1) {
+    u32 *n;
+    if (arg0 == NULL) {
+        n = (u32 *)lbl_801FFE54;
+    } else {
+        n = (u32 *)arg0[2];
+    }
+    while (n != NULL) {
+        if ((n[0x4C / 4] & 0xF) == arg1) {
+            return n;
+        }
+        n = (u32 *)n[2];
+    }
+    return NULL;
+}
+
 void fn_8013C4A0(void **arg0) {
     void *temp_r4;
 
@@ -3369,31 +3389,32 @@ void fn_80155E54(void) {
 
 void fn_80155E84(N155 **tab, unsigned key, int val) {
     extern char lbl_801FB3D0[];
-    N155 *nn;
+    s32 pad[4];
     N155 **slot;
     N155 *n;
-    s32 pad[4];
     if (tab == NULL) {
         tab = (N155 **)lbl_801FB3FC;
     }
     slot = &tab[key % 0x65];
-    for (n = *slot; n != NULL; n = n->next) {
+    n = *slot;
+    while (n != NULL) {
         if (n->key == key) break;
+        n = n->next;
     }
     if (n != NULL) {
         n->key = key;
         n->val = val;
         return;
     }
-    nn = (N155 *)fn_80154220(lbl_801FB3D0);
-    if (nn == NULL) {
+    n = (N155 *)fn_80154220(lbl_801FB3D0);
+    if (n == NULL) {
         fn_801615F4(&lbl_801FF288, 0x43, &lbl_801FF290);
     }
-    memset(nn, 0, 0xC);
-    nn->key = key;
-    nn->val = val;
-    nn->next = *slot;
-    *slot = nn;
+    memset(n, 0, 0xC);
+    n->key = key;
+    n->val = val;
+    n->next = *slot;
+    *slot = n;
 }
 
 void fn_801562C0(void *arg0) {
@@ -3932,20 +3953,18 @@ void fn_80162990(N8016 *arg0, s32 arg1, u8 arg2, u8 arg3) {
     extern char lbl_801A7CA0[];
     extern char lbl_801A7CB0[];
     N8016 *n;
-    s32 off;
     if (arg2 > (&lbl_801FFFC8)[1]) {
         fn_801615F4(lbl_801A7CA0, 0xCD, lbl_801A7CB0);
     }
     arg0->x1C = arg1;
     arg0->b3 = arg2;
     arg0->b5 = arg3;
-    off = arg0->b3 * 4;
-    for (n = *(N8016 **)(lbl_801FFFE4 + off); n != NULL && n->b5 < arg0->b5; n = n->prev) {
+    for (n = ((N8016 **)lbl_801FFFE4)[arg0->b3]; n != NULL && n->b5 < arg0->b5; n = n->prev) {
     }
     if (n != NULL) {
         n = n->next;
     } else {
-        n = *(N8016 **)(lbl_801FFFE0 + off);
+        n = ((N8016 **)lbl_801FFFE0)[arg0->b3];
     }
     fn_80162874(arg0, (s32)n);
 }
