@@ -4899,7 +4899,7 @@ void fn_8001D0FC(Chr8001C *o) {
 }
 
 s32 fn_8001D1AC(void *arg0, s32 arg1) {
-    u32 fn_80159278(void);
+    u32 fn_80159278();
     u8 *p = arg0;
 
     if (!(*(s32 *)(p + 0x20) & 0xF)) {
@@ -4918,7 +4918,7 @@ s32 fn_8001D1AC(void *arg0, s32 arg1) {
             break;
         case 0x21A:
         case 0x21B:
-            if (fn_80159278() & 0x100) {
+            if ((fn_80159278() >> 8) & 1) {
                 arg1 = *(s32 *)(*(u8 **)(p + 0x40) + 0x2C);
             } else {
                 arg1 = *(s32 *)(*(u8 **)(p + 0x40) + 0x30);
@@ -7652,8 +7652,8 @@ extern u8 lbl_80200008;
 extern u8 lbl_80200009;
 extern u8 lbl_8020000A;
 extern u8 lbl_8020000B;
-extern void fn_800132CC(void);
-extern void fn_80013B24(void);
+void fn_800132CC(u8 *);
+void fn_80013B24(u8 *);
 extern void fn_80012E54(void);
 extern void fn_800135B4(void *, u32);
 extern void fn_8000B310(void *, ...);
@@ -11827,9 +11827,10 @@ void fn_800C1678(s32 arg0) {
 
 s32 fn_800C3D4C(u8 *arg0, u32 arg1) {
     s32 sum = 0;
-    u32 i;
-    for (i = arg1; i > 0; i--) {
-        sum += *arg0++;
+    if (arg1 > 0) {
+        do {
+            sum += *arg0++;
+        } while (--arg1);
     }
     return sum;
 }
