@@ -118,6 +118,14 @@ void fn_8013981C(u32 self) {
     (*(void (**)(u32))(*(char **)(lbl_801A53A0 + 0x14) + 0x38))(self);
 }
 
+void fn_80139864(void) {
+    fn_8015A960(lbl_801A53A0, lbl_801A7620, lbl_801A53A0 + 0xFC, lbl_801A53A0 + 0x114, 0x48, 0x18);
+    *(void **)(lbl_801A53A0 + 0x30) = fn_801397C0;
+    *(void **)(lbl_801A53A0 + 0x38) = fn_8013981C;
+    *(void **)(lbl_801A53A0 + 0x3C) = fn_80139708;
+    *(void **)(lbl_801A53A0 + 0x40) = fn_801393A4;
+}
+
 s32 fn_8013C4D4(void) {
     s32 fn_8015ACF0(M2C_UNK);
     M2C_UNK memset(s32, M2C_UNK, M2C_UNK);
