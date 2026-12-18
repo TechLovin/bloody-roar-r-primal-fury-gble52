@@ -64,6 +64,18 @@ void fn_8013C6E8(void *self) {
     (*(void (**)(void *))(*(char **)(lbl_801A54C0 + 0x14) + 0x38))(self);
 }
 
+void fn_8013C748(void) {
+    extern char lbl_801A71B0[];
+    void fn_8015A960(void *, void *, void *, void *, int, int);
+    fn_8015A960(lbl_801A54C0, lbl_801A71B0, lbl_801A54C0 + 0x4A8, lbl_801A54C0 + 0x4C0, 0x4C, 0xAC);
+    *(void **)(lbl_801A54C0 + 0x30) = fn_8013C62C;
+    *(void **)(lbl_801A54C0 + 0x38) = fn_8013C6E8;
+    *(void **)(lbl_801A54C0 + 0x40) = fn_80139EC4;
+    *(void **)(lbl_801A54C0 + 0x44) = fn_8013B364;
+    *(void **)(lbl_801A54C0 + 0x3C) = fn_8013A1FC;
+    *(void **)(lbl_801A54C0 + 0x48) = fn_80139AF4;
+}
+
 void fn_8013CD94(s32 arg0, s32 arg1, s32 arg2, s32 arg3) {
     M2C_UNK fn_8011D26C(s32, s32, s32, s32);
     extern s32 lbl_801FFE6C;
