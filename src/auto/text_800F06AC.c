@@ -32,6 +32,17 @@ s32 fn_80100818(s32);
 typedef struct Node { struct Node *next; int unk4; int unk8; } Node;
 typedef struct DvdCtx { u8 pad0[0x30]; s32 unk30; u32 unk34; void (*unk38)(void); } DvdCtx;
 typedef struct DvdEnt { u32 flags; s32 unk4; s32 unk8; } DvdEnt;
+extern DvdEnt *lbl_801FFAAC;
+extern s32 lbl_801FFAB8;
+extern u8 lbl_801FEF58[];
+extern u8 lbl_801A0D28[];
+extern u8 lbl_801A0DB4[];
+void fn_800F8BAC(void *, int, void *, ...);
+s32 fn_801072AC(void *, s32, s32, s32, void *, s32);
+s32 fn_80104B8C();
+void fn_80105140(s32, void *, s32);
+u32 fn_80104FE0(s32, s32, u32);
+void OSReport(const char *, ...);
 
 
 extern unsigned char *gTRKInputPendingPtr[];
@@ -653,10 +664,76 @@ s32 fn_80105B48(u32 arg0) {
     return 3;
 }
 
+void fn_80105E90(u32 arg0) {
+    extern void *lbl_801FFAC8;
+    extern Node fn_80105EF8;
+    void fn_80105F90(void);
+    if (arg0 == 0x10) {
+        M2C_FIELD(lbl_801FFAC8, s32 *, 0xC) = -1;
+        fn_80108288(0x01234568, lbl_801FFAC8);
+        fn_801078E0();
+        fn_801059DC(0);
+        return;
+    }
+    if (arg0 & 1) {
+        fn_80105F90();
+        return;
+    }
+    fn_80104740(&fn_80105EF8);
+}
+
+void fn_80105EF8(u32 arg0) {
+    extern void *lbl_801FFAC8;
+    if (arg0 == 0x10) {
+        M2C_FIELD(lbl_801FFAC8, s32 *, 0xC) = -1;
+        fn_80108288(0x01234568, lbl_801FFAC8);
+        fn_801078E0();
+        fn_801059DC(0);
+        return;
+    }
+    M2C_FIELD(lbl_801FFAC8, s32 *, 0xC) = -1;
+    if (arg0 & 2) {
+        fn_80108288(0x01234567);
+        fn_801046B4(fn_801059DC);
+        return;
+    }
+    fn_80108288(*(s32 *)0xCC006020);
+    fn_801046B4(fn_801059DC);
+}
+
 void fn_80105F90(void);
 void fn_80105F90(void) {
     extern Node fn_80105FB8;
     fn_801046B4(&fn_80105FB8);
+}
+
+void fn_80106110(void) {
+    extern void *lbl_801FFAC8;
+    extern char lbl_801D0D20[];
+    extern s32 lbl_801FFAE4;
+    extern void *lbl_801FFACC;
+    extern void *lbl_801FFB0C;
+    extern Node fn_80106260;
+    int fn_801061F4();
+    int fn_80106228();
+    if (lbl_801FFAE4 != 3) {
+        if (fn_800ED080(lbl_801D0D20, lbl_801FFACC, 0x20) != 0) {
+            fn_801046B4(&fn_80106260);
+            return;
+        }
+        lbl_801FFB0C = (void *)fn_801061F4;
+        fn_801061F4(lbl_801FFAC8);
+        return;
+    }
+    if (fn_800ED080(lbl_801D0D20, M2C_FIELD(lbl_801FFAC8, s32 *, 0x24), 0x1C) != 0) {
+        fn_801046B4(&fn_80106260);
+        return;
+    }
+    memcpy(lbl_801FFACC, lbl_801D0D20, 0x20);
+    M2C_FIELD(lbl_801FFAC8, s32 *, 0xC) = 1;
+    DCInvalidateRange(lbl_801D0D20, 0x20);
+    lbl_801FFB0C = (void *)fn_80106228;
+    fn_80106228(lbl_801FFAC8);
 }
 
 extern Node fn_801066EC;
