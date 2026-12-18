@@ -286,6 +286,16 @@ s32 fn_8010EE20(void *arg0) {
     return M2C_FIELD(arg0, s32 *, 0x84);
 }
 
+s32 fn_80111170(void *arg0) {
+    if ((u8) M2C_FIELD(arg0, u8 *, 0) == 0xFF) {
+        return -4;
+    }
+    if (M2C_FIELD(arg0, u8 *, 0x34) & 4) {
+        return 0;
+    }
+    return -0xA;
+}
+
 s32 fn_801114BC(void) {
     return 0;
 }
