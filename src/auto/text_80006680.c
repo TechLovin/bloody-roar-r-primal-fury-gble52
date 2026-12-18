@@ -1951,14 +1951,16 @@ u32 fn_80010160(s32 arg0) {
 }
 
 void *fn_800101C0(s32 arg0) {
-    u32 *n = (u32 *)&lbl_801AA440;
+    L440 *p = &lbl_801AA440;
+    u32 *n;
     if (arg0 == 0) {
-        n = lbl_801AA440.fC;
+        n = p->fC;
         while (*n != 1) {
             n = *(u32 **)(n + 2);
         }
+        return n;
     }
-    return n;
+    return p;
 }
 
 s32 fn_800101EC(u32 **arg0) {
@@ -3960,6 +3962,16 @@ void fn_800B7188(s32 arg0) {
 void fn_800B71A8(void *arg0, s32 arg1, s32 arg2) {
     s32 *p = (s32 *)(*(char **)((char *)arg0 + 0x100) + (arg1 << 7));
     p[1] |= arg2;
+}
+
+void fn_800B71C4(void *arg0, s32 arg1, s32 arg2) {
+    s32 *p = (s32 *)(*(char **)((char *)arg0 + 0x100) + (arg1 << 7));
+    p[1] &= ~arg2;
+}
+
+void fn_800B71E0(void *arg0, s32 arg1, s32 arg2) {
+    s32 *p = (s32 *)(*(char **)((char *)arg0 + 0x100) + (arg1 << 7));
+    p[0] |= arg2;
 }
 
 void fn_800B78F8(f32 *arg0, f32 *arg1) {
