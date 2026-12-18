@@ -2468,11 +2468,49 @@ void fn_80149CB0(char *arg0) {
     }
 }
 
+extern void fn_8014D808(void *);
+extern u8 lbl_801FF148[], lbl_801FF150[], lbl_801FF158[], lbl_801A68DC[];
+s32 fn_8014C0CC(Nd *o) {
+    if (o != NULL) {
+        s32 r;
+        if (o->flags & 0x4020) {
+            r = 0;
+        } else {
+            r = 1;
+        }
+        if (r != 0) {
+            return o->val;
+        }
+    }
+    return 0;
+}
+
 s32 fn_8014C104(void *arg0) {
     if (arg0 != NULL) {
         return M2C_FIELD(arg0, s32 *, 0x14);
     }
     return 0;
+}
+
+void fn_8014C11C(Nd *o, u32 bits) {
+    if (o != NULL) {
+        if ((o->flags ^ bits) & 8) {
+            if (o != NULL) {
+                s32 r;
+                if (o == NULL) {
+                    fn_801615F4(lbl_801FF148, 0x232, lbl_801FF150);
+                }
+                r = 0;
+                if (!(o->flags & 0x800000) && (o->flags & 0x40)) {
+                    r = 1;
+                }
+                if (r == 0) {
+                    fn_8014D808(o);
+                }
+            }
+        }
+        o->flags |= bits;
+    }
 }
 
 s32 fn_8014C834(void) {
@@ -3751,14 +3789,15 @@ extern void fn_80162874(void *, s32);
 extern char lbl_801A7D08[];
 extern char lbl_801A7D18[];
 N163 *fn_80163148(u16 id, u8 idx) {
+    extern N163 **lbl_801FFFEC;
     N163 *n = lbl_801FFFEC[idx];
     while (n != 0) {
         if (n->id == id) {
-            return n;
+            break;
         }
         n = n->next;
     }
-    return 0;
+    return n;
 }
 
 void fn_80163294(u8 *arg0, u8 arg1, s32 arg2, s32 arg3) {
