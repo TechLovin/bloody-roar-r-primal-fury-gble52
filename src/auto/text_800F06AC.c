@@ -384,24 +384,22 @@ s32 fn_800F1840(u32 *arg0, u32 arg1) {
     return ret;
 }
 
-s32 fn_800F1870(u8 *arg0, u8 *arg1, u32 arg2) {
+s32 fn_800F1870(Buf800F *arg0, u8 *arg1, u32 arg2) {
     s32 ret = 0;
-    u32 off;
     if (arg2 == 0) {
         return 0;
     }
-    off = *(u32 *)(arg0 + 0xC);
-    if (0x880 - off < arg2) {
+    if (0x880 - arg0->pos < arg2) {
         ret = 0x301;
-        arg2 = 0x880 - off;
+        arg2 = 0x880 - arg0->pos;
     }
     if (arg2 == 1) {
-        arg0[off + 0x10] = *arg1;
+        arg0->data[arg0->pos] = *arg1;
     } else {
-        fn_80003244(arg0 + (off + 0x10), arg1, arg2);
+        memcpy(arg0->data + arg0->pos, arg1, arg2);
     }
-    *(u32 *)(arg0 + 0xC) += arg2;
-    *(u32 *)(arg0 + 8) = *(u32 *)(arg0 + 0xC);
+    arg0->pos += arg2;
+    arg0->size = arg0->pos;
     return ret;
 }
 
@@ -787,7 +785,6 @@ void fn_800F4CC4(s32 arg0, u32 arg1, s32 arg2) {
 }
 
 extern TRKInsn5 lbl_8017B054;
-void fn_800F4F6C(s32, u32 *, s32);
 void fn_800F4D74(s32 arg0, u32 arg1, s32 arg2) {
     TRKInsn5 buf = lbl_8017B054;
     if (arg2 != 0) {
