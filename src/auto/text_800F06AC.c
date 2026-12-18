@@ -1,6 +1,18 @@
 /* Functions from 0x800F06AC to 0x8011EB90, found by decomp-toolkit. */
 #include "common.h"
 
+typedef struct N800FAF {
+    char pad0[8];
+    struct N800FAF *unk8;
+    char padC[4];
+    struct N800FAF *unk10;
+    char pad14[0x2F0 - 0x14];
+    struct N800FAF *unk2F0;
+    struct N800FAF *unk2F4;
+} N800FAF;
+
+extern s32 fn_800FAE68(N800FAF *);
+
 extern s32 lbl_801CDE20[];
 extern void DBInitComm(void), DBInitInterrupts(void), DBQueryData(void), DBRead(void), DBWrite(void);
 void DBOpen(void);
@@ -1917,13 +1929,14 @@ void fn_800FE160(s32 arg0, u32 *arg1);
 s32 fn_800FEA7C(s32 chan) {
     u8 *ecb = Ecb_801D0840 + chan * 0x40;
     s32 buf;
-    if (__EXIProbe(chan) != 0 && *(s32 *)(ecb + 0x20) == 0) {
+    s32 r = __EXIProbe(chan);
+    if (r != 0 && *(s32 *)(ecb + 0x20) == 0) {
         if (fn_800FF680(chan, 0, &buf) != 0) {
             return 1;
         }
-        return 0;
+        r = 0;
     }
-    return 0;
+    return r;
 }
 
 s32 fn_800FF9FC(void) {
