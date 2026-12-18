@@ -425,6 +425,12 @@ s32 fn_80091568(void) {
     return lbl_801FF650;
 }
 
+void fn_80092C8C(void) {
+    if (fn_8016317C(0) != 0U) {
+        fn_8016247C();
+    }
+}
+
 void fn_80092D94(void) {
     M2C_UNK fn_8001356C();
     fn_8001356C();
