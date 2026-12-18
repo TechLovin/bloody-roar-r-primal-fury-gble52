@@ -1621,20 +1621,23 @@ s32 fn_8000CD90(s32 arg) {
     char *name = (char *)arg;
     char **p;
     char *e;
-    char *s;
+    s32 s;
     s32 len;
-    for (p = *(char ***)(lbl_801AA3C0 + 0x18); (e = *p) != (char *)1; p = (char **)p[2]) {
-        s = name;
-        len = strlen(s);
-        if (len > 0xF) {
-            s = s + len - 0xF;
+    for (p = *(char ***)(lbl_801AA3C0 + 0x18); ; p = (char **)p[2]) {
+        e = *p;
+        if (e == (char *)1) {
+            e = 0;
+            break;
         }
-        if (fn_800EEF54((s32)(e + 0x1C), (s32)s) == 0) {
-            goto done;
+        s = (s32)name;
+        len = strlen((char *)s);
+        if (len > 0xF) {
+            s = len + s - 0xF;
+        }
+        if (fn_800EEF54((s32)(e + 0x1C), s) == 0) {
+            break;
         }
     }
-    e = 0;
-done:
     if (e != 0) {
         return 0;
     }
@@ -2844,6 +2847,11 @@ void fn_800244E0(s32 a, s32 b) {
             g[3] = 4;
             g[8] = 0;
         }
+        break;
+    case 2:
+    case 4:
+    case 5:
+    case 7:
         break;
     }
 }
