@@ -2,12 +2,18 @@
 #include "common.h"
 
 typedef struct {
-    u32 pad : 16;
+    u32 unk0;
     u32 a : 7;
     u32 mode : 3;
     u32 mode2 : 2;
-    u32 c : 4;
+    u32 c : 20;
 } FileFlags;
+
+extern s32 lbl_801FF910;
+s32 fn_800FF9FC(s32);
+s32 fn_800FFA74(s32, s32);
+s32 fn_800FFA6C(u8 *, s32);
+f32 fabsf(f32);
 
 void __prep_buffer(void *arg0) {
     M2C_FIELD(arg0, s32 *, 0x20) = (s32) M2C_FIELD(arg0, s32 *, 0x18);
@@ -37,6 +43,35 @@ s32 fn_800EEEB8(void) {
 
 s32 fn_800EF1BC(void) {
     return 0;
+}
+
+s32 fwide(FileFlags *f, s32 mode) {
+    if (f->mode == 0) {
+        return 0;
+    }
+    switch (f->mode2) {
+    case 0:
+        if (mode > 0) {
+            f->mode2 = 2;
+        } else if (mode < 0) {
+            f->mode2 = 1;
+        }
+        return mode;
+    case 1:
+        return -1;
+    case 2:
+        return 1;
+    default:
+        return (s32)f;
+    }
+}
+
+s32 fn_800FF9FC(s32);
+s32 fn_800FFA74(s32, s32);
+s32 fn_800FFA6C(u8 *, s32);
+extern s32 lbl_801FF910;
+f32 fn_800EF3BC(f32 x) {
+    return __fabs(x);
 }
 
 void fn_800EFBDC(void) {
