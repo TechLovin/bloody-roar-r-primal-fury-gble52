@@ -2808,8 +2808,8 @@ void fn_8000DDBC(s32 n) {
     extern s32 lbl_801FF4C4;
     extern char lbl_801A8760[];
     extern void *fn_80007870(void *, s32);
-    s32 i;
     s32 off;
+    s32 i;
     if (n == 0) {
         lbl_801FF4C0 = 0;
         lbl_801FF4C4 = 0;
@@ -7300,6 +7300,16 @@ void fn_800A6150(f32 *arg0) {
 void fn_800A6218(void) {
     extern s32 lbl_801FF704;
     lbl_801FF704 = 0;
+}
+
+static inline void put32(u32 v) {
+    extern u8 *lbl_801FF710;
+    u8 *p = *(u8 **)(lbl_801FF710 + 0x2C);
+    p[3] = v;
+    p[2] = v >> 8;
+    p[1] = v >> 16;
+    p[0] = v >> 24;
+    *(u8 **)(lbl_801FF710 + 0x2C) = p + 4;
 }
 
 void fn_800A671C(void) {
