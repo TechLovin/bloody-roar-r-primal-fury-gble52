@@ -4938,9 +4938,10 @@ void fn_80112600(void) {
 void fn_80112630(u32 unused, void *arg1) {
     extern void (*lbl_801FFBF4)(void);
     u8 ctx[0x2C8];
+    s32 val = 0x1000;
     void OSClearContext(void *);
     void OSSetCurrentContext(void *);
-    *(s32 *)0xCC003000 = 0x1000;
+    *(s32 *)0xCC003000 = val;
     if (lbl_801FFBF4 != 0) {
         OSClearContext(ctx);
         OSSetCurrentContext(ctx);
@@ -5919,6 +5920,18 @@ void fn_8011D3B0(u32 arg0) {
     *p = (*p & ~0x10) | ((arg0 & 0xFF) << 4);
     GXWGFifo.u8 = 0x61;
     GXWGFifo.u32 = *(u32 *)((u8 *)gx + 0x1D0);
+    *(u16 *)((u8 *)gx + 2) = 0;
+}
+
+void fn_8011D3F0(u32 arg0, u32 arg1, u32 arg2) {
+    u32 *p = (u32 *)((u8 *)gx + 0x1D8);
+    *p = (*p & ~1) | (arg0 & 0xFF);
+    p = (u32 *)((u8 *)gx + 0x1D8);
+    *p = (*p & ~0xE) | (arg1 << 1);
+    p = (u32 *)((u8 *)gx + 0x1D8);
+    *p = (*p & ~0x10) | ((arg2 & 0xFF) << 4);
+    GXWGFifo.u8 = 0x61;
+    GXWGFifo.u32 = *(u32 *)((u8 *)gx + 0x1D8);
     *(u16 *)((u8 *)gx + 2) = 0;
 }
 
