@@ -195,6 +195,12 @@ s32 fn_80107A1C(s32 arg0) {
     return temp_r0;
 }
 
+void fn_80107D48(void) {
+    M2C_UNK fn_800FD3B8(M2C_UNK *);
+    extern M2C_UNK lbl_801FFAC0;
+    fn_800FD3B8(&lbl_801FFAC0);
+}
+
 s32 fn_80107D6C(void) {
     return 0x80000000;
 }
