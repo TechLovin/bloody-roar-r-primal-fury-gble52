@@ -11799,6 +11799,17 @@ void fn_800C89DC(s32 arg0) {
     fn_800077F8(lbl_801A8760, arg0);
 }
 
+void fn_800C8A08(char *arg0) {
+    fn_800087DC(0x1E, 0x24);
+    fn_80008924(lbl_8019A060, arg0 + 0x258);
+    fn_80008924(lbl_8019A078);
+    if (*(u32 *)(lbl_801A8C74 + 0x20) & 0x200) {
+        *(s32 *)(arg0 + 0x250) = 0;
+    } else if (*(u32 *)(lbl_801A8C74 + 0x20) & 0x100) {
+        *(s32 *)(arg0 + 0x250) = 0;
+    }
+}
+
 void fn_800C8E1C(void) {
     M2C_UNK fn_8016C954(M2C_UNK);
     fn_8016C954(0xFFFF);
