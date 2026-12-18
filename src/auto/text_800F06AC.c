@@ -2180,6 +2180,10 @@ s32 fn_800FECBC(s32 chan) {
     return ret;
 }
 
+s32 fn_800FF640(s32 chan) {
+    return *(s32 *)(Ecb_801D0840 + chan * 0x40 + 0xC);
+}
+
 s32 fn_800FF9FC(void) {
     s32 OSGetConsoleType();
     extern s32 lbl_801FF9E0;
