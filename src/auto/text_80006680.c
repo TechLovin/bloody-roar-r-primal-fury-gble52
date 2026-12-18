@@ -4627,13 +4627,14 @@ void fn_800A678C(u8 arg0, s32 arg1, u32 arg2, s32 arg3) {
     extern SndObj *lbl_801FF710;
     extern u32 lbl_801AEEC0[];
     u8 *e = (u8 *)lbl_801AEEC0;
-    u8 b = arg2 >> 16;
+    u8 b;
     if (lbl_801FF710 == NULL) {
         return;
     }
     if (arg0 >= 2) {
         arg0 = 0;
     }
+    b = arg2 >> 16;
     e += arg0 * 4;
     *(s32 *)(e + 0x4C) = arg1;
     e[0x54] = 0x80 / b;
