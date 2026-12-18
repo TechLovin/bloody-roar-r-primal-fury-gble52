@@ -5898,16 +5898,12 @@ void fn_80161EA0(Nd161 *n) {
     Ty161 *t = n->type;
     Nd161 *p;
     fn_80161DDC(n);
-    p = t->head;
-    if (p == n) {
+    if (t->head == n) {
         t->head = n->next0;
     } else {
-        Nd161 *q;
-        do {
-            q = p;
-            p = q->next0;
-        } while (p != n);
-        q->next0 = n->next0;
+        p = t->head;
+        while (p->next0 != n) p = p->next0;
+        p->next0 = n->next0;
     }
 }
 
