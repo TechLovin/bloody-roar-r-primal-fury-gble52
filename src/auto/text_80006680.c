@@ -5547,7 +5547,7 @@ void fn_80039448(s32 arg0) {
 
 void fn_80039488(void *arg0) {
     f32 v[3];
-    f64 d;
+    f32 a;
     fn_80012874(*(void **)((char *)arg0 + 0x108), v);
     *(f32 *)((char *)arg0 + 0x1FC) = v[0] - *(f32 *)((char *)arg0 + 0x17C);
     *(f32 *)((char *)arg0 + 0x200) = v[1] - *(f32 *)((char *)arg0 + 0x180);
