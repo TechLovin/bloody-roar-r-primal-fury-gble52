@@ -11,6 +11,10 @@ typedef struct N800FAF {
     struct N800FAF *unk2F4;
 } N800FAF;
 
+typedef struct TH_800FD4BC TH_800FD4BC;
+typedef struct TQ_800FD4BC { TH_800FD4BC *head; TH_800FD4BC *tail; } TQ_800FD4BC;
+struct TH_800FD4BC { char pad[0x2E0]; TH_800FD4BC *next; TH_800FD4BC *prev; };
+
 extern s32 fn_800FAE68(N800FAF *);
 
 extern s32 lbl_801CDE20[];
@@ -2865,8 +2869,9 @@ s32 fn_8010B7D0(void) {
 }
 
 void fn_8010B7E8(u32 arg0) {
-    *(u16 *)0xCC005000 = (u16) (arg0 >> 16);
-    *(u16 *)0xCC005002 = (u16) arg0;
+    volatile u16 *r = (volatile u16 *)0xCC005000;
+    r[0] = arg0 >> 16;
+    r[1] = arg0;
 }
 
 void *fn_8010B8B4(void *arg0) {
