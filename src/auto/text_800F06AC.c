@@ -2887,14 +2887,12 @@ s32 fn_8010B7C0(void) {
 }
 
 s32 fn_8010B7D0(void) {
-    volatile u16 *r = (volatile u16 *)0xCC005000;
-    u32 hi = r[2];
-    u32 lo = r[3];
-    return (hi << 16) | lo;
+    u16 *r = (u16 *)0xCC005000;
+    return (r[2] << 16) | r[3];
 }
 
 void fn_8010B7E8(u32 arg0) {
-    volatile u16 *r = (volatile u16 *)0xCC005000;
+    u16 *r = (u16 *)0xCC005000;
     r[0] = arg0 >> 16;
     r[1] = arg0;
 }
@@ -3097,6 +3095,14 @@ s32 fn_80118338(void) {
 
 void fn_80118E30(void) {
     *(s8 *)0xCC008000 = 0x48;
+}
+
+void fn_801192A4(s32 arg0, u8 arg1) {
+    M2C_FIELD(__peReg, u16 *, 6) = (u16) ((arg1 & 0xFF) | (arg0 << 8));
+}
+
+void fn_801192B8(s32 arg0) {
+    M2C_FIELD(__peReg, u16 *, 8) = (u16) ((arg0 & ~4) | 4);
 }
 
 void fn_801192CC(s32 arg0) {
