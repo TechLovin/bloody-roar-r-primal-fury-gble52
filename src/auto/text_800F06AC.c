@@ -1782,10 +1782,17 @@ void OSClearContext(OSCtx *ctx) {
     }
 }
 
+void __OSContextInit(void) {
+    extern void OSSwitchFPUContext(void);
+    __OSSetExceptionHandler(7, (u32)OSSwitchFPUContext);
+    *(u32 *)0x800000D8 = 0;
+    DBPrintf("FPU-unavailable handler installed\n");
+}
+
 extern u32 __OSErrorTable[];
-u32 OSSetErrorHandler(u16 error, u32 handler) {
-    u32 old = __OSErrorTable[error];
-    __OSErrorTable[error] = handler;
+u32 OSSetErrorHandler(s32 error, u32 handler) {
+    u32 old = __OSErrorTable[(u16)error];
+    __OSErrorTable[(u16)error] = handler;
     return old;
 }
 
