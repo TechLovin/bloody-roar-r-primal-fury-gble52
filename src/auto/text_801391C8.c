@@ -110,6 +110,13 @@ void fn_80141FCC(void *arg0, s32 arg1, f32 farg0, f32 farg1) {
     }
 }
 
+s32 fn_801421D0(void *arg0) {
+    if (arg0 != NULL) {
+        return M2C_FIELD(arg0, s32 *, 0x18);
+    }
+    return 0;
+}
+
 void fn_80144EEC(void *arg0, f32 farg0) {
     if (arg0 != NULL) {
         M2C_FIELD(arg0, f32 *, 0x38) = farg0;
