@@ -737,6 +737,7 @@ void fn_8013F504(void) {
     lbl_801FFED8 = 0;
 }
 
+#pragma dont_inline on
 void fn_8013F570(void *arg0, f32 farg0) {
     M2C_UNK fn_80145A40(s32);
     if (arg0 != NULL) {
@@ -745,6 +746,7 @@ void fn_8013F570(void *arg0, f32 farg0) {
         fn_80145A40(M2C_FIELD(arg0, s32 *, 0x14));
     }
 }
+#pragma dont_inline reset
 
 typedef struct N8014683C {
     s32 unk0;
@@ -1376,6 +1378,17 @@ void fn_8014683C(N8014683C *a, M8014683C *b) {
         }
     }
 }
+
+void fn_801468D0(N8014683C *arg0, s32 arg1, f32 farg0) {
+    if (arg0 != NULL) {
+        for (; arg0 != NULL; arg0 = arg0->next) {
+            if (arg0 != NULL && (arg1 & 8) != 0) {
+                fn_8013F570(arg0->unk18, farg0);
+            }
+        }
+    }
+}
+
 #pragma auto_inline reset
 void **fn_80146C94(void **arg0) {
     extern u32 fn_8015B148();
