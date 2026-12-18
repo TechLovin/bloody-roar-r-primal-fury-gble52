@@ -82,7 +82,8 @@ struct TT_800FC698 { char pad[0x2d0]; s32 prio; s32 base; char pad2[0x1c]; TL_80
 extern TN_800FC894 *fn_800FC6D4(TN_800FC894 *, s32);
 
 extern s32 lbl_801CDE20[];
-extern void DBInitComm(void), DBInitInterrupts(void), DBQueryData(void), DBRead(void), DBWrite(void);
+extern void DBInitComm(void), DBInitInterrupts(void), DBQueryData(void), DBWrite(void);
+extern s32 DBRead(s32, s32);
 void DBOpen(void);
 void DBClose(void);
 void EXI2_Init(void);
@@ -1831,6 +1832,18 @@ u32 OSSetErrorHandler(u32 error, u32 handler) {
     u32 old = __OSErrorTable[error & 0xFFFF];
     __OSErrorTable[error & 0xFFFF] = handler;
     return old;
+}
+
+u16 fn_800F919C(void) {
+    extern u16 lbl_801FEF38;
+    if (lbl_801FEF38 > 1) {
+        if (*(s32 *)0x800000CC == 0) {
+            lbl_801FEF38 = (*(u16 *)0xCC00206E & 2) ? 1 : 0;
+        } else {
+            lbl_801FEF38 = 0;
+        }
+    }
+    return lbl_801FEF38;
 }
 
 s32 fn_800FC070(s32, s32, s32);
