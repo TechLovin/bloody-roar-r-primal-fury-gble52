@@ -4363,6 +4363,16 @@ void fn_80090DE4(void) {
     }
 }
 
+void fn_80091058(s32 arg0) {
+    extern char lbl_801AD380[];
+    extern s32 lbl_801FF650;
+    extern s32 lbl_801FF668;
+    fn_8010A058(arg0 + lbl_801FF668);
+    if (lbl_801FF650 != 0) {
+        fn_80107824(lbl_801AD380, fn_80090E5C);
+    }
+}
+
 void fn_80091378(s32 arg0) {
     extern s32 lbl_801FF660;
     lbl_801FF660 = arg0;
@@ -5040,6 +5050,16 @@ void fn_800B1C48(s32 arg0) {
     if (p != NULL) {
         *(u16 *)(p + 6) &= arg0;
     }
+}
+
+extern u8 *lbl_801FF76C;
+void fn_800083A0(void);
+u16 fn_800B1CA4(void) {
+    u8 *p = lbl_801FF76C;
+    if (p != NULL) {
+        return *(u16 *)(p + 0xE);
+    }
+    return 0;
 }
 
 void fn_800B2094(void *arg0, void *arg1) {
