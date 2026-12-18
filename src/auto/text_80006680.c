@@ -4560,18 +4560,20 @@ void fn_800E5914(void *arg0) {
     void **p;
     void **n;
     void **q;
+    void **e;
+    void **h;
     p = ((void ***)arg0)[3];
     while ((n = (void **)p[0]) != (void **)1) {
         q = (void **)n[8];
-        while (q[0] != (void *)1) {
-            void **e = (void **)q[0];
+        while ((e = (void **)q[0]) != (void **)1) {
             void **prev = (void **)e[1];
             void **ent = e - 1;
             void **next = (void **)e[2];
             prev[2] = next;
             next[1] = prev;
-            ent[0] = *lbl_801FF854;
-            *lbl_801FF854 = ent;
+            h = lbl_801FF854;
+            ent[0] = *h;
+            *h = ent;
             q = (void **)q[2];
         }
         {
@@ -4580,8 +4582,9 @@ void fn_800E5914(void *arg0) {
             void **ent = n - 1;
             a[2] = b;
             b[1] = a;
-            ent[0] = *lbl_801FF850;
-            *lbl_801FF850 = ent;
+            h = lbl_801FF850;
+            ent[0] = *h;
+            *h = ent;
         }
         p = (void **)p[2];
     }
@@ -4762,6 +4765,25 @@ void fn_800E9718(void) {
     extern char lbl_801CC700[];
     void fn_800FA78C(char *, s32, s32);
     fn_800FA78C(lbl_801CC700, 1, 0);
+}
+
+s32 fn_800E9748(void) {
+    extern char lbl_801A8760[];
+    extern char lbl_801CC6A0[];
+    extern char lbl_801CC700[];
+    extern u8 *lbl_801FF8B8;
+    void OSCancelThread();
+    void fn_800077F8(void *, s32);
+    s32 fn_800FA854(void *, void *, s32);
+    s32 sp, pad;
+    if (lbl_801FF8B8 == 0) {
+        return 0;
+    }
+    OSCancelThread();
+    fn_800077F8(lbl_801A8760, *(s32 *)(lbl_801FF8B8 + 0xF0));
+    while (fn_800FA854(lbl_801CC6A0, &sp, 0) != 0) {}
+    while (fn_800FA854(lbl_801CC700, &sp, 0) != 0) {}
+    return 1;
 }
 
 void fn_800EB07C(void) {
