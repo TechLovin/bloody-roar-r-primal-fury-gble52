@@ -1526,6 +1526,8 @@ void fn_8000AC94(s32 arg0) {
         lbl_801AA1F8[2] = -1;
     }
     switch (arg0) {
+    case 0:
+        break;
     case 1:
         if (lbl_801AA188[0] != 0) {
             fn_8004A6F8();
