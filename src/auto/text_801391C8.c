@@ -361,11 +361,11 @@ void fn_8013F8EC(void *arg0) {
 
 void *fn_8013F95C(void) {
     void *fn_80154220(void *);
-    extern M2C_UNK lbl_801F99A0;
+    extern char lbl_801F99A0[];
     extern M2C_UNK lbl_801FF0C0;
     extern M2C_UNK lbl_801FF0C8;
     extern f32 lbl_80201AF4;
-    void *p = fn_80154220(&lbl_801F99A0);
+    void *p = fn_80154220(lbl_801F99A0);
     if (p == NULL) {
         fn_801615F4(&lbl_801FF0C0, 0x1E9, &lbl_801FF0C8);
     }
