@@ -260,6 +260,8 @@ typedef struct N80165B { u8 pad0[0x16]; u16 h16; } N80165B;
 
 typedef struct N164 { u8 pad0[3]; u8 idx; u8 pad4; u8 prio; u8 pad6[0xE]; struct N164 *link; u32 pad18; s32 val; } N164;
 typedef struct N163 { u16 id; u8 idx; u8 pad; struct N163 *next0; struct N163 *next; struct N163 *prev; } N163;
+typedef struct F8015 { void (**vt)(void); u32 flags; void *p8; void *pC; s16 s10; s16 s12; struct F8015 *parent; struct F8015 *next; struct F8015 *c1C; int i20; int i24; } F8015;
+typedef struct N162 { u16 id; u8 idx; u8 pad; int a; int b; int c; struct N162 *next; struct N162 *prev; } N162;
 typedef struct N155 { struct N155 *next; unsigned key; int val; } N155;
 typedef struct R155 { u16 pad; u16 pad2; u16 pad3; u16 cnt; } R155;
 typedef struct O155 { struct O155 *next; int a; R155 *res; } O155;
@@ -1687,6 +1689,20 @@ void fn_8013F144(void **arg0) {
         temp_r4_2 = *arg0;
         M2C_FIELD(temp_r4_2, M2C_UNK (**)(void **, void *), 0x34)(arg0, temp_r4_2);
     }
+}
+
+void *fn_8013F198(void) {
+    extern void *fn_8015B08C();
+    extern void fn_801615F4(void *, s32, void *);
+    extern char lbl_801A5D80[];
+    extern char lbl_801FF098[];
+    extern char lbl_801FF0A0[];
+    extern char *lbl_801FFEC0;
+    void *r = fn_8015B08C(lbl_801FFEC0 ? lbl_801FFEC0 : lbl_801A5D80);
+    if (r == NULL) {
+        fn_801615F4(lbl_801FF098, 0x432, lbl_801FF0A0);
+    }
+    return r;
 }
 
 void *fn_8013F1F4(void) {
@@ -3507,6 +3523,37 @@ void **fn_8014B7B0(void **arg0) {
     }
     fn_8014B960(var_r31, arg0);
     return var_r31;
+}
+
+void fn_8014BC2C(void *arg0) {
+    s32 var_r0;
+    u16 temp_r3;
+    u16 var_r0_2;
+    void *temp_r4;
+    void *temp_r4_2;
+
+    if (arg0 != NULL) {
+        temp_r3 = M2C_FIELD(arg0, u16 *, 6);
+        var_r0 = -(s32) temp_r3 == 0;
+        if (var_r0 != 0) {
+
+        } else {
+            M2C_FIELD(arg0, u16 *, 6) = (u16) (temp_r3 - 1);
+            var_r0 = -(s32) M2C_FIELD(arg0, u16 *, 6) == 0;
+        }
+        if (var_r0 != 0) {
+            var_r0_2 = M2C_FIELD(arg0, u16 *, 4);
+            if (var_r0_2 == -1U) {
+                var_r0_2 = -1U;
+            }
+            if (((s32) var_r0_2 < 0) && (arg0 != NULL)) {
+                temp_r4 = M2C_FIELD(arg0, void **, 0);
+                M2C_FIELD(temp_r4, M2C_UNK (**)(void *, void *), 0x30)(arg0, temp_r4);
+                temp_r4_2 = M2C_FIELD(arg0, void **, 0);
+                M2C_FIELD(temp_r4_2, M2C_UNK (**)(void *, void *), 0x34)(arg0, temp_r4_2);
+            }
+        }
+    }
 }
 
 #pragma inline_depth()
