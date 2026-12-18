@@ -3040,6 +3040,29 @@ void fn_80101E0C(void) {
     OSRestoreInterrupts(en);
 }
 
+s32 VIGetTvFormat(void) {
+    extern s32 CurrTvMode_801FFA4C;
+    extern void OSRestoreInterrupts(s32);
+    s32 ret;
+    s32 en = OSDisableInterrupts();
+    switch (CurrTvMode_801FFA4C) {
+    case 0:
+    case 3:
+        ret = 0;
+        break;
+    case 1:
+    case 4:
+        ret = 1;
+        break;
+    case 2:
+    case 5:
+        ret = CurrTvMode_801FFA4C;
+        break;
+    }
+    OSRestoreInterrupts(en);
+    return ret;
+}
+
 void DBInit(void) {
     extern s32 DBVerbose;
     extern char __DBExceptionDestination[];
@@ -3068,6 +3091,21 @@ s32 __DBIsExceptionMarked(u8 arg0) {
 }
 
 void DBPrintf(const char *fmt, ...) {
+}
+
+void fn_80103414(f32 m[3][4], f32 x, f32 y, f32 z) {
+    m[0][0] = 1.0f;
+    m[0][1] = 0.0f;
+    m[0][2] = 0.0f;
+    m[0][3] = x;
+    m[1][0] = 0.0f;
+    m[1][1] = 1.0f;
+    m[1][2] = 0.0f;
+    m[1][3] = y;
+    m[2][0] = 0.0f;
+    m[2][1] = 0.0f;
+    m[2][2] = 1.0f;
+    m[2][3] = z;
 }
 
 void fn_80103448(f32 m[3][4], f32 x, f32 y, f32 z) {
