@@ -227,6 +227,7 @@ s32 fn_80101684(s32 arg0) {
     return old;
 }
 #pragma scheduling reset
+
 u8 *fn_8010170C(u32 arg0) {
     u8 *p = lbl_801A0948;
     switch (arg0) {
