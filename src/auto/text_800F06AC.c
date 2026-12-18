@@ -171,6 +171,10 @@ s32 fn_80109FEC(void) {
     return (*(u16 *)0xCC00503A << 5) & 0xFFFE0;
 }
 
+void fn_8010A040(void) {
+    *(s32 *)0xCC006C00 = (*(s32 *)0xCC006C00 & 0xFFFFFFDF) | 0x20;
+}
+
 void fn_8010A058(s32 arg0) {
     *(s32 *)0xCC006C0C = arg0;
 }
