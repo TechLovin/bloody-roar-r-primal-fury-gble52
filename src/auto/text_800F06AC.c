@@ -2887,14 +2887,12 @@ s32 fn_8010B7C0(void) {
 }
 
 s32 fn_8010B7D0(void) {
-    u16 *r = (u16 *)0xCC005000;
-    return (r[2] << 16) | r[3];
+    return (DSPREG(4) << 16) | DSPREG(6);
 }
 
 void fn_8010B7E8(u32 arg0) {
-    u16 *r = (u16 *)0xCC005000;
-    r[0] = arg0 >> 16;
-    r[1] = arg0;
+    DSPREG(0) = arg0 >> 16;
+    DSPREG(2) = arg0;
 }
 
 void fn_8010B7FC(void) {
@@ -3114,6 +3112,18 @@ void fn_801192B8(s32 arg0) {
 void fn_801192CC(s32 arg0) {
     extern void *__peReg;
     M2C_FIELD(__peReg, u16 *, 2) = (u16) ((M2C_FIELD(__peReg, u16 *, 2) & 0xFFFFFFEF) | ((arg0 * 0x10) & 0xFF0));
+}
+
+void fn_801192E8(s32 arg0, s32 arg1, s32 arg2, s32 arg3) {
+    u32 v = M2C_FIELD(__peReg, u16 *, 2);
+    u32 a = (arg0 == 1 || arg0 == 3);
+    v = (v & ~1) | a;
+    v = (v & ~0x800) | ((__cntlzw(3 - arg0) << 6) & 0x800);
+    v = (v & ~2) | ((__cntlzw(2 - arg0) >> 4) & 2);
+    v = (v & ~0xF000) | (arg3 << 12);
+    v = (v & ~0x700) | (arg1 << 8);
+    v = (v & ~0xE0) | (arg2 << 5);
+    M2C_FIELD(__peReg, u16 *, 2) = (v & 0xFFFFFF) | 0x41000000;
 }
 
 void fn_801193E4(u32 arg0, u32 arg1, u32 *arg2) {
