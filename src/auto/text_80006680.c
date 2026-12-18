@@ -2,7 +2,8 @@
 #include "common.h"
 
 typedef struct V3 { f32 x, y, z; } V3;
-typedef struct { u8 pad[0x34]; u32 length; u8 pad2[8]; } FileInfoTmp;
+typedef struct { u8 pad[0x34]; u32 length; u8 pad2[0xC]; } FileInfoTmp;
+extern s32 lbl_801FF4A4;
 static inline void vlsub3(f32 *r, f32 *a, f32 *b) {
     s32 i;
     for (i = 0; i < 3; i++) r[i] = a[i] - b[i];
@@ -1029,6 +1030,23 @@ s32 fn_8000BFDC(void) {
         return 1;
     }
     return 0;
+}
+
+extern s32 fn_80104B8C();
+extern s32 fn_80104E80(void *);
+extern void fn_80104FBC(void *, s32);
+extern void *fn_8014F5EC();
+extern void fn_800F7574(void *, void *);
+u32 fn_8000C0CC(void) {
+    FileInfoTmp info;
+    if (fn_80104B8C() < 0) {
+        return 0;
+    }
+    if (fn_80104E80(&info) == 0) {
+        return 0;
+    }
+    fn_80104FBC(&info, info.length);
+    return (info.length + 0x1F) & ~0x1F;
 }
 
 s32 fn_8000C134(void) {
