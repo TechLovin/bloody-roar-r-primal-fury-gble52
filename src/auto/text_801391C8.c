@@ -4497,11 +4497,10 @@ void fn_8015DD80(void *arg0, s32 arg1) {
     }
 }
 
-void fn_8015E4C4(u32 *a, s32 *b, u8 *node, s32 n, s32 depth) {
+void fn_8015E4C4(u8 **a, s32 *b, u8 *node, s32 n, s32 depth) {
     s32 i;
-    u32 *q = a;
-    for (i = 0; i < n; i++, q++) {
-        if (*q == (u32)node) {
+    for (i = 0; i < n; i++) {
+        if (a[i] == node) {
             if (b[i] < depth) {
                 u8 *c = node;
                 s32 j;
@@ -4668,6 +4667,27 @@ void fn_80162AD4(N8016 *arg0, s32 arg1, u8 arg2) {
     arg0->b3 = lvl + 1;
     arg0->b5 = arg2;
     for (n = *(N8016 **)(lbl_801FFFE0 + arg0->b3 * 4); n != NULL && n->b5 > arg0->b5; n = n->next) {
+    }
+    fn_80162874(arg0, (s32)n);
+}
+
+void fn_80162B3C(N8016 *arg0, s32 arg1, u8 arg2) {
+    extern void fn_80162874(void *, s32);
+    extern u8 lbl_801FFFC8;
+    extern u8 *lbl_801FFFE0;
+    s32 off;
+    N8016 *n;
+    u8 lvl = (&lbl_801FFFC8)[1];
+    arg0->x1C = arg1;
+    arg0->b3 = lvl + 1;
+    arg0->b5 = arg2;
+    off = arg0->b3 * 4;
+    for (n = *(N8016 **)(lbl_801FFFE4 + off); n != NULL && n->b5 < arg0->b5; n = n->prev) {
+    }
+    if (n != NULL) {
+        n = n->next;
+    } else {
+        n = *(N8016 **)(lbl_801FFFE0 + off);
     }
     fn_80162874(arg0, (s32)n);
 }
