@@ -1279,6 +1279,13 @@ void fn_8000984C(void) {
     OSGetResetCode();
 }
 
+void fn_800098EC(void) {
+    extern void fn_80150834(s32, void *);
+    s32 v = *(s32 *)(lbl_801A8D78 + 0x30);
+    *(s32 *)(lbl_801A8D78 + 0x30) = v + 1;
+    fn_80150834(v, lbl_801A8D78);
+}
+
 extern u8 lbl_8017B838[];
 extern u8 lbl_8017B858[];
 extern u8 lbl_801A8C14[];
