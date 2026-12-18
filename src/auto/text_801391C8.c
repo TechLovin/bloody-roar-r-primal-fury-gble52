@@ -54,8 +54,8 @@ s32 fn_8013C4D4(void) {
     return temp_r3;
 }
 
-void fn_8013C608(void) {
-    fn_8015AEB4(0, 0x18);
+void fn_8013C608(void *a) {
+    fn_8015AEB4(a, 0x18);
 }
 
 void fn_8013C62C(void *self) {
