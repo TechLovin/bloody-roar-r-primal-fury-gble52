@@ -379,6 +379,32 @@ s32 fn_80145A24(void *arg0) {
     return M2C_FIELD(arg0, u8 *, 0x10) & 0xF;
 }
 
+s32 fn_80145D48(u8 **arg0) {
+    s32 var_r5;
+    s32 var_r6;
+    u8 *temp_r4;
+    u8 *temp_r4_4;
+    u8 temp_r4_2;
+    u8 temp_r4_3;
+
+    temp_r4 = *arg0;
+    var_r6 = 3;
+    *arg0 = temp_r4 + 1;
+    temp_r4_2 = *temp_r4;
+    var_r5 = ((temp_r4_2 >> 4U) & 7) + 1;
+    if (!(temp_r4_2 & 0x80)) {
+        return var_r5;
+    }
+    do {
+        temp_r4_4 = *arg0;
+        *arg0 = temp_r4_4 + 1;
+        temp_r4_3 = *temp_r4_4;
+        var_r5 += (temp_r4_3 & 0x7F) << var_r6;
+        var_r6 += 7;
+    } while (temp_r4_3 & 0x80);
+    return var_r5;
+}
+
 void fn_801472A8(void) {
     M2C_UNK fn_80118960();
     extern s32 lbl_801FFF1C;
