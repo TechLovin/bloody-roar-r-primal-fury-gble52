@@ -828,6 +828,7 @@ s32 __PADDisableRecalibration(s32 arg0) {
 
 extern s32 lbl_801FFB4C;
 s32 fn_80109F08(s32 arg0) {
+    extern s32 lbl_801FFB4C;
     s32 old;
     s32 en;
     old = lbl_801FFB4C;
