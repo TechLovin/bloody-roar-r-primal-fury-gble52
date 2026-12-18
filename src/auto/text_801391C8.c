@@ -454,6 +454,21 @@ void fn_8015EB68(void) {
 
 }
 
+s32 fn_8015FBA4(s32 arg0) {
+    switch (arg0) {                                 /* irregular */
+    case 0:
+        return 2;
+    case 1:
+        return 4;
+    case 2:
+        return 8;
+    case 3:
+        return 1;
+    default:
+        return 2;
+    }
+}
+
 void fn_80161740(s32 arg0) {
     M2C_UNK fn_800F7574(s32, s32);
     extern s32 lbl_801FF3B0;
