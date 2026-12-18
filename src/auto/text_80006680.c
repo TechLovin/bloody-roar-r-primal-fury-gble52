@@ -74,6 +74,11 @@ void fn_8000C868(void) {
     lbl_801FF4BC = 0;
 }
 
+void fn_8000EA2C(void) {
+    M2C_UNK fn_801505FC(M2C_UNK);
+    fn_801505FC(0);
+}
+
 void fn_8000FE38(void) {
 
 }
