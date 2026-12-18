@@ -3605,7 +3605,7 @@ s32 fn_8008F5C0(s32 arg0) {
 }
 
 s32 fn_8008F5D4(s32 arg0) {
-    extern s32 lbl_801FF614;
+    extern volatile s32 lbl_801FF614;
     lbl_801FF614 &= ~arg0;
     return lbl_801FF614;
 }
@@ -3957,6 +3957,11 @@ void fn_800B7180(s32 arg0) {
 void fn_800B7188(s32 arg0) {
     extern s32 lbl_801FF780;
     lbl_801FF780 |= arg0;
+}
+
+void fn_800B7198(s32 arg0) {
+    extern s32 lbl_801FF780;
+    lbl_801FF780 &= ~arg0;
 }
 
 void fn_800B71A8(void *arg0, s32 arg1, s32 arg2) {
