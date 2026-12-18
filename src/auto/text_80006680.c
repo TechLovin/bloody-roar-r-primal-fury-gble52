@@ -2891,6 +2891,11 @@ void fn_800261E8(s32 arg0) {
     lbl_801AB6B0[3] &= ~arg0;
 }
 
+void fn_80026200(s32 arg0) {
+    extern s32 lbl_801AB6B0[];
+    lbl_801AB6B0[3] ^= arg0;
+}
+
 void fn_8002AFE0(void) {
 
 }
