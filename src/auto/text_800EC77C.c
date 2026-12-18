@@ -9,6 +9,23 @@ typedef struct {
     u32 c : 20;
 } FileFlags;
 
+typedef struct {
+    s32 unk0;
+    u8 pad4[0x10];
+    s32 unk14;
+    s32 unk18;
+    s32 unk1C;
+    s32 unk20;
+    s32 unk24;
+    s32 unk28;
+    u8 pad2C[4];
+    s32 unk30;
+    u8 pad34[8];
+    s32 (*unk3C)(s32, s32, s32 *, s32);
+    s32 unk40;
+    s32 unk44;
+} FlushFile;
+
 extern s32 lbl_801FF910;
 s32 fn_800FF9FC(s32);
 s32 fn_800FFA74(s32, s32);
@@ -153,9 +170,11 @@ void *fn_800ED0F0(void *dst, const void *src, unsigned long n) {
 void fn_800ED1CC(void *dst, const void *src, unsigned long n) {
     unsigned long i, v1, v2;
     unsigned int src_offset, left_shift, right_shift;
-    const unsigned char *s = (const unsigned char *)src + n;
-    unsigned char *d = (unsigned char *)dst + n;
+    unsigned char *d;
+    const unsigned char *s;
 
+    d = (unsigned char *)dst + n;
+    s = (const unsigned char *)src + n;
     i = (unsigned long)d & 3;
     if (i) {
         n -= i;
