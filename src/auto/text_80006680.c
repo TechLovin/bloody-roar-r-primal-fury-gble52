@@ -719,6 +719,15 @@ s32 fn_80007D6C(void *arg1, s32 arg2) {
     return fn_8000BB90(arg2, temp_r6 - 0x20, temp_r6);
 }
 
+#pragma dont_inline on
+s32 fn_80007DA8(void *arg0, s32 arg1) {
+    if (arg1 == 0) {
+        return 0;
+    }
+    return *(s32 *)(arg1 - 0x18) - 0x20;
+}
+#pragma dont_inline reset
+
 void fn_80007E34(Pool *arg0, s32 arg1, s32 arg2);
 s32 fn_80007DC4(s32 arg0, s32 arg1) {
     Pool *r = (Pool *)fn_80007870(lbl_801A8760, (((arg1 + 0x1F) & ~0x1F) + 4) * arg0 + 0x10);
@@ -6952,6 +6961,14 @@ void fn_800EAA08(void) {
         }
         *(u64 *)(r + 0x148) = *(u64 *)(r + 0x140);
         *(s64 *)(r + 0x140) = OSGetTime();
+    }
+}
+
+void fn_800EAD30(void) {
+    extern u8 *lbl_801FF8B8;
+    u8 *p = lbl_801FF8B8;
+    if (p != NULL) {
+        *(u16 *)(p + 0x164) &= ~0x32;
     }
 }
 
