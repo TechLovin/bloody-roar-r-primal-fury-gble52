@@ -2156,6 +2156,25 @@ void fn_800BCB94(void) {
     lbl_801FF790 = 0;
 }
 
+void fn_800BCBA0(FNode *arg0) {
+    extern char lbl_801A8760[];
+    extern void fn_800077F8(void *, void *);
+    extern u32 lbl_801FF794;
+    FNode *n;
+    if (lbl_801FF794 != 0) {
+        fn_800077F8(lbl_801A8760, (void *)lbl_801FF794);
+        lbl_801FF794 = 0;
+    }
+    while (arg0 != NULL) {
+        n = arg0;
+        arg0 = arg0->next;
+        if (n->data != NULL) {
+            fn_800077F8(lbl_801A8760, n->data);
+        }
+        fn_800077F8(lbl_801A8760, n);
+    }
+}
+
 void fn_800BD64C(void) {
     extern s32 lbl_801FF788;
     lbl_801FF788 = 0;
