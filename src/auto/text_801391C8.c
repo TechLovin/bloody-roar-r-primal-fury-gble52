@@ -102,6 +102,14 @@ void fn_80141FB8(void *arg0, s32 arg1, f32 farg0) {
     }
 }
 
+void fn_80141FCC(void *arg0, s32 arg1, f32 farg0, f32 farg1) {
+    if (arg0 != NULL) {
+        M2C_FIELD(arg0, f32 *, 0x2C) = farg0;
+        M2C_FIELD(arg0, f32 *, 0x28) = farg1;
+        M2C_FIELD(arg0, s32 *, 0x30) = arg1;
+    }
+}
+
 void fn_80144EEC(void *arg0, f32 farg0) {
     if (arg0 != NULL) {
         M2C_FIELD(arg0, f32 *, 0x38) = farg0;
