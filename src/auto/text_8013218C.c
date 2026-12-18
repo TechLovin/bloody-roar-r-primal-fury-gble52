@@ -32,3 +32,17 @@ typedef struct Buf {
     u8 pad53[5];
     Ent e[7];
 } Buf;
+
+void fn_8013218C(Obj *o) {
+    if (o->active != 0) {
+        if (o->prev != 0) {
+            o->prev->next = o->next;
+        } else {
+            lbl_801EFB48[o->idx].first = o->next;
+        }
+        if (o->next != 0) {
+            o->next->prev = o->prev;
+        }
+        o->active = 0;
+    }
+}
