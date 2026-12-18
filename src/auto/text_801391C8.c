@@ -4148,7 +4148,7 @@ s32 fn_80177484(void *arg0) {
     return ((((temp_r6 + 2) * (temp_r7 + 2)) + ((var_r4 + 2) * (var_r5 + 2) * 2)) * 2) + 0x6CD8;
 }
 
-void fn_80177E5C(s32 arg0, s32 arg1, s32 arg2) {
-    M2C_UNK fn_80177E80(s32);
-    fn_80177E80(arg2);
+void fn_80177E5C(s32 arg0, s32 arg1, s32 arg2, s32 arg3) {
+    M2C_UNK fn_80177E80(s32, s32, s32, s32, s32);
+    fn_80177E80(arg0, arg1, arg2, arg3, arg2);
 }
