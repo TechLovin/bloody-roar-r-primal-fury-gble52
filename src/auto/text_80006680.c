@@ -11836,8 +11836,8 @@ void fn_800C1678(s32 arg0) {
 
 s32 fn_800C3D4C(u8 *arg0, u32 arg1) {
     s32 sum = 0;
-    u32 i;
-    for (i = 0; (s32)i < (s32)arg1; i++) {
+    s32 i;
+    for (i = 0; i < arg1; i++) {
         sum += arg0[i];
     }
     return sum;
