@@ -2285,6 +2285,34 @@ void fn_8000DAB0(s32 arg0) {
     *(s32 *)(p + 0x24) = 0;
 }
 
+s32 fn_8000DB64(u32 *arg0) {
+    extern char lbl_801AA400[];
+    char *p = lbl_801AA400;
+    u32 *prev;
+    u32 *next;
+    u32 *link;
+    u32 *head;
+    u32 *q;
+    if (arg0 == NULL) {
+        return 0;
+    }
+    link = arg0 - 1;
+    *(s16 *)p = *(s16 *)p - 1;
+    head = (u32 *)arg0[3];
+    arg0[0] = 0;
+    arg0[5] = 0;
+    *(u8 *)(arg0 + 25) = 0;
+    arg0[4] = 0;
+    prev = (u32 *)arg0[2];
+    next = (u32 *)arg0[3];
+    prev[2] = (u32)next;
+    next[1] = (u32)prev;
+    q = *(u32 **)(p + 4);
+    *link = *q;
+    *q = (u32)link;
+    return *head;
+}
+
 void fn_8000DBCC(void) {
     extern char lbl_801AA400[];
     char *p = lbl_801AA400;
