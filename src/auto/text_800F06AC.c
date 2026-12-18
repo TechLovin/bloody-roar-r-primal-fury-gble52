@@ -303,9 +303,9 @@ s32 TRKInitializeEndian(void) {
     ((s32 *)&lbl_801CDE20)[0] = 1;
     u.b[0] = 0x12; u.b[1] = 0x34; u.b[2] = 0x56; u.b[3] = 0x78;
     if (u.w == 0x12345678) {
-        lbl_801CDE20 = 1;
+        ((s32 *)&lbl_801CDE20)[0] = 1;
     } else if (u.w == 0x78563412) {
-        lbl_801CDE20 = 0;
+        ((s32 *)&lbl_801CDE20)[0] = 0;
     } else {
         return 1;
     }
