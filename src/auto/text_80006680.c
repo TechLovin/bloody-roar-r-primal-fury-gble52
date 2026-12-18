@@ -1549,7 +1549,9 @@ void fn_8000E3CC(s32 arg0) {
         for (i = 0; i < lbl_801FF4C0; i++) {
             E4 *q = p->f4;
             if (q != NULL) {
+                E20 *e;
                 for (j = 0; j < q->f4; j++) {
+                    e = (E20 *)0 + j;
                 }
             }
             p++;
@@ -1750,7 +1752,6 @@ u32 *fn_8000F170(u32 arg0, u32 arg1, s32 arg2) {
     return NULL;
 }
 
-extern s32 strlen(const char *);
 s32 fn_8000F1D8(u32 arg0, u32 arg1) {
     PNode *n;
     s32 i = 0;
