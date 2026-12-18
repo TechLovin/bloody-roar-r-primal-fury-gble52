@@ -817,6 +817,12 @@ void fn_80092D94(void) {
     fn_8001356C();
 }
 
+void fn_80094810(s32 arg0) {
+    extern char lbl_801A8760[];
+    void fn_800077F8(void *, s32);
+    fn_800077F8(lbl_801A8760, arg0);
+}
+
 u16 fn_8009775C(s16 arg0) {
     extern s16 lbl_801FF69C;
     if (arg0 != 0) {
