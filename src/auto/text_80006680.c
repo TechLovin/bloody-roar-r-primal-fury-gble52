@@ -11,6 +11,25 @@ extern int fn_80007870(void *, int, void *);
 void fn_8008B22C(void);
 void fn_8008C364(void);
 
+typedef struct ObjA3 {
+    u8 pad0[2];
+    u8 f2;
+    u8 f3;
+    u8 f4;
+    u8 pad5;
+    u8 f6;
+    u8 f7;
+    void (*f8)(void *, s32);
+    u8 padC[4];
+    void *f10;
+} ObjA3;
+extern void fn_80008924(const char *, ...);
+extern char lbl_801FD888[];
+extern char lbl_801FD890[];
+extern char lbl_801FD898[];
+void fn_8000A6E8(ObjA3 *);
+void fn_8000A474(ObjA3 *);
+
 typedef struct Obj14 {
     u32 flags;
     u8 pad4[8];
@@ -1678,26 +1697,37 @@ s32 fn_800C3E04(void) {
 
 s32 fn_800C420C(s32 arg0) {
     int fn_800BE570();
-    s32 r = fn_800BE570();
+    s32 var_r31;
+
+    var_r31 = fn_800BE570();
     switch (fn_800BDB24(arg0)) {
     case 0:
-        return 0;
+        var_r31 = 0;
+        break;
     default:
     case 1:
-        switch (r) {
+        switch (var_r31) {
         case -3:
         case -12:
         case -128:
-            return 0x42;
+            var_r31 = 0x42;
+            break;
         case -8:
-            return 0x38;
+            var_r31 = 0x38;
+            break;
         case -9:
-            return 0x3A;
+            var_r31 = 0x3A;
+            break;
         case -5:
-            return 0x46;
+            var_r31 = 0x46;
+            break;
+        case -4:
+        case -6:
+            break;
         }
-        return r;
+        break;
     }
+    return var_r31;
 }
 
 s32 fn_800BE8A4(s32, s32, s32, s32, s32);
@@ -1712,22 +1742,29 @@ s32 fn_800BE570();
 s32 fn_800BEA24(s32, s32, s32, s32, s32);
 s32 fn_800C4304(s32 a, s32 b, s32 c, s32 d) {
     s32 r = fn_800BE8A4(a, b, c, d, 1);
+    s32 ret;
     switch (fn_800BDB24(a)) {
     case 0:
-        return 0;
+        ret = 0;
+        break;
     case 2:
-        return 0x16;
+        ret = 0x16;
+        break;
     default:
     case 1:
         switch (r) {
+        case -5:
+            ret = 0x46;
+            break;
         case -14:
         case -128:
-            return 0x1A;
-        case -5:
-            return 0x46;
+        default:
+            ret = 0x1A;
+            break;
         }
-        return 0x1A;
+        break;
     }
+    return ret;
 }
 
 void fn_800C43B0(s32 a, s32 b, s32 c, s32 d) {
@@ -1740,20 +1777,20 @@ s32 fn_800BEA24(s32, s32, s32, s32, s32);
 s32 fn_800C43D4(s32 a, s32 b, s32 c, s32 d) {
     s32 r = fn_800BEA24(a, b, c, d, 1);
     switch (fn_800BDB24(a)) {
-    case 0:
-        return 0;
-    case 2:
-        return 0x16;
     default:
     case 1:
         switch (r) {
         case -14:
         case -128:
+        default:
             return 0x1F;
         case -5:
             return 0x46;
         }
-        return 0x1F;
+    case 2:
+        return 0x16;
+    case 0:
+        return 0;
     }
 }
 
