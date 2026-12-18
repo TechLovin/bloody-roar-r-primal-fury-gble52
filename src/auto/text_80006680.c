@@ -6714,6 +6714,26 @@ void fn_800A73DC(u32 arg0) {
     }
 }
 
+void fn_800A7480(u8 arg0, u8 arg1, u8 arg2) {
+    extern u8 lbl_801A8D78[];
+    extern SndBuf711 *lbl_801FF710;
+    u8 *q;
+    if (*(u32 *)(lbl_801A8D78 + 0x3C) == 0 && lbl_801FF710 != NULL) {
+        if (lbl_801FF710->cur != NULL) {
+            *lbl_801FF710->cur++ = 0x88;
+            *lbl_801FF710->cur++ = arg0;
+            *lbl_801FF710->cur++ = arg1;
+            *lbl_801FF710->cur++ = arg2;
+            if (*(u32 *)(lbl_801A8D78 + 0x3C) == 0 && lbl_801FF710 != NULL) {
+                q = lbl_801FF710->cur;
+                if (q != NULL) {
+                    *q = 0;
+                }
+            }
+        }
+    }
+}
+
 void fn_800AA594(void *arg0, s32 arg1, s32 arg2) {
     void *temp_r3;
 
