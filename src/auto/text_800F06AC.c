@@ -24,6 +24,7 @@ typedef struct TRKDbgState {
 extern TRKDbgState lbl_8019E6AC;
 void fn_800F4C8C(s32);
 typedef struct { u32 w[5]; } TRKInsn5;
+typedef struct OSCtx { u32 gpr[32]; u32 cr, lr, ctr, xer; double fpr[32]; u32 fpscr_pad, fpscr; u32 srr0, srr1; u16 mode, state; u32 gqr[8]; } OSCtx;
 
 typedef struct Buf { u8 pad0[8]; s32 cnt; u32 pos; u8 data[0x880]; } Buf;
 typedef struct SIPacketX {
@@ -112,6 +113,28 @@ void TRKIdle(void) {
     if (fn_800F4C7C() == 0) {
         fn_800F593C();
     }
+}
+
+extern f32 lbl_8019E5B8;
+extern f32 lbl_8019E5BC;
+extern f64 lbl_80201738;
+extern f64 lbl_80201740;
+extern f64 lbl_80201748;
+f64 fn_800F06AC(f64 x) {
+    f64 g;
+    if (x > lbl_80201738) {
+        g = __frsqrte(x);
+        g = lbl_80201740 * g * (lbl_80201748 - x * (g * g));
+        g = lbl_80201740 * g * (lbl_80201748 - x * (g * g));
+        g = lbl_80201740 * g * (lbl_80201748 - x * (g * g));
+        g = lbl_80201740 * g * (lbl_80201748 - x * (g * g));
+        return x * g;
+    } else if (x == lbl_80201738) {
+        return lbl_80201738;
+    } else if (x != lbl_80201738) {
+        return lbl_8019E5B8;
+    }
+    return lbl_8019E5BC;
 }
 
 f32 fn_800F0E7C(f32 x) {
@@ -552,6 +575,11 @@ s32 fn_800F1AE0(Buf800F *arg0, u8 *arg1, s32 arg2) {
     }
     return ret;
 }
+
+void fn_800F1BC4(struct Buf800F2 *a, void *b) {
+    fn_800F1914(a, b, 1);
+}
+
 #pragma scheduling reset
 s32 fn_800F2058(void) {
     return 0;
@@ -1260,6 +1288,45 @@ void fn_800F5E3C(void) {
     }
 }
 
+s32 fn_800F6000(s32 arg0, s32 *arg1, s32 arg2) {
+    volatile u32 *regs = (volatile u32 *)0xCC006800;
+    volatile u32 *r;
+    s32 sp24;
+    s32 sp20;
+    s32 err;
+    regs[0x28 / 4] = (regs[0x28 / 4] & 0x405) | 0xC0;
+    sp24 = ((arg0 << 8) & 0x01FFFC00) | 0x20000000;
+    err = fn_800F6188(&sp24, 4, 1) == 0;
+    r = (volatile u32 *)0xCC006800;
+    while (r[0x34 / 4] & 1) {}
+    while (arg2 != 0) {
+        err |= fn_800F6188(&sp20, 4, 0) == 0;
+        while (r[0x34 / 4] & 1) {}
+        arg2 -= 4;
+        *arg1++ = sp20;
+        if (arg2 < 0) arg2 = 0;
+    }
+    regs[0x28 / 4] = regs[0x28 / 4] & 0x405;
+    return err == 0;
+}
+
+s32 fn_800F60DC(s32 arg0) {
+    volatile u32 *base = (volatile u32 *)0xCC000000;
+    volatile u32 *cr = base + 0x6800 / 4;
+    volatile u32 *st;
+    u32 sp18;
+    u32 err;
+    cr[0x28 / 4] = (base[0x6828 / 4] & 0x405) | 0xC0;
+    sp18 = 0x60000000;
+    err = !fn_800F6188(&sp18, 2, 1);
+    st = base + 0x6800 / 4;
+    while (st[0x34 / 4] & 1) {}
+    err |= !fn_800F6188((void *)arg0, 4, 0);
+    while (st[0x34 / 4] & 1) {}
+    cr[0x28 / 4] = cr[0x28 / 4] & 0x405;
+    return !err;
+}
+
 s32 Hu_IsStub(void) {
     return 0;
 }
@@ -1267,13 +1334,8 @@ s32 Hu_IsStub(void) {
 extern u8 *BootInfo_801FF930;
 u32 OSGetConsoleType(void) {
     u32 type;
-    if (BootInfo_801FF930 != NULL) {
-        type = *(u32 *)(BootInfo_801FF930 + 0x2C);
-        if (type == 0) {
-            type = 0x10000002;
-        }
-    } else {
-        type = 0x10000002;
+    if (BootInfo_801FF930 == NULL || (type = *(u32 *)(BootInfo_801FF930 + 0x2C)) == 0) {
+        return 0x10000002;
     }
     return type;
 }
