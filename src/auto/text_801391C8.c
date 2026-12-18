@@ -2591,6 +2591,13 @@ void fn_80150234(s32 arg0) {
 }
 
 void fn_80150484_dummy_never_used(void);
+void fn_80150574(void *arg0) {
+    typedef struct { s32 w[15]; } S3C;
+    *(S3C *)lbl_801FAEA0 = *(S3C *)arg0;
+    lbl_801FAEA0[0x54] = 1;
+}
+
+void fn_80150484_dummy_never_used(void);
 void fn_801505FC(s32 arg0) {
     *(s32 *)(lbl_801FAEA0 + 0x3C) = arg0;
     lbl_801FAEA0[0x54] = 1;
