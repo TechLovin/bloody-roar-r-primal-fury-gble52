@@ -2292,10 +2292,19 @@ extern void (*lbl_801FF9B0)(void);
 extern s64 lbl_801FF9C8;
 extern void Reset(u32);
 void fn_800FB320(s32 arg0) {
+    volatile u16 *p;
     OSDisableInterrupts();
-    *(u16 *)0xCC002002 = 0;
+    p = (volatile u16 *)0xCC002000;
+    p[1] = 0;
     ICFlashInvalidate();
     Reset(arg0 << 3);
+}
+
+u32 OSGetResetCode(void) {
+    if (*(u8 *)0x800030E2 != 0) {
+        return 0x80000000;
+    }
+    return (*(u32 *)0xCC003024 & ~7) >> 3;
 }
 
 void fn_800FB98C(void) {
@@ -3412,15 +3421,14 @@ s32 fn_801047CC(u32 arg0, s32 arg1) {
     extern void fn_801040B8(void);
     extern void fn_800F6FCC(void *, s32, s32, void *);
     s32 t;
-    u32 *p = (u32 *)0xCC006000;
     lbl_801FFA68 = arg1;
     lbl_801FFA60 = 0;
-    p[2] = 0x12000000;
-    p[4] = 0x20;
-    p[5] = arg0;
-    p[6] = 0x20;
-    p[7] = 3;
     t = (*(u32 *)0x800000F8 >> 2) * 10;
+    *(u32 *)0xCC006008 = 0x12000000;
+    *(u32 *)0xCC006010 = 0x20;
+    *(u32 *)0xCC006014 = arg0;
+    *(u32 *)0xCC006018 = 0x20;
+    *(u32 *)0xCC00601C = 3;
     fn_800F6D70((s32 *)lbl_801D0CB0);
     fn_800F6FCC(lbl_801D0CB0, 0, t, fn_801040B8);
     return 1;
@@ -4133,6 +4141,13 @@ void fn_8010B924(const char *fmt, ...) {
 
 void fn_8010C1F8(void) {
 
+}
+
+s32 fn_8010D228(s32 arg0) {
+    if (arg0 < 0 || arg0 >= 2) {
+        return -0x80;
+    }
+    return *(s32 *)(lbl_801D0ED8 + arg0 * 0x110 + 4);
 }
 
 s32 fn_8010D538(s32 arg0) {
