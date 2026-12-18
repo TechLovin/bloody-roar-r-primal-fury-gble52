@@ -1,6 +1,22 @@
 /* Functions from 0x80006680 to 0x800EBFE8, found by decomp-toolkit. */
 #include "common.h"
 
+static inline void vsub3(f32 *r, f32 *a, f32 *b) {
+    r[0] = a[0] - b[0];
+    r[1] = a[1] - b[1];
+    r[2] = a[2] - b[2];
+}
+static inline void vscale3(f32 *r, f32 *a, f32 s) {
+    r[0] = a[0] * s;
+    r[1] = a[1] * s;
+    r[2] = a[2] * s;
+}
+static inline void vadd3(f32 *r, f32 *a, f32 *b) {
+    r[0] = a[0] + b[0];
+    r[1] = a[1] + b[1];
+    r[2] = a[2] + b[2];
+}
+
 typedef struct PoolEnt { s32 a; f32 *p; f32 x, y, z; } PoolEnt;
 typedef struct Obj88 { u8 pad[0x10]; u8 *m10; } Obj88;
 typedef struct Obj90 { u8 pad0[0x20]; u8 *m20; u8 pad24[6]; u16 m2A; u8 pad2C[0x5C]; Obj88 *m88; u8 pad8c[4]; PoolEnt *m90; } Obj90;
