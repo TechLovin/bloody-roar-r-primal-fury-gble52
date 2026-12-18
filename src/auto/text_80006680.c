@@ -10595,13 +10595,14 @@ s32 fn_800B3660(char *arg0, s32 arg1, s32 arg2) {
     return r;
 }
 
-void fn_800B36B4(void) {
+s32 fn_800B36B4(void) {
     void *u;
     s32 r = fn_80142634(u);
     if ((&lbl_801FF770)[1] < 0x80) {
         lbl_801B0D60[0x100 + (&lbl_801FF770)[1]] = r;
         (&lbl_801FF770)[1]++;
     }
+    return r;
 }
 
 #pragma dont_inline reset
@@ -11725,7 +11726,7 @@ s32 fn_800C3D4C(u8 *arg0, u32 arg1) {
     s32 sum = 0;
     u32 i;
     for (i = 0; i < arg1; i++) {
-        sum += arg0[i];
+        sum += *arg0++;
     }
     return sum;
 }
