@@ -11916,7 +11916,7 @@ void fn_800C6E5C(void) {
 void fn_800C6E84(void) {
     extern char lbl_801A8760[];
     extern char lbl_80199848[];
-    extern char lbl_801FEE38[];
+    extern char lbl_801FEE38;
     void *fn_80007870(void *, s32);
     void fn_800C8FB4(s32, void *, void *, void *, void *);
     void fn_800EF0E8(void *, void *);
@@ -11926,7 +11926,7 @@ void fn_800C6E84(void) {
     char *p = fn_80007870(lbl_801A8760, 0x2D0);
     fn_800C8FB4(0, lbl_80199848, p, fn_800C6F04, fn_800C732C);
     memset(p, 0, 0x2D0);
-    fn_800EF0E8(p + *(s32 *)(p + 0x240) * 0x18, lbl_801FEE38);
+    fn_800EF0E8(p + *(s32 *)(p + 0x240) * 0x18, &lbl_801FEE38);
 }
 
 void fn_800C732C(s32 arg0) {
