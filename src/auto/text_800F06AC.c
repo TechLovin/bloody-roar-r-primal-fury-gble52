@@ -3954,6 +3954,12 @@ void fn_801180C8(void) {
     fn_801180E8();
 }
 
+void fn_80118238(void) {
+    u32 *p = (u32 *)((u8 *)gx + 8);
+    *p = *p & ~1;
+    *(u16 *)((u8 *)__cpReg + 2) = *(u32 *)((u8 *)gx + 8);
+}
+
 s32 fn_80118338(void) {
     extern s32 lbl_801FFC60;
     return lbl_801FFC60;
