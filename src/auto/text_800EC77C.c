@@ -571,6 +571,11 @@ f32 fn_800F01E8(f32 y, f32 x) {
     return fy;
 }
 
+f32 fn_800F02C0(f32 x) {
+    f32 d = fn_800F0304();
+    return fn_800F0324(x) / d;
+}
+
 f32 fn_800F0304(void) {
     f32 fn_800F0344();
     return fn_800F0344();
