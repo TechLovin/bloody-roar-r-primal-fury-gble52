@@ -185,6 +185,13 @@ void fn_8013D64C(s32 arg0) {
     }
 }
 
+void fn_8013D708(void) {
+    s32 v = fn_8013DD34();
+    if (v > lbl_801FFEA4) {
+        lbl_801FFEA4 = v;
+    }
+}
+
 void fn_8013D738(void) {
     fn_80119110((u8)lbl_801FFEA4);
     lbl_801FFEA4 = 0;
