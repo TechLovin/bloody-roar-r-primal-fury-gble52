@@ -4,3 +4,8 @@
 void fn_8014F160(void) {
 
 }
+
+void fn_8015AF6C(void) {
+
+}
+
