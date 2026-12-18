@@ -708,11 +708,11 @@ void fn_800F1DA8(Buf800F2 *arg0, u8 *arg1, s32 arg2) {
 #pragma scheduling off
 #pragma peephole off
 s32 fn_800F1E1C(Buf800F2 *arg0, u32 *arg1, s32 n) {
-    s32 i = 0;
-    u32 *p = &arg1[i];
     s32 r = 0;
-    for (; r == 0 && i < n; i++, p++) {
-        r = fn_800F1C68(arg0, (u8 *)p);
+    s32 i = 0;
+    while (r == 0 && i < n) {
+        r = fn_800F1C68(arg0, (u8 *)&arg1[i]);
+        i++;
     }
     return r;
 }
@@ -1792,16 +1792,16 @@ void __OSModuleInit(void) {
 }
 
 void OSInitThreadQueue(void *arg0);
-void fn_800FA72C(s32 *arg0, s32 arg1, s32 arg2) {
-    OSInitThreadQueue(arg0);
-    OSInitThreadQueue(&arg0[2]);
-    arg0[4] = arg1;
-    arg0[5] = arg2;
-    arg0[6] = 0;
-    arg0[7] = 0;
+#pragma peephole off
+void fn_800FA72C(MQ *mq, void *msgArray, s32 msgCount) {
+    OSInitThreadQueue(&mq->q0);
+    OSInitThreadQueue(&mq->q1);
+    mq->msgArray = msgArray;
+    mq->msgCount = msgCount;
+    mq->firstIndex = 0;
+    mq->usedCount = 0;
 }
-
-#pragma peephole reset
+#pragma peephole on
 s32 fn_800FA930(void) {
     return *(s32 *)0x80000028;
 }
@@ -1899,6 +1899,44 @@ void __OSReschedule(void) {
     if ((s32) RunQueueHint_801FF9D4 != 0) {
         SelectThread(0);
     }
+}
+
+extern void SelectThread(s32);
+extern void fn_800FADF8(void *);
+extern void fn_800FD3B8(void *);
+void fn_800FCC34(s32 arg0) {
+    extern s32 RunQueueHint_801FF9D4;
+    char *cur;
+    s32 enabled;
+
+    enabled = OSDisableInterrupts();
+    cur = *(char **)0x800000E4;
+    OSClearContext((OSCtx *)cur);
+    if (*(u16 *)(cur + 0x2CA) & 1) {
+        char *prev = *(char **)(cur + 0x2FC);
+        char *next = *(char **)(cur + 0x300);
+        if (prev == 0) {
+            *(char **)0x800000E0 = next;
+        } else {
+            *(char **)(prev + 0x300) = next;
+        }
+        if (next == 0) {
+            *(char **)0x800000DC = prev;
+        } else {
+            *(char **)(next + 0x2FC) = prev;
+        }
+        *(u16 *)(cur + 0x2C8) = 0;
+    } else {
+        *(u16 *)(cur + 0x2C8) = 8;
+        *(s32 *)(cur + 0x2D8) = arg0;
+    }
+    fn_800FADF8(cur);
+    fn_800FD3B8(cur + 0x2E8);
+    RunQueueHint_801FF9D4 = 1;
+    if (RunQueueHint_801FF9D4 != 0) {
+        SelectThread(0);
+    }
+    OSRestoreInterrupts(enabled);
 }
 
 int fn_800FD4BC(TQ_800FD4BC *queue) {
@@ -3113,8 +3151,8 @@ void fn_80119280(void) {
     *(u16 *)(g + 2) = 0;
 }
 
-void fn_801192A4(s32 arg0, u8 arg1) {
-    M2C_FIELD(__peReg, u16 *, 6) = (u16) ((arg1 & 0xFF) | ((arg0 << 8) & 0xFFFFFF00));
+void fn_801192A4(u32 arg0, u32 arg1) {
+    M2C_FIELD(__peReg, u16 *, 6) = (u16) ((arg1 & 0xFF) | (arg0 << 8));
 }
 
 void fn_801192B8(s32 arg0) {
@@ -3128,7 +3166,7 @@ void fn_801192CC(s32 arg0) {
 
 void fn_801192E8(s32 arg0, s32 arg1, s32 arg2, s32 arg3) {
     u16 *p = (u16 *)((u8 *)__peReg + 2);
-    u32 v = *p;
+    s32 v = *p;
     u32 a = (arg0 == 1 || arg0 == 3);
     v = (v & ~1) | a;
     v = (v & ~0x800) | ((__cntlzw(3 - arg0) << 6) & 0xFFFFF800);
@@ -3267,3 +3305,4 @@ typedef struct ThreadQ2 {
     s32 c;
     s32 d;
 } ThreadQ2;
+typedef struct MsgQ { char pad[8]; char queue[8]; void **msgArray; s32 msgCount; s32 firstIndex; s32 usedCount; } MsgQ;
