@@ -1,6 +1,8 @@
 /* Functions from 0x800F06AC to 0x8011EB90, found by decomp-toolkit. */
 #include "common.h"
 
+extern s32 lbl_801CDE20;
+void fn_800F1798(s32);
 typedef struct { s32 a, b, c, d; } TRKExcStatus_t;
 extern TRKExcStatus_t gTRKExceptionStatus_8019E69C;
 extern u32 gTRKCPUState[];
@@ -197,6 +199,26 @@ int TRKGetNextEvent(unsigned char *ev) {
     fn_800F382C(lbl_801CDDF8);
     return r;
 }
+
+s32 fn_800F1378(void *arg) {
+    s32 ret = 0;
+    fn_800F3824(lbl_801CDDF8);
+    if (lbl_801CDDF8[1] == 2) {
+        ret = 0x100;
+    } else {
+        s32 *ev = &lbl_801CDDF8[3 + ((lbl_801CDDF8[2] + lbl_801CDDF8[1]) % 2) * 3];
+        fn_800F1294(ev, arg);
+        ev[1] = lbl_801CDDF8[9];
+        lbl_801CDDF8[9]++;
+        if ((u32)lbl_801CDDF8[9] < 0x100) {
+            lbl_801CDDF8[9] = 0x100;
+        }
+        lbl_801CDDF8[1]++;
+    }
+    fn_800F382C(lbl_801CDDF8);
+    return ret;
+}
+
 #pragma peephole reset
 
 #pragma scheduling reset
@@ -282,8 +304,9 @@ void fn_800F1650(void *arg0, s32 arg1) {
 
 extern char lbl_801CDE28[];
 s32 TRKInitializeMessageBuffers(void) {
+    char *p;
     int i = 0;
-    char *p = lbl_801CDE28 + i * 0x890;
+    p = lbl_801CDE28 + i * 0x890;
     do {
         fn_800F381C(p);
         fn_800F3824(p);
