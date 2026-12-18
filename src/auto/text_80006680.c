@@ -383,6 +383,19 @@ void fn_800066A8(void) {
     fn_8000B22C();
 }
 
+void fn_800066C8(s32 arg0) {
+    extern char lbl_801A8760[];
+    extern s32 lbl_801FF460;
+    extern s32 fn_800F7A5C(s32);
+    extern void fn_80007778(void *, s32, s32);
+    extern void OSGetArenaLo(void);
+    extern void OSGetArenaHi(void);
+    lbl_801FF460 = fn_800F7A5C(4);
+    fn_80007778(lbl_801A8760, lbl_801FF460, arg0);
+    OSGetArenaLo();
+    OSGetArenaHi();
+}
+
 void fn_80006BA0(void *arg0) {
     M2C_UNK fn_80006854(f32, f32);
     fn_80006854(M2C_FIELD(arg0, f32 *, 8), M2C_FIELD(arg0, f32 *, 0));
@@ -770,8 +783,8 @@ void *fn_800079B4(void *arg0, void *arg1, int arg2) {
     extern void fn_800077F8(void *, void *);
     extern void *fn_80007870(void *, u32);
     extern void *memcpy(void *, const void *, u32);
-    u32 sz = (arg2 + 0x1F) & ~0x1F;
     void *r;
+    u32 sz = (arg2 + 0x1F) & ~0x1F;
     if (arg1 == 0) {
         r = fn_80007870(arg0, sz);
     } else {
@@ -785,12 +798,13 @@ void *fn_800079B4(void *arg0, void *arg1, int arg2) {
 }
 
 u32 fn_80007A48(char *arg0) {
-    char *p = arg0 + 4;
-    char *start = p;
     u32 best = 0;
+    char *start = arg0 + 4;
+    char *p = start;
+    u32 t;
     do {
         if (*(int *)(p + 0xC) == 0) {
-            u32 t = *(u32 *)(p + 8) - 0x40;
+            t = *(u32 *)(p + 8) - 0x40;
             if (best < t) best = t;
         }
         p = *(char **)p;
@@ -7546,6 +7560,25 @@ void fn_800A834C(void) {
                 }
             }
         }
+    }
+}
+
+void fn_800AA4D4(s32 arg0) {
+    extern u32 lbl_801FF710;
+    extern s32 fn_801623A4(s32, s32, s32);
+    extern void fn_800A68D8(s32);
+    extern void fn_80163294(s32, s32, void *, s32);
+    extern void fn_801628D4(s32, void *, s32, s32);
+    extern void fn_80161F10(s32, void *, s32);
+    extern char fn_800AA1E4[], fn_800B1104[];
+    s32 a, b;
+    if (lbl_801FF710 == 0) {
+        a = fn_801623A4(0xB000, 0x28, 0xFF);
+        b = fn_80007870(lbl_801A8760, 0x38);
+        fn_800A68D8(arg0);
+        fn_80163294(a, 0xE3, (void *)fn_800A6A30, b);
+        fn_801628D4(a, (void *)fn_800AA1E4, 0x3C, 0xF7);
+        fn_80161F10(a, (void *)fn_800B1104, 0);
     }
 }
 
