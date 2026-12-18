@@ -3265,17 +3265,17 @@ void fn_800C9700(void) {
 }
 
 extern f32 lbl_802013A8;
-s32 fn_800C986C(void *arg0) {
-    char *p = *(char **)((char *)&lbl_801AAFF8 + 0x66c);
-    f32 var_f1;
+s32 fn_800C986C(BndA *a) {
+    BndB *p = *(BndB **)((char *)&lbl_801AAFF8 + 0x66c);
+    f32 v;
     if (p == NULL) {
-        var_f1 = lbl_802013A8;
+        v = lbl_802013A8;
     } else {
-        var_f1 = *(f32 *)(p + 0x154);
+        v = p->f154;
     }
-    if (*(f32 *)((char *)arg0 + 0x44) < var_f1) {
-        *(f32 *)((char *)arg0 + 0x44) = var_f1;
-        *(f32 *)((char *)arg0 + 0x30) = -*(f32 *)((char *)arg0 + 0x30);
+    if (a->f44 < v) {
+        a->f44 = v;
+        a->f30 = -a->f30;
     }
     return 0;
 }
