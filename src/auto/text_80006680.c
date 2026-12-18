@@ -6232,36 +6232,27 @@ s32 fn_8005082C(void) {
 
 s32 fn_80050834(void) {
     switch (lbl_801AAFF8.f10) {
-    case 0:
-    case 1:
-        return 1;
     case 2:
-        if (fn_800249A8(0)) {
-            return 0;
-        }
-        return 1;
-    case 3:
-    case 4:
-        return 1;
     case 5:
     case 6:
         if (fn_800249A8(0)) {
             return 0;
         }
-        return 1;
+        break;
+    case 0:
+    case 1:
+    case 3:
+    case 4:
     case 7:
     case 8:
-        return 1;
     case 9:
-        return 1;
     case 10:
     case 11:
     case 12:
     case 13:
-        return 1;
-    default:
-        return 1;
+        break;
     }
+    return 1;
 }
 
 void fn_8005172C(u32 a, u32 b, s32 c, s32 fmt, ...) {
