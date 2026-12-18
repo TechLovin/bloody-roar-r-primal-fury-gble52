@@ -1,0 +1,10 @@
+# Made by decomp.wtf. See config.example.yml for every option.
+object_base: orig/GBLE52
+object: sys/main.dol
+hash: 1042a2bce3642e660ae51f435d25f7040ccb5998
+symbols: config/GBLE52/symbols.txt
+splits: config/GBLE52/splits.txt
+mw_comment_version: 8
+detect_objects: true
+detect_strings: true
+write_asm: true
