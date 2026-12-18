@@ -3320,20 +3320,18 @@ void fn_80017154(F7Set *a, F7Src *b) {
 }
 
 void fn_80017210(F7Set *a, s32 mode, s32 mask) {
-    s32 off = 0;
     s32 i;
     for (i = 0; i < a->count; i++) {
-        u32 *e = (u32 *)((char *)a->ents + off);
-        u32 v = *e;
+        F7Ent *e = &a->ents[i];
+        u32 v = e->flags;
         if (v & mask) {
             switch (mode) {
-            case 0: *e = v | 1; break;
-            case 1: *e = v & ~1; break;
-            case 2: *e = v | 2; break;
-            case 3: *e = v & ~2; break;
+            case 0: e->flags = v | 1; break;
+            case 1: e->flags = v & ~1; break;
+            case 2: e->flags = v | 2; break;
+            case 3: e->flags = v & ~2; break;
             }
         }
-        off += 0x40;
     }
 }
 
@@ -4078,15 +4076,16 @@ void fn_80024BF0(u16 *arg0, s32 arg1) {
     u8 *g = (u8 *)&lbl_801AAFF8;
     s32 n = 0;
     s32 i;
+    s32 c;
     u8 *p;
     switch (arg1) {
     case 0:
-        p = g;
-        for (i = 0; i < *(s32 *)(g + 0x54); i++) {
-            if (*(u16 *)(p + 0xA4) & 4) {
+        c = *(s32 *)(g + 0x54);
+        for (i = 0; i < c; i++) {
+            if (*(u16 *)(g + 0xA4) & 4) {
                 n++;
             }
-            p += 0x170;
+            g += 0x170;
         }
         if (n == 0) {
             *arg0 |= 4;
@@ -6000,6 +5999,18 @@ void fn_8009EE24(s32 arg0) {
     fn_80154378(lbl_801ADE64, arg0);
 }
 
+s32 fn_800A5B60(u16 arg0);
+s32 fn_800A518C(u16 arg0, u32 arg1) {
+    u32 *p = (u32 *)fn_800A5B60(arg0);
+    if (p != NULL) {
+        if (*p <= arg1) {
+            arg1 = 0;
+        }
+        return p[arg1 + 1];
+    }
+    return 0;
+}
+
 void fn_800A58DC(S800A58DC *p, u16 n) {
     s32 pad[4];
     p->unk0 = n;
@@ -7126,6 +7137,7 @@ extern u16 fn_8003A930(void *, s32);
 u32 fn_800B3384(BufState *s, char *arg1, s32 arg2) {
     s32 neg = 0;
     u32 ret = 0;
+    u32 v = 0;
     s32 t = fn_800468F4(0);
     if (!(s->flags & 0x10)) {
         if ((((t + *(s32 *)(arg1 + 0x18C)) << 16) >> 16) < 0) {
@@ -7135,7 +7147,7 @@ u32 fn_800B3384(BufState *s, char *arg1, s32 arg2) {
         }
         ret = fn_8003A930(lbl_801AA6A0 + *(s32 *)((char *)s + 4) * 16 + 0x914, arg2);
         if (neg != 0) {
-            u32 v = ret & ~3;
+            v = ret & ~3;
             if (ret & 2) v |= 1;
             if (ret & 1) v |= 2;
             ret = v;
@@ -7704,9 +7716,9 @@ u16 fn_800BDF24(s32 arg0) {
 void fn_800BDFE8(s32 arg0) {
     extern char lbl_801FF7C8;
     extern char lbl_801FF7F8;
-    s32 *temp_r31;
-    s32 *temp_r30;
     s32 off;
+    s32 *temp_r30;
+    s32 *temp_r31;
     s32 var_r28;
 
     off = arg0 * 4;
