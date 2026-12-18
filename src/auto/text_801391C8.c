@@ -124,6 +124,14 @@ s32 fn_801421E8(void *arg0) {
     return 0;
 }
 
+f32 fn_80144ED4(void *arg0) {
+    extern f32 lbl_80201B30;
+    if (arg0 == NULL) {
+        return lbl_80201B30;
+    }
+    return M2C_FIELD(arg0, f32 *, 0x38);
+}
+
 void fn_80144EEC(void *arg0, f32 farg0) {
     if (arg0 != NULL) {
         M2C_FIELD(arg0, f32 *, 0x38) = farg0;
