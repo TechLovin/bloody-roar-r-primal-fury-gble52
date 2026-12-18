@@ -1650,9 +1650,9 @@ done:
 u32 fn_8000CE28(char *name) {
     extern char lbl_801AA3C0[];
     char **p;
-    char *e;
     char *n;
     s32 s;
+    char *e;
     s32 len;
     for (p = *(char ***)(lbl_801AA3C0 + 0x18); (e = *p) != (char *)1; p = (char **)p[2]) {
         s = (s32)name;
@@ -3557,7 +3557,6 @@ void fn_8005ACF0(void *arg0) {
     M2C_FIELD(arg0, s16 *, 0x2E) = 1;
 }
 
-void fn_800A5ED8(s32, s32);
 void fn_800A5F90(s8, s8, s8);
 void fn_800A600C(s16, s16);
 void fn_800A6038(s16, s16);
