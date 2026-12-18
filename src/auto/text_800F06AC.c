@@ -1430,16 +1430,17 @@ void TRKUARTInterruptHandler(void) {
 }
 
 s32 TRKInitializeIntDrivenUART(s32 a, s32 b, s32 c, unsigned char **d) {
-    void **tbl = gDBCommTable;
-    void (*fn)(unsigned char **, void (*)(s32, s32)) = tbl[0];
-    fn(d, TRKEXICallBack);
+    (*(void (**)(unsigned char **, void (*)(s32, s32)))gDBCommTable)(d, TRKEXICallBack);
     return 0;
 }
 
+#pragma scheduling off
+#pragma peephole off
 void fn_800F57D0(void) {
     ((void (*)(void *))gDBCommTable[1])(gDBCommTable);
 }
-
+#pragma peephole reset
+#pragma scheduling reset
 void EXI2_Init(void) {
 
 }
@@ -1661,12 +1662,55 @@ void OSClearContext(OSCtx *ctx) {
     }
 }
 
+s32 fn_800F9B44(s32 arg0) {
+    extern u16 lbl_801FEF38;
+    extern u8 *lbl_801FF970;
+    extern u8 *lbl_801FF974;
+    extern u32 fn_800F9280(u32);
+    extern void fn_800F9794(u8 *, u8 *);
+    u32 a;
+    u8 *p;
+    if (lbl_801FEF38 > 1) {
+        if (*(s32 *)0x800000CC == 0) {
+            lbl_801FEF38 = (*(u16 *)0xCC00206E & 2) ? 1 : 0;
+        } else {
+            lbl_801FEF38 = 0;
+        }
+    }
+    if (lbl_801FEF38 == 1) {
+        a = arg0 + 0xD3F00;
+    } else {
+        a = arg0 + 0x1D120;
+    }
+    if (fn_800F9280(a & ~31) == 0) {
+        return 0;
+    }
+    p = lbl_801FF970;
+    lbl_801FF974 = p + *(u32 *)(p + 0x24);
+    lbl_801FF974 = (u8 *)(((u32)lbl_801FF974 + 0x1F) & ~31);
+    fn_800F9794(p + *(u32 *)(p + 0x24), lbl_801FF974);
+    return 1;
+}
+
 extern void** InterruptHandlerTable_801FF980;
 void* __OSSetInterruptHandler(s16 type, void* handler) {
     void** p = InterruptHandlerTable_801FF980 + type;
     void* old = *p;
     *p = handler;
     return old;
+}
+
+void __OSInterruptInit(void) {
+    extern void *memset(void *, int, u32);
+    extern void __OSMaskInterrupts(u32);
+    extern void ExternalInterruptHandler(void);
+    InterruptHandlerTable_801FF980 = (void **)0x80003040;
+    memset(InterruptHandlerTable_801FF980, 0, 0x80);
+    *(u32 *)0x800000C4 = 0;
+    *(u32 *)0x800000C8 = 0;
+    *(u32 *)0xCC003004 = 0xF0;
+    __OSMaskInterrupts(0xFFFFFFE0);
+    __OSSetExceptionHandler(4, (u32)ExternalInterruptHandler);
 }
 
 #pragma peephole reset
@@ -1907,7 +1951,7 @@ s32 fn_800FFA6C(void) {
 
 s32 fn_800FFC94(s32 arg0) {
     s32 r = 1;
-    if (Packet_801D0900.packet[arg0].chan == -1 && Si_801A07E0.pad != arg0) {
+    if (Packet_801D0900.packet[arg0].chan == -1 && (s32)Si_801A07E0.pad != arg0) {
         r = 0;
     }
     return r;
@@ -1966,7 +2010,7 @@ s32 fn_80100474(void *arg) {
     s32 en = OSDisableInterrupts();
     s32 i;
     for (i = 0; i < 4; i++) {
-        if (lbl_801D0AA0[i] == (u32)arg) {
+        if ((u32)arg == lbl_801D0AA0[i]) {
             lbl_801D0AA0[i] = 0;
             for (i = 0; i < 4; i++) {
                 if (lbl_801D0AA0[i] != 0) break;
@@ -2022,7 +2066,7 @@ s32 fn_80100818(s32 chan) {
     OSRestoreInterrupts(en);
     return status;
 }
-
+#pragma scheduling reset
 void fn_80100894(s32 arg0, u32 arg1) {
     u32 *r = (u32 *)0xCC006400;
     *(u32 *)((u8 *)r + arg0 * 12) = arg1;
