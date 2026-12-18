@@ -3905,6 +3905,7 @@ void fn_80155D2C(O155 *o, E155 *e) {
     }
 }
 
+typedef struct V3_6480 { s32 a, b, c; } V3_6480;
 void *fn_80155E18(void) {
     extern char lbl_801FB3D0[];
     return lbl_801FB3D0;
@@ -5233,6 +5234,18 @@ s32 fn_80161278(s32 arg0) {
     }
     fn_80160FD4(self);
     return var_r30;
+}
+
+extern char lbl_801FF3B4[];
+extern char lbl_801FF3BC[];
+extern char lbl_801A7C18[];
+s32 fn_801616E4(s32 arg0) {
+    s32 p = fn_800F7478(lbl_801FF3B0, arg0);
+    if (p == 0) {
+        OSReport(lbl_801A7C18);
+        fn_801615F4(lbl_801FF3B4, 0x37, lbl_801FF3BC);
+    }
+    return p;
 }
 
 void fn_80161740(s32 arg0) {
