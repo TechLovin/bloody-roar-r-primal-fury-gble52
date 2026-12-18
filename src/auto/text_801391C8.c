@@ -792,6 +792,38 @@ u16 fn_80169FBC(void) {
     return lbl_801FF428;
 }
 
+void fn_8016C470(s32 arg0) {
+    M2C_UNK fn_80118498(M2C_UNK, M2C_UNK);
+    fn_80118960();
+    switch (arg0) {                                 /* irregular */
+    case 0:
+        fn_80118498(9, 1);
+        fn_80118498(0xD, 2);
+        return;
+    case 1:
+        fn_80118498(9, 1);
+        return;
+    case 2:
+        fn_80118498(9, 1);
+        fn_80118498(0xB, 1);
+        fn_80118498(0xD, 2);
+        return;
+    case 3:
+        fn_80118498(9, 1);
+        fn_80118498(0xB, 1);
+        return;
+    case 4:
+        fn_80118498(9, 1);
+        fn_80118498(0xD, 1);
+        return;
+    case 5:
+        fn_80118498(9, 1);
+        fn_80118498(0xB, 1);
+        fn_80118498(0xD, 1);
+        return;
+    }
+}
+
 void fn_8016C858(void *arg0, void *arg1, void *arg2) {
     s32 temp_r0;
     s32 temp_r0_3;
