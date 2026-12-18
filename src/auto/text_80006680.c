@@ -410,6 +410,7 @@ extern char lbl_801FD918, lbl_801FD920;
 extern void fn_8014D598(void *);
 extern void fn_8014D808(void *);
 extern f32 lbl_802008A0;
+typedef struct { s32 pad[3]; s32 n; s32 pad2[3]; struct { u8 pad[0x38]; char *objs; } *g; } St49834;
 extern void fn_8014C11C(void *, int);
 extern void fn_8014C31C(void *, int);
 extern void fn_8014B2F0(void *);
@@ -9207,7 +9208,8 @@ void fn_8009EE50(void *arg0) {
     void fn_80154378(void *, void *);
     extern u32 lbl_801ADE90[];
     extern s32 lbl_801FEF20;
-    if (*(u32 *)((u8 *)arg0 + 0x18) != 0U) {
+    u32 v = *(u32 *)((u8 *)arg0 + 0x18);
+    if (v != 0U) {
         fn_800F7574(lbl_801FEF20);
     }
     fn_80154378(lbl_801ADE90, arg0);
@@ -11698,6 +11700,23 @@ s32 fn_800BBB4C(s32 arg0) {
     extern s32 lbl_801FF798;
     lbl_801FF798 = arg0;
     return 0;
+}
+
+void fn_800BBB58(s32 arg0) {
+    extern s32 lbl_801B1DE0[];
+    extern s32 lbl_801FF7A0;
+    extern s32 lbl_801FF7A4;
+    extern s32 lbl_801FF7A8;
+    if (lbl_801FF7A0 <= 0x100) {
+        if (arg0 == 5 && lbl_801FF7A0 != 0) {
+            if (lbl_801B1DE0[(lbl_801FF7A0 + lbl_801FF7A4 - 1) % 256] == 5) {
+                lbl_801FF7A8++;
+                return;
+            }
+        }
+        lbl_801B1DE0[(lbl_801FF7A4 + lbl_801FF7A0) % 256] = arg0;
+        lbl_801FF7A0++;
+    }
 }
 
 void fn_800BBBF8(void) {
