@@ -5199,8 +5199,8 @@ void fn_8001DFAC(void *arg0) {
 
 void fn_8001EADC(u8 *arg0) {
     extern s32 lbl_801FF520;
-    u16 h;
     u32 a;
+    u16 h;
     if (*(s32 *)((u8 *)&lbl_801AAFF8 + 0x68C) != 0) {
         if (*(u32 *)((u8 *)lbl_801AA12C + 0x54) & 0x100) return;
     }
@@ -6097,13 +6097,11 @@ void fn_80026594(void) {
     extern s32 lbl_801FDE9C;
     if ((lbl_801AB6B0.fC & 1) && lbl_801AB6B0.f10 >= 0) {
         lbl_801FDE9C = -1;
-        return;
-    }
-    if (lbl_801AB6B0.fC & 0x80) {
+    } else if (lbl_801AB6B0.fC & 0x80) {
         lbl_801FDE9C = -1;
-        return;
+    } else {
+        lbl_801FDE9C = -1;
     }
-    lbl_801FDE9C = -1;
 }
 
 void fn_8002A064(u8 *arg0, void *arg1, u32 *arg2) {
@@ -6891,6 +6889,17 @@ void fn_80041418(s32 arg0, s32 arg1) {
     }
     if (arg1 != 0) {
         g[0x14] |= 0x100;
+    }
+}
+
+void fn_80041468(s16 *p) {
+    int i;
+    for (i = 0; i < 6; i++) {
+        p[0] = 0; p[1] = 0; p[2] = 0; p[3] = 0; p[4] = 0; p[5] = 0; p[6] = 0; p[7] = 0;
+        p[8] = 0; p[9] = 0; p[10] = 0; p[11] = 0; p[12] = 0; p[13] = 0; p[14] = 0; p[15] = 0;
+        p[16] = 0; p[17] = 0; p[18] = 0; p[19] = 0; p[20] = 0; p[21] = 0; p[22] = 0; p[23] = 0;
+        p[24] = 0; p[25] = 0; p[26] = 0; p[27] = 0; p[28] = 0; p[29] = 0; p[30] = 0; p[31] = 0;
+        p += 32;
     }
 }
 
@@ -11858,12 +11867,13 @@ extern void fn_80017030();
 extern char lbl_801AA480[];
 extern s32 lbl_801B1DE0[];
 void fn_800BBAB0(u8 *arg0) {
+    u32 f;
     u32 *p;
     s32 i;
     if (*(u32 **)(arg0 + 0x100) != NULL) {
         p = *(u32 **)(arg0 + 0x100);
         for (i = 0; i < *(s32 *)(arg0 + 0x34); p += 0x20, i++) {
-            u32 f = p[1];
+            f = p[1];
             if ((f & 1) && (f & 4)) {
                 p[1] = f | 2;
             }
@@ -13751,10 +13761,10 @@ extern s32 **lbl_801FF83C;
 extern s32 **lbl_801FF844;
 extern s32 **lbl_801FF848;
 void fn_800CB1BC(s32 *arg0) {
-    s32 **p;
-    s32 **q;
-    s32 *m;
     s32 i;
+    s32 *m;
+    s32 **q;
+    s32 **p;
 
     p = (s32 **) arg0[0x60 / 4];
     while ((u32) *p != 1U) {
