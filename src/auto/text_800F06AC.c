@@ -3188,7 +3188,7 @@ void fn_80119370(s32 arg0) {
     M2C_FIELD(__peReg, u16 *, 2) = (u16) ((M2C_FIELD(__peReg, u16 *, 2) & 0xFFFFFFF7) | ((arg0 * 8) & 0x7F8));
 }
 
-void fn_8011938C(s32 arg0, s32 arg1) {
+void fn_8011938C(u8 arg0, s32 arg1) {
     M2C_FIELD(__peReg, u16 *, 4) = (u16) ((arg1 & 0xFF) | (arg0 << 8));
 }
 
