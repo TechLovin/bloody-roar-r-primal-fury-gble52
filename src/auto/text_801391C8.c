@@ -3891,7 +3891,6 @@ void fn_80157948(void *arg0, int arg1) {
     memset(p, 0, 8);
     *(int *)((char *)p + 4) = arg1;
     fn_80157A50(arg0, p);
-    return;
 }
 
 int fn_80157A50(int *arg0, int *arg1) {
@@ -5028,5 +5027,3 @@ void fn_80177E5C(s32 arg0, s32 arg1, s32 arg2, s32 arg3) {
     M2C_UNK fn_80177E80(s32, s32, s32, s32, s32);
     fn_80177E80(arg0, arg1, arg2, arg3, arg2);
 }
-typedef struct { char pad[4]; char a[0xC]; s32 unk10; } Src80156308;
-typedef struct { char pad[0x1C]; u32 unk1C; } Dst80156308;
