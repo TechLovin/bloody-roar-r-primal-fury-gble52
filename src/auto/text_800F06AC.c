@@ -966,6 +966,7 @@ extern void __OSSetInterruptHandler(s32, void*);
 extern void __OSUnmaskInterrupts(u32);
 extern void fn_8010AA90(void);
 extern void fn_8010AB08(void);
+#pragma scheduling off
 s32 fn_8010A828(s32 arg0) {
     s32 old;
     s32 en;
