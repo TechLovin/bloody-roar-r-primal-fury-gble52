@@ -17,6 +17,10 @@ void fn_8013C6E8(void *);
 typedef struct Node8014595C {
     struct Node8014595C *next;
 } Node8014595C;
+typedef struct List8013F2B8 {
+    char pad[8];
+    struct List8013F2B8 *next;
+} List8013F2B8;
 typedef struct Obj8013F8EC {
     char pad[0x14];
     void *unk14;
