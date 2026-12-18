@@ -1608,6 +1608,18 @@ void *fn_8000FCBC(s32 a, u32 flags) {
     return p;
 }
 
+void fn_8000FD54(s32 arg0) {
+    PNode *n = lbl_801AA428.unk14;
+    PEnt *e;
+    while ((u32)(e = (PEnt *)n->item) != 1) {
+        if (arg0 != 0 && e->unk24 != 0) fn_8000FE38();
+        if (arg0 != 0 && e->unk28 != 0) fn_8000FE3C((u32 **)e->unk28);
+        if (arg0 != 0 && e->unk30 != 0) fn_8000FEA0();
+        if (arg0 != 0 && e->unk34 != 0) fn_8000FEA4();
+        n = n->next;
+    }
+}
+
 void fn_8000FE38(void) {
 
 }
@@ -1616,14 +1628,14 @@ void fn_8000FE3C(u32 **a) {
     u32 *p = a[0];
     u32 *q;
     if (p != 0) {
-        q = p;
-        while (*p != 0) { q++; p++; }
+        for (q = p; *p != 0; p++) q++;
     }
     p = a[2];
     if (p != 0) {
-        q = p;
-        while (*p != 0) { q++; p++; }
+        for (q = p; *p != 0; p++) q++;
     }
+    a[1] != 0;
+    a[3] != 0;
 }
 
 void fn_8000FEA0(void) {
