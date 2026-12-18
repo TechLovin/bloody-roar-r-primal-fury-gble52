@@ -3529,6 +3529,13 @@ s32 fn_800674FC(void) {
     return 0;
 }
 
+s32 fn_80067514(void *arg0) {
+    *(s32 *)((u8 *)arg0 + 0xA0) = 0x78;
+    *(s32 *)(lbl_801A8D78 + 0x60) = 0;
+    fn_800083E8(0x100000);
+    return 0;
+}
+
 s32 fn_80069380(void) {
     return 0;
 }
