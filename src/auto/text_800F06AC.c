@@ -3,6 +3,8 @@
 
 void __GXFlushTextureState(void);
 
+typedef struct Ent12 { s32 a; s32 b; s32 c; } Ent12;
+
 typedef struct FreeCell {
     struct FreeCell *prev;
     struct FreeCell *next;
