@@ -275,6 +275,11 @@ void fn_800BD64C(void) {
     lbl_801FF788 = 0;
 }
 
+s32 fn_800BF1FC(s32 arg0) {
+    extern s32 lbl_801FED98;
+    return lbl_801FED98 & arg0;
+}
+
 void fn_800C89D4(void) {
 
 }
