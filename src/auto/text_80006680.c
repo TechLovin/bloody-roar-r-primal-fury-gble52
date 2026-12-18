@@ -780,12 +780,12 @@ s32 *fn_80007F88(s32 arg0, void *arg1, s32 arg2) {
     AllocNode *n = (AllocNode *)fn_80007870(lbl_801A8760, arg2 + 0x10);
     AllocNode *tail;
     AllocNode *next;
-    s32 idx;
+    AllocNode *base;
     if (n == NULL) {
         return NULL;
     }
-    idx = (arg0 + 1) % 30;
-    tail = (*(AllocNode **)((char *)&lbl_801A8778 + idx * 16 + 4));
+    base = (AllocNode *)&lbl_801A8778;
+    tail = base[(arg0 + 1) % 30].prev;
     next = tail->next;
     n->next = next;
     n->prev = tail;
