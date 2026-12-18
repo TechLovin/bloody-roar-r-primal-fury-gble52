@@ -3328,4 +3328,3 @@ typedef struct ThreadQ2 {
     s32 c;
     s32 d;
 } ThreadQ2;
-typedef struct MsgQ { char pad[8]; char queue[8]; void **msgArray; s32 msgCount; s32 firstIndex; s32 usedCount; } MsgQ;
