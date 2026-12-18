@@ -9,6 +9,11 @@ void __stdio_atexit(void) {
 
 }
 
+void fn_800EEEB0(s32 arg0) {
+    extern s32 lbl_801FEF08;
+    lbl_801FEF08 = arg0;
+}
+
 s32 fn_800EF1BC(void) {
     return 0;
 }
