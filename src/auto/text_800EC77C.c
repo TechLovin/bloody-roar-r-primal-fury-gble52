@@ -9,3 +9,7 @@ void __stdio_atexit(void) {
 
 }
 
+s32 fn_800EF1BC(void) {
+    return 0;
+}
+
