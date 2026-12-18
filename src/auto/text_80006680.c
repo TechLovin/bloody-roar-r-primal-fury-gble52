@@ -9033,7 +9033,7 @@ void fn_800C54CC(void *arg0, void *arg1, void *arg2, f32 farg0) {
     M2C_FIELD(arg0, f32 *, 4) = (f32) ((farg0 * M2C_FIELD(arg1, f32 *, 4)) + (temp_f3 * M2C_FIELD(arg2, f32 *, 4)));
 }
 
-s32 fn_800C5B7C(void *arg0, void *arg1, s16 arg2) {
+s32 fn_800C5B7C(void *arg0, F7Src *arg1, s32 arg2) {
     s16 *p;
     if (*(u32 *)arg0 & 4) {
         p = *(s16 **)((char *)arg0 + 0x28);
@@ -9043,7 +9043,7 @@ s32 fn_800C5B7C(void *arg0, void *arg1, s16 arg2) {
     if (arg2 < p[0]) {
         arg2 = p[arg2 + 1];
     }
-    return *(s32 *)(*(char **)((char *)arg1 + 0x38) + arg2 * 0xB4 + 0xA8) + 0x44;
+    return (s32)arg1->recs[arg2].p + 0x44;
 }
 
 s32 fn_800C5BC4(void *arg0, F7Src *arg1, s32 arg2) {
