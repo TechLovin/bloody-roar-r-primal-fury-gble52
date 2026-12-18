@@ -12560,6 +12560,30 @@ void fn_800E3D40(char *arg0) {
     fn_800085D0(arg0);
 }
 
+void *fn_800E3D80(s32 a, s32 b, s32 c) {
+    extern void fn_800E4040(void);
+    extern void fn_800E435C(void);
+    void *fn_80007870(void *, s32);
+    s32 fn_801623A4(s32, s32, s32);
+    void fn_801628D4(s32, void *, s32, s32);
+    void fn_80163294(s32, s32, void *, void *);
+    s32 h;
+    s32 *p = fn_80007870(lbl_801A8760, 0x1C);
+    if (p == 0) {
+        return 0;
+    }
+    h = fn_801623A4(0x8000, 0x1E, 0);
+    fn_801628D4(h, (void *)fn_800E4040, 0x14, 0xFF);
+    fn_80163294(h, 0x75, (void *)fn_800E435C, p);
+    memset(p, 0, 0x1C);
+    p[0] = a;
+    p[1] = 0;
+    p[2] = h;
+    p[3] = b;
+    p[4] = c;
+    return p;
+}
+
 void fn_800E435C(s32 arg0) {
     extern char lbl_801A8760[];
     void fn_800077F8(void *, s32);
