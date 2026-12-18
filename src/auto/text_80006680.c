@@ -11719,6 +11719,18 @@ void fn_800C87AC(void *arg0, s32 arg1) {
     fn_8013D240(-1);
 }
 
+extern void fn_80010494(s32);
+extern s32 fn_800C8FB4(s32, void *, void *, void *, void *);
+extern char lbl_8019A04C[];
+extern char lbl_8019A060[];
+extern char lbl_8019A078[];
+extern char lbl_80199908[];
+extern char lbl_801FEE6C[];
+void fn_800C882C(s32 *arg0) {
+    fn_80010494(*arg0);
+    fn_800077F8(lbl_801A8760, (s32)arg0);
+}
+
 void fn_800C89D4(void) {
 
 }
