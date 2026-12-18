@@ -7261,8 +7261,6 @@ void fn_8008D870(s32 arg0) {
 extern Node161 **lbl_801FFFC4;
 extern Node161 *lbl_801FFFC0;
 s32 fn_80125064(s32);
-s32 fn_80124F10(s32, s32, s32, s32, s32, s32, s32, s32);
-void fn_8014D92C(void *);
 void fn_8008E0FC(void) {
     Node161 *n = *lbl_801FFFC4;
     while (n != NULL) {
