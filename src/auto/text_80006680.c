@@ -2548,32 +2548,17 @@ void fn_8008C154(s32 o, f32 *p) {
     f32 a[3];
     f32 b[3];
     f32 d[3];
-    f32 s;
     f32 v;
 
     fn_801437A8(o, a);
-    d[0] = p[2] - a[0];
-    d[1] = p[3] - a[1];
-    d[2] = p[4] - a[2];
-    s = p[8];
-    d[0] *= s;
-    d[1] *= s;
-    d[2] *= s;
-    a[0] += d[0];
-    a[1] += d[1];
-    a[2] += d[2];
+    vsub3(d, p + 2, a);
+    vscale3(d, d, p[8]);
+    vadd3(a, a, d);
     fn_80143814(o, a);
     fn_801436D0(o, b);
-    d[0] = p[5] - b[0];
-    d[1] = p[6] - b[1];
-    d[2] = p[7] - b[2];
-    s = p[8];
-    d[0] *= s;
-    d[1] *= s;
-    d[2] *= s;
-    b[0] += d[0];
-    b[1] += d[1];
-    b[2] += d[2];
+    vsub3(d, p + 5, b);
+    vscale3(d, d, p[8]);
+    vadd3(b, b, d);
     fn_8014373C(o, b);
     v = fn_801446C4(o);
     fn_80144888(o, p[8] * (p[10] - v) + v);
@@ -3344,9 +3329,9 @@ void *fn_800BDB64(s32 arg0) {
 }
 
 extern char lbl_801C62B8[];
-extern s32 lbl_801FF7C8[];
-extern s32 lbl_801FF7D4[];
-extern s32 lbl_801FF7F8[];
+extern M2C_UNK lbl_801FF7C8;
+extern M2C_UNK lbl_801FF7D4;
+extern M2C_UNK lbl_801FF7F8;
 s32 fn_8010D228(s32);
 s32 fn_80111AFC(void *, s32, s32, s32, s32);
 s32 fn_800BE8A4(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4) {
@@ -3364,16 +3349,16 @@ s32 fn_800BE8A4(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4) {
     var_r24 = 0x7FFFFFFF;
     var_r25 = 1;
     if (arg1 & 0x1F) {
-        lbl_801FF7F8[arg0] = 0x14;
+        *(s32 *)(&lbl_801FF7F8 + arg0) = 0x14;
         return 0;
     }
-    temp_r8 = lbl_801FF7D4[arg0];
+    temp_r8 = *(s32 *)(&lbl_801FF7D4 + arg0);
     temp_r22 = arg2 * temp_r8;
     temp_r23 = arg3 * temp_r8;
     temp_r30 = arg4 & 1;
     temp_r28 = arg4 & 2;
-    temp_r27 = &lbl_801FF7F8[arg0];
-    temp_r26 = &lbl_801FF7C8[arg0];
+    temp_r27 = (s32 *)(&lbl_801FF7F8 + arg0);
+    temp_r26 = (s32 *)(&lbl_801FF7C8 + arg0);
     do {
         if ((temp_r30 != 0) || (var_r25 == 0)) {
             var_r3 = fn_8010D228(arg0);
@@ -3692,6 +3677,7 @@ void fn_800C9660(void) {
     void *next;
     s32 i;
     void *n;
+    void *m;
     for (i = 0; i < 16; i++, p++) {
         for (n = *p; n != NULL; n = next) {
             next = *(void **)n;
@@ -3700,9 +3686,9 @@ void fn_800C9660(void) {
             }
         }
     }
-    for (n = lbl_8020007C; n != NULL; n = next) {
-        next = *(void **)n;
-        if (*((u8 *)n + 0x18) < 0x1C) {
+    for (m = lbl_8020007C; m != NULL; m = next) {
+        next = *(void **)m;
+        if (*((u8 *)m + 0x18) < 0x1C) {
             fn_8016A200();
         }
     }
