@@ -63,7 +63,9 @@ s32 fn_800083D4(void) {
 int fn_8000865C(void) {
     Node *p = &lbl_801A8778;
     int n = 0;
-    while ((p = p->next) != &lbl_801A8778) {
+    for (;;) {
+        p = p->next;
+        if (p == &lbl_801A8778) break;
         if (p->unk8 != 0) n++;
     }
     return n;
