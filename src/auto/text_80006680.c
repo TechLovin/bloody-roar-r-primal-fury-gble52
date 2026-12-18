@@ -3892,6 +3892,17 @@ void fn_8001A3A4(void) {
     fn_8001A26C();
 }
 
+void fn_8001B2A8(s32, s32, s32);
+#pragma dont_inline on
+s32 fn_8001A3C4(s32 arg0, s32 arg1) {
+    u8 *r = (u8 *)fn_8000F478(arg0, arg1 | 8);
+    if (r == NULL) {
+        return 0;
+    }
+    return *(s32 *)(r + 0x38);
+}
+#pragma dont_inline reset
+
 s32 fn_8001A544(u32 fmt, s32 w, s32 h) {
     switch (fmt) {
     case 0:
