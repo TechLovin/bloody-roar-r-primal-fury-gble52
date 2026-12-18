@@ -2,6 +2,7 @@
 #include "common.h"
 
 extern void fn_801572BC(u8 *a, u8 *b);
+extern int fn_80157A50(int *arg0, int *arg1);
 extern s32 fn_8013C4D4(void);
 extern s32 fn_8013C558(void);
 
