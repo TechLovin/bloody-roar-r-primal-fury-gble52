@@ -1,6 +1,15 @@
 /* Functions from 0x800F06AC to 0x8011EB90, found by decomp-toolkit. */
 #include "common.h"
 
+typedef struct MQ {
+    u32 q0[2];
+    u32 q1[2];
+    void *msgArray;
+    s32 msgCount;
+    s32 firstIndex;
+    s32 usedCount;
+} MQ;
+
 typedef struct N800FAF {
     char pad0[8];
     struct N800FAF *unk8;
@@ -1495,7 +1504,8 @@ void fn_800F5800(void) {
 }
 
 s32 fn_800F5830(void) {
-    if (((s32 (*)())gDBCommTable[3])() == 0) {
+    s32 (**t)() = (s32 (**)())gDBCommTable;
+    if (t[3]() == 0) {
         return 0;
     }
     return -1;
@@ -2912,15 +2922,14 @@ void fn_8010B7FC(void) {
     extern void fn_8010B974(void);
     void fn_8010B924(const char *fmt, ...);
     s32 en;
-    volatile u16 *r = (volatile u16 *)0xCC005000;
 
     fn_8010B924(lbl_801A11F8, lbl_801A11F8 + 0x20, lbl_801A11F8 + 0x2C);
     if (lbl_801FFBD0 != 1) {
         en = OSDisableInterrupts();
         __OSSetInterruptHandler(7, fn_8010B974);
         __OSUnmaskInterrupts(0x01000000);
-        r[5] = (r[5] & ~0xA8) | 0x800;
-        r[5] = r[5] & ~0xAC;
+        DSPREG(0xA) = (DSPREG(0xA) & ~0xA8) | 0x800;
+        DSPREG(0xA) = DSPREG(0xA) & ~0xAC;
         lbl_801FFBE0 = 0;
         lbl_801FFBEC = 0;
         lbl_801FFBE4 = 0;
@@ -2930,7 +2939,7 @@ void fn_8010B7FC(void) {
     }
 }
 
-s32 *fn_8010B8B4(s32 *arg0) {
+void fn_8010B8B4(s32 *arg0) {
     extern s32 *lbl_801FFBE8;
     s32 OSDisableInterrupts(void);
     void OSRestoreInterrupts(s32);
@@ -2946,7 +2955,6 @@ s32 *fn_8010B8B4(s32 *arg0) {
     if (arg0 == lbl_801FFBE8) {
         fn_8010BF38(arg0);
     }
-    return arg0;
 }
 
 void fn_8010B924(const char *fmt, ...) {
@@ -3099,13 +3107,14 @@ void fn_80118E30(void) {
 }
 
 void fn_80119280(void) {
+    u8 *g = gx;
     *(u8 *)0xCC008000 = 0x61;
-    *(u32 *)0xCC008000 = M2C_FIELD(gx, u32 *, 0x1DC);
-    M2C_FIELD(gx, u16 *, 2) = 0;
+    *(u32 *)0xCC008000 = *(u32 *)(g + 0x1DC);
+    *(u16 *)(g + 2) = 0;
 }
 
 void fn_801192A4(s32 arg0, u8 arg1) {
-    M2C_FIELD(__peReg, u16 *, 6) = (u16) ((arg1 & 0xFF) | (arg0 << 8));
+    M2C_FIELD(__peReg, u16 *, 6) = (u16) ((arg1 & 0xFF) | ((arg0 << 8) & 0xFFFFFF00));
 }
 
 void fn_801192B8(s32 arg0) {
@@ -3118,15 +3127,16 @@ void fn_801192CC(s32 arg0) {
 }
 
 void fn_801192E8(s32 arg0, s32 arg1, s32 arg2, s32 arg3) {
-    u32 v = M2C_FIELD(__peReg, u16 *, 2);
+    u16 *p = (u16 *)((u8 *)__peReg + 2);
+    u32 v = *p;
     u32 a = (arg0 == 1 || arg0 == 3);
     v = (v & ~1) | a;
-    v = (v & ~0x800) | ((__cntlzw(3 - arg0) << 6) & 0x800);
-    v = (v & ~2) | ((__cntlzw(2 - arg0) >> 4) & 2);
+    v = (v & ~0x800) | ((__cntlzw(3 - arg0) << 6) & 0xFFFFF800);
+    v = (v & ~2) | ((__cntlzw(2 - arg0) >> 4) & 0x0FFFFFFE);
     v = (v & ~0xF000) | (arg3 << 12);
     v = (v & ~0x700) | (arg1 << 8);
     v = (v & ~0xE0) | (arg2 << 5);
-    M2C_FIELD(__peReg, u16 *, 2) = (v & 0xFFFFFF) | 0x41000000;
+    *p = (v & 0xFFFFFF) | 0x41000000;
 }
 
 void fn_801193E4(u32 arg0, u32 arg1, u32 *arg2) {
