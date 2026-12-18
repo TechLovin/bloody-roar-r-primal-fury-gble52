@@ -109,6 +109,10 @@ s32 fn_80107D6C(void) {
     return 0x80000000;
 }
 
+s32 fn_8010AA80(void) {
+    return 0x4000;
+}
+
 s32 fn_8010AA88(void) {
     extern s32 lbl_801FFB8C;
     return lbl_801FFB8C;
