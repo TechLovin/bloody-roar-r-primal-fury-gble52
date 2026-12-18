@@ -109,3 +109,7 @@ void fn_800C9A68(void) {
 
 }
 
+void fn_800C9A6C(void) {
+
+}
+
