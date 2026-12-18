@@ -4633,6 +4633,16 @@ void fn_8010580C(void) {
     }
 }
 
+void fn_80105908(void) {
+    M2C_UNK fn_801042B8(s32, s32, s32, M2C_UNK *, void *);
+    extern M2C_UNK fn_8010595C;
+    extern M2C_UNK lbl_801D0D20;
+    extern void *lbl_801FFAD0;
+    extern void (*lbl_801FFB0C)();
+    lbl_801FFB0C = fn_80105908;
+    fn_801042B8(M2C_FIELD(lbl_801FFAD0, s32 *, 0x38), (M2C_FIELD(&lbl_801D0D20, s32 *, 8) + 0x1F) & 0xFFFFFFE0, M2C_FIELD(&lbl_801D0D20, s32 *, 4), &fn_8010595C, lbl_801FFAD0);
+}
+
 void fn_8010595C(u32 arg0) {
     extern void fn_80105A84(void *);
     extern void fn_80105B20(void);
@@ -6280,7 +6290,10 @@ s32 fn_8010C6C8(s32 arg0) {
     err = !EXIImm(arg0, (s32)&cmd, 1, 1, 0);
     err |= !EXISync(arg0);
     err |= !EXIDeselect(arg0);
-    return err ? -3 : 0;
+    if (err) {
+        return -3;
+    }
+    return 0;
 }
 #pragma scheduling reset
 void fn_8010C774(char *arg0) {
@@ -6312,20 +6325,16 @@ void fn_8010D038(void) {
     extern void fn_800F6D70(void *);
     extern void fn_8010D0D4(u32);
     extern char lbl_801A1370[];
-    extern char lbl_801D0ED8[];
-    char *p = lbl_801D0ED8;
+    Slot *s = (Slot *)lbl_801D0ED8;
     s32 i;
-    if (*(u32 *)(p + 0x10C) == 0 || *(u32 *)(p + 0x21C) == 0) {
+    if (s[0].unk10C == 0 || s[1].unk10C == 0) {
         fn_8010B7FC();
         OSInitAlarm();
-        i = 0;
-        do {
-            *(s32 *)(p + 4) = -3;
-            OSInitThreadQueue(p + 0x8C);
-            fn_800F6D70(p + 0xE0);
-            i++;
-            p += 0x110;
-        } while (i < 2);
+        for (i = 0; i < 2; i++) {
+            s[i].unk4 = -3;
+            OSInitThreadQueue(s[i].q);
+            fn_800F6D70(s[i].t);
+        }
         fn_8010D0D4(0x80000000);
         OSRegisterResetFunction(lbl_801A1370);
     }
@@ -6616,17 +6625,17 @@ void fn_8010EAF8(s32 arg0, s32 arg1) {
         }
     }
 }
-#pragma scheduling off
-void fn_8010ED74(s32 arg0, char *arg1, s32 arg2) {
+
+s32 fn_8010ED74(s32 arg0, char *arg1, s32 arg2) {
     char *p;
     *(u16 *)(arg1 + 4) += 1;
     p = lbl_801D0ED8 + arg0 * 0x110;
     fn_8010F084(arg1 + 4, 0x1FFC, arg1, arg1 + 2);
     fn_800F7D94(arg1, 0x2000);
     *(s32 *)(p + 0xD8) = arg2;
-    fn_8010CF58(arg0, *(s32 *)(p + 0xC) * ((u32)(arg1 - *(char **)(p + 0x80)) >> 13), fn_8010EAF8);
+    return fn_8010CF58(arg0, *(s32 *)(p + 0xC) * ((u32)(arg1 - *(char **)(p + 0x80)) >> 13), fn_8010EAF8);
 }
-#pragma scheduling reset
+#pragma peephole reset
 s32 fn_8010EE20(void *arg0) {
     return M2C_FIELD(arg0, s32 *, 0x84);
 }
