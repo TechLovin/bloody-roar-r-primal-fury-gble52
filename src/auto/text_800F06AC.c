@@ -580,23 +580,39 @@ s32 fn_80104AE4(void) {
 s32 fn_80105294(u8 *a, u32 b) {
     s32 s = lbl_801FFAB8;
     u32 n = fn_80104FE0(s, (s32)a, b);
+    s32 r;
     if (n == b) {
-        a[b - 1] = 0;
-        return 0;
+        r = 0;
+        a[b - 1] = r;
     } else {
         int ok;
-        if (lbl_801FFAAC[s].flags & 0xFF000000) ok = 1; else ok = 0;
+        if (!(lbl_801FFAAC[s].flags & 0xFF000000)) ok = 0; else ok = 1;
         if (ok != 0) {
             if (n == b - 1) {
-                a[n] = 0;
-                return 0;
+                r = 0;
+                a[n] = r;
+                return r;
             }
             a[n] = '/';
             n++;
         }
         a[n] = 0;
-        return 1;
+        r = 1;
     }
+    return r;
+}
+
+void fn_80105418(void *a, DvdCtx *b);
+s32 fn_80105358(DvdCtx *a, s32 b, s32 c, s32 d, void (*e)(void), s32 f) {
+    if (d < 0 || (u32)d >= a->unk34) {
+        fn_800F8BAC(lbl_801FEF58, 0x2E3, lbl_801A0D28);
+    }
+    if (d + c < 0 || (u32)(d + c) >= a->unk34 + 0x20) {
+        fn_800F8BAC(lbl_801FEF58, 0x2E9, lbl_801A0D28);
+    }
+    a->unk38 = e;
+    fn_801072AC(a, b, c, a->unk30 + d, fn_80105418, f);
+    return 1;
 }
 
 extern DvdEnt *lbl_801FFAAC;
@@ -631,10 +647,10 @@ s32 fn_80105584(s32 a, s32 *b) {
         OSReport((char *)lbl_801A0DB4, a, buf);
         return 0;
     }
-    if (lbl_801FFAAC[i].flags & 0xFF000000) {
-        ok = 1;
-    } else {
+    if (!(lbl_801FFAAC[i].flags & 0xFF000000)) {
         ok = 0;
+    } else {
+        ok = 1;
     }
     if (ok == 0) return 0;
     b[0] = i;
@@ -710,7 +726,7 @@ void fn_80105EF8(u32 arg0) {
     extern void *lbl_801FFAC8;
     if (arg0 == 0x10) {
         M2C_FIELD(lbl_801FFAC8, s32 *, 0xC) = -1;
-        fn_80108288(0x01234568, lbl_801FFAC8);
+        fn_80108288(0x01234568);
         fn_801078E0();
         fn_801059DC(0);
         return;
@@ -721,7 +737,10 @@ void fn_80105EF8(u32 arg0) {
         fn_801046B4(fn_801059DC);
         return;
     }
-    fn_80108288(*(s32 *)0xCC006020);
+    {
+        u32 *reg = (u32 *)0xCC006000;
+        fn_80108288(reg[8]);
+    }
     fn_801046B4(fn_801059DC);
 }
 
@@ -740,24 +759,28 @@ void fn_80106110(void) {
     extern Node fn_80106260;
     int fn_801061F4();
     int fn_80106228();
-    if (lbl_801FFAE4 != 3) {
-        if (fn_800ED080(lbl_801D0D20, lbl_801FFACC, 0x20) != 0) {
+    char *buf = lbl_801D0D20;
+    switch (lbl_801FFAE4) {
+    case 3:
+        if (fn_800ED080(buf, M2C_FIELD(lbl_801FFAC8, s32 *, 0x24), 0x1C) != 0) {
+            fn_801046B4(&fn_80106260);
+            return;
+        }
+        memcpy(lbl_801FFACC, buf, 0x20);
+        M2C_FIELD(lbl_801FFAC8, s32 *, 0xC) = 1;
+        DCInvalidateRange(buf, 0x20);
+        lbl_801FFB0C = (void *)fn_80106228;
+        fn_80106228(lbl_801FFAC8);
+        break;
+    default:
+        if (fn_800ED080(buf, lbl_801FFACC, 0x20) != 0) {
             fn_801046B4(&fn_80106260);
             return;
         }
         lbl_801FFB0C = (void *)fn_801061F4;
         fn_801061F4(lbl_801FFAC8);
-        return;
+        break;
     }
-    if (fn_800ED080(lbl_801D0D20, M2C_FIELD(lbl_801FFAC8, s32 *, 0x24), 0x1C) != 0) {
-        fn_801046B4(&fn_80106260);
-        return;
-    }
-    memcpy(lbl_801FFACC, lbl_801D0D20, 0x20);
-    M2C_FIELD(lbl_801FFAC8, s32 *, 0xC) = 1;
-    DCInvalidateRange(lbl_801D0D20, 0x20);
-    lbl_801FFB0C = (void *)fn_80106228;
-    fn_80106228(lbl_801FFAC8);
 }
 
 extern Node fn_801066EC;
