@@ -829,6 +829,25 @@ u8 fn_8013D03C(s32 arg0) {
     return var_r3;
 }
 
+u8 fn_8013D090(s32 arg0, u8 arg1) {
+    u8 fn_8011D5F8(u8);
+    u8 var_r31;
+    u8 var_r3;
+
+    if (arg0 != 0) {
+        var_r31 = 1;
+    } else {
+        var_r31 = 0;
+    }
+    var_r3 = var_r31;
+    if (((u8) lbl_801FFE9B != var_r31) || ((u8) lbl_801FFE9C != arg1)) {
+        var_r3 = fn_8011D5F8(arg1);
+        lbl_801FFE9B = var_r31;
+        lbl_801FFE9C = arg1;
+    }
+    return var_r3;
+}
+
 u8 fn_8013D108(s32 arg0) {
     u8 fn_8011D468();
     extern u8 lbl_801FFE9D;
@@ -908,13 +927,14 @@ extern u8 lbl_801FFE84;
 extern u8 lbl_801FFE9B;
 extern u8 lbl_801FFE9C;
 void fn_8013D240(s32 arg0) {
-    extern struct { s32 mask; void (*fn)(void); } lbl_801A5AB0[];
-    int i = 0;
-    for (; lbl_801A5AB0[i].mask != 0; i++) {
-        if (arg0 & lbl_801A5AB0[i].mask) {
-            lbl_801A5AB0[i].fn();
+    extern s32 lbl_801A5AB0[];
+    s32 *p = lbl_801A5AB0;
+    do {
+        if (arg0 & p[0]) {
+            ((void (*)(void))p[1])();
         }
-    }
+        p += 2;
+    } while (p[0] != 0);
 }
 
 void fn_8013D2A0(void) {
@@ -2868,13 +2888,15 @@ void fn_8014D934(s32 arg0) {
 s32 fn_8014D93C(void *arg0) {
     extern u8 lbl_801A6608[];
     extern f32 lbl_80201BE8;
+    f32 z;
     s32 r = (*(s32 (**)(void *))(*(u8 **)(lbl_801A6608 + 0x14) + 0x2C))(arg0);
     if (r >= 0) {
         *(s32 *)((u8 *)arg0 + 0x14) = 0x40;
         r = 0;
-        *(f32 *)((u8 *)arg0 + 0x2C) = lbl_80201BE8;
-        *(f32 *)((u8 *)arg0 + 0x30) = lbl_80201BE8;
-        *(f32 *)((u8 *)arg0 + 0x34) = lbl_80201BE8;
+        z = lbl_80201BE8;
+        *(f32 *)((u8 *)arg0 + 0x2C) = z;
+        *(f32 *)((u8 *)arg0 + 0x30) = z;
+        *(f32 *)((u8 *)arg0 + 0x34) = z;
     }
     return r;
 }
@@ -5575,6 +5597,30 @@ void fn_80161740(s32 arg0) {
 void fn_80161768(void) {
     M2C_UNK fn_80161788();
     fn_80161788();
+}
+
+void fn_80161AA0(u16 arg0) {
+    Node161 *n = *lbl_801FFFC4;
+    while (n != NULL) {
+        Node161 *next = n->next;
+        if (n->key == arg0) {
+            if (fn_80125064(n->id) == -0x10000) {
+                Node161 **pp = lbl_801FFFC4;
+                while (*pp != NULL) {
+                    if (*pp == n) {
+                        *pp = n->next;
+                        n->next = lbl_801FFFC0;
+                        lbl_801FFFC0 = n;
+                        break;
+                    }
+                    pp = (Node161 **)*pp;
+                }
+            } else {
+                fn_80124ED0(n->id);
+            }
+        }
+        n = next;
+    }
 }
 
 void fn_80161BF8(s8 arg0, s32 arg1) {
