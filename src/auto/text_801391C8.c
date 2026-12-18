@@ -873,10 +873,13 @@ void fn_8014F160(void) {
 
 }
 
+#pragma push
+#pragma dont_inline on
 s32 fn_8014F5EC(void) {
     extern s32 lbl_801FF1A0;
     return lbl_801FF1A0;
 }
+#pragma pop
 
 void *fn_8014F5F4(void) {
     extern char lbl_801F9A74[];
