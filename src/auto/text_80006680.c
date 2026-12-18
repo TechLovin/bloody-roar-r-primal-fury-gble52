@@ -11685,16 +11685,16 @@ s32 fn_800B7E0C(f32 *a, f32 f1, f32 f2) {
 
 void fn_800BBA1C(u8 *arg0) {
     extern void fn_800077F8(void *, void *);
-    extern void fn_80017030();
+    extern void fn_80017030(void *, void *);
     extern char lbl_801A8760[];
     extern char lbl_801AA480[];
     if (*(void **)(arg0 + 0x100) != NULL) {
         if (*(void **)(arg0 + 0x104) != NULL) {
-            fn_80017030(lbl_801AA480 + 0xA8);
+            fn_80017030(*(void **)(arg0 + 0x104), lbl_801AA480 + 0xA8);
             *(void **)(arg0 + 0x104) = NULL;
         }
         if (*(void **)(arg0 + 0x108) != NULL) {
-            fn_80017030(lbl_801AA480 + 0xA8);
+            fn_80017030(*(void **)(arg0 + 0x108), lbl_801AA480 + 0xA8);
             *(void **)(arg0 + 0x108) = NULL;
         }
         fn_800077F8(lbl_801A8760, *(void **)(arg0 + 0x100));
@@ -13599,8 +13599,8 @@ void fn_800CB1BC(s32 *arg0) {
     s32 **p;
     s32 *n;
     s32 **h;
-    s32 i;
     s32 **q;
+    s32 i;
 
     p = (s32 **) arg0[0x60 / 4];
     while ((u32) *p != 1U) {
