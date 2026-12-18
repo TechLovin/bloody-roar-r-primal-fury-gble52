@@ -1223,6 +1223,32 @@ s32 fn_8001360C(void) {
     return i;
 }
 
+s32 fn_800136C8(void) {
+    extern ZNode **lbl_801FFFEC;
+    extern u8 lbl_801FFFC8;
+    s32 i;
+    ZNode *n;
+    ZSub *s;
+    ZSub *next;
+    u8 pad[8];
+    for (i = 0; i <= lbl_801FFFC8; i++) {
+        for (n = lbl_801FFFEC[i & 0xFF]; n != 0; n = n->next) {
+            if (n->id == 0x6000) {
+                if (n == 0) {
+                    break;
+                }
+                for (s = n->sub; s != 0; s = next) {
+                    next = (s == 0) ? 0 : s->next;
+                    if (s->flags & 3) {
+                        fn_8014070C(s, 0x20);
+                    }
+                }
+            }
+        }
+    }
+    return i;
+}
+
 void *fn_80013784(void) {
     typedef struct { s32 v; } W;
     extern W lbl_8020027C;
