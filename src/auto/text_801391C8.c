@@ -5,6 +5,21 @@ typedef struct { u8 p0[0xc]; s32 fC; s32 f10; s32 f14; s32 f18; s32 f1C; } St801
 typedef struct { u8 p0[8]; u16 f8; u8 pA[6]; u16 f10; u8 p12[6]; u8 f18; u8 f19; } St801FAEA0;
 extern M2C_UNK lbl_801FF0D0;
 extern M2C_UNK lbl_801FF0D8;
+typedef struct N8014EF5C {
+    struct N8014EF5C *next;
+    u32 w;
+} N8014EF5C;
+typedef struct O8014EF5C {
+    u8 pad[0x14];
+    u32 flags;
+    N8014EF5C *list;
+} O8014EF5C;
+typedef struct N8014EEB0 {
+    u8 pad0[0x30];
+    s32 f30;
+    u8 pad34[0x10];
+    struct N8014EEB0 *next;
+} N8014EEB0;
 typedef struct Obj141EDC Obj141EDC;
 struct Obj141EDC {
     void **vtbl;
