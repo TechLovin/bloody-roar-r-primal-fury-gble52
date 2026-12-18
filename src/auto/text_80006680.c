@@ -176,18 +176,18 @@ void fn_8000A33C(ObjA3 *o) {
 }
 
 void fn_8000A6B0(ObjA3 *o) {
-    if (o->f4 == 0) {
-        fn_80008924((char *)&lbl_801FD888);
+    if ((s32)o->f4 == 0) {
+        fn_80008924(&lbl_801FD888);
     }
 }
 
-void fn_8000AB10(s32 a) {
+void fn_8000AB10(s32 unused, s32 a) {
     switch (a) {
     case 0:
-        fn_80008924((char *)&lbl_801FD890);
+        fn_80008924(&lbl_801FD890);
         break;
     case 1:
-        fn_80008924((char *)&lbl_801FD898);
+        fn_80008924(&lbl_801FD898);
         break;
     }
 }
