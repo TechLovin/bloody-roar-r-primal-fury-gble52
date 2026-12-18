@@ -179,6 +179,8 @@ extern u32 lbl_801D0AA0[4];
 extern void *__peReg;
 extern void *gx;
 extern void *__cpReg;
+typedef union { u8 u8; u16 u16; u32 u32; } GXWGPipe;
+extern volatile GXWGPipe GXWGFifo : 0xCC008000;
 s32 fn_8010060C();
 s32 fn_80100818(s32);
 typedef struct Node { struct Node *next; int unk4; int unk8; } Node;
@@ -1809,6 +1811,47 @@ void OSSetArenaLo(s32 arg0) {
     __OSArenaLo_801FEF28 = arg0;
 }
 
+extern u32 OSGetTick(void);
+extern void __dcbf(void *, int);
+extern void __dcbst(void *, int);
+void __OSStopAudioSystem(void) {
+    volatile u16 *dsp = (volatile u16 *)0xCC005000;
+    u32 t;
+    dsp[5] = 0x804;
+    dsp[0x36 / 2] &= ~0x8000;
+    while (dsp[5] & 0x400) {}
+    while (dsp[5] & 0x200) {}
+    dsp[5] = 0x8AC;
+    dsp[0x5000 / 2] = 0;
+    while ((((u32)dsp[2] << 16) | dsp[3]) & 0x80000000) {}
+    t = OSGetTick();
+    while ((s32)(OSGetTick() - t) < 0x2C) {}
+    dsp[5] |= 1;
+    while (dsp[5] & 1) {}
+}
+
+void DCFlushRangeNoSync(u8 *addr, u32 nBytes) {
+    u32 i;
+    if (nBytes > 0) {
+        if ((u32)addr & 0x1F) nBytes += 0x20;
+        for (i = (nBytes + 0x1F) >> 5; i != 0; i--) {
+            __dcbf(addr, 0);
+            addr += 0x20;
+        }
+    }
+}
+
+void fn_800F7DF8(u8 *addr, u32 nBytes) {
+    u32 i;
+    if (nBytes > 0) {
+        if ((u32)addr & 0x1F) nBytes += 0x20;
+        for (i = (nBytes + 0x1F) >> 5; i != 0; i--) {
+            __dcbst(addr, 0);
+            addr += 0x20;
+        }
+    }
+}
+
 void ICInvalidateRange(u32 addr, u32 len) {
     u32 n;
     if (len > 0) {
@@ -1981,28 +2024,36 @@ void __OSInterruptInit(void) {
 }
 
 u32 __OSMaskInterrupts(u32 mask) {
-    s32 en = OSDisableInterrupts();
-    u32 prev = *(u32*)0x800000C4;
-    u32 cur = *(u32*)0x800000C8;
-    u32 m = mask & ~(prev | cur);
-    prev |= mask;
-    *(u32*)0x800000C4 = prev;
-    cur |= prev;
-    while (m = fn_800F9F9C(m, cur)) {
+    u32 prev;
+    s32 en;
+    u32 cur;
+    u32 m;
+    en = OSDisableInterrupts();
+    prev = *(u32*)0x800000C4;
+    cur = *(u32*)0x800000C8;
+    m = mask & ~(prev | cur);
+    mask |= prev;
+    *(u32*)0x800000C4 = mask;
+    mask |= cur;
+    while (m = fn_800F9F9C(m, mask)) {
     }
     OSRestoreInterrupts(en);
     return prev;
 }
 
 u32 __OSUnmaskInterrupts(u32 mask) {
-    s32 en = OSDisableInterrupts();
-    u32 prev = *(u32*)0x800000C4;
-    u32 cur = *(u32*)0x800000C8;
-    u32 m = mask & (prev | cur);
-    prev &= ~mask;
-    *(u32*)0x800000C4 = prev;
-    cur |= prev;
-    while (m = fn_800F9F9C(m, cur)) {
+    u32 prev;
+    s32 en;
+    u32 cur;
+    u32 m;
+    en = OSDisableInterrupts();
+    prev = *(u32*)0x800000C4;
+    cur = *(u32*)0x800000C8;
+    m = mask & (prev | cur);
+    mask = prev & ~mask;
+    *(u32*)0x800000C4 = mask;
+    mask |= cur;
+    while (m = fn_800F9F9C(m, mask)) {
     }
     OSRestoreInterrupts(en);
     return prev;
@@ -2166,6 +2217,26 @@ void fn_800FAD30(FMutex *m) {
         }
     }
     OSRestoreInterrupts(en);
+}
+
+void fn_800FADF8(void* qv) {
+    char* q = qv;
+    char* p;
+    char* next;
+    void* zero = 0;
+    while ((p = *(char**)(q + 0x2F4)) != 0) {
+        void* arg = p;
+        next = *(char**)(p + 0x10);
+        if (next == 0) {
+            *(void**)(q + 0x2F8) = zero;
+        } else {
+            *(void**)(next + 0x14) = zero;
+        }
+        *(char**)(q + 0x2F4) = next;
+        *(void**)(p + 0xC) = zero;
+        *(void**)(p + 8) = zero;
+        fn_800FD3B8(arg);
+    }
 }
 
 #pragma scheduling reset
@@ -4527,8 +4598,7 @@ void fn_8011A6C0(u8 *arg0, u8 *arg1) {
 }
 
 void fn_8011AB00(u8 arg0) {
-    u8 *g = gx;
-    u32 *p = (u32 *)(g + 0x204);
+    u32 *p = (u32 *)((u8 *)gx + 0x204);
     *p = (*p & 0xFFFFFF8F) | (arg0 << 4);
     *(u8 *)0xCC008000 = 0x10;
     *(u32 *)0xCC008000 = 0x1009;
@@ -4790,8 +4860,9 @@ void fn_8011E028(s32 arg0, s32 arg1) {
 
 void fn_8011DC3C(void *, void *);
 void fn_8011E06C(s32 arg0) {
-    u8 *g = gx;
+    u8 *g;
     *(u8 *)0xCC008000 = 0x10;
+    g = gx;
     *(u32 *)0xCC008000 = 0x1005;
     *(u32 *)0xCC008000 = arg0;
     *(u16 *)(g + 2) = 1;
