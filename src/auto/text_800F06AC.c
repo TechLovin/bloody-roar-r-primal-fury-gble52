@@ -1493,13 +1493,13 @@ void TRKNubWelcome(void);
 void TRKNubMainLoop(void);
 s32 TRKTerminateNub(void);
 extern s32 TRK_mainError_801CFD80;
-void OSEnableScheduler(void);
+s32 OSEnableScheduler(void);
 void TRKLoadContext(s32, s32);
 extern s32 TRKInitializeNub(void);
 extern void TRKNubWelcome(void);
 extern void TRKNubMainLoop(void);
 extern s32 TRKTerminateNub(void);
-extern void OSEnableScheduler(void);
+extern s32 OSEnableScheduler(void);
 extern void TRKLoadContext(s32, s32);
 void TRKEXICallBack(s32 arg0, s32 arg1) {
     OSEnableScheduler();
@@ -1789,6 +1789,12 @@ void __OSContextInit(void) {
     DBPrintf("FPU-unavailable handler installed\n");
 }
 
+void OSReport(const char *msg, ...) {
+    VaList_ args;
+    __builtin_va_info(&args);
+    vprintf(msg, args);
+}
+
 extern u32 __OSErrorTable[];
 u32 OSSetErrorHandler(s32 error, u32 handler) {
     u32 old = __OSErrorTable[(u16)error];
@@ -1909,7 +1915,7 @@ s32 fn_800FA930(void) {
 
 s32 fn_800FA93C(s32 arg0) {
     if (arg0 != 0) {
-        *(volatile u16 *)0xCC004010 = 0xFF;
+        *(u16 *)0xCC004010 = 0xFF;
         __OSMaskInterrupts(0xF0000000);
     }
     return 1;
