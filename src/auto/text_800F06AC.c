@@ -24,7 +24,7 @@ extern u8 lbl_801D0980[];
 extern u32 Type_801A07F4[];
 s32 OSDisableInterrupts(void);
 void OSRestoreInterrupts(s32);
-s32 fn_8010060C(s32, s32, s32, s32, s32);
+s32 fn_8010060C();
 s32 fn_80100818(s32);
 typedef struct Node { struct Node *next; int unk4; int unk8; } Node;
 
