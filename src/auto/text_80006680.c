@@ -3683,8 +3683,9 @@ void fn_800160D0(void) {
 
 f32 fn_80016924(AnimObj *obj, s32 idx) {
     AnimTbl *t = obj->inner->tbl;
+    f32 *vals = t->vals;
     if (t->a < 0 && idx < t->count) {
-        return t->vals[idx];
+        return vals[idx];
     }
     return lbl_802002A0;
 }
@@ -3818,12 +3819,11 @@ void fn_8001AD14(u8 *arg0) {
 
 void fn_8001AD70(u8 *arg0, s32 arg1, s32 arg2, s32 arg3) {
     if (arg0 != NULL) {
-        s32 *p;
-        s32 v = fn_8001AF94(arg1, arg3);
-        p = (s32 *)arg0 + arg2;
-        p[0x44] = v;
-        fn_8015857C(p[0x44], *(s32 *)(arg0 + 0x30));
-        fn_801584C4(p[0x44], 1);
+        s32 *q;
+        q = (s32 *)arg0 + arg2 + 0x44;
+        *q = fn_8001AF94(arg1, arg3);
+        fn_8015857C(*q, *(s32 *)(arg0 + 0x30));
+        fn_801584C4(*q, 1);
     }
 }
 
@@ -4702,12 +4702,14 @@ s32 fn_80024950(s32 arg0) {
 s32 fn_800249A8(s32 unused) {
     u8 *g = (u8 *)&lbl_801AAFF8;
     s16 *p = (s16 *)(g + 0xA4);
+    s32 cnt = *(s32 *)(g + 0x54);
     s32 n = 0;
     s32 i;
-    for (i = 0; i < *(s32 *)(g + 0x54); i++) {
-        if ((*(u16 *)p & 1) && p[3] == 0) {
+    for (i = 0; i < cnt; i++) {
+        if ((*(u16 *)(g + 0xA4) & 1) && p[3] == 0) {
             n++;
         }
+        g += 0x170;
         p = (s16 *)((u8 *)p + 0x170);
     }
     return n;
@@ -7639,6 +7641,23 @@ void fn_800A79E8(u32 arg0) {
             }
         }
     }
+}
+
+void fn_800A7DD0(u32 arg0, u32 arg1) {
+    extern u8 lbl_801A8D78[];
+    extern u8 *lbl_801FF710;
+    #define SP (*(u8 **)(lbl_801FF710 + 0x2C))
+    if (*(u32 *)(lbl_801A8D78 + 0x3C) == 0 && lbl_801FF710 != NULL && SP != NULL) {
+        *SP++ = 0x95;
+        SP[3] = arg0; SP[2] = arg0 >> 8; SP[1] = arg0 >> 16; SP[0] = arg0 >> 24;
+        SP += 4;
+        SP[3] = arg1; SP[2] = arg1 >> 8; SP[1] = arg1 >> 16; SP[0] = arg1 >> 24;
+        SP += 4;
+        if (*(u32 *)(lbl_801A8D78 + 0x3C) == 0 && lbl_801FF710 != NULL && SP != NULL) {
+            *SP = 0;
+        }
+    }
+    #undef SP
 }
 
 void fn_800A7EA4(u32 arg0, u32 arg1) {
