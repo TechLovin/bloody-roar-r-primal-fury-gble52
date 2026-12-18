@@ -44,6 +44,7 @@ extern void TRKDestructEvent(unsigned char *);
 extern void TRKGetInput(void);
 #pragma dont_inline on
 #pragma scheduling off
+#pragma peephole off
 void TRKHandleSupportEvent(void) {
     fn_800F4B50();
 }
