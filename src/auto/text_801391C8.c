@@ -2609,15 +2609,22 @@ void fn_80150234(s32 arg0) {
 
 s32 fn_80150484(void) {
     s32 r;
-    OSDisableInterrupts();
-    r = *(s32 *)(lbl_801FAEA0 + 0x178) == 0;
-    OSRestoreInterrupts();
+    s32 en;
+    en = OSDisableInterrupts();
+    if (*(s32 *)(lbl_801FAEA0 + 0x178) == 0) {
+        r = 1;
+    } else {
+        r = 0;
+    }
+    OSRestoreInterrupts(en);
     return r;
 }
 
 void fn_801504D4(void) {
     typedef struct { s32 w[22]; } S58;
     u8 *p = lbl_801F9AA0;
+    s32 en;
+    s32 pad[2];
     if (*(s32 *)(p + 0x15D4) > 1) {
         return;
     }
@@ -2627,11 +2634,11 @@ void fn_801504D4(void) {
     *(s32 *)(p + 0x15E0) = 1;
     *(s32 *)(p + 0x15E4) = -1;
     fn_80119200();
-    OSDisableInterrupts();
+    en = OSDisableInterrupts();
     *(S58 *)(p + 0x157C) = *(S58 *)(p + 0x1400);
     p[0x1454] = 0;
     *(s32 *)(p + 0x1578) = 1;
-    OSRestoreInterrupts();
+    OSRestoreInterrupts(en);
 }
 
 void fn_80150484_dummy_never_used(void);
