@@ -1065,6 +1065,18 @@ void fn_80153EC8(s32 *arg0, s32 *arg1) {
     }
 }
 
+extern char *lbl_801FFF88;
+extern u32 lbl_801A6D48[];
+s32 fn_80153EF8(void) {
+    s32 sum = 0;
+    char *n = lbl_801FFF88;
+    while (n != NULL) {
+        sum += *(s32 *)(n + 0x20) * (*(s32 *)(n + 8) + *(s32 *)(n + 0xC));
+        n = *(char **)(n + 0x28);
+    }
+    return sum;
+}
+
 void *fn_801544C4(void) {
     extern char lbl_801FB378[];
     return lbl_801FB378;
