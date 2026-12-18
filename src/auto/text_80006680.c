@@ -21,3 +21,7 @@ void fn_8000FEA4(void) {
 
 }
 
+void fn_80012F88(void) {
+
+}
+
