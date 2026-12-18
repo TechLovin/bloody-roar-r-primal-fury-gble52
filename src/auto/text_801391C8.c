@@ -835,6 +835,8 @@ s32 fn_8013D774(void) {
     return lbl_801FFEA0;
 }
 
+extern s32 lbl_801A7A04[];
+
 void fn_8013D77C(void) {
     s32 v = lbl_801FFEA0;
     lbl_801FFEA0 = v + 1;
@@ -3641,7 +3643,6 @@ void fn_80155B50(void **arg0, void **arg1) {
     void **p;
     u32 *src;
     void *n;
-    void *result;
     f32 pad[2];
     memset(arg0, 0, 0x10);
     if (arg1 != NULL) {
@@ -3653,15 +3654,17 @@ void fn_80155B50(void **arg0, void **arg1) {
         src = (u32 *)arg1[1];
         list = NULL;
         p = &list;
-        for (; src != NULL && src[1] != 0; src += 2) {
-            n = fn_80154220(lbl_801FB3A4);
-            if (n == NULL) {
-                fn_801615F4(&lbl_801FF258, 0x485, &lbl_801FF27C);
+        if (src != NULL) {
+            for (; src[1] != 0; src += 2) {
+                n = fn_80154220(lbl_801FB3A4);
+                if (n == NULL) {
+                    fn_801615F4(&lbl_801FF258, 0x485, &lbl_801FF27C);
+                }
+                memset(n, 0, 0xC);
+                *p = n;
+                ((u32 *)*p)[1] = src[0];
+                p = (void **)*p;
             }
-            memset(n, 0, 0xC);
-            *p = n;
-            ((u32 *)*p)[1] = src[0];
-            p = (void **)*p;
         }
         arg0[1] = list;
         arg0[2] = (void *)-1;
@@ -4462,6 +4465,24 @@ void fn_8015DD80(void *arg0, s32 arg1) {
         }
         fn_8013D77C();
         fn_8013D7D8((void *)p);
+    }
+}
+
+void fn_8015E4C4(u32 *a, s32 *b, u8 *node, s32 n, s32 depth) {
+    s32 i;
+    for (i = 0; i < n; i++) {
+        if (a[i] == (u32)node) {
+            if (b[i] < depth) {
+                s32 j;
+                u8 *c = node;
+                b[i] = depth;
+                for (j = 0; j < 4; j++, c += 8) {
+                    if (c[0x24] == 1) fn_8015E4C4(a, b, *(u8 **)(c + 0x28), n, depth + 1);
+                    if (c[0x44] == 1) fn_8015E4C4(a, b, *(u8 **)(c + 0x48), n, depth + 1);
+                }
+            }
+            return;
+        }
     }
 }
 
