@@ -98,7 +98,7 @@ typedef struct AllocNode { struct AllocNode *next; struct AllocNode *prev; s32 u
 typedef struct Unk90D60 { char pad[0xC]; u32 flags; void (*cb)(void); } Unk90D60;
 typedef struct Pool { void **head; void **first; s32 count; s32 size; } Pool;
 typedef struct Ent80026 { u8 pad0[0x21C]; s32 f21C; u8 pad220[0x10]; s32 f230; } Ent80026;
-typedef struct St80026 { s32 pad0[2]; s32 f8; s32 fC; s32 f10; s32 f14; u8 pad18[0x508]; s32 f520; } St80026;
+typedef struct St80026 { s32 f0; s32 f4; s32 f8; s32 fC; s32 f10; s32 f14; s32 f18; s32 f1C; s32 w[16][16]; u8 b[16][16]; s32 f520; u8 *f524; } St80026;
 typedef struct UnkObjBF { u8 pad[0x14]; u32 r : 8; u32 g : 8; u32 b : 8; u32 a : 8; } UnkObjBF;
 typedef struct UnkObj800A6 { u8 pad[0x14]; u32 color; } UnkObj800A6;
 typedef struct TblEnt { s32 a; s32 b; s32 c; } TblEnt;
@@ -9168,7 +9168,7 @@ void fn_8009EB8C(void) {
     }
 }
 
-void fn_8009ED64(u32 arg1) {
+void fn_8009ED64(u32 arg0, u32 arg1) {
     void fn_8009EBF8(void *, s32, s32, f32);
     u32 fn_80143690();
     u32 fn_80145108();
@@ -11638,6 +11638,25 @@ s32 fn_800B7E0C(f32 *a, f32 f1, f32 f2) {
         return 1;
     }
     return 0;
+}
+
+void fn_800BBA1C(u8 *arg0) {
+    extern void fn_800077F8(void *, void *);
+    extern void fn_80017030(void *);
+    extern char lbl_801A8760[];
+    extern char lbl_801AA480[];
+    if (*(void **)(arg0 + 0x100) != NULL) {
+        if (*(void **)(arg0 + 0x104) != NULL) {
+            fn_80017030(lbl_801AA480 + 0xA8);
+            *(void **)(arg0 + 0x104) = NULL;
+        }
+        if (*(void **)(arg0 + 0x108) != NULL) {
+            fn_80017030(lbl_801AA480 + 0xA8);
+            *(void **)(arg0 + 0x108) = NULL;
+        }
+        fn_800077F8(lbl_801A8760, *(void **)(arg0 + 0x100));
+        *(void **)(arg0 + 0x100) = NULL;
+    }
 }
 
 extern void fn_80017030(void *);
