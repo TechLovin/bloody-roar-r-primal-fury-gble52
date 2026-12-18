@@ -115,8 +115,8 @@ void TRKIdle(void) {
     }
 }
 
-extern u32 lbl_8019E5B8[];
-extern u32 lbl_8019E5BC[];
+extern f32 lbl_8019E5B8[];
+extern f32 lbl_8019E5BC[];
 extern f64 lbl_80201738;
 extern f64 lbl_80201740;
 extern f64 lbl_80201748;
@@ -129,14 +129,12 @@ f64 fn_800F06AC(f64 x) {
         g = lbl_80201740 * g * (lbl_80201748 - x * (g * g));
         g = lbl_80201740 * g * (lbl_80201748 - x * (g * g));
         return x * g;
-    }
-    if (lbl_80201738 == x) {
+    } else if (x == lbl_80201738) {
         return lbl_80201738;
+    } else if (x != lbl_80201738) {
+        return *(f32 *)lbl_8019E5B8;
     }
-    if (x != lbl_80201738) {
-        return lbl_8019E5B8[0];
-    }
-    return lbl_8019E5BC[0];
+    return *(f32 *)lbl_8019E5BC;
 }
 
 f32 fn_800F0E7C(f32 x) {
@@ -1389,6 +1387,13 @@ void OSSetArenaLo(s32 arg0) {
     __OSArenaLo_801FEF28 = arg0;
 }
 
+u32 ICFlashInvalidate(void) {
+    u32 v = __mfspr(1008);
+    v |= 0x800;
+    __mtspr(1008, v);
+    return v;
+}
+
 s32 fn_800F8440(void) {
     return *(s32 *)0x800000D4;
 }
@@ -1480,12 +1485,11 @@ void __OSReschedule(void) {
 extern long long OSGetTime(void);
 long long __OSGetSystemTime(void) {
     long enabled;
-    long long time;
+    long long t;
     enabled = OSDisableInterrupts();
-    time = OSGetTime();
-    time += *(long long *)0x800030D8;
+    t = *(long long *)0x800030D8 + OSGetTime();
     OSRestoreInterrupts(enabled);
-    return time;
+    return t;
 }
 
 void __init_user(void) {
