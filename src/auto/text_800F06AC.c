@@ -3,6 +3,12 @@
 
 void __GXFlushTextureState(void);
 
+typedef struct FreeCell {
+    struct FreeCell *prev;
+    struct FreeCell *next;
+    long size;
+} FreeCell;
+
 typedef struct FMutex FMutex;
 typedef struct FThread FThread;
 struct FMutex {
