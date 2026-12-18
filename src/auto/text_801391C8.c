@@ -930,12 +930,11 @@ extern u8 lbl_801FFE84;
 extern u8 lbl_801FFE9B;
 extern u8 lbl_801FFE9C;
 void fn_8013D240(s32 arg0) {
-    extern struct E { s32 mask; void (*fn)(void); } lbl_801A5AB0[];
-    struct E *e;
-    s32 m;
-    for (e = lbl_801A5AB0; (m = e->mask) != 0; e++) {
-        if (arg0 & m) {
-            e->fn();
+    extern struct { s32 mask; void (*fn)(void); } lbl_801A5AB0[];
+    int i = 0;
+    for (; lbl_801A5AB0[i].mask != 0; i++) {
+        if (arg0 & lbl_801A5AB0[i].mask) {
+            lbl_801A5AB0[i].fn();
         }
     }
 }
@@ -5633,6 +5632,28 @@ void fn_80161AA0(u16 arg0) {
             } else {
                 fn_80124ED0(n->id);
             }
+        }
+        n = next;
+    }
+}
+
+void fn_80161B58(void) {
+    Node161 *n = *lbl_801FFFC4;
+    while (n != NULL) {
+        Node161 *next = n->next;
+        if ((u32)(fn_80125064(n->id) + 0x10000) == 0xffff) {
+            Node161 **pp = lbl_801FFFC4;
+            while (*pp != NULL) {
+                if (*pp == n) {
+                    *pp = n->next;
+                    n->next = lbl_801FFFC0;
+                    lbl_801FFFC0 = n;
+                    break;
+                }
+                pp = (Node161 **)*pp;
+            }
+        } else {
+            fn_80124ED0(n->id);
         }
         n = next;
     }
