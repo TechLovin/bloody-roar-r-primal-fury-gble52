@@ -731,6 +731,19 @@ void fn_800BD64C(void) {
     lbl_801FF788 = 0;
 }
 
+void fn_800BD7EC(void) {
+    extern s32 lbl_801FF7C8;
+    extern s32 lbl_801FF7F8;
+    if (lbl_801FF7C8 & 4) {
+        lbl_801FF7F8 = 0x18;
+    } else if (lbl_801FF7C8 & 2) {
+        lbl_801FF7F8 = 0x17;
+    } else {
+        lbl_801FF7F8 = 0x16;
+    }
+    lbl_801FF7C8 = 0;
+}
+
 s32 fn_800BF1FC(s32 arg0) {
     extern s32 lbl_801FED98;
     return lbl_801FED98 & arg0;
