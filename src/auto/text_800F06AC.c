@@ -9,6 +9,10 @@ void usr_put_initialize(void) {
 
 }
 
+s32 fn_800F381C(void) {
+    return 0;
+}
+
 void TRKUARTInterruptHandler(void) {
 
 }
