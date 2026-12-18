@@ -178,6 +178,11 @@ void fn_80116570(void) {
     lbl_801FFC2C = 0;
 }
 
+void fn_80117E34(void *arg0, s32 arg1, s32 arg2) {
+    M2C_FIELD(arg0, s32 *, 0xC) = arg1;
+    M2C_FIELD(arg0, s32 *, 0x10) = arg2;
+}
+
 s32 fn_80118338(void) {
     extern s32 lbl_801FFC60;
     return lbl_801FFC60;
