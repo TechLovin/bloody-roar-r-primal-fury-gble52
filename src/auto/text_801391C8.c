@@ -6668,7 +6668,7 @@ void fn_80165DF4(s32 idx, RefObj *obj) {
         return;
     }
     if (idx != 0) {
-        slot = &lbl_801FCC78[idx];
+        slot = lbl_801FCC78 + idx;
         if (*--slot != obj) {
             if (*slot != NULL) {
                 fn_8014BAC8(obj);
@@ -6682,14 +6682,16 @@ void fn_80165DF4(s32 idx, RefObj *obj) {
             }
         }
     } else {
+        i = 0;
         slot = lbl_801FCC78;
-        for (i = 0; i < 8; i++) {
+        do {
             if (*slot == obj) {
                 fn_8014BAC8(*slot);
                 *slot = NULL;
             }
+            i++;
             slot++;
-        }
+        } while (i < 8);
     }
 }
 
@@ -6735,9 +6737,6 @@ void fn_80165FB4(void) {
     } while (i < 8);
 }
 
-extern RefObj *lbl_801FCC78[8];
-extern char lbl_801A8120[];
-extern char lbl_801A812C[];
 void fn_8016601C(u8 *arg0) {
     u32 flags = *(u32 *)(arg0 + 4);
     if (flags & 0x8000) {
