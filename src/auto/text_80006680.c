@@ -37,7 +37,7 @@ extern char lbl_801FD870;
 extern char lbl_801FD878;
 extern char lbl_801FD880;
 extern u8 lbl_801A8D78[];
-extern u8 lbl_801AA12C[];
+extern s16 lbl_801AA12C[];
 extern s16 lbl_801AA1F8[];
 extern void fn_80102F84(void *);
 extern void fn_80151D14(u8, s32, s32, const char *, ...);
@@ -154,6 +154,25 @@ void fn_8000A224(void) {
     fn_80151C9C();
 }
 
+void fn_8000A244(u8 a, s32 b) {
+    if (*(s16 *)(lbl_801AA12C + a * 2 + 0x48) != 0) {
+        switch (b) {
+        case 0:
+            fn_80151D14(a, 0, 0, &lbl_801FD868);
+            break;
+        case 1:
+            fn_80151D14(a, 1, 0, &lbl_801FD870);
+            break;
+        case 2:
+            fn_80151D14(a, 2, 0, &lbl_801FD878);
+            break;
+        case 3:
+            fn_80151D14(a, 3, 0, &lbl_801FD880);
+            break;
+        }
+    }
+}
+
 void fn_8000A300(void *arg0, s32 arg1, s8 arg2) {
     M2C_FIELD(arg0, s16 *, 0) = 0;
     M2C_FIELD(arg0, s8 *, 2) = 0;
@@ -225,6 +244,42 @@ void fn_8000AB10(s32 unused, s32 a) {
         fn_80008924(&lbl_801FD898);
         break;
     }
+}
+
+void fn_8000AB60(void) {
+    s32 *p = (s32 *)lbl_801A8D78;
+    memset(p, 0, 0x1374);
+    memset((u8 *)p + 0x1374, 0, 0x40);
+    fn_80102F84(p);
+    p[0x1360 / 4] = 0;
+    p[0x1364 / 4] = 1;
+    p[0x1368 / 4] = 1;
+    p[0x136C / 4] = 0;
+    p[0x1370 / 4] = 0;
+    p[0x1374 / 4] = 4;
+    p[0x1378 / 4] = 1;
+    p[0x137C / 4] = 0;
+    p[0x13A8 / 4] = 0;
+    p[0x13AC / 4] = 0;
+}
+
+s16 fn_8000ABE8(s16 a) {
+    s16 *p = lbl_801AA1F8;
+    if (p[2] < 0) {
+        p[0] = 0;
+        return 0;
+    }
+    if (p[3] != 0) {
+        p[3]--;
+        p[0] = p[1];
+        if (p[3] == 0) {
+            p[0] = 0;
+            p[1] = 0;
+        }
+    } else {
+        p[0] = a;
+    }
+    return p[0];
 }
 
 void fn_8000B22C(void) {
