@@ -7804,7 +7804,7 @@ int fn_8008E740(int v) {
 extern void fn_80091570(u8, u8);
 extern void fn_80161BF8(u8, s32);
 int fn_8008E7AC(int v) {
-    int t;
+    u8 t;
     if (v < 0) {
         v = lbl_801AA12C[5];
     }
@@ -10103,15 +10103,13 @@ void fn_800B1ACC(s16 arg0) {
 void fn_800B1AE0(u32 arg0, f32 farg0, f32 farg1) {
     extern LblObj *lbl_801FF76C;
     LblEnt *q;
-    s32 m;
     if (lbl_801FF76C != NULL && arg0 < 4U && !(lbl_801FF76C->flags & 0x800)) {
-        m = ~(1 << arg0);
-        lbl_801FF76C->unk4 &= m;
+        lbl_801FF76C->unk4 &= ~(1 << arg0);
         lbl_801FF76C->e[arg0].v2 = farg0;
         lbl_801FF76C->e[arg0].v0 = farg1;
         q = &lbl_801FF76C->e[arg0];
         q->v1 = (q->v2 - q->v3) / q->v0;
-        lbl_801FF76C->unkA &= m;
+        lbl_801FF76C->unkA &= ~(1 << arg0);
     }
 }
 
@@ -11530,6 +11528,16 @@ s32 fn_800C43D4(s32 a, s32 b, s32 c, s32 d) {
 
 s32 fn_800C52C8(void *arg0, s32 arg1) {
     return M2C_FIELD(arg0, s32 *, 8) + (arg1 * 8);
+}
+
+void fn_800C546C(f32 *out, s32 x, s32 y) {
+    s32 a = (x + 2) >> 2;
+    f32 s = lbl_801FF46C[a & 0x3FFF];
+    s32 b;
+    out[0] = lbl_801FF46C[(a + 0x1000) & 0x3FFF];
+    b = (y + 2) >> 2;
+    out[1] = s * lbl_801FF46C[b & 0x3FFF];
+    out[2] = -s * lbl_801FF46C[(b + 0x1000) & 0x3FFF];
 }
 
 void fn_800C54CC(void *arg0, void *arg1, void *arg2, f32 farg0) {
