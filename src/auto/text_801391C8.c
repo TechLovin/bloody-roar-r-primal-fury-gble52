@@ -9,6 +9,11 @@ extern u8 lbl_801FB2F0[];
 extern u8 lbl_801FB098[];
 extern void fn_80151BBC();
 
+void fn_80140C74(s32);
+void fn_8014C688(void *);
+s32 fn_8014EC20(s32, s32, s32);
+typedef struct Obj58 { void **vt; struct Obj58 *next; u8 pad[0xC]; u32 flags; struct Obj58 *child; } Obj58;
+
 extern u16 lbl_8020005A;
 extern void *lbl_802000D8;
 
@@ -4012,6 +4017,20 @@ void **fn_801563E8(void **arg0) {
     return NULL;
 }
 
+void fn_80156480(void *arg0, s32 arg1_) {
+    s32 *arg1 = (s32 *)arg1_;
+    if (arg0 != NULL) {
+        if (arg1 == NULL) {
+            return;
+        }
+        M2C_FIELD(arg0, s32 *, 0xC) = arg1[0];
+        M2C_FIELD(arg0, s32 *, 0x10) = arg1[1];
+        M2C_FIELD(arg0, s32 *, 0x14) = arg1[2];
+        M2C_FIELD(arg0, u32 *, 8) |= 2;
+        M2C_FIELD(arg0, u32 *, 8) &= ~1;
+    }
+}
+
 extern char lbl_801FF2AC, lbl_801FF2B4;
 typedef struct V3_6744 { s32 a, b, c; } V3_6744;
 extern void fn_8014D598(void *);
@@ -4456,6 +4475,30 @@ void fn_80157E7C(void *arg0) {
     t = *(u8 **)(*(u8 **)((u8 *)arg0 + 8) + 0x58);
     fn_80119A54(0, 0, *(u16 *)(t + 4), *(u16 *)(t + 6));
     fn_80119B58(*(u16 *)(t + 4), *(u16 *)(t + 6), 0x20, 0);
+}
+
+void fn_8015857C(void **head, void *item) {
+    extern char lbl_801A7344[];
+    extern char lbl_801A7350[];
+    void **p;
+    if (head != NULL) {
+        if (item == NULL) {
+            return;
+        }
+        for (p = *head; p != NULL; p = (void **)*p) {
+            if (p[1] == item) {
+                return;
+            }
+        }
+        *head = fn_801579CC(*head, item);
+        if (item != NULL) {
+            u16 *cnt = (u16 *)((char *)item + 4);
+            *cnt = *cnt + 1;
+            if (*cnt == 0xFFFF) {
+                fn_801615F4(lbl_801A7344, 0x5d, lbl_801A7350);
+            }
+        }
+    }
 }
 
 void fn_80158628(void **arg0, void *arg1) {
