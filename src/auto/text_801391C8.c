@@ -947,6 +947,21 @@ s32 fn_80143690(void *arg0) {
     return M2C_FIELD(arg0, s32 *, 0x28);
 }
 
+void fn_80143814(void *arg0, s32 arg1) {
+    extern void fn_80156480(void *, s32);
+    extern M2C_UNK fn_801615F4(M2C_UNK *, M2C_UNK, M2C_UNK *);
+    extern M2C_UNK lbl_801FF0F8;
+    extern M2C_UNK lbl_801FF100;
+    s32 pad[2];
+    if (arg0 == NULL) {
+        fn_801615F4(&lbl_801FF0F8, 0x2ED, &lbl_801FF100);
+    }
+    if (arg0 == NULL) {
+        fn_801615F4(&lbl_801FF0F8, 0x2B1, &lbl_801FF100);
+    }
+    fn_80156480(*(void **)((char *)arg0 + 0x24), arg1);
+}
+
 f32 fn_801441B8(f32 x, f32 y) {
     extern f32 lbl_80201B30;
     extern f32 lbl_80201B50;
