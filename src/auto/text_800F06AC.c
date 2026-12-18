@@ -580,9 +580,9 @@ void OSDumpContext(void *);
 void PPCHalt(void);
 void fn_80102EC0(void) {
     u32 ctx = *(u32 *)0xC0;
-    void *p = (void *)(ctx + 0x80000000);
+    u32 tmp[2];
     OSReport(lbl_801A0C10, ctx);
-    OSDumpContext(p);
+    OSDumpContext((void *)(ctx + 0x80000000));
     PPCHalt();
 }
 
@@ -991,6 +991,7 @@ s32 fn_8010A828(s32 arg0) {
     OSRestoreInterrupts(en);
     return old;
 }
+#pragma scheduling reset
 
 void fn_8010A86C(s32 arg0, u32 arg1, u32 arg2, u32 arg3) {
     volatile u16* r = (volatile u16*)0xCC005000;
