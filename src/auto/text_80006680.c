@@ -180,6 +180,17 @@ void fn_8000A6B0(ObjA3 *o) {
     }
 }
 
+void fn_8000AB10(s32 a) {
+    switch (a) {
+    case 0:
+        fn_80008924(lbl_801FD890);
+        break;
+    case 1:
+        fn_80008924(lbl_801FD898);
+        break;
+    }
+}
+
 void fn_8000B22C(void) {
     M2C_UNK OSResetSystem(M2C_UNK, M2C_UNK, M2C_UNK);
     M2C_UNK fn_80007108();
@@ -448,6 +459,34 @@ void fn_800160D0(void) {
 void fn_8001A3A4(void) {
     M2C_UNK fn_8001A26C();
     fn_8001A26C();
+}
+
+void fn_8001B484(LOwner *arg0) {
+    LNode *n;
+    if (!(arg0->flags & 0x4020)) {
+        for (n = arg0->list; n != 0; n = n->next) {
+            if (n->obj != 0) {
+                n->obj->flags |= 0x04000000;
+            }
+        }
+    }
+}
+
+void fn_8001B4D4(LOwner *arg0) {
+    LNode *n;
+    if (!(arg0->flags & 0x4020)) {
+        for (n = arg0->list; n != 0; n = n->next) {
+            if (n->obj != 0) {
+                n->obj->flags &= ~0x04000000;
+            }
+        }
+    }
+}
+
+void fn_8001B524(char *arg0) {
+    if (arg0 != 0) {
+        fn_80149E88(*(void **)(arg0 + 0x30), fn_8001B484, 0);
+    }
 }
 
 void fn_8001C268(void *arg0, s32 arg1) {
@@ -1779,13 +1818,18 @@ s32 fn_800C4304(s32 a, s32 b, s32 c, s32 d) {
         break;
     default:
     case 1:
-        ret = 0x1A;
         switch (r) {
         case -5:
             ret = 0x46;
             break;
         case -14:
+            ret = 0x1A;
+            break;
         case -128:
+            ret = 0x1A;
+            break;
+        default:
+            ret = 0x1A;
             break;
         }
         break;
@@ -1812,14 +1856,13 @@ s32 fn_800C43D4(s32 a, s32 b, s32 c, s32 d) {
         break;
     default:
     case 1:
+        ret = 0x1F;
         switch (r) {
         case -5:
             ret = 0x46;
             break;
         case -14:
         case -128:
-        default:
-            ret = 0x1F;
             break;
         }
         break;
