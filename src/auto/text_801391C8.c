@@ -490,6 +490,19 @@ void fn_8013F3B8(void *self) {
     (*(void (**)(void *))(*(char **)(lbl_801A5D80 + 0x14) + 0x38))(self);
 }
 
+void fn_8013F41C(void) {
+    void fn_8015A960(void *, void *, void *, void *, int, int);
+    fn_8015A960(lbl_801A5D80, lbl_801A7620, lbl_801A5D80 + 0x148, lbl_801A5D80 + 0x160, 0x54, 0x20);
+    *(void **)(lbl_801A5D80 + 0x30) = fn_8013F31C;
+    *(void **)(lbl_801A5D80 + 0x38) = fn_8013F3B8;
+    *(void **)(lbl_801A5D80 + 0x3C) = fn_8013EFDC;
+    *(void **)(lbl_801A5D80 + 0x50) = fn_8013F120;
+    *(void **)(lbl_801A5D80 + 0x40) = fn_8013E320;
+    *(void **)(lbl_801A5D80 + 0x44) = fn_8013E460;
+    *(void **)(lbl_801A5D80 + 0x48) = fn_8013EF64;
+    *(void **)(lbl_801A5D80 + 0x4C) = fn_8013E0C8;
+}
+
 void *fn_8013F4F8(void) {
     extern char lbl_801F99A0[];
     return lbl_801F99A0;
