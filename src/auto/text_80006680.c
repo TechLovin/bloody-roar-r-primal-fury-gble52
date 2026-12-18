@@ -170,6 +170,19 @@ s32 fn_80013564(void) {
     return 0;
 }
 
+s32 fn_8001356C(void) {
+    s32 var_r31;
+
+    var_r31 = 0;
+loop_1:
+    if (fn_8016317C(0x6000) != 0U) {
+        fn_8016247C();
+        var_r31 += 1;
+        goto loop_1;
+    }
+    return var_r31;
+}
+
 s32 fn_80013AC4(void) {
     return 0;
 }
