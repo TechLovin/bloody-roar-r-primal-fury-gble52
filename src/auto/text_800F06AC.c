@@ -105,6 +105,7 @@ void PPCMthid2(u32);
 s32 ICFlashInvalidate(void);
 typedef struct OSCtx { u32 gpr[32]; u32 cr, lr, ctr, xer; double fpr[32]; u32 fpscr_pad, fpscr; u32 srr0, srr1; u16 mode, state; u32 gqr[8]; } OSCtx;
 
+typedef struct { OSCtx c; u8 pad[0x2c8 - sizeof(OSCtx)]; } FullCtx;
 typedef struct Buf { u8 pad0[8]; s32 cnt; u32 pos; u8 data[0x880]; } Buf;
 typedef struct SIPacketX {
     s32 chan;
@@ -1922,6 +1923,24 @@ s32 fn_800FA93C(s32 arg0) {
     }
     return 1;
 }
+
+extern void __OSUnhandledException(s32);
+void MEMIntrruptHandler(void) {
+    volatile u16 *mem = (volatile u16 *)0xCC004000;
+    u32 addrLo;
+    u32 cause;
+    void (*handler)(s32, ...);
+    addrLo = mem[0x22 / 2] | ((mem[0x24 / 2] & 0x3FF) << 16);
+    cause = mem[0x1E / 2];
+    mem[0x20 / 2] = 0;
+    handler = (void (*)(s32, ...))__OSErrorTable[15];
+    if (handler) {
+        handler(15);
+        return;
+    }
+    __OSUnhandledException(15);
+}
+
 #pragma scheduling reset
 void OSInitThreadQueue();
 void fn_800FAC1C(s32 *arg0) {
@@ -2018,11 +2037,10 @@ s32 fn_800FC5A4(void) {
 }
 
 s32 OSEnableScheduler(void) {
-    s32 old = OSDisableInterrupts();
-    s32 r = Reschedule_801FF9D8;
-    Reschedule_801FF9D8 = r - 1;
-    OSRestoreInterrupts(old);
-    return r;
+    s32 enabled = OSDisableInterrupts();
+    s32 count = Reschedule_801FF9D8--;
+    OSRestoreInterrupts(enabled);
+    return count;
 }
 
 void fn_800FC630(RQThread *thread) {
@@ -2110,6 +2128,44 @@ void fn_800FCC34(s32 arg0) {
     OSRestoreInterrupts(enabled);
 }
 
+void fn_800FD2CC(void *arg) {
+    WThreadQ *q = arg;
+    s32 en = OSDisableInterrupts();
+    WThread *cur = *(WThread **)0x800000E4;
+    WThread *p;
+    WThread *prev;
+    cur->state = 4;
+    cur->queue = q;
+    for (p = q->head; p != 0 && p->priority <= cur->priority; p = p->next) {
+    }
+    if (p == 0) {
+        prev = q->tail;
+        if (prev == 0) {
+            q->head = cur;
+        } else {
+            prev->next = cur;
+        }
+        cur->prev = prev;
+        cur->next = 0;
+        q->tail = cur;
+    } else {
+        cur->next = p;
+        prev = p->prev;
+        p->prev = cur;
+        cur->prev = prev;
+        if (prev == 0) {
+            q->head = cur;
+        } else {
+            prev->next = cur;
+        }
+    }
+    RunQueueHint_801FF9D4 = 1;
+    if (RunQueueHint_801FF9D4 != 0) {
+        SelectThread(0);
+    }
+    OSRestoreInterrupts(en);
+}
+
 int fn_800FD4BC(TQ_800FD4BC *queue) {
     TH_800FD4BC *thread;
     if (queue->head != 0 && queue->head->prev != 0) return 0;
@@ -2137,10 +2193,9 @@ void __init_user(void) {
 }
 
 void __init_cpp(void) {
-    void (**f)(void) = _ctors;
-    while (*f != 0) {
+    void (**f)(void);
+    for (f = _ctors; *f != 0; f++) {
         (*f)();
-        f++;
     }
 }
 
@@ -2229,6 +2284,17 @@ s32 EXIDma(s32 chan, u32 addr, s32 len, s32 type, u32 cb) {
     return 1;
 }
 
+u32 fn_800FE844(s32 chan, s32 a, s32 b, s32 c) {
+    volatile u32 *reg = (volatile u32 *)(0xCC006800 + chan * 0x14);
+    u32 old = *reg;
+    u32 v = old & 0x7F5;
+    if (a != 0) v |= 2;
+    if (b != 0) v |= 8;
+    if (c != 0) v |= 0x800;
+    *reg = v;
+    return old;
+}
+
 extern s32 __EXIProbe(s32);
 extern s32 fn_800FF680(s32, s32, s32 *);
 void fn_800FE160(s32 arg0, u32 *arg1);
@@ -2306,6 +2372,42 @@ s32 fn_800FECBC(s32 chan) {
     return ret;
 }
 
+void EXIIntrruptHandler(s16 irq, void *ctx) {
+    OSCtx sp;
+    s32 chan = (irq - 9) / 3;
+    volatile u32 *reg = (volatile u32 *)0xCC006800 + chan * 5;
+    void (*cb)(s32, void *);
+    *reg = (*reg & 0x7F5) | 2;
+    cb = (void (*)(s32, void *))*(u32 *)(Ecb_801D0840 + chan * 0x40);
+    if (cb != 0) {
+        OSClearContext(&sp);
+        OSSetCurrentContext(&sp);
+        cb(chan, ctx);
+        OSClearContext(&sp);
+        OSSetCurrentContext(ctx);
+    }
+}
+
+void EXTIntrruptHandler(s16 irq, void *ctx) {
+    OSCtx sp;
+    s32 chan = (irq - 11) / 3;
+    u32 *ecb;
+    void (*cb)(s32, void *);
+    __OSMaskInterrupts(0x700000U >> (chan * 3));
+    ((volatile u32 *)0xCC006800)[chan * 5] = 0;
+    ecb = (u32 *)(Ecb_801D0840 + chan * 0x40);
+    cb = (void (*)(s32, void *))ecb[2];
+    ecb[3] &= ~8;
+    if (cb != 0) {
+        OSClearContext(&sp);
+        OSSetCurrentContext(&sp);
+        ecb[2] = 0;
+        cb(chan, ctx);
+        OSClearContext(&sp);
+        OSSetCurrentContext(ctx);
+    }
+}
+
 s32 EXILock(s32 chan, u32 dev, u32 cb) {
     s32 *ecb = (s32 *)(Ecb_801D0840 + chan * 0x40);
     s32 enabled = OSDisableInterrupts();
@@ -2346,8 +2448,8 @@ s32 EXIUnlock(s32 chan) {
     fn_800FE160(chan, (u32 *)ecb);
     if ((s32)ecb[9] > 0) {
         s32 n = ecb[9] - 1;
-        cb = (void (*)(s32, s32))ecb[11];
         ecb[9] = n;
+        cb = (void (*)(s32, s32))ecb[11];
         if (n > 0) {
             fn_800ED0F0((void *)&ecb[10], (void *)&ecb[12], ecb[9] * 8);
         }
@@ -2708,6 +2810,11 @@ s32 __DBIsExceptionMarked(u8 arg0) {
 }
 
 void DBPrintf(const char *fmt, ...) {
+}
+
+void fn_80103B7C(void) {
+    M2C_ERROR(/* unknown instruction: ps_muls0 $f0, $f0, $f1 */);
+    M2C_ERROR(/* unknown instruction: ps_muls0 $f0, $f2, $f1 */);
 }
 
 void fn_80103B98(Vec3_ *a, Vec3_ *b) {
