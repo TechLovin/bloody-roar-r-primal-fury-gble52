@@ -4318,8 +4318,8 @@ s32 fn_8001D0BC(void *arg0) {
 }
 
 void fn_8001D0FC(Chr8001C *o) {
-    s32 v = o->f40->f18;
     s32 w;
+    s32 v = o->f40->f18;
     if ((v & 0xF00) == 0x200) {
         fn_8008F5E8(0x308, v + (o->f4 << 8), 0x7F00, 0);
     } else {
@@ -5485,6 +5485,11 @@ void fn_800393D8(u8 *arg0) {
     *(s32 *)(arg0 + 0x20C) = 0;
 }
 
+void fn_80039448(void *arg0) {
+    fn_800125D4(*(void **)((char *)arg0+ 0x108), (char *)arg0 + 0x1EC);
+    fn_80011F5C(*(void **)((char *)arg0 + 0x108), *(s32 *)((char *)arg0 + 0x20C));
+}
+
 void fn_80039488(void *arg0) {
     f32 v[3];
     fn_80012874(*(void **)((char *)arg0 + 0x108), v);
@@ -6294,14 +6299,6 @@ s32 fn_80069380(void) {
     return 0;
 }
 
-extern u8 lbl_801850B8[];
-extern void fn_8005CD64(s32);
-extern void fn_8005D224(s32);
-extern void fn_800693C0(s32);
-extern void fn_80066B70(void *, s32);
-extern void fn_80060C48(void *, s32);
-extern void fn_8005EAA8(void *, s32, s32, s32, s32);
-extern void fn_8005EF58(void *, s32, s32, s32);
 s32 fn_80069388(void) {
     *(s32 *)(lbl_801A8D78 + 0x5C) = 1;
     fn_8005D224(2);
@@ -7956,59 +7953,36 @@ void fn_800A79E8(u32 arg0) {
 
 void fn_800A7A8C(u32 arg0) {
     extern u8 lbl_801A8D78[];
-    extern SndBuf711 *lbl_801FF710;
-    u8 *q;
-    if (*(u32 *)(lbl_801A8D78 + 0x3C) == 0 && lbl_801FF710 != NULL) {
-        if (lbl_801FF710->cur != NULL) {
-            *lbl_801FF710->cur++ = 0x90;
-            q = lbl_801FF710->cur;
-            q[3] = arg0;
-            q[2] = arg0 >> 8;
-            q[1] = arg0 >> 16;
-            q[0] = arg0 >> 24;
-            q += 4;
-            lbl_801FF710->cur = q;
-            if (*(u32 *)(lbl_801A8D78 + 0x3C) == 0 && lbl_801FF710 != NULL) {
-                q = lbl_801FF710->cur;
-                if (q != NULL) {
-                    *q = 0;
-                }
-            }
+    extern u8 *lbl_801FF710;
+    #define SP (*(u8 **)(lbl_801FF710 + 0x2C))
+    if (*(u32 *)(lbl_801A8D78 + 0x3C) == 0 && lbl_801FF710 != NULL && SP != NULL) {
+        *SP++ = 0x90;
+        SP[3] = arg0; SP[2] = arg0 >> 8; SP[1] = arg0 >> 16; SP[0] = arg0 >> 24;
+        SP += 4;
+        if (*(u32 *)(lbl_801A8D78 + 0x3C) == 0 && lbl_801FF710 != NULL && SP != NULL) {
+            *SP = 0;
         }
     }
+    #undef SP
 }
 
 void fn_800A7CE0(u32 arg0, s16 arg1, s16 arg2) {
     extern u8 lbl_801A8D78[];
-    extern SndBuf711 *lbl_801FF710;
-    u8 *q;
-    u8 *p;
-    if (*(u32 *)(lbl_801A8D78 + 0x3C) == 0 && lbl_801FF710 != NULL) {
-        if (lbl_801FF710->cur != NULL) {
-            *lbl_801FF710->cur++ = 0x94;
-            q = lbl_801FF710->cur;
-            q[3] = arg0;
-            q[2] = arg0 >> 8;
-            q[1] = arg0 >> 16;
-            q[0] = arg0 >> 24;
-            q += 4;
-            lbl_801FF710->cur = q;
-            p = lbl_801FF710->cur;
-            p[1] = arg1;
-            p[0] = (u32)arg1 >> 8;
-            lbl_801FF710->cur = p + 2;
-            p = lbl_801FF710->cur;
-            p[1] = arg2;
-            p[0] = (u32)arg2 >> 8;
-            lbl_801FF710->cur = p + 2;
-            if (*(u32 *)(lbl_801A8D78 + 0x3C) == 0 && lbl_801FF710 != NULL) {
-                q = lbl_801FF710->cur;
-                if (q != NULL) {
-                    *q = 0;
-                }
-            }
+    extern u8 *lbl_801FF710;
+    #define SP (*(u8 **)(lbl_801FF710 + 0x2C))
+    if (*(u32 *)(lbl_801A8D78 + 0x3C) == 0 && lbl_801FF710 != NULL && SP != NULL) {
+        *SP++ = 0x94;
+        SP[3] = arg0; SP[2] = arg0 >> 8; SP[1] = arg0 >> 16; SP[0] = arg0 >> 24;
+        SP += 4;
+        SP[1] = arg1; SP[0] = (u32)arg1 >> 8;
+        SP += 2;
+        SP[1] = arg2; SP[0] = (u32)arg2 >> 8;
+        SP += 2;
+        if (*(u32 *)(lbl_801A8D78 + 0x3C) == 0 && lbl_801FF710 != NULL && SP != NULL) {
+            *SP = 0;
         }
     }
+    #undef SP
 }
 
 void fn_800A7DD0(u32 arg0, u32 arg1) {
