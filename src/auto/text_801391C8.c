@@ -2,6 +2,7 @@
 #include "common.h"
 
 typedef struct { s32 w[4]; } Q4_80144F78;
+typedef struct { s32 w[2]; } Q2_80144F40;
 typedef struct Obj80139708 {
     void **vt;
     struct Obj80139708 *next;
@@ -845,6 +846,15 @@ void fn_80144EEC(void *arg0, f32 farg0) {
 void fn_80144F14(void *arg0, f32 farg0) {
     if (arg0 != NULL) {
         M2C_FIELD(arg0, f32 *, 0x3C) = farg0;
+    }
+}
+
+void fn_80144F40(void *arg0, s32 *arg1) {
+    if (arg0 != NULL) {
+        s32 b = arg1[1];
+        s32 a = arg1[0];
+        *(s32 *)((char *)arg0 + 0x1C) = a;
+        *(s32 *)((char *)arg0 + 0x20) = b;
     }
 }
 
