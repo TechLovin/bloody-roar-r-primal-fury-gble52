@@ -302,6 +302,12 @@ void fn_8011A694(void *arg0, f32 farg0, f32 farg1, f32 farg2) {
     M2C_FIELD(arg0, f32 *, 0x30) = farg2;
 }
 
+void fn_8011A6A4(void *arg0, f32 farg0, f32 farg1, f32 farg2) {
+    M2C_FIELD(arg0, f32 *, 0x34) = (f32) -farg0;
+    M2C_FIELD(arg0, f32 *, 0x38) = (f32) -farg1;
+    M2C_FIELD(arg0, f32 *, 0x3C) = (f32) -farg2;
+}
+
 s32 fn_8011B3A4(void *arg0) {
     return M2C_FIELD(arg0, s32 *, 0x14);
 }
