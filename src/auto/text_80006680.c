@@ -1014,6 +1014,12 @@ void fn_800AA5EC(void *arg0, s32 arg1, s16 arg2, s16 arg3) {
     }
 }
 
+void fn_800AA97C(s32 arg0) {
+    extern char lbl_801A8760[];
+    void fn_800077F8(void *, s32);
+    fn_800077F8(lbl_801A8760, arg0);
+}
+
 void fn_800AABD0(void) {
     extern s32 lbl_801FF704;
     extern s32 lbl_801FF708;
