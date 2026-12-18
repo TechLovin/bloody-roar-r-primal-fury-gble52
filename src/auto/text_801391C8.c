@@ -4707,6 +4707,7 @@ void fn_801738C0(u8 *base, s32 idx, u8 *dst) {
     fn_80173784(base, dst, w, buf, h);
 }
 
+void fn_80173784(void *a, u8 *dst, s32 stride, void *st, s32 w);
 void fn_8017399C(u8 *s, u8 *d, s32 a, s32 b, s32 c) {
     s32 i;
     for (i = 0; i < 3; i++) {
@@ -4715,8 +4716,7 @@ void fn_8017399C(u8 *s, u8 *d, s32 a, s32 b, s32 c) {
         *(s32 *)(d + 0x10) = a;
         *(s32 *)(d + 0x1C) = b;
         *(s32 *)(d + 0x20) = c;
-        *(s32 *)(d + 8) = *(s32 *)(s + 4);
-        *(s32 *)(d + 0xC) = *(s32 *)(s + 4);
+        *(s32 *)(d + 0xC) = *(s32 *)(d + 8) = *(s32 *)(s + 4);
         *(u16 *)(d + 0x24) = 8 >> s[0x30];
         *(s32 *)(d + 0x28) = (8 >> s[0x31]) * *(u16 *)(s + 0x28);
         *(s32 *)(d + 0x2C) = s[0x32];
