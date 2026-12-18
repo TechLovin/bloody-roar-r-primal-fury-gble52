@@ -7104,6 +7104,31 @@ s32 fn_80049834(void *arg0, s32 arg1) {
     return 0;
 }
 
+s32 fn_8004A178(s32 *arg0, u32 arg1) {
+    if (arg1 != 0) {
+        if (arg1 & 1) {
+            arg0[0] = 0xF0;
+            return 1;
+        }
+        return 0;
+    }
+    switch (arg0[0]) {
+    case 0:
+        arg0[0]++;
+    case 1:
+        if (lbl_801AA1F8[0] == 0) {
+            fn_8004A41C(arg0[2], arg0[1]);
+        }
+        break;
+    case 0xF0:
+        arg0[0] = 0xF1;
+    case 0xF1:
+        fn_800085D0(arg0);
+        break;
+    }
+    return 0;
+}
+
 void fn_8004A230(u8 *p) {
     extern f32 lbl_80200998;
     f32 z = lbl_80200998;
