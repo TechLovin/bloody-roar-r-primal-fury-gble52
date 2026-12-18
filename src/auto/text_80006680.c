@@ -1,6 +1,11 @@
 /* Functions from 0x80006680 to 0x800EBFE8, found by decomp-toolkit. */
 #include "common.h"
 
+void fn_800066A8(void) {
+    M2C_UNK fn_8000B22C();
+    fn_8000B22C();
+}
+
 void fn_80007624(void) {
 
 }
