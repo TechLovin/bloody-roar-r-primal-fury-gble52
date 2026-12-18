@@ -276,6 +276,11 @@ void fn_80118E30(void) {
     *(s8 *)0xCC008000 = 0x48;
 }
 
+void fn_801192CC(s32 arg0) {
+    extern void *__peReg;
+    M2C_FIELD(__peReg, u16 *, 2) = (u16) ((M2C_FIELD(__peReg, u16 *, 2) & 0xFFFFFFEF) | ((arg0 * 0x10) & 0xFF0));
+}
+
 void fn_8011A694(void *arg0, f32 farg0, f32 farg1, f32 farg2) {
     M2C_FIELD(arg0, f32 *, 0x28) = farg0;
     M2C_FIELD(arg0, f32 *, 0x2C) = farg1;
