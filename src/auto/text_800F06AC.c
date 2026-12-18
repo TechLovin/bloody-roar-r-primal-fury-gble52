@@ -6305,16 +6305,19 @@ s32 fn_8010D228(s32 arg0) {
 
 s32 fn_8010D4B4(s32 arg0, s32 *arg1) {
     s32 *c;
+    s32 *q;
     s32 en;
-    if (fn_8010D10C(arg0, (void **)&c) < 0) {
-        return -1;
+    s32 r = fn_8010D10C(arg0, (void **)&c);
+    if (r < 0) {
+        return r;
     }
     *arg1 = c[3];
+    q = c;
     en = OSDisableInterrupts();
-    if (*c != 0) {
-        c[1] = 0;
-    } else if (c[1] == -1) {
-        c[1] = 0;
+    if (*q != 0) {
+        q[1] = 0;
+    } else if (q[1] == -1) {
+        q[1] = 0;
     }
     OSRestoreInterrupts(en);
     return 0;
@@ -6329,21 +6332,23 @@ s32 fn_8010D538(s32 arg0) {
 }
 
 s32 fn_8010D838(void) {
-    extern void fn_800EEEB0(s32);
+    extern void fn_800EEEB0();
     extern s32 fn_800EEEB8(void);
     extern u32 OSGetTick(void);
     u32 sh = 1;
     u32 n = 0;
     s32 r;
+    u32 t;
     OSGetTick();
-    fn_800EEEB0(0);
+    fn_800EEEB0();
     r = (fn_800EEEB8() & 0x1F) + 1;
     while (r < 4 && n < 10) {
-        fn_800EEEB0(OSGetTick() << sh);
+        t = OSGetTick() << sh;
         sh++;
         if (sh > 0x10) {
             sh = 1;
         }
+        fn_800EEEB0(t);
         r = (fn_800EEEB8() & 0x1F) + 1;
         n++;
     }
@@ -6356,31 +6361,42 @@ s32 fn_8010D838(void) {
 void fn_8010E408(u32 arg0) {
     char *c = lbl_801D0ED8;
     s32 v;
-    if ((char *)arg0 != c + 0x30) {
+    if (c + 0x30 == (char *)arg0) {
+    } else if (c + 0x140 == (char *)arg0) {
+        c = c + 0x110;
+    } else {
         c = c + 0x110;
     }
     v = *(s32 *)(c + 0x80);
     fn_8010B7E8(0xFF000000);
-    while (fn_8010B7B0() != 0) {
+    while ((u32)fn_8010B7B0() != 0) {
     }
     fn_8010B7E8(v);
-    while (fn_8010B7B0() != 0) {
+    while ((u32)fn_8010B7B0() != 0) {
     }
 }
 
 void fn_8010E79C(s32 arg0, s32 arg1) {
     DvdSlot *p = (DvdSlot *)lbl_801D0ED8 + arg0;
     void (*cb)(s32, s32);
-    s32 cnt;
-    if (arg1 < 0 || (p->unkB8 += 0x200, p->unkB0 += 0x200, p->unkB4 += 0x200, cnt = p->unkAC - 1, p->unkAC = cnt, cnt <= 0) || (arg1 = fn_8010CD08(arg0, fn_8010E79C)) < 0) {
-        if (p->unkD0 == 0) {
-            fn_8010D1C4((s32 *)p, arg1);
+    if (arg1 >= 0) {
+        p->unkB8 += 0x200;
+        p->unkB0 += 0x200;
+        p->unkB4 += 0x200;
+        if (--p->unkAC > 0) {
+            arg1 = fn_8010CD08(arg0, fn_8010E79C);
+            if (arg1 >= 0) {
+                return;
+            }
         }
-        cb = p->unkD4;
-        if (cb != NULL) {
-            p->unkD4 = NULL;
-            cb(arg0, arg1);
-        }
+    }
+    if (p->unkD0 == 0) {
+        fn_8010D1C4((s32 *)p, arg1);
+    }
+    cb = p->unkD4;
+    if (cb != NULL) {
+        p->unkD4 = NULL;
+        cb(arg0, arg1);
     }
 }
 
@@ -6407,16 +6423,24 @@ void fn_8010E8DC(s32 arg0, s32 arg1);
 void fn_8010E8DC(s32 arg0, s32 arg1) {
     DvdSlot *p = (DvdSlot *)lbl_801D0ED8 + arg0;
     void (*cb)(s32, s32);
-    s32 cnt;
-    if (arg1 < 0 || (p->unkB8 += 0x80, p->unkB0 += 0x80, p->unkB4 += 0x80, cnt = p->unkAC - 1, p->unkAC = cnt, cnt <= 0) || (arg1 = fn_8010CE3C(arg0, fn_8010E8DC)) < 0) {
-        if (p->unkD0 == 0) {
-            fn_8010D1C4((s32 *)p, arg1);
+    if (arg1 >= 0) {
+        p->unkB8 += 0x80;
+        p->unkB0 += 0x80;
+        p->unkB4 += 0x80;
+        if (--p->unkAC > 0) {
+            arg1 = fn_8010CE3C(arg0, fn_8010E8DC);
+            if (arg1 >= 0) {
+                return;
+            }
         }
-        cb = p->unkD4;
-        if (cb != NULL) {
-            p->unkD4 = NULL;
-            cb(arg0, arg1);
-        }
+    }
+    if (p->unkD0 == 0) {
+        fn_8010D1C4((s32 *)p, arg1);
+    }
+    cb = p->unkD4;
+    if (cb != NULL) {
+        p->unkD4 = NULL;
+        cb(arg0, arg1);
     }
 }
 
@@ -6447,6 +6471,31 @@ void fn_8010EA24(s32 arg0, s32 arg1) {
         *(void **)(c + 0xD8) = 0;
         cb(arg0, arg1);
     }
+}
+
+void fn_8010EAF8(s32 arg0, s32 arg1) {
+    char *p = lbl_801D0ED8 + arg0 * 0x110;
+    void (*cb)(s32, s32);
+    if (arg1 < 0 || (arg1 = fn_8010E9B8(arg0, *(s32 *)(p + 0xC) * ((u32)(*(char **)(p + 0x88) - *(char **)(p + 0x80)) >> 13), 0x2000, *(s32 *)(p + 0x88), fn_8010EA24)) < 0) {
+        if (*(u32 *)(p + 0xD0) == 0) {
+            fn_8010D1C4((s32 *)p, arg1);
+        }
+        cb = *(void (**)(s32, s32))(p + 0xD8);
+        if (cb != 0) {
+            *(s32 *)(p + 0xD8) = 0;
+            cb(arg0, arg1);
+        }
+    }
+}
+
+void fn_8010ED74(s32 arg0, char *arg1, s32 arg2) {
+    char *p;
+    *(u16 *)(arg1 + 4) += 1;
+    p = lbl_801D0ED8 + arg0 * 0x110;
+    fn_8010F084(arg1 + 4, 0x1FFC, arg1, arg1 + 2);
+    fn_800F7D94(arg1, 0x2000);
+    *(s32 *)(p + 0xD8) = arg2;
+    fn_8010CF58(arg0, *(s32 *)(p + 0xC) * ((u32)(arg1 - *(char **)(p + 0x80)) >> 13), fn_8010EAF8);
 }
 
 s32 fn_8010EE20(void *arg0) {
