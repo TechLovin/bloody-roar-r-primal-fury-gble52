@@ -7792,7 +7792,8 @@ void fn_8008E5B0(void) {
     lbl_801FF638 = 0;
 }
 
-int fn_8008E740(int v) {
+int fn_8008E740(int a) {
+    s16 v = a;
     u8 t;
     if (v < 0) {
         v = lbl_801AA12C[6];
@@ -10116,16 +10117,14 @@ void fn_800B1AE0(u32 arg0, f32 farg0, f32 farg1) {
 void fn_800B1B6C(u32 arg0, f32 farg0, f32 farg1, f32 farg2) {
     extern LblObj *lbl_801FF76C;
     LblEnt *q;
-    s32 m;
     if (lbl_801FF76C != NULL && arg0 < 4U && !(lbl_801FF76C->flags & 0x800)) {
-        m = ~(1 << arg0);
-        lbl_801FF76C->unk4 &= m;
+        lbl_801FF76C->unk4 &= ~(1 << arg0);
         lbl_801FF76C->e[arg0].v3 = farg0;
         lbl_801FF76C->e[arg0].v2 = farg1;
         lbl_801FF76C->e[arg0].v0 = farg2;
         q = &lbl_801FF76C->e[arg0];
         q->v1 = (q->v2 - q->v3) / q->v0;
-        lbl_801FF76C->unkA &= m;
+        lbl_801FF76C->unkA &= ~(1 << arg0);
     }
 }
 
@@ -12222,6 +12221,14 @@ s32 *fn_800D8C58(s32 a, u8 *arg1, s32 *arg2) {
         fn_80008544(0x10, 0x800, 1);
     }
     return arg2 + 2;
+}
+
+void fn_800DD494(char *arg0) {
+    extern char lbl_801A8760[];
+    extern void fn_800077F8(void *, s32);
+    extern void fn_800085D0(void *);
+    fn_800077F8(lbl_801A8760, *(s32 *)(arg0 + 0x44));
+    fn_800085D0(arg0);
 }
 
 void fn_800E2A00(void *arg0) {
