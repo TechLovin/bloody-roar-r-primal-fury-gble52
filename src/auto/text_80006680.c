@@ -3565,6 +3565,20 @@ f32 fn_80016924(AnimObj *obj, s32 idx) {
     return lbl_802002A0;
 }
 
+void fn_80016B90(u32 *p) {
+    u32 flags;
+    u32 i;
+    fn_80008924(lbl_801FD9D4);
+    flags = *p;
+    for (i = 0; i < 32; i++) {
+        if (flags & 1) {
+            fn_80008924(lbl_801FD9DC, lbl_8017C3EC[i]);
+        }
+        flags >>= 1;
+    }
+    fn_80008924(lbl_801FD92C);
+}
+
 void fn_80017154(F7Set *a, F7Src *b) {
     s32 i;
     for (i = 0; i < a->count; i++) {
@@ -5489,7 +5503,7 @@ s32 fn_80053D18(void) {
     return 0;
 }
 
-extern void fn_800249A8(s32);
+extern s32 fn_800249A8(s32);
 extern s32 fn_8000CAD4(s32);
 extern s32 fn_8000E06C(void *, s32);
 extern void fn_8000E338(s32);
@@ -7437,14 +7451,13 @@ void fn_800A8278(s16 arg0, s16 arg1) {
             *lbl_801FF710->cur++ = 0x9A;
             q = lbl_801FF710->cur;
             q[1] = arg0;
-            q[0] = arg0 >> 8;
+            q[0] = (u32)arg0 >> 8;
             q += 2;
             lbl_801FF710->cur = q;
             q = lbl_801FF710->cur;
             q[1] = arg1;
-            q[0] = arg1 >> 8;
-            q += 2;
-            lbl_801FF710->cur = q;
+            q[0] = (u32)arg1 >> 8;
+            lbl_801FF710->cur = q + 2;
             lbl_801FF710->cur = lbl_801FF710->cur + 0x14;
             if (*(u32 *)(lbl_801A8D78 + 0x3C) == 0 && lbl_801FF710 != NULL) {
                 q = lbl_801FF710->cur;
