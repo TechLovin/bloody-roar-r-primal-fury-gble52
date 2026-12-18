@@ -1315,6 +1315,12 @@ void fn_80145DA4(void *arg0) {
     *(f32 *)(p + 0x20) = *(f32 *)(p + 0x24);
 }
 
+void fn_80146638(void *arg0, s32 arg1, s32 arg2, f32 farg0) {
+    for (; arg0 != NULL; arg0 = *(void **)arg0) {
+        fn_80145F9C(arg0, arg1, arg2, farg0);
+    }
+}
+
 extern char lbl_801F99F8[];
 void fn_80154378(void *, s32);
 void fn_80146810(s32 arg0) {
@@ -1928,7 +1934,7 @@ void fn_80157744(void) {
     extern char lbl_801A7120[];
     extern long long lbl_801FFFA0;
     long long t = OSGetTime();
-    *(float *)(lbl_801A7120 + 4) = fn_800EC580(t - lbl_801FFFA0) / (float)(*(unsigned int *)0x800000F8 / 240);
+    *(float *)(lbl_801A7120 + 4) = fn_800EC580(t - lbl_801FFFA0) / (float)((*(unsigned int *)0x800000F8 / 4) / 60);
 }
 
 void fn_801577BC(void) {
