@@ -2263,6 +2263,19 @@ void fn_800BD7EC(void) {
     lbl_801FF7C8 = 0;
 }
 
+void fn_800BD82C(void) {
+    extern s32 lbl_801FF7C8[2];
+    extern s32 lbl_801FF7F8[2];
+    if (lbl_801FF7C8[1] & 4) {
+        lbl_801FF7F8[1] = 0x18;
+    } else if (lbl_801FF7C8[1] & 2) {
+        lbl_801FF7F8[1] = 0x17;
+    } else {
+        lbl_801FF7F8[1] = 0x16;
+    }
+    lbl_801FF7C8[1] = 0;
+}
+
 s32 fn_800BDB00(s32 arg0) {
     extern u32 lbl_801FF7C8[2];
     if (lbl_801FF7C8[arg0] & 2) {
