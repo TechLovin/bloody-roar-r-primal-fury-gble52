@@ -27294,6 +27294,7 @@ s32 fn_8006BEBC(void *arg0, s32 arg1) {
     return 0;
 }
 
+#pragma dont_inline on
 void *fn_8006C658(s32 arg0, s32 arg1, s32 arg2, s32 arg3) {
     Obj6D *p = (Obj6D *)fn_80007F88(arg2, fn_8006D0BC, 0x2C);
     if (p == NULL) {
@@ -47820,25 +47821,22 @@ void fn_800DD07C(char *arg0, char *arg1, f32 farg0, f32 farg1) {
     f32 p[3];
     f32 up[3];
     f32 m[12];
-    u32 colB;
-    u32 colA;
-    u32 both;
-    f32 len;
+    Col800DD07C colB;
+    Col800DD07C colA;
+    Col800DD07C both;
     f32 step;
     f32 ang;
     s32 n;
     s32 prev;
     s32 i;
     s32 idx;
-    u8 *ca;
-    u8 *cb;
     char *a;
     char *b;
     if (!(*(u32 *)arg1 & 0x20000)) {
-        colA = *(u32 *)(arg1 + 0x4C);
-        colB = *(u32 *)(arg1 + 0x50);
+        colA = *(Col800DD07C *)(arg1 + 0x4C);
+        colB = *(Col800DD07C *)(arg1 + 0x50);
     } else {
-        both = *(u32 *)(arg1 + 0x4C);
+        both = *(Col800DD07C *)(arg1 + 0x4C);
         colA = both;
         colB = both;
     }
@@ -47852,13 +47850,7 @@ void fn_800DD07C(char *arg0, char *arg1, f32 farg0, f32 farg1) {
         v[0] = *(f32 *)a - *(f32 *)b;
         v[1] = *(f32 *)(a + 4) - *(f32 *)(b + 4);
         v[2] = *(f32 *)(a + 8) - *(f32 *)(b + 8);
-        len = fn_80103BF4(v);
-        if (lbl_8020147C != len) {
-            len = lbl_80201478 / len;
-            up[0] = v[0] * len;
-            up[1] = v[1] * len;
-            up[2] = v[2] * len;
-        }
+        fn_800DD07C_norm(v, up);
     }
     n = (*(s16 *)(arg1 + 0x5A) + 2) * 2;
     if (*(s16 *)(arg1 + 0x58) != 0) {
@@ -47874,23 +47866,11 @@ void fn_800DD07C(char *arg0, char *arg1, f32 farg0, f32 farg1) {
     v[0] = p[0] - *(f32 *)b;
     v[1] = p[1] - *(f32 *)(b + 4);
     v[2] = p[2] - *(f32 *)(b + 8);
-    len = fn_80103BF4(v);
-    if (lbl_8020147C != len) {
-        len = lbl_80201478 / len;
-        out[0] = v[0] * len;
-        out[1] = v[1] * len;
-        out[2] = v[2] * len;
-    }
+    fn_800DD07C_norm(v, out);
     v[0] = out[1] * up[2] - out[2] * up[1];
     v[1] = out[2] * up[0] - out[0] * up[2];
     v[2] = out[0] * up[1] - out[1] * up[0];
-    len = fn_80103BF4(v);
-    if (lbl_8020147C != len) {
-        len = lbl_80201478 / len;
-        v[0] = v[0] * len;
-        v[1] = v[1] * len;
-        v[2] = v[2] * len;
-    }
+    fn_800DD07C_norm(v, v);
     m[0] = out[0];
     m[4] = out[1];
     m[8] = out[2];
@@ -47903,14 +47883,12 @@ void fn_800DD07C(char *arg0, char *arg1, f32 farg0, f32 farg1) {
     ang = lbl_802014A4;
     step = lbl_802014A0 / (f32)n;
     fn_80119668(0xA0, 0, n + 2);
-    ca = (u8 *)&colA;
-    cb = (u8 *)&colB;
     *(volatile f32 *)0xCC008000 = p[0];
     *(volatile f32 *)0xCC008000 = p[1];
     *(volatile f32 *)0xCC008000 = p[2];
-    *(volatile u8 *)0xCC008000 = ca[0];
-    *(volatile u8 *)0xCC008000 = ca[1];
-    *(volatile u8 *)0xCC008000 = ca[2];
+    *(volatile u8 *)0xCC008000 = colA.r;
+    *(volatile u8 *)0xCC008000 = colA.g;
+    *(volatile u8 *)0xCC008000 = colA.b;
     *(volatile u8 *)0xCC008000 = (s32)farg0;
     for (i = 0; i <= n; i++) {
         idx = ((s32)(lbl_802014A8 * ang) + 2) >> 2;
@@ -47925,9 +47903,9 @@ void fn_800DD07C(char *arg0, char *arg1, f32 farg0, f32 farg1) {
         *(volatile f32 *)0xCC008000 = v[0];
         *(volatile f32 *)0xCC008000 = v[1];
         *(volatile f32 *)0xCC008000 = v[2];
-        *(volatile u8 *)0xCC008000 = cb[0];
-        *(volatile u8 *)0xCC008000 = cb[1];
-        *(volatile u8 *)0xCC008000 = cb[2];
+        *(volatile u8 *)0xCC008000 = colB.r;
+        *(volatile u8 *)0xCC008000 = colB.g;
+        *(volatile u8 *)0xCC008000 = colB.b;
         *(volatile u8 *)0xCC008000 = (s32)farg1;
     }
 }
