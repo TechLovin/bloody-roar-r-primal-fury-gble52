@@ -963,26 +963,22 @@ int TRKGetNextEvent(unsigned char *ev) {
 }
 
 s32 fn_800F1378(void *arg) {
-    void *a = arg;
-    s32 *q = lbl_801CDDF8;
-    s32 r = 0;
-    s32 *cnt = &q[1];
-    u8 *e;
-    fn_800F3824(q);
-    if (q[1] == 2) {
-        r = 0x100;
+    s32 ret = 0;
+    fn_800F3824(lbl_801CDDF8);
+    if (lbl_801CDDF8[1] == 2) {
+        ret = 0x100;
     } else {
-        e = (u8 *)q + ((q[2] + q[1]) % 2) * 0xC;
-        fn_800F1294(e + 0xC, a);
-        *(s32 *)(e + 0x10) = q[9];
-        q[9]++;
-        if ((u32)q[9] < 0x100) {
-            q[9] = 0x100;
+        s32 *ev = &lbl_801CDDF8[3 + ((lbl_801CDDF8[2] + lbl_801CDDF8[1]) % 2) * 3];
+        fn_800F1294(ev, arg);
+        ev[1] = lbl_801CDDF8[9];
+        lbl_801CDDF8[9]++;
+        if ((u32)lbl_801CDDF8[9] < 0x100) {
+            lbl_801CDDF8[9] = 0x100;
         }
-        *cnt = *cnt + 1;
+        lbl_801CDDF8[1]++;
     }
     fn_800F382C(lbl_801CDDF8);
-    return r;
+    return ret;
 }
 
 #pragma peephole reset
@@ -4950,22 +4946,14 @@ s32 fn_800F9B44(s32 arg0) {
     extern void fn_800F9794(u8 *, u8 *);
     u32 a;
     u8 *p;
-    if (lbl_801FEF38 <= 1) {
-    } else {
-        s32 t = *(s32 *)0x800000CC;
-        if (t == 0) {
-            if (*(u16 *)0xCC00206E & 2) {
-                lbl_801FEF38 = 1;
-            } else {
-                lbl_801FEF38 = 0;
-            }
-        } else if (t < 0) {
-            lbl_801FEF38 = 0;
+    if (lbl_801FEF38 > 1) {
+        if (*(s32 *)0x800000CC == 0) {
+            lbl_801FEF38 = (*(u16 *)0xCC00206E & 2) ? 1 : 0;
         } else {
             lbl_801FEF38 = 0;
         }
     }
-    if ((u16)lbl_801FEF38 == 1) {
+    if (lbl_801FEF38 == 1) {
         a = arg0 + 0xD3F00;
     } else {
         a = arg0 + 0x1D120;
@@ -6502,13 +6490,15 @@ void fn_800FCC34(s32 arg0) {
     extern s32 RunQueueHint_801FF9D4;
     char *cur;
     s32 enabled;
+    char *prev;
+    char *next;
 
     enabled = OSDisableInterrupts();
     cur = *(char **)0x800000E4;
     OSClearContext((OSCtx *)cur);
     if (*(u16 *)(cur + 0x2CA) & 1) {
-        char *prev = *(char **)(cur + 0x2FC);
-        char *next = *(char **)(cur + 0x300);
+        prev = *(char **)(cur + 0x2FC);
+        next = *(char **)(cur + 0x300);
         if (prev == 0) {
             *(char **)0x800000E0 = next;
         } else {
@@ -21702,9 +21692,38 @@ void fn_8011E9B0(void) {
 }
 
 void fn_8011E9C0(LH *h) {
-    fn_8011E9C0_sub(&h->head[0]);
-    fn_8011E9C0_sub(&h->head[1]);
-    fn_8011E9C0_sub(&h->head[2]);
+    LN *p;
+    LN *q;
+    p = h->head[0];
+    if (p != 0) {
+        while ((q = p->next) != 0) p = q;
+        if (lbl_801FFCA4 != 0) {
+            p->next = lbl_801FFCA4;
+            lbl_801FFCA4->prev = p;
+        }
+        lbl_801FFCA4 = h->head[0];
+        h->head[0] = 0;
+    }
+    p = h->head[1];
+    if (p != 0) {
+        while ((q = p->next) != 0) p = q;
+        if (lbl_801FFCA4 != 0) {
+            p->next = lbl_801FFCA4;
+            lbl_801FFCA4->prev = p;
+        }
+        lbl_801FFCA4 = h->head[1];
+        h->head[1] = 0;
+    }
+    p = h->head[2];
+    if (p != 0) {
+        while ((q = p->next) != 0) p = q;
+        if (lbl_801FFCA4 != 0) {
+            p->next = lbl_801FFCA4;
+            lbl_801FFCA4->prev = p;
+        }
+        lbl_801FFCA4 = h->head[2];
+        h->head[2] = 0;
+    }
 }
 
 LN *fn_8011EA9C(s32 arg0, u8 arg1) {
@@ -21753,3 +21772,5 @@ typedef struct ThreadQ2 {
     s32 c;
     s32 d;
 } ThreadQ2;
+typedef struct { u16 line; u8 count; u8 pad; } SIXYEntry;
+extern SIXYEntry XYNTSC_801A08B0[];
