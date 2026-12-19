@@ -591,6 +591,25 @@ static inline s32 chk801145CC(s32 n) {
     return 0;
 }
 typedef struct Node { struct Node *next; int unk4; int unk8; } Node;
+typedef struct VIFbInfo {
+    u8 pad0[0xA];
+    u16 unkA;
+    u8 padC[2];
+    u16 unkE;
+    u8 pad10[6];
+    u16 unk16;
+    u8 pad18[8];
+    s32 unk20;
+    u8 pad24[8];
+    u8 unk2C;
+    u8 pad2D[3];
+    s32 unk30;
+    u8 pad34[8];
+    u8 unk3C;
+    u8 pad3D[7];
+    s32 unk44;
+    s32 unk48;
+} VIFbInfo;
 typedef struct DvdCtx { u8 pad0[0x30]; s32 unk30; u32 unk34; void (*unk38)(void); } DvdCtx;
 typedef struct DvdCtx2 { u8 pad0[0xC]; s32 unkC; u8 pad10[0x10]; s32 unk20; u8 pad24[0xC]; s32 unk30; u32 unk34; } DvdCtx2;
 typedef struct DvdEnt { u32 flags; s32 unk4; s32 unk8; } DvdEnt;
@@ -3941,9 +3960,9 @@ void OSClearContext(OSCtx *ctx) {
 
 void OSDumpContext(void *ctx) {
     extern u32 fn_800EC0A0(f64);
+    DumpCtx *context = (DumpCtx *)ctx;
     u32 i;
     u32 *p;
-    DumpCtx *context = (DumpCtx *)ctx;
     OSReport("------------------------- Context 0x%08x -------------------------\n", context);
     for (i = 0; i < 16; i++) {
         OSReport("r%-2d  = 0x%08x (%14d)  r%-2d  = 0x%08x (%14d)\n", i, context->gpr[i], context->gpr[i], i + 16, context->gpr[i + 16], context->gpr[i + 16]);
@@ -3956,8 +3975,8 @@ void OSDumpContext(void *ctx) {
     }
     if ((u32)(context->state & 1) != 0) {
         DumpCtx fpuContext;
-        s32 enabled;
         DumpCtx *currentContext;
+        s32 enabled;
         enabled = OSDisableInterrupts();
         currentContext = *(DumpCtx **)0x800000D4;
         fpuContext.mode = 0;
@@ -7010,6 +7029,64 @@ s32 SITransfer(s32 chan, u32 output, u32 outputBytes, u32 input, u32 inputBytes,
     return 1;
 }
 
+void GetTypeCallback(s32 chan, u32 type) {
+    u32 *ty = &Type_801A07F4[chan];
+    u8 *base = (u8 *)&Packet_801D0900;
+    u32 sr, bit, poll, id;
+    s32 i;
+    void (**cb)(s32, u32);
+
+    *ty &= ~0x80;
+    *ty |= type;
+    *(s64 *)(base + 0x120 + chan * 8) = __OSGetSystemTime();
+    bit = 0x80000000 >> chan;
+    poll = lbl_801FF9F8;
+    sr = *ty;
+    lbl_801FF9F8 = poll & ~bit;
+    if ((type & 0xF) || (sr & 0x18000000) != 0x08000000 || !(sr & 0x80000000) || (sr & 0x04000000)) {
+        goto done0;
+    }
+    id = (u32)fn_800FC2B8(chan) << 8;
+    id &= 0xFFFF00;
+    if ((poll & bit) && (id & 0x100000)) {
+        *(u32 *)(base + 0x1F0 + chan * 4) = (id & 0xCFFF00) | 0x4E100000;
+        *ty = 0x80;
+        SITransfer(chan, (u32)(base + 0x1F0 + chan * 4), 3, (u32)ty, 3, (u32)GetTypeCallback, 0);
+        return;
+    }
+    if (sr & 0x100000) {
+        if ((id & 0xCFFF00) != (sr & 0xCFFF00)) {
+            if (!(id & 0x100000)) {
+                id = (sr & 0xCFFF00) | 0x100000;
+                fn_800FC33C(chan, id >> 8);
+            }
+            *(u32 *)(base + 0x1F0 + chan * 4) = id | 0x4E000000;
+            *ty = 0x80;
+            SITransfer(chan, (u32)(base + 0x1F0 + chan * 4), 3, (u32)ty, 3, (u32)GetTypeCallback, 0);
+            return;
+        }
+    } else if (sr & 0x40000000) {
+        sr = (sr & 0xCFFF00) | 0x100000;
+        fn_800FC33C(chan, sr >> 8);
+        *(u32 *)(base + 0x1F0 + chan * 4) = sr | 0x4E000000;
+        *ty = 0x80;
+        SITransfer(chan, (u32)(base + 0x1F0 + chan * 4), 3, (u32)ty, 3, (u32)GetTypeCallback, 0);
+        return;
+    } else {
+done0:
+        fn_800FC33C(chan, 0);
+    }
+    sr = *ty;
+    cb = (void (**)(s32, u32))(base + chan * 16 + 0x160);
+    for (i = 0; i < 4; i++, cb++) {
+        void (*f)(s32, u32) = *cb;
+        if (f) {
+            *cb = 0;
+            f(chan, sr);
+        }
+    }
+}
+
 extern s64 TypeTime_801D0A20[];
 extern u32 lbl_801FF9F8;
 extern void GetTypeCallback();
@@ -9246,24 +9323,21 @@ void fn_80106A18(s32 *blk) {
     lbl_801FFB0C = fn_80106A18;
     switch (blk[2]) {
     case 5:
-        ((volatile u32 *)0xCC006000)[1] = ((volatile u32 *)0xCC006000)[1];
+        DI_ACK();
         blk[7] = 0x20;
         fn_80104610(blk[6], (s32)fn_80106CD8);
         break;
     case 1:
     case 4: {
         u32 rem;
-        ((volatile u32 *)0xCC006000)[1] = ((volatile u32 *)0xCC006000)[1];
+        DI_ACK();
         rem = blk[5] - blk[8];
-        if (rem > 0x80000) {
-            rem = 0x80000;
-        }
-        blk[7] = rem;
+        blk[7] = (rem <= 0x80000) ? rem : 0x80000;
         fn_801042B8(blk[6] + blk[8], blk[7], blk[4] + blk[8], fn_80106CD8);
         break;
     }
     case 2:
-        ((volatile u32 *)0xCC006000)[1] = ((volatile u32 *)0xCC006000)[1];
+        DI_ACK();
         fn_80104550(blk[4], (s32)fn_80106CD8);
         break;
     case 3:
@@ -9273,7 +9347,7 @@ void fn_80106A18(s32 *blk) {
         fn_801046B4(fn_80106CD8);
         break;
     case 6:
-        ((volatile u32 *)0xCC006000)[1] = ((volatile u32 *)0xCC006000)[1];
+        DI_ACK();
         if (lbl_801FFADC != 0) {
             lbl_801FFAC8[7] = 0;
             fn_80104900(0, (s32)fn_80106CD8);
@@ -9283,36 +9357,36 @@ void fn_80106A18(s32 *blk) {
         }
         break;
     case 7:
-        ((volatile u32 *)0xCC006000)[1] = ((volatile u32 *)0xCC006000)[1];
+        DI_ACK();
         fn_80104868(0x10000, 0, 0, (s32)fn_80106CD8);
         break;
     case 8:
-        ((volatile u32 *)0xCC006000)[1] = ((volatile u32 *)0xCC006000)[1];
+        DI_ACK();
         lbl_801FFADC = 1;
         fn_80104868(0, 0, 0, (s32)fn_80106CD8);
         break;
     case 9:
-        ((volatile u32 *)0xCC006000)[1] = ((volatile u32 *)0xCC006000)[1];
+        DI_ACK();
         fn_80104900(0, (s32)fn_80106CD8);
         break;
     case 10:
-        ((volatile u32 *)0xCC006000)[1] = ((volatile u32 *)0xCC006000)[1];
+        DI_ACK();
         fn_80104900(0x10000, (s32)fn_80106CD8);
         break;
     case 11:
-        ((volatile u32 *)0xCC006000)[1] = ((volatile u32 *)0xCC006000)[1];
+        DI_ACK();
         fn_80104900(0x20000, (s32)fn_80106CD8);
         break;
     case 12:
-        ((volatile u32 *)0xCC006000)[1] = ((volatile u32 *)0xCC006000)[1];
+        DI_ACK();
         fn_80104900(0x30000, (s32)fn_80106CD8);
         break;
     case 13:
-        ((volatile u32 *)0xCC006000)[1] = ((volatile u32 *)0xCC006000)[1];
+        DI_ACK();
         fn_8010498C(blk[4], blk[5], (s32)fn_80106CD8);
         break;
     case 14:
-        ((volatile u32 *)0xCC006000)[1] = ((volatile u32 *)0xCC006000)[1];
+        DI_ACK();
         blk[7] = 0x20;
         fn_801047CC(blk[6], (s32)fn_80106CD8);
         break;
@@ -14134,6 +14208,7 @@ s32 fn_80114328(u32 arg0, s32 arg1, s32 arg2) {
     extern u32 OSGetTick(void);
     extern s32 lbl_801FEFA8;
     extern s32 lbl_801FFC00;
+    Slot801D1120 *p = lbl_801D1120;
     s32 sp38;
     s32 sp34;
     u32 t0;
@@ -14141,7 +14216,6 @@ s32 fn_80114328(u32 arg0, s32 arg1, s32 arg2) {
     u32 rem;
     u32 t;
     s32 i;
-    Slot801D1120 *p;
 
     if (lbl_801FFC0C != 0) {
         lbl_801FEFA8 = 1;
@@ -14155,14 +14229,14 @@ s32 fn_80114328(u32 arg0, s32 arg1, s32 arg2) {
         lbl_801FFC08 = 4;
         goto fail;
     }
-    if (fn_80112C9C(0x680, (u8 *)lbl_801D1120 + 0x1A0, 0x20) != 0) {
-        DCInvalidateRange((u8 *)lbl_801D1120 + 0x1A0, 0x20);
+    if (fn_80112C9C(0x680, (void *)((s32)p + 0x1A0), 0x20) != 0) {
+        DCInvalidateRange((void *)((s32)p + 0x1A0), 0x20);
     }
-    if (fn_80112C9C(0x680, (u8 *)lbl_801D1120 + 0x1A0, 0x20) != 0) {
-        DCInvalidateRange((u8 *)lbl_801D1120 + 0x1A0, 0x20);
-        *((u8 *)lbl_801D1120 + 0x1A0) = 1;
-        DCFlushRange((u8 *)lbl_801D1120 + 0x1A0, 0x20);
-        fn_80112DE0(0x680, (u8 *)lbl_801D1120 + 0x1A0, 0x20);
+    if (fn_80112C9C(0x680, (void *)((s32)p + 0x1A0), 0x20) != 0) {
+        DCInvalidateRange((void *)((s32)p + 0x1A0), 0x20);
+        *(u8 *)((s32)p + 0x1A0) = 1;
+        DCFlushRange((void *)((s32)p + 0x1A0), 0x20);
+        fn_80112DE0(0x680, (void *)((s32)p + 0x1A0), 0x20);
     }
     sp38 = 0;
     sp34 = 0;
@@ -14185,7 +14259,6 @@ s32 fn_80114328(u32 arg0, s32 arg1, s32 arg2) {
     lbl_801FFC00 = arg2;
     lbl_801FFC08 = 0;
     lbl_801FEFA8 = 1;
-    p = lbl_801D1120;
     for (i = 0; i < 2; i++) {
         p[0].unk0 = 0; p[0].unk1 = 0; p[0].unk2 = 0; p[0].pad3 = 0; p[0].pad8 = 0; p[0].pad4 = 0; p[0].unkC = 0;
         p[1].unk0 = 0; p[1].unk1 = 0; p[1].unk2 = 0; p[1].pad3 = 0; p[1].pad8 = 0; p[1].pad4 = 0; p[1].unkC = 0;
@@ -15727,9 +15800,10 @@ void fn_80118E30(void) {
 
 void fn_80118E40(u32 dst, s32 type, s32 src, u32 mtx, u8 norm, u32 pt) {
     u32 reg = 0;
+    u32 row;
     u32 form = 0;
-    u32 row = 5;
     u32 *p;
+    row = 5;
     switch (src) {
     case 0: row = 0; form = 1; break;
     case 1: row = 1; form = 1; break;
