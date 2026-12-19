@@ -1528,7 +1528,7 @@ void fn_8005ACF0(void *arg0);
 void fn_8005AB14(Fn8005AB14Obj *arg0);
 extern char lbl_801AA480[];
 extern s32 lbl_801FF580;
-extern s32 fn_800E7D4C(s16, s32, s32);
+extern s32 fn_800E7D4C(s32, s32, s32);
 extern s32 fn_8009E680(s32);
 s32 fn_8005B840(s32 arg0);
 s32 fn_8005BEE8(s32 arg0);
