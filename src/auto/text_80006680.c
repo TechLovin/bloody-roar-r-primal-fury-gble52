@@ -7,6 +7,8 @@ typedef struct ColObj {
     f32 w;
     u8 pad20[0x20];
 } ColObj;
+extern f32 lbl_802002F8;
+extern f32 lbl_802002FC;
 s32 fn_80018120(u8 *, u8 *, f32 *);
 s32 fn_800182F0(u8 *, u8 *, f32 *);
 s32 fn_80018AB0(u8 *, u8 *, f32 *);
@@ -6543,10 +6545,11 @@ void fn_80010778(void *arg0, void *arg1, void *arg2, void *arg3, u32 unused) {
     extern f32 lbl_80200250, lbl_80200268, lbl_8020026C;
     extern f64 lbl_80200258, lbl_80200260;
     extern void fn_80102FE4(void *, void *, void *);
+    volatile f32 y;
+    f32 buf[12];
     f32 d = v[2] * v[2] + (v[0] * v[0] + v[1] * v[1]);
     f32 a, b, k, e;
     if (d > lbl_80200250) {
-        volatile f32 y;
         f64 r = __frsqrte(d);
         r = lbl_80200258 * r * -(((f64) d * (r * r)) - lbl_80200260);
         r = lbl_80200258 * r * -(((f64) d * (r * r)) - lbl_80200260);
@@ -6563,7 +6566,6 @@ void fn_80010778(void *arg0, void *arg1, void *arg2, void *arg3, u32 unused) {
     e = a + b;
     if (lbl_80200250 != e) {
         f32 t;
-        f32 buf[10];
         m[1] = -m[4];
         t = (lbl_80200268 - m[0]) / e;
         m[5] = b * t + m[0];
@@ -6578,12 +6580,12 @@ void fn_80010778(void *arg0, void *arg1, void *arg2, void *arg3, u32 unused) {
             buf[0] = lbl_80200268;
             buf[1] = lbl_80200250;
             buf[2] = lbl_80200250;
-            buf[4] = c;
-            buf[5] = -s;
+            buf[4] = lbl_80200250;
+            buf[5] = c;
+            buf[6] = -s;
             buf[8] = lbl_80200250;
             buf[9] = s;
             buf[10] = c;
-            buf[6] = lbl_80200250;
             fn_80102FE4(m, buf, m);
         }
     } else {
@@ -40566,6 +40568,100 @@ void *fn_800E2374(char *arg0, s32 arg1, s32 arg2, s32 arg3) {
     *(s16 *)(r + 0x54) = arg3;
     *(s16 *)(r + 0x58) = -1;
     return r;
+}
+
+extern void fn_800E2718(void *);
+s32 fn_800E2434(E2434Obj *o, u32 arg1) {
+    if (arg1 != 0) {
+        if (arg1 & 1) {
+            o->state = 0xF1;
+            return 1;
+        }
+        if (arg1 & 0x800) {
+            E2434Glob *g = (E2434Glob *)lbl_801A8D78;
+            if (g->f58 == 0x3E9) {
+                o->state = 0xF1;
+                return 1;
+            }
+            if (g->f54 == o->fC && g->f58 == o->f5A) {
+                o->state = 0xF1;
+                fn_800083D4();
+                return 1;
+            }
+        }
+        return 0;
+    }
+    if (o->state != 0xF1) {
+        if (lbl_801AA1F8[0] != 0) {
+            return 0;
+        }
+        if (!(o->flags & 4) && o->f10 != o->ref->f108) {
+            o->state = 0xF1;
+        }
+        if (o->flags & 8) {
+            E2434Ref *r = o->ref;
+            if (r != 0 && !(r->f120 & 0xC0000000)) {
+                o->state = 0xF1;
+            }
+        }
+    }
+    switch (o->state) {
+    case 0:
+        fn_80103888(o->f14, o->pos, &o->x);
+        o->x0 = o->x;
+        o->y0 = o->y;
+        o->z0 = o->z;
+        o->x1 = o->x;
+        o->y1 = o->y;
+        o->z1 = o->z;
+        if (o->flags & 0x40000) {
+            E2434Out *p = o->f60;
+            p->x = o->x;
+            p->y = o->y;
+            p->z = o->z;
+        }
+        o->state = 1;
+        break;
+    case 1:
+        o->x1 = o->x0;
+        o->y1 = o->y0;
+        o->z1 = o->z0;
+        o->x0 = o->x;
+        o->y0 = o->y;
+        o->z0 = o->z;
+        fn_80103888(o->f14, o->pos, &o->x);
+        if (o->flags & 0x40000) {
+            E2434Out *p = o->f60;
+            p->x = o->x;
+            p->y = o->y;
+            p->z = o->z;
+        }
+        if (--o->f56 > 0) {
+            break;
+        }
+        o->state = 2;
+    case 2:
+        fn_800E2718(o);
+        if (o->flags & 0x40000) {
+            E2434Out *p = o->f60;
+            p->x = o->x;
+            p->y = o->y;
+            p->z = o->z;
+        }
+        if (o->f58 > -1) {
+            if (--o->f58 < 0) {
+                o->state = 0xF1;
+            }
+        }
+        break;
+    case 0xF1:
+        if (o->flags & 0x40000) {
+            o->f5C->f14 = 1;
+        }
+        fn_800085D0(o);
+        break;
+    }
+    return 0;
 }
 
 void fn_800E2A00(void *arg0) {
