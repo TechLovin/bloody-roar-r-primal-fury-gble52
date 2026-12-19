@@ -1,6 +1,7 @@
 /* Functions from 0x801391C8 to 0x8017882C, found by decomp-toolkit. */
 #include "common.h"
 extern s32 lbl_801A85B8[];
+#pragma always_inline on
 static inline void adpcm_step(s16 *predp, u8 *idxp, u32 nib) {
     s32 step = lbl_801A85B8[0x10 + *idxp];
     s32 diff = step >> 3;
@@ -15048,6 +15049,64 @@ s32 fn_8015CE98(E98Obj *p, s32 idx, E98Q *q) {
     return -1;
 }
 
+void fn_8015D458(void *src, void *dst, s32 *a2, s32 *a3) {
+    S8015D458Src *s = src;
+    S8015D458Dst *d = dst;
+    char *base = (char *)lbl_801A77C8;
+    s32 type;
+    if (s == NULL) fn_801615F4(&lbl_801FF370, 0x509, &lbl_801FF378);
+    if (d == NULL) fn_801615F4(&lbl_801FF370, 0x50A, &lbl_801FF384);
+    if (s == NULL) type = 0;
+    else if ((u32)s + 0x10000 == 0xFFFF) type = 2;
+    else if ((u32)s + 0x10000 == 0xFFFE) type = 3;
+    else type = s->f0;
+    if (type != 1) fn_801615F4(&lbl_801FF370, 0x50B, base + 0x28);
+    d->f0 = 0;
+    d->f4 = 1;
+    d->f74 = s->f64;
+    if (s->f64 == 0) { d->fC = 0xFF; d->f10 = 0xFF; }
+    d->f14 = (s->f68 == 0xFF) ? 0xFF : s->f68;
+    d->f64 = (s->f1F == 0xFF) ? 0 : s->f1F;
+    d->f68 = (s->f1E == 0xFF) ? 0 : s->f1E;
+    d->f6C = (s->f20 == 0xFF) ? 0 : s->f20;
+    d->f70 = (s->f21 == 0xFF) ? 0 : s->f21;
+    if (s->fD == 0xFF || (s->f8 == 0 && s->f19 != 8 && s->f19 != 9 && s->f19 != 10 && s->f19 != 11 && s->f19 != 12 && s->f19 != 13)) {
+        d->f18 = 0; d->f1C = 0xF; d->f20 = 0xF; d->f24 = 0xF;
+        if (*a2 != 0) { *a2 = 0; d->f28 = 0xF; } else d->f28 = 0;
+        d->f2C = 0; d->f30 = 0; d->f34 = 0; d->f38 = 0;
+    } else {
+        d->f18 = s->fD;
+        d->f1C = (s->f26 == 0xFF) ? 0xF : s->f26;
+        d->f20 = (s->f2E == 0xFF) ? 0xF : s->f2E;
+        d->f24 = (s->f36 == 0xFF) ? 0xF : s->f36;
+        d->f28 = (s->f3E == 0xFF) ? 0xF : s->f3E;
+        d->f2C = (s->f10 == 0xFF) ? 0 : s->f10;
+        d->f30 = (s->fF == 0xFF) ? 0 : s->fF;
+        d->f34 = (s->fE != 0) ? 1 : 0;
+        if (s->fC == 0xFF) fn_801615F4(&lbl_801FF370, 0x54A, base + 0x2F8);
+        d->f38 = lbl_801A77C8[0x2E8 / 4 + s->fC];
+        if (d->f38 == 0) *a2 = 0;
+    }
+    if (s->f19 == 0xFF || s->f14 == 0) {
+        d->f3C = 0; d->f40 = 7; d->f44 = 7; d->f48 = 7;
+        if (*a3 != 0) { *a3 = 0; d->f4C = 7; } else d->f4C = 0;
+        d->f50 = 0; d->f54 = 0; d->f58 = 0; d->f5C = 0;
+    } else {
+        d->f3C = s->f19;
+        d->f40 = (s->f46 == 0xFF) ? 7 : s->f46;
+        d->f44 = (s->f4E == 0xFF) ? 7 : s->f4E;
+        d->f48 = (s->f56 == 0xFF) ? 7 : s->f56;
+        d->f4C = (s->f5E == 0xFF) ? 7 : s->f5E;
+        d->f50 = (s->f1C == 0xFF) ? 0 : s->f1C;
+        d->f54 = (s->f1B == 0xFF) ? 0 : s->f1B;
+        d->f58 = (s->f1A != 0) ? 1 : 0;
+        if (s->f18 == 0xFF) fn_801615F4(&lbl_801FF370, 0x56E, base + 0x314);
+        d->f5C = lbl_801A77C8[0x2E8 / 4 + s->f18];
+        if (d->f5C == 0) *a3 = 0;
+    }
+    d->f60 = 0;
+}
+
 extern s32 lbl_801A7A04[];
 void fn_8015D860(s32);
 void fn_8015DD80(void *arg0, s32 arg1) {
@@ -19770,7 +19829,7 @@ void fn_80174F20(u8* src, u8* dst, s32 a, s32 b) {
             u8* buf = *(u8**)(dst + 8);
             s32 j;
             for (j = 0; j < n; j++) {
-                buf[ip[j] * 2 + 1] = v;
+                buf[*ip++ * 2 + 1] = v;
             }
             dst += 0x34;
             src += 0x38;
@@ -20069,3 +20128,71 @@ void fn_80177E5C(s32 arg0, s32 arg1, s32 arg2, s32 arg3) {
     M2C_UNK fn_80177E80(s32, s32, s32, s32, s32);
     fn_80177E80(arg0, arg1, arg2, arg3, arg2);
 }
+
+void fn_80178410(u8 *src, s16 *dst, s32 channels, u32 first, u32 count, u8 *st) {
+    s16 *buf;
+    s16 *end;
+    if (src == NULL) return;
+    buf = *(s16 **)(st + 0x10);
+    end = *(s16 **)(st + 0x14);
+    if (channels == 2) {
+        if (first == 1) {
+            *(s16 *)(st + 8) = ((src[0] << 8) & ~0x80) | (src[1] & 0x80);
+            st[0xB] = src[1] & 0x7F;
+            *(s16 *)(st + 0x20) = ((src[2] << 8) & ~0x80) | (src[3] & 0x80);
+            st[0x23] = src[3] & 0x7F;
+            src += 4;
+            dst[1] = *(s16 *)(st + 8);
+            dst[0] = *(s16 *)(st + 0x20);
+            dst += 2;
+            if (dst >= end) dst = buf;
+            count--;
+        }
+        while (count != 0) {
+            u32 b = *src;
+            adpcm_step((s16 *)(st + 8), st + 0xB, (s32)b >> 4);
+            dst[1] = *(s16 *)(st + 8);
+            adpcm_step((s16 *)(st + 0x20), st + 0x23, b);
+            src++;
+            dst[0] = *(s16 *)(st + 0x20);
+            dst += 2;
+            if (dst >= end) dst = buf;
+            count--;
+        }
+        *(u8 **)(st + 0) = src;
+        *(u8 **)(st + 0x18) = src;
+        *(s16 **)(st + 4) = dst;
+        *(s16 **)(st + 0x1C) = dst;
+        return;
+    }
+    if (first == 1) {
+        u8 a = src[0];
+        u8 b = src[1];
+        src += 2;
+        *(s16 *)(st + 8) = ((a << 8) & ~0x80) | (b & 0x80);
+        st[0xB] = b & 0x7F;
+        dst[1] = *(s16 *)(st + 8);
+        dst[0] = *(s16 *)(st + 8);
+        dst += 2;
+        if (dst >= end) dst = buf;
+        count--;
+    }
+    while (count != 0) {
+        u32 n = (u32)st;
+        adpcm_step((s16 *)(st + 8), st + 0xB, n >> 4);
+        dst[1] = *(s16 *)(st + 8);
+        dst[0] = *(s16 *)(st + 8);
+        dst += 2;
+        if (dst >= end) dst = buf;
+        adpcm_step((s16 *)(st + 8), st + 0xB, n);
+        src++;
+        dst[3] = *(s16 *)(st + 8);
+        dst[2] = *(s16 *)(st + 8);
+        dst += 2;
+        if (dst >= end) dst = buf;
+        count -= 2;
+    }
+    *(u8 **)(st + 0) = src;
+    *(s16 **)(st + 4) = dst;
+}
+
