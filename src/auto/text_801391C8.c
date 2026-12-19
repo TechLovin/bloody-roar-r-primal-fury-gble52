@@ -5652,7 +5652,8 @@ void fn_80141AB0(void *arg0) {
     s32 *p = lbl_801F99D0;
     void **obj;
     for (i = 0; i < 9; i++) {
-        p[i] = 0;
+        *p = 0;
+        p++;
     }
     lbl_801FFEE8 = 0;
     while (lbl_801FFEE4 != 0) {
@@ -12306,9 +12307,8 @@ void fn_80150ADC(s32 arg0) {
     case 0:
         while (p[3] > 1) {
             u8 old = p[1];
-            u8 *base = *(u8 **)(p + 8);
+            a = *(u8 **)(p + 8) + old * 0x34;
             p[1] = (old + 1) % p[0];
-            a = base + old * 0x34;
             b = *(u8 **)(p + 8) + p[1] * 0x34;
             *(u16 *)(b + 0x0) = *(u16 *)(a + 0x0) | *(u16 *)(b + 0x0);
             *(u16 *)(b + 0xC) = *(u16 *)(a + 0xC) | *(u16 *)(b + 0xC);
@@ -15777,17 +15777,18 @@ void fn_80158390(s32 *arg0, void *arg1, f32 farg0) {
     f32 sp2C[3];
     f32 sp20[3];
     f32 sp14[3];
+    u8 *file = lbl_801A7218;
 
     if (arg0 == NULL) {
-        fn_801615F4(lbl_801A7218, 0x219, &lbl_801FF318);
+        fn_801615F4(file, 0x219, &lbl_801FF318);
     }
     if (arg1 == NULL) {
-        fn_801615F4(lbl_801A7218, 0x21A, &lbl_801FF320);
+        fn_801615F4(file, 0x21A, &lbl_801FF320);
     }
     switch (M2C_FIELD(arg1, u16 *, 8) & 3) {
     case 1:
         if (!(farg0 > lbl_80201DB8)) {
-            fn_801615F4(lbl_801A7218, 0x21E, lbl_801A7218 + 0x11C);
+            fn_801615F4(file, 0x21E, file + 0x11C);
         }
         fn_801436D0(arg0[1], sp20);
         fn_8014206C(arg1, sp14);
@@ -15801,7 +15802,7 @@ void fn_80158390(s32 *arg0, void *arg1, f32 farg0) {
         fn_80143814(arg0[1], sp2C);
         break;
     default:
-        fn_801615F4(lbl_801A7218, 0x22E, &lbl_801FF328);
+        fn_801615F4(file, 0x22E, &lbl_801FF328);
         break;
     }
 }
