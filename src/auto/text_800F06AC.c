@@ -2634,7 +2634,6 @@ extern void PPCMthid2(u32);
 extern void PPCHalt(void);
 extern void OSDumpContext(void *);
 #pragma peephole off
-#pragma scheduling off
 void DMAErrorHandler(s16 error, u8 *context, ...)
 {
     u32 hid2 = PPCMfhid2();
@@ -2661,7 +2660,6 @@ void DMAErrorHandler(s16 error, u8 *context, ...)
     }
     PPCMthid2(hid2);
 }
-#pragma scheduling reset
 #pragma peephole reset
 extern u32 PPCMfhid0(void);
 extern u32 PPCMfmsr(void);
@@ -5424,6 +5422,21 @@ u32 fn_80104FE0(s32 a0, s32 buf0, u32 size) {
     d = buf + len;
     while (rem != 0 && *(s8 *)name != 0) {
         *d++ = *name++;
+        rem--;
+    }
+    return len + (t - rem);
+}
+
+static inline u32 DvdAppend(u8 *buf, u32 len, u32 size, u8 *src) {
+    u32 rem;
+    u32 t;
+    u8 *d;
+    buf[len++] = '/';
+    t = size - len;
+    rem = t;
+    d = buf + len;
+    while (rem != 0 && *(s8 *)src != 0) {
+        *d++ = *src++;
         rem--;
     }
     return len + (t - rem);
@@ -10998,12 +11011,12 @@ u32 fn_8011AD30(u16 width, u16 height, u32 format, u8 mipmap, u8 max_lod) {
     }
     if (mipmap == 1) {
         size = 0;
-        for (i = 0; i < max_lod; i++) {
-            u32 w = width, h = height;
+        for (i = max_lod; i != 0; i--) {
+            s32 w = width, h = height;
             size += format * (((w + (1 << nx) - 1) >> nx) * ((h + (1 << ny) - 1) >> ny));
-            if (w == 1 && h == 1) break;
-            width = (w > 1) ? (w >> 1) : 1;
-            height = (h > 1) ? (h >> 1) : 1;
+            if (width == 1 && height == 1) break;
+            width = (width > 1) ? (width >> 1) : 1;
+            height = (height > 1) ? (height >> 1) : 1;
         }
     } else {
         size = format * (((width + (1 << nx) - 1) >> nx) * ((height + (1 << ny) - 1) >> ny));
