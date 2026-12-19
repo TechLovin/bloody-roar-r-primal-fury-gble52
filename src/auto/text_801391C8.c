@@ -10,6 +10,20 @@ static inline int dec_ref_801636FC(RcObj636FC *o) {
     return c == 0;
 }
 typedef struct Node8015 { int type; struct Node8015 *next; int f8; int fC; u8 f10; u8 pad[3]; int f14; } Node8015;
+void fn_8015AEB4(void *, int);
+static inline void unlink_8015(Node8015 **pp) {
+    Node8015 *n = *pp;
+    Node8015 *next = n->next;
+    int kind = n->type;
+    if (n == 0) kind = 0;
+    else if ((u32)n + 0x10000 == 0xFFFF) kind = 2;
+    else if ((u32)n + 0x10000 == 0xFFFE) kind = 3;
+    switch (kind) {
+    case 1: fn_8015AEB4(n, 0x6C); break;
+    case 4: fn_8015AEB4(n, 0x14); break;
+    }
+    *pp = next;
+}
 typedef struct TexInfo { u32 unk0; u32 unk4; s32 unk8; u16 unkC; } TexInfo;
 typedef struct DrawInfo { u32 unk0; u16 unk4; u16 unk6; s32 unk8; u32 unkC; f32 unk10; f32 unk14; } DrawInfo;
 typedef struct MatInfo { s32 unk0; f32 unk4; u8 unk8; u8 unk9; s32 unkC; } MatInfo;
@@ -14479,7 +14493,9 @@ extern s32 lbl_801FC0E0[0x200];
 void fn_80161788(s32 a, s32 b, s32 n0, s32 c) {
     s32 loc[2];
     Node161 *p;
-    s32 i;
+    s32 i, j;
+    s32 off;
+    s32 *z;
     u8 n;
     loc[0] = lbl_80201E38;
     loc[1] = lbl_80201E3C;
@@ -14496,13 +14512,19 @@ void fn_80161788(s32 a, s32 b, s32 n0, s32 c) {
     lbl_801FFFC4 = (Node161 **)p;
     p->next = NULL;
     lbl_801FFFC0 = (Node161 *)((char *)lbl_801FFFC4 + 0xC);
+    off = 0xC;
     for (i = 1; i <= n; i++) {
-        Node161 *q = (Node161 *)((char *)lbl_801FFFC4 + i * 0xC);
+        Node161 *q = (Node161 *)((char *)lbl_801FFFC4 + off);
         q->next = q + 1;
+        off += 0xC;
     }
     ((Node161 *)((char *)lbl_801FFFC4 + i * 0xC))->next = NULL;
-    for (i = 0; i < 0x200; i++) {
-        lbl_801FC0E0[i] = 0;
+    z = lbl_801FC0E0;
+    for (i = 0; i < 2; i++) {
+        for (j = 0; j < 64; j++) {
+            z[j] = 0;
+        }
+        z += 64;
     }
     fn_8010A14C(0);
 }
