@@ -7788,7 +7788,7 @@ void fn_8003A81C(void) {
 
 u16 fn_8003A930(void *p, s32 arg1) {
     u16 *arg0 = p;
-    s32 var_r0 = 0;
+    u16 var_r0 = 0;
     if (lbl_801AA188[0] != 0) {
         if (arg1 & 0x80000) var_r0 |= 1;
         if (arg1 & 0x40000) var_r0 |= 2;
