@@ -11152,6 +11152,90 @@ void fn_8015123C(u8 *arg0) {
     }
 }
 
+void fn_801512F8(void) {
+    u8 *g = lbl_801FB098;
+    PadSlot *slot = (PadSlot *)(g + 0x34);
+    u8 *src;
+    u32 flags;
+    u32 *btn;
+    s32 en;
+    s32 i;
+    f32 z;
+    en = OSDisableInterrupts();
+    if (g[3] != 0) {
+        btn = lbl_8017B380;
+        src = *(u8 **)(g + 8) + g[1] * 0x34;
+        flags = *(u32 *)(src + 0x30);
+        g[1] = (g[1] + 1) % g[0];
+        i = 0;
+        g[3] = g[3] - 1;
+        z = lbl_80201C58;
+        do {
+            slot->prev = slot->cur;
+            slot->b42 = src[0xA];
+            slot->pad40[1] = (flags & *btn) ? 1 : 0;
+            if ((s8)slot->b42 == 0) {
+                slot->cur = *(u16 *)src;
+                slot->b18[0] = src[2];
+                slot->b18[1] = src[3];
+                slot->b18[2] = src[4];
+                slot->b18[3] = src[5];
+                slot->b18[4] = src[6];
+                slot->b18[5] = src[7];
+                slot->b18[6] = src[8];
+                slot->b18[7] = src[9];
+                if (g[0x1C] == 0) {
+                    fn_80150C68(&slot->b18[0], &slot->b18[1], g[0x1D], g[0x1F], g[0x1E]);
+                    fn_80150C68(&slot->b18[2], &slot->b18[3], g[0x1D], g[0x1F], g[0x1E]);
+                }
+                fn_80150C20(&slot->b18[4], g[0x20], g[0x22], g[0x21]);
+                fn_80150C20(&slot->b18[5], g[0x20], g[0x22], g[0x21]);
+                fn_80150C20(&slot->b18[6], g[0x23], g[0x25], g[0x24]);
+                fn_80150C20(&slot->b18[7], g[0x23], g[0x25], g[0x24]);
+                if (g[0x14] == 0) {
+                    fn_80150FAC((s32 *)slot, slot->b18[0], slot->b18[1], 0x10000, 0x20000, 0x40000, 0x80000);
+                    fn_80150FAC((s32 *)slot, slot->b18[2], slot->b18[3], 0x100000, 0x200000, 0x400000, 0x800000);
+                }
+                slot->f20[0] = (f32)(s8)slot->b18[0] / (f32)(s8)g[0x26];
+                slot->f20[1] = (f32)(s8)slot->b18[1] / (f32)(s8)g[0x26];
+                slot->f20[2] = (f32)(s8)slot->b18[2] / (f32)(s8)g[0x26];
+                slot->f20[3] = (f32)(s8)slot->b18[3] / (f32)(s8)g[0x26];
+                slot->f20[4] = (f32)slot->b18[4] / (f32)g[0x27];
+                slot->f20[5] = (f32)slot->b18[5] / (f32)g[0x27];
+                slot->f20[6] = (f32)slot->b18[6] / (f32)g[0x28];
+                slot->f20[7] = (f32)slot->b18[7] / (f32)g[0x28];
+                fn_8015123C((u8 *)slot);
+            } else if ((s8)slot->b42 == -3) {
+                slot->b42 = 0;
+            } else {
+                slot->cur = 0;
+                slot->b18[3] = 0; slot->b18[2] = 0; slot->b18[1] = 0; slot->b18[0] = 0;
+                slot->b18[7] = 0; slot->b18[6] = 0; slot->b18[5] = 0; slot->b18[4] = 0;
+                slot->f20[3] = z; slot->f20[2] = z;
+                slot->f20[1] = z; slot->f20[0] = z;
+                slot->f20[7] = z; slot->f20[6] = z;
+                slot->f20[5] = z; slot->f20[4] = z;
+            }
+            slot->pressed = slot->cur & (slot->prev ^ slot->cur);
+            slot->released = slot->prev & (slot->prev ^ slot->cur);
+            if ((slot->prev ^ slot->cur) != 0) {
+                slot->repeat = slot->pressed;
+                slot->timer = *(s32 *)(g + 0xC);
+            } else if (--slot->timer != 0) {
+                slot->repeat = 0;
+            } else {
+                slot->repeat = slot->cur;
+                slot->timer = *(s32 *)(g + 0x10);
+            }
+            i++;
+            btn++;
+            slot = (PadSlot *)((u8 *)slot + 0x44);
+            src += 0xC;
+        } while (i < 4);
+    }
+    OSRestoreInterrupts(en);
+}
+
 extern f32 lbl_80201C58;
 void fn_801517D8(void) {
     u8 *base = lbl_801FB098;
@@ -12822,8 +12906,6 @@ void fn_80155654(void *arg0, s32 arg1, s32 arg2, Cb801551AC arg3) {
     extern f32 lbl_80201D5C;
     extern char lbl_801A6E2C[];
     extern M2C_UNK lbl_801FF258;
-    extern M2C_UNK lbl_801FF260;
-    extern M2C_UNK lbl_801FF268;
     extern M2C_UNK lbl_801FF278;
     extern f32 fn_8015933C(void *, f32 *, u32);
     H655 *h = arg0;
@@ -12833,7 +12915,6 @@ void fn_80155654(void *arg0, s32 arg1, s32 arg2, Cb801551AC arg3) {
     s32 bit;
     u32 cnt;
     N655 *q;
-    u8 *o;
     u8 *p;
     f32 sc;
     N655 *n;
@@ -12864,22 +12945,7 @@ void fn_80155654(void *arg0, s32 arg1, s32 arg2, Cb801551AC arg3) {
         if (p == NULL) {
             fn_801615F4(&lbl_801FF258, 0x424, &lbl_801FF268);
         }
-        o = n->obj;
-        if (o != NULL) {
-            u32 fl;
-            s32 r;
-            if (o == NULL) {
-                fn_801615F4(&lbl_801FF260, 0x232, &lbl_801FF268);
-            }
-            fl = *(u32 *)(o + 0x14);
-            r = 0;
-            if (!(fl & 0x800000) && (fl & 0x40)) {
-                r = 1;
-            }
-            if (r != 0) {
-                fn_8014D598(o);
-            }
-        }
+        chk655((O655 *)n->obj);
         for (bit = 1; bit != 0 && (u32)bit <= n->flags; bit <<= 1) {
             switch (n->flags & bit) {
             case 0x1: *dst = sc * *(f32 *)(p + 0x1C); dst++; break;
@@ -21321,3 +21387,16 @@ extern f32 lbl_80201CC4;
 extern f32 lbl_80201CC8;
 extern f32 lbl_80201CCC;
 extern f32 lbl_80201CD0;
+#define F(p, o) (*(u32 *)((p) + (o)))
+#define SETUP(hoff, a) \
+    do { \
+        u8 *q = hdr + *(u32 *)(arg1 + (hoff)); \
+        u32 v = *(u32 *)q; \
+        F(ctx, (a) + 4) = v; \
+        if (v == 0) { \
+            F(ctx, (a)) = 0; \
+        } else { \
+            F(ctx, (a)) = (u32)(q + 4); \
+        } \
+        F(ctx, (a) + 0xC) = -1; \
+    } while (0)
