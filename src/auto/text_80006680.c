@@ -6383,7 +6383,6 @@ void fn_8002BBA8(void);
 void fn_8002BD0C(void);
 void *fn_8002BAB4(s32 arg0, s32 arg1) {
     void *r;
-    s32 *g = (s32 *)&lbl_801AAFF8;
     switch (arg0) {
     case 0:
         if (arg1 == 0) {
@@ -6401,6 +6400,7 @@ void *fn_8002BAB4(s32 arg0, s32 arg1) {
         break;
     }
     if (r != NULL) {
+        s32 *g = (s32 *)&lbl_801AAFF8;
         memset(r, 0, 0x220);
         ((s32 *)r)[2] = g[0x668 / 4];
         ((s32 *)r)[3] = g[0x66c / 4];
@@ -6473,6 +6473,24 @@ void fn_8002DBD0(s32 *a, s32 arg1) {
     }
     a[0x7C / 4 + a[0x74 / 4]] = arg1;
     a[0x74 / 4] = a[0x74 / 4] + 1;
+}
+
+void fn_8002E124(void *arg0, s32 arg1) {
+    extern char lbl_8017E350[];
+    extern s32 lbl_801FF530;
+    s32 t;
+    u8 *p;
+
+    fn_8000CAD4(0x2000);
+    t = fn_8000E06C(lbl_8017E350, 0);
+    fn_800A5AC4(fn_8001A3C4((s32)(lbl_8017E350 + 0x14), 0x800), 0x6D);
+    fn_8000E338(t);
+    fn_8000CAD4(0);
+    p = fn_8006C780((s32)(lbl_8017E350 + 0x24), 5, 0);
+    if (p != NULL) {
+        *(s32 *)(*(u8 **)(p + 0x18) + 0x68) = arg1;
+    }
+    lbl_801FF530 = (s32)arg0;
 }
 
 s32 fn_8002E1D0(u8 *arg0, s32 *arg1) {
@@ -7466,11 +7484,11 @@ void fn_8003DCBC(void *arg0, void *arg1) {
 
 s32 fn_8003DCE0(s32 unused) {
     s32 n = 0;
-    s32 **a = (s32 **)((u8 *)&lbl_801AAFF8 + 0x668);
-    if (a[0] != NULL && (*a[0] & 1)) n++;
-    if (a[1] != NULL && (*a[1] & 1)) n++;
-    if (a[2] != NULL && (*a[2] & 1)) n++;
-    if (a[3] != NULL && (*a[3] & 1)) n++;
+    s32 i;
+    for (i = 0; i < 4; i++) {
+        s32 *e = ((s32 **)((u8 *)&lbl_801AAFF8 + 0x668))[i];
+        if (e != NULL && (*e & 1)) n++;
+    }
     return n;
 }
 
@@ -12198,6 +12216,27 @@ void fn_800AFAA4(s32 arg0) {
 
 void fn_800AFCDC(void) {
 
+}
+
+s32 fn_800AFCE0(void) {
+    extern void fn_800077F8(void *, void *);
+    extern char lbl_801A8760[];
+    extern s32 lbl_801FF714;
+    extern void *lbl_801FF718;
+    extern void *lbl_801FF71C;
+    if (!(lbl_801FF714 & 0x100)) {
+        if (lbl_801FF718 != NULL) {
+            fn_800077F8(lbl_801A8760, lbl_801FF718);
+            lbl_801FF718 = NULL;
+        }
+        if (lbl_801FF71C != NULL) {
+            fn_800077F8(lbl_801A8760, lbl_801FF71C);
+            lbl_801FF71C = NULL;
+        }
+        lbl_801FF714 &= 0xFFFFFFCF;
+        return 0;
+    }
+    return 1;
 }
 
 void fn_800B083C(f32 *v) {
