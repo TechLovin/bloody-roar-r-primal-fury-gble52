@@ -27706,6 +27706,67 @@ void fn_800DFE70(char *arg0) {
     fn_800085D0(arg0);
 }
 
+E0 *fn_800DFEB0(s32 *arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4) {
+    extern void fn_800E007C(void);
+    extern void fn_800E0790(void);
+    extern void fn_800E0ED0(void);
+    extern char lbl_801A8760[];
+    extern s32 lbl_801FF864;
+    extern f32 lbl_80201478;
+    extern void *fn_80007870(void *, s32);
+    extern s32 fn_801623A4(s32, s32, s32);
+    extern void fn_801628D4(s32, void *, s32, s32);
+    extern void fn_80163294(void *, s32, void *, void *);
+    extern void *memset(void *, int, unsigned long);
+    E1 *n;
+    s32 h;
+    E0 *p;
+    s32 i;
+    p = (E0 *)fn_80008064(0x10, (s32)fn_800E007C, (AllocNode **)lbl_801FF864);
+    if (p == NULL) {
+        return NULL;
+    }
+    h = fn_801623A4(0x8000, 0x1E, 0);
+    fn_801628D4(h, (void *)fn_800E0790, 0x14, 0xFF);
+    fn_80163294((void *)h, 0x70, (void *)fn_800E0ED0, p);
+    n = (E1 *)fn_80007870(lbl_801A8760, (arg2 << 6) + arg2 * (arg4 * (arg3 * 0xC)));
+    memset(p, 0, 0x48);
+    p->unk8 = 1;
+    p->unkC = (E1 *)&p->unk8;
+    p->unk10 = (E1 *)&p->unk8;
+    p->unk0 = 9;
+    p->unk4 = 0;
+    p->unk14 = arg1;
+    p->unk18 = arg0;
+    if (arg0 != NULL) {
+        p->unk1C = arg0[5] + 1;
+        p->unk20 = arg0[0x108 / 4];
+    }
+    p->unk24 = h;
+    p->unk28 = n;
+    p->unk2C = arg3 * arg4;
+    p->unk2E = arg4;
+    p->unk38 = p->unk2C;
+    p->unk3C = lbl_80201478;
+    if (p->unk18 == NULL) {
+        p->unk0 |= 4;
+        p->unk0 &= ~8;
+    }
+    for (i = 0; i < arg2; i++) {
+        E1 *next = (E1 *)((char *)n + 0x40);
+        memset(n, 0, 0x40);
+        *(E1 **)((char *)p->unk10 + 4) = n;
+        n->unk0 = n;
+        n->unk4 = &p->unk8;
+        n->unk8 = p->unk10;
+        p->unk10 = n;
+        n->unkC = p;
+        n->unk38 = next;
+        n = (E1 *)((char *)next + p->unk2C * 0xC);
+    }
+    return p;
+}
+
 void fn_800E0790(u8 *arg0, u32 arg1) {
     extern f32 lbl_80201478;
     extern f32 lbl_8020147C;
@@ -29506,6 +29567,37 @@ void fn_800EB8EC(void) {
     fn_800FAC1C(lbl_801CC760 + 0x1370);
 }
 
+extern void fn_800F7D94(void *, s32);
+void fn_800EB940(char *arg0, u8 *arg1, u8 *arg2) {
+    u16 w = *(u16 *)(arg0 + 0x150);
+    u16 h = *(u16 *)(arg0 + 0x152);
+    s32 hw = (s32)w / 2;
+    u8 *y0 = arg1;
+    u8 *y1 = arg1 + w;
+    u8 *u = arg1 + w * h;
+    u8 *v = u + hw * ((s32)h / 2);
+    u32 *dst = (u32 *)(arg2 + (*(u16 *)(arg0 + 0x156) * 0x500 + *(u16 *)(arg0 + 0x154) * 2));
+    s32 y, x, k;
+    for (y = 0; y < h; y += 2) {
+        for (x = 0; x < w; x += 8) {
+            for (k = 0; k < 4; k++) {
+                u32 c = ((u32)u[k] << 16) | v[k];
+                dst[k] = ((u32)y0[2 * k] << 24) | ((u32)y0[2 * k + 1] << 8) | c;
+                dst[k + 0x140] = ((u32)y1[2 * k] << 24) | ((u32)y1[2 * k + 1] << 8) | c;
+            }
+            u += 4;
+            v += 4;
+            y0 += 8;
+            y1 += 8;
+            dst += 4;
+        }
+        y0 = y1;
+        y1 += w;
+        dst += 0x280 - hw;
+    }
+    fn_800F7D94(arg2, 0x96000);
+}
+
 void *__va_arg(__va_list_struct *ap, unsigned char type) {
     char *addr;
     char *regp = &ap->gpr;
@@ -29554,3 +29646,22 @@ void *__va_arg(__va_list_struct *ap, unsigned char type) {
 }
 typedef struct Ent { s32 a; s32 b; s32 c; s32 d; u8 e; u8 pad; u16 f; s32 g; } Ent;
 extern void fn_800B1104(void);
+static inline void fn_800125D4_sub(u8 *arg0) {
+    u8 *p = *(u8 **)(arg0 + 0x38);
+    u8 *q;
+    u8 *r;
+    *(u32 *)p &= ~0x1D0;
+    q = *(u8 **)(arg0 + 0x38);
+    r = *(u8 **)(q + 0xA8);
+    fn_80010A64(r, q, *(u8 **)(q + 0xA4) + 0xCC);
+    if (*(u32 *)q & 8) {
+        u8 *s = *(u8 **)(q + 0xA4);
+        fn_80102FE4(s + 0x9C, s + 0xCC, r + 0x44);
+    }
+    if (*(u8 **)(r + 0xC) != 0) {
+        fn_80102FE4(*(u8 **)(r + 0xC) + 0x44, r + 0x44, r + 0x44);
+    } else if (*(void **)(arg0 + 0xFC) != 0) {
+        fn_80102FE4(*(void **)(arg0 + 0xFC), r + 0x44, r + 0x44);
+    }
+    *(u32 *)q |= 0x1D0;
+}
