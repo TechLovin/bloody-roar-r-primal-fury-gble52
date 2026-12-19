@@ -143,6 +143,7 @@ typedef struct RT_800FD3B8 {
     char pad1[2];
     s32 count;
     s32 priority;
+    char pad2[8];
     WThreadQ *queue;
     struct RT_800FD3B8 *next;
     struct RT_800FD3B8 *prev;
@@ -3199,6 +3200,42 @@ void fn_800FD2CC(void *arg) {
     OSRestoreInterrupts(en);
 }
 
+void fn_800FD3B8(void *arg) {
+    RQ_800FD3B8 *queue = arg;
+    RT_800FD3B8 *t;
+    RT_800FD3B8 *n;
+    RT_800FD3B8 *tail;
+    s32 en = OSDisableInterrupts();
+    while ((t = queue->head) != 0) {
+        n = t->next;
+        if (n == 0) {
+            queue->tail = 0;
+        } else {
+            n->prev = 0;
+        }
+        queue->head = n;
+        t->state = 1;
+        if (t->count <= 0) {
+            t->queue = (WThreadQ *)&RunQueue_801CFE58[t->priority];
+            tail = ((RQ_800FD3B8 *)t->queue)->tail;
+            if (tail == 0) {
+                ((RQ_800FD3B8 *)t->queue)->head = t;
+            } else {
+                tail->next = t;
+            }
+            t->prev = tail;
+            t->next = 0;
+            ((RQ_800FD3B8 *)t->queue)->tail = t;
+            RunQueueBits_801FF9D0 |= 1u << (31 - t->priority);
+            RunQueueHint_801FF9D4 = 1;
+        }
+    }
+    if (RunQueueHint_801FF9D4 != 0) {
+        SelectThread(0);
+    }
+    OSRestoreInterrupts(en);
+}
+
 int fn_800FD4BC(TQ_800FD4BC *queue) {
     TH_800FD4BC *thread;
     if (queue->head != 0 && queue->head->prev != 0) return 0;
@@ -3974,6 +4011,31 @@ void fn_801031F8(s32 arg0, s32 arg1, f32 farg0) {
     f32 a = fn_800F04D8(farg0);
     f32 b = fn_800F0344(farg0);
     fn_80103268(arg0, arg1, a, b);
+}
+
+void fn_80103B98(Vec3_ *a, Vec3_ *b);
+void fn_80103310(f32 m[3][4], Vec3_ *axis, f32 rad) {
+    Vec3_ n;
+    f32 s = fn_800F04D8(rad);
+    f32 c = fn_800F0344(rad);
+    f32 t = 1.0f - c;
+    f32 x, y, z;
+    fn_80103B98(axis, &n);
+    x = n.x;
+    y = n.y;
+    z = n.z;
+    m[0][0] = t * x * x + c;
+    m[0][1] = t * x * y - s * z;
+    m[0][2] = t * x * z + s * y;
+    m[0][3] = 0.0f;
+    m[1][0] = t * x * y + s * z;
+    m[1][1] = t * y * y + c;
+    m[1][2] = t * y * z - s * x;
+    m[1][3] = 0.0f;
+    m[2][0] = t * x * z - s * y;
+    m[2][1] = t * y * z + s * x;
+    m[2][2] = t * z * z + c;
+    m[2][3] = 0.0f;
 }
 
 void fn_80103414(f32 m[3][4], f32 x, f32 y, f32 z) {
