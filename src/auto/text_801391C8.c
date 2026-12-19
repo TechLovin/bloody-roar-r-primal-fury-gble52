@@ -4871,22 +4871,16 @@ f32 fn_80145B7C(u8 **p, u8 mode) {
         n = *q;
         *p = q + 1;
         break;
-    case 0x20: {
-        s32 a;
+    case 0x20:
         q = *p;
-        a = (((s8)q[1]) << 8) | q[0];
-        n = a;
+        n = (s32)((((s8)q[1]) << 8) | q[0]);
         *p = q + 2;
         break;
-    }
-    case 0x40: {
-        s32 a;
+    case 0x40:
         q = *p;
-        a = (q[1] << 8) | q[0];
-        n = a;
+        n = (s32)((q[1] << 8) | q[0]);
         *p = q + 2;
         break;
-    }
     default:
         return 0.0f;
     }
