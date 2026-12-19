@@ -32832,6 +32832,17 @@ s32 fn_80051A00(int *p, s32 arg1) {
         case 6:
             ok = fn_800249A8(0) == 0;
             break;
+        case 0:
+        case 1:
+        case 3:
+        case 4:
+        case 7:
+        case 8:
+        case 9:
+        case 10:
+        case 11:
+        case 12:
+        case 13:
         default:
             ok = 1;
             break;
@@ -70984,7 +70995,7 @@ void fn_800E5914(void *arg0) {
     fn_800085D0();
 }
 
-extern void fn_800E5B4C(void);
+extern s32 fn_800E5B4C(E5B4C_Obj *, u32);
 extern void fn_800E6C6C(u8 *, u32);
 extern void fn_800E79A4(void *);
 E59AC *fn_800E59AC(s32 *arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4) {
