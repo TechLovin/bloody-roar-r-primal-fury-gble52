@@ -37682,31 +37682,30 @@ s32 fn_80069DF4(u8 *arg0, s32 arg1) {
     return 0;
 }
 
-s32 fn_8006A1F8(u8 *arg0) {
-    u8 *base = arg0 + 0xAC;
-    Fx6A1F8 **p;
+s32 fn_8006A1F8(void *arg0) {
+    u8 *p = (u8 *)arg0 + 0xAC;
     s32 i;
-    *(s32 *)(arg0 + 0x1DC) = 0;
-    *(s32 *)(arg0 + 0x1E8) = 8;
-    *(s32 *)(arg0 + 0x1E0) = 1;
+    s32 pad[2];
+    *(s32 *)((u8 *)arg0 + 0x1DC) = 0;
+    *(s32 *)((u8 *)arg0 + 0x1E8) = 8;
+    *(s32 *)((u8 *)arg0 + 0x1E0) = 1;
     fn_8005CD64(8);
     fn_80069DF4(arg0, 1);
     fn_8005EAA8(arg0, 0, 0, 0, 0);
     fn_8005EF58(arg0, 0, 5, 0);
-    p = (Fx6A1F8 **)(arg0 + 0x2C);
     for (i = 0; i < 4; i++) {
-        Fx6A1F8 *f = p[i];
-        f->color = 0x3500A0FF;
-        f->f28 = 0x14;
-        f->flags |= 4;
+        u8 *q = *(u8 **)((u8 *)arg0 + 0x2C + i * 4);
+        *(s32 *)(q + 0x60) = 0x3500A0FF;
+        *(s32 *)(q + 0x28) = 0x14;
+        *(u32 *)(q + 8) |= 4;
     }
     for (i = 4; i < 8; i++) {
-        Fx6A1F8 *f = p[i];
-        f->color = 0x5944FF;
-        f->f28 = 0x14;
-        f->flags |= 4;
+        u8 *q = *(u8 **)((u8 *)arg0 + 0x2C + i * 4);
+        *(s32 *)(q + 0x60) = 0x5944FF;
+        *(s32 *)(q + 0x28) = 0x14;
+        *(u32 *)(q + 8) |= 4;
     }
-    *(s32 *)(base + 0x140) = 0x14;
+    *(s32 *)(p + 0x140) = 0x14;
     *(s32 *)(lbl_801A8D78 + 0x60) = 10;
     fn_800083E8(0x100000);
     return 0;
@@ -71878,23 +71877,21 @@ void fn_800EA028(RingBuf *arg0, u32 arg1) {
 s32 fn_800EA258(Obj800EA *o, s32 arg1, u32 arg2) {
     u32 n;
     s32 i;
-    s32 t0, t1;
+    s32 t1, t0;
     Ent800EA *e;
     o->unk118 = arg2;
     n = o->unk12C;
     if (!(o->unk162 & 8)) {
         if (o->unk118 >= o->unk1C) {
             o->unk15C++;
-            t0 = o->unk140;
-            t1 = o->unk144;
+            t0 = o->unk140; t1 = o->unk144;
             o->unk13C = t1;
             o->unk138 = t0;
             o->unk118 = 0;
         }
     } else if (o->unk118 <= 10 && (o->unk164 & 0x40)) {
         o->unk15C++;
-        t0 = o->unk140;
-        t1 = o->unk144;
+        t0 = o->unk140; t1 = o->unk144;
         o->unk13C = t1;
         o->unk138 = t0;
         o->unk118 = 0;
@@ -71906,12 +71903,12 @@ s32 fn_800EA258(Obj800EA *o, s32 arg1, u32 arg2) {
         e = &o->unkF0[i];
         if (o->unk118 == e->pos) {
             switch (e->state) {
-            case 2:
-                return 2;
             case 1:
                 o->unkFC(o, o->unkF0[i].a, arg1);
                 o->unkF0[i].state = 2;
                 return 1;
+            case 2:
+                return 2;
             }
         }
     }
