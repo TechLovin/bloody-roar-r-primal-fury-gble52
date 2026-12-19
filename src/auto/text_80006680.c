@@ -1785,6 +1785,7 @@ extern void fn_801628D4(s32, void *, s32, s32);
 extern void fn_8000878C(void);
 extern s32 fn_8001A3C4(s32, s32);
 extern s32 fn_8008E470();
+extern void fn_800BF6CC(s32, s32);
 extern u8 lbl_80181170[];
 extern s32 lbl_801FE584;
 extern u32 lbl_801A8C34[];
@@ -30006,30 +30007,31 @@ s32 fn_80068E90(u8 *arg0, void *arg1) {
     u8 *g = (u8 *)&lbl_801AAFF8;
     u8 *q = lbl_801A8C74;
     s32 i;
-#define F110 (*(s32 *)(arg0 + i * 4 + 0x110))
     masks[0] = lbl_80200B5C.a;
     masks[1] = lbl_80200B60;
     for (i = 0; i < 2; i++) {
+        s32 *pl = (s32 *)(arg0 + i * 4);
+#define F110 (pl[0x110 / 4])
         if (*(s32 *)(g + 0x10) != 0 && !(*(u16 *)(g + i * 0x170 + 0xA4) & 2) && *(s32 *)(*(u8 **)(g + i * 4 + 0x668) + 0x10) != 0x1E) {
             if (*(u32 *)(arg0 + 0x108) & m[i]) {
-                *(s32 *)(*(u8 **)(arg0 + i * 4 + 0xF8) + 0xE4) = 5;
+                *(s32 *)(pl[0xF8 / 4] + 0xE4) = 5;
                 *(u32 *)(arg0 + 0x108) &= ~m[i];
             }
             continue;
         }
         if (*(s32 *)(q + i * 0x40 + 0x38) == -1) {
             if (*(u32 *)(arg0 + 0x108) & m[i]) {
-                *(s32 *)(*(u8 **)(arg0 + i * 4 + 0xF8) + 0xE4) = 5;
+                *(s32 *)(pl[0xF8 / 4] + 0xE4) = 5;
                 *(u32 *)(arg0 + 0x108) &= ~m[i];
             }
             continue;
         }
         if (!(*(u32 *)(arg0 + 0x108) & m[i])) {
-            *(s32 *)(*(u8 **)(arg0 + i * 4 + 0xF8) + 0xE4) = 4;
+            *(s32 *)(pl[0xF8 / 4] + 0xE4) = 4;
             *(u32 *)(arg0 + 0x108) |= m[i];
         }
-        if (*(s32 *)(arg0 + i * 4 + 0x120) != 0) {
-            *(s32 *)(arg0 + i * 4 + 0x120) = *(s32 *)(arg0 + i * 4 + 0x120) - 1;
+        if (pl[0x120 / 4] != 0) {
+            pl[0x120 / 4] = pl[0x120 / 4] - 1;
             continue;
         }
         if (*(u32 *)(arg0 + 0x108) & 2) {
@@ -30037,7 +30039,7 @@ s32 fn_80068E90(u8 *arg0, void *arg1) {
             *(u32 *)(arg0 + 0x108) &= ~2;
             return 0;
         }
-        if (*(s32 *)(arg0 + i * 4 + 0x130) == 0) {
+        if (pl[0x130 / 4] == 0) {
             u32 in = *(u32 *)(q + i * 0x40 + 0x20);
             if (in & 0x10008) {
                 do {
@@ -30075,7 +30077,7 @@ s32 fn_80068E90(u8 *arg0, void *arg1) {
                 }
             }
         } else {
-            *(s32 *)(arg0 + i * 4 + 0x130) = *(s32 *)(arg0 + i * 4 + 0x130) - 1;
+            pl[0x130 / 4] = pl[0x130 / 4] - 1;
         }
         {
             u32 in2 = *(u32 *)(q + i * 0x40 + 0x28);
@@ -30110,7 +30112,7 @@ s32 fn_80068E90(u8 *arg0, void *arg1) {
                     *(s32 *)(p + 0x14) = v;
                     *(s32 *)(p + 0x10) = v;
                     *(s32 *)(p + 0x18) = 0;
-                    *(s32 *)(arg0 + i * 4 + 0x120) = 6;
+                    pl[0x120 / 4] = 6;
                     break;
                 }
                 case 12: {
