@@ -849,6 +849,22 @@ typedef struct Fl388 {
     s32 xC;
 } Fl388;
 struct Nd161 { Nd161 *next0; Nd161 *next; Nd161 *prev; u8 lvl; u8 pad2[3]; Ty161 *type; };
+typedef struct Q568 {
+    u16 id;
+    u8 idx;
+    u8 b3;
+    u8 pri;
+    u8 pad5[3];
+    struct Q568 *next;
+    struct Q568 *prev;
+    u8 pad10[8];
+    Nd161 *list;
+} Q568;
+typedef struct L568 {
+    struct L568 *next0;
+    u8 pad4[9];
+    u8 f;
+} L568;
 
 typedef struct N801546C0 {
     struct N801546C0 *next;
