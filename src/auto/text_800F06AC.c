@@ -2778,12 +2778,13 @@ void __OSInitMemoryProtection(void) {
     u32 memSize = *(u32*)0x800000F0;
     s32 enabled = OSDisableInterrupts();
     volatile u16* mem;
+    int i;
     if (memSize <= 0x01800000) {
         RealMode(Config24MB);
     } else if (memSize <= 0x03000000) {
         RealMode(Config48MB);
     }
-    mem = (volatile u16*)0xCC004000;
+    mem = (volatile u16*)(0xCC000000 + 0x4000);
     mem[0x20 / 2] = 0;
     mem[0x10 / 2] = 0xFF;
     __OSMaskInterrupts(0xF0000000);
@@ -8431,6 +8432,61 @@ void fn_801158B0(void) {
     }
 }
 
+s32 fn_8011591C(void) {
+    extern s32 OSGetTick();
+    extern void OSReport(const char *, ...);
+    extern s32 fn_80114884(s32);
+    extern char lbl_801A1560[];
+    extern s32 lbl_801FFC24;
+    extern s32 lbl_801FFC28;
+    extern u8 lbl_801FFC34;
+    s32 temp_r29;
+    s32 temp_r30_2;
+    s32 temp_r31;
+    s32 var_r0;
+    u32 temp_r30;
+    u32 temp_r31_2;
+    u32 var_r3;
+
+    if (lbl_801FFC24 != 0) {
+        lbl_801FFC28 = 0;
+        if (fn_80114884(0x100120) == 0) {
+            lbl_801FFC34 = 0x87;
+            goto block_14;
+        }
+        temp_r31 = OSGetTick();
+        temp_r29 = 0x80000000 - temp_r31;
+        temp_r30 = (u32) *(u32 *)0x800000F8 >> 2U;
+loop_9:
+        if (lbl_801FFC28 == 1) {
+            var_r0 = 1;
+        } else {
+            var_r3 = OSGetTick() - temp_r31;
+            if (var_r3 & 0x80000000) {
+                var_r3 = temp_r29 + OSGetTick();
+            }
+            if ((u32) (var_r3 / temp_r30) >= 0xAU) {
+                OSReport(lbl_801A1560);
+                var_r0 = 0;
+            } else {
+                goto loop_9;
+            }
+        }
+        if (var_r0 == 0) {
+            lbl_801FFC34 = 0x88;
+            goto block_14;
+        }
+        lbl_801FFC34 = 0;
+        return 1;
+    }
+block_14:
+    temp_r30_2 = OSGetTick();
+    temp_r31_2 = (u32) *(u32 *)0x800000F8 >> 2U;
+    do {
+    } while ((u32) ((u32) (OSGetTick() - temp_r30_2) / temp_r31_2) < 5U);
+    return 0;
+}
+
 s32 fn_80115A3C(char *arg0, u32 arg1) {
     extern u8 lbl_801FFC34;
     extern s32 lbl_801FFC3C;
@@ -10225,9 +10281,9 @@ void fn_8011DD18(void *p, u32 arg1, s32 arg2) {
 }
 
 void fn_8011E094();
-void fn_8011DD9C();
+void fn_8011DD9C(s32, f32, f32, f32, f32, f32, f32);
 void fn_8011DEB8(void) {
-    fn_8011DD9C(1);
+    ((void (*)(s32))fn_8011DD9C)(1);
 }
 
 void fn_8011DEDC(f32 *arg0) {
