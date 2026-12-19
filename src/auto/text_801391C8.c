@@ -11153,20 +11153,28 @@ void fn_8015123C(u8 *arg0) {
 }
 
 void fn_801512F8(void) {
-    u8 *g = lbl_801FB098;
-    PadSlot *slot = (PadSlot *)(g + 0x34);
-    u8 *src;
-    u32 flags;
-    u32 *btn;
     s32 en;
     s32 i;
+    u32 flags;
+    u8 *src;
+    PadSlot *slot;
+    u8 *d28;
+    u8 *d27;
+    u8 *d26;
+    u32 *btn;
     f32 z;
+    u8 *g;
+    g = lbl_801FB098;
+    slot = (PadSlot *)(g + 0x34);
     en = OSDisableInterrupts();
     if (g[3] != 0) {
         btn = lbl_8017B380;
         src = *(u8 **)(g + 8) + g[1] * 0x34;
         flags = *(u32 *)(src + 0x30);
         g[1] = (g[1] + 1) % g[0];
+        d26 = g + 0x26;
+        d27 = g + 0x27;
+        d28 = g + 0x28;
         i = 0;
         g[3] = g[3] - 1;
         z = lbl_80201C58;
@@ -11196,14 +11204,14 @@ void fn_801512F8(void) {
                     fn_80150FAC((s32 *)slot, slot->b18[0], slot->b18[1], 0x10000, 0x20000, 0x40000, 0x80000);
                     fn_80150FAC((s32 *)slot, slot->b18[2], slot->b18[3], 0x100000, 0x200000, 0x400000, 0x800000);
                 }
-                slot->f20[0] = (f32)(s8)slot->b18[0] / (f32)(s8)g[0x26];
-                slot->f20[1] = (f32)(s8)slot->b18[1] / (f32)(s8)g[0x26];
-                slot->f20[2] = (f32)(s8)slot->b18[2] / (f32)(s8)g[0x26];
-                slot->f20[3] = (f32)(s8)slot->b18[3] / (f32)(s8)g[0x26];
-                slot->f20[4] = (f32)slot->b18[4] / (f32)g[0x27];
-                slot->f20[5] = (f32)slot->b18[5] / (f32)g[0x27];
-                slot->f20[6] = (f32)slot->b18[6] / (f32)g[0x28];
-                slot->f20[7] = (f32)slot->b18[7] / (f32)g[0x28];
+                slot->f20[0] = (f32)(s8)slot->b18[0] / (f32)(s8)*d26;
+                slot->f20[1] = (f32)(s8)slot->b18[1] / (f32)(s8)*d26;
+                slot->f20[2] = (f32)(s8)slot->b18[2] / (f32)(s8)*d26;
+                slot->f20[3] = (f32)(s8)slot->b18[3] / (f32)(s8)*d26;
+                slot->f20[4] = (f32)slot->b18[4] / (f32)*d27;
+                slot->f20[5] = (f32)slot->b18[5] / (f32)*d27;
+                slot->f20[6] = (f32)slot->b18[6] / (f32)*d28;
+                slot->f20[7] = (f32)slot->b18[7] / (f32)*d28;
                 fn_8015123C((u8 *)slot);
             } else if ((s8)slot->b42 == -3) {
                 slot->b42 = 0;
@@ -12909,9 +12917,9 @@ void fn_80155654(void *arg0, s32 arg1, s32 arg2, Cb801551AC arg3) {
     extern M2C_UNK lbl_801FF278;
     extern f32 fn_8015933C(void *, f32 *, u32);
     H655 *h = arg0;
-    f32 sp3C[4];
-    f32 sp2C[4];
     f32 sp1C;
+    f32 sp2C[4];
+    f32 sp3C[4];
     s32 bit;
     u32 cnt;
     N655 *q;
@@ -12951,12 +12959,15 @@ void fn_80155654(void *arg0, s32 arg1, s32 arg2, Cb801551AC arg3) {
             case 0x1: *dst = sc * *(f32 *)(p + 0x1C); dst++; break;
             case 0x2: *dst = sc * *(f32 *)(p + 0x20); dst++; break;
             case 0x4: *dst = sc * *(f32 *)(p + 0x24); dst++; break;
+            case 0x8: break;
             case 0x10: *dst = *(f32 *)(p + 0x38); dst++; break;
             case 0x20: *dst = *(f32 *)(p + 0x3C); dst++; break;
             case 0x40: *dst = *(f32 *)(p + 0x40); dst++; break;
             case 0x80: *dst = *(f32 *)(p + 0x2C); dst++; break;
             case 0x100: *dst = *(f32 *)(p + 0x30); dst++; break;
             case 0x200: *dst = *(f32 *)(p + 0x34); dst++; break;
+            case 0x400: break;
+            case 0x800: break;
             case 0x10000: fn_801531F0((f32 *)(p + 0x44), sp2C); *dst = sc * sp2C[0]; dst++; break;
             case 0x20000: fn_801531F0((f32 *)(p + 0x44), sp2C); *dst = sc * sp2C[1]; dst++; break;
             case 0x40000: fn_801531F0((f32 *)(p + 0x44), sp2C); *dst = sc * sp2C[2]; dst++; break;
@@ -21305,6 +21316,80 @@ void fn_801774F8(Fn7F8Src *arg0, u8 *arg1) {
     }
 }
 
+void fn_8017795C(u8 **arg0, u8 *arg1, u8 *arg2) {
+    u8 *ctx = *arg0;
+    u8 *hdr = arg1 + 0x48;
+    s32 i;
+    u8 *p;
+    s32 *s;
+
+    ctx[0x6CD0] = arg1[1];
+    SETUP(0x8, 0x618C);
+    SETUP(0xC, 0x61B4);
+    SETUP(0x10, 0x61A0);
+    SETUP(0x14, 0x61C8);
+    SETUP(0x18, 0x60D8);
+    SETUP(0x1C, 0x6150);
+    SETUP(0x20, 0x61DC);
+    SETUP(0x24, 0x60EC);
+    SETUP(0x28, 0x6164);
+    SETUP(0x2C, 0x61EC);
+    SETUP(0x30, 0x6100);
+    SETUP(0x34, 0x6178);
+    SETUP(0x38, 0x61FC);
+    SETUP(0x3C, 0x6114);
+    SETUP(0x40, 0x6128);
+    SETUP(0x44, 0x613C);
+
+    s = *(s32 **)(ctx + 0x619C);
+    lbl_802000E8 = 0;
+    lbl_802000EC = 0;
+    s[0] = 0x100;
+    if (F(ctx, 0x6190) != 0) {
+        s[1] = fn_801715D0(s, ctx + 0x618C);
+    } else {
+        s[1] = 0;
+    }
+    s = *(s32 **)(ctx + 0x61C4);
+    lbl_802000E8 = 0;
+    lbl_802000EC = 0;
+    s[0] = 0x100;
+    if (F(ctx, 0x61B8) != 0) {
+        s[1] = fn_801715D0(s, ctx + 0x61B4);
+    } else {
+        s[1] = 0;
+    }
+    s = *(s32 **)(ctx + 0x60E8);
+    lbl_802000E8 = 1;
+    lbl_802000EC = arg1[0];
+    s[0] = 0x100;
+    if (F(ctx, 0x60DC) != 0) {
+        s[1] = fn_801715D0(s, ctx + 0x60D8);
+    } else {
+        s[1] = 0;
+    }
+    s = *(s32 **)(ctx + 0x6160);
+    lbl_802000E8 = 0;
+    lbl_802000EC = 2;
+    s[0] = 0x100;
+    if (F(ctx, 0x6154) != 0) {
+        s[1] = fn_801715D0(s, ctx + 0x6150);
+    } else {
+        s[1] = 0;
+    }
+    *(s32 *)(ctx + 0x6CC8) = 0x7F << arg1[0];
+    *(s32 *)(ctx + 0x6CCC) = -0x80 << arg1[0];
+    fn_80171860((char *)ctx);
+    fn_80171B14(ctx);
+    fn_80171D00(ctx, *(u16 *)(arg1 + 4), *(u16 *)(arg1 + 6));
+    p = ctx;
+    for (i = 0; i < 3; i++) {
+        fn_801738C0(ctx, i, arg2);
+        arg2 += *(s32 *)(p + 0x2C);
+        p += 0x38;
+    }
+}
+
 void fn_80177E5C(s32 arg0, s32 arg1, s32 arg2, s32 arg3) {
     M2C_UNK fn_80177E80(s32, s32, s32, s32, s32);
     fn_80177E80(arg0, arg1, arg2, arg3, arg2);
@@ -21387,16 +21472,4 @@ extern f32 lbl_80201CC4;
 extern f32 lbl_80201CC8;
 extern f32 lbl_80201CCC;
 extern f32 lbl_80201CD0;
-#define F(p, o) (*(u32 *)((p) + (o)))
-#define SETUP(hoff, a) \
-    do { \
-        u8 *q = hdr + *(u32 *)(arg1 + (hoff)); \
-        u32 v = *(u32 *)q; \
-        F(ctx, (a) + 4) = v; \
-        if (v == 0) { \
-            F(ctx, (a)) = 0; \
-        } else { \
-            F(ctx, (a)) = (u32)(q + 4); \
-        } \
-        F(ctx, (a) + 0xC) = -1; \
-    } while (0)
+
