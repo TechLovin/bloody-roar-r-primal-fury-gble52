@@ -16,7 +16,9 @@ typedef struct PadHist150 {
     u8 tail;
     u8 filled;
     u8 mode;
-    u8 pad5[0x25];
+    u8 pad5[3];
+    PadSet150 *buf;
+    u8 pad0c[0x1e];
     u8 flag;
     u8 flag2;
 } PadHist150;
@@ -4818,11 +4820,11 @@ s32 fn_8014315C(char *p) {
     extern f32 lbl_80201B4C;
     u8 *g = lbl_801FAEA0;
     char sp[0x40];
+    f32 y0, x0, w, x1, h, t, a, b, f, e;
     s32 mode;
     s32 i0, i1, i2;
-    u32 s;
     u32 v;
-    f32 y0, x0, w, x1, h, t, a, b, f, e;
+    u32 s;
     s = *(u16 *)(g + 6) - 8;
     if (*(f32 *)(p + 0x18) < (f32)s) {
         return 0;
@@ -4830,7 +4832,8 @@ s32 fn_8014315C(char *p) {
     x0 = (f32) * (u16 *)(p + 0x1C);
     x1 = (f32) * (u16 *)(p + 0x1E);
     v = *(u16 *)(p + 0x20);
-    if (!(v > s)) {
+    if (v > s) {
+    } else {
         v = s;
     }
     y0 = (f32)(v - s);
@@ -17291,29 +17294,29 @@ void fn_80173D5C(u8 *dst, s32 dstStride, u8 *src, s32 srcStride) {
     u8 *next = src + srcStride;
     u8 *dst1 = dst + dstStride;
     u8 *s1 = next;
-    dst[0] = (src[0] + (src[1] + next[0] + next[1] + 2)) >> 2;
-    dst[1] = (src[1] + (src[2] + next[1] + next[2] + 2)) >> 2;
-    dst[2] = (src[2] + (src[3] + next[2] + next[3] + 2)) >> 2;
-    dst[3] = (src[3] + (src[4] + next[3] + next[4] + 2)) >> 2;
+    dst[0] = (src[1] + next[0] + next[1] + 2 + src[0]) >> 2;
+    dst[1] = (src[2] + next[1] + next[2] + 2 + src[1]) >> 2;
+    dst[2] = (src[3] + next[2] + next[3] + 2 + src[2]) >> 2;
+    dst[3] = (src[4] + next[3] + next[4] + 2 + src[3]) >> 2;
     next += srcStride;
-    dst1[0] = (s1[0] + (s1[1] + next[0] + next[1] + 2)) >> 2;
-    dst1[1] = (s1[1] + (s1[2] + next[1] + next[2] + 2)) >> 2;
-    dst1[2] = (s1[2] + (s1[3] + next[2] + next[3] + 2)) >> 2;
-    dst1[3] = (s1[3] + (s1[4] + next[3] + next[4] + 2)) >> 2;
+    dst1[0] = (s1[1] + next[0] + next[1] + 2 + s1[0]) >> 2;
+    dst1[1] = (s1[2] + next[1] + next[2] + 2 + s1[1]) >> 2;
+    dst1[2] = (s1[3] + next[2] + next[3] + 2 + s1[2]) >> 2;
+    dst1[3] = (s1[4] + next[3] + next[4] + 2 + s1[3]) >> 2;
     s1 += srcStride;
     dst1 += dstStride;
     next += srcStride;
-    dst1[0] = (s1[0] + (s1[1] + next[0] + next[1] + 2)) >> 2;
-    dst1[1] = (s1[1] + (s1[2] + next[1] + next[2] + 2)) >> 2;
-    dst1[2] = (s1[2] + (s1[3] + next[2] + next[3] + 2)) >> 2;
-    dst1[3] = (s1[3] + (s1[4] + next[3] + next[4] + 2)) >> 2;
+    dst1[0] = (s1[1] + next[0] + next[1] + 2 + s1[0]) >> 2;
+    dst1[1] = (s1[2] + next[1] + next[2] + 2 + s1[1]) >> 2;
+    dst1[2] = (s1[3] + next[2] + next[3] + 2 + s1[2]) >> 2;
+    dst1[3] = (s1[4] + next[3] + next[4] + 2 + s1[3]) >> 2;
     s1 += srcStride;
     dst1 += dstStride;
     next += srcStride;
-    dst1[0] = (s1[0] + (s1[1] + next[0] + next[1] + 2)) >> 2;
-    dst1[1] = (s1[1] + (s1[2] + next[1] + next[2] + 2)) >> 2;
-    dst1[2] = (s1[2] + (s1[3] + next[2] + next[3] + 2)) >> 2;
-    dst1[3] = (s1[3] + (s1[4] + next[3] + next[4] + 2)) >> 2;
+    dst1[0] = (s1[1] + next[0] + next[1] + 2 + s1[0]) >> 2;
+    dst1[1] = (s1[2] + next[1] + next[2] + 2 + s1[1]) >> 2;
+    dst1[2] = (s1[3] + next[2] + next[3] + 2 + s1[2]) >> 2;
+    dst1[3] = (s1[4] + next[3] + next[4] + 2 + s1[3]) >> 2;
 }
 
 void fn_80174008(s32* out, s32* avg, s32* range, u8* src, s32 stride) {
