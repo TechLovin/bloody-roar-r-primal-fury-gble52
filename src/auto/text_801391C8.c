@@ -33,6 +33,15 @@ typedef struct Dst8014B558 {
     s32 f80;
     void *f84;
 } Dst8014B558;
+static inline int has8014B558(u32 f, u32 m) {
+    int r;
+    if (f & m) {
+        r = 1;
+    } else {
+        r = 0;
+    }
+    return r;
+}
 static inline void **make8014B558(u32 *p, void *owner) {
     extern u32 fn_8015B148();
     extern void **fn_8015B08C();
@@ -6590,11 +6599,11 @@ void fn_8014A620(N8014A620 *arg0, N8014A620 *arg1, N8014A620 *arg2, N8014A620 *a
     extern M2C_UNK fn_8014C11C();
     extern M2C_UNK fn_8014C31C();
     extern M2C_UNK fn_8015472C();
-    N8014A620 *c;
-    N8014A620 *d;
-    N8014A620 *x2;
-    N8014A620 *y2;
     N8014A620 *z2;
+    N8014A620 *y2;
+    N8014A620 *x2;
+    N8014A620 *d;
+    N8014A620 *c;
     s32 ok;
 
     if (arg0 != NULL) {
@@ -6618,8 +6627,8 @@ void fn_8014A620(N8014A620 *arg0, N8014A620 *arg1, N8014A620 *arg2, N8014A620 *a
                 ok = 1;
             }
             if (ok != 0) {
-                fn_80139200(arg0->f18, arg3 != NULL ? *(s32 *)((char *)arg3 + 8) : 0,
-                            arg2 != NULL ? *(s32 *)((char *)arg2 + 8) : 0);
+                fn_80139200(arg0->f18, arg2 != NULL ? *(s32 *)((char *)arg2 + 8) : 0,
+                            arg3 != NULL ? *(s32 *)((char *)arg3 + 8) : 0);
             }
         }
         if (!(arg0->f14 & 0x1000)) {
@@ -9401,8 +9410,8 @@ u32 fn_80153FC0(void *p, u32 count) {
     Pool3FC0 *pool = p;
     u32 *g = lbl_801A6D48;
     u32 bytes;
-    u32 blk;
-    s32 i, n;
+    char *blk;
+    u32 i;
     u32 start, end, avail;
     if (pool == NULL) {
         fn_801615F4(&g[4], 0xED, &lbl_801FF250);
@@ -9411,7 +9420,7 @@ u32 fn_80153FC0(void *p, u32 count) {
     if (g[0] != 0) {
         end = g[0] + g[2];
         start = (g[1] + pool->align) & ~pool->align;
-        blk = start;
+        blk = (char *)start;
         if (start > end) {
             return 0;
         }
@@ -9426,18 +9435,17 @@ u32 fn_80153FC0(void *p, u32 count) {
         g[1] = start + bytes;
         g[3] = end - g[1];
     } else {
-        blk = (u32)fn_80157BD0(bytes);
-        if (blk == 0) {
+        blk = (char *)fn_80157BD0(bytes);
+        if (blk == NULL) {
             return 0;
         }
         g[3] = g[3] - bytes;
     }
-    n = count - 1;
-    for (i = 0; i < n; i++) {
-        *(u32 *)(blk + pool->size * i) = blk + pool->size * (i + 1);
+    for (i = 0; i < count - 1; i++) {
+        *(char **)(blk + pool->size * i) = blk + pool->size * (i + 1);
     }
-    *(u32 *)(blk + pool->size * i) = (u32)pool->head;
-    pool->head = (char *)blk;
+    *(char **)(blk + pool->size * i) = pool->head;
+    pool->head = blk;
     pool->free += count;
     return count;
 }
