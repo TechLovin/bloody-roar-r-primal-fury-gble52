@@ -1243,7 +1243,7 @@ static inline u8 *Pool800A5C_alloc(Pool800A5C *p) {
         return NULL;
     }
     *pc = n;
-    p->used = *pc - s;
+    p->used = *pc - p->start;
     p->count++;
     return r;
 }
@@ -63343,14 +63343,13 @@ s32 fn_800C8FB4(s32 arg0, void *arg1v, void *arg2v, void *arg3v, void *arg4v) {
     extern void fn_800EF0E8(void *, const char *);
     extern s32 fn_800EEF54(const char *, void *);
     extern void fn_800ED4AC(void *, void *, s32, s32, s32, ...);
+    char *node;
+    char *cnt;
+    s32 n;
     char *arg1 = arg1v;
     char *t;
     s32 *f;
-    char *it;
     char *e;
-    s32 n;
-    char *cnt;
-    char *node;
     if ((u32)strlen(arg1) >= 0x20) {
         return 0;
     }
@@ -63382,12 +63381,12 @@ s32 fn_800C8FB4(s32 arg0, void *arg1v, void *arg2v, void *arg3v, void *arg4v) {
     *(char **)(node + 0xC) = *(char **)(cnt + 0xC);
     *(char **)(cnt + 0xC) = node + 4;
     *(s32 *)(cnt + 0x10) = *(s32 *)(cnt + 0x10) + 1;
-    it = *(char **)(cnt + 0xC);
-    while ((e = *(char **)it) != (char *)1) {
+    cnt = *(char **)(cnt + 0xC);
+    while ((e = *(char **)cnt) != (char *)1) {
         if (fn_800EEF54(arg1, e + 0x10) == 0) {
             n++;
         }
-        it = *(char **)(it + 8);
+        cnt = *(char **)(cnt + 8);
     }
     if (n > 1) {
         fn_800ED4AC(node + 0x30, lbl_801FEE88, 0x28, n, 0x29);
