@@ -974,6 +974,15 @@ static inline void cross_c56(V3_c56 *a, V3_c56 *b, V3_c56 *o) {
     o->y = az * bx - ax * bz;
     o->z = ax * by - ay * bx;
 }
+static inline V3_c56 crossr_c56(V3_c56 *a, V3_c56 *b) {
+    V3_c56 o;
+    f32 az = a->z, ay = a->y, ax = a->x;
+    f32 bx = b->x, by = b->y, bz = b->z;
+    o.x = ay * bz - az * by;
+    o.y = az * bx - ax * bz;
+    o.z = ax * by - ay * bx;
+    return o;
+}
 typedef struct F164Ctx { u8 pad0[0x10]; u8 *ents[0x17]; u8 pad6C[0xC4 - 0x6C]; u8 *pC4; u8 *pC8; u8 padCC[0xD8 - 0xCC]; s32 fD8; s32 fDC; u8 padE0[4]; s32 fE4; } F164Ctx;
 typedef struct B8288Ent { u8 pad0[0xA8]; s32 unkA8; u8 padAC[0xB4 - 0xAC]; } B8288Ent;
 typedef struct A23CSlot { u8 pad0[0xE9]; u8 unkE9; } A23CSlot;
@@ -34464,9 +34473,9 @@ int fn_8005A0A0(A5A0A0* arg0, B5A0A0* arg1, int arg2) {
 
 extern u8 lbl_80178B5C[];
 s32 fn_8005A23C(A23CSel *arg0, A23CObj *arg1) {
+    s32 target;
     s32 skip;
     s32 i;
-    s32 target;
     s32 v;
     s32 t;
 
@@ -43692,12 +43701,12 @@ void fn_8008B824(void *arg0) {
     int x;
     if (*(u32 *)(lbl_801A8C74 + 0x28) & 1) {
         v = *(s16 *)(p + 4);
-        if (v <= 0) x = 0; else x = v - 1;
+        x = (0 >= v) ? (0) : (v - 1);
         *(s16 *)(p + 4) = x;
     }
     if (*(u32 *)(lbl_801A8C74 + 0x28) & 2) {
         v = *(s16 *)(p + 4);
-        if (v >= 3) x = 3; else x = v + 1;
+        if (3 <= v) x = 3; else x = v + 1;
         *(s16 *)(p + 4) = x;
     }
     switch (*(s16 *)(p + 4)) {
@@ -43712,13 +43721,13 @@ void fn_8008B824(void *arg0) {
         break;
     case 3:
         if (lbl_80200DB4 != *(f32 *)(lbl_801A8C74 + 0xC) || lbl_80200DB4 != *(f32 *)(lbl_801A8C74 + 0x10)) {
-            f32 y = lbl_80200DD0;
             f32 z = lbl_80200DB4;
-            *(f32 *)(p + 8) = z;
+            f32 y = lbl_80200DD0;
             *(f32 *)(p + 0xC) = y;
+            *(f32 *)(p + 8) = z;
             *(f32 *)(p + 0x10) = lbl_80200DD4;
-            *(f32 *)(p + 0x14) = z;
             *(f32 *)(p + 0x18) = y;
+            *(f32 *)(p + 0x14) = z;
             *(f32 *)(p + 0x1C) = z;
             *(f32 *)(p + 0x24) = lbl_80200DD8;
             *(f32 *)(p + 0x28) = z;
@@ -61978,18 +61987,18 @@ void fn_800C56D0(f32 *arg0, f32 *arg1) {
     extern f32 lbl_80201318;
     extern f32 lbl_8020131C;
     V3_c56 c, a, b;
+    V3_c56 *pc = &c;
     f32 ab;
     f32 len;
-    f32 t;
 
     len = fn_80103BF4(arg1);
     if (lbl_80201304 != len) {
-        t = lbl_80201318 / len;
-        c.x = arg1[0] * t;
-        c.y = arg1[1] * t;
-        c.z = arg1[2] * t;
+        len = lbl_80201318 / len;
+        pc->x = arg1[0] * len;
+        pc->y = arg1[1] * len;
+        pc->z = arg1[2] * len;
     }
-    ab = c.y;
+    ab = pc->y;
     *(u32 *)&ab &= 0x7FFFFFFF;
     if (ab > lbl_8020131C) {
         a.x = lbl_80201318;
@@ -62000,28 +62009,28 @@ void fn_800C56D0(f32 *arg0, f32 *arg1) {
         a.y = lbl_80201318;
         a.z = lbl_80201304;
     }
-    cross_c56(&a, &c, &a);
+    cross_c56(&a, pc, &a);
     len = fn_80103BF4(&a);
     if (lbl_80201304 != len) {
-        t = lbl_80201318 / len;
-        a.x *= t;
-        a.y *= t;
-        a.z *= t;
+        len = lbl_80201318 / len;
+        a.x *= len;
+        a.y *= len;
+        a.z *= len;
     }
-    cross_c56(&a, &c, &b);
+    cross_c56(&a, pc, &b);
     len = fn_80103BF4(&b);
     if (lbl_80201304 != len) {
-        t = lbl_80201318 / len;
-        b.x *= t;
-        b.y *= t;
-        b.z *= t;
+        len = lbl_80201318 / len;
+        b.x *= len;
+        b.y *= len;
+        b.z *= len;
     }
     arg0[0] = a.x;
     arg0[4] = a.y;
     arg0[8] = a.z;
-    arg0[1] = c.x;
-    arg0[5] = c.y;
-    arg0[9] = c.z;
+    arg0[1] = pc->x;
+    arg0[5] = pc->y;
+    arg0[9] = pc->z;
     arg0[2] = b.x;
     arg0[6] = b.y;
     arg0[10] = b.z;
