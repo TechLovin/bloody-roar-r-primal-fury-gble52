@@ -1,7 +1,7 @@
 /* Functions from 0x80006680 to 0x800EBFE8, found by decomp-toolkit. */
 #include "common.h"
 typedef struct Sub5A0A0 { char p0[8]; unsigned unk8; char p1[0x18]; int unk24; int unk28; char p2[0x20]; int unk4C; int unk50; int unk54; int unk58; int unk5C; int unk60; char p3[0x78]; int unkDC; char p4[8]; unsigned char unkE8, unkE9, unkEA; } Sub5A0A0;
-typedef struct A5A0A0 { int unk24; } A5A0A0;
+typedef struct A5A0A0 { char pad[0x24]; int unk24; } A5A0A0;
 struct G801A8D78 { char pad[0x60]; int unk60; };
 extern s32 lbl_80180CA8[];
 extern u8 lbl_80178CB4[];
