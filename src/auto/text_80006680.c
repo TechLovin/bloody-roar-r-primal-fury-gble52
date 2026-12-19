@@ -48417,13 +48417,13 @@ extern char lbl_801FEBDC, lbl_801FEBE4, lbl_801FEBEC, lbl_801FEBF4, lbl_801FEBFC
 extern f32 lbl_802010EC, lbl_802010F0, lbl_802010F4;
 void fn_800AEDB8(void *, void *, f32);
 void fn_8009AA78(F9AA78 *p) {
-    char *s = lbl_80189460;
+    s32 i;
     s32 *pa = &p->f64;
     s32 *pb = &p->f68;
     s32 *pc = &p->f6C;
-    f32 *pq = p->f74;
     s32 *pf = &p->f60;
-    s32 i;
+    f32 *pq = p->f74;
+    char *s = lbl_80189460;
     fn_8000885C(p->f8, p->fA, 0);
     fn_80008910(lbl_802010EC, lbl_802010F0);
     fn_800088F4(0xFF, 0xFF, 0xFF, 0xFF);
