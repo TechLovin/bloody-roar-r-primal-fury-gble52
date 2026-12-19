@@ -149,6 +149,11 @@ typedef struct DB918Obj {
     s16 f58; s16 pad5A; s16 f5C; s16 f5E; s32 *f60; char pad64[0xC]; f32 f70; s32 f74;
 } DB918Obj;
 typedef struct { char pad[0x54]; s32 f54; s32 f58; } DB918Glob;
+typedef struct D67CElem { char pad0[4]; s32 f4; f32 f8[3]; f32 f14[3]; f32 f20[3]; char pad2C[8]; } D67CElem;
+typedef struct D67CObj {
+    u32 f0; s32 state; struct { char pad[0x14]; s32 f14; char pad18[0xF0]; u32 f108; char pad10C[0x14]; u32 f120; } *f8; u32 fC;
+    s32 f10; D67CElem *f14; s16 f18; s16 f1A; s16 f1C; s16 f1E; s16 f20; s16 pad22; s16 f24; s16 f26; u32 f28; char pad2C[4]; f32 f30; s32 f34;
+} D67CObj;
 typedef struct { s16 mode; s16 pad2; s16 s4; u16 flags; f32 f8; f32 fC; f32 f10; u8 pad14[0xC]; s32 i20; } Fn96F38A;
 static inline s32 fn_80031EFC_idx(s16 *p, s32 i) {
     s32 r;
@@ -3250,7 +3255,7 @@ s32 fn_80009420(void *s, int *colp, void *arg2) {
     int i;
     int tmp;
     if (str == 0) {
-        return;
+        return (s32)lbl_801A8958.k;
     }
     i = 0;
     for (; str[i] != 0; i++) {
@@ -3301,6 +3306,7 @@ s32 fn_80009420(void *s, int *colp, void *arg2) {
             continue;
         }
     }
+    return (s32)lbl_801A8958.k;
 }
 
 void fn_8000984C(void) {
@@ -24358,13 +24364,14 @@ extern char lbl_801FE3D4, lbl_801FE3D8, lbl_801FE3E0, lbl_801FE410;
 s32 fn_80051A00(int *p, s32 arg1) {
     extern void fn_800A76F0(s32, s32);
     char *b = lbl_801801E8;
-    int i, k;
+    int k, i;
     s32 ok;
     if (p[0] & 1) {
         fn_800A76F0(0x190, 0x190);
         fn_8005172C(12, 12, -1, (s32)(b + 0x1F8));
     }
-    if (p[2] == 0) {
+    switch (p[2]) {
+    case 0:
         fn_800A76F0(0x32, 0x64);
         fn_8005172C(12, 12, -1, (s32)(b + 0x1D4));
         fn_800A76F0(0x32, 0x96);
@@ -24381,7 +24388,8 @@ s32 fn_80051A00(int *p, s32 arg1) {
         for (k = 0; k < ((s32 *)&lbl_801AAFF8)[0x15]; k++) {
             fn_80051808(p, k, arg1);
         }
-    } else {
+        break;
+    default:
         fn_800A76F0(0x32, 0x64);
         fn_8005172C(12, 12, -1, (s32)(b + 0x1D4));
         fn_800A76F0(0x32, 0x96);
@@ -24434,6 +24442,7 @@ s32 fn_80051A00(int *p, s32 arg1) {
                 fn_8005172C(12, 12, -1, (s32)&lbl_801FE40C);
             }
         }
+        break;
     }
     return 1;
 }
