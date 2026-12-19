@@ -1,7 +1,7 @@
 /* Functions from 0x80006680 to 0x800EBFE8, found by decomp-toolkit. */
 #include "common.h"
 typedef struct A23CSlot { u8 pad0[0xE9]; u8 unkE9; } A23CSlot;
-typedef struct A23CSel { u8 pad0[0x18]; s32 *list; s32 count; u8 pad1C[0x54]; s32 n0; s32 n1; u8 pad80[8]; s32 a0[9]; s32 a1[1]; } A23CSel;
+typedef struct A23CSel { u8 pad0[0x18]; s32 *list; u8 pad1C[4]; s32 count; u8 pad24[0x54]; s32 n0; s32 n1; u8 pad80[8]; s32 a0[9]; s32 a1[1]; } A23CSel;
 typedef struct A23CObj { u8 pad0[0xC4]; A23CSlot *s0[5]; A23CSlot *s1[1]; u8 pad_DC[0x6C]; u32 flags; } A23CObj;
 typedef struct { s32 pad0; char *buf; char pad8[0x1c]; void *p24; void *p28; s32 cnt; } Fn14BF0;
 #define FN14BF0_W(o, v) (*(u32 *)(a->buf + (o)) = (v))
