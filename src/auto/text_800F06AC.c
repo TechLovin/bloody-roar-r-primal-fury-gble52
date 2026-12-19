@@ -1512,13 +1512,10 @@ s32 fn_800F20FC(s32 a0, s32 a1, s32 a2) {
 #pragma scheduling reset
 #pragma peephole reset
 s32 fn_800F2194(s32 arg0) {
-    s32 var_r31 = 3;
-    s32 r;
-    do {
-        r = fn_800F1628((s32 *)arg0);
-        var_r31 -= 1;
-        if (r == 0) break;
-    } while (var_r31 > 0);
+    s32 n;
+    for (n = 3; n > 0; n--) {
+        if (fn_800F1628((s32 *)arg0) == 0) break;
+    }
 }
 s32 fn_800F21E4(s32 arg0, s32 arg1, s32 arg2) {
     extern void fn_800F20FC(void);
@@ -2483,18 +2480,17 @@ s32 fn_800F3B8C(s32 arg0, s32 arg1, u32 *arg2, s32 arg3, s32 arg4) {
 #pragma peephole reset
 s32 fn_800F3B8C(s32, s32, u32 *, s32, s32);
 #pragma dont_inline on
-s32 fn_800F3CF0(s32 a, s32 b) {
-    s32 fn_800F3B8C(s32, s32, u32 *, s32, s32);
-    u32 sp8 = 4;
-    s32 r = fn_800F3B8C(a, b, &sp8, 0, 1);
+s32 fn_800F3CF0(void) {
+    s32 fn_800F3B8C(u32 *, M2C_UNK, M2C_UNK);
+    u32 sp8;
+    s32 var_r3;
 
-    if (r != 0) {
-        return r;
+    sp8 = 4U;
+    var_r3 = fn_800F3B8C(&sp8, 0, 1);
+    if ((var_r3 == 0) && (sp8 != 4U)) {
+        var_r3 = 0x700;
     }
-    if (sp8 != 4) {
-        return 0x700;
-    }
-    return r;
+    return var_r3;
 }
 #pragma dont_inline reset
 
@@ -3038,10 +3034,10 @@ void fn_800F5140(void) {
 }
 
 s32 TRKInitializeTarget(void) {
-    extern u32 gTRKState[];
     extern u32 lbl_801CFD78[];
-    gTRKState[0x98 / 4] = 1;
-    gTRKState[0x8C / 4] = fn_800F3A08();
+    u8 *p = (u8 *)gTRKState;
+    *(u32 *)(p + 0x98) = 1;
+    *(u32 *)(p + 0x8C) = fn_800F3A08();
     lbl_801CFD78[0] = 0xE0000000;
     return 0;
 }
@@ -20765,14 +20761,15 @@ void fn_8011CA70(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4) {
 }
 
 void fn_8011CB10(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4) {
-    u8 *g = (u8 *)gx;
-    u32 v = (arg0 << 16);
-    v = (v & 0xFFFF0000) | (u16)((u8)arg1 | (((u8)arg4) << 8));
+    u32 v = (u8)arg1;
+    v = (v & 0xFFFF00FF) | (((u8)arg4) << 8);
+    v = (v & 0xFFFF) | (arg0 << 16);
     v = (v & 0xFFC7FFFF) | (arg3 << 19);
     v = (v & 0xFF3FFFFF) | (arg2 << 22);
-    *(u8 *)0xCC008000 = 0x61;
-    *(u32 *)0xCC008000 = (v & 0xFFFFFF) | 0xF3000000;
-    *(u16 *)(g + 2) = 0;
+    v = (v & 0xFFFFFF) | 0xF3000000;
+    GXWGFifo.u8 = 0x61;
+    GXWGFifo.u32 = v;
+    *(u16 *)((u8 *)gx + 2) = 0;
 }
 
 void fn_8011CB60(s32 arg0, s32 arg1, u32 arg2) {
@@ -21396,14 +21393,14 @@ void fn_8011DF28(s32 arg0, s32 arg1, s32 arg2, s32 arg3) {
 void fn_8011DFD8(s32 *arg0, s32 *arg1, s32 *arg2, s32 *arg3) {
     u32 r7 = M2C_FIELD(gx, u32 *, 0xF8);
     u32 r8 = M2C_FIELD(gx, u32 *, 0xFC);
-    u32 m = r7 & 0x7FF000;
-    u32 r9 = m >> 12;
-    u32 r7b = r7 & 0x7FF;
-    u32 n = r8 & 0x7FF000;
-    *arg0 = r9 - 0x156;
-    *arg1 = r7b - 0x156;
-    *arg2 = ((n >> 12) - r9) + 1;
-    *arg3 = ((r8 & 0x7FF) - r7b) + 1;
+    s32 t = (r7 & 0x7FF000);
+    s32 b = (r8 & 0x7FF000);
+    s32 x = t >> 12;
+    s32 y = r7 & 0x7FF;
+    *arg0 = x - 0x156;
+    *arg1 = y - 0x156;
+    *arg2 = (b >> 12) - x + 1;
+    *arg3 = (r8 & 0x7FF) - y + 1;
 }
 
 void fn_8011E028(s32 arg0, s32 arg1) {
