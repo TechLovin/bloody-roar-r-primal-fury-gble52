@@ -410,6 +410,18 @@ extern SIStateX Packet_801D0900;
 extern u8 lbl_801D0980[];
 extern u32 Type_801A07F4[];
 extern char lbl_801D0ED8[];
+static void ChkSum_8010F234(u16 *ptr, s32 length, u16 *sum, u16 *inv) {
+    s32 i;
+    length /= 2;
+    *sum = 0;
+    *inv = 0;
+    for (i = 0; i < length; i++) {
+        *sum += ptr[i];
+        *inv += ~ptr[i];
+    }
+    if (*sum == 0xFFFF) *sum = 0;
+    if (*inv == 0xFFFF) *inv = 0;
+}
 extern s32 fn_8010ED74(s32, char *, s32);
 extern void fn_8010F084(void *, s32, void *, void *);
 extern void fn_800F7D94(void *, s32);
@@ -11549,6 +11561,53 @@ void fn_8010F084(void *p0, s32 arg1, void *p2, void *p3) {
     }
 }
 
+s32 fn_8010F234(char *arg0) {
+    u16 *blk = *(u16 **)(arg0 + 0x80);
+    u16 *q;
+    u16 sum, inv;
+    s32 i, cnt;
+    u8 *pw;
+    u8 *cp;
+    u64 s;
+    s32 slot;
+    if (blk[0x10] != 0 || blk[0x11] != *(u16 *)(arg0 + 8)) {
+        return -6;
+    }
+    sum = 0;
+    inv = 0;
+    q = blk;
+    cnt = 0x1FC / 2;
+    for (i = 0; i < cnt; i++) {
+        u16 v = *q++;
+        sum += v;
+        inv += ~v;
+    }
+    if (sum == 0xFFFF) sum = 0;
+    if (inv == 0xFFFF) inv = 0;
+    if (blk[0xFE] != sum || blk[0xFF] != inv) {
+        return -6;
+    }
+    if (blk[0x12] != fn_800F919C()) {
+        return -0xD;
+    }
+    s = ((u64)*(u32 *)((u8 *)blk + 0xC) << 32) | *(u32 *)((u8 *)blk + 0x10);
+    slot = (arg0 - lbl_801D0ED8) / 0x110;
+    pw = (u8 *)fn_800FBCB4() + slot * 0xC;
+    cp = (u8 *)blk;
+    for (i = 0; i < 0xC; i++) {
+        s = (s * 0x41C64E6DULL + 0x3039) >> 16;
+        if (*cp != (u8)(s + *pw)) {
+            fn_800FC03C(0);
+            return -6;
+        }
+        s = ((s * 0x41C64E6DULL + 0x3039) >> 16) & 0x7FFF;
+        pw++;
+        cp++;
+    }
+    fn_800FC03C(0);
+    return 0;
+}
+
 static inline void fn_8010F4B8_sum(u16 *p, s32 len, u16 *s1, u16 *s2) {
     u16 a = 0;
     u16 b = 0;
@@ -11616,6 +11675,59 @@ s32 fn_8010F4B8(void *arg0, s32 *arg1) {
     if (arg1 != 0) {
         *arg1 = cur;
     }
+    return bad;
+}
+
+s32 fn_8010F6F8(u8 *arg0, s32 *arg1) {
+    u8 *bufs[2];
+    s32 i;
+    s32 bad = 0;
+    s32 idx = 0;
+    for (i = 0; i < 2; i++) {
+        u8 *p = *(u8 **)(arg0 + 0x80) + ((i + 3) << 13);
+        u16 *w = (u16 *)(p + 4);
+        u16 sum = 0;
+        u16 inv = 0;
+        s32 n = 0x1FFC / 2;
+        bufs[i] = p;
+        for (; n > 0; n--) {
+            u16 v = *w++;
+            sum += v;
+            inv += ~v;
+        }
+        if (sum == 0xFFFF) sum = 0;
+        if (inv == 0xFFFF) inv = 0;
+        if (*(u16 *)p != sum || *(u16 *)(p + 2) != inv) {
+            *(u8 **)(arg0 + 0x88) = 0;
+            idx = i;
+            bad++;
+        } else {
+            u16 cnt = 0;
+            u16 k;
+            u16 *q = (u16 *)(p + 0xA);
+            for (k = 5; k < *(u16 *)(arg0 + 0x10); k++) {
+                if (*q == 0) cnt++;
+                q++;
+            }
+            if (cnt != *(u16 *)(p + 6)) {
+                *(u8 **)(arg0 + 0x88) = 0;
+                idx = i;
+                bad++;
+            }
+        }
+    }
+    if (bad == 0) {
+        u8 *cur = *(u8 **)(arg0 + 0x88);
+        if (cur == 0) {
+            if (*(s16 *)(bufs[0] + 4) - *(s16 *)(bufs[1] + 4) < 0) idx = 0;
+            else idx = 1;
+            *(u8 **)(arg0 + 0x88) = bufs[idx];
+            memcpy(bufs[idx], bufs[idx ^ 1], 0x2000);
+        } else {
+            idx = (cur == bufs[0]) ? 0 : 1;
+        }
+    }
+    if (arg1 != 0) *arg1 = idx;
     return bad;
 }
 
