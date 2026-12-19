@@ -3064,6 +3064,16 @@ extern s32 OSDisableScheduler(void);
 extern s32 OSEnableScheduler(void);
 extern void __OSReschedule(void);
 
+#define DSetTimer2(a, delta) do { \
+    delta = (a)->fire - __OSGetSystemTime(); \
+    if (delta < 0) { \
+        PPCMtdec(0); \
+    } else if (delta < 0x80000000LL) { \
+        PPCMtdec((u32)delta); \
+    } else { \
+        PPCMtdec(0x7FFFFFFF); \
+    } \
+} while (0)
 #define DSetTimer(a) do { \
     s64 delta = (a)->fire - __OSGetSystemTime(); \
     if (delta < 0) { \
@@ -3111,6 +3121,7 @@ void fn_800F7034(void *arg0) {
 void DecrementerExceptionCallback(u32 exception, void *context) {
     DAlarm *alarm;
     DAlarm *next;
+    DAlarm *head;
     void (*handler)(DAlarm *, void *);
     s64 time;
     u8 ctx[0x2c8];
@@ -3136,8 +3147,9 @@ void DecrementerExceptionCallback(u32 exception, void *context) {
     if (alarm->period > 0) {
         InsertAlarm(alarm, 0, handler);
     }
-    if (AlarmQueue_801FF950.head != 0) {
-        DSetTimer((DAlarm *)AlarmQueue_801FF950.head);
+    head = (DAlarm *)AlarmQueue_801FF950.head;
+    if (head != 0) {
+        DSetTimer(head);
     }
     OSDisableScheduler();
     OSClearContext((OSCtx *)ctx);
@@ -3780,28 +3792,10 @@ u32 fn_800F9280(u8 *arg0, u8 *arg1) {
     extern s32 lbl_801FF974;
     extern u8 *lbl_801FF978;
     extern s32 lbl_801FF97C;
-    extern s32 lbl_802017B8;
-    extern s32 lbl_802017BC;
-    s32 sp14;
-    s32 sp18;
-    s16 sp1C[4];
-    s16 *var_r30;
-    s32 temp_r0;
-    s32 temp_r25;
-    s32 temp_r27;
-    s32 temp_r29;
-    s32 temp_r5;
-    s32 temp_r6;
-    s32 temp_r8_2;
-    s32 temp_ret;
-    s32 var_r26;
-    u16 *temp_r3;
-    u16 temp_r4;
-    u16 temp_r8;
-    u16 var_r0;
-    u32 var_r31;
-    u8 *temp_r28;
-
+    extern u16 lbl_802017B8[4];
+    u16 buf[4];
+    u32 ret;
+    s32 i;
     lbl_801FF974 = 0;
     if (fn_800F919C() == 1) {
         fn_800F91F4((s32)arg1, 0x4D000, 0x1AFF00);
@@ -3809,56 +3803,44 @@ u32 fn_800F9280(u8 *arg0, u8 *arg1) {
         fn_800F91F4((s32)arg1, 0x3000, 0x1FCF00);
     }
     if (arg1[0] == 0x59 && arg1[1] == 0x61 && arg1[2] == 0x79) {
-        var_r31 = *(u32 *)(arg1 + 4);
+        ret = *(u32 *)(arg1 + 4);
     } else {
-        var_r31 = 0;
+        ret = 0;
     }
-    if (var_r31 != 0) {
+    if (ret != 0) {
         fn_800F9028(arg1, arg0);
         lbl_801FF970 = (FontHdr2 *)arg0;
         lbl_801FF978 = arg0 + ((FontHdr2 *)arg0)->w22;
         lbl_801FF97C = ((FontHdr2 *)arg0)->w1A * ((FontHdr2 *)arg0)->w1C;
-        if (lbl_801FEF38 <= 1U) {
-        } else {
-            temp_r0 = *(s32 *)0x800000CC;
-            if (temp_r0 != 0) {
-                if (temp_r0 >= 0) {
-                }
-                lbl_801FEF38 = 0;
+        if (lbl_801FEF38 > 1) {
+            if (*(s32 *)0x800000CC == 0) {
+                lbl_801FEF38 = (*(u16 *)0xCC00206E & 2) ? 1 : 0;
             } else {
-                if (*(u16 *)0xCC00206E & 2) {
-                    var_r0 = 1;
-                } else {
-                    var_r0 = 0;
-                }
-                lbl_801FEF38 = var_r0;
+                lbl_801FEF38 = 0;
             }
         }
         if (lbl_801FEF38 == 1) {
-            sp14 = lbl_802017B8;
-            sp18 = lbl_802017BC;
-            temp_ret = fn_800F8EF4(0x54);
-            var_r30 = sp1C;
-            var_r26 = 4;
-            temp_r8 = lbl_801FF970->w1A;
-            temp_r4 = lbl_801FF970->w10;
-            temp_r8_2 = (temp_ret % lbl_801FF97C) % temp_r8;
-            temp_r27 = ((temp_ret % lbl_801FF97C) / temp_r8) * lbl_801FF970->h12;
-            temp_r28 = (u8 *)lbl_801FF970 + lbl_801FF970->w24 + ((u32)((temp_ret / lbl_801FF97C) * lbl_801FF970->w14) >> 1);
-            temp_r25 = ((temp_r8_2 * temp_r4) / 8) * 0x10;
-            temp_r29 = ((temp_r8_2 * temp_r4) % 8) / 4;
-            do {
-                temp_r6 = temp_r27 + var_r26;
-                temp_r5 = ((temp_r27 + var_r26) % 8) * 2;
-                temp_r3 = (u16 *)(temp_r28 + (((lbl_801FF970->w1E / 8 << 5) / 2) * (temp_r6 / 8)) + temp_r25 + temp_r5 + temp_r29);
-                *temp_r3 = var_r30[-4];
-                fn_800F7D94(temp_r3, 2);
-                var_r26 += 1;
-                var_r30 += 1;
-            } while (var_r26 < 8);
+            s32 idx;
+            s32 page, m, cy, cx;
+            u8 *base;
+            *(u32 *)&buf[0] = *(u32 *)&lbl_802017B8[0];
+            *(u32 *)&buf[2] = *(u32 *)&lbl_802017B8[2];
+            idx = fn_800F8EF4(0x54);
+            page = idx / lbl_801FF97C;
+            m = idx - page * lbl_801FF97C;
+            cy = m / lbl_801FF970->w1A;
+            cx = m - cy * lbl_801FF970->w1A;
+            base = (u8 *)lbl_801FF970 + lbl_801FF970->w24 + ((u32)(page * lbl_801FF970->w14) >> 1);
+            for (i = 4; i < 8; i++) {
+                s32 py = cy * lbl_801FF970->h12 + i;
+                s32 px = cx * lbl_801FF970->w10;
+                u16 *p = (u16 *)(base + (((lbl_801FF970->w1E / 8 * 32) / 2) * (py / 8)) + (px / 8) * 16 + (py % 8) * 2 + (px % 8) / 4);
+                *p = buf[i - 4];
+                fn_800F7D94(p, 2);
+            }
         }
     }
-    return var_r31;
+    return ret;
 }
 
 #pragma optimization_level reset
@@ -10949,6 +10931,43 @@ void fn_8010F084(void *p0, s32 arg1, void *p2, void *p3) {
     if (*arg3 == 0xFFFF) {
         *arg3 = 0;
     }
+}
+
+s32 fn_8010F4B8(void *arg0, s32 *arg1) {
+    char *base = (char *)arg0;
+    u16 *blk[2];
+    u16 *dir[2];
+    s32 bad = 0;
+    s32 cur = 0;
+    s32 i;
+    for (i = 0; i < 2; i++) {
+        u16 a, b;
+        blk[i] = (u16 *)(*(char **)(base + 0x80) + ((i + 1) << 13));
+        dir[i] = (u16 *)((char *)blk[i] + 0x1FC0);
+        fn_8010F084(blk[i], 0x1FFC, &a, &b);
+        if (a != dir[i][0x3C / 2] || b != dir[i][0x3E / 2]) {
+            *(u16 **)(base + 0x84) = 0;
+            cur = i;
+            bad++;
+        }
+    }
+    if (bad == 0) {
+        if (*(u16 **)(base + 0x84) == 0) {
+            if ((s16)dir[0][0x3A / 2] - (s16)dir[1][0x3A / 2] < 0) {
+                cur = 0;
+            } else {
+                cur = 1;
+            }
+            *(u16 **)(base + 0x84) = blk[cur];
+            memcpy(blk[cur], blk[cur ^ 1], 0x2000);
+        } else {
+            cur = (*(u16 **)(base + 0x84) == blk[0]) ? 0 : 1;
+        }
+    }
+    if (arg1 != 0) {
+        *arg1 = cur;
+    }
+    return bad;
 }
 
 #pragma peephole on
