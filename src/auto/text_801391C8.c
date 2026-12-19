@@ -6361,9 +6361,9 @@ s32 fn_8014516C(S4516C *o, D4516C *d) {
     if (d->f4 & 1) {
         V3_4516C *v = (V3_4516C *)d->f24;
         if (v != NULL) {
-            setpos_4516C(o, v);
+            setposB_4516C(o, v, base);
         } else {
-            setpos_4516C(o, (V3_4516C *)(base + 0xF4));
+            setposB_4516C(o, (V3_4516C *)(base + 0xF4), base);
         }
     } else {
         f32 t = d->f20;
@@ -14380,6 +14380,13 @@ typedef struct Slot8015 {
     s32 *ptr;
 } Slot8015;
 
+typedef struct Owner8015 {
+    u8 pad0[0x21];
+    u8 sel;
+    u8 pad22[0x44 - 0x22];
+    Slot8015 slots[4];
+} Owner8015;
+
 #define KIND8015(out, p) \
     if ((p) == 0) { out = 0; } \
     else if ((u32)(p) + 0x10000 == 0xFFFF) { out = 2; } \
@@ -14669,27 +14676,24 @@ void fn_8015C39C(s32 *arg0, s32 a1, s32 a2, s32 a3, s32 a4, s32 a5, s32 a6, s32 
 void fn_8015C49C(s32 *base, s32 type, s32 ptrv, s32 idx) {
     s32 *ptr = (s32 *)ptrv;
     u8 *arg0 = (u8 *)base;
-    u8 *slot = arg0 + idx * 8;
-    u8 oldType = slot[0x45];
-    s32 *oldPtr = *(s32 **)(slot + 0x48);
+    Slot8015 *s = (Slot8015 *)(arg0 + idx * 8 + 0x44);
+    Slot8015 old = *s;
     u8 *tab = (u8 *)lbl_801A77C8;
-    u8 *kindp = slot + 0x44;
-    u8 *typep = slot + 0x45;
-    u8 *statep = slot + 0x46;
-    s32 **ptrp = (s32 **)(slot + 0x48);
+    s32 k;
 
-    *typep = type;
-    *ptrp = ptr;
-    *kindp = kind8015(ptr);
-    *statep = 0xFF;
+    s->type = type;
+    s->ptr = ptr;
+    KIND8015(k, ptr);
+    s->kind = k;
+    s->state = 0xFF;
     if (type == 7) {
-        *kindp = 0;
-        *statep = 7;
-        *ptrp = 0;
+        s->kind = 0;
+        s->state = 7;
+        s->ptr = 0;
     } else if (type >= 7 && type < 16) {
         s32 v;
-        *ptrp = 0;
-        *statep = 6;
+        s->ptr = 0;
+        s->state = 6;
         switch (type) {
         case 9: v = 7; break;
         case 10: v = 6; break;
@@ -14705,14 +14709,14 @@ void fn_8015C49C(s32 *base, s32 type, s32 ptrv, s32 idx) {
         } else if (arg0[0x21] != (u8)v) {
             fn_801615F4(&lbl_801FF370, 0x2EE, tab + 0x17C);
         }
-        *kindp = 6;
+        s->kind = 6;
     } else {
-        switch (*kindp) {
+        switch (s->kind) {
         case 0:
-            *ptrp = 0;
-            *kindp = 0;
-            *typep = 7;
-            *statep = 7;
+            s->ptr = 0;
+            s->kind = 0;
+            s->type = 7;
+            s->state = 7;
             break;
         case 1: {
             s32 ok;
@@ -14726,20 +14730,20 @@ void fn_8015C49C(s32 *base, s32 type, s32 ptrv, s32 idx) {
             if (ok == 0) {
                 fn_801615F4(&lbl_801FF370, 0x306, tab + 0x1A0);
             }
-            ref8015(*ptrp, *typep);
+            REF8015(s);
             break;
         }
         case 2:
             if (type != 5) {
                 fn_801615F4(&lbl_801FF370, 0x310, tab + 0x190);
             }
-            *statep = 4;
+            s->state = 4;
             break;
         case 3:
             if (type != 5) {
                 fn_801615F4(&lbl_801FF370, 0x314, tab + 0x190);
             }
-            *statep = 5;
+            s->state = 5;
             break;
         case 4: {
             s32 ok = ((u32)(type - 5) <= 1) ? 1 : 0;
@@ -14749,8 +14753,8 @@ void fn_8015C49C(s32 *base, s32 type, s32 ptrv, s32 idx) {
             if (((u8 *)ptr)[0xC] != 6) {
                 fn_801615F4(&lbl_801FF370, 0x30B, tab + 0x1E4);
             }
-            *typep = 6;
-            ref8015(*ptrp, *typep);
+            s->type = 6;
+            REF8015(s);
             break;
         }
         default:
@@ -14758,7 +14762,7 @@ void fn_8015C49C(s32 *base, s32 type, s32 ptrv, s32 idx) {
             break;
         }
     }
-    fn_8015B5F8(oldPtr, oldType);
+    fn_8015B5F8(old.ptr, old.type);
 }
 
 void fn_8015C888(s32 *arg0, s32 a1, s32 a2, s32 a3, s32 a4, s32 a5, s32 a6, s32 a7, s32 a8) {
@@ -17089,6 +17093,7 @@ void fn_80164820(u32 arg0) {
 }
 
 void fn_801648A8(void) {
+    s32 n;
     Col801643D8 sp28 = {255, 255, 255, 255};
     Col801643D8 sp1C, sp18, sp14, sp10, spC, sp8;
     Col801643D8 *q1C = &sp1C, *q18 = &sp18, *q14 = &sp14, *q10 = &sp10, *qC = &spC, *q8 = &sp8;
@@ -17112,8 +17117,8 @@ void fn_801648A8(void) {
             }
             switch (t->type) {
             case 0: {
-                s32 n = 0;
                 s8 *s = (s8 *)t->p;
+                n = 0;
                 if (s != NULL) {
                     s32 len = strlen((char *)s);
                     s32 i;
