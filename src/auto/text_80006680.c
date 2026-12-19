@@ -1299,6 +1299,10 @@ void fn_8008F7F0(void);
 void fn_8005AC58(u8 *arg0);
 void fn_8005ACF0(void *arg0);
 void fn_8005AB14(Fn8005AB14Obj *arg0);
+extern char lbl_801AA480[];
+extern s32 lbl_801FF580;
+extern s32 fn_800E7D4C(s16, s32, s32);
+extern void fn_8009E680(s32);
 s32 fn_8005B840(s32 arg0);
 s32 fn_8005BEE8(s32 arg0);
 s32 fn_8005C084(s32 arg0);
@@ -20818,8 +20822,9 @@ void fn_800470E8(OwnA *o, InA *in, OutA *out) {
     if (idx >= 0) {
         f32 *p;
         f32 z;
+        obj = m->ents[idx].obj;
         m->ents[idx].flags &= ~0x30000;
-        fn_8014C3B8(m->ents[idx].obj, 0x10);
+        fn_8014C3B8(obj, 0x10);
         p = m->ents[idx].pos;
         z = lbl_80200858;
         p[0] = z;
