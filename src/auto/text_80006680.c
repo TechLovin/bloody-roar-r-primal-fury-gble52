@@ -14299,7 +14299,6 @@ s32 fn_800474AC(f32 *arg0, f32 *arg1, s32 arg2) {
     extern f32 lbl_80200868;
     extern char lbl_801AA480[];
     struct { s32 k; void *p1; s32 p2; void *p3; f32 pad[4]; f32 a[4]; f32 b[4]; } h;
-    f32 v0 = lbl_80200858;
     s32 r = 0;
     if (*(u32 *)(*(char **)((char *)&lbl_801AAFF8 + 0x664) + 0x2C) == 0) {
         return 0;
@@ -14331,7 +14330,7 @@ s32 fn_800474AC(f32 *arg0, f32 *arg1, s32 arg2) {
             Sub17 *s = n->items;
             s32 i;
             for (i = 0; i < n->count; i++, s++) {
-                if (!(s->flags & 3) && v0 != s->f1C) {
+                if (!(s->flags & 3) && lbl_80200858 != s->f1C) {
                     r |= s->flags & 0xC000F000;
                 }
             }
@@ -28273,10 +28272,12 @@ E59AC *fn_800E59AC(s32 *arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4) {
 
 extern s32 lbl_801FEED8;
 extern s32 lbl_801FEEDC;
+#pragma dont_inline on
 void fn_800E6AA0(void) {
     s32 sp14[12];
     s32 sp10;
     s32 spC;
+    s32 sp8;
 
     fn_8011AB00(1);
     fn_8011AB4C(0, 0, 0, 0, 0, 2, 2);
@@ -28307,7 +28308,7 @@ void fn_800E6AA0(void) {
     fn_801198DC(0);
     fn_80013BC4();
 }
-
+#pragma dont_inline reset
 void fn_800E6C6C(u8 *arg0, u32 arg1) {
     extern s32 fn_80145108();
     extern f32 fn_80103BF4(void *);
