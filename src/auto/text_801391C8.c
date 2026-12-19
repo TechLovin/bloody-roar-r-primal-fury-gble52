@@ -3,6 +3,7 @@
 #define SETUP_80177E80(ioff, o) \
     p = (u32 *)(base + *(u32 *)(a1 + (ioff))); \
     { u32 v = *p; \
+    /* v after p */ \
     *(u32 *)(c + (o) + 4) = v; \
     if (v == 0) *(u32 *)(c + (o)) = 0; else *(u32 *)(c + (o)) = (u32)(p + 1); } \
     *(s32 *)(c + (o) + 0xc) = -1;
@@ -21980,7 +21981,6 @@ void fn_80177E80(u8 **arg0, u8 *a1, s32 arg2, s32 arg3, s32 arg4) {
     u8 *base = a1 + 0x4c;
     u8 *c = *arg0;
     u32 *p;
-    u32 v;
     s32 *q;
     c[0x6cd0] = a1[1];
     c[0x6cd1] = a1[0];
