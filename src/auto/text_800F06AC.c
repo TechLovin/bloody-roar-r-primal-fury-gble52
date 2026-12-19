@@ -4573,6 +4573,43 @@ void fn_80100BC4(u8 *arg0) {
     }
 }
 
+void fn_80100BC4(u8 *arg0);
+s32 SITransfer(s32 chan, u32 output, u32 outputBytes, u32 input, u32 inputBytes, u32 callback, s64 delay) {
+    s32 enabled;
+    s64 now;
+    s64 fire;
+    char *base = (char *)&Packet_801D0900;
+    SIPacketX *packet = (SIPacketX *)(base + chan * 0x20);
+
+    enabled = OSDisableInterrupts();
+    if (packet->chan != -1 || (s32)Si_801A07E0.pad == chan) {
+        OSRestoreInterrupts(enabled);
+        return 0;
+    }
+    now = __OSGetSystemTime();
+    if (delay == 0) {
+        fire = now;
+    } else {
+        fire = *(s64 *)(base + chan * 8 + 0x140) + delay;
+    }
+    if (now < fire) {
+        delay = fire - now;
+        fn_800F6FCC(base + chan * 0x28 + 0x80, (int)now, delay, (int)fn_80100BC4);
+    } else if (fn_8010060C(chan, output, outputBytes, input, inputBytes, callback)) {
+        OSRestoreInterrupts(enabled);
+        return 1;
+    }
+    packet->chan = chan;
+    packet->output = output;
+    packet->outputBytes = outputBytes;
+    packet->input = input;
+    packet->inputBytes = inputBytes;
+    packet->callback = callback;
+    *(s64 *)packet->pad = fire;
+    OSRestoreInterrupts(enabled);
+    return 1;
+}
+
 extern u32 lbl_801D0A60[][4];
 u32 fn_80101218(s32 chan, void *cb) {
     s32 enabled;
@@ -8929,7 +8966,7 @@ s32 fn_80111AFC(void *arg0, s32 arg1, s32 arg2, s32 arg3, void *arg4) {
 }
 
 extern s32 fn_8010E9B8(s32, s32, s32, s32, void *);
-extern void fn_80111C44(void);
+extern void fn_80111C44(s32, s32);
 #pragma peephole on
 void fn_80111DB4(s32 arg0, s32 arg1) {
     void fn_8010D1C4(s32, s32);
@@ -10627,14 +10664,14 @@ void fn_80118340(void) {
 
 extern u8 lbl_801FEFC0[4], lbl_801FEFC4[4], lbl_801FEFC8[4];
 void fn_801187F8(void) {
-    u8 *g;
+    u8 *g = gx;
     u32 a, b;
     *(u8 *)0xCC008000 = 8;
     *(u8 *)0xCC008000 = 0x50;
-    *(u32 *)0xCC008000 = *(u32 *)((u8 *)gx + 0x14);
+    *(u32 *)0xCC008000 = *(u32 *)(g + 0x14);
     *(u8 *)0xCC008000 = 8;
     *(u8 *)0xCC008000 = 0x60;
-    *(u32 *)0xCC008000 = *(u32 *)((u8 *)gx + 0x18);
+    *(u32 *)0xCC008000 = *(u32 *)(g + 0x18);
     fn_80118340();
     g = gx;
     if (*(u16 *)(g + 4) != 0) {
@@ -11039,6 +11076,37 @@ void fn_80119B14(u16 arg0) {
     *p = (*p & 0xFFFFFF) | 0x4D000000;
 }
 
+void fn_8011AE8C(s32 arg0, u16 arg1, u16 arg2, s32 *arg3, s32 *arg4, s32 *arg5);
+void fn_80119B58(u16 arg0, u16 arg1, s32 arg2, u8 arg3) {
+    u32 *p;
+    s32 a, b, c;
+    s32 v = arg2 & 0xF;
+    *(u8 *)((u8 *)gx + 0x200) = 0;
+    if (arg2 == 0x13) {
+        v = 0xB;
+    }
+    if (arg2 == 0x26 || (arg2 < 4 && arg2 >= 0)) {
+        p = (u32 *)((u8 *)gx + 0x1FC);
+        *p = (*p & 0xFFFE7FFF) | 0x18000;
+    } else {
+        p = (u32 *)((u8 *)gx + 0x1FC);
+        *p = (*p & 0xFFFE7FFF) | 0x10000;
+    }
+    *(u8 *)((u8 *)gx + 0x200) = (arg2 & 0x10) == 0x10;
+    p = (u32 *)((u8 *)gx + 0x1FC);
+    *p = (*p & 0xFFFFFFF7) | (v & 8);
+    fn_8011AE8C(arg2, arg0, arg1, &a, &b, &c);
+    *(u32 *)((u8 *)gx + 0x1F8) = 0;
+    p = (u32 *)((u8 *)gx + 0x1F8);
+    *p = (*p & 0xFFFFFC00) | (a * c);
+    p = (u32 *)((u8 *)gx + 0x1F8);
+    *p = (*p & 0xFFFFFF) | 0x4D000000;
+    p = (u32 *)((u8 *)gx + 0x1FC);
+    *p = (*p & 0xFFFFFDFF) | (arg3 << 9);
+    p = (u32 *)((u8 *)gx + 0x1FC);
+    *p = (*p & 0xFFFFFF8F) | ((v & 7) << 4);
+}
+
 void fn_80119CC8(s32 arg0) {
     u32 *p;
     p = (u32 *)((u8 *)gx + 0x1EC);
@@ -11113,6 +11181,64 @@ extern f32 lbl_80201818;
 void fn_8011A0D4(s32 arg0) {
     u32 *p = (u32 *)((u8 *)gx + 0x1EC);
     *p = (*p & 0xFFFFFE7F) | (arg0 << 7);
+}
+
+void fn_8011A0F0(u32 arg0, u8 arg1) {
+    u8 flag;
+    u32 *p;
+    u32 v;
+    u32 t;
+    if (arg1 != 0) {
+        u8 *g = gx;
+        t = (((*(u32 *)(g + 0x1D8) & ~1) | 1) & ~0xE) | 0xE;
+        *(u8 *)0xCC008000 = 0x61;
+        *(u32 *)0xCC008000 = t;
+        t = *(u32 *)(g + 0x1D0) & ~3;
+        *(u8 *)0xCC008000 = 0x61;
+        *(u32 *)0xCC008000 = t;
+    }
+    flag = 0;
+    if (arg1 != 0 || (*(u32 *)((u8 *)gx + 0x1DC) & 7) == 3) {
+        v = *(u32 *)((u8 *)gx + 0x1DC);
+        if (((v >> 6) & 1) == 1) {
+            *(u8 *)0xCC008000 = 0x61;
+            flag = 1;
+            *(u32 *)0xCC008000 = v & ~0x40;
+        }
+    }
+    {
+        u8 *g = gx;
+        *(u8 *)0xCC008000 = 0x61;
+        *(u32 *)0xCC008000 = *(u32 *)(g + 0x1E0);
+        *(u8 *)0xCC008000 = 0x61;
+        *(u32 *)0xCC008000 = *(u32 *)(g + 0x1E4);
+        *(u8 *)0xCC008000 = 0x61;
+        *(u32 *)0xCC008000 = *(u32 *)(g + 0x1E8);
+        *(u8 *)0xCC008000 = 0x61;
+        *(u32 *)0xCC008000 = ((arg0 >> 5) & 0xFFFFFF) | 0x4B000000;
+        *(u32 *)(g + 0x1EC) = (*(u32 *)(g + 0x1EC) & ~0x7F800) | ((arg1 << 11) & 0x7F800);
+    }
+    p = (u32 *)((u8 *)gx + 0x1EC);
+    *p = (*(u32 *)((u8 *)gx + 0x1EC) & ~0x4000) | 0x4000;
+    p = (u32 *)((u8 *)gx + 0x1EC);
+    *p = (*(u32 *)((u8 *)gx + 0x1EC) & 0xFFFFFF) | 0x52000000;
+    *(u8 *)0xCC008000 = 0x61;
+    {
+        u8 *g = gx;
+        *(u32 *)0xCC008000 = *(u32 *)(g + 0x1EC);
+        if (arg1 != 0) {
+            *(u8 *)0xCC008000 = 0x61;
+            *(u32 *)0xCC008000 = *(u32 *)(g + 0x1D8);
+            *(u8 *)0xCC008000 = 0x61;
+            *(u32 *)0xCC008000 = *(u32 *)(g + 0x1D0);
+        }
+    }
+    if (flag != 0) {
+        u8 *g = gx;
+        *(u8 *)0xCC008000 = 0x61;
+        *(u32 *)0xCC008000 = *(u32 *)(g + 0x1DC);
+    }
+    *(u16 *)((u8 *)gx + 2) = 0;
 }
 
 void fn_8011A3F0(void) {
