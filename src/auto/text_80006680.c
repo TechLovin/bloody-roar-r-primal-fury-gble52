@@ -5888,6 +5888,7 @@ s32 fn_80024858(void) {
     return 0;
 }
 
+#pragma dont_inline on
 s32 fn_800248B4(void) {
     s32 *g = (s32 *)&lbl_801AAFF8;
     if (g[3] == 0) {
@@ -6570,6 +6571,38 @@ void fn_80036C2C(char *arg0, s32 arg1) {
             if (*(s32 *)(arg0 + 0x23C) < 0) *(s32 *)(arg0 + 0x23C) = 0;
         }
     }
+}
+
+void fn_800371D8(s16 arg0, s16 arg1, s16 arg2) {
+    lbl_801AA188[0x36 / 2] = arg1;
+    lbl_801AA188[0x3E / 2] = 0;
+    lbl_801AA188[0x46 / 2] = 0x64;
+    lbl_801AA188[0x4E / 2] = 0;
+    lbl_801AA188[0xC / 2] = 1;
+    lbl_801AA188[0x38 / 2] = arg2;
+    lbl_801AA188[0x40 / 2] = 0;
+    lbl_801AA188[0x48 / 2] = 0x64;
+    lbl_801AA188[0x50 / 2] = 0;
+    lbl_801AA188[0xE / 2] = 0;
+    lbl_801AA188[0x3A / 2] = 0;
+    lbl_801AA188[0x42 / 2] = 0;
+    lbl_801AA188[0x4A / 2] = 0x64;
+    lbl_801AA188[0x52 / 2] = 0;
+    lbl_801AA188[0x10 / 2] = 1;
+    lbl_801AA188[0x3C / 2] = 0;
+    lbl_801AA188[0x44 / 2] = 0;
+    lbl_801AA188[0x4C / 2] = 0x64;
+    lbl_801AA188[0x54 / 2] = 0;
+    lbl_801AA188[0x12 / 2] = 1;
+    lbl_801AA188[0x2C / 2] = 0;
+    lbl_801AA188[0x30 / 2] = 0;
+    lbl_801AA188[0x32 / 2] = arg0;
+    lbl_801AA188[0x34 / 2] = 0x80;
+    lbl_801AA188[0x60 / 2] = 0xD;
+    lbl_801AA188[0x62 / 2] = 0xA;
+    lbl_801AA188[0x64 / 2] = 0xC;
+    lbl_801AA188[0x66 / 2] = 8;
+    lbl_801AA188[0x68 / 2] = 0xA;
 }
 
 s32 fn_80037284(s32 arg0) {
@@ -11429,6 +11462,25 @@ void fn_800AB744(u32 *arg0) {
         }
         lbl_801FF70C[2] = (u32)arg0;
         lbl_801FF70C[1] = (u32)arg0;
+    }
+}
+
+void fn_800AED1C(f32 *arg1, f32 *arg2, s32 arg3) {
+    extern char *fn_800AB49C(s32);
+    extern void fn_800AB744(s32);
+    char *p = fn_800AB49C(1);
+    if (p != NULL) {
+        *(f32 *)(p + 8) = arg1[0];
+        *(f32 *)(p + 0xC) = arg1[1];
+        *(f32 *)(p + 0x10) = arg1[2];
+        *(f32 *)(p + 0x14) = arg2[0];
+        *(f32 *)(p + 0x18) = arg2[1];
+        *(f32 *)(p + 0x1C) = arg2[2];
+        *(s32 *)(p + 0x20) = arg3;
+        *(s32 *)(p + 0x24) = arg3;
+        *(s8 *)(p + 7) = 6;
+        *(s16 *)(p + 4) = 0x17;
+        fn_800AB744(6);
     }
 }
 
