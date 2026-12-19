@@ -4074,6 +4074,44 @@ void fn_8000C17C(void *arg0) {
     fn_800F7574(fn_8014F5EC(), arg0);
 }
 
+extern s32 lbl_801FF4A8;
+void fn_8000C1BC(s32 arg0, s32 arg1) {
+    Unk801AA3A8 *g = &lbl_801AA3A8;
+    s32 i;
+    s32 **tbl;
+    s32 p;
+    if (arg0 == 0) {
+        lbl_801FF4A8 = 0;
+        g->unk0 = 0;
+        g->unk2 = 0;
+        g->unk8 = 0;
+        g->unkC = 0;
+        g->unk10 = 0;
+        g->unk14 = 0;
+        return;
+    }
+    g->unk0 = 1;
+    g->unk2 = 0;
+    g->unk4 = arg0 - 1;
+    tbl = &g->unk8;
+    g->unk8 = (s32 *)fn_80007870(lbl_801A8760, arg0 * 0xC);
+    for (i = 0; i < arg0; i++) {
+        (*tbl)[i * 3] = 0;
+        (*tbl)[i * 3 + 1] = 0;
+        (*tbl)[i * 3 + 2] = 0;
+    }
+    if (arg1 > 0) {
+        g->unkC = arg1;
+        p = fn_80007870(lbl_801A8760, arg1);
+        g->unk10 = p;
+        g->unk14 = p;
+    } else {
+        g->unkC = 0;
+        g->unk10 = 0;
+        g->unk14 = 0;
+    }
+}
+
 void fn_8000C424(void) {
     s32 **tbl;
     s32 i;
@@ -22685,6 +22723,61 @@ s32 fn_8008F0AC(void) {
     return 1;
 }
 
+s32 fn_8008F0B4(s32 arg0, s32 arg1) {
+    u32 base = lbl_801ACD20[arg0 >> 8];
+    u32 key = arg0 & 0xFF;
+    s32 id;
+    Node161 *t;
+    key += base;
+    switch (arg1) {
+    case 0:
+        id = fn_80124F10((u16)key, 0xFF, 0x40, 0, 2, 0x5B, lbl_801FF634, 0x5D, 0);
+        if (lbl_801FFFC0 != NULL || (fn_8008E0FC(), lbl_801FFFC0 != NULL)) {
+            t = lbl_801FFFC0;
+            lbl_801FFFC0 = t->next;
+            t->id = id;
+            t->key = key;
+            t->next = *lbl_801FFFC4;
+            *lbl_801FFFC4 = t;
+        }
+        break;
+    case 1:
+        id = fn_80124F10((u16)key, 0xFF, 0x40, 0, 2, 0x5B, lbl_801FF634, 0x5D, lbl_801FF638);
+        if (lbl_801FFFC0 != NULL || (fn_8008E0FC(), lbl_801FFFC0 != NULL)) {
+            t = lbl_801FFFC0;
+            lbl_801FFFC0 = t->next;
+            t->id = id;
+            t->key = key;
+            t->next = *lbl_801FFFC4;
+            *lbl_801FFFC4 = t;
+        }
+        break;
+    case 2:
+        id = fn_80124F10((u16)key, 0xFF, 0x40, 0, 2, 0x5B, lbl_801FF634, 0x5D, 0);
+        if (lbl_801FFFC0 != NULL || (fn_8008E0FC(), lbl_801FFFC0 != NULL)) {
+            t = lbl_801FFFC0;
+            lbl_801FFFC0 = t->next;
+            t->id = id;
+            t->key = key;
+            t->next = *lbl_801FFFC4;
+            *lbl_801FFFC4 = t;
+        }
+        break;
+    case 3:
+        id = fn_80124F10((u16)key, 0xFF, 0x40, 0, 2, 0x5B, 0, 0x5D, lbl_801FF638);
+        if (lbl_801FFFC0 != NULL || (fn_8008E0FC(), lbl_801FFFC0 != NULL)) {
+            t = lbl_801FFFC0;
+            lbl_801FFFC0 = t->next;
+            t->id = id;
+            t->key = key;
+            t->next = *lbl_801FFFC4;
+            *lbl_801FFFC4 = t;
+        }
+        break;
+    }
+    return 1;
+}
+
 s32 fn_8008F0B4(s32, s32);
 s32 fn_8008F318(u32 op, s32 arg, s32 a, s32 b) {
     extern s32 lbl_801FF614;
@@ -31558,7 +31651,7 @@ s32 fn_800C3614(S800C16C0 *arg0, s32 arg1, s32 *arg2) {
     extern void fn_800C4480(s32, s32, s32);
     extern void fn_800BE7BC(s32, void *);
     extern void fn_800BDFE8(s32);
-    s16 t;
+    s32 v;
     *(u32 *)(lbl_801A8D78 + 0x1370) &= 0xFFFFFFFB;
     switch (arg1) {
     case 0:
@@ -31599,8 +31692,8 @@ s32 fn_800C3614(S800C16C0 *arg0, s32 arg1, s32 *arg2) {
             return -1;
         }
         fn_800C4480(0, *arg2, 8);
-        t = arg0->f8;
-        if (t == 0 || (t = t - 1, arg0->f8 = t, t <= 0)) {
+        v = arg0->f8;
+        if (v == 0 || (arg0->f8 = v - 1, (s16)(v - 1) <= 0)) {
             arg0->f0 = 0xF0;
         }
         break;
@@ -31610,11 +31703,16 @@ s32 fn_800C3614(S800C16C0 *arg0, s32 arg1, s32 *arg2) {
             return -1;
         }
         fn_800C4480(0, *arg2, 8);
-        if (*arg2 < 0x46 ? *arg2 == 0x43 : *arg2 < 0x48) {
+        if (*arg2 < 0x46) {
+            if (*arg2 == 0x43) {
+                goto call;
+            }
+        } else if (*arg2 < 0x48) {
+call:
             fn_800C4480(0, 0x40, 0);
         }
-        t = arg0->f8;
-        if (t == 0 || (t = t - 1, arg0->f8 = t, t <= 0)) {
+        v = arg0->f8;
+        if (v == 0 || (arg0->f8 = v - 1, (s16)(v - 1) <= 0)) {
             arg0->f0 = 0xF0;
         }
         break;
