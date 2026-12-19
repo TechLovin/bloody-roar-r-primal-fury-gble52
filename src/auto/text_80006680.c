@@ -17,6 +17,8 @@ typedef struct FnA { char pad0[0x668]; FnObj *unk668; FnObj *unk66C; } FnA;
 typedef struct FnEnt { char pad0[4]; s16 unk4; s16 unk6; void *unk8; u32 unkC; void *unk10; void *unk14; void *unk18; u32 unk1C; u32 unk20; u32 unk24; void *unk28; void *unk2C; void *unk30; u32 unk34; u32 unk38; u32 unk3C; void *unk40; char pad44[8]; u32 unk4C; char pad50[8]; void *unk58; u32 unk5C; void *unk60; void *unk64; void *unk68; u32 unk6C; u32 unk70; u32 unk74; void *unk78; void *unk7C; void *unk80; u32 unk84; u32 unk88; u32 unk8C; void *unk90; char pad94[8]; u32 unk9C; char padA0[8]; void *unkA8; u32 unkAC; void *unkB0; void *unkB4; u32 unkB8; u32 unkBC; void *unkC0; void *unkC4; u32 unkC8; u32 unkCC; } FnEnt;
 typedef struct FnC { char pad0[0x30]; struct { char pad[0x10]; s32 unk10; } *unk30; } FnC;
 typedef struct FnD { char pad0[0x440]; struct { char pad[0x2C]; FnSub2C *unk2C; } *unk440; } FnD;
+extern void *memcpy(void *, const void *, unsigned long);
+static inline void fn_8003F258_cp(u32 n, void *s, void *d) { memcpy(d, s, n); }
 
 typedef struct E007CNode {
     s32 f0;
@@ -33801,7 +33803,7 @@ void fn_800BB0CC(char *arg0, s32 arg1) {
 }
 
 void fn_800BB1A8(char *arg0, char *arg1) {
-    extern u16 fn_80159278();
+    extern s32 fn_80159278();
     extern void fn_800BABCC(void *, void *, s32, s32);
     extern void *lbl_801FF778;
     extern f32 lbl_801FF77C;
@@ -33813,7 +33815,7 @@ void fn_800BB1A8(char *arg0, char *arg1) {
     s32 i;
     f32 *d;
     char *c;
-    s32 k;
+    f32 v;
     if (arg1 != NULL && chan != NULL) {
         lbl_801FF778 = arg1;
         if (arg1 != NULL) {
@@ -33821,20 +33823,34 @@ void fn_800BB1A8(char *arg0, char *arg1) {
         } else {
             lbl_801FF77C = lbl_802011F8;
         }
-        r = ((s32)fn_80159278() * 16) / 65536;
+        r = ((s32)(u16)fn_80159278() * 16) / 65536;
         if (r < 8) {
             i = *(s32 *)(arg1 + 4) * 4;
             d = lbl_801B1D60 + *(s32 *)(arg1 + 4) * 16;
             for (; i < (*(s32 *)(arg1 + 4) + 1) * 4; i++) {
-                for (k = 0; k < 3; k++) {
-                    f32 v = lbl_80197548[k];
-                    if (v > lbl_802011F8) {
-                        d[k] = (lbl_80197548[k] * (f32)fn_80159278()) / lbl_80201238;
-                    } else if (v < lbl_802011F8) {
-                        d[k] = v + ((-v * (f32)fn_80159278()) / lbl_80201238);
-                    } else {
-                        d[k] = lbl_802011F8;
-                    }
+                v = lbl_80197548[0];
+                if (v > lbl_802011F8) {
+                    d[0] = (lbl_80197548[0] * (f32)fn_80159278()) / lbl_80201238;
+                } else if (v < lbl_802011F8) {
+                    d[0] = v + ((-v * (f32)fn_80159278()) / lbl_80201238);
+                } else {
+                    d[0] = lbl_802011F8;
+                }
+                v = lbl_80197548[1];
+                if (v > lbl_802011F8) {
+                    d[1] = (lbl_80197548[1] * (f32)fn_80159278()) / lbl_80201238;
+                } else if (v < lbl_802011F8) {
+                    d[1] = v + ((-v * (f32)fn_80159278()) / lbl_80201238);
+                } else {
+                    d[1] = lbl_802011F8;
+                }
+                v = lbl_80197548[2];
+                if (v > lbl_802011F8) {
+                    d[2] = (lbl_80197548[2] * (f32)fn_80159278()) / lbl_80201238;
+                } else if (v < lbl_802011F8) {
+                    d[2] = v + ((-v * (f32)fn_80159278()) / lbl_80201238);
+                } else {
+                    d[2] = lbl_802011F8;
                 }
                 d += 4;
             }
@@ -33844,7 +33860,7 @@ void fn_800BB1A8(char *arg0, char *arg1) {
         for (i = 0; i < *(s32 *)(arg0 + 0x34); i++) {
             if (*(u32 *)(c + 4) & 1) {
                 if (r < 8 && (*(u32 *)c & 1)) {
-                    *(s16 *)(c + 0x58) = *(s32 *)(arg1 + 4) * 4 + ((s32)(fn_80159278() * 4) / 65536);
+                    *(s16 *)(c + 0x58) = *(s32 *)(arg1 + 4) * 4 + ((s32)((u16)fn_80159278() * 4) / 65536);
                 }
                 fn_800BABCC(arg0, chan, s, i);
             }
