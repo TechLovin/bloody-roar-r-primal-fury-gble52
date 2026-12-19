@@ -1688,6 +1688,16 @@ extern const f32 lbl_80201EB8, lbl_80201EBC, lbl_80201EC0;
 typedef struct ObjF801648A8 { struct Txt801648A8 *(*f)(void *); } ObjF801648A8;
 extern M2C_UNK lbl_801FF0D0;
 extern M2C_UNK lbl_801FF0D8;
+typedef struct E801738C0 {
+    u8 pad0[4];
+    s32 p;
+    u16 h;
+    u16 rows;
+    u16 c;
+    u8 pad1[0x28 - 0xe];
+    u16 w;
+    u8 pad2[0x38 - 0x2a];
+} E801738C0;
 typedef struct N8014EF5C {
     struct N8014EF5C *next;
     u32 w;
@@ -3055,14 +3065,13 @@ s32 fn_8013C144(s32 arg0) {
     return -1;
 }
 
-s32 fn_8013C1F4(s32 arg0) {
+s32 fn_8013C1F4(u32 arg0) {
     extern M2C_UNK lbl_801FF048;
     extern M2C_UNK lbl_801FF06C;
     extern char lbl_801A58AC[];
     extern void OSReport(char *, ...);
     extern void fn_8016164C(M2C_UNK *, M2C_UNK, M2C_UNK *);
-    u32 x = arg0;
-    switch (x) {
+    switch (arg0) {
     case 0: return 30;
     case 1: return 33;
     case 2: return 36;
@@ -9592,6 +9601,7 @@ void fn_8014B1CC(void *arg0) {
     }
 }
 
+#pragma auto_inline off
 void fn_8014B2F0(void *arg0) {
     extern void fn_801545D4(void *);
     char *p = arg0;
@@ -9613,7 +9623,7 @@ void fn_8014B2F0(void *arg0) {
         fn_8013F514();
     }
 }
-
+#pragma auto_inline reset
 void fn_8014B3A4(N14C1B8 *arg0, void *arg1, s32 arg2, s32 arg3) {
     extern void fn_8014D598(void *);
     extern void fn_80102FE4(void *, void *, void *);
@@ -11225,11 +11235,12 @@ void fn_8014E958(Obj58 *arg0, s32 arg1, s32 arg2, s32 arg3, u32 arg4) {
     } else {
         p = arg0;
     }
-    for (; p != 0; p = p->next) {
+    while (p != 0) {
         if (!(p->flags & 1) && (p->flags & mask)) {
             fn_801391C8((s32)p);
             (*(void (**)(Obj58 *, s32, s32, u32))((u8 *)p->vt + 0x3C))(p, arg1, arg2, arg4);
         }
+        p = p->next;
     }
     fn_801391C8(0);
     fn_8014C688(0);
@@ -11528,9 +11539,9 @@ u32 fn_8014F37C(s32 arg0) {
     extern void OSSetArenaLo(s32);
     extern u32 fn_800F7478(s32, s32);
     extern void fn_8016164C(void *, s32, void *);
-    extern char lbl_801A6AC0[];
+    extern u8 lbl_801A6AC0[];
     extern s32 lbl_801FEF20;
-    char *base = lbl_801A6AC0;
+    u8 *base = lbl_801A6AC0;
     u32 ret;
     u32 lo;
     u32 hi;
@@ -13353,17 +13364,17 @@ void fn_8015399C(f32 *dst, f32 *scale, void *quat, f32 *trans, f32 *div) {
 
 void fn_80153AAC(f32 *a, f32 *b, f32 *c, f32 t) {
     c[0] = t * a[0] + b[0];
+    c[5] = t * a[5] + b[5];
     c[1] = t * a[1] + b[1];
     c[2] = t * a[2] + b[2];
     c[3] = t * a[3] + b[3];
-    c[4] = t * a[4] + b[4];
-    c[5] = t * a[5] + b[5];
-    c[6] = t * a[6] + b[6];
+    *(c + 4) = t * *(a + 4) + b[4];
     c[7] = t * a[7] + b[7];
+    c[6] = t * a[6] + b[6];
+    *(c + 9) = t * a[9] + b[9];
     c[8] = t * a[8] + b[8];
-    c[9] = t * a[9] + b[9];
     c[10] = t * a[10] + b[10];
-    c[11] = t * a[11] + b[11];
+    *(c + 11) = t * a[11] + b[11];
 }
 
 void *fn_80153B70(void) {
@@ -15773,22 +15784,22 @@ void fn_801584C4(char *obj, s32 val) {
         fn_801615F4(lbl_801A7218, 0x244, &lbl_801FF318);
     }
     cur = *(s32 *)(obj + 0x1c);
-    if (cur == 0 || val == 0) {
-        if (cur == 0 && val == 0) {
-            goto end;
-        }
-        *(s32 *)(obj + 0x1c) = val;
-        if (val != 0) {
-            u32 *r = *(u32 **)(*(char **)(obj + 8) + 0x58);
-            if (r[0] == 0) {
-                fn_80157EEC(obj, ((u16 *)r)[2], ((u16 *)r)[3]);
-            }
-            fn_8013F254(*(void **)(obj + 8));
-        } else {
-            fn_8013F2B8(*(void **)(obj + 8));
-        }
+    if (cur != 0 && val != 0) {
+        return;
     }
-end:;
+    if (cur == 0 && val == 0) {
+        return;
+    }
+    *(s32 *)(obj + 0x1c) = val;
+    if (val != 0) {
+        u32 *r = *(u32 **)(*(char **)(obj + 8) + 0x58);
+        if (r[0] == 0) {
+            fn_80157EEC(obj, ((u16 *)r)[2], ((u16 *)r)[3]);
+        }
+        fn_8013F254(*(void **)(obj + 8));
+    } else {
+        fn_8013F2B8(*(void **)(obj + 8));
+    }
 }
 
 void fn_8015857C(void **head, void *item) {
@@ -18788,8 +18799,8 @@ void fn_80162990(N8016 *arg0, s32 arg1, u8 arg2, u8 arg3) {
     extern u8 *lbl_801FFFE0;
     extern char lbl_801A7CA0[];
     extern char lbl_801A7CB0[];
-    s32 off;
     N8016 *n;
+    u32 off;
     if (arg2 > (&lbl_801FFFC8)[1]) {
         fn_801615F4(lbl_801A7CA0, 0xCD, lbl_801A7CB0);
     }
@@ -18799,12 +18810,7 @@ void fn_80162990(N8016 *arg0, s32 arg1, u8 arg2, u8 arg3) {
     off = arg0->b3 * 4;
     for (n = *(N8016 **)(lbl_801FFFE4 + off); n != NULL && n->b5 < arg0->b5; n = n->prev) {
     }
-    if (n != NULL) {
-        n = n->next;
-    } else {
-        n = *(N8016 **)(lbl_801FFFE0 + off);
-    }
-    fn_80162874(arg0, (s32)n);
+    fn_80162874(arg0, (s32)(n != NULL ? n->next : *(N8016 **)(lbl_801FFFE0 + off)));
 }
 
 void fn_80162A64(N8016 *arg0, s32 arg1, N8016 *arg2) {
@@ -18916,8 +18922,7 @@ void fn_80162DAC(N8016 *arg0, u8 arg1, u8 arg2) {
     extern char lbl_801A7CA0[];
     extern char lbl_801A7CB0[];
     N8016 *n;
-    s32 next;
-    s32 pad;
+    s32 pad[2];
     if (arg1 > (&lbl_801FFFC8)[1]) {
         fn_801615F4(lbl_801A7CA0, 0x217, lbl_801A7CB0);
     }
@@ -18928,12 +18933,7 @@ void fn_80162DAC(N8016 *arg0, u8 arg1, u8 arg2) {
     while (n != NULL && n->b5 < arg0->b5) {
         n = n->prev;
     }
-    if (n != NULL) {
-        next = (s32)n->next;
-    } else {
-        next = *(s32 *)(lbl_801FFFE0 + arg0->b3 * 4);
-    }
-    fn_80162874(arg0, next);
+    fn_80162874(arg0, n != NULL ? (s32)n->next : *(s32 *)(lbl_801FFFE0 + arg0->b3 * 4));
 }
 
 void fn_80162E78(u8 *arg0, u8 *arg1) {
@@ -20394,16 +20394,14 @@ void fn_80165EF0(RefObj *obj, s32 idx) {
     if (idx < 0 || idx > 8) {
         return;
     }
-    i = 0;
     p = lbl_801FCC78;
-    do {
+    for (i = 0; i < 8; i++) {
         if (*p == obj) {
             fn_8014BAC8(*p);
             *p = NULL;
         }
-        i++;
         p++;
-    } while (i < 8);
+    }
     if (idx != 0) {
         lbl_801FCC78[idx - 1] = obj;
         if (obj != NULL) {
@@ -21530,17 +21528,16 @@ typedef struct SortNode { struct SortNode *next; u32 flags; } SortNode;
 typedef struct SortBucket { SortNode *head; SortNode **tail; } SortBucket;
 void fn_80170B7C(u32 *arg0, u32 *arg1) {
     u32 *t = lbl_801FCD48;
-    char *s = lbl_801A84F0;
-    u8 *b = (u8 *)arg0;
-    t[b[0x1d]] = 1;
+    u32 one = 1;
+    t[((u8 *)arg0)[0x1d]] = one;
     if (arg1 == NULL) {
-        if ((u32 *)t[32 + b[0x1d]] != arg0) {
-            fn_801615F4(s, 0x8A, s + 0xC);
+        if ((u32 *)t[32 + ((u8 *)arg0)[0x1d]] != arg0) {
+            fn_801615F4(lbl_801A84F0, 0x8A, lbl_801A84F0 + 0xC);
         }
-        t[32 + b[0x1d]] = *arg0;
+        t[32 + ((u8 *)arg0)[0x1d]] = *arg0;
     } else {
         if ((u32 *)*arg1 != arg0) {
-            fn_801615F4(s, 0x8D, s + 0x30);
+            fn_801615F4(lbl_801A84F0, 0x8D, lbl_801A84F0 + 0x30);
         }
         *arg1 = *arg0;
     }
