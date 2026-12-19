@@ -2924,7 +2924,7 @@ void fn_80145030(void *arg0, f32 farg0, f32 farg1, f32 farg2, f32 farg3) {
     }
 }
 
-u8 fn_8014504C(void *arg0) {
+s32 fn_8014504C(void *arg0) {
     if (arg0 == NULL) {
         return 1U;
     }
