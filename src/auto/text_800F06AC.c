@@ -6739,7 +6739,7 @@ s32 fn_800FD558(void) {
             break;
         default:
             OSReport(s + 0x788, thread);
-            fn_800F8BAC(s + 0x60, 0x5AC, lbl_801FEF40);
+            fn_800F8BAC(s + 0x60, 0x5AC, &lbl_801FEF40);
             break;
         }
         ARPT(0x5b1, 0x7D0, fn_800FAFA0((N800FAF *)thread));
