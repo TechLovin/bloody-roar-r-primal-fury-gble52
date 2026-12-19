@@ -19666,6 +19666,7 @@ static inline s32 hexdigit(s32 c) {
     }
     return 0;
 }
+#pragma always_inline reset
 #define HEXV(dst, ch) dst = hexdigit(ch)
 
 s32 fn_80164088(s8 *str, u8 *col, f32 x, f32 y) {
