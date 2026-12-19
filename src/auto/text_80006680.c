@@ -1,6 +1,7 @@
 /* Functions from 0x80006680 to 0x800EBFE8, found by decomp-toolkit. */
 #include "common.h"
 #define FLD(p, o, t) (*(t *)((u8 *)(p) + (o)))
+typedef struct SelRow { u8 pad[0x30]; s16 v[26]; } SelRow;
 typedef struct SelB { u32 pad0; u32 f4; u32 pad8[2]; s32 f10; s32 f14; s32 f18; u8 pad1c[0x40]; u32 f5C; } SelB;
 typedef struct SelA {
     u8 pad0[0x38]; SelB *f38; SelB *f3C; u8 pad40[4]; SelB *f44; SelB *f48; SelB *f4C;
