@@ -36564,10 +36564,11 @@ s32 fn_8008882C(s32 *arg0, u32 arg1) {
     return 0;
 }
 
-s32 fn_80088CE4(s32 *arg0, s32 arg1) {
+s32 fn_80088CE4(s32 *arg0, u32 arg1) {
     extern void fn_800C4480(s32, s32, s32);
     extern void fn_800085D0(void);
     s32 saved;
+    s32 pad[2];
     if (arg1 != 0) {
         *arg0 = 0xF0;
     }
@@ -36578,18 +36579,10 @@ s32 fn_80088CE4(s32 *arg0, s32 arg1) {
         break;
     case 1:
         if (lbl_801A8C34[10] & 0x100) {
-            if (arg0[2] >= 0x7D) {
-                arg0[2] = 0;
-            } else {
-                arg0[2] = arg0[2] + 1;
-            }
+            arg0[2] = (arg0[2] >= 0x7D) ? 0 : arg0[2] + 1;
         }
         if (lbl_801A8C34[10] & 0x200) {
-            if (arg0[2] <= 0) {
-                arg0[2] = 0x7D;
-            } else {
-                arg0[2] = arg0[2] - 1;
-            }
+            arg0[2] = (arg0[2] <= 0) ? 0x7D : arg0[2] - 1;
         }
         if ((arg0[2] & 1) == 0) {
             saved = *(s32 *)(lbl_801A8D78 + 0x1368);
@@ -36661,6 +36654,7 @@ s32 fn_80088CE4(s32 *arg0, s32 arg1) {
         case 0x45: fn_800C4480(0, 0x45, 8); break;
         case 0x46: fn_800C4480(0, 0x46, 8); break;
         case 0x48: fn_800C4480(0, 0x48, 8); break;
+        case 0x7D: break;
         }
         *(s32 *)(lbl_801A8D78 + 0x1368) = saved;
         break;
