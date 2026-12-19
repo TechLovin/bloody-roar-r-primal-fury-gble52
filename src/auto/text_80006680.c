@@ -521,6 +521,10 @@ typedef struct E2718 {
     u32 n;
     f32 step;
 } E2718;
+typedef struct { f32 x, y, z; } V3e;
+static inline void e_scale(V3e *a, f32 s, V3e *o) { o->x = a->x * s; o->y = a->y * s; o->z = a->z * s; }
+static inline void e_add(V3e *a, V3e *b, V3e *o) { o->x = a->x + b->x; o->y = a->y + b->y; o->z = a->z + b->z; }
+static inline void e_sub(V3e *a, V3e *b, V3e *o) { o->x = a->x - b->x; o->y = a->y - b->y; o->z = a->z - b->z; }
 typedef struct ColObj {
     u32 flags;
     u8 pad4[0xC];
@@ -24922,10 +24926,25 @@ void fn_8003B440(void *arg0, s32 arg1, s32 arg2) {
 void fn_8003B510(void *p, s32 unused) {
     s16 *h = (s16 *)p;
     s32 *w = (s32 *)p;
-    if (h[2] == 0) {
-        fn_8003B510_init(p, 0x11, 0);
+    s32 base;
+    s32 zero;
+    s32 i;
+    if (h[2] != 0) {
+        base = 0xB;
+        zero = 0;
     } else {
-        fn_8003B510_init(p, 0xB, 0);
+        base = 0x11;
+        zero = 0;
+    }
+    h[5] = base;
+    h[6] = zero;
+    h[7] = 0;
+    w[0x60 / 4] = 0;
+    for (i = 0; i < 9; i++) {
+        w[0x64 / 4 + i] = (base + i) % 18;
+    }
+    for (i = 0; i < 9; i++) {
+        w[0x88 / 4 + i] = zero;
     }
     h[0x2E / 2] = 0;
     h[0x30 / 2] = 0;
@@ -44112,8 +44131,8 @@ void fn_8008C63C(void) {
         }
     }
     if (lbl_801A8C34[10] & 0x1000) {
-        lbl_801FE9A8 = lbl_80200E38;
         lbl_801FE9AC = lbl_80200DC0;
+        lbl_801FE9A8 = lbl_80200E38;
         lbl_801FE9B0 = lbl_80200E3C;
         lbl_801FE9B4 = lbl_80200E40;
         lbl_801FE9B8 = lbl_80200DE0;
@@ -57838,8 +57857,8 @@ void fn_800BB1A8(char *arg0, char *arg1) {
     extern void fn_800BABCC(void *, void *, s32, s32);
     extern void *lbl_801FF778;
     extern f32 lbl_801FF77C;
-    extern f32 lbl_802011F8;
     extern f32 lbl_80201238;
+    extern f32 lbl_802011F8;
     f32 *src = lbl_80197548;
     f32 *d;
     f32 *p1;
@@ -57900,7 +57919,7 @@ void fn_800BB1A8(char *arg0, char *arg1) {
         for (i = 0; i < *(s32 *)(arg0 + 0x34); i++) {
             if (*(u32 *)(c + 4) & 1) {
                 if (r < 8 && (*(u32 *)c & 1)) {
-                    *(s16 *)(c + 0x58) = *(s32 *)(arg1 + 4) * 4 + ((s32)((u16)fn_80159278() * 4) / 65536);
+                    *(s16 *)((short)c + 0x58) = *(s32 *)(arg1 + 4) * 4 + ((s32)((u16)fn_80159278() * 4) / 65536);
                 }
                 fn_800BABCC(arg0, chan, s, i);
             }
