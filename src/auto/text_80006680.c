@@ -40705,7 +40705,7 @@ void fn_800C5DA4(EOwner *p, s32 arg1) {
     }
 }
 
-s32 fn_800C5ED8(void) {
+s32 fn_800C5ED8() {
     extern void fn_8000709C(void);
     extern void fn_800070DC(void);
     extern void fn_80007108(void);
