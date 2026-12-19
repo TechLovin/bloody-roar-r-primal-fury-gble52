@@ -3686,7 +3686,7 @@ void MEMIntrruptHandler(void) {
         handler(15);
         return;
     }
-    __OSUnhandledException(15);
+    ((void (*)(s32))__OSUnhandledException)(15);
 }
 
 extern u8 Config24MB[];
