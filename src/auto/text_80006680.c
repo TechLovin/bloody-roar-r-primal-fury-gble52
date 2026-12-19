@@ -4129,7 +4129,7 @@ void fn_80011864(EOwner *p) {
 }
 
 void fn_80010A64(void *, void *, void *);
-void fn_800127A4(void *arg0) {
+s32 fn_800127A4(void *arg0) {
     u8 *a = arg0;
     u8 *p = *(u8 **)(a + 0x38);
     u8 *q = *(u8 **)(p + 0xA8);
@@ -4269,19 +4269,14 @@ void fn_80012E54(void *arg0, u32 arg1) {
     u32 *p = *(u32 **)((char *)arg0 + 0x2C);
     if (p != NULL) {
         if ((*p & 3) == 0) {
-            s32 v;
+            s32 g;
             if (*p & 0x80) {
                 fn_80013BC4();
             } else {
                 fn_80013B80();
             }
-            v = *(s32 *)(lbl_801AA0EC + 0x34);
-            if (v == 0) {
-                if (*p & 0x100) {
-                    v = 1;
-                }
-            }
-            fn_8014EF50(v, 0);
+            g = *(s32 *)(lbl_801AA0EC + 0x34);
+            fn_8014EF50((g == 0 && (*p & 0x100)) ? 1 : g, 0);
             goto tail;
         }
     } else {
@@ -5577,7 +5572,7 @@ void *fn_80017D7C(s32 *arg0, s32 arg1, s32 arg2, LstHead *arg3) {
 
 void fn_8001A26C(void *arg0, f32 *arg1, f32 *arg2) {
     extern void fn_80103888(void *, f32 *, f32 *);
-    f32 z, y, x;
+    f32 x, y, z;
     switch (*(s32 *)arg0) {
     case 0x800000:
         z = arg1[2]; y = arg1[1]; x = *(f32 *)((u8 *)arg0 + 0x20);
