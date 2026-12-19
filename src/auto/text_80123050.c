@@ -7,7 +7,7 @@ typedef struct Fn80123050Obj {
     u8 pad38[0xA8 - 0x38]; u8 unkA8;
     u8 padA9[0x10C - 0xA9]; u8 unk10C; u8 pad10D; u16 unk10E; u32 unk110; u64 flags;
     u8 pad11C[0x11D - 0x11C]; u8 unk11D; u8 unk11E; u8 pad11F; u8 unk120;
-    u8 pad121[0x158 - 0x121]; s32 unk158; u8 pad15C[4]; f32 unk160; s32 unk164; s32 unk168; f32 unk16C;
+    u8 pad121[0x158 - 0x121]; u32 unk158; u8 pad15C[4]; f32 unk160; s32 unk164; s32 unk168; f32 unk16C;
     u16 unk170; u16 unk172; s32 unk174; s32 unk178;
     u8 pad17C[0x194 - 0x17C]; u8 unk194; u8 unk195; u8 unk196; u8 pad197[0x198 - 0x197];
     s32 unk198; s32 unk19C; s32 unk1A0;
@@ -39,16 +39,18 @@ extern void fn_80136A48(s32, u8, s32, s32, f32, f32, f32, f32);
 extern void fn_80123878(void *, s32, s32);
 
 void fn_80123050(s32 arg0) {
+    u8 *base = lbl_801E1618;
     Fn80123050Obj *p = &lbl_801FFCE8[arg0];
     u32 dt;
     s32 changed;
     f32 scale, f31;
     s32 idx;
     if (fn_80136468(arg0) != 0 || p->unk34 != 0) {
-        u32 old = p->unk30;
-        p->unk30 = lbl_801FFCFC;
-        dt = lbl_801FFCFC - old;
-        p->unk2C = lbl_801FFCF8;
+        u32 t0 = lbl_801FFCF8;
+        u32 t1 = lbl_801FFCFC;
+        dt = t1 - p->unk30;
+        p->unk30 = t1;
+        p->unk2C = t0;
         if ((p->flags & 0x8000) != 0) {
             p->unk1A0 += p->unk198 * (dt >> 8);
             if (p->unk198 < 0) {
@@ -73,9 +75,9 @@ void fn_80123050(s32 arg0) {
         } else {
             idx = 0x15;
         }
-        scale = *(f32 *)(lbl_801E1618 + p->unk11E * 0x30 + 0x5E8) * *(f32 *)(lbl_801E1618 + p->unk11E * 0x30 + 0x5D4) * *(f32 *)(lbl_801E1618 + idx * 0x30 + 0x5D4);
+        scale = *(f32 *)(base + p->unk11E * 0x30 + 0x5E8) * *(f32 *)(base + p->unk11E * 0x30 + 0x5D4) * *(f32 *)(base + idx * 0x30 + 0x5D4);
         if (p->unk120 != 0xFF) {
-            scale *= lbl_80201904 * (f32)lbl_801E1618[p->unk120 + 0xBD4];
+            scale *= lbl_80201904 * (f32)base[p->unk120 + 0xBD4];
             f31 = lbl_80201900 * (f32)p->unk158 * scale;
         } else {
             f31 = lbl_80201900 * (f32)p->unk158 * scale;
