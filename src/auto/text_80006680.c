@@ -529,6 +529,7 @@ static inline void vadd3(f32 *r, f32 *a, f32 *b) {
     r[2] = a[2] + b[2];
 }
 
+void fn_80036B58(char *, int);
 typedef struct PoolEnt { s32 a; f32 *p; f32 x, y, z; } PoolEnt;
 typedef struct Obj88 { u8 pad[0x10]; u8 *m10; } Obj88;
 typedef struct Obj90 { u8 pad0[0x20]; u8 *m20; u8 pad24[6]; u16 m2A; u8 pad2C[0x5C]; Obj88 *m88; u8 pad8c[4]; PoolEnt *m90; } Obj90;
