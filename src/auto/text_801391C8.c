@@ -3387,6 +3387,7 @@ extern s32 lbl_801FF378;
 extern s32 lbl_801A77F0[];
 extern s32 lbl_801A77C8[];
 extern s32 lbl_801FF384;
+typedef struct S8015D458Tbl { char pad[0x2E8]; s32 v; } S8015D458Tbl;
 typedef struct S8015D458Src {
     s32 f0; u8 pad4[4]; s32 f8; u8 fC; u8 fD; u8 fE; u8 fF; u8 f10; u8 pad11[3]; s32 f14;
     u8 f18; u8 f19; u8 f1A; u8 f1B; u8 f1C; u8 pad1D; u8 f1E; u8 f1F; u8 f20; u8 f21; u8 pad22[4];
@@ -15085,7 +15086,7 @@ void fn_8015D458(void *src, void *dst, s32 *a2, s32 *a3) {
         d->f30 = (s->fF == 0xFF) ? 0 : s->fF;
         d->f34 = (s->fE != 0) ? 1 : 0;
         if (s->fC == 0xFF) fn_801615F4(&lbl_801FF370, 0x54A, base + 0x2F8);
-        d->f38 = lbl_801A77C8[0x2E8 / 4 + s->fC];
+        d->f38 = ((s32 *)(base + s->fC * 4))[0x2E8 / 4];
         if (d->f38 == 0) *a2 = 0;
     }
     if (s->f19 == 0xFF || s->f14 == 0) {
@@ -15102,7 +15103,7 @@ void fn_8015D458(void *src, void *dst, s32 *a2, s32 *a3) {
         d->f54 = (s->f1B == 0xFF) ? 0 : s->f1B;
         d->f58 = (s->f1A != 0) ? 1 : 0;
         if (s->f18 == 0xFF) fn_801615F4(&lbl_801FF370, 0x56E, base + 0x314);
-        d->f5C = lbl_801A77C8[0x2E8 / 4 + s->f18];
+        d->f5C = ((s32 *)(base + s->f18 * 4))[0x2E8 / 4];
         if (d->f5C == 0) *a3 = 0;
     }
     d->f60 = 0;
@@ -18949,6 +18950,89 @@ s32 fn_80170C50(s32 arg0) {
     return lbl_801FCDC8[arg0];
 }
 
+SortNode *fn_80170CC0(s32 arg0, SortNode **arg1, SortNode **arg2) {
+    u32 *t = lbl_801FCD48;
+    SortBucket b[16];
+    SortNode *cur;
+    SortNode *nxt;
+    SortNode *h0, *h1;
+    SortNode **t0, **t1;
+    SortNode *r;
+    s32 i, k, key;
+    SortBucket *p;
+    cur = (SortNode *)t[32 + arg0];
+    if (t[arg0] == 0) {
+        if (cur == NULL) {
+            *arg1 = NULL;
+            *arg2 = NULL;
+            return NULL;
+        }
+        if (cur->flags & 8) {
+            *arg1 = cur;
+        } else {
+            *arg1 = NULL;
+        }
+        *arg2 = (SortNode *)t[16 + arg0];
+        return cur;
+    }
+    t[arg0] = 0;
+    if (cur == NULL) {
+        t[16 + arg0] = 0;
+        *arg1 = NULL;
+        *arg2 = NULL;
+        return NULL;
+    }
+    memset(b, 0, sizeof(b));
+    key = (cur->flags & 8) ? 0 : 1;
+    key = ((cur->flags >> 25) & 7) + key * 8;
+    b[key].head = cur;
+    k = key;
+    nxt = cur->next;
+    while (nxt != NULL) {
+        if ((cur->flags ^ nxt->flags) & 0x0E000008) {
+            b[k].tail = (SortNode **)cur;
+            key = (nxt->flags & 8) ? 0 : 1;
+            k = ((nxt->flags >> 25) & 7) + key * 8;
+            if (b[k].head == NULL) {
+                b[k].head = nxt;
+            } else {
+                *(SortNode **)b[k].tail = nxt;
+            }
+        }
+        cur = nxt;
+        nxt = nxt->next;
+    }
+    b[k].tail = (SortNode **)cur;
+    h0 = NULL; h1 = NULL; t0 = NULL; t1 = NULL;
+    p = b;
+    for (i = 0; i < 8; i++, p++) {
+        if (p->head != NULL) {
+            if (h0 == NULL) h0 = p->head; else *t0 = p->head;
+            t0 = p->tail;
+        }
+    }
+    for (i = 0; i < 8; i++, p++) {
+        if (p->head != NULL) {
+            if (h1 == NULL) h1 = p->head; else *t1 = p->head;
+            t1 = p->tail;
+        }
+    }
+    r = NULL;
+    if (t0 != NULL) {
+        r = h0;
+        *t0 = h1;
+    }
+    if (t1 != NULL) {
+        if (r == NULL) r = h1;
+        *t1 = NULL;
+    }
+    t[32 + arg0] = (u32)r;
+    t[16 + arg0] = (u32)h1;
+    *arg1 = h0;
+    *arg2 = h1;
+    return r;
+}
+
 void fn_801710F0(void) {
     u8 *b = lbl_801FCE08;
     u8 *t = b;
@@ -20140,11 +20224,15 @@ void fn_80178410(u8 *src, s16 *dst, s32 channels, u32 first, u32 count, u8 *st) 
     end = *(s16 **)(st + 0x14);
     if (channels == 2) {
         if (first == 1) {
-            *(s16 *)(st + 8) = ((src[0] << 8) & ~0x80) | (src[1] & 0x80);
-            st[0xB] = src[1] & 0x7F;
-            *(s16 *)(st + 0x20) = ((src[2] << 8) & ~0x80) | (src[3] & 0x80);
-            st[0x23] = src[3] & 0x7F;
+            u8 a = src[0];
+            u8 b = src[1];
+            u8 c = src[2];
+            u8 d = src[3];
+            *(s16 *)(st + 8) = ((a << 8) & ~0x80) | (b & 0x80);
+            st[0xB] = b & 0x7F;
             src += 4;
+            *(s16 *)(st + 0x20) = ((c << 8) & ~0x80) | (d & 0x80);
+            st[0x23] = d & 0x7F;
             dst[1] = *(s16 *)(st + 8);
             dst[0] = *(s16 *)(st + 0x20);
             dst += 2;
