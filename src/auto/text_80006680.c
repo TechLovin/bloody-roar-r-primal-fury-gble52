@@ -2,6 +2,7 @@
 #include "common.h"
 typedef struct TblEnt8C { u8 pad[0x30]; u8 a, b, c, d; } TblEnt8C;
 
+void fn_8008E238(s32 arg0);
 typedef struct { u8 pad0[0x48]; void *p48; u8 pad1[0x2C]; void *p78; u8 pad2[0x2C]; void *pA8; u8 pad3[0x2C]; void *pD8; } FnObjA;
 typedef struct { u8 pad0[0x10]; void *p10; void *p14; void *p18; void *p1C; void *p20; void *p24; u8 pad1[0x84]; f32 fAC; } FnObjB;
 
