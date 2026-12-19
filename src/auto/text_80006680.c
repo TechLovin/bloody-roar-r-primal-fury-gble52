@@ -35824,6 +35824,7 @@ s32 fn_800CB8A4(u8 *arg0, u32 arg1) {
     u8 *tbl = lbl_8019A940;
     s32 i;
     u32 *op;
+    u8 *e;
     u8 *item;
     if (arg1 != 0) {
         if (arg1 & 1) {
@@ -35864,8 +35865,13 @@ s32 fn_800CB8A4(u8 *arg0, u32 arg1) {
                 if (c == 0 || (c >= 0 && (*(s32 *)(item + 0x60) = c - 1, *(s32 *)(item + 0x60) == 0))) {
                     op = *(u32 **)(item + 0x50);
                     if (op != 0) {
-                        while ((op = ((Op17)*(void **)(tbl + ((*op >> 22) & 0x3FC) + 0x40))(arg0, item, 0)) != 0) {
-                            *(u32 **)(item + 0x50) = op;
+                        while (1) {
+                            u32 *nx;
+                            e = tbl + ((*op >> 22) & 0x3FC);
+                            nx = (*(Op17 *)(e + 0x40))(arg0, item, op);
+                            if (nx == 0) break;
+                            *(u32 **)(item + 0x50) = nx;
+                            op = nx;
                         }
                     }
                 }
@@ -35873,7 +35879,8 @@ s32 fn_800CB8A4(u8 *arg0, u32 arg1) {
             op = *(u32 **)(item + 0x64);
             if (op != 0) {
                 do {
-                    op = ((Op17)*(void **)(tbl + ((*op >> 22) & 0x3FC) + 0x40))(arg0, item, 0);
+                    e = tbl + ((*op >> 22) & 0x3FC);
+                    op = (*(Op17 *)(e + 0x40))(arg0, item, op);
                 } while (op != 0);
             }
         }
@@ -35888,7 +35895,8 @@ s32 fn_800CB8A4(u8 *arg0, u32 arg1) {
             op = *(u32 **)(item + 0x6C);
             if (op != 0) {
                 do {
-                    op = ((Op17)*(void **)(tbl + ((*op >> 22) & 0x3FC) + 0x40))(arg0, item, 0);
+                    e = tbl + ((*op >> 22) & 0x3FC);
+                    op = (*(Op17 *)(e + 0x40))(arg0, item, op);
                 } while (op != 0);
             }
         }
@@ -39863,32 +39871,3 @@ void *__va_arg(__va_list_struct *ap, unsigned char type) {
 }
 typedef struct Ent { s32 a; s32 b; s32 c; s32 d; u8 e; u8 pad; u16 f; s32 g; } Ent;
 extern void fn_800B1104(void);
-typedef struct Fn6D1D8Slot {
-    s32 unk0;
-    u32 *unk4;
-    u8 pad8[0x50];
-    u32 *unk58;
-    u8 pad5C[4];
-} Fn6D1D8Slot;
-
-typedef struct Fn6D1D8Ctx {
-    u8 pad0[4];
-    s32 unk4;
-    u32 unk8;
-    s32 unkC;
-    u32 unk10;
-    u32 *unk14;
-    s32 unk18;
-    s32 unk1C;
-    s32 unk20;
-    s32 unk24;
-    s32 unk28;
-    s32 unk2C;
-} Fn6D1D8Ctx;
-
-typedef struct Fn6D1D8Obj {
-    u8 pad0[4];
-    s32 unk4;
-    u8 pad8[8];
-    Fn6D1D8Ctx *unk10;
-} Fn6D1D8Obj;
