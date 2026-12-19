@@ -873,10 +873,7 @@ void fn_8013A978(Node8013A978 *node) {
         }
         if (node->f4C & 0x100) {
             Node8013A978 *n = node;
-            while (n != NULL) {
-                if ((n->f4C & 0xF) != 3) {
-                    return;
-                }
+            while (n != NULL && (n->f4C & 0xF) == 3) {
                 g->f174 = fn_8013D77C();
                 g->f178 = n->fA4;
                 g->f17C = n->fC;
@@ -2337,9 +2334,10 @@ void fn_80140F48(u8 *arg0, void *arg1) {
     extern void fn_80103888(void *, f32 *, f32 *);
     extern void fn_8014206C(void *, void *);
     f32 v[3];
-    s32 sp10;
-    sp10 = *(s32 *)(arg0 + 0x10);
-    fn_8011A6C0(arg0 + 0x50, &sp10);
+    s32 sp10[1];
+    s32 *p = sp10;
+    sp10[0] = *(s32 *)(arg0 + 0x10);
+    fn_8011A6C0(arg0 + 0x50, p);
     *(s32 *)(arg0 + 0x14) = *(s32 *)(arg0 + 0x10);
     fn_8014206C(arg0, v);
     fn_80103888(arg1, v, v);
@@ -4207,7 +4205,6 @@ void fn_8014D808(void *arg0) {
     Nd *o = arg0;
     Nd *b;
     Nd *a;
-    u32 fl;
     s32 r;
 
     o->flags |= 0x40;
@@ -4217,8 +4214,7 @@ void fn_8014D808(void *arg0) {
             if (a == NULL) {
                 fn_801615F4(&lbl_801FF148, 0x232, &lbl_801FF150);
             }
-            fl = a->flags;
-            r = (!(fl & 0x800000) && (fl & 0x40));
+            r = (!(a->flags & 0x800000) && (a->flags & 0x40));
             if (r) continue;
             a->flags |= 0x40;
             if (!(a->flags & 0x1000)) {
@@ -4227,8 +4223,7 @@ void fn_8014D808(void *arg0) {
                     if (b == NULL) {
                         fn_801615F4(&lbl_801FF148, 0x232, &lbl_801FF150);
                     }
-                    fl = b->flags;
-                    r = (!(fl & 0x800000) && (fl & 0x40));
+                    r = (!(b->flags & 0x800000) && (b->flags & 0x40));
                     if (r) continue;
                     fn_8014D808(b);
                 }
@@ -5475,9 +5470,11 @@ void fn_80154BD4(void *, s32, Cb801551AC);
 void fn_80154D3C(void *, s32, Cb801551AC);
 void fn_80154F80(void *, s32, Cb801551AC);
 void fn_80155654(void *, s32, s32, Cb801551AC);
-void fn_801551AC(u32 *n, s32 arg1, Cb801551AC arg2) {
+void fn_801551AC(void *arg0, s32 arg1, Cb801551AC arg2) {
     char sp14[12];
-    if (n != NULL) {
+    u32 *n;
+    if (arg0 != NULL) {
+        n = arg0;
         if (fn_801547BC(n, 1, sp14) != 0) {
             arg2(arg1, 0x35, sp14);
             arg2(arg1, 0x38, NULL);
