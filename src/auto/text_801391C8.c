@@ -10271,6 +10271,7 @@ void fn_80173784(void *a, u8 *dst, s32 stride, void *p, s32 w) {
     s32 n = w - 1;
     Fn80173784St *st = p;
     u16 *q;
+    s32 pad[2];
     st->f10 = *st->f8;
     st->f14 = *(u8 *)st->f8;
     while (n > 0) {
