@@ -1,5 +1,11 @@
 /* Functions from 0x801391C8 to 0x8017882C, found by decomp-toolkit. */
 #include "common.h"
+typedef struct ClrNode { s32 type; struct ClrNode *next; void *data; u8 kind; u8 fmt; u8 idx; u8 chan; } ClrNode;
+typedef struct ClrC { u8 c[4]; } ClrC;
+extern f32 lbl_80201E20;
+extern f64 lbl_80201E28;
+extern void fn_8011C7E4(s32, ClrC *);
+extern void fn_8011C8CC(s32, ClrC *);
 extern u32 lbl_801FD008[];
 #define NIB(o, off) { u32 t = (src[off] >> 4) & 0xF; out[o] = t; lo |= 1 << t; hi |= 0x80000000U >> t; }
 #define ROW1(r) NIB(r, 0) NIB(r + 1, 1) NIB(r + 2, 2) NIB(r + 3, 3) src += step;
