@@ -5900,24 +5900,24 @@ static inline s32 ReadSram(void *buffer) {
     extern s32 EXISelect(s32, s32, s32);
     extern s32 EXIImm(s32, u32 *, s32, s32, s32);
     extern s32 EXISync(s32);
-    s32 err;
+    s32 err = 0;
     u32 cmd;
     DCInvalidateRange(buffer, 0x40);
-    if (!EXILock(0, 1, 0)) {
-        return 0;
+    if (EXILock(0, 1, 0)) {
+        if (!EXISelect(0, 1, 3)) {
+            EXIUnlock(0);
+        } else {
+            cmd = 0x20000100;
+            err = !EXIImm(0, &cmd, 4, 1, 0);
+            err |= !EXISync(0);
+            err |= !EXIDma(0, buffer, 0x40, 0, 0);
+            err |= !EXISync(0);
+            err |= !EXIDeselect(0);
+            EXIUnlock(0);
+            err = !err;
+        }
     }
-    if (!EXISelect(0, 1, 3)) {
-        EXIUnlock(0);
-        return 0;
-    }
-    cmd = 0x20000100;
-    err = !EXIImm(0, &cmd, 4, 1, 0);
-    err |= !EXISync(0);
-    err |= !EXIDma(0, buffer, 0x40, 0, 0);
-    err |= !EXISync(0);
-    err |= !EXIDeselect(0);
-    EXIUnlock(0);
-    return !err;
+    return err;
 }
 
 void __OSInitSram(void) {
@@ -11939,7 +11939,7 @@ void fn_80108C70(s32 arg0, u32 arg1) {
     extern u32 lbl_801FFB34;
     extern u32 lbl_801FFB38;
     s32 ints;
-    s32 mask = (s32)(0x80000000U >> arg0);
+    u32 mask = 0x80000000U >> arg0;
     u32 type;
     if (lbl_801FFB24 & mask) {
         lbl_801FFB30 &= ~mask;
@@ -11950,10 +11950,11 @@ void fn_80108C70(s32 arg0, u32 arg1) {
         } else {
             ints = OSDisableInterrupts();
             fn_801009C0(mask);
-            lbl_801FFB24 &= ~mask;
-            lbl_801FFB30 &= ~mask;
-            lbl_801FFB34 &= ~mask;
-            lbl_801FFB38 &= ~mask;
+            mask = ~mask;
+            lbl_801FFB24 &= mask;
+            lbl_801FFB30 &= mask;
+            lbl_801FFB34 &= mask;
+            lbl_801FFB38 &= mask;
             fn_800FC33C(arg0, 0);
             OSRestoreInterrupts(ints);
         }
