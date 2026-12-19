@@ -22033,6 +22033,11 @@ void fn_80172294(u8 *arg0, u8 *dst, s32 stride, u8 *arg3) {
     arg3[0x14] = arg3[0x10];
 }
 
+#define G(o, i, a, b) v[i] = p[o]; a |= 1 << p[o]; b |= 0x80000000 >> p[o];
+#define ROW(o0, o1, o2, o3, r, a, b) G(o0, r, a, b) G(o1, r + 1, a, b) G(o2, r + 2, a, b) G(o3, r + 3, a, b)
+#define BLOCK(a, b, s0, s1, s2, s3) \
+    ROW(s0, s1, s2, s3, 0, a, b) p += step; ROW(s0, s1, s2, s3, 4, a, b) p += step; \
+    ROW(s0, s1, s2, s3, 8, a, b) p += step; ROW(s0, s1, s2, s3, 12, a, b)
 extern s32 fn_80172B8C(u8 *, s32 *, u8, u8 *, s32, s32);
 void fn_801729D0(u8 *arg0, u8 *dst, s32 stride, u8 *arg3) {
     s32 sp[16];
