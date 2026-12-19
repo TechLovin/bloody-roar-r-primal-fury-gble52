@@ -33,6 +33,8 @@ typedef struct Dst8014B558 {
     void *f84;
 } Dst8014B558;
 extern void fn_8014D598(void *);
+extern char lbl_801FF42C;
+extern char lbl_801FF434;
 typedef struct { f32 x, y, z; } A2FC_V;
 typedef struct { u8 p0[4]; void *owner; f32 f8, fC, f10; } A2FC_P;
 typedef struct { u8 p0[0x14]; u32 flags; u8 p18[0x2C]; f32 f44, f48, f4C, f50, f54, f58, f5C, f60, f64, f68, f6C, f70; } A2FC_B;
@@ -6520,15 +6522,15 @@ extern u32 fn_801553E8(s32);
 extern void fn_80155E84(struct N155 **, unsigned, int);
 s32 fn_8014B558(Dst8014B558 *dst, Src8014B558 *src, s32 arg2) {
     extern void **fn_8015B08C();
-    void **obj;
     u32 *p;
+    void **obj;
     N8014B558 *n;
     if (!(src->flags & 0x1000)) {
         p = src->p8;
         if (p == NULL) {
             obj = NULL;
         } else {
-            if (*p == 0 || fn_8015B148(*p) == 0) {
+            if (*p == 0 || (u32)fn_8015B148(*p) == 0) {
                 obj = (void **)fn_8014C528();
             } else {
                 obj = fn_8015B08C();
@@ -6544,7 +6546,7 @@ s32 fn_8014B558(Dst8014B558 *dst, Src8014B558 *src, s32 arg2) {
     if (p == NULL) {
         obj = NULL;
     } else {
-        if (*p == 0 || fn_8015B148(*p) == 0) {
+        if (*p == 0 || (u32)fn_8015B148(*p) == 0) {
             obj = (void **)fn_8014C528();
         } else {
             obj = fn_8015B08C();
