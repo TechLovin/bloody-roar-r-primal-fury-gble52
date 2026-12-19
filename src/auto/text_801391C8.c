@@ -1206,6 +1206,23 @@ typedef struct Fn176Ctx {
 } Fn176Ctx;
 
 extern s32 lbl_8017B3E8[2][3];
+
+#define BITREADER_GETBIT(out, r) \
+    do { \
+        s32 n_ = (r)->bits; \
+        u32 v_; \
+        if (n_ < 0) { \
+            u32 *p_ = (r)->ptr; \
+            n_ = 31; \
+            (r)->ptr = p_ + 1; \
+            v_ = *p_; \
+            (r)->cache = v_; \
+        } else { \
+            v_ = (r)->cache; \
+        } \
+        (r)->bits = n_ - 1; \
+        (out) = (v_ >> n_) & 1; \
+    } while (0)
 static inline s32 BitReader_getbit(BitReader *r) {
     s32 n = r->bits;
     u32 v;
@@ -20218,6 +20235,112 @@ void fn_8017630C(Ctx *arg0, In34 *arg1, s32 arg2, s32 arg3) {
         pl++;
         pp = (s32 **)((u8 *)pp + 0x10);
     } while (plane < 3);
+}
+
+void fn_80176BD4(Fn176Ctx** arg0, Fn176Plane* d0) {
+    u8* ctx = (u8*)*arg0;
+    BitReader* ra = (BitReader*)(ctx + 0x6234);
+    BitReader* rb = (BitReader*)(ctx + 0x6248);
+    Fn176Plane* d1 = d0 + 1;
+    Fn176Plane* d2 = d0 + 2;
+    s32 run1 = 0;
+    s32 run2 = 0;
+    s32 flip = 0;
+    s32 q = 0;
+    s32 y;
+    s32 x;
+    s32 t;
+    if (ra->ptr != NULL) {
+        flip = BitReader_getbit(ra);
+        run1 = 0;
+        do {
+            t = fn_80171C90(ra);
+            run1 += t;
+        } while (t >= 0xFF);
+    }
+    if (rb->ptr != NULL) {
+        q = BitReader_getbit(rb) << 1;
+        q |= BitReader_getbit(rb);
+        run2 = 0;
+        do {
+            t = fn_80171C90(rb);
+            run2 += t;
+        } while (t >= 0xFF);
+    }
+    for (y = 0; y < (*arg0)->h; y += 8) {
+        d0->pos = d0->rowPos;
+        d1->pos = d1->rowPos;
+        d2->pos = d2->rowPos;
+        for (x = 0; x < (*arg0)->w; x += 8) {
+            if (run2 == 0) {
+                q = lbl_8017B3E8[BitReader_getbit(rb)][q];
+                run2 = 0;
+                do {
+                    t = fn_80171C90(rb);
+                    run2 += t;
+                } while (t >= 0xFF);
+            }
+            run2--;
+            if (q == 0) {
+                Fn176Plane* p = d0;
+                u8* s = ctx;
+                u8* rd = ctx;
+                s32 c = 0;
+                do {
+                    u8 n = s[0x34];
+                    u16* ip = (u16*)(s + 0x10);
+                    s32 k = 0;
+                    while (k < n) {
+                        u16 idx = *ip++;
+                        s32 sum = 0;
+                        s32 hi = *(s32*)(ctx + 0x6CCC);
+                        s32 lo = *(s32*)(ctx + 0x6CC8);
+                        do {
+                            t = fn_80171C90((BitReader*)(rd + 0x60D8));
+                            sum += t;
+                        } while (hi >= t || t >= lo);
+                        k++;
+                        p->val += sum;
+                        p->buf[idx * 2] = p->val;
+                    }
+                    c++;
+                    p++;
+                    s += 0x38;
+                    rd += 0x14;
+                } while (c < 3);
+                fn_80174F20(ctx, (u8*)d0, 0, q);
+            } else {
+                d0->val = 0x7F;
+                d1->val = 0x7F;
+                d2->val = 0x7F;
+                if (run1 == 0) {
+                    run1 = 0;
+                    flip ^= 1;
+                    do {
+                        t = fn_80171C90(ra);
+                        run1 += t;
+                    } while (t >= 0xFF);
+                }
+                run1--;
+                fn_80174F20(ctx, (u8*)d0, flip, q);
+            }
+            d0->pos += d0->colPosStep;
+            d0->buf += d0->colBufStep * 2;
+            d1->pos += d1->colPosStep;
+            d1->buf += d1->colBufStep * 2;
+            d2->pos += d2->colPosStep;
+            d2->buf += d2->colBufStep * 2;
+        }
+        d0->rowPos += d0->rowPosStep;
+        d0->rowBuf += d0->rowBufStep * 2;
+        d0->buf = d0->rowBuf;
+        d1->rowPos += d1->rowPosStep;
+        d1->rowBuf += d1->rowBufStep * 2;
+        d1->buf = d1->rowBuf;
+        d2->rowPos += d2->rowPosStep;
+        d2->rowBuf += d2->rowBufStep * 2;
+        d2->buf = d2->rowBuf;
+    }
 }
 
 void fn_80177440(void) {
