@@ -10326,8 +10326,8 @@ void fn_800160D0(void) {
 
 void fn_800160D4(void *arg0, f32 t, f32 t1, f32 t0) {
     Anim_800160D4 *a = arg0;
-    u32 fl = a->flags;
     Trk_800160D4 *trk = a->trk;
+    u32 fl = a->flags;
     if (fl & 2) {
         V4_80015F44 v;
         f32 r;
@@ -40719,10 +40719,10 @@ u32 *fn_8006FBD8(void *a0, u8 *a1, u32 *a2) {
     long long *b;
     char buf[0x100];
     u32 *p = a2;
-    switch ((*p >> 16) & 0xFF) {
+    switch ((*a2 >> 16) & 0xFF) {
     case 0: {
         u32 hi, lo;
-        p = fn_8006CC18(a0, a1, &a, p);
+        p = fn_8006CC18(a0, a1, &a, a2);
         hi = ((u32 *)a)[0];
         lo = ((u32 *)a)[1];
         fn_800ED4AC(buf, lbl_8018599C, hi, lo, hi, lo);
@@ -40730,106 +40730,106 @@ u32 *fn_8006FBD8(void *a0, u8 *a1, u32 *a2) {
         break;
     }
     case 1:
-        p = fn_8006CDC0(a0, a1, &a, &b, p);
+        p = fn_8006CDC0(a0, a1, &a, &b, a2);
         *(f32 *)a = (s32)*b;
         break;
     case 2:
-        p = fn_8006CDC0(a0, a1, &a, &b, p);
+        p = fn_8006CDC0(a0, a1, &a, &b, a2);
         *a = *b;
         if (*a != 0) {
             *(s32 *)(a1 + 0x54) = 1;
         }
         break;
     case 3:
-        p = fn_8006CDC0(a0, a1, &a, &b, p);
+        p = fn_8006CDC0(a0, a1, &a, &b, a2);
         if ((*a & *b) != 0) {
             *(s32 *)(a1 + 0x54) = 1;
         }
         break;
     case 4:
-        p = fn_8006CDC0(a0, a1, &a, &b, p);
+        p = fn_8006CDC0(a0, a1, &a, &b, a2);
         *a = *a & ~*b;
         if (*a != 0) {
             *(s32 *)(a1 + 0x54) = 1;
         }
         break;
     case 5:
-        p = fn_8006CC18(a0, a1, &a, p);
+        p = fn_8006CC18(a0, a1, &a, a2);
         *a = *a + 1;
         *(s32 *)(a1 + 0x54) = (s32)*a;
         break;
     case 6:
-        p = fn_8006CC18(a0, a1, &a, p);
+        p = fn_8006CC18(a0, a1, &a, a2);
         *a = *a - 1;
         *(s32 *)(a1 + 0x54) = (s32)*a;
         break;
     case 7:
-        p = fn_8006CDC0(a0, a1, &a, &b, p);
+        p = fn_8006CDC0(a0, a1, &a, &b, a2);
         *a = *a + *b;
         *(s32 *)(a1 + 0x54) = (s32)*a;
         break;
     case 8:
-        p = fn_8006CDC0(a0, a1, &a, &b, p);
+        p = fn_8006CDC0(a0, a1, &a, &b, a2);
         *a = *a - *b;
         *(s32 *)(a1 + 0x54) = (s32)*a;
         break;
     case 9:
-        p = fn_8006CDC0(a0, a1, &a, &b, p);
+        p = fn_8006CDC0(a0, a1, &a, &b, a2);
         *a = *a * *b;
         *(s32 *)(a1 + 0x54) = (s32)*a;
         break;
     case 10:
-        p = fn_8006CDC0(a0, a1, &a, &b, p);
+        p = fn_8006CDC0(a0, a1, &a, &b, a2);
         *a = fn_800EC1E8(*a, *b);
         *(s32 *)(a1 + 0x54) = (s32)*a;
         break;
     case 11:
-        p = fn_8006CDC0(a0, a1, &a, &b, p);
+        p = fn_8006CDC0(a0, a1, &a, &b, a2);
         *a = fn_800EC510(*a, (s32)*b);
         *(s32 *)(a1 + 0x54) = (s32)*a;
         break;
     case 12:
-        p = fn_8006CDC0(a0, a1, &a, &b, p);
+        p = fn_8006CDC0(a0, a1, &a, &b, a2);
         *a = fn_800EC558(*a, (s32)*b);
         *(s32 *)(a1 + 0x54) = (s32)*a;
         break;
     case 13:
-        p = fn_8006CDC0(a0, a1, &a, &b, p);
+        p = fn_8006CDC0(a0, a1, &a, &b, a2);
         *a = *a & *b;
         *(s32 *)(a1 + 0x54) = (s32)*a;
         break;
     case 14:
-        p = fn_8006CDC0(a0, a1, &a, &b, p);
+        p = fn_8006CDC0(a0, a1, &a, &b, a2);
         *a = *a | *b;
         *(s32 *)(a1 + 0x54) = (s32)*a;
         break;
     case 15:
-        p = fn_8006CDC0(a0, a1, &a, &b, p);
+        p = fn_8006CDC0(a0, a1, &a, &b, a2);
         *a = *a ^ *b;
         *(s32 *)(a1 + 0x54) = (s32)*a;
         break;
     case 16:
-        p = fn_8006CDC0(a0, a1, &a, &b, p);
+        p = fn_8006CDC0(a0, a1, &a, &b, a2);
         *a = ~*b;
         *(s32 *)(a1 + 0x54) = (s32)*a;
         break;
     case 17:
-        p = fn_8006CDC0(a0, a1, &a, &b, p);
+        p = fn_8006CDC0(a0, a1, &a, &b, a2);
         *(s32 *)(a1 + 0x54) = (s32)(*a - *b);
         break;
     case 18:
-        p = fn_8006CDC0(a0, a1, &a, &b, p);
+        p = fn_8006CDC0(a0, a1, &a, &b, a2);
         *a = -*b;
         *(s32 *)(a1 + 0x54) = (s32)*a;
         break;
     case 19:
-        p = fn_8006CDC0(a0, a1, &a, &b, p);
+        p = fn_8006CDC0(a0, a1, &a, &b, a2);
         break;
     case 20:
-        p = fn_8006CDC0(a0, a1, &a, &b, p);
+        p = fn_8006CDC0(a0, a1, &a, &b, a2);
         break;
     case 21:
-        p = fn_8006CDC0(a0, a1, &a, &b, p);
+        p = fn_8006CDC0(a0, a1, &a, &b, a2);
         break;
     case 22:
         break;
@@ -41724,7 +41724,7 @@ u32 *fn_80072E4C(void *a0, u8 *a1, u32 *p) {
     case 0:
         p = fn_8006CC18(a0, a1, &a, p);
         w = *p;
-        r = fn_801623A4(*a, (w >> 16) & 0xFF, w & 0xFF);
+        r = fn_801623A4((u16)*a, (w >> 16) & 0xFF, w & 0xFF);
         *(s32 *)(a1 + 0x4C) = r;
         *(s32 *)(a1 + 0x54) = r;
         p++;
