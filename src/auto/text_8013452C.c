@@ -21,6 +21,33 @@ extern void fn_80123A70(void *);
 
 #define CHK (u16)(lbl_801F0948[a2 * 0x860 + a1 * 0x86 + 0x124] | (lbl_801F0948[a2 * 0x860 + a1 * 0x86 + 0x125] << 8))
 
+static inline void sw8013452C(u8 a0, u8 a1, u8 a2, u8 a3) {
+    switch (a0) {
+    case 0x26:
+        break;
+    case 6:
+        if (CHK != 0) return;
+        if (a3 > 0x18) a3 = 0x18;
+        lbl_801F0948[a2 * 0x10 + a1 + 0x6800] = a3;
+        SETVAL(a3);
+        break;
+    case 0x60:
+        if (CHK != 0) return;
+        a3 = lbl_801F0948[a2 * 0x10 + a1 + 0x6800];
+        if (a3 != 0) a3--;
+        lbl_801F0948[a2 * 0x10 + a1 + 0x6800] = a3;
+        SETVAL(a3);
+        break;
+    case 0x61:
+        if (CHK != 0) return;
+        a3 = lbl_801F0948[a2 * 0x10 + a1 + 0x6800];
+        if (a3 < 0x18) a3++;
+        lbl_801F0948[a2 * 0x10 + a1 + 0x6800] = a3;
+        SETVAL(a3);
+        break;
+    }
+}
+
 #define SWITCH_BODY \
     switch (a0) { \
     case 0x26: break; \
