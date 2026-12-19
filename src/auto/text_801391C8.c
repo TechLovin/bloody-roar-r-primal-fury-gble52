@@ -4199,6 +4199,7 @@ void fn_8014A404(void *arg0, f32 farg0) {
 }
 #pragma dont_inline reset
 static inline void fn_8014B1CC_part(Node8014A2F8 *node) {
+    s32 ok;
     extern void fn_80149B84(void *);
     extern void fn_801545D4(void *);
     if (node != NULL) {
