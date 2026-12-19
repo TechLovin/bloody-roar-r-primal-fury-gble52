@@ -19665,7 +19665,7 @@ static inline f32 sqrt_80042DA8(f32 d) {
         r = lbl_80200728 * r * -(((f64) d * (r * r)) - lbl_80200730);
         r = lbl_80200728 * r * -(((f64) d * (r * r)) - lbl_80200730);
         s = (f32) ((f64) d * r);
-        return s;
+        d = s;
     }
     return d;
 }
