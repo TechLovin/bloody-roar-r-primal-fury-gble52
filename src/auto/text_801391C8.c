@@ -447,7 +447,13 @@ void fn_8015AEB4(void *, int);
 void fn_80157B9C(void *);
 void fn_8013F8EC(void *);
 void fn_80139AF4(void);
-s32 fn_80139EC4(void *, void *);
+typedef struct { u8 p0[4]; s32 f4, f8, fC; f32 f10, f14, f18; s32 f1C, f20, f24, f28, f2C, f30, f34, f38; u8 f3C, f3D; u8 p3E[2]; s32 f40; f32 f44; s32 f48, f4C, f50, f54, f58; } Src80139EC4;
+typedef struct { u8 p0[8]; s32 f8, fC, f10, f14; f32 f18, f1C, f20; u8 p24[4]; s32 f28, f2C, f30, f34, f38, f3C, f40, f44; u8 f48, f49; u8 p4A[2]; s32 f4C; f32 f50; s32 f54, f58, f5C, f60, f64; u8 p68[8]; u8 f70; u8 p71[0x37]; s32 fA8; } Dst80139EC4;
+s32 fn_80139EC4(Dst80139EC4 *, Src80139EC4 *);
+void **fn_80139FEC(void **arg0);
+s32 fn_8013A084(void *arg0);
+s32 fn_8013A0D8(void *arg0);
+void fn_8014F6B4(s32 arg0);
 void fn_8013A1FC(void);
 void fn_8013B364(void);
 void fn_8013C62C(void *);
@@ -3993,7 +3999,7 @@ void fn_80149B84(void *arg0) {
     Nd *o = arg0;
     Nd *c;
     u32 fl;
-    u32 m;
+    u32 t;
     s32 r;
 
     if (o != NULL) {
@@ -4001,28 +4007,29 @@ void fn_80149B84(void *arg0) {
             fn_801615F4(&lbl_801FF148, 0x232, &lbl_801FF150);
         }
         fl = o->flags;
-        r = (!(fl & 0x800000) && (fl & 0x40));
-        if (r == 0) {
-            if ((fl & 0x800000) != 0) {
-                if (!(fl & 0x01000000)) {
-                    c = o->child;
-                    if (c != NULL) {
-                        if (c == NULL) {
-                            fn_801615F4(&lbl_801FF148, 0x232, &lbl_801FF150);
-                        }
-                        fl = c->flags;
-                        r = (!(fl & 0x800000) && (fl & 0x40));
-                        if (r != 0) {
-                            o->flags |= 0x40;
-                        }
+        t = fl & 0x800000;
+        r = (t == 0 && (fl & 0x40));
+        if (r != 0) {
+            return;
+        }
+        if (t != 0) {
+            if (!(fl & 0x01000000)) {
+                c = o->parent;
+                if (c != NULL) {
+                    if (c == NULL) {
+                        fn_801615F4(&lbl_801FF148, 0x232, &lbl_801FF150);
+                    }
+                    fl = c->flags;
+                    r = (!(fl & 0x800000) && (fl & 0x40));
+                    if (r != 0) {
+                        o->flags |= 0x40;
                     }
                 }
-            } else {
-                c = o->child;
-                m = fl & 0x600000;
-                if ((c != NULL && (c->flags & 0x40)) || m == 0x200000 || m == 0x400000 || m == 0x600000 || *(u32 *)((u8 *)o + 0x80) != 0) {
-                    o->flags |= 0x40;
-                }
+            }
+        } else {
+            c = o->parent;
+            if ((c != NULL && (c->flags & 0x40)) || (fl & 0x600000) == 0x200000 || (fl & 0x600000) == 0x400000 || (fl & 0x600000) == 0x600000 || *(u32 *)((u8 *)o + 0x80) != 0) {
+                o->flags |= 0x40;
             }
         }
     }
@@ -4185,40 +4192,14 @@ void fn_8014A47C(void *arg0) {
 }
 
 void fn_8014B1CC(void *arg0) {
-    extern void fn_801545D4(void *);
     Node8014A2F8 *node = arg0;
     Node8014A2F8 *a;
     Node8014A2F8 *b;
-    s32 ok;
     if (node != NULL) {
-        if (node != NULL) {
-            fn_80149B84(node);
-            fn_8013F5B0((s32)node->unk7C, node, *(s32 *)(*(char **)node + 0x50));
-            fn_801545D4(node->unk80);
-            if (node->flags & 0x4020) {
-                ok = 0;
-            } else {
-                ok = 1;
-            }
-            if (ok != 0) {
-                fn_80139338(node->unk18);
-            }
-        }
+        fn_8014B1CC_part(node);
         if (!(node->flags & 0x1000)) {
             for (a = node->child; a != NULL; a = a->next) {
-                if (a != NULL) {
-                    fn_80149B84(a);
-                    fn_8013F5B0((s32)a->unk7C, a, *(s32 *)(*(char **)a + 0x50));
-                    fn_801545D4(a->unk80);
-                    if (a->flags & 0x4020) {
-                        ok = 0;
-                    } else {
-                        ok = 1;
-                    }
-                    if (ok != 0) {
-                        fn_80139338(a->unk18);
-                    }
-                }
+                fn_8014B1CC_part(a);
                 if (!(a->flags & 0x1000)) {
                     for (b = a->child; b != NULL; b = b->next) {
                         fn_8014B1CC(b);
