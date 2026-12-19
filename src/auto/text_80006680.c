@@ -235,6 +235,7 @@ extern void fn_80040D18(void *);
 
 typedef struct Node24 { s32 a; struct Node24 *b; struct Node24 *c; s32 d; s32 e; s32 f; } Node24;
 typedef struct { f32 x, y, z; } LV3;
+typedef struct { u8 pad[0x88]; u16 buf[16]; s16 head; s16 tail; s16 idle; } InputHist;
 typedef struct { u8 pad[0xA8]; u8 *p; u8 pad2[8]; } E_DAA08;
 typedef struct { u8 pad[0x38]; E_DAA08 *e; } B_DAA08;
 typedef union { u8 u8; u16 u16; u32 u32; f32 f32; } GXWGPipeF;
@@ -5747,7 +5748,7 @@ void fn_80015538(f32 *m) {
     extern f32 lbl_802002A0;
     extern f32 lbl_802002A8;
     extern f32 fn_80103BF4(void *);
-    struct { f32 x, y, z; } up, fwd, right;
+    V3_8001295C right, fwd, up;
     f32 len;
     up.x = lbl_802002A8;
     up.y = lbl_802002A0;
@@ -5765,9 +5766,7 @@ void fn_80015538(f32 *m) {
         fwd.y *= s;
         fwd.z *= s;
     }
-    right.x = up.y * fwd.z - up.z * fwd.y;
-    right.y = up.z * fwd.x - up.x * fwd.z;
-    right.z = up.x * fwd.y - up.y * fwd.x;
+    V3Cross_80015538(&up, &fwd, &right);
     len = fn_80103BF4(&right);
     if (lbl_802002A0 != len) {
         f32 s = lbl_802002A8 / len;
@@ -10612,6 +10611,41 @@ void fn_8003AC58(void *arg0) {
     s32 flags = *(s32 *)(p + 0x120);
     if (!(flags & 0x400000)) {
         *(s32 *)(q + 0x84) = 0;
+    }
+}
+
+void fn_8003AEAC(void *p, int unused) {
+    u8 *obj = p;
+    u16 *buf = (u16 *)(obj + 0x2BC + 0x88);
+    s16 *idx = (s16 *)(obj + 0x2BC + 0xA8);
+    u16 cur = *(u16 *)(obj + 0x36E) & 0x27F;
+    u16 prev = *(u16 *)(obj + 0x370) & 0x27F;
+    s32 n;
+    int i;
+
+    if (*(s16 *)(obj + 0x368) >= 0x3C && prev != 0) {
+        idx[0] = 0;
+        idx[1] = 0;
+        idx[2] = 0;
+        for (i = 0; i < 16; i++) {
+            buf[i] = 0;
+        }
+    }
+    if (prev != 0) {
+        idx[2] = 0;
+    } else if (idx[2] <= 0x3C) {
+        idx[2]++;
+    }
+    idx[0] %= 16;
+    idx[1] %= 16;
+    if ((prev & 0x27F) || ((n = cur & 0xF) != 0 && (buf[idx[1]] & 0xF) != n)) {
+        idx[1]++;
+        idx[1] %= 16;
+        if (idx[1] == idx[0]) {
+            idx[0]++;
+            idx[0] %= 16;
+        }
+        buf[idx[1]] = cur;
     }
 }
 
