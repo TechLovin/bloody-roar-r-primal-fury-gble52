@@ -1,5 +1,12 @@
 /* Functions from 0x801391C8 to 0x8017882C, found by decomp-toolkit. */
 #include "common.h"
+typedef struct Obj139AF4 {
+    u8 pad0[0x18]; f32 f18; f32 f1C; f32 f20; f32 f24; f32 f28; f32 f2C; u8 pad30[4]; f32 f34; f32 f38;
+    u8 pad3C[0x10]; u32 flags4C; f32 f50; u8 pad54[4]; void **f58; u8 pad5C[4]; f32 *f60; u8 pad64[4];
+    void **f68; u8 *f6C; u8 f70; u8 pad71[0x37]; u8 *fA8;
+} Obj139AF4;
+extern f32 lbl_80201AA0;
+extern char lbl_801A550C;
 #define hexval(c) ((c) >= 0 && (c) < 10 ? (c) - '0' : (c) >= 'A' && (c) < 'G' ? (c) - 'A' + 10 : (c) >= 'a' && (c) < 'g' ? (c) - 'a' + 10 : 0)
 typedef struct BlobHdr {
     u32 size;
