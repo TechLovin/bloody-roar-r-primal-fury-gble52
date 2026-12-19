@@ -23941,6 +23941,39 @@ void fn_8008363C(void *unused, void **p) {
     p[0x16] = t + 0x518;
 }
 
+void *fn_800836A8(S836 *a, s32 mode) {
+    switch (mode) {
+    case 1:
+        if (a->f24 & 1) { if (a->f0 & 0x2000) return (void *)0xFF; return 0; }
+        return (void *)a->f38[*(s32 *)(*(u8 **)((u8 *)&lbl_801AAFF8 + 0x664) + 0x1c) >> 4];
+    case 2:
+        if (a->f24 & 2) { if (a->f0 & 0x2000) return (void *)0xFF; return 0; }
+        return (void *)a->f3c[*(s32 *)(*(u8 **)((u8 *)&lbl_801AAFF8 + 0x664) + 0x1c) >> 4];
+    case 4:
+        if (a->f24 & 4) { if (a->f0 & 0x2000) return (void *)0xFF; return 0; }
+        return (void *)a->f40[*(s32 *)(*(u8 **)((u8 *)&lbl_801AAFF8 + 0x664) + 0x1c) >> 4];
+    case 8:
+        if (a->f24 & 8) { if (a->f0 & 0x2000) return (void *)0xFF; return 0; }
+        return (void *)a->f44[*(s32 *)(*(u8 **)((u8 *)&lbl_801AAFF8 + 0x664) + 0x1c) >> 4];
+    case 0x10:
+        if (a->f24 & 0x10) { if (a->f0 & 0x2000) return (void *)0xFF; return 0; }
+        return (void *)a->f48[*(s32 *)(*(u8 **)((u8 *)&lbl_801AAFF8 + 0x664) + 0x1c) >> 4];
+    case 0x20:
+        if (a->f24 & 0x20) { if (a->f0 & 0x2000) return (void *)0xFF; return 0; }
+        return (void *)a->f4c[*(s32 *)(*(u8 **)((u8 *)&lbl_801AAFF8 + 0x664) + 0x1c) >> 4];
+    case 0x40:
+        if (a->f24 & 0x40) { if (a->f0 & 0x2000) return (void *)0xFF; return 0; }
+        return (void *)a->f50[*(s32 *)(*(u8 **)((u8 *)&lbl_801AAFF8 + 0x664) + 0x1c) >> 4];
+    case 0x80:
+        if (a->f24 & 0x80) { if (a->f0 & 0x2000) return (void *)0xFF; return 0; }
+        return (void *)a->f54[*(s32 *)(*(u8 **)((u8 *)&lbl_801AAFF8 + 0x664) + 0x1c) >> 4];
+    case 0x100:
+        if (a->f24 & 0x100) { if (a->f0 & 0x2000) return (void *)0xFF; return 0; }
+        return (void *)a->f58[*(s32 *)(*(u8 **)((u8 *)&lbl_801AAFF8 + 0x664) + 0x1c) >> 4];
+    }
+    return a;
+}
+
 s32 fn_800876F8(void) {
     extern void fn_8000FD54(s32);
     extern void fn_800C9A68(void);
