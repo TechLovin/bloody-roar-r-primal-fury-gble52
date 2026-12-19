@@ -56941,6 +56941,120 @@ void fn_800E5254(u8 *arg0, u32 arg1) {
     }
 }
 
+extern f32 lbl_80201530;
+extern f32 lbl_80201534;
+extern f32 lbl_80201538;
+extern f32 lbl_8020153C;
+void fn_800E53D0(u8 *self, f32 *dir) {
+    f32 d[3];
+    f32 n[3];
+    f32 c[3];
+    f32 a[3];
+    f32 t0, t1, w, tex, clamped;
+    s32 i = 0, k = 0;
+    s8 alpha;
+    Node_E53D0 *prev, *cur;
+    Pt_E53D0 *p;
+    u8 *obj = *(u8 **)(self + 0x10);
+    u8 *info = self + 0x54;
+
+    if (*(s16 *)(self + 0x56) < 2) return;
+    w = lbl_80201530 * *(f32 *)(info + 8);
+    alpha = (s8)(lbl_80201534 * *(f32 *)(self + 0x68));
+    fn_80119668(0x98, 0, (u16)(*(s16 *)(info + 2) * 2));
+    prev = *(Node_E53D0 **)(self + 0x20);
+    cur = prev->next;
+    while (i < *(s16 *)(info + 2) - 1) {
+        f32 q;
+        p = prev->p;
+        d[0] = cur->p->x - p->x;
+        d[1] = cur->p->y - p->y;
+        d[2] = cur->p->z - p->z;
+        q = fn_80103BF4(d);
+        if (q != lbl_80201504) {
+            q = lbl_80201508 / q;
+            n[0] = d[0] * q;
+            n[1] = d[1] * q;
+            n[2] = d[2] * q;
+        }
+        c[0] = n[1] * dir[2] - n[2] * dir[1];
+        c[1] = n[2] * dir[0] - n[0] * dir[2];
+        c[2] = n[0] * dir[1] - n[1] * dir[0];
+        q = fn_80103BF4(c);
+        if (q != lbl_80201504) {
+            q = lbl_80201508 / q;
+            a[0] = c[0] * q;
+            a[1] = c[1] * q;
+            a[2] = c[2] * q;
+        }
+        t1 = *(f32 *)(info + 8);
+        c[0] = a[0] * t1;
+        c[1] = a[1] * t1;
+        c[2] = a[2] * t1;
+        t1 = -*(f32 *)(info + 8);
+        n[0] = a[0] * t1;
+        n[1] = a[1] * t1;
+        n[2] = a[2] * t1;
+        c[0] += p->x;
+        c[1] += p->y;
+        c[2] += p->z;
+        n[0] += p->x;
+        n[1] += p->y;
+        n[2] += p->z;
+        if ((k++ & 1) == 0) {
+            t0 = *(f32 *)(obj + 0x18);
+            clamped = lbl_80201538 * (lbl_80201538 * (fn_80103BF4(d) / w));
+            if (clamped < lbl_80201504) clamped = lbl_80201504;
+            else if (clamped > lbl_80201538) clamped = lbl_80201538;
+            tex = t0 + clamped;
+        }
+        prev = cur;
+        i++;
+        FIFO_S16 = (s16)(lbl_8020153C * c[0]);
+        FIFO_S16 = (s16)(lbl_8020153C * c[1]);
+        FIFO_S16 = (s16)(lbl_8020153C * c[2]);
+        W8_(0); W8_(0); W8_(0); W8_(alpha);
+        W32_(t0);
+        W32_(lbl_80201504);
+        FIFO_S16 = (s16)(lbl_8020153C * n[0]);
+        FIFO_S16 = (s16)(lbl_8020153C * n[1]);
+        FIFO_S16 = (s16)(lbl_8020153C * n[2]);
+        W8_(0); W8_(0); W8_(0); W8_(alpha);
+        W32_(t0);
+        t0 = tex - t0;
+        W32_(lbl_80201508);
+        tex = tex - t0;
+        cur = cur->next;
+        t0 = t0 + tex;
+    }
+    p = prev->p;
+    c[0] = a[0] * *(f32 *)(info + 8);
+    c[1] = a[1] * *(f32 *)(info + 8);
+    c[2] = a[2] * *(f32 *)(info + 8);
+    t1 = -*(f32 *)(info + 8);
+    n[0] = a[0] * t1;
+    n[1] = a[1] * t1;
+    n[2] = a[2] * t1;
+    c[0] += p->x;
+    c[1] += p->y;
+    c[2] += p->z;
+    n[0] += p->x;
+    n[1] += p->y;
+    n[2] += p->z;
+    FIFO_S16 = (s16)(lbl_8020153C * c[0]);
+    FIFO_S16 = (s16)(lbl_8020153C * c[1]);
+    FIFO_S16 = (s16)(lbl_8020153C * c[2]);
+    W8_(0); W8_(0); W8_(0); W8_(0);
+    W32_(t0);
+    W32_(lbl_80201504);
+    FIFO_S16 = (s16)(lbl_8020153C * n[0]);
+    FIFO_S16 = (s16)(lbl_8020153C * n[1]);
+    FIFO_S16 = (s16)(lbl_8020153C * n[2]);
+    W8_(0); W8_(0); W8_(0); W8_(0);
+    W32_(t0);
+    W32_(lbl_80201508);
+}
+
 void fn_800E5914(void *arg0) {
     extern void **lbl_801FF850;
     extern void **lbl_801FF854;
@@ -57305,7 +57419,7 @@ void fn_800E7D18(s32 arg0) {
     fn_800098EC(arg0);
 }
 
-s32 fn_800E7D4C(s16 arg0, s32 arg1, s32 arg2) {
+s32 fn_800E7D4C_old(s16 arg0, s32 arg1, s32 arg2) {
     extern char lbl_8019C438[];
     extern char lbl_801C6390[];
     extern u8 lbl_801FAEA0[];
