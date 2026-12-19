@@ -6697,7 +6697,7 @@ void fn_80025FD0(u8 *arg0, s32 arg1) {
 void fn_800260CC(s32 arg0) {
     extern St80026 lbl_801AB6B0;
     St80026 *s = &lbl_801AB6B0;
-    int k, j;
+    int i, j;
     if (!(s->fC & 8) && (s->fC & 1) && s->f10 >= 0) {
         s->fC |= 8;
         return;
@@ -6707,14 +6707,14 @@ void fn_800260CC(s32 arg0) {
     s->f14 = -1;
     s->f18 = 0;
     s->f1C = 0;
-    for (k = 0; k < 256; k += 16) {
+    for (i = 0; i < 16; i++) {
         for (j = 0; j < 8; j++) {
-            s->w[0][k + j] = 0;
-            s->b[0][k + j] = 0;
+            s->w[i][j] = 0;
+            s->b[i][j] = 0;
         }
         for (j = 8; j < 16; j++) {
-            s->w[0][k + j] = 0;
-            s->b[0][k + j] = 0;
+            s->w[i][j] = 0;
+            s->b[i][j] = 0;
         }
     }
     s->f520 = 0;
@@ -9161,6 +9161,8 @@ s32 fn_80048168(Fn48764Ctx *arg0, s32 arg1) {
     f32 buf[16];
     s32 var_r30;
     EObj *o;
+    char *g;
+    char *q;
 
     var_r30 = 0;
     if (arg1 < 0) {
@@ -9171,7 +9173,9 @@ s32 fn_80048168(Fn48764Ctx *arg0, s32 arg1) {
             fn_8014D598(o);
         }
     }
-    fn_80102FE4(lbl_801FF54C + 0x54, arg0->ents[arg1].obj + 0x44, &buf[3]);
+    g = lbl_801FF54C + 0x54;
+    q = arg0->ents[arg1].obj + 0x44;
+    fn_80102FE4(g, q, &buf[3]);
     if (buf[14] >= lbl_80200858) {
         var_r30 = 1;
     }
@@ -18432,3 +18436,10 @@ void *__va_arg(__va_list_struct *ap, unsigned char type) {
     }
     return addr;
 }
+typedef struct Unk911F8 {
+    struct Unk911F8 *prev;
+    struct Unk911F8 *next;
+    s32 a;
+    u32 flags;
+    s32 (*cb)(void);
+} Unk911F8;
