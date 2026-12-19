@@ -6,7 +6,8 @@ extern f32 fn_800EC580();
 extern void fn_800EC634(f32);
 
 static inline f32 wrap132478(f32 x) {
-    f32 pad[2];
+    f32 pad[4];
+    pad[0] = x;
     fn_800EC634(__fabsf(lbl_802019BC) > __fabsf(x) ? x : x / lbl_802019BC);
     return x - lbl_802019BC * fn_800EC580();
 }
@@ -15,15 +16,15 @@ extern u8 lbl_801A2CFC[], lbl_801A2F18[];
 extern f32 lbl_802019B8, lbl_802019C0, lbl_802019D0, lbl_802019D4, lbl_802019D8, lbl_802019DC;
 extern u32 fn_800EC0A0(f32);
 void fn_80132478(u8 arg0, f32 *out, u32 r5, u32 r6, u32 r7, u32 r8, f32 farg0, f32 farg1, f32 farg2) {
-    f32 *p;
     f32 *T = (f32 *)lbl_801A2F18;
+    f32 *p;
     u32 a, b;
     f32 fx, fy, f23, f24, f25, f26, f27, f28, t, w, fr, d;
     u32 i23 = 0, i24 = 0, i25, i26, i27, i28;
     f32 y, nx, ny;
 
     if (arg0 == 0) {
-        p = (f32 *)lbl_801A2F18;
+        p = T;
     } else {
         p = (f32 *)lbl_801A2CFC;
     }
@@ -31,8 +32,8 @@ void fn_80132478(u8 arg0, f32 *out, u32 r5, u32 r6, u32 r7, u32 r8, f32 farg0, f
         r5 = 0;
         r6 = 0x7F0000;
     }
-    a = r5 > 0x10000 ? r5 - 0x10000 : 0;
-    b = r6 > 0x10000 ? r6 - 0x10000 : 0;
+    if (r5 > 0x10000) { a = r5 - 0x10000; } else { a = 0; }
+    if (r6 > 0x10000) { b = r6 - 0x10000; } else { b = 0; }
     fx = lbl_802019D0 * (f32)a;
     fy = lbl_802019D0 * (f32)b;
     if (r8 != 0) {
