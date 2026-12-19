@@ -9377,21 +9377,29 @@ s32 fn_80013C70(void *a0, s32 arg1) {
     S80013C70 *arg0 = a0;
     s32 ret = 0;
     T80013C70 *d = arg0->t;
+    s32 n;
+    s32 pad[2];
     if (d->a != NULL) {
-        if (fn_80013C70_len(d->a) > arg1) {
+        n = 0;
+        while (d->a[n] != 0) n++;
+        if (n > arg1) {
             ret = 1;
             fn_8014A620(arg0->h, d->a[arg1],
                         d->b != NULL ? d->b[arg1] : 0,
                         d->c != NULL ? d->c[arg1] : 0);
         }
     } else if (d->b != NULL) {
-        if (fn_80013C70_len(d->b) > arg1) {
+        n = 0;
+        while (d->b[n] != 0) n++;
+        if (n > arg1) {
             ret = 1;
             fn_8014A620(arg0->h, 0, d->b[arg1],
                         d->c != NULL ? d->c[arg1] : 0);
         }
     } else if (d->c != NULL) {
-        if (fn_80013C70_len(d->c) > arg1) {
+        n = 0;
+        while (d->c[n] != 0) n++;
+        if (n > arg1) {
             ret = 1;
             fn_8014A620(arg0->h, 0, 0, d->c[arg1]);
         }
