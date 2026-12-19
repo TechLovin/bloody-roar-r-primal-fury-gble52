@@ -2399,32 +2399,25 @@ void fn_8013FBFC(FBNode *node, s32 flags, s32 a, s32 b, s32 c) {
     s32 m400 = flags & 0x400;
     s32 m100 = flags & 0x100;
     FBNode *p;
-    FBNode *p1;
-    while (node != NULL) {
+    for (; node != NULL; node = node->next) {
         if (m4 != 0 && node->f10 != NULL) {
             fn_8013F9F8(node->f10, node, 3, a, b, c);
         }
-        p1 = node->child;
-        if (p1 != NULL) {
-            if (m80 != 0 && p1->f14 != NULL) {
-                fn_8013F9F8(p1->f14, p1, 8, a, b, c);
+        if ((p = node->child) != NULL) {
+            if (m80 != 0 && p->f14 != NULL) {
+                fn_8013F9F8(p->f14, p, 8, a, b, c);
             }
-            p = p1->child;
-            while (p != NULL) {
+            for (p = p->child; p != NULL; p = p->child) {
                 if (m400 != 0 && p->f64 != NULL) {
                     fn_8013F9F8(p->f64, p, 0xb, a, b, c);
                 }
-                p = p->child;
             }
         }
-        p = node->list;
-        while (p != NULL) {
+        for (p = node->list; p != NULL; p = p->next) {
             if (m100 != 0 && p->f18 != NULL) {
                 fn_8013F9F8(p->f18, p, 9, a, b, c);
             }
-            p = p->next;
         }
-        node = node->next;
     }
 }
 
@@ -2630,10 +2623,7 @@ void fn_80141AB0(void *arg0) {
     s32 i;
     u16 *cnt;
     void **obj;
-    for (i = 0; i < 8; i++) {
-        lbl_801F99D0[i] = 0;
-    }
-    for (i = 8; i < 9; i++) {
+    for (i = 0; i < 9; i++) {
         lbl_801F99D0[i] = 0;
     }
     lbl_801FFEE8 = 0;
@@ -9112,18 +9102,16 @@ void fn_8016569C(void) {
     extern u8 lbl_801FC678[];
     Tbl80165028 *t = (Tbl80165028 *)lbl_801FC678;
     s32 i;
-    s32 *e, *b, *f, *c, *d, *a;
     fn_80165D98();
     fn_8016A2A4();
     fn_801709F8();
-    e = t->e; b = t->b; f = (s32 *)t->f; c = (s32 *)t->c; d = (s32 *)t->d; a = t->a;
     for (i = 0; i < 64; i++) {
-        *e++ = 0;
-        *b++ = 0;
-        *f++ = 0;
-        *c++ = 0;
-        *d++ = 0;
-        *a++ = 0;
+        t->e[i] = 0;
+        t->b[i] = 0;
+        t->f[i] = NULL;
+        t->c[i] = NULL;
+        t->d[i] = NULL;
+        t->a[i] = 0;
     }
     fn_80165FB4();
 }
