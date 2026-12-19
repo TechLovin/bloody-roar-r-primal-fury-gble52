@@ -7141,7 +7141,7 @@ s32 fn_8014D93C(void *);
 void fn_80149F90(void);
 void fn_8014E624(u8 *, f32 *, f32 *);
 void fn_8014E958(Obj58 *, s32, s32, s32, u32);
-void fn_8014B558(void);
+s32 fn_8014B558(Dst8014B558 *, Src8014B558 *, s32);
 void fn_8014D9A0(void);
 void fn_8014A884(void);
 void fn_8014DC28(void *);
@@ -14405,8 +14405,6 @@ static inline s32 fn_8016B984_chk(char *p) {
 extern f32 fn_801592A8();
 extern f32 fn_8016A668(void *);
 void fn_8016B984(u32 mask) {
-    extern char lbl_801FF42C;
-    extern char lbl_801FF434;
     extern f32 lbl_80201F48;
     extern f32 lbl_80201F4C;
     char *cur;
@@ -14436,18 +14434,7 @@ void fn_8016B984(u32 mask) {
                 char *p;
                 if ((p = *(char **)(cur + 0x10)) != NULL) {
                     if (p != NULL) {
-                        s32 r;
-                        if (p == NULL) {
-                            fn_801615F4(&lbl_801FF42C, 0x232, &lbl_801FF434);
-                        }
-                        {
-                            u32 fl = *(u32 *)(p + 0x14);
-                            r = 0;
-                            if (!(fl & 0x800000) && (fl & 0x40)) {
-                                r = 1;
-                            }
-                        }
-                        if (r != 0) {
+                        if (fn_8016B984_chk(p) != 0) {
                             fn_8014D598(p);
                         }
                     }
@@ -14465,7 +14452,6 @@ void fn_8016B984(u32 mask) {
                     }
                 }
             }
-            *(f32 *)(cur + 0xC) = *(f32 *)(cur + 0xC);
             {
                 f32 s = *(f32 *)(cur + 8);
                 if (s < zero) {
