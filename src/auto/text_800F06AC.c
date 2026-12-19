@@ -2766,7 +2766,6 @@ s32 fn_800F19A0(Buf800F *, s16);
 s32 fn_800F19F4();
 void fn_800F390C();
 extern u8 lbl_801CF890[];
-#pragma peephole reset
 void fn_800F4804(void *arg0) {
     s32 sp8;
     s32 r;
@@ -19109,24 +19108,25 @@ void fn_80118D08(void) {
 
 void fn_80118DA4(s32 arg0, u32 arg1, u8 arg2) {
     s32 r;
-    u32 v;
     if (arg0 == 0x19) {
         arg0 = 0xA;
     }
     r = arg0 - 9;
-    v = arg1 & 0x3FFFFFFF;
+    arg1 &= 0x3FFFFFFF;
     GXWGFifo.u8 = 8;
     GXWGFifo.u8 = r | 0xA0;
-    GXWGFifo.u32 = v;
+    GXWGFifo.u32 = arg1;
     if (r - 0xC >= 0 && r - 0xC < 4) {
-        ((GXTmp80118DA4 *)gx)->a[r - 0xC] = v;
+        u8 *g = (u8 *)gx + (r - 0xC) * 4;
+        *(u32 *)(g + 0x88) = arg1;
     }
-    v = arg2;
+    arg1 = arg2;
     GXWGFifo.u8 = 8;
     GXWGFifo.u8 = r | 0xB0;
-    GXWGFifo.u32 = v;
+    GXWGFifo.u32 = arg1;
     if (r - 0xC >= 0 && r - 0xC < 4) {
-        ((GXTmp80118DA4 *)gx)->b[r - 0xC] = v;
+        u8 *g = (u8 *)gx + (r - 0xC) * 4;
+        *(u32 *)(g + 0x98) = arg1;
     }
 }
 
