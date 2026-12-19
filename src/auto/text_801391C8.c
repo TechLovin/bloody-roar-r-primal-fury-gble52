@@ -69,7 +69,7 @@ static inline void **make8014B558(u32 *p, void *owner) {
 }
 extern void fn_8014D598(void *);
 typedef struct { u8 p0[0x44]; f32 f44; u8 p48[8]; f32 f50; f32 f54; u8 p58[8]; f32 f60; f32 f64; u8 p68[8]; f32 f70; f32 *f74; u8 p78[8]; s32 f80; } O8014D598b;
-typedef struct { u8 p0[0x50]; s32 f50; } V8014D598;
+typedef struct { u8 p0[0x50]; void (*f50)(s32, s32, void *); } V8014D598;
 typedef struct { V8014D598 *vt; u8 p4[8]; O8014D598b *fC; u8 p10[4]; u32 flags; u8 p18[0x38]; f32 f50; u8 p54[0xC]; f32 f60; u8 p64[0xC]; f32 f70; u8 p74[0xC]; s32 f80; } O8014D598;
 extern f32 lbl_80201BD8;
 extern f32 lbl_80201BE8;
