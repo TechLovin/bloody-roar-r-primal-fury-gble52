@@ -593,6 +593,19 @@ static inline s32 eobj_check(EObj *o) {
     return r;
 }
 
+extern char lbl_801FEE00, lbl_801FEE08;
+static inline s32 eobj_check3(EObj *o) {
+    s32 r;
+    if (o == NULL) {
+        fn_801615F4(&lbl_801FEE00, 0x232, &lbl_801FEE08);
+    }
+    r = 0;
+    if (!(o->f14 & 0x800000) && (o->f14 & 0x40)) {
+        r = 1;
+    }
+    return r;
+}
+
 typedef struct Obj14 {
     u32 flags;
     u8 pad4[8];
