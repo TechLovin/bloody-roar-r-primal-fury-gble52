@@ -18581,9 +18581,8 @@ s32 fn_8008F318(u32 op, s32 arg, s32 a, s32 b) {
     extern s32 lbl_801FF614;
     extern u32 lbl_801ACD20[];
     extern void fn_8008F0B4(s32, s32);
-    extern void fn_80161AA0(u16);
+    extern void fn_80161AA0(s32);
     s32 hi;
-    u16 v;
     switch (op) {
     case 0:
         if (lbl_801FF614 & 4) return 1;
@@ -18596,8 +18595,7 @@ s32 fn_8008F318(u32 op, s32 arg, s32 a, s32 b) {
         if (arg < 0) {
             fn_80161B58();
         } else {
-            v = (arg & 0xFF) + lbl_801ACD20[arg >> 8];
-            fn_80161AA0(v);
+            fn_80161AA0((u16)((arg & 0xFF) + lbl_801ACD20[arg >> 8]));
         }
         break;
     case 1:
@@ -18621,12 +18619,8 @@ s32 fn_8008F318(u32 op, s32 arg, s32 a, s32 b) {
         if (hi == 0 && !(lbl_801FF614 & 1)) return 1;
         fn_8008F0B4(arg, 3);
         break;
-    case 5: return 1;
-    case 6: return 1;
-    case 7: return 1;
-    case 8: return 1;
-    case 9: return 1;
-    case 10: return 1;
+    case 10:
+        break;
     }
     return 1;
 }
@@ -26157,40 +26151,38 @@ extern void fn_800C882C();
 typedef s32 (*Fn3)(void *, s32, s32);
 void fn_800C75D4(s32 arg0, s32 arg1, f32 *arg2) {
     s32 *h;
-    s32 *o;
+    Obj75D4 *o;
     s32 i;
     s32 *p;
-    s32 *m;
     s32 j;
+    f32 *v;
     h = fn_80010210((void *)(arg0 + 0x258), 0, 0);
     if (h == 0) return;
     if (fn_8001066C(h, arg1) == 0) {
         fn_80010494((u32)h);
     }
     for (i = 0; i < arg1; i++) {
-        o = fn_80010700(h, -1);
-        o[0] |= 0x20000;
-        o[0] &= ~1;
-        o[0x2C / 4] = fn_801623A4(0xE, 0xD, 0);
-        fn_801631CC(o[0x2C / 4], lbl_80200009, o[0x30 / 4]);
-        fn_801628D4(o[0x2C / 4], fn_800C87AC, 0xB, 0);
+        o = (Obj75D4 *)fn_80010700(h, -1);
+        o->flags |= 0x20000;
+        o->flags &= ~1;
+        o->unk2C = fn_801623A4(0xE, 0xD, 0);
+        fn_801631CC(o->unk2C, lbl_80200009, o->unk30);
+        fn_801628D4(o->unk2C, fn_800C87AC, 0xB, 0);
         p = (s32 *)fn_80007870(lbl_801A8760, 0x38);
         memset(p, 0, 0x38);
         p[0] = (s32)o;
         p[1] = fn_800C8FB4(2, (void *)(arg0 + 0x258), p, fn_800C77A8, fn_800C882C);
-        o[0] |= 0x40;
+        o->flags |= 0x40;
         fn_80013C70(o, 0);
-        if (o[0x34 / 4] != 0) {
-            m = (s32 *)o[0x38 / 4];
-            m[0] |= 0x1E4;
-            m = (s32 *)o[0x38 / 4];
-            m[0] &= ~0xA;
-            m = (s32 *)(o[0x38 / 4] + 0x74);
-            ((f32 *)m)[3] = arg2[0];
-            ((f32 *)m)[7] = arg2[1];
-            ((f32 *)m)[11] = arg2[2];
-            for (j = 1; j < o[0x34 / 4]; j++) {
-                *(u32 *)(o[0x38 / 4] + j * 0xB4) |= 6;
+        if (o->count != 0) {
+            o->arr->flags |= 0x1E4;
+            o->arr->flags &= ~0xA;
+            v = (f32 *)((u8 *)o->arr + 0x74);
+            v[3] = arg2[0];
+            v[7] = arg2[1];
+            v[11] = arg2[2];
+            for (j = 1; j < o->count; j++) {
+                *(u32 *)((u8 *)o->arr + j * 0xB4) |= 6;
             }
         }
     }
