@@ -72369,7 +72369,7 @@ extern s32 fn_80034B90(void *, f32 *);
 typedef struct {
     s32 unk0, unk4, unk8, unkC, unk10, unk14;
     u8 pad18[0x10];
-    u8 unk28[0x10];
+    u8 unk28[0xC];
     f32 unk34;
     u8 unk38[8];
     f32 unk40;
