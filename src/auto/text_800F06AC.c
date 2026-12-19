@@ -9051,7 +9051,6 @@ fail:
     cb(arg0, arg1);
     return;
 }
-#pragma peephole on
 extern s32 fn_8010E9B8(s32, s32, s32, s32, void *);
 extern void fn_80111C44(s32, s32);
 #pragma peephole on
