@@ -25,7 +25,8 @@ extern void fn_80123A70(void *);
     switch (a0) { \
     case 0x26: break; \
     case 6: \
-        if (CHK == 0) { \
+        if (CHK != 0) { \
+        } else { \
             u8 v = a3; \
             if (v > 0x18) v = 0x18; \
             lbl_801F0948[a2 * 0x10 + a1 + 0x6800] = v; \
@@ -49,3 +50,39 @@ extern void fn_80123A70(void *);
         } \
         break; \
     }
+
+void fn_8013452C(u8 a0, u8 a1, u8 a2, u8 a3) {
+    u8 *B = lbl_801F0948;
+    u32 i;
+    int off;
+#define lbl_801F0948 B
+    if (a1 != 0xFF) {
+        if (a2 != 0xFF) {
+            SWITCH_BODY
+            lbl_801F0948[a2 * 0x860 + a1 * 0x86 + a0 + 0xC0] = a3 & 0x7F;
+            off = 0;
+            for (i = 0; i < lbl_801E19D8.cnt; i++) {
+                u8 *e = lbl_801FFCE8 + off;
+                if (a2 == e[0x122] && a1 == e[0x121]) {
+                    *(s32 *)(e + 0x218) = 0x1FFF;
+                    fn_80123A70(lbl_801FFCE8 + off);
+                }
+                off += 0x408;
+            }
+            *(s32 *)(lbl_801F0948 + a2 * 0x40 + a1 * 4 + 0x6600) = 0xFF;
+            return;
+        }
+        SWITCH_BODY
+        lbl_801F0948[a1 * 0x86 + a0 + 0x43C0] = a3 & 0x7F;
+        off = 0;
+        for (i = 0; i < lbl_801E19D8.cnt; i++) {
+            u8 *e = lbl_801FFCE8 + off;
+            if (a2 == e[0x122] && a1 == e[0x121]) {
+                *(s32 *)(e + 0x218) = 0x1FFF;
+                fn_80123A70(lbl_801FFCE8 + off);
+            }
+            off += 0x408;
+        }
+    }
+#undef lbl_801F0948
+}
