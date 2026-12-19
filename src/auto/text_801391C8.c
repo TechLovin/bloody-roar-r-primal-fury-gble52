@@ -1,5 +1,10 @@
 /* Functions from 0x801391C8 to 0x8017882C, found by decomp-toolkit. */
 #include "common.h"
+typedef struct N8013FD34 N8013FD34;
+struct N8013FD34 {
+    N8013FD34 *p0; N8013FD34 *p4; N8013FD34 *p8; N8013FD34 *pC; N8013FD34 *p10; u32 f14; N8013FD34 *p18;
+    char pad1C[0x7C - 0x1C]; N8013FD34 *p7C; N8013FD34 *p80;
+};
 typedef struct PadEnt150 {
     u16 bits;
     u8 pad2[8];
@@ -16898,6 +16903,60 @@ s32 fn_801715D0(s32 *arg0, void *arg1) {
     }
     M2C_FIELD(&arg0[(u8) var_r7], s32 *, 8) = (s32) (var_r6_4 << lbl_802000EC);
     return (s32) (u8) var_r7;
+}
+
+void fn_80171860(char *arg0) {
+    BitReader *a = (BitReader *)(arg0 + 0x618C);
+    BitReader *b = (BitReader *)(arg0 + 0x61B4);
+    char *p = *(char **)(arg0 + 4);
+    int i, j;
+    int run = 0;
+    for (i = *(u16 *)(arg0 + 0xA) - 1; i >= 0; i--) {
+        for (j = *(u16 *)(arg0 + 8) - 1; j >= 0; j--) {
+            if (run == 0) {
+                s16 v = BitReader_decode(a);
+                if (v == 0) {
+                    run = BitReader_decode(b);
+                }
+                p[1] = v;
+                p += 2;
+            } else {
+                p[1] = 0;
+                p += 2;
+                run--;
+            }
+        }
+        p += 4;
+    }
+    {
+        BitReader *c = (BitReader *)(arg0 + 0x61A0);
+        BitReader *d = (BitReader *)(arg0 + 0x61C8);
+        char *q = *(char **)(arg0 + 0x3C);
+        char *r = *(char **)(arg0 + 0x74);
+        int run2 = 0;
+        for (i = *(u16 *)(arg0 + 0x42) - 1; i >= 0; i--) {
+            for (j = *(u16 *)(arg0 + 0x40) - 1; j >= 0; j--) {
+                if (run2 == 0) {
+                    s16 v = BitReader_decode(c);
+                    if (v == 0) {
+                        run2 = BitReader_decode(d);
+                    }
+                    q[1] = v & 0xF;
+                    q += 2;
+                    r[1] = (v >> 4) & 0xF;
+                    r += 2;
+                } else {
+                    q[1] = 0;
+                    run2--;
+                    q += 2;
+                    r[1] = 0;
+                    r += 2;
+                }
+            }
+            q += 4;
+            r += 4;
+        }
+    }
 }
 
 void fn_80171B14(u8 *base) {
