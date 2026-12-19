@@ -5386,7 +5386,7 @@ s32 fn_800FBD10(s32 commit, u32 offset) {
             }
         }
         flush = (u32 *)(sram + 0x40);
-        if (offset < *flush) {
+        if (*flush > offset) {
             *flush = offset;
         }
         {
@@ -10638,6 +10638,20 @@ void fn_8010886C(s32 arg0, u32 arg1) {
     }
 }
 
+static inline void fn_80108944_next(void) {
+    extern void *memset(void *, s32, u32);
+    extern void fn_80108944();
+    extern u8 lbl_801D0E88[];
+    extern s32 lbl_801FEF78;
+    extern u32 lbl_801FFB28;
+    lbl_801FEF78 = __cntlzw(lbl_801FFB28);
+    if (lbl_801FEF78 != 0x20) {
+        lbl_801FFB28 &= ~(0x80000000U >> lbl_801FEF78);
+        memset(lbl_801D0E88 + lbl_801FEF78 * 0xC + 0x10, 0, 0xC);
+        fn_80101218(lbl_801FEF78, fn_80108944);
+    }
+}
+
 void fn_80108944(s32 arg0, u32 arg1) {
     extern s32 SITransfer(s32, void *, u32, void *, u32, void *, s64);
     extern s32 fn_80101218(s32, void *);
@@ -12486,9 +12500,6 @@ void fn_8010E478(char *arg0) {
     char *p = lbl_801D0ED8;
     s32 len;
     s32 res;
-    u32 i;
-    u32 n;
-    u32 r;
     u32 a;
     u8 buf[0x44];
     u8 st[0x24];
@@ -12507,14 +12518,8 @@ void fn_8010E478(char *arg0) {
         fn_8011049C(chan, -3);
         return;
     }
-    r = *(u32 *)(p + 0x28);
-    n = (len + *(s32 *)(p + 0x14) + 4) * 8 + 1;
-    for (i = 0; i < n; i++) {
-        r = (r << 1) | ((~(r ^ (r << 7) ^ (r << 15) ^ (r << 23)) >> 30) & 2);
-    }
-    r = r | (~(r ^ (r << 7) ^ (r << 15) ^ (r << 23)) >> 31);
-    *(u32 *)(p + 0x28) = r;
-    if (fn_8010D6F4(chan, ((key << 16) ^ *(u32 *)(p + 0x28)) & 0xFFFF0000, buf, fn_8010D838(r), 1) < 0) {
+    *(u32 *)(p + 0x28) = lfsr_step(*(u32 *)(p + 0x28), (len + *(s32 *)(p + 0x14) + 4) * 8 + 1);
+    if (fn_8010D6F4(chan, ((key << 16) ^ *(u32 *)(p + 0x28)) & 0xFFFF0000, buf, fn_8010D838(a), 1) < 0) {
         EXIUnlock(chan);
         fn_8011049C(chan, -3);
         return;
