@@ -420,6 +420,8 @@ extern u32 lbl_801D0AA0[4];
 extern void *__peReg;
 extern void *gx;
 extern void *__cpReg;
+extern s32 lbl_801FFC60, lbl_801FFC64;
+extern u8 lbl_801FFC6C;
 #define CPR(o) (*(u16 *)((u8 *)__cpReg + (o)))
 #define FIFO(o) (*(u32 *)((u8 *)fifo + (o)))
 typedef struct { u8 pad[0x88]; u32 a[4]; u32 b[4]; } GXTmp80118DA4;
