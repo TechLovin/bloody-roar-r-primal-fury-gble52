@@ -2,6 +2,47 @@
 #include "common.h"
 
 s32 fn_8008ED30(void);
+typedef struct Obj94B6C {
+    u8 pad0[5];
+    u8 f5;
+    u8 pad6[0x10 - 6];
+    void *f10;
+    u8 pad14[0x21 - 0x14];
+    u8 f21;
+    u8 pad22[0x2C - 0x22];
+    void *f2C;
+    u8 pad30[0x3D - 0x30];
+    u8 f3D;
+    u8 pad3E[0x48 - 0x3E];
+    void *f48;
+    u8 pad4C[0x59 - 0x4C];
+    u8 f59;
+    u8 pad5A[0x64 - 0x5A];
+    void *f64;
+    u8 pad68[0xA8 - 0x68];
+    s32 fA8;
+    s32 fAC;
+    s32 fB0;
+    s32 fB4;
+    s32 fB8;
+    s16 fBC;
+    s16 fBE;
+    s16 fC0;
+    s16 fC2;
+    s16 fC4;
+    s16 fC6;
+    s16 fC8;
+    s16 fCA;
+    s16 fCC;
+    s16 fCE;
+    s16 fD0;
+    s16 fD2;
+    u8 padD4[0xEA - 0xD4];
+    s16 fEA;
+    s16 fEC;
+    s16 fEE;
+    s16 fF0;
+} Obj94B6C;
 typedef struct { u8 pad[0x668]; u32 slot[4]; } TN_8003DB30;
 typedef union { u32 i; f32 f; } U32F_80015F44;
 typedef struct { f32 x, y, z, w; } V4_80015F44;
@@ -14463,15 +14504,14 @@ s32 fn_8005DF9C(u32 arg0, s32 arg1) {
         break;
     }
     case 2: {
-        s16 *p1 = &b[9];
-        s16 *p2 = &b[10];
         s16 *p3 = &b[17];
+        s16 *p2 = &b[10];
+        s16 *p1 = &b[9];
         b[8] = 1; b[9] = 100; b[10] = 100; b[11] = 0; b[12] = 0; b[13] = 0;
         b[14] = b[12]; b[15] = 0; b[16] = 0;
-        do {
+        while (--*p3 != 0) {
             fn_8008ED30();
-            *p3 = *p3 - 1;
-        } while (*p3 != 0);
+        }
         fn_8008E740(*p2);
         fn_8008E7AC(*p1);
         break;
