@@ -3,7 +3,8 @@
 #include "common.h"
 
 extern s16 lbl_801FFD08, lbl_801FFD0A, lbl_801FFD0C, lbl_801FFD0E, lbl_801FFD10, lbl_801FFD12;
-extern s16 lbl_801E9930[];
+typedef struct { s16 a, b; } P80128CEC;
+extern P80128CEC lbl_801E9930[];
 extern void fn_80137004(void);
 void fn_80128CEC(void) {
     s32 i;
@@ -14,8 +15,8 @@ void fn_80128CEC(void) {
     lbl_801FFD12 = 0;
     lbl_801FFD10 = 0;
     for (i = 0; i < 0x200; i++) {
-        lbl_801E9930[i] = 0;
+        lbl_801E9930[i].a = 0;
+        lbl_801E9930[i].b = 0;
     }
     fn_80137004();
 }
-typedef struct { s16 a, b; } P80128CEC;
