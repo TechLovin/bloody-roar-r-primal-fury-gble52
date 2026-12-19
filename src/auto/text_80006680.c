@@ -15255,9 +15255,11 @@ static inline u8 *fn_80046868_get(void) {
     return h;
 }
 
+#pragma dont_inline on
 s32 fn_80046868() {
     return *(s32 *)(fn_80046868_get() + 0x28);
 }
+#pragma dont_inline reset
 
 #pragma dont_inline on
 s32 fn_800468F4(s32 unused) {
