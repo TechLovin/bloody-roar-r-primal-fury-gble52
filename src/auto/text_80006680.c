@@ -2780,10 +2780,10 @@ void fn_80007420(void) {
     p[1] = lbl_80200150;
     p[2] = lbl_8020015C;
     fn_80143814(o, p);
-    p[0] = lbl_80200150;
-    p[1] = lbl_80200150;
-    p[2] = lbl_80200150;
-    fn_8014373C(o, p);
+    v[0] = lbl_80200150;
+    v[1] = lbl_80200150;
+    v[2] = lbl_80200150;
+    fn_8014373C(o, v);
     fn_80144888(o, lbl_80200150);
     fn_80144EEC(o, lbl_80200160);
     fn_80144F14(o, lbl_80200164);
@@ -10047,8 +10047,8 @@ void fn_800156A8(u8 *o) {
 
 extern u8 lbl_8017C1F4[];
 void fn_80015998(EntList *arg0) {
-    f32 *f;
     u8 *p;
+    f32 *f;
     s32 j;
     s32 o;
     u8 *e;
@@ -25917,6 +25917,7 @@ void fn_8003DD68(void *arg0, s32 arg1) {
     }
 }
 
+#pragma dont_inline on
 void fn_8003DE6C(s32 arg0) {
     extern s32 lbl_801FF538;
     extern s32 lbl_801FF53C;
@@ -34064,8 +34065,8 @@ s32 fn_80059DF4(void *a0, void *a1) {
     u8 *base = (u8 *)lbl_80178B48;
     s32 i;
     u8 *t;
-    u8 *arg0 = a0;
     u8 *arg1 = a1;
+    u8 *arg0 = a0;
 
     if (*(u32 *)(arg1 + 0x148) & 1) {
         t = *(u8 **)(arg1 + 0xF4);
@@ -34081,13 +34082,11 @@ s32 fn_80059DF4(void *a0, void *a1) {
     } else {
         *(s32 *)(arg0 + 0x24) = 0;
     }
-    i = 0;
     *(s32 *)(*(u8 **)(arg1 + 0x140) + 0xDC) = lbl_80180CA8[*(s32 *)(arg0 + 0x24)];
     *(s32 *)(*(u8 **)(arg1 + 0x144) + 0xDC) = lbl_80180D34[*(s32 *)(arg0 + 0x34)];
-    do {
+    for (i = 0; i < 5; i++) {
         fn_80054CF8(arg0, arg1, i + 0xA);
-        i++;
-    } while (i < 5);
+    }
     *(s32 *)(arg1 + 0x164) = 0x28;
     *(s32 *)(lbl_801A8D78 + 0x60) = 5;
     fn_800083E8(0x40000);
@@ -34493,6 +34492,7 @@ void main(void) {
 }
 #pragma inline_depth(smart)
 void fn_8005AB14(Fn8005AB14Obj *arg0) {
+    s16 *p = (s16 *)arg0;
     arg0->unk0 = 0;
     arg0->unk1 = 0;
     arg0->unk2 = 0;
@@ -34535,9 +34535,9 @@ void fn_8005AB14(Fn8005AB14Obj *arg0) {
     arg0->unk54 = 0;
     arg0->unk58 = 0;
     arg0->unk5A = 0;
-    fn_8003A81C(0, 2, 0x64, 3);
+    fn_8003A81C(0, p[0x32 / 2], p[8 / 2], p[4 / 2]);
     fn_8003DE6C(0);
-    arg0->unk6 = fn_800FC194();
+    arg0->unk6 = (s16)fn_800FC194();
     switch (arg0->unk6) {
     case 0:
         arg0->unk6 = 0;
