@@ -4515,7 +4515,7 @@ s32 fn_800FCB14(char *thread, void *func, void *param, char *stack, s32 size, s3
     return 1;
 }
 
-extern void SelectThread(s32);
+extern RT_800FD3B8 *SelectThread(s32);
 extern void fn_800FADF8(void *);
 extern void fn_800FD3B8(void *);
 void fn_800FCC34(s32 arg0) {
