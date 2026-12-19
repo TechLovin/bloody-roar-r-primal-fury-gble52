@@ -1538,6 +1538,9 @@ static inline void GXPosition3f32_(f32 x, f32 y, f32 z) {
     GXWGFifoF.f32 = y;
     GXWGFifoF.f32 = z;
 }
+static inline void GXPosition3fv_(f32 *p) {
+    GXPosition3f32_(p[0], p[1], p[2]);
+}
 extern f32 lbl_8020147C;
 extern f32 lbl_802014C4;
 #define G30_(o) (*(s32 *)((u8 *)&lbl_801AAFF8 + (o)))
@@ -8146,17 +8149,17 @@ void fn_80011750(EOwner *p) {
 }
 
 void fn_80011864(EOwner *p) {
-    s32 off, i;
-    EObj *o;
+    s32 i;
+    s32 off;
     if (p->flags & 0x40) {
         fn_8014B2F0(p->f30);
     } else {
         fn_80149CB0(p->f30);
     }
     i = 0;
-    off = 0;
+    off = i;
     for (; i < p->count; i++) {
-        o = *(EObj **)((char *)p->slots + off + 0xA8);
+        EObj *o = *(EObj **)((char *)p->slots + off + 0xA8);
         if (o != NULL) {
             if (!eobj_check(o)) {
                 fn_8014D808(o);
@@ -52531,32 +52534,18 @@ void fn_800A7F78(u32 arg0, u32 arg1) {
     }
 }
 
-void fn_800A804C(s32 arg0, s32 arg1, s32 arg2, s32 arg3) {
+void fn_800A804C(s16 arg0, s16 arg1, s16 arg2, s16 arg3) {
     extern u8 lbl_801A8D78[];
     extern SndBuf711 *lbl_801FF710;
-    u8 *q;
-    s16 a0 = arg0, a1 = arg1, a2 = arg2, a3 = arg3;
     if (*(u32 *)(lbl_801A8D78 + 0x3C) == 0 && lbl_801FF710 != NULL) {
         if (lbl_801FF710->cur != NULL) {
             *lbl_801FF710->cur++ = 0x98;
-            q = lbl_801FF710->cur;
-            q[1] = (u8)a0;
-            q[0] = (u32)a0 >> 8;
-            lbl_801FF710->cur = q + 2;
-            q = lbl_801FF710->cur;
-            q[1] = (u8)a1;
-            q[0] = (u32)a1 >> 8;
-            lbl_801FF710->cur = q + 2;
-            q = lbl_801FF710->cur;
-            q[1] = (u8)a2;
-            q[0] = (u32)a2 >> 8;
-            lbl_801FF710->cur = q + 2;
-            q = lbl_801FF710->cur;
-            q[1] = (u8)a3;
-            q[0] = (u32)a3 >> 8;
-            lbl_801FF710->cur = q + 2;
+            snd_put16b(&lbl_801FF710->cur, arg0, (u32)arg0 >> 8);
+            snd_put16b(&lbl_801FF710->cur, arg1, (u32)arg1 >> 8);
+            snd_put16b(&lbl_801FF710->cur, arg2, (u32)arg2 >> 8);
+            snd_put16b(&lbl_801FF710->cur, arg3, (u32)arg3 >> 8);
             if (*(u32 *)(lbl_801A8D78 + 0x3C) == 0 && lbl_801FF710 != NULL) {
-                q = lbl_801FF710->cur;
+                u8 *q = lbl_801FF710->cur;
                 if (q != NULL) {
                     *q = 0;
                 }
