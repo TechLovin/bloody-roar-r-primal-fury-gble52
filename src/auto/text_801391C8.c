@@ -1789,7 +1789,7 @@ s32 fn_8013A084(void *arg0);
 s32 fn_8013A0D8(void *arg0);
 void fn_8014F6B4(s32 arg0);
 void fn_8013A1FC(S8013A1FC *p);
-void fn_8013B364(void);
+void fn_8013B364(char *, int, int, int *, int *, int);
 void fn_8013C62C(void *);
 void fn_8013C6E8(void *);
 void fn_801543A0(void *, int, int);
@@ -15783,13 +15783,14 @@ void fn_8015BDC0(s32 *base, s32 type, s32 ptrv, s32 idx) {
         switch (s->kind) {
         case 0:
             s->kind = 0;
-            o->slots[idx].state = 0xF;
             o->slots[idx].type = 7;
+            o->slots[idx].state = 0xF;
             break;
         case 1: {
             s32 ok;
             s32 c;
-            ok = (type == 1 || type == 5) ? 1 : 0;
+            ok = 1;
+            if (type != 1 && type != 5) ok = 0;
             if (ok == 0) {
                 fn_801615F4(&lbl_801FF370, 0x209, tab + 0x74);
             }
@@ -15807,57 +15808,90 @@ void fn_8015BDC0(s32 *base, s32 type, s32 ptrv, s32 idx) {
             if (ok == 0) {
                 fn_801615F4(&lbl_801FF370, 0x20C, tab + 0xD0);
             }
-            REF8015(&o->slots[idx]);
+            {
+                s32 *q = o->slots[idx].ptr;
+                u8 t = o->slots[idx].type;
+                s32 kk;
+                KIND8015(kk, q);
+                switch (kk) {
+                case 1:
+                    if (t == 1) { q[2]++; } else { q[5]++; }
+                    break;
+                case 4:
+                    ((u8 *)q)[0x10]++;
+                    break;
+                }
+            }
             break;
         }
-        case 4:
+        case 4: {
+            s32 *q;
+            u8 t;
+            s32 kk;
             o->slots[idx].type = ((u8 *)ptr)[0xC];
-            REF8015(&o->slots[idx]);
+            q = o->slots[idx].ptr;
+            t = o->slots[idx].type;
+            KIND8015(kk, q);
+            switch (kk) {
+            case 1:
+                if (t == 1) { q[2]++; } else { q[5]++; }
+                break;
+            case 4:
+                ((u8 *)q)[0x10]++;
+                break;
+            }
             break;
-        case 2:
-            v = -1;
+        }
+        case 2: {
+            u8 w = 0xFF;
+            u8 cur;
             switch (type) {
-            case 1: o->slots[idx].state = 8; v = 0; break;
-            case 2: o->slots[idx].state = 8; v = 1; break;
-            case 3: o->slots[idx].state = 8; v = 2; break;
-            case 4: o->slots[idx].state = 8; v = 3; break;
+            case 1: o->slots[idx].state = 8; w = 0; break;
+            case 2: o->slots[idx].state = 8; w = 1; break;
+            case 3: o->slots[idx].state = 8; w = 2; break;
+            case 4: o->slots[idx].state = 8; w = 3; break;
             case 5: o->slots[idx].state = 9; break;
             default:
                 fn_801615F4(&lbl_801FF370, 0x22F, &lbl_801FF380);
                 break;
             }
-            if (o->sel1E == 0xFF) {
-                o->sel1E = v;
+            cur = o->sel1E;
+            if (cur == 0xFF) {
+                o->sel1E = w;
             } else {
                 s32 ok = 1;
-                if ((u8)v != 0xFF && o->sel1E != (u8)v) ok = 0;
+                if (w != 0xFF && cur != w) ok = 0;
                 if (ok == 0) {
                     fn_801615F4(&lbl_801FF370, 0x234, tab + 0x100);
                 }
             }
             break;
-        case 3:
-            v = -1;
+        }
+        case 3: {
+            u8 w = 0xFF;
+            u8 cur;
             switch (type) {
-            case 1: o->slots[idx].state = 10; v = 0; break;
-            case 2: o->slots[idx].state = 10; v = 1; break;
-            case 3: o->slots[idx].state = 10; v = 2; break;
-            case 4: o->slots[idx].state = 10; v = 3; break;
+            case 1: o->slots[idx].state = 10; w = 0; break;
+            case 2: o->slots[idx].state = 10; w = 1; break;
+            case 3: o->slots[idx].state = 10; w = 2; break;
+            case 4: o->slots[idx].state = 10; w = 3; break;
             case 5: o->slots[idx].state = 11; break;
             default:
                 fn_801615F4(&lbl_801FF370, 0x25F, &lbl_801FF380);
                 break;
             }
-            if (o->sel1F == 0xFF) {
-                o->sel1F = v;
+            cur = o->sel1F;
+            if (cur == 0xFF) {
+                o->sel1F = w;
             } else {
                 s32 ok = 1;
-                if ((u8)v != 0xFF && o->sel1F != (u8)v) ok = 0;
+                if (w != 0xFF && cur != w) ok = 0;
                 if (ok == 0) {
                     fn_801615F4(&lbl_801FF370, 0x264, tab + 0x130);
                 }
             }
             break;
+        }
         default:
             fn_801615F4(&lbl_801FF370, 0x276, &lbl_801FF380);
             break;
@@ -21976,6 +22010,7 @@ extern void fn_80177004(void *, s32, s32, s32);
 void fn_80177E80(u8 **arg0, u8 *a1, s32 arg2, s32 arg3, s32 arg4) {
     u8 *base = a1 + 0x4c;
     u8 *c = *arg0;
+    u32 *p;
     s32 *q;
     c[0x6cd0] = a1[1];
     c[0x6cd1] = a1[0];
