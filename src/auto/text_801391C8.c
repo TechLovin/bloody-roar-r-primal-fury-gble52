@@ -203,15 +203,10 @@ static inline N14C1B8 *n7bcObj(N7BC *n) {
 static inline int n7bcChk(N14C1B8 *o) {
     extern M2C_UNK lbl_801FF260;
     extern M2C_UNK lbl_801FF268;
-    int r;
     if (o == NULL) {
         fn_801615F4(&lbl_801FF260, 0x232, &lbl_801FF268);
     }
-    r = 0;
-    if (!(o->flags & 0x800000) && (o->flags & 0x40)) {
-        r = 1;
-    }
-    return r;
+    return !(o->flags & 0x800000) && (o->flags & 0x40);
 }
 
 static inline u32 n7bcId(N7BC *n) {
@@ -7304,6 +7299,34 @@ s32 fn_8014FA00(s32 arg0) {
     *(s32 *)(lbl_801FAEA0 + 0x1DC) = arg0;
     OSRestoreInterrupts(en);
     return old;
+}
+
+void fn_8014FCA8(s32 arg0) {
+    s32 a, b;
+    s32 r;
+    r = find5C(6);
+    if (r != -1) {
+        a = find5C(7);
+        if (a != -1) {
+            *(s32 *)(lbl_801F9AA0 + a * 0x60 + 0x145C) = 2;
+        }
+        *(s32 *)(lbl_801F9AA0 + r * 0x60 + 0x145C) = 7;
+        b = find5C(5);
+        if (b != -1) {
+            *(s32 *)(lbl_801F9AA0 + b * 0x60 + 0x145C) = 6;
+        }
+    } else {
+        a = find5C(8);
+        if (a != -1) {
+            u8 *e = lbl_801F9AA0 + a * 0x60;
+            fn_8014FFE8(lbl_801F9AA0 + 0x157C, *(s32 *)(e + 0x1458), 0);
+            *(s32 *)(e + 0x145C) = 7;
+            *(s32 *)(lbl_801F9AA0 + 0x1578) = 0;
+        }
+    }
+    if (*(void (**)(s32))(lbl_801F9AA0 + 0x15DC) != NULL) {
+        (*(void (**)(s32))(lbl_801F9AA0 + 0x15DC))(arg0);
+    }
 }
 
 void fn_8014FE90(void) {
