@@ -1,5 +1,14 @@
 /* Functions from 0x80006680 to 0x800EBFE8, found by decomp-toolkit. */
 #include "common.h"
+static inline s32 A23C_has(s32 *a, s32 n, s32 i) {
+    s32 j;
+    for (j = 0; j < n; j++) {
+        if (a[j] == i) {
+            return 1;
+        }
+    }
+    return 0;
+}
 typedef struct A23CSlot { u8 pad0[0xE9]; u8 unkE9; } A23CSlot;
 typedef struct A23CSel { u8 pad0[0x18]; s32 *list; u8 pad1C[4]; s32 count; u8 pad24[0x54]; s32 n0; s32 n1; u8 pad80[8]; s32 a0[9]; s32 a1[1]; } A23CSel;
 typedef struct A23CObj { u8 pad0[0xC4]; A23CSlot *s0[5]; A23CSlot *s1[1]; u8 pad_DC[0x6C]; u32 flags; } A23CObj;
@@ -15171,8 +15180,8 @@ void fn_80045BDC(u8 *arg0) {
     char *s = jumptable_8017F3D0;
     if (arg0 != NULL) {
         s32 h;
-        s32 a;
         f32 f;
+        f32 a;
         f32 *p;
         fn_80008924(s + 0xAC, *(s32 *)(arg0 + 0), *(s32 *)(arg0 + 4), *(s32 *)(arg0 + 8), *(s32 *)(arg0 + 0x10), *(s32 *)(arg0 + 0x14), *(s32 *)(arg0 + 0x1C), *(s32 *)(arg0 + 0x20));
         a = fn_800468F4(0);
@@ -16750,34 +16759,36 @@ int fn_8005A0A0(A5A0A0* arg0, B5A0A0* arg1, int arg2) {
 }
 
 extern u8 lbl_80178B5C[];
-s32 fn_8005A23C(void *arg0, void *arg1) {
+s32 fn_8005A23C(A23CSel *arg0, A23CObj *arg1) {
     s32 target;
     s32 skip;
     s32 i;
     s32 j;
     s32 found;
     s32 v;
+    s32 t;
 
-    if (M2C_FIELD(arg1, u32 *, 0x148) & 0x10) {
+    if (arg1->flags & 0x10) {
         skip = 0;
-        target = ((M2C_FIELD(arg0, s32 *, 0x20) - 1) * (s32)(u16)fn_80159278()) / 65536 + 1;
+        target = ((arg0->count - 1) * (s32)(u16)fn_80159278()) / 65536 + 1;
         i = 0;
         while (1) {
-            if (i >= M2C_FIELD(arg0, s32 *, 0x20)) {
+            if (i >= arg0->count) {
                 i = 0;
             }
-            v = M2C_FIELD(arg0, s32 **, 0x18)[i];
-            if ((u8)v != 0 && !(v & 0x1000) && (u8)v != 0x12) {
+            v = arg0->list[i];
+            t = v & 0xFF;
+            if (t != 0 && !(v & 0x1000) && t != 0x12) {
                 found = 0;
-                for (j = 0; j < M2C_FIELD(arg0, s32 *, 0x78); j++) {
-                    if (M2C_FIELD(arg0, s32 *, 0x88 + j * 4) == i) {
+                for (j = 0; j < arg0->n0; j++) {
+                    if (arg0->a0[j] == i) {
                         found = 1;
                         break;
                     }
                 }
                 if (!found) {
                     if (skip == target) {
-                        M2C_FIELD(M2C_FIELD(arg1, void **, 0xC4 + M2C_FIELD(arg0, s32 *, 0x78) * 4), u8 *, 0xE9) = lbl_80178B5C[i];
+                        arg1->s0[arg0->n0]->unkE9 = lbl_80178B5C[i];
                         break;
                     }
                     skip++;
@@ -16786,26 +16797,26 @@ s32 fn_8005A23C(void *arg0, void *arg1) {
             i++;
         }
     }
-    if (M2C_FIELD(arg1, u32 *, 0x148) & 0x20) {
+    if (arg1->flags & 0x20) {
         skip = 0;
-        target = ((M2C_FIELD(arg0, s32 *, 0x20) - 1) * (s32)(u16)fn_80159278()) / 65536 + 1;
+        target = ((arg0->count - 1) * (s32)(u16)fn_80159278()) / 65536 + 1;
         i = 0;
         while (1) {
-            if (i >= M2C_FIELD(arg0, s32 *, 0x20)) {
+            if (i >= arg0->count) {
                 i = 0;
             }
-            v = M2C_FIELD(arg0, s32 **, 0x18)[i];
-            if ((u8)v != 0 && !(v & 0x1000)) {
+            v = arg0->list[i];
+            if ((v & 0xFF) != 0 && !(v & 0x1000)) {
                 found = 0;
-                for (j = 0; j < M2C_FIELD(arg0, s32 *, 0x7C); j++) {
-                    if (M2C_FIELD(arg0, s32 *, 0xAC + j * 4) == i) {
+                for (j = 0; j < arg0->n1; j++) {
+                    if (arg0->a1[j] == i) {
                         found = 1;
                         break;
                     }
                 }
                 if (!found) {
                     if (skip == target) {
-                        M2C_FIELD(M2C_FIELD(arg1, void **, 0xD8 + M2C_FIELD(arg0, s32 *, 0x7C) * 4), u8 *, 0xE9) = lbl_80178B5C[i];
+                        arg1->s1[arg0->n1]->unkE9 = lbl_80178B5C[i];
                         break;
                     }
                     skip++;
