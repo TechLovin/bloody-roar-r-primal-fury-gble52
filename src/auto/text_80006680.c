@@ -16888,6 +16888,10 @@ s32 fn_80067514(void *arg0) {
     return 0;
 }
 
+static inline void set_140_68388(u8 *q) {
+    *(s32 *)(q + 0x140) = 0x14;
+}
+
 s32 fn_80067E90(void *arg0) {
     *(s32 *)((u8 *)arg0 + 0xA0) = 0xC;
     *(s32 *)(lbl_801A8D78 + 0x60) = 0xE;
