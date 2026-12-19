@@ -1,6 +1,7 @@
 /* Functions from 0x80006680 to 0x800EBFE8, found by decomp-toolkit. */
 #include "common.h"
 
+s32 fn_8008ED30(void);
 typedef struct { u8 pad[0x668]; u32 slot[4]; } TN_8003DB30;
 typedef union { u32 i; f32 f; } U32F_80015F44;
 typedef struct { f32 x, y, z, w; } V4_80015F44;
@@ -17083,35 +17084,50 @@ extern u32 lbl_801AD420[624];
 extern s32 lbl_801FEB88;
 extern u32 *lbl_801FF690;
 u32 fn_80096184(void) {
-    u32 y;
-    s32 kk;
-    u32 *mt = lbl_801AD420;
+    u32 *dst = lbl_801AD420;
+    u32 *nxt = lbl_801AD420 + 2;
+    u32 *src = lbl_801AD420 + 397;
+    u32 *p;
+    u32 prev, cur, y, t;
+    s32 n;
 
     if (lbl_801FEB88 < -1) {
+        u32 v = 0x1105;
         lbl_801FEB88 = 0;
-        mt[0] = 0x1105;
-        for (kk = 1; kk < 624; kk++) {
-            mt[kk] = mt[kk - 1] * 0x10DCD;
+        lbl_801AD420[0] = v;
+        p = lbl_801AD420 + 1;
+        n = 624;
+        while (--n) {
+            v *= 0x10DCD;
+            *p++ = v;
         }
     }
-    lbl_801FF690 = mt + 1;
+    lbl_801FF690 = lbl_801AD420 + 1;
     lbl_801FEB88 = 623;
-    for (kk = 0; kk < 227; kk++) {
-        y = (mt[kk] & 0x80000000) | (mt[kk + 1] & 0x7FFFFFFF);
-        mt[kk] = mt[kk + 397] ^ (y >> 1) ^ ((mt[kk + 1] & 1) ? 0x9908B0DF : 0);
+    prev = lbl_801AD420[0];
+    cur = lbl_801AD420[1];
+    n = 228;
+    while (--n) {
+        y = (prev & 0x80000000) | (cur & 0x7FFFFFFF);
+        *dst++ = *src++ ^ (y >> 1) ^ ((cur & 1) ? 0x9908B0DF : 0);
+        prev = cur;
+        cur = *nxt++;
     }
-    for (; kk < 623; kk++) {
-        y = (mt[kk] & 0x80000000) | (mt[kk + 1] & 0x7FFFFFFF);
-        mt[kk] = mt[kk - 227] ^ (y >> 1) ^ ((mt[kk + 1] & 1) ? 0x9908B0DF : 0);
+    src = lbl_801AD420;
+    n = 397;
+    while (--n) {
+        y = (prev & 0x80000000) | (cur & 0x7FFFFFFF);
+        *dst++ = *src++ ^ (y >> 1) ^ ((cur & 1) ? 0x9908B0DF : 0);
+        prev = cur;
+        cur = *nxt++;
     }
-    y = (mt[623] & 0x80000000) | (mt[0] & 0x7FFFFFFF);
-    mt[623] = mt[396] ^ (y >> 1) ^ ((mt[0] & 1) ? 0x9908B0DF : 0);
-    y = mt[0];
-    y ^= y >> 11;
+    t = lbl_801AD420[0];
+    y = (prev & 0x80000000) | (t & 0x7FFFFFFF);
+    *dst = *src ^ (y >> 1) ^ ((t & 1) ? 0x9908B0DF : 0);
+    y = t ^ (t >> 11);
     y ^= (y << 7) & 0x9D2C5680;
     y ^= (y << 15) & 0xEFC60000;
-    y ^= y >> 18;
-    return y;
+    return y ^ (y >> 18);
 }
 
 void fn_80096F38(void *a, s32 b);
@@ -21405,6 +21421,67 @@ void fn_800BBD34(void) {
     fn_801158B0();
     fn_801145CC();
     lbl_801FF7B0 = 0;
+}
+
+s32 fn_800BBD78(void) {
+    s32 fn_80114328(s32, M2C_UNK, void (*)(s32));
+    M2C_UNK fn_801145CC();
+    M2C_UNK fn_801146EC();
+    s32 fn_801157F4(s32, M2C_UNK, M2C_UNK);
+    M2C_UNK fn_801158B0();
+    extern s32 lbl_801B1DE0[];
+    extern s32 lbl_801FF79C;
+    extern s32 lbl_801FF7A0;
+    extern s32 lbl_801FF7A4;
+    extern s32 lbl_801FF7A8;
+    extern s32 lbl_801FF7AC;
+    extern s32 lbl_801FF7B0;
+    extern s32 lbl_801FF7B8;
+    s32 cmd;
+    while (lbl_801FF7A0 != 0) {
+        cmd = lbl_801B1DE0[lbl_801FF7A4];
+        lbl_801FF7A0 -= 1;
+        lbl_801FF7A4 = (lbl_801FF7A4 + 1) % 256;
+        switch (cmd) {
+        case 2:
+            if (lbl_801FF7B0 != 0 && fn_801157F4(lbl_801FF79C, 1, 10) != 0) {
+                lbl_801FF7AC = 1;
+                lbl_801FF7B8 = 0;
+            }
+            break;
+        case 1:
+            if (lbl_801FF7B8 != 0) {
+                lbl_801FF7AC = 0;
+                lbl_801FF7A0 = 0;
+                lbl_801FF7A4 = 0;
+                fn_801158B0();
+                fn_801145CC();
+                lbl_801FF7B0 = 0;
+                if (fn_80114328(lbl_801FF79C, 0, fn_800BBB58) == 0) {
+                    fn_801146EC();
+                    return 0;
+                }
+                lbl_801FF7B0 = 1;
+            } else {
+                lbl_801FF7B8 = 1;
+            }
+            break;
+        case 3:
+            lbl_801FF7B8 = 1;
+            break;
+        case 4:
+            lbl_801FF7B8 = 1;
+            break;
+        case 5:
+            lbl_801FF7A8 = 0;
+            lbl_801FF7B8 = 1;
+            break;
+        case 0:
+            lbl_801FF7B8 = 1;
+            break;
+        }
+    }
+    return 1;
 }
 
 void fn_800BCB94(void) {
