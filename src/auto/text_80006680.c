@@ -4,7 +4,7 @@
 typedef struct { u8 pad0[4]; f32 f4, f8, fC, f10, f14, f18; u8 pad1c[8]; u32 f24; u8 pad28[0x2C]; f32 f54, f58; } Blk_801A8C74;
 typedef struct { u8 pad[0x10]; s16 v; } E10_8004082C;
 typedef struct { u8 pad[0xA0]; u32 v; } EA0_8004082C;
-typedef struct { u8 pad[0x10]; s16 v[7]; } T10_8004082C;
+typedef struct { u8 pad[0x10]; s16 v[7]; s16 pad1e[0x0A]; s16 w[14]; } T10_8004082C;
 typedef struct { u8 pad[0xA0]; struct { u32 v, b, c; } ent[1]; } R_8004082C;
 
 extern f32 lbl_80200380;
@@ -10930,13 +10930,12 @@ s32 fn_8003FFD4(void) {
 extern s16 lbl_8017F0A0[];
 void fn_8004082C(void *arg) {
     void fn_80040E70();
-    u8 *arg0 = arg;
+    R_8004082C *arg0 = arg;
     s16 *t = lbl_8017F0A0;
     s32 *g = (s32 *)&lbl_801AAFF8;
     u8 *p;
     s16 *q;
     s32 i;
-    u8 *e;
 
     if (g[0x10] == 0) {
         g[0x10] = 2;
@@ -10945,7 +10944,7 @@ void fn_8004082C(void *arg) {
     }
     fn_80040E70(t + 8, 8, 0);
     fn_80040E70(t + 0x1C, 0xE, 0);
-    p = arg0;
+    p = (u8 *)arg0;
     q = t + 0x1C;
     for (i = 0; i < g[0x10]; i++) {
         if (i == g[0x10] - 1) {
@@ -10955,16 +10954,14 @@ void fn_8004082C(void *arg) {
             *(s16 *)(p + 0xB0) = 9;
             *(s16 *)(p + 0xB2) = 4;
         } else {
-            e = (u8 *)t + ((u32)i % 7) * 2;
-            *(s16 *)(p + 0xB0) = ((E10_8004082C *)e)->v;
+            *(s16 *)(p + 0xB0) = ((T10_8004082C *)t)->v[(u32)i % 7];
             *(s16 *)(p + 0xB2) = *q;
         }
         p += 0xC;
         q++;
     }
-    *(u32 *)(arg0 + 0xAC) |= 1;
-    e = arg0 + g[0x10] * 0xC;
-    ((EA0_8004082C *)e)->v |= 2;
+    *(u32 *)((u8 *)arg0 + 0xAC) |= 1;
+    arg0->ent[g[0x10]].v |= 2;
 }
 
 void fn_80040E70();
@@ -11462,12 +11459,14 @@ f32 fn_80046994(void *arg0) {
     extern void fn_801631CC(void *, u8, s32);
     extern void fn_800132CC(u8 *);
     extern u8 lbl_8020000B;
-    f32 b[3];
     f32 a[3];
+    f32 b[3];
+    f32 pad[13];
     char *r;
     char *t30;
     char *o1;
     char *o2;
+    char *p;
     int r1, r2;
 
     r = fn_8016317C(0);
@@ -11490,11 +11489,9 @@ f32 fn_80046994(void *arg0) {
         fn_80103888(t30 + 0x54, a, a);
         return a[2];
     }
-    {
-        char *p = t30 + 0x54;
-        fn_80103888(p, a, a);
-        fn_80103888(p, b, b);
-    }
+    p = t30 + 0x54;
+    fn_80103888(p, a, a);
+    fn_80103888(p, b, b);
     if (*(u32 *)(o1 + 0x124) & 0x80000000) return b[2];
     if (*(u32 *)(o2 + 0x124) & 0x80000000) return a[2];
     if (a[2] > b[2]) return a[2];
