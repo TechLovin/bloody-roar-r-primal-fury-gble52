@@ -1127,6 +1127,7 @@ s32 fn_800F1BE8(Buf800F2 *arg0, u8 *arg1) {
         arg1[0] = p[1];
         arg1[1] = p[0];
     }
+    return r;
 }
 #pragma peephole reset
 s32 fn_800F1C68(Buf800F2 *arg0, u8 *arg1) {
