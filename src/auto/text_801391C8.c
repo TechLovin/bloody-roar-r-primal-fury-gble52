@@ -1300,6 +1300,8 @@ void fn_8013C748(void) {
     *(void **)(lbl_801A54C0 + 0x48) = fn_80139AF4;
 }
 
+#pragma push
+#pragma dont_inline on
 void fn_8013CB88(s32 arg0, s32 arg1) {
     S_8013D7D8 s;
     if (fn_8013D774() == 0) {
@@ -1317,6 +1319,7 @@ void fn_8013CB88(s32 arg0, s32 arg1) {
     fn_8013D738();
     fn_8013C7DC(arg0);
 }
+#pragma pop
 
 #pragma push
 #pragma dont_inline on
