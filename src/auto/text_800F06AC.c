@@ -625,19 +625,6 @@ typedef struct LN { struct LN *next; struct LN *prev; u32 pad8; s32 key; u8 type
 typedef struct LH { char pad[0xE64]; LN *head[3]; } LH;
 extern LH *lbl_801FFCA0;
 extern LN *lbl_801FFCA4;
-static inline void fn_8011E9C0_sub(LN **hp) {
-    LN *p = *hp;
-    LN *q;
-    if (p != 0) {
-        while ((q = p->next) != 0) p = q;
-        if (lbl_801FFCA4 != 0) {
-            p->next = lbl_801FFCA4;
-            lbl_801FFCA4->prev = p;
-        }
-        lbl_801FFCA4 = *hp;
-        *hp = 0;
-    }
-}
 typedef union { u8 u8; u16 u16; u32 u32; } GXWGPipe;
 extern volatile GXWGPipe GXWGFifo : 0xCC008000;
 void fn_8011DBD4(void *, void *);
@@ -976,23 +963,21 @@ int TRKGetNextEvent(unsigned char *ev) {
 }
 
 s32 fn_800F1378(void *arg) {
-    s32 r = 0;
+    void *a = arg;
     s32 *q = lbl_801CDDF8;
-    s32 *cnt;
+    s32 r = 0;
+    s32 *cnt = &q[1];
     u8 *e;
-    s32 *next;
     fn_800F3824(q);
-    cnt = &q[1];
     if (q[1] == 2) {
         r = 0x100;
     } else {
         e = (u8 *)q + ((q[2] + q[1]) % 2) * 0xC;
-        fn_800F1294(e + 0xC, arg);
-        next = &q[9];
+        fn_800F1294(e + 0xC, a);
         *(s32 *)(e + 0x10) = q[9];
         q[9]++;
         if ((u32)q[9] < 0x100) {
-            *next = 0x100;
+            q[9] = 0x100;
         }
         *cnt = *cnt + 1;
     }
@@ -4965,14 +4950,22 @@ s32 fn_800F9B44(s32 arg0) {
     extern void fn_800F9794(u8 *, u8 *);
     u32 a;
     u8 *p;
-    if (lbl_801FEF38 > 1) {
-        if (*(s32 *)0x800000CC == 0) {
-            lbl_801FEF38 = (*(u16 *)0xCC00206E & 2) ? 1 : 0;
+    if (lbl_801FEF38 <= 1) {
+    } else {
+        s32 t = *(s32 *)0x800000CC;
+        if (t == 0) {
+            if (*(u16 *)0xCC00206E & 2) {
+                lbl_801FEF38 = 1;
+            } else {
+                lbl_801FEF38 = 0;
+            }
+        } else if (t < 0) {
+            lbl_801FEF38 = 0;
         } else {
             lbl_801FEF38 = 0;
         }
     }
-    if (lbl_801FEF38 == 1) {
+    if ((u16)lbl_801FEF38 == 1) {
         a = arg0 + 0xD3F00;
     } else {
         a = arg0 + 0x1D120;
@@ -21709,38 +21702,9 @@ void fn_8011E9B0(void) {
 }
 
 void fn_8011E9C0(LH *h) {
-    LN *p;
-    LN *q;
-    p = h->head[0];
-    if (p != 0) {
-        while ((q = p->next) != 0) p = q;
-        if (lbl_801FFCA4 != 0) {
-            p->next = lbl_801FFCA4;
-            lbl_801FFCA4->prev = p;
-        }
-        lbl_801FFCA4 = h->head[0];
-        h->head[0] = 0;
-    }
-    p = h->head[1];
-    if (p != 0) {
-        while ((q = p->next) != 0) p = q;
-        if (lbl_801FFCA4 != 0) {
-            p->next = lbl_801FFCA4;
-            lbl_801FFCA4->prev = p;
-        }
-        lbl_801FFCA4 = h->head[1];
-        h->head[1] = 0;
-    }
-    p = h->head[2];
-    if (p != 0) {
-        while ((q = p->next) != 0) p = q;
-        if (lbl_801FFCA4 != 0) {
-            p->next = lbl_801FFCA4;
-            lbl_801FFCA4->prev = p;
-        }
-        lbl_801FFCA4 = h->head[2];
-        h->head[2] = 0;
-    }
+    fn_8011E9C0_sub(&h->head[0]);
+    fn_8011E9C0_sub(&h->head[1]);
+    fn_8011E9C0_sub(&h->head[2]);
 }
 
 LN *fn_8011EA9C(s32 arg0, u8 arg1) {
