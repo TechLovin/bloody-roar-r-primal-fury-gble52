@@ -1752,7 +1752,7 @@ static inline int hexnib(int c) {
     if (c >= 'a' && c <= 'f') return c - 'a' + 10;
     return 0;
 }
-extern void fn_80009420(void *, int *, void *);
+extern s32 fn_80009420(void *, int *, void *);
 void fn_8000900C(void);
 void fn_8008B22C(void);
 void fn_8008C364(void);
