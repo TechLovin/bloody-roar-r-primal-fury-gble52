@@ -3481,15 +3481,13 @@ s32 fn_80008468(s32 arg0, s32 arg1) {
     s32 pad[2];
     r = -1;
     lbl_801FF478 = 0;
-    p = (ObjA3 *)&lbl_801A8778;
-    for (;;) {
+    for (p = (ObjA3 *)&lbl_801A8778;; p = (ObjA3 *)next) {
         next = ((Node *)p)->next;
         if (p->f8 != NULL) {
             r = ((s32 (*)(void *, s32))p->f8)((char *)p + 0x10, arg0);
             if (arg1 != 0 && lbl_801FF478 >= arg1) break;
         }
         if (next == (Node *)&lbl_801A8778) break;
-        p = (ObjA3 *)next;
     }
     return r;
 }
@@ -5254,10 +5252,12 @@ s32 fn_8000BA58(s32 arg0, s32 arg1, s32 arg2, s32 arg3) {
     case 0:
         return fn_8000BAF4(arg0, arg1, arg2, arg3);
     case -1:
+        break;
     default:
-        fn_8000B310(lbl_8017BA68);
-        return 0;
+        break;
     }
+    fn_8000B310(lbl_8017BA68);
+    return 0;
 }
 
 s32 fn_8000BAF4(s32 arg0, s32 arg1, s32 arg2, s32 arg3) {
@@ -6882,9 +6882,9 @@ void fn_8000E3CC(s32 arg0) {
         for (i = 0; i < lbl_801FF4C0; i++) {
             E4 *q = p->f4;
             if (q != NULL) {
-                E20 *e;
+                E20 *e = (E20 *)0;
                 for (j = 0; j < q->f4; j++) {
-                    e = (E20 *)0 + j;
+                    e++;
                 }
             }
             p++;
@@ -30174,14 +30174,6 @@ static inline void fn_80046868_ini(u8 *n, s32 id) {
     fn_80162AD4(n, fn_800132CC, 0xA);
     *(s32 *)(n + 0x24) = 0x40100401;
     *(s32 *)(n + 0x20) = 0;
-}
-
-static inline void fn_80046868_ini0(u8 *n, s32 id) {
-    fn_80046868_ini(n, id);
-}
-
-static inline void fn_80046868_ini1(u8 *n, s32 id) {
-    fn_80046868_ini0(n, id);
 }
 
 static inline u8 *fn_80046868_mk(s32 a, s32 b, s32 c) {
@@ -54213,17 +54205,14 @@ void fn_800A77B4(s16 arg0) {
     extern SndBuf711 *lbl_801FF710;
     u8 *q;
     u8 *p;
-    u8 lo, hi;
     s32 v;
     if (*(u32 *)(lbl_801A8D78 + 0x3C) == 0 && lbl_801FF710 != NULL) {
         if (lbl_801FF710->cur != NULL) {
             *lbl_801FF710->cur++ = 0x9E;
             v = arg0;
-            lo = v;
-            hi = (u32)v >> 8;
             p = lbl_801FF710->cur;
-            p[1] = lo;
-            p[0] = hi;
+            p[0] = (u32)v >> 8;
+            p[1] = v & 0xFF;
             lbl_801FF710->cur = p + 2;
             if (*(u32 *)(lbl_801A8D78 + 0x3C) == 0 && lbl_801FF710 != NULL) {
                 q = lbl_801FF710->cur;
@@ -57384,8 +57373,8 @@ f32 fn_800B0B30(u32 arg0, f32 farg0) {
 void fn_800B0BC8(f32 *out, void *a, f32 *v) {
     extern f32 lbl_802011B8;
     void fn_80103888(void *, f32 *, f32 *);
-    f32 zero = lbl_802011B8;
-    if (zero == fn_800B0BC8_abs(v[2]) + (fn_800B0BC8_abs(v[0]) + fn_800B0BC8_abs(v[1]))) {
+    f32 zero;
+    if ((zero = lbl_802011B8) == fn_800B0BC8_abs(v[2]) + (fn_800B0BC8_abs(v[0]) + fn_800B0BC8_abs(v[1]))) {
         out[0] = zero;
         out[1] = zero;
         out[2] = zero;
