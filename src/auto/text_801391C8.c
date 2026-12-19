@@ -2578,6 +2578,46 @@ void fn_80143814(void *arg0, s32 arg1) {
     fn_80156480(*(void **)((char *)arg0 + 0x24), arg1);
 }
 
+f32 fn_8014398C(u32 *arg0) {
+    extern void fn_801615F4(void *, int, void *);
+    extern void fn_80156744();
+    extern void fn_80103B58();
+    extern f32 fn_80103BF4();
+    extern char lbl_801A61F0[], lbl_801A6200[];
+    extern M2C_UNK lbl_801FF0F8, lbl_801FF100;
+    extern f32 lbl_80201B30;
+    u32 sp2C[3];
+    u32 sp20[3];
+    u32 sp14[3];
+    u32 sp8[2];
+
+    if (arg0 == NULL) {
+        return lbl_80201B30;
+    }
+    if (arg0[9] == 0U) {
+        fn_801615F4(&lbl_801FF0F8, 0x319, lbl_801A61F0);
+    }
+    if (arg0[10] == 0U) {
+        fn_801615F4(&lbl_801FF0F8, 0x31A, lbl_801A6200);
+    }
+    if (arg0 == NULL) {
+        fn_801615F4(&lbl_801FF0F8, 0x2E1, &lbl_801FF100);
+    }
+    if (arg0 == NULL) {
+        fn_801615F4(&lbl_801FF0F8, 0x2B1, &lbl_801FF100);
+    }
+    fn_80156744(arg0[9], sp2C);
+    if (arg0 == NULL) {
+        fn_801615F4(&lbl_801FF0F8, 0x2C9, &lbl_801FF100);
+    }
+    if (arg0 == NULL) {
+        fn_801615F4(&lbl_801FF0F8, 0x299, &lbl_801FF100);
+    }
+    fn_80156744(arg0[10], sp20);
+    fn_80103B58(sp20, sp2C, sp14);
+    return fn_80103BF4(sp14);
+}
+
 f32 fn_801441B8(f32 x, f32 y) {
     extern f32 lbl_80201B30;
     extern f32 lbl_80201B50;
@@ -3762,6 +3802,31 @@ s32 fn_8014C528(void) {
     return (s32)var_r31;
 }
 
+#pragma dont_inline on
+void fn_8014C584(Obj8014C584 *n, s32 *out1, s32 *out2) {
+    s32 a = 0;
+    s32 b = 0;
+    s32 c, d;
+    if (n != NULL) {
+        if (n->flags & 0x1000) {
+            fn_8014C584(n->child, &a, &b);
+        } else {
+            if (!(n->flags & 0x10) && !(n->flags & 0x4020)) {
+                fn_80139688(n->data, &a, &b);
+            }
+            n = n->child;
+            while (n != NULL) {
+                fn_8014C584(n, &c, &d);
+                a += c;
+                b += d;
+                n = n->next;
+            }
+        }
+    }
+    if (out1 != NULL) *out1 = a;
+    if (out2 != NULL) *out2 = b;
+}
+#pragma dont_inline reset
 s32 fn_8014C834(void) {
     extern s32 lbl_801FFF3C;
     return lbl_801FFF3C;
