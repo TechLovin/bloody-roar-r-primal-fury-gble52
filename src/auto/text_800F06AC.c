@@ -25,6 +25,7 @@ typedef struct { char *head; char *tail; } ThreadQ800;
 typedef struct { u16 button; s8 stickX; s8 stickY; s8 substickX; s8 substickY; u8 triggerL; u8 triggerR; u8 analogA; u8 analogB; } PadStatusX;
 
 #define SETF(r, n, s, v) ((r) = ((r) & ~(((1 << (n)) - 1) << (s))) | ((u32)(v) << (s)))
+s32 fn_800F3B8C(s32, s32, u32 *, s32, s32);
 #define DSPR16(o) (((volatile u16 *)0xCC005000)[(o) / 2])
 #define DSPR32(o) (*(volatile u32 *)((volatile u16 *)0xCC005000 + (o) / 2))
 void __GXFlushTextureState(void);
