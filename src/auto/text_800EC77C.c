@@ -534,6 +534,91 @@ zero:
     goto zero;
 }
 
+char *longlong2str_800EE4D4(s64 num, char *buff, print_format format) {
+    u64 unsigned_num = num;
+    u64 base;
+    char *p;
+    s32 n;
+    s32 digits;
+    s32 minus;
+
+    minus = 0;
+    p = buff;
+    *--p = 0;
+    digits = 0;
+    if (!num && !format.precision && !(format.alternate_form && format.conversion_char == 'o')) {
+        return p;
+    }
+    switch (format.conversion_char) {
+    case 'd':
+    case 'i':
+        base = 10;
+        if (num < 0) {
+            unsigned_num = -unsigned_num;
+            minus = 1;
+        }
+        break;
+    case 'o':
+        base = 8;
+        format.sign_class = 0;
+        break;
+    case 'u':
+        base = 10;
+        format.sign_class = 0;
+        break;
+    case 'x':
+    case 'X':
+        base = 16;
+        format.sign_class = 0;
+        break;
+    }
+    do {
+        n = unsigned_num % base;
+        unsigned_num /= base;
+        if (n < 10) {
+            n += '0';
+        } else if (format.conversion_char == 'x') {
+            n += 'a' - 10;
+        } else {
+            n += 'A' - 10;
+        }
+        *--p = n;
+        ++digits;
+    } while (unsigned_num != 0);
+    if (base == 8 && format.alternate_form && *p != '0') {
+        *--p = '0';
+        ++digits;
+    }
+    if (format.justification_options == 2) {
+        format.precision = format.field_width;
+        if (minus || format.sign_class) {
+            --format.precision;
+        }
+        if (base == 16 && format.alternate_form) {
+            format.precision -= 2;
+        }
+    }
+    if (buff - p + format.precision > 509) {
+        return 0;
+    }
+    while (digits < format.precision) {
+        *--p = '0';
+        ++digits;
+    }
+    if (base == 16 && format.alternate_form) {
+        *--p = format.conversion_char;
+        *--p = '0';
+    }
+    if (minus) {
+        *--p = '-';
+    } else if (format.sign_class == 1) {
+        *--p = '+';
+    } else if (format.sign_class == 2) {
+        *--p = ' ';
+    }
+    return p;
+}
+
 char *long2str_800EE7B4(s32 num, char *buff, print_format format) {
     u32 unsigned_num = num;
     u32 base;
