@@ -27372,6 +27372,7 @@ void *fn_8006C828(s32 arg0, s32 arg1, s32 arg2) {
     return p;
 }
 #pragma dont_inline reset
+#pragma dont_inline reset
 
 void fn_8006CA4C(Obj6C *o, s32 a, s32 b, s32 c);
 void fn_8006C8D0(void *self, s32 arg1, s32 arg2, s32 arg3) {
