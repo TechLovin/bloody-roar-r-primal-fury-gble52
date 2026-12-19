@@ -6952,10 +6952,10 @@ void fn_8014DEA0(void *arg0, f32 *arg1, f32 *arg2) {
     extern f32 lbl_801A69E0[];
     extern f32 fn_80103BF4(void *);
     extern void fn_80103C50(void *, void *, void *);
-    f32 sp24[3];
-    f32 sp30[3];
-    f32 sp3C[3];
     f32 sp48[3];
+    f32 sp3C[3];
+    f32 sp30[3];
+    f32 sp24[3];
     f32 a, b, c, d;
     sp48[0] = arg1[3];
     sp48[1] = arg1[7];
@@ -6971,7 +6971,8 @@ void fn_8014DEA0(void *arg0, f32 *arg1, f32 *arg2) {
         fn_80103C50(sp30, lbl_801A69E0, sp3C);
     }
     fn_80103C50(sp3C, sp30, sp24);
-    c = a / fn_80103BF4(sp3C);
+    d = fn_80103BF4(sp3C);
+    c = a / d;
     d = b / fn_80103BF4(sp24);
     arg2[0] = c * sp3C[0];
     arg2[4] = c * sp3C[1];
@@ -9008,17 +9009,19 @@ void fn_80154BD4(void *arg0, s32 arg1, Cb801551AC arg2) {
 void fn_80154F80(void *arg0, s32 arg1, Cb801551AC arg2) {
     extern void fn_801615F4(void *, int, void *);
     extern void fn_80149F90(void *);
-    extern u8 lbl_801FF258[], lbl_801FF268[];
+    extern char lbl_801FF258, lbl_801FF268;
     u8 *dst = (u8 *)arg1;
-    Node154 *list = (Node154 *)arg0;
     int changed = 0;
+    Node154 *list = (Node154 *)arg0;
     Node154 *n;
     if (dst == NULL) {
-        fn_801615F4(lbl_801FF258, 0x29E, lbl_801FF268);
+        fn_801615F4(&lbl_801FF258, 0x29E, &lbl_801FF268);
     }
     n = list;
-    while (n != NULL && !Node154_isType2(n)) {
-        n = n->next;
+    for (; n != NULL; n = n->next) {
+        if (Node154_isType2(n)) {
+            break;
+        }
     }
     if (n == NULL) {
         return;
@@ -9028,53 +9031,45 @@ void fn_80154F80(void *arg0, s32 arg1, Cb801551AC arg2) {
             switch (n->flags & 0xFFFFFFF) {
             case 0:
                 if (*(f32 *)(dst + 0x1C) < n->val) { *(f32 *)(dst + 0x1C) = n->val; }
-                changed = 1;
                 break;
             case 1:
                 if (*(f32 *)(dst + 0x1C) > n->val) { *(f32 *)(dst + 0x1C) = n->val; }
-                changed = 1;
                 break;
             case 2:
                 if (*(f32 *)(dst + 0x20) < n->val) { *(f32 *)(dst + 0x20) = n->val; }
-                changed = 1;
                 break;
             case 3:
                 if (*(f32 *)(dst + 0x20) > n->val) { *(f32 *)(dst + 0x20) = n->val; }
-                changed = 1;
                 break;
             case 4:
                 if (*(f32 *)(dst + 0x24) < n->val) { *(f32 *)(dst + 0x24) = n->val; }
-                changed = 1;
                 break;
             case 5:
                 if (*(f32 *)(dst + 0x24) > n->val) { *(f32 *)(dst + 0x24) = n->val; }
-                changed = 1;
                 break;
             case 6:
                 if (*(f32 *)(dst + 0x38) < n->val) { *(f32 *)(dst + 0x38) = n->val; }
-                changed = 1;
                 break;
             case 7:
                 if (*(f32 *)(dst + 0x38) > n->val) { *(f32 *)(dst + 0x38) = n->val; }
-                changed = 1;
                 break;
             case 8:
                 if (*(f32 *)(dst + 0x3C) < n->val) { *(f32 *)(dst + 0x3C) = n->val; }
-                changed = 1;
                 break;
             case 9:
                 if (*(f32 *)(dst + 0x3C) > n->val) { *(f32 *)(dst + 0x3C) = n->val; }
-                changed = 1;
                 break;
             case 10:
                 if (*(f32 *)(dst + 0x3C) < n->val) { *(f32 *)(dst + 0x3C) = n->val; }
-                changed = 1;
                 break;
             case 11:
                 if (*(f32 *)(dst + 0x3C) > n->val) { *(f32 *)(dst + 0x3C) = n->val; }
-                changed = 1;
                 break;
+            case 12:
+            default:
+                continue;
             }
+            changed = 1;
         }
     }
     if (changed) {
@@ -12094,11 +12089,13 @@ Q170 *fn_80162170(s32 arg0, s32 id, s32 idx, s32 pri, Q170 *ref) {
     extern Q170 **lbl_801FFFEC;
     Q170 *n;
     Q170 *p;
+    Q170 *t;
     if ((u8)idx > lbl_801FFFC8) {
         fn_801615F4(lbl_801A7C68, 0xA8, lbl_801A7C74);
     }
-    n = (Q170 *)fn_80154220(lbl_801FC2E0);
-    if (n == NULL) {
+    t = (Q170 *)fn_80154220(lbl_801FC2E0);
+    n = t;
+    if (t == NULL) {
         return NULL;
     }
     n->id = id;
