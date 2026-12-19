@@ -4204,7 +4204,7 @@ void fn_8014979C(void *arg0) {
 extern void fn_80148848(void *);
 extern void fn_8011D8A4(s32, s32);
 extern char lbl_801A65CC[];
-extern char lbl_801FF120[];
+extern char lbl_801FF120;
 #pragma dont_inline on
 void fn_8014980C(F980Obj *obj, s32 a, s32 b, s32 c) {
     switch (obj->fC & 0xC000) {
