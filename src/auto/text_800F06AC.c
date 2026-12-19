@@ -11356,7 +11356,7 @@ void fn_801158B0(void) {
     extern s32 lbl_801FFC40;
     s32 a = 0;
     s32 b = 1;
-    if (fn_80114C8C((void *)lbl_801FFC24) == 0) {
+    if (fn_80114C8C(lbl_801FFC24) == 0) {
         lbl_801FFC34 = 0x87;
     } else {
         lbl_801FFC24 = a;
