@@ -13594,6 +13594,7 @@ void fn_800232E0(s32 arg0) {
 
 void fn_80036F84(char *, int, int, int, int, char *);
 void fn_8002354C(s32 a0, s32 a1, s32 a2, s32 a3, s32 a4, s32 a5) {
+    void fn_8000D0B0();
     char buf[0x100];
     u8 *g = (u8 *)&lbl_801AAFF8;
     if (a0 > 0 && *(s32 *)(g + 0x694) != a0) {
