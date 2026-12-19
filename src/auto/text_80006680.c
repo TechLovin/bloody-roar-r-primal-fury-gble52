@@ -15483,6 +15483,7 @@ s32 fn_8006CB54(s32 c, s32 *out, s32 r5) {
 u32 *fn_8006CC18(void *arg0, void *arg1, s32 **arg2, u32 *arg3) {
     u32 v = arg3[0];
     u32 idx = v & 0xFF;
+    u32 *ret;
     if (v & 0x40) {
         idx = idx & 0x3F;
         if ((s32)idx < 0x18) {
@@ -15492,8 +15493,8 @@ u32 *fn_8006CC18(void *arg0, void *arg1, s32 **arg2, u32 *arg3) {
         } else {
             fn_8006CB54(idx, (s32 *)arg2, (s32)(arg3 + 1));
         }
+        ret = arg3 + 2;
         *(s32 *)arg2 += arg3[1];
-        return arg3 + 2;
     } else if (idx & 0x80) {
         u32 w;
         s32 r5;
@@ -15512,16 +15513,17 @@ u32 *fn_8006CC18(void *arg0, void *arg1, s32 **arg2, u32 *arg3) {
             r5 = (*(s32 **)((u8 *)arg0 + 0x10) + (w & 0xFFFF))[-24];
         }
         *(s32 *)arg2 += r5 + ((s32)w >> 16);
-        return arg3 + 2;
+        ret = arg3 + 2;
     } else if ((s32)idx < 0x18) {
         *(s32 *)arg2 = (s32)((s32 *)arg1 + idx);
-        return arg3 + 1;
+        ret = arg3 + 1;
     } else if ((s32)idx < 0x30) {
         *(s32 *)arg2 = (s32)(*(s32 **)((u8 *)arg0 + 0x10) + (idx - 0x18));
-        return arg3 + 1;
+        ret = arg3 + 1;
     } else {
-        return (u32 *)(fn_8006CB54(idx, (s32 *)arg2, (s32)arg3) + 4);
+        ret = (u32 *)(fn_8006CB54(idx, (s32 *)arg2, (s32)arg3) + 4);
     }
+    return ret;
 }
 
 s32 fn_8006D474(u8 *arg0, s32 a1, u32 *arg2);
@@ -27263,4 +27265,3 @@ void *__va_arg(__va_list_struct *ap, unsigned char type) {
     }
     return addr;
 }
-typedef struct { s32 a, b, c; void *d; s32 e, f; } SndParams;
