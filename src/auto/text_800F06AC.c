@@ -422,6 +422,11 @@ extern void *gx;
 extern void *__cpReg;
 extern s32 lbl_801FFC60, lbl_801FFC64;
 extern u8 lbl_801FFC6C;
+void fn_80118210(void);
+void fn_80118238(void);
+void fn_8011825C(u8 arg0);
+void fn_801182A0(u8 arg0, u8 arg1);
+void fn_801182EC(u8 arg0, u8 arg1);
 #define CPR(o) (*(u16 *)((u8 *)__cpReg + (o)))
 #define FIFO(o) (*(u32 *)((u8 *)fifo + (o)))
 typedef struct { u8 pad[0x88]; u32 a[4]; u32 b[4]; } GXTmp80118DA4;
@@ -1701,12 +1706,12 @@ s32 fn_800F3F80(u32 first, u32 last, void *buf, s32 *size, s32 write) {
 void fn_800F4CC4(s32 arg0, u32 arg1, s32 arg2);
 s32 fn_800F4D74(s32 arg0, u32 arg1, s32 arg2);
 s32 fn_800F40F8(u32 first, u32 last, Buf800F *buf, s32 *size, s32 write) {
+    s32 sp8;
+    TRKExcStatus_t saved;
+    s32 val[2];
     u8 *flag;
     u32 i;
     s32 err;
-    s32 val[2];
-    s32 sp8;
-    TRKExcStatus_t saved;
 
     if (last > 0x1F) {
         return 0x701;
@@ -3072,12 +3077,12 @@ s32 fn_800F9B44(s32 arg0) {
 }
 
 u8 *fn_800F9C24(u8 *s, s32 *x, s32 *y, s32 *z, u32 *out) {
+    extern u16 lbl_801FEF38;
     extern FontHdr *lbl_801FF970;
     extern s32 lbl_801FF974;
     extern u8 *lbl_801FF978;
     extern s32 lbl_801FF97C;
     u32 c = *s;
-    u32 d;
     s32 idx;
     s32 r;
     if (c == 0) {
@@ -3085,10 +3090,17 @@ u8 *fn_800F9C24(u8 *s, s32 *x, s32 *y, s32 *z, u32 *out) {
         return s;
     }
     s++;
-    if (fn_inl_FontEncode() == 1) {
+    if (lbl_801FEF38 > 1) {
+        if (*(s32 *)0x800000CC == 0) {
+            lbl_801FEF38 = (*(u16 *)0xCC00206E & 2) ? 1 : 0;
+        } else {
+            lbl_801FEF38 = 0;
+        }
+    }
+    if (lbl_801FEF38 == 1) {
         if ((c >= 0x80 && c <= 0x9F) || (c >= 0xE0 && c <= 0xFF)) {
-            d = *s;
-            if ((s8) d != 0) {
+            u32 d = *s;
+            if ((s8)d != 0) {
                 c = (c << 8) | d;
                 s++;
             }
@@ -9119,14 +9131,12 @@ done:
 }
 
 void fn_801112F0(s32 arg0, s32 arg1, s32 *arg2) {
-    extern char lbl_801D10F8[];
     u8 *sp14;
     u8 *cb;
     s32 res;
     s32 idx;
     s32 i;
     u8 *p;
-    s32 r;
     arg2[0] = -1;
     if (fn_8010D10C(arg0, (void **)&sp14) < 0) {
         return;
@@ -9136,19 +9146,8 @@ void fn_801112F0(s32 arg0, s32 arg1, s32 *arg2) {
         res = -3;
     } else {
         p = (u8 *)fn_8010EE20(cb);
-        i = 0;
-        for (; i < 0x7F; i++, p += 0x40) {
-            u8 *q = p;
-            if (*q == 0xFF) {
-                r = -4;
-            } else if (*(char **)(cb + 0x10C) == lbl_801D10F8
-                       || (fn_800ED080(q, *(u8 **)(cb + 0x10C), 4) == 0
-                           && fn_800ED080(q + 4, *(u8 **)(cb + 0x10C) + 4, 2) == 0)) {
-                r = 0;
-            } else {
-                r = -0xA;
-            }
-            if (r >= 0 && fn_80111070((s32)p, (s8 *)arg1) != 0) {
+        for (i = 0; i < 0x7F; i++, p += 0x40) {
+            if (fn_801112F0_chk(cb, p) >= 0 && fn_80111070((s32)p, (s8 *)arg1) != 0) {
                 idx = i;
                 res = 0;
                 goto done;
