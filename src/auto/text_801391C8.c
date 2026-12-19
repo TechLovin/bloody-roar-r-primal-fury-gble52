@@ -2215,6 +2215,17 @@ found:
     obj->f70 = 0xFF;
 }
 
+#pragma dont_inline on
+void fn_80139A28(s32 arg0, s32 arg1) {
+    u32 p;
+    if ((u32)arg0 != 0) {
+        for (p = arg0; p != 0; p = *(u32 *)(p + 8)) {
+            fn_801398E0((S9E0 *)p, (S9E0Src *)arg1);
+        }
+    }
+}
+#pragma dont_inline off
+
 void fn_80139AF4(Obj139AF4 *obj, int idx, f32 *val) {
     extern char lbl_801FF048;
     if (obj == 0) return;
@@ -9342,21 +9353,20 @@ void fn_8014A47C(void *arg0) {
     char *p = arg0;
     char *cur;
     char *prev;
-    if (p != NULL) {
-        if (*(char **)(p + 0x14) == NULL) {
+    if (p == NULL) return;
+    if (*(char **)(p + 0x14) == NULL) return;
+    prev = p + 0x14;
+    do {
+        cur = *(char **)prev;
+        if (cur == NULL) return;
+        if (*(u8 *)(cur + 0x13) == 0xC) {
+            *(char **)prev = *(char **)cur;
+            *(char **)cur = *(char **)(p + 0x14);
+            *(char **)(p + 0x14) = cur;
             return;
         }
-        prev = p + 0x14;
-        while ((cur = *(char **)prev) != NULL) {
-            if (*(u8 *)(cur + 0x13) == 0xC) {
-                *(char **)prev = *(char **)cur;
-                *(char **)cur = *(char **)(p + 0x14);
-                *(char **)(p + 0x14) = cur;
-                return;
-            }
-            prev = cur;
-        }
-    }
+        prev = cur;
+    } while (1);
 }
 
 extern void fn_8014C11C(struct Nd *, u32);
@@ -22260,10 +22270,7 @@ s32 fn_80172B8C_old(u8 *arg0, s32 *out, u8 count, u8 *base, u16 stride, s32 idx)
 void fn_801736F8(u8 *base, u8 *dst, s32 stride, u8 *st) {
     u32 **pp = (u32 **)(base + *(s32 *)st * 16 + 0x61DC);
     u32 *src = *pp;
-    u32 b = src[1];
-    u32 c = src[2];
-    u32 d = src[3];
-    u32 a = src[0];
+    u32 a = src[0], b = src[1], c = src[2], d = src[3];
     u8 *p = dst + stride;
     *(u32 *)dst = a;
     *(u32 *)p = b;
