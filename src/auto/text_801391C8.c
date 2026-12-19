@@ -13072,13 +13072,3 @@ void fn_80177E5C(s32 arg0, s32 arg1, s32 arg2, s32 arg3) {
     M2C_UNK fn_80177E80(s32, s32, s32, s32, s32);
     fn_80177E80(arg0, arg1, arg2, arg3, arg2);
 }
-typedef struct S8013A1FC {
-    char pad0[0x18];
-    float f18, f1c, f20;
-    char pad24[4];
-    float f28, f2c, f30, f34, f38, f3c;
-    char pad40[4];
-    int i44;
-    unsigned char b48, b49;
-    char pad4a[0x74 - 0x4a];
-} S8013A1FC;
