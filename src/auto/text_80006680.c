@@ -13210,7 +13210,7 @@ void fn_8003B9B0(u16 *arg0, s32 arg1, s32 arg2) {
     u8 *p = *(u8 **)((u8 *)&lbl_801AAFF8 + 0x664);
     if (p != NULL) {
         s32 st = *(s32 *)(p + 8);
-        if (!(*arg0 & 0x20) && (st < 7 || st >= 0xD)) {
+        if (!(*arg0 & 0x20) && !(st >= 7 && st < 0xD)) {
             switch (lbl_801AAFF8.f10) {
             case 2:
             case 6:
@@ -15705,7 +15705,7 @@ void fn_8004A230(u8 *p) {
     }
 }
 
-s32 fn_8004A2DC(void *arg0, void *arg1) {
+s32 fn_8004A2DC(arg0, arg1) void *arg0; void *arg1; {
     extern f32 lbl_80200998;
     extern f32 lbl_8020099C;
     extern void fn_8016247C(s32);
