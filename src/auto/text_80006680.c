@@ -16156,7 +16156,8 @@ void fn_800A5DA8(void) {
     }
 }
 
-extern void *fn_800A5C1C(s32, s32);
+    extern u8 *fn_800A5C1C(u32, u32);
+
 void fn_800A5F34(s16 arg0, s32 arg1) {
     extern u8 *lbl_801FF704;
     lbl_801FF704 = fn_800A5C1C(arg1, 0);
