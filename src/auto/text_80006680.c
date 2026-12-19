@@ -35614,20 +35614,25 @@ s32 fn_8005DF9C(u32 arg0, s32 arg1) {
     case 0:
         b[0] = 3; b[1] = 3; b[2] = 2; b[3] = 0; b[4] = 2; b[5] = 1; b[6] = 1;
         break;
-    case 1:
-        b = (s16 *)((u8 *)b + arg1 * 0x12);
-        b[0x17] = 0; b[0x16] = 1; b[0x18] = 2; b[0x19] = 3;
-        b[0x1A] = 4; b[0x1B] = 5; b[0x1C] = 6; b[0x1D] = 7; b[0x1E] = 0;
+    case 1: {
+        s16 *q = b + arg1 * 9;
+        q[0x17] = 0; q[0x16] = 1; q[0x18] = 2; q[0x19] = 3;
+        q[0x1A] = 4; q[0x1B] = 5; q[0x1C] = 6; q[0x1D] = 7; q[0x1E] = 0;
         break;
+    }
     case 2: {
-        s16 *p3 = &b[17];
-        s16 *p2 = &b[10];
-        s16 *p1 = &b[9];
+        s16 *p3, *p2, *p1;
+        p1 = &b[9];
+        p2 = &b[10];
+        p3 = &b[17];
         b[8] = 1; b[9] = 100; b[10] = 100; b[11] = 0; b[12] = 0; b[13] = 0;
         b[14] = b[12]; b[15] = 0; b[16] = 0;
-        while ((*p3 = *p3 - 1, *p3) != 0) {
+        goto test;
+        do {
             fn_8008ED30();
-        }
+        test:
+            *p3 -= 1;
+        } while (*p3 != 0);
         fn_8008E740(*p2);
         fn_8008E7AC(*p1);
         break;
@@ -46686,8 +46691,6 @@ void fn_80094B6C(void) {
     extern s32 lbl_801FF680;
     void *h = fn_801623A4(0x9000, 0x14, 0x80);
     Obj94B6C *p;
-    s32 z;
-    s32 one;
 
     fn_80161F10(h, fn_8009483C, 0);
     fn_801628D4(h, fn_80094D00, 0x1E, 0x80);
@@ -46699,42 +46702,42 @@ void fn_80094B6C(void) {
     case 3:
         p->fBC = 4;
         break;
-    default:
+    case 2:
+    case 1:
+    case 0:
         break;
     }
-    z = 0;
-    p->fAC = z;
-    p->fB0 = z;
+    p->fAC = 0;
+    p->fB0 = 0;
     fn_8000A300(p, fn_80093714, 6);
-    one = 1;
-    p->f5 = one;
+    p->f5 = 1;
     p->f10 = p;
     fn_8000A300((u8 *)p + 0x1C, fn_80094DF4, 6);
-    p->f21 = one;
+    p->f21 = 1;
     p->f2C = p;
     fn_8000A300((u8 *)p + 0x38, fn_800953E4, 1);
-    p->f3D = one;
+    p->f3D = 1;
     p->f48 = p;
     fn_8000A300((u8 *)p + 0x54, fn_80095954, 4);
-    p->f59 = one;
+    p->f59 = 1;
     p->f64 = p;
-    p->fBE = z;
+    p->fBE = 0;
     p->fC0 = -1;
-    p->fC2 = z;
-    p->fC4 = z;
-    p->fC6 = z;
-    p->fC8 = one;
-    p->fCA = z;
-    p->fCC = z;
-    p->fCE = one;
+    p->fC2 = 0;
+    p->fC4 = 0;
+    p->fC6 = 0;
+    p->fC8 = 1;
+    p->fCA = 0;
+    p->fCC = 0;
+    p->fCE = 1;
     p->fD0 = 0x64;
-    p->fB4 = z;
-    p->fD2 = z;
-    p->fB8 = z;
-    p->fEA = z;
-    p->fEC = z;
-    p->fEE = z;
-    p->fF0 = z;
+    p->fB4 = 0;
+    p->fD2 = 0;
+    p->fB8 = 0;
+    p->fEA = 0;
+    p->fEC = 0;
+    p->fEE = 0;
+    p->fF0 = 0;
 }
 
 void fn_80094D00(u8 *arg0, u32 arg1) {
@@ -47236,46 +47239,54 @@ extern u32 lbl_801AD420[624];
 extern s32 lbl_801FEB88;
 extern u32 *lbl_801FF690;
 u32 fn_80096184(void) {
-    u32 *dst = lbl_801AD420;
-    u32 *nxt = lbl_801AD420 + 2;
-    u32 *src = lbl_801AD420 + 397;
+    u32 *dst;
+    u32 *nxt;
+    u32 *src;
+    u32 *mt;
     u32 *p;
-    u32 prev, cur, y, t;
+    u32 prev, cur, y, t, mag;
     s32 n;
 
+    mt = lbl_801AD420;
+    dst = mt;
+    nxt = mt + 2;
+    src = mt + 397;
     if (lbl_801FEB88 < -1) {
         u32 v = 0x1105;
         lbl_801FEB88 = 0;
-        lbl_801AD420[0] = v;
-        p = lbl_801AD420 + 1;
+        mt[0] = v;
+        p = mt + 1;
         n = 624;
         while (--n) {
             v *= 0x10DCD;
             *p++ = v;
         }
     }
-    lbl_801FF690 = lbl_801AD420 + 1;
+    lbl_801FF690 = mt + 1;
     lbl_801FEB88 = 623;
-    prev = lbl_801AD420[0];
-    cur = lbl_801AD420[1];
+    prev = mt[0];
+    cur = mt[1];
     n = 228;
     while (--n) {
+        mag = (cur & 1) ? 0x9908B0DF : 0;
         y = (prev & 0x80000000) | (cur & 0x7FFFFFFF);
-        *dst++ = *src++ ^ (y >> 1) ^ ((cur & 1) ? 0x9908B0DF : 0);
+        *dst++ = *src++ ^ (y >> 1) ^ mag;
         prev = cur;
         cur = *nxt++;
     }
-    src = lbl_801AD420;
+    src = mt;
     n = 397;
     while (--n) {
+        mag = (cur & 1) ? 0x9908B0DF : 0;
         y = (prev & 0x80000000) | (cur & 0x7FFFFFFF);
-        *dst++ = *src++ ^ (y >> 1) ^ ((cur & 1) ? 0x9908B0DF : 0);
+        *dst++ = *src++ ^ (y >> 1) ^ mag;
         prev = cur;
         cur = *nxt++;
     }
-    t = lbl_801AD420[0];
+    t = mt[0];
+    mag = (t & 1) ? 0x9908B0DF : 0;
     y = (prev & 0x80000000) | (t & 0x7FFFFFFF);
-    *dst = *src ^ (y >> 1) ^ ((t & 1) ? 0x9908B0DF : 0);
+    *dst = *src ^ (y >> 1) ^ mag;
     y = t ^ (t >> 11);
     y ^= (y << 7) & 0x9D2C5680;
     y ^= (y << 15) & 0xEFC60000;
