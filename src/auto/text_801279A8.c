@@ -10,17 +10,21 @@ void fn_80137D80();
 void fn_80137D48(void);
 s32 fn_801279A8(u16 arg0) {
     Grp801279A8 *g = &lbl_801E3F30;
+    Ent801279A8 *p;
     s32 i;
     s32 n;
-    fn_80137D80(g);
+    s32 j;
+    fn_80137D80();
     n = lbl_801FFD0A;
+    p = g->ents;
     i = 0;
-    while (i < n && arg0 != g->ents[i].id) i++;
+    while (i < n && arg0 != p->id) { p++; i++; }
     if (i != n) {
         if (--g->ents[i].cnt == 0) {
-            s32 j;
-            for (j = i + 1; j < n; j++) {
-                g->ents[j - 1] = g->ents[j];
+            j = i + 1;
+            p = (Ent801279A8 *)((char *)g + j * 8);
+            for (p = p + 0xC0; j < n; j++, p++) {
+                p[-1] = *p;
             }
             lbl_801FFD0A--;
             fn_80137D48();
