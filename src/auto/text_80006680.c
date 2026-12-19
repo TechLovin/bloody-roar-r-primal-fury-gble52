@@ -6494,12 +6494,12 @@ s32 fn_80014B68(s32 *arg0, s32 arg1) {
 }
 
 void fn_80014BF0(Fn14BF0 *a) {
-    f32 z;
     if (a->cnt >= 0x5A) {
-        z = lbl_802002A8;
+        f32 z;
         a->p24 = lbl_8017C234;
         a->p28 = lbl_8017C2EC;
         FN14BF0_W(0, 0x010044C1);
+        z = lbl_802002A8;
         *(f32 *)(a->buf + 8) = z;
         FN14BF0_W(0xA0, 0x01002140);
         *(f32 *)(a->buf + 0xA4) = z;
