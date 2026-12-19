@@ -8699,7 +8699,6 @@ s32 fn_80112DE0(s32 arg0, void *arg1, s32 arg2) {
     EXIUnlock(lbl_801FEFA0);
     return !err;
 }
-#pragma scheduling reset
 s32 fn_80112F24(u32 arg0, s32 arg1, s32 arg2, s32 arg3) {
     extern s32 lbl_801FEFA0;
     extern s32 lbl_801FFBF0;
@@ -9679,6 +9678,46 @@ char *fn_80116200(s32 arg0, s32 arg1, s32 arg2) {
         *(u16 *)(lbl_801D1340 + 6) = (h >> 8) | (h << 8);
     }
     return (char *)(p + 2);
+}
+
+s32 fn_801162C4(u8 arg0, char* arg1) {
+    extern char lbl_801A1560[];
+    extern char lbl_801D1340[];
+    extern s32 lbl_801FEFB4;
+    extern s32 lbl_801FFC24;
+    extern s32 lbl_801FFC2C;
+    extern s8 lbl_801FFC34;
+    extern s32 fn_801151B4();
+    extern void OSReport(const char*, ...);
+    extern void* memcpy(void*, const void*, unsigned long);
+    s32 temp;
+    u8 i;
+
+    temp = fn_80114960(lbl_801FFC24, 0xA0);
+    while (lbl_801FFC2C != 0) {}
+    while (lbl_801FEFB4 == 0) {}
+    lbl_801FEFB4 = 0;
+    lbl_801FFC2C = 1;
+    for (i = 0; i < arg0; i++) {
+        if (fn_801151B4(lbl_801FFC24, (i << 13) & 0x1FE000, lbl_801D1340, 0x2000, 0) == 0) {
+            lbl_801FFC34 = 0x83;
+            fn_80114960(lbl_801FFC24, temp);
+            OSReport(lbl_801A1560 + 0x90, lbl_801A1560 + 0xA4);
+            return 0;
+        }
+        if (arg0 > 1) {
+            memcpy(lbl_801D1340, arg1, 0x2000);
+            arg1 += 0x2000;
+        }
+    }
+    fn_80114960(lbl_801FFC24, temp);
+    if (fn_80114884(lbl_801FFC24, 0xF00000) == 0) {
+        lbl_801FFC34 = 0x87;
+        OSReport(lbl_801A1560 + 0x90, lbl_801A1560 + 0xC4);
+        return 0;
+    }
+    lbl_801FFC34 = 0;
+    return 1;
 }
 
 void fn_80116570(void) {
