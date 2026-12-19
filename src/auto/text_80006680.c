@@ -1,6 +1,13 @@
 /* Functions from 0x80006680 to 0x800EBFE8, found by decomp-toolkit. */
 #include "common.h"
 #define FLD(p, o, t) (*(t *)((u8 *)(p) + (o)))
+#define EI(o) (*(s32 *)((char *)e + (o)))
+#define EF(o) (*(f32 *)((char *)e + (o)))
+#define EP(o) (*(void **)((char *)e + (o)))
+#define REMOVE() do { \
+    s32 *prev = (s32 *)EP(8); s32 *next = (s32 *)EP(0xC); \
+    prev[2] = (s32)next; next[1] = (s32)prev; \
+    e[-1] = **lbl_801FF83C; *lbl_801FF83C = e - 1; } while (0)
 typedef struct SelRow { u8 pad[0x30]; s16 v[26]; } SelRow;
 typedef struct SelB { u32 pad0; u32 f4; u32 pad8[2]; s32 f10; s32 f14; s32 f18; u8 pad1c[0x40]; u32 f5C; } SelB;
 typedef struct SelA {
