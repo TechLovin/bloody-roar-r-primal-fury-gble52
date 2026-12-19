@@ -6,11 +6,7 @@
         q = (u32 *)(hdr + *(u32 *)(arg1 + (hoff))); \
         v = *q; \
         F(ctx, (a) + 4) = v; \
-        if (v == 0) { \
-            F(ctx, (a)) = 0; \
-        } else { \
-            F(ctx, (a)) = (u32)(q + 1); \
-        } \
+        F(ctx, (a)) = (v == 0) ? 0 : (u32)(q + 1); \
         F(ctx, (a) + 0xC) = -1; \
     } while (0)
 extern f32 lbl_80201CB8;
