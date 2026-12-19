@@ -1,5 +1,27 @@
 /* Functions from 0x80006680 to 0x800EBFE8, found by decomp-toolkit. */
 #include "common.h"
+static inline s32 fn_800BBC24_a(void) {
+    extern s32 lbl_801FF7AC;
+    extern s32 fn_8011591C();
+    if (lbl_801FF7AC == 0) {
+        return 1;
+    }
+    if (fn_8011591C() == 0) {
+        return 3;
+    }
+    return 0;
+}
+static inline s32 fn_800BBC24_b(s32 v) {
+    extern void fn_800BBB58(s32);
+    if (v == 0) {
+        return 0;
+    }
+    if (v == 1) {
+        return 0;
+    }
+    fn_800BBB58(1);
+    return 1;
+}
 #define VM_BASE (*(s32 *)(*(u8 **)((u8 *)a0 + 0x10) + 0x5C))
 #define VM_SP (*(s32 **)(a1 + 0x5C))
 #define VM_FLAG (*(s32 *)(a1 + 0x54))
@@ -34917,9 +34939,8 @@ s32 fn_8005C2F4(u8 *arg0, s32 arg1) {
 }
 
 s32 fn_8005C3EC(u8 *arg0) {
-    s32 v = *(s32 *)(arg0 + 0xA0);
-    if (v != 0) {
-        if ((lbl_801A8C34[10] & 0x1000) && v < 0x73) {
+    if (*(s32 *)(arg0 + 0xA0) != 0) {
+        if ((lbl_801A8C34[10] & 0x1000) && *(s32 *)(arg0 + 0xA0) < 0x73) {
             fn_80067554(arg0);
             return 0;
         }
@@ -46091,12 +46112,12 @@ void fn_80093650(f32 *arg0, s32 arg1, f32 *arg2) {
 }
 
 void fn_80094694(EObj *o) {
-    if (o == NULL) {
-        return;
-    }
-    if (eobj_check(o) != 0) {
-        fn_8014D598(o);
-        return;
+    if (o != NULL) {
+        if (eobj_check4(o) != 0) {
+            fn_8014D598(o);
+        } else {
+            return;
+        }
     }
 }
 
@@ -56162,11 +56183,12 @@ void fn_800B37D8(void) {
     if (lbl_801AA188[0] != 0) {
         fn_801577BC();
     }
-    do {
+    while (1) {
         if (lbl_801AA188[0] != 0) {
             fn_80157650();
         }
-    } while ((u8)fn_801507F8() == 0);
+        if ((u8)fn_801507F8() != 0) break;
+    }
     if (lbl_801AA188[0] != 0) {
         fn_801576A8();
     }
