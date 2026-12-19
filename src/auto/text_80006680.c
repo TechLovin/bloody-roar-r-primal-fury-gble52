@@ -4232,6 +4232,10 @@ void fn_80012B20(char *arg0) {
     }
 }
 
+typedef struct { u32 flags; u8 pad[0xA4]; void *obj; u8 pad2[8]; } E14Ent;
+typedef struct { u32 flags; u8 pad[0x30]; s32 count; E14Ent *ents; } E14Grp;
+typedef struct { u8 pad[0x28]; u32 f28; } E14Obj;
+
 void fn_80012BE4(void *arg0, u8 arg1, u8 arg2, u8 arg3, u8 arg4, s32 arg5) {
     extern void fn_8013D768(void);
     extern void fn_8013D8D0(void *);
@@ -13774,8 +13778,8 @@ void fn_80098D20(u8 *arg0, Out98 *arg1) {
                 cnt++;
                 *(Node98 **)((u8 *)arg1->arr + k) = p;
                 k += 4;
-                p = p ? p->next : 0;
                 off += 4;
+                p = p ? p->next : 0;
             }
         }
     } else {
