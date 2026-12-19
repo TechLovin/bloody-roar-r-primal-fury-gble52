@@ -506,21 +506,6 @@ typedef struct Pool9100 {
 } Pool9100;
 
 extern s32 fn_800EEF54(s32, s32);
-static inline u32 Pool9100_name(Pool9100 *p, u32 i) {
-    if (((s32)i < 0) || (p->f10 <= i)) {
-        return 0;
-    }
-    return p->f30 + p->f2C[i].off;
-}
-static inline s32 Pool9100_find(Pool9100 *p, s32 key) {
-    u32 j;
-    for (j = 0; j < p->fC; j++) {
-        if (fn_800EEF54(p->f30 + p->f28[j].off, key) == 0) {
-            return p->f20 + p->f28[j].id;
-        }
-    }
-    return 0;
-}
 
 typedef struct N80165 {
     u8 pad0[2];
@@ -3032,23 +3017,22 @@ void fn_8014179C(void *arg0) {
 void fn_801417DC(Obj141EDC *arg0) {
     extern LNode14167C *lbl_801FFEE4;
     extern LNode14167C *fn_80157B10(LNode14167C *);
-    LNode14167C **pp;
     s32 *p;
     s32 i;
     s32 r;
     u16 v;
-    void **obj;
-    if (arg0 != NULL) {
+    LNode14167C **pp;
+    void **obj = (void **)arg0;
+    if (obj != NULL) {
         for (pp = &lbl_801FFEE4; *pp != NULL; pp = (LNode14167C **)*pp) {
-            if ((void *)(*pp)->data == (void *)arg0) {
+            if ((void *)(*pp)->data == (void *)obj) {
                 p = lbl_801F99D0;
                 for (i = 0; i < 9; i++) {
-                    if ((void *)p[i] == (void *)arg0) {
+                    if ((void *)obj == (void *)p[i]) {
                         p[i] = 0;
                     }
                 }
                 *pp = fn_80157B10(*pp);
-                obj = (void **)arg0;
                 if (obj != NULL) {
                     v = *(u16 *)((u8 *)obj + 4);
                     r = (v == 0xFFFF);
@@ -7112,7 +7096,8 @@ void fn_80154BD4(void *arg0, s32 arg1, Cb801551AC arg2) {
     V154BD4 sp38 = lbl_8017B3A8;
     V154BD4 sp2C;
     V154BD4 sp20;
-    f32 d[3];
+    f32 d;
+    f64 pad;
     if (fn_801547BC(arg0, 2, &sp2C) != 0) {
         sp20.x = ((O154BD4 *)arg1)->x;
         sp20.y = ((O154BD4 *)arg1)->y;
@@ -7121,9 +7106,9 @@ void fn_80154BD4(void *arg0, s32 arg1, Cb801551AC arg2) {
         if (fn_801547BC(arg0, 3, &sp38) != 0) {
             fn_80103B58(&sp38, &sp20, &sp38);
         } else {
-            d[2] = lbl_80201D38 - fn_80103C30(&sp2C, &sp38);
-            *(u32 *)&d[2] &= 0x7FFFFFFF;
-            if (d[2] < lbl_80201D48) {
+            d = lbl_80201D38 - fn_80103C30(&sp2C, &sp38);
+            *(u32 *)&d &= 0x7FFFFFFF;
+            if (d < lbl_80201D48) {
                 sp38.x = lbl_80201D4C;
                 sp38.y = lbl_80201D4C;
                 sp38.z = lbl_80201D38;
@@ -8496,11 +8481,11 @@ u32 fn_8015818C(S8015818C *arg0) {
     extern void fn_8011DF28(int, int, int, int);
     extern void fn_8014B3A4(u32, int, int, int);
     extern u32 fn_8014366C(void);
+    u8 *file = lbl_801A7218;
     u8 *r1, *r2, *r3;
     S8015818C_Rect *t;
     S8015818C_Node *n;
     u32 ret;
-    u8 *file = lbl_801A7218;
     if (arg0 == NULL) {
         fn_801615F4(file, 0x167, &lbl_801FF318);
     }
@@ -8896,25 +8881,21 @@ void fn_80158FB0(PoolA *arg0, NodeFB0 *head, CreateFB0 create, void *ctx) {
 }
 
 void fn_80159100(Pool9100 *arg0, Pool9100 *arg1) {
-    s32 fn_800EEF54(s32, s32);
     void fn_80158AF0(void *, s32, s32);
     extern void fn_800EF0E8();
     char *base = (char *)lbl_801FB618;
     Pool9100 *cur;
     char *c;
     u32 name;
-    u32 i, j;
+    u32 i;
+    s32 res;
 
     if (arg1 == NULL) {
         arg1 = arg0;
     }
     for (; arg0 != NULL; arg0 = arg0->next) {
         for (i = 0; i < arg0->f10; i++) {
-            if (((s32)i < 0) || (arg0->f10 <= i)) {
-                name = 0;
-            } else {
-                name = arg0->f30 + arg0->f2C[i].off;
-            }
+            name = Pool9100_name(arg0, i);
             if (name != 0) {
                 fn_800EF0E8(base + 0x400, name);
                 c = strchr(base + 0x400, 0x3A);
@@ -8924,14 +8905,8 @@ void fn_80159100(Pool9100 *arg0, Pool9100 *arg1) {
                 }
                 for (cur = arg1; cur != NULL; cur = cur->next) {
                     if (fn_800EEF54(cur->name, (s32)(base + 0x400)) == 0) {
-                        s32 res;
                         if (c != NULL) {
-                            for (j = 0; j < cur->fC; j++) {
-                                if (fn_800EEF54(cur->f30 + cur->f28[j].off, (s32)c) == 0) {
-                                    break;
-                                }
-                            }
-                            res = (j < cur->fC) ? cur->f20 + cur->f28[j].id : 0;
+                            res = Pool9100_find(cur, (s32)c);
                         } else {
                             res = cur->f20;
                         }
