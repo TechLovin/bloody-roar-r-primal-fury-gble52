@@ -20453,6 +20453,7 @@ void fn_800AA658(s16 arg0, s16 arg1, s16 arg2, s16 arg3) {
     }
 }
 
+extern void fn_800B1104(void);
 void fn_800AA7D4(s16 arg0, s16 arg1, s16 arg2, s16 arg3) {
     extern void fn_8011DF28(s32, s32, s32, s32);
     extern void fn_8011DFD8(s32 *, s32 *, s32 *, s32 *);
