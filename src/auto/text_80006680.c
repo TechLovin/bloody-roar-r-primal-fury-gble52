@@ -21111,17 +21111,16 @@ void fn_800317D8(u8 *arg0, u8 *arg1) {
     extern f32 lbl_80200558;
     extern f64 lbl_80200570;
     extern f64 lbl_80200578;
-    s32 a = *(s32 *)(arg0 + 0x280);
     s32 idx;
     f32 c;
     f64 k;
     *(f32 *)(arg1 + 0x1D8) = lbl_80200530;
-    idx = (((u16)((a ^ (a >> 31)) - (a >> 31))) / 4 + 0x3002) >> 2;
+    idx = (((u16)__abs(*(s32 *)(arg0 + 0x280))) / 4 + 0x3002) >> 2;
     *(f32 *)(arg1 + 0x1D4) = lbl_80200534;
     *(f32 *)(arg1 + 0x1C0) = lbl_80200538;
     *(f32 *)(arg1 + 0x1BC) = lbl_80200570 * -lbl_801FF46C[(idx + 0x1000) & 0x3FFF];
     k = lbl_80200578;
-    *(f32 *)(arg1 + 0x1C8) = k * -lbl_801FF46C[idx & 0x3FFF];
+    *(f32 *)(arg1 + 0x1C8) = k * -lbl_801FF46C[(idx << 18) >> 18 & 0x3FFF];
     if (*(u32 *)(arg0 + 0x20) & 0xF0) {
         *(f32 *)(arg1 + 0x1C8) = *(f32 *)(arg1 + 0x1C8) - k;
     }
@@ -24069,15 +24068,14 @@ void fn_80039F24(u8 *arg0, s32 arg1) {
     extern f64 lbl_80200690;
     extern f32 lbl_802006B8;
     union { f64 d[2]; f32 f[4]; } sp;
-    f32 f1, f2, f3, f4, f31;
+    f32 f2, f3, f4, f31;
 
     f2 = *(f32 *)(arg0 + 0x180);
     f31 = *(f32 *)(arg0 + 0x154);
     f3 = *(f32 *)(arg0 + 0x1BC);
     f4 = *(f32 *)(arg0 + 0x1C0);
-    f1 = f2 - f31;
     *(s32 *)(arg0 + 0x124) &= 0xFFFFFE7F;
-    if (!(f1 < lbl_80200688) || !(f1 > lbl_80200690) || (lbl_80200660 != f4) || (lbl_80200660 != f3)) {
+    if (!((f2 - f31) < lbl_80200688) || !((f2 - f31) > lbl_80200690) || (lbl_80200660 != f4) || (lbl_80200660 != f3)) {
         *(s32 *)(arg0 + 0x124) |= 0x80;
         if (((f2 + f3) - lbl_802006B8 < f31) && !(*(s32 *)(arg0 + 0x120) & 0x01000000)) {
             *(s32 *)(arg0 + 0x124) &= 0xFFFFFF7F;
@@ -29786,9 +29784,9 @@ s32 fn_8004805C(Fn48764Ctx *arg0, s32 arg1) {
     extern char *lbl_801FF54C;
     extern f32 lbl_80200858;
     f32 buf[16];
-    s32 flags;
-    s32 ok;
     char *o;
+    s32 ok;
+    s32 flags;
     s32 var_r31;
 
     var_r31 = 0;
@@ -30003,6 +30001,7 @@ s32 fn_80048764(Fn48764Ctx *arg0, s32 arg1, s32 arg2, s32 arg3) {
     s32 flags;
     s32 d;
     s32 m;
+    s32 a;
 
     if (arg1 < 0) {
         return 0;
@@ -30022,8 +30021,8 @@ s32 fn_80048764(Fn48764Ctx *arg0, s32 arg1, s32 arg2, s32 arg3) {
     }
     d = (((((arg2 + 0x4000) << 16) >> 16) - lbl_801FF548) << 16) >> 16;
     m = d >> 31;
-    d = (m ^ d) - m;
-    if (d < arg3) {
+    a = (m ^ d) - m;
+    if (a < arg3) {
         var_r30 = 1;
     }
     if (var_r30 != 0) {
