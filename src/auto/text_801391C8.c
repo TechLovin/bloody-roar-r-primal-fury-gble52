@@ -1,5 +1,27 @@
 /* Functions from 0x801391C8 to 0x8017882C, found by decomp-toolkit. */
 #include "common.h"
+extern s32 lbl_801A85B8[];
+static inline void adpcm_step(s16 *predp, u8 *idxp, u32 nib) {
+    s32 step = lbl_801A85B8[0x10 + *idxp];
+    s32 diff = step >> 3;
+    s32 pred = *predp;
+    s32 idx;
+    if (nib & 1) diff += step >> 2;
+    if (nib & 2) diff += step >> 1;
+    if (nib & 4) diff += step;
+    if (nib & 8) {
+        pred -= diff;
+        if (pred < -0x8000) pred = -0x8000;
+    } else {
+        pred += diff;
+        if (pred > 0x7FFF) pred = 0x7FFF;
+    }
+    idx = *idxp + lbl_801A85B8[nib & 0xF];
+    if (idx < 0) idx = 0;
+    else if (idx > 0x58) idx = 0x58;
+    *predp = pred;
+    *idxp = idx;
+}
 typedef struct S4516C { char pad0[8]; u32 f8; f32 fC, f10, f14, f18; s32 f1C, f20; void *f24, *f28; f32 f2C, f30, f34, f38, f3C, f40, f44, f48, f4C; u8 f50; } S4516C;
 typedef struct V3_4516C { f32 x, y, z; } V3_4516C;
 static inline void setposB_4516C(S4516C *o, V3_4516C *p, char *base) {
@@ -19735,6 +19757,78 @@ void fn_80174E4C(PlaneA *arg0, PlaneB *arg1, s32 arg2, s32 arg3) {
         }
         arg1++;
         arg0++;
+    }
+}
+
+void fn_80174F20(u8* src, u8* dst, s32 a, s32 b) {
+    u8 v = (b << 5) | (a * 16);
+    if (a == 1) {
+        s32 i;
+        for (i = 0; i < 3; i++) {
+            u8 n = src[0x34];
+            u16* ip = (u16*)(src + 0x10);
+            u8* buf = *(u8**)(dst + 8);
+            s32 j;
+            for (j = 0; j < n; j++) {
+                buf[ip[j] * 2 + 1] = v;
+            }
+            dst += 0x34;
+            src += 0x38;
+        }
+        return;
+    }
+    {
+        BitReader* r0 = (BitReader*)(src + 0x618C);
+        BitReader* r1 = (BitReader*)(src + 0x61B4);
+        u16* ip = (u16*)(src + 0x10);
+        u8* buf = *(u8**)(dst + 8);
+        u8 n = src[0x34];
+        s32 j;
+        for (j = 0; j < n; j++) {
+            u16 idx = *ip++;
+            if (*(s32*)dst == 0) {
+                s16 s;
+                BITREADER_DECODE(s, r0);
+                if (s == 0) {
+                    buf[idx * 2 + 1] = v;
+                    BITREADER_DECODE(*(s32*)dst, r1);
+                } else {
+                    buf[idx * 2 + 1] = v | s;
+                }
+            } else {
+                buf[idx * 2 + 1] = v;
+                *(s32*)dst -= 1;
+            }
+        }
+    }
+    {
+        BitReader* r2 = (BitReader*)(src + 0x61A0);
+        BitReader* r3 = (BitReader*)(src + 0x61C8);
+        u16* ip = (u16*)(src + 0x38 + 0x10);
+        u8* bu = *(u8**)(dst + 0x3C);
+        u8* bv = *(u8**)(dst + 0x70);
+        u8 n = src[0x6C];
+        s32 j;
+        for (j = 0; j < n; j++) {
+            u16 idx = *ip++;
+            s32* cnt = (s32*)(dst + 0x34);
+            if (*cnt == 0) {
+                s16 s;
+                BITREADER_DECODE(s, r2);
+                if (s == 0) {
+                    bu[idx * 2 + 1] = v;
+                    bv[idx * 2 + 1] = v;
+                    BITREADER_DECODE(*cnt, r3);
+                } else {
+                    bu[idx * 2 + 1] = v | (s & 0xF);
+                    bv[idx * 2 + 1] = v | ((s >> 4) & 0xF);
+                }
+            } else {
+                bu[idx * 2 + 1] = v;
+                bv[idx * 2 + 1] = v;
+                *cnt -= 1;
+            }
+        }
     }
 }
 
