@@ -10028,7 +10028,7 @@ s32 fn_8010C818(s32 arg0) {
         EXIUnlock(arg0);
         return -3;
     }
-    if ((u32)(*(s32 *)(p + 0xA4) + 0x10000) == 0xFFFFFFFF) {
+    if (*(u32 *)(p + 0xA4) == 0xFFFFFFFF) {
         EXIDeselect(arg0);
         EXIUnlock(arg0);
         return 0;
@@ -10040,7 +10040,7 @@ s32 fn_8010C818(s32 arg0) {
     }
     return 0;
 }
-
+#pragma scheduling reset
 extern void fn_8010C494();
 void fn_8010CA44(s32 arg0, s32 arg1) {
     char *p = lbl_801D0ED8 + arg0 * 0x110;
