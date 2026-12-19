@@ -592,6 +592,7 @@ typedef struct { s32 w[7]; s32 a; s32 b; s32 tail[3]; } S384B0;
 typedef struct { s32 w[7]; s32 a; s32 b; s32 tail[11]; } S38A74;
 extern f32 lbl_80200188, lbl_8020018C, lbl_80200190, lbl_80200194;
 extern int fn_80007870();
+extern void fn_800ED580(void *, const char *, void *);
 typedef struct EN8EC4 { struct EN8EC4 *next; int unk4; int unk8; int unkC; int unk10; } EN8EC4;
 extern void fn_80009420(void *, int *, void *);
 void fn_8000900C(void);
@@ -3748,12 +3749,12 @@ u32 fn_8000E5AC(const char *name, void *dst) {
     extern s32 fn_8000790C();
     extern void fn_800077F8();
     extern void fn_8000BA58();
-    extern s32 fn_8000E704();
+    extern u32 fn_8000E704();
     extern void DCFlushRange(void *, u32);
     E5AC *e = (E5AC *)fn_8000E46C(name);
     s32 heap;
     s32 buf;
-    s32 n;
+    u32 n;
     if (e == NULL) {
         return 0;
     }
@@ -3769,17 +3770,17 @@ u32 fn_8000E5AC(const char *name, void *dst) {
         }
         fn_8000BA58((u8 *)lbl_801FF4CC + 8, buf, e->f14 & ~0x1F, (e->f18 + 0x3F) & ~0x1F);
         n = fn_8000E704(dst, buf + (e->f14 & 0x1F), e->f18, e->f1c);
-        DCFlushRange(dst, (n + 0x1F) & ~0x1F);
+        DCFlushRange(dst, (n + 0x1F) / 32 * 32);
         if (heap == 0) {
             fn_8000C17C(buf);
         } else {
             fn_800077F8(lbl_801A8760, buf);
         }
-        return (n + 0x1F) & ~0x1F;
+        return (n + 0x1F) / 32 * 32;
     }
     n = fn_8000E704(dst, e->f14, e->f18, e->f1c) + 0x1F;
-    DCFlushRange(dst, n & ~0x1F);
-    return n & ~0x1F;
+    DCFlushRange(dst, n / 32 * 32);
+    return n / 32 * 32;
 }
 
 u32 fn_8000E92C(s32 arg0) {
@@ -4588,8 +4589,8 @@ void fn_80012874(void *arg0, f32 *arg1) {
 
 extern void fn_80102FB0(void *dst, void *src);
 void fn_8001295C(u8 *dst, u8 *src, s32 count) {
-    s32 off;
     s32 i;
+    s32 off;
     fn_80102FB0(src + 0x3C, dst + 0x3C);
     fn_80102FB0(src + 0x9C, dst + 0x9C);
     fn_80102FB0(src + 0xCC, dst + 0xCC);
@@ -4597,17 +4598,19 @@ void fn_8001295C(u8 *dst, u8 *src, s32 count) {
     off = 0;
     for (; i < count; i++) {
         V3_8001295C *d, *s;
+        V3_8001295C *d2, *s2;
+        V3_8001295C *d3, *s3;
         V4_8001295C *d4, *s4;
         fn_80102FB0(*(u8 **)(*(u8 **)(src + 0x38) + off + 0xA8) + 0x44, *(u8 **)(*(u8 **)(dst + 0x38) + off + 0xA8) + 0x44);
         s = (V3_8001295C *)(*(u8 **)(src + 0x38) + off + 4);
         d = (V3_8001295C *)(*(u8 **)(dst + 0x38) + off + 4);
         d->x = s->x; d->y = s->y; d->z = s->z;
-        s = (V3_8001295C *)(*(u8 **)(src + 0x38) + off + 0x14);
-        d = (V3_8001295C *)(*(u8 **)(dst + 0x38) + off + 0x14);
-        d->x = s->x; d->y = s->y; d->z = s->z;
-        s = (V3_8001295C *)(*(u8 **)(src + 0x38) + off + 0x34);
-        d = (V3_8001295C *)(*(u8 **)(dst + 0x38) + off + 0x34);
-        d->x = s->x; d->y = s->y; d->z = s->z;
+        s2 = (V3_8001295C *)(*(u8 **)(src + 0x38) + off + 0x14);
+        d2 = (V3_8001295C *)(*(u8 **)(dst + 0x38) + off + 0x14);
+        d2->x = s2->x; d2->y = s2->y; d2->z = s2->z;
+        s3 = (V3_8001295C *)(*(u8 **)(src + 0x38) + off + 0x34);
+        d3 = (V3_8001295C *)(*(u8 **)(dst + 0x38) + off + 0x34);
+        d3->x = s3->x; d3->y = s3->y; d3->z = s3->z;
         s4 = (V4_8001295C *)(*(u8 **)(src + 0x38) + off + 0x24);
         d4 = (V4_8001295C *)(*(u8 **)(dst + 0x38) + off + 0x24);
         d4->x = s4->x; d4->y = s4->y; d4->z = s4->z; d4->w = s4->w;
@@ -11170,9 +11173,9 @@ void fn_80040D18(void *arg) {
         *(s32 *)(g + 0x40) = 6;
     }
     fn_80040E70(p, 7, 0);
-    q = p + 0x10;
-    fn_80040E70(q, 12, 0);
+    fn_80040E70(p + 0x10, 12, 0);
     *(s32 *)(arg0 + 0x16C) = p[0x1B];
+    q = p + 0x10;
     e = arg0;
     q2 = q;
     r = (s16 *)((u8 *)p + sel * 32 + 0xEC);
