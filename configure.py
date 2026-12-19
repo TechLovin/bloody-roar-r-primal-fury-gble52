@@ -348,7 +348,7 @@ config.libs = [
             Object(Matching, "auto/text_80137A0C.c"),
             Object(Matching, "auto/text_80137B70.c"),
             Object(NonMatching, "auto/text_80138600.c"),
-            Object(NonMatching, "auto/text_80138D94.c"),
+            Object(Matching, "auto/text_80138D94.c"),
             Object(NonMatching, "auto/text_801391C8.c"),
             Object(NonMatching, "auto/text_800EBFE8.c"),
             Object(NonMatching, "auto/text_800F067C.c"),
