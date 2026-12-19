@@ -22,10 +22,6 @@ typedef struct PadCmdOut {
         } \
         d->F = b - a; \
     }
-#define CLAMP_UNUSED(F, I) \
-    { \
-        d->F = b - a; \
-    }
 
 typedef struct DumpCtx {
     u32 gpr[32];
