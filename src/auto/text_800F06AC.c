@@ -3055,16 +3055,16 @@ void TRKNubMainLoop(void);
 s32 TRKTerminateNub(void);
 extern s32 TRK_mainError_801CFD80;
 s32 OSEnableScheduler(void);
-void TRKLoadContext(s32, s32);
+void TRKLoadContext(void *, s32);
 extern s32 TRKInitializeNub(void);
 extern void TRKNubWelcome(void);
 extern void TRKNubMainLoop(void);
 extern s32 TRKTerminateNub(void);
 extern s32 OSEnableScheduler(void);
-extern void TRKLoadContext(s32, s32);
+extern void TRKLoadContext(void *, s32);
 void TRKEXICallBack(s32 arg0, s32 arg1) {
     OSEnableScheduler();
-    TRKLoadContext(arg1, 0x500);
+    TRKLoadContext((void *)arg1, 0x500);
 }
 
 #pragma peephole off
