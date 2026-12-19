@@ -4159,7 +4159,9 @@ s32 fn_800F7A5C(s32 arg0, s32 arg1) {
     s32 m = arg1 - 1;
     s32 mask = ~m;
     s32 r = (__OSArenaLo_801FEF28 + m) & mask;
-    __OSArenaLo_801FEF28 = ((s32)((u8 *)r + arg0) + m) & mask;
+    s32 e = r + arg0;
+    e = e + m;
+    __OSArenaLo_801FEF28 = mask & e;
     return r;
 }
 
@@ -5419,6 +5421,15 @@ s32 fn_800FAFA0(N800FAF *arg0) {
         }
     }
     return 1;
+}
+
+void fn_800FB014(s32 arg0) {
+    M2C_UNK ICFlashInvalidate();
+    M2C_UNK OSDisableInterrupts();
+    OSDisableInterrupts();
+    ICFlashInvalidate();
+    M2C_SYNC();
+    M2C_SYNC();
 }
 
 void fn_800FB054(void) {
@@ -8729,6 +8740,12 @@ s32 __DBIsExceptionMarked(u8 arg0) {
 void DBPrintf(const char *fmt, ...) {
 }
 
+void fn_80102F84(float m[3][4]) {
+    m[0][0] = 1.0f; m[0][1] = 0.0f; m[0][2] = 0.0f; m[0][3] = 0.0f;
+    m[1][0] = 0.0f; m[1][1] = 1.0f; m[1][2] = 0.0f; m[1][3] = 0.0f;
+    m[2][0] = 0.0f; m[2][1] = 0.0f; m[2][2] = 1.0f; m[2][3] = 0.0f;
+}
+
 f32 fn_800F0344(f32);
 f32 fn_800F04D8(f32);
 void fn_80103268(s32, s32, f32, f32);
@@ -9230,11 +9247,12 @@ s32 fn_801045E4(void *arg0) {
     extern s32 lbl_801FFA60;
     extern s32 lbl_801FFA68;
     extern s32 lbl_801FFA7C;
-    volatile u32 *p = (volatile u32 *)0xCC006000;
+    volatile u32 *regs;
     lbl_801FFA68 = (s32)arg0;
     lbl_801FFA7C = 1;
+    regs = (volatile u32 *)0xCC000000;
     lbl_801FFA60 = 0;
-    p[1] = 2;
+    ((volatile u32 *)((u32)regs + 0x6000))[1] = 2;
     return 1;
 }
 
