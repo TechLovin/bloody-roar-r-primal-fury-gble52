@@ -6792,7 +6792,6 @@ void fn_8010C774(char *arg0) {
     }
 }
 
-extern s32 fn_8010C818(s32);
 extern void fn_8010C494();
 void fn_8010CA44(s32 arg0, s32 arg1) {
     char *p = lbl_801D0ED8 + arg0 * 0x110;
