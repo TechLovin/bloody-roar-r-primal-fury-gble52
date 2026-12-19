@@ -23695,10 +23695,8 @@ s32 fn_80039624(void *arg0, s32 arg1) {
     return ((arg1 + (s32) (lbl_80200680 * *(f32 *)((char *)*(void **)((char *)*(void **)((char *)arg0 + 0x108) + 0x38) + 0x30))) << 16) >> 16;
 }
 
-s16 fn_8003965C(void *arg0, s32 arg1) {
-    s32 r = arg1;
-    r -= (s32) (lbl_80200680 * *(f32 *)((char *)*(void **)((char *)*(void **)((char *)arg0 + 0x108) + 0x38) + 0x30));
-    return (s16)r;
+s32 fn_8003965C(void *arg0, s32 arg1) {
+    return ((arg1 - (s32) (lbl_80200680 * *(f32 *)((char *)*(void **)((char *)*(void **)((char *)arg0 + 0x108) + 0x38) + 0x30))) << 16) >> 16;
 }
 
 extern f32 lbl_80200684;
