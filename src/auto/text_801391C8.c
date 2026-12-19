@@ -1,10 +1,9 @@
 /* Functions from 0x801391C8 to 0x8017882C, found by decomp-toolkit. */
 #include "common.h"
 #define SETUP_80177E80(ioff, o) \
-    { u32 *p = (u32 *)(base + *(u32 *)(a1 + (ioff))); u32 v; \
-    v = *p; \
-    *(u32 *)(c + (o) + 4) = v; \
-    if (v == 0) *(u32 *)(c + (o)) = 0; else *(u32 *)(c + (o)) = (u32)(p + 1); } \
+    { u32 *p = (u32 *)(base + *(u32 *)(a1 + (ioff))); \
+    *(u32 *)(c + (o) + 4) = p[0]; \
+    if (p[0] == 0) *(u32 *)(c + (o)) = 0; else *(u32 *)(c + (o)) = (u32)(p + 1); } \
     *(s32 *)(c + (o) + 0xc) = -1;
 #define INIT_80177E80(poff, o, v0, v1) \
     q = *(s32 **)(c + (poff)); \
@@ -15733,30 +15732,31 @@ void fn_8015BCE4(s32 *arg0, u32 arg1, s8 arg2, s8 arg3, u8 arg4) {
 void fn_8015BDC0(s32 *base, s32 type, s32 ptrv, s32 idx) {
     Owner5BDC *o = (Owner5BDC *)base;
     s32 *ptr = (s32 *)ptrv;
-    Slot8015 old = o->slots[idx];
+    Slot8015 *s = &o->slots[idx];
+    Slot8015 old = *s;
     u8 *tab = (u8 *)lbl_801A77C8;
     s32 k;
     s32 v;
 
     KIND8015(k, ptr);
-    o->slots[idx].kind = k;
+    s->kind = k;
     o->slots[idx].type = type;
     o->slots[idx].ptr = ptr;
     o->slots[idx].state = 0xFF;
     switch (type) {
-    case 12:
-        o->slots[idx].state = 0xD;
-        o->slots[idx].kind = 5;
+    case 7:
+        o->slots[idx].state = 0xF;
+        s->kind = 0;
         o->slots[idx].ptr = 0;
         break;
     case 8:
         o->slots[idx].state = 0xC;
-        o->slots[idx].kind = 5;
+        s->kind = 5;
         o->slots[idx].ptr = 0;
         break;
-    case 7:
-        o->slots[idx].state = 0xF;
-        o->slots[idx].kind = 0;
+    case 12:
+        o->slots[idx].state = 0xD;
+        s->kind = 5;
         o->slots[idx].ptr = 0;
         break;
     case 9: case 10: case 11: case 13: case 14: case 15:
@@ -15777,12 +15777,12 @@ void fn_8015BDC0(s32 *base, s32 type, s32 ptrv, s32 idx) {
         } else if (o->sel20 == (u8)v) {
             fn_8016164C(&lbl_801FF370, 0x1F9, tab + 0x4C);
         }
-        o->slots[idx].kind = 6;
+        s->kind = 6;
         break;
     default:
-        switch (o->slots[idx].kind) {
+        switch (s->kind) {
         case 0:
-            o->slots[idx].kind = 0;
+            s->kind = 0;
             o->slots[idx].state = 0xF;
             o->slots[idx].type = 7;
             break;
