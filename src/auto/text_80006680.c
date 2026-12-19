@@ -51,6 +51,13 @@ static inline f32 fsqrt_802011B8(f32 d) {
     return d;
 }
 
+typedef struct E40EF0 { s32 a; s16 b[4]; } E40EF0;
+extern void fn_800406B0(void *);
+extern void fn_8004082C(void *);
+extern void fn_8004097C(void *);
+extern void fn_80040BC4(void *);
+extern void fn_80040D18(void *);
+
 typedef struct Node24 { s32 a; struct Node24 *b; struct Node24 *c; s32 d; s32 e; s32 f; } Node24;
 typedef struct { f32 x, y, z; } LV3;
 typedef struct { u8 pad[0xA8]; u8 *p; u8 pad2[8]; } E_DAA08;
