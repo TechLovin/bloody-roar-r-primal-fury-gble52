@@ -1493,6 +1493,49 @@ s32 fn_800F3A18(u32 addr, u32 size, u8 type) {
     }
     return ret;
 }
+
+s32 fn_800F3B8C(s32 arg0, s32 arg1, u32 *arg2, s32 arg3, s32 arg4) {
+    extern u32 fn_800F5098();
+    extern void fn_800F3B50();
+    extern void fn_800F390C();
+    TRKExcStatus_t saved;
+    u32 tmp;
+    s32 err;
+    s32 flags;
+    u8 *flag;
+
+    err = 0;
+    saved = gTRKExceptionStatus_8019E69C;
+    flag = &((u8 *)&gTRKExceptionStatus_8019E69C)[0xD];
+    *flag = 0;
+    tmp = fn_800F5098(arg1);
+    if (arg4 != 0) {
+    } else {
+        err = 1;
+    }
+    err = fn_800F3A18(tmp, *arg2, err);
+    if (err != 0) {
+        *arg2 = 0;
+    } else {
+        flags = fn_800F3A08();
+        if (arg4 != 0) {
+            fn_800F3B50(arg0, tmp, *arg2, flags);
+        } else {
+            fn_800F3B50(tmp, arg0, *arg2, flags | (gTRKCPUState[0x1F8 / 4] & 0x10), flags);
+            fn_800F390C(tmp, *arg2);
+            if (arg1 != tmp) {
+                fn_800F390C(arg1, *arg2);
+            }
+        }
+    }
+    if (*flag != 0) {
+        *arg2 = 0;
+        err = 0x702;
+    }
+    gTRKExceptionStatus_8019E69C = saved;
+    return err;
+}
+
 #pragma peephole reset
 s32 fn_800F3B8C(s32, s32, u32 *, s32, s32);
 #pragma dont_inline on
@@ -5422,21 +5465,6 @@ u32 fn_80104FE0(s32 a0, s32 buf0, u32 size) {
     d = buf + len;
     while (rem != 0 && *(s8 *)name != 0) {
         *d++ = *name++;
-        rem--;
-    }
-    return len + (t - rem);
-}
-
-static inline u32 DvdAppend(u8 *buf, u32 len, u32 size, u8 *src) {
-    u32 rem;
-    u32 t;
-    u8 *d;
-    buf[len++] = '/';
-    t = size - len;
-    rem = t;
-    d = buf + len;
-    while (rem != 0 && *(s8 *)src != 0) {
-        *d++ = *src++;
         rem--;
     }
     return len + (t - rem);
@@ -11194,7 +11222,8 @@ extern f32 lbl_80201880;
 void fn_8011BD88(s32 id, f32 *offset, s32 scaleExp) {
     s32 mtxId;
     s32 sc;
-    u32 a, b, c;
+    u32 a = 0, b = 0, c = 0;
+    s32 m0, m1, m2, m3, m4, m5;
     switch (id) {
     case 1: case 2: case 3:
         mtxId = id - 1; break;
@@ -11206,18 +11235,27 @@ void fn_8011BD88(s32 id, f32 *offset, s32 scaleExp) {
         mtxId = 0; break;
     }
     sc = (s8)(scaleExp + 17);
-    a = (((s32)(lbl_80201880 * offset[3]) << 11) & 0x3FF800 & ~0x7FF) | ((s32)(lbl_80201880 * offset[0]) & 0x7FF);
-    a = (a & ~0xC00000) | ((sc << 22) & 0xC00000);
+    m0 = lbl_80201880 * offset[0];
+    m3 = lbl_80201880 * offset[3];
+    a = (a & ~0x7FF) | (m0 & 0x7FF);
+    a = (a & ~0x3FF800) | ((m3 & 0x7FF) << 11);
+    a = (a & ~0xC00000) | ((sc & 3) << 22);
     a = (a & 0xFFFFFF) | ((mtxId * 3 + 6) << 24);
     *(volatile u8 *)0xCC008000 = 0x61;
     *(volatile u32 *)0xCC008000 = a;
-    b = (((s32)(lbl_80201880 * offset[4]) << 11) & 0x3FF800 & ~0x7FF) | ((s32)(lbl_80201880 * offset[1]) & 0x7FF);
-    b = (b & ~0xC00000) | ((sc << 20) & 0xC00000);
+    m1 = lbl_80201880 * offset[1];
+    m4 = lbl_80201880 * offset[4];
+    b = (b & ~0x7FF) | (m1 & 0x7FF);
+    b = (b & ~0x3FF800) | ((m4 & 0x7FF) << 11);
+    b = (b & ~0xC00000) | (((sc >> 2) & 3) << 22);
     b = (b & 0xFFFFFF) | ((mtxId * 3 + 7) << 24);
     *(volatile u8 *)0xCC008000 = 0x61;
     *(volatile u32 *)0xCC008000 = b;
-    c = (((s32)(lbl_80201880 * offset[5]) << 11) & 0x3FF800 & ~0x7FF) | ((s32)(lbl_80201880 * offset[2]) & 0x7FF);
-    c = (c & ~0xC00000) | ((sc << 18) & 0xC00000);
+    m2 = lbl_80201880 * offset[2];
+    m5 = lbl_80201880 * offset[5];
+    c = (c & ~0x7FF) | (m2 & 0x7FF);
+    c = (c & ~0x3FF800) | ((m5 & 0x7FF) << 11);
+    c = (c & ~0xC00000) | (((sc >> 4) & 3) << 22);
     c = (c & 0xFFFFFF) | ((mtxId * 3 + 8) << 24);
     *(volatile u8 *)0xCC008000 = 0x61;
     *(volatile u32 *)0xCC008000 = c;
