@@ -1467,7 +1467,6 @@ s32 fn_800F3A08(void) {
     return M2C_ERROR(/* unknown instruction: mfmsr $r3 */);
 }
 
-#pragma scheduling off
 #pragma peephole off
 s32 fn_800F3A18(u32 addr, u32 size, u8 type) {
     u32 last = size + addr - 1;
@@ -1495,7 +1494,6 @@ s32 fn_800F3A18(u32 addr, u32 size, u8 type) {
     return ret;
 }
 #pragma peephole reset
-#pragma scheduling reset
 s32 fn_800F3B8C(void *, void *, u32 *, s32, s32);
 #pragma dont_inline on
 s32 fn_800F3CF0(void) {
@@ -8163,33 +8161,43 @@ s32 fn_801107E0(s32 arg0) {
 }
 
 void fn_8011088C(s32 arg0, s32 arg1) {
-    char *p = lbl_801D0ED8 + arg0 * 0x110;
-    void (*cb)(s32, s32);
-    s32 n;
-    if (arg1 >= 0) {
-        n = ++*(s32 *)(p + 0x24);
-        if (n < 5) {
-            arg1 = fn_8010CF58(arg0, *(s32 *)(p + 0xC) * n, fn_8011088C);
-            if (arg1 >= 0) {
+    M2C_UNK (*temp_r29)(s32, s32);
+    s32 temp_r4;
+    s32 temp_r6;
+    s32 var_r28;
+    void *temp_r31;
+
+    var_r28 = arg1;
+    temp_r31 = lbl_801D0ED8 + (arg0 * 0x110);
+    if (var_r28 >= 0) {
+        M2C_FIELD(temp_r31, s32 *, 0x24) = (s32) (M2C_FIELD(temp_r31, s32 *, 0x24) + 1);
+        temp_r4 = M2C_FIELD(temp_r31, s32 *, 0x24);
+        if (temp_r4 < 5) {
+            var_r28 = fn_8010CF58(arg0, M2C_FIELD(temp_r31, s32 *, 0xC) * temp_r4, fn_8011088C);
+            if (var_r28 >= 0) {
                 return;
             }
-        } else if (n < 10) {
-            s32 k = n - 5;
-            arg1 = fn_8010E9B8(arg0, *(s32 *)(p + 0xC) * k, 0x2000, *(s32 *)(p + 0x80) + (k << 13), fn_8011088C);
-            if (arg1 >= 0) {
-                return;
-            }
-        } else {
-            *(s32 *)(p + 0x84) = *(s32 *)(p + 0x80) + 0x2000;
-            memcpy(*(void **)(p + 0x84), *(char **)(p + 0x80) + 0x4000, 0x2000);
-            *(s32 *)(p + 0x88) = *(s32 *)(p + 0x80) + 0x6000;
-            memcpy(*(void **)(p + 0x88), *(char **)(p + 0x80) + 0x8000, 0x2000);
+            goto block_8;
         }
+        if (temp_r4 < 0xA) {
+            temp_r6 = temp_r4 - 5;
+            var_r28 = fn_8010E9B8(arg0, M2C_FIELD(temp_r31, s32 *, 0xC) * temp_r6, 0x2000, M2C_FIELD(temp_r31, s32 *, 0x80) + (temp_r6 << 0xD), fn_8011088C);
+            if (var_r28 >= 0) {
+                return;
+            }
+            goto block_8;
+        }
+        M2C_FIELD(temp_r31, s32 *, 0x84) = (s32) (M2C_FIELD(temp_r31, s32 *, 0x80) + 0x2000);
+        memcpy(M2C_FIELD(temp_r31, s32 *, 0x84), M2C_FIELD(temp_r31, s32 *, 0x80) + 0x4000, 0x2000);
+        M2C_FIELD(temp_r31, s32 *, 0x88) = (s32) (M2C_FIELD(temp_r31, s32 *, 0x80) + 0x6000);
+        memcpy(M2C_FIELD(temp_r31, s32 *, 0x88), M2C_FIELD(temp_r31, s32 *, 0x80) + 0x8000, 0x2000);
+        goto block_8;
     }
-    cb = *(void (**)(s32, s32))(p + 0xD0);
-    *(s32 *)(p + 0xD0) = 0;
-    fn_8010D1C4((s32 *)p, arg1);
-    cb(arg0, arg1);
+block_8:
+    temp_r29 = M2C_FIELD(temp_r31, M2C_UNK (**)(s32, s32), 0xD0);
+    M2C_FIELD(temp_r31, M2C_UNK (**)(s32, s32), 0xD0) = NULL;
+    fn_8010D1C4(temp_r31, var_r28);
+    temp_r29(arg0, var_r28);
 }
 
 #pragma optimization_level 0
@@ -8599,6 +8607,68 @@ s32 fn_80112BA8(u32 arg0) {
     }
     cmd = (arg0 & 0x1FFFFFFF) | 0xC0000000;
     err = !EXIImm(lbl_801FEFA0, &cmd, 4, 1, 0);
+    err |= !EXISync(lbl_801FEFA0);
+    err |= !EXIDeselect(lbl_801FEFA0);
+    EXIUnlock(lbl_801FEFA0);
+    return !err;
+}
+
+s32 fn_80112C9C(u32 arg0, s32 arg1, s32 arg2) {
+    extern s32 lbl_801FEFA0;
+    extern s32 lbl_801FFBF0;
+    s32 cmd;
+    s32 err;
+    s32 EXIDeselect(s32);
+    s32 EXIDma(s32, s32, s32, s32, s32);
+    s32 EXIImm(s32, s32 *, s32, s32, s32);
+    s32 EXISelect(s32, s32, s32);
+    s32 EXISync(s32);
+    s32 EXIUnlock(s32);
+    if (lbl_801FEFA0 == -1 || fn_800F6D10() == 0xFF) {
+        return 0;
+    }
+    if (!EXILock(lbl_801FEFA0, lbl_801FFBF0, 0)) {
+        return 0;
+    }
+    if (!EXISelect(lbl_801FEFA0, lbl_801FFBF0, 4)) {
+        EXIUnlock(lbl_801FEFA0);
+        return 0;
+    }
+    cmd = ((arg0 << 8) & 0x01FFFC00) | 0x20000000;
+    err = !EXIImm(lbl_801FEFA0, &cmd, 4, 1, 0);
+    err |= !EXISync(lbl_801FEFA0);
+    err |= !EXIDma(lbl_801FEFA0, arg1, arg2, 0, 0);
+    err |= !EXISync(lbl_801FEFA0);
+    err |= !EXIDeselect(lbl_801FEFA0);
+    EXIUnlock(lbl_801FEFA0);
+    return !err;
+}
+
+s32 fn_80112DE0(s32 arg0, void *arg1, s32 arg2) {
+    extern s32 lbl_801FEFA0;
+    extern s32 lbl_801FFBF0;
+    s32 cmd;
+    s32 err;
+    s32 EXIDeselect(s32);
+    s32 EXIImm(s32, s32 *, s32, s32, s32);
+    s32 EXIDma(s32, void *, s32, s32, s32);
+    s32 EXISelect(s32, s32, s32);
+    s32 EXISync(s32);
+    void EXIUnlock(s32);
+    if (lbl_801FEFA0 == -1 || fn_800F6D10() == 0xFF) {
+        return 0;
+    }
+    if (!EXILock(lbl_801FEFA0, lbl_801FFBF0, 0)) {
+        return 0;
+    }
+    if (!EXISelect(lbl_801FEFA0, lbl_801FFBF0, 4)) {
+        EXIUnlock(lbl_801FEFA0);
+        return 0;
+    }
+    cmd = ((arg0 << 8) & 0x01FFFC00) | 0xA0000000;
+    err = !EXIImm(lbl_801FEFA0, &cmd, 4, 1, 0);
+    err |= !EXISync(lbl_801FEFA0);
+    err |= !EXIDma(lbl_801FEFA0, arg1, arg2, 1, 0);
     err |= !EXISync(lbl_801FEFA0);
     err |= !EXIDeselect(lbl_801FEFA0);
     EXIUnlock(lbl_801FEFA0);
@@ -9730,7 +9800,7 @@ void fn_801180E8(s32 *a) {
     OSRestoreInterrupts(en);
 }
 
-extern void fn_80117C1C(void);
+extern void fn_80117C1C(s16 arg0, OSCtx *arg1);
 extern s32 lbl_801FFC60, lbl_801FFC64, lbl_801FFC68, lbl_801FFC70;
 void __GXFifoInit(void) {
     __OSSetInterruptHandler(0x11, fn_80117C1C);
