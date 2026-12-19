@@ -5313,6 +5313,39 @@ s32 SITransfer(s32 chan, u32 output, u32 outputBytes, u32 input, u32 inputBytes,
     return 1;
 }
 
+extern s64 TypeTime_801D0A20[];
+extern void GetTypeCallback();
+u32 SIGetType(s32 chan) {
+    static u32 cmdTypeAndStatus = 0;
+    s32 enabled;
+    u32 type;
+    s64 diff;
+    enabled = OSDisableInterrupts();
+    type = Type_801A07F4[chan];
+    diff = __OSGetSystemTime() - TypeTime_801D0A20[chan];
+    if (Si_801A07E0.poll & (0x80 >> chan)) {
+        if (type != 8) {
+            TypeTime_801D0A20[chan] = __OSGetSystemTime();
+            OSRestoreInterrupts(enabled);
+            return type;
+        }
+        Type_801A07F4[chan] = 0x80;
+        type = 0x80;
+    } else if (diff <= (s64)(u32)(((*(u32 *)0x800000F8 / 4) / 1000) * 50) && type != 8) {
+        OSRestoreInterrupts(enabled);
+        return type;
+    } else if (diff <= (s64)(u32)(((*(u32 *)0x800000F8 / 4) / 1000) * 75)) {
+        Type_801A07F4[chan] = 0x80;
+    } else {
+        Type_801A07F4[chan] = 0x80;
+        type = 0x80;
+    }
+    TypeTime_801D0A20[chan] = __OSGetSystemTime();
+    SITransfer(chan, (u32)&cmdTypeAndStatus, 1, (u32)&Type_801A07F4[chan], 3, (u32)GetTypeCallback, (s64)((((*(u32 *)0x800000F8 / 4) / 125000) * 65) >> 3));
+    OSRestoreInterrupts(enabled);
+    return type;
+}
+
 extern u32 lbl_801D0A60[][4];
 u32 fn_80101218(s32 chan, void *cb) {
     s32 enabled;
@@ -11823,12 +11856,16 @@ s32 fn_80116970(s32 arg0, s32 arg1) {
     s32 sp18;
     s32 sp14;
     s32 sp10;
-    u8 b = lbl_801FEFB0;
-    s32 a = lbl_801FFC20;
-    u32 blocks = (u32)(arg1 + 0x1FFF) >> 13;
+    s32 a;
+    u8 b;
+    u32 blocks;
     s32 t;
-    char *str = lbl_801A1560;
+    char *str;
     u32 *p;
+    a = lbl_801FFC20;
+    b = lbl_801FEFB0;
+    str = lbl_801A1560;
+    blocks = (u32)(arg1 + 0x1FFF) >> 13;
     t = fn_80114960(a, 0);
     fn_80114960(a, t);
     if (fn_80114C8C((void *)a) == 0) {
@@ -13391,6 +13428,53 @@ void fn_8011BD88(s32 id, f32 *offset, s32 scaleExp) {
     *(u16 *)((u8 *)gx + 2) = 0;
 }
 
+void fn_8011BEE8(s32 arg0, s32 arg1, s32 arg2) {
+    u32 *p;
+    switch (arg0) {
+    case 0:
+        p = (u32 *)((u8 *)gx + 0x128);
+        *p = (*p & 0xFFFFFFF0) | arg1;
+        p = (u32 *)((u8 *)gx + 0x128);
+        *p = (*p & 0xFFFFFF0F) | (arg2 << 4);
+        p = (u32 *)((u8 *)gx + 0x128);
+        *p = (*p & 0xFFFFFF) | 0x25000000;
+        *(u8 *)0xCC008000 = 0x61;
+        *(u32 *)0xCC008000 = *(u32 *)((u8 *)gx + 0x128);
+        break;
+    case 1:
+        p = (u32 *)((u8 *)gx + 0x128);
+        *p = (*p & 0xFFFFF0FF) | (arg1 << 8);
+        p = (u32 *)((u8 *)gx + 0x128);
+        *p = (*p & 0xFFFF0FFF) | (arg2 << 12);
+        p = (u32 *)((u8 *)gx + 0x128);
+        *p = (*p & 0xFFFFFF) | 0x25000000;
+        *(u8 *)0xCC008000 = 0x61;
+        *(u32 *)0xCC008000 = *(u32 *)((u8 *)gx + 0x128);
+        break;
+    case 2:
+        p = (u32 *)((u8 *)gx + 0x12C);
+        *p = (*p & 0xFFFFFFF0) | arg1;
+        p = (u32 *)((u8 *)gx + 0x12C);
+        *p = (*p & 0xFFFFFF0F) | (arg2 << 4);
+        p = (u32 *)((u8 *)gx + 0x12C);
+        *p = (*p & 0xFFFFFF) | 0x26000000;
+        *(u8 *)0xCC008000 = 0x61;
+        *(u32 *)0xCC008000 = *(u32 *)((u8 *)gx + 0x12C);
+        break;
+    case 3:
+        p = (u32 *)((u8 *)gx + 0x12C);
+        *p = (*p & 0xFFFFF0FF) | (arg1 << 8);
+        p = (u32 *)((u8 *)gx + 0x12C);
+        *p = (*p & 0xFFFF0FFF) | (arg2 << 12);
+        p = (u32 *)((u8 *)gx + 0x12C);
+        *p = (*p & 0xFFFFFF) | 0x26000000;
+        *(u8 *)0xCC008000 = 0x61;
+        *(u32 *)0xCC008000 = *(u32 *)((u8 *)gx + 0x12C);
+        break;
+    }
+    *(u16 *)((u8 *)gx + 2) = 0;
+}
+
 void fn_8011C0BC(s32 arg0, s32 arg1, s32 arg2) {
     switch (arg0) {
     case 0:
@@ -13766,6 +13850,7 @@ void fn_8011CFA4(s16 *arg0, u16 arg1, void *arg2) {
     extern f32 lbl_802018D0;
     f64 c4, c3;
     f32 c2, c1;
+    f32 bb;
     f32 step;
     f32 a;
     f32 b;
@@ -13779,6 +13864,7 @@ void fn_8011CFA4(s16 *arg0, u16 arg1, void *arg2) {
         b = (lbl_802018C0 + M2C_FIELD(arg2, f32 *, 0x2C)) / M2C_FIELD(arg2, f32 *, 0x28);
         a = -(M2C_FIELD(arg2, f32 *, 0xC) - lbl_802018C0) / M2C_FIELD(arg2, f32 *, 0);
     }
+    bb = b * b;
     c1 = lbl_802018C0;
     c2 = lbl_80201888;
     c3 = lbl_802018A0;
@@ -13787,8 +13873,11 @@ void fn_8011CFA4(s16 *arg0, u16 arg1, void *arg2) {
     p = arg0;
     step = lbl_80201898 / (f32) arg1;
     for (i = 0; i < 10; i++) {
-        f32 t = (f32) ((i + 1) << 5) * step * a;
-        f32 d = c1 + ((t * t) / (b * b));
+        f32 t;
+        f32 d;
+        t = (f32) ((i + 1) << 5) * step;
+        t = t * a;
+        d = c1 + ((t * t) / bb);
         if (d > c2) {
             volatile f32 s;
             f64 r = __frsqrte(d);
