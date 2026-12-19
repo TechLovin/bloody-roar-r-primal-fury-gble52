@@ -8,6 +8,7 @@ extern Slot_8012CA0C *lbl_801FFCE8;
 extern LNode_8012CA0C *lbl_801FFD74;
 extern LNode_8012CA0C *lbl_801FFD78;
 extern void fn_8012DFCC(void *);
+#define VALID_8012CA0C(x) ((u32)((x) + 0x10000) != 0xFFFF)
 #define UNLINK_8012CA0C(f) \
     if ((f)->prev != NULL) { (f)->prev->next = (f)->next; } else { lbl_801FFD74 = (f)->next; } \
     if ((f)->next != NULL) { (f)->next->prev = (f)->prev; } \
@@ -16,3 +17,31 @@ extern void fn_8012DFCC(void *);
     (f)->prev = NULL; \
     lbl_801FFD78 = (f); \
     (f) = NULL;
+
+void fn_8012CA0C(Ent_8012CA0C *e) {
+    if (e->f4 != -1) {
+        fn_8012DFCC(e);
+        if (e->f0 != -1) {
+            lbl_801FFCE8[(u8)e->f0].ec = e->ec;
+            if (e->ec != -1) {
+                lbl_801FFCE8[(u8)e->ec].f0 = e->f0;
+            }
+            UNLINK_8012CA0C(e->f8)
+        } else if (e->ec != -1) {
+            e->f8->c = e->ec;
+            lbl_801FFCE8[(u8)e->ec].f0 = -1;
+            lbl_801FFCE8[(u8)e->ec].fc = e->fc;
+            if (e->f8 != e->fc) {
+                UNLINK_8012CA0C(e->f8)
+            }
+            e->f8 = NULL;
+            e->fc = NULL;
+        } else if (e->f8 != e->fc) {
+            UNLINK_8012CA0C(e->f8)
+            UNLINK_8012CA0C(e->fc)
+        } else {
+            UNLINK_8012CA0C(e->f8)
+            e->fc = NULL;
+        }
+    }
+}
