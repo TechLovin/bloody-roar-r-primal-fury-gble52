@@ -7,3 +7,18 @@ typedef struct Node {
     u8 unk8;
     u8 unk9;
 } Node;
+
+extern u8 *lbl_801FFCE8;
+void fn_80123A98(Node **arg0, void (*arg1)()) {
+    Node *p = *arg0;
+    Node *next;
+    while (p != NULL) {
+        next = p->next;
+        p->unk9 = 0xFF;
+        if (lbl_801FFCE8[p->unk8 * 0x408 + 0x11C] == 0) {
+            arg1();
+        }
+        p = next;
+    }
+    *arg0 = NULL;
+}
