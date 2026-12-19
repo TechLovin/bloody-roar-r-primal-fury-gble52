@@ -10309,11 +10309,7 @@ void fn_8014C584(Obj8014C584 *arg0, s32 *out1, s32 *out2) {
             fn_8014C584(n->child, &a, &b);
         } else {
             if (!(n->flags & 0x10)) {
-                s32 ok = 0;
-                if (n->flags & 0x4020) {
-                } else {
-                    ok = 1;
-                }
+                s32 ok = (n->flags & 0x4020) ? 0 : 1;
                 if (ok != 0) {
                     fn_80139688(n->data, &a, &b);
                 }
@@ -21635,9 +21631,9 @@ s32 fn_801708F0(s32 n) {
     s32 j;
     void **p;
     s32 pad[2];
+    u32 *c = lbl_801FCD48 + 0x20;
+    u32 *b = lbl_801FCD48 + 0x10;
     u32 *a = lbl_801FCD48;
-    u32 *c = a + 0x20;
-    u32 *b = a + 0x10;
     for (i = 0; i < 2; i++) {
         c[0] = 0; a[0] = 0; b[0] = 0;
         c[1] = 0; a[1] = 0; b[1] = 0;
