@@ -46,6 +46,10 @@ typedef struct {
 #define FIFO_S16 (*(volatile s16 *)0xCC008000)
 #define FIFO_U32 (*(volatile u32 *)0xCC008000)
 #define FIFO_F32 (*(volatile f32 *)0xCC008000)
+typedef struct Pt_E53D0 { u8 pad[0xC]; f32 x, y, z; } Pt_E53D0;
+typedef struct Node_E53D0 { Pt_E53D0 *p; u32 pad; struct Node_E53D0 *next; } Node_E53D0;
+#define W32_(v) (*(volatile f32 *)0xCC008000 = (v))
+#define W8_(v) (*(volatile u8 *)0xCC008000 = (v))
 typedef struct EffPool { u8 pad0[0x64]; u8 *base; u8 *cur; s32 used; } EffPool;
 typedef struct EffNode { struct EffNode *next; u16 flags; u8 active; u8 hi; f32 pos[3]; u32 *dataA; f32 *dataB; f32 f1C; f32 f20; u8 b24; u16 h26; s32 w28; } EffNode;
 static inline void *EffAlloc(EffPool *pool, u32 size) {
