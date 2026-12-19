@@ -723,6 +723,29 @@ typedef struct VIFbInfo {
     s32 unk44;
     s32 unk48;
 } VIFbInfo;
+
+static inline void fn_80101E60_calc(VIFbInfo *arg0, s32 base, u32 *p, u32 *q) {
+    s32 stride = arg0->unk2C << 5;
+    u32 f16 = arg0->unk16;
+    s32 f20 = arg0->unk20;
+    u16 fA = arg0->unkA;
+    u32 v;
+    u32 tmp;
+    *p = base + (((f16 << 1) & 0xFFFFFFE0) + (stride * arg0->unkE));
+    if (f20 == 0) {
+        v = *p;
+    } else {
+        v = *p + stride;
+    }
+    *q = v;
+    if ((s32) (fA % 2) == 1) {
+        tmp = *p;
+        *p = *q;
+        *q = tmp;
+    }
+    *p &= 0x3FFFFFFF;
+    *q &= 0x3FFFFFFF;
+}
 typedef struct DvdCtx { u8 pad0[0x30]; s32 unk30; u32 unk34; void (*unk38)(void); } DvdCtx;
 typedef struct DvdCtx2 { u8 pad0[0xC]; s32 unkC; u8 pad10[0x10]; s32 unk20; u8 pad24[0xC]; s32 unk30; u32 unk34; } DvdCtx2;
 typedef struct DvdEnt { u32 flags; s32 unk4; s32 unk8; } DvdEnt;
@@ -4512,8 +4535,8 @@ void fn_800F85D0(void *p, void *pc, int sp, int unused0, void *unused1) {
 
 void OSDumpContext(void *ctx) {
     extern u32 fn_800EC0A0(f64);
-    u32 i;
     u32 *p;
+    u32 i;
     DumpCtx *context = (DumpCtx *)ctx;
     OSReport("------------------------- Context 0x%08x -------------------------\n", context);
     for (i = 0; i < 16; i++) {
@@ -4526,8 +4549,8 @@ void OSDumpContext(void *ctx) {
         OSReport("gqr%d = 0x%08x \t gqr%d = 0x%08x\n", i, context->gqr[i], i + 4, context->gqr[i + 4]);
     }
     if ((u32)(context->state & 1) != 0) {
-        DumpCtx fpuContext;
         s32 enabled;
+        DumpCtx fpuContext;
         DumpCtx *currentContext;
         enabled = OSDisableInterrupts();
         currentContext = *(DumpCtx **)0x800000D4;
@@ -14747,10 +14770,19 @@ s32 fn_8010F6F8(u8 *arg0, s32 *arg1) {
     s32 idx = 0;
     for (i = 0; i < 2; i++) {
         u8 *p = *(u8 **)(arg0 + 0x80) + ((i + 3) << 13);
-        u16 sum;
-        u16 inv;
+        u16 *w = (u16 *)(p + 4);
+        u16 sum = 0;
+        u16 inv = 0;
+        s32 n = 0x1FFC / 2;
+        s32 j;
         bufs[i] = p;
-        SaveChkSum((u16 *)(p + 4), 0x1FFC, &sum, &inv);
+        for (j = 0; j < n; j++) {
+            u16 v = w[j];
+            sum += v;
+            inv += ~v;
+        }
+        if (sum == 0xFFFF) sum = 0;
+        if (inv == 0xFFFF) inv = 0;
         if (*(u16 *)p != sum || *(u16 *)(p + 2) != inv) {
             *(u8 **)(arg0 + 0x88) = 0;
             idx = i;
@@ -16773,6 +16805,7 @@ void fn_80113D18(void) {
     extern s32 lbl_801FFC0C;
     Slot801D1120 *base = lbl_801D1120;
     u32 sp18;
+    u32 unused[4];
     s32 var_r28;
     s32 var_r26;
     s32 var_r29;
@@ -16989,6 +17022,7 @@ fail:
 }
 
 s32 fn_80114328(u32 arg0, s32 arg1, s32 arg2) {
+    typedef struct B { Slot801D1120 s[16]; u8 a[0x20]; u8 b[0x20]; } B;
     extern s32 fn_80113FF8(s32);
     extern s32 fn_801127E4();
     extern void fn_80113FA0(void);
@@ -16999,14 +17033,15 @@ s32 fn_80114328(u32 arg0, s32 arg1, s32 arg2) {
     extern u32 OSGetTick(void);
     extern s32 lbl_801FEFA8;
     extern s32 lbl_801FFC00;
-    Slot801D1120 *p = lbl_801D1120;
+    B *p = (B *)lbl_801D1120;
     s32 sp38;
     s32 sp34;
-    u32 t0;
     u32 hz;
+    u32 t0;
     u32 rem;
     u32 t;
     s32 i;
+    u8 buf[0x2c];
 
     if (lbl_801FFC0C != 0) {
         lbl_801FEFA8 = 1;
@@ -17020,14 +17055,14 @@ s32 fn_80114328(u32 arg0, s32 arg1, s32 arg2) {
         lbl_801FFC08 = 4;
         goto fail;
     }
-    if (fn_80112C9C(0x680, (void *)((s32)p + 0x1A0), 0x20) != 0) {
-        DCInvalidateRange((void *)((s32)p + 0x1A0), 0x20);
+    if (fn_80112C9C(0x680, p->b, 0x20) != 0) {
+        DCInvalidateRange(p->b, 0x20);
     }
-    if (fn_80112C9C(0x680, (void *)((s32)p + 0x1A0), 0x20) != 0) {
-        DCInvalidateRange((void *)((s32)p + 0x1A0), 0x20);
-        *(u8 *)((s32)p + 0x1A0) = 1;
-        DCFlushRange((void *)((s32)p + 0x1A0), 0x20);
-        fn_80112DE0(0x680, (void *)((s32)p + 0x1A0), 0x20);
+    if (fn_80112C9C(0x680, p->b, 0x20) != 0) {
+        DCInvalidateRange(p->b, 0x20);
+        p->b[0] = 1;
+        DCFlushRange(p->b, 0x20);
+        fn_80112DE0(0x680, p->b, 0x20);
     }
     sp38 = 0;
     sp34 = 0;
@@ -17051,15 +17086,16 @@ s32 fn_80114328(u32 arg0, s32 arg1, s32 arg2) {
     lbl_801FFC08 = 0;
     lbl_801FEFA8 = 1;
     for (i = 0; i < 2; i++) {
-        p[0].unk0 = 0; p[0].unk1 = 0; p[0].unk2 = 0; p[0].pad3 = 0; p[0].pad8 = 0; p[0].pad4 = 0; p[0].unkC = 0;
-        p[1].unk0 = 0; p[1].unk1 = 0; p[1].unk2 = 0; p[1].pad3 = 0; p[1].pad8 = 0; p[1].pad4 = 0; p[1].unkC = 0;
-        p[2].unk0 = 0; p[2].unk1 = 0; p[2].unk2 = 0; p[2].pad3 = 0; p[2].pad8 = 0; p[2].pad4 = 0; p[2].unkC = 0;
-        p[3].unk0 = 0; p[3].unk1 = 0; p[3].unk2 = 0; p[3].pad3 = 0; p[3].pad8 = 0; p[3].pad4 = 0; p[3].unkC = 0;
-        p[4].unk0 = 0; p[4].unk1 = 0; p[4].unk2 = 0; p[4].pad3 = 0; p[4].pad8 = 0; p[4].pad4 = 0; p[4].unkC = 0;
-        p[5].unk0 = 0; p[5].unk1 = 0; p[5].unk2 = 0; p[5].pad3 = 0; p[5].pad8 = 0; p[5].pad4 = 0; p[5].unkC = 0;
-        p[6].unk0 = 0; p[6].unk1 = 0; p[6].unk2 = 0; p[6].pad3 = 0; p[6].pad8 = 0; p[6].pad4 = 0; p[6].unkC = 0;
-        p[7].unk0 = 0; p[7].unk1 = 0; p[7].unk2 = 0; p[7].pad3 = 0; p[7].pad8 = 0; p[7].pad4 = 0; p[7].unkC = 0;
-        p += 8;
+#define S(k) ((Slot801D1120 *)p)[k]
+        S(0).unk0 = 0; S(0).unk1 = 0; S(0).unk2 = 0; S(0).pad3 = 0; S(0).pad8 = 0; S(0).pad4 = 0; S(0).unkC = 0;
+        S(1).unk0 = 0; S(1).unk1 = 0; S(1).unk2 = 0; S(1).pad3 = 0; S(1).pad8 = 0; S(1).pad4 = 0; S(1).unkC = 0;
+        S(2).unk0 = 0; S(2).unk1 = 0; S(2).unk2 = 0; S(2).pad3 = 0; S(2).pad8 = 0; S(2).pad4 = 0; S(2).unkC = 0;
+        S(3).unk0 = 0; S(3).unk1 = 0; S(3).unk2 = 0; S(3).pad3 = 0; S(3).pad8 = 0; S(3).pad4 = 0; S(3).unkC = 0;
+        S(4).unk0 = 0; S(4).unk1 = 0; S(4).unk2 = 0; S(4).pad3 = 0; S(4).pad8 = 0; S(4).pad4 = 0; S(4).unkC = 0;
+        S(5).unk0 = 0; S(5).unk1 = 0; S(5).unk2 = 0; S(5).pad3 = 0; S(5).pad8 = 0; S(5).pad4 = 0; S(5).unkC = 0;
+        S(6).unk0 = 0; S(6).unk1 = 0; S(6).unk2 = 0; S(6).pad3 = 0; S(6).pad8 = 0; S(6).pad4 = 0; S(6).unkC = 0;
+        S(7).unk0 = 0; S(7).unk1 = 0; S(7).unk2 = 0; S(7).pad3 = 0; S(7).pad8 = 0; S(7).pad4 = 0; S(7).unkC = 0;
+        p = (B *)((Slot801D1120 *)p + 8);
     }
     lbl_801FFC18 = 0;
     return fn_80113FF8(arg1);
