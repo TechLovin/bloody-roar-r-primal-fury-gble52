@@ -864,23 +864,21 @@ void fn_80139864(void) {
 }
 
 void fn_801398E0(S9E0 *obj, S9E0Src *list) {
-    S9E0Src *src;
     s32 i;
+    S9E0Src *src;
     s32 j;
     if (obj == NULL) {
         return;
     }
-    while (1) {
-        if (list == NULL) {
-            src = NULL;
-            break;
-        }
+    do {
         if (list->f4 == obj->fC) {
             src = list;
-            break;
+            goto found;
         }
         list = list->next;
-    }
+    } while (list != NULL);
+    src = NULL;
+found:
     if (src == NULL) {
         return;
     }
@@ -2124,16 +2122,16 @@ void fn_8013EFDC(O8013EFDC *self) {
     extern void fn_8013A6DC(N8013EFDC *);
     extern s32 lbl_801FFEC8;
     extern List8013F2B8 *lbl_801FFECC;
-    s32 c, b, a;
     N8013EFDC *head;
+    s32 v[4];
     N8013EFDC **tail;
     u32 flags;
     fn_8013D768();
     flags = self->flags;
-    c = self->blk->x8;
-    b = self->blk->x4;
-    a = self->blk->x0;
-    fn_8013CC9C(&a, &b, &c, self->blk->xC);
+    v[1] = self->blk->x8;
+    v[2] = self->blk->x4;
+    v[3] = self->blk->x0;
+    fn_8013CC9C(&v[3], &v[2], &v[1], self->blk->xC);
     if (flags & 8) {
         fn_8013CCE0(self->blk->x10);
     }
@@ -4673,6 +4671,44 @@ void fn_8014A47C(void *arg0) {
     }
 }
 
+extern void fn_8014C11C(struct Nd *, u32);
+extern void fn_8014C31C(struct Nd *, u32);
+void fn_8014A4D4(Obj4D4 *arg0, Src4D4 *arg1, Arg4D4 *arg2, Arg4D4 *arg3) {
+    void fn_8013F8EC();
+    void fn_8015472C(s32, s32);
+    if (arg0 != NULL) {
+        if (arg1 != NULL) {
+            LNode4D4 **pp;
+            LNode4D4 *n;
+            if (arg0->f7C != NULL) {
+                fn_8013F8EC();
+            }
+            arg0->f7C = (Hd4D4 *)fn_8013F7BC(arg1->f8);
+            if (arg0->f7C != NULL && arg0->f7C->f14 != NULL) {
+                pp = &arg0->f7C->f14;
+                while ((n = *pp) != NULL) {
+                    if (n->f13 == 0xC) {
+                        *pp = n->next;
+                        n->next = arg0->f7C->f14;
+                        arg0->f7C->f14 = n;
+                        break;
+                    }
+                    pp = &n->next;
+                }
+            }
+            fn_8015472C(arg0->f80, arg1->fC);
+            if (arg1->f10 & 1) {
+                fn_8014C11C((struct Nd *)arg0, 8);
+            } else {
+                fn_8014C31C((struct Nd *)arg0, 8);
+            }
+        }
+        if (!(arg0->f14 & 0x4020)) {
+            fn_80139200((void *)arg0->f18, (void *)(arg2 != NULL ? arg2->f8 : 0), (void *)(arg3 != NULL ? arg3->f8 : 0));
+        }
+    }
+}
+
 void fn_8014B1CC(void *arg0) {
     Node8014A2F8 *p = arg0;
     Node8014A2F8 *b;
@@ -4818,6 +4854,51 @@ void fn_8014BE9C(Nd *o) {
         }
         o->flags = f & m;
         o = o->next;
+    }
+}
+
+void fn_8014BEF4(BENode *arg0, BENode *arg1) {
+    extern char lbl_801A6608[];
+    extern void OSReport(const char *, ...);
+    extern void fn_801615F4(void *, int, void *);
+    char *base = lbl_801A6608;
+    u32 mask;
+    BENode *n;
+    if (arg0 == NULL || arg1 == NULL) {
+        return;
+    }
+    if (arg1->parent != NULL) {
+        OSReport(base + 0x250);
+        fn_801615F4(&lbl_801FF158, 0x52A, base + 0x26C);
+    }
+    if (arg1->next != NULL) {
+        OSReport(base + 0x284);
+        fn_801615F4(&lbl_801FF158, 0x52B, base + 0x23C);
+    }
+    if (arg0->child == NULL) {
+        arg0->child = arg1;
+    } else {
+        if (arg0->flags & 0x1000) {
+            fn_801615F4(&lbl_801FF158, 0x531, base + 0x2A4);
+        }
+        n = arg0->child;
+        while (n->next != NULL) {
+            if (n == arg1) {
+                fn_801615F4(&lbl_801FF158, 0x534, base + 0x2C4);
+            }
+            n = n->next;
+        }
+        n->next = arg1;
+    }
+    arg1->parent = arg0;
+    mask = (arg1->flags | (arg1->flags << 10)) & 0x70000000;
+    n = arg0;
+    while (n != NULL) {
+        if ((mask & ~n->flags) == 0) {
+            break;
+        }
+        n->flags |= mask;
+        n = n->parent;
     }
 }
 
