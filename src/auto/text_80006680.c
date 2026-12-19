@@ -1,5 +1,6 @@
 /* Functions from 0x80006680 to 0x800EBFE8, found by decomp-toolkit. */
 #include "common.h"
+typedef struct Fx6A1F8 { u8 pad0[8]; u32 flags; u8 pad1[0x1C]; s32 f28; u8 pad2[0x34]; u32 color; } Fx6A1F8;
 typedef struct TblEnt8C { u8 pad[0x30]; u8 a, b, c, d; } TblEnt8C;
 typedef struct { u32 a; u32 pos; s32 state; u32 pad; } Ent800EA;
 typedef struct {
@@ -24975,6 +24976,44 @@ void fn_800E9F80(RingBuf *arg0, RingOut *arg1) {
             arg0->unk160 = 0;
         }
     }
+}
+
+s32 fn_800EA258(Obj800EA *o, s32 arg1, u32 arg2) {
+    u32 n;
+    s32 i;
+    Ent800EA *e;
+    o->unk118 = arg2;
+    n = o->unk12C;
+    if (!(o->unk162 & 8)) {
+        if (o->unk118 >= o->unk1C) {
+            o->unk15C++;
+            o->unk138 = o->unk140;
+            o->unk13C = o->unk144;
+            o->unk118 = 0;
+        }
+    } else if (o->unk118 <= 10 && (o->unk164 & 0x40)) {
+        o->unk15C++;
+        o->unk138 = o->unk140;
+        o->unk13C = o->unk144;
+        o->unk118 = 0;
+        o->unk164 &= ~0x40;
+    } else if (o->unk118 >= o->unk1C - 2) {
+        o->unk164 |= 0x40;
+    }
+    for (i = 0; i < n; i++) {
+        e = &o->unkF0[i];
+        if (o->unk118 == e->pos) {
+            switch (e->state) {
+            case 1:
+                o->unkFC(o, o->unkF0[i].a, arg1);
+                o->unkF0[i].state = 2;
+                return 1;
+            case 2:
+                return 2;
+            }
+        }
+    }
+    return 0;
 }
 
 void fn_800EA8C4(void) {
