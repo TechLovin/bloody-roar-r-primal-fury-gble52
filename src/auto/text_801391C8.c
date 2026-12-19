@@ -2,6 +2,12 @@
 #include "common.h"
 extern u8 lbl_801FCE08[];
 
+typedef struct Node154 {
+    struct Node154 *next;
+    u32 flags;
+    f32 val;
+} Node154;
+
 typedef struct { u8 b[12]; f32 f; } FnE0C8A;
 typedef struct { u8 pad[0xC]; FnE0C8A *a; u8 *b; } FnE0C8Obj;
 
@@ -11344,8 +11350,7 @@ s32 fn_8015CBAC(u8 *a, s32 idx, u8 *c) {
 }
 
 s32 fn_8015CC78(CC78Obj *obj, s32 idx, CC78Pairs *pairs) {
-    CC78Obj *o = (CC78Obj *)((u8 *)obj + idx * 8);
-    CC78Slot *slot = o->e[0].p;
+    CC78Slot *slot = obj->e[idx].p;
     CC78Tab *tab = (CC78Tab *)lbl_801A77C8;
     s32 i;
     if (slot->a != 0xFF) {
@@ -11355,8 +11360,8 @@ s32 fn_8015CC78(CC78Obj *obj, s32 idx, CC78Pairs *pairs) {
         } else {
             obj->v = tab->b[slot->a];
         }
-        o->e[0].s24 = 6;
-        o->e[0].s26 = 0xE;
+        obj->e[idx].s24 = 6;
+        obj->e[idx].s26 = 0xE;
         return 0;
     }
     if (slot->type == 6) {
@@ -11366,8 +11371,8 @@ s32 fn_8015CC78(CC78Obj *obj, s32 idx, CC78Pairs *pairs) {
                 slot->a = i;
                 slot->b = 3;
                 obj->v = tab->a[slot->a][slot->b];
-                o->e[0].s24 = 6;
-                o->e[0].s26 = 0xE;
+                obj->e[idx].s24 = 6;
+                obj->e[idx].s26 = 0xE;
                 return 0;
             }
         }
@@ -11376,8 +11381,8 @@ s32 fn_8015CC78(CC78Obj *obj, s32 idx, CC78Pairs *pairs) {
                 slot->a = i;
                 slot->b = pairs->p[i].cnt++;
                 obj->v = tab->a[slot->a][slot->b];
-                o->e[0].s24 = 6;
-                o->e[0].s26 = 0xE;
+                obj->e[idx].s24 = 6;
+                obj->e[idx].s26 = 0xE;
                 return 0;
             }
         }
@@ -11388,8 +11393,8 @@ s32 fn_8015CC78(CC78Obj *obj, s32 idx, CC78Pairs *pairs) {
                 slot->a = i;
                 slot->b = 0;
                 obj->v = tab->b[slot->a];
-                o->e[0].s24 = 6;
-                o->e[0].s26 = 0xE;
+                obj->e[idx].s24 = 6;
+                obj->e[idx].s26 = 0xE;
                 return 0;
             }
         }
