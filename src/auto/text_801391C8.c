@@ -387,6 +387,8 @@ typedef struct LNode14179C {
 void fn_8014167C(void *);
 typedef struct Obj14167C { void *vt; u16 cnt; u16 pad; u16 pad8; u16 prio; } Obj14167C;
 typedef struct LNode14167C { struct LNode14167C *next; struct { u8 pad[0xA]; u16 prio; } *data; } LNode14167C;
+typedef struct S13F7BC { u32 flags; f32 f4; void *p8; void *pC; } S13F7BC;
+typedef struct D13F7BC { u32 flags; u8 pad4[0x10]; void *p14; void *p18; } D13F7BC;
 static inline u8 prio14167C(Obj14167C *p) {
     extern u8 lbl_801FF0DC, lbl_801FF0E4;
     if (p == 0) {
@@ -3913,6 +3915,7 @@ void fn_80149950(void *arg0) {
     void fn_80157B9C(s32);
     void fn_8015AEB4(void *, s32);
     extern char lbl_801A62C8[];
+    void *temp_r29;
     void *temp_r31;
     void *var_r29;
     void *var_r30;
@@ -3922,13 +3925,13 @@ void fn_80149950(void *arg0) {
     }
     switch (*(u16 *)((char *)arg0 + 0xC) & 0x3000) {
     case 0x1000:
-        var_r29 = *(void **)((char *)arg0 + 0x14);
-        if (var_r29 != NULL) {
-            if (*(u16 *)var_r29 & 2) {
-                fn_80157B9C(*(s32 *)((char *)var_r29 + 0x1C));
+        temp_r29 = *(void **)((char *)arg0 + 0x14);
+        if (temp_r29 != NULL) {
+            if (*(u16 *)temp_r29 & 2) {
+                fn_80157B9C(*(s32 *)((char *)temp_r29 + 0x1C));
             }
-            if (var_r29 != NULL) {
-                fn_8015AEB4(var_r29, 0x20);
+            if (temp_r29 != NULL) {
+                fn_8015AEB4(temp_r29, 0x20);
             }
         }
         break;
