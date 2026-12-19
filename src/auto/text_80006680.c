@@ -680,10 +680,14 @@ static inline u32 fn_800AC820_alloc(P800AC820 *pool, u32 size) {
 }
 typedef struct P800AB49C { u8 pad[0x64]; u32 start; u32 cur; u32 used; s32 count; } P800AB49C;
 static inline u32 *fn_800AB49C_alloc2(P800AB49C *pool, u32 size) {
-    u32 *curp = &pool->cur;
-    u32 start = pool->start;
-    u32 cur = *curp;
-    u32 end = cur + size;
+    u32 end;
+    u32 cur;
+    u32 start;
+    u32 *curp;
+    curp = &pool->cur;
+    start = pool->start;
+    cur = *curp;
+    end = cur + size;
     if (end - start > 0x40000) {
         return 0;
     }
@@ -62003,28 +62007,26 @@ void fn_800C56D0(f32 *arg0, f32 *arg1) {
     arg0[10] = b.z;
 }
 
-void fn_800C58D4(f32 *arg0, s32 arg1, C58V *arg2) {
+void fn_800C58D4(f32 *arg0, s32 arg1, f32 *arg2) {
     extern f32 lbl_80201304;
     extern f32 lbl_80201318;
     extern f32 lbl_8020131C;
     extern f32 fn_80103BF4(void *);
-    C58V a;
-    C58V b;
-    C58V c;
+    V3C5500 a, b, c;
+    V3C5500 *pa = &a;
     f32 len;
-    a.x = arg2->x;
-    a.y = arg2->y;
-    a.z = arg2->z;
-    if (fabs_bits(a.y) > lbl_8020131C) {
+    pa->x = arg2[0];
+    pa->y = arg2[1];
+    pa->z = arg2[2];
+    if (fabs_bits(pa->y) > lbl_8020131C) {
         b.x = lbl_80201318;
-        b.y = lbl_80201304;
-        b.z = lbl_80201304;
+        b.z = b.y = lbl_80201304;
     } else {
         b.x = lbl_80201304;
         b.y = lbl_80201318;
         b.z = lbl_80201304;
     }
-    c58d4_crossv(&a, &b, &b);
+    cross_C5500(&b, pa, &b);
     len = fn_80103BF4(&b);
     if (lbl_80201304 != len) {
         len = lbl_80201318 / len;
@@ -62032,7 +62034,7 @@ void fn_800C58D4(f32 *arg0, s32 arg1, C58V *arg2) {
         b.y *= len;
         b.z *= len;
     }
-    c58d4_crossv(&a, &b, &c);
+    cross_C5500(&b, pa, &c);
     len = fn_80103BF4(&c);
     if (lbl_80201304 != len) {
         len = lbl_80201318 / len;
@@ -62044,9 +62046,9 @@ void fn_800C58D4(f32 *arg0, s32 arg1, C58V *arg2) {
         c.x = -c.x;
         c.y = -c.y;
         c.z = -c.z;
-        arg0[0] = a.x;
-        arg0[4] = a.y;
-        arg0[8] = a.z;
+        arg0[0] = pa->x;
+        arg0[4] = pa->y;
+        arg0[8] = pa->z;
         arg0[1] = b.x;
         arg0[5] = b.y;
         arg0[9] = b.z;
@@ -62057,9 +62059,9 @@ void fn_800C58D4(f32 *arg0, s32 arg1, C58V *arg2) {
         arg0[0] = b.x;
         arg0[4] = b.y;
         arg0[8] = b.z;
-        arg0[1] = a.x;
-        arg0[5] = a.y;
-        arg0[9] = a.z;
+        arg0[1] = pa->x;
+        arg0[5] = pa->y;
+        arg0[9] = pa->z;
         arg0[2] = c.x;
         arg0[6] = c.y;
         arg0[10] = c.z;
@@ -62070,9 +62072,9 @@ void fn_800C58D4(f32 *arg0, s32 arg1, C58V *arg2) {
         arg0[1] = b.x;
         arg0[5] = b.y;
         arg0[9] = b.z;
-        arg0[2] = a.x;
-        arg0[6] = a.y;
-        arg0[10] = a.z;
+        arg0[2] = pa->x;
+        arg0[6] = pa->y;
+        arg0[10] = pa->z;
     }
 }
 
