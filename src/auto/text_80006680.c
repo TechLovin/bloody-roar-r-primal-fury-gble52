@@ -8262,9 +8262,11 @@ void fn_80034198(void *arg0) {
     fn_8001708C(M2C_FIELD(arg0, s32 *, 0x148), 2);
 }
 
+#pragma dont_inline on
 void fn_80034204(void *arg0) {
 
 }
+#pragma dont_inline reset
 
 extern f32 lbl_80200530;
 extern f32 lbl_80200538;
