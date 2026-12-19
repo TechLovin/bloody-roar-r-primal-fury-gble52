@@ -26,7 +26,9 @@ typedef struct SelMenuA {
 } SelMenuA;
 
 typedef struct SelMenuB {
-    ColorItem *items[13];
+    ColorItem *items[0x43];
+    s32 page;
+    s32 sel[2];
 } SelMenuB;
 
 typedef struct RelocEntry {
@@ -10145,21 +10147,22 @@ void fn_8003E358(s32 *arg0, s32 arg1) {
     extern char lbl_801A8760[];
     extern s32 *lbl_801FF540[2];
     s32 *p = lbl_801ABBE8;
-    s32 *q = lbl_801ABBE8 + 0x104;
+    s32 *q = p + 0x104;
     s32 i;
     s32 *r;
-    q[0] = 0;
-    q[1] = 0;
-    q[2] = 0;
-    q[3] = 0;
-    q[4] = 0;
-    q[5] = 0;
-    q[6] = 0;
-    q[7] = 0;
-    lbl_801ABBE8[0x110] = (s32)arg0;
+    s32 z = 0;
+    q[0] = z;
+    q[1] = z;
+    q[2] = z;
+    q[3] = z;
+    q[4] = z;
+    q[5] = z;
+    q[6] = z;
+    q[7] = z;
+    p[0x110] = (s32)arg0;
     if (arg0 != 0) {
         r = fn_80007F88(0x13, fn_8003E650, 8);
-        r[0] = 0;
+        r[0] = z;
         r[1] = arg1;
         q[9] = arg0[5];
         q[10] = arg0[6];
@@ -11573,6 +11576,46 @@ s32 fn_80050834(void) {
     default:
         return 1;
     }
+}
+
+s32 fn_80051174(s32 *arg0) {
+    extern s32 lbl_801FE3D0;
+    extern u16 fn_80159278();
+    u32 *tbl;
+    s32 i, cnt, target;
+    u32 v;
+    if (((u32 *)arg0[5])[arg0[9]] & 0x1000) {
+        fn_8008F5E8(0x300, 3, 0x7F00, 0);
+        return 0;
+    }
+    lbl_801FE3D0 = -1;
+    if ((u8)((u32 *)arg0[5])[arg0[9]] == 0) {
+        u16 r = fn_80159278();
+        lbl_801FE3D0 = 0;
+        target = ((arg0[7] - 1) * r) / 65536;
+        tbl = (u32 *)arg0[5];
+        cnt = 0;
+        i = 0;
+        for (;;) {
+            if (i >= arg0[7]) i = 0;
+            v = tbl[i];
+            if ((u8)v != 0 && !(v & 0x1000)) {
+                if (cnt == target) {
+                    arg0[9] = i;
+                    break;
+                }
+                cnt++;
+            }
+            i++;
+        }
+    }
+    *(s32 *)((u8 *)&lbl_801AAFF8 + 0x44) = (u8)((u32 *)arg0[5])[arg0[9]];
+    if (lbl_801FE3D0 < 0) {
+        lbl_801FE3D0 = *(s32 *)((u8 *)&lbl_801AAFF8 + 0x44);
+    }
+    fn_8008F5E8(0x300, 1, 0x7F00, 0);
+    arg0[10] = arg0[10] + 1;
+    return 1;
 }
 
 void fn_8005172C(u32 a, u32 b, s32 c, s32 fmt, ...) {
