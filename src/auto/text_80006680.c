@@ -32,7 +32,7 @@ typedef struct { s32 w[5]; } Fn97778A;
 typedef struct { s32 w[14]; } Fn97778C;
 typedef struct { Fn97778A a; Fn97778A b; Fn97778C c; } Fn97778Tbl;
 void fn_800E4C50(s32 *);
-void *fn_800E4768(u8 *, u8 *, u8 *);
+void *fn_800E4768(void *, void *, void *);
 extern void fn_80102FE4(void *, void *, void *);
 #define fn_80011B38_upd(o, s, m) do { \
     if (*(u32 *)(s) & 8) { \
