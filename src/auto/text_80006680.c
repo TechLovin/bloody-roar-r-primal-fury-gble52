@@ -7381,13 +7381,15 @@ s32 arg2;
     char sp38[0x54];
     F2V sp2C;
     F2V sp20;
+    F2V sp14;
     char *file = lbl_8017C760;
     F2AC *p;
     s32 v;
+    f32 t;
     if (arg0 == NULL) {
         fn_801615F4(file, 0x7F, &lbl_801FD9F0);
     }
-    p = arg0->unk24;
+    p = *(F2AC **)((char *)arg0 + 0x24);
     if (!(p->unk8 & 0x20)) {
         if (arg1 == 0) {
             arg1 = arg0->unk0[1];
@@ -7400,8 +7402,9 @@ s32 arg2;
         fn_801587CC(sp38, &sp2C, &sp8C, &sp20, (u32)(p->unk8 & 3) == 1 ? 0 : 1);
         fn_8001B068(arg0, lbl_80200344, lbl_80200348, lbl_8020034C, lbl_80200350);
         if (arg2 < 0) {
-            v = (s32)(lbl_80200354 * (f32)p->unk12 + (lbl_80200358 * (f32)p->unk10 + lbl_8020035C * (f32)p->unk11));
-            if (v > 0xFF) {
+            t = lbl_80200354 * (f32)p->unk12 + (lbl_80200358 * (f32)p->unk10 + lbl_8020035C * (f32)p->unk11);
+            v = (s32)t;
+            if ((s32)t > 0xFF) {
                 v = 0xFF;
             }
             if (arg0 == NULL) {
@@ -19294,11 +19297,9 @@ void fn_80091F30(s32 arg0, void *arg1) {
     char q[16];
     char m[48];
     f32 d;
-    f64 t;
     fn_80103B58(arg0 + 0x14, arg0 + 8, a);
     fn_80103B98(a, a);
-    t = lbl_80200EE8;
-    if (t - __fabs(a[1]) < lbl_80200EF0) {
+    if (lbl_80200EE8 - __fabs(a[1]) < lbl_80200EF0) {
         d = a[1] * a[1] + a[2] * a[2];
         if (d > lbl_80200EB8) {
             volatile f32 s;
@@ -30399,3 +30400,20 @@ void *__va_arg(__va_list_struct *ap, unsigned char type) {
 }
 typedef struct Ent { s32 a; s32 b; s32 c; s32 d; u8 e; u8 pad; u16 f; s32 g; } Ent;
 extern void fn_800B1104(void);
+extern f32 lbl_80200EB8;
+extern f64 lbl_80200EE8;
+extern f64 lbl_80200EF0;
+extern f64 lbl_80200EF8;
+extern f64 lbl_80200F00;
+static inline f32 fsqrt_80091F30(f32 d) {
+    if (d > lbl_80200EB8) {
+        volatile f32 s;
+        f64 r = __frsqrte(d);
+        r = lbl_80200EF8 * r * -(((f64) d * (r * r)) - lbl_80200F00);
+        r = lbl_80200EF8 * r * -(((f64) d * (r * r)) - lbl_80200F00);
+        r = lbl_80200EF8 * r * -(((f64) d * (r * r)) - lbl_80200F00);
+        s = (f32) ((f64) d * r);
+        d = s;
+    }
+    return d;
+}
