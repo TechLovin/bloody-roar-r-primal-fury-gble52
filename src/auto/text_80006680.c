@@ -30194,12 +30194,9 @@ static inline u8 *fn_80046868_get2(void) {
     return h;
 }
 
-static inline u8 *fn_80046868_get3(void) {
-    return fn_80046868_get2();
-}
 
 s32 fn_80046868() {
-    return *(s32 *)(fn_80046868_get2() + 0x28);
+    return *(s32 *)(fn_80046868_get3() + 0x28);
 }
 #pragma dont_inline reset
 
@@ -53881,22 +53878,18 @@ void fn_800A6B0C(u32 arg0) {
     extern u8 lbl_801A8D78[];
     extern u8 *lbl_801FF710;
     u8 *q;
-    u32 *flag = (u32 *)(lbl_801A8D78 + 0x3C);
-    if (*flag == 0 && lbl_801FF710 != NULL) {
+    if (*(u32 *)(lbl_801A8D78 + 0x3C) == 0 && lbl_801FF710 != NULL) {
         q = *(u8 **)(lbl_801FF710 + 0x2C);
         if (q != NULL) {
             *(u8 **)(lbl_801FF710 + 0x2C) = q + 1;
             *q = 0x81;
             q = *(u8 **)(lbl_801FF710 + 0x2C);
             q[3] = arg0;
-            arg0 >>= 8;
-            q[2] = arg0;
-            arg0 >>= 8;
-            q[1] = arg0;
-            arg0 >>= 8;
-            q[0] = arg0;
+            q[2] = arg0 >> 8;
+            q[1] = arg0 >> 16;
+            q[0] = arg0 >> 24;
             *(u8 **)(lbl_801FF710 + 0x2C) = q + 4;
-            if (*flag == 0 && lbl_801FF710 != NULL) {
+            if (*(u32 *)(lbl_801A8D78 + 0x3C) == 0 && lbl_801FF710 != NULL) {
                 q = *(u8 **)(lbl_801FF710 + 0x2C);
                 if (q != NULL) {
                     *q = 0;
@@ -54086,14 +54079,18 @@ void fn_800A73DC(u32 arg0) {
     extern u8 lbl_801A8D78[];
     extern SndBuf711 *lbl_801FF710;
     u8 *q;
+    u8 b0, b1, b2;
     if (*(u32 *)(lbl_801A8D78 + 0x3C) == 0 && lbl_801FF710 != NULL) {
         if (lbl_801FF710->cur != NULL) {
             *lbl_801FF710->cur++ = 0x87;
             q = lbl_801FF710->cur;
+            b2 = arg0 >> 16;
             q[3] = arg0;
-            q[2] = arg0 >> 16;
-            q[1] = arg0 >> 8;
-            q[0] = arg0 >> 24;
+            q[2] = b2;
+            b1 = arg0 >> 8;
+            q[1] = b1;
+            b0 = arg0 >> 24;
+            q[0] = b0;
             lbl_801FF710->cur = q + 4;
             if (*(u32 *)(lbl_801A8D78 + 0x3C) == 0 && lbl_801FF710 != NULL) {
                 q = lbl_801FF710->cur;
@@ -54295,12 +54292,7 @@ void fn_800A79E8(u32 arg0) {
     if (*(u32 *)(lbl_801A8D78 + 0x3C) == 0 && lbl_801FF710 != NULL) {
         if (lbl_801FF710->cur != NULL) {
             *lbl_801FF710->cur++ = 0x8F;
-            q = lbl_801FF710->cur;
-            *(q + 3) = arg0;
-            *(q + 2) = arg0 >> 8;
-            *(q + 1) = arg0 >> 16;
-            *q = arg0 >> 24;
-            lbl_801FF710->cur += 4;
+            SndBuf711_put32(&lbl_801FF710, arg0);
             if (*(u32 *)(lbl_801A8D78 + 0x3C) == 0 && lbl_801FF710 != NULL) {
                 q = lbl_801FF710->cur;
                 if (q != NULL) {
@@ -61605,8 +61597,8 @@ void fn_800BEDA4(void *pp, u32 bb, u32 flags, u8 *dst) {
 }
 
 s32 fn_800BF068(s32 arg0, void *arg1, u32 arg2, s32 arg3, s32 arg4) {
-    s32 var_r8;
     extern void fn_800BEDA4(void *);
+    s32 var_r8;
 
     if (arg2 == 0U) {
         return 1;
@@ -74367,16 +74359,14 @@ s32 fn_800E9E00(FnObj800E9E00* obj, u32 arg1) {
 }
 
 void fn_800E9F80(RingBuf *arg0, RingOut *arg1) {
-    RingEnt *temp_r5;
     u32 var_r7;
     u32 temp_r6;
     u32 temp_r8;
     s32 temp_r0;
     u16 idx;
 
-    temp_r5 = &arg0->ents[arg0->unk160];
-    arg1->unk4 = temp_r5->unkC;
-    var_r7 = temp_r5->unk4;
+    arg1->unk4 = arg0->ents[arg0->unk160].unkC;
+    var_r7 = arg0->ents[arg0->unk160].unk4;
     temp_r6 = arg0->unk10C;
     temp_r8 = temp_r6 + 0x3C0;
     if (var_r7 == arg0->unk104) {
