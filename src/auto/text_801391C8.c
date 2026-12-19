@@ -1,5 +1,25 @@
 /* Functions from 0x801391C8 to 0x8017882C, found by decomp-toolkit. */
 #include "common.h"
+typedef struct PadEnt150 {
+    u16 bits;
+    u8 pad2[8];
+    s8 axis;
+    u8 pad[1];
+} PadEnt150;
+typedef struct PadSet150 {
+    PadEnt150 e[4];
+    s32 extra;
+} PadSet150;
+typedef struct PadHist150 {
+    u8 count;
+    u8 head;
+    u8 tail;
+    u8 filled;
+    u8 mode;
+    u8 pad5[0x25];
+    u8 flag;
+    u8 flag2;
+} PadHist150;
 typedef struct { u8 pad[0x24]; u32 a; u32 b; } P80143A90;
 static inline f32 sqrt_80143A90(f32 d) {
     volatile f32 y;
@@ -13221,13 +13241,13 @@ s32 fn_8015DDEC(void *arg0, void *arg1, void *arg2) {
     u8 sp59C[0x2C];
     void *sp51C[32];
     u8 sp1C[0x500];
-    s32 sp18 = 1;
-    s32 sp14 = 1;
     s32 n, i, k;
     void *node;
     void **flags = arg2;
     void **list = arg1;
     u8 *p = arg0;
+    s32 sp14 = 1;
+    s32 sp18 = 1;
     if (list == NULL) fn_801615F4(&lbl_801FF370, 0x650, &lbl_801FF38C);
     if (flags == NULL) fn_801615F4(&lbl_801FF370, 0x651, lbl_801A77C8);
     memset(sp59C, 0, 0x2C);
