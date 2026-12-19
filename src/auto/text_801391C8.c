@@ -1267,7 +1267,7 @@ typedef struct N8014A620 {
     u32 f7C;
     s32 f80;
 } N8014A620;
-void fn_8015DDEC(void *, void *, void *);
+s32 fn_8015DDEC(void *, void *, void *);
 void fn_8015E090(void *);
 void fn_8015B710(void *, int, int);
 typedef struct Node8014595C {
@@ -8087,6 +8087,52 @@ void fn_8014DEA0(void *arg0, f32 *arg1, f32 *arg2) {
     arg2[3] = sp48[0];
     arg2[7] = sp48[1];
     arg2[11] = sp48[2];
+}
+
+void fn_8014E380(void *arg0, f32 *arg1, f32 *arg2) {
+    extern f32 lbl_801A69E0[];
+    extern f32 fn_80103BF4(void *);
+    extern void fn_80103C50(void *, void *, void *);
+    f32 *g = lbl_801A69E0;
+    f32 sp3C[3];
+    f32 sp30[3];
+    f32 sp24[3];
+    f32 *p;
+    f32 a, b, c, d;
+    a = sqrt_inl(arg1[8] * arg1[8] + (arg1[4] * arg1[4] + arg1[0] * arg1[0]));
+    b = sqrt_inl(arg1[10] * arg1[10] + (arg1[6] * arg1[6] + arg1[2] * arg1[2]));
+    sp30[0] = arg1[1];
+    sp30[1] = arg1[5];
+    sp30[2] = arg1[9];
+    c = fn_80103BF4(sp30);
+    sp24[0] = arg1[3];
+    sp24[1] = arg1[7];
+    sp24[2] = arg1[11];
+    if (*(u32 *)((u8 *)arg0 + 0x14) & 0x2000) {
+        fn_80103C50(sp24, sp30, sp3C);
+        fn_80103C50(sp3C, sp24, sp30);
+        p = sp24;
+        b = b / -fn_80103BF4(p);
+    } else {
+        fn_80103C50(sp30, g + 6, sp3C);
+        fn_80103C50(g + 6, sp3C, sp30);
+        p = g + 6;
+        b = b / fn_80103BF4(p);
+    }
+    a = a / fn_80103BF4(sp3C);
+    d = c / fn_80103BF4(sp30);
+    arg2[0] = a * sp3C[0];
+    arg2[4] = a * sp3C[1];
+    arg2[8] = a * sp3C[2];
+    arg2[1] = d * sp30[0];
+    arg2[5] = d * sp30[1];
+    arg2[9] = d * sp30[2];
+    arg2[2] = b * p[0];
+    arg2[6] = b * p[1];
+    arg2[10] = b * p[2];
+    arg2[3] = sp24[0];
+    arg2[7] = sp24[1];
+    arg2[11] = sp24[2];
 }
 
 void fn_8014E624(u8 *arg0, f32 *arg1, f32 *arg2) {
