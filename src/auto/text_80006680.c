@@ -9468,6 +9468,7 @@ void fn_80026370(void) {
     }
 }
 
+#pragma dont_inline on
 void fn_800263C0(void) {
     extern St80026 lbl_801AB6B0;
     St80026 *s = &lbl_801AB6B0;
@@ -9486,6 +9487,7 @@ void fn_800263C0(void) {
         }
     }
 }
+#pragma dont_inline reset
 
 void fn_80026454(void) {
     extern St80026 lbl_801AB6B0;
