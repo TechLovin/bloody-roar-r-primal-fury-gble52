@@ -8964,9 +8964,9 @@ void fn_80103734(f32 *m, f32 fov, f32 aspect, f32 a, f32 b, f32 c, f32 d) {
 
 void fn_80103800(f32 m[4][4], f32 t, f32 b, f32 l, f32 r, f32 sS, f32 sT, f32 tS, f32 tT) {
     f32 one = 1.0f;
+    f32 p, q;
     f32 tmp = one / (r - l);
     f32 tmp2 = one / (t - b);
-    f32 p, q;
     m[0][0] = 0.5f * tmp * sS;
     m[0][1] = 0.0f;
     m[0][2] = 0.0f;
@@ -12381,9 +12381,11 @@ s32 fn_80109F08(s32 arg0) {
 #pragma scheduling off
 void fn_80109F4C(u32 arg0, u32 arg1) {
     s32 en = OSDisableInterrupts();
-    DSPREG(0x30) = (DSPREG(0x30) & 0xFC00) | (arg0 >> 16);
-    DSPREG(0x32) = (DSPREG(0x32) & 0xFFE0) | (arg0 & 0xFFFF);
-    DSPREG(0x36) = (DSPREG(0x36) & 0x8000) | ((arg1 >> 5) & 0xFFFF);
+    #define R(o) (*(volatile u16*)(0xCC005000 + (o)))
+    R(0x30) = (R(0x30) & 0xFC00) | (arg0 >> 16);
+    R(0x32) = (R(0x32) & 0xFFE0) | (arg0 & 0xFFFF);
+    R(0x36) = (R(0x36) & 0x8000) | ((arg1 >> 5) & 0xFFFF);
+    #undef R
     OSRestoreInterrupts(en);
 }
 #pragma scheduling reset
@@ -19283,7 +19285,7 @@ void fn_801192CC(s32 arg0) {
 
 void fn_801192E8(s32 arg0, s32 arg1, s32 arg2, s32 arg3) {
     u16 *p = (u16 *)((u8 *)__peReg + 2);
-    s32 v = *p;
+    u32 v = *p;
     u32 a = (arg0 == 1 || arg0 == 3);
     v = (v & ~1) | a;
     v = (v & ~0x800) | ((__cntlzw(3 - arg0) << 6) & 0xFFFFF800);
@@ -19291,7 +19293,8 @@ void fn_801192E8(s32 arg0, s32 arg1, s32 arg2, s32 arg3) {
     v = (v & ~0xF000) | (arg3 << 12);
     v = (v & ~0x700) | (arg1 << 8);
     v = (v & ~0xE0) | (arg2 << 5);
-    *p = (v & 0xFFFFFF) | 0x41000000;
+    v = (v & ~0xFF000000) | (0x41 << 24);
+    *p = v;
 }
 
 void fn_80119370(s32 arg0) {
@@ -20850,19 +20853,20 @@ void fn_8011CB10(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4) {
 
 void fn_8011CB60(s32 arg0, s32 arg1, u32 arg2) {
     u32 v;
-    u8 *g = gx;
     u32 r7 = (arg2 & 0xFFFFFF) | 0xF4000000;
+    u8 *g;
     switch (arg1) {
     case 17: v = 0; break;
     case 19: v = 1; break;
     case 22: v = 2; break;
     default: v = 2; break;
     }
-    *(u8 *)0xCC008000 = 0x61;
-    *(u32 *)0xCC008000 = r7;
+    g = gx;
+    WG8(0x61);
+    WG32(r7);
     v = (v & 0xFFFFFFF3) | (arg0 << 2);
-    *(u8 *)0xCC008000 = 0x61;
-    *(u32 *)0xCC008000 = (v & 0xFFFFFF) | 0xF5000000;
+    WG8(0x61);
+    WG32((v & 0xFFFFFF) | 0xF5000000);
     *(u16 *)(g + 2) = 0;
 }
 
