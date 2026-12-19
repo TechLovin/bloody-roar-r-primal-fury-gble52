@@ -1065,7 +1065,18 @@ typedef struct N8013EE44 {
     char pad1[0x4C];
     u32 unk58;
 } N8013EE44;
-void fn_8013B9C0(void *);
+typedef struct N8013B9C0 {
+    char pad0[8];
+    struct N8013B9C0 *next;
+    u32 fC;
+    u32 f10;
+    u32 f14;
+    char pad18[0x34];
+    u32 f4C;
+    char pad50[0x54];
+    s32 fA4;
+} N8013B9C0;
+s32 fn_8013B9C0(void *);
 void fn_8015DDEC(void *, void *, void *);
 void fn_8015E090(void *);
 void fn_8015B710(void *, int, int);
@@ -14429,6 +14440,58 @@ void fn_8016A2A4(void) {
     }
     while ((u32)lbl_80200074 != 0) {
         lbl_80200074 = fn_80157B10((s32 *)lbl_80200074);
+    }
+}
+
+void fn_8016A2FC(A2FC_O *o) {
+    A2FC_B *b;
+    A2FC_V v;
+    f32 a0, a1, a2, b0, b1, b2;
+    f32 x, y, z;
+    s32 r;
+    if (!(o->f16 & 0x200)) return;
+    b = o->f10;
+    if (b == 0) return;
+    if (b != 0) {
+        if (b == 0) {
+            fn_801615F4(&lbl_801FF42C, 0x232, &lbl_801FF434);
+        }
+        r = 0;
+        if (!(b->flags & 0x800000) && (b->flags & 0x40)) {
+            r = 1;
+        }
+        if (r) {
+            fn_8014D598(b);
+        }
+    }
+    if ((o->f16 & 0x100) && o->f54 != 0) {
+        if (o->f54->owner == o) {
+            o->f54->f8 = b->f50;
+            o->f54->fC = b->f60;
+            o->f54->f10 = b->f70;
+        }
+    } else {
+        o->f24 = b->f50;
+        o->f28 = b->f60;
+        o->f2C = b->f70;
+    }
+    v.x = b->f44; v.y = b->f54; v.z = b->f64;
+    fn_80103B98(&v, &v);
+    a0 = v.x; a1 = v.y; a2 = v.z;
+    v.x = b->f48; v.y = b->f58; v.z = b->f68;
+    fn_80103B98(&v, &v);
+    b0 = v.x; b1 = v.y; b2 = v.z;
+    v.x = b->f4C; v.y = b->f5C; v.z = b->f6C;
+    fn_80103B98(&v, &v);
+    x = o->f30; y = o->f34; z = o->f38;
+    o->f30 = a0 * x + b0 * y + v.x * z;
+    o->f34 = a1 * x + b1 * y + v.y * z;
+    o->f38 = a2 * x + b2 * y + v.z * z;
+    if ((o->f16 & 0xF) == 1) {
+        x = o->f60; y = o->f64; z = o->f68;
+        o->f60 = b->f44 * x + b->f48 * y + b->f4C * z;
+        o->f64 = b->f54 * x + b->f58 * y + b->f5C * z;
+        o->f68 = b->f64 * x + b->f68 * y + b->f6C * z;
     }
 }
 
