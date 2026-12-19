@@ -251,6 +251,13 @@ typedef struct GXFifoObjTmp {
     u32 unk_0xC[4];
     s32 dist;
 } GXFifoObjTmp;
+void GXInitFifoBase(GXFifoObjTmp *fifo, void *base, u32 size);
+void GXSetGPFifo(GXFifoObjTmp *fifo);
+void __GXFifoInit(void);
+void __GXPEInit(void);
+void GXInitTlutRegion(s32 *arg0, s32 arg1, s32 arg2);
+void GXInitTexCacheRegion(GXTexRegion_* region, u8 is32bit, u32 tmemEven, s32 sizeEven, u32 tmemOdd, s32 sizeOdd);
+void __GXSetTmemConfig(s32 arg0);
 
 typedef struct FreeCell {
     struct FreeCell *prev;
