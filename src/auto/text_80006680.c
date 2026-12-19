@@ -21238,8 +21238,8 @@ s32 fn_80038D50(u8 *arg0, u16 arg1) {
         break;
     case 5:
         if (fn_8000A720((s16 *)(arg0 + 0x30), 0, 0xFF, 1)) {
-            f64 t = *(s16 *)(arg0 + 0x30);
-            *(f32 *)(lbl_801A8C14 + 0xC) = lbl_80200654 * (f32)t;
+            f32 t = *(s16 *)(arg0 + 0x30);
+            *(f32 *)(lbl_801A8C14 + 0xC) = lbl_80200654 * t;
             fn_80009974(lbl_801A8C14);
         }
         break;
