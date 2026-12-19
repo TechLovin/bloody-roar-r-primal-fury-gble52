@@ -22,6 +22,7 @@ typedef struct F980Obj {
     s32 f14;
 } F980Obj;
 extern void fn_8013F9F8(void *, void *, s32, s32, s32, s32);
+extern u8 lbl_801A665C[];
 
 typedef struct N8013EFDC { u8 pad0[8]; struct N8013EFDC *next; u8 pad0C[0x58 - 0xC]; u32 f58; } N8013EFDC;
 typedef struct { s32 x0; s32 x4; s32 x8; f32 xC; f32 x10; } B8013EFDC;
@@ -5456,6 +5457,44 @@ u8 fn_801507F8(void) {
     v = lbl_801FB098[3];
     OSRestoreInterrupts(en);
     return v;
+}
+
+void fn_80150ADC(s32 arg0) {
+    s32 en;
+    u8 *p = lbl_801FB098;
+    u8 *a;
+    u8 *b;
+    en = OSDisableInterrupts();
+    switch (arg0) {
+    case 0:
+        while (p[3] > 1) {
+            u8 old = p[1];
+            p[1] = (old + 1) % p[0];
+            a = *(u8 **)(p + 8) + old * 0x34;
+            b = *(u8 **)(p + 8) + p[1] * 0x34;
+            *(u16 *)(b + 0x0) = *(u16 *)(a + 0x0) | *(u16 *)(b + 0x0);
+            *(u16 *)(b + 0xC) = *(u16 *)(a + 0xC) | *(u16 *)(b + 0xC);
+            *(u16 *)(b + 0x18) = *(u16 *)(a + 0x18) | *(u16 *)(b + 0x18);
+            *(u16 *)(b + 0x24) = *(u16 *)(a + 0x24) | *(u16 *)(b + 0x24);
+            p[3] = p[3] - 1;
+        }
+        break;
+    case 1:
+        p[1] = p[2];
+        p[3] = 0;
+        break;
+    case 2:
+        if (p[3] > 1) {
+            if (p[2] != 0) {
+                p[1] = p[2] - 1;
+            } else {
+                p[1] = p[0] - 1;
+            }
+            p[3] = 1;
+        }
+        break;
+    }
+    OSRestoreInterrupts(en);
 }
 
 void fn_80150C20(u8 *arg0, u8 arg1, u8 arg2, u8 arg3) {
