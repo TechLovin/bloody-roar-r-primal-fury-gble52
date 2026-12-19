@@ -22,6 +22,7 @@ typedef struct E1E90 {
     s32 w140;
     u8 pad5[0x408 - 0x144];
 } E1E90;
+#pragma pack(pop)
 typedef struct T1E90 { u8 pad[0x210]; u8 cnt; } T1E90;
 extern T1E90 lbl_801E19D8;
 extern E1E90 *lbl_801FFCE8;
