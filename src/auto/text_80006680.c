@@ -17018,8 +17018,13 @@ static inline void hudUpdate(HudSelf *self, HudSrc *A, HudSrc *B, HudCtr *p, u32
     }
     if (A->unk124 & 0x20000000) {
         if (hp > 1) {
-            s32 v = (hp > 99) ? 99 : hp;
+            s32 v;
             s32 t;
+            if (hp > 99) {
+                v = 99;
+            } else {
+                v = hp;
+            }
             if (p->unk28 != hp) {
                 HudIcon *i = p->b;
                 i->unkE9 = v % 10;
@@ -24332,16 +24337,16 @@ void fn_80040014(void *arg, s32 arg1) {
     s32 i;
     if (*(s32 *)(g + 0x10) != 4 && *(s32 *)(g + 0x10) != 7 && *(s32 *)(g + 0x68C) != 0) {
         u32 *f = &((u32 *)lbl_801AA12C)[10];
-        if ((*f & 1) && (((E64 *)lbl_801A8C74)[*(s16 *)(a + 4)].f24 & 0x40)) {
+        if ((*f & 1) && (*(u32 *)(lbl_801A8C74 + 0x24 + (*(s16 *)(a + 4) << 6)) & 0x40)) {
             *(u32 *)(a + 0x1C) &= 0xF;
             *(u32 *)(a + 0x1C) |= 0x10;
         }
-        if ((*f & 2) && (((E64 *)lbl_801A8C74)[*(s16 *)(a + 4)].f24 & 0x20)) {
+        if ((*f & 2) && (*(u32 *)(lbl_801A8C74 + 0x24 + (*(s16 *)(a + 4) << 6)) & 0x20)) {
             *(u32 *)(a + 0x1C) &= 0xF;
             *(u32 *)(a + 0x1C) |= 0x20;
         }
         if (*f & 4) {
-            u32 v = ((E64 *)lbl_801A8C74)[*(s16 *)(a + 4)].f24;
+            u32 v = *(u32 *)(lbl_801A8C74 + 0x24 + (*(s16 *)(a + 4) << 6));
             if ((v & 0x40) && (v & 0x20)) {
                 *(u32 *)(a + 0x1C) &= 0xF;
                 *(u32 *)(a + 0x1C) |= 0x40;
@@ -52748,14 +52753,12 @@ MenuNode *fn_800BCFA0(char *arg0, char *arg1, s32 arg2) {
     fn_800EF078(sp18, &lbl_801FED74);
     if (fn_80105584(sp18, spA4) == 1) {
         *(s32 *)lbl_801FF78C = -1;
-        off = n * 0x2c;
+        *(s32 *)((char *)lbl_801FF78C + 4) = 1;
         n = 1;
-        *(s32 *)((char *)lbl_801FF78C + 4) = n;
-        fn_800EF0E8((char *)lbl_801FF78C + off + 8, &lbl_801FED74);
+        fn_800EF0E8((char *)lbl_801FF78C + 0 * 0x2c + 8, &lbl_801FED74);
         *(s32 *)((char *)lbl_801FF78C + 0x2c) = -2;
-        off = n * 0x2c;
         *(s32 *)((char *)lbl_801FF78C + 0x30) = n;
-        fn_800EF0E8((char *)lbl_801FF78C + off + 8, &lbl_801FED78);
+        fn_800EF0E8((char *)lbl_801FF78C + n * 0x2c + 8, &lbl_801FED78);
         n = 2;
         off = n * 0x2c;
         while (fn_80105644(spA4, &d) == 1) {
