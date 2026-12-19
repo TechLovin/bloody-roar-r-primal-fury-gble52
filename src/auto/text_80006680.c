@@ -9,9 +9,11 @@ typedef struct { f32 x, y, z; } V3F;
     *(s32 *)((o) + 0x64) = (s32)(e); \
     *(s32 *)((o) + 0x4C) = ((k) - (s32)(e)) << 16; \
 } while (0)
-static inline int fn_80042280_chk(u8 *s, u8 *o) {
+static inline int fn_80042280_chk3(u8 *s, u8 *t, u8 *o);
+static inline int fn_80042280_chk(u8 *s, u8 *o) { return fn_80042280_chk3(s, o, o); }
+static inline int fn_80042280_chk3(u8 *s, u8 *t, u8 *o) {
     int r = 0;
-    if ((*(u32 *)(o + 0x124) & 0x80000) || *(f32 *)(s + 0x154) != *(f32 *)(o + 0x154)) {
+    if ((*(u32 *)(o + 0x124) & 0x80000) || *(f32 *)(s + 0x154) != *(f32 *)(t + 0x154)) {
         r = 1;
     } else if (*(u32 *)(o + 0x818) & 0x200) {
         r = 1;
@@ -33256,8 +33258,7 @@ u32 *fn_800702D0(void *a0, u8 *a1, u32 *p) {
     f32 *a;
     f32 *b;
     char buf[0x100];
-    s32 pad[3];
-    s32 *c;
+    s32 *c[4];
     switch ((*p >> 16) & 0xFF) {
     case 0:
         p = fn_8006CC18(a0, a1, &a, p);
@@ -33358,8 +33359,8 @@ u32 *fn_800702D0(void *a0, u8 *a1, u32 *p) {
     }
     case 14: {
         f32 *q = *(f32 **)(a1 + 0x5c);
-        p = fn_8006CDC0(a0, a1, &c, &b, p);
-        *c = fn_80006854(*q, *b);
+        p = fn_8006CDC0(a0, a1, c, &b, p);
+        *c[0] = fn_80006854(*q, *b);
         *(u8 **)(a1 + 0x5c) += 4;
         break;
     }
