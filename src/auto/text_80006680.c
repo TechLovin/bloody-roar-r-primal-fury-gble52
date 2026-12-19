@@ -14,6 +14,14 @@ typedef struct {
 } Obj800EA;
 
 void fn_8008E238(s32 arg0);
+typedef struct FnObj800E9E00 {
+    u8 pad0[0x1C]; u32 unk1C;
+    u8 pad20[0xF0 - 0x20]; Ent800EA *unkF0;
+    u8 padF4[0x12C - 0xF4]; u32 unk12C;
+    u8 pad130[0x138 - 0x130]; s64 unk138; s64 unk140; s64 unk148;
+    u8 pad150[0x162 - 0x150]; u16 unk162; u16 unk164;
+} FnObj800E9E00;
+extern s32 lbl_801FF8B4;
 typedef struct { u8 pad0[0x48]; void *p48; u8 pad1[0x2C]; void *p78; u8 pad2[0x2C]; void *pA8; u8 pad3[0x2C]; void *pD8; } FnObjA;
 typedef struct { u8 pad0[0x10]; void *p10; void *p14; void *p18; void *p1C; void *p20; void *p24; u8 pad1[0x84]; f32 fAC; } FnObjB;
 
