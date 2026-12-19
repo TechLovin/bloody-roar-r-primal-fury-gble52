@@ -4422,24 +4422,14 @@ extern void DBPrintf(const char *, ...);
 extern char lbl_8019ECF8[];
 #pragma push
 #pragma optimization_level 0
-static inline void L2Disable(void) {
-    __sync();
-    PPCMtl2cr(PPCMfl2cr() & 0x7FFFFFFF);
-    __sync();
-}
 void L2GlobalInvalidate(void) {
-    __sync();
-    PPCMtl2cr(PPCMfl2cr() & 0x7FFFFFFF);
-    __sync();
+    L2Disable();
     PPCMtl2cr(PPCMfl2cr() | 0x200000);
-    while ((PPCMfl2cr() & 1) != 0) {
+    while (PPCMfl2cr() & 0x1) {
     }
-    PPCMtl2cr(PPCMfl2cr() & 0xFFDFFFFF);
-    {
-        char *msg = lbl_8019ECF8;
-        while ((PPCMfl2cr() & 1) != 0) {
-            DBPrintf(msg);
-        }
+    PPCMtl2cr(PPCMfl2cr() & ~0x200000);
+    while (PPCMfl2cr() & 0x1) {
+        DBPrintf(lbl_8019ECF8);
     }
 }
 
@@ -8958,15 +8948,13 @@ u32 fn_80102D84(void) {
     extern void OSRestoreInterrupts();
     u8 *st = lbl_801FFA48;
     u32 v, h, h2, x;
-    volatile u16 *p = (volatile u16 *)0xCC00202C;
     OSDisableInterrupts();
-    h = p[0] & 0x7FF;
-    for (;;) {
+    h = *(volatile u16 *)0xCC00202C & 0x7FF;
+    do {
         h2 = h;
-        x = p[1] & 0x7FF;
-        h = p[0] & 0x7FF;
-        if (h2 == h) break;
-    }
+        x = *(volatile u16 *)0xCC00202E & 0x7FF;
+        h = *(volatile u16 *)0xCC00202C & 0x7FF;
+    } while (h2 != h);
     v = (h - 1) * 2 + (x - 1) / *(u16 *)(lbl_801FFA48 + 0x1A);
     OSRestoreInterrupts();
     if (v >= *(u16 *)(st + 0x18)) v -= *(u16 *)(st + 0x18);
@@ -9621,18 +9609,20 @@ s32 fn_80104868(u32 arg0, s32 arg1, u32 arg2, s32 arg3) {
     extern s32 lbl_801FFA60;
     extern s32 lbl_801FFA68;
     extern u8 lbl_801D0CB0[];
-    extern void fn_800F6D70(s32 *);
+    extern void fn_800F6D70(s32 *, u32);
     extern void fn_801040B8(void);
-    extern void fn_800F6FCC(void *, u32, u32, s32, void *);
-    volatile u32 *p = (u32 *)0xCC006000;
+    extern void fn_800F6FCC(void *, s32, s32, void *);
+    u32 *p = (u32 *)0xCC006000;
+    s32 t;
     lbl_801FFA68 = arg3;
     lbl_801FFA60 = 0;
     p[2] = arg0 | 0xE1000000;
     p[3] = arg2 >> 2;
     p[4] = arg1;
     p[7] = 1;
-    fn_800F6D70((s32 *)lbl_801D0CB0);
-    fn_800F6FCC(lbl_801D0CB0, 0x80000000, 0, (*(u32 *)0x800000F8 >> 2) * 10, fn_801040B8);
+    t = (*(u32 *)0x800000F8 >> 2) * 10;
+    fn_800F6D70((s32 *)lbl_801D0CB0, 0x80000000);
+    fn_800F6FCC(lbl_801D0CB0, 0, t, fn_801040B8);
     return 1;
 }
 
