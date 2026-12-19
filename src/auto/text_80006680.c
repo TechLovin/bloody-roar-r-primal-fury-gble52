@@ -35085,11 +35085,14 @@ u32 *fn_80079284(void *a0, u8 *a1, u32 *p) {
         p = fn_8006CDC0(a0, a1, &a, &b, p);
         fn_800A5F34((u16)a[0], b[0]);
         break;
-    case 2:
+    case 2: {
+        s32 *t;
         p = fn_8006CDC0(a0, a1, &a, &b, p);
-        fn_800A5F90((u8)a[0], (u8)b[0], (u8)(*(s32 **)(a1 + 0x5C))[0]);
+        t = *(s32 **)(a1 + 0x5C);
+        fn_800A5F90((u8)a[0], (u8)b[0], (u8)t[0]);
         *(s32 **)(a1 + 0x5C) += 1;
         break;
+    }
     case 3:
         p = fn_8006CC18(a0, a1, &a, p);
         fn_800A5FF8((u8)a[0]);
@@ -35122,11 +35125,14 @@ u32 *fn_80079284(void *a0, u8 *a1, u32 *p) {
         p = fn_8006CC18(a0, a1, &a, p);
         fn_800A6050(a[0]);
         break;
-    case 11:
+    case 11: {
+        s32 *t;
         p = fn_8006CDC0(a0, a1, &a, &b, p);
-        fn_800A6064((u8)a[0], (u8)b[0], (u8)(*(s32 **)(a1 + 0x5C))[0]);
+        t = *(s32 **)(a1 + 0x5C);
+        fn_800A6064((u8)a[0], (u8)b[0], (u8)t[0]);
         *(s32 **)(a1 + 0x5C) += 1;
         break;
+    }
     case 12:
         p = fn_8006CC18(a0, a1, &a, p);
         fn_800A608C((u8)a[0]);
@@ -35169,11 +35175,14 @@ u32 *fn_80079284(void *a0, u8 *a1, u32 *p) {
         fn_800A5DA8();
         p += 1;
         break;
-    case 21:
+    case 21: {
+        s32 *t;
         p = fn_8006CDC0(a0, a1, &a, &b, p);
-        fn_800AB298((u8)a[0], (u8)b[0], (u16)(*(s32 **)(a1 + 0x5C))[0], (*(s32 **)(a1 + 0x5C))[1]);
+        t = *(s32 **)(a1 + 0x5C);
+        fn_800AB298((u8)a[0], (u8)b[0], (u16)t[0], t[1]);
         *(s32 **)(a1 + 0x5C) += 2;
         break;
+    }
     case 22:
         fn_800AB388();
         p += 1;
@@ -63452,10 +63461,3 @@ extern s32 fn_80034B90(void *, f32 *);
 #define F32_(p, o) (*(f32 *)((u8 *)(p) + (o)))
 #define U32_(p, o) (*(u32 *)((u8 *)(p) + (o)))
 #define F5A4(t, o) (*(t *)(a + (o)))
-#define EI(o) (*(s32 *)((char *)e + (o)))
-#define EF(o) (*(f32 *)((char *)e + (o)))
-#define EP(o) (*(void **)((char *)e + (o)))
-#define REMOVE() do { \
-    s32 *prev = (s32 *)EP(8); s32 *next = (s32 *)EP(0xC); \
-    prev[2] = (s32)next; next[1] = (s32)prev; \
-    e[-1] = **lbl_801FF83C; *lbl_801FF83C = e - 1; } while (0)
