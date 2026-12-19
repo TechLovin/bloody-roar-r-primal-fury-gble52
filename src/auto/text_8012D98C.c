@@ -10,29 +10,29 @@ typedef struct E98C {
     char padF8[0x11C - 0xF8];
     u8 unk11C;
     u8 unk11D;
+    char pad11E[0x408 - 0x11E];
 } E98C;
 
-extern char *lbl_801FFCE8;
+extern E98C *lbl_801FFCE8;
 s32 fn_8012D130(s32, s32, s32, s32);
 u32 fn_80136468(s32);
 void fn_801366CC(s32);
-void fn_8012CA0C(char *, s32);
-void fn_8012C46C(char *, s32);
-void fn_8012CFA0(char *, s32, s32);
+void fn_8012CA0C(E98C *, s32);
+void fn_8012C46C(E98C *, s32);
+void fn_8012CFA0(E98C *, s32, s32);
 s32 fn_8012D98C(s32 arg0) {
     s32 i = fn_8012D130(arg0, 0xFF, 0xFFFF, 1);
     if ((u32)(i + 0x10000) != 0xFFFF) {
-        s32 off = i * 0x408;
-        (lbl_801FFCE8 + off)[0x11C] = 1;
-        (lbl_801FFCE8 + off)[0x11D] = 1;
-        fn_8012CA0C(lbl_801FFCE8 + off, 1);
-        *(u32 *)((lbl_801FFCE8 + off) + 0xF4) = i | 0xFFFFFF00;
+        lbl_801FFCE8[i].unk11C = 1;
+        lbl_801FFCE8[i].unk11D = 1;
+        fn_8012CA0C(&lbl_801FFCE8[i], 1);
+        lbl_801FFCE8[i].unkF4 = i | 0xFFFFFF00;
         if (fn_80136468(i) != 0) {
             fn_801366CC(i);
         }
-        fn_8012C46C(lbl_801FFCE8 + off, 2);
-        *(u32 *)((lbl_801FFCE8 + off) + 0x34) = 0;
-        fn_8012CFA0(lbl_801FFCE8 + off, arg0, 0);
+        fn_8012C46C(&lbl_801FFCE8[i], 2);
+        lbl_801FFCE8[i].unk34 = 0;
+        fn_8012CFA0(&lbl_801FFCE8[i], arg0, 0);
     }
     return i;
 }
