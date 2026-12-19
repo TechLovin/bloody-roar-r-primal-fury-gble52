@@ -7,11 +7,14 @@ static inline Chunk *findChunk(s32 *hdr, s32 off, u16 id) {
     Chunk *p;
     if (hdr == NULL) return NULL;
     p = (Chunk *)((char *)hdr + *(s32 *)((char *)hdr + off));
-    for (;;) {
-        if (p->id == id) return p;
+    while (p->id != id) {
         p = (Chunk *)((char *)p + p->size);
-        if ((u32)(p->size + 0x10000) == 0xffff) return NULL;
+        if ((u32)(p->size + 0x10000) == 0xffff) {
+            p = NULL;
+            break;
+        }
     }
+    return p;
 }
 
 extern void fn_8012834C(void *);
