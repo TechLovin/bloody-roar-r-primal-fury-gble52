@@ -6722,14 +6722,11 @@ void fn_801502DC(void) {
     typedef struct { s32 w[22]; } S58;
     u8 *p = lbl_801F9AA0;
     u8 *s = lbl_801A6BE0;
-    s32 r;
+    s32 en, en2, en3, r;
     Ent5C *e;
-    s32 en;
-    s32 en2;
     Ent5C *x;
+    s32 *st;
     if (*(s32 *)(p + 0x15D4) >= 2) {
-        s32 en3;
-        s32 *st;
         en = OSDisableInterrupts();
         e = (Ent5C *)(p + 0x1400);
         if (*(s32 *)(p + 0x145C) == 3) r = 0;
@@ -6741,6 +6738,7 @@ void fn_801502DC(void) {
         }
         en2 = OSDisableInterrupts();
         x = (Ent5C *)(p + r * 0x60);
+        st = &x[0x1400 / 0x60].state;
         st = (s32 *)((u8 *)x + 0x145C);
         x = (Ent5C *)((u8 *)x + 0x1400);
         if (*st != 3) {
@@ -12825,8 +12823,9 @@ void fn_80173A28(u8 *arg0, s32 arg1, u8 *arg2, s32 arg3) {
 }
 
 void fn_80173A64(u8 *dst, s32 dstStride, u8 *src, s32 srcStride) {
+    u8 *a;
     u8 *b = src + srcStride;
-    u8 *a = b;
+    a = b;
     dst[0] = (src[0] + b[0] + 1) >> 1;
     dst[1] = (src[1] + b[1] + 1) >> 1;
     dst[2] = (src[2] + b[2] + 1) >> 1;
