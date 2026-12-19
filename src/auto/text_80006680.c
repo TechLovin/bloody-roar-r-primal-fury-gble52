@@ -12464,6 +12464,7 @@ void fn_8002DE9C(u8 *arg0) {
     s32 y;
     s32 i, j, v;
     fn_8002DE9C_Ent *ents[2];
+    s32 (*t)[5] = (s32 (*)[5])lbl_8017E328;
 
     x = 10;
     for (i = 0; i < 2; i++) {
@@ -12482,7 +12483,7 @@ void fn_8002DE9C(u8 *arg0) {
             fn_800A76F0(x, y);
             fn_800A711C(0xC, 0x10, 0);
             fn_800A73DC(-1);
-            fn_800A6B0C(lbl_8017E328[i * 5 + j]);
+            fn_800A6B0C(t[i][j]);
             y += 0x20;
         }
         x = 0x1D4;
@@ -15064,7 +15065,7 @@ void fn_8003B01C(void *arg0, int arg1) {
     M2C_FIELD(arg0, u16 *, 0x370) = (u16) M2C_FIELD(arg0, u16 *, 0x372);
 }
 
-void fn_8003B210(void *arg0) {
+void fn_8003B210(void *arg0, s32 unused) {
     char *p = arg0;
     fn_80008924(lbl_8017ED18, *(u16 *)(p + 0x36E), *(u16 *)(p + 0x370), *(u16 *)(p + 0x374), *(u16 *)(p + 0x376), *(u16 *)(p + 0x378), *(u16 *)(p + 0x37A));
 }
