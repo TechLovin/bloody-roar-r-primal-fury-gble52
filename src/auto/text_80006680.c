@@ -35757,7 +35757,7 @@ u32 *fn_8006F51C(void *arg0, u8 *arg1, u32 *arg2) {
     return arg2;
 }
 
-u32 *fn_8006FBD8(void *a0, u8 *a1, u32 *p) {
+u32 *fn_8006FBD8(void *a0, u8 *a1, u32 *a2) {
     extern u32 *fn_8006CC18(void *, void *, void *, u32 *);
     extern u32 *fn_8006CDC0(void *, void *, void *, void *, u32 *);
     extern int fn_800ED4AC(char *, char *, ...);
@@ -35769,6 +35769,7 @@ u32 *fn_8006FBD8(void *a0, u8 *a1, u32 *p) {
     long long *a;
     long long *b;
     char buf[0x100];
+    u32 *p = a2;
     switch ((*p >> 16) & 0xFF) {
     case 0: {
         u32 hi, lo;
@@ -48845,24 +48846,18 @@ void fn_800ABDBC(u16 arg0, f32 *p, f32 *q, s32 arg3, u32 arg4, s32 arg5, f32 *ar
     }
 }
 
-void fn_800AC820(void *p0, void *p1, s32 p2, s32 p3, s32 p4, s32 p5, s32 p6, s32 p7, s32 p8) {
-    typedef struct O { u32 pad0; u16 flags; u8 active; u8 unk7; f32 *v8; u32 *vC; f32 *v10; u16 count; u16 unk16; s32 unk18; f32 *v1C; f32 *v20; } O;
+void fn_800AC820(a0, a1, a2, a3, a4, a5, a6, a7, a8)
+    void *a0; void *a1; s32 a2; s32 a3; s32 a4; u16 a5; u32 a6; s32 a7; u16 a8;
+{
+    typedef struct V3 { f32 x, y, z; } V3;
+    typedef struct O { u32 pad0; u16 flags; u8 active; u8 unk7; V3 *v8; u32 *vC; f32 *v10; u16 count; u16 unk16; s32 unk18; f32 *v1C; f32 *v20; } O;
     typedef struct P { u8 pad[0x64]; u32 start; u32 cur; u32 used; } P;
     typedef struct Q { u32 flags; O *head; O *tail; O *shead; O *stail; } Q;
     extern P lbl_801AEEC0;
     extern Q *lbl_801FF70C;
     extern O *fn_800AB49C();
-    f32 *a0 = p0;
-    u32 *a1 = p1;
-    f32 *a2 = (f32 *)p2;
-    f32 *a3 = (f32 *)p3;
-    f32 *a4 = (f32 *)p4;
-    u16 a5 = p5;
-    u32 a6 = p6;
-    s32 a7 = p7;
-    u16 a8 = p8;
     O *o;
-    s32 i;
+    u32 i;
     o = fn_800AB49C(5);
     if (o != NULL) {
         if (a8 & 0x200) {
@@ -48874,13 +48869,15 @@ void fn_800AC820(void *p0, void *p1, s32 p2, s32 p3, s32 p4, s32 p5, s32 p6, s32
                 lbl_801AEEC0.cur = end;
                 lbl_801AEEC0.used = lbl_801AEEC0.cur - lbl_801AEEC0.start;
             }
-            o->v8 = (f32 *)cur;
+            o->v8 = (V3 *)cur;
             if (o->v8 == NULL) {
                 o->active = 0;
                 return;
             }
-            for (i = 0; i < a5 * 3; i++) {
-                o->v8[i] = a0[i];
+            for (i = 0; i < a5; i++) {
+                o->v8[i].x = ((V3 *)a0)[i].x;
+                o->v8[i].y = ((V3 *)a0)[i].y;
+                o->v8[i].z = ((V3 *)a0)[i].z;
             }
             if (!(a8 & 0x100)) {
                 cur = lbl_801AEEC0.cur;
@@ -48897,12 +48894,12 @@ void fn_800AC820(void *p0, void *p1, s32 p2, s32 p3, s32 p4, s32 p5, s32 p6, s32
                     return;
                 }
                 for (i = 0; i < a5; i++) {
-                    o->vC[i] = a1[i];
+                    o->vC[i] = ((u32 *)a1)[i];
                 }
             } else {
                 o->vC = a1;
             }
-            if (a2 != NULL) {
+            if (a2 != 0) {
                 u32 c = lbl_801AEEC0.cur;
                 u32 e = c + 0x20;
                 if (e - lbl_801AEEC0.start > 0x40000) {
@@ -48916,18 +48913,18 @@ void fn_800AC820(void *p0, void *p1, s32 p2, s32 p3, s32 p4, s32 p5, s32 p6, s32
                     o->active = 0;
                     return;
                 }
-                o->v10[0] = a2[0];
-                o->v10[1] = a2[1];
-                o->v10[2] = a2[2];
-                o->v10[3] = a2[3];
-                o->v10[4] = a2[4];
-                o->v10[5] = a2[5];
-                o->v10[6] = a2[6];
-                o->v10[7] = a2[7];
+                o->v10[0] = ((f32 *)a2)[0];
+                o->v10[1] = ((f32 *)a2)[1];
+                o->v10[2] = ((f32 *)a2)[2];
+                o->v10[3] = ((f32 *)a2)[3];
+                o->v10[4] = ((f32 *)a2)[4];
+                o->v10[5] = ((f32 *)a2)[5];
+                o->v10[6] = ((f32 *)a2)[6];
+                o->v10[7] = ((f32 *)a2)[7];
             } else {
                 o->v10 = NULL;
             }
-            if (a3 != NULL) {
+            if (a3 != 0) {
                 u32 c = lbl_801AEEC0.cur;
                 u32 e = c + 0x10;
                 if (e - lbl_801AEEC0.start > 0x40000) {
@@ -48941,14 +48938,14 @@ void fn_800AC820(void *p0, void *p1, s32 p2, s32 p3, s32 p4, s32 p5, s32 p6, s32
                     o->active = 0;
                     return;
                 }
-                o->v1C[0] = a3[0];
-                o->v1C[1] = a3[1];
-                o->v1C[2] = a3[2];
-                o->v1C[3] = a3[3];
+                o->v1C[0] = ((f32 *)a3)[0];
+                o->v1C[1] = ((f32 *)a3)[1];
+                o->v1C[2] = ((f32 *)a3)[2];
+                o->v1C[3] = ((f32 *)a3)[3];
             } else {
                 o->v1C = NULL;
             }
-            if (a4 != NULL) {
+            if (a4 != 0) {
                 u32 c = lbl_801AEEC0.cur;
                 u32 e = c + 0xC;
                 if (e - lbl_801AEEC0.start > 0x40000) {
@@ -48962,18 +48959,18 @@ void fn_800AC820(void *p0, void *p1, s32 p2, s32 p3, s32 p4, s32 p5, s32 p6, s32
                     o->active = 0;
                     return;
                 }
-                o->v20[0] = a4[0];
-                o->v20[1] = a4[1];
-                o->v20[2] = a4[2];
+                o->v20[0] = ((f32 *)a4)[0];
+                o->v20[1] = ((f32 *)a4)[1];
+                o->v20[2] = ((f32 *)a4)[2];
             } else {
                 o->v20 = NULL;
             }
         } else {
             o->v8 = a0;
             o->vC = a1;
-            o->v10 = a2;
-            o->v1C = a3;
-            o->v20 = a4;
+            o->v10 = (f32 *)a2;
+            o->v1C = (f32 *)a3;
+            o->v20 = (f32 *)a4;
         }
         o->count = a5;
         o->unk16 = a6;
@@ -49926,7 +49923,7 @@ void fn_800AF6D4(s32 unused, void *arg1, void *arg2, f32 a, f32 b) {
 extern void fn_800B083C(f32 *);
 extern void fn_80103888(void *, f32 *, f32 *);
 extern void fn_800AB744(u32 *);
-extern void fn_800AC108(f32 *, u32 *, f32 *, f32 *, f32 *, u16, u32, s32, u16);
+extern void fn_800AC108(void *, void *, void *, void *, void *, u16, u32, s32, u16);
 extern void fn_800AB8D0(void *, void *, s32, s32, s32);
 extern void *fn_800AB49C(s32);
 void fn_800AF7A8(s32 unused, void *arg1, void *arg2, f32 a, f32 b) {
