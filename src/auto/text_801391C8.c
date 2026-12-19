@@ -5827,7 +5827,8 @@ void fn_80144888(void *arg0_, f32 ang) {
     f32 v[3];
     f32 b[3];
     f32 a[3];
-    f32 pad0[9];
+    f32 pad0[2];
+    f32 pad1[7];
     f32 sp34[3];
     f32 sp28[3];
     f32 sp1C[3];
@@ -16200,21 +16201,23 @@ f32 fn_80163C24(s8 c, s32 *p, f32 a, f32 b);
 #define HEXV(dst, ch)                          \
     {                                          \
         s32 c_ = (ch);                         \
-        dst = 0;                               \
         if (c_ < 0x47) {                       \
             if (c_ < 10) {                     \
                 if (c_ >= 0) dst = c_ - '0';   \
+                else dst = 0;                  \
             } else if (c_ >= 'A') {            \
                 dst = c_ - 'A' + 10;           \
-            }                                  \
+            } else dst = 0;                    \
         } else if (c_ < 'g') {                 \
             if (c_ >= 'a') dst = c_ - 'a' + 10; \
-        }                                      \
+            else dst = 0;                      \
+        } else dst = 0;                        \
     }
 
 s32 fn_80164088(s8 *str, u8 *col, f32 x, f32 y) {
     s32 i;
     s32 tmp;
+    s32 lo, hi;
     if (str == NULL) return (s32)x;
     for (i = 0; str[i] != 0; i++) {
         if (str[i] != '\\') {
@@ -16226,9 +16229,15 @@ s32 fn_80164088(s8 *str, u8 *col, f32 x, f32 y) {
             case 'c':
             case 'C': {
                 u8 *s = (u8 *)str + i;
-                col[0] = hexval_f(s[2]) + hexval_f(s[1]) * 16;
-                col[1] = hexval_f(s[4]) + hexval_f(s[3]) * 16;
-                col[2] = hexval_f(s[6]) + hexval_f(s[5]) * 16;
+                HEXV(lo, s[2]);
+                HEXV(hi, s[1]);
+                col[0] = lo + hi * 16;
+                HEXV(lo, s[4]);
+                HEXV(hi, s[3]);
+                col[1] = lo + hi * 16;
+                HEXV(lo, s[6]);
+                HEXV(hi, s[5]);
+                col[2] = lo + hi * 16;
                 i += 6;
                 col[3] = 0xFF;
                 break;
