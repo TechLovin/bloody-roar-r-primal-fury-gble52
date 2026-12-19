@@ -3,6 +3,7 @@
 
 typedef struct N801553 { struct N801553 *unk0; u32 unk4; void *unk8; } N801553;
 void *fn_801555CC(void);
+void *fn_80154220(void *);
 void fn_80155B50(void **, void **);
 void fn_80155C3C(void *, void *);
 
