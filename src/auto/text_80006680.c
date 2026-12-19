@@ -1,5 +1,20 @@
 /* Functions from 0x80006680 to 0x800EBFE8, found by decomp-toolkit. */
 #include "common.h"
+static inline f32 sqrt_80006BC8(f32 d) {
+    extern f32 lbl_80200120;
+    extern f64 lbl_80200128;
+    extern f64 lbl_80200130;
+    volatile f32 y;
+    if (d > lbl_80200120) {
+        f64 r = __frsqrte(d);
+        r = lbl_80200128 * r * -(((f64) d * (r * r)) - lbl_80200130);
+        r = lbl_80200128 * r * -(((f64) d * (r * r)) - lbl_80200130);
+        r = lbl_80200128 * r * -(((f64) d * (r * r)) - lbl_80200130);
+        y = (f32) ((f64) d * r);
+        return y;
+    }
+    return d;
+}
 typedef struct { f32 x, y, z; } V3_92294;
 static inline void v3_lerp_92294(V3_92294 *p, f32 *tgt, f32 s) {
     V3_92294 d;
@@ -3153,22 +3168,8 @@ static inline s32 fn_80007A84_count(char *arg0) {
 }
 
 void fn_80007A84(void *arg0) {
-    AllocNode *n = (AllocNode *)((char *)arg0 + 4);
-    AllocNode *next;
-    s32 cnt = 0;
-    do {
-        next = n->next;
-        switch (n->unkC) {
-        case 0:
-            cnt++;
-            break;
-        case 1:
-            break;
-        default:
-            break;
-        }
-        n = next;
-    } while (n != (AllocNode *)((char *)arg0 + 4));
+    extern s32 fn_80007B18(void *);
+    fn_80007B18(arg0);
     fn_80007A48(arg0);
     fn_80007A48(arg0);
 }
@@ -65464,29 +65465,19 @@ extern char *fn_80163148(s32, s32);
 extern s32 **lbl_801FF820;
 void fn_800C9110(char *arg0) {
     char *t = fn_80163148(0xB, 0xA);
-    s32 *cnt;
-    if (t == NULL) goto done;
-    cnt = *(s32 **)(t + 0x2C);
-    {
-        char *next;
-        char *prev;
-        s32 *node;
-        s32 **head;
-        prev = *(char **)(arg0 + 8);
-        next = *(char **)(arg0 + 0xC);
+    if (t != NULL) {
+        s32 *cnt = *(s32 **)(t + 0x2C);
+        char *prev = *(char **)(arg0 + 8);
+        char *next = *(char **)(arg0 + 0xC);
         *(char **)(prev + 8) = next;
         *(char **)(next + 4) = prev;
         if (*(void (**)(s32))(arg0 + 0x40) != NULL) {
             (*(void (**)(s32))(arg0 + 0x40))(*(s32 *)(arg0 + 0x38));
         }
-        head = lbl_801FF820;
-        node = (s32 *)(arg0 - 4);
-        *node = (s32)*head;
-        *head = node;
+        *(s32 *)(arg0 - 4) = (s32)*lbl_801FF820;
+        *lbl_801FF820 = (s32 *)(arg0 - 4);
         cnt[4]--;
     }
-done:
-    return;
 }
 
 void fn_800C91A4(C91List *l) {
