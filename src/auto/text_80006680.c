@@ -28190,6 +28190,7 @@ void fn_800A561C(u8 arg0, s32 arg1) {
     fn_800A561C_S sp14;
     s32 sp10;
     s32 temp_r30;
+    s32 t;
 
     fn_8011D370(1);
     fn_8011D3B0(0);
@@ -28233,8 +28234,9 @@ void fn_800A561C(u8 arg0, s32 arg1) {
         fn_8011CB10(7, 0, 0, 7, 0);
     }
     fn_8011AB00(1);
-    sp14.b = lbl_80201184;
+    t = lbl_80201184;
     sp14.a = lbl_80201180;
+    sp14.b = t;
     fn_8011A830(4, &sp14);
     sp10 = sp14.b;
     fn_8011A998(4, &sp10);
@@ -38950,8 +38952,8 @@ s32 fn_800E2D6C(u8 *obj, u32 arg1);
 void fn_800E3D40(char *arg0);
 extern char fn_800E2E90[];
 void *fn_800E2AB0(int arg0, int arg1, int arg2) {
-    PoolHead *h;
     PoolNode *n;
+    PoolHead *h;
     int id, size, i;
     void *e;
 
@@ -41196,3 +41198,11 @@ void *__va_arg(__va_list_struct *ap, unsigned char type) {
 }
 typedef struct Ent { s32 a; s32 b; s32 c; s32 d; u8 e; u8 pad; u16 f; s32 g; } Ent;
 extern void fn_800B1104(void);
+typedef struct Fn4C014Pad { u8 pad[0x20]; u32 f20; u32 pad24; u32 f28; } Fn4C014Pad;
+typedef struct Fn4C014 {
+    s32 state;
+    s32 f4;
+    u8 *f8;
+    Fn4C014Pad *pad;
+    s16 sel;
+} Fn4C014;
