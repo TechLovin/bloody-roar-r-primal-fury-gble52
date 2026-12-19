@@ -1809,6 +1809,21 @@ s32 fn_8013DD34(s32 arg0) {
     return 0;
 }
 
+void fn_8013DDFC(u8 *o, s32 idx, f32 *v) {
+    if (o != NULL) {
+        switch (idx) {
+        case 5: o[0x10] = 255.0 * *v; break;
+        case 6: o[0x11] = 255.0 * *v; break;
+        case 7: o[0x12] = 255.0 * *v; break;
+        case 8: o[0x13] = 255.0 * *v; break;
+        case 9: o[0xc] = 255.0 * *v; break;
+        case 10: o[0xd] = 255.0 * *v; break;
+        case 11: o[0xe] = 255.0 * *v; break;
+        case 12: o[0xf] = 255.0 * *v; break;
+        }
+    }
+}
+
 void fn_8013DF30(void) {
     extern u8 lbl_801A5B20[];
     extern u8 lbl_801A5CC0[];
