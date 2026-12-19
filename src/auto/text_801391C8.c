@@ -6658,10 +6658,10 @@ extern void fn_80102F84(void *, s32);
 extern s32 fn_8014C528(void);
 extern u32 fn_801553E8(s32);
 extern void fn_80155E84(struct N155 **, unsigned, int);
+extern void fn_80102F84();
 s32 fn_8014B558(Dst8014B558 *dst, Src8014B558 *src, s32 arg2) {
     N8014B558 *n;
     s32 t;
-    s32 v;
     if (!(src->flags & 0x1000)) {
         dst->p10 = make8014B558(src->p8, dst);
     }
@@ -6686,14 +6686,9 @@ s32 fn_8014B558(Dst8014B558 *dst, Src8014B558 *src, s32 arg2) {
     dst->f1C = src->f14;
     dst->f20 = src->f18;
     dst->f24 = src->f1C;
-    dst->f2C = src->f20;
-    dst->f30 = src->f24;
-    dst->f34 = src->f28;
-    v = src->f2C;
-    dst->f38 = v;
-    dst->f3C = src->f30;
-    dst->f40 = src->f34;
-    fn_80102F84((u8 *)dst + 0x44, v);
+    *(V8014B558 *)&dst->f2C = *(V8014B558 *)&src->f20;
+    *(V8014B558 *)&dst->f38 = *(V8014B558 *)&src->f2C;
+    fn_80102F84((u8 *)dst + 0x44);
     dst->f74 = 0;
     if (src->f38 != NULL) {
         dst->f78 = fn_80153BEC();
@@ -9324,7 +9319,7 @@ s32 fn_80153F94(void) {
     return sum;
 }
 
-extern void fn_80153FC0(void *, s32);
+extern u32 fn_80153FC0(void *, u32);
 void *fn_80154220(void *a0) {
     Pool80154220 *arg0 = a0;
     u32 *g = lbl_801A6D48;
