@@ -3,8 +3,8 @@
 #define F(p, o) (*(u32 *)((p) + (o)))
 #define SETUP(hoff, a) \
     do { \
-        u32 *q = (u32 *)(hdr + *(u32 *)(arg1 + (hoff))); \
-        u32 v = *q; \
+        q = (u32 *)(hdr + *(u32 *)(arg1 + (hoff))); \
+        v = *q; \
         F(ctx, (a) + 4) = v; \
         if (v == 0) { \
             F(ctx, (a)) = 0; \
