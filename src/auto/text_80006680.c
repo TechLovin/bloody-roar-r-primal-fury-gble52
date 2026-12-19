@@ -30194,6 +30194,10 @@ static inline u8 *fn_80046868_get2(void) {
     return h;
 }
 
+static inline u8 *fn_80046868_get3(void) {
+    return fn_80046868_get2();
+}
+
 s32 fn_80046868() {
     return *(s32 *)(fn_80046868_get2() + 0x28);
 }
@@ -53885,9 +53889,12 @@ void fn_800A6B0C(u32 arg0) {
             *q = 0x81;
             q = *(u8 **)(lbl_801FF710 + 0x2C);
             q[3] = arg0;
-            q[2] = arg0 >> 8;
-            q[1] = arg0 >> 16;
-            q[0] = arg0 >> 24;
+            arg0 >>= 8;
+            q[2] = arg0;
+            arg0 >>= 8;
+            q[1] = arg0;
+            arg0 >>= 8;
+            q[0] = arg0;
             *(u8 **)(lbl_801FF710 + 0x2C) = q + 4;
             if (*flag == 0 && lbl_801FF710 != NULL) {
                 q = *(u8 **)(lbl_801FF710 + 0x2C);
@@ -54289,12 +54296,11 @@ void fn_800A79E8(u32 arg0) {
         if (lbl_801FF710->cur != NULL) {
             *lbl_801FF710->cur++ = 0x8F;
             q = lbl_801FF710->cur;
-            q[3] = arg0;
-            q[2] = arg0 >> 8;
-            q[1] = arg0 >> 16;
-            q[0] = arg0 >> 24;
-            q += 4;
-            lbl_801FF710->cur = q;
+            *(q + 3) = arg0;
+            *(q + 2) = arg0 >> 8;
+            *(q + 1) = arg0 >> 16;
+            *q = arg0 >> 24;
+            lbl_801FF710->cur += 4;
             if (*(u32 *)(lbl_801A8D78 + 0x3C) == 0 && lbl_801FF710 != NULL) {
                 q = lbl_801FF710->cur;
                 if (q != NULL) {
