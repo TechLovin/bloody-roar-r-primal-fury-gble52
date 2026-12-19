@@ -8750,13 +8750,14 @@ s32 fn_8002FD08(s32 *arg0) {
 
 s32 fn_8003FFA8(s32 arg0);
 s32 fn_8003FFD4(void);
+s32 fn_8003FFD4();
 void fn_8002FD90(u32 *arg0, u8 *arg1) {
     fn_8003FFA8(0);
     if (*arg0 & 0x1800) {
         fn_8003FFA8(-1);
         return;
     }
-    if (((s32 (*)(s32))fn_8003FFD4)(0) != 0) {
+    if (fn_8003FFD4(0) != 0) {
         fn_8003FFA8(-1);
         return;
     }
