@@ -4,7 +4,7 @@
 
 typedef struct { s32 a; s32 b; u16 n; u16 pad; } G801289AC;
 typedef struct { u16 pad0; u16 id; s32 pad4; s32 unk8; s32 d0; u32 d1; s32 d2; s32 d3; u32 unk1C; } R801289AC;
-typedef struct { G801289AC arr[3544]; u16 key; } T801289AC;
+typedef struct { G801289AC arr[3541]; s32 pad; u16 key; } T801289AC;
 extern T801289AC lbl_801E3F30_t;
 #define lbl_801E3F30_decl
 extern char lbl_801E3F30[];
@@ -19,8 +19,7 @@ s32 fn_801289AC(s16 arg0, s32 *out) {
     T801289AC *b = (T801289AC *)lbl_801E3F30;
     b->key = arg0;
     for (i = 0; i < lbl_801FFD08; i++) {
-        lbl_801FFD28 = fn_8013613C(&b->key, (void *)b->arr[i].a, b->arr[i].n, 0x20, fn_8012899C);
-        if (lbl_801FFD28 != NULL && lbl_801FFD28->id != 0xFFFF) {
+        if ((lbl_801FFD28 = fn_8013613C(&b->key, (void *)b->arr[i].a, b->arr[i].n, 0x20, fn_8012899C)) != NULL && lbl_801FFD28->id != 0xFFFF) {
             lbl_801FFD2C = &lbl_801FFD28->d0;
             out[0] = lbl_801FFD2C[0];
             out[1] = lbl_801FFD28->unk8;
