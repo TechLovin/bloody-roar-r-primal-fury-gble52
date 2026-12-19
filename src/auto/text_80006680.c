@@ -8,6 +8,13 @@ static inline s32 fn_80013C70_len(u32 *p) {
     return n;
 }
 static inline s32 fn_ftoi(f32 v) { return (s32)v; }
+static inline f32 fn_8003A030_clamp(f32 x) {
+    extern f64 lbl_80200698;
+    extern f64 lbl_802006A0;
+    if (x < lbl_80200698) return lbl_80200698;
+    if (x > lbl_802006A0) return lbl_802006A0;
+    return x;
+}
 typedef struct { f32 x, y, z; } V3_98;
 typedef struct { s32 n; f32 *m; V3_98 old; } S_98;
 typedef struct { u8 pad[0x2A]; u16 frame; u8 pad2[0x14]; V3_98 pos; u8 pad3[0x44]; S_98 *s; } O_98;
