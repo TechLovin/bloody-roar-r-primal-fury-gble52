@@ -3132,6 +3132,18 @@ typedef struct PadIn {
     u8 pad3[4];
     Pad40 e[2];
 } PadIn;
+typedef struct PadSrc {
+    u32 f0, f4, f8, fC, f10, f14;
+    s8 s18, s19;
+    u8 pad1A[6];
+    f32 f20, f24, f28, f2C, f30, f34;
+    u8 pad38[12];
+} PadSrc;
+typedef struct PadFlag {
+    u8 pad[0x42];
+    s8 flag;
+    u8 pad43;
+} PadFlag;
 extern f32 lbl_802001D0;
 void fn_80009A6C(void) {
     u8 *p = lbl_801A8990;
