@@ -71951,7 +71951,8 @@ s32 fn_800EAE44(void) {
     extern char lbl_801A8760[];
     s32 fn_800EB6F4(s32);
     void fn_800077F8(void *, void *);
-    if (lbl_801FF8B8 != NULL && ((s32 (*)(s32))fn_800E9748)(*(s32 *)(lbl_801FF8B8 + 0x168)) != 0 && fn_800EB6F4(*(s32 *)(lbl_801FF8B8 + 0x16C)) != 0) {
+    extern s32 fn_800E9748(s32);
+    if (lbl_801FF8B8 != NULL && fn_800E9748(*(s32 *)(lbl_801FF8B8 + 0x168)) != 0 && fn_800EB6F4(*(s32 *)(lbl_801FF8B8 + 0x16C)) != 0) {
         fn_800077F8(lbl_801A8760, lbl_801FF8B8);
         lbl_801FF8B8 = NULL;
         return 1;
