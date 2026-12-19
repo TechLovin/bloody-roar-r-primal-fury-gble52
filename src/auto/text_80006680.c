@@ -14020,7 +14020,7 @@ void fn_8003E358(s32 *arg0, s32 arg1) {
     }
 }
 
-void fn_8003E4A0(void) {
+void fn_8003E4A0(s32 arg0) {
     extern char lbl_801A8760[];
     extern u8 lbl_801ABBE8[];
     extern s32 lbl_801ABFF8[];
