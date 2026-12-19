@@ -4352,7 +4352,7 @@ extern u32 PPCMfmsr(void);
 extern void PPCMtmsr(u32);
 extern void DCEnable(void);
 extern void DMAErrorHandler(s16, u8 *, ...);
-extern u32 OSSetErrorHandler(u32, u32);
+extern u32 OSSetErrorHandler();
 void __OSCacheInit(void) {
     u32 msr;
     if ((PPCMfhid0() & 0x8000) == 0) {
@@ -5165,9 +5165,9 @@ void fn_800FA384(s16 interrupt, void *context) {
 }
 
 void __OSModuleInit(void) {
-    *(void**)0x800030CC = 0;
-    *(void**)0x800030C8 = 0;
-    *(void**)0x800030D0 = 0;
+    *(s32 *)0x800030CC = 0;
+    *(s32 *)0x800030C8 = 0;
+    *(s32 *)0x800030D0 = 0;
 }
 
 void OSInitThreadQueue(void *arg0);
@@ -12396,10 +12396,9 @@ s32 fn_8010A314(void) {
 }
 
 void fn_8010A324(u32 arg0) {
-    u32 *p = (u32 *)0xCC006C00;
-    u32 v = p[1];
-    p[1] = (v & ~0xFF) | (arg0 & 0xFF);
-    p = p + 0;
+    u32 *regs = (u32 *)0xCC006C00;
+    u32 v = regs[1] & ~0xFF;
+    regs[1] = v | (arg0 & 0xFF);
 }
 
 u32 fn_8010A340(void) {
