@@ -6524,8 +6524,8 @@ f32 fn_80034690(char *arg0) {
     extern u32 fn_80017C74(s32, s32, s32, void *);
     extern char lbl_801AA480[];
     extern f32 lbl_80200534;
-    s32 flags = 0;
     s32 i;
+    s32 flags = 0;
     f32 max = lbl_80200534;
     s32 type = *(s32 *)(arg0 + 4);
     if (type == 0) {
@@ -9527,6 +9527,7 @@ s32 fn_8008ED30(void) {
     extern s32 lbl_801FF640;
     void **p;
     s32 r;
+    s32 pad[4];
     if (lbl_801FF630 <= 1) {
         return 1;
     }
