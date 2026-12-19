@@ -4629,8 +4629,8 @@ s16 fn_8000ABE8(s32 a) {
         p[0] = 0;
         return 0;
     }
-    q = &p[3];
     t = p[3];
+    q = &p[3];
     if (t != 0) {
         *q = t - 1;
         r = &p[1];
@@ -59859,16 +59859,7 @@ void fn_800BBBF8(void) {
 }
 
 void fn_800BBC24(void) {
-    s32 v = fn_800BBC24_a();
-    extern void fn_800BBB58(s32);
-    s32 r = 0;
-    if (v != 0) {
-        if (v != 1) {
-            fn_800BBB58(1);
-        }
-        r = 1;
-    }
-    if (r != 0) {
+    if (fn_800BBC24_b(fn_800BBC24_a()) != 0) {
         return;
     }
 }
