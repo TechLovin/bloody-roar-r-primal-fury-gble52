@@ -1,5 +1,6 @@
 /* Functions from 0x80006680 to 0x800EBFE8, found by decomp-toolkit. */
 #include "common.h"
+void fn_800E4C50(s32 *);
 typedef struct { char b[0x80]; } PtclA;
 typedef struct { char b[0xB4]; } PtclB;
 typedef struct F915A { s32 f0; u16 f4; u16 f6; s32 f8; } F915A;
@@ -24827,8 +24828,8 @@ s32 fn_80060C48(u8 *arg0, s32 arg1) {
     extern void fn_8005E2F4(void *, s32, s32, s32);
     u8 *base = arg0 + 0xAC;
     Item60 **list = (Item60 **)base;
-    s32 i;
     s32 y;
+    s32 i;
     Item60 *it;
     switch (arg1) {
     case 1:
