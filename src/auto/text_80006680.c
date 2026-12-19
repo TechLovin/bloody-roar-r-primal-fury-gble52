@@ -5,6 +5,29 @@ typedef struct F2B2E4Row {
     f32 b[3];
     f32 c[3];
 } F2B2E4Row;
+typedef struct F2B2E4V3 { f32 x, y, z; } F2B2E4V3;
+typedef struct F2B2E4Tbl {
+    F2B2E4V3 a;
+    F2B2E4V3 b;
+    F2B2E4V3 c;
+} F2B2E4Tbl;
+typedef struct F2B2E4Fx {
+    u32 flags;
+    char pad04[0x18];
+    F2B2E4V3 p0;
+    f32 f28;
+    char pad2C[0x3C];
+    F2B2E4V3 p1;
+    f32 f74;
+    char pad78[0x3C];
+    F2B2E4V3 p2;
+    f32 fc0;
+    char padC4[0x42];
+    s16 s106;
+    s16 s108;
+    char pad10A[0xA];
+    s32 f114;
+} F2B2E4Fx;
 typedef struct F2B2E4Obj {
     char pad0[0x18];
     s32 cls;
@@ -10933,48 +10956,41 @@ void fn_8002B2E4(F2B2E4Obj *arg0, s32 arg1, s16 arg2, s16 arg3, s32 arg4) {
     extern f32 *fn_800DE850(s32, void *, s32, s32, s32, s16);
     extern char lbl_8019B9AC[];
     extern s16 lbl_8019BACC[][2];
-    extern f32 lbl_8019BCA0[][9];
-    extern f32 lbl_8019BF28[][9];
+    extern F2B2E4Row lbl_8019BCA0[];
+    extern F2B2E4Row lbl_8019BF28[];
     extern f32 lbl_80200498;
     extern f32 lbl_8020049C;
     s32 h = fn_8001A3C4(lbl_8019B9AC + arg0->cls * 16, 0);
     s32 x = fn_800C5B7C(arg0->f10C, arg0->f108, arg1);
     f32 *r;
-    f32 *s;
     switch (arg1) {
     case 0xE:
     case 0xA:
         r = fn_800DE850(h, arg0, x, 3, 8, lbl_8019BACC[arg0->cls][0]);
         if (r == 0) return;
-        s = lbl_8019BCA0[arg0->cls];
-        r[7] = s[0];
-        r[8] = s[1];
-        r[9] = s[2];
-        s = lbl_8019BCA0[arg0->cls];
-        r[26] = s[3];
-        r[27] = s[4];
-        r[28] = s[5];
-        s = lbl_8019BCA0[arg0->cls];
-        r[45] = s[6];
-        r[46] = s[7];
-        r[47] = s[8];
+        r[7] = lbl_8019BCA0[arg0->cls].a[0];
+        r[8] = lbl_8019BCA0[arg0->cls].a[1];
+        r[9] = lbl_8019BCA0[arg0->cls].a[2];
+        r[26] = lbl_8019BCA0[arg0->cls].b[0];
+        r[27] = lbl_8019BCA0[arg0->cls].b[1];
+        r[28] = lbl_8019BCA0[arg0->cls].b[2];
+        r[45] = lbl_8019BCA0[arg0->cls].c[0];
+        r[46] = lbl_8019BCA0[arg0->cls].c[1];
+        r[47] = lbl_8019BCA0[arg0->cls].c[2];
         break;
     case 0x2D:
     case 0x33:
         r = fn_800DE850(h, arg0, x, 3, 8, lbl_8019BACC[arg0->cls][1]);
         if (r == 0) return;
-        s = lbl_8019BF28[arg0->cls];
-        r[7] = s[0];
-        r[8] = s[1];
-        r[9] = s[2];
-        s = lbl_8019BF28[arg0->cls];
-        r[26] = s[3];
-        r[27] = s[4];
-        r[28] = s[5];
-        s = lbl_8019BF28[arg0->cls];
-        r[45] = s[6];
-        r[46] = s[7];
-        r[47] = s[8];
+        r[7] = lbl_8019BF28[arg0->cls].a[0];
+        r[8] = lbl_8019BF28[arg0->cls].a[1];
+        r[9] = lbl_8019BF28[arg0->cls].a[2];
+        r[26] = lbl_8019BF28[arg0->cls].b[0];
+        r[27] = lbl_8019BF28[arg0->cls].b[1];
+        r[28] = lbl_8019BF28[arg0->cls].b[2];
+        r[45] = lbl_8019BF28[arg0->cls].c[0];
+        r[46] = lbl_8019BF28[arg0->cls].c[1];
+        r[47] = lbl_8019BF28[arg0->cls].c[2];
         break;
     default:
         break;
@@ -32334,11 +32350,11 @@ E0 *fn_800DFEB0(s32 *arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4) {
 
 extern f32 lbl_80201480;
 void fn_800E0348(u8 *a, u8 *b) {
-    f32 buf[12];
-    f32 *u = buf;
-    f32 *q = buf + 3;
-    f32 *t = buf + 6;
-    f32 *p = buf + 9;
+    f32 buf[15];
+    f32 *u = buf + 3;
+    f32 *q = buf + 6;
+    f32 *t = buf + 9;
+    f32 *p = buf + 12;
     f32 step = lbl_80201478 / (f32)*(s16 *)(a + 0x2E);
     f32 s = step;
     s32 idx = *(s16 *)(b + 0x3E);
