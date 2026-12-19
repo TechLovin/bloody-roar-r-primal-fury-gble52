@@ -868,20 +868,21 @@ void fn_80139864(void) {
 
 void fn_801398E0(S9E0 *obj, S9E0Src *list) {
     S9E0Src *src;
-    s32 j;
     s32 i;
+    s32 j;
     if (obj == NULL) {
         return;
     }
-    do {
-        if (list->f4 == obj->fC) {
-            src = list;
-            goto found;
+    src = list;
+    while (1) {
+        if (src == NULL) {
+            break;
         }
-        list = list->next;
-    } while (list != NULL);
-    src = NULL;
-found:
+        if (src->f4 == obj->fC) {
+            break;
+        }
+        src = src->next;
+    }
     if (src == NULL) {
         return;
     }
@@ -4681,19 +4682,21 @@ void fn_8014A4D4(Obj4D4 *arg0, Src4D4 *arg1, Arg4D4 *arg2, Arg4D4 *arg3) {
     void fn_8015472C(s32, s32);
     if (arg0 != NULL) {
         if (arg1 != NULL) {
+            Hd4D4 *hd;
             LNode4D4 **pp;
             LNode4D4 *n;
             if (arg0->f7C != NULL) {
                 fn_8013F8EC();
             }
             arg0->f7C = (Hd4D4 *)fn_8013F7BC(arg1->f8);
-            if (arg0->f7C != NULL && arg0->f7C->f14 != NULL) {
-                pp = &arg0->f7C->f14;
+            hd = arg0->f7C;
+            if (hd != NULL && hd->f14 != NULL) {
+                pp = &hd->f14;
                 while ((n = *pp) != NULL) {
                     if (n->f13 == 0xC) {
                         *pp = n->next;
-                        n->next = arg0->f7C->f14;
-                        arg0->f7C->f14 = n;
+                        n->next = hd->f14;
+                        hd->f14 = n;
                         break;
                     }
                     pp = &n->next;
@@ -4865,8 +4868,10 @@ void fn_8014BEF4(BENode *arg0, BENode *arg1) {
     extern void OSReport(const char *, ...);
     extern void fn_801615F4(void *, int, void *);
     char *base = lbl_801A6608;
-    u32 mask;
     BENode *n;
+    BENode *p;
+    u32 f;
+    u32 mask;
     if (arg0 == NULL || arg1 == NULL) {
         return;
     }
@@ -4894,12 +4899,14 @@ void fn_8014BEF4(BENode *arg0, BENode *arg1) {
         n->next = arg1;
     }
     arg1->parent = arg0;
-    mask = (arg1->flags | (arg1->flags << 10)) & 0x70000000;
-    for (n = arg0; n != NULL; n = n->parent) {
-        if ((mask & ~n->flags) == 0) {
+    p = arg0;
+    f = arg1->flags;
+    mask = (f | (f << 10)) & 0x70000000;
+    for (; p != NULL; p = p->parent) {
+        if ((mask & ~p->flags) == 0) {
             break;
         }
-        n->flags |= mask;
+        p->flags |= mask;
     }
 }
 
@@ -6785,7 +6792,6 @@ void fn_801562C0(void *arg0) {
     }
 }
 
-u32 fn_801553E8(s32);
 void fn_80155530(u32);
 void fn_801552C8(u32, s32);
 extern void fn_80156480(void *, s32);
@@ -10166,6 +10172,33 @@ void fn_8016C470(s32 arg0) {
     }
 }
 
+void fn_8016C70C(u8 *arg0, u8 *arg1, u8 *arg2) {
+    u16 d0 = *(u16 *)(arg0 + 0xE);
+    if (d0 != 0) {
+        s32 t = (s32)(*(u16 *)(arg0 + 0x68) << 16) / (s32)d0;
+        u8 a;
+        a = arg0[0x6C]; arg1[0] = ((a << 16) + t * (arg0[0x12] - a)) >> 16;
+        a = arg0[0x6D]; arg1[1] = ((a << 16) + t * (arg0[0x13] - a)) >> 16;
+        a = arg0[0x6E]; arg1[2] = ((a << 16) + t * (arg0[0x14] - a)) >> 16;
+        a = arg0[0x6F]; arg1[3] = ((a << 16) + t * (arg0[0x15] - a)) >> 16;
+    } else {
+        *(u32 *)arg1 = *(u32 *)(arg0 + 0x12);
+    }
+    {
+        u16 d1 = *(u16 *)(arg0 + 0x10);
+        if (d1 != 0) {
+            s32 t = (s32)(*(u16 *)(arg0 + 0x6A) << 16) / (s32)d1;
+            u8 a;
+            a = arg0[0x70]; arg2[0] = ((a << 16) + t * (arg0[0x16] - a)) >> 16;
+            a = arg0[0x71]; arg2[1] = ((a << 16) + t * (arg0[0x17] - a)) >> 16;
+            a = arg0[0x72]; arg2[2] = ((a << 16) + t * (arg0[0x18] - a)) >> 16;
+            a = arg0[0x73]; arg2[3] = ((a << 16) + t * (arg0[0x19] - a)) >> 16;
+        } else {
+            *(u32 *)arg2 = *(u32 *)(arg0 + 0x16);
+        }
+    }
+}
+
 void fn_8016C858(void *arg0, void *arg1, void *arg2) {
     s32 temp_r0;
     s32 temp_r0_3;
@@ -10769,6 +10802,18 @@ void fn_80173A28(u8 *arg0, s32 arg1, u8 *arg2, s32 arg3) {
     s += arg3;
     d += arg1;
     *(s32 *)d = *(s32 *)s;
+}
+
+void fn_80173C10(u8 *dst, s32 dstStride, u8 *src, s32 srcStride) {
+    s32 i;
+    for (i = 0; i < 4; i++) {
+        dst[0] = (src[0] + src[1] + 1) >> 1;
+        dst[1] = (src[2] + src[1] + 1) >> 1;
+        dst[2] = (src[2] + src[3] + 1) >> 1;
+        dst[3] = (src[4] + src[3] + 1) >> 1;
+        dst += dstStride;
+        src += srcStride;
+    }
 }
 
 extern void (*lbl_801A8598[4])(s32, s32, s32, s32);
