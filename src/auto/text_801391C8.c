@@ -118,13 +118,13 @@ typedef struct Src142200 {
             if ((o_ = (self)->fld) != NULL) { \
                 cp_ = &o_->cnt; \
                 v_ = *cp_; \
-                r_ = (v_ == 0xFFFF); \
-                if (r_ != 0) { \
-                } else { \
-                    *cp_ = v_ - 1; \
-                    r_ = (v_ == 0); \
-                } \
-                if (r_ != 0 && o_ != NULL) { \
+                                if (v_ == 0xFFFF) { \
+                      r_ = 1; \
+                  } else { \
+                      *cp_ = v_ - 1; \
+                      r_ = (v_ == 0); \
+                  } \
+                  if (r_ != 0 && o_ != NULL) { \
                     (*(void (**)(void *))((u8 *)o_->vt + 0x30))(o_); \
                     (*(void (**)(void *))((u8 *)o_->vt + 0x34))(o_); \
                 } \
@@ -7366,7 +7366,6 @@ s32 fn_8014516C(S4516C *o, D4516C *d) {
     char spA0[12];
     char padB[36];
     char padA[36];
-    V3_4516C *v;
     o->f8 = d->f4;
     setflags_4516C(o, d->f4);
     if (o != NULL) {
@@ -7383,9 +7382,8 @@ s32 fn_8014516C(S4516C *o, D4516C *d) {
     setf38_4516C(o, d->f28);
     setf3C_4516C(o, d->f2C);
     if (d->f4 & 1) {
-        v = (V3_4516C *)d->f24;
-        if (v != NULL) {
-            setposB_4516C(o, v, base);
+        if (d->f24 != NULL) {
+            setposB_4516C(o, (V3_4516C *)d->f24, base);
         } else {
             setposB_4516C(o, (V3_4516C *)(base + 0xF4), base);
         }
@@ -8584,29 +8582,31 @@ void fn_801478C4(VtxSrc478C4 *src, int a, int b, f32 *out) {
     extern char lbl_801FF120;
     extern char lbl_801A6404[];
     extern char lbl_801A6434[];
+    int pad[4];
     int d;
     u8 *p;
-    int t;
-    VtxFmt478C4 *f = src->fmt;
-    u8 *tbl = src->idx[a];
+    int type;
+    VtxFmt478C4 *fmt;
     u32 i;
-    if (f->idxType == 3) {
+    u8 *tbl = src->idx[a];
+    VtxFmt478C4 *idx = src->fmt;
+    if (idx->idxType == 3) {
         i = (tbl[b * 2] << 8) + tbl[b * 2 + 1];
     } else {
         i = tbl[b];
     }
-    if (f->unk8 != 0) {
+    if (idx->unk8 != 0) {
         fn_801615F4(&lbl_801FF120, 0x477, lbl_801A6404);
     }
-    f = src->fmt;
-    p = f->data + i * f->stride;
-    t = f->compType;
-    if (t == 4) {
+    fmt = src->fmt;
+    p = fmt->data + i * fmt->stride;
+    type = fmt->compType;
+    if (type == 4) {
         memcpy(out, p, 12);
         return;
     }
-    d = 1 << f->shift;
-    switch (t) {
+    d = 1 << fmt->shift;
+    switch (type) {
     case 0:
         out[0] = (f32)p[0] / (f32)d;
         out[1] = (f32)p[1] / (f32)d;
@@ -17130,8 +17130,8 @@ void fn_8015C39C(s32 *arg0, s32 a1, s32 a2, s32 a3, s32 a4, s32 a5, s32 a6, s32 
 void fn_8015C49C(s32 *base, s32 type, s32 ptrv, s32 idx) {
     Owner8015 *o = (Owner8015 *)base;
     s32 *ptr = (s32 *)ptrv;
-    Slot8015 old = o->slots[idx];
     u8 *tab = (u8 *)lbl_801A77C8;
+    Slot8015 old = o->slots[idx];
     s32 k;
 
     o->slots[idx].type = type;
@@ -19368,10 +19368,8 @@ void fn_801636FC(void *arg0) {
 
     if (arg0 != NULL) {
         temp_r4 = M2C_FIELD(arg0, u16 *, 4);
-        var_r0 = temp_r4 == 0xFFFF;
-        if (var_r0 != 0) {
-
-        } else {
+        var_r0 = temp_r4 == (u16)(0x10000 - 1);
+        if (var_r0 == 0) {
             M2C_FIELD(arg0, u16 *, 4) = (u16) (temp_r4 - 1);
             var_r0 = -(s32) temp_r4 == 0;
         }
@@ -19611,19 +19609,23 @@ f32 fn_80163C24(int ch, s32 *cp, f32 px, f32 py) {
         u8 a = p[i++];
         u8 b = p[i++];
         u8 r0, r4, r5, r6;
-        f32 sx, sy;
+        f32 sx, sy, ax, ay, bx, by;
         fn_80119668(0xA8, 0, 2);
         sx = lbl_801FF3D8;
         sy = lbl_801FF3DC;
-        *(volatile f32 *)0xCC008000 = sx * (0.11f * (f32)(a >> 4)) + px;
-        *(volatile f32 *)0xCC008000 = sy * (0.11f * (f32)(a & 0xF)) + py;
+        ax = (f32)(a >> 4);
+        ay = (f32)(a & 0xF);
+        bx = (f32)(b >> 4);
+        by = (f32)(b & 0xF);
+        *(volatile f32 *)0xCC008000 = sx * (0.11f * ax) + px;
+        *(volatile f32 *)0xCC008000 = sy * (0.11f * ay) + py;
         r5 = c[3]; r4 = c[2]; r6 = c[1]; r0 = c[0];
         *(volatile u8 *)0xCC008000 = r0;
         *(volatile u8 *)0xCC008000 = r6;
         *(volatile u8 *)0xCC008000 = r4;
         *(volatile u8 *)0xCC008000 = r5;
-        *(volatile f32 *)0xCC008000 = sx * (0.11f * (f32)(b >> 4)) + px;
-        *(volatile f32 *)0xCC008000 = sy * (0.11f * (f32)(b & 0xF)) + py;
+        *(volatile f32 *)0xCC008000 = sx * (0.11f * bx) + px;
+        *(volatile f32 *)0xCC008000 = sy * (0.11f * by) + py;
         *(volatile u8 *)0xCC008000 = r0;
         *(volatile u8 *)0xCC008000 = r6;
         *(volatile u8 *)0xCC008000 = r4;
@@ -19680,20 +19682,27 @@ s32 fn_80164088(s8 *str, u8 *col, f32 x, f32 y) {
     s32 i;
     s32 tmp;
     s32 *p = &tmp;
+    s32 lo, hi;
     if (str == NULL) return (s32)x;
     for (i = 0; str[i] != 0; i++) {
         if (str[i] != '\\') {
             tmp = *(s32 *)col;
-            x += fn_80163C24(str[i], p, x, y);
+            x += fn_80163C24((s8)str[i], p, x, y);
         } else {
             i++;
             switch (str[i]) {
             case 'c':
             case 'C': {
                 u8 *s = (u8 *)str + i;
-                col[0] = hexdigit(s[2]) + hexdigit(s[1]) * 16;
-                col[1] = hexdigit(s[4]) + hexdigit(s[3]) * 16;
-                col[2] = hexdigit(s[6]) + hexdigit(s[5]) * 16;
+                HEXV(lo, s[2]);
+                HEXV(hi, s[1]);
+                col[0] = lo + hi * 16;
+                HEXV(lo, s[4]);
+                HEXV(hi, s[3]);
+                col[1] = lo + hi * 16;
+                HEXV(lo, s[6]);
+                HEXV(hi, s[5]);
+                col[2] = lo + hi * 16;
                 i += 6;
                 col[3] = 0xFF;
                 break;
@@ -19878,6 +19887,7 @@ void fn_80164820(u32 arg0) {
 void fn_801648A8(void) {
     s32 n;
     Col801643D8 sp28 = {255, 255, 255, 255};
+    Col801643D8 sp24, sp20;
     Col801643D8 sp1C, sp18, sp14, sp10, spC, sp8;
     Col801643D8 *q1C = &sp1C, *q18 = &sp18, *q14 = &sp14, *q10 = &sp10, *qC = &spC, *q8 = &sp8;
     f32 y;
@@ -20134,14 +20144,16 @@ void fn_80165028(s32 arg0, u16 *arg1, s32 *arg2, s32 arg3, s32 *arg4) {
 void fn_80165148(u8 *arg0, s32 *arg1, s32 *arg2) {
     s32 start;
     u32 *tbl;
-    s32 end;
+    u32 *e;
     s32 n;
     s32 i;
     u32 j;
     u32 *p;
-    u32 *e;
+    s32 end;
+    s32 type;
 
-    switch (*(u16 *)arg0) {
+    type = *(u16 *)arg0;
+    switch (type) {
     case 0:
         tbl = (u32 *)(arg0 + 8);
         end = *(s32 *)(arg0 + 4);
@@ -21696,7 +21708,7 @@ s32 fn_80170C50(s32 arg0) {
 
 SortNode *fn_80170CC0(s32 arg0, SortNode **arg1, SortNode **arg2) {
     s32 *t = (s32 *)lbl_801FCD48;
-    s32 *q = t + arg0;
+    SortNode **q = (SortNode **)(t + 32 + arg0);
     SortBucket b[16];
     SortNode *cur;
     SortNode *nxt;
@@ -21705,9 +21717,9 @@ SortNode *fn_80170CC0(s32 arg0, SortNode **arg1, SortNode **arg2) {
     SortNode *r;
     s32 i, k, key;
     SortBucket *p;
-    cur = (SortNode *)q[32];
+    cur = *q;
     key = 0;
-    if (q[0] == 0) {
+    if (t[arg0] == 0) {
         if (cur == NULL) {
             *arg1 = NULL;
             *arg2 = NULL;
@@ -21721,7 +21733,7 @@ SortNode *fn_80170CC0(s32 arg0, SortNode **arg1, SortNode **arg2) {
         *arg2 = (SortNode *)t[16 + arg0];
         return cur;
     }
-    q[0] = key;
+    t[arg0] = key;
     if (cur == NULL) {
         t[16 + arg0] = key;
         *arg1 = NULL;
@@ -21776,7 +21788,7 @@ SortNode *fn_80170CC0(s32 arg0, SortNode **arg1, SortNode **arg2) {
         if (r == NULL) r = h1;
         *t1 = NULL;
     }
-    q[32] = (s32)r;
+    *q = r;
     t[16 + arg0] = (s32)h1;
     *arg1 = h0;
     *arg2 = h1;
