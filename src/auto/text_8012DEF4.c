@@ -46,6 +46,18 @@ void fn_8012DFCC(void *arg0) {
     }
 }
 
+void fn_8012E048(void) {
+    int i, j;
+    for (i = 0; i < 8; i++) {
+        for (j = 0; j < 16; j++) {
+            lbl_801EED88[i][j] = 0xFF;
+        }
+    }
+    for (i = 0; i < 64; i++) {
+        lbl_801EEE08[i] = 0xFF;
+    }
+}
+
 s32 fn_8012E1F8(u16 arg0) {
     extern f32 lbl_80201978;
     return (s32) (lbl_80201978 * (f32) arg0);
