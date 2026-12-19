@@ -14,10 +14,9 @@ static inline s32 fn_8001C294_rnd(f32 f) {
     } else {
         x = (s32)(lbl_80200384 * f - lbl_80200390);
     }
-    if (x - 1 < 0) {
-        return 0;
-    }
-    return x - 1;
+    x = x - 1;
+    if (x < 0) x = 0;
+    return x;
 }
 
 typedef struct PageRange {
@@ -8757,7 +8756,7 @@ void fn_8002FD90(u32 *arg0, u8 *arg1) {
         fn_8003FFA8(-1);
         return;
     }
-    if (fn_8003FFD4() != 0) {
+    if (((s32 (*)(s32))fn_8003FFD4)(0) != 0) {
         fn_8003FFA8(-1);
         return;
     }
@@ -9841,6 +9840,66 @@ void fn_8003AA44(void *arg0) {
     M2C_FIELD(arg0, s16 *, 0x376) = 0;
     M2C_FIELD(arg0, s16 *, 0x378) = 0;
     M2C_FIELD(arg0, s16 *, 0x37A) = 0;
+}
+
+void fn_8003AA6C(u8 *arg0) {
+    extern void fn_80022688(void *);
+    extern void fn_800225B0(void *);
+    extern void fn_80041468(void *);
+    extern void fn_80041500(void *);
+    extern void fn_800415A8(void *);
+    extern void fn_800415C4(void *);
+    *(s16 *)(arg0 + 0x36C) = 0;
+    *(s16 *)(arg0 + 0x36E) = 0;
+    *(s16 *)(arg0 + 0x370) = 0;
+    *(s16 *)(arg0 + 0x372) = 0;
+    *(s16 *)(arg0 + 0x374) = 0;
+    *(s16 *)(arg0 + 0x376) = 0;
+    *(s16 *)(arg0 + 0x378) = 0;
+    *(s16 *)(arg0 + 0x37A) = 0;
+    *(s32 *)(arg0 + 0x2BC) = 0; *(s32 *)(arg0 + 0x2FC) = 100;
+    *(s32 *)(arg0 + 0x2C0) = 0; *(s32 *)(arg0 + 0x300) = 100;
+    *(s32 *)(arg0 + 0x2C4) = 0; *(s32 *)(arg0 + 0x304) = 100;
+    *(s32 *)(arg0 + 0x2C8) = 0; *(s32 *)(arg0 + 0x308) = 100;
+    *(s32 *)(arg0 + 0x2CC) = 0; *(s32 *)(arg0 + 0x30C) = 100;
+    *(s32 *)(arg0 + 0x2D0) = 0; *(s32 *)(arg0 + 0x310) = 100;
+    *(s32 *)(arg0 + 0x2D4) = 0; *(s32 *)(arg0 + 0x314) = 100;
+    *(s32 *)(arg0 + 0x2D8) = 0; *(s32 *)(arg0 + 0x318) = 100;
+    *(s32 *)(arg0 + 0x2DC) = 0; *(s32 *)(arg0 + 0x31C) = 100;
+    *(s32 *)(arg0 + 0x2E0) = 0; *(s32 *)(arg0 + 0x320) = 100;
+    *(s32 *)(arg0 + 0x2E4) = 0; *(s32 *)(arg0 + 0x324) = 100;
+    *(s32 *)(arg0 + 0x2E8) = 0; *(s32 *)(arg0 + 0x328) = 100;
+    *(s32 *)(arg0 + 0x2EC) = 0; *(s32 *)(arg0 + 0x32C) = 100;
+    *(s32 *)(arg0 + 0x2F0) = 0; *(s32 *)(arg0 + 0x330) = 100;
+    *(s32 *)(arg0 + 0x2F4) = 0; *(s32 *)(arg0 + 0x334) = 100;
+    *(s32 *)(arg0 + 0x2F8) = 0; *(s32 *)(arg0 + 0x338) = 100;
+    *(s32 *)(arg0 + 0x33C) = 0;
+    *(s32 *)(arg0 + 0x340) = 0;
+    *(s16 *)(arg0 + 0x364) = 0;
+    *(s16 *)(arg0 + 0x366) = 0;
+    *(s16 *)(arg0 + 0x368) = 0;
+    *(s16 *)(arg0 + 0x344) = 0;
+    *(s16 *)(arg0 + 0x346) = 0;
+    *(s16 *)(arg0 + 0x348) = 0;
+    *(s16 *)(arg0 + 0x34A) = 0;
+    *(s16 *)(arg0 + 0x34C) = 0;
+    *(s16 *)(arg0 + 0x34E) = 0;
+    *(s16 *)(arg0 + 0x350) = 0;
+    *(s16 *)(arg0 + 0x352) = 0;
+    *(s16 *)(arg0 + 0x354) = 0;
+    *(s16 *)(arg0 + 0x356) = 0;
+    *(s16 *)(arg0 + 0x358) = 0;
+    *(s16 *)(arg0 + 0x35A) = 0;
+    *(s16 *)(arg0 + 0x35C) = 0;
+    *(s16 *)(arg0 + 0x35E) = 0;
+    *(s16 *)(arg0 + 0x360) = 0;
+    *(s16 *)(arg0 + 0x362) = 0;
+    fn_80022688(arg0);
+    fn_800225B0(arg0 + 0x508);
+    fn_80041500(arg0);
+    fn_80041468(arg0 + 0x37C);
+    fn_800415A8(arg0);
+    fn_800415C4(arg0);
 }
 
 s32 fn_8003ABBC(void *arg0) {
