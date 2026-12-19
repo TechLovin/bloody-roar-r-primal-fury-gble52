@@ -18,7 +18,6 @@ typedef struct Obj80138790 {
     f32 unk168;
     f32 coef[3][3];
     f32 st[3];
-    u8 pad19C[0x4];
     f32 unk19C;
     f32 unk1A0;
     s32 unk1A4;
