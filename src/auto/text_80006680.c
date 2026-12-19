@@ -8,6 +8,7 @@ static inline void push_free(s32 **head, s32 *n) {
 
 typedef struct { f32 x, y, z; } LV3;
 typedef struct { u16 flags; u16 pad; u16 pad2; s16 count; u8 pad3[0x10]; s32 field18; } Unk8003C55C;
+void fn_8003C55C(void *arg0, s32 arg1);
 typedef struct Slot4A618 {
     u32 flags;
     s16 s4;
@@ -13244,8 +13245,10 @@ void fn_800B764C(u8 *obj) {
     }
 }
 
-u32 fn_800B76E4(s32 a0, u8 *arg1) {
+u32 fn_800B76E4(s32 a0, u8 *a1) {
     extern char lbl_801FED58, lbl_801FED60;
+    s32 pad[4];
+    u8 *arg1 = a1;
     u8 *arg0 = (u8 *)a0;
     u32 v;
     if (arg0 != NULL) {
