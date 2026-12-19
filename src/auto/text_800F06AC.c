@@ -4568,22 +4568,25 @@ void OSReport(const char *msg, ...) {
     vprintf(msg, args);
 }
 Node *fn_800F85A4(void);
+#pragma peephole off
 void fn_800F8BAC(void *file, int line, void *msg, ...) {
     VaList_ args;
     u32 i;
-    u32 *p;
+    Node *n;
     OSDisableInterrupts();
     __builtin_va_info(&args);
     vprintf(msg, args);
     OSReport(" in \"%s\" on line %d.\n", file, line);
     OSReport("\nAddress:      Back Chain    LR Save\n");
-    for (i = 0, p = (u32 *)fn_800F85A4(); p && (u32)p != 0xFFFFFFFF && i++ < 16; p = (u32 *)*p) {
-        OSReport("0x%08x:   0x%08x    0x%08x\n", p, p[0], p[1]);
+    i = 0;
+    n = fn_800F85A4();
+    while (n != 0 && (u32)n != 0xFFFFFFFF && i++ < 0x10) {
+        OSReport("0x%08x:   0x%08x    0x%08x\n", n, n->next, n->unk4);
+        n = n->next;
     }
     PPCHalt();
 }
-
-#pragma scheduling reset
+#pragma peephole reset
 extern u32 __OSErrorTable[];
 u32 OSSetErrorHandler(u32 error, u32 handler) {
     u32 *p = (u32 *)((u8 *)__OSErrorTable + ((error & 0xFFFF) << 2));
@@ -4648,28 +4651,28 @@ extern u16 lbl_8019F420[];
 extern u16 lbl_8019F5A0[];
 u16 fn_800F919C(void);
 s32 fn_800F8EF4(u16 c) {
-    s32 lo, hi;
+    s32 row, lo;
     if (fn_800F919C() == 1) {
         if (c >= 0x20 && c <= 0xDF) {
             return lbl_8019F420[c - 0x20];
         }
         if (c > 0x889E && c <= 0x9872) {
             lo = c & 0xFF;
-            hi = c >> 8;
+            row = c >> 8;
             lo -= 0x40;
-            hi = (hi - 0x88) * 0xBC;
+            row = (row - 0x88) * 0xBC;
             if (lo >= 0x40) lo--;
             if (lo >= 0xBC) return 0;
-            return hi + lo + 0x2BE;
+            return row + lo + 0x2BE;
         }
         if (c >= 0x8140 && c < 0x879E) {
             lo = c & 0xFF;
-            hi = c >> 8;
+            row = c >> 8;
             lo -= 0x40;
-            hi = (hi - 0x81) * 0xBC;
+            row = (row - 0x81) * 0xBC;
             if (lo >= 0x40) lo--;
             if (lo >= 0xBC) return 0;
-            return lbl_8019F5A0[hi + lo];
+            return lbl_8019F5A0[row + lo];
         }
     } else if (c > 0x20 && c <= 0xFF) {
         return c - 0x20;
@@ -5889,35 +5892,38 @@ s32 fn_800FBA0C(s32 arg0, s32 arg1, s32 arg2) {
     return !err;
 }
 
+static s32 ReadSram(void *buffer) {
+    extern void DCInvalidateRange(void *, u32);
+    extern s32 EXIDma(s32, void *, s32, s32, u32);
+    extern s32 EXISelect(s32, s32, s32);
+    extern s32 EXIImm(s32, u32 *, s32, s32, s32);
+    extern s32 EXISync(s32);
+    s32 err;
+    u32 cmd;
+    DCInvalidateRange(buffer, 0x40);
+    if (!EXILock(0, 1, 0)) {
+        return 0;
+    }
+    if (!EXISelect(0, 1, 3)) {
+        EXIUnlock(0);
+        return 0;
+    }
+    cmd = 0x20000100;
+    err = !EXIImm(0, &cmd, 4, 1, 0);
+    err |= !EXISync(0);
+    err |= !EXIDma(0, buffer, 0x40, 0, 0);
+    err |= !EXISync(0);
+    err |= !EXIDeselect(0);
+    EXIUnlock(0);
+    return !err;
+}
+
 void __OSInitSram(void) {
     extern char Scb_801CFE00[];
-    extern void DCInvalidateRange(void *, u32);
-    extern s32 EXIDma(s32, u32, s32, s32, u32);
-    extern s32 EXISelect(s32, s32, s32);
-    extern s32 EXIImm(s32, s32, s32, s32, s32);
-    extern s32 EXISync(s32);
-    u32 cmd;
-    char *sram = Scb_801CFE00;
-    s32 err = 0;
-    *(s32 *)(sram + 0x44) = err;
-    *(s32 *)(sram + 0x48) = err;
-    DCInvalidateRange(sram, 0x40);
-    if (EXILock(0, 1, 0)) {
-        if (!EXISelect(0, 1, 3)) {
-            EXIUnlock(0);
-        } else {
-            cmd = 0x20000100;
-            err = !EXIImm(0, (s32)&cmd, 4, 1, 0);
-            err |= !EXISync(0);
-            err |= !EXIDma(0, (u32)sram, 0x40, 0, 0);
-            err |= !EXISync(0);
-            err |= !EXIDeselect(0);
-            EXIUnlock(0);
-            err = !err;
-        }
-    }
-    *(s32 *)(sram + 0x4C) = err;
-    *(s32 *)(sram + 0x40) = 0x40;
+    *(s32 *)(Scb_801CFE00 + 0x44) = 0;
+    *(s32 *)(Scb_801CFE00 + 0x48) = 0;
+    *(s32 *)(Scb_801CFE00 + 0x4C) = ReadSram(Scb_801CFE00);
+    *(s32 *)(Scb_801CFE00 + 0x40) = 0x40;
 }
 
 #pragma peephole off
@@ -15898,10 +15904,8 @@ s32 fn_80112324(s32 arg0, s32 arg1, u8 *arg2) {
     s32 r;
     s32 var_r30;
     u8 *p;
-    if (arg1 >= 0) {
-        if (arg1 >= 0x7F) {
-            return -0x80;
-        }
+    if (arg1 < 0 || arg1 >= 0x7F) {
+        return -0x80;
     }
     r = fn_8010D10C(arg0, &sp14);
     if (r < 0) {
@@ -16315,8 +16319,8 @@ s32 fn_8011304C(u32 arg0, s32 arg1, s32 arg2, s32 arg3) {
 s32 fn_80113174(s32 *arg0) {
     extern s32 lbl_801FEFA0;
     extern s32 lbl_801FFBF0;
-    s32 cmd;
     s32 err;
+    s32 cmd;
     s32 EXIDeselect(s32);
     s32 EXIImm(s32, s32 *, s32, s32, s32);
     s32 EXISelect(s32, s32, s32);
