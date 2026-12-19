@@ -2429,21 +2429,18 @@ void fn_80006D40(f32 *v, f32 *w, f32 k) {
     extern f32 lbl_80200120, lbl_80200138, lbl_8020013C;
     f32 dot = w[0] * v[0] + w[1] * v[1] + w[2] * v[2];
     f32 t;
+    f32 *py = v + 1;
+    f32 *pz = v + 2;
     if (dot >= lbl_80200120) {
         return;
     }
-    {
-        f32 *py = &v[1];
-        f32 *pz = &v[2];
-        t = dot * lbl_80200138;
-        v[0] += w[0] * t;
-        v[1] += w[1] * t;
-        v[2] += w[2] * t;
-        k = lbl_8020013C - k;
-        v[0] *= k;
-        *py *= k;
-        *pz *= k;
-    }
+    t = dot * lbl_80200138;
+    v[0] += w[0] * t;
+    v[1] += w[1] * t;
+    v[2] += w[2] * t;
+    v[0] *= (k = lbl_8020013C - k);
+    *py *= k;
+    *pz *= k;
 }
 
 void fn_80006DDC(f32 *arg0, f32 *arg1) {
@@ -2865,13 +2862,15 @@ s32 arg1;
     Blk *start = *arg0;
     Blk *b = start;
     Blk *n;
+    u32 rest;
+    u32 avail;
     u32 want = (arg1 + 0x1F) & ~0x1F;
     int ret;
     for (;;) {
         if (b->c == 0) {
-            u32 avail = b->size - 0x20;
+            avail = b->size - 0x20;
             if (avail >= want) {
-                u32 rest = avail - want;
+                rest = avail - want;
                 if (rest >= 0x60) {
                     n = (Blk *)((u8 *)b + want + 0x20);
                     n->c = 0;
@@ -2978,13 +2977,11 @@ static inline s32 fn_80007A84_count(char *arg0) {
 
 void fn_80007A84(void *arg0) {
     AllocNode *n = (AllocNode *)((char *)arg0 + 4);
-    AllocNode *head = n;
+    AllocNode *next;
     s32 cnt = 0;
-    s32 c;
     do {
-        c = n->unkC;
-        n = n->next;
-        switch (c) {
+        next = n->next;
+        switch (n->unkC) {
         case 0:
             cnt++;
             break;
@@ -2993,7 +2990,8 @@ void fn_80007A84(void *arg0) {
         default:
             break;
         }
-    } while (n != head);
+        n = next;
+    } while (n != (AllocNode *)((char *)arg0 + 4));
     fn_80007A48(arg0);
     fn_80007A48(arg0);
 }
@@ -5061,15 +5059,16 @@ s32 fn_8000BA58(s32 arg0, s32 arg1, s32 arg2, s32 arg3) {
 
 s32 fn_8000BAF4(s32 arg0, s32 arg1, s32 arg2, s32 arg3) {
     extern void fn_8000B310(const char *, ...);
-    extern s32 fn_80104EF4(void *);
+    extern s32 fn_80104EF4(s32, void *);
     extern void fn_80104FBC(void *);
     extern void fn_80105448(void *, s32, s32, s32, s32);
     extern char lbl_8017BA50[];
     u8 sp18[0x40];
     s32 temp_r31;
+    s32 name = arg0;
 
-    if (fn_80104EF4(sp18) == 0) {
-        fn_8000B310(lbl_8017BA50, arg0);
+    if (fn_80104EF4(name, sp18) == 0) {
+        fn_8000B310(lbl_8017BA50, name);
     }
     temp_r31 = (arg3 + 0x1F) & 0xFFFFFFE0;
     fn_80105448(sp18, arg1, temp_r31, arg2, 2);
@@ -5768,10 +5767,9 @@ u32 fn_8000CE28(char *name) {
             s = len + s;
             s -= 0xF;
         }
-        if (fn_800EEF54((s32)n, s) != 0) {
-            continue;
+        if (fn_800EEF54((s32)n, s) == 0) {
+            goto done;
         }
-        goto done;
     }
     e = 0;
 done:
@@ -6361,6 +6359,7 @@ s32 fn_8000DB64(u32 *arg0) {
 void fn_8000DBCC(void) {
     extern char lbl_801AA400[];
     char *p = lbl_801AA400;
+    u32 **fl = (u32 **)(p + 4);
     u32 *n;
     u32 *item;
     u32 *next;
@@ -6368,7 +6367,6 @@ void fn_8000DBCC(void) {
     u32 *prev;
     u32 *nx;
     u32 *q;
-    u32 **fl = (u32 **)(p + 4);
     if (*(u32 *)(p + 4) == 0) {
         return;
     }
@@ -63208,16 +63206,15 @@ extern s32 **lbl_801FF820;
 void fn_800C9110(char *arg0) {
     char *t = fn_80163148(0xB, 0xA);
     s32 *cnt;
-    char *prev;
-    char *next;
-    s32 **head;
-    s32 *node;
-    if (t == NULL) {
-        return;
-    } else {
-        cnt = *(s32 **)(t + 0x2C);
-        next = *(char **)(arg0 + 0xC);
+    if (t == NULL) goto done;
+    cnt = *(s32 **)(t + 0x2C);
+    {
+        char *next;
+        char *prev;
+        s32 *node;
+        s32 **head;
         prev = *(char **)(arg0 + 8);
+        next = *(char **)(arg0 + 0xC);
         *(char **)(prev + 8) = next;
         *(char **)(next + 4) = prev;
         if (*(void (**)(s32))(arg0 + 0x40) != NULL) {
@@ -63229,6 +63226,8 @@ void fn_800C9110(char *arg0) {
         *head = node;
         cnt[4]--;
     }
+done:
+    return;
 }
 
 void fn_800C91A4(C91List *l) {
@@ -70135,11 +70134,11 @@ void fn_800E5914(void *arg0) {
     extern void **lbl_801FF850;
     extern void **lbl_801FF854;
     void fn_800085D0(void);
-    void **p;
-    void **n;
-    void **q;
-    void **e;
     void **h;
+    void **e;
+    void **q;
+    void **n;
+    void **p;
     p = ((void ***)arg0)[3];
     while ((n = (void **)p[0]) != (void **)1) {
         q = (void **)n[8];
