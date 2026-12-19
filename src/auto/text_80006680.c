@@ -1,5 +1,6 @@
 /* Functions from 0x80006680 to 0x800EBFE8, found by decomp-toolkit. */
 #include "common.h"
+typedef struct { u8 r, g, b, a; } Col8B380;
 typedef struct S8003F018Sub { u8 pad0[0x18]; void *f18; } S8003F018Sub;
 typedef struct S8003F018Src {
     u8 pad0[0x30]; S8003F018Sub *f30; u8 pad34[0x14]; void *f48; u8 pad4c[4]; void *f50;
@@ -15268,8 +15269,8 @@ void fn_8003E098(s32 idx, u8 *a, u8 *b, s32 kind) {
     case 2: base = (Ent1C *)(lbl_801AA6A0 + 0x434); break;
     case 3: base = (Ent1C *)(lbl_801AA6A0 + 0x31C); break;
     }
-    n = lbl_801FF538 + lbl_801FF53C;
     e = base + idx;
+    n = lbl_801FF538 + lbl_801FF53C;
     if (idx < n) {
         if (idx < lbl_801FF53C) return;
         for (i = n - 2; i >= idx; i--) {
