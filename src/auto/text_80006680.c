@@ -33840,14 +33840,13 @@ s32 *fn_800D8CD0(s32 a, u8 *arg1, s32 *arg2) {
     return arg2 + 2;
 }
 
+#pragma dont_inline on
 u8 *fn_800D8D78(u8 *a, u8 *b) {
     extern u8 lbl_801A8D78[];
     extern s16 lbl_801AA12C[];
     extern s16 lbl_801AA188[];
     extern u8 *fn_8016BC70(s32, s32, s32);
     extern f32 lbl_80201438, lbl_8020143C, lbl_80201440, lbl_80201444, lbl_80201448;
-    s32 (*f)(void *, void *, s32) = (s32 (*)(void *, void *, s32))fn_800C5B7C;
-    void (*g)(f32 *, s32, s32) = (void (*)(f32 *, s32, s32))fn_800C540C;
     u8 *t;
     f32 *p = (f32 *)(lbl_801A8D78 + 0xF60);
     f32 *q = (f32 *)(lbl_801A8D78 + 0xF70);
@@ -33856,11 +33855,11 @@ u8 *fn_800D8D78(u8 *a, u8 *b) {
     if (!(*(u32 *)((u8 *)lbl_801AA188 + 4) & 8)) {
         return b + 0xC;
     }
-    t = (u8 *)f(*(void **)(a + 0x10C), *(void **)(a + 0x108), *(s32 *)b);
+    t = (u8 *)fn_800C5B7C(*(void **)(a + 0x10C), *(void **)(a + 0x108), *(s32 *)b);
     p[0] = *(f32 *)(t + 0xC);
     p[1] = *(f32 *)(t + 0x1C);
     p[2] = *(f32 *)(t + 0x2C);
-    g(q, -(*(s32 *)(a + 0x280) + 0x8000),
+    fn_800C540C(q, -(*(s32 *)(a + 0x280) + 0x8000),
       -((s16)(*(s32 *)(a + 0x190) + (*(s32 *)(a + 0x19C) + *(s32 *)(a + 0x278))) - 0x4000));
     *(s32 *)(lbl_801A8D78 + 0x60) = *(s32 *)(b + 4);
     *(s32 *)(lbl_801A8D78 + 0x64) = *(s32 *)(b + 8);
@@ -33900,7 +33899,7 @@ u8 *fn_800D8D78(u8 *a, u8 *b) {
     }
     return b + 0xC;
 }
-
+#pragma dont_inline reset
 s32 *fn_800D8FD4(s32 a, u8 *arg1, s32 *arg2) {
     extern void fn_80008544(s32, s32, s32);
     *(s32 *)(lbl_801A8D78 + 0x60) = arg2[0];
@@ -37022,30 +37021,3 @@ void *__va_arg(__va_list_struct *ap, unsigned char type) {
 }
 typedef struct Ent { s32 a; s32 b; s32 c; s32 d; u8 e; u8 pad; u16 f; s32 g; } Ent;
 extern void fn_800B1104(void);
-typedef struct UnkE {
-    char pad0[0x8];
-    int u8;
-    char pad1[0x14];
-    int u1C;
-    int u20;
-    int u24;
-    char pad2[0x24];
-    int u4C;
-    int u50;
-    int u54;
-    int u58;
-    char pad3[0xC];
-    int u64;
-    char pad4[4];
-    int u6C;
-} UnkE;
-
-typedef struct UnkD {
-    char pad[0x88];
-    UnkE* a;
-    UnkE* b;
-    UnkE* c;
-    UnkE* d;
-    UnkE* e;
-    UnkE* f;
-} UnkD;
