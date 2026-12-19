@@ -1,5 +1,18 @@
 /* Functions from 0x80006680 to 0x800EBFE8, found by decomp-toolkit. */
 #include "common.h"
+typedef struct { f32 x, y, z; } V3_92294;
+static inline void v3_lerp_92294(V3_92294 *p, f32 *tgt, f32 s) {
+    V3_92294 d;
+    d.x = tgt[0] - p->x;
+    d.y = tgt[1] - p->y;
+    d.z = tgt[2] - p->z;
+    d.x *= s;
+    d.y *= s;
+    d.z *= s;
+    p->x += d.x;
+    p->y += d.y;
+    p->z += d.z;
+}
 typedef struct Ctx2FE4 { s32 state; s32 unk4; s16 sel; } Ctx2FE4;
 #define C ((Ctx2FE4 *)ctx)
 #define F8 ((w >> 8) & 0xFF)
