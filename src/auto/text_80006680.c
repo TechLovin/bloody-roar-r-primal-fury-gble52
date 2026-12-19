@@ -6486,10 +6486,7 @@ void fn_8002E124(void *arg0, s32 arg1) {
     fn_8000CAD4(0);
     p = fn_8006C780((s32)(b + 0x24), 5, 0);
     if (p != NULL) {
-        u8 *q = *(u8 **)(p + 0x18);
-        lbl_801FF530 = (s32)arg0;
-        *(s32 *)(q + 0x68) = arg1;
-        return;
+        *(s32 *)(*(u8 **)(p + 0x18) + 0x68) = arg1;
     }
     lbl_801FF530 = (s32)arg0;
 }
@@ -13246,6 +13243,29 @@ void fn_800B764C(u8 *obj) {
     }
 }
 
+u32 fn_800B76E4(s32 a0, u8 *arg1) {
+    extern char lbl_801FED58, lbl_801FED60;
+    u8 *arg0 = (u8 *)a0;
+    u32 v;
+    if (arg0 != NULL) {
+        if (arg0 == NULL) {
+            fn_801615F4(&lbl_801FED58, 0x476, &lbl_801FED60);
+        }
+        fn_80094694((struct EObj *)arg0);
+        if (arg0 == NULL) {
+            v = 0;
+        } else {
+            v = *(u32 *)(arg0 + 0xC);
+        }
+        if (v != 0) {
+            *(u32 *)(arg1 + 0x50) = v;
+            return v;
+        }
+    }
+    *(u32 *)(arg1 + 0x50) = 0;
+    return 0;
+}
+
 extern char lbl_801FED58, lbl_801FED60;
 
 s32 fn_800B7768(f32 *a, f32 *b, f32 f) {
@@ -16533,4 +16553,3 @@ void *__va_arg(__va_list_struct *ap, unsigned char type) {
     }
     return addr;
 }
-typedef struct { u16 flags; u16 pad; u16 pad2; s16 count; u8 pad3[0x10]; s32 field18; } Unk8003C55C;
