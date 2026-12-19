@@ -30203,9 +30203,14 @@ s32 fn_80046868() {
 s32 fn_800468F4(s32 unused) {
     extern s32 fn_80006854(f32, f32);
     void *fn_801444D8(s32);
-    f32 pad[13];
-    u8 *h = fn_80046868_get();
-    u8 *t = fn_801444D8(*(s32 *)(h + 0x28));
+    void *fn_8016317C(s32);
+    f32 pad[8];
+    u8 *h = fn_8016317C(0);
+    u8 *t;
+    if (h == NULL) {
+        h = fn_80046868_mk(0, 0, 0x80);
+    }
+    t = fn_801444D8(*(s32 *)(h + 0x28));
     return -fn_80006854(*(f32 *)(t + 0x20), *(f32 *)(t + 0x28));
 }
 f32 fn_80046994(void *arg0) {
@@ -54074,18 +54079,14 @@ void fn_800A73DC(u32 arg0) {
     extern u8 lbl_801A8D78[];
     extern SndBuf711 *lbl_801FF710;
     u8 *q;
-    u8 b0, b1, b2;
     if (*(u32 *)(lbl_801A8D78 + 0x3C) == 0 && lbl_801FF710 != NULL) {
         if (lbl_801FF710->cur != NULL) {
             *lbl_801FF710->cur++ = 0x87;
             q = lbl_801FF710->cur;
-            b2 = arg0 >> 16;
             q[3] = arg0;
-            q[2] = b2;
-            b1 = arg0 >> 8;
-            q[1] = b1;
-            b0 = arg0 >> 24;
-            q[0] = b0;
+            q[2] = arg0 >> 16;
+            q[1] = arg0 >> 8;
+            q[0] = arg0 >> 24;
             lbl_801FF710->cur = q + 4;
             if (*(u32 *)(lbl_801A8D78 + 0x3C) == 0 && lbl_801FF710 != NULL) {
                 q = lbl_801FF710->cur;
@@ -65664,29 +65665,24 @@ extern void fn_80165CC0();
 extern void fn_8016A200();
 extern void fn_800C9700(void);
 void fn_800C9660(void) {
-    s32 i = 0;
     void **p = lbl_801FCDC8;
-    void *n;
     void *next;
-    do {
-        n = *p;
-        while (n != NULL) {
+    s32 i;
+    void *n;
+    void *m;
+    for (i = 0; i < 16; i++, p++) {
+        for (n = *p; n != NULL; n = next) {
             next = *(void **)n;
             if (*((u8 *)n + 8) < 0x1C) {
-                fn_80165CC0(n);
+                fn_80165CC0();
             }
-            n = next;
         }
-        i++;
-        p++;
-    } while (i < 16);
-    n = lbl_8020007C;
-    while (n != NULL) {
-        next = *(void **)n;
-        if (*((u8 *)n + 0x18) < 0x1C) {
-            fn_8016A200(n);
+    }
+    for (m = lbl_8020007C; m != NULL; m = next) {
+        next = *(void **)m;
+        if (*((u8 *)m + 0x18) < 0x1C) {
+            fn_8016A200();
         }
-        n = next;
     }
 }
 
