@@ -12244,7 +12244,7 @@ s32 fn_8002E8A4(u8 *arg0, s32 arg1) {
     }
     switch (*(s32 *)(arg0 + 0xD0)) {
     case 0:
-        if (fn_8002E64C(arg0) != 0) {
+        if (fn_8002E64C(arg0, arg1) != 0) {
             *(s32 *)(arg0 + 0xD0) = *(s32 *)(arg0 + 0xD0) + 1;
         }
         break;
