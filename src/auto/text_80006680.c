@@ -1,6 +1,27 @@
 /* Functions from 0x80006680 to 0x800EBFE8, found by decomp-toolkit. */
 #include "common.h"
 
+typedef struct E4388 {
+    s32 unk0;
+    s32 unk4;
+    void *unk8;
+    void *unkC;
+    s32 unk10;
+    u8 pad14[0xC];
+    s32 unk20;
+    s32 *unk24;
+    s16 unk28;
+    u8 pad2A[0x16];
+    s32 unk40;
+    s32 unk44;
+    u8 pad48[0x30];
+    s32 unk78;
+    s32 unk7C;
+    f32 unk80;
+    u8 pad84[8];
+    s16 unk8C;
+    u8 pad8E[2];
+} E4388;
 typedef struct F9A4_Ent { char pad0[0x2c]; s16 unk2C; char pad2E[0x4c-0x2e]; } F9A4_Ent;
 typedef struct F9A4_Obj8 { int pad0; int unk4; } F9A4_Obj8;
 typedef struct F9A4_Ctx { char pad0[4]; int unk4; F9A4_Obj8 *unk8; char padC[0x100-0xc]; s16 unk100; } F9A4_Ctx;
