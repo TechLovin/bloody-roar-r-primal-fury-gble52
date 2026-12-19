@@ -24919,6 +24919,21 @@ void fn_8003B440(void *arg0, s32 arg1, s32 arg2) {
     *(s32 *)(p + 0x5C) = 0;
 }
 
+static inline void fn_8003B510_init(void *p, s32 base, s32 zero) {
+    s16 *h = (s16 *)p;
+    s32 *w = (s32 *)p;
+    s32 i;
+    h[5] = base;
+    h[6] = zero;
+    h[7] = 0;
+    w[0x60 / 4] = 0;
+    for (i = 0; i < 9; i++) {
+        w[0x64 / 4 + i] = (base + i) % 18;
+    }
+    for (i = 0; i < 9; i++) {
+        w[0x88 / 4 + i] = zero;
+    }
+}
 void fn_8003B510(void *p, s32 unused) {
     s16 *h = (s16 *)p;
     s32 *w = (s32 *)p;
