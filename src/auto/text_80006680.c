@@ -8,6 +8,7 @@ static inline void cross_c56(V3_c56 *a, V3_c56 *b, V3_c56 *o) {
     o->y = az * bx - ax * bz;
     o->z = ax * by - ay * bx;
 }
+typedef struct F164Ctx { u8 pad0[0x10]; u8 *ents[0x17]; u8 pad6C[0xC4 - 0x6C]; u8 *pC4; u8 *pC8; u8 padCC[0xD8 - 0xCC]; s32 fD8; s32 fDC; u8 padE0[4]; s32 fE4; } F164Ctx;
 typedef struct B8288Ent { u8 pad0[0xA8]; s32 unkA8; u8 padAC[0xB4 - 0xAC]; } B8288Ent;
 typedef struct A23CSlot { u8 pad0[0xE9]; u8 unkE9; } A23CSlot;
 typedef struct A23CSel { u8 pad0[0x18]; s32 *list; u8 pad1C[4]; s32 count; u8 pad24[0x54]; s32 n0; s32 n1; u8 pad80[8]; s32 a0[9]; s32 a1[1]; } A23CSel;
