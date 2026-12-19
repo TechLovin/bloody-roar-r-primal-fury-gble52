@@ -4483,6 +4483,7 @@ void fn_80017030(u8 *arg0, u8 *arg1) {
 void fn_8001708C(s32 a0, s32 arg1) {
     u8 *arg0 = (u8 *)a0;
     s32 off, i;
+    u32 *p1;
     switch (arg1) {
     case 0:
         for (i = 0, off = 0; i < *(s32 *)(arg0 + 0x34); i++, off += 0x40) {
@@ -4492,9 +4493,9 @@ void fn_8001708C(s32 a0, s32 arg1) {
         break;
     case 1:
         for (off = 0, i = 0; i < *(s32 *)(arg0 + 0x34); i++, off += 0x40) {
-            u32 *p = (u32 *)(*(u8 **)(arg0 + 0x3C) + off);
-            if (*p & 0x3C) {
-                *p &= ~1;
+            p1 = (u32 *)(*(u8 **)(arg0 + 0x3C) + off);
+            if (*p1 & 0x3C) {
+                *p1 &= ~1;
             }
         }
         break;
@@ -11966,7 +11967,6 @@ void fn_800B3704(void *arg0, s32 arg1, s32 arg2, s32 arg3) {
     M2C_FIELD(arg0, s32 *, 0x18) = arg3;
 }
 
-s32 fn_8014B7B0();
 u8 fn_800B3764(void) {
     s32 fn_801507F8();
     void fn_80157650();
