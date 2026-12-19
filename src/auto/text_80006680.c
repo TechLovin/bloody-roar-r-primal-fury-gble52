@@ -85,6 +85,7 @@ static inline void gx_quad_vtx(f32 x, f32 y, s16 h, s32 sx, s32 sy, f32 u, f32 v
     GXWGFifoF.f32 = v;
 }
 void fn_801197CC(u32, u32);
+extern f32 fn_80103CB4(f32 *, f32 *);
 typedef struct { f32 a, b, c, d; } V4_17;
 static inline void snd_put16(u8 **cur, u32 v) {
     u8 *q = *cur;
