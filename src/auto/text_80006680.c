@@ -10,6 +10,12 @@ extern u8 lbl_80178CB4[];
 extern s32 lbl_80200B10, lbl_80200B14, lbl_80200B18, lbl_80200B1C;
 
 s32 fn_8008ED30(void);
+void fn_8001E430(void *, s32);
+void fn_800415A8(void *);
+void fn_800415C4(void *);
+void fn_80022688(s16 *);
+void fn_8002A918(u8 *);
+void fn_80041500(u8 *);
 extern char lbl_801CC700[];
 s32 fn_800EB5F4(u8 *arg0, s32 arg1);
 void fn_8017795C(void *, s32 *, s32);
@@ -27535,8 +27541,8 @@ u8 *fn_800E0F10(s32 arg0, s32 arg1, u8 *arg2, s32 arg3, s32 arg4, s32 arg5) {
     E0F10_Node *n;
     s32 h;
     E0F10 *p;
-    s32 i;
     E0F10_Node *next;
+    s32 i;
     p = (E0F10 *)fn_80008064(0x10, (s32)fn_800E10D8, (AllocNode **)lbl_801FF860);
     if (p == NULL) {
         return NULL;
