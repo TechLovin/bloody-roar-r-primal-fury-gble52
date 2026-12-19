@@ -7205,6 +7205,65 @@ void fn_80023140(u8 *arg0) {
     *(s16 *)(g + 0x520) = *(s16 *)(arg0 + 0x4C);
 }
 
+void fn_80023194(s32 arg0) {
+    extern void fn_8003B440(void *, s32, s32);
+    s32 i;
+    u8 *p;
+    u8 *g = (u8 *)&lbl_801AAFF8;
+    i = 0;
+    *(s32 *)(g + 0x0) = 0;
+    p = g + i * 0x170;
+    *(s32 *)(g + 0x8) = 0;
+    *(s32 *)(g + 0xC) = 0;
+    *(s32 *)(g + 0x10) = 0;
+    *(s32 *)(g + 0x14) = 0;
+    *(s32 *)(g + 0x18) = 0;
+    *(s32 *)(g + 0x1C) = 0;
+    *(s32 *)(g + 0x20) = 0;
+    *(s32 *)(g + 0x24) = 0;
+    *(s32 *)(g + 0x28) = 0;
+    *(s32 *)(g + 0x2C) = 0x10;
+    *(s32 *)(g + 0x30) = 0xB;
+    *(s32 *)(g + 0x34) = 0;
+    *(s32 *)(g + 0x38) = 1;
+    *(s32 *)(g + 0x3C) = 0x4B;
+    *(s32 *)(g + 0x40) = 9;
+    *(s32 *)(g + 0x4C) = 0;
+    *(s32 *)(g + 0x44) = 0;
+    *(s32 *)(g + 0x48) = 0;
+    *(s32 *)(g + 0x50) = 0;
+    *(s32 *)(g + 0x54) = 4;
+    *(s32 *)(g + 0x9C) = 0;
+    *(s32 *)(g + 0xA0) = 0;
+    *(s32 *)(g + 0x70) = 0;
+    do {
+        fn_8003B440(p + 0xA4, i, arg0);
+        i += 1;
+        p += 0x170;
+    } while (i < 4);
+    *(s32 *)(g + 0x664) = 0;
+    *(s32 *)(g + 0x668) = 0;
+    *(s32 *)(g + 0x66C) = 0;
+    *(s32 *)(g + 0x670) = 0;
+    *(s32 *)(g + 0x674) = 0;
+    *(s32 *)(g + 0x690) = 0;
+    *(s32 *)(g + 0x694) = -1;
+    *(s32 *)(g + 0x698) = -1;
+    *(s32 *)(g + 0x6A8) = -1;
+    *(s32 *)(g + 0x69C) = -1;
+    *(s32 *)(g + 0x6AC) = -1;
+    *(s32 *)(g + 0x6A0) = -1;
+    *(s32 *)(g + 0x6B0) = -1;
+    *(s32 *)(g + 0x6A4) = -1;
+    *(s32 *)(g + 0x6B4) = -1;
+    *(s32 *)(g + 0x678) = 0;
+    *(s32 *)(g + 0x67C) = 0;
+    *(s32 *)(g + 0x680) = 0;
+    *(s32 *)(g + 0x684) = 0;
+    *(s32 *)(g + 0x688) = 0;
+    *(s32 *)(g + 0x68C) = 0;
+}
+
 extern s32 fn_8003DED8(void *, s32);
 extern void fn_8002E124(void *, s32);
 extern void fn_8003E098();
@@ -12220,12 +12279,10 @@ s32 fn_80060B00(SelMenuA *a, SelMenuB *b) {
     s32 i, j;
     if (a != NULL) {
         SelInner *p = (SelInner *)&a->items[0];
-        ColorItem **list = p->items;
-        s32 start = *(s16 *)(tbl + a->page * 4 + 0xD34);
-        s32 end = *(s16 *)(tbl + a->page * 4 + 0xD36);
-        if (a->page != 0) {
-            list = &p->items[10];
-        }
+        ColorItem **list;
+        s16 start = *(s16 *)(tbl + a->page * 4 + 0xD34);
+        s16 end = *(s16 *)(tbl + a->page * 4 + 0xD36);
+        list = (a->page != 0) ? &p->items[10] : p->items;
         for (j = start; j < end; j++) {
             if (j == p->sel) {
                 list[j]->color = 0xFF8020FF;
@@ -12234,8 +12291,8 @@ s32 fn_80060B00(SelMenuA *a, SelMenuB *b) {
             }
         }
     } else if (b != NULL) {
-        s32 start = *(s16 *)(tbl + b->page * 4 + 0xD34);
-        s32 end = *(s16 *)(tbl + b->page * 4 + 0xD36);
+        s16 start = *(s16 *)(tbl + b->page * 4 + 0xD34);
+        s16 end = *(s16 *)(tbl + b->page * 4 + 0xD36);
         for (i = 0; i < 2; i++) {
             ColorItem **row = &b->items[i * 13];
             for (j = start; j < end; j++) {
@@ -13518,10 +13575,11 @@ s32 fn_8008DFB4(s32 arg0, s32 arg1) {
     extern char lbl_801FEA40[8], lbl_801FEA48[8], lbl_801FEA50[8], lbl_801FEA58[8];
     extern s32 *lbl_801FF63C;
     extern s32 lbl_801FF640, lbl_801FF644;
-    char sp20[200];
-    s32 r27;
     s32 a, b, c, d;
     s32 *node;
+    s32 r27;
+    char sp20[200];
+    char pad[16];
 
     lbl_801FF640 += 1;
     lbl_801FF644 += 1;
