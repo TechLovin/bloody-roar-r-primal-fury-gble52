@@ -311,7 +311,7 @@ typedef struct E2434Obj {
 } E2434Obj;
 typedef struct FnSub30 { char pad0[0x18]; void *unk18; } FnSub30;
 typedef struct FnObj {
-    char pad0[0x30]; FnSub30 *unk30;
+    char pad0[0x20]; u32 unk20; char pad24[0xC]; FnSub30 *unk30;
     char pad34[0x48 - 0x34]; void *unk48;
     char pad4C[4]; void *unk50;
     char pad54[0x78 - 0x54]; void *unk78;
