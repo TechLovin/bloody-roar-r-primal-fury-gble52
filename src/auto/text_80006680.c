@@ -7,6 +7,7 @@ static inline void push_free(s32 **head, s32 *n) {
 }
 
 typedef struct { f32 x, y, z; } LV3;
+typedef struct { f32 a, b, c, d; } V4_17;
 typedef struct Sub17 { u32 flags; u8 pad[0x18]; f32 f1C; u8 pad2[0x20]; } Sub17;
 typedef struct Node17 { u8 pad[0xC]; struct Node17 *next; u8 pad2[0x24]; s32 count; u8 pad3[4]; Sub17 *items; } Node17;
 typedef struct { char pad[0xA8]; char *obj; char pad2[8]; } Fn48764Ent;
@@ -7154,15 +7155,13 @@ void fn_800317D8(u8 *arg0, u8 *arg1) {
     extern f64 lbl_80200578;
     s32 a = *(s32 *)(arg0 + 0x280);
     s32 idx;
-    s32 j;
     f32 c;
     f64 k;
     *(f32 *)(arg1 + 0x1D8) = lbl_80200530;
     idx = (((u16)((a ^ (a >> 31)) - (a >> 31))) / 4 + 0x3002) >> 2;
     *(f32 *)(arg1 + 0x1D4) = lbl_80200534;
     *(f32 *)(arg1 + 0x1C0) = lbl_80200538;
-    j = idx + 0x1000;
-    *(f32 *)(arg1 + 0x1BC) = lbl_80200570 * -lbl_801FF46C[j & 0x3FFF];
+    *(f32 *)(arg1 + 0x1BC) = lbl_80200570 * -lbl_801FF46C[(idx + 0x1000) & 0x3FFF];
     k = lbl_80200578;
     *(f32 *)(arg1 + 0x1C8) = k * -lbl_801FF46C[idx & 0x3FFF];
     if (*(u32 *)(arg0 + 0x20) & 0xF0) {
@@ -8707,18 +8706,20 @@ s32 fn_80048764(Fn48764Ctx *arg0, s32 arg1, s32 arg2, s32 arg3) {
     extern void fn_801615F4(void *, s32, void *);
     extern char lbl_801FE128, lbl_801FE130;
     extern s32 lbl_801FF548;
+    s32 off;
+    s32 var_r30 = 0;
     char *o;
     s32 ok;
     s32 flags;
     s16 d;
     s32 m;
     s32 a;
-    s32 var_r30 = 0;
 
     if (arg1 < 0) {
         return 0;
     }
-    if ((o = arg0->ents[arg1].obj) != NULL) {
+    off = arg1 * 0xB4;
+    if ((o = ((Fn48764Ent *)((char *)arg0->ents + off))->obj) != NULL) {
         if (o == NULL) {
             fn_801615F4(&lbl_801FE128, 0x232, &lbl_801FE130);
         }
@@ -8738,9 +8739,9 @@ s32 fn_80048764(Fn48764Ctx *arg0, s32 arg1, s32 arg2, s32 arg3) {
         var_r30 = 1;
     }
     if (var_r30 != 0) {
-        fn_8014C1B8(arg0->ents[arg1].obj, 0x10);
+        fn_8014C1B8(((Fn48764Ent *)((char *)arg0->ents + off))->obj, 0x10);
     } else {
-        fn_8014C3B8(arg0->ents[arg1].obj, 0x10);
+        fn_8014C3B8(((Fn48764Ent *)((char *)arg0->ents + off))->obj, 0x10);
     }
     return var_r30;
 }
