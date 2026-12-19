@@ -13585,10 +13585,9 @@ u32 *fn_8006D558(u8 *arg0, u32 *arg1, u32 *arg2) {
 u32 *fn_8006E5C0(void *a0, u8 *a1, u32 *p) {
     extern u32 *fn_8006CC18(void *, void *, s32 **, u32 *);
     extern u32 *fn_8006CDC0(void *, void *, s32 **, s32 **, u32 *);
-    s32 t;
-    s32 v;
     s32 *b;
     s32 *a;
+    s32 t;
     switch ((u8)(*p >> 16)) {
     case 0:
         p = fn_8006CDC0(a0, a1, &a, &b, p);
@@ -13604,19 +13603,24 @@ u32 *fn_8006E5C0(void *a0, u8 *a1, u32 *p) {
         *a = *b;
         *b = t;
         break;
-    case 3:
-        p = fn_8006CC18(a0, a1, &a, p);
-        v = *a;
+    case 3: {
+        s32 *c;
+        s32 v;
+        p = fn_8006CC18(a0, a1, &c, p);
+        v = *c;
         *(s32 **)(a1 + 0x5C) -= 1;
         **(s32 **)(a1 + 0x5C) = v;
         break;
-    case 4:
-        p = fn_8006CC18(a0, a1, &a, p);
+    }
+    case 4: {
+        s32 *d;
+        p = fn_8006CC18(a0, a1, &d, p);
         t = **(s32 **)(a1 + 0x5C);
         *(s32 **)(a1 + 0x5C) += 1;
-        *a = t;
-        *(s32 *)(a1 + 0x54) = *a;
+        *d = t;
+        *(s32 *)(a1 + 0x54) = *d;
         break;
+    }
     }
     return p;
 }
@@ -23192,3 +23196,6 @@ void *__va_arg(__va_list_struct *ap, unsigned char type) {
     }
     return addr;
 }
+typedef struct Pool800AA { u8 pad[0x64]; u8 *start; u8 *cur; s32 used; s32 count; } Pool800AA;
+typedef struct Hdr800AA { u8 pad[0xC]; u8 *head; u8 **tail; } Hdr800AA;
+typedef struct Ent800AA { u8 *next; s16 a; u8 b; u8 c; s16 d8; s16 dA; s16 dC; s16 dE; s16 d10; s16 d12; s32 d14; s32 d18; u8 d1C; u8 d1D; u8 d1E; u8 d1F; f32 f20; f32 f24; f32 f28; f32 f2C; } Ent800AA;
