@@ -4352,7 +4352,7 @@ extern u32 PPCMfmsr(void);
 extern void PPCMtmsr(u32);
 extern void DCEnable(void);
 extern void DMAErrorHandler(s16, u8 *, ...);
-extern u32 OSSetErrorHandler();
+extern u32 OSSetErrorHandler(u32, u32);
 void __OSCacheInit(void) {
     u32 msr;
     if ((PPCMfhid0() & 0x8000) == 0) {
@@ -4475,8 +4475,9 @@ void fn_800F8BAC(void *file, int line, void *msg, ...) {
 #pragma scheduling reset
 extern u32 __OSErrorTable[];
 u32 OSSetErrorHandler(u32 error, u32 handler) {
-    u32 old = __OSErrorTable[error & 0xFFFF];
-    __OSErrorTable[error & 0xFFFF] = handler;
+    u32 *p = (u32 *)((u8 *)__OSErrorTable + ((error & 0xFFFF) << 2));
+    u32 old = *p;
+    *p = handler;
     return old;
 }
 
@@ -12407,7 +12408,11 @@ u32 fn_8010A340(void) {
 
 void fn_8010A350(u32 arg0) {
     u32 *p = (u32 *)0xCC006C00;
-    p[1] = (p[1] & ~0xFF00) | ((arg0 << 8) & 0xFF00);
+    u32 v;
+    p += 1;
+    v = *p;
+    v = (v & ~0xFF00) | ((arg0 << 8) & 0xFF00);
+    *(u32 *)((u32)p - 4 + 4) = v;
 }
 
 u32 fn_8010A36C(void) {
