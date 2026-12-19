@@ -2985,6 +2985,20 @@ void fn_800F91F4(s32 arg0, s32 arg1, s32 arg2) {
     }
 }
 #pragma optimization_level reset
+extern u16 lbl_801FEF38;
+static inline u16 fn_inl_FontEncode(void) {
+    s32 temp_r0;
+    if (lbl_801FEF38 <= 1) {
+        return lbl_801FEF38;
+    }
+    temp_r0 = *(s32 *)0x800000CC;
+    if (temp_r0 != 0) {
+        lbl_801FEF38 = 0;
+    } else {
+        lbl_801FEF38 = (*(u16 *)0xCC00206E & 2) ? 1 : 0;
+    }
+    return lbl_801FEF38;
+}
 typedef struct FontHdr {
     u8 pad0[0x10];
     u16 cellW;
