@@ -1,6 +1,19 @@
 /* Functions from 0x801391C8 to 0x8017882C, found by decomp-toolkit. */
 #include "common.h"
 
+typedef struct FBNode {
+    u8 pad0[4];
+    struct FBNode *next;
+    struct FBNode *child;
+    struct FBNode *list;
+    void *f10;
+    void *f14;
+    void *f18;
+    u8 pad1c[0x64 - 0x1C];
+    void *f64;
+} FBNode;
+extern void fn_8013F9F8(void *, void *, s32, s32, s32, s32);
+
 typedef struct CpySrc { struct CpySrc *child; s32 f4; f32 f8; u8 c, d, e, padF; s32 f10; } CpySrc;
 typedef struct CpyDst { struct CpyDst *child; s32 pad4; s32 f8; s32 fC; u8 f10; u8 pad11[2]; u8 f13, f14, f15; u8 pad16[2]; s16 f18; } CpyDst;
 extern void *fn_801467B4(void);
@@ -2241,9 +2254,13 @@ s32 fn_8013F7BC(s32 a0) {
     void *r;
     Obj14167C *res;
     u16 *p;
+    u32 fl;
     if (arg0 != 0) {
         d = fn_8013F95C();
-        orFlags13F7BC(d, arg0->flags & 0x30000000);
+        fl = arg0->flags;
+        if (d != 0) {
+            d->flags = d->flags | (fl & 0x30000000);
+        }
         fn_801406EC(d, lbl_80201AF0);
         fn_801406FC(d, arg0->f4);
         r = fn_801466A8(arg0->p8);
@@ -7153,18 +7170,17 @@ void fn_80158390(s32 *arg0, void *arg1, f32 farg0) {
     f32 sp2C[3];
     f32 sp20[3];
     f32 sp14[3];
-    u8 *file = lbl_801A7218;
 
     if (arg0 == NULL) {
-        fn_801615F4(file, 0x219, &lbl_801FF318);
+        fn_801615F4(lbl_801A7218, 0x219, &lbl_801FF318);
     }
     if (arg1 == NULL) {
-        fn_801615F4(file, 0x21A, &lbl_801FF320);
+        fn_801615F4(lbl_801A7218, 0x21A, &lbl_801FF320);
     }
     switch (M2C_FIELD(arg1, u16 *, 8) & 3) {
     case 1:
         if (!(farg0 > lbl_80201DB8)) {
-            fn_801615F4(file, 0x21E, file + 0x11C);
+            fn_801615F4(lbl_801A7218, 0x21E, lbl_801A7218 + 0x11C);
         }
         fn_801436D0(arg0[1], sp20);
         fn_8014206C(arg1, sp14);
@@ -7178,7 +7194,7 @@ void fn_80158390(s32 *arg0, void *arg1, f32 farg0) {
         fn_80143814(arg0[1], sp2C);
         break;
     default:
-        fn_801615F4(file, 0x22E, &lbl_801FF328);
+        fn_801615F4(lbl_801A7218, 0x22E, &lbl_801FF328);
         break;
     }
 }
@@ -7894,8 +7910,8 @@ void fn_8015E4C4(u8 **a, s32 *b, u8 *node, s32 n, s32 depth) {
 }
 
 void fn_8015EA38(s32 n, u32 *src, u32 *dst) {
-    u32 old, row, *p;
     s32 i, j, changed;
+    u32 *p, row, old;
     for (i = 0; i < n; i++) {
         dst[i] = src[i];
     }
