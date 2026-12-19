@@ -19655,6 +19655,7 @@ void fn_80163FC4(u8 arg0, f32 farg0, f32 farg1) {
 }
 
 
+#pragma always_inline on
 static inline s32 hexdigit(s32 c) {
     if (c < 0x47) {
         if (c < 10) {
@@ -19671,27 +19672,20 @@ s32 fn_80164088(s8 *str, u8 *col, f32 x, f32 y) {
     s32 i;
     s32 tmp;
     s32 *p = &tmp;
-    s32 lo, hi;
     if (str == NULL) return (s32)x;
     for (i = 0; str[i] != 0; i++) {
         if (str[i] != '\\') {
             tmp = *(s32 *)col;
-            x += fn_80163C24((s8)str[i], p, x, y);
+            x += fn_80163C24(str[i], p, x, y);
         } else {
             i++;
             switch (str[i]) {
             case 'c':
             case 'C': {
                 u8 *s = (u8 *)str + i;
-                HEXV(lo, s[2]);
-                HEXV(hi, s[1]);
-                col[0] = lo + hi * 16;
-                HEXV(lo, s[4]);
-                HEXV(hi, s[3]);
-                col[1] = lo + hi * 16;
-                HEXV(lo, s[6]);
-                HEXV(hi, s[5]);
-                col[2] = lo + hi * 16;
+                col[0] = hexdigit(s[2]) + hexdigit(s[1]) * 16;
+                col[1] = hexdigit(s[4]) + hexdigit(s[3]) * 16;
+                col[2] = hexdigit(s[6]) + hexdigit(s[5]) * 16;
                 i += 6;
                 col[3] = 0xFF;
                 break;
@@ -21785,20 +21779,16 @@ void fn_801710F0(void) {
     u8 *b = lbl_801FCE08;
     u8 *t = b;
     s32 n, i;
-    s32 *a;
-    s32 *c;
     for (n = 0, i = -128; n < 512; i++, n++) {
         *t++ = (i < 0) ? 0 : (i > 255) ? 255 : (u8)i;
     }
-    a = (s32 *)(b + 0x200);
-    c = (s32 *)(b + 0x240);
-    a[0] = 0;
     for (i = 1; i < 16; i++) {
-        a[i] = (0x1000 / (i * 16)) * 16;
+        ((s32 *)(b + 0x200))[i] = (0x1000 / (i << 4)) << 4;
     }
-    c[0] = 0;
+    ((s32 *)(b + 0x200))[0] = 0;
+    ((s32 *)(b + 0x240))[0] = 0;
     for (i = 1; i < 512; i++) {
-        c[i] = 0x1000 / i;
+        ((s32 *)(b + 0x240))[i] = 0x1000 / i;
     }
 }
 
