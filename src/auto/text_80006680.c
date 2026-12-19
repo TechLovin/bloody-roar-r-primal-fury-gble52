@@ -72366,3 +72366,11 @@ extern s32 fn_80034B90(void *, f32 *);
 #define Q16(p, o) (*(s16 *)((u8 *)(p) + (o)))
 #define Q32(p, o) (*(s32 *)((u8 *)(p) + (o)))
 #define Q8(p, o) (*(u8 *)((u8 *)(p) + (o)))
+typedef struct {
+    s32 unk0, unk4, unk8, unkC, unk10, unk14;
+    u8 pad18[0x10];
+    u8 unk28[0x10];
+    f32 unk34;
+    u8 unk38[8];
+    f32 unk40;
+} S9D098;
