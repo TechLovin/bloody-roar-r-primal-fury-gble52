@@ -10344,9 +10344,9 @@ extern void fn_800412E4();
 void fn_800232E0(s32 arg0) {
     extern s16 lbl_801AA188[];
     u8 *g = (u8 *)&lbl_801AAFF8;
+    s32 *q;
     u8 *p;
     s32 i;
-    s32 *q;
     u8 *h;
     if (*(s32 *)(lbl_801A8D78 + 0x44) == 9) {
         u8 *a = (u8 *)lbl_801AA188;
@@ -20189,7 +20189,7 @@ s32 fn_80067ED0(u8 *arg0, s32 arg1) {
 s32 fn_8006811C(u8 *arg0) {
     s32 *p6, *p7, *p8, *p9, *p10;
     u32 *f;
-    u8 *a, *b, *g;
+    u8 *a, *b;
     s32 i, n, v, t;
     u32 c;
     p6 = (s32 *)((u8 *)lbl_801AC6B0 + 0x154);
@@ -20197,10 +20197,8 @@ s32 fn_8006811C(u8 *arg0) {
     p8 = (s32 *)((u8 *)lbl_801AC6B0 + 0x128);
     p9 = (s32 *)((u8 *)lbl_801AC6B0 + 0x180);
     p10 = (s32 *)((u8 *)lbl_801AC6B0 + 0x1AC);
-    g = (u8 *)&lbl_80178CE8;
     f = (u32 *)lbl_801AA12C;
-    n = 0;
-    for (i = 0; i < 11; i++) {
+    for (i = 0, n = 0; i < 11; i++) {
         v = *(s32 *)(arg0 + 0x9C) + i;
         if (v > 10) v -= 11;
         if (v == 7 && !(f[0x2C / 4] & 2)) continue;
@@ -20220,20 +20218,20 @@ s32 fn_8006811C(u8 *arg0) {
         *(s32 *)(b + 0x50) = *(s32 *)(b + 0x4C);
         *(s32 *)(b + 0x58) = *p9;
         if (n == 0) {
-            *(u32 *)(b + 0x5C) = *(u32 *)(g + v * 4 + 0xE28);
+            *(u32 *)(b + 0x5C) = *(u32 *)((u8 *)&lbl_80178CE8 + v * 4 + 0xE28);
             t = *(s32 *)(arg0 + 0x8C);
             *(s32 *)(b + 0x14) = t;
             *(s32 *)(b + 0x10) = t;
             *(s32 *)(b + 0x18) = 0;
         } else if (n == 1 || n == lbl_801FF58C - 1) {
-            c = *(u32 *)(g + v * 4 + 0xE28);
+            c = *(u32 *)((u8 *)&lbl_80178CE8 + v * 4 + 0xE28);
             *(u32 *)(b + 0x60) = (((((c >> 16) & 0xFF) >> 1) << 16) | ((((c >> 8) & 0xFF) >> 1) << 8) | (((c >> 24) >> 1) << 24)) + *p10;
             t = *(s32 *)(arg0 + 0x90);
             *(s32 *)(b + 0x14) = t;
             *(s32 *)(b + 0x10) = t;
             *(s32 *)(b + 0x18) = 0;
         } else {
-            c = *(u32 *)(g + v * 4 + 0xE28);
+            c = *(u32 *)((u8 *)&lbl_80178CE8 + v * 4 + 0xE28);
             *(u32 *)(b + 0x60) = ((((c >> 24) / 3) << 24) | ((((c >> 16) & 0xFF) / 3) << 16) | ((((c >> 8) & 0xFF) / 3) << 8)) + *p10;
             t = *(s32 *)(arg0 + 0x90);
             *(s32 *)(b + 0x14) = t;
@@ -38055,9 +38053,3 @@ void *__va_arg(__va_list_struct *ap, unsigned char type) {
 }
 typedef struct Ent { s32 a; s32 b; s32 c; s32 d; u8 e; u8 pad; u16 f; s32 g; } Ent;
 extern void fn_800B1104(void);
-typedef struct { f32 x, y, z; } V45;
-static inline void cross45(V45 *a, V45 *b, V45 *o) {
-    o->x = a->y * b->z - a->z * b->y;
-    o->y = a->z * b->x - a->x * b->z;
-    o->z = a->x * b->y - a->y * b->x;
-}
