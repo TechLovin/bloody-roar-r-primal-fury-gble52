@@ -11872,3 +11872,21 @@ void fn_80177E5C(s32 arg0, s32 arg1, s32 arg2, s32 arg3) {
     M2C_UNK fn_80177E80(s32, s32, s32, s32, s32);
     fn_80177E80(arg0, arg1, arg2, arg3, arg2);
 }
+static inline int fn_8014280C_dec(void *o) {
+    u16 *p = (u16 *)((u8 *)o + 4);
+    u16 v = *p;
+    if (v == 0xFFFF) {
+        return 1;
+    }
+    *p = v - 1;
+    return v == 0;
+}
+
+static inline void fn_8014280C_rel(void **o) {
+    if (o != NULL) {
+        if (fn_8014280C_dec(o) && o != NULL) {
+            ((void (*)(void *))(*(void ***)((u8 *)o + 0))[0x30 / 4])(o);
+            ((void (*)(void *))(*(void ***)((u8 *)o + 0))[0x34 / 4])(o);
+        }
+    }
+}
