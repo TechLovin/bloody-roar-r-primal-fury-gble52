@@ -19,6 +19,13 @@ typedef struct DumpCtx {
     f64 psf[32];
 } DumpCtx;
 
+typedef struct FnBuf {
+    u8 pad0[8];
+    u32 unk8;
+    u32 unkC;
+    u8 data[1];
+} FnBuf;
+
 s32 fn_800F6188(void *buf, s32 len, u32 type);
 void fn_801067D0(void);
 extern s64 OSGetTime(void);
@@ -4212,6 +4219,7 @@ u32 fn_800F9280(u8 *arg0, u8 *arg1) {
     return ret;
 }
 
+#pragma optimization_level reset
 u8 *fn_800F94C0(u8 *s, u8 *image, s32 pos, s32 stride, u32 *out) {
     extern u16 lbl_801FEF38;
     extern FontHdr2 *lbl_801FF970;
@@ -4277,8 +4285,6 @@ u8 *fn_800F94C0(u8 *s, u8 *image, s32 pos, s32 stride, u32 *out) {
     }
     return s;
 }
-
-#pragma optimization_level reset
 typedef struct FontHdr {
     u8 pad0[0x10];
     u16 cellW;
@@ -13910,14 +13916,13 @@ s32 fn_80114328(u32 arg0, s32 arg1, s32 arg2) {
     extern u32 OSGetTick(void);
     extern s32 lbl_801FEFA8;
     extern s32 lbl_801FFC00;
+    Slot801D1120 *p = lbl_801D1120;
     s32 sp38;
     s32 sp34;
-    u8 *base = (u8 *)lbl_801D1120;
     u32 t0;
     u32 hz;
     u32 rem;
     u32 t;
-    Slot801D1120 *p;
     s32 i;
 
     if (lbl_801FFC0C != 0) {
@@ -13932,14 +13937,14 @@ s32 fn_80114328(u32 arg0, s32 arg1, s32 arg2) {
         lbl_801FFC08 = 4;
         goto fail;
     }
-    if (fn_80112C9C(0x680, base + 0x1A0, 0x20) != 0) {
-        DCInvalidateRange(base + 0x1A0, 0x20);
+    if (fn_80112C9C(0x680, (u8 *)p + 0x1A0, 0x20) != 0) {
+        DCInvalidateRange((u8 *)p + 0x1A0, 0x20);
     }
-    if (fn_80112C9C(0x680, base + 0x1A0, 0x20) != 0) {
-        DCInvalidateRange(base + 0x1A0, 0x20);
-        base[0x1A0] = 1;
-        DCFlushRange(base + 0x1A0, 0x20);
-        fn_80112DE0(0x680, base + 0x1A0, 0x20);
+    if (fn_80112C9C(0x680, (u8 *)p + 0x1A0, 0x20) != 0) {
+        DCInvalidateRange((u8 *)p + 0x1A0, 0x20);
+        *((u8 *)p + 0x1A0) = 1;
+        DCFlushRange((u8 *)p + 0x1A0, 0x20);
+        fn_80112DE0(0x680, (u8 *)p + 0x1A0, 0x20);
     }
     sp38 = 0;
     sp34 = 0;
@@ -13962,7 +13967,6 @@ s32 fn_80114328(u32 arg0, s32 arg1, s32 arg2) {
     lbl_801FFC00 = arg2;
     lbl_801FFC08 = 0;
     lbl_801FEFA8 = 1;
-    p = lbl_801D1120;
     for (i = 0; i < 2; i++) {
         p[0].unk0 = 0; p[0].unk1 = 0; p[0].unk2 = 0; p[0].pad3 = 0; p[0].pad8 = 0; p[0].pad4 = 0; p[0].unkC = 0;
         p[1].unk0 = 0; p[1].unk1 = 0; p[1].unk2 = 0; p[1].pad3 = 0; p[1].pad8 = 0; p[1].pad4 = 0; p[1].unkC = 0;
