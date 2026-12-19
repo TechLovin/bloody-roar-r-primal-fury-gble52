@@ -7026,16 +7026,15 @@ long long __OSGetSystemTime(void) {
 }
 #pragma peephole off
 void fn_800FDD2C(s32 days, s32 *out) {
-    extern u8 lbl_801A0780[];
-    extern u8 lbl_801A07B0[];
+    extern s32 lbl_801A0780[];
+    extern s32 lbl_801A07B0[];
     s32 year;
     s32 base;
     s32 leaps;
     s32 tot;
     s32 doy;
-    u8 *tbl;
+    s32 *tbl;
     s32 month;
-    s32 off;
     s32 leap;
     s32 d4;
 
@@ -7073,13 +7072,11 @@ test:
         tbl = lbl_801A0780;
     }
     month = 12;
-    off = 0x30;
     do {
-        off -= 4;
         month -= 1;
-    } while (tot < *(s32 *)(tbl + off));
+    } while (tot < tbl[month]);
     out[4] = month;
-    out[3] = tot - *(s32 *)(tbl + off) + 1;
+    out[3] = tot - tbl[month] + 1;
 }
 #pragma peephole reset
 void fn_800FDEC8(long long ticks, s32 *td) {
@@ -13803,6 +13800,7 @@ s32 arg0;
 u32 arg1;
 u32 arg2;
 {
+    extern void fn_800F6FCC(void *, long long, void *);
     char *p;
     s32 en;
     s32 r;
@@ -13831,11 +13829,11 @@ u32 arg2;
                 case 0xF3:
                     break;
                 case 0xF2:
-                    fn_800F6FCC(p + 0xE0, 0, (*(u32 *)0x800000F8 / 4000) * 100, (int)fn_8010C774);
+                    fn_800F6FCC(p + 0xE0, ((*(u32 *)0x800000F8 / 4) / 1000) * 100, (void *)fn_8010C774);
                     break;
                 case 0xF1:
                 case 0xF4:
-                    fn_800F6FCC(p + 0xE0, 0, (long long)(*(s32 *)(p + 0xC) / 0x2000) * ((long long)(*(u32 *)0x800000F8 / 4) * 2), (int)fn_8010C774);
+                    fn_800F6FCC(p + 0xE0, (long long)(*(s32 *)(p + 0xC) / 0x2000) * ((long long)(*(u32 *)0x800000F8 / 4) * 2), (void *)fn_8010C774);
                     break;
                 }
                 r = 0;
@@ -20875,35 +20873,28 @@ void fn_8011C664(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5);
 void fn_8011C724(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5);
 #pragma scheduling off
 void fn_8011C3BC(s32 arg0, s32 arg1) {
-    s32 var_r31;
-    s32 var_r6;
-
-    var_r6 = 0xA;
-    var_r31 = 5;
-    if (arg0 != 0) {
-        var_r6 = 0;
-        var_r31 = 0;
-    }
+    s32 a = arg0 ? 0 : 10;
+    s32 b = arg0 ? 0 : 5;
     switch (arg1) {
     case 0:
-        fn_8011C560(arg0, 0xF, 8, var_r6, 0xF);
-        fn_8011C5E0(arg0, 7, 4, var_r31, 7);
+        fn_8011C560(arg0, 0xF, 8, a, 0xF);
+        fn_8011C5E0(arg0, 7, 4, b, 7);
         break;
     case 1:
-        fn_8011C560(arg0, var_r6, 8, 9, 0xF);
-        fn_8011C5E0(arg0, 7, 7, 7, var_r31);
+        fn_8011C560(arg0, a, 8, 9, 0xF);
+        fn_8011C5E0(arg0, 7, 7, 7, b);
         break;
     case 2:
-        fn_8011C560(arg0, var_r6, 0xC, 8, 0xF);
-        fn_8011C5E0(arg0, 7, 4, var_r31, 7);
+        fn_8011C560(arg0, a, 0xC, 8, 0xF);
+        fn_8011C5E0(arg0, 7, 4, b, 7);
         break;
     case 3:
         fn_8011C560(arg0, 0xF, 0xF, 0xF, 8);
         fn_8011C5E0(arg0, 7, 7, 7, 4);
         break;
     case 4:
-        fn_8011C560(arg0, 0xF, 0xF, 0xF, var_r6);
-        fn_8011C5E0(arg0, 7, 7, 7, var_r31);
+        fn_8011C560(arg0, 0xF, 0xF, 0xF, a);
+        fn_8011C5E0(arg0, 7, 7, 7, b);
         break;
     }
     fn_8011C664(arg0, 0, 0, 0, 1, 0);
