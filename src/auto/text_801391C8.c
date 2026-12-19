@@ -3,13 +3,12 @@
 #define F(p, o) (*(u32 *)((p) + (o)))
 #define SETUP(hoff, a) \
     do { \
-        u8 *q = hdr + *(u32 *)(arg1 + (hoff)); \
-        u32 v = *(u32 *)q; \
-        F(ctx, (a) + 4) = v; \
-        if (v == 0) { \
+        u32 *q = (u32 *)(hdr + *(u32 *)(arg1 + (hoff))); \
+        F(ctx, (a) + 4) = *q; \
+        if (*q == 0) { \
             F(ctx, (a)) = 0; \
         } else { \
-            F(ctx, (a)) = (u32)(q + 4); \
+            F(ctx, (a)) = (u32)(q + 1); \
         } \
         F(ctx, (a) + 0xC) = -1; \
     } while (0)
@@ -11166,15 +11165,15 @@ void fn_8015123C(u8 *arg0) {
 }
 
 void fn_801512F8(void) {
-    s32 en;
-    s32 i;
-    u32 flags;
-    u8 *src;
-    PadSlot *slot;
-    u8 *d28;
-    u8 *d27;
-    u8 *d26;
     u32 *btn;
+    u8 *d26;
+    u8 *d27;
+    u8 *d28;
+    PadSlot *slot;
+    u8 *src;
+    u32 flags;
+    s32 i;
+    s32 en;
     f32 z;
     u8 *g;
     g = lbl_801FB098;
@@ -12930,9 +12929,9 @@ void fn_80155654(void *arg0, s32 arg1, s32 arg2, Cb801551AC arg3) {
     extern M2C_UNK lbl_801FF278;
     extern f32 fn_8015933C(void *, f32 *, u32);
     H655 *h = arg0;
-    f32 sp1C;
-    f32 sp2C[4];
     f32 sp3C[4];
+    f32 sp2C[4];
+    f32 sp1C[4];
     s32 bit;
     u32 cnt;
     N655 *q;
@@ -12994,14 +12993,14 @@ void fn_80155654(void *arg0, s32 arg1, s32 arg2, Cb801551AC arg3) {
         }
     }
     if (h->flag != 0) {
-        sp1C = fn_8015933C(h->fn, lbl_801FFF90, h->count);
+        sp1C[0] = fn_8015933C(h->fn, lbl_801FFF90, h->count);
     } else {
-        sp1C = h->fn(lbl_801FFF90);
+        sp1C[0] = h->fn(lbl_801FFF90);
     }
     if ((u32)(arg1 - 1) <= 2) {
-        sp1C = lbl_80201D58 * sp1C;
+        sp1C[0] = lbl_80201D58 * sp1C[0];
     }
-    arg3(arg2, arg1, &sp1C);
+    arg3(arg2, arg1, sp1C);
 }
 
 f32 fn_80155AD8(void) {
