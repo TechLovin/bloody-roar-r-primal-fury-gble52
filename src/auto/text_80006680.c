@@ -6808,16 +6808,23 @@ extern s32 fn_80036564(void *, s32);
 extern void fn_8003999C(void *, s32);
 extern void fn_80042280(void *, s32);
 void fn_8003D2A4(void *arg0) {
+    M2C_UNK fn_8001BD6C(M2C_UNK);
+    M2C_UNK fn_8001BE00(void *, M2C_UNK);
+    M2C_UNK fn_8001BE98(void *, M2C_UNK);
+    M2C_UNK fn_8001CEF0(void *, s32, s32);
+    s32 fn_80036564(void *, M2C_UNK);
+    M2C_UNK fn_8003999C(void *, M2C_UNK);
+    M2C_UNK fn_80042280(void *, M2C_UNK);
     s32 temp_r30;
     s32 temp_r31;
 
-    temp_r30 = *(s32 *)((char *)arg0 + 0x124);
-    fn_8001BD6C(arg0, 0);
+    temp_r30 = M2C_FIELD(arg0, s32 *, 0x124);
+    fn_8001BD6C(0);
     fn_80042280(arg0, 0);
     temp_r31 = fn_80036564(arg0, 0);
     fn_8003999C(arg0, 0);
     fn_8001BE00(arg0, 0);
-    ((void (*)(void *, s32))fn_8001BE98)(arg0, 0);
+    fn_8001BE98(arg0, 0);
     fn_8001CEF0(arg0, temp_r30, temp_r31);
 }
 
@@ -8677,19 +8684,19 @@ u32 *fn_8007C098(void *x, void *y, u32 *p) {
     s32 *a;
     s32 *b;
     switch ((u8)(*p >> 16)) {
-    case 2:
+    case 0:
         p = fn_8006CDC0(x, y, &a, &b, p);
-        fn_80040014(*a, *b);
+        fn_8003B440(*a, *b, 0);
         break;
     case 1:
         p = fn_8006CDC0(x, y, &a, &b, p);
         fn_8003C6A4(*a, *b);
         break;
-    case 0:
+    case 2:
         p = fn_8006CDC0(x, y, &a, &b, p);
-        fn_8003B440(*a, *b, 0);
+        fn_80040014(*a, *b);
         break;
-    default:
+    case 3:
         break;
     }
     return p;
