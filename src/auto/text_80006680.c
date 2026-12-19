@@ -8,6 +8,8 @@ static inline void push_free(s32 **head, s32 *n) {
 
 typedef struct Node24 { s32 a; struct Node24 *b; struct Node24 *c; s32 d; s32 e; s32 f; } Node24;
 typedef struct { f32 x, y, z; } LV3;
+typedef struct { u8 pad[0xA8]; u8 *p; u8 pad2[8]; } E_DAA08;
+typedef struct { u8 pad[0x38]; E_DAA08 *e; } B_DAA08;
 typedef union { u8 u8; u16 u16; u32 u32; f32 f32; } GXWGPipeF;
 extern volatile GXWGPipeF GXWGFifoF : 0xCC008000;
 extern f32 lbl_8020114C;
@@ -10414,10 +10416,12 @@ void fn_8008BB8C(s32 arg0, u8 *arg1, f32 farg0, f32 farg1) {
     void fn_80103B7C(void *, void *, f32);
     if (lbl_80200DB4 != farg0 || lbl_80200DB4 != farg1) {
         f32 len, b;
+        f32 k;
         fn_8008BEE4(arg1, sp24);
         fn_8008BD1C(arg1, sp18);
         len = fn_8008C11C(arg1);
-        b = lbl_80200DF0 * (lbl_80200DF4 * (len * fn_800F02C0(lbl_80200DEC * *(f32 *)(arg1 + 0x24) * lbl_80200DF8, lbl_80200DEC)));
+        k = lbl_80200DEC;
+        b = lbl_80200DF0 * (lbl_80200DF4 * (len * fn_800F02C0(k * *(f32 *)(arg1 + 0x24) * lbl_80200DF8, k)));
         fn_80103B7C(sp24, sp24, b * -farg0);
         fn_80103B7C(sp18, sp18, b * farg1);
         fn_80103B34(arg1 + 0x14, sp24, arg1 + 0x14);
