@@ -1538,6 +1538,13 @@ static inline void GXPosition3f32_(f32 x, f32 y, f32 z) {
     GXWGFifoF.f32 = y;
     GXWGFifoF.f32 = z;
 }
+static inline void GXColor1u32_(u32 c) {
+    GXWGFifoF.u32 = c;
+}
+static inline void GXTexCoord2f32_(f32 s, f32 t) {
+    GXWGFifoF.f32 = s;
+    GXWGFifoF.f32 = t;
+}
 static inline void GXPosition3fv_(f32 *p) {
     GXPosition3f32_(p[0], p[1], p[2]);
 }
@@ -8149,17 +8156,17 @@ void fn_80011750(EOwner *p) {
 }
 
 void fn_80011864(EOwner *p) {
-    s32 i;
-    s32 off;
+    s32 off, i;
+    EObj *o;
     if (p->flags & 0x40) {
         fn_8014B2F0(p->f30);
     } else {
         fn_80149CB0(p->f30);
     }
     i = 0;
-    off = i;
+    off = 0;
     for (; i < p->count; i++) {
-        EObj *o = *(EObj **)((char *)p->slots + off + 0xA8);
+        o = *(EObj **)((char *)p->slots + off + 0xA8);
         if (o != NULL) {
             if (!eobj_check(o)) {
                 fn_8014D808(o);
@@ -52537,15 +52544,28 @@ void fn_800A7F78(u32 arg0, u32 arg1) {
 void fn_800A804C(s16 arg0, s16 arg1, s16 arg2, s16 arg3) {
     extern u8 lbl_801A8D78[];
     extern SndBuf711 *lbl_801FF710;
+    u8 *q;
     if (*(u32 *)(lbl_801A8D78 + 0x3C) == 0 && lbl_801FF710 != NULL) {
         if (lbl_801FF710->cur != NULL) {
             *lbl_801FF710->cur++ = 0x98;
-            snd_put16b(&lbl_801FF710->cur, arg0, (u32)arg0 >> 8);
-            snd_put16b(&lbl_801FF710->cur, arg1, (u32)arg1 >> 8);
-            snd_put16b(&lbl_801FF710->cur, arg2, (u32)arg2 >> 8);
-            snd_put16b(&lbl_801FF710->cur, arg3, (u32)arg3 >> 8);
+            q = lbl_801FF710->cur;
+            q[1] = arg0;
+            q[0] = arg0 >> 8;
+            lbl_801FF710->cur = q + 2;
+            q = lbl_801FF710->cur;
+            q[1] = arg1;
+            q[0] = arg1 >> 8;
+            lbl_801FF710->cur = q + 2;
+            q = lbl_801FF710->cur;
+            q[1] = arg2;
+            q[0] = arg2 >> 8;
+            lbl_801FF710->cur = q + 2;
+            q = lbl_801FF710->cur;
+            q[1] = arg3;
+            q[0] = arg3 >> 8;
+            lbl_801FF710->cur = q + 2;
             if (*(u32 *)(lbl_801A8D78 + 0x3C) == 0 && lbl_801FF710 != NULL) {
-                u8 *q = lbl_801FF710->cur;
+                q = lbl_801FF710->cur;
                 if (q != NULL) {
                     *q = 0;
                 }
@@ -53910,7 +53930,7 @@ void fn_800AD4FC(u8 *arg0, s32 arg1, u8 arg2) {
     fn_801197CC(arg0[7], 5);
     fn_80119668(0xB0, 0, *(u16 *)(arg0 + 0x10));
     for (i = 0; i < *(u16 *)(arg0 + 0x10); i++) {
-        GXPosition3f32_(v[0], v[1], v[2]);
+        GXPosition3fv_(v);
         v += 3;
         if (!(*(u16 *)(arg0 + 4) & 0x100)) {
             GXWGFifoF.u32 = *c++;
