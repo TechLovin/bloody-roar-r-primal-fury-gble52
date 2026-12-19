@@ -8030,6 +8030,7 @@ extern void fn_800A711C(u8, u8, u8);
 extern void fn_800A73DC(u32);
 extern void fn_800A6B0C(u32);
 s32 fn_8002E95C(void) {
+    s32 pad[2];
     fn_800A76F0(0x60, 0x1AE);
     fn_800A711C(0x10, 0x10, 0);
     fn_800A73DC(-0x7F01);
@@ -8174,7 +8175,8 @@ s32 fn_80030AFC(u8 *arg0) {
     if (*(s32 *)(arg0 + 0x18) < 0) {
         s32 f = *(s32 *)arg0;
         if (f & 0x80000) {
-            if (fn_80159278() & 0x100) {
+            s32 r = fn_80159278();
+            if (r & 0x100) {
                 (*(s32 *)(p1 + 0x24))++;
             } else {
                 (*(s32 *)(p2 + 0x24))++;
