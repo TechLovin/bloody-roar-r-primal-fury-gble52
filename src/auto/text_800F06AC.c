@@ -893,12 +893,14 @@ void TRKNubMainLoop(void) {
             case 1:
                 done = 1;
                 break;
+            case 0:
+                break;
             case 3:
             case 4:
                 TRKTargetInterrupt(event);
                 break;
             case 5:
-                ((void (*)(unsigned char *))TRKHandleSupportEvent)(event);
+                TRKHandleSupportEvent(event);
                 break;
             }
             TRKDestructEvent(event);
@@ -4427,15 +4429,18 @@ extern void PPCMtmsr(u32);
 extern void DCEnable(void);
 extern void DMAErrorHandler(s16, u8 *, ...);
 extern u32 OSSetErrorHandler(u32, u32);
+#pragma scheduling off
 void __OSCacheInit(void) {
     u32 msr;
+    u32 h;
+    char *s = lbl_8019ECF8;
     if ((PPCMfhid0() & 0x8000) == 0) {
         ICEnable();
-        DBPrintf(lbl_8019ECF8 + 0x1AC);
+        DBPrintf(s + 0x1AC);
     }
     if ((PPCMfhid0() & 0x4000) == 0) {
         DCEnable();
-        DBPrintf(lbl_8019ECF8 + 0x1C8);
+        DBPrintf(s + 0x1C8);
     }
     if ((PPCMfl2cr() & 0x80000000) == 0) {
         msr = PPCMfmsr();
@@ -4448,12 +4453,13 @@ void __OSCacheInit(void) {
         L2GlobalInvalidate();
         PPCMtmsr(msr);
         PPCMtl2cr((PPCMfl2cr() | 0x80000000) & 0xFFDFFFFF);
-        DBPrintf(lbl_8019ECF8 + 0x1E4);
+        DBPrintf(s + 0x1E4);
     }
-    OSSetErrorHandler(1, (u32)DMAErrorHandler);
-    DBPrintf(lbl_8019ECF8 + 0x1FC);
+    h = (u32)DMAErrorHandler;
+    OSSetErrorHandler(1, h);
+    DBPrintf(s + 0x1FC);
 }
-#pragma peephole reset
+#pragma scheduling reset
 
 extern u32 __mfmsr(void);
 extern void __mtmsr(u32);
@@ -7496,6 +7502,15 @@ void EXIInit(void) {
     }
 }
 
+typedef struct EXIEcbS {
+    u32 pad[3];
+    u32 state;
+    u32 pad2[2];
+    u32 dev;
+    u32 pad3[2];
+    s32 count;
+    struct { u32 dev; u32 cb; } q[1];
+} EXIEcbS;
 s32 EXILock(s32 chan, u32 dev, u32 cb) {
     s32 *ecb = (s32 *)(Ecb_801D0840 + chan * 0x40);
     s32 enabled = OSDisableInterrupts();
@@ -12743,16 +12758,15 @@ s32 fn_8010A828(s32 arg0) {
 }
 #pragma scheduling reset
 
-void fn_8010A86C(u32 arg0, u32 arg1, u32 arg2, u32 arg3) {
-    volatile u16* const r = (volatile u16*)0xCC005000;
+void fn_8010A86C(s32 arg0, u32 arg1, u32 arg2, u32 arg3) {
     s32 en = OSDisableInterrupts();
-    r[0x10] = (u16)((r[0x10] & ~0x3FF) | (u16)(arg1 >> 16));
-    r[0x11] = (u16)((r[0x11] & ~0xFFE0) | (u16)(arg1 & 0xFFFF));
-    r[0x12] = (u16)((r[0x12] & ~0x3FF) | (u16)(arg2 >> 16));
-    r[0x13] = (u16)((r[0x13] & ~0xFFE0) | (u16)(arg2 & 0xFFFF));
-    r[0x14] = (u16)((r[0x14] & ~0x8000) | (u16)(arg0 << 15));
-    r[0x14] = (u16)((r[0x14] & ~0x3FF) | (u16)(arg3 >> 16));
-    r[0x15] = (u16)((r[0x15] & ~0xFFE0) | (u16)(arg3 & 0xFFFF));
+    __DSPRegs[0x10] = (u16)((__DSPRegs[0x10] & ~0x3FF) | (arg1 >> 16));
+    __DSPRegs[0x11] = (u16)((__DSPRegs[0x11] & ~0xFFE0) | (arg1 & 0xFFFF));
+    __DSPRegs[0x12] = (u16)((__DSPRegs[0x12] & ~0x3FF) | (arg2 >> 16));
+    __DSPRegs[0x13] = (u16)((__DSPRegs[0x13] & ~0xFFE0) | (arg2 & 0xFFFF));
+    __DSPRegs[0x14] = (u16)((__DSPRegs[0x14] & ~0x8000) | (arg0 << 15));
+    __DSPRegs[0x14] = (u16)((__DSPRegs[0x14] & ~0x3FF) | (arg3 >> 16));
+    __DSPRegs[0x15] = (u16)((__DSPRegs[0x15] & ~0xFFE0) | (arg3 & 0xFFFF));
     OSRestoreInterrupts(en);
 }
 
