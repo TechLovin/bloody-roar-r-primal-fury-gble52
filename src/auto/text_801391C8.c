@@ -9956,21 +9956,10 @@ extern M2C_UNK lbl_801FF150;
 extern M2C_UNK lbl_801FF158;
 extern u8 lbl_801A68DC[];
 s32 fn_8014C0CC(void *arg0) {
-    s32 var_r0;
-
-    if (arg0 != NULL) {
-        if (M2C_FIELD(arg0, s32 *, 0x14) & 0x4020) {
-            var_r0 = 0;
-        } else {
-            var_r0 = 1;
-        }
-        if (var_r0 == 0) {
-            /* Duplicate return node #5. Try simplifying control flow for better match */
-            return 0;
-        }
-        return M2C_FIELD(arg0, s32 *, 0x18);
+    if (arg0 == NULL || !chk8014C0CC(arg0)) {
+        return 0;
     }
-    return 0;
+    return *(s32 *)((char *)arg0 + 0x18);
 }
 
 s32 fn_8014C104(void *arg0) {
@@ -22369,16 +22358,21 @@ void fn_8017399C(u8 *s, u8 *d, s32 a, s32 b, s32 c) {
 }
 
 void fn_80173A28(u8 *arg0, s32 arg1, u8 *arg2, s32 arg3) {
-    u8 *d = arg0 + arg1;
-    u8 *s = arg2 + arg3;
-    *(s32 *)arg0 = *(s32 *)arg2;
-    *(s32 *)d = *(s32 *)s;
-    s += arg3;
+    u8 *d;
+    s32 v = *(s32 *)arg2;
+    arg2 += arg3;
+    d = arg0 + arg1;
+    *(s32 *)arg0 = v;
+    v = *(s32 *)arg2;
+    arg2 += arg3;
+    *(s32 *)d = v;
     d += arg1;
-    *(s32 *)d = *(s32 *)s;
-    s += arg3;
+    v = *(s32 *)arg2;
+    arg2 += arg3;
+    *(s32 *)d = v;
     d += arg1;
-    *(s32 *)d = *(s32 *)s;
+    v = *(s32 *)arg2;
+    *(s32 *)d = v;
 }
 
 void fn_80173A64(u8 *dst, s32 dstStride, u8 *src, s32 srcStride) {
