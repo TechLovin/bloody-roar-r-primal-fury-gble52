@@ -12,7 +12,33 @@ typedef struct Obj8012C0D8 {
     u8 pad60[8];
     u8 unk68;
     u8 pad69[0x114 - 0x69];
-    u64 flags;
+    u32 unk114;
+    u32 unk118;
 } Obj8012C0D8;
+#define flags unk114
+#define F64(o) (*(u64 *)&(o)->unk114)
 
 void fn_8012C364(Obj8012C0D8 *);
+
+void fn_8012C0D8(Obj8012C0D8 *arg0, u32 arg1) {
+    u32 done;
+    if (arg1 != 0) {
+        arg0->flags |= 0x10000000000ULL;
+        return;
+    }
+    if (arg0->unk34 != 0 && (arg0->flags & 0x40000000000ULL) != 0) {
+        if (arg0->unk68 != 0 && arg0->unk50 != 0) {
+            arg0->unk38 = arg0->unk5C;
+            arg0->unk34 = arg0->unk50;
+            arg0->unk50 = 0;
+            fn_8012C364(arg0);
+            done = 1;
+        } else {
+            done = 0;
+        }
+        if (done == 0 && (arg0->flags & 4) != 0) {
+            fn_8012C364(arg0);
+        }
+    }
+    arg0->flags &= ~0x50000000000ULL;
+}
