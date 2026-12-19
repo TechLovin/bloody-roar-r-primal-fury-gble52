@@ -768,7 +768,7 @@ void **fn_80139FEC(void **arg0);
 s32 fn_8013A084(void *arg0);
 s32 fn_8013A0D8(void *arg0);
 void fn_8014F6B4(s32 arg0);
-void fn_8013A1FC(void);
+void fn_8013A1FC(S8013A1FC *p);
 void fn_8013B364(void);
 void fn_8013C62C(void *);
 void fn_8013C6E8(void *);
@@ -3877,7 +3877,7 @@ s32 fn_801434BC(char *p) {
     extern s32 fn_8014315C(void *);
     extern void *lbl_801FFF04;
     extern char lbl_801A61D0[];
-    extern char lbl_801FF0F8[];
+    extern char lbl_801FF0F8;
     extern f32 lbl_80201B30;
     extern f32 lbl_80201B34;
     char sp[12];
@@ -3906,7 +3906,7 @@ s32 fn_801434BC(char *p) {
         r = 1;
         break;
     default:
-        fn_8016164C(lbl_801FF0F8, 0x274, lbl_801A61D0);
+        fn_8016164C(&lbl_801FF0F8, 0x274, lbl_801A61D0);
         return 0;
     }
     if (r == 0) {
