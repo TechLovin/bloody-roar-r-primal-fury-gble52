@@ -6926,11 +6926,12 @@ void fn_8015B5F8(s32 *arg0, u8 arg1) {
         if (arg0[2] == 0 && arg0[5] == 0) {
             s32 i = 0;
             u8 *p;
-            for (; i < 4; i++) {
+            do {
                 p = (u8 *)arg0 + i * 8;
                 fn_8015B5F8(*(s32 **)(p + 0x28), *(u8 *)(p + 0x25));
                 fn_8015B5F8(*(s32 **)(p + 0x48), *(u8 *)(p + 0x45));
-            }
+                i++;
+            } while (i < 4);
         }
         break;
     case 4: {
@@ -6974,6 +6975,7 @@ s32 *fn_8015BA30(s32 *arg0) {
 extern char lbl_801A77D4[];
 N15B *fn_8015BAF0(u32 key, s32 a, s32 b, N15B **head) {
     N15B *p;
+    s32 pad[2];
     if (head == 0) {
         fn_801615F4(&lbl_801FF370, 0x16a, lbl_801A77C8);
     }
