@@ -5,6 +5,20 @@ typedef struct E5B4C_Node { E5B4C_It *it; u8 p[4]; struct E5B4C_Node *next; } E5
 typedef struct E5B4C_Obj0 { u8 p[0x108]; u32 v108; } E5B4C_Obj0;
 typedef struct E5B4C_Obj { u32 flags; s32 state; u8 p0[8]; E5B4C_Node *list; s32 i14; E5B4C_Obj0 *o18; s32 i1C; u32 u20; u8 p1[0x1C]; f32 *buf; s16 n44; u8 p2[10]; f32 f50; u8 p3[0x10]; s16 s64; s16 s66; u32 u68; u32 u6c; } E5B4C_Obj;
 typedef struct E5B4C_G { u8 p[0x54]; s32 i54; u32 u58; } E5B4C_G;
+static inline s32 E5B4C_UpdateAll(E5B4C_Obj *o) {
+    extern void fn_800E61FC(void *);
+    E5B4C_Node *n = o->list;
+    E5B4C_It *it;
+    s32 cnt = 0;
+    while ((it = n->it) != (E5B4C_It *)1) {
+        if (it->a != 0) {
+            fn_800E61FC(o);
+            cnt++;
+        }
+        n = n->next;
+    }
+    return cnt;
+}
 typedef struct { u32 pad; u32 *a; u32 *b; u32 *c; } T80013C70;
 typedef struct { u8 pad[0x20]; T80013C70 *t; u8 pad2[0xC]; s32 h; } S80013C70;
 static inline s32 fn_80013C70_len(u32 *p) {
@@ -36863,9 +36877,12 @@ s32 fn_800613F8(u8 *arg0, s32 arg1) {
     Item60 *it;
     switch (arg1) {
     case 1:
-        for (i = 0; i < 23; i++) {
-            m->items[i]->f5C = 0;
-            m->items[i]->f4 |= 0x10000;
+        i = 0;
+        while (i < 23) {
+            it = m->items[i];
+            it->f5C = 0;
+            it->f4 |= 0x10000;
+            i++;
         }
         it = m->items[0];
         it->f64 = 0x16;
@@ -43068,6 +43085,7 @@ u32 *fn_8007DBE8(void *a0, u8 *a1, u32 *p) {
     s32 *b;
     f32 v[3];
     f32 w[3];
+    f32 pad[8];
     s32 r;
     switch ((u8)(*p >> 16)) {
     case 0:
