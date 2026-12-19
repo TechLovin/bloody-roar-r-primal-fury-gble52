@@ -912,6 +912,9 @@ extern f32 lbl_8020114C;
     GXWGFifoF.f32 = x; GXWGFifoF.f32 = y; GXWGFifoF.f32 = z; \
     GXWGFifoF.u8 = r; GXWGFifoF.u8 = g; GXWGFifoF.u8 = b; GXWGFifoF.u8 = a;
 void fn_80119668(u32, u32, u16);
+typedef struct { f32 x, y, z; } V3_DE148;
+typedef struct { u8 pad[0x2c]; V3_DE148 *v; u8 r, g, b, a; } S_DE148;
+typedef struct { u8 pad[0x14]; S_DE148 *e; s16 cnt; s16 mod; s16 n; s16 cur; u8 pad2[2]; s16 sel; u8 pad3[8]; f32 t; f32 alpha; } O_DE148;
 static inline void gx_quad_vtx(f32 x, f32 y, s16 h, s32 sx, s32 sy, f32 u, f32 v) {
     GXWGFifoF.u16 = (s32)x + (sx ? h : -h);
     GXWGFifoF.u16 = (s32)y + (sy ? h : -h);
