@@ -5385,10 +5385,10 @@ s32 fn_800FBD10(s32 commit, u32 offset) {
                 *(u16 *)(sram + 2) += ~*p;
             }
         }
-        if (offset < *(u32 *)(sram + 0x40)) {
-            *(u32 *)(sram + 0x40) = offset;
-        }
         flush = (u32 *)(sram + 0x40);
+        if (offset < *(u32 *)(sram + 0x40)) {
+            *flush = offset;
+        }
         {
             u32 err = *flush;
             char *buf;
@@ -10638,25 +10638,22 @@ void fn_8010886C(s32 arg0, u32 arg1) {
     }
 }
 
-static inline void fn_80108944_next(void) {
-    extern void *memset(void *, s32, u32);
-    extern void fn_80108944();
-    extern u8 lbl_801D0E88[];
-    extern s32 lbl_801FEF78;
-    extern u32 lbl_801FFB28;
-    lbl_801FEF78 = __cntlzw(lbl_801FFB28);
-    if (lbl_801FEF78 != 0x20) {
-        lbl_801FFB28 &= ~(0x80000000U >> lbl_801FEF78);
-        memset(lbl_801D0E88 + lbl_801FEF78 * 0xC + 0x10, 0, 0xC);
-        fn_80101218(lbl_801FEF78, fn_80108944);
-    }
-}
+extern u32 lbl_801FFB28;
+#define fn_80108944_next() do { \
+    extern void *memset(void *, s32, u32); \
+    extern void fn_80108944(); \
+    extern u8 lbl_801D0E88[]; \
+    extern s32 lbl_801FEF78; \
+    lbl_801FEF78 = __cntlzw(lbl_801FFB28); \
+    if (lbl_801FEF78 != 0x20) { \
+        lbl_801FFB28 &= ~(0x80000000U >> lbl_801FEF78); \
+        memset(lbl_801D0E88 + lbl_801FEF78 * 0xC + 0x10, 0, 0xC); \
+        fn_80101218(lbl_801FEF78, fn_80108944); \
+    } \
+} while (0)
 
 void fn_80108944(s32 arg0, u32 arg1) {
     extern s32 SITransfer(s32, void *, u32, void *, u32, void *, s64);
-    extern s32 fn_80101218(s32, void *);
-    extern void *memset(void *, s32, u32);
-    extern void fn_80108944();
     extern void fn_801086E8();
     extern void fn_8010886C();
     extern u8 lbl_801D0E88[];
@@ -10666,7 +10663,6 @@ void fn_80108944(s32 arg0, u32 arg1) {
     extern u8 lbl_801FEF8C;
     extern u8 lbl_801FEF90;
     extern u32 lbl_801FFB24;
-    extern u32 lbl_801FFB28;
     extern u32 lbl_801FFB2C;
     extern u32 lbl_801FFB38;
     u32 sp[3];
@@ -10677,42 +10673,38 @@ void fn_80108944(s32 arg0, u32 arg1) {
     s32 r = 1;
     lbl_801FFB2C = pend & ~mask;
     pend = pend & mask;
-    if ((arg1 & 0xF) == 0) {
+    if ((arg1 & 0xF) != 0) {
+        fn_80108944_next();
+    } else {
         type = arg1 & 0xFFFFFF00;
         *(u32 *)(lbl_801D0E88 + c * 4) = type;
-        if (((arg1 & 0x18000000) == 0x08000000) && (type & 0x01000000)) {
-            if (lbl_801FEF84 < 2) {
-                lbl_801FFB24 |= mask;
-                fn_80100B00(c, sp);
-                fn_80100894(c, lbl_801FEF80 | 0x400000);
-                fn_80100924(lbl_801FFB24);
-            } else {
-                if (!(type & 0x80000000) || (type & 0x04000000)) {
-                    if (pend != 0) {
-                        r = SITransfer(c, &lbl_801FEF90, 3, lbl_801D0E88 + c * 0xC + 0x10, 0xA, fn_801086E8, 0);
-                    } else {
-                        r = SITransfer(c, &lbl_801FEF8C, 1, lbl_801D0E88 + c * 0xC + 0x10, 0xA, fn_801086E8, 0);
-                    }
-                } else if ((type & 0x100000) && !(type & 0x80000) && !(type & 0x40000)) {
-                    if (type & 0x40000000) {
-                        r = SITransfer(c, &lbl_801FEF8C, 1, lbl_801D0E88 + c * 0xC + 0x10, 0xA, fn_801086E8, 0);
-                    } else {
-                        r = SITransfer(c, lbl_801D0E88 + c * 4 + 0x40, 3, lbl_801D0E88 + c * 0xC + 0x10, 8, fn_8010886C, 0);
-                    }
-                }
-                if (r == 0) {
-                    lbl_801FFB38 |= mask;
+        if (((arg1 & 0x18000000) != 0x08000000) || !(type & 0x01000000)) {
+            fn_80108944_next();
+        } else if (lbl_801FEF84 < 2) {
+            lbl_801FFB24 |= mask;
+            fn_80100B00(c, sp);
+            fn_80100894(c, lbl_801FEF80 | 0x400000);
+            fn_80100924(lbl_801FFB24);
+            fn_80108944_next();
+        } else {
+            if (!(type & 0x80000000) || (type & 0x04000000)) {
+                if (pend != 0) {
+                    r = SITransfer(c, &lbl_801FEF90, 3, lbl_801D0E88 + c * 0xC + 0x10, 0xA, fn_801086E8, 0);
                 } else {
-                    return;
+                    r = SITransfer(c, &lbl_801FEF8C, 1, lbl_801D0E88 + c * 0xC + 0x10, 0xA, fn_801086E8, 0);
+                }
+            } else if ((type & 0x100000) && !(type & 0x80000) && !(type & 0x40000)) {
+                if (type & 0x40000000) {
+                    r = SITransfer(c, &lbl_801FEF8C, 1, lbl_801D0E88 + c * 0xC + 0x10, 0xA, fn_801086E8, 0);
+                } else {
+                    r = SITransfer(c, lbl_801D0E88 + c * 4 + 0x40, 3, lbl_801D0E88 + c * 0xC + 0x10, 8, fn_8010886C, 0);
                 }
             }
+            if (r == 0) {
+                lbl_801FFB38 |= mask;
+                fn_80108944_next();
+            }
         }
-    }
-    lbl_801FEF78 = __cntlzw(lbl_801FFB28);
-    if (lbl_801FEF78 != 0x20) {
-        lbl_801FFB28 &= ~(0x80000000U >> lbl_801FEF78);
-        memset(lbl_801D0E88 + lbl_801FEF78 * 0xC + 0x10, 0, 0xC);
-        fn_80101218(lbl_801FEF78, fn_80108944);
     }
 }
 
@@ -12485,33 +12477,42 @@ void fn_8010E478(char *arg0) {
     extern s32 fn_800FEA7C(s32);
     extern s32 fn_8010C5D8(s32, u8 *);
     extern s32 fn_8010D6F4(s32, u32, u8 *, s32, s32);
-    extern s32 fn_8010D838(u32);
+    extern s32 fn_8010D838(void);
     extern void fn_8011049C(s32, s32);
     s32 chan = 0;
     u32 key;
     char *p = lbl_801D0ED8;
     s32 len;
     s32 res;
-    u32 a;
+    u32 i;
+    u32 n;
+    u32 r;
     u8 buf[0x44];
     u8 st[0x24];
-    if (p + 0x30 != arg0) {
+    if (p + 0x30 == arg0) {
+    } else if (lbl_801D0ED8 + 0x140 == arg0) {
         p = p + 0x110;
         chan = 1;
-        if (lbl_801D0ED8 + 0x140 != arg0) {
-            chan = 2;
-        }
+    } else {
+        p = p + 0x110;
+        chan = 2;
     }
-    a = (*(u32 *)(p + 0x80) + 0x2F) & ~0x1F;
-    key = *(u32 *)(a + 0x20);
-    len = fn_8010D838(a);
+    key = *(u32 *)(((*(u32 *)(p + 0x80) + 0x2F) & ~0x1F) + 0x20);
+    len = fn_8010D838();
     if (fn_8010D6F4(chan, (key ^ *(u32 *)(p + 0x28)) & 0xFFFF0000, buf, len, 1) < 0) {
         EXIUnlock(chan);
         fn_8011049C(chan, -3);
         return;
     }
-    *(u32 *)(p + 0x28) = lfsr_step(*(u32 *)(p + 0x28), (len + *(s32 *)(p + 0x14) + 4) * 8 + 1);
-    if (fn_8010D6F4(chan, ((key << 16) ^ *(u32 *)(p + 0x28)) & 0xFFFF0000, buf, fn_8010D838(a), 1) < 0) {
+    i = 0;
+    r = *(u32 *)(p + 0x28);
+    n = (len + *(s32 *)(p + 0x14) + 4) * 8 + 1;
+    for (; i < n; i++) {
+        r = (r << 1) | ((~(r ^ (r << 7) ^ (r << 15) ^ (r << 23)) >> 30) & 2);
+    }
+    r = r | (~(r ^ (r << 7) ^ (r << 15) ^ (r << 23)) >> 31);
+    *(u32 *)(p + 0x28) = r;
+    if (fn_8010D6F4(chan, ((key << 16) ^ *(u32 *)(p + 0x28)) & 0xFFFF0000, buf, fn_8010D838(), 1) < 0) {
         EXIUnlock(chan);
         fn_8011049C(chan, -3);
         return;
