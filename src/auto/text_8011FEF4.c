@@ -6,8 +6,8 @@ extern HNode *lbl_801FFCBC;
 extern char lbl_801D3DD8[];
 
 static inline s32 findHandle(u32 h) {
-    HNode *p;
     u32 k = h & 0x7FFFFFFF;
+    HNode *p;
     for (p = lbl_801FFCBC; p != 0; p = p->next) {
         if (p->key == k) return p->idx | (h & 0x80000000);
     }
@@ -15,4 +15,38 @@ static inline s32 findHandle(u32 h) {
         if (p->key == k) return p->idx | (h & 0x80000000);
     }
     return -1;
+}
+
+void fn_8011FEF4(u32 arg0, s16 arg1) {
+    char *tbl = lbl_801D3DD8;
+    s32 h = findHandle(arg0);
+    char *base;
+    int i;
+    if (!(h & 0x80000000)) {
+        base = tbl + h * 0x1868;
+        for (i = 0; i < 16; i++) {
+            *(s16 *)(base + 0x291A + i * 0x38) = arg1;
+        }
+        return;
+    }
+    base = tbl + (h & 0x7FFFFFFF) * 0x1868;
+    *(u8 *)(base + 0x22DA) |= 0x20;
+    *(s16 *)(base + 0x22D8) = arg1;
+}
+
+void fn_801200DC(u32 arg0, s32 arg1, s32 arg2) {
+    char *tbl = lbl_801D3DD8;
+    s32 h = findHandle(arg0);
+    char *base;
+    if ((u32)(h + 0x10000) == 0xFFFF) return;
+    if (!(h & 0x80000000)) {
+        base = tbl + h * 0x1868;
+        *(s32 *)(base + 0x151C) = arg1;
+        *(s32 *)(base + 0x1520) = arg2;
+        return;
+    }
+    base = tbl + (h & 0x7FFFFFFF) * 0x1868;
+    *(u8 *)(base + 0x22DA) |= 0x10;
+    *(s32 *)(base + 0x22D0) = arg1;
+    *(s32 *)(base + 0x22D4) = arg2;
 }
