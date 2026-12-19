@@ -11840,6 +11840,52 @@ void fn_8009EE50(s32 arg0) {
     fn_80154378(lbl_801ADE90, arg0);
 }
 
+void *fn_8009EFB8(u8 arg0, void *arg1) {
+    extern void fn_800B08A0(void *);
+    extern void *fn_80154220(void *);
+    extern void fn_801543A0(void *, s32, s32);
+    extern u8 lbl_801ADDE8[];
+    extern f32 lbl_80200FA8;
+    u8 *q = lbl_801ADDE8;
+    f32 *var_r31;
+    switch (arg0) {
+    case 0:
+        fn_801543A0(q + 0x50, 0x78, 4);
+        var_r31 = 0;
+        break;
+    case 4:
+        var_r31 = fn_80154220(q + 0x50);
+        if (var_r31 != 0) {
+            var_r31[2] = lbl_80200FA8;
+            var_r31[1] = lbl_80200FA8;
+            var_r31[0] = lbl_80200FA8;
+            var_r31[5] = lbl_80200FA8;
+            var_r31[4] = lbl_80200FA8;
+            var_r31[3] = lbl_80200FA8;
+            fn_800B08A0(var_r31 + 6);
+            fn_800B08A0(var_r31 + 18);
+        }
+        break;
+    case 5:
+        var_r31 = fn_80154220(q + 0x50);
+        if (var_r31 != 0) {
+            var_r31[2] = lbl_80200FA8;
+            var_r31[1] = lbl_80200FA8;
+            var_r31[0] = lbl_80200FA8;
+            var_r31[5] = lbl_80200FA8;
+            var_r31[4] = lbl_80200FA8;
+            var_r31[3] = lbl_80200FA8;
+            fn_800B08A0(var_r31 + 6);
+            fn_800B08A0(var_r31 + 18);
+            if (arg1 != 0) {
+                fn_80163294(arg1, 1, fn_8009EDF8, var_r31);
+            }
+        }
+        break;
+    }
+    return var_r31;
+}
+
 s32 fn_8009F248(u8 arg0, u32 arg1) {
     extern void fn_80098D20(u32, s32);
     extern s32 fn_80154220(void *);
@@ -13802,24 +13848,10 @@ f32 fn_800B0ED0(void *arg0) {
 
 void fn_800B0F20(f32 *arg0, f32 *arg1) {
     extern s32 fn_80006854(f32, f32);
-    extern f32 lbl_802011B8;
-    extern f64 lbl_802011D0;
-    extern f64 lbl_802011D8;
     extern f32 lbl_802011C8;
     f32 y = arg1[1];
-    f32 d;
     arg0[1] = lbl_802011C8 * (f32) fn_80006854(arg1[2], y);
-    d = y * y + arg1[2] * arg1[2];
-    if (d > lbl_802011B8) {
-        volatile f32 s;
-        f64 r = __frsqrte(d);
-        r = lbl_802011D0 * r * -(((f64) d * (r * r)) - lbl_802011D8);
-        r = lbl_802011D0 * r * -(((f64) d * (r * r)) - lbl_802011D8);
-        r = lbl_802011D0 * r * -(((f64) d * (r * r)) - lbl_802011D8);
-        s = (f32) ((f64) d * r);
-        d = s;
-    }
-    arg0[0] = lbl_802011C8 * (f32) fn_80006854(arg1[0], d);
+    arg0[0] = lbl_802011C8 * (f32) fn_80006854(arg1[0], fsqrt_802011B8(y * y + arg1[2] * arg1[2]));
     arg0[2] = lbl_802011B8;
     arg0[3] = arg1[3];
 }
