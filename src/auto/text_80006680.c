@@ -24674,7 +24674,6 @@ void fn_8003AC58(void *arg0) {
 
 void fn_8003AC74(void *arg0, int arg1) {
     u8 *base = (u8 *)arg0;
-    u32 *p;
     u32 *temp_r31 = (u32 *)(base + 0x2BC);
     u16 r30 = 0;
     u16 r29 = 0;
@@ -24691,12 +24690,11 @@ void fn_8003AC74(void *arg0, int arg1) {
         *(u16 *)(base + 0x37A) = 0;
         return;
     }
-    p = temp_r31;
-    for (i = 0; i < 16; i++, p++) {
+    for (i = 0; i < 16; i++) {
+        u32 *p = &temp_r31[i];
         int m = 1 << i;
         if (*(u16 *)(base + 0x370) & m) {
-            u32 t = p[0x10];
-            if (t <= temp_r31[0x20] && t < 12) {
+            if (p[0x10] <= temp_r31[0x20] && p[0x10] < 12) {
                 r30 |= m;
             }
             p[0x10] = 0;
@@ -59238,6 +59236,7 @@ zero:
                 break;
             case -5:
                 lbl_801FF7C8[arg0] |= 0x10;
+            case -4:
             case -128:
             default:
                 var_r24 = 0;
