@@ -795,8 +795,8 @@ void TRKIdle(void) {
     }
 }
 
-extern f32 lbl_8019E5B8;
-extern f32 lbl_8019E5BC;
+extern f32 lbl_8019E5B8[4];
+extern f32 lbl_8019E5BC[4];
 extern f64 lbl_80201738;
 extern f64 lbl_80201740;
 extern f64 lbl_80201748;
@@ -814,9 +814,9 @@ f64 fn_800F06AC(f64 x) {
         return lbl_80201738;
     }
     if (x != lbl_80201738) {
-        return lbl_8019E5B8;
+        return lbl_8019E5B8[0];
     }
-    return lbl_8019E5BC;
+    return lbl_8019E5BC[0];
 }
 
 f32 fn_800F0E7C(f32 x) {
@@ -8309,7 +8309,8 @@ s32 fn_801016C8(s32 arg0) {
 #pragma scheduling reset
 
 u8 *fn_8010170C(u32 arg0) {
-    u8 *p = lbl_801A0948;
+    u8 *p;
+    p = lbl_801A0948;
     switch (arg0) {
     case 0: return p;
     case 1: return p + 0x26;
@@ -8323,8 +8324,8 @@ u8 *fn_8010170C(u32 arg0) {
     case 3: return p + 0x10A;
     case 16: return p + 0x4C;
     case 17: return p + 0x72;
+    default: return 0;
     }
-    return 0;
 }
 
 void fn_8010179C(u32 arg0) {
@@ -12586,7 +12587,8 @@ void fn_8010A55C(s32 arg0, void *arg1) {
     extern s32 lbl_801FFB50;
     extern void fn_8010A5EC(s32);
     FullCtx sp;
-    ((u16 *)0xCC005000)[5] = (u16) ((((u16 *)0xCC005000)[5] & 0xFFFFFF5F) | 8);
+    u16 *r = (u16 *)0xCC005000;
+    r[5] = (u16) ((r[5] & 0xFFFFFF5F) | 8);
     OSClearContext(&sp.c);
     OSSetCurrentContext(&sp.c);
     if ((u32)lbl_801FFB4C != 0) {
