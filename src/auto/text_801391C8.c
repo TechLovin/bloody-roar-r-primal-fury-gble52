@@ -3403,7 +3403,7 @@ extern s32 lbl_801FF378;
 extern s32 lbl_801A77F0[];
 extern s32 lbl_801A77C8[];
 extern s32 lbl_801FF384;
-typedef struct S8015D458Tbl { char pad[0x2E8]; s32 v; } S8015D458Tbl;
+typedef struct S8015D458Tbl { char pad[0x2E8]; s32 v[1]; } S8015D458Tbl;
 typedef struct S8015D458Src {
     s32 f0; u8 pad4[4]; s32 f8; u8 fC; u8 fD; u8 fE; u8 fF; u8 f10; u8 pad11[3]; s32 f14;
     u8 f18; u8 f19; u8 f1A; u8 f1B; u8 f1C; u8 pad1D; u8 f1E; u8 f1F; u8 f20; u8 f21; u8 pad22[4];
@@ -15072,6 +15072,7 @@ void fn_8015D458(void *src, void *dst, s32 *a2, s32 *a3) {
     S8015D458Dst *d = dst;
     char *base = (char *)lbl_801A77C8;
     s32 type;
+    char *e;
     if (s == NULL) fn_801615F4(&lbl_801FF370, 0x509, &lbl_801FF378);
     if (d == NULL) fn_801615F4(&lbl_801FF370, 0x50A, &lbl_801FF384);
     if (s == NULL) type = 0;
@@ -15102,7 +15103,8 @@ void fn_8015D458(void *src, void *dst, s32 *a2, s32 *a3) {
         d->f30 = (s->fF == 0xFF) ? 0 : s->fF;
         d->f34 = (s->fE != 0) ? 1 : 0;
         if (s->fC == 0xFF) fn_801615F4(&lbl_801FF370, 0x54A, base + 0x2F8);
-        d->f38 = ((s32 *)(base + s->fC * 4))[0x2E8 / 4];
+        e = base + s->fC * 4;
+        d->f38 = *(s32 *)(e + 0x2E8);
         if (d->f38 == 0) *a2 = 0;
     }
     if (s->f19 == 0xFF || s->f14 == 0) {
@@ -15119,7 +15121,8 @@ void fn_8015D458(void *src, void *dst, s32 *a2, s32 *a3) {
         d->f54 = (s->f1B == 0xFF) ? 0 : s->f1B;
         d->f58 = (s->f1A != 0) ? 1 : 0;
         if (s->f18 == 0xFF) fn_801615F4(&lbl_801FF370, 0x56E, base + 0x314);
-        d->f5C = ((s32 *)(base + s->f18 * 4))[0x2E8 / 4];
+        e = base + s->f18 * 4;
+        d->f5C = *(s32 *)(e + 0x2E8);
         if (d->f5C == 0) *a3 = 0;
     }
     d->f60 = 0;
@@ -18967,7 +18970,8 @@ s32 fn_80170C50(s32 arg0) {
 }
 
 SortNode *fn_80170CC0(s32 arg0, SortNode **arg1, SortNode **arg2) {
-    u32 *t = lbl_801FCD48;
+    s32 *t = (s32 *)lbl_801FCD48;
+    s32 *q = t + arg0;
     SortBucket b[16];
     SortNode *cur;
     SortNode *nxt;
@@ -18976,8 +18980,9 @@ SortNode *fn_80170CC0(s32 arg0, SortNode **arg1, SortNode **arg2) {
     SortNode *r;
     s32 i, k, key;
     SortBucket *p;
-    cur = (SortNode *)t[32 + arg0];
-    if (t[arg0] == 0) {
+    cur = (SortNode *)q[32];
+    key = 0;
+    if (q[0] == 0) {
         if (cur == NULL) {
             *arg1 = NULL;
             *arg2 = NULL;
@@ -18991,15 +18996,18 @@ SortNode *fn_80170CC0(s32 arg0, SortNode **arg1, SortNode **arg2) {
         *arg2 = (SortNode *)t[16 + arg0];
         return cur;
     }
-    t[arg0] = 0;
+    q[0] = key;
     if (cur == NULL) {
-        t[16 + arg0] = 0;
+        t[16 + arg0] = key;
         *arg1 = NULL;
         *arg2 = NULL;
         return NULL;
     }
     memset(b, 0, sizeof(b));
-    key = (cur->flags & 8) ? 0 : 1;
+    if (cur->flags & 8) {
+    } else {
+        key = 1;
+    }
     key = ((cur->flags >> 25) & 7) + key * 8;
     b[key].head = cur;
     k = key;
@@ -19027,6 +19035,7 @@ SortNode *fn_80170CC0(s32 arg0, SortNode **arg1, SortNode **arg2) {
             t0 = p->tail;
         }
     }
+    p = &b[8];
     for (i = 0; i < 8; i++, p++) {
         if (p->head != NULL) {
             if (h1 == NULL) h1 = p->head; else *t1 = p->head;
@@ -19042,8 +19051,8 @@ SortNode *fn_80170CC0(s32 arg0, SortNode **arg1, SortNode **arg2) {
         if (r == NULL) r = h1;
         *t1 = NULL;
     }
-    t[32 + arg0] = (u32)r;
-    t[16 + arg0] = (u32)h1;
+    q[32] = (s32)r;
+    t[16 + arg0] = (s32)h1;
     *arg1 = h0;
     *arg2 = h1;
     return r;
@@ -20242,13 +20251,13 @@ void fn_80178410(u8 *src, s16 *dst, s32 channels, u32 first, u32 count, u8 *st) 
         if (first == 1) {
             u8 a = src[0];
             u8 b = src[1];
-            u8 c = src[2];
-            u8 d = src[3];
-            *(s16 *)(st + 8) = ((a << 8) & ~0x80) | (b & 0x80);
+            *(s16 *)(st + 8) = (a << 8) | (b & 0x80);
             st[0xB] = b & 0x7F;
+            a = src[2];
+            b = src[3];
             src += 4;
-            *(s16 *)(st + 0x20) = ((c << 8) & ~0x80) | (d & 0x80);
-            st[0x23] = d & 0x7F;
+            *(s16 *)(st + 0x20) = (a << 8) | (b & 0x80);
+            st[0x23] = b & 0x7F;
             dst[1] = *(s16 *)(st + 8);
             dst[0] = *(s16 *)(st + 0x20);
             dst += 2;
@@ -20257,9 +20266,9 @@ void fn_80178410(u8 *src, s16 *dst, s32 channels, u32 first, u32 count, u8 *st) 
         }
         while (count != 0) {
             u32 b = *src;
-            adpcm_step((s16 *)(st + 8), st + 0xB, (s32)b >> 4);
+            ADPCM_STEP(*(s16 *)(st + 8), st[0xB], ((s32)b >> 4));
             dst[1] = *(s16 *)(st + 8);
-            adpcm_step((s16 *)(st + 0x20), st + 0x23, b);
+            ADPCM_STEP(*(s16 *)(st + 0x20), st[0x23], b);
             src++;
             dst[0] = *(s16 *)(st + 0x20);
             dst += 2;
@@ -20276,7 +20285,7 @@ void fn_80178410(u8 *src, s16 *dst, s32 channels, u32 first, u32 count, u8 *st) 
         u8 a = src[0];
         u8 b = src[1];
         src += 2;
-        *(s16 *)(st + 8) = ((a << 8) & ~0x80) | (b & 0x80);
+        *(s16 *)(st + 8) = (a << 8) | (b & 0x80);
         st[0xB] = b & 0x7F;
         dst[1] = *(s16 *)(st + 8);
         dst[0] = *(s16 *)(st + 8);
@@ -20285,13 +20294,13 @@ void fn_80178410(u8 *src, s16 *dst, s32 channels, u32 first, u32 count, u8 *st) 
         count--;
     }
     while (count != 0) {
-        u32 n = (u32)st;
-        adpcm_step((s16 *)(st + 8), st + 0xB, n >> 4);
+        u32 m = (u32)st;
+        ADPCM_STEP(*(s16 *)(st + 8), st[0xB], (m >> 4));
         dst[1] = *(s16 *)(st + 8);
         dst[0] = *(s16 *)(st + 8);
         dst += 2;
         if (dst >= end) dst = buf;
-        adpcm_step((s16 *)(st + 8), st + 0xB, n);
+        ADPCM_STEP(*(s16 *)(st + 8), st[0xB], m);
         src++;
         dst[3] = *(s16 *)(st + 8);
         dst[2] = *(s16 *)(st + 8);
