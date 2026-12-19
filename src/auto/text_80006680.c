@@ -33970,6 +33970,8 @@ void fn_800BB1A8(char *arg0, char *arg1) {
     s32 r;
     char *c;
     f32 v;
+    f32 scale;
+    f32 zero;
     if (arg1 != NULL && chan != NULL) {
         lbl_801FF778 = arg1;
         if (arg1 != NULL) {
@@ -33979,8 +33981,8 @@ void fn_800BB1A8(char *arg0, char *arg1) {
         }
         r = ((s32)(u16)fn_80159278() * 16) / 65536;
         if (r < 8) {
-            f32 zero = lbl_802011F8;
-            f32 scale = lbl_80201238;
+            zero = lbl_802011F8;
+            scale = lbl_80201238;
             p1 = src + 1;
             p2 = src + 2;
             i = *(s32 *)(arg1 + 4) * 4;
@@ -42684,3 +42686,25 @@ extern void fn_800B1104(void);
 typedef struct { f32 x, y, z; } V3_DE148;
 typedef struct { u8 pad[0x2c]; V3_DE148 *v; u8 r, g, b, a; } S_DE148;
 typedef struct { u8 pad[0x14]; S_DE148 *e; s16 cnt; s16 mod; s16 n; s16 cur; u8 pad2[2]; s16 sel; u8 pad3[8]; f32 t; f32 alpha; } O_DE148;
+typedef struct E2434Ref { u8 pad0[0x108]; u32 f108; u8 pad10C[0x120-0x10C]; u32 f120; } E2434Ref;
+typedef struct E2434Out { u8 pad0[8]; f32 x; f32 y; f32 z; } E2434Out;
+typedef struct E2434Flag { u8 pad[0x14]; s16 f14; } E2434Flag;
+typedef struct E2434Glob { char pad[0x54]; s32 f54; s32 f58; } E2434Glob;
+typedef struct E2434Obj {
+    u32 flags;
+    s32 state;
+    E2434Ref *ref;
+    s32 fC;
+    u32 f10;
+    s32 f14;
+    u8 pad18[0xC];
+    f32 x, y, z;
+    f32 x0, y0, z0;
+    f32 x1, y1, z1;
+    u8 pad48[0xE];
+    s16 f56;
+    s16 f58;
+    s16 f5A;
+    E2434Flag *f5C;
+    E2434Out *f60;
+} E2434Obj;
