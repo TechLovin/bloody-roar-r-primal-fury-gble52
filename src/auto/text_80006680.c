@@ -41098,7 +41098,6 @@ s32 fn_800C5B7C(void *arg0, F7Src *arg1, s32 arg2) {
     }
     return (s32)arg1->recs[arg2].p + 0x44;
 }
-#pragma dont_inline reset
 
 s32 fn_800C5BC4(void *arg0, F7Src *arg1, s32 arg2) {
     s16 *p;
