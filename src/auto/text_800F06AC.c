@@ -21785,19 +21785,15 @@ void fn_8011E9C0(LH *h) {
 }
 
 LN *fn_8011EA9C(s32 arg0, u8 arg1) {
-    LN *n;
     LN *cur;
     LN *prev;
-    LN *nx;
-    n = lbl_801FFCA4;
-    if (n != 0) {
-        nx = n->next;
-        lbl_801FFCA4 = nx;
-        if (nx != 0) lbl_801FFCA4->prev = 0;
+    LN *n;
+    if ((n = lbl_801FFCA4) != 0) {
+        if ((lbl_801FFCA4 = n->next) != 0) lbl_801FFCA4->prev = 0;
         n->key = arg0;
         n->type = arg1;
         prev = 0;
-        n->idx = *((u8 *)lbl_801FFCA0 + arg1 * 0x38 + 0x1518);
+        n->idx = lbl_801FFCA0->tbl[arg1].b30;
         cur = lbl_801FFCA0->head[n->idx];
         while (cur != 0) {
             if (cur->key > n->key) {
