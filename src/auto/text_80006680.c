@@ -4120,7 +4120,6 @@ extern void fn_801537B0(void *, void *, void *, void *, u32);
 void fn_80010A64(void *a0, void *a1, void *a2) {
     u8 *arg0 = a0;
     u8 *arg1 = a1;
-    u32 v;
     if (!(*(u32 *)arg1 & 2)) {
         if (!(*(u32 *)arg1 & 4)) {
             fn_80006DDC((f32 *)(arg1 + 0x34), (f32 *)(arg1 + 0x24));
@@ -4139,16 +4138,14 @@ void fn_80010A64(void *a0, void *a1, void *a2) {
         u8 *o = *(u8 **)(arg0 + 0xC);
         int ok = 0;
         if (o != 0 && *(u32 *)(o + 0x74) != 0) ok = 1;
-        v = ok ? *(u32 *)(o + 0x74) : 0;
-        fn_80010778(a2, arg1 + 0x24, arg0 + 0x2C, arg0 + 0x38, v);
+        fn_80010778(a2, arg1 + 0x24, arg0 + 0x2C, arg0 + 0x38, ok ? *(u32 *)(o + 0x74) : 0);
         return;
     }
     {
         u8 *o = *(u8 **)(arg0 + 0xC);
         int ok = 0;
         if (o != 0 && *(u32 *)(o + 0x74) != 0) ok = 1;
-        v = ok ? *(u32 *)(o + 0x74) : 0;
-        fn_801537B0(a2, arg0 + 0x2C, arg0 + 0x1C, arg0 + 0x38, v);
+        fn_801537B0(a2, arg0 + 0x2C, arg0 + 0x1C, arg0 + 0x38, ok ? *(u32 *)(o + 0x74) : 0);
     }
 }
 
@@ -19900,7 +19897,7 @@ extern char lbl_8019A930[];
 extern char lbl_801FEE90[];
 #pragma push
 #pragma dont_inline on
-void fn_800C9E4C(void *arg0, s32 a1, s16 arg2, s32 arg3) {
+void fn_800C9E4C(void *arg0, s32 a1, s32 arg2, s32 arg3) {
     S9E4C *arg1 = (S9E4C *)a1;
     char sp20[16];
     s32 type = arg1->type;
@@ -19910,7 +19907,7 @@ void fn_800C9E4C(void *arg0, s32 a1, s16 arg2, s32 arg3) {
     case 8:
     case 9:
         var = (type == 8) ? 0x10 : 0x100;
-        fn_8011B5A8(sp20, arg1->items[arg1->count + arg3], arg1->unk8, var);
+        fn_8011B5A8(sp20, (arg1->items + arg1->count)[arg3], arg1->unk8, var);
         fn_8011B5F0(sp20, 0);
         fn_8011B1C8(arg0, arg1->items[arg2], (u16)arg1->unkC, (u16)arg1->unk10, arg1->type, 0, 0, 0, 0);
         break;
@@ -21670,16 +21667,3 @@ void *__va_arg(__va_list_struct *ap, unsigned char type) {
     }
     return addr;
 }
-typedef struct RelocEntry {
-    u32 count;
-    u32 type;
-    u8 pad_08[0xC];
-    u16 extra;
-    u16 flags;
-    u32 data[1];
-} RelocEntry;
-
-typedef struct RelocTable {
-    u32 count;
-    RelocEntry *entries[1];
-} RelocTable;
