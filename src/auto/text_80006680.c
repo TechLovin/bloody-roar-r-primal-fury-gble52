@@ -10,6 +10,7 @@ typedef struct ArObj {
 } ArObj;
 typedef struct S69984Ent { u8 pad0[8]; u32 flags; u8 pad1[0x18]; s32 unk24; u8 pad2[0x30]; s32 unk58; u8 pad3[0x10]; s32 unk6C; } S69984Ent;
 typedef struct S69984Obj { S69984Ent *a[2][13]; S69984Ent *b[14]; S69984Ent *c[14]; } S69984Obj;
+typedef struct S69984Row { S69984Ent *e[7]; } S69984Row;
 #define S69984_SETUP(e) do { (e)->unk58 = ((e)->unk6C * 4 + 0x1e0) << 16; (e)->unk24 = 20; (e)->flags |= 0x2000000; } while (0)
 extern char fn_801636B8[];
 extern void fn_80015F44(f32 *, void *, s32, f32);
