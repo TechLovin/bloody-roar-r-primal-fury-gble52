@@ -1,6 +1,8 @@
 /* Functions from 0x800F06AC to 0x8011EB90, found by decomp-toolkit. */
 #include "common.h"
 
+extern s64 OSGetTime(void);
+
 static inline s32 fn_800FDD2C_leaps(s32 year) {
     if (year < 1) {
         return 0;
