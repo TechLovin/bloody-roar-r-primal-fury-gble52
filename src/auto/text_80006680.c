@@ -9523,7 +9523,7 @@ void fn_8003A364(void *arg0) {
 }
 
 extern u16 lbl_8017ED08[8];
-void fn_8003A81C(s32 arg0, s32 arg1, s32 arg2, s32 arg3) {
+void fn_8003A81C(s16 arg0, s16 arg1, s16 arg2, s16 arg3) {
     u16 *s = lbl_8017ED08;
     u16 *d = (u16 *)lbl_801AA6A0;
     int j;
@@ -10141,11 +10141,11 @@ void *fn_8003E2E8(s32 arg0, s32 arg1) {
 
 extern s32 fn_8003E650(s32 *, u32);
 void fn_8003E358(s32 *arg0, s32 arg1) {
-    extern char lbl_801ABBE8[];
+    extern s32 lbl_801ABBE8[];
     extern char lbl_801A8760[];
     extern s32 *lbl_801FF540[2];
-    s32 *p = (s32 *)lbl_801ABBE8;
-    s32 *q = p + 0x104;
+    s32 *p = lbl_801ABBE8;
+    s32 *q = lbl_801ABBE8 + 0x104;
     s32 i;
     s32 *r;
     q[0] = 0;
@@ -10156,7 +10156,7 @@ void fn_8003E358(s32 *arg0, s32 arg1) {
     q[5] = 0;
     q[6] = 0;
     q[7] = 0;
-    p[0x110] = (s32)arg0;
+    lbl_801ABBE8[0x110] = (s32)arg0;
     if (arg0 != 0) {
         r = fn_80007F88(0x13, fn_8003E650, 8);
         r[0] = 0;
