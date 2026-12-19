@@ -1753,9 +1753,9 @@ extern f32 lbl_801FF480, lbl_801FF484, lbl_801FF488, lbl_801FF48C;
 extern int lbl_8017B7F8[];
 extern f32 fn_800090CC(s8, int *, void *, f32, f32);
 static inline int hexnib(int c) {
-    if (c >= '0' && c <= '9') return c - '0';
-    if (c >= 'A' && c <= 'F') return c - 'A' + 10;
-    if (c >= 'a' && c <= 'f') return c - 'a' + 10;
+    if (c >= 0 && c < 10) return c - '0';
+    if (c >= 'A' && c < 'G') return c - 'A' + 10;
+    if (c >= 'a' && c < 'g') return c - 'a' + 10;
     return 0;
 }
 extern s32 fn_80009420(void *, int *, void *);
