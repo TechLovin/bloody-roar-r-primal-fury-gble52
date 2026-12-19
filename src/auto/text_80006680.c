@@ -29746,8 +29746,8 @@ s32 fn_8008E8B8(void *arg0, s32 arg1, s32 arg2) {
     if (arg2 == 3) {
         off += 0x40;
     }
-    *(s32 *)(p + 0x418 + i4) = off;
-    *(u8 *)(p + 0x448 + lbl_801FF648) = 1;
+    ((s32 *)(p + 0x418))[arg2] = off;
+    (p + 0x448)[lbl_801FF648] = 1;
     return 1;
 }
 
