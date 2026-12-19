@@ -64,6 +64,7 @@ static inline f32 fn_800B0BC8_abs(f32 x) {
     *(u32 *)&x &= 0x7FFFFFFF;
     return x;
 }
+#define FN_CP(d, s, n) do { u32 _n = (n); void *_s = (s); memcpy((d), _s, _n); } while (0)
 #define VM_BASE (*(s32 *)(*(u8 **)((u8 *)a0 + 0x10) + 0x5C))
 #define VM_SP (*(s32 **)(a1 + 0x5C))
 #define VM_FLAG (*(s32 *)(a1 + 0x54))
@@ -16417,24 +16418,25 @@ s32 fn_80024D94(s32 *arg0, u32 arg1) {
                 *(u32 *)g |= 0x40;
                 return 1;
             } else if (st == 4) {
-                if (*(s32 *)(g + 0xC) != 7) {
-                    if (*(s32 *)(g + 0xC) < 7) {
-                        if (*(s32 *)(g + 0xC) >= 0) {
-                            u8 *p = g;
-                            s32 i;
-                            for (i = 0; i < *(s32 *)(g + 0x54); i++) {
-                                if (*(u16 *)(p + 0xA4) & 1) fn_8003C55C(p + 0xA4, 0);
-                                p += 0x170;
-                            }
-                        }
-                    }
-                } else {
-                    u8 *p = g;
+                switch (*(s32 *)(g + 0xC)) {
+                case 0: case 1: case 2: case 3: case 4: case 5: case 6: {
                     s32 i;
+                    u8 *p = g;
+                    for (i = 0; i < *(s32 *)(g + 0x54); i++) {
+                        if (*(u16 *)(p + 0xA4) & 1) fn_8003C55C(p + 0xA4, 0);
+                        p += 0x170;
+                    }
+                    break;
+                }
+                case 7: {
+                    s32 i;
+                    u8 *p = g;
                     for (i = 0; i < *(s32 *)(g + 0x54); i++) {
                         if (*(u16 *)(p + 0xA4) & 1) fn_8003C55C(p + 0xA4, 2);
                         p += 0x170;
                     }
+                    break;
+                }
                 }
                 *(s32 *)(lbl_801A8D78 + 0x4C) = -1;
                 *(s32 *)(lbl_801A8D78 + 0x44) = 3;
@@ -16453,8 +16455,8 @@ s32 fn_80024D94(s32 *arg0, u32 arg1) {
             *arg0 += 1;
         case 1:
             if (*(s32 *)(lbl_801A8D78 + 0x44) != 7) {
-                s32 i, n, k;
                 u8 *p;
+                s32 i, n, k;
                 fn_80025E6C(0);
                 for (i = 0, p = g + i * 0x170; i < *(s32 *)(g + 0x54); i++) {
                     fn_8003C6A4(p + 0xA4, 0);
@@ -51544,10 +51546,10 @@ void fn_800A561C(u8 arg0, s32 arg1) {
     extern s32 lbl_801FF700;
     extern s32 lbl_80201180;
     extern s32 lbl_80201184;
-    s32 sp10;
+    s32 temp_r30;
     s32 t;
     fn_800A561C_S sp14;
-    s32 temp_r30;
+    s32 sp10;
 
     fn_8011D370(1);
     fn_8011D3B0(0);
@@ -69505,9 +69507,16 @@ void *fn_800E2AB0(int arg0, int arg1, int arg2) {
     h->a20 = arg2;
     i = arg2;
     if (arg2 > 0) {
-        for (c = n; i > 0; i--) {
-            PoolLink(h, c, e);
-            c = c + 1;
+        for (; i > 0; i--) {
+            c = n;
+            h->a10->prev = c;
+            n->next = c;
+            n->prev = e;
+            n->link = h->a10;
+            h->a10 = c;
+            n->owner = h;
+            n->tag = -1;
+            n++;
         }
     }
     return h;
