@@ -60,7 +60,7 @@ typedef struct Par801657 {
     u8 pad1E[0x32];
     s32 u50;
     void *u54;
-    void **u58;
+    void (**u58)(void *);
 } Par801657;
 typedef struct L163Node { struct L163Node *next; u8 cnt; u8 pad[3]; u32 *vals; } L163Node;
 typedef struct L163Pair { u32 a, b; } L163Pair;
@@ -6080,6 +6080,124 @@ void fn_80146EF8(S146 *arg0, S146 *arg1) {
         }
         arg0 = arg0->next;
         arg1 = arg1->next;
+    }
+}
+
+void fn_80147018(s32 arg, s32* out0, s32* out1) {
+    FnNode* node = (FnNode*)arg;
+    s32 s0 = 0;
+    s32 s1 = 0;
+    s32 mul;
+    s32 acc;
+    for (; node != NULL; node = node->next) {
+        FnEnt* e = node->ents;
+        u8* d;
+        acc = 0;
+        for (; e->type != 0xFF; e++) {
+            switch (e->a) {
+            case 2:
+                acc += 1;
+                break;
+            case 3:
+                acc += 2;
+                break;
+            case 1:
+                if ((u32)(e->type - 0xB) <= 1) {
+                    switch (e->c) {
+                    case 0:
+                    case 3:
+                        mul = 2;
+                        break;
+                    case 1:
+                    case 4:
+                        mul = 3;
+                        break;
+                    case 2:
+                    case 5:
+                        mul = 4;
+                        break;
+                    }
+                } else {
+                    switch (e->c) {
+                    case 0:
+                    case 1:
+                        mul = 1;
+                        break;
+                    case 2:
+                    case 3:
+                        mul = 2;
+                        break;
+                    case 4:
+                        mul = 4;
+                        break;
+                    default:
+                        continue;
+                    }
+                }
+                switch (e->type) {
+                case 0:
+                    acc += 1;
+                    break;
+                case 9:
+                    if (e->b == 0) {
+                        acc += mul * 2;
+                    } else {
+                        acc += mul * 3;
+                    }
+                    break;
+                case 10:
+                    if (e->b == 0) {
+                        acc += mul * 3;
+                    }
+                    break;
+                case 11:
+                case 12:
+                    acc += mul;
+                    break;
+                default:
+                    if (e->type >= 0xD && e->type < 0x15) {
+                        if (e->b == 0) {
+                            acc += mul;
+                        } else {
+                            acc += mul * 2;
+                        }
+                    }
+                    break;
+                }
+                break;
+            }
+        }
+        d = node->data;
+        if (d != NULL) {
+            s32 i = 0;
+            s32 lim = node->size << 5;
+            while (i < lim) {
+                u32 op = d[i++] & 0xF8;
+                if (op != 0) {
+                    u32 len = (d[i] << 8) + d[i + 1];
+                    s0 += len;
+                    i += len * acc + 2;
+                    switch (op) {
+                    case 0x80:
+                        s1 += len >> 1;
+                        break;
+                    case 0x90:
+                        s1 += len / 3;
+                        break;
+                    case 0x98:
+                    case 0xA0:
+                        s1 += len - 2;
+                        break;
+                    }
+                }
+            }
+        }
+    }
+    if (out0 != NULL) {
+        *out0 = s0;
+    }
+    if (out1 != NULL) {
+        *out1 = s1;
     }
 }
 
@@ -14588,6 +14706,101 @@ void fn_8016569C(void) {
         *a++ = 0;
     }
     fn_80165FB4();
+}
+
+Obj801657 *fn_801657D4(s32 arg0, s32 a1, s32 a2, s32 a3, s32 a4, s32 a5, s32 a6, s32 a7, f32 f0, f32 f1, f32 f2, f32 f3, f32 f4, f32 f5, f32 f6, f32 f7, f32 f8, Par801657 *par, s32 flag) {
+    extern void *fn_80170A94();
+    extern u16 fn_80169FBC(void);
+    extern void fn_80170720(void *, void *);
+    extern void fn_80166628(void *, s32);
+    extern f32 lbl_80201EE8;
+    extern f32 lbl_80201EEC;
+    Obj801657 *o = fn_80170A94();
+    if (o == NULL) {
+        return NULL;
+    }
+    if (par != NULL) {
+        o->u1E = par->u1C;
+    } else {
+        o->u1E = fn_80169FBC();
+    }
+    o->u8C = 0;
+    if (par != NULL && par->u54 != NULL) {
+        fn_80170720(o, par->u54);
+    }
+    o->u8_ = a2;
+    o->u1D = a1;
+    o->u4 = a3;
+    o->u9 = a4;
+    o->u40 = f0;
+    o->u44 = f1;
+    o->u48 = f2;
+    o->u2C = f3;
+    o->u30 = f4;
+    o->u34 = f5;
+    o->u4C = f6;
+    o->u38 = f7;
+    o->u3C = f8;
+    o->u2A = a6 + 1;
+    o->u20 = a5;
+    o->u26 = 0;
+    o->u24 = 0;
+    if (a7 != 0) {
+        o->u4 |= 0x10;
+    }
+    o->u1A = (a5 != 0) ? 1 : 0;
+    o->uA = 0;
+    o->uB = 0xFF;
+    o->u15 = 0xFF;
+    o->u14 = 0xFF;
+    o->u13 = 0xFF;
+    o->u12 = 0xFF;
+    o->u19 = 0;
+    o->u18 = 0;
+    o->u17 = 0;
+    o->u16 = 0;
+    o->u10 = 0;
+    o->uE = 0;
+    o->uC = 0;
+    o->u6A = 0;
+    o->u68 = 0;
+    o->u56 = 0x33;
+    o->u57 = 1;
+    o->u58 = 0xFF;
+    o->u78 = 0;
+    o->u54 = 0;
+    o->u5E = 0;
+    o->u64 = lbl_80201EE8;
+    o->u50 = lbl_80201EE8;
+    o->u88 = par;
+    if (par != NULL) {
+        par->u50 = par->u50 + 1;
+    }
+    o->u59 = 0;
+    o->u74 = 0;
+    o->u5A = 0;
+    o->u7C = 0xFF;
+    o->u7D = 0xFF;
+    o->u76 = 0;
+    o->u5C = 0;
+    o->u7E = 0xFF;
+    o->u7F = 0xFF;
+    o->u84 = lbl_80201EEC;
+    o->u90 = 0;
+    if (par != NULL) {
+        void **t = par->u58;
+        if (t != NULL) {
+            void (*fn)(void *) = (void (*)(void *))*t;
+            if (fn != NULL) {
+                fn(o);
+            }
+        }
+    }
+    o->u94 = 0;
+    if (flag != 0) {
+        fn_80166628(o, 0);
+    }
+    return o;
 }
 
 extern u8 lbl_801FC678[];
