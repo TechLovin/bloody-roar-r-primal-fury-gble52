@@ -1357,10 +1357,11 @@ typedef struct Txt801648A8 {
 typedef struct Obj801648A8 { void **vt; } Obj801648A8;
 typedef struct Lst801648A8 { struct Lst801648A8 *next; Obj801648A8 *obj; } Lst801648A8;
 extern u8 lbl_801FF3E8[4];
-extern u32 lbl_80201E98;
-extern f32 lbl_80201E9C, lbl_80201EA0, lbl_80201EA4, lbl_80201EA8, lbl_80201EAC;
-extern f64 lbl_80201EB0;
-extern f32 lbl_80201EB8, lbl_80201EBC, lbl_80201EC0;
+extern const u32 lbl_80201E98;
+extern const f32 lbl_80201E9C, lbl_80201EA0, lbl_80201EA4, lbl_80201EA8, lbl_80201EAC;
+extern const f64 lbl_80201EB0;
+extern const f32 lbl_80201EB8, lbl_80201EBC, lbl_80201EC0;
+typedef struct ObjF801648A8 { struct Txt801648A8 *(*f)(void *); } ObjF801648A8;
 extern M2C_UNK lbl_801FF0D0;
 extern M2C_UNK lbl_801FF0D8;
 typedef struct N8014EF5C {
