@@ -1,5 +1,8 @@
 /* Functions from 0x80006680 to 0x800EBFE8, found by decomp-toolkit. */
 #include "common.h"
+typedef struct F915A { s32 f0; u16 f4; u16 f6; s32 f8; } F915A;
+typedef struct F915B { s32 f0; s32 f4; s32 f8; u16 fC; } F915B;
+typedef struct F915Obj { char pad[0x58]; F915A *a; F915B *b; } F915Obj;
 #define ABS_(x) ((((s32)(x) >> 31) ^ (s32)(x)) - ((s32)(x) >> 31))
 typedef struct MenuNode {
     struct MenuNode *next;
@@ -38056,6 +38059,86 @@ void fn_800B89FC(u8 *arg0, u8 *arg1, f32 *arg2) {
         } else if (*(u32 *)(arg0 + 4) & 0x40) {
             *(u32 *)(arg0 + 4) &= ~0x40;
         }
+    }
+}
+
+extern f32 lbl_8020123C;
+extern f32 lbl_802012C4;
+extern f32 lbl_802012C8;
+extern f32 lbl_802012CC;
+void fn_800B0974(f32 *arg0, f32 *arg1, f32 lo, f32 hi);
+void fn_800B8CBC(char *base, char *base2, s32 idx, f32 *in) {
+    char *p = base + (idx << 7);
+    char *q = base2 + idx * 0xB4;
+    f32 *out = in + 4;
+    u32 *cfg = *(u32 **)(p + 0xC);
+    f32 *pos;
+    f32 *vel;
+
+    *(u32 *)(p + 4) |= 0x80000000;
+    if ((cfg[0] & 0xF) == 1) {
+        s32 a = ((s32)(lbl_8020128C * *(f32 *)(p + 0x34)) + 2) >> 2;
+        s32 b = ((s32)(lbl_8020128C * *(f32 *)(p + 0x38)) + 2) >> 2;
+        f32 *tbl = lbl_801FF46C;
+        f32 s = tbl[a & 0x3FFF];
+        *(f32 *)(p + 0x14) = tbl[(a + 0x1000) & 0x3FFF];
+        *(f32 *)(p + 0x18) = s * tbl[(b + 0x1000) & 0x3FFF];
+        *(f32 *)(p + 0x1C) = s * tbl[b & 0x3FFF];
+        *(f32 *)(p + 0x20) = *(f32 *)(p + 0x40);
+        *(f32 *)(p + 0x20) = lbl_802011F8;
+    }
+    pos = (f32 *)(p + 0x14);
+    vel = (f32 *)(p + 0x24);
+    out[0] = in[0] + pos[0];
+    out[1] = in[1] + pos[1];
+    out[2] = in[2] + pos[2];
+    out[0] = out[0] * lbl_80201204;
+    out[1] = out[1] * lbl_80201204;
+    out[2] = out[2] * lbl_80201204;
+    out[0] = out[0] - pos[0];
+    out[1] = out[1] - pos[1];
+    out[2] = out[2] - pos[2];
+    if (cfg[0] & 0x20) {
+        f32 k = ((f32 *)cfg)[5];
+        out[0] = out[0] * k;
+        out[1] = out[1] * k;
+        out[2] = out[2] * k;
+        if (*(u32 *)p & 0x20) {
+            fn_800B0974(out, out, lbl_802012C4, lbl_802012C8);
+        }
+        vel[0] = vel[0] + out[0];
+        vel[1] = vel[1] + out[1];
+        vel[2] = vel[2] + out[2];
+        vel[0] = vel[0] * lbl_802012CC;
+        vel[1] = vel[1] * lbl_802012CC;
+        vel[2] = vel[2] * lbl_802012CC;
+        pos[0] = pos[0] + vel[0];
+        pos[1] = pos[1] + vel[1];
+        pos[2] = pos[2] + vel[2];
+        return;
+    }
+    out[0] = out[0] * lbl_8020123C;
+    out[1] = out[1] * lbl_8020123C;
+    out[2] = out[2] * lbl_8020123C;
+    if (*(u32 *)p & 0x20) {
+        fn_800B0974(out, out, lbl_802012C4, lbl_802012C8);
+    }
+    pos[0] = pos[0] + out[0];
+    pos[1] = pos[1] + out[1];
+    pos[2] = pos[2] + out[2];
+    if (*(u32 *)p & 0x10) {
+        f32 d[3];
+        f32 *t = (f32 *)(base + (*(s16 *)(p + 0x60) << 7) + 0x14);
+        d[0] = *(f32 *)(q + 0x24) - t[0];
+        d[1] = *(f32 *)(q + 0x28) - t[1];
+        d[2] = *(f32 *)(q + 0x2C) - t[2];
+        d[0] = d[0] * lbl_802012C8;
+        d[1] = d[1] * lbl_802012C8;
+        d[2] = d[2] * lbl_802012C8;
+        t = (f32 *)(base + (*(s16 *)(p + 0x60) << 7) + 0x14);
+        t[0] = t[0] + d[0];
+        t[1] = t[1] + d[1];
+        t[2] = t[2] + d[2];
     }
 }
 
