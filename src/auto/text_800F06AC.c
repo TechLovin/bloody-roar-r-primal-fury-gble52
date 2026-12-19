@@ -94,6 +94,20 @@ typedef struct PadCmdOut {
     b -= a; \
     d->F = b;
 
+#define CLAMP3(F, I) \
+    { \
+        s8 a = tbl[I]; \
+        s8 b = d->F; \
+        if (a > 0) { \
+            s8 t = a - 0x80; \
+            if (b < t) b = t; \
+        } else if (a < 0) { \
+            s8 t = a + 0x7F; \
+            if (t < b) b = t; \
+        } \
+        d->F = b - a; \
+    }
+
 typedef struct DumpCtx {
     u32 gpr[32];
     u32 cr;
@@ -3579,7 +3593,6 @@ void OSInit(void) {
     extern void __OSResetSWInterruptHandler(void);
     extern void ClearArena(void);
 #define BI ((OSInitBootInfo *)BootInfo_801FF930)
-    s32 arenaHi;
     u32 type;
     u32 *p;
     if (AreWeInitialized_801FF93C == 0) {
@@ -3593,8 +3606,8 @@ void OSInit(void) {
             u8 *bi2 = *(u8 **)0x800000F4;
             BI2DebugFlag_801FF934 = (u32 *)(bi2 + 0xC);
             __PADSpec = *(u32 *)(bi2 + 0x24);
-            *(u8 *)0x800030E8 = (u8)*BI2DebugFlag_801FF934;
-            *(u8 *)0x800030E9 = (u8)__PADSpec;
+            *(u8 *)0x800030E8 = *BI2DebugFlag_801FF934 & 0xFF;
+            *(u8 *)0x800030E9 = __PADSpec & 0xFF;
         } else if (*(u32 *)0x80000034 != 0) {
             BI2DebugFlagHolder_801FF938 = *(u8 *)0x800030E8;
             BI2DebugFlag_801FF934 = &BI2DebugFlagHolder_801FF938;
@@ -3648,8 +3661,7 @@ void OSInit(void) {
             }
         }
         OSReport("Memory %d MB\n", BI->memSize >> 20);
-        arenaHi = OSGetArenaHi();
-        OSReport("Arena : 0x%x - 0x%x\n", OSGetArenaLo(), arenaHi);
+        OSReport("Arena : 0x%x - 0x%x\n", OSGetArenaLo(), OSGetArenaHi());
         if (BI2DebugFlag_801FF934 != 0 && *BI2DebugFlag_801FF934 >= 2) {
             EnableMetroTRKInterrupts();
         }
@@ -4921,8 +4933,13 @@ void fn_800F9794(u8 *src, u8 *dst) {
         o = dst + i * 2;
         for (; i >= 0; i--) {
             u8 b = src[i];
-            o[0] = (s8)(((pal[(b >> 4) & 3] & 0xF) & ~0xF0) | (pal[(b >> 6) & 3] & 0xF0));
-            o[1] = (s8)(((pal[b & 3] & 0xF) & ~0xF0) | (pal[(b >> 2) & 3] & 0xF0));
+            u8 lo, hi;
+            lo = pal[(b >> 4) & 3];
+            hi = pal[(b >> 6) & 3];
+            o[0] = (lo & 0xF) | (hi & 0xF0);
+            lo = pal[b & 3];
+            hi = pal[(b >> 2) & 3];
+            o[1] = (lo & 0xF) | (hi & 0xF0);
             o -= 2;
         }
     } else if (mode == 2) {
@@ -5084,6 +5101,10 @@ void __OSInterruptInit(void) {
 
 u32 fn_800F9F9C(u32 mask, u32 cur) {
     u32 reg;
+    volatile u16 *memRegs = (volatile u16 *)0xCC004000;
+    volatile u16 *dspRegs = (volatile u16 *)0xCC005000;
+    volatile u32 *piRegs = (volatile u32 *)0xCC003000;
+    volatile u32 *viRegs = (volatile u32 *)0xCC006800;
     switch (__cntlzw(mask)) {
     case 0: case 1: case 2: case 3: case 4:
         reg = 0;
@@ -5092,20 +5113,18 @@ u32 fn_800F9F9C(u32 mask, u32 cur) {
         if (!(cur & 0x20000000)) reg |= 4;
         if (!(cur & 0x10000000)) reg |= 8;
         if (!(cur & 0x08000000)) reg |= 0x10;
-        *(u16 *)(0xCC004000 + 0x1C) = reg;
+        memRegs[0xE] = reg;
         mask &= 0x07FFFFFF;
         break;
-    case 5: case 6: case 7: {
-        u16 *p = (u16 *)(0xCC005000 + 0xA);
-        reg = *p;
+    case 5: case 6: case 7:
+        reg = dspRegs[5];
         reg &= ~0x1F8;
         if (!(cur & 0x04000000)) reg |= 0x10;
         if (!(cur & 0x02000000)) reg |= 0x40;
         if (!(cur & 0x01000000)) reg |= 0x100;
-        *p = reg;
+        dspRegs[5] = reg;
         mask &= 0xF8FFFFFF;
         break;
-    }
     case 8:
         reg = *(u32 *)0xCC006C00;
         reg &= ~0x2C;
@@ -5114,35 +5133,31 @@ u32 fn_800F9F9C(u32 mask, u32 cur) {
         mask &= 0xFF7FFFFF;
         break;
     case 9: case 10: case 11:
-        reg = *(u32 *)0xCC006800;
+        reg = viRegs[0];
         reg &= ~0x2C0F;
         if (!(cur & 0x00400000)) reg |= 1;
         if (!(cur & 0x00200000)) reg |= 4;
         if (!(cur & 0x00100000)) reg |= 0x400;
-        *(u32 *)0xCC006800 = reg;
+        viRegs[0] = reg;
         mask &= 0xFF8FFFFF;
         break;
-    case 12: case 13: case 14: {
-        u32 *p = (u32 *)(0xCC006800 + 0x14);
-        reg = *p;
+    case 12: case 13: case 14:
+        reg = viRegs[5];
         reg &= ~0xC0F;
         if (!(cur & 0x00080000)) reg |= 1;
         if (!(cur & 0x00040000)) reg |= 4;
         if (!(cur & 0x00020000)) reg |= 0x400;
-        *p = reg;
+        viRegs[5] = reg;
         mask &= 0xFFF1FFFF;
         break;
-    }
-    case 15: case 16: {
-        u32 *p = (u32 *)(0xCC006800 + 0x28);
-        reg = *p;
+    case 15: case 16:
+        reg = viRegs[10];
         reg &= ~0xF;
         if (!(cur & 0x00010000)) reg |= 1;
         if (!(cur & 0x00008000)) reg |= 4;
-        *p = reg;
+        viRegs[10] = reg;
         mask &= 0xFFFE7FFF;
         break;
-    }
     case 17: case 18: case 19: case 20: case 21: case 22: case 23: case 24: case 25: case 26:
         reg = 0xF0;
         if (!(cur & 0x4000)) reg |= 0x800;
@@ -5155,7 +5170,7 @@ u32 fn_800F9F9C(u32 mask, u32 cur) {
         if (!(cur & 0x2000)) reg |= 0x200;
         if (!(cur & 0x1000)) reg |= 0x400;
         if (!(cur & 0x20)) reg |= 0x2000;
-        *(u32 *)(0xCC003000 + 4) = reg;
+        piRegs[1] = reg;
         mask &= 0xFFFF801F;
         break;
     }
@@ -5208,10 +5223,12 @@ void fn_800FA384(s16 interrupt, void *context) {
     u32 unmasked;
     s32 *prio;
     void (*handler)(s16, void *);
+    vu32_t *pi;
 
-    intsr = *(vu32_t *)0xCC003000;
+    pi = (vu32_t *)0xCC003000;
+    intsr = pi[0];
     intsr &= ~0x00010000;
-    if (intsr == 0 || (intsr & ((vu32_t *)0xCC003000)[1]) == 0) {
+    if (intsr == 0 || (intsr & pi[1]) == 0) {
         OSLoadContext(context);
     }
     cause = 0;
@@ -5269,8 +5286,7 @@ void fn_800FA384(s16 interrupt, void *context) {
                 break;
             }
         }
-        handler = (void (*)(s16, void *))InterruptHandlerTable_801FF980[interrupt];
-        if (handler != 0) {
+        if ((handler = (void (*)(s16, void *))InterruptHandlerTable_801FF980[interrupt]) != 0) {
             if (interrupt > 4) {
                 __OSLastInterrupt = interrupt;
                 __OSLastInterruptTime = OSGetTime();
@@ -7722,14 +7738,13 @@ u32 fn_800FFCD0(void) {
     extern s64 lbl_801D0A40[];
     SIRegsX *si = &Si_801A07E0;
     volatile u32 *hw = __SIRegs;
-    volatile u32 *csr = &hw[13];
     u32 sr;
     u32 i;
     u32 rLen;
     u8 *in;
     u32 *in32;
     sr = hw[14];
-    *csr = (hw[13] | 0x80000000) & ~1;
+    hw[13] = (hw[13] | 0x80000000) & ~1;
     if ((s32)si->pad != -1) {
         lbl_801D0A40[si->pad] = __OSGetSystemTime();
         i = 0;
@@ -7747,7 +7762,7 @@ u32 fn_800FFCD0(void) {
                 *in++ = w >> ((3 - j) * 8);
             }
         }
-        if (*csr & 0x20000000) {
+        if (hw[13] & 0x20000000) {
             sr = (sr >> ((3 - si->pad) * 8)) & 0xF;
             if (sr & 8) {
                 if (!(Type_801A07F4[si->pad] & 0x80)) {
@@ -8630,11 +8645,54 @@ void fn_80101E60(void *a0, void *a1, void *a2, void *a3, void *a4) {
     u32 *arg2 = a2;
     u32 *arg3 = a3;
     u32 *arg4 = a4;
+    s32 temp_r31;
     u32 var_r10;
+    u32 tmp;
+    u32 var_r8;
+    s32 f20;
+    s32 base;
+    u32 f16;
+    u16 fA;
 
-    fn_80101E60_calc(arg0, arg0->unk30, arg1, arg2);
+    temp_r31 = arg0->unk2C << 5;
+    f16 = arg0->unk16;
+    f20 = arg0->unk20;
+    base = arg0->unk30;
+    fA = arg0->unkA;
+    *arg1 = base + (((f16 << 1) & 0xFFFFFFE0) + (temp_r31 * arg0->unkE));
+    if (f20 == 0) {
+        var_r8 = *arg1;
+    } else {
+        var_r8 = *arg1 + temp_r31;
+    }
+    *arg2 = var_r8;
+    if ((s32) (fA % 2) == 1) {
+        tmp = *arg1;
+        *arg1 = *arg2;
+        *arg2 = tmp;
+    }
+    *arg1 &= 0x3FFFFFFF;
+    *arg2 &= 0x3FFFFFFF;
     if (arg0->unk44 != 0) {
-        fn_80101E60_calc(arg0, arg0->unk48, arg3, arg4);
+        temp_r31 = arg0->unk2C << 5;
+        f16 = arg0->unk16;
+        f20 = arg0->unk20;
+        base = arg0->unk48;
+        fA = arg0->unkA;
+        *arg3 = base + (((f16 << 1) & 0xFFFFFFE0) + (temp_r31 * arg0->unkE));
+        if (f20 == 0) {
+            var_r8 = *arg3;
+        } else {
+            var_r8 = *arg3 + temp_r31;
+        }
+        *arg4 = var_r8;
+        if ((s32) (fA % 2) == 1) {
+            tmp = *arg3;
+            *arg3 = *arg4;
+            *arg4 = tmp;
+        }
+        *arg3 &= 0x3FFFFFFF;
+        *arg4 &= 0x3FFFFFFF;
     }
     if (((u32) *arg1 < 0x01000000U) && ((u32) *arg2 < 0x01000000U) && ((u32) *arg3 < 0x01000000U) && ((u32) *arg4 < 0x01000000U)) {
         var_r10 = 0;
@@ -12079,7 +12137,6 @@ s32 fn_801090B4(u8 *status) {
     extern u32 lbl_801FFB38;
     u8 *p = status;
     s32 ints2;
-    u8 *cmd;
     u32 mask;
     s32 ints;
     s32 chan;
@@ -12089,10 +12146,8 @@ s32 fn_801090B4(u8 *status) {
     u32 t;
     u32 type;
     ints = OSDisableInterrupts();
-    chan = 0;
-    cmd = lbl_801D0E98 + chan * 0xC;
     resetting = 0;
-    do {
+    for (chan = 0; chan < 4; chan++, p += 0xC) {
         mask = 0x80000000U >> chan;
         if (lbl_801FFB38 & mask) {
             ints2 = OSDisableInterrupts();
@@ -12162,17 +12217,14 @@ s32 fn_801090B4(u8 *status) {
                 if (*(u16 *)p & 0x2000) {
                     p[10] = -3;
                     memset(p, 0, 10);
-                    SITransfer(chan, &lbl_801FEF8C, 1, cmd, 10, fn_801087AC, 0);
+                    SITransfer(chan, &lbl_801FEF8C, 1, lbl_801D0E98 + chan * 0xC, 10, fn_801087AC, 0);
                 } else {
                     p[10] = 0;
                     *(u16 *)p &= ~0x80;
                 }
             }
         }
-        chan++;
-        cmd += 0xC;
-        p += 0xC;
-    } while (chan < 4);
+    }
     OSRestoreInterrupts(ints);
     return resetting;
 }
@@ -16914,21 +16966,18 @@ s32 fn_80113FF8(u8 arg0) {
             start = OSGetTick();
             wrap = 0x80000000 - start;
             ticks = *(u32 *)0x800000F8 >> 2;
-            for (;;) {
-                if (lbl_801FFC04 == 1) {
-                    done = 1;
-                    break;
-                }
+            done = 0;
+            while (lbl_801FFC04 != 1) {
                 t = OSGetTick() - start;
                 if (t & 0x80000000) {
                     t = wrap + OSGetTick();
                 }
                 if (t / ticks >= arg0) {
-                    done = 0;
+                    done = 1;
                     break;
                 }
             }
-            if (done == 0) {
+            if (done) {
                 memset(base->b, 0, 0x20);
                 DCFlushRange(base->b, 0x20);
                 fn_80112DE0(0x600, base->b, 0x20);
@@ -17334,11 +17383,11 @@ s32 fn_80114C8C(s32 arg0) {
 
 s32 fn_80115518(void);
 s32 fn_80114E68(s32 arg0, s32 off, void *buf, s32 len, s32 mode) {
-    Slot801D1120 *base = lbl_801D1120;
+    s32 ok;
+    u32 lim;
     s32 o;
     Slot801D1120 *e;
-    u32 lim;
-    s32 ok;
+    Slot801D1120 *base = lbl_801D1120;
     if (lbl_801FFC0C == 0) {
         lbl_801FFC08 = 1;
         return 0;
