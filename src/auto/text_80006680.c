@@ -4878,6 +4878,7 @@ void fn_800105A8(void) {
 }
 
 void *fn_80010210(void *, s32, s32);
+extern void fn_80010494(u32);
 s32 fn_8001066C(s32 *arg0, s32 arg1) {
     s32 pad[2];
     s32 count = 0;
