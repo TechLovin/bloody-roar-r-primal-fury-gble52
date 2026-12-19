@@ -7816,11 +7816,12 @@ Fn14010Elem *fn_80014010(Fn14010Src *arg0, s32 arg1, s32 arg2) {
     extern f32 lbl_802002A0, lbl_802002A4;
     Fn14010Elem *r;
     Fn14010Elem *p;
-    s16 v = *arg0->unk24;
-    s32 off1, off2;
+    s32 off2, off1;
     s32 i;
     void *q1, *q2, *q3;
     f32 z, k;
+    s16 v;
+    v = *arg0->unk24;
     if (arg0->unk34 <= 0) return NULL;
     off1 = arg1 << 6;
     off2 = (off1 + (arg2 * 4 + 0xF)) & ~0xF;
@@ -39802,11 +39803,13 @@ void fn_800DE148(O_DE148 *o) {
     S_DE148 *base = o->e + o->sel;
     s32 start;
     s32 i;
+    f32 one;
     if (o->n == o->mod) {
         start = (o->cur + 1) % o->mod;
     } else {
         start = 1;
     }
+    one = lbl_80201478;
     for (i = 0; i < o->cnt - 1; i++) {
         S_DE148 *a = o->e + i;
         S_DE148 *b = o->e + (i + 1);
@@ -39814,7 +39817,7 @@ void fn_800DE148(O_DE148 *o) {
         s32 j;
         fn_80119668(0x98, 0, (u16)(o->n * 2));
         for (j = 0; j < o->n; j++) {
-            f32 f = (f32)(1.0 - (f32)j / (f32)(o->n - 1)) * (lbl_80201478 - o->t);
+            f32 f = (f32)(1.0 - (f32)j / (f32)(o->n - 1)) * (one - o->t);
             V3_DE148 *pa = a->v + k;
             V3_DE148 *pb = base->v + k;
             V3_DE148 p, q;
@@ -39982,7 +39985,7 @@ void fn_800DF9A4(F9A4_Arg *arg0, u32 arg1) {
 }
 
 extern void *memset(void *, int, unsigned long);
-extern char fn_800E2434[];
+s32 fn_800E2434(E2434Obj *o, u32 arg1);
 void fn_800DFE70(char *arg0) {
     fn_800077F8(lbl_801A8760, *(s32 *)(arg0 + 0x60));
     fn_800085D0(arg0);
