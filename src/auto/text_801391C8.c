@@ -11,6 +11,15 @@ extern void fn_80151BBC();
 
 typedef struct { s32 a; s32 b; } Pair8;
 
+typedef struct Obj8014C584 {
+    u8 pad0[8];
+    struct Obj8014C584 *next;
+    s32 unkC;
+    struct Obj8014C584 *child;
+    u32 flags;
+    void *data;
+} Obj8014C584;
+
 typedef struct Obj8014A404 {
     void *unk0;
     s32 unk4;
