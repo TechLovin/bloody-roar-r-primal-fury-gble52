@@ -3124,6 +3124,7 @@ void DecrementerExceptionCallback(u32 exception, void *context) {
     DAlarm *head;
     void (*handler)(DAlarm *, void *);
     s64 time;
+    s64 delta;
     u8 ctx[0x2c8];
 
     time = __OSGetSystemTime();
@@ -3132,7 +3133,7 @@ void DecrementerExceptionCallback(u32 exception, void *context) {
         OSLoadContext(context);
     }
     if (time < alarm->fire) {
-        DSetTimer(alarm);
+        DSetTimer2(alarm, delta);
         OSLoadContext(context);
     }
     next = alarm->next;
@@ -3149,7 +3150,7 @@ void DecrementerExceptionCallback(u32 exception, void *context) {
     }
     head = (DAlarm *)AlarmQueue_801FF950.head;
     if (head != 0) {
-        DSetTimer(head);
+        DSetTimer2(head, delta);
     }
     OSDisableScheduler();
     OSClearContext((OSCtx *)ctx);
@@ -3755,6 +3756,9 @@ u16 fn_800F919C(void) {
     return lbl_801FEF38;
 }
 
+#define GXWGP_U8(x) (*(volatile u8 *)0xCC008000 = (x))
+#define GXWGP_U32(x) (*(volatile u32 *)0xCC008000 = (x))
+#define GX_BP(v) do { GXWGP_U8(0x61); GXWGP_U32(v); } while (0)
 typedef struct FontHdr2 {
     u8 pad0[0x10];
     u16 w10;
