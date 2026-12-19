@@ -13,13 +13,11 @@ static inline s32 fn_800BBC24_a(void) {
 }
 static inline s32 fn_800BBC24_b(s32 v) {
     extern void fn_800BBB58(s32);
-    if (v == 0) {
-        return 0;
-    }
-    if (v != 1) {
+    if (v != 0 && v != 1) {
         fn_800BBB58(1);
+        return 1;
     }
-    return 1;
+    return 0;
 }
 #define VM_BASE (*(s32 *)(*(u8 **)((u8 *)a0 + 0x10) + 0x5C))
 #define VM_SP (*(s32 **)(a1 + 0x5C))
@@ -4397,27 +4395,24 @@ void fn_8000AB60(void) {
 typedef struct A4C328 { u8 p0[2]; u8 f2; u8 p3; u8 f4; u8 f5; u8 p6; u8 f7; u8 p8[8]; void *f10; u8 p14[8]; s32 f1C; s32 f20; s32 f24; s32 f28; } A4C328;
 typedef struct B4C328 { u8 p0[0x20]; s32 f20; s32 f24; s32 f28; u8 p2C[0xC]; s32 f38; } B4C328;
 s16 fn_8000ABE8(s32 a) {
-    s32 t;
-    s16 *q;
-    s16 *r;
-    if (lbl_801AA1F8[2] < 0) {
-        lbl_801AA1F8[0] = 0;
+    s16 *p = lbl_801AA1F8;
+    if (p[2] < 0) {
+        p[0] = 0;
         return 0;
     }
-    q = &lbl_801AA1F8[3];
-    t = lbl_801AA1F8[3];
-    if (t != 0) {
-        *q = t - 1;
-        r = &lbl_801AA1F8[1];
-        lbl_801AA1F8[0] = lbl_801AA1F8[1];
+    if (p[3] != 0) {
+        s16 *q = &p[3];
+        s16 *r = &p[1];
+        *q = p[3] - 1;
+        p[0] = p[1];
         if (*q == 0) {
-            lbl_801AA1F8[0] = 0;
+            p[0] = 0;
             *r = 0;
         }
     } else {
-        lbl_801AA1F8[0] = a;
+        p[0] = a;
     }
-    return lbl_801AA1F8[0];
+    return p[0];
 }
 
 void fn_8000AC5C(s32 arg0) {
@@ -56143,6 +56138,7 @@ s32 fn_800B3714(void) {
     return r;
 }
 
+#pragma opt_common_subs off
 u8 fn_800B3764(void) {
     s32 fn_801507F8();
     void fn_80157650();
@@ -56155,20 +56151,19 @@ u8 fn_800B3764(void) {
     if (lbl_801AA188[0] != 0) {
         fn_801577BC();
     }
-    r = 0;
-    while (r == 0) {
+    do {
         if (lbl_801AA188[0] != 0) {
             fn_80157650();
         }
         r = fn_801507F8();
-    }
+    } while (r == 0);
     if (lbl_801AA188[0] != 0) {
         fn_801576A8();
     }
     fn_800BBD78();
     return r;
 }
-
+#pragma opt_common_subs reset
 void fn_800B37D8(void) {
     s32 fn_801507F8();
     void fn_80157650();
