@@ -14,6 +14,12 @@ typedef union { u8 u8; u16 u16; u32 u32; f32 f32; } GXWGPipeF;
 extern volatile GXWGPipeF GXWGFifoF : 0xCC008000;
 extern f32 lbl_8020114C;
 void fn_80119668(u32, u32, u16);
+static inline void gx_quad_vtx(f32 x, f32 y, s16 h, s32 sx, s32 sy, f32 u, f32 v) {
+    GXWGFifoF.u16 = (s32)x + (sx ? h : -h);
+    GXWGFifoF.u16 = (s32)y + (sy ? h : -h);
+    GXWGFifoF.f32 = u;
+    GXWGFifoF.f32 = v;
+}
 void fn_801197CC(u32, u32);
 typedef struct { f32 a, b, c, d; } V4_17;
 static inline void snd_put16(u8 **cur, u32 v) {
