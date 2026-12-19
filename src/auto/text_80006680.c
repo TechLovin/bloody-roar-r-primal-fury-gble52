@@ -695,7 +695,7 @@ typedef struct Blk { struct Blk *a; struct Blk *b; s32 size; s32 c; } Blk;
 typedef struct Hdr { Blk *a; Blk *b; Blk *c; s32 d; s32 e; s32 f; } Hdr;
 typedef struct GSt { s32 pad0[4]; s32 f10; u8 pad14[0x40]; s32 f54; } GSt;
 extern GSt lbl_801AAFF8;
-void fn_80041014(void *a, s32 b, s32 c, s32 d, u8 *p);
+void fn_80041014();
 extern s16 lbl_8017F0A0[];
 typedef struct { u8 pad0[0x64]; s32 x[9]; s32 y[9]; u8 pad1[0x16C - 0xAC]; s32 z; } P800239;
 extern void fn_800239C4();
@@ -9561,7 +9561,7 @@ void fn_800265E4(s32 arg0) {
     }
 }
 
-void fn_80029EA0(u8 *arg0, u32 *arg1) {
+void fn_80029EA0(u8 *arg0, void *arg1, u32 *arg2) {
     extern St80026 lbl_801AB6B0;
     extern char lbl_8017E038[];
     extern char lbl_8017E050[];
@@ -9584,10 +9584,10 @@ void fn_80029EA0(u8 *arg0, u32 *arg1) {
         ok = 0;
     }
     if (ok) {
-        a = (s16)(arg1[1] >> 16);
-        b = (s16)arg1[1];
-        c = (s16)(arg1[2] >> 16);
-        d = (s16)arg1[2];
+        a = (s16)(arg2[1] >> 16);
+        b = (s16)arg2[1];
+        c = (s16)(arg2[2] >> 16);
+        d = (s16)arg2[2];
         fn_800263C0();
         if (*fl & 0x30) {
             fn_800ED4AC(buf, lbl_8017E038, a, b, c, d);
@@ -9599,14 +9599,14 @@ void fn_80029EA0(u8 *arg0, u32 *arg1) {
             fn_800EF078(s->f524, buf);
             return;
         }
-        if (lbl_801FDE9C >= 0 && (*fl & 2)) {
+        if (lbl_801FDE9C >= 0 && (s->fC & 2)) {
             s32 i, n;
-            u32 *t = (u32 *)((u8 *)s + 0x20);
-            *fl |= 4;
+            u32 *t = (u32 *)s;
+            s->fC |= 4;
             n = s->f18;
             r = -1;
-            for (i = 0; i < n; i++) {
-                if (t[i] == (u32)arg1) {
+            for (i = 0; i < n; i++, t++) {
+                if (t[8] == (u32)arg2) {
                     r = i + 1;
                     break;
                 }
@@ -9619,7 +9619,7 @@ void fn_80029EA0(u8 *arg0, u32 *arg1) {
                 fn_800ED4AC(buf, lbl_8017E050, a, b, c, d);
             }
         } else {
-            fn_80026218((u32)arg1);
+            fn_80026218((u32)arg2);
         }
     }
 }
@@ -10705,6 +10705,52 @@ s32 fn_80030FA0(s32 *arg0) {
     }
     arg0[2] = 1;
     return 0;
+}
+
+void fn_80031044(s32 *arg0, u8 *arg1, u8 *arg2, u8 *arg3, s32 arg4) {
+    s32 temp_r3;
+
+    if (lbl_801AAFF8.f10 != 7) {
+        if (fn_800248B4() != 0) {
+            *(s32 *)(arg1 + 0x58) = *(s32 *)(arg1 + 0x58) - *(s32 *)(arg1 + 0x5C);
+        }
+        *(s32 *)(arg1 + 0x5C) = 0;
+        if (arg4 == 0) {
+            *(s32 *)(arg1 + 0x3C) = *(s32 *)(arg1 + 0x3C) + 1;
+            temp_r3 = *(s32 *)(arg1 + 0x3C);
+            if (temp_r3 > *(s32 *)(arg1 + 0x38)) {
+                *(s32 *)(arg1 + 0x38) = temp_r3;
+            }
+        } else {
+            if (*(s32 *)(arg2 + 0x24) == 0) {
+                *(s32 *)(arg1 + 0x50) = *(s32 *)(arg1 + 0x50) + 1;
+            }
+            *(s32 *)(arg1 + 0x44) = *(s32 *)(arg1 + 0x44) + 1;
+            if (lbl_801AAFF8.f10 == 2 && *(s32 *)(arg3 + 0x18) == 7) {
+                *(s32 *)((u8 *)&lbl_801AAFF8 + 0x688) |= 2;
+            }
+            if ((lbl_801AAFF8.f10 == 2 || (u32)(lbl_801AAFF8.f10 - 5) <= 1U) && *(s32 *)(arg3 + 0x18) == 4) {
+                *(s32 *)((u8 *)&lbl_801AAFF8 + 0x688) |= 4;
+            }
+            if (lbl_801AAFF8.f10 == 2 && *(s32 *)(arg3 + 0x18) == 9) {
+                *(s32 *)((u8 *)&lbl_801AAFF8 + 0x688) |= 8;
+            }
+            if (lbl_801AAFF8.f10 == 5 && *(s32 *)(arg3 + 0x18) == 0xF) {
+                *(s32 *)((u8 *)&lbl_801AAFF8 + 0x688) |= 0x10;
+            }
+        }
+        {
+            s32 temp_r5 = *(s32 *)(arg1 + 0x48);
+            *(s32 *)(arg1 + 0x48) = temp_r5 + 1;
+        }
+        fn_80021F70((s32 *)arg1, arg4);
+        fn_80024BF0((u16 *)arg1, 1);
+        if (!(*arg0 & 0x40000)) {
+            fn_800410A0(0);
+            return;
+        }
+        ((void (*)(s32))fn_80041014)(0);
+    }
 }
 
 void fn_80031208(s32 a, u8 *arg1, s32 b, s32 arg3) {
@@ -22593,7 +22639,7 @@ s32 fn_800B2F78(RunBuf *buf, u16 val) {
         if (buf->flags & 0x40000000) {
             buf->total -= (buf->data[buf->pos] >> 16) + 1;
         }
-        buf->data[buf->pos] = buf->value | (buf->count << 16);
+        buf->data[buf->pos] = (buf->count << 16) + buf->value;
         buf->count = 0;
         buf->pos++;
         buf->value = val;
