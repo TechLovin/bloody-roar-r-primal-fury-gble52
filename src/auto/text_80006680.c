@@ -1990,7 +1990,7 @@ void fn_8000900C(void);
 void fn_8008B22C(void);
 void fn_8008C364(void);
 extern s32 lbl_80197DB8[];
-extern char fn_800BFDD4[];
+extern s32 fn_800BFDD4(s32 *, u32);
 s32 *fn_80007F88(s32, void *, s32);
 s32 fn_8002BBA8(s32 *arg0, u32 arg1);
 s32 fn_8002BD0C(S8002BD0C *p, u32 arg);
