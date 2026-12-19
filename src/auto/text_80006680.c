@@ -9,6 +9,7 @@ typedef struct S8003F018Src {
 typedef struct S8003F018Dst {
     u32 f0; s16 f4; s16 f6; void *f8; u32 fc; void *f10; u32 pad14_; void *f14_; u32 f1c_;
 } S8003F018Dst;
+typedef struct { u8 pad[0x18]; s32 *list; } Fn52580Obj;
 #define RW(p, o) (*(u32 *)((u8 *)(p) + (o)))
 #define RP(p, o) (*(u8 **)((u8 *)(p) + (o)))
 extern f32 lbl_802002A0;
