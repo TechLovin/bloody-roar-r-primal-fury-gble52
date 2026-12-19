@@ -3251,9 +3251,10 @@ void fn_8000900C(void) {
     fn_80118498(0xB, 1);
 }
 
-s32 fn_80009420(void *s, int *colp, void *arg2) {
+s32 fn_80009420(void *s, int *colp, void *a2) {
     char *str = (char *)s;
     u8 *col = (u8 *)colp;
+    A2_9420 *arg2 = (A2_9420 *)a2;
     Obj8958 *o = &lbl_801A8958;
     int i;
     int tmp;
@@ -3285,24 +3286,22 @@ s32 fn_80009420(void *s, int *colp, void *arg2) {
             continue;
         case '\n':
             o->k = o->g;
-            o->l = o->l + *(f32 *)((char *)arg2 + 0x18);
+            o->l = o->l + arg2->lh;
             continue;
         case '\\':
             i++;
             switch (str[i]) {
             case 'c':
-            case 'C': {
-                char *p = str + i;
-                col[0] = hexnib((u8)p[2]) + hexnib((u8)p[1]) * 16;
-                col[1] = hexnib((u8)p[4]) + hexnib((u8)p[3]) * 16;
-                col[2] = hexnib((u8)p[6]) + hexnib((u8)p[5]) * 16;
+            case 'C':
+                col[0] = hexnib((u8)str[i + 2]) + hexnib((u8)str[i + 1]) * 16;
+                col[1] = hexnib((u8)str[i + 4]) + hexnib((u8)str[i + 3]) * 16;
+                col[2] = hexnib((u8)str[i + 6]) + hexnib((u8)str[i + 5]) * 16;
                 i += 6;
                 col[3] = 0xFF;
                 break;
-            }
             case 'n':
                 o->k = o->g;
-                o->l = o->l + *(f32 *)((char *)arg2 + 0x18);
+                o->l = o->l + arg2->lh;
                 break;
             }
         default:
@@ -48715,8 +48714,8 @@ s32 fn_800DD67C(D67CObj *arg0, u32 arg1) {
     extern void fn_8016247C(s32);
     D67CElem *e;
     s32 i;
-    s16 m;
-    s16 c;
+    s32 c;
+    s32 m;
     s32 t;
     #define G ((DB918Glob *)lbl_801A8D78)
     if (arg1 != 0) {
@@ -48788,7 +48787,8 @@ s32 fn_800DD67C(D67CObj *arg0, u32 arg1) {
         c = arg0->f1C;
         if (c < m) {
             t = c + arg0->f20;
-            if (t >= m) {
+            if (t < m) {
+            } else {
                 t = m;
             }
             arg0->f1C = t;
@@ -48814,7 +48814,8 @@ s32 fn_800DD67C(D67CObj *arg0, u32 arg1) {
         c = arg0->f1C;
         if (c < m) {
             t = c + arg0->f20;
-            if (t >= m) {
+            if (t < m) {
+            } else {
                 t = m;
             }
             arg0->f1C = t;
@@ -52750,3 +52751,6 @@ extern void fn_8003534C(void *);
 #define F32_(p, o) (*(f32 *)((u8 *)(p) + (o)))
 #define U32_(p, o) (*(u32 *)((u8 *)(p) + (o)))
 #define F5A4(t, o) (*(t *)(a + (o)))
+#define FN37358_O(o) (*(s16 *)((u8 *)arg0 + (o)))
+#define FN37358_A(o) (*(s16 *)((u8 *)lbl_801AA188 + (o)))
+#define FN37358_B(o) (*(s16 *)((u8 *)lbl_801AA12C + (o)))
