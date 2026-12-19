@@ -8882,7 +8882,7 @@ s32 fn_8001360C(s32 unused) {
     return i;
 }
 
-s32 fn_800136C8(void) {
+s32 fn_800136C8(s32 unused) {
     extern ZNode **lbl_801FFFEC;
     extern u8 lbl_801FFFC8;
     s32 i;
