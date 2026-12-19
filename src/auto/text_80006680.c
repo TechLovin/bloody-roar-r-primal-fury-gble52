@@ -12216,12 +12216,13 @@ int fn_8005CC60(int a, short b) {
 }
 
 s32 fn_80060B00(SelMenuA *a, SelMenuB *b) {
+    u8 *tbl = (u8 *)&lbl_80178CE8;
     s32 i, j;
     if (a != NULL) {
         SelInner *p = (SelInner *)&a->items[0];
         ColorItem **list = p->items;
-        s32 start = *(s16 *)((u8 *)&lbl_80178CE8 + a->page * 4 + 0xD34);
-        s32 end = *(s16 *)((u8 *)&lbl_80178CE8 + a->page * 4 + 0xD36);
+        s32 start = *(s16 *)(tbl + a->page * 4 + 0xD34);
+        s32 end = *(s16 *)(tbl + a->page * 4 + 0xD36);
         if (a->page != 0) {
             list = &p->items[10];
         }
@@ -12233,8 +12234,8 @@ s32 fn_80060B00(SelMenuA *a, SelMenuB *b) {
             }
         }
     } else if (b != NULL) {
-        s32 start = *(s16 *)((u8 *)&lbl_80178CE8 + b->page * 4 + 0xD34);
-        s32 end = *(s16 *)((u8 *)&lbl_80178CE8 + b->page * 4 + 0xD36);
+        s32 start = *(s16 *)(tbl + b->page * 4 + 0xD34);
+        s32 end = *(s16 *)(tbl + b->page * 4 + 0xD36);
         for (i = 0; i < 2; i++) {
             ColorItem **row = &b->items[i * 13];
             for (j = start; j < end; j++) {
@@ -22022,3 +22023,4 @@ void *__va_arg(__va_list_struct *ap, unsigned char type) {
     }
     return addr;
 }
+typedef struct { u8 pad0[4]; f32 f4, f8, fC, f10, f14, f18; u8 pad1c[8]; u32 f24; u8 pad28[0x2C]; f32 f54, f58; } Blk_801A8C74;
