@@ -470,6 +470,7 @@ extern u8 lbl_801FEF58;
 extern u8 lbl_801A0D28[];
 extern u8 lbl_801A0DB4[];
 void fn_800F8BAC(void *, int, void *, ...);
+void PPCHalt(void);
 s32 fn_801072AC(void *, s32, s32, s32, void *, s32);
 void fn_80108288(u32);
 typedef struct Req72AC {
@@ -3320,12 +3321,13 @@ void __OSThreadInit(void) {
     OSTBase *b = (OSTBase *)RunQueue_801CFE58;
     OSTInit *t = (OSTInit *)((u8 *)RunQueue_801CFE58 + 0x410);
     OSLow *low = (OSLow *)0x80000000;
+    OSTInit **head = (OSTInit **)0x800000DC;
     s32 i;
     OSTInit *prev;
     b->state = 2;
     b->attr = 1;
-    b->priority = 16;
     b->base = 16;
+    b->priority = 16;
     b->suspend = 0;
     b->val = -1;
     b->mutex = 0;
@@ -3344,16 +3346,16 @@ void __OSThreadInit(void) {
     for (i = 0; i <= 31; i++) {
         OSInitThreadQueue(&RunQueue_801CFE58[i]);
     }
-    OSInitThreadQueue(&low->activeHead);
-    prev = low->activeTail;
+    OSInitThreadQueue(head);
+    prev = head[1];
     if (prev == 0) {
-        low->activeHead = t;
+        head[0] = t;
     } else {
         prev->activeNext = t;
     }
     t->activePrev = prev;
     t->activeNext = 0;
-    low->activeTail = t;
+    head[1] = t;
     OSClearContext((void *)((u8 *)RunQueue_801CFE58 + 0x720));
     Reschedule_801FF9D8 = 0;
 }
@@ -3824,7 +3826,7 @@ s32 fn_800FECBC(s32 chan) {
 }
 
 s32 EXISelect(s32 chan, u32 dev, s32 freq) {
-    u32 *ecb = (u32 *)(Ecb_801D0840 + chan * 0x40);
+    volatile u32 *ecb = (volatile u32 *)(Ecb_801D0840 + chan * 0x40);
     s32 en = OSDisableInterrupts();
     if ((ecb[3] & 4) ||
         (chan != 2 && ((dev == 0 && !(ecb[3] & 8) && __EXIProbe(chan) == 0) || !(ecb[3] & 0x10) || ecb[6] != dev))) {
@@ -3833,8 +3835,9 @@ s32 EXISelect(s32 chan, u32 dev, s32 freq) {
     }
     ecb[3] |= 4;
     {
-        volatile u32 *reg = (volatile u32 *)(0xCC006800 + chan * 0x14);
-        *reg = (*reg & 0x405) | ((1 << dev) << 7) | (freq << 4);
+        volatile u32 *reg = (volatile u32 *)0xCC006800 + chan * 5;
+        u32 v = *reg & 0x405;
+        *reg = v | ((1 << dev) << 7) | (freq << 4);
     }
     if (ecb[3] & 8) {
         switch (chan) {
@@ -8050,8 +8053,9 @@ s32 fn_8011201C(s32 arg0, s32 arg1, void *arg2) {
     return r;
 }
 
-s32 fn_80112324(s32 arg1, u8 *arg2) {
-    extern s32 fn_8010D10C(u8 **);
+#pragma peephole off
+s32 fn_80112324(s32 arg0, s32 arg1, u8 *arg2) {
+    extern s32 fn_8010D10C(s32, u8 **);
     extern s32 fn_8010D1C4(u8 *, s32);
     extern u8 *fn_8010EE20(u8 *);
     extern s32 fn_801110D8(u8 *, u8 *);
@@ -8065,7 +8069,7 @@ s32 fn_80112324(s32 arg1, u8 *arg2) {
     if (arg1 < 0 || arg1 >= 0x7F) {
         return -0x80;
     }
-    r = fn_8010D10C(&sp14);
+    r = fn_8010D10C(arg0, &sp14);
     if (r < 0) {
         return r;
     }
@@ -8089,7 +8093,7 @@ s32 fn_80112324(s32 arg1, u8 *arg2) {
     }
     return fn_8010D1C4(sp14, var_r30);
 }
-
+#pragma peephole reset
 void fn_801125C4(s32 arg0) {
     extern s32 lbl_801FEFA0;
     extern s32 lbl_801FFBF0;
