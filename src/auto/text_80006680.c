@@ -34081,16 +34081,13 @@ void fn_800EA028(RingBuf *arg0, u32 arg1) {
     if (n > arg1) n = arg1;
     src = (s16 *)arg0->unk10C;
     dst = (s16 *)(node + 3);
-    i = 0;
-    if ((s32)n > 0) {
-        for (; i < n; i += 4) {
-            v = (*src++ * lbl_801FF8B2) >> 8;
-            if (v > 0x7FFF) v = 0x7FFF; else if (v < -0x8000) v = -0x8000;
-            *dst++ = v;
-            v = (*src++ * lbl_801FF8B0) >> 8;
-            if (v > 0x7FFF) v = 0x7FFF; else if (v < -0x8000) v = -0x8000;
-            *dst++ = v;
-        }
+    for (i = 0; (s32)i < (s32)n; i += 4) {
+        v = (*src++ * lbl_801FF8B2) >> 8;
+        if (v > 0x7FFF) v = 0x7FFF; else if (v < -0x8000) v = -0x8000;
+        *dst++ = v;
+        v = (*src++ * lbl_801FF8B0) >> 8;
+        if (v > 0x7FFF) v = 0x7FFF; else if (v < -0x8000) v = -0x8000;
+        *dst++ = v;
     }
     src = (s16 *)arg0->unk104;
     for (; i < arg1; i += 4) {
