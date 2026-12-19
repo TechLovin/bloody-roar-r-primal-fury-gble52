@@ -11564,7 +11564,8 @@ void fn_8010F084(void *p0, s32 arg1, void *p2, void *p3) {
 s32 fn_8010F234(char *arg0) {
     u16 *blk = *(u16 **)(arg0 + 0x80);
     u16 sum, inv;
-    s32 i;
+    u16 *q;
+    s32 i, length;
     u8 *pw;
     u8 *cp;
     u64 s;
@@ -11572,7 +11573,18 @@ s32 fn_8010F234(char *arg0) {
     if (blk[0x10] != 0 || blk[0x11] != *(u16 *)(arg0 + 8)) {
         return -6;
     }
-    ChkSum_8010F234(blk, 0x1FC, &sum, &inv);
+    length = 0x1FC;
+    length /= 2;
+    sum = 0;
+    inv = 0;
+    q = blk;
+    for (i = 0; i < length; i++) {
+        sum += *q;
+        inv += ~*q;
+        q++;
+    }
+    if (sum == 0xFFFF) sum = 0;
+    if (inv == 0xFFFF) inv = 0;
     if (blk[0xFE] != sum || blk[0xFF] != inv) {
         return -6;
     }
@@ -11674,18 +11686,9 @@ s32 fn_8010F6F8(u8 *arg0, s32 *arg1) {
     s32 idx = 0;
     for (i = 0; i < 2; i++) {
         u8 *p = *(u8 **)(arg0 + 0x80) + ((i + 3) << 13);
-        u16 *w = (u16 *)(p + 4);
-        u16 sum = 0;
-        u16 inv = 0;
-        s32 n = 0x1FFC / 2;
+        u16 sum, inv;
         bufs[i] = p;
-        for (; n > 0; n--) {
-            u16 v = *w++;
-            sum += v;
-            inv += ~v;
-        }
-        if (sum == 0xFFFF) sum = 0;
-        if (inv == 0xFFFF) inv = 0;
+        ChkSum_8010F234((u16 *)(p + 4), 0x1FFC, &sum, &inv);
         if (*(u16 *)p != sum || *(u16 *)(p + 2) != inv) {
             *(u8 **)(arg0 + 0x88) = 0;
             idx = i;
@@ -14500,7 +14503,7 @@ s32 fn_80116BAC(u32 arg0) {
     return (s32)((u8 *)gx + 0x2D0 + (arg0 << 4));
 }
 
-extern void fn_800FCED4(s32);
+extern s32 fn_800FCED4(s32);
 extern void fn_800FD15C(s32);
 extern void fn_801182A0(u8 arg0, u8 arg1);
 extern void fn_801182EC(u8 arg0, u8 arg1);
