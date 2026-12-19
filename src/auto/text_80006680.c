@@ -15195,7 +15195,6 @@ void *fn_8008C608(void) {
 }
 
 void fn_8008CBF4(void) {
-    extern void fn_80008924(const char *, ...);
     extern u32 lbl_801A8C34[];
     extern char lbl_801885FC[], lbl_8018863C[];
     extern f32 lbl_801FE9F0, lbl_801FE9F4, lbl_801FE9F8, lbl_801FE9FC, lbl_801FEA00;
@@ -20700,10 +20699,11 @@ u16 fn_800BDDAC(s32 arg0, s32 arg1) {
     extern s32 lbl_801FF7F8[2];
     extern s32 fn_8010D430(s32, u16 *);
     extern s32 fn_8010D4B4(s32, u32 *);
+    s32 *q;
     s32 n = 0x7FFFFFFF;
     if (arg1 != 0) {
         u16 *p = lbl_801FF7D0 + arg0;
-        s32 *q = lbl_801FF7F8 + arg0;
+        q = lbl_801FF7F8 + arg0;
         do {
             n--;
             switch (fn_8010D430(arg0, p)) {
@@ -20725,7 +20725,7 @@ u16 fn_800BDDAC(s32 arg0, s32 arg1) {
         return *p;
     } else {
         u32 *p = lbl_801FF7D4 + arg0;
-        s32 *q = lbl_801FF7F8 + arg0;
+        q = lbl_801FF7F8 + arg0;
         do {
             n--;
             switch (fn_8010D4B4(arg0, p)) {
