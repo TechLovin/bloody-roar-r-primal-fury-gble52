@@ -19375,9 +19375,9 @@ static inline void hudUpdate(HudSelf *self, HudSrc *A, HudSrc *B, HudCtr *p, u32
     }
     if (A->unk124 & 0x20000000) {
         if (hp > 1) {
-            s32 v = (hp > 99) ? 99 : hp;
-            HudIcon *i;
             s32 t;
+            HudIcon *i;
+            s32 v = (hp > 99) ? 99 : hp;
             if (p->unk28 != hp) {
                 i = p->b;
                 i->unkE9 = v % 10;
@@ -42798,6 +42798,7 @@ u32 *fn_80079284(void *a0, u8 *a1, u32 *p) {
     u32 *a;
     u32 *b;
     f32 pad[3];
+    f32 (*tbl)[2] = lbl_801AC888;
     switch ((u8)(*p >> 16)) {
     case 0:
         p = fn_8006CDC0(a0, a1, &a, &b, p);
@@ -42873,7 +42874,6 @@ u32 *fn_80079284(void *a0, u8 *a1, u32 *p) {
         break;
     case 16: {
         u32 *q;
-        f32 (*tbl)[2] = lbl_801AC888;
         q = fn_8006CDC0(a0, a1, &a, &b, p);
         tbl[*q][0] = ((f32 *)a)[0];
         tbl[*q][1] = ((f32 *)b)[0];
@@ -42881,13 +42881,11 @@ u32 *fn_80079284(void *a0, u8 *a1, u32 *p) {
         p = q + 1;
         break;
     }
-    case 17: {
-        f32 (*tbl)[2] = lbl_801AC888;
+    case 17:
         p = fn_8006CC18(a0, a1, &a, p);
         memcpy(tbl, a, 0x20);
         fn_800A6150(tbl);
         break;
-    }
     case 18:
         fn_800A6218();
         p += 1;
