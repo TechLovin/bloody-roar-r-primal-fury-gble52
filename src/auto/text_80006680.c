@@ -22786,6 +22786,4 @@ void *__va_arg(__va_list_struct *ap, unsigned char type) {
     }
     return addr;
 }
-typedef struct { f32 x, y, z; } V3_8001295C;
-typedef struct { f32 x, y, z, w; } V4_8001295C;
 typedef struct { u8 pad0[0x14]; u32 f14; u32 f18; u32 f1c; } E5AC;
