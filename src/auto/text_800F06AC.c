@@ -1,6 +1,22 @@
 /* Functions from 0x800F06AC to 0x8011EB90, found by decomp-toolkit. */
 #include "common.h"
 
+static inline void SaveChkSum(u16 *w, s32 len, u16 *outSum, u16 *outInv) {
+    u16 sum = 0;
+    u16 inv = 0;
+    s32 n = len / 2;
+    s32 j;
+    for (j = 0; j < n; j++) {
+        u16 v = w[j];
+        sum += v;
+        inv += ~v;
+    }
+    if (sum == 0xFFFF) sum = 0;
+    if (inv == 0xFFFF) inv = 0;
+    *outSum = sum;
+    *outInv = inv;
+}
+
 #define GXW(o) (*(u32 *)((u8 *)gx + (o)))
 #define GXTOP(o, v) (GXW(o) = (GXW(o) & 0xFFFFFF) | ((u32)(v) << 24))
 #define WG8(v) (*(volatile u8 *)0xCC008000 = (v))
@@ -7099,7 +7115,6 @@ s32 EXIImm(s32 chan, s32 addr, s32 len, s32 type, s32 cb) {
     s32 en = OSDisableInterrupts();
     u32 d;
     s32 i;
-    volatile u32 *regs;
     if ((ecb[3] & 3) || !(ecb[3] & 4)) {
         OSRestoreInterrupts(en);
         return 0;
@@ -7114,13 +7129,11 @@ s32 EXIImm(s32 chan, s32 addr, s32 len, s32 type, s32 cb) {
         for (i = 0, d = 0; i < len; i++) {
             d |= ((u8 *)addr)[i] << ((3 - i) * 8);
         }
-        regs = (volatile u32 *)(0xCC006800 + chan * 0x14);
-        regs[4] = d;
+        ((volatile u32 *)(0xCC006800 + chan * 0x14))[4] = d;
     }
     ecb[5] = addr;
     ecb[4] = ((u32)type != 1) ? len : 0;
-    regs = (volatile u32 *)(0xCC006800 + chan * 0x14);
-    regs[3] = (type << 2) | 1 | ((len - 1) << 4);
+    ((volatile u32 *)(0xCC006800 + chan * 0x14))[3] = (type << 2) | 1 | ((len - 1) << 4);
     OSRestoreInterrupts(en);
     return 1;
 }
@@ -10681,9 +10694,9 @@ void fn_801067D0(void) {
         fn_801067D0();
         return;
     }
-    p = lbl_801FFAC8;
-    lbl_801FFAE4 = M2C_FIELD(p, s32 *, 8);
+    lbl_801FFAE4 = M2C_FIELD(lbl_801FFAC8, s32 *, 8);
     if (lbl_801FFAF0 != 0) {
+        p = lbl_801FFAC8;
         switch (lbl_801FFAF0) {
         case 1:
             M2C_FIELD(p, s32 *, 0xC) = 6;
@@ -10736,7 +10749,7 @@ void fn_801067D0(void) {
         lbl_801FFAF0 = 0;
         return;
     }
-    M2C_FIELD(p, s32 *, 0xC) = 1;
+    M2C_FIELD(lbl_801FFAC8, s32 *, 0xC) = 1;
     fn_80106A18(lbl_801FFAC8);
 }
 
@@ -14626,25 +14639,26 @@ void fn_8010F084(void *p0, s32 arg1, void *p2, void *p3) {
 }
 
 s32 fn_8010F234(char *arg0) {
-    u16 *blk = *(u16 **)(arg0 + 0x80);
-    u16 *q;
+    u16 *f;
     u16 sum, inv;
-    s32 i, cnt;
+    s32 length;
     u8 *pw;
-    u8 *cp;
     u64 s;
-    s32 slot;
+    s32 slot, i;
+    u16 *blk = *(u16 **)(arg0 + 0x80);
+    u8 *cp;
     if (blk[0x10] != 0 || blk[0x11] != *(u16 *)(arg0 + 8)) {
         return -6;
     }
-    sum = 0;
+    f = blk;
+    length = 0x1FC;
+    length /= 2;
     inv = 0;
-    q = blk;
-    cnt = 0x1FC / 2;
-    for (i = 0; i < cnt; i++) {
-        u16 v = *q++;
-        sum += v;
-        inv += ~v;
+    sum = 0;
+    for (; length > 0; length--) {
+        sum += *f;
+        inv += (u16)~*f;
+        f++;
     }
     if (sum == 0xFFFF) sum = 0;
     if (inv == 0xFFFF) inv = 0;
@@ -14752,7 +14766,8 @@ s32 fn_8010F6F8(u8 *arg0, s32 *arg1) {
         u16 *w = (u16 *)(p + 4);
         u16 sum = 0;
         u16 inv = 0;
-        s32 n = 0x1FFC / 2;
+        s32 len = 0x1FFC;
+        s32 n = len / 2;
         s32 j;
         bufs[i] = p;
         for (j = 0; j < n; j++) {
@@ -19818,10 +19833,14 @@ void fn_80119E44(u8 *arg0, u32 arg1) {
 void fn_80119EAC(u8 aa, u8 *sp, u8 vf, u8 *vp) {
     u32 r0, r1, r2, r3, f0, f1;
     if (aa) {
-        r0 = REG6(sp, 0, 0x01000000);
-        r1 = REG6(sp, 6, 0x02000000);
-        r2 = REG6(sp, 12, 0x03000000);
-        r3 = REG6(sp, 18, 0x04000000);
+        r0 = sp[0]; PK(r0, 4, sp[1]); PK(r0, 8, sp[2]); PK(r0, 12, sp[3]); PK(r0, 16, sp[4]); PK(r0, 20, sp[5]);
+        r0 = (r0 & 0xFFFFFF) | 0x01000000;
+        r1 = sp[6]; PK(r1, 4, sp[7]); PK(r1, 8, sp[8]); PK(r1, 12, sp[9]); PK(r1, 16, sp[10]); PK(r1, 20, sp[11]);
+        r1 = (r1 & 0xFFFFFF) | 0x02000000;
+        r2 = sp[12]; PK(r2, 4, sp[13]); PK(r2, 8, sp[14]); PK(r2, 12, sp[15]); PK(r2, 16, sp[16]); PK(r2, 20, sp[17]);
+        r2 = (r2 & 0xFFFFFF) | 0x03000000;
+        r3 = sp[18]; PK(r3, 4, sp[19]); PK(r3, 8, sp[20]); PK(r3, 12, sp[21]); PK(r3, 16, sp[22]); PK(r3, 20, sp[23]);
+        r3 = (r3 & 0xFFFFFF) | 0x04000000;
     } else {
         r0 = 0x01666666; r1 = 0x02666666; r2 = 0x03666666; r3 = 0x04666666;
     }
@@ -20323,45 +20342,46 @@ void fn_8011AE8C(s32 arg0, u16 arg1, u16 arg2, s32 *arg3, s32 *arg4, s32 *arg5) 
 void fn_8011AF54(obj, image, width, height, fmt, wrap_s, wrap_t, mipmap)
 TexObjX *obj; u32 image; u16 width; u16 height; u32 fmt; u32 wrap_s; u32 wrap_t; u8 mipmap;
 {
-    u16 rowT, colT;
-    u32 lod;
+    TexObjX *t = obj;
     u32 imageBase;
-    memset(obj, 0, 0x20);
-    obj->mode0 = (obj->mode0 & ~3) | wrap_s;
-    obj->mode0 = (obj->mode0 & ~0xC) | (wrap_t << 2);
-    obj->mode0 = (obj->mode0 & ~0x10) | 0x10;
+    u32 lod;
+    u16 rowT, colT;
+    memset(t, 0, 0x20);
+    t->mode0 = (t->mode0 & ~3) | wrap_s;
+    t->mode0 = (t->mode0 & ~0xC) | (wrap_t << 2);
+    t->mode0 = (t->mode0 & ~0x10) | 0x10;
     if (mipmap) {
-        obj->flags |= 1;
+        t->flags |= 1;
         if (fmt - 8 <= 2) {
-            obj->mode0 = (obj->mode0 & ~0xE0) | 0xA0;
+            t->mode0 = (t->mode0 & ~0xE0) | 0xA0;
         } else {
-            obj->mode0 = (obj->mode0 & ~0xE0) | 0xC0;
+            t->mode0 = (t->mode0 & ~0xE0) | 0xC0;
         }
         if (width > height) {
             lod = 31 - __cntlzw(width);
         } else {
             lod = 31 - __cntlzw(height);
         }
-        obj->mode1 = (obj->mode1 & ~0xFF00) | ((u8)(16.0f * (f32)lod) << 8);
+        t->mode1 = (t->mode1 & ~0xFF00) | ((u8)(16.0f * (f32)lod) << 8);
     } else {
-        obj->mode0 = (obj->mode0 & ~0xE0) | 0x80;
+        t->mode0 = (t->mode0 & ~0xE0) | 0x80;
     }
-    obj->fmt = fmt;
+    t->fmt = fmt;
     imageBase = (image >> 5) & 0x1FFFFFF;
-    obj->image0 = (obj->image0 & ~0x3FF) | (u16)(width - 1);
-    obj->image0 = (obj->image0 & ~0xFFC00) | ((u16)(height - 1) << 10);
-    obj->image0 = (obj->image0 & ~0xF00000) | ((fmt & 0xF) << 20);
-    obj->image3 = (obj->image3 & ~0x1FFFFFF) | imageBase;
+    t->image0 = (t->image0 & ~0x3FF) | (u16)(width - 1);
+    t->image0 = (t->image0 & ~0xFFC00) | ((u16)(height - 1) << 10);
+    t->image0 = (t->image0 & ~0xF00000) | ((fmt & 0xF) << 20);
+    t->image3 = (t->image3 & ~0x1FFFFFF) | imageBase;
     switch (fmt & 0xF) {
-    case 0: case 8: colT = 3; rowT = 3; obj->loadFmt = 1; break;
-    case 1: case 2: case 9: colT = 3; rowT = 2; obj->loadFmt = 2; break;
-    case 3: case 4: case 5: case 10: colT = 2; rowT = 2; obj->loadFmt = 2; break;
-    case 6: colT = 2; rowT = 2; obj->loadFmt = 3; break;
-    case 14: colT = 3; rowT = 3; obj->loadFmt = 0; break;
-    default: colT = 2; rowT = 2; obj->loadFmt = 2; break;
+    case 0: case 8: colT = 3; rowT = 3; t->loadFmt = 1; break;
+    case 1: case 2: case 9: colT = 3; rowT = 2; t->loadFmt = 2; break;
+    case 3: case 4: case 5: case 10: colT = 2; rowT = 2; t->loadFmt = 2; break;
+    case 6: colT = 2; rowT = 2; t->loadFmt = 3; break;
+    case 14: colT = 3; rowT = 3; t->loadFmt = 0; break;
+    default: colT = 2; rowT = 2; t->loadFmt = 2; break;
     }
-    obj->loadCnt = (((width + (1 << colT) - 1) >> colT) * ((height + (1 << rowT) - 1) >> rowT)) & 0x7FFF;
-    obj->flags |= 2;
+    t->loadCnt = (((width + (1 << colT) - 1) >> colT) * ((height + (1 << rowT) - 1) >> rowT)) & 0x7FFF;
+    t->flags |= 2;
 }
 
 extern void fn_8011AF54();
