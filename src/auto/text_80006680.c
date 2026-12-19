@@ -1,5 +1,6 @@
 /* Functions from 0x80006680 to 0x800EBFE8, found by decomp-toolkit. */
 #include "common.h"
+#define FLD(p, o, t) (*(t *)((u8 *)(p) + (o)))
 #define BE_SC(n, d) ((f32)(n) * (100.0f / (f32)(d) / 100.0f))
 #define BE_P(o, t, e, k) do { \
     *(f32 *)((o) + 0xAC) = (t); \
@@ -30756,23 +30757,7 @@ s32 fn_80061C10(u8 *arg0, s32 arg1) {
     Item60 *it;
     switch (arg1) {
     case 1:
-        it = m->items[0]; it->f5C = 0; it->f4 |= 0x10000;
-        it = m->items[1]; it->f5C = 0; it->f4 |= 0x10000;
-        it = m->items[2]; it->f5C = 0; it->f4 |= 0x10000;
-        it = m->items[3]; it->f5C = 0; it->f4 |= 0x10000;
-        it = m->items[4]; it->f5C = 0; it->f4 |= 0x10000;
-        it = m->items[5]; it->f5C = 0; it->f4 |= 0x10000;
-        it = m->items[6]; it->f5C = 0; it->f4 |= 0x10000;
-        it = m->items[7]; it->f5C = 0; it->f4 |= 0x10000;
-        it = m->items[8]; it->f5C = 0; it->f4 |= 0x10000;
-        it = m->items[9]; it->f5C = 0; it->f4 |= 0x10000;
-        it = m->items[10]; it->f5C = 0; it->f4 |= 0x10000;
-        it = m->items[11]; it->f5C = 0; it->f4 |= 0x10000;
-        it = m->items[12]; it->f5C = 0; it->f4 |= 0x10000;
-        it = m->items[13]; it->f5C = 0; it->f4 |= 0x10000;
-        it = m->items[14]; it->f5C = 0; it->f4 |= 0x10000;
-        it = m->items[15]; it->f5C = 0; it->f4 |= 0x10000;
-        for (i = 16; i < 0x17; i++) {
+        for (i = 0; i < 0x17; i++) {
             it = m->items[i];
             it->f5C = 0;
             it->f4 |= 0x10000;
@@ -30788,8 +30773,8 @@ s32 fn_80061C10(u8 *arg0, s32 arg1) {
         it->f24 = 0x14;
         it->f8 |= 0x02000000;
         it->f4 &= 0xFFFEFFFF;
-        for (i = 1, y = 0x4F, q = (Item60 **)((u8 *)m + 4); i < 10; i++) {
-            it = q[10];
+        for (i = 1, y = 0x4F, q = m->items + 1; i < 10; i++) {
+            it = *q;
             it->f64 = 0x12;
             it->f6C = 0x12;
             it->f4C = 0x200000;
@@ -30811,15 +30796,7 @@ s32 fn_80061C10(u8 *arg0, s32 arg1) {
         fn_8005E2F4(arg0, 0, 1, 0);
         break;
     case 0:
-        it = m->items[0]; it->f58 = ((it->f6C * 4) + 0x1E0) << 16; it->f24 = 0x14; it->f8 |= 0x02000000;
-        it = m->items[1]; it->f58 = ((it->f6C * 4) + 0x1E0) << 16; it->f24 = 0x14; it->f8 |= 0x02000000;
-        it = m->items[2]; it->f58 = ((it->f6C * 4) + 0x1E0) << 16; it->f24 = 0x14; it->f8 |= 0x02000000;
-        it = m->items[3]; it->f58 = ((it->f6C * 4) + 0x1E0) << 16; it->f24 = 0x14; it->f8 |= 0x02000000;
-        it = m->items[4]; it->f58 = ((it->f6C * 4) + 0x1E0) << 16; it->f24 = 0x14; it->f8 |= 0x02000000;
-        it = m->items[5]; it->f58 = ((it->f6C * 4) + 0x1E0) << 16; it->f24 = 0x14; it->f8 |= 0x02000000;
-        it = m->items[6]; it->f58 = ((it->f6C * 4) + 0x1E0) << 16; it->f24 = 0x14; it->f8 |= 0x02000000;
-        it = m->items[7]; it->f58 = ((it->f6C * 4) + 0x1E0) << 16; it->f24 = 0x14; it->f8 |= 0x02000000;
-        for (i = 8; i < 10; i++) {
+        for (i = 0; i < 10; i++) {
             it = m->items[i];
             it->f58 = ((it->f6C * 4) + 0x1E0) << 16;
             it->f24 = 0x14;
