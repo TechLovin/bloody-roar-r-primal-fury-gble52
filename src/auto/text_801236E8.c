@@ -2,6 +2,7 @@
 // split_file divides it into the game's real files (file_status shows its range).
 #include "common.h"
 
+#pragma pack(push, 1)
 typedef struct Fn801236E8Obj {
     u8 pad0[0x34]; u32 unk34;
     u8 pad38[0xA8 - 0x38]; u8 unkA8;
