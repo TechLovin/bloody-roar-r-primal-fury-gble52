@@ -146,6 +146,7 @@ typedef struct Obj80013F24 { u32 flags; f32 f[16]; } Obj80013F24;
 s32 fn_800083E8(s32 n);
 void fn_8008F5E8(s32, s32, s32, s32);
 void fn_800B7170(s32 *arg0);
+void fn_8008B5F0(void);
 void fn_800A5ED8(s32, s32);
 void fn_800A5F90(s8 a, s8 b, s8 c);
 void fn_800A600C(s16 arg0, s16 arg1);
