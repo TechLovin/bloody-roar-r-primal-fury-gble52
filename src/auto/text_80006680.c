@@ -4543,6 +4543,24 @@ void fn_80012874(void *arg0, f32 *arg1) {
     arg1[2] = *(f32 *)(q + 0x70);
 }
 
+extern void fn_80102FB0(void *dst, void *src);
+void fn_8001295C(u8 *dst, u8 *src, s32 count) {
+    s32 i;
+    s32 off;
+    fn_80102FB0(src + 0x3C, dst + 0x3C);
+    fn_80102FB0(src + 0x9C, dst + 0x9C);
+    fn_80102FB0(src + 0xCC, dst + 0xCC);
+    off = 0;
+    for (i = 0; i < count; i++) {
+        fn_80102FB0(*(u8 **)(*(u8 **)(src + 0x38) + off + 0xA8) + 0x44, *(u8 **)(*(u8 **)(dst + 0x38) + off + 0xA8) + 0x44);
+        *(V3_8001295C *)(*(u8 **)(dst + 0x38) + off + 4) = *(V3_8001295C *)(*(u8 **)(src + 0x38) + off + 4);
+        *(V3_8001295C *)(*(u8 **)(dst + 0x38) + off + 0x14) = *(V3_8001295C *)(*(u8 **)(src + 0x38) + off + 0x14);
+        *(V3_8001295C *)(*(u8 **)(dst + 0x38) + off + 0x34) = *(V3_8001295C *)(*(u8 **)(src + 0x38) + off + 0x34);
+        *(V4_8001295C *)(*(u8 **)(dst + 0x38) + off + 0x24) = *(V4_8001295C *)(*(u8 **)(src + 0x38) + off + 0x24);
+        off += 0xB4;
+    }
+}
+
 extern f32 lbl_801AA450[];
 void fn_80012AB4(f32 *o) {
     f32 *t = lbl_801AA450;
@@ -8162,11 +8180,11 @@ void fn_80026218(u32 arg0) {
     Set80026 *s = &lbl_801AB6B0;
     u32 v;
     s32 i, j, n;
-    fn_80026454(s);
+    fn_80026454(arg0);
     for (i = 0; i < s->n; i++) {
         if (s->a[i] == arg0) return;
     }
-    s->n = s->n + 1;
+    s->n++;
     s->a[i] = arg0;
     v = s->a[i];
     n = s->n - 1;
@@ -9821,6 +9839,18 @@ s16 fn_8003965C(void *arg0, s32 arg1) {
     s32 r = arg1;
     r -= (s32) (lbl_80200680 * *(f32 *)((char *)*(void **)((char *)*(void **)((char *)arg0 + 0x108) + 0x38) + 0x30));
     return (s16)r;
+}
+
+static inline void set_msb_3D4C4(u32 *q) {
+    if (!(*q & 0x80000000)) {
+        *q |= 0x80000000;
+    }
+}
+
+static inline void clr_msb_3D4C4(u32 *q) {
+    if (*q & 0x80000000) {
+        *q &= 0x7FFFFFFF;
+    }
 }
 
 static inline void sync_3D4C4(u8 *p) {
