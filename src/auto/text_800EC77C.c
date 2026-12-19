@@ -15,6 +15,18 @@ typedef __va_list_struct va_list[1];
 #define va_start(ap, fmt) ((void)fmt, __builtin_va_info(&ap))
 
 typedef struct {
+    u8 justification_options;
+    u8 sign_class;
+    u8 pad_char;
+    u8 alternate_form;
+    u8 argument_options;
+    u8 conversion_char;
+    u8 pad6[2];
+    s32 field_width;
+    s32 precision;
+} print_format;
+
+typedef struct {
     char *s;
     u32 max;
     u32 count;
