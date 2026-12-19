@@ -2,6 +2,17 @@
 #include "common.h"
 typedef union { u32 i; f32 f; } U32F_80015F44;
 typedef struct { f32 x, y, z, w; } V4_80015F44;
+static inline void ldp_80015F44(V4_80015F44 *r, u16 *p) {
+    U32F_80015F44 a, b, c, d;
+    a.i = p[0] << 16;
+    b.i = p[1] << 16;
+    c.i = p[2] << 16;
+    d.i = p[3] << 16;
+    r->x = a.f;
+    r->y = b.f;
+    r->z = c.f;
+    r->w = d.f;
+}
 static inline V4_80015F44 ld_80015F44(u16 *p) {
     U32F_80015F44 a, b, c, d;
     V4_80015F44 r;
@@ -5942,6 +5953,31 @@ void fn_80015998(EntList *arg0) {
         *(f32 *)(e + 0x8c) = lbl_8017C1B4[11];
         *(u8 **)(e + 0x98) = t;
     }
+}
+
+extern f32 lbl_802002C0;
+void fn_80015F44(f32 *out, void *arg1, s32 idx, f32 t) {
+    f32 *times = *(f32 **)((u8 *)arg1 + 0x10);
+    u16 *keys = (u16 *)(*(u8 **)((u8 *)arg1 + 0x14) + idx * 8);
+    f32 t0 = times[idx];
+    f32 dt = times[idx + 1] - t0;
+    V4_80015F44 a, b;
+    f32 k;
+    if (dt <= lbl_802002C0) {
+        b = ld_80015F44(keys + 4);
+        out[0] = b.x;
+        out[1] = b.y;
+        out[2] = b.z;
+        out[3] = b.w;
+        return;
+    }
+    k = (t - t0) / dt;
+    a = ld_80015F44(keys);
+    b = ld_80015F44(keys + 4);
+    out[0] = a.x + k * (b.x - a.x);
+    out[1] = a.y + k * (b.y - a.y);
+    out[2] = a.z + k * (b.z - a.z);
+    out[3] = a.w + k * (b.w - a.w);
 }
 
 void fn_800160D0(void) {
