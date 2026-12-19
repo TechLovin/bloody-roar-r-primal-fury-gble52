@@ -6,6 +6,9 @@
 #define WG8(v) (*(volatile u8 *)0xCC008000 = (v))
 #define WG32(v) (*(volatile u32 *)0xCC008000 = (v))
 
+typedef struct { u16 line; u8 count; u8 pad; } SIXYEntry;
+extern SIXYEntry XYNTSC_801A08B0[];
+
 extern void *__piReg;
 extern void *__memReg;
 extern u8 gxData_801D3340[];
@@ -10284,27 +10287,23 @@ void fn_80106110(void) {
     extern Node fn_80106260;
     int fn_801061F4();
     int fn_80106228();
-    u8 *buf = lbl_801D0D20;
-    switch (lbl_801FFAE4) {
-    case 3:
-        if (fn_800ED080(buf, M2C_FIELD(lbl_801FFAC8, s32 *, 0x24), 0x1C) != 0) {
+    if (lbl_801FFAE4 == 3) {
+        if (fn_800ED080(lbl_801D0D20, M2C_FIELD(lbl_801FFAC8, s32 *, 0x24), 0x1C) != 0) {
             fn_801046B4(&fn_80106260);
             return;
         }
-        memcpy(lbl_801FFACC, buf, 0x20);
+        memcpy(lbl_801FFACC, lbl_801D0D20, 0x20);
         M2C_FIELD(lbl_801FFAC8, s32 *, 0xC) = 1;
-        DCInvalidateRange(buf, 0x20);
+        DCInvalidateRange(lbl_801D0D20, 0x20);
         lbl_801FFB0C = (void *)fn_80106228;
         fn_80106228(lbl_801FFAC8);
-        break;
-    default:
-        if (fn_800ED080(buf, lbl_801FFACC, 0x20) != 0) {
+    } else {
+        if (fn_800ED080(lbl_801D0D20, lbl_801FFACC, 0x20) != 0) {
             fn_801046B4(&fn_80106260);
             return;
         }
         lbl_801FFB0C = (void *)fn_801061F4;
         fn_801061F4(lbl_801FFAC8);
-        break;
     }
 }
 
@@ -10529,11 +10528,13 @@ void fn_801066EC(void) {
     case 13:
     case 15: {
         void *old;
+        void (*cb)(s32);
         fn_80107F74();
         old = lbl_801FFAC8;
         lbl_801FFAC8 = buf + 0x80;
-        if (M2C_FIELD(old, void (**)(s32), 0x28) != 0) {
-            M2C_FIELD(old, void (**)(s32), 0x28)(-4);
+        cb = M2C_FIELD(old, void (**)(s32), 0x28);
+        if (cb != 0) {
+            cb(-4);
         }
         fn_801067D0();
         break;
