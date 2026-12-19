@@ -19,9 +19,10 @@ typedef struct QObj4 {
     u64 unkA0;
     u8 padA8[0xF4 - 0xA8];
     u32 unkF4;
-    u8 padF8[0x118 - 0xF8];
+    u8 padF8[0x114 - 0xF8];
     u64 flags;
 } QObj4;
+#pragma pack(pop)
 
 extern QObj4 *lbl_801FFD54;
 extern QObj4 *lbl_801FFD58;
