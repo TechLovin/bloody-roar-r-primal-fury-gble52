@@ -9,11 +9,9 @@ typedef struct Slot125F20 {
 extern Slot125F20 lbl_801E2730[64];
 
 s32 fn_80125F20(u32 arg0) {
-    s32 i = 0;
-    Slot125F20 *p = lbl_801E2730;
-    s32 n;
-    for (n = 8; n != 0; n--, i++, p++) {
-        if (p->used != 0 && arg0 == p->id) {
+    s32 i;
+    for (i = 0; i < 64; i++) {
+        if (lbl_801E2730[i].used != 0 && lbl_801E2730[i].id == arg0) {
             return i;
         }
     }
