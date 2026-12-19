@@ -33,6 +33,7 @@ s32 fn_80019234(u8 *, u8 *, f32 *);
 s32 fn_80019AC0(u8 *, u8 *, f32 *);
 typedef struct E2434Ref { u8 pad0[0x108]; u32 f108; u8 pad10C[0x120-0x10C]; u32 f120; } E2434Ref;
 typedef struct E2434Out { u8 pad0[8]; f32 x; f32 y; f32 z; } E2434Out;
+typedef struct D7DE4Obj { u8 pad0[0x20]; u8 *f20; } D7DE4Obj;
 typedef struct E2434Flag { u8 pad[0x14]; s16 f14; } E2434Flag;
 typedef struct E2434Glob { char pad[0x54]; s32 f54; s32 f58; } E2434Glob;
 typedef struct E2434Obj {
@@ -37082,6 +37083,54 @@ void fn_800C679C(void *arg0) {
         fn_8014366C();
         fn_800C9458(arg0);
     }
+}
+
+extern s32 lbl_801FEE30;
+extern f32 lbl_80201370;
+void fn_800C6800(void) {
+    s32 sp34;
+    u8 sp3C[0x40];
+    s32 obj = fn_80145108();
+    f32 x, y, z;
+    f32 *p;
+
+    fn_8011AB00(1);
+    fn_8011AB4C(0, 0, 0, 1, 1, 2, 2);
+    fn_8011AB4C(2, 0, 0, 1, 1, 0, 2);
+    sp34 = lbl_801FEE30;
+    fn_8011A830(4, &sp34);
+    fn_80119110(0);
+    fn_8011CDC0(1);
+    fn_8011C3BC(0, 4);
+    fn_8011CBE4(0, 0xFF, 0xFF, 4);
+    fn_8011D3F0(0, 7, 0);
+    fn_8011D26C(1, 4, 6, 5);
+    fn_8014428C(obj, sp3C);
+    fn_8011DC60(sp3C, 0);
+    fn_8011DCDC(0);
+    fn_80118960();
+    fn_80118498(9, 1);
+    fn_80118498(0xB, 1);
+    fn_801189AC(0, 9, 1, 4, 0);
+    fn_801189AC(0, 0xB, 1, 5, 0);
+    fn_801197CC(0xC, 0);
+    fn_80119668(0xA8, 0, 6);
+    p = *(f32 **)(obj + 0x28);
+    x = p[3]; y = p[4]; z = p[5];
+    PV_80091CEC(x - lbl_80201370, y, z, 255, 0, 0, 32)
+    PV_80091CEC(x + lbl_80201370, y, z, 255, 0, 0, 255)
+    PV_80091CEC(x, y - lbl_80201370, z, 0, 255, 0, 32)
+    PV_80091CEC(x, y + lbl_80201370, z, 0, 255, 0, 255)
+    PV_80091CEC(x, y, z - lbl_80201370, 0, 0, 255, 32)
+    PV_80091CEC(x, y, z + lbl_80201370, 0, 0, 255, 255)
+    fn_80119824(0xC, 0, 0);
+    fn_80119668(0xB8, 0, 3);
+    p = *(f32 **)(obj + 0x28);
+    x = p[3]; y = p[4]; z = p[5];
+    PV_80091CEC(x + lbl_80201370, y, z, 255, 160, 160, 255)
+    PV_80091CEC(x, y + lbl_80201370, z, 160, 255, 160, 255)
+    PV_80091CEC(x, y, z + lbl_80201370, 160, 160, 255, 255)
+    fn_8013D240(-1);
 }
 
 void fn_800C6AF4(s32 arg0) {
