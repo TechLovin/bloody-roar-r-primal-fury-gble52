@@ -67,6 +67,7 @@ typedef struct Arg4D4 { u8 pad0[8]; s32 f8; } Arg4D4;
 typedef struct Ent5CA4C { u8 pad0[0xC]; u8 fC; u8 pad0D; u8 fE; u8 fF; } Ent5CA4C;
 typedef struct Slot5CA4C { u8 f0; u8 pad1; u8 f2; u8 pad3; Ent5CA4C *f4; } Slot5CA4C;
 typedef struct Obj5CA4C { u8 pad0[0x24]; Slot5CA4C slot[1]; } Obj5CA4C;
+typedef struct Row5CA4C { u8 pad0[0x24]; u8 f24; u8 pad25; u8 f26; u8 pad27; Ent5CA4C *f28; } Row5CA4C;
 typedef struct Pair5CA4C { u8 pad0[0xC]; struct { u8 a; u8 b; } e[8]; } Pair5CA4C;
 
 typedef struct N8013EFDC { u8 pad0[8]; struct N8013EFDC *next; u8 pad0C[0x58 - 0xC]; u32 f58; } N8013EFDC;
@@ -6407,37 +6408,37 @@ s32 fn_80153F94(void) {
 
 extern void fn_80153FC0(void *, s32);
 void *fn_80154220(void *a0) {
-    u8 *arg0 = a0;
+    Pool80154220 *arg0 = a0;
     u32 *p;
-    if ((arg0[0] & 0x80) && *(u32 *)(arg0 + 8) >= *(u32 *)(arg0 + 0x14)) {
+    if (arg0->limited && arg0->used >= arg0->cap) {
         return NULL;
     }
-    if (arg0[0] & 0x40) {
-        if (*(u32 *)(arg0 + 0x1C) == 0xFFFF0000) {
-            if ((u32)fn_80153F2C() <= *(u32 *)(arg0 + 0x18)) {
-                *(u32 *)(arg0 + 0x1C) = *(u32 *)(arg0 + 8) + *(u32 *)(arg0 + 0xC);
+    if (arg0->gated) {
+        if (arg0->limit == -1) {
+            if ((u32)fn_80153F2C() <= arg0->thresh) {
+                arg0->limit = arg0->used + arg0->free;
             }
         } else {
-            if ((u32)fn_80153F2C() > *(u32 *)(arg0 + 0x18)) {
-                *(u32 *)(arg0 + 0x1C) = -1;
+            if ((u32)fn_80153F2C() > arg0->thresh) {
+                arg0->limit = -1;
             }
         }
-        if (*(u32 *)(arg0 + 8) >= *(u32 *)(arg0 + 0x1C)) {
+        if (arg0->used >= arg0->limit) {
             return NULL;
         }
     }
-    if (*(u32 *)(arg0 + 0xC) == 0) {
+    if (arg0->free == 0) {
         fn_80153FC0(arg0, 1);
-        if (*(u32 *)(arg0 + 0xC) == 0) {
+        if (arg0->free == 0) {
             return NULL;
         }
     }
-    p = *(u32 **)(arg0 + 4);
-    *(u32 *)(arg0 + 4) = *p;
-    *(u32 *)(arg0 + 8) += 1;
-    *(u32 *)(arg0 + 0xC) -= 1;
-    if (*(u32 *)(arg0 + 8) > *(u32 *)(arg0 + 0x10)) {
-        *(u32 *)(arg0 + 0x10) = *(u32 *)(arg0 + 8);
+    p = arg0->head;
+    arg0->head = (u32 *)*p;
+    arg0->used++;
+    arg0->free--;
+    if (arg0->used > arg0->peak) {
+        arg0->peak = arg0->used;
     }
     return p;
 }
