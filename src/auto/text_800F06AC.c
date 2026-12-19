@@ -8023,21 +8023,21 @@ s32 fn_801137A0(void *arg0) {
     extern s32 lbl_801FEFA8;
     extern s32 fn_80112C9C(s32, void *, s32);
     extern void DCInvalidateRange(void *, u32);
-    volatile s32 sp14;
+    s32 sp14[1];
     u8 i;
     u8 j;
     u32 *src;
     u32 *dst;
 
-    sp14 = 0;
+    sp14[0] = 0;
     if (lbl_801FEFA8 == 0) {
-        sp14 = 1;
+        sp14[0] = 1;
     } else {
         i = 0;
         do {
-            sp14 = fn_80112C9C(0x700, (u8 *)lbl_801D1120 + 0x1E0, 0x40);
-        } while (sp14 != 1 && --i != 0);
-        if (sp14 != 0) {
+            sp14[0] = fn_80112C9C(0x700, (u8 *)lbl_801D1120 + 0x1E0, 0x40);
+        } while (sp14[0] != 1 && --i != 0);
+        if (sp14[0] != 0) {
             DCInvalidateRange((u8 *)lbl_801D1120 + 0x1E0, 0x40);
             dst = arg0;
             src = (u32 *)((u8 *)lbl_801D1120 + 0x1E0);
@@ -8056,7 +8056,7 @@ s32 fn_801137A0(void *arg0) {
             fn_801139C0(0);
         }
     }
-    return sp14;
+    return sp14[0];
 }
 
 s32 fn_801138BC(u32 *arg0) {
@@ -8507,8 +8507,11 @@ s32 fn_8011591C(void) {
         } else {
             start = OSGetTick();
             hz = (u32) *(u32 *)0x800000F8 >> 2U;
-            ok = 1;
-            while (lbl_801FFC28 != 1) {
+            while (1) {
+                if (lbl_801FFC28 == 1) {
+                    ok = 1;
+                    break;
+                }
                 t = OSGetTick() - start;
                 if (t & 0x80000000) {
                     t = (0x80000000 - start) + OSGetTick();
@@ -10334,13 +10337,13 @@ void fn_8011DD9C(s32 arg0, f32 arg1, f32 arg2, f32 arg3, f32 arg4, f32 arg5, f32
     }
     a = arg3 * 0.5f;
     M2C_FIELD(gx, f32 *, 0x43C) = arg1;
-    f = 0.0f * arg6;
+    f = 16777215.0f * arg6;
     M2C_FIELD(gx, f32 *, 0x440) = arg2;
     c = -arg4 * 0.5f;
-    d = 0.0f + (arg1 + a);
+    d = 342.0f + (arg1 + a);
     M2C_FIELD(gx, f32 *, 0x444) = arg3;
-    e = 0.0f + (arg2 + arg4 * 0.5f);
-    b = f - 0.0f * arg5;
+    e = 342.0f + (arg2 + arg4 * 0.5f);
+    b = f - 16777215.0f * arg5;
     M2C_FIELD(gx, f32 *, 0x448) = arg4;
     M2C_FIELD(gx, f32 *, 0x44C) = arg5;
     M2C_FIELD(gx, f32 *, 0x450) = arg6;
@@ -10531,4 +10534,3 @@ typedef struct ThreadQ2 {
     s32 c;
     s32 d;
 } ThreadQ2;
-typedef struct { char *head; char *tail; } ThreadQ800;
