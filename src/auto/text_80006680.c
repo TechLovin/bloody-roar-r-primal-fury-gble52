@@ -9452,7 +9452,7 @@ extern char lbl_8017C98C[];
 extern char lbl_8017C8C4[];
 extern char jumptable_8017C798[];
 
-void fn_8001D284(char *arg0) {
+void fn_8001D284(char *arg0, s32 unused) {
     fn_80008924(lbl_8017C8C4, *(s32 *)(arg0 + 0x218), *(s32 *)(arg0 + 0x21C), *(s32 *)(arg0 + 0x220), *(s32 *)(arg0 + 0x224), *(s32 *)(arg0 + 0x22C));
 }
 
