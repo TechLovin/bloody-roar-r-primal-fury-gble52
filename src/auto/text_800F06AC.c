@@ -3317,42 +3317,43 @@ void __OSInitSystemCall(void) {
 }
 
 void __OSThreadInit(void) {
+    OSTBase *b = (OSTBase *)RunQueue_801CFE58;
     OSTInit *t = (OSTInit *)((u8 *)RunQueue_801CFE58 + 0x410);
+    OSLow *low = (OSLow *)0x80000000;
     s32 i;
-    OSTInit **head = (OSTInit **)0x800000DC;
     OSTInit *prev;
-    t->state = 2;
-    t->attr = 1;
-    t->base = 16;
-    t->priority = 16;
-    t->suspend = 0;
-    t->val = -1;
-    t->mutex = 0;
+    b->state = 2;
+    b->attr = 1;
+    b->priority = 16;
+    b->base = 16;
+    b->suspend = 0;
+    b->val = -1;
+    b->mutex = 0;
     OSInitThreadQueue(t->joinQueue);
-    t->mq1 = 0;
-    t->mq0 = 0;
-    *(OSTInit **)0x800000D8 = t;
+    b->mq1 = 0;
+    b->mq0 = 0;
+    low->curCtx = t;
     OSClearContext((void *)t);
     OSSetCurrentContext((void *)t);
-    t->stackBase = _stack_addr;
-    t->stackEnd = (u32 *)_stack_end;
-    *t->stackEnd = 0xDEADBABE;
+    b->stackBase = _stack_addr;
+    b->stackEnd = (u32 *)_stack_end;
+    *b->stackEnd = 0xDEADBABE;
     RunQueueBits_801FF9D0 = 0;
-    *(OSTInit **)0x800000E4 = t;
+    low->curThread = t;
     RunQueueHint_801FF9D4 = 0;
     for (i = 0; i <= 31; i++) {
         OSInitThreadQueue(&RunQueue_801CFE58[i]);
     }
-    OSInitThreadQueue(head);
-    prev = head[1];
+    OSInitThreadQueue(&low->activeHead);
+    prev = low->activeTail;
     if (prev == 0) {
-        head[0] = t;
+        low->activeHead = t;
     } else {
         prev->activeNext = t;
     }
     t->activePrev = prev;
     t->activeNext = 0;
-    head[1] = t;
+    low->activeTail = t;
     OSClearContext((void *)((u8 *)RunQueue_801CFE58 + 0x720));
     Reschedule_801FF9D8 = 0;
 }
@@ -3619,7 +3620,7 @@ void __init_cpp(void) {
 }
 
 void _ExitProcess(void) {
-    M2C_UNK PPCHalt();
+    void PPCHalt(void);
     PPCHalt();
 }
 
@@ -3820,6 +3821,33 @@ s32 fn_800FECBC(s32 chan) {
     __OSMaskInterrupts(0x700000U >> (chan * 3));
     OSRestoreInterrupts(en);
     return ret;
+}
+
+s32 EXISelect(s32 chan, u32 dev, s32 freq) {
+    u32 *ecb = (u32 *)(Ecb_801D0840 + chan * 0x40);
+    s32 en = OSDisableInterrupts();
+    if ((ecb[3] & 4) ||
+        (chan != 2 && ((dev == 0 && !(ecb[3] & 8) && __EXIProbe(chan) == 0) || !(ecb[3] & 0x10) || ecb[6] != dev))) {
+        OSRestoreInterrupts(en);
+        return 0;
+    }
+    ecb[3] |= 4;
+    {
+        volatile u32 *reg = (volatile u32 *)(0xCC006800 + chan * 0x14);
+        *reg = (*reg & 0x405) | ((1 << dev) << 7) | (freq << 4);
+    }
+    if (ecb[3] & 8) {
+        switch (chan) {
+        case 0:
+            __OSMaskInterrupts(0x100000);
+            break;
+        case 1:
+            __OSMaskInterrupts(0x20000);
+            break;
+        }
+    }
+    OSRestoreInterrupts(en);
+    return 1;
 }
 
 s32 __EXIProbe(s32);
@@ -8021,6 +8049,47 @@ s32 fn_8011201C(s32 arg0, s32 arg1, void *arg2) {
     }
     return r;
 }
+
+s32 fn_80112324(s32 arg1, u8 *arg2) {
+    extern s32 fn_8010D10C(u8 **);
+    extern s32 fn_8010D1C4(u8 *, s32);
+    extern u8 *fn_8010EE20(u8 *);
+    extern s32 fn_801110D8(u8 *, u8 *);
+    extern s32 fn_80111170(u8 *);
+    extern void fn_8011212C(u8 *, u8 *);
+    extern void *memcpy(void *, const void *, u32);
+    u8 *sp14;
+    s32 r;
+    s32 var_r30;
+    u8 *p;
+    if (arg1 < 0 || arg1 >= 0x7F) {
+        return -0x80;
+    }
+    r = fn_8010D10C(&sp14);
+    if (r < 0) {
+        return r;
+    }
+    p = fn_8010EE20(sp14) + (arg1 << 6);
+    var_r30 = fn_801110D8(sp14, p);
+    if (var_r30 == -0xA) {
+        var_r30 = fn_80111170(p);
+    }
+    if (var_r30 >= 0) {
+        memcpy(arg2 + 0x28, p, 4);
+        memcpy(arg2 + 0x2C, p + 4, 2);
+        *(s32 *)(arg2 + 0x20) = *(u16 *)(p + 0x38) * *(s32 *)(sp14 + 0xC);
+        memcpy(arg2, p + 8, 0x20);
+        *(s32 *)(arg2 + 0x24) = *(s32 *)(p + 0x28);
+        arg2[0x2E] = p[7];
+        *(s32 *)(arg2 + 0x30) = *(s32 *)(p + 0x2C);
+        *(u16 *)(arg2 + 0x34) = *(u16 *)(p + 0x30);
+        *(u16 *)(arg2 + 0x36) = *(u16 *)(p + 0x32);
+        *(s32 *)(arg2 + 0x38) = *(s32 *)(p + 0x3C);
+        fn_8011212C(p, arg2);
+    }
+    return fn_8010D1C4(sp14, var_r30);
+}
+
 void fn_801125C4(s32 arg0) {
     extern s32 lbl_801FEFA0;
     extern s32 lbl_801FFBF0;
