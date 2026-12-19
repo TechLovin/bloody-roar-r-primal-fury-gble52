@@ -2,22 +2,25 @@
 // split_file divides it into the game's real files (file_status shows its range).
 #include "common.h"
 typedef struct { u32 w0; u32 w1; } In129230;
-typedef struct { u8 pad[0xEC]; u32 unkEC; u32 unkF0; u32 unkF4; u32 *unkF8; } Ent129230;
+typedef struct { u8 pad[0xEC]; u32 unkEC; u32 unkF0; u32 unkF4; u32 *unkF8; u8 pad2[0x408 - 0xFC]; } Ent129230;
 
 extern u32 fn_8012C568(u32, u32, u32, u32, u32, u32, u32, u32, u32, u32, u32, u32, u32, u32, u32, u32);
 extern void fn_80124284(char *, void *);
 extern char *lbl_801FFCE8;
 void fn_80129230(u8 *arg0, In129230 *arg1) {
     s32 v;
+    s32 sum;
     u32 r;
     s32 off;
     s32 t;
 
-    v = arg0[0x133] + (s8)((arg1->w0 >> 8) & 0xFF);
-    if (v < 0) {
+    sum = arg0[0x133] + (s8)((arg1->w0 >> 8) & 0xFF);
+    if (sum < 0) {
         v = 0;
-    } else if (v > 0x7F) {
+    } else if (sum > 0x7F) {
         v = 0x7F;
+    } else {
+        v = sum;
     }
     if (arg0[0x11D] != 0) {
         v |= 0x80;
@@ -30,12 +33,12 @@ void fn_80129230(u8 *arg0, In129230 *arg1) {
     arg0[0x11C] = 0;
     if (r + 0x10000 != 0xFFFF) {
         off = (r & 0xFF) * 0x408;
-        *(u32 *)(arg0 + 0x108) = *(u32 *)(*(u32 *)(lbl_801FFCE8 + off + 0xF8) + 8);
-        *(u32 *)(lbl_801FFCE8 + off + 0xF0) = *(u32 *)(arg0 + 0xF4);
+        *(u32 *)(arg0 + 0x108) = ((Ent129230 *)(lbl_801FFCE8 + off))->unkF8[2];
+        ((Ent129230 *)(lbl_801FFCE8 + off))->unkF0 = *(u32 *)(arg0 + 0xF4);
         t = *(u32 *)(arg0 + 0xEC);
         if ((u32)(t + 0x10000) != 0xFFFF) {
-            *(u32 *)(lbl_801FFCE8 + off + 0xEC) = t;
-            *(u32 *)(lbl_801FFCE8 + (*(u32 *)(arg0 + 0xEC) & 0xFF) * 0x408 + 0xF0) = r;
+            ((Ent129230 *)(lbl_801FFCE8 + off))->unkEC = t;
+            ((Ent129230 *)(lbl_801FFCE8 + (*(u32 *)(arg0 + 0xEC) & 0xFF) * 0x408))->unkF0 = r;
         }
         *(u32 *)(arg0 + 0xEC) = r;
         if (arg0[0x11D] != 0) {
