@@ -5963,19 +5963,20 @@ void fn_80015F44(f32 *out, void *arg1, s32 idx, f32 t) {
     u16 *keys = (u16 *)(*(u8 **)((u8 *)arg1 + 0x14) + idx * 8);
     f32 t0 = times[idx];
     f32 dt = times[idx + 1] - t0;
-    f32 q[8];
+    f32 a[4];
+    f32 b[4];
     f32 k;
     if (dt <= lbl_802002C0) {
         ldp_80015F44((V4_80015F44 *)out, keys + 4);
         return;
     }
     k = (t - t0) / dt;
-    ldp_80015F44((V4_80015F44 *)q, keys);
-    ldp_80015F44((V4_80015F44 *)(q + 4), keys + 4);
-    out[0] = q[0] + k * (q[4] - q[0]);
-    out[1] = q[1] + k * (q[5] - q[1]);
-    out[2] = q[2] + k * (q[6] - q[2]);
-    out[3] = q[3] + k * (q[7] - q[3]);
+    ldp_80015F44((V4_80015F44 *)a, keys);
+    ldp_80015F44((V4_80015F44 *)b, keys + 4);
+    out[0] = a[0] + k * (b[0] - a[0]);
+    out[1] = a[1] + k * (b[1] - a[1]);
+    out[2] = a[2] + k * (b[2] - a[2]);
+    out[3] = a[3] + k * (b[3] - a[3]);
 }
 
 void fn_800160D0(void) {
@@ -11624,7 +11625,7 @@ u32 fn_8003DB30(u32 arg0, s32 arg1) {
         u32 p = ((u32 *)&lbl_801AAFF8)[0x19A + i];
         if (p != 0 && arg0 != p && (*(u32 *)p & 1) && arg0 == ((u32 *)p)[0x38 / 4]) {
             if (arg1 == 0 || ++cnt >= arg1) {
-                res = ((TN_8003DB30 *)&lbl_801AAFF8)->slot[i];
+                res = ((u32 *)((u8 *)&lbl_801AAFF8 + i * 4))[0x668 / 4];
                 break;
             }
         }
