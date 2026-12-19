@@ -8274,7 +8274,6 @@ void fn_8001B068(void *arg0, f32 farg0, f32 farg1, f32 farg2, f32 farg3) {
     f32 var_f2;
     f32 var_f30;
     f32 var_f31;
-    f32 t;
     s32 obj;
 
     if (arg0 == NULL) {
@@ -8308,11 +8307,11 @@ void fn_8001B068(void *arg0, f32 farg0, f32 farg1, f32 farg2, f32 farg3) {
         fn_801450B4(obj, farg0, farg1, farg2, farg3);
         return;
     case 2:
-        t = fn_80144ED4(obj) / var_f31;
-        if (!(t > lbl_80200338)) {
+        var_f30 = fn_80144ED4(obj) / var_f31;
+        if (!(var_f30 > lbl_80200338)) {
             fn_801615F4(file + 0xC, 0x16B, file + 0x28);
         }
-        fn_80145090(obj, t * farg0, t * farg1, t * farg2, t * farg3);
+        fn_80145090(obj, var_f30 * farg0, var_f30 * farg1, var_f30 * farg2, var_f30 * farg3);
         return;
     default:
         fn_801615F4(file + 0xC, 0x173, &lbl_801FD9F8);
@@ -20936,8 +20935,8 @@ void fn_8008C3CC(void) {
     extern f32 lbl_80200E24;
     extern f32 lbl_80200E28;
     extern void fn_8013CE34(s32, s32, s32);
-    s32 pad[3];
     u8 sp14[0x30];
+    s32 pad[3];
     s32 i;
     f32 lim, nlim, x;
     if (lbl_801FF608 > 10) {
