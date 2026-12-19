@@ -1,6 +1,20 @@
 /* Functions from 0x801391C8 to 0x8017882C, found by decomp-toolkit. */
 #include "common.h"
 
+typedef struct CpySrc { struct CpySrc *child; s32 f4; f32 f8; u8 c, d, e, padF; s32 f10; } CpySrc;
+typedef struct CpyDst { struct CpyDst *child; s32 pad4; s32 f8; s32 fC; u8 f10; u8 pad11[2]; u8 f13, f14, f15; u8 pad16[2]; s16 f18; } CpyDst;
+extern void *fn_801467B4(void);
+
+static inline void fn_801466A8_copy(CpyDst *d, CpySrc *s) {
+    d->f18 = (s16)s->f8;
+    d->f13 = s->c;
+    d->f14 = s->d;
+    d->f15 = s->e;
+    d->f8 = s->f10;
+    d->fC = s->f4;
+    d->f10 = 0;
+}
+
 extern void fn_801572BC(u8 *a, u8 *b);
 extern int fn_80157A50(int *arg0, int *arg1);
 extern s32 fn_8013C4D4(void);
@@ -3741,10 +3755,7 @@ void fn_8014B858(O858 *o, E858 *e) {
     s32 r;
     s32 pad[2];
 
-    if (o != NULL) {
-        if (e == NULL) {
-            return;
-        }
+    if (o != NULL && e != NULL) {
         fn_801552C8(o->f80, e->f3C);
         if (o->flags & 0x1000) {
             fn_8014BAC8(o->res);
@@ -8414,9 +8425,12 @@ s32 fn_801708F0(s32 n) {
     s32 i;
     s32 j;
     void **p;
-    u32 *a = lbl_801FCD48;
-    u32 *b = lbl_801FCD48 + 0x10;
-    u32 *c = lbl_801FCD48 + 0x20;
+    u32 *b;
+    u32 *c;
+    u32 *a;
+    a = lbl_801FCD48;
+    c = lbl_801FCD48 + 0x20;
+    b = lbl_801FCD48 + 0x10;
     for (i = 0; i < 2; i++) {
         c[0] = 0; a[0] = 0; b[0] = 0;
         c[1] = 0; a[1] = 0; b[1] = 0;
