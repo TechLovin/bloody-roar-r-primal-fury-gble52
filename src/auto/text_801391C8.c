@@ -2658,6 +2658,55 @@ void fn_80140A70(void *arg0, void *arg1) {
     }
 }
 
+void fn_80140C74(s32 arg) {
+    extern void fn_80103B58(void *, void *, void *);
+    extern void fn_80103B34(void *, void *, void *);
+    extern void fn_8011A6A4(void *, f32, f32, f32);
+    extern s32 lbl_801F99D0[];
+    extern s32 lbl_801FFEE8;
+    f32 *arg0 = (f32 *)arg;
+    f32 sp30[3];
+    f32 sp24[3];
+    f32 sp18[3];
+    f32 spC[3];
+    s32 n;
+    s32 i;
+    s32 *p;
+    u8 *o;
+    sp24[0] = arg0[3];
+    sp24[1] = arg0[7];
+    sp24[2] = arg0[11];
+    fn_80103B98(sp24, sp30);
+    n = lbl_801FFEE8;
+    p = lbl_801F99D0;
+    for (i = 0; i < n; i++, p++) {
+        if (i >= 0 && i < 8) {
+            o = (u8 *)*p;
+        } else {
+            o = NULL;
+        }
+        if (*(s32 *)(o + 0x90) != 0) {
+            switch (*(u16 *)(o + 8) & 3) {
+            case 1:
+                fn_80103B34(o + 0x3C, sp30, sp18);
+                break;
+            case 2:
+            case 3:
+                fn_80103B58(sp24, o + 0x3C, spC);
+                fn_80103B98(spC, spC);
+                fn_80103B34(spC, sp30, sp18);
+                break;
+            default:
+                fn_801615F4(&lbl_801FF0D0, 0x26B, &lbl_801FF0D8);
+                break;
+            }
+            fn_80103B98(sp18, sp18);
+            fn_8011A6A4(o + 0x94, sp18[0], sp18[1], sp18[2]);
+            *(u16 *)(o + 8) |= 0x100;
+        }
+    }
+}
+
 void fn_80140F48(u8 *arg0, void *arg1) {
     extern f32 lbl_80201B0C;
     extern f32 lbl_80201B10;
@@ -10705,3 +10754,4 @@ void fn_80177E5C(s32 arg0, s32 arg1, s32 arg2, s32 arg3) {
     M2C_UNK fn_80177E80(s32, s32, s32, s32, s32);
     fn_80177E80(arg0, arg1, arg2, arg3, arg2);
 }
+typedef struct N801553 { struct N801553 *unk0; u32 unk4; void *unk8; } N801553;
