@@ -12784,13 +12784,6 @@ s32 fn_8011B3A4(void *arg0) {
     return M2C_FIELD(arg0, s32 *, 0x14);
 }
 
-extern u8 lbl_801FEFD0[];
-extern u8 lbl_801FEFD8[];
-extern u8 lbl_801FEFE0[];
-extern u8 lbl_801FEFE8[];
-extern u8 lbl_801FEFF0[];
-extern u8 lbl_801FEFF8[];
-extern u8 lbl_801FF000[];
 extern u8 lbl_801FEFD0[8];
 extern u8 lbl_801FEFD8[8];
 extern u8 lbl_801FEFE0[8];
@@ -13353,17 +13346,14 @@ void fn_8011CDF4(s32 arg0, u8 *arg1, f32 farg0, f32 farg1, f32 farg2, f32 farg3)
     extern f64 lbl_802018A0;
     extern f32 lbl_802018A8;
     f32 a, b, c;
-    f32 sp2C;
     f32 sp28;
-    u32 ia, ib;
+    f32 sp2C;
     s32 e, bm;
     u32 t;
-    u8 *g;
 
     if (farg3 == farg2 || farg1 == farg0) {
-        a = lbl_80201888;
+        c = a = lbl_80201888;
         b = lbl_8020188C;
-        c = a;
     } else {
         f32 d = farg3 - farg2;
         f32 d2 = farg1 - farg0;
@@ -13383,21 +13373,18 @@ void fn_8011CDF4(s32 arg0, u8 *arg1, f32 farg0, f32 farg1, f32 farg2, f32 farg3)
     bm = e + 1;
     sp28 = c;
     sp2C = a / (f32)(1 << bm);
-    t = fn_800EC0A0(lbl_802018A8 * b);
-    ia = *(u32 *)&sp2C;
-    ib = *(u32 *)&sp28;
-    g = (u8 *)gx;
+    t = fn_800EC0A0(lbl_802018A8 * b) & 0xFFFFFF;
     *(u8 *)0xCC008000 = 0x61;
-    *(u32 *)0xCC008000 = ((((ia >> 12) & 0x7FF) | ((ia >> 12) & 0x7F800) | ((ia >> 12) & 0x80000)) & 0xFFFFFF) | 0xEE000000;
+    *(u32 *)0xCC008000 = (((((*(u32 *)&sp2C >> 12) & 0x80000 & ~0x7FFFF) | ((((*(u32 *)&sp2C >> 12) & 0x7F800 & ~0x7FF) | ((*(u32 *)&sp2C >> 12) & 0x7FF)) & 0x7FFFF)) & 0xFFFFFF) | 0xEE000000);
     *(u8 *)0xCC008000 = 0x61;
-    *(u32 *)0xCC008000 = (t & 0xFFFFFF) | 0xEF000000;
+    *(u32 *)0xCC008000 = t | 0xEF000000;
     *(u8 *)0xCC008000 = 0x61;
     *(u32 *)0xCC008000 = (bm & 0xFFFFFF) | 0xF0000000;
     *(u8 *)0xCC008000 = 0x61;
-    *(u32 *)0xCC008000 = ((((arg0 << 21) & ~0xFFFFF) | (((ib >> 12) & 0x7FF) | ((ib >> 12) & 0x7F800) | ((ib >> 12) & 0x80000))) & 0xFFFFFF) | 0xF1000000;
+    *(u32 *)0xCC008000 = (((((arg0 << 21) & ~0xFFFFF) | ((((*(u32 *)&sp28 >> 12) & 0x80000 & ~0x7FFFF) | ((((*(u32 *)&sp28 >> 12) & 0x7F800 & ~0x7FF) | ((*(u32 *)&sp28 >> 12) & 0x7FF)) & 0x7FFFF)) & 0xFFFFF)) & 0xFFFFFF) | 0xF1000000);
     *(u8 *)0xCC008000 = 0x61;
-    *(u32 *)0xCC008000 = ((((arg1[0] << 16) & ~0xFFFF) | (((arg1[1] << 8) & ~0xFF) | arg1[2])) & 0xFFFFFF) | 0xF2000000;
-    *(u16 *)(g + 2) = 0;
+    *(u32 *)0xCC008000 = (((((arg1[0] << 16) & ~0xFFFF) | ((((arg1[1] << 8) & ~0xFF) | (arg1[2] & 0xFF)) & 0xFFFF)) & 0xFFFFFF) | 0xF2000000);
+    *(u16 *)((u8 *)gx + 2) = 0;
 }
 
 void fn_8011D16C(u8 arg0, u16 arg1, u16 *arg2) {
