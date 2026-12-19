@@ -1,12 +1,5 @@
 /* Functions from 0x80006680 to 0x800EBFE8, found by decomp-toolkit. */
 #include "common.h"
-static inline s32 call_it(s32 (*f)()) {
-    s32 r = -1;
-    if (f != NULL) {
-        r = f();
-    }
-    return r;
-}
 typedef struct { f32 x, y, z; } V3_92294;
 static inline void v3_lerp_92294(V3_92294 *p, f32 *tgt, f32 s) {
     V3_92294 d;
@@ -3126,17 +3119,15 @@ void *fn_800079B4(void *arg0, void *arg1, int arg2) {
 }
 
 u32 fn_80007A48(char *arg0) {
-    typedef struct Node { struct Node *next; int a; u32 size; int used; } Node;
-    Node *p;
-    Node *start;
+    char *p = arg0 + 4;
+    char *start = p;
     u32 best = 0;
-    start = p = (Node *)(arg0 + 4);
     do {
-        if (p->used == 0) {
-            u32 t = p->size - 0x40;
+        if (*(int *)(p + 0xC) == 0) {
+            u32 t = *(u32 *)(p + 8) - 0x40;
             if (best < t) best = t;
         }
-        p = p->next;
+        p = *(char **)p;
     } while (p != start);
     return best;
 }
@@ -3203,11 +3194,10 @@ next:
 }
 
 s32 fn_80007B64(s32 arg0) {
-    s32 z = 0;
-    s32 a = 0;
-    Node *p;
     Node *head = (Node *)(arg0 + 4);
-    p = head;
+    Node *p = head;
+    s32 a = 0;
+    s32 z = 0;
     do {
         switch (*(s32 *)((char *)p + 0xC)) {
         case 1:
@@ -3505,14 +3495,7 @@ s32 fn_80008468(s32 arg0, s32 arg1) {
 }
 
 s32 fn_80008508(void *arg0) {
-    s32 (*f)() = *(s32 (**)())((char *)arg0 - 8);
-    s32 r;
-    if (f != NULL) {
-        r = f();
-    } else {
-        r = -1;
-    }
-    return r;
+    return call_it(*(s32 (**)())((char *)arg0 - 8));
 }
 
 void fn_80008544(s32 arg0, s32 arg1, s32 arg2) {
@@ -5849,11 +5832,11 @@ s32 fn_8000CAD4(s32 arg0) {
 
 s32 fn_8000CAEC(s32 a, s32 b, s32 c) {
     extern char lbl_801AA3C0[];
-    extern s32 fn_8000CB28(s32, s32, s32, s32);
+    extern s32 fn_8000CB28(s32, s32, s32);
     if (*(u32 *)(lbl_801AA3C0 + 8) == 0) {
         return 0;
     }
-    return fn_8000CB28(a, b, c, *(s32 *)(lbl_801AA3C0 + 8));
+    return fn_8000CB28(a, b, c);
 }
 
 s32 fn_8000CB28(s32 arg0, s32 arg1, s32 arg2, s32 arg3) {
@@ -10691,8 +10674,8 @@ void fn_80017030(u8 *arg0, u8 *arg1) {
     u8 *p = *(u8 **)(arg0 + 4);
     if (p != NULL) {
         u8 *n = *(u8 **)(arg0 + 8);
-        *(u8 **)(n + 4) = p;
         *(u8 **)(p + 8) = n;
+        *(u8 **)(n + 4) = p;
         *(u8 **)(arg0 + 4) = NULL;
         *(s32 *)(arg1 + 0x14) -= 1;
     }
@@ -16274,10 +16257,11 @@ s32 fn_80024950(s32 arg0) {
 #pragma dont_inline on
 s32 fn_800249A8(s32 unused) {
     u8 *g = (u8 *)&lbl_801AAFF8;
+    s16 *p = (s16 *)(g + 0xA4);
+    s32 cnt = *(s32 *)(g + 0x54);
     s32 n = 0;
     s32 i;
-    s16 *p = (s16 *)(g + 0xA4);
-    for (i = 0; i < *(s32 *)(g + 0x54); i++) {
+    for (i = 0; i < cnt; i++) {
         if ((*(u16 *)(g + 0xA4) & 1) && p[3] == 0) {
             n++;
         }
@@ -53287,17 +53271,15 @@ s32 fn_800A5BB8(s32 arg0, u32 arg1) {
     s32 start = g[0x64 / 4];
     s32 base = *p;
     s32 end = base + arg0;
-    s32 ret;
-    if ((u32)(end - start) > 0x40000) {
-        return 0;
+    if ((u32)(end - start) <= 0x40000) {
+        *p = end;
+        g[0x6C / 4] = *p - g[0x64 / 4];
+        if (arg1 != 0) {
+            g[0x70 / 4]++;
+        }
+        return base;
     }
-    *p = end;
-    ret = base;
-    g[0x6C / 4] = *p - g[0x64 / 4];
-    if (arg1 != 0) {
-        g[0x70 / 4]++;
-    }
-    return ret;
+    return 0;
 }
 
 void fn_800A5C18(void) {
