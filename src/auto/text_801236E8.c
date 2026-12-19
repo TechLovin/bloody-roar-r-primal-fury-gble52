@@ -11,6 +11,7 @@ typedef struct Fn801236E8Obj {
     u8 pad120[0x1E0 - 0x120]; u8 unk1E0[0x38];
     u32 unk218;
 } Fn801236E8Obj;
+#pragma pack(pop)
 extern Fn801236E8Obj *lbl_801FFCE8;
 u32 fn_80136468();
 u16 fn_80135934(Fn801236E8Obj *);
