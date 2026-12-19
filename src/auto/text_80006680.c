@@ -1881,6 +1881,12 @@ static inline void SndBuf711_put16(SndBuf711 **pb, u32 v) {
     q[0] = v >> 8;
     (*pb)->cur = q + 2;
 }
+static inline void SndBuf711_put16s(SndBuf711 **pb, s16 v) {
+    u8 *q = (*pb)->cur;
+    q[1] = v;
+    q[0] = (u32)v >> 8;
+    (*pb)->cur = q + 2;
+}
 static inline void SndBuf711_put32(SndBuf711 **pb, u32 v) {
     u8 *q = (*pb)->cur;
     q[3] = v;
