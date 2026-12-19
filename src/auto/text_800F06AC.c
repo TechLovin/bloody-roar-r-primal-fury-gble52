@@ -21772,5 +21772,3 @@ typedef struct ThreadQ2 {
     s32 c;
     s32 d;
 } ThreadQ2;
-typedef struct { u16 line; u8 count; u8 pad; } SIXYEntry;
-extern SIXYEntry XYNTSC_801A08B0[];
