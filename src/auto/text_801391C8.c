@@ -4283,10 +4283,11 @@ void fn_8014567C(void *arg0) {
         r = (v == 0xFFFF);
         cp = &o->cnt;
         if (r != 0) {
-        } else {
-            *cp = v - 1;
-            r = (v == 0);
+            goto s1;
         }
+        *cp = v - 1;
+        r = (v == 0);
+s1:
         if (r != 0 && o != NULL) {
             (*(void (**)(void *))((u8 *)o->vt + 0x30))(o);
             (*(void (**)(void *))((u8 *)o->vt + 0x34))(o);
@@ -4300,10 +4301,11 @@ void fn_8014567C(void *arg0) {
         r = (v == 0xFFFF);
         cp = &o->cnt;
         if (r != 0) {
-        } else {
-            *cp = v - 1;
-            r = (v == 0);
+            goto s2;
         }
+        *cp = v - 1;
+        r = (v == 0);
+s2:
         if (r != 0 && o != NULL) {
             (*(void (**)(void *))((u8 *)o->vt + 0x30))(o);
             (*(void (**)(void *))((u8 *)o->vt + 0x34))(o);
@@ -6956,7 +6958,6 @@ void fn_80153508(f32 *arg0, f32 *arg1) {
     f32 b[3];
     f32 c[3];
     f32 d[3];
-    s32 i;
 
     a[0] = arg0[0];
     a[1] = arg0[4];
@@ -6984,9 +6985,10 @@ void fn_80153508(f32 *arg0, f32 *arg1) {
     fn_80103B98(c, c);
     fn_80103C50(b, c, d);
     if (fn_80103C30(a, d) < lbl_80201D18) {
-        for (i = 0; i < 3; i++) {
-            arg1[i] = arg1[i] * lbl_80201D20;
-        }
+        f64 s = lbl_80201D20;
+        arg1[0] = arg1[0] * s;
+        arg1[1] = arg1[1] * s;
+        arg1[2] = arg1[2] * s;
     }
 }
 
@@ -12650,3 +12652,15 @@ void fn_80177E5C(s32 arg0, s32 arg1, s32 arg2, s32 arg3) {
     M2C_UNK fn_80177E80(s32, s32, s32, s32, s32);
     fn_80177E80(arg0, arg1, arg2, arg3, arg2);
 }
+typedef struct PadSlot {
+    u32 cur;
+    u32 prev;
+    u32 pressed;
+    u32 repeat;
+    u32 released;
+    s32 timer;
+    u8 b18[8];
+    f32 f20[8];
+    u8 pad40[2];
+    u8 b42;
+} PadSlot;
