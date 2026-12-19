@@ -22403,6 +22403,45 @@ static inline void fn_8003EAFC_half(u8 *o, u8 *e, u8 *g) {
     if (HW(o, 0x14c) != 0) fn_8001708C(HW(o, 0x14c), 1);
     if (HW(o, 0x150) != 0) fn_8001708C(HW(o, 0x150), 1);
 }
+static inline void fn_8003EAFC_half2(FnObj *o, FnEnt *e, void **g) {
+    if (o->unk14C) fn_8001708C((s32)o->unk14C, 0);
+    if (o->unk150) fn_8001708C((s32)o->unk150, 0);
+    memcpy(o->unk30->unk18, e->unk8, e->unkC);
+    if ((o->unk20 & 0xF) == 0) {
+        memcpy(o->unk48, e->unk10, e->unk1C);
+        memcpy(o->unk50, e->unk28, e->unk34);
+        memcpy(o->unk78, g[1], e->unk20);
+        memcpy(o->unk80, g[7], e->unk38);
+        if (o->unkD8 && o->unkD8 != o->unk48) {
+            memcpy(o->unkD8, g[2], e->unk24);
+            memcpy(o->unkE0, g[8], e->unk3C);
+        }
+    } else if (o->unk108 == o->unk48) {
+        memcpy(o->unk108, e->unk10, e->unk1C);
+        memcpy(o->unk50, e->unk28, e->unk34);
+        memcpy(o->unk78, g[1], e->unk20);
+        memcpy(o->unk80, g[7], e->unk38);
+    } else if (o->unk108 == o->unk78) {
+        memcpy(o->unk108, g[0], e->unk1C);
+        memcpy(o->unk50, g[6], e->unk34);
+        memcpy(o->unk78, e->unk14, e->unk20);
+        memcpy(o->unk80, e->unk2C, e->unk38);
+        if (o->unkD8 && o->unkD8 != o->unk48) {
+            memcpy(o->unkD8, g[2], e->unk24);
+            memcpy(o->unkE0, g[8], e->unk3C);
+        }
+    } else {
+        memcpy(o->unk108, g[0], e->unk1C);
+        memcpy(o->unk50, g[6], e->unk34);
+        memcpy(o->unk78, g[1], e->unk20);
+        memcpy(o->unk80, g[7], e->unk38);
+        memcpy(o->unkD8, e->unk18, e->unk24);
+        memcpy(o->unkE0, e->unk30, e->unk3C);
+    }
+    memcpy(o->unk148, e->unk40, e->unk4C);
+    if (o->unk14C) fn_8001708C((s32)o->unk14C, 1);
+    if (o->unk150) fn_8001708C((s32)o->unk150, 1);
+}
 void fn_8003E984(FnObjA *a, FnObjA *b, FnObjB *c) {
     fn_8008E238(-1);
     if (a != NULL) {
