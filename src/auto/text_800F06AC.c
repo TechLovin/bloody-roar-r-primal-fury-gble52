@@ -1539,16 +1539,17 @@ s32 fn_800F3D3C(s32 first, u32 last, void *buf, s32 *size, s32 write) {
 
 s32 fn_800F4DEC(void *, u32, s32);
 s32 fn_800F3E38(u32 first, u32 last, Buf800F *buf, s32 *size, s32 write) {
-    TRKExcStatus_t saved;
-    u64 val;
-    s32 err;
+    u8 *flag;
     u32 i;
-    u8 *flag = &((u8 *)&gTRKExceptionStatus_8019E69C)[0xD];
+    s32 err;
+    s32 val[2];
+    TRKExcStatus_t saved;
 
     if (last > 0x21) {
         return 0x701;
     }
     saved = gTRKExceptionStatus_8019E69C;
+    flag = &((u8 *)&gTRKExceptionStatus_8019E69C)[0xD];
     *flag = 0;
     fn_800F3A10(fn_800F3A08() | 0x2000);
     *size = 0;
@@ -1556,11 +1557,11 @@ s32 fn_800F3E38(u32 first, u32 last, Buf800F *buf, s32 *size, s32 write) {
     err = 0;
     while (i <= last && err == 0) {
         if (write != 0) {
-            fn_800F4DEC(&val, i, write);
-            err = fn_800F1A58(buf, val);
+            fn_800F4DEC(val, i, write);
+            err = fn_800F1A58(buf, *(u64 *)val);
         } else {
-            fn_800F1CF8((Buf800F2 *)buf, (u8 *)&val);
-            err = fn_800F4DEC(&val, i, write);
+            fn_800F1CF8((Buf800F2 *)buf, (u8 *)val);
+            err = fn_800F4DEC(val, i, write);
         }
         i++;
         *size += 8;
@@ -9683,13 +9684,15 @@ char *fn_80116200(s32 arg0, s32 arg1, s32 arg2) {
 s32 fn_801162C4(u8 arg0, char* arg1) {
     extern char lbl_801A1560[];
     extern char lbl_801D1340[];
-    extern s32 lbl_801FEFB4;
+    extern volatile s32 lbl_801FEFB4;
     extern s32 lbl_801FFC24;
-    extern s32 lbl_801FFC2C;
-    extern s8 lbl_801FFC34;
+    extern volatile s32 lbl_801FFC2C;
+    extern u8 lbl_801FFC34;
     extern s32 fn_801151B4();
+    extern s32 fn_80114960();
     extern void OSReport(const char*, ...);
     extern void* memcpy(void*, const void*, unsigned long);
+    char* str = lbl_801A1560;
     s32 temp;
     u8 i;
 
@@ -9699,10 +9702,10 @@ s32 fn_801162C4(u8 arg0, char* arg1) {
     lbl_801FEFB4 = 0;
     lbl_801FFC2C = 1;
     for (i = 0; i < arg0; i++) {
-        if (fn_801151B4(lbl_801FFC24, (i << 13) & 0x1FE000, lbl_801D1340, 0x2000, 0) == 0) {
+        if (fn_801151B4(lbl_801FFC24, (u8)i << 13, lbl_801D1340, 0x2000, 0) == 0) {
             lbl_801FFC34 = 0x83;
             fn_80114960(lbl_801FFC24, temp);
-            OSReport(lbl_801A1560 + 0x90, lbl_801A1560 + 0xA4);
+            OSReport(str + 0x90, str + 0xA4);
             return 0;
         }
         if (arg0 > 1) {
@@ -9713,7 +9716,7 @@ s32 fn_801162C4(u8 arg0, char* arg1) {
     fn_80114960(lbl_801FFC24, temp);
     if (fn_80114884(lbl_801FFC24, 0xF00000) == 0) {
         lbl_801FFC34 = 0x87;
-        OSReport(lbl_801A1560 + 0x90, lbl_801A1560 + 0xC4);
+        OSReport(str + 0x90, str + 0xC4);
         return 0;
     }
     lbl_801FFC34 = 0;
@@ -9812,8 +9815,9 @@ extern s32 lbl_801FFC78;
 extern s32 lbl_801FFC68, lbl_801FFC70;
 void fn_80117C1C(s16 arg0, OSCtx *arg1) {
     FullCtx ctx;
-    u32 v;
     u32 *p;
+    u8 *g;
+    u32 v;
     *(u32 *)((u8 *)gx + 0xC) = *(u16 *)__cpReg;
     if (((*(u32 *)((u8 *)gx + 8) >> 3) & 1) && ((*(u32 *)((u8 *)gx + 0xC) >> 1) & 1)) {
         fn_800FCED4(lbl_801FFC68);
@@ -9828,9 +9832,10 @@ void fn_80117C1C(s16 arg0, OSCtx *arg1) {
         lbl_801FFC70 = 1;
         fn_800FD15C(lbl_801FFC68);
     }
-    p = (u32 *)((u8 *)gx + 8);
-    v = *p;
-    if (((v >> 5) & 1) && ((*(u32 *)((u8 *)gx + 0xC) >> 4) & 1)) {
+    g = gx;
+    v = *(u32 *)(g + 8);
+    p = (u32 *)(g + 8);
+    if (((v >> 5) & 1) && ((*(u32 *)(g + 0xC) >> 4) & 1)) {
         *p = v & ~0x20;
         *(u16 *)((u8 *)__cpReg + 2) = *(u32 *)((u8 *)gx + 8);
         if (lbl_801FFC74 != 0) {
@@ -10503,6 +10508,40 @@ void fn_8011A6A4(void *arg0, f32 farg0, f32 farg1, f32 farg2) {
 
 void fn_8011A6C0(u8 *arg0, u8 *arg1) {
     *(u32 *)(arg0 + 0xC) = (arg1[0] << 24) | (arg1[1] << 16) | (arg1[2] << 8) | arg1[3];
+}
+
+void fn_8011A6E8(u8 *arg0, s32 arg1) {
+    s32 r;
+    switch (arg1) {
+    case 0x1: r = 0; break;
+    case 0x2: r = 1; break;
+    case 0x4: r = 2; break;
+    case 0x8: r = 3; break;
+    case 0x10: r = 4; break;
+    case 0x20: r = 5; break;
+    case 0x40: r = 6; break;
+    case 0x80: r = 7; break;
+    default: r = 0; break;
+    }
+    GXWGFifo.u8 = 0x10;
+    GXWGFifo.u32 = ((r << 4) + 0x600) | 0xF0000;
+    GXWGFifo.u32 = 0;
+    GXWGFifo.u32 = 0;
+    GXWGFifo.u32 = 0;
+    GXWGFifo.u32 = *(u32 *)(arg0 + 0xC);
+    *(volatile f32 *)0xCC008000 = *(f32 *)(arg0 + 0x10);
+    *(volatile f32 *)0xCC008000 = *(f32 *)(arg0 + 0x14);
+    *(volatile f32 *)0xCC008000 = *(f32 *)(arg0 + 0x18);
+    *(volatile f32 *)0xCC008000 = *(f32 *)(arg0 + 0x1C);
+    *(volatile f32 *)0xCC008000 = *(f32 *)(arg0 + 0x20);
+    *(volatile f32 *)0xCC008000 = *(f32 *)(arg0 + 0x24);
+    *(volatile f32 *)0xCC008000 = *(f32 *)(arg0 + 0x28);
+    *(volatile f32 *)0xCC008000 = *(f32 *)(arg0 + 0x2C);
+    *(volatile f32 *)0xCC008000 = *(f32 *)(arg0 + 0x30);
+    *(volatile f32 *)0xCC008000 = *(f32 *)(arg0 + 0x34);
+    *(volatile f32 *)0xCC008000 = *(f32 *)(arg0 + 0x38);
+    *(volatile f32 *)0xCC008000 = *(f32 *)(arg0 + 0x3C);
+    *(u16 *)((u8 *)gx + 2) = 1;
 }
 
 void fn_8011AB00(u8 arg0) {
