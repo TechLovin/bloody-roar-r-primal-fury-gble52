@@ -625,7 +625,8 @@ void fn_801182EC(u8 arg0, u8 arg1);
 #define FIFO(o) (*(u32 *)((u8 *)fifo + (o)))
 typedef struct { u8 pad[0x88]; u32 a[4]; u32 b[4]; } GXTmp80118DA4;
 typedef struct LN { struct LN *next; struct LN *prev; u32 pad8; s32 key; u8 type; u8 idx; } LN;
-typedef struct LH { char pad[0xE64]; LN *head[3]; } LH;
+typedef struct LE { char pad[0x30]; u8 b30; char pad31[7]; } LE;
+typedef struct LH { char pad[0xE64]; LN *head[3]; char pad2[0x14E8 - 0xE70]; LE tbl[1]; } LH;
 extern LH *lbl_801FFCA0;
 extern LN *lbl_801FFCA4;
 typedef union { u8 u8; u16 u16; u32 u32; } GXWGPipe;
@@ -4431,9 +4432,8 @@ extern void DMAErrorHandler(s16, u8 *, ...);
 extern u32 OSSetErrorHandler(u32, u32);
 #pragma scheduling off
 void __OSCacheInit(void) {
-    u32 msr;
-    u32 h;
     char *s = lbl_8019ECF8;
+    u32 msr;
     if ((PPCMfhid0() & 0x8000) == 0) {
         ICEnable();
         DBPrintf(s + 0x1AC);
@@ -4455,8 +4455,7 @@ void __OSCacheInit(void) {
         PPCMtl2cr((PPCMfl2cr() | 0x80000000) & 0xFFDFFFFF);
         DBPrintf(s + 0x1E4);
     }
-    h = (u32)DMAErrorHandler;
-    OSSetErrorHandler(1, h);
+    OSSetErrorHandler(1, (u32)&DMAErrorHandler);
     DBPrintf(s + 0x1FC);
 }
 #pragma scheduling reset
@@ -5765,10 +5764,16 @@ u32 OSGetResetCode(void) {
 
 void __OSResetSWInterruptHandler(void) {
     u32 wait;
-    void (*cb)(void);
-    lbl_801FF9C8 = __OSGetSystemTime();
+    s64 t;
+    s64 start;
+    start = __OSGetSystemTime();
+    lbl_801FF9C8 = start;
     wait = ((*(u32 *)0x800000F8 >> 2) / 125000) * 100 / 8;
-    while ((s64)(__OSGetSystemTime() - lbl_801FF9C8) < (s64)wait) {
+    for (;;) {
+        t = __OSGetSystemTime() - lbl_801FF9C8;
+        if (!(t < (s64)wait)) {
+            break;
+        }
         if (*(u32 *)0xCC003000 & 0x10000) {
             break;
         }
@@ -5777,8 +5782,8 @@ void __OSResetSWInterruptHandler(void) {
         lbl_801FF9B4 = 1;
         lbl_801FF9B8 = 1;
         __OSMaskInterrupts(0x200);
-        cb = lbl_801FF9B0;
-        if (cb != 0) {
+        if (lbl_801FF9B0 != 0) {
+            void (*cb)(void) = lbl_801FF9B0;
             lbl_801FF9B0 = 0;
             cb();
         }
@@ -7512,27 +7517,26 @@ typedef struct EXIEcbS {
     struct { u32 dev; u32 cb; } q[1];
 } EXIEcbS;
 s32 EXILock(s32 chan, u32 dev, u32 cb) {
-    s32 *ecb = (s32 *)(Ecb_801D0840 + chan * 0x40);
+    EXIEcbS *ecb = (EXIEcbS *)(Ecb_801D0840 + chan * 0x40);
     s32 enabled = OSDisableInterrupts();
-    s32 i, n;
-    if (ecb[3] & 0x10) {
+    s32 i;
+    if (ecb->state & 0x10) {
         if (cb != 0) {
-            n = ecb[9];
-            for (i = 0; i < n; i++) {
-                if ((u32)ecb[10 + i * 2] == dev) {
+            for (i = 0; i < ecb->count; i++) {
+                if (ecb->q[i].dev == dev) {
                     OSRestoreInterrupts(enabled);
                     return 0;
                 }
             }
-            ecb[10 + n * 2 + 1] = cb;
-            ecb[10 + ecb[9] * 2] = dev;
-            ecb[9]++;
+            ecb->q[ecb->count].cb = cb;
+            ecb->q[ecb->count].dev = dev;
+            ecb->count++;
         }
         OSRestoreInterrupts(enabled);
         return 0;
     }
-    ecb[3] |= 0x10;
-    ecb[6] = dev;
+    ecb->state |= 0x10;
+    ecb->dev = dev;
     fn_800FE160(chan, (u32 *)ecb);
     OSRestoreInterrupts(enabled);
     return 1;
