@@ -843,7 +843,6 @@ extern void fn_8000E338(s32);
 extern s32 fn_800A5AC4(s32, s32);
 extern s32 fn_80067554(void *);
 extern void fn_80067ED0(void *, s32);
-extern void fn_8008F5E8(s32, s32, s32, s32);
 s32 fn_80067514();
 void *fn_8006C780(s32 arg0, s32 arg1, s32 arg2);
 extern f32 *lbl_801FF46C;
@@ -4366,8 +4365,8 @@ s32 fn_8000DE60(void *arg0, s32 flags) {
     s32 *blk;
     char *dst;
     s32 len;
-    s32 i;
     s32 off;
+    s32 i;
     s32 s;
 
     fn_800EF0E8(buf, (u32 *)arg0);
@@ -31072,39 +31071,18 @@ void fn_800DDAB4(char *arg0) {
         f32 b = u * t + 0.5f;
         f32 c = t * t * 0.5f;
         f32 a = u * u * 0.5f;
-        V3 *dst;
         i++;
         t += step;
-        p.x = *(f32 *)(arg0 + 0x20) * a;
-        p.y = *(f32 *)(arg0 + 0x24) * a;
-        p.z = *(f32 *)(arg0 + 0x28) * a;
-        q.x = *(f32 *)(arg0 + 0x14) * b;
-        q.y = *(f32 *)(arg0 + 0x18) * b;
-        q.z = *(f32 *)(arg0 + 0x1C) * b;
-        r.x = v.x * c;
-        r.y = v.y * c;
-        r.z = v.z * c;
-        p.x += q.x;
-        p.y += q.y;
-        p.z += q.z;
-        dst = (V3 *)(*(char **)(arg0 + 0x2C) + idx * 0xC);
-        dst->x = p.x + r.x;
-        dst->y = p.y + r.y;
-        dst->z = p.z + r.z;
+        v3scale_800DDAB4(&p, (V3 *)(arg0 + 0x20), a);
+        v3scale_800DDAB4(&q, (V3 *)(arg0 + 0x14), b);
+        v3scale_800DDAB4(&r, &v, c);
+        v3add_800DDAB4(&p, &p, &q);
+        v3add_800DDAB4((V3 *)(*(char **)(arg0 + 0x2C) + idx * 0xC), &p, &r);
         idx = (idx + 1) % *(s16 *)(e + 0x1A);
     }
-    {
-        V3 *dst = (V3 *)(*(char **)(arg0 + 0x2C) + idx * 0xC);
-        dst->x = v.x;
-        dst->y = v.y;
-        dst->z = v.z;
-    }
-    *(f32 *)(arg0 + 0x20) = *(f32 *)(arg0 + 0x14);
-    *(f32 *)(arg0 + 0x24) = *(f32 *)(arg0 + 0x18);
-    *(f32 *)(arg0 + 0x28) = *(f32 *)(arg0 + 0x1C);
-    *(f32 *)(arg0 + 0x14) = v.x;
-    *(f32 *)(arg0 + 0x18) = v.y;
-    *(f32 *)(arg0 + 0x1C) = v.z;
+    *(V3 *)(*(char **)(arg0 + 0x2C) + idx * 0xC) = v;
+    *(V3 *)(arg0 + 0x20) = *(V3 *)(arg0 + 0x14);
+    *(V3 *)(arg0 + 0x14) = v;
 }
 
 void fn_800DDFD4(void *arg0, u32 arg1) {
