@@ -16107,7 +16107,7 @@ void fn_80024AA0(void) {
     s32 i;
     s32 n;
     s32 tmp[4];
-    e2 = e = (u8 *)g + 0xA4;
+    e = e2 = (u8 *)g + 0xA4;
     switch (lbl_801AAFF8.f10) {
     case 0: case 1: case 3: case 4: case 5: case 7: case 8:
     case 10: case 11: case 12: case 13:
