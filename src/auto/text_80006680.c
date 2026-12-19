@@ -22429,6 +22429,28 @@ void fn_8003E984(FnObjA *a, FnObjA *b, FnObjB *c) {
     fn_8008E238(0);
 }
 
+s32 fn_8003EAFC(s32 idx, s32 unused) {
+    extern u8 lbl_801ABBE8[];
+    u8 *a = (u8 *)HW((u8 *)&lbl_801AAFF8, 0x668);
+    u8 *b = (u8 *)HW((u8 *)&lbl_801AAFF8, 0x66c);
+    u8 *t = lbl_801ABBE8;
+    u8 *c = (u8 *)HW(HW(t, 0x440), 0x2c);
+    u8 *e = t + idx * 0xd0;
+
+    fn_8003EAFC_half(a, e, t + 0x280);
+    fn_8003EAFC_half(b, e + 0x50, t + 0x2d0);
+    if (c != 0) {
+        HCP(HW(HW(c, 0xc), 0x18), HW(e, 0xa8), HW(e, 0xac));
+        HCP(HW(c, 0x3c), HW(e, 0xb0), HW(e, 0xb8));
+        HCP(HW(c, 0x44), HW(e, 0xb4), HW(e, 0xbc));
+        HCP(HW(c, 0x48), HW(e, 0xc0), HW(e, 0xc8));
+        HCP(HW(c, 0x4c), HW(e, 0xc4), HW(e, 0xcc));
+    }
+    fn_8003E984((void *)a, (void *)b, (void *)c);
+    *(s32 *)((u8 *)HW(t + 0x410, 0x30) + 0x10) = *(s16 *)(e + 6);
+    return *(s16 *)(e + 4);
+}
+
 void fn_8003F018(s32 idx, s16 a, s32 b) {
     extern S8003F018Dst lbl_801ABBE8[];
     extern u8 lbl_801ABFF8[];
@@ -58371,3 +58393,5 @@ extern void fn_8003534C(void *);
 #define F32_(p, o) (*(f32 *)((u8 *)(p) + (o)))
 #define U32_(p, o) (*(u32 *)((u8 *)(p) + (o)))
 #define F5A4(t, o) (*(t *)(a + (o)))
+typedef struct { u32 flags; s16 a; s16 b; f32 c; f32 d; } SrcEnt;
+typedef struct { u32 w0; u32 w4; s32 w8; s32 wC; u8 pad[0x10]; f32 f20, f24, f28, f2C, f30, f34, f38, f3C; } DstEnt;
