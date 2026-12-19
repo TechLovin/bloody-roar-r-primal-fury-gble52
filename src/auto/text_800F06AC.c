@@ -26,6 +26,7 @@ typedef struct FnBuf {
     u8 data[1];
 } FnBuf;
 
+s32 fn_800F3678(void *arg0, s32 *arg1, s32 arg2, s32 arg3, s32 arg4);
 s32 fn_800F6188(void *buf, s32 len, u32 type);
 void fn_801067D0(void);
 extern s64 OSGetTime(void);
@@ -9344,7 +9345,11 @@ void fn_80106A18(s32 *blk) {
         u32 rem;
         DI_ACK();
         rem = blk[5] - blk[8];
-        blk[7] = (rem <= 0x80000) ? rem : 0x80000;
+        if (rem > 0x80000) {
+            blk[7] = 0x80000;
+        } else {
+            blk[7] = rem;
+        }
         fn_801042B8(blk[6] + blk[8], blk[7], blk[4] + blk[8], fn_80106CD8);
         break;
     }
