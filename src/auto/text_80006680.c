@@ -1755,7 +1755,7 @@ typedef struct UnkObjBF { u8 pad[0x14]; u32 r : 8; u32 g : 8; u32 b : 8; u32 a :
 typedef struct UnkObj800A6 { u8 pad[0x14]; u32 color; } UnkObj800A6;
 typedef struct TblEnt { s32 a; s32 b; s32 c; } TblEnt;
 typedef struct SndBuf711 { u8 pad[0x2C]; u8 *cur; } SndBuf711;
-static inline void SndBuf711_put16(SndBuf711 **pb, s16 v) {
+static inline void SndBuf711_put16(SndBuf711 **pb, u32 v) {
     u8 *q = (*pb)->cur;
     q[1] = v;
     q[0] = v >> 8;
@@ -52651,22 +52651,10 @@ void fn_800A8158(s16 arg0, s16 arg1, s16 arg2, s16 arg3) {
             *lbl_801FF710->cur++ = 0x99;
             if (arg0 < 0) arg0 = 0;
             if (arg2 < 0) arg2 = 0;
-            q = lbl_801FF710->cur;
-            q[1] = (u32)arg0 & 0xFF;
-            q[0] = (u32)arg0 >> 8;
-            lbl_801FF710->cur = q + 2;
-            q = lbl_801FF710->cur;
-            q[1] = (u32)arg1 & 0xFF;
-            q[0] = (u32)arg1 >> 8;
-            lbl_801FF710->cur = q + 2;
-            q = lbl_801FF710->cur;
-            q[1] = (u32)arg2 & 0xFF;
-            q[0] = (u32)arg2 >> 8;
-            lbl_801FF710->cur = q + 2;
-            q = lbl_801FF710->cur;
-            q[1] = (u32)arg3 & 0xFF;
-            q[0] = (u32)arg3 >> 8;
-            lbl_801FF710->cur = q + 2;
+            SndBuf711_put16(&lbl_801FF710, arg0);
+            SndBuf711_put16(&lbl_801FF710, arg1);
+            SndBuf711_put16(&lbl_801FF710, arg2);
+            SndBuf711_put16(&lbl_801FF710, arg3);
             if (*(u32 *)(lbl_801A8D78 + 0x3C) == 0 && lbl_801FF710 != NULL) {
                 q = lbl_801FF710->cur;
                 if (q != NULL) {
