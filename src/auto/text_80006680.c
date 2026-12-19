@@ -30636,7 +30636,7 @@ s32 fn_8004B300(s32 arg0) {
     return 0;
 }
 
-extern void fn_8004B588(void);
+extern s32 fn_8004B588(s16 *, u16);
 s32 fn_8004B34C(u8 *arg0, u32 arg1) {
     u32 *flags;
     u8 *t;
@@ -39243,83 +39243,95 @@ u32 *fn_80070894(void *a0, u8 *a1, u32 *p) {
         *a = *(s32 *)(VM_BASE + *p + *b * 4);
         p++;
         break;
-    case 13:
+    case 20:
         p = fn_8006CC18(a0, a1, &a, p);
         p = (u32 *)(VM_BASE + *a);
         break;
-    case 14:
+    case 21:
         p = fn_8006CC18(a0, a1, &a, p);
         if (VM_FLAG == 0) p = (u32 *)(VM_BASE + *a); else p++;
         break;
-    case 15:
+    case 22:
         p = fn_8006CC18(a0, a1, &a, p);
         if (VM_FLAG != 0) p = (u32 *)(VM_BASE + *a); else p++;
         break;
-    case 16:
+    case 23:
         p = fn_8006CC18(a0, a1, &a, p);
         if (VM_FLAG > 0) p = (u32 *)(VM_BASE + *a); else p++;
         break;
-    case 17:
+    case 24:
         p = fn_8006CC18(a0, a1, &a, p);
         if (VM_FLAG >= 0) p = (u32 *)(VM_BASE + *a); else p++;
         break;
-    case 18:
+    case 25:
         p = fn_8006CC18(a0, a1, &a, p);
         if (VM_FLAG < 0) p = (u32 *)(VM_BASE + *a); else p++;
         break;
-    case 19:
+    case 26:
         p = fn_8006CC18(a0, a1, &a, p);
         if (VM_FLAG <= 0) p = (u32 *)(VM_BASE + *a); else p++;
         break;
-    case 20:
+    case 27:
         p = fn_8006CC18(a0, a1, &a, p);
         if (VM_FLAG < 0) p = (u32 *)(VM_BASE + *a); else p++;
         break;
-    case 21:
+    case 28:
         p = fn_8006CC18(a0, a1, &a, p);
         if (VM_FLAG >= 0) p = (u32 *)(VM_BASE + *a); else p++;
         break;
-    case 22: {
+    case 29: {
         u32 *r = fn_8006CC18(a0, a1, &a, p);
         VM_SP -= 1;
         *VM_SP = (s32)r;
         p = (u32 *)(VM_BASE + *a);
         break;
     }
-    case 23: {
+    case 30: {
         u32 *r = fn_8006CC18(a0, a1, &a, p);
         p = r;
         if (VM_FLAG == 0) { VM_SP -= 1; *VM_SP = (s32)r; p = (u32 *)(VM_BASE + *a); }
         break;
     }
-    case 24: {
+    case 31: {
         u32 *r = fn_8006CC18(a0, a1, &a, p);
         p = r;
         if (VM_FLAG != 0) { VM_SP -= 1; *VM_SP = (s32)r; p = (u32 *)(VM_BASE + *a); }
         break;
     }
-    case 25: {
+    case 32: {
         u32 *r = fn_8006CC18(a0, a1, &a, p);
         p = r;
         if (VM_FLAG > 0) { VM_SP -= 1; *VM_SP = (s32)r; p = (u32 *)(VM_BASE + *a); }
         break;
     }
-    case 26: {
+    case 33: {
         u32 *r = fn_8006CC18(a0, a1, &a, p);
         p = r;
         if (VM_FLAG >= 0) { VM_SP -= 1; *VM_SP = (s32)r; p = (u32 *)(VM_BASE + *a); }
         break;
     }
-    case 27: {
+    case 34: {
         u32 *r = fn_8006CC18(a0, a1, &a, p);
         p = r;
         if (VM_FLAG < 0) { VM_SP -= 1; *VM_SP = (s32)r; p = (u32 *)(VM_BASE + *a); }
         break;
     }
-    case 28: {
+    case 35: {
         u32 *r = fn_8006CC18(a0, a1, &a, p);
         p = r;
         if (VM_FLAG <= 0) { VM_SP -= 1; *VM_SP = (s32)r; p = (u32 *)(VM_BASE + *a); }
+        break;
+    }
+    case 36: {
+        u32 *r = fn_8006CC18(a0, a1, &a, p);
+        p = r;
+        if (VM_FLAG < 0) { VM_SP -= 1; *VM_SP = (s32)r; p = (u32 *)(VM_BASE + *a); }
+        break;
+    }
+    case 37: {
+        u32 *r = fn_8006CC18(a0, a1, &a, p);
+        p = r;
+        if (VM_FLAG >= 0) { VM_SP -= 1; *VM_SP = (s32)r; p = (u32 *)(VM_BASE + *a); }
         break;
     }
     }
