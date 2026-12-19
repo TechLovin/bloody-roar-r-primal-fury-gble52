@@ -1,6 +1,32 @@
 /* Functions from 0x801391C8 to 0x8017882C, found by decomp-toolkit. */
 #include "common.h"
 
+extern void fn_801615F4(void *, int, void *);
+extern void fn_8014D808(void *);
+extern M2C_UNK lbl_801FF148;
+extern M2C_UNK lbl_801FF150;
+typedef struct N14C1B8 { u8 pad0[8]; struct N14C1B8 *next; struct N14C1B8 *child; u32 flags; } N14C1B8;
+
+static inline int chk14C1B8(N14C1B8 *o) {
+    if (o == NULL) {
+        fn_801615F4(&lbl_801FF148, 0x232, &lbl_801FF150);
+    }
+    return !(o->flags & 0x800000) && (o->flags & 0x40);
+}
+
+static inline void set14C1B8(N14C1B8 *o, u32 fl) {
+    if (o != NULL) {
+        if ((o->flags ^ fl) & 8) {
+            if (o != NULL) {
+                if (!chk14C1B8(o)) {
+                    fn_8014D808(o);
+                }
+            }
+        }
+        o->flags |= fl;
+    }
+}
+
 typedef struct { u8 pad[0xE]; u8 a; u8 b; } E98Ent;
 typedef struct { u8 pad0[0x44]; u8 a; u8 pad; u8 b; u8 pad2; E98Ent *e; } E98Slot;
 typedef struct { u8 pad[0x21]; u8 v; u8 pad2[0x22]; E98Slot s[1]; } E98Obj;
@@ -5008,9 +5034,8 @@ void fn_8014BAC8(void *arg0) {
     s32 z;
     if (o != 0) {
         c = (u16 *)(o + 4);
-        if (*c == 0xFFFF) {
-            z = 1;
-        } else {
+        z = (*c == 0xFFFF);
+        if (z == 0) {
             u16 old = *c;
             *c = old - 1;
             z = (old == 0);
@@ -5028,9 +5053,8 @@ void fn_8014BAC8(void *arg0) {
                     fn_801615F4(lbl_801A67E8, 0x9e, lbl_801A681C);
                 }
                 (*(void (**)(void *))(*(u8 **)o + 0x4c))(o);
-                if (*r == 0) {
-                    z = 1;
-                } else {
+                z = (*r == 0);
+                if (z == 0) {
                     *r = *r - 1;
                     z = (*r == 0);
                 }
@@ -8867,6 +8891,7 @@ s32 fn_8015CBAC(u8 *a, s32 idx, u8 *c) {
 }
 
 s32 fn_8015CE98(E98Obj *p, s32 idx, E98Q *q) {
+    E98T *t = (E98T *)lbl_801A77C8;
     s32 off = idx * 8;
     E98Slot *s = (E98Slot *)((u8 *)p + off);
     E98Ent *e = s->e;
@@ -8876,7 +8901,7 @@ s32 fn_8015CE98(E98Obj *p, s32 idx, E98Q *q) {
         if (a >= 4) {
             return -1;
         }
-        p->v = ((E98T *)lbl_801A77C8)->t[a][e->b];
+        p->v = t->t[a][e->b];
         s->a = 6;
         s->b = 6;
         return 0;
@@ -8886,7 +8911,7 @@ s32 fn_8015CE98(E98Obj *p, s32 idx, E98Q *q) {
             q->c[i][1] = 1;
             e->a = i;
             e->b = 3;
-            p->v = ((E98T *)lbl_801A77C8)->t[e->a][e->b];
+            p->v = t->t[e->a][e->b];
             s = (E98Slot *)((u8 *)p + off);
             s->a = 6;
             s->b = 6;
@@ -8900,7 +8925,7 @@ s32 fn_8015CE98(E98Obj *p, s32 idx, E98Q *q) {
             n = q->c[i][0];
             q->c[i][0] = n + 1;
             e->b = n;
-            p->v = ((E98T *)lbl_801A77C8)->t[e->a][e->b];
+            p->v = t->t[e->a][e->b];
             s = (E98Slot *)((u8 *)p + off);
             s->a = 6;
             s->b = 6;
