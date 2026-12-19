@@ -4286,6 +4286,7 @@ s32 fn_8000E06C(void *arg0, s32 flags) {
     extern char *strchr(const char *, int);
     extern void fn_800EF078(void *, void *);
     extern s32 fn_8000BA58(s32, s32, s32, s32);
+    char *s = arg0;
     char buf[0x100];
     char *dot;
     s32 *blk;
@@ -4293,7 +4294,6 @@ s32 fn_8000E06C(void *arg0, s32 flags) {
     s32 size;
     char *dst;
     s32 len;
-    s32 s = (s32)arg0;
 
     fn_800EF0E8(buf, (u32 *)s);
     dot = strchr(buf, 0x2E);
@@ -4304,7 +4304,7 @@ s32 fn_8000E06C(void *arg0, s32 flags) {
     if (lbl_801FF4C4 + 1 > lbl_801FF4C0) {
         *(s32 *)1 = 0;
     }
-    if ((s32)fn_8000C010(s) == 0) {
+    if ((s32)fn_8000C010((s32)s) == 0) {
         return 0;
     }
     blk = (s32 *)fn_80007870(lbl_801A8760, 0x20);
@@ -4333,10 +4333,9 @@ s32 fn_8000E06C(void *arg0, s32 flags) {
     lbl_801FF4C8[lbl_801FF4C4].f0 = flags | 0x100;
     lbl_801FF4C8[lbl_801FF4C4].f4 = (E4 *)mem;
     dst = lbl_801FF4C8[lbl_801FF4C4].pad8;
-    len = strlen((char *)s);
+    len = strlen(s);
     if (len > 0x7F) {
-        s = len + s;
-        s -= 0x7F;
+        s = s + len - 0x7F;
     }
     fn_800EF0E8(dst, (u32 *)s);
     lbl_801FF4C4 += 1;
@@ -27775,11 +27774,12 @@ void fn_800C9110(char *arg0) {
     }
 }
 
-void fn_800C91A4(void *arg) {
-    C91List *l = ((C91Arg *)arg)->list;
+void fn_800C91A4(C91List *l) {
     C91Node *n;
     C91Item *it;
     s32 i;
+    s32 pad[2];
+    l = ((C91Arg *)l)->list;
     if (l->count != 0) {
         if (((C91Glob *)lbl_801A8C74)->unk24 & 0x400) {
             if (((C91Glob *)lbl_801A8C74)->unk20 & 8) {
