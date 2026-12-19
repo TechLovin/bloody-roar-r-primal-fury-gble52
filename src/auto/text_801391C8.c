@@ -4381,6 +4381,11 @@ void *fn_80144324(void *arg0) {
     return p + 0x54;
 }
 
+void *fn_801444D8(void *arg0) {
+    fn_80144324(arg0);
+    return fn_801442C0(arg0);
+}
+
 f32 fn_801446C4(u32 *arg0) {
     extern void fn_80156744();
     extern void fn_80103B58();
@@ -7280,6 +7285,14 @@ static inline s32 find5C(s32 st) {
     return -1;
 }
 
+static inline s32 find5CP(u8 *p, s32 st) {
+    Ent5C *e = (Ent5C *)(p + 0x1400);
+    if (*(s32 *)(p + 0x145C) == st) return 0;
+    if (e[1].state == st) return 1;
+    if (e[2].state == st) return 2;
+    return -1;
+}
+
 s32 fn_8014F9A8(s32 arg0) {
     s32 old;
     s32 en;
@@ -8477,6 +8490,7 @@ s32 fn_801547BC(void *arg0, s32 id, void *arg2) {
     V154BD4 v;
     N7BC *p;
     s32 n = 0;
+    f32 s;
     v = lbl_8017B390[0];
     if (list == NULL) {
         return 0;
@@ -8499,7 +8513,7 @@ s32 fn_801547BC(void *arg0, s32 id, void *arg2) {
         }
     }
     if (n != 0) {
-        f32 s = lbl_80201D38 / (f32)n;
+        s = lbl_80201D38 / (f32)n;
         out->x = s * v.x;
         out->y = s * v.y;
         out->z = s * v.z;
