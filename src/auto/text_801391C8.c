@@ -6750,16 +6750,19 @@ extern void fn_80155E84(struct N155 **, unsigned, int);
 extern void fn_80102F84();
 s32 fn_8014B558(Dst8014B558 *dst, Src8014B558 *src, s32 arg2) {
     N8014B558 *n;
+    s32 t;
     if (!(src->flags & 0x1000)) {
         dst->p10 = make8014B558(src->p8, dst);
     }
     dst->p8 = make8014B558(src->pC, (void *)arg2);
     dst->pC = arg2;
     dst->flags |= src->flags;
-    if (((dst->flags & 0x4000) ? 1 : 0) != 0) {
+    t = (dst->flags & 0x4000) ? 1 : 0;
+    if (t != 0) {
         dst->p18 = src->p10;
     } else {
-        if (((dst->flags & 0x20) ? 1 : 0) != 0) {
+        t = (dst->flags & 0x20) ? 1 : 0;
+        if (t != 0) {
             dst->p18 = src->p10;
             for (n = src->p10; n != NULL; n = n->next) {
                 n->flags |= 0x80000000;
@@ -13910,6 +13913,24 @@ void fn_80163FC4(u8 arg0, f32 farg0, f32 farg1) {
     fn_8013CD54(0);
 }
 
+extern f32 lbl_80201E78;
+extern f64 lbl_80201E80;
+extern f64 lbl_80201E88;
+extern f32 lbl_80201E90;
+extern f32 lbl_80201E94;
+static inline f32 sqrt_inl2(f32 d) {
+    volatile f32 y;
+    if (d > lbl_80201E78) {
+        f64 r = __frsqrte(d);
+        r = lbl_80201E80 * r * (lbl_80201E88 - ((f64) d * (r * r)));
+        r = lbl_80201E80 * r * (lbl_80201E88 - ((f64) d * (r * r)));
+        r = lbl_80201E80 * r * (lbl_80201E88 - ((f64) d * (r * r)));
+        y = (f32) ((f64) d * r);
+        return y;
+    }
+    return d;
+}
+
 void fn_801643D8(Key801643D8 *p, f32 x0, f32 y0, f32 x1, f32 y1) {
     f32 x = x0, y = y0;
     if (p != NULL) {
@@ -13934,6 +13955,75 @@ void fn_801643D8(Key801643D8 *p, f32 x0, f32 y0, f32 x1, f32 y1) {
             *(volatile u8 *)0xCC008000 = c.b;
             *(volatile u8 *)0xCC008000 = c.a;
         }
+    }
+}
+
+extern f32 lbl_80201E78;
+extern f64 lbl_80201E80;
+extern f64 lbl_80201E88;
+extern f32 lbl_80201E90;
+extern f32 lbl_80201E94;
+void fn_801644E8(u8 *arg0, f32 x0, f32 y0, f32 x1, f32 y1, f32 n) {
+    extern void fn_80119668(int, int, int);
+    f32 dx = x1 - x0;
+    f32 dy = y1 - y0;
+    f32 len = dx * dx + dy * dy;
+    f32 nx, ny;
+    f32 ax, ay, bx, by;
+    s32 i;
+    f32 step_x, step_y;
+    if (len > lbl_80201E78) {
+        volatile f32 y;
+        f64 r = __frsqrte(len);
+        r = lbl_80201E80 * r * (lbl_80201E88 - ((f64) len * (r * r)));
+        r = lbl_80201E80 * r * (lbl_80201E88 - ((f64) len * (r * r)));
+        r = lbl_80201E80 * r * (lbl_80201E88 - ((f64) len * (r * r)));
+        y = (f32) ((f64) len * r);
+        len = y;
+    }
+    ny = -dx / len;
+    nx = -dy / len;
+    fn_80119668(0xA8, 0, 2);
+    *(volatile f32 *)0xCC008000 = x0;
+    step_x = dx / n;
+    *(volatile f32 *)0xCC008000 = y0;
+    i = 0;
+    step_y = dy / n;
+    ax = lbl_80201E90 * nx;
+    bx = lbl_80201E94 * ny;
+    ay = lbl_80201E90 * ny;
+    by = lbl_80201E94 * nx;
+    *(volatile u8 *)0xCC008000 = arg0[0];
+    *(volatile u8 *)0xCC008000 = arg0[1];
+    *(volatile u8 *)0xCC008000 = arg0[2];
+    *(volatile u8 *)0xCC008000 = arg0[3];
+    *(volatile f32 *)0xCC008000 = x1;
+    *(volatile f32 *)0xCC008000 = y1;
+    *(volatile u8 *)0xCC008000 = arg0[0];
+    *(volatile u8 *)0xCC008000 = arg0[1];
+    *(volatile u8 *)0xCC008000 = arg0[2];
+    *(volatile u8 *)0xCC008000 = arg0[3];
+    for (; (f32)i <= n; i++) {
+        fn_80119668(0xA8, 0, 2);
+        *(volatile f32 *)0xCC008000 = x0;
+        *(volatile f32 *)0xCC008000 = y0;
+        *(volatile u8 *)0xCC008000 = arg0[0];
+        *(volatile u8 *)0xCC008000 = arg0[1];
+        *(volatile u8 *)0xCC008000 = arg0[2];
+        *(volatile u8 *)0xCC008000 = arg0[3];
+        if (i % 5 == 0) {
+            *(volatile f32 *)0xCC008000 = x0 + ay;
+            *(volatile f32 *)0xCC008000 = y0 + ax;
+        } else {
+            *(volatile f32 *)0xCC008000 = x0 + by;
+            *(volatile f32 *)0xCC008000 = y0 + bx;
+        }
+        x0 += step_x;
+        y0 += step_y;
+        *(volatile u8 *)0xCC008000 = arg0[0];
+        *(volatile u8 *)0xCC008000 = arg0[1];
+        *(volatile u8 *)0xCC008000 = arg0[2];
+        *(volatile u8 *)0xCC008000 = arg0[3];
     }
 }
 
