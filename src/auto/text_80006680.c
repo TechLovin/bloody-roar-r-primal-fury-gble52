@@ -8457,14 +8457,10 @@ void fn_800315DC(u8 *arg0, u8 *arg1) {
     extern f32 lbl_80200554;
     extern f32 lbl_80200558;
     s32 idx;
-    s32 s;
-    s32 b = *(s16 *)(arg0 + 0x144);
-    s32 a = *(s32 *)(arg0 + 0x280);
     f32 c;
-    s = a >> 31;
     *(f32 *)(arg1 + 0x1D8) = lbl_80200530;
-    idx = (((u16)((s ^ a) - s) * 6 / 8 + 0x2000) * (0x41 - b)) / 64;
     *(f32 *)(arg1 + 0x1D4) = lbl_80200534;
+    idx = (((u16)abs(*(s32 *)(arg0 + 0x280)) * 6 / 8 + 0x2000) * (0x41 - *(s16 *)(arg0 + 0x144))) / 64;
     idx = (idx + 2) >> 2;
     *(f32 *)(arg1 + 0x1C0) = lbl_80200538;
     *(f32 *)(arg1 + 0x1BC) = lbl_80200540 * -lbl_801FF46C[(idx + 0x1000) & 0x3FFF];
@@ -9092,20 +9088,18 @@ static inline void sub_394(V3_394 *o, V3_394 *a, V3_394 *b) {
 }
 
 void fn_800394EC(char *arg0) {
-    f32 v[3];
-    f32 d[3];
+    V3_394 v;
+    V3_394 d;
     char *p;
-    v[0] = *(f32 *)((char *)fn_80047480(0) + 0xC);
-    v[1] = fn_80047458(0);
-    v[2] = *(f32 *)((char *)fn_80047480(0) + 0x2C);
+    v.x = *(f32 *)((char *)fn_80047480(0) + 0xC);
+    v.y = fn_80047458(0);
+    v.z = *(f32 *)((char *)fn_80047480(0) + 0x2C);
     fn_80012874(*(void **)(arg0 + 0x108), (f32 *)(arg0 + 0x17C));
     *(s32 *)(arg0 + 0x190) = fn_800127A4(*(void **)(arg0 + 0x108));
     *(s32 *)(arg0 + 0x18C) = fn_80039624(arg0, *(s32 *)(arg0 + 0x190));
-    d[0] = *(f32 *)(arg0 + 0x17C) - v[0];
-    d[1] = *(f32 *)(arg0 + 0x180) - v[1];
-    d[2] = *(f32 *)(arg0 + 0x184) - v[2];
-    *(s32 *)(arg0 + 0x194) = (s16)(fn_80006854(d[0], -d[2]) - *(s32 *)(arg0 + 0x190));
-    *(f32 *)(arg0 + 0x198) = fn_80103BF4(d);
+    sub_394(&d, (V3_394 *)(arg0 + 0x17C), &v);
+    *(s32 *)(arg0 + 0x194) = (s16)(fn_80006854(d.x, -d.z) - *(s32 *)(arg0 + 0x190));
+    *(f32 *)(arg0 + 0x198) = fn_80103BF4(&d);
     p = *(char **)(*(char **)(arg0 + 0x108) + 0x38);
     *(u32 *)(arg0 + 0x124) &= 0xFFFBFFFF;
     {
@@ -13651,6 +13645,7 @@ void fn_80098D20(u8 *arg0, Out98 *arg1) {
     extern f32 lbl_80200FA8;
     u32 var_r29 = 0;
     u32 n, i, cnt;
+    s32 off;
     Node98 *p;
     arg1->b = 0;
     arg1->a = 0;
@@ -13670,12 +13665,18 @@ void fn_80098D20(u8 *arg0, Out98 *arg1) {
         arg1->arr = fn_800F7478(lbl_801FEF20, arg1->count * 4);
         DCInvalidateRange(arg1->arr, arg1->count * 4);
         cnt = 0;
+        off = cnt * 4;
         for (i = 0; i < n; i++) {
+            s32 k;
             fn_800B116C();
             fn_800B11CC(var_r29, i, 0);
             p = fn_8014C0CC();
+            k = off;
             while (p != 0 && cnt < arg1->count) {
-                arg1->arr[cnt++] = p;
+                cnt++;
+                *(Node98 **)((u8 *)arg1->arr + k) = p;
+                k += 4;
+                off += 4;
                 p = p ? p->next : 0;
             }
         }
@@ -19672,7 +19673,7 @@ void *fn_800D9540(void *unused, u8 *arg0, u8 *arg1) {
     return arg1 + 0x38;
 }
 
-extern void *fn_800E2AB0(s32, s32);
+extern void *fn_800E2AB0();
 void *fn_800D964C(void *arg0, s32 arg1, void *arg2) {
     s32 *p = (s32 *)(*(s32 *)((u8 *)*(void **)((u8 *)arg0 + 0x10) + 0x5c) + *(s32 *)arg2);
     u8 *o;
