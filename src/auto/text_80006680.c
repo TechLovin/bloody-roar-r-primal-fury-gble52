@@ -15682,6 +15682,16 @@ int fn_8005CC60(int a, short b) {
     return 0;
 }
 
+typedef struct RunBuf {
+    u32 flags;
+    u32 *data;
+    s32 size;
+    u16 count;
+    u16 value;
+    s32 pos;
+    s32 total;
+} RunBuf;
+
 extern s16 lbl_801AC6B0[];
 int fn_8008E740(int v);
 int fn_8008E7AC(int v);
