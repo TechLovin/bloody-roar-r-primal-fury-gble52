@@ -3,7 +3,7 @@
 #include "common.h"
 #pragma pack(push, 1)
 typedef struct Fn80123050Obj {
-    u8 pad0[0x2C]; s32 unk2C; s32 unk30; u32 unk34;
+    u8 pad0[0x2C]; u32 unk2C; u32 unk30; u32 unk34;
     u8 pad38[0xA8 - 0x38]; u8 unkA8;
     u8 padA9[0x10C - 0xA9]; u8 unk10C; u8 pad10D; u16 unk10E; u32 unk110; u64 flags;
     u8 pad11C[0x11D - 0x11C]; u8 unk11D; u8 unk11E; u8 pad11F; u8 unk120;
