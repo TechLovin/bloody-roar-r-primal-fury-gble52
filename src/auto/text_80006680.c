@@ -16480,8 +16480,8 @@ extern void fn_8006CB4C();
 extern void fn_8006CB50();
 u32 *fn_8006D608(s32 *ctx, u8 *p2, u32 *p) {
     char buf[0x100];
-    s32 i;
     s32 off;
+    s32 i;
     u32 w;
 
     switch ((*p >> 16) & 0xFF) {
@@ -17311,6 +17311,22 @@ void fn_8008BA28(s32 arg0, s32 arg1, f32 farg0, f32 farg1) {
         fn_80103B7C(&sp60, &sp60, b);
         fn_80103B58(arg1 + 0x14, &sp60, arg1 + 8);
     }
+}
+
+extern f32 lbl_80200DB4;
+extern f64 lbl_80200E10;
+extern f64 lbl_80200E18;
+static inline f32 fsqrt_8008BD1C(f32 d) {
+    if (d > lbl_80200DB4) {
+        volatile f32 s;
+        f64 r = __frsqrte(d);
+        r = lbl_80200E10 * r * -(((f64) d * (r * r)) - lbl_80200E18);
+        r = lbl_80200E10 * r * -(((f64) d * (r * r)) - lbl_80200E18);
+        r = lbl_80200E10 * r * -(((f64) d * (r * r)) - lbl_80200E18);
+        s = (f32) ((f64) d * r);
+        d = s;
+    }
+    return d;
 }
 
 void fn_8008BB8C(s32 arg0, u8 *arg1, f32 farg0, f32 farg1) {
@@ -21726,8 +21742,8 @@ void fn_800AE160(u8 *arg0, void *arg1, u8 arg2) {
     void fn_80102FE4(void *, void *, void *);
     void fn_8011DC60(void *, s32);
     void fn_80119668(s32, s32, s32);
-    f32 m[12];
     f32 n[12];
+    f32 m[12];
     f32 step, f;
     u32 i;
     if (arg2 != 1 && arg2 != 2 && arg2 != 6) {
@@ -21737,7 +21753,7 @@ void fn_800AE160(u8 *arg0, void *arg1, u8 arg2) {
     fn_800B0AD8(m, *(f32 *)(arg0 + 8), *(f32 *)(arg0 + 0xC), *(f32 *)(arg0 + 0x10));
     fn_80102FE4(arg1, m, m);
     fn_80102F84(n);
-    n[3] = m[3];
+    n[4 + 2 - 3 + 0] = m[3];
     n[7] = m[7];
     n[11] = m[11];
     fn_8011DC60(n, 0);
