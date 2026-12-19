@@ -23388,8 +23388,3 @@ extern f32 lbl_80201CC4;
 extern f32 lbl_80201CC8;
 extern f32 lbl_80201CCC;
 extern f32 lbl_80201CD0;
-#define G(o, i, a, b) v[i] = p[o]; a |= 1 << p[o]; b |= 0x80000000 >> p[o];
-#define ROW(o0, o1, o2, o3, r, a, b) G(o0, r, a, b) G(o1, r + 1, a, b) G(o2, r + 2, a, b) G(o3, r + 3, a, b)
-#define BLOCK(a, b, s0, s1, s2, s3) \
-    ROW(s0, s1, s2, s3, 0, a, b) p += step; ROW(s0, s1, s2, s3, 4, a, b) p += step; \
-    ROW(s0, s1, s2, s3, 8, a, b) p += step; ROW(s0, s1, s2, s3, 12, a, b)
