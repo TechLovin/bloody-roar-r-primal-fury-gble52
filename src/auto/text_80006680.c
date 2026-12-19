@@ -17947,6 +17947,39 @@ void fn_800C5C08(EObj *o) {
     }
 }
 
+void fn_800C5DA4(EOwner *, s32);
+void fn_800C5C74(EOwner *p) {
+    s32 off, i;
+    EObj *o;
+    ESlot *s;
+    fn_800C5DA4(p, 0);
+    if (lbl_801AA1F8[0] == 0 || !(p->flags & 0x08000000)) {
+        if (p->flags & 0x20) {
+            fn_80149E88(p->f30, fn_800C5C08, 0);
+        } else if (p->flags & 0x10) {
+            i = 0;
+            off = 0;
+            for (; i < p->count; i++) {
+                o = *(EObj **)((char *)p->slots + off + 0xA8);
+                if (o != NULL) {
+                    if (o != NULL) {
+                        if (eobj_check(o)) {
+                            fn_8014D598(o);
+                        }
+                    }
+                }
+                off += 0xB4;
+            }
+        }
+    }
+    if (p->slots != NULL) {
+        s = p->slots;
+        if (*(void **)((char *)s + 0xA8) != NULL) {
+            fn_80102FB0(*(char **)((char *)s + 0xA8) + 0x44, (char *)p + 0x6C);
+        }
+    }
+}
+
 extern void fn_800C8E70(void);
 extern void fn_800C6144(void);
 extern void fn_800C6B20(void);
