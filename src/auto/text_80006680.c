@@ -1,6 +1,6 @@
 /* Functions from 0x80006680 to 0x800EBFE8, found by decomp-toolkit. */
 #include "common.h"
-typedef struct Sub5A0A0 { char p0[8]; unsigned unk8; char p1[0x1c]; int unk24; int unk28; char p2[0x20]; int unk4C; int unk50; int unk54; int unk58; int unk5C; int unk60; char p3[0x78]; int unkDC; char p4[8]; unsigned char unkE8, unkE9, unkEA; } Sub5A0A0;
+typedef struct Sub5A0A0 { char p0[8]; unsigned unk8; char p1[0x18]; int unk24; int unk28; char p2[0x20]; int unk4C; int unk50; int unk54; int unk58; int unk5C; int unk60; char p3[0x78]; int unkDC; char p4[8]; unsigned char unkE8, unkE9, unkEA; } Sub5A0A0;
 typedef struct A5A0A0 { int unk24; } A5A0A0;
 struct G801A8D78 { char pad[0x60]; int unk60; };
 extern s32 lbl_80180CA8[];
@@ -13742,14 +13742,11 @@ s32 fn_80050834(void) {
 
 extern s16 lbl_8018025C[];
 void fn_800508A0(s32 *arg0) {
-    s32 n;
-    s32 *p;
-    s32 j;
     s32 i;
-    i = 0;
-    p = arg0;
-    n = *(s32 *)((u8 *)&lbl_801AAFF8 + 0x54);
-    for (; i < n; i++, p++) {
+    s32 j;
+    s32 *p = arg0;
+    s32 n = *(s32 *)((u8 *)&lbl_801AAFF8 + 0x54);
+    for (i = 0; i < n; i++, p++) {
         s32 f = p[0x38 / 4];
         if (f != 0 && p[0x48 / 4] < 0) {
             if (f & 2) {
@@ -13760,7 +13757,7 @@ void fn_800508A0(s32 *arg0) {
                     if (q[0x38 / 4] != 0 && q[0x48 / 4] > 0
                         && (((s32 *)arg0[0x18 / 4])[q[0x58 / 4]] & 0xFF) == (((s32 *)arg0[0x18 / 4])[pi[0x58 / 4]] & 0xFF)
                         && q[0x68 / 4] == pi[0x68 / 4]) {
-                        s32 *r = &arg0[i + 0x68 / 4];
+                        s32 *r = &(arg0 + i)[0x68 / 4];
                         if (*r == 0) {
                             *r = *r + 1;
                         } else {
@@ -13770,9 +13767,10 @@ void fn_800508A0(s32 *arg0) {
                         break;
                     }
                 }
-                arg0[i + 0x48 / 4] = 1;
+                pi = arg0 + i;
+                pi[0x48 / 4] = 1;
                 if (!(arg0[0] & 8)) {
-                    fn_8008F5E8(0x300, lbl_8018025C[((s32 *)arg0[0x18 / 4])[arg0[i + 0x58 / 4]] & 0xFF], 0x7F00, 0xF);
+                    fn_8008F5E8(0x300, lbl_8018025C[((s32 *)arg0[0x18 / 4])[pi[0x58 / 4]] & 0xFF], 0x7F00, 0xF);
                 }
                 return;
             } else if (f & 4) {
@@ -14171,6 +14169,56 @@ s32 fn_80059F38(void *unused, u8 *arg0) {
     return 0;
 }
 
+int fn_8005A0A0(A5A0A0* arg0, void* arg1v, int arg2) {
+    char* arg1 = arg1v;
+    int sp14[2];
+    int sp1C[2];
+    Sub5A0A0* a;
+    Sub5A0A0* b;
+    sp1C[0] = lbl_80200B10;
+    sp14[0] = lbl_80200B18;
+    sp1C[1] = lbl_80200B14;
+    sp14[1] = lbl_80200B1C;
+    if (*(unsigned*)(arg1 + 0x148) & 0x2000) {
+        sp1C[0] = 2;
+        sp1C[1] = 1;
+        *(unsigned*)(arg1 + 0x148) &= ~0x2000;
+    } else {
+        *(unsigned*)(arg1 + 0x148) |= 0x2000;
+    }
+    if (arg2 == 1) {
+        sp14[0] = -0x140;
+        sp14[1] = 0x140;
+    }
+    a = *(Sub5A0A0**)(arg1 + 0x140);
+    a->unk5C = 0;
+    a->unk60 = -1;
+    a->unkDC = lbl_80180CA8[arg0->unk24];
+    a->unk28 = 0x14;
+    a->unk8 |= 4;
+    a = *(Sub5A0A0**)(arg1 + 0xf0 + sp1C[0] * 4);
+    a->unk4C = 0x1400000;
+    a->unk54 = 0xA00000;
+    a->unk50 = (sp14[0] + 0x140) << 16;
+    a->unk58 = 0xA00000;
+    a->unk24 = 0x14;
+    a->unk8 |= 0x2000000;
+    b = *(Sub5A0A0**)(arg1 + 0xf0 + sp1C[1] * 4);
+    b->unkE8 = 4;
+    b->unkE9 = lbl_80178CB4[arg0->unk24];
+    b->unkEA = lbl_80178CB4[arg0->unk24];
+    b->unk4C = (sp14[1] + 0x140) << 16;
+    b->unk54 = 0xA00000;
+    b->unk50 = 0x1400000;
+    b->unk58 = 0xA00000;
+    b->unk24 = 0x14;
+    b->unk8 |= 0x2000000;
+    *(int*)(arg1 + 0x164) = 0x14;
+    ((struct G801A8D78*)lbl_801A8D78)->unk60 = 6;
+    fn_800083E8(0x40000);
+    return 0;
+}
+
 s32 fn_8005A654(void) {
     s32 h;
     s32 pad[2];
@@ -14413,6 +14461,7 @@ s32 fn_8005BEE8(s32 arg0) {
     u8 *g;
     s32 *res;
     s32 *cnt;
+    s32 *p;
 
     fn_8000B108(0);
     fn_800C9A68();
@@ -14425,7 +14474,8 @@ s32 fn_8005BEE8(s32 arg0) {
         fn_8005C244(0);
         break;
     case 1:
-        *fn_80007F88(5, fn_8005B9A8, 0x10) = 0;
+        p = fn_80007F88(5, fn_8005B9A8, 0x10);
+        *p = 0;
         fn_8006BDA8(0);
         break;
     }
