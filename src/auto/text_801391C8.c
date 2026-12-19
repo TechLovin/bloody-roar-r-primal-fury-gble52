@@ -9986,6 +9986,15 @@ void fn_8014BE9C(Nd *o) {
     }
 }
 
+static inline void BENode_propagateFlags(BENode *p, u32 mask) {
+    for (; p != NULL; p = p->parent) {
+        if ((mask & ~p->flags) == 0) {
+            break;
+        }
+        p->flags |= mask;
+    }
+}
+
 void fn_8014BEF4(BENode *arg0, BENode *arg1) {
     extern char lbl_801A6608[];
     extern void OSReport(const char *, ...);
@@ -16139,14 +16148,14 @@ extern u8 lbl_801FB618[];
 void fn_800EF0E8(void *);
 char *strchr(const char *, int);
 void fn_80158FB0(PoolA *arg0, NodeFB0 *head, CreateFB0 create, void *ctx) {
-    extern void fn_800EF0E8(void *, u32);
-    NodeFB0 *n;
-    char *c;
-    u32 name;
-    NodeFB0 *prev;
-    NodeFB0 *cur;
-    char *buf = (char *)lbl_801FB618;
+    extern void fn_800EF0E8(void *, char *);
     u32 i;
+    char *buf = (char *)lbl_801FB618;
+    NodeFB0 *cur;
+    NodeFB0 *prev;
+    char *name;
+    char *c;
+    NodeFB0 *n;
 
     if (head == NULL) {
         head = (NodeFB0 *)arg0;
@@ -16159,7 +16168,7 @@ void fn_80158FB0(PoolA *arg0, NodeFB0 *head, CreateFB0 create, void *ctx) {
         if (((s32)i < 0) || (arg0->f10 <= i)) {
             name = 0;
         } else {
-            name = arg0->f30 + arg0->f2C[i].off;
+            name = (char *)(arg0->f30 + arg0->f2C[i].off);
         }
         if (name != 0) {
             fn_800EF0E8(buf, name);
