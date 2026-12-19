@@ -137,6 +137,18 @@ typedef struct WThread {
     struct WThread *next;
     struct WThread *prev;
 } WThread;
+typedef struct RT_800FD3B8 {
+    char pad0[0x2c8];
+    u16 state;
+    char pad1[2];
+    s32 count;
+    s32 priority;
+    WThreadQ *queue;
+    struct RT_800FD3B8 *next;
+    struct RT_800FD3B8 *prev;
+} RT_800FD3B8;
+typedef struct RQ_800FD3B8 { RT_800FD3B8 *head; RT_800FD3B8 *tail; } RQ_800FD3B8;
+extern RQ_800FD3B8 RunQueue_801CFE58[];
 extern s32 Reschedule_801FF9D8;
 extern s32 RunQueueHint_801FF9D4;
 extern void (*_ctors[])(void);
@@ -6442,7 +6454,7 @@ s32 fn_8010CF58(s32 arg0, s32 arg1, void *arg2) {
     p->len = 3;
     p->unkA4 = -1;
     p->unkA8 = 3;
-    r = fn_8010CB54(arg0, 0, 3);
+    r = fn_8010CB54(arg0, 0);
     if (r == -1) {
         r = 0;
     } else if (r >= 0) {
