@@ -1,5 +1,7 @@
 /* Functions from 0x80006680 to 0x800EBFE8, found by decomp-toolkit. */
 #include "common.h"
+typedef struct { s32 w[5]; } W97BB4a;
+typedef struct { s32 w[7]; } W97BB4b;
 typedef struct UnkE {
     char pad0[0x8];
     int u8;
@@ -4093,7 +4095,8 @@ void fn_8000C1BC(s32 arg0, s32 arg1) {
     g->unk2 = 0;
     g->unk4 = arg0 - 1;
     g->unk8 = (s32 *)fn_80007870(lbl_801A8760, arg0 * 0xC);
-    for (i = 0, tbl = &g->unk8; i < arg0; i++) {
+    tbl = &g->unk8;
+    for (i = 0; i < arg0; i++) {
         (*tbl)[i * 3] = 0;
         (*tbl)[i * 3 + 1] = 0;
         (*tbl)[i * 3 + 2] = 0;
@@ -17693,6 +17696,83 @@ s32 fn_80048168(Fn48764Ctx *arg0, s32 arg1) {
         fn_8014C1B8(arg0->ents[arg1].obj, 0x10);
     } else {
         fn_8014C3B8(arg0->ents[arg1].obj, 0x10);
+    }
+    return var_r30;
+}
+
+s32 fn_80048284(Fn48764Ctx *arg0, s32 arg1, s32 arg2) {
+    extern void fn_801615F4(void *, s32, void *);
+    extern char lbl_801FE128, lbl_801FE130;
+    extern char *lbl_801FF54C;
+    extern s32 lbl_801FF548;
+    extern f32 lbl_80200858;
+    extern f32 lbl_80200894;
+    extern s32 fn_80006BA0(void *);
+    extern f32 fn_80103BF4(void *);
+    f32 buf[16];
+    f32 c[3];
+    f32 pad[12];
+    s32 flags;
+    s32 ok;
+    char *o;
+    s32 var_r30;
+    f32 *src;
+    f32 len;
+    s16 d;
+    s32 m;
+
+    var_r30 = 0;
+    if (arg1 < 0) {
+        return 0;
+    }
+    if ((o = arg0->ents[arg1].obj) != NULL) {
+        if (o == NULL) {
+            fn_801615F4(&lbl_801FE128, 0x232, &lbl_801FE130);
+        }
+        flags = *(s32 *)(o + 0x14);
+        ok = 0;
+        if (!(flags & 0x800000) && (flags & 0x40)) {
+            ok = 1;
+        }
+        if (ok != 0) {
+            fn_8014D598(o);
+        }
+    }
+    fn_80102FE4(lbl_801FF54C + 0x54, arg0->ents[arg1].obj + 0x44, &buf[3]);
+    if (buf[14] >= lbl_80200858) {
+        var_r30 = 1;
+    }
+    if (var_r30 == 0) {
+        src = (f32 *)(arg0->ents[arg1].obj + 0x44);
+        buf[0] = src[3];
+        buf[1] = src[7];
+        buf[2] = src[11];
+        if (lbl_80200858 == buf[0] && lbl_80200858 == buf[1] && lbl_80200858 == buf[2]) {
+            return var_r30;
+        }
+        c[0] = *(f32 *)((char *)fn_80047480() + 0xC);
+        c[1] = lbl_80200858;
+        c[2] = *(f32 *)((char *)fn_80047480() + 0x2C);
+        buf[0] -= c[0];
+        buf[1] -= c[1];
+        buf[2] -= c[2];
+        len = fn_80103BF4(buf);
+        if (lbl_80200858 != len) {
+            len = lbl_80200894 / len;
+            buf[0] *= len;
+            buf[1] *= len;
+            buf[2] *= len;
+        }
+        d = (s16)(-fn_80006BA0(buf) + 0x4000) - lbl_801FF548;
+        m = d >> 31;
+        if ((m ^ d) - m < arg2) {
+            var_r30 = 1;
+        }
+    }
+    if (var_r30 != 0) {
+        *(u32 *)arg0 |= 2;
+    } else {
+        *(u32 *)arg0 &= ~2;
     }
     return var_r30;
 }
