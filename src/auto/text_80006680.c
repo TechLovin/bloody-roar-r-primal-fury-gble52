@@ -7123,17 +7123,14 @@ void *fn_8000F478(s32 arg0, s32 arg1) {
     }
     if (!(flags & 0x2000)) {
         n = lbl_801AA428.unk14;
-        for (;;) {
-            found = (PEnt *)n->item;
-            if ((u32)found == 1) {
-                found = NULL;
-                break;
-            }
+        while ((u32)(found = (PEnt *)n->item) != 1) {
             if (fn_8000F288(found->name, (s32)u.c) == 0) {
-                break;
+                goto done;
             }
             n = n->next;
         }
+        found = NULL;
+done:
         ent = found;
         if (found != NULL) {
             return found;
@@ -28070,13 +28067,13 @@ void fn_80045ED8(void *out, char *a, s32 ia, s32 ib, s32 flag) {
     extern f32 lbl_80200840;
     extern void fn_80102F84(void *);
     extern f32 fn_80047458(s32);
-    typedef struct { u8 pad[0xa8]; char *p; } E45;
+    typedef struct { u8 pad[0xa8]; char *p; u8 pad2[8]; } E45;
     f32 *o = out;
     char *b;
     f32 *ma;
     f32 *mb;
-    s32 ra = -1;
     s32 rb = -1;
+    s32 ra = -1;
     s32 scale = 0;
     Vec_E1D48 s;
     Vec_E1D48 t;
@@ -28121,7 +28118,7 @@ void fn_80045ED8(void *out, char *a, s32 ia, s32 ib, s32 flag) {
         s.y = mb[7] - ma[7];
         s.z = mb[11] - ma[11];
         fn_80045ED8_norm(&s);
-        u.x = lbl_8020070C; u.y = lbl_80200708; u.z = lbl_8020070C;
+        u.x = 0.0f; u.y = 1.0f; u.z = 0.0f;
         fn_80045ED8_cross(&s, &u, &t);
         fn_80045ED8_norm(&t);
         fn_80045ED8_cross(&u, &t, &s);
@@ -28171,7 +28168,7 @@ void fn_80045ED8(void *out, char *a, s32 ia, s32 ib, s32 flag) {
         }
     }
     if (flag != 0) {
-        u.x = lbl_8020070C; u.y = lbl_80200708; u.z = lbl_8020070C;
+        u.x = 0.0f; u.y = 1.0f; u.z = 0.0f;
         if (__fabs(o[4]) > lbl_80200840) {
             t.x = o[2]; t.y = o[6]; t.z = o[10];
             fn_80045ED8_cross(&u, &t, &s);
@@ -39451,8 +39448,9 @@ u32 *fn_80076B40(u8 *a0, void *a1, u32 *p) {
     extern void fn_800B6DFC(void *, s32, s32, s32);
     extern void fn_800B6EA8(void *, s32, s32, s32);
     extern void fn_800B6F9C(void *, s32, s32);
-    s32 *a;
+    f32 *bf;
     s32 *b;
+    s32 *a;
     u32 w = *p;
     u32 f;
     u32 *q;
@@ -39460,6 +39458,7 @@ u32 *fn_80076B40(u8 *a0, void *a1, u32 *p) {
     u8 *t;
     s32 i;
     f32 *fp;
+    u32 pad[23];
     switch ((u8)(w >> 16)) {
     case 0:
         p = fn_8006CC18(a0, a1, &a, p);
@@ -39538,14 +39537,14 @@ u32 *fn_80076B40(u8 *a0, void *a1, u32 *p) {
         *(f32 *)(e + 0x3c) = 1.0f;
         break;
     case 12:
-        q = fn_8006CDC0(a0, a1, &a, (s32 **)&fp, p);
+        q = fn_8006CDC0(a0, a1, &a, (s32 **)&bf, p);
         p = q + 1;
-        *(f32 *)(*(u8 **)((u8 *)*a + 0x100) + q[0] * 0x80 + 0x38) = *fp;
+        *(f32 *)(*(u8 **)((u8 *)*a + 0x100) + q[0] * 0x80 + 0x38) = *bf;
         break;
     case 13:
-        q = fn_8006CDC0(a0, a1, &a, (s32 **)&fp, p);
+        q = fn_8006CDC0(a0, a1, &a, (s32 **)&bf, p);
         p = q + 1;
-        *(f32 *)(*(u8 **)((u8 *)*a + 0x100) + q[0] * 0x80 + 0x3c) = *fp;
+        *(f32 *)(*(u8 **)((u8 *)*a + 0x100) + q[0] * 0x80 + 0x3c) = *bf;
         break;
     case 14:
         q = fn_8006CC18(a0, a1, &a, p);
