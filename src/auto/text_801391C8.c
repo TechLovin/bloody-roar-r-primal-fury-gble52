@@ -10125,17 +10125,7 @@ static inline f32 rsqrt80150C68(f32 d) {
     return d;
 }
 void fn_80150C68(u8 *arg0, u8 *arg1, u8 arg2, s8 arg3, s8 arg4) {
-    volatile f32 y;
-    f32 len = (f32)(s8)*arg0 * (f32)(s8)*arg0 + (f32)(s8)*arg1 * (f32)(s8)*arg1;
-    f64 r;
-    if (len > lbl_80201C58) {
-        r = __frsqrte(len);
-        r = lbl_80201C60 * r * (lbl_80201C68 - ((f64) len * (r * r)));
-        r = lbl_80201C60 * r * (lbl_80201C68 - ((f64) len * (r * r)));
-        r = lbl_80201C60 * r * (lbl_80201C68 - ((f64) len * (r * r)));
-        y = (f32) ((f64) len * r);
-        len = y;
-    }
+    f32 len = rsqrt80150C68((f32)(s8)*arg0 * (f32)(s8)*arg0 + (f32)(s8)*arg1 * (f32)(s8)*arg1);
     if (len < (f32)arg3) {
         *arg1 = 0;
         *arg0 = 0;
@@ -10144,15 +10134,7 @@ void fn_80150C68(u8 *arg0, u8 *arg1, u8 arg2, s8 arg3, s8 arg4) {
     if (len > (f32)arg4) {
         *arg0 = (u8)(s32)((f32)(s8)*arg0 * (f32)arg4 / len);
         *arg1 = (u8)(s32)((f32)(s8)*arg1 * (f32)arg4 / len);
-        len = (f32)(s8)*arg0 * (f32)(s8)*arg0 + (f32)(s8)*arg1 * (f32)(s8)*arg1;
-        if (len > lbl_80201C58) {
-            r = __frsqrte(len);
-            r = lbl_80201C60 * r * (lbl_80201C68 - ((f64) len * (r * r)));
-            r = lbl_80201C60 * r * (lbl_80201C68 - ((f64) len * (r * r)));
-            r = lbl_80201C60 * r * (lbl_80201C68 - ((f64) len * (r * r)));
-            y = (f32) ((f64) len * r);
-            len = y;
-        }
+        len = rsqrt80150C68((f32)(s8)*arg0 * (f32)(s8)*arg0 + (f32)(s8)*arg1 * (f32)(s8)*arg1);
     }
     if (arg2 == 1 && len > lbl_80201C70) {
         *arg0 = (u8)(s32)((f32)(s8)*arg0 - (f32)(s8)*arg0 * (f32)arg3 / len);
@@ -13308,9 +13290,10 @@ extern void fn_80104FBC(void *);
 extern u32 fn_80105448(void *, void *, u32, u32, u32);
 void fn_80158EF0(void *);
 void *fn_80158BB4(const char *name) {
-    u32 fi[16];
+    u32 fi[15];
+    u32 i;
+    u32 off, a, len;
     BlobHdr *h;
-    u32 off, len, i, a;
     OSReport(lbl_801A73B0 + 0x44, name);
     if (!fn_80104EF4(name, fi)) {
         OSReport(lbl_801A73B0 + 0x5C);
@@ -18769,4 +18752,12 @@ s32 fn_80177484(void *arg0) {
 void fn_80177E5C(s32 arg0, s32 arg1, s32 arg2, s32 arg3) {
     M2C_UNK fn_80177E80(s32, s32, s32, s32, s32);
     fn_80177E80(arg0, arg1, arg2, arg3, arg2);
+}
+extern f32 fn_80163C24(s8 c, s32 *p, f32 a, f32 b);
+
+static inline s32 hexval(u8 c) {
+    if (c >= '0' && c <= '9') return c - '0';
+    if (c >= 'A' && c <= 'F') return c - 'A' + 10;
+    if (c >= 'a' && c <= 'f') return c - 'a' + 10;
+    return 0;
 }
