@@ -10,6 +10,7 @@ extern u8 lbl_801FB098[];
 extern void fn_80151BBC();
 
 typedef struct { s32 a; s32 b; } Pair8;
+typedef struct { u8 pad[0x5C]; s32 state; } Ent5C;
 
 typedef struct Obj8014C584 {
     u8 pad0[8];
