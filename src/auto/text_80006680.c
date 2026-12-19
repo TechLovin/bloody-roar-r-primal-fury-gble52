@@ -5560,6 +5560,13 @@ s32 fn_8000CA2C(s32 arg0, s32 arg1) {
     return res;
 }
 
+s32 fn_8000CAD4(s32 arg0) {
+    extern char lbl_801AA3C0[];
+    s32 old = *(s32 *)(lbl_801AA3C0 + 8);
+    *(s32 *)(lbl_801AA3C0 + 8) = arg0;
+    return old;
+}
+
 s32 fn_8000CAEC(s32 a, s32 b, s32 c) {
     extern char lbl_801AA3C0[];
     extern s32 fn_8000CB28(s32, s32, s32);
