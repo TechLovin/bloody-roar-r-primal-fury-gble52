@@ -3,6 +3,13 @@
 
 typedef struct N801553 { struct N801553 *unk0; u32 unk4; void *unk8; } N801553;
 
+typedef struct BENode {
+    u8 pad0[8];
+    struct BENode *next;
+    struct BENode *parent;
+    struct BENode *child;
+    u32 flags;
+} BENode;
 typedef struct FBNode {
     u8 pad0[4];
     struct FBNode *next;
