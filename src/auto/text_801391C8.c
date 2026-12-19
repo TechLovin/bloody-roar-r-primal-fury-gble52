@@ -5866,6 +5866,7 @@ void fn_801491E0(O91E0 *arg0, void *arg1, s32 arg2) {
     s32 var_r26;
     s32 var_r30 = 0;
     u32 *p = (u32 *)fn_8014C834();
+    O91E0b *q;
     u32 gb;
     u32 gd;
     gb = g->b;
@@ -5899,7 +5900,21 @@ void fn_801491E0(O91E0 *arg0, void *arg1, s32 arg2) {
             }
         }
         if ((var_r30 | 2) != 0) {
-            chk91E0((O91E0b *)arg0->f14);
+            if ((q = (O91E0b *)arg0->f14) != 0) {
+                s32 r;
+                u32 fl;
+                if (q == 0) {
+                    fn_801615F4(&lbl_801FF130, 0x232, &lbl_801FF138);
+                }
+                fl = q->flags;
+                r = 0;
+                if (!(fl & 0x800000) && (fl & 0x40)) {
+                    r = 1;
+                }
+                if (r) {
+                    fn_8014D598(q);
+                }
+            }
             fn_80102FE4(arg1, (char *)arg0->f14 + 0x44, sp24);
             fn_8011DC60((s32)sp24, 3);
             lbl_801A7120[3] = lbl_801A7120[3] + 1;
@@ -11428,6 +11443,9 @@ void fn_8015A92C(void *arg0) {
 }
 
 extern u8 lbl_801FF358;
+extern void **lbl_801FFFA8;
+extern s32 lbl_801FFFAC;
+extern char lbl_801A7728[];
 extern char lbl_801A765C[], lbl_801A7694[];
 extern void *memcpy(void *, const void *, unsigned long);
 void fn_8015A960(void *arg0, void *arg1, void *a, void *b, int w, int h) {
