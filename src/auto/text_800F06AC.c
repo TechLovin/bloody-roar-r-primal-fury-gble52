@@ -1233,7 +1233,7 @@ s32 fn_800F1914(Buf800F2 *arg0, void *arg1, u32 arg2) {
 }
 
 #pragma peephole off
-s32 fn_800F19A0(Buf800F *arg0, s16 v) {
+s32 fn_800F19A0(Buf800F *arg0, u16 v) {
     u8 buf[2];
     s16 tmp = v;
     u8 *src;
