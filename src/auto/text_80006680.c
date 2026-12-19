@@ -6174,16 +6174,17 @@ void fn_80025EE4(void) {
     s->f14 = -1;
     s->f18 = 0;
     s->f1C = 0;
-    for (i = 0; i < 16; i++) {
-        s32 *w = s->w[i];
-        u8 *b = s->b[i];
+    for (i = 0; i < 256; i += 16) {
+        s32 *w = (s32 *)((u8 *)s + 0x20 + i * 4);
+        u8 *b = (u8 *)s + 0x420 + i;
         for (j = 0; j < 8; j++) {
             w[j] = 0;
             b[j] = 0;
         }
+        b = (u8 *)s + 0x428 + i;
         for (j = 8; j < 16; j++) {
             w[j] = 0;
-            b[j] = 0;
+            b[j - 8] = 0;
         }
     }
     s->f520 = 0;
@@ -9974,7 +9975,7 @@ s32 fn_8008ECA8(s32 arg0, s32 arg1, s32 arg2) {
     s32 fn_8008E8B8(void *, s32, s32, s32);
     extern s32 lbl_801FF630;
     extern s32 lbl_801FF648;
-    char sp14[0x108];
+    char sp14[0x100];
     s32 temp_r3;
 
     temp_r3 = fn_8008E8B8(&sp14, arg0, arg1, arg2);
