@@ -1269,7 +1269,7 @@ typedef struct N8014A620 {
 } N8014A620;
 s32 fn_8015DDEC(void *, void *, void *);
 void fn_8015E090(void *);
-void fn_8015B710(void *, int, int);
+void *fn_8015B710(void *, int, int);
 typedef struct Node8014595C {
     struct Node8014595C *next;
 } Node8014595C;
