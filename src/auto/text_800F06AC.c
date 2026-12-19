@@ -6652,7 +6652,7 @@ typedef struct CThr_800FD558 {
     u32 *stackEnd;
 } CThr_800FD558;
 typedef struct CQ_800FD558 { CThr_800FD558 *head; CThr_800FD558 *tail; } CQ_800FD558;
-#define ARPT(line, off, cond) if (!(cond)) { OSReport(s + (off), line); fn_800F8BAC(s + 0x60, line, lbl_801FEF40); }
+#define ARPT(line, off, cond) if (!(cond)) { OSReport(s + (off), line); fn_800F8BAC(s + 0x60, line, &lbl_801FEF40); }
 extern char lbl_801FEF40[];
 static inline s32 EffPrio_800FD558(CThr_800FD558 *t) {
     s32 p = t->base;
@@ -6678,6 +6678,74 @@ int fn_800FD4BC(TQ_800FD4BC *queue) {
         if (thread->prev != 0 && thread != thread->prev->next) return 0;
     }
     return 1;
+}
+
+extern char lbl_8019FF70[];
+s32 fn_800FD558(void) {
+    CThr_800FD558 *thread;
+    s32 i;
+    s32 cc = 0;
+    s32 en;
+    char *s = lbl_8019FF70;
+    CQ_800FD558 *rq = (CQ_800FD558 *)RunQueue_801CFE58;
+    CQ_800FD558 *p;
+    CQ_800FD558 *act = (CQ_800FD558 *)0x800000DC;
+    en = OSDisableInterrupts();
+    p = rq;
+    for (i = 0; i <= 31; i++, p++) {
+        if (RunQueueBits_801FF9D0 & (1 << (31 - i))) {
+            ARPT(0x566, 0, p->head != 0 && p->tail != 0);
+        } else {
+            ARPT(0x56b, 0x6C, p->head == 0 && p->tail == 0);
+        }
+        ARPT(0x56d, 0xCC, fn_800FD4BC((TQ_800FD4BC *)p));
+    }
+    ARPT(0x572, 0x114, act->head == 0 || act->head->aprev == 0);
+    ARPT(0x574, 0x194, act->tail == 0 || act->tail->anext == 0);
+    for (thread = act->head; thread != 0; thread = thread->anext) {
+        cc++;
+        ARPT(0x57c, 0x214, thread->aprev == 0 || thread->aprev->anext == thread);
+        ARPT(0x57e, 0x290, thread->anext == 0 || thread->anext->aprev == thread);
+        ARPT(0x581, 0x30C, *thread->stackEnd == 0xDEADBABE);
+        ARPT(0x584, 0x360, thread->priority >= 0 && thread->priority <= 32);
+        ARPT(0x585, 0x3D4, thread->suspend >= 0);
+        ARPT(0x586, 0x410, fn_800FD4BC((TQ_800FD4BC *)&thread->joinQueue));
+        switch (thread->state) {
+        case 1:
+            if (thread->suspend <= 0) {
+                ARPT(0x58c, 0x45C, thread->queue == (CQ_800FD558 *)&rq[thread->priority]);
+                ARPT(0x58d, 0x4B0, Member_800FD558(&rq[thread->priority], thread));
+                ARPT(0x58e, 0x504, thread->priority == EffPrio_800FD558(thread));
+            }
+            break;
+        case 2:
+            ARPT(0x592, 0x560, thread->suspend <= 0);
+            ARPT(0x593, 0x5A4, thread->queue == 0);
+            ARPT(0x594, 0x504, thread->priority == EffPrio_800FD558(thread));
+            break;
+        case 4:
+            ARPT(0x597, 0x5E0, thread->queue != 0);
+            ARPT(0x598, 0x61C, fn_800FD4BC((TQ_800FD4BC *)thread->queue));
+            ARPT(0x599, 0x660, Member_800FD558(thread->queue, thread));
+            if (thread->suspend <= 0) {
+                ARPT(0x59c, 0x504, thread->priority == EffPrio_800FD558(thread));
+            } else {
+                ARPT(0x5a0, 0x6A4, thread->priority == 32);
+            }
+            ARPT(0x5a2, 0x6E0, !fn_800FAF68((N800FAF *)thread));
+            break;
+        case 8:
+            ARPT(0x5a6, 0x720, thread->mutex == 0 && thread->pad2F8 == 0);
+            break;
+        default:
+            OSReport(s + 0x788, thread);
+            fn_800F8BAC(s + 0x60, 0x5AC, lbl_801FEF40);
+            break;
+        }
+        ARPT(0x5b1, 0x7D0, fn_800FAFA0((N800FAF *)thread));
+    }
+    OSRestoreInterrupts(en);
+    return cc;
 }
 
 extern long long OSGetTime(void);
