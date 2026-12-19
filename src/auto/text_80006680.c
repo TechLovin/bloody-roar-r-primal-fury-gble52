@@ -52620,7 +52620,7 @@ u32 *fn_800CCF30(void *unused, u8 *a1, u32 *p) {
         break;
     case 7:
         p = fn_800CBD24(a1, (u32 ***)&x, (u32 **)&y, p);
-        *(s32 *)(a1 + 0x58) = (*x = *x - *y);
+        *(s32 *)(a1 + 0x58) = (*x -= *y);
         break;
     case 8:
         p = fn_800CBD24(a1, (u32 ***)&x, (u32 **)&y, p);
@@ -52665,16 +52665,23 @@ u32 *fn_800CCF30(void *unused, u8 *a1, u32 *p) {
         break;
     case 18: {
         s32 lo;
+        s32 r;
         p = fn_800CBD24(a1, (u32 ***)&x, (u32 **)&y, p);
         p = fn_800CBBE4((s32 *)a1, (s32 **)&w, p);
         lo = *y;
-        *(s32 *)(a1 + 0x58) = (*x = lo + ((*w - lo) * fn_80159278()) / 65536);
+        r = (s16)(lo + ((*w - lo) * fn_80159278()) / 65536);
+        *x = r;
+        *(s32 *)(a1 + 0x58) = r;
         break;
     }
-    case 19:
+    case 19: {
+        s32 v;
         p = fn_800CBD24(a1, (u32 ***)&x, (u32 **)&y, p);
-        *(s32 *)x = *(s32 *)(a1 + 0x58) = *y;
+        v = *y;
+        *(s32 *)x = v;
+        *(s32 *)(a1 + 0x58) = v;
         break;
+    }
     case 20:
     case 21:
     case 22:
