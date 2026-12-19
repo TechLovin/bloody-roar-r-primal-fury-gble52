@@ -1542,15 +1542,14 @@ s32 fn_800F2268(s32 arg0) {
     }
     return r;
 }
-#pragma scheduling reset
-#pragma peephole reset
+#pragma scheduling off
 s32 fn_800F22B8(s32 arg0) {
     extern void fn_800051CC(void);
     fn_800F21E4(arg0, 0x80, 0);
     fn_800051CC();
     return 0;
 }
-
+#pragma scheduling reset
 extern s32 fn_800F4274(void *arg0);
 static inline s32 push800F(Buf800F *b, u8 v) {
     u32 n = b->pos;
@@ -3001,10 +3000,10 @@ void TRKTargetSetInputPendingPtr(unsigned char *arg0) {
     *(unsigned char **)((char *)gTRKState + 0xA0) = arg0;
 }
 
-extern s32 fn_800F57D0(void);
 #pragma scheduling off
 #pragma peephole off
 void EnableMetroTRKInterrupts(void) {
+    extern s32 fn_800F57D0(void);
     fn_800F57D0();
 }
 #pragma peephole reset
@@ -3101,14 +3100,13 @@ s32 TRKInitializeIntDrivenUART(s32 a, s32 b, s32 c, unsigned char **d) {
     (*(void (**)(unsigned char **, void (*)(s32, s32)))gDBCommTable)(d, TRKEXICallBack);
     return 0;
 }
-#pragma peephole reset
-#pragma scheduling reset
+#pragma scheduling off
+#pragma peephole off
 s32 fn_800F57D0(void) {
     return ((s32 (*)(void *))gDBCommTable[1])(gDBCommTable);
 }
-
-#pragma scheduling off
-#pragma peephole off
+#pragma peephole reset
+#pragma scheduling reset
 void fn_800F5800(void) {
     ((void (*)(void *))gDBCommTable[2])(gDBCommTable);
 }
