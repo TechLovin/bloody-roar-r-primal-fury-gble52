@@ -18485,11 +18485,9 @@ s32 fn_800E2D6C(u8 *obj, u32 arg1) {
         break;
     case 0:
         n = *(u8 **)(obj + 0x10);
-        e = *(u8 **)n;
-        while ((u32)e != 1) {
+        while ((e = *(u8 **)n) != (u8 *)1) {
             fn_800C9E4C(e + 0x10, *(s32 *)(*(u8 **)(obj + 0x14) + 4), *(s16 *)(e + 0x30), 0);
             n = *(u8 **)(n + 8);
-            e = *(u8 **)n;
         }
         *(s32 *)(obj + 4) = 1;
         break;
