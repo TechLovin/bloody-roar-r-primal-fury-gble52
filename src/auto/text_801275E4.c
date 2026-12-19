@@ -4,7 +4,7 @@
 typedef struct { u32 a; u16 id; u16 pad6; u16 cnt; u16 padA; } Ent801275E4;
 typedef struct { u8 pad[0x4E00]; Ent801275E4 ents[1]; } Grp801275E4;
 extern Grp801275E4 lbl_801E3F30;
-extern s16 lbl_801FFD0E;
+extern u16 lbl_801FFD0E;
 extern void fn_80137D80(void *);
 extern void fn_80137D48(void);
 
