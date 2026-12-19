@@ -4879,6 +4879,7 @@ void fn_800105A8(void) {
 
 void *fn_80010210(void *, s32, s32);
 extern void fn_80010494(u32);
+extern s32 fn_800C8FB4(s32, void *, void *, void *, void *);
 s32 fn_8001066C(s32 *arg0, s32 arg1) {
     s32 pad[2];
     s32 count = 0;
@@ -14982,19 +14983,18 @@ s32 fn_8004C7AC(void *arg0, u16 arg1) {
     M2C_UNK fn_800ED4AC(char *, char *, ...);
     s32 strlen(char *);
     extern char lbl_8017F854[];
-    extern M2C_UNK lbl_8017F870;
+    extern M2C_UNK lbl_8017F870[];
     extern M2C_UNK lbl_801FE284;
     extern M2C_UNK lbl_801FE29C;
     extern M2C_UNK lbl_801FE2A4;
     extern f32 lbl_802009B0;
-    M2C_UNK sp10;
     char sp18[0x58];
+    M2C_UNK sp10[2];
     M2C_UNK var_r30;
-    s32 var_r28;
     s32 var_r29;
+    s32 var_r28;
     s32 temp_r0;
     s32 temp_r31;
-    s32 ret = 0;
     s32 id = arg1;
 
     var_r30 = 0xA0A0A0FF;
@@ -15015,7 +15015,7 @@ s32 fn_8004C7AC(void *arg0, u16 arg1) {
     case 0x100:
         fn_800ED4AC(sp18, lbl_8017F854);
         temp_r31 = strlen(sp18);
-        fn_800A83C0(0, (s32) (fn_800A9F00(sp18, 0x12, 0x12, 0, 0, &sp10) - lbl_802009B0), var_r28 - 9, 0xA0, (temp_r31 + 1) * 0x12, 0x5E, 0);
+        fn_800A83C0(0, (s32) (fn_800A9F00(sp18, 0x12, 0x12, 0, 0, sp10) - lbl_802009B0), var_r28 - 9, 0xA0, (temp_r31 + 1) * 0x12, 0x5E, 0);
         fn_800A7B30(2);
         fn_800A73DC(-1);
         fn_800A6B0C(&lbl_801FE29C);
@@ -15028,7 +15028,7 @@ s32 fn_8004C7AC(void *arg0, u16 arg1) {
         break;
     case 0x102:
         fn_800A7B30(2);
-        fn_800A6B0C(&lbl_8017F870);
+        fn_800A6B0C(lbl_8017F870);
         fn_800A7A8C(-3);
         break;
     case 0x103:
@@ -15042,10 +15042,9 @@ s32 fn_8004C7AC(void *arg0, u16 arg1) {
     case 0x1FF:
         break;
     default:
-        ret = 1;
-        break;
+        return 1;
     }
-    return ret;
+    return 0;
 }
 
 s32 fn_8004C984(void) {
