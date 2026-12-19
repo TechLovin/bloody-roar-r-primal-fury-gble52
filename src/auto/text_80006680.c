@@ -1082,6 +1082,18 @@ typedef struct {
     s32 unk14;
 } Unk801AA3A8;
 extern Unk801AA3A8 lbl_801AA3A8;
+typedef struct { s32 a, b; u8 pad[0x44]; } Ent800DE850;
+typedef struct {
+    u32 f0, f4, f8, fC, f10, f14, f18;
+    u8 pad1C[0x44];
+    u8 body[0xA0];
+    s16 s100, s102, s104;
+    u8 pad106[6];
+    u8 *f10C;
+    s32 f110;
+    s32 f114;
+    f32 f118;
+} Obj800DE850;
 extern s32 lbl_801FF4A4;
 typedef struct RingEnt {
     u8 pad0[4];
