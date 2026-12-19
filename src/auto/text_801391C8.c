@@ -1,6 +1,20 @@
 /* Functions from 0x801391C8 to 0x8017882C, found by decomp-toolkit. */
 #include "common.h"
 
+typedef struct SeqState {
+    u8 pad0[8];
+    u8 state;
+    u8 pad9;
+    u8 val;
+    u8 padB;
+    u16 loopCnt;
+    u16 runCnt;
+    s32 remain;
+    u8 *loopPtr;
+    u8 *cur;
+    u8 *start;
+} SeqState;
+
 typedef void (*Cb801551AC)(s32, s32, void *);
 extern f32 lbl_80201D4C;
 extern void OSReport(const char *, ...);
