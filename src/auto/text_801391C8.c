@@ -259,6 +259,31 @@ typedef struct Nd161 Nd161;
 typedef struct Ty161 Ty161;
 struct Ty161 { u8 pad0[2]; u8 idx; u8 pad3[9]; Ty161 *parent; u8 pad10[8]; Nd161 *head; };
 typedef struct Fl161 { u8 a:1; u8 b:1; u8 c:1; u8 rest:5; } Fl161;
+typedef struct Nd388 {
+    u8 pad0[4];
+    struct Nd388 *next;
+    u8 pad8[5];
+    u8 f0:1;
+    u8 f1:1;
+    u8 stamp:2;
+    u8 rest:4;
+    u8 padE[2];
+    s32 arg;
+    void (*fn)(s32);
+} Nd388;
+typedef struct Fl388 {
+    u8 a:1;
+    u8 b:1;
+    u8 c:1;
+    u8 d:1;
+    u8 rest:4;
+    u8 pad1[3];
+    s32 x4;
+    u8 x8;
+    u8 x9;
+    u8 padA[2];
+    s32 xC;
+} Fl388;
 struct Nd161 { Nd161 *next0; Nd161 *next; Nd161 *prev; u8 lvl; u8 pad2[3]; Ty161 *type; };
 
 typedef struct N801546C0 {
@@ -8475,11 +8500,10 @@ u32 fn_8015818C(S8015818C *arg0) {
     S8015818C_Rect *t;
     S8015818C_Node *n;
     u32 ret;
-    u8 *file;
+    u8 *file = lbl_801A7218;
     if (arg0 == NULL) {
-        fn_801615F4(lbl_801A7218, 0x167, &lbl_801FF318);
+        fn_801615F4(file, 0x167, &lbl_801FF318);
     }
-    file = lbl_801A7218;
     if (arg0->f4 == 0) {
         fn_801615F4(file, 0x168, file + 0xE0);
     }
