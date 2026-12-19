@@ -48488,7 +48488,7 @@ void fn_8009B6B0(void *arg0) {
     }
 }
 
-extern void fn_8009D098();
+extern s32 fn_8009D098(S9D098 *, u32);
 extern f32 lbl_80201078;
 void *fn_8009E05C(s32 arg0, f32 *arg1, f32 *arg2, f32 farg0, f32 farg1, f32 farg2) {
     f32 *p = (f32 *)fn_80007F88(0xF, fn_8009D098, 0x48);
