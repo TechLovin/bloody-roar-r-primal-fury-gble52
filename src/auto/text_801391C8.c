@@ -4824,41 +4824,41 @@ s32 fn_8014315C(char *p) {
     extern f64 lbl_80201B40;
     extern f32 lbl_80201B48;
     extern f32 lbl_80201B4C;
+    u32 s;
+    u32 v;
     u8 *g = lbl_801FAEA0;
     char sp[0x40];
     f32 y0, x0, w, x1, h, t, a, b, f, e;
     s32 mode;
-    u32 v;
-    if (*(f32 *)(p + 0x18) < (f32)(u32)(*(u16 *)(g + 6) - 8)) {
+    s32 i0, i1, i2;
+    s = *(u16 *)(g + 6) - 8;
+    if (*(f32 *)(p + 0x18) < (f32)s) {
         return 0;
     }
     x0 = (f32) * (u16 *)(p + 0x1C);
     x1 = (f32) * (u16 *)(p + 0x1E);
     v = *(u16 *)(p + 0x20);
-    if (v > (u32)(*(u16 *)(g + 6) - 8)) {
+    if (v > s) {
     } else {
-        v = *(u16 *)(g + 6) - 8;
+        v = s;
     }
-    y0 = (f32)(v - (*(u16 *)(g + 6) - 8));
-    h = (f32)(*(u16 *)(p + 0x22) - (*(u16 *)(g + 6) - 8)) - y0;
+    y0 = (f32)(v - s);
+    h = (f32)(*(u16 *)(p + 0x22) - s) - y0;
     w = x1 - x0;
-    {
-        s32 i0, i1, i2;
-        i0 = fn_800EC0A0(h);
-        i1 = fn_800EC0A0(w);
-        i2 = fn_800EC0A0(y0);
-        fn_8011DF28(fn_800EC0A0(x0), i2, i1, i0);
-    }
+    i0 = fn_800EC0A0(h);
+    i1 = fn_800EC0A0(w);
+    i2 = fn_800EC0A0(y0);
+    fn_8011DF28(fn_800EC0A0(x0), i2, i1, i0);
     f = *(f32 *)(p + 0x14);
     e = *(f32 *)(p + 0x18);
-    if (f > (f32)(u32)(*(u16 *)(g + 6) - 8)) {
+    if (f > (f32)s) {
         a = f;
     } else {
-        a = (f32)(u32)(*(u16 *)(g + 6) - 8);
+        a = (f32)s;
     }
-    b = (e - (f32)(u32)(*(u16 *)(g + 6) - 8)) - (a - (f32)(u32)(*(u16 *)(g + 6) - 8));
+    b = (e - (f32)s) - (a - (f32)s);
     t = b / (e - f);
-    fn_8011DEB8(*(f32 *)(p + 0xC), a - (f32)(u32)(*(u16 *)(g + 6) - 8), *(f32 *)(p + 0x10) - *(f32 *)(p + 0xC), b, lbl_80201B30, lbl_80201B34);
+    fn_8011DEB8(*(f32 *)(p + 0xC), a - (f32)s, *(f32 *)(p + 0x10) - *(f32 *)(p + 0xC), b, lbl_80201B30, lbl_80201B34);
     switch (*(u8 *)(p + 0x50)) {
     case 1:
         mode = 0;
@@ -13476,7 +13476,7 @@ s32 fn_8015DDEC(void *arg0, void *arg1, void *arg2) {
     for (i = 0; i < n; i++) {
         node = (void *)fn_8015ACF0(0x78);
         *(s32 *)((u8 *)node + 8) = fn_8013D9F8(i);
-        fn_8015D458(sp51C[n - i - 1], node, &sp18, &sp14);
+        fn_8015D458(sp51C[n - i - 1], node, &sp14, &sp18);
         *(void **)node = *(void **)arg1;
         *(void **)arg1 = node;
     }
