@@ -42,7 +42,8 @@ void fn_8012BDEC(u32 arg0) {
         cur->unkA0 = k;
     }
     for (cur = lbl_801FFD54; cur != NULL; cur = cur->next2) {
-        if ((cur->unk68 != 0 && cur->active != 0) && (cur->flags & 0x20) == 0
+        u32 ok = cur->unk68 ? cur->active != 0 : 0;
+        if (ok && (cur->flags & 0x20) == 0
             && fn_80136468(cur->unkF4) == 0 && cur->unk68 != 0 && cur->active != 0) {
             cur->unk38 = cur->unk60;
             cur->unk34 = cur->active;
