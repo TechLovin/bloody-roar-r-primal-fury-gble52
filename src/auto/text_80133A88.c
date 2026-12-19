@@ -46,6 +46,7 @@ typedef struct {
 
 extern Tbl80133A88 lbl_801F0228;
 extern u8 lbl_801FFDEA;
+extern u8 lbl_801FFDEB;
 extern u8 lbl_801FFDEC;
 
 void fn_80133A88(Obj80133A88 *obj, f32 time) {
