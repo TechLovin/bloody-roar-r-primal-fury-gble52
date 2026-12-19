@@ -1,5 +1,16 @@
 /* Functions from 0x80006680 to 0x800EBFE8, found by decomp-toolkit. */
 #include "common.h"
+typedef struct E2718 {
+    u32 flags;
+    u8 pad4[0x10];
+    void *obj;
+    f32 a[3];
+    f32 b[3];
+    f32 c[3];
+    f32 p[3];
+    u32 n;
+    f32 step;
+} E2718;
 typedef struct ColObj {
     u32 flags;
     u8 pad4[0xC];
@@ -40572,6 +40583,8 @@ void *fn_800E2374(char *arg0, s32 arg1, s32 arg2, s32 arg3) {
 
 extern void fn_800E2718(void *);
 s32 fn_800E2434(E2434Obj *o, u32 arg1) {
+    f32 *py = &o->y;
+    f32 *pz = &o->z;
     if (arg1 != 0) {
         if (arg1 & 1) {
             o->state = 0xF1;
@@ -40609,16 +40622,16 @@ s32 fn_800E2434(E2434Obj *o, u32 arg1) {
     case 0:
         fn_80103888(o->f14, o->pos, &o->x);
         o->x0 = o->x;
-        o->y0 = o->y;
-        o->z0 = o->z;
+        o->y0 = *py;
+        o->z0 = *pz;
         o->x1 = o->x;
-        o->y1 = o->y;
-        o->z1 = o->z;
+        o->y1 = *py;
+        o->z1 = *pz;
         if (o->flags & 0x40000) {
             E2434Out *p = o->f60;
             p->x = o->x;
-            p->y = o->y;
-            p->z = o->z;
+            p->y = *py;
+            p->z = *pz;
         }
         o->state = 1;
         break;
@@ -40627,14 +40640,14 @@ s32 fn_800E2434(E2434Obj *o, u32 arg1) {
         o->y1 = o->y0;
         o->z1 = o->z0;
         o->x0 = o->x;
-        o->y0 = o->y;
-        o->z0 = o->z;
+        o->y0 = *py;
+        o->z0 = *pz;
         fn_80103888(o->f14, o->pos, &o->x);
         if (o->flags & 0x40000) {
             E2434Out *p = o->f60;
             p->x = o->x;
-            p->y = o->y;
-            p->z = o->z;
+            p->y = *py;
+            p->z = *pz;
         }
         if (--o->f56 > 0) {
             break;
