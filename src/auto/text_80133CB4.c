@@ -7,7 +7,7 @@ typedef struct Fn133Obj {
     Fn133Sub *unk_8;
     u8 pad1[4];
     u32 flags;
-    u8 pad2[0x2c];
+    u8 pad2[0x28];
     s32 unk_3C;
     u8 pad3[4];
     u16 unk_44;
@@ -31,3 +31,48 @@ extern u8 lbl_801FFDEA;
 extern f32 lbl_802019E0, lbl_80201A04, lbl_80201A1C, lbl_80201A20;
 extern s32 fn_80123EB0(u16, s32, s32, u8, s32);
 extern void fn_80133748(Fn133Obj *, f32, f32, f32, f32, f32);
+
+void fn_80133CB4(void) {
+    Fn133Entry *e = lbl_801F0278;
+    s32 i;
+    f32 a = lbl_802019E0;
+    f32 b = lbl_80201A04;
+    f32 c = lbl_80201A20;
+    f32 d = lbl_80201A1C;
+    for (i = 0; i < lbl_801FFDEA; i++, e++) {
+        Fn133Node *n;
+        for (n = e->head; n != NULL; n = n->next) {
+            Fn133Obj *o;
+            if (e->cur != NULL) {
+                f32 diff = n->f[0] - e->cur->f[0];
+                if (diff <= d) continue;
+                if (diff <= c) {
+                    if (++n->obj->unk_48 < 0x14) continue;
+                } else {
+                    n->obj->unk_48 = 0;
+                }
+            }
+            o = n->obj;
+            if (o->unk_8 == NULL || o->unk_8->unk_1C != 0xFF) {
+                u8 v = o->unk_8 != NULL ? o->unk_8->unk_1C : o->unk_46;
+                o->unk_3C = fn_80123EB0(o->unk_44, 0x7F, 0x40, v, (o->flags & 0x10) != 0);
+                if (o->unk_3C == -0x10000) goto blk;
+                if (!(o->flags & 0x20)) {
+                    o->flags |= 0x100000;
+                    o->unk_4C = a;
+                } else {
+                    o->unk_4C = b;
+                }
+                fn_80133748(o, n->f[0], n->f[1], n->f[2], n->f[3], n->f[4]);
+                o->flags &= ~0x20000;
+                if (e->cur != NULL) e->cur = e->cur->next;
+            } else {
+blk:
+                if (!(o->flags & 2)) {
+                    o->flags |= 0x40000;
+                    o->flags &= ~0x20000;
+                }
+            }
+        }
+    }
+}
