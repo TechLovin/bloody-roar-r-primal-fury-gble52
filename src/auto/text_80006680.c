@@ -6009,10 +6009,9 @@ s32 fn_8000F1D8(u32 arg0, u32 arg1) {
 }
 
 void fn_8000F230(void *dst, const char *s) {
-    u32 len = strlen(s);
-    if ((s32)len > 15) {
-        s = (const char *)((u32)s + len);
-        s -= 15;
+    s32 len = strlen(s);
+    if (len > 15) {
+        s = &s[len - 15];
     }
     fn_800EF0E8(dst, (u32 *)s);
 }
