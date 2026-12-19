@@ -6475,20 +6475,21 @@ void fn_8002DBD0(s32 *a, s32 arg1) {
 void fn_8002E124(void *arg0, s32 arg1) {
     extern char lbl_8017E350[];
     extern s32 lbl_801FF530;
+    char *b = lbl_8017E350;
     s32 t;
     u8 *p;
-    char *b;
 
     fn_8000CAD4(0x2000);
-    b = lbl_8017E350;
     t = fn_8000E06C(b, 0);
     fn_800A5AC4(fn_8001A3C4((s32)(b + 0x14), 0x800), 0x6D);
     fn_8000E338(t);
     fn_8000CAD4(0);
     p = fn_8006C780((s32)(b + 0x24), 5, 0);
     if (p != NULL) {
-        s32 *q = *(s32 **)(p + 0x18);
-        q[0x68 / 4] = arg1;
+        u8 *q = *(u8 **)(p + 0x18);
+        lbl_801FF530 = (s32)arg0;
+        *(s32 *)(q + 0x68) = arg1;
+        return;
     }
     lbl_801FF530 = (s32)arg0;
 }
@@ -16532,3 +16533,4 @@ void *__va_arg(__va_list_struct *ap, unsigned char type) {
     }
     return addr;
 }
+typedef struct { u16 flags; u16 pad; u16 pad2; s16 count; u8 pad3[0x10]; s32 field18; } Unk8003C55C;
