@@ -27808,6 +27808,7 @@ u32 *fn_8006D608(s32 *ctx, u8 *p2, u32 *p) {
 u32 *fn_8006E1B0(void *a0, u8 *a1, u32 *p) {
     extern u32 *fn_8006CC18(void *, void *, s32 **, u32 *);
     extern u32 *fn_8006CDC0(void *, void *, s32 **, s32 **, u32 *);
+    extern void fn_80008508(s32, s32);
     s32 *a;
     s32 *b;
     s32 r;
@@ -27911,7 +27912,7 @@ u32 *fn_8006E1B0(void *a0, u8 *a1, u32 *p) {
         break;
     case 14:
         p = fn_8006CDC0(a0, a1, &a, &b, p);
-        ((void (*)(s32, s32))fn_80008508)(*a, *b);
+        fn_80008508(*a, *b);
         break;
     case 15:
         t = *(s32 **)(a1 + 0x5C);
