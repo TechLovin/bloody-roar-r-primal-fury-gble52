@@ -9,7 +9,10 @@ typedef struct Node154 {
 } Node154;
 
 static inline int Node154_isType2(Node154 *n) {
-    return (n->flags & 0x70000000) == 0x20000000;
+    if ((n->flags & 0x70000000) == 0x20000000) {
+        return 1;
+    }
+    return 0;
 }
 
 typedef struct { u8 b[12]; f32 f; } FnE0C8A;
@@ -6946,13 +6949,13 @@ static inline f32 sqrt_inl(f32 d) {
 }
 
 void fn_8014DEA0(void *arg0, f32 *arg1, f32 *arg2) {
-    extern f32 lbl_801A69E0;
+    extern f32 lbl_801A69E0[];
     extern f32 fn_80103BF4(void *);
     extern void fn_80103C50(void *, void *, void *);
-    f32 sp48[3];
-    f32 sp3C[3];
-    f32 sp30[3];
     f32 sp24[3];
+    f32 sp30[3];
+    f32 sp3C[3];
+    f32 sp48[3];
     f32 a, b, c, d;
     sp48[0] = arg1[3];
     sp48[1] = arg1[7];
@@ -6965,7 +6968,7 @@ void fn_8014DEA0(void *arg0, f32 *arg1, f32 *arg2) {
     if (*(u32 *)((u8 *)arg0 + 0x14) & 0x2000) {
         fn_80103C50(sp48, sp30, sp3C);
     } else {
-        fn_80103C50(sp30, &lbl_801A69E0, sp3C);
+        fn_80103C50(sp30, lbl_801A69E0, sp3C);
     }
     fn_80103C50(sp3C, sp30, sp24);
     c = a / fn_80103BF4(sp3C);
@@ -9006,61 +9009,72 @@ void fn_80154F80(void *arg0, s32 arg1, Cb801551AC arg2) {
     extern void fn_801615F4(void *, int, void *);
     extern void fn_80149F90(void *);
     extern u8 lbl_801FF258[], lbl_801FF268[];
-    Node154 *list = (Node154 *)arg0;
     u8 *dst = (u8 *)arg1;
-    Node154 *n;
+    Node154 *list = (Node154 *)arg0;
     int changed = 0;
+    Node154 *n;
     if (dst == NULL) {
         fn_801615F4(lbl_801FF258, 0x29E, lbl_801FF268);
     }
     n = list;
-    while (n != NULL && (n->flags & 0x70000000) != 0x20000000) {
+    while (n != NULL && !Node154_isType2(n)) {
         n = n->next;
     }
     if (n == NULL) {
         return;
     }
     for (n = list; n != NULL; n = n->next) {
-        if ((n->flags & 0x70000000) == 0x20000000) {
+        if (Node154_isType2(n)) {
             switch (n->flags & 0xFFFFFFF) {
             case 0:
                 if (*(f32 *)(dst + 0x1C) < n->val) { *(f32 *)(dst + 0x1C) = n->val; }
+                changed = 1;
                 break;
             case 1:
                 if (*(f32 *)(dst + 0x1C) > n->val) { *(f32 *)(dst + 0x1C) = n->val; }
+                changed = 1;
                 break;
             case 2:
                 if (*(f32 *)(dst + 0x20) < n->val) { *(f32 *)(dst + 0x20) = n->val; }
+                changed = 1;
                 break;
             case 3:
                 if (*(f32 *)(dst + 0x20) > n->val) { *(f32 *)(dst + 0x20) = n->val; }
+                changed = 1;
                 break;
             case 4:
                 if (*(f32 *)(dst + 0x24) < n->val) { *(f32 *)(dst + 0x24) = n->val; }
+                changed = 1;
                 break;
             case 5:
                 if (*(f32 *)(dst + 0x24) > n->val) { *(f32 *)(dst + 0x24) = n->val; }
+                changed = 1;
                 break;
             case 6:
                 if (*(f32 *)(dst + 0x38) < n->val) { *(f32 *)(dst + 0x38) = n->val; }
+                changed = 1;
                 break;
             case 7:
                 if (*(f32 *)(dst + 0x38) > n->val) { *(f32 *)(dst + 0x38) = n->val; }
+                changed = 1;
                 break;
             case 8:
                 if (*(f32 *)(dst + 0x3C) < n->val) { *(f32 *)(dst + 0x3C) = n->val; }
+                changed = 1;
                 break;
             case 9:
                 if (*(f32 *)(dst + 0x3C) > n->val) { *(f32 *)(dst + 0x3C) = n->val; }
+                changed = 1;
                 break;
             case 10:
                 if (*(f32 *)(dst + 0x3C) < n->val) { *(f32 *)(dst + 0x3C) = n->val; }
+                changed = 1;
                 break;
             case 11:
                 if (*(f32 *)(dst + 0x3C) > n->val) { *(f32 *)(dst + 0x3C) = n->val; }
+                changed = 1;
                 break;
             }
-            changed = 1;
         }
     }
     if (changed) {
@@ -12069,6 +12083,95 @@ void fn_80162114(N163 *n, N163 *p) {
         return;
     }
     lbl_801FFFE8[i] = n;
+}
+
+Q170 *fn_80162170(s32 arg0, s32 id, s32 idx, s32 pri, Q170 *ref) {
+    extern char lbl_801A7C68[];
+    extern char lbl_801A7C74[];
+    extern u8 lbl_801FC2E0[];
+    extern u8 lbl_801FFFC8;
+    extern Q170 **lbl_801FFFE8;
+    extern Q170 **lbl_801FFFEC;
+    Q170 *n;
+    Q170 *p;
+    if ((u8)idx > lbl_801FFFC8) {
+        fn_801615F4(lbl_801A7C68, 0xA8, lbl_801A7C74);
+    }
+    n = (Q170 *)fn_80154220(lbl_801FC2E0);
+    if (n == NULL) {
+        return NULL;
+    }
+    n->id = id;
+    n->idx = idx;
+    n->b3 = 0xFF;
+    n->pri = pri;
+    n->b5 = 0;
+    n->b6 = 0xFF;
+    n->b7 = 0xFF;
+    n->x14 = n->x10 = 0;
+    n->x18 = 0;
+    n->x1c = 0;
+    n->x24 = n->x20 = 0;
+    n->x28 = 0;
+    n->x2c = 0;
+    n->x30 = 0;
+    switch (arg0) {
+    case 0:
+        p = lbl_801FFFE8[n->idx];
+        while (p != NULL && p->pri > n->pri) {
+            p = p->prev;
+        }
+        fn_80162114((void *)n, (void *)p);
+        break;
+    case 1:
+        p = lbl_801FFFEC[n->idx];
+        while (p != NULL && p->pri < n->pri) {
+            p = p->next;
+        }
+        if (p != NULL) {
+            p = p->prev;
+        } else {
+            p = lbl_801FFFE8[n->idx];
+        }
+        fn_80162114((void *)n, (void *)p);
+        break;
+    case 2: {
+        u8 i = n->idx;
+        n->prev = ref;
+        if (ref != NULL) {
+            n->next = ref->next;
+            ref->next = n;
+        } else {
+            n->next = lbl_801FFFEC[i];
+            lbl_801FFFEC[i] = n;
+        }
+        if (n->next != NULL) {
+            n->next->prev = n;
+        } else {
+            lbl_801FFFE8[i] = n;
+        }
+        break;
+    }
+    case 3: {
+        Q170 *q = ref->prev;
+        u8 i = n->idx;
+        n->prev = q;
+        if (q != NULL) {
+            n->next = q->next;
+            q->next = n;
+        } else {
+            n->next = lbl_801FFFEC[i];
+            lbl_801FFFEC[i] = n;
+        }
+        if (n->next != NULL) {
+            n->next->prev = n;
+        } else {
+            lbl_801FFFE8[i] = n;
+        }
+        break;
+    }
+    }
+    return n;
 }
 
 void fn_801623A4(s32 arg0, s32 arg1, s32 arg2) {
