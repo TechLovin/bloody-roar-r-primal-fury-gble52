@@ -569,6 +569,7 @@ typedef struct { char pad0[0x14]; u32 f14; char pad18[8]; } E20;
 typedef struct { s32 f0; s32 f4; E20 *f8; } E4;
 typedef struct { s32 f0; E4 *f4; char pad8[0x80]; } E88;
 typedef struct { s16 f0; s32 f4; void *f8; void *fC; } L440;
+typedef struct { u8 pad0[0x14]; u32 f14; u32 f18; u32 f1c; } E5AC;
 extern s32 strlen(const char *);
 extern s32 lbl_801FF4C0;
 extern E88 *lbl_801FF4C8;
