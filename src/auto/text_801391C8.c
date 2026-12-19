@@ -4,6 +4,24 @@ extern void fn_8014D598(void *);
 typedef struct { u32 a; u32 b; u32 c; u32 d; } G9A28;
 typedef struct { u8 pad[0x14]; u32 flags; } O91E0b;
 typedef struct { u8 pad[0x14]; u32 *f14; } O91E0;
+extern u8 lbl_801FF130;
+extern u8 lbl_801FF138;
+extern void fn_801615F4(void *, int, void *);
+static inline void chk91E0(O91E0b *o) {
+    s32 r;
+    if (o != 0) {
+        if (o == 0) {
+            fn_801615F4(&lbl_801FF130, 0x232, &lbl_801FF138);
+        }
+        r = 0;
+        if (!(o->flags & 0x800000) && (o->flags & 0x40)) {
+            r = 1;
+        }
+        if (r) {
+            fn_8014D598(o);
+        }
+    }
+}
 extern u8 lbl_801FF228;
 extern u8 lbl_801A6BE0[];
 extern void fn_801022D4(void *);
