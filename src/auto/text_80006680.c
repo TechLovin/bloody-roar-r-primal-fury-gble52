@@ -22679,6 +22679,8 @@ s32 fn_8008F084(void) {
 }
 
 extern u32 lbl_801ACD20[];
+extern s32 lbl_801FF634;
+extern s32 lbl_801FF638;
 s32 fn_8008F0AC(void) {
     return 1;
 }
@@ -31556,6 +31558,7 @@ s32 fn_800C3614(S800C16C0 *arg0, s32 arg1, s32 *arg2) {
     extern void fn_800C4480(s32, s32, s32);
     extern void fn_800BE7BC(s32, void *);
     extern void fn_800BDFE8(s32);
+    s16 t;
     *(u32 *)(lbl_801A8D78 + 0x1370) &= 0xFFFFFFFB;
     switch (arg1) {
     case 0:
@@ -31596,7 +31599,8 @@ s32 fn_800C3614(S800C16C0 *arg0, s32 arg1, s32 *arg2) {
             return -1;
         }
         fn_800C4480(0, *arg2, 8);
-        if (arg0->f8 == 0 || (arg0->f8 -= 1, arg0->f8 <= 0)) {
+        t = arg0->f8;
+        if (t == 0 || (t = t - 1, arg0->f8 = t, t <= 0)) {
             arg0->f0 = 0xF0;
         }
         break;
@@ -31606,14 +31610,11 @@ s32 fn_800C3614(S800C16C0 *arg0, s32 arg1, s32 *arg2) {
             return -1;
         }
         fn_800C4480(0, *arg2, 8);
-        if (*arg2 < 0x46) {
-            if (*arg2 == 0x43) {
-                fn_800C4480(0, 0x40, 0);
-            }
-        } else if (*arg2 < 0x48) {
+        if (*arg2 < 0x46 ? *arg2 == 0x43 : *arg2 < 0x48) {
             fn_800C4480(0, 0x40, 0);
         }
-        if (arg0->f8 == 0 || (arg0->f8 -= 1, arg0->f8 <= 0)) {
+        t = arg0->f8;
+        if (t == 0 || (t = t - 1, arg0->f8 = t, t <= 0)) {
             arg0->f0 = 0xF0;
         }
         break;
