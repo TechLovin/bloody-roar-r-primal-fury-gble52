@@ -31,6 +31,22 @@ static inline void setposC_4516C(S4516C *o, V3_4516C *p, char *base) {
         setposB_4516C(o, (V3_4516C *)(base + 0xF4), base);
     }
 }
+static inline void setp1_4516C(S4516C *o, f32 a, f32 b) {
+    if (o != NULL) {
+        o->f50 = 1;
+        o->f40 = a;
+        o->f44 = b;
+    }
+}
+static inline void setp4_4516C(S4516C *o, int m, f32 a, f32 b, f32 c, f32 e) {
+    if (o != NULL) {
+        o->f50 = m;
+        o->f40 = a;
+        o->f44 = b;
+        o->f48 = c;
+        o->f4C = e;
+    }
+}
 static inline void setf38_4516C(S4516C *o, f32 v) { if (o != NULL) o->f38 = v; }
 static inline void setf3C_4516C(S4516C *o, f32 v) { if (o != NULL) o->f3C = v; }
 static inline void setpos_4516C(S4516C *o, V3_4516C *p) {
@@ -6349,7 +6365,8 @@ s32 fn_8014516C(S4516C *o, D4516C *d) {
     extern char lbl_801A6158[];
     extern M2C_UNK lbl_801FF0F8, lbl_801FF108;
     char *base = lbl_801A6158;
-    char padA[36], padB[36];
+    char padB[36];
+    char padA[36];
     char spA0[12];
     V3_4516C *v;
     o->f8 = d->f4;
@@ -14683,10 +14700,10 @@ void fn_8015C39C(s32 *arg0, s32 a1, s32 a2, s32 a3, s32 a4, s32 a5, s32 a6, s32 
 }
 
 void fn_8015C49C(s32 *base, s32 type, s32 ptrv, s32 idx) {
+    u8 *tab = (u8 *)lbl_801A77C8;
     Owner8015 *o = (Owner8015 *)base;
     s32 *ptr = (s32 *)ptrv;
     Slot8015 old = o->slots[idx];
-    u8 *tab = (u8 *)lbl_801A77C8;
     s32 k;
 
     o->slots[idx].type = type;
