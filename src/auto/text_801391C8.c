@@ -4180,11 +4180,14 @@ void fn_80144000(u32 *arg0, void *arg1_) {
     f32 pad0[2];
     if (arg0 != NULL) {
         if (arg0[2] & 1) {
+            u32 a, b;
             if (*(f32 *)(arg0 + 11) != arg1->x || *(f32 *)(arg0 + 12) != arg1->y || *(f32 *)(arg0 + 13) != arg1->z) {
                 fn_80144200(arg0);
             }
-            arg0[11] = ((u32 *)arg1)[0];
-            arg0[12] = ((u32 *)arg1)[1];
+            a = ((u32 *)arg1)[0];
+            b = ((u32 *)arg1)[1];
+            arg0[11] = a;
+            arg0[12] = b;
             arg0[13] = ((u32 *)arg1)[2];
             return;
         }
@@ -13065,9 +13068,11 @@ void fn_801729D0(u8 *arg0, u8 *dst, s32 stride, u8 *arg3) {
     s32 a;
     u8 *p;
     u8 *t;
+    s32 w = *(s32 *)arg3;
     u8 b = arg3[0x12];
+    u8 c = arg3[0x13];
     u8 shift = arg0[0x6CD0];
-    a = (b << shift) - fn_80172B8C(arg0, sp, arg3[0x13], arg0 + 0x6261, *(u16 *)(arg0 + 0x625C), *(s32 *)arg3);
+    a = (b << shift) - fn_80172B8C(arg0, sp, c, arg0 + 0x6261, *(u16 *)(arg0 + 0x625C), w);
     t = lbl_801FCE08 + 0x80;
     p = dst;
     p[0] = t[(sp[0] + a) >> shift]; p[1] = t[(sp[1] + a) >> shift]; p[2] = t[(sp[2] + a) >> shift]; p[3] = t[(sp[3] + a) >> shift];
