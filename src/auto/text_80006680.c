@@ -10987,12 +10987,12 @@ void fn_8001E430(void *arg0, s32 arg1) {
     }
     {
         u32 a = P30_(0x14C);
+        u32 b = P30_(0x150);
         if (a != 0) {
             fn_8001708C(a, 0);
         }
-        a = P30_(0x150);
-        if (a != 0) {
-            fn_8001708C(a, 0);
+        if (b != 0) {
+            fn_8001708C(P30_(0x150), 0);
         }
     }
     P30_(0x108) = Q30_(4);
@@ -11007,9 +11007,8 @@ void fn_8001E430(void *arg0, s32 arg1) {
         if (a != 0) {
             fn_8001708C(a, 1);
         }
-        a = P30_(0x150);
-        if (a != 0) {
-            fn_8001708C(a, 1);
+        if (P30_(0x150) != 0) {
+            fn_8001708C(P30_(0x150), 1);
         }
     }
     if (src != 0) {
@@ -13290,7 +13289,8 @@ void fn_8002970C(u8 *arg0, void *arg1, u32 *arg2) {
     extern int fn_800ED4AC(char *, char *, ...);
     extern void fn_800EF078(u8 *, char *);
     extern void fn_800EF0E8(char *, char *);
-    St80026 *s = &lbl_801AB6B0;
+    St80026 *s;
+    s32 *fl;
     u8 *p;
     u8 *p2;
     s32 ok;
@@ -13300,8 +13300,10 @@ void fn_8002970C(u8 *arg0, void *arg1, u32 *arg2) {
     char buf[0x80];
     char nameA[16];
     char nameB[16];
-    char *f = lbl_8017D658;
-    s32 *fl = &s->fC;
+    char *f;
+    s = &lbl_801AB6B0;
+    fl = &s->fC;
+    f = lbl_8017D658;
     p = *(u8 **)(*(u8 **)(arg0 + 0x10) + 0x38);
     if ((s->fC & 1) && p != 0 && s->f8 == *(s32 *)(p + 4)
         && ((s->fC & 0x20) || *(s32 *)(p + 0x230) == s->f10)) {
@@ -22975,7 +22977,8 @@ s32 fn_80054C10(void *arg0, s32 idx) {
 extern s32 lbl_801FE41C;
 extern int fn_8005A0A0();
 typedef struct { u8 pad0[0x14]; u32 *tab; s32 cnt; s32 pad20; s32 idx; } S55558;
-s32 fn_80055558(void *arg0, void *arg1, s32 arg2) {
+s32 fn_80055558(void *a0, void *arg1, s32 arg2) {
+    S55558 *arg0 = a0;
     u8 *p;
     if (arg2 < 0) {
         p = *(u8 **)((u8 *)arg1 + 0x130);
@@ -23005,14 +23008,14 @@ s32 fn_80055558(void *arg0, void *arg1, s32 arg2) {
     case 1:
         fn_8008F5E8(0x300, 8, 0x7F00, 0);
         do {
-            *(s32 *)((u8 *)arg0 + 0x24) = *(s32 *)((u8 *)arg0 + 0x24) + arg2;
-            if (*(s32 *)((u8 *)arg0 + 0x24) < 0) {
-                *(s32 *)((u8 *)arg0 + 0x24) = *(s32 *)((u8 *)arg0 + 0x1c) - 1;
+            arg0->idx += arg2;
+            if (arg0->idx < 0) {
+                arg0->idx = arg0->cnt - 1;
             }
-            if (*(s32 *)((u8 *)arg0 + 0x24) >= *(s32 *)((u8 *)arg0 + 0x1c)) {
-                *(s32 *)((u8 *)arg0 + 0x24) = 0;
+            if (arg0->idx >= arg0->cnt) {
+                arg0->idx = 0;
             }
-        } while (*(u32 *)(*(u8 **)((u8 *)arg0 + 0x14) + (*(s32 *)((u8 *)arg0 + 0x24) << 2)) & 0x1000);
+        } while (arg0->tab[arg0->idx] & 0x1000);
         fn_80054CF8(arg0, arg1, 1);
         fn_8005A0A0(arg0, arg1, arg2);
         break;
@@ -34289,13 +34292,13 @@ void fn_800A67E8(u32 arg0) {
     }
 }
 
-#pragma dont_inline reset
 void fn_800A684C(u32 arg0) {
     extern SndObj *lbl_801FF710;
     if (lbl_801FF710 != NULL) {
         lbl_801FF710->flags |= arg0;
     }
 }
+#pragma dont_inline reset
 
 void fn_800A6868(u8 arg0) {
     extern SndObj *lbl_801FF710;
@@ -37338,7 +37341,6 @@ s32 fn_800B1CEC(LblObjB *obj, u32 arg1) {
     int i, done;
     f32 z;
     f32 dec;
-    LblEnt *p;
     if (arg1 != 0) {
         return 0;
     }
@@ -37392,15 +37394,15 @@ s32 fn_800B1CEC(LblObjB *obj, u32 arg1) {
                 obj->unkC--;
             } else {
                 done = 0;
+                i = 0;
                 z = lbl_802011B8;
                 dec = lbl_802011BC;
-                for (i = 0; i < 4; i++) {
-                    p = &obj->e[i];
-                    if (p->v0 > z) {
-                        p->v3 += p->v1;
-                        p->v0 -= dec;
-                        if (p->v0 <= z) {
-                            p->v3 = p->v2;
+                for (; i < 4; i++) {
+                    if (obj->e[i].v0 > z) {
+                        obj->e[i].v3 += obj->e[i].v1;
+                        obj->e[i].v0 -= dec;
+                        if (obj->e[i].v0 <= z) {
+                            obj->e[i].v3 = obj->e[i].v2;
                             done++;
                             obj->unkA |= 1 << i;
                         }
