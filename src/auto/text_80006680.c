@@ -1,5 +1,12 @@
 /* Functions from 0x80006680 to 0x800EBFE8, found by decomp-toolkit. */
 #include "common.h"
+typedef struct F2B2E4Obj {
+    char pad0[0x18];
+    s32 cls;
+    char pad1C[0xEC];
+    s32 f108;
+    s32 f10C;
+} F2B2E4Obj;
 #define LZ_GETBIT(bit) \
     do { \
         if (mask == 0x8000) { \
