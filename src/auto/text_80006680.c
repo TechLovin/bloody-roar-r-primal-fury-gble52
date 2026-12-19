@@ -8039,15 +8039,11 @@ void fn_800112E8(void *a0, s32 unused) {
 
 void fn_800114F0(EOwner *p, s32 mode) {
     u8 sp[0x30];
-    ESlot *s;
-    s32 off;
     s32 i;
-    EObj *o;
     fn_80102F84(sp);
-    off = 0;
     for (i = 0; i < p->count; i++) {
-        s = (ESlot *)((char *)p->slots + off);
-        o = s->obj;
+        ESlot *s = (ESlot *)((char *)p->slots + i * 0xB4);
+        EObj *o = s->obj;
         if (o != NULL) {
             switch (mode) {
             case 0:
@@ -8068,7 +8064,6 @@ void fn_800114F0(EOwner *p, s32 mode) {
                 break;
             }
         }
-        off += 0xB4;
     }
 }
 
@@ -72593,15 +72588,16 @@ void fn_800EBB0C(char *arg0, u32 *arg1, u32 *arg2) {
 }
 
 void *__va_arg(__va_list_struct *ap, unsigned char type) {
-    char *addr;
+    int reg = ap->gpr;
     char *regp = &ap->gpr;
-    int reg = *regp;
     int max_reg = 8;
     int size = 4;
     int inc = 1;
     int even = 0;
     int base = 0;
     int stride = 4;
+    int mask;
+    char *addr;
 
     if (type == 4) {
         addr = (char *)(((int)ap->input_arg_area + 15) & ~15);
@@ -72625,10 +72621,10 @@ void *__va_arg(__va_list_struct *ap, unsigned char type) {
     }
     if (reg < max_reg) {
         reg += even;
-        *regp = reg + inc;
         addr = ap->reg_save_area + (base + reg * stride);
+        *regp = reg + inc;
     } else {
-        int mask = ~(size - 1);
+        mask = ~(size - 1);
         *regp = 8;
         addr = (char *)(mask & ((size + (int)ap->input_arg_area) - 1));
         ap->input_arg_area = addr + size;
