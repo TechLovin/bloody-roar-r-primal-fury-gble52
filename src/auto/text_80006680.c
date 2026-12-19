@@ -4952,8 +4952,8 @@ G16 *fn_80016DE4(s32 arg0, O16 *arg1) {
     p->unk30 = zero;
     p->count = arg0;
     p->ents = (u8 *)p + 0x40;
-    off = i = 0;
-    for (; i < p->count; i++) {
+    off = zero;
+    for (i = 0; i < p->count; i++) {
         *(s32 *)(p->ents + off) = 3;
         *(s32 *)(p->ents + off + 4) = zero;
         *(s32 *)(p->ents + off + 8) = zero;
@@ -5852,7 +5852,8 @@ void fn_8001DFAC(void *arg0) {
 void fn_8001E194(void *, int);
 #pragma inline_depth(0)
 void fn_8001E30C(char *self, int arg) {
-    u16 h;
+    u32 h;
+    u32 f;
     switch (arg) {
     case -1:
         if (*(s32 *)(self + 0x260) == 0x3BFF) {
@@ -5882,16 +5883,15 @@ void fn_8001E30C(char *self, int arg) {
             *(s32 *)(self + 0x818) = 4;
         }
         break;
-    case 5: {
-        u32 f = *(u32 *)(self + 0x818) & 8;
-        if (f == 0) {
+    case 5:
+        f = *(u32 *)(self + 0x818) & 8;
+        if (!f) {
             h = *(u16 *)(self + 0x376);
-            if ((h & 0x200) && (h & 0x30) && f == 0) {
+            if ((h & 0x200) && (h & 0x30) && !f) {
                 fn_8001E194(self, 1);
             }
         }
         break;
-    }
     }
 }
 #pragma inline_depth(1000)
