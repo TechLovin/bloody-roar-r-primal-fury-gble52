@@ -3177,7 +3177,7 @@ s32 fn_800FC070(s32 arg0, s32 arg1, s32 arg2) {
     EXIUnlock(0);
     return !err;
 }
-#pragma peephole on
+
 s32 fn_800FC194(void) {
     extern s32 Scb_801CFE00[];
     extern s32 OSDisableInterrupts(void);
@@ -8120,7 +8120,10 @@ s32 fn_8011304C(u32 arg0, s32 arg1, s32 arg2, s32 arg3) {
     err = !EXIImm(lbl_801FEFA0, &cmd, 4, 1, 0);
     err |= !EXISync(lbl_801FEFA0);
     err |= !EXIDma(lbl_801FEFA0, arg1, arg2, 1, fn_8011269C);
-    return err == 0;
+    if (err) {
+        return 0;
+    }
+    return 1;
 }
 
 void fn_801132A4(s32 arg0, u32 arg1) {
