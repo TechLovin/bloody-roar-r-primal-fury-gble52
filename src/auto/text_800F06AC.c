@@ -7940,19 +7940,23 @@ u32 SISetXY(u32 x, u32 y) {
 u32 fn_80100924(u32 poll) {
     s32 enabled;
     u32 en;
+    u32 *p;
+    volatile u32 *hw;
     if (poll == 0) {
         return Si_801A07E0.poll;
     }
     enabled = OSDisableInterrupts();
     poll >>= 24;
     en = (poll & 0xF0) >> 4;
-    Si_801A07E0.poll &= ~en;
+    p = &Si_801A07E0.poll;
+    *p &= ~en;
     poll &= (en | 0x03FFFFF0);
     poll &= 0xFC0000FF;
-    Si_801A07E0.poll |= poll;
-    poll = Si_801A07E0.poll;
-    __SIRegs[14] = 0x80000000;
-    __SIRegs[12] = poll;
+    *p |= poll;
+    poll = *p;
+    hw = __SIRegs;
+    hw[14] = 0x80000000;
+    hw[12] = poll;
     OSRestoreInterrupts(enabled);
     return poll;
 }
@@ -15191,6 +15195,19 @@ s32 fn_80111070(s32 arg0, s8 *arg1) {
         return 1;
     }
     return 0;
+}
+static inline s32 fn_801112F0_chk(u8 *cb, u8 *q) {
+    extern char lbl_801D10F8[];
+    s32 fn_800ED080(u8 *, u8 *, s32);
+    if (*q == 0xFF) {
+        return -4;
+    }
+    if (*(char **)(cb + 0x10C) == lbl_801D10F8
+        || (fn_800ED080(q, *(u8 **)(cb + 0x10C), 4) == 0
+            && fn_800ED080(q + 4, *(u8 **)(cb + 0x10C) + 4, 2) == 0)) {
+        return 0;
+    }
+    return -0xA;
 }
 #pragma peephole off
 s32 fn_801110D8(u8 *arg0, u8 *arg1) {
