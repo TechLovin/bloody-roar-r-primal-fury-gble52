@@ -5914,6 +5914,34 @@ s32 fn_8001A3C4(s32 arg0, s32 arg1) {
     }
     return *(s32 *)(r + 0x38);
 }
+
+void fn_8001A3FC(RelocTable *tbl) {
+    u32 i, j;
+    RelocEntry *e;
+    for (i = 1; i <= tbl->count; i++) {
+        tbl->entries[i - 1] = (RelocEntry *)((u32)tbl->entries[i - 1] + (u32)tbl);
+    }
+    for (i = 0; i < tbl->count; i++) {
+        for (j = 0; j < tbl->entries[i]->count; j++) {
+            tbl->entries[i]->data[j] += (u32)tbl;
+        }
+        e = tbl->entries[i];
+        if (e->type == 8 || e->type - 9 <= 1) {
+            if (e->flags & 1) {
+                e->data[e->count] += (u32)tbl;
+            } else if (e->extra != 0) {
+                for (j = e->count; j < tbl->entries[i]->count + tbl->entries[i]->extra; j++) {
+                    tbl->entries[i]->data[j] += (u32)tbl;
+                }
+            } else {
+                for (j = e->count; j < tbl->entries[i]->count * 2; j++) {
+                    tbl->entries[i]->data[j] += (u32)tbl;
+                }
+            }
+        }
+    }
+}
+
 #pragma dont_inline reset
 
 s32 fn_8001A544(u32 fmt, s32 w, s32 h) {
