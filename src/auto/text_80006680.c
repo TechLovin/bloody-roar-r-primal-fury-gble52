@@ -25073,7 +25073,7 @@ void fn_800AED1C(s32 arg0, f32 *arg1, f32 *arg2, s32 arg3) {
 }
 
 void fn_800B08DC(void *, u8, void *);
-void fn_800AEDB8(void *arg1, f32 farg0) {
+void fn_800AEDB8(void *arg0, void *arg1, f32 farg0) {
     extern void *fn_800AB49C(s32);
     f32 v[3];
     f32 sp2C[3], sp20[3], sp14[3];
