@@ -48585,8 +48585,9 @@ s32 fn_8009D098(S9D098 *arg0, u32 arg1) {
                 arg0->unk14--;
             }
             arg0->unk10 -= arg0->unkC;
-            arg0->unk8--;
-            if (arg0->unk8 <= 0) {
+            t = arg0->unk8 - 1;
+            arg0->unk8 = t;
+            if (t <= 0) {
                 arg0->unk0 = 0xF0;
             } else if (arg0->unk8 < 0xE) {
                 if (arg0->unk4 & 0x400) {
