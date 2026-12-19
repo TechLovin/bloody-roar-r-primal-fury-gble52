@@ -9477,6 +9477,7 @@ s32 fn_8001D3D4(s32 arg0) {
 void fn_8001D3EC(u8 *arg0, s32 arg1) {
     extern char jumptable_8017C798[];
     extern void fn_80008924(const char *, ...);
+    char *base = jumptable_8017C798;
     s32 i;
     u32 bits;
     char **names;
@@ -9485,13 +9486,14 @@ void fn_8001D3EC(u8 *arg0, s32 arg1) {
         fn_80008924("AF");
         i = 0;
         bits = *(u32 *)(arg0 + 0x120);
-        names = (char **)(jumptable_8017C798 + 0x220);
+        names = (char **)(base + i * 4 + 0x220);
         do {
             if (bits & 1) {
-                fn_80008924(" %s", names[i]);
+                fn_80008924(" %s", *names);
             }
             i++;
             bits >>= 1;
+            names++;
         } while (i < 0x20);
         fn_80008924("\n");
         break;
@@ -9499,13 +9501,14 @@ void fn_8001D3EC(u8 *arg0, s32 arg1) {
         fn_80008924("PF");
         i = 0;
         bits = *(u32 *)(arg0 + 0x124);
-        names = (char **)(jumptable_8017C798 + 0x35C);
+        names = (char **)(base + i * 4 + 0x35C);
         do {
             if (bits & 1) {
-                fn_80008924(" %s", names[i]);
+                fn_80008924(" %s", *names);
             }
             i++;
             bits >>= 1;
+            names++;
         } while (i < 0x20);
         fn_80008924("\n");
         break;
@@ -9513,13 +9516,14 @@ void fn_8001D3EC(u8 *arg0, s32 arg1) {
         fn_80008924("NF");
         i = 0;
         bits = *(u32 *)(arg0 + 0x128);
-        names = (char **)(jumptable_8017C798 + 0x474);
+        names = (char **)(base + i * 4 + 0x474);
         do {
             if (bits & 1) {
-                fn_80008924(" %s", names[i]);
+                fn_80008924(" %s", *names);
             }
             i++;
             bits >>= 1;
+            names++;
         } while (i < 0x20);
         fn_80008924("\n");
         break;
@@ -9527,13 +9531,14 @@ void fn_8001D3EC(u8 *arg0, s32 arg1) {
         fn_80008924("KF");
         i = 0;
         bits = *(u32 *)(arg0 + 0x12C);
-        names = (char **)(jumptable_8017C798 + 0x574);
+        names = (char **)(base + i * 4 + 0x574);
         do {
             if (bits & 1) {
-                fn_80008924(" %s", names[i]);
+                fn_80008924(" %s", *names);
             }
             i++;
             bits >>= 1;
+            names++;
         } while (i < 0x20);
         fn_80008924("\n");
         break;
@@ -9541,13 +9546,14 @@ void fn_8001D3EC(u8 *arg0, s32 arg1) {
         fn_80008924("DF");
         i = 0;
         bits = *(u32 *)(arg0 + 0x130);
-        names = (char **)(jumptable_8017C798 + 0x680);
+        names = (char **)(base + i * 4 + 0x680);
         do {
             if (bits & 1) {
-                fn_80008924(" %s", names[i]);
+                fn_80008924(" %s", *names);
             }
             i++;
             bits >>= 1;
+            names++;
         } while (i < 0x20);
         fn_80008924("\n");
         break;
@@ -9555,13 +9561,14 @@ void fn_8001D3EC(u8 *arg0, s32 arg1) {
         fn_80008924("EF");
         i = 0;
         bits = *(u32 *)(arg0 + 0x134);
-        names = (char **)(jumptable_8017C798 + 0x798);
+        names = (char **)(base + i * 4 + 0x798);
         do {
             if (bits & 1) {
-                fn_80008924(" %s", names[i]);
+                fn_80008924(" %s", *names);
             }
             i++;
             bits >>= 1;
+            names++;
         } while (i < 0x20);
         fn_80008924("\n");
         break;
@@ -10382,7 +10389,7 @@ s32 fn_80022E94(void *arg0, s32 arg1) {
 }
 
 #pragma dont_inline reset
-void fn_80022EEC(void) {
+void fn_80022EEC(void *arg0, s32 unused) {
 
 }
 
@@ -12603,7 +12610,7 @@ void fn_8002DBD0(s32 *a, s32 arg1) {
 }
 
 void fn_8002DE9C(u8 *arg0) {
-    s32 i, x, j, v;
+    s32 v, x, j, i;
     fn_8002DE9C_Ent *ents[2];
     s32 a, n;
 
@@ -29056,12 +29063,9 @@ void fn_800ADC38(u8 *arg0, void *arg1) {
             GXWGFifoF.u32 = (u32)c;
         }
         if (*(u16 *)(arg0 + 4) & 0x400) {
-            f32 z = v[2];
-            f32 y = v[1];
-            f32 x = v[0];
             fn_8011DB5C(sp1C);
             fn_8011DEDC(sp5C);
-            fn_8011D914(spF0, sp1C, sp5C, &spAC, &spA8, &spA4, x, y, z);
+            fn_8011D914(spF0, sp1C, sp5C, &spAC, &spA8, &spA4, v[0], v[1], v[2]);
             GXWGFifoF.f32 = spAC / lbl_8020118C;
             GXWGFifoF.f32 = spA8 / lbl_8020119C;
         } else if (uv != NULL) {
