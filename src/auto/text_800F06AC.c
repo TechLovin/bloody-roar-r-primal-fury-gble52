@@ -1467,6 +1467,7 @@ s32 fn_800F3A08(void) {
     return M2C_ERROR(/* unknown instruction: mfmsr $r3 */);
 }
 
+#pragma scheduling off
 #pragma peephole off
 s32 fn_800F3A18(u32 addr, u32 size, u8 type) {
     u32 last = size + addr - 1;
@@ -1494,6 +1495,7 @@ s32 fn_800F3A18(u32 addr, u32 size, u8 type) {
     return ret;
 }
 #pragma peephole reset
+#pragma scheduling reset
 s32 fn_800F3B8C(void *, void *, u32 *, s32, s32);
 #pragma dont_inline on
 s32 fn_800F3CF0(void) {
@@ -8160,6 +8162,36 @@ s32 fn_801107E0(s32 arg0) {
     return 0;
 }
 
+void fn_8011088C(s32 arg0, s32 arg1) {
+    char *p = lbl_801D0ED8 + arg0 * 0x110;
+    void (*cb)(s32, s32);
+    s32 n;
+    if (arg1 >= 0) {
+        n = ++*(s32 *)(p + 0x24);
+        if (n < 5) {
+            arg1 = fn_8010CF58(arg0, *(s32 *)(p + 0xC) * n, fn_8011088C);
+            if (arg1 >= 0) {
+                return;
+            }
+        } else if (n < 10) {
+            s32 k = n - 5;
+            arg1 = fn_8010E9B8(arg0, *(s32 *)(p + 0xC) * k, 0x2000, *(s32 *)(p + 0x80) + (k << 13), fn_8011088C);
+            if (arg1 >= 0) {
+                return;
+            }
+        } else {
+            *(s32 *)(p + 0x84) = *(s32 *)(p + 0x80) + 0x2000;
+            memcpy(*(void **)(p + 0x84), *(char **)(p + 0x80) + 0x4000, 0x2000);
+            *(s32 *)(p + 0x88) = *(s32 *)(p + 0x80) + 0x6000;
+            memcpy(*(void **)(p + 0x88), *(char **)(p + 0x80) + 0x8000, 0x2000);
+        }
+    }
+    cb = *(void (**)(s32, s32))(p + 0xD0);
+    *(s32 *)(p + 0xD0) = 0;
+    fn_8010D1C4((s32 *)p, arg1);
+    cb(arg0, arg1);
+}
+
 #pragma optimization_level 0
 void fn_80111028(s32 arg0, s32 arg1) {
     s32 fn_800F919C();
@@ -10476,7 +10508,6 @@ void fn_8011BCEC(u32 a, u32 b, u32 c, u32 d, u32 e, u32 f, u32 g, u32 h, u8 i, u
 }
 
 void fn_8011C0BC(s32 arg0, s32 arg1, s32 arg2) {
-    u8 *g;
     switch (arg0) {
     case 0:
         *(u32 *)((u8 *)gx + 0x120) = (*(u32 *)((u8 *)gx + 0x120) & 0xFFFFFFF8) | arg2;
@@ -10495,10 +10526,9 @@ void fn_8011C0BC(s32 arg0, s32 arg1, s32 arg2) {
         *(u32 *)((u8 *)gx + 0x120) = (*(u32 *)((u8 *)gx + 0x120) & 0xFF1FFFFF) | (arg1 << 21);
         break;
     }
-    g = gx;
     GXWGFifo.u8 = 0x61;
-    GXWGFifo.u32 = *(u32 *)(g + 0x120);
-    *(u32 *)(g + 0x4F4) |= 3;
+    GXWGFifo.u32 = *(u32 *)((u8 *)gx + 0x120);
+    *(u32 *)((u8 *)gx + 0x4F4) |= 3;
     *(u16 *)((u8 *)gx + 2) = 0;
 }
 
