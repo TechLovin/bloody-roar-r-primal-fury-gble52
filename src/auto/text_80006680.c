@@ -26276,7 +26276,7 @@ void *fn_800836A8(S836 *a, s32 mode) {
     return a;
 }
 
-s32 fn_800876F8(void) {
+s32 fn_800876F8() {
     extern void fn_8000FD54(s32);
     extern void fn_800C9A68(void);
     extern void fn_8000AC94(s32);
