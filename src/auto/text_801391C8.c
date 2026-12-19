@@ -17,6 +17,7 @@ static inline void setposB_4516C(S4516C *o, V3_4516C *p, char *base) {
             extern void fn_80144888(void *, f32);
             char t1[12], t2[12];
             f32 t3[3];
+            char padH[36];
             fn_80143880(o, t1);
             fn_80103514(t2, base + 0xB8, base + 0xC4, t1);
             fn_801038DC(t2, p, t3);
@@ -6350,6 +6351,8 @@ s32 fn_8014516C(S4516C *o, D4516C *d) {
     extern M2C_UNK lbl_801FF0F8, lbl_801FF108;
     char *base = lbl_801A6158;
     char spA0[12];
+    char padA[36], padB[36];
+    V3_4516C *v;
     o->f8 = d->f4;
     setflags_4516C(o, d->f4);
     if (o != NULL) {
@@ -6366,7 +6369,7 @@ s32 fn_8014516C(S4516C *o, D4516C *d) {
     setf38_4516C(o, d->f28);
     setf3C_4516C(o, d->f2C);
     if (d->f4 & 1) {
-        V3_4516C *v = (V3_4516C *)d->f24;
+        v = (V3_4516C *)d->f24;
         if (v != NULL) {
             setposB_4516C(o, v, base);
         } else {
@@ -14681,26 +14684,25 @@ void fn_8015C39C(s32 *arg0, s32 a1, s32 a2, s32 a3, s32 a4, s32 a5, s32 a6, s32 
 }
 
 void fn_8015C49C(s32 *base, s32 type, s32 ptrv, s32 idx) {
+    Owner8015 *o = (Owner8015 *)base;
     s32 *ptr = (s32 *)ptrv;
-    u8 *arg0 = (u8 *)base;
-    Slot8015 *s = (Slot8015 *)(arg0 + idx * 8 + 0x44);
-    Slot8015 old = *s;
+    Slot8015 old = o->slots[idx];
     u8 *tab = (u8 *)lbl_801A77C8;
     s32 k;
 
-    s->type = type;
-    s->ptr = ptr;
+    o->slots[idx].type = type;
+    o->slots[idx].ptr = ptr;
     KIND8015(k, ptr);
-    s->kind = k;
-    s->state = 0xFF;
+    o->slots[idx].kind = k;
+    o->slots[idx].state = 0xFF;
     if (type == 7) {
-        s->kind = 0;
-        s->state = 7;
-        s->ptr = 0;
+        o->slots[idx].kind = 0;
+        o->slots[idx].state = 7;
+        o->slots[idx].ptr = 0;
     } else if (type >= 7 && type < 16) {
         s32 v;
-        s->ptr = 0;
-        s->state = 6;
+        o->slots[idx].ptr = 0;
+        o->slots[idx].state = 6;
         switch (type) {
         case 9: v = 7; break;
         case 10: v = 6; break;
@@ -14711,19 +14713,19 @@ void fn_8015C49C(s32 *base, s32 type, s32 ptrv, s32 idx) {
         case 15: v = 1; break;
         default: v = 0; break;
         }
-        if (arg0[0x21] == 0xFF) {
-            arg0[0x21] = v;
-        } else if (arg0[0x21] != (u8)v) {
+        if (o->sel == 0xFF) {
+            o->sel = v;
+        } else if (o->sel != (u8)v) {
             fn_801615F4(&lbl_801FF370, 0x2EE, tab + 0x17C);
         }
-        s->kind = 6;
+        o->slots[idx].kind = 6;
     } else {
-        switch (s->kind) {
+        switch (o->slots[idx].kind) {
         case 0:
-            s->ptr = 0;
-            s->kind = 0;
-            s->type = 7;
-            s->state = 7;
+            o->slots[idx].ptr = 0;
+            o->slots[idx].kind = 0;
+            o->slots[idx].type = 7;
+            o->slots[idx].state = 7;
             break;
         case 1: {
             s32 ok;
@@ -14737,20 +14739,20 @@ void fn_8015C49C(s32 *base, s32 type, s32 ptrv, s32 idx) {
             if (ok == 0) {
                 fn_801615F4(&lbl_801FF370, 0x306, tab + 0x1A0);
             }
-            REF8015(s);
+            REF8015(&o->slots[idx]);
             break;
         }
         case 2:
             if (type != 5) {
                 fn_801615F4(&lbl_801FF370, 0x310, tab + 0x190);
             }
-            s->state = 4;
+            o->slots[idx].state = 4;
             break;
         case 3:
             if (type != 5) {
                 fn_801615F4(&lbl_801FF370, 0x314, tab + 0x190);
             }
-            s->state = 5;
+            o->slots[idx].state = 5;
             break;
         case 4: {
             s32 ok = ((u32)(type - 5) <= 1) ? 1 : 0;
@@ -14760,8 +14762,8 @@ void fn_8015C49C(s32 *base, s32 type, s32 ptrv, s32 idx) {
             if (((u8 *)ptr)[0xC] != 6) {
                 fn_801615F4(&lbl_801FF370, 0x30B, tab + 0x1E4);
             }
-            s->type = 6;
-            REF8015(s);
+            o->slots[idx].type = 6;
+            REF8015(&o->slots[idx]);
             break;
         }
         default:
@@ -17124,16 +17126,16 @@ void fn_801648A8(void) {
             }
             switch (t->type) {
             case 0: {
-                s8 *s = (s8 *)t->p;
+                s8 *b = (s8 *)t;
                 n = 0;
-                if (s != NULL) {
-                    s32 len = strlen((char *)s);
+                if ((s8 *)&t->p != NULL) {
+                    s32 len = strlen((char *)&t->p);
                     s32 i;
                     for (i = 0; i < len; i++) {
-                        if (s[i] != '\\') {
+                        if (b[i + 8] != '\\') {
                             n++;
                         } else {
-                            s8 c = s[++i];
+                            s8 c = b[++i + 8];
                             if (c == 'c' || c == 'C') {
                                 i += 6;
                             }
@@ -17150,7 +17152,7 @@ void fn_801648A8(void) {
                 }
                 fn_80163FC4(6, 10.0f, 10.0f);
                 sp14 = sp28;
-                fn_80164088(s, (u8 *)q14, (f32)(col * 10), 10.0f * y);
+                fn_80164088((s8 *)&t->p, (u8 *)q14, (f32)(col * 10), 10.0f * y);
                 col = n + col + 2;
                 break;
             }
