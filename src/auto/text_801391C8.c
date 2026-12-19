@@ -5834,25 +5834,26 @@ void fn_801490B0(s32 arg0, s32 arg1, s32 arg2) {
 
 extern u8 lbl_801FF130;
 extern u8 lbl_801FF138;
-void fn_801491E0(void *arg0, void *arg1, s32 arg2) {
-    extern struct { u32 a; u32 b; u32 c; u32 d; } lbl_801F9A28;
+void fn_801491E0(O91E0 *arg0, void *arg1, s32 arg2) {
+    extern G9A28 lbl_801F9A28;
     extern s32 lbl_801A7120[];
     char sp54[0x30];
     char sp24[0x30];
     char sp84[0x30];
+    G9A28 *g = &lbl_801F9A28;
     s32 var_r26;
     s32 var_r30 = 0;
     u32 *p = (u32 *)fn_8014C834();
     u32 *q;
-    if (lbl_801F9A28.a != (u32)p && lbl_801F9A28.b != 1) {
-        var_r30 = 1;
+    if (g->a != (u32)p && g->b != 1) {
+        var_r30 |= 1;
     }
-    if (lbl_801F9A28.c != *(u32 *)((char *)arg0 + 0x14) && lbl_801F9A28.d != 1) {
+    if (g->c != (u32)arg0->f14 && g->d != 1) {
         var_r30 |= 2;
     }
     if (var_r30 != 0) {
         var_r26 = 0;
-        if (p[5] & 0x80) var_r26 = 1;
+        if (p[5] & 0x80) var_r26 |= 1;
         if (fn_8013A12C(0, 1) != 0) var_r26 |= 3;
         if (fn_8013A12C(0, 2) != 0) var_r26 |= 5;
         var_r30 |= var_r26;
@@ -5873,7 +5874,7 @@ void fn_801491E0(void *arg0, void *arg1, s32 arg2) {
             }
         }
         if ((var_r30 | 2) != 0) {
-            q = *(u32 **)((char *)arg0 + 0x14);
+            q = arg0->f14;
             if (q != 0) {
                 s32 r;
                 if (q == 0) {
@@ -5887,7 +5888,7 @@ void fn_801491E0(void *arg0, void *arg1, s32 arg2) {
                     fn_8014D598(q);
                 }
             }
-            fn_80102FE4(arg1, (char *)*(u32 **)((char *)arg0 + 0x14) + 0x44, sp24);
+            fn_80102FE4(arg1, (char *)arg0->f14 + 0x44, sp24);
             fn_8011DC60((s32)sp24, 3);
             lbl_801A7120[3] = lbl_801A7120[3] + 1;
             if (var_r30 & 1) {
@@ -8163,7 +8164,7 @@ extern void fn_801022D4(void *);
 extern void fn_80102BF8(s32);
 extern void fn_80102A70(void);
 extern u32 VIGetTvFormat(void);
-extern void fn_8014FA58(void);
+extern void fn_8014FA58(void *);
 extern void fn_8014FCA8(s32);
 extern void fn_8014FE90(void);
 extern void fn_80101994();
@@ -13832,9 +13833,8 @@ void fn_801662A8(void *arg0, f32 farg0) {
     f32 x = v[0xB];
     f32 z = v[0xC];
     f32 y = v[0xD];
-    f32 w = farg0;
+    f32 s1, c1, s2, c2, t, a, b, q, w;
     f32 ang;
-    f32 s1, c1, s2, c2, t, a, b, q;
 
     sp28 = y;
     *(u32 *)&sp28 &= 0x7FFFFFFF;
@@ -13876,6 +13876,7 @@ void fn_801662A8(void *arg0, f32 farg0) {
         f64 d2 = lbl_80201F18 * fn_801592A8();
         f32 ang2;
         f32 g;
+        w = farg0;
         ang2 = (f32) (lbl_80201F10 * d2);
         g = x * fn_800F04D8(w);
         a = g * fn_800F0344(ang2);
