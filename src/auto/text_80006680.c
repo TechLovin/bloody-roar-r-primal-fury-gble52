@@ -1,6 +1,34 @@
 /* Functions from 0x80006680 to 0x800EBFE8, found by decomp-toolkit. */
 #include "common.h"
 
+typedef struct PageRange {
+    s16 start, end;
+} PageRange;
+
+typedef struct Lbl80178CE8 {
+    u8 pad[0xD34];
+    PageRange ranges[1];
+} Lbl80178CE8;
+
+extern Lbl80178CE8 lbl_80178CE8;
+
+typedef struct ColorItem {
+    u8 pad[0x5C];
+    u32 color;
+} ColorItem;
+
+typedef struct SelMenuA {
+    u8 pad_00[0xAC];
+    ColorItem *items[0x4C];
+    s32 sel;
+    u8 pad_1E0[8];
+    s32 page;
+} SelMenuA;
+
+typedef struct SelMenuB {
+    ColorItem *items[13];
+} SelMenuB;
+
 typedef struct RelocEntry {
     u32 count;
     u32 type;
@@ -10111,6 +10139,66 @@ void *fn_8003E2E8(s32 arg0, s32 arg1) {
     return p + arg0 * 0x1C;
 }
 
+extern s32 fn_8003E650(s32 *, u32);
+void fn_8003E358(s32 *arg0, s32 arg1) {
+    extern char lbl_801ABBE8[];
+    extern char lbl_801A8760[];
+    extern s32 *lbl_801FF540[2];
+    s32 *p = (s32 *)lbl_801ABBE8;
+    s32 *q = p + 0x104;
+    s32 i;
+    s32 *r;
+    q[0] = 0;
+    q[1] = 0;
+    q[2] = 0;
+    q[3] = 0;
+    q[4] = 0;
+    q[5] = 0;
+    q[6] = 0;
+    q[7] = 0;
+    p[0x110] = (s32)arg0;
+    if (arg0 != 0) {
+        r = fn_80007F88(0x13, fn_8003E650, 8);
+        r[0] = 0;
+        r[1] = arg1;
+        q[9] = arg0[5];
+        q[10] = arg0[6];
+        q[11] = arg0[7];
+        for (i = 0; i < 5; i++) {
+            p[0] = 0;
+            *(s16 *)(p + 1) = -1;
+            p[0x2A] = 0;
+            p[0x2C] = 0;
+            p[0x2D] = 0;
+            p[0x30] = 0;
+            p[0x31] = 0;
+            p[2] = 0;
+            p[0x10] = 0;
+            p[0x11] = 0;
+            p[0x12] = 0;
+            p[4] = 0;
+            p[10] = 0;
+            p[5] = 0;
+            p[0xB] = 0;
+            p[6] = 0;
+            p[0xC] = 0;
+            p[0x16] = 0;
+            p[0x24] = 0;
+            p[0x25] = 0;
+            p[0x26] = 0;
+            p[0x18] = 0;
+            p[0x1E] = 0;
+            p[0x19] = 0;
+            p[0x1F] = 0;
+            p[0x1A] = 0;
+            p[0x20] = 0;
+            p += 0x34;
+        }
+        lbl_801FF540[0] = (s32 *)fn_80007870(lbl_801A8760, 0xE10);
+        lbl_801FF540[1] = (s32 *)fn_80007870(lbl_801A8760, 0xE10);
+    }
+}
+
 s32 fn_8003E648(void) {
     return 0;
 }
@@ -11782,6 +11870,63 @@ s32 fn_8005A768(void *arg0) {
     *(s32 *)(lbl_801A8D78 + 0x60) = 0;
     fn_800083E8(0x20000);
     return 0;
+}
+
+void fn_8005AB14(Fn8005AB14Obj *arg0) {
+    arg0->unk0 = 0;
+    arg0->unk1 = 0;
+    arg0->unk2 = 0;
+    arg0->unk3 = 0;
+    arg0->unk4 = 3;
+    arg0->unk6 = 1;
+    arg0->unk8 = 0x64;
+    arg0->unkA = 0x64;
+    arg0->unkC = 0x64;
+    arg0->unkE = 1;
+    arg0->unk10 = 1;
+    arg0->unk12 = 1;
+    arg0->unk14 = 1;
+    arg0->unk16 = 1;
+    arg0->unk18 = 1;
+    arg0->unk1A = 1;
+    arg0->unk1C = 0;
+    arg0->unk20 = 0;
+    arg0->unk24 = 0;
+    arg0->unk28 = 0;
+    arg0->unk2C = 0;
+    arg0->unk30 = 3;
+    arg0->unk32 = 2;
+    arg0->unk34 = 3;
+    arg0->unk36 = 2;
+    arg0->unk38 = 3;
+    arg0->unk3A = 1;
+    arg0->unk3C = 0x80;
+    arg0->unk3E = 1;
+    arg0->unk40 = 1;
+    arg0->unk42 = 1;
+    arg0->unk44 = 1;
+    arg0->unk46 = 1;
+    arg0->unk48 = 0;
+    arg0->unk4A = 0;
+    arg0->unk4C = 0;
+    arg0->unk4E = 0;
+    arg0->unk50 = 0;
+    arg0->unk52 = 0;
+    arg0->unk54 = 0;
+    arg0->unk58 = 0;
+    arg0->unk5A = 0;
+    fn_8003A81C(0, 2, 0x64, 3);
+    fn_8003DE6C(0);
+    arg0->unk6 = fn_800FC194();
+    switch (arg0->unk6) {
+    case 0:
+        arg0->unk6 = 0;
+        break;
+    case 1:
+        arg0->unk6 = 1;
+        break;
+    }
+    fn_8008E818(arg0->unk6);
 }
 
 void fn_8008E818(s32 arg0);
@@ -19943,21 +20088,20 @@ extern char lbl_801FEE90[];
 #pragma push
 #pragma dont_inline on
 void fn_800C9E4C(void *arg0, s32 a1, s32 arg2, s32 arg3) {
-    S9E4C *arg1 = (S9E4C *)a1;
     char sp20[16];
-    s32 type = arg1->type;
+    s32 type = ((S9E4C *)a1)->type;
     u16 var;
 
     switch (type) {
     case 8:
     case 9:
         var = (type == 8) ? 0x10 : 0x100;
-        fn_8011B5A8(sp20, (arg1->items + arg1->count)[arg3], arg1->unk8, var);
+        fn_8011B5A8(sp20, (((S9E4C *)a1)->items + ((S9E4C *)a1)->count)[arg3], ((S9E4C *)a1)->unk8, var);
         fn_8011B5F0(sp20, 0);
-        fn_8011B1C8(arg0, arg1->items[arg2], (u16)arg1->unkC, (u16)arg1->unk10, arg1->type, 0, 0, 0, 0);
+        fn_8011B1C8(arg0, ((S9E4C *)a1)->items[arg2], (u16)((S9E4C *)a1)->unkC, (u16)((S9E4C *)a1)->unk10, ((S9E4C *)a1)->type, 0, 0, 0, 0);
         break;
     case 0: case 1: case 2: case 3: case 4: case 5: case 6: case 14:
-        fn_8011AF54(arg0, arg1->items[arg2], (u16)arg1->unkC, (u16)arg1->unk10, 0, 0, 0, 0);
+        fn_8011AF54(arg0, ((S9E4C *)a1)->items[arg2], (u16)((S9E4C *)a1)->unkC, (u16)((S9E4C *)a1)->unk10, 0, 0, 0, 0);
         break;
     default:
         fn_801615F4(lbl_8019A930, 0x140, lbl_801FEE90);
