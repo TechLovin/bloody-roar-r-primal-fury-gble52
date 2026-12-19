@@ -6893,6 +6893,25 @@ void *fn_8014E84C(char *a, void *b) {
     return b;
 }
 
+extern void fn_8014D598(void *);
+extern u8 lbl_801FF198;
+
+static inline void fn_8014EA20_check(EA20Obj *o) {
+    int r;
+    if (o != 0) {
+        if (o == 0) {
+            fn_801615F4(&lbl_801FF198, 0x232, &lbl_801FF18C);
+        }
+        r = 0;
+        if (!(o->flags & 0x800000) && (o->flags & 0x40)) {
+            r = 1;
+        }
+        if (r) {
+            fn_8014D598(o);
+        }
+    }
+}
+
 void fn_8014E958(Obj58 *arg0, s32 arg1, s32 arg2, s32 arg3, u32 arg4) {
     Obj58 *p;
     s32 mask;
@@ -6916,7 +6935,7 @@ void fn_8014E958(Obj58 *arg0, s32 arg1, s32 arg2, s32 arg3, u32 arg4) {
 }
 
 void fn_8014EA20(EA20Obj *o, char *p, int a, int arg) {
-    extern char lbl_801FF198[];
+    extern u8 lbl_801FF198;
     extern char lbl_801F9A38[];
     extern s32 lbl_801FFF44, lbl_801FFF54, lbl_801FFF5C;
     extern void **lbl_801FF180, **lbl_801FF184, **lbl_801FF188;
@@ -6928,7 +6947,7 @@ void fn_8014EA20(EA20Obj *o, char *p, int a, int arg) {
         if (o != 0) {
             int r;
             if (o == 0) {
-                fn_801615F4(lbl_801FF198, 0x232, &lbl_801FF18C);
+                fn_801615F4(&lbl_801FF198, 0x232, &lbl_801FF18C);
             }
             r = 0;
             if (!(o->flags & 0x800000) && (o->flags & 0x40)) {
