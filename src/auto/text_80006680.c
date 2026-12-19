@@ -11533,10 +11533,10 @@ void fn_800AED1C(s32 arg0, f32 *arg1, f32 *arg2, s32 arg3) {
 extern void fn_800B083C(f32 *);
 extern void fn_80103888(void *, f32 *, f32 *);
 extern void fn_800AB744(u32 *);
-extern void fn_800AC108(void *, s32, s32, s32, s32, s32, s32, s32, s32, s32);
-extern void fn_800AB8D0(void *, s32, s32, s32, s32);
+extern void fn_800AC108(void *, void *, s32, s32, s32, s32, s32, s32, s32);
+extern void fn_800AB8D0(void *, void *, s32, s32, s32);
 extern void *fn_800AB49C(s32);
-void fn_800AF7A8(f32 a, f32 b, void *arg1, s32 arg2) {
+void fn_800AF7A8(s32 unused, void *arg1, void *arg2, f32 a, f32 b) {
     Vec3_ v[3];
     u32 i;
     for (i = 0; i < 3; i++) {
@@ -11547,7 +11547,7 @@ void fn_800AF7A8(f32 a, f32 b, void *arg1, s32 arg2) {
     for (i = 0; i < 3; i++) {
         fn_80103888(arg1, (f32 *)&v[i], (f32 *)&v[i]);
     }
-    fn_800AC108(v, arg2, 0, 0, 0, 3, 0, 0, 0, 0x300);
+    fn_800AC108(v, arg2, 0, 0, 0, 3, 0, 0, 0x300);
 }
 
 void fn_800AFAA4(s32 arg0) {
