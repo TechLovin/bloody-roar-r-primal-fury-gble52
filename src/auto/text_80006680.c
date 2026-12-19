@@ -5770,7 +5770,7 @@ void *fn_80022DCC(s32 *arg0) {
 }
 
 #pragma dont_inline on
-s32 fn_80022E94(void *arg0) {
+s32 fn_80022E94(void *arg0, s32 arg1) {
     extern E64 lbl_801A8C74[];
     void *temp_r4 = *(void **)((u8 *)arg0 + 0x3C);
     if (temp_r4 == NULL) {
