@@ -1112,6 +1112,10 @@ extern volatile GXWGPipeF GXWGFifoF : 0xCC008000;
 extern f32 lbl_8020114C;
 extern f32 lbl_8020147C;
 extern f32 lbl_802014C4;
+#define G30_(o) (*(s32 *)((u8 *)&lbl_801AAFF8 + (o)))
+#define H30_(o) (*(u32 *)((u8 *)lbl_801AA12C + (o)))
+#define P30_(o) (*(u32 *)(self + (o)))
+#define Q30_(o) (*(u32 *)(q + (o)))
 #define F_(p, o) (*(f32 *)((u8 *)(p) + (o)))
 #define W32_(v) (*(volatile f32 *)0xCC008000 = (v))
 #define W8_(v) (*(volatile u8 *)0xCC008000 = (v))
