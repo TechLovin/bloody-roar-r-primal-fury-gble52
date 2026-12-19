@@ -17711,7 +17711,7 @@ s32 fn_80048284(Fn48764Ctx *arg0, s32 arg1, s32 arg2) {
     extern f32 fn_80103BF4(void *);
     f32 buf[16];
     f32 c[3];
-    f32 pad[12];
+    f32 pad[9];
     s32 flags;
     s32 ok;
     char *o;
@@ -24706,6 +24706,76 @@ void fn_80097B88(s32 arg0) {
     extern char lbl_801A8760[];
     void fn_800077F8(void *, s32);
     fn_800077F8(lbl_801A8760, arg0);
+}
+
+s32 fn_80097BB4(s32 arg0, u32 arg1) {
+    extern void fn_800B34CC(void);
+    extern void fn_800B1104(void);
+    extern s32 fn_800B36B4(void *);
+    extern f32 lbl_80200FA8;
+    extern f32 lbl_80201068;
+    extern Word13858 lbl_8020105C;
+    extern Word13858 lbl_80201060;
+    extern Word13858 lbl_80201064;
+    extern u8 lbl_80179DA8[];
+    void fn_800B3704(void *, s32, s32, s32);
+    extern void fn_80141FAC(s32, Word13858 *);
+    W97BB4a sp64;
+    f32 sp60;
+    W97BB4b sp44;
+    W97BB4b sp28;
+    Word13858 sp24, sp20, sp1c, sp18, sp14, sp10;
+    s32 h;
+    s32 obj;
+    P97E40 *pk;
+    s32 *o;
+    s32 v;
+    sp64 = *(W97BB4a *)(lbl_80179DA8 + 0x60);
+    sp60 = lbl_80201068;
+    sp44 = *(W97BB4b *)(lbl_80179DA8 + 0x74);
+    sp28 = *(W97BB4b *)(lbl_80179DA8 + 0x90);
+    h = fn_801623A4(0x6000, 10, 0x80);
+    fn_800B3704(&sp28, (s32)&sp44, 0, 0);
+    fn_800B3704(&sp44, 0, (s32)&sp64, (s32)&sp60);
+    obj = fn_800B36B4(&sp28);
+    fn_801631CC(h, lbl_8020000A, obj);
+    pk = (P97E40 *)fn_80007870(lbl_801A8760, 8);
+    pk->b = arg1 >> 16;
+    pk->a = 0;
+    pk->d = 0;
+    pk->e = 0;
+    fn_80163294((void *)h, 5, fn_80097B88, pk);
+    fn_801628D4(h, fn_800B34CC, arg0, (u8)arg1);
+    fn_80142730((void *)obj, 0);
+    fn_801409F0((void *)obj, lbl_80200FA8);
+    switch ((arg1 >> 8) & 0xFF) {
+    case 1:
+        sp24 = lbl_8020105C;
+        o = (s32 *)obj;
+        v = 0;
+        if (o != NULL) v = o[3];
+        sp18 = sp24;
+        fn_80141FAC(v, &sp18);
+        break;
+    case 2:
+        sp20 = lbl_80201060;
+        o = (s32 *)obj;
+        v = 0;
+        if (o != NULL) v = o[3];
+        sp14 = sp20;
+        fn_80141FAC(v, &sp14);
+        break;
+    case 3:
+        sp1c = lbl_80201064;
+        o = (s32 *)obj;
+        v = 0;
+        if (o != NULL) v = o[3];
+        sp10 = sp1c;
+        fn_80141FAC(v, &sp10);
+        break;
+    }
+    fn_80161F10((void *)h, fn_800B1104, 0);
+    return h;
 }
 
 void fn_80096F38(void *a, s32 b);
@@ -37685,16 +37755,3 @@ void *__va_arg(__va_list_struct *ap, unsigned char type) {
 }
 typedef struct Ent { s32 a; s32 b; s32 c; s32 d; u8 e; u8 pad; u16 f; s32 g; } Ent;
 extern void fn_800B1104(void);
-typedef struct {
-    u8 pad0[0x1C];
-    u32 unk1C;
-    u8 pad20[4];
-    u32 unk24;
-    u8 pad28[0x138 - 0x28];
-    s64 unk138;
-    s64 unk140;
-    s64 unk148;
-    u8 pad150[0x162 - 0x150];
-    u16 unk162;
-    u16 unk164;
-} Unk800EAA88;
