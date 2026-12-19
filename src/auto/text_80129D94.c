@@ -2,6 +2,16 @@
 // split_file divides it into the game's real files (file_status shows its range).
 #include "common.h"
 
+typedef struct {
+    u8 pad[0x114];
+    u32 flags;
+    u8 pad2[0x174 - 0x118];
+    u32 a[2];
+    s32 b[2];
+    u32 c[2];
+    u32 d[2];
+} T129D94;
+
 extern void fn_801361D4(void *);
 void fn_80129D94(u8 *arg0, u32 *arg1, u8 arg2) {
     s32 temp;
