@@ -11938,7 +11938,7 @@ s32 fn_80116970(s32 arg0, s32 arg1) {
     blocks = (u32)(arg1 + 0x1FFF) >> 13;
     t = fn_80114960(a, 0);
     fn_80114960(a, t);
-    if (fn_80114C8C((void *)a) == 0) {
+    if (fn_80114C8C(a) == 0) {
         OSReport(str + 0x90, str + 0x198);
     } else {
         while (1) {
