@@ -2104,10 +2104,10 @@ void fn_8013EFDC(O8013EFDC *self) {
     extern void fn_8013A6DC(N8013EFDC *);
     extern s32 lbl_801FFEC8;
     extern List8013F2B8 *lbl_801FFECC;
+    s32 a, b, c;
     N8013EFDC *head;
     N8013EFDC **tail;
     u32 flags;
-    s32 a, b, c;
     fn_8013D768();
     flags = self->flags;
     c = self->blk->x8;
@@ -2669,17 +2669,17 @@ void fn_80140C74(s32 arg) {
     f32 sp24[3];
     f32 sp18[3];
     f32 spC[3];
-    s32 n;
-    s32 i;
-    s32 *p;
     u8 *o;
+    s32 n;
+    s32 *p;
+    s32 i;
     sp24[0] = arg0[3];
     sp24[1] = arg0[7];
     sp24[2] = arg0[11];
     fn_80103B98(sp24, sp30);
     n = lbl_801FFEE8;
     p = lbl_801F99D0;
-    for (i = 0; i < n; i++, p++) {
+    for (i = 0; i < n; p++, i++) {
         if (i >= 0 && i < 8) {
             o = (u8 *)*p;
         } else {
@@ -2687,14 +2687,14 @@ void fn_80140C74(s32 arg) {
         }
         if (*(s32 *)(o + 0x90) != 0) {
             switch (*(u16 *)(o + 8) & 3) {
-            case 1:
-                fn_80103B34(o + 0x3C, sp30, sp18);
-                break;
             case 2:
             case 3:
                 fn_80103B58(sp24, o + 0x3C, spC);
                 fn_80103B98(spC, spC);
                 fn_80103B34(spC, sp30, sp18);
+                break;
+            case 1:
+                fn_80103B34(o + 0x3C, sp30, sp18);
                 break;
             default:
                 fn_801615F4(&lbl_801FF0D0, 0x26B, &lbl_801FF0D8);
@@ -10754,4 +10754,3 @@ void fn_80177E5C(s32 arg0, s32 arg1, s32 arg2, s32 arg3) {
     M2C_UNK fn_80177E80(s32, s32, s32, s32, s32);
     fn_80177E80(arg0, arg1, arg2, arg3, arg2);
 }
-typedef struct N801553 { struct N801553 *unk0; u32 unk4; void *unk8; } N801553;
