@@ -3521,6 +3521,13 @@ s32 Hu_IsStub(void) {
     return 0;
 }
 
+extern void __nop(void);
+void PPCHalt(void) {
+    M2C_SYNC();
+loop_1:
+    goto loop_1;
+}
+
 extern u8 *BootInfo_801FF930;
 u32 OSGetConsoleType(void) {
     u32 type;
@@ -3738,17 +3745,17 @@ void OSExceptionInit(void) {
 #pragma scheduling reset
 extern u32 *OSExceptionTable_801FF940;
 u32 __OSSetExceptionHandler(u8 type, u32 handler) {
-    u32 idx = type;
-    u32 *p = &OSExceptionTable_801FF940[idx];
-    u32 old = *p;
+    u32 old;
+    u32 *p = OSExceptionTable_801FF940;
+    p += type;
+    old = *p;
     *p = handler;
     return old;
 }
 
 u32 __OSGetExceptionHandler(u8 type) {
     u32 *table = OSExceptionTable_801FF940;
-    u32 off = type * 4;
-    return *(u32 *)((u8 *)table + off);
+    return table[type];
 }
 
 extern void __sync(void);
@@ -3761,7 +3768,8 @@ void __OSPSInit(void) {
 }
 
 u32 fn_800F6D10(void) {
-    return (u8) M2C_FIELD((void *)0xCC006000, s32 *, 0x24);
+    volatile u32 *regs = (volatile u32 *)0xCC006000;
+    return regs[9] & 0xFF;
 }
 
 extern void DecrementerExceptionHandler(void);
@@ -4602,9 +4610,8 @@ void fn_800F8BAC(void *file, int line, void *msg, ...) {
 #pragma peephole reset
 extern u32 __OSErrorTable[];
 u32 OSSetErrorHandler(u32 error, u32 handler) {
-    u32 *p = (u32 *)((u8 *)__OSErrorTable + ((error & 0xFFFF) << 2));
-    u32 old = *p;
-    *p = handler;
+    u32 old = __OSErrorTable[(u16)error];
+    __OSErrorTable[(u16)error] = handler;
     return old;
 }
 
@@ -8003,13 +8010,14 @@ s32 fn_80100818(s32 chan) {
 }
 #pragma peephole reset
 void fn_80100894(s32 arg0, u32 arg1) {
-    volatile u32 *p = (volatile u32 *)0xCC006400;
-    p = (volatile u32 *)((u8 *)p + arg0 * 12);
-    *p = arg1;
+    u32 base = 0xCC006400;
+    u32 off = arg0 * 12;
+    *(volatile u32 *)(base + off) = arg1;
 }
 
 void fn_801008A8(void) {
-    *(volatile u32 *)0xCC006438 = 0x80000000;
+    u32 *reg = (u32 *)0xCC006000;
+    reg[0x438 / 4] = 0x80000000;
 }
 
 u32 SISetXY(u32 x, u32 y) {
@@ -9662,8 +9670,9 @@ s32 fn_80104AE4(void) {
 
 s32 fn_80104AF8(void) {
     extern s32 lbl_801FFA68;
+    volatile u32 *reg = (volatile u32 *)0xCC006000;
     s32 old;
-    *(volatile u32 *)0xCC006004 = 0;
+    reg[1] = 0;
     old = lbl_801FFA68;
     lbl_801FFA68 = 0;
     return old;
@@ -12646,10 +12655,12 @@ s32 fn_8010A314(void) {
     return ((u32) *(u32 *)0xCC006C00 >> 1U) & 1;
 }
 
+static inline void SISetByte(u32 *r, u32 a) {
+    u32 v = r[1];
+    r[1] = (v & ~0xFF) | (a & 0xFF);
+}
 void fn_8010A324(u32 arg0) {
-    u32 *regs = (u32 *)0xCC006C00;
-    u32 v = regs[1] & ~0xFF;
-    regs[1] = v | (arg0 & 0xFF);
+    SISetByte((u32 *)0xCC006C00, arg0);
 }
 
 u32 fn_8010A340(void) {
@@ -12657,12 +12668,12 @@ u32 fn_8010A340(void) {
 }
 
 void fn_8010A350(u32 arg0) {
-    u32 *p = (u32 *)0xCC006C00;
-    u32 v;
-    p += 1;
-    v = *p;
-    v = (v & ~0xFF00) | ((arg0 << 8) & 0xFF00);
-    *(u32 *)((u32)p - 4 + 4) = v;
+    u32 *regs = (u32 *)0xCC006C00;
+    u32 v = regs[1];
+    v &= ~0xFF00;
+    v |= (arg0 & 0xFF) << 8;
+    regs[1] = v;
+    regs[0] = regs[0];
 }
 
 u32 fn_8010A36C(void) {
@@ -13104,9 +13115,9 @@ s32 fn_8010B7D0(void) {
 }
 
 void fn_8010B7E8(u32 arg0) {
-    u16 hi = arg0 >> 16;
-    *(volatile u16 *)0xCC005000 = hi;
-    *(volatile u16 *)0xCC005002 = arg0;
+    volatile u16 *p = (volatile u16 *)0xCC005000;
+    p[0] = arg0 >> 16;
+    p[1] = arg0;
 }
 
 void fn_8010B7FC(void) {
@@ -21703,7 +21714,7 @@ void fn_8011E094(s32 arg0) {
 
 void fn_8011E118(u32 a, u32 b) {
     switch (GXW(0x4E4)) {
-    case 0: case 1: case 2: case 3: case 4: case 5: case 6: case 7: case 8: case 9: case 10: case 0x22:
+    case 0x22: case 0: case 1: case 2: case 3: case 4: case 5: case 6: case 7: case 8: case 9: case 10:
         WG8(0x10); WG32(0x1006); WG32(0); break;
     case 11: case 12: case 13: case 14: case 15: case 16: case 17: case 18: case 19: case 20: case 21: case 22: case 23: case 24: case 25: case 26:
         WG8(0x61); WG32(0x23000000); break;
@@ -21711,7 +21722,7 @@ void fn_8011E118(u32 a, u32 b) {
         WG8(0x61); WG32(0x24000000); break;
     }
     switch (GXW(0x4E8)) {
-    case 0: case 1: case 2: case 3: case 4: case 5: case 6: case 7: case 8: case 0x15:
+    case 0x15: case 0: case 1: case 2: case 3: case 4: case 5: case 6: case 7: case 8:
         WG8(0x61); WG32(0x67000000); break;
     case 9: case 10: case 11: case 12: case 13: case 14: case 15: case 16:
         GXW(0x4EC) &= 0xFFFFFF0F;
@@ -21756,6 +21767,7 @@ void fn_8011E118(u32 a, u32 b) {
     case 31: WG8(0x61); WG32(0x2402C129); break;
     case 32: WG8(0x61); WG32(0x2402C14A); break;
     case 33: WG8(0x61); WG32(0x2402C1AD); break;
+    case 0x23: break;
     }
     GXW(0x4E8) = b;
     switch (GXW(0x4E8)) {
