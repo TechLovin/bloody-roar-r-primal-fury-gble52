@@ -7762,15 +7762,14 @@ u32 fn_80010160(s32 arg0) {
 }
 
 void *fn_800101C0(s32 arg0) {
-    u32 *n;
+    u32 *n = (u32 *)&lbl_801AA440;
     if (arg0 == 0) {
-        n = lbl_801AA440.fC;
+        n = *(u32 **)(n + 3);
         while (*n != 1) {
             n = *(u32 **)(n + 2);
         }
-        return n;
     }
-    return &lbl_801AA440;
+    return n;
 }
 
 s32 fn_800101EC(u32 **arg0) {
@@ -75339,3 +75338,10 @@ extern s32 fn_80034B90(void *, f32 *);
 #define Q16(p, o) (*(s16 *)((u8 *)(p) + (o)))
 #define Q32(p, o) (*(s32 *)((u8 *)(p) + (o)))
 #define Q8(p, o) (*(u8 *)((u8 *)(p) + (o)))
+static inline s32 call_it(s32 (*f)()) {
+    s32 r = -1;
+    if (f != NULL) {
+        r = f();
+    }
+    return r;
+}
