@@ -9140,6 +9140,7 @@ static inline void sub_394(V3_394 *o, V3_394 *a, V3_394 *b) {
     o->y = a->y - b->y;
     o->z = a->z - b->z;
 }
+#pragma dont_inline on
 
 void fn_800394EC(char *arg0) {
     V3_394 v;
