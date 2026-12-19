@@ -12486,8 +12486,8 @@ s32 fn_800B7E0C(f32 *a, f32 f1, f32 f2) {
 
 void fn_800BB0CC(char *arg0, s32 arg1) {
     char *p;
-    s32 i;
     u32 *q;
+    s32 i;
     if (arg0 == NULL) return;
     p = *(char **)(arg0 + 0x104);
     if (p != NULL) {
