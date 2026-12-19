@@ -1,5 +1,15 @@
 /* Functions from 0x801391C8 to 0x8017882C, found by decomp-toolkit. */
 #include "common.h"
+#define SETUP_80177E80(ioff, o) \
+    p = (u32 *)(base + *(u32 *)(a1 + (ioff))); \
+    *(u32 *)(c + (o) + 4) = *p; \
+    if (*p == 0) *(u32 *)(c + (o)) = 0; else *(u32 *)(c + (o)) = (u32)(p + 1); \
+    *(s32 *)(c + (o) + 0xc) = -1;
+#define INIT_80177E80(poff, o, v0, v1) \
+    q = *(s32 **)(c + (poff)); \
+    lbl_802000E8 = (v0); lbl_802000EC = (v1); \
+    q[0] = 0x100; \
+    if (*(u32 *)(c + (o) + 4) != 0) q[1] = fn_801715D0(q, c + (o)); else q[1] = 0;
 typedef struct V3_8014D028 { f32 x, y, z; } V3_8014D028;
 static inline u8 *find8014D028(u8 *self) {
     u8 *n;
@@ -9410,7 +9420,7 @@ void fn_8014D028(void *arg0) {
     f32 sp7C[3];
     f32 sp70[3];
     f32 sp64[3];
-    f32 sp34[3];
+    f32 sp34[12];
     f32 sp28[3];
     f32 sp1C[3];
     volatile f32 y;
@@ -9431,7 +9441,13 @@ void fn_8014D028(void *arg0) {
 
     s = lbl_80201BE8;
     sc = *(V3_8014D028 *) lbl_8017B300;
-    node = find8014D028(*(u8 **) (self + 0x10));
+    for (node = *(u8 **) (self + 0x10); node != NULL; node = *(u8 **) (node + 8)) {
+        if ((*(u32 *) (node + 0x14) & 0x600000) == 0x600000) {
+            goto found;
+        }
+    }
+    node = NULL;
+found:
     if (node == NULL) {
         fn_801615F4(&lbl_801FF158, 0x805, &lbl_801FF174);
     }
