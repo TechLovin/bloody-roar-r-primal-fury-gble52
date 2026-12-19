@@ -1,6 +1,7 @@
 /* Functions from 0x801391C8 to 0x8017882C, found by decomp-toolkit. */
 #include "common.h"
 
+typedef void (*Cb801551AC)(s32, s32, void *);
 typedef struct V154BD4 { f32 x, y, z; } V154BD4;
 typedef struct O154BD4 { char pad[0x50]; f32 x; char pad2[0xC]; f32 y; char pad3[0xC]; f32 z; char pad4[4]; V154BD4 *p; } O154BD4;
 
@@ -3313,6 +3314,56 @@ void fn_801429E0(void) {
     *(void **)(lbl_801A5FF8 + 0x40) = fn_801407E0;
 }
 
+void fn_80142A5C(void *obj, u32 cmd, f32 *val) {
+    f32 v[3];
+    if (obj != NULL && cmd <= 12) {
+        switch (cmd) {
+        case 1:
+            fn_801437A8(obj, (s32)v);
+            v[0] = *val;
+            fn_80143814(obj, (s32)v);
+            break;
+        case 2:
+            fn_801437A8(obj, (s32)v);
+            v[1] = *val;
+            fn_80143814(obj, (s32)v);
+            break;
+        case 3:
+            fn_801437A8(obj, (s32)v);
+            v[2] = *val;
+            fn_80143814(obj, (s32)v);
+            break;
+        case 5:
+            fn_801436D0(obj, (s32)v);
+            v[0] = *val;
+            fn_8014373C(obj, (s32)v);
+            break;
+        case 6:
+            fn_801436D0(obj, (s32)v);
+            v[0] = *val;
+            fn_8014373C(obj, (s32)v);
+            break;
+        case 7:
+            fn_801436D0(obj, (s32)v);
+            v[0] = *val;
+            fn_8014373C(obj, (s32)v);
+            break;
+        case 9:
+            fn_80144888(obj, *val);
+            break;
+        case 10:
+            fn_80144C2C(obj, *val);
+            break;
+        case 11:
+            fn_80144EEC(obj, *val);
+            break;
+        case 12:
+            fn_80144F14(obj, *val);
+            break;
+        }
+    }
+}
+
 extern void fn_80103930(s32, f32, f32, f32, f32, f32, f32);
 extern void fn_801039CC(s32, f32, f32, f32, f32);
 extern void fn_80103A9C(s32, f32, f32, f32, f32, f32, f32);
@@ -5308,6 +5359,26 @@ void fn_8014C31C(Nd *o, u32 bits) {
             }
         }
         o->flags &= ~bits;
+    }
+}
+
+void fn_8014C3B8(N14C1B8 *arg0, u32 arg1) {
+    N14C1B8 *a;
+    if (arg0 != NULL) {
+        clr14C1B8(arg0, arg1);
+        if (!(arg0->flags & 0x1000)) {
+            for (a = arg0->child; a != NULL; a = a->next) {
+                if (a != NULL) {
+                    clr14C1B8(a, arg1);
+                    if (!(a->flags & 0x1000)) {
+                        N14C1B8 *b;
+                        for (b = a->child; b != NULL; b = b->next) {
+                            fn_8014C3B8(b, arg1);
+                        }
+                    }
+                }
+            }
+        }
     }
 }
 
