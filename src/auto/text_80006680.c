@@ -14317,7 +14317,7 @@ void fn_8003FE3C(s32 arg0) {
     fn_80009A48(0);
 }
 
-void fn_8003FF2C(void) {
+void fn_8003FF2C(s32 arg0) {
     extern s32 lbl_801ABFF8[];
     lbl_801ABFF8[0] = 0;
 }
@@ -15772,8 +15772,8 @@ void fn_8004A41C(s32 arg0, s32 arg1) {
     s32 col;
     f32 t[3];
     u8 b[4];
-    s32 *cp = &col;
-    u8 *p = (u8 *)arg0;
+    s32 *cp;
+    u8 *p;
     s32 i;
     s32 h;
     f32 k, z;
@@ -15781,7 +15781,9 @@ void fn_8004A41C(s32 arg0, s32 arg1) {
     h = fn_80046868(0);
     z = lbl_80200998;
     k = lbl_802009A0;
+    p = (u8 *)arg0;
     d = lbl_802009A8;
+    cp = &col;
     for (i = 0; i < 4; i++, p += 0x3C) {
         u32 fl = *(u32 *)(p + 0x58);
         if (fl & 1) {
@@ -15797,13 +15799,10 @@ void fn_8004A41C(s32 arg0, s32 arg1) {
             if (!(*(u32 *)(p + 0x58) & 0x20)) {
                 if (z != *(f32 *)(p + 0x64)) {
                     f32 a = *(f32 *)(p + 0x60);
-                    f32 s;
-                    s = *(f32 *)(p + 0x80);
-                    t[0] = a * (*(f32 *)(p + 0x74) - s) + s;
-                    s = *(f32 *)(p + 0x84);
-                    t[1] = a * (*(f32 *)(p + 0x78) - s) + s;
-                    s = *(f32 *)(p + 0x88);
-                    t[2] = a * (*(f32 *)(p + 0x7C) - s) + s;
+                    f32 *s = (f32 *)(p + 0x80);
+                    f32 *e = (f32 *)(p + 0x74);
+                    int j;
+                    for (j = 0; j < 3; j++) t[j] = a * (e[j] - s[j]) + s[j];
                     b[0] = k * t[0];
                     b[1] = k * t[1];
                     b[2] = k * t[2];
@@ -19575,7 +19574,7 @@ s32 fn_8008E274(s32 arg0, s32 arg1, s32 arg2, s32 arg3) {
     extern u8 lbl_801ACD50[0x100];
     extern s32 lbl_801FF614, lbl_801FF618, lbl_801FF61C, lbl_801FF620;
     extern s32 lbl_801FF628, lbl_801FF62C, lbl_801FF630;
-    s32 i;
+    u32 i;
     s32 base;
     s32 z = 0;
 
