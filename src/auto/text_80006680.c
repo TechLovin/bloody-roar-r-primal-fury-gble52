@@ -23252,7 +23252,7 @@ s32 fn_80055908(u8 *arg0, u8 *arg1, s32 arg2) {
         goto end;
     }
     if ((b & 0x40001) && !(b & 0x3000C)) {
-        if (fn_80055558(arg0, arg1, -1) != 0) {
+        if (fn_80055558((S55558 *)arg0, arg1, -1) != 0) {
             return 1;
         }
         goto end;
