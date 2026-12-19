@@ -13478,6 +13478,50 @@ s32 fn_800B321C(void *arg0, s32 arg1) {
     return 0;
 }
 
+u16 fn_800B327C(Seq800B *s) {
+    u16 ret = 0xFFFF;
+    if (s->data != NULL) {
+        u32 f = s->flags;
+        if (f & 0x20000000) {
+            if (!(f & 0x10000000)) {
+                if (f & 1) {
+                    if (f & 0x40000000) {
+                        s32 n = s->last + 1;
+                        if (n >= s->count) {
+                            s->idx = 0;
+                        } else {
+                            s->idx = n;
+                        }
+                    } else {
+                        s->idx = 0;
+                    }
+                } else {
+                    s->idx = 0;
+                }
+                s->wait = 0;
+                s->val = 0xFFFF;
+                s->flags |= 0x10000000;
+            }
+            if (s->wait != 0) {
+                s->wait--;
+                ret = s->val;
+            } else {
+                u32 d = s->data[s->idx];
+                if (d != 0xFFFF) {
+                    s->wait = d >> 16;
+                    ret = d;
+                    s->val = d;
+                    s->idx++;
+                    if (s->idx > s->count) {
+                        s->idx = 0;
+                    }
+                }
+            }
+        }
+    }
+    return ret;
+}
+
 extern u16 fn_8003A930(void *, s32);
 u32 fn_800B3384(BufState *s, char *arg1, s32 arg2) {
     s32 neg = 0;
@@ -17128,5 +17172,3 @@ void *__va_arg(__va_list_struct *ap, unsigned char type) {
     }
     return addr;
 }
-typedef struct { char pad[0xA8]; char *obj; char pad2[0xC]; } Fn48764Ent;
-typedef struct { char pad[0x38]; Fn48764Ent *ents; } Fn48764Ctx;
