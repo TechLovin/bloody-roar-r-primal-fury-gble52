@@ -1,5 +1,9 @@
 /* Functions from 0x80006680 to 0x800EBFE8, found by decomp-toolkit. */
 #include "common.h"
+typedef struct { int id; int kind; int a; int b; unsigned char c; unsigned char pad; unsigned short d; int e; } Ent18A;
+typedef struct { char pad[0x1D4]; Ent18A ents[1]; } Blk1A;
+typedef struct LNodeA { struct LNodeA *next; } LNodeA;
+typedef struct { char pad[0xC]; LNodeA *head; } Blk2A;
 typedef struct E2718 {
     u32 flags;
     u8 pad4[0x10];
@@ -39140,6 +39144,7 @@ u32 *fn_800D7DE4(void *unused, u8 *ctx, u32 *p) {
     u32 *q;
     s32 r;
     u8 *t;
+    u8 *base;
 
     switch ((*p >> 16) & 0xFF) {
     case 0:
@@ -39179,9 +39184,10 @@ u32 *fn_800D7DE4(void *unused, u8 *ctx, u32 *p) {
         break;
     case 4:
         p = fn_800CBBE4((s32 *)ctx, (s32 **)&a, p);
-        t = *(u8 **)((u8 *)*a + 0x20);
+        base = (u8 *)*a;
+        t = *(u8 **)(base + 0x20);
         t[0] = 0xE1;
-        t[1] = (*(u8 **)((u8 *)*a + 0x20))[1] - 0x20;
+        t[1] = (*(u8 **)(base + 0x20))[1] - 0x20;
         break;
     case 5:
         p = fn_800CBD24(ctx, (u32 ***)&a, (u32 **)&b, p);
