@@ -18639,6 +18639,7 @@ extern u8 lbl_801A1980[];
 extern u8 lbl_801A1AAC[];
 extern u8 lbl_801A1AE8[];
 extern u8 lbl_801A1B24[];
+#pragma optimization_level 1
 void __GXInitGX(void) {
     struct C { u8 r, g, b, a; };
     extern void fn_80118960(void);
