@@ -2,8 +2,9 @@
 #include "common.h"
 #define SETUP_80177E80(ioff, o) \
     p = (u32 *)(base + *(u32 *)(a1 + (ioff))); \
-    *(u32 *)(c + (o) + 4) = *p; \
-    if (*p == 0) *(u32 *)(c + (o)) = 0; else *(u32 *)(c + (o)) = (u32)(p + 1); \
+    { u32 v = *p; \
+    *(u32 *)(c + (o) + 4) = v; \
+    if (v == 0) *(u32 *)(c + (o)) = 0; else *(u32 *)(c + (o)) = (u32)(p + 1); } \
     *(s32 *)(c + (o) + 0xc) = -1;
 #define INIT_80177E80(poff, o, v0, v1) \
     q = *(s32 **)(c + (poff)); \
@@ -15720,6 +15721,146 @@ void fn_8015BCE4(s32 *arg0, u32 arg1, s8 arg2, s8 arg3, u8 arg4) {
     }
 }
 
+void fn_8015BDC0(s32 *base, s32 type, s32 ptrv, s32 idx) {
+    u8 *o = (u8 *)base;
+    s32 *ptr = (s32 *)ptrv;
+    Slot8015 *s = (Slot8015 *)(o + 0x24 + idx * 8);
+    Slot8015 old = *s;
+    u8 *tab = (u8 *)lbl_801A77C8;
+    s32 k;
+    s32 v;
+
+    KIND8015(k, ptr);
+    s->kind = k;
+    s->type = type;
+    s->ptr = ptr;
+    s->state = 0xFF;
+    switch (type) {
+    case 12:
+        s->state = 0xD;
+        s->kind = 5;
+        s->ptr = 0;
+        break;
+    case 8:
+        s->state = 0xC;
+        s->kind = 5;
+        s->ptr = 0;
+        break;
+    case 7:
+        s->state = 0xF;
+        s->kind = 0;
+        s->ptr = 0;
+        break;
+    case 9: case 10: case 11: case 13: case 14: case 15:
+    case 16: {
+        s->state = 0xE;
+        switch (type) {
+        case 9: v = 7; break;
+        case 10: v = 6; break;
+        case 11: v = 5; break;
+        case 13: v = 3; break;
+        case 14: v = 2; break;
+        case 15: v = 1; break;
+        default:
+            fn_801615F4(&lbl_801FF370, 0x1F4, &lbl_801FF380);
+            break;
+        }
+        if (o[0x20] == 0xFF) {
+            o[0x20] = v;
+        } else if (o[0x20] == (u8)v) {
+            fn_8016164C(&lbl_801FF370, 0x1F9, tab + 0x4C);
+        }
+        s->kind = 6;
+        break;
+    }
+    default:
+        switch (s->kind) {
+        case 0:
+            s->kind = 0;
+            s->state = 0xF;
+            s->type = 7;
+            break;
+        case 1: {
+            s32 ok;
+            s32 c;
+            ok = (type == 1 || type == 5) ? 1 : 0;
+            if (ok == 0) {
+                fn_801615F4(&lbl_801FF370, 0x209, tab + 0x74);
+            }
+            ok = 1;
+            c = 1;
+            if (idx != 3 && type == 1) c = 0;
+            if (c == 0 && ((u8 *)ptr)[0xE] == 0) ok = 0;
+            if (ok == 0) {
+                fn_801615F4(&lbl_801FF370, 0x20B, tab + 0x9C);
+            }
+            ok = 1;
+            c = 1;
+            if (idx != 3 && type == 5) c = 0;
+            if (c == 0 && ((u8 *)ptr)[0x1A] == 0) ok = 0;
+            if (ok == 0) {
+                fn_801615F4(&lbl_801FF370, 0x20C, tab + 0xD0);
+            }
+            REF8015(s);
+            break;
+        }
+        case 4:
+            s->type = ((u8 *)ptr)[0xC];
+            REF8015(s);
+            break;
+        case 2:
+            v = -1;
+            switch (type) {
+            case 1: s->state = 8; v = 0; break;
+            case 2: s->state = 8; v = 1; break;
+            case 3: s->state = 8; v = 2; break;
+            case 4: s->state = 8; v = 3; break;
+            case 5: s->state = 9; break;
+            default:
+                fn_801615F4(&lbl_801FF370, 0x22F, &lbl_801FF380);
+                break;
+            }
+            if (o[0x1E] == 0xFF) {
+                o[0x1E] = v;
+            } else {
+                s32 ok = 1;
+                if ((u8)v != 0xFF && o[0x1E] != (u8)v) ok = 0;
+                if (ok == 0) {
+                    fn_801615F4(&lbl_801FF370, 0x234, tab + 0x100);
+                }
+            }
+            break;
+        case 3:
+            v = -1;
+            switch (type) {
+            case 1: s->state = 10; v = 0; break;
+            case 2: s->state = 10; v = 1; break;
+            case 3: s->state = 10; v = 2; break;
+            case 4: s->state = 10; v = 3; break;
+            case 5: s->state = 11; break;
+            default:
+                fn_801615F4(&lbl_801FF370, 0x25F, &lbl_801FF380);
+                break;
+            }
+            if (o[0x1F] == 0xFF) {
+                o[0x1F] = v;
+            } else {
+                s32 ok = 1;
+                if ((u8)v != 0xFF && o[0x1F] != (u8)v) ok = 0;
+                if (ok == 0) {
+                    fn_801615F4(&lbl_801FF370, 0x264, tab + 0x130);
+                }
+            }
+            break;
+        default:
+            fn_801615F4(&lbl_801FF370, 0x276, &lbl_801FF380);
+            break;
+        }
+        break;
+    }
+    fn_8015B5F8(old.ptr, old.type);
+}
+
 void fn_8015C39C(s32 *arg0, s32 a1, s32 a2, s32 a3, s32 a4, s32 a5, s32 a6, s32 a7, s32 a8) {
     s32 *p = arg0;
     s32 kind;
@@ -21823,6 +21964,47 @@ void fn_8017795C(u8 **arg0, u8 *arg1, u8 *arg2) {
 void fn_80177E5C(s32 arg0, s32 arg1, s32 arg2, s32 arg3) {
     M2C_UNK fn_80177E80(s32, s32, s32, s32, s32);
     fn_80177E80(arg0, arg1, arg2, arg3, arg2);
+}
+
+extern void fn_80177004(void *, s32, s32, s32);
+void fn_80177E80(u8 **arg0, u8 *a1, s32 arg2, s32 arg3, s32 arg4) {
+    u8 *base = a1 + 0x4c;
+    u8 *c = *arg0;
+    u32 *p;
+    u32 v;
+    s32 *q;
+    c[0x6cd0] = a1[1];
+    c[0x6cd1] = a1[0];
+    c[0x6cd2] = a1[2];
+    c[0x6cd4] = a1[3];
+    c[0x6cd3] = a1[4];
+    c[0x6cd5] = a1[5];
+    SETUP_80177E80(0x8, 0x618c)
+    SETUP_80177E80(0xc, 0x61b4)
+    SETUP_80177E80(0x10, 0x61a0)
+    SETUP_80177E80(0x14, 0x61c8)
+    SETUP_80177E80(0x18, 0x60d8)
+    SETUP_80177E80(0x1c, 0x6150)
+    SETUP_80177E80(0x20, 0x61dc)
+    SETUP_80177E80(0x24, 0x60ec)
+    SETUP_80177E80(0x28, 0x6164)
+    SETUP_80177E80(0x2c, 0x61ec)
+    SETUP_80177E80(0x30, 0x6100)
+    SETUP_80177E80(0x34, 0x6178)
+    SETUP_80177E80(0x38, 0x61fc)
+    SETUP_80177E80(0x3c, 0x620c)
+    SETUP_80177E80(0x40, 0x6220)
+    SETUP_80177E80(0x44, 0x6248)
+    SETUP_80177E80(0x48, 0x6234)
+    INIT_80177E80(0x619c, 0x618c, 0, 0)
+    INIT_80177E80(0x61c4, 0x61b4, 0, 0)
+    INIT_80177E80(0x60e8, 0x60d8, 1, a1[0])
+    INIT_80177E80(0x6160, 0x6150, 0, 2)
+    INIT_80177E80(0x621c, 0x620c, 1, 0)
+    INIT_80177E80(0x6258, 0x6248, 0, 0)
+    *(s32 *)(c + 0x6cc8) = 0x7f << a1[0];
+    *(s32 *)(c + 0x6ccc) = -0x80 << a1[0];
+    fn_80177004(arg0, arg2, arg3, arg4);
 }
 
 void fn_80178410(u8 *src, s16 *dst, s32 channels, u32 first, u32 count, u8 *st) {
