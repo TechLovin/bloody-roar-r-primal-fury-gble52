@@ -1,7 +1,7 @@
 /* Functions from 0x801391C8 to 0x8017882C, found by decomp-toolkit. */
 #include "common.h"
 extern u32 lbl_801FD008[];
-#define NIB(o, off) { u32 t = (src[off] >> 4) & 0xF; out[o] = t; lo |= 1 << t; hi |= 0x80000000U >> t; }
+#define NIB(o, off) { u8 t = src[off] >> 4; out[o] = t; lo |= 1 << t; hi |= 0x80000000U >> t; }
 #define ROW1(r) NIB(r, 0) NIB(r + 1, 1) NIB(r + 2, 2) NIB(r + 3, 3) src += step;
 #define ROW2(r) NIB(r, 0) NIB(r + 1, 2) NIB(r + 2, 4) NIB(r + 3, 6) src += step;
 #define F(p, o) (*(u32 *)((p) + (o)))
@@ -20999,23 +20999,22 @@ void fn_8017533C(void *ctx, s32 dstAddr, s32 arg2, s32 stride, s32 unused1, u16 
 
 extern u32 lbl_801FD008[];
 s32 fn_80175DD8(u8 *ctx, u8 *out, s32 *acc, u8 *base, s32 stride, s32 idx) {
-    u8 **pp = (u8 **)(ctx + idx * 16 + 0x61dc);
-    u8 *p = *pp;
+    u8 *c16 = ctx + idx * 16;
+    u8 *p = *(u8 **)(c16 + 0x61dc);
     u8 *q;
     u16 v;
     u8 *src;
     s32 step;
-    u32 lo, hi;
-    s32 i, j;
-    u32 flag;
+    u32 lo = 0, hi = 0;
+    u16 flag;
     s32 *st;
     u8 *node;
     s32 n;
     s32 a, b;
 
-    *pp = p + 1;
-    q = *pp;
-    *pp = q + 1;
+    *(u8 **)(c16 + 0x61dc) = p + 1;
+    q = *(u8 **)(c16 + 0x61dc);
+    *(u8 **)(c16 + 0x61dc) = q + 1;
     v = (*p << 8) | *q;
     if (ctx[0x6260] != 0) {
         step = stride << ((v >> 12) & 1);
@@ -21026,28 +21025,10 @@ s32 fn_80175DD8(u8 *ctx, u8 *out, s32 *acc, u8 *base, s32 stride, s32 idx) {
         src = base + (v & 0x3F) * stride + ((v >> 6) & 0x1F);
         flag = 0x1000;
     }
-    lo = 0;
-    hi = 0;
     if (!(v & flag)) {
-        for (i = 0; i < 4; i++) {
-            for (j = 0; j < 4; j++) {
-                u8 t = src[j] >> 4;
-                out[i * 4 + j] = t;
-                lo |= 1 << t;
-                hi |= 0x80000000U >> t;
-            }
-            src += step;
-        }
+        ROW1(0) ROW1(4) ROW1(8) ROW1(12)
     } else {
-        for (i = 0; i < 4; i++) {
-            for (j = 0; j < 4; j++) {
-                u8 t = src[j * 2] >> 4;
-                out[i * 4 + j] = t;
-                lo |= 1 << t;
-                hi |= 0x80000000U >> t;
-            }
-            src += step;
-        }
+        ROW2(0) ROW2(4) ROW2(8) ROW2(12)
     }
     a = __cntlzw(hi);
     b = 31 - __cntlzw(lo);
