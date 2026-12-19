@@ -1181,7 +1181,7 @@ typedef struct Obj8014C584 {
 } Obj8014C584;
 
 typedef struct Obj8014A404 {
-    void *unk0;
+    s32 unk0[1];
     s32 unk4;
     struct Obj8014A404 *next;
     s32 unkC;
@@ -9344,14 +9344,12 @@ void fn_8014A2F8(void *arg, s32 mode, f32 dt) {
 }
 
 void fn_8014A404(void *arg0, f32 farg0) {
-    char *p;
-    char *c;
-    if (arg0 != NULL) {
-        fn_8014A260(arg0, 0x7FF, farg0);
-        p = arg0;
-        if (!(*(u32 *)(p + 0x14) & 0x1000)) {
-            for (c = *(char **)(p + 0x10); c != NULL; c = *(char **)(c + 8)) {
-                fn_8014A2F8(c, 0x7FF, farg0);
+    Obj8014A404 *p = arg0;
+    if (p != NULL) {
+        fn_8014A260(&p->unk0, 0x7FF, farg0);
+        if (!(p->flags & 0x1000)) {
+            for (p = p->child; p != NULL; p = p->next) {
+                fn_8014A2F8(p, 0x7FF, farg0);
             }
         }
     }
