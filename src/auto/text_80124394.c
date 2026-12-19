@@ -44,11 +44,33 @@ static inline void snd_set(SndEnt *e, f32 v, f32 zero, f32 one, u32 frames, s8 a
     snd_set(e, v, zero, one, sp14, arg3, id_); \
     lbl_801FFCE0 |= 1 << (i);
 
+#define LOOP_BODY(cond) \
+    SndEnt *e = (SndEnt *)(base + 0x5D4); \
+    f32 v = lbl_80201904 * (f32)arg0; \
+    f32 zero = lbl_80201910; \
+    f32 one = lbl_8020193C; \
+    u32 i; \
+    for (i = 0; i < 0x20; i++, e++) { \
+        if (cond) { \
+            SND_SET(e, i, v, -1); \
+        } \
+    }
+
+static inline void snd_loop01(u8 *base, u8 arg0, u32 sp14, s8 arg3) {
+    LOOP_BODY(e->type == 0 || e->type == 1)
+}
+static inline void snd_loop23(u8 *base, u8 arg0, u32 sp14, s8 arg3) {
+    LOOP_BODY(e->type == 2 || e->type == 3)
+}
+static inline void snd_loopt(u8 *base, u8 arg0, u32 sp14, s8 arg3, u8 t) {
+    LOOP_BODY(e->type == t)
+}
+
 void fn_80124394(u8 arg0, u16 arg1, u8 arg2, s8 arg3, s32 arg4) {
     u32 sp14 = arg1;
     u8 *base = lbl_801E1618;
+    u32 i;
     SndEnt *e;
-    s32 i;
     u8 t;
     f32 v, one, zero;
     if (arg1 != 0) {
