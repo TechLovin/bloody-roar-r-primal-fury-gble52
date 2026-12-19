@@ -18214,11 +18214,9 @@ s32 fn_80116B30(void) {
 
 s32 fn_80116BAC(u32 arg0) {
     extern void *gx;
-    s32 ret;
+    s32 ret = 0;
     if (arg0 < 0x14) {
         ret = (s32)((u8 *)gx + 0x2D0 + (arg0 << 4));
-    } else {
-        ret = 0;
     }
     return ret;
 }
@@ -20514,10 +20512,9 @@ void fn_8011C2CC(void) {
 }
 
 void __GXFlushTextureState(void) {
-    u8 *g = gx;
-    *(u8 *)0xCC008000 = 0x61;
-    *(u32 *)0xCC008000 = *(u32 *)(g + 0x124);
-    *(u16 *)(g + 2) = 0;
+    GXWGFifo.u8 = 0x61;
+    GXWGFifo.u32 = *(u32 *)((u8 *)gx + 0x124);
+    *(u16 *)((u8 *)gx + 2) = 0;
 }
 
 void fn_8011C560(u32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4);
