@@ -4551,14 +4551,15 @@ void fn_8013F5B0(s32 arg0, void *arg1, s32 arg2) {
 
 f32 fn_8013F760(f32 farg0, f32 farg1) {
     f32 fn_800EC580();
-    f32 fn_800EC634(f32);
+    void fn_800EC634(f32);
     f32 x;
+    f32 pad[2];
     if (__fabsf(farg1) > __fabsf(farg0)) {
         x = farg0;
     } else {
         x = farg0 / farg1;
     }
-    x = fn_800EC634(x);
+    fn_800EC634(x);
     return farg0 - farg1 * fn_800EC580();
 }
 
@@ -16267,12 +16268,10 @@ void fn_8015AEB4(void *arg0, int arg1) {
 
 void fn_8015AF0C(void *arg0) {
     extern s32 fn_8015ACF0(s32);
-    u32 temp;
     if ((u32)fn_8015ACF0(M2C_FIELD(arg0, s16 *, 0x10)) != 0) {
         M2C_FIELD(arg0, u32 *, 0x20) = M2C_FIELD(arg0, u32 *, 0x20) + 1;
-        temp = M2C_FIELD(arg0, u32 *, 0x20);
-        if (temp > M2C_FIELD(arg0, u32 *, 0x24)) {
-            M2C_FIELD(arg0, u32 *, 0x24) = temp;
+        if (M2C_FIELD(arg0, u32 *, 0x20) > M2C_FIELD(arg0, u32 *, 0x24)) {
+            M2C_FIELD(arg0, u32 *, 0x24) = M2C_FIELD(arg0, u32 *, 0x20);
         }
     }
 }
@@ -23511,3 +23510,4 @@ extern f32 lbl_80201CC4;
 extern f32 lbl_80201CC8;
 extern f32 lbl_80201CCC;
 extern f32 lbl_80201CD0;
+typedef struct S5AF0C { u8 pad[0x10]; s16 id; u8 pad2[0xE]; u32 cur; u32 max; } S5AF0C;
