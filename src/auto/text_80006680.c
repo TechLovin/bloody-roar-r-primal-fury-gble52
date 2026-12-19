@@ -8310,12 +8310,12 @@ s32 fn_8003DCE0(s32 unused) {
 
 void fn_8003DD68(void *arg0, s32 arg1) {
     extern s32 lbl_801FF538;
-    extern s32 lbl_80178A70[];
     extern u32 lbl_801FE120;
+    extern s32 lbl_80178A70[];
     s32 *p = arg0;
     s32 i;
     for (i = 0; i < lbl_801FF538; p += 7, i++) {
-        s32 idx = (i < lbl_801FF538) ? i : lbl_801FF538 - 1;
+        unsigned idx = (i < lbl_801FF538) ? i : lbl_801FF538 - 1;
         p[1] = 0;
         p[2] = 0;
         if (arg1 == 0) {
