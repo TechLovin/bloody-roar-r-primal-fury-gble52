@@ -22,6 +22,9 @@ extern s32 fn_8010CE3C(s32, void (*)(s32, s32));
 
 typedef struct Ent12 { s32 a; s32 b; s32 c; } Ent12;
 
+typedef struct { u32 start; u32 end; s32 flagA; s32 flagB; } MemRange;
+extern MemRange lbl_8017B030[];
+
 typedef struct Slot {
     char pad0[4];
     s32 unk4;
@@ -1279,6 +1282,49 @@ void fn_800F246C(Buf800F *arg0) {
         return;
     }
     fn_800F2194((s32)arg0);
+}
+
+extern s32 fn_800F4C40();
+void fn_800F2F7C(s32 arg0) {
+    struct { u8 a; u8 b; u32 c; u32 d; } s;
+    s32 r;
+    s32 r5;
+
+    if (*(u32 *)(arg0 + 8) != 0xA) {
+        fn_800F21E4(arg0, 0x80, 2);
+        return;
+    }
+    fn_800F1840((u32 *)arg0, 0);
+    r = fn_800F1BC4((void *)arg0, &s.a);
+    if (r == 0) {
+        r = fn_800F1BC4((void *)arg0, &s.b);
+    }
+    if (r == 0) {
+        r = fn_800F1C68((void *)arg0, (u8 *)&s.c);
+    }
+    if (r == 0) {
+        r = fn_800F1C68((void *)arg0, (u8 *)&s.d);
+    }
+    if (s.c > s.d) {
+        fn_800F21E4(arg0, 0x80, 0x13);
+        return;
+    }
+    if (r == 0) {
+        r = fn_800F4C40(s.b);
+    }
+    if (r == 0) {
+        fn_800F20FC(arg0, 0x80, 0);
+    }
+    if (r != 0) {
+        if (r == 0x703) {
+            r5 = 0x12;
+        } else {
+            r5 = 3;
+        }
+        fn_800F21E4(arg0, 0x80, r5);
+    } else {
+        fn_800F2194(arg0);
+    }
 }
 
 extern s32 fn_800F5594(void);
@@ -2607,6 +2653,39 @@ u32 OSSetErrorHandler(u32 error, u32 handler) {
     return old;
 }
 
+extern u16 lbl_8019F420[];
+extern u16 lbl_8019F5A0[];
+u16 fn_800F919C(void);
+s32 fn_800F8EF4(u16 c) {
+    s32 lo, hi;
+    if (fn_800F919C() == 1) {
+        if (c >= 0x20 && c <= 0xDF) {
+            return lbl_8019F420[c - 0x20];
+        }
+        if (c > 0x889E && c <= 0x9872) {
+            lo = c & 0xFF;
+            hi = c >> 8;
+            lo -= 0x40;
+            hi = (hi - 0x88) * 0xBC;
+            if (lo >= 0x40) lo--;
+            if (lo >= 0xBC) return 0;
+            return hi + lo + 0x2BE;
+        }
+        if (c >= 0x8140 && c < 0x879E) {
+            lo = c & 0xFF;
+            hi = c >> 8;
+            lo -= 0x40;
+            hi = (hi - 0x81) * 0xBC;
+            if (lo >= 0x40) lo--;
+            if (lo >= 0xBC) return 0;
+            return lbl_8019F5A0[hi + lo];
+        }
+    } else if (c > 0x20 && c <= 0xFF) {
+        return c - 0x20;
+    }
+    return 0;
+}
+
 u16 fn_800F919C(void) {
     extern u16 lbl_801FEF38;
     s32 temp_r0;
@@ -3150,6 +3229,37 @@ s32 fn_800FBA0C(s32 arg0, s32 arg1, s32 arg2) {
     err |= !EXIDeselect(0);
     EXIUnlock(0);
     return !err;
+}
+
+void __OSInitSram(void) {
+    extern char Scb_801CFE00[];
+    extern void DCInvalidateRange(void *, u32);
+    extern s32 EXIDma(s32, u32, s32, s32, u32);
+    extern s32 EXISelect(s32, s32, s32);
+    extern s32 EXIImm(s32, s32, s32, s32, s32);
+    extern s32 EXISync(s32);
+    u32 cmd;
+    char *sram = Scb_801CFE00;
+    s32 err = 0;
+    *(s32 *)(sram + 0x44) = err;
+    *(s32 *)(sram + 0x48) = err;
+    DCInvalidateRange(sram, 0x40);
+    if (EXILock(0, 1, 0)) {
+        if (!EXISelect(0, 1, 3)) {
+            EXIUnlock(0);
+        } else {
+            cmd = 0x20000100;
+            err = !EXIImm(0, (s32)&cmd, 4, 1, 0);
+            err |= !EXISync(0);
+            err |= !EXIDma(0, (u32)sram, 0x40, 0, 0);
+            err |= !EXISync(0);
+            err |= !EXIDeselect(0);
+            EXIUnlock(0);
+            err = !err;
+        }
+    }
+    *(s32 *)(sram + 0x4C) = err;
+    *(s32 *)(sram + 0x40) = 0x40;
 }
 
 #pragma peephole off
@@ -6439,6 +6549,38 @@ void fn_8010886C(s32 arg0, u32 arg1) {
     }
 }
 
+void fn_80108C70(s32 arg0, u32 arg1) {
+    extern s32 OSDisableInterrupts();
+    extern void OSRestoreInterrupts(s32);
+    extern s32 SITransfer(s32, void *, u32, void *, u32, void *, s64);
+    extern u8 lbl_801D0E98[];
+    extern u8 lbl_801FEF8C;
+    extern u32 lbl_801FFB24;
+    extern u32 lbl_801FFB30;
+    extern u32 lbl_801FFB34;
+    extern u32 lbl_801FFB38;
+    s32 ints;
+    u32 mask = 0x80000000U >> arg0;
+    u32 type;
+    if (lbl_801FFB24 & mask) {
+        lbl_801FFB30 &= ~mask;
+        lbl_801FFB34 &= ~mask;
+        type = arg1 & 0xFFFFFF00;
+        if (!(arg1 & 0xF) && (type & 0x80000000) && (type & 0x100000) && (type & 0x40000000) && !(type & 0x04000000) && !(type & 0x80000) && !(type & 0x40000)) {
+            SITransfer(arg0, &lbl_801FEF8C, 1, lbl_801D0E98 + arg0 * 0xC, 10, fn_801087AC, 0);
+        } else {
+            ints = OSDisableInterrupts();
+            fn_801009C0(mask);
+            lbl_801FFB24 &= ~mask;
+            lbl_801FFB30 &= ~mask;
+            lbl_801FFB34 &= ~mask;
+            lbl_801FFB38 &= ~mask;
+            fn_800FC33C(arg0, 0);
+            OSRestoreInterrupts(ints);
+        }
+    }
+}
+
 s32 fn_80108DA4(u32 arg0) {
     extern s32 OSDisableInterrupts();
     extern void OSRestoreInterrupts(s32);
@@ -7288,6 +7430,33 @@ void fn_8010CA44(s32 arg0, s32 arg1) {
     }
 }
 
+#pragma scheduling off
+s32 fn_8010CD08(s32 arg0, void (*arg1)(s32, s32)) {
+    S_8010CE3C *p = (S_8010CE3C *)(lbl_801D0ED8 + arg0 * 0x110);
+    s32 r;
+    p->cmd[0] = 0x52;
+    p->cmd[1] = (p->unkB0 >> 17) & 0x7F;
+    p->cmd[2] = p->unkB0 >> 9;
+    p->cmd[3] = (p->unkB0 >> 7) & 3;
+    p->cmd[4] = p->unkB0 & 0x7F;
+    p->len = 5;
+    p->unkA4 = 0;
+    p->unkA8 = 0;
+    r = fn_8010CB54(arg0, arg1, 0);
+    if (r == -1) {
+        return 0;
+    }
+    if (r >= 0) {
+        if (fn_800FE4B0(arg0, (s32)p->cmd, p->len, 1) != 0 && fn_800FE4B0(arg0, *(s32 *)((char *)p + 0x80) + 0x200, *(s32 *)((char *)p + 0x14), 1) != 0 && EXIDma(arg0, p->unkB4, 0x200, p->unkA4, (u32)fn_8010C3EC) != 0) {
+            return 0;
+        }
+        *(s32 *)((char *)p + 0xC8) = 0;
+        EXIDeselect(arg0);
+        EXIUnlock(arg0);
+        return -3;
+    }
+    return r;
+}
 #pragma scheduling reset
 s32 fn_8010CE3C(s32 arg0, void (*arg1)(s32, s32)) {
     S_8010CE3C *p = (S_8010CE3C *)(lbl_801D0ED8 + arg0 * 0x110);
@@ -8000,12 +8169,13 @@ void fn_801114C4(s32 arg0, s32 arg1) {
         t = *(u32 *)0x800000F8 >> 2;
         *(s32 *)(e + 0x28) = (s32)fn_800EC1E8(OSGetTime(), t);
         arg1 = fn_8010EFC0(arg0, (s32)cb);
-    }
-    if (arg1 < 0) {
-        fn_8010D1C4((s32 *)p, arg1);
-        if (cb != 0) {
-            cb(arg0, arg1);
+        if (arg1 >= 0) {
+            return;
         }
+    }
+    fn_8010D1C4((s32 *)p, arg1);
+    if (cb != 0) {
+        cb(arg0, arg1);
     }
 }
 
