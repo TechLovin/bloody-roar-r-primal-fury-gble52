@@ -2,6 +2,10 @@
 #include "common.h"
 
 void __GXFlushTextureState(void);
+extern void fn_801139C0(s32);
+extern s32 fn_80113B80(s32, s32, s32);
+extern s32 fn_80112DE0(s32, void *, s32);
+extern void DCFlushRange(void *, u32);
 
 extern s32 fn_8010CD08(s32, void (*)(s32, s32));
 extern s32 fn_8010CE3C(s32, void (*)(s32, s32));
