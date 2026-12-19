@@ -17,6 +17,8 @@ typedef struct {
 } Fn145DDC;
 extern char lbl_801A6A04[];
 extern char lbl_801A6A14[];
+f32 fn_8014E7E8(f32 d);
+extern void fn_8016164C(void *, s32, void *);
 
 typedef struct S8013A1FC {
     char pad0[0x18];
@@ -4347,6 +4349,7 @@ f32 fn_801446C4(u32 *arg0) {
     f32 sp20[3];
     f32 sp14[3];
     f32 pad0[2];
+    f32 x;
     if (arg0 == NULL) {
         return lbl_80201B30;
     }
@@ -4384,8 +4387,8 @@ f32 fn_801446C4(u32 *arg0) {
         }
         fn_80103514(sp44, base + 0xb8, base + 0xc4, sp38);
         fn_801038DC(sp44, &sp74, sp2C);
-        sp2C[0] = -sp2C[0];
-        return fn_801441B8(sp2C[0], sp2C[1]);
+        x = -sp2C[0];
+        return fn_801441B8(x, sp2C[1]);
     }
     return *(f32 *)(arg0 + 11);
 }
@@ -4845,6 +4848,8 @@ void fn_80145AE4(void *arg0, s32 arg1, s32 arg2, f32 farg0) {
 f32 fn_80145B7C(u8 **p, u8 mode) {
     s32 v;
     f32 n;
+    s32 d;
+    u8 *q;
     if (mode == 0) {
         v = *(*p)++;
         v |= *(*p)++ << 8;
@@ -4852,31 +4857,38 @@ f32 fn_80145B7C(u8 **p, u8 mode) {
         v |= *(*p)++ << 24;
         return *(f32 *)&v;
     }
+    d = 1 << (mode & 0x1F);
     switch (mode & 0xE0) {
     case 0x60:
-        n = *(s8 *)(*p)++;
+        q = *p;
+        n = (s8)*q;
+        *p = q + 1;
         break;
     case 0x80:
-        n = *(*p)++;
+        q = *p;
+        n = *q;
+        *p = q + 1;
         break;
     case 0x20: {
-        s32 a = (*p)[0];
-        a |= ((s8)(*p)[1]) << 8;
-        *p += 2;
+        s32 a;
+        q = *p;
+        a = q[0] | (((s8)q[1]) << 8);
+        *p = q + 2;
         n = a;
         break;
     }
     case 0x40: {
-        s32 a = (*p)[0];
-        a |= (*p)[1] << 8;
-        *p += 2;
+        s32 a;
+        q = *p;
+        a = q[0] | (q[1] << 8);
+        *p = q + 2;
         n = a;
         break;
     }
     default:
         return 0.0f;
     }
-    return n / (f32)(1 << (mode & 0x1F));
+    return n / (f32)d;
 }
 
 s32 fn_80145D48(u8 **arg0) {
