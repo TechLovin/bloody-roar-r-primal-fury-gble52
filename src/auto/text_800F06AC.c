@@ -795,8 +795,8 @@ void TRKIdle(void) {
     }
 }
 
-extern f32 lbl_8019E5B8[];
-extern f32 lbl_8019E5BC[];
+extern f32 lbl_8019E5B8;
+extern f32 lbl_8019E5BC;
 extern f64 lbl_80201738;
 extern f64 lbl_80201740;
 extern f64 lbl_80201748;
@@ -814,9 +814,9 @@ f64 fn_800F06AC(f64 x) {
         return lbl_80201738;
     }
     if (x != lbl_80201738) {
-        return lbl_8019E5B8[0];
+        return lbl_8019E5B8;
     }
-    return lbl_8019E5BC[0];
+    return lbl_8019E5BC;
 }
 
 f32 fn_800F0E7C(f32 x) {
@@ -2770,10 +2770,11 @@ extern u8 lbl_801CF890[];
 void fn_800F4804(void *arg0) {
     s32 sp8;
     s32 r;
+    u32 *p = &gTRKCPUState[0x80 / 4];
 
-    r = fn_800F19F4(arg0, gTRKCPUState[0x80 / 4]);
+    r = fn_800F19F4(arg0, *p);
     if (r == 0) {
-        r = fn_800F3CF0(&sp8, gTRKCPUState[0x80 / 4]);
+        r = fn_800F3CF0(&sp8, *p);
     }
     if (r == 0) {
         r = fn_800F19F4(arg0, sp8);
@@ -8011,9 +8012,11 @@ s32 fn_80100B00(s32 chan, u32 *data) {
 }
 
 void fn_80100BC4(u8 *arg0) {
-    SIPacketX *p = &Packet_801D0900.packet[(arg0 - lbl_801D0980) / 0x28];
+    s32 i = (arg0 - lbl_801D0980) / 0x28;
+    SIPacketX *p = &Packet_801D0900.packet[i];
     if (p->chan != -1) {
-        if (fn_8010060C(p->chan, p->output, p->outputBytes, p->input, p->inputBytes, p->callback) != 0) {
+        s32 r = fn_8010060C(p->chan, p->output, p->outputBytes, p->input, p->inputBytes, p->callback);
+        if (r != 0) {
             p->chan = -1;
         }
     }
@@ -9371,12 +9374,11 @@ s32 fn_801046B4(void *arg0) {
     extern void fn_800F6D70(s32 *, u32);
     extern void fn_801040B8(void);
     extern void fn_800F6FCC(void *, s32, s32, void *);
-    volatile u32 *p = (volatile u32 *)0xCC006000;
     s32 t;
     lbl_801FFA68 = (s32)arg0;
     lbl_801FFA60 = 0;
-    p[2] = 0xE3000000;
-    p[7] = 1;
+    *(u32 *)0xCC006008 = 0xE3000000;
+    *(u32 *)0xCC00601C = 1;
     t = (*(u32 *)0x800000F8 >> 2) * 10;
     fn_800F6D70((s32 *)lbl_801D0CB0, 0x80000000);
     fn_800F6FCC(lbl_801D0CB0, 0, t, fn_801040B8);
@@ -9390,12 +9392,11 @@ s32 fn_80104740(void *arg0) {
     extern void fn_800F6D70(s32 *, u32);
     extern void fn_801040B8(void);
     extern void fn_800F6FCC(void *, s32, s32, void *);
-    volatile u32 *p = (volatile u32 *)0xCC006000;
     s32 t;
     lbl_801FFA68 = (s32)arg0;
     lbl_801FFA60 = 0;
-    p[2] = 0xE0000000;
-    p[7] = 1;
+    *(u32 *)0xCC006008 = 0xE0000000;
+    *(u32 *)0xCC00601C = 1;
     t = (*(u32 *)0x800000F8 >> 2) * 10;
     fn_800F6D70((s32 *)lbl_801D0CB0, 0x80000000);
     fn_800F6FCC(lbl_801D0CB0, 0, t, fn_801040B8);
@@ -12381,11 +12382,9 @@ s32 fn_80109F08(s32 arg0) {
 #pragma scheduling off
 void fn_80109F4C(u32 arg0, u32 arg1) {
     s32 en = OSDisableInterrupts();
-    #define R(o) (*(volatile u16*)(0xCC005000 + (o)))
-    R(0x30) = (R(0x30) & 0xFC00) | (arg0 >> 16);
-    R(0x32) = (R(0x32) & 0xFFE0) | (arg0 & 0xFFFF);
-    R(0x36) = (R(0x36) & 0x8000) | ((arg1 >> 5) & 0xFFFF);
-    #undef R
+    DSPREG(0x30) = (DSPREG(0x30) & 0xFC00) | (arg0 >> 16);
+    DSPREG(0x32) = (DSPREG(0x32) & 0xFFE0) | (arg0 & 0xFFFF);
+    DSPREG(0x36) = (DSPREG(0x36) & 0x8000) | ((arg1 >> 5) & 0xFFFF);
     OSRestoreInterrupts(en);
 }
 #pragma scheduling reset
@@ -19110,25 +19109,24 @@ void fn_80118D08(void) {
 
 void fn_80118DA4(s32 arg0, u32 arg1, u8 arg2) {
     s32 r;
+    u32 v;
     if (arg0 == 0x19) {
         arg0 = 0xA;
     }
     r = arg0 - 9;
-    arg1 &= 0x3FFFFFFF;
+    v = arg1 & 0x3FFFFFFF;
     GXWGFifo.u8 = 8;
     GXWGFifo.u8 = r | 0xA0;
-    GXWGFifo.u32 = arg1;
+    GXWGFifo.u32 = v;
     if (r - 0xC >= 0 && r - 0xC < 4) {
-        u8 *g = (u8 *)gx + (r - 0xC) * 4;
-        *(u32 *)(g + 0x88) = arg1;
+        ((GXTmp80118DA4 *)gx)->a[r - 0xC] = v;
     }
-    arg1 = arg2;
+    v = arg2;
     GXWGFifo.u8 = 8;
     GXWGFifo.u8 = r | 0xB0;
-    GXWGFifo.u32 = arg1;
+    GXWGFifo.u32 = v;
     if (r - 0xC >= 0 && r - 0xC < 4) {
-        u8 *g = (u8 *)gx + (r - 0xC) * 4;
-        *(u32 *)(g + 0x98) = arg1;
+        ((GXTmp80118DA4 *)gx)->b[r - 0xC] = v;
     }
 }
 
