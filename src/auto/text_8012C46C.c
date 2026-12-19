@@ -11,9 +11,9 @@ typedef struct QObj2 {
     u64 key;
     u64 unkA0;
     u8 padA8[0x114 - 0xA8];
-    u64 flags;
     u32 flagsHi;
     u32 flagsLo;
+    u64 flags;
 } QObj2;
 
 extern QObj2 *lbl_801FFD54;
