@@ -7097,7 +7097,7 @@ void fn_80154BD4(void *arg0, s32 arg1, Cb801551AC arg2) {
     V154BD4 sp2C;
     V154BD4 sp20;
     f32 d;
-    f64 pad;
+    f32 pad[2];
     if (fn_801547BC(arg0, 2, &sp2C) != 0) {
         sp20.x = ((O154BD4 *)arg1)->x;
         sp20.y = ((O154BD4 *)arg1)->y;
