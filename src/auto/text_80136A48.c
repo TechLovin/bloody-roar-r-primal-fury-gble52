@@ -9,6 +9,10 @@ extern u16 lbl_8017B1D0[];
 extern f32 lbl_80201A40;
 extern f32 lbl_80201A44;
 void fn_80132478(s32, f32 *, u32, s32, s32, s32, f32, f32, f32);
+static inline f32 clamp80136A48(f32 x) {
+    if (x >= lbl_80201A40) x = lbl_80201A40;
+    return x;
+}
 void fn_80136A48(s32 arg0, s32 arg1, u32 arg2, f32 f1, f32 f2, f32 f3) {
     s32 un;
     f32 v[9];
