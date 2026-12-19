@@ -6724,7 +6724,7 @@ void fn_801502DC(void) {
         en2 = OSDisableInterrupts();
         st = (s32 *)(p + r * 0x60 + 0x145C);
         if (*st != 3) {
-            fn_801615F4(lbl_801FF228, 0x250, lbl_801A6BE0 + 0x30);
+            fn_801615F4(&lbl_801FF228, 0x250, lbl_801A6BE0 + 0x30);
         }
         *st = 4;
         *(S58 *)((u8 *)st + 4) = *(S58 *)(p + 0x1400);
