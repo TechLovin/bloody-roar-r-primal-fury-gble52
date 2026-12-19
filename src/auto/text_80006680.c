@@ -14871,21 +14871,6 @@ void fn_800265E4(s32 arg0) {
     }
 }
 
-extern u32 *fn_8006CC18(void *, void *, s32 **, u32 *);
-static inline s32 chk80029284(St80026 *s, u32 *in) {
-    s32 r;
-    if (!(in[10] & 0x200) || s->f520 != 0) {
-        if (s->f520 != 0) {
-            s->f520 = s->f520 - 1;
-        }
-        r = 1;
-    } else {
-        s->f520 = 10;
-        r = 0;
-    }
-    return r;
-}
-
 void fn_8002970C(u8 *arg0, void *arg1, u32 *arg2) {
     extern St80026 lbl_801AB6B0;
     extern char lbl_8017D658[];
@@ -52643,11 +52628,13 @@ void *fn_800E4768(void *p0, void *p1, void *p2) {
         *(f32 *)(obj + 0x64) = *(f32 *)(arg2 + 0x10);
         i = 0;
         while (i < *(s16 *)(obj + 0x54)) {
-            s32 *x = *lbl_801FF854;
+            s32 **hd = (s32 **)lbl_801FF854;
+            s32 *x = *hd;
             if (x == 0) {
                 ent = 0;
             } else {
-                *lbl_801FF854 = (s32 *)*x;
+                ent = x;
+                *hd = (s32 *)*x;
                 ent = x + 1;
             }
             if (ent == 0) {
@@ -52697,11 +52684,12 @@ void *fn_800E4768(void *p0, void *p1, void *p2) {
         *(f32 *)(obj + 0x64) = lbl_80201514 * *(f32 *)(arg2 + 0x10);
         i = 0;
         while (i < *(s16 *)(obj + 0x54)) {
-            s32 *x = *lbl_801FF854;
+            s32 **hd = (s32 **)lbl_801FF854;
+            s32 *x = *hd;
             if (x == 0) {
                 ent = 0;
             } else {
-                *lbl_801FF854 = (s32 *)*x;
+                *hd = (s32 *)*x;
                 ent = x + 1;
             }
             if (ent == 0) {
