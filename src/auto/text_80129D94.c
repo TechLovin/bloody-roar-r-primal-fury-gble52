@@ -18,12 +18,4 @@ void fn_80129D94(u8 *arg0, u32 *arg1, u8 arg2) {
     }
     *(u32 *)(arg0 + 0x114) |= 0x2000;
 }
-typedef struct {
-    u8 pad[0x114];
-    u32 flags;
-    u8 pad2[0x174 - 0x118];
-    u32 a[2];
-    s32 b[2];
-    u32 c[2];
-    u32 d[2];
-} T129D94;
+
