@@ -23532,9 +23532,10 @@ void fn_800CA2C0(void *arg0, void *arg1) {
 }
 
 void fn_800CB03C(u8 *arg0) {
-    u8 *q;
     s32 i;
+    u8 *q;
     s32 j;
+    u8 *r;
     s32 k;
     for (i = 0, q = arg0; i < *(s32 *)(arg0 + 0x54); i++, q += 4) {
         u8 *o = *(u8 **)(q + 0x34);
@@ -23543,14 +23544,11 @@ void fn_800CB03C(u8 *arg0) {
             if (flags & 3) {
                 s32 doA = flags & 1;
                 s32 doB = flags & 2;
-                s32 off;
-                k = *(s32 *)(*(u8 **)(o + 8) + 0x34) - 1;
-                off = k * 0xb4;
-                for (; k >= 0; k--, off -= 0xb4) {
+                for (k = *(s32 *)(*(u8 **)(o + 8) + 0x34) - 1; k >= 0; k--) {
                     u8 *s = *(u8 **)(*(u8 **)(q + 0x34) + 8);
                     u8 *d = *(u8 **)(*(u8 **)(q + 0x34) + 4);
-                    u8 *sn = *(u8 **)(*(u8 **)(s + 0x38) + off + 0xb0);
-                    u8 *dn = *(u8 **)(*(u8 **)(d + 0x38) + off + 0xb0);
+                    u8 *sn = *(u8 **)(*(u8 **)(s + 0x38) + k * 0xb4 + 0xb0);
+                    u8 *dn = *(u8 **)(*(u8 **)(d + 0x38) + k * 0xb4 + 0xb0);
                     u8 *n;
                     if (doA != 0) {
                         for (n = dn; n != 0; n = *(u8 **)(n + 4)) {
@@ -23566,13 +23564,13 @@ void fn_800CB03C(u8 *arg0) {
             }
         }
     }
-    for (j = 0, q = arg0; j < *(s32 *)(arg0 + 0x54); j++, q += 4) {
-        if (*(u8 **)(q + 0x34) != 0) {
-            if (*(u8 *)(*(u8 **)(*(u8 **)(*(u8 **)(q + 0x34) + 4) + 0x2c) + 3) != 0xff) {
+    for (j = 0, r = arg0; j < *(s32 *)(arg0 + 0x54); j++, r += 4) {
+        if (*(u8 **)(r + 0x34) != 0) {
+            if (*(u8 *)(*(u8 **)(*(u8 **)(*(u8 **)(r + 0x34) + 4) + 0x2c) + 3) != 0xff) {
                 fn_80162C3C();
             }
-            *(u32 *)(*(u8 **)(*(u8 **)(q + 0x34) + 4)) &= 0xFFFDFFFF;
-            *(u32 *)(*(u8 **)(*(u8 **)(q + 0x34) + 4)) |= 1;
+            *(u32 *)(*(u8 **)(*(u8 **)(r + 0x34) + 4)) &= 0xFFFDFFFF;
+            *(u32 *)(*(u8 **)(*(u8 **)(r + 0x34) + 4)) |= 1;
         }
     }
 }
@@ -25132,6 +25130,46 @@ s32 fn_800E9D28(RingBuf *arg0, u32 arg1) {
         return 2;
     }
     return 0;
+}
+
+s32 fn_800E9E00(FnObj800E9E00* obj, u32 arg1) {
+    u32 count = obj->unk12C;
+    u32 i;
+    if (!(obj->unk162 & 8) && !(obj->unk164 & 0x1E) && arg1 >= obj->unk1C) {
+        obj->unk164 |= 0x1A;
+    }
+    if (obj->unk164 & 2) {
+        obj->unk138 += obj->unk140 - obj->unk148;
+        return 0;
+    }
+    if (obj->unk164 & 1) {
+        for (i = 0; i < count; i++) {
+            if ((u32)obj->unkF0[i].state == 0) {
+                lbl_801FF8B4 = 0;
+                return 0;
+            }
+        }
+        obj->unk164 &= ~1;
+        obj->unk138 = obj->unk140;
+        lbl_801FF8B4++;
+    }
+    if (lbl_801FF8B4 < 3) {
+        lbl_801FF8B4++;
+        return 1;
+    }
+    if (arg1 >= obj->unk1C) {
+        arg1 = 0;
+    }
+    if ((obj->unk164 & 8) && arg1 != 0 && arg1 <= 4) {
+        obj->unk164 &= ~8;
+    }
+    for (i = 0; i < count; i++) {
+        u32 t = obj->unkF0[i].state;
+        if ((t == 1 || t == 2) && arg1 == obj->unkF0[i].pos) {
+            return 2;
+        }
+    }
+    return 3;
 }
 
 void fn_800E9F80(RingBuf *arg0, RingOut *arg1) {
