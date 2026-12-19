@@ -16723,7 +16723,7 @@ found:;
 void fn_8002A064(u8 *arg0, void *arg1, u32 *arg2) {
     extern u8 lbl_801AB6B0[];
     u32 *fn_8006CDC0(void *, void *, s32 **, s32 **, u32 *);
-    void fn_8002A130(s32 *, s32, u8, u32 *);
+    void fn_8002A130(s32 *, u32, u32, u32);
     u8 *p;
     s32 ok;
     u8 op;
@@ -16740,7 +16740,7 @@ void fn_8002A064(u8 *arg0, void *arg1, u32 *arg2) {
         fn_8006CDC0(arg0, arg1, &sp18, &sp14, arg2);
         op = *arg2 >> 16;
         if ((u8 *)sp18 == p + 0x12C) {
-            fn_8002A130(sp14, *sp14, op, arg2);
+            fn_8002A130(sp14, *sp14, op, (u32)arg2);
         }
     }
 }
