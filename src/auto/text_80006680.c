@@ -29425,7 +29425,7 @@ void fn_80091570(u8 arg0, u8 arg1) {
     }
 }
 
-void fn_800915B8(F915Obj *arg) {
+void fn_800915B8(F915Obj *obj) {
     extern void fn_80102F84();
     extern void fn_80118498();
     extern void fn_80118960();
@@ -29457,13 +29457,12 @@ void fn_800915B8(F915Obj *arg) {
     extern void fn_8013D240();
     extern void *fn_80145108();
     extern void fn_8014428C();
-    f32 *t = (f32 *)lbl_80188DE0;
-    F915Obj *obj = arg;
     char sp74[0x30];
     char sp68[12];
     char sp48[0x20];
     char sp18[0x20];
     s32 sp14;
+    f32 *t = (f32 *)lbl_80188DE0;
     f32 w;
     f32 h;
     w = lbl_80200EB0;
@@ -41097,6 +41096,7 @@ s32 fn_800C5B7C(void *arg0, F7Src *arg1, s32 arg2) {
     }
     return (s32)arg1->recs[arg2].p + 0x44;
 }
+#pragma dont_inline reset
 
 s32 fn_800C5BC4(void *arg0, F7Src *arg1, s32 arg2) {
     s16 *p;
