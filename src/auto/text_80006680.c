@@ -26996,15 +26996,6 @@ s32 fn_80050A3C(void *a0, s32 arg1, s32 arg2) {
     return 1;
 }
 
-static inline s32 fn_80050A3C_has(s32 *o, s32 idx, s32 v) {
-    s32 n = o[0x1E + idx];
-    s32 *p = (s32 *)((u8 *)o + idx * 0x24);
-    s32 i;
-    for (i = 0; i < n; i++) {
-        if (p[0x22 + i] == v) return 1;
-    }
-    return 0;
-}
 s32 fn_80050A3C(void *, s32, s32);
 s32 fn_80050F90(Fn50F90Obj *obj, s32 idx) {
     s32 i = idx;
@@ -48145,12 +48136,11 @@ BcNode *fn_800BC648(char *arg0, char *arg1, s32 arg2) {
     char sp18[0x80];
     BcNode *r30 = NULL;
     s32 n = 0;
+    s32 i;
     Ent *ents;
+    s32 off;
     char *dot;
     s32 st;
-    s32 off;
-    s32 i;
-    s32 k;
 
     if (lbl_801FF7AC == 0) {
         st = 1;
@@ -48217,7 +48207,7 @@ BcNode *fn_800BC648(char *arg0, char *arg1, s32 arg2) {
             if (lbl_801FF7BC == NULL) {
                 lbl_801FF7BC = r30;
             }
-            for (k = 0; k < n; k++) {
+            for (i = 0; i < n; i++) {
                 if ((*(u32 *)ents & 1) && fn_800EEF54((char *)ents + 0x24, &lbl_801FED74) != 0
                     && fn_800EEF54((char *)ents + 0x24, &lbl_801FED78) != 0) {
                     BcNode *t;
