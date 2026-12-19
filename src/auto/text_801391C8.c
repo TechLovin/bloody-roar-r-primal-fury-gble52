@@ -5282,13 +5282,15 @@ void fn_80151FD4(void) {
     extern s32 fn_80151E44(N151 *, u8 *);
     extern u8 lbl_801FB098[];
     extern u8 lbl_801FB2F0[];
-    N151 **pool = (N151 **)(lbl_801FB098 + 0x2C);
-    E151 *e = (E151 *)lbl_801FB2F0;
+    N151 **pool;
+    E151 *e;
     N151 *n;
     N151 *next;
     N151 *q;
     s32 i;
     s32 pad[2];
+    e = (E151 *)lbl_801FB2F0;
+    pool = (N151 **)(lbl_801FB098 + 0x2C);
     for (i = 0; i < 4; i++, e++) {
         e->prev = e->raw;
         for (n = e->list; n != NULL; n = next) {
