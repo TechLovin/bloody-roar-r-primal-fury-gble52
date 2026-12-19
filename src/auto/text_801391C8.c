@@ -6736,7 +6736,7 @@ void fn_801502DC(void) {
         OSRestoreInterrupts(en2);
         en3 = OSDisableInterrupts();
         if (*st != 4) {
-            fn_801615F4(lbl_801FF228, 0x2D4, lbl_801A6BE0 + 0x5C);
+            fn_801615F4(&lbl_801FF228, 0x2D4, lbl_801A6BE0 + 0x5C);
         }
         if (e[0].state == 6) r = 0;
         else if (e[1].state == 6) r = 1;
