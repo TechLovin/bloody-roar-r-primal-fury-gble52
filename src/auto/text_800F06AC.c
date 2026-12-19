@@ -12077,6 +12077,7 @@ u8 fn_80113A80(s32 arg0, s8 *arg1) {
     if (arg1 != 0) {
         *arg1 = best;
     }
+    return lim;
 }
 
 s32 fn_80113B80(s32 arg0, s32 arg1, s32 arg2) {
