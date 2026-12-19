@@ -15445,6 +15445,15 @@ typedef struct Owner8015 {
     Slot8015 slots[4];
 } Owner8015;
 
+typedef struct Owner5BDC {
+    u8 pad0[0x1E];
+    u8 sel1E;
+    u8 sel1F;
+    u8 sel20;
+    u8 pad21[3];
+    Slot8015 slots[4];
+} Owner5BDC;
+
 #define KIND8015(out, p) \
     if ((p) == 0) { out = 0; } \
     else if ((u32)(p) + 0x10000 == 0xFFFF) { out = 2; } \
