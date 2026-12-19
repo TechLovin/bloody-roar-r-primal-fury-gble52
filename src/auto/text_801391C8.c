@@ -3812,6 +3812,7 @@ void fn_80142A5C(void *obj, u32 cmd, f32 *val) {
 extern void fn_80103930(s32, f32, f32, f32, f32, f32, f32);
 extern void fn_801039CC(s32, f32, f32, f32, f32);
 extern void fn_80103A9C(s32, f32, f32, f32, f32, f32, f32);
+#pragma dont_inline on
 s32 fn_80142BCC(char *p, s32 arg1) {
     s32 r;
     switch (*(u8 *)(p + 0x50)) {
