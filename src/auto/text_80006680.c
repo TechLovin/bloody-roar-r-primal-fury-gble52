@@ -4115,6 +4115,43 @@ s32 *fn_80010700(s32 *arg0, s32 arg1) {
     return NULL;
 }
 
+extern void fn_80010778(void *, void *, void *, void *, u32);
+extern void fn_801537B0(void *, void *, void *, void *, u32);
+void fn_80010A64(void *a0, void *a1, void *a2) {
+    u8 *arg0 = a0;
+    u8 *arg1 = a1;
+    u32 v;
+    if (!(*(u32 *)arg1 & 2)) {
+        if (!(*(u32 *)arg1 & 4)) {
+            fn_80006DDC((f32 *)(arg1 + 0x34), (f32 *)(arg1 + 0x24));
+        }
+        *(f32 *)(arg0 + 0x1C) = *(f32 *)(arg1 + 0x34);
+        *(f32 *)(arg0 + 0x20) = *(f32 *)(arg1 + 0x38);
+        *(f32 *)(arg0 + 0x24) = *(f32 *)(arg1 + 0x3C);
+        *(f32 *)(arg0 + 0x2C) = *(f32 *)(arg1 + 0x14);
+        *(f32 *)(arg0 + 0x30) = *(f32 *)(arg1 + 0x18);
+        *(f32 *)(arg0 + 0x34) = *(f32 *)(arg1 + 0x1C);
+        *(f32 *)(arg0 + 0x38) = *(f32 *)(arg1 + 0x4);
+        *(f32 *)(arg0 + 0x3C) = *(f32 *)(arg1 + 0x8);
+        *(f32 *)(arg0 + 0x40) = *(f32 *)(arg1 + 0xC);
+    }
+    if (!(*(u32 *)arg1 & 6)) {
+        u8 *o = *(u8 **)(arg0 + 0xC);
+        int ok = 0;
+        if (o != 0 && *(u32 *)(o + 0x74) != 0) ok = 1;
+        v = ok ? *(u32 *)(o + 0x74) : 0;
+        fn_80010778(a2, arg1 + 0x24, arg0 + 0x2C, arg0 + 0x38, v);
+        return;
+    }
+    {
+        u8 *o = *(u8 **)(arg0 + 0xC);
+        int ok = 0;
+        if (o != 0 && *(u32 *)(o + 0x74) != 0) ok = 1;
+        v = ok ? *(u32 *)(o + 0x74) : 0;
+        fn_801537B0(a2, arg0 + 0x2C, arg0 + 0x1C, arg0 + 0x38, v);
+    }
+}
+
 #pragma pop
 void fn_80011238(EObj *o) {
     ENode *n;
@@ -19189,6 +19226,48 @@ void fn_800C83AC(u32 *p, s32 arg1, s32 *arg2) {
     }
 }
 
+void fn_800C8668(u8 *arg0) {
+    extern f32 lbl_8020139C;
+    extern f32 lbl_802013A0;
+    f32 *p;
+    f32 *f = (f32 *)lbl_801A8C74;
+
+    p = &f[1];
+    if (f[1] > lbl_8020139C) {
+        arg0[0]++;
+    }
+    if (*p < lbl_802013A0) {
+        arg0[0]--;
+    }
+    p = &f[2];
+    if (f[2] > lbl_8020139C) {
+        arg0[1]++;
+    }
+    if (*p < lbl_802013A0) {
+        arg0[1]--;
+    }
+    p = &f[3];
+    if (f[3] > lbl_8020139C) {
+        arg0[2]++;
+    }
+    if (*p < lbl_802013A0) {
+        arg0[2]--;
+    }
+    p = &f[4];
+    if (f[4] > lbl_8020139C) {
+        arg0[3]++;
+    }
+    if (*p < lbl_802013A0) {
+        arg0[3]--;
+    }
+    if (((s32 *)lbl_801A8C74)[8] & 2) {
+        *(s32 *)arg0 = -1;
+    }
+    if (((s32 *)lbl_801A8C74)[8] & 1) {
+        *(s32 *)arg0 = 0;
+    }
+}
+
 void fn_800C87AC(void *arg0, s32 arg1) {
     M2C_UNK fn_8011D26C(M2C_UNK, M2C_UNK, M2C_UNK, M2C_UNK);
     M2C_UNK fn_8011D3F0(M2C_UNK, M2C_UNK, M2C_UNK);
@@ -21592,3 +21671,16 @@ void *__va_arg(__va_list_struct *ap, unsigned char type) {
     }
     return addr;
 }
+typedef struct RelocEntry {
+    u32 count;
+    u32 type;
+    u8 pad_08[0xC];
+    u16 extra;
+    u16 flags;
+    u32 data[1];
+} RelocEntry;
+
+typedef struct RelocTable {
+    u32 count;
+    RelocEntry *entries[1];
+} RelocTable;
