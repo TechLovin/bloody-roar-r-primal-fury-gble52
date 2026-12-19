@@ -1053,7 +1053,7 @@ static inline int relRef(u16 *cnt) {
     return old == 0;
 }
 extern void fn_80164820(void *);
-extern void fn_8000B380(void);
+extern void *fn_8000B380(void);
 extern void fn_80164D98(void);
 extern void **lbl_801FF470;
 extern void fn_8006C8D0(void *, s32, s32, s32);
@@ -9734,8 +9734,8 @@ void fn_800220C8(void *arg, s32 b) {
     u8 *s = (u8 *)&lbl_801AAFF8;
     s32 i;
     s32 sum;
-    u32 v;
     u8 *q;
+    u16 *p;
     if (a[5] == 0) {
         return;
     }
@@ -9753,7 +9753,8 @@ void fn_800220C8(void *arg, s32 b) {
     case 10:
     case 11:
     case 12:
-        (*(u16 *)(g + 0x54c + *(s16 *)((u8 *)a + 0xA) * 0x32))++;
+        p = (u16 *)(g + 0x54c + *(s16 *)((u8 *)a + 0xA) * 0x32);
+        p[0]++;
         *(s32 *)(g + 0x20) = 1;
         return;
     case 8:
@@ -9768,24 +9769,24 @@ void fn_800220C8(void *arg, s32 b) {
         for (i = 1; i < 18; i++) {
             sum += *(u16 *)(g + 0x54c + i * 0x32);
         }
-        v = *(u32 *)((u8 *)lbl_801AA12C + 0x24);
-        if (!(v & 4)) {
+#define FL (*(u32 *)((u8 *)lbl_801AA12C + 0x24))
+        if (!(FL & 4)) {
             if (sum > 0x32) {
                 *(u32 *)((u8 *)&lbl_801AAFF8 + 0x688) |= 2;
                 *(u32 *)((u8 *)&lbl_801AAFF8 + 0x688) |= 0x40;
             }
-        } else if (!(v & 8) && (v & 4)) {
+        } else if (!(FL & 8) && (FL & 4)) {
             if (sum > 0x64) {
                 *(u32 *)((u8 *)&lbl_801AAFF8 + 0x688) |= 4;
                 *(u32 *)((u8 *)&lbl_801AAFF8 + 0x688) |= 0x40;
             }
-        } else if (!(v & 1) && (v & 8)) {
+        } else if (!(FL & 1) && (FL & 8)) {
             if (sum > 0x96) {
                 *(u32 *)((u8 *)&lbl_801AAFF8 + 0x688) |= 8;
                 *(u32 *)((u8 *)&lbl_801AAFF8 + 0x688) |= 0x40;
             }
-        } else if (!(v & 2)) {
-            if ((v & 1) && sum > 0xC8) {
+        } else if (!(FL & 2)) {
+            if ((FL & 1) && sum > 0xC8) {
                 *(u32 *)((u8 *)&lbl_801AAFF8 + 0x688) |= 0x10;
                 *(u32 *)((u8 *)&lbl_801AAFF8 + 0x688) |= 0x40;
             }
