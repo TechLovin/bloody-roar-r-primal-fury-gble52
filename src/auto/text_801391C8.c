@@ -7350,23 +7350,22 @@ s32 fn_8014FA00(s32 arg0) {
 
 void fn_8014FCA8(s32 arg0) {
     u8 *p = lbl_801F9AA0;
-    Ent5C *e = (Ent5C *)(p + 0x1400);
+    G5C *g = (G5C *)p;
+    Ent5C *e = g->ent;
     s32 a, b;
     s32 r;
     u8 *q;
+    s32 arg = arg0;
     r = find5CE(e, 6);
     if (r != -1) {
         a = find5CE(e, 7);
         if (a != -1) {
-            q = p + a * 0x60;
-            *(s32 *)(q + 0x145C) = 2;
+            g->ent[a].state = 2;
         }
-        q = p + r * 0x60;
-        *(s32 *)(q + 0x145C) = 7;
+        g->ent[r].state = 7;
         b = find5CE(e, 5);
         if (b != -1) {
-            q = p + b * 0x60;
-            *(s32 *)(q + 0x145C) = 6;
+            g->ent[b].state = 6;
         }
     } else {
         a = find5CE(e, 8);
@@ -7374,11 +7373,11 @@ void fn_8014FCA8(s32 arg0) {
             q = p + a * 0x60;
             fn_8014FFE8(p + 0x157C, *(s32 *)(q + 0x1458), 0);
             *(s32 *)(q + 0x145C) = 7;
-            *(s32 *)(p + 0x1578) = 0;
+            g->f1578 = 0;
         }
     }
     if (*(void (**)(s32))(p + 0x15DC) != NULL) {
-        (*(void (**)(s32))(p + 0x15DC))(arg0);
+        (*(void (**)(s32))(p + 0x15DC))(arg);
     }
 }
 
@@ -8108,6 +8107,66 @@ void fn_801536A0(f32 *dst, f32 *ang) {
     dst[3] = zero;
     dst[7] = zero;
     dst[11] = zero;
+}
+
+void fn_801537B0(void *arg0, void *arg1, void *arg2, void *arg3, void *arg4) {
+    extern f32 fn_800F0344(f32);
+    extern f32 fn_800F04D8(f32);
+    extern f64 lbl_80201D28;
+    f32 *m = arg0;
+    f32 *s = arg1;
+    f32 *rot = arg2;
+    f32 *t = arg3;
+    f32 *k = arg4;
+    f32 sx, cx, sy, cy, sz, cz;
+    f32 temp_f13, temp_f11, temp_f1;
+    f32 temp_f22, temp_f25, temp_f26, temp_f8, temp_f9, temp_f7;
+    f32 temp_f3, temp_f6;
+    f32 var_f0, var_f2, var_f4, var_f5, var_f23, var_f24;
+
+    sx = fn_800F04D8(rot[0]);
+    cx = fn_800F0344(rot[0]);
+    sy = fn_800F04D8(rot[1]);
+    cy = fn_800F0344(rot[1]);
+    sz = fn_800F04D8(rot[2]);
+    temp_f1 = fn_800F0344(rot[2]);
+    var_f23 = s[0];
+    var_f5 = s[1];
+    temp_f6 = s[2];
+    var_f24 = var_f23;
+    temp_f3 = var_f5;
+    var_f4 = temp_f6;
+    temp_f25 = var_f24;
+    var_f0 = temp_f3;
+    var_f2 = var_f4;
+    if (k != NULL) {
+        temp_f26 = k[0];
+        temp_f13 = k[1];
+        temp_f8 = k[2];
+        temp_f9 = lbl_80201D28 / temp_f26;
+        temp_f22 = lbl_80201D28 / temp_f13;
+        temp_f7 = lbl_80201D28 / temp_f8;
+        var_f0 *= temp_f13 * temp_f9;
+        var_f2 *= temp_f8 * temp_f9;
+        var_f24 *= temp_f26 * temp_f22;
+        var_f4 *= temp_f8 * temp_f22;
+        var_f23 *= temp_f26 * temp_f7;
+        var_f5 *= temp_f13 * temp_f7;
+    }
+    temp_f13 = sx * sy;
+    m[0] = temp_f1 * (temp_f25 * cy);
+    m[4] = cz * (var_f24 * cy);
+    temp_f11 = cx * sy;
+    m[8] = -var_f23 * sy;
+    m[1] = var_f0 * ((temp_f1 * temp_f13) - (cx * cz));
+    m[5] = temp_f3 * ((cz * temp_f13) + (cx * temp_f1));
+    m[9] = cy * (var_f5 * sx);
+    m[2] = var_f2 * ((temp_f1 * temp_f11) + (sx * cz));
+    m[6] = var_f4 * ((cz * temp_f11) - (sx * temp_f1));
+    m[10] = cy * (temp_f6 * cx);
+    m[3] = t[0];
+    m[7] = t[1];
+    m[11] = t[2];
 }
 
 extern void fn_80103414(f32 m[3][4], f32 x, f32 y, f32 z);
@@ -10573,6 +10632,27 @@ void fn_8015B008(void) {
     *(void **)(lbl_801A7620 + 0x30) = fn_8015AF6C;
     *(void **)(lbl_801A7620 + 0x34) = fn_8015AF70;
     *(void **)(lbl_801A7620 + 0x38) = fn_8015AFDC;
+}
+
+void fn_8015B188(F8015 *n, s32 rec, s32 ind) {
+    extern void OSReport(const char *, ...);
+    extern char lbl_801A7620[];
+    F8015 *c;
+    if (n == NULL) {
+        fn_8015B188((F8015 *)lbl_801A7620, 1, ind);
+        return;
+    }
+    if (n->flags & 1) {
+        fn_8015AA50(ind);
+        OSReport(lbl_801A7620 + 0x150, n->pC);
+        fn_8015AA50(ind);
+        OSReport(lbl_801A7620 + 0x15C, n->s12, n->s10, n->i20, n->i24);
+        if (rec) {
+            for (c = n->c1C; c != NULL; c = c->next) {
+                fn_8015B188(c, 1, ind + 2);
+            }
+        }
+    }
 }
 
 void *fn_8015B374(void *arg0, u32 arg1, s32 arg2, void ***arg3) {
