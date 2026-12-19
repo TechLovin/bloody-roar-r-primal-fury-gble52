@@ -29,8 +29,8 @@ extern void fn_80123B2C(void *);
     if (sp14 != 0) { \
         (e)->start = (e)->cur; \
         (e)->tgt = (v); \
-        (e)->fC = lbl_80201910; \
-        (e)->f10 = lbl_8020193C / (f32)sp14; \
+        (e)->fC = zero; \
+        (e)->f10 = one / (f32)sp14; \
     } else { \
         (e)->tgt = (v); \
         (e)->cur = (v); \
