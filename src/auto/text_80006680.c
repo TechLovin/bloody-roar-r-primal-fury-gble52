@@ -23613,8 +23613,6 @@ s32 fn_80060B00(SelMenuA *a, SelMenuB *b, void *c) {
     return 0;
 }
 
-s32 fn_8005EF58(void *, s32, s32, s32);
-s32 fn_8005FA34(void *, s32, void *, s32, s32);
 s32 fn_80068BF0(void *, s32);
 s32 fn_8006685C(u8 *arg0, void *arg1) {
     u8 *p = arg0 + 0xac;
