@@ -23387,9 +23387,9 @@ void fn_800DDFD4(void *arg0, u32 arg1) {
     M2C_UNK fn_80118960();
     M2C_UNK fn_801189AC(M2C_UNK, M2C_UNK, M2C_UNK, M2C_UNK, M2C_UNK);
     M2C_UNK fn_801198DC(M2C_UNK);
-    M2C_UNK fn_8011AF54(M2C_UNK *, s32, M2C_UNK, M2C_UNK, M2C_UNK, M2C_UNK, M2C_UNK, M2C_UNK);
-    M2C_UNK fn_8011B554(M2C_UNK *, M2C_UNK);
-    M2C_UNK sp10;
+    M2C_UNK fn_8011AF54(void *, s32, M2C_UNK, M2C_UNK, M2C_UNK, M2C_UNK, M2C_UNK, M2C_UNK);
+    M2C_UNK fn_8011B554(void *, M2C_UNK);
+    u8 sp10[0x20];
     void *temp_r31;
 
     temp_r31 = M2C_FIELD(arg0, void **, 0x2C);
