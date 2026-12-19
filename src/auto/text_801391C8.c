@@ -16255,6 +16255,28 @@ char *fn_8015AAA0(s32 arg0) {
     return lbl_801FFFA8[arg0];
 }
 
+void fn_8015AEB4(void *arg0, int arg1) {
+    int *p;
+    if (arg0 != 0) {
+        p = (int *)fn_8015AAA0((arg1 + 31) / 32 - 1);
+        *(int *)arg0 = p[3];
+        p[3] = (int)arg0;
+        p[2] = p[2] + 1;
+    }
+}
+
+void fn_8015AF0C(void *arg0) {
+    extern s32 fn_8015ACF0(s32);
+    u32 temp;
+    if ((u32)fn_8015ACF0(M2C_FIELD(arg0, s16 *, 0x10)) != 0) {
+        M2C_FIELD(arg0, u32 *, 0x20) = M2C_FIELD(arg0, u32 *, 0x20) + 1;
+        temp = M2C_FIELD(arg0, u32 *, 0x20);
+        if (temp > M2C_FIELD(arg0, u32 *, 0x24)) {
+            M2C_FIELD(arg0, u32 *, 0x24) = temp;
+        }
+    }
+}
+
 extern void **lbl_801FFFA8;
 extern s32 lbl_801FFFAC;
 extern char lbl_801A7728[];
