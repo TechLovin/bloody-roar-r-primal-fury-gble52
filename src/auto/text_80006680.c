@@ -16943,10 +16943,6 @@ s32 fn_800688D4(void *arg0) {
     return 0;
 }
 
-static inline void set_140_68388(u8 *q) {
-    *(s32 *)(q + 0x140) = 0x14;
-}
-
 s32 fn_80068914(void *arg0, s32 arg1) {
     switch (arg1) {
     case 1:
@@ -18623,30 +18619,12 @@ void fn_8008BEE4(s32 arg0, void *arg1) {
     fn_8008C0D4(arg0, a);
     t = lbl_80200E00;
     if (t - __fabs(a[1]) < lbl_80200E08) {
-        d = a[1] * a[1] + a[2] * a[2];
-        if (d > lbl_80200DB4) {
-            volatile f32 s;
-            f64 r = __frsqrte(d);
-            r = lbl_80200E10 * r * -(((f64) d * (r * r)) - lbl_80200E18);
-            r = lbl_80200E10 * r * -(((f64) d * (r * r)) - lbl_80200E18);
-            r = lbl_80200E10 * r * -(((f64) d * (r * r)) - lbl_80200E18);
-            s = (f32) ((f64) d * r);
-            d = s;
-        }
+        d = fsqrt_8008BD1C(a[1] * a[1] + a[2] * a[2]);
         b[0] = d;
         b[1] = a[1] * (-a[0] / b[0]);
         b[2] = a[2] * (-a[0] / b[0]);
     } else {
-        d = a[0] * a[0] + a[2] * a[2];
-        if (d > lbl_80200DB4) {
-            volatile f32 s;
-            f64 r = __frsqrte(d);
-            r = lbl_80200E10 * r * -(((f64) d * (r * r)) - lbl_80200E18);
-            r = lbl_80200E10 * r * -(((f64) d * (r * r)) - lbl_80200E18);
-            r = lbl_80200E10 * r * -(((f64) d * (r * r)) - lbl_80200E18);
-            s = (f32) ((f64) d * r);
-            d = s;
-        }
+        d = fsqrt_8008BD1C(a[0] * a[0] + a[2] * a[2]);
         b[1] = d;
         b[0] = a[0] * (-a[1] / b[1]);
         b[2] = a[2] * (-a[1] / b[1]);
