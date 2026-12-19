@@ -542,6 +542,7 @@ typedef struct Blk { struct Blk *a; struct Blk *b; s32 size; s32 c; } Blk;
 typedef struct Hdr { Blk *a; Blk *b; Blk *c; s32 d; s32 e; s32 f; } Hdr;
 typedef struct GSt { s32 pad0[4]; s32 f10; u8 pad14[0x40]; s32 f54; } GSt;
 extern GSt lbl_801AAFF8;
+typedef struct { u8 pad0[0x64]; s32 x[9]; s32 y[9]; u8 pad1[0x16C - 0xAC]; s32 z; } P800239;
 extern void fn_800239C4();
 extern f32 lbl_80200708;
 extern f32 lbl_8020070C;
@@ -13536,6 +13537,57 @@ s32 fn_80054C10(void *arg0, s32 idx) {
     default:
         return 0;
     }
+}
+
+void fn_80056358(void) {
+    extern void *fn_801623A4(s32, s32, s32);
+    extern void fn_80162AD4(void *, void *, s32);
+    extern void fn_801631CC(void *, u8, s32);
+    extern u8 lbl_8020000B;
+    extern f32 lbl_802009E8;
+    extern f32 lbl_802009EC;
+    extern f32 lbl_802009F0;
+    extern f32 lbl_802009F4;
+    extern f32 lbl_802009F8;
+    extern f32 lbl_802009FC;
+    extern f32 lbl_80200A00;
+    extern f32 lbl_80200A04;
+    extern f32 lbl_80200A08;
+    extern f32 lbl_80200A0C;
+    extern void fn_800132CC();
+    u8 sp18[8];
+    u8 sp10[8];
+    f32 v[3];
+    f32 *p;
+    s32 o;
+    s32 *q;
+
+    q = (s32 *)fn_801623A4(0, 0, 0x80);
+    o = fn_80145110();
+    fn_801450D8(o, 0);
+    fn_80145064(o, 1);
+    fn_80144F78(o, sp18);
+    fn_80144F24(o, sp10);
+    fn_80145030(o, lbl_802009E8, lbl_802009EC, lbl_802009E8, lbl_802009F0);
+    fn_80144F5C(o, 0, 0x280, 0, 0x1E0);
+    p = v;
+    p[0] = lbl_802009E8;
+    p[1] = lbl_802009F4;
+    p[2] = lbl_802009F8;
+    fn_80143814(o, p);
+    p[0] = lbl_802009E8;
+    p[1] = lbl_802009F4;
+    p[2] = lbl_802009FC;
+    fn_8014373C(o, p);
+    fn_80144888(o, lbl_802009E8);
+    fn_80144EEC(o, lbl_80200A00);
+    fn_80144F14(o, lbl_80200A04);
+    fn_801450B4(o, lbl_802009E8, lbl_802009F0, lbl_802009E8, lbl_802009EC);
+    fn_80145074(o, lbl_80200A08, lbl_80200A0C);
+    fn_801631CC(q, lbl_8020000B, o);
+    fn_80162AD4(q, fn_800132CC, 0xA);
+    q[9] = 0x40100401;
+    q[8] = 0;
 }
 
 void fn_800564D4(void) {
