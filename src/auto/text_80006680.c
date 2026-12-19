@@ -4307,17 +4307,22 @@ void fn_8000C424(void) {
 
 extern s32 fn_8000B8F0(void);
 s32 fn_8000C498(s32 arg0) {
-    Unk801AA3A8 *g = &lbl_801AA3A8;
-    s32 i = 0;
+    s32 i;
     s32 j;
+    s32 **tbl;
+    s32 *cur;
+    s16 *max;
+    s16 *cnt;
+    Unk801AA3A8 *g;
     s32 *e;
     u32 sz;
     s32 end;
-    s16 *cnt = &g->unk2;
-    s16 *max = &g->unk4;
-    s32 **tbl = &g->unk8;
-    s32 *cur;
     s32 *base;
+    g = &lbl_801AA3A8;
+    i = 0;
+    cnt = &g->unk2;
+    max = &g->unk4;
+    tbl = &g->unk8;
     for (; i < *cnt; i++) {
         if (fn_800EEF54((*tbl)[i * 3], arg0) == 0) {
             if ((u32)(*tbl)[i * 3 + 2] != 0) {
@@ -21635,13 +21640,13 @@ int fn_8006D1D8(Fn6D1D8Obj *obj) {
     extern u8 lbl_801856A8[];
     extern s16 lbl_801AA1F8[];
     s32 count = 0;
-    Fn6D1D8Ctx *ctx = obj->unk10;
+    s16 *flag = lbl_801AA1F8;
     u8 *tbl = lbl_801856A8;
-    u32 *h;
+    s32 off;
     Fn6D1D8Slot *slot;
     s32 i;
-    s32 off;
-    s16 *flag;
+    Fn6D1D8Ctx *ctx = obj->unk10;
+    u32 *h;
     u8 *base;
     if (ctx->unk10 != 0) {
         ctx->unkC = 0;
@@ -21660,14 +21665,11 @@ int fn_8006D1D8(Fn6D1D8Obj *obj) {
         obj->unk10->unk4 = -0xFFFF;
         ctx = obj->unk10;
         base = (u8 *)ctx + 0x60;
-        if (ctx->unkC != 0) {
-            h = ctx->unk14;
-            if (h != 0) {
-                do {
-                    h = ((u32 *(*)(void *, void *, u32 *))*(u32 *)(tbl + ((*h >> 22) & 0x3FC)))(obj, base, h);
-                } while (h != 0);
-                obj->unk10->unkC = 0;
-            }
+        if (ctx->unkC != 0 && (h = ctx->unk14) != 0) {
+            do {
+                h = ((u32 *(*)(void *, void *, u32 *))*(u32 *)(tbl + ((*h >> 22) & 0x3FC)))(obj, base, h);
+            } while (h != 0);
+            obj->unk10->unkC = 0;
         }
     }
     ctx = obj->unk10;
@@ -21679,7 +21681,6 @@ int fn_8006D1D8(Fn6D1D8Obj *obj) {
             h = ((u32 *(*)(void *, void *, u32 *))*(u32 *)(tbl + ((*h >> 22) & 0x3FC)))(obj, base, h);
         } while (h != 0);
     }
-    flag = lbl_801AA1F8;
     i = 1;
     off = 0x60;
     for (; i < obj->unk4; i++, off += 0x60) {
@@ -27913,10 +27914,11 @@ void fn_800A537C(s32 arg0) {
     extern void fn_8011C5E0(s32, s32, s32, s32, s32);
     extern void fn_8011C724(s32, s32, s32, s32, s32, s32);
     extern void fn_8011C3BC(s32, s32);
-    u32 v = arg0 & 0xF;
-    if ((lbl_801FF700 & 0x10) && (lbl_801FF700 & 0xF) == v) {
+    u32 v;
+    if ((lbl_801FF700 & 0x10) && (lbl_801FF700 & 0xF) == (arg0 & 0xF)) {
         return;
     }
+    v = arg0 & 0xF;
     lbl_801FF700 = (lbl_801FF700 & ~0xF);
     lbl_801FF700 |= v | 0x10;
     switch (v) {
