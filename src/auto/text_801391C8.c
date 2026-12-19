@@ -4009,7 +4009,6 @@ void fn_8011C9AC(s32, s32);
 void fn_8011CA18(s32, s32, s32);
 void fn_8011CBE4(s32, s32, s32, s32);
 void fn_8013D7D8(S_8013D7D8 *a) {
-    s32 r;
     fn_8011CBE4(a->f8, a->fC, a->f10, a->f14);
     if (a->f4 == 0) {
         fn_8011C3BC(a->f8, a->f18);
@@ -11850,26 +11849,26 @@ void fn_8014F6C4(void) {
 void fn_8014F708(void) {
     typedef struct { int (*fn)(void); u32 id; } Ent;
     typedef struct { Ent e[14]; } E14;
-    typedef struct { char pad[0xB0]; char a[0xC]; char b[1]; } G;
     extern E14 lbl_8017B310;
-    extern G lbl_801A6AC0;
+    extern char lbl_801A6AC0[];
     extern char lbl_801FF21C;
     extern void OSReport(const char *, ...);
+    char *g = lbl_801A6AC0;
     E14 tbl = lbl_8017B310;
-    int pad[2];
+    int pad[3];
+    char *o;
+    int a, b;
     Ent *p = &tbl.e[0];
     while (p->id != 0) {
-        char *o;
-        int a, b;
         o = (char *)p->fn();
-        if (o == NULL) fn_801615F4(lbl_801A6AC0.pad + 0xB0, 0xED, &lbl_801FF21C);
+        if (o == NULL) fn_801615F4(g + 0xB0, 0xED, &lbl_801FF21C);
         a = *(int *)(o + 0x10);
         o = (char *)p->fn();
-        if (o == NULL) fn_801615F4(lbl_801A6AC0.pad + 0xB0, 0xDD, &lbl_801FF21C);
+        if (o == NULL) fn_801615F4(g + 0xB0, 0xDD, &lbl_801FF21C);
         b = *(int *)(o + 0xC);
         o = (char *)p->fn();
-        if (o == NULL) fn_801615F4(lbl_801A6AC0.pad + 0xB0, 0xCD, &lbl_801FF21C);
-        OSReport(lbl_801A6AC0.pad + 0xBC, p->id, *(int *)(o + 8), b, a);
+        if (o == NULL) fn_801615F4(g + 0xB0, 0xCD, &lbl_801FF21C);
+        OSReport(g + 0xBC, p->id, *(int *)(o + 8), b, a);
         p++;
     }
 }
@@ -14580,17 +14579,15 @@ void fn_80155E54(void) {
 
 void fn_80155E84(N155 **tab, unsigned key, int val) {
     extern char lbl_801FB3D0[];
-    s32 pad[4];
     N155 **slot;
     N155 *n;
+    s32 pad[4];
     if (tab == NULL) {
         tab = (N155 **)lbl_801FB3FC;
     }
     slot = &tab[key % 0x65];
-    n = *slot;
-    while (n != NULL) {
+    for (n = *slot; n != NULL; n = n->next) {
         if (n->key == key) break;
-        n = n->next;
     }
     if (n != NULL) {
         n->key = key;
@@ -21264,7 +21261,7 @@ void fn_8016C370(int argi) {
             fn_801615F4(lbl_801A83FC, 0x5D, lbl_801A8408);
         }
     }
-    lbl_80200070 = (s32)arg;
+    *(s32 *)&lbl_80200070 = (s32)arg;
 }
 
 void fn_8016C470(s32 arg0) {
@@ -21565,7 +21562,8 @@ void fn_801705F8(s8 arg0, s16 arg1) {
             memset(lbl_802000D8, 0, lbl_802000DC);
         }
     }
-    if ((p = lbl_802000D8) != NULL) {
+    if (lbl_802000D8 != NULL) {
+        p = lbl_802000D8;
         lbl_802000D8 = p->next;
         p->next = NULL;
         p->unk32 = 1;
