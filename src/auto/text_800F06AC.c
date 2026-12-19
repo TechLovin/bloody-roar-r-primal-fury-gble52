@@ -6652,6 +6652,23 @@ typedef struct CThr_800FD558 {
     u32 *stackEnd;
 } CThr_800FD558;
 typedef struct CQ_800FD558 { CThr_800FD558 *head; CThr_800FD558 *tail; } CQ_800FD558;
+#define ARPT(line, off, cond) if (!(cond)) { OSReport(s + (off), line); fn_800F8BAC(s + 0x60, line, lbl_801FEF40); }
+extern char lbl_801FEF40[];
+static inline s32 EffPrio_800FD558(CThr_800FD558 *t) {
+    s32 p = t->base;
+    CMtx_800FD558 *m;
+    for (m = t->mutex; m != 0; m = m->next) {
+        if (m->thread != 0 && m->thread->priority < p) p = m->thread->priority;
+    }
+    return p;
+}
+static inline int Member_800FD558(CQ_800FD558 *q, CThr_800FD558 *t) {
+    CThr_800FD558 *c;
+    for (c = q->head; c != 0; c = c->next) {
+        if (c == t) return 1;
+    }
+    return 0;
+}
 int fn_800FD4BC(TQ_800FD4BC *queue) {
     TH_800FD4BC *thread;
     if (queue->head != 0 && queue->head->prev != 0) return 0;
