@@ -1,6 +1,8 @@
 /* Functions from 0x80006680 to 0x800EBFE8, found by decomp-toolkit. */
 #include "common.h"
 
+typedef struct { u8 pad0[4]; f32 f4, f8, fC, f10, f14, f18; u8 pad1c[8]; u32 f24; u8 pad28[0x2C]; f32 f54, f58; } Blk_801A8C74;
+
 typedef struct PageRange {
     s16 start, end;
 } PageRange;
@@ -7208,11 +7210,8 @@ void fn_80023140(u8 *arg0) {
 void fn_80023194(s32 arg0) {
     extern void fn_8003B440(void *, s32, s32);
     u8 *g = (u8 *)&lbl_801AAFF8;
-    u8 *p;
     s32 i;
-    i = 0;
     *(s32 *)(g + 0x0) = 0;
-    p = g + i * 0x170;
     *(s32 *)(g + 0x8) = 0;
     *(s32 *)(g + 0xC) = 0;
     *(s32 *)(g + 0x10) = 0;
@@ -7236,11 +7235,9 @@ void fn_80023194(s32 arg0) {
     *(s32 *)(g + 0x9C) = 0;
     *(s32 *)(g + 0xA0) = 0;
     *(s32 *)(g + 0x70) = 0;
-    do {
-        fn_8003B440(p + 0xA4, i, arg0);
-        i += 1;
-        p += 0x170;
-    } while (i < 4);
+    for (i = 0; i < 4; i++) {
+        fn_8003B440(g + i * 0x170 + 0xA4, i, arg0);
+    }
     *(s32 *)(g + 0x664) = 0;
     *(s32 *)(g + 0x668) = 0;
     *(s32 *)(g + 0x66C) = 0;
@@ -8251,6 +8248,7 @@ void fn_8002B7C0(u8 *arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4) {
     if (r != NULL) {
         s32 id;
         u8 *p;
+        u8 *e;
         f32 *f;
         u8 **n;
         *(s16 *)(r + 0x30) = (s16)arg2;
@@ -8274,8 +8272,7 @@ void fn_8002B7C0(u8 *arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4) {
         }
         n = *(u8 ***)(r + 0x10);
         f = (f32 *)p;
-        while (*n != (u8 *)1) {
-            u8 *e = *n;
+        while ((e = *n) != (u8 *)1) {
             *(s32 *)(e + 0x10) = id;
             *(f32 *)(e + 0x14) = f[0];
             *(f32 *)(e + 0x18) = f[1];
@@ -12324,6 +12321,7 @@ int fn_8005CC60(int a, short b) {
 s32 fn_80060B00(SelMenuA *a, SelMenuB *b) {
     u8 *tbl = (u8 *)&lbl_80178CE8;
     s32 i, j;
+    ColorItem *it;
     if (a != NULL) {
         SelInner *p = (SelInner *)&a->items[0];
         ColorItem **list = &p->items[10];
@@ -12333,10 +12331,11 @@ s32 fn_80060B00(SelMenuA *a, SelMenuB *b) {
             list = p->items;
         }
         for (j = start; j < end; j++) {
+            it = list[j];
             if (j == p->sel) {
-                list[j]->color = 0xFF8020FF;
+                it->color = 0xFF8020FF;
             } else {
-                list[j]->color = 0x808080FF;
+                it->color = 0x808080FF;
             }
         }
     } else if (b != NULL) {
@@ -12345,10 +12344,11 @@ s32 fn_80060B00(SelMenuA *a, SelMenuB *b) {
         for (i = 0; i < 2; i++) {
             ColorItem **row = &b->items[i * 13];
             for (j = start; j < end; j++) {
+                it = row[j];
                 if (j == b->sel[i]) {
-                    row[j]->color = 0xFF8020FF;
+                    it->color = 0xFF8020FF;
                 } else {
-                    row[j]->color = 0x808080FF;
+                    it->color = 0x808080FF;
                 }
             }
             if (b->sel[i] == 10) {
