@@ -12606,6 +12606,43 @@ void fn_800AB744(u32 *arg0) {
     }
 }
 
+void fn_800ACF38(f32 *p, s32 arg1, s8 arg2, s8 arg3, s16 arg4, f32 a) {
+    extern void *fn_800AB49C(s32);
+    extern u32 *lbl_801FF70C;
+    u8 *r = (u8 *)fn_800AB49C(6);
+    if (r != 0) {
+        *(f32 *)(r + 8) = p[0];
+        *(f32 *)(r + 0xC) = p[1];
+        *(f32 *)(r + 0x10) = p[2];
+        *(s32 *)(r + 0x14) = arg1;
+        *(f32 *)(r + 0x18) = a;
+        r[0x1C] = arg2;
+        r[7] = arg3;
+        *(s16 *)(r + 4) = arg4;
+        r[0x1D] = 0;
+        *(s16 *)(r + 0x1E) = 0;
+        if (lbl_801FF70C != NULL && r != NULL) {
+            if (lbl_801FF70C[0] & 1) {
+                if (lbl_801FF70C[3] != 0) {
+                    *(u32 *)lbl_801FF70C[4] = (u32)r;
+                    lbl_801FF70C[4] = (u32)r;
+                    return;
+                }
+                lbl_801FF70C[4] = (u32)r;
+                lbl_801FF70C[3] = (u32)r;
+                return;
+            }
+            if (lbl_801FF70C[1] != 0) {
+                *(u32 *)lbl_801FF70C[2] = (u32)r;
+                lbl_801FF70C[2] = (u32)r;
+                return;
+            }
+            lbl_801FF70C[2] = (u32)r;
+            lbl_801FF70C[1] = (u32)r;
+        }
+    }
+}
+
 void fn_800AEB08(u32 arg0) {
     extern char lbl_801A8760[];
     extern char lbl_80196940[];
