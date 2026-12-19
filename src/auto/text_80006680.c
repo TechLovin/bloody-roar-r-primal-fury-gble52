@@ -39448,9 +39448,9 @@ u32 *fn_80076B40(u8 *a0, void *a1, u32 *p) {
     extern void fn_800B6DFC(void *, s32, s32, s32);
     extern void fn_800B6EA8(void *, s32, s32, s32);
     extern void fn_800B6F9C(void *, s32, s32);
-    f32 *bf;
-    s32 *b;
     s32 *a;
+    s32 *b;
+    f32 *bf;
     u32 w = *p;
     u32 f;
     u32 *q;
@@ -39458,7 +39458,7 @@ u32 *fn_80076B40(u8 *a0, void *a1, u32 *p) {
     u8 *t;
     s32 i;
     f32 *fp;
-    u32 pad[23];
+    u32 pad[24];
     switch ((u8)(w >> 16)) {
     case 0:
         p = fn_8006CC18(a0, a1, &a, p);
