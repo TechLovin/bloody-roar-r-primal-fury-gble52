@@ -3119,6 +3119,19 @@ void fn_80009A48() {
     fn_80150ADC(1);
 }
 
+typedef struct Pad40 {
+    s32 f0; f32 f4, f8, fC, f10, f14, f18;
+    u32 f1C, f20, f24, f28, f2C;
+    s32 f30, f34, f38, f3C;
+} Pad40;
+typedef struct PadIn {
+    u8 pad[0x2C4];
+    u32 c4, c8, cc, d0;
+    u8 pad2[8];
+    s32 dc;
+    u8 pad3[4];
+    Pad40 e[2];
+} PadIn;
 extern f32 lbl_802001D0;
 void fn_80009A6C(void) {
     u8 *p = lbl_801A8990;
