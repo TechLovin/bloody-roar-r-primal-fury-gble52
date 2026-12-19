@@ -1,5 +1,8 @@
 /* Functions from 0x80006680 to 0x800EBFE8, found by decomp-toolkit. */
 #include "common.h"
+typedef struct A23CSlot { u8 pad0[0xE9]; u8 unkE9; } A23CSlot;
+typedef struct A23CSel { u8 pad0[0x18]; s32 *list; s32 count; u8 pad1C[0x54]; s32 n0; s32 n1; u8 pad80[8]; s32 a0[9]; s32 a1[1]; } A23CSel;
+typedef struct A23CObj { u8 pad0[0xC4]; A23CSlot *s0[5]; A23CSlot *s1[1]; u8 pad_DC[0x6C]; u32 flags; } A23CObj;
 typedef struct { s32 pad0; char *buf; char pad8[0x1c]; void *p24; void *p28; s32 cnt; } Fn14BF0;
 #define FN14BF0_W(o, v) (*(u32 *)(a->buf + (o)) = (v))
 extern char lbl_8017C234[];
@@ -15157,6 +15160,41 @@ void fn_80045AB4(void *arg0, void *arg1) {
     }
 }
 
+extern char jumptable_8017F3D0[];
+extern f32 lbl_80200764;
+extern s32 fn_800468F4();
+extern s32 fn_80046868();
+extern f32 fn_80144C08();
+extern void *fn_80144324();
+extern void *fn_801444D8();
+void fn_80045BDC(u8 *arg0) {
+    char *s = jumptable_8017F3D0;
+    if (arg0 != NULL) {
+        s32 h;
+        s32 a;
+        f32 f;
+        f32 *p;
+        fn_80008924(s + 0xAC, *(s32 *)(arg0 + 0), *(s32 *)(arg0 + 4), *(s32 *)(arg0 + 8), *(s32 *)(arg0 + 0x10), *(s32 *)(arg0 + 0x14), *(s32 *)(arg0 + 0x1C), *(s32 *)(arg0 + 0x20));
+        a = fn_800468F4(0);
+        fn_80008924(s + 0xDC, *(s32 *)(arg0 + 0x50), *(f32 *)(arg0 + 0x58), *(f32 *)(arg0 + 0x54), lbl_80200764 * *(s32 *)(arg0 + 0x94), lbl_80200764 * a);
+        fn_80008924(s + 0x110, *(f32 *)(arg0 + 0xA4), *(f32 *)(arg0 + 0xA8), *(f32 *)(arg0 + 0xAC));
+        fn_80008924(s + 0x128, *(f32 *)(arg0 + 0xB0), *(f32 *)(arg0 + 0xB4), *(f32 *)(arg0 + 0xB8));
+        h = fn_80046868(0);
+        f = fn_80144C08();
+        fn_80008924(s + 0x140);
+        p = fn_80144324(h);
+        fn_80008924(s + 0x14C, p[0], p[1], p[2], p[3]);
+        fn_80008924(s + 0x14C, p[4], p[5], p[6], p[7]);
+        fn_80008924(s + 0x14C, p[8], p[9], p[10], p[11]);
+        fn_80008924(s + 0x168);
+        p = fn_801444D8(h);
+        fn_80008924(s + 0x14C, p[0], p[1], p[2], p[3]);
+        fn_80008924(s + 0x14C, p[4], p[5], p[6], p[7]);
+        fn_80008924(s + 0x14C, p[8], p[9], p[10], p[11]);
+        fn_80008924(s + 0x178, f);
+    }
+}
+
 void fn_80045DDC(s32 arg0, s32 arg1) {
     extern void fn_800083E8(s32);
     extern f32 lbl_8020070C;
@@ -16707,6 +16745,76 @@ int fn_8005A0A0(A5A0A0* arg0, B5A0A0* arg1, int arg2) {
     b->unk8 |= 0x2000000;
     arg1->unk164 = 0x14;
     ((struct G801A8D78*)lbl_801A8D78)->unk60 = 6;
+    fn_800083E8(0x40000);
+    return 0;
+}
+
+extern u8 lbl_80178B5C[];
+s32 fn_8005A23C(void *arg0, void *arg1) {
+    s32 target;
+    s32 skip;
+    s32 i;
+    s32 j;
+    s32 found;
+    s32 v;
+
+    if (M2C_FIELD(arg1, u32 *, 0x148) & 0x10) {
+        skip = 0;
+        target = ((M2C_FIELD(arg0, s32 *, 0x20) - 1) * (s32)(u16)fn_80159278()) / 65536 + 1;
+        i = 0;
+        while (1) {
+            if (i >= M2C_FIELD(arg0, s32 *, 0x20)) {
+                i = 0;
+            }
+            v = M2C_FIELD(arg0, s32 **, 0x18)[i];
+            if ((u8)v != 0 && !(v & 0x1000) && (u8)v != 0x12) {
+                found = 0;
+                for (j = 0; j < M2C_FIELD(arg0, s32 *, 0x78); j++) {
+                    if (M2C_FIELD(arg0, s32 *, 0x88 + j * 4) == i) {
+                        found = 1;
+                        break;
+                    }
+                }
+                if (!found) {
+                    if (skip == target) {
+                        M2C_FIELD(M2C_FIELD(arg1, void **, 0xC4 + M2C_FIELD(arg0, s32 *, 0x78) * 4), u8 *, 0xE9) = lbl_80178B5C[i];
+                        break;
+                    }
+                    skip++;
+                }
+            }
+            i++;
+        }
+    }
+    if (M2C_FIELD(arg1, u32 *, 0x148) & 0x20) {
+        skip = 0;
+        target = ((M2C_FIELD(arg0, s32 *, 0x20) - 1) * (s32)(u16)fn_80159278()) / 65536 + 1;
+        i = 0;
+        while (1) {
+            if (i >= M2C_FIELD(arg0, s32 *, 0x20)) {
+                i = 0;
+            }
+            v = M2C_FIELD(arg0, s32 **, 0x18)[i];
+            if ((u8)v != 0 && !(v & 0x1000)) {
+                found = 0;
+                for (j = 0; j < M2C_FIELD(arg0, s32 *, 0x7C); j++) {
+                    if (M2C_FIELD(arg0, s32 *, 0xAC + j * 4) == i) {
+                        found = 1;
+                        break;
+                    }
+                }
+                if (!found) {
+                    if (skip == target) {
+                        M2C_FIELD(M2C_FIELD(arg1, void **, 0xD8 + M2C_FIELD(arg0, s32 *, 0x7C) * 4), u8 *, 0xE9) = lbl_80178B5C[i];
+                        break;
+                    }
+                    skip++;
+                }
+            }
+            i++;
+        }
+    }
+    *(s32 *)(lbl_801A8D78 + 0x60) = 9;
     fn_800083E8(0x40000);
     return 0;
 }
