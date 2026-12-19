@@ -1,5 +1,26 @@
 /* Functions from 0x80006680 to 0x800EBFE8, found by decomp-toolkit. */
 #include "common.h"
+typedef struct PoolNode {
+    struct PoolNode *next;
+    struct PoolNode *prev;
+    struct PoolNode *link;
+    struct PoolHead *owner;
+    char pad[0x28];
+    int tag;
+} PoolNode;
+
+typedef struct PoolHead {
+    int a0;
+    int pad4;
+    int a8;
+    void *aC;
+    PoolNode *a10;
+    int a14;
+    int a18;
+    PoolNode *a1C;
+    int a20;
+    char pad[0x1C];
+} PoolHead;
 typedef struct S800B0598 {
     s32 a;
     s32 b;
@@ -28058,6 +28079,93 @@ void fn_800A537C(s32 arg0) {
     }
 }
 
+void fn_800A561C(u8 arg0, s32 arg1) {
+    M2C_UNK fn_8011A830(M2C_UNK, s32 *);
+    M2C_UNK fn_8011A998(M2C_UNK, s32 *);
+    M2C_UNK fn_8011AB00(M2C_UNK);
+    M2C_UNK fn_8011AB4C(M2C_UNK, M2C_UNK, M2C_UNK, M2C_UNK, M2C_UNK, M2C_UNK, M2C_UNK);
+    M2C_UNK fn_8011CB10(M2C_UNK, M2C_UNK, M2C_UNK, M2C_UNK, M2C_UNK);
+    M2C_UNK fn_8011D26C(M2C_UNK, M2C_UNK, M2C_UNK, M2C_UNK);
+    M2C_UNK fn_8011D370(M2C_UNK);
+    M2C_UNK fn_8011D3B0(M2C_UNK);
+    M2C_UNK fn_8011D3F0(M2C_UNK, M2C_UNK, M2C_UNK);
+    M2C_UNK fn_8011D468(M2C_UNK);
+    extern s32 lbl_801FF700;
+    extern s32 lbl_80201180;
+    extern s32 lbl_80201184;
+    s32 sp18;
+    s32 sp14;
+    s32 sp10;
+    s32 temp_r0;
+    s32 temp_r30;
+
+    fn_8011D370(1);
+    fn_8011D3B0(0);
+    temp_r0 = (arg0 >> 4U) & 0xF;
+    switch (temp_r0) {
+    default:
+        fn_8011D26C(0, 1, 1, 0xF);
+        break;
+    case 1:
+        fn_8011D26C(1, 4, 5, 0xF);
+        break;
+    case 2:
+        fn_8011D26C(1, 4, 1, 0xF);
+        break;
+    case 3:
+        fn_8011D26C(1, 4, 3, 0xF);
+        break;
+    case 4:
+        fn_8011D26C(2, 1, 1, 0xB);
+        break;
+    case 5:
+        fn_8011D26C(3, 1, 1, 0xF);
+        break;
+    }
+    temp_r30 = arg0 & 2;
+    if (temp_r30 != 0) {
+        if (arg0 & 1) {
+            fn_8011D3F0(1, 7, 0);
+        } else {
+            fn_8011D3F0(1, 3, 0);
+        }
+    } else if (arg0 & 1) {
+        fn_8011D3F0(1, 7, 1);
+    } else {
+        fn_8011D3F0(1, 3, 1);
+    }
+    if ((temp_r30 == 0) && ((arg0 & 0x10) || (arg0 & 0x20) || (arg0 & 0x30))) {
+        fn_8011D468(0);
+        fn_8011CB10(4, 0, 0, 4, 0);
+    } else {
+        fn_8011D468(1);
+        fn_8011CB10(7, 0, 0, 7, 0);
+    }
+    fn_8011AB00(1);
+    sp18 = lbl_80201184;
+    sp14 = lbl_80201180;
+    fn_8011A830(4, &sp14);
+    sp10 = sp18;
+    fn_8011A998(4, &sp10);
+    if (arg0 & 4) {
+        fn_8011AB4C(4, 0, 0, 1, 0, 2, 2);
+    } else if (arg0 & 8) {
+        fn_8011AB4C(4, 1, 0, 0, 1, 2, 2);
+    } else {
+        fn_8011AB4C(4, 0, 0, 0, 0, 2, 2);
+    }
+    switch (arg1) {
+    case 1:
+        lbl_801FF700 |= 0x80;
+        return;
+    case -1:
+        lbl_801FF700 &= 0xFFFFFF7F;
+        /* fallthrough */
+    case 0:
+        return;
+    }
+}
+
 void fn_800A58DC(S800A58DC *p, u16 n) {
     s32 pad[4];
     p->unk0 = n;
@@ -38172,6 +38280,7 @@ s32 *fn_800DE850(s32 arg0, s32 *arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5) {
     s32 v;
     s32 h;
     Obj800DE850 *p;
+    Ent800DE850 *e;
     p = (Obj800DE850 *)fn_80008064(0x10, (s32)fn_800DEB04, (AllocNode **)lbl_801FF868);
     if (p == 0) {
         return 0;
@@ -38200,12 +38309,13 @@ s32 *fn_800DE850(s32 arg0, s32 *arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5) {
         p->f0 |= 4;
         p->f0 &= ~8;
     }
-    for (i = 0; i < arg3; i++) {
-        Ent800DE850 *e = (Ent800DE850 *)((u8 *)p + 0x60 + i * 0x4C);
+    e = (Ent800DE850 *)((u8 *)p + 0x60);
+    for (i = arg3; i > 0; i--) {
         e->a = v;
         v += p->s102 * 0xC;
         e->b = v;
         v += p->s102 * 0xC;
+        e++;
     }
     return (s32 *)p;
 }
