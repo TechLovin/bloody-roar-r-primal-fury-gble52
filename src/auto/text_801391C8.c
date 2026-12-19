@@ -1,5 +1,6 @@
 /* Functions from 0x801391C8 to 0x8017882C, found by decomp-toolkit. */
 #include "common.h"
+typedef struct S5AF0C { u8 pad[0x10]; s16 id; u8 pad2[0xE]; u32 cur; u32 max; } S5AF0C;
 #define SETUP_80177E80(ioff, o) \
     { u32 *p = (u32 *)(base + *(u32 *)(a1 + (ioff))); \
     *(u32 *)(c + (o) + 4) = p[0]; \
