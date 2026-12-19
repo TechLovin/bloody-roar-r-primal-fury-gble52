@@ -30973,7 +30973,6 @@ s32 fn_8004ABA0(s32 arg0, u16 arg1) {
     return 0;
 }
 
-extern void fn_8004ACEC(void);
 extern char lbl_8017F584[];
 extern char lbl_8017F594[];
 extern char lbl_801FE140[];
