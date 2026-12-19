@@ -11,6 +11,8 @@ extern char lbl_801FEAF4;
 extern f32 lbl_80200EB0, lbl_80200EB4, lbl_80200EB8;
 extern f32 lbl_802011BC;
 #define ABS_(x) ((((s32)(x) >> 31) ^ (s32)(x)) - ((s32)(x) >> 31))
+#define F43(o) (*(f32 *)(p + (o)))
+#define W43(o) (*(s32 *)(p + (o)))
 typedef struct MenuNode {
     struct MenuNode *next;
     u8 *entries;
@@ -5462,12 +5464,10 @@ s32 fn_8000D364(u32 *arg0, u32 arg1) {
         while ((p = (u32 *)r4[0]) != (u32 *)1) {
             r31 = p;
             if (!(r31[0] & 0x100)) {
+                arg0[4] = (u32)r31;
                 break;
             }
             r4 = (u32 *)r4[2];
-        }
-        if (p != (u32 *)1) {
-            arg0[4] = (u32)r31;
         }
     }
     if (arg0[4] != 0) {
