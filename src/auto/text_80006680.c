@@ -20868,3 +20868,4 @@ void *__va_arg(__va_list_struct *ap, unsigned char type) {
     }
     return addr;
 }
+typedef struct Node98 { u32 pad0; struct Node98 *next; } Node98;
