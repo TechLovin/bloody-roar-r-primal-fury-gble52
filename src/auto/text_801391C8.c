@@ -5820,7 +5820,7 @@ void fn_80144888(void *arg0_, f32 ang) {
     f32 v[3];
     f32 b[3];
     f32 a[3];
-    f32 pad0[3];
+    f32 pad0[9];
     f32 sp34[3];
     f32 sp28[3];
     f32 sp1C[3];
@@ -16190,19 +16190,20 @@ void fn_80163FC4(u8 arg0, f32 farg0, f32 farg1) {
 
 f32 fn_80163C24(s8 c, s32 *p, f32 a, f32 b);
 
-static inline s32 hexval_f(s32 c) {
-    s32 r = 0;
-    if (c < 0x47) {
-        if (c < 10) {
-            if (c >= 0) r = c - '0';
-        } else if (c >= 'A') {
-            r = c - 'A' + 10;
-        }
-    } else if (c < 'g') {
-        if (c >= 'a') r = c - 'a' + 10;
+#define HEXV(dst, ch)                          \
+    {                                          \
+        s32 c_ = (ch);                         \
+        dst = 0;                               \
+        if (c_ < 0x47) {                       \
+            if (c_ < 10) {                     \
+                if (c_ >= 0) dst = c_ - '0';   \
+            } else if (c_ >= 'A') {            \
+                dst = c_ - 'A' + 10;           \
+            }                                  \
+        } else if (c_ < 'g') {                 \
+            if (c_ >= 'a') dst = c_ - 'a' + 10; \
+        }                                      \
     }
-    return r;
-}
 
 s32 fn_80164088(s8 *str, u8 *col, f32 x, f32 y) {
     s32 i;
