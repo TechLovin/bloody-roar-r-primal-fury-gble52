@@ -723,6 +723,7 @@ void fn_800EFBDC(void) {
     fn_800EFD44();
 }
 
+#pragma dont_inline on
 s32 fn_800EFBFC(f64 x) {
     s32 hx = __HI(x);
     switch (hx & 0x7FF00000) {
