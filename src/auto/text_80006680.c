@@ -32492,7 +32492,7 @@ s32 fn_8006A7F4(u8 *arg0, void *arg1) {
     }
 }
 
-extern void fn_8006AC4C(void *, s32);
+extern s32 fn_8006AC4C(u8 *, s32);
 s32 fn_8006B220(void *arg0) {
     u8 *p = (u8 *)arg0 + 0xAC;
     s32 i;
@@ -46479,8 +46479,8 @@ void fn_800AFFC8(u8 *a0, u8 *s, s32 arg2) {
     extern void fn_80119668(s32, s32, s32);
     extern void DCFlushRange(void *, u32);
     extern void *memset(void *, s32, u32);
-    s32 sp6C;
     f32 m[12];
+    s32 sp6C;
     f32 sp34[2];
     s32 sp30, sp2C, sp28;
     s8 sp20[8];
@@ -46488,6 +46488,7 @@ void fn_800AFFC8(u8 *a0, u8 *s, s32 arg2) {
     u8 *g;
     f32 ratio;
     f32 f31;
+    s32 spaceAdv;
     u8 first;
     s32 adv;
     if (lbl_801FF718 != NULL) {
@@ -46496,6 +46497,7 @@ void fn_800AFFC8(u8 *a0, u8 *s, s32 arg2) {
         first = 1;
         f31 = lbl_80201168;
         ratio = (f32)*(s8 *)(a0 + 0x30) / (f32)*(u16 *)(lbl_801FF718 + 0xC);
+        spaceAdv = (s32)(lbl_802011B4 * ratio);
         while ((arg2 = *s) != 0) {
             if ((*(u32 *)(a0 + 8) & 2) && first) {
                 *(f32 *)(a0 + 0xC) = fn_800B0598(s, a0[0x30], a0[0x31], *(u32 *)(a0 + 8), sp34);
@@ -46572,7 +46574,7 @@ void fn_800AFFC8(u8 *a0, u8 *s, s32 arg2) {
                 break;
             case 32:
                 if (*(u32 *)(a0 + 8) & 1) {
-                    adv = (s32)(lbl_802011B4 * ratio);
+                    adv = spaceAdv;
                 } else {
                     adv = (s16)*(s8 *)(a0 + 0x30);
                 }
