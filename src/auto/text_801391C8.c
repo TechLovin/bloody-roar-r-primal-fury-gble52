@@ -4183,7 +4183,9 @@ f32 fn_8014398C(u32 *arg0) {
 
 void fn_80144000(u32 *arg0, void *arg1_) {
     typedef struct V144000 { f32 x, y, z; } V144000;
+    typedef struct S144000 { char pad[0x2c]; V144000 pos; } S144000;
     V144000 *arg1 = arg1_;
+    S144000 *s = (S144000 *)arg0;
     extern void fn_80103514(void *, void *, void *, void *);
     extern void fn_801038DC(void *, void *, f32 *);
     extern f32 fn_801441B8(f32, f32);
@@ -4195,21 +4197,19 @@ void fn_80144000(u32 *arg0, void *arg1_) {
     extern char lbl_801A6158[];
     extern M2C_UNK lbl_801FF0F8, lbl_801FF100;
     char *base = lbl_801A6158;
-    f32 pad1[9];
+    f32 pad1[8];
     f32 sp48[3];
     f32 sp3C[3];
     f32 sp30[3];
     f32 sp24[3];
     f32 sp18[3];
-    f32 pad0[1];
+    f32 pad0[2];
     if (arg0 != NULL) {
         if (arg0[2] & 1) {
-            if (*(f32 *)(arg0 + 11) != arg1->x || *(f32 *)(arg0 + 12) != arg1->y || *(f32 *)(arg0 + 13) != arg1->z) {
+            if (s->pos.x != arg1->x || s->pos.y != arg1->y || s->pos.z != arg1->z) {
                 fn_80144200(arg0);
             }
-            arg0[11] = ((u32 *)arg1)[0];
-            arg0[12] = ((u32 *)arg1)[1];
-            arg0[13] = ((u32 *)arg1)[2];
+            s->pos = *arg1;
             return;
         }
         if (arg0 != NULL) {
@@ -4337,7 +4337,7 @@ f32 fn_801446C4(u32 *arg0) {
     extern char lbl_801A6158[];
     extern f32 lbl_80201B30;
     char *base = lbl_801A6158;
-    f32 sp74[3];
+    V144324 sp74;
     f32 pad[9];
     f32 sp44[3];
     f32 sp38[3];
@@ -4345,17 +4345,16 @@ f32 fn_801446C4(u32 *arg0) {
     f32 sp20[3];
     f32 sp14[3];
     f32 pad0[2];
+    f32 x, y;
     if (arg0 == NULL) {
         return lbl_80201B30;
     }
     if (arg0[2] & 1) {
         if (arg0 != NULL) {
             if (arg0[2] & 1) {
-                sp74[0] = *(f32 *)(arg0 + 11);
-                sp74[1] = *(f32 *)(arg0 + 12);
-                sp74[2] = *(f32 *)(arg0 + 13);
+                sp74 = *(V144324 *)(arg0 + 11);
             } else {
-                fn_80143A90(arg0, sp74, *(f32 *)(arg0 + 11));
+                fn_80143A90(arg0, &sp74, *(f32 *)(arg0 + 11));
             }
         }
         if (arg0 != NULL) {
@@ -4383,8 +4382,10 @@ f32 fn_801446C4(u32 *arg0) {
             fn_80103B98(sp38, sp38);
         }
         fn_80103514(sp44, base + 0xb8, base + 0xc4, sp38);
-        fn_801038DC(sp44, sp74, sp2C);
-        return fn_801441B8(-sp2C[0], sp2C[1]);
+        fn_801038DC(sp44, &sp74, sp2C);
+        x = -sp2C[0];
+        y = sp2C[1];
+        return fn_801441B8(x, y);
     }
     return *(f32 *)(arg0 + 11);
 }
@@ -6135,6 +6136,62 @@ void fn_8014BC2C(void *arg0) {
                 (*(void (**)(void *))(*(char **)p + 0x34))(p);
             }
         }
+    }
+}
+
+void fn_8014BCDC(Obj8014BCDC *p) {
+    extern void *fn_8014C040(void *);
+    extern char lbl_801A67E8[];
+    extern char lbl_801A681C[];
+    Obj8014BCDC *next;
+    int max = 0xFFFF;
+    if (p == NULL) return;
+    if (p->parent != NULL) {
+        s32 *r = fn_8014C040(p);
+        if (r != NULL) {
+            r[2] = 0;
+        } else {
+            ((s32 *)p->parent)[4] = 0;
+        }
+    }
+    while (p != NULL) {
+        next = p->next;
+        p->parent = NULL;
+        p->next = NULL;
+        if (p != NULL) {
+            u16 *c1 = &p->rc;
+            u16 *c2;
+            int z;
+            if (*c1 == max) {
+                z = 1;
+            } else {
+                z = (*c1)-- == 0;
+            }
+            if (z) {
+                c2 = &p->rc2;
+                if ((s32)(*c2 - 1) < 0) {
+                    if (p != NULL) {
+                        p->vt[0x30 / 4](p);
+                        p->vt[0x34 / 4](p);
+                    }
+                } else {
+                    *c2 = *c2 + 1;
+                    if (*c2 == 0) fn_801615F4(lbl_801A67E8, 0x9E, lbl_801A681C);
+                    p->vt[0x4C / 4](p);
+                    if (*c2 == 0) {
+                        z = 1;
+                    } else {
+                        (*c2)--;
+                        z = (*c2 == 0);
+                    }
+                    if (z && p != NULL) {
+                        p->vt[0x30 / 4](p);
+                        p->vt[0x34 / 4](p);
+                    }
+                }
+            }
+        }
+        p = next;
     }
 }
 
