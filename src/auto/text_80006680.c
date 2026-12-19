@@ -6009,9 +6009,9 @@ s32 fn_8000F1D8(u32 arg0, u32 arg1) {
 }
 
 void fn_8000F230(void *dst, const char *s) {
-    s32 len = strlen(s);
-    if (len > 15) {
-        s += len;
+    u32 len = strlen(s);
+    if ((s32)len > 15) {
+        s = (const char *)((u32)s + len);
         s -= 15;
     }
     fn_800EF0E8(dst, (u32 *)s);
@@ -22634,13 +22634,12 @@ u32 *fn_80072544(void *a0, u8 *a1, u32 *p) {
         r = fn_80007D6C(lbl_801A8760, *a, p);
         *(s32 *)(a1 + 0x4C) = r;
         *(s32 *)(a1 + 0x54) = r;
-        while (1) {
+        for (;; p++) {
             if ((*p & 0xFF000000) == 0 || (*p & 0xFF0000) == 0 || (*p & 0xFF00) == 0 || (*p & 0xFF) == 0) {
-                p++;
                 break;
             }
-            p++;
         }
+        p++;
         break;
     case 8:
         p = fn_8006CDC0(a0, a1, &a, &b, p);
