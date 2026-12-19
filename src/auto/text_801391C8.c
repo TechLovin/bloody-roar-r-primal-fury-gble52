@@ -447,7 +447,7 @@ void fn_8015AEB4(void *, int);
 void fn_80157B9C(void *);
 void fn_8013F8EC(void *);
 void fn_80139AF4(void);
-void fn_80139EC4(void);
+s32 fn_80139EC4(void *, void *);
 void fn_8013A1FC(void);
 void fn_8013B364(void);
 void fn_8013C62C(void *);
@@ -1916,9 +1916,9 @@ void fn_8013EE44(void *self) {
             fn_8015E090(*(void **)(p + 0x18));
             *(u32 *)(p + 0x18) = 0;
         }
-        if (*(s32 *)(p + 0x1C) != 0) {
+        if (*(void **)(p + 0x1C) != 0) {
             fn_8015B710(*(void **)(p + 0x1C), 7, 1);
-            *(u32 *)(p + 0x1C) = 0;
+            *(void **)(p + 0x1C) = 0;
         }
         head = *(N8013EE44 **)(p + 8);
         if ((*(u32 *)(p + 4) & 0x4000000) && lbl_801FFECC != 0) {
