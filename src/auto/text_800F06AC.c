@@ -3176,6 +3176,71 @@ void ClearArena(void) {
         }
     }
 }
+
+extern char lbl_8019E720[];
+extern u32 __OSEVSetNumber[];
+#define __OSEVSetNumber (*__OSEVSetNumber)
+extern char __OSEVStart[], __OSEVEnd[], __OSDBINTSTART[], __OSDBINTEND[], __OSDBJUMPEND[];
+extern u32 __DBVECTOR[];
+extern u32 *BI2DebugFlag_801FF934;
+extern s32 __DBIsExceptionMarked(u8);
+extern u32 __OSSetExceptionHandler(u8, u32);
+extern void OSDefaultExceptionHandler(void);
+void DCFlushRangeNoSync(u8 *addr, u32 nBytes);
+void ICInvalidateRange(u32 addr, u32 len);
+void OSExceptionInit(void) {
+    extern u32 *OSExceptionTable_801FF940;
+    u8 exc;
+    u8 *destAddr;
+    u32 oldNumber = __OSEVSetNumber;
+    void *start = __OSEVStart;
+    u32 size = (u32)__OSEVEnd - (u32)__OSEVStart;
+    u32 *dbg = (u32 *)0x80000060;
+    u32 dbSize;
+    u32 jmpSize;
+    u32 *tbl;
+    u32 *nop;
+    u32 n;
+    if (*dbg == 0) {
+        DBPrintf(lbl_8019E720 + 0x124);
+        dbSize = (u32)__OSDBINTEND - (u32)__OSDBINTSTART;
+        memcpy(dbg, __OSDBINTSTART, dbSize);
+        DCFlushRangeNoSync((u8 *)dbg, dbSize);
+        __sync();
+        ICInvalidateRange((u32)dbg, dbSize);
+    }
+    tbl = (u32 *)(lbl_8019E720 + 0xE8);
+    jmpSize = (u32)__OSDBJUMPEND - (u32)__OSDBINTEND;
+    for (exc = 0; exc < 15; exc++) {
+        if (BI2DebugFlag_801FF934 != 0 && *BI2DebugFlag_801FF934 >= 2 && __DBIsExceptionMarked(exc)) {
+            DBPrintf(lbl_8019E720 + 0x140, exc);
+        } else {
+            __OSEVSetNumber = oldNumber | exc;
+            if (__DBIsExceptionMarked(exc)) {
+                DBPrintf(lbl_8019E720 + 0x170, exc);
+                memcpy(__DBVECTOR, __OSDBINTEND, jmpSize);
+            } else {
+                nop = __DBVECTOR;
+                for (n = 0; n < (jmpSize + 3) >> 2; n++) {
+                    *nop++ = 0x60000000;
+                }
+            }
+            destAddr = (u8 *)(*tbl + 0x80000000);
+            memcpy(destAddr, start, size);
+            DCFlushRangeNoSync(destAddr, size);
+            __sync();
+            ICInvalidateRange((u32)destAddr, size);
+        }
+        tbl++;
+    }
+    OSExceptionTable_801FF940 = (u32 *)0x80003000;
+    for (exc = 0; exc < 15; exc++) {
+        __OSSetExceptionHandler(exc, (u32)OSDefaultExceptionHandler);
+    }
+    __OSEVSetNumber = oldNumber;
+    DBPrintf(lbl_8019E720 + 0x1A0);
+}
+
 #pragma scheduling reset
 extern u32 *OSExceptionTable_801FF940;
 u32 __OSSetExceptionHandler(u8 type, u32 handler) {
@@ -8957,7 +9022,7 @@ s32 fn_80107A2C(u32 *arg0, void (*cb)(s32, u32 *)) {
     case 6:
     case 7:
     case 11:
-        if ((u32)fn_801066EC != (u32)fn_80104AF8()) {
+        if ((void (*)(void))fn_80104AF8() != fn_801066EC) {
             OSRestoreInterrupts(en);
             return 0;
         }
@@ -15587,6 +15652,50 @@ void fn_8011AE8C(s32 arg0, u16 arg1, u16 arg2, s32 *arg3, s32 *arg4, s32 *arg5) 
     *arg3 = (arg1 + (1 << sw) - 1) >> sw;
     *arg4 = (arg2 + (1 << sh) - 1) >> sh;
     *arg5 = (arg0 == 6 || arg0 == 0x16) ? 2 : 1;
+}
+
+void fn_8011AF54(obj, image, width, height, fmt, wrap_s, wrap_t, mipmap)
+TexObjX *obj; u32 image; u16 width; u16 height; u32 fmt; u32 wrap_s; u32 wrap_t; u8 mipmap;
+{
+    u16 rowT, colT;
+    u32 lod;
+    u32 imageBase;
+    memset(obj, 0, 0x20);
+    obj->mode0 = (obj->mode0 & ~3) | wrap_s;
+    obj->mode0 = (obj->mode0 & ~0xC) | (wrap_t << 2);
+    obj->mode0 = (obj->mode0 & ~0x10) | 0x10;
+    if (mipmap) {
+        obj->flags |= 1;
+        if (fmt - 8 <= 2) {
+            obj->mode0 = (obj->mode0 & ~0xE0) | 0xA0;
+        } else {
+            obj->mode0 = (obj->mode0 & ~0xE0) | 0xC0;
+        }
+        if (width > height) {
+            lod = 31 - __cntlzw(width);
+        } else {
+            lod = 31 - __cntlzw(height);
+        }
+        obj->mode1 = (obj->mode1 & ~0xFF00) | ((u8)(16.0f * (f32)lod) << 8);
+    } else {
+        obj->mode0 = (obj->mode0 & ~0xE0) | 0x80;
+    }
+    obj->fmt = fmt;
+    imageBase = (image >> 5) & 0x1FFFFFF;
+    obj->image0 = (obj->image0 & ~0x3FF) | (u16)(width - 1);
+    obj->image0 = (obj->image0 & ~0xFFC00) | ((u16)(height - 1) << 10);
+    obj->image0 = (obj->image0 & ~0xF00000) | ((fmt & 0xF) << 20);
+    obj->image3 = (obj->image3 & ~0x1FFFFFF) | imageBase;
+    switch (fmt & 0xF) {
+    case 0: case 8: colT = 3; rowT = 3; obj->loadFmt = 1; break;
+    case 1: case 2: case 9: colT = 3; rowT = 2; obj->loadFmt = 2; break;
+    case 3: case 4: case 5: case 10: colT = 2; rowT = 2; obj->loadFmt = 2; break;
+    case 6: colT = 2; rowT = 2; obj->loadFmt = 3; break;
+    case 14: colT = 3; rowT = 3; obj->loadFmt = 0; break;
+    default: colT = 2; rowT = 2; obj->loadFmt = 2; break;
+    }
+    obj->loadCnt = (((width + (1 << colT) - 1) >> colT) * ((height + (1 << rowT) - 1) >> rowT)) & 0x7FFF;
+    obj->flags |= 2;
 }
 
 extern void fn_8011AF54();
