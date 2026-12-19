@@ -7255,6 +7255,39 @@ s32 fn_8001FEF4(u8 *arg0) {
     return -2;
 }
 
+s32 fn_8001FFA4(u8 *arg0) {
+    extern s32 fn_8001EB84();
+    extern s32 lbl_801FF520;
+    extern s32 lbl_801FF518;
+    extern f32 lbl_80200404;
+    s32 r;
+    u32 f;
+    f32 z;
+    u8 *p = arg0;
+    *(u32 *)(p + 0x124) = *(u32 *)(arg0 + 0x124) | 0x10000000;
+    *(u32 *)(p + 0x124) |= 0x4000;
+    r = fn_8001EB84();
+    if (r >= 0) return r;
+    if (*(u16 *)(p + 0x370) & 0x200) return 1;
+    f = *(u16 *)(p + 0x36E);
+    if (!(f & 0x1800) && (!(f & 0x200) || !(f & 0x70))) return 1;
+    if ((f & 0x200) && (f & 0x70) && !(lbl_801FF520 & 0xC)) {
+        lbl_801FF518 = 0x39;
+        return 0x39;
+    }
+    *(s32 *)(p + 0x1D0) = ((*(s32 *)(p + 0x190) + *(s32 *)(p + 0x19C)) << 16) >> 16;
+    z = lbl_802003D0;
+    *(f32 *)(p + 0x1D8) = z;
+    *(f32 *)(p + 0x1D4) = z;
+    if (lbl_801FF520 & 3) *(f32 *)(p + 0x1D4) = lbl_80200404;
+    if (lbl_801FF520 & 2) *(s32 *)(p + 0x1D0) += 0x8000;
+    if (lbl_801FF520 & 0x100) *(s32 *)(p + 0x1D0) += 0x8000;
+    r = *(s32 *)(p + 0x21C);
+    if (r == 0x1F && (*(u16 *)(p + 0x370) & 0x1000)) return 0x1E;
+    if (r == 0x1E && (*(u16 *)(p + 0x370) & 0x800)) return 0x1F;
+    return -2;
+}
+
 s32 fn_80020108(void *arg0) {
     s32 fn_8001EB84();
     extern s32 lbl_801FF518;
@@ -8279,6 +8312,52 @@ s32 fn_80025064(void) {
     return 0;
 }
 
+void fn_800251D4(void) {
+    s16 fn_8000ABE8(s32);
+    s32 fn_8000AD80(void *);
+    u8 *g = (u8 *)&lbl_801AAFF8;
+    s32 *st = (s32 *)(g + 0xC);
+    u8 *p;
+    s32 i;
+
+    switch (*st) {
+    case 4:
+        fn_8000ABE8(1);
+        break;
+    case 0:
+        break;
+    case 1: case 2: case 3: case 5: case 6: case 7:
+        if (*(u32 *)g & 0x20) {
+            if (fn_8000AD80(lbl_801A8C34) < 0) {
+                fn_800083E8(1);
+                switch (*st) {
+                case 7:
+                    p = g;
+                    for (i = 0; i < *(s32 *)(g + 0x54); i++, p += 0x170) {
+                        if (*(u16 *)(p + 0xA4) & 1) fn_8003C55C(p + 0xA4, 2);
+                    }
+                    break;
+                case 0: case 1: case 2: case 3: case 4: case 5: case 6:
+                    p = g;
+                    for (i = 0; i < *(s32 *)(g + 0x54); i++, p += 0x170) {
+                        if (*(u16 *)(p + 0xA4) & 1) fn_8003C55C(p + 0xA4, 0);
+                    }
+                    break;
+                }
+                *(s32 *)(lbl_801A8D78 + 0x4C) = -1;
+                *(s32 *)(lbl_801A8D78 + 0x44) = 3;
+                *(s32 *)g = 0;
+                *st = 0;
+                *(s32 *)(g + 0x20) = 0;
+                *(s32 *)(g + 0x10) = 0;
+            }
+        } else {
+            fn_8000ABE8(0);
+        }
+        break;
+    }
+}
+
 extern void fn_80025338(s32);
 extern void fn_80022310(s32);
 typedef struct { s32 pad[6]; s32 n; s32 pad2; u32 a[1]; } Set80026;
@@ -8700,7 +8779,6 @@ void fn_8002B7C0(u8 *arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4) {
     }
 }
 
-void fn_8002BBA8(void);
 void fn_8002BD0C(void);
 void *fn_8002BAB4(s32 arg0, s32 arg1) {
     void *r;
@@ -16162,6 +16240,7 @@ u8 *fn_800A5C1C(u32 arg0, u32 arg1) {
     extern Pool800A5C lbl_801AEEC0;
     extern f32 lbl_80201160;
     extern f32 lbl_8020114C;
+    Pool800A5C *p = &lbl_801AEEC0;
     Ent800A5C *e;
     u8 **t;
     if (*(u32 *)(lbl_801A8D78 + 0x3C) != 0) {
@@ -16170,16 +16249,16 @@ u8 *fn_800A5C1C(u32 arg0, u32 arg1) {
     if (arg0 > 7) {
         arg0 = 7;
     }
-    t = lbl_801AEEC0.tail[arg0];
+    t = p->tail[arg0];
     if (t != NULL) {
-        e = (Ent800A5C *)Pool800A5C_alloc(&lbl_801AEEC0);
+        e = (Ent800A5C *)Pool800A5C_alloc(p);
         *t = (u8 *)e;
     } else {
-        e = (Ent800A5C *)Pool800A5C_alloc(&lbl_801AEEC0);
-        lbl_801AEEC0.head[arg0] = (u8 *)e;
+        e = (Ent800A5C *)Pool800A5C_alloc(p);
+        p->head[arg0] = (u8 *)e;
     }
     if (e != NULL) {
-        lbl_801AEEC0.tail[arg0] = (u8 **)e;
+        p->tail[arg0] = (u8 **)e;
         e->next = NULL;
         e->a = 0;
         e->b = 0;
