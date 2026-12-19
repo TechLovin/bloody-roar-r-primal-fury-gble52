@@ -2,6 +2,7 @@
 #include "common.h"
 
 typedef void (*Cb801551AC)(s32, s32, void *);
+extern f32 lbl_80201D4C;
 typedef struct RelocFile {
     u32 size;
     u32 n4;
