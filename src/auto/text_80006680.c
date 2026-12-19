@@ -28,6 +28,8 @@ typedef struct O16 {
     s32 cnt;
 } O16;
 
+typedef struct L16 { s32 pad0; G16 *head; s32 pad8[3]; s32 cnt; } L16;
+
 typedef struct Fn8004BEF4Obj { s32 state; s32 unk4; s32 timer; u8 *unkC; } Fn8004BEF4Obj;
 
 static inline void push_free(s32 **head, s32 *n) {
@@ -18462,6 +18464,7 @@ void fn_800E2A58(void *arg0) {
 extern void fn_800C9E4C(void *, s32, s16, s32);
 s32 fn_800E2D6C(u8 *obj, u32 arg1) {
     u8 *n;
+    u8 *e;
     if (arg1 != 0) {
         if (arg1 & 1) {
             *(s32 *)(obj + 4) = 0xF1;
@@ -18482,14 +18485,16 @@ s32 fn_800E2D6C(u8 *obj, u32 arg1) {
         break;
     case 0:
         n = *(u8 **)(obj + 0x10);
-        while (*(u32 *)n != 1) {
-            u8 *e = *(u8 **)n;
+        e = *(u8 **)n;
+        while ((u32)e != 1) {
             fn_800C9E4C(e + 0x10, *(s32 *)(*(u8 **)(obj + 0x14) + 4), *(s16 *)(e + 0x30), 0);
             n = *(u8 **)(n + 8);
+            e = *(u8 **)n;
         }
         *(s32 *)(obj + 4) = 1;
         break;
-    default:
+    case 0xF0:
+    case 0xF1:
         fn_8016247C(*(s32 *)(obj + 0x18));
         break;
     }
