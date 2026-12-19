@@ -1,5 +1,23 @@
 /* Functions from 0x801391C8 to 0x8017882C, found by decomp-toolkit. */
 #include "common.h"
+typedef struct P8 { u8 *a; u8 *b; s32 c, d, e, f, g; u16 h; u16 pad; s32 i, j, k; } P8;
+typedef struct S8 { s32 x0, x1; P8 p[3]; } S8;
+#define DEC(c, tabo, rdo, outv, sh) { \
+    u8 *t_ = *(u8 **)((c) + tabo); \
+    s32 n_ = *(s32 *)(t_ + 4); \
+    s32 lim_ = 1 << ((sh) + 5); \
+    s32 r_, k_; \
+    while (n_ >= 0x100) { n_ = *(s32 *)(t_ + 8 + n_ * 4 + (fn_80171C50((c) + rdo) << 11)); } \
+    r_ = *(s32 *)(t_ + 8 + n_ * 4) << (sh); \
+    for (k_ = (sh) - 1; k_ >= 0; k_--) { \
+        s32 b_ = *(s32 *)((c) + rdo + 0xc); u32 w_; \
+        if (b_ < 0) { u32 *p_ = *(u32 **)((c) + rdo); b_ = 31; *(u32 **)((c) + rdo) = p_ + 4; w_ = *p_; *(u32 *)((c) + rdo + 8) = w_; } \
+        else w_ = *(u32 *)((c) + rdo + 8); \
+        *(s32 *)((c) + rdo + 0xc) = b_ - 1; \
+        r_ += ((w_ >> b_) & 1) << k_; \
+    } \
+    outv += r_; \
+    if (outv >= lim_) outv -= lim_ * 2; else if (outv < -lim_) outv += lim_ * 2; }
 typedef struct PoolHdr {
     int size;
     int used;
