@@ -12482,12 +12482,14 @@ s32 fn_80161278(s32 arg0) {
 }
 
 s32 fn_80161308(Hold3 *self) {
-    Hold3 *p;
+    SlotA2 *s;
+    u8 v;
     s32 i;
+    Hold3 *p;
     i = 0;
     for (p = self; i < 4; i++, p = (Hold3 *)((u8 *)p + 8)) {
-        SlotA2 *s = p->a.ptr;
-        u8 v = p->a.b;
+        s = p->a.ptr;
+        v = p->a.b;
         if (p->a.st == 1 && v == 1) {
             s32 r3 = 0, r4 = r3, r5 = r3, r6 = r3;
             if (s->f0D == 0 && s->f25 == 7) r6 = 1;
@@ -12511,32 +12513,36 @@ s32 fn_80161308(Hold3 *self) {
             }
         }
     }
+    {
+    SlotB2 *s2;
+    u8 v2;
     i = 0;
     for (p = self; i < 4; i++, p = (Hold3 *)((u8 *)p + 8)) {
-        SlotB2 *s = p->b.ptr;
-        u8 v = p->b.b;
+        s2 = p->b.ptr;
+        v2 = p->b.b;
         if (p->b.st == 1) {
             s32 r3 = 0, r4 = r3, r5 = r3, r6 = r3;
-            if (s->f19 == 0 && s->f45 == 7) r6 = 1;
-            if (r6 && s->f4D == 7) r5 = 1;
-            if (r5 && s->f1B == 0) r4 = 1;
-            if (r4 && s->f1C == 0) r3 = 1;
+            if (s2->f19 == 0 && s2->f45 == 7) r6 = 1;
+            if (r6 && s2->f4D == 7) r5 = 1;
+            if (r5 && s2->f1B == 0) r4 = 1;
+            if (r4 && s2->f1C == 0) r3 = 1;
             if (r3) {
-                switch (s->t.st) {
+                switch (s2->t.st) {
                 case 6:
                     if (self->g21 == 0xFF) {
-                        self->g21 = s->f21;
-                    } else if (self->g21 != s->f21) {
+                        self->g21 = s2->f21;
+                    } else if (self->g21 != s2->f21) {
                         break;
                     }
                 case 5:
-                    p->b = s->t;
+                    p->b = s2->t;
                     fn_8015B570(p->b.ptr, p->b.b);
-                    fn_8015B5F8((s32 *)s, v);
+                    fn_8015B5F8((s32 *)s2, v2);
                     break;
                 }
             }
         }
+    }
     }
     return 0;
 }
@@ -15569,4 +15575,19 @@ s32 fn_80177484(void *arg0) {
 void fn_80177E5C(s32 arg0, s32 arg1, s32 arg2, s32 arg3) {
     M2C_UNK fn_80177E80(s32, s32, s32, s32, s32);
     fn_80177E80(arg0, arg1, arg2, arg3, arg2);
+}
+static inline s32 fn_8016B984_chk(char *p) {
+    extern char lbl_801FF42C;
+    extern char lbl_801FF434;
+    u32 fl;
+    s32 r;
+    if (p == NULL) {
+        fn_801615F4(&lbl_801FF42C, 0x232, &lbl_801FF434);
+    }
+    fl = *(u32 *)(p + 0x14);
+    r = 0;
+    if (!(fl & 0x800000) && (fl & 0x40)) {
+        r = 1;
+    }
+    return r;
 }
