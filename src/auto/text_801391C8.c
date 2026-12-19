@@ -3,7 +3,6 @@
 typedef struct { u8 pad[0x24]; u32 a; u32 b; } P80143A90;
 static inline f32 sqrt_80143A90(f32 d) {
     volatile f32 y;
-    volatile f32 y2;
     if (d > 0.0f) {
         f64 r = __frsqrte(d);
         r = 0.5 * r * (3.0 - ((f64) d * (r * r)));
@@ -5034,7 +5033,7 @@ void fn_80143A90(void *self, void *outp, f32 ang) {
         fn_80103B58(b, a, v);
         fn_80103B98(v, v);
     }
-    if (1.0 - __fabs((f64) v[1]) < 1e-3) {
+    if (1.0 - __fabs(v[1]) < 1e-3) {
         len = sqrt_80143A90(v[1] * v[1] + v[2] * v[2]);
         r[0] = len;
         r[1] = v[1] * (-v[0] / r[0]);
