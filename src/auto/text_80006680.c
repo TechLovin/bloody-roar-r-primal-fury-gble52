@@ -7216,7 +7216,6 @@ s32 fn_8001E030(u8 *p) {
 }
 
 s32 fn_8001E194(void *, int);
-void fn_80036B58(char *, int);
 #pragma inline_depth(0)
 void fn_8001E30C(char *self, int arg) {
     u32 f;
