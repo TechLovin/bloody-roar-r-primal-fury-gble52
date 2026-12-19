@@ -220,6 +220,20 @@ typedef struct S_8010CF58 {
     s32 unkCC;
 } S_8010CF58;
 
+typedef struct S_8010CE3C {
+    char pad0[0x94];
+    u8 cmd[5];
+    char pad99[7];
+    s32 len;
+    s32 unkA4;
+    s32 unkA8;
+    char padAC[4];
+    u32 unkB0;
+    u32 unkB4;
+    char padB8[0x14];
+    s32 unkCC;
+} S_8010CE3C;
+
 typedef struct TN_800FC894 { char pad[0x2cc]; s32 a; s32 b; } TN_800FC894;
 typedef struct TT_800FC698 TT_800FC698;
 typedef struct TL_800FC698 { TT_800FC698 *thr; char pad[0xC]; struct TL_800FC698 *next; } TL_800FC698;
@@ -2775,18 +2789,18 @@ extern OSResetFn ResetFunctionInfo_8019FF60;
 extern void RealMode(void*);
 void OSRegisterResetFunction(OSResetFn *fn);
 void __OSInitMemoryProtection(void) {
-    u32 padding[8];
+    u32 padding[10];
     u32 simulatedSize = *(u32*)0x800000F0;
     s32 enabled = OSDisableInterrupts();
+    volatile u16* mem;
     if (simulatedSize <= 0x01800000) {
         RealMode(Config24MB);
     } else if (simulatedSize <= 0x03000000) {
         RealMode(Config48MB);
     }
-    {
-    volatile u16* mem = (volatile u16*)(0xCC000000 + 0x4000);
-    mem[0x20 / 2] = 0;
-    mem[0x10 / 2] = 0xFF;
+    mem = (volatile u16*)0xCC000000 + 0x2000;
+    mem[0x10] = 0;
+    mem[0x8] = 0xFF;
     __OSMaskInterrupts(0xF0000000);
     __OSSetInterruptHandler(0, MEMIntrruptHandler);
     __OSSetInterruptHandler(1, MEMIntrruptHandler);
@@ -2795,8 +2809,7 @@ void __OSInitMemoryProtection(void) {
     __OSSetInterruptHandler(4, MEMIntrruptHandler);
     OSRegisterResetFunction(&ResetFunctionInfo_8019FF60);
     if (*(u32*)0x800000F0 < *(u32*)0x80000028 && *(u32*)0x800000F0 == 0x01800000) {
-        mem[0x28 / 2] = 2;
-    }
+        mem[0x14] = 2;
     }
     __OSUnmaskInterrupts(0x08000000);
     OSRestoreInterrupts(enabled);
@@ -8010,7 +8023,7 @@ s32 fn_801137A0(void *arg0) {
     extern s32 lbl_801FEFA8;
     extern s32 fn_80112C9C(s32, void *, s32);
     extern void DCInvalidateRange(void *, u32);
-    s32 sp14;
+    volatile s32 sp14;
     u8 i;
     u8 j;
     u32 *src;
