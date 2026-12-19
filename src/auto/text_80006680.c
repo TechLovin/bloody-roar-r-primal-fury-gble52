@@ -318,7 +318,8 @@ typedef struct FnObj {
     char pad7C[4]; void *unk80;
     char pad84[0xD8 - 0x84]; void *unkD8;
     char padDC[4]; void *unkE0;
-    char padE4[0x148 - 0xE4]; void *unk148;
+    char padE4[0x108 - 0xE4]; void *unk108;
+    char pad10C[0x148 - 0x10C]; void *unk148;
     void *unk14C; void *unk150;
 } FnObj;
 typedef struct FnSub2C { char pad0[0xC]; FnSub30 *unkC; char pad10[0x3C - 0x10]; void *unk3C; char pad40[4]; void *unk44; void *unk48; void *unk4C; } FnSub2C;
