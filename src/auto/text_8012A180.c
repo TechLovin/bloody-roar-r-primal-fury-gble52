@@ -12,6 +12,7 @@ typedef struct Obj8012A180 {
     u8 pad2[0x218 - 0x123];
     u32 flags;
 } Obj8012A180;
+#pragma pack(pop)
 
 extern void fn_80134504(u8, u8, s32);
 extern void fn_80135034(s32, u8, s32, u8, s32, s32);
