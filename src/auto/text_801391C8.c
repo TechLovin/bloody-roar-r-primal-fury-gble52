@@ -1,6 +1,6 @@
 /* Functions from 0x801391C8 to 0x8017882C, found by decomp-toolkit. */
 #include "common.h"
-static inline s32 hexval(u8 c) {
+static inline s32 hexval(s32 c) {
     if (c >= 0 && c < 10) return c - '0';
     if (c >= 'A' && c < 'G') return c - 'A' + 10;
     if (c >= 'a' && c < 'g') return c - 'a' + 10;
