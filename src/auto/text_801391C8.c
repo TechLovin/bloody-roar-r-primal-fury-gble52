@@ -821,11 +821,9 @@ s32 fn_80139EC4(Dst80139EC4 *arg0, Src80139EC4 *arg1) {
     arg0->f18 = arg1->f10;
     arg0->f1C = arg1->f14;
     arg0->f20 = arg1->f18;
-    arg0->f28 = arg1->f1C;
-    arg0->f2C = arg1->f20;
+    *(Pair8 *)&arg0->f28 = *(Pair8 *)&arg1->f1C;
     arg0->f30 = arg1->f24;
-    arg0->f34 = arg1->f28;
-    arg0->f38 = arg1->f2C;
+    *(Pair8 *)&arg0->f34 = *(Pair8 *)&arg1->f28;
     arg0->f3C = arg1->f30;
     arg0->f40 = arg1->f34;
     arg0->f44 = arg1->f38;
@@ -7754,6 +7752,28 @@ void fn_8015E4C4(u8 **a, s32 *b, u8 *node, s32 n, s32 depth) {
             return;
         }
     }
+}
+
+void fn_8015EA38(s32 n, u32 *src, u32 *dst) {
+    s32 i, j, changed;
+    u32 old;
+    for (i = 0; i < n; i++) {
+        dst[i] = src[i];
+    }
+    do {
+        changed = 0;
+        for (i = 0; i < n; i++) {
+            for (j = 0; j < n; j++) {
+                old = dst[j];
+                if ((1 << i) & old) {
+                    dst[j] = old | dst[i];
+                    if (old != dst[j]) {
+                        changed = 1;
+                    }
+                }
+            }
+        }
+    } while (changed != 0);
 }
 
 void fn_8015EB68(void) {
