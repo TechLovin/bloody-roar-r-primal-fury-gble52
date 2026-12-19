@@ -1441,7 +1441,7 @@ void fn_80008EC4(void) {
         for (; p != 0; p = p->next) {
             if (p->unk4 == 0) {
                 if (k != (f32)p->unk8) {
-                    lbl_801A8958.g = lbl_801A8958.k = (f32)p->unk8;
+                    lbl_801A8958.k = lbl_801A8958.g = (f32)p->unk8;
                 }
                 if (k != (f32)p->unkC) {
                     lbl_801A8958.l = (f32)p->unkC;
@@ -6112,7 +6112,7 @@ extern void fn_8002E124(void *, s32);
 extern void fn_8003E098();
 extern s32 fn_800244C8(void);
 extern void fn_800B1C18(s16);
-extern void fn_800E8C14(s32, s32);
+extern void *fn_800E8C14(s32, s32);
 extern void fn_80024750(s32);
 extern char lbl_801FDE90;
 s32 fn_800242F0();
@@ -13461,25 +13461,25 @@ void fn_800A8158(s16 arg0, s16 arg1, s16 arg2, s16 arg3) {
             if (arg0 < 0) arg0 = 0;
             if (arg2 < 0) arg2 = 0;
             a = arg0;
-            b = arg1;
-            c = arg2;
-            d = arg3;
             a0 = a;
-            b0 = b;
-            c0 = c;
-            d0 = d;
             q = lbl_801FF710->cur;
             q[1] = a0;
             q[0] = a >> 8;
             lbl_801FF710->cur = q + 2;
+            b = arg1;
+            b0 = b;
             q = lbl_801FF710->cur;
             q[1] = b0;
             q[0] = b >> 8;
             lbl_801FF710->cur = q + 2;
+            c = arg2;
+            c0 = c;
             q = lbl_801FF710->cur;
             q[1] = c0;
             q[0] = c >> 8;
             lbl_801FF710->cur = q + 2;
+            d = arg3;
+            d0 = d;
             q = lbl_801FF710->cur;
             q[1] = d0;
             q[0] = d >> 8;
