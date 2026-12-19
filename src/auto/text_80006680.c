@@ -5766,9 +5766,7 @@ void fn_80015538(f32 *m) {
         v[1].y *= s;
         v[1].z *= s;
     }
-    v[0].x = v[2].y * v[1].z - v[2].z * v[1].y;
-    v[0].y = v[2].z * v[1].x - v[2].x * v[1].z;
-    v[0].z = v[2].x * v[1].y - v[2].y * v[1].x;
+    V3Cross_80015538(&v[2], &v[1], &v[0]);
     len = fn_80103BF4(&v[0]);
     if (lbl_802002A0 != len) {
         f32 s = lbl_802002A8 / len;
@@ -9173,7 +9171,7 @@ extern s32 lbl_801FF530;
 extern void fn_8002F7E4(u8 *, s32);
 extern void fn_8004A0F4(u8 *, s32);
 extern s32 fn_8002E64C(u8 *);
-extern void fn_8002F634(u8 *);
+extern s32 fn_8002F634(u8 *);
 extern s32 fn_80023F88(s32, u8 *);
 s32 fn_8002E5A8(u8 *arg0) {
     s32 t = *(s32 *)(arg0 + 0xD8);
@@ -22990,6 +22988,44 @@ s32 *fn_800DB214(s32 a, u8 *arg1, s32 *arg2) {
     *(f32 *)(lbl_801A8D78 + 0x470) = *(f32 *)&arg2[4];
     fn_80008544(0x10, 0x800, 1);
     return arg2 + 5;
+}
+
+void *fn_800E2374(char *, s32, s32, s32);
+void *fn_800DB2B4(char *arg0, s32 *arg1) {
+    s32 kind = arg1[0];
+    s32 *p = arg1 + 1;
+    u8 *r;
+
+    if ((*(u32 *)((u8 *)lbl_801AA188 + 4) & 0x18) != 0x18) {
+        switch (kind) {
+        case 0: p = (s32 *)((u8 *)p + 0x20); break;
+        case 1: p = (s32 *)((u8 *)p + 0x2C); break;
+        }
+        return p;
+    }
+    r = fn_800E2374(arg0, 0, p[2], p[3]);
+    if (r != NULL) {
+        *(s32 *)(r + 0x14) = fn_800C5B7C(*(void **)(arg0 + 0x10C), *(void **)(arg0 + 0x108), p[0]);
+        switch (p[1]) {
+        case 0: *(s32 *)r = 0x10008; break;
+        case 1: *(s32 *)r = 0x20008; break;
+        }
+        *(s32 *)(r + 0x48) = 5;
+        *(s16 *)(r + 0x56) = p[4];
+        *(s16 *)(r + 0x58) = p[5];
+        *(s16 *)(r + 0x5A) = p[6];
+        *(f32 *)(r + 0x4C) = *(f32 *)&p[7];
+        if (kind == 1) {
+            *(f32 *)(r + 0x18) = *(f32 *)&p[8];
+            *(f32 *)(r + 0x1C) = *(f32 *)&p[9];
+            *(f32 *)(r + 0x20) = *(f32 *)&p[10];
+        }
+    }
+    switch (kind) {
+    case 0: p = (s32 *)((u8 *)p + 0x20); break;
+    case 1: p = (s32 *)((u8 *)p + 0x2C); break;
+    }
+    return p;
 }
 
 s32 *fn_800DB424(s32 a, u8 *arg1, s32 *arg2) {
