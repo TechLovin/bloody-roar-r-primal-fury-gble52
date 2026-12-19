@@ -17,3 +17,34 @@ typedef struct QObj2 {
 extern QObj2 *lbl_801FFD54;
 extern QObj2 *lbl_801FFD58;
 extern u64 lbl_801FFD60;
+
+void fn_8012C46C(QObj2 *arg0, s32 arg1) {
+    if (arg0->state != arg1) {
+        if (arg0->state == 0) {
+            if (arg0->prev == NULL) {
+                lbl_801FFD54 = arg0->next;
+            } else {
+                arg0->prev->next = arg0->next;
+            }
+            if (arg0->next != NULL) {
+                arg0->next->prev = arg0->prev;
+            }
+        }
+        if (arg1 == 2 && arg0->key != 0) {
+            if (arg0->key != -1) {
+                if (arg0->prev2 == NULL) {
+                    lbl_801FFD58 = arg0->next2;
+                } else {
+                    arg0->prev2->next2 = arg0->next2;
+                }
+                if (arg0->next2 != NULL) {
+                    arg0->next2->prev2 = arg0->prev2;
+                }
+            }
+            arg0->key = 0;
+            arg0->unkA0 = lbl_801FFD60;
+            arg0->flags &= ~0x40004ULL;
+        }
+        arg0->state = arg1;
+    }
+}
