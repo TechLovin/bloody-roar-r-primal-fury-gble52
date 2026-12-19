@@ -6547,7 +6547,7 @@ void fn_801586BC(u8 *arg0) {
         fn_80103800((void *)mtx, *(f32 *)(p + 0x40), *(f32 *)(p + 0x44), *(f32 *)(p + 0x48), *(f32 *)(p + 0x4C), *(f32 *)(arg0 + 0xC), *(f32 *)(arg0 + 0x10), *(f32 *)(arg0 + 0x14), *(f32 *)(arg0 + 0x18));
         break;
     default:
-        fn_801615F4(lbl_801A7218, 0x2BA, lbl_801FF328);
+        fn_801615F4(lbl_801A7218, 0x2BA, &lbl_801FF328);
         break;
     }
     fn_80102FE4(mtx, *(u8 **)(arg0 + 4) + 0x54, *(u8 **)(arg0 + 8) + 0x74);
