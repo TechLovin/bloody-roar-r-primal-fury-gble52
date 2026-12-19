@@ -13358,17 +13358,3 @@ void fn_80177E5C(s32 arg0, s32 arg1, s32 arg2, s32 arg3) {
     M2C_UNK fn_80177E80(s32, s32, s32, s32, s32);
     fn_80177E80(arg0, arg1, arg2, arg3, arg2);
 }
-typedef struct {
-    u8 pad0[0x10];
-    u8 flags;
-    u8 pad11;
-    u8 mode;
-    u8 id;
-    u8 pad14[6];
-    u16 count;
-    f32 a;
-    f32 b;
-    f32 c;
-    f32 d;
-    f32 e;
-} Fn145DDC;
