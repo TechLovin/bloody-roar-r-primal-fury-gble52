@@ -3729,6 +3729,76 @@ void fn_800FB054(void) {
     lbl_801FF9A0 = 1;
 }
 
+void __OSReboot(s32 arg0) {
+    extern s32 lbl_801CFDE0[];
+    extern s32 lbl_801FF998;
+    extern s32 lbl_801FF99C;
+    extern s32 lbl_801FF9A0;
+    extern void OSEnableInterrupts(void);
+    extern void fn_800FB014(u32);
+    extern void fn_800FB054(void);
+    extern void fn_800FB320(s32);
+    extern void ICInvalidateRange(u32, u32);
+    extern void OSClearContext(void *);
+    extern void OSSetCurrentContext(void *);
+    extern void fn_8010580C(void);
+    extern s32 fn_80107A1C(s32);
+    extern s32 fn_80107D74(void);
+    extern void fn_80107E58(void (*)(s32, s32));
+    extern s32 fn_80107388(s32, void *, s32, s32, void *);
+    extern s32 OSDisableInterrupts(void);
+    extern u32 __OSMaskInterrupts(u32);
+    extern u32 __OSUnmaskInterrupts(u32);
+    u8 ctx[0x2C8];
+    u8 blk1[0x30];
+    u8 blk2[0x30];
+    u32 len;
+    s32 off;
+    s32 st;
+
+    OSDisableInterrupts();
+    *(s32 *)0x817FFFFC = arg0;
+    *(s32 *)0x817FFFF8 = 0;
+    *(u8 *)0x800030E2 = 1;
+    *(s32 *)0x812FDFF0 = lbl_801FF998;
+    *(s32 *)0x812FDFEC = lbl_801FF99C;
+    OSClearContext((void *)ctx);
+    OSSetCurrentContext((void *)ctx);
+    fn_8010580C();
+    fn_80107A1C(1);
+    fn_80107E58((void (*)(s32, s32))fn_800FB054);
+    if (fn_80107D74() == 0) {
+        fn_800FB320(*(s32 *)0x817FFFFC);
+        __OSMaskInterrupts(-0x20);
+        __OSUnmaskInterrupts(0x400);
+        OSEnableInterrupts();
+    }
+    while (lbl_801FF9A0 == 0) {
+    }
+    fn_80107388((s32) blk1, lbl_801CFDE0, 0x20, 0x2440, 0);
+    while (1) {
+        st = *(s32 *)(blk1 + 0xc);
+        if (st == 0) break;
+        if (st == -1 || (st > 1 && st < 0xc)) {
+            fn_800FB320(*(s32 *)0x817FFFFC);
+        }
+    }
+    len = (lbl_801CFDE0[6] + 0x1F) & ~0x1F;
+    off = lbl_801CFDE0[5] + 0x20;
+    while (lbl_801FF9A0 == 0) {
+    }
+    fn_80107388((s32) blk2, (void *)0x81300000, len, off + 0x2440, 0);
+    while (1) {
+        st = *(s32 *)(blk2 + 0xc);
+        if (st == 0) break;
+        if (st == -1 || (st > 1 && st < 0xc)) {
+            fn_800FB320(*(s32 *)0x817FFFFC);
+        }
+    }
+    ICInvalidateRange(0x81300000, len);
+    fn_800FB014(0x81300000);
+}
+
 void OSRegisterResetFunction(OSResetFn *fn) {
     OSResetFn *tmp;
     OSResetFn *cur;
@@ -10830,7 +10900,7 @@ extern void *memset(void *, int, unsigned long);
 s32 fn_801133A0(s32 arg0) {
     Slot801D1120 *s = lbl_801D1120;
     s[arg0].unk14 = 0;
-    return fn_80114C8C(&s[arg0]);
+    return fn_80114C8C(arg0);
 }
 
 s32 fn_801137A0(void *arg0) {
@@ -13773,21 +13843,26 @@ void fn_8011CB60(s32 arg0, s32 arg1, u32 arg2) {
 extern u32 lbl_801A1DA8[];
 void fn_8011CBE4(s32 arg0, s32 arg1, s32 arg2, s32 arg3) {
     u32 *p;
+    u32 *q;
+    u32 *b;
     u32 a;
-    u32 b;
     s32 c;
     s32 d;
+    u8 *g = (u8 *)gx;
     a = arg2 & 0xFFFFFEFF;
-    *(s32 *)((u8 *)gx + arg0 * 4 + 0x49C) = arg2;
-    p = (u32 *)((u8 *)gx + (arg0 / 2) * 4 + 0x100);
+    b = (u32 *)(g + arg0 * 4);
+    b[0x49C / 4] = arg2;
+    p = (u32 *)(g + (arg0 / 2) * 4 + 0x100);
     if (a >= 8) {
         a = 0;
     }
     if (arg1 >= 8) {
         arg1 = 0;
-        *(u32 *)((u8 *)gx + 0x4E0) &= ~(1 << arg0);
+        q = (u32 *)((u8 *)gx + 0x4E0);
+        *q = *q & ~(1 << arg0);
     } else {
-        *(u32 *)((u8 *)gx + 0x4E0) |= (1 << arg0);
+        q = (u32 *)((u8 *)gx + 0x4E0);
+        *q = *q | (1 << arg0);
     }
     if (arg0 & 1) {
         *p = (*p & 0xFFFF8FFF) | (a << 12);
