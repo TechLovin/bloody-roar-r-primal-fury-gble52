@@ -21,13 +21,13 @@ typedef struct F123S { u32 flags; u8 pad[0xA0]; u8 *unkA4; u8 *unkA8; } F123S;
     *(u32 *)s |= 0x1D0; \
 } while (0)
 #define F123_tail2(o) do { \
-    u8 *s, *p; \
+    F123S *s; u8 *p; \
     **(u32 **)((o) + 0x38) &= ~0x1D0; \
-    s = *(u8 **)((o) + 0x38); \
-    p = *(u8 **)(s + 0xA8); \
-    fn_80010A64(p, s, *(u8 **)(s + 0xA4) + 0xCC); \
-    if (*(u32 *)s & 8) { \
-        u8 *q = *(u8 **)(s + 0xA4); \
+    s = *(F123S **)((o) + 0x38); \
+    p = s->unkA8; \
+    fn_80010A64(p, &s->flags, s->unkA4 + 0xCC); \
+    if (s->flags & 8) { \
+        u8 *q = s->unkA4; \
         fn_80102FE4(q + 0x9C, q + 0xCC, p + 0x44); \
     } \
     if (*(u8 **)(p + 0xC) != 0) { \
