@@ -15378,10 +15378,12 @@ void fn_80022EEC(void *arg0, s32 unused) {
 
 }
 
+#pragma dont_inline on
 s32 fn_80022EF0(LcgObj *arg0) {
     arg0->seed = arg0->seed * 0x41C64E6D + 0x3039;
     return (arg0->seed / 65536) & 0x7FFF;
 }
+#pragma dont_inline reset
 
 s32 fn_80022F1C(LcgObj *arg0, s32 arg1, s32 arg2) {
     arg0->seed = arg0->seed * 0x41C64E6D + 0x3039;
@@ -42719,6 +42721,7 @@ u32 *fn_80079284(void *a0, u8 *a1, u32 *p) {
     extern void fn_800AAD70(s32);
     extern void fn_800AADC8(s32);
     extern void *memcpy(void *, const void *, u32);
+    f32 pad[8];
     s32 *a;
     s32 *b;
     f32 (*tbl)[2] = lbl_801AC888;
