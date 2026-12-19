@@ -12748,6 +12748,7 @@ void fn_80154F80(void *, s32, Cb801551AC);
 void fn_80155654(void *, s32, s32, Cb801551AC);
 typedef struct N655 { struct N655 *next; u32 flags; u8 *obj; } N655;
 typedef struct H655 { f32 (*fn)(f32 *); N655 *head; u32 count; u8 flag; } H655;
+typedef struct V655 { f32 x, y, z, w; } V655;
 typedef struct O655 { u8 p0[0x14]; u32 flags; } O655;
 extern M2C_UNK lbl_801FF260;
 extern M2C_UNK lbl_801FF268;
