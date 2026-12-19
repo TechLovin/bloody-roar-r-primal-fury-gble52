@@ -849,6 +849,44 @@ void fn_80139864(void) {
     *(void **)(lbl_801A53A0 + 0x40) = fn_801393A4;
 }
 
+void fn_801398E0(S9E0 *obj, S9E0Src *list) {
+    S9E0Src *src;
+    s32 i;
+    s32 j;
+    if (obj == NULL) {
+        return;
+    }
+    for (src = list; src != NULL; src = src->next) {
+        if (src->f4 == obj->fC) {
+            break;
+        }
+    }
+    if (src == NULL) {
+        return;
+    }
+    if (obj->f64 != 0) {
+        fn_8013F8EC((void *)obj->f64);
+    }
+    obj->f64 = fn_8013F7BC(src->f8);
+    obj->f68 = src->fC;
+    if (obj->f6C != NULL) {
+        for (i = 0; obj->f6C[i] != 0; i++) {
+            fn_8013C52C(obj->f6C[i]);
+        }
+        fn_80157B9C(obj->f6C);
+    }
+    if (src->f16 != 0) {
+        obj->f6C = (s32 *)fn_80157BD0((src->f16 + 1) * 4);
+        for (j = 0; j < src->f16; j++) {
+            obj->f6C[j] = fn_8013A084((void *)src->f10[j]);
+        }
+        obj->f6C[j] = 0;
+    } else {
+        obj->f6C = NULL;
+    }
+    obj->f70 = 0xFF;
+}
+
 void fn_80139E68(void *arg0) {
     extern void fn_8013F5B0(s32, void *, s32);
     void *p;
