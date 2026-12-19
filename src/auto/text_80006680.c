@@ -11267,6 +11267,7 @@ void fn_80032314(u8 *arg0) {
     s32 v;
     s16 *p;
     s16 n;
+    f32 t;
 
     obj = *(u8 **)(arg0 + 0x108);
     if (**(u32 **)(arg0 + 0x10C) & 4) {
@@ -11308,9 +11309,10 @@ void fn_80032314(u8 *arg0) {
                 if (*(u32 *)e & 0x20000000) {
                     fn_80103888((void *)(*(u32 *)(*(u8 **)(obj + 0x38) + *(s32 *)(e + 0xC) * 0xB4 + 0xA8) + 0x44), sp30, sp24);
                     fn_80103888((void *)(*(u32 *)(*(u8 **)(obj + 0x38) + idx * 0xB4 + 0xA8) + 0x44), sp30, sp30);
-                    *(f32 *)(e + 0x30) = *(f32 *)(e + 0x3C) * (sp30[0] - sp24[0]) + sp24[0];
-                    *py = *(f32 *)(e + 0x3C) * (sp30[1] - sp24[1]) + sp24[1];
-                    *pz = *(f32 *)(e + 0x3C) * (sp30[2] - sp24[2]) + sp24[2];
+                    t = *(f32 *)(e + 0x3C);
+                    *(f32 *)(e + 0x30) = (sp30[0] - sp24[0]) * t + sp24[0];
+                    *py = (sp30[1] - sp24[1]) * t + sp24[1];
+                    *pz = (sp30[2] - sp24[2]) * t + sp24[2];
                 } else {
                     fn_80103888((void *)(*(u32 *)(*(u8 **)(obj + 0x38) + idx * 0xB4 + 0xA8) + 0x44), sp30, (f32 *)(e + 0x30));
                 }
@@ -14288,15 +14290,14 @@ s32 fn_800474AC(f32 *arg0, f32 *arg1, s32 arg2) {
     extern f32 lbl_8020085C;
     extern f32 lbl_80200868;
     extern char lbl_801AA480[];
-    struct { s32 k; void *p1; s32 p2; void *p3; f32 pad[4]; f32 a[4]; f32 b[4]; } h;
+    struct { s32 k; void *p1; s32 p2; void *p3; f32 pad[4]; f32 a[4]; f32 b[4]; f32 tail[2]; } h;
     s32 r = 0;
-    char *g = (char *)lbl_801A8D78;
     if (*(u32 *)(*(char **)((char *)&lbl_801AAFF8 + 0x664) + 0x2C) == 0) {
         return 0;
     }
     h.k = 8;
-    h.p1 = g;
-    h.p3 = g;
+    h.p1 = lbl_801A8D78;
+    h.p3 = lbl_801A8D78;
     h.a[0] = arg0[0]; h.a[1] = arg0[1]; h.a[2] = arg0[2];
     h.b[0] = arg0[0]; h.b[1] = arg0[1]; h.b[2] = arg0[2];
     h.a[1] = lbl_80200868;
@@ -14307,12 +14308,12 @@ s32 fn_800474AC(f32 *arg0, f32 *arg1, s32 arg2) {
     if (fn_80017D7C((s32 *)&h, 2, 0, (LstHead *)(lbl_801AA480 + 0x18)) != NULL) {
         if (fn_80017AD4((char *)arg0, (Node17 *)(lbl_801AA480 + 0x18), lbl_8020085C) > lbl_80200858) {
             r = 0;
-            *arg1 = *(f32 *)(*(char **)(g + 0x864) + 0x14);
+            *arg1 = *(f32 *)(*(char **)(lbl_801A8D78 + 0x864) + 0x14);
         }
     } else if (fn_80017D7C((s32 *)&h, 4, 0, (LstHead *)(lbl_801AA480 + 0x18)) != NULL) {
         if (fn_80017AD4((char *)arg0, (Node17 *)(lbl_801AA480 + 0x18), arg0[1]) > lbl_80200858) {
             r = 1;
-            *arg1 = *(f32 *)(*(char **)(g + 0x864) + 0x14);
+            *arg1 = *(f32 *)(*(char **)(lbl_801A8D78 + 0x864) + 0x14);
         }
     }
     if (arg2 != 0) {
@@ -29506,3 +29507,11 @@ void *__va_arg(__va_list_struct *ap, unsigned char type) {
 }
 typedef struct Ent { s32 a; s32 b; s32 c; s32 d; u8 e; u8 pad; u16 f; s32 g; } Ent;
 extern void fn_800B1104(void);
+typedef struct E0 {
+    u32 unk0; s32 unk4; s32 unk8; struct E1 *unkC; struct E1 *unk10;
+    s32 unk14; s32 *unk18; s32 unk1C; s32 unk20; s32 unk24; void *unk28;
+    s16 unk2C; s16 unk2E; s32 pad30[2]; s32 unk38; f32 unk3C;
+} E0;
+typedef struct E1 {
+    struct E1 *unk0; void *unk4; struct E1 *unk8; E0 *unkC; s32 pad[12]; void *unk38;
+} E1;
