@@ -41710,7 +41710,7 @@ u32 *fn_80072E4C(void *a0, u8 *a1, u32 *p) {
     extern void fn_80162E78(s32, s32);
     extern void fn_80162C3C(s32);
     extern u8 lbl_80200008, lbl_80200009, lbl_8020000A, lbl_8020000B;
-    s32 pad[4];
+    s32 pad[8];
     s32 *a;
     s32 *b;
     s32 r;
@@ -42867,8 +42867,8 @@ u32 *fn_80078884(void *arg0, u8 *arg1, u32 *arg2) {
 }
 
 u32 *fn_80079284(void *a0, u8 *a1, u32 *p) {
-    extern u32 *fn_8006CC18(void *, void *, s32 **, u32 *);
-    extern u32 *fn_8006CDC0(void *, void *, s32 **, s32 **, u32 *);
+    extern u32 *fn_8006CC18(void *, void *, u32 **, u32 *);
+    extern u32 *fn_8006CDC0(void *, void *, u32 **, u32 **, u32 *);
     extern f32 lbl_801AC888[][2];
     extern void fn_800A5ED8(s32, s32);
     extern void fn_800A5F34(s32, s32);
@@ -42895,8 +42895,8 @@ u32 *fn_80079284(void *a0, u8 *a1, u32 *p) {
     extern void fn_800AAD70(s32);
     extern void fn_800AADC8(s32);
     extern void *memcpy(void *, const void *, u32);
-    s32 *a;
-    s32 *b;
+    u32 *a;
+    u32 *b;
     f32 pad[3];
     f32 (*tbl)[2] = lbl_801AC888;
     switch ((u8)(*p >> 16)) {
@@ -42909,11 +42909,11 @@ u32 *fn_80079284(void *a0, u8 *a1, u32 *p) {
         fn_800A5F34((u16)a[0], b[0]);
         break;
     case 2: {
-        s32 *t;
+        u32 *t;
         p = fn_8006CDC0(a0, a1, &a, &b, p);
-        t = *(s32 **)(a1 + 0x5C);
+        t = *(u32 **)(a1 + 0x5C);
         fn_800A5F90((u8)a[0], (u8)b[0], (u8)t[0]);
-        *(s32 **)(a1 + 0x5C) += 1;
+        *(u32 **)(a1 + 0x5C) += 1;
         break;
     }
     case 3:
@@ -42949,11 +42949,11 @@ u32 *fn_80079284(void *a0, u8 *a1, u32 *p) {
         fn_800A6050(a[0]);
         break;
     case 11: {
-        s32 *t;
+        u32 *t;
         p = fn_8006CDC0(a0, a1, &a, &b, p);
-        t = *(s32 **)(a1 + 0x5C);
+        t = *(u32 **)(a1 + 0x5C);
         fn_800A6064((u8)a[0], (u8)b[0], (u8)t[0]);
-        *(s32 **)(a1 + 0x5C) += 1;
+        *(u32 **)(a1 + 0x5C) += 1;
         break;
     }
     case 12:
@@ -42999,11 +42999,11 @@ u32 *fn_80079284(void *a0, u8 *a1, u32 *p) {
         p += 1;
         break;
     case 21: {
-        s32 *t;
+        u32 *t;
         p = fn_8006CDC0(a0, a1, &a, &b, p);
-        t = *(s32 **)(a1 + 0x5C);
+        t = *(u32 **)(a1 + 0x5C);
         fn_800AB298((u8)a[0], (u8)b[0], (u16)t[0], t[1]);
-        *(s32 **)(a1 + 0x5C) += 2;
+        *(u32 **)(a1 + 0x5C) += 2;
         break;
     }
     case 22:
@@ -43890,6 +43890,7 @@ void fn_80087130(B87130_A *arg0, s32 arg1, s32 arg2) {
     B87130_E *e = arg0->f14;
     s32 var;
     s32 r27;
+    s32 v;
     if (lbl_801AA1F8[0] == 0) {
         if (arg2 != 0) {
             var = e->f14;
@@ -43928,7 +43929,6 @@ void fn_80087130(B87130_A *arg0, s32 arg1, s32 arg2) {
                         }
                         if (cond != 0) {
                             u32 fl;
-                            s32 v;
                             v = 0;
                             e->fB = v;
                             fl = p->f130;
