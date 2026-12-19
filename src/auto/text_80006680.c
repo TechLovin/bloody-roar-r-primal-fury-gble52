@@ -1,5 +1,14 @@
 /* Functions from 0x80006680 to 0x800EBFE8, found by decomp-toolkit. */
 #include "common.h"
+typedef struct S8003F018Sub { u8 pad0[0x18]; void *f18; } S8003F018Sub;
+typedef struct S8003F018Src {
+    u8 pad0[0x30]; S8003F018Sub *f30; u8 pad34[0x14]; void *f48; u8 pad4c[4]; void *f50;
+    u8 pad54[0x24]; void *f78; u8 pad7c[4]; void *f80; u8 pad84[0x54]; void *fd8; u8 padDC[4]; void *fe0;
+    u8 pade4[0x64]; void *f148;
+} S8003F018Src;
+typedef struct S8003F018Dst {
+    u32 f0; s16 f4; s16 f6; void *f8; u32 fc; void *f10; u32 pad14_; void *f14_; u32 f1c_;
+} S8003F018Dst;
 #define RW(p, o) (*(u32 *)((u8 *)(p) + (o)))
 #define RP(p, o) (*(u8 **)((u8 *)(p) + (o)))
 extern f32 lbl_802002A0;
