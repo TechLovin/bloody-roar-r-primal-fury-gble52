@@ -21,6 +21,7 @@ typedef struct SelMenuA {
     u8 pad_00[0xAC];
     ColorItem *items[0x4D];
     s32 sel;
+    s32 unk_1E4;
     s32 page;
 } SelMenuA;
 
@@ -20163,20 +20164,20 @@ extern char lbl_801FEE90[];
 #pragma push
 #pragma dont_inline on
 void fn_800C9E4C(void *arg0, s32 a1, s32 arg2, s32 arg3) {
+    S9E4C *arg1 = (S9E4C *)a1;
     char sp20[16];
-    s32 type = ((S9E4C *)a1)->type;
     u16 var;
 
-    switch (type) {
+    switch (arg1->type) {
     case 8:
     case 9:
-        var = (type == 8) ? 0x10 : 0x100;
-        fn_8011B5A8(sp20, (((S9E4C *)a1)->items + ((S9E4C *)a1)->count)[arg3], ((S9E4C *)a1)->unk8, var);
+        var = (arg1->type == 8) ? 0x10 : 0x100;
+        fn_8011B5A8(sp20, (arg1->items + arg1->count)[arg3], arg1->unk8, var);
         fn_8011B5F0(sp20, 0);
-        fn_8011B1C8(arg0, ((S9E4C *)a1)->items[arg2], (u16)((S9E4C *)a1)->unkC, (u16)((S9E4C *)a1)->unk10, ((S9E4C *)a1)->type, 0, 0, 0, 0);
+        fn_8011B1C8(arg0, arg1->items[arg2], (u16)arg1->unkC, (u16)arg1->unk10, arg1->type, 0, 0, 0, 0);
         break;
     case 0: case 1: case 2: case 3: case 4: case 5: case 6: case 14:
-        fn_8011AF54(arg0, ((S9E4C *)a1)->items[arg2], (u16)((S9E4C *)a1)->unkC, (u16)((S9E4C *)a1)->unk10, 0, 0, 0, 0);
+        fn_8011AF54(arg0, arg1->items[arg2], (u16)arg1->unkC, (u16)arg1->unk10, 0, 0, 0, 0);
         break;
     default:
         fn_801615F4(lbl_8019A930, 0x140, lbl_801FEE90);
