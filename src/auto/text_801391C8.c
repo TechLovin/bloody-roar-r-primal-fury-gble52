@@ -505,6 +505,24 @@ typedef struct {
 extern char lbl_801A6A04[];
 extern char lbl_801A6A14[];
 f32 fn_8014E7E8(f32 d);
+
+typedef struct SplineData {
+    u8 type;
+    u8 pad1;
+    s16 count;
+    s32 pad4[2];
+    f32 scale;
+    f32 *knots;
+    f32 (*coef)[5];
+} SplineData;
+
+#define SPLINE_EVAL(v, p, t) \
+    do { \
+        f32 t2 = (t) * (t); \
+        f32 t3 = t2 * (t); \
+        (v) = (p)[4] + (((p)[3] * (t)) + (((p)[2] * t2) + (((p)[0] * (t3 * (t))) + ((p)[1] * t3)))); \
+        if ((v) < lbl_80201CD0 && (v) > lbl_80201CE0) (v) = lbl_80201CD0; \
+    } while (0)
 extern void fn_80102FE4(void *, void *, void *);
 extern void fn_801031F8(void *, s32, f32);
 extern void fn_80103448(f32 m[3][4], f32 x, f32 y, f32 z);
@@ -7198,11 +7216,12 @@ void fn_801478C4(VtxSrc478C4 *src, int a, int b, f32 *out) {
     extern char lbl_801FF120;
     extern char lbl_801A6404[];
     extern char lbl_801A6434[];
+    int d;
+    u8 *p;
+    int t;
     VtxFmt478C4 *f = src->fmt;
     u8 *tbl = src->idx[a];
     u32 i;
-    u8 *p;
-    int d;
     if (f->idxType == 3) {
         i = (tbl[b * 2] << 8) + tbl[b * 2 + 1];
     } else {
@@ -7213,12 +7232,13 @@ void fn_801478C4(VtxSrc478C4 *src, int a, int b, f32 *out) {
     }
     f = src->fmt;
     p = f->data + i * f->stride;
-    if (f->compType == 4) {
+    t = f->compType;
+    if (t == 4) {
         memcpy(out, p, 12);
         return;
     }
     d = 1 << f->shift;
-    switch (f->compType) {
+    switch (t) {
     case 0:
         out[0] = (f32)p[0] / (f32)d;
         out[1] = (f32)p[1] / (f32)d;
@@ -16755,21 +16775,20 @@ void fn_80165028(s32 arg0, u16 *arg1, s32 *arg2, s32 arg3, s32 *arg4) {
 
 void fn_80165148(u8 *arg0, s32 *arg1, s32 *arg2) {
     s32 start;
-    s32 end;
     u32 *tbl;
-    s32 i;
+    s32 end;
     s32 n;
-    u32 *p;
+    s32 i;
     u32 j;
+    u32 *p;
     u32 *e;
 
     switch (*(u16 *)arg0) {
     case 0:
-        n = *(s32 *)(arg0 + 4);
         tbl = (u32 *)(arg0 + 8);
-        end = n;
+        end = *(s32 *)(arg0 + 4);
         start = 0;
-        for (i = 0; i < n; i++) {
+        for (i = 0; i < end; i++) {
             ((u32 *)arg0)[i + 2] += (u32)arg0;
         }
         break;
@@ -18952,6 +18971,36 @@ void fn_80174290(s32* out, s32* avg, s32* range, u8* src, s32 stride) {
     v = ((src[2] + 1) + src[1]) >> 1; out[13] = v; sum += v; if (v < mn) { mn = v; } else if (v > mx) { mx = v; }
     v = ((src[3] + 1) + src[2]) >> 1; out[14] = v; sum += v; if (v < mn) { mn = v; } else if (v > mx) { mx = v; }
     v = ((src[4] + 1) + src[3]) >> 1; out[15] = v; sum += v; if (v < mn) { mn = v; } else if (v > mx) { mx = v; }
+    *avg = (sum + 8) >> 4;
+    *range = mx - mn;
+}
+
+void fn_80174614(s32* out, s32* avg, s32* range, u8* a, s32 stride) {
+    s32 sum;
+    s32 mn;
+    s32 mx;
+    s32 v;
+    u8* b = a + stride;
+    sum = mn = mx = v = (a[0] + (b[0] + 1)) >> 1;
+    out[0] = v;
+    v = (a[1] + (b[1] + 1)) >> 1; out[1] = v; sum += v; if (v < mn) { mn = v; } else if (v > mx) { mx = v; }
+    v = (a[2] + (b[2] + 1)) >> 1; out[2] = v; sum += v; if (v < mn) { mn = v; } else if (v > mx) { mx = v; }
+    v = (a[3] + (b[3] + 1)) >> 1; out[3] = v; sum += v; if (v < mn) { mn = v; } else if (v > mx) { mx = v; }
+    b += stride; a += stride;
+    v = (a[0] + (b[0] + 1)) >> 1; out[4] = v; sum += v; if (v < mn) { mn = v; } else if (v > mx) { mx = v; }
+    v = (a[1] + (b[1] + 1)) >> 1; out[5] = v; sum += v; if (v < mn) { mn = v; } else if (v > mx) { mx = v; }
+    v = (a[2] + (b[2] + 1)) >> 1; out[6] = v; sum += v; if (v < mn) { mn = v; } else if (v > mx) { mx = v; }
+    v = (a[3] + (b[3] + 1)) >> 1; out[7] = v; sum += v; if (v < mn) { mn = v; } else if (v > mx) { mx = v; }
+    b += stride; a += stride;
+    v = (a[0] + (b[0] + 1)) >> 1; out[8] = v; sum += v; if (v < mn) { mn = v; } else if (v > mx) { mx = v; }
+    v = (a[1] + (b[1] + 1)) >> 1; out[9] = v; sum += v; if (v < mn) { mn = v; } else if (v > mx) { mx = v; }
+    v = (a[2] + (b[2] + 1)) >> 1; out[10] = v; sum += v; if (v < mn) { mn = v; } else if (v > mx) { mx = v; }
+    v = (a[3] + (b[3] + 1)) >> 1; out[11] = v; sum += v; if (v < mn) { mn = v; } else if (v > mx) { mx = v; }
+    b += stride; a += stride;
+    v = (a[0] + (b[0] + 1)) >> 1; out[12] = v; sum += v; if (v < mn) { mn = v; } else if (v > mx) { mx = v; }
+    v = (a[1] + (b[1] + 1)) >> 1; out[13] = v; sum += v; if (v < mn) { mn = v; } else if (v > mx) { mx = v; }
+    v = (a[2] + (b[2] + 1)) >> 1; out[14] = v; sum += v; if (v < mn) { mn = v; } else if (v > mx) { mx = v; }
+    v = (a[3] + (b[3] + 1)) >> 1; out[15] = v; sum += v; if (v < mn) { mn = v; } else if (v > mx) { mx = v; }
     *avg = (sum + 8) >> 4;
     *range = mx - mn;
 }
