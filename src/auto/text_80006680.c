@@ -8041,6 +8041,8 @@ s32 fn_80025064(void) {
 
 extern void fn_80025338(s32);
 extern void fn_80022310(s32);
+typedef struct { s32 pad[6]; s32 n; s32 pad2; u32 a[1]; } Set80026;
+
 void fn_80025E6C(void) {
     s32 *g = (s32 *)&lbl_801AAFF8;
     s32 v;
@@ -15019,14 +15021,12 @@ void fn_80098BCC(s32 arg0, s32 arg1, u32 arg2) {
     s32 *e;
     u32 h;
     u8 *t;
-    u32 **p;
 
     t = fn_8000F478(arg1, 1);
     if (t == 0) return;
     obj = *(u32 ****)(t + 0x28);
-    p = *obj;
-    for (i = 0; i < fn_800101EC((u32 **)obj); i++, p++) {
-        n28 = fn_800B3714(**p);
+    for (i = 0; i < fn_800101EC((u32 **)obj); i++) {
+        n28 = fn_800B3714(*(*obj)[i]);
         n29 = fn_801623A4(0x8000, 0x1E, 0x80);
         fn_801631CC(n29, lbl_80200009, n28);
         if (arg2 == 0) {
