@@ -15,6 +15,10 @@ extern void fn_800160D0(void);
 typedef struct { u8 pad[0x1C]; s32 state; s32 f20; s32 f24; } Fn37358Obj;
 typedef struct { s32 a, b; } T8_800A;
 typedef struct { s32 a; } T4_800A;
+void fn_8011C858(int, T8_800A *);
+void fn_8011C8CC(int, T4_800A *);
+static inline void set8_800A(int id, T8_800A *p) { T8_800A c = *p; fn_8011C858(id, &c); }
+static inline void set4_800A(int id, T4_800A *p) { T4_800A c = *p; fn_8011C8CC(id, &c); }
 #define O_(o) (*(s16 *)((u8 *)arg0 + (o)))
 #define A_(o) (lbl_801AA188[(o) / 2])
 #define B_(o) (lbl_801AA12C[(o) / 2])
@@ -7656,11 +7660,11 @@ void fn_80011F5C(s32 arg0, s32 arg1) {
     f32 f60, f70, f50;
     f32 sn, cs;
     s32 idx;
-    char *m2;
-    char *s;
-    char *m;
     char *o = (char *)arg0;
-    s32 n = -arg1;
+    s32 a = arg1;
+    char *m;
+    char *s;
+    char *m2;
     s = *(char **)(o + 0x38);
     m = *(char **)(s + 0xA8);
     if (!(*(u32 *)s & 0x10)) {
@@ -7672,7 +7676,8 @@ void fn_80011F5C(s32 arg0, s32 arg1) {
     f70 = *(f32 *)(m + 0x70);
     if (*(u32 *)o & 0x400) {
         f32 buf[12];
-        idx = (n + 2) >> 2;
+        a = -a;
+        idx = (a + 2) >> 2;
         sn = *(f32 *)((char *)lbl_801FF46C + ((idx * 4) & 0xFFFC));
         cs = *(f32 *)((char *)lbl_801FF46C + (((idx + 0x1000) * 4) & 0xFFFC));
         buf[0] = cs;
@@ -7697,7 +7702,8 @@ void fn_80011F5C(s32 arg0, s32 arg1) {
         F123_tail(o);
     } else {
         f32 buf2[12];
-        idx = (n + 2) >> 2;
+        a = -a;
+        idx = (a + 2) >> 2;
         sn = *(f32 *)((char *)lbl_801FF46C + ((idx * 4) & 0xFFFC));
         cs = *(f32 *)((char *)lbl_801FF46C + (((idx + 0x1000) * 4) & 0xFFFC));
         buf2[0] = lbl_80200268;
