@@ -4192,7 +4192,7 @@ void fn_80012B20(char *arg0) {
     }
 }
 
-void fn_80012BE4(void *arg0, s8 arg1, s8 arg2, s8 arg3, s8 arg4, s32 arg5) {
+void fn_80012BE4(void *arg0, u8 arg1, u8 arg2, u8 arg3, u8 arg4, s32 arg5) {
     extern void fn_8013D768(void);
     extern void fn_8013D8D0(void *);
     extern void fn_8013D738(void);
