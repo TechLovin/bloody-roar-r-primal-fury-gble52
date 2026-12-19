@@ -15,8 +15,6 @@ typedef struct Obj8012C0D8 {
     u32 unk114;
     u32 unk118;
 } Obj8012C0D8;
-#define flags unk114
-#define F64(o) (*(u64 *)&(o)->unk114)
 
 void fn_8012C364(Obj8012C0D8 *);
 
