@@ -63,6 +63,7 @@ static inline void cross_C5500(V3C5500 *a, V3C5500 *b, V3C5500 *o) {
     o->x = x; o->y = y; o->z = z;
 }
 extern f32 lbl_80200B44, lbl_80200B58;
+extern s32 lbl_801FF518, lbl_801FF51C, lbl_801FF520;
 extern s32 lbl_80200B10, lbl_80200B14, lbl_80200B18, lbl_80200B1C;
 
 s32 fn_8008ED30(void);
@@ -21739,13 +21740,13 @@ void fn_800A3C58(s32 arg0, s32 arg1) {
     extern void fn_800083A0(void);
     extern void fn_800AFAB8(s32);
     char *h = lbl_801AEEC0;
+    char *b = lbl_80196940;
     s32 *p;
     s32 i;
-    s32 t;
-    fn_800B3510(lbl_80196940);
-    t = fn_80007870(lbl_801A8760, 0x40000);
-    *(s32 *)(h + 0x68) = t;
-    *(s32 *)(h + 0x64) = t;
+    fn_800B3510(b);
+    i = fn_80007870(lbl_801A8760, 0x40000);
+    *(s32 *)(h + 0x68) = i;
+    *(s32 *)(h + 0x64) = i;
     *(s32 *)(h + 0x6C) = 0;
     *(s32 *)(h + 0x70) = 0;
     fn_800A58DC(h, arg0);
@@ -21754,7 +21755,7 @@ void fn_800A3C58(s32 arg0, s32 arg1) {
     fn_800AB394();
     fn_800A671C();
     i = 0;
-    p = (s32 *)(lbl_80196940 + 0x1C4);
+    p = (s32 *)(b + 0x1C4);
     do {
         *p = fn_800AAA18(i + 1);
         switch (i) {
@@ -21777,9 +21778,9 @@ void fn_800A3C58(s32 arg0, s32 arg1) {
     fn_800AA4D4(0x3000);
     fn_800AEB08(1);
     if (!(arg1 & 0xF)) {
-        t = fn_8001A3C4(lbl_80196940 + 0x2F4, 0x800);
-        fn_800A678C(0, t, 0x100800, lbl_80196940 + 0x14);
-        fn_800A5A24(t, 0x8000);
+        i = fn_8001A3C4(b + 0x2F4, 0x800);
+        fn_800A678C(0, i, 0x100800, b + 0x14);
+        fn_800A5A24(i, 0x8000);
     }
     fn_800A51E4(4);
     *fn_80007F88(0x13, fn_800B1CEC, 0x50) = 0;
