@@ -1800,6 +1800,17 @@ static inline int dec141EDC(Obj141EDC *o) {
     }
     return r;
 }
+static inline int decU16(u16 *p, u32 lim) {
+    int r;
+    if (*p == lim) {
+        r = 1;
+    } else {
+        u16 c = *p;
+        *p = c - 1;
+        r = (c == 0);
+    }
+    return r;
+}
 typedef struct LNode141D4C {
     struct LNode141D4C *next;
     struct { u8 pad[8]; u16 flags; } *data;
@@ -3133,22 +3144,27 @@ s32 fn_8013C1F4(u32 arg0) {
     extern char lbl_801A58AC[];
     extern void OSReport(char *, ...);
     extern void fn_8016164C(M2C_UNK *, M2C_UNK, M2C_UNK *);
-    switch (arg0) {
-    case 0: return 30;
-    case 1: return 33;
-    case 2: return 36;
-    case 3: return 39;
-    case 4: return 42;
-    case 5: return 45;
-    case 6: return 48;
-    case 7: return 51;
-    case 8: return 54;
-    case 9: return 57;
-    case 10: return 60;
+    u32 v = arg0;
+    s32 ret;
+    switch (v) {
+    case 0: ret = 30; break;
+    case 1: ret = 33; break;
+    case 2: ret = 36; break;
+    case 3: ret = 39; break;
+    case 4: ret = 42; break;
+    case 5: ret = 45; break;
+    case 6: ret = 48; break;
+    case 7: ret = 51; break;
+    case 8: ret = 54; break;
+    case 9: ret = 57; break;
+    case 10: ret = 60; break;
+    default:
+        OSReport(lbl_801A58AC);
+        fn_8016164C(&lbl_801FF048, 0x760, &lbl_801FF06C);
+        ret = 60;
+        break;
     }
-    OSReport(lbl_801A58AC);
-    fn_8016164C(&lbl_801FF048, 0x760, &lbl_801FF06C);
-    return 60;
+    return ret;
 }
 
 s32 fn_8013C2B0(u32 arg0) {
@@ -7613,27 +7629,34 @@ void fn_80145934(u32 arg0) {
     }
 }
 
-void fn_8014595C(Node8014595C *arg0) {
-    void fn_80145934(Node8014595C *);
-    void fn_80146810(Node8014595C *);
-    Node8014595C *a;
-    Node8014595C *b;
-    Node8014595C *c;
-    if (arg0 == NULL) return;
-    a = arg0->next;
-    if (a != NULL) {
-        b = a->next;
-        if (b != NULL) {
-            c = b->next;
-            if (c != NULL) {
-                fn_8014595C(c->next);
-                fn_80145934(c);
+void fn_8014595C(void **arg0) {
+    void fn_80145934(u32);
+    void fn_80146810(s32);
+    void **a;
+    void **b;
+    void **c;
+    if (arg0 != NULL) {
+        a = (void **)*arg0;
+        if (a != NULL) {
+            b = (void **)*a;
+            if (b != NULL) {
+                c = (void **)*b;
+                if (c != NULL) {
+                    fn_8014595C((void **)*c);
+                    fn_80145934((u32)c);
+                }
+                if (b != NULL) {
+                    fn_80146810((s32)b);
+                }
             }
-            if (b != NULL) fn_80146810(b);
+            if (a != NULL) {
+                fn_80146810((s32)a);
+            }
         }
-        if (a != NULL) fn_80146810(a);
+        if (arg0 != NULL) {
+            fn_80146810((s32)arg0);
+        }
     }
-    if (arg0 != NULL) fn_80146810(arg0);
 }
 
 int fn_80145A04(unsigned char *arg0, int arg1) {
@@ -11343,19 +11366,17 @@ void fn_8014E958(Obj58 *arg0, s32 arg1, s32 arg2, s32 arg3, u32 arg4) {
     s32 mask;
     fn_8014C688(arg0);
     mask = arg3 << 1;
+    p = arg0;
     if (!(arg4 & 0x4000000) && (arg0->flags & 0x10000)) {
         fn_80140C74(arg2);
         fn_80149098(0, 0);
         p = arg0->child;
-    } else {
-        p = arg0;
     }
-    while (p != 0) {
+    for (; p != 0; p = p->next) {
         if (!(p->flags & 1) && (p->flags & mask)) {
             fn_801391C8((s32)p);
             (*(void (**)(Obj58 *, s32, s32, u32))((u8 *)p->vt + 0x3C))(p, arg1, arg2, arg4);
         }
-        p = p->next;
     }
     fn_801391C8(0);
     fn_8014C688(0);
@@ -15880,7 +15901,7 @@ void fn_801584C4(char *obj, s32 val) {
         return;
     }
     if (cur == 0 && val == 0) {
-        return;
+        goto done;
     }
     *(s32 *)(obj + 0x1c) = val;
     if (val != 0) {
@@ -15892,6 +15913,8 @@ void fn_801584C4(char *obj, s32 val) {
     } else {
         fn_8013F2B8(*(void **)(obj + 8));
     }
+done:
+    return;
 }
 
 void fn_8015857C(void **head, void *item) {
@@ -21595,8 +21618,8 @@ s32 fn_80170798(RcObj *arg0) {
     r = --arg0->unk8C->refs;
     if (r == 0) {
         p = arg0->unk8C;
-        if (arg0->unk8C->dtor != NULL) {
-            arg0->unk8C->dtor(p);
+        if (p->dtor != NULL) {
+            p->dtor(p);
         }
         p->next = lbl_802000D8;
         lbl_802000D8 = p;
