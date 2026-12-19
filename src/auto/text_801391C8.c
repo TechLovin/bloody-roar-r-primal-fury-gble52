@@ -3561,27 +3561,28 @@ extern u8 lbl_801A665C[];
 extern void fn_80149D44(Nd *, void (*)(Nd *, s32, s32), s32);
 void fn_80149E88(Nd *o, void (*cb)(Nd *, s32, s32), s32 arg) {
     Nd *g;
+    Nd *c;
     if (o != NULL) {
         if (cb != NULL) {
             cb(o, arg, 0);
         }
         if (!(o->flags & 0x1000)) {
-            for (o = o->child; o != NULL; o = o->next) {
+            for (c = o->child; c != NULL; c = c->next) {
                 s32 kind;
-                if (o != NULL) {
-                    if (o->parent == NULL) {
+                if (c != NULL) {
+                    if (c->parent == NULL) {
                         fn_801615F4(&lbl_801FF158, 0xAD, lbl_801A665C);
                     }
-                    if (o->parent->child == o) {
+                    if (c->parent->child == c) {
                         kind = 1;
                     } else {
                         kind = 2;
                     }
                     if (cb != NULL) {
-                        cb(o, arg, kind);
+                        cb(c, arg, kind);
                     }
-                    if (!(o->flags & 0x1000)) {
-                        for (g = o->child; g != NULL; g = g->next) {
+                    if (!(c->flags & 0x1000)) {
+                        for (g = c->child; g != NULL; g = g->next) {
                             fn_80149D44(g, cb, arg);
                         }
                     }
@@ -3882,6 +3883,7 @@ s32 fn_8014C528(void) {
 #pragma dont_inline on
 void fn_8014C584(Obj8014C584 *arg0, s32 *out1, s32 *out2) {
     Obj8014C584 *n = arg0;
+    s32 ok = 0;
     s32 a = 0;
     s32 b = 0;
     s32 c, d;
@@ -3890,7 +3892,6 @@ void fn_8014C584(Obj8014C584 *arg0, s32 *out1, s32 *out2) {
             fn_8014C584(n->child, &a, &b);
         } else {
             if (!(n->flags & 0x10)) {
-                s32 ok = 0;
                 if (n->flags & 0x4020) {
                 } else {
                     ok = 1;
@@ -4398,23 +4399,23 @@ s32 fn_8014FED4(void) {
 s32 fn_8014FEE4(void) {
     s32 idx;
     s32 r;
-    u8 *p = lbl_801F9AA0 + 0x1400;
     idx = -1;
     if (*(s32 *)(lbl_801F9AA0 + 0x15D4) >= 2) {
         s32 en = OSDisableInterrupts();
         if (*(s32 *)(lbl_801F9AA0 + 0x145C) == 3) r = 0;
-        else if (*(s32 *)(p + 0xBC) == 3) r = 1;
-        else if (*(s32 *)(p + 0x60 + 0xBC) == 3) r = 2;
+        else if (((Ent5C *)(lbl_801F9AA0 + 0x1400))[1].state == 3) r = 1;
+        else if (((Ent5C *)(lbl_801F9AA0 + 0x1400))[2].state == 3) r = 2;
         else r = -1;
         idx = r;
         if (idx == -1) {
-            if (*(s32 *)(p + 0x5C) == 2) r = 0;
-            else if (*(s32 *)(p + 0xBC) == 2) r = 1;
-            else if (*(s32 *)(p + 0x60 + 0xBC) == 2) r = 2;
+            Ent5C *e = (Ent5C *)(lbl_801F9AA0 + 0x1400);
+            if (e[0].state == 2) r = 0;
+            else if (e[1].state == 2) r = 1;
+            else if (e[2].state == 2) r = 2;
             else r = -1;
             idx = r;
             if (idx != -1) {
-                *(s32 *)(lbl_801F9AA0 + r * 0x60 + 0x145C) = 3;
+                ((Ent5C *)(lbl_801F9AA0 + 0x1400))[r].state = 3;
             }
         }
         OSRestoreInterrupts(en);
