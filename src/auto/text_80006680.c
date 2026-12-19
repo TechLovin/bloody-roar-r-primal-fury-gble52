@@ -8037,8 +8037,8 @@ void fn_80010778(void *arg0, void *arg1, void *arg2, void *arg3, u32 unused) {
     extern f32 lbl_80200250, lbl_80200268, lbl_8020026C;
     extern f64 lbl_80200258, lbl_80200260;
     extern void fn_80102FE4(void *, void *, void *);
+    f32 buf[11];
     volatile f32 y;
-    f32 buf[12];
     f32 d = v[2] * v[2] + (v[0] * v[0] + v[1] * v[1]);
     f32 a, b, k, e;
     if (d > lbl_80200250) {
@@ -10015,11 +10015,11 @@ void fn_800156A8(u8 *o) {
                 switch (j) {
                 case 2:
                     {
-                        s16 v;
+                        s32 v;
                         if (*(u32 *)(p + 0xc) != 0) {
-                            v = 182.04445f * *(f32 *)(p + 0x1c);
+                            v = ((s32)(182.04445f * *(f32 *)(p + 0x1c)) << 16) >> 16;
                         } else {
-                            v = 182.04445f * *(f32 *)(*(u8 **)(p + 0x28) + 0xc);
+                            v = ((s32)(182.04445f * *(f32 *)(*(u8 **)(p + 0x28) + 0xc)) << 16) >> 16;
                         }
                         *(f32 *)(p + 0x1c) = 0.0054931640625f * v;
                     }
@@ -10037,35 +10037,37 @@ void fn_800156A8(u8 *o) {
                 *(s32 *)(p + 0x24) = 0;
             }
             if (!(*(u32 *)c & 1) && (*(u32 *)o & 0x20) && (*(u32 *)e & 1)) {
-                f32 *s = lbl_8017C1A8;
+                f32 *a = lbl_8017C1A8 + 3;
+                f32 *b = lbl_8017C1A8 + 7;
+                f32 *g = lbl_8017C1A8 + 11;
                 f32 *d = (f32 *)c;
                 *(u32 *)(e + 0x10) &= ~2;
                 *(u32 *)(e + 0x40) &= ~2;
                 *(u32 *)(e + 0x70) &= ~2;
-                *(f32 *)(e + 0x20) = s[3];
-                *(f32 *)(e + 0x24) = s[4];
-                *(f32 *)(e + 0x28) = s[5];
-                *(f32 *)(e + 0x2c) = s[6];
-                *(f32 *)(e + 0x50) = s[7];
-                *(f32 *)(e + 0x54) = s[8];
-                *(f32 *)(e + 0x58) = s[9];
-                *(f32 *)(e + 0x5c) = s[10];
-                *(f32 *)(e + 0x80) = s[11];
-                *(f32 *)(e + 0x84) = s[12];
-                *(f32 *)(e + 0x88) = s[13];
-                *(f32 *)(e + 0x8c) = s[14];
-                d[1] = s[3];
-                d[2] = s[4];
-                d[3] = s[5];
-                d[4] = s[6];
-                d[5] = s[7];
-                d[6] = s[8];
-                d[7] = s[9];
-                d[8] = s[10];
-                d[9] = s[11];
-                d[10] = s[12];
-                d[11] = s[13];
-                d[12] = s[14];
+                *(f32 *)(e + 0x20) = a[0];
+                *(f32 *)(e + 0x24) = a[1];
+                *(f32 *)(e + 0x28) = a[2];
+                *(f32 *)(e + 0x2c) = a[3];
+                *(f32 *)(e + 0x50) = b[0];
+                *(f32 *)(e + 0x54) = b[1];
+                *(f32 *)(e + 0x58) = b[2];
+                *(f32 *)(e + 0x5c) = b[3];
+                *(f32 *)(e + 0x80) = g[0];
+                *(f32 *)(e + 0x84) = g[1];
+                *(f32 *)(e + 0x88) = g[2];
+                *(f32 *)(e + 0x8c) = g[3];
+                d[1] = a[0];
+                d[2] = a[1];
+                d[3] = a[2];
+                d[4] = a[3];
+                d[5] = b[0];
+                d[6] = b[1];
+                d[7] = b[2];
+                d[8] = b[3];
+                d[9] = g[0];
+                d[10] = g[1];
+                d[11] = g[2];
+                d[12] = g[3];
                 fn_80102FE4(*(void **)(o + 0x30), (void *)(*(u8 **)(o + 0x3c) + 0xcc), *(void **)(o + 0x30));
                 fn_80015538(*(f32 **)(o + 0x30));
                 *(u32 *)c &= ~0x10;
@@ -11090,60 +11092,63 @@ s32 fn_80017E34(void *list_, s32 arg1, s32 *a2) {
     ColList *arg0 = (ColList *)list_;
     s32 count = 0;
     ColObj *p = arg0->objs;
-    ColObj *arg2 = (ColObj *)a2;
     s32 n = arg0->count;
     s32 i;
     f32 a, b;
+    u32 fl;
     if (n == 0 || (n & 0x80000000)) {
         return 0;
     }
-    if (arg2->flags & 4) {
+    if (((ColObj *)a2)->flags & 4) {
         a = lbl_802002F8;
         b = lbl_802002FC;
         for (i = 0; i < arg0->count; i++, p++) {
-            if (arg2 != p && !(p->flags & 3)) {
-                if (p->flags & 4) {
+            fl = p->flags;
+            if ((ColObj *)a2 != p && !(fl & 3)) {
+                if (fl & 4) {
                     p->w = a;
-                    if (fn_80018120((u8 *)arg2, (u8 *)p, p->vec) != 0) count++;
-                } else if (p->flags & 8) {
-                    if (fn_80018E34((u8 *)p, (u8 *)arg2, p->vec) != 0) count++;
+                    if (fn_80018120((u8 *)a2, (u8 *)p, p->vec) != 0) count++;
+                } else if (fl & 8) {
+                    if (fn_80018E34((u8 *)p, (u8 *)a2, p->vec) != 0) count++;
                     p->vec[0] *= b;
                     p->vec[1] *= b;
                     p->vec[2] *= b;
-                } else if (p->flags & 0x10) {
+                } else if (fl & 0x10) {
                     p->w = a;
-                    if (fn_800182F0((u8 *)arg2, (u8 *)p, p->vec) != 0) count++;
-                } else if (p->flags & 0x20) {
+                    if (fn_800182F0((u8 *)a2, (u8 *)p, p->vec) != 0) count++;
+                } else if (fl & 0x20) {
                     p->w = a;
-                    if (fn_80018AB0((u8 *)arg2, (u8 *)p, p->vec) != 0) count++;
+                    if (fn_80018AB0((u8 *)a2, (u8 *)p, p->vec) != 0) count++;
                 }
             }
         }
-    } else if (arg2->flags & 8) {
+    } else if (((ColObj *)a2)->flags & 8) {
         a = lbl_802002F8;
         for (i = 0; i < arg0->count; i++, p++) {
-            if (arg2 != p && !(p->flags & 3)) {
-                if (p->flags & 4) {
+            fl = p->flags;
+            if ((ColObj *)a2 != p && !(fl & 3)) {
+                if (fl & 4) {
                     p->w = a;
-                    if (fn_80018E34((u8 *)arg2, (u8 *)p, p->vec) != 0) count++;
-                } else if (p->flags & 8) {
+                    if (fn_80018E34((u8 *)a2, (u8 *)p, p->vec) != 0) count++;
+                } else if (fl & 8) {
                     p->w = a;
-                    if (fn_80018E34((u8 *)arg2, (u8 *)p, p->vec) != 0) count++;
-                } else if (p->flags & 0x10) {
+                    if (fn_80018E34((u8 *)a2, (u8 *)p, p->vec) != 0) count++;
+                } else if (fl & 0x10) {
                     p->w = a;
-                    if (fn_80019234((u8 *)arg2, (u8 *)p, p->vec) != 0) count++;
-                } else if (p->flags & 0x20) {
+                    if (fn_80019234((u8 *)a2, (u8 *)p, p->vec) != 0) count++;
+                } else if (fl & 0x20) {
                     p->w = a;
-                    if (fn_80019AC0((u8 *)arg2, (u8 *)p, p->vec) != 0) count++;
+                    if (fn_80019AC0((u8 *)a2, (u8 *)p, p->vec) != 0) count++;
                 }
             }
         }
-    } else if (arg2->flags & 0x10) {
+    } else if (((ColObj *)a2)->flags & 0x10) {
         a = lbl_802002F8;
         for (i = 0; i < arg0->count; i++, p++) {
-            if (arg2 != p && !(p->flags & 3) && (p->flags & 4)) {
+            fl = p->flags;
+            if ((ColObj *)a2 != p && !(fl & 3) && (fl & 4)) {
                 p->w = a;
-                if (fn_800182F0((u8 *)arg2, (u8 *)p, p->vec) != 0) {
+                if (fn_800182F0((u8 *)a2, (u8 *)p, p->vec) != 0) {
                     count++;
                     p->vec[0] = -p->vec[0];
                     p->vec[1] = -p->vec[1];
