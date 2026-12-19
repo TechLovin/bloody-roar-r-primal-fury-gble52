@@ -4311,26 +4311,26 @@ void fn_8000F230(void *dst, const char *s) {
     fn_800EF0E8(dst, (u32 *)s);
 }
 
-s32 fn_8000F2E0(char *name) {
-    s32 fn_800ECD40(s8);
+s32 fn_8000F2E0(u8 *name) {
+    s32 fn_800ECD40(s32);
     char *strchr(const char *, int);
-    char *ext;
+    u8 *ext;
 
-    ext = strchr(name, 0x2E);
-    if (ext != NULL && ext[0] == 0x2E) {
-        if (fn_800ECD40(ext[1]) == 0x64 && fn_800ECD40(ext[2]) == 0x61 && fn_800ECD40(ext[3]) == 0x74) {
+    ext = (u8 *)strchr((char *)name, 0x2E);
+    if (ext != NULL && (s32)ext[0] == 0x2E) {
+        if (fn_800ECD40((s8)ext[1]) == 0x64 && fn_800ECD40((s8)ext[2]) == 0x61 && fn_800ECD40((s8)ext[3]) == 0x74) {
             return 1;
         }
-        if (fn_800ECD40(ext[1]) == 0x6D && fn_800ECD40(ext[2]) == 0x6F && fn_800ECD40(ext[3]) == 0x74) {
+        if (fn_800ECD40((s8)ext[1]) == 0x6D && fn_800ECD40((s8)ext[2]) == 0x6F && fn_800ECD40((s8)ext[3]) == 0x74) {
             return 2;
         }
-        if (fn_800ECD40(ext[1]) == 0x70 && fn_800ECD40(ext[2]) == 0x74 && fn_800ECD40(ext[3]) == 0x6C) {
+        if (fn_800ECD40((s8)ext[1]) == 0x70 && fn_800ECD40((s8)ext[2]) == 0x74 && fn_800ECD40((s8)ext[3]) == 0x6C) {
             return 4;
         }
-        if (fn_800ECD40(ext[1]) == 0x74 && fn_800ECD40(ext[2]) == 0x78 && fn_800ECD40(ext[3]) == 0x67) {
+        if (fn_800ECD40((s8)ext[1]) == 0x74 && fn_800ECD40((s8)ext[2]) == 0x78 && fn_800ECD40((s8)ext[3]) == 0x67) {
             return 8;
         }
-        if (fn_800ECD40(ext[1]) == 0x73 && fn_800ECD40(ext[2]) == 0x65 && fn_800ECD40(ext[3]) == 0x71) {
+        if (fn_800ECD40((s8)ext[1]) == 0x73 && fn_800ECD40((s8)ext[2]) == 0x65 && fn_800ECD40((s8)ext[3]) == 0x71) {
             return 0x10;
         }
     }
@@ -14484,6 +14484,11 @@ s32 fn_8005DF9C(u32 arg0, s32 arg1) {
     case 5:
         b[0x75] = 0; b[0x76] = 0; b[0x77] = 0; b[0x78] = 0;
         b[0x79] = 0; b[0x7A] = 0; b[0x7B] = 0; b[0x7C] = 0;
+        break;
+    case 6:
+    case 7:
+    case 8:
+    case 9:
         break;
     }
     return 0;
