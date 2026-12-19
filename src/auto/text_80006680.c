@@ -4491,7 +4491,7 @@ void fn_8001708C(s32 a0, s32 arg1) {
         }
         break;
     case 1:
-        for (i = 0, off = 0; i < *(s32 *)(arg0 + 0x34); i++, off += 0x40) {
+        for (off = 0, i = 0; i < *(s32 *)(arg0 + 0x34); i++, off += 0x40) {
             u32 *p = (u32 *)(*(u8 **)(arg0 + 0x3C) + off);
             if (*p & 0x3C) {
                 *p &= ~1;
@@ -4499,7 +4499,7 @@ void fn_8001708C(s32 a0, s32 arg1) {
         }
         break;
     case 2:
-        for (i = 0, off = 0; i < *(s32 *)(arg0 + 0x34); i++, off += 0x40) {
+        for (off = 0, i = 0; i < *(s32 *)(arg0 + 0x34); i++, off += 0x40) {
             u8 *p = *(u8 **)(arg0 + 0x3C);
             *(u32 *)(p + off) = 3;
         }
@@ -4984,7 +4984,7 @@ s32 fn_8001BD6C(void *arg0, s32 arg1) {
     return ret;
 }
 
-void fn_8001BE00(void *arg0) {
+void fn_8001BE00(void *arg0, s32 arg1) {
     u8 *p = arg0;
     u8 *q;
     u32 f;
