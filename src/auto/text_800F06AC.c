@@ -12655,12 +12655,10 @@ s32 fn_8010A314(void) {
     return ((u32) *(u32 *)0xCC006C00 >> 1U) & 1;
 }
 
-static inline void SISetByte(u32 *r, u32 a) {
-    u32 v = r[1];
-    r[1] = (v & ~0xFF) | (a & 0xFF);
-}
 void fn_8010A324(u32 arg0) {
-    SISetByte((u32 *)0xCC006C00, arg0);
+    u32 *regs = (u32 *)0xCC006C00;
+    u32 v = regs[1] & ~0xFF;
+    regs[1] = v | (arg0 & 0xFF);
 }
 
 u32 fn_8010A340(void) {
