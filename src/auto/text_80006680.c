@@ -2,6 +2,7 @@
 #include "common.h"
 void fn_800E4C50(s32 *);
 extern void fn_800F7D94(void *, s32);
+typedef struct BtlObj { u8 pad0[0x38]; struct BtlObj *other; u8 pad3C[0xE4]; u32 flags120; u32 flags124; u8 pad128[4]; u32 flags12C; s32 unk130; u8 pad134[0x10]; s16 unk144; s16 unk146; u8 pad148[0x134]; s32 unk27C; } BtlObj;
 typedef struct SaveCtx { s32 state; s32 pad4; s16 timer; s16 padA; s32 padC[3]; s32 count; } SaveCtx;
 typedef struct { char b[0x80]; } PtclA;
 typedef struct { char b[0xB4]; } PtclB;
