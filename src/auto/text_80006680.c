@@ -8723,12 +8723,12 @@ void fn_80012874(void *arg0, f32 *arg1) {
 extern void fn_80102FB0(void *dst, void *src);
 void fn_8001295C(u8 *dst, u8 *src, s32 count) {
     s32 pad[2];
-    s32 i;
-    s32 off;
     V3_8001295C *d, *s;
     V3_8001295C *d2, *s2;
     V3_8001295C *d3, *s3;
     V4_8001295C *d4, *s4;
+    s32 off;
+    s32 i;
     fn_80102FB0(src + 0x3C, dst + 0x3C);
     fn_80102FB0(src + 0x9C, dst + 0x9C);
     fn_80102FB0(src + 0xCC, dst + 0xCC);
