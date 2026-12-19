@@ -880,11 +880,11 @@ void fn_8013A978(Node8013A978 *node) {
             continue;
         }
         if (node->f4C & 0x01000000) {
-            s32 *p1E8 = (s32 *)(lbl_801A54C0 + 0x1E8);
-            s32 *p1EC = (s32 *)(lbl_801A54C0 + 0x1EC);
-            s32 *p1F8 = (s32 *)(lbl_801A54C0 + 0x1F8);
-            s32 *p21C = (s32 *)(lbl_801A54C0 + 0x21C);
             u8 *p214 = (u8 *)(lbl_801A54C0 + 0x214);
+            s32 *p21C = (s32 *)(lbl_801A54C0 + 0x21C);
+            s32 *p1F8 = (s32 *)(lbl_801A54C0 + 0x1F8);
+            s32 *p1EC = (s32 *)(lbl_801A54C0 + 0x1EC);
+            s32 *p1E8 = (s32 *)(lbl_801A54C0 + 0x1E8);
             *p1E8 = fn_8013D77C();
             *p1EC = node->fA4;
             g->f1F0 = node->fC;
@@ -3618,6 +3618,15 @@ void *fn_80146DA0(void) {
     }
     return var_r31;
 }
+
+typedef struct S146 {
+    u8 pad0[4];
+    struct S146 *next;
+    u8 pad8[4];
+    u16 flags;
+    u8 padE[6];
+    u32 res;
+} S146;
 
 void fn_80146DFC(O146 *arg0, E146 **arg1) {
     extern void fn_8014BC2C(void *);
