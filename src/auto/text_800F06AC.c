@@ -4744,30 +4744,6 @@ u16 fn_800F919C(void) {
     return lbl_801FEF38;
 }
 
-static inline u16 getFontEnc_inl(void) {
-    extern u16 lbl_801FEF38;
-    s32 temp_r0;
-    u16 var_r0;
-
-    if ((u16) lbl_801FEF38 > 1U) {
-        temp_r0 = *(s32 *)0x800000CC;
-        if (temp_r0 != 0) {
-            if (temp_r0 >= 0) {
-            }
-            lbl_801FEF38 = 0;
-        } else {
-            if (*(u16 *)0xCC00206E & 2) {
-                var_r0 = 1;
-            } else {
-                var_r0 = 0;
-            }
-            lbl_801FEF38 = var_r0;
-        }
-        return lbl_801FEF38;
-    }
-    return lbl_801FEF38;
-}
-
 #define GXWGP_U8(x) (*(volatile u8 *)0xCC008000 = (x))
 #define GXWGP_U32(x) (*(volatile u32 *)0xCC008000 = (x))
 #define GX_BP(v) do { GXWGP_U8(0x61); GXWGP_U32(v); } while (0)
@@ -5044,31 +5020,13 @@ u8 *fn_800F9C24(u8 *s, s32 *x, s32 *y, s32 *z, u32 *out) {
 
 extern s32 fn_800F8EF4(u16);
 u8 *fn_800F9D9C(u8 *s, u32 *out) {
-    extern u16 lbl_801FEF38;
     extern u8 *lbl_801FF978;
     u16 c = *s;
-    s32 temp_r0;
-    u16 var_r0;
     if (*s == 0) {
         return s;
     }
     s++;
-    if (lbl_801FEF38 > 1U) {
-        temp_r0 = *(s32 *)0x800000CC;
-        if (temp_r0 != 0) {
-            if (temp_r0 >= 0) {
-            }
-            lbl_801FEF38 = 0;
-        } else {
-            if (*(u16 *)0xCC00206E & 2) {
-                var_r0 = 1;
-            } else {
-                var_r0 = 0;
-            }
-            lbl_801FEF38 = var_r0;
-        }
-    }
-    if (lbl_801FEF38 == 1) {
+    if (getFontEnc_inl() == 1) {
         if ((c >= 0x80 && c <= 0x9F) || (c >= 0xE0 && c <= 0xFF)) {
             u8 d = *s;
             if ((s8)d != 0) {
@@ -7405,10 +7363,11 @@ s32 EXISelect(s32 chan, u32 dev, s32 freq) {
 
 s32 __EXIProbe(s32);
 s32 EXIDeselect(s32 chan) {
-    u32 *exi = (u32 *)(Ecb_801D0840 + chan * 0x40);
     s32 enabled;
     u32 cpr;
+    u32 *exi;
     volatile u32 *reg;
+    exi = (u32 *)(Ecb_801D0840 + chan * 0x40);
     enabled = OSDisableInterrupts();
     if (!(exi[3] & 4)) {
         OSRestoreInterrupts(enabled);
