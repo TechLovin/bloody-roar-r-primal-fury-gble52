@@ -681,9 +681,10 @@ static inline u32 fn_800AC820_alloc(P800AC820 *pool, u32 size) {
 typedef struct P800AB49C { u8 pad[0x64]; u32 start; u32 cur; u32 used; s32 count; } P800AB49C;
 static inline u32 *fn_800AB49C_alloc2(P800AB49C *pool, u32 size) {
     u32 *curp = &pool->cur;
+    u32 start = pool->start;
     u32 cur = *curp;
     u32 end = cur + size;
-    if (end - pool->start > 0x40000) {
+    if (end - start > 0x40000) {
         return 0;
     }
     *curp = end;
@@ -53641,17 +53642,16 @@ s32 fn_800AB470(s32 arg0) {
     return 0;
 }
 
-void *fn_800AB49C(s32 arg0_) {
+void *fn_800AB49C(s32 arg0) {
     extern u32 lbl_801FF70C;
     extern P800AB49C lbl_801AEEC0;
     P800AB49C *pool = &lbl_801AEEC0;
-    u8 arg0 = arg0_;
     u32 *p = 0;
     if (*(u32 *)(lbl_801A8D78 + 0x3C) != 0) {
         return 0;
     }
     if (lbl_801FF70C != 0) {
-        switch (arg0) {
+        switch ((u8)arg0) {
         case 0: p = fn_800AB49C_alloc2(pool, 0x28); break;
         case 1: p = fn_800AB49C_alloc2(pool, 0x14); break;
         case 2: p = fn_800AB49C_alloc2(pool, 0x30); break;
