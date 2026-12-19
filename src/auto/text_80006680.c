@@ -13087,7 +13087,7 @@ void fn_800B6DFC(u8 *obj, s32 i, s32 k, s32 v) {
     }
 }
 
-void fn_800B76E4(s32, u8 *);
+u32 fn_800B76E4(s32, u8 *);
 void fn_800B6E70(u8 *obj, s32 i, s32 k, f32 v) {
     BoneSlot *p = *(BoneSlot **)(obj + 0x100);
     if (p != NULL) {
