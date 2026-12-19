@@ -9,7 +9,7 @@ extern H8012E234 lbl_801E19D8;
 extern f32 lbl_80201988;
 void fn_800EC0A0(u32, f32, f32);
 void fn_8012E234(u8 arg0, u32 arg1) {
-    u32 hi;
+    u8 hi;
     f32 f;
     f32 t;
     if (arg1 == 0xFFFFFFFF) {
