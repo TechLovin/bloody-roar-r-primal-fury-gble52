@@ -21032,7 +21032,7 @@ void fn_8011DB5C(f32 *arg0) {
 
 void fn_8011DBD4(void *, void *);
 void fn_8011DC08(void *, void *);
-void fn_8011DC60(s32 arg1) {
+void fn_8011DC60(void *p, s32 arg1, f32 f) {
     *(u8 *)0xCC008000 = 0x10;
     *(u32 *)0xCC008000 = (arg1 * 4) | 0xB0000;
     fn_8011DBD4((void *)0xCC008000, (void *)0xCC008000);
