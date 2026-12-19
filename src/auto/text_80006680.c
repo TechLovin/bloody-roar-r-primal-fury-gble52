@@ -3909,6 +3909,24 @@ typedef struct PadFlag {
     u8 pad43;
 } PadFlag;
 extern f32 lbl_802001D0;
+static inline void fn_80009A6C_init(u8 *b) {
+    f32 f = lbl_802001D0;
+    *(s32 *)(b + 0x3C) = -1;
+    *(s32 *)(b + 0x34) = -1;
+    *(s32 *)(b + 0x30) = -1;
+    *(s32 *)(b + 0x2C) = -1;
+    *(s32 *)(b + 0x24) = -1;
+    *(s32 *)(b + 0x28) = -1;
+    *(s32 *)(b + 0x20) = -1;
+    *(s32 *)(b + 0x1C) = -1;
+    *(s32 *)(b + 0x00) = -1;
+    *(f32 *)(b + 0x18) = f;
+    *(f32 *)(b + 0x14) = f;
+    *(f32 *)(b + 0x08) = f;
+    *(f32 *)(b + 0x04) = f;
+    *(f32 *)(b + 0x10) = f;
+    *(f32 *)(b + 0x0C) = f;
+}
 void fn_80009A6C(void) {
     u8 *p = lbl_801A8990;
     f32 f = lbl_802001D0;
@@ -8738,18 +8756,19 @@ extern void fn_80013BC4(void);
 extern s32 fn_80163504(s32);
 void fn_80012E54(void *arg0, u32 arg1) {
     extern u8 lbl_801AA0EC[];
-    u32 *p = *(u32 **)((char *)arg0 + 0x2C);
-    if (p != NULL) {
+    u32 *p;
+    s32 v;
+    if ((p = ((u32 **)arg0)[0x2C / 4]) != NULL) {
         if ((*p & 3) == 0) {
-            s32 v;
             if (*p & 0x80) {
                 fn_80013BC4();
             } else {
                 fn_80013B80();
             }
-            v = *(s32 *)(lbl_801AA0EC + 0x34);
-            if (v == 0 && (*p & 0x100)) {
-                v = 1;
+            if ((v = *(s32 *)(lbl_801AA0EC + 0x34)) == 0) {
+                if (*p & 0x100) {
+                    v = 1;
+                }
             }
             fn_8014EF50(v, 0);
             goto tail;
@@ -25796,8 +25815,8 @@ void fn_8003D8A4(D8A4_Obj *obj) {
         obj->unkE8 = 0;
         obj->unkEC = 0;
     }
-    p = (u32 *)obj;
     q2 = (u8 *)lbl_801AA480 + 0x30;
+    p = (u32 *)obj;
     for (i = 0; i < 4; i++, p += 12) {
         if (p[0x48 / 4] != 0) {
             fn_800BBA1C((u8 *)p[0x48 / 4]);
@@ -25823,7 +25842,7 @@ void fn_8003D8A4(D8A4_Obj *obj) {
     if (obj->unk2C != 0) {
         obj->unk2C->unk28 = 0;
     }
-    *(u32 *)((u8 *)&lbl_801AAFF8 + obj->unk4 * 4 + 0x668) = 0;
+    ((u32 *)((u8 *)&lbl_801AAFF8 + 0x668))[obj->unk4] = 0;
 }
 
 s32 fn_8003D9D4(s32 a0, s32 arg1) {
@@ -56581,17 +56600,19 @@ void fn_800B71F8(void *arg0, s32 arg1, s32 arg2) {
 extern f32 lbl_80197548[4];
 extern f32 lbl_801B1D60[32];
 void fn_800B7210(f32 x, f32 y, f32 z) {
+    extern f32 lbl_80197548[4];
+    extern f32 lbl_801B1D60[32];
     f32 *s = lbl_80197548;
     f32 *d = lbl_801B1D60;
     s32 i;
+    s32 j;
     s[0] = x;
     s[1] = y;
     s[2] = z;
     for (i = 0; i < 8; i++) {
-        d[0] = s[0];
-        d[1] = s[1];
-        d[2] = s[2];
-        d[3] = s[3];
+        for (j = 0; j < 4; j++) {
+            d[j] = s[j];
+        }
         d += 4;
     }
 }
