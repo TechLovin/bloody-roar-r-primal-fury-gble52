@@ -11137,7 +11137,7 @@ void fn_801145CC(void) {
                 ok = 0;
             }
             if (ok != 0) {
-                fn_80114C8C(&lbl_801D1120[i]);
+                fn_80114C8C(i);
             }
         }
         lbl_801FFC08 = 0;
