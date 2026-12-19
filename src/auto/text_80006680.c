@@ -4595,7 +4595,7 @@ void fn_8001762C(s32 arg0, s32 arg1, s32 arg2, LstHead *arg3) {
     }
 }
 
-f32 fn_800176BC(LstHead *arg0) {
+f32 fn_800176BC(LstHead *arg0, void *arg1) {
     f32 best = lbl_802002D4;
     struct { u8 pad[0x860]; void *grp; void *slot; } *g = (void *)lbl_801A8D78;
     s32 i;
