@@ -11802,7 +11802,7 @@ typedef struct F3A254 {
 } F3A254;
 
 void fn_80039448(s32 arg0) {
-    fn_800125D4(*(void **)(arg0 + 0x108), arg0 + 0x1EC);
+    fn_800125D4(*(void **)(arg0 + 0x108), (f32 *)(arg0 + 0x1EC));
     fn_80011F5C(*(s32 *)(arg0 + 0x108), *(s32 *)(arg0 + 0x20C));
 }
 
@@ -27722,6 +27722,7 @@ E0 *fn_800DFEB0(s32 *arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4) {
     s32 h;
     E0 *p;
     s32 i;
+    E1 *next;
     p = (E0 *)fn_80008064(0x10, (s32)fn_800E007C, (AllocNode **)lbl_801FF864);
     if (p == NULL) {
         return NULL;
@@ -27753,7 +27754,7 @@ E0 *fn_800DFEB0(s32 *arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4) {
         p->unk0 &= ~8;
     }
     for (i = 0; i < arg2; i++) {
-        E1 *next = (E1 *)((char *)n + 0x40);
+        next = (E1 *)((char *)n + 0x40);
         memset(n, 0, 0x40);
         *(E1 **)((char *)p->unk10 + 4) = n;
         n->unk0 = n;
