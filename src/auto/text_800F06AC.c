@@ -3064,16 +3064,16 @@ extern s32 OSDisableScheduler(void);
 extern s32 OSEnableScheduler(void);
 extern void __OSReschedule(void);
 
-static inline void DSetTimer(DAlarm *alarm) {
-    s64 delta = alarm->fire - __OSGetSystemTime();
-    if (delta < 0) {
-        PPCMtdec(0);
-    } else if (delta < 0x80000000LL) {
-        PPCMtdec((u32)delta);
-    } else {
-        PPCMtdec(0x7FFFFFFF);
-    }
-}
+#define DSetTimer(a) do { \
+    s64 delta = (a)->fire - __OSGetSystemTime(); \
+    if (delta < 0) { \
+        PPCMtdec(0); \
+    } else if (delta < 0x80000000LL) { \
+        PPCMtdec((u32)delta); \
+    } else { \
+        PPCMtdec(0x7FFFFFFF); \
+    } \
+} while (0)
 
 void fn_800F7034(void *arg0) {
     AlarmT *alarm = arg0;
@@ -3113,7 +3113,7 @@ void DecrementerExceptionCallback(u32 exception, void *context) {
     DAlarm *next;
     void (*handler)(DAlarm *, void *);
     s64 time;
-    OSCtx ctx;
+    u8 ctx[0x2c8];
 
     time = __OSGetSystemTime();
     alarm = (DAlarm *)AlarmQueue_801FF950.head;
@@ -3140,10 +3140,10 @@ void DecrementerExceptionCallback(u32 exception, void *context) {
         DSetTimer((DAlarm *)AlarmQueue_801FF950.head);
     }
     OSDisableScheduler();
-    OSClearContext(&ctx);
-    OSSetCurrentContext(&ctx);
+    OSClearContext((OSCtx *)ctx);
+    OSSetCurrentContext(ctx);
     handler(alarm, context);
-    OSClearContext(&ctx);
+    OSClearContext((OSCtx *)ctx);
     OSSetCurrentContext(context);
     OSEnableScheduler();
     __OSReschedule();
@@ -3773,6 +3773,94 @@ void fn_800F91F4(s32 arg0, s32 arg1, s32 arg2) {
         arg0 += n;
     }
 }
+
+u32 fn_800F9280(u8 *arg0, u8 *arg1) {
+    extern u16 lbl_801FEF38;
+    extern FontHdr2 *lbl_801FF970;
+    extern s32 lbl_801FF974;
+    extern u8 *lbl_801FF978;
+    extern s32 lbl_801FF97C;
+    extern s32 lbl_802017B8;
+    extern s32 lbl_802017BC;
+    s32 sp14;
+    s32 sp18;
+    s16 sp1C[4];
+    s16 *var_r30;
+    s32 temp_r0;
+    s32 temp_r25;
+    s32 temp_r27;
+    s32 temp_r29;
+    s32 temp_r5;
+    s32 temp_r6;
+    s32 temp_r8_2;
+    s32 temp_ret;
+    s32 var_r26;
+    u16 *temp_r3;
+    u16 temp_r4;
+    u16 temp_r8;
+    u16 var_r0;
+    u32 var_r31;
+    u8 *temp_r28;
+
+    lbl_801FF974 = 0;
+    if (fn_800F919C() == 1) {
+        fn_800F91F4((s32)arg1, 0x4D000, 0x1AFF00);
+    } else {
+        fn_800F91F4((s32)arg1, 0x3000, 0x1FCF00);
+    }
+    if (arg1[0] == 0x59 && arg1[1] == 0x61 && arg1[2] == 0x79) {
+        var_r31 = *(u32 *)(arg1 + 4);
+    } else {
+        var_r31 = 0;
+    }
+    if (var_r31 != 0) {
+        fn_800F9028(arg1, arg0);
+        lbl_801FF970 = (FontHdr2 *)arg0;
+        lbl_801FF978 = arg0 + ((FontHdr2 *)arg0)->w22;
+        lbl_801FF97C = ((FontHdr2 *)arg0)->w1A * ((FontHdr2 *)arg0)->w1C;
+        if (lbl_801FEF38 <= 1U) {
+        } else {
+            temp_r0 = *(s32 *)0x800000CC;
+            if (temp_r0 != 0) {
+                if (temp_r0 >= 0) {
+                }
+                lbl_801FEF38 = 0;
+            } else {
+                if (*(u16 *)0xCC00206E & 2) {
+                    var_r0 = 1;
+                } else {
+                    var_r0 = 0;
+                }
+                lbl_801FEF38 = var_r0;
+            }
+        }
+        if (lbl_801FEF38 == 1) {
+            sp14 = lbl_802017B8;
+            sp18 = lbl_802017BC;
+            temp_ret = fn_800F8EF4(0x54);
+            var_r30 = sp1C;
+            var_r26 = 4;
+            temp_r8 = lbl_801FF970->w1A;
+            temp_r4 = lbl_801FF970->w10;
+            temp_r8_2 = (temp_ret % lbl_801FF97C) % temp_r8;
+            temp_r27 = ((temp_ret % lbl_801FF97C) / temp_r8) * lbl_801FF970->h12;
+            temp_r28 = (u8 *)lbl_801FF970 + lbl_801FF970->w24 + ((u32)((temp_ret / lbl_801FF97C) * lbl_801FF970->w14) >> 1);
+            temp_r25 = ((temp_r8_2 * temp_r4) / 8) * 0x10;
+            temp_r29 = ((temp_r8_2 * temp_r4) % 8) / 4;
+            do {
+                temp_r6 = temp_r27 + var_r26;
+                temp_r5 = ((temp_r27 + var_r26) % 8) * 2;
+                temp_r3 = (u16 *)(temp_r28 + (((lbl_801FF970->w1E / 8 << 5) / 2) * (temp_r6 / 8)) + temp_r25 + temp_r5 + temp_r29);
+                *temp_r3 = var_r30[-4];
+                fn_800F7D94(temp_r3, 2);
+                var_r26 += 1;
+                var_r30 += 1;
+            } while (var_r26 < 8);
+        }
+    }
+    return var_r31;
+}
+
 #pragma optimization_level reset
 typedef struct FontHdr {
     u8 pad0[0x10];
@@ -10086,7 +10174,6 @@ extern void fn_8010C3EC();
 s32 fn_8010C818(s32 arg0) {
     extern void fn_800F6FCC(void *, long long, void *);
     char *p = lbl_801D0ED8 + arg0 * 0x110;
-    s32 sz;
     if (EXISelect(arg0, 0, 4) == 0) {
         EXIUnlock(arg0);
         return -3;
@@ -10118,12 +10205,7 @@ s32 fn_8010C818(s32 arg0) {
         EXIUnlock(arg0);
         return 0;
     }
-    if (*(u8 *)(p + 0x94) == 0x52) {
-        sz = 0x200;
-    } else {
-        sz = 0x80;
-    }
-    if (EXIDma(arg0, *(u32 *)(p + 0xB4), sz, *(s32 *)(p + 0xA4), (u32)fn_8010C3EC) == 0) {
+    if (EXIDma(arg0, *(u32 *)(p + 0xB4), *(u8 *)(p + 0x94) == 0x52 ? 0x200 : 0x80, *(s32 *)(p + 0xA4), (u32)fn_8010C3EC) == 0) {
         EXIDeselect(arg0);
         EXIUnlock(arg0);
         return -3;
