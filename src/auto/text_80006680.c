@@ -1,5 +1,7 @@
 /* Functions from 0x80006680 to 0x800EBFE8, found by decomp-toolkit. */
 #include "common.h"
+typedef struct { u32 pad; u32 *a; u32 *b; u32 *c; } T80013C70;
+typedef struct { u8 pad[0x20]; T80013C70 *t; u8 pad2[0xC]; s32 h; } S80013C70;
 static inline s32 fn_ftoi(f32 v) { return (s32)v; }
 typedef struct { f32 x, y, z; } V3_98;
 typedef struct { s32 n; f32 *m; V3_98 old; } S_98;
@@ -27819,7 +27821,8 @@ void fn_80042B80(s32 arg0, f32 farg0, f32 farg1) {
     V3f sp3C;
     V3f sp30;
     V3f sp24 = lbl_80178B38;
-    f32 sp18[4];
+    V3f sp18;
+    f32 sp14[1];
     f32 b, a, c;
     if (lbl_8020070C != farg0 || lbl_8020070C != farg1) {
         fn_80103B58(arg0 + 0xB0, (void *)(arg0 + 0xA4), &sp3C);
@@ -27834,8 +27837,8 @@ void fn_80042B80(s32 arg0, f32 farg0, f32 farg1) {
         fn_80103B98(&sp30, &sp30);
         fn_80103310(sp48, &sp30, lbl_8020074C * b);
         fn_80103888(sp48, &sp3C, &sp3C);
-        fn_80103B58(arg0 + 0xB0, (void *)(arg0 + 0xA4), sp18);
-        c = fn_80103BF4(sp18);
+        fn_80103B58(arg0 + 0xB0, (void *)(arg0 + 0xA4), &sp18);
+        c = fn_80103BF4(&sp18);
         b = c;
         fn_80103310(sp48, &sp24, lbl_8020074C * (lbl_80200744 * farg0));
         fn_80103888(sp48, &sp3C, &sp3C);
