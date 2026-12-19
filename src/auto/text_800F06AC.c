@@ -1987,7 +1987,7 @@ void fn_800F4CC4(s32 arg0, u32 arg1, s32 arg2) {
 }
 
 extern TRKInsn5 lbl_8017B054;
-void fn_800F4D74(s32 arg0, u32 arg1, s32 arg2) {
+s32 fn_800F4D74(s32 arg0, u32 arg1, s32 arg2) {
     TRKInsn5 buf = lbl_8017B054;
     if (arg2 != 0) {
         buf.w[0] = (arg1 << 21) | 0xF0030000;
