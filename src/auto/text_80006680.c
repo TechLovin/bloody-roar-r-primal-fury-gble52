@@ -4,6 +4,19 @@ typedef struct { s32 w[5]; } Fn97778A;
 typedef struct { s32 w[14]; } Fn97778C;
 typedef struct { Fn97778A a; Fn97778A b; Fn97778C c; } Fn97778Tbl;
 void fn_800E4C50(s32 *);
+extern f32 lbl_80201478;
+extern f32 lbl_8020147C;
+extern f32 fn_80103BF4(void *);
+typedef struct { u8 r, g, b, a; } Col800DD07C;
+static inline void fn_800DD07C_norm(f32 *v, f32 *o) {
+    f32 l = fn_80103BF4(v);
+    if (lbl_8020147C != l) {
+        l = lbl_80201478 / l;
+        o[0] = v[0] * l;
+        o[1] = v[1] * l;
+        o[2] = v[2] * l;
+    }
+}
 extern void fn_800F7D94(void *, s32);
 typedef struct BtlObj { u8 pad0[0x38]; struct BtlObj *other; u8 pad3C[0xE4]; u32 flags120; u32 flags124; u8 pad128[4]; u32 flags12C; s32 unk130; u8 pad134[0x10]; s16 unk144; s16 unk146; u8 pad148[0x134]; s32 unk27C; } BtlObj;
 extern void fn_80032848(void *, void *, s32, u32, f32 *);
