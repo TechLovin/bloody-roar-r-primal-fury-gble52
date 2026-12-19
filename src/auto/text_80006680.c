@@ -30303,6 +30303,7 @@ E7BC *fn_800DB7BC(s32 *arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4) {
 
 void fn_800DBEA0(s32 arg0, s32 *arg1) {
     extern s32 lbl_801FEEA0;
+    extern void fn_80013BC4();
     s32 sp14[12];
     s32 sp10;
     s32 temp_r3;
