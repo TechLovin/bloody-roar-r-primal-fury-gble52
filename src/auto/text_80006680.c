@@ -24713,6 +24713,11 @@ s32 fn_8005C45C(u8 *p, s32 arg1) {
 }
 
 s32 fn_80061018();
+s32 fn_80068AD4(void *, s32);
+s32 fn_80068BF0(void *, s32);
+s32 fn_80068CDC(void *, s32);
+s32 fn_8005D224(s32);
+s32 fn_800BF1E8(s32);
 s32 fn_80061890();
 s32 fn_80068914(void *, s32);
 s32 fn_8005EF58(void *, s32, s32, s32);
@@ -46598,9 +46603,6 @@ void fn_800DE42C(u8 *arg0) {
     f32 p1[3];
     f32 u, v;
     s32 w;
-    f32 one = lbl_80201478;
-    f32 dv = lbl_802014B8;
-    f32 du = lbl_802014BC;
     u8 *base = *(u8 **)(arg0 + 0x14) + *(s16 *)(arg0 + 0x22) * 0x34;
     s32 i, j, k, idx;
     s32 c0, c1;
@@ -46623,7 +46625,7 @@ void fn_800DE42C(u8 *arg0) {
             f32 *b = (f32 *)(*(u8 **)(base + 0x2C) + idx * 12);
             f32 *c = (f32 *)(*(u8 **)(n1 + 0x2C) + idx * 12);
             f32 *d = (f32 *)(*(u8 **)(base + 0x2C) + idx * 12);
-            t = (f32)(1.0 - (f64)((f32)j / (f32)(*(s16 *)(arg0 + 0x1C) - 1))) * (one - *(f32 *)(arg0 + 0x2C));
+            t = (f32)(1.0 - (f64)((f32)j / (f32)(*(s16 *)(arg0 + 0x1C) - 1))) * (lbl_80201478 - *(f32 *)(arg0 + 0x2C));
             p0[0] = t * (b[0] - a[0]) + a[0];
             p0[1] = t * (b[1] - a[1]) + a[1];
             p0[2] = t * (b[2] - a[2]) + a[2];
@@ -46646,8 +46648,8 @@ void fn_800DE42C(u8 *arg0) {
             *(volatile u8 *)0xCC008000 = n0[0x32];
             *(volatile u8 *)0xCC008000 = c0;
             fn_8011D914(m0, m1, m2, &u, &v, &w, p0[0], p0[1], p0[2]);
-            *(volatile f32 *)0xCC008000 = u / du;
-            *(volatile f32 *)0xCC008000 = v / dv;
+            *(volatile f32 *)0xCC008000 = u / lbl_802014BC;
+            *(volatile f32 *)0xCC008000 = v / lbl_802014B8;
             *(volatile f32 *)0xCC008000 = p1[0];
             *(volatile f32 *)0xCC008000 = p1[1];
             *(volatile f32 *)0xCC008000 = p1[2];
@@ -46656,8 +46658,8 @@ void fn_800DE42C(u8 *arg0) {
             *(volatile u8 *)0xCC008000 = n1[0x32];
             *(volatile u8 *)0xCC008000 = c1;
             fn_8011D914(m0, m1, m2, &u, &v, &w, p1[0], p1[1], p1[2]);
-            *(volatile f32 *)0xCC008000 = u / du;
-            *(volatile f32 *)0xCC008000 = v / dv;
+            *(volatile f32 *)0xCC008000 = u / lbl_802014BC;
+            *(volatile f32 *)0xCC008000 = v / lbl_802014B8;
             idx = (idx + 1) % *(s16 *)(arg0 + 0x1A);
         }
     }
