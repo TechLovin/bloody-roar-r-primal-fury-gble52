@@ -22678,14 +22678,11 @@ s32 fn_8008F084(void) {
     return 1;
 }
 
+extern u32 lbl_801ACD20[];
 s32 fn_8008F0AC(void) {
     return 1;
 }
 
-extern u32 lbl_801ACD20[];
-s32 fn_8008F0B4(s32, s32);
-
-extern u32 lbl_801ACD20[];
 s32 fn_8008F0B4(s32, s32);
 s32 fn_8008F318(u32 op, s32 arg, s32 a, s32 b) {
     extern s32 lbl_801FF614;
@@ -31551,6 +31548,79 @@ s32 fn_800C16C0(S800C16C0 *s, u32 cmd, s32 *p) {
     }
     return 0;
 }
+
+s32 fn_800C3614(S800C16C0 *arg0, s32 arg1, s32 *arg2) {
+    extern s32 fn_800C3DD0(s32);
+    extern s32 fn_800C3E04(s32);
+    extern s32 fn_800BDA80(s32);
+    extern void fn_800C4480(s32, s32, s32);
+    extern void fn_800BE7BC(s32, void *);
+    extern void fn_800BDFE8(s32);
+    *(u32 *)(lbl_801A8D78 + 0x1370) &= 0xFFFFFFFB;
+    switch (arg1) {
+    case 0:
+        if (fn_800C3DD0(0) == 0) {
+            arg0->f8 = 0x1E;
+            return -1;
+        }
+        *arg2 = 0x10;
+        arg0->f8 = 0x78;
+        arg0->f0 += 0xE;
+        break;
+    case 1:
+        if (fn_800BDA80(0) != 0) {
+            arg0->f8 = 0;
+            arg0->f0 -= 1;
+        } else {
+            arg0->f8 = 0x78;
+            arg0->f0 += 0xE;
+        }
+        break;
+    case 13:
+        if (fn_800C3E04(0) != 0) {
+            arg0->f8 = 0x1E;
+            return -1;
+        }
+        fn_800C4480(0, *arg2, 8);
+        fn_800C4480(0, 0x35, 0);
+        fn_800C4480(0, 0xD, 0);
+        if (lbl_801A8C34[10] & 0x100) {
+            fn_800BE7BC(0, &lbl_80197A98);
+            fn_800BDFE8(0);
+            arg0->f0 = 0xF0;
+        }
+        break;
+    case 14:
+        if (fn_800C3DD0(0) == 0) {
+            arg0->f8 = 0x1E;
+            return -1;
+        }
+        fn_800C4480(0, *arg2, 8);
+        if (arg0->f8 == 0 || (arg0->f8 -= 1, arg0->f8 <= 0)) {
+            arg0->f0 = 0xF0;
+        }
+        break;
+    case 15:
+        if (fn_800C3E04(0) != 0) {
+            arg0->f8 = 0x1E;
+            return -1;
+        }
+        fn_800C4480(0, *arg2, 8);
+        if (*arg2 < 0x46) {
+            if (*arg2 == 0x43) {
+                fn_800C4480(0, 0x40, 0);
+            }
+        } else if (*arg2 < 0x48) {
+            fn_800C4480(0, 0x40, 0);
+        }
+        if (arg0->f8 == 0 || (arg0->f8 -= 1, arg0->f8 <= 0)) {
+            arg0->f0 = 0xF0;
+        }
+        break;
+    }
+    return 0;
+}
+
 #pragma inline_depth(1000)
 s32 fn_800C3D4C(u8 *arg0, u32 arg1) {
     s32 sum = 0;
