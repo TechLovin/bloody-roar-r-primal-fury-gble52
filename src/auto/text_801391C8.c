@@ -5272,6 +5272,29 @@ void fn_8014280C(void *arg0) {
     (*(void (**)(void *))(*(char **)(lbl_801A5FF8 + 0x14) + 0x30))(self);
 }
 
+#define REL_SET(self, off, nv) \
+    do { \
+        void **o_; \
+        u16 v_; \
+        s32 r_; \
+        if ((self) != NULL) { \
+            o_ = *(void ***)((u8 *)(self) + (off)); \
+            if (o_ != NULL) { \
+                v_ = *(u16 *)((u8 *)o_ + 4); \
+                r_ = (v_ == 0xFFFF); \
+                if (r_ == 0) { \
+                    *(u16 *)((u8 *)o_ + 4) = v_ - 1; \
+                    r_ = (v_ == 0); \
+                } \
+                if (r_ != 0 && o_ != NULL) { \
+                    (*(void (**)(void *))((u8 *)o_[0] + 0x30))(o_); \
+                    (*(void (**)(void *))((u8 *)o_[0] + 0x34))(o_); \
+                } \
+            } \
+            *(void **)((u8 *)(self) + (off)) = (nv); \
+        } \
+    } while (0)
+
 extern char lbl_801A5FF8[];
 extern u32 lbl_801FFEE0;
 extern u32 lbl_801FFEE4;
@@ -20250,8 +20273,10 @@ void fn_80176BD4(Fn176Ctx** arg0, Fn176Plane* d0) {
     s32 y;
     s32 x;
     s32 t;
+    s32 bit;
     if (ra->ptr != NULL) {
-        flip = BitReader_getbit(ra);
+        BITREADER_GETBIT(bit, ra);
+        flip = bit;
         run1 = 0;
         do {
             t = fn_80171C90(ra);
@@ -20259,8 +20284,10 @@ void fn_80176BD4(Fn176Ctx** arg0, Fn176Plane* d0) {
         } while (t >= 0xFF);
     }
     if (rb->ptr != NULL) {
-        q = BitReader_getbit(rb) << 1;
-        q |= BitReader_getbit(rb);
+        BITREADER_GETBIT(bit, rb);
+        q = bit << 1;
+        BITREADER_GETBIT(bit, rb);
+        q |= bit;
         run2 = 0;
         do {
             t = fn_80171C90(rb);
@@ -20273,7 +20300,8 @@ void fn_80176BD4(Fn176Ctx** arg0, Fn176Plane* d0) {
         d2->pos = d2->rowPos;
         for (x = 0; x < (*arg0)->w; x += 8) {
             if (run2 == 0) {
-                q = lbl_8017B3E8[BitReader_getbit(rb)][q];
+                BITREADER_GETBIT(bit, rb);
+                q = lbl_8017B3E8[bit][q];
                 run2 = 0;
                 do {
                     t = fn_80171C90(rb);
