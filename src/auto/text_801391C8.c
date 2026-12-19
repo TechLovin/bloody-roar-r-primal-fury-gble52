@@ -1,6 +1,21 @@
 /* Functions from 0x801391C8 to 0x8017882C, found by decomp-toolkit. */
 #include "common.h"
 
+typedef struct {
+    u8 pad0[0x10];
+    u8 flags;
+    u8 pad11;
+    u8 mode;
+    u8 id;
+    u8 pad14[6];
+    u16 count;
+    f32 a;
+    f32 b;
+    f32 c;
+    f32 d;
+    f32 e;
+} Fn145DDC;
+
 typedef struct S8013A1FC {
     char pad0[0x18];
     float f18, f1c, f20;
