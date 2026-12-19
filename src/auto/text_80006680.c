@@ -506,7 +506,7 @@ static inline s32 fn_80031EFC_idx(s16 *p, s32 i) {
     }
     return r;
 }
-typedef struct { unsigned int id; int kind; int a; int b; unsigned char c; unsigned char pad; unsigned short d; int e; } Ent18A;
+typedef struct { int id; int kind; int a; int b; unsigned char c; unsigned char pad; unsigned short d; int e; } Ent18A;
 typedef struct { char pad[0x1D4]; Ent18A ents[1]; } Blk1A;
 typedef struct LNodeA { struct LNodeA *next; } LNodeA;
 typedef struct { char pad[0xC]; LNodeA *head; } Blk2A;
@@ -10029,10 +10029,11 @@ void fn_800156A8(u8 *o) {
                     {
                         s32 v;
                         if (*(u32 *)(p + 0xc) != 0) {
-                            v = ((s32)(182.04445f * *(f32 *)(p + 0x1c)) << 16) >> 16;
+                            v = 182.04445f * *(f32 *)(p + 0x1c);
                         } else {
-                            v = ((s32)(182.04445f * *(f32 *)(*(u8 **)(p + 0x28) + 0xc)) << 16) >> 16;
+                            v = 182.04445f * *(f32 *)(*(u8 **)(p + 0x28) + 0xc);
                         }
+                        v = (v << 16) >> 16;
                         *(f32 *)(p + 0x1c) = 0.0054931640625f * v;
                     }
                     break;
@@ -53088,14 +53089,12 @@ void fn_800AA1E4(char *arg0, unsigned int arg1) {
         if (b->ents != 0) {
             fn_801198DC(0);
             fn_80118960();
-            p = b->ents;
-            while (p->id != 0xFF) {
+            for (p = b->ents; (int)p->id != 0xFF; p++) {
                 fn_80118498(p->id, p->kind);
                 fn_801189AC(0, p->id, p->a, p->b, p->c);
                 if (p->kind != 1) {
                     fn_80118DA4(p->id, p->e, (unsigned char)p->d);
                 }
-                p++;
             }
         }
         fn_8011DCDC(0);
@@ -53135,14 +53134,12 @@ void fn_800AA1E4(char *arg0, unsigned int arg1) {
                 if (b->ents != 0) {
                     fn_801198DC(0);
                     fn_80118960();
-                    p2 = b->ents;
-                    while (p2->id != 0xFF) {
+                    for (p2 = b->ents; (int)p2->id != 0xFF; p2++) {
                         fn_80118498(p2->id, p2->kind);
                         fn_801189AC(0, p2->id, p2->a, p2->b, p2->c);
                         if (p2->kind != 1) {
                             fn_80118DA4(p2->id, p2->e, (unsigned char)p2->d);
                         }
-                        p2++;
                     }
                 }
             }
