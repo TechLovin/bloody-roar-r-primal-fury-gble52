@@ -1,22 +1,6 @@
 /* Functions from 0x800F06AC to 0x8011EB90, found by decomp-toolkit. */
 #include "common.h"
 
-static inline void SaveChkSum(u16 *w, s32 len, u16 *outSum, u16 *outInv) {
-    u16 sum = 0;
-    u16 inv = 0;
-    s32 n = len / 2;
-    s32 j;
-    for (j = 0; j < n; j++) {
-        u16 v = w[j];
-        sum += v;
-        inv += ~v;
-    }
-    if (sum == 0xFFFF) sum = 0;
-    if (inv == 0xFFFF) inv = 0;
-    *outSum = sum;
-    *outInv = inv;
-}
-
 #define GXW(o) (*(u32 *)((u8 *)gx + (o)))
 #define GXTOP(o, v) (GXW(o) = (GXW(o) & 0xFFFFFF) | ((u32)(v) << 24))
 #define WG8(v) (*(volatile u8 *)0xCC008000 = (v))
@@ -14763,20 +14747,10 @@ s32 fn_8010F6F8(u8 *arg0, s32 *arg1) {
     s32 idx = 0;
     for (i = 0; i < 2; i++) {
         u8 *p = *(u8 **)(arg0 + 0x80) + ((i + 3) << 13);
-        u16 *w = (u16 *)(p + 4);
-        u16 sum = 0;
-        u16 inv = 0;
-        s32 len = 0x1FFC;
-        s32 n = len / 2;
-        s32 j;
+        u16 sum;
+        u16 inv;
         bufs[i] = p;
-        for (j = 0; j < n; j++) {
-            u16 v = w[j];
-            sum += v;
-            inv += ~v;
-        }
-        if (sum == 0xFFFF) sum = 0;
-        if (inv == 0xFFFF) inv = 0;
+        SaveChkSum((u16 *)(p + 4), 0x1FFC, &sum, &inv);
         if (*(u16 *)p != sum || *(u16 *)(p + 2) != inv) {
             *(u8 **)(arg0 + 0x88) = 0;
             idx = i;
