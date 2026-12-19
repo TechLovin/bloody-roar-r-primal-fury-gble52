@@ -7481,8 +7481,9 @@ void fn_8003DCBC(void *arg0, void *arg1) {
 s32 fn_8003DCE0(s32 unused) {
     s32 n = 0;
     s32 i;
+    s32 **g = (s32 **)&lbl_801AAFF8;
     for (i = 0; i < 4; i++) {
-        s32 *e = ((s32 **)((u8 *)&lbl_801AAFF8 + 0x668))[i];
+        s32 *e = g[0x668 / 4 + i];
         if (e != NULL && (*e & 1)) n++;
     }
     return n;
