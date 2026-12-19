@@ -4043,34 +4043,27 @@ void fn_80149B84(void *arg0) {
         }
         fl = o->flags;
         t = fl & 0x800000;
-        r = 0;
-        if (t == 0 && (fl & 0x40)) {
-            r = 1;
-        }
-        if (r != 0) {
-            return;
-        }
-        if (t != 0) {
-            if (!(fl & 0x01000000)) {
-                c = o->parent;
-                if (c != NULL) {
-                    if (c == NULL) {
-                        fn_801615F4(&lbl_801FF148, 0x232, &lbl_801FF150);
-                    }
-                    fl = c->flags;
-                    r = 0;
-                    if (!(fl & 0x800000) && (fl & 0x40)) {
-                        r = 1;
-                    }
-                    if (r != 0) {
-                        o->flags |= 0x40;
+        r = (t == 0 && (fl & 0x40));
+        if (r == 0) {
+            if (t != 0) {
+                if (!(fl & 0x01000000)) {
+                    c = o->parent;
+                    if (c != NULL) {
+                        if (c == NULL) {
+                            fn_801615F4(&lbl_801FF148, 0x232, &lbl_801FF150);
+                        }
+                        fl = c->flags;
+                        r = (!(fl & 0x800000) && (fl & 0x40));
+                        if (r != 0) {
+                            o->flags |= 0x40;
+                        }
                     }
                 }
-            }
-        } else {
-            c = o->parent;
-            if ((c != NULL && (c->flags & 0x40)) || (fl & 0x600000) == 0x200000 || (fl & 0x600000) == 0x400000 || (fl & 0x600000) == 0x600000 || *(u32 *)((u8 *)o + 0x80) != 0) {
-                o->flags |= 0x40;
+            } else {
+                c = o->parent;
+                if ((c != NULL && (c->flags & 0x40)) || (fl & 0x600000) == 0x200000 || (fl & 0x600000) == 0x400000 || (fl & 0x600000) == 0x600000 || *(u32 *)((u8 *)o + 0x80) != 0) {
+                    o->flags |= 0x40;
+                }
             }
         }
     }
@@ -4206,7 +4199,12 @@ static inline void fn_8014B1CC_part(Node8014A2F8 *node) {
         fn_80149B84(node);
         fn_8013F5B0((s32)node->unk7C, node, *(s32 *)(*(char **)node + 0x50));
         fn_801545D4(node->unk80);
-        if (!(node->flags & 0x4020)) {
+        if (node->flags & 0x4020) {
+            ok = 0;
+        } else {
+            ok = 1;
+        }
+        if (ok != 0) {
             fn_80139338(node->unk18);
         }
     }
