@@ -3034,7 +3034,8 @@ void fn_801417DC(Obj141EDC *arg0) {
                 *pp = fn_80157B10(*pp);
                 if (arg0 != NULL) {
                     v = *(u16 *)((u8 *)arg0 + 4);
-                    if ((r = (v == 0xFFFF)) == 0) {
+                    r = (v == 0xFFFF);
+                    if (r == 0) {
                         *(u16 *)((u8 *)arg0 + 4) = v - 1;
                         r = (v == 0);
                     }
@@ -8051,6 +8052,63 @@ s32 fn_80157338(void *arg0) {
         return M2C_FIELD(arg0, s32 *, 8);
     }
     return 0;
+}
+
+void fn_80157350(u8 *p, u32 id, f32 *v) {
+    extern f32 lbl_80201DA0;
+    if (p != NULL) {
+        switch (id) {
+        case 0:
+            *(f32 *)(p + 0x10) = *v;
+            break;
+        case 1:
+            *(f32 *)(p + 0x14) = *v;
+            break;
+        case 2:
+            p[0x18] = (s32)(lbl_80201DA0 * *v);
+            break;
+        case 3:
+            p[0x19] = (s32)(lbl_80201DA0 * *v);
+            break;
+        case 4:
+            p[0x1A] = (s32)(lbl_80201DA0 * *v);
+            break;
+        case 5:
+            p[0x1B] = (s32)(lbl_80201DA0 * *v);
+            break;
+        case 6: {
+            s32 x = (s32)*v;
+            u8 *q = p != NULL ? *(u8 **)(p + 0xC) : NULL;
+            if (q != NULL) {
+                if (x <= -0x140) {
+                    *(s16 *)(q + 0xC) = -0x140;
+                } else if (x >= 0x140) {
+                    *(s16 *)(q + 0xC) = 0x140;
+                } else {
+                    *(s16 *)(q + 0xC) = x;
+                }
+            }
+            break;
+        }
+        case 7: {
+            s32 y = (s32)*v;
+            u8 *q = p != NULL ? *(u8 **)(p + 0xC) : NULL;
+            if (q != NULL) {
+                if (y <= 0) {
+                    *(s16 *)(q + 0xE) = 0;
+                } else if (y >= 0x280) {
+                    *(s16 *)(q + 0xE) = 0x280;
+                } else {
+                    *(u16 *)(q + 0xE) = y;
+                }
+            }
+            break;
+        }
+        case 8: case 9: case 10: case 11: case 12: case 13: case 14:
+        case 15: case 16: case 17: case 18: case 19: case 20: case 21:
+            break;
+        }
+    }
 }
 
 static int fn_801574D4_dec(u16 *r) {
