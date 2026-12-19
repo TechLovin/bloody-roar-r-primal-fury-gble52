@@ -9517,15 +9517,12 @@ void fn_8014A2F8(void *arg, s32 mode, f32 dt) {
     }
 }
 
-void fn_8014A404(void *arg0, f32 farg0) {
-    char *p;
-    char *c;
-    if (arg0 != NULL) {
-        fn_8014A260(arg0, 0x7FF, farg0);
-        p = arg0;
-        if (!(*(u32 *)(p + 0x14) & 0x1000)) {
-            for (c = *(char **)(p + 0x10); c != NULL; c = *(char **)(c + 8)) {
-                fn_8014A2F8(c, 0x7FF, farg0);
+void fn_8014A404(Obj8014A404 *p, f32 farg0) {
+    if (p != NULL) {
+        fn_8014A260(p, 0x7FF, farg0);
+        if (!(p->flags & 0x1000)) {
+            for (p = p->child; p != NULL; p = p->next) {
+                fn_8014A2F8(p, 0x7FF, farg0);
             }
         }
     }
@@ -12985,9 +12982,9 @@ f32 fn_801522FC(f32 farg0, f32 farg1, f32 farg2, f32 farg3, f32 farg4, f32 farg5
     f32 b = farg1 * farg1;
     f32 c = b * farg0;
     f32 d = a * (b * farg1);
-    f32 e = lbl_80201CBC * b * a;
+    f32 e = (lbl_80201CBC * b) * a;
     f32 f = d - c;
-    f32 g = lbl_80201CB8 * d * farg0;
+    f32 g = (lbl_80201CB8 * d) * farg0;
     return (farg5 * f) + ((farg4 * (farg1 + (f - c))) + ((farg2 * (lbl_80201CC0 + (g - e))) + (farg3 * (-g + e))));
 }
 
@@ -21895,21 +21892,24 @@ void fn_80171450(void **arg0, s32 arg1, u8 arg2, u8 arg3) {
 }
 
 u8 fn_8017156C(BitReader *r) {
+    u32 *p;
     u32 v;
     s32 n = r->bits;
     if (n >= 7) {
-        v = r->cache >> (n - 7);
+        v = r->cache;
+        v >>= n - 7;
         n -= 8;
     } else {
-        u32 *p = r->ptr;
-        v = r->cache << (7 - n);
+        p = r->ptr;
+        v = r->cache;
+        v <<= 7 - n;
         r->ptr = p + 1;
         r->cache = *p;
         v |= r->cache >> (n + 25);
         n += 24;
     }
     r->bits = n;
-    return (u8)v;
+    return v;
 }
 
 extern s32 lbl_802000E8;
