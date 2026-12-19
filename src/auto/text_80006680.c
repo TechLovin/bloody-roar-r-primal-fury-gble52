@@ -10616,36 +10616,35 @@ void fn_8003AC58(void *arg0) {
 
 void fn_8003AEAC(void *p, int unused) {
     u8 *obj = p;
-    u16 *buf = (u16 *)(obj + 0x2BC + 0x88);
-    s16 *idx = (s16 *)(obj + 0x2BC + 0xA8);
+    InputHist *h = (InputHist *)(obj + 0x2BC);
     u16 cur = *(u16 *)(obj + 0x36E) & 0x27F;
     u16 prev = *(u16 *)(obj + 0x370) & 0x27F;
     s32 n;
     int i;
 
     if (*(s16 *)(obj + 0x368) >= 0x3C && prev != 0) {
-        idx[0] = 0;
-        idx[1] = 0;
-        idx[2] = 0;
+        h->head = 0;
+        h->tail = 0;
+        h->idle = 0;
         for (i = 0; i < 16; i++) {
-            buf[i] = 0;
+            h->buf[i] = 0;
         }
     }
     if (prev != 0) {
-        idx[2] = 0;
-    } else if (idx[2] <= 0x3C) {
-        idx[2]++;
+        h->idle = 0;
+    } else if (h->idle <= 0x3C) {
+        h->idle++;
     }
-    idx[0] %= 16;
-    idx[1] %= 16;
-    if ((prev & 0x27F) || ((n = cur & 0xF) != 0 && (buf[idx[1]] & 0xF) != n)) {
-        idx[1]++;
-        idx[1] %= 16;
-        if (idx[1] == idx[0]) {
-            idx[0]++;
-            idx[0] %= 16;
+    h->head %= 16;
+    h->tail %= 16;
+    if ((prev & 0x27F) || ((n = cur & 0xF) != 0 && (h->buf[h->tail] & 0xF) != n)) {
+        h->tail++;
+        h->tail %= 16;
+        if (h->tail == h->head) {
+            h->head++;
+            h->head %= 16;
         }
-        buf[idx[1]] = cur;
+        h->buf[h->tail] = cur;
     }
 }
 
