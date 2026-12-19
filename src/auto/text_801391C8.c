@@ -47,7 +47,6 @@ void fn_8015AEB4(void *, int);
 #define unlink2_8015(pp, kind_) do { \
     Node8015 *n_ = *(pp); \
     Node8015 *next_ = n_->next; \
-    n_ = n_; \
     if (n_ == 0) kind_ = 0; \
     else if ((u32)n_ + 0x10000 == 0xFFFF) kind_ = 2; \
     else if ((u32)n_ + 0x10000 == 0xFFFE) kind_ = 3; \
