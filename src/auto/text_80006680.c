@@ -42941,14 +42941,3 @@ void *__va_arg(__va_list_struct *ap, unsigned char type) {
 }
 typedef struct Ent { s32 a; s32 b; s32 c; s32 d; u8 e; u8 pad; u16 f; s32 g; } Ent;
 extern void fn_800B1104(void);
-typedef struct E2718 {
-    u32 flags;
-    u8 pad4[0x10];
-    void *obj;
-    f32 a[3];
-    f32 b[3];
-    f32 c[3];
-    f32 p[3];
-    u32 n;
-    f32 step;
-} E2718;
