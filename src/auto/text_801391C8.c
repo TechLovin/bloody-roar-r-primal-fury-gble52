@@ -9276,7 +9276,7 @@ static inline s32 find5CP(u8 *p, s32 st) {
 }
 
 extern void (*lbl_801A8598[4])(s32, s32, s32, s32);
-extern void fn_8017533C(void *, s32, s32, u16, s32, u16, s32, s32);
+extern void fn_8017533C(void *, s32, s32, s32, s32, u16, s32, s32);
 extern void fn_8017564C(void *, s32, s32, u16, s32, s32, u16, s32, s32);
 typedef struct { u8 pad0[0x8]; u8 *f8; u8 pad1[0x8]; s32 f14; s32 f18; u8 pad2[0x18]; } In34;
 typedef struct { u8 pad0[0x10]; u16 f10[4]; s32 f18[4]; u16 f28; u8 pad2[6]; u8 f30; u8 f31; u8 pad3[2]; u8 f34; u8 pad4[3]; } Pl38;
