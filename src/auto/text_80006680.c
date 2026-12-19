@@ -1,6 +1,13 @@
 /* Functions from 0x80006680 to 0x800EBFE8, found by decomp-toolkit. */
 #include "common.h"
 #define ABS_(x) ((((s32)(x) >> 31) ^ (s32)(x)) - ((s32)(x) >> 31))
+typedef struct MenuNode {
+    struct MenuNode *next;
+    u8 *entries;
+    s16 count;
+    s16 sel;
+    char path[1];
+} MenuNode;
 typedef struct E10D8Item {
     char pad0[0x10];
     s32 f10;
