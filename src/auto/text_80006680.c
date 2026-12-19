@@ -11530,6 +11530,25 @@ void fn_800AED1C(s32 arg0, f32 *arg1, f32 *arg2, s32 arg3) {
     }
 }
 
+void fn_800AF63C(f32 a, f32 *p, s32 arg2) {
+    extern void *fn_800AB49C(s32);
+    extern void fn_800AB744(u32 *);
+    u8 *r = (u8 *)fn_800AB49C(6);
+    if (r != 0) {
+        *(f32 *)(r + 8) = p[0];
+        *(f32 *)(r + 0xC) = p[1];
+        *(f32 *)(r + 0x10) = p[2];
+        *(s32 *)(r + 0x14) = arg2;
+        *(f32 *)(r + 0x18) = a;
+        r[0x1C] = 0x20;
+        r[7] = 6;
+        *(s16 *)(r + 4) = 0x17;
+        r[0x1D] = 0;
+        *(s16 *)(r + 0x1E) = 0;
+        fn_800AB744((u32 *)r);
+    }
+}
+
 void fn_800AF6D4(s32 unused, void *arg1, void *arg2, f32 a, f32 b) {
     extern void fn_800B083C(f32 *);
     extern void fn_80103888(void *, f32 *, f32 *);
