@@ -15781,7 +15781,7 @@ u32 *fn_800768F8(void *arg0, u8 *arg1, u32 *arg2) {
         *(s32 *)(arg1 + 0x54) = r;
         break;
     case 2:
-        arg2 = fn_8006CC18(arg0, arg1, &sp18, arg2);
+        arg2 = fn_8006CC18(arg0, arg1, (void *)&sp18, arg2);
         if (*sp18 == 0) {
             r = fn_80013260(*sp18);
             *(s32 *)(arg1 + 0x4C) = r;
