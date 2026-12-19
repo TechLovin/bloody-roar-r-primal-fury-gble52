@@ -1,6 +1,8 @@
 /* Functions from 0x80006680 to 0x800EBFE8, found by decomp-toolkit. */
 #include "common.h"
 typedef struct { u8 pad[0x1C]; s32 state; s32 f20; s32 f24; } Fn37358Obj;
+typedef struct { s32 a, b; } T8_800A;
+typedef struct { s32 a; } T4_800A;
 #define O_(o) (*(s16 *)((u8 *)arg0 + (o)))
 #define A_(o) (lbl_801AA188[(o) / 2])
 #define B_(o) (lbl_801AA12C[(o) / 2])
@@ -7642,10 +7644,11 @@ void fn_80011F5C(s32 arg0, s32 arg1) {
     f32 f60, f70, f50;
     f32 sn, cs;
     s32 idx;
-    char *s;
     char *o = (char *)arg0;
     s32 a = arg1;
     char *m;
+    char *s;
+    char *m2;
     s = *(char **)(o + 0x38);
     m = *(char **)(s + 0xA8);
     if (!(*(u32 *)s & 0x10)) {
@@ -7675,8 +7678,8 @@ void fn_80011F5C(s32 arg0, s32 arg1) {
         buf[11] = lbl_80200250;
         fn_80102FE4(o + 0x9C, buf, o + 0x9C);
         s = *(char **)(o + 0x38);
-        m = *(char **)(s + 0xA8);
-        fn_80011B38_upd(o, s, m);
+        m2 = *(char **)(s + 0xA8);
+        fn_80011B38_upd(o, s, m2);
         *(f32 *)(o + 0xA8) = *(f32 *)(o + 0xA8) + (f50 - *(f32 *)(m + 0x50));
         *(f32 *)(o + 0xB8) = *(f32 *)(o + 0xB8) + (f60 - *(f32 *)(m + 0x60));
         *(f32 *)(o + 0xC8) = *(f32 *)(o + 0xC8) + (f70 - *(f32 *)(m + 0x70));
@@ -7701,8 +7704,8 @@ void fn_80011F5C(s32 arg0, s32 arg1) {
         buf2[11] = lbl_80200250;
         fn_80102FE4(o + 0x9C, buf2, o + 0x9C);
         s = *(char **)(o + 0x38);
-        m = *(char **)(s + 0xA8);
-        fn_80011B38_upd(o, s, m);
+        m2 = *(char **)(s + 0xA8);
+        fn_80011B38_upd(o, s, m2);
         *(f32 *)(o + 0xC8) = *(f32 *)(o + 0xC8) + (f50 - *(f32 *)(m + 0x50));
         *(f32 *)(o + 0xA8) = *(f32 *)(o + 0xA8) + (f60 - *(f32 *)(m + 0x60));
         *(f32 *)(o + 0xB8) = *(f32 *)(o + 0xB8) + (f70 - *(f32 *)(m + 0x70));
@@ -36964,6 +36967,96 @@ void fn_800A3F68(s32 *p) {
             p += 6;
         }
     }
+}
+
+void fn_800A3FF8(void) {
+    void fn_80118E40(int, int, int, int, int, int);
+    void fn_80119110(int);
+    void fn_8011B7F4(void);
+    void fn_8011C560(int, int, int, int, int);
+    void fn_8011C5E0(int, int, int, int, int);
+    void fn_8011C664(int, int, int, int, int, int);
+    void fn_8011C724(int, int, int, int, int, int);
+    void fn_8011C858(int, s32 *, s32);
+    void fn_8011C8CC(int, s32 *);
+    void fn_8011C940(int, int);
+    void fn_8011C9AC(int, int);
+    void fn_8011CA18(int, int, int);
+    void fn_8011CA70(int, int, int, int, int);
+    void fn_8011CBE4(int, int, int, int);
+    void fn_8011CDC0(int);
+    extern s32 lbl_801FF700;
+    extern s32 lbl_80201128;
+    extern s32 lbl_8020112C;
+    extern s32 lbl_80201130;
+    extern s32 lbl_80201134;
+    extern s32 lbl_80201138;
+    extern s32 lbl_8020113C;
+    s32 sp48, sp44, sp40, sp3C, sp38, sp34, sp30, sp2C, sp28, sp24, sp20, sp1C;
+
+    fn_80118E40(0, 1, 4, 0x3C, 0, 0x7D);
+    fn_80118E40(1, 1, 4, 0x3C, 0, 0x7D);
+    fn_80119110(2);
+    fn_8011B7F4();
+    fn_8011CDC0(5);
+    fn_8011CBE4(0, 0, 0, 0xFF);
+    fn_8011C560(0, 0xF, 8, 0xE, 2);
+    fn_8011C664(0, 0, 0, 0, 0, 0);
+    fn_8011C5E0(0, 7, 4, 6, 1);
+    fn_8011C724(0, 1, 0, 0, 0, 0);
+    fn_8011C940(0, 0xC);
+    fn_8011C9AC(0, 0x1C);
+    fn_8011CA18(0, 0, 1);
+    fn_8011CBE4(1, 1, 1, 0xFF);
+    fn_8011C560(1, 0xF, 8, 0xE, 0);
+    fn_8011C664(1, 0, 0, 1, 0, 0);
+    fn_8011C5E0(1, 7, 4, 6, 0);
+    fn_8011C724(1, 0, 0, 1, 0, 0);
+    fn_8011C940(1, 0xD);
+    fn_8011C9AC(1, 0x1D);
+    fn_8011CA18(1, 0, 0);
+    fn_8011CBE4(2, 0, 0, 0xFF);
+    fn_8011C560(2, 0xF, 8, 0xE, 0);
+    fn_8011C664(2, 0, 0, 0, 1, 0);
+    fn_8011C5E0(2, 7, 4, 6, 0);
+    fn_8011C724(2, 1, 0, 0, 1, 0);
+    fn_8011C940(2, 0xE);
+    fn_8011C9AC(2, 0x1E);
+    fn_8011CA18(2, 0, 2);
+    fn_8011CBE4(3, 0xFF, 0xFF, 0xFF);
+    fn_8011C560(3, 0, 1, 0xE, 0xF);
+    fn_8011C664(3, 0, 0, 0, 1, 0);
+    fn_8011C5E0(3, 7, 7, 7, 7);
+    fn_8011C724(3, 0, 0, 0, 1, 0);
+    fn_8011CA18(3, 0, 0);
+    fn_8011C940(3, 0xF);
+    fn_8011CBE4(4, 0xFF, 0xFF, 4);
+    fn_8011C560(4, 0xF, 0, 0xA, 0xF);
+    fn_8011C664(4, 0, 0, 0, 1, 0);
+    fn_8011C5E0(4, 7, 5, 6, 7);
+    fn_8011C724(4, 0, 0, 0, 1, 0);
+    fn_8011CA18(4, 0, 0);
+    sp3C = lbl_80201128;
+    sp40 = lbl_8020112C;
+    sp44 = sp3C;
+    sp48 = sp40;
+    fn_8011C858(1, &sp44, sp3C);
+    sp34 = lbl_80201130;
+    sp38 = sp34;
+    fn_8011C8CC(0, &sp38);
+    sp2C = lbl_80201134;
+    sp30 = sp2C;
+    fn_8011C8CC(1, &sp30);
+    sp24 = lbl_80201138;
+    sp28 = sp24;
+    fn_8011C8CC(2, &sp28);
+    sp1C = lbl_8020113C;
+    sp20 = sp1C;
+    fn_8011C8CC(3, &sp20);
+    fn_8011CA70(0, 0, 1, 2, 3);
+    fn_8011CA70(1, 0, 3, 3, 3);
+    fn_8011CA70(2, 0, 0, 3, 0);
+    lbl_801FF700 |= 0x20;
 }
 
 extern u8 lbl_801AEF60[];
