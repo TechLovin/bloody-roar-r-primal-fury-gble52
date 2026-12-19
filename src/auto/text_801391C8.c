@@ -5257,7 +5257,7 @@ void fn_8014C11C(Nd *o, u32 bits) {
 }
 
 void fn_8014C1B8(N14C1B8 *arg0, u32 arg1) {
-    N14C1B8 *a, *b;
+    N14C1B8 *b, *a;
     if (arg0 != NULL) {
         set14C1B8(arg0, arg1);
         if (!(arg0->flags & 0x1000)) {
