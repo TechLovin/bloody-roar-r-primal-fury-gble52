@@ -15071,7 +15071,7 @@ void fn_8003B210(void *arg0, s32 unused) {
 }
 
 extern char lbl_801FE100[];
-void fn_8003B258(u8 *arg0) {
+void fn_8003B258(u8 *arg0, s32 unused) {
     u8 *base = arg0 + 0x2bc;
     u8 buf[8];
     u8 buf2[4];
@@ -16231,51 +16231,51 @@ s32 fn_8003E650(s32 *arg0, u32 arg1) {
 }
 
 void fn_8003E6FC(s32 idx, s32 a, s32 unused, s32 b) {
-    extern u32 lbl_801ABBE8[];
+    extern S8003F018Dst lbl_801ABBE8[];
     extern u8 lbl_801ABFF8[];
-    u32 *e = (u32 *)((u8 *)lbl_801ABBE8 + idx * 0xD0);
-    S8003E6FCSrc *p0 = *(S8003E6FCSrc **)((u8 *)&lbl_801AAFF8 + 0x668);
-    S8003E6FCSrc *p1 = *(S8003E6FCSrc **)((u8 *)&lbl_801AAFF8 + 0x66c);
+    S8003F018Dst *e = &lbl_801ABBE8[idx];
+    S8003F018Src *p0 = *(S8003F018Src **)((u8 *)&lbl_801AAFF8 + 0x668);
+    S8003F018Src *p1 = *(S8003F018Src **)((u8 *)&lbl_801AAFF8 + 0x66c);
     u8 *q = *(u8 **)(*(u8 **)(lbl_801ABFF8 + 0x30) + 0x2c);
-    e[0] = b;
-    *(s16 *)((u8 *)e + 4) = a;
-    *(s16 *)((u8 *)e + 6) = *(s32 *)(*(u8 **)(lbl_801ABFF8 + 0x30) + 0x10);
-    cp8003F018(e[3], *(void **)(*(u8 **)((u8 *)p0 + 0x30) + 0x18), (void *)e[2]);
-    if ((p0->f20 & 0xF) == 0) {
-        cp8003F018(e[7], (void *)p0->f48, (void *)e[4]);
-        cp8003F018(e[13], (void *)p0->f50, (void *)e[10]);
-    } else if (p0->f108 == p0->f48) {
-        cp8003F018(e[7], (void *)p0->f48, (void *)e[4]);
-        cp8003F018(e[13], (void *)p0->f50, (void *)e[10]);
-    } else if (p0->f108 == p0->f78) {
-        cp8003F018(e[8], (void *)p0->f78, (void *)e[5]);
-        cp8003F018(e[14], (void *)p0->f80, (void *)e[11]);
+    e->f0 = b;
+    e->f4 = a;
+    e->f6 = *(s32 *)(*(u8 **)(lbl_801ABFF8 + 0x30) + 0x10);
+    memcpy(e->f8, p0->f30->f18, e->fc);
+    if ((*(u32 *)((u8 *)p0 + 0x20) & 0xF) == 0) {
+        memcpy(e->f10, p0->f48, e->f1c);
+        memcpy(e->f28, p0->f50, e->f34);
+    } else if (*(void **)((u8 *)p0 + 0x108) == p0->f48) {
+        memcpy(e->f10, p0->f48, e->f1c);
+        memcpy(e->f28, p0->f50, e->f34);
+    } else if (*(void **)((u8 *)p0 + 0x108) == p0->f78) {
+        memcpy(e->f14, p0->f78, e->f20);
+        memcpy(e->f2c, p0->f80, e->f38);
     } else {
-        cp8003F018(e[9], (void *)p0->fd8, (void *)e[6]);
-        cp8003F018(e[15], (void *)p0->fe0, (void *)e[12]);
+        memcpy(e->f18, p0->fd8, e->f24);
+        memcpy(e->f30, p0->fe0, e->f3c);
     }
-    cp8003F018(e[19], (void *)p0->f148, (void *)e[16]);
-    cp8003F018(e[23], *(void **)(*(u8 **)((u8 *)p1 + 0x30) + 0x18), (void *)e[22]);
-    if ((p1->f20 & 0xF) == 0) {
-        cp8003F018(e[27], (void *)p1->f48, (void *)e[24]);
-        cp8003F018(e[33], (void *)p1->f50, (void *)e[30]);
-    } else if (p1->f108 == p1->f48) {
-        cp8003F018(e[27], (void *)p1->f48, (void *)e[24]);
-        cp8003F018(e[33], (void *)p1->f50, (void *)e[30]);
-    } else if (p1->f108 == p1->f78) {
-        cp8003F018(e[28], (void *)p1->f78, (void *)e[25]);
-        cp8003F018(e[34], (void *)p1->f80, (void *)e[31]);
+    memcpy(e->f40, p0->f148, e->f4c);
+    memcpy(e->f58, p1->f30->f18, e->f5c);
+    if ((*(u32 *)((u8 *)p1 + 0x20) & 0xF) == 0) {
+        memcpy(e->f60, p1->f48, e->f6c);
+        memcpy(e->f78, p1->f50, e->f84);
+    } else if (*(void **)((u8 *)p1 + 0x108) == p1->f48) {
+        memcpy(e->f60, p1->f48, e->f6c);
+        memcpy(e->f78, p1->f50, e->f84);
+    } else if (*(void **)((u8 *)p1 + 0x108) == p1->f78) {
+        memcpy(e->f64, p1->f78, e->f70);
+        memcpy(e->f7c, p1->f80, e->f88);
     } else {
-        cp8003F018(e[29], (void *)p1->fd8, (void *)e[26]);
-        cp8003F018(e[35], (void *)p1->fe0, (void *)e[32]);
+        memcpy(e->f68, p1->fd8, e->f74);
+        memcpy(e->f80, p1->fe0, e->f8c);
     }
-    cp8003F018(e[39], (void *)p1->f148, (void *)e[36]);
+    memcpy(e->f90, p1->f148, e->f9c);
     if (q != 0) {
-        cp8003F018(e[43], *(void **)(*(u8 **)(q + 0xc) + 0x18), (void *)e[42]);
-        cp8003F018(e[46], *(void **)(q + 0x3c), (void *)e[44]);
-        cp8003F018(e[47], *(void **)(q + 0x44), (void *)e[45]);
-        cp8003F018(e[50], *(void **)(q + 0x48), (void *)e[48]);
-        cp8003F018(e[51], *(void **)(q + 0x4c), (void *)e[49]);
+        memcpy(e->fa8, (*(S8003F018Sub **)(q + 0xc))->f18, e->fac);
+        memcpy(e->fb0, *(void **)(q + 0x3c), e->fb8);
+        memcpy(e->fb4, *(void **)(q + 0x44), e->fbc);
+        memcpy(e->fc0, *(void **)(q + 0x48), e->fc8);
+        memcpy(e->fc4, *(void **)(q + 0x4c), e->fcc);
     }
 }
 
