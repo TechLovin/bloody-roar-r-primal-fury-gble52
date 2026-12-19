@@ -14,9 +14,10 @@ static inline s32 fn_8001C294_rnd(f32 f) {
     } else {
         x = (s32)(lbl_80200384 * f - lbl_80200390);
     }
-    x = x - 1;
-    if (x < 0) x = 0;
-    return x;
+    if (x - 1 < 0) {
+        return 0;
+    }
+    return x - 1;
 }
 
 typedef struct PageRange {
@@ -6560,9 +6561,7 @@ void fn_8001C294(u8 *arg0, s32 arg1) {
         r7 = *(u8 **)(arg0 + 0x38);
         n = *(s32 *)(r7 + 0x290);
         if (n == 0) {
-            s32 x = fn_8001C294_rnd((*(f32 **)(r9 + 0x1C))[3]);
-            s32 y = fn_8001C294_rnd(*(f32 *)(r9 + 0xC));
-            n = x - y + 1;
+            n = fn_8001C294_rnd((*(f32 **)(r9 + 0x1C))[3]) - fn_8001C294_rnd(*(f32 *)(r9 + 0xC)) + 1;
         }
         *(f32 *)(arg0 + 0x110) = *(f32 *)(r8 + 0xC);
         *(f32 *)(arg0 + 0x114) = (*(f32 **)(r8 + 0x1C))[3];
@@ -8748,6 +8747,47 @@ s32 fn_8002FD08(s32 *arg0) {
         break;
     }
     return r;
+}
+
+s32 fn_8003FFA8(s32 arg0);
+s32 fn_8003FFD4(void);
+void fn_8002FD90(u32 *arg0, u8 *arg1) {
+    fn_8003FFA8(0);
+    if (*arg0 & 0x1800) {
+        fn_8003FFA8(-1);
+        return;
+    }
+    if (fn_8003FFD4() != 0) {
+        fn_8003FFA8(-1);
+        return;
+    }
+    if (*(u32 *)(arg1 + 0x124) & 8) {
+        if (*(u32 *)(*(u8 **)(arg1 + 0x38) + 0x120) & 0x04000000) {
+            fn_8003FFA8(1);
+        }
+        if ((*(u32 *)(arg1 + 0x124) & 0x40) && !(*(u32 *)(arg1 + 0x134) & 0x02000000) && *(s16 *)(arg1 + 0x7D6) < 0) {
+            if (*(u32 *)(arg1 + 0x20) & 0xF0) {
+                fn_8003FFA8(0x101);
+            } else {
+                fn_8003FFA8(1);
+            }
+        }
+        if (*(u32 *)(arg1 + 0x12C) & 0x2000) {
+            if (*(u32 *)(arg1 + 0x20) & 0xF0) {
+                fn_8003FFA8(0x201);
+            } else {
+                fn_8003FFA8(1);
+            }
+            if ((*(u32 *)(arg1 + 0x124) & 0x40) && !(*(u32 *)(arg1 + 0x134) & 0x02000000) && *(s16 *)(arg1 + 0x7D6) < 0) {
+                if (*(u32 *)(arg1 + 0x20) & 0xF0) {
+                    fn_8003FFA8(0x301);
+                } else {
+                    fn_8003FFA8(1);
+                }
+            }
+        }
+    }
+    fn_8003FFA8(-1);
 }
 
 s32 fn_80030AFC(u8 *arg0) {
@@ -20512,32 +20552,33 @@ void fn_800C9F8C(s32 a0, s32 arg1, s32 arg2, s32 arg3) {
     extern void fn_8011B5A8(void *, s32, s32, u16);
     extern void fn_8011B5F0(void *, s32);
     extern void fn_801615F4(void *, s32, void *);
-    s32 *arg0 = (s32 *)a0;
+#define A0 ((s32 *)a0)
     char sp40[16];
     char sp20[32];
     s32 *base;
-    u16 var;
+    s32 var;
 
-    switch (arg0[1]) {
+    switch (A0[1]) {
     case 8: case 9:
-        base = &arg0[arg0[0] + 6];
-        if ((u32)arg0[1] == 8) {
+        base = &A0[A0[0] + 6];
+        if ((u32)A0[1] == 8) {
             var = 0x10;
         } else {
             var = 0x100;
         }
-        fn_8011B5A8(sp40, base[arg2], arg0[2], var);
+        fn_8011B5A8(sp40, base[arg2], A0[2], var);
         fn_8011B5F0(sp40, 0);
-        fn_8011B1C8(sp20, arg0[arg1 + 6], (u16)arg0[3], (u16)arg0[4], arg0[1], 0, 0, 0, 0);
+        fn_8011B1C8(sp20, A0[arg1 + 6], (u16)A0[3], (u16)A0[4], A0[1], 0, 0, 0, 0);
         break;
     case 0: case 1: case 2: case 3: case 4: case 5: case 6: case 14:
-        fn_8011AF54(sp20, arg0[arg1 + 6], (u16)arg0[3], (u16)arg0[4], arg0[1], 0, 0, 0);
+        fn_8011AF54(sp20, A0[arg1 + 6], (u16)A0[3], (u16)A0[4], A0[1], 0, 0, 0);
         break;
     default:
         fn_801615F4(lbl_8019A930, 0x16C, lbl_801FEE90);
         break;
     }
     fn_8011B554(sp20, arg3);
+#undef A0
 }
 
 #pragma pop
