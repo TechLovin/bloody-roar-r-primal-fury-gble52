@@ -5396,6 +5396,7 @@ void fn_80021D74(void *unused, s32 unused2) {
         return;
     }
 }
+#pragma dont_inline reset
 
 void fn_80021F70(s32 *a, s32 b) {
     u16 *p = (u16 *)(lbl_801AA6A0 + 0x54c + *(s16 *)((u8 *)a + 0xA) * 0x32);
