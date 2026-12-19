@@ -1533,6 +1533,11 @@ typedef struct { u8 pad[0x38]; E_DAA08 *e; } B_DAA08;
 typedef union { u8 u8; u16 u16; u32 u32; f32 f32; } GXWGPipeF;
 extern volatile GXWGPipeF GXWGFifoF : 0xCC008000;
 extern f32 lbl_8020114C;
+static inline void GXPosition3f32_(f32 x, f32 y, f32 z) {
+    GXWGFifoF.f32 = x;
+    GXWGFifoF.f32 = y;
+    GXWGFifoF.f32 = z;
+}
 extern f32 lbl_8020147C;
 extern f32 lbl_802014C4;
 #define G30_(o) (*(s32 *)((u8 *)&lbl_801AAFF8 + (o)))
@@ -21111,11 +21116,12 @@ void fn_800317D8(u8 *arg0, u8 *arg1) {
     extern f32 lbl_80200558;
     extern f64 lbl_80200570;
     extern f64 lbl_80200578;
+    s32 a = *(s32 *)(arg0 + 0x280);
     s32 idx;
     f32 c;
     f64 k;
     *(f32 *)(arg1 + 0x1D8) = lbl_80200530;
-    idx = (((u16)__abs(*(s32 *)(arg0 + 0x280))) / 4 + 0x3002) >> 2;
+    idx = (((u16)((a ^ (a >> 31)) - (a >> 31))) / 4 + 0x3002) >> 2;
     *(f32 *)(arg1 + 0x1D4) = lbl_80200534;
     *(f32 *)(arg1 + 0x1C0) = lbl_80200538;
     *(f32 *)(arg1 + 0x1BC) = lbl_80200570 * -lbl_801FF46C[(idx + 0x1000) & 0x3FFF];
@@ -52390,23 +52396,25 @@ void fn_800A7BD4(s16 arg0, s16 arg1, s16 arg2, s16 arg3) {
     extern SndBuf711 *lbl_801FF710;
     u8 *q;
     u8 *p;
+    u8 **pp;
     if (*(u32 *)(lbl_801A8D78 + 0x3C) == 0 && lbl_801FF710 != NULL) {
-        if (lbl_801FF710->cur != NULL) {
-            *lbl_801FF710->cur++ = 0x93;
+        pp = &lbl_801FF710->cur;
+        if (*pp != NULL) {
+            *(*pp)++ = 0x93;
             p = lbl_801FF710->cur;
-            p[1] = arg0;
+            p[1] = (u8)arg0;
             p[0] = (u32)arg0 >> 8;
             lbl_801FF710->cur = p + 2;
             p = lbl_801FF710->cur;
-            p[1] = arg1;
+            p[1] = (u8)arg1;
             p[0] = (u32)arg1 >> 8;
             lbl_801FF710->cur = p + 2;
             p = lbl_801FF710->cur;
-            p[1] = arg2;
+            p[1] = (u8)arg2;
             p[0] = (u32)arg2 >> 8;
             lbl_801FF710->cur = p + 2;
             p = lbl_801FF710->cur;
-            p[1] = arg3;
+            p[1] = (u8)arg3;
             p[0] = (u32)arg3 >> 8;
             lbl_801FF710->cur = p + 2;
             if (*(u32 *)(lbl_801A8D78 + 0x3C) == 0 && lbl_801FF710 != NULL) {
@@ -52517,28 +52525,29 @@ void fn_800A7F78(u32 arg0, u32 arg1) {
     }
 }
 
-void fn_800A804C(s16 arg0, s16 arg1, s16 arg2, s16 arg3) {
+void fn_800A804C(s32 arg0, s32 arg1, s32 arg2, s32 arg3) {
     extern u8 lbl_801A8D78[];
     extern SndBuf711 *lbl_801FF710;
     u8 *q;
+    s16 a0 = arg0, a1 = arg1, a2 = arg2, a3 = arg3;
     if (*(u32 *)(lbl_801A8D78 + 0x3C) == 0 && lbl_801FF710 != NULL) {
         if (lbl_801FF710->cur != NULL) {
             *lbl_801FF710->cur++ = 0x98;
             q = lbl_801FF710->cur;
-            q[1] = arg0;
-            q[0] = arg0 >> 8;
+            q[1] = (u8)a0;
+            q[0] = (u32)a0 >> 8;
             lbl_801FF710->cur = q + 2;
             q = lbl_801FF710->cur;
-            q[1] = arg1;
-            q[0] = arg1 >> 8;
+            q[1] = (u8)a1;
+            q[0] = (u32)a1 >> 8;
             lbl_801FF710->cur = q + 2;
             q = lbl_801FF710->cur;
-            q[1] = arg2;
-            q[0] = arg2 >> 8;
+            q[1] = (u8)a2;
+            q[0] = (u32)a2 >> 8;
             lbl_801FF710->cur = q + 2;
             q = lbl_801FF710->cur;
-            q[1] = arg3;
-            q[0] = arg3 >> 8;
+            q[1] = (u8)a3;
+            q[0] = (u32)a3 >> 8;
             lbl_801FF710->cur = q + 2;
             if (*(u32 *)(lbl_801A8D78 + 0x3C) == 0 && lbl_801FF710 != NULL) {
                 q = lbl_801FF710->cur;
@@ -53906,9 +53915,9 @@ void fn_800AD4FC(u8 *arg0, s32 arg1, u8 arg2) {
     fn_801197CC(arg0[7], 5);
     fn_80119668(0xB0, 0, *(u16 *)(arg0 + 0x10));
     for (i = 0; i < *(u16 *)(arg0 + 0x10); i++) {
-        f32 x = v[0];
-        f32 y = v[1];
         f32 z = v[2];
+        f32 y = v[1];
+        f32 x = v[0];
         v += 3;
         GXWGFifoF.f32 = x;
         GXWGFifoF.f32 = y;
@@ -71234,13 +71243,14 @@ s32 fn_800E8F4C(struct { u8 pad[0x24]; s16 id; } *arg0, u16 arg1) {
 }
 
 s32 fn_800E9068(u8 *a, u8 *b, u32 n) {
-    extern void OSDisableInterrupts(void);
+    extern int OSDisableInterrupts(void);
     extern void OSRestoreInterrupts(void);
     s32 ret;
     u32 i;
     u8 **e;
     u32 cnt;
-    OSDisableInterrupts();
+    int lvl;
+    lvl = OSDisableInterrupts();
     cnt = *(u32 *)(a + 0x12C);
     e = (u8 **)(b + 8);
     ret = -1;
