@@ -10625,8 +10625,6 @@ void fn_80118340(void) {
     *(u16 *)((u8 *)gx + 2) = 1;
 }
 
-extern u8 lbl_801FEFC0[], lbl_801FEFC4[], lbl_801FEFC8[];
-void fn_80118340(void);
 extern u8 lbl_801FEFC0[4], lbl_801FEFC4[4], lbl_801FEFC8[4];
 void fn_801187F8(void) {
     u8 *g;
