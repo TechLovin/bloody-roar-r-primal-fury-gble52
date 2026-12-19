@@ -4,6 +4,19 @@ typedef struct { s32 w[5]; } Fn97778A;
 typedef struct { s32 w[14]; } Fn97778C;
 typedef struct { Fn97778A a; Fn97778A b; Fn97778C c; } Fn97778Tbl;
 void fn_800E4C50(s32 *);
+extern void fn_80102FE4(void *, void *, void *);
+static inline void fn_80011B38_upd(char *o, char *s, char *m) {
+    if (*(u32 *)s & 8) {
+        char *q = *(char **)(s + 0xA4);
+        fn_80102FE4(q + 0x9C, q + 0xCC, m + 0x44);
+    }
+    if (*(char **)(m + 0xC) != 0) {
+        fn_80102FE4(*(char **)(m + 0xC) + 0x44, m + 0x44, m + 0x44);
+    } else if (*(void **)(o + 0xFC) != 0) {
+        fn_80102FE4(m + 0x44, m + 0x44, m + 0x44);
+    }
+    *(u32 *)s |= 0x1D0;
+}
 extern f32 lbl_80201478;
 extern f32 lbl_8020147C;
 extern f32 fn_80103BF4(void *);
