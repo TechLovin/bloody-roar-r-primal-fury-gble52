@@ -70338,12 +70338,13 @@ void fn_800E79A4(void *a) {
     void fn_800077F8(void *, s32);
     void fn_800085D0(void *);
     u8 *arg0 = a;
-    s32 *p;
-    s32 **node;
-    for (node = *(s32 ***)(arg0 + 0x10); (u32)(p = *node) != 1; node = (s32 **)node[2]) {
+    s32 **node = *(s32 ***)(arg0 + 0x10);
+    while (*node != (s32 *)1) {
+        s32 *p = *node;
         s32 **l = lbl_801FF84C;
         *--p = (s32)*l;
         *l = p;
+        node = (s32 **)node[2];
     }
     if (*(u32 *)(arg0 + 0x34) != 0) {
         fn_800077F8(lbl_801A8760, *(u32 *)(arg0 + 0x34));
