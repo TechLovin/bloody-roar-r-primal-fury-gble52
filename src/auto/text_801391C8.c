@@ -3335,7 +3335,6 @@ extern s32 lbl_801FFEC8;
 extern List8013F2B8 *lbl_801FFECC;
 void fn_8013C3D0(void *);
 void fn_8015E090(void *);
-void fn_8015B710(void *, int, int);
 void fn_8013EFDC(O8013EFDC *);
 void fn_8013F120(void);
 s32 fn_8013E320(s32 *, s32 *);
@@ -5002,6 +5001,52 @@ f32 fn_8014398C(u32 *arg0) {
     fn_80156744(arg0[10], sp20);
     fn_80103B58(sp20, sp2C, sp14);
     return fn_80103BF4(sp14);
+}
+
+void fn_80143A90(void *self, void *outp, f32 ang) {
+    extern void fn_80103310(void *, f32 *, f32);
+    extern void fn_801038DC(void *, f32 *, f32 *);
+    extern void fn_801615F4(void *, int, void *);
+    extern void fn_80156744();
+    extern void fn_80103B58();
+    extern void fn_80103B98();
+    extern char lbl_801A61F0[], lbl_801A6200[];
+    extern M2C_UNK lbl_801FF0F8, lbl_801FF100;
+    u32 *arg0 = self;
+    f32 *out = outp;
+    f32 v[3];
+    f32 r[3];
+    f32 w[3];
+    f32 q[3];
+    f32 b[3];
+    f32 a[3];
+    f32 len;
+    if (arg0 != NULL) {
+        if (arg0[9] == 0U) fn_801615F4(&lbl_801FF0F8, 0x302, lbl_801A61F0);
+        if (arg0[10] == 0U) fn_801615F4(&lbl_801FF0F8, 0x303, lbl_801A6200);
+        if (arg0 == NULL) fn_801615F4(&lbl_801FF0F8, 0x2E1, &lbl_801FF100);
+        if (arg0 == NULL) fn_801615F4(&lbl_801FF0F8, 0x2B1, &lbl_801FF100);
+        fn_80156744(arg0[9], a);
+        if (arg0 == NULL) fn_801615F4(&lbl_801FF0F8, 0x2C9, &lbl_801FF100);
+        if (arg0 == NULL) fn_801615F4(&lbl_801FF0F8, 0x299, &lbl_801FF100);
+        fn_80156744(arg0[10], b);
+        fn_80103B58(b, a, v);
+        fn_80103B98(v, v);
+    }
+    if (1.0 - __fabs(v[1]) < 1e-3) {
+        len = sqrt_80143A90(v[1] * v[1] + v[2] * v[2]);
+        r[0] = len;
+        r[1] = v[1] * (-v[0] / r[0]);
+        r[2] = v[2] * (-v[0] / r[0]);
+    } else {
+        len = sqrt_80143A90(v[0] * v[0] + v[2] * v[2]);
+        r[1] = len;
+        r[0] = v[0] * (-v[1] / r[1]);
+        r[2] = v[2] * (-v[1] / r[1]);
+    }
+    fn_80103310(q, v, -ang);
+    fn_801038DC(q, r, w);
+    fn_80103B98(w, out);
 }
 
 void fn_80144000(u32 *arg0, void *arg1_) {
