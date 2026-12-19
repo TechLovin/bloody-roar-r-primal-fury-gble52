@@ -6,7 +6,7 @@ typedef struct Obj139AF4 {
     void **f68; u8 *f6C; u8 f70; u8 pad71[0x37]; u8 *fA8;
 } Obj139AF4;
 extern f32 lbl_80201AA0;
-extern char lbl_801A550C;
+extern char lbl_801A550C[];
 #define hexval(c) ((c) >= 0 && (c) < 10 ? (c) - '0' : (c) >= 'A' && (c) < 'G' ? (c) - 'A' + 10 : (c) >= 'a' && (c) < 'g' ? (c) - 'a' + 10 : 0)
 typedef struct BlobHdr {
     u32 size;
@@ -5861,6 +5861,10 @@ void fn_80144888(void *arg0_, f32 ang) {
     f32 v[3];
     f32 b[3];
     f32 a[3];
+    f32 pad0[11];
+    f32 sp34[3];
+    f32 sp28[3];
+    f32 sp1C[3];
     f32 len;
     if (arg0 != NULL) {
         if (arg0[2] & 1) {
@@ -5903,9 +5907,6 @@ void fn_80144888(void *arg0_, f32 ang) {
             fn_801038DC(q, r, w);
             fn_80103B98(w, out);
             if (arg0 != NULL) {
-                f32 sp34[3];
-                f32 sp28[3];
-                f32 sp1C[3];
                 if (arg0[2] & 1) {
                     if (s->pos.x != out[0] || s->pos.y != out[1] || s->pos.z != out[2]) {
                         arg0[2] |= 0xC0000000;
@@ -16242,6 +16243,7 @@ s32 fn_80164088(s8 *str, u8 *col, f32 x, f32 y) {
     s32 i;
     s32 tmp;
     s32 *p = &tmp;
+    s32 lo, hi;
     if (str == NULL) return (s32)x;
     for (i = 0; str[i] != 0; i++) {
         if (str[i] != '\\') {
@@ -16253,9 +16255,15 @@ s32 fn_80164088(s8 *str, u8 *col, f32 x, f32 y) {
             case 'c':
             case 'C': {
                 u8 *s = (u8 *)str + i;
-                col[0] = hexval_f(s[2]) + hexval_f(s[1]) * 16;
-                col[1] = hexval_f(s[4]) + hexval_f(s[3]) * 16;
-                col[2] = hexval_f(s[6]) + hexval_f(s[5]) * 16;
+                HEXV(lo, s[2]);
+                HEXV(hi, s[1]);
+                col[0] = lo + hi * 16;
+                HEXV(lo, s[4]);
+                HEXV(hi, s[3]);
+                col[1] = lo + hi * 16;
+                HEXV(lo, s[6]);
+                HEXV(hi, s[5]);
+                col[2] = lo + hi * 16;
                 i += 6;
                 col[3] = 0xFF;
                 break;
