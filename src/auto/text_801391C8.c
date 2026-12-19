@@ -1,6 +1,6 @@
 /* Functions from 0x801391C8 to 0x8017882C, found by decomp-toolkit. */
 #include "common.h"
-typedef struct P8 { u8 *a; u8 *b; s32 c, d, e, f, g; u16 h; u16 pad; s32 i, j, k; } P8;
+typedef struct P8 { u8 *a; u8 *b; s32 c, d, e, f, g; u16 h; u16 pad; s32 i, j, k; s32 t0, t1; } P8;
 typedef struct S8 { s32 x0, x1; P8 p[3]; } S8;
 #define DEC(c, tabo, rdo, outv, sh) { \
     u8 *t_ = *(u8 **)((c) + tabo); \
@@ -23439,6 +23439,62 @@ void fn_80176BD4(Fn176Ctx** arg0, Fn176Plane* d0) {
         d2->rowPos += d2->rowPosStep;
         d2->rowBuf += d2->rowBufStep * 2;
         d2->buf = d2->rowBuf;
+    }
+}
+
+void fn_80177004(void *arg0, s32 arg1, s32 arg2, s32 arg3) {
+    u8 *c = *(u8 **)arg0;
+    struct { u8 pre[0x50]; S8 s; u8 post[8]; } T;
+    void *sp = &T.s;
+    s32 i, j, sel = -1, ox, oy;
+    s32 v0, v1;
+    u8 *ent;
+    fn_8017399C(c, sp, arg1, arg2, arg3);
+    fn_80176BD4(arg0, sp);
+    T.s.p[0].c = arg1;
+    T.s.p[0].b = T.s.p[0].a = *(u8 **)(c + 4);
+    T.s.p[1].c = arg1 + *(s32 *)(c + 0x2c);
+    T.s.p[1].b = T.s.p[1].a = *(u8 **)(c + 0x3c);
+    T.s.p[2].c = T.s.p[1].c + *(s32 *)(c + 0x64);
+    T.s.p[2].b = T.s.p[2].a = *(u8 **)(c + 0x74);
+    oy = 0;
+    for (i = 0; i < *(u16 *)((u8 *)arg0 + 6); i += 8) {
+        T.s.p[0].d = T.s.p[0].c;
+        T.s.p[1].d = T.s.p[1].c;
+        T.s.p[2].d = T.s.p[2].c;
+        ox = 0;
+        for (j = 0; j < *(u16 *)((u8 *)arg0 + 4); j += 8) {
+            u8 m = T.s.p[0].a[1];
+            s32 t = (m >> 5) & 3;
+            if (t == 0) {
+                fn_80176504(c, sp);
+            } else {
+                s32 q = t - 1;
+                if (q != sel) {
+                    sel = q;
+                    if (q == 0) {
+                        T.s.p[0].e = T.s.p[0].f; T.s.p[1].e = T.s.p[1].f; T.s.p[2].e = T.s.p[2].f;
+                    } else {
+                        T.s.p[0].e = T.s.p[0].g; T.s.p[1].e = T.s.p[1].g; T.s.p[2].e = T.s.p[2].g;
+                    }
+                    v1 = 0;
+                    v0 = 0;
+                }
+                ent = c + sel;
+                DEC(c, 0x621c, 0x620c, v0, ent[0x6cd2])
+                DEC(c, 0x6230, 0x6220, v1, ent[0x6cd4])
+                if (!((m >> 4) & 1)) fn_8017630C((void *)c, sp, ox + v0, oy + v1);
+                else fn_80174E4C((void *)c, sp, ox + v0, oy + v1);
+            }
+            ox += 0x10;
+            T.s.p[0].d += T.s.p[0].h; T.s.p[0].a += T.s.p[0].j * 2;
+            T.s.p[1].d += T.s.p[1].h; T.s.p[1].a += T.s.p[1].j * 2;
+            T.s.p[2].d += T.s.p[2].h; T.s.p[2].a += T.s.p[2].j * 2;
+        }
+        oy += 0x10;
+        T.s.p[0].c += T.s.p[0].i; T.s.p[0].b += T.s.p[0].k * 2; T.s.p[0].a = T.s.p[0].b;
+        T.s.p[1].c += T.s.p[1].i; T.s.p[1].b += T.s.p[1].k * 2; T.s.p[1].a = T.s.p[1].b;
+        T.s.p[2].c += T.s.p[2].i; T.s.p[2].b += T.s.p[2].k * 2; T.s.p[2].a = T.s.p[2].b;
     }
 }
 
