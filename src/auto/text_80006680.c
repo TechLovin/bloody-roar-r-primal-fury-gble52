@@ -10,11 +10,7 @@ static inline s32 clp_8001695C(f32 x) {
     } else {
         v = (s32)(lbl_802002C8 * x - lbl_802002CC);
     }
-    v = v - 1;
-    if (v < 0) {
-        v = 0;
-    }
-    return v;
+    return (v - 1 < 0) ? 0 : v - 1;
 }
 #define CLP_8001695C(x) clp_8001695C(x)
 typedef struct { f32 x, y, z; } V3_455E8;
