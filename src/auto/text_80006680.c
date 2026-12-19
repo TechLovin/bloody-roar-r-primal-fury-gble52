@@ -26352,11 +26352,7 @@ s32 fn_8008B284(s32 *arg0, u32 arg1) {
         break;
     case 2:
         if (lbl_801A8C34[10] & 0x10) {
-            if (lbl_801FF608 >= 10) {
-                lbl_801FF608 = 0;
-            } else {
-                lbl_801FF608 = lbl_801FF608 + 1;
-            }
+            lbl_801FF608 = (lbl_801FF608 >= 10) ? 0 : lbl_801FF608 + 1;
         }
         switch (lbl_801FF608) {
         case 0: fn_80008924("mode : CHR1P\n\n"); break;
@@ -26377,6 +26373,7 @@ s32 fn_8008B284(s32 *arg0, u32 arg1) {
         case 5: fn_8008CDA8(); break;
         case 6: fn_8008CF5C(); break;
         case 8: fn_8008D110(); break;
+        case 9: break;
         }
         switch (lbl_801FF608) {
         case 0:
@@ -46893,10 +46890,3 @@ void *__va_arg(__va_list_struct *ap, unsigned char type) {
 }
 typedef struct Ent { s32 a; s32 b; s32 c; s32 d; u8 e; u8 pad; u16 f; s32 g; } Ent;
 extern void fn_800B1104(void);
-typedef struct BcNode {
-    struct BcNode *next;
-    u8 *entries;
-    s16 count;
-    s16 sel;
-    char name[1];
-} BcNode;
