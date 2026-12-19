@@ -1,5 +1,6 @@
 /* Functions from 0x801391C8 to 0x8017882C, found by decomp-toolkit. */
 #include "common.h"
+extern u8 lbl_801FCE08[];
 
 typedef struct {
     u8 pad0[0x10];
