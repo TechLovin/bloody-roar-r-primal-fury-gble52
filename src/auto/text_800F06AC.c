@@ -160,7 +160,7 @@ typedef struct {
 typedef struct { u16 button; s8 stickX; s8 stickY; s8 substickX; s8 substickY; u8 triggerL; u8 triggerR; u8 analogA; u8 analogB; } PadStatusX;
 
 #define PK(r, s, v) ((r) = ((u32)(v) << (s)) | ((r) & ((1u << (s)) - 1)))
-#define NB(v, s, p) ((((p) & ((1u << (s)) - 1))) | ((u32)(v) << (s)))
+#define NB(v, s, p) ((((u32)(v) << (s)) & ~((1u << (s)) - 1)) | ((p) & ((1u << (s)) - 1)))
 #define REG6(sp, o, hi) (((NB((sp)[(o)+5], 20, NB((sp)[(o)+4], 16, NB((sp)[(o)+3], 12, NB((sp)[(o)+2], 8, NB((sp)[(o)+1], 4, (sp)[(o)])))))) & 0xFFFFFF) | (hi))
 #define SETF(r, n, s, v) ((r) = ((r) & ~(((1 << (n)) - 1) << (s))) | ((u32)(v) << (s)))
 s32 fn_800F3B8C(s32, s32, u32 *, s32, s32);
