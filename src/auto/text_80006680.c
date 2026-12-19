@@ -24749,6 +24749,8 @@ s32 fn_8009B144(s32 arg0, s32 arg1, s32 arg2, u8 *arg3) {
     f32 sp4C[12];
     u8 sp40[0xc];
     u8 sp20[0x20];
+    f32 temp_f1;
+    f32 temp_f2;
     s32 temp_r31;
 
     if (!(arg3[0x2E] & 3)) {
@@ -24774,10 +24776,12 @@ s32 fn_8009B144(s32 arg0, s32 arg1, s32 arg2, u8 *arg3) {
     fn_8011CBE4(0, 0, 0, 4);
     fn_800A537C(0);
     fn_800A561C(0x16, 0);
-    sp4C[3] = (f32) arg0;
-    sp4C[7] = (f32) arg1;
+    temp_f2 = (f32) arg0;
+    temp_f1 = (f32) arg1;
+    sp4C[3] = temp_f2;
+    sp4C[7] = temp_f1;
     sp4C[11] = lbl_802010F8;
-    fn_8011DC60(sp4C, 0, sp4C[7], sp4C[3]);
+    fn_8011DC60(sp4C, 0, temp_f1, temp_f2);
     fn_8011DCDC(0);
     fn_80119668(0x80, 0, 4);
     *(s8 *)0xCC008000 = -0x60;
