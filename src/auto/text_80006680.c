@@ -1,6 +1,15 @@
 /* Functions from 0x80006680 to 0x800EBFE8, found by decomp-toolkit. */
 #include "common.h"
 #define ABS_(x) ((((s32)(x) >> 31) ^ (s32)(x)) - ((s32)(x) >> 31))
+typedef struct Fn3999CTgt { char pad0[0x120]; s32 f120; char pad124[0x4]; s32 f128; } Fn3999CTgt;
+typedef struct Fn3999CInfo { char pad0[0x30]; f32 f30; } Fn3999CInfo;
+typedef struct Fn3999CMid { char pad0[0x38]; Fn3999CInfo *f38; } Fn3999CMid;
+typedef struct Fn3999C {
+    char pad0[0x38]; Fn3999CTgt *f38; char pad3C[0xCC];
+    Fn3999CMid *f108; char pad10C[0x18]; s32 f124; s32 f128; char pad12C[0x70];
+    s32 f19C; char pad1A0[0xC]; s32 f1AC; char pad1B0[0x2C]; s32 f1DC; char pad1E0[8];
+    s32 f1E8; char pad1EC[0x20]; s32 f20C; char pad210[8]; s32 f218;
+} Fn3999C;
 typedef struct DB918Obj {
     u32 f0; s32 state; struct { char pad[0x108]; u32 f108; char pad2[0x14]; u32 f120; } *f8; u32 fC;
     s32 f10; f32 f14[3]; f32 f20[3]; char pad2C[8]; s32 f34; char f38[0x20];
