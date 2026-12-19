@@ -19,6 +19,7 @@ extern void fn_80124D70(u32, u16);
 extern s32 fn_8012F07C(u16, u16, u32, void *, int, u8);
 extern s32 fn_8012F1BC(u16, u16, u32, void *, u8);
 
+extern s32 fn_8011EE88(u32);
 typedef struct Copy40 { u32 w[10]; } Copy40;
 
 static inline s32 lookup(u32 h) {
@@ -44,16 +45,7 @@ void fn_8012032C(Req *r, s32 *out, u8 flag) {
     idx = lookup(r->f0);
     if (r->f26 & 4) {
         e = tbl + idx * 0x1868;
-        *(u32 *)(e + 0x22B4) = r->f0;
-        *(u32 *)(e + 0x22B8) = *(u32 *)((u8 *)r + 4);
-        *(u32 *)(e + 0x22BC) = r->f8;
-        *(u32 *)(e + 0x22C0) = *(u32 *)((u8 *)r + 0xC);
-        *(u32 *)(e + 0x22C4) = r->f10;
-        *(u32 *)(e + 0x22C8) = *(u32 *)((u8 *)r + 0x14);
-        *(u32 *)(e + 0x22CC) = *(u32 *)((u8 *)r + 0x18);
-        *(u32 *)(e + 0x22D0) = r->f1C;
-        *(u32 *)(e + 0x22D4) = r->f20;
-        *(u32 *)(e + 0x22D8) = *(u32 *)((u8 *)r + 0x24);
+        *(Copy40 *)(e + 0x22B4) = *(Copy40 *)r;
         e[0x22E0] = 1;
         *(s32 **)(e + 0x22DC) = out;
         e[0x22DA] &= ~4;
@@ -61,8 +53,7 @@ void fn_8012032C(Req *r, s32 *out, u8 flag) {
         return;
     }
     if (flag) {
-        u16 v = r->f4;
-        if (v < 5) v = 5;
+        u16 v = r->f4 < 5 ? 5 : r->f4;
         if (r->f26 & 1) fn_80120190(0, v, r->f0, 2);
         else if (r->f26 & 0x40) fn_80120190(0, v, r->f0, 3);
         else fn_80120190(0, v, r->f0, 1);
