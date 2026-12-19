@@ -14974,12 +14974,6 @@ void fn_80021D60() {
     *(s32 *)(lbl_801AA6A0 + 0x20) = 0;
 }
 
-static inline void clr_80021D90(u32 *p) {
-    if (!(*p & 0x40)) {
-        *p = 0;
-    }
-}
-
 #pragma dont_inline on
 void fn_80021D74(void *unused, s32 unused2) {
     if (lbl_801AAFF8.f10 == 2) {
@@ -14993,7 +14987,6 @@ void fn_80021D74(void *unused, s32 unused2) {
 
 void fn_80021D90(void *arg0, s32 arg1) {
     u32 *g = (u32 *)&lbl_801AAFF8;
-    u32 *f = g + 0x688 / 4;
     u8 *s = lbl_801AA6A0;
     s16 *a = arg0;
     switch (lbl_801AAFF8.f10) {
@@ -15010,14 +15003,10 @@ void fn_80021D90(void *arg0, s32 arg1) {
     case 2:
         switch (arg1) {
         case 0:
-            if (!(*f & 0x40)) {
-                *f = 0;
-            }
+            clr_80021D90(&g[0x688 / 4]);
             return;
         case 1:
-            if (!(*f & 0x40)) {
-                *f = 0;
-            }
+            clr_80021D90(&g[0x688 / 4]);
             break;
         case 2:
             *(s32 *)(s + 0x904) += 1;
@@ -15025,9 +15014,9 @@ void fn_80021D90(void *arg0, s32 arg1) {
             *(s32 *)(s + 0x908) += *(s32 *)(a + 10);
             *(s32 *)(s + 0x20) = 1;
             *(u32 *)((char *)lbl_801AA12C + 0x20) |= 1 << a[5];
-            *f |= 1;
+            g[0x688 / 4] |= 1;
             if (a[5] == 5) {
-                *f |= 0x20;
+                g[0x688 / 4] |= 0x20;
             }
             break;
         }
@@ -15042,16 +15031,12 @@ void fn_80021D90(void *arg0, s32 arg1) {
         return;
     case 5:
         if (arg1 == 0) {
-            if (!(*f & 0x40)) {
-                *f = 0;
-            }
+            clr_80021D90(&g[0x688 / 4]);
         }
         return;
     case 6:
         if (arg1 == 0 || arg1 == 1) {
-            if (!(*f & 0x40)) {
-                *f = 0;
-            }
+            clr_80021D90(&g[0x688 / 4]);
         }
         return;
     }
