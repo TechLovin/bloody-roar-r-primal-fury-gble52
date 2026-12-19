@@ -7140,19 +7140,22 @@ f32 fn_80144C08(void *arg0) {
 }
 
 void fn_80144C2C(void *arg0, f32 farg0) {
-    if (arg0 != NULL && *(u8 *)((char *)arg0 + 0x50) == 1) {
-        *(f32 *)((char *)arg0 + 0x40) = farg0;
-    }
-}
-
-void fn_80144C4C(void *arg0, f32 farg0) {
     if (arg0 == NULL) {
         return;
     }
     if (*(u8 *)((char *)arg0 + 0x50) == 1) {
-        *(f32 *)((char *)arg0 + 0x44) = farg0;
+        goto store;
+    }
+    return;
+store:
+    *(f32 *)((char *)arg0 + 0x40) = farg0;
+}
+
+void fn_80144C4C(void *arg0, f32 farg0) {
+    if (arg0 == NULL || *(u8 *)((char *)arg0 + 0x50) != 1) {
         return;
     }
+    *(f32 *)((char *)arg0 + 0x44) = farg0;
 }
 
 f32 fn_80144C6C(void *arg0) {
@@ -22457,10 +22460,8 @@ s32 fn_80172B8C(u8 *arg0, s32 *out, u8 count, u8 *base, s32 stride, s32 idx) {
     u8 *tbl;
     s32 e, sum, i, step;
     s32 hi, lo, mul;
-    u8 **pp = (u8 **)(arg0 + idx * 16 + 0x61dc);
 
-    w = *(*pp)++ << 8;
-    w |= *(*pp)++;
+    RD16(arg0, idx, w);
     if (arg0[0x6260] != 0) {
         step = stride << ((w >> 12) & 1);
         p = base + ((w >> 6) & 0x1F) * stride + (w & 0x3F);
@@ -22478,7 +22479,7 @@ s32 fn_80172B8C(u8 *arg0, s32 *out, u8 count, u8 *base, s32 stride, s32 idx) {
     }
     lo = __cntlzw(m2);
     hi = 31 - __cntlzw(m1);
-    tbl = *(u8 **)(arg0 + idx * 0x14 + 0x6160);
+    tbl = TBL(arg0, idx);
     e = *(s32 *)(tbl + 4);
     while (e >= 0x100) {
         e = *(s32 *)(tbl + (fn_80171C50(arg0 + idx * 0x14 + 0x6150) << 11) + e * 4 + 8);
@@ -22497,8 +22498,7 @@ s32 fn_80172B8C(u8 *arg0, s32 *out, u8 count, u8 *base, s32 stride, s32 idx) {
     while (--count != 0) {
         u32 n1 = 0, n2 = 0;
         u16 w2;
-        w2 = *(*pp)++ << 8;
-        w2 |= *(*pp)++;
+        RD16(arg0, idx, w2);
         if (arg0[0x6260] != 0) {
             step = stride << ((w2 >> 12) & 1);
             p = base + ((w2 >> 6) & 0x1F) * stride + (w2 & 0x3F);
@@ -22514,7 +22514,7 @@ s32 fn_80172B8C(u8 *arg0, s32 *out, u8 count, u8 *base, s32 stride, s32 idx) {
             BLOCK(n1, n2, 0, 2, 4, 6)
         }
         lo = __cntlzw(n2);
-        tbl = *(u8 **)(arg0 + idx * 0x14 + 0x6160);
+        tbl = TBL(arg0, idx);
         e = *(s32 *)(tbl + 4);
         hi = 31 - __cntlzw(n1);
         while (e >= 0x100) {
