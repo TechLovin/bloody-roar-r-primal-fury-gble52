@@ -1,6 +1,16 @@
 /* Functions from 0x80006680 to 0x800EBFE8, found by decomp-toolkit. */
 #include "common.h"
 
+typedef struct S9E4C {
+    s32 count;
+    s32 type;
+    s32 unk8;
+    s32 unkC;
+    s32 unk10;
+    s32 unk14;
+    s32 items[1];
+} S9E4C;
+
 typedef struct Node98 { u32 pad0; struct Node98 *next; } Node98;
 typedef struct Out98 { u16 a, b, c, d; f32 f; u32 u0, u1; u32 count; Node98 **arr; } Out98;
 
