@@ -11444,6 +11444,101 @@ f32 fn_801522FC(f32 farg0, f32 farg1, f32 farg2, f32 farg3, f32 farg4, f32 farg5
     return (farg5 * f) + ((farg4 * (farg1 + (f - c))) + ((farg2 * (lbl_80201CC0 + (g - e))) + (farg3 * (-g + e))));
 }
 
+void fn_8015235C(f32 *out, u8 *arg1, f32 t) {
+    if (!(t < lbl_80201CD0)) {
+        if (t > lbl_80201CC0) {
+            return;
+        }
+        if (t < lbl_80201CC0) {
+            u8 type = arg1[0];
+            f32 x = t * (f32)(*(s16 *)(arg1 + 2) - 1);
+            s16 i = (s16)x;
+            f32 f = x - (f32)i;
+            f32 *p;
+            switch (type) {
+            case 0:
+                p = (f32 *)(*(u8 **)(arg1 + 8) + i * 0xC);
+                out[0] = f * (p[3] - p[0]) + p[0];
+                out[1] = f * (p[4] - p[1]) + p[1];
+                out[2] = f * (p[5] - p[2]) + p[2];
+                return;
+            case 1: {
+                f32 a = lbl_80201CC0 - f;
+                f32 f2 = f * f;
+                f32 a2 = a * a;
+                f32 c0, c1, c2, c3;
+                p = (f32 *)(*(u8 **)(arg1 + 8) + i * 0x24);
+                c1 = lbl_80201CBC * f * a2;
+                c0 = a2 * a;
+                c2 = lbl_80201CBC * f2 * a;
+                c3 = f2 * f;
+                out[0] = p[9] * c3 + (p[6] * c2 + (p[0] * c0 + p[3] * c1));
+                out[1] = p[10] * c3 + (p[7] * c2 + (p[1] * c0 + p[4] * c1));
+                out[2] = p[11] * c3 + (p[8] * c2 + (p[2] * c0 + p[5] * c1));
+                return;
+            }
+            case 2: {
+                f32 f2 = f * f;
+                f32 a = lbl_80201CC0 - f;
+                f32 f3 = f2 * f;
+                f32 c0, c1, c2, c3;
+                p = (f32 *)(*(u8 **)(arg1 + 8) + i * 0xC);
+                c0 = a * (a * (lbl_80201CC4 * a));
+                c1 = lbl_80201CC4 * (lbl_80201CC8 + (lbl_80201CBC * f3 - lbl_80201CCC * f2));
+                c3 = lbl_80201CC4 * f3;
+                c2 = lbl_80201CC4 * (lbl_80201CBC * (f + (-f3 + f2)) + lbl_80201CC0);
+                out[0] = p[9] * c3 + (p[6] * c2 + (p[0] * c0 + p[3] * c1));
+                out[1] = p[10] * c3 + (p[7] * c2 + (p[1] * c0 + p[4] * c1));
+                out[2] = p[11] * c3 + (p[8] * c2 + (p[2] * c0 + p[5] * c1));
+                return;
+            }
+            case 3: {
+                f32 s = *(f32 *)(arg1 + 4);
+                f32 f2 = f * f;
+                f32 f3 = f2 * f;
+                f32 c0, c1, c2, c3;
+                p = (f32 *)(*(u8 **)(arg1 + 8) + i * 0xC);
+                c1 = lbl_80201CC0 + ((lbl_80201CB8 - s) * f3 + (s - lbl_80201CBC) * f2);
+                c0 = s * ((lbl_80201CB8 * f2 + -f3) - f);
+                c2 = s * f + ((s - lbl_80201CB8) * f3 + -(lbl_80201CB8 * s - lbl_80201CBC) * f2);
+                c3 = s * (f3 - f2);
+                out[0] = p[9] * c3 + (p[6] * c2 + (p[0] * c0 + p[3] * c1));
+                out[1] = p[10] * c3 + (p[7] * c2 + (p[1] * c0 + p[4] * c1));
+                out[2] = p[11] * c3 + (p[8] * c2 + (p[2] * c0 + p[5] * c1));
+                return;
+            }
+            }
+        } else {
+            u8 type = arg1[0];
+            s16 n = *(s16 *)(arg1 + 2) - 1;
+            f32 *p;
+            switch (type) {
+            case 0:
+                p = (f32 *)(*(u8 **)(arg1 + 8) + n * 0xC);
+                out[0] = p[0]; out[1] = p[1]; out[2] = p[2];
+                return;
+            case 1:
+                p = (f32 *)(*(u8 **)(arg1 + 8) + n * 0x24);
+                out[0] = p[0]; out[1] = p[1]; out[2] = p[2];
+                return;
+            case 2: {
+                f32 c2;
+                p = (f32 *)(*(u8 **)(arg1 + 8) + (n * 0xC - 0xC));
+                c2 = lbl_80201CC4 * (lbl_80201CBC * (lbl_80201CC0 + (-lbl_80201CC0 + lbl_80201CC0)) + lbl_80201CC0);
+                out[0] = p[9] * lbl_80201CC4 + (p[6] * c2 + (p[0] * lbl_80201CD0 + p[3] * lbl_80201CC4));
+                out[1] = p[10] * lbl_80201CC4 + (p[7] * c2 + (p[1] * lbl_80201CD0 + p[4] * lbl_80201CC4));
+                out[2] = p[11] * lbl_80201CC4 + (p[8] * c2 + (p[2] * lbl_80201CD0 + p[5] * lbl_80201CC4));
+                return;
+            }
+            case 3:
+                p = (f32 *)(*(u8 **)(arg1 + 8) + (n * 0xC + 0xC));
+                out[0] = p[0]; out[1] = p[1]; out[2] = p[2];
+                break;
+            }
+        }
+    }
+}
+
 #pragma inline_depth(0)
 f32 fn_80152800(SplineData *s, f32 x) {
     extern f32 lbl_80201CB8;
@@ -12549,6 +12644,24 @@ void fn_80154F80(void *, s32, Cb801551AC);
 void fn_80155654(void *, s32, s32, Cb801551AC);
 typedef struct N655 { struct N655 *next; u32 flags; u8 *obj; } N655;
 typedef struct H655 { f32 (*fn)(f32 *); N655 *head; u32 count; u8 flag; } H655;
+typedef struct O655 { u8 p0[0x14]; u32 flags; } O655;
+extern M2C_UNK lbl_801FF260;
+extern M2C_UNK lbl_801FF268;
+static inline void chk655(O655 *o) {
+    s32 r;
+    if (o != 0) {
+        if (o == 0) {
+            fn_801615F4(&lbl_801FF260, 0x232, &lbl_801FF268);
+        }
+        r = 0;
+        if (!(o->flags & 0x800000) && (o->flags & 0x40)) {
+            r = 1;
+        }
+        if (r) {
+            fn_8014D598(o);
+        }
+    }
+}
 void fn_801551AC(void *arg0, s32 arg1, Cb801551AC arg2) {
     char sp14[12];
     u32 *n;
@@ -12714,18 +12827,20 @@ void fn_80155654(void *arg0, s32 arg1, s32 arg2, Cb801551AC arg3) {
     extern M2C_UNK lbl_801FF278;
     extern f32 fn_8015933C(void *, f32 *, u32);
     H655 *h = arg0;
-    f32 sp3C[3];
-    f32 sp2C[3];
+    f32 sp3C[4];
+    f32 sp2C[4];
     f32 sp1C;
-    f32 *dst;
-    N655 *n;
+    s32 bit;
+    u32 cnt;
+    N655 *q;
     u8 *o;
     u8 *p;
-    s32 bit;
     f32 sc;
+    N655 *n;
+    f32 *dst;
     if ((u32)(h->count + 0x10000) == 0xFFFFFFFF) {
-        N655 *q = h->head;
-        u32 cnt = 0;
+        q = h->head;
+        cnt = 0;
         for (; q != NULL; q = q->next) {
             cnt += fn_80153D4C(q->flags);
         }
@@ -12742,16 +12857,17 @@ void fn_80155654(void *arg0, s32 arg1, s32 arg2, Cb801551AC arg3) {
         fn_8016164C(&lbl_801FF258, 0x41B, &lbl_801FF278);
     }
     dst = lbl_801FFF90;
+    n = h->head;
     sc = lbl_80201D5C;
-    for (n = h->head; n != NULL; n = n->next) {
+    for (; n != NULL; n = n->next) {
         p = n->obj;
         if (p == NULL) {
             fn_801615F4(&lbl_801FF258, 0x424, &lbl_801FF268);
         }
         o = n->obj;
         if (o != NULL) {
-            s32 r;
             u32 fl;
+            s32 r;
             if (o == NULL) {
                 fn_801615F4(&lbl_801FF260, 0x232, &lbl_801FF268);
             }
