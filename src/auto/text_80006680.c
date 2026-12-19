@@ -13567,6 +13567,7 @@ void fn_80036D40(char *arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, char *arg5)
 }
 
 extern char lbl_801FE064[4];
+typedef struct { char pad[0x18]; int tbl[18]; } StrTbl_80036F84;
 void fn_80036F84(char *buf, int mode, int idx, int a, int b, char *name) {
     char *s = lbl_8017E538;
     switch (mode) {
