@@ -11,7 +11,7 @@ extern void fn_80102A70(void);
 extern void fn_80102B8C(s32);
 extern s32 lbl_801FFF80;
 extern s32 lbl_801FFF84;
-typedef struct { s32 h; s32 st; s32 f8; u8 p0[0x38]; s32 f44; u8 p1[0x10]; u8 f5c; u8 p2[3]; } FA58Ent;
+typedef struct { s32 h; s32 st; s32 f8; u8 p0[0x38]; s32 f44; u8 p1[0x14]; u8 f5c; u8 p2[3]; } FA58Ent;
 typedef struct { u8 pad[0x1458]; FA58Ent e[3]; s32 f1578; u8 f157C[0x3c]; s32 f15b8; u8 p3[0x14]; u8 f15d0; u8 p4[3]; s32 f15d4; void (*f15d8)(void *); u8 p5[0x10]; s32 f15ec; s32 f15f0; } FA58G;
 static inline s32 fa58_find(FA58G *g, s32 v) {
     if (g->e[0].st == v) return 0;
@@ -7893,6 +7893,54 @@ s32 fn_8014FA00(s32 arg0) {
     *(s32 *)(lbl_801FAEA0 + 0x1DC) = arg0;
     OSRestoreInterrupts(en);
     return old;
+}
+
+void fn_8014FA58(void *arg0) {
+    FA58G *g = (FA58G *)lbl_801F9AA0;
+    s32 r5 = 0;
+    s32 r28 = 0;
+    s32 i = fa58_find(g, 6);
+    if (i != -1) {
+        fn_80102B8C(g->e[i].h);
+        if (g->e[i].f5c != 0) {
+            fn_801022D4(&g->e[i].f8);
+            fn_80102BF8(g->e[i].f44);
+        }
+        r5 = 1;
+        r28 = 1;
+    } else if (g->f15d4 == 1 && g->f1578 == 1) {
+        i = fa58_find(g, 7);
+        if (i == -1) {
+            i = fa58_find(g, 2);
+            if (i == -1) {
+                fn_801615F4(&lbl_801FF228, 0xFC, lbl_801A6BE0);
+            }
+            fn_80102B8C(g->e[i].h);
+            r5 = 1;
+        }
+        g->e[i].st = 8;
+        if (g->f15d0 != 0) {
+            fn_801022D4(g->f157C);
+            fn_80102BF8(g->f15b8);
+            r5 = 1;
+        }
+        r28 = 1;
+    }
+    if (r5 != 0) {
+        fn_80102A70();
+    }
+    if (r28 != 0) {
+        lbl_801FFF84 += 1;
+    }
+    lbl_801FFF80 += 1;
+    if (lbl_801FFF80 >= g->f15ec) {
+        g->f15f0 = lbl_801FFF84;
+        lbl_801FFF84 = 0;
+        lbl_801FFF80 = 0;
+    }
+    if (g->f15d8 != 0) {
+        g->f15d8(arg0);
+    }
 }
 
 void fn_8014FCA8(s32 arg0) {
