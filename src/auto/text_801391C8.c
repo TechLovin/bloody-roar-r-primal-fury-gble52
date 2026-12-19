@@ -2,6 +2,24 @@
 #include "common.h"
 
 typedef void (*Cb801551AC)(s32, s32, void *);
+typedef struct RelocFile {
+    u32 size;
+    u32 n4;
+    u32 n8;
+    u32 nC;
+    u32 n10;
+    u32 pad14[3];
+    u32 unk_0x1C;
+    u32 p20;
+    u32 *p24;
+    u32 p28;
+    u32 p2C;
+    u32 p30;
+    u32 pad34[2];
+    u32 flags;
+    u8 *base;
+} RelocFile;
+
 typedef struct V154BD4 { f32 x, y, z; } V154BD4;
 typedef struct O154BD4 { char pad[0x50]; f32 x; char pad2[0xC]; f32 y; char pad3[0xC]; f32 z; char pad4[4]; V154BD4 *p; } O154BD4;
 
