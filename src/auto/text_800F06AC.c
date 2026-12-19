@@ -440,6 +440,7 @@ extern SIStateX Packet_801D0900;
 extern u8 lbl_801D0980[];
 extern u32 lbl_801FF9F8;
 extern u32 Type_801A07F4[];
+#define PKT ((u8 *)&Packet_801D0900)
 extern char lbl_801D0ED8[];
 static inline void ChkSum_8010F234(u16 *ptr, s32 length, u16 *sum, u16 *inv) {
     s32 i;
