@@ -30988,6 +30988,53 @@ s32 fn_8004ACA0(s32 arg0) {
     return 0;
 }
 
+s32 fn_8004ACEC(u8 *arg0, u32 arg1) {
+    extern s32 fn_8004AE6C(s16 *, u16);
+    extern u8 lbl_801AA0EC[];
+    u8 *t;
+    if (arg1 != 0) {
+        return 0;
+    }
+    switch (*(s32 *)(arg0 + 0x1C)) {
+    case 0:
+        *(s32 *)(arg0 + 0x20) = 0;
+        fn_8000A300(arg0, (s32)fn_8004AE6C, 6);
+        arg0[5] = 1;
+        *(void **)(arg0 + 0x10) = arg0;
+        *(s16 *)(arg0 + 0x24) = *(s32 *)(lbl_801AA0EC + 0);
+        *(s16 *)(arg0 + 0x26) = *(s32 *)(lbl_801AA0EC + 4);
+        *(s16 *)(arg0 + 0x28) = *(s32 *)(lbl_801AA0EC + 8);
+        *(s16 *)(arg0 + 0x2C) = *(s32 *)(lbl_801AA0EC + 0x34);
+        *(s16 *)(arg0 + 0x2E) = *(s32 *)(lbl_801AA0EC + 0x38);
+        *(s16 *)(arg0 + 0x2A) = 0;
+        *(s32 *)(arg0 + 0x1C) = *(s32 *)(arg0 + 0x1C) + 1;
+        break;
+    case 1:
+        if (lbl_801A8C34[10] & 0x1000) {
+            fn_8008F5E8(0x300, 6, 0x7F00, 0);
+            *(s32 *)(arg0 + 0x1C) = 0xF0;
+            *(s32 *)(arg0 + 0x20) = 0;
+        }
+        fn_8000A33C((void *)arg0);
+        break;
+    case 0xF0:
+        *(s32 *)(arg0 + 0x1C) = *(s32 *)(arg0 + 0x1C) + 1;
+    case 0xF1: {
+        struct { u8 pad[0x54]; s32 a; s32 pad2; s32 b; } *g = (void *)lbl_801A8D78;
+        *(s32 *)(arg0 + 0x1C) = -1;
+        g->b = *(s32 *)(arg0 + 0x20);
+        g->a = g->a + 1;
+        t = *(u8 **)(arg0 + 0xC);
+        if (t != 0) {
+            t[2] = 0;
+        }
+        fn_800085D0(arg0);
+        break;
+    }
+    }
+    return 0;
+}
+
 extern s32 fn_8000A720(s16 *, s16, s16, s32);
 extern void fn_8000AB10(s32, s32);
 extern void fn_80150574(s32);
