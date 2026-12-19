@@ -3647,12 +3647,14 @@ extern u8 lbl_801FFE84;
 extern u8 lbl_801FFE9B;
 extern u8 lbl_801FFE9C;
 void fn_8013D240(s32 arg0) {
-    extern struct { s32 mask; void (*fn)(void); } lbl_801A5AB0[];
-    int i = 0;
-    for (; lbl_801A5AB0[i].mask != 0; i++) {
-        if (arg0 & lbl_801A5AB0[i].mask) {
-            lbl_801A5AB0[i].fn();
+    struct E { s32 mask; void (*fn)(void); };
+    extern struct E lbl_801A5AB0[];
+    struct E *e = lbl_801A5AB0;
+    while (e->mask != 0) {
+        if (arg0 & e->mask) {
+            e->fn();
         }
+        e++;
     }
 }
 
@@ -12751,9 +12753,9 @@ f32 fn_801522FC(f32 farg0, f32 farg1, f32 farg2, f32 farg3, f32 farg4, f32 farg5
     extern f32 lbl_80201CC0;
     f32 a = farg0 * farg0;
     f32 b = farg1 * farg1;
+    f32 e = lbl_80201CBC * b * a;
     f32 c = b * farg0;
     f32 d = a * (b * farg1);
-    f32 e = lbl_80201CBC * b * a;
     f32 f = d - c;
     f32 g = lbl_80201CB8 * d * farg0;
     return (farg5 * f) + ((farg4 * (farg1 + (f - c))) + ((farg2 * (lbl_80201CC0 + (g - e))) + (farg3 * (-g + e))));
@@ -16261,12 +16263,12 @@ void fn_8015AEB4(void *arg0, int arg1) {
     }
 }
 
-void fn_8015AF0C(void *arg0) {
-    extern s32 fn_8015ACF0(s32);
-    if ((u32)fn_8015ACF0(M2C_FIELD(arg0, s16 *, 0x10)) != 0) {
-        M2C_FIELD(arg0, u32 *, 0x20) = M2C_FIELD(arg0, u32 *, 0x20) + 1;
-        if (M2C_FIELD(arg0, u32 *, 0x20) > M2C_FIELD(arg0, u32 *, 0x24)) {
-            M2C_FIELD(arg0, u32 *, 0x24) = M2C_FIELD(arg0, u32 *, 0x20);
+void fn_8015AF0C(S5AF0C *arg0) {
+    extern u32 fn_8015ACF0(s32);
+    if (fn_8015ACF0(arg0->id)) {
+        arg0->cur += 1;
+        if (arg0->max < arg0->cur) {
+            arg0->max = arg0->cur;
         }
     }
 }
@@ -18858,7 +18860,7 @@ void fn_80162E78(u8 *arg0, u8 *arg1) {
     u8 pad[16];
     a = arg1[5];
     b = arg1[3];
-    fn_80162C3C();
+    fn_80162C3C(arg0, arg1);
     arg0[3] = b;
     arg0[5] = a;
     fn_80162874(arg0, arg1);
