@@ -770,7 +770,7 @@ extern int fn_800F4B50(void);
 extern int fn_800F4C7C(void);
 extern s32 fn_800F593C(void);
 extern void *fn_800F176C(s32);
-extern void fn_800F2078(void);
+extern s32 fn_800F2078();
 extern int TRKGetNextEvent(unsigned char *);
 extern s32 TRKTargetInterrupt(unsigned char *);
 extern void TRKDestructEvent(unsigned char *);
@@ -2108,26 +2108,30 @@ void fn_800F3118(s32 arg0) {
 }
 
 void fn_800F331C(s32 arg0) {
-    s32 r5;
-    switch (fn_800F4C9C()) {
-    case 0:
-        r5 = 0;
+    M2C_UNK fn_800F21E4(s32, M2C_UNK, M2C_UNK);
+    s32 fn_800F4C9C();
+    M2C_UNK var_r5;
+    s32 temp_r3;
+
+    temp_r3 = fn_800F4C9C();
+    switch (temp_r3) {                              /* irregular */
+    case 0x0:
+        var_r5 = 0;
         break;
     case 0x704:
-        r5 = 0x21;
+        var_r5 = 0x21;
         break;
     case 0x705:
-        r5 = 0x22;
+        var_r5 = 0x22;
         break;
     case 0x706:
-        r5 = 0x20;
+        var_r5 = 0x20;
         break;
     default:
-        r5 = 1;
+        var_r5 = 1;
         break;
     }
-    fn_800F21E4(arg0, 0x80, r5);
-    return;
+    fn_800F21E4(arg0, 0x80, var_r5);
 }
 
 s32 fn_800F33A0(u32 arg0, s32 arg1, u32 *arg2, u8 *arg3, s32 arg4, s32 arg5) {
