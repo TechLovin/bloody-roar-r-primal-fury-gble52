@@ -6839,7 +6839,7 @@ void fn_8003B7E4(void *arg0) {
     M2C_FIELD(arg0, s32 *, 0x5C) = 0;
 }
 
-void fn_8003B800(void *arg0) {
+void fn_8003B800(void *arg0, int arg1) {
     char *p = arg0;
     *(s32 *)(p + 0x14) = 0;
     *(s32 *)(p + 0x18) = 0;
@@ -6863,6 +6863,42 @@ void fn_8003B800(void *arg0) {
     *(s32 *)(p + 0x58) = 0;
     *(s32 *)(p + 0x5C) = 0;
     fn_80040EF0(arg0);
+}
+
+void fn_8003C22C(void *arg0, int arg1) {
+    char *p = arg0;
+    s32 *g = (s32 *)&lbl_801AAFF8;
+    if (*(s16 *)(p + 6) != 2) {
+        ((void (*)(void *, int))fn_80021D74)(arg0, 0);
+        *(u16 *)p |= 2;
+        *(u16 *)p &= ~0x40;
+        if (arg1 == 0) {
+            fn_8008F5E8(0x300, 6, 0x7F00, 0);
+        }
+        if (g[3] == 0) {
+            fn_80024BF0(arg0, 0);
+        }
+        if (g[0x12] != 0) {
+            *(u16 *)p |= 8;
+        }
+        *(s16 *)(p + 6) = 1;
+        if (!(g[0] & 2)) {
+            *(s16 *)(p + 6) = 2;
+        }
+        fn_8003B800(arg0, arg1);
+        fn_800244E0(*(s16 *)(p + 4), 0);
+    }
+}
+
+void fn_8003C5F8(void *arg0, int arg1) {
+    s32 *g = (s32 *)&lbl_801AAFF8;
+    if (*(u16 *)arg0 & 1) {
+        if ((g[0] & 1) || ((*(s16 *)((char *)arg0 + 6) != 3) && (((s32 (*)(int))fn_800249F4)(0) == 1)) || (fn_800248B4() != 0) || (fn_800248F0() != 0)) {
+            fn_8003BD6C(arg0, 1, arg1);
+            return;
+        }
+        fn_8003BD6C(arg0, 0, arg1);
+    }
 }
 
 void fn_8003CC08(s32 *p, s16 *q, s32 arg2) {
@@ -11822,6 +11858,25 @@ void fn_800B16DC(s32 *p, s32 arg1, s16 arg2, s16 arg3) {
     p[33] = 0; p[34] = 0; p[35] = 0; p[36] = 0;
     p[37] = 0; p[38] = 0; p[39] = 0; p[40] = 0;
     p[41] = arg1;
+}
+
+s32 fn_800B178C(s32 *arg0, s32 arg1, s32 arg2) {
+    u32 flags = lbl_801A8C34[8];
+    if (flags & 8) {
+        *arg0 -= arg1;
+        if (arg2 != 0 && *arg0 < 0) {
+            *arg0 = arg2 - 1;
+        }
+        return 1;
+    }
+    if (flags & 4) {
+        *arg0 += arg1;
+        if (arg2 != 0 && *arg0 >= arg2) {
+            *arg0 = 0;
+        }
+        return 1;
+    }
+    return 0;
 }
 
 s32 fn_800B1810(s32 *arg0, s32 arg1, s32 arg2) {
