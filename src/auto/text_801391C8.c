@@ -1,5 +1,21 @@
 /* Functions from 0x801391C8 to 0x8017882C, found by decomp-toolkit. */
 #include "common.h"
+typedef struct FnEnt {
+    s32 type;
+    s32 a;
+    s32 b;
+    s32 c;
+    s32 pad[2];
+} FnEnt;
+
+typedef struct FnNode {
+    u8 pad0[4];
+    struct FnNode* next;
+    FnEnt* ents;
+    u8 pad1[2];
+    u16 size;
+    u8* data;
+} FnNode;
 typedef struct Obj801657 {
     u8 pad0[4];
     u32 u4;
