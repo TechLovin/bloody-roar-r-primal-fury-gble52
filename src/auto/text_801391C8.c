@@ -17563,26 +17563,3 @@ void fn_80177E5C(s32 arg0, s32 arg1, s32 arg2, s32 arg3) {
     M2C_UNK fn_80177E80(s32, s32, s32, s32, s32);
     fn_80177E80(arg0, arg1, arg2, arg3, arg2);
 }
-typedef struct V80149F90 { f32 x, y, z; } V80149F90;
-typedef struct B80149F90 { u8 pad0[0x14]; u32 flags; u8 pad18[0x2C]; u8 m44[0x30]; V80149F90 *m74; } B80149F90;
-typedef struct O80149F90 { u8 pad0[0xC]; B80149F90 *parent; u8 pad10[4]; u32 flags; u8 pad18[4]; u8 m1C[0x10]; V80149F90 m2C; u8 m38[0xC]; u8 m44[0x30]; V80149F90 *m74; u8 pad78[4]; struct { u8 pad[0x18]; B80149F90 *f18; } *m7C; } O80149F90;
-static inline void chk80149F90(B80149F90 *o) {
-    s32 r;
-    if (o != NULL) {
-        if (o == NULL) {
-            fn_801615F4(&lbl_801FF148, 0x232, &lbl_801FF150);
-        }
-        r = 0;
-        if (!(o->flags & 0x800000) && (o->flags & 0x40)) {
-            r = 1;
-        }
-        if (r) {
-            fn_8014D598(o);
-        }
-    }
-}
-static inline int has74(B80149F90 *p) {
-    int r = 0;
-    if (p != NULL && p->m74 != NULL) r = 1;
-    return r;
-}
