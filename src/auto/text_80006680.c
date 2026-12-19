@@ -42765,6 +42765,7 @@ u32 *fn_80079284(void *a0, u8 *a1, u32 *p) {
     s32 *a;
     s32 *b;
     f32 pad[3];
+    f32 (*tbl)[2] = lbl_801AC888;
     switch ((u8)(*p >> 16)) {
     case 0:
         p = fn_8006CDC0(a0, a1, &a, &b, p);
@@ -42834,26 +42835,23 @@ u32 *fn_80079284(void *a0, u8 *a1, u32 *p) {
         p = fn_8006CC18(a0, a1, &a, p);
         fn_800A60C0(((f32 *)a)[0]);
         break;
-    case 15: {
-        f32 fa;
+    case 15:
         p = fn_8006CDC0(a0, a1, &a, &b, p);
-        fa = ((f32 *)a)[0];
-        fn_800A60EC(b[0], fa);
+        fn_800A60EC(b[0], ((f32 *)a)[0]);
         break;
-    }
     case 16: {
         u32 *q;
         q = fn_8006CDC0(a0, a1, &a, &b, p);
-        lbl_801AC888[*q][0] = ((f32 *)a)[0];
-        lbl_801AC888[*q][1] = ((f32 *)b)[0];
-        fn_800A6150(lbl_801AC888);
+        tbl[*q][0] = ((f32 *)a)[0];
+        tbl[*q][1] = ((f32 *)b)[0];
+        fn_800A6150(tbl);
         p = q + 1;
         break;
     }
     case 17:
         p = fn_8006CC18(a0, a1, &a, p);
-        memcpy(lbl_801AC888, a, 0x20);
-        fn_800A6150(lbl_801AC888);
+        memcpy(tbl, a, 0x20);
+        fn_800A6150(tbl);
         break;
     case 18:
         fn_800A6218();
@@ -43796,9 +43794,10 @@ void fn_80087130(B87130_A *arg0, s32 arg1, s32 arg2) {
                             cond = (r27 <= e->fB) ? 1 : 0;
                         }
                         if (cond != 0) {
-                            s32 v;
                             u32 fl;
-                            e->fB = v = 0;
+                            s32 v;
+                            v = 0;
+                            e->fB = v;
                             fl = p->f130;
                             if (fl & 0x400000) {
                                 v = 0x200;
@@ -43896,7 +43895,7 @@ void fn_80087130(B87130_A *arg0, s32 arg1, s32 arg2) {
                     var |= 0x30;
                 }
             }
-            if ((e->f4 & 0x80000400) == 0x80000400) {
+            if ((0x80000400 & e->f4) == 0x80000400) {
                 f32 f = p->f1A8;
                 if (f > lbl_80200D38) {
                     if (f < lbl_80200D50 && (p->f124 & 0x4000)) {
@@ -61474,6 +61473,7 @@ int fn_800BF774(s32 arg0) {
     St *st;
     s32 spC;
     s32 r;
+    u8 *g;
 
     if (lbl_801FF804 != 0) {
         return 0;
@@ -61485,8 +61485,9 @@ int fn_800BF774(s32 arg0) {
         fn_80007420(0);
         fn_8000709C();
     }
+    g = lbl_801A8D78;
     while (st != NULL) {
-        *(s32 *)(lbl_801A8D78 + 0x3C) = 0;
+        *(s32 *)(g + 0x3C) = 0;
         fn_80007108();
         fn_8000D294(0);
         fn_80009DF8();
@@ -61670,7 +61671,7 @@ int fn_800BF774(s32 arg0) {
                 fn_800077F8(lbl_801A8760, st);
                 st = NULL;
             }
-            *(u32 *)(lbl_801A8D78 + 0x1370) &= ~4;
+            *(u32 *)(g + 0x1370) &= ~4;
             break;
         }
         fn_800072EC();
@@ -74794,4 +74795,3 @@ extern s32 fn_80034B90(void *, f32 *);
 #define Q16(p, o) (*(s16 *)((u8 *)(p) + (o)))
 #define Q32(p, o) (*(s32 *)((u8 *)(p) + (o)))
 #define Q8(p, o) (*(u8 *)((u8 *)(p) + (o)))
-typedef struct Ctx2FE4 { s32 state; s32 unk4; s16 sel; } Ctx2FE4;
