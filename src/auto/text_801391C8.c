@@ -11207,7 +11207,7 @@ void fn_801512F8(void) {
                 slot->b18[5] = src[7];
                 slot->b18[6] = src[8];
                 slot->b18[7] = src[9];
-                if (g[0x1C] == 0) {
+                if ((s32)g[0x1C] == 0) {
                     fn_80150C68(&slot->b18[0], &slot->b18[1], g[0x1D], g[0x1F], g[0x1E]);
                     fn_80150C68(&slot->b18[2], &slot->b18[3], g[0x1D], g[0x1F], g[0x1E]);
                 }
@@ -11215,7 +11215,7 @@ void fn_801512F8(void) {
                 fn_80150C20(&slot->b18[5], g[0x20], g[0x22], g[0x21]);
                 fn_80150C20(&slot->b18[6], g[0x23], g[0x25], g[0x24]);
                 fn_80150C20(&slot->b18[7], g[0x23], g[0x25], g[0x24]);
-                if (g[0x14] == 0) {
+                if ((s32)g[0x14] == 0) {
                     fn_80150FAC((s32 *)slot, slot->b18[0], slot->b18[1], 0x10000, 0x20000, 0x40000, 0x80000);
                     fn_80150FAC((s32 *)slot, slot->b18[2], slot->b18[3], 0x100000, 0x200000, 0x400000, 0x800000);
                 }
@@ -12933,9 +12933,9 @@ void fn_80155654(void *arg0, s32 arg1, s32 arg2, Cb801551AC arg3) {
     extern M2C_UNK lbl_801FF278;
     extern f32 fn_8015933C(void *, f32 *, u32);
     H655 *h = arg0;
+    f32 sp1C;
     V655 sp3C;
     V655 sp2C;
-    f32 sp1C;
     s32 bit;
     u32 cnt;
     N655 *q;
@@ -21338,6 +21338,8 @@ void fn_8017795C(u8 **arg0, u8 *arg1, u8 *arg2) {
     s32 i;
     u8 *p;
     s32 *s;
+    u32 *q;
+    u32 v;
 
     ctx[0x6CD0] = arg1[1];
     SETUP(0x8, 0x618C);
