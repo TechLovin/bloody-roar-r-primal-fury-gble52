@@ -13014,6 +13014,9 @@ extern s32 fn_80023F88(s32, u8 *);
 extern s32 fn_8002F164(F164Ctx *, s32);
 extern void fn_8002E280(void *, s32);
 extern s32 fn_8002F370(void *, s32);
+extern u8 lbl_801788C8[];
+extern f32 lbl_802004F4;
+extern f32 lbl_802004F8;
 s32 fn_8002E5A8(u8 *arg0, s32 arg1) {
     s32 t = *(s32 *)(arg0 + 0xD8);
     s32 w = t + 0x10;
@@ -38947,8 +38950,8 @@ s32 fn_800E2D6C(u8 *obj, u32 arg1);
 void fn_800E3D40(char *arg0);
 extern char fn_800E2E90[];
 void *fn_800E2AB0(int arg0, int arg1, int arg2) {
-    PoolNode *n;
     PoolHead *h;
+    PoolNode *n;
     int id, size, i;
     void *e;
 
@@ -38975,13 +38978,14 @@ void *fn_800E2AB0(int arg0, int arg1, int arg2) {
     i = arg2;
     if (arg2 > 0) {
         for (; i > 0; i--) {
-            h->a10->prev = n;
-            n->next = n;
-            n->prev = e;
-            n->link = h->a10;
-            h->a10 = n;
-            n->owner = h;
-            n->tag = -1;
+            PoolNode *c = n;
+            h->a10->prev = c;
+            c->next = c;
+            c->prev = e;
+            c->link = h->a10;
+            h->a10 = c;
+            c->owner = h;
+            c->tag = -1;
             n++;
         }
     }
