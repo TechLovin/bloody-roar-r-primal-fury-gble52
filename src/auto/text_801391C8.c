@@ -24,6 +24,9 @@ static inline f32 rsqrt_inl(f32 d) {
 
 typedef struct { u8 pad[6]; u16 w; } G142F14;
 
+typedef struct { u8 pad[4]; u8 val; } F8E27C_B;
+typedef struct { u8 pad[5]; u8 kind; u8 pad2[2]; F8E27C_B *next; u8 pad3[0x1c]; } F8E27C_A;
+
 typedef struct Node154 {
     struct Node154 *next;
     u32 flags;
@@ -8225,16 +8228,17 @@ void fn_80108EA4(void);
 void fn_801520F8(u16, s32);
 void fn_80151974(u8 arg0, s32 arg1, u16 arg2, s32 arg3) {
     u8 *g = lbl_801FB098;
-    S44_80151974 tmp;
+    S44_80151974 tmp = lbl_801A6C68;
     s32 i;
     *(S34_80151974 *)g = lbl_801A6CAC;
     g[0] = arg0;
     *(s32 *)(g + 8) = arg1;
     fn_801520F8(arg2, arg3);
-    tmp = lbl_801A6C68;
     for (i = 0; i < 4; i++) {
-        ((S44_80151974 *)(g + 0x34))[i] = tmp;
-        ((S44_80151974 *)(g + 0x144))[i] = tmp;
+        S44_80151974 *a = &((S44_80151974 *)(g + 0x34))[i];
+        S44_80151974 *b = &((S44_80151974 *)(g + 0x144))[i];
+        *a = tmp;
+        *b = tmp;
     }
     fn_80108EA4();
 }
