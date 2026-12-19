@@ -7187,7 +7187,7 @@ void fn_8014DD24(void) {
     void fn_8015A960(void *, void *, void *, void *, int, int);
     void fn_80149F90(void);
     void fn_8014E624(u8 *, f32 *, f32 *);
-    void fn_8014B558(void);
+    s32 fn_8014B558(Dst8014B558 *, Src8014B558 *, s32);
     void fn_8014D9A0(void);
     void fn_8014A884(void);
     fn_8015A960(lbl_801A6608, lbl_801A71B0, lbl_801A6608 + 0x39C, lbl_801A6608 + 0x3B4, 0x54, 0x88);
