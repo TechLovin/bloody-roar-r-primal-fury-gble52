@@ -1,6 +1,7 @@
 /* Functions from 0x801391C8 to 0x8017882C, found by decomp-toolkit. */
 #include "common.h"
 typedef struct P8 { u8 *a; u8 *b; s32 c, d, e, f, g; u16 h; u16 pad; s32 i, j, k; s32 t0, t1; } P8;
+#define SP ((void *)&T.s)
 typedef struct S8 { s32 x0, x1; P8 p[3]; } S8;
 #define DEC(c, tabo, rdo, outv, sh) { \
     u8 *t_ = *(u8 **)((c) + tabo); \
@@ -23444,7 +23445,7 @@ void fn_80176BD4(Fn176Ctx** arg0, Fn176Plane* d0) {
 
 void fn_80177004(void *arg0, s32 arg1, s32 arg2, s32 arg3) {
     u8 *c = *(u8 **)arg0;
-    struct { u8 pre[0x50]; S8 s; u8 post[8]; } T;
+    struct { u8 pre[0x50]; S8 s; } T;
     void *sp = &T.s;
     s32 i, j, sel = -1, ox, oy;
     s32 v0, v1;
