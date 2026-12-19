@@ -3709,6 +3709,7 @@ void fn_80146EF8(S146 *arg0, S146 *arg1) {
     extern M2C_UNK lbl_801FF120;
     char *base = lbl_801A62C8;
     u16 *p;
+    s32 pad[2];
     while (arg0 != NULL && arg1 != NULL) {
         if (arg0 != NULL && arg1 != NULL) {
             switch (arg0->flags & 0x3000) {
