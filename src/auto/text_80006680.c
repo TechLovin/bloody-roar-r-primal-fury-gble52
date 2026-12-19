@@ -32322,37 +32322,37 @@ E0 *fn_800DFEB0(s32 *arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4) {
 
 extern f32 lbl_80201480;
 void fn_800E0348(u8 *a, u8 *b) {
-    f32 p[3];
-    f32 t[3];
-    f32 q[3];
-    f32 u[3];
+    V3 u;
+    V3 q;
+    V3 t;
+    V3 p;
     f32 step = lbl_80201478 / (f32)*(s16 *)(a + 0x2E);
     f32 s = step;
     s32 idx = *(s16 *)(b + 0x3E);
     s32 i;
-    fn_80103888(*(void **)(b + 0x10), (f32 *)(b + 0x14), p);
+    fn_80103888(*(void **)(b + 0x10), (f32 *)(b + 0x14), &p.x);
     for (i = 0; i < *(s16 *)(a + 0x2E); i++) {
         f32 om = lbl_80201478 - s;
         f32 w1 = om * s + lbl_80201480;
         f32 w2 = s * s * lbl_80201480;
         f32 w0 = om * om * lbl_80201480;
         f32 *dst;
-        t[0] = *(f32 *)(b + 0x2C) * w0;
-        t[1] = *(f32 *)(b + 0x30) * w0;
-        t[2] = *(f32 *)(b + 0x34) * w0;
-        q[0] = *(f32 *)(b + 0x20) * w1;
-        q[1] = *(f32 *)(b + 0x24) * w1;
-        q[2] = *(f32 *)(b + 0x28) * w1;
-        u[0] = p[0] * w2;
-        u[1] = p[1] * w2;
-        u[2] = p[2] * w2;
-        t[0] += q[0];
-        t[1] += q[1];
-        t[2] += q[2];
+        t.x = *(f32 *)(b + 0x2C) * w0;
+        t.y = *(f32 *)(b + 0x30) * w0;
+        t.z = *(f32 *)(b + 0x34) * w0;
+        q.x = *(f32 *)(b + 0x20) * w1;
+        q.y = *(f32 *)(b + 0x24) * w1;
+        q.z = *(f32 *)(b + 0x28) * w1;
+        u.x = p.x * w2;
+        u.y = p.y * w2;
+        u.z = p.z * w2;
+        t.x += q.x;
+        t.y += q.y;
+        t.z += q.z;
         dst = (f32 *)(*(u8 **)(b + 0x38) + idx * 12);
-        dst[0] = t[0] + u[0];
-        dst[1] = t[1] + u[1];
-        dst[2] = t[2] + u[2];
+        dst[0] = t.x + u.x;
+        dst[1] = t.y + u.y;
+        dst[2] = t.z + u.z;
         if (*(s16 *)(b + 0x3C) < *(s16 *)(a + 0x2C)) {
             *(s16 *)(b + 0x3C) = *(s16 *)(b + 0x3C) + 1;
         }
@@ -32361,17 +32361,17 @@ void fn_800E0348(u8 *a, u8 *b) {
     }
     {
         f32 *d = (f32 *)(*(u8 **)(b + 0x38) + idx * 12);
-        d[0] = p[0];
-        d[1] = p[1];
-        d[2] = p[2];
+        d[0] = p.x;
+        d[1] = p.y;
+        d[2] = p.z;
     }
     *(s16 *)(b + 0x3E) = idx;
     *(f32 *)(b + 0x2C) = *(f32 *)(b + 0x20);
     *(f32 *)(b + 0x30) = *(f32 *)(b + 0x24);
     *(f32 *)(b + 0x34) = *(f32 *)(b + 0x28);
-    *(f32 *)(b + 0x20) = p[0];
-    *(f32 *)(b + 0x24) = p[1];
-    *(f32 *)(b + 0x28) = p[2];
+    *(f32 *)(b + 0x20) = p.x;
+    *(f32 *)(b + 0x24) = p.y;
+    *(f32 *)(b + 0x28) = p.z;
 }
 
 void fn_800E0570(s32 arg0) {
@@ -34343,10 +34343,3 @@ void *__va_arg(__va_list_struct *ap, unsigned char type) {
 }
 typedef struct Ent { s32 a; s32 b; s32 c; s32 d; u8 e; u8 pad; u16 f; s32 g; } Ent;
 extern void fn_800B1104(void);
-typedef struct F2B2E4Obj {
-    char pad0[0x18];
-    s32 cls;
-    char pad1C[0xEC];
-    s32 f108;
-    s32 f10C;
-} F2B2E4Obj;
