@@ -40874,24 +40874,3 @@ void *__va_arg(__va_list_struct *ap, unsigned char type) {
 }
 typedef struct Ent { s32 a; s32 b; s32 c; s32 d; u8 e; u8 pad; u16 f; s32 g; } Ent;
 extern void fn_800B1104(void);
-typedef struct PoolNode {
-    struct PoolNode *next;
-    struct PoolNode *prev;
-    struct PoolNode *link;
-    struct PoolHead *owner;
-    char pad[0x28];
-    int tag;
-} PoolNode;
-
-typedef struct PoolHead {
-    int a0;
-    int pad4;
-    int a8;
-    void *aC;
-    PoolNode *a10;
-    int a14;
-    int a18;
-    PoolNode *a1C;
-    int a20;
-    char pad[0x1C];
-} PoolHead;
