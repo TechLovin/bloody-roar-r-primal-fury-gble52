@@ -4,6 +4,8 @@ typedef struct HNode { struct HNode *next; u8 pad4[5]; u8 idx; u8 padA[2]; u32 k
 extern HNode *lbl_801FFCB8;
 extern HNode *lbl_801FFCBC;
 extern char lbl_801D3DD8[];
+extern char lbl_801D51D8[];
+typedef struct HEnt { struct HEnt *next; struct HEnt *prev; u8 state; } HEnt;
 
 static inline s32 findHandle(u32 h) {
     u32 k = h & 0x7FFFFFFF;
