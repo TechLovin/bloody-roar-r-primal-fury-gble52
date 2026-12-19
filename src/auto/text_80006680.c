@@ -18555,6 +18555,8 @@ void *fn_8002BAB4(s32 arg0, s32 arg1) {
     return NULL;
 }
 
+#define SETV(o, v) do { s32 _v; FLD(o, 4, u32) &= ~0x8000; _v = (v); FLD(o, 0x14, s32) = _v; FLD(o, 0x10, s32) = _v; FLD(o, 0x18, s32) = 0; } while (0)
+#define CHK5(o) if (*(s32 *)(*(u8 **)((u8 *)&lbl_801AAFF8 + 0x664) + 8) != 5) FLD(o, 4, u32) &= ~0x10000
 extern void fn_8002BEEC(void *);
 extern void fn_8002C48C(void *);
 extern void fn_8002CE14(void *);
