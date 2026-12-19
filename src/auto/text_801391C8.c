@@ -11935,6 +11935,7 @@ void fn_80153CE0(u8 *a, u8 *b, u8 *c) {
     c[3] = (u32)(a[3] * b[3]) / 255;
 }
 
+#pragma dont_inline on
 s32 fn_80153D4C(u32 arg0) {
     s32 count = 0;
     s32 i;
@@ -11945,6 +11946,7 @@ s32 fn_80153D4C(u32 arg0) {
     }
     return count;
 }
+#pragma dont_inline reset
 
 s32 fn_80153E0C(u32 arg0) {
     extern M2C_UNK fn_801615F4(M2C_UNK *, M2C_UNK, M2C_UNK *);
@@ -20569,9 +20571,9 @@ void fn_801749A8(s32* out, s32* avg, s32* range, u8* a, s32 stride) {
     s32 mx;
     s32 v;
     u8* b = a + stride;
-    sum = mn = mx = v = (a[0] + (a[1] + b[0] + b[1] + 2)) >> 2;
+    sum = mn = mx = v = (a[1] + b[0] + b[1] + 2 + a[0]) >> 2;
     out[0] = v;
-#define STEP(i, k) v = (a[k] + (a[k + 1] + b[k] + b[k + 1] + 2)) >> 2; out[i] = v; sum += v; if (v < mn) { mn = v; } else if (v > mx) { mx = v; }
+#define STEP(i, k) v = (a[k + 1] + b[k] + b[k + 1] + 2 + a[k]) >> 2; out[i] = v; sum += v; if (v < mn) { mn = v; } else if (v > mx) { mx = v; }
     STEP(1, 1) STEP(2, 2) STEP(3, 3)
     b += stride; a += stride;
     STEP(4, 0) STEP(5, 1) STEP(6, 2) STEP(7, 3)
