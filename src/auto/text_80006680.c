@@ -1391,6 +1391,20 @@ typedef struct Unk911F8 { struct Unk911F8 *prev; struct Unk911F8 *next; s32 a; u
 typedef struct Pool { void **head; void **first; s32 count; s32 size; } Pool;
 typedef struct Ent80026 { u8 pad0[0x21C]; s32 f21C; u8 pad220[0x10]; s32 f230; } Ent80026;
 typedef struct St80026 { s32 f0; s32 f4; s32 f8; s32 fC; s32 f10; s32 f14; s32 f18; s32 f1C; s32 w[16][16]; u8 b[16][16]; s32 f520; u8 *f524; } St80026;
+extern u32 *fn_8006CC18(void *, void *, s32 **, u32 *);
+static inline s32 chk80029284(St80026 *s, u32 *in) {
+    s32 r;
+    if (!(in[10] & 0x200) || s->f520 != 0) {
+        if (s->f520 != 0) {
+            s->f520 = s->f520 - 1;
+        }
+        r = 1;
+    } else {
+        s->f520 = 10;
+        r = 0;
+    }
+    return r;
+}
 typedef struct UnkObjBF { u8 pad[0x14]; u32 r : 8; u32 g : 8; u32 b : 8; u32 a : 8; } UnkObjBF;
 typedef struct UnkObj800A6 { u8 pad[0x14]; u32 color; } UnkObj800A6;
 typedef struct TblEnt { s32 a; s32 b; s32 c; } TblEnt;
@@ -23600,6 +23614,140 @@ void fn_80047678(void *arg0, s32 arg1) {
         case 3: arg1 = 2; break;
         }
         fn_8008F5E8(0x300, b + arg1, 0x7F00, 0);
+    }
+}
+
+void fn_8004775C(ArO *o, s32 a, s32 mode) {
+    s32 i;
+    if (o->t4C != NULL) {
+        for (i = 0; i < o->count; i++) {
+            ArE *e = &o->ents[i];
+            if (e->fA >= 0) {
+                if (lbl_80200858 != *(f32 *)((u8 *)o->t4C->p3C + i * 0x40 + 0x1C)) {
+                    if (o->flags & 0x2000000) {
+                        o->flags &= ~0x2000000;
+                        fn_80047678(e, 0);
+                    }
+                    switch (mode) {
+                    case 0:
+                        if (!(e->flags & 1)) {
+                            if (!(e->flags & 8) && e->fA >= 0) {
+                                if (a >= 0x14) {
+                                    s32 n = e->fA + a;
+                                    if (n < e->f8) {
+                                        if (n <= e->f8 / 2) {
+                                            fn_80047678(e, 0);
+                                        } else {
+                                            fn_80047678(e, 1);
+                                        }
+                                    }
+                                }
+                                if (!(o->flags & 0x2000)) {
+                                    e->fA += a;
+                                }
+                                if (e->fA >= e->f8) {
+                                    if (e->flags & 4) {
+                                        e->fA = -1;
+                                        e->f20 = 0x1E;
+                                    } else {
+                                        e->fA = e->f8 - 1;
+                                    }
+                                }
+                            }
+                            if (!(e->flags & 2)) {
+                                if (a > 0x64) {
+                                    a = 0x64;
+                                }
+                                e->f24 = lbl_80200858;
+                                e->f28 = lbl_80200858;
+                                e->f2C = lbl_80200870 * (f32)a;
+                                e->flags |= 1;
+                            }
+                        }
+                        break;
+                    case 1:
+                        if (!(e->flags & 1)) {
+                    case 2:
+                            if (!(e->flags & 8) && e->fA >= 0) {
+                                fn_80047678(e, 1);
+                                if (!(o->flags & 0x2000)) {
+                                    e->fA += a;
+                                }
+                                if (e->flags & 4) {
+                                    e->fA = -1;
+                                    e->f20 = 0x1E;
+                                } else if (e->fA >= e->f8) {
+                                    if ((o->flags & 0x1000) || (o->flags & 1) || (e->flags & 0x40)) {
+                                        e->fA = e->f8 - 1;
+                                    } else {
+                                        e->fA = -1;
+                                        e->f20 = 0x1E;
+                                    }
+                                }
+                            }
+                            if (!(e->flags & 2)) {
+                                a *= 2;
+                                if (a > 0x64) {
+                                    a = 0x64;
+                                }
+                                e->f24 = lbl_80200858;
+                                e->f28 = lbl_80200858;
+                                e->f2C = lbl_80200870 * (f32)a;
+                                e->flags |= 1;
+                            }
+                        }
+                        break;
+                    case 3:
+                        if (!(e->flags & 8) && e->fA >= 0) {
+                            fn_80047678(e, 1);
+                            if (!(o->flags & 0x2000)) {
+                                e->fA += a;
+                            }
+                            if (e->flags & 4) {
+                                e->fA = -1;
+                                e->f20 = 0x1E;
+                            } else if (e->fA >= e->f8) {
+                                if (o->flags & 0x1000) {
+                                    e->fA = e->f8 - 1;
+                                } else {
+                                    e->fA = -1;
+                                    e->f20 = 0;
+                                }
+                            }
+                        }
+                        break;
+                    }
+                    if (e->fA < 0) {
+                        s32 j;
+                        fn_80047678(e, 2);
+                        e->f24 = lbl_80200858;
+                        e->f28 = lbl_80200858;
+                        e->f2C = lbl_80200858;
+                        if (e->f16 >= 0) {
+                            fn_80048C78(o, e, mode);
+                        }
+                        if (e->flags & 0x200) {
+                            for (j = 0; j < o->count; j++) {
+                                ArE *f = &o->ents[j];
+                                if (e != f && e->f4 == f->f4 && !(f->flags & 8) && f->fA >= 0) {
+                                    f->flags |= 0x400;
+                                }
+                            }
+                        }
+                    }
+                }
+                if (e->flags & 0x400) {
+                    e->fA = -1;
+                    e->f20 = 0x1E;
+                    e->f24 = lbl_80200858;
+                    e->f28 = lbl_80200858;
+                    e->f2C = lbl_80200858;
+                    if (e->f16 >= 0) {
+                        fn_80048C78(o, e, mode);
+                    }
+                }
+            }
+        }
     }
 }
 
