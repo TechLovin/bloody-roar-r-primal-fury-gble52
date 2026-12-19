@@ -1286,7 +1286,7 @@ typedef struct UnkObj800A6 { u8 pad[0x14]; u32 color; } UnkObj800A6;
 typedef struct TblEnt { s32 a; s32 b; s32 c; } TblEnt;
 typedef struct SndBuf711 { u8 pad[0x2C]; u8 *cur; } SndBuf711;
 typedef struct LblEnt { f32 v0, v1, v2, v3; } LblEnt;
-typedef struct LblObj { u8 pad0[4]; s16 unk4; u16 flags; u8 pad8[2]; u8 unkA; u8 padB; s16 unkC; u8 padE[2]; LblEnt e[4]; } LblObj;
+typedef struct LblObj { s32 state; s16 unk4; u16 flags; u16 unk8; u8 unkA; u8 unkB; s16 unkC; u16 unkE; LblEnt e[4]; } LblObj;
 typedef struct SndObj { u8 pad0[8]; u32 flags; u8 pad1[0x33 - 0xC]; u8 unk33; u8 pad34; u8 unk35; u8 unk36; u8 unk37; } SndObj;
 typedef struct SndEnt { u8 pad[0x4c]; s32 unk4C; u8 pad50[4]; u8 unk54, unk55, unk56, unk57; u8 pad58[4]; s32 unk5C; } SndEnt;
 typedef struct SndSub68D8 { u8 p0[2]; u8 b2; u8 p3; u8 b4; u8 b5; u8 p6; u8 b7; s32 w8; } SndSub68D8;
@@ -45268,6 +45268,63 @@ void fn_800DF9A4(F9A4_Arg *arg0, u32 arg1) {
         fn_800DFACC(ctx);
         fn_801198DC(2);
         fn_8013D240(-1);
+    }
+}
+
+void fn_800DFACC(F9A4_Ctx *ctx) {
+    u8 *obj = (u8 *)ctx;
+    u8 *seg = obj;
+    s32 i, j, k, idx;
+    s8 c0, c1;
+    f32 f28 = lbl_80201478;
+    f32 f29 = lbl_8020147C;
+    f32 scale = lbl_802014C4;
+    for (i = 0; i < *(s16 *)(obj + 0x100); i++) {
+        if (*(s16 *)(seg + 0x2C) == *(s16 *)(obj + 0x102)) {
+            idx = (*(s16 *)(seg + 0x2E) + 1) % *(s16 *)(obj + 0x102);
+        } else {
+            idx = 1;
+        }
+        for (j = 0; j < *(s16 *)(seg + 0x2C) - 2; j++) {
+            s32 n = *(s16 *)(seg + 0x2C) - 2;
+            f32 a = *(f32 *)(obj + 0x118);
+            c0 = (s32)(a * (scale * ((f32)j / (f32)n)));
+            c1 = (s32)(a * (scale * ((f32)(j + 1) / (f32)n)));
+            fn_80119668(0x98, 0, 4);
+            {
+                u8 *p0 = *(u8 **)(seg + 0x60);
+                u8 *p1 = *(u8 **)(seg + 0x64);
+                s32 o = idx * 12;
+                VTX_DFACC(p0 + o, c0, f28, f28)
+                VTX_DFACC(p1 + o, c0, f28, f29)
+                idx = (idx + 1) % *(s16 *)(obj + 0x102);
+                o = idx * 12;
+                VTX_DFACC(p0 + o, c1, f29, f28)
+                VTX_DFACC(p1 + o, c1, f29, f29)
+            }
+        }
+        seg += 0x4C;
+    }
+    fn_8011CBE4(0, 0, 0, 4);
+    {
+        u8 *s2 = obj;
+        s32 o = idx * 12;
+        f32 g0 = lbl_80201478;
+        f32 g1 = lbl_8020147C;
+        for (k = 0; k < *(s16 *)(obj + 0x100); k++) {
+            u8 *p0, *p1;
+            fn_80119668(0x98, 0, 4);
+            p0 = *(u8 **)(s2 + 0x60);
+            VTX_DFACC(p0 + o, c0, g0, g0)
+            p1 = *(u8 **)(s2 + 0x64);
+            s2 += 0x4C;
+            VTX_DFACC(p1 + o, 0, g0, g1)
+            {
+                s32 o2 = ((idx + 1) % *(s16 *)(obj + 0x102)) * 12;
+                VTX_DFACC(p0 + o2, c1, g1, g0)
+                VTX_DFACC(p1 + o2, 0, g1, g1)
+            }
+        }
     }
 }
 
