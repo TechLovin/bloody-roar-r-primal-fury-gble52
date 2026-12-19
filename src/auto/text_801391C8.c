@@ -1,11 +1,6 @@
 /* Functions from 0x801391C8 to 0x8017882C, found by decomp-toolkit. */
 #include "common.h"
-static inline s32 hexval(s32 c) {
-    if (c >= 0 && c < 10) return c - '0';
-    if (c >= 'A' && c < 'G') return c - 'A' + 10;
-    if (c >= 'a' && c < 'g') return c - 'a' + 10;
-    return 0;
-}
+#define hexval(c) ((c) >= 0 && (c) < 10 ? (c) - '0' : (c) >= 'A' && (c) < 'G' ? (c) - 'A' + 10 : (c) >= 'a' && (c) < 'g' ? (c) - 'a' + 10 : 0)
 typedef struct BlobHdr {
     u32 size;
     u32 f4;
@@ -13301,8 +13296,9 @@ extern u32 fn_80105448(void *, void *, u32, u32, u32);
 void fn_80158EF0(void *);
 void *fn_80158BB4(const char *name) {
     u32 fi[15];
+    u32 len, off, a;
+    u32 i;
     BlobHdr *h;
-    u32 len, a, off, i;
     OSReport(lbl_801A73B0 + 0x44, name);
     if (!fn_80104EF4(name, fi)) {
         OSReport(lbl_801A73B0 + 0x5C);
@@ -16102,24 +16098,27 @@ void fn_80163FC4(u8 arg0, f32 farg0, f32 farg1) {
 }
 
 f32 fn_80163C24(s8 c, s32 *p, f32 a, f32 b);
-s32 fn_80164088(char *str, s32 *col, f32 x, f32 y) {
+s32 fn_80164088(s8 *str, u8 *col, f32 x, f32 y) {
     s32 i;
     s32 tmp;
     if (str == NULL) return (s32)x;
     for (i = 0; str[i] != 0; i++) {
         if (str[i] != '\\') {
-            tmp = *col;
+            tmp = *(s32 *)col;
             x += fn_80163C24(str[i], &tmp, x, y);
         } else {
             i++;
-            if (str[i] == 'c' || str[i] == 'C') {
-                u8 *p = (u8 *)col;
-                char *s = str + i;
-                p[0] = hexval(s[2]) + hexval(s[1]) * 16;
-                p[1] = hexval(s[4]) + hexval(s[3]) * 16;
-                p[2] = hexval(s[6]) + hexval(s[5]) * 16;
+            switch (str[i]) {
+            case 'c':
+            case 'C': {
+                u8 *s = (u8 *)str + i;
+                col[0] = hexval(s[2]) + hexval(s[1]) * 16;
+                col[1] = hexval(s[4]) + hexval(s[3]) * 16;
+                col[2] = hexval(s[6]) + hexval(s[5]) * 16;
                 i += 6;
-                p[3] = 0xFF;
+                col[3] = 0xFF;
+                break;
+            }
             }
         }
     }
@@ -17829,19 +17828,18 @@ s32 fn_80170C50(s32 arg0) {
 }
 
 void fn_801710F0(void) {
-    s32 *d = (s32 *)(lbl_801FCE08 + 0x200);
-    s32 *e = (s32 *)(lbl_801FCE08 + 0x240);
-    s32 i;
-    for (i = -128; i < 384; i++) {
-        lbl_801FCE08[i + 128] = (i < 0) ? 0 : (i > 255) ? 255 : (u8)i;
+    u8 *t = lbl_801FCE08;
+    s32 i, n;
+    for (i = -128, n = 0; n < 512; i++, n++) {
+        *t++ = (i < 0) ? 0 : (i > 255) ? 255 : (u8)i;
     }
-    d[0] = 0;
-    for (i = 1; i < 16; i++) {
-        d[i] = (0x1000 / (i << 4)) << 4;
+    ((s32 *)(lbl_801FCE08 + 0x200))[0] = 0;
+    for (i = 1; i <= 15; i++) {
+        ((s32 *)(lbl_801FCE08 + 0x200))[i] = (0x1000 / (i * 16)) * 16;
     }
-    e[0] = 0;
+    ((s32 *)(lbl_801FCE08 + 0x240))[0] = 0;
     for (i = 1; i < 512; i++) {
-        e[i] = 0x1000 / i;
+        ((s32 *)(lbl_801FCE08 + 0x240))[i] = 0x1000 / i;
     }
 }
 
