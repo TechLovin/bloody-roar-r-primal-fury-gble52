@@ -2738,9 +2738,6 @@ void fn_80009A6C(void) {
 
 void fn_80009BA0(u8 *arg0, f32 farg1, f32 farg2, f32 farg3, f32 farg4) {
     f32 fn_800F01E8(f32, f32);
-    extern f32 lbl_802001D0;
-    extern f64 lbl_802001D8;
-    extern f64 lbl_802001E0;
     extern f32 lbl_802001E8;
     extern f32 lbl_802001EC;
     extern f32 lbl_802001F0;
@@ -2752,18 +2749,9 @@ void fn_80009BA0(u8 *arg0, f32 farg1, f32 farg2, f32 farg3, f32 farg4) {
     extern f64 lbl_80200210;
     extern f64 lbl_80200218;
     extern f64 lbl_80200220;
-    f32 len = farg3 * farg3 + farg4 * farg4;
+    f32 len = fsqrt_802001D0(farg3 * farg3 + farg4 * farg4);
     f32 ang, t, diff;
     s32 old;
-    if (len > lbl_802001D0) {
-        volatile f32 s;
-        f64 r = __frsqrte(len);
-        r = lbl_802001D8 * r * -(((f64) len * (r * r)) - lbl_802001E0);
-        r = lbl_802001D8 * r * -(((f64) len * (r * r)) - lbl_802001E0);
-        r = lbl_802001D8 * r * -(((f64) len * (r * r)) - lbl_802001E0);
-        s = (f32) ((f64) len * r);
-        len = s;
-    }
     if (lbl_802001D0 == farg3) {
         if (farg4 >= lbl_802001D0) {
             ang = lbl_802001E8;
@@ -12207,10 +12195,13 @@ s32 fn_8002E1D0(u8 *arg0, s32 *arg1) {
 extern s32 lbl_801FF530;
 extern void fn_8002F7E4(u8 *, s32);
 extern void fn_8004A0F4(u8 *, s32);
-extern s32 fn_8002E64C(u8 *);
+extern s32 fn_8002E64C();
 extern s32 fn_8002F634(u8 *);
 extern s32 fn_80023F88(s32, u8 *);
-s32 fn_8002E5A8(u8 *arg0) {
+extern s32 fn_8002F164(F164Ctx *, s32);
+extern void fn_8002E280(void *, s32);
+extern void fn_8002F370(void *, s32);
+s32 fn_8002E5A8(u8 *arg0, s32 arg1) {
     s32 t = *(s32 *)(arg0 + 0xD8);
     s32 w = t + 0x10;
     s32 v;
@@ -13595,7 +13586,7 @@ void fn_80036F84(char *buf, int mode, int idx, int a, int b, char *name) {
         break;
     case 1:
         if (idx < 0x12) {
-            fn_800ED4AC(buf, s + 0x138, ((StrTbl_80036F84 *)s)->tbl[idx]);
+            fn_800ED4AC(buf, s + 0x138, *(int *)((char *)((int *)s + idx) + 0x18));
         } else {
             fn_800ED4AC(buf, s + 0x148);
         }
@@ -13609,7 +13600,7 @@ void fn_80036F84(char *buf, int mode, int idx, int a, int b, char *name) {
         break;
     case 3:
         if (idx < 0x12) {
-            fn_800ED4AC(buf, s + 0x138, ((StrTbl_80036F84 *)s)->tbl[idx]);
+            fn_800ED4AC(buf, s + 0x138, *(int *)((char *)((int *)s + idx) + 0x18));
         } else {
             fn_800ED4AC(buf, s + 0x148);
         }
