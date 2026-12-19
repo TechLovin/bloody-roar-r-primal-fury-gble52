@@ -7604,6 +7604,7 @@ s32 fn_80109C44(s32 arg0) {
     extern u32 lbl_801FFB38;
     extern u32 lbl_801FFB3C;
     extern s32 lbl_801FFB40;
+    u32 pad[4];
     s32 ints;
     u32 old;
     s32 ok;
@@ -7612,6 +7613,7 @@ s32 fn_80109C44(s32 arg0) {
         fn_80109E38(0);
     }
     if (arg0 == 0) {
+        arg0 = 0;
         ok = arg0;
         if (lbl_801FFB28 == 0 && lbl_801FEF78 == 0x20) {
             ok = 1;
@@ -7620,7 +7622,8 @@ s32 fn_80109C44(s32 arg0) {
             arg0 = 1;
         }
         if (lbl_801FFB40 == 0 && arg0 != 0) {
-            arg0 = 0xF0000000;
+            u32 m = 0xF0000000;
+            arg0 = m;
             ints = OSDisableInterrupts();
             arg0 = (arg0 | lbl_801FFB38) & ~(lbl_801FFB30 | lbl_801FFB34);
             old = lbl_801FFB24;
@@ -13498,21 +13501,3 @@ typedef struct ThreadQ2 {
     s32 c;
     s32 d;
 } ThreadQ2;
-static inline s32 fn_800FDD2C_leaps(s32 year) {
-    if (year < 1) {
-        return 0;
-    }
-    return (year - 1) / 400 + ((year + 3) / 4 - (year - 1) / 100);
-}
-
-static inline s32 fn_800FDD2C_isleap(s32 year) {
-    s32 r = 1;
-    s32 d4 = 0;
-    if ((year % 4) == 0 && (year % 100) != 0) {
-        d4 = 1;
-    }
-    if (d4 == 0 && (year % 400) != 0) {
-        r = 0;
-    }
-    return r;
-}
