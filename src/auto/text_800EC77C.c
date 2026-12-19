@@ -161,6 +161,101 @@ void exit(void) {
     _ExitProcess();
 }
 
+void fn_800EC888(s16 *form, Fn800EE3A0Dec *d, f64 x) {
+    s32 n;
+    s32 exp10;
+    s32 digits;
+    f64 *p;
+    s32 i;
+    u8 *s;
+
+    digits = form[1];
+    if (digits > 16) {
+        digits = 16;
+    }
+    d->sign = 0;
+    d->exp = 0;
+    d->sig.length = 1;
+    if (0.0 == x) {
+        d->sig.text[0] = '0';
+        return;
+    }
+    if (__fpclass_inl(x) <= 2) {
+        d->sig.text[0] = (__fpclass_inl(x) == 1) ? 'N' : 'I';
+        return;
+    }
+    d->sig.length = 0;
+    if (x < 0.0) {
+        x = -x;
+        d->sign = 1;
+    }
+    fn_800EFCA8(x, &n);
+    exp10 = (n * 0x497E5) / 1000000;
+    i = exp10;
+    p = lbl_8017A320;
+    if (i < 0) {
+        i = -i;
+        while (i != 0) {
+            if (i & 1) {
+                x *= *p;
+            }
+            i >>= 1;
+            p++;
+        }
+    } else if (i > 0) {
+        f64 f = 1.0;
+        while (i != 0) {
+            if (i & 1) {
+                f *= *p;
+            }
+            i >>= 1;
+            p++;
+        }
+        x /= f;
+    }
+    while (x >= 1.0) {
+        x *= 0.1;
+        exp10++;
+    }
+    while (x < 0.1) {
+        x *= 10.0;
+        exp10--;
+    }
+    s = d->sig.text;
+    while (digits != 0) {
+        s32 chunk = digits;
+        s32 v;
+        if (chunk > 8) {
+            chunk = 8;
+        }
+        d->sig.length += chunk;
+        digits -= chunk;
+        exp10 -= chunk;
+        x *= lbl_8017A368[chunk - 1];
+        v = (s32)x;
+        x -= v;
+        for (i = chunk; i > 0; i--) {
+            *--s = v % 10 + '0';
+            v /= 10;
+        }
+        s += chunk;
+    }
+    i = form[1];
+    if (i > 36) {
+        i = 36;
+    }
+    i -= d->sig.length;
+    if (i > 0) {
+        s32 k;
+        for (k = i; k > 0; k--) {
+            *s++ = '0';
+        }
+        exp10 -= i;
+        d->sig.length += i;
+    }
+    d->exp = exp10;
+}
+
 s32 __flush_buffer(FlushFile *f, s32 *arg1) {
     s32 r;
     s32 n = f->unk20 - f->unk18;
@@ -724,6 +819,147 @@ char *long2str_800EE7B4(s32 num, char *buff, print_format format) {
         *--p = ' ';
     }
     return p;
+}
+
+extern u8 lbl_8017A3A8[];
+extern void *__va_arg(__va_list_struct *ap, unsigned char type);
+char *parse_format_800EE9D8(const char *format_string, __va_list_struct *arg, print_format *format) {
+    const char *s = format_string;
+    print_format f;
+    int c;
+    int flag_found;
+
+    f.justification_options = 1;
+    f.sign_class = 0;
+    f.pad_char = 0;
+    f.alternate_form = 0;
+    f.argument_options = 0;
+    f.field_width = 0;
+    f.precision = 0;
+
+    if ((c = *++s) == '%') {
+        f.conversion_char = c;
+        *format = f;
+        return (char *)(s + 1);
+    }
+
+    for (;;) {
+        flag_found = 1;
+        switch (c) {
+        case '-': f.justification_options = 0; break;
+        case '+': f.sign_class = 1; break;
+        case ' ':
+            if (f.sign_class != 1) f.sign_class = 2;
+            break;
+        case '#': f.alternate_form = 1; break;
+        case '0':
+            if (f.justification_options != 0) f.justification_options = 2;
+            break;
+        default: flag_found = 0; break;
+        }
+        if (!flag_found) break;
+        c = *++s;
+    }
+
+    if (c == '*') {
+        if ((f.field_width = *(s32 *)__va_arg(arg, 1)) < 0) {
+            f.justification_options = 0;
+            f.field_width = -f.field_width;
+        }
+        c = *++s;
+    } else {
+        while (lbl_8017A3A8[(u8)c] & 0x10) {
+            f.field_width = f.field_width * 10 + (c - '0');
+            c = *++s;
+        }
+    }
+
+    if (f.field_width > 509) {
+        f.conversion_char = 0xFF;
+        *format = f;
+        return (char *)(s + 1);
+    }
+
+    if (c == '.') {
+        f.pad_char = 1;
+        c = *++s;
+        if (c == '*') {
+            if ((f.precision = *(s32 *)__va_arg(arg, 1)) < 0) f.pad_char = 0;
+            c = *++s;
+        } else {
+            while (lbl_8017A3A8[(u8)c] & 0x10) {
+                f.precision = f.precision * 10 + (c - '0');
+                c = *++s;
+            }
+        }
+    }
+
+    flag_found = 1;
+    switch (c) {
+    case 'h':
+        f.argument_options = 2;
+        if (s[1] == 'h') {
+            f.argument_options = 1;
+            c = *++s;
+        }
+        break;
+    case 'l':
+        f.argument_options = 3;
+        if (s[1] == 'l') {
+            f.argument_options = 4;
+            c = *++s;
+        }
+        break;
+    case 'L':
+        f.argument_options = 5;
+        break;
+    default:
+        flag_found = 0;
+        break;
+    }
+    if (flag_found) c = *++s;
+
+    f.conversion_char = c;
+
+    switch (c) {
+    case 'd': case 'i': case 'o': case 'u': case 'x': case 'X':
+        if (f.argument_options == 5) { f.conversion_char = 0xFF; break; }
+        if (!f.pad_char) f.precision = 1;
+        else if (f.justification_options == 2) f.justification_options = 1;
+        break;
+    case 'e': case 'f':
+        if (f.argument_options == 2 || f.argument_options == 4) { f.conversion_char = 0xFF; break; }
+        if (!f.pad_char) f.precision = 6;
+        break;
+    case 'G':
+        if (f.precision == 0) f.precision = 1;
+    case 'E':
+        if (f.argument_options == 2 || f.argument_options == 4 || f.argument_options == 1) { f.conversion_char = 0xFF; break; }
+        if (!f.pad_char) f.precision = 6;
+        break;
+    case 'p':
+        f.conversion_char = 'x';
+        f.alternate_form = 1;
+        f.argument_options = 3;
+        f.precision = 8;
+        break;
+    case 'c':
+        if (f.argument_options == 3) { f.argument_options = 6; break; }
+        if (f.pad_char || f.argument_options != 0) f.conversion_char = 0xFF;
+        break;
+    case 's':
+        if (f.argument_options == 3) { f.argument_options = 6; break; }
+        if (f.argument_options != 0) f.conversion_char = 0xFF;
+        break;
+    case 'n':
+        if (f.argument_options == 5) f.conversion_char = 0xFF;
+        break;
+    default:
+        f.conversion_char = 0xFF;
+        break;
+    }
+    *format = f;
+    return (char *)(s + 1);
 }
 
 void fn_800EEEB0(s32 arg0) {
