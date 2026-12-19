@@ -19206,7 +19206,7 @@ void fn_80119A54(u16 arg0, u16 arg1, u16 arg2, u16 arg3) {
     *p = (*p & 0xFFFFFF) | 0x4A000000;
 }
 
-void fn_80119B14(u16 arg0) {
+void fn_80119B14(u16 arg0, u16 arg1) {
     u32 *p;
     *(u32 *)((u8 *)gx + 0x1E8) = 0;
     p = (u32 *)((u8 *)gx + 0x1E8);
