@@ -7334,7 +7334,7 @@ s32 fn_800FEBB0(s32 chan, s32 cb) {
     s32 r;
     s32 *ecb = (s32 *)(Ecb_801D0840 + chan * 0x40);
     s32 en;
-    s32 buf[7];
+    s32 buf[6];
     if (__EXIProbe(chan) != 0 && ecb[8] == 0) {
         fn_800FF680(chan, 0, &buf[3]);
     }
