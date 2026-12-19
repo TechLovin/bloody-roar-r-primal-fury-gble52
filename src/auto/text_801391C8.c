@@ -2121,39 +2121,35 @@ void fn_8013BC20(DrawNode *node) {
             mat = node->unk60;
             if (mat == 0) mat = (MatInfo *)(base + 0x298);
             flags = mat->unk0;
-            if (info->unk8 < 0xB) {
-                if (info->unk8 != 7) {
-                    if (info->unk8 < 7) {
-                        if (info->unk8 < 0) goto bad;
-                        goto small;
-                    }
-                    if (node->unk70 != 0xFF) tex = node->unk6C[node->unk70];
-                    else tex = node->unk5C;
-                    if (tex == 0) fn_801615F4(&lbl_801FF048, 0x646, &lbl_801FF064);
-                    for (i = 0; i < count; i++) {
-                        if (list[i]->unkC == tex->unkC) break;
-                    }
-                    if (i < count) {
-                        tex->unk8 = list[i]->unk8;
-                    } else if (count < 8) {
-                        if (tex->unkC >= 0x100) tex->unk8 = idxB++;
-                        else tex->unk8 = idxA++;
-                        fn_8011B5A8(sp58, tex->unk0, tex->unk4, tex->unkC);
-                        fn_8011B5F0(sp58, tex->unk8);
-                        list[count] = tex;
-                        count++;
-                    } else {
-                        tex->unk8 = 0;
-                    }
-                    fn_8011B1C8(sp38, info->unk0, info->unk4, info->unk6, info->unk8, node->unk40, node->unk44, info->unkC != 0);
-                    if (flags == 5) flags = 3;
-                } else goto bad;
-            } else if (info->unk8 != 0xE) {
-bad:
-                fn_801615F4(&lbl_801FF048, 0x682, &lbl_801FF060);
-            } else {
-small:
+            switch (info->unk8) {
+            case 0: case 1: case 2: case 3: case 4: case 5: case 6: case 0xE:
                 fn_8011AF54(sp38, info->unk0, info->unk4, info->unk6, info->unk8, node->unk40, node->unk44, info->unkC != 0);
+                break;
+            case 8: case 9: case 10:
+                if (node->unk70 != 0xFF) tex = node->unk6C[node->unk70];
+                else tex = node->unk5C;
+                if (tex == 0) fn_801615F4(&lbl_801FF048, 0x646, &lbl_801FF064);
+                for (i = 0; i < count; i++) {
+                    if (list[i]->unkC == tex->unkC) break;
+                }
+                if (i < count) {
+                    tex->unk8 = list[i]->unk8;
+                } else if (count < 8) {
+                    if (tex->unkC >= 0x100) tex->unk8 = idxB++;
+                    else tex->unk8 = idxA++;
+                    fn_8011B5A8(sp58, tex->unk0, tex->unk4, tex->unkC);
+                    fn_8011B5F0(sp58, tex->unk8);
+                    list[count] = tex;
+                    count++;
+                } else {
+                    tex->unk8 = 0;
+                }
+                fn_8011B1C8(sp38, info->unk0, info->unk4, info->unk6, info->unk8, node->unk40, node->unk44, info->unkC != 0);
+                if (flags == 5) flags = 3;
+                break;
+            default:
+                fn_801615F4(&lbl_801FF048, 0x682, &lbl_801FF060);
+                break;
             }
             if (info->unkC == 0) flags &= 1;
             fn_8011B210(sp38, flags, node->unk54, mat->unk8, mat->unk9, mat->unkC, info->unk10, info->unk14, mat->unk4);
@@ -10247,24 +10243,15 @@ void fn_80153014(s32 arg0, void *arg1) {
 }
 
 void fn_801531F0(f32 *m, f32 *out) {
-    f32 fn_800F00D8(f32);
     f32 fn_800F0344(f32);
-    f32 lx, ly, lz, t, r;
+    f32 lx, ly, lz;
     lx = sqrt_80143A90(m[0] * m[0] + m[4] * m[4] + m[8] * m[8]);
     if (!(lx < 0.0001f)) {
         ly = sqrt_80143A90(m[1] * m[1] + m[5] * m[5] + m[9] * m[9]);
         if (!(ly < 0.0001f)) {
             lz = sqrt_80143A90(m[2] * m[2] + m[6] * m[6] + m[10] * m[10]);
             if (!(lz < 0.0001f)) {
-                t = -m[8] / lx;
-                if (t >= 1.0f) {
-                    r = 1.5707964f;
-                } else if (t <= -1.0f) {
-                    r = -1.5707964f;
-                } else {
-                    r = fn_800F00D8(t);
-                }
-                out[1] = r;
+                out[1] = asin_801531F0(-m[8] / lx);
                 if (fn_800F0344(out[1]) >= 0.0001f) {
                     out[0] = atan2_801531F0(m[9] / ly, m[10] / lz);
                     out[2] = atan2_801531F0(m[4], m[0]);
