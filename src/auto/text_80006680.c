@@ -1,5 +1,6 @@
 /* Functions from 0x80006680 to 0x800EBFE8, found by decomp-toolkit. */
 #include "common.h"
+#define F5A4(t, o) (*(t *)(a + (o)))
 typedef struct { s32 w[5]; } Fn97778A;
 typedef struct { s32 w[14]; } Fn97778C;
 typedef struct { Fn97778A a; Fn97778A b; Fn97778C c; } Fn97778Tbl;
@@ -24364,8 +24365,8 @@ extern char lbl_801FE3D4, lbl_801FE3D8, lbl_801FE3E0, lbl_801FE410;
 s32 fn_80051A00(int *p, s32 arg1) {
     extern void fn_800A76F0(s32, s32);
     char *b = lbl_801801E8;
-    int k, i;
     s32 ok;
+    int i, k;
     if (p[0] & 1) {
         fn_800A76F0(0x190, 0x190);
         fn_8005172C(12, 12, -1, (s32)(b + 0x1F8));
@@ -24376,7 +24377,7 @@ s32 fn_80051A00(int *p, s32 arg1) {
         fn_8005172C(12, 12, -1, (s32)(b + 0x1D4));
         fn_800A76F0(0x32, 0x96);
         for (i = 0; i < p[8]; i++) {
-            u32 f = ((u32 *)p[6])[i];
+            u32 f = *(u32 *)((u8 *)p[6] + i * 4);
             if (f & 0x1000) {
                 fn_8005172C(12, 12, -1, (s32)&lbl_801FE3D4, i);
             } else if ((f & 0xFF) == 0) {
@@ -24394,7 +24395,7 @@ s32 fn_80051A00(int *p, s32 arg1) {
         fn_8005172C(12, 12, -1, (s32)(b + 0x1D4));
         fn_800A76F0(0x32, 0x96);
         for (i = 0; i < p[8]; i++) {
-            u32 f = ((u32 *)p[6])[i];
+            u32 f = *(u32 *)((u8 *)p[6] + i * 4);
             if (f & 0x1000) {
                 fn_8005172C(12, 12, -1, (s32)&lbl_801FE3D4, i);
             } else if ((f & 0xFF) == 0) {
@@ -24421,7 +24422,7 @@ s32 fn_80051A00(int *p, s32 arg1) {
             fn_8005172C(12, 12, -1, (s32)(b + 0x1E8));
             fn_800A76F0(0x190, 0x96);
             for (i = 0; i < p[7]; i++) {
-                u32 f = ((u32 *)p[5])[i];
+                u32 f = *(u32 *)((u8 *)p[5] + i * 4);
                 if (f & 0x1000) {
                     fn_8005172C(12, 12, -1, (s32)&lbl_801FE3D4, i);
                 } else if ((f & 0xFF) == 0) {
