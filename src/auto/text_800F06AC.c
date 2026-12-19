@@ -2,6 +2,7 @@
 #include "common.h"
 
 typedef struct { char *head; char *tail; } ThreadQ800;
+typedef struct { u16 button; s8 stickX; s8 stickY; s8 substickX; s8 substickY; u8 triggerL; u8 triggerR; u8 analogA; u8 analogB; } PadStatusX;
 
 void __GXFlushTextureState(void);
 s32 OSGetArenaHi(void);
@@ -4101,10 +4102,12 @@ s32 __EXIProbe(s32 chan) {
             *(u32 *)(0x800030C0 + chan * 4) = 0;
         }
         if (status & 0x1000) {
+            u8 *base = (u8 *)0x80000000;
+            u32 div;
             s32 now;
-            now = *(u32 *)0x800000F8 / 4000;
-            now = (s32)fn_800EC1E8(fn_800EC1E8(OSGetTime(), now), 100) + 1;
-            tick = (u32 *)(0x800030C0 + chan * 4);
+            div = (*(u32 *)(base + 0xF8) / 4) / 1000;
+            now = (s32)fn_800EC1E8(fn_800EC1E8(OSGetTime(), (u64)div), 100) + 1;
+            tick = (u32 *)(base + 0x30C0 + chan * 4);
             if (*tick == 0) {
                 *tick = now;
             }
@@ -7181,6 +7184,33 @@ void fn_80109504(s32 arg0) {
         break;
     }
     lbl_801FEF84 = arg0;
+}
+
+void fn_801096D8(u8 *out, u32 *in) {
+    *(u16 *)out = 0;
+    *(u16 *)out |= ((in[0] >> 16) & 0x80) ? 0x100 : 0;
+    *(u16 *)out |= ((in[0] >> 16) & 0x100) ? 0x200 : 0;
+    *(u16 *)out |= ((in[0] >> 16) & 0x20) ? 0x400 : 0;
+    *(u16 *)out |= ((in[0] >> 16) & 0x10) ? 0x800 : 0;
+    *(u16 *)out |= ((in[0] >> 16) & 0x200) ? 0x1000 : 0;
+    out[2] = (s8)(in[1] >> 16);
+    out[3] = (s8)(in[1] >> 24);
+    out[4] = (s8)in[1];
+    out[5] = (s8)(in[1] >> 8);
+    out[6] = (u8)(in[0] >> 8);
+    out[7] = (u8)in[0];
+    out[8] = 0;
+    out[9] = 0;
+    if (out[6] >= 0xAA) {
+        *(u16 *)out |= 0x40;
+    }
+    if (out[7] >= 0xAA) {
+        *(u16 *)out |= 0x20;
+    }
+    out[2] = out[2] - 0x80;
+    out[3] = out[3] - 0x80;
+    out[4] = out[4] - 0x80;
+    out[5] = out[5] - 0x80;
 }
 
 void fn_80109DD8(u32 unused, void *arg1) {
