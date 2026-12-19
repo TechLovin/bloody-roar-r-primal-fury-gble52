@@ -23752,6 +23752,7 @@ s32 fn_80061890(u8 *arg0, void *arg1) {
     u8 *p = arg0 + 0xac;
     u8 *q;
     s32 v;
+    s32 sel;
     if (*(u32 *)(arg0 + 0x1dc) & 2) {
         *(s32 *)(p + 0x13c) = 0;
         *(s32 *)(p + 0x134) = 1;
@@ -23803,7 +23804,8 @@ s32 fn_80061890(u8 *arg0, void *arg1) {
         *(u32 *)(p + 0x130) |= 2;
         *(s32 *)(p + 0x140) = 0x18;
     } else if (lbl_801A8C34[10] & 0x100) {
-        switch (*(s32 *)(p + 0x134)) {
+        sel = *(s32 *)(p + 0x134);
+        switch (sel) {
         case 6:
             fn_8008F5E8(0x300, 6, 0x7F00, 0);
             fn_8005DF9C(1, 0);
