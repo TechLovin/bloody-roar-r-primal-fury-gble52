@@ -1141,7 +1141,7 @@ typedef struct { char pad[0xA8]; char *obj; char pad2[8]; } Fn48764Ent;
 typedef struct { char pad[0x38]; Fn48764Ent *ents; } Fn48764Ctx;
 typedef struct EntA { u32 flags; f32 pos[3]; u8 pad2[0x98]; void *obj; u8 pad3[8]; } EntA;
 typedef struct MgrA { u8 pad[0x38]; EntA *ents; } MgrA;
-typedef struct OwnA { u32 flags; u8 pad[0x14]; MgrA *m18; MgrA *m20; } OwnA;
+typedef struct OwnA { u32 flags; u8 pad[0x14]; MgrA *m18; u8 pad2[4]; MgrA *m20; } OwnA;
 typedef struct InA { u32 flags; u8 pad[4]; s16 h8; s16 hA; s16 hC; s16 hE; s16 h10; u8 pad2[0xa]; s16 h1C; s16 h1E; u8 pad3[0xc]; f32 f2C; } InA;
 typedef struct OutA { s32 pad; void *p4; } OutA;
 typedef struct { u16 flags; u16 pad; u16 pad2; s16 count; u8 pad3[0x10]; s32 field18; } Unk8003C55C;
