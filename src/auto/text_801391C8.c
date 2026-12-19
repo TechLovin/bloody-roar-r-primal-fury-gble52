@@ -58,6 +58,16 @@ static inline f32 atan2_801531F0(f32 y, f32 x) {
     }
     return fn_800F01E8(y, x);
 }
+extern f32 fn_800F00D8(f32);
+static inline f32 asin_801531F0(f32 x) {
+    if (x >= 1.0f) {
+        return 1.5707964f;
+    }
+    if (x <= -1.0f) {
+        return -1.5707964f;
+    }
+    return fn_800F00D8(x);
+}
 typedef struct FnEnt {
     s32 type;
     s32 a;
