@@ -610,6 +610,8 @@ typedef struct { s16 a; u8 b; u8 c; s16 d; s16 e; } P97E40;
 typedef struct F2A8 { s32 *unk0; void *unk4; u8 pad8[0x18]; u8 unk20; u8 pad21[3]; struct F2AC *unk24; } F2A8;
 typedef struct F2AC { u8 pad[8]; u16 unk8; u8 padA[6]; u8 unk10, unk11, unk12; } F2AC;
 typedef struct F2V { f32 x, y, z; } F2V;
+typedef struct F5470Obj { u8 pad0[0x10]; s32 unk10; u8 pad14[4]; u32 *unk18; u8 pad1C[4]; s32 unk20; u8 pad24[0x10]; s32 unk34; u32 flags[4]; s32 unk48[4]; s32 unk58[4]; s32 unk68[4]; } F5470Obj;
+typedef struct F5470Par { u8 pad0[0x148]; u32 unk148; u8 pad14C[8]; s32 unk154; s32 unk158; u8 pad15C[8]; s32 unk164; s32 unk168; s32 unk16C; s32 unk170; } F5470Par;
 typedef struct Fn50F90Ent { u8 pad0[0x20]; u32 unk20; u32 unk24; u32 unk28; u8 pad2C[0x14]; } Fn50F90Ent;
 typedef struct Fn50F90Obj { u8 pad0[0x10]; s32 unk10; u8 pad14[0xC]; s32 unk20; u8 pad24[0x10]; s32 unk34; u32 flags[4]; s32 unk48[4]; s32 unk58[4]; } Fn50F90Obj;
 typedef struct E0 {
@@ -33037,8 +33039,9 @@ s32 fn_80099704(s32 *arg0, u32 arg1) {
         fn_800A60EC(0x800, (f32)(lbl_801FF6D4 * 2));
         fn_800A6218();
         if (lbl_801AA1F8[0] == 0) {
-            *(f32 *)(b + 0xC6C8) = lbl_802010C4 * *(f32 *)(lbl_801A8C74 + 4) + *(f32 *)(b + 0xC6C8);
-            *(f32 *)(b + 0xC6D0) = -(lbl_802010C4 * *(f32 *)(lbl_801A8C74 + 8) - *(f32 *)(b + 0xC6D0));
+            f32 k = lbl_802010C4;
+            *(f32 *)(b + 0xC6C8) = k * *(f32 *)(lbl_801A8C74 + 4) + *(f32 *)(b + 0xC6C8);
+            *(f32 *)(b + 0xC6D0) = -(k * *(f32 *)(lbl_801A8C74 + 8) - *(f32 *)(b + 0xC6D0));
         }
         sp10[0] = lbl_80200FBC;
         sp10[1] = lbl_80200FBC;
