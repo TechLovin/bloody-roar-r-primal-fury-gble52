@@ -6900,17 +6900,16 @@ int fn_800FD4BC(TQ_800FD4BC *queue) {
 
 extern char lbl_8019FF70[];
 s32 fn_800FD558(void) {
-    s32 i;
-    s32 en;
-    s32 cc = 0;
-    CQ_800FD558 *p;
+    CQ_800FD558 *act = (CQ_800FD558 *)0x800000DC;
+    CQ_800FD558 *rq = (CQ_800FD558 *)RunQueue_801CFE58;
     CThr_800FD558 *thread;
     char *s = lbl_8019FF70;
-    CQ_800FD558 *rq = (CQ_800FD558 *)RunQueue_801CFE58;
-    CQ_800FD558 *act = (CQ_800FD558 *)0x800000DC;
-    en = OSDisableInterrupts();
-    p = rq;
-    for (i = 0; i <= 31; i++, p++) {
+    s32 cc = 0;
+    s32 en = OSDisableInterrupts();
+    s32 i;
+    thread = (CThr_800FD558 *)rq;
+    for (i = 0; i <= 31; i++, thread = (CThr_800FD558 *)((CQ_800FD558 *)thread + 1)) {
+        CQ_800FD558 *p = (CQ_800FD558 *)thread;
         if (RunQueueBits_801FF9D0 & (1 << (31 - i))) {
             ARPT(0x566, 0, p->head != 0 && p->tail != 0);
         } else {
@@ -12333,9 +12332,6 @@ void fn_8010984C(s32 idx, PadCmdOut *d, u32 *src) {
     extern u8 lbl_801D0E98[];
     extern u32 lbl_801FEF80;
     u8 *tbl;
-    s8 t;
-    u8 b;
-    u8 a;
     u8 uv;
     u8 ut;
     d->a = (src[0] >> 16) & 0x3FFF;
@@ -12354,20 +12350,16 @@ void fn_8010984C(s32 idx, PadCmdOut *d, u32 *src) {
         d->u9 = (src[1] << 4) & 0xF0;
         break;
     case 0x100:
-        t = (src[1] >> 24) & 0xF0;
-        d->s4 = t;
-        t = (src[1] >> 20) & 0xF0;
-        d->s5 = t;
+        { s8 q = (src[1] >> 24) & 0xF0; d->s4 = q; }
+        { s8 q = (src[1] >> 20) & 0xF0; d->s5 = q; }
         d->u6 = src[1] >> 16;
         d->u7 = src[1] >> 8;
         d->u8_ = src[1] & 0xF0;
         d->u9 = (src[1] << 4) & 0xF0;
         break;
     case 0x200:
-        t = (src[1] >> 24) & 0xF0;
-        d->s4 = t;
-        t = (src[1] >> 20) & 0xF0;
-        d->s5 = t;
+        { s8 q = (src[1] >> 24) & 0xF0; d->s4 = q; }
+        { s8 q = (src[1] >> 20) & 0xF0; d->s5 = q; }
         d->u6 = (src[1] >> 16) & 0xF0;
         d->u7 = (src[1] >> 12) & 0xF0;
         d->u8_ = src[1] >> 8;
@@ -12395,10 +12387,10 @@ void fn_8010984C(s32 idx, PadCmdOut *d, u32 *src) {
     d->s3 -= 0x80;
     d->s4 -= 0x80;
     d->s5 -= 0x80;
-    CLAMP2(s2, 2)
-    CLAMP2(s3, 3)
-    CLAMP2(s4, 4)
-    CLAMP2(s5, 5)
+    CLAMP3(s2, 2)
+    CLAMP3(s3, 3)
+    CLAMP3(s4, 4)
+    CLAMP3(s5, 5)
     uv = tbl[6];
     ut = d->u6;
     if (ut < uv) ut = uv;
@@ -13183,9 +13175,10 @@ void fn_8010B974(s32 unused, void *arg1) {
     extern Blk8010B974 *lbl_801FFBE4;
     extern Blk8010B974 *lbl_801FFBE8;
     extern Blk8010B974 *lbl_801FFBEC;
-    u8 sp10[0x2C8];
+    volatile u16 *dsp = (volatile u16 *)0xCC005000;
     s32 r;
-    *(volatile u16 *)0xCC00500A = (u16)((*(volatile u16 *)0xCC00500A & ~0x28) | 0x80);
+    u8 sp10[0x2C8];
+    dsp[5] = (u16)((dsp[5] & ~0x28) | 0x80);
     OSClearContext(sp10);
     OSSetCurrentContext(sp10);
     while (fn_8010B7C0() == 0) {
@@ -18872,6 +18865,7 @@ void __GXInitGX(void) {
     fn_8011E118(0x23, 0x16);
     fn_8011E9B0();
 }
+#pragma optimization_level reset
 
 extern s32 fn_800FCED4(s32);
 extern void fn_800FD15C(s32);
