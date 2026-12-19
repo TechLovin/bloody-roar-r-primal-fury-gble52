@@ -814,6 +814,7 @@ void fn_8005ACF0(void *arg0);
 void fn_800B7170(s32 *arg0);
 void fn_8008B5F0(void);
 void fn_800A5ED8(s32, s32);
+void fn_800A5F34(s16 arg0, s32 arg1);
 void fn_800A5F90(s8 a, s8 b, s8 c);
 void fn_800A600C(s16 arg0, s16 arg1);
 void fn_800A6038(s16 arg0, s16 arg1);
@@ -3360,23 +3361,26 @@ void fn_8000B310(void *fmt, ...) {
 void *fn_8000B380(void) {
     extern s16 lbl_801AA188[];
     extern s32 lbl_801AA210[];
-    extern s32 lbl_801FD8A8;
-    extern s32 lbl_801FD8AC;
-    extern s32 lbl_801FD8B0;
-    extern s32 lbl_801FD8B4;
+    extern Col8B380 lbl_801FD8A8;
+    extern Col8B380 lbl_801FD8AC;
+    extern Col8B380 lbl_801FD8B0;
+    extern Col8B380 lbl_801FD8B4;
     extern f32 lbl_80200230;
     extern f32 lbl_80200234;
     extern f32 lbl_80200238;
-    extern s32 *fn_8014F5F4();
+    extern u32 *fn_8014F5F4();
     extern void fn_8014F5EC();
-    extern s32 fn_800F76DC();
-    s32 sp8;
+    extern u32 fn_800F76DC();
+    Col8B380 sp8;
     f32 temp_f1;
     f32 var_f5;
-    s32 temp_r3;
+    u32 temp_r3;
     s32 temp_r9;
-    s32 *temp_r31;
-    f32 *fp = (f32 *)lbl_801AA210;
+    u32 *temp_r31;
+    struct {
+        s32 f0; s32 f4; s32 f8; Col8B380 fc; s32 f10; u8 pad[0x74];
+        f32 f88; f32 f8c; f32 f90; Col8B380 f94; f32 f98; Col8B380 f9c; f32 fa0;
+    } *p = (void *)lbl_801AA210;
 
     if (lbl_801AA188[0] <= 1) {
         return 0;
@@ -3384,14 +3388,14 @@ void *fn_8000B380(void) {
     temp_r31 = fn_8014F5F4();
     fn_8014F5EC();
     temp_r3 = fn_800F76DC();
-    temp_r9 = (u32)(temp_r31[0] + 0xFFFFF) >> 20;
+    temp_r9 = (temp_r31[0] + 0xFFFFF) >> 20;
     if (temp_r9 == 0) {
         return 0;
     }
     lbl_801AA210[1] = 1;
     lbl_801AA210[2] = temp_r9;
     sp8 = lbl_801FD8A8;
-    lbl_801AA210[3] = sp8;
+    *(Col8B380 *)&lbl_801AA210[3] = sp8;
     lbl_801AA210[4] = -1;
     lbl_801AA210[0] = (s32)&lbl_801AA210[0x22];
     lbl_801AA210[0x23] = 2;
@@ -3400,27 +3404,27 @@ void *fn_8000B380(void) {
     if (temp_f1 > lbl_80200234) {
         var_f5 = lbl_80200234;
     }
-    fp[0x24] = var_f5;
-    lbl_801AA210[0x25] = sp8;
-    var_f5 = var_f5 + (((f32)(u32)temp_r31[2] / lbl_80200230) / (f32)temp_r9);
+    ((f32 *)lbl_801AA210)[0x24] = var_f5;
+    *(Col8B380 *)&lbl_801AA210[0x25] = sp8;
+    var_f5 = var_f5 + (((f32)temp_r31[2] / lbl_80200230) / (f32)temp_r9);
     if (var_f5 > lbl_80200234) {
         var_f5 = lbl_80200234;
     }
-    fp[0x26] = var_f5;
-    lbl_801AA210[0x27] = lbl_801FD8AC;
-    var_f5 = var_f5 + (((f32)(u32)temp_r31[3] / lbl_80200230) / (f32)temp_r9);
+    ((f32 *)lbl_801AA210)[0x26] = var_f5;
+    *(Col8B380 *)&lbl_801AA210[0x27] = lbl_801FD8AC;
+    var_f5 = var_f5 + (((f32)temp_r31[3] / lbl_80200230) / (f32)temp_r9);
     if (var_f5 > lbl_80200234) {
         var_f5 = lbl_80200234;
     }
-    fp[0x28] = var_f5;
-    lbl_801AA210[0x29] = lbl_801FD8B0;
+    ((f32 *)lbl_801AA210)[0x28] = var_f5;
+    *(Col8B380 *)&lbl_801AA210[0x29] = lbl_801FD8B0;
     var_f5 = var_f5 + (((f32)(temp_r31[4] - temp_r3) / lbl_80200230) / (f32)temp_r9);
     if (var_f5 > lbl_80200234) {
         var_f5 = lbl_80200234;
     }
-    fp[0x2A] = var_f5;
-    lbl_801AA210[0x2B] = lbl_801FD8B4;
-    fp[0x2C] = lbl_80200238;
+    ((f32 *)lbl_801AA210)[0x2A] = var_f5;
+    *(Col8B380 *)&lbl_801AA210[0x2B] = lbl_801FD8B4;
+    ((f32 *)lbl_801AA210)[0x2C] = lbl_80200238;
     lbl_801AA210[0x22] = 0;
     return lbl_801AA210;
 }
@@ -9804,7 +9808,7 @@ void fn_800220C8(void *arg, s32 b) {
     s32 i;
     s32 sum;
     u8 *q;
-    u16 *e;
+    u16 *p;
     if (a[5] == 0) {
         return;
     }
@@ -9822,8 +9826,8 @@ void fn_800220C8(void *arg, s32 b) {
     case 10:
     case 11:
     case 12:
-        e = (u16 *)(g + *(s16 *)((u8 *)a + 0xA) * 0x32);
-        e[0x54c / 2]++;
+        p = (u16 *)(g + 0x54c + *(s16 *)((u8 *)a + 0xA) * 0x32);
+        p[0]++;
         *(s32 *)(g + 0x20) = 1;
         return;
     case 8:
@@ -9835,9 +9839,8 @@ void fn_800220C8(void *arg, s32 b) {
         }
         *(s32 *)(g + 0x20) = 1;
         sum = 0;
-        e = (u16 *)(g + 0x54c);
-        for (i = 1; i <= 17; i++) {
-            sum += *(u16 *)((u8 *)e + i * 0x32);
+        for (i = 1; i < 18; i++) {
+            sum += *(u16 *)(g + 0x54c + i * 0x32);
         }
 #define FL (*(u32 *)((u8 *)lbl_801AA12C + 0x24))
         if (!(FL & 4)) {
