@@ -5250,13 +5250,14 @@ s32 fn_8000BA58(s32 arg0, s32 arg1, s32 arg2, s32 arg3) {
     if (temp_r3 != 0U) {
         return temp_r3;
     }
-    if (lbl_801FF4A0 == 0) {
+    switch (lbl_801FF4A0) {
+    case 0:
         return fn_8000BAF4(arg0, arg1, arg2, arg3);
+    case -1:
+    default:
+        fn_8000B310(lbl_8017BA68);
+        return 0;
     }
-    if (lbl_801FF4A0 < 0) {
-    }
-    fn_8000B310(lbl_8017BA68);
-    return 0;
 }
 
 s32 fn_8000BAF4(s32 arg0, s32 arg1, s32 arg2, s32 arg3) {
@@ -30187,7 +30188,7 @@ static inline u8 *fn_80046868_mk(s32 a, s32 b, s32 c) {
     extern s32 fn_80046740(void);
     void *fn_801623A4(s32, s32, s32);
     u8 *n = fn_801623A4(a, b, c);
-    fn_80046868_ini(n, fn_80046740());
+    fn_80046868_ini1(n, fn_80046740());
     return n;
 }
 
@@ -72769,33 +72770,36 @@ void fn_800E5914(void *arg0) {
     extern void **lbl_801FF850;
     extern void **lbl_801FF854;
     void fn_800085D0(void);
+    void **h;
+    void **e;
+    void **q;
+    void **n;
     void **p;
-    for (p = ((void ***)arg0)[3]; (void **)p[0] != (void **)1; p = (void **)p[2]) {
-        void **n = (void **)p[0];
-        void **q;
-        for (q = (void **)n[8]; (void **)q[0] != (void **)1; q = (void **)q[2]) {
-            void **e = (void **)q[0];
+    p = ((void ***)arg0)[3];
+    while ((n = (void **)p[0]) != (void **)1) {
+        q = (void **)n[8];
+        while ((e = (void **)q[0]) != (void **)1) {
             void **prev = (void **)e[1];
             void **ent = e - 1;
             void **next = (void **)e[2];
-            void **h;
             prev[2] = next;
             next[1] = prev;
             h = lbl_801FF854;
             ent[0] = *h;
             *h = ent;
+            q = (void **)q[2];
         }
         {
             void **a = (void **)n[2];
             void **b = (void **)n[3];
             void **ent = n - 1;
-            void **h;
             a[2] = b;
             b[1] = a;
             h = lbl_801FF850;
             ent[0] = *h;
             *h = ent;
         }
+        p = (void **)p[2];
     }
     fn_800085D0();
 }
