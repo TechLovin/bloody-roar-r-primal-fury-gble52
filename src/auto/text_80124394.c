@@ -23,47 +23,57 @@ extern f32 lbl_8020193C;
 extern void fn_801361D4(u32 *);
 extern void fn_80123B2C(void *);
 
+static inline void snd_set(SndEnt *e, f32 v, f32 zero, f32 one, u32 frames, s8 a3, s32 id) {
+    e->f2C = a3;
+    e->id = id;
+    if (frames != 0) {
+        e->start = e->cur;
+        e->tgt = v;
+        e->fC = zero;
+        e->f10 = one / (f32)frames;
+    } else {
+        e->tgt = v;
+        e->cur = v;
+        if ((u32)(e->id + 0x10000) != 0xFFFF) {
+            fn_80123B2C(e);
+        }
+    }
+}
+
 #define SND_SET(e, i, v, id_) \
-    (e)->f2C = arg3; \
-    (e)->id = (id_); \
-    if (sp14 != 0) { \
-        (e)->start = (e)->cur; \
-        (e)->tgt = (v); \
-        (e)->fC = zero; \
-        (e)->f10 = one / (f32)sp14; \
-    } else { \
-        (e)->tgt = (v); \
-        (e)->cur = (v); \
-        if ((u32)((e)->id + 0x10000) != 0xFFFF) { \
-            fn_80123B2C(e); \
-        } \
-    } \
+    snd_set(e, v, zero, one, sp14, arg3, id_); \
     lbl_801FFCE0 |= 1 << (i);
 
 void fn_80124394(u8 arg0, u16 arg1, u8 arg2, s8 arg3, s32 arg4) {
     u32 sp14 = arg1;
+    u8 *base = lbl_801E1618;
     SndEnt *e;
     s32 i;
     u8 t;
-    f32 zero = lbl_80201910;
-    f32 one = lbl_8020193C;
+    f32 v, one, zero;
     if (arg1 != 0) {
         fn_801361D4(&sp14);
     }
     switch (arg2) {
     case 0xFF:
-        e = (SndEnt *)(lbl_801E1618 + 0x5D4);
+        e = (SndEnt *)(base + 0x5D4);
+        v = lbl_80201904 * (f32)arg0;
+        zero = lbl_80201910;
+        one = lbl_8020193C;
         for (i = 0; i < 0x20; i++, e++) {
             if (e->type == 0 || e->type == 1) {
-                SND_SET(e, i, lbl_80201904 * (f32)arg0, -1);
+                SND_SET(e, i, v, -1);
             }
         }
         return;
     case 0xFC:
-        e = (SndEnt *)(lbl_801E1618 + 0x5D4);
+        e = (SndEnt *)(base + 0x5D4);
+        v = lbl_80201904 * (f32)arg0;
+        zero = lbl_80201910;
+        one = lbl_8020193C;
         for (i = 0; i < 0x20; i++, e++) {
             if (e->type == 2 || e->type == 3) {
-                SND_SET(e, i, lbl_80201904 * (f32)arg0, -1);
+                SND_SET(e, i, v, -1);
             }
         }
         return;
@@ -79,15 +89,20 @@ void fn_80124394(u8 arg0, u16 arg1, u8 arg2, s8 arg3, s32 arg4) {
     case 0xFE:
         t = 1;
     loop:
-        e = (SndEnt *)(lbl_801E1618 + 0x5D4);
+        e = (SndEnt *)(base + 0x5D4);
+        v = lbl_80201904 * (f32)arg0;
+        zero = lbl_80201910;
+        one = lbl_8020193C;
         for (i = 0; i < 0x20; i++, e++) {
             if (e->type == t) {
-                SND_SET(e, i, lbl_80201904 * (f32)arg0, -1);
+                SND_SET(e, i, v, -1);
             }
         }
         return;
     default:
-        e = (SndEnt *)(lbl_801E1618 + 0x5D4) + arg2;
+        e = (SndEnt *)(base + 0x5D4) + arg2;
+        zero = lbl_80201910;
+        one = lbl_8020193C;
         SND_SET(e, arg2, lbl_80201904 * (f32)arg0, arg4);
         return;
     }
