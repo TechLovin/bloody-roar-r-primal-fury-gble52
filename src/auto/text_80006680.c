@@ -16,7 +16,7 @@ static inline int fn_80042280_chk(u8 *s, u8 *o) {
     } else if (*(u32 *)(o + 0x818) & 0x200) {
         r = 1;
     } else if (*(s32 *)(o + 0x2B0) > 0) {
-        if ((0x40000F & *(u32 *)(o + 0x130)) - 0x400000 == 0xF) {
+        if ((*(u32 *)(o + 0x130) & 0x40000F) - 0x400000 == 0xF) {
             r = 1;
         } else if (*(u16 *)(o + 0x370) & 0x270) {
             u32 f;
