@@ -4146,7 +4146,7 @@ s32 fn_800127A4(void *arg0) {
         }
         *(u32 *)p |= 0x1D0;
     }
-    fn_80006854(*(f32 *)(q + 0x6C), *(f32 *)(q + 0x4C));
+    return fn_80006854(*(f32 *)(q + 0x6C), *(f32 *)(q + 0x4C));
 }
 
 void fn_80012874(void *arg0, f32 *arg1) {
@@ -4269,14 +4269,17 @@ void fn_80012E54(void *arg0, u32 arg1) {
     u32 *p = *(u32 **)((char *)arg0 + 0x2C);
     if (p != NULL) {
         if ((*p & 3) == 0) {
-            s32 g;
+            s32 v;
             if (*p & 0x80) {
                 fn_80013BC4();
             } else {
                 fn_80013B80();
             }
-            g = *(s32 *)(lbl_801AA0EC + 0x34);
-            fn_8014EF50((g == 0 && (*p & 0x100)) ? 1 : g, 0);
+            v = *(s32 *)(lbl_801AA0EC + 0x34);
+            if (v == 0 && (*p & 0x100)) {
+                v = 1;
+            }
+            fn_8014EF50(v, 0);
             goto tail;
         }
     } else {
