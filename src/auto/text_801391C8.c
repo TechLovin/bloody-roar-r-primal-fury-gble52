@@ -5827,12 +5827,14 @@ void fn_80144888(void *arg0_, f32 ang) {
     f32 v[3];
     f32 b[3];
     f32 a[3];
-    f32 pad0[2];
+    volatile f32 y1;
+    volatile f32 y0;
     f32 pad1[7];
     f32 sp34[3];
     f32 sp28[3];
     f32 sp1C[3];
-    f32 len;
+    f32 d;
+    f64 e;
     if (arg0 != NULL) {
         if (arg0[2] & 1) {
             if (arg0 != NULL) {
@@ -5860,13 +5862,29 @@ void fn_80144888(void *arg0_, f32 ang) {
                 fn_80103B98(v, v);
             }
             if (1.0 - __fabs(v[1]) < 1e-3) {
-                len = sqrt_80143A90(v[1] * v[1] + v[2] * v[2]);
-                r[0] = len;
+                d = v[1] * v[1] + v[2] * v[2];
+                if (d > 0.0f) {
+                    e = __frsqrte(d);
+                    e = 0.5 * e * (3.0 - ((f64) d * (e * e)));
+                    e = 0.5 * e * (3.0 - ((f64) d * (e * e)));
+                    e = 0.5 * e * (3.0 - ((f64) d * (e * e)));
+                    y1 = (f32) ((f64) d * e);
+                    d = y1;
+                }
+                r[0] = d;
                 r[1] = v[1] * (-v[0] / r[0]);
                 r[2] = v[2] * (-v[0] / r[0]);
             } else {
-                len = sqrt_80143A90(v[0] * v[0] + v[2] * v[2]);
-                r[1] = len;
+                d = v[0] * v[0] + v[2] * v[2];
+                if (d > 0.0f) {
+                    e = __frsqrte(d);
+                    e = 0.5 * e * (3.0 - ((f64) d * (e * e)));
+                    e = 0.5 * e * (3.0 - ((f64) d * (e * e)));
+                    e = 0.5 * e * (3.0 - ((f64) d * (e * e)));
+                    y0 = (f32) ((f64) d * e);
+                    d = y0;
+                }
+                r[1] = d;
                 r[0] = v[0] * (-v[1] / r[1]);
                 r[2] = v[2] * (-v[1] / r[1]);
             }
@@ -16198,31 +16216,33 @@ void fn_80163FC4(u8 arg0, f32 farg0, f32 farg1) {
 
 f32 fn_80163C24(s8 c, s32 *p, f32 a, f32 b);
 
-#define HEXV(dst, ch)                          \
-    {                                          \
-        s32 c_ = (ch);                         \
-        if (c_ < 0x47) {                       \
-            if (c_ < 10) {                     \
-                if (c_ >= 0) dst = c_ - '0';   \
-                else dst = 0;                  \
-            } else if (c_ >= 'A') {            \
-                dst = c_ - 'A' + 10;           \
-            } else dst = 0;                    \
-        } else if (c_ < 'g') {                 \
-            if (c_ >= 'a') dst = c_ - 'a' + 10; \
-            else dst = 0;                      \
-        } else dst = 0;                        \
+#pragma push
+#pragma auto_inline on
+#pragma dont_inline off
+static inline s32 hexval_f(s32 c) {
+    if (c < 0x47) {
+        if (c < 10) {
+            if (c >= 0) return c - '0';
+        } else if (c >= 'A') {
+            return c - 'A' + 10;
+        }
+    } else if (c < 'g') {
+        if (c >= 'a') return c - 'a' + 10;
     }
+    return 0;
+}
+#pragma pop
 
 s32 fn_80164088(s8 *str, u8 *col, f32 x, f32 y) {
     s32 i;
     s32 tmp;
+    s32 *p = &tmp;
     s32 lo, hi;
     if (str == NULL) return (s32)x;
     for (i = 0; str[i] != 0; i++) {
         if (str[i] != '\\') {
             tmp = *(s32 *)col;
-            x += fn_80163C24(str[i], &tmp, x, y);
+            x += fn_80163C24((s8)str[i], p, x, y);
         } else {
             i++;
             switch (str[i]) {
