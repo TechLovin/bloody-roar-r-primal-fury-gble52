@@ -8742,27 +8742,28 @@ s32 fn_80102C74(void) {
     return 0;
 }
 
+static inline s32 getCurrentFieldEvenOdd(void) {
+    volatile u16 *p = (volatile u16 *)0xCC00202C;
+    u8 *st;
+    u32 v, h, h2, x;
+    h = p[0] & 0x7FF;
+    do {
+        h2 = h;
+        h = p[0] & 0x7FF;
+        x = p[1] & 0x7FF;
+    } while (h2 != h);
+    st = lbl_801FFA48;
+    v = (h - 1) * 2 + (x - 1) / *(u16 *)(st + 0x1A);
+    if (v < *(u16 *)(st + 0x18)) return 1;
+    return 0;
+}
+
 s32 fn_80102CDC(void) {
     extern char lbl_801D0BF0[];
-    volatile u16 *p = (volatile u16 *)0xCC002000;
-    volatile u16 *q = (volatile u16 *)0xCC002000;
     s32 enabled;
     s32 r;
-    u32 a, b, c;
-    VIInfo *vi;
     enabled = OSDisableInterrupts();
-    a = p[0x16] & 0x7FF;
-    do {
-        c = a;
-        a = p[0x16] & 0x7FF;
-        b = q[0x17] & 0x7FF;
-    } while (c != a);
-    vi = (VIInfo *)lbl_801FFA48;
-    if ((a - 1) * 2 + (b - 1) / vi->unk1A < vi->unk18) {
-        r = 1;
-    } else {
-        r = 0;
-    }
+    r = fn_80102C74();
     OSRestoreInterrupts(enabled);
     return (r ^ 1) ^ (*(u16 *)(lbl_801D0BF0 + 0xA) & 1);
 }
@@ -15669,7 +15670,7 @@ s32 fn_80111E64(void *arg0, s32 arg1, s32 arg2, s32 arg3, void *arg4) {
 }
 
 extern s32 fn_8010ECD8(s32, u16, void (*)(s32, s32));
-#pragma peephole on
+#pragma scheduling off
 void fn_80111F78(s32 arg0, s32 arg1) {
     char *p = lbl_801D0ED8 + arg0 * 0x110;
     void (*cb)(s32, s32) = *(void (**)(s32, s32))(p + 0xD0);
@@ -15681,7 +15682,7 @@ void fn_80111F78(s32 arg0, s32 arg1) {
         }
     }
 }
-
+#pragma scheduling reset
 extern s32 fn_801111A0(void *, s32, s32 *);
 #pragma peephole on
 s32 fn_8011201C(s32 arg0, s32 arg1, void *arg2) {
