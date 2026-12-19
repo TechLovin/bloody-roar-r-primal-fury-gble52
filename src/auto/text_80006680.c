@@ -2839,8 +2839,8 @@ void fn_800077F8(arg0, arg1)
 Blk **arg0;
 Blk *arg1;
 {
-    Blk *p = arg1[-2].a;
     Blk *blk = arg1 - 2;
+    Blk *p = blk->a;
     Blk *next = blk->b;
     Blk *pa = p->a;
     blk->c = 0;
@@ -57724,7 +57724,6 @@ void fn_800BBBF8(void) {
 
 void fn_800BBC24(void) {
     if (fn_800BBC24_b(fn_800BBC24_a()) != 0) {
-        return;
     }
 }
 
@@ -70345,14 +70344,15 @@ void fn_800E79A4(void *arg0) {
     void fn_800085D0(void *);
     s32 **node = *(s32 ***)((char *)arg0 + 0x10);
     s32 *p;
+    s32 **l;
     while ((u32)(p = *node) != 1) {
-        s32 **l = lbl_801FF84C;
+        l = lbl_801FF84C;
         *--p = (s32)*l;
         *l = p;
         node = (s32 **)node[2];
     }
-    if (*(u32 *)((char *)arg0 + 0x34) != 0) {
-        fn_800077F8(lbl_801A8760, *(u32 *)((char *)arg0 + 0x34));
+    if (*(s32 *)((char *)arg0 + 0x34) != 0) {
+        fn_800077F8(lbl_801A8760, *(s32 *)((char *)arg0 + 0x34));
     }
     fn_800085D0(arg0);
 }
