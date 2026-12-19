@@ -3119,13 +3119,12 @@ void fn_800F7034(void *arg0) {
 }
 
 void DecrementerExceptionCallback(u32 exception, void *context) {
+    u8 ctx[0x2c8];
     DAlarm *alarm;
     DAlarm *next;
     DAlarm *head;
     void (*handler)(DAlarm *, void *);
     s64 time;
-    s64 delta;
-    u8 ctx[0x2c8];
 
     time = __OSGetSystemTime();
     alarm = (DAlarm *)AlarmQueue_801FF950.head;
@@ -3133,7 +3132,7 @@ void DecrementerExceptionCallback(u32 exception, void *context) {
         OSLoadContext(context);
     }
     if (time < alarm->fire) {
-        DSetTimer2(alarm, delta);
+        DSetTimer(alarm);
         OSLoadContext(context);
     }
     next = alarm->next;
@@ -3150,7 +3149,7 @@ void DecrementerExceptionCallback(u32 exception, void *context) {
     }
     head = (DAlarm *)AlarmQueue_801FF950.head;
     if (head != 0) {
-        DSetTimer2(head, delta);
+        DSetTimer(head);
     }
     OSDisableScheduler();
     OSClearContext((OSCtx *)ctx);
@@ -15151,7 +15150,8 @@ void fn_8011B930(void) {
 }
 
 void __GXSetTmemConfig(s32 arg0) {
-    if (arg0 == 1) {
+    switch (arg0) {
+    case 1:
         GX_BP(0x8C0D8000); GX_BP(0x900DC000);
         GX_BP(0x8D0D8800); GX_BP(0x910DC800);
         GX_BP(0x8E0D9000); GX_BP(0x920DD000);
@@ -15160,9 +15160,9 @@ void __GXSetTmemConfig(s32 arg0) {
         GX_BP(0xAD0DA800); GX_BP(0xB10DE800);
         GX_BP(0xAE0DB000); GX_BP(0xB20DF000);
         GX_BP(0xAF0DB800); GX_BP(0xB30DF800);
-    } else {
-        if (arg0 < 1) {
-        }
+        break;
+    case 0:
+    default:
         GX_BP(0x8C0D8000); GX_BP(0x900DC000);
         GX_BP(0x8D0D8400); GX_BP(0x910DC400);
         GX_BP(0x8E0D8800); GX_BP(0x920DC800);
@@ -15171,6 +15171,7 @@ void __GXSetTmemConfig(s32 arg0) {
         GX_BP(0xAD0D9400); GX_BP(0xB10DD400);
         GX_BP(0xAE0D9800); GX_BP(0xB20DD800);
         GX_BP(0xAF0D9C00); GX_BP(0xB30DDC00);
+        break;
     }
 }
 
