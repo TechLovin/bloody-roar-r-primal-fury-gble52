@@ -360,6 +360,13 @@ void fn_801197CC(u32, u32);
 extern f32 fn_80103CB4(f32 *, f32 *);
 typedef struct { f32 a, b, c, d; } V4_17;
 typedef struct { f32 x, y, z; } V3_17;
+static inline V3_17 pos17(f32 *q) {
+    V3_17 r;
+    r.x = q[3];
+    r.y = q[7];
+    r.z = q[11];
+    return r;
+}
 static inline void snd_put16(u8 **cur, u32 v) {
     u8 *q = *cur;
     q[1] = v;
@@ -6569,7 +6576,6 @@ f32 fn_80017AD4(char *arg0, Node17 *arg1, f32 lim) {
     f32 best = lbl_802002DC;
     f32 zero = lbl_802002D0;
     f32 d;
-    f32 v[3];
     f32 *q;
     f32 *p;
     *(u32 *)(lbl_801A8D78 + 0x864) = 0;
@@ -6581,23 +6587,25 @@ f32 fn_80017AD4(char *arg0, Node17 *arg1, f32 lim) {
                 ok = 0;
                 p = (f32 *)s;
                 if ((s->flags & 0x10) && (s->flags & 0x8000000)) {
+                    V3_17 v;
                     q = *(f32 **)((u8 *)s + 4);
                     ok = 1;
-                    v[0] = q[3];
-                    v[1] = q[7];
-                    v[2] = q[11];
-                    p[4] = v[0] + p[12];
-                    p[5] = v[1] + p[13];
-                    p[6] = v[2] + p[14];
+                    v.x = q[3];
+                    v.y = q[7];
+                    v.z = q[11];
+                    p[4] = v.x + p[12];
+                    p[5] = v.y + p[13];
+                    p[6] = v.z + p[14];
                 } else if ((s->flags & 0x20) && (s->flags & 0x4000000)) {
+                    V3_17 v;
                     q = *(f32 **)((u8 *)s + 4);
                     ok = 1;
-                    v[0] = q[3];
-                    v[1] = q[7];
-                    v[2] = q[11];
-                    p[4] = v[0] + p[8];
-                    p[5] = v[1] + p[9];
-                    p[6] = v[2] + p[10];
+                    v.x = q[3];
+                    v.y = q[7];
+                    v.z = q[11];
+                    p[4] = v.x + p[8];
+                    p[5] = v.y + p[9];
+                    p[6] = v.z + p[10];
                 }
                 if (ok && p[5] < lim) {
                     d = *(f32 *)(arg0 + 4) - p[5];
