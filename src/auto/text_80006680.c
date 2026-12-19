@@ -33558,7 +33558,6 @@ s32 fn_80055908(u8 *arg0, u8 *arg1, s32 arg2) {
     u8 *tab = lbl_801A8C74 + 0x20;
     u32 a = *(u32 *)(tab + (*(s32 *)(arg0 + 0x34) << 6));
     u32 b;
-    s32 off;
     if ((a & 0x10008) && !(a & 0xC0003)) {
         fn_8008F5E8(0x300, 7, 0x7F00, 0);
         do {
@@ -33584,8 +33583,7 @@ s32 fn_80055908(u8 *arg0, u8 *arg1, s32 arg2) {
         } while (fn_80054C10(arg1, *(s32 *)(arg1 + 0x14C)) == 0);
         fn_80059F38(arg0, arg1, arg2);
     }
-    off = *(s32 *)(arg0 + 0x34) << 6;
-    b = *(u32 *)(tab + off);
+    b = *(u32 *)(tab + (*(s32 *)(arg0 + 0x34) << 6));
     if ((b & 0x80002) && !(b & 0x3000C)) {
         if (fn_80055558((S55558 *)arg0, arg1, 1) != 0) {
             return 1;
@@ -33598,7 +33596,7 @@ s32 fn_80055908(u8 *arg0, u8 *arg1, s32 arg2) {
         }
         goto end;
     }
-    if (*(u32 *)(lbl_801A8C74 + off + 0x28) & 0x500) {
+    if (*(u32 *)(lbl_801A8C74 + (*(s32 *)(arg0 + 0x34) << 6) + 0x28) & 0x500) {
         if (*(u32 *)(arg1 + 0x148) & 1) {
             if (fn_80054B08((s32 *)arg0) != 0) {
                 fn_8008F5E8(0x300, 1, 0x7F00, 0);
@@ -59866,7 +59864,7 @@ void fn_800BEDA4(void *pp, u32 bb, u32 flags, u8 *dst) {
             break;
         case 3: {
             s32 m = 3 << sh;
-            *(u16 *)(a + 0x36) = m | (*(u16 *)(a + 0x36) & ~m);
+            *(u16 *)(a + 0x36) = (*(u16 *)(a + 0x36) & ~m) | m;
             break;
         }
         }
@@ -69478,10 +69476,12 @@ s32 fn_800E2D6C(u8 *obj, u32 arg1);
 void fn_800E3D40(char *arg0);
 void *fn_800E2AB0(int arg0, int arg1, int arg2) {
     int size;
+    int id;
     PoolNode *n;
     PoolHead *h;
-    int id, i;
+    int i;
     void *e;
+    PoolNode *c;
 
     h = (PoolHead *)fn_80007F88(0x10, (void *)fn_800E2D6C, 0x40);
     if (h == 0) {
@@ -69505,9 +69505,9 @@ void *fn_800E2AB0(int arg0, int arg1, int arg2) {
     h->a20 = arg2;
     i = arg2;
     if (arg2 > 0) {
-        for (; i > 0; i--) {
-            PoolLink(h, n, e);
-            n++;
+        for (c = n; i > 0; i--) {
+            PoolLink(h, c, e);
+            c = c + 1;
         }
     }
     return h;
