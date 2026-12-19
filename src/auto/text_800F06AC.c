@@ -1529,15 +1529,20 @@ s32 fn_800F2078(s32 arg0) {
     return ret;
 }
 #pragma peephole reset
-s32 fn_800F20FC(s32 a0, s32 a1, s32 a2) {
+void fn_800F20FC(s32 a0, s32 a1, s32 a2) {
     B800F *b = (B800F *)a0;
+    u32 n;
     fn_800F1800((void *)a0, 1);
-    if (b->count < 0x880U) {
-        b->data[b->count++] = a1;
+    n = b->count;
+    if (n < 0x880U) {
+        b->count = n + 1;
+        b->data[n] = a1;
         b->size++;
     }
-    if (b->count < 0x880U) {
-        b->data[b->count++] = a2;
+    n = b->count;
+    if (n < 0x880U) {
+        b->count = n + 1;
+        b->data[n] = a2;
         b->size++;
     }
 }
@@ -9652,20 +9657,19 @@ s32 fn_8010498C(s32 arg0, s32 arg1, s32 arg2) {
     extern u8 lbl_801D0CB0[];
     extern void fn_800F6D70(s32 *);
     extern void fn_801040B8(void);
-    extern void fn_800F6FCC(void *, u32, s32, s32, void *);
-    volatile u32 *hw = (volatile u32 *)0xCC006000;
+    extern void fn_800F6FCC(void *, s32, s32, void *);
+    s32 v = 0;
     s32 t;
     lbl_801FFA68 = arg2;
     lbl_801FFA60 = 0;
     if (arg0 != 0) {
-        hw[2] = arg1 | 0xE4010000;
-    } else {
-        hw[2] = arg1 | 0xE4000000;
+        v = 0x10000;
     }
-    hw[7] = 1;
+    *(u32 *)0xCC006008 = arg1 | (v | 0xE4000000);
+    *(u32 *)0xCC00601C = 1;
     t = (*(u32 *)0x800000F8 >> 2) * 10;
     fn_800F6D70((s32 *)lbl_801D0CB0);
-    fn_800F6FCC(lbl_801D0CB0, 0x80000000, 0, t, fn_801040B8);
+    fn_800F6FCC(lbl_801D0CB0, 0, t, fn_801040B8);
     return 1;
 }
 
@@ -13672,14 +13676,14 @@ s32 fn_8010C6C8(s32 arg0) {
     }
     return 0;
 }
-#pragma scheduling off
+#pragma scheduling reset
 void fn_8010C774(char *arg0) {
     s32 chan = 0;
     char *p = lbl_801D0ED8;
     void (*cb)(s32, s32);
-    if (arg0 != p + 0xE0) {
+    if (arg0 != lbl_801D0ED8 + 0xE0) {
         chan = 1;
-        p = p + 0x110;
+        p = lbl_801D0ED8 + 0x110;
         if (arg0 != lbl_801D0ED8 + 0x1F0) {
             chan = 2;
         }
@@ -20519,8 +20523,8 @@ void fn_8011B5F0(u32 *arg0, s32 arg1) {
     *(u32 *)0xCC008000 = r[0];
     __GXFlushTextureState();
     arg0[0] = (arg0[0] & 0xFFFFFC00) | (r[0] & 0x3FF);
-    u = arg0[1];
     t = arg0[0];
+    u = arg0[1];
     r[1] = t;
     r[2] = u;
     r[3] = arg0[2];
@@ -20684,9 +20688,10 @@ void fn_8011BCEC(u32 a, u32 b, u32 c, u32 d, u32 e, u32 f, u32 g, u32 h, u8 i, u
     v = (v & ~0x70000) | (g << 16);
     v = (v & ~0x80000) | (i << 19);
     v = (v & ~0x100000) | ((h << 20) & 0x0FF00000);
+    v = (v & 0xFFFFFF) | ((a + 0x10) << 24);
     GXWGFifo.u8 = 0x61;
-    GXWGFifo.u32 = (((a + 0x10) << 24) & ~0xFFFFFF) | (v & 0xFFFFFF);
-    *(u16 *)((u8 *)gx + 2) = 0;
+    GXWGFifo.u32 = v;
+    ((u16 *)gx)[1] = 0;
 }
 
 extern f32 lbl_80201880;
