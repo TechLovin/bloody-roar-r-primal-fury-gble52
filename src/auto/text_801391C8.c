@@ -8324,6 +8324,16 @@ void fn_801478C4(VtxSrc478C4 *src, int a, int b, f32 *out) {
 }
 
 extern char lbl_801A6478[];
+typedef struct F48848Aux { s32 type; s32 pad[4]; u32 pad2; } F48848Aux;
+typedef struct F48848Obj {
+    u16 flags;
+    s16 cols;
+    s32 rows;
+    u8 pad8[8];
+    s32 n2;
+    s32 *aux;
+    union { f32 t; f32 *w; } u;
+} F48848Obj;
 void fn_80148534(GXVtxDesc148 *desc, f32 *pos, f32 *nrm) {
     int k;
     u8 *p;
@@ -9854,23 +9864,17 @@ void fn_8014C83C(void *arg0) {
     f32 f28;
     f32 f27;
     f32 f26;
-    u8 *p;
     u32 fl;
     u8 *node;
     s32 dir;
+    u8 *p;
     u8 *self = arg0;
     u8 *a;
 
     dir = 0;
     f29 = lbl_80201BD8;
     sc = *(V3_8014D028 *) lbl_8017B2E8;
-    for (a = *(u8 **) (self + 0x10); a != NULL; a = *(u8 **) (a + 8)) {
-        if ((*(u32 *) (a + 0x14) & 0x600000) == 0x400000) {
-            goto found1;
-        }
-    }
-    a = NULL;
-found1:
+    a = findChild8014C83C(self, 0x400000);
     *(V3_8014D028 *) spB0 = *(V3_8014D028 *) lbl_8017B2F4;
     if (*(V3_8014D028 **) (self + 0x74) != NULL) {
         sc = **(V3_8014D028 **) (self + 0x74);
@@ -9887,18 +9891,8 @@ found1:
             fn_801615F4(&lbl_801FF158, 0x83F, &lbl_801FF178);
         }
         f29 = sc.x * (((f32 *) p)[2] * ((f32 *) a)[0x2C / 4]);
-        if (*(u32 *) (p + 4) & 4) {
-            dir = 1;
-        } else {
-            dir = 0;
-        }
-        for (node = *(u8 **) (a + 0x10); node != NULL; node = *(u8 **) (node + 8)) {
-            if ((*(u32 *) (node + 0x14) & 0x600000) == 0x600000) {
-                goto found2;
-            }
-        }
-        node = NULL;
-found2:
+        dir = (*(u32 *) (p + 4) & 4) ? 1 : 0;
+        node = findChild8014C83C(a, 0x600000);
         if (node == NULL) {
             fn_801615F4(&lbl_801FF158, 0x805, &lbl_801FF174);
         }
@@ -9906,13 +9900,7 @@ found2:
             node = NULL;
         }
     } else {
-        for (node = *(u8 **) (self + 0x10); node != NULL; node = *(u8 **) (node + 8)) {
-            if ((*(u32 *) (node + 0x14) & 0x600000) == 0x600000) {
-                goto found3;
-            }
-        }
-        node = NULL;
-found3:
+        node = findChild8014C83C(self, 0x600000);
         if (node == NULL) {
             fn_801615F4(&lbl_801FF158, 0x805, &lbl_801FF174);
         }
