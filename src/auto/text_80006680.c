@@ -2,7 +2,7 @@
 #include "common.h"
 extern void fn_80010A64(void *, void *, void *);
 extern void fn_80102FE4(void *, void *, void *);
-typedef struct F123S { u32 flags; u8 pad[0x9C]; u8 *unkA4; u8 *unkA8; } F123S;
+typedef struct F123S { u32 flags; u8 pad[0xA0]; u8 *unkA4; u8 *unkA8; } F123S;
 #define F123_tail(o) do { \
     u8 *p; F123S *s; \
     **(u32 **)((o) + 0x38) &= ~0x1D0; \
@@ -17338,67 +17338,59 @@ extern u8 lbl_80200B20;
 s32 fn_8005A43C(void *unused, char *arg) {
     s32 mask[2];
     s32 i;
-    s32 *m;
-    char *p = arg;
-    char *q = arg;
-    s32 *cnt = &lbl_801FF570;
-    u32 *pad;
     mask[0] = lbl_80200B28;
     mask[1] = lbl_80200B2C;
-    m = mask;
-    pad = (u32 *)lbl_801AA12C;
     for (i = 0; i < 2; i++) {
-        if (*(u32 *)(arg + 0x148) & *m) {
-            switch (*(s32 *)(p + 0x174)) {
+        if (*(u32 *)(arg + 0x148) & mask[i]) {
+            switch (*(s32 *)(arg + i * 4 + 0x174)) {
             case 0: {
-                char *o = *(char **)(q + 0x48);
+                char *o = *(char **)(arg + i * 0x4C + 0x48);
                 *(s32 *)(o + 0x60) = -0xF0;
                 *(s32 *)(o + 0x28) = 0x1E;
                 *(u32 *)(o + 8) |= 4;
-                (*(s32 *)(p + 0x174))++;
+                (*(s32 *)(arg + i * 4 + 0x174))++;
                 break;
             }
             case 1: {
-                char *o = *(char **)(q + 0x48);
+                char *o = *(char **)(arg + i * 0x4C + 0x48);
                 if (!(*(u32 *)(o + 8) & 4)) {
                     do {
-                        *(s32 *)(p + 0x17C) += 1;
-                        if (*(s32 *)(p + 0x17C) >= 4) *(s32 *)(p + 0x17C) = 0;
-                        switch (*(s32 *)(p + 0x17C)) {
-                        case 0: if (pad[9] & 4) continue; break;
-                        case 1: if (pad[9] & 8) continue; break;
-                        case 2: if (pad[9] & 1) continue; break;
-                        case 3: if (pad[9] & 2) continue; break;
-                        case 4: if (pad[9] & 0x10) continue; break;
+                        *(s32 *)(arg + i * 4 + 0x17C) += 1;
+                        if (*(s32 *)(arg + i * 4 + 0x17C) >= 4) *(s32 *)(arg + i * 4 + 0x17C) = 0;
+                        switch (*(s32 *)(arg + i * 4 + 0x17C)) {
+                        case 0: if (*(u32 *)((u8 *)lbl_801AA12C + 0x24) & 4) continue; break;
+                        case 1: if (*(u32 *)((u8 *)lbl_801AA12C + 0x24) & 8) continue; break;
+                        case 2: if (*(u32 *)((u8 *)lbl_801AA12C + 0x24) & 1) continue; break;
+                        case 3: if (*(u32 *)((u8 *)lbl_801AA12C + 0x24) & 2) continue; break;
+                        case 4: if (*(u32 *)((u8 *)lbl_801AA12C + 0x24) & 0x10) continue; break;
                         }
                         break;
                     } while (1);
                     {
-                        u8 c = (&lbl_80200B20)[*(s32 *)(p + 0x17C)];
+                        u8 c = (&lbl_80200B20)[*(s32 *)(arg + i * 4 + 0x17C)];
                         *(u32 *)(o + 0x128) = c | (c << 8);
                     }
                     *(s32 *)(o + 0x60) = -1;
                     *(s32 *)(o + 0x28) = 0x1E;
                     *(u32 *)(o + 8) |= 4;
-                    (*(s32 *)(p + 0x174))++;
+                    (*(s32 *)(arg + i * 4 + 0x174))++;
                 }
                 break;
             }
             case 2: {
-                char *o = *(char **)(q + 0x48);
+                char *o = *(char **)(arg + i * 0x4C + 0x48);
                 if (!(*(u32 *)(o + 8) & 4)) {
-                    *cnt = 10;
-                    *(s32 *)(p + 0x174) = 3;
+                    (&lbl_801FF570)[i] = 10;
+                    *(s32 *)(arg + i * 4 + 0x174) = 3;
                 }
                 break;
             }
             case 3:
-                if (*cnt == 0) *(s32 *)(p + 0x174) = 0;
-                else *cnt = *cnt - 1;
+                if ((&lbl_801FF570)[i] == 0) *(s32 *)(arg + i * 4 + 0x174) = 0;
+                else (&lbl_801FF570)[i] = (&lbl_801FF570)[i] - 1;
                 break;
             }
         }
-        m++; p += 4; q += 0x4C; cnt++;
     }
     *(s32 *)(lbl_801A8D78 + 0x60) = 0xC;
     fn_800083E8(0x40000);
