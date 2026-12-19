@@ -26,7 +26,7 @@ typedef struct { s32 w[5]; } Fn4DECBuf;
 typedef struct { char *head; char *tail; } ThreadQ800;
 typedef struct { u16 button; s8 stickX; s8 stickY; s8 substickX; s8 substickY; u8 triggerL; u8 triggerR; u8 analogA; u8 analogB; } PadStatusX;
 
-#define PK(r, s, v) ((r) = (((u32)(v) << (s)) & ~((1u << (s)) - 1)) | ((r) & ((1u << (s)) - 1)))
+#define PK(r, s, v) ((r) = ((u32)(v) << (s)) | ((r) & ((1u << (s)) - 1)))
 #define SETF(r, n, s, v) ((r) = ((r) & ~(((1 << (n)) - 1) << (s))) | ((u32)(v) << (s)))
 s32 fn_800F3B8C(s32, s32, u32 *, s32, s32);
 #define DSPR16(o) (((volatile u16 *)0xCC005000)[(o) / 2])
@@ -6155,32 +6155,28 @@ void fn_8010145C(s16 arg0, void *arg1) {
     extern void OSClearContext(void *);
     u8 ctx[0x2C8];
     u8 *b = lbl_801D0B00;
+    u16 *io = (u16 *)0xCC002000;
     u32 flags = 0;
-    u16 *r;
     u16 v;
 
-    r = (u16 *)0xCC002030;
-    v = *r;
+    v = io[0x18];
     if (v & 0x8000) {
-        *r = v & ~0x8000;
+        io[0x18] = v & ~0x8000;
         flags |= 1;
     }
-    r = (u16 *)0xCC002034;
-    v = *r;
+    v = io[0x1A];
     if (v & 0x8000) {
-        *r = v & ~0x8000;
+        io[0x1A] = v & ~0x8000;
         flags |= 2;
     }
-    r = (u16 *)0xCC002038;
-    v = *r;
+    v = io[0x1C];
     if (v & 0x8000) {
-        *r = v & ~0x8000;
+        io[0x1C] = v & ~0x8000;
         flags |= 4;
     }
-    r = (u16 *)0xCC00203C;
-    v = *r;
+    v = io[0x1E];
     if (v & 0x8000) {
-        *r = v & ~0x8000;
+        io[0x1E] = v & ~0x8000;
         flags |= 8;
     }
     if ((flags & 4) || (flags & 8)) {
@@ -6198,7 +6194,6 @@ void fn_8010145C(s16 arg0, void *arg1) {
         if (lbl_801FFA38 == 1 && fn_80102C74() == 0) {
             ok = 0;
         } else {
-            u16 *io = (u16 *)0xCC002000;
             while (lbl_801FFA40 != 0) {
                 u64 bits = lbl_801FFA40;
                 u32 hi = bits >> 32;
@@ -10005,6 +10000,7 @@ void fn_8010C774(char *arg0) {
 
 extern void fn_8010C3EC();
 s32 fn_8010C818(s32 arg0) {
+    extern void fn_800F6FCC(void *, long long, void *);
     char *p = lbl_801D0ED8 + arg0 * 0x110;
     if (EXISelect(arg0, 0, 4) == 0) {
         EXIUnlock(arg0);
@@ -10015,11 +10011,11 @@ s32 fn_8010C818(s32 arg0) {
     case 0xF3:
         break;
     case 0xF2:
-        fn_800F6FCC(p + 0xE0, 0, ((*(u32 *)0x800000F8 / 4) / 1000) * 100, (int)fn_8010C774);
+        fn_800F6FCC(p + 0xE0, ((*(u32 *)0x800000F8 / 4) / 1000) * 100, (void *)fn_8010C774);
         break;
     case 0xF1:
     case 0xF4:
-        fn_800F6FCC(p + 0xE0, 0, (long long)(*(s32 *)(p + 0xC) / 0x2000) * ((long long)(*(u32 *)0x800000F8 / 4) * 2), (int)fn_8010C774);
+        fn_800F6FCC(p + 0xE0, (long long)(*(s32 *)(p + 0xC) / 0x2000) * ((long long)(*(u32 *)0x800000F8 / 4) * 2), (void *)fn_8010C774);
         break;
     }
     if (fn_800FE4B0(arg0, (s32)(p + 0x94), *(s32 *)(p + 0xA0), 1) == 0) {
@@ -14209,13 +14205,13 @@ void fn_80119E44(u8 *arg0, u32 arg1) {
 void fn_80119EAC(u8 aa, u8 *sp, u8 vf, u8 *vp) {
     u32 r0, r1, r2, r3, f0, f1;
     if (aa) {
-        r0 = sp[0] & 0xF; PK(r0, 4, sp[1]); PK(r0, 8, sp[2]); PK(r0, 12, sp[3]); PK(r0, 16, sp[4]); PK(r0, 20, sp[5]);
+        r0 = sp[0]; PK(r0, 4, sp[1]); PK(r0, 8, sp[2]); PK(r0, 12, sp[3]); PK(r0, 16, sp[4]); PK(r0, 20, sp[5]);
         r0 = (r0 & 0xFFFFFF) | 0x01000000;
-        r1 = sp[6] & 0xF; PK(r1, 4, sp[7]); PK(r1, 8, sp[8]); PK(r1, 12, sp[9]); PK(r1, 16, sp[10]); PK(r1, 20, sp[11]);
+        r1 = sp[6]; PK(r1, 4, sp[7]); PK(r1, 8, sp[8]); PK(r1, 12, sp[9]); PK(r1, 16, sp[10]); PK(r1, 20, sp[11]);
         r1 = (r1 & 0xFFFFFF) | 0x02000000;
-        r2 = sp[12] & 0xF; PK(r2, 4, sp[13]); PK(r2, 8, sp[14]); PK(r2, 12, sp[15]); PK(r2, 16, sp[16]); PK(r2, 20, sp[17]);
+        r2 = sp[12]; PK(r2, 4, sp[13]); PK(r2, 8, sp[14]); PK(r2, 12, sp[15]); PK(r2, 16, sp[16]); PK(r2, 20, sp[17]);
         r2 = (r2 & 0xFFFFFF) | 0x03000000;
-        r3 = sp[18] & 0xF; PK(r3, 4, sp[19]); PK(r3, 8, sp[20]); PK(r3, 12, sp[21]); PK(r3, 16, sp[22]); PK(r3, 20, sp[23]);
+        r3 = sp[18]; PK(r3, 4, sp[19]); PK(r3, 8, sp[20]); PK(r3, 12, sp[21]); PK(r3, 16, sp[22]); PK(r3, 20, sp[23]);
         r3 = (r3 & 0xFFFFFF) | 0x04000000;
     } else {
         r0 = 0x01666666; r1 = 0x02666666; r2 = 0x03666666; r3 = 0x04666666;
