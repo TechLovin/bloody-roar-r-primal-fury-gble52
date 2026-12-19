@@ -1,6 +1,8 @@
 /* Functions from 0x80006680 to 0x800EBFE8, found by decomp-toolkit. */
 #include "common.h"
 #define FLD(p, o, t) (*(t *)((u8 *)(p) + (o)))
+#define G51F ((s32 *)&lbl_801AAFF8)
+#define D51F ((s32 *)lbl_801A8D78)
 #define EI(o) (*(s32 *)((char *)e + (o)))
 #define EF(o) (*(f32 *)((char *)e + (o)))
 #define EP(o) (*(void **)((char *)e + (o)))
@@ -53193,23 +53195,26 @@ int fn_800BF774(s32 arg0) {
             }
             break;
         case 3:
-            if (--st->cnt <= 0) {
-                st->state++;
-        case 4:
+            if (--st->cnt > 0) {
                 fn_800C4480(0, 0xE, 8);
-                if (fn_800BDA80(0) != 0) {
-                    st->cnt = 0;
-                    st->state = 0xC1;
-                } else {
-                    if ((spC = fn_800C40A8(0)) != 0) {
-                        st->cnt = 0;
-                        st->state = 0xC2;
-                    } else {
-                        st->state++;
-                    }
-                }
+                break;
             } else {
-                fn_800C4480(0, 0xE, 8);
+                st->state++;
+                goto c4;
+            }
+        case 4:
+        c4:
+            fn_800C4480(0, 0xE, 8);
+            if (fn_800BDA80(0) != 0) {
+                st->cnt = 0;
+                st->state = 0xC1;
+            } else {
+                if ((spC = fn_800C40A8(0)) != 0) {
+                    st->cnt = 0;
+                    st->state = 0xC2;
+                } else {
+                    st->state++;
+                }
             }
             break;
         case 5:
