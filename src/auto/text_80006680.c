@@ -10782,6 +10782,19 @@ void fn_8003A364(void *arg0) {
     fn_80008924(lbl_8017EBA8 + 0x70, lbl_802006BC * *(s32 *)((char *)arg0 + 0x194), *(f32 *)((char *)arg0 + 0x198));
 }
 
+extern char lbl_801FE0D8;
+void fn_8003A4A4(void *arg0) {
+    char *a = (char *)arg0;
+    char *s = lbl_8017EBA8;
+    fn_80008924(&lbl_801FE0D8, *(s32 *)(a + 0x1AC));
+    fn_80008924(s + 0x88, lbl_802006BC * *(s32 *)(a + 0x1B0), *(f32 *)(a + 0x1B4), *(f32 *)(a + 0x1B8));
+    fn_80008924(s + 0xA8, lbl_802006BC * *(s32 *)(a + 0x1D0), *(f32 *)(a + 0x1D4), *(f32 *)(a + 0x1D8));
+    fn_80008924(s + 0xC8, lbl_802006BC * *(s32 *)(a + 0x1C4), *(f32 *)(a + 0x1C8), *(f32 *)(a + 0x1CC));
+    fn_80008924(s + 0xE8, *(f32 *)(a + 0x1BC), *(f32 *)(a + 0x1C0));
+    fn_80008924(s + 0x100, lbl_802006BC * *(s32 *)(a + 0x1DC), lbl_802006BC * *(f32 *)(a + 0x1E0), *(s32 *)(a + 0x1E8));
+    fn_80008924(s + 0x11C, lbl_802006BC * *(s32 *)(a + 0x20C), *(f32 *)(a + 0x1EC), *(f32 *)(a + 0x1F0), *(f32 *)(a + 0x1F4));
+}
+
 extern u16 lbl_8017ED08[8];
 void fn_8003A81C(s16 arg0, s16 arg1, s16 arg2, s16 arg3) {
     u16 *s = lbl_8017ED08;
