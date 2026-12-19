@@ -17073,3 +17073,5 @@ void *__va_arg(__va_list_struct *ap, unsigned char type) {
     }
     return addr;
 }
+typedef struct { char pad[0xA8]; char *obj; char pad2[0xC]; } Fn48764Ent;
+typedef struct { char pad[0x38]; Fn48764Ent *ents; } Fn48764Ctx;
