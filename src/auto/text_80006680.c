@@ -41813,3 +41813,21 @@ void *__va_arg(__va_list_struct *ap, unsigned char type) {
 }
 typedef struct Ent { s32 a; s32 b; s32 c; s32 d; u8 e; u8 pad; u16 f; s32 g; } Ent;
 extern void fn_800B1104(void);
+typedef struct FnSub30 { char pad0[0x18]; void *unk18; } FnSub30;
+typedef struct FnObj {
+    char pad0[0x30]; FnSub30 *unk30;
+    char pad34[0x48 - 0x34]; void *unk48;
+    char pad4C[4]; void *unk50;
+    char pad54[0x78 - 0x54]; void *unk78;
+    char pad7C[4]; void *unk80;
+    char pad84[0xD8 - 0x84]; void *unkD8;
+    char padDC[4]; void *unkE0;
+    char padE4[0x148 - 0xE4]; void *unk148;
+    void *unk14C; void *unk150;
+} FnObj;
+typedef struct FnSub2C { char pad0[0xC]; FnSub30 *unkC; char pad10[0x3C - 0x10]; void *unk3C; char pad40[4]; void *unk44; void *unk48; void *unk4C; } FnSub2C;
+typedef struct FnA { char pad0[0x668]; FnObj *unk668; FnObj *unk66C; } FnA;
+typedef struct FnEnt { char pad0[4]; s16 unk4; s16 unk6; void *unk8; s32 unkC; void *unk10; void *unk14; void *unk18; s32 unk1C; s32 unk20; s32 unk24; void *unk28; void *unk2C; void *unk30; s32 unk34; s32 unk38; s32 unk3C; void *unk40; char pad44[8]; s32 unk4C; char pad50[8]; void *unk58; s32 unk5C; void *unk60; void *unk64; void *unk68; s32 unk6C; s32 unk70; s32 unk74; void *unk78; void *unk7C; void *unk80; s32 unk84; s32 unk88; s32 unk8C; void *unk90; char pad94[8]; s32 unk9C; char padA0[8]; void *unkA8; s32 unkAC; void *unkB0; void *unkB4; s32 unkB8; s32 unkBC; void *unkC0; void *unkC4; s32 unkC8; s32 unkCC; } FnEnt;
+typedef struct FnC { char pad0[0x30]; struct { char pad[0x10]; s32 unk10; } *unk30; } FnC;
+typedef struct FnD { char pad0[0x440]; struct { char pad[0x2C]; FnSub2C *unk2C; } *unk440; } FnD;
+extern FnD lbl_801ABBE8;
