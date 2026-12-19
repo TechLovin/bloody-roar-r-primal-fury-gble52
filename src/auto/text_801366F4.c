@@ -21,16 +21,12 @@ extern Ent801366F4 *lbl_801FFDC4;
 extern u8 lbl_801A28FC[];
 u16 fn_8012E324(s32 arg0);
 void fn_801366F4(s32 arg0, u16 *arg1, u8 arg2) {
-    s32 v;
-    u16 w;
     switch (arg2) {
     case 0:
         lbl_801FFDC4[arg0].fA4 = 0;
         lbl_801FFDC4[arg0].fB8 = arg1[0];
         lbl_801FFDC4[arg0].fBC = arg1[1];
-        v = arg1[2] * 8;
-        if ((u32)v > 0x7FFF) v = 0x7FFF;
-        lbl_801FFDC4[arg0].fC0 = v;
+        lbl_801FFDC4[arg0].fC0 = ((u32)(arg1[2] << 3) > 0x7FFF) ? 0x7FFF : (arg1[2] << 3);
         lbl_801FFDC4[arg0].fC4 = arg1[3];
         break;
     case 1:
@@ -40,14 +36,11 @@ void fn_801366F4(s32 arg0, u16 *arg1, u8 arg2) {
         if (arg2 == 1) {
             lbl_801FFDC4[arg0].fB8 = fn_8012E324(*(s32 *)&arg1[0]);
             lbl_801FFDC4[arg0].fBC = fn_8012E324(*(s32 *)&arg1[2]);
-            v = (s32)arg1[4] >> 2;
-            if ((u32)v > 0x3FF) v = 0x3FF;
-            lbl_801FFDC4[arg0].fC0 = 0xC1 - lbl_801A28FC[v];
+            lbl_801FFDC4[arg0].fC0 = 0xC1 - lbl_801A28FC[((u32)((s32)arg1[4] >> 2) > 0x3FF) ? 0x3FF : ((s32)arg1[4] >> 2)];
         } else {
             lbl_801FFDC4[arg0].fB8 = (u16)*(s32 *)&arg1[0];
             lbl_801FFDC4[arg0].fBC = (u16)*(s32 *)&arg1[2];
-            w = arg1[4];
-            lbl_801FFDC4[arg0].fC0 = w;
+            lbl_801FFDC4[arg0].fC0 = arg1[4];
         }
         lbl_801FFDC4[arg0].fC4 = arg1[5];
         break;
