@@ -9293,6 +9293,13 @@ void fn_80149F90(O80149F90 *self) {
 }
 
 #pragma dont_inline on
+static inline int chk_8014A260(void *p) {
+    if (*(u32 *)((char *)p + 0x14) & 0x4020) {
+        return 0;
+    }
+    return 1;
+}
+
 void fn_8014A260(void *arg0, s32 arg1, f32 farg0) {
     extern void fn_8015463C(void **, u32, f32);
     char *p = arg0;
@@ -13700,12 +13707,15 @@ void fn_801545D4(void *arg0) {
 
 void fn_8015463C(void **arg0, u32 arg1, f32 farg0) {
     void fn_8013F570(void *, f32);
-    void **p;
-    if (arg0 != NULL) {
-        for (p = arg0; p != NULL; p = (void **)*p) {
-            if (p != NULL && p[6] != NULL && (arg1 & 0x80) != 0) {
-                fn_8013F570(p[6], farg0);
-            }
+    void **p = arg0;
+    u32 f;
+    if (p == NULL) {
+        return;
+    }
+    f = arg1 & 0x80;
+    for (; p != NULL; p = (void **)*p) {
+        if (p != NULL && p[6] != NULL && f != 0) {
+            fn_8013F570(p[6], farg0);
         }
     }
 }
