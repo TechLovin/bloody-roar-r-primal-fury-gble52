@@ -134,6 +134,9 @@ extern void *lbl_80200080;
 
 typedef struct HdTgt { char pad[0x18]; struct Nd *node; } HdTgt;
 typedef struct Hd { char pad0[8]; u32 flags; f32 val; char pad1[8]; HdTgt *tgt; } Hd;
+typedef struct R858 { char pad0[4]; u16 cnt; } R858;
+typedef struct O858 { char pad0[0x10]; R858 *res; u32 flags; s32 f18; char pad1[0x64]; s32 f80; } O858;
+typedef struct E858 { char pad0[8]; u32 id; s32 fC; s32 f10; char pad1[0x28]; s32 f3C; } E858;
 
 typedef struct PoolObj {
     struct PoolObj *next;
@@ -3883,10 +3886,12 @@ s32 fn_8014C528(void) {
 #pragma dont_inline on
 void fn_8014C584(Obj8014C584 *arg0, s32 *out1, s32 *out2) {
     Obj8014C584 *n = arg0;
-    s32 ok = 0;
-    s32 a = 0;
-    s32 b = 0;
+    s32 ok;
+    s32 a, b;
     s32 c, d;
+    ok = 0;
+    a = 0;
+    b = 0;
     if (n != NULL) {
         if (n->flags & 0x1000) {
             fn_8014C584(n->child, &a, &b);
@@ -4399,26 +4404,27 @@ s32 fn_8014FED4(void) {
 s32 fn_8014FEE4(void) {
     s32 idx;
     s32 r;
+    Ent5C *e;
     idx = -1;
     if (*(s32 *)(lbl_801F9AA0 + 0x15D4) >= 2) {
-        s32 en = OSDisableInterrupts();
+        OSDisableInterrupts();
+        e = (Ent5C *)(lbl_801F9AA0 + 0x1400);
         if (*(s32 *)(lbl_801F9AA0 + 0x145C) == 3) r = 0;
-        else if (((Ent5C *)(lbl_801F9AA0 + 0x1400))[1].state == 3) r = 1;
-        else if (((Ent5C *)(lbl_801F9AA0 + 0x1400))[2].state == 3) r = 2;
+        else if (e[1].state == 3) r = 1;
+        else if (e[2].state == 3) r = 2;
         else r = -1;
         idx = r;
         if (idx == -1) {
-            Ent5C *e = (Ent5C *)(lbl_801F9AA0 + 0x1400);
             if (e[0].state == 2) r = 0;
             else if (e[1].state == 2) r = 1;
             else if (e[2].state == 2) r = 2;
             else r = -1;
             idx = r;
             if (idx != -1) {
-                ((Ent5C *)(lbl_801F9AA0 + 0x1400))[r].state = 3;
+                *(s32 *)(lbl_801F9AA0 + r * 0x60 + 0x145C) = 3;
             }
         }
-        OSRestoreInterrupts(en);
+        OSRestoreInterrupts();
     }
     return idx;
 }
