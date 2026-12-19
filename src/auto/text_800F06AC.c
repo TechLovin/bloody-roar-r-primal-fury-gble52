@@ -1710,37 +1710,33 @@ s32 fn_800F4D74(s32 arg0, u32 arg1, s32 arg2);
 s32 fn_800F40F8(u32 first, u32 last, Buf800F *buf, s32 *size, s32 write) {
     s32 sp8;
     TRKExcStatus_t saved;
-    s32 val[2];
-    u8 *flag;
-    u32 i;
+    u64 val;
     s32 err;
+    u32 i;
 
     if (last > 0x1F) {
         return 0x701;
     }
     saved = gTRKExceptionStatus_8019E69C;
-    flag = &((u8 *)&gTRKExceptionStatus_8019E69C)[0xD];
-    *flag = 0;
+    ((u8 *)&gTRKExceptionStatus_8019E69C)[0xD] = 0;
     fn_800F4CC4((s32)&sp8, 0x398, 1);
     sp8 |= 0xA0000000;
     fn_800F4CC4((s32)&sp8, 0x398, 0);
     sp8 = 0;
     fn_800F4CC4((s32)&sp8, 0x390, 0);
     *size = 0;
-    i = first;
     err = 0;
-    while (i <= last && err == 0) {
+    for (i = first; i <= last && err == 0; i++) {
         if (write != 0) {
-            fn_800F4D74((s32)val, i, write);
-            err = fn_800F1A58(buf, *(u64 *)val);
+            fn_800F4D74((s32)&val, i, write);
+            err = fn_800F1A58(buf, val);
         } else {
-            fn_800F1CF8((Buf800F2 *)buf, (u8 *)val);
-            err = fn_800F4D74((s32)val, i, write);
+            fn_800F1CF8((Buf800F2 *)buf, (u8 *)&val);
+            err = fn_800F4D74((s32)&val, i, write);
         }
-        i++;
         *size += 8;
     }
-    if (*flag != 0) {
+    if (((u8 *)&gTRKExceptionStatus_8019E69C)[0xD] != 0) {
         *size = 0;
         err = 0x702;
     }
@@ -2049,6 +2045,54 @@ s32 fn_800F4D74(s32 arg0, u32 arg1, s32 arg2) {
         buf.w[0] = (arg1 << 21) | 0xE0030000;
     }
     fn_800F4F6C(arg0, buf.w, arg2);
+}
+
+extern s32 lbl_8017B068[5];
+s32 fn_800F4DEC(void *p, u32 arg1, s32 arg2) {
+    u32 *arg0 = p;
+    s32 sp[5];
+    s32 r = 0;
+    sp[0] = lbl_8017B068[0];
+    sp[1] = lbl_8017B068[1];
+    sp[2] = lbl_8017B068[2];
+    sp[3] = lbl_8017B068[3];
+    sp[4] = lbl_8017B068[4];
+    if (arg1 < 0x20U) {
+        if (arg2 != 0) {
+            sp[0] = (arg1 << 0x15) | 0xD8030000;
+        } else {
+            sp[0] = (arg1 << 0x15) | 0xC8030000;
+        }
+        return fn_800F4F6C(arg0, sp, arg2);
+    }
+    if (arg1 == 0x20) {
+        if (arg2 != 0) {
+            sp[0] = 0xD8240000;
+            sp[1] = 0xFC20048E;
+            sp[2] = 0xD8230000;
+            sp[3] = 0xC8240000;
+        } else {
+            sp[0] = 0xD8240000;
+            sp[1] = 0xC8230000;
+            sp[2] = 0xFDFE0D8E;
+            sp[3] = 0xC8240000;
+        }
+        r = fn_800F4F6C(arg0, sp, arg2);
+        arg0[1] = arg0[1] & ~0;
+        arg0[0] = arg0[0] & 0;
+        return r;
+    }
+    if (arg1 == 0x21) {
+        if (arg2 == 0) {
+            arg0[0] = arg0[1];
+        }
+        fn_800F4CC4((s32)arg0, 0x3FE, arg2);
+        if (arg2 != 0) {
+            arg0[1] = arg0[0] & ~0;
+            arg0[0] = 0 & 0;
+        }
+    }
+    return r;
 }
 
 int fn_800F4F6C(void *arg0, u32 *arg1) {
@@ -12130,6 +12174,49 @@ void fn_8011B864(s32 a, s32 b) {
     *(u16 *)((u8 *)gx + 2) = 0;
 }
 
+void fn_8011B864(s32 a, s32 b);
+void fn_8011B930(void) {
+    u32 i, n, m;
+    u32 a, b;
+    if (M2C_FIELD(gx, u32 *, 0x4DC) != 0xFF) {
+        u32 r = M2C_FIELD(gx, u32 *, 0x204);
+        m = ((r >> 10) & 0xF) + 1;
+        n = (r >> 16) & 7;
+        for (i = 0; i < n; i++) {
+            switch (i) {
+            case 0: {
+                u32 t = M2C_FIELD(gx, u32 *, 0x120);
+                a = t & 7; b = (t >> 3) & 7; break; }
+            case 1: {
+                u32 t = M2C_FIELD(gx, u32 *, 0x120);
+                a = (t >> 6) & 7; b = (t >> 9) & 7; break; }
+            case 2: {
+                u32 t = M2C_FIELD(gx, u32 *, 0x120);
+                a = (t >> 12) & 7; b = (t >> 15) & 7; break; }
+            case 3: {
+                u32 t = M2C_FIELD(gx, u32 *, 0x120);
+                a = (t >> 18) & 7; b = (t >> 21) & 7; break; }
+            }
+            if (!(M2C_FIELD(gx, u32 *, 0x4DC) & (1 << b))) {
+                fn_8011B864(a, b);
+            }
+        }
+        n = 0;
+        for (i = 0; i < m; i++, n += 4) {
+            u32 *p = (u32 *)((u8 *)gx + ((i * 2) & ~3) + 0x100);
+            a = M2C_FIELD(gx, u32 *, n + 0x49C) & ~0x100;
+            if (i & 1) {
+                b = (*p >> 15) & 7;
+            } else {
+                b = (*p >> 3) & 7;
+            }
+            if (a != 0xFF && !(M2C_FIELD(gx, u32 *, 0x4DC) & (1 << b)) && (M2C_FIELD(gx, u32 *, 0x4E0) & (1 << i))) {
+                fn_8011B864(a, b);
+            }
+        }
+    }
+}
+
 void fn_8011BCEC(u32 a, u32 b, u32 c, u32 d, u32 e, u32 f, u32 g, u32 h, u8 i, u32 j) {
     u32 v = b;
     v = (v & ~0xC) | (c << 2);
@@ -13015,3 +13102,4 @@ typedef struct ThreadQ2 {
     s32 c;
     s32 d;
 } ThreadQ2;
+typedef struct { s32 w[5]; } Fn4DECBuf;
