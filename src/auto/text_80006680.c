@@ -968,8 +968,8 @@ typedef struct F123S { u32 flags; u8 pad[0xA0]; u8 *unkA4; u8 *unkA8; } F123S;
 } while (0)
 typedef struct { f32 x, y, z; } V3_c56;
 static inline void cross_c56(V3_c56 *a, V3_c56 *b, V3_c56 *o) {
-    f32 az = a->z, ay = a->y, ax = a->x;
-    f32 bx = b->x, by = b->y, bz = b->z;
+    f32 az = a->z, by = b->y, ax = a->x;
+    f32 bz = b->z, ay = a->y, bx = b->x;
     o->x = ay * bz - az * by;
     o->y = az * bx - ax * bz;
     o->z = ax * by - ay * bx;
@@ -61988,7 +61988,6 @@ void fn_800C56D0(f32 *arg0, f32 *arg1) {
     extern f32 lbl_8020131C;
     V3_c56 c, a, b;
     V3_c56 *pc = &c;
-    f32 ab;
     f32 len;
 
     len = fn_80103BF4(arg1);
@@ -61998,9 +61997,7 @@ void fn_800C56D0(f32 *arg0, f32 *arg1) {
         pc->y = arg1[1] * len;
         pc->z = arg1[2] * len;
     }
-    ab = pc->y;
-    *(u32 *)&ab &= 0x7FFFFFFF;
-    if (ab > lbl_8020131C) {
+    if (fabs_bits(pc->y) > lbl_8020131C) {
         a.x = lbl_80201318;
         a.y = lbl_80201304;
         a.z = lbl_80201304;
@@ -62009,7 +62006,7 @@ void fn_800C56D0(f32 *arg0, f32 *arg1) {
         a.y = lbl_80201318;
         a.z = lbl_80201304;
     }
-    cross_c56(&a, pc, &a);
+    a = crossr_c56(&a, pc);
     len = fn_80103BF4(&a);
     if (lbl_80201304 != len) {
         len = lbl_80201318 / len;
@@ -62017,7 +62014,7 @@ void fn_800C56D0(f32 *arg0, f32 *arg1) {
         a.y *= len;
         a.z *= len;
     }
-    cross_c56(&a, pc, &b);
+    b = crossr_c56(&a, pc);
     len = fn_80103BF4(&b);
     if (lbl_80201304 != len) {
         len = lbl_80201318 / len;
