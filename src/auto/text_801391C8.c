@@ -1,6 +1,7 @@
 /* Functions from 0x801391C8 to 0x8017882C, found by decomp-toolkit. */
 #include "common.h"
 typedef struct S4516C { char pad0[8]; u32 f8; f32 fC, f10, f14, f18; s32 f1C, f20; void *f24, *f28; f32 f2C, f30, f34, f38, f3C, f40, f44, f48, f4C; u8 f50; } S4516C;
+typedef struct D4516C { char pad0[4]; u16 f4, f6; s16 f8, fA, fC, fE; s32 f10, f14; void *f18, *f1C; f32 f20; f32 *f24; f32 f28, f2C, f30, f34, f38, f3C; } D4516C;
 static inline void setflags_4516C(S4516C *o, u32 v) {
     if (o != NULL) {
         o->f8 = (o->f8 & 0xC0000000) | v;
@@ -6285,8 +6286,8 @@ void *fn_80145110(void) {
 }
 
 s32 fn_8014516C(void *arg0_, void *arg1_) {
-    typedef struct S4516C { char pad0[8]; u32 f8; f32 fC, f10, f14, f18; s32 f1C, f20; void *f24, *f28; f32 f2C, f30, f34, f38, f3C, f40, f44, f48, f4C; u8 f50; } S4516C;
     typedef struct D4516C { char pad0[4]; u16 f4, f6; s16 f8, fA, fC, fE; s32 f10, f14; void *f18, *f1C; f32 f20; f32 *f24; f32 f28, f2C, f30, f34, f38, f3C; } D4516C;
+    typedef struct P8 { s32 a, b; } P8;
     extern void fn_80156370(void *, void *);
     extern void fn_80103514(void *, void *, void *, void *);
     extern void fn_801038DC(void *, void *, f32 *);
@@ -6298,14 +6299,12 @@ s32 fn_8014516C(void *arg0_, void *arg1_) {
     extern void fn_80144888(void *, f32);
     extern char lbl_801A6158[];
     extern M2C_UNK lbl_801FF0F8, lbl_801FF108;
+    char *base = lbl_801A6158;
     S4516C *o = arg0_;
     D4516C *d = arg1_;
-    char *base = lbl_801A6158;
-    char spA0[12], pad2[36], sp70[12], sp64[12], sp58[8], pad1[36], sp28[12], sp1C[12], sp10[8];
+    char spA0[12], pad2[36], sp70[12], sp64[12], sp58[12], pad1[36], sp28[12], sp1C[12], sp10[12];
     o->f8 = d->f4;
-    if (o != NULL) {
-        o->f8 = (o->f8 & 0xC0000000) | d->f4;
-    }
+    setflags_4516C(o, d->f4);
     if (o != NULL) {
         o->fC = d->f8;
         o->f10 = d->fA;
@@ -6313,8 +6312,7 @@ s32 fn_8014516C(void *arg0_, void *arg1_) {
         o->f18 = d->fE;
     }
     if (o != NULL) {
-        o->f1C = d->f10;
-        o->f20 = d->f14;
+        *(P8 *)&o->f1C = *(P8 *)&d->f10;
     }
     fn_80156370(o->f24, d->f18);
     fn_80156370(o->f28, d->f1C);
@@ -16643,11 +16641,13 @@ f32 fn_80163C24(int ch, s32 *cp, f32 px, f32 py) {
     } else {
         switch (ch) {
         case '.': {
-            f32 x, y;
+            f32 sx, sy, x, y;
             u8 r0, r4, r5, r6;
             fn_80119668(0xB8, 0, 1);
-            x = 0.3 * lbl_801FF3D8 + px;
-            y = 0.9 * lbl_801FF3DC + py;
+            sx = lbl_801FF3D8;
+            x = 0.3 * sx + px;
+            sy = lbl_801FF3DC;
+            y = 0.9 * sy + py;
             *(volatile f32 *)0xCC008000 = x;
             *(volatile f32 *)0xCC008000 = y;
             r6 = c[3]; r5 = c[2]; r4 = c[1]; r0 = c[0];
@@ -16655,15 +16655,17 @@ f32 fn_80163C24(int ch, s32 *cp, f32 px, f32 py) {
             *(volatile u8 *)0xCC008000 = r4;
             *(volatile u8 *)0xCC008000 = r5;
             *(volatile u8 *)0xCC008000 = r6;
-            return lbl_801FF3D8;
+            return sx;
         }
         case ':': {
-            f32 x, y, y2;
+            f32 sx, sy, x, y, y2;
             u8 r0, r4, r5, r6;
             fn_80119668(0xB8, 0, 2);
-            x = 0.3 * lbl_801FF3D8 + px;
-            y = 0.3 * lbl_801FF3DC + py;
-            y2 = 0.7 * lbl_801FF3DC + py;
+            sx = lbl_801FF3D8;
+            sy = lbl_801FF3DC;
+            x = 0.3 * sx + px;
+            y = 0.3 * sy + py;
+            y2 = 0.7 * sy + py;
             *(volatile f32 *)0xCC008000 = x;
             *(volatile f32 *)0xCC008000 = y;
             r6 = c[3]; r5 = c[2]; r4 = c[1]; r0 = c[0];
@@ -16677,7 +16679,7 @@ f32 fn_80163C24(int ch, s32 *cp, f32 px, f32 py) {
             *(volatile u8 *)0xCC008000 = r4;
             *(volatile u8 *)0xCC008000 = r5;
             *(volatile u8 *)0xCC008000 = r6;
-            return lbl_801FF3D8;
+            return sx;
         }
         case '-': idx = 36; break;
         case '_': idx = 37; break;
@@ -16698,13 +16700,15 @@ f32 fn_80163C24(int ch, s32 *cp, f32 px, f32 py) {
     for (i = 0; i < 41 && p[i] != 0xFF; ) {
         u8 a = p[i++];
         u8 b = p[i++];
-        f32 x1, y1, x2, y2;
+        f32 sx, sy, x1, y1, x2, y2;
         u8 r0, r4, r5, r6;
         fn_80119668(0xA8, 0, 2);
-        x1 = lbl_801FF3D8 * (0.11f * (f32)(a >> 4)) + px;
-        y1 = lbl_801FF3DC * (0.11f * (f32)(a & 0xF)) + py;
-        x2 = lbl_801FF3D8 * (0.11f * (f32)(b >> 4)) + px;
-        y2 = lbl_801FF3DC * (0.11f * (f32)(b & 0xF)) + py;
+        sx = lbl_801FF3D8;
+        sy = lbl_801FF3DC;
+        x1 = sx * (0.11f * (f32)(a >> 4)) + px;
+        y1 = sy * (0.11f * (f32)(a & 0xF)) + py;
+        x2 = sx * (0.11f * (f32)(b >> 4)) + px;
+        y2 = sy * (0.11f * (f32)(b & 0xF)) + py;
         *(volatile f32 *)0xCC008000 = x1;
         *(volatile f32 *)0xCC008000 = y1;
         r6 = c[3]; r5 = c[2]; r4 = c[1]; r0 = c[0];
@@ -16957,24 +16961,23 @@ void fn_80164820(u32 arg0) {
 }
 
 void fn_801648A8(void) {
-    u32 sp28;
-    u32 sp1C, sp18, sp14, sp10, spC, sp8;
+    Col801643D8 sp28 = {255, 255, 255, 255};
+    Col801643D8 sp1C, sp18, sp14, sp10, spC, sp8;
     f32 y;
     f32 step;
     s32 col = 0x3C;
     s32 first = 1;
     Lst801648A8 *l;
-    y = lbl_80201E9C;
+    y = 1.0f;
     step = y;
-    sp28 = lbl_80201E98;
     for (l = (Lst801648A8 *)lbl_80200010; l != NULL; l = l->next) {
-        Txt801648A8 *t = ((Txt801648A8 *(*)(Obj801648A8 *))l->obj->vt[0])(l->obj);
+        Txt801648A8 *t = ((ObjF801648A8 *)l->obj)->f(l->obj);
         for (; t != NULL; t = t->next) {
             if (first != 0) {
                 if (lbl_801FF3E8[3] != 0) {
-                    fn_80163FC4(6, lbl_80201EA0, lbl_80201EA0);
-                    sp1C = *(u32 *)lbl_801FF3E8;
-                    fn_80163B40((u8 *)&sp1C, lbl_80201EA4, lbl_80201EA8, lbl_80201EAC, lbl_80201EA0);
+                    fn_80163FC4(6, 10.0f, 10.0f);
+                    sp1C = *(Col801643D8 *)lbl_801FF3E8;
+                    fn_80163B40((u8 *)&sp1C, -10.0f, 5.0f, 620.0f, 10.0f);
                 }
                 first = 0;
             }
@@ -17000,28 +17003,28 @@ void fn_801648A8(void) {
                     y -= step;
                     col = 0;
                     if (lbl_801FF3E8[3] != 0) {
-                        sp18 = *(u32 *)lbl_801FF3E8;
-                        fn_80163B40((u8 *)&sp18, lbl_80201EA4, lbl_80201EA0 * y - lbl_80201EA8, lbl_80201EAC, lbl_80201EA0);
+                        sp18 = *(Col801643D8 *)lbl_801FF3E8;
+                        fn_80163B40((u8 *)&sp18, -10.0f, 10.0f * y - 5.0f, 620.0f, 10.0f);
                     }
                 }
-                fn_80163FC4(6, lbl_80201EA0, lbl_80201EA0);
+                fn_80163FC4(6, 10.0f, 10.0f);
                 sp14 = sp28;
-                fn_80164088(s, (u8 *)&sp14, (f32)(col * 10), lbl_80201EA0 * y);
+                fn_80164088(s, (u8 *)&sp14, (f32)(col * 10), 10.0f * y);
                 col = n + col + 2;
                 break;
             }
             case 2: {
                 f32 f;
                 if (col != 0) {
-                    y = y - lbl_80201EB0;
+                    y = y - 0.5;
                     if (lbl_801FF3E8[3] != 0) {
-                        sp10 = *(u32 *)lbl_801FF3E8;
-                        fn_80163B40((u8 *)&sp10, lbl_80201EA4, lbl_80201EA0 * y - lbl_80201EA8, lbl_80201EAC, lbl_80201EA8);
+                        sp10 = *(Col801643D8 *)lbl_801FF3E8;
+                        fn_80163B40((u8 *)&sp10, -10.0f, 10.0f * y - 5.0f, 620.0f, 5.0f);
                     }
                 }
-                fn_80163FC4(0x18, lbl_80201EA0, lbl_80201EA0);
-                f = lbl_80201EA0 * y + lbl_80201EB8;
-                fn_801643D8((void *)t->p, lbl_80201EBC, f, lbl_80201EC0, f);
+                fn_80163FC4(0x18, 10.0f, 10.0f);
+                f = 10.0f * y + 2.0f;
+                fn_801643D8((void *)t->p, 0.0f, f, 600.0f, f);
                 col = 0x3C;
                 break;
             }
@@ -17035,19 +17038,19 @@ void fn_801648A8(void) {
                 if (sum > 0) {
                     f32 yy, x;
                     if (col != 0) {
-                        y = y - lbl_80201EB0;
+                        y = y - 0.5;
                         if (lbl_801FF3E8[3] != 0) {
-                            spC = *(u32 *)lbl_801FF3E8;
-                            fn_80163B40((u8 *)&spC, lbl_80201EA4, lbl_80201EA0 * y - lbl_80201EA8, lbl_80201EAC, lbl_80201EA8);
+                            spC = *(Col801643D8 *)lbl_801FF3E8;
+                            fn_80163B40((u8 *)&spC, -10.0f, 10.0f * y - 5.0f, 620.0f, 5.0f);
                         }
                     }
-                    fn_80163FC4(0xC, lbl_80201EA0, lbl_80201EA0);
-                    yy = lbl_80201EA0 * y + lbl_80201EB8;
-                    x = lbl_80201EBC;
+                    fn_80163FC4(0xC, 10.0f, 10.0f);
+                    yy = 10.0f * y + 2.0f;
+                    x = 0.0f;
                     for (p = t->p; p->cnt > 0; p++) {
                         f32 x0 = x;
-                        sp8 = p->val;
-                        x += (lbl_80201EC0 / (f32)sum) * (f32)p->cnt;
+                        sp8 = *(Col801643D8 *)&p->val;
+                        x += (600.0f / (f32)sum) * (f32)p->cnt;
                         fn_801644E8((u8 *)&sp8, x0, yy, x, yy, (f32)p->cnt);
                     }
                     col = 0x3C;
