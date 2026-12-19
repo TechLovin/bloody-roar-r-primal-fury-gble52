@@ -19271,7 +19271,7 @@ void fn_80119CF4(u32 arg0) {
     *p = (*p & 0xFFFFFFFD) | b;
 }
 
-u32 fn_80119D70(f32 farg0) {
+u32 fn_80119D70(u16 arg0, f32 farg0) {
     extern s32 fn_800EC0A0(f32);
     extern f32 lbl_80201818;
     u32 temp_r6;
