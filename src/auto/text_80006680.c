@@ -8925,17 +8925,20 @@ s32 fn_800136C8(s32 unused) {
     return i;
 }
 
-void *fn_80013784(void) {
-    typedef struct { s32 v; } W;
-    extern W lbl_8020027C;
-    W sp14 = lbl_8020027C;
-    W sp10;
-    W pad[2];
-    s32 r = (s32)fn_80142174();
-    fn_8014070C((void *)r, 0);
-    sp10 = sp14;
-    fn_80141FAC((void *)r, (s32 *)&sp10);
-    return (void *)r;
+s32 fn_80013784(void) {
+    extern void fn_8014070C(s32, s32);
+    extern void fn_80141FAC(s32, Word13858 *);
+    extern s32 fn_80142174();
+    extern Word13858 lbl_8020027C;
+    Word13858 sp14 = lbl_8020027C;
+    Word13858 sp10;
+    s32 pad[2];
+    s32 r31;
+
+    r31 = fn_80142174();
+    fn_8014070C(r31, 0);
+    fn_80141FAC(r31, (sp10 = sp14, &sp10));
+    return r31;
 }
 
 void *fn_800137D8(void) {
@@ -57613,15 +57616,20 @@ void fn_800BBAB0(u8 *arg0) {
 }
 
 void fn_800BBAFC(u8 *arg0) {
-    u8 *p;
+    u32 *p;
     s32 i;
-    if (*(u8 **)(arg0 + 0x100) != NULL) {
-        p = *(u8 **)(arg0 + 0x100);
-        for (i = 0; i < *(s32 *)(arg0 + 0x34); p += 0x80, i++) {
-            u32 f = *(u32 *)(p + 4);
-            if ((f & 1) && (f & 0x4004)) {
-                *(u32 *)(p + 4) = f | 0x2000;
+    if (*(u32 **)(arg0 + 0x100) != NULL) {
+        p = *(u32 **)(arg0 + 0x100);
+        i = 0;
+        while (i < *(s32 *)(arg0 + 0x34)) {
+            u32 f = p[1];
+            if (f & 1) {
+                if (f & 0x4004) {
+                    p[1] = f | 0x2000;
+                }
             }
+            p += 0x20;
+            i++;
         }
     }
 }
