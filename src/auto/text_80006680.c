@@ -1,5 +1,11 @@
 /* Functions from 0x80006680 to 0x800EBFE8, found by decomp-toolkit. */
 #include "common.h"
+typedef struct { f32 x, y, z; } V45;
+static inline void cross45(V45 *a, V45 *b, V45 *o) {
+    o->x = a->y * b->z - a->z * b->y;
+    o->y = a->z * b->x - a->x * b->z;
+    o->z = a->x * b->y - a->y * b->x;
+}
 typedef struct { s32 w[5]; } W97BB4a;
 typedef struct { s32 w[7]; } W97BB4b;
 typedef struct UnkE {
