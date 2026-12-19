@@ -1,6 +1,8 @@
 /* Functions from 0x801391C8 to 0x8017882C, found by decomp-toolkit. */
 #include "common.h"
 
+typedef struct N801553 { struct N801553 *unk0; u32 unk4; void *unk8; } N801553;
+
 typedef struct FBNode {
     u8 pad0[4];
     struct FBNode *next;
@@ -851,26 +853,29 @@ void fn_80139864(void) {
 
 void fn_801398E0(S9E0 *obj, S9E0Src *list) {
     S9E0Src *src;
+    S9E0Src *p;
     s32 i;
     s32 j;
     if (obj == NULL) {
         return;
     }
-    for (src = list; src != NULL; src = src->next) {
-        if (src->f4 == obj->fC) {
+    src = NULL;
+    for (p = list; p != NULL; p = p->next) {
+        if (p->f4 == obj->fC) {
+            src = p;
             break;
         }
     }
     if (src == NULL) {
         return;
     }
-    if (obj->f64 != 0) {
+    if ((u32)obj->f64 != 0) {
         fn_8013F8EC((void *)obj->f64);
     }
     obj->f64 = fn_8013F7BC(src->f8);
     obj->f68 = src->fC;
     if (obj->f6C != NULL) {
-        for (i = 0; obj->f6C[i] != 0; i++) {
+        for (i = 0; (u32)obj->f6C[i] != 0; i++) {
             fn_8013C52C(obj->f6C[i]);
         }
         fn_80157B9C(obj->f6C);
