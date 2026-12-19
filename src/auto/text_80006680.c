@@ -2,7 +2,10 @@
 #include "common.h"
 typedef struct { f32 x, y, z; } V3_98;
 typedef struct { s32 n; f32 *m; V3_98 old; } S_98;
-typedef struct { u8 pad[0x2A]; u16 frame; u8 pad2[0x14]; V3_98 pos; u8 pad3[0x48]; S_98 *s; } O_98;
+typedef struct { u8 pad[0x2A]; u16 frame; u8 pad2[0x14]; V3_98 pos; u8 pad3[0x44]; S_98 *s; } O_98;
+static inline void V3_98_sub(V3_98 *r, V3_98 *a, V3_98 *b) { r->x = a->x - b->x; r->y = a->y - b->y; r->z = a->z - b->z; }
+static inline void V3_98_scale(V3_98 *r, f32 k) { r->x *= k; r->y *= k; r->z *= k; }
+static inline void V3_98_add(V3_98 *r, V3_98 *a) { r->x += a->x; r->y += a->y; r->z += a->z; }
 static inline void fn_800AB298_init(u32 *p, u32 arg2, s32 arg3) {
     p[0] = arg3;
     p[1] = 0;
@@ -43417,7 +43420,7 @@ static inline f32 fsqrt_8008BD1C(f32 d) {
     return d;
 }
 
-void fn_8008BB8C(s32 arg0, u8 *arg1, f32 farg0, f32 farg1) {
+void fn_8008BB8C(s32 arg0, f32 *arg1, f32 farg0, f32 farg1) {
     extern f32 lbl_80200DB4;
     extern f32 lbl_80200DEC;
     extern f32 lbl_80200DF0;
@@ -43432,20 +43435,17 @@ void fn_8008BB8C(s32 arg0, u8 *arg1, f32 farg0, f32 farg1) {
     void fn_80103B34(void *, void *, void *);
     void fn_80103B7C(void *, void *, f32);
     if (lbl_80200DB4 != farg0 || lbl_80200DB4 != farg1) {
-        f32 len, b, k, x, t;
+        f32 len, b;
         fn_8008BEE4(arg1, sp24);
         fn_8008BD1C(arg1, sp18);
         len = fn_8008C11C(arg1);
-        k = lbl_80200DEC;
-        x = *(f32 *)(arg1 + 0x24);
-        t = k * x * lbl_80200DF8;
-        b = lbl_80200DF0 * (lbl_80200DF4 * (len * fn_800F02C0(t, k)));
+        b = lbl_80200DF0 * (lbl_80200DF4 * (len * fn_800F02C0(lbl_80200DEC * arg1[9] * lbl_80200DF8, lbl_80200DEC)));
         fn_80103B7C(sp24, sp24, b * -farg0);
         fn_80103B7C(sp18, sp18, b * farg1);
-        fn_80103B34(arg1 + 0x14, sp24, arg1 + 0x14);
-        fn_80103B34(arg1 + 0x14, sp18, arg1 + 0x14);
-        fn_80103B34(arg1 + 8, sp24, arg1 + 8);
-        fn_80103B34(arg1 + 8, sp18, arg1 + 8);
+        fn_80103B34(arg1 + 5, sp24, arg1 + 5);
+        fn_80103B34(arg1 + 5, sp18, arg1 + 5);
+        fn_80103B34(arg1 + 2, sp24, arg1 + 2);
+        fn_80103B34(arg1 + 2, sp18, arg1 + 2);
     }
 }
 
@@ -53941,8 +53941,7 @@ void fn_800AD4FC(u8 *arg0, s32 arg1, u8 arg2) {
         } else {
             GXColor1u32_((u32)c);
         }
-        GXWGFifoF.f32 = lbl_8020114C;
-        GXWGFifoF.f32 = lbl_8020114C;
+        GXTexCoord2f32_(lbl_8020114C, lbl_8020114C);
     }
 }
 
@@ -63564,31 +63563,27 @@ s32 fn_800C986C(BndA *a) {
     return 0;
 }
 
-s32 fn_800C98B0(u8 *arg0) {
-    u8 *p = *(u8 **)(arg0 + 0x90);
-    f32 *m = *(f32 **)(p + 4);
-    f32 *pos = (f32 *)(arg0 + 0x40);
-    f32 *old = (f32 *)(p + 8);
-    f32 cur[3];
-    f32 d[3];
+s32 fn_800C98B0(O_98 *o) {
+    S_98 *s = o->s;
+    f32 *m = s->m;
+    V3_98 cur, d;
     f32 t;
-    s32 i;
-    cur[0] = m[3];
-    cur[1] = m[7];
-    cur[2] = m[11];
-    t = (f32)*(u16 *)(arg0 + 0x2A) / (f32)*(s32 *)p;
-    for (i = 0; i < 3; i++) {
-        d[i] = cur[i] - old[i];
-    }
-    for (i = 0; i < 3; i++) {
-        d[i] *= t;
-    }
-    for (i = 0; i < 3; i++) {
-        pos[i] += d[i];
-    }
-    for (i = 0; i < 3; i++) {
-        old[i] = cur[i];
-    }
+    cur.x = m[3];
+    cur.y = m[7];
+    cur.z = m[11];
+    t = (f32)o->frame / (f32)s->n;
+    d.x = cur.x - s->old.x;
+    d.y = cur.y - s->old.y;
+    d.z = cur.z - s->old.z;
+    d.x *= t;
+    d.y *= t;
+    d.z *= t;
+    o->pos.x += d.x;
+    o->pos.y += d.y;
+    o->pos.z += d.z;
+    s->old.x = cur.x;
+    s->old.y = cur.y;
+    s->old.z = cur.z;
     return 0;
 }
 
