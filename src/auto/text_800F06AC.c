@@ -24,6 +24,8 @@ typedef struct { s32 w[5]; } Fn4DECBuf;
 typedef struct { char *head; char *tail; } ThreadQ800;
 typedef struct { u16 button; s8 stickX; s8 stickY; s8 substickX; s8 substickY; u8 triggerL; u8 triggerR; u8 analogA; u8 analogB; } PadStatusX;
 
+#define DSPR16(o) (*(volatile u16 *)(0xCC005000 + (o)))
+#define DSPR32(o) (*(volatile u32 *)(0xCC005000 + (o)))
 void __GXFlushTextureState(void);
 s32 OSGetArenaHi(void);
 s32 OSGetArenaLo(void);
@@ -2907,6 +2909,59 @@ s32 fn_800F7A5C(s32 arg0, s32 arg1) {
     return r;
 }
 
+void __OSInitAudioSystem(void) {
+    extern u8 DSPInitCode_8019EC78[];
+    extern void *memcpy(void *, const void *, u32);
+    extern u32 OSGetTick(void);
+    volatile u16 *base = (volatile u16 *)0xCC005000;
+    volatile u16 *ctl = &base[5];
+    volatile u16 *mbH = &base[2];
+    volatile u16 *mbL = &base[3];
+    volatile u32 *dmaA = (volatile u32 *)&base[16];
+    volatile u32 *dmaB = (volatile u32 *)&base[18];
+    volatile u32 *dmaC = (volatile u32 *)&base[20];
+    u32 tick;
+
+    memcpy((void *)(OSGetArenaHi() - 0x80), (void *)0x81000000, 0x80);
+    memcpy((void *)0x81000000, DSPInitCode_8019EC78, 0x80);
+    DCFlushRange((void *)0x81000000, 0x80);
+
+    base[9] = 0x43;
+    *ctl = 0x8AC;
+    *ctl |= 1;
+    while (*ctl & 1) {}
+
+    base[0] = 0;
+    while ((((u32)*mbH << 16) | *mbL) & 0x80000000) {}
+
+    *dmaA = 0x01000000;
+    *dmaB = 0;
+    *dmaC = 0x20;
+    while (!(*ctl & 0x20)) {}
+    *ctl = *ctl;
+
+    tick = OSGetTick();
+    while ((s32)(OSGetTick() - tick) < 0x892) {}
+
+    *dmaA = 0x01000000;
+    *dmaB = 0;
+    *dmaC = 0x20;
+    while (!(*ctl & 0x20)) {}
+    *ctl = *ctl;
+
+    *ctl &= ~0x800;
+    while (*ctl & 0x400) {}
+    *ctl &= ~4;
+    while (!(*mbH & 0x8000)) {}
+
+    *ctl |= 4;
+    *ctl = 0x8AC;
+    *ctl |= 1;
+    while (*ctl & 1) {}
+
+    memcpy((void *)0x81000000, (void *)(OSGetArenaHi() - 0x80), 0x80);
+}
+
 extern u32 OSGetTick(void);
 extern void __dcbf(void *, int);
 extern void __dcbst(void *, int);
@@ -4114,6 +4169,86 @@ s32 fn_800FC698(TT_800FC698 *t) {
     return best;
 }
 
+TN_800FC894 *fn_800FC6D4(TN_800FC894 *arg0, s32 arg1) {
+    RT_800FD3B8 *t = (RT_800FD3B8 *)arg0;
+    RT_800FD3B8 *p;
+    RT_800FD3B8 *n;
+    WThreadQ *q;
+
+    switch (t->state) {
+    case 1:
+        fn_800FC630((RQThread *)t);
+        t->priority = arg1;
+        t->queue = (WThreadQ *)&RunQueue_801CFE58[t->priority];
+        q = t->queue;
+        n = (RT_800FD3B8 *)q->tail;
+        if (n == NULL) {
+            q->head = (struct WThread *)t;
+        } else {
+            n->next = t;
+        }
+        t->prev = n;
+        t->next = NULL;
+        t->queue->tail = (struct WThread *)t;
+        RunQueueBits_801FF9D0 |= 1 << (31 - t->priority);
+        RunQueueHint_801FF9D4 = 1;
+        break;
+    case 2:
+        RunQueueHint_801FF9D4 = 1;
+        t->priority = arg1;
+        break;
+    case 4: {
+        RT_800FD3B8 *nx = t->next;
+        RT_800FD3B8 *pv = t->prev;
+        if (nx == NULL) {
+            t->queue->tail = (struct WThread *)pv;
+        } else {
+            nx->prev = pv;
+        }
+        if (pv == NULL) {
+            t->queue->head = (struct WThread *)nx;
+        } else {
+            pv->next = nx;
+        }
+        t->priority = arg1;
+        q = t->queue;
+        p = (RT_800FD3B8 *)q->head;
+        while (p != NULL && p->priority <= t->priority) {
+            p = p->next;
+        }
+        if (p == NULL) {
+            n = (RT_800FD3B8 *)q->tail;
+            if (n == NULL) {
+                q->head = (struct WThread *)t;
+            } else {
+                n->next = t;
+            }
+            t->prev = n;
+            t->next = NULL;
+            t->queue->tail = (struct WThread *)t;
+        } else {
+            t->next = p;
+            n = p->prev;
+            p->prev = t;
+            t->prev = n;
+            if (n == NULL) {
+                t->queue->head = (struct WThread *)t;
+            } else {
+                n->next = t;
+            }
+        }
+        {
+            u8 *w = *(u8 **)((u8 *)t + 0x2f0);
+            if (w != NULL) {
+                return *(TN_800FC894 **)(w + 8);
+            }
+        }
+        break;
+    }
+    }
+    return NULL;
+}
+
 void fn_800FC894(TN_800FC894 *p, s32 prio) {
     do {
         if (p->a > 0 || p->b <= prio) break;
@@ -4211,6 +4346,79 @@ void fn_800FCC34(s32 arg0) {
     OSRestoreInterrupts(enabled);
 }
 
+#pragma peephole off
+void OSCancelThread(char *thread) {
+    s32 enabled;
+    char *p;
+    s32 prio;
+    enabled = OSDisableInterrupts();
+    switch (*(u16 *)(thread + 0x2c8)) {
+    case 1:
+        if (*(s32 *)(thread + 0x2cc) <= 0) {
+            fn_800FC630((RQThread *)thread);
+        }
+        break;
+    case 2:
+        RunQueueHint_801FF9D4 = 1;
+        break;
+    case 4: {
+        char *prev = *(char **)(thread + 0x2e0);
+        char *next = *(char **)(thread + 0x2e4);
+        if (prev == 0) {
+            *(char **)(*(char **)(thread + 0x2dc) + 4) = next;
+        } else {
+            *(char **)(prev + 0x2e4) = next;
+        }
+        if (next == 0) {
+            **(char ***)(thread + 0x2dc) = prev;
+        } else {
+            *(char **)(next + 0x2e0) = prev;
+        }
+        *(s32 *)(thread + 0x2dc) = 0;
+        if (*(s32 *)(thread + 0x2cc) <= 0) {
+            char *q = *(char **)(thread + 0x2f0);
+            if (q != 0) {
+                p = *(char **)(q + 8);
+                do {
+                    if (*(s32 *)(p + 0x2cc) > 0) break;
+                    prio = fn_800FC698((TT_800FC698 *)p);
+                    if (*(s32 *)(p + 0x2d0) == prio) break;
+                    p = (char *)fn_800FC6D4((TN_800FC894 *)p, prio);
+                } while (p != 0);
+            }
+        }
+        break;
+    }
+    default:
+        OSRestoreInterrupts(enabled);
+        return;
+    }
+    OSClearContext((OSCtx *)thread);
+    if (*(u16 *)(thread + 0x2ca) & 1) {
+        char *prev = *(char **)(thread + 0x2fc);
+        char *next = *(char **)(thread + 0x300);
+        if (prev == 0) {
+            *(char **)0x800000E0 = next;
+        } else {
+            *(char **)(prev + 0x300) = next;
+        }
+        if (next == 0) {
+            *(char **)0x800000DC = prev;
+        } else {
+            *(char **)(next + 0x2fc) = prev;
+        }
+        *(u16 *)(thread + 0x2c8) = 0;
+    } else {
+        *(u16 *)(thread + 0x2c8) = 8;
+    }
+    fn_800FADF8(thread);
+    fn_800FD3B8(thread + 0x2e8);
+    if (RunQueueHint_801FF9D4 != 0) {
+        SelectThread(0);
+    }
+    OSRestoreInterrupts(enabled);
+}
+#pragma peephole on
 void fn_800FD2CC(void *arg) {
     WThreadQ *q = arg;
     s32 en = OSDisableInterrupts();
@@ -9918,6 +10126,48 @@ void fn_801114C4(s32 arg0, s32 arg1) {
     if (cb != 0) {
         cb(arg0, arg1);
     }
+}
+
+s32 fn_80111814(u8 *arg0, s32 arg1, s32 arg2, u8 **arg3) {
+    u8 *sp18;
+    u8 *e;
+    u16 *tbl;
+    s32 r;
+    s32 n;
+
+    r = fn_8010D10C(*(s32 *)arg0, (void **)&sp18);
+    if (r < 0) {
+        return r;
+    }
+    if (*(u16 *)(arg0 + 0x10) < 5 || *(u16 *)(arg0 + 0x10) >= *(u16 *)(sp18 + 0x10)
+        || (s32)(*(u16 *)(sp18 + 0x10) * *(s32 *)(sp18 + 0xC)) <= *(s32 *)(arg0 + 8)) {
+        return fn_8010D1C4((s32 *)sp18, -0x80);
+    }
+    e = (u8 *)fn_8010EE20(sp18) + (*(s32 *)(arg0 + 4) << 6);
+    n = *(s32 *)(sp18 + 0xC) * *(u16 *)(e + 0x38);
+    if (n <= arg2 || n < arg2 + arg1) {
+        return fn_8010D1C4((s32 *)sp18, -0xB);
+    }
+    *(u8 **)(sp18 + 0xC0) = arg0;
+    *(s32 *)(arg0 + 0xC) = arg1;
+    if (arg2 < *(s32 *)(arg0 + 8)) {
+        *(s32 *)(arg0 + 8) = 0;
+        *(u16 *)(arg0 + 0x10) = *(u16 *)(e + 0x36);
+        if (*(u16 *)(arg0 + 0x10) < 5 || *(u16 *)(arg0 + 0x10) >= *(u16 *)(sp18 + 0x10)) {
+            return fn_8010D1C4((s32 *)sp18, -6);
+        }
+    }
+    tbl = (u16 *)fn_8010EA1C(sp18);
+    while ((u32)*(s32 *)(arg0 + 8) < (u32)(arg2 & ~(*(s32 *)(sp18 + 0xC) - 1))) {
+        *(s32 *)(arg0 + 8) += *(s32 *)(sp18 + 0xC);
+        *(u16 *)(arg0 + 0x10) = tbl[*(u16 *)(arg0 + 0x10)];
+        if (*(u16 *)(arg0 + 0x10) < 5 || *(u16 *)(arg0 + 0x10) >= *(u16 *)(sp18 + 0x10)) {
+            return fn_8010D1C4((s32 *)sp18, -6);
+        }
+    }
+    *(s32 *)(arg0 + 8) = arg2;
+    *arg3 = sp18;
+    return 0;
 }
 
 void fn_801119CC(s32 arg0, s32 arg1) {
