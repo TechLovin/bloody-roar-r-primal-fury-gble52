@@ -3368,6 +3368,117 @@ void ClearArena(void) {
     }
 }
 
+void OSInit(void) {
+    extern int AreWeInitialized_801FF93C;
+    extern u32 BI2DebugFlagHolder_801FF938;
+    extern u32 *BI2DebugFlag_801FF934;
+    extern u8 *BootInfo_801FF930;
+    extern u8 __ArenaHi[];
+    extern u8 __ArenaLo[];
+    extern s32 __DVDLongFileNameFlag;
+    extern s32 __OSInIPL;
+    extern s64 __OSStartTime;
+    extern u32 __PADSpec;
+    extern char lbl_8019E720[];
+    extern void OSEnableInterrupts(void);
+    extern void EnableMetroTRKInterrupts(void);
+    extern void OSSetArenaLo(s32);
+    extern void OSSetArenaHi(s32);
+    extern void OSExceptionInit(void);
+    extern void OSInitAlarm(void);
+    extern void __OSInitSystemCall(void);
+    extern void __OSModuleInit(void);
+    extern void __OSInterruptInit(void);
+    extern void* __OSSetInterruptHandler(s16, void*);
+    extern void __OSContextInit(void);
+    extern void __OSCacheInit(void);
+    extern void EXIInit(void);
+    extern void SIInit(void);
+    extern void __OSInitSram(void);
+    extern void __OSThreadInit(void);
+    extern void __OSInitAudioSystem(void);
+    extern void __OSInitMemoryProtection(void);
+    extern void __OSResetSWInterruptHandler(void);
+    extern void ClearArena(void);
+    s32 arenaHi;
+    u32 type;
+    u32 *p;
+    if (AreWeInitialized_801FF93C == 0) {
+        AreWeInitialized_801FF93C = 1;
+        __OSStartTime = __OSGetSystemTime();
+        OSDisableInterrupts();
+        BI2DebugFlag_801FF934 = 0;
+        BootInfo_801FF930 = (u8 *)0x80000000;
+        __DVDLongFileNameFlag = 0;
+        if (*(u8 **)0x800000F4 != 0) {
+            u8 *bi2 = *(u8 **)0x800000F4;
+            BI2DebugFlag_801FF934 = (u32 *)(bi2 + 0xC);
+            __PADSpec = *(u32 *)(bi2 + 0x24);
+            *(u8 *)0x800030E8 = *BI2DebugFlag_801FF934;
+            *(u8 *)0x800030E9 = __PADSpec;
+        } else if (*(u32 *)0x80000034 != 0) {
+            BI2DebugFlagHolder_801FF938 = *(u8 *)0x800030E8;
+            BI2DebugFlag_801FF934 = &BI2DebugFlagHolder_801FF938;
+            __PADSpec = *(u8 *)0x800030E9;
+        }
+        __DVDLongFileNameFlag = 1;
+        OSSetArenaLo(*(s32 *)(BootInfo_801FF930 + 0x30) == 0 ? (s32)__ArenaLo : *(s32 *)(BootInfo_801FF930 + 0x30));
+        if (*(u32 *)(BootInfo_801FF930 + 0x30) == 0 && BI2DebugFlag_801FF934 != 0 && *BI2DebugFlag_801FF934 < 2) {
+            OSSetArenaLo(((u32)_stack_addr + 0x1F) & ~0x1F);
+        }
+        OSSetArenaHi(*(s32 *)(BootInfo_801FF930 + 0x34) == 0 ? (s32)__ArenaHi : *(s32 *)(BootInfo_801FF930 + 0x34));
+        OSExceptionInit();
+        __OSInitSystemCall();
+        OSInitAlarm();
+        __OSModuleInit();
+        __OSInterruptInit();
+        __OSSetInterruptHandler(0x16, (void *)__OSResetSWInterruptHandler);
+        __OSContextInit();
+        __OSCacheInit();
+        EXIInit();
+        SIInit();
+        __OSInitSram();
+        __OSThreadInit();
+        __OSInitAudioSystem();
+        PPCMthid2(PPCMfhid2() & 0xBFFFFFFF);
+        p = (u32 *)(BootInfo_801FF930 + 0x2C);
+        if (*p & 0x10000000) {
+            *p = 0x10000004;
+        } else {
+            *p = 1;
+        }
+        *(u32 *)(BootInfo_801FF930 + 0x2C) += (*(u32 *)0xCC00302C >> 28);
+        if (__OSInIPL == 0) {
+            __OSInitMemoryProtection();
+        }
+        OSReport(lbl_8019E720);
+        OSReport(lbl_8019E720 + 0x20, lbl_8019E720 + 0x38, lbl_8019E720 + 0x44);
+        OSReport(lbl_8019E720 + 0x50);
+        if (BootInfo_801FF930 == 0 || (type = *(u32 *)(BootInfo_801FF930 + 0x2C)) == 0) {
+            type = 0x10000002;
+        }
+        if ((type & 0x10000000) == 0) {
+            OSReport(lbl_8019E720 + 0x60);
+        } else {
+            switch (type) {
+            case 0x10000000: OSReport(lbl_8019E720 + 0x6C); break;
+            case 0x10000001: OSReport(lbl_8019E720 + 0x7C); break;
+            case 0x10000002: OSReport(lbl_8019E720 + 0x8C); break;
+            case 0x10000003: OSReport(lbl_8019E720 + 0x9C); break;
+            default: OSReport(lbl_8019E720 + 0xAC, type - 0x10000003); break;
+            }
+        }
+        OSReport(lbl_8019E720 + 0xC0, *(u32 *)(BootInfo_801FF930 + 0x28) >> 20);
+        arenaHi = OSGetArenaHi();
+        OSReport(lbl_8019E720 + 0xD0, OSGetArenaLo(), arenaHi);
+        if (BI2DebugFlag_801FF934 != 0 && *BI2DebugFlag_801FF934 >= 2) {
+            EnableMetroTRKInterrupts();
+        }
+        ClearArena();
+        OSEnableInterrupts();
+    }
+}
+
 extern char lbl_8019E720[];
 extern u32 __OSEVSetNumber[];
 #define __OSEVSetNumber (*__OSEVSetNumber)
@@ -3804,6 +3915,109 @@ s32 fn_800F7670(u32 arg0, u32 arg1) {
         }
     }
     return -1;
+}
+
+s32 fn_800F76DC(s32 heap) {
+    extern char lbl_8019E8E0[];
+    extern s32 lbl_801FF95C;
+    extern u32 lbl_801FF960;
+    extern u32 lbl_801FF964;
+    FHeap *hd;
+    FreeCell *cell;
+    FreeCell *next;
+    s32 total = 0;
+    s32 free = 0;
+    char *s = lbl_8019E8E0;
+
+    if (lbl_801FF958 == 0) {
+        OSReport(s, 0x37D);
+        return -1;
+    }
+    if (heap < 0 || heap >= lbl_801FF95C) {
+        OSReport(s + 0x24, 0x37E);
+        return -1;
+    }
+    hd = &lbl_801FF958[heap];
+    if (hd->size < 0) {
+        OSReport(s + 0x5C, 0x381);
+        return -1;
+    }
+    cell = hd->allocated;
+    if (cell != 0 && cell->prev != 0) {
+        OSReport(s + 0x84, 0x383);
+        return -1;
+    }
+    for (; cell != 0; cell = next) {
+        if ((u32)cell < lbl_801FF960 || (u32)cell >= lbl_801FF964) {
+            OSReport(s + 0xD4, 0x386);
+            return -1;
+        }
+        if ((u32)cell & 0x1F) {
+            OSReport(s + 0x114, 0x387);
+            return -1;
+        }
+        next = cell->next;
+        if (next != 0 && next->prev != cell) {
+            OSReport(s + 0x14C, 0x388);
+            return -1;
+        }
+        if ((u32)cell->size < 0x40) {
+            OSReport(s + 0x198, 0x389);
+            return -1;
+        }
+        if (cell->size & 0x1F) {
+            OSReport(s + 0x1CC, 0x38A);
+            return -1;
+        }
+        total += cell->size;
+        if (total <= 0 || total > hd->size) {
+            OSReport(s + 0x20C, 0x38D);
+            return -1;
+        }
+    }
+    cell = hd->free;
+    if (cell != 0 && cell->prev != 0) {
+        OSReport(s + 0x248, 0x395);
+        return -1;
+    }
+    for (; cell != 0; cell = next) {
+        if ((u32)cell < lbl_801FF960 || (u32)cell >= lbl_801FF964) {
+            OSReport(s + 0xD4, 0x398);
+            return -1;
+        }
+        if ((u32)cell & 0x1F) {
+            OSReport(s + 0x114, 0x399);
+            return -1;
+        }
+        next = cell->next;
+        if (next != 0 && next->prev != cell) {
+            OSReport(s + 0x14C, 0x39A);
+            return -1;
+        }
+        if ((u32)cell->size < 0x40) {
+            OSReport(s + 0x198, 0x39B);
+            return -1;
+        }
+        if (cell->size & 0x1F) {
+            OSReport(s + 0x1CC, 0x39C);
+            return -1;
+        }
+        if (next != 0 && (FreeCell *)((char *)cell + cell->size) >= next) {
+            OSReport(s + 0x290, 0x39D);
+            return -1;
+        }
+        total += cell->size;
+        free += cell->size - 0x20;
+        if (total <= 0 || total > hd->size) {
+            OSReport(s + 0x20C, 0x3A1);
+            return -1;
+        }
+    }
+    if (total != hd->size) {
+        OSReport(s + 0x2F0, 0x3A8);
+        return -1;
+    }
+    return free;
 }
 
 s32 OSGetArenaHi(void) {
@@ -7125,25 +7339,24 @@ void SIInterruptHandler_800FFFCC(s32 arg0, s32 arg1) {
     extern s32 fn_80102D84(void);
     extern s32 fn_80100A2C(s32);
     extern s32 fn_8010060C(s32, u32, u32, u32, u32, u32);
-    SIRegsX *si = &Si_801A07E0;
     SIStateX *pk = &Packet_801D0900;
-    s32 i;
-    s32 n;
-    SIPacketX *p;
-    u32 reg = __SIRegs[13];
+    SIRegsX *si = &Si_801A07E0;
+    volatile u32 *hw = __SIRegs;
+    u32 reg = hw[13];
     if ((reg & 0xC0000000) == 0xC0000000) {
         s32 chan = si->pad;
         u32 sr = fn_800FFCD0();
         void (*cb)(s32, u32, s32) = (void (*)(s32, u32, s32))si->pad2[2];
-        i = 0;
-        n = chan;
+        s32 i;
+        s32 n = chan;
         si->pad2[2] = 0;
-        for (; i < 4; i++) {
+        for (i = 0; i < 4; i++) {
+            SIPacketX *p;
             n = (n + 1) % 4;
             p = &pk->packet[n];
             if (p->chan != -1 && __OSGetSystemTime() >= *(s64 *)&p->pad[0]) {
                 if (fn_8010060C(p->chan, p->output, p->outputBytes, p->input, p->inputBytes, p->callback)) {
-                    fn_800F7034((u8 *)pk + n * 0x28 + 0x80);
+                    fn_800F7034(&pk->alarm[n]);
                     p->chan = -1;
                 }
                 break;
@@ -7152,7 +7365,7 @@ void SIInterruptHandler_800FFFCC(s32 arg0, s32 arg1) {
         if (cb) {
             cb(chan, sr, arg1);
         }
-        __SIRegs[14] = __SIRegs[14] & (0x0F000000 >> (chan * 8));
+        hw[14] = hw[14] & (0x0F000000 >> (chan * 8));
         if (Type_801A07F4[chan] == 0x80) {
             s32 r = 1;
             if (pk->packet[chan].chan == -1 && (s32)si->pad != chan) {
@@ -7169,6 +7382,7 @@ void SIInterruptHandler_800FFFCC(s32 arg0, s32 arg1) {
         u32 *q = t;
         u32 now = fn_80102D84() + 1;
         u32 len = (si->poll >> 16) & 0x3FF;
+        s32 i;
         u32 half;
         for (i = 0; i < 4; i++) {
             if (fn_80100A2C(i)) {
@@ -14964,7 +15178,7 @@ s32 fn_80113FF8(u8 arg0) {
                 }
                 if (fn_801138BC(base) == 0) {
                     lbl_801FFC08 = 0xA;
-                    goto fail;
+                    return 0;
                 }
             }
             return 1;
@@ -14999,7 +15213,7 @@ s32 fn_80113FF8(u8 arg0) {
                 DCFlushRange(base->b, 0x20);
                 fn_80112DE0(0x600, base->b, 0x20);
                 lbl_801FFC08 = 2;
-                goto fail;
+                return 0;
             }
         }
         return 1;
@@ -15390,13 +15604,11 @@ s32 fn_80114C8C(s32 arg0) {
 }
 
 s32 fn_80115518(void);
-s32 fn_80114E68(s32 arg0, s32 off, void *buf, s32 arg3, s32 mode) {
-    Slot801D1120 *e;
-    u32 lim;
+s32 fn_80114E68(s32 arg0, s32 off, void *buf, s32 len, s32 mode) {
     s32 ok;
-    u32 arg1 = off;
-    u32 arg4 = mode;
-    s32 arg2 = (s32)buf;
+    u32 lim;
+    s32 o;
+    Slot801D1120 *e;
     if (lbl_801FFC0C == 0) {
         lbl_801FFC08 = 1;
         return 0;
@@ -15405,11 +15617,11 @@ s32 fn_80114E68(s32 arg0, s32 off, void *buf, s32 arg3, s32 mode) {
         lbl_801FFC08 = 0xE;
         return 0;
     }
-    if (arg4 > 1) {
+    if ((u32)mode > 1) {
         lbl_801FFC08 = 0xD;
         return 0;
     }
-    if ((arg1 & 3) || (arg2 & 0x1F) || ((arg3 - ((arg3 / 32) << 5)) != 0)) {
+    if ((off & 3) || ((s32)buf & 0x1F) || ((len - ((len / 32) << 5)) != 0)) {
         lbl_801FFC08 = 0xD;
         return 0;
     }
@@ -15433,40 +15645,41 @@ s32 fn_80114E68(s32 arg0, s32 off, void *buf, s32 arg3, s32 mode) {
         lbl_801FFC08 = 0x12;
         goto fail;
     }
-    e = &lbl_801D1120[arg0];
+    o = arg0 * 0x18;
+    e = (Slot801D1120 *)((u8 *)lbl_801D1120 + o);
     lim = e->unk1 << 13;
-    if (arg1 > lim) {
+    if ((u32)off > lim) {
         lbl_801FFC08 = 0x10;
         goto fail;
     }
-    if (arg1 + arg3 > lim) {
+    if ((u32)(off + len) > lim) {
         lbl_801FFC08 = 0xF;
         goto fail;
     }
-    if (arg4 == 1) {
+    if (mode == 1) {
         if (fn_80115518() == 0) {
             lbl_801FFC08 = 0x15;
             goto fail;
         }
-        arg4 = 0;
+        mode = 0;
         lbl_801FFC18 = 0;
         lbl_801FFC18 &= 0xFFFF0FFF;
         lbl_801FFC18 |= 0x1000;
         lbl_801FFC18 |= (u8)arg0;
         lbl_801FFC18 = lbl_801FFC18;
-        if (fn_80112F24(arg1 + (lbl_801D1120[arg0].unk0 << 13), arg2, arg3, (s32)fn_80113FDC) == 0) {
+        if (fn_80112F24(off + (*((u8 *)lbl_801D1120 + o) << 13), (s32)buf, len, (s32)fn_80113FDC) == 0) {
             lbl_801FFC08 = 7;
             goto fail;
         }
-        DCInvalidateRange((void *)arg2, arg3);
-        lbl_801FFC08 = arg4;
+        DCInvalidateRange(buf, len);
+        lbl_801FFC08 = mode;
         return 1;
     }
-    if (fn_80112C9C(arg1 + (lbl_801D1120[arg0].unk0 << 13), arg2, arg3) == 0) {
+    if (fn_80112C9C(off + (*((u8 *)lbl_801D1120 + o) << 13), (s32)buf, len) == 0) {
         lbl_801FFC08 = 7;
         goto fail;
     }
-    DCInvalidateRange((void *)arg2, arg3);
+    DCInvalidateRange(buf, len);
     if (~e->pad8 & 0x10) {
         if (fn_801137A0(lbl_801D1120) == 0) {
             lbl_801FFC08 = 0xB;
@@ -15487,7 +15700,7 @@ s32 fn_80114E68(s32 arg0, s32 off, void *buf, s32 arg3, s32 mode) {
         }
     }
     if (~e->pad8 & 0x40) {
-        void (*cb)(s32, s32, s32) = (void (*)(s32, s32, s32))lbl_801D1120[arg0].pad4;
+        void (*cb)(s32, s32, s32) = (void (*)(s32, s32, s32))((Slot801D1120 *)((u8 *)lbl_801D1120 + o))->pad4;
         if (cb != 0) {
             cb(arg0, 0x40, 0);
         }
@@ -16647,6 +16860,59 @@ void fn_80118340(void) {
     GXWGFifo.u32 = 0x1008;
     GXWGFifo.u32 = (s << 4) | (t | (v2 << 2));
     *(u16 *)((u8 *)gx + 2) = 1;
+}
+
+void fn_80118498(u32 which, s32 val) {
+    u32 *p;
+    switch (which) {
+    case 0: p = (u32 *)((u8 *)gx + 0x14); SETF(*p, 1, 0, val); break;
+    case 1: p = (u32 *)((u8 *)gx + 0x14); SETF(*p, 1, 1, val); break;
+    case 2: p = (u32 *)((u8 *)gx + 0x14); SETF(*p, 1, 2, val); break;
+    case 3: p = (u32 *)((u8 *)gx + 0x14); SETF(*p, 1, 3, val); break;
+    case 4: p = (u32 *)((u8 *)gx + 0x14); SETF(*p, 1, 4, val); break;
+    case 5: p = (u32 *)((u8 *)gx + 0x14); SETF(*p, 1, 5, val); break;
+    case 6: p = (u32 *)((u8 *)gx + 0x14); SETF(*p, 1, 6, val); break;
+    case 7: p = (u32 *)((u8 *)gx + 0x14); SETF(*p, 1, 7, val); break;
+    case 8: p = (u32 *)((u8 *)gx + 0x14); SETF(*p, 1, 8, val); break;
+    case 9: p = (u32 *)((u8 *)gx + 0x14); SETF(*p, 2, 9, val); break;
+    case 10:
+        if (val != 0) {
+            *(u8 *)((u8 *)gx + 0x41C) = 1;
+            *(u8 *)((u8 *)gx + 0x41D) = 0;
+            *(u32 *)((u8 *)gx + 0x418) = val;
+        } else {
+            *(u8 *)((u8 *)gx + 0x41C) = 0;
+        }
+        break;
+    case 11:
+        if (val != 0) {
+            *(u8 *)((u8 *)gx + 0x41D) = 1;
+            *(u8 *)((u8 *)gx + 0x41C) = 0;
+            *(u32 *)((u8 *)gx + 0x418) = val;
+        } else {
+            *(u8 *)((u8 *)gx + 0x41D) = 0;
+        }
+        break;
+    case 12: p = (u32 *)((u8 *)gx + 0x14); SETF(*p, 2, 13, val); break;
+    case 13: p = (u32 *)((u8 *)gx + 0x14); SETF(*p, 2, 15, val); break;
+    case 14: p = (u32 *)((u8 *)gx + 0x18); SETF(*p, 2, 0, val); break;
+    case 15: p = (u32 *)((u8 *)gx + 0x18); SETF(*p, 2, 2, val); break;
+    case 16: p = (u32 *)((u8 *)gx + 0x18); SETF(*p, 2, 4, val); break;
+    case 17: p = (u32 *)((u8 *)gx + 0x18); SETF(*p, 2, 6, val); break;
+    case 18: p = (u32 *)((u8 *)gx + 0x18); SETF(*p, 2, 8, val); break;
+    case 19: p = (u32 *)((u8 *)gx + 0x18); SETF(*p, 2, 10, val); break;
+    case 20: p = (u32 *)((u8 *)gx + 0x18); SETF(*p, 2, 12, val); break;
+    case 21: p = (u32 *)((u8 *)gx + 0x18); SETF(*p, 2, 14, val); break;
+    case 22: case 23: case 24: case 25: break;
+    }
+    if (*(u8 *)((u8 *)gx + 0x41C) != 0 || *(u8 *)((u8 *)gx + 0x41D) != 0) {
+        p = (u32 *)((u8 *)gx + 0x14);
+        SETF(*p, 2, 11, *(u32 *)((u8 *)gx + 0x418));
+    } else {
+        p = (u32 *)((u8 *)gx + 0x14);
+        SETF(*p, 2, 11, 0);
+    }
+    *(u32 *)((u8 *)gx + 0x4F4) |= 8;
 }
 
 extern u8 lbl_801FEFC0[4], lbl_801FEFC4[4], lbl_801FEFC8[4];
