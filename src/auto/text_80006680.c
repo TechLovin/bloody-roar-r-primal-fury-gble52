@@ -30185,31 +30185,29 @@ static inline u8 *fn_80046868_mk(s32 a, s32 b, s32 c) {
     return n;
 }
 
-s32 fn_80046868() {
+static inline u8 *fn_80046868_get2(void) {
     void *fn_8016317C(s32);
     u8 *h = fn_8016317C(0);
     if (h == NULL) {
         h = fn_80046868_mk(0, 0, 0x80);
     }
-    return *(s32 *)(h + 0x28);
+    return h;
+}
+
+s32 fn_80046868() {
+    return *(s32 *)(fn_80046868_get2() + 0x28);
 }
 #pragma dont_inline reset
 
-#pragma dont_inline on
+#pragma dont_inline reset
 s32 fn_800468F4(s32 unused) {
     extern s32 fn_80006854(f32, f32);
     void *fn_801444D8(s32);
-    void *fn_8016317C(s32);
     f32 pad[13];
-    u8 *h = fn_8016317C(0);
-    u8 *t;
-    if (h == NULL) {
-        h = fn_80046868_mk(0, 0, 0x80);
-    }
-    t = fn_801444D8(*(s32 *)(h + 0x28));
+    u8 *h = fn_80046868_get();
+    u8 *t = fn_801444D8(*(s32 *)(h + 0x28));
     return -fn_80006854(*(f32 *)(t + 0x20), *(f32 *)(t + 0x28));
 }
-#pragma dont_inline reset
 f32 fn_80046994(void *arg0) {
     extern s32 fn_80044850(void *, void *, f32 *);
     extern void fn_80103888(void *, f32 *, f32 *);
@@ -65666,23 +65664,29 @@ extern void fn_80165CC0();
 extern void fn_8016A200();
 extern void fn_800C9700(void);
 void fn_800C9660(void) {
+    s32 i = 0;
     void **p = lbl_801FCDC8;
-    void *next;
-    s32 i;
     void *n;
-    for (i = 0; i < 16; i++, p++) {
-        for (n = *p; n != NULL; n = next) {
+    void *next;
+    do {
+        n = *p;
+        while (n != NULL) {
             next = *(void **)n;
             if (*((u8 *)n + 8) < 0x1C) {
                 fn_80165CC0(n);
             }
+            n = next;
         }
-    }
-    for (n = lbl_8020007C; n != NULL; n = next) {
+        i++;
+        p++;
+    } while (i < 16);
+    n = lbl_8020007C;
+    while (n != NULL) {
         next = *(void **)n;
         if (*((u8 *)n + 0x18) < 0x1C) {
             fn_8016A200(n);
         }
+        n = next;
     }
 }
 
