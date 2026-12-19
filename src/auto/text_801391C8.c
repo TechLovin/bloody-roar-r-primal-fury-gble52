@@ -2201,19 +2201,21 @@ void fn_80139864(void) {
 }
 
 void fn_801398E0(S9E0 *obj, S9E0Src *list) {
+    s32 key;
     S9E0Src *src;
-    s32 i;
     s32 j;
+    s32 i;
     if (obj == NULL) {
         return;
     }
-    do {
-        if (list->f4 == obj->fC) {
+    key = obj->fC;
+    while (list != NULL) {
+        if (list->f4 == key) {
             src = list;
             goto found;
         }
         list = list->next;
-    } while (list != NULL);
+    }
     src = NULL;
 found:
     if (src == NULL) {
@@ -5652,8 +5654,7 @@ void fn_80141AB0(void *arg0) {
     s32 *p = lbl_801F99D0;
     void **obj;
     for (i = 0; i < 9; i++) {
-        *p = 0;
-        p++;
+        p[i] = 0;
     }
     lbl_801FFEE8 = 0;
     while (lbl_801FFEE4 != 0) {
@@ -9464,6 +9465,7 @@ void fn_8014A4D4(Obj4D4 *arg0, Src4D4 *arg1, Arg4D4 *arg2, Arg4D4 *arg3) {
     void fn_8013F8EC();
     void fn_8015472C(s32, s32);
     void fn_80139200(s32, s32, s32);
+    s32 pad[2];
     if (arg0 != NULL) {
         if (arg1 != NULL) {
             Hd4D4 *hd;
@@ -9990,9 +9992,6 @@ void fn_8014BEF4(BENode *arg0, BENode *arg1) {
     extern void fn_801615F4(void *, int, void *);
     char *base = lbl_801A6608;
     BENode *n;
-    BENode *p;
-    u32 f;
-    u32 mask;
     if (arg0 == NULL || arg1 == NULL) {
         return;
     }
@@ -10020,14 +10019,15 @@ void fn_8014BEF4(BENode *arg0, BENode *arg1) {
         n->next = arg1;
     }
     arg1->parent = arg0;
-    p = arg0;
-    f = arg1->flags;
-    mask = (f | (f << 10)) & 0x70000000;
-    for (; p != NULL; p = p->parent) {
-        if ((mask & ~p->flags) == 0) {
-            break;
+    {
+        u32 mask;
+        BENode *p;
+        p = arg0;
+        mask = (arg1->flags | (arg1->flags << 10)) & 0x70000000;
+        while (p != NULL && (mask & ~p->flags) != 0) {
+            p->flags |= mask;
+            p = p->parent;
         }
-        p->flags |= mask;
     }
 }
 
@@ -23638,3 +23638,11 @@ extern f32 lbl_80201CC4;
 extern f32 lbl_80201CC8;
 extern f32 lbl_80201CCC;
 extern f32 lbl_80201CD0;
+static inline void BENode_propagateFlags(BENode *p, u32 mask) {
+    for (; p != NULL; p = p->parent) {
+        if ((mask & ~p->flags) == 0) {
+            break;
+        }
+        p->flags |= mask;
+    }
+}
