@@ -13043,9 +13043,10 @@ void fn_80172294(u8 *arg0, u8 *dst, s32 stride, u8 *arg3) {
     s32 a;
     u8 *p;
     u8 *t;
+    s32 w = *(s32 *)arg3;
     u8 b = arg3[0x12];
     u8 shift = arg0[0x6CD0];
-    a = (b << shift) - fn_80172448(arg0, sp, arg0 + 0x6261, *(u16 *)(arg0 + 0x625C), *(s32 *)arg3);
+    a = (b << shift) - fn_80172448(arg0, sp, arg0 + 0x6261, *(u16 *)(arg0 + 0x625C), w);
     t = lbl_801FCE08 + 0x80;
     p = dst;
     p[0] = t[(sp[0] + a) >> shift]; p[1] = t[(sp[1] + a) >> shift]; p[2] = t[(sp[2] + a) >> shift]; p[3] = t[(sp[3] + a) >> shift];
