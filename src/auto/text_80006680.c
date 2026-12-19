@@ -17018,8 +17018,8 @@ static inline void hudUpdate(HudSelf *self, HudSrc *A, HudSrc *B, HudCtr *p, u32
     }
     if (A->unk124 & 0x20000000) {
         if (hp > 1) {
-            s32 t;
             s32 v = (hp > 99) ? 99 : hp;
+            s32 t;
             if (p->unk28 != hp) {
                 HudIcon *i = p->b;
                 i->unkE9 = v % 10;
@@ -52748,12 +52748,14 @@ MenuNode *fn_800BCFA0(char *arg0, char *arg1, s32 arg2) {
     fn_800EF078(sp18, &lbl_801FED74);
     if (fn_80105584(sp18, spA4) == 1) {
         *(s32 *)lbl_801FF78C = -1;
-        *(s32 *)((char *)lbl_801FF78C + 4) = 1;
+        off = n * 0x2c;
         n = 1;
-        fn_800EF0E8((char *)lbl_801FF78C + n * 0x2c - 0x2c + 8, &lbl_801FED74);
+        *(s32 *)((char *)lbl_801FF78C + 4) = n;
+        fn_800EF0E8((char *)lbl_801FF78C + off + 8, &lbl_801FED74);
         *(s32 *)((char *)lbl_801FF78C + 0x2c) = -2;
+        off = n * 0x2c;
         *(s32 *)((char *)lbl_801FF78C + 0x30) = n;
-        fn_800EF0E8((char *)lbl_801FF78C + n * 0x2c + 8, &lbl_801FED78);
+        fn_800EF0E8((char *)lbl_801FF78C + off + 8, &lbl_801FED78);
         n = 2;
         off = n * 0x2c;
         while (fn_80105644(spA4, &d) == 1) {
