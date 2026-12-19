@@ -13,3 +13,30 @@ typedef struct Ent80136E14 {
 } Ent80136E14;
 
 extern Ent80136E14 *lbl_801FFDC4;
+
+s32 fn_80136E14(s32 arg0) {
+    Ent80136E14 *e = &lbl_801FFDC4[arg0];
+    if (e->fE8 != 2) {
+        return 0;
+    }
+    switch (e->f90) {
+    case 0:
+    case 1:
+    case 4:
+    case 5: {
+        u32 v = lbl_801FFDC4[arg0].f20;
+        s32 base = ((v - lbl_801FFDC4[arg0].f78 * 2) >> 4) * 0xE;
+        u32 r = v & 0xF;
+        if (r >= 2) {
+            base = r + base;
+            base -= 2;
+        }
+        return base;
+    }
+    case 3:
+        return e->f20 - e->f78;
+    case 2:
+        return e->f20 - (e->f78 >> 1);
+    }
+    return arg0;
+}
