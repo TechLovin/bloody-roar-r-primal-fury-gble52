@@ -12905,18 +12905,16 @@ s32 fn_8001EF74(u8 *arg0) {
         }
     }
     if (w[0x130 / 4] & 0x200) {
-        if ((w[0x130 / 4] & 3) != 2) {
-            lbl_801FF518 = 0x4F;
-        } else {
-            lbl_801FF518 = 0x53;
+        switch ((s32)(w[0x130 / 4] & 3)) {
+        case 2: lbl_801FF518 = 0x53; break;
+        default: lbl_801FF518 = 0x4F; break;
         }
     }
     if (w[0x130 / 4] & 0x400) {
         if (w[0x130 / 4] & 0x80000) {
-            if ((w[0x130 / 4] & 3) != 2) {
-                lbl_801FF518 = 0x50;
-            } else {
-                lbl_801FF518 = 0x51;
+            switch ((s32)(w[0x130 / 4] & 3)) {
+            case 2: lbl_801FF518 = 0x51; break;
+            default: lbl_801FF518 = 0x50; break;
             }
         } else {
             switch (w[0x130 / 4] & 0xC) {
@@ -12932,10 +12930,11 @@ s32 fn_8001EF74(u8 *arg0) {
     if (w[0x130 / 4] & 0x800) {
         if (w[0x130 / 4] & 0x80000) {
             lbl_801FF518 = 0x5B;
-        } else if ((w[0x130 / 4] & 3) != 2) {
-            lbl_801FF518 = 0x80;
         } else {
-            lbl_801FF518 = 0x82;
+            switch ((s32)(w[0x130 / 4] & 3)) {
+            case 2: lbl_801FF518 = 0x82; break;
+            default: lbl_801FF518 = 0x80; break;
+            }
         }
     }
     if (w[0x130 / 4] & 0x1000) {
@@ -12953,8 +12952,8 @@ s32 fn_8001EF74(u8 *arg0) {
             case 4: lbl_801FF518 = 0x55; break;
             case 8: lbl_801FF518 = 0x56; break;
             }
-            if ((w[0x130 / 4] & 3) == 1) {
-                lbl_801FF518 = 0x60;
+            switch ((s32)(w[0x130 / 4] & 3)) {
+            case 1: lbl_801FF518 = 0x60; break;
             }
         } else {
             switch (w[0x130 / 4] & 0xC) {
@@ -12969,15 +12968,15 @@ s32 fn_8001EF74(u8 *arg0) {
     }
     if (w[0x130 / 4] & 0x4000) {
         if (w[0x130 / 4] & 0x80000) {
-            if ((w[0x130 / 4] & 3) != 2) {
-                lbl_801FF518 = 0x54;
-            } else {
-                lbl_801FF518 = 0x57;
+            switch ((s32)(w[0x130 / 4] & 3)) {
+            case 2: lbl_801FF518 = 0x57; break;
+            default: lbl_801FF518 = 0x54; break;
             }
-        } else if ((w[0x130 / 4] & 3) != 2) {
-            lbl_801FF518 = 0x81;
         } else {
-            lbl_801FF518 = 0x83;
+            switch ((s32)(w[0x130 / 4] & 3)) {
+            case 2: lbl_801FF518 = 0x83; break;
+            default: lbl_801FF518 = 0x81; break;
+            }
         }
     }
     return lbl_801FF518;
