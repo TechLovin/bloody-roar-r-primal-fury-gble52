@@ -1,6 +1,26 @@
 /* Functions from 0x801391C8 to 0x8017882C, found by decomp-toolkit. */
 #include "common.h"
 extern u8 lbl_801FCE08[];
+extern f64 lbl_80201D30;
+extern f32 lbl_80201D38;
+extern f32 lbl_80201D48;
+extern f32 lbl_80201D4C;
+extern f64 lbl_80201D50;
+extern void fn_80103B7C(void *, void *, f32);
+extern f32 fn_80103C30(void *, void *);
+extern void fn_80103C50(void *, void *, void *);
+static inline f32 rsqrt_inl(f32 d) {
+    volatile f32 y;
+    if (d > lbl_80201D4C) {
+        f64 r = __frsqrte(d);
+        r = lbl_80201D30 * r * (lbl_80201D50 - ((f64) d * (r * r)));
+        r = lbl_80201D30 * r * (lbl_80201D50 - ((f64) d * (r * r)));
+        r = lbl_80201D30 * r * (lbl_80201D50 - ((f64) d * (r * r)));
+        y = (f32) ((f64) d * r);
+        return y;
+    }
+    return d;
+}
 
 typedef struct { u8 pad[6]; u16 w; } G142F14;
 
