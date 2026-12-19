@@ -20,6 +20,7 @@ typedef struct { s32 n; f32 *m; V3_98 old; } S_98;
 typedef struct { u8 pad[0x2A]; u16 frame; u8 pad2[0x14]; V3_98 pos; u8 pad3[0x44]; S_98 *s; } O_98;
 static inline void V3_98_sub(V3_98 *r, V3_98 *a, V3_98 *b) { r->x = a->x - b->x; r->y = a->y - b->y; r->z = a->z - b->z; }
 static inline void V3_98_scale(V3_98 *r, f32 k) { r->x *= k; r->y *= k; r->z *= k; }
+static inline void V3_98_scale_to(V3_98 *r, V3_98 *a, f32 k) { r->x = a->x * k; r->y = a->y * k; r->z = a->z * k; }
 static inline void V3_98_add(V3_98 *r, V3_98 *a) { r->x += a->x; r->y += a->y; r->z += a->z; }
 static inline void fn_800AB298_init(u32 *p, u32 arg2, s32 arg3) {
     p[0] = arg3;
