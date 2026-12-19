@@ -3,7 +3,7 @@
 #include "common.h"
 
 typedef struct { s32 a; s32 b; u16 n; u16 pad; } G801289AC;
-typedef struct { u16 pad0; u16 id; s32 pad4; s32 unk8; s32 d0; u32 d1; s32 d2; s32 d3; s32 unk1C; } R801289AC;
+typedef struct { u16 pad0; u16 id; s32 pad4; s32 unk8; s32 d0; u32 d1; s32 d2; s32 d3; u32 unk1C; } R801289AC;
 typedef struct { G801289AC arr[3544]; u16 key; } T801289AC;
 extern T801289AC lbl_801E3F30_t;
 #define lbl_801E3F30_decl
