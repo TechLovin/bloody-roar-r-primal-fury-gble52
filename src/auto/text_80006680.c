@@ -27305,6 +27305,7 @@ void *fn_8006C658(s32 arg0, s32 arg1, s32 arg2, s32 arg3) {
     fn_8006C8D0(p, arg0, 0, arg1);
     return p;
 }
+#pragma dont_inline reset
 
 s32 *fn_80007EFC(s32, void *, s32);
 #pragma dont_inline on
