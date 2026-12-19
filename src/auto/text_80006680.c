@@ -7661,6 +7661,39 @@ void fn_8002B078(void) {
 
 }
 
+void fn_8002B688(u8 *arg0, s32 arg1, s16 arg2, s16 arg3, s32 arg4) {
+    extern u8 lbl_8019B120[];
+    extern u8 lbl_8019BCA0[];
+    extern f32 lbl_80200464;
+    extern f32 lbl_80200480;
+    s32 fn_800C5B7C(void *, void *, s32);
+    u8 *fn_800DB7BC(u8 *, s32, s32, s32, s32);
+    u8 *r = fn_800DB7BC(arg0, fn_800C5B7C(*(void **)(arg0 + 0x10C), *(void **)(arg0 + 0x108), arg1), 9, 0xC, 6);
+    if (r != NULL) {
+        u8 *p = lbl_8019B120 + *(s32 *)(arg0 + 0x18) * 4;
+        f32 *f;
+        r[0x4C] = p[0];
+        r[0x4D] = p[1];
+        r[0x4E] = p[2];
+        r[0x4F] = p[3];
+        p = lbl_8019B120 + *(s32 *)(arg0 + 0x18) * 4;
+        r[0x50] = p[0];
+        r[0x51] = p[1];
+        r[0x52] = p[2];
+        r[0x53] = p[3];
+        f = (f32 *)(lbl_8019BCA0 + *(s32 *)(arg0 + 0x18) * 0x24 + 0xC);
+        *(f32 *)(r + 0x38) = f[0];
+        *(f32 *)(r + 0x3C) = f[1];
+        *(f32 *)(r + 0x40) = f[2];
+        r[0x53] = 0;
+        *(f32 *)(r + 0x68) = lbl_80200480;
+        *(f32 *)(r + 0x6C) = lbl_80200464;
+        *(s16 *)(r + 0x5C) = arg2;
+        *(s16 *)(r + 0x5E) = arg3;
+        *(s32 *)(r + 0x74) = arg4;
+    }
+}
+
 void fn_8002BBA8(void);
 void fn_8002BD0C(void);
 void *fn_8002BAB4(s32 arg0, s32 arg1) {
@@ -18203,6 +18236,38 @@ void fn_800C5C74(EOwner *p) {
         s = p->slots;
         if (*(void **)((char *)s + 0xA8) != NULL) {
             fn_80102FB0(*(char **)((char *)s + 0xA8) + 0x44, (char *)p + 0x6C);
+        }
+    }
+}
+
+void fn_800C5DA4(EOwner *p, s32 arg1) {
+    s32 off, i;
+    ESlot *s;
+    EObj *o;
+    if (lbl_801AA1F8[0] == 0 || !(p->flags & 0x08000000)) {
+        i = 0;
+        off = 0;
+        for (; i < p->count; i++) {
+            s = (ESlot *)((char *)p->slots + off);
+            o = s->obj;
+            if (o != NULL) {
+                if (!(s->flags & 2) && (s->flags & 0x1C0)) {
+                    s->flags &= ~0x1C0;
+                    if (o != NULL) {
+                        if (!eobj_check3(o)) {
+                            fn_8014D808(o);
+                        }
+                    }
+                }
+            }
+            off += 0xB4;
+        }
+    }
+    if (lbl_801AA1F8[0] == 0 || !(p->flags & 0x10000000)) {
+        if (p->flags & 0x40) {
+            fn_8014B2F0(p->f30);
+        } else {
+            fn_80149CB0(p->f30);
         }
     }
 }
