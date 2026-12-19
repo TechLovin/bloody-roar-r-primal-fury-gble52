@@ -10,6 +10,9 @@ static inline s32 atan_idx(f32 r) {
     }
     return (s32)(t - lbl_80200124);
 }
+static inline s32 atan_tbl(f32 r) {
+    return ((u16 *)lbl_801FF468)[atan_idx(r)];
+}
 typedef struct Fn3999CTgt { char pad0[0x120]; s32 f120; char pad124[0x4]; s32 f128; } Fn3999CTgt;
 typedef struct Fn3999CInfo { char pad0[0x30]; f32 f30; } Fn3999CInfo;
 typedef struct Fn3999CMid { char pad0[0x38]; Fn3999CInfo *f38; } Fn3999CMid;
