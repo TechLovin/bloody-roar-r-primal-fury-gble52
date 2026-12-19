@@ -1,5 +1,13 @@
 /* Functions from 0x80006680 to 0x800EBFE8, found by decomp-toolkit. */
 #include "common.h"
+typedef struct E0 {
+    u32 unk0; s32 unk4; s32 unk8; struct E1 *unkC; struct E1 *unk10;
+    s32 unk14; s32 *unk18; s32 unk1C; s32 unk20; s32 unk24; void *unk28;
+    s16 unk2C; s16 unk2E; s32 pad30[2]; s32 unk38; f32 unk3C;
+} E0;
+typedef struct E1 {
+    struct E1 *unk0; void *unk4; struct E1 *unk8; E0 *unkC; s32 pad[12]; void *unk38;
+} E1;
 typedef struct Fn7BB0Node { struct Fn7BB0Node *next; s32 unk4; u32 unk8; s32 unkC; } Fn7BB0Node;
 typedef struct Sub5A0A0 { char p0[8]; unsigned unk8; char p1[0x18]; int unk24; int unk28; char p2[0x20]; int unk4C; int unk50; int unk54; int unk58; int unk5C; int unk60; char p3[0x78]; int unkDC; char p4[8]; unsigned char unkE8, unkE9, unkEA; } Sub5A0A0;
 typedef struct B5A0A0 { char pad0[0xF0]; Sub5A0A0 *unkF0[2]; char pad1[0x140 - 0xF8]; Sub5A0A0 *unk140; char pad2[4]; unsigned unk148; char pad3[0x164 - 0x14C]; int unk164; } B5A0A0;
@@ -14290,7 +14298,8 @@ s32 fn_800474AC(f32 *arg0, f32 *arg1, s32 arg2) {
     extern f32 lbl_8020085C;
     extern f32 lbl_80200868;
     extern char lbl_801AA480[];
-    struct { s32 z; s32 k; void *p1; s32 p2; void *p3; f32 pad[4]; f32 a[4]; f32 b[4]; } h;
+    struct { s32 k; void *p1; s32 p2; void *p3; f32 pad[4]; f32 a[4]; f32 b[4]; } h;
+    f32 v0 = lbl_80200858;
     s32 r = 0;
     if (*(u32 *)(*(char **)((char *)&lbl_801AAFF8 + 0x664) + 0x2C) == 0) {
         return 0;
@@ -14305,12 +14314,12 @@ s32 fn_800474AC(f32 *arg0, f32 *arg1, s32 arg2) {
     h.a[3] = lbl_80200858;
     h.b[3] = lbl_80200858;
     *arg1 = lbl_80200858;
-    if (fn_80017D7C(&h.k, 2, 0, (LstHead *)(lbl_801AA480 + 0x18)) != NULL) {
+    if (fn_80017D7C((s32 *)&h, 2, 0, (LstHead *)(lbl_801AA480 + 0x18)) != NULL) {
         if (fn_80017AD4((char *)arg0, (Node17 *)(lbl_801AA480 + 0x18), lbl_8020085C) > lbl_80200858) {
             r = 0;
             *arg1 = *(f32 *)(*(char **)(lbl_801A8D78 + 0x864) + 0x14);
         }
-    } else if (fn_80017D7C(&h.k, 4, 0, (LstHead *)(lbl_801AA480 + 0x18)) != NULL) {
+    } else if (fn_80017D7C((s32 *)&h, 4, 0, (LstHead *)(lbl_801AA480 + 0x18)) != NULL) {
         if (fn_80017AD4((char *)arg0, (Node17 *)(lbl_801AA480 + 0x18), arg0[1]) > lbl_80200858) {
             r = 1;
             *arg1 = *(f32 *)(*(char **)(lbl_801A8D78 + 0x864) + 0x14);
@@ -14322,7 +14331,7 @@ s32 fn_800474AC(f32 *arg0, f32 *arg1, s32 arg2) {
             Sub17 *s = n->items;
             s32 i;
             for (i = 0; i < n->count; i++, s++) {
-                if (!(s->flags & 3) && lbl_80200858 != s->f1C) {
+                if (!(s->flags & 3) && v0 != s->f1C) {
                     r |= s->flags & 0xC000F000;
                 }
             }
