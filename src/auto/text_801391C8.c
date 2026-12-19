@@ -13,19 +13,19 @@ static inline int dec_ref_801636FC(RcObj636FC *o) {
 }
 typedef struct Node8015 { int type; struct Node8015 *next; int f8; int fC; u8 f10; u8 pad[3]; int f14; } Node8015;
 void fn_8015AEB4(void *, int);
-static inline void unlink_8015(Node8015 **pp) {
-    Node8015 *n = *pp;
-    Node8015 *next = n->next;
-    int kind = n->type;
-    if (n == 0) kind = 0;
-    else if ((u32)n + 0x10000 == 0xFFFF) kind = 2;
-    else if ((u32)n + 0x10000 == 0xFFFE) kind = 3;
-    switch (kind) {
-    case 1: fn_8015AEB4(n, 0x6C); break;
-    case 4: fn_8015AEB4(n, 0x14); break;
-    }
-    *pp = next;
-}
+#define unlink_8015(pp) do { \
+    Node8015 *n_ = *(pp); \
+    Node8015 *next_ = n_->next; \
+    int kind_ = n_->type; \
+    if (n_ == 0) kind_ = 0; \
+    else if ((u32)n_ + 0x10000 == 0xFFFF) kind_ = 2; \
+    else if ((u32)n_ + 0x10000 == 0xFFFE) kind_ = 3; \
+    switch (kind_) { \
+    case 1: fn_8015AEB4(n_, 0x6C); break; \
+    case 4: fn_8015AEB4(n_, 0x14); break; \
+    } \
+    *(pp) = next_; \
+} while (0)
 typedef struct TexInfo { u32 unk0; u32 unk4; s32 unk8; u16 unkC; } TexInfo;
 typedef struct DrawInfo { u32 unk0; u16 unk4; u16 unk6; s32 unk8; u32 unkC; f32 unk10; f32 unk14; } DrawInfo;
 typedef struct MatInfo { s32 unk0; f32 unk4; u8 unk8; u8 unk9; s32 unkC; } MatInfo;
@@ -13463,19 +13463,12 @@ void *fn_8015B710(void *head, int type, int flag) {
             n = *pp;
             if (type == 7 || type == n->type) {
                 switch (n->type) {
-                case 1: case 4: {
-                    Node8015 *next = n->next;
-                    int kind = n->type;
-                    if (n == 0) kind = 0;
-                    else if ((u32)n + 0x10000 == 0xFFFF) kind = 2;
-                    else if ((u32)n + 0x10000 == 0xFFFE) kind = 3;
-                    switch (kind) {
-                    case 1: fn_8015AEB4(n, 0x6C); break;
-                    case 4: fn_8015AEB4(n, 0x14); break;
-                    }
-                    *pp = next;
+                case 1:
+                    unlink_8015(pp);
                     break;
-                }
+                case 4:
+                    unlink_8015(pp);
+                    break;
                 default:
                     fn_801615F4(&lbl_801FF370, 0xDC, &lbl_801FF380);
                     pp = &(*pp)->next;
@@ -13503,30 +13496,12 @@ void *fn_8015B710(void *head, int type, int flag) {
                 switch (n->type) {
                 case 1:
                     if (n->f8 == 0 && n->f14 == 0) {
-                        Node8015 *next = n->next;
-                        int kind = n->type;
-                        if (n == 0) kind = 0;
-                        else if ((u32)n + 0x10000 == 0xFFFF) kind = 2;
-                        else if ((u32)n + 0x10000 == 0xFFFE) kind = 3;
-                        switch (kind) {
-                        case 1: fn_8015AEB4(n, 0x6C); break;
-                        case 4: fn_8015AEB4(n, 0x14); break;
-                        }
-                        *pp = next;
+                        unlink_8015(pp);
                     } else pp = &(*pp)->next;
                     break;
                 case 4:
                     if (n->f10 == 0) {
-                        Node8015 *next = n->next;
-                        int kind = n->type;
-                        if (n == 0) kind = 0;
-                        else if ((u32)n + 0x10000 == 0xFFFF) kind = 2;
-                        else if ((u32)n + 0x10000 == 0xFFFE) kind = 3;
-                        switch (kind) {
-                        case 1: fn_8015AEB4(n, 0x6C); break;
-                        case 4: fn_8015AEB4(n, 0x14); break;
-                        }
-                        *pp = next;
+                        unlink_8015(pp);
                     } else pp = &(*pp)->next;
                     break;
                 default:
@@ -14497,7 +14472,7 @@ extern s32 lbl_801FC0E0[0x200];
 void fn_80161788(s32 a, s32 b, s32 n0, s32 c) {
     s32 loc[2];
     Node161 *p;
-    s32 i, j;
+    s32 i;
     s32 off;
     s32 *z;
     u8 n;
@@ -14523,12 +14498,8 @@ void fn_80161788(s32 a, s32 b, s32 n0, s32 c) {
         off += 0xC;
     }
     ((Node161 *)((char *)lbl_801FFFC4 + i * 0xC))->next = NULL;
-    z = lbl_801FC0E0;
-    for (i = 0; i < 2; i++) {
-        for (j = 0; j < 64; j++) {
-            z[j] = 0;
-        }
-        z += 64;
+    for (i = 0; i < 0x200; i++) {
+        lbl_801FC0E0[i] = 0;
     }
     fn_8010A14C(0);
 }
@@ -18145,6 +18116,76 @@ void fn_80174E4C(PlaneA *arg0, PlaneB *arg1, s32 arg2, s32 arg3) {
         arg1++;
         arg0++;
     }
+}
+
+void fn_8017533C(void *ctx, s32 dstAddr, s32 arg2, s32 stride, s32 unused1, u16 unused2, s32 plane, s32 sel) {
+    u8 *arg0 = ctx;
+    s32 q[16];
+    s32 b;
+    s32 c;
+    u8 *dst = (u8 *)dstAddr;
+    u8 *ent;
+    void *tab;
+    void *tab2;
+    u8 *tree;
+    s32 lo, hi, n, v, sum, sum2;
+    u8 shift;
+    s32 k, m, base;
+    u8 *t;
+
+    lbl_801A85A8[sel](&q[0], &b, &c, arg2, stride);
+    shift = arg0[0x6CD0];
+    hi = *(s32 *)(arg0 + 0x6CC8);
+    lo = *(s32 *)(arg0 + 0x6CCC);
+    ent = arg0 + plane * 0x14;
+    tab2 = ent + 0x60D8;
+    tab = tab2;
+    sum = 0;
+    do {
+        tree = *(u8 **)(ent + 0x60E8);
+        n = *(s32 *)(tree + 4);
+        while (n >= 0x100) {
+            n = *(s32 *)(tree + 8 + n * 4 + (fn_80171C50(tab) << 11));
+        }
+        v = *(s32 *)(tree + 8 + n * 4);
+        sum += v;
+    } while (lo >= v || v >= hi);
+    sum2 = 0;
+    hi = *(s32 *)(arg0 + 0x6CC8);
+    lo = *(s32 *)(arg0 + 0x6CCC);
+    sum = (sum >> arg0[0x6CD1]) << shift;
+    do {
+        tree = *(u8 **)(ent + 0x60E8);
+        n = *(s32 *)(tree + 4);
+        while (n >= 0x100) {
+            n = *(s32 *)(tree + 8 + n * 4 + (fn_80171C50(tab2) << 11));
+        }
+        v = *(s32 *)(tree + 8 + n * 4);
+        sum2 += v;
+    } while (lo >= v || v >= hi);
+    k = lbl_801FD048[c] * (sum2 >> arg0[0x6CD1]);
+    m = k + (1 << shift);
+    base = sum - k * b;
+    t = lbl_801FCE08 + 0x80;
+    dst[0] = t[(base + m * q[0]) >> shift];
+    dst[1] = t[(base + m * q[1]) >> shift];
+    dst[2] = t[(base + m * q[2]) >> shift];
+    dst[3] = t[(base + m * q[3]) >> shift];
+    dst += stride;
+    dst[0] = t[(base + m * q[4]) >> shift];
+    dst[1] = t[(base + m * q[5]) >> shift];
+    dst[2] = t[(base + m * q[6]) >> shift];
+    dst[3] = t[(base + m * q[7]) >> shift];
+    dst += stride;
+    dst[0] = t[(base + m * q[8]) >> shift];
+    dst[1] = t[(base + m * q[9]) >> shift];
+    dst[2] = t[(base + m * q[10]) >> shift];
+    dst[3] = t[(base + m * q[11]) >> shift];
+    dst += stride;
+    dst[0] = t[(base + m * q[12]) >> shift];
+    dst[1] = t[(base + m * q[13]) >> shift];
+    dst[2] = t[(base + m * q[14]) >> shift];
+    dst[3] = t[(base + m * q[15]) >> shift];
 }
 
 extern void (*lbl_801A85A8[])(s32 *, s32 *, s32 *, s32, s32);
