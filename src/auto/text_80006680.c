@@ -9085,7 +9085,8 @@ extern f64 lbl_80200678;
 extern f32 fn_80047458(s32);
 extern void *fn_80047480();
 typedef struct { f32 x, y, z; } V3_394;
-static void sub_394(V3_394 *o, V3_394 *a, V3_394 *b) {
+#pragma dont_inline reset
+static inline void sub_394(V3_394 *o, V3_394 *a, V3_394 *b) {
     o->x = a->x - b->x;
     o->y = a->y - b->y;
     o->z = a->z - b->z;
@@ -13659,7 +13660,11 @@ void fn_80098D20(u8 *arg0, Out98 *arg1) {
     arg1->f = lbl_80200FA8;
     arg1->u0 = 0;
     arg1->u1 = 0;
-    var_r29 = arg0 ? *(u32 *)(arg0 + 0x28) : 0;
+    if (arg0 != 0) {
+        var_r29 = *(u32 *)(arg0 + 0x28);
+    } else {
+        var_r29 = 0;
+    }
     if (var_r29 != 0) {
         fn_800B116C();
         fn_800B12B8(var_r29, 0xFF);
@@ -13675,7 +13680,8 @@ void fn_80098D20(u8 *arg0, Out98 *arg1) {
             fn_800B11CC(var_r29, i, 0);
             p = fn_8014C0CC();
             k = off;
-            while (p != 0 && cnt < arg1->count) {
+            while (p != 0) {
+                if (cnt >= arg1->count) break;
                 cnt++;
                 *(Node98 **)((u8 *)arg1->arr + k) = p;
                 k += 4;
