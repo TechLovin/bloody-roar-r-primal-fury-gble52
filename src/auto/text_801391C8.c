@@ -23,6 +23,12 @@ typedef struct AnimCtl {
     s32 handle;
 } AnimCtl;
 
+extern f32 fn_8013F760(f32, f32);
+extern void fn_80145AE4(void *, s32, s32, f32);
+extern void fn_80146638(void *, s32, s32, f32);
+extern s32 lbl_801FFED4;
+extern s32 lbl_801FFED8;
+
 typedef struct __va_list_struct {
     char gpr;
     char fpr;
@@ -10174,7 +10180,7 @@ extern s32 lbl_80201E34;
 s32 fn_8015E0D0(s32 n, Grp8015E0D0 *grps, s32 *idx) {
     u8 a[4];
     u8 b[4];
-    s32 i, j, k;
+    s32 i, j, k, t;
     s32 minA = 4;
     s32 minB = 4;
     *(s32 *)a = lbl_80201E30;
@@ -10207,10 +10213,11 @@ s32 fn_8015E0D0(s32 n, Grp8015E0D0 *grps, s32 *idx) {
                 }
             }
         }
-        if (nd->unk14 > 0) {
+        t = nd->unk14;
+        if (t > 0) {
             for (k = 3; k >= 0; k--) {
                 if (b[k] == 0) {
-                    b[k] = nd->unk14;
+                    b[k] = t;
                     nd->unk18 = k;
                     if (minB > k) minB = k;
                     break;
