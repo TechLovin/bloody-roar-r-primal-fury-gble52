@@ -1,7 +1,22 @@
 /* Functions from 0x80006680 to 0x800EBFE8, found by decomp-toolkit. */
 #include "common.h"
-#define RND_8001695C(x) ((lbl_802002C8 * (x)) > lbl_802002A0 ? (s32)(lbl_802002C8 * (x) + lbl_802002CC) : (s32)(lbl_802002C8 * (x) - lbl_802002CC))
-#define CLP_8001695C(x) (RND_8001695C(x) - 1 < 0 ? 0 : RND_8001695C(x) - 1)
+extern f32 lbl_802002A0;
+extern f32 lbl_802002C8;
+extern f32 lbl_802002CC;
+static inline s32 clp_8001695C(f32 x) {
+    s32 v;
+    if (lbl_802002C8 * x > lbl_802002A0) {
+        v = (s32)(lbl_802002C8 * x + lbl_802002CC);
+    } else {
+        v = (s32)(lbl_802002C8 * x - lbl_802002CC);
+    }
+    v = v - 1;
+    if (v < 0) {
+        v = 0;
+    }
+    return v;
+}
+#define CLP_8001695C(x) clp_8001695C(x)
 typedef struct { f32 x, y, z; } V3_455E8;
 static inline void v3sub_455E8(V3_455E8 *a, V3_455E8 *b, V3_455E8 *o) { o->x = a->x - b->x; o->y = a->y - b->y; o->z = a->z - b->z; }
 static inline void v3scale_455E8(V3_455E8 *a, f32 s, V3_455E8 *o) { o->x = a->x * s; o->y = a->y * s; o->z = a->z * s; }
@@ -7297,6 +7312,36 @@ f32 fn_80016924(AnimObj *obj, s32 idx) {
         return vals[idx];
     }
     return lbl_802002A0;
+}
+
+extern void fn_80016B90(u32 *p);
+extern f32 lbl_802002C8;
+extern f32 lbl_802002CC;
+extern char lbl_8017C3A4;
+extern char lbl_8017C3CC;
+extern char lbl_801FD928;
+extern char lbl_801FD92C;
+void fn_8001695C(void *arg0) {
+    u8 *p = arg0;
+    u8 *q;
+    u8 *r;
+    f32 *v;
+    s32 i;
+    if (*(void **)(p + 0x1C) != NULL) {
+        fn_80016B90((u32 *)p);
+        fn_80008924(&lbl_8017C3A4, *(s32 *)p, *(s32 *)(p + 0x20), *(f32 *)(p + 0xC), *(f32 *)(p + 0x10));
+        q = *(u8 **)(p + 0x1C);
+        fn_80008924(&lbl_8017C3CC, CLP_8001695C(*(f32 *)(p + 0xC)), CLP_8001695C(*(f32 *)(q + 8)), CLP_8001695C(*(f32 *)(q + 0xC)));
+        r = *(u8 **)(*(u8 **)(p + 0x1C) + 4);
+        if (*(s16 *)(r + 4) < 0) {
+            v = *(f32 **)(r + 0x10);
+            for (i = 0; i < *(s16 *)(r + 6); i++) {
+                fn_80008924(&lbl_801FD928, CLP_8001695C(*v));
+                v++;
+            }
+            fn_80008924(&lbl_801FD92C);
+        }
+    }
 }
 
 void fn_80016B90(u32 *p) {
@@ -22209,7 +22254,7 @@ extern f32 lbl_80200F60;
 void fn_80092E04(F92E04 *self) {
     F92E04A *a = self->a;
     F92E04B *b = self->b;
-    f32 f;
+    f32 f, x;
     if (lbl_801AA1F8[0] == 0) {
         f = b->f28;
         if (a == NULL) {
@@ -22227,8 +22272,9 @@ void fn_80092E04(F92E04 *self) {
         if (a == NULL) {
             fn_801615F4(&lbl_801FEAF8, 0x3EC, &lbl_801FEB00);
         }
-        f = b->f1C + a->f3C;
-        if (f < lbl_80200EB8) {
+        x = b->f1C + a->f3C;
+        f = x;
+        if (x < lbl_80200EB8) {
             f = f - b->f1C;
             b->f1C = b->f1C * lbl_80200F60;
         }
@@ -22252,10 +22298,10 @@ void fn_80092E04(F92E04 *self) {
         fn_80011750((EOwner *)b->f30);
     }
     if (b->f34 != NULL) {
-        if (b->f34[0].flags & 0x10) fn_8001695C(&b->f34[0]);
-        if (b->f34[1].flags & 0x10) fn_8001695C(&b->f34[1]);
-        if (b->f34[2].flags & 0x10) fn_8001695C(&b->f34[2]);
-        if (b->f34[3].flags & 0x10) fn_8001695C(&b->f34[3]);
+        if (((u32 *)b->f34)[0] & 0x10) fn_8001695C(&b->f34[0]);
+        if (((u32 *)b->f34)[0x10] & 0x10) fn_8001695C(&b->f34[1]);
+        if (((u32 *)b->f34)[0x20] & 0x10) fn_8001695C(&b->f34[2]);
+        if (((u32 *)b->f34)[0x30] & 0x10) fn_8001695C(&b->f34[3]);
     }
 }
 
