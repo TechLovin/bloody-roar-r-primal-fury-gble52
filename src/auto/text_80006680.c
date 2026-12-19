@@ -190,7 +190,7 @@ extern void fn_80040EF0();
 extern void fn_800406B0(void *);
 extern void fn_8004082C(void *);
 extern void fn_8004097C(void *);
-extern void fn_80040BC4(void *);
+extern void fn_80040BC4();
 extern void fn_80040D18(void *);
 
 typedef struct Node24 { s32 a; struct Node24 *b; struct Node24 *c; s32 d; s32 e; s32 f; } Node24;
@@ -1749,8 +1749,7 @@ s32 fn_80008D70(s32 arg0, const char *fmt, f32 x, f32 y, ...) {
         return -1;
     }
     if (lbl_801A8958.c != 0) {
-        e = (Ent8D70 *)lbl_801A8958.f;
-        e[-1].a = (s32)e;
+        *(int *)(lbl_801A8958.f - 0x9C) = lbl_801A8958.f;
     }
     e = (Ent8D70 *)lbl_801A8958.f;
     e->a = 0;
