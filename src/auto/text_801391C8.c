@@ -2225,6 +2225,19 @@ void fn_80139A28(s32 arg0, s32 arg1) {
         }
     }
 }
+
+void fn_80139A80(s32 arg0, s32 arg1, f32 farg0) {
+    extern void fn_8013F570(void *, f32);
+    s32 p;
+    if (arg0 != 0) {
+        for (p = arg0; p != 0; p = M2C_FIELD(p, s32 *, 8)) {
+            if (p != 0 && (arg1 & 0x10) != 0) {
+                fn_8013F570(M2C_FIELD(p, void **, 0x64), farg0);
+            }
+        }
+    }
+}
+
 #pragma dont_inline off
 
 void fn_80139AF4(Obj139AF4 *obj, int idx, f32 *val) {
@@ -7335,6 +7348,23 @@ void **fn_80145544(void **arg0) {
         return var_r31;
     }
     return NULL;
+}
+
+s32 fn_80145608(void *arg0) {
+    s32 fn_80156CE8();
+    extern u8 lbl_801A6158[];
+    s32 r;
+
+    r = (*(s32 (**)(void *))(*(u8 **)(lbl_801A6158 + 0x14) + 0x2C))(arg0);
+    if (r < 0) {
+        return r;
+    }
+    if (arg0 != NULL) {
+        *(u32 *)((u8 *)arg0 + 8) |= 0xC0000000;
+    }
+    *(s32 *)((u8 *)arg0 + 0x24) = fn_80156CE8();
+    *(s32 *)((u8 *)arg0 + 0x28) = fn_80156CE8();
+    return 0;
 }
 
 void fn_8014567C(void *arg0) {
@@ -21609,24 +21639,24 @@ void fn_80171450(void **arg0, s32 arg1, u8 arg2, u8 arg3) {
 }
 
 u8 fn_8017156C(BitReader *r) {
-    u32 v;
     u32 *p;
+    u32 v;
     s32 n = r->bits;
-    u8 res;
     if (n >= 7) {
-        v = r->cache >> (n - 7);
+        v = r->cache;
+        v >>= n - 7;
         n -= 8;
     } else {
-        v = r->cache << (7 - n);
         p = r->ptr;
+        v = r->cache;
+        v <<= 7 - n;
         r->ptr = p + 1;
         r->cache = *p;
         v |= r->cache >> (n + 25);
         n += 24;
     }
     r->bits = n;
-    res = v;
-    return res;
+    return v;
 }
 
 extern s32 lbl_802000E8;
