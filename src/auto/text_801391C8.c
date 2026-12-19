@@ -15,7 +15,7 @@ typedef struct FBNode {
 typedef struct F980Obj {
     struct F980Vt { u8 pad0[0x40]; void (*f40)(struct F980Obj *, s32, s32, s32); } *vt;
     u8 pad4[4];
-    s32 f8;
+    void *f8;
     u16 fC;
     u16 fE;
     s32 f10;
@@ -2647,9 +2647,10 @@ void fn_80141AB0(void *arg0) {
     s32 i;
     s32 r;
     u16 v;
+    s32 *p = lbl_801F99D0;
     void **obj;
     for (i = 0; i < 9; i++) {
-        lbl_801F99D0[i] = 0;
+        p[i] = 0;
     }
     lbl_801FFEE8 = 0;
     while (lbl_801FFEE4 != 0) {
@@ -9130,16 +9131,13 @@ void fn_8016569C(void) {
     extern void fn_801709F8(void);
     extern void fn_80165FB4(void);
     extern u8 lbl_801FC678[];
-    s32 *e = (s32 *)(lbl_801FC678 + 0x400);
-    s32 *b = (s32 *)(lbl_801FC678 + 0x100);
-    s32 *f = (s32 *)(lbl_801FC678 + 0x500);
-    s32 *c = (s32 *)(lbl_801FC678 + 0x200);
-    s32 *d = (s32 *)(lbl_801FC678 + 0x300);
-    s32 *a = (s32 *)lbl_801FC678;
+    Tbl80165028 *t = (Tbl80165028 *)lbl_801FC678;
     s32 i;
+    s32 *e, *b, *f, *c, *d, *a;
     fn_80165D98();
     fn_8016A2A4();
     fn_801709F8();
+    e = t->e; b = t->b; f = (s32 *)t->f; c = (s32 *)t->c; d = (s32 *)t->d; a = t->a;
     for (i = 0; i < 64; i++) {
         *e++ = 0;
         *b++ = 0;
