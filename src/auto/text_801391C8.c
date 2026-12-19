@@ -528,6 +528,30 @@ static inline int chk14C1B8(N14C1B8 *o) {
 
 typedef struct N7BC { struct N7BC *next; u32 f4; N14C1B8 *obj; } N7BC;
 
+typedef struct V80149F90 { f32 x, y, z; } V80149F90;
+typedef struct B80149F90 { u8 pad0[0x14]; u32 flags; u8 pad18[0x2C]; u8 m44[0x30]; V80149F90 *m74; } B80149F90;
+typedef struct O80149F90 { u8 pad0[0xC]; B80149F90 *parent; u8 pad10[4]; u32 flags; u8 pad18[4]; u8 m1C[0x10]; V80149F90 m2C; u8 m38[0xC]; u8 m44[0x30]; V80149F90 *m74; u8 pad78[4]; struct { u8 pad[0x18]; B80149F90 *f18; } *m7C; } O80149F90;
+static inline void chk80149F90(B80149F90 *o) {
+    s32 r;
+    if (o != NULL) {
+        if (o == NULL) {
+            fn_801615F4(&lbl_801FF148, 0x232, &lbl_801FF150);
+        }
+        r = 0;
+        if (!(o->flags & 0x800000) && (o->flags & 0x40)) {
+            r = 1;
+        }
+        if (r) {
+            fn_8014D598(o);
+        }
+    }
+}
+static inline int has74(B80149F90 *p) {
+    int r = 0;
+    if (p != NULL && p->m74 != NULL) r = 1;
+    return r;
+}
+
 static inline int n7bcIsType(N7BC *n) {
     if ((n->f4 & 0x70000000) == 0x10000000) {
         return 1;
@@ -4836,13 +4860,13 @@ s32 fn_8014315C(char *p) {
     extern f64 lbl_80201B40;
     extern f32 lbl_80201B48;
     extern f32 lbl_80201B4C;
-    u32 s;
-    u32 v;
     u8 *g = lbl_801FAEA0;
     char sp[0x40];
     f32 y0, x0, w, x1, h, t, a, b, f, e;
     s32 mode;
-    s32 i0, i1, i2;
+    s32 i2, i1, i0;
+    u32 v;
+    u32 s;
     s = *(u16 *)(g + 6) - 8;
     if (*(f32 *)(p + 0x18) < (f32)s) {
         return 0;
