@@ -632,6 +632,7 @@ typedef struct Obj5CA4C { u8 pad0[0x24]; Slot5CA4C slot[1]; } Obj5CA4C;
 typedef struct Row5CA4C { u8 pad0[0x24]; u8 f24; u8 pad25; u8 f26; u8 pad27; Ent5CA4C *f28; } Row5CA4C;
 typedef struct Pair5CA4C { u8 pad0[0xC]; struct { u8 a; u8 b; } e[8]; } Pair5CA4C;
 
+typedef struct N8013A6DC { u8 pad0[8]; struct N8013A6DC *next; s32 fC; s32 f10; s32 f14; u8 pad18[0x4C - 0x18]; u32 f4C; u8 pad50[0xA4 - 0x50]; s32 fA4; } N8013A6DC;
 typedef struct N8013EFDC { u8 pad0[8]; struct N8013EFDC *next; u8 pad0C[0x58 - 0xC]; u32 f58; } N8013EFDC;
 typedef struct { s32 x0; s32 x4; s32 x8; f32 xC; f32 x10; } B8013EFDC;
 typedef struct { void **vt; u32 flags; N8013EFDC *list; B8013EFDC *blk; s32 x10; } O8013EFDC;
