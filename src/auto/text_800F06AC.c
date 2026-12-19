@@ -940,7 +940,6 @@ extern s32 fn_800F382C(void *);
 extern void *fn_80003244(void *, void *, s32);
 extern s32 fn_800F21E4(s32, s32, s32);
 extern s32 fn_800F429C(u8 *);
-extern s32 fn_800F20FC(s32, s32, s32);
 extern s32 fn_800F2194(s32);
 extern u8 gTRKInterruptVectorTable[];
 
@@ -4423,12 +4422,14 @@ extern char lbl_8019ECF8[];
 #pragma push
 #pragma optimization_level 0
 void L2GlobalInvalidate(void) {
-    L2Disable();
+    __sync();
+    PPCMtl2cr(PPCMfl2cr() & 0x7FFFFFFF);
+    __sync();
     PPCMtl2cr(PPCMfl2cr() | 0x200000);
-    while (PPCMfl2cr() & 0x1) {
+    while (PPCMfl2cr() & 1) {
     }
-    PPCMtl2cr(PPCMfl2cr() & ~0x200000);
-    while (PPCMfl2cr() & 0x1) {
+    PPCMtl2cr(PPCMfl2cr() & 0xFFDFFFFF);
+    while (PPCMfl2cr() & 1) {
         DBPrintf(lbl_8019ECF8);
     }
 }
@@ -9651,19 +9652,20 @@ s32 fn_8010498C(s32 arg0, s32 arg1, s32 arg2) {
     extern u8 lbl_801D0CB0[];
     extern void fn_800F6D70(s32 *);
     extern void fn_801040B8(void);
-    extern void fn_800F6FCC(void *, s32, s32, void *);
-    s32 v = 0;
+    extern void fn_800F6FCC(void *, u32, s32, s32, void *);
+    volatile u32 *hw = (volatile u32 *)0xCC006000;
     s32 t;
     lbl_801FFA68 = arg2;
     lbl_801FFA60 = 0;
     if (arg0 != 0) {
-        v = 0x10000;
+        hw[2] = arg1 | 0xE4010000;
+    } else {
+        hw[2] = arg1 | 0xE4000000;
     }
-    *(u32 *)0xCC006008 = arg1 | (v | 0xE4000000);
-    *(u32 *)0xCC00601C = 1;
+    hw[7] = 1;
     t = (*(u32 *)0x800000F8 >> 2) * 10;
     fn_800F6D70((s32 *)lbl_801D0CB0);
-    fn_800F6FCC(lbl_801D0CB0, 0, t, fn_801040B8);
+    fn_800F6FCC(lbl_801D0CB0, 0x80000000, 0, t, fn_801040B8);
     return 1;
 }
 
@@ -14543,21 +14545,21 @@ s32 fn_8010EBC0(s32 arg0, u32 arg1, s32 arg2) {
 extern s32 fn_8010ED74(s32, char *, s32);
 s32 fn_8010ECD8(s32 arg0, u16 arg1, void (*arg2)(s32, s32)) {
     u8 *p = (u8 *)lbl_801D0ED8 + arg0 * 0x110;
-    u8 *q;
-    u16 *e;
+    u16 *q;
 
     if (*(s32 *)p == 0) {
         return -3;
     }
-    q = *(u8 **)(p + 0x88);
+    q = *(u16 **)(p + 0x88);
     while (arg1 != 0xFFFF) {
+        u16 *e;
         if (arg1 < 5 || arg1 >= *(u16 *)(p + 0x10)) {
             return -6;
         }
-        e = (u16 *)q + arg1;
+        e = q + arg1;
         arg1 = *e;
         *e = 0;
-        *(u16 *)(q + 6) += 1;
+        q[3] = q[3] + 1;
     }
     return fn_8010ED74(arg0, (char *)q, (s32)arg2);
 }
