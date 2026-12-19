@@ -21133,10 +21133,9 @@ void fn_80092A88(void) {
     u8 sp10[8];
     u8 sp8[8];
     u8 *blk;
-    s32 cam2;
-    f32 *p;
     s32 cam;
     s32 obj;
+    s32 q;
 
     obj = fn_801623A4(0, 0, 0x80);
     cam = fn_80145110();
@@ -21146,22 +21145,22 @@ void fn_80092A88(void) {
     fn_80144F24(cam, sp10);
     fn_80145030(cam, lbl_80200EB8, lbl_80200F40, lbl_80200EB8, lbl_80200F44);
     fn_80144F5C(cam, 0, 0x280, 0, 0x1E0);
-    p = v;
-    p[0] = lbl_80200EB8;
-    p[1] = lbl_80200EB4;
-    p[2] = lbl_80200F34;
-    fn_80143814(cam, p);
-    p[0] = lbl_80200EB8;
-    p[1] = lbl_80200EB4;
-    p[2] = lbl_80200EB8;
-    fn_8014373C(cam, p);
+    q = (s32)v;
+    ((f32 *)q)[0] = lbl_80200EB8;
+    ((f32 *)q)[1] = lbl_80200EB4;
+    ((f32 *)q)[2] = lbl_80200F34;
+    fn_80143814(cam, (f32 *)q);
+    ((f32 *)q)[0] = lbl_80200EB8;
+    ((f32 *)q)[1] = lbl_80200EB4;
+    ((f32 *)q)[2] = lbl_80200EB8;
+    fn_8014373C(cam, (f32 *)q);
     fn_80144888(cam, lbl_80200EB8);
     fn_80144EEC(cam, lbl_80200F18);
     fn_80144F14(cam, lbl_80200F48);
     fn_801450B4(cam, lbl_80200EB8, lbl_80200F44, lbl_80200EB8, lbl_80200F40);
     fn_80145074(cam, lbl_80200F4C, lbl_80200F50);
-    cam2 = cam;
-    fn_801631CC(obj, lbl_8020000B, cam2);
+    q = cam;
+    fn_801631CC(obj, lbl_8020000B, q);
     fn_80162AD4(obj, fn_800132CC, 0xA);
     *(u32 *)(obj + 0x24) = 0x40100401;
     *(s32 *)(obj + 0x20) = 0;
@@ -21170,10 +21169,10 @@ void fn_80092A88(void) {
     fn_80163294(obj, 0, fn_80092A5C, blk);
     *(s32 *)(blk + 0) = 0;
     *(s16 *)(blk + 4) = 0;
-    fn_801437A8(cam2, blk + 8);
-    fn_801436D0(cam2, blk + 0x14);
-    *(f32 *)(blk + 0x24) = fn_80144C08(cam2);
-    *(f32 *)(blk + 0x28) = fn_801446C4(cam2);
+    fn_801437A8(q, blk + 8);
+    fn_801436D0(q, blk + 0x14);
+    *(f32 *)(blk + 0x24) = fn_80144C08(q);
+    *(f32 *)(blk + 0x28) = fn_801446C4(q);
     *(f32 *)(blk + 0x20) = lbl_80200F18;
 }
 
@@ -26506,21 +26505,23 @@ void fn_800B80A0(u8 *arg0, u8 *arg1) {
 
 extern f32 lbl_80201204;
 extern f32 lbl_80201208;
-void fn_800B8288(u8 *arg0, u8 *arg1, s32 arg2, f32 *arg3) {
+#pragma push
+#pragma inline_depth(0)
+void fn_800B8288(u8 *arg0, B8288Ent *arg1, s32 arg2, f32 *arg3) {
     f32 a[3];
     f32 b[3];
     u8 *p = *(u8 **)(arg0 + 0xC);
 
     if (*(u32 *)p & 0x200) {
-        fn_800B0A8C((void *)fn_800B10FC(*(s32 *)(arg1 + ((u8)*(s16 *)(p + 0x22)) * 0xB4 + 0xA8)), a);
-        fn_800B0A8C((void *)fn_800B10FC(*(s32 *)(arg1 + (((u16)*(s16 *)(p + 0x22)) >> 8) * 0xB4 + 0xA8)), b);
+        fn_800B0A8C((void *)fn_800B10FC(arg1[(u8)*(s16 *)(p + 0x22)].unkA8), a);
+        fn_800B0A8C((void *)fn_800B10FC(arg1[(*(s16 *)(p + 0x22) >> 8) & 0xFF].unkA8), b);
         a[0] = a[0] + b[0];
         a[1] = a[1] + b[1];
         a[2] = a[2] + b[2];
         a[0] = a[0] * lbl_80201204;
         a[1] = a[1] * lbl_80201204;
         a[2] = a[2] * lbl_80201204;
-        fn_800B0A8C((void *)fn_800B10FC(*(s32 *)(arg1 + arg2 * 0xB4 + 0xA8)), b);
+        fn_800B0A8C((void *)fn_800B10FC(arg1[arg2].unkA8), b);
         a[0] = b[0] - a[0];
         a[1] = b[1] - a[1];
         a[2] = b[2] - a[2];
@@ -26533,17 +26534,19 @@ void fn_800B8288(u8 *arg0, u8 *arg1, s32 arg2, f32 *arg3) {
     }
     if (*(u32 *)p & 0x2000) {
         if (*(s16 *)(p + 0x22) == 0) {
-            fn_800B08DC((void *)fn_800B10FC(*(s32 *)(arg1 + 0xA8)), 0x79, a);
-            a[0] = a[0] * *(f32 *)(arg0 + 0x6C);
-            a[1] = a[1] * *(f32 *)(arg0 + 0x6C);
-            a[2] = a[2] * *(f32 *)(arg0 + 0x6C);
+            f32 s;
+            fn_800B08DC((void *)fn_800B10FC(arg1->unkA8), 0x79, a);
+            s = *(f32 *)(arg0 + 0x6C);
+            a[0] = a[0] * s;
+            a[1] = a[1] * s;
+            a[2] = a[2] * s;
             arg3[0] = arg3[0] + a[0];
             arg3[1] = arg3[1] + a[1];
             arg3[2] = arg3[2] + a[2];
         }
     }
 }
-
+#pragma pop
 void fn_800BB0CC(char *arg0, s32 arg1) {
     char *p;
     u32 *q;
@@ -32871,3 +32874,11 @@ void *__va_arg(__va_list_struct *ap, unsigned char type) {
 }
 typedef struct Ent { s32 a; s32 b; s32 c; s32 d; u8 e; u8 pad; u16 f; s32 g; } Ent;
 extern void fn_800B1104(void);
+typedef struct { f32 x, y, z; } V3_c56;
+static inline void cross_c56(V3_c56 *a, V3_c56 *b, V3_c56 *o) {
+    f32 az = a->z, ay = a->y, ax = a->x;
+    f32 bx = b->x, by = b->y, bz = b->z;
+    o->x = ay * bz - az * by;
+    o->y = az * bx - ax * bz;
+    o->z = ax * by - ay * bx;
+}
