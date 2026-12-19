@@ -44327,7 +44327,7 @@ void fn_8008E4C8(void) {
     *(s32 *)(p + 0x98C) = 0x1E;
     *(s32 *)(p + 0x990) = 0x1E;
     *(s32 *)(p + 0x994) = 0;
-    ((void (*)(void *))fn_80137F00)(p + 0x568);
+    fn_80137F00(p + 0x568);
     fn_80139154(p + 0x938);
     fn_8012521C(0, fn_80137E4C, p + 0x568, 0xFF, 0, fn_80138D94, p + 0x938, 0xFF, 0);
 }
@@ -56521,9 +56521,9 @@ void fn_800B7210(f32 x, f32 y, f32 z) {
 #pragma auto_inline off
 void fn_800B7340(char *p, s32 n, s32 unused) {
     extern f32 lbl_802011F8;
+    s32 i = 0;
     f32 z = lbl_802011F8;
-    s32 i;
-    for (i = 0; i < n; i++, p += 0x80) {
+    for (; i < n; i++) {
         *(s32 *)(p + 0x0) = 0;
         *(s32 *)(p + 0x4) = 0;
         *(s32 *)(p + 0x8) = 0;
@@ -56550,6 +56550,7 @@ void fn_800B7340(char *p, s32 n, s32 unused) {
         *(f32 *)(p + 0x74) = z;
         *(f32 *)(p + 0x78) = z;
         *(s32 *)(p + 0x7C) = 0;
+        p += 0x80;
     }
 }
 
@@ -59293,11 +59294,10 @@ void fn_800BE7BC(s32 arg0, s32 arg1) {
         case -1:
             *temp_r30 = 2;
             break;
-        case -3:
-        case -2:
+        case -4:
+        default:
         case -10:
         case -128:
-        default:
             *temp_r30 = 1;
             var_r28 = 0;
             break;
