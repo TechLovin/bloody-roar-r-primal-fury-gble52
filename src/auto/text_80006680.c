@@ -18793,7 +18793,7 @@ s32 fn_8008ED30(void) {
 }
 
 extern void fn_80091314(s32);
-extern void fn_80091380(s32);
+extern s32 fn_80091380(s32);
 int fn_8008F00C(void) {
     u32 fn_80091560();
     void fn_80091314(s32);
