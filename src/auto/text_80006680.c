@@ -6690,19 +6690,19 @@ void fn_8000E3CC(s32 arg0) {
 u32 fn_8000E46C(arg0)
 const char *arg0;
 {
+    s32 len;
     E88 *g;
     E4 *p;
     s32 i;
     s32 j;
     E20 *e;
+    const char *s;
     for (i = 0; i < lbl_801FF4C0; i++) {
         g = &lbl_801FF4C8[i];
         lbl_801FF4CC = g;
         p = g->f4;
         if (p != NULL) {
             for (j = 0; j < p->f4; j++) {
-                const char *s;
-                s32 len;
                 e = &p->f8[j];
                 s = arg0;
                 len = strlen(s);
@@ -29081,6 +29081,7 @@ s32 fn_800468F4(s32 unused) {
     t = fn_801444D8(*(s32 *)(h + 0x28));
     return -fn_80006854(*(f32 *)(t + 0x20), *(f32 *)(t + 0x28));
 }
+#pragma dont_inline reset
 f32 fn_80046994(void *arg0) {
     typedef struct { f32 x, y, z; } V3;
     extern s32 fn_80044850(void *, void *, V3 *);
