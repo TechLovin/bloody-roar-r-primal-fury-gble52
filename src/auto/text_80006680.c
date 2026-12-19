@@ -4285,7 +4285,6 @@ s16 fn_8000C738(void) {
 }
 
 extern s32 fn_8000C498(s32);
-extern s32 fn_800EEF54(s32, s32);
 s32 fn_8000C758(s32 arg0) {
     s32 i;
     if (lbl_801AA3A8.unk0 == 0) {
@@ -27547,7 +27546,13 @@ void fn_800A4460(s32 arg0_, f32 farg0, f32 farg1, f32 farg2, f32 farg3) {
             if (fx != 0.0f || fy != 0.0f) {
                 len = fx * fx + fy * fy;
                 if (len > 0.0f) {
-                    len = sqrt(len);
+                    volatile f32 v;
+                    f64 r = __frsqrte(len);
+                    r = 0.5 * r * -(((f64) len * (r * r)) - 3.0);
+                    r = 0.5 * r * -(((f64) len * (r * r)) - 3.0);
+                    r = 0.5 * r * -(((f64) len * (r * r)) - 3.0);
+                    v = (f32) ((f64) len * r);
+                    len = v;
                 }
                 s = 1.0f / len;
                 fx *= s;
