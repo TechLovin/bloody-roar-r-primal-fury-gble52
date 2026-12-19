@@ -4265,37 +4265,38 @@ void fn_80012E54(void *arg0, u32 arg1) {
     extern u8 lbl_801AA0EC[];
     u32 *p = *(u32 **)((char *)arg0 + 0x2C);
     if (p != NULL) {
-        if ((p[0] & 3) != 0) {
-            return;
-        }
-        if (p[0] & 0x80) {
-            fn_80013BC4();
-        } else {
-            fn_80013B80();
-        }
-        {
-            s32 v = *(s32 *)(lbl_801AA0EC + 0x34);
-            if (v == 0 && (p[0] & 0x100)) {
+        if ((*p & 3) == 0) {
+            s32 v;
+            if (*p & 0x80) {
+                fn_80013BC4();
+            } else {
+                fn_80013B80();
+            }
+            v = *(s32 *)(lbl_801AA0EC + 0x34);
+            if (v == 0 && (*p & 0x100)) {
                 v = 1;
             }
             fn_8014EF50(v, 0);
-        }
-    }
-    if (p[0] & 0x2000) {
-        fn_80012D14(p, arg0, arg1);
-        return;
-    }
-    if (p[0] & 0x800) {
-        fn_80012FBC(p, p[0x10C / 4], 0);
-        fn_800130F8(p, p[0x10C / 4], 1);
-    }
-    if (p[0] & 0x1000) {
-        if (arg1 == 2) {
-            fn_80012BE4(arg0, 0x80, 0x80, 0x80, 0x80, 0x120);
+            goto tail;
         }
     } else {
-        u32 t = *(u32 *)((char *)arg0 + 0x28);
-        fn_8014B3A4(t, 0, fn_80163504(arg1), 0);
+tail:
+        if (*p & 0x2000) {
+            fn_80012D14(p, arg0, arg1);
+            return;
+        }
+        if (*p & 0x800) {
+            fn_80012FBC(p, p[0x10C / 4], 0);
+            fn_800130F8(p, p[0x10C / 4], 1);
+        }
+        if (*p & 0x1000) {
+            if (arg1 == 2) {
+                fn_80012BE4(arg0, 0x80, 0x80, 0x80, 0x80, 0x120);
+            }
+        } else {
+            u32 t = *(u32 *)((char *)arg0 + 0x28);
+            fn_8014B3A4(t, 0, fn_80163504(arg1), 0);
+        }
     }
 }
 
@@ -7661,7 +7662,7 @@ void fn_8002B078(void) {
 
 }
 
-void fn_8002B688(u8 *arg0, s32 arg1, s16 arg2, s16 arg3, s32 arg4) {
+void fn_8002B688(u8 *arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4) {
     extern u8 lbl_8019B120[];
     extern u8 lbl_8019BCA0[];
     extern f32 lbl_80200464;
@@ -7688,8 +7689,8 @@ void fn_8002B688(u8 *arg0, s32 arg1, s16 arg2, s16 arg3, s32 arg4) {
         r[0x53] = 0;
         *(f32 *)(r + 0x68) = lbl_80200480;
         *(f32 *)(r + 0x6C) = lbl_80200464;
-        *(s16 *)(r + 0x5C) = arg2;
-        *(s16 *)(r + 0x5E) = arg3;
+        *(s16 *)(r + 0x5C) = (s16)arg2;
+        *(s16 *)(r + 0x5E) = (s16)arg3;
         *(s32 *)(r + 0x74) = arg4;
     }
 }
