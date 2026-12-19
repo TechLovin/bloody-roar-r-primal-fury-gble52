@@ -27,7 +27,7 @@ typedef struct Obj801657 {
     s16 uE;
     s16 u10;
     u8 u12, u13, u14, u15, u16, u17, u18, u19;
-    s16 u1A;
+    u16 u1A;
     u8 pad1C;
     u8 u1D;
     u16 u1E;
@@ -6154,13 +6154,18 @@ void fn_80147018(s32 arg, s32* out0, s32* out1) {
                 case 12:
                     acc += mul;
                     break;
-                default:
-                    if (e->type >= 0xD && e->type < 0x15) {
-                        if (e->b == 0) {
-                            acc += mul;
-                        } else {
-                            acc += mul * 2;
-                        }
+                case 13:
+                case 14:
+                case 15:
+                case 16:
+                case 17:
+                case 18:
+                case 19:
+                case 20:
+                    if (e->b == 0) {
+                        acc += mul;
+                    } else {
+                        acc += mul * 2;
                     }
                     break;
                 }
@@ -14708,7 +14713,7 @@ void fn_8016569C(void) {
     fn_80165FB4();
 }
 
-Obj801657 *fn_801657D4(s32 arg0, s32 a1, s32 a2, s32 a3, s32 a4, s32 a5, s32 a6, s32 a7, f32 f0, f32 f1, f32 f2, f32 f3, f32 f4, f32 f5, f32 f6, f32 f7, f32 f8, Par801657 *par, s32 flag) {
+Obj801657 *fn_801657D4(s32 arg0, s32 a1, s32 a2, s32 a3, s32 a4, u32 a5, s32 a6, s32 a7, f32 f0, f32 f1, f32 f2, f32 f3, f32 f4, f32 f5, f32 f6, f32 f7, f32 f8, Par801657 *par, s32 flag) {
     extern void *fn_80170A94();
     extern u16 fn_80169FBC(void);
     extern void fn_80170720(void *, void *);
@@ -14770,8 +14775,7 @@ Obj801657 *fn_801657D4(s32 arg0, s32 a1, s32 a2, s32 a3, s32 a4, s32 a5, s32 a6,
     o->u78 = 0;
     o->u54 = 0;
     o->u5E = 0;
-    o->u64 = lbl_80201EE8;
-    o->u50 = lbl_80201EE8;
+    o->u50 = o->u64 = lbl_80201EE8;
     o->u88 = par;
     if (par != NULL) {
         par->u50 = par->u50 + 1;
@@ -14787,14 +14791,8 @@ Obj801657 *fn_801657D4(s32 arg0, s32 a1, s32 a2, s32 a3, s32 a4, s32 a5, s32 a6,
     o->u7F = 0xFF;
     o->u84 = lbl_80201EEC;
     o->u90 = 0;
-    if (par != NULL) {
-        void **t = par->u58;
-        if (t != NULL) {
-            void (*fn)(void *) = (void (*)(void *))*t;
-            if (fn != NULL) {
-                fn(o);
-            }
-        }
+    if (par != NULL && par->u58 != NULL && *par->u58 != NULL) {
+        (*par->u58)(o);
     }
     o->u94 = 0;
     if (flag != 0) {
