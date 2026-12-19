@@ -13325,6 +13325,44 @@ void fn_8011AB00(u8 arg0) {
     *p |= 4;
 }
 
+void fn_8011AB4C(s32 chan, u8 enable, s32 amb, s32 mat, u32 mask, s32 diff, s32 attn) {
+    u32 reg;
+    s32 idx;
+    if (chan == 4) {
+        idx = 0;
+    } else if (chan == 5) {
+        idx = 1;
+    } else {
+        idx = chan;
+    }
+    reg = (enable << 1) | mat;
+    SETF(reg, 1, 6, amb);
+    SETF(reg, 1, 2, (mask & 1) != 0);
+    SETF(reg, 1, 3, (mask & 2) != 0);
+    SETF(reg, 1, 4, (mask & 4) != 0);
+    SETF(reg, 1, 5, (mask & 8) != 0);
+    SETF(reg, 1, 11, (mask & 0x10) != 0);
+    SETF(reg, 1, 12, (mask & 0x20) != 0);
+    SETF(reg, 1, 13, (mask & 0x40) != 0);
+    SETF(reg, 1, 14, (mask & 0x80) != 0);
+    SETF(reg, 2, 7, attn == 0 ? 0 : diff);
+    SETF(reg, 1, 9, attn != 2);
+    SETF(reg, 1, 10, attn != 0);
+    GXWGFifo.u8 = 0x10;
+    GXWGFifo.u32 = idx + 0x100E;
+    GXWGFifo.u32 = reg;
+    *(u16 *)((u8 *)gx + 2) = 1;
+    if (chan == 4) {
+        GXWGFifo.u8 = 0x10;
+        GXWGFifo.u32 = 0x1010;
+        GXWGFifo.u32 = reg;
+    } else if (chan == 5) {
+        GXWGFifo.u8 = 0x10;
+        GXWGFifo.u32 = 0x1011;
+        GXWGFifo.u32 = reg;
+    }
+}
+
 u32 fn_8011AD30(u16 width, u16 height, u32 format, u8 mipmap, u8 max_lod) {
     u32 size, i;
     s32 nx, ny;
