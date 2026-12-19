@@ -295,6 +295,7 @@ extern SIStateX Packet_801D0900;
 extern u8 lbl_801D0980[];
 extern u32 Type_801A07F4[];
 extern char lbl_801D0ED8[];
+extern s32 fn_8010ED74(s32, char *, s32);
 extern void fn_8010F084(void *, s32, void *, void *);
 extern void fn_800F7D94(void *, s32);
 extern s32 fn_8010CF58(s32, s32, void *);
@@ -2973,9 +2974,9 @@ void fn_800FB9AC(void) {
 
 s32 fn_800FBA0C(s32 arg0, s32 arg1, s32 arg2) {
     extern s32 EXISelect(s32, s32, s32);
-    extern s32 EXIImm(s32, s32 *, s32, s32, s32);
+    extern s32 EXIImm(s32, u32 *, s32, s32, s32);
     extern s32 EXISync(s32);
-    s32 cmd;
+    u32 cmd;
     s32 err;
 
     if (EXILock(0, 1, (u32)fn_800FB9AC) == 0) {
@@ -2992,10 +2993,7 @@ s32 fn_800FBA0C(s32 arg0, s32 arg1, s32 arg2) {
     err |= !fn_800FE4B0(0, arg0, arg2, 1);
     err |= !EXIDeselect(0);
     EXIUnlock(0);
-    if (err) {
-        return 0;
-    }
-    return 1;
+    return !err;
 }
 
 #pragma peephole off
