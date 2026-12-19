@@ -4718,7 +4718,6 @@ typedef struct FontHdr {
     u16 colCount;
 } FontHdr;
 extern s32 fn_800F8EF4(u16);
-typedef struct { u8 hi : 4; u8 lo : 4; } Nib;
 s32 fn_800F9B44(s32 arg0) {
     extern u16 lbl_801FEF38;
     extern u8 *lbl_801FF970;
