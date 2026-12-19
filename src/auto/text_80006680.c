@@ -7909,25 +7909,25 @@ void fn_80023194(s32 arg0) {
 extern s32 fn_80024928();
 void fn_800239C4() {
     u8 *g = (u8 *)&lbl_801AAFF8;
-    u8 *p;
+    P800239 *p;
     s32 a = -1;
     s32 b = -1;
     s32 cur, flag, i, found;
     if (*(s16 *)(g + 0xAA) == 2) {
         a = *(s16 *)(g + 0xAE);
-        p = g + 0xA4;
+        p = (P800239 *)(g + 0xA4);
         b = *(s16 *)(g + 0xB0);
     }
     if (*(s16 *)(g + 0x21A) == 2) {
         a = *(s16 *)(g + 0x21E);
-        p = g + 0x214;
+        p = (P800239 *)(g + 0x214);
         b = *(s16 *)(g + 0x220);
     }
     cur = *(s32 *)(g + 0x30);
     flag = *(s32 *)(g + 0x34);
     if (*(s32 *)(g + 0x10) == 2 && fn_80024928() == 0 && a != 9 && a == cur) {
-        s32 t = *(s32 *)(p + 0x16C);
-        *(s32 *)(p + 0x16C) = cur;
+        s32 t = p->z;
+        p->z = cur;
         cur = t;
         *(s16 *)(*(u8 **)(g + 0xA0) + 6) = t;
         *(s32 *)(g + 0x30) = t;
@@ -7943,19 +7943,16 @@ void fn_800239C4() {
     if (*(s32 *)(g + 0x10) == 9) {
         found = 0;
         for (i = 0; i < *(s32 *)(g + 0x5C); i++) {
-            if (*(s32 *)(p + 0x64 + i * 4) == cur) {
+            if (p->x[i] == cur) {
                 found = 1;
                 break;
             }
         }
-        if (found != 0) {
-            s32 *e = (s32 *)(p + i * 4);
-            if (e[0x22] == flag) {
-                if (flag == 0) {
-                    flag++;
-                } else {
-                    flag = 0;
-                }
+        if (found != 0 && p->y[i] == flag) {
+            if (flag == 0) {
+                flag++;
+            } else {
+                flag = 0;
             }
         }
     } else if (a == cur && b == flag) {
@@ -11948,7 +11945,6 @@ s32 fn_8003FFD4(void) {
     return r;
 }
 
-extern s16 lbl_8017F0A0[];
 void fn_8004082C(void *arg) {
     void fn_80040E70();
     R_8004082C *arg0 = arg;
