@@ -2483,17 +2483,18 @@ s32 fn_800F3B8C(s32 arg0, s32 arg1, u32 *arg2, s32 arg3, s32 arg4) {
 #pragma peephole reset
 s32 fn_800F3B8C(s32, s32, u32 *, s32, s32);
 #pragma dont_inline on
-s32 fn_800F3CF0(void) {
-    s32 fn_800F3B8C(u32 *, M2C_UNK, M2C_UNK);
-    u32 sp8;
-    s32 var_r3;
+s32 fn_800F3CF0(s32 a, s32 b) {
+    s32 fn_800F3B8C(s32, s32, u32 *, s32, s32);
+    u32 sp8 = 4;
+    s32 r = fn_800F3B8C(a, b, &sp8, 0, 1);
 
-    sp8 = 4U;
-    var_r3 = fn_800F3B8C(&sp8, 0, 1);
-    if ((var_r3 == 0) && (sp8 != 4U)) {
-        var_r3 = 0x700;
+    if (r != 0) {
+        return r;
     }
-    return var_r3;
+    if (sp8 != 4) {
+        return 0x700;
+    }
+    return r;
 }
 #pragma dont_inline reset
 
@@ -3050,6 +3051,19 @@ s32 fn_800F5594(void) {
     return 0x54;
 }
 
+#pragma peephole off
+void TRK_main(void) {
+    extern s32 TRK_mainError_801CFD80[];
+    extern void TRKNubWelcome(void);
+    extern void TRKNubMainLoop(void);
+    TRK_mainError_801CFD80[0] = TRKInitializeNub();
+    if (TRK_mainError_801CFD80[0] == 0) {
+        TRKNubWelcome();
+        TRKNubMainLoop();
+    }
+    TRK_mainError_801CFD80[0] = TRKTerminateNub();
+}
+#pragma peephole reset
 s32 TRKInitializeNub(void);
 void TRKNubWelcome(void);
 void TRKNubMainLoop(void);
@@ -7059,8 +7073,7 @@ s32 EXISync(s32 chan) {
 
 #pragma scheduling off
 u32 fn_800FE844(s32 chan, s32 a, s32 b, s32 c) {
-    u8 *base = (u8 *)0xCC006800;
-    u32 *reg = (u32 *)(base + chan * 0x14);
+    u32 *reg = (u32 *)(0xCC006800 + chan * 0x14);
     u32 old = *reg;
     u32 v = old & 0x7F5;
     if (a != 0) v |= 2;
@@ -11058,17 +11071,21 @@ void fn_801078E0(void) {
     lbl_801FFAF0 = 0;
 }
 
-s32 fn_80107924(s32 *arg0) {
-    s32 en = OSDisableInterrupts();
-    s32 v = arg0[3];
-    s32 ret;
-    if (v == 3) {
-        ret = 1;
+s32 fn_80107924(void *arg0) {
+    M2C_UNK OSDisableInterrupts();
+    M2C_UNK OSRestoreInterrupts();
+    s32 temp_r0;
+    s32 var_r31;
+
+    OSDisableInterrupts();
+    temp_r0 = M2C_FIELD(arg0, s32 *, 0xC);
+    if (temp_r0 == 3) {
+        var_r31 = 1;
     } else {
-        ret = v;
+        var_r31 = temp_r0;
     }
-    OSRestoreInterrupts(en);
-    return ret;
+    OSRestoreInterrupts();
+    return var_r31;
 }
 
 s32 fn_80107970(void) {
@@ -19952,12 +19969,12 @@ void fn_8011A998(s32 arg0, u8 *arg1) {
 
 void fn_8011AB00(u8 arg0) {
     u32 *p = (u32 *)((u8 *)gx + 0x204);
-    *p = (*p & 0xFFFFFF8F) | (arg0 << 4);
-    *(u8 *)0xCC008000 = 0x10;
-    *(u32 *)0xCC008000 = 0x1009;
-    *(u32 *)0xCC008000 = arg0;
-    p = (u32 *)((u8 *)gx + 0x4F4);
-    *p |= 4;
+    u32 v = arg0;
+    *p = (*p & 0xFFFFFF8F) | (v << 4);
+    GXWGFifo.u8 = 0x10;
+    GXWGFifo.u32 = 0x1009;
+    GXWGFifo.u32 = v;
+    *(u32 *)((u8 *)gx + 0x4F4) |= 4;
 }
 
 void fn_8011AB4C(s32 chan, u8 enable, s32 amb, s32 mat, u32 mask, s32 diff, s32 attn) {
@@ -21392,7 +21409,7 @@ void fn_8011DFD8(s32 *arg0, s32 *arg1, s32 *arg2, s32 *arg3) {
 void fn_8011E028(s32 arg0, s32 arg1) {
     u32 reg = (u32)(arg0 + 0x156) >> 1;
     u32 v = (u32)(arg1 + 0x156) >> 1;
-    reg = (reg & 0xFFF003FF) | (v << 10);
+    reg = (reg & 0xFFF003FF) | ((v & 0x3FFFFF) << 10);
     reg = (reg & 0xFFFFFF) | 0x59000000;
     GXWGFifo.u8 = 0x61;
     GXWGFifo.u32 = reg;
