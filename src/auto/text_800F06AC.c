@@ -3152,7 +3152,6 @@ s32 __OSSyncSram(void) {
     return *(s32 *)(Scb_801CFE00 + 0x4C);
 }
 
-#pragma peephole off
 s32 fn_800FC070(s32 arg0, s32 arg1, s32 arg2) {
     extern void DCInvalidateRange(void *, u32);
     extern s32 EXIDma(s32, u32, s32, s32, u32);
@@ -8087,13 +8086,11 @@ s32 fn_80112F24(u32 arg0, s32 arg1, s32 arg2, s32 arg3) {
         return 0;
     }
     cmd = ((arg0 << 8) & 0x01FFFC00) | 0x20000000;
-    err = !EXIImm(lbl_801FEFA0, &cmd, 4, 1, 0);
+    err = 0;
+    err |= !EXIImm(lbl_801FEFA0, &cmd, 4, 1, 0);
     err |= !EXISync(lbl_801FEFA0);
     err |= !EXIDma(lbl_801FEFA0, arg1, arg2, 0, fn_801126DC);
-    if (err) {
-        return 0;
-    }
-    return 1;
+    return !err;
 }
 
 s32 fn_8011304C(u32 arg0, s32 arg1, s32 arg2, s32 arg3) {
@@ -8123,7 +8120,7 @@ s32 fn_8011304C(u32 arg0, s32 arg1, s32 arg2, s32 arg3) {
     err = !EXIImm(lbl_801FEFA0, &cmd, 4, 1, 0);
     err |= !EXISync(lbl_801FEFA0);
     err |= !EXIDma(lbl_801FEFA0, arg1, arg2, 1, fn_8011269C);
-    return !err;
+    return err == 0;
 }
 
 void fn_801132A4(s32 arg0, u32 arg1) {
