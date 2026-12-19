@@ -6707,7 +6707,7 @@ void fn_80150234(s32 arg0) {
     }
 }
 
-extern u8 lbl_801FF228[];
+extern u8 lbl_801FF228;
 extern u8 lbl_801A6BE0[];
 void fn_801502DC(void) {
     typedef struct { s32 w[22]; } S58;
@@ -12754,6 +12754,19 @@ void fn_80173A28(u8 *arg0, s32 arg1, u8 *arg2, s32 arg3) {
     s += arg3;
     d += arg1;
     *(s32 *)d = *(s32 *)s;
+}
+
+void fn_80173A64(u8 *dst, s32 dstStride, u8 *src, s32 srcStride) {
+    s32 i, j;
+    u8 *next = src + srcStride;
+    for (i = 0; i < 4; i++) {
+        for (j = 0; j < 4; j++) {
+            dst[j] = (src[j] + next[j] + 1) >> 1;
+        }
+        dst += dstStride;
+        src = next;
+        next += srcStride;
+    }
 }
 
 void fn_80173C10(u8 *dst, s32 dstStride, u8 *src, s32 srcStride) {
