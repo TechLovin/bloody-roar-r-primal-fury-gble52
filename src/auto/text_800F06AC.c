@@ -10225,7 +10225,6 @@ void fn_8011DD18(void *p, u32 arg1, s32 arg2) {
 }
 
 void fn_8011E094();
-void fn_8011DD9C(s32);
 void fn_8011DD9C();
 void fn_8011DEB8(void) {
     fn_8011DD9C(1);
