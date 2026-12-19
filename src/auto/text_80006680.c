@@ -1,5 +1,10 @@
 /* Functions from 0x80006680 to 0x800EBFE8, found by decomp-toolkit. */
 #include "common.h"
+typedef struct ArE { u32 flags; s16 f4; s16 pad6; s16 f8; s16 fA; u8 padC[0xA]; s16 f16; s16 f18; u8 pad1A[6]; s16 f20; u8 pad22[2]; f32 f24, f28, f2C; } ArE;
+typedef struct ArT { u8 pad[0x3C]; f32 *p3C; } ArT;
+typedef struct ArO { u32 flags; u8 pad4[0x3C]; s32 count; ArE *ents; u8 pad48[4]; ArT *t4C; } ArO;
+extern void fn_80048C78(ArO *, ArE *, s32);
+extern f64 lbl_80200870;
 typedef struct ArSub { s32 w0; s32 w4; f32 f8; void *pC; f32 f10[4]; void *fn20; s32 n24; void *p28; s32 pad2C; } ArSub;
 typedef struct ArEnt { u32 flags; u8 pad4[8]; void *pC; ArSub s[3]; } ArEnt;
 typedef struct ArNode { u32 flags; s16 idx; u8 pad6[0x1A]; } ArNode;
@@ -52594,7 +52599,7 @@ void *fn_800E4768(void *p0, void *p1, void *p2) {
     s32 *a;
     u8 *obj;
     s32 *ent;
-    s16 i;
+    s32 i;
     s32 *c30;
     s32 *c5;
     f32 v[3];
@@ -52669,8 +52674,7 @@ void *fn_800E4768(void *p0, void *p1, void *p2) {
         {
             s32 ang = (fn_80159278() << 16) / 65536;
             s32 lo = *(s32 *)(arg0 + 0x78);
-            s32 hi = *(s32 *)(arg0 + 0x7C);
-            fn_800C540C(v, lo + ((hi - lo) * (u16)fn_80159278()) / 65536, ang);
+            fn_800C540C(v, lo + ((*(s32 *)(arg0 + 0x7C) - lo) * (u16)fn_80159278()) / 65536, ang);
         }
         fn_801038DC(obj + 0x24, v, v);
         fn_800C56D0(obj + 0x24, v);
