@@ -10,7 +10,11 @@ static inline s32 clp_8001695C(f32 x) {
     } else {
         v = (s32)(lbl_802002C8 * x - lbl_802002CC);
     }
-    return (v - 1 < 0) ? 0 : v - 1;
+    r = v - 1;
+    if (v - 1 < 0) {
+        r = 0;
+    }
+    return r;
 }
 #define CLP_8001695C(x) clp_8001695C(x)
 typedef struct { f32 x, y, z; } V3_455E8;
@@ -20142,7 +20146,7 @@ void fn_8008AF5C(void *p) {
     extern void fn_800A6038(s16, s16);
     extern void fn_800A6050(s32);
     extern void fn_800A60AC(f32);
-    extern void fn_800A60EC(u16, f32);
+    extern void fn_800A60EC(s32, f32);
     extern void fn_800A6150(void *);
     extern void fn_800A6218(void);
     extern void fn_800A6B0C(s32);
@@ -20186,9 +20190,14 @@ void fn_8008AF5C(void *p) {
         fn_800A6024(arg0->unkEC);
         fn_800A6050(arg0->unk5C);
         fn_800A60AC(arg0->unkF0);
-        fn_800A60EC(0x200, arg0->unk7C);
-        fn_800A60EC(0x400, arg0->unk84);
-        fn_800A60EC(0x800, arg0->unk8C);
+        {
+            f32 a = arg0->unk7C;
+            f32 b = arg0->unk84;
+            f32 c = arg0->unk8C;
+            fn_800A60EC(0x200, a);
+            fn_800A60EC(0x400, b);
+            fn_800A60EC(0x800, c);
+        }
         fn_800A6150(arg0->unk94);
         fn_800A5FDC(arg0->unk48);
         fn_800A6218();
