@@ -8,6 +8,36 @@
     *(s32 *)((o) + 0x64) = (s32)(e); \
     *(s32 *)((o) + 0x4C) = ((k) - (s32)(e)) << 16; \
 } while (0)
+static int fn_80042280_chk(u8 *s, u8 *o) {
+    int r = 0;
+    if ((*(u32 *)(o + 0x124) & 0x80000) || *(f32 *)(s + 0x154) != *(f32 *)(o + 0x154)) {
+        r = 1;
+    } else if (*(u32 *)(o + 0x818) & 0x200) {
+        r = 1;
+    } else if (*(s32 *)(o + 0x2B0) > 0) {
+        if ((0x40000F & *(u32 *)(o + 0x130)) - 0x400000 == 0xF) {
+            r = 1;
+        } else if (*(u16 *)(o + 0x370) & 0x270) {
+            u32 f;
+            *(s32 *)(o + 0x2B0) = 0;
+            f = *(u32 *)(o + 0x130);
+            if (f & 0x400000) {
+                if (f & 1) {
+                    if (*(u16 *)(o + 0x36E) & 1) r = 1;
+                } else if (f & 2) {
+                    if (*(u16 *)(o + 0x36E) & 2) r = 1;
+                } else if (f & 4) {
+                    if (*(u16 *)(o + 0x36E) & 4) r = 1;
+                } else if (f & 8) {
+                    if (*(u16 *)(o + 0x36E) & 8) r = 1;
+                } else {
+                    if (!(*(u16 *)(o + 0x36E) & 0xF)) r = 1;
+                }
+            }
+        }
+    }
+    return r;
+}
 typedef struct { u32 flags; s16 a; s16 b; f32 c; f32 d; } SrcEnt;
 typedef struct { u32 w0; u32 w4; s32 w8; s32 wC; u8 pad[0x10]; f32 f20, f24, f28, f2C, f30, f34, f38, f3C; } DstEnt;
 #define CG(o) M2C_FIELD(lbl_801A8C74, f32 *, o)
@@ -29893,6 +29923,7 @@ s32 fn_8005C57C(s32 *p, s32 arg) {
     extern s32 fn_80067E90(s32 *, s32);
     extern s32 fn_800688D4(s32 *, s32);
     extern s32 fn_8008F00C();
+    typedef struct H12C { u8 pad[0x28]; u32 f28; u32 f2C; } H12C;
     s32 ret = 5;
     if (p[0x28] != 0) {
         p[0x28]--;
@@ -29919,6 +29950,7 @@ s32 fn_8005C57C(s32 *p, s32 arg) {
     if (p[0x29] == 0) {
         if (lbl_801A8C34[8] & 0x10008) {
             s32 v;
+            H12C *h = (H12C *)lbl_801AA12C;
             fn_8008F5E8(0x300, 0, 0x7F00, 0);
             do {
                 p[0x27]--;
@@ -29926,12 +29958,13 @@ s32 fn_8005C57C(s32 *p, s32 arg) {
                     p[0x27] = 10;
                 }
                 v = p[0x27];
-            } while ((v == 7 && !(*(u32 *)((u8 *)lbl_801AA12C + 0x2C) & 2)) ||
-                     (v == 8 && !(*(u32 *)((u8 *)lbl_801AA12C + 0x2C) & 1)) ||
-                     (v == 9 && *(u32 *)((u8 *)lbl_801AA12C + 0x28) == 0));
+            } while ((v == 7 && !(h->f2C & 2)) ||
+                     (v == 8 && !(h->f2C & 1)) ||
+                     (v == 9 && h->f28 == 0));
             fn_8006811C(p, arg);
         } else if (lbl_801A8C34[8] & 0x20004) {
             s32 v;
+            H12C *h = (H12C *)lbl_801AA12C;
             fn_8008F5E8(0x300, 0, 0x7F00, 0);
             do {
                 p[0x27]++;
@@ -29939,9 +29972,9 @@ s32 fn_8005C57C(s32 *p, s32 arg) {
                     p[0x27] = 0;
                 }
                 v = p[0x27];
-            } while ((v == 7 && !(*(u32 *)((u8 *)lbl_801AA12C + 0x2C) & 2)) ||
-                     (v == 8 && !(*(u32 *)((u8 *)lbl_801AA12C + 0x2C) & 1)) ||
-                     (v == 9 && *(u32 *)((u8 *)lbl_801AA12C + 0x28) == 0));
+            } while ((v == 7 && !(h->f2C & 2)) ||
+                     (v == 8 && !(h->f2C & 1)) ||
+                     (v == 9 && h->f28 == 0));
             fn_8006811C(p, arg);
         }
     } else {
