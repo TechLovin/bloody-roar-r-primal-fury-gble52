@@ -588,6 +588,7 @@ typedef struct BufState { u32 flags; u32 *data; s32 count; u16 hi; u16 lo; s32 p
 typedef struct IdTable800A { u16 cap; u16 count; u32 *vals; u16 *ids; } IdTable800A;
 typedef struct AllocNode { struct AllocNode *next; struct AllocNode *prev; s32 unk8; s32 unkC; } AllocNode;
 typedef struct Unk90D60 { char pad[0xC]; u32 flags; void (*cb)(void); } Unk90D60;
+typedef struct Unk90E5C { char pad0[4]; struct Unk90E5C *next; char pad8[4]; u32 flags; void (*cb)(void); } Unk90E5C;
 typedef struct { char pad[0x12C]; u32 f12C; } Unk31AF4A;
 typedef struct { char pad0[0x120]; u32 f120; u32 f124; char pad1[0x8]; u32 f130; char pad2[0x138]; s32 f26C; s32 f270; } Unk31AF4B;
 typedef struct Unk911F8 { struct Unk911F8 *prev; struct Unk911F8 *next; s32 a; u32 flags; s32 (*cb)(void); } Unk911F8;
@@ -15801,8 +15802,9 @@ void fn_8004A41C(s32 arg0, s32 arg1) {
                     f32 a = *(f32 *)(p + 0x60);
                     f32 *s = (f32 *)(p + 0x80);
                     f32 *e = (f32 *)(p + 0x74);
-                    int j;
-                    for (j = 0; j < 3; j++) t[j] = a * (e[j] - s[j]) + s[j];
+                    t[0] = s[0] + a * (e[0] - s[0]);
+                    t[1] = s[1] + a * (e[1] - s[1]);
+                    t[2] = s[2] + a * (e[2] - s[2]);
                     b[0] = k * t[0];
                     b[1] = k * t[1];
                     b[2] = k * t[2];
@@ -18535,6 +18537,81 @@ u32 *fn_8007C098(void *x, void *y, u32 *p) {
         fn_80040014(*a, *b);
         break;
     case 3:
+        break;
+    }
+    return p;
+}
+
+typedef u32 *(*F6CDC0)(void *, void *, s32 **, s32 **, u32 *);
+extern s32 fn_8003F524();
+u32 *fn_800811F4(void *a0, u8 *a1, u32 *p) {
+    s32 *a;
+    s32 *b;
+    s32 r;
+    switch ((u8)(*p >> 16)) {
+    case 0:
+        p = ((F6CDC0)fn_8006CDC0)(a0, a1, &b, &a, p);
+        ((void (*)(s32, s32))fn_8003E358)(*b, *a);
+        break;
+    case 1:
+        fn_8003E4A0(0);
+        p += 1;
+        break;
+    case 2:
+        fn_8003FC80(0);
+        p += 1;
+        break;
+    case 3:
+        fn_8003FCF4(0);
+        p += 1;
+        break;
+    case 4:
+        fn_8003FD04(0);
+        p += 1;
+        break;
+    case 5:
+        fn_8003FD14(0);
+        p += 1;
+        break;
+    case 6:
+        p = fn_8006CC18(a0, a1, &b, p);
+        ((void (*)(s32, s32))fn_8003FD24)(*b, 0);
+        break;
+    case 7:
+        p = fn_8006CC18(a0, a1, &b, p);
+        ((void (*)(s32, s32))fn_8003FE3C)(*b, 0);
+        break;
+    case 8:
+        fn_8003FF2C(0);
+        p += 1;
+        break;
+    case 9:
+        ((void (*)(s32))fn_8003FF3C)(0);
+        p += 1;
+        break;
+    case 10:
+        p = fn_8006CC18(a0, a1, &b, p);
+        r = fn_8003FF88(*b);
+        *(s32 *)(a1 + 0x4C) = r;
+        *(s32 *)(a1 + 0x54) = r;
+        break;
+    case 11:
+        p = fn_8006CC18(a0, a1, &b, p);
+        r = fn_8003FFA8(*b);
+        *(s32 *)(a1 + 0x4C) = r;
+        *(s32 *)(a1 + 0x54) = r;
+        break;
+    case 12:
+        p = fn_8006CC18(a0, a1, &b, p);
+        r = fn_8003F524(*b);
+        *(s32 *)(a1 + 0x4C) = r;
+        *(s32 *)(a1 + 0x54) = r;
+        break;
+    case 13:
+        p = fn_8006CC18(a0, a1, &b, p);
+        r = ((s32 (*)(s32))fn_8003E648)(*b);
+        *(s32 *)(a1 + 0x4C) = r;
+        *(s32 *)(a1 + 0x54) = r;
         break;
     }
     return p;
