@@ -3,7 +3,7 @@
 #include "common.h"
 typedef struct Chunk { s32 size; u16 id; u16 pad; } Chunk;
 
-static Chunk *findChunk(s32 *hdr, s32 off, u16 id) {
+static inline Chunk *findChunk(s32 *hdr, s32 off, u16 id) {
     Chunk *p;
     if (hdr == NULL) return NULL;
     p = (Chunk *)((char *)hdr + *(s32 *)((char *)hdr + off));
