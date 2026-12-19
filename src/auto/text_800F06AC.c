@@ -175,6 +175,26 @@ extern RQ_800FD3B8 RunQueue_801CFE58[];
 extern s32 Reschedule_801FF9D8;
 extern s32 RunQueueHint_801FF9D4;
 extern void (*_ctors[])(void);
+typedef struct OSTInit {
+    char pad0[0x2c8];
+    u16 state;
+    u16 attr;
+    s32 suspend;
+    s32 priority;
+    s32 base;
+    s32 val;
+    char pad1[0x8];
+    u8 joinQueue[8];
+    void *mutex;
+    u32 mq0;
+    u32 mq1;
+    struct OSTInit *activeNext;
+    struct OSTInit *activePrev;
+    void *stackBase;
+    u32 *stackEnd;
+} OSTInit;
+extern u8 _stack_addr[];
+extern u8 _stack_end[];
 
 typedef struct MQ {
     u32 q0[2];
@@ -3132,6 +3152,33 @@ s32 __OSSyncSram(void) {
     return *(s32 *)(Scb_801CFE00 + 0x4C);
 }
 
+#pragma peephole off
+s32 fn_800FC070(s32 arg0, s32 arg1, s32 arg2) {
+    extern void DCInvalidateRange(void *, u32);
+    extern s32 EXIDma(s32, u32, s32, s32, u32);
+    extern s32 EXISelect(s32, s32, s32);
+    extern s32 EXIImm(s32, s32, s32, s32, s32);
+    extern s32 EXISync(s32);
+    u32 cmd;
+    s32 err;
+    DCInvalidateRange((void *)arg0, arg1);
+    if (!EXILock(0, 1, 0)) {
+        return 0;
+    }
+    if (!EXISelect(0, 1, 3)) {
+        EXIUnlock(0);
+        return 0;
+    }
+    cmd = arg2 << 6;
+    err = !EXIImm(0, (s32)&cmd, 4, 1, 0);
+    err |= !EXISync(0);
+    err |= !EXIDma(0, arg0, arg1, 0, 0);
+    err |= !EXISync(0);
+    err |= !EXIDeselect(0);
+    EXIUnlock(0);
+    return !err;
+}
+#pragma peephole on
 s32 fn_800FC194(void) {
     extern s32 Scb_801CFE00[];
     extern s32 OSDisableInterrupts(void);
@@ -7133,17 +7180,15 @@ void fn_8010CA44(s32 arg0, s32 arg1) {
 s32 fn_8010CE3C(s32 arg0, void (*arg1)(s32, s32)) {
     S_8010CE3C *p = (S_8010CE3C *)(lbl_801D0ED8 + arg0 * 0x110);
     s32 r;
-    s32 one = 1;
-    s32 len = 5;
     p->cmd[0] = 0xF2;
     p->cmd[1] = (p->unkB0 >> 17) & 0x7F;
     p->cmd[2] = p->unkB0 >> 9;
     p->cmd[3] = (p->unkB0 >> 7) & 3;
     p->cmd[4] = p->unkB0 & 0x7F;
-    p->len = len;
-    p->unkA4 = one;
+    p->len = 5;
+    p->unkA4 = 1;
     p->unkA8 = 3;
-    r = fn_8010CB54(arg0, 0, arg1, one, len);
+    r = fn_8010CB54(arg0, 0, arg1, p->unkA4, p->len);
     if (r == -1) {
         return 0;
     }
@@ -8015,6 +8060,69 @@ s32 fn_80112BA8(u32 arg0) {
     err |= !EXISync(lbl_801FEFA0);
     err |= !EXIDeselect(lbl_801FEFA0);
     EXIUnlock(lbl_801FEFA0);
+    return !err;
+}
+
+s32 fn_80112F24(u32 arg0, s32 arg1, s32 arg2, s32 arg3) {
+    extern s32 lbl_801FEFA0;
+    extern s32 lbl_801FFBF0;
+    extern s32 lbl_801FFBFC;
+    extern void fn_801126DC();
+    s32 cmd;
+    s32 err;
+    s32 EXIDma(s32, s32, s32, s32, void *);
+    s32 EXIImm(s32, s32 *, s32, s32, s32);
+    s32 EXISelect(s32, s32, s32);
+    s32 EXISync(s32);
+    void EXIUnlock(s32);
+    if (lbl_801FEFA0 == -1 || fn_800F6D10() == 0xFF) {
+        return 0;
+    }
+    lbl_801FFBFC = arg3;
+    if (!EXILock(lbl_801FEFA0, lbl_801FFBF0, 0)) {
+        return 0;
+    }
+    if (!EXISelect(lbl_801FEFA0, lbl_801FFBF0, 4)) {
+        EXIUnlock(lbl_801FEFA0);
+        return 0;
+    }
+    cmd = ((arg0 << 8) & 0x01FFFC00) | 0x20000000;
+    err = !EXIImm(lbl_801FEFA0, &cmd, 4, 1, 0);
+    err |= !EXISync(lbl_801FEFA0);
+    err |= !EXIDma(lbl_801FEFA0, arg1, arg2, 0, fn_801126DC);
+    if (err) {
+        return 0;
+    }
+    return 1;
+}
+
+s32 fn_8011304C(u32 arg0, s32 arg1, s32 arg2, s32 arg3) {
+    extern s32 lbl_801FEFA0;
+    extern s32 lbl_801FFBF0;
+    extern s32 lbl_801FFBF8;
+    extern void fn_8011269C();
+    s32 cmd;
+    s32 err;
+    s32 EXIDma(s32, s32, s32, s32, void *);
+    s32 EXIImm(s32, s32 *, s32, s32, s32);
+    s32 EXISelect(s32, s32, s32);
+    s32 EXISync(s32);
+    void EXIUnlock(s32);
+    if (lbl_801FEFA0 == -1 || fn_800F6D10() == 0xFF) {
+        return 0;
+    }
+    lbl_801FFBF8 = arg3;
+    if (!EXILock(lbl_801FEFA0, lbl_801FFBF0, 0)) {
+        return 0;
+    }
+    if (!EXISelect(lbl_801FEFA0, lbl_801FFBF0, 4)) {
+        EXIUnlock(lbl_801FEFA0);
+        return 0;
+    }
+    cmd = ((arg0 << 8) & 0x01FFFC00) | 0xA0000000;
+    err = !EXIImm(lbl_801FEFA0, &cmd, 4, 1, 0);
+    err |= !EXISync(lbl_801FEFA0);
+    err |= !EXIDma(lbl_801FEFA0, arg1, arg2, 1, fn_8011269C);
     return !err;
 }
 
