@@ -34488,7 +34488,10 @@ extern M2C_UNK lbl_801FF7F8;
 s32 fn_8010D228(s32);
 s32 fn_8010D258(s32, s32, s32);
 void fn_800BEDA4();
-#define SetField2(f, sh, v) do { s32 m = 3 << (sh); *(f) = (*(f) & ~m) | ((v) << (sh)); } while (0)
+static inline void SetField2(u16 *f, s32 sh, s32 v) {
+    s32 m = 3 << sh;
+    *f = (*f & ~m) | (v << sh);
+}
 s32 fn_80112450(s32, s32, void *, s32);
 extern M2C_UNK lbl_801FF7E8;
 s32 fn_80111AFC(void *, s32, s32, s32, s32);
