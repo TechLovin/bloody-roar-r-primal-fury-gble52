@@ -26,7 +26,7 @@ typedef struct { s32 w[5]; } Fn4DECBuf;
 typedef struct { char *head; char *tail; } ThreadQ800;
 typedef struct { u16 button; s8 stickX; s8 stickY; s8 substickX; s8 substickY; u8 triggerL; u8 triggerR; u8 analogA; u8 analogB; } PadStatusX;
 
-#define PK(r, s, v) ((r) = ((u32)(v) << (s)) | ((r) & ((1u << (s)) - 1)))
+#define PK(r, s, v) ((r) = (((u32)(v) << (s)) & ~((1u << (s)) - 1)) | ((r) & ((1u << (s)) - 1)))
 #define SETF(r, n, s, v) ((r) = ((r) & ~(((1 << (n)) - 1) << (s))) | ((u32)(v) << (s)))
 s32 fn_800F3B8C(s32, s32, u32 *, s32, s32);
 #define DSPR16(o) (((volatile u16 *)0xCC005000)[(o) / 2])
@@ -6141,8 +6141,8 @@ void fn_80101438(void) {
 
 extern s32 fn_80102C74(void);
 void fn_8010145C(s16 arg0, void *arg1) {
-    extern s32 lbl_801FFA18;
-    extern s32 lbl_801FFA1C;
+    extern u32 lbl_801FFA18;
+    extern u32 lbl_801FFA1C;
     extern s32 lbl_801FFA0C;
     extern s32 lbl_801FFA38;
     extern u64 lbl_801FFA40;
@@ -6156,26 +6156,31 @@ void fn_8010145C(s16 arg0, void *arg1) {
     u8 ctx[0x2C8];
     u8 *b = lbl_801D0B00;
     u32 flags = 0;
+    u16 *r;
     u16 v;
 
-    v = *(u16 *)0xCC002030;
+    r = (u16 *)0xCC002030;
+    v = *r;
     if (v & 0x8000) {
-        *(u16 *)0xCC002030 = v & ~0x8000;
+        *r = v & ~0x8000;
         flags |= 1;
     }
-    v = *(u16 *)0xCC002034;
+    r = (u16 *)0xCC002034;
+    v = *r;
     if (v & 0x8000) {
-        *(u16 *)0xCC002034 = v & ~0x8000;
+        *r = v & ~0x8000;
         flags |= 2;
     }
-    v = *(u16 *)0xCC002038;
+    r = (u16 *)0xCC002038;
+    v = *r;
     if (v & 0x8000) {
-        *(u16 *)0xCC002038 = v & ~0x8000;
+        *r = v & ~0x8000;
         flags |= 4;
     }
-    v = *(u16 *)0xCC00203C;
+    r = (u16 *)0xCC00203C;
+    v = *r;
     if (v & 0x8000) {
-        *(u16 *)0xCC00203C = v & ~0x8000;
+        *r = v & ~0x8000;
         flags |= 8;
     }
     if ((flags & 4) || (flags & 8)) {
@@ -6193,15 +6198,17 @@ void fn_8010145C(s16 arg0, void *arg1) {
         if (lbl_801FFA38 == 1 && fn_80102C74() == 0) {
             ok = 0;
         } else {
+            u16 *io = (u16 *)0xCC002000;
             while (lbl_801FFA40 != 0) {
                 u64 bits = lbl_801FFA40;
+                u32 hi = bits >> 32;
                 s32 idx;
-                if (__cntlzw(bits >> 32) < 32) {
-                    idx = __cntlzw(bits >> 32);
+                if (__cntlzw(hi) < 32) {
+                    idx = __cntlzw(hi);
                 } else {
                     idx = __cntlzw((u32)bits) + 32;
                 }
-                ((u16 *)0xCC002000)[idx] = ((u16 *)b)[idx + 0x3C];
+                io[idx] = ((u16 *)b)[idx + 0x3C];
                 lbl_801FFA40 &= ~((u64)1 << (63 - idx));
             }
             lbl_801FFA38 = 0;
@@ -10008,7 +10015,7 @@ s32 fn_8010C818(s32 arg0) {
     case 0xF3:
         break;
     case 0xF2:
-        fn_800F6FCC(p + 0xE0, 0, (*(u32 *)0x800000F8 / 4000) * 100, (int)fn_8010C774);
+        fn_800F6FCC(p + 0xE0, 0, ((*(u32 *)0x800000F8 / 4) / 1000) * 100, (int)fn_8010C774);
         break;
     case 0xF1:
     case 0xF4:
@@ -10025,7 +10032,7 @@ s32 fn_8010C818(s32 arg0) {
         EXIUnlock(arg0);
         return -3;
     }
-    if (*(s32 *)(p + 0xA4) + 0x10000 == -1) {
+    if ((u32)(*(s32 *)(p + 0xA4) + 0x10000) == 0xFFFFFFFF) {
         EXIDeselect(arg0);
         EXIUnlock(arg0);
         return 0;
@@ -14202,11 +14209,14 @@ void fn_80119E44(u8 *arg0, u32 arg1) {
 void fn_80119EAC(u8 aa, u8 *sp, u8 vf, u8 *vp) {
     u32 r0, r1, r2, r3, f0, f1;
     if (aa) {
-        r0 = 0x01000000; r1 = 0x02000000; r2 = 0x03000000; r3 = 0x04000000;
-        SETF(r0, 4, 0, sp[0]); SETF(r0, 4, 4, sp[1]); SETF(r0, 4, 8, sp[2]); SETF(r0, 4, 12, sp[3]); SETF(r0, 4, 16, sp[4]); SETF(r0, 4, 20, sp[5]);
-        SETF(r1, 4, 0, sp[6]); SETF(r1, 4, 4, sp[7]); SETF(r1, 4, 8, sp[8]); SETF(r1, 4, 12, sp[9]); SETF(r1, 4, 16, sp[10]); SETF(r1, 4, 20, sp[11]);
-        SETF(r2, 4, 0, sp[12]); SETF(r2, 4, 4, sp[13]); SETF(r2, 4, 8, sp[14]); SETF(r2, 4, 12, sp[15]); SETF(r2, 4, 16, sp[16]); SETF(r2, 4, 20, sp[17]);
-        SETF(r3, 4, 0, sp[18]); SETF(r3, 4, 4, sp[19]); SETF(r3, 4, 8, sp[20]); SETF(r3, 4, 12, sp[21]); SETF(r3, 4, 16, sp[22]); SETF(r3, 4, 20, sp[23]);
+        r0 = sp[0] & 0xF; PK(r0, 4, sp[1]); PK(r0, 8, sp[2]); PK(r0, 12, sp[3]); PK(r0, 16, sp[4]); PK(r0, 20, sp[5]);
+        r0 = (r0 & 0xFFFFFF) | 0x01000000;
+        r1 = sp[6] & 0xF; PK(r1, 4, sp[7]); PK(r1, 8, sp[8]); PK(r1, 12, sp[9]); PK(r1, 16, sp[10]); PK(r1, 20, sp[11]);
+        r1 = (r1 & 0xFFFFFF) | 0x02000000;
+        r2 = sp[12] & 0xF; PK(r2, 4, sp[13]); PK(r2, 8, sp[14]); PK(r2, 12, sp[15]); PK(r2, 16, sp[16]); PK(r2, 20, sp[17]);
+        r2 = (r2 & 0xFFFFFF) | 0x03000000;
+        r3 = sp[18] & 0xF; PK(r3, 4, sp[19]); PK(r3, 8, sp[20]); PK(r3, 12, sp[21]); PK(r3, 16, sp[22]); PK(r3, 20, sp[23]);
+        r3 = (r3 & 0xFFFFFF) | 0x04000000;
     } else {
         r0 = 0x01666666; r1 = 0x02666666; r2 = 0x03666666; r3 = 0x04666666;
     }
