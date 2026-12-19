@@ -8832,16 +8832,18 @@ u32 arg2;
                 EXIUnlock(arg0);
                 r = -3;
             } else {
+                long long t;
                 fn_800F7034(p + 0xE0);
                 switch (*(u8 *)(p + 0x94)) {
                 case 0xF3:
                     break;
                 case 0xF2:
-                    fn_800F6FCC(p + 0xE0, 0, (*(u32 *)0x800000F8 / 4000) * 100, (int)fn_8010C774);
+                    fn_800F6FCC(p + 0xE0, 0x10624DD3, (long long)((*(u32 *)0x800000F8 / 4) / 1000 * 100), (int)fn_8010C774);
                     break;
                 case 0xF1:
                 case 0xF4:
-                    fn_800F6FCC(p + 0xE0, 0, (long long)(*(s32 *)(p + 0xC) / 0x2000) * ((long long)(*(u32 *)0x800000F8 / 4) * 2), (int)fn_8010C774);
+                    t = (long long)(*(s32 *)(p + 0xC) / 0x2000) * ((long long)(*(u32 *)0x800000F8 / 4) * 2);
+                    fn_800F6FCC(p + 0xE0, 0, t, (int)fn_8010C774);
                     break;
                 }
                 r = 0;
@@ -12839,6 +12841,7 @@ extern u8 lbl_801FEFE8[8];
 extern u8 lbl_801FEFF0[8];
 extern u8 lbl_801FEFF8[8];
 extern u8 lbl_801FF000[8];
+typedef struct GXOff8011B { u8 pad[0x45C]; u32 a; u8 pad2[0x1C]; u32 b; } GXOff8011B;
 typedef struct GXTail8011B { u8 pad[0x45C]; u32 a[8]; u32 b[8]; } GXTail8011B;
 
 void fn_8011B3AC(u32 *arg0, u32 *arg1, s32 arg2) {
@@ -12866,8 +12869,8 @@ void fn_8011B3AC(u32 *arg0, u32 *arg1, s32 arg2) {
         *(u8 *)0xCC008000 = 0x61;
         *(u32 *)0xCC008000 = r[1];
     }
-    ((u32 *)((u8 *)gx + arg2 * 4))[0x45C / 4] = arg0[2];
-    ((u32 *)((u8 *)gx + arg2 * 4))[0x47C / 4] = arg0[0];
+    ((GXTail8011B *)gx)->a[arg2] = arg0[2];
+    ((GXTail8011B *)gx)->b[arg2] = arg0[0];
     *(u32 *)((u8 *)gx + 0x4F4) |= 1;
     *(u16 *)((u8 *)gx + 2) = 0;
 }
