@@ -16284,3 +16284,20 @@ typedef struct ThreadQ2 {
     s32 c;
     s32 d;
 } ThreadQ2;
+static void fn_8010F4B8_sum(u16 *p, s32 len, u16 *s1, u16 *s2) {
+    u16 a = 0;
+    u16 b = 0;
+    for (len /= 2; len > 0; len--) {
+        a += *p;
+        b += ~*p;
+        p++;
+    }
+    if (a == 0xFFFF) {
+        a = 0;
+    }
+    if (b == 0xFFFF) {
+        b = 0;
+    }
+    *s1 = a;
+    *s2 = b;
+}
