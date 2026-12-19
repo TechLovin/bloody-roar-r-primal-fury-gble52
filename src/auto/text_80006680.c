@@ -1,5 +1,6 @@
 /* Functions from 0x80006680 to 0x800EBFE8, found by decomp-toolkit. */
 #include "common.h"
+typedef struct { s32 a; s32 b; } fn_800A561C_S;
 typedef struct PoolNode {
     struct PoolNode *next;
     struct PoolNode *prev;
@@ -32728,10 +32729,15 @@ void fn_800B89FC(u8 *arg0, u8 *arg1, f32 *arg2) {
         fn_80102F84(m);
         fn_800B0AD8(m, lbl_8020124C, lbl_802011F8, lbl_802011F8);
         fn_80102FE4(p, m, m);
-        thr = (*(u32 *)(arg0 + 4) & 0x40) ? lbl_80201290 + lbl_801FF77C : lbl_801FF77C;
+        if (*(u32 *)(arg0 + 4) & 0x40) {
+            thr = lbl_80201290 + lbl_801FF77C;
+        } else {
+            thr = lbl_801FF77C;
+        }
         if (m[7] < thr || p[7] < thr) {
+            f32 d = thr - m[7];
             v[0] = m[3] - p[3];
-            v[1] = thr - m[7];
+            v[1] = d;
             v[2] = m[11] - p[11];
             w[0] = m[3] - p[3];
             w[1] = m[7] - p[7];
@@ -32743,7 +32749,7 @@ void fn_800B89FC(u8 *arg0, u8 *arg1, f32 *arg2) {
                 v[1] = lbl_802011F8;
             }
             if (fabs_bits(v[0]) + fabs_bits(v[2]) < lbl_802012B8) {
-                t = lbl_802012C0 * fabs_bits((thr - m[7]) / lbl_8020124C) + lbl_802012BC;
+                t = lbl_802012C0 * fabs_bits(d / lbl_8020124C) + lbl_802012BC;
                 if (t > lbl_80201254) {
                     t = lbl_80201254;
                 }
@@ -38964,16 +38970,18 @@ void *fn_800E2AB0(int arg0, int arg1, int arg2) {
     h->a1C = n;
     h->a18 = id;
     h->a20 = arg2;
-    i = arg2;
-    while (i-- > 0) {
-        h->a10->prev = n;
-        n->next = n;
-        n->prev = e;
-        n->link = h->a10;
-        h->a10 = n;
-        n->owner = h;
-        n->tag = -1;
-        n++;
+    if (arg2 > 0) {
+        i = arg2;
+        while (i-- > 0) {
+            h->a10->prev = n;
+            n->next = n;
+            n->prev = e;
+            n->link = h->a10;
+            h->a10 = n;
+            n->owner = h;
+            n->tag = -1;
+            n++;
+        }
     }
     return h;
 }
@@ -39232,7 +39240,6 @@ s32 fn_800E44B4(u8 *p, u32 flags) {
     extern f32 lbl_80201508;
     u8 *q;
     s32 i;
-    PNode *n;
     f32 a;
     s16 v;
     s32 w;
@@ -39300,11 +39307,11 @@ s32 fn_800E44B4(u8 *p, u32 flags) {
             }
         }
     }
-    n = *(PNode **)(p + 0xC);
+    q = *(u8 **)(p + 0xC);
     i = 0;
-    while ((u32)n->item != 1) {
+    while ((u32)((PNode *)q)->item != 1) {
         fn_800E4C50();
-        n = n->next;
+        q = (u8 *)((PNode *)q)->next;
         i++;
     }
     if (*(s16 *)(p + 0x84) == 0 && i == 0) {
