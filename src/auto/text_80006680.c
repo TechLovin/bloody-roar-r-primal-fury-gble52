@@ -1,6 +1,9 @@
 /* Functions from 0x80006680 to 0x800EBFE8, found by decomp-toolkit. */
 #include "common.h"
 #define FLD(p, o, t) (*(t *)((u8 *)(p) + (o)))
+#define P_W(o) (((s32 *)p)[(o) / 4])
+#define P_U(o) (((u32 *)p)[(o) / 4])
+#define P_PT(o) (((void **)p)[(o) / 4])
 typedef struct { f32 x, y, z; } V3F;
 #define BE_SC(n, d) ((f32)(n) * (100.0f / (f32)(d) / 100.0f))
 #define BE_P(o, t, e, k) do { \
@@ -31119,6 +31122,166 @@ s32 fn_80061C10(u8 *arg0, s32 arg1) {
     *(s32 *)((u8 *)m + 0x140) = 0x14;
     return 0;
 }
+
+s32 fn_80062E38(void *arg0, s32 arg1) {
+    u8 *p = (u8 *)arg0 + 0xAC;
+    u8 *tbl = (u8 *)&lbl_80178CE8;
+    u8 *rt = (u8 *)&lbl_801AC6B0;
+    extern s32 fn_800621B4(void *, s32);
+    extern s32 fn_80068AD4(void *, s32);
+    extern s32 fn_80060B00(void *, s32, s32);
+    extern s32 fn_8005DF9C(s32, s32);
+    extern s32 fn_8008F00C(void);
+    if (FLD(arg0, 0x1DC, u32) & 1) {
+        fn_800621B4(arg0, arg1);
+        return 1;
+    }
+    if (FLD(p, 0x130, u32) & 2) {
+        FLD(p, 0x13C, s32) = 0;
+        FLD(p, 0x134, s32) = 3;
+        fn_80068AD4(arg0, 0);
+        FLD(p, 0x130, u32) &= ~2;
+        return 1;
+    }
+    if (FLD(p, 0x144, s32) == 0) {
+        if (lbl_801A8C34[8] & 0x10008) {
+            do {
+                FLD(p, 0x134, s32) = FLD(p, 0x134, s32) - 1;
+                if (FLD(p, 0x134, s32) < 1) FLD(p, 0x134, s32) = 9;
+            } while (FLD(p, 0x134, s32) == 5);
+            fn_80060B00(arg0, 0, arg1);
+            fn_8005EF58(arg0, 0, 2, 0);
+            fn_8005E2F4(arg0, 0, 1, 0);
+            if (FLD(p, 0x134, s32) == 7) {
+                if (FLD(rt, 0x18, s16) != FLD(rt, 0x1C, s16)) {
+                    FLD(p, 0x138, s32) = 0;
+                    FLD(p, 0x130, u32) |= 1;
+                }
+                return 1;
+            }
+            if (FLD(p, 0x134, s32) == 4) {
+                FLD(FLD(p, 0x3C, void *), 0x5C, u32) = 0xFF8020FF;
+            }
+        } else if (lbl_801A8C34[8] & 0x20004) {
+            do {
+                FLD(p, 0x134, s32) = FLD(p, 0x134, s32) + 1;
+                if (FLD(p, 0x134, s32) > 9) FLD(p, 0x134, s32) = 1;
+            } while (FLD(p, 0x134, s32) == 5);
+            fn_80060B00(arg0, 0, arg1);
+            fn_8005EF58(arg0, 0, 2, 0);
+            fn_8005E2F4(arg0, 0, 1, 0);
+            if (FLD(p, 0x134, s32) == 7) {
+                if (FLD(rt, 0x18, s16) != FLD(rt, 0x1C, s16)) {
+                    FLD(p, 0x138, s32) = 0;
+                    FLD(p, 0x130, u32) |= 1;
+                }
+                return 1;
+            }
+            if (FLD(p, 0x134, s32) == 4) {
+                FLD(FLD(p, 0x3C, void *), 0x5C, u32) = 0xFF8020FF;
+            }
+        } else if (lbl_801A8C34[8] & 0x40001) {
+            if (fn_8005FA34(arg0, 0, (void *)arg1, -1, 0) != 0) {
+                fn_8005EF58(arg0, 0, 3, 0);
+            }
+        } else if (lbl_801A8C34[8] & 0x80002) {
+            if (fn_8005FA34(arg0, 0, (void *)arg1, 1, 0) != 0) {
+                fn_8005EF58(arg0, 0, 4, 0);
+            }
+        }
+    } else {
+        FLD(p, 0x144, s32) = FLD(p, 0x144, s32) - 1;
+    }
+    if (lbl_801A8C34[10] & 0x200) {
+        void *q;
+        fn_8008F5E8(0x303, -1, 0x7F00, 0);
+        fn_8008F5E8(0x300, 5, 0x7F00, 0);
+        FLD(p, 0x134, s32) = 9;
+        fn_80060B00(arg0, 0, arg1);
+        fn_8005EF58(arg0, 0, 2, 0);
+        fn_8005E2F4(arg0, 0, 1, 0);
+        q = FLD(p, 0x4C, void *);
+        FLD(q, 4, u32) &= 0xFFFF7FFF;
+        FLD(q, 0x14, s32) = FLD(p, 0x12C, s32);
+        FLD(q, 0x10, s32) = FLD(p, 0x12C, s32);
+        FLD(q, 0x18, s32) = 0;
+        FLD(p, 0x130, u32) |= 2;
+        FLD(p, 0x140, s32) = 0x18;
+    } else if (lbl_801A8C34[10] & 0x100) {
+        switch (FLD(p, 0x134, s32)) {
+        case 8: {
+            void *q;
+            fn_8008F00C();
+            fn_8008F5E8(0x303, -1, 0x7F00, 0);
+            fn_8008F5E8(0x300, 6, 0x7F00, 0);
+            fn_8005DF9C(3, 0);
+            fn_8005D61C(arg0, 0, 3, 0);
+            q = FLD(p, 0x48, void *);
+            FLD(q, 4, u32) &= 0xFFFF7FFF;
+            FLD(q, 0x14, s32) = FLD(p, 0x128, s32);
+            FLD(q, 0x10, s32) = FLD(p, 0x128, s32);
+            FLD(q, 0x18, s32) = 0;
+            FLD(p, 0x140, s32) = 6;
+            break;
+        }
+        case 9: {
+            void *q;
+            fn_8008F5E8(0x300, 6, 0x7F00, 0);
+            while (FLD(rt, 0x22, s16) != 0) {
+                fn_8008ED30();
+                FLD(rt, 0x22, s16) = FLD(rt, 0x22, s16) - 1;
+            }
+            q = FLD(p, 0x4C, void *);
+            FLD(q, 4, u32) &= 0xFFFF7FFF;
+            FLD(q, 0x14, s32) = FLD(p, 0x12C, s32);
+            FLD(q, 0x10, s32) = FLD(p, 0x12C, s32);
+            FLD(q, 0x18, s32) = 0;
+            FLD(p, 0x130, u32) |= 2;
+            FLD(p, 0x140, s32) = 0x18;
+            break;
+        }
+        }
+    } else if (lbl_801A8C34[10] & 0x400) {
+        switch (FLD(p, 0x134, s32)) {
+        case 4: {
+            void *q;
+            fn_8008F00C();
+            fn_8008F5E8(0x203, FLD(tbl, FLD(rt, 0x16, s16) * 2, s16), 0, 0);
+            fn_8008F5E8(0x200, FLD(tbl, FLD(rt, 0x16, s16) * 2, s16), 0, 0);
+            q = FLD(p, 0x38, void *);
+            FLD(q, 4, u32) &= 0xFFFF7FFF;
+            FLD(q, 0x14, s32) = FLD(p, 0x128, s32);
+            FLD(q, 0x10, s32) = FLD(p, 0x128, s32);
+            FLD(q, 0x18, s32) = 0;
+            FLD(p, 0x140, s32) = 6;
+            break;
+        }
+        case 7: {
+            void *q;
+            fn_8008F5E8(0x303, -1, 0x7F00, 0);
+            fn_8008F5E8(0x300, FLD(tbl, FLD(rt, 0x18, s16) * 0x64 + FLD(rt, 0x1A, s16) * 2 + 0x30, s16), 0x7F00, 0);
+            q = FLD(p, 0x44, void *);
+            FLD(q, 4, u32) &= 0xFFFF7FFF;
+            FLD(q, 0x14, s32) = FLD(p, 0x128, s32);
+            FLD(q, 0x10, s32) = FLD(p, 0x128, s32);
+            FLD(q, 0x18, s32) = 0;
+            FLD(p, 0x140, s32) = 6;
+            break;
+        }
+        }
+    } else if (lbl_801A8C34[10] & 0x800) {
+        switch (FLD(p, 0x134, s32)) {
+        case 4:
+            fn_8008F00C();
+            break;
+        case 7:
+            fn_8008F5E8(0x303, -1, 0x7F00, 0);
+            break;
+        }
+    }
+    return 1;
+}
+
 #pragma opt_strength_reduction on
 s32 fn_80063D64(u8 *arg0, s32 arg1) {
     u8 *tbl = (u8 *)&lbl_80178CE8;
