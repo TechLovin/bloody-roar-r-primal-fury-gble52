@@ -20,7 +20,7 @@ typedef struct AnimCtl {
     f32 start;
     f32 end;
     f32 speed;
-    s32 handle;
+    void *handle;
 } AnimCtl;
 
 extern f32 fn_8013F760(f32, f32);
@@ -10180,7 +10180,7 @@ extern s32 lbl_80201E34;
 s32 fn_8015E0D0(s32 n, Grp8015E0D0 *grps, s32 *idx) {
     u8 a[4];
     u8 b[4];
-    s32 i, j, k, t;
+    s32 i, j, k, m, t;
     s32 minA = 4;
     s32 minB = 4;
     *(s32 *)a = lbl_80201E30;
@@ -10215,11 +10215,11 @@ s32 fn_8015E0D0(s32 n, Grp8015E0D0 *grps, s32 *idx) {
         }
         t = nd->unk14;
         if (t > 0) {
-            for (k = 3; k >= 0; k--) {
-                if (b[k] == 0) {
-                    b[k] = t;
-                    nd->unk18 = k;
-                    if (minB > k) minB = k;
+            for (m = 3; m >= 0; m--) {
+                if (b[m] == 0) {
+                    b[m] = t;
+                    nd->unk18 = m;
+                    if (minB > m) minB = m;
                     break;
                 }
             }
