@@ -11857,7 +11857,7 @@ void fn_8014F708(void) {
     E14 tbl = lbl_8017B310;
     int pad[3];
     char *o;
-    int a, b;
+    int a, b, c;
     Ent *p = &tbl.e[0];
     while (p->id != 0) {
         o = (char *)p->fn();
@@ -11868,7 +11868,8 @@ void fn_8014F708(void) {
         b = *(int *)(o + 0xC);
         o = (char *)p->fn();
         if (o == NULL) fn_801615F4(g + 0xB0, 0xCD, &lbl_801FF21C);
-        OSReport(g + 0xBC, p->id, *(int *)(o + 8), b, a);
+        c = *(int *)(o + 8);
+        OSReport(g + 0xBC, p->id, c, b, a);
         p++;
     }
 }
@@ -21232,11 +21233,10 @@ void fn_8016C370(int argi) {
     extern char lbl_801A83FC[];
     extern char lbl_801A8408[];
     RefObj *arg = (RefObj *)argi;
-    RefObj *old;
+    RefObj *old = lbl_80200070;
     u16 *c;
     u16 cur;
     s32 z;
-    old = (RefObj *)lbl_80200070;
     if (old != NULL) {
         c = &old->refs;
         cur = *c;
@@ -21246,22 +21246,20 @@ void fn_8016C370(int argi) {
             *c = cur - 1;
             z = (cur == 0);
         }
-        if (z != 0) {
-            if (old != NULL) {
-                void **o = (void **)old;
-                ((void (*)(void *))(*(void ***)((u8 *)o + 0))[0x30 / 4])(o);
-                ((void (*)(void *))(*(void ***)((u8 *)o + 0))[0x34 / 4])(o);
-            }
+        if (z != 0 && old != NULL) {
+            void **o = (void **)old;
+            ((void (*)(void *))(*(void ***)((u8 *)o + 0))[0x30 / 4])(o);
+            ((void (*)(void *))(*(void ***)((u8 *)o + 0))[0x34 / 4])(o);
         }
     }
-    if (arg != NULL && (u32)lbl_80200070 != 0) {
-        u16 *r = &((RefObj *)lbl_80200070)->refs;
+    if (arg != NULL && lbl_80200070 != NULL) {
+        u16 *r = &lbl_80200070->refs;
         (*r)++;
         if (*r == 0xFFFF) {
             fn_801615F4(lbl_801A83FC, 0x5D, lbl_801A8408);
         }
     }
-    *(s32 *)&lbl_80200070 = (s32)arg;
+    lbl_80200070 = arg;
 }
 
 void fn_8016C470(s32 arg0) {
