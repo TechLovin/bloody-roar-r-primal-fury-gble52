@@ -69,21 +69,21 @@ static inline void swb8013452C(u8 *B, u8 a0, u8 a1, u8 a2, u8 a3) {
         if (CHKB != 0) return;
         if (a3 > 0x18) a3 = 0x18;
         B[a2 * 0x10 + a1 + 0x6800] = a3;
-        upd8013452C(a1, a2, a3);
+        SETVAL(a3);
         break;
     case 0x60:
         if (CHKB != 0) return;
         a3 = B[a2 * 0x10 + a1 + 0x6800];
         if (a3 != 0) a3--;
         B[a2 * 0x10 + a1 + 0x6800] = a3;
-        upd8013452C(a1, a2, a3);
+        SETVAL(a3);
         break;
     case 0x61:
         if (CHKB != 0) return;
         a3 = B[a2 * 0x10 + a1 + 0x6800];
         if (a3 < 0x18) a3++;
         B[a2 * 0x10 + a1 + 0x6800] = a3;
-        upd8013452C(a1, a2, a3);
+        SETVAL(a3);
         break;
     }
 }
