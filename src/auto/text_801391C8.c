@@ -886,14 +886,15 @@ static inline s32 BitReader_getbit(BitReader *r) {
     return bit;
 }
 
-static inline s32 BitReader_decode(BitReader *r) {
-    char *tree = (char *)r->tree;
-    s32 idx = *(s32 *)(tree + 4);
-    while (idx >= 0x100) {
-        idx = *(s32 *)(tree + (BitReader_getbit(r) << 11) + idx * 4 + 8);
-    }
-    return *(s32 *)(tree + idx * 4 + 8);
-}
+#define BITREADER_DECODE(out, r) \
+    do { \
+        char *tree_ = (char *)(r)->tree; \
+        s32 idx_ = *(s32 *)(tree_ + 4); \
+        while (idx_ >= 0x100) { \
+            idx_ = *(s32 *)(tree_ + (BitReader_getbit(r) << 11) + idx_ * 4 + 8); \
+        } \
+        (out) = *(s32 *)(tree_ + idx_ * 4 + 8); \
+    } while (0)
 
 extern char lbl_801A84F0[];
 extern char lbl_801A8534[];
@@ -8250,7 +8251,7 @@ void fn_8014E0CC(void *arg0, f32 *arg1, f32 *arg2) {
     f32 sp40[3];
     f32 sp34[3];
     f32 sp28[3];
-    f32 x, y, z, a, b;
+    f32 b, a, z, y, x;
     x = arg1[3];
     y = arg1[7];
     z = arg1[11];
@@ -8260,7 +8261,8 @@ void fn_8014E0CC(void *arg0, f32 *arg1, f32 *arg2) {
     a = sqrt_inl(arg1[9] * arg1[9] + (arg1[5] * arg1[5] + arg1[1] * arg1[1]));
     b = sqrt_inl(arg1[10] * arg1[10] + (arg1[6] * arg1[6] + arg1[2] * arg1[2]));
     if (*(u32 *)((u8 *)arg0 + 0x14) & 0x2000) {
-        sp28[1] = sqrt_inl(x * x + z * z);
+        f32 n = sqrt_inl(x * x + z * z);
+        sp28[1] = n;
         sp28[0] = x * (-y / sp28[1]);
         sp28[2] = z * (-y / sp28[1]);
         fn_80103C50(sp4C, sp28, sp34);
@@ -9419,6 +9421,7 @@ extern void fn_80108DA4(u32);
 extern s32 fn_800FB98C(void);
 extern u32 lbl_8017B380[4];
 void fn_80150834(void) {
+    u8 spare[0x20];
     PadSet150 cur;
     PadHist150 *h = (PadHist150 *)lbl_801FB098;
     PadSet150 *prev;
@@ -9426,13 +9429,13 @@ void fn_80150834(void) {
     int i;
     fn_80151FD4();
     cur.extra = fn_801090B4(&cur);
-    prev = (PadSet150 *)((u8 *)*(PadSet150 **)(lbl_801FB098 + 8) + h->tail * 0x34);
+    prev = (PadSet150 *)((u8 *)h->buf + h->tail * 0x34);
     if (h->filled == h->count) {
         switch (h->mode) {
         case 0: {
             PadSet150 *n;
             h->head = (h->head + 1) % h->count;
-            n = (PadSet150 *)((u8 *)*(PadSet150 **)(lbl_801FB098 + 8) + h->head * 0x34);
+            n = (PadSet150 *)((u8 *)h->buf + h->head * 0x34);
             if (h->count != 1) {
                 n->e[0].bits |= prev->e[0].bits;
                 n->e[1].bits |= prev->e[1].bits;
@@ -13434,7 +13437,7 @@ s32 fn_8015DDEC(void *arg0, void *arg1, void *arg2) {
     u8 sp59C[0x2C];
     void *sp51C[32];
     F15DDEC_A sp1C;
-    s32 n, i, k;
+    s32 n, i, k, j;
     void *node;
     u8 *p = arg0;
     void **list = arg1;
@@ -13452,11 +13455,11 @@ s32 fn_8015DDEC(void *arg0, void *arg1, void *arg2) {
     case 1: *(s32 *)(p + 8) += 1; break;
     case 4: p[0x10] += 1; break;
     }
-    if (p == NULL) k = 0;
-    else if ((u32)p == -1) k = 2;
-    else if ((u32)p == -2) k = 3;
-    else k = *(s32 *)p;
-    switch (k) {
+    if (p == NULL) j = 0;
+    else if ((u32)p == -1) j = 2;
+    else if ((u32)p == -2) j = 3;
+    else j = *(s32 *)p;
+    switch (j) {
     case 1: *(s32 *)(p + 0x14) += 1; break;
     case 4: p[0x10] += 1; break;
     }
@@ -17353,29 +17356,29 @@ void fn_80173D5C(u8 *dst, s32 dstStride, u8 *src, s32 srcStride) {
     u8 *next = src + srcStride;
     u8 *dst1 = dst + dstStride;
     u8 *s1 = next;
-    dst[0] = (src[1] + next[0] + next[1] + 2 + src[0]) >> 2;
-    dst[1] = (src[2] + next[1] + next[2] + 2 + src[1]) >> 2;
-    dst[2] = (src[3] + next[2] + next[3] + 2 + src[2]) >> 2;
-    dst[3] = (src[4] + next[3] + next[4] + 2 + src[3]) >> 2;
+    dst[0] = (src[0] + (src[1] + next[0] + next[1] + 2)) >> 2;
+    dst[1] = (src[1] + (src[2] + next[1] + next[2] + 2)) >> 2;
+    dst[2] = (src[2] + (src[3] + next[2] + next[3] + 2)) >> 2;
+    dst[3] = (src[3] + (src[4] + next[3] + next[4] + 2)) >> 2;
     next += srcStride;
-    dst1[0] = (s1[1] + next[0] + next[1] + 2 + s1[0]) >> 2;
-    dst1[1] = (s1[2] + next[1] + next[2] + 2 + s1[1]) >> 2;
-    dst1[2] = (s1[3] + next[2] + next[3] + 2 + s1[2]) >> 2;
-    dst1[3] = (s1[4] + next[3] + next[4] + 2 + s1[3]) >> 2;
+    dst1[0] = (s1[0] + (s1[1] + next[0] + next[1] + 2)) >> 2;
+    dst1[1] = (s1[1] + (s1[2] + next[1] + next[2] + 2)) >> 2;
+    dst1[2] = (s1[2] + (s1[3] + next[2] + next[3] + 2)) >> 2;
+    dst1[3] = (s1[3] + (s1[4] + next[3] + next[4] + 2)) >> 2;
     s1 += srcStride;
     dst1 += dstStride;
     next += srcStride;
-    dst1[0] = (s1[1] + next[0] + next[1] + 2 + s1[0]) >> 2;
-    dst1[1] = (s1[2] + next[1] + next[2] + 2 + s1[1]) >> 2;
-    dst1[2] = (s1[3] + next[2] + next[3] + 2 + s1[2]) >> 2;
-    dst1[3] = (s1[4] + next[3] + next[4] + 2 + s1[3]) >> 2;
+    dst1[0] = (s1[0] + (s1[1] + next[0] + next[1] + 2)) >> 2;
+    dst1[1] = (s1[1] + (s1[2] + next[1] + next[2] + 2)) >> 2;
+    dst1[2] = (s1[2] + (s1[3] + next[2] + next[3] + 2)) >> 2;
+    dst1[3] = (s1[3] + (s1[4] + next[3] + next[4] + 2)) >> 2;
     s1 += srcStride;
     dst1 += dstStride;
     next += srcStride;
-    dst1[0] = (s1[1] + next[0] + next[1] + 2 + s1[0]) >> 2;
-    dst1[1] = (s1[2] + next[1] + next[2] + 2 + s1[1]) >> 2;
-    dst1[2] = (s1[3] + next[2] + next[3] + 2 + s1[2]) >> 2;
-    dst1[3] = (s1[4] + next[3] + next[4] + 2 + s1[3]) >> 2;
+    dst1[0] = (s1[0] + (s1[1] + next[0] + next[1] + 2)) >> 2;
+    dst1[1] = (s1[1] + (s1[2] + next[1] + next[2] + 2)) >> 2;
+    dst1[2] = (s1[2] + (s1[3] + next[2] + next[3] + 2)) >> 2;
+    dst1[3] = (s1[3] + (s1[4] + next[3] + next[4] + 2)) >> 2;
 }
 
 void fn_80174008(s32* out, s32* avg, s32* range, u8* src, s32 stride) {
