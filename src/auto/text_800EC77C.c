@@ -87,6 +87,28 @@ f32 fabsf(f32);
 f32 fn_800F0134(f32);
 f32 fn_800F0114(f32);
 
+extern f64 lbl_8017A320[];
+extern f64 lbl_8017A368[];
+f64 fn_800EFCA8(f64 x, s32 *eptr);
+
+static inline s32 __fpclass_inl(f64 x) {
+    s32 hx = __HI(x);
+    switch (hx & 0x7FF00000) {
+    case 0x7FF00000:
+        if ((hx & 0xFFFFF) || __LO(x) != 0) {
+            return 1;
+        }
+        return 2;
+    case 0:
+        if ((hx & 0xFFFFF) || __LO(x) != 0) {
+            return 5;
+        }
+        return 3;
+    default:
+        return 4;
+    }
+}
+
 static inline s32 __init_check(void) {
     s32 r = 0;
     if (lbl_801FF910 == 0) {
