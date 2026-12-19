@@ -4,6 +4,7 @@
 typedef struct CpySrc { struct CpySrc *child; s32 f4; f32 f8; u8 c, d, e, padF; s32 f10; } CpySrc;
 typedef struct CpyDst { struct CpyDst *child; s32 pad4; s32 f8; s32 fC; u8 f10; u8 pad11[2]; u8 f13, f14, f15; u8 pad16[2]; s16 f18; } CpyDst;
 extern void *fn_801467B4(void);
+typedef struct { f32 t; u8 c[4]; } Key801643D8;
 
 static inline void fn_801466A8_copy(CpyDst *d, CpySrc *s) {
     d->f18 = (s16)s->f8;
