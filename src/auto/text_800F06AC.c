@@ -3152,7 +3152,6 @@ s32 __OSSyncSram(void) {
     return *(s32 *)(Scb_801CFE00 + 0x4C);
 }
 
-#pragma scheduling off
 s32 fn_800FC070(s32 arg0, s32 arg1, s32 arg2) {
     extern void DCInvalidateRange(void *, u32);
     extern s32 EXIDma(s32, u32, s32, s32, u32);
@@ -3301,8 +3300,8 @@ void __OSThreadInit(void) {
     OSTInit *prev;
     t->state = 2;
     t->attr = 1;
-    t->priority = 16;
     t->base = 16;
+    t->priority = 16;
     t->suspend = 0;
     t->val = -1;
     t->mutex = 0;
@@ -8130,7 +8129,8 @@ s32 fn_80112F24(u32 arg0, s32 arg1, s32 arg2, s32 arg3) {
     cmd = ((arg0 << 8) & 0x01FFFC00) | 0x20000000;
     err = !EXIImm(lbl_801FEFA0, &cmd, 4, 1, 0);
     err |= !EXISync(lbl_801FEFA0);
-    return !(err | !EXIDma(lbl_801FEFA0, arg1, arg2, 0, fn_801126DC));
+    err |= !EXIDma(lbl_801FEFA0, arg1, arg2, 0, fn_801126DC);
+    return !err;
 }
 
 s32 fn_8011304C(u32 arg0, s32 arg1, s32 arg2, s32 arg3) {
@@ -8138,8 +8138,8 @@ s32 fn_8011304C(u32 arg0, s32 arg1, s32 arg2, s32 arg3) {
     extern s32 lbl_801FFBF0;
     extern s32 lbl_801FFBF8;
     extern void fn_8011269C();
-    s32 err;
     s32 cmd;
+    s32 err;
     s32 EXIDma(s32, s32, s32, s32, void *);
     s32 EXIImm(s32, s32 *, s32, s32, s32);
     s32 EXISelect(s32, s32, s32);
