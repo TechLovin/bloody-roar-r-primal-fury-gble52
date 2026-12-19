@@ -90,8 +90,10 @@ static inline s32 fn_800BBC24_a(void) {
 }
 static inline s32 fn_800BBC24_b(s32 v) {
     extern void fn_800BBB58(s32);
-    if (v != 0 && v != 1) {
-        fn_800BBB58(1);
+    if (v != 0) {
+        if (v != 1) {
+            fn_800BBB58(1);
+        }
         return 1;
     }
     return 0;
