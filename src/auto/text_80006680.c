@@ -7654,8 +7654,8 @@ void fn_80011F5C(s32 arg0, s32 arg1) {
     f32 f60, f70, f50;
     f32 sn, cs;
     s32 idx;
-    char *o = (char *)arg0;
     s32 a = arg1;
+    char *o = (char *)arg0;
     char *m;
     char *s;
     char *m2;
@@ -8835,23 +8835,13 @@ s32 fn_800145E8(Obj14 *arg0, Obj14 *arg1, s32 arg2, f32 farg0) {
     return -1;
 }
 
-typedef struct AnSub { s32 w0; s32 w4; f32 f8; void *pC; f32 f10[4]; void *fn20; s32 n24; void *p28; s32 pad2C; } AnSub;
-typedef struct AnEnt { u32 flags; u8 pad4[8]; void *pC; AnSub s[3]; } AnEnt;
-typedef struct AnNode { u32 flags; s16 idx; u8 pad6[0x1A]; } AnNode;
-typedef struct AnHdr { s16 pad0; s16 count; AnNode *nodes; } AnHdr;
-typedef struct AnObj {
-    u32 flags; AnEnt *ents; u8 *tbl; f32 f0C, f10, f14, f18; AnHdr *hdr; s32 f20;
-    s16 *map24; s16 *map28; s32 count;
-} AnObj;
 extern void fn_80015F44(f32 *, void *, s32, f32);
 extern void fn_800160D0(void);
-#define AN_ZERO(p) do { (p)->w0 = 0; (p)->w4 = 0; (p)->f8 = z; (p)->pC = 0; (p)->fn20 = 0; (p)->n24 = 0; } while (0)
-#define AN_COPY(d, s) do { (d)->w0 = (s)->w0; (d)->f10[0] = (s)->f10[0]; (d)->f10[1] = (s)->f10[1]; (d)->f10[2] = (s)->f10[2]; (d)->f10[3] = (s)->f10[3]; } while (0)
-extern s32 fn_8001469C(AnObj *, AnObj *, s32);
+extern s32 fn_8001469C(ArObj *, ArObj *, s32);
 void fn_80014B04(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4) {
     s32 i;
     for (i = 0; i < arg2; i++) {
-        fn_8001469C((AnObj *)(arg0 + i * 0x40), (AnObj *)(arg1 + i * 0x40), arg4);
+        fn_8001469C((ArObj *)(arg0 + i * 0x40), (ArObj *)(arg1 + i * 0x40), arg4);
     }
 }
 
@@ -36987,8 +36977,8 @@ void fn_800A3FF8(void) {
     void fn_8011C5E0(int, int, int, int, int);
     void fn_8011C664(int, int, int, int, int, int);
     void fn_8011C724(int, int, int, int, int, int);
-    void fn_8011C858(int, s32 *, s32);
-    void fn_8011C8CC(int, s32 *);
+    void fn_8011C858(int, T8_800A *);
+    void fn_8011C8CC(int, T4_800A *);
     void fn_8011C940(int, int);
     void fn_8011C9AC(int, int);
     void fn_8011CA18(int, int, int);
@@ -36996,13 +36986,21 @@ void fn_800A3FF8(void) {
     void fn_8011CBE4(int, int, int, int);
     void fn_8011CDC0(int);
     extern s32 lbl_801FF700;
-    extern s32 lbl_80201128;
-    extern s32 lbl_8020112C;
-    extern s32 lbl_80201130;
-    extern s32 lbl_80201134;
-    extern s32 lbl_80201138;
-    extern s32 lbl_8020113C;
-    s32 sp48, sp44, sp40, sp3C, sp38, sp34, sp30, sp2C, sp28, sp24, sp20, sp1C;
+    extern T8_800A lbl_80201128;
+    extern T4_800A lbl_80201130;
+    extern T4_800A lbl_80201134;
+    extern T4_800A lbl_80201138;
+    extern T4_800A lbl_8020113C;
+    T8_800A a0 = lbl_80201128;
+    T8_800A a1 = a0;
+    T4_800A b0 = lbl_80201130;
+    T4_800A b1 = b0;
+    T4_800A c0 = lbl_80201134;
+    T4_800A c1 = c0;
+    T4_800A d0 = lbl_80201138;
+    T4_800A d1 = d0;
+    T4_800A e0 = lbl_8020113C;
+    T4_800A e1 = e0;
 
     fn_80118E40(0, 1, 4, 0x3C, 0, 0x7D);
     fn_80118E40(1, 1, 4, 0x3C, 0, 0x7D);
@@ -37046,23 +37044,11 @@ void fn_800A3FF8(void) {
     fn_8011C5E0(4, 7, 5, 6, 7);
     fn_8011C724(4, 0, 0, 0, 1, 0);
     fn_8011CA18(4, 0, 0);
-    sp3C = lbl_80201128;
-    sp40 = lbl_8020112C;
-    sp44 = sp3C;
-    sp48 = sp40;
-    fn_8011C858(1, &sp44, sp3C);
-    sp34 = lbl_80201130;
-    sp38 = sp34;
-    fn_8011C8CC(0, &sp38);
-    sp2C = lbl_80201134;
-    sp30 = sp2C;
-    fn_8011C8CC(1, &sp30);
-    sp24 = lbl_80201138;
-    sp28 = sp24;
-    fn_8011C8CC(2, &sp28);
-    sp1C = lbl_8020113C;
-    sp20 = sp1C;
-    fn_8011C8CC(3, &sp20);
+    fn_8011C858(1, &a1);
+    fn_8011C8CC(0, &b1);
+    fn_8011C8CC(1, &c1);
+    fn_8011C8CC(2, &d1);
+    fn_8011C8CC(3, &e1);
     fn_8011CA70(0, 0, 1, 2, 3);
     fn_8011CA70(1, 0, 3, 3, 3);
     fn_8011CA70(2, 0, 0, 3, 0);
