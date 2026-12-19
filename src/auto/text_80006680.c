@@ -5961,7 +5961,8 @@ s32 fn_800249A8(s32 unused) {
 }
 #pragma dont_inline reset
 
-s32 fn_800249F4(void) {
+#pragma dont_inline on
+s32 fn_800249F4(s32 unused) {
     u8 *g = (u8 *)&lbl_801AAFF8;
     s16 *p = (s16 *)(g + 0xA4);
     s32 n = 0;
