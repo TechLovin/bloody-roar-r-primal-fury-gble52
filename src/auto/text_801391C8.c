@@ -2471,6 +2471,7 @@ void fn_8013E0C8(FnE0C8Obj *obj, u32 idx, f32 *val) {
     case 10: if (obj->b != NULL) obj->b[1] = 255.0 * *val; break;
     case 11: if (obj->b != NULL) obj->b[2] = 255.0 * *val; break;
     case 12: if (obj->b != NULL) obj->b[3] = 255.0 * *val; break;
+    case 13: break;
     }
 }
 
