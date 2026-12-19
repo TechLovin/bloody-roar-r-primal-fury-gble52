@@ -12560,7 +12560,7 @@ void fn_80151C9C(void) {
         n = q->head;
         while (n != NULL) {
             next = n->next;
-            fn_80151BBC(q);
+            fn_80151BBC(q, n);
             n = next;
         }
         OSRestoreInterrupts(en);
@@ -18924,13 +18924,16 @@ N163 *fn_80163148(u16 id, u8 idx) {
     return n;
 }
 
-void fn_8016317C(u16 id) {
+void fn_8016317C(u32 x) {
     extern N163 **lbl_801FFFEC;
     extern u8 lbl_801FFFC8;
     s32 i;
     N163 *n;
-    for (i = 0; i <= (s32)lbl_801FFFC8; i++) {
-        n = lbl_801FFFEC[(u8)i];
+    u16 id = x;
+    s32 cnt = lbl_801FFFC8;
+    N163 **tbl = lbl_801FFFEC;
+    for (i = 0; i <= cnt; i++) {
+        n = tbl[(u8)i];
         while (n != 0) {
             if (n->id == id) {
                 return;
@@ -19165,17 +19168,16 @@ void fn_8016383C(s32 arg0) {
     extern s8 lbl_80200009;
     extern s8 lbl_8020000A;
     extern s8 lbl_8020000B;
-    s8 temp_r3;
-    s8 temp_r3_2;
-    s8 temp_r3_3;
+    s32 v;
 
-    temp_r3 = fn_80163884(arg0, lbl_801A7DC0);
-    lbl_8020000B = temp_r3;
-    temp_r3_2 = temp_r3 + 1;
-    lbl_8020000A = temp_r3_2;
-    temp_r3_3 = temp_r3_2 + 1;
-    lbl_80200009 = temp_r3_3;
-    lbl_80200008 = temp_r3_3 + 1;
+    v = fn_80163884(arg0, lbl_801A7DC0);
+    lbl_8020000B = v;
+    v++;
+    lbl_8020000A = v;
+    v++;
+    lbl_80200009 = v;
+    v++;
+    lbl_80200008 = v;
 }
 
 s32 fn_80163884(char *arg0, LNode *arg1) {
