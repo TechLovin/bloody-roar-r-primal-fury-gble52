@@ -25,6 +25,11 @@ typedef struct SelMenuA {
     s32 page;
 } SelMenuA;
 
+typedef struct SelInner {
+    ColorItem *items[0x4D];
+    s32 sel;
+} SelInner;
+
 typedef struct SelMenuB {
     ColorItem *items[0x43];
     s32 page;
@@ -10146,23 +10151,22 @@ void fn_8003E358(s32 *arg0, s32 arg1) {
     extern s32 lbl_801ABBE8[];
     extern char lbl_801A8760[];
     extern s32 *lbl_801FF540[2];
-    s32 *q = lbl_801ABBE8 + 0x104;
     s32 *p = lbl_801ABBE8;
+    s32 *q = lbl_801ABBE8 + 0x104;
     s32 i;
     s32 *r;
-    s32 z = 0;
-    p[0x104] = z;
-    p[0x105] = z;
-    p[0x106] = z;
-    p[0x107] = z;
-    p[0x108] = z;
-    p[0x109] = z;
-    p[0x10A] = z;
-    p[0x10B] = z;
-    p[0x110] = (s32)arg0;
+    q[0] = 0;
+    q[1] = 0;
+    q[2] = 0;
+    q[3] = 0;
+    q[4] = 0;
+    q[5] = 0;
+    q[6] = 0;
+    q[7] = 0;
+    lbl_801ABBE8[0x110] = (s32)arg0;
     if (arg0 != 0) {
         r = fn_80007F88(0x13, fn_8003E650, 8);
-        r[0] = z;
+        r[0] = 0;
         r[1] = arg1;
         q[9] = arg0[5];
         q[10] = arg0[6];
@@ -11581,9 +11585,7 @@ s32 fn_80050834(void) {
 s32 fn_80051174(s32 *arg0) {
     extern s32 lbl_801FE3D0;
     extern u16 fn_80159278();
-    u32 *tbl;
     s32 i, cnt, target;
-    u32 v;
     if (((u32 *)arg0[5])[arg0[9]] & 0x1000) {
         fn_8008F5E8(0x300, 3, 0x7F00, 0);
         return 0;
@@ -11592,12 +11594,11 @@ s32 fn_80051174(s32 *arg0) {
     if ((u8)((u32 *)arg0[5])[arg0[9]] == 0) {
         target = ((arg0[7] - 1) * (s32)fn_80159278()) / 65536;
         lbl_801FE3D0 = 0;
-        tbl = (u32 *)arg0[5];
         cnt = 0;
-        i = 0;
-        for (;;) {
+        for (i = 0;; i++) {
+            u32 v;
             if (i >= arg0[7]) i = 0;
-            v = tbl[i];
+            v = ((u32 *)arg0[5])[i];
             if ((u8)v != 0 && !(v & 0x1000)) {
                 if (cnt == target) {
                     arg0[9] = i;
@@ -11605,7 +11606,6 @@ s32 fn_80051174(s32 *arg0) {
                 }
                 cnt++;
             }
-            i++;
         }
     }
     *(s32 *)((u8 *)&lbl_801AAFF8 + 0x44) = (u8)((u32 *)arg0[5])[arg0[9]];
@@ -12176,10 +12176,12 @@ s32 fn_80060B00(SelMenuA *a, SelMenuB *b) {
     if (a != NULL) {
         ColorItem **list = a->items;
         PageRange *r = &lbl_80178CE8.ranges[a->page];
+        s32 start = r->start;
+        s32 end = r->end;
         if (a->page != 0) {
             list = &a->items[10];
         }
-        for (j = r->start; j < r->end; j++) {
+        for (j = start; j < end; j++) {
             if (j == a->sel) {
                 list[j]->color = 0xFF8020FF;
             } else {
@@ -12188,9 +12190,11 @@ s32 fn_80060B00(SelMenuA *a, SelMenuB *b) {
         }
     } else if (b != NULL) {
         PageRange *r = &lbl_80178CE8.ranges[b->page];
+        s32 start = r->start;
+        s32 end = r->end;
         for (i = 0; i < 2; i++) {
             ColorItem **row = &b->items[i * 13];
-            for (j = r->start; j < r->end; j++) {
+            for (j = start; j < end; j++) {
                 if (j == b->sel[i]) {
                     row[j]->color = 0xFF8020FF;
                 } else {
