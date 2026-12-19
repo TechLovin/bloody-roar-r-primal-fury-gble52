@@ -980,12 +980,14 @@ typedef struct A23CSlot { u8 pad0[0xE9]; u8 unkE9; } A23CSlot;
 typedef struct A23CSel { u8 pad0[0x18]; s32 *list; u8 pad1C[4]; s32 count; u8 pad24[0x54]; s32 n0; s32 n1; u8 pad80[8]; s32 a0[9]; s32 a1[1]; } A23CSel;
 static inline s32 A23C_has0(A23CSel *s, s32 i) {
     s32 j;
+    s32 r = 0;
     for (j = 0; j < s->n0; j++) {
         if (s->a0[j] == i) {
-            return 1;
+            r = 1;
+            break;
         }
     }
-    return 0;
+    return r;
 }
 static inline s32 A23C_has1(A23CSel *s, s32 i) {
     s32 j;
@@ -30861,10 +30863,10 @@ extern f64 lbl_802009A8;
 void fn_8004A41C(s32 arg0, s32 arg1) {
     extern f32 lbl_80200998;
     extern void fn_80103888(void *, f32 *, f32 *);
-    f32 v[3];
-    s32 col;
-    f32 t[3];
     u8 b[4];
+    f32 t[3];
+    s32 col;
+    f32 v[3];
     s32 *cp;
     u8 *p;
     s32 i;
