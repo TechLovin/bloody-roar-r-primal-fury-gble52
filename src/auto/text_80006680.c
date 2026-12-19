@@ -21,7 +21,7 @@ typedef struct SelMenuA {
     u8 pad_00[0xAC];
     ColorItem *items[0x4C];
     s32 sel;
-    u8 pad_1E0[8];
+    u8 pad_1E4[4];
     s32 page;
 } SelMenuA;
 
