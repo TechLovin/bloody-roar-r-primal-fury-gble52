@@ -4252,20 +4252,10 @@ void *fn_8014E84C(char *a, void *b) {
     if (*(unsigned *)(a + 0x14) & 2) {
         return 0;
     }
-    p = a;
     if (a == 0) {
         fn_801615F4(lbl_801A6A04, 0x156, &lbl_801FF18C);
-    } else {
-        do {
-            if (!(*(unsigned *)(p + 0x14) & 3)) {
-                p = *(char **)(p + 0xC);
-            } else {
-                goto found;
-            }
-        } while (p != 0);
-        p = 0;
     }
-found:
+    p = fn_8014E84C_find(a);
     if (p == 0) {
         fn_801615F4(lbl_801A6A04, 0x1a6, &lbl_801FF194);
     }
@@ -4423,11 +4413,11 @@ void fn_8014F034(void) {
     void fn_8014F6C4(void);
 
     fn_8014F4EC();
-    cfg.d = lbl_80201C38;
     cfg.base = *lbl_801FF1A4;
     cfg.a = 1;
     cfg.b = 1;
     cfg.c = 0;
+    cfg.d = lbl_80201C38;
     cfg.e = 0xFFFFFF;
     cfg.f = 1;
     cfg.g = 1;
@@ -6529,7 +6519,7 @@ void fn_80158628(void **arg0, void *arg1) {
 extern void fn_801036A0(f32 *m, f32 t, f32 b, f32 l, f32 r, f32 n, f32 sx, f32 sy, f32 ox, f32 oy);
 extern void fn_80103734(f32 *m, f32 fov, f32 aspect, f32 a, f32 b, f32 c, f32 d);
 extern void fn_80103800(f32 m[4][4], f32 t, f32 b, f32 l, f32 r, f32 sS, f32 sT, f32 tS, f32 tT);
-extern u8 lbl_801FF328[];
+extern u8 lbl_801FF328;
 void fn_801586BC(u8 *arg0) {
     f32 mtx[12];
     u8 *p = *(u8 **)(arg0 + 4);
@@ -8032,8 +8022,8 @@ void fn_801643D8(Key801643D8 *p, f32 x0, f32 y0, f32 x1, f32 y1) {
             *(volatile u8 *)0xCC008000 = c.g;
             *(volatile u8 *)0xCC008000 = c.b;
             *(volatile u8 *)0xCC008000 = c.a;
-            x = t * (x1 - x0) + x0;
-            y = t * (y1 - y0) + y0;
+            x = (f32)((f64)t * (f64)(x1 - x0) + (f64)x0);
+            y = (f32)((f64)t * (f64)(y1 - y0) + (f64)y0);
             *(volatile f32 *)0xCC008000 = x;
             *(volatile f32 *)0xCC008000 = y;
             *(volatile u8 *)0xCC008000 = c.r;
@@ -8349,12 +8339,11 @@ void fn_80166074(E2 *arg0) {
     extern void fn_8014BAC8(void *);
     extern void fn_80170798(void *);
     extern void fn_80170B7C(void *, void *);
-    E2 *next;
-    E2 *cur;
     E2 *prev = NULL;
+    E2 *cur;
     u16 key = arg0->x1c;
-    for (cur = fn_80170C50(arg0->id); cur != NULL; cur = next) {
-        next = cur->next;
+    for (cur = fn_80170C50(arg0->id); cur != NULL; ) {
+        E2 *next = cur->next;
         if (cur->x1e == key && cur->own != NULL && cur->own == (Own *)arg0) {
             if (cur->own != NULL) {
                 cur->own->cnt--;
@@ -8376,6 +8365,7 @@ void fn_80166074(E2 *arg0) {
         } else {
             prev = cur;
         }
+        cur = next;
     }
 }
 
