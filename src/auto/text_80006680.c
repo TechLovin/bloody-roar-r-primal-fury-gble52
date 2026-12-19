@@ -3273,18 +3273,17 @@ s32 fn_800083D4(void) {
 
 s32 fn_800083E8(s32 arg0) {
     extern s32 lbl_801FF478;
-    Node *p = &lbl_801A8778;
+    Node *p = (Node *)&lbl_801A8778;
     Node *next;
-    s32 pad[2];
     s32 r = -1;
+    s32 pad[2];
     lbl_801FF478 = 0;
     for (;;) {
-        void *q = (char *)p + 0x10;
         next = p->next;
         if (((ObjA3 *)p)->f8 != NULL) {
-            r = ((s32 (*)(void *, s32))((ObjA3 *)p)->f8)(q, arg0);
+            r = ((s32 (*)(void *, s32))((ObjA3 *)p)->f8)((char *)p + 0x10, arg0);
         }
-        if (next == &lbl_801A8778) break;
+        if (next == (Node *)&lbl_801A8778) break;
         p = next;
     }
     return r;
@@ -24616,27 +24615,29 @@ void fn_8003B7E4(void *arg0) {
 
 void fn_8003B800(void *arg0, int arg1) {
     char *p = arg0;
-    *(s32 *)(p + 0x14) = 0;
-    *(s32 *)(p + 0x18) = 0;
-    *(s16 *)(p + 0x10) = 1;
-    *(s32 *)(p + 0x24) = 0;
-    *(s32 *)(p + 0x20) = 0;
-    *(s32 *)(p + 0x24) = 0;
-    *(s32 *)(p + 0x28) = 0;
-    *(s16 *)(p + 0x34) = 0;
-    *(s16 *)(p + 0x2E) = 0;
-    *(s16 *)(p + 0x30) = 0;
+    s32 one = 1;
+    s32 zero = 0;
+    *(s32 *)(p + 0x14) = zero;
+    *(s32 *)(p + 0x18) = zero;
+    *(s16 *)(p + 0x10) = one;
+    *(s32 *)(p + 0x24) = zero;
+    *(s32 *)(p + 0x20) = zero;
+    *(s32 *)(p + 0x24) = zero;
+    *(s32 *)(p + 0x28) = zero;
+    *(s16 *)(p + 0x34) = zero;
+    *(s16 *)(p + 0x2E) = zero;
+    *(s16 *)(p + 0x30) = zero;
     *(s16 *)(p + 0x32) = 0x1E00;
-    *(s32 *)(p + 0x38) = 0;
-    *(s32 *)(p + 0x3C) = 0;
-    *(s32 *)(p + 0x40) = 0;
-    *(s32 *)(p + 0x44) = 0;
-    *(s32 *)(p + 0x48) = 0;
-    *(s32 *)(p + 0x4C) = 0;
-    *(s32 *)(p + 0x50) = 0;
-    *(s32 *)(p + 0x54) = 0;
-    *(s32 *)(p + 0x58) = 0;
-    *(s32 *)(p + 0x5C) = 0;
+    *(s32 *)(p + 0x38) = zero;
+    *(s32 *)(p + 0x3C) = zero;
+    *(s32 *)(p + 0x40) = zero;
+    *(s32 *)(p + 0x44) = zero;
+    *(s32 *)(p + 0x48) = zero;
+    *(s32 *)(p + 0x4C) = zero;
+    *(s32 *)(p + 0x50) = zero;
+    *(s32 *)(p + 0x54) = zero;
+    *(s32 *)(p + 0x58) = zero;
+    *(s32 *)(p + 0x5C) = zero;
     fn_80040EF0(arg0);
 }
 
@@ -56556,26 +56557,24 @@ void fn_800B764C(u8 *obj) {
 
 u32 fn_800B76E4(s32 a0, u8 *a1) {
     extern char lbl_801FED58, lbl_801FED60;
-    s32 pad[2];
-    u8 *arg0 = (u8 *)a0;
-    u8 *arg1 = a1;
+    s32 pad[4];
     u32 v;
-    if (arg0 != NULL) {
-        if (arg0 == NULL) {
+    if (a0 != 0) {
+        if (a0 == 0) {
             fn_801615F4(&lbl_801FED58, 0x476, &lbl_801FED60);
         }
-        fn_80094694((struct EObj *)arg0);
-        if (arg0 == NULL) {
+        fn_80094694((struct EObj *)a0);
+        if ((u32)a0 == 0) {
             v = 0;
         } else {
-            v = *(u32 *)(arg0 + 0xC);
+            v = *(u32 *)(a0 + 0xC);
         }
         if (v != 0) {
-            *(u32 *)(arg1 + 0x50) = v;
+            *(u32 *)(a1 + 0x50) = v;
             return v;
         }
     }
-    *(u32 *)(arg1 + 0x50) = 0;
+    *(u32 *)(a1 + 0x50) = 0;
     return 0;
 }
 
@@ -71923,23 +71922,19 @@ void fn_800EADC0(f32 farg0, f32 farg1) {
     extern f32 lbl_8020157C;
     extern f32 lbl_80201580;
     extern f32 lbl_80201584;
-    f32 var_f1;
-    f32 var_f2;
 
-    var_f1 = farg0;
-    var_f2 = farg1;
-    if (var_f1 < lbl_80201578) {
-        var_f1 = lbl_80201578;
-    } else if (var_f1 > lbl_8020157C) {
-        var_f1 = lbl_8020157C;
+    if (farg0 < lbl_80201578) {
+        farg0 = lbl_80201578;
+    } else if (farg0 > lbl_8020157C) {
+        farg0 = lbl_8020157C;
     }
-    if (var_f2 < lbl_80201578) {
-        var_f2 = lbl_80201578;
-    } else if (var_f2 > lbl_8020157C) {
-        var_f2 = lbl_8020157C;
+    if (farg1 < lbl_80201578) {
+        farg1 = lbl_80201578;
+    } else if (farg1 > lbl_8020157C) {
+        farg1 = lbl_8020157C;
     }
-    lbl_801FF8B0 = (s16) ((lbl_80201584 * var_f1) + lbl_80201580);
-    lbl_801FF8B2 = (s16) ((lbl_80201584 * var_f2) + lbl_80201580);
+    lbl_801FF8B0 = (s16) (lbl_80201580 + (lbl_80201584 * farg0));
+    lbl_801FF8B2 = (s16) (lbl_80201580 + (lbl_80201584 * farg1));
 }
 
 s32 fn_800EAE44(void) {
