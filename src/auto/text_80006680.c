@@ -7001,11 +7001,11 @@ u32 fn_8000E5AC(const char *name, void *dst) {
         } else {
             fn_800077F8(lbl_801A8760, buf);
         }
-        return (n + 0x1F) & ~0x1F;
+        return ((n + 0x1F) >> 5) << 5;
     }
     n = fn_8000E704(dst, e->f14, e->f18, e->f1c) + 0x1F;
     DCFlushRange(dst, n & ~0x1F);
-    return n & ~0x1F;
+    return (n >> 5) << 5;
 }
 
 u32 fn_8000E704(u8 *arg0, u8 *arg1, u32 arg2, u32 arg3) {
@@ -26397,7 +26397,6 @@ void *fn_8003CD00(void *arg, s32 arg1) {
     u8 sp10[0x100];
     u8 *r31;
     u8 *r30;
-    s32 a1 = arg1;
     s16 *arg0 = arg;
     fn_80036D40(sp10, 1, arg0[5], 0, 0, &lbl_801FE110);
     if (arg0[5] == 0) {
@@ -26426,7 +26425,7 @@ void *fn_8003CD00(void *arg, s32 arg1) {
     memset(r31, 0, 0x82C);
     ((u8 **)((u8 *)&lbl_801AAFF8 + 0x668))[arg0[2]] = r31;
     *(u8 **)((u8 *)arg0 + 0x28) = r31;
-    fn_8003CC08(r31, arg0, r30, a1);
+    fn_8003CC08(r31, arg0, r30, arg1);
     return r30;
 }
 
@@ -30286,10 +30285,13 @@ f32 fn_80046994(void *arg0) {
     r1 = fn_80044850(arg0, o1, a);
     r2 = fn_80044850(arg0, o2, b);
     if (r1 == 0 && r2 == 0) {
-        a[0] = lbl_8020070C;
-        a[1] = lbl_8020070C;
-        a[2] = lbl_8020070C;
-        fn_80103888(t30 + 0x54, a, a);
+        f32 z = lbl_8020070C;
+        f32 *p = a;
+        char *m = t30 + 0x54;
+        a[0] = z;
+        a[1] = z;
+        a[2] = z;
+        fn_80103888(m, p, p);
         return a[2];
     }
     r = t30 + 0x54;
