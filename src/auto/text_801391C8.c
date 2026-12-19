@@ -1,5 +1,18 @@
 /* Functions from 0x801391C8 to 0x8017882C, found by decomp-toolkit. */
 #include "common.h"
+#define F(p, o) (*(u32 *)((p) + (o)))
+#define SETUP(hoff, a) \
+    do { \
+        u8 *q = hdr + *(u32 *)(arg1 + (hoff)); \
+        u32 v = *(u32 *)q; \
+        F(ctx, (a) + 4) = v; \
+        if (v == 0) { \
+            F(ctx, (a)) = 0; \
+        } else { \
+            F(ctx, (a)) = (u32)(q + 4); \
+        } \
+        F(ctx, (a) + 0xC) = -1; \
+    } while (0)
 extern f32 lbl_80201CB8;
 extern f32 lbl_80201CBC;
 extern f32 lbl_80201CC0;
