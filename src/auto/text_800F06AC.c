@@ -3,6 +3,26 @@
 
 typedef struct { u8 hi : 4; u8 lo : 4; } Nib;
 
+typedef struct PadCmdOut {
+    s16 a;
+    s8 s2, s3, s4, s5;
+    u8 u6, u7, u8_, u9;
+} PadCmdOut;
+
+#define CLAMP_S8(F, I) \
+    { \
+        u8 a = tbl[I]; \
+        u8 b = d->F; \
+        if ((s8)a > 0) { \
+            t = (s8)a - 0x80; \
+            if ((s8)b < t) b = t; \
+        } else if ((s8)a < 0) { \
+            t = (s8)a + 0x7F; \
+            if (t < (s8)b) b = t; \
+        } \
+        d->F = b - a; \
+    }
+
 typedef struct DumpCtx {
     u32 gpr[32];
     u32 cr;
@@ -4686,13 +4706,13 @@ void fn_800F9794(u8 *src, u8 *dst) {
     u16 mode = *(u16 *)(lbl_801FF970 + 0x18);
     s32 i;
     if (mode == 0) {
-        s8 *o;
+        u8 *o;
         i = *(s32 *)(lbl_801FF970 + 0x28) / 2 - 1;
-        o = (s8 *)dst + i * 2;
+        o = dst + i * 2;
         for (; i >= 0; i--) {
             u8 b = src[i];
-            o[0] = ((pal[(b >> 4) & 3] & 0xF) & ~0xF0) | (pal[(b >> 6) & 3] & 0xF0);
-            o[1] = ((pal[b & 3] & 0xF) & ~0xF0) | (pal[(b >> 2) & 3] & 0xF0);
+            o[0] = (s8)(((pal[(b >> 4) & 3] & 0xF) & ~0xF0) | (pal[(b >> 6) & 3] & 0xF0));
+            o[1] = (s8)(((pal[b & 3] & 0xF) & ~0xF0) | (pal[(b >> 2) & 3] & 0xF0));
             o -= 2;
         }
     } else if (mode == 2) {
@@ -11506,6 +11526,91 @@ void fn_801096D8(void *unused, u8 *out, u32 *in) {
     out[3] = out[3] - 0x80;
     out[4] = out[4] - 0x80;
     out[5] = out[5] - 0x80;
+}
+
+void fn_8010984C(s32 idx, u8 *dst, u32 *src) {
+    extern u8 lbl_801D0E98[];
+    extern u32 lbl_801FEF80;
+    u8 *tbl;
+    s8 t;
+    u8 uv;
+    u8 ut;
+    *(s16 *)dst = (src[0] >> 16) & 0x3FFF;
+    dst[2] = (s8)(src[0] >> 8);
+    dst[3] = (s8)src[0];
+    switch (lbl_801FEF80 & 0x700) {
+    case 0x600:
+    case 0x700:
+    case 0x500:
+    case 0x0:
+        dst[4] = (s8)(src[1] >> 24);
+        dst[5] = (s8)(src[1] >> 16);
+        dst[6] = (src[1] >> 8) & 0xF0;
+        dst[7] = (src[1] >> 4) & 0xF0;
+        dst[8] = src[1] & 0xF0;
+        dst[9] = (src[1] << 4) & 0xF0;
+        break;
+    case 0x100:
+        dst[4] = (s8)((src[1] >> 24) & 0xF0);
+        dst[5] = (s8)((src[1] >> 20) & 0xF0);
+        dst[6] = (src[1] >> 16);
+        dst[7] = (src[1] >> 8);
+        dst[8] = src[1] & 0xF0;
+        dst[9] = (src[1] << 4) & 0xF0;
+        break;
+    case 0x200:
+        dst[4] = (s8)((src[1] >> 24) & 0xF0);
+        dst[5] = (s8)((src[1] >> 20) & 0xF0);
+        dst[6] = (src[1] >> 16) & 0xF0;
+        dst[7] = (src[1] >> 12) & 0xF0;
+        dst[8] = src[1] >> 8;
+        dst[9] = src[1];
+        break;
+    case 0x300:
+        dst[4] = (s8)(src[1] >> 24);
+        dst[5] = (s8)(src[1] >> 16);
+        dst[6] = src[1] >> 8;
+        dst[7] = src[1];
+        dst[8] = 0;
+        dst[9] = 0;
+        break;
+    case 0x400:
+        dst[4] = (s8)(src[1] >> 24);
+        dst[5] = (s8)(src[1] >> 16);
+        dst[6] = 0;
+        dst[7] = 0;
+        dst[8] = src[1] >> 8;
+        dst[9] = src[1];
+        break;
+    }
+    dst[2] -= 0x80;
+    tbl = lbl_801D0E98 + idx * 12;
+    dst[3] -= 0x80;
+    dst[4] -= 0x80;
+    dst[5] -= 0x80;
+    {
+        int i;
+        for (i = 2; i < 6; i++) {
+            u8 a = tbl[i];
+            u8 b = dst[i];
+            if ((s8)a > 0) {
+                t = (s8)a - 0x80;
+                if ((s8)b < t) b = t;
+            } else if ((s8)a < 0) {
+                t = (s8)a + 0x7F;
+                if (t < (s8)b) b = t;
+            }
+            dst[i] = b - a;
+        }
+    }
+    uv = tbl[6];
+    ut = dst[6];
+    if (ut < uv) ut = uv;
+    dst[6] = ut - uv;
+    uv = tbl[7];
+    ut = dst[7];
+    if (ut < uv) ut = uv;
+    dst[7] = ut - uv;
 }
 
 s32 fn_80109C44(s32 arg0) {
