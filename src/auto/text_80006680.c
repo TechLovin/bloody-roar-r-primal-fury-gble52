@@ -20757,6 +20757,7 @@ void fn_800470E8(OwnA *o, InA *in, OutA *out) {
     s32 idx = in->hC;
     void *obj;
     u32 t = in->flags & 0x10;
+    f32 unused[6];
     if (t == 0) {
         m = o->m18;
     }
