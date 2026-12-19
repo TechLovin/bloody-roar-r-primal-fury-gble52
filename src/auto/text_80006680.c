@@ -6046,7 +6046,7 @@ s32 fn_80024A30(void) {
 
 extern u8 lbl_801A8C74[];
 #pragma dont_inline on
-s32 fn_80024BA8(void) {
+s32 fn_80024BA8(s32 arg0) {
     u8 *g = (u8 *)&lbl_801AAFF8;
     s16 *p = (s16 *)(g + 0xA4);
     s32 n = 0;
@@ -7369,17 +7369,17 @@ void fn_8003C22C(void *arg0, int arg1) {
     }
 }
 
-void fn_8003C55C(void *p, s32 arg1) {
-    Unk8003C55C *arg0 = p;
-    if (arg0->count != 0) {
-        fn_800220C8(arg0, arg1);
-        fn_80021D90(arg0, arg1);
-        arg0->flags &= 1;
-        arg0->count = 0;
-        arg0->field18 = 0;
+void fn_8003C55C(void *arg0, s32 arg1) {
+    Unk8003C55C *p = arg0;
+    if (p->count != 0) {
+        fn_800220C8(p, arg1);
+        fn_80021D90(p, arg1);
+        p->flags &= 1;
+        p->count = 0;
+        p->field18 = 0;
         if (arg1 != 0) {
-            arg0->flags |= 0x10;
-            if (fn_80024BA8() == 0) {
+            p->flags |= 0x10;
+            if (((s32 (*)(s32))fn_80024BA8)(0) == 0) {
                 fn_80024684(1);
             }
         }
