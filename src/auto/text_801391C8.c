@@ -11747,13 +11747,12 @@ int fn_80157948(void *arg0, int arg1) {
     extern char lbl_801FB590[];
     extern char lbl_801FF2E8;
     extern char lbl_801FF2F0;
-    s32 pad[2];
-    void *p = (void *)fn_80154220(lbl_801FB590);
+    int *p = (int *)fn_80154220(lbl_801FB590);
     if (p == 0) {
         fn_801615F4(&lbl_801FF2E8, 0x4C, &lbl_801FF2F0);
     }
     memset(p, 0, 8);
-    *(int *)((char *)p + 4) = arg1;
+    p[1] = arg1;
     return fn_80157A50(arg0, p);
 }
 
@@ -17251,23 +17250,3 @@ void fn_80177E5C(s32 arg0, s32 arg1, s32 arg2, s32 arg3) {
     M2C_UNK fn_80177E80(s32, s32, s32, s32, s32);
     fn_80177E80(arg0, arg1, arg2, arg3, arg2);
 }
-typedef struct PadEnt150 {
-    u16 bits;
-    u8 pad2[8];
-    s8 axis;
-    u8 pad[1];
-} PadEnt150;
-typedef struct PadSet150 {
-    PadEnt150 e[4];
-    s32 extra;
-} PadSet150;
-typedef struct PadHist150 {
-    u8 count;
-    u8 head;
-    u8 tail;
-    u8 filled;
-    u8 mode;
-    u8 pad5[0x25];
-    u8 flag;
-    u8 flag2;
-} PadHist150;
