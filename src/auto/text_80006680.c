@@ -12396,7 +12396,7 @@ skip:
 }
 
 extern u8 lbl_801AA6A0[];
-void fn_80021D60(void) {
+void fn_80021D60() {
     *(s32 *)(lbl_801AA6A0 + 0x20) = 0;
 }
 
@@ -44854,6 +44854,7 @@ void fn_800C6F04(u8 *arg0) {
     extern void fn_800EF078(void *, void *);
     extern void fn_80008AA0(s32, const char *, ...);
     extern void *memset(void *, s32, u32);
+    char *s = lbl_80198EC0;
     u8 buf[0x78];
     struct { s32 a; s32 type; s32 val; } item;
     s32 iter[4];
@@ -44861,11 +44862,11 @@ void fn_800C6F04(u8 *arg0) {
     s32 j;
     u8 *q;
     if (*(s32 *)(arg0 + 0x250) != 0) {
-        ((void (*)(void *))*(void **)(lbl_80198EC0 + *(s32 *)(arg0 + 0x254) * 4 + 0x9B8))(arg0);
+        ((void (*)(void *))*(void **)(s + *(s32 *)(arg0 + 0x254) * 4 + 0x9B8))(arg0);
         return;
     }
     fn_800087DC(0x140, 0x30);
-    fn_80008AA0(0xFFFF00FF, lbl_80198EC0 + 0x9C4, lbl_80198EC0 + 0x994 + *(s32 *)(arg0 + 0x254) * 0xC);
+    fn_80008AA0(0xFFFF00FF, s + 0x9C4, s + *(s32 *)(arg0 + 0x254) * 0xC + 0x994);
     if (*(f32 *)(lbl_801A8C74 + 0x14) > lbl_80201304) {
         *(f32 *)(arg0 + 0x248) = lbl_80201388 * fn_800EFEBC(lbl_801FEE3C) + *(f32 *)(arg0 + 0x248);
     }
@@ -44882,7 +44883,7 @@ void fn_800C6F04(u8 *arg0) {
         fn_800EF078(buf, lbl_801FEE44);
         q += 0x18;
     }
-    fn_80008924(lbl_80198EC0 + 0x9D4, buf);
+    fn_80008924(s + 0x9D4, buf);
     if (fn_80105584(buf, iter) == 0) {
         return;
     }
