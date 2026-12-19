@@ -2588,12 +2588,12 @@ void fn_800F8BAC(void *file, int line, void *msg, ...) {
     OSDisableInterrupts();
     __builtin_va_info(&args);
     vprintf(msg, args);
-    OSReport("Failed assertion %s:%d\n", file, line);
-    OSReport("Halt\n");
+    OSReport(" in \"%s\" on line %d.\n", file, line);
+    OSReport("\nAddress:      Back Chain    LR Save\n");
     i = 0;
     n = fn_800F85A4();
-    while (n != 0 && (u32)n != 0xFFFF0000 && i++ < 0x10) {
-        OSReport("%08x %08x %08x\n", n, n->next, n->unk4);
+    while (n != 0 && (u32)n != 0xFFFFFFFF && i++ < 0x10) {
+        OSReport("0x%08x:   0x%08x    0x%08x\n", n, n->next, n->unk4);
         n = n->next;
     }
     PPCHalt();
@@ -2680,7 +2680,7 @@ s32 fn_800F9B44(s32 arg0) {
     return 1;
 }
 
-extern s32 fn_800F8EF4(u32);
+extern s32 fn_800F8EF4(u16);
 u8 *fn_800F9D9C(u8 *s, u32 *out) {
     extern u16 lbl_801FEF38;
     extern u8 *lbl_801FF978;
@@ -3339,11 +3339,10 @@ void __OSInitSystemCall(void) {
 }
 
 void __OSThreadInit(void) {
-    OSTBase *b = (OSTBase *)RunQueue_801CFE58;
-    OSTInit *t = (OSTInit *)((u8 *)b + 0x410);
-    OSLow *low = (OSLow *)0x80000000;
     s32 i;
     OSTInit *prev;
+    OSTBase *b = (OSTBase *)RunQueue_801CFE58;
+    OSTInit *t = (OSTInit *)((u8 *)b + 0x410);
     b->state = 2;
     b->attr = 1;
     b->base = 16;
@@ -3354,28 +3353,28 @@ void __OSThreadInit(void) {
     OSInitThreadQueue(t->joinQueue);
     b->mq1 = 0;
     b->mq0 = 0;
-    low->curCtx = t;
+    *(void **)0x800000D8 = t;
     OSClearContext((void *)t);
     OSSetCurrentContext((void *)t);
     b->stackBase = _stack_addr;
     b->stackEnd = (u32 *)_stack_end;
     *b->stackEnd = 0xDEADBABE;
     RunQueueBits_801FF9D0 = 0;
-    low->curThread = t;
+    *(void **)0x800000E4 = t;
     RunQueueHint_801FF9D4 = 0;
     for (i = 0; i <= 31; i++) {
         OSInitThreadQueue(&RunQueue_801CFE58[i]);
     }
-    OSInitThreadQueue(&low->activeHead);
-    prev = low->activeTail;
+    OSInitThreadQueue((OSTQ *)0x800000DC);
+    prev = ((OSTInit **)0x800000DC)[1];
     if (prev == 0) {
-        low->activeHead = t;
+        ((OSTInit **)0x800000DC)[0] = t;
     } else {
         prev->activeNext = t;
     }
     t->activePrev = prev;
     t->activeNext = 0;
-    low->activeTail = t;
+    ((OSTInit **)0x800000DC)[1] = t;
     OSClearContext((void *)((u8 *)b + 0x720));
     Reschedule_801FF9D8 = 0;
 }
@@ -7981,23 +7980,28 @@ extern long long fn_800EC1E8(long long, long long);
 void fn_801114C4(s32 arg0, s32 arg1) {
     char *p = lbl_801D0ED8 + arg0 * 0x110;
     void (*cb)(s32, s32) = *(void (**)(s32, s32))(p + 0xD0);
-    u8 *e;
     *(void **)(p + 0xD0) = 0;
-    if (arg1 < 0 || (e = (u8 *)fn_8010EE20(p) + (*(u16 *)(p + 0xBC) << 6),
-        memcpy(e, *(void **)(p + 0x10C), 4),
-        memcpy(e + 4, *(char **)(p + 0x10C) + 4, 2),
-        e[0x34] = 4, e[0x35] = 0,
-        *(u16 *)(e + 0x36) = *(u16 *)(p + 0xBE),
-        e[7] = 0,
-        *(s32 *)(e + 0x2C) = -1,
-        *(u16 *)(e + 0x30) = 0,
-        *(u16 *)(e + 0x32) = 0,
-        *(s32 *)(e + 0x3C) = -1,
-        *(u16 *)(e + 0x32) = (*(u16 *)(e + 0x32) & ~3) | 1,
-        *(s32 *)(*(char **)(p + 0xC0) + 8) = 0,
-        *(u16 *)(*(char **)(p + 0xC0) + 0x10) = *(u16 *)(e + 0x36),
-        *(s32 *)(e + 0x28) = (s32)fn_800EC1E8(OSGetTime(), (long long)(*(u32 *)0x800000F8 >> 2)),
-        (arg1 = fn_8010EFC0(arg0, (s32)cb)) < 0)) {
+    if (arg1 >= 0) {
+        u8 *e = (u8 *)fn_8010EE20(p) + (*(u16 *)(p + 0xBC) << 6);
+        u32 t;
+        memcpy(e, *(void **)(p + 0x10C), 4);
+        memcpy(e + 4, *(char **)(p + 0x10C) + 4, 2);
+        e[0x34] = 4;
+        e[0x35] = 0;
+        *(u16 *)(e + 0x36) = *(u16 *)(p + 0xBE);
+        e[7] = 0;
+        *(s32 *)(e + 0x2C) = -1;
+        *(u16 *)(e + 0x30) = 0;
+        *(u16 *)(e + 0x32) = 0;
+        *(s32 *)(e + 0x3C) = -1;
+        *(u16 *)(e + 0x32) = (*(u16 *)(e + 0x32) & ~3) | 1;
+        *(s32 *)(*(char **)(p + 0xC0) + 8) = 0;
+        *(u16 *)(*(char **)(p + 0xC0) + 0x10) = *(u16 *)(e + 0x36);
+        t = *(u32 *)0x800000F8 >> 2;
+        *(s32 *)(e + 0x28) = (s32)fn_800EC1E8(OSGetTime(), t);
+        arg1 = fn_8010EFC0(arg0, (s32)cb);
+    }
+    if (arg1 < 0) {
         fn_8010D1C4((s32 *)p, arg1);
         if (cb != 0) {
             cb(arg0, arg1);
@@ -8009,7 +8013,6 @@ void fn_801119CC(s32 arg0, s32 arg1) {
     char *p = lbl_801D0ED8 + arg0 * 0x110;
     char *q;
     s32 n;
-    s32 s;
     u32 idx;
     void (*cb)(s32, s32);
     if (arg1 >= 0) {
@@ -8017,9 +8020,10 @@ void fn_801119CC(s32 arg0, s32 arg1) {
         if (*(s32 *)(q + 0xC) < 0) {
             arg1 = -0xE;
         } else {
-            u32 a = *(u32 *)(p + 0xC);
-            u32 b = *(u32 *)(q + 8);
-            n = ((~(a - 1)) & (b + a)) - b;
+            s32 a = *(s32 *)(p + 0xC);
+            s32 b = *(s32 *)(q + 8);
+            n = ((a - 1) ^ -1) & (b + a);
+            n -= b;
             *(s32 *)(q + 0xC) -= n;
             if (*(s32 *)(q + 0xC) > 0) {
                 u16 *tbl = (u16 *)fn_8010EA1C(p);
@@ -8029,11 +8033,9 @@ void fn_801119CC(s32 arg0, s32 arg1) {
                 if (idx < 5 || idx >= *(u16 *)(p + 0x10)) {
                     arg1 = -6;
                 } else {
-                    s = *(s32 *)(q + 0xC);
-                    if (s >= *(s32 *)(p + 0xC)) {
-                        s = *(s32 *)(p + 0xC);
-                    }
-                    arg1 = fn_8010E878(arg0, *(s32 *)(p + 0xC) * idx, s, *(s32 *)(p + 0xB4), fn_801119CC);
+                    arg1 = fn_8010E878(arg0, *(s32 *)(p + 0xC) * idx,
+                        *(s32 *)(q + 0xC) < *(s32 *)(p + 0xC) ? *(s32 *)(q + 0xC) : *(s32 *)(p + 0xC),
+                        *(s32 *)(p + 0xB4), fn_801119CC);
                     if (arg1 >= 0) {
                         return;
                     }
@@ -8260,6 +8262,36 @@ s32 fn_8011271C(s32 (*arg0)(s32)) {
     return 1;
 }
 
+s32 fn_80112A78(s32 *arg0) {
+    extern s32 lbl_801FEFA0;
+    extern s32 lbl_801FFBF0;
+    s32 err;
+    s32 cmd;
+    s32 EXIDeselect(s32);
+    s32 EXIImm(s32, s32 *, s32, s32, s32);
+    s32 EXISelect(s32, s32, s32);
+    s32 EXISync(s32);
+    void EXIUnlock(s32);
+    if (lbl_801FEFA0 == -1 || fn_800F6D10() == 0xFF) {
+        return 0;
+    }
+    if (!EXILock(lbl_801FEFA0, lbl_801FFBF0, 0)) {
+        return 0;
+    }
+    if (!EXISelect(lbl_801FEFA0, lbl_801FFBF0, 4)) {
+        EXIUnlock(lbl_801FEFA0);
+        return 0;
+    }
+    cmd = 0x60000000;
+    err = !EXIImm(lbl_801FEFA0, &cmd, 2, 1, 0);
+    err |= !EXISync(lbl_801FEFA0);
+    err |= !EXIImm(lbl_801FEFA0, arg0, 4, 0, 0);
+    err |= !EXISync(lbl_801FEFA0);
+    err |= !EXIDeselect(lbl_801FEFA0);
+    EXIUnlock(lbl_801FEFA0);
+    return !err;
+}
+
 s32 fn_80112BA8(u32 arg0) {
     extern s32 lbl_801FEFA0;
     extern s32 lbl_801FFBF0;
@@ -8348,6 +8380,37 @@ s32 fn_8011304C(u32 arg0, s32 arg1, s32 arg2, s32 arg3) {
     err |= !EXIDma(lbl_801FEFA0, arg1, arg2, 1, fn_8011269C);
     return !err;
 }
+
+s32 fn_80113174(s32 *arg0) {
+    extern s32 lbl_801FEFA0;
+    extern s32 lbl_801FFBF0;
+    s32 cmd;
+    s32 err;
+    s32 EXIDeselect(s32);
+    s32 EXIImm(s32, s32 *, s32, s32, s32);
+    s32 EXISelect(s32, s32, s32);
+    s32 EXISync(s32);
+    void EXIUnlock(s32);
+    if (lbl_801FEFA0 == -1 || fn_800F6D10() == 0xFF) {
+        return 0;
+    }
+    if (!EXILock(lbl_801FEFA0, lbl_801FFBF0, 0)) {
+        return 0;
+    }
+    if (!EXISelect(lbl_801FEFA0, lbl_801FFBF0, 4)) {
+        EXIUnlock(lbl_801FEFA0);
+        return 0;
+    }
+    cmd = 0x40000000;
+    err = !EXIImm(lbl_801FEFA0, &cmd, 2, 1, 0);
+    err |= !EXISync(lbl_801FEFA0);
+    err |= !EXIImm(lbl_801FEFA0, arg0, 4, 0, 0);
+    err |= !EXISync(lbl_801FEFA0);
+    err |= !EXIDeselect(lbl_801FEFA0);
+    EXIUnlock(lbl_801FEFA0);
+    return !err;
+}
+
 #pragma peephole reset
 void fn_801132A4(s32 arg0, u32 arg1) {
     Slot801D1120 *s = lbl_801D1120;
