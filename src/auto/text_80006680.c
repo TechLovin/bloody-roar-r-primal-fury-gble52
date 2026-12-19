@@ -1,6 +1,8 @@
 /* Functions from 0x80006680 to 0x800EBFE8, found by decomp-toolkit. */
 #include "common.h"
 
+typedef struct Node98 { u32 pad0; struct Node98 *next; } Node98;
+
 typedef struct E4388 {
     s32 unk0;
     s32 unk4;
@@ -19609,7 +19611,7 @@ void *fn_800D9540(void *unused, u8 *arg0, u8 *arg1) {
 }
 
 extern void *fn_800E2AB0(s32, s32);
-void *fn_800D964C(void *arg0, void *arg2) {
+void *fn_800D964C(void *arg0, s32 arg1, void *arg2) {
     s32 *p = (s32 *)(*(s32 *)((u8 *)*(void **)((u8 *)arg0 + 0x10) + 0x5c) + *(s32 *)arg2);
     u8 *o;
     s16 *a;
@@ -19621,7 +19623,11 @@ void *fn_800D964C(void *arg0, void *arg2) {
         return (u8 *)arg2 + 0x10;
     }
     fn_8001A3C4((s32)p, 0);
-    while ((*p & 0xFF000000) && (*p & 0xFF0000) && (*p & 0xFF00) && (*p & 0xFF)) {
+    while (1) {
+        s32 v = *p;
+        if (!(v & 0xFF000000) || !(v & 0xFF0000) || !(v & 0xFF00) || !(v & 0xFF)) {
+            break;
+        }
         p++;
     }
     o = fn_800E2AB0(p[1], p[2]);
