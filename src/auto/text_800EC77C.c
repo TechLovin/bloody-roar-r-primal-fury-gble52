@@ -601,6 +601,365 @@ s32 __FileWrite(s32 file, void *buf, u32 n) {
     return 0;
 }
 
+s32 __pformatter(void *WriteProc, void *WriteProcArg, const char *format_str, va_list arg) {
+    extern u16 lbl_801FEF00[7];
+    extern void *__va_arg(__va_list_struct *ap, unsigned char type);
+    extern char *strchr(const char *, int);
+    extern unsigned long strlen(const char *);
+    extern void *memchr(const void *, int, unsigned long);
+    extern s32 wcstombs(s8 *, u16 *, u32);
+    extern char *parse_format_800EE9D8(const char *format_string, __va_list_struct *arg, print_format *format);
+    extern char *longlong2str_800EE4D4(s64 num, char *buff, print_format *format);
+    extern char *long2str_800EE7B4(s32 num, char *buff, print_format *format);
+    extern char *float2str(__va_list_struct *arg, char *buff, print_format *format);
+    typedef u32 (*WriteFn)(void *, const char *, u32);
+    WriteFn Write = (WriteFn)WriteProc;
+    int num_chars;
+    int chars_written;
+    int total;
+    const char *format_ptr;
+    const char *curr_format;
+    print_format format;
+    char buff[512];
+    char *buff_ptr;
+    char fill_char = ' ';
+    long long_num;
+    long long long_long_num;
+
+    format_ptr = format_str;
+    chars_written = 0;
+    while (*format_ptr) {
+        if (!(curr_format = strchr(format_ptr, '%'))) {
+            num_chars = strlen(format_ptr);
+            chars_written += num_chars;
+            if (num_chars && !Write(WriteProcArg, format_ptr, num_chars)) {
+                return -1;
+            }
+            break;
+        }
+        num_chars = curr_format - format_ptr;
+        chars_written += num_chars;
+        if (num_chars && !Write(WriteProcArg, format_ptr, num_chars)) {
+            return -1;
+        }
+        format_ptr = parse_format_800EE9D8(curr_format, arg, &format);
+
+        switch (format.conversion_char) {
+        case 'd':
+        case 'i':
+            if (format.argument_options == 3) {
+                long_num = *(long *)__va_arg(arg, 1);
+            } else if (format.argument_options == 4) {
+                long_long_num = *(long long *)__va_arg(arg, 2);
+            } else {
+                long_num = *(long *)__va_arg(arg, 1);
+            }
+            if (format.argument_options == 2) long_num = (short)long_num;
+            if (format.argument_options == 1) long_num = (char)long_num;
+            if (format.argument_options == 4) {
+                buff_ptr = longlong2str_800EE4D4(long_long_num, buff + 512, &format);
+            } else {
+                buff_ptr = long2str_800EE7B4(long_num, buff + 512, &format);
+            }
+            if (!buff_ptr) goto conversion_error;
+            num_chars = (buff + 511) - buff_ptr;
+            break;
+        case 'o':
+        case 'u':
+        case 'x':
+        case 'X':
+            if (format.argument_options == 3) {
+                long_num = *(long *)__va_arg(arg, 1);
+            } else if (format.argument_options == 4) {
+                long_long_num = *(long long *)__va_arg(arg, 2);
+            } else {
+                long_num = *(long *)__va_arg(arg, 1);
+            }
+            if (format.argument_options == 2) long_num = (unsigned short)long_num;
+            if (format.argument_options == 1) long_num = (unsigned char)long_num;
+            if (format.argument_options == 4) {
+                buff_ptr = longlong2str_800EE4D4(long_long_num, buff + 512, &format);
+            } else {
+                buff_ptr = long2str_800EE7B4(long_num, buff + 512, &format);
+            }
+            if (!buff_ptr) goto conversion_error;
+            num_chars = (buff + 511) - buff_ptr;
+            break;
+        case 'E':
+        case 'G':
+        case 'e':
+        case 'f':
+        case 'g':
+            buff_ptr = float2str(arg, buff + 512, &format);
+            if (!buff_ptr) goto conversion_error;
+            num_chars = (buff + 511) - buff_ptr;
+            break;
+        case 's':
+            if (format.argument_options == 6) {
+                u16 *wcs = *(u16 **)__va_arg(arg, 1);
+                if (wcs == 0) wcs = lbl_801FEF00;
+                if (wcstombs((s8 *)buff, wcs, 512) < 0) goto conversion_error;
+                buff_ptr = buff;
+            } else {
+                buff_ptr = *(char **)__va_arg(arg, 1);
+            }
+            if (buff_ptr == 0) buff_ptr = "(null)";
+            if (format.alternate_form) {
+                num_chars = (u8)*buff_ptr++;
+                if (format.pad_char && num_chars > format.precision) {
+                    num_chars = format.precision;
+                }
+            } else if (format.pad_char) {
+                char *p;
+                num_chars = format.precision;
+                p = memchr(buff_ptr, 0, num_chars);
+                if (p) num_chars = p - buff_ptr;
+            } else {
+                num_chars = strlen(buff_ptr);
+            }
+            break;
+        case 'n': {
+            void *p = *(void **)__va_arg(arg, 1);
+            switch (format.argument_options) {
+            case 0:
+                *(int *)p = chars_written;
+                break;
+            case 2:
+                *(short *)p = chars_written;
+                break;
+            case 3:
+                *(long *)p = chars_written;
+                break;
+            case 4:
+                *(long long *)p = chars_written;
+                break;
+            }
+            continue;
+        }
+        case 'c':
+            buff_ptr = buff;
+            *buff_ptr = (char)*(int *)__va_arg(arg, 1);
+            num_chars = 1;
+            break;
+        case '%':
+            buff[0] = '%';
+            buff_ptr = buff;
+            num_chars = 1;
+            break;
+        case 0xFF:
+        default:
+        conversion_error:
+            num_chars = strlen(curr_format);
+            if (num_chars && !Write(WriteProcArg, curr_format, num_chars)) {
+                return -1;
+            }
+            return chars_written + num_chars;
+        }
+
+        total = num_chars;
+        if (format.justification_options) {
+            fill_char = (format.justification_options == 2) ? '0' : ' ';
+            if ((*buff_ptr == '+' || *buff_ptr == '-') && fill_char == '0') {
+                if (!Write(WriteProcArg, buff_ptr, 1)) return -1;
+                buff_ptr++;
+                num_chars--;
+            }
+            while (total < format.field_width) {
+                if (!Write(WriteProcArg, &fill_char, 1)) return -1;
+                total++;
+            }
+        }
+        if (num_chars && !Write(WriteProcArg, buff_ptr, num_chars)) {
+            return -1;
+        }
+        if (!format.justification_options) {
+            char sp = ' ';
+            while (total < format.field_width) {
+                if (!Write(WriteProcArg, &sp, 1)) return -1;
+                total++;
+            }
+        }
+        chars_written += total;
+    }
+    return chars_written;
+}
+
+char *float2str(__va_list_struct *arg, char *buff, print_format *format, int unused) {
+    extern void fn_800EE3A0(Fn800EE3A0Dec *d, int digits);
+    extern void *__va_arg(__va_list_struct *ap, unsigned char type);
+    extern char *fn_800EF0E8(char *dst, const char *src);
+    extern char lbl_8017A5A8[];
+    f64 num;
+    Fn800EE3A0Dec dec;
+    struct {
+        u8 style;
+        s16 digits;
+    } form;
+    char *p;
+    char *q;
+    s32 n;
+    s32 m;
+    s32 i;
+    s32 digits;
+    s8 sign;
+
+    if (format->argument_options == 5) {
+        num = *(f64 *)__va_arg(arg, 3);
+    } else {
+        num = *(f64 *)__va_arg(arg, 3);
+    }
+    if (format->precision > 509) {
+        return 0;
+    }
+    form.style = 0;
+    form.digits = 32;
+    fn_800EC888((s16 *)&form, &dec, num);
+    q = (char *)dec.sig.text + dec.sig.length;
+    while (dec.sig.length > 1 && *--q == '0') {
+        --dec.sig.length;
+        ++dec.exp;
+    }
+    switch (dec.sig.text[0]) {
+    case '0':
+        dec.exp = 0;
+        break;
+    case 'I':
+        if (num < 0.0) {
+            p = buff - 5;
+            fn_800EF0E8(p, lbl_8017A5A8 + 1);
+        } else {
+            p = buff - 4;
+            fn_800EF0E8(p, lbl_8017A5A8 + 6);
+        }
+        return p;
+    case 'N':
+        p = buff - 4;
+        fn_800EF0E8(p, lbl_8017A5A8 + 10);
+        return p;
+    }
+    p = buff - 1;
+    dec.exp += dec.sig.length - 1;
+    *p = 0;
+    switch (format->conversion_char) {
+    case 'g':
+    case 'G':
+        if (dec.sig.length > format->precision) {
+            fn_800EE3A0(&dec, format->precision);
+        }
+        if (dec.exp < -4 || dec.exp >= format->precision) {
+            if (format->alternate_form) {
+                --format->precision;
+            } else {
+                format->precision = dec.sig.length - 1;
+            }
+            if (format->conversion_char == 'g') {
+                format->conversion_char = 'e';
+            } else {
+                format->conversion_char = 'E';
+            }
+            goto e_format;
+        }
+        if (format->alternate_form) {
+            format->precision = format->precision - (dec.exp + 1);
+        } else {
+            if ((format->precision = dec.sig.length - (dec.exp + 1)) < 0) {
+                format->precision = 0;
+            }
+        }
+        goto f_format;
+    case 'e':
+    case 'E':
+    e_format:
+        if (dec.sig.length > format->precision + 1) {
+            fn_800EE3A0(&dec, format->precision + 1);
+        }
+        n = dec.exp;
+        sign = '+';
+        if (dec.exp < 0) {
+            n = -n;
+            sign = '-';
+        }
+        for (digits = 0; n != 0 || digits < 2; ++digits) {
+            *--p = n % 10 + '0';
+            n /= 10;
+        }
+        *--p = sign;
+        *--p = format->conversion_char;
+        if (buff - p + format->precision > 509) {
+            return 0;
+        }
+        if (dec.sig.length < format->precision + 1) {
+            for (n = format->precision + 2 - dec.sig.length; --n;) {
+                *--p = '0';
+            }
+        }
+        for (n = dec.sig.length; --n;) {
+            *--p = dec.sig.text[n];
+        }
+        if (format->precision != 0 || format->alternate_form) {
+            *--p = '.';
+        }
+        *--p = dec.sig.text[0];
+        if (dec.sign) {
+            *--p = '-';
+        } else if (format->sign_class == 1) {
+            *--p = '+';
+        } else if (format->sign_class == 2) {
+            *--p = ' ';
+        }
+        break;
+    case 'f':
+    f_format:
+        if ((n = dec.sig.length - dec.exp - 1) < 0) {
+            n = 0;
+        }
+        if (n > format->precision) {
+            fn_800EE3A0(&dec, dec.sig.length - (n - format->precision));
+            if ((n = dec.sig.length - dec.exp - 1) < 0) {
+                n = 0;
+            }
+        }
+        if ((m = dec.exp + 1) < 0) {
+            m = 0;
+        }
+        if (m + n > 509) {
+            return 0;
+        }
+        q = (char *)dec.sig.text + dec.sig.length;
+        for (i = 0; i < format->precision - n; i++) {
+            *--p = '0';
+        }
+        for (i = 0; i < n && i < dec.sig.length; i++) {
+            *--p = *--q;
+        }
+        for (; i < n; i++) {
+            *--p = '0';
+        }
+        if (format->precision != 0 || format->alternate_form) {
+            *--p = '.';
+        }
+        if (m != 0) {
+            for (i = 0; i < m - dec.sig.length; i++) {
+                *--p = '0';
+            }
+            for (; i < m; i++) {
+                *--p = *--q;
+            }
+        } else {
+            *--p = '0';
+        }
+        if (dec.sign) {
+            *--p = '-';
+        } else if (format->sign_class == 1) {
+            *--p = '+';
+        } else if (format->sign_class == 2) {
+            *--p = ' ';
+        }
+        break;
+    }
+    return p;
+}
+
 void fn_800EE3A0(Fn800EE3A0Dec *d, int digits) {
     char c;
     char *p;
