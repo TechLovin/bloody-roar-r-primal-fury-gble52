@@ -5873,6 +5873,7 @@ s32 fn_8000CFB4(s32 arg, s32 arg1, s32 arg2, s32 arg3) {
     char *s;
     char *e;
     s32 len;
+    s32 pad[2];
     for (p = *(char ***)(lbl_801AA3C0 + 0x18); (e = *p) != (char *)1; p = (char **)p[2]) {
         s = (char *)arg;
         n = e + 0x1C;
@@ -12338,11 +12339,12 @@ void fn_8001B660(void *arg0, int arg1) {
 }
 
 void fn_8001B954(void *, s32);
-void fn_8001B6A4(void *arg0) {
+void fn_8001B6A4(char *arg0) {
     f32 fn_80047458(M2C_UNK);
-    char *p = arg0;
-    *(int *)(p + 0x120) = 0;
-    *(int *)(p + 0x124) = 0;
+    char *p;
+    *(int *)(arg0 + 0x120) = 0;
+    *(int *)(arg0 + 0x124) = 0;
+    p = arg0;
     *(int *)(p + 0x128) = 0;
     *(int *)(p + 0x12C) = 0;
     *(int *)(p + 0x130) = 0;
@@ -16482,7 +16484,8 @@ void fn_80025EE4(void) {
 void fn_80025FD0(u8 *arg0, s32 arg1) {
     extern St80026 lbl_801AB6B0;
     St80026 *s = &lbl_801AB6B0;
-    s32 i, j;
+    s32 i, j, k;
+    s32 *w;
     s->f0 = 0;
     s->f4 = 0;
     s->f8 = arg1;
@@ -16491,15 +16494,19 @@ void fn_80025FD0(u8 *arg0, s32 arg1) {
     s->f14 = -1;
     s->f18 = 0;
     s->f1C = 0;
+    w = (s32 *)s;
+    k = 0;
     for (i = 0; i < 16; i++) {
         for (j = 0; j < 8; j++) {
-            s->w[i][j] = 0;
-            s->b[i][j] = 0;
+            w[8 + j] = 0;
+            s->b[0][k + j] = 0;
         }
-        for (j = 8; j < 16; j++) {
-            s->w[i][j] = 0;
-            s->b[i][j] = 0;
+        for (j = 0; j < 8; j++) {
+            w[16 + j] = 0;
+            s->b[0][k + 8 + j] = 0;
         }
+        w += 16;
+        k += 16;
     }
     s->f520 = 0;
     s->f524 = arg0;
@@ -59445,7 +59452,7 @@ void fn_800BECA4(s32 arg0) {
         case -1:
             *temp_r28 = 2;
             break;
-        case -2:
+        case -4:
         default:
         case -10:
         case -128:
@@ -71161,7 +71168,6 @@ s32 fn_800E8E4C(u8 *arg0, u32 arg1) {
     extern void fn_800E8F4C(void);
     void fn_8008F00C();
     s32 fn_8008F5E8(s32, s32, s32, s32);
-    s32 t;
     if (arg1 != 0) {
         return 0;
     }
@@ -71182,10 +71188,9 @@ s32 fn_800E8E4C(u8 *arg0, u32 arg1) {
         fn_8000A33C((ObjA3 *)arg0);
         break;
     case 0xF0:
-        t = -1;
-        *(s32 *)(arg0 + 0x1C) = t;
+        *(s32 *)(arg0 + 0x1C) = -1;
         *(s32 *)(lbl_801A8D78 + 0x5C) = *(s32 *)(arg0 + 0x20);
-        *(s32 *)(lbl_801A8D78 + 0x4C) = t;
+        *(s32 *)(lbl_801A8D78 + 0x4C) = -1;
         break;
     }
     return 0;
