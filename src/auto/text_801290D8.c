@@ -12,8 +12,9 @@ u32 fn_80136468(u8);
 
 void fn_801290D8(Obj_801290D8 *obj, Arg_801290D8 *arg) {
     u16 t;
+    u32 flags;
     if (obj->unkAA == 0) {
-        if (arg->flags & 0x8000) {
+        if ((arg->flags >> 16) & 1) {
             obj->unkAA = fn_801360B0() % (s32)(arg->val >> 16);
         } else {
             obj->unkAA = arg->val >> 16;
@@ -30,11 +31,12 @@ dec:
             return;
         }
     }
-    if ((arg->flags & 0x100) && (obj->unk114 & 0x10000000008ULL) == 0x10000000008ULL) {
+    flags = arg->flags;
+    if (((flags >> 8) & 1) && (obj->unk114 & 0x10000000008ULL) == 8) {
         obj->unkAA = 0;
         return;
     }
-    if ((arg->flags & 0x1000000) && (obj->unk114 & 0x20) == 0x20 && fn_80136468(obj->unkF4) == 0) {
+    if (((flags >> 24) & 1) && (obj->unk114 & 0x20) == 0 && fn_80136468(obj->unkF4) == 0) {
         obj->unkAA = 0;
         return;
     }
