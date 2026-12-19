@@ -1655,6 +1655,45 @@ s32 fn_800F3E38(u32 first, u32 last, Buf800F *buf, s32 *size, s32 write) {
     return err;
 }
 
+extern u8 lbl_8019E690[];
+s32 fn_800F3F80(u32 first, u32 last, void *buf, s32 *size, s32 write) {
+    TRKExcStatus_t saved;
+    s32 count;
+    s32 err;
+    u32 *regs;
+    u8 *flag;
+
+    if (last > 0x60) {
+        return 0x701;
+    }
+    saved = gTRKExceptionStatus_8019E69C;
+    flag = &((u8 *)&gTRKExceptionStatus_8019E69C)[0xD];
+    *flag = 0;
+    *size = 0;
+    if (first <= last) {
+        count = last - first + 1;
+        regs = &gTRKCPUState[0x1A8 / 4 + first];
+        *size += count * 4;
+        if (write != 0) {
+            err = fn_800F1B48(buf, regs, count);
+        } else {
+            if ((u8 *)regs <= (u8 *)gTRKCPUState + 0x1EC && (u8 *)regs + (count * 4 - 4) >= (u8 *)gTRKCPUState + 0x1E8) {
+                lbl_8019E690[0] = 1;
+            }
+            if ((u8 *)regs <= (u8 *)gTRKCPUState + 0x278 && (u8 *)regs + (count * 4 - 4) >= (u8 *)gTRKCPUState + 0x278) {
+                lbl_8019E690[1] = 1;
+            }
+            err = fn_800F1E1C(buf, regs, count);
+        }
+    }
+    if (*flag != 0) {
+        *size = 0;
+        err = 0x702;
+    }
+    gTRKExceptionStatus_8019E69C = saved;
+    return err;
+}
+
 s32 fn_800F4274(void *arg0) {
     M2C_FIELD(arg0, s8 *, 0) = 0;
     M2C_FIELD(arg0, s8 *, 1) = 8;
@@ -2976,6 +3015,14 @@ s32 fn_800F9B44(s32 arg0) {
     return 1;
 }
 
+typedef struct FontHdr {
+    u8 pad0[0x10];
+    u16 cellW;
+    u16 cellH;
+    u32 sheetSize;
+    u8 pad18[2];
+    u16 colCount;
+} FontHdr;
 extern s32 fn_800F8EF4(u16);
 u8 *fn_800F9D9C(u8 *s, u32 *out) {
     extern u16 lbl_801FEF38;
@@ -4082,7 +4129,8 @@ u32 fn_800FE88C(s32 chan, u32 val) {
 s32 __EXIProbe(s32 chan) {
     extern long long fn_800EC1E8(long long, long long);
     u8 *ecb = Ecb_801D0840 + chan * 0x40;
-    volatile u32 *reg;
+    volatile u32 *exi = (volatile u32 *)0xCC006800;
+    u32 *ticks = (u32 *)0x800030C0;
     s32 enabled;
     s32 rc;
     u32 status;
@@ -4093,13 +4141,12 @@ s32 __EXIProbe(s32 chan) {
     }
     rc = 1;
     enabled = OSDisableInterrupts();
-    reg = (volatile u32 *)(0xCC006800 + chan * 0x14);
-    status = *reg;
+    status = exi[chan * 5];
     if (!(*(u32 *)(ecb + 0xC) & 8)) {
         if (status & 0x800) {
-            *reg = (*reg & 0x7F5) | 0x800;
+            exi[chan * 5] = (exi[chan * 5] & 0x7F5) | 0x800;
             *(u32 *)(ecb + 0x20) = 0;
-            *(u32 *)(0x800030C0 + chan * 4) = 0;
+            ticks[chan] = 0;
         }
         if (status & 0x1000) {
             u8 *base = (u8 *)0x80000000;
@@ -4107,7 +4154,7 @@ s32 __EXIProbe(s32 chan) {
             s32 now;
             div = (*(u32 *)(base + 0xF8) / 4) / 1000;
             now = (s32)fn_800EC1E8(fn_800EC1E8(OSGetTime(), (u64)div), 100) + 1;
-            tick = (u32 *)(base + 0x30C0 + chan * 4);
+            tick = (u32 *)(base + 0x30C0) + chan;
             if (*tick == 0) {
                 *tick = now;
             }
@@ -4116,12 +4163,12 @@ s32 __EXIProbe(s32 chan) {
             }
         } else {
             *(u32 *)(ecb + 0x20) = 0;
-            *(u32 *)(0x800030C0 + chan * 4) = 0;
+            ticks[chan] = 0;
             rc = 0;
         }
     } else if (!(status & 0x1000) || (status & 0x800)) {
         *(u32 *)(ecb + 0x20) = 0;
-        *(u32 *)(0x800030C0 + chan * 4) = 0;
+        ticks[chan] = 0;
         rc = 0;
     }
     OSRestoreInterrupts(enabled);
@@ -9286,6 +9333,52 @@ s32 fn_80112324(s32 arg0, s32 arg1, u8 *arg2) {
     }
     return fn_8010D1C4(sp14, var_r30);
 }
+
+s32 fn_80112450(s32 arg0, s32 arg1, u8 *arg2, s32 arg3) {
+    extern s32 fn_8010D10C(s32, u8 **);
+    extern s32 fn_8010D1C4(u8 *, s32);
+    extern u8 *fn_8010EE20(u8 *);
+    extern s32 fn_801110D8(u8 *, u8 *);
+    extern void fn_8011212C(u8 *, u8 *);
+    extern long long fn_800EC1E8(long long, long long);
+    extern long long OSGetTime(void);
+    u8 *sp18;
+    s32 r;
+    s32 var_r30;
+    u8 *e;
+    u32 t;
+    if (arg1 < 0 || arg1 >= 0x7F ||
+        (*(u32 *)(arg2 + 0x30) != 0xFFFFFFFF && *(u32 *)(arg2 + 0x30) >= 0x200) ||
+        (*(u32 *)(arg2 + 0x38) != 0xFFFFFFFF && (*(u32 *)(arg2 + 0x38) & 0x1FFF) > 0x1FC0)) {
+        return -0x80;
+    }
+    r = fn_8010D10C(arg0, &sp18);
+    if (r < 0) {
+        return r;
+    }
+    e = fn_8010EE20(sp18) + (arg1 << 6);
+    var_r30 = fn_801110D8(sp18, e);
+    if (var_r30 < 0) {
+        return fn_8010D1C4(sp18, var_r30);
+    }
+    e[7] = arg2[0x2E];
+    *(u32 *)(e + 0x2C) = *(u32 *)(arg2 + 0x30);
+    *(u16 *)(e + 0x30) = *(u16 *)(arg2 + 0x34);
+    *(u16 *)(e + 0x32) = *(u16 *)(arg2 + 0x36);
+    *(u32 *)(e + 0x3C) = *(u32 *)(arg2 + 0x38);
+    fn_8011212C(e, arg2);
+    if (*(u32 *)(e + 0x2C) == 0xFFFFFFFF) {
+        *(u16 *)(e + 0x32) = (*(u16 *)(e + 0x32) & ~3) | 1;
+    }
+    t = *(u32 *)0x800000F8 >> 2;
+    *(u32 *)(e + 0x28) = fn_800EC1E8(OSGetTime(), t);
+    r = fn_8010EFC0(arg0, arg3);
+    if (r < 0) {
+        fn_8010D1C4(sp18, r);
+    }
+    return r;
+}
+
 #pragma peephole reset
 void fn_801125C4(s32 arg0) {
     extern s32 lbl_801FEFA0;
@@ -12404,6 +12497,37 @@ void fn_8011D8A4(u32 arg0, u32 arg1) {
     *(u32 *)0xCC008000 = arg1;
 }
 
+extern f32 lbl_802018E0;
+extern f32 lbl_802018E4;
+extern f32 lbl_802018E8;
+#pragma fp_contract off
+void fn_8011D914(f32 *m, f32 *p, f32 *q, f32 *out0, f32 *out1, f32 *out2, f32 x, f32 y, f32 z) {
+    f32 a, b, c;
+    f32 k, u, v, w;
+    f32 t;
+
+    a = m[3] + (m[2] * z + (m[0] * x + m[1] * y));
+    b = m[7] + (m[6] * z + (m[4] * x + m[5] * y));
+    c = m[11] + (m[10] * z + (m[8] * x + m[9] * y));
+    if (lbl_802018E0 == p[0]) {
+        k = lbl_802018E4 / -c;
+        u = a * p[1] + c * p[2];
+        v = b * p[3] + c * p[4];
+        w = p[6] + c * p[5];
+    } else {
+        u = p[2] + a * p[1];
+        v = p[4] + b * p[3];
+        k = lbl_802018E4;
+        w = p[6] + c * p[5];
+    }
+    t = q[2];
+    *out0 = t * lbl_802018E8 + (q[0] + k * (u * t * lbl_802018E8));
+    t = q[3];
+    *out1 = t * lbl_802018E8 + (q[1] + k * (-v * (t * lbl_802018E8)));
+    t = q[5];
+    *out2 = t + k * (w * (t - q[4]));
+}
+#pragma fp_contract on
 void fn_8011DA88(f32 *arg0, s32 arg1) {
     u8 *g;
     M2C_FIELD(gx, s32 *, 0x420) = arg1;
