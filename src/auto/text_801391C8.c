@@ -22033,7 +22033,7 @@ void fn_80172294(u8 *arg0, u8 *dst, s32 stride, u8 *arg3) {
     arg3[0x14] = arg3[0x10];
 }
 
-extern s32 fn_80172B8C(u8 *, s32 *, u8, u8 *, u16, s32);
+extern s32 fn_80172B8C(u8 *, s32 *, u8, u8 *, s32, s32);
 void fn_801729D0(u8 *arg0, u8 *dst, s32 stride, u8 *arg3) {
     s32 sp[16];
     s32 a;
