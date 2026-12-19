@@ -6,7 +6,7 @@ extern f32 fn_800EC580();
 extern void fn_800EC634(f32);
 
 static inline f32 wrap132478(f32 x) {
-    f32 pad[4];
+    f32 pad[2];
     pad[0] = x;
     fn_800EC634(__fabsf(lbl_802019BC) > __fabsf(x) ? x : x / lbl_802019BC);
     return x - lbl_802019BC * fn_800EC580();
@@ -37,24 +37,24 @@ void fn_80132478(u8 arg0, f32 *out, u32 r5, u32 r6, u32 r7, u32 r8, f32 farg0, f
     fx = lbl_802019D0 * (f32)a;
     fy = lbl_802019D0 * (f32)b;
     if (r8 != 0) {
-        if (__fabsf(lbl_802019BC) > __fabsf(fx)) { f24 = fx; } else { f24 = wrap132478(fx); }
+        f24 = wrap132478(fx);
         i24 = fn_800EC0A0(fx);
         nx = lbl_802019D4 - fx;
-        if (__fabsf(lbl_802019BC) > __fabsf(nx)) { f23 = nx; } else { f23 = wrap132478(nx); }
+        f23 = wrap132478(nx);
         i23 = fn_800EC0A0(nx);
     }
     if (r7 != 0) {
         fx = lbl_802019BC + lbl_802019D8 * (fx - lbl_802019BC);
     }
-    if (__fabsf(lbl_802019BC) > __fabsf(fx)) { f28 = fx; } else { f28 = wrap132478(fx); }
+    f28 = wrap132478(fx);
     i28 = fn_800EC0A0(fx);
-    if (__fabsf(lbl_802019BC) > __fabsf(fy)) { f27 = fy; } else { f27 = wrap132478(fy); }
+    f27 = wrap132478(fy);
     i27 = fn_800EC0A0(fy);
     nx = lbl_802019D4 - fx;
     ny = lbl_802019D4 - fy;
-    if (__fabsf(lbl_802019BC) > __fabsf(nx)) { f26 = nx; } else { f26 = wrap132478(nx); }
+    f26 = wrap132478(nx);
     i26 = fn_800EC0A0(nx);
-    if (__fabsf(lbl_802019BC) > __fabsf(ny)) { f25 = ny; } else { f25 = wrap132478(ny); }
+    f25 = wrap132478(ny);
     i25 = fn_800EC0A0(ny);
 
     if (r8 == 0) {
