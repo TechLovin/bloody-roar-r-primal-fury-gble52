@@ -3633,7 +3633,8 @@ s32 fn_80008D70(s32 arg0, const char *fmt, f32 x, f32 y, ...) {
         return -1;
     }
     if (lbl_801A8958.c != 0) {
-        *(int *)(lbl_801A8958.f - 0x9C) = lbl_801A8958.f;
+        e = (Ent8D70 *)lbl_801A8958.f;
+        ((Ent8D70 **)e)[-0x9C / 4] = e;
     }
     e = (Ent8D70 *)lbl_801A8958.f;
     e->a = 0;
@@ -15807,7 +15808,7 @@ s32 fn_800240B4(void) {
 }
 
 extern void fn_8002FBC8(void);
-extern void fn_8003CD00(void *, s32);
+extern void *fn_8003CD00(void *, s32);
 extern void *fn_8003CE54(s32, s32, s32, s32, s32, s32, s32);
 extern void fn_8002FBC8();
 s32 fn_800240BC(void) {
@@ -24390,15 +24391,15 @@ void fn_8003AA6C(u8 *arg0) {
     extern void fn_800415A8(void *);
     extern void fn_800415C4(void *);
     s32 pad[4];
-    s16 *h = (s16 *)(arg0 + 0x36C);
-    h[0] = 0;
-    h[1] = 0;
-    h[2] = 0;
-    h[3] = 0;
-    h[4] = 0;
-    h[5] = 0;
-    h[6] = 0;
-    h[7] = 0;
+    u8 *p = arg0;
+    *(s16 *)(p + 0x36C) = 0;
+    *(s16 *)(p + 0x36E) = 0;
+    *(s16 *)(arg0 + 0x370) = 0;
+    *(s16 *)(arg0 + 0x372) = 0;
+    *(s16 *)(arg0 + 0x374) = 0;
+    *(s16 *)(arg0 + 0x376) = 0;
+    *(s16 *)(arg0 + 0x378) = 0;
+    *(s16 *)(arg0 + 0x37A) = 0;
     *(s32 *)(arg0 + 0x2BC) = 0; *(s32 *)(arg0 + 0x2FC) = 100;
     *(s32 *)(arg0 + 0x2C0) = 0; *(s32 *)(arg0 + 0x300) = 100;
     *(s32 *)(arg0 + 0x2C4) = 0; *(s32 *)(arg0 + 0x304) = 100;
@@ -26982,7 +26983,7 @@ void fn_8004082C(void *arg) {
             *(s16 *)(p + 0xB0) = 9;
             *(s16 *)(p + 0xB2) = 4;
         } else {
-            *(s16 *)(p + 0xB0) = ((T10_8004082C *)t)->v[(u32)i % 7];
+            *(s16 *)(p + 0xB0) = ((s16 *)((u8 *)t + ((u32)i % 7) * 2))[8];
             *(s16 *)(p + 0xB2) = *q;
         }
         p += 0xC;
@@ -34493,18 +34494,15 @@ void main(void) {
 }
 #pragma inline_depth(smart)
 void fn_8005AB14(Fn8005AB14Obj *arg0) {
-    s16 a = 3;
-    s16 b = 2;
-    s16 c = 0x64;
     arg0->unk0 = 0;
     arg0->unk1 = 0;
     arg0->unk2 = 0;
     arg0->unk3 = 0;
-    arg0->unk4 = a;
+    arg0->unk4 = 3;
     arg0->unk6 = 1;
-    arg0->unk8 = c;
-    arg0->unkA = c;
-    arg0->unkC = c;
+    arg0->unk8 = 0x64;
+    arg0->unkA = 0x64;
+    arg0->unkC = 0x64;
     arg0->unkE = 1;
     arg0->unk10 = 1;
     arg0->unk12 = 1;
@@ -34517,11 +34515,11 @@ void fn_8005AB14(Fn8005AB14Obj *arg0) {
     arg0->unk24 = 0;
     arg0->unk28 = 0;
     arg0->unk2C = 0;
-    arg0->unk30 = a;
-    arg0->unk32 = b;
-    arg0->unk34 = a;
-    arg0->unk36 = b;
-    arg0->unk38 = a;
+    arg0->unk30 = 3;
+    arg0->unk32 = 2;
+    arg0->unk34 = 3;
+    arg0->unk36 = 2;
+    arg0->unk38 = 3;
     arg0->unk3A = 1;
     arg0->unk3C = 0x80;
     arg0->unk3E = 1;
@@ -34538,7 +34536,7 @@ void fn_8005AB14(Fn8005AB14Obj *arg0) {
     arg0->unk54 = 0;
     arg0->unk58 = 0;
     arg0->unk5A = 0;
-    fn_8003A81C(0, b, c, a);
+    fn_8003A81C(0, 2, 0x64, 3);
     fn_8003DE6C(0);
     arg0->unk6 = (s16)fn_800FC194();
     switch (arg0->unk6) {
@@ -63870,27 +63868,27 @@ void fn_800C9F8C(s32 a0, s32 arg1, s32 arg2, s32 arg3) {
     extern void fn_8011B5A8(void *, s32, s32, u16);
     extern void fn_8011B5F0(void *, s32);
     extern void fn_801615F4(void *, s32, void *);
+    s32 idx = arg1;
     struct S *p = (struct S *)a0;
-    s32 type = p->type;
     char sp40[16];
     char sp20[32];
     s32 *base;
     s32 var;
 
-    switch (type) {
+    switch (p->type) {
     case 8: case 9:
         base = &p->items[p->count];
-        if ((u32)type == 8) {
+        if ((u32)p->type == 8) {
             var = 0x10;
         } else {
             var = 0x100;
         }
         fn_8011B5A8(sp40, base[arg2], p->f8, var);
         fn_8011B5F0(sp40, 0);
-        fn_8011B1C8(sp20, p->items[arg1], (u16)p->fc, (u16)p->f10, type, 0, 0, 0, 0);
+        fn_8011B1C8(sp20, p->items[idx], (u16)p->fc, (u16)p->f10, p->type, 0, 0, 0, 0);
         break;
     case 0: case 1: case 2: case 3: case 4: case 5: case 6: case 14:
-        fn_8011AF54(sp20, p->items[arg1], (u16)p->fc, (u16)p->f10, type, 0, 0, 0);
+        fn_8011AF54(sp20, p->items[idx], (u16)p->fc, (u16)p->f10, p->type, 0, 0, 0);
         break;
     default:
         fn_801615F4(lbl_8019A930, 0x16C, lbl_801FEE90);
