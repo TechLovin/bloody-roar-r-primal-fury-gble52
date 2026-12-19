@@ -16191,16 +16191,17 @@ void fn_80163FC4(u8 arg0, f32 farg0, f32 farg1) {
 f32 fn_80163C24(s8 c, s32 *p, f32 a, f32 b);
 
 static inline s32 hexval_f(s32 c) {
+    s32 r = 0;
     if (c < 0x47) {
         if (c < 10) {
-            if (c >= 0) return c - '0';
+            if (c >= 0) r = c - '0';
         } else if (c >= 'A') {
-            return c - 'A' + 10;
+            r = c - 'A' + 10;
         }
     } else if (c < 'g') {
-        if (c >= 'a') return c - 'a' + 10;
+        if (c >= 'a') r = c - 'a' + 10;
     }
-    return 0;
+    return r;
 }
 
 s32 fn_80164088(s8 *str, u8 *col, f32 x, f32 y) {
@@ -16217,9 +16218,9 @@ s32 fn_80164088(s8 *str, u8 *col, f32 x, f32 y) {
             case 'c':
             case 'C': {
                 u8 *s = (u8 *)str + i;
-                col[0] = hexval(s[2]) + hexval(s[1]) * 16;
-                col[1] = hexval(s[4]) + hexval(s[3]) * 16;
-                col[2] = hexval(s[6]) + hexval(s[5]) * 16;
+                col[0] = hexval_f(s[2]) + hexval_f(s[1]) * 16;
+                col[1] = hexval_f(s[4]) + hexval_f(s[3]) * 16;
+                col[2] = hexval_f(s[6]) + hexval_f(s[5]) * 16;
                 i += 6;
                 col[3] = 0xFF;
                 break;
