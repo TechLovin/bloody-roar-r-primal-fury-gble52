@@ -30982,7 +30982,7 @@ extern char lbl_801FE150[];
 extern char lbl_801FE158[];
 extern char lbl_801FE160[];
 s32 fn_8004ACA0(s32 arg0) {
-    extern void fn_8004ACEC(void);
+    extern s32 fn_8004ACEC(u8 *, u32);
     s32 *p = fn_80007EFC(0xA, fn_8004ACEC, 0x30);
     p[7] = 0;
     p[3] = arg0;
@@ -55495,12 +55495,8 @@ s32 fn_800B0D54(f32 *arg0, f32 *arg1, u8 arg2) {
     f32 *y = arg1 + 1;
     f32 *z = arg1 + 2;
     f32 len, inv;
-    f32 az, ax, ay;
 
-    ay = fabs_bits(*y);
-    ax = fabs_bits(arg1[0]);
-    az = fabs_bits(*z);
-    len = az + (ax + ay);
+    len = fabs_bits(arg1[0]) + fabs_bits(arg1[1]) + fabs_bits(arg1[2]);
     if (len != lbl_802011B8) {
         len = fn_80103BF4(arg1);
         if (lbl_802011B8 != len) {
@@ -71910,14 +71906,12 @@ s32 fn_800EA258(Obj800EA *o, s32 arg1, u32 arg2) {
         e = &o->unkF0[i];
         if (o->unk118 == e->pos) {
             switch (e->state) {
+            case 2:
+                return 2;
             case 1:
                 o->unkFC(o, o->unkF0[i].a, arg1);
                 o->unkF0[i].state = 2;
                 return 1;
-            case 2:
-                return 2;
-            default:
-                break;
             }
         }
     }
