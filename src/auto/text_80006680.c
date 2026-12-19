@@ -8668,6 +8668,23 @@ s32 fn_8007BD9C(s32 arg0, s32 arg1, s32 arg2) {
     return arg2;
 }
 
+extern char jumptable_80186C28[];
+void fn_8008363C(void *unused, void **p) {
+    char *t = jumptable_80186C28;
+    p[0xB] = t + 0x528;
+    p[0xC] = t + 0x448;
+    p[0xD] = t + 0x458;
+    p[0xE] = t + 0x498;
+    p[0xF] = t + 0x4A8;
+    p[0x10] = t + 0x4B8;
+    p[0x11] = t + 0x4C8;
+    p[0x12] = t + 0x4D8;
+    p[0x13] = t + 0x4E8;
+    p[0x14] = t + 0x4F8;
+    p[0x15] = t + 0x508;
+    p[0x16] = t + 0x518;
+}
+
 void fn_8008B204(void);
 void fn_800879F8(s32 arg0) {
     switch (arg0) {
