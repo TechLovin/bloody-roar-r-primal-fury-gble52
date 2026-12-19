@@ -1,5 +1,6 @@
 /* Functions from 0x80006680 to 0x800EBFE8, found by decomp-toolkit. */
 #include "common.h"
+#define F(p, T, o) (*(T *)((u8 *)(p) + (o)))
 typedef struct EffPool { u8 pad0[0x64]; u8 *base; u8 *cur; s32 used; } EffPool;
 typedef struct EffNode { struct EffNode *next; u16 flags; u8 active; u8 hi; f32 pos[3]; u32 *dataA; f32 *dataB; f32 f1C; f32 f20; u8 b24; u16 h26; s32 w28; } EffNode;
 static inline void *EffAlloc(EffPool *pool, u32 size) {
@@ -42557,20 +42558,21 @@ void fn_800AB8D0(void *a0, void *a1, s32 a2, s32 a3, s32 a4) {
     extern Q800AB8D0 *lbl_801FF70C;
     extern Obj800AB8D0 *fn_800AB49C();
     typedef struct V3 { f32 x, y, z; } V3;
-    V3 *arg0 = a0;
+    struct { V3 *v; u16 n; u8 t; u16 f; } s;
     u32 *arg1 = a1;
-    u16 arg2 = a2;
-    u8 arg3 = a3;
-    u16 arg4 = a4;
     Obj800AB8D0 *o;
     u32 i;
     u32 flags;
+    s.v = a0;
+    s.n = a2;
+    s.t = a3;
+    s.f = a4;
     o = fn_800AB49C(2);
     if (o != NULL) {
-        flags = arg4;
-        if (arg4 & 0x200) {
+        flags = s.f;
+        if (s.f & 0x200) {
             u32 cur = lbl_801AEEC0.cur;
-            u32 end = cur + arg2 * 12;
+            u32 end = cur + s.n * 12;
             if (end - lbl_801AEEC0.start > 0x40000) {
                 cur = 0;
             } else {
@@ -42582,12 +42584,12 @@ void fn_800AB8D0(void *a0, void *a1, s32 a2, s32 a3, s32 a4) {
                 o->active = 0;
                 return;
             }
-            for (i = 0; i < arg2; i++) {
-                ((V3 *)o->v8)[i] = arg0[i];
+            for (i = 0; i < s.n; i++) {
+                ((V3 *)o->v8)[i] = s.v[i];
             }
             if (!(flags & 0x100)) {
                 cur = lbl_801AEEC0.cur;
-                end = cur + arg2 * 4;
+                end = cur + s.n * 4;
                 if (end - lbl_801AEEC0.start > 0x40000) {
                     cur = 0;
                 } else {
@@ -42599,19 +42601,19 @@ void fn_800AB8D0(void *a0, void *a1, s32 a2, s32 a3, s32 a4) {
                     o->active = 0;
                     return;
                 }
-                for (i = 0; i < arg2; i++) {
+                for (i = 0; i < s.n; i++) {
                     o->vC[i] = arg1[i];
                 }
             } else {
                 o->vC = arg1;
             }
         } else {
-            o->v8 = (f32 *)arg0;
+            o->v8 = (f32 *)s.v;
             o->vC = arg1;
         }
-        o->count = arg2;
-        o->unk7 = arg3;
-        o->flags = arg4;
+        o->count = s.n;
+        o->unk7 = s.t;
+        o->flags = s.f;
         if (lbl_801FF70C != NULL && o != NULL) {
             if (lbl_801FF70C->flags & 1) {
                 if (lbl_801FF70C->shead != NULL) {
