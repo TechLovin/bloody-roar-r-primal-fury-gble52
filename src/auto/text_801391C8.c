@@ -9382,6 +9382,14 @@ s32 fn_8014C834(void) {
 extern void fn_8014C83C(void *);
 extern void fn_8014D028(void *);
 extern void *fn_80154524(void *, u32, u32);
+extern void fn_80103310(void *, void *, void *);
+extern f32 fn_800F01A4(f32);
+extern f32 lbl_80201C18;
+extern f32 lbl_80201C1C;
+extern f32 lbl_80201BD8;
+extern u8 lbl_8017B300[];
+extern M2C_UNK lbl_801FF174;
+extern M2C_UNK lbl_801FF178;
 extern void fn_801551AC(void *, s32, void (*)(s32, s32, void *));
 void fn_8014D598(void *arg0) {
     volatile f32 y;
@@ -16009,6 +16017,130 @@ void fn_8015D458(void *src, void *dst, s32 *a2, s32 *a3) {
         if (d->f5C == 0) *a3 = 0;
     }
     d->f60 = 0;
+}
+
+void fn_8015D860(s32 arg) {
+    ClrNode *n = (ClrNode *)arg;
+    ClrC out[8];
+    u8 *base = (u8 *)lbl_801A77C8;
+    u32 mask = 0;
+    s32 i;
+    f64 sd = lbl_80201E28;
+    f32 sf = lbl_80201E20;
+    for (; n != 0; n = n->next) {
+        u8 idx;
+        if (n->type != 4) fn_801615F4(&lbl_801FF370, 0x586, base + 0x34C);
+        idx = n->idx;
+        if (idx >= 8) continue;
+        mask |= 1 << idx;
+        if (n->kind == 1) {
+            s32 r, g, b;
+            switch (n->fmt) {
+            case 0: {
+                ClrC t;
+                *(u32 *)&t = *(u32 *)n->data;
+                t.c[3] = out[idx].c[3];
+                out[idx] = t;
+                continue;
+            }
+            case 2: {
+                u32 *p = n->data;
+                out[idx].c[0] = p[0] < 0x100 ? p[0] : 0xFF;
+                out[n->idx].c[1] = p[1] < 0x100 ? p[1] : 0xFF;
+                out[n->idx].c[2] = p[2] < 0x100 ? p[2] : 0xFF;
+                continue;
+            }
+            default:
+                switch (n->fmt) {
+                case 1: {
+                    u16 *p = n->data;
+                    r = p[0]; g = p[1]; b = p[2];
+                    break;
+                }
+                case 3: {
+                    f32 *p = n->data;
+                    r = sf * p[0];
+                    g = sf * p[1];
+                    b = sf * p[2];
+                    break;
+                }
+                default: {
+                    f64 *p = n->data;
+                    r = sd * p[0];
+                    g = sd * p[1];
+                    b = sd * p[2];
+                    break;
+                }
+                }
+                break;
+            }
+            if (r > 0xFF) r = 0xFF; else if (r < 0) r = 0;
+            out[idx].c[0] = r;
+            if (g > 0xFF) g = 0xFF; else if (g < 0) g = 0;
+            out[n->idx].c[1] = g;
+            if (b > 0xFF) b = 0xFF; else if (b < 0) b = 0;
+            out[n->idx].c[2] = b;
+        } else {
+            s32 v;
+            u8 val;
+            switch (n->fmt) {
+            case 0:
+                val = *(u8 *)n->data;
+                break;
+            case 1:
+                v = *(u16 *)n->data;
+                if (v > 0xFF) v = 0xFF; else if (v < 0) v = 0;
+                val = v;
+                break;
+            case 2:
+                v = *(s32 *)n->data;
+                if (v > 0xFF) v = 0xFF; else if (v < 0) v = 0;
+                val = v;
+                break;
+            case 3:
+                v = sf * *(f32 *)n->data;
+                if (v > 0xFF) v = 0xFF; else if (v < 0) v = 0;
+                val = v;
+                break;
+            default:
+                v = sd * *(f64 *)n->data;
+                if (v > 0xFF) v = 0xFF; else if (v < 0) v = 0;
+                val = v;
+                break;
+            }
+            if (idx < 4) {
+                switch (n->chan) {
+                case 0: out[idx].c[0] = val; break;
+                case 1: out[idx].c[1] = val; break;
+                case 2: out[idx].c[2] = val; break;
+                default: out[idx].c[3] = val; break;
+                }
+            } else if (n->chan == 3) {
+                out[idx].c[3] = val;
+            } else {
+                out[idx].c[0] = val;
+                out[n->idx].c[1] = val;
+                out[n->idx].c[2] = val;
+            }
+        }
+    }
+    if (mask != 0) {
+        fn_80119280();
+        for (i = 0; i < 4; i++) {
+            if (mask & (1 << i)) {
+                u32 c = *(u32 *)&out[i];
+                fn_8011C8CC(*(s32 *)(base + 0x330 + i * 4), (ClrC *)&c);
+            }
+        }
+        for (i = 4; i < 7; i++) {
+            if (mask & (1 << i)) {
+                u32 c = *(u32 *)&out[i];
+                fn_8011C7E4(*(s32 *)(base + 0x330 + i * 4), (ClrC *)&c);
+            }
+        }
+        fn_8013D240(0x10);
+        fn_80119280();
+    }
 }
 
 extern s32 lbl_801A7A04[];
