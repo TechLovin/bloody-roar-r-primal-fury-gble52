@@ -44,7 +44,7 @@ typedef struct PoolHdr {
 } PoolHdr;
 typedef struct S5AF0C { u8 pad[0x10]; s16 id; u8 pad2[0xE]; u32 cur; u32 max; } S5AF0C;
 #define SETUP_80177E80(ioff, o) \
-    { u32 *p = (u32 *)(base + *(u32 *)(a1 + (ioff))); u32 v = *p; \
+    { u32 off = *(u32 *)(a1 + (ioff)); u32 *p = (u32 *)(base + off); u32 v = *p; \
     *(u32 *)(c + (o) + 4) = v; \
     if (v == 0) *(u32 *)(c + (o)) = 0; else *(u32 *)(c + (o)) = (u32)(p + 1); } \
     *(s32 *)(c + (o) + 0xc) = -1;
@@ -22339,6 +22339,82 @@ void fn_80172294(u8 *arg0, u8 *dst, s32 stride, u8 *arg3) {
     arg3[0x14] = arg3[0x10];
 }
 
+s32 fn_80172448(u8 *ctx, s32 *out, u8 *base, s32 stride, s32 idx) {
+    u8 *c16 = ctx + idx * 16;
+    u8 *p = *(u8 **)(c16 + 0x61dc);
+    u8 *q;
+    u32 v;
+    u8 *src;
+    s32 step;
+    u32 lo = 0, hi = 0;
+    u32 flag;
+    u8 buf[16];
+    u8 *node;
+    u8 *tab;
+    s32 n;
+    s32 a, b;
+    s32 m, s;
+
+    *(u8 **)(c16 + 0x61dc) = p + 1;
+    q = *(u8 **)(c16 + 0x61dc);
+    *(u8 **)(c16 + 0x61dc) = q + 1;
+    v = *q;
+    v |= *p << 8;
+    if (ctx[0x6260] != 0) {
+        step = stride << ((v >> 12) & 1);
+        src = base + ((v >> 6) & 0x1F) * stride + (v & 0x3F);
+        flag = 0x800;
+    } else {
+        step = stride << ((v >> 11) & 1);
+        src = base + (v & 0x3F) * stride + ((v >> 6) & 0x1F);
+        flag = 0x1000;
+    }
+    if (!((v & 0xFFFF) & (flag & 0xFFFF))) {
+#define G1(r) buf[r] = src[0]; lo |= 1 << src[0]; hi |= 0x80000000U >> src[0]; \
+    buf[r+1] = src[1]; lo |= 1 << src[1]; hi |= 0x80000000U >> src[1]; \
+    buf[r+2] = src[2]; lo |= 1 << src[2]; hi |= 0x80000000U >> src[2]; \
+    buf[r+3] = src[3]; lo |= 1 << src[3]; hi |= 0x80000000U >> src[3]; src += step;
+        G1(0) G1(4) G1(8) G1(12)
+    } else {
+#define G2(r) buf[r] = src[0]; lo |= 1 << src[0]; hi |= 0x80000000U >> src[0]; \
+    buf[r+1] = src[2]; lo |= 1 << src[2]; hi |= 0x80000000U >> src[2]; \
+    buf[r+2] = src[4]; lo |= 1 << src[4]; hi |= 0x80000000U >> src[4]; \
+    buf[r+3] = src[6]; lo |= 1 << src[6]; hi |= 0x80000000U >> src[6]; src += step;
+        G2(0) G2(4) G2(8) G2(12)
+    }
+    a = __cntlzw(hi);
+    b = 31 - __cntlzw(lo);
+    tab = ctx + idx * 0x14;
+    node = *(u8 **)(tab + 0x6160);
+    n = *(s32 *)(node + 4);
+    while (n >= 0x100) {
+        n = *(s32 *)(node + (fn_80171C50(tab + 0x6150) << 11) + n * 4 + 8);
+    }
+    m = *(s32 *)(node + n * 4 + 8) + ((v & 0xFFFF) >> 13 & 3);
+    if (v & 0x8000) {
+        m = m * -(s32)lbl_801FD008[b - a];
+    } else {
+        m = m * (s32)lbl_801FD008[b - a];
+    }
+    out[0] = m * buf[0]; s = out[0];
+    out[1] = m * buf[1]; s += out[1];
+    out[2] = m * buf[2]; s += out[2];
+    out[3] = m * buf[3]; s += out[3];
+    out[4] = m * buf[4]; s += out[4];
+    out[5] = m * buf[5]; s += out[5];
+    out[6] = m * buf[6]; s += out[6];
+    out[7] = m * buf[7]; s += out[7];
+    out[8] = m * buf[8]; s += out[8];
+    out[9] = m * buf[9]; s += out[9];
+    out[10] = m * buf[10]; s += out[10];
+    out[11] = m * buf[11]; s += out[11];
+    out[12] = m * buf[12]; s += out[12];
+    out[13] = m * buf[13]; s += out[13];
+    out[14] = m * buf[14]; s += out[14];
+    out[15] = m * buf[15]; s += out[15];
+    return s >> 4;
+}
+
 #define G(o, i, a, b) v[i] = p[o]; a |= 1 << p[o]; b |= 0x80000000 >> p[o];
 #define ROW(o0, o1, o2, o3, r, a, b) G(o0, r, a, b) G(o1, r + 1, a, b) G(o2, r + 2, a, b) G(o3, r + 3, a, b)
 #define BLOCK(a, b, s0, s1, s2, s3) \
@@ -23705,8 +23781,8 @@ void fn_80177E5C(s32 arg0, s32 arg1, s32 arg2, s32 arg3) {
 
 extern void fn_80177004(void *, s32, s32, s32);
 void fn_80177E80(u8 **arg0, u8 *a1, s32 arg2, s32 arg3, s32 arg4) {
-    u8 *base = a1 + 0x4c;
     u8 *c = *arg0;
+    u8 *base = a1 + 0x4c;
     u32 *p;
     s32 *q;
     c[0x6cd0] = a1[1];
