@@ -13,7 +13,6 @@ typedef struct RelocFile {
     u32 nC;
     u32 n10;
     u32 pad14[3];
-    u32 unk_0x1C;
     u32 p20;
     u32 *p24;
     u32 p28;
