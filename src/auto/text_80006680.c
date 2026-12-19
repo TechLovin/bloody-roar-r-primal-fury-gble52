@@ -11324,7 +11324,6 @@ void fn_8001CAB4(u8 *a, s32 b, s32 c) {
     else z = (F5A4(s32, 0x800) << 8) / F5A4(s32, 0x218);
     switch (F5A4(s32, 0x7F4)) {
     case -1:
-    case 0:
         break;
     case 6:
         switch (b) {
@@ -26204,7 +26203,7 @@ s32 fn_8005E2F4(void *, s32, s32, s32);
 s32 fn_8005D61C(void *, s32, s32, s32);
 s32 fn_80062E38(void *);
 s32 fn_8006685C();
-s32 fn_80067020(void *);
+s32 fn_80067020();
 s32 fn_80068578(void *, s32);
 s32 fn_80068A00(void *, s32);
 s32 fn_8005CB24(u8 *arg0) {
