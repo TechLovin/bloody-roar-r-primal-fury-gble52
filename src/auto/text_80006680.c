@@ -8773,7 +8773,7 @@ void fn_800265E4(s32 arg0) {
     extern St80026 lbl_801AB6B0;
     extern s32 lbl_801FDE9C;
     St80026 *s = &lbl_801AB6B0;
-    s32 i;
+    u32 i;
 
     if (!(s->fC & 0x40) && lbl_801FDE9C >= 0 && (s->fC & 2) && (s->fC & 4) && arg0 != 0) {
         s->f10 = -1;
@@ -16536,6 +16536,68 @@ void *fn_8009EFB8(u8 arg0, void *arg1) {
         break;
     }
     return var_r31;
+}
+
+void *fn_8009F0D0(u8 arg0, u8 *arg1) {
+    extern u8 lbl_801ADDE8[];
+    extern void *fn_80154220(void *);
+    extern void fn_800B116C(void);
+    extern void fn_800B12B8(u8 *, s32);
+    extern s16 fn_800B1188(s32);
+    extern void fn_8009EE24(void);
+    u8 *q = lbl_801ADDE8;
+    u16 *var_r30;
+    u8 *var_r31;
+    switch (arg0) {
+    case 0:
+        fn_801543A0(q + 0x7C, 0x10, 4);
+        var_r30 = 0;
+        break;
+    case 4:
+        var_r30 = fn_80154220(q + 0x7C);
+        if (var_r30 != 0) {
+            var_r30[1] = 0;
+            var_r30[0] = 0;
+            var_r30[3] = 0;
+            var_r30[2] = 0;
+            if (arg1 != 0) {
+                var_r31 = *(u8 **)(arg1 + 0x28);
+            }
+            if (var_r31 != 0) {
+                fn_800B116C();
+                fn_800B12B8(var_r31, 0xFF);
+                var_r30[4] = fn_800B1188(0);
+                *(u8 **)(var_r30 + 6) = var_r31;
+            } else {
+                *(u8 **)(var_r30 + 6) = 0;
+            }
+        }
+        break;
+    case 5:
+        var_r30 = fn_80154220(q + 0x7C);
+        if (var_r30 != 0) {
+            var_r30[1] = 0;
+            var_r30[0] = 0;
+            var_r30[3] = 0;
+            var_r30[2] = 0;
+            if (arg1 != 0) {
+                var_r31 = *(u8 **)(arg1 + 0x28);
+            }
+            if (var_r31 != 0) {
+                fn_800B116C();
+                fn_800B12B8(var_r31, 0xFF);
+                var_r30[4] = fn_800B1188(0);
+                *(u8 **)(var_r30 + 6) = var_r31;
+            } else {
+                *(u8 **)(var_r30 + 6) = 0;
+            }
+            if (arg1 != 0) {
+                fn_80163294(arg1, 2, fn_8009EE24, var_r30);
+            }
+        }
+        break;
+    }
+    return var_r30;
 }
 
 s32 fn_8009F248(u8 arg0, u32 arg1) {
