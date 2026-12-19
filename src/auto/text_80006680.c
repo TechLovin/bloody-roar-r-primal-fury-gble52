@@ -17339,27 +17339,28 @@ s32 fn_8005A43C(void *unused, char *arg) {
     s32 mask[2];
     s32 i;
     u32 *pad;
+    s32 *st = (s32 *)(arg + 0x174);
     mask[0] = lbl_80200B28;
     mask[1] = lbl_80200B2C;
     pad = (u32 *)lbl_801AA12C;
     for (i = 0; i < 2; i++) {
         if (*(u32 *)(arg + 0x148) & mask[i]) {
-            switch (*(s32 *)(arg + i * 4 + 0x174)) {
+            switch (st[i]) {
             case 0: {
                 char *o = *(char **)(arg + i * 0x4C + 0x48);
                 *(s32 *)(o + 0x60) = -0xF0;
                 *(s32 *)(o + 0x28) = 0x1E;
                 *(u32 *)(o + 8) |= 4;
-                (*(s32 *)(arg + i * 4 + 0x174))++;
+                st[i]++;
                 break;
             }
             case 1: {
                 char *o = *(char **)(arg + i * 0x4C + 0x48);
                 if (!(*(u32 *)(o + 8) & 4)) {
                     do {
-                        *(s32 *)(arg + i * 4 + 0x17C) += 1;
-                        if (*(s32 *)(arg + i * 4 + 0x17C) >= 4) *(s32 *)(arg + i * 4 + 0x17C) = 0;
-                        switch (*(s32 *)(arg + i * 4 + 0x17C)) {
+                        st[i + 2] += 1;
+                        if (st[i + 2] >= 4) st[i + 2] = 0;
+                        switch (st[i + 2]) {
                         case 0: if (pad[9] & 4) continue; break;
                         case 1: if (pad[9] & 8) continue; break;
                         case 2: if (pad[9] & 1) continue; break;
@@ -17369,13 +17370,13 @@ s32 fn_8005A43C(void *unused, char *arg) {
                         break;
                     } while (1);
                     {
-                        u8 c = (&lbl_80200B20)[*(s32 *)(arg + i * 4 + 0x17C)];
+                        u8 c = (&lbl_80200B20)[st[i + 2]];
                         *(u32 *)(o + 0x128) = c | (c << 8);
                     }
                     *(s32 *)(o + 0x60) = -1;
                     *(s32 *)(o + 0x28) = 0x1E;
                     *(u32 *)(o + 8) |= 4;
-                    (*(s32 *)(arg + i * 4 + 0x174))++;
+                    st[i]++;
                 }
                 break;
             }
@@ -17383,12 +17384,12 @@ s32 fn_8005A43C(void *unused, char *arg) {
                 char *o = *(char **)(arg + i * 0x4C + 0x48);
                 if (!(*(u32 *)(o + 8) & 4)) {
                     (&lbl_801FF570)[i] = 10;
-                    *(s32 *)(arg + i * 4 + 0x174) = 3;
+                    st[i] = 3;
                 }
                 break;
             }
             case 3:
-                if ((&lbl_801FF570)[i] == 0) *(s32 *)(arg + i * 4 + 0x174) = 0;
+                if ((&lbl_801FF570)[i] == 0) st[i] = 0;
                 else (&lbl_801FF570)[i] = (&lbl_801FF570)[i] - 1;
                 break;
             }
@@ -33784,29 +33785,3 @@ void *__va_arg(__va_list_struct *ap, unsigned char type) {
 }
 typedef struct Ent { s32 a; s32 b; s32 c; s32 d; u8 e; u8 pad; u16 f; s32 g; } Ent;
 extern void fn_800B1104(void);
-extern s32 lbl_801FF7AC;
-s32 fn_8011591C();
-void fn_800BBB58(s32);
-
-static inline s32 chk_state(void) {
-    s32 r;
-    if (lbl_801FF7AC == 0) {
-        r = 1;
-    } else if (fn_8011591C() == 0) {
-        r = 3;
-    } else {
-        r = 0;
-    }
-    return r;
-}
-
-static inline s32 dvd_not_ready(void) {
-    s32 r = chk_state();
-    if (r != 0) {
-        if (r != 1) {
-            fn_800BBB58(1);
-        }
-        return 1;
-    }
-    return 0;
-}
