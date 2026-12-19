@@ -10180,7 +10180,7 @@ void fn_80022774(void *arg0, s32 arg1) {
 extern char lbl_8017D418[];
 extern char lbl_8017D434[];
 extern char lbl_801FDE70, lbl_801FDE74, lbl_801FDE7C, lbl_801FDE80;
-void fn_80022CF8(u8 *arg0) {
+void fn_80022CF8(u8 *arg0, s32 unused) {
     s32 i;
     fn_80008924(lbl_8017D418, *(s16 *)(arg0 + 0x7D2) + 1, *(s16 *)(arg0 + 0x7D4) + 1, *(s16 *)(arg0 + 0x790));
     fn_80008924(lbl_8017D434, *(s16 *)(arg0 + 0x7D6));
