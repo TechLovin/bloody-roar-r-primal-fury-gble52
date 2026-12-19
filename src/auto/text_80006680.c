@@ -4383,7 +4383,7 @@ void fn_8000B80C(s32 arg0) {
     *(s32 *)lbl_801FF340 = var_r31;
 }
 
-void fn_8000B850(void) {
+void fn_8000B850() {
     M2C_UNK fn_8000B88C();
     M2C_UNK fn_8000C1BC(M2C_UNK, M2C_UNK);
     M2C_UNK fn_8000C874(M2C_UNK);
