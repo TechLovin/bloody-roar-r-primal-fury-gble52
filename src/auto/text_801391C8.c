@@ -2243,9 +2243,7 @@ s32 fn_8013F7BC(s32 a0) {
     u16 *p;
     if (arg0 != 0) {
         d = fn_8013F95C();
-        if (d != 0) {
-            d->flags = d->flags | (arg0->flags & 0x30000000);
-        }
+        orFlags13F7BC(d, arg0->flags & 0x30000000);
         fn_801406EC(d, lbl_80201AF0);
         fn_801406FC(d, arg0->f4);
         r = fn_801466A8(arg0->p8);
@@ -7141,7 +7139,7 @@ void fn_80158308(void *arg0) {
     fn_801586BC(arg0);
 }
 
-void fn_80158390(void *arg0, void *arg1, f32 farg0) {
+void fn_80158390(s32 *arg0, void *arg1, f32 farg0) {
     M2C_UNK fn_80103B34(void *, void *, void *);
     M2C_UNK fn_80103B7C(void *, void *, f32);
     f32 fn_80103BF4(void *);
@@ -7168,16 +7166,16 @@ void fn_80158390(void *arg0, void *arg1, f32 farg0) {
         if (!(farg0 > lbl_80201DB8)) {
             fn_801615F4(file, 0x21E, file + 0x11C);
         }
-        fn_801436D0(M2C_FIELD(arg0, s32 *, 4), sp20);
+        fn_801436D0(arg0[1], sp20);
         fn_8014206C(arg1, sp14);
         fn_80103B7C(sp14, sp14, farg0 / fn_80103BF4(sp14));
         fn_80103B34(sp20, sp14, sp2C);
-        fn_80143814(M2C_FIELD(arg0, s32 *, 4), sp2C);
+        fn_80143814(arg0[1], sp2C);
         break;
     case 2:
     case 3:
         fn_8014206C(arg1, sp2C);
-        fn_80143814(M2C_FIELD(arg0, s32 *, 4), sp2C);
+        fn_80143814(arg0[1], sp2C);
         break;
     default:
         fn_801615F4(file, 0x22E, &lbl_801FF328);
@@ -7896,8 +7894,8 @@ void fn_8015E4C4(u8 **a, s32 *b, u8 *node, s32 n, s32 depth) {
 }
 
 void fn_8015EA38(s32 n, u32 *src, u32 *dst) {
+    u32 old, row, *p;
     s32 i, j, changed;
-    u32 *p, row, old;
     for (i = 0; i < n; i++) {
         dst[i] = src[i];
     }
@@ -9307,8 +9305,8 @@ s32 fn_801664F4(void *arg0, void *arg1, f32 farg0, f32 farg1) {
             fn_8014D598(arg1);
         }
     }
-    dy = *(f32 *)((char *)arg1 + 0x60) - *(f32 *)((char *)arg0 + 0x44);
     dx = *(f32 *)((char *)arg1 + 0x50) - *(f32 *)((char *)arg0 + 0x40);
+    dy = *(f32 *)((char *)arg1 + 0x60) - *(f32 *)((char *)arg0 + 0x44);
     dz = *(f32 *)((char *)arg1 + 0x70) - *(f32 *)((char *)arg0 + 0x48);
     d = dz * dz + (dx * dx + dy * dy);
     if (d <= farg1 * farg1) {
