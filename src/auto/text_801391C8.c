@@ -12,14 +12,16 @@ typedef struct Src142200 {
     do { \
         RcObj142200 *o_; \
         u16 v_; \
+        u16 *cp_; \
         s32 r_; \
         if ((self) != NULL) { \
             o_ = (self)->fld; \
             if (o_ != NULL) { \
-                v_ = o_->cnt; \
+                cp_ = &o_->cnt; \
+                v_ = *cp_; \
                 r_ = (v_ == 0xFFFF); \
                 if (r_ == 0) { \
-                    o_->cnt = v_ - 1; \
+                    *cp_ = v_ - 1; \
                     r_ = (v_ == 0); \
                 } \
                 if (r_ != 0 && o_ != NULL) { \
@@ -4877,6 +4879,8 @@ void fn_80141220(u8 *arg0) {
     s32 sp34;
     f32 sp28[3];
     s32 sp24;
+    s32 *p24 = &sp24;
+    s32 *p34 = &sp34;
     u8 *vec = arg0 + 0x54;
     u8 **tbl = (u8 **)lbl_801F99D0;
     s32 cnt = 0;
@@ -4941,7 +4945,7 @@ void fn_80141220(u8 *arg0) {
         }
         if (flags & 0x14) {
             sp24 = *(s32 *)(o + 0x10);
-            fn_8011A6C0(o + 0x50, &sp24);
+            fn_8011A6C0(o + 0x50, p24);
             *(s32 *)(o + 0x14) = *(s32 *)(o + 0x10);
             *(u16 *)(o + 8) |= 0x80;
             switch (*(u16 *)(o + 8) & 3) {
@@ -5002,7 +5006,7 @@ void fn_80141220(u8 *arg0) {
         }
         if (o != NULL) {
             sp34 = *(s32 *)(o + 0x10);
-            fn_80140B18(&sp34, *(f32 *)(o + 0x38));
+            fn_80140B18(p34, *(f32 *)(o + 0x38));
         }
     }
 }
@@ -5383,81 +5387,79 @@ s32 fn_801421E8(void *arg0) {
     return 0;
 }
 
-s32 fn_80142200(void *arg0, void *arg1) {
+s32 fn_80142200(Dst142200 *self, Src142200 *src) {
     extern char lbl_801A6110[];
     extern M2C_UNK lbl_801FF0D0;
     extern M2C_UNK lbl_801FF0F0;
     extern void *fn_801563E8(s32);
     extern void fn_8016164C(void *, s32, void *);
     extern void OSReport(const char *, ...);
-    u8 *src = (u8 *)arg1;
-    u8 *self = (u8 *)arg0;
-    void *n;
+    RcObj142200 *n;
     f32 *s;
-    *(s32 *)(self + 0x10) = *(s32 *)(src + 0xC);
+    self->i10 = src->i0C;
     if (self != NULL) {
-        *(u16 *)(self + 8) = *(u16 *)(self + 8) | *(u16 *)(src + 8);
+        self->flags = self->flags | src->flags;
     }
-    switch (*(u16 *)(src + 8) & 3) {
+    switch (src->flags & 3) {
     case 0:
         break;
     case 1:
-        n = fn_801563E8(*(s32 *)(src + 0x10));
-        REL_SET(self, 0x18, n);
+        n = fn_801563E8(src->i10);
+        REL_SET2(self, objA, n);
         break;
     case 2:
-        n = fn_801563E8(*(s32 *)(src + 0x10));
-        REL_SET(self, 0x18, n);
-        if (*(u16 *)(src + 0xA) & 1) {
+        n = fn_801563E8(src->i10);
+        REL_SET2(self, objA, n);
+        if (src->flagsA & 1) {
             if (self != NULL) {
-                *(u16 *)(self + 8) |= 0x40;
+                self->flags |= 0x40;
             }
-            s = *(f32 **)(src + 0x18);
+            s = src->vals;
             if (self != NULL) {
-                *(f32 *)(self + 0x2C) = s[3];
-                *(f32 *)(self + 0x30) = s[4];
-                *(f32 *)(self + 0x34) = s[5];
+                self->f2C = s[3];
+                self->f30 = s[4];
+                self->f34 = s[5];
             }
         } else {
-            s = *(f32 **)(src + 0x18);
+            s = src->vals;
             if (self != NULL) {
-                *(f32 *)(self + 0x2C) = s[1];
-                *(f32 *)(self + 0x28) = s[0];
-                *(s32 *)(self + 0x30) = ((s32 *)s)[2];
+                self->f2C = s[1];
+                self->f28 = s[0];
+                *(s32 *)&self->f30 = ((s32 *)s)[2];
             }
         }
         break;
     case 3:
-        n = fn_801563E8(*(s32 *)(src + 0x10));
-        REL_SET(self, 0x18, n);
-        n = fn_801563E8(*(s32 *)(src + 0x14));
-        REL_SET(self, 0x1C, n);
-        if (*(u16 *)(src + 0xA) != 0) {
+        n = fn_801563E8(src->i10);
+        REL_SET2(self, objA, n);
+        n = fn_801563E8(src->i14);
+        REL_SET2(self, objB, n);
+        if (src->flagsA != 0) {
             if (self != NULL) {
-                *(u16 *)(self + 8) |= 0x40;
+                self->flags |= 0x40;
             }
-            s = *(f32 **)(src + 0x18);
+            s = src->vals;
             if (self != NULL) {
-                *(f32 *)(self + 0x20) = s[0];
-                *(f32 *)(self + 0x24) = s[1];
-                *(f32 *)(self + 0x28) = s[2];
+                self->f20 = s[0];
+                self->f24 = s[1];
+                self->f28 = s[2];
             }
             if (self != NULL) {
-                *(f32 *)(self + 0x2C) = s[3];
-                *(f32 *)(self + 0x30) = s[4];
-                *(f32 *)(self + 0x34) = s[5];
+                self->f2C = s[3];
+                self->f30 = s[4];
+                self->f34 = s[5];
             }
         } else {
-            s = *(f32 **)(src + 0x18);
+            s = src->vals;
             if (self != NULL) {
-                *(f32 *)(self + 0x2C) = s[3];
-                *(f32 *)(self + 0x28) = s[2];
-                *(s32 *)(self + 0x30) = ((s32 *)s)[4];
+                self->f2C = s[3];
+                self->f28 = s[2];
+                *(s32 *)&self->f30 = ((s32 *)s)[4];
             }
-            s = *(f32 **)(src + 0x18);
+            s = src->vals;
             if (self != NULL) {
-                *(f32 *)(self + 0x20) = s[0];
-                *(s32 *)(self + 0x24) = ((s32 *)s)[1];
+                self->f20 = s[0];
+                *(s32 *)&self->f24 = ((s32 *)s)[1];
             }
         }
         break;
