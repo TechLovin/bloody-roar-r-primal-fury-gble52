@@ -21078,13 +21078,14 @@ s32 fn_800C8FB4(s32 arg0, void *arg1v, void *arg2v, void *arg3v, void *arg4v) {
     extern void fn_800EF0E8(void *, const char *);
     extern s32 fn_800EEF54(const char *, void *);
     extern void fn_800ED4AC(void *, void *, s32, s32, s32, ...);
+    char *arg1 = arg1v;
     char *t;
     s32 *f;
+    char *it;
     char *e;
     s32 n;
-    char *cnt;
     char *node;
-    char *arg1 = arg1v;
+    char *cnt;
     if ((u32)strlen(arg1) >= 0x20) {
         return 0;
     }
@@ -21116,12 +21117,12 @@ s32 fn_800C8FB4(s32 arg0, void *arg1v, void *arg2v, void *arg3v, void *arg4v) {
     *(char **)(node + 0xC) = *(char **)(cnt + 0xC);
     *(char **)(cnt + 0xC) = node + 4;
     *(s32 *)(cnt + 0x10) = *(s32 *)(cnt + 0x10) + 1;
-    cnt = *(char **)(cnt + 0xC);
-    while ((e = *(char **)cnt) != (char *)1) {
+    it = *(char **)(cnt + 0xC);
+    while ((e = *(char **)it) != (char *)1) {
         if (fn_800EEF54(arg1, e + 0x10) == 0) {
             n++;
         }
-        cnt = *(char **)(cnt + 8);
+        it = *(char **)(it + 8);
     }
     if (n > 1) {
         fn_800ED4AC(node + 0x30, lbl_801FEE88, 0x28, n, 0x29);
@@ -22192,6 +22193,13 @@ s32 *fn_800DB4CC(s32 a, u8 *arg1, s32 *arg2) {
     fn_80008544(0x10, 0x800, 1);
     return arg2 + 7;
 }
+
+typedef struct E7BC {
+    s32 unk0; s32 unk4; struct E7BC *unk8; s32 unkC; s32 unk10;
+    u8 pad14[0x20]; s32 unk34; u8 pad38[0xC]; s32 unk44; s32 unk48;
+    u8 pad4C[8]; s16 unk54; u8 pad56[4]; s16 unk5A; u8 pad5C[4];
+    void *unk60; u8 pad64[8]; f32 unk6C; f32 unk70; s32 unk74;
+} E7BC;
 
 char *fn_800DB5F0(s32 a0, s32 a1, char *arg2) {
     extern void fn_80008544(s32, s32, s32);
