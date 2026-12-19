@@ -1,5 +1,13 @@
 /* Functions from 0x801391C8 to 0x8017882C, found by decomp-toolkit. */
 #include "common.h"
+typedef struct RelocEnt {
+    u32 count;
+    u32 type;
+    u8 pad[0xC];
+    u16 unk14;
+    u16 unk16;
+    u32 slots[1];
+} RelocEnt;
 typedef struct VtxFmt478C4 {
     int pad0;
     int idxType;
