@@ -6690,13 +6690,13 @@ void fn_8000E3CC(s32 arg0) {
 u32 fn_8000E46C(arg0)
 const char *arg0;
 {
+    const char *s;
     s32 len;
     E88 *g;
     E4 *p;
     s32 i;
     s32 j;
     E20 *e;
-    const char *s;
     for (i = 0; i < lbl_801FF4C0; i++) {
         g = &lbl_801FF4C8[i];
         lbl_801FF4CC = g;
@@ -56143,7 +56143,6 @@ extern u16 fn_8003A930(void *, s32);
 u32 fn_800B3384(BufState *s, char *arg1, s32 arg2) {
     s32 neg = 0;
     u32 ret = 0;
-    u32 v = 0;
     s32 t = fn_800468F4(0);
     if (!(s->flags & 0x10)) {
         if ((((t + *(s32 *)(arg1 + 0x18C)) << 16) >> 16) < 0) {
@@ -56153,7 +56152,7 @@ u32 fn_800B3384(BufState *s, char *arg1, s32 arg2) {
         }
         ret = fn_8003A930(lbl_801AA6A0 + *(s32 *)((char *)s + 4) * 16 + 0x914, arg2);
         if (neg != 0) {
-            v = ret & ~3;
+            u32 v = ret & ~3;
             if (ret & 2) v |= 1;
             if (ret & 1) v |= 2;
             ret = v;
@@ -61930,25 +61929,27 @@ void fn_800C6044(void) {
 
 void fn_800C6074(void) {
     u8 *p;
-    while ((void *)lbl_801FFFEC[0x28 / 4] != 0) {
-        fn_8016247C();
+    void *q;
+    s32 pad[6];
+    while ((q = (void *)lbl_801FFFEC[0x28 / 4]) != 0) {
+        fn_8016247C(q);
     }
     while ((p = (u8 *)lbl_801FFFEC[0x2C / 4]) != 0) {
         fn_8016C370(0);
         p[6] = 0xFF;
         fn_8016247C(p);
     }
-    while ((void *)lbl_801FFFEC[0x30 / 4] != 0) {
-        fn_8016247C();
+    while ((q = (void *)lbl_801FFFEC[0x30 / 4]) != 0) {
+        fn_8016247C(q);
     }
-    while ((void *)lbl_801FFFEC[0x34 / 4] != 0) {
-        fn_8016247C();
+    while ((q = (void *)lbl_801FFFEC[0x34 / 4]) != 0) {
+        fn_8016247C(q);
     }
-    while ((void *)lbl_801FFFEC[0x38 / 4] != 0) {
-        fn_8016247C();
+    while ((q = (void *)lbl_801FFFEC[0x38 / 4]) != 0) {
+        fn_8016247C(q);
     }
-    while ((void *)lbl_801FFFEC[0x40 / 4] != 0) {
-        fn_8016247C();
+    while ((q = (void *)lbl_801FFFEC[0x40 / 4]) != 0) {
+        fn_8016247C(q);
     }
 }
 
@@ -64267,19 +64268,15 @@ void fn_800CB1BC(s32 *arg0) {
         push_free(lbl_801FF83C, *p);
         p = (s32 **) p[2];
     }
-    q = (s32 **) arg0;
-    for (i = 0; i < arg0[0x30 / 4]; i++) {
+    for (q = (s32 **) arg0, i = 0; i < arg0[0x30 / 4]; i++, q++) {
         push_free(lbl_801FF848, q[0x10 / 4]);
-        q++;
     }
-    q = (s32 **) arg0;
-    for (i = 0; i < arg0[0x54 / 4]; i++) {
+    for (q = (s32 **) arg0, i = 0; i < arg0[0x54 / 4]; i++, q++) {
         push_free(lbl_801FF844, q[0x34 / 4]);
         m = ((s32 **) q[0x34 / 4])[0xc / 4];
         if (m != 0) {
             push_free(lbl_801FF834, m);
         }
-        q++;
     }
     fn_800085D0();
 }
