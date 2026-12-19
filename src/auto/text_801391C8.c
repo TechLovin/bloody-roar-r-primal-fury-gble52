@@ -981,7 +981,6 @@ typedef struct E2 { struct E2 *next; u32 flags; u8 pad8[0x11]; u8 id; u8 pad1a[2
 typedef struct RO { u8 pad0[2]; u16 idx; u16 u4; u16 u6; s32 u8; f32 uC; f32 u10; f32 u14; f32 u18; f32 u1C; u8 pad20[0xC]; f32 u2C; u8 pad30[0xC]; u8 u3C[1]; } RO;
 extern u8 lbl_801FC678[];
 extern f32 lbl_80201EE8;
-extern void fn_801657D4(s32, s32, s32, s32, s32, s32, s32, s32, f32, s32, s32);
 typedef struct N80165B { u8 pad0[0x16]; u16 h16; } N80165B;
 
 typedef struct N164 { u8 pad0[3]; u8 idx; u8 pad4; u8 prio; u8 pad6[0xE]; struct N164 *link; u32 pad18; s32 val; } N164;
