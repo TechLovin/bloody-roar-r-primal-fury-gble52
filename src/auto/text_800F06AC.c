@@ -18160,8 +18160,8 @@ void __GXInitGX(void) {
     extern void fn_801198DC(s32);
     extern void fn_8011992C(u8);
     extern void fn_80119994(u16, u16, u16, u16);
-    extern void fn_80119B14(u16);
-    extern u32 fn_80119D70(f32);
+    extern void fn_80119B14(u16, u16);
+    extern u32 fn_80119D70(u16, f32);
     extern void fn_80119CC8(s32);
     extern void fn_80119CF4(u32);
     extern void fn_80119E44(u8 *, u32);
@@ -18199,11 +18199,11 @@ void __GXInitGX(void) {
     extern void fn_8011D5F8(u32, u32);
     extern void fn_8011D64C(u8, u8);
     extern void fn_8011D684(u8, u8);
-    extern void fn_8011DC60(s32);
+    extern void fn_8011DC60(void *, s32, f32);
     extern void fn_8011DC9C(void *, s32);
     extern void fn_8011DCDC(u32);
     extern void fn_8011DD18(void *, u32, s32);
-    extern void fn_8011DEB8(void);
+    extern void fn_8011DEB8(f32, f32, f32, f32, f32, f32);
     extern void fn_8011DF28(s32, s32, s32, s32);
     extern void fn_8011E028(s32, s32);
     extern void fn_8011E06C(s32);
@@ -18214,9 +18214,11 @@ void __GXInitGX(void) {
     struct C clear = *(struct C *)&lbl_802017F8;
     struct C black = *(struct C *)&lbl_802017FC;
     struct C white = *(struct C *)&lbl_80201800;
-    struct C t;
-    u32 i;
+    struct C t1, t2, t3, t4, t5, t6;
+    s32 i;
     u8 *fmt;
+    u8 dbl;
+    u16 w;
     switch (VIGetTvFormat()) {
     case 0: fmt = lbl_801A1980; break;
     case 1: fmt = lbl_801A1AE8; break;
@@ -18224,8 +18226,8 @@ void __GXInitGX(void) {
     case 2: fmt = lbl_801A1AAC; break;
     default: fmt = lbl_801A1980; break;
     }
-    t = clear;
-    fn_80119E44((u8 *)&t, 0xFFFFFF);
+    t1 = clear;
+    fn_80119E44((u8 *)&t1, 0xFFFFFF);
     fn_80118E40(0, 1, 4, 0x3C, 0, 0x7D);
     fn_80118E40(1, 1, 5, 0x3C, 0, 0x7D);
     fn_80118E40(2, 1, 6, 0x3C, 0, 0x7D);
@@ -18237,11 +18239,9 @@ void __GXInitGX(void) {
     fn_80119110(1);
     fn_80118960();
     fn_80118E30();
-    i = 9;
-    do {
+    for (i = 9; (u32)i <= 0x18; i++) {
         fn_80118DA4(i, (u32)gx, 0);
-        i++;
-    } while (i <= 0x18);
+    }
     fn_801197CC(6, 0);
     fn_80119824(6, 0);
     fn_80119878(0, 0, 0);
@@ -18264,12 +18264,12 @@ void __GXInitGX(void) {
     m[9] = lbl_80201808;
     m[10] = lbl_80201804;
     m[11] = lbl_80201808;
-    ((void (*)(f32 *, s32, f32))fn_8011DC60)(m, 0, lbl_80201804);
+    fn_8011DC60(m, 0, lbl_80201804);
     fn_8011DC9C(m, 0);
     fn_8011DCDC(0);
     fn_8011DD18(m, 0x3C, 0);
     fn_8011DD18(m, 0x7D, 0);
-    ((void (*)(u16, f32, f32, f32, f32, f32, f32))fn_8011DEB8)(*(u16 *)(fmt + 4), lbl_80201808, lbl_80201808, (f32)*(u16 *)(fmt + 4), (f32)*(u16 *)(fmt + 8), lbl_80201808, lbl_80201804);
+    fn_8011DEB8(lbl_80201808, lbl_80201808, (f32)*(u16 *)(fmt + 4), (f32)*(u16 *)(fmt + 8), lbl_80201808, lbl_80201804);
     fn_8011992C(0);
     fn_801198DC(2);
     fn_8011E06C(0);
@@ -18277,15 +18277,15 @@ void __GXInitGX(void) {
     fn_8011E028(0, 0);
     fn_8011AB00(0);
     fn_8011AB4C(4, 0, 0, 1, 0, 0, 2);
-    t = black;
-    fn_8011A830(4, (u8 *)&t);
-    t = white;
-    fn_8011A998(4, (u8 *)&t);
+    t2 = black;
+    fn_8011A830(4, (u8 *)&t2);
+    t3 = white;
+    fn_8011A998(4, (u8 *)&t3);
     fn_8011AB4C(5, 0, 0, 1, 0, 0, 2);
-    t = black;
-    fn_8011A830(5, (u8 *)&t);
-    t = white;
-    fn_8011A998(5, (u8 *)&t);
+    t4 = black;
+    fn_8011A830(5, (u8 *)&t4);
+    t5 = white;
+    fn_8011A998(5, (u8 *)&t5);
     fn_8011B7F4();
     i = 0;
     *(s32 *)((u8 *)gx + 0x2C8) = 0;
@@ -18312,28 +18312,25 @@ void __GXInitGX(void) {
     fn_8011C3BC(0, 3);
     fn_8011CB10(7, 0, 0, 7, 0);
     fn_8011CB60(0, 0x11, 0);
-    do {
+    for (; (u32)i < 0x10; i++) {
         fn_8011C940(i, 6);
         fn_8011C9AC(i, 0);
         fn_8011CA18(i, 0, 0);
-        i++;
-    } while (i < 0x10);
+    }
     fn_8011CA70(0, 0, 1, 2, 3);
     fn_8011CA70(1, 0, 0, 0, 3);
     fn_8011CA70(2, 1, 1, 1, 3);
     fn_8011CA70(3, 2, 2, 2, 3);
-    i = 0;
-    do {
+    for (i = 0; (u32)i < 0x10; i++) {
         fn_8011C220(i);
-        i++;
-    } while (i < 0x10);
+    }
     fn_8011C1F4(0);
     fn_8011BEE8(0, 0, 0);
     fn_8011BEE8(1, 0, 0);
     fn_8011BEE8(2, 0, 0);
     fn_8011BEE8(3, 0, 0);
-    t = black;
-    fn_8011CDF4(0, (u8 *)&t, lbl_80201808, lbl_80201804, lbl_8020180C, lbl_80201804);
+    t6 = black;
+    fn_8011CDF4(0, (u8 *)&t6, lbl_80201808, lbl_80201804, lbl_8020180C, lbl_80201804);
     fn_8011D16C(0, 0, 0);
     fn_8011D26C(0, 4, 5, 0);
     fn_8011D370(1);
@@ -18344,10 +18341,16 @@ void __GXInitGX(void) {
     fn_8011D5F8(0, 0);
     fn_8011D4A8(0, 0);
     fn_8011D64C(1, 1);
-    fn_8011D684(fmt[0x18], *(u16 *)(fmt + 0x10) == *(u16 *)(fmt + 8) * 2);
+    if (*(u16 *)(fmt + 0x10) == *(u16 *)(fmt + 8) * 2) {
+        dbl = 1;
+    } else {
+        dbl = 0;
+    }
+    fn_8011D684(fmt[0x18], dbl);
     fn_80119994(0, 0, *(u16 *)(fmt + 4), *(u16 *)(fmt + 6));
-    ((void (*)(u16, u16))fn_80119B14)(*(u16 *)(fmt + 4), *(u16 *)(fmt + 6));
-    ((void (*)(u16, f32))fn_80119D70)(*(u16 *)(fmt + 8), (f32)*(u16 *)(fmt + 8) / (f32)*(u16 *)(fmt + 6));
+    fn_80119B14(*(u16 *)(fmt + 4), *(u16 *)(fmt + 6));
+    w = *(u16 *)(fmt + 8);
+    fn_80119D70(w, (f32)w / (f32)*(u16 *)(fmt + 6));
     fn_80119CF4(3);
     fn_80119EAC(fmt[0x19], fmt + 0x1A, 1, fmt + 0x32);
     fn_8011A0D4(0);
@@ -19271,7 +19274,7 @@ void fn_80119CF4(u32 arg0) {
     *p = (*p & 0xFFFFFFFD) | b;
 }
 
-u32 fn_80119D70(u16 arg0, f32 farg0) {
+u32 fn_80119D70(f32 farg0) {
     extern s32 fn_800EC0A0(f32);
     extern f32 lbl_80201818;
     u32 temp_r6;
@@ -21191,6 +21194,90 @@ void fn_8011E094(s32 arg0) {
         GXWGFifo.u32 = v;
     }
     *(u16 *)((u8 *)gx + 2) = 1;
+}
+
+void fn_8011E118(u32 a, u32 b) {
+    switch (GXW(0x4E4)) {
+    case 0: case 1: case 2: case 3: case 4: case 5: case 6: case 7: case 8: case 9: case 10: case 0x22:
+        WG8(0x10); WG32(0x1006); WG32(0); break;
+    case 11: case 12: case 13: case 14: case 15: case 16: case 17: case 18: case 19: case 20: case 21: case 22: case 23: case 24: case 25: case 26:
+        WG8(0x61); WG32(0x23000000); break;
+    case 27: case 28: case 29: case 30: case 31: case 32: case 33:
+        WG8(0x61); WG32(0x24000000); break;
+    }
+    switch (GXW(0x4E8)) {
+    case 0: case 1: case 2: case 3: case 4: case 5: case 6: case 7: case 8: case 0x15:
+        WG8(0x61); WG32(0x67000000); break;
+    case 9: case 10: case 11: case 12: case 13: case 14: case 15: case 16:
+        GXW(0x4EC) &= 0xFFFFFF0F;
+        WG8(8); WG8(0x20); WG32(GXW(0x4EC)); break;
+    case 17: case 18: case 19: case 20:
+        *(u16 *)((u8 *)__cpReg + 6) = 0; break;
+    }
+    GXW(0x4E4) = a;
+    switch (GXW(0x4E4)) {
+    case 0: WG8(0x10); WG32(0x1006); WG32(0x273); break;
+    case 1: WG8(0x10); WG32(0x1006); WG32(0x14A); break;
+    case 2: WG8(0x10); WG32(0x1006); WG32(0x16B); break;
+    case 3: WG8(0x10); WG32(0x1006); WG32(0x84); break;
+    case 4: WG8(0x10); WG32(0x1006); WG32(0xC6); break;
+    case 5: WG8(0x10); WG32(0x1006); WG32(0x210); break;
+    case 6: WG8(0x10); WG32(0x1006); WG32(0x252); break;
+    case 7: WG8(0x10); WG32(0x1006); WG32(0x231); break;
+    case 8: WG8(0x10); WG32(0x1006); WG32(0x1AD); break;
+    case 9: WG8(0x10); WG32(0x1006); WG32(0x1CE); break;
+    case 0x22: WG8(0x10); WG32(0x1006); WG32(0x21); break;
+    case 10: WG8(0x10); WG32(0x1006); WG32(0x153); break;
+    case 11: WG8(0x61); WG32(0x230FAE7F); break;
+    case 12: WG8(0x61); WG32(0x230F8E7F); break;
+    case 13: WG8(0x61); WG32(0x230F9E7F); break;
+    case 14: WG8(0x61); WG32(0x23001E7F); break;
+    case 15: WG8(0x61); WG32(0x230FAC3F); break;
+    case 16: WG8(0x61); WG32(0x230FAC7F); break;
+    case 17: WG8(0x61); WG32(0x230FACBF); break;
+    case 18: WG8(0x61); WG32(0x230FACFF); break;
+    case 19: WG8(0x61); WG32(0x230FAD3F); break;
+    case 20: WG8(0x61); WG32(0x230FAD7F); break;
+    case 21: WG8(0x61); WG32(0x230FADBF); break;
+    case 22: WG8(0x61); WG32(0x230FADFF); break;
+    case 23: WG8(0x61); WG32(0x230FAE3F); break;
+    case 24: WG8(0x61); WG32(0x230FA27F); break;
+    case 25: WG8(0x61); WG32(0x230FA67F); break;
+    case 26: WG8(0x61); WG32(0x230FAA7F); break;
+    case 27: WG8(0x61); WG32(0x2402C0C6); break;
+    case 28: WG8(0x61); WG32(0x2402C16B); break;
+    case 29: WG8(0x61); WG32(0x2402C0E7); break;
+    case 30: WG8(0x61); WG32(0x2402C108); break;
+    case 31: WG8(0x61); WG32(0x2402C129); break;
+    case 32: WG8(0x61); WG32(0x2402C14A); break;
+    case 33: WG8(0x61); WG32(0x2402C1AD); break;
+    }
+    GXW(0x4E8) = b;
+    switch (GXW(0x4E8)) {
+    case 0: WG8(0x61); WG32(0x67000042); break;
+    case 1: WG8(0x61); WG32(0x67000084); break;
+    case 2: WG8(0x61); WG32(0x67000063); break;
+    case 3: WG8(0x61); WG32(0x67000129); break;
+    case 8: WG8(0x61); WG32(0x67000252); break;
+    case 0x15: WG8(0x61); WG32(0x67000021); break;
+    case 4: WG8(0x61); WG32(0x6700014B); break;
+    case 5: WG8(0x61); WG32(0x6700018D); break;
+    case 6: WG8(0x61); WG32(0x670001CF); break;
+    case 7: WG8(0x61); WG32(0x67000211); break;
+    case 9: GXW(0x4EC) = (GXW(0x4EC) & 0xFFFFFF0F) | 0x20; WG8(8); WG8(0x20); WG32(GXW(0x4EC)); break;
+    case 10: GXW(0x4EC) = (GXW(0x4EC) & 0xFFFFFF0F) | 0x30; WG8(8); WG8(0x20); WG32(GXW(0x4EC)); break;
+    case 11: GXW(0x4EC) = (GXW(0x4EC) & 0xFFFFFF0F) | 0x40; WG8(8); WG8(0x20); WG32(GXW(0x4EC)); break;
+    case 12: GXW(0x4EC) = (GXW(0x4EC) & 0xFFFFFF0F) | 0x50; WG8(8); WG8(0x20); WG32(GXW(0x4EC)); break;
+    case 13: GXW(0x4EC) = (GXW(0x4EC) & 0xFFFFFF0F) | 0x60; WG8(8); WG8(0x20); WG32(GXW(0x4EC)); break;
+    case 14: GXW(0x4EC) = (GXW(0x4EC) & 0xFFFFFF0F) | 0x70; WG8(8); WG8(0x20); WG32(GXW(0x4EC)); break;
+    case 15: GXW(0x4EC) = (GXW(0x4EC) & 0xFFFFFF0F) | 0x80; WG8(8); WG8(0x20); WG32(GXW(0x4EC)); break;
+    case 16: GXW(0x4EC) = (GXW(0x4EC) & 0xFFFFFF0F) | 0x90; WG8(8); WG8(0x20); WG32(GXW(0x4EC)); break;
+    case 17: *(u16 *)((u8 *)__cpReg + 6) = 1; break;
+    case 18: *(u16 *)((u8 *)__cpReg + 6) = 2; break;
+    case 19: *(u16 *)((u8 *)__cpReg + 6) = 3; break;
+    case 20: *(u16 *)((u8 *)__cpReg + 6) = 4; break;
+    case 0x16: break;
+    }
 }
 
 void fn_8011E9B0(void) {
