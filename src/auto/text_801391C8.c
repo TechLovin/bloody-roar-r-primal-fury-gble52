@@ -18,7 +18,6 @@ typedef struct EA20Node {
     void *p30;
     void *p34;
     int p38;
-    char pad2[4];
     void *n3C;
     void *n40;
     char n44[4];
@@ -6914,6 +6913,69 @@ void fn_8014E958(Obj58 *arg0, s32 arg1, s32 arg2, s32 arg3, u32 arg4) {
     }
     fn_801391C8(0);
     fn_8014C688(0);
+}
+
+void fn_8014EA20(EA20Obj *o, char *p, int a, int arg) {
+    extern char lbl_801FF198[];
+    extern char lbl_801F9A38[];
+    extern s32 lbl_801FFF44, lbl_801FFF54, lbl_801FFF5C;
+    extern void **lbl_801FF180, **lbl_801FF184, **lbl_801FF188;
+    extern void fn_8014D598(void *);
+    char sp[0x40];
+    unsigned f = o->flags;
+    unsigned m;
+    if (!(f & 0x10) && (m = f & (a << 18))) {
+        if (o != 0) {
+            int r;
+            if (o == 0) {
+                fn_801615F4(lbl_801FF198, 0x232, &lbl_801FF18C);
+            }
+            r = 0;
+            if (!(o->flags & 0x800000) && (o->flags & 0x40)) {
+                r = 1;
+            }
+            if (r) {
+                fn_8014D598(o);
+            }
+        }
+        if (p == 0) {
+            p = (char *)fn_80145108() + 0x54;
+        }
+        o->vt->f44(o, p, sp);
+        if (m & 0x40000) {
+            o->vt->f48(o, p, sp, 1, arg);
+        }
+        if (lbl_801FFF44 == 0) {
+            if (m & 0x100000) {
+                o->vt->f48(o, p, sp, 4, arg);
+            }
+            if (m & 0x80000) {
+                o->vt->f48(o, p, sp, 2, arg);
+            }
+        } else if (m & 0x180000) {
+            EA20Node *n = fn_80154220(lbl_801F9A38);
+            memset((char *)n + 0x30, 0, 0x18);
+            fn_80102FB0((s32)sp, (s32)n);
+            if (p != 0) {
+                n->p30 = fn_80153BEC();
+                fn_80102FB0((s32)p, (s32)n->p30);
+            }
+            n->p34 = o;
+            n->p38 = arg;
+            *lbl_801FF180 = n;
+            lbl_801FF180 = (void **)n->n44;
+            if (m & 0x100000) {
+                *lbl_801FF184 = n;
+                lbl_801FF184 = &n->n3C;
+                lbl_801FFF54 += 1;
+            }
+            if (m & 0x80000) {
+                *lbl_801FF188 = n;
+                lbl_801FF188 = &n->n40;
+                lbl_801FFF5C += 1;
+            }
+        }
+    }
 }
 
 s32 fn_8014EC20(s32 arg0, s32 arg1, s32 arg2) {
