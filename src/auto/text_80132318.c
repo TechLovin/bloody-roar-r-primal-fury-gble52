@@ -22,3 +22,31 @@ extern Ent80132318 lbl_801EFB48[];
 extern u8 lbl_801FFDFC;
 extern u8 lbl_801FFDFE;
 void DCFlushRangeNoSync(void *, u32);
+
+void fn_80132318(void) {
+    u8 i;
+    Ent80132318 *e = lbl_801EFB48;
+    s32 sp[3];
+    s32 *buf;
+
+    for (i = 0; i < lbl_801FFDFC; i++, e++) {
+        if (e->mode == 1) {
+            if (e->cb0 != NULL) {
+                buf = (s32 *)e->buf0[(lbl_801FFDFE + 2) % 3];
+                sp[0] = (s32)buf;
+                sp[1] = (s32)buf + 0x280;
+                sp[2] = (s32)buf + 0x500;
+                e->cb0(0, sp, e->arg0, lbl_801FFDFE + 2);
+                DCFlushRangeNoSync(buf, 0x780);
+            }
+            if (e->flag == 0 && e->cb1 != NULL) {
+                buf = (s32 *)e->buf1[(lbl_801FFDFE + 2) % 3];
+                sp[0] = (s32)buf;
+                sp[1] = (s32)buf + 0x280;
+                sp[2] = (s32)buf + 0x500;
+                e->cb1(0, sp, e->arg1, lbl_801FFDFE + 2);
+                DCFlushRangeNoSync(buf, 0x780);
+            }
+        }
+    }
+}
