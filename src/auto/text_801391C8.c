@@ -3559,29 +3559,30 @@ void fn_80149CB0(char *arg0) {
 extern u8 lbl_801A665C[];
 extern void fn_80149D44(Nd *, void (*)(Nd *, s32, s32), s32);
 void fn_80149E88(Nd *o, void (*cb)(Nd *, s32, s32), s32 arg) {
-    Nd *c;
     Nd *g;
     if (o != NULL) {
         if (cb != NULL) {
             cb(o, arg, 0);
         }
         if (!(o->flags & 0x1000)) {
-            for (c = o->child; c != NULL; c = c->next) {
+            for (o = o->child; o != NULL; o = o->next) {
                 s32 kind;
-                if (c->parent == NULL) {
-                    fn_801615F4(&lbl_801FF158, 0xAD, lbl_801A665C);
-                }
-                if (c->parent->child == c) {
-                    kind = 1;
-                } else {
-                    kind = 2;
-                }
-                if (cb != NULL) {
-                    cb(c, arg, kind);
-                }
-                if (!(c->flags & 0x1000)) {
-                    for (g = c->child; g != NULL; g = g->next) {
-                        fn_80149D44(g, cb, arg);
+                if (o != NULL) {
+                    if (o->parent == NULL) {
+                        fn_801615F4(&lbl_801FF158, 0xAD, lbl_801A665C);
+                    }
+                    if (o->parent->child == o) {
+                        kind = 1;
+                    } else {
+                        kind = 2;
+                    }
+                    if (cb != NULL) {
+                        cb(o, arg, kind);
+                    }
+                    if (!(o->flags & 0x1000)) {
+                        for (g = o->child; g != NULL; g = g->next) {
+                            fn_80149D44(g, cb, arg);
+                        }
                     }
                 }
             }
@@ -3684,6 +3685,48 @@ void **fn_8014B7B0(void **arg0) {
     }
     fn_8014B960(var_r31, arg0);
     return var_r31;
+}
+
+void fn_8014B858(void *arg0, void *arg1) {
+    extern void fn_801552C8();
+    extern void fn_8014BAC8(void *);
+    extern void *fn_80156030(int, u32, int);
+    extern void fn_8013961C();
+    extern M2C_UNK lbl_801FF158;
+    extern char lbl_801A6608[];
+    char *base = lbl_801A6608;
+    u16 *p;
+    u32 flags;
+    s32 r;
+
+    if (arg0 != NULL) {
+        if (arg1 == NULL) {
+            return;
+        }
+        fn_801552C8(*(s32 *)((char *)arg0 + 0x80), *(s32 *)((char *)arg1 + 0x3C));
+        if (*(u32 *)((char *)arg0 + 0x14) & 0x1000) {
+            fn_8014BAC8(*(void **)((char *)arg0 + 0x10));
+            *(void **)((char *)arg0 + 0x10) = fn_80156030(0, *(u32 *)((char *)arg1 + 8), 0);
+            if (*(void **)((char *)arg0 + 0x10) == NULL) {
+                fn_801615F4(&lbl_801FF158, 0x440, base + 0x1D4);
+            }
+            if (*(void **)((char *)arg0 + 0x10) != NULL) {
+                p = (u16 *)(*(char **)((char *)arg0 + 0x10) + 4);
+                *p = *p + 1;
+                if (*p == 0xFFFF) {
+                    fn_801615F4(base + 0x1E0, 0x5D, base + 0x1EC);
+                }
+            }
+        }
+        if (*(u32 *)((char *)arg0 + 0x14) & 0x4020) {
+            r = 0;
+        } else {
+            r = 1;
+        }
+        if (r != 0) {
+            fn_8013961C(*(s32 *)((char *)arg0 + 0x18), *(s32 *)((char *)arg1 + 0x10));
+        }
+    }
 }
 
 void fn_8014BC2C(void *arg0) {
@@ -3836,18 +3879,17 @@ s32 fn_8014C528(void) {
 }
 
 #pragma dont_inline on
-void fn_8014C584(Obj8014C584 *n, s32 *out1, s32 *out2) {
-    s32 a, b;
+void fn_8014C584(Obj8014C584 *arg0, s32 *out1, s32 *out2) {
+    Obj8014C584 *n = arg0;
+    s32 a = 0;
+    s32 b = 0;
     s32 c, d;
-    s32 ok;
-    ok = 0;
-    a = ok;
-    b = ok;
     if (n != NULL) {
         if (n->flags & 0x1000) {
             fn_8014C584(n->child, &a, &b);
         } else {
             if (!(n->flags & 0x10)) {
+                s32 ok = 0;
                 if (n->flags & 0x4020) {
                 } else {
                     ok = 1;
@@ -8657,4 +8699,3 @@ void fn_80177E5C(s32 arg0, s32 arg1, s32 arg2, s32 arg3) {
     M2C_UNK fn_80177E80(s32, s32, s32, s32, s32);
     fn_80177E80(arg0, arg1, arg2, arg3, arg2);
 }
-typedef struct { u8 pad[0x5C]; s32 state; } Ent5C;
