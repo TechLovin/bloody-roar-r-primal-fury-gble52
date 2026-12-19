@@ -1,6 +1,25 @@
 /* Functions from 0x800F06AC to 0x8011EB90, found by decomp-toolkit. */
 #include "common.h"
 
+static inline s32 fn_800FDD2C_leaps(s32 year) {
+    if (year < 1) {
+        return 0;
+    }
+    return (year - 1) / 400 + ((year + 3) / 4 - (year - 1) / 100);
+}
+
+static inline s32 fn_800FDD2C_isleap(s32 year) {
+    s32 r = 1;
+    s32 d4 = 0;
+    if ((year % 4) == 0 && (year % 100) != 0) {
+        d4 = 1;
+    }
+    if (d4 == 0 && (year % 400) != 0) {
+        r = 0;
+    }
+    return r;
+}
+
 typedef struct { s32 w[5]; } Fn4DECBuf;
 typedef struct { char *head; char *tail; } ThreadQ800;
 typedef struct { u16 button; s8 stickX; s8 stickY; s8 substickX; s8 substickY; u8 triggerL; u8 triggerR; u8 analogA; u8 analogB; } PadStatusX;
