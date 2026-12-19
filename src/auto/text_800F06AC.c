@@ -3,6 +3,19 @@
 
 typedef struct { u8 hi : 4; u8 lo : 4; } Nib;
 
+typedef struct Blk8010B974 {
+    s32 state;
+    u8 pad4[4];
+    u32 flags;
+    u8 pad0C[0x1C];
+    void (*cb28)(void);
+    void (*cb2C)(void);
+    void (*cb30)(struct Blk8010B974 *);
+    void (*cb34)(struct Blk8010B974 *);
+    struct Blk8010B974 *next;
+    struct Blk8010B974 *arg;
+} Blk8010B974;
+
 typedef struct PadCmdOut {
     s16 a;
     s8 s2, s3, s4, s5;
@@ -11566,16 +11579,20 @@ void fn_8010984C(s32 idx, PadCmdOut *d, u32 *src) {
         d->u9 = (src[1] << 4) & 0xF0;
         break;
     case 0x100:
-        d->s4 = (s8)((src[1] >> 24) & 0xF0);
-        d->s5 = (s8)((src[1] >> 20) & 0xF0);
+        t = (src[1] >> 24) & 0xF0;
+        d->s4 = t;
+        t = (src[1] >> 20) & 0xF0;
+        d->s5 = t;
         d->u6 = src[1] >> 16;
         d->u7 = src[1] >> 8;
         d->u8_ = src[1] & 0xF0;
         d->u9 = (src[1] << 4) & 0xF0;
         break;
     case 0x200:
-        d->s4 = (s8)((src[1] >> 24) & 0xF0);
-        d->s5 = (s8)((src[1] >> 20) & 0xF0);
+        t = (src[1] >> 24) & 0xF0;
+        d->s4 = t;
+        t = (src[1] >> 20) & 0xF0;
+        d->s5 = t;
         d->u6 = (src[1] >> 16) & 0xF0;
         d->u7 = (src[1] >> 12) & 0xF0;
         d->u8_ = src[1] >> 8;
