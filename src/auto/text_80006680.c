@@ -17052,7 +17052,6 @@ void fn_80026C04(u8 *arg0, void *arg1, u32 *arg2) {
     extern int fn_800ED4AC(char *, char *, ...);
     extern void fn_800EF078(u8 *, char *);
     extern void fn_800EF0E8(u8 *, char *);
-    s32 pad[4];
     char buf[0x80];
     s32 v[5];
     s32 o[5];
@@ -17060,6 +17059,7 @@ void fn_80026C04(u8 *arg0, void *arg1, u32 *arg2) {
     s32 ok;
     s32 i;
     s32 sel;
+    s32 *pv;
     u8 *p;
     u8 *e;
     u32 *in;
@@ -17125,6 +17125,7 @@ found:;
             }
         } else {
             sel = 0;
+            pv = v;
             o[0] = v[0];
             o[1] = v[1];
             o[2] = v[2];
@@ -17139,8 +17140,8 @@ found:;
                 fn_800088F4(0xFF, 0xFF, 0xFF, 0xFF);
                 if (in[9] & 0x100) {
                     if (in[8] & 3) {
-                        if (in[8] & 1) v[sel]--;
-                        else v[sel]++;
+                        if (in[8] & 1) pv[sel]--;
+                        else pv[sel]++;
                         arg2[1] = ((u16)((v[1] << 8) / 100)) | (v[0] << 16);
                         arg2[2] = ((u16)((v[3] << 8) / 100)) | (((v[2] << 8) / 100) << 16);
                         arg2[3] = ((v[4] << 8) / 100) << 16;
@@ -40679,35 +40680,38 @@ u32 *fn_8006EDD4(void *a0, u8 *a1, u32 *p) {
         *(s32 *)(a1 + 0x54) = *a;
         break;
     case 20: {
-        s32 x, y;
+        s32 x, y, v;
         s32 *st;
         p = fn_8006CDC0(a0, a1, &a, &b, p);
         x = *a;
         y = *b;
         st = *(s32 **)(a1 + 0x5C);
         if (x < y) {
-            x = y;
+            v = y;
         } else if (x > *st) {
-            x = *st;
+            v = *st;
+        } else {
+            v = x;
         }
-        *a = x;
+        *a = v;
         *(s32 *)(a1 + 0x54) = *a;
         *(s32 **)(a1 + 0x5C) += 1;
         break;
     }
     case 21: {
+        s8 x;
         s32 *st;
-        s32 x;
+        s8 r;
         p = fn_8006CDC0(a0, a1, &a, &b, p);
         st = *(s32 **)(a1 + 0x5C);
         x = *b;
-        *a = (s8)(x + (((*st - x) * (u16)fn_80159278()) / 65536));
+        r = x + (((*st - x) * (u16)fn_80159278()) / 65536);
+        *a = r;
         *(s32 *)(a1 + 0x54) = *a;
         *(s32 **)(a1 + 0x5C) += 1;
         break;
     }
     case 22: {
-        s32 *d;
         s32 *c;
         p = fn_8006CDC0(a0, a1, &c, &b, p);
         *c = *b;
@@ -65996,7 +66000,7 @@ u8 *fn_800CA500(s32 arg0, void *arg1, s32 arg2, s32 arg3, s32 arg4) {
     extern u32 **lbl_801FF844;
     extern u32 **lbl_801FF848;
     extern s32 lbl_801FF874;
-    u32 *sp[8];
+    u32 *sp[10];
     u32 *node;
     u32 *t;
     s32 i, j, n;
