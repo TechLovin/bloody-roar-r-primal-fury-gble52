@@ -7036,14 +7036,15 @@ PEnt *fn_8000F0A8(const char *name) {
 
 u32 *fn_8000F170(u32 arg0, u32 arg1, s32 arg2) {
     PNode *n;
+    u32 *it;
     s32 i = 0;
     if (lbl_801AA428.unk8 == NULL) {
         return NULL;
     }
     n = lbl_801AA428.unk14;
-    while ((u32)n->item != 1) {
-        u32 f = *n->item;
-        u32 *it = n->item;
+    it = n->item;
+    while ((u32)it != 1) {
+        u32 f = *it;
         n = n->next;
         if ((f & arg0) && !(f & arg1)) {
             if (i >= arg2) {
@@ -7051,6 +7052,7 @@ u32 *fn_8000F170(u32 arg0, u32 arg1, s32 arg2) {
             }
             i++;
         }
+        it = n->item;
     }
     return NULL;
 }
@@ -69744,17 +69746,17 @@ void *fn_800E4768(void *p0, void *p1, void *p2) {
 void fn_800E4BEC(void *arg0) {
     extern void **lbl_801FF850;
     extern void **lbl_801FF854;
-    void **n;
     void **e;
-    void **h;
     void **prev;
     void **ent;
     void **next;
+    void **h;
+    void **n;
     n = ((void ***)arg0)[8];
     while ((e = (void **)n[0]) != (void **)1) {
         prev = (void **)e[1];
-        ent = e - 1;
         next = (void **)e[2];
+        ent = e - 1;
         prev[2] = next;
         next[1] = prev;
         h = lbl_801FF854;
