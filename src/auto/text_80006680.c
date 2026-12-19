@@ -49820,8 +49820,8 @@ void fn_800AEFC4(void *unused, f32 *pos, s32 arg, f32 r) {
 void fn_800AF0DC(s32 arg1, void *arg2, f32 *a, f32 *b, u32 arg4, u32 flags) {
     typedef struct { u8 pad0[4]; u16 s4; u8 pad6; u8 b7; f32 f[6]; u32 w20; u32 w24; } Ent;
     extern void fn_80103888(void *, f32 *, f32 *);
-    extern void fn_800AB8D0(void *, void *, s32, s32, s32);
-    extern void fn_800AC108(void *, void *, s32, s32, s32, s32, s32, s32, s32);
+          extern void fn_800AB8D0(void *, void *, s32, s32, s32);
+    extern void fn_800AC108(f32 *, u32 *, f32 *, f32 *, f32 *, u16, u32, s32, u16);
     f32 p[10][3];
     f32 q[12];
     f32 *pp;
