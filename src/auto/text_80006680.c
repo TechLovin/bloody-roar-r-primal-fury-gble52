@@ -1,5 +1,13 @@
 /* Functions from 0x80006680 to 0x800EBFE8, found by decomp-toolkit. */
 #include "common.h"
+typedef struct { f32 x, y, z; } V3_c56;
+static inline void cross_c56(V3_c56 *a, V3_c56 *b, V3_c56 *o) {
+    f32 az = a->z, ay = a->y, ax = a->x;
+    f32 bx = b->x, by = b->y, bz = b->z;
+    o->x = ay * bz - az * by;
+    o->y = az * bx - ax * bz;
+    o->z = ax * by - ay * bx;
+}
 typedef struct B8288Ent { u8 pad0[0xA8]; s32 unkA8; u8 padAC[0xB4 - 0xAC]; } B8288Ent;
 typedef struct A23CSlot { u8 pad0[0xE9]; u8 unkE9; } A23CSlot;
 typedef struct A23CSel { u8 pad0[0x18]; s32 *list; u8 pad1C[4]; s32 count; u8 pad24[0x54]; s32 n0; s32 n1; u8 pad80[8]; s32 a0[9]; s32 a1[1]; } A23CSel;
@@ -26535,17 +26543,17 @@ void fn_800B8288(u8 *arg0, B8288Ent *arg1, s32 arg2, f32 *arg3) {
     }
     if (*(u32 *)p & 0x2000) {
         f32 s;
-        if (*(s16 *)(p + 0x22) != 0) {
-            return;
+        if (*(s16 *)(p + 0x22) == 0) {
+            fn_800B08DC((void *)fn_800B10FC(arg1->unkA8), 0x79, a);
+            s = *(f32 *)(arg0 + 0x6C);
+            a[0] = a[0] * s;
+            a[1] = a[1] * s;
+            a[2] = a[2] * s;
+            arg3[0] = arg3[0] + a[0];
+            arg3[1] = arg3[1] + a[1];
+            arg3[2] = arg3[2] + a[2];
+        } else {
         }
-        fn_800B08DC((void *)fn_800B10FC(arg1->unkA8), 0x79, a);
-        s = *(f32 *)(arg0 + 0x6C);
-        a[0] = a[0] * s;
-        a[1] = a[1] * s;
-        a[2] = a[2] * s;
-        arg3[0] = arg3[0] + a[0];
-        arg3[1] = arg3[1] + a[1];
-        arg3[2] = arg3[2] + a[2];
     }
 }
 #pragma pop
