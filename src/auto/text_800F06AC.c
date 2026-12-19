@@ -6886,7 +6886,7 @@ cbk:
         }
     }
 }
-#pragma scheduling reset
+
 void fn_8010C3EC(s32 arg0) {
     char *p = lbl_801D0ED8 + arg0 * 0x110;
     void (*cb)(s32, s32);
