@@ -1,5 +1,7 @@
 /* Functions from 0x80006680 to 0x800EBFE8, found by decomp-toolkit. */
 #include "common.h"
+typedef struct { u32 flags; s16 a; s16 b; f32 c; f32 d; } SrcEnt;
+typedef struct { u32 w0; u32 w4; s32 w8; s32 wC; u8 pad[0x10]; f32 f20, f24, f28, f2C, f30, f34, f38, f3C; } DstEnt;
 #define CG(o) M2C_FIELD(lbl_801A8C74, f32 *, o)
 #define CGI(o) M2C_FIELD(lbl_801A8C74, u32 *, o)
 #define CA(o) ((u8 *)arg0 + (o))
