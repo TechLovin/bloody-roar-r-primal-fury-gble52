@@ -1,5 +1,20 @@
 /* Functions from 0x801391C8 to 0x8017882C, found by decomp-toolkit. */
 #include "common.h"
+typedef struct VtxFmt478C4 {
+    int pad0;
+    int idxType;
+    int unk8;
+    int compType;
+    u8 shift;
+    u8 pad11;
+    u16 stride;
+    u8 *data;
+} VtxFmt478C4;
+typedef struct VtxSrc478C4 {
+    char pad[0x14];
+    VtxFmt478C4 *fmt;
+    u8 **idx;
+} VtxSrc478C4;
 typedef struct {
     u8 pad0[4];
     s32 idxType;
