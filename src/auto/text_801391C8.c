@@ -22057,7 +22057,7 @@ void fn_801729D0(u8 *arg0, u8 *dst, s32 stride, u8 *arg3) {
 }
 
 extern s32 fn_80171C50(void *);
-s32 fn_80172B8C(u8 *arg0, s32 *out, u8 count, u8 *base, u16 stride, s32 idx) {
+s32 fn_80172B8C_old(u8 *arg0, s32 *out, u8 count, u8 *base, u16 stride, s32 idx) {
     u8 v[16];
     u32 m1, m2;
     u16 w;
