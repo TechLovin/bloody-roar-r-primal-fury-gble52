@@ -7,6 +7,8 @@ static inline void push_free(s32 **head, s32 *n) {
 }
 
 typedef struct { f32 x, y, z; } LV3;
+typedef struct { char pad[0xA8]; char *obj; char pad2[0xC]; } Fn48764Ent;
+typedef struct { char pad[0x38]; Fn48764Ent *ents; } Fn48764Ctx;
 typedef struct { u16 flags; u16 pad; u16 pad2; s16 count; u8 pad3[0x10]; s32 field18; } Unk8003C55C;
 void fn_8003C55C(void *arg0, s32 arg1);
 typedef struct Slot4A618 {
@@ -13508,8 +13510,9 @@ u16 fn_800B327C(Seq800B *s) {
             } else {
                 u32 d = s->data[s->idx];
                 if (d != 0xFFFF) {
+                    u16 v = d;
                     s->wait = d >> 16;
-                    ret = d;
+                    ret = v;
                     s->val = d;
                     s->idx++;
                     if (s->idx > s->count) {
