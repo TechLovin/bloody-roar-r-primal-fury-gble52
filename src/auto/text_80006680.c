@@ -7,6 +7,7 @@ static inline void push_free(s32 **head, s32 *n) {
 }
 
 typedef struct { f32 x, y, z; } LV3;
+typedef struct { u16 flags; u16 pad; u16 pad2; s16 count; u8 pad3[0x10]; s32 field18; } Unk8003C55C;
 typedef struct Slot4A618 {
     u32 flags;
     s16 s4;
