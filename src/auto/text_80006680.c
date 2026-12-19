@@ -506,7 +506,7 @@ static inline s32 fn_80031EFC_idx(s16 *p, s32 i) {
     }
     return r;
 }
-typedef struct { int id; int kind; int a; int b; unsigned char c; unsigned char pad; unsigned short d; int e; } Ent18A;
+typedef struct { unsigned int id; int kind; int a; int b; unsigned char c; unsigned char pad; unsigned short d; int e; } Ent18A;
 typedef struct { char pad[0x1D4]; Ent18A ents[1]; } Blk1A;
 typedef struct LNodeA { struct LNodeA *next; } LNodeA;
 typedef struct { char pad[0xC]; LNodeA *head; } Blk2A;
@@ -10004,6 +10004,18 @@ void fn_80015538(f32 *m) {
 void fn_800156A8(u8 *o) {
     s32 i;
     s32 j;
+    f32 *s = lbl_8017C1A8;
+    f32 *b = s + 7;
+    f32 *g = s + 11;
+    f32 *s4 = s + 4;
+    f32 *s5 = s + 5;
+    f32 *s6 = s + 6;
+    f32 *b1 = b + 1;
+    f32 *b2 = b + 2;
+    f32 *b3 = b + 3;
+    f32 *g1 = g + 1;
+    f32 *g2 = g + 2;
+    f32 *g3 = g + 3;
     *(u32 *)o |= 0x80;
     for (i = 0; i < *(s32 *)(o + 0x2c); i++) {
         u8 *e = *(u8 **)(o + 4) + i * 0xa0;
@@ -10037,37 +10049,34 @@ void fn_800156A8(u8 *o) {
                 *(s32 *)(p + 0x24) = 0;
             }
             if (!(*(u32 *)c & 1) && (*(u32 *)o & 0x20) && (*(u32 *)e & 1)) {
-                f32 *a = lbl_8017C1A8 + 3;
-                f32 *b = lbl_8017C1A8 + 7;
-                f32 *g = lbl_8017C1A8 + 11;
                 f32 *d = (f32 *)c;
                 *(u32 *)(e + 0x10) &= ~2;
                 *(u32 *)(e + 0x40) &= ~2;
                 *(u32 *)(e + 0x70) &= ~2;
-                *(f32 *)(e + 0x20) = a[0];
-                *(f32 *)(e + 0x24) = a[1];
-                *(f32 *)(e + 0x28) = a[2];
-                *(f32 *)(e + 0x2c) = a[3];
-                *(f32 *)(e + 0x50) = b[0];
-                *(f32 *)(e + 0x54) = b[1];
-                *(f32 *)(e + 0x58) = b[2];
-                *(f32 *)(e + 0x5c) = b[3];
-                *(f32 *)(e + 0x80) = g[0];
-                *(f32 *)(e + 0x84) = g[1];
-                *(f32 *)(e + 0x88) = g[2];
-                *(f32 *)(e + 0x8c) = g[3];
-                d[1] = a[0];
-                d[2] = a[1];
-                d[3] = a[2];
-                d[4] = a[3];
-                d[5] = b[0];
-                d[6] = b[1];
-                d[7] = b[2];
-                d[8] = b[3];
-                d[9] = g[0];
-                d[10] = g[1];
-                d[11] = g[2];
-                d[12] = g[3];
+                *(f32 *)(e + 0x20) = s[3];
+                *(f32 *)(e + 0x24) = *s4;
+                *(f32 *)(e + 0x28) = *s5;
+                *(f32 *)(e + 0x2c) = *s6;
+                *(f32 *)(e + 0x50) = *b;
+                *(f32 *)(e + 0x54) = *b1;
+                *(f32 *)(e + 0x58) = *b2;
+                *(f32 *)(e + 0x5c) = *b3;
+                *(f32 *)(e + 0x80) = *g;
+                *(f32 *)(e + 0x84) = *g1;
+                *(f32 *)(e + 0x88) = *g2;
+                *(f32 *)(e + 0x8c) = *g3;
+                d[1] = s[3];
+                d[2] = *s4;
+                d[3] = *s5;
+                d[4] = *s6;
+                d[5] = *b;
+                d[6] = *b1;
+                d[7] = *b2;
+                d[8] = *b3;
+                d[9] = *g;
+                d[10] = *g1;
+                d[11] = *g2;
+                d[12] = *g3;
                 fn_80102FE4(*(void **)(o + 0x30), (void *)(*(u8 **)(o + 0x3c) + 0xcc), *(void **)(o + 0x30));
                 fn_80015538(*(f32 **)(o + 0x30));
                 *(u32 *)c &= ~0x10;
@@ -53065,11 +53074,13 @@ void fn_800AA1E4(char *arg0, unsigned int arg1) {
     extern int lbl_801FF728;
     Blk1A *b = &lbl_80196940;
     Ent18A *p;
+    Ent18A *p2;
     LNodeA *q;
     char *t;
     char *u;
     unsigned int i;
     Blk2A *tbl;
+    int *ftab;
     unsigned char *s;
     unsigned char c;
     if (arg1 == 2) {
@@ -53077,16 +53088,19 @@ void fn_800AA1E4(char *arg0, unsigned int arg1) {
         if (b->ents != 0) {
             fn_801198DC(0);
             fn_80118960();
-            for (p = b->ents; p->id != 0xFF; p++) {
+            p = b->ents;
+            while (p->id != 0xFF) {
                 fn_80118498(p->id, p->kind);
                 fn_801189AC(0, p->id, p->a, p->b, p->c);
                 if (p->kind != 1) {
                     fn_80118DA4(p->id, p->e, (unsigned char)p->d);
                 }
+                p++;
             }
         }
         fn_8011DCDC(0);
         tbl = lbl_801AEEC0;
+        ftab = lbl_801AEF0C;
         for (i = 0; i < 8; i++, tbl = (Blk2A *)((char *)tbl + 4)) {
             for (q = tbl->head; q != 0; q = q->next) {
                 fn_800A6224(q, (int)fn_80145108());
@@ -53110,7 +53124,7 @@ void fn_800AA1E4(char *arg0, unsigned int arg1) {
                             c = 0;
                         }
                         lbl_801FF710[0x33] = c;
-                        fn_800A497C(lbl_801AEF0C[c], 0x10, *(unsigned char *)(lbl_801FF710 + 0x35), *(unsigned char *)(lbl_801FF710 + 0x36), *(unsigned char *)(lbl_801FF710 + 0x37));
+                        fn_800A497C(ftab[c], 0x10, *(unsigned char *)(lbl_801FF710 + 0x35), *(unsigned char *)(lbl_801FF710 + 0x36), *(unsigned char *)(lbl_801FF710 + 0x37));
                         lbl_801FF728 = 0;
                     }
                     fn_800A561C(0x16, -1);
@@ -53121,12 +53135,14 @@ void fn_800AA1E4(char *arg0, unsigned int arg1) {
                 if (b->ents != 0) {
                     fn_801198DC(0);
                     fn_80118960();
-                    for (p = b->ents; p->id != 0xFF; p++) {
-                        fn_80118498(p->id, p->kind);
-                        fn_801189AC(0, p->id, p->a, p->b, p->c);
-                        if (p->kind != 1) {
-                            fn_80118DA4(p->id, p->e, (unsigned char)p->d);
+                    p2 = b->ents;
+                    while (p2->id != 0xFF) {
+                        fn_80118498(p2->id, p2->kind);
+                        fn_801189AC(0, p2->id, p2->a, p2->b, p2->c);
+                        if (p2->kind != 1) {
+                            fn_80118DA4(p2->id, p2->e, (unsigned char)p2->d);
                         }
+                        p2++;
                     }
                 }
             }
