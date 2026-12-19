@@ -852,7 +852,7 @@ extern s32 lbl_80197DB8[];
 extern char fn_800BFDD4[];
 s32 *fn_80007F88(s32, void *, s32);
 s32 fn_8002BBA8(s32 *arg0, u32 arg1);
-void fn_8002BD0C(void);
+s32 fn_8002BD0C(S8002BD0C *p, u32 arg);
 extern void fn_800C9700(void);
 void fn_800C9660(void);
 typedef struct { int pad; int state; } St588;
@@ -15356,6 +15356,53 @@ void fn_800508A0(s32 *arg0) {
             }
         }
     }
+}
+
+s32 fn_80050A3C(void *, s32, s32);
+s32 fn_80050F90(Fn50F90Obj *obj, s32 idx) {
+    s32 i = idx;
+    Fn50F90Ent *e;
+    if (obj->flags[idx] == 0) {
+        return -1;
+    }
+    obj->flags[idx] &= ~0x20;
+    if (obj->unk48[idx] < 0) {
+        obj->unk10++;
+        return 0;
+    }
+    if (obj->unk48[idx] != 0) {
+        return 0;
+    }
+    if (obj->flags[idx] & 0xC) {
+        i = obj->unk34;
+    }
+    e = (Fn50F90Ent *)lbl_801A8C74 + i;
+    if (e->unk20 & 0x10008) {
+        fn_8008F5E8(0x300, 0, 0x7F00, 0);
+        obj->unk58[idx]--;
+    }
+    if (e->unk20 & 0x20004) {
+        fn_8008F5E8(0x300, 0, 0x7F00, 0);
+        obj->unk58[idx]++;
+    }
+    if (obj->unk58[idx] < 0) {
+        obj->unk58[idx] = obj->unk20 - 1;
+    }
+    if (obj->unk58[idx] >= obj->unk20) {
+        obj->unk58[idx] = 0;
+    }
+    e = (Fn50F90Ent *)lbl_801A8C74 + i;
+    if ((e->unk28 & 0x100) && fn_80050A3C(obj, idx, 0) != 0) {
+        return 1;
+    }
+    if ((e->unk28 & 0x200) && fn_80050A3C(obj, idx, 1) != 0) {
+        return 1;
+    }
+    if (((Fn50F90Ent *)lbl_801A8C74 + i)->unk24 & 0xF000F) {
+        obj->flags[idx] |= 0x20;
+    }
+    obj->unk10++;
+    return 0;
 }
 
 s32 fn_80051174(s32 *arg0) {
