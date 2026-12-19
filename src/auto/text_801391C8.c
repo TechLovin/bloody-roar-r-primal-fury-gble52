@@ -2226,11 +2226,13 @@ void fn_80139A28(s32 arg0, s32 arg1) {
     }
 }
 
-void fn_80139A80(s32 arg0, s32 arg1, f32 farg0) {
+void fn_80139A80(s32 a, s32 b, f32 farg0) {
     extern void fn_8013F570(void *, f32);
-    s32 p;
+    u32 arg0 = a;
+    u32 arg1 = b;
+    u32 p;
     if (arg0 != 0) {
-        for (p = arg0; p != 0; p = M2C_FIELD(p, s32 *, 8)) {
+        for (p = arg0; p != 0; p = M2C_FIELD(p, u32 *, 8)) {
             if (p != 0 && (arg1 & 0x10) != 0) {
                 fn_8013F570(M2C_FIELD(p, void **, 0x64), farg0);
             }
@@ -21641,6 +21643,7 @@ void fn_80171450(void **arg0, s32 arg1, u8 arg2, u8 arg3) {
 u8 fn_8017156C(BitReader *r) {
     u32 *p;
     u32 v;
+    u8 res;
     s32 n = r->bits;
     if (n >= 7) {
         v = r->cache;
@@ -21656,7 +21659,8 @@ u8 fn_8017156C(BitReader *r) {
         n += 24;
     }
     r->bits = n;
-    return v;
+    res = v;
+    return res;
 }
 
 extern s32 lbl_802000E8;
