@@ -13659,10 +13659,7 @@ void fn_80098D20(u8 *arg0, Out98 *arg1) {
     arg1->f = lbl_80200FA8;
     arg1->u0 = 0;
     arg1->u1 = 0;
-    var_r29 = 0;
-    if (arg0 != 0) {
-        var_r29 = *(u32 *)(arg0 + 0x28);
-    }
+    var_r29 = arg0 ? *(u32 *)(arg0 + 0x28) : 0;
     if (var_r29 != 0) {
         fn_800B116C();
         fn_800B12B8(var_r29, 0xFF);
@@ -13678,8 +13675,7 @@ void fn_80098D20(u8 *arg0, Out98 *arg1) {
             fn_800B11CC(var_r29, i, 0);
             p = fn_8014C0CC();
             k = off;
-            while (p != 0) {
-                if (cnt >= arg1->count) break;
+            while (p != 0 && cnt < arg1->count) {
                 cnt++;
                 *(Node98 **)((u8 *)arg1->arr + k) = p;
                 k += 4;
@@ -15786,6 +15782,33 @@ void fn_800AFD60(s32 arg0, s32 arg1) {
     fn_8011CDC0(1);
     fn_8011CBE4(0, 0xFF, 0xFF, 4);
     fn_800A537C(0xF);
+}
+
+extern u32 lbl_801FF728;
+void fn_800AFE8C(u32 arg0, s32 arg1) {
+    u8 sp40[0x20];
+    u8 sp10[0x30];
+
+    if (lbl_801FF728 != arg0) {
+        lbl_801FF728 = arg0;
+        if (lbl_801FF718 != NULL) {
+            fn_80119110(1);
+            fn_80102F84(&sp10);
+            fn_8011DD18(&sp10, 0x1E, 1);
+            fn_80118E40(0, 1, 4, 0x1E, 0, 0x7D);
+            fn_8011AF54(&sp40, arg0, *(u16 *)(lbl_801FF718 + 0x1E), *(u16 *)(lbl_801FF718 + 0x20), *(u16 *)(lbl_801FF718 + 0x18), 0, 0, 0);
+            fn_8011B210(&sp40, 5, 1, 0, 0, 0, lbl_8020114C, lbl_8020114C, lbl_8020114C);
+            fn_8011B554(&sp40, 0);
+            fn_8011CDC0(1);
+            fn_8011CBE4(0, 0, 0, 4);
+            fn_800A537C(arg1);
+            return;
+        }
+        fn_80119110(0);
+        fn_8011CDC0(1);
+        fn_8011CBE4(0, 0xFF, 0xFF, 4);
+        fn_800A537C(0xF);
+    }
 }
 
 void fn_800B083C(f32 *v) {
@@ -19717,12 +19740,13 @@ void *fn_800D964C(void *arg0, s32 arg1, void *arg2) {
     u8 *ent;
     void **n;
     s32 r;
+    s32 v;
     if (!(*(u32 *)((u8 *)lbl_801AA188 + 4) & 8)) {
         return (u8 *)arg2 + 0x10;
     }
     r = fn_8001A3C4((s32)p, 0);
     while (1) {
-        s32 v = *p;
+        v = *p;
         if (!(v & 0xFF000000) || !(v & 0xFF0000) || !(v & 0xFF00) || !(v & 0xFF)) {
             break;
         }
