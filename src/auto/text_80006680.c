@@ -172,7 +172,7 @@ typedef struct HudSelf { u8 pad0[4]; u32 flags; HudSrc *x; HudSrc *y; u8 pad10[0
 #define REMOVE() do { \
     s32 *prev = (s32 *)EP(8); s32 *blk = e - 1; s32 *next = (s32 *)EP(0xC); \
     prev[2] = (s32)next; next[1] = (s32)prev; \
-    e[-1] = (s32)*lbl_801FF83C; *lbl_801FF83C = blk; } while (0)
+    ((s32 **)e)[-1] = *lbl_801FF83C; *lbl_801FF83C = blk; } while (0)
 typedef struct SelRow { u8 pad[0x30]; s16 v[26]; } SelRow;
 typedef struct SelB { u32 pad0; u32 f4; u32 pad8[2]; s32 f10; s32 f14; s32 f18; u8 pad1c[0x40]; u32 f5C; } SelB;
 typedef struct SelA {
@@ -40843,8 +40843,8 @@ u32 *fn_800702D0(void *a0, u8 *a1, u32 *p) {
     f32 *a;
     f32 *b;
     char buf[0x100];
-    s32 pad[3];
     s32 *c;
+    s32 pad[2];
     switch ((*p >> 16) & 0xFF) {
     case 0:
         p = fn_8006CC18(a0, a1, &a, p);
@@ -43702,170 +43702,170 @@ void *fn_800836A8(S836 *a, s32 mode) {
     return a;
 }
 
-void fn_80087130(void *arg0, s32 arg1, s32 arg2) {
+void fn_80087130(B87130_A *arg0, s32 arg1, s32 arg2) {
     extern u32 fn_800B3384();
     extern s32 fn_8003625C();
     extern u16 lbl_80186FFC[];
     extern f64 lbl_80200D38;
     extern f64 lbl_80200D50;
-    u8 *p = FLD(FLD(arg0, 0x10, u8 *), 0x38, u8 *);
-    u8 *c = FLD(p, 0x38, u8 *);
-    u8 *e = FLD(arg0, 0x14, u8 *);
+    B87130_O *p = arg0->f10->o;
+    B87130_O *c = p->f38;
+    B87130_E *e = arg0->f14;
     s32 var;
     s32 r27;
     if (lbl_801AA1F8[0] == 0) {
         if (arg2 != 0) {
-            var = FLD(e, 0x14, s32);
+            var = e->f14;
         } else {
             var = 0;
         }
-        if (!(FLD(p, 0x120, u32) & 0xC0000000)) {
-            if ((FLD(c, 0x36E, u16) & 0x1A00) == 0x1A00) {
-                var |= fn_800B3384(c, p, FLD(FLD(c, 0x3C, u8 *), 0x14, s32)) & 3;
+        if (!(p->f120 & 0xC0000000)) {
+            if ((c->f36E & 0x1A00) == 0x1A00) {
+                var |= fn_800B3384(c, p, c->f3C->f14) & 3;
             }
-            if (FLD(p, 0x120, u32) & 0x8000) {
-                if (!(FLD(p, 0x120, u32) & 0x08000000) && (FLD(p, 0x120, u32) & 0x30000) && (FLD(e, 4, u32) & 0x40)) {
-                    if (FLD(e, 0x1A, s16) & 1) {
+            if (p->f120 & 0x8000) {
+                if (!(p->f120 & 0x08000000) && (p->f120 & 0x30000) && (e->f4 & 0x40)) {
+                    if (e->f1A & 1) {
                         var = 0x20;
                     }
-                    FLD(e, 4, u32) |= 0x20000000;
+                    e->f4 |= 0x20000000;
                     goto end;
-                } else if ((FLD(e, 4, u32) & 4) && FLD(p, 0x2AC, s32) > 0) {
-                    if (FLD(e, 0, u32) & 0x4000) {
+                } else if ((e->f4 & 4) && p->f2AC > 0) {
+                    if (e->f0 & 0x4000) {
                         var = 0x82;
                     } else {
                         var = 0x88;
                     }
-                    FLD(e, 0, u32) ^= 0x4000;
-                    FLD(e, 4, u32) |= 0x20000000;
+                    e->f0 ^= 0x4000;
+                    e->f4 |= 0x20000000;
                     goto end;
-                } else if (FLD(e, 4, u32) & 0x3800) {
-                    r27 = (FLD(e, 4, u32) >> 11) & 7;
-                    if (!(FLD(c, 0x120, u32) & 0x20000000) && FLD(p, 0x2B0, s32) == 0x800) {
+                } else if (e->f4 & 0x3800) {
+                    r27 = (e->f4 >> 11) & 7;
+                    if (!(c->f120 & 0x20000000) && p->f2B0 == 0x800) {
                         s32 cond;
-                        FLD(e, 0xB, u8)++;
+                        e->fB++;
                         if (r27 == 5) {
                             cond = ((u8)fn_80022EF0((LcgObj *)e) < 0x40) ? 1 : 0;
                         } else {
-                            cond = (r27 <= FLD(e, 0xB, u8)) ? 1 : 0;
+                            cond = (r27 <= e->fB) ? 1 : 0;
                         }
                         if (cond != 0) {
                             s32 v = 0;
-                            FLD(e, 0xB, u8) = 0;
-                            if (FLD(p, 0x130, u32) & 0x400000) {
+                            e->fB = 0;
+                            if (p->f130 & 0x400000) {
                                 v = 0x200;
-                                if (FLD(p, 0x130, u32) & 1) v |= 1;
-                                if (FLD(p, 0x130, u32) & 2) v |= 2;
-                                if (FLD(p, 0x130, u32) & 4) v |= 4;
-                                if (FLD(p, 0x130, u32) & 8) v |= 8;
+                                if (p->f130 & 1) v |= 1;
+                                if (p->f130 & 2) v |= 2;
+                                if (p->f130 & 4) v |= 4;
+                                if (p->f130 & 8) v |= 8;
                             }
                             var = v;
-                            FLD(e, 4, u32) |= 0x20000000;
+                            e->f4 |= 0x20000000;
                             goto end;
                         }
                     }
-                    if (FLD(p, 0x120, u32) & 0x100000) {
-                        if (FLD(p, 0x134, u32) & 0x10) {
-                            if (!(FLD(e, 4, u32) & 0x40000000)) {
+                    if (p->f120 & 0x100000) {
+                        if (p->f134 & 0x10) {
+                            if (!(e->f4 & 0x40000000)) {
                                 s32 cond;
-                                FLD(e, 0xB, u8)++;
-                                FLD(e, 4, u32) |= 0x40000000;
+                                e->fB++;
+                                e->f4 |= 0x40000000;
                                 if (r27 == 5) {
                                     cond = ((u8)fn_80022EF0((LcgObj *)e) < 0x80) ? 1 : 0;
                                 } else {
-                                    cond = (r27 <= FLD(e, 0xB, u8)) ? 1 : 0;
+                                    cond = (r27 <= e->fB) ? 1 : 0;
                                 }
                                 if (cond != 0) {
-                                    FLD(e, 0xB, u8) = 0;
+                                    e->fB = 0;
                                     var = 0x30;
-                                    FLD(e, 4, u32) |= 0x20000000;
+                                    e->f4 |= 0x20000000;
                                     goto end;
                                 }
                             }
-                        } else if (FLD(e, 4, u32) & 0x40000000) {
-                            FLD(e, 4, u32) &= 0xBFFFFFFF;
+                        } else if (e->f4 & 0x40000000) {
+                            e->f4 &= 0xBFFFFFFF;
                         }
                     }
-                } else if (FLD(e, 0xB, u8) != 0) {
-                    FLD(e, 0xB, u8) = 0;
+                } else if (e->fB != 0) {
+                    e->fB = 0;
                 }
             }
-            if ((FLD(c, 0x120, u32) & 0x80000000) && (FLD(c, 0x12C, u32) & 0x20000) && FLD(c, 0x270, s32) <= FLD(c, 0x218, s32) * 2 && FLD(c, 0x274, s32) <= 0) {
-                if (FLD(p, 0x11C, u32) & 1) {
+            if ((c->f120 & 0x80000000) && (c->f12C & 0x20000) && c->f270 <= c->f218 * 2 && c->f274 <= 0) {
+                if (p->f11C & 1) {
                     var |= 0x80;
                 } else {
                     var |= 0x82;
                 }
             }
         }
-        switch (FLD(e, 4, u32) & 0xC000) {
+        switch (e->f4 & 0xC000) {
         case 0x4000:
-            if (FLD(c, 0x20, s32) == 0) fn_80036294(c, 0x1E0);
+            if (c->f20 == 0) fn_80036294((u8 *)c, 0x1E0);
             break;
         case 0x8000:
-            if (FLD(p, 0x20, s32) == 0) fn_80036294(p, 0x1E0);
+            if (p->f20 == 0) fn_80036294((u8 *)p, 0x1E0);
             break;
         case 0xC000:
-            if (FLD(p, 0x20, s32) == 0) fn_80036294(p, 0x1E0);
-            if (FLD(c, 0x20, s32) == 0) fn_80036294(c, 0x1E0);
+            if (p->f20 == 0) fn_80036294((u8 *)p, 0x1E0);
+            if (c->f20 == 0) fn_80036294((u8 *)c, 0x1E0);
             break;
         }
-        if (FLD(e, 4, u32) & 8) {
-            if (FLD(e, 4, u32) & 0x10000) {
-                if (FLD(p, 0x20, s32) / 16 != 3 && (FLD(e, 0x1A, s16) & 1)) {
+        if (e->f4 & 8) {
+            if (e->f4 & 0x10000) {
+                if (p->f20 / 16 != 3 && (e->f1A & 1)) {
                     var |= 0x2000;
                 }
-            } else if (FLD(p, 0x20, s32) == 0 && fn_8003625C(p, 0) != 0 && (FLD(e, 0x1A, s16) & 1)) {
+            } else if (p->f20 == 0 && fn_8003625C(p, 0) != 0 && (e->f1A & 1)) {
                 var |= 0x40;
             }
         }
-        if (FLD(e, 4, u32) & 0x10) {
-            if (FLD(e, 4, u32) & 0x20) {
-                if (!(FLD(p, 0x130, u32) & 0x20000000)) {
-                    FLD(p, 0x130, u32) |= 0x20000000;
+        if (e->f4 & 0x10) {
+            if (e->f4 & 0x20) {
+                if (!(p->f130 & 0x20000000)) {
+                    p->f130 |= 0x20000000;
                 }
             } else {
-                if (FLD(p, 0x130, u32) & 0x20000000) {
-                    FLD(p, 0x130, u32) &= 0xDFFFFFFF;
+                if (p->f130 & 0x20000000) {
+                    p->f130 &= 0xDFFFFFFF;
                 }
-                if (!(FLD(p, 0x130, u32) & 0x10000000)) {
-                    FLD(p, 0x130, u32) |= 0x10000000;
+                if (!(p->f130 & 0x10000000)) {
+                    p->f130 |= 0x10000000;
                 }
             }
-        } else if (FLD(p, 0x130, u32) & 0x30000000) {
-            FLD(p, 0x130, u32) &= 0xCFFFFFFF;
+        } else if (p->f130 & 0x30000000) {
+            p->f130 &= 0xCFFFFFFF;
         }
-        if (FLD(e, 4, u32) & 0x380) {
-            if ((FLD(p, 0x124, u32) & 0x40000) && FLD(c, 0x144, s16) >= (s32)((FLD(e, 4, u32) >> 7) & 7)) {
-                if ((FLD(p, 0x120, u32) & 0x02000000) && (FLD(p, 0x120, u32) & 0x8000) && FLD(p, 0x2A0, s32) <= 0) {
-                    FLD(e, 4, u32) |= 0x80000000;
+        if (e->f4 & 0x380) {
+            if ((p->f124 & 0x40000) && c->f144 >= (s32)((e->f4 >> 7) & 7)) {
+                if ((p->f120 & 0x02000000) && (p->f120 & 0x8000) && p->f2A0 <= 0) {
+                    e->f4 |= 0x80000000;
                     var |= 0x30;
                 }
             }
-            if ((FLD(e, 4, u32) & 0x80000400) == 0x400) {
-                f32 f = FLD(p, 0x1A8, f32);
+            if ((e->f4 & 0x80000400) == 0x400) {
+                f32 f = p->f1A8;
                 if (f > lbl_80200D38) {
-                    if (f < lbl_80200D50 && (FLD(p, 0x124, u32) & 0x4000)) {
-                        if (FLD(p, 0x20, s32) != 0) {
+                    if (f < lbl_80200D50 && (p->f124 & 0x4000)) {
+                        if (p->f20 != 0) {
                             var = lbl_80186FFC[fn_80022EF0((LcgObj *)e) & 7];
                         } else {
                             var = lbl_80186FFC[fn_80022EF0((LcgObj *)e) & 3];
                         }
                     }
                 } else {
-                    FLD(e, 4, u32) &= 0x7FFFFFFF;
+                    e->f4 &= 0x7FFFFFFF;
                 }
             }
         }
         var |= 0x400;
-        if (FLD(e, 4, u32) & 1) {
+        if (e->f4 & 1) {
             var &= ~0x480;
-        } else if ((FLD(e, 4, u32) & 2) && !(var & 0x200)) {
+        } else if ((e->f4 & 2) && !(var & 0x200)) {
             var &= ~0x80;
         }
 end:
-        FLD(e, 0x14, s32) = var;
-        FLD(e, 0x1A, s16)++;
+        e->f14 = var;
+        e->f1A++;
     }
 }
 
