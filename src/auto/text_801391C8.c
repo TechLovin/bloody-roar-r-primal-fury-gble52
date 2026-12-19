@@ -6314,18 +6314,13 @@ void *fn_80145110(void) {
 s32 fn_8014516C(S4516C *o, D4516C *d) {
     typedef struct P8 { s32 a, b; } P8;
     extern void fn_80156370(void *, void *);
-    extern void fn_80103514(void *, void *, void *, void *);
-    extern void fn_801038DC(void *, void *, f32 *);
-    extern f32 fn_801441B8(f32, f32);
     extern void fn_801615F4(void *, int, void *);
-    extern void fn_80143880(void *, void *);
     extern void fn_80143A90(void *, void *);
     extern void fn_80144000(void *, void *);
-    extern void fn_80144888(void *, f32);
     extern char lbl_801A6158[];
     extern M2C_UNK lbl_801FF0F8, lbl_801FF108;
     char *base = lbl_801A6158;
-    char spA0[12], pad2[36], sp70[12], sp64[12], sp58[12], pad1[36], sp28[12], sp1C[12], sp10[12];
+    char spA0[12];
     o->f8 = d->f4;
     setflags_4516C(o, d->f4);
     if (o != NULL) {
@@ -6339,45 +6334,14 @@ s32 fn_8014516C(S4516C *o, D4516C *d) {
     }
     fn_80156370(o->f24, d->f18);
     fn_80156370(o->f28, d->f1C);
-    if (o != NULL) {
-        o->f38 = d->f28;
-    }
-    if (o != NULL) {
-        o->f3C = d->f2C;
-    }
+    setf38_4516C(o, d->f28);
+    setf3C_4516C(o, d->f2C);
     if (d->f4 & 1) {
-        f32 *v = d->f24;
+        V3_4516C *v = (V3_4516C *)d->f24;
         if (v != NULL) {
-            if (o != NULL) {
-                if (o->f8 & 1) {
-                    if (o->f2C != v[0] || o->f30 != v[1] || o->f34 != v[2]) {
-                        o->f8 |= 0xC0000000;
-                    }
-                    o->f2C = v[0];
-                    o->f30 = v[1];
-                    o->f34 = v[2];
-                } else {
-                    fn_80143880(o, sp64);
-                    fn_80103514(sp70, base + 0xB8, base + 0xC4, sp64);
-                    fn_801038DC(sp70, v, (f32 *)sp58);
-                    fn_80144888(o, fn_801441B8(-((f32 *)sp58)[0], ((f32 *)sp58)[1]));
-                }
-            }
-        } else if (o != NULL) {
-            f32 *z = (f32 *)(base + 0xF4);
-            if (o->f8 & 1) {
-                if (o->f2C != z[0] || o->f30 != z[1] || o->f34 != z[2]) {
-                    o->f8 |= 0xC0000000;
-                }
-                o->f2C = z[0];
-                o->f30 = z[1];
-                o->f34 = z[2];
-            } else {
-                fn_80143880(o, sp1C);
-                fn_80103514(sp28, base + 0xB8, base + 0xC4, sp1C);
-                fn_801038DC(sp28, base + 0xF4, (f32 *)sp10);
-                fn_80144888(o, fn_801441B8(-((f32 *)sp10)[0], ((f32 *)sp10)[1]));
-            }
+            setpos_4516C(o, v);
+        } else {
+            setpos_4516C(o, (V3_4516C *)(base + 0xF4));
         }
     } else {
         f32 t = d->f20;
@@ -14386,27 +14350,32 @@ void fn_8015B570(s32 *arg0, u8 arg1) {
     }
 }
 
-static inline s32 kind8015(s32 *p) {
-    if (p == 0) return 0;
-    if ((u32)p + 0x10000 == 0xFFFF) return 2;
-    if ((u32)p + 0x10000 == 0xFFFE) return 3;
-    return *p;
-}
+typedef struct Slot8015 {
+    u8 kind;
+    u8 type;
+    u8 state;
+    u8 pad;
+    s32 *ptr;
+} Slot8015;
 
-static inline void ref8015(s32 *p, u8 type) {
-    s32 k = kind8015(p);
-    switch (k) {
-    case 1:
-        if (type == 1) {
-            p[2]++;
-        } else {
-            p[5]++;
-        }
-        break;
-    case 4:
-        ((u8 *)p)[0x10]++;
-        break;
-    }
+#define KIND8015(out, p) \
+    if ((p) == 0) { out = 0; } \
+    else if ((u32)(p) + 0x10000 == 0xFFFF) { out = 2; } \
+    else if ((u32)(p) + 0x10000 == 0xFFFE) { out = 3; } \
+    else { out = *(p); }
+
+#define REF8015(s) { \
+    s32 *q = (s)->ptr; \
+    s32 k; \
+    KIND8015(k, q); \
+    switch (k) { \
+    case 1: \
+        if ((s)->type == 1) { q[2]++; } else { q[5]++; } \
+        break; \
+    case 4: \
+        ((u8 *)q)[0x10]++; \
+        break; \
+    } \
 }
 
 void fn_8015B5F8(s32 *arg0, u8 arg1) {
@@ -14673,6 +14642,101 @@ void fn_8015C39C(s32 *arg0, s32 a1, s32 a2, s32 a3, s32 a4, s32 a5, s32 a6, s32 
     fn_8015BDC0(p, a3, a4, 1);
     fn_8015BDC0(p, a5, a6, 2);
     fn_8015BDC0(p, a7, a8, 3);
+}
+
+void fn_8015C49C(s32 *base, s32 type, s32 ptrv, s32 idx) {
+    s32 *ptr = (s32 *)ptrv;
+    u8 *arg0 = (u8 *)base;
+    u8 *slot = arg0 + idx * 8;
+    u8 oldType = slot[0x45];
+    s32 *oldPtr = *(s32 **)(slot + 0x48);
+    u8 *tab = (u8 *)lbl_801A77C8;
+    u8 *kindp = slot + 0x44;
+    u8 *typep = slot + 0x45;
+    u8 *statep = slot + 0x46;
+    s32 **ptrp = (s32 **)(slot + 0x48);
+
+    *typep = type;
+    *ptrp = ptr;
+    *kindp = kind8015(ptr);
+    *statep = 0xFF;
+    if (type == 7) {
+        *kindp = 0;
+        *statep = 7;
+        *ptrp = 0;
+    } else if (type >= 7 && type < 16) {
+        s32 v;
+        *ptrp = 0;
+        *statep = 6;
+        switch (type) {
+        case 9: v = 7; break;
+        case 10: v = 6; break;
+        case 11: v = 5; break;
+        case 12: v = 4; break;
+        case 13: v = 3; break;
+        case 14: v = 2; break;
+        case 15: v = 1; break;
+        default: v = 0; break;
+        }
+        if (arg0[0x21] == 0xFF) {
+            arg0[0x21] = v;
+        } else if (arg0[0x21] != (u8)v) {
+            fn_801615F4(&lbl_801FF370, 0x2EE, tab + 0x17C);
+        }
+        *kindp = 6;
+    } else {
+        switch (*kindp) {
+        case 0:
+            *ptrp = 0;
+            *kindp = 0;
+            *typep = 7;
+            *statep = 7;
+            break;
+        case 1: {
+            s32 ok;
+            if (type != 5) {
+                fn_801615F4(&lbl_801FF370, 0x305, tab + 0x190);
+            }
+            ok = 1;
+            if (idx != 3 && ((u8 *)ptr)[0x1A] == 0) {
+                ok = 0;
+            }
+            if (ok == 0) {
+                fn_801615F4(&lbl_801FF370, 0x306, tab + 0x1A0);
+            }
+            ref8015(*ptrp, *typep);
+            break;
+        }
+        case 2:
+            if (type != 5) {
+                fn_801615F4(&lbl_801FF370, 0x310, tab + 0x190);
+            }
+            *statep = 4;
+            break;
+        case 3:
+            if (type != 5) {
+                fn_801615F4(&lbl_801FF370, 0x314, tab + 0x190);
+            }
+            *statep = 5;
+            break;
+        case 4: {
+            s32 ok = ((u32)(type - 5) <= 1) ? 1 : 0;
+            if (ok == 0) {
+                fn_801615F4(&lbl_801FF370, 0x30A, tab + 0x1C0);
+            }
+            if (((u8 *)ptr)[0xC] != 6) {
+                fn_801615F4(&lbl_801FF370, 0x30B, tab + 0x1E4);
+            }
+            *typep = 6;
+            ref8015(*ptrp, *typep);
+            break;
+        }
+        default:
+            fn_801615F4(&lbl_801FF370, 0x318, &lbl_801FF380);
+            break;
+        }
+    }
+    fn_8015B5F8(oldPtr, oldType);
 }
 
 void fn_8015C888(s32 *arg0, s32 a1, s32 a2, s32 a3, s32 a4, s32 a5, s32 a6, s32 a7, s32 a8) {
@@ -16674,11 +16738,10 @@ void fn_80163B40(u8 *arg0, f32 x, f32 y, f32 w, f32 h) {
 }
 
 f32 fn_80163C24(int ch, s32 *cp, f32 px, f32 py) {
+    u8 *c = (u8 *)cp;
     int idx;
     u8 *p;
     int i;
-    u8 *q;
-    u8 *c = (u8 *)cp;
     if (ch >= '0' && ch <= '9') {
         idx = ch - '0';
     } else if (ch >= 'A' && ch <= 'Z') {
@@ -16744,8 +16807,7 @@ f32 fn_80163C24(int ch, s32 *cp, f32 px, f32 py) {
         }
     }
     p = lbl_801A7DD0[idx];
-    q = p;
-    for (i = 0; i < 41 && *q != 0xFF; q += 2) {
+    for (i = 0; i < 41 && p[i] != 0xFF; ) {
         u8 a = p[i++];
         u8 b = p[i++];
         u8 r0, r4, r5, r6;
@@ -17007,7 +17069,7 @@ void fn_80164820(u32 arg0) {
 void fn_801648A8(void) {
     Col801643D8 sp28 = {255, 255, 255, 255};
     Col801643D8 sp1C, sp18, sp14, sp10, spC, sp8;
-    Col801643D8 *q8 = &sp8, *qC = &spC, *q10 = &sp10, *q18 = &sp18, *q14 = &sp14, *q1C = &sp1C;
+    Col801643D8 *q1C = &sp1C, *q18 = &sp18, *q14 = &sp14, *q10 = &sp10, *qC = &spC, *q8 = &sp8;
     f32 y;
     f32 step;
     s32 col = 0x3C;
