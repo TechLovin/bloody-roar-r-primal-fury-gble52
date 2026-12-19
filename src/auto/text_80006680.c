@@ -7756,6 +7756,23 @@ extern void fn_8002277C(void *, int);
 extern void fn_800415EC(void *, int);
 extern void fn_8001B978(void *, int);
 void fn_8003D19C(u8 *arg0) {
+    u32 *p;
+    int i;
+    for (i = 0; i < 4; i++) {
+        p = *(u32 **)(arg0 + i * 0x30 + 0x48);
+        if (p != NULL) {
+            *p |= 1;
+        }
+    }
+    fn_80039694(arg0, 0);
+    fn_8003B01C(arg0, fn_80022E94(arg0, 0));
+    fn_8003AC74(arg0, 0);
+    fn_8003AEAC(arg0, 0);
+    fn_8001B820(arg0, 0);
+    fn_8002277C(arg0, 0);
+    fn_800415EC(arg0, 0);
+    fn_8001B978(arg0, 0);
+    *(u32 *)arg0 &= ~0x200;
 }
 
 extern void fn_8001CEF0(void *, s32, s32);
