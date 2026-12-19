@@ -19,6 +19,20 @@ typedef struct Sub5A0A0 { char p0[8]; unsigned unk8; char p1[0x18]; int unk24; i
 typedef struct B5A0A0 { char pad0[0xF0]; Sub5A0A0 *unkF0[2]; char pad1[0x140 - 0xF8]; Sub5A0A0 *unk140; char pad2[4]; unsigned unk148; char pad3[0x164 - 0x14C]; int unk164; } B5A0A0;
 typedef struct A5A0A0 { char pad[0x24]; int unk24; } A5A0A0;
 struct G801A8D78 { char pad[0x60]; int unk60; };
+typedef struct S8002BD0C {
+    s32 state;
+    s32 unk4;
+    void *unk8;
+    void *unkC;
+    u8 pad10[0xC8];
+    s32 unkD8, unkDC, unkE0, unkE4, unkE8, unkEC, unkF0, unkF4, unkF8;
+    u8 padFC[0x20];
+    s32 unk11C, unk120, unk124, unk128, unk12C, unk130, unk134, unk138, unk13C;
+    s32 unk140, unk144, unk148, unk14C;
+    u8 unk150[0x64];
+    s32 unk1B4, unk1B8;
+    u8 unk1BC[0x64];
+} S8002BD0C;
 extern s32 lbl_80180CA8[];
 extern u8 lbl_80178CB4[];
 typedef struct V3C5500 { f32 x, y, z; } V3C5500;
@@ -7383,12 +7397,13 @@ s32 arg2;
     F2V sp20;
     F2V sp14;
     char *file = lbl_8017C760;
-    F2AC *p = arg0->unk24;
+    F2AC *p;
     s32 v;
     f32 t;
     if (arg0 == NULL) {
         fn_801615F4(file, 0x7F, &lbl_801FD9F0);
     }
+    p = *(F2AC **)((char *)arg0 + 0x24);
     if (!(p->unk8 & 0x20)) {
         if (arg1 == 0) {
             arg1 = arg0->unk0[1];
@@ -19370,9 +19385,11 @@ void fn_80091F30(s32 arg0, void *arg1) {
     char q[16];
     char m[48];
     f32 d;
+    f64 t;
     fn_80103B58(arg0 + 0x14, arg0 + 8, a);
     fn_80103B98(a, a);
-    if (lbl_80200EE8 - __fabs(a[1]) < lbl_80200EF0) {
+    t = lbl_80200EE8;
+    if (t - __fabs(a[1]) < lbl_80200EF0) {
         d = a[1] * a[1] + a[2] * a[2];
         if (d > lbl_80200EB8) {
             volatile f32 s;
