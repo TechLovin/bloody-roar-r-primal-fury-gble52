@@ -1758,6 +1758,7 @@ static inline int hexnib(int c) {
     if (c >= 'a' && c < 'g') return c - 'a' + 10;
     return 0;
 }
+typedef struct { char pad[0x18]; f32 lh; } A2_9420;
 extern s32 fn_80009420(void *, int *, void *);
 void fn_8000900C(void);
 void fn_8008B22C(void);
