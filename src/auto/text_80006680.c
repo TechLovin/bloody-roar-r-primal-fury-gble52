@@ -11,6 +11,23 @@ extern char lbl_801FEAF4;
 extern f32 lbl_80200EB0, lbl_80200EB4, lbl_80200EB8;
 extern f32 lbl_802011BC;
 #define ABS_(x) ((((s32)(x) >> 31) ^ (s32)(x)) - ((s32)(x) >> 31))
+typedef struct Item60 {
+    char pad0[4];
+    u32 f4;
+    u32 f8;
+    char pad0C[0x24 - 0xC];
+    s32 f24;
+    char pad28[0x4C - 0x28];
+    s32 f4C;
+    s32 f50;
+    s32 f54;
+    s32 f58;
+    s32 f5C;
+    char pad60[4];
+    s32 f64;
+    char pad68[4];
+    s32 f6C;
+} Item60;
 #define F43(o) (*(f32 *)(p + (o)))
 #define W43(o) (*(s32 *)(p + (o)))
 typedef struct MenuNode {
@@ -10600,8 +10617,8 @@ void fn_8001C42C(u8 *p) {
     f32 *f = (f32 *)p;
     u8 *q;
     s32 t;
-    f32 *d = (f32 *)w[0x43];
-    d[4] = 0.016666666 * (f64)(f32)w[0x86] * 0.00390625;
+    f32 dt = w[0x86];
+    ((f32 *)w[0x43])[4] = 0.016666666 * dt * 0.00390625;
     if (f[0x46] != 0.0f) {
         f32 *r = (f32 *)w[0x43];
         if (r[3] >= f[0x44] - 0.0001f && r[3] <= f[0x45]) {
@@ -21667,14 +21684,13 @@ void fn_80047BEC(u8 *o, s32 arg1) {
     extern f32 lbl_801FF550;
     extern s32 fn_800498EC(s32, s32 *, f32 *);
     extern double fabs(double);
-    u8 *g = (u8 *)&lbl_801AAFF8;
     f32 a, b;
     s32 i;
     if (*(u32 *)o & 0x4000) {
         return;
     }
     if (*(u32 *)*(u8 **)(o + 0x10) & 0x40) {
-        fn_80013E48(*(void **)(o + 0x10), &a, &b);
+        ((void (*)(void *, f32 *, f32 *))fn_80013E48)(*(void **)(o + 0x10), &a, &b);
         *(f32 *)(o + 0xAC) = a;
     }
     lbl_801FF54C = fn_80046868(0);
@@ -21700,7 +21716,7 @@ void fn_80047BEC(u8 *o, s32 arg1) {
             *(s32 *)(o + 0x58) = *(s32 *)(o + 0x58) - 1;
         }
     }
-    lbl_801FF550 = ((f32 (*)(s32, s32))fn_80046994)(*(s32 *)(*(u8 **)(g + 0x664) + 0x30), arg1);
+    lbl_801FF550 = ((f32 (*)(s32, s32))fn_80046994)(*(s32 *)(*(u8 **)((u8 *)&lbl_801AAFF8 + 0x664) + 0x30), arg1);
     for (i = 0; i < *(s32 *)(o + 0x40); i++) {
         u8 *e = *(u8 **)(o + 0x44) + i * 0x34;
         u32 *f = (u32 *)(*(u8 **)(*(u8 **)(o + 0x4C) + 0x3C) + i * 0x40);
@@ -21716,8 +21732,8 @@ void fn_80047BEC(u8 *o, s32 arg1) {
         }
     }
     if (lbl_801AA1F8[0] == 0 && !(*(u32 *)o & 0x10) && *(s32 *)(o + 0x5C) >= 0x7D0) {
-        u8 *p1 = *(u8 **)(g + 0x668);
-        u8 *p2 = *(u8 **)(g + 0x66C);
+        u8 *p1 = *(u8 **)((u8 *)&lbl_801AAFF8 + 0x668);
+        u8 *p2 = *(u8 **)((u8 *)&lbl_801AAFF8 + 0x66C);
         s32 r1 = 0;
         s32 r2 = 0;
         f32 v[3];
