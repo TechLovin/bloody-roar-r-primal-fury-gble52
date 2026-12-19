@@ -24,6 +24,22 @@ static inline void adpcm_step(s16 *predp, u8 *idxp, u32 nib) {
     *idxp = idx;
 }
 #pragma always_inline reset
+#define ADPCM_STEP(PRED, IDX, NIB) \
+    do { \
+        s32 step_ = lbl_801A85B8[0x10 + (IDX)]; \
+        s32 diff_ = step_ >> 3; \
+        s32 pred_ = (PRED); \
+        s32 idx_; \
+        if ((NIB) & 1) diff_ += step_ >> 2; \
+        if ((NIB) & 2) diff_ += step_ >> 1; \
+        if ((NIB) & 4) diff_ += step_; \
+        if ((NIB) & 8) { pred_ -= diff_; if (pred_ < -0x8000) pred_ = -0x8000; } \
+        else { pred_ += diff_; if (pred_ > 0x7FFF) pred_ = 0x7FFF; } \
+        idx_ = (IDX) + lbl_801A85B8[(NIB) & 0xF]; \
+        if (idx_ < 0) idx_ = 0; else if (idx_ > 0x58) idx_ = 0x58; \
+        (PRED) = pred_; \
+        (IDX) = idx_; \
+    } while (0)
 typedef struct S4516C { char pad0[8]; u32 f8; f32 fC, f10, f14, f18; s32 f1C, f20; void *f24, *f28; f32 f2C, f30, f34, f38, f3C, f40, f44, f48, f4C; u8 f50; } S4516C;
 typedef struct V3_4516C { f32 x, y, z; } V3_4516C;
 static inline void setposB_4516C(S4516C *o, V3_4516C *p, char *base) {
@@ -19907,7 +19923,7 @@ void fn_80174E4C(PlaneA *arg0, PlaneB *arg1, s32 arg2, s32 arg3) {
 }
 
 void fn_80174F20(u8* src, u8* dst, s32 a, s32 b) {
-    s32 v = (b << 5) | (a * 16);
+    u8 v = (b << 5) | (a << 4);
     if (a == 1) {
         s32 i;
         for (i = 0; i < 3; i++) {
@@ -19939,7 +19955,7 @@ void fn_80174F20(u8* src, u8* dst, s32 a, s32 b) {
                     buf[idx * 2 + 1] = v;
                     BITREADER_DECODE(*(s32*)dst, r1);
                 } else {
-                    buf[idx * 2 + 1] = (u8)v | s;
+                    buf[idx * 2 + 1] = v | s;
                 }
             } else {
                 buf[idx * 2 + 1] = v;
@@ -19966,8 +19982,8 @@ void fn_80174F20(u8* src, u8* dst, s32 a, s32 b) {
                     bv[idx * 2 + 1] = v;
                     BITREADER_DECODE(*cnt, r3);
                 } else {
-                    bu[idx * 2 + 1] = (u8)v | (s & 0xF);
-                    bv[idx * 2 + 1] = (u8)v | ((s >> 4) & 0xF);
+                    bu[idx * 2 + 1] = v | (s & 0xF);
+                    bv[idx * 2 + 1] = v | ((s >> 4) & 0xF);
                 }
             } else {
                 bu[idx * 2 + 1] = v;
