@@ -1,5 +1,14 @@
 /* Functions from 0x801391C8 to 0x8017882C, found by decomp-toolkit. */
 #include "common.h"
+extern void *fn_80154524(void *, u32, u32);
+extern void fn_80103310(void *, void *, void *);
+extern f32 fn_800F01A4(f32);
+extern f32 lbl_80201C18;
+extern f32 lbl_80201C1C;
+extern f32 lbl_80201BD8;
+extern u8 lbl_8017B300[];
+extern M2C_UNK lbl_801FF174;
+extern M2C_UNK lbl_801FF178;
 typedef struct ClrNode { s32 type; struct ClrNode *next; void *data; u8 kind; u8 fmt; u8 idx; u8 chan; } ClrNode;
 typedef struct ClrC { u8 c[4]; } ClrC;
 extern f32 lbl_80201E20;
@@ -16128,14 +16137,14 @@ void fn_8015D860(s32 arg) {
         fn_80119280();
         for (i = 0; i < 4; i++) {
             if (mask & (1 << i)) {
-                u32 c = *(u32 *)&out[i];
-                fn_8011C8CC(*(s32 *)(base + 0x330 + i * 4), (ClrC *)&c);
+                ClrC c = out[i];
+                fn_8011C8CC(*(s32 *)(base + 0x330 + i * 4), &c);
             }
         }
         for (i = 4; i < 7; i++) {
             if (mask & (1 << i)) {
-                u32 c = *(u32 *)&out[i];
-                fn_8011C7E4(*(s32 *)(base + 0x330 + i * 4), (ClrC *)&c);
+                ClrC c = out[i];
+                fn_8011C7E4(*(s32 *)(base + 0x330 + i * 4), &c);
             }
         }
         fn_8013D240(0x10);
