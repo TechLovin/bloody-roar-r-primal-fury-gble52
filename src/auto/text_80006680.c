@@ -5572,7 +5572,7 @@ s32 fn_80013E48(void *arg0, f32 *arg1, f32 *arg2) {
     return 0;
 }
 
-s32 fn_80013EFC(void *arg0) {
+s32 fn_80013EFC(void *arg0, f32 arg1) {
     fn_8014A404(M2C_FIELD(arg0, s32 *, 0x30));
     return 0;
 }
