@@ -5781,10 +5781,10 @@ s32 fn_8014EC20(s32 arg0, s32 arg1, s32 arg2) {
     s32 half;
     s32 i;
     u32 *tail;
-    u32 b;
-    u32 p;
     u32 a;
     s32 rest;
+    u32 b;
+    u32 p;
 
     if (arg1 <= 1) {
         if ((u32)arg0 != 0) {
@@ -8633,7 +8633,6 @@ void fn_801587CC(S801587CC *arg0, S801587CC *arg1, s32 arg2, void *arg3, s32 arg
 s32 fn_801588A4(RelocFile *f, u8 *data, u32 size) {
     u32 off;
     u32 i;
-    u32 idx;
     if (f == NULL) {
         return -1;
     }
@@ -8665,10 +8664,10 @@ s32 fn_801588A4(RelocFile *f, u8 *data, u32 size) {
         f->p30 = (u32)(data + off);
     }
     f->base = data;
-    for (i = 0, idx = 0; i < f->n8; i++, idx += 4) {
-        u32 b = f->p20;
-        u32 e = *(u32 *)((u8 *)f->p24 + idx);
-        *(u32 *)(b + e) = *(u32 *)(b + e) + b;
+    for (i = 0; i < f->n8; i++) {
+        u8 *b = (u8 *)f->p20;
+        u32 e = f->p24[i];
+        *(u32 *)(b + e) = *(u32 *)(b + e) + (u32)b;
     }
     return 0;
 }
