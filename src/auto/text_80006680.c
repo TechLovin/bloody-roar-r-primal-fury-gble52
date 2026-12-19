@@ -27,6 +27,8 @@ typedef struct RelocHdr { u32 magic; u32 count; RelocSub **table; } RelocHdr;
 typedef struct RelocA { u8 pad0[8]; u32 ptr; u8 padC[0x17]; u8 flag; } RelocA;
 typedef struct RelocB { u8 pad0[2]; u8 flag; u8 pad3[5]; u32 ptr; } RelocB;
 typedef struct RelocPair { RelocA *a; RelocB *b; } RelocPair;
+typedef struct D8A4_Sub { u8 pad0[0x28]; u32 unk28; } D8A4_Sub;
+typedef struct D8A4_Obj { u8 pad0[4]; s32 unk4; u8 pad8[0x24]; D8A4_Sub *unk2C; u8 pad30[0x18]; u32 unk48; u8 pad4C[0x8C]; u32 unkD8; u8 padDC[4]; u32 unkE0, unkE4, unkE8, unkEC; u8 padF0[0x58]; void *unk148; } D8A4_Obj;
 typedef struct RelocHdr2 { u32 magic; u32 count; RelocPair *table; } RelocHdr2;
 typedef struct F9A4_Ent { char pad0[0x2c]; s16 unk2C; char pad2E[0x4c-0x2e]; } F9A4_Ent;
 typedef struct F9A4_Obj8 { int pad0; int unk4; } F9A4_Obj8;
@@ -7674,6 +7676,32 @@ s32 fn_8002E8A4(u8 *arg0) {
 
 s32 fn_8002EA94(void) {
     return 0;
+}
+
+s32 fn_800ED4AC(char *s, const char *fmt, ...);
+char *fn_8002EA9C(void *arg0, s32 arg1) {
+    extern char lbl_801ABBD8[];
+    extern char lbl_8017E350[];
+    extern char lbl_801FDF88[];
+    s32 frames;
+    switch (arg1) {
+    case 3:
+    case 0:
+        frames = *(s32 *)((char *)arg0 + 0xF0);
+        fn_800ED4AC(lbl_801ABBD8, lbl_8017E350 + 0xC0, frames / 60 / 60, frames / 60 % 60, (frames % 60) * 100 / 60);
+        break;
+    case 1:
+        fn_800ED4AC(lbl_801ABBD8, lbl_801FDF88, *(s32 *)((char *)arg0 + 0xE8));
+        break;
+    case 2:
+        if (*(s32 *)((char *)arg0 + 0xEC) > 1) {
+            fn_800ED4AC(lbl_801ABBD8, lbl_8017E350 + 0xD0);
+        } else {
+            fn_800ED4AC(lbl_801ABBD8, lbl_8017E350 + 0xDC);
+        }
+        break;
+    }
+    return lbl_801ABBD8;
 }
 
 extern s32 lbl_801FF530;
@@ -16860,41 +16888,49 @@ void fn_800BE228(s32 arg0) {
 
 void fn_800BE328(s32 arg0, s32 arg1) {
     extern s32 fn_801112F0(s32, s32, void *);
-    extern s32 lbl_801C62B8[];
+    extern char lbl_801C62B8[];
     extern s32 lbl_801FF7C8[2];
     extern s32 lbl_801FF7E8[2];
     extern s32 lbl_801FF7F8[2];
-    s32 *p = lbl_801C62B8 + arg0 * 5;
-    s32 n = 0x7FFFFFFF;
+    s32 *temp_r26;
+    s32 *temp_r27;
+    s32 *temp_r28;
+    s32 var_r25;
+    s32 *temp_r29;
 
+    temp_r29 = (s32 *)(lbl_801C62B8 + arg0 * 0x14);
+    var_r25 = 0x7FFFFFFF;
+    temp_r28 = &lbl_801FF7F8[arg0];
+    temp_r27 = &lbl_801FF7E8[arg0];
+    temp_r26 = &lbl_801FF7C8[arg0];
     do {
-        n -= 1;
-        switch (fn_801112F0(arg0, arg1, p)) {
+        var_r25 -= 1;
+        switch (fn_801112F0(arg0, arg1, temp_r29)) {
         case -4:
-            lbl_801FF7F8[arg0] = 0x10;
-            n = 0;
+            *temp_r28 = 0x10;
+            var_r25 = 0;
             break;
         case 0:
-            n = 0;
-            lbl_801FF7E8[arg0] = p[1];
-            lbl_801FF7C8[arg0] |= 4;
-            lbl_801FF7F8[arg0] = 0;
+            var_r25 = 0;
+            *temp_r27 = temp_r29[1];
+            *temp_r26 |= 4;
+            *temp_r28 = 0;
             break;
         case -1:
-            lbl_801FF7F8[arg0] = 2;
+            *temp_r28 = 2;
             break;
         case -6:
-            lbl_801FF7C8[arg0] |= 0x10;
+            *temp_r26 |= 0x10;
         default:
         case -2:
         case -10:
         case -13:
         case -128:
-            lbl_801FF7F8[arg0] = 1;
-            n = 0;
+            *temp_r28 = 1;
+            var_r25 = 0;
             break;
         }
-    } while (n != 0);
+    } while (var_r25 != 0);
 }
 
 void fn_800BE454(s32 arg0, s32 arg1) {
