@@ -4363,14 +4363,14 @@ s32 fn_8000DE60(void *arg0, s32 flags) {
     extern void fn_800EF078(void *, void *);
     char buf[0x100];
     char *dot;
-    s32 blk;
+    s32 *blk;
     char *dst;
     s32 len;
     s32 i;
     s32 off;
-    s32 s = (s32)arg0;
+    s32 s;
 
-    fn_800EF0E8(buf, (u32 *)s);
+    fn_800EF0E8(buf, (u32 *)arg0);
     dot = strchr(buf, 0x2E);
     if (dot != 0 && *dot == 0x2E) {
         *dot = 0;
@@ -4381,26 +4381,26 @@ s32 fn_8000DE60(void *arg0, s32 flags) {
     }
     switch (flags & 0xF) {
     case 0:
-        blk = fn_8000BD58((s32)buf);
+        blk = (s32 *)fn_8000BD58((s32)buf);
         break;
     case 1:
-        blk = fn_8000BB98((s32)buf);
+        blk = (s32 *)fn_8000BB98((s32)buf);
         break;
     case 2:
-        blk = fn_8000D958((s32)buf);
-        if (blk == -1) {
+        blk = (s32 *)fn_8000D958((s32)buf);
+        if ((s32)blk == -1) {
             return -1;
         }
         break;
     case 3:
-        blk = fn_8000D82C((s32)buf);
-        if (blk == -1) {
+        blk = (s32 *)fn_8000D82C((s32)buf);
+        if ((s32)blk == -1) {
             return -1;
         }
         break;
     case 4:
-        blk = fn_8000D8C0((s32)buf);
-        if (blk == -1) {
+        blk = (s32 *)fn_8000D8C0((s32)buf);
+        if ((s32)blk == -1) {
             return -1;
         }
         break;
@@ -4411,13 +4411,14 @@ s32 fn_8000DE60(void *arg0, s32 flags) {
     if (blk == 0) {
         return 0;
     }
-    *(s32 *)(blk + 8) += blk;
+    blk[2] += (s32)blk;
     off = 0;
-    for (i = 0; i < *(s32 *)(blk + 4); i++) {
-        s32 p = *(s32 *)(blk + 8) + off;
+    for (i = 0; i < blk[1]; i++) {
+        s32 p = blk[2] + off;
         off += 0x20;
-        *(s32 *)(p + 0x14) += blk;
+        *(s32 *)(p + 0x14) += (s32)blk;
     }
+    s = (s32)arg0;
     lbl_801FF4C8[lbl_801FF4C4].f0 = flags;
     lbl_801FF4C8[lbl_801FF4C4].f4 = (E4 *)blk;
     dst = lbl_801FF4C8[lbl_801FF4C4].pad8;
@@ -32297,7 +32298,7 @@ s32 fn_800E8F4C(struct { u8 pad[0x24]; s16 id; } *arg0, u16 arg1) {
     extern void fn_80008924(char *, ...);
     extern void fn_8000A720(void *, s32, s32, s32);
     extern void fn_800E7D4C(s16, s32, s32);
-    extern void fn_8008F5E8(s32, s16, s32, s32);
+    extern s32 fn_8008F5E8(s32, s32, s32, s32);
     extern void fn_8008F00C(void);
     s32 pad[2];
     switch (arg1) {
