@@ -11,6 +11,7 @@ typedef struct { u8 pad[0xC]; CC78Pair p[4]; } CC78Pairs;
 typedef struct { u8 pad[0x24C]; s32 a[4][4]; s32 b[4]; } CC78Tab;
 typedef struct { u8 s24; u8 pad; u8 s26; u8 pad2; CC78Slot *p; } CC78Ent;
 typedef struct { u8 pad[0x20]; u8 v; u8 pad2[3]; CC78Ent e[1]; } CC78Obj;
+typedef struct { u8 pad[0x24]; CC78Ent e; } CC78Off;
 
 typedef struct EA20Obj EA20Obj;
 struct EA20Vt {
@@ -11343,7 +11344,8 @@ s32 fn_8015CBAC(u8 *a, s32 idx, u8 *c) {
 }
 
 s32 fn_8015CC78(CC78Obj *obj, s32 idx, CC78Pairs *pairs) {
-    CC78Slot *slot = obj->e[idx].p;
+    CC78Obj *o = (CC78Obj *)((u8 *)obj + idx * 8);
+    CC78Slot *slot = o->e[0].p;
     CC78Tab *tab = (CC78Tab *)lbl_801A77C8;
     s32 i;
     if (slot->a != 0xFF) {
@@ -11353,8 +11355,8 @@ s32 fn_8015CC78(CC78Obj *obj, s32 idx, CC78Pairs *pairs) {
         } else {
             obj->v = tab->b[slot->a];
         }
-        obj->e[idx].s24 = 6;
-        obj->e[idx].s26 = 0xE;
+        o->e[0].s24 = 6;
+        o->e[0].s26 = 0xE;
         return 0;
     }
     if (slot->type == 6) {
@@ -11364,8 +11366,8 @@ s32 fn_8015CC78(CC78Obj *obj, s32 idx, CC78Pairs *pairs) {
                 slot->a = i;
                 slot->b = 3;
                 obj->v = tab->a[slot->a][slot->b];
-                obj->e[idx].s24 = 6;
-                obj->e[idx].s26 = 0xE;
+                o->e[0].s24 = 6;
+                o->e[0].s26 = 0xE;
                 return 0;
             }
         }
@@ -11374,22 +11376,22 @@ s32 fn_8015CC78(CC78Obj *obj, s32 idx, CC78Pairs *pairs) {
                 slot->a = i;
                 slot->b = pairs->p[i].cnt++;
                 obj->v = tab->a[slot->a][slot->b];
-                obj->e[idx].s24 = 6;
-                obj->e[idx].s26 = 0xE;
+                o->e[0].s24 = 6;
+                o->e[0].s26 = 0xE;
                 return 0;
             }
         }
-        return -1;
-    }
-    for (i = 0; i < 4; i++) {
-        if (pairs->p[i].cnt == 0) {
-            pairs->p[i].cnt = 3;
-            slot->a = i;
-            slot->b = 0;
-            obj->v = tab->b[slot->a];
-            obj->e[idx].s24 = 6;
-            obj->e[idx].s26 = 0xE;
-            return 0;
+    } else {
+        for (i = 0; i < 4; i++) {
+            if (pairs->p[i].cnt == 0) {
+                pairs->p[i].cnt = 3;
+                slot->a = i;
+                slot->b = 0;
+                obj->v = tab->b[slot->a];
+                o->e[0].s24 = 6;
+                o->e[0].s26 = 0xE;
+                return 0;
+            }
         }
     }
     return -1;
