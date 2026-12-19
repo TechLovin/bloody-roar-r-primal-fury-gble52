@@ -5950,13 +5950,13 @@ s32 fn_8000CD90(s32 arg) {
             s = len + s;
             s -= 0xF;
         }
-        if (fn_800EEF54((s32)n, s) != 0) {
-            continue;
+        if (fn_800EEF54((s32)n, s) == 0) {
+            break;
         }
-        goto done;
     }
-    e = 0;
-done:
+    if (e == (char *)1) {
+        e = 0;
+    }
     if (e != 0) {
         return 0;
     }
@@ -6576,35 +6576,16 @@ s32 fn_8000DB64(u32 *arg0) {
 void fn_8000DBCC(void) {
     extern char lbl_801AA400[];
     char *p = lbl_801AA400;
-    u32 **fl = (u32 **)(p + 4);
     u32 *n;
     u32 *item;
     u32 *next;
-    u32 *link;
-    u32 *prev;
-    u32 *nx;
-    u32 *q;
     if (*(u32 *)(p + 4) == 0) {
         return;
     }
     n = *(u32 **)(p + 0x10);
     while ((item = (u32 *)*n) != (u32 *)1) {
         next = (u32 *)n[2];
-        if (item != NULL) {
-            link = item - 1;
-            *(s16 *)p = *(s16 *)p - 1;
-            item[0] = 0;
-            item[5] = 0;
-            *(u8 *)(item + 25) = 0;
-            item[4] = 0;
-            prev = (u32 *)item[2];
-            nx = (u32 *)item[3];
-            prev[2] = (u32)nx;
-            nx[1] = (u32)prev;
-            q = *fl;
-            *link = *q;
-            *q = (u32)link;
-        }
+        fn_8000DB64(item);
         n = next;
     }
     if (*(s16 *)p != 0) {
@@ -33911,7 +33892,6 @@ s32 fn_80053D18(void) {
 extern s32 fn_800249A8(s32);
 extern s32 fn_8000CAD4(s32);
 extern s32 fn_8000E06C(void *, s32);
-extern void fn_8000E338(s32);
 extern char lbl_80180D48[];
 extern char lbl_80180D5C[];
 extern s32 lbl_801FF578;
