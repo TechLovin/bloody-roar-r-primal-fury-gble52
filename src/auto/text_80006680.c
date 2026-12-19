@@ -11310,7 +11310,7 @@ extern void fn_8002B90C();
 extern void fn_8002B7C0();
 extern s32 fn_800321F8();
 extern void fn_8002AFE4();
-void fn_8001CAB4(u8 *a, s32 b) {
+void fn_8001CAB4(u8 *a, s32 b, s32 c) {
     s32 x, y, z;
     if (!(*(u32 *)((u8 *)lbl_801AA188 + 4) & 8)) return;
     if (F5A4(s32, 0x7F8) < 0) x = F5A4(s32, 0x270) / F5A4(s32, 0x218) - 4;
@@ -11320,53 +11320,56 @@ void fn_8001CAB4(u8 *a, s32 b) {
     if (F5A4(s32, 0x800) < 0) z = 4;
     else z = (F5A4(s32, 0x800) << 8) / F5A4(s32, 0x218);
     switch (F5A4(s32, 0x7F4)) {
+    case -1:
+    case 0:
+        break;
     case 6:
         switch (b) {
-        case 10: fn_8002B07C(a, 10, x, y, z); break;
-        case 14: fn_8002B07C(a, 14, x, y, z); break;
-        case 17: fn_8002B07C(a, 17, x, y, z); break;
-        case 20: fn_8002B07C(a, 20, x, y, z); break;
+        case 10: fn_8002B07C(a, 10, x, y, z, c); break;
+        case 14: fn_8002B07C(a, 14, x, y, z, c); break;
+        case 17: fn_8002B07C(a, 17, x, y, z, c); break;
+        case 20: fn_8002B07C(a, 20, x, y, z, c); break;
         }
         break;
     case 2:
     case 3:
         switch (b) {
-        case 10: fn_8002B2E4(a, 10, x, y, z); break;
-        case 14: fn_8002B2E4(a, 14, x, y, z); break;
-        case 17: fn_8002B2E4(a, 45, x, y, z); break;
-        case 20: fn_8002B2E4(a, 51, x, y, z); break;
+        case 10: fn_8002B2E4(a, 10, x, y, z, c); break;
+        case 14: fn_8002B2E4(a, 14, x, y, z, c); break;
+        case 17: fn_8002B2E4(a, 45, x, y, z, c); break;
+        case 20: fn_8002B2E4(a, 51, x, y, z, c); break;
         }
         break;
     case 4:
         switch (b) {
-        case 10: fn_8002B50C(a, 10, x, y, z); break;
-        case 14: fn_8002B50C(a, 14, x, y, z); break;
-        case 17: fn_8002B50C(a, 45, x, y, z); break;
-        case 20: fn_8002B50C(a, 51, x, y, z); break;
+        case 10: fn_8002B50C(a, 10, x, y, z, c); break;
+        case 14: fn_8002B50C(a, 14, x, y, z, c); break;
+        case 17: fn_8002B50C(a, 45, x, y, z, c); break;
+        case 20: fn_8002B50C(a, 51, x, y, z, c); break;
         }
         break;
     case 1:
         switch (b) {
-        case 10: fn_8002B688(a, 10, x, y, z); break;
-        case 14: fn_8002B688(a, 14, x, y, z); break;
-        case 17: fn_8002B688(a, 45, x, y, z); break;
-        case 20: fn_8002B688(a, 51, x, y, z); break;
+        case 10: fn_8002B688(a, 10, x, y, z, c); break;
+        case 14: fn_8002B688(a, 14, x, y, z, c); break;
+        case 17: fn_8002B688(a, 45, x, y, z, c); break;
+        case 20: fn_8002B688(a, 51, x, y, z, c); break;
         }
         break;
     case 7:
         switch (b) {
-        case 10: fn_8002B90C(a, 10, x, y, z); break;
-        case 14: fn_8002B90C(a, 14, x, y, z); break;
-        case 17: fn_8002B90C(a, 45, x, y, z); break;
-        case 20: fn_8002B90C(a, 51, x, y, z); break;
+        case 10: fn_8002B90C(a, 10, x, y, z, c); break;
+        case 14: fn_8002B90C(a, 14, x, y, z, c); break;
+        case 17: fn_8002B90C(a, 45, x, y, z, c); break;
+        case 20: fn_8002B90C(a, 51, x, y, z, c); break;
         }
         break;
     case 5:
         switch (b) {
-        case 10: fn_8002B7C0(a, 10, x, y, z); break;
-        case 14: fn_8002B7C0(a, 14, x, y, z); break;
-        case 17: fn_8002B7C0(a, 45, x, y, z); break;
-        case 20: fn_8002B7C0(a, 51, x, y, z); break;
+        case 10: fn_8002B7C0(a, 10, x, y, z, c); break;
+        case 14: fn_8002B7C0(a, 14, x, y, z, c); break;
+        case 17: fn_8002B7C0(a, 45, x, y, z, c); break;
+        case 20: fn_8002B7C0(a, 51, x, y, z, c); break;
         }
         break;
     }
@@ -52829,9 +52832,3 @@ extern void fn_8003534C(void *);
 #define F32_(p, o) (*(f32 *)((u8 *)(p) + (o)))
 #define U32_(p, o) (*(u32 *)((u8 *)(p) + (o)))
 #define F5A4(t, o) (*(t *)(a + (o)))
-#define FN37358_O(o) (*(s16 *)((u8 *)arg0 + (o)))
-#define FN37358_A(o) (*(s16 *)((u8 *)lbl_801AA188 + (o)))
-#define FN37358_B(o) (*(s16 *)((u8 *)lbl_801AA12C + (o)))
-#define O_ FN37358_O
-#define A_ FN37358_A
-#define B_ FN37358_B
