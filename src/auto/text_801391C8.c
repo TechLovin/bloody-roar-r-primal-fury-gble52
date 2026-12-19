@@ -158,7 +158,8 @@ typedef struct Obj161F10 {
 } Obj161F10;
 
 typedef struct Nd161 Nd161;
-typedef struct Ty161 { u8 pad0[2]; u8 idx; u8 pad3[0x15]; Nd161 *head; } Ty161;
+typedef struct Ty161 Ty161;
+struct Ty161 { u8 pad0[2]; u8 idx; u8 pad3[9]; Ty161 *parent; u8 pad10[8]; Nd161 *head; };
 typedef struct Fl161 { u8 a:1; u8 b:1; u8 c:1; u8 rest:5; } Fl161;
 struct Nd161 { Nd161 *next0; Nd161 *next; Nd161 *prev; u8 lvl; u8 pad2[3]; Ty161 *type; };
 
@@ -2710,12 +2711,13 @@ void fn_80140B18(u8* self, u8* col, f32 val) {
     extern void fn_8011A428(void*, f32, f32, f32, f32, f32, f32);
     extern void fn_8011A6C0(void*, s32*);
     extern void fn_8011A6E8(void*, s32);
-    f32 v[3];
     s32 tmp;
+    s32 pad;
     u16 fl = *(u16*)(self + 8);
-    if (fl & 0x20) {
-    } else if ((fl & 3) == 0) {
-    } else {
+    if (!(fl & 0x20)) {
+        if (!(fl & 3)) {
+            return;
+        }
         if (fl & 0x14) {
             if (self[0x14] != col[0] || self[0x15] != col[1] || self[0x16] != col[2] || self[0x17] != col[3]) {
                 tmp = *(s32*)col;
@@ -7898,8 +7900,8 @@ extern void fn_80145030(void *, f32, f32, f32, f32);
 void fn_80157EEC(void *arg0, u16 w, u16 h) {
     extern char lbl_801FF318;
     extern f32 lbl_80201DB8;
-    struct S157EEC { u32 f0; u16 w; u16 h; } *t;
     u8 *file = lbl_801A7218;
+    struct S157EEC { u32 f0; u16 w; u16 h; } *t;
     s32 r;
     if (arg0 == NULL) {
         fn_801615F4(file, 0x115, &lbl_801FF318);
