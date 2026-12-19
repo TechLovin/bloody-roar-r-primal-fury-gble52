@@ -1,9 +1,9 @@
 /* Functions from 0x801391C8 to 0x8017882C, found by decomp-toolkit. */
 #include "common.h"
 static inline s32 hexval(u8 c) {
-    if (c >= '0' && c <= '9') return c - '0';
-    if (c >= 'A' && c <= 'F') return c - 'A' + 10;
-    if (c >= 'a' && c <= 'f') return c - 'a' + 10;
+    if (c >= 0 && c < 10) return c - '0';
+    if (c >= 'A' && c < 'G') return c - 'A' + 10;
+    if (c >= 'a' && c < 'g') return c - 'a' + 10;
     return 0;
 }
 typedef struct BlobHdr {
@@ -6974,7 +6974,8 @@ void fn_80148534(GXVtxDesc148 *desc, f32 *pos, f32 *nrm) {
     while (total + 3 < limit) {
         u8 b0 = p[0];
         off = 3;
-        n = (p[1] << 8) | p[2];
+        n = p[2];
+        n = (n & 0xFF) | (p[1] << 8);
         if ((b0 & 0xF8) == 0) {
             return;
         }
@@ -6983,7 +6984,7 @@ void fn_80148534(GXVtxDesc148 *desc, f32 *pos, f32 *nrm) {
             k = 0;
             for (;; k += 0x18) {
                 GXVtxEnt148 *e = (GXVtxEnt148 *)((u8 *)desc->ents + k);
-                u8 idx;
+                int idx;
                 if (e->attr == 0xFF) {
                     break;
                 }
@@ -6995,31 +6996,36 @@ void fn_80148534(GXVtxDesc148 *desc, f32 *pos, f32 *nrm) {
                 case 9:
                     if (e->type == 3) {
                         f32 *v = pos + (u16)((idx << 8) | p[off++]) * 3;
-                        *(volatile f32 *)0xCC008000 = v[0];
-                        *(volatile f32 *)0xCC008000 = v[1];
-                        *(volatile f32 *)0xCC008000 = v[2];
+                        f32 x = v[0], y = v[1], z = v[2];
+                        *(volatile f32 *)0xCC008000 = x;
+                        *(volatile f32 *)0xCC008000 = y;
+                        *(volatile f32 *)0xCC008000 = z;
                     }
                     break;
                 case 10:
                     if (e->type == 3) {
                         f32 *v = nrm + (u16)((idx << 8) | p[off++]) * 3;
-                        *(volatile f32 *)0xCC008000 = v[0];
-                        *(volatile f32 *)0xCC008000 = v[1];
-                        *(volatile f32 *)0xCC008000 = v[2];
+                        f32 x = v[0], y = v[1], z = v[2];
+                        *(volatile f32 *)0xCC008000 = x;
+                        *(volatile f32 *)0xCC008000 = y;
+                        *(volatile f32 *)0xCC008000 = z;
                     }
                     break;
                 case 25:
                     if (e->type == 3) {
                         f32 *v = nrm + (u16)(((idx << 8) | p[off++]) * 3) * 3;
-                        *(volatile f32 *)0xCC008000 = v[0];
-                        *(volatile f32 *)0xCC008000 = v[1];
-                        *(volatile f32 *)0xCC008000 = v[2];
-                        *(volatile f32 *)0xCC008000 = v[3];
-                        *(volatile f32 *)0xCC008000 = v[4];
-                        *(volatile f32 *)0xCC008000 = v[5];
-                        *(volatile f32 *)0xCC008000 = v[6];
-                        *(volatile f32 *)0xCC008000 = v[7];
-                        *(volatile f32 *)0xCC008000 = v[8];
+                        f32 x = v[0], y = v[1], z = v[2];
+                        *(volatile f32 *)0xCC008000 = x;
+                        *(volatile f32 *)0xCC008000 = y;
+                        *(volatile f32 *)0xCC008000 = z;
+                        x = v[3]; y = v[4]; z = v[5];
+                        *(volatile f32 *)0xCC008000 = x;
+                        *(volatile f32 *)0xCC008000 = y;
+                        *(volatile f32 *)0xCC008000 = z;
+                        x = v[6]; y = v[7]; z = v[8];
+                        *(volatile f32 *)0xCC008000 = x;
+                        *(volatile f32 *)0xCC008000 = y;
+                        *(volatile f32 *)0xCC008000 = z;
                     }
                     break;
                 case 11: case 12:
@@ -13294,23 +13300,22 @@ extern void fn_80104FBC(void *);
 extern u32 fn_80105448(void *, void *, u32, u32, u32);
 void fn_80158EF0(void *);
 void *fn_80158BB4(const char *name) {
-    struct { u32 pad; u32 fi[15]; } s;
-    u32 i;
-    u32 off, a, len;
+    u32 fi[15];
     BlobHdr *h;
+    u32 len, a, off, i;
     OSReport(lbl_801A73B0 + 0x44, name);
-    if (!fn_80104EF4(name, s.fi)) {
+    if (!fn_80104EF4(name, fi)) {
         OSReport(lbl_801A73B0 + 0x5C);
         return 0;
     }
     h = (BlobHdr *)fn_80157BD0(0x44);
     if (h) {
         memset(h, 0, 0x44);
-        if (fn_80105448(s.fi, h, 0x20, 0, 2) != 0x20) {
+        if (fn_80105448(fi, h, 0x20, 0, 2) != 0x20) {
             OSReport(lbl_801A73B0 + 0x70);
             goto fail;
         }
-        if (h->size != s.fi[13]) {
+        if (h->size != fi[13]) {
             OSReport(lbl_801A73B0 + 0x9C);
             goto fail;
         }
@@ -13319,7 +13324,7 @@ void *fn_80158BB4(const char *name) {
         h->f20 = fn_80157BD0(a);
         if (h->f20) {
             h->f40 = 0;
-            if (fn_80105448(s.fi, (void *)h->f20, a, 0x20, 2) < len) {
+            if (fn_80105448(fi, (void *)h->f20, a, 0x20, 2) < len) {
                 OSReport(lbl_801A73B0 + 0xE0);
                 goto fail;
             }
@@ -13329,7 +13334,7 @@ void *fn_80158BB4(const char *name) {
                 a = (len + 0x1F) & ~0x1F;
                 h->f24 = fn_80157BD0(a);
                 if (!h->f24) goto fail;
-                if (fn_80105448(s.fi, (void *)h->f24, a, off, 2) < len) {
+                if (fn_80105448(fi, (void *)h->f24, a, off, 2) < len) {
                     OSReport(lbl_801A73B0 + 0x110);
                     goto fail;
                 }
@@ -13340,7 +13345,7 @@ void *fn_80158BB4(const char *name) {
                 a = (len + 0x1F) & ~0x1F;
                 h->f28 = fn_80157BD0(a);
                 if (!h->f28) goto fail;
-                if (fn_80105448(s.fi, (void *)h->f28, a, off, 2) < len) {
+                if (fn_80105448(fi, (void *)h->f28, a, off, 2) < len) {
                     OSReport(lbl_801A73B0 + 0x140);
                     goto fail;
                 }
@@ -13351,7 +13356,7 @@ void *fn_80158BB4(const char *name) {
                 a = (len + 0x1F) & ~0x1F;
                 h->f2C = fn_80157BD0(a);
                 if (!h->f2C) goto fail;
-                if (fn_80105448(s.fi, (void *)h->f2C, a, off, 2) < len) {
+                if (fn_80105448(fi, (void *)h->f2C, a, off, 2) < len) {
                     OSReport(lbl_801A73B0 + 0x170);
                     goto fail;
                 }
@@ -13362,7 +13367,7 @@ void *fn_80158BB4(const char *name) {
                 a = (len + 0x1F) & ~0x1F;
                 h->f30 = fn_80157BD0(a);
                 if (!h->f30) goto fail;
-                if (fn_80105448(s.fi, (void *)h->f30, a, off, 2) < len) {
+                if (fn_80105448(fi, (void *)h->f30, a, off, 2) < len) {
                     OSReport(lbl_801A73B0 + 0x1A0);
                     goto fail;
                 }
@@ -13381,7 +13386,7 @@ void *fn_80158BB4(const char *name) {
         }
     }
 fail:
-    fn_80104FBC(s.fi);
+    fn_80104FBC(fi);
     if (h) fn_80158EF0(h);
     return 0;
 }
@@ -16096,6 +16101,31 @@ void fn_80163FC4(u8 arg0, f32 farg0, f32 farg1) {
     fn_8013CD54(0);
 }
 
+f32 fn_80163C24(s8 c, s32 *p, f32 a, f32 b);
+s32 fn_80164088(char *str, s32 *col, f32 x, f32 y) {
+    s32 i;
+    s32 tmp;
+    if (str == NULL) return (s32)x;
+    for (i = 0; str[i] != 0; i++) {
+        if (str[i] != '\\') {
+            tmp = *col;
+            x += fn_80163C24(str[i], &tmp, x, y);
+        } else {
+            i++;
+            if (str[i] == 'c' || str[i] == 'C') {
+                u8 *p = (u8 *)col;
+                char *s = str + i;
+                p[0] = hexval(s[2]) + hexval(s[1]) * 16;
+                p[1] = hexval(s[4]) + hexval(s[3]) * 16;
+                p[2] = hexval(s[6]) + hexval(s[5]) * 16;
+                i += 6;
+                p[3] = 0xFF;
+            }
+        }
+    }
+    return (s32)x;
+}
+
 extern f32 lbl_80201E78;
 extern f64 lbl_80201E80;
 extern f64 lbl_80201E88;
@@ -17796,6 +17826,23 @@ s32 fn_80170C50(s32 arg0) {
         fn_801615F4(lbl_801A84F0, 0x9A, lbl_801A8534);
     }
     return lbl_801FCDC8[arg0];
+}
+
+void fn_801710F0(void) {
+    s32 *d = (s32 *)(lbl_801FCE08 + 0x200);
+    s32 *e = (s32 *)(lbl_801FCE08 + 0x240);
+    s32 i;
+    for (i = -128; i < 384; i++) {
+        lbl_801FCE08[i + 128] = (i < 0) ? 0 : (i > 255) ? 255 : (u8)i;
+    }
+    d[0] = 0;
+    for (i = 1; i < 16; i++) {
+        d[i] = (0x1000 / (i << 4)) << 4;
+    }
+    e[0] = 0;
+    for (i = 1; i < 512; i++) {
+        e[i] = 0x1000 / i;
+    }
 }
 
 void fn_80171450(void **arg0, s32 arg1, u8 arg2, u8 arg3) {
