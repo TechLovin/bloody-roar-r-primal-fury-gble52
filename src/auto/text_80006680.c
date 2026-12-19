@@ -23544,6 +23544,7 @@ s32 fn_8005C45C(u8 *p, s32 arg1) {
 
 s32 fn_80061018(void *);
 s32 fn_80061890();
+s32 fn_80068914(void *, s32);
 s32 fn_8005EF58(void *, s32, s32, s32);
 s32 fn_8005FA34(void *, s32, void *, s32, s32);
 s32 fn_8005E2F4(void *, s32, s32, s32);
