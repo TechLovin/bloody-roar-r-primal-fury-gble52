@@ -5177,6 +5177,21 @@ void fn_800FC630(RQThread *thread) {
     thread->queue = 0;
 }
 
+static inline s32 EffPrio(char *thread) {
+    char *m;
+    s32 best = *(s32 *)(thread + 0x2d4);
+    for (m = *(char **)(thread + 0x2f4); m != 0; m = *(char **)(m + 0x10)) {
+        char *h = *(char **)m;
+        if (h != 0) {
+            s32 pr = *(s32 *)(h + 0x2d0);
+            if (pr < best) {
+                best = pr;
+            }
+        }
+    }
+    return best;
+}
+
 s32 fn_800FC698(TT_800FC698 *t) {
     s32 best = t->base;
     TL_800FC698 *l;
@@ -5516,6 +5531,121 @@ void OSCancelThread(char *thread) {
     }
     OSRestoreInterrupts(enabled);
 }
+
+s32 fn_800FCED4(s32 arg) {
+    extern s32 fn_800FC698(TT_800FC698 *);
+    char *thread = (char *)arg;
+    s32 enabled;
+    s32 old;
+    char *p;
+    char *q;
+    char *prev;
+    char *next;
+    s32 prio;
+    s32 best;
+    enabled = OSDisableInterrupts();
+    old = *(s32 *)(thread + 0x2cc);
+    *(s32 *)(thread + 0x2cc) = old - 1;
+    if (*(s32 *)(thread + 0x2cc) < 0) {
+        *(s32 *)(thread + 0x2cc) = 0;
+    } else if (*(s32 *)(thread + 0x2cc) == 0) {
+        switch (*(u16 *)(thread + 0x2c8)) {
+        case 1:
+            best = *(s32 *)(thread + 0x2d4);
+            for (p = *(char **)(thread + 0x2f4); p != 0; p = *(char **)(p + 0x10)) {
+                q = *(char **)p;
+                if (q != 0) {
+                    prio = *(s32 *)(q + 0x2d0);
+                    if (prio < best) {
+                        best = prio;
+                    }
+                }
+            }
+            *(s32 *)(thread + 0x2d0) = best;
+            *(RQ_800FD3B8 **)(thread + 0x2dc) = &RunQueue_801CFE58[*(s32 *)(thread + 0x2d0)];
+            q = *(char **)(thread + 0x2dc);
+            prev = *(char **)(q + 4);
+            if (prev == 0) {
+                *(char **)q = thread;
+            } else {
+                *(char **)(prev + 0x2e0) = thread;
+            }
+            *(char **)(thread + 0x2e4) = prev;
+            *(char **)(thread + 0x2e0) = 0;
+            *(char **)(*(char **)(thread + 0x2dc) + 4) = thread;
+            RunQueueBits_801FF9D0 |= 1 << (31 - *(s32 *)(thread + 0x2d0));
+            RunQueueHint_801FF9D4 = 1;
+            break;
+        case 4:
+            prev = *(char **)(thread + 0x2e0);
+            next = *(char **)(thread + 0x2e4);
+            if (prev == 0) {
+                *(char **)(*(char **)(thread + 0x2dc) + 4) = next;
+            } else {
+                *(char **)(prev + 0x2e4) = next;
+            }
+            if (next == 0) {
+                **(char ***)(thread + 0x2dc) = prev;
+            } else {
+                *(char **)(next + 0x2e0) = prev;
+            }
+            best = *(s32 *)(thread + 0x2d4);
+            for (p = *(char **)(thread + 0x2f4); p != 0; p = *(char **)(p + 0x10)) {
+                q = *(char **)p;
+                if (q != 0) {
+                    prio = *(s32 *)(q + 0x2d0);
+                    if (prio < best) {
+                        best = prio;
+                    }
+                }
+            }
+            *(s32 *)(thread + 0x2d0) = best;
+            q = *(char **)(thread + 0x2dc);
+            next = *(char **)q;
+            while (next != 0 && *(s32 *)(next + 0x2d0) <= *(s32 *)(thread + 0x2d0)) {
+                next = *(char **)(next + 0x2e0);
+            }
+            if (next == 0) {
+                prev = *(char **)(q + 4);
+                if (prev == 0) {
+                    *(char **)q = thread;
+                } else {
+                    *(char **)(prev + 0x2e0) = thread;
+                }
+                *(char **)(thread + 0x2e4) = prev;
+                *(char **)(thread + 0x2e0) = 0;
+                *(char **)(*(char **)(thread + 0x2dc) + 4) = thread;
+            } else {
+                *(char **)(thread + 0x2e0) = next;
+                prev = *(char **)(next + 0x2e4);
+                *(char **)(next + 0x2e4) = thread;
+                *(char **)(thread + 0x2e4) = prev;
+                if (prev == 0) {
+                    **(char ***)(thread + 0x2dc) = thread;
+                } else {
+                    *(char **)(prev + 0x2e0) = thread;
+                }
+            }
+            q = *(char **)(thread + 0x2f0);
+            if (q != 0) {
+                p = *(char **)(q + 8);
+                do {
+                    if (*(s32 *)(p + 0x2cc) > 0) break;
+                    prio = fn_800FC698((TT_800FC698 *)p);
+                    if (*(s32 *)(p + 0x2d0) == prio) break;
+                    p = (char *)fn_800FC6D4((TN_800FC894 *)p, prio);
+                } while (p != 0);
+            }
+            break;
+        }
+        if (RunQueueHint_801FF9D4 != 0) {
+            SelectThread(0);
+        }
+    }
+    OSRestoreInterrupts(enabled);
+    return old;
+}
+
 #pragma peephole on
 void fn_800FD2CC(void *arg) {
     WThreadQ *q = arg;
@@ -11563,9 +11693,9 @@ void fn_8010F084(void *p0, s32 arg1, void *p2, void *p3) {
 
 s32 fn_8010F234(char *arg0) {
     u16 *blk = *(u16 **)(arg0 + 0x80);
-    u16 sum, inv;
     u16 *q;
-    s32 i, length;
+    u16 sum, inv;
+    s32 i, cnt;
     u8 *pw;
     u8 *cp;
     u64 s;
@@ -11573,15 +11703,14 @@ s32 fn_8010F234(char *arg0) {
     if (blk[0x10] != 0 || blk[0x11] != *(u16 *)(arg0 + 8)) {
         return -6;
     }
-    length = 0x1FC;
-    length /= 2;
     sum = 0;
     inv = 0;
     q = blk;
-    for (i = 0; i < length; i++) {
-        sum += *q;
-        inv += ~*q;
-        q++;
+    cnt = 0x1FC / 2;
+    for (i = 0; i < cnt; i++) {
+        u16 v = *q++;
+        sum += v;
+        inv += ~v;
     }
     if (sum == 0xFFFF) sum = 0;
     if (inv == 0xFFFF) inv = 0;
@@ -11686,9 +11815,21 @@ s32 fn_8010F6F8(u8 *arg0, s32 *arg1) {
     s32 idx = 0;
     for (i = 0; i < 2; i++) {
         u8 *p = *(u8 **)(arg0 + 0x80) + ((i + 3) << 13);
-        u16 sum, inv;
+        u16 sum = 0;
+        u16 inv = 0;
         bufs[i] = p;
-        ChkSum_8010F234((u16 *)(p + 4), 0x1FFC, &sum, &inv);
+        {
+            u16 *w = (u16 *)(p + 4);
+            s32 len = 0x1FFC;
+            s32 n;
+            for (n = len / 2; n > 0; n--) {
+                sum += *w;
+                inv += ~*w;
+                w++;
+            }
+        }
+        if (sum == 0xFFFF) sum = 0;
+        if (inv == 0xFFFF) inv = 0;
         if (*(u16 *)p != sum || *(u16 *)(p + 2) != inv) {
             *(u8 **)(arg0 + 0x88) = 0;
             idx = i;
