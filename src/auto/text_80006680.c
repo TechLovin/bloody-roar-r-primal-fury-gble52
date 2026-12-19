@@ -6,7 +6,7 @@ typedef struct E0 {
     s16 unk2C; s16 unk2E; s32 pad30[2]; s32 unk38; f32 unk3C;
 } E0;
 typedef struct E1 {
-    struct E1 *unk0; void *unk4; struct E1 *unk8; E0 *unkC; s32 pad[12]; void *unk38;
+    struct E1 *unk0; void *unk4; struct E1 *unk8; E0 *unkC; s32 pad[10]; void *unk38;
 } E1;
 typedef struct Fn7BB0Node { struct Fn7BB0Node *next; s32 unk4; u32 unk8; s32 unkC; } Fn7BB0Node;
 typedef struct Sub5A0A0 { char p0[8]; unsigned unk8; char p1[0x18]; int unk24; int unk28; char p2[0x20]; int unk4C; int unk50; int unk54; int unk58; int unk5C; int unk60; char p3[0x78]; int unkDC; char p4[8]; unsigned char unkE8, unkE9, unkEA; } Sub5A0A0;
