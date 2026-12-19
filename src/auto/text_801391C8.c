@@ -15,9 +15,8 @@ static inline void setposB_4516C(S4516C *o, V3_4516C *p, char *base) {
             extern void fn_801038DC(void *, void *, f32 *);
             extern f32 fn_801441B8(f32, f32);
             extern void fn_80144888(void *, f32);
-            char t1[12], t2[12];
             f32 t3[3];
-            char padH[36];
+            char t1[12], t2[12];
             fn_80143880(o, t1);
             fn_80103514(t2, base + 0xB8, base + 0xC4, t1);
             fn_801038DC(t2, p, t3);
@@ -6350,8 +6349,8 @@ s32 fn_8014516C(S4516C *o, D4516C *d) {
     extern char lbl_801A6158[];
     extern M2C_UNK lbl_801FF0F8, lbl_801FF108;
     char *base = lbl_801A6158;
-    char spA0[12];
     char padA[36], padB[36];
+    char spA0[12];
     V3_4516C *v;
     o->f8 = d->f4;
     setflags_4516C(o, d->f4);
@@ -14695,11 +14694,13 @@ void fn_8015C49C(s32 *base, s32 type, s32 ptrv, s32 idx) {
     KIND8015(k, ptr);
     o->slots[idx].kind = k;
     o->slots[idx].state = 0xFF;
-    if (type == 7) {
+    switch (type) {
+    case 7:
         o->slots[idx].kind = 0;
         o->slots[idx].state = 7;
         o->slots[idx].ptr = 0;
-    } else if (type >= 7 && type < 16) {
+        break;
+    case 8: case 9: case 10: case 11: case 12: case 13: case 14: case 15: {
         s32 v;
         o->slots[idx].ptr = 0;
         o->slots[idx].state = 6;
@@ -14719,7 +14720,9 @@ void fn_8015C49C(s32 *base, s32 type, s32 ptrv, s32 idx) {
             fn_801615F4(&lbl_801FF370, 0x2EE, tab + 0x17C);
         }
         o->slots[idx].kind = 6;
-    } else {
+        break;
+    }
+    default:
         switch (o->slots[idx].kind) {
         case 0:
             o->slots[idx].ptr = 0;
@@ -14770,6 +14773,7 @@ void fn_8015C49C(s32 *base, s32 type, s32 ptrv, s32 idx) {
             fn_801615F4(&lbl_801FF370, 0x318, &lbl_801FF380);
             break;
         }
+        break;
     }
     fn_8015B5F8(old.ptr, old.type);
 }
