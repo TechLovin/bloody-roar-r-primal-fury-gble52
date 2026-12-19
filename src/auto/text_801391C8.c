@@ -2399,30 +2399,32 @@ void fn_8013FBFC(FBNode *node, s32 flags, s32 a, s32 b, s32 c) {
     s32 m400 = flags & 0x400;
     s32 m100 = flags & 0x100;
     FBNode *p;
-    FBNode *q;
-    for (; node != NULL; node = node->next) {
+    FBNode *p1;
+    while (node != NULL) {
         if (m4 != 0 && node->f10 != NULL) {
             fn_8013F9F8(node->f10, node, 3, a, b, c);
         }
-        p = node->child;
-        if (p != NULL) {
-            if (m80 != 0 && p->f14 != NULL) {
-                fn_8013F9F8(p->f14, p, 8, a, b, c);
-                p = p->child;
-            } else {
-                p = p->child;
+        p1 = node->child;
+        if (p1 != NULL) {
+            if (m80 != 0 && p1->f14 != NULL) {
+                fn_8013F9F8(p1->f14, p1, 8, a, b, c);
             }
-            for (; p != NULL; p = p->child) {
+            p = p1->child;
+            while (p != NULL) {
                 if (m400 != 0 && p->f64 != NULL) {
                     fn_8013F9F8(p->f64, p, 0xb, a, b, c);
                 }
+                p = p->child;
             }
         }
-        for (q = node->list; q != NULL; q = q->next) {
-            if (m100 != 0 && q->f18 != NULL) {
-                fn_8013F9F8(q->f18, q, 9, a, b, c);
+        p = node->list;
+        while (p != NULL) {
+            if (m100 != 0 && p->f18 != NULL) {
+                fn_8013F9F8(p->f18, p, 9, a, b, c);
             }
+            p = p->next;
         }
+        node = node->next;
     }
 }
 
@@ -2619,6 +2621,36 @@ void fn_8014179C(void *arg0) {
     for (p = arg0; p != 0; p = p->next) {
         fn_8014167C(p);
     }
+}
+
+void fn_80141AB0(void *arg0) {
+    extern LNode14167C *lbl_801FFEE4;
+    extern LNode14167C *fn_80157B10(LNode14167C *);
+    extern s32 lbl_801FFEE8;
+    s32 i;
+    u16 *cnt;
+    void **obj;
+    for (i = 0; i < 8; i++) {
+        lbl_801F99D0[i] = 0;
+    }
+    for (i = 8; i < 9; i++) {
+        lbl_801F99D0[i] = 0;
+    }
+    lbl_801FFEE8 = 0;
+    while (lbl_801FFEE4 != 0) {
+        obj = (void **)lbl_801FFEE4->data;
+        if (obj != NULL) {
+            cnt = (u16 *)((u8 *)obj + 4);
+            if (*cnt == 0xFFFF || (*cnt)-- == 0) {
+                if (obj != NULL) {
+                    (*(void (**)(void *))((u8 *)*obj + 0x30))(obj);
+                    (*(void (**)(void *))((u8 *)*obj + 0x34))(obj);
+                }
+            }
+        }
+        lbl_801FFEE4 = fn_80157B10(lbl_801FFEE4);
+    }
+    fn_8014167C(arg0);
 }
 
 void *fn_80141D4C(u32 arg0) {
@@ -9080,16 +9112,18 @@ void fn_8016569C(void) {
     extern u8 lbl_801FC678[];
     Tbl80165028 *t = (Tbl80165028 *)lbl_801FC678;
     s32 i;
+    s32 *e, *b, *f, *c, *d, *a;
     fn_80165D98();
     fn_8016A2A4();
     fn_801709F8();
+    e = t->e; b = t->b; f = (s32 *)t->f; c = (s32 *)t->c; d = (s32 *)t->d; a = t->a;
     for (i = 0; i < 64; i++) {
-        t->e[i] = 0;
-        t->b[i] = 0;
-        t->f[i] = NULL;
-        t->c[i] = NULL;
-        t->d[i] = NULL;
-        t->a[i] = 0;
+        *e++ = 0;
+        *b++ = 0;
+        *f++ = 0;
+        *c++ = 0;
+        *d++ = 0;
+        *a++ = 0;
     }
     fn_80165FB4();
 }
@@ -10177,6 +10211,30 @@ void fn_8017374C(s32 a, u8 *dst, s32 stride, u8 *st) {
     st[0x14] = v;
 }
 
+void fn_80173784(void *a, u8 *dst, s32 stride, void *p, s32 w) {
+    Fn80173784St *st = p;
+    s32 n = w - 1;
+    st->f10 = *st->f8;
+    st->f14 = *(u8 *)st->f8;
+    while (n > 0) {
+        st->f12 = st->f10;
+        st->f8 += 1;
+        st->f10 = *st->f8;
+        lbl_801A8558[*((u8 *)&st->f12 + 1)](a, dst, stride, st);
+        dst += 4;
+        n--;
+        st->f4 += 2;
+        st->fC += 2;
+    }
+    st->f12 = st->f10;
+    st->f8 += 3;
+    lbl_801A8558[*((u8 *)&st->f12 + 1)](a, dst, stride, st);
+    st->f4 += 2;
+    st->fC += 2;
+    st->f4 += 4;
+    st->fC += 4;
+}
+
 void fn_801738C0(u8 *base, s32 idx, u8 *dst) {
     u8 *e = base + idx * 0x38;
     s32 buf[4];
@@ -10317,11 +10375,3 @@ void fn_80177E5C(s32 arg0, s32 arg1, s32 arg2, s32 arg3) {
     M2C_UNK fn_80177E80(s32, s32, s32, s32, s32);
     fn_80177E80(arg0, arg1, arg2, arg3, arg2);
 }
-typedef struct {
-    u8 pad0[4];
-    u8 *buf;
-    u16 w;
-    u16 h;
-    u16 stride;
-    u8 pad[0x38 - 0xE];
-} Fn171B14Ch;
