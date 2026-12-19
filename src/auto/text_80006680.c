@@ -3119,15 +3119,16 @@ void *fn_800079B4(void *arg0, void *arg1, int arg2) {
 }
 
 u32 fn_80007A48(char *arg0) {
-    char *p = arg0 + 4;
-    char *start = p;
+    typedef struct Node { struct Node *next; int a; u32 size; int used; } Node;
+    Node *start = (Node *)(arg0 + 4);
+    Node *p = start;
     u32 best = 0;
     do {
-        if (*(int *)(p + 0xC) == 0) {
-            u32 t = *(u32 *)(p + 8) - 0x40;
+        if (p->used == 0) {
+            u32 t = p->size - 0x40;
             if (best < t) best = t;
         }
-        p = *(char **)p;
+        p = p->next;
     } while (p != start);
     return best;
 }
@@ -5838,12 +5839,13 @@ s32 fn_8000CAD4(s32 arg0) {
 }
 
 s32 fn_8000CAEC(s32 a, s32 b, s32 c) {
-    extern struct { int x0, x4; u32 x8; } lbl_801AA3C0;
-    extern s32 fn_8000CB28(s32, s32, s32);
-    if (lbl_801AA3C0.x8 == 0) {
+    extern char lbl_801AA3C0[];
+    extern s32 fn_8000CB28(s32, s32, s32, u32);
+    u32 v = *(u32 *)(lbl_801AA3C0 + 8);
+    if (v == 0) {
         return 0;
     }
-    return fn_8000CB28(a, b, c);
+    return fn_8000CB28(a, b, c, v);
 }
 
 s32 fn_8000CB28(s32 arg0, s32 arg1, s32 arg2, s32 arg3) {
@@ -7762,12 +7764,13 @@ u32 fn_80010160(s32 arg0) {
 }
 
 void *fn_800101C0(s32 arg0) {
-    u32 *n = (u32 *)&lbl_801AA440;
-    if (arg0 == 0) {
-        n = *(u32 **)(n + 3);
-        while (*n != 1) {
-            n = *(u32 **)(n + 2);
-        }
+    u32 *n;
+    if (arg0 != 0) {
+        return &lbl_801AA440;
+    }
+    n = lbl_801AA440.fC;
+    while (*n != 1) {
+        n = *(u32 **)(n + 2);
     }
     return n;
 }
@@ -47433,9 +47436,10 @@ void fn_80091570(u8 arg0, u8 arg1) {
     extern void fn_8010A324(void);
     extern void fn_8010A350(u8);
     extern u32 lbl_801FF65C;
-    extern u8 lbl_801FF66C[2];
-    lbl_801FF66C[0] = arg0;
-    lbl_801FF66C[1] = arg1;
+    extern u8 lbl_801FF66C;
+    extern u8 lbl_801FF66D;
+    lbl_801FF66C = arg0;
+    lbl_801FF66D = arg1;
     if (lbl_801FF65C == 1) {
         fn_8010A324();
         fn_8010A350(arg1);
@@ -75338,10 +75342,3 @@ extern s32 fn_80034B90(void *, f32 *);
 #define Q16(p, o) (*(s16 *)((u8 *)(p) + (o)))
 #define Q32(p, o) (*(s32 *)((u8 *)(p) + (o)))
 #define Q8(p, o) (*(u8 *)((u8 *)(p) + (o)))
-static inline s32 call_it(s32 (*f)()) {
-    s32 r = -1;
-    if (f != NULL) {
-        r = f();
-    }
-    return r;
-}
