@@ -17053,7 +17053,11 @@ static inline void hudUpdate(HudSelf *self, HudSrc *A, HudSrc *B, HudCtr *p, u32
                 i->flags &= ~0x10000;
                 self->flags |= flag;
             }
-            if (hp > p->unk24) p->unk24 = hp;
+            {
+                s32 m = p->unk24;
+                if (hp > m) m = hp;
+                p->unk24 = m;
+            }
             if (A->unk254 > 0) {
                 p->unk34 += A->unk254;
                 p->unk38 = (p->unk34 > p->unk38) ? p->unk34 : p->unk38;
