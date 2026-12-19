@@ -26228,6 +26228,7 @@ void fn_800C6074(void) {
 
 extern char lbl_801997B0[], lbl_801FEE10;
 extern f32 fn_800F0344(f32);
+extern f32 fn_800F04D8(f32);
 extern f32 lbl_80201304, lbl_80201308, lbl_80201320, lbl_80201324;
 extern void fn_800C631C(void), fn_800C6800(void);
 extern void fn_800C679C(void *);
