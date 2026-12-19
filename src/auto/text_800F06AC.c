@@ -6682,13 +6682,13 @@ int fn_800FD4BC(TQ_800FD4BC *queue) {
 
 extern char lbl_8019FF70[];
 s32 fn_800FD558(void) {
-    CThr_800FD558 *thread;
     s32 i;
-    s32 cc = 0;
     s32 en;
+    s32 cc = 0;
+    CQ_800FD558 *p;
+    CThr_800FD558 *thread;
     char *s = lbl_8019FF70;
     CQ_800FD558 *rq = (CQ_800FD558 *)RunQueue_801CFE58;
-    CQ_800FD558 *p;
     CQ_800FD558 *act = (CQ_800FD558 *)0x800000DC;
     en = OSDisableInterrupts();
     p = rq;
@@ -20910,3 +20910,7 @@ typedef struct ThreadQ2 {
     s32 c;
     s32 d;
 } ThreadQ2;
+#define GXW(o) (*(u32 *)((u8 *)gx + (o)))
+#define GXTOP(o, v) (GXW(o) = (GXW(o) & 0xFFFFFF) | ((u32)(v) << 24))
+#define WG8(v) (*(volatile u8 *)0xCC008000 = (v))
+#define WG32(v) (*(volatile u32 *)0xCC008000 = (v))
