@@ -13688,15 +13688,16 @@ void fn_80029AC0(u8 *arg0, void *arg1, u32 *arg2) {
     extern int fn_800ED4AC(char *, char *, ...);
     extern void fn_800EF078(u8 *, char *);
     extern void fn_800EF0E8(u8 *, char *);
+    s32 *fl;
     St80026 *s = &lbl_801AB6B0;
-    s32 *fl = &s->fC;
     char *f = lbl_8017D658;
     u8 *p;
     s32 ok;
     s32 r;
     s32 x, y;
     u32 t;
-    char buf[0x88];
+    char buf[0x80];
+    fl = &s->fC;
     p = *(u8 **)(*(u8 **)(arg0 + 0x10) + 0x38);
     if ((s->fC & 1) && p != 0 && s->f8 == *(s32 *)(p + 4)
         && ((s->fC & 0x20) || *(s32 *)(p + 0x230) == s->f10)) {
@@ -42099,8 +42100,8 @@ s32 fn_800C420C(s32 arg0) {
 s32 fn_800BE8A4(s32, s32, s32, s32, s32);
 s32 fn_800BE570();
 s32 fn_800BEA24(s32, s32, s32, s32, s32);
-void fn_800C42E0(s32 a, s32 b, s32 c, s32 d) {
-    fn_800BE8A4(a, b, c, d, 0);
+s32 fn_800C42E0(s32 a, s32 b, s32 c, s32 d) {
+    return fn_800BE8A4(a, b, c, d, 0);
 }
 
 s32 fn_800BE8A4(s32, s32, s32, s32, s32);
