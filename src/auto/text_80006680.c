@@ -1742,21 +1742,24 @@ void fn_80008910(f32 a, f32 b) {
 extern void fn_800ED580(void *, const char *, void *);
 s32 fn_80008D70(s32 arg0, const char *fmt, f32 x, f32 y, ...) {
     VaList ap;
+    Ent8D70 *e;
     if (lbl_801A8958.c >= lbl_801A8958.d - 1) {
         return -1;
     }
     if (lbl_801A8958.c != 0) {
-        ((Ent8D70 *)lbl_801A8958.f)[-1].a = lbl_801A8958.f;
+        e = (Ent8D70 *)lbl_801A8958.f;
+        e[-1].a = (s32)e;
     }
-    ((Ent8D70 *)lbl_801A8958.f)->a = 0;
-    ((Ent8D70 *)lbl_801A8958.f)->b = 0;
-    ((Ent8D70 *)lbl_801A8958.f)->c = (s32)lbl_801A8958.k;
-    ((Ent8D70 *)lbl_801A8958.f)->d = (s32)lbl_801A8958.l;
-    ((Ent8D70 *)lbl_801A8958.f)->e = arg0;
-    ((Ent8D70 *)lbl_801A8958.f)->x = x;
-    ((Ent8D70 *)lbl_801A8958.f)->y = y;
+    e = (Ent8D70 *)lbl_801A8958.f;
+    e->a = 0;
+    e->b = 0;
+    e->c = (s32)lbl_801A8958.k;
+    e->d = (s32)lbl_801A8958.l;
+    e->e = arg0;
+    e->x = x;
+    e->y = y;
     va_start_(ap, fmt);
-    fn_800ED580(((Ent8D70 *)lbl_801A8958.f)->buf, fmt, ap);
+    fn_800ED580(e->buf, fmt, ap);
     lbl_801A8958.c++;
     lbl_801A8958.f += 0x9C;
     lbl_801A8958.k = lbl_80200194;
@@ -9753,7 +9756,7 @@ static inline void sub_394(V3_394 *o, V3_394 *a, V3_394 *b) {
 }
 #pragma dont_inline on
 
-void fn_800394EC(char *arg0) {
+void fn_800394EC(char *arg0, s32 arg1) {
     V3_394 v;
     V3_394 d;
     char *p;
@@ -11448,6 +11451,55 @@ s32 fn_800468F4(s32 unused) {
     u8 *t = fn_801444D8(*(s32 *)(fn_80046868_get() + 0x28));
     return -fn_80006854(*(f32 *)(t + 0x20), *(f32 *)(t + 0x28));
 }
+
+f32 fn_80046994(void *arg0) {
+    extern s32 fn_80044850(void *, void *, f32 *);
+    extern void fn_80103888(void *, f32 *, f32 *);
+    extern void *fn_801623A4(s32, s32, s32);
+    extern void fn_80162AD4(void *, void *, s32);
+    extern void *fn_8016317C(s32);
+    extern void fn_801631CC(void *, u8, s32);
+    extern void fn_800132CC(u8 *);
+    extern u8 lbl_8020000B;
+    f32 b[3];
+    f32 a[3];
+    char *r;
+    char *t30;
+    char *o1;
+    char *o2;
+    int r1, r2;
+
+    r = fn_8016317C(0);
+    if (r == 0) {
+        r = fn_801623A4(0, 0, 0x80);
+        fn_801631CC(r, lbl_8020000B, fn_80046740());
+        fn_80162AD4(r, fn_800132CC, 10);
+        *(int *)(r + 0x24) = 0x40100401;
+        *(int *)(r + 0x20) = 0;
+    }
+    o1 = *(char **)((char *)arg0 + 0x84);
+    t30 = *(char **)(r + 0x28);
+    o2 = *(char **)((char *)arg0 + 0x88);
+    r1 = fn_80044850(arg0, o1, a);
+    r2 = fn_80044850(arg0, o2, b);
+    if (r1 == 0 && r2 == 0) {
+        a[0] = lbl_8020070C;
+        a[1] = lbl_8020070C;
+        a[2] = lbl_8020070C;
+        fn_80103888(t30 + 0x54, a, a);
+        return a[2];
+    }
+    {
+        char *p = t30 + 0x54;
+        fn_80103888(p, a, a);
+        fn_80103888(p, b, b);
+    }
+    if (*(u32 *)(o1 + 0x124) & 0x80000000) return b[2];
+    if (*(u32 *)(o2 + 0x124) & 0x80000000) return a[2];
+    if (a[2] > b[2]) return a[2];
+    return b[2];
+}
+
 #pragma dont_inline reset
 
 void fn_80046AE8(s32 *p) {
