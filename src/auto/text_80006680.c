@@ -52597,7 +52597,7 @@ void fn_800E4C50(s32 *p) {
     extern void fn_800C540C(f32 *, s32, s32);
     extern void fn_801038DC(void *, f32 *, f32 *);
     extern f32 fn_80103BF4(f32 *);
-    extern void fn_800E4768(void *, void *, void *);
+    
     extern s32 *lbl_801FF850;
     extern s32 *lbl_801FF854;
     s32 n, i;
