@@ -6520,27 +6520,27 @@ void fn_800345F8(u8 *arg0) {
     *(u32 *)(*(u8 **)(*(u8 **)(arg0 + 0x150) + 0x3C) + 0x100) |= 1;
 }
 
-f32 fn_80034690(void *arg0) {
+f32 fn_80034690(char *arg0) {
     extern u32 fn_80017C74(s32, s32, s32, void *);
     extern char lbl_801AA480[];
     extern f32 lbl_80200534;
     s32 flags = 0;
     s32 i;
     f32 max = lbl_80200534;
-    s32 type = *(s32 *)((char *)arg0 + 4);
+    s32 type = *(s32 *)(arg0 + 4);
     if (type == 0) {
         flags = 0x200;
     }
     if (type == 1) {
         flags = 0x400;
     }
-    for (i = 0; i < *(s32 *)(*(char **)((char *)arg0 + 0x150) + 0x34); i++) {
+    for (i = 0; i < *(s32 *)(*(char **)(arg0 + 0x150) + 0x34); i++) {
         if (fn_80017C74(i, 0x40, flags, lbl_801AA480) != 0) {
             f32 d;
-            void *other;
-            *(u32 *)((char *)arg0 + 0x124) |= 0x800000;
-            other = *(void **)((char *)arg0 + 0x38);
-            *(u32 *)((char *)other + 0x124) |= 0x800000;
+            char *other;
+            *(u32 *)(arg0 + 0x124) |= 0x800000;
+            other = *(char **)(arg0 + 0x38);
+            *(u32 *)(other + 0x124) |= 0x800000;
             d = fn_800176BC((LstHead *)lbl_801AA480, other);
             if (max < d) {
                 max = d;
@@ -9328,6 +9328,34 @@ void fn_8008D910(s32 arg0) {
         b[1] = lbl_801FEA00;
     }
     fn_800ABDBC(0x61, a, b, -1, 0x6A, 0x11010, 0, 0x214, lbl_80200DB4);
+}
+
+void fn_8008DB0C(void) {
+    extern f32 lbl_80200DB4;
+    extern f32 lbl_80200DE8;
+    void fn_800A5F34(s16 arg0, s32 arg1);
+    void fn_800A5FDC(s32 a);
+    void fn_800A6050(s32 arg0);
+    void fn_800A60AC(f32 farg0);
+    void fn_800A60C0(f32 farg0);
+    fn_800A5F34(0x6B, 7);
+    fn_800A5F90(1, 0, 0);
+    fn_800A600C(0x140, 0xA0);
+    fn_800A6038(0x280, 0xF0);
+    fn_800A6050(-1);
+    fn_800A60AC(lbl_80200DE8);
+    fn_800A60C0(lbl_80200DB4);
+    fn_800A5FDC(0x4000);
+    fn_800A6218();
+    fn_800A5F34(0x6B, 6);
+    fn_800A5F90(4, 0, 0);
+    fn_800A600C(0x140, 0xA0);
+    fn_800A6038(0x140, 0xC0);
+    fn_800A6050(-1);
+    fn_800A60AC(lbl_80200DE8);
+    fn_800A60C0(lbl_80200DB4);
+    fn_800A5FDC(0x4000);
+    fn_800A6218();
 }
 
 extern Node161 **lbl_801FFFC4;
