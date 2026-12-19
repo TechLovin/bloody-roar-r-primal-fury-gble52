@@ -144,5 +144,3 @@ void fn_80124884(s32 arg0, u32 arg1) {
     lbl_801FFCC1 = 0;
     fn_80136488(fn_80124820);
 }
-extern char lbl_801E1618[0xC94];
-extern u8 lbl_801FFCC4[8], lbl_801FFCD0[4], lbl_801FFCD8[4];
