@@ -40,10 +40,8 @@ static inline void **make8014B558(u32 *p, void *owner) {
     extern void fn_801615F4(void *, int, void *);
     extern M2C_UNK lbl_801FF150;
     extern M2C_UNK lbl_801FF158;
-    void **obj;
-    if (p == NULL) {
-        obj = NULL;
-    } else {
+    void **obj = NULL;
+    if (p != NULL) {
         if (*p == 0 || fn_8015B148(*p) == 0) {
             obj = (void **)fn_8014C528();
         } else {
@@ -9399,7 +9397,7 @@ u32 fn_80153FC0(void *p, u32 count) {
     u32 *g = lbl_801A6D48;
     u32 bytes;
     u32 blk;
-    u32 i;
+    u32 i, n;
     u32 start, end, avail;
     if (pool == NULL) {
         fn_801615F4(&g[4], 0xED, &lbl_801FF250);
@@ -9429,7 +9427,8 @@ u32 fn_80153FC0(void *p, u32 count) {
         }
         g[3] = g[3] - bytes;
     }
-    for (i = 0; i < count - 1; i++) {
+    n = count - 1;
+    for (i = 0; i < n; i++) {
         *(u32 *)(blk + pool->size * i) = blk + pool->size * (i + 1);
     }
     *(u32 *)(blk + pool->size * i) = (u32)pool->head;
