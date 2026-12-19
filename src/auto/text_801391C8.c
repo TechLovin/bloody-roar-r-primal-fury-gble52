@@ -2,6 +2,7 @@
 #include "common.h"
 typedef struct GXVtxEnt148 { s32 attr; s32 type; s32 unk8; s32 fmt; s32 unk10; s32 unk14; } GXVtxEnt148;
 typedef struct GXVtxDesc148 { u8 pad0[8]; GXVtxEnt148 *ents; u16 pad0C; u16 count; u8 *data; } GXVtxDesc148;
+extern void fn_80119668(int, int, int);
 typedef struct RcObj636FC { void **vtbl; u16 cnt; } RcObj636FC;
 static inline int dec_ref_801636FC(RcObj636FC *o) {
     u16 c = o->cnt;
@@ -14474,7 +14475,6 @@ void fn_80161788(s32 a, s32 b, s32 n0, s32 c) {
     Node161 *p;
     s32 i;
     s32 off;
-    s32 *z;
     u8 n;
     loc[0] = lbl_80201E38;
     loc[1] = lbl_80201E3C;
@@ -14493,7 +14493,7 @@ void fn_80161788(s32 a, s32 b, s32 n0, s32 c) {
     lbl_801FFFC0 = (Node161 *)((char *)lbl_801FFFC4 + 0xC);
     off = 0xC;
     for (i = 1; i <= n; i++) {
-        Node161 *q = (Node161 *)((char *)lbl_801FFFC4 + off);
+        Node161 *q = (Node161 *)(off + (char *)lbl_801FFFC4);
         q->next = q + 1;
         off += 0xC;
     }
@@ -18124,12 +18124,19 @@ void fn_8017533C(void *ctx, s32 dstAddr, s32 arg2, s32 stride, s32 unused1, u16 
     s32 b;
     s32 c;
     u8 *dst = (u8 *)dstAddr;
-    u8 *ent;
-    void *tab;
-    void *tab2;
-    u8 *tree;
-    s32 lo, hi, n, v, sum, sum2;
     u8 shift;
+    s32 sum;
+    s32 lo;
+    s32 hi;
+    void *tab;
+    u8 *ent;
+    u8 *tree;
+    void *tab2;
+    s32 n;
+    s32 v;
+    s32 sum2;
+    s32 hi2;
+    s32 lo2;
     s32 k, m, base;
     u8 *t;
 
@@ -18151,8 +18158,8 @@ void fn_8017533C(void *ctx, s32 dstAddr, s32 arg2, s32 stride, s32 unused1, u16 
         sum += v;
     } while (lo >= v || v >= hi);
     sum2 = 0;
-    hi = *(s32 *)(arg0 + 0x6CC8);
-    lo = *(s32 *)(arg0 + 0x6CCC);
+    hi2 = *(s32 *)(arg0 + 0x6CC8);
+    lo2 = *(s32 *)(arg0 + 0x6CCC);
     sum = (sum >> arg0[0x6CD1]) << shift;
     do {
         tree = *(u8 **)(ent + 0x60E8);
@@ -18162,7 +18169,7 @@ void fn_8017533C(void *ctx, s32 dstAddr, s32 arg2, s32 stride, s32 unused1, u16 
         }
         v = *(s32 *)(tree + 8 + n * 4);
         sum2 += v;
-    } while (lo >= v || v >= hi);
+    } while (lo2 >= v || v >= hi2);
     k = lbl_801FD048[c] * (sum2 >> arg0[0x6CD1]);
     m = k + (1 << shift);
     base = sum - k * b;
