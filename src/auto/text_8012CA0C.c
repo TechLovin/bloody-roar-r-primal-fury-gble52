@@ -19,15 +19,15 @@ extern void fn_8012DFCC(void *);
     (f) = NULL;
 
 void fn_8012CA0C(Ent_8012CA0C *e) {
-    if (e->f4 != -1) {
+    if (VALID_8012CA0C(e->f4)) {
         fn_8012DFCC(e);
-        if (e->f0 != -1) {
+        if (VALID_8012CA0C(e->f0)) {
             lbl_801FFCE8[(u8)e->f0].ec = e->ec;
-            if (e->ec != -1) {
+            if (VALID_8012CA0C(e->ec)) {
                 lbl_801FFCE8[(u8)e->ec].f0 = e->f0;
             }
             UNLINK_8012CA0C(e->f8)
-        } else if (e->ec != -1) {
+        } else if (VALID_8012CA0C(e->ec)) {
             e->f8->c = e->ec;
             lbl_801FFCE8[(u8)e->ec].f0 = -1;
             lbl_801FFCE8[(u8)e->ec].fc = e->fc;
