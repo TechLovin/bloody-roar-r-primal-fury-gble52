@@ -14858,7 +14858,7 @@ void fn_8003A4A4(void *arg0, s32 unused) {
     fn_80008924(s + 0x11C, lbl_802006BC * *(s32 *)(a + 0x20C), *(f32 *)(a + 0x1EC), *(f32 *)(a + 0x1F0), *(f32 *)(a + 0x1F4));
 }
 
-void fn_8003A62C(u8 *arg0) {
+void fn_8003A62C(u8 *arg0, s32 unused) {
     extern char lbl_8017EBA8[];
     extern char lbl_801FE0E0, lbl_801FE0E4, lbl_801FE0EC, lbl_801FE0F4;
     char *s = lbl_8017EBA8;
@@ -37866,8 +37866,10 @@ void fn_800E5F70(E5Owner *arg0) {
     s32 off;
     s32 h;
     s16 *sp;
+    s32 a4 = arg0->f44 * 4;
+    s32 t = arg0->f48 * (arg0->f46 * 4);
 
-    sz = arg0->f44 * 4 + (arg0->f44 * 4 * 2 + arg0->f48 * (arg0->f46 * 4) * 3 + arg0->f48 * (arg0->f46 * 2));
+    sz = a4 + (a4 + a4 + t + t + t + arg0->f48 * (arg0->f46 * 2));
     p = (u8 *)fn_80007870(lbl_801A8760, sz);
     memset(p, 0, sz);
     arg0->f34 = p;
