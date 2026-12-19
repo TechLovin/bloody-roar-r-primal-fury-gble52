@@ -779,11 +779,3 @@ f32 fn_800F0324(f32 x) {
     f32 fn_800F04D8();
     return fn_800F04D8();
 }
-typedef struct {
-    u8 sign;
-    s16 exp;
-    struct {
-        u8 length;
-        u8 text[36];
-    } sig;
-} Fn800EE3A0Dec;
