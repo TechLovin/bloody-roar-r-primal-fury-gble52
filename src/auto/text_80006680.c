@@ -1428,27 +1428,26 @@ void fn_80008910(f32 a, f32 b) {
 
 void fn_80008EC4(void) {
     int sp8;
+    int *sp = &sp8;
     EN8EC4 *p;
-    f32 v, w, k;
+    f32 k;
     lbl_801A8958.g = lbl_80200188;
     lbl_801A8958.k = lbl_80200188;
     lbl_801A8958.l = lbl_80200188;
     if (lbl_801A8958.c != 0) {
+        p = (EN8EC4 *)lbl_801A8958.e;
         k = lbl_80200194;
-        for (p = (EN8EC4 *)lbl_801A8958.e; p != 0; p = p->next) {
+        for (; p != 0; p = p->next) {
             if (p->unk4 == 0) {
-                v = p->unk8;
-                if (k != v) {
-                    lbl_801A8958.g = v;
-                    lbl_801A8958.k = v;
+                if (k != (f32)p->unk8) {
+                    lbl_801A8958.g = lbl_801A8958.k = (f32)p->unk8;
                 }
-                w = p->unkC;
-                if (k != w) {
-                    lbl_801A8958.l = w;
+                if (k != (f32)p->unkC) {
+                    lbl_801A8958.l = (f32)p->unkC;
                 }
                 fn_8000900C();
                 sp8 = p->unk10;
-                fn_80009420((char *)p + 0x1C, &sp8, p);
+                fn_80009420((char *)p + 0x1C, sp, p);
             }
         }
     }
@@ -10007,6 +10006,31 @@ s32 fn_8005C3EC(u8 *arg0) {
         return 1;
     }
     return 0;
+}
+
+s32 fn_8005C45C(u8 *p, s32 arg1) {
+    if (*(s32 *)(p + 0xA0) != 0) {
+        *(s32 *)(p + 0xA0) = *(s32 *)(p + 0xA0) - 1;
+        return 1;
+    }
+    *(s32 *)(p + 0xA8) = *(s32 *)(p + 0xA8) + 1;
+    if (lbl_801A8C34[0x28 / 4] & 0x1000) {
+        fn_8008F5E8(0x303, -1, 0x7F00, 0);
+        fn_8008F5E8(0x300, 6, 0x7F00, 0);
+        fn_800BF774(1);
+        fn_8008F5E8(0x203, 0xA, 0, 0);
+        fn_8008F5E8(0x200, 0xA, 0, 0);
+        fn_80067C44(p, arg1);
+        return 0;
+    }
+    if (*(s32 *)(p + 0xA8) > 0x12C) {
+        *(s32 *)(lbl_801A8D78 + 0x44) = 4;
+        lbl_801AAFF8.f10 = 1;
+        *(s32 *)&lbl_801AAFF8 = 1;
+        lbl_801FE584 = *(s32 *)(p + 0x9C);
+        return -1;
+    }
+    return 1;
 }
 
 s32 fn_80061018(void *);
