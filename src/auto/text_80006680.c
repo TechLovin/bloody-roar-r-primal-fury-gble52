@@ -20265,6 +20265,7 @@ s32 fn_8002F370(void *a0, s32 arg1) {
     u8 *p;
     u8 *e;
     u8 *t;
+    u8 *q;
     s32 idx;
     s32 v;
     u8 *tbl = lbl_801788C8;
@@ -20282,7 +20283,8 @@ s32 fn_8002F370(void *a0, s32 arg1) {
         if (v > 0x2C) idx = *(s32 *)(arg0 + 0xD8) - 0x1D;
         else idx = v;
         t = tbl + idx * 4;
-        e = *(u8 **)(arg0 + *(s32 *)(arg0 + 0xF8) * 4 + 0x68);
+        q = arg0 + *(s32 *)(arg0 + 0xF8) * 4;
+        e = *(u8 **)(q + 0x68);
         *(s16 *)(e + 0xE0) = t[0x30];
         e[0xE8] = t[0x31];
         e[0xE9] = t[0x32];
@@ -59674,6 +59676,7 @@ static inline void SetField2(u16 *f, s32 sh, s32 v) {
     s32 m = 3 << sh;
     *f = (*f & ~m) | (v << sh);
 }
+#define SF2(f, v) (m = 3 << sh, *(u16 *)(f) = (*(u16 *)(f) & ~m) | ((v) << sh))
 s32 fn_80112450(s32, s32, void *, s32);
 extern M2C_UNK lbl_801FF7E8;
 s32 fn_80111AFC(void *, s32, s32, s32, s32);
@@ -69474,9 +69477,10 @@ void fn_800E2E90(void *arg0, u32 arg1);
 s32 fn_800E2D6C(u8 *obj, u32 arg1);
 void fn_800E3D40(char *arg0);
 void *fn_800E2AB0(int arg0, int arg1, int arg2) {
+    int size;
     PoolNode *n;
     PoolHead *h;
-    int id, size, i;
+    int id, i;
     void *e;
 
     h = (PoolHead *)fn_80007F88(0x10, (void *)fn_800E2D6C, 0x40);
@@ -69502,14 +69506,7 @@ void *fn_800E2AB0(int arg0, int arg1, int arg2) {
     i = arg2;
     if (arg2 > 0) {
         for (; i > 0; i--) {
-            PoolNode *c = n;
-            h->a10->prev = c;
-            c->next = c;
-            c->prev = e;
-            c->link = h->a10;
-            h->a10 = c;
-            c->owner = h;
-            c->tag = -1;
+            PoolLink(h, n, e);
             n++;
         }
     }
