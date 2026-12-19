@@ -6488,6 +6488,7 @@ s32 fn_80023F88(s32 arg0, u8 *arg1) {
             fn_8003E098(r, arg0, lbl_801AA12C, 3);
         }
         break;
+    case 0: case 1:
     case 7: case 8: case 9: case 10: case 11: case 12: case 13:
         break;
     }
