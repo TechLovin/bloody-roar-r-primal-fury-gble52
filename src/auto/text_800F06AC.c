@@ -4249,39 +4249,19 @@ void fn_800FDD2C(s32 days, s32 *out) {
     s32 doy;
     s32 *tbl;
     s32 month;
-    s32 leap;
-    s32 div4;
     s32 i;
-    s32 leaps;
 
     out[6] = (days + 6) % 7;
     year = days / 365;
     base = year * 365;
-    while (1) {
-        if (year < 1) {
-            leaps = 0;
-        } else {
-            leaps = (year - 1) / 400 + ((year + 3) / 4 - (year - 1) / 100);
-        }
-        if (days >= base + leaps) {
-            break;
-        }
+    while (days < base + fn_800FDD2C_leaps(year)) {
         base -= 365;
         year -= 1;
     }
-    doy = base + leaps;
     out[5] = year;
-    doy = days - doy;
+    doy = days - (base + fn_800FDD2C_leaps(year));
     out[7] = doy;
-    leap = 1;
-    div4 = 0;
-    if ((year % 4) == 0 && (year % 100) != 0) {
-        div4 = 1;
-    }
-    if (div4 == 0 && (year % 400) != 0) {
-        leap = 0;
-    }
-    if (leap != 0) {
+    if (fn_800FDD2C_isleap(year) != 0) {
         tbl = lbl_801A07B0;
     } else {
         tbl = lbl_801A0780;
@@ -7685,9 +7665,9 @@ s32 fn_80109C44(s32 arg0) {
     extern u32 lbl_801FFB3C;
     extern s32 lbl_801FFB40;
     u32 pad[4];
-    s32 ints;
     u32 old;
     s32 ok;
+    s32 ints;
 
     if (lbl_801FFB3C != 0) {
         fn_80109E38(0);
@@ -7702,8 +7682,7 @@ s32 fn_80109C44(s32 arg0) {
             arg0 = 1;
         }
         if (lbl_801FFB40 == 0 && arg0 != 0) {
-            u32 m = 0xF0000000;
-            arg0 = m;
+            arg0 = 0xF0000000;
             ints = OSDisableInterrupts();
             arg0 = (arg0 | lbl_801FFB38) & ~(lbl_801FFB30 | lbl_801FFB34);
             old = lbl_801FFB24;
@@ -12502,7 +12481,7 @@ void fn_8011B1C8(u8 *arg0, s32 a1, s32 a2, s32 a3, s32 a4, s32 a5, s32 a6, s32 a
     *(s32 *)(arg0 + 0x18) = arg8;
 }
 
-extern u8 lbl_801FF008[];
+extern u8 lbl_801FF008;
 extern f32 lbl_80201858;
 extern f32 lbl_80201868;
 extern f32 lbl_8020186C;
