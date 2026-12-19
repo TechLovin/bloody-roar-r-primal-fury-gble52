@@ -410,7 +410,7 @@ extern SIStateX Packet_801D0900;
 extern u8 lbl_801D0980[];
 extern u32 Type_801A07F4[];
 extern char lbl_801D0ED8[];
-static void ChkSum_8010F234(u16 *ptr, s32 length, u16 *sum, u16 *inv) {
+static inline void ChkSum_8010F234(u16 *ptr, s32 length, u16 *sum, u16 *inv) {
     s32 i;
     length /= 2;
     *sum = 0;
@@ -11563,9 +11563,8 @@ void fn_8010F084(void *p0, s32 arg1, void *p2, void *p3) {
 
 s32 fn_8010F234(char *arg0) {
     u16 *blk = *(u16 **)(arg0 + 0x80);
-    u16 *q;
     u16 sum, inv;
-    s32 i, cnt;
+    s32 i;
     u8 *pw;
     u8 *cp;
     u64 s;
@@ -11573,17 +11572,7 @@ s32 fn_8010F234(char *arg0) {
     if (blk[0x10] != 0 || blk[0x11] != *(u16 *)(arg0 + 8)) {
         return -6;
     }
-    sum = 0;
-    inv = 0;
-    q = blk;
-    cnt = 0x1FC / 2;
-    for (i = 0; i < cnt; i++) {
-        u16 v = *q++;
-        sum += v;
-        inv += ~v;
-    }
-    if (sum == 0xFFFF) sum = 0;
-    if (inv == 0xFFFF) inv = 0;
+    ChkSum_8010F234(blk, 0x1FC, &sum, &inv);
     if (blk[0xFE] != sum || blk[0xFF] != inv) {
         return -6;
     }
