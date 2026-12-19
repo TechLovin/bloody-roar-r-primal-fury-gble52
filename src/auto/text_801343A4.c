@@ -8,10 +8,15 @@ void fn_801343A4(f32 *m, f32 *v, f32 *out) {
     out[2] = m[11] + (m[8] * v[2] + (m[6] * v[0] + m[7] * v[1]));
 }
 static inline f32 my_sqrtf(f32 x) {
+    extern f32 lbl_80201A28;
     extern f64 lbl_80201A30;
     extern f64 lbl_80201A38;
     volatile f32 y;
-    f64 r = __frsqrte(x);
+    f64 r;
+    if (!(x > lbl_80201A28)) {
+        return x;
+    }
+    r = __frsqrte(x);
     r = lbl_80201A30 * r * (lbl_80201A38 - ((f64) x * (r * r)));
     r = lbl_80201A30 * r * (lbl_80201A38 - ((f64) x * (r * r)));
     r = lbl_80201A30 * r * (lbl_80201A38 - ((f64) x * (r * r)));
@@ -20,19 +25,8 @@ static inline f32 my_sqrtf(f32 x) {
 }
 void fn_80134450(f32 *v) {
     extern f32 lbl_80201A28;
-    extern f64 lbl_80201A30;
-    extern f64 lbl_80201A38;
     f32 d = v[0] * v[0] + v[1] * v[1] + v[2] * v[2];
-    f32 len = d;
-    if (d > lbl_80201A28) {
-        f32 y;
-        f64 r = __frsqrte(d);
-        r = lbl_80201A30 * r * (lbl_80201A38 - ((f64) d * (r * r)));
-        r = lbl_80201A30 * r * (lbl_80201A38 - ((f64) d * (r * r)));
-        r = lbl_80201A30 * r * (lbl_80201A38 - ((f64) d * (r * r)));
-        y = (f32) ((f64) d * r);
-        len = y;
-    }
+    f32 len = (d > lbl_80201A28) ? my_sqrtf(d) : d;
     v[0] = v[0] / len;
     v[1] = v[1] / len;
     v[2] = v[2] / len;
