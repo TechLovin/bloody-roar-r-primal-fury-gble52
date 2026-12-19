@@ -2495,7 +2495,7 @@ void fn_8013A6DC(N8013A6DC *p) {
         u32 flag;
         s32 bits;
         s32 i;
-        if (p->fC == 0xFF) continue;
+        if (p->fC != 0xFF) {
         flags = p->f4C;
         flag = flags & 0x01000000;
         if (flag != 0) {
@@ -2540,6 +2540,7 @@ void fn_8013A6DC(N8013A6DC *p) {
                 }
                 break;
             }
+        }
         }
     }
 }
@@ -6694,7 +6695,7 @@ void fn_80143A90(void *self, void *outp, f32 ang) {
         fn_80103B58(b, a, v);
         fn_80103B98(v, v);
     }
-    if (1.0 - __fabs(v[1]) < 1e-3) {
+    if (1.0 - (f64)__fabs(v[1]) < 1e-3) {
         len = sqrt_80143A90(v[1] * v[1] + v[2] * v[2]);
         r[0] = len;
         r[1] = v[1] * (-v[0] / r[0]);
@@ -11100,6 +11101,7 @@ void fn_8014E380(void *arg0, f32 *arg1, f32 *arg2) {
     f32 sp24[3];
     f32 *p;
     f32 a, b, c, d;
+    volatile f32 pad[2];
     a = sqrt_inl(arg1[8] * arg1[8] + (arg1[4] * arg1[4] + arg1[0] * arg1[0]));
     b = sqrt_inl(arg1[10] * arg1[10] + (arg1[6] * arg1[6] + arg1[2] * arg1[2]));
     sp30[0] = arg1[1];
@@ -18123,7 +18125,6 @@ s32 fn_8015B534();
 s32 fn_8015EDA8(s32);
 s32 fn_8015F238(s32);
 s32 fn_8015FBF4(s32);
-void fn_80160FD4(s32);
 s32 fn_80161278(s32 arg0) {
     s32 self = arg0;
     s32 var_r30 = 0;
