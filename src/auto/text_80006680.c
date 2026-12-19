@@ -6939,8 +6939,9 @@ void fn_8003C22C(void *arg0, int arg1) {
 }
 
 void fn_8003C5F8(void *arg0, int arg1) {
+    s32 *g = (s32 *)&lbl_801AAFF8;
     if (*(u16 *)arg0 & 1) {
-        if ((lbl_801AAFF8.pad0[0] & 1) || ((*(s16 *)((char *)arg0 + 6) != 3) && (fn_800249F4(0) == 1)) || (fn_800248B4() != 0) || (fn_800248F0() != 0)) {
+        if ((g[0] & 1) || ((*(s16 *)((char *)arg0 + 6) != 3) && (fn_800249F4(0) == 1)) || (fn_800248B4() != 0) || (fn_800248F0() != 0)) {
             fn_8003BD6C(arg0, 1, arg1);
             return;
         }
@@ -14888,6 +14889,17 @@ s32 *fn_800D8C58(s32 a, u8 *arg1, s32 *arg2) {
     return arg2 + 2;
 }
 
+s32 *fn_800D8CD0(s32 a, u8 *arg1, s32 *arg2) {
+    extern void fn_80008544(s32, s32, s32);
+    extern s32 fn_800C5B7C(void *, void *, s32);
+    *(s32 *)(lbl_801A8D78 + 0x864) = fn_800C5B7C(*(void **)(arg1 + 0x10C), *(void **)(arg1 + 0x108), arg2[0]);
+    *(s32 *)(lbl_801A8D78 + 0x868) = fn_800C5B7C(*(void **)(arg1 + 0x10C), *(void **)(arg1 + 0x108), arg2[1]);
+    if (*(s32 *)(lbl_801A8D78 + 0x864) != 0 && *(s32 *)(lbl_801A8D78 + 0x868) != 0) {
+        fn_80008544(0x10, 0x800, 1);
+    }
+    return arg2 + 2;
+}
+
 s32 *fn_800D8FD4(s32 a, u8 *arg1, s32 *arg2) {
     extern void fn_80008544(s32, s32, s32);
     *(s32 *)(lbl_801A8D78 + 0x60) = arg2[0];
@@ -14935,6 +14947,18 @@ s32 *fn_800D9150(s32 a, u8 *arg1, s32 *arg2) {
     *(f32 *)(lbl_801A8D78 + 0x460) = *(f32 *)&arg2[2];
     fn_80008544(0x10, 0x800, 1);
     return arg2 + 3;
+}
+
+s32 *fn_800DAB18(s32 a, u8 *arg1, s32 *arg2) {
+    extern void fn_80008544(s32, s32, s32);
+    extern s32 fn_800C5B7C(void *, void *, s32);
+    u8 *p = *(u8 **)(arg1 + 0x38);
+    *(s32 *)(lbl_801A8D78 + 0x864) = fn_800C5B7C(*(void **)(arg1 + 0x10C), *(void **)(arg1 + 0x108), arg2[0]);
+    *(s32 *)(lbl_801A8D78 + 0x868) = fn_800C5B7C(*(void **)(p + 0x10C), *(void **)(p + 0x108), arg2[1]);
+    *(s32 *)(lbl_801A8D78 + 0x60) = arg2[0];
+    *(s32 *)(lbl_801A8D78 + 0x64) = arg2[1];
+    fn_80008544(0x10, 0x800, 1);
+    return arg2 + 2;
 }
 
 char *fn_800DB5F0(s32 a0, s32 a1, char *arg2) {
