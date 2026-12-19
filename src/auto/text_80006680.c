@@ -14201,7 +14201,7 @@ u16 fn_8003FB54(s32 a, u16 v) {
     }
 }
 
-void fn_8003FC80(void) {
+void fn_8003FC80(s32 arg0) {
     extern s32 lbl_801ABBE8[];
     extern void fn_8003F018(s32, s32, s32, s32);
     extern void fn_8003F524(s32, void *);
