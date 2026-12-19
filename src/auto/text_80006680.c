@@ -15936,6 +15936,44 @@ void fn_8003B440(void *arg0, s32 arg1, s32 arg2) {
     *(s32 *)(p + 0x5C) = 0;
 }
 
+void fn_8003B510(void *p, s32 unused) {
+    s16 *h = (s16 *)p;
+    s32 *w = (s32 *)p;
+    s16 base;
+    s32 i;
+    if (h[2] != 0) {
+        base = 0xB;
+    } else {
+        base = 0x11;
+    }
+    h[5] = base;
+    h[6] = 0;
+    h[7] = 0;
+    w[0x60 / 4] = 0;
+    for (i = 0; i < 9; i++) {
+        w[0x64 / 4 + i] = (base + i) % 18;
+    }
+    for (i = 0; i < 9; i++) {
+        w[0x88 / 4 + i] = 0;
+    }
+    h[0x2E / 2] = 0;
+    h[0x30 / 2] = 0;
+    h[0x32 / 2] = 0x1E00;
+    w[0x14 / 4] = 0;
+    w[0x18 / 4] = 0;
+    w[0x58 / 4] = 0;
+    w[0x1C / 4] &= 0xF;
+    if (*(s32 *)((u8 *)&lbl_801AAFF8 + 0x68C) != 0 && (*(u32 *)((u8 *)lbl_801AA12C + 0x54) & 1)) {
+        w[0x1C / 4] |= 0x10;
+    }
+    if (*(s32 *)((u8 *)&lbl_801AAFF8 + 0x68C) != 0 && (*(u32 *)((u8 *)lbl_801AA12C + 0x54) & 2)) {
+        w[0x1C / 4] |= 0x20;
+    }
+    if (*(s32 *)((u8 *)&lbl_801AAFF8 + 0x68C) != 0 && (*(u32 *)((u8 *)lbl_801AA12C + 0x54) & 4)) {
+        w[0x1C / 4] |= 0x40;
+    }
+}
+
 void fn_8003B7E0(void) {
 
 }
@@ -27692,6 +27730,7 @@ void fn_8009F554(void) {
     *fn_80007F88(0xF, fn_8009A770, 0x38) = z;
 }
 
+#pragma auto_inline off
 s32 fn_8009F81C(void) {
     extern s16 lbl_801AA188[];
     extern u8 lbl_801FAEA0[];
@@ -27790,7 +27829,7 @@ s32 fn_8009F81C(void) {
     }
     return *(s32 *)(lbl_801A8D78 + 0x5C);
 }
-
+#pragma auto_inline on
 void fn_8009FAE4(void) {
     extern void fn_8009EB8C(void);
     extern void fn_8009ED64(void);
@@ -41916,21 +41955,3 @@ void *__va_arg(__va_list_struct *ap, unsigned char type) {
 }
 typedef struct Ent { s32 a; s32 b; s32 c; s32 d; u8 e; u8 pad; u16 f; s32 g; } Ent;
 extern void fn_800B1104(void);
-typedef struct FnSub30 { char pad0[0x18]; void *unk18; } FnSub30;
-typedef struct FnObj {
-    char pad0[0x30]; FnSub30 *unk30;
-    char pad34[0x48 - 0x34]; void *unk48;
-    char pad4C[4]; void *unk50;
-    char pad54[0x78 - 0x54]; void *unk78;
-    char pad7C[4]; void *unk80;
-    char pad84[0xD8 - 0x84]; void *unkD8;
-    char padDC[4]; void *unkE0;
-    char padE4[0x148 - 0xE4]; void *unk148;
-    void *unk14C; void *unk150;
-} FnObj;
-typedef struct FnSub2C { char pad0[0xC]; FnSub30 *unkC; char pad10[0x3C - 0x10]; void *unk3C; char pad40[4]; void *unk44; void *unk48; void *unk4C; } FnSub2C;
-typedef struct FnA { char pad0[0x668]; FnObj *unk668; FnObj *unk66C; } FnA;
-typedef struct FnEnt { char pad0[4]; s16 unk4; s16 unk6; void *unk8; s32 unkC; void *unk10; void *unk14; void *unk18; s32 unk1C; s32 unk20; s32 unk24; void *unk28; void *unk2C; void *unk30; s32 unk34; s32 unk38; s32 unk3C; void *unk40; char pad44[8]; s32 unk4C; char pad50[8]; void *unk58; s32 unk5C; void *unk60; void *unk64; void *unk68; s32 unk6C; s32 unk70; s32 unk74; void *unk78; void *unk7C; void *unk80; s32 unk84; s32 unk88; s32 unk8C; void *unk90; char pad94[8]; s32 unk9C; char padA0[8]; void *unkA8; s32 unkAC; void *unkB0; void *unkB4; s32 unkB8; s32 unkBC; void *unkC0; void *unkC4; s32 unkC8; s32 unkCC; } FnEnt;
-typedef struct FnC { char pad0[0x30]; struct { char pad[0x10]; s32 unk10; } *unk30; } FnC;
-typedef struct FnD { char pad0[0x440]; struct { char pad[0x2C]; FnSub2C *unk2C; } *unk440; } FnD;
-extern FnD lbl_801ABBE8;
