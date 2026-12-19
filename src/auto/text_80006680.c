@@ -37685,3 +37685,16 @@ void *__va_arg(__va_list_struct *ap, unsigned char type) {
 }
 typedef struct Ent { s32 a; s32 b; s32 c; s32 d; u8 e; u8 pad; u16 f; s32 g; } Ent;
 extern void fn_800B1104(void);
+typedef struct {
+    u8 pad0[0x1C];
+    u32 unk1C;
+    u8 pad20[4];
+    u32 unk24;
+    u8 pad28[0x138 - 0x28];
+    s64 unk138;
+    s64 unk140;
+    s64 unk148;
+    u8 pad150[0x162 - 0x150];
+    u16 unk162;
+    u16 unk164;
+} Unk800EAA88;
