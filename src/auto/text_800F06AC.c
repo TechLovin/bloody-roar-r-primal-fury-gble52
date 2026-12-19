@@ -3693,6 +3693,19 @@ u16 fn_800F919C(void) {
     return lbl_801FEF38;
 }
 
+typedef struct FontHdr2 {
+    u8 pad0[0x10];
+    u16 w10;
+    u16 h12;
+    u32 w14;
+    u16 w18;
+    u16 w1A;
+    u16 w1C;
+    u16 w1E;
+    u8 pad20[2];
+    u16 w22;
+    u32 w24;
+} FontHdr2;
 s32 fn_800FC070(s32, s32, s32);
 #pragma optimization_level 0
 void fn_800F91F4(s32 arg0, s32 arg1, s32 arg2) {
@@ -10022,6 +10035,7 @@ extern void fn_8010C3EC();
 s32 fn_8010C818(s32 arg0) {
     extern void fn_800F6FCC(void *, long long, void *);
     char *p = lbl_801D0ED8 + arg0 * 0x110;
+    s32 ret = 0;
     if (EXISelect(arg0, 0, 4) == 0) {
         EXIUnlock(arg0);
         return -3;
@@ -10058,7 +10072,7 @@ s32 fn_8010C818(s32 arg0) {
         EXIUnlock(arg0);
         return -3;
     }
-    return 0;
+    return ret;
 }
 #pragma scheduling reset
 extern void fn_8010C494();
