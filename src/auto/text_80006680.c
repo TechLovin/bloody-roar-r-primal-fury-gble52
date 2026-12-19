@@ -1,5 +1,32 @@
 /* Functions from 0x80006680 to 0x800EBFE8, found by decomp-toolkit. */
 #include "common.h"
+typedef struct UnkE {
+    char pad0[0x8];
+    int u8;
+    char pad1[0x14];
+    int u1C;
+    int u20;
+    int u24;
+    char pad2[0x24];
+    int u4C;
+    int u50;
+    int u54;
+    int u58;
+    char pad3[0xC];
+    int u64;
+    char pad4[4];
+    int u6C;
+} UnkE;
+
+typedef struct UnkD {
+    char pad[0x88];
+    UnkE* a;
+    UnkE* b;
+    UnkE* c;
+    UnkE* d;
+    UnkE* e;
+    UnkE* f;
+} UnkD;
 typedef struct { u8 r, g, b, a; } Col8B380;
 typedef struct S8003F018Sub { u8 pad0[0x18]; void *f18; } S8003F018Sub;
 typedef struct S8003F018Src {
