@@ -5,6 +5,7 @@ typedef struct C91Node { C91Item *item; void *unk4; struct C91Node *next; } C91N
 typedef struct C91List { u8 pad0[0xC]; C91Node *head; s32 count; s32 cur; } C91List;
 typedef struct C91Arg { u8 pad0[0x2C]; C91List *list; } C91Arg;
 typedef struct C91Glob { u8 pad[0x20]; u32 unk20; u32 unk24; } C91Glob;
+extern char lbl_8019A830[];
 typedef struct { u32 *unk0; u32 **unk4; } E97E40;
 typedef struct { u8 pad[0x28]; struct { u8 pad[8]; E97E40 **list; } *unk28; } H97E40;
 typedef struct { s16 a; u8 b; u8 c; s16 d; s16 e; } P97E40;
@@ -4277,6 +4278,68 @@ void fn_8000DDBC(s32 n) {
         *(u8 *)((char *)lbl_801FF4C8 + off + 8) = zero;
         off += 0x88;
     }
+}
+
+s32 fn_8000E06C(void *arg0, s32 flags) {
+    extern s32 lbl_801FF4C4;
+    extern char lbl_801FD8C0[];
+    extern char *strchr(const char *, int);
+    extern void fn_800EF078(void *, void *);
+    extern s32 fn_8000BA58(s32, s32, s32, s32);
+    char buf[0x100];
+    char *name = arg0;
+    char *dot;
+    s32 *blk;
+    s32 *mem;
+    s32 size;
+    char *dst;
+    s32 len;
+
+    fn_800EF0E8(buf, (u32 *)name);
+    dot = strchr(buf, 0x2E);
+    if (dot != 0 && *dot == 0x2E) {
+        *dot = 0;
+    }
+    fn_800EF078(buf, lbl_801FD8C0);
+    if (lbl_801FF4C4 + 1 > lbl_801FF4C0) {
+        *(s32 *)1 = 0;
+    }
+    if (fn_8000C010((s32)name) == 0) {
+        return 0;
+    }
+    blk = (s32 *)fn_80007870(lbl_801A8760, 0x20);
+    fn_8000BA58((s32)buf, (s32)blk, 0, 0x20);
+    size = (blk[1] * 0x20 + 0x2F) & ~0x1F;
+    fn_800077F8(lbl_801A8760, (s32)blk);
+    switch (flags & 0xF) {
+    case 0:
+        mem = (s32 *)fn_8000C13C(size);
+        break;
+    case 1:
+        mem = (s32 *)fn_80007870(lbl_801A8760, size);
+        break;
+    case 4:
+        mem = (s32 *)fn_8000790C(lbl_801A8760, size);
+        break;
+    default:
+        *(s32 *)1 = 0;
+        break;
+    }
+    if (mem == 0) {
+        *(s32 *)1 = 0;
+    }
+    fn_8000BA58((s32)buf, (s32)mem, 0, size);
+    mem[2] += (s32)mem;
+    *(s32 *)((char *)lbl_801FF4C8 + lbl_801FF4C4 * 0x88) = flags | 0x100;
+    *(s32 **)((char *)lbl_801FF4C8 + lbl_801FF4C4 * 0x88 + 4) = mem;
+    dst = (char *)lbl_801FF4C8 + lbl_801FF4C4 * 0x88 + 8;
+    len = strlen(name);
+    if (len > 0x7F) {
+        name = name + len - 0x7F;
+    }
+    fn_800EF0E8(dst, (u32 *)name);
+    lbl_801FF4C4 += 1;
+    return lbl_801FF4C4;
 }
 
 s32 fn_8000E25C(s32 arg0) {
