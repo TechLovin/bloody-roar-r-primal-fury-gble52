@@ -200,6 +200,20 @@ static inline N14C1B8 *n7bcObj(N7BC *n) {
     return n->obj;
 }
 
+static inline int n7bcChk(N14C1B8 *o) {
+    extern M2C_UNK lbl_801FF260;
+    extern M2C_UNK lbl_801FF268;
+    int r;
+    if (o == NULL) {
+        fn_801615F4(&lbl_801FF260, 0x232, &lbl_801FF268);
+    }
+    r = 0;
+    if (!(o->flags & 0x800000) && (o->flags & 0x40)) {
+        r = 1;
+    }
+    return r;
+}
+
 static inline u32 n7bcId(N7BC *n) {
     if (n == NULL) {
         return 0;
@@ -7473,15 +7487,15 @@ extern u32 VIGetTvFormat(void);
 extern void fn_8014FA58(void);
 extern void fn_8014FCA8(void);
 extern void fn_8014FE90(void);
-void fn_80150614(void *src, s32 a1, s32 a2, s32 a3) {
+extern void fn_80101994();
+void fn_80150614(u8 *e, s32 a1, s32 a2, s32 a3) {
     typedef struct { s32 w[22]; } Blk58;
     typedef struct { s32 w[21]; } Blk54;
     u8 *p = lbl_801F9AA0;
-    u8 *e;
     u8 *q;
     s32 i, n, r;
-    fn_80101994(p);
-    *(Blk54 *)(p + 0x1400) = *(Blk54 *)src;
+    fn_80101994();
+    *(Blk54 *)(p + 0x1400) = *(Blk54 *)e;
     e = p + 0x1400;
     q = e;
     *(u8 *)(p + 0x1454) = 0;
@@ -7894,18 +7908,27 @@ void fn_80153014(s32 arg0, void *arg1) {
     f32 sp10[12];
     f32 *m = (f32 *)arg0;
     f32 *o = (f32 *)arg1;
+    f32 a6 = m[6];
+    f32 a1 = m[1];
+    f32 a4 = m[4];
+    f32 a8 = m[8];
+    f32 a5 = m[5];
+    f32 a0 = m[0];
+    f32 a2 = m[2];
+    f32 a10 = m[10];
+    f32 a9 = m[9];
     f32 det;
     f32 inv;
 
-    det = m[8] * (m[1] * m[6]) + m[10] * (m[0] * m[5]) + m[9] * (m[2] * m[4])
-        - m[2] * (m[8] * m[5]) - m[10] * (m[4] * m[1]) - m[6] * (m[0] * m[9]);
+    det = a8 * (a1 * a6) + a10 * (a0 * a5) + a9 * (a2 * a4)
+        - a2 * (a8 * a5) - a10 * (a4 * a1) - a6 * (a0 * a9);
     if (lbl_80201CF0 != det) {
         if (m == o) {
             fn_80102FB0(arg0, (s32)sp10);
             m = sp10;
         }
         inv = lbl_80201CF4 / det;
-        o[0] = inv * (m[9] * m[6] - m[5] * m[10]) * -1.0f * -1.0f;
+        o[0] = inv * (m[5] * m[10] - m[9] * m[6]);
         o[4] = inv * -(m[1] * m[10] - m[9] * m[2]);
         o[8] = inv * (m[1] * m[6] - m[5] * m[2]);
         o[1] = inv * -(m[4] * m[10] - m[8] * m[6]);
@@ -8417,16 +8440,14 @@ void fn_8015472C(N801546C0 *a, N801546C0 *b) {
 s32 fn_801547BC(void *arg0, s32 id, void *arg2) {
     extern void fn_8014D598(void *);
     extern V154BD4 lbl_8017B390[];
-    extern char lbl_801A6D68[];
-    extern M2C_UNK lbl_801FF258;
     extern M2C_UNK lbl_801FF260;
     extern M2C_UNK lbl_801FF268;
     extern f32 lbl_80201D38;
     N7BC *list = arg0;
     V154BD4 *out = arg2;
     V154BD4 v;
-    s32 n = 0;
     N7BC *p;
+    s32 n = 0;
     v = lbl_8017B390[0];
     if (list == NULL) {
         return 0;
@@ -8436,14 +8457,12 @@ s32 fn_801547BC(void *arg0, s32 id, void *arg2) {
             N14C1B8 *o;
             O154BD4 *q;
             int r;
-            if (p->obj == NULL) {
-                fn_801615F4(&lbl_801FF258, 0x1F2, lbl_801A6D68);
-            }
-            o = p->obj;
-            if (o != NULL) {
-                if (o == NULL) {
+            o = n7bcObj(p);
+            if (p->obj != NULL) {
+                if (p->obj == NULL) {
                     fn_801615F4(&lbl_801FF260, 0x232, &lbl_801FF268);
                 }
+                o = p->obj;
                 r = 0;
                 if (!(o->flags & 0x800000) && (o->flags & 0x40)) {
                     r = 1;
