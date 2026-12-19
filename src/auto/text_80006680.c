@@ -7383,13 +7383,12 @@ s32 arg2;
     F2V sp20;
     F2V sp14;
     char *file = lbl_8017C760;
-    F2AC *p;
+    F2AC *p = arg0->unk24;
     s32 v;
     f32 t;
     if (arg0 == NULL) {
         fn_801615F4(file, 0x7F, &lbl_801FD9F0);
     }
-    p = *(F2AC **)((char *)arg0 + 0x24);
     if (!(p->unk8 & 0x20)) {
         if (arg1 == 0) {
             arg1 = arg0->unk0[1];
@@ -8496,6 +8495,62 @@ void fn_80021D74(void *unused, s32 unused2) {
         return;
     }
 }
+
+void fn_80021D90(void *arg0, s32 arg1) {
+    char *g = (char *)&lbl_801AAFF8;
+    char *s = (char *)lbl_801AA6A0;
+    u32 *f = (u32 *)(g + 0x688);
+    switch (*(s32 *)(g + 0x10)) {
+    case 2:
+        switch (arg1) {
+        case 0:
+            if (!(*f & 0x40)) {
+                *f = 0;
+            }
+            return;
+        case 1:
+            if (!(*f & 0x40)) {
+                *f = 0;
+            }
+            break;
+        case 2:
+            *(s32 *)(s + 0x904) += 1;
+            *(s32 *)(s + 0x90C) += *(s16 *)((char *)arg0 + 0x10);
+            *(s32 *)(s + 0x908) += *(s32 *)((char *)arg0 + 0x14);
+            *(s32 *)(s + 0x20) = 1;
+            *(u32 *)((char *)lbl_801AA12C + 0x20) |= 1 << *(s16 *)((char *)arg0 + 0xA);
+            *f |= 1;
+            if (*(s16 *)((char *)arg0 + 0xA) == 5) {
+                *f |= 0x20;
+            }
+            break;
+        }
+        if (*(s16 *)((char *)arg0 + 0x10) == 1) {
+            *(s32 *)(s + 0x8F8) += 1;
+        } else if (*(s16 *)((char *)arg0 + 0x10) < 6) {
+            *(s32 *)(s + 0x8FC) += 1;
+        } else {
+            *(s32 *)(s + 0x900) += 1;
+        }
+        *(s32 *)(s + 0x20) = 1;
+        return;
+    case 5:
+        if (arg1 == 0) {
+            if (!(*f & 0x40)) {
+                *f = 0;
+            }
+        }
+        return;
+    case 6:
+        if (arg1 == 0 || arg1 == 1) {
+            if (!(*f & 0x40)) {
+                *f = 0;
+            }
+        }
+        return;
+    }
+}
+
 #pragma dont_inline reset
 
 void fn_80021F70(s32 *a, s32 b) {
@@ -30400,20 +30455,3 @@ void *__va_arg(__va_list_struct *ap, unsigned char type) {
 }
 typedef struct Ent { s32 a; s32 b; s32 c; s32 d; u8 e; u8 pad; u16 f; s32 g; } Ent;
 extern void fn_800B1104(void);
-extern f32 lbl_80200EB8;
-extern f64 lbl_80200EE8;
-extern f64 lbl_80200EF0;
-extern f64 lbl_80200EF8;
-extern f64 lbl_80200F00;
-static inline f32 fsqrt_80091F30(f32 d) {
-    if (d > lbl_80200EB8) {
-        volatile f32 s;
-        f64 r = __frsqrte(d);
-        r = lbl_80200EF8 * r * -(((f64) d * (r * r)) - lbl_80200F00);
-        r = lbl_80200EF8 * r * -(((f64) d * (r * r)) - lbl_80200F00);
-        r = lbl_80200EF8 * r * -(((f64) d * (r * r)) - lbl_80200F00);
-        s = (f32) ((f64) d * r);
-        d = s;
-    }
-    return d;
-}
