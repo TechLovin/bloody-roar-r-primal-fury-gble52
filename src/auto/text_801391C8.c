@@ -6,6 +6,7 @@ typedef struct Obj139AF4 {
     void **f68; u8 *f6C; u8 f70; u8 pad71[0x37]; u8 *fA8;
 } Obj139AF4;
 extern f32 lbl_80201AA0;
+static inline void *tex_at_80139AF4(void **a, f32 v) { return a[(s32)v]; }
 extern char lbl_801A550C[];
 #define hexval(c) ((c) >= 0 && (c) < 10 ? (c) - '0' : (c) >= 'A' && (c) < 'G' ? (c) - 'A' + 10 : (c) >= 'a' && (c) < 'g' ? (c) - 'a' + 10 : 0)
 typedef struct BlobHdr {
@@ -1835,25 +1836,31 @@ void fn_80139AF4(Obj139AF4 *obj, int idx, f32 *val) {
     extern char lbl_801FF048;
     if (obj == 0) return;
     switch (idx) {
-    case 1:
-        if (obj->f68 == 0) fn_801615F4(&lbl_801FF048, 0x115, &lbl_801A550C);
-        if (obj->f68[(s32)*val] != 0) obj->f58 = (void **)obj->f68[(s32)*val];
+    case 1: {
+        void **arr;
+        if (obj->f68 == 0) fn_801615F4(&lbl_801FF048, 0x115, lbl_801A550C);
+        arr = obj->f68;
+        if (arr[(s32)*val] != 0) {
+            s32 i = *val;
+            obj->f58 = (void **)arr[i];
+        }
         break;
+    }
     case 10:
         if (obj->f6C != 0) obj->f70 = (s32)*val;
         break;
     case 9:
-    case 24:
         obj->f50 = *val;
         break;
-    case 6: obj->f18 = *val; break;
-    case 7: obj->f1C = *val; break;
-    case 8: obj->f20 = *val; break;
-    case 2: obj->f34 = *val; break;
-    case 3: obj->f38 = *val; break;
-    case 4: obj->f28 = *val; break;
+    case 6: obj->f18 = *val; goto flag;
+    case 7: obj->f1C = *val; goto flag;
+    case 8: obj->f20 = *val; goto flag;
+    case 2: obj->f34 = *val; goto flag;
+    case 3: obj->f38 = *val; goto flag;
+    case 4: obj->f28 = *val; goto flag;
     case 5:
         obj->f2C = *val;
+    flag:
         obj->flags4C |= 0x80000000;
         break;
     case 11:
@@ -1862,6 +1869,9 @@ void fn_80139AF4(Obj139AF4 *obj, int idx, f32 *val) {
 #define CB(n, o) case n: if (obj->fA8 != 0) obj->fA8[o] = (s32)(lbl_80201AA0 * *val); break;
     CB(12, 0x10) CB(13, 0x11) CB(14, 0x12) CB(15, 0x13) CB(16, 0x14) CB(17, 0x15)
     CB(18, 0x16) CB(19, 0x17) CB(20, 0x18) CB(21, 0x19) CB(22, 0x1A) CB(23, 0x1B)
+    case 24:
+        obj->f50 = *val;
+        break;
     }
 }
 
