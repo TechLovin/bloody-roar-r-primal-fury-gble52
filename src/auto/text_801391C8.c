@@ -40,7 +40,7 @@ static inline void clr14C1B8(N14C1B8 *o, u32 fl) {
                 }
             }
         }
-        o->flags &= ~fl;
+        o->flags = o->flags & ~fl;
     }
 }
 
