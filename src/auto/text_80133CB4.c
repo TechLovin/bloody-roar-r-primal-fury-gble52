@@ -26,7 +26,7 @@ typedef struct Fn133Entry {
     Fn133Node *head;
     Fn133Node *cur;
 } Fn133Entry;
-extern Fn133Entry lbl_801F0278[];
+extern Fn133Entry lbl_801F0278;
 extern u8 lbl_801FFDEA;
 extern f32 lbl_802019E0, lbl_80201A04, lbl_80201A1C, lbl_80201A20;
 extern s32 fn_80123EB0(u16, s32, s32, u8, s32);
