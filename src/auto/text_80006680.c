@@ -9994,7 +9994,7 @@ void fn_8003DD68(void *arg0, s32 arg1) {
     }
 }
 
-void fn_8003DE6C(void) {
+void fn_8003DE6C(s32 arg0) {
     extern s32 lbl_801FF538;
     extern s32 lbl_801FF53C;
     extern void fn_8003DD68(void *, s32);
