@@ -29454,14 +29454,19 @@ void fn_800915B8(F915Obj *obj) {
     char sp48[0x20];
     char sp18[0x20];
     s32 sp14;
-    f32 *t = (f32 *)lbl_80188DE0;
-    t[0] = (f32)obj->a->f4 / lbl_80200EB0;
-    t[1] = (f32)obj->a->f6 / lbl_80200EB4;
-    t[2] = -((f32)obj->a->f4 / lbl_80200EB0);
-    t[3] = (f32)obj->a->f6 / lbl_80200EB4;
-    t[4] = -((f32)obj->a->f4 / lbl_80200EB0);
+    f32 w;
+    f32 h;
+    f32 *t;
+    w = lbl_80200EB0;
+    h = lbl_80200EB4;
+    t = (f32 *)lbl_80188DE0;
+    t[0] = (f32)obj->a->f4 / w;
+    t[1] = (f32)obj->a->f6 / h;
+    t[2] = -((f32)obj->a->f4 / w);
+    t[3] = (f32)obj->a->f6 / h;
+    t[4] = -((f32)obj->a->f4 / w);
     t[5] = lbl_80200EB8;
-    t[6] = (f32)obj->a->f4 / lbl_80200EB0;
+    t[6] = (f32)obj->a->f4 / w;
     t[7] = lbl_80200EB8;
     fn_8014428C(fn_80145108(), sp74);
     fn_8011DC60(sp74, 0);
@@ -48314,5 +48319,3 @@ void *__va_arg(__va_list_struct *ap, unsigned char type) {
 }
 typedef struct Ent { s32 a; s32 b; s32 c; s32 d; u8 e; u8 pad; u16 f; s32 g; } Ent;
 extern void fn_800B1104(void);
-typedef struct { char b[0x80]; } PtclA;
-typedef struct { char b[0xB4]; } PtclB;
