@@ -1,6 +1,18 @@
 /* Functions from 0x80006680 to 0x800EBFE8, found by decomp-toolkit. */
 #include "common.h"
 #define GS ((s32 *)&lbl_801AAFF8)
+#define RT ((s32 *)lbl_801AC6B0)
+#define ROT_TBL() do { \
+    *p110 = RT[0x114/4]; \
+    RT[0x13c/4] = RT[0x140/4]; RT[0x168/4] = RT[0x16c/4]; RT[0x194/4] = RT[0x198/4]; \
+    RT[0x1c0/4] = RT[0x114/4]; RT[0x114/4] = RT[0x118/4]; RT[0x140/4] = RT[0x144/4]; \
+    RT[0x16c/4] = RT[0x170/4]; RT[0x198/4] = RT[0x19c/4]; RT[0x1c4/4] = RT[0x118/4]; \
+    RT[0x118/4] = RT[0x11c/4]; RT[0x144/4] = RT[0x148/4]; RT[0x170/4] = RT[0x174/4]; \
+    RT[0x19c/4] = RT[0x1a0/4]; RT[0x1c8/4] = RT[0x11c/4]; RT[0x11c/4] = RT[0x120/4]; \
+    RT[0x148/4] = RT[0x14c/4]; RT[0x174/4] = RT[0x178/4]; RT[0x1a0/4] = RT[0x1a4/4]; \
+    *p1cc = RT[0x120/4]; RT[0x120/4] = RT[0x124/4]; RT[0x14c/4] = RT[0x150/4]; \
+    RT[0x178/4] = RT[0x17c/4]; RT[0x1a4/4] = RT[0x1a8/4]; RT[0x1d0/4] = RT[0x124/4]; \
+} while (0)
 typedef struct { u32 count; void *ent[1]; } SprGroup;
 typedef struct { u8 pad0[0xC]; s32 w; s32 h; } SprFrame;
 typedef struct { f32 u0, v0, u1, v1, u2, v2, u3, v3; } SprUV;
@@ -41352,6 +41364,133 @@ void fn_800A6150(f32 *arg0) {
 void fn_800A6218(void) {
     extern s32 lbl_801FF704;
     lbl_801FF704 = 0;
+}
+
+void fn_800A6224(void *arg0, u32 arg1) {
+    extern char lbl_801AEEC0[];
+    extern u32 lbl_801FF700;
+    extern f32 lbl_80201160;
+    extern f32 lbl_80201168;
+    extern f32 lbl_80201188;
+    extern void fn_800A561C(u8, s32);
+    extern void fn_800B0AD8(void *, f32, f32, f32);
+    extern void fn_800B0AE8(void *, void *);
+    extern void fn_801031F8(void *, s32, f32);
+    extern void fn_80103448(void *, f32, f32);
+    extern f32 fn_80144EFC(u32);
+    SprObj *obj = (SprObj *)arg0;
+    u8 sp24[0x30];
+    u8 sp54[0x30];
+    SprGroup *grp;
+    SprFrame *frm;
+    s16 idx;
+    s16 w, h;
+    s16 ox, oy;
+    f32 u0, v0, u1, v1, u2, v2, u3, v3;
+    u32 color;
+    int i;
+
+    if (obj == NULL || arg1 == 0) return;
+    if (obj->unk6 != 0) return;
+    grp = NULL;
+    if (obj->id != 0) {
+        u16 *p = *(u16 **)(lbl_801AEEC0 + 8);
+        for (i = 0; i < *(u16 *)(lbl_801AEEC0 + 2); i++, p++) {
+            if (obj->id == *p) {
+                grp = (*(SprGroup ***)(lbl_801AEEC0 + 4))[i];
+                break;
+            }
+        }
+    }
+    if (grp != NULL) {
+        u8 k = obj->idx;
+        if (grp->count <= k) idx = 0; else idx = k;
+        frm = (SprFrame *)grp->ent[idx];
+    }
+    if (obj->w == 0 && grp != NULL) w = (s16)frm->w << 5; else w = obj->w << 5;
+    if (obj->h == 0 && grp != NULL) h = (s16)frm->h << 5; else h = obj->h << 5;
+    if (obj->scale == lbl_8020114C || w == 0 || h == 0) return;
+    fn_800A497C((u32)grp, obj->unk7, idx, obj->unk1E, obj->unk1F);
+    if ((u8)obj->flags != 0) {
+        fn_800A561C((u8)obj->flags, -1);
+    } else if (!(lbl_801FF700 & 0x80)) {
+        fn_800A561C(0x16, 1);
+    }
+    fn_80102F84(sp24);
+    fn_80102F84(sp54);
+    if (obj->flags & 0xE00) {
+        if ((obj->flags & 0x200) && obj->rx != lbl_8020114C) {
+            fn_801031F8(sp24, 0x78, lbl_80201188 * obj->rx);
+            fn_80102FE4(sp54, sp24, sp54);
+        }
+        if ((obj->flags & 0x400) && obj->ry != lbl_8020114C) {
+            fn_801031F8(sp24, 0x79, lbl_80201188 * obj->ry);
+            fn_80102FE4(sp54, sp24, sp54);
+        }
+        if ((obj->flags & 0x800) && obj->rz != lbl_8020114C) {
+            fn_801031F8(sp24, 0x7A, lbl_80201188 * obj->rz);
+            fn_80102FE4(sp54, sp24, sp54);
+        }
+    }
+    if (lbl_80201160 != obj->scale) {
+        fn_80103448(sp24, obj->scale, obj->scale);
+        fn_80102FE4(sp54, sp24, sp54);
+    }
+    fn_8014428C(arg1, sp24);
+    if (obj->flags & 0x4000) {
+        fn_800B0AD8(sp54, (f32)obj->x, (f32)obj->y, -(fn_80144EFC(arg1) - lbl_80201168) + (f32)obj->z);
+    } else {
+        fn_800B0AD8(sp54, (f32)obj->x, (f32)obj->y, (f32)obj->z);
+    }
+    fn_80102FE4(sp24, sp54, sp24);
+    fn_800B0AE8(sp24, sp54);
+    fn_8011DC60(sp54, 0);
+    if (obj->flags & 0x100) {
+        ox = -(w / 2);
+        oy = -(h / 2);
+        w = ox + w;
+        h = oy + h;
+    } else {
+        oy = 0;
+        ox = 0;
+    }
+    if ((obj->flags & 0x1000) && obj->uv != NULL) {
+        u0 = obj->uv->u0; v0 = obj->uv->v0;
+        u1 = obj->uv->u1; v1 = obj->uv->v1;
+        u2 = obj->uv->u2; v2 = obj->uv->v2;
+        u3 = obj->uv->u3; v3 = obj->uv->v3;
+    } else {
+        u0 = lbl_8020114C;
+        u1 = lbl_80201160;
+        v0 = u0;
+        v1 = u0;
+        u2 = u1;
+        v2 = u1;
+        u3 = u0;
+        v3 = u1;
+    }
+    fn_80119668(0x80, 0, 4);
+    FIFO_S16 = ox;
+    FIFO_S16 = oy;
+    color = obj->color;
+    FIFO_U32 = color;
+    FIFO_F32 = u0;
+    FIFO_F32 = v0;
+    FIFO_S16 = w;
+    FIFO_S16 = oy;
+    FIFO_U32 = color;
+    FIFO_F32 = u1;
+    FIFO_F32 = v1;
+    FIFO_S16 = w;
+    FIFO_S16 = h;
+    FIFO_U32 = color;
+    FIFO_F32 = u2;
+    FIFO_F32 = v2;
+    FIFO_S16 = ox;
+    FIFO_S16 = h;
+    FIFO_U32 = color;
+    FIFO_F32 = u3;
+    FIFO_F32 = v3;
 }
 
 static inline void put32(u32 v) {
