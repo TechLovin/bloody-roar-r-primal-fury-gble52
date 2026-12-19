@@ -19894,7 +19894,7 @@ void fn_800C9E48(void) {
 
 }
 
-extern void fn_8011B1C8(void *, s32, u16, u16, s32, s32, s32, s32, s32, s32);
+extern void fn_8011B1C8(void *, s32, u16, u16, s32, s32, s32, s32, s32);
 extern void fn_8011B5A8(void *, s32, s32, u16);
 extern void fn_8011B5F0(void *, s32);
 extern char lbl_8019A930[];
@@ -19913,7 +19913,7 @@ void fn_800C9E4C(void *arg0, s32 a1, s16 arg2, s32 arg3) {
         var = (type == 8) ? 0x10 : 0x100;
         fn_8011B5A8(sp20, arg1->items[arg1->count + arg3], arg1->unk8, var);
         fn_8011B5F0(sp20, 0);
-        fn_8011B1C8(arg0, arg1->items[arg2], (u16)arg1->unkC, (u16)arg1->unk10, arg1->type, 0, 0, 0, 0, 0);
+        fn_8011B1C8(arg0, arg1->items[arg2], (u16)arg1->unkC, (u16)arg1->unk10, arg1->type, 0, 0, 0, 0);
         break;
     case 0: case 1: case 2: case 3: case 4: case 5: case 6: case 14:
         fn_8011AF54(arg0, arg1->items[arg2], (u16)arg1->unkC, (u16)arg1->unk10, 0, 0, 0, 0);
