@@ -5387,7 +5387,7 @@ void fn_80021D60(void) {
     *(s32 *)(lbl_801AA6A0 + 0x20) = 0;
 }
 
-void fn_80021D74(void) {
+void fn_80021D74(void *unused, s32 unused2) {
     if (lbl_801AAFF8.f10 == 2) {
         return;
     }
@@ -11468,7 +11468,7 @@ void fn_800AB744(u32 *arg0) {
     }
 }
 
-void fn_800AED1C(f32 *arg1, f32 *arg2, s32 arg3) {
+void fn_800AED1C(s32 arg0, f32 *arg1, f32 *arg2, s32 arg3) {
     extern char *fn_800AB49C(s32);
     extern void fn_800AB744(s32);
     char *p = fn_800AB49C(1);
