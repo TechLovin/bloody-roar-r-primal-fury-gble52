@@ -14689,7 +14689,7 @@ void fn_8003A254(F3A254 *arg0) {
 
 extern char lbl_8017EBA8[];
 extern f32 lbl_802006BC;
-void fn_8003A364(void *arg0) {
+void fn_8003A364(void *arg0, s32 unused) {
     fn_80008924(lbl_8017EBA8, *(f32 *)((char *)arg0 + 0x17C), *(f32 *)((char *)arg0 + 0x180), *(f32 *)((char *)arg0 + 0x184), lbl_802006BC * *(s32 *)((char *)arg0 + 0x18C), lbl_802006BC * *(s32 *)((char *)arg0 + 0x190));
     fn_80008924(lbl_8017EBA8 + 0x2C, *(f32 *)((char *)arg0 + 0x154), fn_80047458(0));
     fn_80008924(lbl_8017EBA8 + 0x4C, lbl_802006BC * *(s32 *)((char *)arg0 + 0x19C), lbl_802006BC * *(s32 *)((char *)arg0 + 0x1A0), *(f32 *)((char *)arg0 + 0x1A4), *(f32 *)((char *)arg0 + 0x1A8));
