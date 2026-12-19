@@ -7434,8 +7434,9 @@ s32 fn_80111E64(void *arg0, s32 arg1, s32 arg2, s32 arg3, void *arg4) {
     s32 r;
     s32 mask;
     void *cb;
+    u8 *off;
 
-    r = ((s32 (*)(void *, s32, s32, void **))fn_80111814)(arg0, arg2, arg3, (void **)&sp1C);
+    r = fn_80111814(arg0, arg2, arg3, (void **)&sp1C);
     if (r < 0) {
         return r;
     }
@@ -7443,7 +7444,8 @@ s32 fn_80111E64(void *arg0, s32 arg1, s32 arg2, s32 arg3, void *arg4) {
     if ((arg3 & mask) || (arg2 & mask)) {
         return fn_8010D1C4((s32 *)sp1C, -0x80);
     }
-    r = fn_801110D8(sp1C, (u8 *)fn_8010EE20(sp1C) + (*(s32 *)((u8 *)arg0 + 4) << 6));
+    off = (u8 *)fn_8010EE20(sp1C) + (*(s32 *)((u8 *)arg0 + 4) << 6);
+    r = fn_801110D8(sp1C, off);
     if (r < 0) {
         return fn_8010D1C4((s32 *)sp1C, r);
     }
@@ -7479,7 +7481,31 @@ void fn_80111F78(s32 arg0, s32 arg1) {
 extern s32 fn_801111A0(void *, s32, s32 *);
 #pragma peephole on
 s32 fn_8011201C(s32 arg0, s32 arg1, void *arg2) {
-    return 0;
+    u8 *sp18;
+    s32 sp14;
+    s32 r;
+    u8 *p;
+
+    r = fn_8010D10C(arg0, (void **)&sp18);
+    if (r < 0) {
+        return r;
+    }
+    r = fn_801111A0(sp18, arg1, &sp14);
+    if (r < 0) {
+        return fn_8010D1C4((s32 *)sp18, r);
+    }
+    if (fn_801114BC(sp18, sp14) != 0) {
+        return fn_8010D1C4((s32 *)sp18, -1);
+    }
+    p = (u8 *)fn_8010EE20(sp18) + (sp14 << 6);
+    *(u16 *)(sp18 + 0xBE) = *(u16 *)(p + 0x36);
+    memset(p, 0xFF, 0x40);
+    *(void **)(sp18 + 0xD0) = arg2 != 0 ? arg2 : (void *)fn_8010C1F8;
+    r = fn_8010EFC0(arg0, (s32)fn_80111F78);
+    if (r < 0) {
+        fn_8010D1C4((s32 *)sp18, r);
+    }
+    return r;
 }
 void fn_801125C4(s32 arg0) {
     extern s32 lbl_801FEFA0;
