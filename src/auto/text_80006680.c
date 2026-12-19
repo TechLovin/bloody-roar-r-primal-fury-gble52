@@ -7590,7 +7590,8 @@ extern f32 lbl_80200538;
 extern f32 lbl_80200558;
 extern f64 lbl_80200570;
 extern f32 lbl_80200584;
-void fn_800345F8(u8 *arg0) {
+#pragma dont_inline on
+void fn_800345F8(u8 *arg0, s32 arg1) {
     fn_8001708C(*(s32 *)(arg0 + 0x150), 1);
     *(u32 *)(*(u8 **)(*(u8 **)(arg0 + 0x150) + 0x3C) + 0x0) |= 1;
     *(u32 *)(*(u8 **)(*(u8 **)(arg0 + 0x150) + 0x3C) + 0x40) |= 1;
@@ -7598,6 +7599,7 @@ void fn_800345F8(u8 *arg0) {
     *(u32 *)(*(u8 **)(*(u8 **)(arg0 + 0x150) + 0x3C) + 0xC0) |= 1;
     *(u32 *)(*(u8 **)(*(u8 **)(arg0 + 0x150) + 0x3C) + 0x100) |= 1;
 }
+#pragma dont_inline reset
 
 f32 fn_80034690(char *arg0) {
     extern u32 fn_80017C74(s32, s32, s32, void *);
