@@ -22,6 +22,8 @@ typedef struct F980Obj {
     s32 f14;
 } F980Obj;
 extern void fn_8013F9F8(void *, void *, s32, s32, s32, s32);
+typedef struct S9E0Src { struct S9E0Src *next; s32 f4; s32 f8; s32 fC; s32 *f10; u8 pad14[2]; u16 f16; } S9E0Src;
+typedef struct S9E0 { u8 pad0[0xC]; s32 fC; u8 pad10[0x64 - 0x10]; s32 f64; s32 f68; s32 *f6C; u8 f70; } S9E0;
 extern u8 lbl_801A665C[];
 
 typedef struct N8013EFDC { u8 pad0[8]; struct N8013EFDC *next; u8 pad0C[0x58 - 0xC]; u32 f58; } N8013EFDC;
@@ -4153,6 +4155,39 @@ void fn_8014979C(void *arg0) {
     }
 }
 
+extern void fn_80148848(void *);
+extern void fn_8011D8A4(s32, s32);
+extern char lbl_801A65CC[];
+extern char lbl_801FF120[];
+void fn_8014980C(F980Obj *obj, s32 a, s32 b, s32 c) {
+    switch (obj->fC & 0xC000) {
+    case 0:
+        fn_8013CD54(0);
+        break;
+    case 0x4000:
+        fn_8013CD54(1);
+        break;
+    case 0x8000:
+        fn_8013CD54(2);
+        break;
+    case 0xC000:
+        return;
+    }
+    obj->vt->f40(obj, a, b, c);
+    if ((obj->fC & 0x3000) == 0x1000) {
+        fn_801473E8(obj->f8);
+        fn_80147468(obj);
+        if (obj->f14 == 0) {
+            fn_801615F4(lbl_801FF120, 0x778, lbl_801A65CC);
+        }
+        fn_80148848(obj);
+        return;
+    }
+    fn_801472D4(obj->f8);
+    fn_8014734C((u8 *)obj);
+    fn_8011D8A4(obj->f10, obj->fE << 5);
+}
+
 void fn_80149950(void *arg0) {
     void fn_8013F8EC();
     void fn_8014BC2C(void *);
@@ -5461,16 +5496,19 @@ u8 fn_801507F8(void) {
 
 void fn_80150ADC(s32 arg0) {
     s32 en;
+    s32 pad[4];
     u8 *p = lbl_801FB098;
     u8 *a;
     u8 *b;
+    u8 v;
     en = OSDisableInterrupts();
     switch (arg0) {
     case 0:
         while (p[3] > 1) {
             u8 old = p[1];
+            u8 *base = *(u8 **)(p + 8);
             p[1] = (old + 1) % p[0];
-            a = *(u8 **)(p + 8) + old * 0x34;
+            a = base + old * 0x34;
             b = *(u8 **)(p + 8) + p[1] * 0x34;
             *(u16 *)(b + 0x0) = *(u16 *)(a + 0x0) | *(u16 *)(b + 0x0);
             *(u16 *)(b + 0xC) = *(u16 *)(a + 0xC) | *(u16 *)(b + 0xC);
@@ -5486,10 +5524,11 @@ void fn_80150ADC(s32 arg0) {
     case 2:
         if (p[3] > 1) {
             if (p[2] != 0) {
-                p[1] = p[2] - 1;
+                v = p[2] - 1;
             } else {
-                p[1] = p[0] - 1;
+                v = p[0] - 1;
             }
+            p[1] = v;
             p[3] = 1;
         }
         break;
