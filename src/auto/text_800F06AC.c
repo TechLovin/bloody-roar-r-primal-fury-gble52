@@ -20910,7 +20910,3 @@ typedef struct ThreadQ2 {
     s32 c;
     s32 d;
 } ThreadQ2;
-#define GXW(o) (*(u32 *)((u8 *)gx + (o)))
-#define GXTOP(o, v) (GXW(o) = (GXW(o) & 0xFFFFFF) | ((u32)(v) << 24))
-#define WG8(v) (*(volatile u8 *)0xCC008000 = (v))
-#define WG32(v) (*(volatile u32 *)0xCC008000 = (v))
