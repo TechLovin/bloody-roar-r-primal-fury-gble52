@@ -16145,6 +16145,55 @@ s32 fn_8003E650(s32 *arg0, u32 arg1) {
     return 0;
 }
 
+void fn_8003E6FC(s32 idx, s32 a, s32 unused, s32 b) {
+    extern u32 lbl_801ABBE8[];
+    extern u8 lbl_801ABFF8[];
+    u32 *e = (u32 *)((u8 *)lbl_801ABBE8 + idx * 0xD0);
+    S8003E6FCSrc *p0 = *(S8003E6FCSrc **)((u8 *)&lbl_801AAFF8 + 0x668);
+    S8003E6FCSrc *p1 = *(S8003E6FCSrc **)((u8 *)&lbl_801AAFF8 + 0x66c);
+    u8 *q = *(u8 **)(*(u8 **)(lbl_801ABFF8 + 0x30) + 0x2c);
+    e[0] = b;
+    *(s16 *)((u8 *)e + 4) = a;
+    *(s16 *)((u8 *)e + 6) = *(s32 *)(*(u8 **)(lbl_801ABFF8 + 0x30) + 0x10);
+    memcpy((void *)e[2], *(void **)(*(u8 **)((u8 *)p0 + 0x30) + 0x18), e[3]);
+    if ((p0->f20 & 0xF) == 0) {
+        memcpy((void *)e[4], (void *)p0->f48, e[7]);
+        memcpy((void *)e[10], (void *)p0->f50, e[13]);
+    } else if (p0->f108 == p0->f48) {
+        memcpy((void *)e[4], (void *)p0->f48, e[7]);
+        memcpy((void *)e[10], (void *)p0->f50, e[13]);
+    } else if (p0->f108 == p0->f78) {
+        memcpy((void *)e[5], (void *)p0->f78, e[8]);
+        memcpy((void *)e[11], (void *)p0->f80, e[14]);
+    } else {
+        memcpy((void *)e[6], (void *)p0->fd8, e[9]);
+        memcpy((void *)e[12], (void *)p0->fe0, e[15]);
+    }
+    memcpy((void *)e[16], (void *)p0->f148, e[19]);
+    memcpy((void *)e[22], *(void **)(*(u8 **)((u8 *)p1 + 0x30) + 0x18), e[23]);
+    if ((p1->f20 & 0xF) == 0) {
+        memcpy((void *)e[24], (void *)p1->f48, e[27]);
+        memcpy((void *)e[30], (void *)p1->f50, e[33]);
+    } else if (p1->f108 == p1->f48) {
+        memcpy((void *)e[24], (void *)p1->f48, e[27]);
+        memcpy((void *)e[30], (void *)p1->f50, e[33]);
+    } else if (p1->f108 == p1->f78) {
+        memcpy((void *)e[25], (void *)p1->f78, e[28]);
+        memcpy((void *)e[31], (void *)p1->f80, e[34]);
+    } else {
+        memcpy((void *)e[26], (void *)p1->fd8, e[29]);
+        memcpy((void *)e[32], (void *)p1->fe0, e[35]);
+    }
+    memcpy((void *)e[36], (void *)p1->f148, e[39]);
+    if (q != 0) {
+        memcpy((void *)e[42], *(void **)(*(u8 **)(q + 0xc) + 0x18), e[43]);
+        memcpy((void *)e[44], *(void **)(q + 0x3c), e[46]);
+        memcpy((void *)e[45], *(void **)(q + 0x44), e[47]);
+        memcpy((void *)e[48], *(void **)(q + 0x48), e[50]);
+        memcpy((void *)e[49], *(void **)(q + 0x4c), e[51]);
+    }
+}
+
 void fn_8003E984(FnObjA *a, FnObjA *b, FnObjB *c) {
     fn_8008E238(-1);
     if (a != NULL) {
@@ -38963,3 +39012,52 @@ void *__va_arg(__va_list_struct *ap, unsigned char type) {
 }
 typedef struct Ent { s32 a; s32 b; s32 c; s32 d; u8 e; u8 pad; u16 f; s32 g; } Ent;
 extern void fn_800B1104(void);
+typedef struct E5Node {
+    s16 f0;
+    s16 f2;
+    u8 pad4[0xC];
+    void *f10;
+    u8 pad14[0xC];
+    f32 *f20;
+    f32 *f24;
+    void *f28;
+    u8 pad2C[4];
+    f32 f30;
+    u8 pad34[4];
+    void *f38;
+    s16 f3C;
+    s16 f3E;
+} E5Node;
+typedef struct E5List { E5Node *node; u8 pad[4]; struct E5List *next; } E5List;
+typedef struct E5Src {
+    u8 pad[0x18];
+    s32 f18;
+    u8 pad1c[0x2C];
+    u32 f48;
+    u8 pad4c[0x2C];
+    u32 f78;
+    u8 pad7c[0x5C];
+    u32 fD8;
+    u8 padDC[0x30];
+    s32 f10C;
+    u8 pad110[0x708];
+    u32 f818;
+} E5Src;
+typedef struct E5Owner {
+    u8 pad[0x10];
+    E5List *list;
+    u8 pad14[4];
+    E5Src *src;
+    u8 pad1c[4];
+    u32 f20;
+    u8 pad24[0x10];
+    u8 *f34;
+    u8 *f38;
+    u8 *f3C;
+    u8 *f40;
+    s16 f44;
+    s16 f46;
+    s16 f48;
+    u8 pad4A[2];
+    s16 *f4C;
+} E5Owner;
