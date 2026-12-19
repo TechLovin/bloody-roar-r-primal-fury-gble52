@@ -6953,10 +6953,11 @@ s32 fn_80018120(u8 *a, u8 *b, f32 *out) {
     extern void fn_80103888(void *, f32 *, f32 *);
     extern f32 fn_80103BF4(void *);
     extern void fn_800B0C64(f32 *, void *, f32 *, f32);
-    f32 va[3];
-    f32 vb[3];
+    f32 va[4];
+    f32 vb[4];
     f32 ra, rb;
     f32 t[3], u[3];
+    f32 pad[2];
     if (*(u32 *)a & 0x800) {
         u8 *p = *(u8 **)(a + 4);
         va[0] = *(f32 *)(p + 0xC);
@@ -27842,7 +27843,7 @@ E0 *fn_800DFEB0(s32 *arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4) {
         p->unk10 = n;
         n->unkC = p;
         n->unk38 = next;
-        n = (E1 *)((char *)n + 0x40 + p->unk2C * 0xC);
+        n = (E1 *)((char *)next + p->unk2C * 0xC);
     }
     return p;
 }
