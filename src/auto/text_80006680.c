@@ -20369,7 +20369,6 @@ s32 fn_8008F318(u32 op, s32 arg, s32 a, s32 b) {
     return 1;
 }
 
-extern void fn_8008F5E8(s32, s32, s32, s32);
 extern s32 fn_80091560(void);
 extern s32 fn_80091568(void);
 extern s32 fn_80107970(void);
@@ -31057,36 +31056,58 @@ void *fn_800DD4D4(void *arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5) 
     return obj;
 }
 
+#pragma scheduling off
 void fn_800DDAB4(char *arg0) {
     char *e = *(char **)arg0;
-    V3 v;
-    V3 p;
-    V3 q;
-    V3 r;
-    s32 idx = *(s16 *)(e + 0x1E);
+    f32 sp30[3];
+    f32 sp24[3];
+    f32 sp18[3];
+    f32 spC[3];
+    s16 idx = *(s16 *)(e + 0x1E);
     f32 step = 1.0f / (f32)*(s16 *)(e + 0x20);
     f32 t = step;
     s32 i;
-    fn_80103888(*(void **)(arg0 + 4), (f32 *)(arg0 + 8), (f32 *)&v);
+    fn_80103888(*(void **)(arg0 + 4), (f32 *)(arg0 + 8), sp30);
     for (i = 0; i < *(s16 *)(e + 0x20);) {
         f32 u = 1.0f - t;
         f32 b = u * t + 0.5f;
         f32 c = t * t * 0.5f;
         f32 a = u * u * 0.5f;
+        f32 *dst;
         i++;
         t += step;
-        v3scale_800DDAB4(&p, (V3 *)(arg0 + 0x20), a);
-        v3scale_800DDAB4(&q, (V3 *)(arg0 + 0x14), b);
-        v3scale_800DDAB4(&r, &v, c);
-        v3add_800DDAB4(&p, &p, &q);
-        v3add_800DDAB4((V3 *)(*(char **)(arg0 + 0x2C) + idx * 0xC), &p, &r);
+        sp24[0] = *(f32 *)(arg0 + 0x20) * a;
+        sp24[1] = *(f32 *)(arg0 + 0x24) * a;
+        sp24[2] = *(f32 *)(arg0 + 0x28) * a;
+        sp18[0] = *(f32 *)(arg0 + 0x14) * b;
+        sp18[1] = *(f32 *)(arg0 + 0x18) * b;
+        sp18[2] = *(f32 *)(arg0 + 0x1C) * b;
+        spC[0] = sp30[0] * c;
+        spC[1] = sp30[1] * c;
+        spC[2] = sp30[2] * c;
+        sp24[0] += sp18[0];
+        sp24[1] += sp18[1];
+        sp24[2] += sp18[2];
+        dst = (f32 *)(*(char **)(arg0 + 0x2C) + idx * 0xC);
+        dst[0] = sp24[0] + spC[0];
+        dst[1] = sp24[1] + spC[1];
+        dst[2] = sp24[2] + spC[2];
         idx = (idx + 1) % *(s16 *)(e + 0x1A);
     }
-    *(V3 *)(*(char **)(arg0 + 0x2C) + idx * 0xC) = v;
-    *(V3 *)(arg0 + 0x20) = *(V3 *)(arg0 + 0x14);
-    *(V3 *)(arg0 + 0x14) = v;
+    {
+        f32 *dst = (f32 *)(*(char **)(arg0 + 0x2C) + idx * 0xC);
+        dst[0] = sp30[0];
+        dst[1] = sp30[1];
+        dst[2] = sp30[2];
+    }
+    *(f32 *)(arg0 + 0x20) = *(f32 *)(arg0 + 0x14);
+    *(f32 *)(arg0 + 0x24) = *(f32 *)(arg0 + 0x18);
+    *(f32 *)(arg0 + 0x28) = *(f32 *)(arg0 + 0x1C);
+    *(f32 *)(arg0 + 0x14) = sp30[0];
+    *(f32 *)(arg0 + 0x18) = sp30[1];
+    *(f32 *)(arg0 + 0x1C) = sp30[2];
 }
-
+#pragma scheduling reset
 void fn_800DDFD4(void *arg0, u32 arg1) {
     s32 fn_800A51E4(M2C_UNK);
     M2C_UNK fn_800DDCBC(void *);
