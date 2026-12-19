@@ -42,6 +42,11 @@ typedef struct RelocFile {
     u8 *base;
 } RelocFile;
 
+typedef struct S8015818C_Rect { u32 f0; u16 w; u16 h; } S8015818C_Rect;
+typedef struct S8015818C_Inner { u8 pad[0x58]; S8015818C_Rect *f58; } S8015818C_Inner;
+typedef struct S8015818C_Node { struct S8015818C_Node *next; u32 f4; } S8015818C_Node;
+typedef struct S8015818C { S8015818C_Node *list; u32 f4; S8015818C_Inner *f8; u8 pad[0x14]; u8 f20; } S8015818C;
+
 typedef struct V154BD4 { f32 x, y, z; } V154BD4;
 typedef struct O154BD4 { char pad[0x50]; f32 x; char pad2[0xC]; f32 y; char pad3[0xC]; f32 z; char pad4[4]; V154BD4 *p; } O154BD4;
 
@@ -3343,32 +3348,9 @@ void fn_8014280C(void *arg0) {
     extern M2C_UNK fn_8013F8EC(s32);
     extern char lbl_801A5FF8[];
     char *self = (char *)arg0;
-    void **o;
     fn_8013F8EC(*(s32 *)(self + 0x48));
-    o = self != NULL ? *(void ***)(self + 0x18) : NULL;
-    if (o != NULL) {
-        u16 *r = (u16 *)((u8 *)o + 4);
-        int z = (*r == 0xFFFF);
-        if (!z) {
-            z = (*r)-- == 0;
-        }
-        if (z != 0 && o != NULL) {
-            ((void (*)(void *))(*(void ***)((u8 *)o + 0))[0x30 / 4])(o);
-            ((void (*)(void *))(*(void ***)((u8 *)o + 0))[0x34 / 4])(o);
-        }
-    }
-    o = self != NULL ? *(void ***)(self + 0x1C) : NULL;
-    if (o != NULL) {
-        u16 *r = (u16 *)((u8 *)o + 4);
-        int z = (*r == 0xFFFF);
-        if (!z) {
-            z = (*r)-- == 0;
-        }
-        if (z != 0 && o != NULL) {
-            ((void (*)(void *))(*(void ***)((u8 *)o + 0))[0x30 / 4])(o);
-            ((void (*)(void *))(*(void ***)((u8 *)o + 0))[0x34 / 4])(o);
-        }
-    }
+    fn_8014280C_rel(self != NULL ? *(void ***)(self + 0x18) : NULL);
+    fn_8014280C_rel(self != NULL ? *(void ***)(self + 0x1C) : NULL);
     (*(void (**)(void *))(*(char **)(lbl_801A5FF8 + 0x14) + 0x30))(self);
 }
 
@@ -5797,12 +5779,12 @@ void fn_8014E958(Obj58 *arg0, s32 arg1, s32 arg2, s32 arg3, u32 arg4) {
 
 s32 fn_8014EC20(s32 arg0, s32 arg1, s32 arg2) {
     s32 half;
-    s32 rest;
     s32 i;
     u32 *tail;
-    u32 a;
     u32 b;
     u32 p;
+    u32 a;
+    s32 rest;
 
     if (arg1 <= 1) {
         if ((u32)arg0 != 0) {
@@ -8810,7 +8792,7 @@ void fn_80159100(Pool9100 *arg0, Pool9100 *arg1) {
     s32 fn_800EEF54(s32, s32);
     void fn_80158AF0(void *, s32, s32);
     extern void fn_800EF0E8();
-    char *buf = (char *)lbl_801FB618 + 0x400;
+    char *base = (char *)lbl_801FB618;
     Pool9100 *cur;
     char *c;
     u32 name;
@@ -8828,24 +8810,21 @@ void fn_80159100(Pool9100 *arg0, Pool9100 *arg1) {
                 name = arg0->f30 + arg0->f2C[i].off;
             }
             if (name != 0) {
-                fn_800EF0E8(buf, name);
-                c = strchr(buf, 0x3A);
+                fn_800EF0E8(base + 0x400, name);
+                c = strchr(base + 0x400, 0x3A);
                 if (c != NULL) {
                     *c = 0;
                     c++;
                 }
                 for (cur = arg1; cur != NULL; cur = cur->next) {
-                    if (fn_800EEF54(cur->name, (s32)buf) == 0) {
+                    if (fn_800EEF54(cur->name, (s32)(base + 0x400)) == 0) {
                         if (c != NULL) {
+                            res = 0;
                             for (j = 0; j < cur->fC; j++) {
                                 if (fn_800EEF54(cur->f30 + cur->f28[j].off, (s32)c) == 0) {
+                                    res = cur->f20 + cur->f28[j].id;
                                     break;
                                 }
-                            }
-                            if (j < cur->fC) {
-                                res = cur->f20 + cur->f28[j].id;
-                            } else {
-                                res = 0;
                             }
                         } else {
                             res = cur->f20;
