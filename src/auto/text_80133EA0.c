@@ -35,9 +35,7 @@ s32 fn_80125064(s32);
 void fn_80132CD4(void);
 void fn_801330B0(void);
 void fn_8013328C(SndNode *, f32 *, f32 *, f32 *, f32 *, f32 *);
-void fn_80133748(SndNode *, f32, f32, f32, f32);
 void fn_80133A88(SndNode *, f32);
-u32 fn_80133B88(SndNode *, f32, f32, f32, f32);
 void fn_80133CB4(void);
 static inline void SndNode_Remove(SndNode *n) {
     if (n->next != NULL) {
@@ -57,14 +55,18 @@ void fn_80133EA0(void) {
     f32 sp18, sp14, sp10, spC, sp8;
     SndNode *n;
     SndNode *next;
+    f32 zero, step, limit;
     if (lbl_801FFDD0 != 0) {
         lbl_801FFDD0 -= 1;
         return;
     }
     n = lbl_801FFDD4;
     lbl_801FFDEA = 0;
+    zero = lbl_802019E0;
     lbl_801FFDD0 = 3;
+    step = lbl_80201A24;
     lbl_801FFDEB = 0;
+    limit = lbl_80201A04;
     lbl_801FFDEC = 0;
     while (n != NULL) {
         next = n->next;
@@ -76,12 +78,12 @@ void fn_80133EA0(void) {
             }
             if (!(n->flags & 0x80000)) {
                 if (n->flags & 0x20000) {
-                    if (lbl_802019E0 == sp18 && (n->flags & 4)) {
+                    if (zero == sp18 && (n->flags & 4)) {
                         n->flags |= 0x80000;
                         n->flags &= ~0x20000;
                         goto after;
                     }
-                    if (lbl_802019E0 == sp18 && (n->flags & 0x40)) {
+                    if (zero == sp18 && (n->flags & 0x40)) {
                         SndNode_Remove(n);
                     } else if (n->flags & 1) {
                         if (fn_80133B88(n, sp14, sp10, spC, sp8) != 0) {
@@ -98,7 +100,7 @@ void fn_80133EA0(void) {
                                 id = n->unk46;
                             }
                             n->handle = fn_80123EB0(n->unk44, 0x7F, 0x40, id, (n->flags & 0x10) != 0);
-                            if (n->handle != -1) {
+                            if ((u32)(n->handle + 0x10000) != 0xFFFF) {
                                 goto after;
                             }
                         }
@@ -110,7 +112,7 @@ void fn_80133EA0(void) {
                     }
                 } else {
                     n->handle = fn_80125064(n->handle);
-                    if (n->handle == -1) {
+                    if ((u32)(n->handle + 0x10000) == 0xFFFF) {
                         if (n->flags & 2) {
                             n->flags |= 0x20000;
                         } else {
@@ -118,11 +120,11 @@ void fn_80133EA0(void) {
                         }
                     }
                 after:
-                    if (n->handle != -1) {
+                    if ((u32)(n->handle + 0x10000) != 0xFFFF) {
                         if (n->flags & 1) {
                             fn_80133A88(n, sp18);
                         }
-                        if (lbl_802019E0 == sp18 && (n->flags & 4)) {
+                        if (zero == sp18 && (n->flags & 4)) {
                             fn_80124308(n->handle);
                             n->handle = -1;
                             if (n->flags & 2) {
@@ -135,15 +137,15 @@ void fn_80133EA0(void) {
                         }
                     }
                     if (n->flags & 0x100000) {
-                        n->timer += lbl_80201A24;
-                        if (n->timer >= lbl_80201A04) {
+                        n->timer += step;
+                        if (n->timer >= limit) {
                             n->flags &= ~0x100000;
                         }
                     }
                 }
             } else {
                 SndInfo *info = n->info;
-                if ((info == NULL || info->id != 0xFF) && lbl_802019E0 != sp18) {
+                if ((info == NULL || info->id != 0xFF) && zero != sp18) {
                     n->flags &= ~0x80000;
                     n->flags |= 0x20000;
                 }
