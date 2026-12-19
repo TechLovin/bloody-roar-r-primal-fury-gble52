@@ -13013,7 +13013,7 @@ extern s32 fn_8002F634(u8 *);
 extern s32 fn_80023F88(s32, u8 *);
 extern s32 fn_8002F164(F164Ctx *, s32);
 extern void fn_8002E280(void *, s32);
-extern void fn_8002F370(void *, s32);
+extern s32 fn_8002F370(void *, s32);
 s32 fn_8002E5A8(u8 *arg0, s32 arg1) {
     s32 t = *(s32 *)(arg0 + 0xD8);
     s32 w = t + 0x10;
@@ -28170,7 +28170,7 @@ void fn_800A537C(s32 arg0) {
     }
 }
 
-void fn_800A561C(u32 arg0, s32 arg1) {
+void fn_800A561C(u8 arg0, s32 arg1) {
     M2C_UNK fn_8011A830(M2C_UNK, void *);
     M2C_UNK fn_8011A998(M2C_UNK, void *);
     M2C_UNK fn_8011AB00(M2C_UNK);
@@ -28182,11 +28182,11 @@ void fn_800A561C(u32 arg0, s32 arg1) {
     M2C_UNK fn_8011D3F0(M2C_UNK, M2C_UNK, M2C_UNK);
     M2C_UNK fn_8011D468(M2C_UNK);
     extern s32 lbl_801FF700;
-    extern fn_800A561C_S lbl_80201180;
+    extern s32 lbl_80201180;
+    extern s32 lbl_80201184;
     fn_800A561C_S sp14;
     s32 sp10;
     s32 temp_r30;
-    u8 f;
 
     fn_8011D370(1);
     fn_8011D3B0(0);
@@ -28210,20 +28210,19 @@ void fn_800A561C(u32 arg0, s32 arg1) {
         fn_8011D26C(3, 1, 1, 0xF);
         break;
     }
-    f = arg0;
-    temp_r30 = f & 2;
+    temp_r30 = arg0 & 2;
     if (temp_r30 != 0) {
-        if (f & 1) {
+        if (arg0 & 1) {
             fn_8011D3F0(1, 7, 0);
         } else {
             fn_8011D3F0(1, 3, 0);
         }
-    } else if (f & 1) {
+    } else if (arg0 & 1) {
         fn_8011D3F0(1, 7, 1);
     } else {
         fn_8011D3F0(1, 3, 1);
     }
-    if ((temp_r30 == 0) && ((f & 0x10) || (f & 0x20) || (f & 0x30))) {
+    if ((temp_r30 == 0) && ((arg0 & 0x10) || (arg0 & 0x20) || (arg0 & 0x30))) {
         fn_8011D468(0);
         fn_8011CB10(4, 0, 0, 4, 0);
     } else {
@@ -28231,14 +28230,14 @@ void fn_800A561C(u32 arg0, s32 arg1) {
         fn_8011CB10(7, 0, 0, 7, 0);
     }
     fn_8011AB00(1);
-    sp14.b = lbl_80201180.b;
-    sp14.a = lbl_80201180.a;
+    sp14.b = lbl_80201184;
+    sp14.a = lbl_80201180;
     fn_8011A830(4, &sp14);
     sp10 = sp14.b;
     fn_8011A998(4, &sp10);
-    if (f & 4) {
+    if (arg0 & 4) {
         fn_8011AB4C(4, 0, 0, 1, 0, 2, 2);
-    } else if (f & 8) {
+    } else if (arg0 & 8) {
         fn_8011AB4C(4, 1, 0, 0, 1, 2, 2);
     } else {
         fn_8011AB4C(4, 0, 0, 0, 0, 2, 2);
@@ -32730,23 +32729,26 @@ void fn_800B89FC(u8 *arg0, u8 *arg1, f32 *arg2) {
         fn_800B0AD8(m, lbl_8020124C, lbl_802011F8, lbl_802011F8);
         fn_80102FE4(p, m, m);
         if (*(u32 *)(arg0 + 4) & 0x40) {
-            thr = lbl_80201290 + lbl_801FF77C;
+            thr = (f32)(lbl_80201290 + lbl_801FF77C);
         } else {
-            thr = lbl_801FF77C;
+            thr = (f32)lbl_801FF77C;
         }
         if (m[7] < thr || p[7] < thr) {
+            f32 d = thr - m[7];
             v[0] = m[3] - p[3];
-            v[1] = thr - m[7];
+            v[1] = d;
             v[2] = m[11] - p[11];
             w[0] = m[3] - p[3];
             w[1] = m[7] - p[7];
             w[2] = m[11] - p[11];
-            vadd3(v, v, w);
+            v[0] += w[0];
+            v[1] += w[1];
+            v[2] += w[2];
             if (v[1] > lbl_802011F8) {
                 v[1] = lbl_802011F8;
             }
             if (fabs_bits(v[0]) + fabs_bits(v[2]) < lbl_802012B8) {
-                t = lbl_802012C0 * fabs_bits((thr - m[7]) / lbl_8020124C) + lbl_802012BC;
+                t = lbl_802012C0 * fabs_bits(d / lbl_8020124C) + lbl_802012BC;
                 if (t > lbl_80201254) {
                     t = lbl_80201254;
                 }
@@ -38941,10 +38943,13 @@ void fn_800E2A58(void *arg0) {
 s32 fn_800E2D6C(u8 *obj, u32 arg1);
 void fn_800E3D40(char *arg0);
 extern char fn_800E2E90[];
+s32 fn_800E2D6C(u8 *obj, u32 arg1);
+void fn_800E3D40(char *arg0);
+extern char fn_800E2E90[];
 void *fn_800E2AB0(int arg0, int arg1, int arg2) {
     PoolNode *n;
     PoolHead *h;
-    int size, id, i;
+    int id, size, i;
     void *e;
 
     h = (PoolHead *)fn_80007F88(0x10, (void *)fn_800E2D6C, 0x40);
@@ -38968,15 +38973,17 @@ void *fn_800E2AB0(int arg0, int arg1, int arg2) {
     h->a18 = id;
     h->a20 = arg2;
     i = arg2;
-    while (i-- > 0) {
-        h->a10->prev = n;
-        n->next = n;
-        n->prev = e;
-        n->link = h->a10;
-        h->a10 = n;
-        n->owner = h;
-        n->tag = -1;
-        n++;
+    if (arg2 > 0) {
+        for (; i > 0; i--) {
+            h->a10->prev = n;
+            n->next = n;
+            n->prev = e;
+            n->link = h->a10;
+            h->a10 = n;
+            n->owner = h;
+            n->tag = -1;
+            n++;
+        }
     }
     return h;
 }
