@@ -10740,12 +10740,11 @@ void fn_8003D8A4(D8A4_Obj *obj) {
 
 s32 fn_8003D9D4(s32 a0, s32 arg1) {
     u32 arg0 = a0;
-    u32 *tbl = (u32 *)((u8 *)&lbl_801AAFF8 + 0x668);
     s32 res = 0;
     s32 cnt = 0;
     s32 i;
     for (i = 0; i < 4; i++) {
-        u32 p = tbl[i];
+        u32 p = fn_80023E8C(i);
         if (p != 0 && arg0 != p && (*(u32 *)p & 1)) {
             if (arg1 == 0 || ++cnt >= arg1) {
                 res = fn_80023E8C(i);
@@ -11229,10 +11228,10 @@ void fn_8004097C(void *arg) {
     u8 *arg0 = arg;
     u8 *g = (u8 *)&lbl_801AAFF8;
     s16 *base = lbl_8017F0A0;
+    u8 *e;
     s16 *q;
     s16 *r;
     s16 *r6;
-    u8 *e;
     s32 i;
     if (*(s32 *)(g + 0x40) == 0) {
         *(s32 *)(g + 0x40) = 2;
@@ -11258,18 +11257,18 @@ void fn_8004097C(void *arg) {
         }
         *(s16 *)(e + 0xB4) = (s16)(r6[0x40] << 4);
         r6++;
+        e += 0xC;
         q++;
         r++;
-        e += 0xC;
     }
     *(u32 *)(arg0 + 0xAC) |= 1;
     {
-        u8 *t = arg0 + *(s32 *)(g + 0x40) * 0xC;
-        *(u32 *)(t + 0x94) |= 2;
+        u32 *t = (u32 *)(arg0 + *(s32 *)(g + 0x40) * 0xC);
+        t[0x94 / 4] |= 2;
     }
     {
-        u8 *t = arg0 + *(s32 *)(g + 0x40) * 0xC;
-        *(u32 *)(t + 0xA0) |= 6;
+        u32 *t = (u32 *)(arg0 + *(s32 *)(g + 0x40) * 0xC);
+        t[0xA0 / 4] |= 6;
     }
 }
 
@@ -13585,8 +13584,8 @@ u32 *fn_8006D558(u8 *arg0, u32 *arg1, u32 *arg2) {
 u32 *fn_8006E5C0(void *a0, u8 *a1, u32 *p) {
     extern u32 *fn_8006CC18(void *, void *, s32 **, u32 *);
     extern u32 *fn_8006CDC0(void *, void *, s32 **, s32 **, u32 *);
-    s32 *b;
     s32 *a;
+    s32 *b;
     s32 t;
     switch ((u8)(*p >> 16)) {
     case 0:
@@ -23196,6 +23195,3 @@ void *__va_arg(__va_list_struct *ap, unsigned char type) {
     }
     return addr;
 }
-typedef struct Pool800AA { u8 pad[0x64]; u8 *start; u8 *cur; s32 used; s32 count; } Pool800AA;
-typedef struct Hdr800AA { u8 pad[0xC]; u8 *head; u8 **tail; } Hdr800AA;
-typedef struct Ent800AA { u8 *next; s16 a; u8 b; u8 c; s16 d8; s16 dA; s16 dC; s16 dE; s16 d10; s16 d12; s32 d14; s32 d18; u8 d1C; u8 d1D; u8 d1E; u8 d1F; f32 f20; f32 f24; f32 f28; f32 f2C; } Ent800AA;
