@@ -41,7 +41,7 @@ typedef struct Fn800DD4D4Obj {
     s32 unk34;
 } Fn800DD4D4Obj;
 extern f32 lbl_80201478;
-typedef struct E0F10_Node { struct E0F10_Node *unk0; s32 unk4; struct E0F10_Node *unk8; struct E0F10 *unkC; u8 pad10[0x28]; struct E0F10_Node *unk38; } E0F10_Node;
+typedef struct E0F10_Node { struct E0F10_Node *unk0; s32 unk4; struct E0F10_Node *unk8; struct E0F10 *unkC; u8 pad10[0x28]; struct E0F10_Node *unk38; u8 pad3C[4]; } E0F10_Node;
 typedef struct E0F10 {
     u32 unk0; s32 unk4; s32 unk8; s32 *unkC; E0F10_Node *unk10; s32 unk14; u8 pad18[0xC];
     u8 *unk24; s32 unk28; s32 unk2C; s32 unk30; E0F10_Node *unk34; s16 unk38; s16 unk3A; u8 pad3C[8];
@@ -27527,58 +27527,57 @@ void fn_800E0ED0(char *arg0) {
     fn_800085D0(arg0);
 }
 
-u8 *fn_800E0F10(s32 arg0, s32 arg1, u8 *a2, s32 arg3, s32 arg4, s32 arg5) {
+u8 *fn_800E0F10(s32 arg0, s32 arg1, u8 *arg2, s32 arg3, s32 arg4, s32 arg5) {
     extern void fn_800E10D8(void);
     extern void fn_800E1BA8(void);
     extern void fn_800E2334(void);
     extern s32 lbl_801FF860;
-    s32 *arg2 = (s32 *)a2;
-    s32 *p;
+    E0F10_Node *n;
     s32 h;
-    s32 *n;
-    s32 *next;
+    E0F10 *p;
     s32 i;
-    p = (s32 *)fn_80008064(0x10, (s32)fn_800E10D8, (AllocNode **)lbl_801FF860);
+    E0F10_Node *next;
+    p = (E0F10 *)fn_80008064(0x10, (s32)fn_800E10D8, (AllocNode **)lbl_801FF860);
     if (p == NULL) {
         return NULL;
     }
     h = fn_801623A4(0x8000, 0x1E, 0);
     fn_801628D4(h, (void *)fn_800E1BA8, 0x14, 0xFF);
     fn_80163294((void *)h, 0x70, (void *)fn_800E2334, p);
-    n = (s32 *)fn_80007870(lbl_801A8760, (arg3 << 6) + arg4 * (arg3 * 0xC));
+    n = (E0F10_Node *)fn_80007870(lbl_801A8760, (arg3 << 6) + arg4 * (arg3 * 0xC));
     memset(p, 0, 0x58);
-    p[2] = 1;
-    p[3] = (s32)&p[2];
-    p[4] = (s32)&p[2];
-    p[0] = arg0;
-    p[1] = 0;
-    p[5] = arg1;
-    p[9] = (s32)arg2;
+    p->unk8 = 1;
+    p->unkC = &p->unk8;
+    p->unk10 = (E0F10_Node *)&p->unk8;
+    p->unk0 = arg0;
+    p->unk4 = 0;
+    p->unk14 = arg1;
+    p->unk24 = arg2;
     if (arg2 != NULL) {
-        p[10] = arg2[5] + 1;
-        p[11] = arg2[0x42];
+        p->unk28 = *(s32 *)(arg2 + 0x14) + 1;
+        p->unk2C = *(s32 *)(arg2 + 0x108);
     }
-    p[12] = h;
-    p[13] = (s32)n;
-    ((s16 *)p)[0x1C] = arg4;
-    ((s16 *)p)[0x1D] = arg5;
-    p[17] = ((s16 *)p)[0x1C];
-    *(f32 *)&p[18] = lbl_80201478;
-    if ((u32)p[9] == 0) {
-        p[0] |= 4;
-        p[0] &= ~8;
+    p->unk30 = h;
+    p->unk34 = n;
+    p->unk38 = arg4;
+    p->unk3A = arg5;
+    p->unk44 = p->unk38;
+    p->unk48 = lbl_80201478;
+    if (p->unk24 == NULL) {
+        p->unk0 |= 4;
+        p->unk0 &= ~8;
     }
     for (i = 0; i < arg3; i++) {
-        next = n + 0x10;
+        next = n + 1;
         memset(n, 0, 0x40);
-        ((s32 *)p[4])[1] = (s32)n;
-        n[0] = (s32)n;
-        n[1] = (s32)&p[2];
-        n[2] = p[4];
-        p[4] = (s32)n;
-        n[3] = (s32)p;
-        n[0xE] = (s32)next;
-        n = (s32 *)((u8 *)next + ((s16 *)p)[0x1C] * 0xC);
+        p->unk10->unk4 = (s32)n;
+        n->unk0 = n;
+        n->unk4 = (s32)&p->unk8;
+        n->unk8 = p->unk10;
+        p->unk10 = n;
+        n->unkC = p;
+        n->unk38 = next;
+        n = (E0F10_Node *)((u8 *)next + p->unk38 * 0xC);
     }
     return (u8 *)p;
 }
