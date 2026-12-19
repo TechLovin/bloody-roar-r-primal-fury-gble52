@@ -4129,6 +4129,18 @@ void fn_8014B1CC(void *arg0) {
     }
 }
 
+static inline void fn_8014B1CC_part(Node8014A2F8 *node) {
+    extern void fn_801545D4(void *);
+    if (node != NULL) {
+        fn_80149B84(node);
+        fn_8013F5B0((s32)node->unk7C, node, *(s32 *)(*(char **)node + 0x50));
+        fn_801545D4(node->unk80);
+        if (!(node->flags & 0x4020)) {
+            fn_80139338(node->unk18);
+        }
+    }
+}
+
 void fn_8014B2F0(void *arg0) {
     extern void fn_801545D4(void *);
     char *p = arg0;
