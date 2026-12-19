@@ -18915,6 +18915,8 @@ void **fn_80170A94(void **arg0, s32 arg1) {
 }
 
 extern u32 lbl_801FCD48[];
+typedef struct SortNode { struct SortNode *next; u32 flags; } SortNode;
+typedef struct SortBucket { SortNode *head; SortNode **tail; } SortBucket;
 void fn_80170B7C(u32 *arg0, u32 *arg1) {
     u32 *t = lbl_801FCD48;
     char *s = lbl_801A84F0;
@@ -19821,7 +19823,7 @@ void fn_80174E4C(PlaneA *arg0, PlaneB *arg1, s32 arg2, s32 arg3) {
 }
 
 void fn_80174F20(u8* src, u8* dst, s32 a, s32 b) {
-    u8 v = (b << 5) | (a * 16);
+    s32 v = (b << 5) | (a * 16);
     if (a == 1) {
         s32 i;
         for (i = 0; i < 3; i++) {
@@ -19853,7 +19855,7 @@ void fn_80174F20(u8* src, u8* dst, s32 a, s32 b) {
                     buf[idx * 2 + 1] = v;
                     BITREADER_DECODE(*(s32*)dst, r1);
                 } else {
-                    buf[idx * 2 + 1] = v | s;
+                    buf[idx * 2 + 1] = (u8)v | s;
                 }
             } else {
                 buf[idx * 2 + 1] = v;
@@ -19880,8 +19882,8 @@ void fn_80174F20(u8* src, u8* dst, s32 a, s32 b) {
                     bv[idx * 2 + 1] = v;
                     BITREADER_DECODE(*cnt, r3);
                 } else {
-                    bu[idx * 2 + 1] = v | (s & 0xF);
-                    bv[idx * 2 + 1] = v | ((s >> 4) & 0xF);
+                    bu[idx * 2 + 1] = (u8)v | (s & 0xF);
+                    bv[idx * 2 + 1] = (u8)v | ((s >> 4) & 0xF);
                 }
             } else {
                 bu[idx * 2 + 1] = v;
