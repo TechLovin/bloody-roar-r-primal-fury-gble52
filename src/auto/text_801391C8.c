@@ -16005,12 +16005,6 @@ void fn_8015D458(void *src, void *dst, s32 *a2, s32 *a3) {
     d->f60 = 0;
 }
 
-typedef struct ClrNode { s32 type; struct ClrNode *next; void *data; u8 kind; u8 fmt; u8 idx; u8 chan; } ClrNode;
-typedef struct ClrC { u8 c[4]; } ClrC;
-extern f32 lbl_80201E20;
-extern f64 lbl_80201E28;
-extern void fn_8011C7E4(s32, ClrC *);
-extern void fn_8011C8CC(s32, ClrC *);
 extern s32 lbl_801A7A04[];
 void fn_8015D860(s32);
 void fn_8015DD80(void *arg0, s32 arg1) {
@@ -21006,11 +21000,11 @@ s32 fn_80175DD8(u8 *ctx, u8 *out, s32 *acc, u8 *base, s32 stride, s32 idx) {
     u8 *c16 = ctx + idx * 16;
     u8 *p = *(u8 **)(c16 + 0x61dc);
     u8 *q;
-    u16 v;
+    u32 v;
     u8 *src;
     s32 step;
     u32 lo = 0, hi = 0;
-    u16 flag;
+    u32 flag;
     s32 *st;
     u8 *node;
     s32 n;
@@ -21020,6 +21014,7 @@ s32 fn_80175DD8(u8 *ctx, u8 *out, s32 *acc, u8 *base, s32 stride, s32 idx) {
     q = *(u8 **)(c16 + 0x61dc);
     *(u8 **)(c16 + 0x61dc) = q + 1;
     v = (*p << 8) | *q;
+    v &= 0xFFFF;
     if (ctx[0x6260] != 0) {
         step = stride << ((v >> 12) & 1);
         src = base + ((v >> 6) & 0x1F) * stride + (v & 0x3F);
