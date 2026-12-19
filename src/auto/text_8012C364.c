@@ -19,3 +19,33 @@ extern QObj3 *lbl_801FFD54;
 extern QObj3 *lbl_801FFD58;
 extern u64 lbl_801FFD60;
 void fn_80123A2C(QObj3 *);
+
+void fn_8012C364(QObj3 *arg0) {
+    QObj3 *head;
+    if (arg0->active != 0) {
+        if (arg0->key != 0) {
+            if (arg0->key != -1) {
+                if (arg0->prev == NULL) {
+                    lbl_801FFD58 = arg0->next;
+                } else {
+                    arg0->prev->next = arg0->next;
+                }
+                if (arg0->next != NULL) {
+                    arg0->next->prev = arg0->prev;
+                }
+            }
+            fn_80123A2C(arg0);
+            arg0->key = 0;
+            arg0->unkA0 = lbl_801FFD60;
+            *(u64 *)((u8 *)arg0 + 0x114) &= ~0x40004ULL;
+        }
+        head = lbl_801FFD54;
+        arg0->next2 = head;
+        if (head != NULL) {
+            lbl_801FFD54->prev2 = arg0;
+        }
+        arg0->prev2 = NULL;
+        lbl_801FFD54 = arg0;
+        arg0->active = 0;
+    }
+}
