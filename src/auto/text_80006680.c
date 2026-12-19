@@ -14389,6 +14389,30 @@ s32 fn_80069388(void) {
     return 0;
 }
 
+s32 fn_8006A1F8(u8 *arg0) {
+    s32 *base = (s32 *)(arg0 + 0xAC);
+    Fx6A1F8 *f;
+    *(s32 *)(arg0 + 0x1DC) = 0;
+    *(s32 *)(arg0 + 0x1E8) = 8;
+    *(s32 *)(arg0 + 0x1E0) = 1;
+    fn_8005CD64(8);
+    fn_80069DF4(arg0, 1);
+    fn_8005EAA8(arg0, 0, 0, 0, 0);
+    fn_8005EF58(arg0, 0, 5, 0);
+    f = *(Fx6A1F8 **)(arg0 + 0x2C); f->color = 0x3500A0FF; f->f28 = 0x14; f->flags |= 4;
+    f = *(Fx6A1F8 **)(arg0 + 0x30); f->color = 0x3500A0FF; f->f28 = 0x14; f->flags |= 4;
+    f = *(Fx6A1F8 **)(arg0 + 0x34); f->color = 0x3500A0FF; f->f28 = 0x14; f->flags |= 4;
+    f = *(Fx6A1F8 **)(arg0 + 0x38); f->color = 0x3500A0FF; f->f28 = 0x14; f->flags |= 4;
+    f = *(Fx6A1F8 **)(arg0 + 0x3C); f->color = 0x5944FF; f->f28 = 0x14; f->flags |= 4;
+    f = *(Fx6A1F8 **)(arg0 + 0x40); f->color = 0x5944FF; f->f28 = 0x14; f->flags |= 4;
+    f = *(Fx6A1F8 **)(arg0 + 0x44); f->color = 0x5944FF; f->f28 = 0x14; f->flags |= 4;
+    f = *(Fx6A1F8 **)(arg0 + 0x48); f->color = 0x5944FF; f->f28 = 0x14; f->flags |= 4;
+    base[0x50] = 0x14;
+    *(s32 *)(lbl_801A8D78 + 0x60) = 10;
+    fn_800083E8(0x100000);
+    return 0;
+}
+
 s32 fn_8006A684(u32 id) {
     switch (id) {
     case 0: return 1;
@@ -14413,6 +14437,36 @@ s32 fn_8006A684(u32 id) {
     case 19: return 1;
     default: return 0;
     }
+}
+
+extern void fn_8006AC4C(void *, s32);
+s32 fn_8006B220(void *arg0) {
+    u8 *p = (u8 *)arg0 + 0xAC;
+    s32 i;
+    u8 *q;
+    *(s32 *)((u8 *)arg0 + 0x1DC) = 0;
+    *(s32 *)((u8 *)arg0 + 0x1E8) = 9;
+    *(s32 *)((u8 *)arg0 + 0x1E0) = 1;
+    fn_8005CD64(9);
+    fn_8006AC4C(arg0, 1);
+    fn_8005EAA8(arg0, 0, 0, 0, 0);
+    fn_8005EF58(arg0, 0, 5, 0);
+    for (i = 0; i < 4; i++) {
+        q = *(u8 **)((u8 *)arg0 + 0x2C + i * 4);
+        *(s32 *)(q + 0x60) = 0x3500A0FF;
+        *(s32 *)(q + 0x28) = 0x14;
+        *(u32 *)(q + 8) |= 4;
+    }
+    for (i = 4; i < 8; i++) {
+        q = *(u8 **)((u8 *)arg0 + 0x2C + i * 4);
+        *(s32 *)(q + 0x60) = 0x5944FF;
+        *(s32 *)(q + 0x28) = 0x14;
+        *(u32 *)(q + 8) |= 4;
+    }
+    *(s32 *)(p + 0x140) = 0x14;
+    *(s32 *)(lbl_801A8D78 + 0x60) = 0x10;
+    fn_800083E8(0x100000);
+    return 0;
 }
 
 void fn_8006BDA8(s32 arg0) {
@@ -24374,7 +24428,8 @@ void fn_800E5254(u8 *arg0, u32 arg1) {
     u8 *p = *(u8 **)(arg0 + 0x2c);
     u8 *g = (u8 *)fn_80145108();
     if (arg1 == 2) {
-        u8 *a, *b;
+        f32 *a, *b;
+        u8 *n;
         fn_800C9F8C(*(s32 *)(*(u8 **)(p + 0x10) + 4), *(s32 *)(p + 0x14), 0, 0);
         fn_800E5020(*(s32 *)p);
         fn_80118960();
@@ -24384,11 +24439,11 @@ void fn_800E5254(u8 *arg0, u32 arg1) {
         fn_801189AC(0, 9, 1, 3, 4);
         fn_801189AC(0, 0xB, 1, 5, 0);
         fn_801189AC(0, 0xD, 1, 4, 0);
-        b = *(u8 **)(g + 0x28);
-        a = *(u8 **)(g + 0x24);
-        v[0] = *(f32 *)(a + 0xc) - *(f32 *)(b + 0xc);
-        v[1] = *(f32 *)(a + 0x10) - *(f32 *)(b + 0x10);
-        v[2] = *(f32 *)(a + 0x14) - *(f32 *)(b + 0x14);
+        b = (f32 *)(*(u8 **)(g + 0x28) + 0xc);
+        a = (f32 *)(*(u8 **)(g + 0x24) + 0xc);
+        v[0] = a[0] - b[0];
+        v[1] = a[1] - b[1];
+        v[2] = a[2] - b[2];
         {
             f32 len = fn_80103BF4(v);
             if (lbl_80201504 != len) {
@@ -24398,10 +24453,10 @@ void fn_800E5254(u8 *arg0, u32 arg1) {
                 v[2] *= inv;
             }
         }
-        p = *(u8 **)(p + 0xc);
-        while (*(u32 *)p != 1) {
-            fn_800E53D0(v);
-            p = *(u8 **)(p + 8);
+        n = *(u8 **)(p + 0xc);
+        while (*(u32 *)n != 1) {
+            fn_800E53D0(*(u32 *)n, v);
+            n = *(u8 **)(n + 8);
         }
         fn_8013D240(-1);
     }
@@ -24981,20 +25036,25 @@ void fn_800E9F80(RingBuf *arg0, RingOut *arg1) {
 s32 fn_800EA258(Obj800EA *o, s32 arg1, u32 arg2) {
     u32 n;
     s32 i;
+    s32 t0, t1;
     Ent800EA *e;
     o->unk118 = arg2;
     n = o->unk12C;
     if (!(o->unk162 & 8)) {
         if (o->unk118 >= o->unk1C) {
             o->unk15C++;
-            o->unk138 = o->unk140;
-            o->unk13C = o->unk144;
+            t0 = o->unk140;
+            t1 = o->unk144;
+            o->unk13C = t1;
+            o->unk138 = t0;
             o->unk118 = 0;
         }
     } else if (o->unk118 <= 10 && (o->unk164 & 0x40)) {
         o->unk15C++;
-        o->unk138 = o->unk140;
-        o->unk13C = o->unk144;
+        t0 = o->unk140;
+        t1 = o->unk144;
+        o->unk13C = t1;
+        o->unk138 = t0;
         o->unk118 = 0;
         o->unk164 &= ~0x40;
     } else if (o->unk118 >= o->unk1C - 2) {
@@ -25010,6 +25070,8 @@ s32 fn_800EA258(Obj800EA *o, s32 arg1, u32 arg2) {
                 return 1;
             case 2:
                 return 2;
+            default:
+                break;
             }
         }
     }
