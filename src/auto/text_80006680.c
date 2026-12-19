@@ -2904,9 +2904,9 @@ void *fn_8000790C(char *heap, s32 size) {
     HeapBlk *nb;
     HeapBlk *best = NULL;
     u32 bestSize = 0;
-    s32 asz = (size + 0x1F) & ~0x1F;
     HeapBlk *cur = (HeapBlk *)(heap + 4);
     HeapBlk *head = cur;
+    s32 asz = (size + 0x1F) & ~0x1F;
     do {
         if (cur->used == 0 && bestSize < cur->size) {
             bestSize = cur->size;
@@ -9044,11 +9044,10 @@ s32 fn_80013858(void) {
     Vec12_13858 v = lbl_8017888C;
     Word13858 sp10;
     s32 pad[2];
-    s32 r31;
+    s32 r31 = fn_80142174();
 
-    r31 = fn_80142174();
     fn_8014070C(r31, 6);
-    sp10.w = sp20.w;
+    sp10 = sp20;
     fn_80141FAC(r31, &sp10);
     fn_80141FE4(r31, &v);
     fn_80141FCC(r31, 0, f30, f31);
@@ -19432,16 +19431,16 @@ void fn_8002E124(void *arg0, s32 arg1) {
     extern s32 lbl_801FF530;
     char *b = lbl_8017E350;
     s32 t;
-    u8 *p;
+    s32 *p;
 
     fn_8000CAD4(0x2000);
     t = fn_8000E06C(b, 0);
     fn_800A5AC4(fn_8001A3C4((s32)(b + 0x14), 0x800), 0x6D);
     fn_8000E338(t);
     fn_8000CAD4(0);
-    p = fn_8006C780((s32)(b + 0x24), 5, 0);
+    p = (s32 *)fn_8006C780((s32)(b + 0x24), 5, 0);
     if (p != NULL) {
-        *(s32 *)(*(u8 **)(p + 0x18) + 0x68) = arg1;
+        ((s32 *)p[6])[0x1A] = arg1;
     }
     lbl_801FF530 = (s32)arg0;
 }
@@ -25085,6 +25084,7 @@ void fn_8003C55C(void *arg0, s32 arg1) {
 
 void fn_8003C5F8(void *arg0, int arg1) {
     s32 *g = (s32 *)&lbl_801AAFF8;
+    s32 pad[2];
     if (*(u16 *)arg0 & 1) {
         if ((g[0] & 1) || ((*(s16 *)((char *)arg0 + 6) != 3) && (fn_800249F4(0) == 1)) || (fn_800248B4() != 0) || (fn_800248F0() != 0)) {
             fn_8003BD6C(arg0, 1, arg1);
