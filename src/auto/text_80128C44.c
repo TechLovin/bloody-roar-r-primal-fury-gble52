@@ -20,4 +20,4 @@ void *fn_80128C44(s16 arg0) {
     }
     return NULL;
 }
-typedef struct { u16 unk0; u16 unk2; void *unk4; } E80128C44;
+
