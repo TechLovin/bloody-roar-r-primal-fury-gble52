@@ -11831,7 +11831,7 @@ void fn_8015E090(void *p) {
 
 extern s32 lbl_80201E30;
 extern s32 lbl_80201E34;
-s32 fn_8015E0D0(s32 n, Grp8015E0D0 *grps, s32 *idx) {
+s32 fn_8015E0D0(s32 n, s32 *unused, Grp8015E0D0 *grps, s32 *idx) {
     u8 a[4];
     u8 b[4];
     s32 i, j, k, m, t;
