@@ -13237,8 +13237,10 @@ void fn_80036CB8(char *arg0) {
 }
 
 extern char lbl_8017E538[];
-extern char lbl_801FE054[4];
-extern char lbl_801FE05C[4];
+extern char lbl_801FE054;
+extern char lbl_801FE05C;
+#define lbl_801FE054 (&lbl_801FE054)
+#define lbl_801FE05C (&lbl_801FE05C)
 void fn_80036D40(char *arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, char *arg5) {
     extern s32 fn_800ED4AC(char *s, const char *fmt, ...);
     extern void fn_800EF078(char *, char *);
@@ -15828,9 +15830,9 @@ s32 arg0;
     extern void fn_800239C4(s32);
     extern s16 lbl_801AA12C[];
     u8 *g = (u8 *)&lbl_801AAFF8;
+    u8 *b;
     s16 *p = (s16 *)(g + 0xAA);
     u8 *c;
-    u8 *b;
     if (*(s16 *)(g + 0xAA) == 2) {
         c = g + 0xA4;
     }
