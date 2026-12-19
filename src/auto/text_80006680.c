@@ -3330,10 +3330,12 @@ int fn_8000865C(void) {
 #pragma dont_inline on
 void fn_80008690(Node *head) {
     Node *p = head;
-    for (;;) {
+    do {
         p = p->next;
-        if (p->unk8 == 0 && p == head) break;
-    }
+        if (p->unk8 == 0) {
+            if (p == head) return;
+        }
+    } while (1);
 }
 #pragma dont_inline reset
 
@@ -14745,8 +14747,9 @@ void fn_80021D60() {
 void fn_80021D74(void *unused, s32 unused2) {
     if (lbl_801AAFF8.f10 == 2) {
         return;
-    }
-    if (lbl_801AAFF8.f10 >= 2) {
+    } else if (lbl_801AAFF8.f10 >= 2) {
+        return;
+    } else if (lbl_801AAFF8.f10 < 2) {
         return;
     }
 }
@@ -44697,7 +44700,7 @@ s32 fn_8008F5C0(s32 arg0) {
 
 s32 fn_8008F5D4(s32 arg0) {
     extern s32 lbl_801FF614;
-    lbl_801FF614 &= ~arg0;
+    lbl_801FF614 = lbl_801FF614 & ~arg0;
     return lbl_801FF614;
 }
 
@@ -44924,10 +44927,9 @@ extern void fn_80090E5C(s32);
 void fn_80090D44(u8 arg0) {
     extern s32 lbl_801FF664;
     extern s32 lbl_801FF674;
-    s32 zero = 0;
     if (arg0 == 0) {
         lbl_801FF674 = 1;
-        lbl_801FF664 = zero;
+        lbl_801FF664 = arg0;
     }
 }
 
@@ -56324,8 +56326,7 @@ void fn_800B71A8(void *arg0, s32 arg1, s32 arg2) {
 
 void fn_800B71C4(void *arg0, s32 arg1, s32 arg2) {
     Chan80 *c = *(Chan80 **)((char *)arg0 + 0x100);
-    s32 m = ~arg2;
-    c[arg1].b &= m;
+    c[arg1].b &= ~arg2;
 }
 
 void fn_800B71E0(void *arg0, s32 arg1, s32 arg2) {
