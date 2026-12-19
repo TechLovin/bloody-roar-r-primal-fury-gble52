@@ -3119,12 +3119,13 @@ void fn_800F7034(void *arg0) {
 }
 
 void DecrementerExceptionCallback(u32 exception, void *context) {
-    u8 ctx[0x2c8];
     DAlarm *alarm;
     DAlarm *next;
     DAlarm *head;
     void (*handler)(DAlarm *, void *);
     s64 time;
+    u8 ctx[0x2c8];
+    s64 pad;
 
     time = __OSGetSystemTime();
     alarm = (DAlarm *)AlarmQueue_801FF950.head;
@@ -3160,8 +3161,9 @@ void DecrementerExceptionCallback(u32 exception, void *context) {
     OSEnableScheduler();
     __OSReschedule();
     OSLoadContext(context);
+    return;
 }
-
+#pragma peephole reset
 FreeCell *fn_800F73CC(FreeCell *list, FreeCell *cell) {
     FreeCell *prev = 0;
     FreeCell *next = list;
@@ -10962,10 +10964,25 @@ s32 fn_8010F4B8(void *arg0, s32 *arg1) {
     s32 cur = 0;
     s32 i;
     for (i = 0; i < 2; i++) {
+        u16 *w;
         u16 a, b;
+        s32 n;
         blk[i] = (u16 *)(*(char **)(base + 0x80) + ((i + 1) << 13));
         dir[i] = (u16 *)((char *)blk[i] + 0x1FC0);
-        fn_8010F084(blk[i], 0x1FFC, &a, &b);
+        w = blk[i];
+        a = 0;
+        b = 0;
+        for (n = 0x1FFC / 2; n > 0; n--) {
+            a += *w;
+            b += ~*w;
+            w++;
+        }
+        if (a == 0xFFFF) {
+            a = 0;
+        }
+        if (b == 0xFFFF) {
+            b = 0;
+        }
         if (a != dir[i][0x3C / 2] || b != dir[i][0x3E / 2]) {
             *(u16 **)(base + 0x84) = 0;
             cur = i;
