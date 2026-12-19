@@ -13435,6 +13435,94 @@ void fn_8015B5F8(s32 *arg0, u8 arg1) {
     }
 }
 
+extern s32 lbl_801FF380;
+void *fn_8015B710(void *head, int type, int flag) {
+    Node8015 *list = head;
+    Node8015 **pp = &list;
+    Node8015 *n;
+    if (flag != 0) {
+        while (*pp != 0) {
+            n = *pp;
+            if (type == 7 || type == n->type) {
+                switch (n->type) {
+                case 1: case 4: {
+                    Node8015 *next = n->next;
+                    int kind = n->type;
+                    if (n == 0) kind = 0;
+                    else if ((u32)n + 0x10000 == 0xFFFF) kind = 2;
+                    else if ((u32)n + 0x10000 == 0xFFFE) kind = 3;
+                    switch (kind) {
+                    case 1: fn_8015AEB4(n, 0x6C); break;
+                    case 4: fn_8015AEB4(n, 0x14); break;
+                    }
+                    *pp = next;
+                    break;
+                }
+                default:
+                    fn_801615F4(&lbl_801FF370, 0xDC, &lbl_801FF380);
+                    pp = &(*pp)->next;
+                }
+            } else {
+                pp = &(*pp)->next;
+            }
+        }
+    } else {
+        if (type == 7 || type == 1) {
+            Node8015 *q = list;
+            while (q != 0) {
+                if (q->type == 1) {
+                    if (q->f8 == 0 && q->f8 == 0) {
+                        fn_8015B5F8((s32 *)q, 1);
+                        fn_8015B5F8((s32 *)q, 5);
+                    }
+                }
+                q = q->next;
+            }
+        }
+        while (*pp != 0) {
+            n = *pp;
+            if (type == 7 || type == n->type) {
+                switch (n->type) {
+                case 1:
+                    if (n->f8 == 0 && n->f14 == 0) {
+                        Node8015 *next = n->next;
+                        int kind = n->type;
+                        if (n == 0) kind = 0;
+                        else if ((u32)n + 0x10000 == 0xFFFF) kind = 2;
+                        else if ((u32)n + 0x10000 == 0xFFFE) kind = 3;
+                        switch (kind) {
+                        case 1: fn_8015AEB4(n, 0x6C); break;
+                        case 4: fn_8015AEB4(n, 0x14); break;
+                        }
+                        *pp = next;
+                    } else pp = &(*pp)->next;
+                    break;
+                case 4:
+                    if (n->f10 == 0) {
+                        Node8015 *next = n->next;
+                        int kind = n->type;
+                        if (n == 0) kind = 0;
+                        else if ((u32)n + 0x10000 == 0xFFFF) kind = 2;
+                        else if ((u32)n + 0x10000 == 0xFFFE) kind = 3;
+                        switch (kind) {
+                        case 1: fn_8015AEB4(n, 0x6C); break;
+                        case 4: fn_8015AEB4(n, 0x14); break;
+                        }
+                        *pp = next;
+                    } else pp = &(*pp)->next;
+                    break;
+                default:
+                    fn_801615F4(&lbl_801FF370, 0x10C, &lbl_801FF380);
+                    pp = &(*pp)->next;
+                }
+            } else {
+                pp = &(*pp)->next;
+            }
+        }
+    }
+    return list;
+}
+
 s32 *fn_8015BA30(s32 *arg0) {
     s32 *p;
     s32 pad[4];
@@ -14407,11 +14495,12 @@ void fn_80161788(s32 a, s32 b, s32 n0, s32 c) {
     }
     lbl_801FFFC4 = (Node161 **)p;
     p->next = NULL;
-    lbl_801FFFC0 = (Node161 *)lbl_801FFFC4 + 1;
+    lbl_801FFFC0 = (Node161 *)((char *)lbl_801FFFC4 + 0xC);
     for (i = 1; i <= n; i++) {
-        ((Node161 *)lbl_801FFFC4)[i].next = &((Node161 *)lbl_801FFFC4)[i + 1];
+        Node161 *q = (Node161 *)((char *)lbl_801FFFC4 + i * 0xC);
+        q->next = q + 1;
     }
-    ((Node161 *)lbl_801FFFC4)[i].next = NULL;
+    ((Node161 *)((char *)lbl_801FFFC4 + i * 0xC))->next = NULL;
     for (i = 0; i < 0x200; i++) {
         lbl_801FC0E0[i] = 0;
     }
@@ -14814,6 +14903,9 @@ void fn_80162568(s32 arg0, Q568 *n, u8 idx, u8 pri, Q568 *ref) {
     L568 *p;
     L568 *nx;
     Q568 *q;
+    Q568 *r;
+    Q568 *t;
+    u8 i;
     s32 old;
     s32 new_;
     s32 s;
@@ -14865,14 +14957,14 @@ void fn_80162568(s32 arg0, Q568 *n, u8 idx, u8 pri, Q568 *ref) {
             q = q->next;
         }
         if (q != NULL) {
-            q = q->prev;
+            t = q->prev;
         } else {
-            q = lbl_801FFFE8[n->idx];
+            t = lbl_801FFFE8[n->idx];
         }
-        fn_80162114(n, q);
+        fn_80162114(n, t);
         break;
-    case 2: {
-        u8 i = n->idx;
+    case 2:
+        i = n->idx;
         n->prev = ref;
         if (ref != NULL) {
             n->next = ref->next;
@@ -14887,10 +14979,9 @@ void fn_80162568(s32 arg0, Q568 *n, u8 idx, u8 pri, Q568 *ref) {
             lbl_801FFFE8[i] = n;
         }
         break;
-    }
-    case 3: {
-        Q568 *r = ref->prev;
-        u8 i = n->idx;
+    case 3:
+        r = ref->prev;
+        i = n->idx;
         n->prev = r;
         if (r != NULL) {
             n->next = r->next;
@@ -14905,7 +14996,6 @@ void fn_80162568(s32 arg0, Q568 *n, u8 idx, u8 pri, Q568 *ref) {
             lbl_801FFFE8[i] = n;
         }
         break;
-    }
     }
     s = lbl_801FFFFC;
     if (s == 0) {
@@ -18033,7 +18123,7 @@ void fn_80174E4C(PlaneA *arg0, PlaneB *arg1, s32 arg2, s32 arg3) {
 
 extern void (*lbl_801A85A8[])(s32 *, s32 *, s32 *, s32, s32);
 extern s32 lbl_801FD048[];
-void fn_8017533C(void *ctx, s32 dstAddr, s32 arg2, u16 stride, s32 unused1, u16 unused2, s32 plane, s32 sel) {
+void fn_8017533C_tmp(void *ctx, s32 dstAddr, s32 arg2, u16 stride, s32 unused1, u16 unused2, s32 plane, s32 sel) {
     u8 *arg0 = ctx;
     s32 c;
     s32 b;
