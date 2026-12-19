@@ -6,7 +6,7 @@ extern char lbl_801E1618[0xC94];
 extern u8 *lbl_801FFCE8;
 extern s32 lbl_801FFCFC, lbl_801FFCF8, lbl_801FFCEC, lbl_801FFCE0, lbl_801FFCDC;
 extern u8 lbl_801FFCE4, lbl_801FFCE5, lbl_801FFCC1;
-extern u8 lbl_801FFCC4[], lbl_801FFCD0[], lbl_801FFCD8[];
+extern u8 lbl_801FFCC4[8], lbl_801FFCD0[4], lbl_801FFCD8[4];
 extern f32 lbl_80201938, lbl_80201910;
 extern void *fn_80137DF8(s32, void *);
 extern void *memset(void *, int, u32);
