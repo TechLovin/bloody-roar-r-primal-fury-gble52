@@ -18865,7 +18865,6 @@ void __GXInitGX(void) {
     fn_8011E118(0x23, 0x16);
     fn_8011E9B0();
 }
-#pragma optimization_level reset
 
 extern s32 fn_800FCED4(s32);
 extern void fn_800FD15C(s32);
