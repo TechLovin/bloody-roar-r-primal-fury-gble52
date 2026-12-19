@@ -891,7 +891,19 @@ static inline s32 BitReader_getbit(BitReader *r) {
         char *tree_ = (char *)(r)->tree; \
         s32 idx_ = *(s32 *)(tree_ + 4); \
         while (idx_ >= 0x100) { \
-            idx_ = *(s32 *)(tree_ + (BitReader_getbit(r) << 11) + idx_ * 4 + 8); \
+            s32 n_ = (r)->bits; \
+            u32 v_; \
+            if (n_ < 0) { \
+                u32 *p_ = (r)->ptr; \
+                n_ = 31; \
+                (r)->ptr = p_ + 1; \
+                v_ = *p_; \
+                (r)->cache = v_; \
+            } else { \
+                v_ = (r)->cache; \
+            } \
+            (r)->bits = n_ - 1; \
+            idx_ = *(s32 *)(tree_ + (((v_ >> n_) & 1) << 11) + idx_ * 4 + 8); \
         } \
         (out) = *(s32 *)(tree_ + idx_ * 4 + 8); \
     } while (0)
