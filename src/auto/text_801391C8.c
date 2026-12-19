@@ -5412,11 +5412,11 @@ void fn_80141220(u8 *arg0) {
     extern s32 fn_80141D80(s32);
     extern s32 fn_80141E6C(s32);
     extern void fn_8014206C(void *, f32 *);
-    s32 pad[6];
     s32 sp34;
     f32 sp28[3];
     s32 sp24;
     s32 *p24 = &sp24;
+    s32 *p34 = &sp34;
     u8 *vec = arg0 + 0x54;
     u8 **tbl = (u8 **)lbl_801F99D0;
     s32 cnt = 0;
@@ -5542,7 +5542,7 @@ void fn_80141220(u8 *arg0) {
         }
         if (o != NULL) {
             sp34 = *(s32 *)(o + 0x10);
-            fn_80140B18(&sp34, *(f32 *)(o + 0x38));
+            fn_80140B18(p34, *(f32 *)(o + 0x38));
         }
     }
 }
@@ -17450,11 +17450,12 @@ s32 fn_8015CE98(E98Obj *p, s32 idx, E98Q *q) {
 }
 
 s32 fn_8015CFF8(void *arg0, void *arg1) {
-    u8 *p = arg0;
     u8 *tab = (u8 *)lbl_801A77C8;
+    u8 *p = arg0;
     s32 i;
     s32 r;
     u8 *q;
+    s32 a, b, c, d;
     if (*(s32 *)(p + 8) > 0) {
         if (p[0x20] != 0xFF) {
             for (i = 0, q = p; i < 4; i++, q += 8) {
@@ -17467,7 +17468,7 @@ s32 fn_8015CFF8(void *arg0, void *arg1) {
                 }
             }
         } else {
-            s32 a = 0, b = 0, c = 0, d = 0;
+            a = 0, b = 0, c = 0, d = 0;
             if (p[0xD] == 0 && p[0x25] == 7) d = 1;
             if (d != 0 && p[0x2D] == 7) c = 1;
             if (c != 0 && p[0xF] == 0) b = 1;
@@ -17514,7 +17515,7 @@ s32 fn_8015CFF8(void *arg0, void *arg1) {
                 }
             }
         } else {
-            s32 a = 0, b = 0, c = 0, d = 0;
+            a = 0, b = 0, c = 0, d = 0;
             if (p[0x19] == 0 && p[0x45] == 7) d = 1;
             if (d != 0 && p[0x4D] == 7) c = 1;
             if (c != 0 && p[0x1B] == 0) b = 1;
@@ -23466,14 +23467,14 @@ void fn_801774F8(Fn7F8Src *arg0, u8 *arg1) {
     u8 *end;
     s32 i, j;
     u8 *p;
-    u8 f;
+    s32 f;
     arg0->dst = arg1;
     fn_80171450((void **)arg0, 0, 1, 1);
     fn_80171450((void **)arg0, 1, arg0->a, arg0->b);
     fn_80171450((void **)arg0, 2, arg0->a, arg0->b);
     f = (arg0->w >= arg0->h);
     *(u8 *)(arg1 + 0x6260) = f;
-    if (f) {
+    if ((u8)f) {
         *(u16 *)(arg1 + 0x625C) = 0x46;
         *(u16 *)(arg1 + 0x625E) = 0x26;
     } else {
@@ -23728,21 +23729,3 @@ extern f32 lbl_80201CC4;
 extern f32 lbl_80201CC8;
 extern f32 lbl_80201CCC;
 extern f32 lbl_80201CD0;
-typedef struct P8 { u8 *a; u8 *b; s32 c, d, e, f, g; u16 h; u16 pad; s32 i, j, k; } P8;
-typedef struct S8 { s32 x0, x1; P8 p[3]; } S8;
-#define DEC(c, tabo, rdo, outv, sh) { \
-    u8 *t_ = *(u8 **)((c) + tabo); \
-    s32 n_ = *(s32 *)(t_ + 4); \
-    s32 lim_ = 1 << ((sh) + 5); \
-    s32 r_, k_; \
-    while (n_ >= 0x100) { n_ = *(s32 *)(t_ + 8 + n_ * 4 + (fn_80171C50((c) + rdo) << 11)); } \
-    r_ = *(s32 *)(t_ + 8 + n_ * 4) << (sh); \
-    for (k_ = (sh) - 1; k_ >= 0; k_--) { \
-        s32 b_ = *(s32 *)((c) + rdo + 0xc); u32 w_; \
-        if (b_ < 0) { u32 *p_ = *(u32 **)((c) + rdo); b_ = 31; *(u32 **)((c) + rdo) = p_ + 4; w_ = *p_; *(u32 *)((c) + rdo + 8) = w_; } \
-        else w_ = *(u32 *)((c) + rdo + 8); \
-        *(s32 *)((c) + rdo + 0xc) = b_ - 1; \
-        r_ += ((w_ >> b_) & 1) << k_; \
-    } \
-    outv += r_; \
-    if (outv >= lim_) outv -= lim_ * 2; else if (outv < -lim_) outv += lim_ * 2; }
