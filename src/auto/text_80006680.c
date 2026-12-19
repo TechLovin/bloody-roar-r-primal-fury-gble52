@@ -667,6 +667,7 @@ typedef struct Obj80013F24 { u32 flags; f32 f[16]; } Obj80013F24;
 s32 fn_800083E8(s32 n);
 s32 fn_8008F5E8(s32, s32, s32, s32);
 extern s32 lbl_801FF610;
+void fn_8008F7F0(void);
 void fn_800B7170(s32 *arg0);
 void fn_8008B5F0(void);
 void fn_800A5ED8(s32, s32);
@@ -25074,25 +25075,25 @@ void fn_800AED1C(s32 arg0, f32 *arg1, f32 *arg2, s32 arg3) {
 void fn_800B08DC(void *, u8, void *);
 void fn_800AEDB8(void *arg1, f32 farg0) {
     extern void *fn_800AB49C(s32);
-    f32 sp40, sp3C, sp38;
+    f32 v[3];
     f32 sp2C[3], sp20[3], sp14[3];
     f32 *p;
 
-    sp38 = ((f32 *)arg1)[3];
-    sp3C = ((f32 *)arg1)[7];
-    sp40 = ((f32 *)arg1)[11];
+    v[0] = ((f32 *)arg1)[3];
+    v[1] = ((f32 *)arg1)[7];
+    v[2] = ((f32 *)arg1)[11];
     fn_800B08DC(arg1, 0x78, sp2C);
     fn_800B08DC(arg1, 0x79, sp20);
     fn_800B08DC(arg1, 0x7A, sp14);
     fn_80103B7C(sp2C, sp2C, farg0);
     fn_80103B7C(sp20, sp20, farg0);
     fn_80103B7C(sp14, sp14, farg0);
-    fn_80103B34(sp2C, &sp38, sp2C);
-    fn_80103B34(sp20, &sp38, sp20);
-    fn_80103B34(sp14, &sp38, sp14);
+    fn_80103B34(sp2C, v, sp2C);
+    fn_80103B34(sp20, v, sp20);
+    fn_80103B34(sp14, v, sp14);
     p = (f32 *)fn_800AB49C(1);
     if (p != 0) {
-        p[2] = sp38; p[3] = sp3C; p[4] = sp40;
+        p[2] = v[0]; p[3] = v[1]; p[4] = v[2];
         p[5] = sp2C[0]; p[6] = sp2C[1]; p[7] = sp2C[2];
         *(u32 *)(p + 8) = 0xFF0000FF;
         *(u32 *)(p + 9) = 0xFF000000;
@@ -25102,7 +25103,7 @@ void fn_800AEDB8(void *arg1, f32 farg0) {
     }
     p = (f32 *)fn_800AB49C(1);
     if (p != 0) {
-        p[2] = sp38; p[3] = sp3C; p[4] = sp40;
+        p[2] = v[0]; p[3] = v[1]; p[4] = v[2];
         p[5] = sp20[0]; p[6] = sp20[1]; p[7] = sp20[2];
         *(u32 *)(p + 8) = 0xFF00FF;
         *(u32 *)(p + 9) = 0xFF0000;
@@ -25112,7 +25113,7 @@ void fn_800AEDB8(void *arg1, f32 farg0) {
     }
     p = (f32 *)fn_800AB49C(1);
     if (p != 0) {
-        p[2] = sp38; p[3] = sp3C; p[4] = sp40;
+        p[2] = v[0]; p[3] = v[1]; p[4] = v[2];
         p[5] = sp14[0]; p[6] = sp14[1]; p[7] = sp14[2];
         *(u32 *)(p + 8) = 0xFFFF;
         *(u32 *)(p + 9) = 0xFF00;
