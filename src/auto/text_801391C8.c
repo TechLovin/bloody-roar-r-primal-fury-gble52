@@ -1126,6 +1126,9 @@ typedef struct N8014A620 {
     struct N8014A620 *f10;
     s32 f14;
     s32 f18;
+    char pad1C[0x60];
+    u32 f7C;
+    s32 f80;
 } N8014A620;
 void fn_8015DDEC(void *, void *, void *);
 void fn_8015E090(void *);
@@ -6578,6 +6581,69 @@ void fn_8014A4D4(Obj4D4 *arg0, Src4D4 *arg1, Arg4D4 *arg2, Arg4D4 *arg3) {
     }
 }
 
+void fn_8014A620(N8014A620 *arg0, N8014A620 *arg1, N8014A620 *arg2, N8014A620 *arg3) {
+    extern M2C_UNK fn_80139200();
+    extern M2C_UNK fn_8013F7BC();
+    extern M2C_UNK fn_8013F8EC();
+    extern M2C_UNK fn_8014A47C();
+    extern M2C_UNK fn_8014A4D4();
+    extern M2C_UNK fn_8014C11C();
+    extern M2C_UNK fn_8014C31C();
+    extern M2C_UNK fn_8015472C();
+    N8014A620 *c;
+    N8014A620 *d;
+    N8014A620 *x;
+    N8014A620 *y;
+    N8014A620 *z;
+    N8014A620 *x2;
+    N8014A620 *y2;
+    N8014A620 *z2;
+
+    if (arg0 != NULL) {
+        if (arg1 != NULL) {
+            if (*(u32 *)((char *)arg0 + 0x7C) != 0) {
+                fn_8013F8EC(*(u32 *)((char *)arg0 + 0x7C));
+            }
+            *(u32 *)((char *)arg0 + 0x7C) = fn_8013F7BC(*(s32 *)((char *)arg1 + 8));
+            fn_8014A47C(*(u32 *)((char *)arg0 + 0x7C));
+            fn_8015472C(*(s32 *)((char *)arg0 + 0x80), *(s32 *)((char *)arg1 + 0xC));
+            if (*(s32 *)((char *)arg1 + 0x10) & 1) {
+                fn_8014C11C(arg0, 8);
+            } else {
+                fn_8014C31C(arg0, 8);
+            }
+        }
+        if (!(arg0->f14 & 0x4020)) {
+            fn_80139200(arg0->f18, arg2 != NULL ? *(s32 *)((char *)arg2 + 8) : 0,
+                        arg3 != NULL ? *(s32 *)((char *)arg3 + 8) : 0);
+        }
+        if (!(arg0->f14 & 0x1000)) {
+            c = arg0->f10;
+            x = arg1 != NULL ? arg1->f0 : NULL;
+            y = arg2 != NULL ? arg2->f0 : NULL;
+            z = arg3 != NULL ? arg3->f0 : NULL;
+            for (; c != NULL; c = c->f8) {
+                fn_8014A4D4(c, x, y, z);
+                if (!(c->f14 & 0x1000)) {
+                    d = c->f10;
+                    x2 = x != NULL ? x->f0 : NULL;
+                    y2 = y != NULL ? y->f0 : NULL;
+                    z2 = z != NULL ? z->f0 : NULL;
+                    for (; d != NULL; d = d->f8) {
+                        fn_8014A620(d, x2, y2, z2);
+                        x2 = x2 != NULL ? x2->f4 : NULL;
+                        y2 = y2 != NULL ? y2->f4 : NULL;
+                        z2 = z2 != NULL ? z2->f4 : NULL;
+                    }
+                }
+                x = x != NULL ? x->f4 : NULL;
+                y = y != NULL ? y->f4 : NULL;
+                z = z != NULL ? z->f4 : NULL;
+            }
+        }
+    }
+}
+
 void fn_8014B1CC(void *arg0) {
     Node8014A2F8 *p = arg0;
     Node8014A2F8 *b;
@@ -6670,6 +6736,8 @@ extern void fn_80155E84(struct N155 **, unsigned, int);
 extern void fn_80102F84();
 s32 fn_8014B558(Dst8014B558 *dst, Src8014B558 *src, s32 arg2) {
     N8014B558 *n;
+    V8014B558 *d = (V8014B558 *)&dst->f2C;
+    V8014B558 *s = (V8014B558 *)&src->f20;
     if (!(src->flags & 0x1000)) {
         dst->p10 = make8014B558(src->p8, dst);
     }
@@ -6692,8 +6760,8 @@ s32 fn_8014B558(Dst8014B558 *dst, Src8014B558 *src, s32 arg2) {
     dst->f1C = src->f14;
     dst->f20 = src->f18;
     dst->f24 = src->f1C;
-    *(V8014B558 *)&dst->f2C = *(V8014B558 *)&src->f20;
-    *(V8014B558 *)&dst->f38 = *(V8014B558 *)&src->f2C;
+    d[0] = s[0];
+    d[1] = s[1];
     fn_80102F84((u8 *)dst + 0x44);
     dst->f74 = 0;
     if (src->f38 != NULL) {
@@ -9330,7 +9398,7 @@ u32 fn_80153FC0(void *p, u32 count) {
     Pool3FC0 *pool = p;
     u32 *g = lbl_801A6D48;
     u32 bytes;
-    char *blk;
+    u32 blk;
     u32 i;
     u32 start, end, avail;
     if (pool == NULL) {
@@ -9340,7 +9408,7 @@ u32 fn_80153FC0(void *p, u32 count) {
     if (g[0] != 0) {
         end = g[0] + g[2];
         start = (g[1] + pool->align) & ~pool->align;
-        blk = (char *)start;
+        blk = start;
         if (start > end) {
             return 0;
         }
@@ -9355,17 +9423,17 @@ u32 fn_80153FC0(void *p, u32 count) {
         g[1] = start + bytes;
         g[3] = end - g[1];
     } else {
-        blk = (char *)fn_80157BD0(bytes);
-        if (blk == NULL) {
+        blk = (u32)fn_80157BD0(bytes);
+        if (blk == 0) {
             return 0;
         }
         g[3] = g[3] - bytes;
     }
     for (i = 0; i < count - 1; i++) {
-        *(char **)(blk + pool->size * i) = blk + pool->size * (i + 1);
+        *(u32 *)(blk + pool->size * i) = blk + pool->size * (i + 1);
     }
-    *(char **)(blk + pool->size * i) = pool->head;
-    pool->head = blk;
+    *(u32 *)(blk + pool->size * i) = (u32)pool->head;
+    pool->head = (char *)blk;
     pool->free += count;
     return count;
 }
