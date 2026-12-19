@@ -374,7 +374,7 @@ extern void fn_8000B380(void);
 extern void fn_80164D98(void);
 extern void **lbl_801FF470;
 extern void fn_8006C8D0(void *, s32, s32, s32);
-extern void fn_8006D0BC(void);
+extern s32 fn_8006D0BC(void *, s32);
 extern void *fn_8000F478(s32, s32);
 typedef struct Obj8958 { int a; int b; int c; int d; int e; int f; f32 k; f32 l; f32 g; f32 h; f32 i; f32 j; u8 m; u8 n; u8 o; u8 p; u8 q; } Obj8958;
 typedef struct LNode { struct LNode *prev; struct LNode *next; struct LObj *obj; } LNode;
@@ -9161,8 +9161,6 @@ s32 fn_80048168(Fn48764Ctx *arg0, s32 arg1) {
     f32 buf[16];
     s32 var_r30;
     EObj *o;
-    char *g;
-    char *q;
 
     var_r30 = 0;
     if (arg1 < 0) {
@@ -9173,9 +9171,7 @@ s32 fn_80048168(Fn48764Ctx *arg0, s32 arg1) {
             fn_8014D598(o);
         }
     }
-    g = lbl_801FF54C + 0x54;
-    q = arg0->ents[arg1].obj + 0x44;
-    fn_80102FE4(g, q, &buf[3]);
+    fn_80102FE4(lbl_801FF54C + 0x54, arg0->ents[arg1].obj + 0x44, &buf[3]);
     if (buf[14] >= lbl_80200858) {
         var_r30 = 1;
     }
