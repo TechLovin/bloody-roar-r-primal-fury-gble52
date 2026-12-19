@@ -42721,9 +42721,9 @@ u32 *fn_80079284(void *a0, u8 *a1, u32 *p) {
     extern void fn_800AAD70(s32);
     extern void fn_800AADC8(s32);
     extern void *memcpy(void *, const void *, u32);
-    f32 pad[8];
     s32 *a;
     s32 *b;
+    f32 pad[6];
     f32 (*tbl)[2] = lbl_801AC888;
     switch ((u8)(*p >> 16)) {
     case 0:
@@ -55574,6 +55574,7 @@ void fn_800AD608(u8 *arg0, f32 *arg1) {
     f32 sp234;
     f32 sp314, sp310, sp30C, sp308, sp304, sp300, sp2FC, sp2F8;
     f32 f28, f29, f30, f31;
+    f32 pad[8];
     u16 key = *(u16 *)(arg0 + 0x26);
     u8 *t = lbl_801AEEC0;
     u32 r3 = 0;
