@@ -420,6 +420,8 @@ extern u32 lbl_801D0AA0[4];
 extern void *__peReg;
 extern void *gx;
 extern void *__cpReg;
+#define CPR(o) (*(u16 *)((u8 *)__cpReg + (o)))
+#define FIFO(o) (*(u32 *)((u8 *)fifo + (o)))
 typedef struct { u8 pad[0x88]; u32 a[4]; u32 b[4]; } GXTmp80118DA4;
 typedef struct LN { struct LN *next; struct LN *prev; u32 pad8; s32 key; u8 type; u8 idx; } LN;
 typedef struct LH { char pad[0xE64]; LN *head[3]; } LH;
@@ -3039,50 +3041,37 @@ s32 fn_800F9B44(s32 arg0) {
 }
 
 u8 *fn_800F9C24(u8 *s, s32 *x, s32 *y, s32 *z, u32 *out) {
-    extern u16 lbl_801FEF38;
     extern FontHdr *lbl_801FF970;
     extern s32 lbl_801FF974;
     extern u8 *lbl_801FF978;
     extern s32 lbl_801FF97C;
-    u16 c = *s;
-    u8 d;
+    u32 c = *s;
+    u32 d;
     s32 idx;
-    s32 temp_r0;
-    u16 var_r0;
-    u16 w;
+    s32 r;
     if (c == 0) {
         *x = 0;
         return s;
     }
     s++;
-    if ((u16) lbl_801FEF38 <= 1U) {
-    } else {
-        temp_r0 = *(s32 *)0x800000CC;
-        if (temp_r0 != 0) {
-            if (temp_r0 >= 0) {
+    if (fn_inl_FontEncode() == 1) {
+        if ((c >= 0x80 && c <= 0x9F) || (c >= 0xE0 && c <= 0xFF)) {
+            d = *s;
+            if ((s8) d != 0) {
+                c = (c << 8) | d;
+                s++;
             }
-            lbl_801FEF38 = 0;
-        } else {
-            if (*(u16 *)0xCC00206E & 2) {
-                var_r0 = 1;
-            } else {
-                var_r0 = 0;
-            }
-            lbl_801FEF38 = var_r0;
-        }
-    }
-    if (((u16) lbl_801FEF38 == 1) && (((c >= 0x80U) && (c <= 0x9FU)) || ((c >= 0xE0U) && (c <= 0xFFU)))) {
-        d = *s;
-        if ((s8) d != 0) {
-            c = (c << 8) | d;
-            s++;
         }
     }
     idx = fn_800F8EF4(c);
-    *x = lbl_801FF974 + lbl_801FF970->sheetSize * (idx / lbl_801FF97C);
-    w = lbl_801FF970->colCount;
-    *y = ((idx % lbl_801FF97C) % w) * lbl_801FF970->cellW;
-    *z = ((idx % lbl_801FF97C) / w) * lbl_801FF970->cellH;
+    r = idx / lbl_801FF97C;
+    *x = lbl_801FF974 + lbl_801FF970->sheetSize * r;
+    {
+        s32 m = idx - r * lbl_801FF97C;
+        s32 q = m / lbl_801FF970->colCount;
+        *y = (m - q * lbl_801FF970->colCount) * lbl_801FF970->cellW;
+        *z = q * lbl_801FF970->cellH;
+    }
     if (out != 0) {
         *out = lbl_801FF978[idx];
     }
