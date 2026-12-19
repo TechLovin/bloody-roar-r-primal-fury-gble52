@@ -31484,5 +31484,3 @@ void *__va_arg(__va_list_struct *ap, unsigned char type) {
 }
 typedef struct Ent { s32 a; s32 b; s32 c; s32 d; u8 e; u8 pad; u16 f; s32 g; } Ent;
 extern void fn_800B1104(void);
-typedef struct { s32 pad0; char *buf; char pad8[0x1c]; void *p24; void *p28; s32 cnt; } Fn14BF0;
-#define FN14BF0_W(o, v) (*(u32 *)(a->buf + (o)) = (v))
