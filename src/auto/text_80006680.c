@@ -7370,16 +7370,18 @@ void fn_8003C22C(void *arg0, int arg1) {
 }
 
 void fn_8003C55C(void *arg0, s32 arg1) {
+    s32 flag = arg1;
     Unk8003C55C *p = arg0;
+    s32 pad[2];
     if (p->count != 0) {
-        fn_800220C8(p, arg1);
-        fn_80021D90(p, arg1);
+        fn_800220C8(p, flag);
+        fn_80021D90(p, flag);
         p->flags &= 1;
         p->count = 0;
         p->field18 = 0;
-        if (arg1 != 0) {
+        if (flag != 0) {
             p->flags |= 0x10;
-            if (((s32 (*)(s32))fn_80024BA8)(0) == 0) {
+            if (fn_80024BA8(0) == 0) {
                 fn_80024684(1);
             }
         }
