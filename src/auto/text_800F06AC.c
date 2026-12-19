@@ -330,6 +330,7 @@ extern s32 lbl_801CDE20[];
 extern s32 DBQueryData();
 extern void DBInitComm(), DBInitInterrupts();
 extern s32 DBWrite(s32, s32);
+s32 fn_800F5F24(s32 arg0, s32 *arg1, s32 arg2);
 extern s32 DBRead(s32, s32);
 void DBOpen(void);
 void DBClose(void);
@@ -3159,6 +3160,63 @@ void fn_800F6D70(s32 *arg0) {
     *arg0 = 0;
 }
 
+void InsertAlarm(DAlarm *alarm, s64 fire, void *handler) {
+    extern long long fn_800EC1E8(long long, long long);
+    DAlarm *next;
+    DAlarm *prev;
+    s64 delta;
+
+    if (0 < alarm->period) {
+        s64 time = __OSGetSystemTime();
+        fire = alarm->start;
+        if (alarm->start < time) {
+            fire += alarm->period * (fn_800EC1E8(time - alarm->start, alarm->period) + 1);
+        }
+    }
+    alarm->handler = handler;
+    alarm->fire = fire;
+    for (next = (DAlarm *)AlarmQueue_801FF950.head; next != 0; next = next->next) {
+        if (next->fire <= fire) {
+            continue;
+        }
+        alarm->prev = next->prev;
+        next->prev = alarm;
+        alarm->next = next;
+        prev = alarm->prev;
+        if (prev != 0) {
+            prev->next = alarm;
+        } else {
+            AlarmQueue_801FF950.head = alarm;
+            delta = alarm->fire - __OSGetSystemTime();
+            if (delta < 0) {
+                PPCMtdec(0);
+            } else if (delta < 0x80000000LL) {
+                PPCMtdec((u32)delta);
+            } else {
+                PPCMtdec(0x7FFFFFFF);
+            }
+        }
+        return;
+    }
+    alarm->next = 0;
+    prev = (DAlarm *)AlarmQueue_801FF950.tail;
+    AlarmQueue_801FF950.tail = alarm;
+    alarm->prev = prev;
+    if (prev != 0) {
+        prev->next = alarm;
+    } else {
+        AlarmQueue_801FF950.head = alarm;
+        delta = alarm->fire - __OSGetSystemTime();
+        if (delta < 0) {
+            PPCMtdec(0);
+        } else if (delta < 0x80000000LL) {
+            PPCMtdec((u32)delta);
+        } else {
+            PPCMtdec(0x7FFFFFFF);
+        }
+    }
+}
+
 void fn_800F6FCC(void *alarm, int unused, long long tick, int handler) {
     long en = OSDisableInterrupts();
     *(int *)((char *)alarm + 0x1C) = 0;
@@ -5466,7 +5524,6 @@ s32 EXIImm(s32 chan, s32 addr, s32 len, s32 type, s32 cb) {
     extern void fn_800FE844(s32, s32, s32, s32);
     volatile u32 *exiRegs = (volatile u32 *)0xCC006800;
     volatile u32 *ecb = (volatile u32 *)(Ecb_801D0840 + chan * 0x40);
-    u8 *buf = (u8 *)addr;
     s32 en = OSDisableInterrupts();
     if ((ecb[3] & 3) || !(ecb[3] & 4)) {
         OSRestoreInterrupts(en);
@@ -5479,15 +5536,15 @@ s32 EXIImm(s32 chan, s32 addr, s32 len, s32 type, s32 cb) {
     }
     ecb[3] |= 2;
     if ((u32)type != 0) {
-        s32 i = 0;
         u32 d = 0;
-        u8 *p = buf;
-        for (; i < len; i++) {
-            d |= *p++ << ((3 - i) * 8);
+        s32 i = 0;
+        while (i < len) {
+            d |= ((u8 *)addr)[i] << ((3 - i) * 8);
+            i++;
         }
         exiRegs[chan * 5 + 4] = d;
     }
-    ecb[5] = (u32)buf;
+    ecb[5] = addr;
     if ((u32)type == 1) {
         ecb[4] = 0;
     } else {
