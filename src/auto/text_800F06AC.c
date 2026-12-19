@@ -1,6 +1,8 @@
 /* Functions from 0x800F06AC to 0x8011EB90, found by decomp-toolkit. */
 #include "common.h"
 
+typedef struct { u8 hi : 4; u8 lo : 4; } Nib;
+
 typedef struct DumpCtx {
     u32 gpr[32];
     u32 cr;
