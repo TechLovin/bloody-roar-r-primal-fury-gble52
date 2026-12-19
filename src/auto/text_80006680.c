@@ -1,5 +1,54 @@
 /* Functions from 0x80006680 to 0x800EBFE8, found by decomp-toolkit. */
 #include "common.h"
+typedef struct E5Node {
+    s16 f0;
+    s16 f2;
+    u8 pad4[0xC];
+    void *f10;
+    u8 pad14[0xC];
+    f32 *f20;
+    f32 *f24;
+    void *f28;
+    u8 pad2C[4];
+    f32 f30;
+    u8 pad34[4];
+    void *f38;
+    s16 f3C;
+    s16 f3E;
+} E5Node;
+typedef struct E5List { E5Node *node; u8 pad[4]; struct E5List *next; } E5List;
+typedef struct E5Src {
+    u8 pad[0x18];
+    s32 f18;
+    u8 pad1c[0x2C];
+    u32 f48;
+    u8 pad4c[0x2C];
+    u32 f78;
+    u8 pad7c[0x5C];
+    u32 fD8;
+    u8 padDC[0x30];
+    s32 f10C;
+    u8 pad110[0x708];
+    u32 f818;
+} E5Src;
+typedef struct E5Owner {
+    u8 pad[0x10];
+    E5List *list;
+    u8 pad14[4];
+    E5Src *src;
+    u8 pad1c[4];
+    u32 f20;
+    u8 pad24[0x10];
+    u8 *f34;
+    u8 *f38;
+    u8 *f3C;
+    u8 *f40;
+    s16 f44;
+    s16 f46;
+    s16 f48;
+    u8 pad4A[2];
+    s16 *f4C;
+} E5Owner;
 typedef struct { u8 pad[0x24]; s32 unk24; u8 pad2[4]; s32 unk2C; u8 pad3[4]; s32 unk34; s32 unk38; s32 unk3C; } fn_8002DE9C_Ent;
 extern s32 lbl_8017E328[];
 extern void fn_800A76F0(s16, s16);
@@ -28867,18 +28916,19 @@ void fn_800ADC38(u8 *arg0, void *arg1) {
     f32 spAC, spA8, spA4;
     f32 sp5C[16];
     f32 sp1C[16];
+    u16 key = *(u16 *)(arg0 + 0x16);
+    u8 *t = lbl_801AEEC0;
     f32 *v = *(f32 **)(arg0 + 8);
     u32 *c = *(u32 **)(arg0 + 0xC);
     f32 *uv = *(f32 **)(arg0 + 0x10);
-    u16 key = *(u16 *)(arg0 + 0x16);
-    s32 r3 = 0;
+    u32 r3 = 0;
     u32 i;
     if (key != 0) {
-        s32 j;
-        u16 *k = *(u16 **)(lbl_801AEEC0 + 8);
-        for (j = 0; j < *(u16 *)(lbl_801AEEC0 + 2); j++, k++) {
+        u32 j;
+        u16 *k = *(u16 **)(t + 8);
+        for (j = 0; j < *(u16 *)(t + 2); j++, k++) {
             if (key == *k) {
-                r3 = (*(u32 **)(lbl_801AEEC0 + 4))[j];
+                r3 = (*(u32 **)(t + 4))[j];
                 break;
             }
         }
