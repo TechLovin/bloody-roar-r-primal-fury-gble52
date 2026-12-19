@@ -3424,7 +3424,6 @@ void *fn_8000B380(void) {
     return lbl_801AA210;
 }
 
-typedef struct { u8 r, g, b, a; } Col8B380;
 static void fn_8000B380_tmp(void) {
     extern s16 lbl_801AA188[];
     extern s32 lbl_801AA210[];
@@ -9835,8 +9834,9 @@ void fn_800220C8(void *arg, s32 b) {
         }
         *(s32 *)(g + 0x20) = 1;
         sum = 0;
-        for (i = 1; i < 18; i++) {
-            sum += *(u16 *)(g + 0x54c + i * 0x32);
+        e = (u16 *)(g + 0x54c);
+        for (i = 1; i <= 17; i++) {
+            sum += *(u16 *)((u8 *)e + i * 0x32);
         }
 #define FL (*(u32 *)((u8 *)lbl_801AA12C + 0x24))
         if (!(FL & 4)) {
@@ -15257,6 +15257,7 @@ void fn_8003E098(s32 idx, u8 *a, u8 *b, s32 kind) {
     extern u8 lbl_801AA6A0[];
     extern s32 lbl_801FF538;
     extern s32 lbl_801FF53C;
+    GSt *g = &lbl_801AAFF8;
     Ent1C *base;
     Ent1C *e;
     s32 n;
@@ -15269,21 +15270,22 @@ void fn_8003E098(s32 idx, u8 *a, u8 *b, s32 kind) {
     }
     n = lbl_801FF538 + lbl_801FF53C;
     e = base + idx;
-    if (idx >= n) return;
-    if (idx < lbl_801FF53C) return;
-    for (i = n - 2; i >= idx; i--) {
-        base[i + 1] = base[i];
+    if (idx < n) {
+        if (idx < lbl_801FF53C) return;
+        for (i = n - 2; i >= idx; i--) {
+            base[i + 1] = base[i];
+        }
+        ((u8 *)e)[0] = b[0];
+        ((u8 *)e)[1] = b[1];
+        ((u8 *)e)[2] = b[2];
+        ((u8 *)e)[3] = b[3];
+        *(s16 *)((u8 *)e + 0x18) = *(s16 *)(a + 0xA);
+        *(s32 *)((u8 *)e + 8) = *(s32 *)(a + 0x24);
+        *(s16 *)((u8 *)e + 0x1A) = g->f10;
+        *(s32 *)((u8 *)e + 0xC) = *(s32 *)(a + 0x58);
+        *(s32 *)((u8 *)e + 0x10) = *(s32 *)(a + 0x3C);
+        *(s32 *)((u8 *)e + 0x14) = *(s32 *)(a + 0x48);
     }
-    ((u8 *)e)[0] = b[0];
-    ((u8 *)e)[1] = b[1];
-    ((u8 *)e)[2] = b[2];
-    ((u8 *)e)[3] = b[3];
-    *(s16 *)((u8 *)e + 0x18) = *(s16 *)(a + 0xA);
-    *(s32 *)((u8 *)e + 8) = *(s32 *)(a + 0x24);
-    *(s16 *)((u8 *)e + 0x1A) = lbl_801AAFF8.f10;
-    *(s32 *)((u8 *)e + 0xC) = *(s32 *)(a + 0x58);
-    *(s32 *)((u8 *)e + 0x10) = *(s32 *)(a + 0x3C);
-    *(s32 *)((u8 *)e + 0x14) = *(s32 *)(a + 0x48);
 }
 
 s32 fn_8003E2E0(void *arg0) {
