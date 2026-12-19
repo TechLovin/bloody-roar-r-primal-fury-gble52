@@ -14,7 +14,7 @@ typedef struct Ent80137204 {
     u32 f24;
 } Ent80137204;
 extern Ent80137204 lbl_801F7208[16];
-extern u8 lbl_801FFE0C;
+extern volatile u8 lbl_801FFE0C;
 extern u8 lbl_801FFE0D;
 extern void fn_80137184(void *);
 extern void fn_8010B654(void *, u32, u32, u32, u32, u32, u32, void *);
@@ -32,20 +32,20 @@ void fn_80137204(u32 a0, u32 a1, u32 a2, u32 a3, u32 a4, u32 a5) {
     while (lbl_801FFE0D >= 16) {
     }
     en = OSDisableInterrupts();
-    F(4) = 0x2A;
-    F(8) = 0;
+    H(4) = 0x2A;
+    H(8) = 0;
     v = 0;
     if (a3 != 0) {
         v = 1;
     }
-    F(0xC) = v;
-    F(0x10) = a0;
-    F(0x14) = a1;
-    F(0x18) = a2;
-    F(0x1C) = (u32)fn_80137184;
+    H(0xC) = v;
+    H(0x10) = a0;
+    H(0x14) = a1;
+    H(0x18) = a2;
+    H(0x1C) = (u32)fn_80137184;
     base[lbl_801FFE0C].f20 = a4;
     base[lbl_801FFE0C].f24 = a5;
-    fn_8010B654(&base[lbl_801FFE0C], F(4), F(8), F(0xC), F(0x10), F(0x14), F(0x18), (void *)F(0x1C));
+    fn_8010B654(&base[lbl_801FFE0C], H(4), H(8), H(0xC), H(0x10), H(0x14), H(0x18), (void *)H(0x1C));
     lbl_801FFE0D++;
     lbl_801FFE0C = (lbl_801FFE0C + 1) % 16;
     OSRestoreInterrupts(en);
