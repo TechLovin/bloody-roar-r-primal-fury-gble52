@@ -2391,7 +2391,7 @@ void fn_80006BC8(void *arg0) {
     f32 a = x * x;
     f32 b = z * z;
     f32 d = a + b;
-    f32 res;
+    f32 res = d;
     if (d > lbl_80200120) {
         volatile f32 y;
         f64 r = __frsqrte(d);
@@ -2400,8 +2400,6 @@ void fn_80006BC8(void *arg0) {
         r = lbl_80200128 * r * -(((f64) d * (r * r)) - lbl_80200130);
         y = (f32) ((f64) d * r);
         res = y;
-    } else {
-        res = d;
     }
     fn_80006854(M2C_FIELD(arg0, f32 *, 4), res);
 }
@@ -2979,21 +2977,7 @@ static inline s32 fn_80007A84_count(char *arg0) {
 }
 
 void fn_80007A84(void *arg0) {
-    AllocNode *n = (AllocNode *)((char *)arg0 + 4);
-    AllocNode *head = n;
-    s32 cnt = 0;
-    do {
-        switch (n->unkC) {
-        case 0:
-            cnt++;
-            break;
-        case 1:
-            break;
-        default:
-            break;
-        }
-        n = n->next;
-    } while (n != head);
+    fn_80007A84_count(arg0);
     fn_80007A48(arg0);
     fn_80007A48(arg0);
 }
@@ -18259,6 +18243,7 @@ void fn_8002AFE0(void) {
 
 void fn_8002AFE4(u8 *arg0, s32 arg1) {
     s32 fn_800C5B7C(void *, void *, s32);
+    s32 pad[4];
     switch (arg1) {
     case 3: case 6: case 10: case 14: case 17: case 20:
         *(void **)(lbl_801A8D78 + 0x860) = 0;
