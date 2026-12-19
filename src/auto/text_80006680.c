@@ -695,6 +695,7 @@ typedef struct Blk { struct Blk *a; struct Blk *b; s32 size; s32 c; } Blk;
 typedef struct Hdr { Blk *a; Blk *b; Blk *c; s32 d; s32 e; s32 f; } Hdr;
 typedef struct GSt { s32 pad0[4]; s32 f10; u8 pad14[0x40]; s32 f54; } GSt;
 extern GSt lbl_801AAFF8;
+void fn_80041014(void *a, s32 b, s32 c, s32 d, u8 *p);
 extern s16 lbl_8017F0A0[];
 typedef struct { u8 pad0[0x64]; s32 x[9]; s32 y[9]; u8 pad1[0x16C - 0xAC]; s32 z; } P800239;
 extern void fn_800239C4();
@@ -9569,11 +9570,12 @@ void fn_80029EA0(u8 *arg0, u32 *arg1) {
     extern void fn_800EF078(u8 *, char *);
     extern void fn_800EF0E8(u8 *, char *);
     St80026 *s = &lbl_801AB6B0;
+    s32 *fl = &s->fC;
     u8 *p;
     s32 ok;
     s32 r;
     s32 a, b, c, d;
-    char buf[0x80];
+    char buf[0x90];
     p = *(u8 **)(*(u8 **)(arg0 + 0x10) + 0x38);
     if ((s->fC & 1) && p != 0 && s->f8 == *(s32 *)(p + 4)
         && ((s->fC & 0x20) || *(s32 *)(p + 0x230) == s->f10)) {
@@ -9587,7 +9589,7 @@ void fn_80029EA0(u8 *arg0, u32 *arg1) {
         c = (s16)(arg1[2] >> 16);
         d = (s16)arg1[2];
         fn_800263C0();
-        if (s->fC & 0x30) {
+        if (*fl & 0x30) {
             fn_800ED4AC(buf, lbl_8017E038, a, b, c, d);
             if (s->f520 < 0) {
                 s->f520 = 0;
@@ -9597,10 +9599,10 @@ void fn_80029EA0(u8 *arg0, u32 *arg1) {
             fn_800EF078(s->f524, buf);
             return;
         }
-        if (lbl_801FDE9C >= 0 && (s->fC & 2)) {
+        if (lbl_801FDE9C >= 0 && (*fl & 2)) {
             s32 i, n;
             u32 *t = (u32 *)((u8 *)s + 0x20);
-            s->fC |= 4;
+            *fl |= 4;
             n = s->f18;
             r = -1;
             for (i = 0; i < n; i++) {
@@ -22543,6 +22545,61 @@ void fn_800B2EE0(BufState *s, s32 size, u32 flags, s32 alloc) {
 
 void fn_800B2F68(s32 *arg0, s32 arg1) {
     *arg0 &= arg1;
+}
+
+s32 fn_800B2F78(RunBuf *buf, u16 val) {
+    s32 ret;
+    if (!(buf->flags & 0x80000000)) {
+        if (!(buf->flags & 2)) {
+            if (val & 0x3A7F) {
+                buf->flags |= 0x80000000;
+            }
+        } else {
+            buf->flags |= 0x80000000;
+        }
+        buf->value = val;
+        buf->count = 0;
+        buf->total = 1;
+        buf->pos = 0;
+        return 0;
+    }
+    if (buf->pos >= buf->size) {
+        if (buf->flags & 1) {
+            buf->flags |= 0x40000000;
+            buf->pos = 0;
+            ret = 1;
+        } else {
+            buf->data[buf->size] = 0xFFFF;
+            buf->count = 0;
+            buf->value = 0xFFFF;
+            buf->flags |= 0x20000000;
+            return -1;
+        }
+    } else {
+        ret = 0;
+    }
+    if (val == buf->value) {
+        if (buf->count < 0xFFFF) {
+            buf->count++;
+        } else {
+            if (buf->flags & 0x40000000) {
+                buf->total -= (buf->data[buf->pos] >> 16) + 1;
+            }
+            buf->data[buf->pos] = (buf->count << 16) | val;
+            buf->count = 0;
+            buf->pos++;
+        }
+    } else {
+        if (buf->flags & 0x40000000) {
+            buf->total -= (buf->data[buf->pos] >> 16) + 1;
+        }
+        buf->data[buf->pos] = buf->value | (buf->count << 16);
+        buf->count = 0;
+        buf->pos++;
+        buf->value = val;
+    }
+    buf->total++;
+    return ret;
 }
 
 s32 fn_800B313C(BufState *s) {
