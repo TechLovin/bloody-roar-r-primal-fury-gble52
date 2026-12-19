@@ -2,6 +2,9 @@
 #include "common.h"
 extern u8 lbl_801FCE08[];
 
+typedef struct { u8 b[16]; f32 f; } FnE0C8A;
+typedef struct { u8 pad[0xC]; FnE0C8A *a; u8 *b; } FnE0C8Obj;
+
 typedef struct EA20Obj EA20Obj;
 struct EA20Vt {
     char pad[0x44];
@@ -8055,6 +8058,26 @@ void fn_80151FD4(void) {
             e->cur = e->prev;
         }
     }
+}
+
+void fn_801520F8(u16 arg0, s32 arg1) {
+    QPool *pool = (QPool *)(lbl_801FB098 + 0x2C);
+    QInit tmp;
+    QInit *dst = (QInit *)lbl_801FB2F0;
+    s32 i;
+    pool->max = arg0;
+    pool->free = (QNode *)arg1;
+    if (arg0 != 0) {
+        s32 last = arg0 - 1;
+        for (i = 0; i < last; i++) {
+            pool->free[i].next = &pool->free[i + 1];
+        }
+        pool->free[i].next = NULL;
+    }
+    tmp = lbl_801A6CE0; dst[0] = tmp;
+    tmp = lbl_801A6CE0; dst[1] = tmp;
+    tmp = lbl_801A6CE0; dst[2] = tmp;
+    tmp = lbl_801A6CE0; dst[3] = tmp;
 }
 
 f32 fn_801522FC(f32 farg0, f32 farg1, f32 farg2, f32 farg3, f32 farg4, f32 farg5) {
