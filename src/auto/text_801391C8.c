@@ -1,6 +1,19 @@
 /* Functions from 0x801391C8 to 0x8017882C, found by decomp-toolkit. */
 #include "common.h"
 
+typedef struct PadSlot {
+    u32 cur;
+    u32 prev;
+    u32 pressed;
+    u32 repeat;
+    u32 released;
+    s32 timer;
+    u8 b18[8];
+    f32 f20[8];
+    u8 pad40[2];
+    u8 b42;
+} PadSlot;
+
 typedef struct __va_list_struct {
     char gpr;
     char fpr;
