@@ -2441,7 +2441,8 @@ void fn_8014167C(void *arg0) {
         }
         pp = &lbl_801FFEE4;
         while (*pp != 0) {
-            if (prio14167C(o) < prio14167C((Obj14167C *)(*pp)->data)) {
+            u8 p = prio14167C(o);
+            if (prio14167C((Obj14167C *)(*pp)->data) > p) {
                 break;
             }
             pp = (LNode14167C **)*pp;
@@ -3900,6 +3901,55 @@ void fn_8014979C(void *arg0) {
     }
 }
 
+void fn_80149950(void *arg0) {
+    void fn_8013F8EC();
+    void fn_8014BC2C(void *);
+    void *fn_80157B10(void *);
+    void fn_80157B9C(s32);
+    void fn_8015AEB4(void *, s32);
+    extern char lbl_801A62C8[];
+    void *temp_r29;
+    void *temp_r31;
+    void *var_r29;
+    void *var_r30;
+
+    if (*(u32 *)((char *)arg0 + 0x18) != 0U) {
+        fn_8013F8EC();
+    }
+    switch (*(u16 *)((char *)arg0 + 0xC) & 0x3000) {
+    case 0x1000:
+        temp_r29 = *(void **)((char *)arg0 + 0x14);
+        if (temp_r29 != NULL) {
+            if (*(u16 *)temp_r29 & 2) {
+                fn_80157B9C(*(s32 *)((char *)temp_r29 + 0x1C));
+            }
+            if (temp_r29 != NULL) {
+                fn_8015AEB4(temp_r29, 0x20);
+            }
+        }
+        break;
+    case 0x2000:
+        var_r30 = *(void **)((char *)arg0 + 0x14);
+        while (var_r30 != NULL) {
+            var_r29 = *(void **)((char *)var_r30 + 4);
+            while (var_r29 != NULL) {
+                temp_r31 = *(void **)var_r29;
+                fn_8014BC2C(*(void **)((char *)var_r29 + 4));
+                if (var_r29 != NULL) {
+                    fn_8015AEB4(var_r29, 0xC);
+                }
+                var_r29 = temp_r31;
+            }
+            var_r30 = fn_80157B10(var_r30);
+        }
+        break;
+    case 0x0:
+        fn_8014BC2C(*(void **)((char *)arg0 + 0x14));
+        break;
+    }
+    (*(void (**)(void *))(*(char **)(lbl_801A62C8 + 0x14) + 0x30))(arg0);
+}
+
 void fn_80149A7C(void *self) {
     extern char lbl_801A62C8[];
     extern u32 lbl_801FFF08;
@@ -4125,18 +4175,6 @@ void fn_8014B1CC(void *arg0) {
                     }
                 }
             }
-        }
-    }
-}
-
-static inline void fn_8014B1CC_part(Node8014A2F8 *node) {
-    extern void fn_801545D4(void *);
-    if (node != NULL) {
-        fn_80149B84(node);
-        fn_8013F5B0((s32)node->unk7C, node, *(s32 *)(*(char **)node + 0x50));
-        fn_801545D4(node->unk80);
-        if (!(node->flags & 0x4020)) {
-            fn_80139338(node->unk18);
         }
     }
 }
