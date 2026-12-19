@@ -5,8 +5,8 @@ typedef struct { u32 w0; u32 w1; } In129230;
 typedef struct { u8 pad[0xEC]; u32 unkEC; u32 unkF0; u32 unkF4; u32 *unkF8; u8 pad2[0x408 - 0xFC]; } Ent129230;
 
 extern u32 fn_8012C568(u32, u32, u32, u32, u32, u32, u32, u32, u32, u32, u32, u32, u32, u32, u32, u32);
-extern void fn_80124284(char *, void *);
-extern char *lbl_801FFCE8;
+extern void fn_80124284(void *, void *);
+extern Ent129230 *lbl_801FFCE8;
 void fn_80129230(u8 *arg0, In129230 *arg1) {
     s32 v;
     s32 sum;
