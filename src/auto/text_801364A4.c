@@ -33,20 +33,16 @@ void fn_801369EC(s32, s32);
 void fn_801364A4(s32 arg0, s16 arg1, V8 *arg2, u32 arg3, s32 arg4, s32 arg5, u32 arg6, s32 arg7) {
     u8 i;
     u32 acc = 0;
-    s32 j = 0;
-    s32 off = arg0 * 0xF0;
     for (i = 0; i <= lbl_801FFDF0; i++) {
-        u32 *p = (u32 *)(off + ((u8 *)lbl_801FFDC4 + j + 0x24));
-        j += 4;
-        acc |= *p & 0x20;
-        *p = 0;
+        acc |= lbl_801FFDC4[arg0].flags[i] & 0x20;
+        lbl_801FFDC4[arg0].flags[i] = 0;
     }
     lbl_801FFDC4[arg0].flags[0] = acc;
     lbl_801FFDC4[arg0].f1C = arg4;
     lbl_801FFDC4[arg0].f18 = arg5;
     lbl_801FFDC4[arg0].fEC = 0;
     lbl_801FFDC4[arg0].f70 = arg1;
-    *(V8 *)((u8 *)&lbl_801FFDC4[arg0] + 0x74) = *arg2;
+    lbl_801FFDC4[arg0].v = *arg2;
     if (arg3 != 0) {
         lbl_801FFDC4[arg0].fA4 = 0;
         lbl_801FFDC4[arg0].fB8 = 0;
