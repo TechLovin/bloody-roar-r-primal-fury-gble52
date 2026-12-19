@@ -19560,7 +19560,7 @@ s32 fn_8002E280(u8 *arg0) {
 }
 
 extern s32 lbl_801FF530;
-extern void fn_8004A0F4(u8 *, s32);
+extern void *fn_8004A0F4(u8 *, s32);
 extern s32 fn_8002E64C();
 extern s32 fn_8002F634(u8 *);
 extern s32 fn_80023F88(s32, u8 *);
