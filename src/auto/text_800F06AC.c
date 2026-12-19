@@ -3006,6 +3006,14 @@ void TRKTargetSetInputPendingPtr(unsigned char *arg0) {
     *(unsigned char **)((char *)gTRKState + 0xA0) = arg0;
 }
 
+extern s32 fn_800F57D0(void);
+#pragma scheduling off
+#pragma peephole off
+void EnableMetroTRKInterrupts(void) {
+    fn_800F57D0();
+}
+#pragma peephole reset
+#pragma scheduling reset
 u32 fn_800F5098(u32 arg0) {
     extern u32 lbl_801CFD78[];
     u32 base = lbl_801CFD78[0];
@@ -18012,6 +18020,351 @@ s32 fn_80116BAC(u32 arg0) {
     return (s32)((u8 *)gx + 0x2D0 + (arg0 << 4));
 }
 
+extern void PPCMtwpar(u32);
+extern void __GXInitGX(void);
+void *GXInit(void *base, u32 size) {
+    u32 i;
+    u32 hid2;
+    u32 t;
+    *((u8 *)gx + 0x4F0) = 0;
+    *((u8 *)gx + 0x4F1) = 1;
+    GXW(0x4DC) = 0;
+    GXW(0x4E0) = 0;
+    *(u16 *)((u8 *)gx + 4) = 0;
+    __piReg = (void *)0xCC003000;
+    __cpReg = (void *)0xCC000000;
+    __peReg = (void *)0xCC001000;
+    __memReg = (void *)0xCC004000;
+    __GXFifoInit();
+    GXInitFifoBase((GXFifoObjTmp *)(gxData_801D3340 + 0x4F8), base, size);
+    GXSetCPUFifo(gxData_801D3340 + 0x4F8);
+    GXSetGPFifo((GXFifoObjTmp *)(gxData_801D3340 + 0x4F8));
+    __GXPEInit();
+    hid2 = PPCMfhid2();
+    PPCMtwpar(0x0C008000);
+    PPCMthid2(hid2 | 0x40000000);
+    GXW(0x204) = 0;
+    GXTOP(0x204, 0);
+    GXW(0x124) = 0xFF;
+    GXTOP(0x124, 0xF);
+    GXW(0x7C) = 0;
+    GXTOP(0x7C, 0x22);
+    for (i = 0; i < 16; i++) {
+        GXW(0x130 + i * 4) = 0;
+        GXW(0x170 + i * 4) = 0;
+        GXW(0x100 + (i >> 1) * 4) = 0;
+        GXW(0x49C + i * 4) = 0xFF;
+        GXTOP(0x130 + i * 4, 0xC0 + i * 2);
+        GXTOP(0x170 + i * 4, 0xC1 + i * 2);
+        GXTOP(0x1B0 + (i >> 1) * 4, 0xF6 + (i >> 1));
+        GXTOP(0x100 + (i >> 1) * 4, 0x28 + (i >> 1));
+    }
+    GXW(0x120) = 0;
+    GXTOP(0x120, 0x27);
+    for (i = 0; i < 8; i++) {
+        GXW(0xB8 + i * 4) = 0;
+        GXW(0xD8 + i * 4) = 0;
+        GXTOP(0xB8 + i * 4, 0x30 + i * 2);
+        GXTOP(0xD8 + i * 4, 0x31 + i * 2);
+    }
+    GXTOP(0xF8, 0x20);
+    GXTOP(0xFC, 0x21);
+    GXTOP(0x1D0, 0x41);
+    GXTOP(0x1D4, 0x42);
+    GXTOP(0x1D8, 0x40);
+    GXTOP(0x1DC, 0x43);
+    GXW(0x1FC) &= 0xFFFFFE7F;
+    GXW(0x4F4) = 0;
+    *((u8 *)gx + 0x4F2) = 0;
+    t = *(u32 *)0x800000F8 / 500;
+    __GXFlushTextureState();
+    WG8(0x61);
+    WG32((t >> 11) | 0x69000400);
+    __GXFlushTextureState();
+    WG8(0x61);
+    WG32((t / 4224) | 0x46000200);
+    for (i = 0; i < 8; i++) {
+        GXW(0x1C + i * 4) = (GXW(0x1C + i * 4) & 0xBFFFFFFF) | 0x40000000;
+        GXW(0x3C + i * 4) = (GXW(0x3C + i * 4) & 0x7FFFFFFF) | 0x80000000;
+        WG8(8);
+        WG8(0x80 | i);
+        WG32(GXW(0x3C + i * 4));
+    }
+    WG8(0x10);
+    WG32(0x1000);
+    WG32(0x3F);
+    WG8(0x10);
+    WG32(0x1012);
+    WG32(1);
+    WG8(0x61);
+    WG32(0x5800000F);
+    for (i = 0; i < 8; i++) {
+        GXInitTexCacheRegion((GXTexRegion_ *)((u8 *)gx + 0x208 + i * 16), 0, i << 15, 0, (i << 15) + 0x80000, 0);
+    }
+    for (i = 0; i < 4; i++) {
+        GXInitTexCacheRegion((GXTexRegion_ *)((u8 *)gx + 0x288 + i * 16), 0, (8 + i * 2) << 15, 0, (9 + i * 2) << 15, 0);
+    }
+    for (i = 0; i < 16; i++) {
+        GXInitTlutRegion((s32 *)((u8 *)gx + 0x2D0 + i * 16), 0xC0000 + i * 0x2000, 0x10);
+    }
+    for (i = 0; i < 4; i++) {
+        GXInitTlutRegion((s32 *)((u8 *)gx + 0x2D0 + (i + 16) * 16), 0xE0000 + i * 0x8000, 0x40);
+    }
+    *(u16 *)((u8 *)__cpReg + 6) = 0;
+    GXW(0x4EC) &= 0xFFFFFF0F;
+    WG8(8);
+    WG8(0x20);
+    WG32(GXW(0x4EC));
+    WG8(0x10);
+    WG32(0x1006);
+    WG32(0);
+    WG8(0x61);
+    WG32(0x23000000);
+    WG8(0x61);
+    WG32(0x24000000);
+    WG8(0x61);
+    WG32(0x67000000);
+    __GXSetTmemConfig(0);
+    __GXInitGX();
+    return gxData_801D3340 + 0x4F8;
+}
+
+extern s32 lbl_802017F8;
+extern s32 lbl_802017FC;
+extern s32 lbl_80201800;
+extern f32 lbl_80201804;
+extern f32 lbl_80201808;
+extern f32 lbl_8020180C;
+extern u8 lbl_801A1980[];
+extern u8 lbl_801A1AAC[];
+extern u8 lbl_801A1AE8[];
+extern u8 lbl_801A1B24[];
+void __GXInitGX(void) {
+    struct C { u8 r, g, b, a; };
+    extern void fn_80118960(void);
+    extern void fn_80118DA4(s32, u32, u8);
+    extern void fn_80118E30(void);
+    extern void fn_80118E40(u32, s32, s32, u32, u8, u32);
+    extern void fn_80119110(u8);
+    extern void fn_801192A4(u32, u32);
+    extern void fn_801192B8(s32);
+    extern void fn_801192CC(s32);
+    extern void fn_801192E8(s32, s32, s32, s32);
+    extern void fn_80119370(s32);
+    extern void fn_8011938C(u8, s32);
+    extern void fn_801193A0(s32);
+    extern void fn_801193BC(u8, s32, s32);
+    extern void fn_801197CC(u32, u32);
+    extern void fn_80119824(u32, u32);
+    extern void fn_80119878(s32, u32, u32);
+    extern void fn_801198DC(s32);
+    extern void fn_8011992C(u8);
+    extern void fn_80119994(u16, u16, u16, u16);
+    extern void fn_80119B14(u16);
+    extern u32 fn_80119D70(f32);
+    extern void fn_80119CC8(s32);
+    extern void fn_80119CF4(u32);
+    extern void fn_80119E44(u8 *, u32);
+    extern void fn_80119EAC(u8, u8 *, u8, u8 *);
+    extern void fn_8011A0D4(s32);
+    extern void fn_8011A3F0(void);
+    extern void fn_8011A830(s32, u8 *);
+    extern void fn_8011A998(s32, u8 *);
+    extern void fn_8011AB00(u8);
+    extern void fn_8011AB4C(s32, u8, s32, s32, u32, s32, s32);
+    extern void fn_8011B7F4(void);
+    extern s32 fn_8011B83C(s32);
+    extern s32 fn_8011B850(s32);
+    extern void fn_8011BEE8(s32, s32, s32);
+    extern void fn_8011C1F4(u8);
+    extern void fn_8011C220(s32);
+    extern void fn_8011C3BC(s32, s32);
+    extern void fn_8011C940(s32, s32);
+    extern void fn_8011C9AC(s32, s32);
+    extern void fn_8011CA18(s32, s32, s32);
+    extern void fn_8011CA70(s32, s32, s32, s32, s32);
+    extern void fn_8011CB10(s32, s32, s32, s32, s32);
+    extern void fn_8011CB60(s32, s32, u32);
+    extern void fn_8011CBE4(s32, s32, s32, s32);
+    extern void fn_8011CDC0(u8);
+    extern void fn_8011CDF4(s32, u8 *, f32, f32, f32, f32);
+    extern void fn_8011D16C(u8, u16, u16 *);
+    extern void fn_8011D26C(s32, s32, s32, s32);
+    extern void fn_8011D370(u32);
+    extern void fn_8011D3B0(u32);
+    extern void fn_8011D3F0(u32, u32, u32);
+    extern void fn_8011D468(u32);
+    extern void fn_8011D4A8(s32, u32);
+    extern void fn_8011D5B8(u32);
+    extern void fn_8011D5F8(u32, u32);
+    extern void fn_8011D64C(u8, u8);
+    extern void fn_8011D684(u8, u8);
+    extern void fn_8011DC60(s32);
+    extern void fn_8011DC9C(void *, s32);
+    extern void fn_8011DCDC(u32);
+    extern void fn_8011DD18(void *, u32, s32);
+    extern void fn_8011DEB8(void);
+    extern void fn_8011DF28(s32, s32, s32, s32);
+    extern void fn_8011E028(s32, s32);
+    extern void fn_8011E06C(s32);
+    extern void fn_8011E118(s32, s32);
+    extern void fn_8011E9B0(void);
+    extern void *gx;
+    f32 m[12];
+    struct C clear = *(struct C *)&lbl_802017F8;
+    struct C black = *(struct C *)&lbl_802017FC;
+    struct C white = *(struct C *)&lbl_80201800;
+    struct C t;
+    u32 i;
+    u8 *fmt;
+    switch (VIGetTvFormat()) {
+    case 0: fmt = lbl_801A1980; break;
+    case 1: fmt = lbl_801A1AE8; break;
+    case 5: fmt = lbl_801A1B24; break;
+    case 2: fmt = lbl_801A1AAC; break;
+    default: fmt = lbl_801A1980; break;
+    }
+    t = clear;
+    fn_80119E44((u8 *)&t, 0xFFFFFF);
+    fn_80118E40(0, 1, 4, 0x3C, 0, 0x7D);
+    fn_80118E40(1, 1, 5, 0x3C, 0, 0x7D);
+    fn_80118E40(2, 1, 6, 0x3C, 0, 0x7D);
+    fn_80118E40(3, 1, 7, 0x3C, 0, 0x7D);
+    fn_80118E40(4, 1, 8, 0x3C, 0, 0x7D);
+    fn_80118E40(5, 1, 9, 0x3C, 0, 0x7D);
+    fn_80118E40(6, 1, 0xA, 0x3C, 0, 0x7D);
+    fn_80118E40(7, 1, 0xB, 0x3C, 0, 0x7D);
+    fn_80119110(1);
+    fn_80118960();
+    fn_80118E30();
+    i = 9;
+    do {
+        fn_80118DA4(i, (u32)gx, 0);
+        i++;
+    } while (i <= 0x18);
+    fn_801197CC(6, 0);
+    fn_80119824(6, 0);
+    fn_80119878(0, 0, 0);
+    fn_80119878(1, 0, 0);
+    fn_80119878(2, 0, 0);
+    fn_80119878(3, 0, 0);
+    fn_80119878(4, 0, 0);
+    fn_80119878(5, 0, 0);
+    fn_80119878(6, 0, 0);
+    fn_80119878(7, 0, 0);
+    m[0] = lbl_80201804;
+    m[1] = lbl_80201808;
+    m[2] = lbl_80201808;
+    m[3] = lbl_80201808;
+    m[4] = lbl_80201808;
+    m[5] = lbl_80201804;
+    m[6] = lbl_80201808;
+    m[7] = lbl_80201808;
+    m[8] = lbl_80201808;
+    m[9] = lbl_80201808;
+    m[10] = lbl_80201804;
+    m[11] = lbl_80201808;
+    ((void (*)(f32 *, s32, f32))fn_8011DC60)(m, 0, lbl_80201804);
+    fn_8011DC9C(m, 0);
+    fn_8011DCDC(0);
+    fn_8011DD18(m, 0x3C, 0);
+    fn_8011DD18(m, 0x7D, 0);
+    ((void (*)(u16, f32, f32, f32, f32, f32, f32))fn_8011DEB8)(*(u16 *)(fmt + 4), lbl_80201808, lbl_80201808, (f32)*(u16 *)(fmt + 4), (f32)*(u16 *)(fmt + 8), lbl_80201808, lbl_80201804);
+    fn_8011992C(0);
+    fn_801198DC(2);
+    fn_8011E06C(0);
+    fn_8011DF28(0, 0, *(u16 *)(fmt + 4), *(u16 *)(fmt + 6));
+    fn_8011E028(0, 0);
+    fn_8011AB00(0);
+    fn_8011AB4C(4, 0, 0, 1, 0, 0, 2);
+    t = black;
+    fn_8011A830(4, (u8 *)&t);
+    t = white;
+    fn_8011A998(4, (u8 *)&t);
+    fn_8011AB4C(5, 0, 0, 1, 0, 0, 2);
+    t = black;
+    fn_8011A830(5, (u8 *)&t);
+    t = white;
+    fn_8011A998(5, (u8 *)&t);
+    fn_8011B7F4();
+    i = 0;
+    *(s32 *)((u8 *)gx + 0x2C8) = 0;
+    *(s32 *)((u8 *)gx + 0x2CC) = 0;
+    fn_8011B83C((s32)fn_80116B30);
+    fn_8011B850((s32)fn_80116BAC);
+    fn_8011CBE4(0, 0, 0, 4);
+    fn_8011CBE4(1, 1, 1, 4);
+    fn_8011CBE4(2, 2, 2, 4);
+    fn_8011CBE4(3, 3, 3, 4);
+    fn_8011CBE4(4, 4, 4, 4);
+    fn_8011CBE4(5, 5, 5, 4);
+    fn_8011CBE4(6, 6, 6, 4);
+    fn_8011CBE4(7, 7, 7, 4);
+    fn_8011CBE4(8, 0xFF, 0xFF, 0xFF);
+    fn_8011CBE4(9, 0xFF, 0xFF, 0xFF);
+    fn_8011CBE4(0xA, 0xFF, 0xFF, 0xFF);
+    fn_8011CBE4(0xB, 0xFF, 0xFF, 0xFF);
+    fn_8011CBE4(0xC, 0xFF, 0xFF, 0xFF);
+    fn_8011CBE4(0xD, 0xFF, 0xFF, 0xFF);
+    fn_8011CBE4(0xE, 0xFF, 0xFF, 0xFF);
+    fn_8011CBE4(0xF, 0xFF, 0xFF, 0xFF);
+    fn_8011CDC0(1);
+    fn_8011C3BC(0, 3);
+    fn_8011CB10(7, 0, 0, 7, 0);
+    fn_8011CB60(0, 0x11, 0);
+    do {
+        fn_8011C940(i, 6);
+        fn_8011C9AC(i, 0);
+        fn_8011CA18(i, 0, 0);
+        i++;
+    } while (i < 0x10);
+    fn_8011CA70(0, 0, 1, 2, 3);
+    fn_8011CA70(1, 0, 0, 0, 3);
+    fn_8011CA70(2, 1, 1, 1, 3);
+    fn_8011CA70(3, 2, 2, 2, 3);
+    i = 0;
+    do {
+        fn_8011C220(i);
+        i++;
+    } while (i < 0x10);
+    fn_8011C1F4(0);
+    fn_8011BEE8(0, 0, 0);
+    fn_8011BEE8(1, 0, 0);
+    fn_8011BEE8(2, 0, 0);
+    fn_8011BEE8(3, 0, 0);
+    t = black;
+    fn_8011CDF4(0, (u8 *)&t, lbl_80201808, lbl_80201804, lbl_8020180C, lbl_80201804);
+    fn_8011D16C(0, 0, 0);
+    fn_8011D26C(0, 4, 5, 0);
+    fn_8011D370(1);
+    fn_8011D3B0(1);
+    fn_8011D3F0(1, 3, 1);
+    fn_8011D468(1);
+    fn_8011D5B8(1);
+    fn_8011D5F8(0, 0);
+    fn_8011D4A8(0, 0);
+    fn_8011D64C(1, 1);
+    fn_8011D684(fmt[0x18], *(u16 *)(fmt + 0x10) == *(u16 *)(fmt + 8) * 2);
+    fn_80119994(0, 0, *(u16 *)(fmt + 4), *(u16 *)(fmt + 6));
+    ((void (*)(u16, u16))fn_80119B14)(*(u16 *)(fmt + 4), *(u16 *)(fmt + 6));
+    ((void (*)(u16, f32))fn_80119D70)(*(u16 *)(fmt + 8), (f32)*(u16 *)(fmt + 8) / (f32)*(u16 *)(fmt + 6));
+    fn_80119CF4(3);
+    fn_80119EAC(fmt[0x19], fmt + 0x1A, 1, fmt + 0x32);
+    fn_8011A0D4(0);
+    fn_80119CC8(0);
+    fn_8011A3F0();
+    fn_80119370(1);
+    fn_801192CC(1);
+    fn_801193A0(0);
+    fn_801192E8(0, 0, 1, 0xF);
+    fn_801192A4(7, 0);
+    fn_801192B8(1);
+    fn_8011938C(0, 0);
+    fn_801193BC(1, 7, 1);
+    fn_8011E118(0x23, 0x16);
+    fn_8011E9B0();
+}
+
 extern s32 fn_800FCED4(s32);
 extern void fn_800FD15C(s32);
 extern void fn_801182A0(u8 arg0, u8 arg1);
@@ -20755,8 +21108,8 @@ void fn_8011DD9C(s32 arg0, f32 arg1, f32 arg2, f32 arg3, f32 arg4, f32 arg5, f32
 }
 #pragma fp_contract on
 void fn_8011E094();
-void fn_8011DEB8(void) {
-    ((void (*)(u32))fn_8011DD9C)(1);
+void fn_8011DEB8(f32 a, f32 b, f32 c, f32 d, f32 e, f32 f) {
+    fn_8011DD9C(1, a, b, c, d, e, f);
 }
 
 void fn_8011DEDC(f32 *arg0) {
