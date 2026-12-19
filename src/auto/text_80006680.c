@@ -4245,7 +4245,6 @@ void fn_80012BE4(void *arg0, s8 arg1, s8 arg2, s8 arg3, s8 arg4, s32 arg5) {
 extern void fn_80012D14(void *, void *, u32);
 extern void fn_80012FBC(void *, s32, s32);
 extern void fn_800130F8(void *, s32, s32);
-extern void fn_80012BE4(void *, s8, s8, s8, s8, s32);
 extern void fn_80013B80(void);
 extern void fn_80013BC4(void);
 extern s32 fn_80163504(s32);
