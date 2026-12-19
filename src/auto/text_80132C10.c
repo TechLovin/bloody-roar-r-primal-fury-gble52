@@ -20,17 +20,23 @@ void fn_80132C10(void) {
     NodeA80132C10 *a;
     NodeB80132C10 *b;
     u32 count = 0;
-    f32 sum;
     for (a = lbl_801FFDD8; a != 0; a = a->next) count++;
     if (count != 0) {
         for (b = lbl_801FFDDC; b != 0; b = b->next) {
             if (b->flag != 0xFF) {
-                sum = lbl_802019E0;
+                f32 dz;
+                f32 dx;
+                f32 dy;
+                f32 sum = lbl_802019E0;
                 for (a = lbl_801FFDD8; a != 0; a = a->next) {
-                    f32 dx = b->x - a->x;
-                    f32 dy = b->y - a->y;
-                    f32 dz = b->z - a->z;
-                    sum += dx * dx + dy * dy + dz * dz;
+                    f32 d, e, f;
+                    dx = b->x - a->x;
+                    dy = b->y - a->y;
+                    dz = b->z - a->z;
+                    d = dx * dx;
+                    e = dy * dy;
+                    f = dz * dz;
+                    sum += f + (d + e);
                 }
                 b->avg = sum / (f32)count;
             }
