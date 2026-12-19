@@ -9293,13 +9293,6 @@ void fn_80149F90(O80149F90 *self) {
 }
 
 #pragma dont_inline on
-static inline int chk_8014A260(void *p) {
-    if (*(u32 *)((char *)p + 0x14) & 0x4020) {
-        return 0;
-    }
-    return 1;
-}
-
 void fn_8014A260(void *arg0, s32 arg1, f32 farg0) {
     extern void fn_8015463C(void **, u32, f32);
     char *p = arg0;
@@ -10849,14 +10842,14 @@ void fn_8014DC28(void *);
 void fn_8014DCC0(void *);
 void fn_8014DC28(void *self) {
     char *p = self;
-    void *fn_80156030(int, s32, int);
-    void fn_80155F80(int, s32);
+    void *fn_80156030(void *, void *, int);
+    void fn_80155F80(void *, void *);
     void fn_80153BBC(u32);
     void fn_80153C38(u32);
     extern char lbl_801A6608[];
     (*(void (**)(void *))(*(char **)p + 0x4C))(self);
-    if (fn_80156030(0, *(s32 *)(p + 0x84), 0) == self) {
-        fn_80155F80(0, *(s32 *)(p + 0x84));
+    if (fn_80156030(0, *(void **)(p + 0x84), 0) == self) {
+        fn_80155F80(0, *(void **)(p + 0x84));
     }
     if (*(u32 *)(p + 0x74) != 0) {
         fn_80153BBC(*(u32 *)(p + 0x74));
@@ -13713,15 +13706,18 @@ void fn_801545D4(void *arg0) {
 
 void fn_8015463C(void **arg0, u32 arg1, f32 farg0) {
     void fn_8013F570(void *, f32);
-    void **p = arg0;
     u32 f;
-    if (p != NULL) {
+    void **p;
+    if ((p = arg0) != NULL) {
         f = arg1 & 0x80;
+        goto test;
         do {
             if (p != NULL && p[6] != NULL && f != 0) {
                 fn_8013F570(p[6], farg0);
             }
             p = (void **)*p;
+test:
+            ;
         } while (p != NULL);
     }
 }
