@@ -1784,12 +1784,12 @@ void fn_800F2548(Buf800F *arg0) {
 }
 
 void fn_800F278C(s32 arg0) {
-    u8 sp14[0x800];
-    u32 sp10;
-    u32 spC;
-    u16 spA;
-    u8 sp9;
     u8 sp8;
+    u8 sp9;
+    u16 spA;
+    u32 spC;
+    u32 sp10;
+    u8 sp14[0x800];
     s32 r;
     s32 r5;
 
@@ -6633,7 +6633,7 @@ void fn_800FCC34(s32 arg0) {
     OSRestoreInterrupts(enabled);
 }
 
-#pragma peephole off
+#pragma optimization_level 1
 void OSCancelThread(char *thread) {
     s32 enabled;
     char *p;
@@ -6705,7 +6705,7 @@ void OSCancelThread(char *thread) {
     }
     OSRestoreInterrupts(enabled);
 }
-
+#pragma optimization_level reset
 s32 fn_800FCED4(s32 arg) {
     extern s32 fn_800FC698(TT_800FC698 *);
     char *thread = (char *)arg;
@@ -16491,12 +16491,11 @@ s32 fn_801133D8(s32 arg0, u8 *arg1, u32 arg2) {
     extern s32 fn_801146F4(s32, u8 *);
     extern s32 fn_801151B4(s32, s32, void *, s32, s32);
     u8 sp14[4];
-    Slot801D1120 *base;
     Slot801D1120 *slot;
     u8 *p;
     u32 n;
+    Slot801D1120 *base = lbl_801D1120;
 
-    base = lbl_801D1120;
     if (lbl_801FFC0C == 0) {
         lbl_801FFC08 = 1;
     } else if (arg0 < 1 || arg0 >= 0x10) {
@@ -18486,15 +18485,15 @@ s32 fn_80116970(s32 arg0, s32 arg1) {
     extern s32 fn_801147C4(s32, s32 *);
     extern s32 fn_80114960();
     extern u32 *fn_80116408(s32, s32);
-    char *str = lbl_801A1560;
-    u32 blocks = (u32)(arg1 + 0x1FFF) >> 13;
     s32 sp18;
     s32 sp14;
     s32 sp10;
-    s32 t;
     u32 *p;
+    char *str = lbl_801A1560;
     s32 a = lbl_801FFC20;
-    u8 b = lbl_801FEFB0;
+    s32 b = lbl_801FEFB0;
+    u32 blocks = (u32)(arg1 + 0x1FFF) >> 13;
+    s32 t;
     t = fn_80114960(a, 0);
     fn_80114960(a, t);
     if (fn_80114C8C(a) == 0) {
@@ -20873,28 +20872,35 @@ void fn_8011C664(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5);
 void fn_8011C724(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5);
 #pragma scheduling off
 void fn_8011C3BC(s32 arg0, s32 arg1) {
-    s32 a = arg0 ? 0 : 10;
-    s32 b = arg0 ? 0 : 5;
+    s32 var_r31;
+    s32 var_r6;
+
+    var_r6 = 0xA;
+    var_r31 = 5;
+    if (arg0 != 0) {
+        var_r6 = 0;
+        var_r31 = 0;
+    }
     switch (arg1) {
     case 0:
-        fn_8011C560(arg0, 0xF, 8, a, 0xF);
-        fn_8011C5E0(arg0, 7, 4, b, 7);
+        fn_8011C560(arg0, 0xF, 8, var_r6, 0xF);
+        fn_8011C5E0(arg0, 7, 4, var_r31, 7);
         break;
     case 1:
-        fn_8011C560(arg0, a, 8, 9, 0xF);
-        fn_8011C5E0(arg0, 7, 7, 7, b);
+        fn_8011C560(arg0, var_r6, 8, 9, 0xF);
+        fn_8011C5E0(arg0, 7, 7, 7, var_r31);
         break;
     case 2:
-        fn_8011C560(arg0, a, 0xC, 8, 0xF);
-        fn_8011C5E0(arg0, 7, 4, b, 7);
+        fn_8011C560(arg0, var_r6, 0xC, 8, 0xF);
+        fn_8011C5E0(arg0, 7, 4, var_r31, 7);
         break;
     case 3:
         fn_8011C560(arg0, 0xF, 0xF, 0xF, 8);
         fn_8011C5E0(arg0, 7, 7, 7, 4);
         break;
     case 4:
-        fn_8011C560(arg0, 0xF, 0xF, 0xF, a);
-        fn_8011C5E0(arg0, 7, 7, 7, b);
+        fn_8011C560(arg0, 0xF, 0xF, 0xF, var_r6);
+        fn_8011C5E0(arg0, 7, 7, 7, var_r31);
         break;
     }
     fn_8011C664(arg0, 0, 0, 0, 1, 0);
@@ -21105,9 +21111,9 @@ void fn_8011CBE4(s32 arg0, s32 arg1, s32 arg2, s32 arg3) {
     s32 d;
     u8 *g = (u8 *)gx;
     a = arg2 & 0xFFFFFEFF;
-    p = (u32 *)(g + (arg0 / 2) * 4 + 0x100);
     b = (u32 *)(g + arg0 * 4);
     b[0x49C / 4] = arg2;
+    p = (u32 *)(g + (arg0 / 2) * 4 + 0x100);
     if (a >= 8) {
         a = 0;
     }
@@ -21189,17 +21195,25 @@ void fn_8011CDF4(s32 arg0, u8 *arg1, f32 farg0, f32 farg1, f32 farg2, f32 farg3)
         e--;
     }
     bm = e + 1;
-    sp28 = c;
-    sp2C = a / (f32)(1 << bm);
-    r1 = fn_800EC0A0(lbl_802018A8 * b) & 0xFFFFFF;
-    ia = *(u32 *)&sp2C >> 12;
-    ib = *(u32 *)&sp28 >> 12;
-    r0 = (((ia & 0x7FF) | (ia & 0x7F800) | (ia & 0x80000)) & 0xFFFFFF) | 0xEE000000;
-    r1 |= 0xEF000000;
-    r2 = (bm & 0xFFFFFF) | 0xF0000000;
-    r3 = (((arg0 << 21) & ~0xFFFFF) | (ib & 0x7FF) | (ib & 0x7F800) | (ib & 0x80000));
+    sp2C = c;
+    sp28 = a / (f32)(1 << bm);
+    r1 = fn_800EC0A0(lbl_802018A8 * b);
+    ia = *(u32 *)&sp28;
+    ib = *(u32 *)&sp2C;
+    r0 = 0;
+    r0 = (r0 & ~0x7FF) | ((ia >> 12) & 0x7FF);
+    r0 = (r0 & ~0x7F800) | (((ia >> 23) & 0xFF) << 11);
+    r0 = (r0 & ~0x80000) | ((ia >> 31) << 19);
+    r0 = (r0 & 0xFFFFFF) | 0xEE000000;
+    r1 = (r1 & 0xFFFFFF) | 0xEF000000;
+    r2 = ((u32)bm & 0xFFFFFF) | 0xF0000000;
+    r3 = 0;
+    r3 = (r3 & ~0x7FF) | ((ib >> 12) & 0x7FF);
+    r3 = (r3 & ~0x7F800) | (((ib >> 23) & 0xFF) << 11);
+    r3 = (r3 & ~0x80000) | ((ib >> 31) << 19);
+    r3 = (r3 & ~0xE00000) | ((u32)arg0 << 21);
     r3 = (r3 & 0xFFFFFF) | 0xF1000000;
-    r4 = (((arg1[0] << 16) & ~0xFFFF) | ((arg1[1] << 8) & ~0xFF) | arg1[2]);
+    r4 = (arg1[0] << 16) | (arg1[1] << 8) | arg1[2];
     r4 = (r4 & 0xFFFFFF) | 0xF2000000;
     g = (u8 *)gx;
     *(u8 *)0xCC008000 = 0x61;
