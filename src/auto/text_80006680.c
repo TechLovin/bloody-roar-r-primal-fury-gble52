@@ -1794,7 +1794,7 @@ static inline void q_push(void **head, void **n) {
     }
     OSRestoreInterrupts(en);
 }
-typedef struct { u8 pad[0x34]; u32 length; u8 pad2[0]; } FileInfoTmp;
+typedef struct { u8 pad[0x34]; u32 length; u8 pad2[8]; } FileInfoTmp;
 typedef struct {
     s16 unk0;
     s16 unk2;
