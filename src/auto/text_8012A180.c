@@ -31,12 +31,3 @@ void fn_8012A180(void *arg0, s32 arg1, u32 *arg2, u64 mask, u32 flags) {
     }
     *(u32 *)((u8 *)arg0 + 0x218) |= flags;
 }
-typedef struct Obj8012A180 {
-    u8 pad0[0x114];
-    u64 bits;
-    u8 pad1[0x121 - 0x11C];
-    u8 b121;
-    u8 b122;
-    u8 pad2[0x218 - 0x123];
-    u32 flags;
-} Obj8012A180;
