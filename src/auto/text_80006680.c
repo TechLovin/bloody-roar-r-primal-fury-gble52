@@ -1737,6 +1737,33 @@ void fn_80008910(f32 a, f32 b) {
     lbl_801A8958.j = b;
 }
 
+extern void fn_800ED580(void *, const char *, void *);
+s32 fn_80008D70(s32 arg0, const char *fmt, f32 x, f32 y, ...) {
+    VaList ap;
+    Ent8D70 *e;
+    if (lbl_801A8958.c >= lbl_801A8958.d - 1) {
+        return -1;
+    }
+    if (lbl_801A8958.c != 0) {
+        ((Ent8D70 **)lbl_801A8958.f)[-0x9C / 4] = (Ent8D70 *)lbl_801A8958.f;
+    }
+    e = (Ent8D70 *)lbl_801A8958.f;
+    e->a = 0;
+    e->b = 0;
+    e->c = (s32)lbl_801A8958.k;
+    e->d = (s32)lbl_801A8958.l;
+    e->e = arg0;
+    e->x = x;
+    e->y = y;
+    va_start_(ap, fmt);
+    fn_800ED580(e->buf, fmt, ap);
+    lbl_801A8958.c++;
+    lbl_801A8958.f += 0x9C;
+    lbl_801A8958.k = lbl_80200194;
+    lbl_801A8958.l = lbl_80200194;
+    return 0;
+}
+
 void fn_80008EC4(void) {
     int sp8;
     int *sp;
@@ -10867,6 +10894,7 @@ void fn_8004082C(void *arg) {
     u8 *p;
     s16 *q;
     s32 i;
+    u8 *e;
 
     if (g[0x10] == 0) {
         g[0x10] = 2;
@@ -10885,14 +10913,16 @@ void fn_8004082C(void *arg) {
             *(s16 *)(p + 0xB0) = 9;
             *(s16 *)(p + 0xB2) = 4;
         } else {
-            *(s16 *)(p + 0xB0) = *(s16 *)((u8 *)t + ((u32)i % 7) * 2 + 0x10);
+            e = (u8 *)t + ((u32)i % 7) * 2;
+            *(s16 *)(p + 0xB0) = *(s16 *)(e + 0x10);
             *(s16 *)(p + 0xB2) = *q;
         }
         p += 0xC;
         q++;
     }
     *(u32 *)(arg0 + 0xAC) |= 1;
-    *(u32 *)(arg0 + g[0x10] * 0xC + 0xA0) |= 2;
+    e = arg0 + g[0x10] * 0xC;
+    *(u32 *)(e + 0xA0) |= 2;
 }
 
 void fn_80040E70();
@@ -17812,7 +17842,8 @@ void fn_800B34CC(char *arg0, u32 arg1) {
 
 void fn_800B3510(void) {
     s32 *row;
-    int i, k;
+    u32 i;
+    int k;
 
     (&lbl_801FF770)[0] = 0;
     (&lbl_801FF770)[1] = 0;
@@ -19479,20 +19510,21 @@ s32 fn_800C3E38(s32 arg0) {
     case 6:
     default:
         if (fn_800BDB00(arg0) != 0) {
-            if (e == -2) {
+            switch (e) {
+            default:
+                return 0x42;
+            case -2:
                 return 0x45;
+            case -5:
+                return 0x46;
             }
-            if (e < -2) {
-                if (e == -5) {
-                    return 0x46;
-                }
-            }
-            return 0x42;
         }
-        if (e == -0xd) {
+        switch (e) {
+        default:
+            return 0x2e;
+        case -0xd:
             return 0x44;
         }
-        return 0x2e;
     case 7:
         return 0x42;
     case 8:
