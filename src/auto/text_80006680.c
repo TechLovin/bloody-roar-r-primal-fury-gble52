@@ -10426,7 +10426,6 @@ void fn_8002B90C(u8 *arg0, s32 arg1, s32 arg2, s32 arg3) {
     }
 }
 
-void fn_8002BD0C(void);
 void *fn_8002BAB4(s32 arg0, s32 arg1) {
     void *r;
     switch (arg0) {
