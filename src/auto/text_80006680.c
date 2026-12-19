@@ -3408,11 +3408,10 @@ void fn_800086B4(void) {
 }
 
 int fn_800086DC(int arg0, int arg1) {
-    int zero = 0;
-    lbl_801A8958.a = zero;
+    lbl_801A8958.a = 0;
     lbl_801A8958.b = arg0;
     lbl_801A8958.d = arg1;
-    lbl_801A8958.e = fn_80007870(lbl_801A8760, arg1 * 0x9C, lbl_801A8760);
+    lbl_801A8958.e = fn_80007870(lbl_801A8760, arg1 * 0x9C);
     lbl_801A8958.g = lbl_80200188;
     lbl_801A8958.h = lbl_8020018C;
     lbl_801A8958.i = lbl_80200190;
@@ -3423,7 +3422,7 @@ int fn_800086DC(int arg0, int arg1) {
     lbl_801A8958.p = 0xFF;
     lbl_801A8958.q = 0xFF;
     lbl_801A8958.f = lbl_801A8958.e;
-    lbl_801A8958.c = zero;
+    lbl_801A8958.c = 0;
     lbl_801A8958.k = lbl_80200194;
     lbl_801A8958.l = lbl_80200194;
     return lbl_801A8958.e;
@@ -5561,16 +5560,16 @@ void fn_8000C874(s32 arg0) {
 s32 fn_8000C918(u32 arg0, u32 arg1) {
     extern void fn_8000C9C8();
     extern char lbl_801AA3C0[];
-    u32 **cur;
-    u32 **next;
     u32 *d;
+    u32 **next;
+    u32 **cur;
     s32 count = 0;
 
     if (*(u32 *)(lbl_801AA3C0 + 0xC) == 0) {
         return 0;
     }
     cur = *(u32 ***)(lbl_801AA3C0 + 0x18);
-    while ((d = cur[0]) != (u32 *)1) {
+    for (; (d = cur[0]) != (u32 *)1; cur = next) {
         next = (u32 **)cur[2];
         if (arg0 == 0 || (*d & arg0)) {
             if (!(*d & arg1)) {
@@ -5578,7 +5577,6 @@ s32 fn_8000C918(u32 arg0, u32 arg1) {
                 count++;
             }
         }
-        cur = next;
     }
     return count;
 }
@@ -6949,16 +6947,17 @@ s32 fn_8000ED48(s32 arg0, u32 arg1, u32 arg2) {
 
 s32 fn_8000EDFC(u32 arg0, u32 arg1) {
     PNode *n;
-    u32 *it;
     PNode *next;
+    u32 v;
     s32 i = 0;
     if (lbl_801AA428.unk8 == NULL) {
         return 0;
     }
     n = lbl_801AA428.unk14;
-    while (n->item != (u32 *)1) {
+    while ((v = (u32)n->item) != 1) {
+        u32 *it;
         next = n->next;
-        it = n->item;
+        it = (u32 *)v;
         if ((arg0 == 0 || (*it & arg0)) && !(*it & arg1)) {
             fn_8000EEAC(it);
             i++;
@@ -61401,6 +61400,7 @@ s32 fn_800C4304(s32 a, s32 b, s32 c, s32 d) {
             break;
         case -14:
         case -128:
+        case -11:
         default:
             ret = 0x1A;
             break;
@@ -61434,6 +61434,7 @@ s32 fn_800C43D4(s32 a, s32 b, s32 c, s32 d) {
         case -5:
             ret = 0x46;
             break;
+        case -11:
         case -14:
         case -128:
         default:
