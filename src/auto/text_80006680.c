@@ -1109,6 +1109,12 @@ typedef struct { u8 pad[0x38]; E_DAA08 *e; } B_DAA08;
 typedef union { u8 u8; u16 u16; u32 u32; f32 f32; } GXWGPipeF;
 extern volatile GXWGPipeF GXWGFifoF : 0xCC008000;
 extern f32 lbl_8020114C;
+#define F_(p, o) (*(f32 *)((u8 *)(p) + (o)))
+#define W32_(v) (*(volatile f32 *)0xCC008000 = (v))
+#define W8_(v) (*(volatile u8 *)0xCC008000 = (v))
+#define VTX_DFACC(p, c, u_, v_) \
+    W32_(F_(p, 0)); W32_(F_(p, 4)); W32_(F_(p, 8)); \
+    W8_(0); W8_(0); W8_(0); W8_(c); W32_(u_); W32_(v_);
 #define PV_80091CEC(x, y, z, r, g, b, a) \
     GXWGFifoF.f32 = x; GXWGFifoF.f32 = y; GXWGFifoF.f32 = z; \
     GXWGFifoF.u8 = r; GXWGFifoF.u8 = g; GXWGFifoF.u8 = b; GXWGFifoF.u8 = a;
