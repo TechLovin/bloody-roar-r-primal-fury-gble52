@@ -7976,7 +7976,7 @@ void fn_80145F9C(void *arg0, s32 arg1, s32 arg2, f32 farg0) {
         }
     }
 }
-#pragma dont_inline off
+#pragma dont_inline reset
 void fn_80146638(void *arg0, s32 arg1, s32 arg2, f32 farg0) {
     void *p;
     for (p = arg0; p != NULL; p = *(void **)p) {
@@ -8686,7 +8686,7 @@ void fn_80147C50(void *arg0, s32 arg1, s32 arg2, f32 *arg3) {
     u32 idx;
     u8 *src;
     s32 scale;
-    s32 i;
+    u32 i;
 
     if (*(s32 *)obj->f14 != 0x19) {
         fn_801615F4(&lbl_801FF120, 0x4AF, tbl + 0x184);
@@ -15482,7 +15482,7 @@ int fn_80157948(void *arg0, int arg1) {
     }
     memset(p, 0, 8);
     p[1] = arg1;
-    return fn_80157A50(p ? arg0 : arg0, p);
+    return fn_80157A50(arg0, p);
 }
 
 int fn_80157A50(int *arg0, int *arg1) {
@@ -22418,6 +22418,9 @@ s32 fn_80172448(u8 *ctx, s32 *out, u8 *base, s32 stride, s32 idx) {
     return s >> 4;
 }
 
+#define CUR(a, i) (*(u8 **)((a) + (i) * 16 + 0x61dc))
+#define RD16(a, i, w) { u8 *c_ = CUR(a, i); CUR(a, i) = c_ + 1; w = c_[0] << 8; c_ = CUR(a, i); CUR(a, i) = c_ + 1; w |= c_[0]; }
+#define TBL(a, i) (*(u8 **)((a) + (i) * 0x14 + 0x6160))
 #define G(o, i, a, b) v[i] = p[o]; a |= 1 << p[o]; b |= 0x80000000 >> p[o];
 #define ROW(o0, o1, o2, o3, r, a, b) G(o0, r, a, b) G(o1, r + 1, a, b) G(o2, r + 2, a, b) G(o3, r + 3, a, b)
 #define BLOCK(a, b, s0, s1, s2, s3) \
