@@ -18431,10 +18431,3 @@ void *__va_arg(__va_list_struct *ap, unsigned char type) {
     }
     return addr;
 }
-typedef struct Unk911F8 {
-    struct Unk911F8 *prev;
-    struct Unk911F8 *next;
-    s32 a;
-    u32 flags;
-    s32 (*cb)(void);
-} Unk911F8;
