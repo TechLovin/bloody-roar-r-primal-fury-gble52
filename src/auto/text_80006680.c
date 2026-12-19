@@ -3273,18 +3273,18 @@ s32 fn_800083D4(void) {
 
 s32 fn_800083E8(s32 arg0) {
     extern s32 lbl_801FF478;
-    Node *p;
+    Node *p = &lbl_801A8778;
     Node *next;
-    s32 r = -1;
     s32 pad[2];
+    s32 r = -1;
     lbl_801FF478 = 0;
-    p = (Node *)&lbl_801A8778;
     for (;;) {
+        void *q = (char *)p + 0x10;
         next = p->next;
         if (((ObjA3 *)p)->f8 != NULL) {
-            r = ((s32 (*)(void *, s32))((ObjA3 *)p)->f8)((char *)p + 0x10, arg0);
+            r = ((s32 (*)(void *, s32))((ObjA3 *)p)->f8)(q, arg0);
         }
-        if (next == (Node *)&lbl_801A8778) break;
+        if (next == &lbl_801A8778) break;
         p = next;
     }
     return r;
@@ -12339,13 +12339,13 @@ void fn_8001B6A4(void *arg0) {
 void fn_8001B7A0(void *arg0, int arg1, int arg2) {
     void fn_8000A244(s32, s32, s32);
     s32 fn_8003FF88(s32);
-    s32 r = fn_8003FF88(-1);
-    switch (r) {
+    switch (fn_8003FF88(-1)) {
+    case 3:
+    case 4:
+    case 5:
+        return;
     case 6:
-        break;
     default:
-        if (r >= 6) break;
-        if (r >= 3) return;
         break;
     }
     if (*(int *)((char *)arg0 + 0x10) == 0) {
