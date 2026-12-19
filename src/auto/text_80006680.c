@@ -10792,7 +10792,7 @@ s32 fn_8003D9D4(s32 a0, s32 arg1) {
         u32 p = ((u32 *)&lbl_801AAFF8)[0x19A + i];
         if (p != 0 && arg0 != p && (*(u32 *)p & 1)) {
             if (arg1 == 0 || ++cnt >= arg1) {
-                res = *(s32 *)((u8 *)&lbl_801AAFF8 + i * 4 + 0x668);
+                res = fn_80023E8C(i);
                 break;
             }
         }
@@ -21045,13 +21045,13 @@ s32 fn_800C8FB4(s32 arg0, void *arg1v, void *arg2v, void *arg3v, void *arg4v) {
     extern void fn_800ED4AC(void *, void *, s32, s32, s32, ...);
     char *arg1 = arg1v;
     char *t;
-    char *cnt;
     s32 *f;
-    char *node;
     char *it;
     char *e;
     s32 n;
-    if (strlen(arg1) >= 0x20) {
+    char *node;
+    char *cnt;
+    if ((u32)strlen(arg1) >= 0x20) {
         return 0;
     }
     t = fn_80163148(0xB, 0xA);
