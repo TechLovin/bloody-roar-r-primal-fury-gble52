@@ -8284,14 +8284,18 @@ void fn_8001B068(void *arg0, f32 farg0, f32 farg1, f32 farg2, f32 farg3) {
     f32 var_f2;
     f32 var_f30;
     f32 var_f31;
+    f32 first;
     s32 obj;
 
     if (arg0 == NULL) {
         fn_801615F4(file + 0xC, 0x13D, &lbl_801FD9F0);
     }
     obj = ((s32 *)arg0)[1];
-    var_f31 = fn_8014398C(obj);
-    var_f31 = (var_f31 > lbl_80200338) ? var_f31 : lbl_8020033C;
+    first = fn_8014398C(obj);
+    var_f31 = first;
+    if (!(first > lbl_80200338)) {
+        var_f31 = lbl_8020033C;
+    }
     if (!(var_f31 > lbl_80200338)) {
         fn_801615F4(file + 0xC, 0x14E, file + 0x18);
     }
@@ -17646,18 +17650,18 @@ void fn_80051E30(s32 arg0) {
     }
 }
 
-s32 fn_80052580(void *arg0, s32 arg1) {
+s32 fn_80052580(Fn52580Obj *arg0, s32 arg1) {
     s32 i;
     if (arg1 == 5) {
         return 5;
     }
     for (i = 0; i < 18; i++) {
-        if (arg1 == (*(s32 **)((u8 *)arg0 + 0x18))[i]) {
+        if (arg1 == arg0->list[i]) {
             return i;
         }
     }
     for (i = 0; i < 18; i++) {
-        if (!((*(s32 **)((u8 *)arg0 + 0x18))[i] & 0x1000)) {
+        if (!(arg0->list[i] & 0x1000)) {
             return i;
         }
     }
