@@ -17008,7 +17008,7 @@ s32 fn_8002BBA8(s32 *arg0, u32 arg1) {
 }
 
 void fn_80036C2C(char *arg0, s32 arg1);
-static inline void hudUpdate(HudSelf *self, HudSrc *A, HudSrc *B, HudCtr *p, u32 flag)
+static void hudUpdate(HudSelf *self, HudSrc *A, HudSrc *B, HudCtr *p, u32 flag)
 {
     s32 hp = B->unk144 + B->unk146;
     if (A->unk254 > 0) {
@@ -21239,7 +21239,7 @@ s32 fn_80038D50(u8 *arg0, u16 arg1) {
     case 5:
         if (fn_8000A720((s16 *)(arg0 + 0x30), 0, 0xFF, 1)) {
             f64 t = *(s16 *)(arg0 + 0x30);
-            *(f32 *)(lbl_801A8C14 + 0xC) = lbl_80200654 * t;
+            *(f32 *)(lbl_801A8C14 + 0xC) = lbl_80200654 * (f32)t;
             fn_80009974(lbl_801A8C14);
         }
         break;
@@ -52723,9 +52723,9 @@ MenuNode *fn_800BCFA0(char *arg0, char *arg1, s32 arg2) {
     extern void fn_800EF0E8(void *, const char *);
     extern void *fn_80007870(void *, s32);
     extern void fn_800077F8(void *, void *);
-    char sp18[0x80];
+    char spA4[0x1c];
     Dirent d;
-    char spA4[0x20];
+    char sp18[0x80];
     MenuNode *r30 = NULL;
     s32 n = 0;
     s32 i;
