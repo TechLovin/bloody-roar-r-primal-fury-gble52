@@ -7322,8 +7322,8 @@ static inline s32 find5CP(u8 *p, s32 st) {
 extern void (*lbl_801A8598[4])(s32, s32, s32, s32);
 extern void fn_8017533C(void *, s32, s32, u16, s32, u16, s32, s32);
 extern void fn_8017564C(void *, s32, s32, u16, s32, s32, u16, s32, s32);
-typedef struct { u8 pad0[0x8]; u8 *f8; u8 pad1[0xC]; s32 f14; s32 f18; u8 pad2[0x1C]; } In34;
-typedef struct { u8 pad0[0x10]; u16 f10[4]; s32 f18[4]; u8 pad1[0x8]; u16 f28; u8 pad2[6]; u8 f30; u8 f31; u8 pad3[2]; u8 f34; u8 pad4[3]; } Pl38;
+typedef struct { u8 pad0[0x8]; u8 *f8; u8 pad1[0x8]; s32 f14; s32 f18; u8 pad2[0x18]; } In34;
+typedef struct { u8 pad0[0x10]; u16 f10[4]; s32 f18[4]; u16 f28; u8 pad2[6]; u8 f30; u8 f31; u8 pad3[2]; u8 f34; u8 pad4[3]; } Pl38;
 typedef struct { Pl38 pl[3]; u8 pad[0x61DC - 3 * 0x38]; s32 *f61DC; } Ctx;
 typedef struct { u8 pad[0x1400]; Ent5C ent[3]; u8 pad2[0x1578 - 0x1400 - 3 * 0x60]; s32 f1578; u8 f157C[0x60]; } G5C;
 static inline s32 find5CE(Ent5C *e, s32 st) {
@@ -14003,6 +14003,62 @@ void fn_80174E4C(PlaneA *arg0, PlaneB *arg1, s32 arg2, s32 arg3) {
         arg1++;
         arg0++;
     }
+}
+
+void fn_8017630C(Ctx *arg0, In34 *arg1, s32 arg2, s32 arg3) {
+    Ctx *c = arg0;
+    Pl38 *pl = arg0->pl;
+    In34 *in = arg1;
+    s32 plane = 0;
+    s32 sel = (arg3 & 1) | ((arg2 << 1) & 2);
+    s32 base = (arg2 >> 1) + arg1->f18 + ((arg3 >> 1) - 0x10) * arg0->pl[0].f28 - 0x20;
+    s32 **pp = &c->f61DC;
+    do {
+        u16 *idx = pl->f10;
+        s32 *off = pl->f18;
+        s32 cnt = pl->f34;
+        s32 x = (arg2 >> (pl->f30 + 1)) + (((arg3 >> (pl->f31 + 1)) * pl->f28) + in->f18);
+        s32 i = 0;
+        for (; i < cnt; i++) {
+            u32 t = in->f8[*idx++ * 2 + 1] & 0xF;
+            switch (t) {
+            case 0: {
+                s32 o = *off++;
+                lbl_801A8598[sel](in->f14 + o, pl->f28, x + o, pl->f28);
+                break;
+            }
+            case 1: {
+                s32 o = *off++;
+                fn_8017533C(arg0, in->f14 + o, x + o, pl->f28, base, arg0->pl[0].f28, plane, sel);
+                break;
+            }
+            case 6: {
+                s32 *s = *pp;
+                s32 o = *off++;
+                s32 *d = (s32 *)(in->f14 + o);
+                u16 st = pl->f28;
+                *d = s[0];
+                d = (s32 *)((u8 *)d + st);
+                *d = s[1];
+                d = (s32 *)((u8 *)d + st);
+                *d = s[2];
+                d = (s32 *)((u8 *)d + st);
+                *d = s[3];
+                *pp = s + 4;
+                break;
+            }
+            default: {
+                s32 o = *off++;
+                fn_8017564C(arg0, in->f14 + o, x + o, pl->f28, t, base, arg0->pl[0].f28, plane, sel);
+                break;
+            }
+            }
+        }
+        plane++;
+        in = (In34 *)((u8 *)in + 0x34);
+        pl++;
+        pp = (s32 **)((u8 *)pp + 0x10);
+    } while (plane < 3);
 }
 
 void fn_80177440(void) {
