@@ -11411,8 +11411,3 @@ void fn_80177E5C(s32 arg0, s32 arg1, s32 arg2, s32 arg3) {
     M2C_UNK fn_80177E80(s32, s32, s32, s32, s32);
     fn_80177E80(arg0, arg1, arg2, arg3, arg2);
 }
-typedef struct { u8 pad[0xE]; u8 a; u8 b; } E98Ent;
-typedef struct { u8 a; u8 pad; u8 b; u8 pad2; E98Ent *e; } E98Slot;
-typedef struct { u8 pad[0x21]; u8 v; u8 pad2[0x22]; E98Slot s[1]; } E98Obj;
-typedef struct { u8 pad[0xC]; u8 c[4][2]; } E98Q;
-typedef struct { u8 pad[0x29C]; u32 t[4][4]; } E98T;
