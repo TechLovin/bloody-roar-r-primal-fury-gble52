@@ -478,6 +478,9 @@ typedef struct Own8001C { u8 pad0[0x120]; u32 f120; u8 pad124[0x10]; u32 f134; }
 typedef struct Chr8001C { u8 pad0[4]; s32 f4; u8 pad8[0x30]; Own8001C *f38; u8 pad3C[4]; struct { u8 pad[0x18]; u32 f18; u32 f1C; } *f40; u8 pad44[0xC8]; u32 *f10C; u8 pad110[0x24]; u32 f134; u8 pad138[4]; s32 f13C; u8 pad140[0x12C]; s32 f26C; s32 f270; s32 f274; s32 f278; u8 pad27C[4]; s32 f280; u8 pad284[0x590]; s32 f814; } Chr8001C;
 void fn_8002B078();
 void fn_80034170(void *);
+typedef struct Ent8001BF44 {
+    u32 f0; u8 pad4[0x1C]; s32 f20; u8 pad24[0xFC]; u32 f120; u32 f124; u32 f128; u8 pad12C[8]; u32 f134; u8 pad138[4]; s32 f13C; s32 f140; u8 pad144[0x70]; f32 f1B4; f32 f1B8; u8 pad1BC[0x60]; s32 f21C; s32 f220; u8 pad224[4]; s32 f228; u8 pad22C[4]; s32 f230; u8 pad234[4]; s32 f238; u8 pad23C[0x2C]; s32 f268; s32 f26C; s32 f270; s32 f274; u8 pad278[0x14]; s32 f28C; s32 f290;
+} Ent8001BF44;
 typedef struct HeapBlk { struct HeapBlk *next; struct HeapBlk *prev; u32 size; s32 used; } HeapBlk;
 extern f32 lbl_802002A0;
 typedef struct { s32 hdr; u8 *ents; u8 *srcs; u8 pad[0x20]; s32 n; } EntList;
@@ -17475,6 +17478,28 @@ void fn_80091570(u8 arg0, u8 arg1) {
         fn_8010A324();
         fn_8010A350(arg1);
     }
+}
+
+void fn_80091B40(f32 *p, s32 r, s32 g, s32 b, s32 a) {
+    extern f32 lbl_80200EB8;
+    extern f32 lbl_80200ECC;
+    u8 sp30[0x30];
+    f32 x, y, z;
+    fn_8014DE0C(0, 2);
+    fn_8014428C(fn_80145108(), (void *)sp30);
+    fn_8011DC60(sp30, 0);
+    fn_8013CCF0(6, 5);
+    fn_80119668(0xA8, 0, 6);
+    x = p[0]; y = p[1]; z = p[2];
+    PV_80091CEC(x + lbl_80200ECC, y, z, r, g, b, a)
+    PV_80091CEC(x - lbl_80200ECC, y, z, r, g, b, a)
+    PV_80091CEC(x, y + lbl_80200ECC, z, r, g, b, a)
+    PV_80091CEC(x, y - lbl_80200ECC, z, r, g, b, a)
+    PV_80091CEC(x, y, z + lbl_80200ECC, r, g, b, a)
+    PV_80091CEC(x, y, z - lbl_80200ECC, r, g, b, a)
+    fn_80119668(0xA8, 0, 2);
+    PV_80091CEC(p[0], p[1], p[2], 0x40, 0x40, 0x40, 0xFF)
+    PV_80091CEC(p[0], lbl_80200EB8, p[2], 0x40, 0x40, 0x40, 0xFF)
 }
 
 extern f32 lbl_80200EB8;
