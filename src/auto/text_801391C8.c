@@ -2254,12 +2254,13 @@ s32 fn_8013F7BC(s32 a0) {
     void *r;
     Obj14167C *res;
     u16 *p;
-    u32 fl;
     if (arg0 != 0) {
+        u32 fl;
         d = fn_8013F95C();
         fl = arg0->flags;
         if (d != 0) {
-            d->flags = d->flags | (fl & 0x30000000);
+            u32 cur = d->flags;
+            d->flags = cur | (fl & 0x30000000);
         }
         fn_801406EC(d, lbl_80201AF0);
         fn_801406FC(d, arg0->f4);
@@ -7170,17 +7171,19 @@ void fn_80158390(s32 *arg0, void *arg1, f32 farg0) {
     f32 sp2C[3];
     f32 sp20[3];
     f32 sp14[3];
+    u8 *file;
 
+    file = lbl_801A7218;
     if (arg0 == NULL) {
-        fn_801615F4(lbl_801A7218, 0x219, &lbl_801FF318);
+        fn_801615F4(file, 0x219, &lbl_801FF318);
     }
     if (arg1 == NULL) {
-        fn_801615F4(lbl_801A7218, 0x21A, &lbl_801FF320);
+        fn_801615F4(file, 0x21A, &lbl_801FF320);
     }
     switch (M2C_FIELD(arg1, u16 *, 8) & 3) {
     case 1:
         if (!(farg0 > lbl_80201DB8)) {
-            fn_801615F4(lbl_801A7218, 0x21E, lbl_801A7218 + 0x11C);
+            fn_801615F4(file, 0x21E, file + 0x11C);
         }
         fn_801436D0(arg0[1], sp20);
         fn_8014206C(arg1, sp14);
@@ -7194,7 +7197,7 @@ void fn_80158390(s32 *arg0, void *arg1, f32 farg0) {
         fn_80143814(arg0[1], sp2C);
         break;
     default:
-        fn_801615F4(lbl_801A7218, 0x22E, &lbl_801FF328);
+        fn_801615F4(file, 0x22E, &lbl_801FF328);
         break;
     }
 }
@@ -10249,3 +10252,11 @@ void fn_80177E5C(s32 arg0, s32 arg1, s32 arg2, s32 arg3) {
     M2C_UNK fn_80177E80(s32, s32, s32, s32, s32);
     fn_80177E80(arg0, arg1, arg2, arg3, arg2);
 }
+typedef struct {
+    u8 pad0[4];
+    u8 *buf;
+    u16 w;
+    u16 h;
+    u16 stride;
+    u8 pad[0x38 - 0xE];
+} Fn171B14Ch;
