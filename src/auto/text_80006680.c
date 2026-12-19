@@ -2956,7 +2956,7 @@ s32 fn_8000AD80(void *arg) {
     extern char lbl_801FD8A0;
     u32 *a = arg;
     s16 *p = lbl_801AA1F8;
-    s16 *r;
+    s16 *r = &p[1];
     s16 *b = &p[2];
     s16 *q;
     s32 t;
@@ -2969,8 +2969,7 @@ s32 fn_8000AD80(void *arg) {
     t = *q;
     if (t != 0) {
         *q = t - 1;
-        r = &p[1];
-        p[0] = p[1];
+        p[0] = *r;
         if (*q == 0) {
             p[0] = 0;
             *r = 0;
@@ -2984,7 +2983,6 @@ s32 fn_8000AD80(void *arg) {
     if (f != 0) {
         return f(*(u32 *)((char *)p + 0xC), arg);
     }
-    r = &p[1];
     if (*r == 0) {
         if (a[10] & 0x1000) {
             fn_8008F5E8(0x300, 2, 0x7F00, 0);
@@ -34484,7 +34482,3 @@ void *__va_arg(__va_list_struct *ap, unsigned char type) {
 }
 typedef struct Ent { s32 a; s32 b; s32 c; s32 d; u8 e; u8 pad; u16 f; s32 g; } Ent;
 extern void fn_800B1104(void);
-typedef struct { f32 x, y, z; } V3_455E8;
-static inline void v3sub_455E8(V3_455E8 *a, V3_455E8 *b, V3_455E8 *o) { o->x = a->x - b->x; o->y = a->y - b->y; o->z = a->z - b->z; }
-static inline void v3scale_455E8(V3_455E8 *a, f32 s, V3_455E8 *o) { o->x = a->x * s; o->y = a->y * s; o->z = a->z * s; }
-static inline void v3add_455E8(V3_455E8 *a, V3_455E8 *b, V3_455E8 *o) { o->x = a->x + b->x; o->y = a->y + b->y; o->z = a->z + b->z; }
