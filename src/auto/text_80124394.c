@@ -40,3 +40,55 @@ extern void fn_80123B2C(void *);
     } \
     lbl_801FFCE0 |= 1 << (i);
 
+void fn_80124394(u8 arg0, u16 arg1, u8 arg2, s8 arg3, s32 arg4) {
+    u32 sp14 = arg1;
+    SndEnt *e;
+    s32 i;
+    u8 t;
+    f32 zero = lbl_80201910;
+    f32 one = lbl_8020193C;
+    if (arg1 != 0) {
+        fn_801361D4(&sp14);
+    }
+    switch (arg2) {
+    case 0xFF:
+        e = (SndEnt *)(lbl_801E1618 + 0x5D4);
+        for (i = 0; i < 0x20; i++, e++) {
+            if (e->type == 0 || e->type == 1) {
+                SND_SET(e, i, lbl_80201904 * (f32)arg0, -1);
+            }
+        }
+        return;
+    case 0xFC:
+        e = (SndEnt *)(lbl_801E1618 + 0x5D4);
+        for (i = 0; i < 0x20; i++, e++) {
+            if (e->type == 2 || e->type == 3) {
+                SND_SET(e, i, lbl_80201904 * (f32)arg0, -1);
+            }
+        }
+        return;
+    case 0xFA:
+        t = 2;
+        goto loop;
+    case 0xFB:
+        t = 3;
+        goto loop;
+    case 0xFD:
+        t = 0;
+        goto loop;
+    case 0xFE:
+        t = 1;
+    loop:
+        e = (SndEnt *)(lbl_801E1618 + 0x5D4);
+        for (i = 0; i < 0x20; i++, e++) {
+            if (e->type == t) {
+                SND_SET(e, i, lbl_80201904 * (f32)arg0, -1);
+            }
+        }
+        return;
+    default:
+        e = (SndEnt *)(lbl_801E1618 + 0x5D4) + arg2;
+        SND_SET(e, arg2, lbl_80201904 * (f32)arg0, arg4);
+        return;
+    }
+}
