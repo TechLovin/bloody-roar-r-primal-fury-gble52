@@ -7136,6 +7136,115 @@ void fn_80147468(void *arg0) {
     lbl_801FFF20 = 0;
 }
 
+void fn_80147538(Fn80147538Obj *obj, s32 a, s32 b, f32 *out) {
+    extern char lbl_801FF120;
+    extern u8 lbl_801A63B8[];
+    extern u8 lbl_801A63E8[];
+    extern void fn_801615F4(void *, int, void *);
+    extern void fn_8016164C(void *, s32, void *);
+    Fn80147538Idx *idx = obj->info;
+    u8 *tbl = (u8 *)obj->tables[a];
+    u32 i;
+    Fn80147538Fmt *fmt;
+    s32 type;
+    u8 *p;
+    s32 sh;
+    int pad[4];
+
+    if (idx->idxType == 3) {
+        i = (tbl[b * 2] << 8) + tbl[b * 2 + 1];
+    } else {
+        i = tbl[b];
+    }
+    if (idx->unk8 != 1) {
+        fn_801615F4(&lbl_801FF120, 0x438, lbl_801A63B8);
+    }
+    fmt = obj->info;
+    p = fmt->data + i * fmt->stride;
+    type = fmt->type;
+    if (type == 4) {
+        memcpy(out, p, 0xC);
+        return;
+    }
+    sh = 1 << fmt->shift;
+    switch (type) {
+    case 0:
+        out[0] = (f32)p[0] / (f32)sh;
+        out[1] = (f32)p[1] / (f32)sh;
+        out[2] = (f32)p[2] / (f32)sh;
+        break;
+    case 1:
+        out[0] = (f32)((s8 *)p)[0] / (f32)sh;
+        out[1] = (f32)((s8 *)p)[1] / (f32)sh;
+        out[2] = (f32)((s8 *)p)[2] / (f32)sh;
+        break;
+    case 2:
+        out[0] = (f32)((u16 *)p)[0] / (f32)sh;
+        out[1] = (f32)((u16 *)p)[1] / (f32)sh;
+        out[2] = (f32)((u16 *)p)[2] / (f32)sh;
+        break;
+    case 3:
+        out[0] = (f32)((s16 *)p)[0] / (f32)sh;
+        out[1] = (f32)((s16 *)p)[1] / (f32)sh;
+        out[2] = (f32)((s16 *)p)[2] / (f32)sh;
+        break;
+    default:
+        fn_8016164C(&lbl_801FF120, 0x463, lbl_801A63E8);
+        break;
+    }
+}
+
+void fn_801478C4(VtxSrc478C4 *src, int a, int b, f32 *out) {
+    extern char lbl_801FF120;
+    extern char lbl_801A6404[];
+    extern char lbl_801A6434[];
+    VtxFmt478C4 *f = src->fmt;
+    u8 *tbl = src->idx[a];
+    u32 i;
+    u8 *p;
+    int d;
+    if (f->idxType == 3) {
+        i = (tbl[b * 2] << 8) + tbl[b * 2 + 1];
+    } else {
+        i = tbl[b];
+    }
+    if (f->unk8 != 0) {
+        fn_801615F4(&lbl_801FF120, 0x477, lbl_801A6404);
+    }
+    f = src->fmt;
+    p = f->data + i * f->stride;
+    if (f->compType == 4) {
+        memcpy(out, p, 12);
+        return;
+    }
+    d = 1 << f->shift;
+    switch (f->compType) {
+    case 0:
+        out[0] = (f32)p[0] / (f32)d;
+        out[1] = (f32)p[1] / (f32)d;
+        out[2] = (f32)p[2] / (f32)d;
+        break;
+    case 1:
+        out[0] = (f32)((s8 *)p)[0] / (f32)d;
+        out[1] = (f32)((s8 *)p)[1] / (f32)d;
+        out[2] = (f32)((s8 *)p)[2] / (f32)d;
+        break;
+    case 2:
+        out[0] = (f32)((u16 *)p)[0] / (f32)d;
+        out[1] = (f32)((u16 *)p)[1] / (f32)d;
+        out[2] = (f32)((u16 *)p)[2] / (f32)d;
+        break;
+    case 3:
+        out[0] = (f32)((s16 *)p)[0] / (f32)d;
+        out[1] = (f32)((s16 *)p)[1] / (f32)d;
+        out[2] = (f32)((s16 *)p)[2] / (f32)d;
+        break;
+    default:
+        fn_8016164C(&lbl_801FF120, 0x4A2, lbl_801A6434);
+        break;
+    }
+}
+
 extern char lbl_801A6478[];
 void fn_80148534(GXVtxDesc148 *desc, f32 *pos, f32 *nrm) {
     int k;
@@ -16641,6 +16750,101 @@ void fn_80165028(s32 arg0, u16 *arg1, s32 *arg2, s32 arg3, s32 *arg4) {
     default:
         fn_800F8BAC(str, 0x74, str + 0x3C);
         break;
+    }
+}
+
+void fn_80165148(u8 *arg0, s32 *arg1, s32 *arg2) {
+    s32 start;
+    s32 end;
+    u32 *tbl;
+    s32 i;
+    s32 n;
+    u32 *p;
+    u32 j;
+    u32 *e;
+
+    switch (*(u16 *)arg0) {
+    case 0:
+        n = *(s32 *)(arg0 + 4);
+        tbl = (u32 *)(arg0 + 8);
+        end = n;
+        start = 0;
+        for (i = 0; i < n; i++) {
+            ((u32 *)arg0)[i + 2] += (u32)arg0;
+        }
+        break;
+    case 0x40:
+    case 0x41:
+    case 0x42:
+    case 0x43:
+        start = *(s32 *)(arg0 + 4);
+        end = *(s32 *)(arg0 + 8) + start;
+        tbl = (u32 *)(arg0 + 0xC) - start;
+        for (i = 0; i < *(s32 *)(arg0 + 8); i++) {
+            s32 *q = (s32 *)arg0 + i;
+            if (q[3] != 0) {
+                q[3] += (s32)arg0;
+            }
+        }
+        break;
+    }
+    for (i = start; i < end; i++) {
+        if (tbl[i] != 0) {
+            *(u32 *)(tbl[i] + 8) &= 0xF1FFFFFF;
+            *(u32 *)(tbl[i] + 8) |= 0x08000000;
+        }
+    }
+    n = arg1[0];
+    for (i = 0; i < n; i++) {
+        if (arg1[i + 1] != 0) {
+            arg1[i + 1] += (s32)arg1;
+        }
+    }
+    for (i = 0; i < n; i++) {
+        if (arg1[i + 1] != 0) {
+            for (j = 0; j < ((RelocEnt *)arg1[i + 1])->count; j++) {
+                e = &((RelocEnt *)arg1[i + 1])->slots[j];
+                if (*e != 0) {
+                    *e += (u32)arg1;
+                }
+            }
+            p = (u32 *)arg1[i + 1];
+            if (p[1] == 8 || p[1] - 9 <= 1) {
+                if (((RelocEnt *)p)->unk16 & 1) {
+                    e = &((RelocEnt *)p)->slots[p[0]];
+                    if (*e != 0) {
+                        *e += (u32)arg1;
+                    }
+                } else if (((RelocEnt *)p)->unk14 != 0) {
+                    for (j = p[0]; j < ((RelocEnt *)arg1[i + 1])->count + ((RelocEnt *)arg1[i + 1])->unk14; j++) {
+                        e = &((RelocEnt *)arg1[i + 1])->slots[j];
+                        if (*e != 0) {
+                            *e += (u32)arg1;
+                        }
+                    }
+                } else {
+                    for (j = p[0]; j < ((RelocEnt *)arg1[i + 1])->count * 2; j++) {
+                        e = &((RelocEnt *)arg1[i + 1])->slots[j];
+                        if (*e != 0) {
+                            *e += (u32)arg1;
+                        }
+                    }
+                }
+            }
+        }
+    }
+    if (arg2 != 0) {
+        for (i = 0; i < n; i++) {
+            if (arg2[i + 1] != 0) {
+                arg2[i + 1] += (s32)arg2;
+                p = (u32 *)arg2[i + 1];
+                for (j = 0; j < p[0]; j++) {
+                    if (p[j + 1] != 0) {
+                        p[j + 1] += (u32)arg2;
+                    }
+                }
+            }
+        }
     }
 }
 
