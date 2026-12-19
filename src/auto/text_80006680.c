@@ -7,6 +7,11 @@ static inline void push_free(s32 **head, s32 *n) {
 }
 
 typedef struct { f32 x, y, z; } LV3;
+typedef union { u8 u8; u16 u16; u32 u32; f32 f32; } GXWGPipeF;
+extern volatile GXWGPipeF GXWGFifoF : 0xCC008000;
+extern f32 lbl_8020114C;
+void fn_80119668(u32, u32, u16);
+void fn_801197CC(u32, u32);
 typedef struct { f32 a, b, c, d; } V4_17;
 static inline void snd_put16(u8 **cur, u32 v) {
     u8 *q = *cur;
@@ -7593,11 +7598,11 @@ void fn_80039F24(u8 *arg0) {
     extern f64 lbl_80200688;
     extern f64 lbl_80200690;
     extern f32 lbl_802006B8;
-    union { f64 d; f32 f[2]; } sp;
+    union { f64 d[2]; f32 f[4]; } sp;
     f32 f1, f2, f3, f4, f31;
 
-    f2 = *(f32 *)(arg0 + 0x180);
     f31 = *(f32 *)(arg0 + 0x154);
+    f2 = *(f32 *)(arg0 + 0x180);
     f3 = *(f32 *)(arg0 + 0x1BC);
     f4 = *(f32 *)(arg0 + 0x1C0);
     f1 = f2 - f31;
@@ -17026,6 +17031,43 @@ s32 fn_800E8E4C(u8 *arg0, u32 arg1) {
         break;
     }
     return 0;
+}
+
+s32 fn_800E9068(u8 *a, u8 *b, u32 n) {
+    extern void OSDisableInterrupts(void);
+    extern void OSRestoreInterrupts(void);
+    u32 cnt;
+    u8 **e;
+    u32 i;
+    s32 ret;
+    OSDisableInterrupts();
+    ret = -1;
+    cnt = *(u32 *)(a + 0x12C);
+    e = (u8 **)(b + 8);
+    for (i = 2; i < cnt; i++, e++) {
+        u8 *p = *e;
+        u16 x = *(u16 *)(a + 0x15C);
+        u16 *q = (u16 *)(p + 0xC);
+        u16 y = *q;
+        if (x == y) {
+            if (n > *(u32 *)(p + 4)) {
+                *q = *(u16 *)(a + 0x15A);
+                *(u32 *)(*e + 8) = 0;
+            }
+        } else if ((s32)(y - x) != 1) {
+            *q = *(u16 *)(a + 0x15A);
+            *(u32 *)(*e + 8) = 0;
+        }
+    }
+    e = (u8 **)(b + 8);
+    for (i = 2; i < cnt; i++, e++) {
+        if (*(u32 *)(*e + 8) == 0) {
+            ret = i;
+            break;
+        }
+    }
+    OSRestoreInterrupts();
+    return ret;
 }
 
 void fn_800E9718(void) {
