@@ -1,5 +1,8 @@
 /* Functions from 0x80006680 to 0x800EBFE8, found by decomp-toolkit. */
 #include "common.h"
+#define VM_BASE (*(s32 *)(*(u8 **)((u8 *)a0 + 0x10) + 0x5C))
+#define VM_SP (*(s32 **)(a1 + 0x5C))
+#define VM_FLAG (*(s32 *)(a1 + 0x54))
 #define FLD(p, o, t) (*(t *)((u8 *)(p) + (o)))
 #define Q16(p, o) (*(s16 *)((u8 *)(p) + (o)))
 #define Q32(p, o) (*(s32 *)((u8 *)(p) + (o)))
