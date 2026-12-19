@@ -160,7 +160,7 @@ typedef struct {
 typedef struct { u16 button; s8 stickX; s8 stickY; s8 substickX; s8 substickY; u8 triggerL; u8 triggerR; u8 analogA; u8 analogB; } PadStatusX;
 
 #define PK(r, s, v) ((r) = ((u32)(v) << (s)) | ((r) & ((1u << (s)) - 1)))
-#define NB(v, s, p) (((u32)(v) << (s)) | ((p) & ((1u << (s)) - 1)))
+#define NB(v, s, p) ((((p) & ((1u << (s)) - 1))) | ((u32)(v) << (s)))
 #define REG6(sp, o, hi) (((NB((sp)[(o)+5], 20, NB((sp)[(o)+4], 16, NB((sp)[(o)+3], 12, NB((sp)[(o)+2], 8, NB((sp)[(o)+1], 4, (sp)[(o)])))))) & 0xFFFFFF) | (hi))
 #define SETF(r, n, s, v) ((r) = ((r) & ~(((1 << (n)) - 1) << (s))) | ((u32)(v) << (s)))
 s32 fn_800F3B8C(s32, s32, u32 *, s32, s32);
@@ -19818,14 +19818,10 @@ void fn_80119E44(u8 *arg0, u32 arg1) {
 void fn_80119EAC(u8 aa, u8 *sp, u8 vf, u8 *vp) {
     u32 r0, r1, r2, r3, f0, f1;
     if (aa) {
-        r0 = sp[0]; PK(r0, 4, sp[1]); PK(r0, 8, sp[2]); PK(r0, 12, sp[3]); PK(r0, 16, sp[4]); PK(r0, 20, sp[5]);
-        r0 = (r0 & 0xFFFFFF) | 0x01000000;
-        r1 = sp[6]; PK(r1, 4, sp[7]); PK(r1, 8, sp[8]); PK(r1, 12, sp[9]); PK(r1, 16, sp[10]); PK(r1, 20, sp[11]);
-        r1 = (r1 & 0xFFFFFF) | 0x02000000;
-        r2 = sp[12]; PK(r2, 4, sp[13]); PK(r2, 8, sp[14]); PK(r2, 12, sp[15]); PK(r2, 16, sp[16]); PK(r2, 20, sp[17]);
-        r2 = (r2 & 0xFFFFFF) | 0x03000000;
-        r3 = sp[18]; PK(r3, 4, sp[19]); PK(r3, 8, sp[20]); PK(r3, 12, sp[21]); PK(r3, 16, sp[22]); PK(r3, 20, sp[23]);
-        r3 = (r3 & 0xFFFFFF) | 0x04000000;
+        r0 = REG6(sp, 0, 0x01000000);
+        r1 = REG6(sp, 6, 0x02000000);
+        r2 = REG6(sp, 12, 0x03000000);
+        r3 = REG6(sp, 18, 0x04000000);
     } else {
         r0 = 0x01666666; r1 = 0x02666666; r2 = 0x03666666; r3 = 0x04666666;
     }
