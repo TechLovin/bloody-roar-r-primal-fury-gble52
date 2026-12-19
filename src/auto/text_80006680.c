@@ -3,7 +3,7 @@
 extern void fn_80010A64(void *, void *, void *);
 extern void fn_80102FE4(void *, void *, void *);
 #define F123_tail(o) do { \
-    u8 *s, *p; \
+    u8 *p, *s; \
     **(u32 **)((o) + 0x38) &= ~0x1D0; \
     s = *(u8 **)((o) + 0x38); \
     p = *(u8 **)(s + 0xA8); \
@@ -17326,6 +17326,7 @@ s32 fn_8005A43C(void *unused, char *arg) {
     s32 *cnt = lbl_801FF570;
     char *p = arg;
     char *q = arg;
+    u32 *pad = (u32 *)lbl_801AA12C;
     mask[0] = lbl_80200B28;
     mask[1] = lbl_80200B2C;
     for (i = 0; i < 2; i++) {
@@ -17346,11 +17347,11 @@ s32 fn_8005A43C(void *unused, char *arg) {
                         *(s32 *)(p + 0x17C) += 1;
                         if (*(s32 *)(p + 0x17C) >= 4) *(s32 *)(p + 0x17C) = 0;
                         switch (*(s32 *)(p + 0x17C)) {
-                        case 0: if (*(u32 *)((u8 *)lbl_801AA12C + 0x24) & 4) continue; break;
-                        case 1: if (*(u32 *)((u8 *)lbl_801AA12C + 0x24) & 8) continue; break;
-                        case 2: if (*(u32 *)((u8 *)lbl_801AA12C + 0x24) & 1) continue; break;
-                        case 3: if (*(u32 *)((u8 *)lbl_801AA12C + 0x24) & 2) continue; break;
-                        case 4: if (*(u32 *)((u8 *)lbl_801AA12C + 0x24) & 0x10) continue; break;
+                        case 0: if (pad[9] & 4) continue; break;
+                        case 1: if (pad[9] & 8) continue; break;
+                        case 2: if (pad[9] & 1) continue; break;
+                        case 3: if (pad[9] & 2) continue; break;
+                        case 4: if (pad[9] & 0x10) continue; break;
                         }
                         break;
                     } while (1);
@@ -30583,9 +30584,9 @@ u8 *fn_800CAC80(void *arg0, s32 arg1, s32 arg2, s32 arg3) {
     extern void *memset(void *, s32, u32);
     extern void fn_800085D0(void *);
     u8 *obj;
+    s32 cnt;
     u8 *p;
     s32 i;
-    s32 cnt;
     if (arg1 > 8) {
         return 0;
     }
@@ -30599,14 +30600,15 @@ u8 *fn_800CAC80(void *arg0, s32 arg1, s32 arg2, s32 arg3) {
     memset(obj, 0, 0x70);
     p = obj;
     cnt = arg1 + 1;
-    for (i = 0; i < cnt; i++, p += 4) {
-        s32 *n = *lbl_801FF848;
+    for (i = 0; i < cnt; p += 4, i++) {
+        s32 **h = lbl_801FF848;
+        s32 *n = *h;
         s32 *r;
         if (n == 0) {
             r = 0;
         } else {
             r = n + 1;
-            *lbl_801FF848 = (s32 *)*n;
+            *h = (s32 *)*n;
         }
         *(s32 **)(p + 0x10) = r;
         if (r == 0) {
@@ -30618,14 +30620,15 @@ u8 *fn_800CAC80(void *arg0, s32 arg1, s32 arg2, s32 arg3) {
     }
     *(void **)(*(u8 **)(obj + 0x10) + 0x50) = arg0;
     p = obj;
-    for (i = 0; i < arg2; i++, p += 4) {
-        s32 *n = *lbl_801FF844;
+    for (i = 0; i < arg2; p += 4, i++) {
+        s32 **h = lbl_801FF844;
+        s32 *n = *h;
         s32 *r;
         if (n == 0) {
             r = 0;
         } else {
             r = n + 1;
-            *lbl_801FF844 = (s32 *)*n;
+            *h = (s32 *)*n;
         }
         *(s32 **)(p + 0x34) = r;
         if (r == 0) {
@@ -30646,16 +30649,16 @@ u8 *fn_800CAC80(void *arg0, s32 arg1, s32 arg2, s32 arg3) {
     return obj;
 fail:
     p = obj;
-    for (i = 0; i < *(s32 *)(obj + 0x30); i++, p += 4) {
-        s32 *n = *(s32 **)(p + 0x10);
+    for (i = 0; i < *(s32 *)(obj + 0x30); p += 4, i++) {
         s32 **h = lbl_801FF848;
+        s32 *n = *(s32 **)(p + 0x10);
         *--n = (s32)*h;
         *h = n;
     }
     p = obj;
-    for (i = 0; i < *(s32 *)(obj + 0x54); i++, p += 4) {
-        s32 *n = *(s32 **)(p + 0x34);
+    for (i = 0; i < *(s32 *)(obj + 0x54); p += 4, i++) {
         s32 **h = lbl_801FF844;
+        s32 *n = *(s32 **)(p + 0x34);
         *--n = (s32)*h;
         *h = n;
     }
