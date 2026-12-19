@@ -62702,6 +62702,7 @@ s32 fn_800C2FE4(void *ctx, s32 arg1, s32 *cmd) {
         fn_800C4480(0, *cmd, 8);
         switch (*cmd) {
         default:
+        case 0x47:
             fn_800C4480(0, 0x2F, 0);
         case 0x2E:
         case 0x2F:
