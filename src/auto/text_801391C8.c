@@ -118,8 +118,7 @@ extern u32 lbl_801FD008[];
 #define F(p, o) (*(u32 *)((p) + (o)))
 #define SETUP(hoff, a) \
     do { \
-        q = (u32 *)(hdr + *(u32 *)(arg1 + (hoff))); \
-        v = *q; \
+        v = *(q = (u32 *)(hdr + *(u32 *)(arg1 + (hoff)))); \
         F(ctx, (a) + 4) = v; \
         if (v == 0) { \
             F(ctx, (a)) = 0; \
@@ -15479,7 +15478,7 @@ int fn_80157948(void *arg0, int arg1) {
     }
     memset(p, 0, 8);
     p[1] = arg1;
-    return fn_80157A50(arg0, p);
+    return fn_80157A50(p ? arg0 : arg0, p);
 }
 
 int fn_80157A50(int *arg0, int *arg1) {
@@ -19406,8 +19405,10 @@ void fn_801636FC(void *arg0) {
 
     if (arg0 != NULL) {
         temp_r4 = M2C_FIELD(arg0, u16 *, 4);
-        var_r0 = temp_r4 == (u16)(0x10000 - 1);
-        if (var_r0 == 0) {
+        var_r0 = temp_r4 == 0xFFFF;
+        if (var_r0 != 0) {
+
+        } else {
             M2C_FIELD(arg0, u16 *, 4) = (u16) (temp_r4 - 1);
             var_r0 = -(s32) temp_r4 == 0;
         }
@@ -23621,7 +23622,7 @@ void fn_801774F8(Fn7F8Src *arg0, u8 *arg1) {
 
 void fn_8017795C(u8 **arg0, u8 *arg1, u8 *arg2) {
     u8 *ctx = *arg0;
-    u8 *hdr = arg1 + 0x48;
+    u32 hdr = (u32)arg1 + 0x48;
     s32 i;
     u8 *p;
     s32 *s;
