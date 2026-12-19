@@ -7141,7 +7141,7 @@ s32 fn_8010CE3C(s32 arg0, void (*arg1)(s32, s32)) {
     p->len = 5;
     p->unkA4 = 1;
     p->unkA8 = 3;
-    r = fn_8010CB54(arg0, 0, arg1, 1, 5);
+    r = fn_8010CB54(arg0, 0, arg1, p->unkA4, p->len);
     if (r == -1) {
         return 0;
     }
