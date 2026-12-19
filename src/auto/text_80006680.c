@@ -6676,6 +6676,27 @@ void fn_80025FD0(u8 *arg0, s32 arg1) {
     }
 }
 
+void fn_800260CC(s32 arg0) {
+    extern St80026 lbl_801AB6B0;
+    St80026 *s = &lbl_801AB6B0;
+    int i, j;
+    if (!(s->fC & 8) && (s->fC & 1) && s->f10 >= 0) {
+        s->fC |= 8;
+        return;
+    }
+    s->fC = 1;
+    s->f10 = arg0;
+    s->f14 = -1;
+    s->f18 = 0;
+    s->f1C = 0;
+    for (i = 0; i < 16; i++) {
+        for (j = 0; j < 16; j++) s->w[i][j] = 0;
+        for (j = 0; j < 16; j++) s->b[i][j] = 0;
+    }
+    s->f520 = 0;
+    if (s->f524 != 0) *s->f524 = 0;
+}
+
 void fn_800261E8(s32 arg0) {
     extern s32 lbl_801AB6B0[];
     lbl_801AB6B0[3] &= ~arg0;
@@ -17737,6 +17758,56 @@ void fn_800E8B54(void) {
     }
 }
 
+s32 fn_800E8D34(void) {
+    extern s32 fn_80007108();
+    extern void fn_80007420(s32);
+    extern void fn_8000709C(void);
+    extern void fn_800072EC(void);
+    extern void fn_800070DC(void);
+    extern void fn_80007564(void);
+    extern void fn_80008310(s32, s32);
+    extern void fn_80009DF8(void);
+    extern void fn_8000D294(s32);
+    extern u8 fn_801507F8(void);
+    extern void fn_800E8E4C(void *, s32);
+    extern void fn_800A3C58(s32, s32);
+    extern void fn_800A3EA8(void);
+    extern void fn_80163388(void);
+    struct { s32 w[7]; s32 a; s32 tail[10]; } s;
+    s32 pad;
+
+    pad = 0;
+    s.a = 0;
+    fn_800A3C58(0x100, 0);
+    fn_80007420(0);
+    fn_8000709C();
+    *(s32 *)(lbl_801A8D78 + 0x4C) = 0;
+    *(s32 *)(lbl_801A8D78 + 0x50) = 0;
+    while (*(s32 *)(lbl_801A8D78 + 0x4C) >= 0) {
+        *(s32 *)(lbl_801A8D78 + 0x3C) = fn_801507F8();
+        while (*(u32 *)(lbl_801A8D78 + 0x3C) != 0) {
+            fn_80009DF8();
+            fn_80008310(0, 5);
+            fn_80163388();
+            fn_80008310(5, 0x19);
+            *(s32 *)(lbl_801A8D78 + 0x3C) = *(s32 *)(lbl_801A8D78 + 0x3C) - 1;
+        }
+        fn_80007108();
+        fn_8000D294(0);
+        *(s32 *)(lbl_801A8D78 + 0x3C) = 0;
+        fn_80009DF8();
+        fn_800E8E4C(&s, 0);
+        fn_80008310(0, 5);
+        fn_80163388();
+        fn_80008310(5, 0x19);
+        fn_800072EC();
+    }
+    fn_800070DC();
+    fn_80007564();
+    fn_800A3EA8();
+    return *(s32 *)(lbl_801A8D78 + 0x4C);
+}
+
 s32 fn_800E8E4C(u8 *arg0, u32 arg1) {
     extern u32 lbl_801A8C34[];
     extern void fn_800E8F4C(void);
@@ -18264,3 +18335,7 @@ void *__va_arg(__va_list_struct *ap, unsigned char type) {
     }
     return addr;
 }
+typedef struct B6F9C_Obj { u8 pad0[4]; u32 flags; } B6F9C_Obj;
+typedef struct B6F9C_Node { u8 pad0[0xC]; struct B6F9C_Node *next; u8 pad10[0x70]; B6F9C_Obj *obj; } B6F9C_Node;
+typedef struct B6F9C_Ent { u8 pad0[0xA8]; B6F9C_Node *node; u8 padAC[8]; } B6F9C_Ent;
+typedef struct B6F9C_Ctx { u8 pad0[0x34]; s32 count; B6F9C_Ent *ents; } B6F9C_Ctx;
