@@ -29008,21 +29008,10 @@ static inline u8 *fn_80046868_mk(s32 a, s32 b, s32 c) {
 
 #pragma dont_inline on
 s32 fn_80046868() {
-    extern u8 lbl_8020000B;
-    extern void fn_800132CC(u8 *);
-    extern s32 fn_80046740(void);
     void *fn_8016317C(s32);
-    void *fn_801623A4(s32, s32, s32);
-    void fn_801631CC(void *, u8, s32);
-    void fn_80162AD4(void *, void *, s32);
     u8 *h = fn_8016317C(0);
     if (h == NULL) {
-        u8 *n = fn_801623A4(0, 0, 0x80);
-        fn_801631CC(n, lbl_8020000B, fn_80046740());
-        fn_80162AD4(n, fn_800132CC, 0xA);
-        *(s32 *)(n + 0x24) = 0x40100401;
-        *(s32 *)(n + 0x20) = 0;
-        h = n;
+        h = fn_80046868_mk(0, 0, 0x80);
     }
     return *(s32 *)(h + 0x28);
 }
@@ -32706,11 +32695,13 @@ void fn_80054064(char *a) {
             }
             f = p->f38;
             if (f & 4) {
-                ((E54 *)(a + i * 4))->f48 = 0;
+                E54 *q = (E54 *)(a + i * 4);
+                q->f48 = 0;
                 return;
             }
             if (f & 8) {
-                ((E54 *)(a + i * 4))->f48 = 0;
+                E54 *q = (E54 *)(a + i * 4);
+                q->f48 = 0;
                 return;
             }
         }
@@ -55667,16 +55658,15 @@ void fn_800B1ACC(s16 arg0) {
 
 void fn_800B1AE0(u32 arg0, f32 farg0, f32 farg1) {
     extern LblObj *lbl_801FF76C;
-    LblEnt *q;
-    u32 m;
     if (lbl_801FF76C != NULL && arg0 < 4U && !(lbl_801FF76C->flags & 0x800)) {
-        m = ~(1 << arg0);
-        lbl_801FF76C->unk4 &= m;
+        lbl_801FF76C->unk4 &= ~(1 << arg0);
         lbl_801FF76C->e[arg0].v2 = farg0;
         lbl_801FF76C->e[arg0].v0 = farg1;
-        q = &lbl_801FF76C->e[arg0];
-        q->v1 = (q->v2 - q->v3) / q->v0;
-        lbl_801FF76C->unkA &= m;
+        {
+            LblEnt *q = &lbl_801FF76C->e[arg0];
+            q->v1 = (q->v2 - q->v3) / q->v0;
+        }
+        lbl_801FF76C->unkA &= ~(1 << arg0);
     }
 }
 
@@ -63128,10 +63118,12 @@ void fn_800C8F24(char *arg0) {
     extern char lbl_801A8760[];
     extern s32 lbl_801FF820;
     char *n = *(char **)(arg0 + 0xC);
+    char *b;
+    char *a;
     char *e;
     while ((e = *(char **)n) != (char *)1) {
-        char *a = *(char **)(e + 8);
-        char *b = *(char **)(e + 0xC);
+        a = *(char **)(e + 8);
+        b = *(char **)(e + 0xC);
         *(char **)(a + 8) = b;
         *(char **)(b + 4) = a;
         if (*(void **)(e + 0x40) != NULL) {
