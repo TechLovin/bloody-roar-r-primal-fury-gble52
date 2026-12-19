@@ -3,7 +3,7 @@
 
 typedef struct HEnt { struct HEnt *next; struct HEnt *prev; u8 state; u8 idx; u8 pad[0x1868 - 0xA]; } HEnt;
 typedef struct PNode { struct PNode *next; struct PNode *prev; u8 pad[0xC]; } PNode;
-typedef struct Pools { PNode nodes[0x100]; HEnt ents[8]; } Pools;
+typedef struct Pools { PNode nodes[0x100]; HEnt ents[8]; u16 fill[128]; } Pools;
 extern Pools lbl_801D3DD8;
 extern HEnt *lbl_801FFCB4;
 extern s32 lbl_801FFCB8;
