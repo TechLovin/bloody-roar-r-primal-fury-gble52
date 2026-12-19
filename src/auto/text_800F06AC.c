@@ -60,6 +60,7 @@ typedef struct VIInfo { char pad[0x18]; u16 unk18; u16 unk1A; } VIInfo;
 typedef struct GXTexRegion_ {
     u32 image1;
     u32 image2;
+    u32 unk_0x8;
     u8 is32bit;
     u8 isCached;
 } GXTexRegion_;
@@ -7128,6 +7129,7 @@ void fn_8010CA44(s32 arg0, s32 arg1) {
     }
 }
 
+#pragma scheduling off
 s32 fn_8010CE3C(s32 arg0, void (*arg1)(s32, s32)) {
     S_8010CE3C *p = (S_8010CE3C *)(lbl_801D0ED8 + arg0 * 0x110);
     s32 r;
@@ -7154,8 +7156,7 @@ s32 fn_8010CE3C(s32 arg0, void (*arg1)(s32, s32)) {
     }
     return r;
 }
-
-#pragma scheduling off
+#pragma scheduling reset
 s32 fn_8010CF58(s32 arg0, s32 arg1, void *arg2) {
     S_8010CF58 *p = (S_8010CF58 *)(lbl_801D0ED8 + arg0 * 0x110);
     s32 r;
@@ -9732,6 +9733,32 @@ void fn_8011B5F0(u32 *arg0, s32 arg1) {
     r[3] = arg0[2];
 }
 
+void GXInitTexCacheRegion(GXTexRegion_* region, u8 is32bit, u32 tmemEven, s32 sizeEven, u32 tmemOdd, s32 sizeOdd) {
+    u32 size;
+    switch (sizeEven) {
+    case 0: size = 3; break;
+    case 1: size = 4; break;
+    case 2: size = 5; break;
+    }
+    region->image1 = 0;
+    region->image1 = (region->image1 & ~0x7FFF) | (tmemEven >> 5);
+    region->image1 = (region->image1 & ~0x38000) | (size << 15);
+    region->image1 = (region->image1 & ~0x1C0000) | (size << 18);
+    region->image1 = region->image1 & ~0x200000;
+    switch (sizeOdd) {
+    case 0: size = 3; break;
+    case 1: size = 4; break;
+    case 2: size = 5; break;
+    case 3: size = 0; break;
+    }
+    region->image2 = 0;
+    region->image2 = (region->image2 & ~0x7FFF) | (tmemOdd >> 5);
+    region->image2 = (region->image2 & ~0x38000) | (size << 15);
+    region->image2 = (region->image2 & ~0x1C0000) | (size << 18);
+    region->is32bit = is32bit;
+    region->isCached = 1;
+}
+
 void GXInitTlutRegion(s32 *arg0, s32 arg1, s32 arg2) {
     *arg0 = 0;
     *arg0 = (*arg0 & 0xFFFFFC00) | ((u32) (arg1 + 0xFFF80000) >> 9U);
@@ -10367,21 +10394,21 @@ void fn_8011DD18(void *p, u32 arg1, s32 arg2) {
 }
 
 void fn_8011DD9C(s32 arg0, f32 arg1, f32 arg2, f32 arg3, f32 arg4, f32 arg5, f32 arg6) {
-    f32 sx, sy, sz, ox, oy, zmin, zmax;
+    f32 a, b, c, d, e, f, g;
     if (arg0 == 0) {
         arg2 -= 0.5f;
     }
-    sx = arg3 * 0.5f;
-    sy = arg4 * 0.5f;
+    a = arg3 * 0.5f;
+    g = arg4 * 0.5f;
     M2C_FIELD(gx, f32 *, 0x43C) = arg1;
+    f = 16777215.0f * arg6;
     M2C_FIELD(gx, f32 *, 0x440) = arg2;
+    c = -arg4 * 0.5f;
+    d = 342.0f + (arg1 + a);
     M2C_FIELD(gx, f32 *, 0x444) = arg3;
-    ox = 342.0f + (arg1 + sx);
-    oy = 342.0f + (arg2 + sy);
+    e = 342.0f + (arg2 + g);
+    b = f - 16777215.0f * arg5;
     M2C_FIELD(gx, f32 *, 0x448) = arg4;
-    zmin = 16777215.0f * arg5;
-    zmax = 16777215.0f * arg6;
-    sz = zmax - zmin;
     M2C_FIELD(gx, f32 *, 0x44C) = arg5;
     M2C_FIELD(gx, f32 *, 0x450) = arg6;
     if (M2C_FIELD(gx, u8 *, 0x454) != 0) {
@@ -10389,12 +10416,12 @@ void fn_8011DD9C(s32 arg0, f32 arg1, f32 arg2, f32 arg3, f32 arg4, f32 arg5, f32
     }
     *(u8 *)0xCC008000 = 0x10;
     *(u32 *)0xCC008000 = 0x5101A;
-    *(f32 *)0xCC008000 = sx;
-    *(f32 *)0xCC008000 = -sy;
-    *(f32 *)0xCC008000 = sz;
-    *(f32 *)0xCC008000 = ox;
-    *(f32 *)0xCC008000 = oy;
-    *(f32 *)0xCC008000 = zmax;
+    *(f32 *)0xCC008000 = a;
+    *(f32 *)0xCC008000 = c;
+    *(f32 *)0xCC008000 = b;
+    *(f32 *)0xCC008000 = d;
+    *(f32 *)0xCC008000 = e;
+    *(f32 *)0xCC008000 = f;
     M2C_FIELD(gx, u16 *, 2) = 1;
 }
 
