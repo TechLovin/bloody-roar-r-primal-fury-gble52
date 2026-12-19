@@ -30,21 +30,19 @@ extern List lbl_801EFB48[];
 extern void fn_8013218C(Node *);
 
 void fn_801320EC(Node *arg0, u8 arg1) {
-    List *l;
     Node *h;
     if (arg0->active != 0) {
         fn_8013218C(arg0);
         arg0->flags |= 0x20;
     }
     arg0->unkE9 = 0;
-    l = &lbl_801EFB48[arg1];
-    h = l->head;
+    h = lbl_801EFB48[arg1].head;
     arg0->next = h;
     if (h != NULL) {
         arg0->next->prev = arg0;
     }
     arg0->prev = NULL;
-    l->head = arg0;
+    lbl_801EFB48[arg1].head = arg0;
     arg0->active = 1;
     arg0->idx = arg1;
 }
