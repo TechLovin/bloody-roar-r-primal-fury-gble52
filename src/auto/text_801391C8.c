@@ -77,6 +77,18 @@ extern f32 lbl_80201BE8;
 extern f64 lbl_80201BF0;
 extern f32 lbl_80201C04;
 extern f64 lbl_80201C08;
+static inline f32 rsqrt8014D598(f32 d) {
+    volatile f32 y;
+    if (d > lbl_80201BD8) {
+        f64 r = __frsqrte(d);
+        r = lbl_80201BF0 * r * (lbl_80201C08 - ((f64) d * (r * r)));
+        r = lbl_80201BF0 * r * (lbl_80201C08 - ((f64) d * (r * r)));
+        r = lbl_80201BF0 * r * (lbl_80201C08 - ((f64) d * (r * r)));
+        y = (f32) ((f64) d * r);
+        d = y;
+    }
+    return d;
+}
 static inline s32 chk8014D598(O8014D598 *o) {
     s32 t = 0;
     if (!(o->flags & 0x800000) && (o->flags & 0x40)) {
@@ -7364,13 +7376,11 @@ void fn_8014D598(void *arg0) {
     f32 sp28[3];
     f32 sp1C[3];
     f32 sp10[3];
-    volatile f32 y;
     f32 d;
     f64 r;
     f32 s;
     O8014D598b *b;
     void *p;
-    s32 t;
     O8014D598 *o = arg0;
 
     ((void (*)(void *))((void **)o->vt)[0x40 / 4])(arg0);
@@ -7401,8 +7411,7 @@ void fn_8014D598(void *arg0) {
                         r = lbl_80201BF0 * r * (lbl_80201C08 - ((f64) d * (r * r)));
                         r = lbl_80201BF0 * r * (lbl_80201C08 - ((f64) d * (r * r)));
                         r = lbl_80201BF0 * r * (lbl_80201C08 - ((f64) d * (r * r)));
-                        y = (f32) ((f64) d * r);
-                        d = y;
+                        d = (f32) ((f64) d * r);
                     }
                     fn_80103B7C(sp10, sp10, d);
                     if (b->f74 != NULL) {
@@ -7422,11 +7431,7 @@ void fn_8014D598(void *arg0) {
                 if (arg0 == NULL) {
                     fn_801615F4(&lbl_801FF148, 0x232, &lbl_801FF150);
                 }
-                t = 0;
-                if (!(o->flags & 0x800000) && (o->flags & 0x40)) {
-                    t = 1;
-                }
-                if (t != 0) {
+                if (chk8014D598(o) != 0) {
                     ((void (*)(void *))((void **)o->vt)[0x40 / 4])(arg0);
                     o->flags &= ~0x40;
                 }
