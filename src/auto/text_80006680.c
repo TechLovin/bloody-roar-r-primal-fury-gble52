@@ -21438,10 +21438,12 @@ s32 fn_800BBD78(void) {
     extern s32 lbl_801FF7B0;
     extern s32 lbl_801FF7B8;
     s32 cmd;
+    s32 pos;
     while (lbl_801FF7A0 != 0) {
-        cmd = lbl_801B1DE0[lbl_801FF7A4];
+        pos = lbl_801FF7A4;
+        cmd = lbl_801B1DE0[pos];
         lbl_801FF7A0 -= 1;
-        lbl_801FF7A4 = (lbl_801FF7A4 + 1) % 256;
+        lbl_801FF7A4 = (pos + 1) % 256;
         switch (cmd) {
         case 2:
             if (lbl_801FF7B0 != 0 && fn_801157F4(lbl_801FF79C, 1, 10) != 0) {
