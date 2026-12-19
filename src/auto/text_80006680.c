@@ -14462,19 +14462,20 @@ s32 fn_8005DF9C(u32 arg0, s32 arg1) {
         p[0x1A] = 4; p[0x1B] = 5; p[0x1C] = 6; p[0x1D] = 7; p[0x1E] = 0;
         break;
     }
-    case 2:
+    case 2: {
+        s16 *p1 = &b[9];
+        s16 *p2 = &b[10];
+        s16 *p3 = &b[17];
         b[8] = 1; b[9] = 100; b[10] = 100; b[11] = 0; b[12] = 0; b[13] = 0;
         b[14] = b[12]; b[15] = 0; b[16] = 0;
-        while (b[17] != 0) {
+        do {
             fn_8008ED30();
-            b[17] = b[17] - 1;
-            if (b[17] == 0) {
-                fn_8008E740(b[10]);
-                fn_8008E7AC(b[9]);
-                break;
-            }
-        }
+            *p3 = *p3 - 1;
+        } while (*p3 != 0);
+        fn_8008E740(*p2);
+        fn_8008E7AC(*p1);
         break;
+    }
     case 3:
         b[18] = 1; b[19] = 1;
         break;
@@ -26243,44 +26244,3 @@ void *__va_arg(__va_list_struct *ap, unsigned char type) {
     }
     return addr;
 }
-typedef struct Obj94B6C {
-    u8 pad0[5];
-    u8 f5;
-    u8 pad6[0x10 - 6];
-    void *f10;
-    u8 pad14[0x21 - 0x14];
-    u8 f21;
-    u8 pad22[0x2C - 0x22];
-    void *f2C;
-    u8 pad30[0x3D - 0x30];
-    u8 f3D;
-    u8 pad3E[0x48 - 0x3E];
-    void *f48;
-    u8 pad4C[0x59 - 0x4C];
-    u8 f59;
-    u8 pad5A[0x64 - 0x5A];
-    void *f64;
-    u8 pad68[0xA8 - 0x68];
-    s32 fA8;
-    s32 fAC;
-    s32 fB0;
-    s32 fB4;
-    s32 fB8;
-    s16 fBC;
-    s16 fBE;
-    s16 fC0;
-    s16 fC2;
-    s16 fC4;
-    s16 fC6;
-    s16 fC8;
-    s16 fCA;
-    s16 fCC;
-    s16 fCE;
-    s16 fD0;
-    s16 fD2;
-    u8 padD4[0xEA - 0xD4];
-    s16 fEA;
-    s16 fEC;
-    s16 fEE;
-    s16 fF0;
-} Obj94B6C;
