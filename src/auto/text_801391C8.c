@@ -3848,8 +3848,9 @@ void fn_8013FBFC(FBNode *node, s32 flags, s32 a, s32 b, s32 c) {
 
 extern char lbl_801FF0C0, lbl_801FF0CC;
 void fn_8013FD34(N8013FD34 *n, s32 a, s32 b, s32 c, s32 d) {
-    N8013FD34 *s, *p, *q, *r;
+    N8013FD34 *p, *q, *r;
     s32 m, t, m4, m80, m100;
+    N8013FD34 *s;
     if (n == NULL) fn_801615F4(&lbl_801FF0C0, 0x2CB, &lbl_801FF0CC);
     m = a & 0x20;
     if (m != 0 && n->p7C != NULL) fn_8013F9F8(n->p7C, n, 6, b, c, d);
