@@ -328,7 +328,8 @@ extern TN_800FC894 *fn_800FC6D4(TN_800FC894 *, s32);
 
 extern s32 lbl_801CDE20[];
 extern s32 DBQueryData();
-extern void DBInitComm(), DBInitInterrupts(), DBWrite(void);
+extern void DBInitComm(), DBInitInterrupts();
+extern s32 DBWrite(s32, s32);
 extern s32 DBRead(s32, s32);
 void DBOpen(void);
 void DBClose(void);
@@ -5464,7 +5465,7 @@ s32 EXIImm(s32 chan, s32 addr, s32 len, s32 type, s32 cb) {
     extern u8 Ecb_801D0840[];
     extern void fn_800FE844(s32, s32, s32, s32);
     volatile u32 *exiRegs = (volatile u32 *)0xCC006800;
-    u32 *ecb = (u32 *)(Ecb_801D0840 + chan * 0x40);
+    volatile u32 *ecb = (volatile u32 *)(Ecb_801D0840 + chan * 0x40);
     u8 *buf = (u8 *)addr;
     s32 en = OSDisableInterrupts();
     if ((ecb[3] & 3) || !(ecb[3] & 4)) {
@@ -5477,16 +5478,17 @@ s32 EXIImm(s32 chan, s32 addr, s32 len, s32 type, s32 cb) {
         __OSUnmaskInterrupts(0x200000U >> (chan * 3));
     }
     ecb[3] |= 2;
-    if (type != 0) {
+    if ((u32)type != 0) {
         s32 i = 0;
         u32 d = 0;
+        u8 *p = buf;
         for (; i < len; i++) {
-            d |= buf[i] << ((3 - i) * 8);
+            d |= *p++ << ((3 - i) * 8);
         }
         exiRegs[chan * 5 + 4] = d;
     }
     ecb[5] = (u32)buf;
-    if (type == 1) {
+    if ((u32)type == 1) {
         ecb[4] = 0;
     } else {
         ecb[4] = len;
