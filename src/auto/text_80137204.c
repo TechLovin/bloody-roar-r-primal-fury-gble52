@@ -15,7 +15,7 @@ typedef struct Ent80137204 {
 } Ent80137204;
 extern Ent80137204 lbl_801F7208[16];
 extern volatile u8 lbl_801FFE0C;
-extern u8 lbl_801FFE0D;
+extern volatile u8 lbl_801FFE0D;
 extern void fn_80137184(void *);
 extern void fn_8010B654(void *, u32, u32, u32, u32, u32, u32, void *);
 typedef struct B28 { u8 b[0x28]; } B28;
