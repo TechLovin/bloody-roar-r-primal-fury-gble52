@@ -1113,7 +1113,7 @@ s32 fn_800F1BC4(struct Buf800F2 *a, void *b) {
 }
 
 #pragma peephole off
-void fn_800F1BE8(Buf800F2 *arg0, u8 *arg1) {
+s32 fn_800F1BE8(Buf800F2 *arg0, u8 *arg1) {
     u8 sp8[2];
     u8 *p;
     s32 r;
