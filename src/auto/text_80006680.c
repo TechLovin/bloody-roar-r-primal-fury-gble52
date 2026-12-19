@@ -1,6 +1,12 @@
 /* Functions from 0x80006680 to 0x800EBFE8, found by decomp-toolkit. */
 #include "common.h"
 typedef struct { u8 pad[0x24]; s32 unk24; u8 pad2[8]; s32 unk2C; u8 pad3[4]; s32 unk34; s32 unk38; s32 unk3C; } fn_8002DE9C_Ent;
+extern s32 lbl_8017E328[];
+extern void fn_800A76F0(s16, s16);
+extern void fn_800A711C(u8, u8, u8);
+extern void fn_800A73DC(u32);
+extern void fn_800A6B0C(u32);
+extern void fn_800A6CD8(s32, s32);
 typedef struct { f32 x, y, z; } V45;
 static inline void cross45(V45 *a, V45 *b, V45 *o) {
     o->x = a->y * b->z - a->z * b->y;
