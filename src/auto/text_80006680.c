@@ -1,5 +1,46 @@
 /* Functions from 0x80006680 to 0x800EBFE8, found by decomp-toolkit. */
 #include "common.h"
+
+typedef struct E007CNode {
+    s32 f0;
+    s32 pad4;
+    struct E007CNode *next;
+} E007CNode;
+
+typedef struct E007CItem {
+    char pad0[0x10];
+    s32 f10;
+    char f14[0xC];
+    f32 f20;
+    f32 f24;
+    f32 f28;
+    f32 f2C;
+    f32 f30;
+    f32 f34;
+} E007CItem;
+
+typedef struct E007CRef {
+    char pad[0x108];
+    u32 f108;
+} E007CRef;
+
+typedef struct E007CObj {
+    u32 f0;
+    s32 state;
+    char pad8[8];
+    E007CNode *list;
+    char pad14[4];
+    E007CRef *f18;
+    s32 f1C;
+    u32 f20;
+    s32 f24;
+    char pad28[8];
+    s16 f30;
+    s16 f32;
+    u32 f34;
+    s32 f38;
+    f32 f3C;
+} E007CObj;
 typedef struct { s32 a; s32 b; } fn_800A561C_S;
 typedef struct PoolNode {
     struct PoolNode *next;
