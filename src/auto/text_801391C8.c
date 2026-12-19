@@ -1,5 +1,7 @@
 /* Functions from 0x801391C8 to 0x8017882C, found by decomp-toolkit. */
 #include "common.h"
+typedef struct GXVtxEnt148 { s32 attr; s32 type; s32 unk8; s32 fmt; s32 unk10; s32 unk14; } GXVtxEnt148;
+typedef struct GXVtxDesc148 { u8 pad0[8]; GXVtxEnt148 *ents; u16 pad0C; u16 count; u8 *data; } GXVtxDesc148;
 typedef struct RcObj636FC { void **vtbl; u16 cnt; } RcObj636FC;
 static inline int dec_ref_801636FC(RcObj636FC *o) {
     u16 c = o->cnt;
