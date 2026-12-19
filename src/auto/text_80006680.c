@@ -24337,7 +24337,7 @@ void fn_8003A62C(u8 *arg0, s32 unused) {
 }
 
 extern u16 lbl_8017ED08[8];
-void fn_8003A81C(s16 arg0, s16 arg1, s16 arg2, s16 arg3) {
+void fn_8003A81C(s32 arg0, s32 arg1, s32 arg2, s32 arg3) {
     u16 *s = lbl_8017ED08;
     u16 *d = (u16 *)lbl_801AA6A0;
     int j;
@@ -34493,16 +34493,18 @@ void main(void) {
 }
 #pragma inline_depth(smart)
 void fn_8005AB14(Fn8005AB14Obj *arg0) {
-    s16 *p = (s16 *)arg0;
+    s16 a = 3;
+    s16 b = 2;
+    s16 c = 0x64;
     arg0->unk0 = 0;
     arg0->unk1 = 0;
     arg0->unk2 = 0;
     arg0->unk3 = 0;
-    arg0->unk4 = 3;
+    arg0->unk4 = a;
     arg0->unk6 = 1;
-    arg0->unk8 = 0x64;
-    arg0->unkA = 0x64;
-    arg0->unkC = 0x64;
+    arg0->unk8 = c;
+    arg0->unkA = c;
+    arg0->unkC = c;
     arg0->unkE = 1;
     arg0->unk10 = 1;
     arg0->unk12 = 1;
@@ -34515,11 +34517,11 @@ void fn_8005AB14(Fn8005AB14Obj *arg0) {
     arg0->unk24 = 0;
     arg0->unk28 = 0;
     arg0->unk2C = 0;
-    arg0->unk30 = 3;
-    arg0->unk32 = 2;
-    arg0->unk34 = 3;
-    arg0->unk36 = 2;
-    arg0->unk38 = 3;
+    arg0->unk30 = a;
+    arg0->unk32 = b;
+    arg0->unk34 = a;
+    arg0->unk36 = b;
+    arg0->unk38 = a;
     arg0->unk3A = 1;
     arg0->unk3C = 0x80;
     arg0->unk3E = 1;
@@ -34536,7 +34538,7 @@ void fn_8005AB14(Fn8005AB14Obj *arg0) {
     arg0->unk54 = 0;
     arg0->unk58 = 0;
     arg0->unk5A = 0;
-    fn_8003A81C(0, p[0x32 / 2], p[8 / 2], p[4 / 2]);
+    fn_8003A81C(0, b, c, a);
     fn_8003DE6C(0);
     arg0->unk6 = (s16)fn_800FC194();
     switch (arg0->unk6) {
@@ -63859,6 +63861,7 @@ void fn_800C9E4C(void *arg0, s32 a1, s32 arg2, s32 arg3) {
 }
 
 void fn_800C9F8C(s32 a0, s32 arg1, s32 arg2, s32 arg3) {
+    struct S { s32 count; s32 type; s32 f8; s32 fc; s32 f10; s32 f14; s32 items[1]; };
     extern char lbl_8019A930[];
     extern char lbl_801FEE90[1];
     extern void fn_8011AF54(void *, s32, u16, u16, s32, s32, s32, s32);
@@ -63867,23 +63870,27 @@ void fn_800C9F8C(s32 a0, s32 arg1, s32 arg2, s32 arg3) {
     extern void fn_8011B5A8(void *, s32, s32, u16);
     extern void fn_8011B5F0(void *, s32);
     extern void fn_801615F4(void *, s32, void *);
+    struct S *p = (struct S *)a0;
+    s32 type = p->type;
     char sp40[16];
     char sp20[32];
-    u16 var;
+    s32 *base;
+    s32 var;
 
-    switch (((s32 *)a0)[1]) {
+    switch (type) {
     case 8: case 9:
-        if (((s32 *)a0)[1] == 8) {
+        base = &p->items[p->count];
+        if ((u32)type == 8) {
             var = 0x10;
         } else {
             var = 0x100;
         }
-        fn_8011B5A8(sp40, ((s32 *)a0)[((s32 *)a0)[0] + 6 + arg2], ((s32 *)a0)[2], var);
+        fn_8011B5A8(sp40, base[arg2], p->f8, var);
         fn_8011B5F0(sp40, 0);
-        fn_8011B1C8(sp20, ((s32 *)a0)[arg1 + 6], (u16)((s32 *)a0)[3], (u16)((s32 *)a0)[4], ((s32 *)a0)[1], 0, 0, 0, 0);
+        fn_8011B1C8(sp20, p->items[arg1], (u16)p->fc, (u16)p->f10, type, 0, 0, 0, 0);
         break;
     case 0: case 1: case 2: case 3: case 4: case 5: case 6: case 14:
-        fn_8011AF54(sp20, ((s32 *)a0)[arg1 + 6], (u16)((s32 *)a0)[3], (u16)((s32 *)a0)[4], ((s32 *)a0)[1], 0, 0, 0);
+        fn_8011AF54(sp20, p->items[arg1], (u16)p->fc, (u16)p->f10, type, 0, 0, 0);
         break;
     default:
         fn_801615F4(lbl_8019A930, 0x16C, lbl_801FEE90);
