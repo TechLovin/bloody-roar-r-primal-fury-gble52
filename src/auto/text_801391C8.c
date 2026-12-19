@@ -71,6 +71,15 @@ extern void *__va_arg(va_list, int);
 
 struct Vec12_80140DBC { s32 a, b, c; };
 
+typedef struct Obj8014BCDC Obj8014BCDC;
+struct Obj8014BCDC {
+    void (**vt)(Obj8014BCDC *);
+    u16 rc;
+    u16 rc2;
+    Obj8014BCDC *next;
+    Obj8014BCDC *parent;
+};
+
 typedef struct Node8015E0D0 { s32 pad0[2]; s32 unk8; u8 unkC; u8 padD[7]; s32 unk14; u8 unk18; } Node8015E0D0;
 typedef struct Ent8015E0D0 { u8 pad[0x25]; u8 unk25; u8 pad26[2]; Node8015E0D0 *unk28; u8 pad2C[0x1c]; Node8015E0D0 *unk48; } Ent8015E0D0;
 typedef struct Grp8015E0D0 { Ent8015E0D0 *ents; u8 pad[0x24]; } Grp8015E0D0;
@@ -4186,23 +4195,23 @@ void fn_80144000(u32 *arg0, void *arg1_) {
     extern char lbl_801A6158[];
     extern M2C_UNK lbl_801FF0F8, lbl_801FF100;
     char *base = lbl_801A6158;
-    f32 pad1[8];
+    f32 pad1[9];
     f32 sp48[3];
     f32 sp3C[3];
     f32 sp30[3];
     f32 sp24[3];
     f32 sp18[3];
-    f32 pad0[2];
+    f32 pad0[1];
     if (arg0 != NULL) {
         if (arg0[2] & 1) {
             u32 a, b;
             if (*(f32 *)(arg0 + 11) != arg1->x || *(f32 *)(arg0 + 12) != arg1->y || *(f32 *)(arg0 + 13) != arg1->z) {
                 fn_80144200(arg0);
             }
-            a = ((u32 *)arg1)[0];
             b = ((u32 *)arg1)[1];
-            arg0[11] = a;
+            a = ((u32 *)arg1)[0];
             arg0[12] = b;
+            arg0[11] = a;
             arg0[13] = ((u32 *)arg1)[2];
             return;
         }
@@ -4811,6 +4820,49 @@ void fn_80145DA4(void *arg0) {
     p[0x10] &= ~0x40;
     p[0x10] |= 0x80;
     *(f32 *)(p + 0x20) = *(f32 *)(p + 0x24);
+}
+
+extern f32 fn_801522FC(f32, f32, f32, f32, f32, f32);
+extern f32 lbl_80201B78;
+void fn_80145DDC(Fn145DDC *p, s32 arg1, void (*cb)(s32, u8, f32 *)) {
+    f32 v;
+    f32 w[2];
+    if (cb == NULL) return;
+    switch (p->mode) {
+    case 6:
+        if (!(p->flags & 0x80)) return;
+        v = p->b;
+        p->flags &= ~0x80;
+        break;
+    case 1:
+        v = (p->a >= (f32)p->count) ? p->c : p->b;
+        break;
+    case 2:
+        if (p->flags & 0x20) {
+            p->flags &= ~0x20;
+            if (p->count != 0) {
+                p->d = (p->c - p->b) / (f32)p->count;
+            } else {
+                p->d = lbl_80201B78;
+                p->b = p->c;
+            }
+        }
+        v = p->d * p->a + p->b;
+        break;
+    case 3:
+    case 4:
+    case 5:
+        if (p->count != 0) {
+            v = fn_801522FC(1.0 / p->count, p->a, p->b, p->c, p->d, p->e);
+        } else {
+            v = p->c;
+        }
+        break;
+    default:
+        v = p->c;
+        break;
+    }
+    cb(arg1, p->id, &v);
 }
 
 void fn_80146638(void *arg0, s32 arg1, s32 arg2, f32 farg0) {
