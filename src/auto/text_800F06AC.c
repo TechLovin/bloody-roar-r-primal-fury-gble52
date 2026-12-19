@@ -193,6 +193,29 @@ typedef struct OSTInit {
     void *stackBase;
     u32 *stackEnd;
 } OSTInit;
+typedef struct OSTBase {
+    char pad0[0x6d8];
+    u16 state;
+    u16 attr;
+    s32 suspend;
+    s32 priority;
+    s32 base;
+    s32 val;
+    char pad1[0x14];
+    void *mutex;
+    u32 mq0;
+    u32 mq1;
+    char pad2[0x8];
+    u8 *stackBase;
+    u32 *stackEnd;
+} OSTBase;
+typedef struct OSLow {
+    char pad[0xd8];
+    void *curCtx;
+    OSTInit *activeHead;
+    OSTInit *activeTail;
+    void *curThread;
+} OSLow;
 extern u8 _stack_addr[];
 extern u8 _stack_end[];
 
