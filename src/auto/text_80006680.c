@@ -2,6 +2,8 @@
 #include "common.h"
 
 typedef struct { u8 pad0[4]; f32 f4, f8, fC, f10, f14, f18; u8 pad1c[8]; u32 f24; u8 pad28[0x2C]; f32 f54, f58; } Blk_801A8C74;
+typedef struct { u8 pad[0x10]; s16 v; } E10_8004082C;
+typedef struct { u8 pad[0xA0]; u32 v; } EA0_8004082C;
 
 extern f32 lbl_80200380;
 extern f32 lbl_80200384;
@@ -1745,7 +1747,7 @@ s32 fn_80008D70(s32 arg0, const char *fmt, f32 x, f32 y, ...) {
         return -1;
     }
     if (lbl_801A8958.c != 0) {
-        ((Ent8D70 **)lbl_801A8958.f)[-0x9C / 4] = (Ent8D70 *)lbl_801A8958.f;
+        ((Ent8D70 *)lbl_801A8958.f)[-1].a = lbl_801A8958.f;
     }
     e = (Ent8D70 *)lbl_801A8958.f;
     e->a = 0;
