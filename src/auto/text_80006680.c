@@ -5162,6 +5162,25 @@ void fn_80011974(u8 *a, s32 arg1) {
 }
 #pragma pop
 void fn_80010A64(void *, void *, void *);
+static inline void fn_800125D4_sub(u8 *arg0) {
+    u8 *p = *(u8 **)(arg0 + 0x38);
+    u8 *q;
+    u8 *r;
+    *(u32 *)p &= ~0x1D0;
+    q = *(u8 **)(arg0 + 0x38);
+    r = *(u8 **)(q + 0xA8);
+    fn_80010A64(r, q, *(u8 **)(q + 0xA4) + 0xCC);
+    if (*(u32 *)q & 8) {
+        u8 *s = *(u8 **)(q + 0xA4);
+        fn_80102FE4(s + 0x9C, s + 0xCC, r + 0x44);
+    }
+    if (*(u8 **)(r + 0xC) != 0) {
+        fn_80102FE4(*(u8 **)(r + 0xC) + 0x44, r + 0x44, r + 0x44);
+    } else if (*(void **)(arg0 + 0xFC) != 0) {
+        fn_80102FE4(*(void **)(arg0 + 0xFC), r + 0x44, r + 0x44);
+    }
+    *(u32 *)q |= 0x1D0;
+}
 s32 fn_800127A4(void *arg0) {
     u8 *a = arg0;
     u8 *p = *(u8 **)(a + 0x38);
@@ -6933,7 +6952,7 @@ s32 fn_80018120(u8 *a, u8 *b, f32 *out) {
     extern f32 lbl_802002F8;
     extern void fn_80103888(void *, f32 *, f32 *);
     extern f32 fn_80103BF4(void *);
-    extern void fn_800B0C64(f32 *, void *, f32 *);
+    extern void fn_800B0C64(f32 *, void *, f32 *, f32);
     f32 va[3];
     f32 vb[3];
     f32 ra, rb;
@@ -6963,19 +6982,21 @@ s32 fn_80018120(u8 *a, u8 *b, f32 *out) {
     if (!(*(u32 *)a & 0x10000)) {
         ra = *(f32 *)(a + 0x2C);
     } else {
-        t[0] = *(f32 *)(a + 0x2C);
+        f32 x = *(f32 *)(a + 0x2C);
+        t[0] = x;
         t[1] = lbl_802002F8;
         t[2] = lbl_802002F8;
-        fn_800B0C64(t, *(void **)(a + 4), t);
+        fn_800B0C64(t, *(void **)(a + 4), t, x);
         ra = fn_80103BF4(t);
     }
     if (!(*(u32 *)b & 0x10000)) {
         ra = ra + *(f32 *)(b + 0x2C);
     } else {
-        u[0] = *(f32 *)(b + 0x2C);
+        f32 x = *(f32 *)(b + 0x2C);
+        u[0] = x;
         u[1] = lbl_802002F8;
         u[2] = lbl_802002F8;
-        fn_800B0C64(u, *(void **)(b + 4), u);
+        fn_800B0C64(u, *(void **)(b + 4), u, x);
         ra = ra + fn_80103BF4(u);
     }
     out[0] = va[0] - vb[0];
@@ -27821,7 +27842,7 @@ E0 *fn_800DFEB0(s32 *arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4) {
         p->unk10 = n;
         n->unkC = p;
         n->unk38 = next;
-        n = (E1 *)((char *)next + p->unk2C * 0xC);
+        n = (E1 *)((char *)n + 0x40 + p->unk2C * 0xC);
     }
     return p;
 }
