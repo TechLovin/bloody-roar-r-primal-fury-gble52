@@ -6134,7 +6134,7 @@ void fn_80147018(s32 arg, s32* out0, s32* out1) {
                         mul = 4;
                         break;
                     default:
-                        continue;
+                        goto next;
                     }
                 }
                 switch (t) {
@@ -6171,6 +6171,8 @@ void fn_80147018(s32 arg, s32* out0, s32* out1) {
                         acc += mul * 2;
                     }
                     break;
+                default:
+                    goto next;
                 }
                 break;
             }
@@ -6203,6 +6205,7 @@ void fn_80147018(s32 arg, s32* out0, s32* out1) {
                 }
             }
         }
+    next:;
     }
     if (out0 != NULL) {
         *out0 = s0;
