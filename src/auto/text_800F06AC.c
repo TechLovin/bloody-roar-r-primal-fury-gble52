@@ -6,6 +6,7 @@
 #define WG8(v) (*(volatile u8 *)0xCC008000 = (v))
 #define WG32(v) (*(volatile u32 *)0xCC008000 = (v))
 
+typedef struct B800F { s32 pad0; s32 size; u32 count; u8 data[0x880]; } B800F;
 typedef struct { u16 line; u8 count; u8 pad; } SIXYEntry;
 extern SIXYEntry XYNTSC_801A08B0[];
 
@@ -829,11 +830,13 @@ f64 fn_800F06AC(f64 x) {
         g = lbl_80201740 * g * (lbl_80201748 - x * (g * g));
         g = lbl_80201740 * g * (lbl_80201748 - x * (g * g));
         return x * g;
-    }
-    if (lbl_80201738 == x) {
+    } else if (lbl_80201738 == x) {
         return lbl_80201738;
+    } else if (x != lbl_80201738) {
+        return *(f32*)&lbl_8019E5B8;
+    } else {
+        return *(f32*)&lbl_8019E5BC;
     }
-    return (x != lbl_80201738) ? lbl_8019E5B8[0] : lbl_8019E5BC[0];
 }
 
 f32 fn_800F0E7C(f32 x) {
@@ -4818,7 +4821,11 @@ s32 fn_800FC070(s32, s32, s32);
 void fn_800F91F4(s32 arg0, s32 arg1, s32 arg2) {
     s32 n;
     while (arg1 > 0) {
-        n = (arg1 > 0x100) ? 0x100 : arg1;
+        if (arg1 <= 0x100) {
+            n = arg1;
+        } else {
+            n = 0x100;
+        }
         arg1 -= n;
         while (fn_800FC070(arg0, n, arg2) == 0) {
         }
@@ -8479,8 +8486,7 @@ s32 fn_801016C8(s32 arg0) {
 #pragma scheduling reset
 
 u8 *fn_8010170C(u32 arg0) {
-    u8 *p;
-    p = lbl_801A0948;
+    u8 *p = lbl_801A0948;
     switch (arg0) {
     case 0: return p;
     case 1: return p + 0x26;
@@ -8494,8 +8500,8 @@ u8 *fn_8010170C(u32 arg0) {
     case 3: return p + 0x10A;
     case 16: return p + 0x4C;
     case 17: return p + 0x72;
-    default: return 0;
     }
+    return 0;
 }
 
 void fn_8010179C(u32 arg0) {
@@ -9505,16 +9511,18 @@ s32 fn_80104550(u32 arg0, s32 arg1) {
     extern u8 lbl_801D0CB0[];
     extern void fn_800F6D70(s32 *);
     extern void fn_801040B8(void);
-    extern void fn_800F6FCC(void *, u64, void *);
-    u32 t;
+    extern void fn_800F6FCC(void *, s32, s32, void *);
+    u32 *p;
+    s32 t;
     lbl_801FFA68 = arg1;
+    p = (u32 *)0xCC006000;
     lbl_801FFA60 = 0;
-    *(u32 *)0xCC006008 = 0xAB000000;
-    *(u32 *)0xCC00600C = arg0 >> 2;
-    *(u32 *)0xCC00601C = 1;
+    p[2] = 0xAB000000;
+    p[3] = arg0 >> 2;
+    p[7] = 1;
     t = (*(u32 *)0x800000F8 >> 2) * 10;
     fn_800F6D70((s32 *)lbl_801D0CB0);
-    fn_800F6FCC(lbl_801D0CB0, t, fn_801040B8);
+    fn_800F6FCC(lbl_801D0CB0, 0, t, fn_801040B8);
     return 1;
 }
 
@@ -19331,16 +19339,14 @@ void fn_80118DA4(s32 arg0, u32 arg1, u8 arg2) {
     GXWGFifo.u8 = r | 0xA0;
     GXWGFifo.u32 = arg1;
     if (r - 0xC >= 0 && r - 0xC < 4) {
-        u8 *g = (u8 *)gx + (r - 0xC) * 4;
-        *(u32 *)(g + 0x88) = arg1;
+        *(u32 *)((u8 *)gx + (r - 0xC) * 4 + 0x88) = arg1;
     }
     arg1 = arg2;
     GXWGFifo.u8 = 8;
     GXWGFifo.u8 = r | 0xB0;
     GXWGFifo.u32 = arg1;
     if (r - 0xC >= 0 && r - 0xC < 4) {
-        u8 *g = (u8 *)gx + (r - 0xC) * 4;
-        *(u32 *)(g + 0x98) = arg1;
+        *(u32 *)((u8 *)gx + (r - 0xC) * 4 + 0x98) = arg1;
     }
 }
 
