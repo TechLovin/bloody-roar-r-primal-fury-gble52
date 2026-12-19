@@ -17490,7 +17490,7 @@ void fn_80091B40(f32 *p, s32 r, s32 g, s32 b, s32 a) {
     fn_8011DC60(sp30, 0);
     fn_8013CCF0(6, 5);
     fn_80119668(0xA8, 0, 6);
-    x = p[0]; y = p[1]; z = p[2];
+    x = p[0]; z = p[2]; y = p[1];
     PV_80091CEC(x + lbl_80200ECC, y, z, r, g, b, a)
     PV_80091CEC(x - lbl_80200ECC, y, z, r, g, b, a)
     PV_80091CEC(x, y + lbl_80200ECC, z, r, g, b, a)
@@ -27398,3 +27398,4 @@ void *__va_arg(__va_list_struct *ap, unsigned char type) {
     }
     return addr;
 }
+typedef struct Ent { s32 a; s32 b; s32 c; s32 d; u8 e; u8 pad; u16 f; s32 g; } Ent;
