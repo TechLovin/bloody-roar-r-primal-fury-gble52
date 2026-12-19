@@ -14386,22 +14386,6 @@ void *fn_8016A554(void) {
     return n;
 }
 
-static inline s32 fn_8016B984_chk(char *p) {
-    extern char lbl_801FF42C;
-    extern char lbl_801FF434;
-    u32 fl;
-    s32 r;
-    if (p == NULL) {
-        fn_801615F4(&lbl_801FF42C, 0x232, &lbl_801FF434);
-    }
-    fl = *(u32 *)(p + 0x14);
-    r = 0;
-    if (!(fl & 0x800000) && (fl & 0x40)) {
-        r = 1;
-    }
-    return r;
-}
-
 extern f32 fn_801592A8();
 extern f32 fn_8016A668(void *);
 void fn_8016B984(u32 mask) {
