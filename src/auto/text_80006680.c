@@ -3067,15 +3067,13 @@ void fn_80007BB0(char *arg0, s32 arg1, s32 arg2) {
     } while (n != head);
 }
 
-s32 fn_80007D6C(void *arg1, s32 arg2) {
+s32 fn_80007D6C(void *arg0, void *arg1, s32 arg2) {
     extern s32 fn_8000BB90();
-    s32 temp_r6;
 
     if (arg1 == NULL) {
         return 0;
     }
-    temp_r6 = M2C_FIELD(arg1, s32 *, -0x18);
-    return fn_8000BB90(arg2, temp_r6 - 0x20, temp_r6);
+    return fn_8000BB90(arg2, arg1, M2C_FIELD(arg1, s32 *, -0x18) - 0x20);
 }
 
 #pragma dont_inline on
