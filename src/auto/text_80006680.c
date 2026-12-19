@@ -27993,7 +27993,7 @@ int fn_8005A0A0(A5A0A0* arg0, B5A0A0* arg1, int arg2) {
 }
 
 extern u8 lbl_80178B5C[];
-s32 fn_8005A23C(A23CSel *arg0, A23CObj *arg1, s32 unused) {
+s32 fn_8005A23C(A23CSel *arg0, A23CObj *arg1) {
     s32 skip;
     s32 i;
     s32 target;
