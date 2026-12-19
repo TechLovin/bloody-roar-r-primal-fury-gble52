@@ -880,7 +880,7 @@ void TRKHandleRequestEvent(unsigned char *event) {
 #pragma peephole reset
 
 void TRKNubMainLoop(void) {
-    unsigned char event[12];
+    unsigned char event[8];
     int done = 0;
     int polled = 0;
     while (done == 0) {
@@ -893,13 +893,12 @@ void TRKNubMainLoop(void) {
             case 1:
                 done = 1;
                 break;
-            case 0:
-                break;
-            default:
+            case 3:
+            case 4:
                 TRKTargetInterrupt(event);
                 break;
             case 5:
-                TRKHandleSupportEvent();
+                ((void (*)(unsigned char *))TRKHandleSupportEvent)(event);
                 break;
             }
             TRKDestructEvent(event);
@@ -4454,6 +4453,7 @@ void __OSCacheInit(void) {
     OSSetErrorHandler(1, (u32)DMAErrorHandler);
     DBPrintf(lbl_8019ECF8 + 0x1FC);
 }
+#pragma peephole reset
 
 extern u32 __mfmsr(void);
 extern void __mtmsr(u32);
@@ -12743,16 +12743,16 @@ s32 fn_8010A828(s32 arg0) {
 }
 #pragma scheduling reset
 
-void fn_8010A86C(s32 arg0, u32 arg1, u32 arg2, u32 arg3) {
+void fn_8010A86C(u32 arg0, u32 arg1, u32 arg2, u32 arg3) {
     volatile u16* const r = (volatile u16*)0xCC005000;
     s32 en = OSDisableInterrupts();
-    r[0x10] = (u16)((r[0x10] & ~0x3FF) | (arg1 >> 16));
-    r[0x11] = (u16)((r[0x11] & ~0xFFE0) | (arg1 & 0xFFFF));
-    r[0x12] = (u16)((r[0x12] & ~0x3FF) | (arg2 >> 16));
-    r[0x13] = (u16)((r[0x13] & ~0xFFE0) | (arg2 & 0xFFFF));
-    r[0x14] = (u16)((r[0x14] & ~0x8000) | (arg0 << 15));
-    r[0x14] = (u16)((r[0x14] & ~0x3FF) | (arg3 >> 16));
-    r[0x15] = (u16)((r[0x15] & ~0xFFE0) | (arg3 & 0xFFFF));
+    r[0x10] = (u16)((r[0x10] & ~0x3FF) | (u16)(arg1 >> 16));
+    r[0x11] = (u16)((r[0x11] & ~0xFFE0) | (u16)(arg1 & 0xFFFF));
+    r[0x12] = (u16)((r[0x12] & ~0x3FF) | (u16)(arg2 >> 16));
+    r[0x13] = (u16)((r[0x13] & ~0xFFE0) | (u16)(arg2 & 0xFFFF));
+    r[0x14] = (u16)((r[0x14] & ~0x8000) | (u16)(arg0 << 15));
+    r[0x14] = (u16)((r[0x14] & ~0x3FF) | (u16)(arg3 >> 16));
+    r[0x15] = (u16)((r[0x15] & ~0xFFE0) | (u16)(arg3 & 0xFFFF));
     OSRestoreInterrupts(en);
 }
 
