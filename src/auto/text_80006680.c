@@ -1,5 +1,11 @@
 /* Functions from 0x80006680 to 0x800EBFE8, found by decomp-toolkit. */
 #include "common.h"
+typedef struct DB918Obj {
+    u32 f0; s32 state; struct { char pad[0x108]; u32 f108; char pad2[0x14]; u32 f120; } *f8; u32 fC;
+    s32 f10; f32 f14[3]; f32 f20[3]; char pad2C[8]; s32 f34; char f38[0x20];
+    s16 f58; s16 pad5A; s16 f5C; s16 f5E; s32 *f60; char pad64[0xC]; f32 f70; s32 f74;
+} DB918Obj;
+typedef struct { char pad[0x54]; s32 f54; s32 f58; } DB918Glob;
 typedef struct { s16 mode; s16 pad2; s16 s4; u16 flags; f32 f8; f32 fC; f32 f10; u8 pad14[0xC]; s32 i20; } Fn96F38A;
 static inline s32 fn_80031EFC_idx(s16 *p, s32 i) {
     s32 r;
@@ -13487,10 +13493,10 @@ void fn_8002D7B8(u32 *arg0) {
     fn_800A6050(0x280F80);
     fn_800A6218();
     i = 0;
+    p = arg0;
     x = i * 0x18 + 0x14;
     y = i * 0x18 + 0x1C;
-    p = arg0;
-    for (; i < 0x19; i++) {
+    do {
         switch (p[4] & 0x3FFFFFFF) {
         case 0xA: a = 0; b = 0; c = 0; break;
         case 0x8: a = 0; b = 1; c = 0; break;
@@ -13531,10 +13537,11 @@ void fn_8002D7B8(u32 *arg0) {
             fn_800A6218();
         }
     next:
+        i++;
         p++;
         x += 0x18;
         y += 0x18;
-    }
+    } while (i < 0x19);
 }
 
 extern void fn_8002DBD0(s32 *, s32);
