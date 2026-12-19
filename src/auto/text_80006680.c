@@ -3694,6 +3694,34 @@ void fn_800116E4(EObj *o) {
     }
 }
 
+void fn_80011864(EOwner *p) {
+    s32 off, i;
+    EObj *o;
+    if (p->flags & 0x40) {
+        fn_8014B2F0(p->f30);
+    } else {
+        fn_80149CB0(p->f30);
+    }
+    i = 0;
+    off = 0;
+    for (; i < p->count; i++) {
+        o = *(EObj **)((char *)p->slots + off + 0xA8);
+        if (o != NULL) {
+            if (!eobj_check(o)) {
+                fn_8014D808(o);
+            }
+        }
+        off += 0xB4;
+    }
+    fn_80149E88(p->f30, fn_800116E4, 0);
+    if (p->slots != NULL) {
+        void *q = p->slots->obj;
+        if (q != NULL) {
+            fn_80102FB0((char *)q + 0x44, (char *)p + 0x6C);
+        }
+    }
+}
+
 void fn_80010A64(void *, void *, void *);
 void fn_800127A4(void *arg0) {
     u8 *a = arg0;
@@ -5984,6 +6012,7 @@ s32 fn_800240BC(void) {
     void *p;
     s32 flag = 0;
     s32 a, b, c, d;
+    s32 pad[2];
     if (*(s16 *)(g + 0xAA) != 0) {
         p = g + 0xA4;
         flag = 1;
