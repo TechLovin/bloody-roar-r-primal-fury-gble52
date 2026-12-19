@@ -17,6 +17,9 @@ static inline s32 clp_8001695C(f32 x) {
     return r;
 }
 #define CLP_8001695C(x) clp_8001695C(x)
+typedef struct Rnd1695C_Arr { s32 pad0; s16 b4; s16 b6; s32 pad8; f32 *v10; } Rnd1695C_Arr;
+typedef struct Rnd1695C_In { s32 pad0; Rnd1695C_Arr *arr; f32 f8; f32 fC; } Rnd1695C_In;
+typedef struct Rnd1695C { s32 f0; s32 pad4; s32 pad8; f32 fC; f32 f10; s32 pad14; s32 pad18; Rnd1695C_In *f1C; s32 f20; } Rnd1695C;
 #define CLS_8001695C(dst, x) { \
     s32 rv_; \
     if (lbl_802002C8 * (x) > lbl_802002A0) { \
@@ -7385,16 +7388,21 @@ void fn_8001695C(void *arg0) {
     u8 *r;
     f32 *v;
     s32 i;
+    s32 a, b, c, d;
     if (*(void **)(p + 0x1C) != NULL) {
         fn_80016B90((u32 *)p);
         fn_80008924(lbl_8017C3A4, *(s32 *)p, *(s32 *)(p + 0x20), *(f32 *)(p + 0xC), *(f32 *)(p + 0x10));
+        CLS_8001695C(a, *(f32 *)(p + 0xC));
         q = *(u8 **)(p + 0x1C);
-        fn_80008924(lbl_8017C3CC, CLP_8001695C(*(f32 *)(p + 0xC)), CLP_8001695C(*(f32 *)(q + 8)), CLP_8001695C(*(f32 *)(q + 0xC)));
+        CLS_8001695C(b, *(f32 *)(q + 8));
+        CLS_8001695C(c, *(f32 *)(q + 0xC));
+        fn_80008924(lbl_8017C3CC, a, b, c);
         r = *(u8 **)(*(u8 **)(p + 0x1C) + 4);
         if (*(s16 *)(r + 4) < 0) {
             v = *(f32 **)(r + 0x10);
             for (i = 0; i < *(s16 *)(r + 6); i++) {
-                fn_80008924(&lbl_801FD928, CLP_8001695C(*v));
+                CLS_8001695C(d, *v);
+                fn_80008924(&lbl_801FD928, d);
                 v++;
             }
             fn_80008924(&lbl_801FD92C);
