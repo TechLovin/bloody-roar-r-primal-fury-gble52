@@ -921,6 +921,8 @@ static inline void *q_pop(void **head) {
     return n;
 }
 
+typedef struct { u8 pad0[4]; f32 f4; u8 pad8[0x18]; u32 f20; } S7358A;
+typedef struct { u8 pad0[0x98]; f32 f98; f32 f9C; f32 fA0; f32 fA4; f32 fA8; f32 fAC; } S7358B;
 static inline void q_push(void **head, void **n) {
     void **p;
     int en = OSDisableInterrupts();
@@ -26508,7 +26510,9 @@ void fn_800A4700(s32 arg0) {
     extern void fn_8011B554(void *, s32);
     extern void fn_8011DD18(void *, s32, s32);
     typedef struct { f32 x, y, z; } V3;
-    f32 m[12];
+    typedef struct { V3 a; f32 w; V3 b; f32 w2; } M2;
+    M2 m;
+    f32 pad[2];
     V3 q[2];
     f32 tmp[12];
     char *b = lbl_80196940;
@@ -26524,20 +26528,24 @@ void fn_800A4700(s32 arg0) {
     fn_8011C0BC(0, 0, 1);
     fn_8011BEE8(0, 3, 3);
     fn_8011C268(0, 0, 1, 0, 2);
-    fn_80102F84(m);
-    q[0] = *(V3 *)&m[0];
-    q[1] = *(V3 *)&m[4];
-    fn_8011BD88(2, q, 1, m[5]);
+    fn_80102F84(&m);
+    q[0].x = m.a.x;
+    q[0].y = m.a.y;
+    q[0].z = m.a.z;
+    q[1].x = m.b.x;
+    q[1].y = m.b.y;
+    q[1].z = m.b.z;
+    fn_8011BD88(2, q, 1, m.b.y);
     fn_80118E40(0, 0, 4, 0x1E, 0, 0x7D);
     fn_80119110(2);
     if (arg0 != 0) {
-        fn_80102F84(m);
+        fn_80102F84(&m);
         fn_80103414(tmp, lbl_80201178, lbl_8020114C, lbl_8020114C);
-        fn_80102FE4(tmp, m, m);
+        fn_80102FE4(tmp, &m, &m);
     } else {
-        fn_80102F84(m);
+        fn_80102F84(&m);
     }
-    fn_8011DD18(m, 0x1E, 0);
+    fn_8011DD18(&m, 0x1E, 0);
     lbl_801FF72C -= lbl_8020117C;
     if ((*(u32 *)(lbl_801A8D78 + 0x34) >> 2) & 1) {
         if (lbl_801FF730 & 1) {
