@@ -3758,6 +3758,8 @@ void fn_80012B20(char *arg0) {
     }
 }
 
+#pragma dont_inline reset
+
 void fn_80012F88(void) {
 
 }
@@ -4805,10 +4807,11 @@ f32 fn_8001789C(s32 arg0, Node17 *arg1) {
     f32 *dst = (f32 *)(lbl_801A8D78 + 0xF60);
     f32 zero = lbl_802002D0;
     f32 ret;
+    s32 i;
+    Sub17 *s;
     Node17 *n;
     for (n = arg1->next; n != 0; n = n->next) {
-        Sub17 *s = n->items;
-        s32 i;
+        s = n->items;
         for (i = 0; i < n->count; i++, s++) {
             if ((s->flags & 3) == 0) {
                 ret = s->f1C;
@@ -7149,18 +7152,17 @@ void fn_800317D8(u8 *arg0, u8 *arg1) {
     extern f32 lbl_80200558;
     extern f64 lbl_80200570;
     extern f64 lbl_80200578;
+    s32 a = *(s32 *)(arg0 + 0x280);
     s32 idx;
-    s32 a;
+    s32 j;
     f32 c;
     f64 k;
-    a = *(s32 *)(arg0 + 0x280);
     *(f32 *)(arg1 + 0x1D8) = lbl_80200530;
-    a = ((u16)((a ^ (a >> 31)) - (a >> 31))) / 4;
+    idx = (((u16)((a ^ (a >> 31)) - (a >> 31))) / 4 + 0x3002) >> 2;
     *(f32 *)(arg1 + 0x1D4) = lbl_80200534;
-    idx = (a + 0x3002) >> 2;
     *(f32 *)(arg1 + 0x1C0) = lbl_80200538;
-    k = lbl_80200570;
-    *(f32 *)(arg1 + 0x1BC) = k * -lbl_801FF46C[(idx + 0x1000) & 0x3FFF];
+    j = idx + 0x1000;
+    *(f32 *)(arg1 + 0x1BC) = lbl_80200570 * -lbl_801FF46C[j & 0x3FFF];
     k = lbl_80200578;
     *(f32 *)(arg1 + 0x1C8) = k * -lbl_801FF46C[idx & 0x3FFF];
     if (*(u32 *)(arg0 + 0x20) & 0xF0) {
