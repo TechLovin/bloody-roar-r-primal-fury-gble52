@@ -5870,18 +5870,18 @@ s32 fn_8000CFB4(s32 arg, s32 arg1, s32 arg2, s32 arg3) {
     s32 pos;
     char **p;
     char *n;
-    s32 s;
+    char *s;
     char *e;
     s32 len;
     for (p = *(char ***)(lbl_801AA3C0 + 0x18); (e = *p) != (char *)1; p = (char **)p[2]) {
-        s = arg;
+        s = (char *)arg;
         n = e + 0x1C;
-        len = strlen((char *)s);
+        len = strlen(s);
         if (len > 0xF) {
-            s = len + s;
+            s = (char *)len + (s32)s;
             s -= 0xF;
         }
-        if (fn_800EEF54((s32)n, s) == 0) {
+        if (fn_800EEF54((s32)n, (s32)s) == 0) {
             goto done;
         }
     }
@@ -34988,7 +34988,8 @@ void fn_8005C244(s32 arg0) {
 }
 
 s32 fn_8005C2F4(u8 *arg0, s32 arg1) {
-    s32 *q;
+    s32 *q = (s32 *)(arg0 + 0xAC);
+    s32 pad[2];
     lbl_801AAFF8.pad0[0] = 1;
     lbl_801AAFF8.f10 = 1;
     ((s32 *)&lbl_801AAFF8)[5] = 2;
@@ -35002,7 +35003,6 @@ s32 fn_8005C2F4(u8 *arg0, s32 arg1) {
     *(s32 *)(arg0 + 0xA0) = 0;
     *(s32 *)(arg0 + 0xA4) = 0;
     *(s32 *)(arg0 + 0xA8) = 0;
-    q = (s32 *)(arg0 + 0xAC);
     q[0x4C] = 0;
     q[0x4F] = 0;
     q[0x4D] = 0;
@@ -72596,8 +72596,8 @@ void *__va_arg(__va_list_struct *ap, unsigned char type) {
     int even = 0;
     int base = 0;
     int stride = 4;
-    int mask;
     char *addr;
+    char *area;
 
     if (type == 4) {
         addr = (char *)(((int)ap->input_arg_area + 15) & ~15);
@@ -72624,9 +72624,10 @@ void *__va_arg(__va_list_struct *ap, unsigned char type) {
         addr = ap->reg_save_area + (base + reg * stride);
         *regp = reg + inc;
     } else {
-        mask = ~(size - 1);
         *regp = 8;
-        addr = (char *)(mask & ((size + (int)ap->input_arg_area) - 1));
+        addr = (char *)~(size - 1);
+        area = ap->input_arg_area + size;
+        addr = (char *)((int)addr & ((int)area - 1));
         ap->input_arg_area = addr + size;
     }
     if (type == 0) {
