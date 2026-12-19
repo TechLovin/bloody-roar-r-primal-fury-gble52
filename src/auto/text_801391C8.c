@@ -18,6 +18,12 @@ typedef struct {
 extern char lbl_801A6A04[];
 extern char lbl_801A6A14[];
 f32 fn_8014E7E8(f32 d);
+extern void fn_80102FE4(void *, void *, void *);
+extern void fn_801031F8(void *, s32, f32);
+extern void fn_80103448(f32 m[3][4], f32 x, f32 y, f32 z);
+extern void fn_8014DEA0(void *, f32 *, f32 *);
+extern void fn_8014E0CC(void *, f32 *, f32 *);
+extern void fn_8014E380(void *, f32 *, f32 *);
 extern void fn_8016164C(void *, s32, void *);
 
 typedef struct S8013A1FC {
