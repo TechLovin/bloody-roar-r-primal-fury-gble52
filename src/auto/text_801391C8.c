@@ -615,6 +615,8 @@ typedef struct QList {
     u16 pad6;
     QNode *head;
 } QList;
+typedef struct QInit { s32 a, b, c; } QInit;
+extern QInit lbl_801A6CE0;
 extern void *memcpy(void *, const void *, u32);
 extern u8 lbl_801A7218[];
 extern u8 lbl_801FF32C;
