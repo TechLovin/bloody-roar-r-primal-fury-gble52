@@ -26375,7 +26375,7 @@ void fn_800E7B40(void) {
     extern char lbl_801A8760[];
     extern s16 lbl_801AA12C[];
     s32 ints;
-    u8 v1, v2;
+    s32 v2, v1;
     s32 i;
     ints = OSDisableInterrupts();
     lbl_801FF88C = fn_80109F08(fn_800E7CE8);
