@@ -2769,6 +2769,37 @@ void MEMIntrruptHandler(void) {
     __OSUnhandledException(15);
 }
 
+extern u8 Config24MB[];
+extern u8 Config48MB[];
+extern OSResetFn ResetFunctionInfo_8019FF60;
+extern void RealMode(void*);
+void OSRegisterResetFunction(OSResetFn *fn);
+void __OSInitMemoryProtection(void) {
+    u32 memSize = *(u32*)0x800000F0;
+    s32 enabled = OSDisableInterrupts();
+    volatile u16* mem;
+    if (memSize <= 0x01800000) {
+        RealMode(Config24MB);
+    } else if (memSize <= 0x03000000) {
+        RealMode(Config48MB);
+    }
+    mem = (volatile u16*)0xCC004000;
+    mem[0x20 / 2] = 0;
+    mem[0x10 / 2] = 0xFF;
+    __OSMaskInterrupts(0xF0000000);
+    __OSSetInterruptHandler(0, MEMIntrruptHandler);
+    __OSSetInterruptHandler(1, MEMIntrruptHandler);
+    __OSSetInterruptHandler(2, MEMIntrruptHandler);
+    __OSSetInterruptHandler(3, MEMIntrruptHandler);
+    __OSSetInterruptHandler(4, MEMIntrruptHandler);
+    OSRegisterResetFunction(&ResetFunctionInfo_8019FF60);
+    if (*(u32*)0x800000F0 < *(u32*)0x80000028 && *(u32*)0x800000F0 == 0x01800000) {
+        mem[0x28 / 2] = 2;
+    }
+    __OSUnmaskInterrupts(0x08000000);
+    OSRestoreInterrupts(enabled);
+}
+
 #pragma scheduling reset
 void OSInitThreadQueue();
 void fn_800FAC1C(s32 *arg0) {
@@ -5917,15 +5948,14 @@ void fn_80107E58(void (*arg0)(s32, s32)) {
     extern u32 lbl_801FFAE8;
     extern void (*lbl_801FFAEC)(s32, s32);
     s32 b;
-    void *n;
     s32 a;
+    s32 c;
+    void *n;
     a = OSDisableInterrupts();
     fn_80107F74();
     if (lbl_801FFAE8 != 0) {
         lbl_801FFAEC = arg0;
     } else {
-        s32 c;
-        s32 d;
         if (lbl_801FFAC8 != NULL) {
             M2C_FIELD(lbl_801FFAC8, s32 *, 0x28) = 0;
         }
@@ -5944,13 +5974,13 @@ void fn_80107E58(void (*arg0)(s32, s32)) {
         } else if (arg0 != NULL) {
             arg0(0, 0);
         }
-        d = OSDisableInterrupts();
+        c = OSDisableInterrupts();
         lbl_801FFAD4 = 0;
         if (lbl_801FFAD8 != 0) {
             lbl_801FFAD8 = 0;
             fn_801067D0();
         }
-        OSRestoreInterrupts(d);
+        OSRestoreInterrupts(c);
         OSRestoreInterrupts(b);
     }
     OSRestoreInterrupts(a);
@@ -7929,6 +7959,48 @@ void fn_801133A0(s32 arg0) {
     Slot801D1120 *s = lbl_801D1120;
     s[arg0].unk14 = 0;
     fn_80114C8C(&s[arg0]);
+}
+
+s32 fn_801137A0(void *arg0) {
+    extern s32 lbl_801FEFA8;
+    extern s32 fn_80112C9C(s32, void *, s32);
+    extern void DCInvalidateRange(void *, u32);
+    s32 sp14 = 0;
+    u8 tries;
+    u8 i;
+    s32 *src;
+    s32 *dst;
+
+    if (lbl_801FEFA8 == 0) {
+        sp14 = 1;
+    } else {
+        tries = 0;
+        while (1) {
+            sp14 = fn_80112C9C(0x700, (u8 *)lbl_801D1120 + 0x1E0, 0x40);
+            if (sp14 == 1) break;
+            tries--;
+            if (tries == 0) break;
+        }
+        if (sp14 != 0) {
+            DCInvalidateRange((u8 *)lbl_801D1120 + 0x1E0, 0x40);
+            dst = arg0;
+            src = (s32 *)((u8 *)lbl_801D1120 + 0x1E0);
+            for (i = 0; i < 0x10; i += 8) {
+                dst[0] = src[0];
+                dst[6] = src[1];
+                dst[12] = src[2];
+                dst[18] = src[3];
+                dst[24] = src[4];
+                dst[30] = src[5];
+                dst[36] = src[6];
+                dst[42] = src[7];
+                src += 8;
+                dst += 48;
+            }
+            fn_801139C0(0);
+        }
+    }
+    return sp14;
 }
 
 s32 fn_801138BC(u32 *arg0) {
@@ -10169,7 +10241,6 @@ void fn_8011DEDC(f32 *arg0) {
 }
 
 extern void *gx;
-void fn_8011DD9C(s32);
 void fn_8011DF28(s32 arg0, s32 arg1, s32 arg2, s32 arg3) {
     u32 *p;
     s32 a = arg0 + 0x156;
