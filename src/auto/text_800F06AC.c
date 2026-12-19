@@ -3480,14 +3480,6 @@ void OSInit(void) {
 }
 
 extern char lbl_8019E720[];
-typedef struct OSInitBootInfo {
-    u8 pad0[0x28];
-    u32 memSize;
-    u32 consoleType;
-    u32 arenaLo;
-    u32 arenaHi;
-} OSInitBootInfo;
-
 extern u32 __OSEVSetNumber[];
 #define __OSEVSetNumber (*__OSEVSetNumber)
 extern char __OSEVStart[], __OSEVEnd[], __OSDBINTSTART[], __OSDBINTEND[], __OSDBJUMPEND[];
@@ -3930,100 +3922,103 @@ s32 fn_800F76DC(s32 heap) {
     extern s32 lbl_801FF95C;
     extern u32 lbl_801FF960;
     extern u32 lbl_801FF964;
+    char *s = lbl_8019E8E0;
     FHeap *hd;
     FreeCell *cell;
     FreeCell *next;
-    FreeCell *head;
-    s32 total = 0;
     s32 free = 0;
-#define S lbl_8019E8E0
+    s32 total = 0;
 
     if (lbl_801FF958 == 0) {
-        OSReport(S, 0x37D);
+        OSReport(s, 0x37D);
         return -1;
     }
     if (heap < 0 || heap >= lbl_801FF95C) {
-        OSReport(S + 0x24, 0x37E);
+        OSReport(s + 0x24, 0x37E);
         return -1;
     }
     hd = &lbl_801FF958[heap];
     if (hd->size < 0) {
-        OSReport(S + 0x5C, 0x381);
+        OSReport(s + 0x5C, 0x381);
         return -1;
     }
-    head = hd->allocated;
-    if (head != 0 && head->prev != 0) {
-        OSReport(S + 0x84, 0x383);
+    next = hd->allocated;
+    if (next != 0 && next->prev != 0) {
+        OSReport(s + 0x84, 0x383);
         return -1;
     }
-    for (cell = head; cell != 0; cell = next) {
+    cell = next;
+    while (cell != 0) {
         if ((u32)cell < lbl_801FF960 || (u32)cell >= lbl_801FF964) {
-            OSReport(S + 0xD4, 0x386);
+            OSReport(s + 0xD4, 0x386);
             return -1;
         }
         if ((u32)cell & 0x1F) {
-            OSReport(S + 0x114, 0x387);
+            OSReport(s + 0x114, 0x387);
             return -1;
         }
         next = cell->next;
         if (next != 0 && next->prev != cell) {
-            OSReport(S + 0x14C, 0x388);
+            OSReport(s + 0x14C, 0x388);
             return -1;
         }
         if ((u32)cell->size < 0x40) {
-            OSReport(S + 0x198, 0x389);
+            OSReport(s + 0x198, 0x389);
             return -1;
         }
         if (cell->size & 0x1F) {
-            OSReport(S + 0x1CC, 0x38A);
+            OSReport(s + 0x1CC, 0x38A);
             return -1;
         }
         total += cell->size;
         if (total <= 0 || total > hd->size) {
-            OSReport(S + 0x20C, 0x38D);
+            OSReport(s + 0x20C, 0x38D);
             return -1;
         }
+        cell = next;
     }
-    head = hd->free;
-    if (head != 0 && head->prev != 0) {
-        OSReport(S + 0x248, 0x395);
+    next = hd->free;
+    if (next != 0 && next->prev != 0) {
+        OSReport(s + 0x248, 0x395);
         return -1;
     }
-    for (cell = head; cell != 0; cell = next) {
+    cell = next;
+    while (cell != 0) {
         if ((u32)cell < lbl_801FF960 || (u32)cell >= lbl_801FF964) {
-            OSReport(S + 0xD4, 0x398);
+            OSReport(s + 0xD4, 0x398);
             return -1;
         }
         if ((u32)cell & 0x1F) {
-            OSReport(S + 0x114, 0x399);
+            OSReport(s + 0x114, 0x399);
             return -1;
         }
         next = cell->next;
         if (next != 0 && next->prev != cell) {
-            OSReport(S + 0x14C, 0x39A);
+            OSReport(s + 0x14C, 0x39A);
             return -1;
         }
         if ((u32)cell->size < 0x40) {
-            OSReport(S + 0x198, 0x39B);
+            OSReport(s + 0x198, 0x39B);
             return -1;
         }
         if (cell->size & 0x1F) {
-            OSReport(S + 0x1CC, 0x39C);
+            OSReport(s + 0x1CC, 0x39C);
             return -1;
         }
         if (next != 0 && (FreeCell *)((char *)cell + cell->size) >= next) {
-            OSReport(S + 0x290, 0x39D);
+            OSReport(s + 0x290, 0x39D);
             return -1;
         }
         total += cell->size;
         free += cell->size - 0x20;
         if (total <= 0 || total > hd->size) {
-            OSReport(S + 0x20C, 0x3A1);
+            OSReport(s + 0x20C, 0x3A1);
             return -1;
         }
+        cell = next;
     }
     if (total != hd->size) {
-        OSReport(S + 0x2F0, 0x3A8);
+        OSReport(s + 0x2F0, 0x3A8);
         return -1;
     }
     return free;
