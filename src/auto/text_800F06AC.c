@@ -24,8 +24,8 @@ typedef struct { s32 w[5]; } Fn4DECBuf;
 typedef struct { char *head; char *tail; } ThreadQ800;
 typedef struct { u16 button; s8 stickX; s8 stickY; s8 substickX; s8 substickY; u8 triggerL; u8 triggerR; u8 analogA; u8 analogB; } PadStatusX;
 
-#define DSPR16(o) (*(volatile u16 *)(0xCC005000 + (o)))
-#define DSPR32(o) (*(volatile u32 *)(0xCC005000 + (o)))
+#define DSPR16(o) (((volatile u16 *)0xCC005000)[(o) / 2])
+#define DSPR32(o) (*(volatile u32 *)((volatile u16 *)0xCC005000 + (o) / 2))
 void __GXFlushTextureState(void);
 s32 OSGetArenaHi(void);
 s32 OSGetArenaLo(void);
@@ -2913,51 +2913,44 @@ void __OSInitAudioSystem(void) {
     extern u8 DSPInitCode_8019EC78[];
     extern void *memcpy(void *, const void *, u32);
     extern u32 OSGetTick(void);
-    volatile u16 *base = (volatile u16 *)0xCC005000;
-    volatile u16 *ctl = &base[5];
-    volatile u16 *mbH = &base[2];
-    volatile u16 *mbL = &base[3];
-    volatile u32 *dmaA = (volatile u32 *)&base[16];
-    volatile u32 *dmaB = (volatile u32 *)&base[18];
-    volatile u32 *dmaC = (volatile u32 *)&base[20];
     u32 tick;
 
     memcpy((void *)(OSGetArenaHi() - 0x80), (void *)0x81000000, 0x80);
     memcpy((void *)0x81000000, DSPInitCode_8019EC78, 0x80);
     DCFlushRange((void *)0x81000000, 0x80);
 
-    base[9] = 0x43;
-    *ctl = 0x8AC;
-    *ctl |= 1;
-    while (*ctl & 1) {}
+    DSPR16(0x12) = 0x43;
+    DSPR16(0xA) = 0x8AC;
+    DSPR16(0xA) |= 1;
+    while (DSPR16(0xA) & 1) {}
 
-    base[0] = 0;
-    while ((((u32)*mbH << 16) | *mbL) & 0x80000000) {}
+    DSPR16(0) = 0;
+    while ((((u32)DSPR16(4) << 16) | DSPR16(6)) & 0x80000000) {}
 
-    *dmaA = 0x01000000;
-    *dmaB = 0;
-    *dmaC = 0x20;
-    while (!(*ctl & 0x20)) {}
-    *ctl = *ctl;
+    DSPR32(0x20) = 0x01000000;
+    DSPR32(0x24) = 0;
+    DSPR32(0x28) = 0x20;
+    while (!(DSPR16(0xA) & 0x20)) {}
+    DSPR16(0xA) = DSPR16(0xA);
 
     tick = OSGetTick();
     while ((s32)(OSGetTick() - tick) < 0x892) {}
 
-    *dmaA = 0x01000000;
-    *dmaB = 0;
-    *dmaC = 0x20;
-    while (!(*ctl & 0x20)) {}
-    *ctl = *ctl;
+    DSPR32(0x20) = 0x01000000;
+    DSPR32(0x24) = 0;
+    DSPR32(0x28) = 0x20;
+    while (!(DSPR16(0xA) & 0x20)) {}
+    DSPR16(0xA) = DSPR16(0xA);
 
-    *ctl &= ~0x800;
-    while (*ctl & 0x400) {}
-    *ctl &= ~4;
-    while (!(*mbH & 0x8000)) {}
+    DSPR16(0xA) &= ~0x800;
+    while (DSPR16(0xA) & 0x400) {}
+    DSPR16(0xA) &= ~4;
+    while (!(DSPR16(4) & 0x8000)) {}
 
-    *ctl |= 4;
-    *ctl = 0x8AC;
-    *ctl |= 1;
-    while (*ctl & 1) {}
+    DSPR16(0xA) |= 4;
+    DSPR16(0xA) = 0x8AC;
+    DSPR16(0xA) |= 1;
+    while (DSPR16(0xA) & 1) {}
 
     memcpy((void *)0x81000000, (void *)(OSGetArenaHi() - 0x80), 0x80);
 }
@@ -4180,22 +4173,17 @@ TN_800FC894 *fn_800FC6D4(TN_800FC894 *arg0, s32 arg1) {
         fn_800FC630((RQThread *)t);
         t->priority = arg1;
         t->queue = (WThreadQ *)&RunQueue_801CFE58[t->priority];
-        q = t->queue;
-        n = (RT_800FD3B8 *)q->tail;
+        n = (RT_800FD3B8 *)t->queue->tail;
         if (n == NULL) {
-            q->head = (struct WThread *)t;
+            t->queue->head = (struct WThread *)t;
         } else {
             n->next = t;
         }
         t->prev = n;
         t->next = NULL;
         t->queue->tail = (struct WThread *)t;
+        RunQueueHint_801FF9D4 = 1;
         RunQueueBits_801FF9D0 |= 1 << (31 - t->priority);
-        RunQueueHint_801FF9D4 = 1;
-        break;
-    case 2:
-        RunQueueHint_801FF9D4 = 1;
-        t->priority = arg1;
         break;
     case 4: {
         RT_800FD3B8 *nx = t->next;
@@ -4245,6 +4233,10 @@ TN_800FC894 *fn_800FC6D4(TN_800FC894 *arg0, s32 arg1) {
         }
         break;
     }
+    case 2:
+        RunQueueHint_801FF9D4 = 1;
+        t->priority = arg1;
+        break;
     }
     return NULL;
 }
