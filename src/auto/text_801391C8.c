@@ -14,6 +14,15 @@ typedef struct PadSlot {
     u8 b42;
 } PadSlot;
 
+typedef struct AnimCtl {
+    u32 flags;
+    f32 cur;
+    f32 start;
+    f32 end;
+    f32 speed;
+    s32 handle;
+} AnimCtl;
+
 typedef struct __va_list_struct {
     char gpr;
     char fpr;
@@ -6712,10 +6721,15 @@ extern u8 lbl_801A6BE0[];
 void fn_801502DC(void) {
     typedef struct { s32 w[22]; } S58;
     u8 *p = lbl_801F9AA0;
-    s32 en, en2, en3, r;
+    u8 *s = lbl_801A6BE0;
+    s32 r;
     Ent5C *e;
-    s32 *st;
+    s32 en;
+    s32 en2;
+    Ent5C *x;
     if (*(s32 *)(p + 0x15D4) >= 2) {
+        s32 en3;
+        s32 *st;
         en = OSDisableInterrupts();
         e = (Ent5C *)(p + 0x1400);
         if (*(s32 *)(p + 0x145C) == 3) r = 0;
@@ -6723,20 +6737,22 @@ void fn_801502DC(void) {
         else if (e[2].state == 3) r = 2;
         else r = -1;
         if (r == -1) {
-            fn_801615F4(&lbl_801FF228, 0x2FD, lbl_801A6BE0);
+            fn_801615F4(&lbl_801FF228, 0x2FD, s);
         }
         en2 = OSDisableInterrupts();
-        st = (s32 *)(p + r * 0x60 + 0x145C);
+        x = (Ent5C *)(p + r * 0x60);
+        st = (s32 *)((u8 *)x + 0x145C);
+        x = (Ent5C *)((u8 *)x + 0x1400);
         if (*st != 3) {
-            fn_801615F4(&lbl_801FF228, 0x250, lbl_801A6BE0 + 0x30);
+            fn_801615F4(&lbl_801FF228, 0x250, s + 0x30);
         }
         *st = 4;
-        *(S58 *)((u8 *)st + 4) = *(S58 *)(p + 0x1400);
+        *(S58 *)((u8 *)x + 0x60) = *(S58 *)(p + 0x1400);
         p[0x1454] = 0;
         OSRestoreInterrupts(en2);
         en3 = OSDisableInterrupts();
         if (*st != 4) {
-            fn_801615F4(&lbl_801FF228, 0x2D4, lbl_801A6BE0 + 0x5C);
+            fn_801615F4(&lbl_801FF228, 0x2D4, s + 0x5C);
         }
         if (e[0].state == 6) r = 0;
         else if (e[1].state == 6) r = 1;
@@ -10155,6 +10171,58 @@ void fn_8015E090(void *p) {
     }
 }
 
+extern s32 lbl_80201E30;
+extern s32 lbl_80201E34;
+s32 fn_8015E0D0(s32 n, Grp8015E0D0 *grps, s32 *idx) {
+    u8 a[4];
+    u8 b[4];
+    s32 i, j, k;
+    s32 minA = 4;
+    s32 minB = 4;
+    *(s32 *)a = lbl_80201E30;
+    *(s32 *)b = lbl_80201E34;
+    for (i = n - 1; i >= 0; i--) {
+        Grp8015E0D0 *g = &grps[idx[i]];
+        u8 *base = (u8 *)g->ents;
+        Node8015E0D0 *nd;
+        for (j = 0; j < 4; j++) {
+            Ent8015E0D0 *e = (Ent8015E0D0 *)(base + j * 8);
+            if (fn_8015B534((s32 *)e->unk28) == 1) {
+                if (e->unk25 == 1) {
+                    a[e->unk28->unkC]--;
+                } else {
+                    b[e->unk28->unk18]--;
+                }
+            }
+            if (fn_8015B534((s32 *)e->unk48) == 1) {
+                b[e->unk48->unk18]--;
+            }
+        }
+        nd = (Node8015E0D0 *)g->ents;
+        if (nd->unk8 > 0) {
+            for (k = 3; k >= 0; k--) {
+                if (a[k] == 0) {
+                    a[k] = nd->unk8;
+                    nd->unkC = k;
+                    if (minA > k) minA = k;
+                    break;
+                }
+            }
+        }
+        if (nd->unk14 > 0) {
+            for (k = 3; k >= 0; k--) {
+                if (b[k] == 0) {
+                    b[k] = nd->unk14;
+                    nd->unk18 = k;
+                    if (minB > k) minB = k;
+                    break;
+                }
+            }
+        }
+    }
+    return (4 - minA) + (4 - minB);
+}
+
 void fn_8015E4C4(u8 **a, s32 *b, u8 *node, s32 n, s32 depth) {
     s32 i;
     for (i = 0; i < n; i++) {
@@ -12757,16 +12825,27 @@ void fn_80173A28(u8 *arg0, s32 arg1, u8 *arg2, s32 arg3) {
 }
 
 void fn_80173A64(u8 *dst, s32 dstStride, u8 *src, s32 srcStride) {
-    s32 i, j;
-    u8 *next = src + srcStride;
-    for (i = 0; i < 4; i++) {
-        for (j = 0; j < 4; j++) {
-            dst[j] = (src[j] + next[j] + 1) >> 1;
-        }
-        dst += dstStride;
-        src = next;
-        next += srcStride;
-    }
+    u8 *b = src + srcStride;
+    u8 *a = b;
+    dst[0] = (src[0] + b[0] + 1) >> 1;
+    dst[1] = (src[1] + b[1] + 1) >> 1;
+    dst[2] = (src[2] + b[2] + 1) >> 1;
+    dst[3] = (src[3] + b[3] + 1) >> 1;
+    dst += dstStride; b += srcStride;
+    dst[0] = (a[0] + b[0] + 1) >> 1;
+    dst[1] = (a[1] + b[1] + 1) >> 1;
+    dst[2] = (a[2] + b[2] + 1) >> 1;
+    dst[3] = (a[3] + b[3] + 1) >> 1;
+    dst += dstStride; a += srcStride; b += srcStride;
+    dst[0] = (a[0] + b[0] + 1) >> 1;
+    dst[1] = (a[1] + b[1] + 1) >> 1;
+    dst[2] = (a[2] + b[2] + 1) >> 1;
+    dst[3] = (a[3] + b[3] + 1) >> 1;
+    dst += dstStride; a += srcStride; b += srcStride;
+    dst[0] = (a[0] + b[0] + 1) >> 1;
+    dst[1] = (a[1] + b[1] + 1) >> 1;
+    dst[2] = (a[2] + b[2] + 1) >> 1;
+    dst[3] = (a[3] + b[3] + 1) >> 1;
 }
 
 void fn_80173C10(u8 *dst, s32 dstStride, u8 *src, s32 srcStride) {
