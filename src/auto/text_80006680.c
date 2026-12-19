@@ -22471,50 +22471,6 @@ s32 fn_8003F258(s32 arg0, s32 arg1) {
     return e->unk4;
 }
 
-#define HW(p, o) (*(u32 *)((u8 *)(p) + (o)))
-#define HCP(d, s, n) memcpy((void *)(d), (void *)(s), (n))
-static inline void fn_8003EAFC_half(u8 *o, u8 *e, u8 *g) {
-    if (HW(o, 0x14c) != 0) fn_8001708C(HW(o, 0x14c), 0);
-    if (HW(o, 0x150) != 0) fn_8001708C(HW(o, 0x150), 0);
-    HCP(HW(HW(o, 0x30), 0x18), HW(e, 0x8), HW(e, 0xc));
-    if ((HW(o, 0x20) & 0xF) == 0) {
-        HCP(HW(o, 0x48), HW(e, 0x10), HW(e, 0x1c));
-        HCP(HW(o, 0x50), HW(e, 0x28), HW(e, 0x34));
-        HCP(HW(o, 0x78), HW(g, 0x4), HW(e, 0x20));
-        HCP(HW(o, 0x80), HW(g, 0x1c), HW(e, 0x38));
-        if (HW(o, 0xd8) != 0 && HW(o, 0x48) != HW(o, 0xd8)) {
-            HCP(HW(o, 0xd8), HW(g, 0x8), HW(e, 0x24));
-            HCP(HW(o, 0xe0), HW(g, 0x20), HW(e, 0x3c));
-        }
-    } else {
-        u32 t = HW(o, 0x108);
-        if (t == HW(o, 0x48)) {
-            HCP(t, HW(e, 0x10), HW(e, 0x1c));
-            HCP(HW(o, 0x50), HW(e, 0x28), HW(e, 0x34));
-            HCP(HW(o, 0x78), HW(g, 0x4), HW(e, 0x20));
-            HCP(HW(o, 0x80), HW(g, 0x1c), HW(e, 0x38));
-        } else if (t == HW(o, 0x78)) {
-            HCP(t, HW(g, 0), HW(e, 0x1c));
-            HCP(HW(o, 0x50), HW(g, 0x18), HW(e, 0x34));
-            HCP(HW(o, 0x78), HW(e, 0x14), HW(e, 0x20));
-            HCP(HW(o, 0x80), HW(e, 0x2c), HW(e, 0x38));
-            if (HW(o, 0xd8) != 0 && HW(o, 0x48) != HW(o, 0xd8)) {
-                HCP(HW(o, 0xd8), HW(g, 0x8), HW(e, 0x24));
-                HCP(HW(o, 0xe0), HW(g, 0x20), HW(e, 0x3c));
-            }
-        } else {
-            HCP(t, HW(g, 0), HW(e, 0x1c));
-            HCP(HW(o, 0x50), HW(g, 0x18), HW(e, 0x34));
-            HCP(HW(o, 0x78), HW(g, 0x4), HW(e, 0x20));
-            HCP(HW(o, 0x80), HW(g, 0x1c), HW(e, 0x38));
-            HCP(HW(o, 0xd8), HW(e, 0x18), HW(e, 0x24));
-            HCP(HW(o, 0xe0), HW(e, 0x30), HW(e, 0x3c));
-        }
-    }
-    HCP(HW(o, 0x148), HW(e, 0x40), HW(e, 0x4c));
-    if (HW(o, 0x14c) != 0) fn_8001708C(HW(o, 0x14c), 1);
-    if (HW(o, 0x150) != 0) fn_8001708C(HW(o, 0x150), 1);
-}
 void fn_8003E6FC(s32, s32, s32, s32);
 void fn_8003FA24(s32 arg0) {
     extern s32 lbl_801ABFF8[];
@@ -52300,13 +52256,12 @@ u32 *fn_800CD738(void *unused, s32 *ctx, u32 *ip) {
         *a = -*b;
         break;
     case 8: {
-        f32 x, y, r;
+        f32 x, r;
         ip = fn_800CBD24(ctx, (u32 ***)&a, (u32 **)&b, ip);
         ip = fn_800CBBE4(ctx, (s32 **)&c8, ip);
         x = *a;
-        y = *b;
-        if (x < y) {
-            r = y;
+        r = *b;
+        if (x < r) {
         } else if (x > *c8) {
             r = *c8;
         } else {
