@@ -1192,12 +1192,6 @@ extern u32 lbl_801FFE54;
 void fn_8015AEB4(void *, int);
 void fn_80157B9C(void *);
 void fn_8013F8EC(void *);
-void fn_80139AF4(void);
-void fn_80139EC4(void);
-void fn_8013A1FC(void);
-void fn_8013B364(void);
-void fn_8013C62C(void *);
-void fn_8013C6E8(void *);
 void fn_8013C6E8(void *self) {
     if ((u32)self == lbl_801FFE50) {
         lbl_801FFE50 = 0;
@@ -1917,16 +1911,13 @@ void fn_8013EE44(void *self) {
     char *p = self;
     N8013EE44 *head;
     void *r;
-    void *q;
     if (p != 0) {
-        q = *(void **)(p + 0x18);
-        if (q != 0) {
-            fn_8015E090(q);
+        if (*(void **)(p + 0x18) != 0) {
+            fn_8015E090(*(void **)(p + 0x18));
             *(u32 *)(p + 0x18) = 0;
         }
-        q = *(void **)(p + 0x1C);
-        if (q != 0) {
-            fn_8015B710(q, 7, 1);
+        if (*(s32 *)(p + 0x1C) != 0) {
+            fn_8015B710(*(void **)(p + 0x1C), 7, 1);
             *(u32 *)(p + 0x1C) = 0;
         }
         head = *(N8013EE44 **)(p + 8);
@@ -2430,15 +2421,11 @@ void fn_80140F48(u8 *arg0, void *arg1) {
 void fn_8014167C(void *arg0) {
     extern LNode14167C *lbl_801FFEE4;
     extern u8 lbl_801A6074[], lbl_801A6080[];
-    extern u8 lbl_801FF0DC, lbl_801FF0E4;
     extern LNode14167C *fn_801579CC(LNode14167C *, void *);
     extern void fn_801417DC(void *);
-    extern void fn_801615F4(void *, int, void *);
     Obj14167C *o = arg0;
     LNode14167C **pp;
     LNode14167C *n;
-    u8 prio;
-    void *d;
     if (o != 0) {
         for (n = lbl_801FFEE4; n != 0; n = n->next) {
             if ((void *)n->data == o) {
@@ -2454,15 +2441,7 @@ void fn_8014167C(void *arg0) {
         }
         pp = &lbl_801FFEE4;
         while (*pp != 0) {
-            if (o == 0) {
-                fn_801615F4(&lbl_801FF0DC, 0x164, &lbl_801FF0E4);
-            }
-            prio = o->prio;
-            d = (*pp)->data;
-            if (d == 0) {
-                fn_801615F4(&lbl_801FF0DC, 0x164, &lbl_801FF0E4);
-            }
-            if ((u8)*(u16 *)((u8 *)d + 0xA) > prio) {
+            if (prio14167C(o) < prio14167C((Obj14167C *)(*pp)->data)) {
                 break;
             }
             pp = (LNode14167C **)*pp;
