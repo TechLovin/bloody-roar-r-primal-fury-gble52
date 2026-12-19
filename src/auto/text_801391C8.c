@@ -11054,6 +11054,7 @@ static inline f32 rsqrt80150C68(f32 d) {
     }
     return d;
 }
+#pragma dont_inline on
 void fn_80150C68(u8 *arg0, u8 *arg1, u8 arg2, s8 arg3, s8 arg4) {
     f32 len = rsqrt80150C68((f32)(s8)*arg0 * (f32)(s8)*arg0 + (f32)(s8)*arg1 * (f32)(s8)*arg1);
     if (len < (f32)arg3) {
@@ -11071,6 +11072,7 @@ void fn_80150C68(u8 *arg0, u8 *arg1, u8 arg2, s8 arg3, s8 arg4) {
         *arg1 = (u8)(s32)((f32)(s8)*arg1 - (f32)(s8)*arg1 * (f32)arg3 / len);
     }
 }
+#pragma dont_inline reset
 
 extern f32 lbl_80201C58;
 extern f64 lbl_80201C60;
@@ -12931,9 +12933,9 @@ void fn_80155654(void *arg0, s32 arg1, s32 arg2, Cb801551AC arg3) {
     extern M2C_UNK lbl_801FF278;
     extern f32 fn_8015933C(void *, f32 *, u32);
     H655 *h = arg0;
-    f32 sp3C[4];
-    f32 sp2C[4];
-    f32 sp1C[4];
+    V655 sp3C;
+    V655 sp2C;
+    f32 sp1C;
     s32 bit;
     u32 cnt;
     N655 *q;
@@ -12982,27 +12984,27 @@ void fn_80155654(void *arg0, s32 arg1, s32 arg2, Cb801551AC arg3) {
             case 0x200: *dst = *(f32 *)(p + 0x34); dst++; break;
             case 0x400: break;
             case 0x800: break;
-            case 0x10000: fn_801531F0((f32 *)(p + 0x44), sp2C); *dst = sc * sp2C[0]; dst++; break;
-            case 0x20000: fn_801531F0((f32 *)(p + 0x44), sp2C); *dst = sc * sp2C[1]; dst++; break;
-            case 0x40000: fn_801531F0((f32 *)(p + 0x44), sp2C); *dst = sc * sp2C[2]; dst++; break;
+            case 0x10000: fn_801531F0((f32 *)(p + 0x44), &sp2C.x); *dst = sc * sp2C.x; dst++; break;
+            case 0x20000: fn_801531F0((f32 *)(p + 0x44), &sp2C.x); *dst = sc * sp2C.y; dst++; break;
+            case 0x40000: fn_801531F0((f32 *)(p + 0x44), &sp2C.x); *dst = sc * sp2C.z; dst++; break;
             case 0x100000: *dst = *(f32 *)(p + 0x50); dst++; break;
             case 0x200000: *dst = *(f32 *)(p + 0x60); dst++; break;
             case 0x400000: *dst = *(f32 *)(p + 0x70); dst++; break;
-            case 0x800000: fn_80153508((f32 *)(p + 0x44), sp3C); *dst = sp3C[0]; dst++; break;
-            case 0x1000000: fn_80153508((f32 *)(p + 0x44), sp3C); *dst = sp3C[1]; dst++; break;
-            case 0x2000000: fn_80153508((f32 *)(p + 0x44), sp3C); *dst = sp3C[2]; dst++; break;
+            case 0x800000: fn_80153508((f32 *)(p + 0x44), &sp3C.x); *dst = sp3C.x; dst++; break;
+            case 0x1000000: fn_80153508((f32 *)(p + 0x44), &sp3C.x); *dst = sp3C.y; dst++; break;
+            case 0x2000000: fn_80153508((f32 *)(p + 0x44), &sp3C.x); *dst = sp3C.z; dst++; break;
             }
         }
     }
     if (h->flag != 0) {
-        sp1C[0] = fn_8015933C(h->fn, lbl_801FFF90, h->count);
+        sp1C = fn_8015933C(h->fn, lbl_801FFF90, h->count);
     } else {
-        sp1C[0] = h->fn(lbl_801FFF90);
+        sp1C = h->fn(lbl_801FFF90);
     }
     if ((u32)(arg1 - 1) <= 2) {
-        sp1C[0] = lbl_80201D58 * sp1C[0];
+        sp1C = lbl_80201D58 * sp1C;
     }
-    arg3(arg2, arg1, sp1C);
+    arg3(arg2, arg1, &sp1C);
 }
 
 f32 fn_80155AD8(void) {
