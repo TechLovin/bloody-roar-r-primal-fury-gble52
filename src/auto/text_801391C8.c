@@ -455,6 +455,18 @@ typedef struct Pool {
     int unk24;
     struct Pool *unk28;
 } Pool;
+typedef struct N8013EE44 {
+    char pad0[8];
+    struct N8013EE44 *next;
+    char pad1[0x4C];
+    u32 unk58;
+} N8013EE44;
+extern N8013EE44 *lbl_801FFEC8_n;
+extern N8013EE44 *lbl_801FFECC_n;
+void fn_8013B9C0(void *);
+void fn_8015DDEC(void *, void *);
+void fn_8015E090(void *);
+void fn_8015B710(void *, int, int);
 typedef struct Node8014595C {
     struct Node8014595C *next;
 } Node8014595C;
@@ -860,6 +872,7 @@ s32 fn_8013A168(u32 arg0) {
 
 void fn_8013A978(Node8013A978 *node) {
     extern char lbl_801A54C0[];
+    Node8013A978 *n;
     Glob8013A978 *g = (Glob8013A978 *)lbl_801A54C0;
     for (; node != NULL; node = node->next) {
         if (node->fC == 0xFF) {
@@ -881,7 +894,7 @@ void fn_8013A978(Node8013A978 *node) {
             fn_8013D7D8((S_8013D7D8 *)&g->f1E0);
         }
         if (node->f4C & 0x100) {
-            Node8013A978 *n = node;
+            n = node;
             while (n != NULL && (n->f4C & 0xF) == 3) {
                 g->f174 = fn_8013D77C();
                 g->f178 = n->fA4;
@@ -9283,6 +9296,31 @@ s32 fn_80170C50(s32 arg0) {
         fn_801615F4(lbl_801A84F0, 0x9A, lbl_801A8534);
     }
     return lbl_801FCDC8[arg0];
+}
+
+void fn_80171450(void **arg0, s32 arg1, u8 arg2, u8 arg3) {
+    Fn171450Ent *e = (Fn171450Ent *)((u8 *)arg0[0] + arg1 * 0x38);
+    Fn171450Src *s = (Fn171450Src *)arg0;
+    e->u30 = (arg2 == 2) ? 1 : 0;
+    e->u28 = s->w >> e->u30;
+    e->u31 = (arg3 == 2) ? 1 : 0;
+    e->u2A = s->h >> e->u31;
+    e->u2C = e->u28 * e->u2A;
+    e->u32 = 2 >> e->u30;
+    e->u33 = 2 >> e->u31;
+    e->u34 = e->u32 * e->u33;
+    e->u8_ = s->w / (arg2 * 4);
+    e->uA = s->h / (arg3 * 4);
+    e->uC = e->u8_ + 2;
+    e->uE = e->uA + 2;
+    e->u10 = 0;
+    e->u16_ = 1;
+    e->u12 = e->uC;
+    e->u14 = e->uC + 1;
+    e->u18 = 0;
+    e->u24 = 4;
+    e->u1C = e->u28 * 4;
+    e->u20 = e->u1C + 4;
 }
 
 u8 fn_8017156C(BitReader *r) {
