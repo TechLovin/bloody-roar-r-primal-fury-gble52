@@ -9575,7 +9575,7 @@ void fn_80029EA0(u8 *arg0, void *arg1, u32 *arg2) {
     s32 ok;
     s32 r;
     s32 a, b, c, d;
-    char buf[0x90];
+    char buf[0x88];
     p = *(u8 **)(*(u8 **)(arg0 + 0x10) + 0x38);
     if ((s->fC & 1) && p != 0 && s->f8 == *(s32 *)(p + 4)
         && ((s->fC & 0x20) || *(s32 *)(p + 0x230) == s->f10)) {
@@ -9601,12 +9601,11 @@ void fn_80029EA0(u8 *arg0, void *arg1, u32 *arg2) {
         }
         if (lbl_801FDE9C >= 0 && (s->fC & 2)) {
             s32 i, n;
-            u32 *t = (u32 *)s;
             s->fC |= 4;
             n = s->f18;
             r = -1;
-            for (i = 0; i < n; i++, t++) {
-                if (t[8] == (u32)arg2) {
+            for (i = 0; i < n; i++) {
+                if (((u32 *)((u8 *)s + 0x20))[i] == (u32)arg2) {
                     r = i + 1;
                     break;
                 }
@@ -10749,7 +10748,7 @@ void fn_80031044(s32 *arg0, u8 *arg1, u8 *arg2, u8 *arg3, s32 arg4) {
             fn_800410A0(0);
             return;
         }
-        ((void (*)(s32))fn_80041014)(0);
+        fn_80041014(0);
     }
 }
 
@@ -22639,7 +22638,7 @@ s32 fn_800B2F78(RunBuf *buf, u16 val) {
         if (buf->flags & 0x40000000) {
             buf->total -= (buf->data[buf->pos] >> 16) + 1;
         }
-        buf->data[buf->pos] = (buf->count << 16) + buf->value;
+        buf->data[buf->pos] = (buf->count << 16) | buf->value;
         buf->count = 0;
         buf->pos++;
         buf->value = val;
