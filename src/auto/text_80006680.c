@@ -1,6 +1,9 @@
 /* Functions from 0x80006680 to 0x800EBFE8, found by decomp-toolkit. */
 #include "common.h"
 
+typedef struct { u8 pad0[0x48]; void *p48; u8 pad1[0x2C]; void *p78; u8 pad2[0x2C]; void *pA8; u8 pad3[0x2C]; void *pD8; } FnObjA;
+typedef struct { u8 pad0[0x10]; u32 *p10; void *p14; void *p18; void *p1C; void *p20; void *p24; u8 pad1[0x84]; f32 fAC; } FnObjB;
+
 typedef struct { u8 pad0[4]; f32 f4, f8, fC, f10, f14, f18; u8 pad1c[8]; u32 f24; u8 pad28[0x2C]; f32 f54, f58; } Blk_801A8C74;
 typedef struct Pool800A5C { u8 pad[0xC]; u8 *head[8]; u8 **tail[8]; u8 pad4C[0x18]; u8 *start; u8 *cur; s32 used; s32 count; } Pool800A5C;
 typedef struct Blk800A5C { u8 *start; u8 *cur; s32 used; s32 count; } Blk800A5C;
@@ -8777,11 +8780,9 @@ void fn_800265E4(s32 arg0) {
         s->fC &= ~0x8F;
         s->f18 = 0;
         s->f1C = 0;
-        i = 0;
-        do {
+        for (i = 0; i < 256; i++) {
             s->w[0][i] = 0;
-            i++;
-        } while (i < 256);
+        }
     }
 }
 
@@ -9350,15 +9351,16 @@ s32 fn_8002F634(u8 *o) {
     t = *(u8 **)(o + 0x7c); *(s32 *)(t + 0x60) = -0xE0; *(s32 *)(t + 0x28) = 0x12; *(u32 *)(t + 8) |= 4;
     t = *(u8 **)(o + 0x80); *(s32 *)(t + 0x60) = -0xE0; *(s32 *)(t + 0x28) = 0x12; *(u32 *)(t + 8) |= 4;
     if (fn_8003E2E0(o + 0xFC) != 0) {
-        f32 a = lbl_802004F4;
         f32 b = lbl_802004F8;
+        f32 a = lbl_802004F4;
+        s32 *ip = (s32 *)(tbl + 0x19c);
+        u8 **sp = (u8 **)(o + 0x6c);
         for (i = 0; i < 3; i++) {
-            s32 k = *(s32 *)(tbl + 0x19c + i * 4);
-            t = *(u8 **)(o + 0x6c + i * 4);
-            *(s16 *)(t + 0xE0) = tbl[*(s32 *)(tbl + 0x19c + i * 4) * 4 + 0x30];
-            *(u8 *)(t + 0xE8) = tbl[*(s32 *)(tbl + 0x19c + i * 4) * 4 + 0x31];
-            *(u8 *)(t + 0xE9) = tbl[*(s32 *)(tbl + 0x19c + i * 4) * 4 + 0x32];
-            *(u8 *)(t + 0xEA) = tbl[*(s32 *)(tbl + 0x19c + i * 4) * 4 + 0x33];
+            t = *sp++;
+            *(s16 *)(t + 0xE0) = (tbl + *ip * 4)[0x30];
+            *(u8 *)(t + 0xE8) = (tbl + *ip * 4)[0x31];
+            *(u8 *)(t + 0xE9) = (tbl + *ip * 4)[0x32];
+            *(u8 *)(t + 0xEA) = (tbl + *ip++ * 4)[0x33];
             *(s32 *)(t + 0x5C) = -0x80;
             *(s32 *)(t + 0x60) = -1;
             *(f32 *)(t + 0xF0) = a;
