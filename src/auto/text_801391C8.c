@@ -13225,10 +13225,10 @@ s32 fn_8015DDEC(void *arg0, void *arg1, void *arg2) {
     s32 sp18 = 1;
     s32 sp14 = 1;
     s32 n, i, k;
-    u8 *p = arg0;
-    void **list = arg1;
-    void **flags = arg2;
     void *node;
+    void **flags = arg2;
+    void **list = arg1;
+    u8 *p = arg0;
     if (list == NULL) fn_801615F4(&lbl_801FF370, 0x650, &lbl_801FF38C);
     if (flags == NULL) fn_801615F4(&lbl_801FF370, 0x651, lbl_801A77C8);
     memset(sp59C, 0, 0x2C);
@@ -17251,3 +17251,23 @@ void fn_80177E5C(s32 arg0, s32 arg1, s32 arg2, s32 arg3) {
     M2C_UNK fn_80177E80(s32, s32, s32, s32, s32);
     fn_80177E80(arg0, arg1, arg2, arg3, arg2);
 }
+typedef struct PadEnt150 {
+    u16 bits;
+    u8 pad2[8];
+    s8 axis;
+    u8 pad[1];
+} PadEnt150;
+typedef struct PadSet150 {
+    PadEnt150 e[4];
+    s32 extra;
+} PadSet150;
+typedef struct PadHist150 {
+    u8 count;
+    u8 head;
+    u8 tail;
+    u8 filled;
+    u8 mode;
+    u8 pad5[0x25];
+    u8 flag;
+    u8 flag2;
+} PadHist150;
