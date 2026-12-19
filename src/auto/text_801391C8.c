@@ -2082,7 +2082,7 @@ void fn_8013EFDC(O8013EFDC *self) {
         }
         *tail = (N8013EFDC *)lbl_801FFECC;
     }
-    if ((flags & 0x1000) && lbl_801FFEC8 != 0 && ((N8013EFDC *)lbl_801FFEC8)->f58 != 0) {
+    if ((flags & 0x1000) && (N8013EFDC *)lbl_801FFEC8 != 0 && ((N8013EFDC *)lbl_801FFEC8)->f58 != 0) {
         ((N8013EFDC *)lbl_801FFEC8)->next = head;
         head = (N8013EFDC *)lbl_801FFEC8;
     }
@@ -4222,7 +4222,7 @@ void fn_8014980C(F980Obj *obj, s32 a, s32 b, s32 c) {
         fn_801473E8(obj->f8);
         fn_80147468(obj);
         if (obj->f14 == 0) {
-            fn_801615F4(lbl_801FF120, 0x778, lbl_801A65CC);
+            fn_801615F4(&lbl_801FF120, 0x778, lbl_801A65CC);
         }
         fn_80148848(obj);
         return;
@@ -5580,8 +5580,8 @@ void fn_80150ADC(s32 arg0) {
     s32 en;
     s32 pad[4];
     u8 *p = lbl_801FB098;
-    u8 *a;
     u8 *b;
+    u8 *a;
     u8 v;
     en = OSDisableInterrupts();
     switch (arg0) {
@@ -5589,8 +5589,7 @@ void fn_80150ADC(s32 arg0) {
         while (p[3] > 1) {
             u8 old = p[1];
             u8 *base = *(u8 **)(p + 8);
-            u8 nw = (old + 1) % p[0];
-            p[1] = nw;
+            p[1] = (old + 1) % p[0];
             a = base + old * 0x34;
             b = *(u8 **)(p + 8) + p[1] * 0x34;
             *(u16 *)(b + 0x0) = *(u16 *)(a + 0x0) | *(u16 *)(b + 0x0);
@@ -7385,7 +7384,8 @@ void fn_80157E7C(void *arg0) {
 
 void fn_80158048(void *arg0) {
     extern char lbl_801A6CF0[];
-    extern struct { s32 a; s32 b; s32 c; s32 d; } lbl_801A7120;
+    struct S7120 { s32 a; s32 b; s32 c; s32 d; };
+    extern struct S7120 lbl_801A7120;
     extern f32 lbl_80201DC8, lbl_80201DCC;
     extern void fn_801472A8(void);
     extern void fn_80118498(s32, s32);
@@ -7397,9 +7397,13 @@ void fn_80158048(void *arg0) {
     extern f32 fn_80144ED4(void *);
     extern void fn_80119668(int, int, int);
     void *obj = *(void **)((u8 *)arg0 + 4);
+    struct S7120 *p;
+    s32 t;
     f32 a, b, c, d, e;
     fn_8011DC60((s32)lbl_801A6CF0, 0);
-    lbl_801A7120.d = lbl_801A7120.d + 1;
+    p = &lbl_801A7120;
+    t = p->d;
+    p->d = t + 1;
     fn_8011DCDC(0);
     fn_801472A8();
     fn_80118498(9, 1);
