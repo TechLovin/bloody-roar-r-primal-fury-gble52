@@ -813,10 +813,7 @@ f64 fn_800F06AC(f64 x) {
     if (lbl_80201738 == x) {
         return lbl_80201738;
     }
-    if (x != lbl_80201738) {
-        return lbl_8019E5B8[0];
-    }
-    return lbl_8019E5BC[0];
+    return (x != lbl_80201738) ? lbl_8019E5B8[0] : lbl_8019E5BC[0];
 }
 
 f32 fn_800F0E7C(f32 x) {
@@ -4375,11 +4372,14 @@ void L2GlobalInvalidate(void) {
     PPCMtl2cr(PPCMfl2cr() & 0x7FFFFFFF);
     __sync();
     PPCMtl2cr(PPCMfl2cr() | 0x200000);
-    while (PPCMfl2cr() & 1) {
+    while ((PPCMfl2cr() & 1) != 0) {
     }
     PPCMtl2cr(PPCMfl2cr() & 0xFFDFFFFF);
-    while (PPCMfl2cr() & 1) {
-        DBPrintf(lbl_8019ECF8);
+    {
+        char *msg = lbl_8019ECF8;
+        while ((PPCMfl2cr() & 1) != 0) {
+            DBPrintf(msg);
+        }
     }
 }
 
@@ -7939,13 +7939,17 @@ u32 SISetXY(u32 x, u32 y) {
 
 u32 fn_80100924(u32 poll) {
     s32 enabled;
+    u32 en;
     if (poll == 0) {
         return Si_801A07E0.poll;
     }
     enabled = OSDisableInterrupts();
     poll >>= 24;
-    Si_801A07E0.poll &= ~((poll >> 4) & 0xF);
-    Si_801A07E0.poll |= poll & (((poll >> 4) & 0xF) | 0x03FF0000 | 0xFFF0) & 0xFC0000FF;
+    en = (poll & 0xF0) >> 4;
+    Si_801A07E0.poll &= ~en;
+    poll &= (en | 0x03FFFFF0);
+    poll &= 0xFC0000FF;
+    Si_801A07E0.poll |= poll;
     poll = Si_801A07E0.poll;
     __SIRegs[14] = 0x80000000;
     __SIRegs[12] = poll;
@@ -8928,10 +8932,10 @@ void fn_80103514(f32 *out, Vec3_ *eye, Vec3_ *up, Vec3_ *at) {
 }
 #pragma fp_contract on
 void fn_801036A0(f32 *m, f32 t, f32 b, f32 l, f32 r, f32 n, f32 sx, f32 sy, f32 ox, f32 oy) {
-    f32 tmp3, tn, tmp2, tmp;
+    f32 tmp, tn, tmp2;
     tmp = 1.0f / (r - l);
-    tn = 2.0f * n;
     tmp2 = 1.0f / (t - b);
+    tn = 2.0f * n;
     m[0] = sx * (tn * tmp);
     m[1] = 0.0f;
     m[2] = sx * (tmp * (r + l)) - ox;
@@ -12587,8 +12591,7 @@ void fn_8010A55C(s32 arg0, void *arg1) {
     extern s32 lbl_801FFB50;
     extern void fn_8010A5EC(s32);
     FullCtx sp;
-    u16 *r = (u16 *)0xCC005000;
-    r[5] = (u16) ((r[5] & 0xFFFFFF5F) | 8);
+    ((u16 *)0xCC005000)[5] = (u16) ((((u16 *)0xCC005000)[5] & 0xFFFFFF5F) | 8);
     OSClearContext(&sp.c);
     OSSetCurrentContext(&sp.c);
     if ((u32)lbl_801FFB4C != 0) {
@@ -15189,7 +15192,7 @@ s32 fn_80111070(s32 arg0, s8 *arg1) {
     }
     return 0;
 }
-#pragma peephole reset
+#pragma peephole off
 s32 fn_801110D8(u8 *arg0, u8 *arg1) {
     extern char lbl_801D10F8[];
     s32 fn_800ED080(u8 *, u8 *, s32);
@@ -15203,21 +15206,7 @@ s32 fn_801110D8(u8 *arg0, u8 *arg1) {
     }
     return -0xA;
 }
-
-static inline s32 fn_801112F0_chk(u8 *cb, u8 *q) {
-    extern char lbl_801D10F8[];
-    s32 fn_800ED080(u8 *, u8 *, s32);
-    if (*q == 0xFF) {
-        return -4;
-    }
-    if (*(char **)(cb + 0x10C) == lbl_801D10F8
-        || (fn_800ED080(q, *(u8 **)(cb + 0x10C), 4) == 0
-            && fn_800ED080(q + 4, *(u8 **)(cb + 0x10C) + 4, 2) == 0)) {
-        return 0;
-    }
-    return -0xA;
-}
-
+#pragma peephole reset
 #pragma peephole on
 s32 fn_80111170(void *arg0) {
     if ((u8) M2C_FIELD(arg0, u8 *, 0) == 0xFF) {
@@ -16580,29 +16569,33 @@ s32 fn_80113B80(s32 arg0, s32 arg1, s32 arg2) {
 
 s32 fn_80113C88(u32 arg0, s32 *arg1, s32 arg2) {
     s32 OSGetTick();
-    s32 temp_r29;
-    s32 temp_r30;
-    u32 temp_r31;
-    u32 temp_r3;
     u32 var_r0;
+    u32 temp_r3;
+    u32 temp_r31;
+    s32 temp_r30;
+    s32 temp_r29;
 
     temp_r30 = OSGetTick();
     temp_r29 = 0x80000000 - temp_r30;
-    temp_r31 = (u32) *(u32 *)0x800000F8 >> 2U;
-loop_7:
-    if ((s32) *arg1 == arg2) {
-        return 1;
-    }
+    goto init;
+loop:
     temp_r3 = OSGetTick() - temp_r30;
     if (temp_r3 & 0x80000000) {
         var_r0 = temp_r29 + OSGetTick();
     } else {
         var_r0 = temp_r3;
     }
-    if ((u32) (var_r0 / temp_r31) >= arg0) {
+    if (var_r0 / temp_r31 >= arg0) {
         return 0;
     }
-    goto loop_7;
+    goto check;
+init:
+    temp_r31 = *(u32 *)0x800000F8 >> 2;
+check:
+    if (*arg1 != arg2) {
+        goto loop;
+    }
+    return 1;
 }
 
 void fn_80113D18(void) {
