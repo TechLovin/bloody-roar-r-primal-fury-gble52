@@ -8700,3 +8700,6 @@ void fn_80177E5C(s32 arg0, s32 arg1, s32 arg2, s32 arg3) {
     M2C_UNK fn_80177E80(s32, s32, s32, s32, s32);
     fn_80177E80(arg0, arg1, arg2, arg3, arg2);
 }
+typedef struct R858 { char pad0[4]; u16 cnt; } R858;
+typedef struct O858 { char pad0[0x10]; R858 *res; u32 flags; s32 f18; char pad1[0x64]; s32 f80; } O858;
+typedef struct E858 { char pad0[8]; u32 id; s32 fC; s32 f10; char pad1[0x28]; s32 f3C; } E858;
