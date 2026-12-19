@@ -6530,8 +6530,7 @@ void fn_80031208(s32 a, u8 *arg1, s32 b, s32 arg3) {
     extern void fn_8003C42C(u8 *, s32);
     extern void fn_800410A0(s32);
     extern void fn_80022048(u8 *, s32);
-    s32 *g = (s32 *)&lbl_801AAFF8;
-    s32 *st = g + 4;
+    s32 *st = &lbl_801AAFF8.f10;
     if (*st != 7) {
         if (fn_800248B4() != 0) {
             *(s32 *)(arg1 + 0x58) = *(s32 *)(arg1 + 0x58) - *(s32 *)(arg1 + 0x5C);
