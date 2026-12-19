@@ -2914,6 +2914,63 @@ void DBOpen(void) {
 
 }
 
+s32 DBWrite(s32 arg0, s32 arg1) {
+    extern u8 lbl_801FEF18;
+    volatile u32 *base = (volatile u32 *)0xCC000000;
+    volatile u32 *cr = base + 0x6800 / 4;
+    volatile u32 *st;
+    u32 sp54;
+    u32 sp50;
+    u32 sp4C;
+    u32 sp44;
+    u32 sp3C;
+    u32 err;
+    u32 v;
+    s32 en = OSDisableInterrupts();
+    do {
+        cr[0x28 / 4] = (base[0x6828 / 4] & 0x405) | 0xC0;
+        sp50 = 0x40000000;
+        err = !fn_800F6188(&sp50, 2, 1);
+        st = base + 0x6800 / 4;
+        while (st[0x34 / 4] & 1) {}
+        fn_800F6188(&sp54, 4, 0);
+        while (st[0x34 / 4] & 1) {}
+        cr[0x28 / 4] = cr[0x28 / 4] & 0x405;
+    } while (sp54 & 2);
+    lbl_801FEF18 += 1;
+    v = (lbl_801FEF18 & 1) ? 0x1000 : 0;
+    while (!fn_800F5F24(v | 0x1C000, (s32 *)arg0, (arg1 + 3) & ~3)) {}
+    do {
+        cr[0x28 / 4] = (cr[0x28 / 4] & 0x405) | 0xC0;
+        sp4C = 0x40000000;
+        err = !fn_800F6188(&sp4C, 2, 1);
+        while (st[0x34 / 4] & 1) {}
+        fn_800F6188(&sp54, 4, 0);
+        while (st[0x34 / 4] & 1) {}
+        cr[0x28 / 4] = cr[0x28 / 4] & 0x405;
+    } while (sp54 & 2);
+    sp44 = (((lbl_801FEF18 << 16) | 0x1F000000 | arg1) & 0x1FFFFFFF) | 0xC0000000;
+    do {
+        cr[0x28 / 4] = (cr[0x28 / 4] & 0x405) | 0xC0;
+        err = !fn_800F6188(&sp44, 4, 1);
+        while (st[0x34 / 4] & 1) {}
+        cr[0x28 / 4] = cr[0x28 / 4] & 0x405;
+    } while (err);
+    do {
+        do {
+            cr[0x28 / 4] = (cr[0x28 / 4] & 0x405) | 0xC0;
+            sp3C = 0x40000000;
+            err = !fn_800F6188(&sp3C, 2, 1);
+            while (st[0x34 / 4] & 1) {}
+            err |= !fn_800F6188(&sp54, 4, 0);
+            while (st[0x34 / 4] & 1) {}
+            cr[0x28 / 4] = cr[0x28 / 4] & 0x405;
+        } while (err);
+    } while (sp54 & 2);
+    OSRestoreInterrupts(en);
+    return 0;
+}
+
 s32 DBRead(s32 arg0, s32 arg1) {
     extern s8 lbl_801FF92C;
     s32 intr = OSDisableInterrupts();
@@ -3168,9 +3225,11 @@ void InsertAlarm(DAlarm *alarm, s64 fire, void *handler) {
 
     if (0 < alarm->period) {
         s64 time = __OSGetSystemTime();
+        s64 period;
         fire = alarm->start;
         if (alarm->start < time) {
-            fire += alarm->period * (fn_800EC1E8(time - alarm->start, alarm->period) + 1);
+            period = alarm->period;
+            fire += period * (fn_800EC1E8(time - alarm->start, period) + 1);
         }
     }
     alarm->handler = handler;
@@ -3205,6 +3264,7 @@ void InsertAlarm(DAlarm *alarm, s64 fire, void *handler) {
     if (prev != 0) {
         prev->next = alarm;
     } else {
+        AlarmQueue_801FF950.tail = alarm;
         AlarmQueue_801FF950.head = alarm;
         delta = alarm->fire - __OSGetSystemTime();
         if (delta < 0) {
@@ -5522,9 +5582,10 @@ void fn_800FE160(s32 arg0, u32 *arg1) {
 s32 EXIImm(s32 chan, s32 addr, s32 len, s32 type, s32 cb) {
     extern u8 Ecb_801D0840[];
     extern void fn_800FE844(s32, s32, s32, s32);
-    volatile u32 *exiRegs = (volatile u32 *)0xCC006800;
     volatile u32 *ecb = (volatile u32 *)(Ecb_801D0840 + chan * 0x40);
     s32 en = OSDisableInterrupts();
+    u32 d;
+    s32 i;
     if ((ecb[3] & 3) || !(ecb[3] & 4)) {
         OSRestoreInterrupts(en);
         return 0;
@@ -5536,21 +5597,15 @@ s32 EXIImm(s32 chan, s32 addr, s32 len, s32 type, s32 cb) {
     }
     ecb[3] |= 2;
     if ((u32)type != 0) {
-        u32 d = 0;
-        s32 i = 0;
-        while (i < len) {
+        d = 0;
+        for (i = 0; i < len; i++) {
             d |= ((u8 *)addr)[i] << ((3 - i) * 8);
-            i++;
         }
-        exiRegs[chan * 5 + 4] = d;
+        *(volatile u32 *)(0xCC006800 + chan * 0x14 + 0x10) = d;
     }
     ecb[5] = addr;
-    if ((u32)type == 1) {
-        ecb[4] = 0;
-    } else {
-        ecb[4] = len;
-    }
-    exiRegs[chan * 5 + 3] = (type << 2) | 1 | ((len - 1) << 4);
+    ecb[4] = ((u32)type == 1) ? 0 : len;
+    *(volatile u32 *)(0xCC006800 + chan * 0x14 + 0xC) = (type << 2) | 1 | ((len - 1) << 4);
     OSRestoreInterrupts(en);
     return 1;
 }
