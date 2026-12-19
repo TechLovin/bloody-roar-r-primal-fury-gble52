@@ -3362,6 +3362,18 @@ extern s32 lbl_801FF370;
 extern s32 lbl_801FF378;
 extern s32 lbl_801A77F0[];
 extern s32 lbl_801A77C8[];
+extern s32 lbl_801FF384;
+typedef struct S8015D458Src {
+    s32 f0; u8 pad4[4]; s32 f8; u8 fC; u8 fD; u8 fE; u8 fF; u8 f10; u8 pad11[3]; s32 f14;
+    u8 f18; u8 f19; u8 f1A; u8 f1B; u8 f1C; u8 pad1D; u8 f1E; u8 f1F; u8 f20; u8 f21; u8 pad22[4];
+    u8 f26; u8 pad27[7]; u8 f2E; u8 pad2F[7]; u8 f36; u8 pad37[7]; u8 f3E; u8 pad3F[7];
+    u8 f46; u8 pad47[7]; u8 f4E; u8 pad4F[7]; u8 f56; u8 pad57[7]; u8 f5E; u8 pad5F[5];
+    u32 f64; u8 f68;
+} S8015D458Src;
+typedef struct S8015D458Dst {
+    s32 f0, f4, f8; s32 fC, f10, f14, f18, f1C, f20, f24, f28, f2C, f30; u8 f34; u8 pad35[3]; s32 f38;
+    s32 f3C, f40, f44, f48, f4C, f50, f54; u8 f58; u8 pad59[3]; s32 f5C, f60, f64, f68, f6C, f70, f74;
+} S8015D458Dst;
 
 s32 fn_8013D77C(void) {
     s32 v = lbl_801FFEA0;
@@ -6365,9 +6377,9 @@ s32 fn_8014516C(S4516C *o, D4516C *d) {
     extern char lbl_801A6158[];
     extern M2C_UNK lbl_801FF0F8, lbl_801FF108;
     char *base = lbl_801A6158;
+    char spA0[12];
     char padB[36];
     char padA[36];
-    char spA0[12];
     V3_4516C *v;
     o->f8 = d->f4;
     setflags_4516C(o, d->f4);
@@ -6408,29 +6420,13 @@ s32 fn_8014516C(S4516C *o, D4516C *d) {
     }
     switch (d->f6) {
     case 1:
-        if (o != NULL) {
-            o->f50 = 1;
-            o->f40 = d->f30;
-            o->f44 = d->f34;
-        }
+        setp1_4516C(o, d->f30, d->f34);
         break;
     case 3:
-        if (o != NULL) {
-            o->f50 = 3;
-            o->f40 = d->f30;
-            o->f44 = d->f34;
-            o->f48 = d->f38;
-            o->f4C = d->f3C;
-        }
+        setp4_4516C(o, 3, d->f30, d->f34, d->f38, d->f3C);
         break;
     case 2:
-        if (o != NULL) {
-            o->f50 = 2;
-            o->f40 = d->f30;
-            o->f44 = d->f34;
-            o->f48 = d->f38;
-            o->f4C = d->f3C;
-        }
+        setp4_4516C(o, 2, d->f30, d->f34, d->f38, d->f3C);
         break;
     default:
         fn_801615F4(&lbl_801FF0F8, 0x767, &lbl_801FF108);
@@ -14714,10 +14710,10 @@ void fn_8015C39C(s32 *arg0, s32 a1, s32 a2, s32 a3, s32 a4, s32 a5, s32 a6, s32 
 }
 
 void fn_8015C49C(s32 *base, s32 type, s32 ptrv, s32 idx) {
-    u8 *tab = (u8 *)lbl_801A77C8;
     Owner8015 *o = (Owner8015 *)base;
     s32 *ptr = (s32 *)ptrv;
     Slot8015 old = o->slots[idx];
+    u8 *tab = (u8 *)lbl_801A77C8;
     s32 k;
 
     o->slots[idx].type = type;
