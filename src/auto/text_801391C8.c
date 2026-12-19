@@ -4214,26 +4214,33 @@ void fn_8014D808(void *arg0) {
     Nd *b;
     Nd *a;
     s32 r;
+    s32 r2;
 
     o->flags |= 0x40;
     if (!(o->flags & 0x1000)) {
         for (a = o->child; a != NULL; a = a->next) {
-            if (a->flags & 0x01000000) continue;
-            if (a == NULL) {
-                fn_801615F4(&lbl_801FF148, 0x232, &lbl_801FF150);
-            }
-            r = (!(a->flags & 0x800000) && (a->flags & 0x40));
-            if (r) continue;
-            a->flags |= 0x40;
-            if (!(a->flags & 0x1000)) {
-                for (b = a->child; b != NULL; b = b->next) {
-                    if (b->flags & 0x01000000) continue;
-                    if (b == NULL) {
-                        fn_801615F4(&lbl_801FF148, 0x232, &lbl_801FF150);
+            if (!(a->flags & 0x01000000)) {
+                if (a == NULL) {
+                    fn_801615F4(&lbl_801FF148, 0x232, &lbl_801FF150);
+                }
+                r = 0;
+                if (!(a->flags & 0x800000) && (a->flags & 0x40)) r = 1;
+                if (r == 0) {
+                    a->flags |= 0x40;
+                    if (!(a->flags & 0x1000)) {
+                        for (b = a->child; b != NULL; b = b->next) {
+                            if (!(b->flags & 0x01000000)) {
+                                if (b == NULL) {
+                                    fn_801615F4(&lbl_801FF148, 0x232, &lbl_801FF150);
+                                }
+                                r2 = 0;
+                                if (!(b->flags & 0x800000) && (b->flags & 0x40)) r2 = 1;
+                                if (r2 == 0) {
+                                    fn_8014D808(b);
+                                }
+                            }
+                        }
                     }
-                    r = (!(b->flags & 0x800000) && (b->flags & 0x40));
-                    if (r) continue;
-                    fn_8014D808(b);
                 }
             }
         }
@@ -9513,12 +9520,3 @@ void fn_80177E5C(s32 arg0, s32 arg1, s32 arg2, s32 arg3) {
     M2C_UNK fn_80177E80(s32, s32, s32, s32, s32);
     fn_80177E80(arg0, arg1, arg2, arg3, arg2);
 }
-typedef struct { u8 pad0[4]; u16 w; u16 h; } Fn171450Src;
-typedef struct {
-    u8 pad0[8];
-    u16 u8_, uA, uC, uE, u10, u12, u14, u16_;
-    s32 u18, u1C, u20, u24;
-    u16 u28, u2A;
-    s32 u2C;
-    u8 u30, u31, u32, u33, u34;
-} Fn171450Ent;
