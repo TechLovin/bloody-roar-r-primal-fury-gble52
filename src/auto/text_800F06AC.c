@@ -5916,9 +5916,9 @@ void fn_80107E58(void (*arg0)(s32, s32)) {
     extern s32 lbl_801FFAD8;
     extern u32 lbl_801FFAE8;
     extern void (*lbl_801FFAEC)(s32, s32);
-    s32 a;
     s32 b;
     void *n;
+    s32 a;
     a = OSDisableInterrupts();
     fn_80107F74();
     if (lbl_801FFAE8 != 0) {
@@ -9990,7 +9990,7 @@ void fn_8011D684(u8 arg0, u8 arg1) {
     __GXFlushTextureState();
 }
 
-void fn_8011D704(void) {
+void fn_8011D704(f32 arg0, f32 arg1) {
 
 }
 
