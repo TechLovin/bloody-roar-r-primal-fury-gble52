@@ -5249,10 +5249,10 @@ s32 fn_8000BA58(s32 arg0, s32 arg1, s32 arg2, s32 arg3) {
         return temp_r3;
     }
     switch (lbl_801FF4A0) {
-    case 0:
-        return fn_8000BAF4(arg0, arg1, arg2, arg3);
     case -1:
         break;
+    case 0:
+        return fn_8000BAF4(arg0, arg1, arg2, arg3);
     default:
         break;
     }
@@ -6877,12 +6877,13 @@ s32 fn_8000E338(s32 arg0) {
 void fn_8000E3CC(s32 arg0) {
     s32 i, j;
     E88 *p;
+    E20 *e;
     if (arg0 != 0) {
         p = lbl_801FF4C8;
         for (i = 0; i < lbl_801FF4C0; i++) {
             E4 *q = p->f4;
             if (q != NULL) {
-                E20 *e = (E20 *)0;
+                e = (E20 *)0;
                 for (j = 0; j < q->f4; j++) {
                     e++;
                 }
@@ -30180,7 +30181,7 @@ static inline u8 *fn_80046868_mk(s32 a, s32 b, s32 c) {
     extern s32 fn_80046740(void);
     void *fn_801623A4(s32, s32, s32);
     u8 *n = fn_801623A4(a, b, c);
-    fn_80046868_ini1(n, fn_80046740());
+    fn_80046868_ini(n, fn_80046740());
     return n;
 }
 
@@ -30199,6 +30200,7 @@ s32 fn_800468F4(s32 unused) {
     extern s32 fn_80006854(f32, f32);
     void *fn_801444D8(s32);
     void *fn_8016317C(s32);
+    f32 pad[13];
     u8 *h = fn_8016317C(0);
     u8 *t;
     if (h == NULL) {
@@ -53237,11 +53239,13 @@ s32 fn_800A5A24(u32 arg0, u16 arg1) {
     extern IdTable800A lbl_801AEEC0;
     IdTable800A *t = &lbl_801AEEC0;
     u32 i;
+    u32 n;
     u16 *p;
     if (arg0 != 0 && arg1 != 0) {
-        if (t->count < t->cap) {
+        n = t->count;
+        if (n < t->cap) {
             p = t->ids;
-            for (i = 0; i < t->count; i++, p++) {
+            for (i = 0; i < n; i++, p++) {
                 if (arg1 == *p) return 2;
             }
             t->vals[i] = arg0;
@@ -54211,8 +54215,8 @@ void fn_800A77B4(s16 arg0) {
             *lbl_801FF710->cur++ = 0x9E;
             v = arg0;
             p = lbl_801FF710->cur;
-            p[0] = (u32)v >> 8;
             p[1] = v & 0xFF;
+            p[0] = (u32)v >> 8;
             lbl_801FF710->cur = p + 2;
             if (*(u32 *)(lbl_801A8D78 + 0x3C) == 0 && lbl_801FF710 != NULL) {
                 q = lbl_801FF710->cur;
