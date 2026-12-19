@@ -756,6 +756,13 @@ static inline f32 fabs_bits(f32 v) {
     *(u32 *)&v &= 0x7FFFFFFF;
     return v;
 }
+static inline void c58d4_cross(f32 *a, f32 *b, f32 *out) {
+    f32 bx = b[0], by = b[1], bz = b[2];
+    f32 ax = a[0], ay = a[1], az = a[2];
+    out[0] = by * az - bz * ay;
+    out[1] = bz * ax - bx * az;
+    out[2] = bx * ay - by * ax;
+}
 extern f64 lbl_802011D0;
 extern f64 lbl_802011D8;
 static inline f32 fsqrt_802011B8(f32 d) {
