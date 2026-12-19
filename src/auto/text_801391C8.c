@@ -5,6 +5,10 @@ struct N8013FD34 {
     N8013FD34 *p0; N8013FD34 *p4; N8013FD34 *p8; N8013FD34 *pC; N8013FD34 *p10; u32 f14; N8013FD34 *p18;
     char pad1C[0x7C - 0x1C]; N8013FD34 *p7C; N8013FD34 *p80;
 };
+static inline int visible_8013FD34(N8013FD34 *n) {
+    if (n->f14 & 0x4020) return 0;
+    return 1;
+}
 typedef struct PadEnt150 {
     u16 bits;
     u8 pad2[8];
@@ -3722,6 +3726,45 @@ void fn_8013FBFC(FBNode *node, s32 flags, s32 a, s32 b, s32 c) {
     }
 }
 
+extern char lbl_801FF0C0, lbl_801FF0CC;
+void fn_8013FD34(N8013FD34 *n, s32 a, s32 b, s32 c, s32 d) {
+    N8013FD34 *p, *q, *r, *s;
+    s32 m;
+    if (n == NULL) fn_801615F4(&lbl_801FF0C0, 0x2CB, &lbl_801FF0CC);
+    m = a & 0x20;
+    if (m != 0 && n->p7C != NULL) fn_8013F9F8(n->p7C, n, 6, b, c, d);
+    if (!(n->f14 & 0x4020)) {
+        for (p = n->p18; p != NULL; p = p->p4) {
+            if ((a & 4) != 0 && p->p10 != NULL) fn_8013F9F8(p->p10, p, 3, b, c, d);
+            q = p->p8;
+            if (q != NULL) {
+                if ((a & 0x80) != 0 && q->f14 != 0) fn_8013F9F8((void *)q->f14, q, 8, b, c, d);
+                fn_8013FB14(q->p8, a, b, c, d);
+            }
+            for (q = p->pC; q != NULL; q = q->p4) {
+                if ((a & 0x100) != 0 && q->p18 != NULL) fn_8013F9F8(q->p18, q, 9, b, c, d);
+            }
+        }
+    }
+    for (q = n->p80; q != NULL; q = q->p0) {
+        if ((a & 0x200) != 0 && q->p18 != NULL) fn_8013F9F8(q->p18, q, 10, b, c, d);
+    }
+    if (!(n->f14 & 0x1000)) {
+        for (n = n->p10; n != NULL; n = n->p8) {
+            r = n;
+            if (n == NULL) fn_801615F4(&lbl_801FF0C0, 0x2CB, &lbl_801FF0CC);
+            if (m != 0 && n->p7C != NULL) fn_8013F9F8(r->p7C, r, 6, b, c, d);
+            if (!(n->f14 & 0x4020)) fn_8013FBFC((FBNode *)r->p18, a, b, c, d);
+            for (q = n->p80; q != NULL; q = q->p0) {
+                if ((a & 0x200) != 0 && q->p18 != NULL) fn_8013F9F8(q->p18, q, 10, b, c, d);
+            }
+            if (!(n->f14 & 0x1000)) {
+                for (s = n->p10; s != NULL; s = s->p8) fn_8013FD34(s, a, b, c, d);
+            }
+        }
+    }
+}
+
 void fn_801406EC(void *arg0, f32 farg0) {
     if (arg0 != NULL) {
         M2C_FIELD(arg0, f32 *, 8) = farg0;
@@ -4860,13 +4903,13 @@ s32 fn_8014315C(char *p) {
     extern f64 lbl_80201B40;
     extern f32 lbl_80201B48;
     extern f32 lbl_80201B4C;
+    u32 s;
+    u32 v;
     u8 *g = lbl_801FAEA0;
     char sp[0x40];
     f32 y0, x0, w, x1, h, t, a, b, f, e;
     s32 mode;
-    s32 i2, i1, i0;
-    u32 v;
-    u32 s;
+    s32 i0, i1, i2;
     s = *(u16 *)(g + 6) - 8;
     if (*(f32 *)(p + 0x18) < (f32)s) {
         return 0;
@@ -16945,13 +16988,17 @@ s32 fn_801715D0(s32 *arg0, void *arg1) {
 }
 
 void fn_80171860(char *arg0) {
+    char *p;
+    int i, j;
+    int run;
     BitReader *a = (BitReader *)(arg0 + 0x618C);
     BitReader *b = (BitReader *)(arg0 + 0x61B4);
-    char *p = *(char **)(arg0 + 4);
-    int i, j;
-    int run = 0;
-    for (i = *(u16 *)(arg0 + 0xA) - 1; i >= 0; i--) {
-        for (j = *(u16 *)(arg0 + 8) - 1; j >= 0; j--) {
+    p = *(char **)(arg0 + 4);
+    i = *(u16 *)(arg0 + 0xA) - 1;
+    run = 0;
+    do {
+        j = *(u16 *)(arg0 + 8) - 1;
+        do {
             if (run == 0) {
                 s16 v;
                 BITREADER_DECODE(v, a);
@@ -16965,17 +17012,19 @@ void fn_80171860(char *arg0) {
                 p += 2;
                 run--;
             }
-        }
+        } while (--j >= 0);
         p += 4;
-    }
+    } while (--i >= 0);
     {
         BitReader *c = (BitReader *)(arg0 + 0x61A0);
         BitReader *d = (BitReader *)(arg0 + 0x61C8);
         char *q = *(char **)(arg0 + 0x3C);
         char *r = *(char **)(arg0 + 0x74);
         int run2 = 0;
-        for (i = *(u16 *)(arg0 + 0x42) - 1; i >= 0; i--) {
-            for (j = *(u16 *)(arg0 + 0x40) - 1; j >= 0; j--) {
+        i = *(u16 *)(arg0 + 0x42) - 1;
+        do {
+            j = *(u16 *)(arg0 + 0x40) - 1;
+            do {
                 if (run2 == 0) {
                     s16 v;
                     BITREADER_DECODE(v, c);
@@ -16993,10 +17042,10 @@ void fn_80171860(char *arg0) {
                     r[1] = 0;
                     r += 2;
                 }
-            }
+            } while (--j >= 0);
             q += 4;
             r += 4;
-        }
+        } while (--i >= 0);
     }
 }
 
