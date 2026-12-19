@@ -9152,23 +9152,21 @@ void fn_80013BC4(void) {
 #pragma dont_inline reset
 
 s32 fn_80013BE8(void *arg0) {
-    void *t = *(void **)((char *)arg0 + 0x20);
+    struct T { u32 pad; u32 *a; u32 *b; u32 *c; } *t;
     u32 *p;
     s32 n;
-    p = *(u32 **)((char *)t + 4);
-    if (p != NULL) {
+    t = *(struct T **)((char *)arg0 + 0x20);
+    if ((p = t->a) != NULL) {
         n = 0;
         while (*p != 0) { p++; n++; }
         return n;
     }
-    p = *(u32 **)((char *)t + 8);
-    if (p != NULL) {
+    if ((p = t->b) != NULL) {
         n = 0;
         while (*p != 0) { p++; n++; }
         return n;
     }
-    p = *(u32 **)((char *)t + 0xC);
-    if (p != NULL) {
+    if ((p = t->c) != NULL) {
         n = 0;
         while (*p != 0) { p++; n++; }
     }
@@ -30327,6 +30325,20 @@ s32 fn_80049C80(u8 *arg0, u32 arg1) {
         break;
     }
     return 0;
+}
+
+void *fn_8004A0F4(u8 *arg0, s32 arg1) {
+    extern void fn_8004A178();
+    extern void fn_8004A230();
+    s32 *p = fn_80007F88(0xF, fn_8004A178, 0xC);
+    if (p == NULL) {
+        return NULL;
+    }
+    p[0] = 0;
+    p[1] = arg1;
+    p[2] = (s32)arg0;
+    fn_8004A230(arg0, arg1);
+    return p;
 }
 
 s32 fn_8004A178(s32 *arg0, u32 arg1) {
