@@ -46,7 +46,7 @@ typedef struct { u8 pad[0x21]; u8 v; u8 pad2[0x22]; E98Slot s[1]; } E98Obj;
 typedef struct { u8 pad[0xC]; u8 c[4][2]; } E98Q;
 typedef struct { u8 pad[0x29C]; u32 t[4][4]; } E98T;
 typedef struct R960 { int p0; u16 cnt; } R960;
-typedef struct A960 { char p0[8]; struct A960 *next; struct A960 *child; u32 flags; int c; char p1[0x64]; int x; } A960;
+typedef struct A960 { char p0[8]; struct A960 *next; int p2; struct A960 *child; u32 flags; int c; char p1[0x64]; int x; } A960;
 typedef struct B960 { char p0[8]; struct B960 *child; struct B960 *next; int d; char p1[0x28]; int y; } B960;
 #define SLOT(p, idx) ((E98Slot *)((u8 *)(p) + (idx) * 8))
 
