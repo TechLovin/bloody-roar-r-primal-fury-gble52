@@ -4246,6 +4246,7 @@ void fn_800FDD2C(s32 days, s32 *out) {
     extern s32 lbl_801A07B0[];
     s32 year;
     s32 base;
+    s32 leaps;
     s32 doy;
     s32 *tbl;
     s32 month;
@@ -4254,14 +4255,23 @@ void fn_800FDD2C(s32 days, s32 *out) {
     out[6] = (days + 6) % 7;
     year = days / 365;
     base = year * 365;
-    while (days < base + fn_800FDD2C_leaps(year)) {
-        base -= 365;
-        year -= 1;
+    goto test;
+dec:
+    base -= 365;
+    year -= 1;
+test:
+    if (year < 1) {
+        leaps = 0;
+    } else {
+        leaps = (year - 1) / 400 + ((year + 3) / 4 - (year - 1) / 100);
+    }
+    if (days < base + leaps) {
+        goto dec;
     }
     out[5] = year;
-    doy = days - (base + fn_800FDD2C_leaps(year));
+    doy = days - (base + leaps);
     out[7] = doy;
-    if (fn_800FDD2C_isleap(year) != 0) {
+    if (((year % 4) == 0 && (year % 100) != 0) || (year % 400) == 0) {
         tbl = lbl_801A07B0;
     } else {
         tbl = lbl_801A0780;
@@ -5209,7 +5219,6 @@ void fn_80102A70(void) {
 extern u8 lbl_801D0B00[];
 extern s32 lbl_801FFA50;
 void fn_80101E60(void *, void *, void *, void *, void *);
-void fn_80102134(u16, u16, u8, u16, u16, u16, u16, u16, s32);
 void fn_80102B8C(s32 arg0) {
     u8 *b = lbl_801D0B00;
     s32 en;
@@ -12489,7 +12498,8 @@ extern f32 lbl_80201870;
 extern f32 lbl_80201874;
 extern f32 lbl_80201878;
 extern f32 lbl_8020187C;
-void fn_8011B210(u32 *reg, s32 arg1, s32 arg2, u32 arg3, u8 arg4, u32 arg5, f32 f1, f32 f2, f32 f3) {
+void fn_8011B210(u32 *reg, s32 arg1, s32 arg2, u8 arg3, u8 arg4, u32 arg5, f32 f1, f32 f2, f32 f3) {
+    s32 i1, i2;
     if (f3 < lbl_80201868) {
         f3 = lbl_80201868;
     } else if (f3 >= lbl_8020186C) {
@@ -12502,19 +12512,21 @@ void fn_8011B210(u32 *reg, s32 arg1, s32 arg2, u32 arg3, u8 arg4, u32 arg5, f32 
     reg[0] = reg[0] & ~0x20000;
     reg[0] = reg[0] & ~0x40000;
     reg[0] = (reg[0] & ~0x180000) | (arg5 << 19);
-    reg[0] = (reg[0] & ~0x1FE00000) | ((arg3 & 0xFF) << 21);
+    reg[0] = (reg[0] & ~0x200000) | (arg3 << 21);
     if (f1 < lbl_80201878) {
         f1 = lbl_80201878;
     } else if (f1 > lbl_8020187C) {
         f1 = lbl_8020187C;
     }
+    i1 = (s32)(lbl_80201858 * f1);
     if (f2 < lbl_80201878) {
         f2 = lbl_80201878;
     } else if (f2 > lbl_8020187C) {
         f2 = lbl_8020187C;
     }
-    reg[1] = (reg[1] & ~0xFF) | ((s32)(lbl_80201858 * f1) & 0xFF);
-    reg[1] = (reg[1] & ~0xFF00) | (((s32)(lbl_80201858 * f2) & 0xFF) << 8);
+    reg[1] = (reg[1] & ~0xFF) | (i1 & 0xFF);
+    i2 = (s32)(lbl_80201858 * f2);
+    reg[1] = (reg[1] & ~0xFF00) | ((i2 & 0xFF) << 8);
 }
 
 s32 fn_8011B3A4(void *arg0) {
