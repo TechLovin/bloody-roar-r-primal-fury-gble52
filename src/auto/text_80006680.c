@@ -1,6 +1,20 @@
 /* Functions from 0x80006680 to 0x800EBFE8, found by decomp-toolkit. */
 #include "common.h"
 
+typedef struct RelocEntry {
+    u32 count;
+    u32 type;
+    u8 pad_08[0xC];
+    u16 extra;
+    u16 flags;
+    u32 data[1];
+} RelocEntry;
+
+typedef struct RelocTable {
+    u32 count;
+    RelocEntry *entries[1];
+} RelocTable;
+
 typedef struct Fn8005AB14Obj {
     u8 unk0, unk1, unk2, unk3;
     s16 unk4, unk6, unk8, unkA, unkC, unkE, unk10, unk12, unk14, unk16, unk18, unk1A, unk1C;
@@ -4135,15 +4149,15 @@ void fn_80010A64(void *a0, void *a1, void *a2) {
         *(f32 *)(arg0 + 0x40) = *(f32 *)(arg1 + 0xC);
     }
     if (!(*(u32 *)arg1 & 6)) {
-        u8 *o = *(u8 **)(arg0 + 0xC);
         int ok = 0;
+        u8 *o = *(u8 **)(arg0 + 0xC);
         if (o != 0 && *(u32 *)(o + 0x74) != 0) ok = 1;
         fn_80010778(a2, arg1 + 0x24, arg0 + 0x2C, arg0 + 0x38, ok ? *(u32 *)(o + 0x74) : 0);
         return;
     }
     {
-        u8 *o = *(u8 **)(arg0 + 0xC);
         int ok = 0;
+        u8 *o = *(u8 **)(arg0 + 0xC);
         if (o != 0 && *(u32 *)(o + 0x74) != 0) ok = 1;
         fn_801537B0(a2, arg0 + 0x2C, arg0 + 0x1C, arg0 + 0x38, ok ? *(u32 *)(o + 0x74) : 0);
     }
