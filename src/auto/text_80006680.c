@@ -359,6 +359,7 @@ static inline void gx_quad_vtx(f32 x, f32 y, s16 h, s32 sx, s32 sy, f32 u, f32 v
 void fn_801197CC(u32, u32);
 extern f32 fn_80103CB4(f32 *, f32 *);
 typedef struct { f32 a, b, c, d; } V4_17;
+typedef struct { f32 x, y, z; } V3_17;
 static inline void snd_put16(u8 **cur, u32 v) {
     u8 *q = *cur;
     q[1] = v;
@@ -6558,6 +6559,62 @@ f32 fn_800179A8(s32 arg0, Node17 *arg1) {
     return best;
 }
 
+extern f32 lbl_802002DC;
+extern f32 lbl_802002F0;
+f32 fn_80017AD4(char *arg0, Node17 *arg1, f32 lim) {
+    Sub17 *s;
+    Node17 *n;
+    s32 i;
+    s32 ok;
+    f32 best = lbl_802002DC;
+    f32 zero = lbl_802002D0;
+    f32 d;
+    f32 v[3];
+    f32 *q;
+    f32 *p;
+    *(u32 *)(lbl_801A8D78 + 0x864) = 0;
+    *(s32 *)(lbl_801A8D78 + 0x60) = 0;
+    for (n = arg1->next; n != 0; n = n->next) {
+        s = n->items;
+        for (i = 0; i < n->count; i++, s++) {
+            if ((s->flags & 3) == 0 && zero != s->f1C) {
+                ok = 0;
+                p = (f32 *)s;
+                if ((s->flags & 0x10) && (s->flags & 0x8000000)) {
+                    q = *(f32 **)((u8 *)s + 4);
+                    ok = 1;
+                    v[0] = q[3];
+                    v[1] = q[7];
+                    v[2] = q[11];
+                    p[4] = v[0] + p[12];
+                    p[5] = v[1] + p[13];
+                    p[6] = v[2] + p[14];
+                } else if ((s->flags & 0x20) && (s->flags & 0x4000000)) {
+                    q = *(f32 **)((u8 *)s + 4);
+                    ok = 1;
+                    v[0] = q[3];
+                    v[1] = q[7];
+                    v[2] = q[11];
+                    p[4] = v[0] + p[8];
+                    p[5] = v[1] + p[9];
+                    p[6] = v[2] + p[10];
+                }
+                if (ok && p[5] < lim) {
+                    d = *(f32 *)(arg0 + 4) - p[5];
+                    if (d > lbl_802002F0 && best > d) {
+                        *(Sub17 **)(lbl_801A8D78 + 0x864) = s;
+                        best = d;
+                        *(Node17 **)(lbl_801A8D78 + 0x860) = n;
+                        *(s32 *)(lbl_801A8D78 + 0x60) = i;
+                    }
+                }
+            }
+        }
+    }
+    if (best == 1e30) return lbl_802002D4;
+    return best;
+}
+
 void *fn_80017C74(char *arg0, s32 arg1, s32 arg2, s32 arg3, LstHead *arg4) {
     char *rec;
     LstEnt *e;
@@ -8201,6 +8258,57 @@ void fn_800239C4() {
         }
     }
     *(s32 *)(g + 0x34) = flag;
+}
+
+void fn_80023B40(s32 arg0) {
+    void fn_800239C4(s32);
+    void fn_8002354C(s32, s16, s16, s16, s16, s32);
+    u8 *g = (u8 *)&lbl_801AAFF8;
+    s16 a = -1;
+    s16 b = -1;
+    s16 c = -1;
+    s16 d = -1;
+    if (*(s32 *)(g + 0x10) == 8 || *(s32 *)(g + 0x10) == 9) {
+        if (*(s16 *)(g + 0xAA) == 2) {
+            *(s16 *)(g + 0xAE) = *(s32 *)(g + 0x108 + *(s32 *)(g + 0x104) * 4);
+            *(s16 *)(g + 0xB0) = *(s32 *)(g + 0x12C + *(s32 *)(g + 0x104) * 4);
+        }
+        if (*(s16 *)(g + 0x21A) == 2) {
+            *(s16 *)(g + 0x21E) = *(s32 *)(g + 0x278 + *(s32 *)(g + 0x274) * 4);
+            *(s16 *)(g + 0x220) = *(s32 *)(g + 0x29C + *(s32 *)(g + 0x274) * 4);
+        }
+        if (*(s16 *)(g + 0xAA) != 2) {
+            *(s32 *)(g + 0x30) = *(s32 *)(g + 0x74 + *(s32 *)(g + 0x104) * 4);
+        }
+        if (*(s16 *)(g + 0x21A) != 2) {
+            *(s32 *)(g + 0x30) = *(s32 *)(g + 0x74 + *(s32 *)(g + 0x274) * 4);
+        }
+    }
+    if (*(s16 *)(g + 0xAA) == 2) {
+        a = *(s16 *)(g + 0xAE);
+        b = *(s16 *)(g + 0xB0);
+    }
+    if (*(s16 *)(g + 0x21A) == 2) {
+        c = *(s16 *)(g + 0x21E);
+        d = *(s16 *)(g + 0x220);
+    }
+    if (*(s16 *)(g + 0xAA) != 2) {
+        fn_800239C4(arg0);
+        a = *(s32 *)(g + 0x30);
+        b = *(s32 *)(g + 0x34);
+    }
+    if (*(s16 *)(g + 0x21A) != 2) {
+        fn_800239C4(arg0);
+        c = *(s32 *)(g + 0x30);
+        d = *(s32 *)(g + 0x34);
+    }
+    if (*(s32 *)(g + 0x10) == 7) {
+        a = *(s16 *)(g + 0xAE);
+        b = *(s16 *)(g + 0xB0);
+        c = *(s16 *)(g + 0x21E);
+        d = *(s16 *)(g + 0x220);
+    }
+    fn_8002354C(*(s32 *)(g + 0x44), a, b, c, d, 2);
 }
 
 extern s32 fn_8003DED8(void *, s32);
@@ -17639,7 +17747,7 @@ void fn_80098018(s32 arg0) {
     void fn_8011D8A4(s32, u32);
     void DCFlushRange(s32, s32);
     void DCInvalidateRange(s32, s32);
-    u8 i;
+    s32 i;
 
     switch (arg0) {
     case 0: case 1: case 2: case 4: case 5:
