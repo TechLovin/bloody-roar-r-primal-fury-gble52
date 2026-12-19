@@ -24365,19 +24365,18 @@ extern char lbl_801FE3D4, lbl_801FE3D8, lbl_801FE3E0, lbl_801FE410;
 s32 fn_80051A00(int *p, s32 arg1) {
     extern void fn_800A76F0(s32, s32);
     char *b = lbl_801801E8;
-    s32 ok;
-    int i, k;
     if (p[0] & 1) {
         fn_800A76F0(0x190, 0x190);
         fn_8005172C(12, 12, -1, (s32)(b + 0x1F8));
     }
     switch (p[2]) {
-    case 0:
+    case 0: {
+        int i, k;
         fn_800A76F0(0x32, 0x64);
         fn_8005172C(12, 12, -1, (s32)(b + 0x1D4));
         fn_800A76F0(0x32, 0x96);
         for (i = 0; i < p[8]; i++) {
-            u32 f = *(u32 *)((u8 *)p[6] + i * 4);
+            u32 f = ((u32 *)p[6])[i];
             if (f & 0x1000) {
                 fn_8005172C(12, 12, -1, (s32)&lbl_801FE3D4, i);
             } else if ((f & 0xFF) == 0) {
@@ -24390,12 +24389,15 @@ s32 fn_80051A00(int *p, s32 arg1) {
             fn_80051808(p, k, arg1);
         }
         break;
-    default:
+    }
+    default: {
+        int i, k;
+        s32 ok;
         fn_800A76F0(0x32, 0x64);
         fn_8005172C(12, 12, -1, (s32)(b + 0x1D4));
         fn_800A76F0(0x32, 0x96);
         for (i = 0; i < p[8]; i++) {
-            u32 f = *(u32 *)((u8 *)p[6] + i * 4);
+            u32 f = ((u32 *)p[6])[i];
             if (f & 0x1000) {
                 fn_8005172C(12, 12, -1, (s32)&lbl_801FE3D4, i);
             } else if ((f & 0xFF) == 0) {
@@ -24422,7 +24424,7 @@ s32 fn_80051A00(int *p, s32 arg1) {
             fn_8005172C(12, 12, -1, (s32)(b + 0x1E8));
             fn_800A76F0(0x190, 0x96);
             for (i = 0; i < p[7]; i++) {
-                u32 f = *(u32 *)((u8 *)p[5] + i * 4);
+                u32 f = ((u32 *)p[5])[i];
                 if (f & 0x1000) {
                     fn_8005172C(12, 12, -1, (s32)&lbl_801FE3D4, i);
                 } else if ((f & 0xFF) == 0) {
@@ -24444,6 +24446,7 @@ s32 fn_80051A00(int *p, s32 arg1) {
             }
         }
         break;
+    }
     }
     return 1;
 }
@@ -48512,7 +48515,7 @@ void fn_800DD494(char *arg0) {
     fn_800085D0(arg0);
 }
 
-extern void fn_800DD67C(void);
+extern s32 fn_800DD67C(D67CObj *, u32);
 void fn_800DDFD4(void *arg0, u32 arg1);
 void fn_800DE810(char *arg0);
 extern AllocNode **lbl_801FF86C;
