@@ -3661,7 +3661,7 @@ void fn_800114F0(EOwner *p, s32 mode) {
     }
 }
 
-void fn_800115E8(EOwner *p) {
+void fn_800115E8(EOwner *p, s32 arg1) {
     s32 off = 0;
     s32 i = 0;
     ESlot *s;
