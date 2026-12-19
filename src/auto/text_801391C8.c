@@ -3,6 +3,11 @@
 
 struct Vec12_80140DBC { s32 a, b, c; };
 
+typedef struct RcObj8014567C {
+    void **vt;
+    u16 cnt;
+} RcObj8014567C;
+
 typedef struct SeqState {
     u8 pad0[8];
     u8 state;
