@@ -20,6 +20,7 @@ typedef struct ColObj {
 } ColObj;
 extern f32 lbl_802002F8;
 extern f32 lbl_802002FC;
+typedef struct ColList { u8 pad0[0x34]; s32 count; u8 pad38[4]; ColObj *objs; } ColList;
 s32 fn_80018120(u8 *, u8 *, f32 *);
 s32 fn_800182F0(u8 *, u8 *, f32 *);
 s32 fn_80018AB0(u8 *, u8 *, f32 *);
@@ -40746,6 +40747,85 @@ s32 fn_800E2434(E2434Obj *o, u32 arg1) {
         break;
     }
     return 0;
+}
+
+extern void fn_80103888(void *, f32 *, f32 *);
+extern f32 fn_80103BF4(void *);
+extern void fn_800E2A00(void *);
+extern void fn_800E2A58(void *);
+void fn_800E2718(void *arg) {
+    E2718 *s = arg;
+    f32 v[3];
+    f32 t[3];
+    f32 w[3];
+    f32 q[3];
+    f32 d;
+    f32 f;
+    f32 len;
+    f32 inv;
+    f32 om;
+    f32 c1, c2, c3;
+    u32 i;
+    s32 k;
+
+    d = 1.0f / (f32)s->n;
+    f = d;
+    fn_80103888(s->obj, s->a, v);
+    for (i = 0; i < s->n; i++) {
+        om = 1.0f - f;
+        c1 = om * om * 0.5f;
+        c2 = om * f + 0.5f;
+        c3 = f * f * 0.5f;
+        t[0] = s->c[0] * c1;
+        t[1] = s->c[1] * c1;
+        t[2] = s->c[2] * c1;
+        w[0] = s->b[0] * c2;
+        w[1] = s->b[1] * c2;
+        w[2] = s->b[2] * c2;
+        q[0] = v[0] * c3;
+        q[1] = v[1] * c3;
+        q[2] = v[2] * c3;
+        w[0] = t[0] + w[0];
+        w[1] = t[1] + w[1];
+        w[2] = t[2] + w[2];
+        t[0] = w[0] + q[0];
+        t[1] = w[1] + q[1];
+        t[2] = w[2] + q[2];
+        w[0] = t[0] - s->p[0];
+        w[1] = t[1] - s->p[1];
+        w[2] = t[2] - s->p[2];
+        len = fn_80103BF4(w);
+        for (k = 0; len > s->step; k++) {
+            if (k == 0) {
+                inv = fn_80103BF4(w);
+                if (0.0f != inv) {
+                    inv = 1.0f / inv;
+                    t[0] = w[0] * inv;
+                    t[1] = w[1] * inv;
+                    t[2] = w[2] * inv;
+                }
+                w[0] = t[0] * s->step;
+                w[1] = t[1] * s->step;
+                w[2] = t[2] * s->step;
+            }
+            s->p[0] = s->p[0] + w[0];
+            s->p[1] = s->p[1] + w[1];
+            s->p[2] = s->p[2] + w[2];
+            if (s->flags & 0x10000) {
+                fn_800E2A58(s);
+            } else {
+                fn_800E2A00(s);
+            }
+            len -= s->step;
+        }
+        f += d;
+    }
+    s->c[0] = s->b[0];
+    s->c[1] = s->b[1];
+    s->c[2] = s->b[2];
+    s->b[0] = v[0];
+    s->b[1] = v[1];
+    s->b[2] = v[2];
 }
 
 void fn_800E2A00(void *arg0) {
