@@ -22,12 +22,13 @@ extern f32 fn_800F0344(f32);
 extern f32 fn_800F04D8(f32);
 static inline u32 *fn_800AB49C_alloc(u8 *pool, u32 size) {
     u32 *curp = (u32 *)(pool + 0x68);
-    u32 cur;
-    if ((*curp + size) - *(u32 *)(pool + 0x64) > 0x40000) {
+    u32 base = *(u32 *)(pool + 0x64);
+    u32 cur = *curp;
+    u32 end = cur + size;
+    if (end - base > 0x40000) {
         return 0;
     }
-    cur = *curp;
-    *curp = cur + size;
+    *curp = end;
     *(u32 *)(pool + 0x6C) = *curp - *(u32 *)(pool + 0x64);
     *(s32 *)(pool + 0x70) += 1;
     return (u32 *)cur;
@@ -38143,6 +38144,55 @@ void fn_800DE810(char *arg0) {
     extern void fn_800085D0(void *);
     fn_800077F8(lbl_801A8760, *(s32 *)(arg0 + 0x14));
     fn_800085D0(arg0);
+}
+
+s32 *fn_800DE850(s32 arg0, s32 *arg1, s32 arg2, s16 arg3, s32 arg4, s16 arg5) {
+    extern void fn_800DEB04();
+    extern void fn_800DF9A4();
+    extern void fn_800DFE70();
+    extern s32 lbl_801FF868;
+    s32 *p;
+    s32 h;
+    s32 v;
+    s32 i;
+    u8 *q;
+    p = fn_80008064(0x10, (s32)fn_800DEB04, (AllocNode **)lbl_801FF868);
+    if (p == 0) {
+        return 0;
+    }
+    h = fn_801623A4(0x8000, 0x1E, 0);
+    fn_801628D4(h, fn_800DF9A4, 0x14, 0xFF);
+    v = (s32)fn_80007870(lbl_801A8760, arg3 * 0x18 * arg4 * arg5);
+    fn_80163294((void *)h, 0x70, fn_800DFE70, p);
+    memset(p, 0, 0x11C);
+    p[0] = 9;
+    p[1] = 0;
+    p[5] = h;
+    p[2] = arg0;
+    p[3] = (s32)arg1;
+    if (arg1 != 0) {
+        p[4] = arg1[0x108 / 4];
+    }
+    q = (u8 *)p;
+    *(s16 *)(q + 0x100) = arg3;
+    *(s16 *)(q + 0x102) = arg4 * arg5;
+    *(s16 *)(q + 0x104) = arg5;
+    *(s32 *)(q + 0x114) = *(s16 *)(q + 0x102);
+    *(f32 *)(q + 0x118) = lbl_80201478;
+    *(u8 **)(q + 0x10C) = q + 0x110;
+    p[6] = arg2;
+    if (p[3] == 0) {
+        p[0] |= 4;
+        p[0] &= ~8;
+    }
+    for (i = 0; i < arg3; i++) {
+        s32 *e = (s32 *)(q + 0x60 + i * 0x4C);
+        e[0] = v;
+        v += *(s16 *)(q + 0x102) * 0xC;
+        e[1] = v;
+        v += *(s16 *)(q + 0x102) * 0xC;
+    }
+    return p;
 }
 
 extern void fn_800C9F8C(s32, s32, s32, s32);
