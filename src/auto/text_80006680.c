@@ -1428,7 +1428,6 @@ void fn_80008910(f32 a, f32 b) {
 
 void fn_80008EC4(void) {
     int sp8;
-    int *sp;
     EN8EC4 *p;
     f32 k;
     lbl_801A8958.g = lbl_80200188;
@@ -1436,10 +1435,10 @@ void fn_80008EC4(void) {
     lbl_801A8958.l = lbl_80200188;
     if (lbl_801A8958.c != 0) {
         p = (EN8EC4 *)lbl_801A8958.e;
-        sp = &sp8;
         k = lbl_80200194;
-        for (; p != 0; p = p->next) {
-            if (p->unk4 == 0) {
+        while (p != 0) {
+            if (p->unk4 != 0) {
+            } else {
                 if (k != (f32)p->unk8) {
                     lbl_801A8958.k = lbl_801A8958.g = (f32)p->unk8;
                 }
@@ -1448,8 +1447,9 @@ void fn_80008EC4(void) {
                 }
                 fn_8000900C();
                 sp8 = p->unk10;
-                fn_80009420((char *)p + 0x1C, sp, p);
+                fn_80009420((char *)p + 0x1C, &sp8, p);
             }
+            p = p->next;
         }
     }
 }
@@ -7910,6 +7910,7 @@ void fn_80039448(s32 arg0) {
     fn_80011F5C(*(s32 *)(arg0 + 0x108), *(s32 *)(arg0 + 0x20C));
 }
 
+#pragma dont_inline on
 void fn_80039488(void *arg0) {
     f32 v[3];
     f32 a;
@@ -7918,6 +7919,7 @@ void fn_80039488(void *arg0) {
     *(f32 *)((char *)arg0 + 0x200) = v[1] - *(f32 *)((char *)arg0 + 0x180);
     *(f32 *)((char *)arg0 + 0x204) = v[2] - *(f32 *)((char *)arg0 + 0x184);
 }
+#pragma dont_inline reset
 
 extern f32 lbl_80200680;
 s32 fn_80039624(void *arg0, s32 arg1) {
