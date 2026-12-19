@@ -37547,6 +37547,10 @@ s32 fn_800BF1FC(s32 arg0) {
     return lbl_801FED98 & arg0;
 }
 
+typedef struct { u8 p[0x320]; u32 h[2]; u8 q[0x74]; } Tbl80197A98;
+extern Tbl80197A98 lbl_80197A98;
+void fn_800BF6CC(s32 arg0, s32 arg1);
+s32 fn_800C52C8(void *arg0, s32 arg1);
 u32 fn_800BF208(s32 arg0) {
     s32 var_r4 = 0x1C0;
     switch (arg0 & 3) {
@@ -37574,10 +37578,6 @@ u32 fn_800BF208(s32 arg0) {
     return (u32) (var_r4 + 0x1FFF) >> 13;
 }
 
-typedef struct { u8 p[0x320]; u32 h[2]; u8 q[0x74]; } Tbl80197A98;
-extern Tbl80197A98 lbl_80197A98;
-void fn_800BF6CC(s32 arg0, s32 arg1);
-s32 fn_800C52C8(void *arg0, s32 arg1);
 s32 fn_800BF5A8(u8 *arg0) {
     s32 i;
     s32 **r;
