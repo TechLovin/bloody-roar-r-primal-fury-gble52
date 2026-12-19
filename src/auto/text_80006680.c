@@ -16970,8 +16970,9 @@ void fn_800DC09C(void *arg0, u32 arg1) {
     M2C_UNK fn_801189AC(M2C_UNK, M2C_UNK, M2C_UNK, M2C_UNK, M2C_UNK);
     M2C_UNK fn_801198DC(M2C_UNK);
     s32 fn_80145108();
+    s32 *p;
     s32 r30;
-    s32 *p = *(s32 **)((char *)arg0 + 0x2C);
+    p = *(s32 **)((char *)arg0 + 0x2C);
     r30 = fn_80145108();
     if (arg1 == 2 && p[1] != 0 && *(s16 *)((char *)p + 0x56) >= 1) {
         if (!(p[0] & 0x10000)) {
