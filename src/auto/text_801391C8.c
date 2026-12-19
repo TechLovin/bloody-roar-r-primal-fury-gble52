@@ -11,6 +11,12 @@
     q[0] = 0x100; \
     if (*(u32 *)(c + (o) + 4) != 0) q[1] = fn_801715D0(q, c + (o)); else q[1] = 0;
 typedef struct V3_8014D028 { f32 x, y, z; } V3_8014D028;
+static inline int chk8014C0CC(void *o) {
+    if (*(u32 *)((char *)o + 0x14) & 0x4020) {
+        return 0;
+    }
+    return 1;
+}
 static inline u8 *findChild8014C83C(u8 *self, u32 kind) {
     u8 *n;
     for (n = *(u8 **) (self + 0x10); n != NULL; n = *(u8 **) (n + 8)) {
@@ -6976,11 +6982,8 @@ f32 fn_80144C08(void *arg0) {
 }
 
 void fn_80144C2C(void *arg0, f32 farg0) {
-    if (arg0 != NULL) {
-        if ((u8) M2C_FIELD(arg0, u8 *, 0x50) != 1) {
-            return;
-        }
-        M2C_FIELD(arg0, f32 *, 0x40) = farg0;
+    if (arg0 != NULL && *(u8 *)((char *)arg0 + 0x50) == 1) {
+        *(f32 *)((char *)arg0 + 0x40) = farg0;
     }
 }
 
@@ -6990,7 +6993,6 @@ void fn_80144C4C(void *arg0, f32 farg0) {
     }
     if (*(u8 *)((char *)arg0 + 0x50) == 1) {
         *(f32 *)((char *)arg0 + 0x44) = farg0;
-    } else {
         return;
     }
 }
