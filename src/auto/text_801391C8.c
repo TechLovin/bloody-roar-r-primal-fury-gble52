@@ -1,5 +1,6 @@
 /* Functions from 0x801391C8 to 0x8017882C, found by decomp-toolkit. */
 #include "common.h"
+typedef struct { s32 a, b, c; } V8014B558;
 typedef struct N8014B558 {
     struct N8014B558 *next;
     u32 flags;
@@ -1670,15 +1671,15 @@ s32 fn_8013B9C0(void *arg0) {
     extern s32 fn_8013C2B0(u32);
     extern s32 fn_8013C0B4(u32);
     extern void fn_8016164C(void *, s32, void *);
-    N8013B9C0 *p;
-    N8013B9C0 *r;
-    u32 a = 0;
-    s32 b = 0;
-    u32 limit = 8;
-    N8013B9C0 *q24 = NULL;
-    N8013B9C0 *q4 = NULL;
     N8013B9C0 *head = arg0;
+    N8013B9C0 *q4 = NULL;
+    N8013B9C0 *q24 = NULL;
+    u32 limit = 8;
+    s32 b = 0;
+    u32 a = 0;
+    N8013B9C0 *p;
     N8013B9C0 *s;
+    N8013B9C0 *r;
 
     if (head == NULL) {
         return 0;
