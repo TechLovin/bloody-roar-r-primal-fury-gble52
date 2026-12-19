@@ -68579,16 +68579,3 @@ extern s32 fn_80034B90(void *, f32 *);
 #define F5A4(t, o) (*(t *)(a + (o)))
 #define GG ((s32 *)&lbl_801AAFF8)
 #define DD ((s32 *)lbl_801A8D78)
-static inline void fn_8005E2F4_set(u8 *o, s32 i, u32 val)
-{
-    *(s32 *)(o + 0x64) = 0x14;
-    *(s32 *)(o + 0x6C) = 0x18;
-    *(s32 *)(o + 0x4C) = 0x120000;
-    *(s32 *)(o + 0x54) = (*(s32 *)(o + 0x6C) * i + 0x168) << 16;
-    *(s32 *)(o + 0x5C) = -0x100;
-    *(s32 *)(o + 0x60) = -1;
-    *(u32 *)(o + 0xDC) = val;
-    *(s32 *)(o + 0x28) = 0x14;
-    *(u32 *)(o + 8) |= 4;
-    *(u32 *)(o + 4) &= 0xFFFEFFFF;
-}
