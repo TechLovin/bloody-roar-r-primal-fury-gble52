@@ -10107,11 +10107,23 @@ void fn_80150C20(u8 *arg0, u8 arg1, u8 arg2, u8 arg3) {
     }
 }
 
+extern f32 lbl_80201C58;
+extern f64 lbl_80201C60;
+extern f64 lbl_80201C68;
+extern f32 lbl_80201C70;
+static inline f32 rsqrt80150C68(f32 d) {
+    volatile f32 y;
+    if (d > lbl_80201C58) {
+        f64 r = __frsqrte(d);
+        r = lbl_80201C60 * r * (lbl_80201C68 - ((f64) d * (r * r)));
+        r = lbl_80201C60 * r * (lbl_80201C68 - ((f64) d * (r * r)));
+        r = lbl_80201C60 * r * (lbl_80201C68 - ((f64) d * (r * r)));
+        y = (f32) ((f64) d * r);
+        d = y;
+    }
+    return d;
+}
 void fn_80150C68(u8 *arg0, u8 *arg1, u8 arg2, s8 arg3, s8 arg4) {
-    extern f32 lbl_80201C58;
-    extern f64 lbl_80201C60;
-    extern f64 lbl_80201C68;
-    extern f32 lbl_80201C70;
     volatile f32 y;
     f32 len = (f32)(s8)*arg0 * (f32)(s8)*arg0 + (f32)(s8)*arg1 * (f32)(s8)*arg1;
     f64 r;
