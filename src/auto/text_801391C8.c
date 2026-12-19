@@ -736,6 +736,7 @@ extern void fn_801657D4(s32, s32, s32, s32, s32, s32, s32, s32, f32, s32, s32);
 typedef struct N80165B { u8 pad0[0x16]; u16 h16; } N80165B;
 
 typedef struct N164 { u8 pad0[3]; u8 idx; u8 pad4; u8 prio; u8 pad6[0xE]; struct N164 *link; u32 pad18; s32 val; } N164;
+typedef struct Nd154 { struct Nd154 *parent; u32 flags; u8 *obj; } Nd154;
 typedef struct Q170 {
     u16 id; u8 idx; u8 b3; u8 pri; u8 b5; u8 b6; u8 b7;
     struct Q170 *next; struct Q170 *prev;
@@ -11710,6 +11711,68 @@ void fn_8015EA38(s32 n, u32 *src, u32 *dst) {
 
 void fn_8015EB68(void) {
 
+}
+
+extern u8 lbl_801A7B30[];
+void fn_8015E27C(s32, u32 *, u32 *, void *, s32, s32, s32, s32, u32 *, s32 *, s32 *);
+void fn_8015EB6C(s32 n, u8 *grps, u8 **out, u8 *outb) {
+    s32 sp28 = 5;
+    s32 sp2C[32];
+    u32 spAC[32];
+    u32 sp12C[32];
+    u32 sp1AC[32];
+    s32 i, j, k;
+    u32 *m;
+    u8 *g;
+    s32 *ord;
+    u8 **po;
+    memset(sp2C, 0, 0x80);
+    g = grps;
+    m = sp1AC;
+    for (i = 0; i < n; i++) {
+        *m = 0;
+        for (j = 0; j < g[5]; j++) {
+            *m |= 1 << (*(u8 **)(g + 8 + j * 4))[4];
+        }
+        m++;
+        g += 0x28;
+    }
+    fn_8015EA38(n, sp1AC, sp12C);
+    ord = sp2C;
+    fn_8015E27C(n, sp1AC, sp12C, grps, 0, 0, 0, 0, spAC, &sp28, sp2C);
+    po = out;
+    for (i = 0; i < n; i++) {
+        u8 *e;
+        u8 c;
+        *po = *(u8 **)(grps + *ord * 0x28);
+        e = *po;
+        c = e[0xC];
+        if (c != 0xFF) {
+            outb[0x14 + c * 2] = 3;
+            for (k = 0; k < 4; k++) {
+                if (fn_8015B534(*(s32 **)(*po + 0x28 + k * 8)) == 1) {
+                    u8 *q = *po + k * 8;
+                    if (q[0x25] == 1) {
+                        q[0x26] = ((s32 *)(lbl_801A7B30 + (*(u8 **)(q + 0x28))[0xC] * 4))[0x44 / 4];
+                    } else {
+                        q[0x26] = ((s32 *)(lbl_801A7B30 + (*(u8 **)(q + 0x28))[0xC] * 4))[0x54 / 4];
+                    }
+                }
+            }
+        }
+        c = (*po)[0x18];
+        if (c != 0xFF) {
+            outb[0x15 + c * 2] = 1;
+            for (k = 0; k < 4; k++) {
+                if (fn_8015B534(*(s32 **)(*po + 0x48 + k * 8)) == 1) {
+                    u8 *q = *po + k * 8;
+                    q[0x46] = ((s32 *)(lbl_801A7B30 + (*(u8 **)(q + 0x48))[0x18] * 4))[0x64 / 4];
+                }
+            }
+        }
+        ord++;
+        po++;
+    }
 }
 
 s32 fn_8015FAEC(s32 arg0, s32 arg1, s32 arg2, s32 *arg3) {
