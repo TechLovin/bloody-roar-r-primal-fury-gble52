@@ -3141,10 +3141,6 @@ void OSInitAlarm(void) {
     }
 }
 
-void fn_800F6D70(s32 *arg0) {
-    *arg0 = 0;
-}
-
 extern void PPCMtdec(u32);
 typedef struct DAlarm {
     void (*handler)(struct DAlarm *, void *);
@@ -3157,6 +3153,10 @@ typedef struct DAlarm {
 } DAlarm;
 
 extern void InsertAlarm(DAlarm *, s64, void *);
+
+void fn_800F6D70(s32 *arg0) {
+    *arg0 = 0;
+}
 
 void fn_800F6FCC(void *alarm, int unused, long long tick, int handler) {
     long en = OSDisableInterrupts();
@@ -5458,6 +5458,42 @@ void fn_800FE160(s32 arg0, u32 *arg1) {
         }
         break;
     }
+}
+
+s32 EXIImm(s32 chan, s32 addr, s32 len, s32 type, s32 cb) {
+    extern u8 Ecb_801D0840[];
+    extern void fn_800FE844(s32, s32, s32, s32);
+    volatile u32 *exiRegs = (volatile u32 *)0xCC006800;
+    u32 *ecb = (u32 *)(Ecb_801D0840 + chan * 0x40);
+    u8 *buf = (u8 *)addr;
+    s32 en = OSDisableInterrupts();
+    if ((ecb[3] & 3) || !(ecb[3] & 4)) {
+        OSRestoreInterrupts(en);
+        return 0;
+    }
+    ecb[1] = cb;
+    if (ecb[1] != 0) {
+        fn_800FE844(chan, 0, 1, 0);
+        __OSUnmaskInterrupts(0x200000U >> (chan * 3));
+    }
+    ecb[3] |= 2;
+    if (type != 0) {
+        s32 i = 0;
+        u32 d = 0;
+        for (; i < len; i++) {
+            d |= buf[i] << ((3 - i) * 8);
+        }
+        exiRegs[chan * 5 + 4] = d;
+    }
+    ecb[5] = (u32)buf;
+    if (type == 1) {
+        ecb[4] = 0;
+    } else {
+        ecb[4] = len;
+    }
+    exiRegs[chan * 5 + 3] = (type << 2) | 1 | ((len - 1) << 4);
+    OSRestoreInterrupts(en);
+    return 1;
 }
 
 extern u8 Ecb_801D0840[];
