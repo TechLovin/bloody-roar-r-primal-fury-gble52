@@ -11511,36 +11511,50 @@ void fn_8016C580(u8 *arg0, f32 *arg1, f32 *arg2, f32 *arg3) {
     f32 fn_800F0344(f32);
     f32 fn_800F04D8(f32);
     extern f32 lbl_80201FA8;
-    f32 s1, s2, c1, c2, dz, dy, mag, sx, sy, nsx, cx, a;
-    u8 *o = *(u8 **)(arg0 + 0x88);
-    if (o == NULL) {
+    f32 temp_f24;
+    f32 temp_f25;
+    f32 temp_f26;
+    f32 temp_f27;
+    f32 temp_f28;
+    f32 temp_f29;
+    f32 temp_f2;
+    f32 temp_f30;
+    f32 temp_f31;
+    f32 temp_f5;
+    f32 temp_f6;
+    f32 var_f1;
+    f32 var_f26;
+    u8 *temp_r31;
+
+    temp_r31 = *(u8 **)(arg0 + 0x88);
+    if (temp_r31 == NULL) {
         *arg1 = *(f32 *)(arg0 + 0x40);
         *arg2 = *(f32 *)(arg0 + 0x44);
         *arg3 = *(f32 *)(arg0 + 0x48);
         return;
     }
-    s1 = fn_800F04D8(*(f32 *)(arg0 + 0x38));
-    s2 = fn_800F04D8(*(f32 *)(arg0 + 0x3C));
-    c1 = fn_800F0344(*(f32 *)(arg0 + 0x38));
-    mag = *(f32 *)(o + 0x48);
-    c2 = fn_800F0344(*(f32 *)(arg0 + 0x3C));
-    dz = *(f32 *)(arg0 + 0x34) - *(f32 *)(o + 0x60);
-    dy = *(f32 *)(arg0 + 0x2C) - *(f32 *)(o + 0x3C);
-    if (mag < lbl_80201FA8) {
-        mag = -mag;
+    temp_f28 = fn_800F04D8(*(f32 *)(arg0 + 0x38));
+    temp_f29 = fn_800F04D8(*(f32 *)(arg0 + 0x3C));
+    temp_f30 = fn_800F0344(*(f32 *)(arg0 + 0x38));
+    var_f26 = *(f32 *)(temp_r31 + 0x48);
+    temp_f31 = fn_800F0344(*(f32 *)(arg0 + 0x3C));
+    temp_f27 = *(f32 *)(arg0 + 0x34) - *(f32 *)(temp_r31 + 0x60);
+    temp_f24 = *(f32 *)(arg0 + 0x2C) - *(f32 *)(temp_r31 + 0x3C);
+    if (var_f26 < lbl_80201FA8) {
+        var_f26 = -var_f26;
     }
-    a = *(f32 *)(o + 0x4C);
-    if (a < lbl_80201FA8) {
-        a = -a;
+    var_f1 = *(f32 *)(temp_r31 + 0x4C);
+    if (var_f1 < lbl_80201FA8) {
+        var_f1 = -var_f1;
     }
-    mag = ((dz * fn_800F02C0(a)) + mag) * *(f32 *)(arg0 + 0x30);
-    sx = mag * fn_800F0344(dy);
-    sy = mag * fn_800F04D8(dy);
-    nsx = -sx;
-    cx = (s2 * (nsx * s1)) + (sy * c1);
-    *arg1 = *(f32 *)(o + 0x24) + ((sx * c2) + (dz * s2));
-    *arg2 = *(f32 *)(o + 0x28) + ((c2 * (dz * s1)) + cx);
-    *arg3 = *(f32 *)(o + 0x2C) + ((c2 * (dz * c1)) + ((s2 * (nsx * c1)) - (sy * s1)));
+    temp_f26 = ((temp_f27 * fn_800F02C0(var_f1)) + var_f26) * *(f32 *)(arg0 + 0x30);
+    temp_f25 = temp_f26 * fn_800F0344(temp_f24);
+    temp_f6 = temp_f26 * fn_800F04D8(temp_f24);
+    temp_f5 = -temp_f25;
+    temp_f2 = (temp_f29 * (temp_f5 * temp_f28)) + (temp_f6 * temp_f30);
+    *arg1 = *(f32 *)(temp_r31 + 0x24) + ((temp_f25 * temp_f31) + (temp_f27 * temp_f29));
+    *arg2 = *(f32 *)(temp_r31 + 0x28) + ((temp_f31 * (temp_f27 * temp_f28)) + temp_f2);
+    *arg3 = *(f32 *)(temp_r31 + 0x2C) + ((temp_f31 * (temp_f27 * temp_f30)) + ((temp_f29 * (temp_f5 * temp_f30)) - (temp_f6 * temp_f28)));
 }
 
 void fn_8016C70C(u8 *arg0, u8 *arg1, u8 *arg2) {
@@ -12296,16 +12310,3 @@ void fn_80177E5C(s32 arg0, s32 arg1, s32 arg2, s32 arg3) {
     M2C_UNK fn_80177E80(s32, s32, s32, s32, s32);
     fn_80177E80(arg0, arg1, arg2, arg3, arg2);
 }
-typedef struct SeqState {
-    u8 pad0[8];
-    u8 state;
-    u8 pad9;
-    u8 val;
-    u8 padB;
-    u16 loopCnt;
-    u16 runCnt;
-    s32 remain;
-    u8 *loopPtr;
-    u8 *cur;
-    u8 *start;
-} SeqState;
