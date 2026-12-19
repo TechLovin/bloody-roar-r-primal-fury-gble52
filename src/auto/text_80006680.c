@@ -16760,7 +16760,7 @@ s32 fn_800325B0(u8 *arg0, u8 *arg1, f32 *arg2) {
 }
 
 #pragma inline_depth(0)
-s32 fn_80034010(u8 *arg0, u8 *arg1, s32 arg2, s32 arg3) {
+s32 fn_80034010(u8 *arg0, u8 *arg1, s32 arg2, s32 arg3, f32 *arg4) {
     extern f32 lbl_80200534;
     extern f64 lbl_802005A0;
     extern f32 lbl_802005A8;
