@@ -10,3 +10,37 @@ extern s16 lbl_801FFD88;
 extern s32 fn_8011EEF4(s32, s32, R12F*, s32, s32, s32, u16);
 extern void fn_80137D48(void);
 extern void fn_80137D80(void);
+
+s32 fn_8012F07C(u16 arg0, u16 arg1, s32 arg2, s32 arg3, u8 arg4, s32 arg5) {
+    T12F* tbl = lbl_801EF548;
+    T12F* p = tbl;
+    s32 i;
+    for (i = 0; i < lbl_801FFD88; p++, i++) {
+        if (arg0 == p->e->id) {
+            E12F* e = tbl[i].e;
+            if (e->unk6 == 0) {
+                s32 base = tbl[i].unk8;
+                s32 a = base + e->unk1C;
+                s32 b = base + e->unk20;
+                R12F* r = (R12F*)(base + e->unk24);
+                s32 ret;
+                while (r->id != 0xFFFF) {
+                    if (r->id == arg1) {
+                        if (arg4 != 0) {
+                            ret = fn_8011EEF4(a, b, r, arg2, arg3, arg5, arg0);
+                        } else {
+                            fn_80137D80();
+                            ret = fn_8011EEF4(a, b, r, arg2, arg3, arg5, arg0);
+                            fn_80137D48();
+                        }
+                        return ret;
+                    }
+                    r++;
+                }
+                return -1;
+            }
+            return -1;
+        }
+    }
+    return -1;
+}
