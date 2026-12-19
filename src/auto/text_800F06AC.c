@@ -503,6 +503,8 @@ extern s32 fn_80114C8C();
 extern s32 fn_80114A70(s32, s32, void *);
 void fn_801132A4(s32, u32);
 extern u8 lbl_801FFC08;
+extern s32 lbl_801FFC0C;
+extern u16 lbl_801FFC18;
 static inline s32 fn_80114C8C_chk(s32 arg0) {
     if (arg0 <= 0 || arg0 >= 0x10) {
         lbl_801FFC08 = 0xE;
@@ -5878,13 +5880,12 @@ void SIInit(void) {
 }
 
 s32 fn_8010060C(s32 chan, u32 output, u32 outputBytes, u32 input, u32 inputBytes, u32 callback) {
+    SIRegsX *si = &Si_801A07E0;
     SIHwX *hw = SIHW;
     s32 enabled;
     u32 i;
     u32 words;
     SIComCSRX comcsr;
-    u32 *csr;
-    SIRegsX *si = &Si_801A07E0;
 
     enabled = OSDisableInterrupts();
     if ((s32)si->pad != -1) {
@@ -5900,15 +5901,14 @@ s32 fn_8010060C(s32 chan, u32 output, u32 outputBytes, u32 input, u32 inputBytes
     for (i = 0; i < words; i++) {
         hw->buf[i] = ((u32 *)output)[i];
     }
-    csr = &hw->r[13];
-    *(u32 *)&comcsr = *csr;
+    *(u32 *)&comcsr = hw->r[13];
     comcsr.tcint = 1;
     comcsr.tcintmsk = callback ? 1 : 0;
     comcsr.outlngth = (outputBytes == 0x80) ? 0 : outputBytes;
     comcsr.inlngth = (inputBytes == 0x80) ? 0 : inputBytes;
     comcsr.channel = chan;
     comcsr.tstart = 1;
-    *csr = *(u32 *)&comcsr;
+    hw->r[13] = *(u32 *)&comcsr;
     OSRestoreInterrupts(enabled);
     return 1;
 }
@@ -12380,6 +12380,86 @@ s32 fn_80114C8C(s32 arg0) {
         }
     }
     return 0;
+}
+
+s32 fn_80115518(void) {
+    extern s32 lbl_801FFC0C;
+    extern u16 lbl_801FFC18;
+    extern s32 fn_801137A0(void *);
+    Slot801D1120 *base = lbl_801D1120;
+    u32 st;
+    if (lbl_801FFC0C == 0) {
+        lbl_801FFC08 = 1;
+        return 0;
+    }
+    st = lbl_801FFC18 & 0xF000;
+    if (st == 0x1000) {
+        return 0;
+    }
+    if (st != 0 && st == 0x2000) {
+        s32 ok = 0;
+        s32 idx;
+        Slot801D1120 *s;
+        u32 hi = lbl_801FFC18 & 0xF00;
+        idx = (u8)lbl_801FFC18;
+        lbl_801FFC18 = 0;
+        if (hi == 0) {
+            s = &base[idx];
+            if (~s->pad8 & 0x10) {
+                if (fn_801137A0(base) == 0) {
+                    lbl_801FFC08 = 0xB;
+                } else {
+                    if (idx <= 0 || idx >= 0x10) {
+                        lbl_801FFC08 = 0xE;
+                        ok = 0;
+                    } else if (base[idx].unk2 & 2) {
+                        ok = 1;
+                    } else {
+                        ok = 0;
+                    }
+                    if (ok == 0) {
+                        lbl_801FFC08 = 0x12;
+                    } else {
+                        fn_80113B80(idx, 0x10, 0xA);
+                    }
+                }
+            }
+            if (~s->pad8 & 0x40) {
+                void (*cb)(s32, s32, s32) = (void (*)(s32, s32, s32))base[idx].pad4;
+                if (cb != 0) {
+                    cb(idx, 0x40, 0);
+                }
+            }
+        } else {
+            s = &base[idx];
+            if (~s->pad8 & 0x20) {
+                if (fn_801137A0(base) == 0) {
+                    lbl_801FFC08 = 0xB;
+                } else {
+                    if (idx <= 0 || idx >= 0x10) {
+                        lbl_801FFC08 = 0xE;
+                        ok = 0;
+                    } else if (base[idx].unk2 & 2) {
+                        ok = 1;
+                    } else {
+                        ok = 0;
+                    }
+                    if (ok == 0) {
+                        lbl_801FFC08 = 0x12;
+                    } else {
+                        fn_80113B80(idx, 0x20, 0xA);
+                    }
+                }
+            }
+            if (~s->pad8 & 0x80) {
+                void (*cb)(s32, s32, s32) = (void (*)(s32, s32, s32))base[idx].pad4;
+                if (cb != 0) {
+                    cb(idx, 0x80, 0);
+                }
+            }
+        }
+    }
+    return 1;
 }
 
 void fn_80115734(s32 arg0, s32 arg1, u32 arg2) {
