@@ -17068,18 +17068,21 @@ static inline void hudUpdate(HudSelf *self, HudSrc *A, HudSrc *B, HudCtr *p, u32
         }
     }
     if ((self->flags & flag) && hp == 0) {
-        p->b->flags &= ~0x8000;
-        p->b->unk10 = p->b->unk14 = p->unkC;
-        p->b->unk18 = 0;
+        HudIcon *i = p->b;
+        i->flags &= ~0x8000;
+        i->unk10 = i->unk14 = p->unkC;
+        i->unk18 = 0;
         if (p->unk20 != 0) {
-            p->c->flags &= ~0x8000;
-            p->c->unk10 = p->c->unk14 = p->unkC;
-            p->c->unk18 = 0;
+            i = p->c;
+            i->flags &= ~0x8000;
+            i->unk10 = i->unk14 = p->unkC;
+            i->unk18 = 0;
             p->unk20 = 0;
         }
-        p->a->flags &= ~0x8000;
-        p->a->unk10 = p->a->unk14 = p->unkC;
-        p->a->unk18 = 0;
+        i = p->a;
+        i->flags &= ~0x8000;
+        i->unk10 = i->unk14 = p->unkC;
+        i->unk18 = 0;
         self->flags &= ~flag;
         p->unk40 = 60;
     }
