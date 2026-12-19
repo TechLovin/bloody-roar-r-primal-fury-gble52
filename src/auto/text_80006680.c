@@ -6684,7 +6684,7 @@ void fn_80025FD0(u8 *arg0, s32 arg1) {
 void fn_800260CC(s32 arg0) {
     extern St80026 lbl_801AB6B0;
     St80026 *s = &lbl_801AB6B0;
-    int i, j;
+    int i, j, k = 0;
     if (!(s->fC & 8) && (s->fC & 1) && s->f10 >= 0) {
         s->fC |= 8;
         return;
@@ -6697,12 +6697,13 @@ void fn_800260CC(s32 arg0) {
     for (i = 0; i < 16; i++) {
         for (j = 0; j < 8; j++) {
             s->w[i][j] = 0;
-            s->b[i][j] = 0;
+            s->b[0][k + j] = 0;
         }
         for (j = 8; j < 16; j++) {
             s->w[i][j] = 0;
-            s->b[i][j] = 0;
+            s->b[0][k + j] = 0;
         }
+        k += 16;
     }
     s->f520 = 0;
     if (s->f524 != 0) *s->f524 = 0;
@@ -7431,9 +7432,11 @@ void fn_800318E4(u8 *arg0, u8 *arg1) {
 }
 
 s32 fn_800321F8(u8 *obj, s32 id) {
-    s32 off = 0;
+    s32 off;
     s32 i;
-    for (i = 0; i < 20; i++) {
+    i = 0;
+    off = 0;
+    for (; i < 20; i++) {
         u8 *e = *(u8 **)(*(u8 **)(obj + 0x148) + 0x3c) + off;
         if ((*(u32 *)e & 3) == 0 && *(s32 *)(e + 8) == id) {
             return 1;
@@ -9148,8 +9151,8 @@ s32 fn_80048168(Fn48764Ctx *arg0, s32 arg1) {
     f32 buf[16];
     s32 var_r30;
     char *o;
-    s32 flags;
     s32 ok;
+    s32 flags;
 
     var_r30 = 0;
     if (arg1 < 0) {
@@ -14688,8 +14691,8 @@ s32 fn_800B6F9C(B6F9C_Ctx *arg0, s32 arg1, s32 arg2) {
     extern void fn_801615F4(void *, int, void *);
     extern char lbl_801FED58;
     extern char lbl_801FED60;
-    B6F9C_Node *p;
     B6F9C_Obj *q;
+    B6F9C_Node *p;
     s32 ok;
 
     if (arg1 >= arg0->count) {
@@ -14697,11 +14700,7 @@ s32 fn_800B6F9C(B6F9C_Ctx *arg0, s32 arg1, s32 arg2) {
     }
     p = arg0->ents[arg1].node;
     if (!(arg2 & 0x100)) {
-        if (p == NULL) {
-            p = NULL;
-        } else {
-            p = p->next;
-        }
+        p = (p == NULL) ? NULL : p->next;
     }
     if (p != NULL) {
         if (p == NULL) {
