@@ -1,6 +1,8 @@
 /* Functions from 0x801391C8 to 0x8017882C, found by decomp-toolkit. */
 #include "common.h"
 
+struct Vec12_80140DBC { s32 a, b, c; };
+
 typedef struct SeqState {
     u8 pad0[8];
     u8 state;
@@ -4133,6 +4135,56 @@ void **fn_80145544(void **arg0) {
         return var_r31;
     }
     return NULL;
+}
+
+void fn_8014567C(void *arg0) {
+    extern void fn_8013F8EC(void *);
+    extern void fn_80153C38(void);
+    extern M2C_UNK fn_801615F4(M2C_UNK *, M2C_UNK, M2C_UNK *);
+    extern M2C_UNK lbl_801FF0F8;
+    extern M2C_UNK lbl_801FF100;
+    extern u8 lbl_801A6158[];
+    void *o;
+    u16 *cp;
+    u16 v;
+    s32 r;
+    fn_8013F8EC(*(void **)((u8 *)arg0 + 0x84));
+    if (arg0 == NULL) {
+        fn_801615F4(&lbl_801FF0F8, 0x2B1, &lbl_801FF100);
+    }
+    if ((o = *(void **)((u8 *)arg0 + 0x24)) != NULL) {
+        cp = (u16 *)((u8 *)o + 4);
+        v = *cp;
+        r = (v == 0xFFFF);
+        if (r == 0) {
+            *cp = v - 1;
+            r = (v == 0);
+        }
+        if (r != 0 && o != NULL) {
+            (*(void (**)(void *))(*(u8 **)o + 0x30))(o);
+            (*(void (**)(void *))(*(u8 **)o + 0x34))(o);
+        }
+    }
+    if (arg0 == NULL) {
+        fn_801615F4(&lbl_801FF0F8, 0x299, &lbl_801FF100);
+    }
+    if ((o = *(void **)((u8 *)arg0 + 0x28)) != NULL) {
+        cp = (u16 *)((u8 *)o + 4);
+        v = *cp;
+        r = (v == 0xFFFF);
+        if (r == 0) {
+            *cp = v - 1;
+            r = (v == 0);
+        }
+        if (r != 0 && o != NULL) {
+            (*(void (**)(void *))(*(u8 **)o + 0x30))(o);
+            (*(void (**)(void *))(*(u8 **)o + 0x34))(o);
+        }
+    }
+    if (*(void **)((u8 *)arg0 + 0x88) != NULL) {
+        fn_80153C38();
+    }
+    (*(void (**)(void *))(*(u8 **)(lbl_801A6158 + 0x14) + 0x30))(arg0);
 }
 
 void fn_80145810(void *self) {
