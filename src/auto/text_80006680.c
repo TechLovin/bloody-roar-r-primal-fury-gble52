@@ -3244,7 +3244,7 @@ void fn_8000900C(void) {
     fn_80118498(0xB, 1);
 }
 
-s32 fn_80009420_tmp(void *s, int *colp, void *arg2) {
+s32 fn_80009420(void *s, int *colp, void *arg2) {
     char *str = (char *)s;
     u8 *col = (u8 *)colp;
     int i;
