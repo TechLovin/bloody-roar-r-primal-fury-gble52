@@ -1,5 +1,7 @@
 /* Functions from 0x80006680 to 0x800EBFE8, found by decomp-toolkit. */
 #include "common.h"
+extern f32 fn_800F0344(f32);
+extern f32 fn_800F04D8(f32);
 typedef struct Fn6D1D8Slot {
     s32 unk0;
     u32 *unk4;
@@ -17901,31 +17903,30 @@ void fn_80045814(void *arg0, void *arg1, void *arg2, s32 arg3, s32 arg4, f32 far
     f32 fn_80144C08(void *);
     void fn_80144C2C(void *, f32);
     V3_455E8 b, a, d;
+    V3_455E8 *pd = &d;
     f32 t;
-    f32 dist;
-    f32 r;
     s32 v;
 
     fn_801437A8(&a);
-    d.x = ((V3_455E8 *)arg1)->x - a.x;
-    d.y = ((V3_455E8 *)arg1)->y - a.y;
-    d.z = ((V3_455E8 *)arg1)->z - a.z;
-    d.x = d.x * farg0;
-    d.y = d.y * farg0;
-    d.z = d.z * farg0;
-    a.x = a.x + d.x;
-    a.y = a.y + d.y;
-    a.z = a.z + d.z;
+    pd->x = ((V3_455E8 *)arg1)->x - a.x;
+    pd->y = ((V3_455E8 *)arg1)->y - a.y;
+    pd->z = ((V3_455E8 *)arg1)->z - a.z;
+    pd->x = pd->x * farg0;
+    pd->y = pd->y * farg0;
+    pd->z = pd->z * farg0;
+    a.x = a.x + pd->x;
+    a.y = a.y + pd->y;
+    a.z = a.z + pd->z;
     fn_801436D0(arg0, &b);
-    d.x = ((V3_455E8 *)arg2)->x - b.x;
-    d.y = ((V3_455E8 *)arg2)->y - b.y;
-    d.z = ((V3_455E8 *)arg2)->z - b.z;
-    d.x = d.x * farg0;
-    d.y = d.y * farg0;
-    d.z = d.z * farg0;
-    b.x = b.x + d.x;
-    b.y = b.y + d.y;
-    b.z = b.z + d.z;
+    pd->x = ((V3_455E8 *)arg2)->x - b.x;
+    pd->y = ((V3_455E8 *)arg2)->y - b.y;
+    pd->z = ((V3_455E8 *)arg2)->z - b.z;
+    pd->x = pd->x * farg0;
+    pd->y = pd->y * farg0;
+    pd->z = pd->z * farg0;
+    b.x = b.x + pd->x;
+    b.y = b.y + pd->y;
+    b.z = b.z + pd->z;
     if ((a.x == b.x) && (a.y == b.y) && (a.z == b.z)) {
         a.y = (f32) ((f64) a.y + lbl_80200808);
     }
@@ -17933,15 +17934,15 @@ void fn_80045814(void *arg0, void *arg1, void *arg2, s32 arg3, s32 arg4, f32 far
     fn_8014373C(arg0, &b);
     t = fn_801446C4(arg0);
     fn_80144888(arg0, (farg0 * ((lbl_80200810 * (f32) arg3) - t)) + t);
-    dist = fn_80103CB4((f32 *)arg1, (f32 *)arg2);
-    if (dist > lbl_80200818) {
+    t = fn_80103CB4((f32 *)arg1, (f32 *)arg2);
+    if (t > lbl_80200818) {
         v = 0x471C;
     } else {
-        r = (f32) (((f64) dist - lbl_802007C0) / lbl_80200820);
-        if (r < lbl_80200828) {
-            r = lbl_80200828;
+        t = (f32) (((f64) t - lbl_802007C0) / lbl_80200820);
+        if (t < lbl_80200828) {
+            t = lbl_80200828;
         }
-        v = (s32) ((lbl_80200830 * r) + lbl_8020082C);
+        v = (s32) ((lbl_80200830 * t) + lbl_8020082C);
     }
     t = fn_80144C08(arg0);
     fn_80144C2C(arg0, (farg0 * ((lbl_80200764 * (f32) (v / 2)) - t)) + t);
@@ -36044,7 +36045,7 @@ s32 fn_800CB8A4(u8 *arg0, u32 arg1) {
     u8 *tbl = lbl_8019A940;
     s32 i;
     u32 *op;
-    Op17 *e;
+    OpEnt17 *e;
     u8 *item;
     if (arg1 != 0) {
         if (arg1 & 1) {
@@ -36087,8 +36088,8 @@ s32 fn_800CB8A4(u8 *arg0, u32 arg1) {
                     if (op != 0) {
                         while (1) {
                             u32 *nx;
-                            e = (Op17 *)(tbl + ((*op >> 22) & 0x3FC));
-                            nx = e[16](arg0, item, op);
+                            e = (OpEnt17 *)(tbl + ((*op >> 22) & 0x3FC));
+                            nx = e->fn(arg0, item, op);
                             if (nx == 0) break;
                             *(u32 **)(item + 0x50) = nx;
                             op = nx;
@@ -36099,8 +36100,8 @@ s32 fn_800CB8A4(u8 *arg0, u32 arg1) {
             op = *(u32 **)(item + 0x64);
             if (op != 0) {
                 do {
-                    e = (Op17 *)(tbl + ((*op >> 22) & 0x3FC));
-                    op = e[16](arg0, item, op);
+                    e = (OpEnt17 *)(tbl + ((*op >> 22) & 0x3FC));
+                    op = e->fn(arg0, item, op);
                 } while (op != 0);
             }
         }
@@ -36115,8 +36116,8 @@ s32 fn_800CB8A4(u8 *arg0, u32 arg1) {
             op = *(u32 **)(item + 0x6C);
             if (op != 0) {
                 do {
-                    e = (Op17 *)(tbl + ((*op >> 22) & 0x3FC));
-                    op = e[16](arg0, item, op);
+                    e = (OpEnt17 *)(tbl + ((*op >> 22) & 0x3FC));
+                    op = e->fn(arg0, item, op);
                 } while (op != 0);
             }
         }
