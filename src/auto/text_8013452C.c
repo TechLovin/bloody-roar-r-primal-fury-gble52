@@ -48,6 +48,18 @@ static inline void sw8013452C(u8 a0, u8 a1, u8 a2, u8 a3) {
     }
 }
 
+static inline void upd8013452C(u8 a1, u8 a2, u8 v) {
+    u32 i;
+    int off = 0;
+    for (i = 0; i < lbl_801E19D8.cnt; i++) {
+        u8 *e = lbl_801FFCE8 + off;
+        if (a2 == e[0x122] && a1 == e[0x121]) {
+            e[0x1DB] = v;
+            lbl_801FFCE8[off + 0x1DA] = v;
+        }
+        off += 0x408;
+    }
+}
 #define CHKB (u16)(B[a2 * 0x860 + a1 * 0x86 + 0x124] | (B[a2 * 0x860 + a1 * 0x86 + 0x125] << 8))
 static inline void swb8013452C(u8 *B, u8 a0, u8 a1, u8 a2, u8 a3) {
     switch (a0) {
@@ -107,12 +119,13 @@ static inline void swb8013452C(u8 *B, u8 a0, u8 a1, u8 a2, u8 a3) {
     }
 
 void fn_8013452C(u8 a0, u8 a1, u8 a2, u8 a3) {
+    u8 *B = lbl_801F0948;
     u32 i;
     int off;
     if (a1 != 0xFF) {
         if (a2 != 0xFF) {
-            sw8013452C(a0, a1, a2, a3);
-            lbl_801F0948[a2 * 0x860 + a1 * 0x86 + a0 + 0xC0] = a3 & 0x7F;
+            swb8013452C(B, a0, a1, a2, a3);
+            B[a2 * 0x860 + a1 * 0x86 + a0 + 0xC0] = a3 & 0x7F;
             off = 0;
             for (i = 0; i < lbl_801E19D8.cnt; i++) {
                 u8 *e = lbl_801FFCE8 + off;
@@ -122,11 +135,11 @@ void fn_8013452C(u8 a0, u8 a1, u8 a2, u8 a3) {
                 }
                 off += 0x408;
             }
-            *(s32 *)(lbl_801F0948 + a2 * 0x40 + a1 * 4 + 0x6600) = 0xFF;
+            *(s32 *)(B + a2 * 0x40 + a1 * 4 + 0x6600) = 0xFF;
             return;
         }
-        sw8013452C(a0, a1, a2, a3);
-        lbl_801F0948[a1 * 0x86 + a0 + 0x43C0] = a3 & 0x7F;
+        swb8013452C(B, a0, a1, a2, a3);
+        B[a1 * 0x86 + a0 + 0x43C0] = a3 & 0x7F;
         off = 0;
         for (i = 0; i < lbl_801E19D8.cnt; i++) {
             u8 *e = lbl_801FFCE8 + off;
