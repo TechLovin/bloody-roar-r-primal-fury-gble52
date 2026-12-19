@@ -6583,7 +6583,7 @@ s32 fn_80037284(s32 arg0) {
     extern void fn_80009DF8(void);
     extern void fn_80037358(void *, s32);
     extern void fn_80163388(void);
-    S38A74 s;
+    struct { s32 w[7]; s32 a; s32 b; s32 tail[21]; } s;
 
     s.a = 0;
     s.b = arg0;
