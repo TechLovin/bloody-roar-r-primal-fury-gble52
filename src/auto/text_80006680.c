@@ -75326,16 +75326,3 @@ extern s32 fn_80034B90(void *, f32 *);
 #define Q16(p, o) (*(s16 *)((u8 *)(p) + (o)))
 #define Q32(p, o) (*(s32 *)((u8 *)(p) + (o)))
 #define Q8(p, o) (*(u8 *)((u8 *)(p) + (o)))
-typedef struct { f32 x, y, z; } V3_92294;
-static inline void v3_lerp_92294(V3_92294 *p, f32 *tgt, f32 s) {
-    V3_92294 d;
-    d.x = tgt[0] - p->x;
-    d.y = tgt[1] - p->y;
-    d.z = tgt[2] - p->z;
-    d.x *= s;
-    d.y *= s;
-    d.z *= s;
-    p->x += d.x;
-    p->y += d.y;
-    p->z += d.z;
-}
