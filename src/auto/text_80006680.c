@@ -17094,8 +17094,8 @@ s32 fn_8008FBD0(u8 *arg0, u32 arg1) {
         break;
     case 0xF0:
         fn_8008E5B0();
-        for (; *(s16 *)(arg0 + 0x46) > 0 || *(s16 *)(arg0 + 0x46) < 0; ) {
-            *(s16 *)(arg0 + 0x46) = *(s16 *)(arg0 + 0x46) - 1;
+        while (*(s16 *)(arg0 + 0x46)) {
+            (*(s16 *)(arg0 + 0x46))--;
             fn_8008ED30();
         }
         lbl_801AA12C[4] = *(s16 *)(arg0 + 0x3A);
@@ -26025,7 +26025,8 @@ E59AC *fn_800E59AC(s32 *arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4) {
             n = (E59AC_Node *)(t + 1);
             *l = (s32 *)*t;
         }
-        if (!memset(n, 0, 0x44)) break;
+        if (n == NULL) break;
+        memset(n, 0, 0x44);
         i++;
         p->unk10->unk4 = (E59AC_Node *)&n->unk4;
         n->unk4 = (E59AC_Node *)n;
