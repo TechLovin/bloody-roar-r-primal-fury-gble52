@@ -9304,9 +9304,9 @@ void fn_8003D8A4(D8A4_Obj *obj) {
     void fn_800077F8(void *, void *);
     void fn_800BBA1C(u8 *);
     void fn_80010494(u32);
-    u8 *q = (u8 *)lbl_801AA480;
+    u8 *q;
     u32 *p;
-    u8 *q2 = q + 0x30;
+    u8 *q2;
     int i;
     if (obj->unk48 == obj->unkD8) {
         obj->unkD8 = 0;
@@ -9315,7 +9315,9 @@ void fn_8003D8A4(D8A4_Obj *obj) {
         obj->unkE8 = 0;
         obj->unkEC = 0;
     }
+    q = (u8 *)lbl_801AA480;
     p = (u32 *)obj;
+    q2 = q + 0x30;
     for (i = 0; i < 4; i++, p += 12) {
         if (p[0x48 / 4] != 0) {
             fn_800BBA1C((u8 *)p[0x48 / 4]);
@@ -11733,7 +11735,7 @@ extern u8 lbl_8020000A;
 extern u8 lbl_8020000B;
 void fn_800132CC(u8 *);
 void fn_80013B24(u8 *);
-extern void fn_80012E54(void);
+extern void fn_80012E54(void *, u32);
 extern void fn_800135B4(void *, u32);
 extern void fn_8000B310(void *, ...);
 extern void fn_800EF0E8(void *, u32 *);
