@@ -5,14 +5,15 @@ typedef struct { u8 pad0[4]; f32 f4, f8, fC, f10, f14, f18; u8 pad1c[8]; u32 f24
 typedef struct Pool800A5C { u8 pad[0xC]; u8 *head[8]; u8 **tail[8]; u8 pad4C[0x18]; u8 *start; u8 *cur; s32 used; s32 count; } Pool800A5C;
 typedef struct Blk800A5C { u8 *start; u8 *cur; s32 used; s32 count; } Blk800A5C;
 static inline u8 *Blk800A5C_alloc(Blk800A5C *p) {
+    u8 **pc = &p->cur;
     u8 *s = p->start;
-    u8 *r = p->cur;
+    u8 *r = *pc;
     u8 *n = r + 0x30;
     if ((u32)(n - s) > 0x40000) {
         return NULL;
     }
-    p->cur = n;
-    p->used = p->cur - p->start;
+    *pc = n;
+    p->used = *pc - p->start;
     p->count++;
     return r;
 }
@@ -13337,8 +13338,8 @@ s32 fn_8005B840(s32 arg0) {
     extern void fn_800A3EA8(void);
     extern u8 fn_801507F8(void);
     extern void fn_80163388(void);
-    s32 *p4c;
     u32 *p3c;
+    s32 *p4c;
 
     switch (arg0) {
     case 1:
@@ -23272,6 +23273,53 @@ void *fn_800E82B4(s32 arg0) {
         return NULL;
     }
     return lbl_8019C438 + (arg0 << 7);
+}
+
+s32 fn_800E82E0(s32 *arg0, u32 arg1) {
+    extern s32 lbl_801FF894;
+    s32 fn_800EACF0();
+    s32 r;
+    if (arg1 != 0) {
+        if (arg1 & 1) {
+            arg0[0] = 0xF0;
+            return 1;
+        }
+        return 0;
+    }
+    if (arg0[0] < 0xF0 && (lbl_801FF894 & 0x200)) {
+        arg0[0] = 0xF0;
+    }
+    switch (arg0[0]) {
+    case 0:
+        arg0[7] = 0;
+        arg0[0] = arg0[0] + 1;
+        break;
+    case 1:
+        r = fn_800EACF0();
+        if (r != 2 && r != 5 && (lbl_801FF894 & 0x100)) {
+            if (lbl_801AA1F8[0] == 0) {
+                arg0[7] = arg0[7] + 1;
+            }
+            fn_800A5F34(0, 0);
+            fn_800A5FDC(6);
+            fn_800A600C(0x140, 0xF0);
+            fn_800A6038(0x280, 0x1E0);
+            fn_800A6050(-1);
+            if (arg0[6] == 0) {
+                fn_800A5FF8(0x40);
+            } else {
+                fn_800A5FF8(0x30);
+            }
+            fn_800A6218();
+        }
+        break;
+    case 0xF0:
+        arg0[0] = 0xF1;
+    case 0xF1:
+        fn_800085D0(arg0);
+        break;
+    }
+    return 0;
 }
 
 s32 fn_800E8ADC(void) {
