@@ -4411,9 +4411,11 @@ s32 fn_8000DE60(void *arg0, s32 flags) {
         return 0;
     }
     blk[2] += (s32)blk;
+    i = 0;
     off = 0;
-    for (i = 0; i < blk[1]; i++) {
+    while (i < blk[1]) {
         s32 p = blk[2] + off;
+        i++;
         off += 0x20;
         *(s32 *)(p + 0x14) += (s32)blk;
     }
