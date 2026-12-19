@@ -6,7 +6,7 @@
 #define WG8(v) (*(volatile u8 *)0xCC008000 = (v))
 #define WG32(v) (*(volatile u32 *)0xCC008000 = (v))
 
-typedef struct B800F { s32 pad0; s32 size; u32 count; u8 data[0x880]; } B800F;
+typedef struct B800F { s32 pad0[2]; s32 size; u32 count; u8 data[0x880]; } B800F;
 typedef struct { u16 line; u8 count; u8 pad; } SIXYEntry;
 extern SIXYEntry XYNTSC_801A08B0[];
 
@@ -1531,19 +1531,15 @@ s32 fn_800F2078(s32 arg0) {
 }
 #pragma peephole reset
 s32 fn_800F20FC(s32 a0, s32 a1, s32 a2) {
-    u32 n;
+    B800F *b = (B800F *)a0;
     fn_800F1800((void *)a0, 1);
-    n = *(u32 *)(a0 + 0xC);
-    if (n < 0x880U) {
-        *(u32 *)(a0 + 0xC) = n + 1;
-        *(u8 *)(a0 + n + 0x10) = a1;
-        *(s32 *)(a0 + 8) += 1;
+    if (b->count < 0x880U) {
+        b->data[b->count++] = a1;
+        b->size++;
     }
-    n = *(u32 *)(a0 + 0xC);
-    if (n < 0x880U) {
-        *(u32 *)(a0 + 0xC) = n + 1;
-        *(u8 *)(a0 + n + 0x10) = a2;
-        *(s32 *)(a0 + 8) += 1;
+    if (b->count < 0x880U) {
+        b->data[b->count++] = a2;
+        b->size++;
     }
 }
 #pragma scheduling reset
@@ -9511,18 +9507,16 @@ s32 fn_80104550(u32 arg0, s32 arg1) {
     extern u8 lbl_801D0CB0[];
     extern void fn_800F6D70(s32 *);
     extern void fn_801040B8(void);
-    extern void fn_800F6FCC(void *, s32, s32, void *);
-    u32 *p;
-    s32 t;
+    extern void fn_800F6FCC(void *, u64, void *);
+    u32 t;
     lbl_801FFA68 = arg1;
-    p = (u32 *)0xCC006000;
     lbl_801FFA60 = 0;
-    p[2] = 0xAB000000;
-    p[3] = arg0 >> 2;
-    p[7] = 1;
+    *(u32 *)0xCC006008 = 0xAB000000;
+    *(u32 *)0xCC00600C = arg0 >> 2;
+    *(u32 *)0xCC00601C = 1;
     t = (*(u32 *)0x800000F8 >> 2) * 10;
     fn_800F6D70((s32 *)lbl_801D0CB0);
-    fn_800F6FCC(lbl_801D0CB0, 0, t, fn_801040B8);
+    fn_800F6FCC(lbl_801D0CB0, t, fn_801040B8);
     return 1;
 }
 
