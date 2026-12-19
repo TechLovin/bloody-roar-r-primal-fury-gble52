@@ -12233,8 +12233,8 @@ void fn_8001B068(void *arg0, f32 farg0, f32 farg1, f32 farg2, f32 farg3) {
     extern f32 lbl_8020033C;
     char *file = lbl_8017C760;
     f32 var_f2;
-    f32 var_f30;
     f32 var_f31;
+    f32 var_f30;
     s32 obj;
 
     if (arg0 == NULL) {
@@ -12242,8 +12242,10 @@ void fn_8001B068(void *arg0, f32 farg0, f32 farg1, f32 farg2, f32 farg3) {
     }
     obj = ((s32 *)arg0)[1];
     var_f31 = fn_8014398C(obj);
-    var_f31 = (var_f31 > lbl_80200338) ? var_f31 : lbl_8020033C;
     if (!(var_f31 > lbl_80200338)) {
+        var_f31 = lbl_8020033C;
+    }
+    if (!(var_f31 > *(f32 *)&lbl_80200338)) {
         fn_801615F4(file + 0xC, 0x14E, file + 0x18);
     }
     switch (fn_8014504C(obj)) {
@@ -23065,7 +23067,7 @@ void fn_80036D40(char *arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, char *arg5)
         break;
     case 1:
         if (arg2 < 0x12) {
-            fn_800ED4AC(arg0, lbl_801FE054, ((Fn36D40Str *)str)->tbl[arg2]);
+            fn_800ED4AC(arg0, lbl_801FE054, ((Fn36D40Str *)lbl_8017E538)->tbl[arg2]);
         } else {
             fn_800ED4AC(arg0, str + 0xEC);
         }
@@ -23079,7 +23081,7 @@ void fn_80036D40(char *arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, char *arg5)
         break;
     case 3:
         if (arg2 < 0x12) {
-            fn_800ED4AC(arg0, lbl_801FE054, ((Fn36D40Str *)str)->tbl[arg2]);
+            fn_800ED4AC(arg0, lbl_801FE054, ((Fn36D40Str *)lbl_8017E538)->tbl[arg2]);
         } else {
             fn_800ED4AC(arg0, str + 0xEC);
         }
