@@ -8,6 +8,7 @@ extern f64 lbl_802005A0;
 extern f32 lbl_802005D4;
 extern f32 lbl_802005D8;
 extern void fn_80045DDC(s32, s32);
+extern void *fn_8009E05C(s32, f32 *, f32 *, f32, f32, f32);
 typedef struct SaveCtx { s32 state; s32 pad4; s16 timer; s16 padA; s32 padC[3]; s32 count; } SaveCtx;
 typedef struct { char b[0x80]; } PtclA;
 typedef struct { char b[0xB4]; } PtclB;
