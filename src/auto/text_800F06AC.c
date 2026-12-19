@@ -1494,7 +1494,7 @@ s32 fn_800F3A18(u32 addr, u32 size, u8 type) {
     return ret;
 }
 #pragma peephole reset
-s32 fn_800F3B8C(void *, void *, u32 *, s32, s32);
+s32 fn_800F3B8C(s32, s32, u32 *, s32, s32);
 #pragma dont_inline on
 s32 fn_800F3CF0(void) {
     s32 fn_800F3B8C(u32 *, M2C_UNK, M2C_UNK);
@@ -2629,6 +2629,40 @@ void L2GlobalInvalidate(void) {
     }
 }
 
+extern u32 PPCMfhid2(void);
+extern void PPCMthid2(u32);
+extern void PPCHalt(void);
+extern void OSDumpContext(void *);
+#pragma peephole off
+#pragma scheduling off
+void DMAErrorHandler(s16 error, u8 *context, ...)
+{
+    u32 hid2 = PPCMfhid2();
+    OSReport("Machine check received\n");
+    OSReport("HID2 = 0x%x   SRR1 = 0x%x\n", hid2, *(u32 *)(context + 0x19c));
+    if (!(hid2 & 0xF00000) || !(*(u32 *)(context + 0x19c) & 0x200000)) {
+        OSReport("Machine check was not DMA/locked cache related\n");
+        OSDumpContext(context);
+        PPCHalt();
+    }
+    OSReport("DMAErrorHandler(): An error occurred while processing DMA.\n");
+    OSReport("The following errors have been detected and cleared :\n");
+    if (hid2 & 0x800000) {
+        OSReport("\t- Requested a locked cache tag that was already in the cache\n");
+    }
+    if (hid2 & 0x400000) {
+        OSReport("\t- DMA attempted to access normal cache\n");
+    }
+    if (hid2 & 0x200000) {
+        OSReport("\t- DMA missed in data cache\n");
+    }
+    if (hid2 & 0x100000) {
+        OSReport("\t- DMA queue overflowed\n");
+    }
+    PPCMthid2(hid2);
+}
+#pragma scheduling reset
+#pragma peephole reset
 extern u32 PPCMfhid0(void);
 extern u32 PPCMfmsr(void);
 extern void PPCMtmsr(u32);
@@ -5347,16 +5381,66 @@ s32 fn_80104FBC(void) {
     return 1;
 }
 
+u32 fn_80104FE0(s32 a0, s32 buf0, u32 size) {
+    extern u8 *lbl_801FFAB0;
+    u32 a = a0;
+    u8 *buf = (u8 *)buf0;
+    u32 len;
+    u32 t;
+    u32 rem;
+    u32 p;
+    u8 *name;
+    u8 *parent;
+    u8 *d;
+    if (a == 0) {
+        return 0;
+    }
+    name = lbl_801FFAB0 + (lbl_801FFAAC[a].flags & 0xFFFFFF);
+    p = lbl_801FFAAC[a].unk4;
+    if (p == 0) {
+        len = 0;
+    } else {
+        parent = lbl_801FFAB0 + (lbl_801FFAAC[p].flags & 0xFFFFFF);
+        len = fn_80104FE0(lbl_801FFAAC[p].unk4, buf0, size);
+        if (len == size) {
+        } else {
+            buf[len++] = '/';
+            t = size - len;
+            rem = t;
+            d = buf + len;
+            while (rem != 0 && *(s8 *)parent != 0) {
+                *d++ = *parent++;
+                rem--;
+            }
+            len += t - rem;
+        }
+    }
+    if (len == size) {
+        return len;
+    }
+    buf[len++] = '/';
+    t = size - len;
+    rem = t;
+    d = buf + len;
+    while (rem != 0 && *(s8 *)name != 0) {
+        *d++ = *name++;
+        rem--;
+    }
+    return len + (t - rem);
+}
+
 s32 fn_80105140(s32 arg0, void *buf0, s32 size0) {
     extern u8 *lbl_801FFAB0;
     u8 *buf = buf0;
     u32 size = size0;
-    u32 len = 0;
+    u32 len;
     u8 *src;
     u32 rem;
     u32 t;
     u8 *dst;
-    if (arg0 != 0) {
+    if (arg0 == 0) {
+        len = 0;
+    } else {
         src = lbl_801FFAB0 + (lbl_801FFAAC[arg0].flags & 0xFFFFFF);
         len = fn_80104FE0(lbl_801FFAAC[arg0].unk4, (s32)buf0, size0);
         if (len != size) {
@@ -10895,7 +10979,7 @@ void fn_8011AB00(u8 arg0) {
 }
 
 u32 fn_8011AD30(u16 width, u16 height, u32 format, u8 mipmap, u8 max_lod) {
-    u32 tileBytes, size, i;
+    u32 size, i;
     s32 nx, ny;
     switch (format) {
     case 0: case 8: case 14: case 0x20: case 0x30:
@@ -10908,21 +10992,21 @@ u32 fn_8011AD30(u16 width, u16 height, u32 format, u8 mipmap, u8 max_lod) {
         nx = 0; ny = 0; break;
     }
     if (format == 6 || format == 0x16) {
-        tileBytes = 64;
+        format = 64;
     } else {
-        tileBytes = 32;
+        format = 32;
     }
     if (mipmap == 1) {
         size = 0;
-        for (i = max_lod; i != 0; i--) {
-            s32 w = width, h = height;
-            size += tileBytes * (((w + (1 << nx) - 1) >> nx) * ((h + (1 << ny) - 1) >> ny));
-            if (width == 1 && height == 1) break;
-            width = (width > 1) ? (width >> 1) : 1;
-            height = (height > 1) ? (height >> 1) : 1;
+        for (i = 0; i < max_lod; i++) {
+            u32 w = width, h = height;
+            size += format * (((w + (1 << nx) - 1) >> nx) * ((h + (1 << ny) - 1) >> ny));
+            if (w == 1 && h == 1) break;
+            width = (w > 1) ? (w >> 1) : 1;
+            height = (h > 1) ? (h >> 1) : 1;
         }
     } else {
-        size = tileBytes * (((width + (1 << nx) - 1) >> nx) * ((height + (1 << ny) - 1) >> ny));
+        size = format * (((width + (1 << nx) - 1) >> nx) * ((height + (1 << ny) - 1) >> ny));
     }
     return size;
 }
@@ -11090,6 +11174,40 @@ void fn_8011BCEC(u32 a, u32 b, u32 c, u32 d, u32 e, u32 f, u32 g, u32 h, u8 i, u
     v = (v & ~0x100000) | ((h << 20) & 0x0FF00000);
     GXWGFifo.u8 = 0x61;
     GXWGFifo.u32 = (((a + 0x10) << 24) & ~0xFFFFFF) | (v & 0xFFFFFF);
+    *(u16 *)((u8 *)gx + 2) = 0;
+}
+
+extern f32 lbl_80201880;
+void fn_8011BD88(s32 id, f32 *offset, s32 scaleExp) {
+    s32 mtxId;
+    s32 sc;
+    u32 a, b, c;
+    switch (id) {
+    case 1: case 2: case 3:
+        mtxId = id - 1; break;
+    case 5: case 6: case 7:
+        mtxId = id - 5; break;
+    case 9: case 10: case 11:
+        mtxId = id - 9; break;
+    default:
+        mtxId = 0; break;
+    }
+    sc = (s8)(scaleExp + 17);
+    a = (((s32)(lbl_80201880 * offset[3]) << 11) & 0x3FF800 & ~0x7FF) | ((s32)(lbl_80201880 * offset[0]) & 0x7FF);
+    a = (a & ~0xC00000) | ((sc << 22) & 0xC00000);
+    a = (a & 0xFFFFFF) | ((mtxId * 3 + 6) << 24);
+    *(volatile u8 *)0xCC008000 = 0x61;
+    *(volatile u32 *)0xCC008000 = a;
+    b = (((s32)(lbl_80201880 * offset[4]) << 11) & 0x3FF800 & ~0x7FF) | ((s32)(lbl_80201880 * offset[1]) & 0x7FF);
+    b = (b & ~0xC00000) | ((sc << 20) & 0xC00000);
+    b = (b & 0xFFFFFF) | ((mtxId * 3 + 7) << 24);
+    *(volatile u8 *)0xCC008000 = 0x61;
+    *(volatile u32 *)0xCC008000 = b;
+    c = (((s32)(lbl_80201880 * offset[5]) << 11) & 0x3FF800 & ~0x7FF) | ((s32)(lbl_80201880 * offset[2]) & 0x7FF);
+    c = (c & ~0xC00000) | ((sc << 18) & 0xC00000);
+    c = (c & 0xFFFFFF) | ((mtxId * 3 + 8) << 24);
+    *(volatile u8 *)0xCC008000 = 0x61;
+    *(volatile u32 *)0xCC008000 = c;
     *(u16 *)((u8 *)gx + 2) = 0;
 }
 
