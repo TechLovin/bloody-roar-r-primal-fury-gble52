@@ -140,6 +140,8 @@ struct Obj8014BCDC {
 
 typedef struct Node8015E0D0 { s32 pad0[2]; s32 unk8; u8 unkC; u8 padD[7]; s32 unk14; u8 unk18; } Node8015E0D0;
 typedef struct Ent8015E0D0 { u8 pad[0x25]; u8 unk25; u8 pad26[2]; Node8015E0D0 *unk28; u8 pad2C[0x1c]; Node8015E0D0 *unk48; } Ent8015E0D0;
+typedef struct { u8 b[0x34]; } S34_80151974;
+typedef struct { u8 b[0x44]; } S44_80151974;
 typedef struct Grp8015E0D0 { Ent8015E0D0 *ents; u8 pad[0x24]; } Grp8015E0D0;
 
 typedef struct RcObj8014567C {
@@ -9102,22 +9104,21 @@ void fn_80154D3C(void *node0, s32 arg1, Cb801551AC cb) {
     extern void fn_80094694(u8 *);
     extern void fn_80102FB0(u8 *, f32 *);
     extern f32 fn_80103BF4(f32 *);
-    Nd154 *node = (Nd154 *)node0;
-    Nd154 *p;
-    u8 *obj;
     f32 m[12];
     f32 v[3];
     s32 i;
+    u8 *obj;
+    Nd154 *p;
+    Nd154 *node = (Nd154 *)node0;
     if (arg1 == 0) {
         fn_801615F4(&lbl_801FF258, 0x276, &lbl_801FF270);
     }
-    if (node == NULL) {
-        p = NULL;
-    } else {
+    p = NULL;
+    if (node != NULL) {
         for (p = node; p != NULL; p = p->parent) {
             u32 f = p->flags;
-            int a = (f & 0x80000000) != 0;
-            if (a && (f & 0x70000000) == 0x10000000 && (f & 0xFFFFFFF) == 4) {
+            int a = (f & 0x80000000) ? 1 : 0;
+            if (a != 0 && (f & 0x70000000) == 0x10000000 && (f & 0xFFFFFFF) == 4) {
                 break;
             }
         }
@@ -9136,8 +9137,8 @@ void fn_80154D3C(void *node0, s32 arg1, Cb801551AC cb) {
             v[1] = m[i + 4];
             v[2] = m[i + 8];
             len = fn_80103BF4(v);
-            if (len > lbl_80201D48) {
-                len = lbl_80201D38 / len;
+            if (len > 1.0E-10f) {
+                len = 1.0f / len;
             }
             s = sqrt_154(a[0x54 / 4] * a[0x54 / 4] + a[0x44 / 4] * a[0x44 / 4] + a[0x64 / 4] * a[0x64 / 4]);
             len = len * s;
@@ -11859,17 +11860,16 @@ void fn_8015EB68(void) {
 extern u8 lbl_801A7B30[];
 void fn_8015E27C(s32, u32 *, u32 *, void *, s32, s32, s32, s32, u32 *, s32 *, s32 *);
 void fn_8015EB6C(s32 n, u8 *grps, u8 **out, u8 *outb) {
-    u32 sp1AC[32];
-    u32 sp12C[32];
-    u32 spAC[32];
+    s32 sp28 = 5;
     s32 sp2C[32];
+    u32 spAC[32];
+    u32 sp12C[32];
+    u32 sp1AC[32];
     s32 i, j, k;
     u32 *m;
     u8 *g;
     s32 *ord;
     u8 **po;
-    u8 *tbl = lbl_801A7B30;
-    s32 sp28 = 5;
     memset(sp2C, 0, 0x80);
     g = grps;
     m = sp1AC;
@@ -11897,9 +11897,9 @@ void fn_8015EB6C(s32 n, u8 *grps, u8 **out, u8 *outb) {
                 if (fn_8015B534(*(s32 **)(*po + 0x28 + k * 8)) == 1) {
                     u8 *q = *po + k * 8;
                     if (q[0x25] == 1) {
-                        q[0x26] = ((s32 *)(tbl + (*(u8 **)(q + 0x28))[0xC] * 4))[0x44 / 4];
+                        q[0x26] = ((s32 *)(lbl_801A7B30 + (*(u8 **)(q + 0x28))[0xC] * 4))[0x44 / 4];
                     } else {
-                        q[0x26] = ((s32 *)(tbl + (*(u8 **)(q + 0x28))[0xC] * 4))[0x54 / 4];
+                        q[0x26] = ((s32 *)(lbl_801A7B30 + (*(u8 **)(q + 0x28))[0xC] * 4))[0x54 / 4];
                     }
                 }
             }
@@ -11910,7 +11910,7 @@ void fn_8015EB6C(s32 n, u8 *grps, u8 **out, u8 *outb) {
             for (k = 0; k < 4; k++) {
                 if (fn_8015B534(*(s32 **)(*po + 0x48 + k * 8)) == 1) {
                     u8 *q = *po + k * 8;
-                    q[0x46] = ((s32 *)(tbl + (*(u8 **)(q + 0x48))[0x18] * 4))[0x64 / 4];
+                    q[0x46] = ((s32 *)(lbl_801A7B30 + (*(u8 **)(q + 0x48))[0x18] * 4))[0x64 / 4];
                 }
             }
         }
