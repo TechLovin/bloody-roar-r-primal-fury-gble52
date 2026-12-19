@@ -16400,7 +16400,7 @@ s32 fn_80037284(s32 arg0) {
     return *(s32 *)(lbl_801A8D78 + 0x4C);
 }
 
-void fn_80038488(void) {
+void fn_80038488() {
     lbl_801AA188[0x2B] = 1;
     lbl_801AA188[0x2C] = 1;
     lbl_801AA188[0x2D] = 0;
