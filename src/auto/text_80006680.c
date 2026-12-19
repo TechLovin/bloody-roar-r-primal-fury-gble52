@@ -1,5 +1,7 @@
 /* Functions from 0x80006680 to 0x800EBFE8, found by decomp-toolkit. */
 #include "common.h"
+typedef struct { char b[0x80]; } PtclA;
+typedef struct { char b[0xB4]; } PtclB;
 typedef struct F915A { s32 f0; u16 f4; u16 f6; s32 f8; } F915A;
 typedef struct F915B { s32 f0; s32 f4; s32 f8; u16 fC; } F915B;
 typedef struct F915Obj { char pad[0x58]; F915A *a; F915B *b; } F915Obj;
