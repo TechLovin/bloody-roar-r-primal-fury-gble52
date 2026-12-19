@@ -13974,7 +13974,6 @@ void fn_801644E8(u8 *arg0, f32 x0, f32 y0, f32 x1, f32 y1, f32 n) {
     f32 nx, ny;
     f32 ax, ay, bx, by;
     s32 i;
-    f32 step_x, step_y;
     if (len > lbl_80201E78) {
         volatile f32 y;
         f64 r = __frsqrte(len);
@@ -13984,20 +13983,18 @@ void fn_801644E8(u8 *arg0, f32 x0, f32 y0, f32 x1, f32 y1, f32 n) {
         y = (f32) ((f64) len * r);
         len = y;
     }
-    ny = -dx / len;
     nx = -dy / len;
+    ny = -dx / len;
     fn_80119668(0xA8, 0, 2);
     *(volatile f32 *)0xCC008000 = x0;
-    step_x = dx / n;
     *(volatile f32 *)0xCC008000 = y0;
     i = 0;
-    step_y = dy / n;
     ax = lbl_80201E90 * nx;
-    bx = lbl_80201E94 * ny;
     ay = lbl_80201E90 * ny;
-    by = lbl_80201E94 * nx;
     *(volatile u8 *)0xCC008000 = arg0[0];
+    bx = lbl_80201E94 * nx;
     *(volatile u8 *)0xCC008000 = arg0[1];
+    by = lbl_80201E94 * ny;
     *(volatile u8 *)0xCC008000 = arg0[2];
     *(volatile u8 *)0xCC008000 = arg0[3];
     *(volatile f32 *)0xCC008000 = x1;
@@ -14015,14 +14012,14 @@ void fn_801644E8(u8 *arg0, f32 x0, f32 y0, f32 x1, f32 y1, f32 n) {
         *(volatile u8 *)0xCC008000 = arg0[2];
         *(volatile u8 *)0xCC008000 = arg0[3];
         if (i % 5 == 0) {
-            *(volatile f32 *)0xCC008000 = x0 + ay;
-            *(volatile f32 *)0xCC008000 = y0 + ax;
+            *(volatile f32 *)0xCC008000 = x0 + ax;
+            *(volatile f32 *)0xCC008000 = y0 + ay;
         } else {
-            *(volatile f32 *)0xCC008000 = x0 + by;
-            *(volatile f32 *)0xCC008000 = y0 + bx;
+            *(volatile f32 *)0xCC008000 = x0 + bx;
+            *(volatile f32 *)0xCC008000 = y0 + by;
         }
-        x0 += step_x;
-        y0 += step_y;
+        x0 += dx / n;
+        y0 += dy / n;
         *(volatile u8 *)0xCC008000 = arg0[0];
         *(volatile u8 *)0xCC008000 = arg0[1];
         *(volatile u8 *)0xCC008000 = arg0[2];
@@ -16039,5 +16036,3 @@ void fn_80177E5C(s32 arg0, s32 arg1, s32 arg2, s32 arg3) {
     M2C_UNK fn_80177E80(s32, s32, s32, s32, s32);
     fn_80177E80(arg0, arg1, arg2, arg3, arg2);
 }
-typedef struct L163Node { struct L163Node *next; u8 cnt; u8 pad[3]; u32 *vals; } L163Node;
-typedef struct L163Cfg { u8 a; u8 b; u8 c; u8 d; L163Node *list; } L163Cfg;
