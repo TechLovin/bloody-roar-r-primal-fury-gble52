@@ -9106,31 +9106,28 @@ s32 fn_801547BC(void *arg0, s32 id, void *arg2) {
     return n;
 }
 
+typedef void (*Cb8015498C)(void *, int, void *, void *);
 void fn_8015498C(void *a0, void *a1, void *a2, void *arg3, s32 arg4) {
-    f32 *arg0 = a0;
-    f32 *arg1 = a1;
-    f32 *arg2 = a2;
     f32 sp30[3];
     f32 sp24[3];
-    void (*cb)(void *, int, void *, void *) = (void (*)(void *, int, void *, void *)) arg4;
 
-    fn_80103C50(arg0, arg1, sp30);
-    fn_80103B7C(arg0, arg0, rsqrt_inl(lbl_80201D38 / (lbl_80201D48 + fn_80103C30(arg0, arg0))));
+    fn_80103C50(a0, a1, sp30);
+    fn_80103B7C(a0, a0, rsqrt_inl(lbl_80201D38 / (lbl_80201D48 + fn_80103C30(a0, a0))));
     fn_80103B7C(sp30, sp30, rsqrt_inl(lbl_80201D38 / (lbl_80201D48 + fn_80103C30(sp30, sp30))));
-    fn_80103C50(sp30, arg0, arg1);
-    sp24[0] = arg0[0] * arg2[0];
-    sp24[1] = arg0[1] * arg2[0];
-    sp24[2] = arg0[2] * arg2[0];
-    cb(arg3, 0x32, sp24, 0);
-    sp24[0] = arg1[0] * arg2[1];
-    sp24[1] = arg1[1] * arg2[1];
-    sp24[2] = arg1[2] * arg2[1];
-    cb(arg3, 0x33, sp24, 0);
-    sp24[0] = sp30[0] * arg2[2];
-    sp24[1] = sp30[1] * arg2[2];
-    sp24[2] = sp30[2] * arg2[2];
-    cb(arg3, 0x34, sp24, 0);
-    cb(arg3, 0x37, 0, 0);
+    fn_80103C50(sp30, a0, a1);
+    sp24[0] = ((f32 *) a0)[0] * ((f32 *) a2)[0];
+    sp24[1] = ((f32 *) a0)[1] * ((f32 *) a2)[0];
+    sp24[2] = ((f32 *) a0)[2] * ((f32 *) a2)[0];
+    ((Cb8015498C) arg4)(arg3, 0x32, sp24, 0);
+    sp24[0] = ((f32 *) a1)[0] * ((f32 *) a2)[1];
+    sp24[1] = ((f32 *) a1)[1] * ((f32 *) a2)[1];
+    sp24[2] = ((f32 *) a1)[2] * ((f32 *) a2)[1];
+    ((Cb8015498C) arg4)(arg3, 0x33, sp24, 0);
+    sp24[0] = sp30[0] * ((f32 *) a2)[2];
+    sp24[1] = sp30[1] * ((f32 *) a2)[2];
+    sp24[2] = sp30[2] * ((f32 *) a2)[2];
+    ((Cb8015498C) arg4)(arg3, 0x34, sp24, 0);
+    ((Cb8015498C) arg4)(arg3, 0x37, 0, 0);
 }
 
 extern V154BD4 lbl_8017B39C;
@@ -11880,6 +11877,39 @@ s32 fn_8015E0D0(s32 n, s32 *unused, Grp8015E0D0 *grps, s32 *idx) {
         }
     }
     return (4 - minA) + (4 - minB);
+}
+
+extern s32 fn_8015E0D0(s32, s32 *, Grp8015E0D0 *, s32 *);
+void fn_8015E27C(s32 n, u32 *a, u32 *b, void *c, s32 depth, s32 idx, s32 d, s32 e, u32 *path, s32 *best, s32 *out) {
+    s32 i;
+    u32 m;
+    u32 acc;
+    F8E27C_A *p;
+    d |= 1 << idx;
+    e &= ~(1 << idx);
+    path[depth++] = (u8)idx;
+    if (depth == n) {
+        s32 r = fn_8015E0D0(n, (s32 *)a, (Grp8015E0D0 *)c, (s32 *)path);
+        if (r < *best) {
+            *best = r;
+            for (i = 0; i < n; i++) out[i] = path[i];
+        }
+    } else {
+        m = e | a[idx];
+        acc = 0;
+        for (i = 0; i < n; i++) {
+            if (m & (1 << i)) acc |= b[i];
+        }
+        p = &((F8E27C_A *)c)[idx];
+        e = m & ~acc;
+        if (p->kind == 1 && (e & a[idx])) {
+            fn_8015E27C(n, a, b, c, depth, p->next->val, d, e, path, best, out);
+            return;
+        }
+        for (i = 0; i < n; i++) {
+            if (e & (1 << i)) fn_8015E27C(n, a, b, c, depth, i, d, e, path, best, out);
+        }
+    }
 }
 
 void fn_8015E4C4(u8 **a, s32 *b, u8 *node, s32 n, s32 depth) {
