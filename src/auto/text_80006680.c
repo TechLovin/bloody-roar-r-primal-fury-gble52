@@ -9039,6 +9039,7 @@ u16 fn_8003FB54(s32 a, u16 v) {
         return v;
     }
     switch (p[0]) {
+    case 0:
     default:
         return v;
     case 1:
@@ -9056,11 +9057,10 @@ u16 fn_8003FB54(s32 a, u16 v) {
             p[3] = 0;
         }
         r = lbl_801FF540[a][p[3]];
-        if (p[3] == p[2]) {
-            p[0] = 4;
-            return 0;
+        if (p[3] != p[2]) {
+            return r;
         }
-        return r;
+        p[0] = 4;
     case 4:
         return 0;
     case 5:
