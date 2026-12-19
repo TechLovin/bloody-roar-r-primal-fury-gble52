@@ -3752,11 +3752,14 @@ extern u8 lbl_801FFE9C;
 void fn_8013D240(s32 arg0) {
     extern struct { s32 mask; void (*fn)(void); } lbl_801A5AB0[];
     int i = 0;
-    for (; lbl_801A5AB0[i].mask != 0; i++) {
+    goto test;
+    do {
         if (arg0 & lbl_801A5AB0[i].mask) {
             lbl_801A5AB0[i].fn();
         }
-    }
+        i++;
+test:;
+    } while (lbl_801A5AB0[i].mask != 0);
 }
 
 void fn_8013D2A0(void) {
@@ -16530,11 +16533,13 @@ void fn_8015AF6C(void) {
 void fn_8015AF70(void **arg0) {
     char *p;
     char *q;
+    s16 sz;
     extern char *fn_8015AAA0(s32);
     p = (char *)arg0[0];
     *(s32 *)(p + 0x20) -= 1;
+    sz = *(s16 *)(p + 0x10);
     if (arg0 != 0) {
-        q = fn_8015AAA0(((*(s16 *)(p + 0x10) + 0x1F) / 32) - 1);
+        q = fn_8015AAA0(((sz + 0x1F) / 32) - 1);
         arg0[0] = *(void **)(q + 0xC);
         *(void **)(q + 0xC) = arg0;
         *(s32 *)(q + 8) += 1;
@@ -19210,11 +19215,11 @@ N163 *fn_80163148(u16 id, u8 idx) {
 void fn_8016317C(u32 x) {
     extern N163 **lbl_801FFFEC;
     extern u8 lbl_801FFFC8;
-    s32 i;
-    N163 *n;
     u16 id = x;
     s32 cnt = lbl_801FFFC8;
     N163 **tbl = lbl_801FFFEC;
+    N163 *n;
+    s32 i;
     for (i = 0; i <= cnt; i++) {
         n = tbl[(u8)i];
         while (n != 0) {
@@ -19455,7 +19460,7 @@ void fn_8016379C(void *arg0) {
 }
 
 void fn_8016383C(s32 arg0) {
-    s8 fn_80163884(s32, char *);
+    s32 fn_80163884(s32, char *);
     extern char lbl_801A7DC0[];
     extern s8 lbl_80200008;
     extern s8 lbl_80200009;
@@ -21890,26 +21895,21 @@ void fn_80171450(void **arg0, s32 arg1, u8 arg2, u8 arg3) {
 }
 
 u8 fn_8017156C(BitReader *r) {
-    u32 *p;
     u32 v;
-    u8 res;
     s32 n = r->bits;
     if (n >= 7) {
-        v = r->cache;
-        v >>= n - 7;
+        v = r->cache >> (n - 7);
         n -= 8;
     } else {
-        p = r->ptr;
-        v = r->cache;
-        v <<= 7 - n;
+        u32 *p = r->ptr;
+        v = r->cache << (7 - n);
         r->ptr = p + 1;
         r->cache = *p;
         v |= r->cache >> (n + 25);
         n += 24;
     }
     r->bits = n;
-    res = v;
-    return res;
+    return (u8)v;
 }
 
 extern s32 lbl_802000E8;
@@ -22149,22 +22149,23 @@ void fn_80171B14(u8 *base) {
 }
 
 s32 fn_80171C50(void *arg0) {
-    s32 var_r5;
-    u32 *temp_r4;
-    u32 var_r0;
-
-    var_r5 = M2C_FIELD(arg0, s32 *, 0xC);
-    if (var_r5 < 0) {
-        temp_r4 = M2C_FIELD(arg0, u32 **, 0);
-        var_r5 = 0x1F;
-        M2C_FIELD(arg0, u32 **, 0) = (u32 *) (temp_r4 + 4);
-        var_r0 = *temp_r4;
-        M2C_FIELD(arg0, u32 *, 8) = var_r0;
+    s32 n;
+    u32 *p;
+    u32 v;
+    u32 ret;
+    n = *(s32 *)((u8 *)arg0 + 0xC);
+    if (n < 0) {
+        p = *(u32 **)arg0;
+        n = 0x1F;
+        *(u32 **)arg0 = p + 1;
+        v = *p;
+        *(u32 *)((u8 *)arg0 + 8) = v;
     } else {
-        var_r0 = M2C_FIELD(arg0, u32 *, 8);
+        v = *(u32 *)((u8 *)arg0 + 8);
     }
-    M2C_FIELD(arg0, s32 *, 0xC) = (s32) (var_r5 - 1);
-    return (var_r0 >> var_r5) & 1;
+    ret = (v >> n) & 1;
+    *(s32 *)((u8 *)arg0 + 0xC) = n - 1;
+    return ret;
 }
 
 s32 fn_80171C90(BitReader *r) {
