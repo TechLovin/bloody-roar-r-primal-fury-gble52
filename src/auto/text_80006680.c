@@ -29,6 +29,8 @@ typedef struct Sub5A0A0 { char p0[8]; unsigned unk8; char p1[0x18]; int unk24; i
 typedef struct B5A0A0 { char pad0[0xF0]; Sub5A0A0 *unkF0[2]; char pad1[0x140 - 0xF8]; Sub5A0A0 *unk140; char pad2[4]; unsigned unk148; char pad3[0x164 - 0x14C]; int unk164; } B5A0A0;
 typedef struct A5A0A0 { char pad[0x24]; int unk24; } A5A0A0;
 struct G801A8D78 { char pad[0x60]; int unk60; };
+typedef struct O67554 { u8 pad0[4]; u32 unk4; u32 unk8; u8 padC[0xC]; s32 unk18; u8 pad1C[0x40]; u32 unk5C; u8 pad60[0x2C]; f32 unk8C; u8 pad90[0x60]; f32 unkF0; } O67554;
+typedef struct P67554 { u8 pad0[0x2C]; O67554 *objs[8]; O67554 *unk4C; O67554 *unk50; O67554 *unk54; O67554 *unk58; u8 pad5C[0x44]; s32 unkA0; } P67554;
 typedef struct S8002BD0C {
     s32 state;
     s32 unk4;
