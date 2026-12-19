@@ -88,6 +88,7 @@ extern void __kill_critical_regions(void);
 extern void _ExitProcess(void);
 void exit(void) {
     void (**dtor)(void);
+    int pad[2];
     if (__aborting == 0) {
         while (atexit_curr_func_801FF8F4 > 0) {
             atexit_funcs_801CDBF8[--atexit_curr_func_801FF8F4]();
