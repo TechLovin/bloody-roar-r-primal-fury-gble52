@@ -9303,11 +9303,17 @@ static inline int chk_8014A260(void *p) {
 void fn_8014A260(void *arg0, s32 arg1, f32 farg0) {
     extern void fn_8015463C(void **, u32, f32);
     char *p = arg0;
+    int ok;
     if (p != NULL) {
         if (arg1 & 1) {
             fn_8013F570(*(void **)(p + 0x7C), farg0);
         }
-        if (!(*(u32 *)(p + 0x14) & 0x4020)) {
+        if (*(u32 *)(p + 0x14) & 0x4020) {
+            ok = 0;
+        } else {
+            ok = 1;
+        }
+        if (ok) {
             fn_801392B8(*(void **)(p + 0x18), arg1, farg0);
         }
         fn_8015463C(*(void ***)(p + 0x80), arg1, farg0);
@@ -13709,14 +13715,14 @@ void fn_8015463C(void **arg0, u32 arg1, f32 farg0) {
     void fn_8013F570(void *, f32);
     void **p = arg0;
     u32 f;
-    if (p == NULL) {
-        return;
-    }
-    f = arg1 & 0x80;
-    for (; p != NULL; p = (void **)*p) {
-        if (p != NULL && p[6] != NULL && f != 0) {
-            fn_8013F570(p[6], farg0);
-        }
+    if (p != NULL) {
+        f = arg1 & 0x80;
+        do {
+            if (p != NULL && p[6] != NULL && f != 0) {
+                fn_8013F570(p[6], farg0);
+            }
+            p = (void **)*p;
+        } while (p != NULL);
     }
 }
 
