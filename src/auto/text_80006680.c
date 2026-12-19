@@ -7788,8 +7788,8 @@ Fn14010Elem *fn_80014010(Fn14010Src *arg0, s32 arg1, s32 arg2) {
     extern void *fn_80007870(void *, s32, s32);
     extern void fn_80015998(void *, s32);
     extern void fn_80014BF0(void *, s32);
-    extern f32 lbl_802002A0, lbl_802002A4;
     Fn14010Elem *r;
+    Fn14010Elem *p;
     s16 v = *arg0->unk24;
     s32 off1, off2;
     s32 i;
@@ -7797,21 +7797,23 @@ Fn14010Elem *fn_80014010(Fn14010Src *arg0, s32 arg1, s32 arg2) {
     off1 = arg1 << 6;
     off2 = (off1 + (arg2 * 4 + 0xF)) & ~0xF;
     r = fn_80007870(lbl_801A8760, v * 0xA0 + off2, v * 0xA0);
+    p = r;
     for (i = 0; i < arg1; i++) {
-        r[i].unk0 = 2;
-        r[i].unk4 = (char *)r + off2;
-        r[i].unk8 = arg0->unk38;
-        r[i].unkC = lbl_802002A0;
-        r[i].unk10 = lbl_802002A4;
-        r[i].unk1C = 0;
-        r[i].unk20 = 0;
-        r[i].unk24 = 0;
-        r[i].unk28 = 0;
-        r[i].unk2C = v;
-        r[i].unk30 = (char *)arg0 + 0x9C;
-        r[i].unk34 = (s32 *)((char *)r + off1);
-        r[i].unk38 = arg2;
-        r[i].unk3C = arg0;
+        p->unk0 = 2;
+        p->unk4 = (char *)r + off2;
+        p->unk8 = arg0->unk38;
+        p->unkC = 0.0f;
+        p->unk10 = 0.016666668f;
+        p->unk1C = 0;
+        p->unk20 = 0;
+        p->unk24 = 0;
+        p->unk28 = 0;
+        p->unk2C = v;
+        p->unk30 = (char *)arg0 + 0x9C;
+        p->unk34 = (s32 *)((char *)r + off1);
+        p->unk38 = arg2;
+        p->unk3C = arg0;
+        p++;
     }
     for (i = 0; i < arg2; i++) {
         r->unk34[i] = 0;
@@ -42683,9 +42685,6 @@ void *__va_arg(__va_list_struct *ap, unsigned char type) {
 }
 typedef struct Ent { s32 a; s32 b; s32 c; s32 d; u8 e; u8 pad; u16 f; s32 g; } Ent;
 extern void fn_800B1104(void);
-typedef struct { f32 x, y, z; } V3_DE148;
-typedef struct { u8 pad[0x2c]; V3_DE148 *v; u8 r, g, b, a; } S_DE148;
-typedef struct { u8 pad[0x14]; S_DE148 *e; s16 cnt; s16 mod; s16 n; s16 cur; u8 pad2[2]; s16 sel; u8 pad3[8]; f32 t; f32 alpha; } O_DE148;
 typedef struct E2434Ref { u8 pad0[0x108]; u32 f108; u8 pad10C[0x120-0x10C]; u32 f120; } E2434Ref;
 typedef struct E2434Out { u8 pad0[8]; f32 x; f32 y; f32 z; } E2434Out;
 typedef struct E2434Flag { u8 pad[0x14]; s16 f14; } E2434Flag;
