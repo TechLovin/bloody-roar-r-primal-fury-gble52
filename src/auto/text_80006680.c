@@ -17342,6 +17342,22 @@ typedef struct BtlObjC {
     u8 pad138[0x6C];
     f32 unk1A4;
 } BtlObjC;
+typedef struct BtlObjD {
+    u8 pad0[0x38];
+    struct BtlObjD *other;
+    u8 pad3C[0xCC];
+    u8 *unk108;
+    u8 pad10C[0x14];
+    u32 flags120;
+    u32 flags124;
+    u32 flags128;
+    u8 pad12C[0x24];
+    u8 *unk150;
+    u8 pad154[0x28];
+    f32 pos[3];
+    u8 pad188[0x694];
+    s32 unk81C;
+} BtlObjD;
 void fn_80034198(void *arg0) {
     f32 fn_80047458(M2C_UNK);
     M2C_FIELD(arg0, s32 *, 0x13C) = -1;
