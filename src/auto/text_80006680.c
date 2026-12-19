@@ -8,7 +8,7 @@ typedef struct F123S { u32 flags; u8 pad[0xA0]; u8 *unkA4; u8 *unkA8; } F123S;
     **(u32 **)((o) + 0x38) &= ~0x1D0; \
     s = *(F123S **)((o) + 0x38); \
     p = s->unkA8; \
-    fn_80010A64(p, s, s->unkA4 + 0xCC); \
+    fn_80010A64(p, &s->flags, s->unkA4 + 0xCC); \
     if (s->flags & 8) { \
         u8 *q = s->unkA4; \
         fn_80102FE4(q + 0x9C, q + 0xCC, p + 0x44); \
@@ -17338,8 +17338,10 @@ extern u8 lbl_80200B20;
 s32 fn_8005A43C(void *unused, char *arg) {
     s32 mask[2];
     s32 i;
+    u32 *pad;
     mask[0] = lbl_80200B28;
     mask[1] = lbl_80200B2C;
+    pad = (u32 *)lbl_801AA12C;
     for (i = 0; i < 2; i++) {
         if (*(u32 *)(arg + 0x148) & mask[i]) {
             switch (*(s32 *)(arg + i * 4 + 0x174)) {
@@ -17358,11 +17360,11 @@ s32 fn_8005A43C(void *unused, char *arg) {
                         *(s32 *)(arg + i * 4 + 0x17C) += 1;
                         if (*(s32 *)(arg + i * 4 + 0x17C) >= 4) *(s32 *)(arg + i * 4 + 0x17C) = 0;
                         switch (*(s32 *)(arg + i * 4 + 0x17C)) {
-                        case 0: if (*(u32 *)((u8 *)lbl_801AA12C + 0x24) & 4) continue; break;
-                        case 1: if (*(u32 *)((u8 *)lbl_801AA12C + 0x24) & 8) continue; break;
-                        case 2: if (*(u32 *)((u8 *)lbl_801AA12C + 0x24) & 1) continue; break;
-                        case 3: if (*(u32 *)((u8 *)lbl_801AA12C + 0x24) & 2) continue; break;
-                        case 4: if (*(u32 *)((u8 *)lbl_801AA12C + 0x24) & 0x10) continue; break;
+                        case 0: if (pad[9] & 4) continue; break;
+                        case 1: if (pad[9] & 8) continue; break;
+                        case 2: if (pad[9] & 1) continue; break;
+                        case 3: if (pad[9] & 2) continue; break;
+                        case 4: if (pad[9] & 0x10) continue; break;
                         }
                         break;
                     } while (1);
