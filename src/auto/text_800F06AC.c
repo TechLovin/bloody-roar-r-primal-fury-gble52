@@ -160,6 +160,8 @@ typedef struct {
 typedef struct { u16 button; s8 stickX; s8 stickY; s8 substickX; s8 substickY; u8 triggerL; u8 triggerR; u8 analogA; u8 analogB; } PadStatusX;
 
 #define PK(r, s, v) ((r) = ((u32)(v) << (s)) | ((r) & ((1u << (s)) - 1)))
+#define NB(v, s, p) (((u32)(v) << (s)) | ((p) & ((1u << (s)) - 1)))
+#define REG6(sp, o, hi) (((NB((sp)[(o)+5], 20, NB((sp)[(o)+4], 16, NB((sp)[(o)+3], 12, NB((sp)[(o)+2], 8, NB((sp)[(o)+1], 4, (sp)[(o)])))))) & 0xFFFFFF) | (hi))
 #define SETF(r, n, s, v) ((r) = ((r) & ~(((1 << (n)) - 1) << (s))) | ((u32)(v) << (s)))
 s32 fn_800F3B8C(s32, s32, u32 *, s32, s32);
 #define DSPR16(o) (((volatile u16 *)0xCC005000)[(o) / 2])
@@ -1804,7 +1806,7 @@ void fn_800F278C(s32 arg0) {
         r = fn_800F3B8C((s32)sp14, spC, &sp10, (sp9 & 8) ? 0 : 1, 1);
         spA = sp10;
         if (r == 0) {
-            r = fn_800F19A0((void *)arg0, (u16)spA);
+            r = fn_800F19A0((void *)arg0, spA);
         }
         if (r == 0) {
             r = fn_800F1870((void *)arg0, sp14, sp10);
@@ -1826,13 +1828,14 @@ void fn_800F278C(s32 arg0) {
 }
 
 void fn_800F2974(s32 arg0) {
-    u8 sp14[0x800];
+    u8 sp14[0x7fc];
     u32 sp10;
     u32 spC;
     u16 spA;
     u8 sp9;
     u8 sp8;
     s32 r;
+    s32 r5;
 
     if (*(u32 *)(arg0 + 8) <= 8) {
         fn_800F21E4(arg0, 0x80, 2);
@@ -1872,7 +1875,6 @@ void fn_800F2974(s32 arg0) {
         r = fn_800F19A0((void *)arg0, spA);
     }
     if (r != 0) {
-        s32 r5;
         switch (r) {
         case 0x700: r5 = 0x13; break;
         case 0x702: r5 = 0x15; break;
@@ -4601,12 +4603,13 @@ extern s32 OSDisableScheduler(void);
 extern void __OSReschedule(void);
 void __OSUnhandledException(u8 exception, u32 *context, u32 dsisr, u32 dar)
 {
+    s64 now;
     if (!(context[0x19c / 4] & 2)) {
         OSReport("Non-recoverable Exception %d", exception);
     } else {
         if (__OSErrorTable[exception]) {
             OSDisableScheduler();
-            ((void (*)(u8, void *, u32, u32))__OSErrorTable[exception])(exception, context, dsisr, dar);
+            ((void (*)(u8, void *, u32, u32, ...))__OSErrorTable[exception])(exception, context, dsisr, dar);
             OSEnableScheduler();
             __OSReschedule();
             OSLoadContext(context);
@@ -4619,7 +4622,8 @@ void __OSUnhandledException(u8 exception, u32 *context, u32 dsisr, u32 dar)
     OSReport("\n");
     OSDumpContext(context);
     OSReport("\nDSISR = 0x%08x                   DAR  = 0x%08x\n", dsisr, dar);
-    OSReport("TB = 0x%016llx\n", OSGetTime());
+    now = OSGetTime();
+    OSReport("TB = 0x%016llx\n", now);
     switch (exception) {
     case 2:
         OSReport("\nInstruction at 0x%x (read from SRR0) attempted to access invalid address 0x%x (read from DAR)\n", context[0x198 / 4], dar);
@@ -7171,8 +7175,9 @@ s32 EXIDma(s32 chan, u32 addr, s32 len, s32 type, u32 cb) {
 extern u32 fn_800F6D10(void);
 s32 EXISync(s32 chan) {
     volatile s32 *ecb = (volatile s32 *)(Ecb_801D0840 + chan * 0x40);
-    volatile u32 *base = (volatile u32 *)0xCC006800;
-    volatile u32 *regs = base + chan * 5;
+    u8 *base = (u8 *)0xCC006800;
+    s32 off = chan * 0x14;
+    volatile u32 *regs = (volatile u32 *)(base + off);
     s32 rc = 0;
     s32 en;
     s32 i;
@@ -7185,7 +7190,7 @@ s32 EXISync(s32 chan) {
                         s32 len = ecb[4];
                         if (len != 0) {
                             u8 *buf = (u8 *)ecb[5];
-                            u32 d = base[chan * 5 + 4];
+                            u32 d = ((volatile u32 *)(base + off))[4];
                             for (i = 0; i < len; i++) {
                                 *buf++ = d >> ((3 - i) * 8);
                             }
@@ -7193,7 +7198,7 @@ s32 EXISync(s32 chan) {
                     }
                     ecb[3] &= ~3;
                 }
-                if (fn_800F6D10() != 0xFF || ecb[4] != 4 || (regs[0] & 0x70) || base[chan * 5 + 4] != 0x1010000) {
+                if (fn_800F6D10() != 0xFF || ecb[4] != 4 || (regs[0] & 0x70) || ((volatile u32 *)(base + off))[4] != 0x1010000) {
                     rc = 1;
                 }
             }
@@ -7937,11 +7942,12 @@ void SIInit(void) {
 }
 
 s32 fn_8010060C(s32 chan, u32 output, u32 outputBytes, u32 input, u32 inputBytes, u32 callback) {
-    SIRegsX *si = &Si_801A07E0;
     SIHwX *hw = SIHW;
+    SIRegsX *si = &Si_801A07E0;
     s32 enabled;
     u32 i;
     u32 words;
+    u32 *csr;
     SIComCSRX comcsr;
 
     enabled = OSDisableInterrupts();
@@ -7958,14 +7964,15 @@ s32 fn_8010060C(s32 chan, u32 output, u32 outputBytes, u32 input, u32 inputBytes
     for (i = 0; i < words; i++) {
         hw->buf[i] = ((u32 *)output)[i];
     }
-    *(u32 *)&comcsr = hw->r[13];
+    csr = &SIHW->r[13];
+    *(u32 *)&comcsr = *csr;
     comcsr.tcint = 1;
     comcsr.tcintmsk = callback ? 1 : 0;
     comcsr.outlngth = (outputBytes == 0x80) ? 0 : outputBytes;
     comcsr.inlngth = (inputBytes == 0x80) ? 0 : inputBytes;
     comcsr.channel = chan;
     comcsr.tstart = 1;
-    hw->r[13] = *(u32 *)&comcsr;
+    *csr = *(u32 *)&comcsr;
     OSRestoreInterrupts(enabled);
     return 1;
 }
@@ -8324,30 +8331,31 @@ void fn_8010145C(s16 arg0, void *arg1) {
     extern u8 lbl_801FFA10;
     extern void OSSetCurrentContext(void *);
     extern void OSClearContext(void *);
+    extern s32 fn_80102C74(void);
     u8 ctx[0x2C8];
     u8 *b = lbl_801D0B00;
-    u16 *io = (u16 *)0xCC002000;
     u32 flags = 0;
     u16 v;
+#define VIR ((volatile u16 *)0xCC002000)
 
-    v = io[0x18];
+    v = VIR[0x18];
     if (v & 0x8000) {
-        io[0x18] = v & ~0x8000;
+        VIR[0x18] = v & ~0x8000;
         flags |= 1;
     }
-    v = io[0x1A];
+    v = VIR[0x1A];
     if (v & 0x8000) {
-        io[0x1A] = v & ~0x8000;
+        VIR[0x1A] = v & ~0x8000;
         flags |= 2;
     }
-    v = io[0x1C];
+    v = VIR[0x1C];
     if (v & 0x8000) {
-        io[0x1C] = v & ~0x8000;
+        VIR[0x1C] = v & ~0x8000;
         flags |= 4;
     }
-    v = io[0x1E];
+    v = VIR[0x1E];
     if (v & 0x8000) {
-        io[0x1E] = v & ~0x8000;
+        VIR[0x1E] = v & ~0x8000;
         flags |= 8;
     }
     if ((flags & 4) || (flags & 8)) {
@@ -8374,7 +8382,7 @@ void fn_8010145C(s16 arg0, void *arg1) {
                 } else {
                     idx = __cntlzw((u32)bits) + 32;
                 }
-                io[idx] = ((u16 *)b)[idx + 0x3C];
+                VIR[idx] = ((u16 *)b)[idx + 0x3C];
                 lbl_801FFA40 &= ~((u64)1 << (63 - idx));
             }
             lbl_801FFA38 = 0;
@@ -8448,25 +8456,21 @@ u8 *fn_8010170C(u32 arg0) {
 }
 
 void fn_8010179C(u32 arg0) {
-    u16 *vi;
-    u16 *p;
+    volatile u16 *vi = (volatile u16 *)0xCC002000;
     volatile u32 i;
-    u32 pad[2];
     u32 chan = arg0 >> 2;
     u32 f = arg0 & 2;
     u8 *t;
     *(u32 *)0x800000CC = chan;
     t = fn_8010170C(arg0);
-    p = (u16 *)0xCC002002;
-    *p = 2;
+    vi[1] = 2;
     for (i = 0; i < 1000; i += 8) {
     }
-    *p = 0;
-    vi = (u16 *)0xCC002000;
+    vi[1] = 0;
     vi[3] = *(u16 *)(t + 0x1A);
-    vi[2] = (t[0x1E] & ~0xFF00) | ((t[0x1D] << 8) & 0xFF00);
+    vi[2] = (t[0x1D] << 8) | t[0x1E];
     vi[5] = t[0x1C] | (t[0x1F] << 7);
-    vi[4] = (*(u16 *)(t + 0x20) * 2) & 0xFFFE;
+    vi[4] = (*(u16 *)(t + 0x20) << 1) & 0xFFFE;
     vi[0] = t[0];
     vi[7] = *(u16 *)(t + 4) + (*(u16 *)(t + 2) * 2 - 2);
     vi[6] = *(u16 *)(t + 8) + 2;
@@ -8482,10 +8486,10 @@ void fn_8010179C(u32 arg0) {
     vi[0x19] = *(u16 *)(t + 0x1A) + 1;
     vi[0x18] = ((s32)*(u16 *)(t + 0x18) / 2 + 1) | 0x1000;
     if ((s32)arg0 != 2 && (s32)arg0 != 3) {
-        *p = (f << 2) | 1 | (chan << 8);
+        vi[1] = (f << 2) | 1 | (chan << 8);
         vi[0x36] = 0;
     } else {
-        *p = (chan << 8) | 5;
+        vi[1] = (chan << 8) | 5;
         vi[0x36] = 1;
     }
 }
@@ -15553,7 +15557,6 @@ s32 fn_801115F4(s32 arg0, char *arg1, u32 arg2, s32 *arg3, void *arg4) {
     u16 found;
     u16 i;
     s32 res;
-    u32 sz;
 
     if ((u32)strlen(arg1) > 0x20) {
         return -0xC;
@@ -15582,8 +15585,7 @@ s32 fn_801115F4(s32 arg0, char *arg1, u32 arg2, s32 *arg3, void *arg4) {
     if (found == 0xFFFF) {
         return fn_8010D1C4((s32 *)sp1C, -8);
     }
-    sz = ((u16 *)fn_8010EA1C(sp1C))[3];
-    if (*(u32 *)(sp1C + 0xC) * sz < arg2) {
+    if (*(u32 *)(sp1C + 0xC) * *(u16 *)((u8 *)fn_8010EA1C(sp1C) + 6) < arg2) {
         return fn_8010D1C4((s32 *)sp1C, -9);
     }
     *(void **)(sp1C + 0xD0) = arg4 != 0 ? arg4 : (void *)fn_8010C1F8;
@@ -17608,13 +17610,13 @@ s32 fn_80115518(void) {
         return 0;
     }
     if (st != 0 && st == 0x2000) {
+        s32 ok;
         Slot801D1120 *s;
-        s32 ok = 0;
-        u16 v = lbl_801FFC18;
-        u32 hi = lbl_801FFC18 & 0xF00;
         s32 idx;
+        u32 hi = lbl_801FFC18 & 0xF00;
+        ok = 0;
+        idx = (u8)lbl_801FFC18;
         lbl_801FFC18 = ok;
-        idx = (u8)v;
         if (hi == 0) {
             s = &base[idx];
             if (~s->pad8 & 0x10) {
