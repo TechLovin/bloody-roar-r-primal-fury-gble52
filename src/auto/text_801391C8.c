@@ -1,7 +1,7 @@
 /* Functions from 0x801391C8 to 0x8017882C, found by decomp-toolkit. */
 #include "common.h"
 extern u32 lbl_801FD008[];
-#define NIB(o, off) { u8 t = src[off] >> 4; out[o] = t; lo |= 1 << t; hi |= 0x80000000U >> t; }
+#define NIB(o, off) { u32 t = (src[off] >> 4) & 0xF; out[o] = t; lo |= 1 << t; hi |= 0x80000000U >> t; }
 #define ROW1(r) NIB(r, 0) NIB(r + 1, 1) NIB(r + 2, 2) NIB(r + 3, 3) src += step;
 #define ROW2(r) NIB(r, 0) NIB(r + 1, 2) NIB(r + 2, 4) NIB(r + 3, 6) src += step;
 #define F(p, o) (*(u32 *)((p) + (o)))
