@@ -17909,7 +17909,7 @@ void fn_800A3E4C(void) {
     *(s32 *)(lbl_80196AF4 + 0xC) = 0;
 }
 
-extern void fn_800A51E4(s32);
+extern void *fn_800A51E4(s32);
 extern s32 fn_800AFCE0(void);
 extern void fn_800A5994(u8 *);
 extern void fn_800AABD0(void);
