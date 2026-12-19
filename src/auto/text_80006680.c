@@ -17458,16 +17458,15 @@ void fn_800B20B0(s32 arg0, s32 arg1) {
     extern f32 lbl_802011B8;
     extern f64 lbl_802011D0;
     s32 obj = arg0;
-    s32 flags = arg1;
 #define B ((Blk_801A8C74 *)lbl_801A8C74)
 
-    if (flags & 1) {
+    if (arg1 & 1) {
         if (!(B->f24 & 0x10)) {
             fn_80042B80(obj, B->f4, B->f8);
         } else {
             fn_80042DA8(obj, lbl_802011D0 * B->f4, lbl_802011D0 * B->f8);
         }
-        if (!(flags & 0x10)) {
+        if (!(arg1 & 0x10)) {
             f32 t = B->f18 + B->f58;
             fn_80042D08(obj, B, lbl_802011B8, (t - B->f14) - B->f54, t);
         }
@@ -17477,7 +17476,7 @@ void fn_800B20B0(s32 arg0, s32 arg1) {
         } else {
             fn_80042DA8(obj, lbl_802011D0 * B->fC, lbl_802011D0 * B->f10);
         }
-        if (!(flags & 0x10)) {
+        if (!(arg1 & 0x10)) {
             f32 t = B->f18 + B->f58;
             fn_80042D08(obj, B, lbl_802011B8, (t - B->f14) - B->f54, t);
         }
