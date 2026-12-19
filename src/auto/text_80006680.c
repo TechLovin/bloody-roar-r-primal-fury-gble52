@@ -3695,15 +3695,14 @@ void fn_800116E4(EObj *o) {
 }
 
 void fn_80011864(EOwner *p) {
-    s32 off, i;
+    s32 off = 0;
+    s32 i = 0;
     EObj *o;
     if (p->flags & 0x40) {
         fn_8014B2F0(p->f30);
     } else {
         fn_80149CB0(p->f30);
     }
-    i = 0;
-    off = 0;
     for (; i < p->count; i++) {
         o = *(EObj **)((char *)p->slots + off + 0xA8);
         if (o != NULL) {
@@ -7717,18 +7716,6 @@ void fn_8003A254(void *arg0) {
         fn_80012B20(*(char **)((char *)arg0 + 0x108));
     }
 }
-
-typedef struct F3A254Tbl {
-    char pad[0xC]; f32 c; char pad2[0x1C]; f32 x2c;
-} F3A254Tbl;
-typedef struct F3A254Sub { char pad[0x2C4]; char *unk2C4; } F3A254Sub;
-typedef struct F3A254Obj {
-    char pad0[0x38]; F3A254Sub *unk38; char pad3C[0x6C]; f32 a8; char padAC[0xC]; f32 b8; char padBC[0xC]; f32 c8;
-} F3A254Obj;
-typedef struct F3A254Peer { char pad[0x108]; F3A254Obj *unk108; } F3A254Peer;
-typedef struct F3A254 {
-    char pad0[0x38]; F3A254Peer *unk38; char pad3C[0xCC]; F3A254Obj *unk108; char pad10C[0x28]; s32 unk134;
-} F3A254;
 
 void fn_8003AA44(void *arg0) {
     M2C_FIELD(arg0, s16 *, 0x36C) = 0;
@@ -13066,7 +13053,7 @@ void fn_800ACF38(f32 *p, s32 arg1, s8 arg2, s8 arg3, s16 arg4, f32 a) {
 }
 
 void fn_800AD4FC(u8 *arg0, s32 arg1, u8 arg2) {
-    LV3 *v = *(LV3 **)(arg0 + 8);
+    f32 *v = *(f32 **)(arg0 + 8);
     u32 *c = *(u32 **)(arg0 + 0xC);
     u32 i;
     if (arg2 != 1 && arg2 != 2 && arg2 != 6) {
@@ -13076,10 +13063,13 @@ void fn_800AD4FC(u8 *arg0, s32 arg1, u8 arg2) {
     fn_801197CC(arg0[7], 5);
     fn_80119668(0xB0, 0, *(u16 *)(arg0 + 0x10));
     for (i = 0; i < *(u16 *)(arg0 + 0x10); i++) {
-        GXWGFifoF.f32 = v->x;
-        GXWGFifoF.f32 = v->y;
-        GXWGFifoF.f32 = v->z;
-        v++;
+        f32 x = v[0];
+        f32 y = v[1];
+        f32 z = v[2];
+        v += 3;
+        GXWGFifoF.f32 = x;
+        GXWGFifoF.f32 = y;
+        GXWGFifoF.f32 = z;
         if (!(*(u16 *)(arg0 + 4) & 0x100)) {
             GXWGFifoF.u32 = *c++;
         } else {
