@@ -30933,7 +30933,8 @@ void fn_800AA4D4(s32 arg0) {
     extern void fn_80163294(s32, s32, void *, s32);
     extern void fn_801628D4(s32, void *, s32, s32);
     extern void fn_80161F10(s32, void *, s32);
-    extern char fn_800AA1E4[], fn_800B1104[];
+    extern void fn_800AA1E4(char *, unsigned int);
+extern char fn_800B1104[];
     s32 b, a;
     if (lbl_801FF710 == 0) {
         a = fn_801623A4(0xB000, 0x28, 0xFF);
