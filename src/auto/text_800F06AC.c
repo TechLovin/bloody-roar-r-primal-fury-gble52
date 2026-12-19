@@ -293,6 +293,13 @@ typedef struct OSLow {
 } OSLow;
 typedef struct OSTQ { OSTInit *head; OSTInit *tail; } OSTQ;
 extern u8 _stack_addr[];
+typedef struct OSInitBootInfo {
+    u8 pad0[0x28];
+    u32 memSize;
+    u32 consoleType;
+    u32 arenaLo;
+    u32 arenaHi;
+} OSInitBootInfo;
 extern u8 _stack_end[];
 
 typedef struct MQ {
@@ -3922,12 +3929,12 @@ s32 fn_800F76DC(s32 heap) {
     extern s32 lbl_801FF95C;
     extern u32 lbl_801FF960;
     extern u32 lbl_801FF964;
-    char *s = lbl_8019E8E0;
     FHeap *hd;
     FreeCell *cell;
     FreeCell *next;
-    s32 free = 0;
     s32 total = 0;
+    s32 free = 0;
+    char *s = lbl_8019E8E0;
 
     if (lbl_801FF958 == 0) {
         OSReport(s, 0x37D);
@@ -3947,8 +3954,7 @@ s32 fn_800F76DC(s32 heap) {
         OSReport(s + 0x84, 0x383);
         return -1;
     }
-    cell = next;
-    while (cell != 0) {
+    for (cell = next; cell != 0; cell = next) {
         if ((u32)cell < lbl_801FF960 || (u32)cell >= lbl_801FF964) {
             OSReport(s + 0xD4, 0x386);
             return -1;
@@ -3975,15 +3981,13 @@ s32 fn_800F76DC(s32 heap) {
             OSReport(s + 0x20C, 0x38D);
             return -1;
         }
-        cell = next;
     }
-    next = hd->free;
-    if (next != 0 && next->prev != 0) {
+    cell = hd->free;
+    if (cell != 0 && cell->prev != 0) {
         OSReport(s + 0x248, 0x395);
         return -1;
     }
-    cell = next;
-    while (cell != 0) {
+    for (; cell != 0; cell = next) {
         if ((u32)cell < lbl_801FF960 || (u32)cell >= lbl_801FF964) {
             OSReport(s + 0xD4, 0x398);
             return -1;
@@ -4015,7 +4019,6 @@ s32 fn_800F76DC(s32 heap) {
             OSReport(s + 0x20C, 0x3A1);
             return -1;
         }
-        cell = next;
     }
     if (total != hd->size) {
         OSReport(s + 0x2F0, 0x3A8);
@@ -15714,6 +15717,93 @@ s32 fn_80114E68(s32 arg0, s32 off, void *buf, s32 len, s32 mode) {
     return 1;
 fail:
     return 0;
+}
+
+s32 fn_801151B4(s32 arg0, u32 arg1, s32 arg2, s32 arg3, u32 arg4) {
+    Slot801D1120 *slot;
+    u32 limit;
+    if (lbl_801FFC0C == 0) {
+        lbl_801FFC08 = 1;
+        return 0;
+    }
+    if (arg0 < 1 || arg0 >= 0x10) {
+        lbl_801FFC08 = 0xE;
+        return 0;
+    }
+    if (arg4 > 1) {
+        lbl_801FFC08 = 0xD;
+        return 0;
+    }
+    if ((arg1 & 3) || (arg2 & 0x1F) || (arg3 - ((arg3 / 32) << 5)) != 0) {
+        lbl_801FFC08 = 0xD;
+        return 0;
+    }
+    if (lbl_801FFC18 & 0x1000) {
+        lbl_801FFC08 = 0x15;
+        return 0;
+    }
+    if (fn_801137A0(lbl_801D1120) == 0) {
+        lbl_801FFC08 = 0xB;
+        return 0;
+    }
+    if (chk801145CC(arg0) == 0) {
+        lbl_801FFC08 = 0x12;
+        return 0;
+    }
+    slot = &lbl_801D1120[arg0];
+    if (slot->pad3 == 1) {
+        lbl_801FFC08 = 0x13;
+        return 0;
+    }
+    limit = slot->unk1 << 13;
+    if (arg1 > limit) {
+        lbl_801FFC08 = 0x10;
+        return 0;
+    }
+    if (arg1 + arg3 > limit) {
+        lbl_801FFC08 = 0xF;
+        return 0;
+    }
+    if (arg4 == 1) {
+        if (fn_80115518() == 0) {
+            lbl_801FFC08 = 0x15;
+            return 0;
+        }
+        lbl_801FFC18 = 0;
+        lbl_801FFC18 &= 0xFFFF0FFF;
+        lbl_801FFC18 |= 0x1000;
+        lbl_801FFC18 |= (u8)arg0;
+        lbl_801FFC18 |= 0x100;
+        DCFlushRange((void *)arg2, arg3);
+        if (fn_8011304C(arg1 + (slot->unk0 << 13), arg2, arg3, (s32)fn_80113FC0) == 0) {
+            lbl_801FFC08 = 8;
+            return 0;
+        }
+        lbl_801FFC08 = 0;
+        return 1;
+    }
+    DCFlushRange((void *)arg2, arg3);
+    if (fn_80112DE0(arg1 + (slot->unk0 << 13), (void *)arg2, arg3) == 0) {
+        lbl_801FFC08 = 8;
+        return 0;
+    }
+    if (~slot->pad8 & 0x20) {
+        if (fn_801137A0(lbl_801D1120) == 0) {
+            lbl_801FFC08 = 0xB;
+        } else if (chk801145CC(arg0) == 0) {
+            lbl_801FFC08 = 0x12;
+        } else {
+            fn_80113B80(arg0, 0x20, 0xA);
+        }
+    }
+    if (~slot->pad8 & 0x80) {
+        void (*cb)(s32, s32, s32) = (void (*)(s32, s32, s32))slot->pad4;
+        if (cb != 0) {
+            cb(arg0, 0x80, 0);
+        }
+    }
+    lbl_801FFC08 = 0;
+    return 1;
 }
 
 s32 fn_80115518(void) {
