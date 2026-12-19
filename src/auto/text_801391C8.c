@@ -3315,7 +3315,8 @@ void fn_8014280C(void *arg0) {
     if (obj != NULL) {
         v = *(u16 *)((u8 *)obj + 4);
         r = (v == 0xFFFF);
-        if (r == 0) {
+        if (r != 0) {
+        } else {
             *(u16 *)((u8 *)obj + 4) = v - 1;
             r = (v == 0);
         }
@@ -3328,7 +3329,8 @@ void fn_8014280C(void *arg0) {
     if (obj != NULL) {
         v = *(u16 *)((u8 *)obj + 4);
         r = (v == 0xFFFF);
-        if (r == 0) {
+        if (r != 0) {
+        } else {
             *(u16 *)((u8 *)obj + 4) = v - 1;
             r = (v == 0);
         }
@@ -5164,6 +5166,7 @@ void fn_8014B960(A960 *o, B960 *e) {
     char *base = lbl_801A6608;
     u16 *p;
     s32 r;
+    s32 pad[2];
     A960 *co;
     B960 *ce;
 
@@ -5194,8 +5197,8 @@ void fn_8014B960(A960 *o, B960 *e) {
             }
         }
         if (!(o->flags & 0x1000)) {
-            co = o->child;
             ce = (B960 *)e->child;
+            co = o->child;
             for (; co != NULL && ce != NULL; co = co->next, ce = ce->next) {
                 fn_8014B858((O858 *)co, (E858 *)ce);
                 if (!(co->flags & 0x1000)) {
