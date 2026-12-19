@@ -2,6 +2,11 @@
 #include "common.h"
 typedef struct { u32 pad; u32 *a; u32 *b; u32 *c; } T80013C70;
 typedef struct { u8 pad[0x20]; T80013C70 *t; u8 pad2[0xC]; s32 h; } S80013C70;
+static inline s32 fn_80013C70_len(u32 *p) {
+    s32 n = 0;
+    while (*p != 0) { p++; n++; }
+    return n;
+}
 static inline s32 fn_ftoi(f32 v) { return (s32)v; }
 typedef struct { f32 x, y, z; } V3_98;
 typedef struct { s32 n; f32 *m; V3_98 old; } S_98;
@@ -9365,44 +9370,45 @@ s32 fn_80013BE8(void *arg0) {
     return n;
 }
 
-s32 fn_80013C70(void *arg0, s32 arg1) {
+s32 fn_80013C70(void *a0, s32 arg1) {
     extern f32 lbl_80200298;
     s32 fn_8014A620(s32, s32, s32, s32);
     s32 fn_8014A404(s32, f32);
+    S80013C70 *arg0 = a0;
     s32 ret = 0;
-    u32 **d = *(u32 ***)((char *)arg0 + 0x20);
+    T80013C70 *d = arg0->t;
     u32 *p;
     s32 n;
-    if (d[1] != NULL) {
-        p = d[1];
+    if (d->a != NULL) {
+        p = d->a;
         n = 0;
         while (*p != 0) { p++; n++; }
         if (n > arg1) {
             ret = 1;
-            fn_8014A620(*(s32 *)((char *)arg0 + 0x30), d[1][arg1],
-                        d[2] != NULL ? d[2][arg1] : 0,
-                        d[3] != NULL ? d[3][arg1] : 0);
+            fn_8014A620(arg0->h, d->a[arg1],
+                        d->b != NULL ? d->b[arg1] : 0,
+                        d->c != NULL ? d->c[arg1] : 0);
         }
-    } else if (d[2] != NULL) {
-        p = d[2];
+    } else if (d->b != NULL) {
+        p = d->b;
         n = 0;
         while (*p != 0) { p++; n++; }
         if (n > arg1) {
             ret = 1;
-            fn_8014A620(*(s32 *)((char *)arg0 + 0x30), 0, d[2][arg1],
-                        d[3] != NULL ? d[3][arg1] : 0);
+            fn_8014A620(arg0->h, 0, d->b[arg1],
+                        d->c != NULL ? d->c[arg1] : 0);
         }
-    } else if (d[3] != NULL) {
-        p = d[3];
+    } else if (d->c != NULL) {
+        p = d->c;
         n = 0;
         while (*p != 0) { p++; n++; }
         if (n > arg1) {
             ret = 1;
-            fn_8014A620(*(s32 *)((char *)arg0 + 0x30), 0, 0, d[3][arg1]);
+            fn_8014A620(arg0->h, 0, 0, d->c[arg1]);
         }
     }
     if (ret != 0) {
-        fn_8014A404(*(s32 *)((char *)arg0 + 0x30), lbl_80200298);
+        fn_8014A404(arg0->h, lbl_80200298);
     }
     return ret;
 }
