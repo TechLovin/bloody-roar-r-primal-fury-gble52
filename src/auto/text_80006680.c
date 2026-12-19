@@ -26185,7 +26185,8 @@ void fn_800C6074(void) {
     }
 }
 
-extern char lbl_801997B0[], lbl_801FEE10[];
+extern char lbl_801997B0[], lbl_801FEE10;
+extern f32 fn_800F0344(f32);
 extern f32 lbl_80201304, lbl_80201308, lbl_80201320, lbl_80201324;
 extern void fn_800C631C(void), fn_800C6800(void);
 extern void fn_800C679C(void *);
@@ -26203,7 +26204,7 @@ void fn_800C6144(void) {
     p = (char *)fn_80007870(lbl_801A8760, 0x2C);
     memset(p, 0, 0x2C);
     fn_80163294(o, 4, fn_800C6AF4, p);
-    fn_800C8FB4(1, lbl_801FEE10, o, fn_800C631C, 0);
+    fn_800C8FB4(1, &lbl_801FEE10, o, fn_800C631C, 0);
     *(int *)(o + 0x24) = 0x40107C00;
     *(int *)(o + 0x20) = 0;
     *(f32 *)(p + 8) = lbl_80201304;
