@@ -1794,7 +1794,7 @@ static inline void q_push(void **head, void **n) {
     }
     OSRestoreInterrupts(en);
 }
-typedef struct { u8 pad[0x34]; u32 length; u8 pad2[8]; } FileInfoTmp;
+typedef struct { u8 pad[0x34]; u32 length; u8 pad2[4]; } FileInfoTmp;
 typedef struct {
     s16 unk0;
     s16 unk2;
@@ -5252,9 +5252,9 @@ extern void fn_80104FBC(void *, s32);
 extern void *fn_8014F5EC();
 extern void fn_800F7574(void *, void *);
 u32 fn_8000C0CC(void) {
-    u32 size;
     FileInfoTmp info;
     s32 h = fn_80104B8C();
+    u32 size;
     if (h < 0) {
         return 0;
     }
@@ -7035,16 +7035,17 @@ PEnt *fn_8000F0A8(const char *name) {
 }
 
 u32 *fn_8000F170(u32 arg0, u32 arg1, s32 arg2) {
-    PNode *n;
     u32 *it;
+    u32 f;
+    PNode *n;
     s32 i = 0;
     if (lbl_801AA428.unk8 == NULL) {
         return NULL;
     }
     n = lbl_801AA428.unk14;
-    it = n->item;
-    while ((u32)it != 1) {
-        u32 f = *it;
+    while ((u32)n->item != 1) {
+        it = n->item;
+        f = *it;
         n = n->next;
         if ((f & arg0) && !(f & arg1)) {
             if (i >= arg2) {
@@ -7052,7 +7053,6 @@ u32 *fn_8000F170(u32 arg0, u32 arg1, s32 arg2) {
             }
             i++;
         }
-        it = n->item;
     }
     return NULL;
 }
@@ -11953,12 +11953,10 @@ void fn_8001AD14(u8 *arg0) {
 
 void fn_8001AD70(u8 *arg0, s32 arg1, s32 arg2, s32 arg3) {
     if (arg0 != NULL) {
-        s32 *p;
-        s32 v = fn_8001AF94(arg1, arg3);
-        p = (s32 *)arg0 + arg2;
-        p[0x44] = v;
-        fn_8015857C(*(s32 *)((u8 *)p + 0x110), *(s32 *)(arg0 + 0x30));
-        fn_801584C4(*(s32 *)((u8 *)p + 0x110), 1);
+        s32 *p = (s32 *)arg0 + arg2 + 0x44;
+        *p = fn_8001AF94(arg1, arg3);
+        fn_8015857C(*p, *(s32 *)(arg0 + 0x30));
+        fn_801584C4(*p, 1);
     }
 }
 
