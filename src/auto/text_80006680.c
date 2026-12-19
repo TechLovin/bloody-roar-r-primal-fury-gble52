@@ -2382,6 +2382,7 @@ void fn_80006BA0(void *arg0) {
 }
 
 void fn_80006BC8(void *arg0) {
+    extern s32 fn_80006854(f32, f32);
     extern f32 lbl_80200120;
     extern f64 lbl_80200128;
     extern f64 lbl_80200130;
@@ -2390,6 +2391,7 @@ void fn_80006BC8(void *arg0) {
     f32 a = x * x;
     f32 b = z * z;
     f32 d = a + b;
+    f32 res;
     if (d > lbl_80200120) {
         volatile f32 y;
         f64 r = __frsqrte(d);
@@ -2397,9 +2399,11 @@ void fn_80006BC8(void *arg0) {
         r = lbl_80200128 * r * -(((f64) d * (r * r)) - lbl_80200130);
         r = lbl_80200128 * r * -(((f64) d * (r * r)) - lbl_80200130);
         y = (f32) ((f64) d * r);
-        d = y;
+        res = y;
+    } else {
+        res = d;
     }
-    fn_80006854(M2C_FIELD(arg0, f32 *, 4), d);
+    fn_80006854(M2C_FIELD(arg0, f32 *, 4), res);
 }
 
 void fn_80006C5C(f32 *out, s32 x, s32 y) {
@@ -2955,37 +2959,43 @@ u32 fn_80007A48(char *arg0) {
     return best;
 }
 
-void fn_80007A84(void *arg0) {
-    AllocNode *head = (AllocNode *)((char *)arg0 + 4);
-    AllocNode *n = head;
-    u32 max1, max2;
+static inline s32 fn_80007A84_count(char *arg0) {
+    AllocNode *n = (AllocNode *)(arg0 + 4);
+    AllocNode *head = n;
+    s32 cnt = 0;
     do {
         switch (n->unkC) {
         case 0:
+            cnt++;
             break;
         case 1:
             break;
+        default:
+            break;
         }
         n = n->next;
     } while (n != head);
-    n = head;
-    max1 = 0;
+    return cnt;
+}
+
+void fn_80007A84(void *arg0) {
+    AllocNode *n = (AllocNode *)((char *)arg0 + 4);
+    AllocNode *head = n;
+    s32 cnt = 0;
     do {
-        if (n->unkC == 0) {
-            u32 s = n->unk8 - 0x40;
-            if (max1 < s) max1 = s;
+        switch (n->unkC) {
+        case 0:
+            cnt++;
+            break;
+        case 1:
+            break;
+        default:
+            break;
         }
         n = n->next;
     } while (n != head);
-    n = head;
-    max2 = 0;
-    do {
-        if (n->unkC == 0) {
-            u32 s = n->unk8 - 0x40;
-            if (max2 < s) max2 = s;
-        }
-        n = n->next;
-    } while (n != head);
+    fn_80007A48(arg0);
+    fn_80007A48(arg0);
 }
 
 s32 fn_80007B18(void *arg0) {
@@ -32687,7 +32697,7 @@ void fn_80053DAC(A53DAC *a, B53DAC *b, s32 c) {
 void fn_80054064(char *a) {
     E54 *p = (E54 *)a;
     s32 i;
-    for (i = 0; i < lbl_801AAFF8.f54; i++, p = (E54 *)((char *)p + 4)) {
+    for (i = 0; i < lbl_801AAFF8.f54; p = (E54 *)((char *)p + 4), i++) {
         s32 f = p->f38;
         if (f != 0 && p->f48 < 0) {
             if (f & 2) {
@@ -32695,13 +32705,13 @@ void fn_80054064(char *a) {
             }
             f = p->f38;
             if (f & 4) {
-                E54 *q = (E54 *)(a + i * 4);
-                q->f48 = 0;
+                a += i * 4;
+                ((E54 *)a)->f48 = 0;
                 return;
             }
             if (f & 8) {
-                E54 *q = (E54 *)(a + i * 4);
-                q->f48 = 0;
+                a += i * 4;
+                ((E54 *)a)->f48 = 0;
                 return;
             }
         }
