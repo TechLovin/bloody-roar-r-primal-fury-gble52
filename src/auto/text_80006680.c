@@ -41834,64 +41834,71 @@ s32 fn_800C1904(SaveCtx *arg0, s32 arg1, s32 *arg2, u8 *arg3) {
     case 1:
         if (--arg0->timer <= 0) {
             arg0->state++;
-    case 2:
-            if (fn_800BDA80(0) != 0) {
-                fn_800077F8(lbl_801A8760, lbl_801FF808);
-                arg0->timer = 0;
-                return 1;
-            }
-            fn_800C4480(0, 0x17, 8);
-            fn_800C4480(0, 0x15, 0);
-            *arg2 = fn_800C42E0(0, lbl_801FF808, 1, 2);
-            if (fn_800BDB24(0) != 0) {
-                fn_800077F8(lbl_801A8760, lbl_801FF808);
-                fn_800BE6C8(0);
-                fn_800BDFE8(0);
-                arg0->timer = 0x78;
-                return 0x10;
-            }
-            arg0->count = 0x258;
-            arg0->state++;
-    case 3:
-            if (fn_800BDA80(0) != 0) {
-                fn_800077F8(lbl_801A8760, lbl_801FF808);
-                arg0->timer = 0;
-                return 1;
-            }
-            fn_800C4480(0, 0x17, 8);
-            fn_800C4480(0, 0x15, 0);
-            r = fn_800C4304(0, lbl_801FF808, 1, 2);
-            *arg2 = r;
-            if (r != 0) {
-                if (*arg2 == 0x16) {
-                    if (--arg0->count > 0) break;
-                }
-                fn_800077F8(lbl_801A8760, lbl_801FF808);
-                fn_800BE6C8(0);
-                fn_800BDFE8(0);
-                arg0->timer = 0x78;
-                return 0x10;
-            }
-            memcpy(arg3, (void *)lbl_801FF808, fn_800BDB44(0));
-            fn_800F7D94(arg3, fn_800BDB44(0));
-            a = *(u32 *)(arg3 + 0x1FFC);
-            b = fn_800C3D4C(arg3, fn_800BDB44(0) - 4);
-            fn_800077F8(lbl_801A8760, lbl_801FF808);
-            if (b != a) {
-                *arg2 = 0x3F;
-                arg0->timer = 0x78;
-                return 0xE;
-            }
-            fn_800BE6C8(0);
-            fn_800BDFE8(0);
-            fn_8002239C(arg3);
-            lbl_801FED98 &= ~8;
-            arg0->timer = 0x3C;
-            arg0->state += 5;
-            break;
+            goto c2;
         }
         fn_800C4480(0, 0x17, 8);
         fn_800C4480(0, 0x15, 0);
+        break;
+    case 2:
+c2:
+        if (fn_800BDA80(0) != 0) {
+            fn_800077F8(lbl_801A8760, lbl_801FF808);
+            arg0->timer = 0;
+            return 1;
+        }
+        fn_800C4480(0, 0x17, 8);
+        fn_800C4480(0, 0x15, 0);
+        *arg2 = fn_800C42E0(0, lbl_801FF808, 1, 2);
+        if (fn_800BDB24(0) != 0) {
+            fn_800077F8(lbl_801A8760, lbl_801FF808);
+            fn_800BE6C8(0);
+            fn_800BDFE8(0);
+            arg0->timer = 0x78;
+            return 0x10;
+        }
+        arg0->count = 0x258;
+        arg0->state++;
+    case 3:
+        if (fn_800BDA80(0) != 0) {
+            fn_800077F8(lbl_801A8760, lbl_801FF808);
+            arg0->timer = 0;
+            return 1;
+        }
+        fn_800C4480(0, 0x17, 8);
+        fn_800C4480(0, 0x15, 0);
+        r = fn_800C4304(0, lbl_801FF808, 1, 2);
+        *arg2 = r;
+        if (r != 0) {
+            if (*arg2 == 0x16) {
+                if (--arg0->count > 0) break;
+                fn_800077F8(lbl_801A8760, lbl_801FF808);
+                fn_800BE6C8(0);
+                fn_800BDFE8(0);
+                arg0->timer = 0x78;
+                return 0x10;
+            }
+            fn_800077F8(lbl_801A8760, lbl_801FF808);
+            fn_800BE6C8(0);
+            fn_800BDFE8(0);
+            arg0->timer = 0x78;
+            return 0x10;
+        }
+        memcpy(arg3, (void *)lbl_801FF808, fn_800BDB44(0));
+        fn_800F7D94(arg3, fn_800BDB44(0));
+        b = fn_800C3D4C(arg3, fn_800BDB44(0) - 4);
+        a = *(u32 *)(arg3 + 0x1FFC);
+        fn_800077F8(lbl_801A8760, lbl_801FF808);
+        if (b != a) {
+            *arg2 = 0x3F;
+            arg0->timer = 0x78;
+            return 0xE;
+        }
+        fn_800BE6C8(0);
+        fn_800BDFE8(0);
+        fn_8002239C(arg3);
+        lbl_801FED98 &= ~8;
+        arg0->timer = 0x3C;
+        arg0->state += 5;
         break;
     case 8:
         fn_800C4480(0, 0x19, 8);
