@@ -2694,7 +2694,7 @@ void fn_8013F120(void);
 s32 fn_8013E320(s32 *, s32 *);
 void fn_8013E460(void);
 void fn_8013EF64(void *, s32, s32);
-void fn_8013E0C8(void);
+void fn_8013E0C8(FnE0C8Obj *, u32, f32 *);
 void fn_8013F31C(void *);
 void fn_8013F3B8(void *);
 void fn_8013F31C(void *self) {
@@ -2727,7 +2727,7 @@ void fn_8013F120(void);
 s32 fn_8013E320(s32 *, s32 *);
 void fn_8013E460(void);
 void fn_8013EF64(void *, s32, s32);
-void fn_8013E0C8(void);
+void fn_8013E0C8(FnE0C8Obj *, u32, f32 *);
 void fn_8013F31C(void *);
 void fn_8013F3B8(void *);
 void fn_8013F3B8(void *self) {
@@ -8065,10 +8065,12 @@ void fn_801520F8(u16 arg0, s32 arg1) {
     QInit tmp;
     QInit *dst = (QInit *)lbl_801FB2F0;
     s32 i;
+    s32 n = arg0;
+    s32 pad[2];
     pool->max = arg0;
     pool->free = (QNode *)arg1;
-    if (arg0 != 0) {
-        s32 last = arg0 - 1;
+    if (n != 0) {
+        s32 last = n - 1;
         for (i = 0; i < last; i++) {
             pool->free[i].next = &pool->free[i + 1];
         }
