@@ -27852,6 +27852,7 @@ s32 fn_8009F81C(void) {
     extern s32 fn_800B1598(u8);
     extern void fn_800C9A68(void);
     extern void fn_800C9A6C(void);
+    s32 pad[4];
     s32 *state = (s32 *)(lbl_801A8D78 + 0x4C);
     switch (*state) {
     case 0: {
