@@ -7362,8 +7362,8 @@ f32 fn_80016924(AnimObj *obj, s32 idx) {
 extern void fn_80016B90(u32 *p);
 extern f32 lbl_802002C8;
 extern f32 lbl_802002CC;
-extern char lbl_8017C3A4;
-extern char lbl_8017C3CC;
+extern char lbl_8017C3A4[];
+extern char lbl_8017C3CC[];
 extern char lbl_801FD928;
 extern char lbl_801FD92C;
 void fn_8001695C(void *arg0) {
@@ -7374,9 +7374,9 @@ void fn_8001695C(void *arg0) {
     s32 i;
     if (*(void **)(p + 0x1C) != NULL) {
         fn_80016B90((u32 *)p);
-        fn_80008924(&lbl_8017C3A4, *(s32 *)p, *(s32 *)(p + 0x20), *(f32 *)(p + 0xC), *(f32 *)(p + 0x10));
+        fn_80008924(lbl_8017C3A4, *(s32 *)p, *(s32 *)(p + 0x20), *(f32 *)(p + 0xC), *(f32 *)(p + 0x10));
         q = *(u8 **)(p + 0x1C);
-        fn_80008924(&lbl_8017C3CC, CLP_8001695C(*(f32 *)(p + 0xC)), CLP_8001695C(*(f32 *)(q + 8)), CLP_8001695C(*(f32 *)(q + 0xC)));
+        fn_80008924(lbl_8017C3CC, CLP_8001695C(*(f32 *)(p + 0xC)), CLP_8001695C(*(f32 *)(q + 8)), CLP_8001695C(*(f32 *)(q + 0xC)));
         r = *(u8 **)(*(u8 **)(p + 0x1C) + 4);
         if (*(s16 *)(r + 4) < 0) {
             v = *(f32 **)(r + 0x10);
