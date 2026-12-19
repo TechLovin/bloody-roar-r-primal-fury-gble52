@@ -32,6 +32,7 @@ typedef struct Sub5A0A0 { char p0[8]; unsigned unk8; char p1[0x18]; int unk24; i
 typedef struct B5A0A0 { char pad0[0xF0]; Sub5A0A0 *unkF0[2]; char pad1[0x140 - 0xF8]; Sub5A0A0 *unk140; char pad2[4]; unsigned unk148; char pad3[0x164 - 0x14C]; int unk164; } B5A0A0;
 typedef struct A5A0A0 { char pad[0x24]; int unk24; } A5A0A0;
 struct G801A8D78 { char pad[0x60]; int unk60; };
+typedef struct S1FCFC { u8 pad0[0x120]; u32 unk120; u32 unk124; u8 pad128[0xC]; u32 unk134; u8 pad138[0xE0]; s32 unk218; u8 pad21C[0x7C]; s32 unk298; u8 pad29C[0xD2]; u16 unk36E; u16 unk370; u16 pad372; u16 pad374; u16 unk376; } S1FCFC;
 typedef struct O67554 { u8 pad0[4]; u32 unk4; u32 unk8; u8 padC[0xC]; s32 unk18; u8 pad1C[0x40]; u32 unk5C; u8 pad60[0x2C]; f32 unk8C; u8 pad90[0x60]; f32 unkF0; } O67554;
 static inline void Reset67554(O67554 *o, u32 mask) {
     o->unk5C = (o->unk5C & ~0xFF) + 0xFF;
@@ -12797,7 +12798,7 @@ void fn_8003B01C(void *arg0, int arg1) {
     s32 var_r3;
     u16 temp_r3_4;
     s32 var_r30;
-    u32 var_r5;
+    s32 var_r5;
 
     var_r31 = 0;
     var_r30 = 0;
@@ -17011,34 +17012,22 @@ s32 fn_80067554(void *p) {
     P67554 *arg0 = p;
     int i;
     O67554 *o;
-    for (i = 0; i < 2; i++) {
-        o = arg0->objs[i * 4];
+    for (i = 0; i < 8; i++) {
+        o = arg0->objs[i];
         o->unk5C = (o->unk5C & ~0xFF) + 0xFF;
         o->unk8 &= ~4;
-        if (lbl_80200B44 == o->unk8C) o->unk18 = 0;
-        o = arg0->objs[i * 4 + 1];
-        o->unk5C = (o->unk5C & ~0xFF) + 0xFF;
-        o->unk8 &= ~4;
-        if (lbl_80200B44 == o->unk8C) o->unk18 = 0;
-        o = arg0->objs[i * 4 + 2];
-        o->unk5C = (o->unk5C & ~0xFF) + 0xFF;
-        o->unk8 &= ~4;
-        if (lbl_80200B44 == o->unk8C) o->unk18 = 0;
-        o = arg0->objs[i * 4 + 3];
-        o->unk5C = (o->unk5C & ~0xFF) + 0xFF;
-        o->unk8 &= ~4;
-        if (lbl_80200B44 == o->unk8C) o->unk18 = 0;
+        if (o->unk8C == 0.0f) o->unk18 = 0;
     }
     o = arg0->unk4C;
     o->unk5C = (o->unk5C & ~0xFF) + 0xFF;
-    o->unkF0 = lbl_80200B58;
+    o->unkF0 = 1.0f;
     o->unk8 &= ~0x14;
-    if (lbl_80200B44 == o->unk8C) o->unk18 = 0;
+    if (o->unk8C == 0.0f) o->unk18 = 0;
     o = arg0->unk50;
     o->unk5C = (o->unk5C & ~0xFF) + 0xFF;
-    o->unkF0 = lbl_80200B58;
+    o->unkF0 = 1.0f;
     o->unk8 &= ~0x14;
-    if (lbl_80200B44 == o->unk8C) o->unk18 = 0;
+    if (o->unk8C == 0.0f) o->unk18 = 0;
     o = arg0->unk54;
     o->unk5C = (o->unk5C & ~0xFF) + 0xFF;
     o->unk18 = 0;
@@ -21749,17 +21738,18 @@ void fn_800A3C58(s32 arg0, s32 arg1) {
     extern void fn_800B1CEC(void);
     extern void fn_800083A0(void);
     extern void fn_800AFAB8(s32);
+    char *h = lbl_801AEEC0;
     s32 *p;
     s32 i;
     s32 t;
     fn_800B3510(lbl_80196940);
     t = fn_80007870(lbl_801A8760, 0x40000);
-    *(s32 *)(lbl_801AEEC0 + 0x68) = t;
-    *(s32 *)(lbl_801AEEC0 + 0x64) = t;
-    *(s32 *)(lbl_801AEEC0 + 0x6C) = 0;
-    *(s32 *)(lbl_801AEEC0 + 0x70) = 0;
-    fn_800A58DC(lbl_801AEEC0, arg0);
-    fn_800A59F8(lbl_801AEEC0 + 0x4C);
+    *(s32 *)(h + 0x68) = t;
+    *(s32 *)(h + 0x64) = t;
+    *(s32 *)(h + 0x6C) = 0;
+    *(s32 *)(h + 0x70) = 0;
+    fn_800A58DC(h, arg0);
+    fn_800A59F8(h + 0x4C);
     fn_800AABD0();
     fn_800AB394();
     fn_800A671C();
