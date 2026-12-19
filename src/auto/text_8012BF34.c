@@ -32,7 +32,7 @@ void fn_8012BF34(Obj8012BF34 *arg0) {
         } else {
             done = 0;
         }
-        if (done == 0 && (*(u64 *)&arg0->unk110 & 0x40000) != 0) {
+        if (done == 0 && (*(u64 *)&arg0->unk114 & 0x40000) != 0) {
             fn_8012C364(arg0);
         }
     }
