@@ -9,6 +9,10 @@ extern u8 lbl_80178CB4[];
 extern s32 lbl_80200B10, lbl_80200B14, lbl_80200B18, lbl_80200B1C;
 
 s32 fn_8008ED30(void);
+extern char lbl_801CC700[];
+void fn_8017795C(void *, s32 *, s32);
+void fn_80177E5C(void *, s32 *, s32, s32);
+void fn_80177E80(void *, s32 *, s32, s32, s32);
 typedef struct Slot800E9174 { s32 *unk0; s32 unk4; s32 unk8; u16 unkC; } Slot800E9174;
 typedef struct { s32 a, b, c; void *d; s32 e, f; } SndParams;
 typedef struct Fn800DD4D4Item {
