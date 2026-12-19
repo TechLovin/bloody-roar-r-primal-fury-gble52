@@ -2,6 +2,16 @@
 // split_file divides it into the game's real files (file_status shows its range).
 #include "common.h"
 
+typedef struct Obj8012A180 {
+    u8 pad0[0x114];
+    u64 bits;
+    u8 pad1[0x121 - 0x11C];
+    u8 b121;
+    u8 b122;
+    u8 pad2[0x218 - 0x123];
+    u32 flags;
+} Obj8012A180;
+
 extern void fn_80134504(u8, u8, s32);
 extern void fn_80135034(s32, u8, s32, u8, s32, s32);
 void fn_8012A180(void *arg0, s32 arg1, u32 *arg2, u64 mask, u32 flags) {
