@@ -14,6 +14,10 @@ typedef struct FBNode {
 } FBNode;
 extern void fn_8013F9F8(void *, void *, s32, s32, s32, s32);
 
+typedef struct N8013EFDC { u8 pad0[8]; struct N8013EFDC *next; u8 pad0C[0x58 - 0xC]; u32 f58; } N8013EFDC;
+typedef struct { s32 x0; s32 x4; s32 x8; f32 xC; f32 x10; } B8013EFDC;
+typedef struct { void **vt; u32 flags; N8013EFDC *list; B8013EFDC *blk; s32 x10; } O8013EFDC;
+
 typedef struct CpySrc { struct CpySrc *child; s32 f4; f32 f8; u8 c, d, e, padF; s32 f10; } CpySrc;
 typedef struct CpyDst { struct CpyDst *child; s32 pad4; s32 f8; s32 fC; u8 f10; u8 pad11[2]; u8 f13, f14, f15; u8 pad16[2]; s16 f18; } CpyDst;
 extern void *fn_801467B4(void);
@@ -9112,18 +9116,20 @@ void fn_8016569C(void) {
     extern void fn_80165FB4(void);
     extern u8 lbl_801FC678[];
     Tbl80165028 *t = (Tbl80165028 *)lbl_801FC678;
-    s32 i;
+    s32 i = 0;
+    s32 *e, *b, *f, *c, *d, *a;
     fn_80165D98();
     fn_8016A2A4();
     fn_801709F8();
-    for (i = 0; i < 64; i++) {
-        t->e[i] = 0;
-        t->b[i] = 0;
-        t->f[i] = NULL;
-        t->c[i] = NULL;
-        t->d[i] = NULL;
-        t->a[i] = 0;
-    }
+    e = t->e; b = t->b; f = (s32 *)t->f; c = (s32 *)t->c; d = (s32 *)t->d; a = t->a;
+    do {
+        *e++ = 0;
+        *b++ = 0;
+        *f++ = 0;
+        *c++ = 0;
+        *d++ = 0;
+        *a++ = 0;
+    } while (++i < 64);
     fn_80165FB4();
 }
 
@@ -10123,6 +10129,57 @@ u8 fn_8017156C(BitReader *r) {
     r->bits = n;
     res = v;
     return res;
+}
+
+void fn_80171B14(u8 *base) {
+    Fn171B14Ch *ch = (Fn171B14Ch *)base;
+    u8 *ent = base;
+    s32 c;
+    for (c = 0; c < 3; c++, ch++, ent += 0x14) {
+        u16 w = ch->w;
+        u8 *dst = ch->buf;
+        u16 h = ch->h;
+        s32 stride = ch->stride * 2;
+        s32 run = 0;
+        while ((s32)h > 0) {
+            u8 *src = dst - stride;
+            u8 prev = *src;
+            u16 x = w;
+            while ((s32)x > 0) {
+                s32 d;
+                u8 cur;
+                if (run == 0) {
+                    s32 lo = *(s32 *)(base + 0x6CC8);
+                    s32 hi = *(s32 *)(base + 0x6CCC);
+                    s32 v;
+                    d = 0;
+                    do {
+                        v = fn_80171C90((BitReader *)(ent + 0x60D8));
+                        d += v;
+                    } while (hi < v && v < lo);
+                    if (d == 0) {
+                        u8 *t = *(u8 **)(ent + 0x6124);
+                        s32 n = *(s32 *)(t + 4);
+                        while (n >= 0x100) {
+                            n = *(s32 *)(t + 8 + n * 4 + (fn_80171C50(ent + 0x6114) << 11));
+                        }
+                        run = *(s32 *)(t + 8 + n * 4);
+                    }
+                } else {
+                    d = 0;
+                    run--;
+                }
+                cur = prev + d;
+                src += 2;
+                *dst = cur;
+                prev = (*src + (cur + 1)) >> 1;
+                x--;
+                dst += 2;
+            }
+            dst += 4;
+            h--;
+        }
+    }
 }
 
 s32 fn_80171C50(void *arg0) {
