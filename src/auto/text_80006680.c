@@ -22877,34 +22877,36 @@ s32 fn_800BBF08(char *arg0, void **arg1, u32 *arg2) {
     extern s32 fn_80115DA8(s32, void *);
     struct { u8 pad[0x1C]; u32 f1c; u32 f20; } info;
     s32 t[6];
-    s32 start;
     s32 fd;
-    s32 state;
-    s32 bad;
+    s32 start;
     u32 size;
-    state = 0;
-    *arg1 = 0;
-    if (lbl_801FF7AC == 0) {
-        state = 1;
-    } else if (fn_8011591C() == 0) {
-        state = 3;
-    }
-    if (state != 0) {
-        if (state != 1) {
-            fn_800BBB58(1);
+    char *path = arg0;
+    {
+        s32 state = 0;
+        s32 bad;
+        *arg1 = 0;
+        if (lbl_801FF7AC == 0) {
+            state = 1;
+        } else if (fn_8011591C() == 0) {
+            state = 3;
         }
-        bad = 1;
-    } else {
-        bad = 0;
+        if (state != 0) {
+            if (state != 1) {
+                fn_800BBB58(1);
+            }
+            bad = 1;
+        } else {
+            bad = 0;
+        }
+        if (bad != 0) {
+            return -5;
+        }
     }
-    if (bad != 0) {
-        return -5;
-    }
-    if (*arg0 == 0x2F) {
-        arg0++;
+    if (*path == 0x2F) {
+        path++;
     }
     start = OSGetTick();
-    fd = fn_80115A3C(arg0, 1);
+    fd = fn_80115A3C(path, 1);
     if ((u32)(fd + 0x10000) == 0xFFFF) {
         return -1;
     }
@@ -26636,8 +26638,9 @@ s32 fn_800E2D6C(u8 *obj, u32 arg1) {
 
 extern s32 lbl_801FEEC0;
 extern s32 lbl_801FEEC4;
+#pragma dont_inline on
 void fn_800E383C(void) {
-    s32 sp10[4];
+    s32 sp10[12];
     s32 spC;
     s32 sp8;
 
@@ -26663,14 +26666,13 @@ void fn_800E383C(void) {
     fn_8011D3B0(0);
     fn_80102F84(sp10);
     fn_8011DD18(sp10, 0x1E, 1);
-    fn_80145108();
-    fn_8014428C(sp10);
+    fn_8014428C(fn_80145108(), sp10);
     fn_8011DC60(sp10, 0);
     fn_8011DCDC(0);
     fn_801198DC(0);
     fn_80013BC4();
 }
-
+#pragma dont_inline reset
 extern f32 lbl_80201478;
 extern f32 lbl_8020147C;
 void fn_800E39F4(s16 *arg0, f32 *arg1) {
