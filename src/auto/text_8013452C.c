@@ -67,10 +67,10 @@ static inline void swb8013452C(u8 *B, u8 a0, u8 a1, u8 a2, u8 a3) {
         break;
     case 6:
         if (CHKB == 0) {
-            u32 v = a3;
+            u8 v = a3;
             if (v > 0x18) v = 0x18;
             B[a2 * 0x10 + a1 + 0x6800] = v;
-            SETVAL((u8)v);
+            SETVAL(v);
         }
         break;
     case 0x60:
