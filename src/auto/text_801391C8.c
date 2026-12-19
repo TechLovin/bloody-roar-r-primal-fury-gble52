@@ -4236,6 +4236,16 @@ extern u8 lbl_801FF18C;
 extern u8 lbl_801FF194;
 extern void fn_80102FE4(void *, void *, void *);
 extern void fn_80152BD8(void *, void *, void *);
+static inline char *fn_8014E84C_find(char *p) {
+    while (p != 0) {
+        if (*(unsigned *)(p + 0x14) & 3) {
+            return p;
+        }
+        p = *(char **)(p + 0xC);
+    }
+    return 0;
+}
+
 void *fn_8014E84C(char *a, void *b) {
     char tmp[0x30];
     char *p;
@@ -4245,13 +4255,16 @@ void *fn_8014E84C(char *a, void *b) {
     p = a;
     if (a == 0) {
         fn_801615F4(lbl_801A6A04, 0x156, &lbl_801FF18C);
+    } else {
+        do {
+            if (!(*(unsigned *)(p + 0x14) & 3)) {
+                p = *(char **)(p + 0xC);
+            } else {
+                goto found;
+            }
+        } while (p != 0);
+        p = 0;
     }
-    while (1) {
-        if (*(unsigned *)(p + 0x14) & 3) goto found;
-        p = *(char **)(p + 0xC);
-        if (p == 0) break;
-    }
-    p = 0;
 found:
     if (p == 0) {
         fn_801615F4(lbl_801A6A04, 0x1a6, &lbl_801FF194);
@@ -4396,10 +4409,11 @@ void fn_8014F034(void) {
         s32 e;
         u8 f, g, h;
     } cfg;
-    extern char lbl_801F9A68[];
+    extern s32 lbl_801F9A68[];
     extern struct Base *lbl_801FF1A4;
     extern s32 lbl_80201C38;
     extern s32 lbl_801FFF74;
+    s32 *p = lbl_801F9A68;
     void fn_8014F4EC();
     void fn_80150614(void *, s32, s32, s32);
     void fn_8014F440(void);
@@ -4409,16 +4423,16 @@ void fn_8014F034(void) {
     void fn_8014F6C4(void);
 
     fn_8014F4EC();
+    cfg.d = lbl_80201C38;
     cfg.base = *lbl_801FF1A4;
     cfg.a = 1;
     cfg.b = 1;
     cfg.c = 0;
-    cfg.d = lbl_80201C38;
     cfg.e = 0xFFFFFF;
     cfg.f = 1;
     cfg.g = 1;
     cfg.h = 1;
-    fn_80150614(&cfg.base, ((s32 *)lbl_801F9A68)[0], ((s32 *)lbl_801F9A68)[1], ((s32 *)lbl_801F9A68)[2]);
+    fn_80150614(&cfg.base, p[0], p[1], p[2]);
     fn_8014F440();
     fn_8014F160();
     fn_80155E54();
@@ -8008,24 +8022,24 @@ void fn_801643D8(Key801643D8 *p, f32 x0, f32 y0, f32 x1, f32 y1) {
     if (p != NULL) {
         while (1) {
             f32 t = p->t;
-            u8 r = p->c[0], g = p->c[1], b = p->c[2], a = p->c[3];
+            Col801643D8 c = *(Col801643D8 *)p->c;
             p++;
             if (t < 0.0) break;
             fn_80119668(0xA8, 0, 2);
             *(volatile f32 *)0xCC008000 = x;
             *(volatile f32 *)0xCC008000 = y;
-            *(volatile u8 *)0xCC008000 = r;
-            *(volatile u8 *)0xCC008000 = g;
-            *(volatile u8 *)0xCC008000 = b;
-            *(volatile u8 *)0xCC008000 = a;
+            *(volatile u8 *)0xCC008000 = c.r;
+            *(volatile u8 *)0xCC008000 = c.g;
+            *(volatile u8 *)0xCC008000 = c.b;
+            *(volatile u8 *)0xCC008000 = c.a;
             x = t * (x1 - x0) + x0;
             y = t * (y1 - y0) + y0;
             *(volatile f32 *)0xCC008000 = x;
             *(volatile f32 *)0xCC008000 = y;
-            *(volatile u8 *)0xCC008000 = r;
-            *(volatile u8 *)0xCC008000 = g;
-            *(volatile u8 *)0xCC008000 = b;
-            *(volatile u8 *)0xCC008000 = a;
+            *(volatile u8 *)0xCC008000 = c.r;
+            *(volatile u8 *)0xCC008000 = c.g;
+            *(volatile u8 *)0xCC008000 = c.b;
+            *(volatile u8 *)0xCC008000 = c.a;
         }
     }
 }
@@ -8336,10 +8350,8 @@ void fn_80166074(E2 *arg0) {
     extern void fn_80170798(void *);
     extern void fn_80170B7C(void *, void *);
     E2 *next;
-    void **slot;
-    void **tbl = (void **)lbl_801FCC78;
-    E2 *prev = NULL;
     E2 *cur;
+    E2 *prev = NULL;
     u16 key = arg0->x1c;
     for (cur = fn_80170C50(arg0->id); cur != NULL; cur = next) {
         next = cur->next;
@@ -8351,7 +8363,7 @@ void fn_80166074(E2 *arg0) {
                 fn_80170798(cur);
             }
             if (cur->flags & 0x8000) {
-                slot = (void **)((u8 *)tbl + ((cur->flags >> 10) & 0x1C));
+                void **slot = (void **)((u8 *)lbl_801FCC78 + ((cur->flags >> 10) & 0x1C));
                 if (*slot != NULL) {
                     fn_8014BAC8(*slot);
                     *slot = NULL;
