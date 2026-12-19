@@ -20260,6 +20260,7 @@ void fn_80165D98(void) {
     void **next;
     void **p;
     int i;
+    int tmp[2];
     for (i = 0; i < 16; i++) {
         p = (void **)fn_80170C50(i);
         while (p != NULL) {
