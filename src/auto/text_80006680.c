@@ -19,6 +19,10 @@ static inline s32 fn_800BBC24_b(s32 v) {
     }
     return 0;
 }
+static inline f32 fn_800B0BC8_abs(f32 x) {
+    *(u32 *)&x &= 0x7FFFFFFF;
+    return x;
+}
 #define VM_BASE (*(s32 *)(*(u8 **)((u8 *)a0 + 0x10) + 0x5C))
 #define VM_SP (*(s32 **)(a1 + 0x5C))
 #define VM_FLAG (*(s32 *)(a1 + 0x54))
@@ -2427,10 +2431,10 @@ void fn_80006CBC(f32 *out, s32 x, s32 y, f32 scale) {
 
 void fn_80006D40(f32 *v, f32 *w, f32 k) {
     extern f32 lbl_80200120, lbl_80200138, lbl_8020013C;
-    f32 dot = w[0] * v[0] + w[1] * v[1] + w[2] * v[2];
-    f32 t;
     f32 *py = v + 1;
     f32 *pz = v + 2;
+    f32 dot = w[1] * v[1] + w[0] * v[0] + w[2] * v[2];
+    f32 t;
     if (dot >= lbl_80200120) {
         return;
     }
@@ -16139,10 +16143,10 @@ s32 fn_80024BA8(s32 arg0) {
 
 void fn_80024BF0(u16 *arg0, s32 arg1) {
     u8 *g = (u8 *)&lbl_801AAFF8;
-    u8 *p;
-    s32 c;
-    s32 i;
     s32 n = 0;
+    s32 i;
+    s32 c;
+    u8 *p;
     switch (arg1) {
     case 0:
         c = *(s32 *)(g + 0x54);
@@ -16158,9 +16162,8 @@ void fn_80024BF0(u16 *arg0, s32 arg1) {
         break;
     case 1:
         p = g;
-        n = 0;
-        while (n < *(s32 *)(g + 0x54)) {
-            n++;
+        for (i = 0; i < *(s32 *)(g + 0x54);) {
+            i++;
             *(u16 *)(p + 0xA4) &= ~4;
             p += 0x170;
         }
@@ -38047,10 +38050,9 @@ s32 fn_8006B8DC(u8 *arg0, void *arg1) {
 
 void fn_8006BDA8(s32 arg0) {
     extern u8 lbl_80185130[];
+    s32 *p;
     u8 *b = lbl_80185130;
     s32 t;
-    s32 *p;
-    s32 *q;
     fn_8000CAD4(0x2000);
     t = fn_8000E06C(b, 0);
     fn_800A5AC4(fn_8001A3C4((s32)(b + 0x14), 0x800), 0x6E);
@@ -38058,7 +38060,7 @@ void fn_8006BDA8(s32 arg0) {
     fn_8000CAD4(0);
     p = fn_8006C780((s32)(b + 0x24), 5, 0);
     if (p != 0) {
-        q = (s32 *)p[6];
+        s32 *q = (s32 *)p[6];
         q[0x1A] = arg0;
     }
 }
@@ -51242,12 +51244,11 @@ s32 fn_800A5AC4(s32 arg0, s32 arg1) {
     extern IdTable800A lbl_801AEEC0;
     IdTable800A *t = &lbl_801AEEC0;
     if ((u32)arg0 != 0 && (u16)arg1 != 0) {
-        u32 i = 0;
         u16 *cnt = &t->count;
         u16 *ids = t->ids;
-        u16 *p = ids;
-        for (; i < *cnt; i++, p++) {
-            if ((u16)arg1 == *p) break;
+        u32 i = 0;
+        for (; i < *cnt; i++) {
+            if ((u16)arg1 == ids[i]) break;
         }
         if (i == *cnt) {
             if (*cnt >= t->cap) return 1;
@@ -52187,19 +52188,14 @@ void fn_800A77B4(s16 arg0) {
     extern u8 lbl_801A8D78[];
     extern SndBuf711 *lbl_801FF710;
     u8 *q;
-    u8 *p;
-    u32 lo, hi;
     s32 v;
     if (*(u32 *)(lbl_801A8D78 + 0x3C) == 0 && lbl_801FF710 != NULL) {
         if (lbl_801FF710->cur != NULL) {
             *lbl_801FF710->cur++ = 0x9E;
             v = arg0;
-            lo = v & 0xFF;
-            hi = (u32)v >> 8;
-            p = lbl_801FF710->cur;
-            p[1] = lo;
-            p[0] = hi;
-            lbl_801FF710->cur = p + 2;
+            lbl_801FF710->cur[0] = (u32)v >> 8;
+            lbl_801FF710->cur[1] = v & 0xFF;
+            lbl_801FF710->cur += 2;
             if (*(u32 *)(lbl_801A8D78 + 0x3C) == 0 && lbl_801FF710 != NULL) {
                 q = lbl_801FF710->cur;
                 if (q != NULL) {
