@@ -1,5 +1,8 @@
 /* Functions from 0x80006680 to 0x800EBFE8, found by decomp-toolkit. */
 #include "common.h"
+typedef struct { u32 *unk0; u32 **unk4; } E97E40;
+typedef struct { u8 pad[0x28]; struct { u8 pad[8]; E97E40 **list; } *unk28; } H97E40;
+typedef struct { s16 a; u8 b; u8 c; s16 d; s16 e; } P97E40;
 typedef struct E0 {
     u32 unk0; s32 unk4; s32 unk8; struct E1 *unkC; struct E1 *unk10;
     s32 unk14; s32 *unk18; s32 unk1C; s32 unk20; s32 unk24; void *unk28;
@@ -18559,7 +18562,7 @@ s32 fn_8008F0AC(void) {
     return 1;
 }
 
-s32 fn_8008F318(u8 op, s16 arg, s32 a, s32 b) {
+s32 fn_8008F318(u32 op, s32 arg, s32 a, s32 b) {
     extern s32 lbl_801FF614;
     extern u32 lbl_801ACD20[];
     extern void fn_8008F0B4(s32, s32);
@@ -18567,7 +18570,7 @@ s32 fn_8008F318(u8 op, s16 arg, s32 a, s32 b) {
     s32 hi;
     switch (op) {
     case 0:
-        if (lbl_801FF614 & 8) return 1;
+        if (lbl_801FF614 & 4) return 1;
         hi = arg / 256;
         if (hi != 0 && !(lbl_801FF614 & 2)) return 1;
         if (hi == 0 && !(lbl_801FF614 & 1)) return 1;
@@ -18581,25 +18584,27 @@ s32 fn_8008F318(u8 op, s16 arg, s32 a, s32 b) {
         }
         break;
     case 1:
-        if (lbl_801FF614 & 8) return 1;
+        if (lbl_801FF614 & 4) return 1;
         hi = arg / 256;
         if (hi != 0 && !(lbl_801FF614 & 2)) return 1;
         if (hi == 0 && !(lbl_801FF614 & 1)) return 1;
         fn_8008F0B4(arg, 1);
         break;
     case 2:
-        if (lbl_801FF614 & 8) return 1;
+        if (lbl_801FF614 & 4) return 1;
         hi = arg / 256;
         if (hi != 0 && !(lbl_801FF614 & 2)) return 1;
         if (hi == 0 && !(lbl_801FF614 & 1)) return 1;
         fn_8008F0B4(arg, 2);
         break;
     case 3:
-        if (lbl_801FF614 & 8) return 1;
+        if (lbl_801FF614 & 4) return 1;
         hi = arg / 256;
         if (hi != 0 && !(lbl_801FF614 & 2)) return 1;
         if (hi == 0 && !(lbl_801FF614 & 1)) return 1;
         fn_8008F0B4(arg, 3);
+        break;
+    case 5: case 6: case 7: case 8: case 9: case 10:
         break;
     }
     return 1;
@@ -26128,6 +26133,7 @@ void fn_800C732C(s32 arg0) {
 extern void fn_800C87AC(void *, s32);
 extern void fn_800C77A8();
 extern void fn_800C882C();
+typedef s32 (*Fn3)(void *, s32, s32);
 void fn_800C75D4(s32 arg0, s32 arg1, f32 *arg2) {
     s32 *h;
     s32 i;
@@ -26139,7 +26145,7 @@ void fn_800C75D4(s32 arg0, s32 arg1, f32 *arg2) {
     s32 off;
     h = fn_80010210((void *)(arg0 + 0x258), 0, 0);
     if (h == 0) return;
-    if (fn_8001066C(h, arg1) == 0) {
+    if (((Fn3)fn_8001066C)(h, arg1, 0) == 0) {
         fn_80010494((u32)h);
     }
     for (i = 0; i < arg1; i++) {
@@ -26154,7 +26160,7 @@ void fn_800C75D4(s32 arg0, s32 arg1, f32 *arg2) {
         p[0] = (s32)o;
         p[1] = fn_800C8FB4(2, (void *)(arg0 + 0x258), p, fn_800C77A8, fn_800C882C);
         o[0] |= 0x40;
-        fn_80013C70(o, 0);
+        ((Fn3)fn_80013C70)(o, 0, 0);
         if (o[0x34 / 4] != 0) {
             m = (s32 *)o[0x38 / 4];
             m[0] |= 0x1E4;
