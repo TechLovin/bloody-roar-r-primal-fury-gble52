@@ -469,6 +469,20 @@ typedef struct DvdCtx { u8 pad0[0x30]; s32 unk30; u32 unk34; void (*unk38)(void)
 typedef struct DvdCtx2 { u8 pad0[0xC]; s32 unkC; u8 pad10[0x10]; s32 unk20; u8 pad24[0xC]; s32 unk30; u32 unk34; } DvdCtx2;
 typedef struct DvdEnt { u32 flags; s32 unk4; s32 unk8; } DvdEnt;
 extern DvdEnt *lbl_801FFAAC;
+static inline u32 DvdAppend(u8 *buf, u32 len, u32 size, u8 *src) {
+    u32 rem;
+    u32 t;
+    u8 *d;
+    buf[len++] = '/';
+    t = size - len;
+    rem = t;
+    d = buf + len;
+    while (rem != 0 && *(s8 *)src != 0) {
+        *d++ = *src++;
+        rem--;
+    }
+    return len + (t - rem);
+}
 extern s32 lbl_801FFAB8;
 extern u8 lbl_801FEF58;
 extern u8 lbl_801A0D28[];
@@ -7182,6 +7196,42 @@ void fn_8010A350(u32 arg0) {
 
 u32 fn_8010A36C(void) {
     return (u8) ((u32) *(u32 *)0xCC006C04 >> 8U);
+}
+
+void fn_8010A55C(s32, void *);
+void fn_8010A4E0(u32, void *);
+void fn_8010A37C(s32 arg0) {
+    extern s32 lbl_801FFB58, lbl_801FFB50, lbl_801FFB60, lbl_801FFB64, lbl_801FFB68, lbl_801FFB6C;
+    extern s32 lbl_801FFB70, lbl_801FFB74, lbl_801FFB78, lbl_801FFB7C, lbl_801FFB80, lbl_801FFB84;
+    extern s32 lbl_801FFB4C;
+    u32 t;
+    if (lbl_801FFB58 != 1) {
+        t = (*(u32 *)0x800000F8 / 4) / 500000;
+        lbl_801FFB64 = (t * 0x7B24) / 8000;
+        lbl_801FFB6C = (t * (0x10000 - 0x5BD8)) / 8000;
+        lbl_801FFB74 = (t * (0x10000 - 0x5BF0)) / 8000;
+        lbl_801FFB7C = (t * (0x10000 - 0x9E8)) / 8000;
+        lbl_801FFB84 = (t * 0xBB8) / 8000;
+        lbl_801FFB60 = 0;
+        lbl_801FFB68 = 0;
+        lbl_801FFB70 = 0;
+        lbl_801FFB78 = 0;
+        lbl_801FFB80 = 0;
+        SIREG6C00 = (SIREG6C00 & ~0x20) | 0x20;
+        *(u32 *)0xCC006C04 &= 0xFFFF00FF;
+        *(u32 *)0xCC006C04 &= 0xFFFFFF00;
+        *(u32 *)0xCC006C0C = 0;
+        fn_8010A240(1);
+        fn_8010A14C(0);
+        lbl_801FFB48 = 0;
+        lbl_801FFB4C = 0;
+        lbl_801FFB50 = arg0;
+        __OSSetInterruptHandler(5, fn_8010A55C);
+        __OSUnmaskInterrupts(0x4000000);
+        __OSSetInterruptHandler(8, fn_8010A4E0);
+        __OSUnmaskInterrupts(0x800000);
+        lbl_801FFB58 = 1;
+    }
 }
 
 void fn_8010A4E0(u32 unused, void *arg1) {
