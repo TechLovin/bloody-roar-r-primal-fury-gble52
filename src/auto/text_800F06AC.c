@@ -1659,7 +1659,6 @@ extern u8 lbl_8019E690[];
 s32 fn_800F3F80(u32 first, u32 last, void *buf, s32 *size, s32 write) {
     TRKExcStatus_t saved;
     s32 count;
-    s32 err;
     u32 *regs;
     u8 *flag;
 
@@ -1672,26 +1671,26 @@ s32 fn_800F3F80(u32 first, u32 last, void *buf, s32 *size, s32 write) {
     *size = 0;
     if (first <= last) {
         count = last - first + 1;
-        regs = &gTRKCPUState[0x1A8 / 4 + first];
         *size += count * 4;
+        regs = &gTRKCPUState[first + 0x1A8 / 4];
         if (write != 0) {
-            err = fn_800F1B48(buf, regs, count);
+            first = fn_800F1B48(buf, regs, count);
         } else {
-            if ((u8 *)regs <= (u8 *)gTRKCPUState + 0x1EC && (u8 *)regs + (count * 4 - 4) >= (u8 *)gTRKCPUState + 0x1E8) {
+            if (regs <= &gTRKCPUState[0x1EC / 4] && regs + (count - 1) >= &gTRKCPUState[0x1E8 / 4]) {
                 lbl_8019E690[0] = 1;
             }
-            if ((u8 *)regs <= (u8 *)gTRKCPUState + 0x278 && (u8 *)regs + (count * 4 - 4) >= (u8 *)gTRKCPUState + 0x278) {
+            if (regs <= &gTRKCPUState[0x278 / 4] && regs + (count - 1) >= &gTRKCPUState[0x278 / 4]) {
                 lbl_8019E690[1] = 1;
             }
-            err = fn_800F1E1C(buf, regs, count);
+            first = fn_800F1E1C(buf, regs, count);
         }
     }
     if (*flag != 0) {
         *size = 0;
-        err = 0x702;
+        first = 0x702;
     }
     gTRKExceptionStatus_8019E69C = saved;
-    return err;
+    return first;
 }
 
 s32 fn_800F4274(void *arg0) {
@@ -3015,14 +3014,6 @@ s32 fn_800F9B44(s32 arg0) {
     return 1;
 }
 
-typedef struct FontHdr {
-    u8 pad0[0x10];
-    u16 cellW;
-    u16 cellH;
-    u32 sheetSize;
-    u8 pad18[2];
-    u16 colCount;
-} FontHdr;
 extern s32 fn_800F8EF4(u16);
 u8 *fn_800F9D9C(u8 *s, u32 *out) {
     extern u16 lbl_801FEF38;
@@ -12505,6 +12496,7 @@ void fn_8011D914(f32 *m, f32 *p, f32 *q, f32 *out0, f32 *out1, f32 *out2, f32 x,
     f32 a, b, c;
     f32 k, u, v, w;
     f32 t;
+    f32 h = lbl_802018E8;
 
     a = m[3] + (m[2] * z + (m[0] * x + m[1] * y));
     b = m[7] + (m[6] * z + (m[4] * x + m[5] * y));
@@ -12521,9 +12513,9 @@ void fn_8011D914(f32 *m, f32 *p, f32 *q, f32 *out0, f32 *out1, f32 *out2, f32 x,
         w = p[6] + c * p[5];
     }
     t = q[2];
-    *out0 = t * lbl_802018E8 + (q[0] + k * (u * t * lbl_802018E8));
+    *out0 = t * h + (q[0] + k * (u * t * h));
     t = q[3];
-    *out1 = t * lbl_802018E8 + (q[1] + k * (-v * (t * lbl_802018E8)));
+    *out1 = t * h + (q[1] + k * (-v * t * h));
     t = q[5];
     *out2 = t + k * (w * (t - q[4]));
 }
