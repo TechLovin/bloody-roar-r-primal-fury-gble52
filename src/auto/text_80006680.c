@@ -664,7 +664,7 @@ typedef struct V2f { f32 x, y; } V2f;
 typedef struct G8017C1A8 { f32 pad[3]; f32 v[16]; } G8017C1A8;
 typedef struct Obj80013F24 { u32 flags; f32 f[16]; } Obj80013F24;
 s32 fn_800083E8(s32 n);
-void fn_8008F5E8(s32, s32, s32, s32);
+s32 fn_8008F5E8(s32, s32, s32, s32);
 void fn_800B7170(s32 *arg0);
 void fn_8008B5F0(void);
 void fn_800A5ED8(s32, s32);
