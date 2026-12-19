@@ -48144,7 +48144,7 @@ BcNode *fn_800BC648(char *arg0, char *arg1, s32 arg2) {
     extern void fn_800077F8(void *, void *);
     char sp18[0x80];
     BcNode *r30 = NULL;
-    s16 n = 0;
+    s32 n = 0;
     Ent *ents;
     char *dot;
     s32 st;
@@ -60106,7 +60106,6 @@ void *__va_arg(__va_list_struct *ap, unsigned char type) {
 typedef struct Ent { s32 a; s32 b; s32 c; s32 d; u8 e; u8 pad; u16 f; s32 g; } Ent;
 extern void fn_800B1104(void);
 extern s32 fn_80034B90(void *, f32 *);
-extern void fn_8003534C(void *);
 #define F32_(p, o) (*(f32 *)((u8 *)(p) + (o)))
 #define U32_(p, o) (*(u32 *)((u8 *)(p) + (o)))
 #define F5A4(t, o) (*(t *)(a + (o)))
