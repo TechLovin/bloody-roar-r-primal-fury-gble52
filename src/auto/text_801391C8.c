@@ -13216,7 +13216,8 @@ extern s32 fn_8015CFF8(void *, void *);
 extern void fn_8015D458(void *, void *, s32 *, s32 *);
 extern s32 fn_8015E598(void *, void *);
 extern void fn_8015EB6C(s32, u8 *, u8 **, u8 *);
-extern u8 lbl_801FF38C[], lbl_801A7AA4[];
+extern s32 lbl_801FF38C;
+extern u8 lbl_801A7AA4[];
 s32 fn_8015DDEC(void *arg0, void *arg1, void *arg2) {
     u8 sp59C[0x2C];
     void *sp51C[32];
@@ -13228,7 +13229,7 @@ s32 fn_8015DDEC(void *arg0, void *arg1, void *arg2) {
     void **list = arg1;
     void **flags = arg2;
     void *node;
-    if (list == NULL) fn_801615F4(&lbl_801FF370, 0x650, lbl_801FF38C);
+    if (list == NULL) fn_801615F4(&lbl_801FF370, 0x650, &lbl_801FF38C);
     if (flags == NULL) fn_801615F4(&lbl_801FF370, 0x651, lbl_801A77C8);
     memset(sp59C, 0, 0x2C);
     if (p == NULL) k = 0;
