@@ -2,6 +2,10 @@
 #include "common.h"
 
 void __GXFlushTextureState(void);
+s32 OSGetArenaHi(void);
+s32 OSGetArenaLo(void);
+u32 OSGetResetCode(void);
+extern void *memset(void *, int, unsigned long);
 extern void fn_801139C0(s32);
 extern s32 fn_80113B80(s32, s32, s32);
 extern s32 fn_80112DE0(s32, void *, s32);
@@ -3230,7 +3234,7 @@ void fn_800FD3B8(void *arg) {
             t->prev = tail;
             t->next = 0;
             ((RQ_800FD3B8 *)t->queue)->tail = t;
-            RunQueueBits_801FF9D0 |= 1u << (31 - t->priority);
+            RunQueueBits_801FF9D0 |= 1 << (31 - t->priority);
             RunQueueHint_801FF9D4 = 1;
         }
     }
@@ -6979,6 +6983,45 @@ s32 fn_8010FFC0(s32 a) {
     return fn_800FEA7C(a);
 }
 
+s32 fn_8010FFF8(s32);
+void fn_80110744(s32, s32);
+void fn_8011049C(s32 arg0, s32 arg1) {
+    char *p = lbl_801D0ED8 + arg0 * 0x110;
+    void (*cb)(s32, s32);
+    s32 t;
+
+    switch (arg1) {
+    case 0:
+        t = *(s32 *)(p + 0x24) + 1;
+        *(s32 *)(p + 0x24) = t;
+        if (t < 7) {
+            arg1 = fn_8010FFF8(arg0);
+            if (arg1 >= 0) {
+                return;
+            }
+        } else {
+            arg1 = fn_8010F97C((s32)p);
+        }
+        break;
+    case 1:
+        arg1 = fn_8010FFF8(arg0);
+        if (arg1 >= 0) {
+            return;
+        }
+        break;
+    case -3:
+    case -5:
+        fn_80110744(arg0, arg1);
+        break;
+    default:
+        break;
+    }
+    cb = *(void (**)(s32, s32))(p + 0xD0);
+    *(s32 *)(p + 0xD0) = 0;
+    fn_8010D1C4((s32 *)p, arg1);
+    cb(arg0, arg1);
+}
+
 extern char lbl_801D0ED8[];
 void fn_800F7034(void *);
 #pragma peephole off
@@ -7259,6 +7302,34 @@ void fn_801133A0(s32 arg0) {
     fn_80114C8C(&s[arg0]);
 }
 
+s32 fn_801138BC(u32 *arg0) {
+    s32 sp10;
+    u8 i;
+    u32 *dst = (u32 *)((u8 *)lbl_801D1120 + 0x1E0);
+    sp10 = 0;
+    for (i = 0; i < 0x10; i += 8) {
+        dst[0] = arg0[0];
+        dst[1] = arg0[6];
+        dst[2] = arg0[12];
+        dst[3] = arg0[18];
+        dst[4] = arg0[24];
+        dst[5] = arg0[30];
+        dst[6] = arg0[36];
+        dst[7] = arg0[42];
+        arg0 += 48;
+        dst += 8;
+    }
+    DCFlushRange((u8 *)lbl_801D1120 + 0x1E0, 0x40);
+    do {
+        sp10 = fn_80112DE0(0x700, (u8 *)lbl_801D1120 + 0x1E0, 0x40);
+    } while (sp10 != 1 && --i != 0);
+    if (sp10 != 0) {
+        fn_801139C0(1);
+        sp10 = fn_80113B80(0, 5, 0xA);
+    }
+    return sp10;
+}
+
 void fn_801139C0(s32 arg0) {
     extern s32 lbl_801FEFA8;
     lbl_801FEFA8 = arg0;
@@ -7321,6 +7392,41 @@ void fn_80113A80(s32 arg0, s8 *arg1) {
     if (arg1 != 0) {
         *arg1 = best;
     }
+}
+
+s32 fn_80113B80(s32 arg0, s32 arg1, s32 arg2) {
+    volatile u32 sp18;
+    volatile u32 sp1C;
+    volatile u32 sp20;
+    s32 sp24;
+    u32 cmd;
+    u32 temp_r29;
+
+    sp24 = 0;
+    sp20 = OSGetTick();
+    temp_r29 = (u32) *(u32 *)0x800000F8 >> 2U;
+    cmd = (arg0 << 0x18) | ((arg1 & 0x10000000) | (arg1 & 0xFFFFFF));
+    do {
+        fn_80113174(&sp24);
+        if (sp24 & 2) {
+            sp1C = OSGetTick();
+            if (sp20 < sp1C) {
+                sp18 = sp1C - sp20;
+            } else {
+                sp18 = (-1 - sp20) + sp1C;
+            }
+            sp18 = sp18 / temp_r29;
+            if (((u32)arg2 != 0U) && (sp18 <= (u32)arg2)) {
+                continue;
+            }
+        }
+        break;
+    } while (1);
+    if (fn_80112BA8(cmd) == 0) {
+        lbl_801FFC08 = 6;
+        return 0;
+    }
+    return 1;
 }
 
 s32 fn_80113C88(u32 arg0, s32 *arg1, s32 arg2) {
@@ -7586,6 +7692,39 @@ void fn_801158B0(void) {
         lbl_801FFC40 = a;
         lbl_801FFC38 = a;
     }
+}
+
+s32 fn_80115A3C(char *arg0, u32 arg1) {
+    extern u8 lbl_801FFC34;
+    extern s32 lbl_801FFC3C;
+    extern s32 fn_801162C4();
+    extern u32 *fn_80116200(s32, s32, s32);
+    extern u32 *fn_80116408(s32, s32);
+    u32 *p;
+    u32 *buf;
+    if (arg0 == 0) {
+        lbl_801FFC34 = 0xB0;
+    } else if (arg1 & ~0xE03) {
+        lbl_801FFC34 = 0xB0;
+    } else if (lbl_801FFC3C != 0) {
+        lbl_801FFC34 = 0xA1;
+    } else {
+        buf = fn_80116200(0, strlen(arg0) + 5, 0);
+        *buf = arg1;
+        memcpy(buf + 1, arg0, strlen(arg0) + 1);
+        if (fn_801162C4(1, 0) != 0) {
+            p = fn_80116408(1, 1);
+            if (p != 0) {
+                if (*p != 0) {
+                    lbl_801FFC34 = *p;
+                } else {
+                    lbl_801FFC34 = 0;
+                    return p[1];
+                }
+            }
+        }
+    }
+    return -1;
 }
 
 s32 fn_80115B44(s32 arg0) {
@@ -9045,6 +9184,33 @@ void fn_8011D16C(u8 arg0, u16 arg1, u16 *arg2) {
     GXWGFifo.u8 = 0x61;
     GXWGFifo.u32 = ((((arg1 + 0x156) & 0xFFFFFBFF) | ((arg0 << 10) & 0x3FC00)) & 0xFFFFFF) | 0xE8000000;
     *(u16 *)((u8 *)gx + 2) = 0;
+}
+
+void fn_8011D26C(s32 arg0, s32 arg1, s32 arg2, s32 arg3) {
+    u32 *p;
+    u8 *g;
+    u32 v = 1;
+    if (arg0 != 1 && arg0 != 3) {
+        v = 0;
+    }
+    p = (u32 *)((u8 *)gx + 0x1D0);
+    *p = (*p & 0xFFFFFFFE) | v;
+    p = (u32 *)((u8 *)gx + 0x1D0);
+    *p = (*p & 0xFFFFF7FF) | ((__cntlzw(3 - arg0) << 6) & 0xFFFFF800);
+    p = (u32 *)((u8 *)gx + 0x1D0);
+    *p = (*p & 0xFFFFFFFD) | ((__cntlzw(2 - arg0) >> 4) & 0x0FFFFFFE);
+    p = (u32 *)((u8 *)gx + 0x1D0);
+    *p = (*p & 0xFFFF0FFF) | (arg3 << 12);
+    p = (u32 *)((u8 *)gx + 0x1D0);
+    *p = (*p & 0xFFFFF8FF) | (arg1 << 8);
+    p = (u32 *)((u8 *)gx + 0x1D0);
+    *p = (*p & 0xFFFFFF1F) | (arg2 << 5);
+    p = (u32 *)((u8 *)gx + 0x1D0);
+    *p = (*p & 0xFFFFFF) | 0x41000000;
+    *(u8 *)0xCC008000 = 0x61;
+    g = gx;
+    *(u32 *)0xCC008000 = *(u32 *)(g + 0x1D0);
+    *(u16 *)(g + 2) = 0;
 }
 
 void fn_8011D370(u32 arg0) {
