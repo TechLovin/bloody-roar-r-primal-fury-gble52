@@ -2,6 +2,28 @@
 #include "common.h"
 typedef struct S4516C { char pad0[8]; u32 f8; f32 fC, f10, f14, f18; s32 f1C, f20; void *f24, *f28; f32 f2C, f30, f34, f38, f3C, f40, f44, f48, f4C; u8 f50; } S4516C;
 typedef struct V3_4516C { f32 x, y, z; } V3_4516C;
+static inline void setposB_4516C(S4516C *o, V3_4516C *p, char *base) {
+    if (o != NULL) {
+        if (o->f8 & 1) {
+            if (o->f2C != p->x || o->f30 != p->y || o->f34 != p->z) {
+                o->f8 |= 0xC0000000;
+            }
+            *(V3_4516C *)&o->f2C = *p;
+        } else {
+            extern void fn_80143880(void *, void *);
+            extern void fn_80103514(void *, void *, void *, void *);
+            extern void fn_801038DC(void *, void *, f32 *);
+            extern f32 fn_801441B8(f32, f32);
+            extern void fn_80144888(void *, f32);
+            char t1[12], t2[12];
+            f32 t3[3];
+            fn_80143880(o, t1);
+            fn_80103514(t2, base + 0xB8, base + 0xC4, t1);
+            fn_801038DC(t2, p, t3);
+            fn_80144888(o, fn_801441B8(-t3[0], t3[1]));
+        }
+    }
+}
 static inline void setf38_4516C(S4516C *o, f32 v) { if (o != NULL) o->f38 = v; }
 static inline void setf3C_4516C(S4516C *o, f32 v) { if (o != NULL) o->f3C = v; }
 static inline void setpos_4516C(S4516C *o, V3_4516C *p) {
