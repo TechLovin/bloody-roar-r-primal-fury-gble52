@@ -9301,6 +9301,8 @@ s32 fn_80170C50(s32 arg0) {
 void fn_80171450(void **arg0, s32 arg1, u8 arg2, u8 arg3) {
     Fn171450Ent *e = (Fn171450Ent *)((u8 *)arg0[0] + arg1 * 0x38);
     Fn171450Src *s = (Fn171450Src *)arg0;
+    u16 t;
+    s32 v;
     e->u30 = (arg2 == 2) ? 1 : 0;
     e->u28 = s->w >> e->u30;
     e->u31 = (arg3 == 2) ? 1 : 0;
@@ -9315,12 +9317,14 @@ void fn_80171450(void **arg0, s32 arg1, u8 arg2, u8 arg3) {
     e->uE = e->uA + 2;
     e->u10 = 0;
     e->u16_ = 1;
-    e->u12 = e->uC;
-    e->u14 = e->uC + 1;
+    t = e->uC;
+    e->u12 = t;
+    e->u14 = t + 1;
     e->u18 = 0;
     e->u24 = 4;
-    e->u1C = e->u28 * 4;
-    e->u20 = e->u1C + 4;
+    v = e->u28 * 4;
+    e->u1C = v;
+    e->u20 = v + 4;
 }
 
 u8 fn_8017156C(BitReader *r) {
