@@ -7261,6 +7261,16 @@ s32 fn_8014F808(s32 kind, ...) {
     return ret;
 }
 
+extern u8 lbl_801F9AA0[];
+extern void fn_8014FFE8(void *, s32, s32);
+static inline s32 find5C(s32 st) {
+    Ent5C *e = (Ent5C *)(lbl_801F9AA0 + 0x1400);
+    if (*(s32 *)(lbl_801F9AA0 + 0x145C) == st) return 0;
+    if (e[1].state == st) return 1;
+    if (e[2].state == st) return 2;
+    return -1;
+}
+
 s32 fn_8014F9A8(s32 arg0) {
     s32 old;
     s32 en;
