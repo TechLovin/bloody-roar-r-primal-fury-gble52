@@ -9,7 +9,8 @@ typedef struct { u8 pad[0xC]; u8 type; u8 pad2; u8 a; u8 b; } CC78Slot;
 typedef struct { u8 cnt; u8 flag; } CC78Pair;
 typedef struct { u8 pad[0xC]; CC78Pair p[4]; } CC78Pairs;
 typedef struct { u8 pad[0x24C]; s32 a[4][4]; s32 b[4]; } CC78Tab;
-typedef struct { u8 pad[0x20]; u8 v; u8 pad2[3]; struct { u8 s24; u8 pad; u8 s26; u8 pad2; CC78Slot *p; } e[1]; } CC78Obj;
+typedef struct { u8 s24; u8 pad; u8 s26; u8 pad2; CC78Slot *p; } CC78Ent;
+typedef struct { u8 pad[0x20]; u8 v; u8 pad2[3]; CC78Ent e[1]; } CC78Obj;
 
 typedef struct EA20Obj EA20Obj;
 struct EA20Vt {
@@ -1757,10 +1758,11 @@ void fn_8013C7DC(s32 arg0) {
     extern s32 fn_8014074C(void);
     extern s32 fn_80140754(void);
     extern s32 fn_8014075C(void);
-    extern s32 fn_801407B0(s32);
+    extern u8 *fn_801407B0(s32);
     extern u8 *fn_80140764(s32);
-    extern void fn_80140B18(s32 *, f32);
+    extern void fn_80140B18(u8 *, s32 *, f32);
     extern void fn_80153CE0(u8 *, u8 *, u8 *);
+    u8 *g = lbl_801A5990;
     s32 spC;
     s32 a, b, i, n;
     u32 c;
@@ -1778,54 +1780,54 @@ void fn_8013C7DC(s32 arg0) {
         fn_8013D64C(1);
     }
     if (c != 0) {
-        *(s32 *)(lbl_801A5990 + 0x20) = fn_80140754();
-        fn_8013D320(lbl_801A5990);
+        *(s32 *)(g + 0x20) = fn_80140754();
+        fn_8013D320(g);
         n = fn_8014075C();
         for (i = 0; i < n; i++) {
-            p = (u8 *)fn_801407B0(i);
+            p = fn_801407B0(i);
             if (p != 0) {
                 spC = *(s32 *)(p + 0x10);
-                fn_80140B18(&spC, lbl_801F9900[4]);
+                fn_80140B18(p, &spC, lbl_801F9900[4]);
             }
         }
     }
     if (arg0 & 4) {
         q = fn_80140764(0x100);
         if (q != 0 && (*(u16 *)(q + 8) & 4)) {
-            fn_80153CE0((u8 *)lbl_801F9900, q + 0x10, lbl_801A5990 + 0x3c);
+            fn_80153CE0((u8 *)lbl_801F9900, q + 0x10, g + 0x3c);
         } else {
-            *(s32 *)(lbl_801A5990 + 0x3c) = lbl_801FF080;
+            *(s32 *)(g + 0x3c) = lbl_801FF080;
         }
-        *(s32 *)(lbl_801A5990 + 0x4c) = (a & 2) ? 1 : 0;
-        *(s32 *)(lbl_801A5990 + 0x50) = fn_8014073C();
-        fn_8013D320(lbl_801A5990 + 0x30);
+        *(s32 *)(g + 0x4c) = (a & 2) ? 1 : 0;
+        *(s32 *)(g + 0x50) = fn_8014073C();
+        fn_8013D320(g + 0x30);
         if (b & 0x4000) {
-            *(s32 *)(lbl_801A5990 + 0x64) = 3;
-            fn_8013D320(lbl_801A5990 + 0x90);
+            *(s32 *)(g + 0x64) = 3;
+            fn_8013D320(g + 0x90);
         } else {
-            *(s32 *)(lbl_801A5990 + 0x64) = 2;
+            *(s32 *)(g + 0x64) = 2;
         }
-        *(s32 *)(lbl_801A5990 + 0x80) = fn_8014074C();
+        *(s32 *)(g + 0x80) = fn_8014074C();
         if (q != 0 && (*(u16 *)(q + 8) & 0x10)) {
             v = q[0x13];
         } else {
             v = 0;
         }
-        if (*(s32 *)(lbl_801A5990 + 0x80) != 0) {
-            lbl_801A5990[0x74] = 1;
-            lbl_801A5990[0x73] = 0xff;
-            lbl_801A5990[0x6f] = v;
+        if (*(s32 *)(g + 0x80) != 0) {
+            g[0x74] = 1;
+            g[0x73] = 0xff;
+            g[0x6f] = v;
         } else {
-            lbl_801A5990[0x74] = 0;
-            lbl_801A5990[0x73] = v;
+            g[0x74] = 0;
+            g[0x73] = v;
         }
-        fn_8013D320(lbl_801A5990 + 0x60);
+        fn_8013D320(g + 0x60);
         return;
     }
-    *(s32 *)(lbl_801A5990 + 0xdc) = (a & 2) ? 1 : 0;
-    fn_8013D320(lbl_801A5990 + 0xc0);
-    *(s32 *)(lbl_801A5990 + 0x10c) = (b & 0x4000) ? 1 : 0;
-    fn_8013D320(lbl_801A5990 + 0xf0);
+    *(s32 *)(g + 0xdc) = (a & 2) ? 1 : 0;
+    fn_8013D320(g + 0xc0);
+    *(s32 *)(g + 0x10c) = (b & 0x4000) ? 1 : 0;
+    fn_8013D320(g + 0xf0);
 }
 
 void fn_8013CD94(s32, s32, s32, s32);
@@ -7299,12 +7301,11 @@ u32 *fn_8014F164(s32 arg0, void *arg1) {
     extern u8 lbl_801A6AD0[];
     extern u32 lbl_801F9A68[];
     extern s32 lbl_801FEF20;
-    s32 i;
-    u32 *p;
+    u32 *base = lbl_801F9A68;
     s32 size;
     u32 lo;
-    u32 *base = lbl_801F9A68;
     u32 hi;
+    s32 i;
     if (arg1 == NULL) {
         return NULL;
     }
@@ -7314,16 +7315,12 @@ u32 *fn_8014F164(s32 arg0, void *arg1) {
     hi = OSGetArenaHi() & ~0x1F;
     base[5] = size * arg0;
     if (lo == hi) {
-        p = base;
         for (i = 0; i < arg0; i++) {
-            *p = fn_800F7478(lbl_801FEF20, size);
-            p++;
+            base[i] = fn_800F7478(lbl_801FEF20, size);
         }
     } else {
-        p = base;
         for (i = 0; i < arg0; i++) {
-            *p = lo;
-            p++;
+            base[i] = lo;
             lo = (lo + size + 0x1F) & ~0x1F;
         }
         if (lo > hi) {
@@ -11345,16 +11342,16 @@ s32 fn_8015CBAC(u8 *a, s32 idx, u8 *c) {
     return -1;
 }
 
-s32 fn_8015CC78(CC78Obj *obj, s32 idx, CC78Pair *pairs) {
+s32 fn_8015CC78(CC78Obj *obj, s32 idx, CC78Pairs *pairs) {
     CC78Slot *slot = obj->e[idx].p;
-    u8 *tab = (u8 *)lbl_801A77C8;
+    CC78Tab *tab = (CC78Tab *)lbl_801A77C8;
     s32 i;
     if (slot->a != 0xFF) {
         if (slot->a >= 4) return -1;
         if (slot->type == 6) {
-            obj->v = *(s32 *)(tab + slot->a * 0x10 + slot->b * 4 + 0x24C);
+            obj->v = tab->a[slot->a][slot->b];
         } else {
-            obj->v = *(s32 *)(tab + slot->a * 4 + 0x28C);
+            obj->v = tab->b[slot->a];
         }
         obj->e[idx].s24 = 6;
         obj->e[idx].s26 = 0xE;
@@ -11362,21 +11359,21 @@ s32 fn_8015CC78(CC78Obj *obj, s32 idx, CC78Pair *pairs) {
     }
     if (slot->type == 6) {
         for (i = 1; i < 4; i++) {
-            if (pairs[i].flag == 0) {
-                pairs[i].flag = 1;
+            if (pairs->p[i].flag == 0) {
+                pairs->p[i].flag = 1;
                 slot->a = i;
                 slot->b = 3;
-                obj->v = *(s32 *)(tab + slot->a * 0x10 + slot->b * 4 + 0x24C);
+                obj->v = tab->a[slot->a][slot->b];
                 obj->e[idx].s24 = 6;
                 obj->e[idx].s26 = 0xE;
                 return 0;
             }
         }
         for (i = 0; i < 4; i++) {
-            if (pairs[i].cnt < 3) {
+            if (pairs->p[i].cnt < 3) {
                 slot->a = i;
-                slot->b = pairs[i].cnt++;
-                obj->v = *(s32 *)(tab + slot->a * 0x10 + slot->b * 4 + 0x24C);
+                slot->b = pairs->p[i].cnt++;
+                obj->v = tab->a[slot->a][slot->b];
                 obj->e[idx].s24 = 6;
                 obj->e[idx].s26 = 0xE;
                 return 0;
@@ -11385,11 +11382,11 @@ s32 fn_8015CC78(CC78Obj *obj, s32 idx, CC78Pair *pairs) {
         return -1;
     }
     for (i = 0; i < 4; i++) {
-        if (pairs[i].cnt == 0) {
-            pairs[i].cnt = 3;
+        if (pairs->p[i].cnt == 0) {
+            pairs->p[i].cnt = 3;
             slot->a = i;
             slot->b = 0;
-            obj->v = *(s32 *)(tab + slot->a * 4 + 0x28C);
+            obj->v = tab->b[slot->a];
             obj->e[idx].s24 = 6;
             obj->e[idx].s26 = 0xE;
             return 0;
