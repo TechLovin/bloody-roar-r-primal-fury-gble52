@@ -12561,6 +12561,7 @@ void fn_80151974(u8 arg0, s32 arg1, u16 arg2, s32 arg3) {
     fn_80108EA4();
 }
 
+#pragma dont_inline on
 void fn_80151BBC(QList *q, QNode *n) {
     QPool *pool = (QPool *)(lbl_801FB098 + 0x2C);
     QNode **pp = &q->head;
@@ -12572,6 +12573,7 @@ void fn_80151BBC(QList *q, QNode *n) {
     n->next = pool->free;
     pool->free = n;
 }
+#pragma dont_inline reset
 
 void fn_80151C04(u8 arg0) {
     QList *q = (QList *)(lbl_801FB2F0 + arg0 * 0xC);
