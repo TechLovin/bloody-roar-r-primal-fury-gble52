@@ -2594,12 +2594,10 @@ void fn_80006CBC(f32 *out, s32 x, s32 y, f32 scale) {
 
 void fn_80006D40(f32 *v, f32 *w, f32 k) {
     extern f32 lbl_80200120, lbl_80200138, lbl_8020013C;
+    f32 dot = w[1] * v[1] + w[0] * v[0] + w[2] * v[2];
     f32 *py = v + 1;
     f32 *pz = v + 2;
-    f32 dot = w[1] * v[1];
     f32 t;
-    dot = w[0] * v[0] + dot;
-    dot = w[2] * v[2] + dot;
     if (dot >= lbl_80200120) {
         return;
     }
@@ -6851,6 +6849,29 @@ s32 fn_8000E25C(s32 arg0) {
     *((u8 *)lbl_801FF4C8 + off + 8) = 0;
     return 0;
 }
+
+#pragma dont_inline on
+s32 fn_8000E338(s32 arg0) {
+    extern s32 lbl_801FF4C4;
+    s32 i;
+    if (arg0 == 0) {
+        return 0;
+    }
+    if (arg0 < 0) {
+        for (i = 0; i < lbl_801FF4C0; i++) {
+            fn_8000E25C(i);
+        }
+        lbl_801FF4C4 = 0;
+        return 0;
+    }
+    if (lbl_801FF4C4 <= 0) {
+        *(s32 *)1 = 0;
+    }
+    lbl_801FF4C4 = lbl_801FF4C4 - 1;
+    fn_8000E25C(arg0 - 1);
+    return 0;
+}
+#pragma dont_inline reset
 
 void fn_8000E3CC(s32 arg0) {
     s32 i, j;
@@ -16378,13 +16399,11 @@ s32 fn_80024BA8(s32 arg0) {
 void fn_80024BF0(u16 *arg0, s32 arg1) {
     u8 *g = (u8 *)&lbl_801AAFF8;
     s32 n = 0;
-    s32 i;
     s32 c;
-    u8 *p;
     switch (arg1) {
     case 0:
         c = *(s32 *)(g + 0x54);
-        for (i = 0; i < c; i++) {
+        for (; c > 0; c--) {
             if (*(u16 *)(g + 0xA4) & 4) {
                 n++;
             }
@@ -16394,15 +16413,16 @@ void fn_80024BF0(u16 *arg0, s32 arg1) {
             *arg0 |= 4;
         }
         break;
-    case 1:
-        p = g;
-        for (i = 0; i < *(s32 *)(g + 0x54);) {
-            i++;
+    case 1: {
+        u8 *p = g;
+        s32 i = 0;
+        for (; i < *(s32 *)(g + 0x54); i++) {
             *(u16 *)(p + 0xA4) &= ~4;
             p += 0x170;
         }
         *arg0 |= 4;
         break;
+    }
     }
 }
 
