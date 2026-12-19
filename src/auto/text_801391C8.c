@@ -1,8 +1,9 @@
 /* Functions from 0x801391C8 to 0x8017882C, found by decomp-toolkit. */
 #include "common.h"
 typedef struct V3_8014D028 { f32 x, y, z; } V3_8014D028;
-static inline u8 *find8014D028(u8 *n) {
-    for (; n != NULL; n = *(u8 **) (n + 8)) {
+static inline u8 *find8014D028(u8 *self) {
+    u8 *n;
+    for (n = *(u8 **) (self + 0x10); n != NULL; n = *(u8 **) (n + 8)) {
         if ((*(u32 *) (n + 0x14) & 0x600000) == 0x600000) {
             return n;
         }
@@ -9403,7 +9404,7 @@ void fn_8014D028(void *arg0) {
     extern void fn_80103B58(void *, void *, void *);
     extern void fn_80103B98(void *, void *);
     u8 *self = arg0;
-    f32 spA0[3];
+    V3_8014D028 sc;
     f32 sp94[3];
     f32 sp88[3];
     f32 sp7C[3];
@@ -9426,20 +9427,11 @@ void fn_8014D028(void *arg0) {
     u8 *hi;
     s32 hit;
     s32 dir;
-    f32 *v;
     f32 *pos;
 
     s = lbl_80201BE8;
-    spA0[0] = ((f32 *) lbl_8017B300)[0];
-    spA0[1] = ((f32 *) lbl_8017B300)[1];
-    spA0[2] = ((f32 *) lbl_8017B300)[2];
-    node = *(u8 **) (self + 0x10);
-    while (node != NULL) {
-        if ((*(u32 *) (node + 0x14) & 0x600000) == 0x600000) {
-            break;
-        }
-        node = *(u8 **) (node + 8);
-    }
+    sc = *(V3_8014D028 *) lbl_8017B300;
+    node = find8014D028(*(u8 **) (self + 0x10));
     if (node == NULL) {
         fn_801615F4(&lbl_801FF158, 0x805, &lbl_801FF174);
     }
@@ -9452,11 +9444,8 @@ void fn_8014D028(void *arg0) {
         if (m == NULL) {
             return;
         }
-        v = *(f32 **) (self + 0x74);
-        if (v != NULL) {
-            spA0[0] = v[0];
-            spA0[1] = v[1];
-            spA0[2] = v[2];
+        if (*(V3_8014D028 **) (self + 0x74) != NULL) {
+            sc = **(V3_8014D028 **) (self + 0x74);
         }
         m += 0x44;
         sp88[0] = ((f32 *) m)[3];
@@ -9563,15 +9552,15 @@ void fn_8014D028(void *arg0) {
         }
         fn_80103B7C(sp70, sp70, d);
         fn_80103C50(sp7C, sp70, sp64);
-        ((f32 *) self)[0x44 / 4] = sp7C[0] * spA0[0];
-        ((f32 *) self)[0x54 / 4] = sp7C[1] * spA0[0];
-        ((f32 *) self)[0x64 / 4] = sp7C[2] * spA0[0];
-        ((f32 *) self)[0x48 / 4] = sp70[0] * spA0[1];
-        ((f32 *) self)[0x58 / 4] = sp70[1] * spA0[1];
-        ((f32 *) self)[0x68 / 4] = sp70[2] * spA0[1];
-        ((f32 *) self)[0x4C / 4] = sp64[0] * spA0[2];
-        ((f32 *) self)[0x5C / 4] = sp64[1] * spA0[2];
-        ((f32 *) self)[0x6C / 4] = sp64[2] * spA0[2];
+        ((f32 *) self)[0x44 / 4] = sp7C[0] * sc.x;
+        ((f32 *) self)[0x54 / 4] = sp7C[1] * sc.x;
+        ((f32 *) self)[0x64 / 4] = sp7C[2] * sc.x;
+        ((f32 *) self)[0x48 / 4] = sp70[0] * sc.y;
+        ((f32 *) self)[0x58 / 4] = sp70[1] * sc.y;
+        ((f32 *) self)[0x68 / 4] = sp70[2] * sc.y;
+        ((f32 *) self)[0x4C / 4] = sp64[0] * sc.z;
+        ((f32 *) self)[0x5C / 4] = sp64[1] * sc.z;
+        ((f32 *) self)[0x6C / 4] = sp64[2] * sc.z;
         ((f32 *) self)[0x50 / 4] = sp94[0];
         ((f32 *) self)[0x60 / 4] = sp94[1];
         ((f32 *) self)[0x70 / 4] = sp94[2];
