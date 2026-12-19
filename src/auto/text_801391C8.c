@@ -20,6 +20,7 @@ typedef struct BlobHdr {
 typedef struct GXVtxEnt148 { s32 attr; s32 type; s32 unk8; s32 fmt; s32 unk10; s32 unk14; } GXVtxEnt148;
 typedef struct GXVtxDesc148 { u8 pad0[8]; GXVtxEnt148 *ents; u16 pad0C; u16 count; u8 *data; } GXVtxDesc148;
 extern void fn_80119668(int, int, int);
+typedef struct V3_148 { f32 x, y, z; } V3_148;
 typedef struct RcObj636FC { void **vtbl; u16 cnt; } RcObj636FC;
 static inline int dec_ref_801636FC(RcObj636FC *o) {
     u16 c = o->cnt;
@@ -6967,8 +6968,7 @@ void fn_80148534(GXVtxDesc148 *desc, f32 *pos, f32 *nrm) {
     while (total + 3 < limit) {
         u8 b0 = p[0];
         off = 3;
-        n = p[2];
-        n = (n & 0xFF) | (p[1] << 8);
+        n = (p[1] << 8) | p[2];
         if ((b0 & 0xF8) == 0) {
             return;
         }
@@ -6977,7 +6977,7 @@ void fn_80148534(GXVtxDesc148 *desc, f32 *pos, f32 *nrm) {
             k = 0;
             for (;; k += 0x18) {
                 GXVtxEnt148 *e = (GXVtxEnt148 *)((u8 *)desc->ents + k);
-                int idx;
+                u8 idx;
                 if (e->attr == 0xFF) {
                     break;
                 }
@@ -6989,36 +6989,31 @@ void fn_80148534(GXVtxDesc148 *desc, f32 *pos, f32 *nrm) {
                 case 9:
                     if (e->type == 3) {
                         f32 *v = pos + (u16)((idx << 8) | p[off++]) * 3;
-                        f32 x = v[0], y = v[1], z = v[2];
-                        *(volatile f32 *)0xCC008000 = x;
-                        *(volatile f32 *)0xCC008000 = y;
-                        *(volatile f32 *)0xCC008000 = z;
+                        *(volatile f32 *)0xCC008000 = v[0];
+                        *(volatile f32 *)0xCC008000 = v[1];
+                        *(volatile f32 *)0xCC008000 = v[2];
                     }
                     break;
                 case 10:
                     if (e->type == 3) {
                         f32 *v = nrm + (u16)((idx << 8) | p[off++]) * 3;
-                        f32 x = v[0], y = v[1], z = v[2];
-                        *(volatile f32 *)0xCC008000 = x;
-                        *(volatile f32 *)0xCC008000 = y;
-                        *(volatile f32 *)0xCC008000 = z;
+                        *(volatile f32 *)0xCC008000 = v[0];
+                        *(volatile f32 *)0xCC008000 = v[1];
+                        *(volatile f32 *)0xCC008000 = v[2];
                     }
                     break;
                 case 25:
                     if (e->type == 3) {
                         f32 *v = nrm + (u16)(((idx << 8) | p[off++]) * 3) * 3;
-                        f32 x = v[0], y = v[1], z = v[2];
-                        *(volatile f32 *)0xCC008000 = x;
-                        *(volatile f32 *)0xCC008000 = y;
-                        *(volatile f32 *)0xCC008000 = z;
-                        x = v[3]; y = v[4]; z = v[5];
-                        *(volatile f32 *)0xCC008000 = x;
-                        *(volatile f32 *)0xCC008000 = y;
-                        *(volatile f32 *)0xCC008000 = z;
-                        x = v[6]; y = v[7]; z = v[8];
-                        *(volatile f32 *)0xCC008000 = x;
-                        *(volatile f32 *)0xCC008000 = y;
-                        *(volatile f32 *)0xCC008000 = z;
+                        *(volatile f32 *)0xCC008000 = v[0];
+                        *(volatile f32 *)0xCC008000 = v[1];
+                        *(volatile f32 *)0xCC008000 = v[2];
+                        *(volatile f32 *)0xCC008000 = v[3];
+                        *(volatile f32 *)0xCC008000 = v[4];
+                        *(volatile f32 *)0xCC008000 = v[5];
+                        *(volatile f32 *)0xCC008000 = v[6];
+                        *(volatile f32 *)0xCC008000 = v[7];
+                        *(volatile f32 *)0xCC008000 = v[8];
                     }
                     break;
                 case 11: case 12:
@@ -10128,7 +10123,8 @@ static inline f32 rsqrt80150C68(f32 d) {
     return d;
 }
 void fn_80150C68(u8 *arg0, u8 *arg1, u8 arg2, s8 arg3, s8 arg4) {
-    f32 len = rsqrt80150C68((f32)(s8)*arg0 * (f32)(s8)*arg0 + (f32)(s8)*arg1 * (f32)(s8)*arg1);
+    f32 len = (f32)(s8)*arg0 * (f32)(s8)*arg0 + (f32)(s8)*arg1 * (f32)(s8)*arg1;
+    len = rsqrt80150C68(len);
     if (len < (f32)arg3) {
         *arg1 = 0;
         *arg0 = 0;
@@ -10137,7 +10133,8 @@ void fn_80150C68(u8 *arg0, u8 *arg1, u8 arg2, s8 arg3, s8 arg4) {
     if (len > (f32)arg4) {
         *arg0 = (u8)(s32)((f32)(s8)*arg0 * (f32)arg4 / len);
         *arg1 = (u8)(s32)((f32)(s8)*arg1 * (f32)arg4 / len);
-        len = rsqrt80150C68((f32)(s8)*arg0 * (f32)(s8)*arg0 + (f32)(s8)*arg1 * (f32)(s8)*arg1);
+        len = (f32)(s8)*arg0 * (f32)(s8)*arg0 + (f32)(s8)*arg1 * (f32)(s8)*arg1;
+        len = rsqrt80150C68(len);
     }
     if (arg2 == 1 && len > lbl_80201C70) {
         *arg0 = (u8)(s32)((f32)(s8)*arg0 - (f32)(s8)*arg0 * (f32)arg3 / len);
@@ -13293,7 +13290,8 @@ extern void fn_80104FBC(void *);
 extern u32 fn_80105448(void *, void *, u32, u32, u32);
 void fn_80158EF0(void *);
 void *fn_80158BB4(const char *name) {
-    u32 fi[15];
+    struct { u32 pad; u32 fi[15]; } s;
+    u32 *fi = s.fi;
     u32 i;
     u32 off, a, len;
     BlobHdr *h;
