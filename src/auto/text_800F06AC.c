@@ -183,7 +183,7 @@ typedef struct OSTInit {
     s32 priority;
     s32 base;
     s32 val;
-    char pad1[0x8];
+    char pad1[0xc];
     u8 joinQueue[8];
     void *mutex;
     u32 mq0;
@@ -3152,6 +3152,7 @@ s32 __OSSyncSram(void) {
     return *(s32 *)(Scb_801CFE00 + 0x4C);
 }
 
+#pragma scheduling off
 s32 fn_800FC070(s32 arg0, s32 arg1, s32 arg2) {
     extern void DCInvalidateRange(void *, u32);
     extern s32 EXIDma(s32, u32, s32, s32, u32);
@@ -3177,7 +3178,7 @@ s32 fn_800FC070(s32 arg0, s32 arg1, s32 arg2) {
     EXIUnlock(0);
     return !err;
 }
-
+#pragma scheduling reset
 s32 fn_800FC194(void) {
     extern s32 Scb_801CFE00[];
     extern s32 OSDisableInterrupts(void);
@@ -3291,6 +3292,47 @@ void __OSInitSystemCall(void) {
     DCFlushRangeNoSync(dst, 0x100);
     __sync();
     ICInvalidateRange(dst, 0x100);
+}
+
+void __OSThreadInit(void) {
+    OSTInit *t = (OSTInit *)((u8 *)RunQueue_801CFE58 + 0x410);
+    s32 i;
+    OSTInit **head = (OSTInit **)0x800000DC;
+    OSTInit *prev;
+    t->state = 2;
+    t->attr = 1;
+    t->priority = 16;
+    t->base = 16;
+    t->suspend = 0;
+    t->val = -1;
+    t->mutex = 0;
+    OSInitThreadQueue(t->joinQueue);
+    t->mq1 = 0;
+    t->mq0 = 0;
+    *(OSTInit **)0x800000D8 = t;
+    OSClearContext((void *)t);
+    OSSetCurrentContext((void *)t);
+    t->stackBase = _stack_addr;
+    t->stackEnd = (u32 *)_stack_end;
+    *t->stackEnd = 0xDEADBABE;
+    RunQueueBits_801FF9D0 = 0;
+    *(OSTInit **)0x800000E4 = t;
+    RunQueueHint_801FF9D4 = 0;
+    for (i = 0; i <= 31; i++) {
+        OSInitThreadQueue(&RunQueue_801CFE58[i]);
+    }
+    OSInitThreadQueue(head);
+    prev = head[1];
+    if (prev == 0) {
+        head[0] = t;
+    } else {
+        prev->activeNext = t;
+    }
+    t->activePrev = prev;
+    t->activeNext = 0;
+    head[1] = t;
+    OSClearContext((void *)((u8 *)RunQueue_801CFE58 + 0x720));
+    Reschedule_801FF9D8 = 0;
 }
 
 void OSInitThreadQueue(void *arg0) {
@@ -8086,11 +8128,9 @@ s32 fn_80112F24(u32 arg0, s32 arg1, s32 arg2, s32 arg3) {
         return 0;
     }
     cmd = ((arg0 << 8) & 0x01FFFC00) | 0x20000000;
-    err = 0;
-    err |= !EXIImm(lbl_801FEFA0, &cmd, 4, 1, 0);
+    err = !EXIImm(lbl_801FEFA0, &cmd, 4, 1, 0);
     err |= !EXISync(lbl_801FEFA0);
-    err |= !EXIDma(lbl_801FEFA0, arg1, arg2, 0, fn_801126DC);
-    return !err;
+    return !(err | !EXIDma(lbl_801FEFA0, arg1, arg2, 0, fn_801126DC));
 }
 
 s32 fn_8011304C(u32 arg0, s32 arg1, s32 arg2, s32 arg3) {
@@ -8098,8 +8138,8 @@ s32 fn_8011304C(u32 arg0, s32 arg1, s32 arg2, s32 arg3) {
     extern s32 lbl_801FFBF0;
     extern s32 lbl_801FFBF8;
     extern void fn_8011269C();
-    s32 cmd;
     s32 err;
+    s32 cmd;
     s32 EXIDma(s32, s32, s32, s32, void *);
     s32 EXIImm(s32, s32 *, s32, s32, s32);
     s32 EXISelect(s32, s32, s32);
@@ -8120,10 +8160,7 @@ s32 fn_8011304C(u32 arg0, s32 arg1, s32 arg2, s32 arg3) {
     err = !EXIImm(lbl_801FEFA0, &cmd, 4, 1, 0);
     err |= !EXISync(lbl_801FEFA0);
     err |= !EXIDma(lbl_801FEFA0, arg1, arg2, 1, fn_8011269C);
-    if (err) {
-        return 0;
-    }
-    return 1;
+    return !err;
 }
 
 void fn_801132A4(s32 arg0, u32 arg1) {
