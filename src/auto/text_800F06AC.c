@@ -436,6 +436,7 @@ typedef struct SIStateX {
 
 extern SIStateX Packet_801D0900;
 extern u8 lbl_801D0980[];
+extern u32 lbl_801FF9F8;
 extern u32 Type_801A07F4[];
 extern char lbl_801D0ED8[];
 static inline void ChkSum_8010F234(u16 *ptr, s32 length, u16 *sum, u16 *inv) {
@@ -3939,9 +3940,9 @@ void OSClearContext(OSCtx *ctx) {
 
 void OSDumpContext(void *ctx) {
     extern u32 fn_800EC0A0(f64);
-    DumpCtx *context = (DumpCtx *)ctx;
     u32 i;
     u32 *p;
+    DumpCtx *context = (DumpCtx *)ctx;
     OSReport("------------------------- Context 0x%08x -------------------------\n", context);
     for (i = 0; i < 16; i++) {
         OSReport("r%-2d  = 0x%08x (%14d)  r%-2d  = 0x%08x (%14d)\n", i, context->gpr[i], context->gpr[i], i + 16, context->gpr[i + 16], context->gpr[i + 16]);
@@ -3952,7 +3953,7 @@ void OSDumpContext(void *ctx) {
     for (i = 0; i < 4; i++) {
         OSReport("gqr%d = 0x%08x \t gqr%d = 0x%08x\n", i, context->gqr[i], i + 4, context->gqr[i + 4]);
     }
-    if (context->state & 1) {
+    if ((u32)(context->state & 1) != 0) {
         DumpCtx fpuContext;
         s32 enabled;
         DumpCtx *currentContext;
@@ -14045,7 +14046,6 @@ s32 fn_80114328(u32 arg0, s32 arg1, s32 arg2) {
     extern u32 OSGetTick(void);
     extern s32 lbl_801FEFA8;
     extern s32 lbl_801FFC00;
-    Slot801D1120 *p = lbl_801D1120;
     s32 sp38;
     s32 sp34;
     u32 t0;
@@ -14053,6 +14053,7 @@ s32 fn_80114328(u32 arg0, s32 arg1, s32 arg2) {
     u32 rem;
     u32 t;
     s32 i;
+    Slot801D1120 *p;
 
     if (lbl_801FFC0C != 0) {
         lbl_801FEFA8 = 1;
@@ -14066,14 +14067,14 @@ s32 fn_80114328(u32 arg0, s32 arg1, s32 arg2) {
         lbl_801FFC08 = 4;
         goto fail;
     }
-    if (fn_80112C9C(0x680, (u8 *)p + 0x1A0, 0x20) != 0) {
-        DCInvalidateRange((u8 *)p + 0x1A0, 0x20);
+    if (fn_80112C9C(0x680, (u8 *)lbl_801D1120 + 0x1A0, 0x20) != 0) {
+        DCInvalidateRange((u8 *)lbl_801D1120 + 0x1A0, 0x20);
     }
-    if (fn_80112C9C(0x680, (u8 *)p + 0x1A0, 0x20) != 0) {
-        DCInvalidateRange((u8 *)p + 0x1A0, 0x20);
-        *((u8 *)p + 0x1A0) = 1;
-        DCFlushRange((u8 *)p + 0x1A0, 0x20);
-        fn_80112DE0(0x680, (u8 *)p + 0x1A0, 0x20);
+    if (fn_80112C9C(0x680, (u8 *)lbl_801D1120 + 0x1A0, 0x20) != 0) {
+        DCInvalidateRange((u8 *)lbl_801D1120 + 0x1A0, 0x20);
+        *((u8 *)lbl_801D1120 + 0x1A0) = 1;
+        DCFlushRange((u8 *)lbl_801D1120 + 0x1A0, 0x20);
+        fn_80112DE0(0x680, (u8 *)lbl_801D1120 + 0x1A0, 0x20);
     }
     sp38 = 0;
     sp34 = 0;
@@ -14096,6 +14097,7 @@ s32 fn_80114328(u32 arg0, s32 arg1, s32 arg2) {
     lbl_801FFC00 = arg2;
     lbl_801FFC08 = 0;
     lbl_801FEFA8 = 1;
+    p = lbl_801D1120;
     for (i = 0; i < 2; i++) {
         p[0].unk0 = 0; p[0].unk1 = 0; p[0].unk2 = 0; p[0].pad3 = 0; p[0].pad8 = 0; p[0].pad4 = 0; p[0].unkC = 0;
         p[1].unk0 = 0; p[1].unk1 = 0; p[1].unk2 = 0; p[1].pad3 = 0; p[1].pad8 = 0; p[1].pad4 = 0; p[1].unkC = 0;
@@ -15635,10 +15637,10 @@ void fn_80118E30(void) {
     *(s8 *)0xCC008000 = 0x48;
 }
 
-void fn_80118E40(u32 dst, s32 type, u32 src, u32 mtx, u8 norm, u32 pt) {
+void fn_80118E40(u32 dst, s32 type, s32 src, u32 mtx, u8 norm, u32 pt) {
     u32 reg = 0;
-    u32 row = 5;
     u32 form = 0;
+    u32 row = 5;
     u32 *p;
     switch (src) {
     case 0: row = 0; form = 1; break;
@@ -15658,13 +15660,14 @@ void fn_80118E40(u32 dst, s32 type, u32 src, u32 mtx, u8 norm, u32 pt) {
     }
     switch (type) {
     case 0:
-        SETF(reg, 1, 1, 0);
         SETF(reg, 1, 2, form);
+        SETF(reg, 3, 4, 0);
         SETF(reg, 5, 7, row);
         break;
     case 1:
         SETF(reg, 1, 1, 1);
         SETF(reg, 1, 2, form);
+        SETF(reg, 3, 4, 0);
         SETF(reg, 5, 7, row);
         break;
     case 2: case 3: case 4: case 5: case 6: case 7: case 8: case 9:
@@ -15676,7 +15679,11 @@ void fn_80118E40(u32 dst, s32 type, u32 src, u32 mtx, u8 norm, u32 pt) {
         break;
     case 10:
         SETF(reg, 1, 2, form);
-        SETF(reg, 3, 4, src == 19 ? 2 : 3);
+        if (src == 19) {
+            SETF(reg, 3, 4, 2);
+        } else {
+            SETF(reg, 3, 4, 3);
+        }
         SETF(reg, 5, 7, 2);
         break;
     }
