@@ -43311,13 +43311,7 @@ void fn_800EB2C0(void) {
             break;
         case 0:
             fn_800FAC54(b + 0x1370);
-            e = lbl_801FF8D0;
-            for (i = 0; i < lbl_801FF8C8; i++, e += 0x14) {
-                if (*(u16 *)(e + 0x10) != 0) continue;
-                goto found0;
-            }
-            e = 0;
-        found0:
+            e = fn_800EB2C0_find(0);
             if (e != 0) {
                 r25 = r27 < lbl_801FF8C4 ? r27 : lbl_801FF8C4;
                 fn_80105358(lbl_801FF8E0, *(s32 *)e, r25, r26, fn_800EB0AC, 2);
@@ -43331,13 +43325,7 @@ void fn_800EB2C0(void) {
             break;
         case 1:
             fn_800FAC54(b + 0x1370);
-            e = lbl_801FF8D0;
-            for (i = 0; i < lbl_801FF8C8; i++, e += 0x14) {
-                if (*(u16 *)(e + 0x10) != 1) continue;
-                goto found1;
-            }
-            e = 0;
-        found1:
+            e = fn_800EB2C0_find(1);
             *(s32 *)(e + 0xC) = *(s32 *)(e + 8) + r25;
             r26 += r25;
             r27 -= r25;
