@@ -7763,14 +7763,14 @@ u32 fn_80010160(s32 arg0) {
 
 void *fn_800101C0(s32 arg0) {
     u32 *n;
-    if (arg0 != 0) {
-        return &lbl_801AA440;
+    if (arg0 == 0) {
+        n = lbl_801AA440.fC;
+        while (*n != 1) {
+            n = *(u32 **)(n + 2);
+        }
+        return n;
     }
-    n = lbl_801AA440.fC;
-    while (*n != 1) {
-        n = *(u32 **)(n + 2);
-    }
-    return n;
+    return &lbl_801AA440;
 }
 
 s32 fn_800101EC(u32 **arg0) {
@@ -46755,8 +46755,8 @@ s32 fn_8008F5C0(s32 arg0) {
 
 s32 fn_8008F5D4(s32 arg0) {
     extern volatile s32 lbl_801FF614;
-    s32 mask = ~arg0;
-    lbl_801FF614 = lbl_801FF614 & mask;
+    s32 v = lbl_801FF614;
+    lbl_801FF614 = v & ~arg0;
     return lbl_801FF614;
 }
 
@@ -57842,10 +57842,10 @@ u16 fn_800B1CA4(void) {
 extern u8 *lbl_801FF76C;
 void fn_800083A0(void);
 void fn_800B1CC0(void) {
+    extern void fn_800083A0(u8 *);
     extern u8 *lbl_801FF76C;
-    u8 *p = lbl_801FF76C;
-    if (p != NULL) {
-        fn_800083A0();
+    if (lbl_801FF76C != NULL) {
+        fn_800083A0(lbl_801FF76C);
     }
 }
 
