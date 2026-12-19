@@ -9456,7 +9456,7 @@ void fn_8001D284(char *arg0, s32 unused) {
     fn_80008924(lbl_8017C8C4, *(s32 *)(arg0 + 0x218), *(s32 *)(arg0 + 0x21C), *(s32 *)(arg0 + 0x220), *(s32 *)(arg0 + 0x224), *(s32 *)(arg0 + 0x22C));
 }
 
-void fn_8001D2C8(char *arg0) {
+void fn_8001D2C8(char *arg0, s32 unused) {
     fn_80008924(jumptable_8017C798 + 0x154, *(s32 *)(arg0 + 0x230), *(s32 *)(arg0 + 0x234), *(s32 *)(arg0 + 0x13C));
     fn_80008924(jumptable_8017C798 + 0x16C, *(s32 *)(arg0 + 0x268), *(s32 *)(arg0 + 0x26C), *(s32 *)(arg0 + 0x270), *(s32 *)(arg0 + 0x274));
     fn_80008924(jumptable_8017C798 + 0x190, *(s32 *)(arg0 + 0x278), *(s32 *)(arg0 + 0x27C), *(s32 *)(arg0 + 0x280), *(s32 *)(arg0 + 0x284));
@@ -28896,8 +28896,8 @@ void fn_800ADC38(u8 *arg0, void *arg1) {
     extern u8 lbl_801AEEC0[];
     extern f32 lbl_8020114C, lbl_80201160, lbl_8020118C, lbl_8020119C;
     extern void fn_800A497C(u32, s32, u8, u8, u8);
-    extern void fn_800B0ABC(void *);
-    extern void fn_800B7A10(void *);
+    extern void fn_800B0ABC(void *, void *);
+    extern void fn_800B7A10(void *, void *);
     extern void fn_800B7AA0(void *, void *);
     extern void fn_80102F84(void *);
     extern void fn_80102FB0(void *, void *);
@@ -28922,8 +28922,8 @@ void fn_800ADC38(u8 *arg0, void *arg1) {
     u32 r3 = 0;
     u32 i;
     if (key != 0) {
-        u32 j;
         u16 *k = *(u16 **)(t + 8);
+        u32 j;
         for (j = 0; j < *(u16 *)(t + 2); j++, k++) {
             if (key == *k) {
                 r3 = (*(u32 **)(t + 4))[j];
@@ -28935,11 +28935,11 @@ void fn_800ADC38(u8 *arg0, void *arg1) {
     if (*(u32 *)(arg0 + 0x1C) != 0 || *(u32 *)(arg0 + 0x20) != 0) {
         fn_80102F84(spF0);
         if (*(u32 *)(arg0 + 0x1C) != 0) {
-            fn_800B7A10(spE0);
+            fn_800B7A10(spE0, *(void **)(arg0 + 0x1C));
             fn_800B7AA0(spE0, spF0);
         }
         if (*(u32 *)(arg0 + 0x20) != 0) {
-            fn_800B0ABC(spF0);
+            fn_800B0ABC(*(void **)(arg0 + 0x20), spF0);
         }
         fn_80102FE4(arg1, spF0, spF0);
     } else {
