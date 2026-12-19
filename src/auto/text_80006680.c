@@ -13760,6 +13760,7 @@ void fn_800AEC00(char *arg0) {
     s32 i;
     u32 t;
     BlkEC *p = &lbl_80196940;
+    u32 *pd = &p->d;
     if (p->a != 0) {
         m = *(unsigned long long *)(arg0 + 0x20);
         i = 0;
@@ -13770,9 +13771,9 @@ void fn_800AEC00(char *arg0) {
                     f = *lbl_801FF70C & 1;
                 }
                 if (f != 0) {
-                    if (i == p->c && p->d != 0) {
+                    if (i == p->c && *pd != 0) {
                         t = fn_80145108();
-                        fn_800AAE20(p->d);
+                        fn_800AAE20(*pd);
                         fn_800AE6FC(p->a, 2);
                         fn_800AAE20(t);
                     }
@@ -18170,6 +18171,7 @@ s32 fn_800E8F4C(struct { u8 pad[0x24]; s16 id; } *arg0, u16 arg1) {
     extern void fn_800E7D4C(s16, s32, s32);
     extern void fn_8008F5E8(s32, s16, s32, s32);
     extern void fn_8008F00C(void);
+    s32 pad[2];
     switch (arg1) {
     case 0x100:
         fn_80008924(lbl_8019E280);
