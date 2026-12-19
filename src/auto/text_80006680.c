@@ -793,7 +793,7 @@ extern s32 fn_8000CAD4(s32);
 extern s32 fn_8000E06C(void *, s32);
 extern void fn_8000E338(s32);
 extern s32 fn_800A5AC4(s32, s32);
-extern void fn_80067554(void *);
+extern s32 fn_80067554(void *);
 extern void fn_80067ED0(void *, s32);
 extern void fn_8008F5E8(s32, s32, s32, s32);
 s32 fn_80067514();
