@@ -2,6 +2,9 @@
 #include "common.h"
 typedef struct { s32 pad0; char *buf; char pad8[0x1c]; void *p24; void *p28; s32 cnt; } Fn14BF0;
 #define FN14BF0_W(o, v) (*(u32 *)(a->buf + (o)) = (v))
+extern char lbl_8017C234[];
+extern char lbl_8017C2EC[];
+extern f32 lbl_802002A8;
 typedef struct C91Item { u32 flags; u8 pad4[0x34]; void *unk38; void (*unk3C)(void *); } C91Item;
 typedef struct C91Node { C91Item *item; void *unk4; struct C91Node *next; } C91Node;
 typedef struct C91List { u8 pad0[0xC]; C91Node *head; s32 count; s32 cur; } C91List;
@@ -12751,10 +12754,10 @@ void fn_8003AEAC(void *p, int unused) {
 }
 
 void fn_8003B01C(void *arg0, int arg1) {
-    u16 fn_8003A930(void *, u16);
+    u16 fn_8003A930(void *, int);
     u16 fn_8003FB54(s32, u16, M2C_UNK);
     s32 fn_800468F4(M2C_UNK);
-    s16 var_r0;
+    s32 var_r0;
     s32 *temp_r4;
     s32 temp_r3;
     s32 temp_r3_2;
@@ -12762,9 +12765,9 @@ void fn_8003B01C(void *arg0, int arg1) {
     s32 var_r31;
     s32 var_r3;
     u16 temp_r3_4;
-    u16 var_r29;
-    u16 var_r30;
-    u16 var_r5;
+    s32 var_r29;
+    s32 var_r30;
+    s32 var_r5;
 
     var_r31 = 0;
     var_r30 = 0;
@@ -12776,14 +12779,14 @@ void fn_8003B01C(void *arg0, int arg1) {
         } else {
             var_r0 = temp_r3 + M2C_FIELD(arg0, s32 *, 0x190);
         }
-        if (var_r0 < 0) {
+        if (((var_r0 << 16) >> 16) < 0) {
             var_r3 = 0;
         } else {
             var_r3 = 1;
         }
         var_r31 = var_r3;
         if (M2C_FIELD(arg0, s32 *, 0x134) & 0x2000) {
-            var_r31 = var_r3 == 0;
+            var_r31 = !var_r3;
         }
         if ((s32) M2C_FIELD(arg0, s32 *, 0x10) == 0) {
             var_r30 = fn_8003A930(lbl_801AA6A0 + (M2C_FIELD(arg0, s32 *, 4) * 0x10) + 0x914, arg1);
@@ -12815,8 +12818,8 @@ void fn_8003B01C(void *arg0, int arg1) {
     if (var_r31 != 0) {
         var_r30 |= 0x100;
     }
-    temp_r4 = M2C_FIELD(arg0, s32 **, 0x3C);
     var_r5 = fn_8003FB54(M2C_FIELD(arg0, s32 *, 4), var_r30, 0);
+    temp_r4 = M2C_FIELD(arg0, s32 **, 0x3C);
     if (temp_r4 != NULL) {
         temp_r3_3 = *temp_r4;
         if (temp_r3_3 & 0x40000) {
@@ -12828,7 +12831,7 @@ void fn_8003B01C(void *arg0, int arg1) {
     M2C_FIELD(arg0, u16 *, 0x36E) = var_r5;
     M2C_FIELD(arg0, u16 *, 0x372) = (u16) (var_r5 & (var_r5 ^ M2C_FIELD(arg0, u16 *, 0x36C)));
     temp_r3_4 = M2C_FIELD(arg0, u16 *, 0x36C);
-    M2C_FIELD(arg0, s16 *, 0x374) = (s16) (temp_r3_4 & (var_r5 ^ temp_r3_4));
+    M2C_FIELD(arg0, u16 *, 0x374) = (u16) (temp_r3_4 & (var_r5 ^ temp_r3_4));
     M2C_FIELD(arg0, u16 *, 0x370) = (u16) M2C_FIELD(arg0, u16 *, 0x372);
 }
 
