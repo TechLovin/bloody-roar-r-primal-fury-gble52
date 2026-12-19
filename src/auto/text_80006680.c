@@ -336,6 +336,8 @@ typedef struct LblEnt { f32 v0, v1, v2, v3; } LblEnt;
 typedef struct LblObj { u8 pad0[4]; s16 unk4; u16 flags; u8 pad8[2]; u8 unkA; u8 padB; s16 unkC; u8 padE[2]; LblEnt e[4]; } LblObj;
 typedef struct SndObj { u8 pad0[8]; u32 flags; u8 pad1[0x33 - 0xC]; u8 unk33; u8 pad34; u8 unk35; u8 unk36; u8 unk37; } SndObj;
 typedef struct SndEnt { u8 pad[0x4c]; s32 unk4C; u8 pad50[4]; u8 unk54, unk55, unk56, unk57; u8 pad58[4]; s32 unk5C; } SndEnt;
+typedef struct SndSub68D8 { u8 p0[2]; u8 b2; u8 p3; u8 b4; u8 b5; u8 p6; u8 b7; s32 w8; } SndSub68D8;
+typedef struct SndO68D8 { void *unk0; s32 unk4; s32 unk8; f32 unkC; f32 unk10; f32 unk14; f32 unk18; s32 unk1C; SndSub68D8 *unk20; void *unk24; void *unk28; void *unk2C; u8 unk30; u8 unk31; u8 unk32; u8 unk33; u8 unk34; u8 unk35; u8 unk36; u8 unk37; } SndO68D8;
 void fn_800A497C(u32, s32, u8, u8, u8);
 void fn_800A6868(u8);
 extern f32 lbl_80201578;
@@ -3739,6 +3741,47 @@ u32 fn_8000E570(void) {
     return (*(u32 *)(r + 0x1C) + 0x1F) & ~0x1F;
 }
 
+u32 fn_8000E5AC(const char *name, void *dst) {
+    extern char lbl_801A8760[];
+    extern s32 fn_8000C13C();
+    extern void fn_8000C17C();
+    extern s32 fn_8000790C();
+    extern void fn_800077F8();
+    extern void fn_8000BA58();
+    extern s32 fn_8000E704();
+    extern void DCFlushRange(void *, u32);
+    E5AC *e = (E5AC *)fn_8000E46C(name);
+    s32 heap;
+    s32 buf;
+    s32 n;
+    if (e == NULL) {
+        return 0;
+    }
+    if (lbl_801FF4CC->f0 & 0x100) {
+        heap = 0;
+        buf = fn_8000C13C((e->f18 + 0x3F) & ~0x1F);
+        if (buf == 0) {
+            heap = 1;
+            buf = fn_8000790C(lbl_801A8760, (e->f18 + 0x3F) & ~0x1F);
+            if (buf == 0) {
+                *(s32 *)1 = 0;
+            }
+        }
+        fn_8000BA58((u8 *)lbl_801FF4CC + 8, buf, e->f14 & ~0x1F, (e->f18 + 0x3F) & ~0x1F);
+        n = fn_8000E704(dst, buf + (e->f14 & 0x1F), e->f18, e->f1c);
+        DCFlushRange(dst, (n + 0x1F) & ~0x1F);
+        if (heap == 0) {
+            fn_8000C17C(buf);
+        } else {
+            fn_800077F8(lbl_801A8760, buf);
+        }
+        return (n + 0x1F) & ~0x1F;
+    }
+    n = fn_8000E704(dst, e->f14, e->f18, e->f1c) + 0x1F;
+    DCFlushRange(dst, n & ~0x1F);
+    return n & ~0x1F;
+}
+
 u32 fn_8000E92C(s32 arg0) {
     u32 *p = (u32 *)(lbl_801A8D78 + 0x1370);
     *p &= ~0xC1;
@@ -4545,18 +4588,29 @@ void fn_80012874(void *arg0, f32 *arg1) {
 
 extern void fn_80102FB0(void *dst, void *src);
 void fn_8001295C(u8 *dst, u8 *src, s32 count) {
-    s32 i;
     s32 off;
+    s32 i;
     fn_80102FB0(src + 0x3C, dst + 0x3C);
     fn_80102FB0(src + 0x9C, dst + 0x9C);
     fn_80102FB0(src + 0xCC, dst + 0xCC);
+    i = 0;
     off = 0;
-    for (i = 0; i < count; i++) {
+    for (; i < count; i++) {
+        V3_8001295C *d, *s;
+        V4_8001295C *d4, *s4;
         fn_80102FB0(*(u8 **)(*(u8 **)(src + 0x38) + off + 0xA8) + 0x44, *(u8 **)(*(u8 **)(dst + 0x38) + off + 0xA8) + 0x44);
-        *(V3_8001295C *)(*(u8 **)(dst + 0x38) + off + 4) = *(V3_8001295C *)(*(u8 **)(src + 0x38) + off + 4);
-        *(V3_8001295C *)(*(u8 **)(dst + 0x38) + off + 0x14) = *(V3_8001295C *)(*(u8 **)(src + 0x38) + off + 0x14);
-        *(V3_8001295C *)(*(u8 **)(dst + 0x38) + off + 0x34) = *(V3_8001295C *)(*(u8 **)(src + 0x38) + off + 0x34);
-        *(V4_8001295C *)(*(u8 **)(dst + 0x38) + off + 0x24) = *(V4_8001295C *)(*(u8 **)(src + 0x38) + off + 0x24);
+        s = (V3_8001295C *)(*(u8 **)(src + 0x38) + off + 4);
+        d = (V3_8001295C *)(*(u8 **)(dst + 0x38) + off + 4);
+        d->x = s->x; d->y = s->y; d->z = s->z;
+        s = (V3_8001295C *)(*(u8 **)(src + 0x38) + off + 0x14);
+        d = (V3_8001295C *)(*(u8 **)(dst + 0x38) + off + 0x14);
+        d->x = s->x; d->y = s->y; d->z = s->z;
+        s = (V3_8001295C *)(*(u8 **)(src + 0x38) + off + 0x34);
+        d = (V3_8001295C *)(*(u8 **)(dst + 0x38) + off + 0x34);
+        d->x = s->x; d->y = s->y; d->z = s->z;
+        s4 = (V4_8001295C *)(*(u8 **)(src + 0x38) + off + 0x24);
+        d4 = (V4_8001295C *)(*(u8 **)(dst + 0x38) + off + 0x24);
+        d4->x = s4->x; d4->y = s4->y; d4->z = s4->z; d4->w = s4->w;
         off += 0xB4;
     }
 }
@@ -8179,24 +8233,25 @@ void fn_80026218(u32 arg0) {
     extern void fn_80026454();
     Set80026 *s = &lbl_801AB6B0;
     u32 v;
-    s32 i, j, n;
+    s32 i, j, n, k;
     fn_80026454(arg0);
     for (i = 0; i < s->n; i++) {
-        if (s->a[i] == arg0) return;
+        if (s->a[i] == arg0) goto done;
     }
     s->n++;
     s->a[i] = arg0;
     v = s->a[i];
     n = s->n - 1;
-    for (i = 0; i < n; i++) {
-        if (s->a[i] > v) {
-            for (j = n; j > i; j--) {
+    for (k = 0; k < n; k++) {
+        if (s->a[k] > v) {
+            for (j = n; j > k; j--) {
                 s->a[j] = s->a[j - 1];
             }
-            s->a[i] = v;
-            return;
+            s->a[k] = v;
+            break;
         }
     }
+done:;
 }
 
 void fn_80026370(void) {
@@ -11097,6 +11152,48 @@ s32 arg1;
     *(u32 *)(arg0 + 0xAC) |= 1;
     *(u32 *)(arg0 + *(s32 *)(g + 0x40) * 0xC + 0xA0) |= 6;
     fn_80040AD8(arg0, arg1);
+}
+
+void fn_80040D18(void *arg) {
+    u8 *arg0 = arg;
+    u8 *g = (u8 *)&lbl_801AAFF8;
+    s32 sel = lbl_801AA12C[2];
+    s16 *p = lbl_8017F0A0;
+    s16 *q;
+    s16 *q2;
+    s16 *r;
+    u8 *e;
+    s32 i;
+    if (*(s32 *)(g + 0x40) == 0) {
+        *(s32 *)(g + 0x40) = 2;
+    } else {
+        *(s32 *)(g + 0x40) = 6;
+    }
+    fn_80040E70(p, 7, 0);
+    q = p + 0x10;
+    fn_80040E70(q, 12, 0);
+    *(s32 *)(arg0 + 0x16C) = p[0x1B];
+    e = arg0;
+    q2 = q;
+    r = (s16 *)((u8 *)p + sel * 32 + 0xEC);
+    for (i = 0; i < *(s32 *)(g + 0x40); i++) {
+        *(s16 *)(e + 0xB0) = *p++;
+        *(s16 *)(e + 0xB2) = *q2++;
+        *(s16 *)(e + 0xB4) = (s16)(*r++ << 4);
+        e += 0xC;
+    }
+    *(u32 *)(arg0 + 0xAC) |= 1;
+    {
+        u8 *t = arg0 + *(s32 *)(g + 0x40) * 0xC;
+        *(u32 *)(t + 0xA0) |= 6;
+    }
+    {
+        s32 *d = (s32 *)g;
+        for (i = 0; i < *(s32 *)(g + 0x5C); i++) {
+            d[0x74 / 4] = *q++;
+            d++;
+        }
+    }
 }
 
 extern s32 fn_8003F258(s32, s32);
