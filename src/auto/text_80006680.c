@@ -13,14 +13,11 @@ static inline s32 fn_800BBC24_a(void) {
 }
 static inline s32 fn_800BBC24_b(s32 v) {
     extern void fn_800BBB58(s32);
-    if (v == 0) {
-        return 0;
+    if (v != 0 && v != 1) {
+        fn_800BBB58(1);
+        return 1;
     }
-    if (v == 1) {
-        return 0;
-    }
-    fn_800BBB58(1);
-    return 1;
+    return 0;
 }
 #define VM_BASE (*(s32 *)(*(u8 **)((u8 *)a0 + 0x10) + 0x5C))
 #define VM_SP (*(s32 **)(a1 + 0x5C))
@@ -56183,12 +56180,11 @@ void fn_800B37D8(void) {
     if (lbl_801AA188[0] != 0) {
         fn_801577BC();
     }
-    while (1) {
-        if (lbl_801AA188[0] != 0) {
-            fn_80157650();
-        }
-        if ((u8)fn_801507F8() != 0) break;
+loop:
+    if (lbl_801AA188[0] != 0) {
+        fn_80157650();
     }
+    if ((u8)fn_801507F8() == 0) goto loop;
     if (lbl_801AA188[0] != 0) {
         fn_801576A8();
     }
@@ -57727,26 +57723,7 @@ void fn_800BBBF8(void) {
 }
 
 void fn_800BBC24(void) {
-    extern s32 lbl_801FF7AC;
-    s32 fn_8011591C();
-    void fn_800BBB58(s32);
-    s32 v, r;
-    if (lbl_801FF7AC == 0) {
-        v = 1;
-    } else if (fn_8011591C() == 0) {
-        v = 3;
-    } else {
-        v = 0;
-    }
-    if (v == 0) {
-        r = 0;
-    } else if (v == 1) {
-        r = 0;
-    } else {
-        fn_800BBB58(1);
-        r = 1;
-    }
-    if (r != 0) {
+    if (fn_800BBC24_b(fn_800BBC24_a()) != 0) {
     }
 }
 
@@ -58634,17 +58611,16 @@ void fn_800BDFE8(s32 arg0);
 s32 fn_800BE6C8(s32);
 s32 fn_801107E0(s32);
 void fn_800BD940(s32 arg0) {
-    extern char lbl_801FF7C8;
-    extern char lbl_801FF7F8;
-    s32 off;
+    extern s32 lbl_801FF7C8[2];
+    extern s32 lbl_801FF7F8[2];
+    s32 *a = &lbl_801FF7C8[arg0];
+    s32 *b = &lbl_801FF7F8[arg0];
     if (fn_8010FFC0() == 1) {
-        off = arg0 * 4;
-        *(s32 *)(&lbl_801FF7C8 + off) = 1;
-        *(s32 *)(&lbl_801FF7F8 + off) = 0;
+        *a = 1;
+        *b = 0;
     } else {
-        off = arg0 * 4;
-        *(s32 *)(&lbl_801FF7C8 + off) = 0;
-        *(s32 *)(&lbl_801FF7F8 + off) = 1;
+        *a = 0;
+        *b = 1;
     }
 }
 
