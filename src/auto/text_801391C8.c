@@ -163,6 +163,17 @@ typedef struct BitReader {
     u32 *tree;
 } BitReader;
 
+typedef struct {
+    u8 pad0[4];
+    u8 *buf;
+    u16 w;
+    u16 h;
+    u16 stride;
+    u8 pad[0x38 - 0xE];
+} Fn171B14Ch;
+s32 fn_80171C50(void *);
+s32 fn_80171C90(BitReader *);
+
 extern char lbl_801A84F0[];
 extern char lbl_801A8534[];
 extern s32 lbl_801FCDC8[];
@@ -10200,14 +10211,16 @@ void fn_8017374C(s32 a, u8 *dst, s32 stride, u8 *st) {
 }
 
 void fn_80173784(void *a, u8 *dst, s32 stride, void *p, s32 w) {
-    Fn80173784St *st = p;
     s32 n = w - 1;
+    Fn80173784St *st = p;
+    u16 *q;
     st->f10 = *st->f8;
     st->f14 = *(u8 *)st->f8;
     while (n > 0) {
         st->f12 = st->f10;
-        st->f8 += 1;
-        st->f10 = *st->f8;
+        q = st->f8 + 1;
+        st->f8 = q;
+        st->f10 = *q;
         lbl_801A8558[*((u8 *)&st->f12 + 1)](a, dst, stride, st);
         dst += 4;
         n--;
