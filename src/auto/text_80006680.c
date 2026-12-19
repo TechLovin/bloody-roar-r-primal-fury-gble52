@@ -33782,3 +33782,29 @@ void *__va_arg(__va_list_struct *ap, unsigned char type) {
 }
 typedef struct Ent { s32 a; s32 b; s32 c; s32 d; u8 e; u8 pad; u16 f; s32 g; } Ent;
 extern void fn_800B1104(void);
+extern s32 lbl_801FF7AC;
+s32 fn_8011591C();
+void fn_800BBB58(s32);
+
+static inline s32 chk_state(void) {
+    s32 r;
+    if (lbl_801FF7AC == 0) {
+        r = 1;
+    } else if (fn_8011591C() == 0) {
+        r = 3;
+    } else {
+        r = 0;
+    }
+    return r;
+}
+
+static inline s32 chk_err(void) {
+    s32 r = chk_state();
+    if (r != 0) {
+        if (r != 1) {
+            fn_800BBB58(1);
+        }
+        return 1;
+    }
+    return 0;
+}
