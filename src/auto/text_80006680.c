@@ -1,6 +1,7 @@
 /* Functions from 0x80006680 to 0x800EBFE8, found by decomp-toolkit. */
 #include "common.h"
 void fn_800E4C50(s32 *);
+extern void fn_800F7D94(void *, s32);
 typedef struct SaveCtx { s32 state; s32 pad4; s16 timer; s16 padA; s32 padC[3]; s32 count; } SaveCtx;
 typedef struct { char b[0x80]; } PtclA;
 typedef struct { char b[0xB4]; } PtclB;
@@ -13688,7 +13689,6 @@ void fn_80029AC0(u8 *arg0, void *arg1, u32 *arg2) {
     extern int fn_800ED4AC(char *, char *, ...);
     extern void fn_800EF078(u8 *, char *);
     extern void fn_800EF0E8(u8 *, char *);
-    s32 *fl;
     St80026 *s = &lbl_801AB6B0;
     char *f = lbl_8017D658;
     u8 *p;
@@ -13697,7 +13697,7 @@ void fn_80029AC0(u8 *arg0, void *arg1, u32 *arg2) {
     s32 x, y;
     u32 t;
     char buf[0x80];
-    fl = &s->fC;
+    s32 *fl;
     p = *(u8 **)(*(u8 **)(arg0 + 0x10) + 0x38);
     if ((s->fC & 1) && p != 0 && s->f8 == *(s32 *)(p + 4)
         && ((s->fC & 0x20) || *(s32 *)(p + 0x230) == s->f10)) {
@@ -13705,6 +13705,7 @@ void fn_80029AC0(u8 *arg0, void *arg1, u32 *arg2) {
     } else {
         ok = 0;
     }
+    fl = &s->fC;
     if (ok) {
         x = (s16)(arg2[1] >> 16);
         y = (s16)arg2[1];
@@ -29158,14 +29159,14 @@ void fn_8008DBD8(s32 arg0) {
     void fn_800A6050(s32);
     s32 a[4][2] = {{3, 0}, {3, 1}, {2, 0}, {1, 0}};
     s32 b[4][2] = {{0x200, 0x200}, {0x200, 0x200}, {0x1A0, 0x1A0}, {0x160, 0x180}};
-    f32 *f = (f32 *)lbl_80188450;
     s32 i;
-    f[0x204 / 4] += 0.1f;
-    f[0x208 / 4] -= 0.1f;
-    f[0x20C / 4] += 0.1f;
-    f[0x214 / 4] += 0.2f;
-    f[0x218 / 4] -= 0.2f;
-    f[0x21C / 4] += 0.2f;
+    s32 j;
+    ((f32 *)lbl_80188450)[0x204 / 4] += 0.1f;
+    ((f32 *)lbl_80188450)[0x208 / 4] -= 0.1f;
+    ((f32 *)lbl_80188450)[0x20C / 4] += 0.1f;
+    ((f32 *)lbl_80188450)[0x214 / 4] += 0.2f;
+    ((f32 *)lbl_80188450)[0x218 / 4] -= 0.2f;
+    ((f32 *)lbl_80188450)[0x21C / 4] += 0.2f;
     for (i = 0; i < 4; i++) {
         fn_800A5F34(0x69, 3);
         fn_800A5F90((u8)a[i][0], (u8)a[i][1], 0);
@@ -29173,18 +29174,18 @@ void fn_8008DBD8(s32 arg0) {
         fn_800A6038((s16)b[i][0], (s16)b[i][0]);
         fn_800A6050(0xFF000080);
         fn_800A60AC(lbl_80200DE8);
-        fn_800A60C0(f[0x204 / 4 + i]);
+        fn_800A60C0(((f32 *)lbl_80188450)[0x204 / 4 + i]);
         fn_800A5FDC(0x4000);
         fn_800A6218();
     }
-    for (i = 0; i < 4; i++) {
+    for (j = 0; j < 4; j++) {
         fn_800A5F34(0x69, 4);
-        fn_800A5F90((u8)a[i][0], (u8)a[i][1], 0);
+        fn_800A5F90((u8)a[j][0], (u8)a[j][1], 0);
         fn_800A600C(0x280, 0x1E0);
-        fn_800A6038((s16)b[i][0], (s16)b[i][0]);
+        fn_800A6038((s16)b[j][0], (s16)b[j][0]);
         fn_800A6050(0x808080);
         fn_800A60AC(lbl_80200E68);
-        fn_800A60C0(f[0x214 / 4 + i]);
+        fn_800A60C0(((f32 *)lbl_80188450)[0x214 / 4 + j]);
         fn_800A5FDC(0x4000);
         fn_800A6218();
     }
@@ -47576,8 +47577,9 @@ s32 fn_800E2D6C(u8 *obj, u32 arg1) {
 extern f32 lbl_802014F0;
 extern f32 lbl_802014F4;
 extern f32 lbl_802014F8;
+#pragma inline_depth(0)
 f32 fn_800E3468(char *arg0, f32 *arg1, char *arg2) {
-    f32 m[3];
+    f32 m[12];
     f32 v[3];
     u32 sp14;
     f32 res = lbl_80201478;
@@ -47635,7 +47637,7 @@ f32 fn_800E3468(char *arg0, f32 *arg1, char *arg2) {
     }
     return res;
 }
-
+#pragma inline_depth(smart)
 extern s32 lbl_801FEEC0;
 extern s32 lbl_801FEEC4;
 #pragma dont_inline on
