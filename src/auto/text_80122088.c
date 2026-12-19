@@ -29,9 +29,9 @@ s32 fn_80122088(u16 a0, s16 a1, s32 a2, s32 a3, u32 a4, u8 a5, u8 a6, s32 a7, u8
                 else if (t < 0) nt = 0;
                 else nt = t;
                 if (!(flags & 0xC000)) {
-                    r = -1;
-                    if (fn_801352B8(a7, p8) != 0) {
-                        r = fn_80121E90(nt & 0x7F, a7, p8);
+                    if (fn_801352B8(a7, p8) != 0 && (r = fn_80121E90(nt & 0x7F, a7, p8), (u32)(r + 0x10000) != 0xFFFF)) {
+                    } else {
+                        r = -1;
                     }
                     if ((u32)(r + 0x10000) != 0xFFFF) return r;
                 }
