@@ -10918,6 +10918,7 @@ void *fn_80017C74(char *arg0, s32 arg1, s32 arg2, s32 arg3, LstHead *arg4) {
 void *fn_80017D7C(s32 *arg0, s32 arg1, s32 arg2, LstHead *arg3) {
     LstEnt *e;
     LstNode *p;
+    void *q;
     s32 f;
     arg3->cnt = 0;
     arg3->res = NULL;
@@ -10925,10 +10926,11 @@ void *fn_80017D7C(s32 *arg0, s32 arg1, s32 arg2, LstHead *arg3) {
         return NULL;
     }
     for (p = arg3->list; (e = p->ent) != (LstEnt *)1; p = p->next) {
+        q = e;
         f = e->flags;
         if ((f & arg2) == 0 && (f & arg1) != 0) {
             e->chain = NULL;
-            if (fn_80017E34(e, 0, arg0)) {
+            if (fn_80017E34(q, 0, arg0)) {
                 e->chain = arg3->res;
                 arg3->res = e;
                 arg3->cnt++;
@@ -56682,12 +56684,18 @@ void fn_800B77AC(f32 *a, f32 *b, f32 *c, f32 t) {
 extern f32 lbl_80201200;
 void fn_800B783C(f32 *a, f32 *b, f32 *c, f32 t) {
     f32 d[4];
-    f32 *p;
-    int i;
-    p = d;
-    for (i = 0; i < 4; i++) p[i] = b[i] - a[i];
-    for (i = 0; i < 4; i++) p[i] *= t;
-    for (i = 0; i < 4; i++) c[i] = a[i] + p[i];
+    d[0] = b[0] - a[0];
+    d[1] = b[1] - a[1];
+    d[2] = b[2] - a[2];
+    d[3] = b[3] - a[3];
+    d[0] *= t;
+    d[1] *= t;
+    d[2] *= t;
+    d[3] *= t;
+    c[0] = a[0] + d[0];
+    c[1] = a[1] + d[1];
+    c[2] = a[2] + d[2];
+    c[3] = a[3] + d[3];
 }
 
 #pragma auto_inline on
