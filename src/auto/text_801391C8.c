@@ -1,6 +1,14 @@
 /* Functions from 0x801391C8 to 0x8017882C, found by decomp-toolkit. */
 #include "common.h"
 extern u8 lbl_801FF228;
+typedef struct { s32 h; s32 st; s32 f8; u8 p0[0x38]; s32 f44; u8 p1[0x10]; u8 f5c; u8 p2[3]; } FA58Ent;
+typedef struct { u8 pad[0x1458]; FA58Ent e[3]; s32 f1578; u8 f157C[0x3c]; s32 f15b8; u8 p3[0x14]; u8 f15d0; u8 p4[3]; s32 f15d4; void (*f15d8)(void *); u8 p5[0x10]; s32 f15ec; s32 f15f0; } FA58G;
+static inline s32 fa58_find(FA58G *g, s32 v) {
+    if (g->e[0].st == v) return 0;
+    if (g->e[1].st == v) return 1;
+    if (g->e[2].st == v) return 2;
+    return -1;
+}
 extern u8 lbl_801FCE08[];
 extern f64 lbl_80201D30;
 extern f32 lbl_80201D38;
@@ -13737,11 +13745,12 @@ void fn_801662A8(void *arg0, f32 farg0) {
     f32 *v = arg0;
     f32 sp28, sp24;
     volatile f32 sp20;
-    f32 y = v[0xD];
+    f32 pad[4];
     f32 x = v[0xB];
     f32 z = v[0xC];
+    f32 y = v[0xD];
     f32 ang;
-    f32 s1, c1, s2, c2, len, t, a, b, p, q;
+    f32 s1, c1, s2, c2, t, a, b, p, q;
 
     sp28 = y;
     *(u32 *)&sp28 &= 0x7FFFFFFF;
@@ -13770,23 +13779,23 @@ void fn_801662A8(void *arg0, f32 farg0) {
     }
     s2 = fn_800F04D8(ang);
     c2 = fn_800F0344(ang);
-    len = y * y + (x * x + z * z);
-    if (len > lbl_80201EF4) {
-        f64 r0 = __frsqrte(len);
-        r0 = lbl_80201F00 * r0 * (lbl_80201F08 - ((f64) len * (r0 * r0)));
-        r0 = lbl_80201F00 * r0 * (lbl_80201F08 - ((f64) len * (r0 * r0)));
-        r0 = lbl_80201F00 * r0 * (lbl_80201F08 - ((f64) len * (r0 * r0)));
-        sp20 = (f32) ((f64) len * r0);
-        len = sp20;
+    x = y * y + (x * x + z * z);
+    if (x > lbl_80201EF4) {
+        f64 r0 = __frsqrte(x);
+        r0 = lbl_80201F00 * r0 * (lbl_80201F08 - ((f64) x * (r0 * r0)));
+        r0 = lbl_80201F00 * r0 * (lbl_80201F08 - ((f64) x * (r0 * r0)));
+        r0 = lbl_80201F00 * r0 * (lbl_80201F08 - ((f64) x * (r0 * r0)));
+        sp20 = (f32) ((f64) x * r0);
+        x = sp20;
     }
     {
         f64 d2 = lbl_80201F18 * fn_801592A8();
         f32 ang2 = (f32) (lbl_80201F10 * d2);
-        f32 g = len * fn_800F04D8(farg0);
+        f32 g = x * fn_800F04D8(farg0);
         a = g * fn_800F0344(ang2);
         b = g * fn_800F04D8(ang2);
         p = -a;
-        q = len * fn_800F0344(farg0);
+        q = x * fn_800F0344(farg0);
         v[0xB] = a * c2 + q * s2;
         v[0xC] = c2 * (q * s1) + (s2 * (p * s1) + b * c1);
         v[0xD] = c2 * (q * c1) + (s2 * (p * c1) - b * s1);
