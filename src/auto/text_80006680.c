@@ -1429,22 +1429,27 @@ void fn_80008910(f32 a, f32 b) {
 void fn_80008EC4(void) {
     int sp8;
     EN8EC4 *p;
+    f32 v, w, k;
     lbl_801A8958.g = lbl_80200188;
     lbl_801A8958.k = lbl_80200188;
     lbl_801A8958.l = lbl_80200188;
     if (lbl_801A8958.c != 0) {
+        k = lbl_80200194;
         for (p = (EN8EC4 *)lbl_801A8958.e; p != 0; p = p->next) {
-            if (p->unk4 != 0) continue;
-            if (lbl_80200194 != (f32)p->unk8) {
-                lbl_801A8958.g = (f32)p->unk8;
-                lbl_801A8958.k = (f32)p->unk8;
+            if (p->unk4 == 0) {
+                v = p->unk8;
+                if (k != v) {
+                    lbl_801A8958.g = v;
+                    lbl_801A8958.k = v;
+                }
+                w = p->unkC;
+                if (k != w) {
+                    lbl_801A8958.l = w;
+                }
+                fn_8000900C();
+                sp8 = p->unk10;
+                fn_80009420((char *)p + 0x1C, &sp8, p);
             }
-            if (lbl_80200194 != (f32)p->unkC) {
-                lbl_801A8958.l = (f32)p->unkC;
-            }
-            fn_8000900C();
-            sp8 = p->unk10;
-            fn_80009420((char *)p + 0x1C, &sp8, p);
         }
     }
 }
@@ -7485,11 +7490,11 @@ s32 fn_80031AF4(Unk31AF4A *arg0, Unk31AF4B *arg1) {
     }
     if (arg1->f120 & 0x80000000) {
         if (arg1->f270 != 0) {
-            arg1->f130 |= 0x08000000;
             var_r6 = (var_r6 * 0x99) / 128;
+            arg1->f130 |= 0x08000000;
         } else if (arg1->f26C != 0) {
-            arg1->f130 |= 0x08000000;
             var_r6 = (var_r6 * 0x99) / 128;
+            arg1->f130 |= 0x08000000;
         } else {
             var_r6 = (var_r6 << 7) / 128;
         }
@@ -13826,8 +13831,7 @@ void fn_800AEC00(char *arg0) {
     if (p->a != 0) {
         pd = &p->d;
         m = *(unsigned long long *)(arg0 + 0x20);
-        i = 0;
-        while (m != 0) {
+        for (i = 0; m != 0; m = fn_800EC534(m, 1)) {
             if ((m & 1) != 0) {
                 s32 f = lbl_801FF70C != 0 ? (*lbl_801FF70C & 1) : 0;
                 if (f != 0) {
@@ -13843,7 +13847,6 @@ void fn_800AEC00(char *arg0) {
                 }
             }
             i++;
-            m = fn_800EC534(m, 1);
         }
     }
 }
