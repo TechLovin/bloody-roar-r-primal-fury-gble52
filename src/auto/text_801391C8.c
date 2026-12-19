@@ -12445,7 +12445,7 @@ void fn_80150FAC(s32 *arg0, s8 arg1, s8 arg2, s32 arg3, s32 arg4, s32 arg5, s32 
         ang = fn_800F01E8((f32) arg2, (f32) arg1);
     }
     t = lbl_80201C88 * *(f32 *)(g + 0x18);
-    if (len >= (f32) (s8) g[0x15]) {
+    if (!(len < (f32) (s8) g[0x15])) {
         if (ang < lbl_80201C90 + t) {
             *arg0 |= arg5;
         }
