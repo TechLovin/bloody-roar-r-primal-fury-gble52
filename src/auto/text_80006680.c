@@ -5387,6 +5387,7 @@ void fn_80021D60(void) {
     *(s32 *)(lbl_801AA6A0 + 0x20) = 0;
 }
 
+#pragma dont_inline on
 void fn_80021D74(void *unused, s32 unused2) {
     if (lbl_801AAFF8.f10 == 2) {
         return;
