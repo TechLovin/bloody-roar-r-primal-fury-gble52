@@ -2749,9 +2749,18 @@ void fn_80009BA0(u8 *arg0, f32 farg1, f32 farg2, f32 farg3, f32 farg4) {
     extern f64 lbl_80200210;
     extern f64 lbl_80200218;
     extern f64 lbl_80200220;
-    f32 len = fsqrt_802001D0(farg3 * farg3 + farg4 * farg4);
-    f32 ang, t, diff;
+    f32 ang, t, diff, len;
     s32 old;
+    len = farg3 * farg3 + farg4 * farg4;
+    if (len > lbl_802001D0) {
+        volatile f32 s;
+        f64 r = __frsqrte(len);
+        r = lbl_802001D8 * r * -(((f64) len * (r * r)) - lbl_802001E0);
+        r = lbl_802001D8 * r * -(((f64) len * (r * r)) - lbl_802001E0);
+        r = lbl_802001D8 * r * -(((f64) len * (r * r)) - lbl_802001E0);
+        s = (f32) ((f64) len * r);
+        len = s;
+    }
     if (lbl_802001D0 == farg3) {
         if (farg4 >= lbl_802001D0) {
             ang = lbl_802001E8;
@@ -12227,7 +12236,7 @@ s32 fn_8002E5A8(u8 *arg0, s32 arg1) {
 }
 
 extern s32 fn_8002F7A4(u8 *);
-s32 fn_8002E8A4(u8 *arg0) {
+s32 fn_8002E8A4(u8 *arg0, s32 arg1) {
     s32 r = 1;
     if (*(s32 *)(arg0 + 0xE0) != 0) {
         *(s32 *)(arg0 + 0xE0) = *(s32 *)(arg0 + 0xE0) - 1;
