@@ -3667,8 +3667,9 @@ u32 __OSSetExceptionHandler(u8 type, u32 handler) {
 }
 
 u32 __OSGetExceptionHandler(u8 type) {
-    u32 idx = type;
-    return OSExceptionTable_801FF940[idx];
+    u32 *table = OSExceptionTable_801FF940;
+    u32 off = type * 4;
+    return *(u32 *)((u8 *)table + off);
 }
 
 void __OSPSInit(void) {
@@ -4225,6 +4226,11 @@ void __OSStopAudioSystem(void) {
     while ((s32)(OSGetTick() - t) < 0x2C) {}
     dsp[5] |= 1;
     while (dsp[5] & 1) {}
+}
+
+void DCEnable(void) {
+    __sync();
+    __mtspr(1008, __mfspr(1008) | 0x4000);
 }
 
 void DCFlushRangeNoSync(u8 *addr, u32 nBytes) {
@@ -7807,14 +7813,13 @@ s32 fn_80100818(s32 chan) {
 }
 #pragma peephole reset
 void fn_80100894(s32 arg0, u32 arg1) {
-    u32 *r = (u32 *)0xCC006400;
-    *(u32 *)((u8 *)r + arg0 * 12) = arg1;
+    volatile u32 *p = (volatile u32 *)0xCC006400;
+    p = (volatile u32 *)((u8 *)p + arg0 * 12);
+    *p = arg1;
 }
 
 void fn_801008A8(void) {
-    u32 v = 0x80000000;
-    volatile u32 *r = (volatile u32 *)0xCC006400;
-    r[0x38 / 4] = v;
+    *(volatile u32 *)0xCC006438 = 0x80000000;
 }
 
 u32 SISetXY(u32 x, u32 y) {
@@ -12604,6 +12609,83 @@ void fn_8010AA90(u32 unused, void *arg1) {
     OSSetCurrentContext(arg1);
 }
 
+void fn_8010AB08(void) {
+    extern volatile u16 __DSPRegs[];
+    extern s32 lbl_801FFB8C;
+    extern s32 lbl_801FFB90;
+    extern s32 lbl_801FFB94;
+    extern void DCFlushRange(void *, u32);
+    extern void DCInvalidateRange(void *, u32);
+    extern void *memset(void *, s32, u32);
+    extern void fn_800F6458();
+#define ARDMA(mem, aram, rd) \
+    __DSPRegs[0x20 / 2] = (u16)((__DSPRegs[0x20 / 2] & ~0x3FF) | ((u32)(mem) >> 16)); \
+    __DSPRegs[0x22 / 2] = (u16)((__DSPRegs[0x22 / 2] & ~0xFFE0) | ((u32)(mem) & 0xFFFF)); \
+    __DSPRegs[0x24 / 2] = (u16)((__DSPRegs[0x24 / 2] & ~0x3FF) | ((u32)(aram) >> 16)); \
+    __DSPRegs[0x26 / 2] = (u16)((__DSPRegs[0x26 / 2] & ~0xFFE0) | ((u32)(aram) & 0xFFFF)); \
+    if (rd) __DSPRegs[0x28 / 2] = (u16)(__DSPRegs[0x28 / 2] | 0x8000); \
+    else __DSPRegs[0x28 / 2] = (u16)(__DSPRegs[0x28 / 2] & ~0x8000); \
+    __DSPRegs[0x28 / 2] = (u16)(__DSPRegs[0x28 / 2] & ~0x3FF); \
+    __DSPRegs[0x2A / 2] = (u16)((__DSPRegs[0x2A / 2] & ~0xFFE0) | 0x20); \
+    while (__DSPRegs[5] & 0x200) { } \
+    __DSPRegs[5] = (u16)((__DSPRegs[5] & ~0x88) | 0x20);
+    u32 buf1[0x10];
+    u32 buf2[0x10];
+    u32 buf3[0x10];
+    u32 *test_data = (u32 *)(((u32)buf1 + 0x1F) & ~0x1F);
+    u32 *dummy = (u32 *)(((u32)buf2 + 0x1F) & ~0x1F);
+    u32 *buffer = (u32 *)(((u32)buf3 + 0x1F) & ~0x1F);
+    u32 base;
+    u32 size;
+    s32 i;
+    while (!(__DSPRegs[0x16 / 2] & 1)) { }
+    lbl_801FFB90 = 0x1000000;
+    __DSPRegs[9] = (u16)((__DSPRegs[9] & ~0x3F) | 0x23);
+    base = 0x1000000;
+    size = 3;
+    for (i = 0; i < 8; i++) {
+        test_data[i] = 0xDEADBEEF;
+        dummy[i] = 0xBAD0BAD0;
+    }
+    DCFlushRange(test_data, 0x20);
+    DCFlushRange(dummy, 0x20);
+    lbl_801FFB94 = 0;
+    ARDMA(dummy, base, 0);
+    ARDMA(dummy, base + 0x200000, 0);
+    ARDMA(dummy, base + 0x1000000, 0);
+    ARDMA(dummy, base + 0x200, 0);
+    ARDMA(dummy, base + 0x400000, 0);
+    memset(buffer, 0, 0x20);
+    DCFlushRange(buffer, 0x20);
+    ARDMA(test_data, base, 0);
+    DCInvalidateRange(buffer, 0x20);
+    ARDMA(buffer, base, 1);
+    fn_800F6458();
+    if (buffer[0] == test_data[0]) {
+        memset(buffer, 0, 0x20);
+        DCFlushRange(buffer, 0x20);
+        ARDMA(buffer, base + 0x200000, 1);
+        fn_800F6458();
+        if (buffer[0] == test_data[0]) {
+            lbl_801FFB94 = 0x200000;
+            base += 0x200000;
+        } else {
+            memset(buffer, 0, 0x20);
+            DCFlushRange(buffer, 0x20);
+            ARDMA(buffer, base + 0x1000000, 1);
+            fn_800F6458();
+            if (buffer[0] == test_data[0]) {
+                lbl_801FFB94 = 0x400000;
+                size |= 8;
+                base += 0x400000;
+            }
+        }
+        __DSPRegs[9] = (u16)((__DSPRegs[9] & ~0x3F) | size);
+    }
+    *(volatile s32 *)0xC00000D0 = base;
+    lbl_801FFB8C = base;
+}
+
 void fn_8010B41C(void) {
     extern QEnt *lbl_801FFBB0;
     extern QEnt *lbl_801FFBBC;
@@ -13791,6 +13873,122 @@ s32 fn_8010D838(void) {
         return 4;
     }
     return r;
+}
+
+s32 fn_8010D8CC(s32 arg0, u32 *arg1) {
+    extern void fn_800EEEB0();
+    extern s32 fn_800EEEB8(u32);
+    extern u32 OSGetTick(void);
+    extern s32 fn_8010D838(void);
+    extern s32 fn_8010D6F4(s32, u32, u32 *, s32, s32);
+    extern void DCFlushRange(void *, u32);
+    extern void DCInvalidateRange(void *, u32);
+    extern void fn_8010B8B4(void *, void *, s32);
+    extern void fn_8010E408(u32);
+    extern void fn_8010E478(char *);
+    extern char lbl_801A1380[];
+    u32 *buf2;
+    u32 *buf;
+    u32 *blk;
+    u32 *d30;
+    u32 *q;
+    char *p;
+    u32 key;
+    u32 r;
+    u32 w[21];
+    u32 lo[22];
+    u32 a, b, c, d, e;
+    s32 len;
+    s32 len2;
+    u32 n;
+    u32 k;
+    p = lbl_801D0ED8 + arg0 * 0x110;
+    q = (u32 *)p;
+    d30 = (u32 *)(p + 0x30);
+    blk = *(u32 **)(p + 0x80);
+    buf = (u32 *)(((u32)blk + 0x2F) & ~0x1F);
+    buf2 = buf + 8;
+    OSGetTick();
+    fn_800EEEB0();
+    key = 0x7FEC8000;
+    key = (key | fn_800EEEB8(0x7FED0000)) & 0xFFFFF000;
+    len = fn_8010D838();
+    if (fn_8010D6F4(arg0, key, w, len, 0) < 0) {
+        return -3;
+    }
+    n = len * 8 + 1;
+    for (k = 0; k < n; k++) {
+        key = (key >> 1) | ((~(key ^ (key >> 7) ^ (key >> 15) ^ (key >> 23)) << 30) & 0x40000000);
+    }
+    q[10] = key | (~(key ^ (key >> 7) ^ (key >> 15) ^ (key >> 23)) << 31);
+    q[10] = fn_8010D588(q[10]);
+    len2 = fn_8010D838();
+    if (fn_8010D6F4(arg0, 0, w, len2 + 0x14, 1) < 0) {
+        return -3;
+    }
+    r = q[10];
+    a = w[0] ^ r;
+    for (k = 0; k < 32; k++) {
+        r = (r << 1) | ((~(r ^ (r << 7) ^ (r << 15) ^ (r << 23)) >> 30) & 2);
+    }
+    r = r | (~(r ^ (r << 7) ^ (r << 15) ^ (r << 23)) >> 31);
+    q[10] = r;
+    r = q[10];
+    b = w[1] ^ r;
+    for (k = 0; k < 32; k++) {
+        r = (r << 1) | ((~(r ^ (r << 7) ^ (r << 15) ^ (r << 23)) >> 30) & 2);
+    }
+    r = r | (~(r ^ (r << 7) ^ (r << 15) ^ (r << 23)) >> 31);
+    q[10] = r;
+    r = q[10];
+    c = w[2] ^ r;
+    for (k = 0; k < 32; k++) {
+        r = (r << 1) | ((~(r ^ (r << 7) ^ (r << 15) ^ (r << 23)) >> 30) & 2);
+    }
+    r = r | (~(r ^ (r << 7) ^ (r << 15) ^ (r << 23)) >> 31);
+    q[10] = r;
+    r = q[10];
+    d = w[3] ^ r;
+    for (k = 0; k < 32; k++) {
+        r = (r << 1) | ((~(r ^ (r << 7) ^ (r << 15) ^ (r << 23)) >> 30) & 2);
+    }
+    r = r | (~(r ^ (r << 7) ^ (r << 15) ^ (r << 23)) >> 31);
+    q[10] = r;
+    n = len2 * 8;
+    r = q[10];
+    e = w[4] ^ r;
+    for (k = 0; k < n; k++) {
+        r = (r << 1) | ((~(r ^ (r << 7) ^ (r << 15) ^ (r << 23)) >> 30) & 2);
+    }
+    r = r | (~(r ^ (r << 7) ^ (r << 15) ^ (r << 23)) >> 31);
+    q[10] = r;
+    for (k = 0; k < 33; k++) {
+        r = (r << 1) | ((~(r ^ (r << 7) ^ (r << 15) ^ (r << 23)) >> 30) & 2);
+    }
+    q[10] = r | (~(r ^ (r << 7) ^ (r << 15) ^ (r << 23)) >> 31);
+    buf[0] = d;
+    buf[1] = e;
+    blk[0] = (u32)buf;
+    blk[1] = 8;
+    blk[3] = (u32)buf2;
+    blk[2] = 0;
+    DCFlushRange(buf, 8);
+    DCInvalidateRange(buf2, 4);
+    DCFlushRange(blk, 0x10);
+    d30[1] = 0xFF;
+    d30[3] = (u32)lbl_801A1380 + 0x80000000;
+    d30[4] = 0x160;
+    d30[5] = 0;
+    d30[9] = 0x10;
+    d30[10] = (u32)fn_8010E408;
+    d30[11] = 0;
+    d30[12] = (u32)fn_8010E478;
+    d30[13] = 0;
+    fn_8010B8B4(d30, fn_8010E408, 0x10);
+    arg1[0] = a;
+    arg1[1] = b;
+    arg1[2] = c;
+    return 0;
 }
 
 void fn_8010E408(u32 arg0) {
@@ -18161,7 +18359,7 @@ void __GXInitGX(void) {
     extern void fn_8011992C(u8);
     extern void fn_80119994(u16, u16, u16, u16);
     extern void fn_80119B14(u16, u16);
-    extern u32 fn_80119D70(u16, f32);
+    extern u32 fn_80119D70(f32);
     extern void fn_80119CC8(s32);
     extern void fn_80119CF4(u32);
     extern void fn_80119E44(u8 *, u32);
@@ -18218,7 +18416,6 @@ void __GXInitGX(void) {
     s32 i;
     u8 *fmt;
     u8 dbl;
-    u16 w;
     switch (VIGetTvFormat()) {
     case 0: fmt = lbl_801A1980; break;
     case 1: fmt = lbl_801A1AE8; break;
@@ -18349,8 +18546,7 @@ void __GXInitGX(void) {
     fn_8011D684(fmt[0x18], dbl);
     fn_80119994(0, 0, *(u16 *)(fmt + 4), *(u16 *)(fmt + 6));
     fn_80119B14(*(u16 *)(fmt + 4), *(u16 *)(fmt + 6));
-    w = *(u16 *)(fmt + 8);
-    fn_80119D70(w, (f32)w / (f32)*(u16 *)(fmt + 6));
+    fn_80119D70((f32)*(u16 *)(fmt + 8) / (f32)*(u16 *)(fmt + 6));
     fn_80119CF4(3);
     fn_80119EAC(fmt[0x19], fmt + 0x1A, 1, fmt + 0x32);
     fn_8011A0D4(0);
@@ -18950,8 +19146,8 @@ void fn_80119280(void) {
     *(u16 *)(g + 2) = 0;
 }
 
-void fn_801192A4(u32 arg0, u32 arg1) {
-    M2C_FIELD(__peReg, u16 *, 6) = (u16) ((arg1 & 0xFF) | (arg0 << 8));
+void fn_801192A4(s32 arg0, u8 arg1) {
+    M2C_FIELD(__peReg, u16 *, 6) = (u16) ((arg0 << 8) | arg1);
 }
 
 void fn_801192B8(s32 arg0) {
