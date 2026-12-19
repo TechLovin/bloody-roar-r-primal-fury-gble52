@@ -2038,6 +2038,107 @@ void fn_800F331C(s32 arg0) {
     return;
 }
 
+s32 fn_800F33A0(u32 arg0, s32 arg1, u32 *arg2, u8 *arg3, s32 arg4, s32 arg5) {
+    s32 sp14;
+    void *sp10;
+    s32 spC;
+    u16 spA;
+    u8 sp8;
+    s32 err;
+    s32 done;
+    s32 flag;
+    u16 len;
+    u32 off;
+    void *p;
+
+    if (arg1 == 0 || *arg2 == 0) {
+        return 2;
+    }
+    *arg3 = 0;
+    done = 0;
+    off = 0;
+    err = 0;
+    while (done == 0 && off < *arg2 && err == 0 && *arg3 == 0) {
+        u32 rem = *arg2 - off;
+        if (rem > 0x800) {
+            len = 0x800;
+        } else {
+            len = rem;
+        }
+        err = fn_800F16D0(&spC, &sp10);
+        if (err == 0) {
+            s32 r;
+            if (((FnBuf *)sp10)->unkC >= 0x880) {
+                r = 0x301;
+            } else {
+                u8 c = arg5 ? 0xD1 : 0xD0;
+                u32 i = ((FnBuf *)sp10)->unkC;
+                r = 0;
+                ((FnBuf *)sp10)->unkC = i + 1;
+                ((u8 *)sp10)[i + 0x10] = c;
+                ((FnBuf *)sp10)->unk8 = ((FnBuf *)sp10)->unk8 + 1;
+            }
+            err = r;
+        }
+        if (err == 0) {
+            err = fn_800F19F4(sp10, arg0);
+        }
+        if (err == 0) {
+            err = fn_800F19A0(sp10, len);
+        }
+        if (arg5 == 0 && err == 0) {
+            err = fn_800F1AE0(sp10, (u8 *)arg1 + off, len);
+        }
+        if (err == 0) {
+            if (arg4 != 0) {
+                flag = 0;
+                spA = 0;
+                sp8 = 0;
+                if (arg5 != 0 && arg0 == 0) {
+                    flag = 1;
+                }
+                err = fn_800F3678(sp10, &sp14, 5, 3, flag == 0);
+                if (err == 0) {
+                    p = fn_800F176C(sp14);
+                    fn_800F1840((u32 *)p, 2);
+                }
+                if (err == 0) {
+                    err = fn_800F1BC4(p, &sp8);
+                }
+                if (err == 0) {
+                    err = fn_800F1BE8(p, (u8 *)&spA);
+                }
+                if (arg5 != 0 && err == 0) {
+                    if (((FnBuf *)p)->unk8 != (u32)(spA + 5)) {
+                        spA = ((FnBuf *)p)->unk8 - 5;
+                        if (sp8 == 0) {
+                            sp8 = 1;
+                        }
+                    }
+                    if (spA <= len) {
+                        err = fn_800F1DA8(p, (u8 *)arg1 + off, spA);
+                    }
+                }
+                if (spA != len) {
+                    if ((arg5 == 0 || spA >= len) && sp8 == 0) {
+                        sp8 = 1;
+                    }
+                    len = spA;
+                    done = 1;
+                }
+                *arg3 = sp8;
+                fn_800F1798(sp14);
+            } else {
+                err = fn_800F1628((s32 *)sp10);
+            }
+        }
+        fn_800F1798(spC);
+        off += len;
+    }
+    *arg2 = off;
+    return err;
+}
+
 s32 fn_800F3678(void *arg0, s32 *arg1, s32 arg2, s32 arg3, s32 arg4) {
     s32 r30;
     Buf800F2 *p;
@@ -4493,6 +4594,80 @@ void __OSInterruptInit(void) {
     ((u32 *)0xCC003000)[1] = 0xF0;
     __OSMaskInterrupts(0xFFFFFFE0);
     __OSSetExceptionHandler(4, (u32)ExternalInterruptHandler);
+}
+
+u32 fn_800F9F9C(u32 mask, u32 cur) {
+    u32 reg;
+    switch (__cntlzw(mask)) {
+    case 0: case 1: case 2: case 3: case 4:
+        reg = 0;
+        if (!(cur & 0x80000000)) reg |= 1;
+        if (!(cur & 0x40000000)) reg |= 2;
+        if (!(cur & 0x20000000)) reg |= 4;
+        if (!(cur & 0x10000000)) reg |= 8;
+        if (!(cur & 0x08000000)) reg |= 0x10;
+        *(u16 *)0xCC00401C = reg;
+        mask &= 0x07FFFFFF;
+        break;
+    case 5: case 6: case 7:
+        reg = *(u16 *)0xCC00500A;
+        reg &= ~0x1F8;
+        if (!(cur & 0x04000000)) reg |= 0x10;
+        if (!(cur & 0x02000000)) reg |= 0x40;
+        if (!(cur & 0x01000000)) reg |= 0x100;
+        *(u16 *)0xCC00500A = reg;
+        mask &= 0xF8FFFFFF;
+        break;
+    case 8:
+        reg = *(u32 *)0xCC006C00;
+        reg &= ~0x2C;
+        if (!(cur & 0x00800000)) reg |= 4;
+        *(u32 *)0xCC006C00 = reg;
+        mask &= 0xFF7FFFFF;
+        break;
+    case 9: case 10: case 11:
+        reg = *(u32 *)0xCC006800;
+        reg &= ~0x2C05;
+        if (!(cur & 0x00400000)) reg |= 1;
+        if (!(cur & 0x00200000)) reg |= 4;
+        if (!(cur & 0x00100000)) reg |= 0x400;
+        *(u32 *)0xCC006800 = reg;
+        mask &= 0xFF8FFFFF;
+        break;
+    case 12: case 13: case 14:
+        reg = *(u32 *)0xCC006814;
+        reg &= ~0xC05;
+        if (!(cur & 0x00080000)) reg |= 1;
+        if (!(cur & 0x00040000)) reg |= 4;
+        if (!(cur & 0x00020000)) reg |= 0x400;
+        *(u32 *)0xCC006814 = reg;
+        mask &= 0xFFF1FFFF;
+        break;
+    case 15: case 16:
+        reg = *(u32 *)0xCC006828;
+        reg &= ~0xF;
+        if (!(cur & 0x00010000)) reg |= 1;
+        if (!(cur & 0x00008000)) reg |= 4;
+        *(u32 *)0xCC006828 = reg;
+        mask &= 0xFFFE7FFF;
+        break;
+    case 17: case 18: case 19: case 20: case 21: case 22: case 23: case 24: case 25: case 26:
+        reg = 0xF0;
+        if (!(cur & 0x4000)) reg |= 0x800;
+        if (!(cur & 0x800)) reg |= 8;
+        if (!(cur & 0x400)) reg |= 4;
+        if (!(cur & 0x200)) reg |= 2;
+        if (!(cur & 0x100)) reg |= 1;
+        if (!(cur & 0x80)) reg |= 0x100;
+        if (!(cur & 0x40)) reg |= 0x1000;
+        if (!(cur & 0x2000)) reg |= 0x200;
+        if (!(cur & 0x1000)) reg |= 0x400;
+        if (!(cur & 0x20)) reg |= 0x2000;
+        *(u32 *)0xCC003004 = reg;
+        mask &= 0xFFFF801F;
+        break;
+    }
+    return mask;
 }
 
 u32 __OSMaskInterrupts(u32 mask) {
@@ -7035,14 +7210,13 @@ s32 SITransfer(s32 chan, u32 output, u32 outputBytes, u32 input, u32 inputBytes,
 
 void GetTypeCallback(s32 chan, u32 type) {
     u32 *ty = &Type_801A07F4[chan];
-    u8 *base = (u8 *)&Packet_801D0900;
     u32 sr, bit, poll, id, hit;
     s32 i;
     void (**cb)(s32, u32);
 
     *ty &= ~0x80;
     *ty |= type;
-    *(s64 *)(base + 0x120 + chan * 8) = __OSGetSystemTime();
+    *(s64 *)(PKT + 0x120 + chan * 8) = __OSGetSystemTime();
     bit = 0x80000000 >> chan;
     poll = lbl_801FF9F8;
     sr = *ty;
@@ -7051,7 +7225,7 @@ void GetTypeCallback(s32 chan, u32 type) {
     if ((type & 0xF) || (sr & 0x18000000) != 0x08000000 || !(sr & 0x80000000) || (sr & 0x04000000)) {
         fn_800FC33C(chan, 0);
         sr = *ty;
-        cb = (void (**)(s32, u32))(base + chan * 16 + 0x160);
+        cb = (void (**)(s32, u32))(PKT + chan * 16 + 0x160);
         for (i = 0; i < 4; i++, cb++) {
             void (*f)(s32, u32) = *cb;
             if (f) {
@@ -7064,9 +7238,9 @@ void GetTypeCallback(s32 chan, u32 type) {
     id = (u32)fn_800FC2B8(chan) << 8;
     id &= 0xFFFF00;
     if (hit && (id & 0x100000)) {
-        *(u32 *)(base + chan * 4 + 0x1F0) = (id & 0xCFFF00) | 0x4E100000;
+        *(u32 *)(PKT + chan * 4 + 0x1F0) = (id & 0xCFFF00) | 0x4E100000;
         *ty = 0x80;
-        SITransfer(chan, (u32)(base + chan * 4 + 0x1F0), 3, (u32)ty, 3, (u32)GetTypeCallback, 0);
+        SITransfer(chan, (u32)(PKT + chan * 4 + 0x1F0), 3, (u32)ty, 3, (u32)GetTypeCallback, 0);
         return;
     }
     if (sr & 0x100000) {
@@ -7075,23 +7249,23 @@ void GetTypeCallback(s32 chan, u32 type) {
                 id = (sr & 0xCFFF00) | 0x100000;
                 fn_800FC33C(chan, id >> 8);
             }
-            *(u32 *)(base + chan * 4 + 0x1F0) = id | 0x4E000000;
+            *(u32 *)(PKT + chan * 4 + 0x1F0) = id | 0x4E000000;
             *ty = 0x80;
-            SITransfer(chan, (u32)(base + chan * 4 + 0x1F0), 3, (u32)ty, 3, (u32)GetTypeCallback, 0);
+            SITransfer(chan, (u32)(PKT + chan * 4 + 0x1F0), 3, (u32)ty, 3, (u32)GetTypeCallback, 0);
             return;
         }
     } else if (sr & 0x40000000) {
         sr = (sr & 0xCFFF00) | 0x100000;
         fn_800FC33C(chan, sr >> 8);
-        *(u32 *)(base + chan * 4 + 0x1F0) = sr | 0x4E000000;
+        *(u32 *)(PKT + chan * 4 + 0x1F0) = sr | 0x4E000000;
         *ty = 0x80;
-        SITransfer(chan, (u32)(base + chan * 4 + 0x1F0), 3, (u32)ty, 3, (u32)GetTypeCallback, 0);
+        SITransfer(chan, (u32)(PKT + chan * 4 + 0x1F0), 3, (u32)ty, 3, (u32)GetTypeCallback, 0);
         return;
     } else {
         fn_800FC33C(chan, 0);
     }
     sr = *ty;
-    cb = (void (**)(s32, u32))(base + chan * 16 + 0x160);
+    cb = (void (**)(s32, u32))(PKT + chan * 16 + 0x160);
     for (i = 0; i < 4; i++, cb++) {
         void (*f)(s32, u32) = *cb;
         if (f) {
@@ -7366,41 +7540,41 @@ void fn_80101E60(void *a0, void *a1, void *a2, void *a3, void *a4) {
     u32 *arg3 = a3;
     u32 *arg4 = a4;
     s32 temp_r31;
-    s32 temp_r31_2;
-    u32 temp_r8;
-    u32 temp_r8_2;
     u32 var_r10;
-    u32 var_r8;
-    u32 var_r8_2;
+    u32 tmp;
+    s32 f20;
+    u16 fA;
 
     temp_r31 = arg0->unk2C << 5;
+    f20 = arg0->unk20;
+    fA = arg0->unkA;
     *arg1 = arg0->unk30 + (((arg0->unk16 * 2) & 0xFFFFFFE0) + (temp_r31 * arg0->unkE));
-    if (arg0->unk20 == 0) {
-        var_r8 = *arg1;
+    if (f20 == 0) {
+        *arg2 = *arg1;
     } else {
-        var_r8 = *arg1 + temp_r31;
+        *arg2 = *arg1 + temp_r31;
     }
-    *arg2 = var_r8;
-    if ((s32) (arg0->unkA % 2) == 1) {
-        temp_r8 = *arg1;
+    if ((s32) (fA % 2) == 1) {
+        tmp = *arg1;
         *arg1 = *arg2;
-        *arg2 = temp_r8;
+        *arg2 = tmp;
     }
     *arg1 &= 0x3FFFFFFF;
     *arg2 &= 0x3FFFFFFF;
     if (arg0->unk44 != 0) {
-        temp_r31_2 = arg0->unk2C << 5;
-        *arg3 = arg0->unk48 + (((arg0->unk16 * 2) & 0xFFFFFFE0) + (temp_r31_2 * arg0->unkE));
-        if (arg0->unk20 == 0) {
-            var_r8_2 = *arg3;
+        temp_r31 = arg0->unk2C << 5;
+        f20 = arg0->unk20;
+        fA = arg0->unkA;
+        *arg3 = arg0->unk48 + (((arg0->unk16 * 2) & 0xFFFFFFE0) + (temp_r31 * arg0->unkE));
+        if (f20 == 0) {
+            *arg4 = *arg3;
         } else {
-            var_r8_2 = *arg3 + temp_r31_2;
+            *arg4 = *arg3 + temp_r31;
         }
-        *arg4 = var_r8_2;
-        if ((s32) (arg0->unkA % 2) == 1) {
-            temp_r8_2 = *arg3;
+        if ((s32) (fA % 2) == 1) {
+            tmp = *arg3;
             *arg3 = *arg4;
-            *arg4 = temp_r8_2;
+            *arg4 = tmp;
         }
         *arg3 &= 0x3FFFFFFF;
         *arg4 &= 0x3FFFFFFF;
@@ -9347,11 +9521,7 @@ void fn_80106A18(s32 *blk) {
         u32 rem;
         DI_ACK();
         rem = blk[5] - blk[8];
-        if (rem > 0x80000) {
-            blk[7] = 0x80000;
-        } else {
-            blk[7] = rem;
-        }
+        blk[7] = (rem > 0x80000) ? 0x80000 : rem;
         fn_801042B8(blk[6] + blk[8], blk[7], blk[4] + blk[8], fn_80106CD8);
         break;
     }
