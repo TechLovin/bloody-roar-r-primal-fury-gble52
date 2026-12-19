@@ -37,6 +37,11 @@ extern void fn_8013C52C(u32);
 extern s32 fn_80157BD0(s32);
 typedef struct S9E0 { u8 pad0[0xC]; s32 fC; u8 pad10[0x64 - 0x10]; s32 f64; s32 f68; s32 *f6C; u8 f70; } S9E0;
 extern u8 lbl_801A665C[];
+typedef struct LNode4D4 { struct LNode4D4 *next; u8 pad4[0xF]; u8 f13; } LNode4D4;
+typedef struct Hd4D4 { u8 pad0[0x14]; LNode4D4 *f14; } Hd4D4;
+typedef struct Obj4D4 { u8 pad0[0x14]; u32 f14; s32 f18; u8 pad1c[0x7C - 0x1C]; Hd4D4 *f7C; s32 f80; } Obj4D4;
+typedef struct Src4D4 { u8 pad0[8]; s32 f8; s32 fC; u32 f10; } Src4D4;
+typedef struct Arg4D4 { u8 pad0[8]; s32 f8; } Arg4D4;
 
 typedef struct N8013EFDC { u8 pad0[8]; struct N8013EFDC *next; u8 pad0C[0x58 - 0xC]; u32 f58; } N8013EFDC;
 typedef struct { s32 x0; s32 x4; s32 x8; f32 xC; f32 x10; } B8013EFDC;
@@ -860,18 +865,21 @@ void fn_80139864(void) {
 
 void fn_801398E0(S9E0 *obj, S9E0Src *list) {
     S9E0Src *src;
-    S9E0Src *p;
     s32 i;
     s32 j;
     if (obj == NULL) {
         return;
     }
-    src = NULL;
-    for (p = list; p != NULL; p = p->next) {
-        if (p->f4 == obj->fC) {
-            src = p;
+    while (1) {
+        if (list == NULL) {
+            src = NULL;
             break;
         }
+        if (list->f4 == obj->fC) {
+            src = list;
+            break;
+        }
+        list = list->next;
     }
     if (src == NULL) {
         return;
@@ -2116,7 +2124,7 @@ void fn_8013EFDC(O8013EFDC *self) {
     extern void fn_8013A6DC(N8013EFDC *);
     extern s32 lbl_801FFEC8;
     extern List8013F2B8 *lbl_801FFECC;
-    s32 a, b, c;
+    s32 c, b, a;
     N8013EFDC *head;
     N8013EFDC **tail;
     u32 flags;
@@ -2683,17 +2691,15 @@ void fn_80140C74(s32 arg) {
     f32 spC[3];
     u8 *o;
     s32 n;
-    s32 *p;
     s32 i;
     sp24[0] = arg0[3];
     sp24[1] = arg0[7];
     sp24[2] = arg0[11];
     fn_80103B98(sp24, sp30);
     n = lbl_801FFEE8;
-    p = lbl_801F99D0;
-    for (i = 0; i < n; p++, i++) {
+    for (i = 0; i < n; i++) {
         if (i >= 0 && i < 8) {
-            o = (u8 *)*p;
+            o = (u8 *)lbl_801F99D0[i];
         } else {
             o = NULL;
         }
