@@ -1078,8 +1078,7 @@ extern s32 fn_800F5874(void *, s32);
 #pragma peephole off
 #pragma scheduling off
 s32 fn_800F1628(s32 *arg0) {
-    s32 v = arg0[2];
-    return fn_800F5874(arg0 + 4, v);
+    return fn_800F5874(arg0 + 4, arg0[2]);
 }
 #pragma scheduling reset
 #pragma peephole reset
@@ -3437,9 +3436,13 @@ s32 Hu_IsStub(void) {
 extern u8 *BootInfo_801FF930;
 u32 OSGetConsoleType(void) {
     u32 type;
-    if (BootInfo_801FF930 == NULL || (type = *(u32 *)(BootInfo_801FF930 + 0x2C)) == 0) {
-        return 0x10000002;
+    if (BootInfo_801FF930 != NULL) {
+        type = *(u32 *)(BootInfo_801FF930 + 0x2C);
+        if (type != 0) {
+            return type;
+        }
     }
+    type = 0x10000002;
     return type;
 }
 
@@ -7423,8 +7426,8 @@ s32 fn_800FF640(s32 chan) {
 }
 
 void fn_800FF658(s32 chan) {
-    s32 sp10[2];
-    fn_800FF680(chan, 0, sp10);
+    s64 sp10;
+    fn_800FF680(chan, 0, (s32*)&sp10);
 }
 
 s32 fn_800FF9FC(void) {
@@ -18214,11 +18217,10 @@ s32 fn_80116B30(void) {
 
 s32 fn_80116BAC(u32 arg0) {
     extern void *gx;
-    s32 ret = 0;
-    if (arg0 < 0x14) {
-        ret = (s32)((u8 *)gx + 0x2D0 + (arg0 << 4));
+    if (arg0 >= 0x14) {
+        return 0;
     }
-    return ret;
+    return (s32)((u8 *)gx + 0x2D0 + (arg0 << 4));
 }
 
 extern void PPCMtwpar(u32);
@@ -21308,7 +21310,9 @@ void fn_8011DD9C(s32 arg0, f32 arg1, f32 arg2, f32 arg3, f32 arg4, f32 arg5, f32
 #pragma fp_contract on
 void fn_8011E094();
 void fn_8011DEB8(f32 a, f32 b, f32 c, f32 d, f32 e, f32 f) {
-    fn_8011DD9C(1, a, b, c, d, e, f);
+    s32 one;
+    one = 1;
+    fn_8011DD9C(one, a, b, c, d, e, f);
 }
 
 void fn_8011DEDC(f32 *arg0) {
