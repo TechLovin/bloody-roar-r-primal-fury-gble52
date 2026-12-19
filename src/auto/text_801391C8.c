@@ -5608,6 +5608,7 @@ void fn_80144EEC(void *arg0, f32 farg0) {
     }
 }
 
+#pragma dont_inline on
 f32 fn_80144EFC(void *arg0) {
     extern f32 lbl_80201B30;
     if (arg0 == NULL) {
@@ -5615,6 +5616,7 @@ f32 fn_80144EFC(void *arg0) {
     }
     return M2C_FIELD(arg0, f32 *, 0x3C);
 }
+#pragma dont_inline reset
 
 void fn_80144F14(void *arg0, f32 farg0) {
     if (arg0 != NULL) {
