@@ -31101,7 +31101,6 @@ s16 fn_8004CA04(BRCtx *a0, BRPad *a1)
     extern s32 *fn_80007F88(s32, void *, s32);
     extern void fn_800077F8(void *, void *, void *);
     s16 *p1;
-    s16 *p2;
     u32 *f;
     s32 t;
     s16 h;
@@ -31139,7 +31138,6 @@ s16 fn_8004CA04(BRCtx *a0, BRPad *a1)
             }
         }
         p1 = &lbl_801AA1F8[1];
-        p2 = &lbl_801AA1F8[2];
         if (*p1 == 0) {
             if ((a1->w28 & 0x1000) || a1->w38 < 0) {
                 fn_8008F5E8(0x300, 2, 0x7f00, 0);
