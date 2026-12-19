@@ -5544,7 +5544,7 @@ void *fn_80022DCC(s32 *arg0) {
     extern void *fn_8006C780(void *, s32, s32);
     extern u32 fn_80159278();
     extern char lbl_801FDE88;
-    s32 sp10[0x41];
+    f64 sp10[0x20];
     s32 *p;
 
     if (arg0[3] != 0) {
@@ -6178,13 +6178,15 @@ void fn_80025EE4(void) {
     s->f18 = 0;
     s->f1C = 0;
     for (i = 0; i < 16; i++) {
+        s32 *w = s->w[i];
+        u8 *b = s->b[i];
         for (j = 0; j < 8; j++) {
-            s->w[i][j] = 0;
-            s->b[i][j] = 0;
+            w[j] = 0;
+            b[j] = 0;
         }
         for (j = 8; j < 16; j++) {
-            s->w[i][j] = 0;
-            s->b[i][j] = 0;
+            w[j] = 0;
+            b[j] = 0;
         }
     }
     s->f520 = 0;
@@ -6454,7 +6456,7 @@ void fn_8002DBD0(s32 *a, s32 arg1) {
     a[0x74 / 4] = a[0x74 / 4] + 1;
 }
 
-s32 fn_8002E1D0(u8 *arg0, u8 *arg1) {
+s32 fn_8002E1D0(u8 *arg0, s32 *arg1) {
     extern s32 fn_8003DED8(void *);
     extern void fn_8002EE2C(void *, void *);
     extern u8 *lbl_801FF530;
