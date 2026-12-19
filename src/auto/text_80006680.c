@@ -1726,6 +1726,7 @@ void fn_8000700C(f32 *out, f32 *in) {
     out[3] = in[3];
 }
 
+#pragma dont_inline on
 void fn_8000709C(void) {
     void fn_80009A48();
     void fn_801505FC();
@@ -1736,6 +1737,7 @@ void fn_8000709C(void) {
     fn_8014FA00(fn_800098EC);
     lbl_801FF340 = &lbl_801FF338;
 }
+#pragma dont_inline reset
 
 void fn_800070DC(void) {
     M2C_UNK fn_8014FA00(M2C_UNK);
