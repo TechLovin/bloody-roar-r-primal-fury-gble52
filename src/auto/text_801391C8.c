@@ -880,6 +880,13 @@ struct Obj8014BCDC {
     Obj8014BCDC *parent;
 };
 
+static inline int Obj8014BCDC_dec(u16 *c, u16 lim) {
+    if (*c == lim) {
+        return 1;
+    }
+    return (*c)-- == 0;
+}
+
 typedef struct Node8015E0D0 { s32 pad0[2]; s32 unk8; u8 unkC; u8 padD[7]; s32 unk14; u8 unk18; } Node8015E0D0;
 typedef struct Ent8015E0D0 { u8 pad[0x25]; u8 unk25; u8 pad26[2]; Node8015E0D0 *unk28; u8 pad2C[0x1c]; Node8015E0D0 *unk48; } Ent8015E0D0;
 typedef struct { u8 b[0x34]; } S34_80151974;
@@ -4552,6 +4559,8 @@ void fn_8013F570(void *arg0, f32 farg0) {
 
 void fn_8013F5B0(s32 arg0, void *arg1, s32 arg2) {
     extern void fn_80145A40(void *, f32);
+    extern void fn_80145AE4();
+    extern void fn_80146638();
     AnimCtl *p = (AnimCtl *)arg0;
     f32 delta;
     if (p != NULL) {
@@ -4565,7 +4574,7 @@ void fn_8013F5B0(s32 arg0, void *arg1, s32 arg2) {
             }
             if ((p->flags & 0x20000000) && p->end <= p->cur) {
                 if (p->start < p->end) {
-                    fn_80145AE4(p->handle, (s32)arg1, arg2, delta);
+                    fn_80145AE4(p->handle, arg1, arg2);
                     p->cur = p->start + fn_8013F760(p->cur - p->start, p->end - p->start);
                     fn_80145A40(p->handle, p->cur);
                 } else {
@@ -4577,12 +4586,12 @@ void fn_8013F5B0(s32 arg0, void *arg1, s32 arg2) {
                 p->flags &= ~0x04000000;
             }
             if (p->flags & 0x10000000) {
-                fn_80146638(p->handle, (s32)arg1, 0, delta);
+                fn_80146638(p->handle, arg1, 0);
             } else {
-                fn_80146638(p->handle, (s32)arg1, arg2, delta);
+                fn_80146638(p->handle, arg1, arg2);
             }
             if (!(p->flags & 0x20000000) && p->end <= p->cur && p != NULL) {
-                fn_80145AE4(p->handle, (s32)arg1, arg2, p->speed);
+                fn_80145AE4(p->handle, arg1, arg2, p->speed);
                 p->flags |= 0x40000000;
             }
             if (p->flags & 0x40000000) {
@@ -9632,7 +9641,8 @@ void fn_8014B3A4(N14C1B8 *arg0, void *arg1, s32 arg2, s32 arg3) {
     extern void fn_8014EF5C(void *, void *, s32, s32);
     extern s32 fn_80145108(void);
     extern s32 lbl_801FF158, lbl_801FF164;
-    f32 sp20[12];
+    f32 sp20[3][4];
+    f32 sp8[2][4];
     if (arg0 != NULL) {
         if (arg0->flags & 0x1000) {
             if (!(arg0->flags & 0x10)) {
@@ -12058,9 +12068,9 @@ void fn_801502DC(void) {
     typedef struct { s32 w[22]; } S58;
     u8 *p = lbl_801F9AA0;
     u8 *s = lbl_801A6BE0;
-    s32 en, en2, en3, r;
-    Ent5C *e;
     Ent5C *x;
+    s32 en2, en, r;
+    Ent5C *e;
     s32 *st;
     if (*(s32 *)(p + 0x15D4) >= 2) {
         en = OSDisableInterrupts();
@@ -12080,14 +12090,14 @@ void fn_801502DC(void) {
         *(S58 *)((u8 *)x + 0x60) = *(S58 *)(p + 0x1400);
         p[0x1454] = 0;
         OSRestoreInterrupts(en2);
-        en3 = OSDisableInterrupts();
+        en2 = OSDisableInterrupts();
         if (*st != 4) {
             fn_801615F4(&lbl_801FF228, 0x2D4, s + 0x5C);
         }
         r = find5CE(e, 6);
         if (r != -1) *st = 5;
         else *st = 6;
-        OSRestoreInterrupts(en3);
+        OSRestoreInterrupts(en2);
         OSRestoreInterrupts(en);
     }
 }
@@ -17734,7 +17744,7 @@ extern s32 lbl_80201E34;
 s32 fn_8015E0D0(s32 n, s32 *unused, Grp8015E0D0 *grps, s32 *idx) {
     u8 a[4];
     u8 b[4];
-    s32 i, j, k, m, t;
+    s32 i, j, k, t, m;
     s32 minA = 4;
     s32 minB = 4;
     *(s32 *)a = lbl_80201E30;
@@ -21129,9 +21139,9 @@ void fn_8016C580(u8 *arg0, f32 *arg1, f32 *arg2, f32 *arg3) {
     c1 = fn_800F04D8(*(f32 *)(arg0 + 0x3C));
     s0 = fn_800F0344(*(f32 *)(arg0 + 0x38));
     s1 = fn_800F0344(*(f32 *)(arg0 + 0x3C));
-    mag = *(f32 *)(p + 0x48);
     dz = *(f32 *)(arg0 + 0x34) - *(f32 *)(p + 0x60);
     dy = *(f32 *)(arg0 + 0x2C) - *(f32 *)(p + 0x3C);
+    mag = *(f32 *)(p + 0x48);
     if (mag < 0.0f) {
         mag = -mag;
     }
