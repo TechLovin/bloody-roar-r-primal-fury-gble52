@@ -2566,13 +2566,9 @@ void fn_80006BA0(void *arg0) {
     fn_80006854(M2C_FIELD(arg0, f32 *, 8), M2C_FIELD(arg0, f32 *, 0));
 }
 
-void fn_80006BC8(void *arg0) {
+void fn_80006BC8(f32 *arg0) {
     extern s32 fn_80006854(f32, f32);
-    f32 x = M2C_FIELD(arg0, f32 *, 0);
-    f32 z = M2C_FIELD(arg0, f32 *, 8);
-    f32 a = x * x;
-    f32 b = z * z;
-    fn_80006854(M2C_FIELD(arg0, f32 *, 4), sqrt_80006BC8(a + b));
+    fn_80006854(arg0[1], sqrt_80006BC8(arg0[0] * arg0[0] + arg0[2] * arg0[2]));
 }
 
 void fn_80006C5C(f32 *out, s32 x, s32 y) {
@@ -2600,8 +2596,10 @@ void fn_80006D40(f32 *v, f32 *w, f32 k) {
     extern f32 lbl_80200120, lbl_80200138, lbl_8020013C;
     f32 *py = v + 1;
     f32 *pz = v + 2;
-    f32 dot = w[1] * v[1] + w[0] * v[0] + w[2] * v[2];
+    f32 dot = w[1] * v[1];
     f32 t;
+    dot = w[0] * v[0] + dot;
+    dot = w[2] * v[2] + dot;
     if (dot >= lbl_80200120) {
         return;
     }
@@ -3155,12 +3153,15 @@ static inline s32 fn_80007A84_count(char *arg0) {
 }
 
 void fn_80007A84(void *arg0) {
-    AllocNode *head = (AllocNode *)((char *)arg0 + 4);
-    AllocNode *n = head;
+    AllocNode *n = (AllocNode *)((char *)arg0 + 4);
+    AllocNode *head = n;
+    AllocNode *next;
+    s32 cnt = 0;
     do {
-        AllocNode *next = n->next;
+        next = n->next;
         switch (n->unkC) {
         case 0:
+            cnt++;
             break;
         case 1:
             break;
@@ -5251,13 +5252,13 @@ s32 fn_8000BA58(s32 arg0, s32 arg1, s32 arg2, s32 arg3) {
     if (temp_r3 != 0U) {
         return temp_r3;
     }
-    switch (lbl_801FF4A0) {
-    case 0:
+    if (lbl_801FF4A0 == 0) {
         return fn_8000BAF4(arg0, arg1, arg2, arg3);
-    default:
-        fn_8000B310(lbl_8017BA68);
-        return 0;
     }
+    if (lbl_801FF4A0 < 0) {
+    }
+    fn_8000B310(lbl_8017BA68);
+    return 0;
 }
 
 s32 fn_8000BAF4(s32 arg0, s32 arg1, s32 arg2, s32 arg3) {
@@ -5964,22 +5965,21 @@ done:
 u32 fn_8000CE28(char *name) {
     extern char lbl_801AA3C0[];
     char **p;
+    char *n;
     s32 s;
     char *e;
     s32 len;
-    p = *(char ***)(lbl_801AA3C0 + 0x18);
-    while ((e = *p) != (char *)1) {
+    for (p = *(char ***)(lbl_801AA3C0 + 0x18); (e = *p) != (char *)1; p = (char **)p[2]) {
         s = (s32)name;
+        n = e + 0x1C;
         len = strlen((char *)s);
         if (len > 0xF) {
             s = len + s;
             s -= 0xF;
         }
-        if (fn_800EEF54((s32)(e + 0x1C), s) != 0) {
-            p = (char **)p[2];
-            continue;
+        if (fn_800EEF54((s32)n, s) == 0) {
+            goto done;
         }
-        goto done;
     }
     e = 0;
 done:
@@ -30153,6 +30153,14 @@ static inline void fn_80046868_ini(u8 *n, s32 id) {
     fn_80162AD4(n, fn_800132CC, 0xA);
     *(s32 *)(n + 0x24) = 0x40100401;
     *(s32 *)(n + 0x20) = 0;
+}
+
+static inline void fn_80046868_ini0(u8 *n, s32 id) {
+    fn_80046868_ini(n, id);
+}
+
+static inline void fn_80046868_ini1(u8 *n, s32 id) {
+    fn_80046868_ini0(n, id);
 }
 
 static inline u8 *fn_80046868_mk(s32 a, s32 b, s32 c) {
@@ -72741,36 +72749,33 @@ void fn_800E5914(void *arg0) {
     extern void **lbl_801FF850;
     extern void **lbl_801FF854;
     void fn_800085D0(void);
-    void **h;
-    void **e;
-    void **q;
-    void **n;
     void **p;
-    p = ((void ***)arg0)[3];
-    while ((n = (void **)p[0]) != (void **)1) {
-        q = (void **)n[8];
-        while ((e = (void **)q[0]) != (void **)1) {
+    for (p = ((void ***)arg0)[3]; (void **)p[0] != (void **)1; p = (void **)p[2]) {
+        void **n = (void **)p[0];
+        void **q;
+        for (q = (void **)n[8]; (void **)q[0] != (void **)1; q = (void **)q[2]) {
+            void **e = (void **)q[0];
             void **prev = (void **)e[1];
             void **ent = e - 1;
             void **next = (void **)e[2];
+            void **h;
             prev[2] = next;
             next[1] = prev;
             h = lbl_801FF854;
             ent[0] = *h;
             *h = ent;
-            q = (void **)q[2];
         }
         {
             void **a = (void **)n[2];
             void **b = (void **)n[3];
             void **ent = n - 1;
+            void **h;
             a[2] = b;
             b[1] = a;
             h = lbl_801FF850;
             ent[0] = *h;
             *h = ent;
         }
-        p = (void **)p[2];
     }
     fn_800085D0();
 }
