@@ -5894,24 +5894,35 @@ void *fn_8000CC30(s32 arg0, const char *arg1) {
     char *p = lbl_801AA3C0;
     s32 *node;
     s32 *head;
+    s32 *n;
     s32 len;
-    const char *s;
+    s32 s;
+    s32 pad[2];
 
     *(s16 *)p += 1;
-    node = pool_get(*(s32 ***)(p + 0xC));
-    s = arg1;
+    {
+        s32 **fl = *(s32 ***)(p + 0xC);
+        n = *fl;
+        if (n == 0) {
+            node = 0;
+        } else {
+            node = n + 1;
+            *fl = (s32 *)*n;
+        }
+    }
+    s = (s32)arg1;
     head = *(s32 **)(p + 0x14);
     *(s32 **)(((s32 *)head[2]) + 1) = node + 1;
     node[1] = (s32)node;
     node[2] = (s32)head;
     node[3] = head[2];
     head[2] = (s32)(node + 1);
-    len = strlen(s);
+    len = strlen((char *)s);
     if (len > 0xF) {
         s = len + s;
         s -= 0xF;
     }
-    fn_800EF0E8(node + 7, s);
+    fn_800EF0E8(node + 7, (const char *)s);
     node[4] = arg0;
     return node;
 }
@@ -6916,8 +6927,7 @@ const char *arg0;
                 s = arg0;
                 len = strlen(s);
                 if (len > 15) {
-                    s = len + s;
-                    s -= 15;
+                    s = s + len - 15;
                 }
                 if (fn_800EEF54((s32)e, (s32)s) == 0 && e->f14 != 0) {
                     return (u32)e;
@@ -8010,8 +8020,9 @@ void fn_800105A8(void) {
     u32 *p;
     u32 *o;
     u32 *v;
-    u32 *n;
     s32 i;
+    u32 *n;
+    u32 t;
     for (;;) {
         if (lbl_801AA440.f0 <= 0) {
             v = NULL;
@@ -8035,7 +8046,7 @@ void fn_800105A8(void) {
         }
         if (o[0] & 0x10000) {
             p = (u32 *)o[0x18 / 4];
-            while (*p != 1) {
+            while ((t = *p) != 1) {
                 fn_8001040C(p);
                 p = *(u32 **)(p + 2);
             }
@@ -28622,7 +28633,10 @@ void fn_80042280(void *self, s32 unused) {
 
 void fn_80042844(s32 *p) {
     f32 *f = (f32 *)p;
-    f32 f0, f1, f2, f3;
+    f32 f3 = lbl_80200708;
+    f32 f2 = lbl_8020070C;
+    f32 f1 = lbl_80200710;
+    f32 f0 = lbl_80200714;
     p[0] = 0;
     p[1] = 0;
     p[2] = 0;
@@ -28639,13 +28653,11 @@ void fn_80042844(s32 *p) {
     p[0x11] = 0;
     p[0x12] = 0;
     p[0x13] = 0;
-    f3 = lbl_80200708;
     f[0xC] = f3;
     f[0xD] = f3;
     f[0xE] = f3;
     f[0xF] = f3;
     p[0x14] = 0;
-    f2 = lbl_8020070C;
     f[0x15] = f2;
     f[0x16] = f2;
     p[0x1F] = 0;
@@ -28659,9 +28671,7 @@ void fn_80042844(s32 *p) {
     f[0x36] = f2;
     f[0x37] = f2;
     f[0x29] = f2;
-    f1 = lbl_80200710;
     f[0x2A] = f1;
-    f0 = lbl_80200714;
     f[0x2B] = f0;
     f[0x2C] = f2;
     f[0x2D] = f1;
