@@ -2,6 +2,21 @@
 // split_file divides it into the game's real files (file_status shows its range).
 #include "common.h"
 
+typedef struct Ent {
+    f32 cur;
+    f32 to;
+    f32 from;
+    f32 t;
+    f32 dt;
+    f32 cur2;
+    f32 to2;
+    f32 from2;
+    f32 t2;
+    f32 dt2;
+    s32 arg;
+    u8 kind;
+} Ent;
+
 extern char lbl_801E1618[];
 extern u8 lbl_801FFCC1;
 extern u8 lbl_801FFCCC[];
