@@ -10501,13 +10501,15 @@ extern f32 lbl_802002D0;
 #pragma dont_inline on
 void fn_800172F4(F7NodeA *a, F7ListA *b) {
     F7NodeA *m;
-    F7NodeA *n = a->prev;
-    if (n == NULL) return;
-    m = a->next;
-    n->next = m;
-    m->prev = n;
-    a->prev = NULL;
-    b->count--;
+    F7NodeA *n;
+    n = a->prev;
+    if (n != NULL) {
+        m = a->next;
+        m->prev = n;
+        n->next = m;
+        a->prev = NULL;
+        b->count--;
+    }
 }
 #pragma dont_inline reset
 
@@ -14943,11 +14945,13 @@ void fn_800220C8(void *arg, s32 b) {
 void *memcpy(void *, const void *, unsigned long);
 #pragma dont_inline on
 void fn_80022310(s32 arg0) {
-    (*(s32 *)(lbl_801AA6A0 + 0x8F0))++;
-    if (arg0 != 0) {
-        u8 *q = lbl_801AA6A0;
-        (*(s32 *)(q + 0x8F4))++;
+    s32 *p = (s32 *)(lbl_801AA6A0 + 0x8F0);
+    (*p)++;
+    if (arg0 == 0) {
+        return;
     }
+    p = (s32 *)(lbl_801AA6A0 + 0x8F4);
+    (*p)++;
 }
 #pragma dont_inline reset
 
@@ -23688,7 +23692,7 @@ void fn_800394EC(char *arg0, s32 arg1) {
 
 extern f32 lbl_80200680;
 s32 fn_80039624(void *arg0, s32 arg1) {
-    return (s16) (arg1 + (s32) (lbl_80200680 * *(f32 *)((char *)*(void **)((char *)*(void **)((char *)arg0 + 0x108) + 0x38) + 0x30)));
+    return ((arg1 + (s32) (lbl_80200680 * *(f32 *)((char *)*(void **)((char *)*(void **)((char *)arg0 + 0x108) + 0x38) + 0x30))) << 16) >> 16;
 }
 
 s16 fn_8003965C(void *arg0, s32 arg1) {
@@ -63336,12 +63340,10 @@ s32 fn_800C9734(Obj90 *arg0) {
 
 s32 fn_800C97B4(Obj90 *arg0) {
     extern void **lbl_801FF838;
-    void **pool;
-    void **p;
-    void **ent = (void **)arg0->m90;
+    void *ent = arg0->m90;
     if (ent != NULL) {
-        pool = lbl_801FF838;
-        p = ent - 1;
+        void **pool = lbl_801FF838;
+        void **p = (void **)((u8 *)ent - 4);
         *p = *pool;
         *pool = p;
         arg0->m90 = NULL;
