@@ -19145,10 +19145,9 @@ void fn_80119200(void) {
 }
 
 void fn_80119280(void) {
-    u8 *g = gx;
-    *(u8 *)0xCC008000 = 0x61;
-    *(u32 *)0xCC008000 = *(u32 *)(g + 0x1DC);
-    *(u16 *)(g + 2) = 0;
+    GXWGFifo.u8 = 0x61;
+    GXWGFifo.u32 = *(u32 *)((u8 *)gx + 0x1DC);
+    *(u16 *)((u8 *)gx + 2) = 0;
 }
 
 void fn_801192A4(s32 arg0, u8 arg1) {
