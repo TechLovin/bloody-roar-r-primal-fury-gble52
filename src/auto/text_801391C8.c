@@ -1,6 +1,9 @@
 /* Functions from 0x801391C8 to 0x8017882C, found by decomp-toolkit. */
 #include "common.h"
 
+typedef struct V154BD4 { f32 x, y, z; } V154BD4;
+typedef struct O154BD4 { char pad[0x50]; f32 x; char pad2[0xC]; f32 y; char pad3[0xC]; f32 z; char pad4[4]; V154BD4 *p; } O154BD4;
+
 extern void fn_801615F4(void *, int, void *);
 extern void fn_8014D808(void *);
 extern M2C_UNK lbl_801FF148;
