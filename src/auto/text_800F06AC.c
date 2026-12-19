@@ -57,6 +57,13 @@ typedef struct QEnt {
 typedef struct VIRegs { char pad[0x2C]; u16 line; u16 count; } VIRegs;
 typedef struct VIInfo { char pad[0x18]; u16 unk18; u16 unk1A; } VIInfo;
 
+typedef struct GXTexRegion_ {
+    u32 image1;
+    u32 image2;
+    u8 is32bit;
+    u8 isCached;
+} GXTexRegion_;
+
 typedef struct OSResetFn {
     void *func;
     u32 priority;
@@ -3316,13 +3323,14 @@ s32 fn_800FCB14(char *thread, void *func, void *param, char *stack, s32 size, s3
     char *sp;
     char *tail;
     s32 en;
+    ThreadQ800 *q = (ThreadQ800 *)0x800000DC;
     if (prio < 0 || prio > 31) {
         return 0;
     }
     *(s16 *)(thread + 0x2c8) = 1;
     *(s16 *)(thread + 0x2ca) = attr & 1;
-    *(s32 *)(thread + 0x2d4) = prio;
     *(s32 *)(thread + 0x2d0) = prio;
+    *(s32 *)(thread + 0x2d4) = prio;
     *(s32 *)(thread + 0x2cc) = 1;
     *(s32 *)(thread + 0x2d8) = -1;
     *(s32 *)(thread + 0x2f0) = 0;
@@ -3340,15 +3348,15 @@ s32 fn_800FCB14(char *thread, void *func, void *param, char *stack, s32 size, s3
     *(char **)(thread + 0x308) = stack - size;
     **(u32 **)(thread + 0x308) = 0xDEADBABE;
     en = OSDisableInterrupts();
-    tail = *(char **)0x800000E0;
+    tail = q->tail;
     if (tail == 0) {
-        *(char **)0x800000DC = thread;
+        q->head = thread;
     } else {
         *(char **)(tail + 0x2fc) = thread;
     }
     *(char **)(thread + 0x300) = tail;
     *(s32 *)(thread + 0x2fc) = 0;
-    *(char **)0x800000E0 = thread;
+    q->tail = thread;
     OSRestoreInterrupts(en);
     return 1;
 }
@@ -7120,6 +7128,33 @@ void fn_8010CA44(s32 arg0, s32 arg1) {
     }
 }
 
+s32 fn_8010CE3C(s32 arg0, void (*arg1)(s32, s32)) {
+    S_8010CE3C *p = (S_8010CE3C *)(lbl_801D0ED8 + arg0 * 0x110);
+    s32 r;
+    p->cmd[0] = 0xF2;
+    p->cmd[1] = (p->unkB0 >> 17) & 0x7F;
+    p->cmd[2] = p->unkB0 >> 9;
+    p->cmd[3] = (p->unkB0 >> 7) & 3;
+    p->cmd[4] = p->unkB0 & 0x7F;
+    p->len = 5;
+    p->unkA4 = 1;
+    p->unkA8 = 3;
+    r = fn_8010CB54(arg0, 0, arg1, 1, 5);
+    if (r == -1) {
+        return 0;
+    }
+    if (r >= 0) {
+        if (fn_800FE4B0(arg0, (s32)p->cmd, p->len, 1) == 0 || EXIDma(arg0, p->unkB4, 0x80, p->unkA4, (u32)fn_8010C3EC) == 0) {
+            p->unkCC = 0;
+            EXIDeselect(arg0);
+            EXIUnlock(arg0);
+            return -3;
+        }
+        r = 0;
+    }
+    return r;
+}
+
 #pragma scheduling off
 s32 fn_8010CF58(s32 arg0, s32 arg1, void *arg2) {
     S_8010CF58 *p = (S_8010CF58 *)(lbl_801D0ED8 + arg0 * 0x110);
@@ -8025,25 +8060,27 @@ s32 fn_801137A0(void *arg0) {
     extern s32 lbl_801FEFA8;
     extern s32 fn_80112C9C(s32, void *, s32);
     extern void DCInvalidateRange(void *, u32);
-    s32 sp14[1];
+    s32 sp14 = 0;
+    u8 tries;
     u8 i;
-    u8 j;
-    u32 *src;
-    u32 *dst;
+    s32 *src;
+    s32 *dst;
 
-    sp14[0] = 0;
     if (lbl_801FEFA8 == 0) {
-        sp14[0] = 1;
+        sp14 = 1;
     } else {
-        i = 0;
-        do {
-            sp14[0] = fn_80112C9C(0x700, (u8 *)lbl_801D1120 + 0x1E0, 0x40);
-        } while (sp14[0] != 1 && --i != 0);
-        if (sp14[0] != 0) {
+        tries = 0;
+        while (1) {
+            sp14 = fn_80112C9C(0x700, (u8 *)lbl_801D1120 + 0x1E0, 0x40);
+            if (sp14 == 1) break;
+            tries--;
+            if (tries == 0) break;
+        }
+        if (sp14 != 0) {
             DCInvalidateRange((u8 *)lbl_801D1120 + 0x1E0, 0x40);
             dst = arg0;
-            src = (u32 *)((u8 *)lbl_801D1120 + 0x1E0);
-            for (j = 0; j < 0x10; j += 8) {
+            src = (s32 *)((u8 *)lbl_801D1120 + 0x1E0);
+            for (i = 0; i < 0x10; i += 8) {
                 dst[0] = src[0];
                 dst[6] = src[1];
                 dst[12] = src[2];
@@ -8058,7 +8095,7 @@ s32 fn_801137A0(void *arg0) {
             fn_801139C0(0);
         }
     }
-    return sp14[0];
+    return sp14;
 }
 
 s32 fn_801138BC(u32 *arg0) {
@@ -8509,11 +8546,8 @@ s32 fn_8011591C(void) {
         } else {
             start = OSGetTick();
             hz = (u32) *(u32 *)0x800000F8 >> 2U;
-            while (1) {
-                if (lbl_801FFC28 == 1) {
-                    ok = 1;
-                    break;
-                }
+            ok = 1;
+            while (lbl_801FFC28 != 1) {
                 t = OSGetTick() - start;
                 if (t & 0x80000000) {
                     t = (0x80000000 - start) + OSGetTick();
@@ -10333,20 +10367,21 @@ void fn_8011DD18(void *p, u32 arg1, s32 arg2) {
 }
 
 void fn_8011DD9C(s32 arg0, f32 arg1, f32 arg2, f32 arg3, f32 arg4, f32 arg5, f32 arg6) {
-    f32 a, b, c, d, e, f;
+    f32 sx, sy, sz, ox, oy, zmin, zmax;
     if (arg0 == 0) {
         arg2 -= 0.5f;
     }
-    a = arg3 * 0.5f;
+    sx = arg3 * 0.5f;
+    sy = arg4 * 0.5f;
     M2C_FIELD(gx, f32 *, 0x43C) = arg1;
-    f = 16777215.0f * arg6;
     M2C_FIELD(gx, f32 *, 0x440) = arg2;
-    c = -arg4 * 0.5f;
-    d = 342.0f + (arg1 + a);
     M2C_FIELD(gx, f32 *, 0x444) = arg3;
-    e = 342.0f + (arg2 + arg4 * 0.5f);
-    b = f - 16777215.0f * arg5;
+    ox = 342.0f + (arg1 + sx);
+    oy = 342.0f + (arg2 + sy);
     M2C_FIELD(gx, f32 *, 0x448) = arg4;
+    zmin = 16777215.0f * arg5;
+    zmax = 16777215.0f * arg6;
+    sz = zmax - zmin;
     M2C_FIELD(gx, f32 *, 0x44C) = arg5;
     M2C_FIELD(gx, f32 *, 0x450) = arg6;
     if (M2C_FIELD(gx, u8 *, 0x454) != 0) {
@@ -10354,12 +10389,12 @@ void fn_8011DD9C(s32 arg0, f32 arg1, f32 arg2, f32 arg3, f32 arg4, f32 arg5, f32
     }
     *(u8 *)0xCC008000 = 0x10;
     *(u32 *)0xCC008000 = 0x5101A;
-    *(f32 *)0xCC008000 = a;
-    *(f32 *)0xCC008000 = c;
-    *(f32 *)0xCC008000 = b;
-    *(f32 *)0xCC008000 = d;
-    *(f32 *)0xCC008000 = e;
-    *(f32 *)0xCC008000 = f;
+    *(f32 *)0xCC008000 = sx;
+    *(f32 *)0xCC008000 = -sy;
+    *(f32 *)0xCC008000 = sz;
+    *(f32 *)0xCC008000 = ox;
+    *(f32 *)0xCC008000 = oy;
+    *(f32 *)0xCC008000 = zmax;
     M2C_FIELD(gx, u16 *, 2) = 1;
 }
 
