@@ -46501,7 +46501,7 @@ void *fn_800E8C14(s32 arg0, s32 arg1) {
     return var_r31;
 }
 
-s32 fn_800E8D34(void) {
+s32 fn_800E8D34() {
     extern s32 fn_80007108();
     extern void fn_80007420(s32);
     extern void fn_8000709C(void);
