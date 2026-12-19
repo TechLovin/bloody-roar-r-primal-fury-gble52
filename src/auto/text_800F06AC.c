@@ -5528,13 +5528,15 @@ void EXIIntrruptHandler(s16 irq, void *ctx) {
 
 void TCIntrruptHandler(s16 irq, void *ctx) {
     FullCtx sp;
-    volatile u32 *regs = (volatile u32 *)0xCC006800;
     s32 chan = (irq - 10) / 3;
     volatile s32 *ecb = (volatile s32 *)(Ecb_801D0840 + chan * 0x40);
     void (*cb)(s32, void *);
     s32 i;
     __OSMaskInterrupts(0x80000000u >> irq);
-    regs[chan * 5] = (regs[chan * 5] & 0x7F5) | 8;
+    {
+        volatile u32 *reg = (volatile u32 *)((u8 *)0xCC006800 + chan * 0x14);
+        *reg = (*reg & 0x7F5) | 8;
+    }
     cb = (void (*)(s32, void *))ecb[1];
     if (cb != 0) {
         ecb[1] = 0;
@@ -5543,7 +5545,7 @@ void TCIntrruptHandler(s16 irq, void *ctx) {
                 s32 len = ecb[4];
                 if (len != 0) {
                     u8 *buf = (u8 *)ecb[5];
-                    u32 d = regs[chan * 5 + 4];
+                    u32 d = *(volatile u32 *)((u8 *)0xCC006800 + chan * 0x14 + 0x10);
                     for (i = 0; i < len; i++) {
                         *buf++ = d >> ((3 - i) * 8);
                     }
@@ -5876,35 +5878,37 @@ void SIInit(void) {
 }
 
 s32 fn_8010060C(s32 chan, u32 output, u32 outputBytes, u32 input, u32 inputBytes, u32 callback) {
+    SIHwX *hw = SIHW;
     s32 enabled;
     u32 i;
     u32 words;
-    u32 *src;
     SIComCSRX comcsr;
+    u32 *csr;
+    SIRegsX *si = &Si_801A07E0;
 
     enabled = OSDisableInterrupts();
-    if ((s32)Si_801A07E0.pad != -1) {
+    if ((s32)si->pad != -1) {
         OSRestoreInterrupts(enabled);
         return 0;
     }
-    __SIRegs[14] &= 0x0F000000 >> (chan * 8);
-    Si_801A07E0.pad = chan;
-    Si_801A07E0.pad2[2] = callback;
-    Si_801A07E0.pad2[0] = inputBytes;
-    Si_801A07E0.pad2[1] = input;
+    hw->r[14] &= 0x0F000000 >> (chan * 8);
     words = (outputBytes + 3) / 4;
-    src = (u32 *)output;
+    si->pad = chan;
+    si->pad2[2] = callback;
+    si->pad2[0] = inputBytes;
+    si->pad2[1] = input;
     for (i = 0; i < words; i++) {
-        __SIRegs[32 + i] = src[i];
+        hw->buf[i] = ((u32 *)output)[i];
     }
-    *(u32 *)&comcsr = __SIRegs[13];
+    csr = &hw->r[13];
+    *(u32 *)&comcsr = *csr;
     comcsr.tcint = 1;
     comcsr.tcintmsk = callback ? 1 : 0;
     comcsr.outlngth = (outputBytes == 0x80) ? 0 : outputBytes;
     comcsr.inlngth = (inputBytes == 0x80) ? 0 : inputBytes;
     comcsr.channel = chan;
     comcsr.tstart = 1;
-    __SIRegs[13] = *(u32 *)&comcsr;
+    *csr = *(u32 *)&comcsr;
     OSRestoreInterrupts(enabled);
     return 1;
 }
@@ -8719,14 +8723,14 @@ s32 fn_80108EA4(void) {
     extern void OSRestoreInterrupts(s32);
     extern u64 OSGetTime();
     extern void OSRegisterResetFunction(void *);
-    extern void fn_80109504(s32);
+    extern void fn_80109504(u32);
     extern void fn_80101438(u32);
     extern s32 fn_80101218(s32, void *);
     extern void *memset(void *, s32, u32);
     extern void fn_80108944(void);
     extern u32 lbl_801D0E88[];
     extern u8 lbl_801A11E8[];
-    extern s32 __PADSpec;
+    extern u32 __PADSpec;
     extern u32 lbl_801FF9F8;
     extern s32 lbl_801FFB20;
     extern s32 lbl_801FEF78;
@@ -8741,7 +8745,6 @@ s32 fn_80108EA4(void) {
     u32 mask;
     u32 old;
     u64 t;
-    u64 sum;
     u32 *p = lbl_801D0E88;
     if (lbl_801FFB20) {
         return 1;
@@ -8752,11 +8755,8 @@ s32 fn_80108EA4(void) {
     lbl_801FFB20 = 1;
     if (lbl_801FF9F8) {
         t = OSGetTime();
-        sum = (t & 0xFFFF) + ((t >> 16) & 0xFFFF);
-        sum += (t >> 32) & 0xFFFF;
-        sum += (t >> 48) & 0xFFFF;
         lbl_801FFB2C = 0xF0000000;
-        *(u16 *)0x800030E0 = sum & 0x3FFF;
+        *(u16 *)0x800030E0 = ((t & 0xFFFF) + ((t >> 16) & 0xFFFF) + ((t >> 32) & 0xFFFF) + ((t >> 48) & 0xFFFF)) & 0x3FFF;
     }
     p[0x40 / 4] = ((*(u16 *)0x800030E0 << 8) & 0x3FFF00) | 0x4D000000;
     p[0x44 / 4] = ((*(u16 *)0x800030E0 << 8) & 0x3FFF00) | 0x4D400000;
@@ -12040,7 +12040,7 @@ void fn_801139C8(u8 *arg0) {
     arg0[0] = 0xFF;
 }
 
-void fn_80113A80(s32 arg0, s8 *arg1) {
+u8 fn_80113A80(s32 arg0, s8 *arg1) {
     u8 buf[16];
     u8 lim;
     u8 *p;
