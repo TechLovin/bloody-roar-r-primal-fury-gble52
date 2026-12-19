@@ -1,5 +1,8 @@
 /* Functions from 0x80006680 to 0x800EBFE8, found by decomp-toolkit. */
 #include "common.h"
+#define O_(o) (*(s16 *)((u8 *)arg0 + (o)))
+#define A_(o) (*(s16 *)((u8 *)lbl_801AA188 + (o)))
+#define B_(o) (*(s16 *)((u8 *)lbl_801AA12C + (o)))
 #define F5A4(t, o) (*(t *)(a + (o)))
 typedef struct { s32 w[5]; } Fn97778A;
 typedef struct { s32 w[14]; } Fn97778C;
