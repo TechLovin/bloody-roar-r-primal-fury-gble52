@@ -1,5 +1,8 @@
 /* Functions from 0x80006680 to 0x800EBFE8, found by decomp-toolkit. */
 #include "common.h"
+typedef struct EffPool { u8 pad0[0x64]; u8 *base; u8 *cur; s32 used; } EffPool;
+typedef struct EffNode { struct EffNode *next; u16 flags; u8 active; u8 hi; f32 pos[3]; u32 *dataA; f32 *dataB; f32 f1C; f32 f20; u8 b24; u16 h26; s32 w28; } EffNode;
+typedef struct EffList { u32 flags; EffNode *head0; EffNode *tail0; EffNode *head1; EffNode *tail1; } EffList;
 typedef struct ArE { u32 flags; s16 f4; s16 pad6; s16 f8; s16 fA; u8 padC[0xA]; s16 f16; s16 f18; u8 pad1A[6]; s16 f20; u8 pad22[2]; f32 f24, f28, f2C; u32 pad30; } ArE;
 typedef struct ArT { u8 pad[0x3C]; f32 *p3C; } ArT;
 typedef struct ArO { u32 flags; u8 pad4[0x3C]; s32 count; ArE *ents; u8 pad48[4]; ArT *t4C; } ArO;
@@ -22814,13 +22817,17 @@ void fn_80044180(char *p) {
     fn_80008924(s + 0x1C, W43(0x1c), W43(0x20));
     fn_800AEDB8(0, p + 0x164, lbl_80200768);
     if (W43(0x50) & 1) {
+        f32 *e4 = (f32 *)(p + 0xe4);
+        f32 *e8 = (f32 *)(p + 0xe8);
+        f32 *fc = (f32 *)(p + 0xfc);
+        f32 *f100 = (f32 *)(p + 0x100);
         a[0] = F43(0xe0); a[1] = F43(0xe4); a[2] = F43(0xe8);
         b[0] = F43(0xf8); b[1] = F43(0xfc); b[2] = F43(0x100);
         fn_800AB7C4(a, b, -1, -1, 6, 0x17);
-        a[0] = F43(0xe0); a[1] = F43(0xe4); a[2] = F43(0xe8);
+        a[0] = F43(0xe0); a[1] = *e4; a[2] = *e8;
         b[0] = F43(0x170); b[1] = F43(0x180); b[2] = F43(0x190);
         fn_800AB7C4(a, b, 0x808080FF, 0x808080FF, 6, 0x17);
-        a[0] = F43(0xf8); a[1] = F43(0xfc); a[2] = F43(0x100);
+        a[0] = F43(0xf8); a[1] = *fc; a[2] = *f100;
         b[0] = F43(0x170); b[1] = F43(0x180); b[2] = F43(0x190);
         fn_800AB7C4(a, b, 0x808080FF, 0x808080FF, 6, 0x17);
         fn_80008924(s + 0x28, -F43(0x110), -F43(0x114), lbl_80200710 * F43(0x118));
