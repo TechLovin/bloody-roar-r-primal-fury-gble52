@@ -6,6 +6,25 @@ extern f32 lbl_80201D4C;
 extern void OSReport(const char *, ...);
 extern char lbl_801A73B0[];
 
+static inline int fn_8014280C_dec(void *o) {
+    u16 *p = (u16 *)((u8 *)o + 4);
+    u16 v = *p;
+    if (v == 0xFFFF) {
+        return 1;
+    }
+    *p = v - 1;
+    return v == 0;
+}
+
+static inline void fn_8014280C_rel(void **o) {
+    if (o != NULL) {
+        if (fn_8014280C_dec(o) && o != NULL) {
+            ((void (*)(void *))(*(void ***)((u8 *)o + 0))[0x30 / 4])(o);
+            ((void (*)(void *))(*(void ***)((u8 *)o + 0))[0x34 / 4])(o);
+        }
+    }
+}
+
 typedef struct RelocFile {
     u32 size;
     u32 n4;
@@ -5778,36 +5797,38 @@ void fn_8014E958(Obj58 *arg0, s32 arg1, s32 arg2, s32 arg3, u32 arg4) {
 
 s32 fn_8014EC20(s32 arg0, s32 arg1, s32 arg2) {
     s32 half;
+    s32 rest;
     s32 i;
-    s32 *tail;
-    s32 a;
-    s32 b;
-    s32 p;
+    u32 *tail;
+    u32 a;
+    u32 b;
+    u32 p;
 
     if (arg1 <= 1) {
-        if (arg0 != 0) {
+        if ((u32)arg0 != 0) {
             *(s32 *)(arg0 + arg2) = 0;
         }
         return arg0;
     }
     half = arg1 / 2;
+    rest = arg1 - half;
     p = arg0;
     for (i = 0; i < half; i++) {
-        p = *(s32 *)(p + arg2);
+        p = *(u32 *)(p + arg2);
     }
     a = fn_8014EC20(arg0, half, arg2);
-    b = fn_8014EC20(p, arg1 - half, arg2);
+    b = fn_8014EC20(p, rest, arg2);
     arg0 = 0;
-    tail = &arg0;
+    tail = (u32 *)&arg0;
     while (a != 0 && b != 0) {
         if (*(f32 *)(a + 0x2C) <= *(f32 *)(b + 0x2C)) {
             *tail = a;
-            a = *(s32 *)(a + arg2);
+            a = *(u32 *)(a + arg2);
         } else {
             *tail = b;
-            b = *(s32 *)(b + arg2);
+            b = *(u32 *)(b + arg2);
         }
-        tail = (s32 *)(*tail + arg2);
+        tail = (u32 *)(*tail + arg2);
     }
     if (a != 0) {
         *tail = a;
@@ -7003,6 +7024,7 @@ void fn_80154BD4(void *arg0, s32 arg1, Cb801551AC arg2) {
     V154BD4 sp38 = lbl_8017B3A8;
     V154BD4 sp2C;
     V154BD4 sp20;
+    f32 d;
     if (fn_801547BC(arg0, 2, &sp2C) != 0) {
         sp20.x = o->x;
         sp20.y = o->y;
@@ -7011,7 +7033,7 @@ void fn_80154BD4(void *arg0, s32 arg1, Cb801551AC arg2) {
         if (fn_801547BC(arg0, 3, &sp38) != 0) {
             fn_80103B58(&sp38, &sp20, &sp38);
         } else {
-            f32 d = lbl_80201D38 - fn_80103C30(&sp2C, &sp38);
+            d = lbl_80201D38 - fn_80103C30(&sp2C, &sp38);
             *(u32 *)&d &= 0x7FFFFFFF;
             if (d < lbl_80201D48) {
                 sp38.x = lbl_80201D4C;
@@ -8787,7 +8809,8 @@ void fn_80158FB0(PoolA *arg0, NodeFB0 *head, CreateFB0 create, void *ctx) {
 void fn_80159100(Pool9100 *arg0, Pool9100 *arg1) {
     s32 fn_800EEF54(s32, s32);
     void fn_80158AF0(void *, s32, s32);
-    char *buf = (char *)lbl_801FB618;
+    extern void fn_800EF0E8();
+    char *buf = (char *)lbl_801FB618 + 0x400;
     Pool9100 *cur;
     char *c;
     u32 name;
@@ -8805,7 +8828,7 @@ void fn_80159100(Pool9100 *arg0, Pool9100 *arg1) {
                 name = arg0->f30 + arg0->f2C[i].off;
             }
             if (name != 0) {
-                fn_800EF0E8(buf);
+                fn_800EF0E8(buf, name);
                 c = strchr(buf, 0x3A);
                 if (c != NULL) {
                     *c = 0;
@@ -8814,12 +8837,15 @@ void fn_80159100(Pool9100 *arg0, Pool9100 *arg1) {
                 for (cur = arg1; cur != NULL; cur = cur->next) {
                     if (fn_800EEF54(cur->name, (s32)buf) == 0) {
                         if (c != NULL) {
-                            res = 0;
                             for (j = 0; j < cur->fC; j++) {
                                 if (fn_800EEF54(cur->f30 + cur->f28[j].off, (s32)c) == 0) {
-                                    res = cur->f20 + cur->f28[j].id;
                                     break;
                                 }
+                            }
+                            if (j < cur->fC) {
+                                res = cur->f20 + cur->f28[j].id;
+                            } else {
+                                res = 0;
                             }
                         } else {
                             res = cur->f20;
