@@ -14,10 +14,12 @@ extern s32 lbl_801FFF80;
 extern s32 lbl_801FFF84;
 typedef struct { s32 h; s32 st; s32 f8; u8 p0[0x38]; s32 f44; u8 p1[0x14]; u8 f5c; u8 p2[3]; } FA58Ent;
 typedef struct { u8 pad[0x1458]; FA58Ent e[3]; s32 f1578; u8 f157C[0x3c]; s32 f15b8; u8 p3[0x14]; u8 f15d0; u8 p4[3]; s32 f15d4; void (*f15d8)(void *); u8 p5[0x10]; s32 f15ec; s32 f15f0; } FA58G;
-static inline s32 fa58_find(FA58G *g, s32 v) {
-    if (g->e[0].st == v) return 0;
-    if (g->e[1].st == v) return 1;
-    if (g->e[2].st == v) return 2;
+static inline s32 fa58_find(u8 *e, s32 v) {
+    s32 i;
+    for (i = 0; i < 3; i++) {
+        if (*(s32 *)(e + 0x5C) == v) return i;
+        e += 0x60;
+    }
     return -1;
 }
 extern u8 lbl_801FCE08[];
@@ -5846,7 +5848,7 @@ void fn_801491E0(O91E0 *arg0, void *arg1, s32 arg2) {
     s32 var_r26;
     s32 var_r30 = 0;
     u32 *p = (u32 *)fn_8014C834();
-    u32 *q;
+    O91E0b *q;
     u32 gb;
     u32 gd;
     gb = g->b;
@@ -5880,14 +5882,14 @@ void fn_801491E0(O91E0 *arg0, void *arg1, s32 arg2) {
             }
         }
         if ((var_r30 | 2) != 0) {
-            q = arg0->f14;
+            q = (O91E0b *)arg0->f14;
             if (q != 0) {
                 s32 r;
                 if (q == 0) {
                     fn_801615F4(&lbl_801FF130, 0x232, &lbl_801FF138);
                 }
                 r = 0;
-                if (!(q[5] & 0x800000) && (q[5] & 0x40)) {
+                if (!(q->flags & 0x800000) && (q->flags & 0x40)) {
                     r = 1;
                 }
                 if (r) {
