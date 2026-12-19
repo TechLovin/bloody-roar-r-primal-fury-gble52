@@ -1,5 +1,12 @@
 /* Functions from 0x801391C8 to 0x8017882C, found by decomp-toolkit. */
 #include "common.h"
+extern f32 lbl_80201CB8;
+extern f32 lbl_80201CBC;
+extern f32 lbl_80201CC0;
+extern f32 lbl_80201CC4;
+extern f32 lbl_80201CC8;
+extern f32 lbl_80201CCC;
+extern f32 lbl_80201CD0;
 typedef struct RcObj142200 { void **vt; u16 cnt; } RcObj142200;
 typedef struct Dst142200 {
     u8 pad0[8]; u16 flags; u16 pad0A; u8 pad0C[4]; s32 i10; u8 pad14[4];
@@ -20571,9 +20578,9 @@ void fn_801749A8(s32* out, s32* avg, s32* range, u8* a, s32 stride) {
     s32 mx;
     s32 v;
     u8* b = a + stride;
-    sum = mn = mx = v = (a[1] + b[0] + b[1] + 2 + a[0]) >> 2;
+    sum = mn = mx = v = (a[0] + (b[0] + a[1] + b[1] + 2)) >> 2;
     out[0] = v;
-#define STEP(i, k) v = (a[k + 1] + b[k] + b[k + 1] + 2 + a[k]) >> 2; out[i] = v; sum += v; if (v < mn) { mn = v; } else if (v > mx) { mx = v; }
+#define STEP(i, k) v = (a[k] + (b[k] + a[k + 1] + b[k + 1] + 2)) >> 2; out[i] = v; sum += v; if (v < mn) { mn = v; } else if (v > mx) { mx = v; }
     STEP(1, 1) STEP(2, 2) STEP(3, 3)
     b += stride; a += stride;
     STEP(4, 0) STEP(5, 1) STEP(6, 2) STEP(7, 3)
