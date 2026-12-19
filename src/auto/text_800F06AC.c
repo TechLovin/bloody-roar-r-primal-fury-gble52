@@ -427,7 +427,7 @@ void fn_80118238(void);
 void fn_8011825C(u8 arg0);
 void fn_801182A0(u8 arg0, u8 arg1);
 void fn_801182EC(u8 arg0, u8 arg1);
-#define CPR(o) (*(u16 *)((u8 *)__cpReg + (o)))
+#define CPR(o) (*(volatile u16 *)((u8 *)__cpReg + (o)))
 #define FIFO(o) (*(u32 *)((u8 *)fifo + (o)))
 typedef struct { u8 pad[0x88]; u32 a[4]; u32 b[4]; } GXTmp80118DA4;
 typedef struct LN { struct LN *next; struct LN *prev; u32 pad8; s32 key; u8 type; u8 idx; } LN;
@@ -1705,6 +1705,8 @@ s32 fn_800F3F80(u32 first, u32 last, void *buf, s32 *size, s32 write) {
 
 void fn_800F4CC4(s32 arg0, u32 arg1, s32 arg2);
 s32 fn_800F4D74(s32 arg0, u32 arg1, s32 arg2);
+#pragma push
+#pragma optimization_level 1
 s32 fn_800F40F8(u32 first, u32 last, Buf800F *buf, s32 *size, s32 write) {
     s32 sp8;
     TRKExcStatus_t saved;
@@ -1745,7 +1747,7 @@ s32 fn_800F40F8(u32 first, u32 last, Buf800F *buf, s32 *size, s32 write) {
     gTRKExceptionStatus_8019E69C = saved;
     return err;
 }
-
+#pragma pop
 s32 fn_800F4274(void *arg0) {
     M2C_FIELD(arg0, s8 *, 0) = 0;
     M2C_FIELD(arg0, s8 *, 1) = 8;
@@ -9131,12 +9133,14 @@ done:
 }
 
 void fn_801112F0(s32 arg0, s32 arg1, s32 *arg2) {
+    extern char lbl_801D10F8[];
     u8 *sp14;
     u8 *cb;
     s32 res;
     s32 idx;
     s32 i;
     u8 *p;
+    s32 r;
     arg2[0] = -1;
     if (fn_8010D10C(arg0, (void **)&sp14) < 0) {
         return;
@@ -9146,8 +9150,19 @@ void fn_801112F0(s32 arg0, s32 arg1, s32 *arg2) {
         res = -3;
     } else {
         p = (u8 *)fn_8010EE20(cb);
-        for (i = 0; i < 0x7F; i++, p += 0x40) {
-            if (fn_801112F0_chk(cb, p) >= 0 && fn_80111070((s32)p, (s8 *)arg1) != 0) {
+        i = 0;
+        for (; i < 0x7F; i++, p += 0x40) {
+            u8 *q = p;
+            if (*q == 0xFF) {
+                r = -4;
+            } else if (*(char **)(cb + 0x10C) == lbl_801D10F8
+                       || (fn_800ED080(q, *(u8 **)(cb + 0x10C), 4) == 0
+                           && fn_800ED080(q + 4, *(u8 **)(cb + 0x10C) + 4, 2) == 0)) {
+                r = 0;
+            } else {
+                r = -0xA;
+            }
+            if (r >= 0 && fn_80111070((s32)p, (s8 *)arg1) != 0) {
                 idx = i;
                 res = 0;
                 goto done;
@@ -10966,6 +10981,40 @@ void fn_80117DC4(s32 *arg0, s32 arg1, s32 arg2) {
 void fn_80117E34(void *arg0, s32 arg1, s32 arg2) {
     M2C_FIELD(arg0, s32 *, 0xC) = arg1;
     M2C_FIELD(arg0, s32 *, 0x10) = arg2;
+}
+
+void GXSetGPFifo(GXFifoObjTmp *fifo) {
+    s32 en = OSDisableInterrupts();
+    fn_80118238();
+    fn_801182A0(0, 0);
+    lbl_801FFC64 = (s32)fifo;
+    CPR(0x20) = FIFO(0);
+    CPR(0x24) = FIFO(4);
+    CPR(0x30) = FIFO(0x1C);
+    CPR(0x34) = FIFO(0x18);
+    CPR(0x38) = FIFO(0x14);
+    CPR(0x28) = FIFO(0xC);
+    CPR(0x2C) = FIFO(0x10);
+    CPR(0x22) = (FIFO(0) >> 16) & 0x3FFF;
+    CPR(0x26) = (FIFO(4) >> 16) & 0x3FFF;
+    CPR(0x32) = (s32)FIFO(0x1C) >> 16;
+    CPR(0x36) = (FIFO(0x18) >> 16) & 0x3FFF;
+    CPR(0x3A) = (FIFO(0x14) >> 16) & 0x3FFF;
+    CPR(0x2A) = FIFO(0xC) >> 16;
+    CPR(0x2E) = FIFO(0x10) >> 16;
+    __sync();
+    if ((u32)lbl_801FFC60 == (u32)lbl_801FFC64) {
+        lbl_801FFC6C = 1;
+        fn_801182A0(1, 0);
+        fn_8011825C(1);
+    } else {
+        lbl_801FFC6C = 0;
+        fn_801182A0(0, 0);
+        fn_8011825C(0);
+    }
+    fn_801182EC(1, 1);
+    fn_80118210();
+    OSRestoreInterrupts(en);
 }
 
 void fn_801180C8(arg0)
