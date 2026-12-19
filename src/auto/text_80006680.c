@@ -1,6 +1,7 @@
 /* Functions from 0x80006680 to 0x800EBFE8, found by decomp-toolkit. */
 #include "common.h"
 void fn_800E4C50(s32 *);
+typedef struct SaveCtx { s32 state; s32 pad4; s16 timer; s16 padA; s32 padC[3]; s32 count; } SaveCtx;
 typedef struct { char b[0x80]; } PtclA;
 typedef struct { char b[0xB4]; } PtclB;
 typedef struct F915A { s32 f0; u16 f4; u16 f6; s32 f8; } F915A;
@@ -21692,8 +21693,6 @@ void fn_80047BEC(u8 *o, s32 arg1) {
     extern s32 fn_800498EC(s32, s32 *, f32 *);
     f32 a, b;
     s32 i;
-    s32 off34;
-    s32 off40;
     if (*(u32 *)o & 0x4000) {
         return;
     }
@@ -21727,11 +21726,9 @@ void fn_80047BEC(u8 *o, s32 arg1) {
         }
     }
     lbl_801FF550 = ((f32 (*)(s32, s32))fn_80046994)(*(s32 *)(*(u8 **)((u8 *)&lbl_801AAFF8 + 0x664) + 0x30), arg1);
-    off34 = 0;
-    off40 = 0;
     for (i = 0; i < *(s32 *)(o + 0x40); i++) {
-        u8 *e = *(u8 **)(o + 0x44) + off34;
-        u32 *f = (u32 *)(*(u8 **)(*(u8 **)(o + 0x4C) + 0x3C) + off40);
+        u8 *e = *(u8 **)(o + 0x44) + i * 0x34;
+        u32 *f = (u32 *)(*(u8 **)(*(u8 **)(o + 0x4C) + 0x3C) + i * 0x40);
         *f &= ~1;
         ((void (*)(void *, void *, void *, s32))fn_800470E8)(o, e, f, 0);
         if (*(s16 *)(e + 0xA) < 0) {
@@ -21742,8 +21739,6 @@ void fn_80047BEC(u8 *o, s32 arg1) {
                 *f |= 1;
             }
         }
-        off34 += 0x34;
-        off40 += 0x40;
     }
     if (lbl_801AA1F8[0] == 0 && !(*(u32 *)o & 0x10) && *(s32 *)(o + 0x5C) >= 0x7D0) {
         u8 *p1 = *(u8 **)((u8 *)&lbl_801AAFF8 + 0x668);
@@ -36760,11 +36755,11 @@ void fn_800AE328(u8 *arg0, void *arg1) {
     void fn_8011DB5C(void *);
     void fn_8011DEDC(void *);
     void fn_8011D914(void *, void *, void *, f32 *, f32 *, f32 *, f32, f32, f32);
-    f32 sp1C[16];
-    f32 sp5C[16];
-    f32 spA4, spA8, spAC;
-    f32 spB0[12];
     f32 spE0[12];
+    f32 spB0[12];
+    f32 spA4, spA8, spAC;
+    f32 sp5C[16];
+    f32 sp1C[16];
     u16 key = *(u16 *)(arg0 + 0x26);
     u8 *t = lbl_801AEEC0;
     f32 *c = *(f32 **)(arg0 + 0x14);
@@ -47732,15 +47727,14 @@ void fn_800E4C50(s32 *p) {
     extern void fn_800E4768(void *, void *, void *);
     extern s32 *lbl_801FF850;
     extern s32 *lbl_801FF854;
-    s16 *q = (s16 *)((u8 *)p + 0x54);
-    f32 *qf = (f32 *)q;
-    u8 *d = (u8 *)p[4];
-    s32 **n31;
-    s32 **n30;
+    s32 n, i;
     f32 v24[3];
     f32 v18[3];
-    s32 i, n;
     f32 a, b, len, s, sc;
+    s16 *q = (s16 *)((u8 *)p + 0x54);
+    u8 *d = (u8 *)p[4];
+    s32 **n30;
+    s32 **n31;
 
     switch (p[0]) {
     case 0:
@@ -47764,7 +47758,7 @@ void fn_800E4C50(s32 *p) {
                 v24[1] = v18[1] * s;
                 v24[2] = v18[2] * s;
             }
-            a = qf[3];
+            a = ((f32 *)q)[3];
             b = a * 0.5f;
             sc = b + ((a - b) * (f32)fn_80159278()) / 65536.0f;
             v18[0] = v24[0] * sc;
@@ -47773,7 +47767,7 @@ void fn_800E4C50(s32 *p) {
             ((f32 *)*n31)[3] = ((f32 *)*n30)[3] + v18[0];
             ((f32 *)*n31)[4] = ((f32 *)*n30)[4] + v18[1];
             ((f32 *)*n31)[5] = ((f32 *)*n30)[5] + v18[2];
-            if ((f32)fn_80159278() / 65536.0f < qf[4]) {
+            if ((f32)fn_80159278() / 65536.0f < ((f32 *)q)[4]) {
                 fn_800E4768(d, p, q);
             }
             q[1]++;
