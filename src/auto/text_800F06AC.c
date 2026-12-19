@@ -1148,6 +1148,7 @@ void fn_800F1800(void *arg0, u8 arg1) {
     if (arg1 == 0) {
         fn_80003268((char *)arg0 + 0x10, 0, 0x880);
     }
+    return;
 }
 
 s32 fn_800F1840(u32 *arg0, u32 arg1) {
@@ -3062,12 +3063,12 @@ extern void TRKNubMainLoop(void);
 extern s32 TRKTerminateNub(void);
 extern s32 OSEnableScheduler(void);
 extern void TRKLoadContext(void *, s32);
+#pragma optimization_level 1
 void TRKEXICallBack(s32 arg0, s32 arg1) {
     OSEnableScheduler();
     TRKLoadContext((void *)arg1, 0x500);
 }
-
-#pragma peephole off
+#pragma optimization_level reset
 void InitMetroTRKCommTable(s32 arg0) {
     if (arg0 == 1) {
         Hu_IsStub();
@@ -3094,13 +3095,13 @@ void TRKUARTInterruptHandler(void) {
 
 }
 
-#pragma scheduling off
 #pragma peephole off
 s32 TRKInitializeIntDrivenUART(s32 a, s32 b, s32 c, unsigned char **d) {
-    (*(void (**)(unsigned char **, void (*)(s32, s32)))gDBCommTable)(d, TRKEXICallBack);
+    void (*fn)(unsigned char **, void (*)(s32, s32)) = *(void (**)(unsigned char **, void (*)(s32, s32)))gDBCommTable;
+    fn(d, TRKEXICallBack);
     return 0;
 }
-#pragma peephole off
+#pragma peephole on
 void fn_800F57D0(void) {
     ((void (*)(void *))gDBCommTable[1])(gDBCommTable);
 }
@@ -3109,14 +3110,14 @@ void fn_800F5800(void) {
     ((void (*)(void *))gDBCommTable[2])(gDBCommTable);
 }
 
-s32 fn_800F5830(void) {
-    s32 (**t)() = (s32 (**)())gDBCommTable;
-    if (t[3]() == 0) {
+#pragma scheduling off
+s32 fn_800F5830(void *a, s32 b) {
+    if (((s32 (*)(void *, s32))gDBCommTable[3])(a, b) == 0) {
         return 0;
     }
     return -1;
 }
-
+#pragma scheduling reset
 s32 fn_800F5874(void *a, s32 b) {
     if (((s32 (*)(void *, s32))gDBCommTable[4])(a, b) == 0) {
         return 0;
@@ -3312,9 +3313,10 @@ void DBInitComm(s8 **arg0, s32 arg1) {
 #pragma scheduling reset
 void fn_800F5DFC(s32 arg0) {
     extern M2C_UNK (*lbl_801FF91C)(s16);
-    *(s32 *)0xCC003000 = 0x1000;
-    if (((M2C_UNK (*)(s16)) lbl_801FF91C) != NULL) {
-        lbl_801FF91C(arg0);
+    M2C_UNK (*cb)(s16) = lbl_801FF91C;
+    *(volatile u32 *)0xCC003000 = 0x1000;
+    if (cb != NULL) {
+        cb((s16)arg0);
     }
 }
 
@@ -5236,7 +5238,7 @@ s32 fn_800FA930(void) {
 #pragma scheduling off
 s32 fn_800FA93C(s32 arg0) {
     if (arg0 != 0) {
-        *(u16 *)0xCC004010 = 0xFF;
+        __DSPRegs[8] = 0xFF;
         __OSMaskInterrupts(0xF0000000);
     }
     return 1;
@@ -6112,7 +6114,8 @@ s32 OSDisableScheduler(void) {
 #pragma peephole on
 s32 OSEnableScheduler(void) {
     s32 enabled = OSDisableInterrupts();
-    s32 count = Reschedule_801FF9D8--;
+    s32 count = Reschedule_801FF9D8;
+    Reschedule_801FF9D8 = count - 1;
     OSRestoreInterrupts(enabled);
     return count;
 }
@@ -9443,15 +9446,18 @@ s32 fn_80104AF8(void) {
     return old;
 }
 
-void fn_80104B10(s32 a, s32 b) {
+#pragma scheduling off
+void fn_80104B10(s32 arg0, s32 arg1) {
+    M2C_UNK OSDisableInterrupts();
+    M2C_UNK OSRestoreInterrupts();
     extern s32 lbl_801FFA84;
     extern s32 lbl_801FFA88;
-    s32 en = OSDisableInterrupts();
-    lbl_801FFA84 = a;
-    lbl_801FFA88 = b;
-    OSRestoreInterrupts(en);
+    OSDisableInterrupts();
+    lbl_801FFA84 = arg0;
+    lbl_801FFA88 = arg1;
+    OSRestoreInterrupts();
 }
-
+#pragma scheduling reset
 void fn_80104B54(void) {
     extern u32 lbl_801FFAA8;
     extern DvdEnt *lbl_801FFAB0;
@@ -19384,13 +19390,13 @@ void fn_801198DC(s32 arg0) {
     *p |= 4;
 }
 
-void fn_8011992C(u8 arg0) {
+void fn_8011992C(u32 arg0) {
     u32 *p = (u32 *)((u8 *)gx + 0x204);
-    *p = (*p & 0xFFF7FFFF) | (arg0 << 19);
-    *(u8 *)0xCC008000 = 0x61;
-    *(u32 *)0xCC008000 = 0xFE080000;
-    *(u8 *)0xCC008000 = 0x61;
-    *(u32 *)0xCC008000 = *(u32 *)((u8 *)gx + 0x204);
+    *p = (*p & 0xFFF7FFFF) | ((arg0 & 0xFF) << 19);
+    GXWGFifo.u8 = 0x61;
+    GXWGFifo.u32 = 0xFE080000;
+    GXWGFifo.u8 = 0x61;
+    GXWGFifo.u32 = *(u32 *)((u8 *)gx + 0x204);
 }
 #pragma scheduling reset
 void fn_80119970(void) {
@@ -21259,24 +21265,24 @@ void fn_8011DB5C(f32 *arg0) {
 
 void fn_8011DBD4(void *, void *);
 void fn_8011DC08(void *, void *);
-void fn_8011DC60(void *p, s32 arg1, f32 f) {
+#pragma scheduling off
+void fn_8011DC60(void *p, s32 n) {
+    u32 v = (n * 4) | 0xB0000;
     *(u8 *)0xCC008000 = 0x10;
-    *(u32 *)0xCC008000 = (arg1 * 4) | 0xB0000;
-    fn_8011DBD4((void *)0xCC008000, (void *)0xCC008000);
-}
-
-void fn_8011DC9C(void *p, s32 arg1) {
-    u32 v;
-    *(u8 *)0xCC008000 = 0x10;
-    v = (arg1 * 3 + 0x400) | 0x80000;
     *(u32 *)0xCC008000 = v;
+    fn_8011DBD4(p, (void *)0xCC008000);
+}
+#pragma scheduling reset
+void fn_8011DC9C(void *p, u32 arg1) {
+    *(u8 *)0xCC008000 = 0x10;
+    *(u32 *)0xCC008000 = 0x80000 | (0x400 + arg1 * 3);
     fn_8011DC08(p, (void *)0xCC008000);
 }
 
 void fn_8011E094();
 void fn_8011DCDC(u32 arg0) {
-    u32 *p = (u32 *)((u8 *)gx + 0x80);
-    *p = (*p & ~0x3F) | arg0;
+    u32 *p = (u32 *)gx + 0x20;
+    p[0] = (p[0] & ~0x3F) | arg0;
     fn_8011E094(0, p);
 }
 
