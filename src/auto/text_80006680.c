@@ -3710,8 +3710,10 @@ void fn_80011750(EOwner *p) {
         for (; i < p->count; i++) {
             o = *(EObj **)((char *)p->slots + off + 0xA8);
             if (o != NULL) {
-                if (eobj_check(o)) {
-                    fn_8014D598(o);
+                if (o != NULL) {
+                    if (eobj_check(o)) {
+                        fn_8014D598(o);
+                    }
                 }
             }
             off += 0xB4;
