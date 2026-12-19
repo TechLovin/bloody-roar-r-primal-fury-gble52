@@ -21,12 +21,14 @@ typedef struct S800B0598 {
 extern f32 fn_800F0344(f32);
 extern f32 fn_800F04D8(f32);
 static inline u32 *fn_800AB49C_alloc(u8 *pool, u32 size) {
-    u32 cur = *(u32 *)(pool + 0x68);
-    if ((cur + size) - *(u32 *)(pool + 0x64) > 0x40000) {
+    u32 *curp = (u32 *)(pool + 0x68);
+    u32 base = *(u32 *)(pool + 0x64);
+    u32 cur = *curp;
+    if ((cur + size) - base > 0x40000) {
         return 0;
     }
-    *(u32 *)(pool + 0x68) = cur + size;
-    *(u32 *)(pool + 0x6C) = *(u32 *)(pool + 0x68) - *(u32 *)(pool + 0x64);
+    *curp = cur + size;
+    *(u32 *)(pool + 0x6C) = *curp - *(u32 *)(pool + 0x64);
     *(s32 *)(pool + 0x70) += 1;
     return (u32 *)cur;
 }
