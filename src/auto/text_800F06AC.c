@@ -2862,6 +2862,46 @@ s32 fn_800F8EF4(u16 c) {
     return 0;
 }
 
+void fn_800F9028(u8 *src, u8 *dst) {
+    u32 *flags = (u32 *)(src + 0x10);
+    s32 out = 0;
+    u32 bits = 0;
+    s32 end = *(s32 *)(src + 4);
+    s32 lp = *(s32 *)(src + 8);
+    s32 dp = *(s32 *)(src + 0xC);
+    u32 cur = 0;
+    s32 n;
+    s32 from;
+    u8 *d;
+    do {
+        if (bits == 0) {
+            cur = *flags++;
+            bits = 32;
+        }
+        if (cur & 0x80000000) {
+            dst[out++] = src[dp++];
+        } else {
+            u8 *p = src + lp;
+            s32 v = (p[0] << 8) | p[1];
+            lp += 2;
+            n = v >> 12;
+            from = out - (v & 0xFFF);
+            if (n == 0) {
+                n = src[dp++] + 0x12;
+            } else {
+                n += 2;
+            }
+            d = dst + out;
+            for (; n > 0; n--) {
+                *d++ = dst[from++ - 1];
+                out++;
+            }
+        }
+        cur <<= 1;
+        bits--;
+    } while (out < end);
+}
+
 u16 fn_800F919C(void) {
     extern u16 lbl_801FEF38;
     s32 temp_r0;
@@ -4575,11 +4615,12 @@ void fn_80100BC4(u8 *arg0) {
 
 void fn_80100BC4(u8 *arg0);
 s32 SITransfer(s32 chan, u32 output, u32 outputBytes, u32 input, u32 inputBytes, u32 callback, s64 delay) {
+    extern void fn_800F6FCC(void *, u64, void *);
     s32 enabled;
     s64 now;
     s64 fire;
-    char *base = (char *)&Packet_801D0900;
-    SIPacketX *packet = (SIPacketX *)(base + chan * 0x20);
+    SIStateX *si = &Packet_801D0900;
+    SIPacketX *packet = &si->packet[chan];
 
     enabled = OSDisableInterrupts();
     if (packet->chan != -1 || (s32)Si_801A07E0.pad == chan) {
@@ -4590,11 +4631,13 @@ s32 SITransfer(s32 chan, u32 output, u32 outputBytes, u32 input, u32 inputBytes,
     if (delay == 0) {
         fire = now;
     } else {
-        fire = *(s64 *)(base + chan * 8 + 0x140) + delay;
+        fire = ((s64 *)((char *)si + 0x140))[chan] + delay;
     }
     if (now < fire) {
+        u8 *alarm;
         delay = fire - now;
-        fn_800F6FCC(base + chan * 0x28 + 0x80, (int)now, delay, (int)fn_80100BC4);
+        alarm = (u8 *)si + chan * 0x28;
+        fn_800F6FCC(alarm + 0x80, delay, fn_80100BC4);
     } else if (fn_8010060C(chan, output, outputBytes, input, inputBytes, callback)) {
         OSRestoreInterrupts(enabled);
         return 1;
@@ -8965,6 +9008,50 @@ s32 fn_80111AFC(void *arg0, s32 arg1, s32 arg2, s32 arg3, void *arg4) {
     return r;
 }
 
+void fn_80111DB4(s32, s32);
+#pragma peephole off
+void fn_80111C44(s32 arg0, s32 arg1) {
+    void fn_8010D1C4(void *, s32);
+    char *p = lbl_801D0ED8 + arg0 * 0x110;
+    char *q;
+    void (*cb)(s32, s32);
+    if (arg1 >= 0) {
+        q = *(char **)(p + 0xC0);
+        if (*(s32 *)(q + 0xC) < 0) {
+            arg1 = -0xE;
+        } else {
+            *(s32 *)(q + 0xC) = *(s32 *)(q + 0xC) - *(s32 *)(p + 0xC);
+            if (*(s32 *)(q + 0xC) <= 0) {
+                u32 t;
+                char *e;
+                e = (char *)fn_8010EE20(p) + (*(s32 *)(q + 4) << 6);
+                t = *(u32 *)0x800000F8 >> 2;
+                *(u32 *)(e + 0x28) = fn_800EC1E8(OSGetTime(), t);
+                cb = *(void (**)(s32, s32))(p + 0xD0);
+                *(s32 *)(p + 0xD0) = 0;
+                arg1 = fn_8010EFC0(arg0, (s32)cb);
+            } else {
+                u16 *tbl = (u16 *)fn_8010EA1C(p);
+                u32 v;
+                *(s32 *)(q + 8) = *(s32 *)(q + 8) + *(s32 *)(p + 0xC);
+                *(u16 *)(q + 0x10) = tbl[*(u16 *)(q + 0x10)];
+                v = *(u16 *)(q + 0x10);
+                if (v < 5 || v >= *(u16 *)(p + 0x10)) {
+                    arg1 = -6;
+                    goto fail;
+                }
+                arg1 = fn_8010CF58(arg0, *(s32 *)(p + 0xC) * v, fn_80111DB4);
+            }
+            if (arg1 >= 0) return;
+        }
+    }
+fail:
+    cb = *(void (**)(s32, s32))(p + 0xD0);
+    *(s32 *)(p + 0xD0) = 0;
+    fn_8010D1C4(p, arg1);
+    cb(arg0, arg1);
+}
+#pragma peephole on
 extern s32 fn_8010E9B8(s32, s32, s32, s32, void *);
 extern void fn_80111C44(s32, s32);
 #pragma peephole on
@@ -11081,6 +11168,8 @@ void fn_80119B58(u16 arg0, u16 arg1, s32 arg2, u8 arg3) {
     u32 *p;
     s32 a, b, c;
     s32 v = arg2 & 0xF;
+    u32 m;
+    u32 w;
     *(u8 *)((u8 *)gx + 0x200) = 0;
     if (arg2 == 0x13) {
         v = 0xB;
@@ -11092,9 +11181,11 @@ void fn_80119B58(u16 arg0, u16 arg1, s32 arg2, u8 arg3) {
         p = (u32 *)((u8 *)gx + 0x1FC);
         *p = (*p & 0xFFFE7FFF) | 0x10000;
     }
-    *(u8 *)((u8 *)gx + 0x200) = (arg2 & 0x10) == 0x10;
+    m = arg2 & 0x10;
+    *(u8 *)((u8 *)gx + 0x200) = (m - 0x10) == 0;
     p = (u32 *)((u8 *)gx + 0x1FC);
     *p = (*p & 0xFFFFFFF7) | (v & 8);
+    w = v & 7;
     fn_8011AE8C(arg2, arg0, arg1, &a, &b, &c);
     *(u32 *)((u8 *)gx + 0x1F8) = 0;
     p = (u32 *)((u8 *)gx + 0x1F8);
@@ -11104,7 +11195,7 @@ void fn_80119B58(u16 arg0, u16 arg1, s32 arg2, u8 arg3) {
     p = (u32 *)((u8 *)gx + 0x1FC);
     *p = (*p & 0xFFFFFDFF) | (arg3 << 9);
     p = (u32 *)((u8 *)gx + 0x1FC);
-    *p = (*p & 0xFFFFFF8F) | ((v & 7) << 4);
+    *p = (*p & 0xFFFFFF8F) | (w << 4);
 }
 
 void fn_80119CC8(s32 arg0) {
