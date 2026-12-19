@@ -178,11 +178,17 @@ static inline int chk14C1B8(N14C1B8 *o) {
 typedef struct N7BC { struct N7BC *next; u32 f4; N14C1B8 *obj; } N7BC;
 
 static inline int n7bcIsType(N7BC *n) {
-    return (n->f4 & 0x70000000) == 0x10000000;
+    if ((n->f4 & 0x70000000) == 0x10000000) {
+        return 1;
+    }
+    return 0;
 }
 
 static inline int n7bcIsActive(N7BC *n) {
-    return (n->f4 & 0x80000000) != 0;
+    if (n->f4 & 0x80000000) {
+        return 1;
+    }
+    return 0;
 }
 
 static inline u32 n7bcId(N7BC *n) {
