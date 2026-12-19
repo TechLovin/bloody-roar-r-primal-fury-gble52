@@ -4180,10 +4180,12 @@ void fn_80144000(u32 *arg0, void *arg1_) {
     f32 pad0[2];
     if (arg0 != NULL) {
         if (arg0[2] & 1) {
-            if (*(f32 *)((char *)arg0 + 0x2c) != arg1->x || *(f32 *)((char *)arg0 + 0x30) != arg1->y || *(f32 *)((char *)arg0 + 0x34) != arg1->z) {
+            if (*(f32 *)(arg0 + 11) != arg1->x || *(f32 *)(arg0 + 12) != arg1->y || *(f32 *)(arg0 + 13) != arg1->z) {
                 fn_80144200(arg0);
             }
-            *(V144000 *)((char *)arg0 + 0x2c) = *arg1;
+            arg0[11] = ((u32 *)arg1)[0];
+            arg0[12] = ((u32 *)arg1)[1];
+            arg0[13] = ((u32 *)arg1)[2];
             return;
         }
         if (arg0 != NULL) {
@@ -4212,8 +4214,7 @@ void fn_80144000(u32 *arg0, void *arg1_) {
         }
         fn_80103514(sp48, base + 0xb8, base + 0xc4, sp3C);
         fn_801038DC(sp48, arg1, sp30);
-        fn_801441B8(-sp30[0], sp30[1]);
-        fn_80144888(arg0, 0);
+        fn_80144888(arg0, fn_801441B8(-sp30[0], sp30[1]));
     }
 }
 
@@ -13044,7 +13045,7 @@ void fn_80172294(u8 *arg0, u8 *dst, s32 stride, u8 *arg3) {
     u8 *t;
     u8 b = arg3[0x12];
     u8 shift = arg0[0x6CD0];
-    a = (b << shift) - fn_80172448(sp, arg0 + 0x6261, *(u16 *)(arg0 + 0x625C), *(s32 *)arg3);
+    a = (b << shift) - fn_80172448(arg0, sp, arg0 + 0x6261, *(u16 *)(arg0 + 0x625C), *(s32 *)arg3);
     t = lbl_801FCE08 + 0x80;
     p = dst;
     p[0] = t[(sp[0] + a) >> shift]; p[1] = t[(sp[1] + a) >> shift]; p[2] = t[(sp[2] + a) >> shift]; p[3] = t[(sp[3] + a) >> shift];
@@ -13057,7 +13058,7 @@ void fn_80172294(u8 *arg0, u8 *dst, s32 stride, u8 *arg3) {
     arg3[0x14] = arg3[0x10];
 }
 
-extern s32 fn_80172B8C(s32 *, u8, u8 *, u16, s32);
+extern s32 fn_80172B8C(u8 *, s32 *, u8, u8 *, u16, s32);
 void fn_801729D0(u8 *arg0, u8 *dst, s32 stride, u8 *arg3) {
     s32 sp[16];
     s32 a;
@@ -13065,7 +13066,7 @@ void fn_801729D0(u8 *arg0, u8 *dst, s32 stride, u8 *arg3) {
     u8 *t;
     u8 b = arg3[0x12];
     u8 shift = arg0[0x6CD0];
-    a = (b << shift) - fn_80172B8C(sp, arg3[0x13], arg0 + 0x6261, *(u16 *)(arg0 + 0x625C), *(s32 *)arg3);
+    a = (b << shift) - fn_80172B8C(arg0, sp, arg3[0x13], arg0 + 0x6261, *(u16 *)(arg0 + 0x625C), *(s32 *)arg3);
     t = lbl_801FCE08 + 0x80;
     p = dst;
     p[0] = t[(sp[0] + a) >> shift]; p[1] = t[(sp[1] + a) >> shift]; p[2] = t[(sp[2] + a) >> shift]; p[3] = t[(sp[3] + a) >> shift];
