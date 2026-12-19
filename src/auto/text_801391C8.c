@@ -317,6 +317,8 @@ typedef struct N155 { struct N155 *next; unsigned key; int val; } N155;
 typedef struct R155 { u16 pad; u16 pad2; u16 pad3; u16 cnt; } R155;
 typedef struct O155 { struct O155 *next; int a; R155 *res; } O155;
 typedef struct E155 { int a; unsigned id; } E155;
+typedef struct S552 { struct S552 *next; u32 flags; R155 *res; O155 *c; } S552;
+typedef struct T552 { struct T552 *next; int a; struct { int a; E155 *id; } *res; } T552;
 
 typedef struct ListNode80164 {
     struct ListNode80164 *next;
