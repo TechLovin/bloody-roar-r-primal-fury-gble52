@@ -3064,7 +3064,7 @@ extern s32 OSDisableScheduler(void);
 extern s32 OSEnableScheduler(void);
 extern void __OSReschedule(void);
 
-static void DSetTimer(DAlarm *alarm) {
+static inline void DSetTimer(DAlarm *alarm) {
     s64 delta = alarm->fire - __OSGetSystemTime();
     if (delta < 0) {
         PPCMtdec(0);
@@ -3106,6 +3106,48 @@ void fn_800F7034(void *arg0) {
     }
     alarm->handler = 0;
     OSRestoreInterrupts(en);
+}
+
+void DecrementerExceptionCallback(u32 exception, void *context) {
+    DAlarm *alarm;
+    DAlarm *next;
+    void (*handler)(DAlarm *, void *);
+    s64 time;
+    OSCtx ctx;
+
+    time = __OSGetSystemTime();
+    alarm = (DAlarm *)AlarmQueue_801FF950.head;
+    if (alarm == 0) {
+        OSLoadContext(context);
+    }
+    if (time < alarm->fire) {
+        DSetTimer(alarm);
+        OSLoadContext(context);
+    }
+    next = alarm->next;
+    AlarmQueue_801FF950.head = next;
+    if (next == 0) {
+        AlarmQueue_801FF950.tail = 0;
+    } else {
+        next->prev = 0;
+    }
+    handler = alarm->handler;
+    alarm->handler = 0;
+    if (alarm->period > 0) {
+        InsertAlarm(alarm, 0, handler);
+    }
+    if (AlarmQueue_801FF950.head != 0) {
+        DSetTimer((DAlarm *)AlarmQueue_801FF950.head);
+    }
+    OSDisableScheduler();
+    OSClearContext(&ctx);
+    OSSetCurrentContext(&ctx);
+    handler(alarm, context);
+    OSClearContext(&ctx);
+    OSSetCurrentContext(context);
+    OSEnableScheduler();
+    __OSReschedule();
+    OSLoadContext(context);
 }
 
 FreeCell *fn_800F73CC(FreeCell *list, FreeCell *cell) {
@@ -10040,6 +10082,7 @@ void fn_8010C774(char *arg0) {
 }
 
 extern void fn_8010C3EC();
+#pragma peephole off
 s32 fn_8010C818(s32 arg0) {
     extern void fn_800F6FCC(void *, long long, void *);
     char *p = lbl_801D0ED8 + arg0 * 0x110;
@@ -10087,7 +10130,7 @@ s32 fn_8010C818(s32 arg0) {
     }
     return 0;
 }
-#pragma scheduling reset
+#pragma peephole reset
 extern void fn_8010C494();
 void fn_8010CA44(s32 arg0, s32 arg1) {
     char *p = lbl_801D0ED8 + arg0 * 0x110;
