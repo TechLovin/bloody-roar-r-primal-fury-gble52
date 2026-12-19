@@ -18,14 +18,14 @@ static inline s32 clp_8001695C(f32 x) {
 }
 #define CLP_8001695C(x) clp_8001695C(x)
 #define CLS_8001695C(dst, x) { \
-    s32 v; \
+    s32 rv_; \
     if (lbl_802002C8 * (x) > lbl_802002A0) { \
-        v = (s32)(lbl_802002C8 * (x) + lbl_802002CC); \
+        rv_ = (s32)(lbl_802002C8 * (x) + lbl_802002CC); \
     } else { \
-        v = (s32)(lbl_802002C8 * (x) - lbl_802002CC); \
+        rv_ = (s32)(lbl_802002C8 * (x) - lbl_802002CC); \
     } \
-    dst = v - 1; \
-    if (v - 1 < 0) { \
+    dst = rv_ - 1; \
+    if (rv_ - 1 < 0) { \
         dst = 0; \
     } \
 }
