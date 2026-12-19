@@ -2399,6 +2399,7 @@ void fn_8013FBFC(FBNode *node, s32 flags, s32 a, s32 b, s32 c) {
     s32 m400 = flags & 0x400;
     s32 m100 = flags & 0x100;
     FBNode *p;
+    FBNode *q;
     for (; node != NULL; node = node->next) {
         if (m4 != 0 && node->f10 != NULL) {
             fn_8013F9F8(node->f10, node, 3, a, b, c);
@@ -2407,16 +2408,19 @@ void fn_8013FBFC(FBNode *node, s32 flags, s32 a, s32 b, s32 c) {
         if (p != NULL) {
             if (m80 != 0 && p->f14 != NULL) {
                 fn_8013F9F8(p->f14, p, 8, a, b, c);
+                p = p->child;
+            } else {
+                p = p->child;
             }
-            for (p = p->child; p != NULL; p = p->child) {
+            for (; p != NULL; p = p->child) {
                 if (m400 != 0 && p->f64 != NULL) {
                     fn_8013F9F8(p->f64, p, 0xb, a, b, c);
                 }
             }
         }
-        for (p = node->list; p != NULL; p = p->next) {
-            if (m100 != 0 && p->f18 != NULL) {
-                fn_8013F9F8(p->f18, p, 9, a, b, c);
+        for (q = node->list; q != NULL; q = q->next) {
+            if (m100 != 0 && q->f18 != NULL) {
+                fn_8013F9F8(q->f18, q, 9, a, b, c);
             }
         }
     }
@@ -10148,6 +10152,17 @@ void fn_801736F8(u8 *base, u8 *dst, s32 stride, u8 *st) {
     st[0x14] = st[0x10];
 }
 
+typedef struct {
+    s32 pad0;
+    s32 f4;
+    u16 *f8;
+    s32 fC;
+    u16 f10;
+    u16 f12;
+    u8 f14;
+} Fn80173784St;
+typedef void (*Fn80173784Fn)(void *, u8 *, s32, void *);
+extern Fn80173784Fn lbl_801A8558[];
 void fn_80173784(void *a, u8 *dst, s32 stride, void *st, s32 w);
 void fn_8017374C(s32 a, u8 *dst, s32 stride, u8 *st) {
     u8 *p = dst + stride;
