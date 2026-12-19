@@ -1373,6 +1373,16 @@ s32 fn_800F22B8(s32 arg0) {
 }
 
 extern s32 fn_800F4274(void *arg0);
+static inline s32 push800F(Buf800F *b, u8 v) {
+    u32 n = b->pos;
+    if (n >= 0x880) {
+        return 0x301;
+    }
+    b->pos = n + 1;
+    b->data[n] = v;
+    b->size += 1;
+    return 0;
+}
 void fn_800F22E8(Buf800F *arg0) {
     u32 w;
     s32 r;
@@ -1457,6 +1467,104 @@ void fn_800F246C(Buf800F *arg0) {
             arg0->pos = n + 1;
             r = 0;
             arg0->data[n] = 2;
+            arg0->size += 1;
+        }
+    }
+    if (r != 0) {
+        fn_800F21E4((s32)arg0, 0x80, 3);
+        return;
+    }
+    fn_800F2194((s32)arg0);
+}
+
+extern s32 fn_800F4340(u8 *arg0);
+void fn_800F2548(Buf800F *arg0) {
+    u32 w[2];
+    u8 *sp8 = (u8 *)w;
+    s32 r;
+    u32 n;
+    u8 v;
+
+    if (arg0->size != 1) {
+        fn_800F21E4((s32)arg0, 0x80, 2);
+        return;
+    }
+    fn_800F20FC((s32)arg0, 0x80, 0);
+    r = fn_800F4340(sp8);
+    if (r == 0) {
+        n = arg0->pos; v = sp8[0];
+        if (n >= 0x880) {
+            r = 0x301;
+        } else {
+            arg0->pos = n + 1;
+            r = 0;
+            arg0->data[n] = v;
+            arg0->size += 1;
+        }
+    }
+    if (r == 0) {
+        n = arg0->pos; v = sp8[1];
+        if (n >= 0x880) {
+            r = 0x301;
+        } else {
+            arg0->pos = n + 1;
+            r = 0;
+            arg0->data[n] = v;
+            arg0->size += 1;
+        }
+    }
+    if (r == 0) {
+        n = arg0->pos; v = sp8[2];
+        if (n >= 0x880) {
+            r = 0x301;
+        } else {
+            arg0->pos = n + 1;
+            r = 0;
+            arg0->data[n] = v;
+            arg0->size += 1;
+        }
+    }
+    if (r == 0) {
+        n = arg0->pos; v = sp8[3];
+        if (n >= 0x880) {
+            r = 0x301;
+        } else {
+            arg0->pos = n + 1;
+            r = 0;
+            arg0->data[n] = v;
+            arg0->size += 1;
+        }
+    }
+    if (r == 0) {
+        n = arg0->pos; v = sp8[4];
+        if (n >= 0x880) {
+            r = 0x301;
+        } else {
+            arg0->pos = n + 1;
+            r = 0;
+            arg0->data[n] = v;
+            arg0->size += 1;
+        }
+    }
+    if (r == 0) {
+        n = arg0->pos; v = sp8[5];
+        if (n >= 0x880) {
+            r = 0x301;
+        } else {
+            arg0->pos = n + 1;
+            r = 0;
+            arg0->data[n] = v;
+            arg0->size += 1;
+        }
+    }
+    if (r == 0) {
+        n = arg0->pos; v = sp8[6];
+        if (n >= 0x880) {
+            r = 0x301;
+        } else {
+            arg0->pos = n + 1;
+            r = 0;
+            arg0->data[n] = v;
             arg0->size += 1;
         }
     }
@@ -3161,7 +3269,6 @@ void DecrementerExceptionCallback(u32 exception, void *context) {
     OSEnableScheduler();
     __OSReschedule();
     OSLoadContext(context);
-    return;
 }
 #pragma peephole reset
 FreeCell *fn_800F73CC(FreeCell *list, FreeCell *cell) {
