@@ -15071,8 +15071,8 @@ void fn_8015D458(void *src, void *dst, s32 *a2, s32 *a3) {
     S8015D458Src *s = src;
     S8015D458Dst *d = dst;
     char *base = (char *)lbl_801A77C8;
+    S8015D458Tbl *tb = (S8015D458Tbl *)base;
     s32 type;
-    char *e;
     if (s == NULL) fn_801615F4(&lbl_801FF370, 0x509, &lbl_801FF378);
     if (d == NULL) fn_801615F4(&lbl_801FF370, 0x50A, &lbl_801FF384);
     if (s == NULL) type = 0;
@@ -15103,8 +15103,7 @@ void fn_8015D458(void *src, void *dst, s32 *a2, s32 *a3) {
         d->f30 = (s->fF == 0xFF) ? 0 : s->fF;
         d->f34 = (s->fE != 0) ? 1 : 0;
         if (s->fC == 0xFF) fn_801615F4(&lbl_801FF370, 0x54A, base + 0x2F8);
-        e = base + s->fC * 4;
-        d->f38 = *(s32 *)(e + 0x2E8);
+        d->f38 = tb->v[s->fC];
         if (d->f38 == 0) *a2 = 0;
     }
     if (s->f19 == 0xFF || s->f14 == 0) {
@@ -15121,8 +15120,7 @@ void fn_8015D458(void *src, void *dst, s32 *a2, s32 *a3) {
         d->f54 = (s->f1B == 0xFF) ? 0 : s->f1B;
         d->f58 = (s->f1A != 0) ? 1 : 0;
         if (s->f18 == 0xFF) fn_801615F4(&lbl_801FF370, 0x56E, base + 0x314);
-        e = base + s->f18 * 4;
-        d->f5C = *(s32 *)(e + 0x2E8);
+        d->f5C = tb->v[s->f18];
         if (d->f5C == 0) *a3 = 0;
     }
     d->f60 = 0;
