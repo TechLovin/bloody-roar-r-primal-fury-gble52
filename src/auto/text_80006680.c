@@ -1,5 +1,7 @@
 /* Functions from 0x80006680 to 0x800EBFE8, found by decomp-toolkit. */
 #include "common.h"
+
+typedef struct { u8 pad[0x668]; u32 slot[4]; } TN_8003DB30;
 typedef union { u32 i; f32 f; } U32F_80015F44;
 typedef struct { f32 x, y, z, w; } V4_80015F44;
 static inline void ldp_80015F44(V4_80015F44 *r, u16 *p) {
@@ -5964,20 +5966,20 @@ void fn_80015F44(f32 *out, void *arg1, s32 idx, f32 t) {
     V4_80015F44 a, b;
     f32 k;
     if (dt <= lbl_802002C0) {
-        b = ld_80015F44(keys + 4);
-        out[0] = b.x;
-        out[1] = b.y;
-        out[2] = b.z;
-        out[3] = b.w;
+        ldp_80015F44((V4_80015F44 *)out, keys + 4);
         return;
     }
     k = (t - t0) / dt;
-    a = ld_80015F44(keys);
-    b = ld_80015F44(keys + 4);
-    out[0] = a.x + k * (b.x - a.x);
-    out[1] = a.y + k * (b.y - a.y);
-    out[2] = a.z + k * (b.z - a.z);
-    out[3] = a.w + k * (b.w - a.w);
+    ldp_80015F44(&a, keys);
+    ldp_80015F44(&b, keys + 4);
+    {
+        f32 *pa = &a.x;
+        f32 *pb = &b.x;
+        out[0] = pa[0] + k * (pb[0] - pa[0]);
+        out[1] = pa[1] + k * (pb[1] - pa[1]);
+        out[2] = pa[2] + k * (pb[2] - pa[2]);
+        out[3] = pa[3] + k * (pb[3] - pa[3]);
+    }
 }
 
 void fn_800160D0(void) {
@@ -11564,6 +11566,22 @@ s32 fn_8003D9D4(s32 a0, s32 arg1) {
         if (p != 0 && arg0 != p && (*(u32 *)p & 1)) {
             if (arg1 == 0 || ++cnt >= arg1) {
                 res = fn_80023E8C(i);
+                break;
+            }
+        }
+    }
+    return res;
+}
+
+u32 fn_8003DB30(u32 arg0, s32 arg1) {
+    u32 res = 0;
+    s32 cnt = 0;
+    s32 i;
+    for (i = 0; i < 4; i++) {
+        u32 p = ((u32 *)&lbl_801AAFF8)[0x19A + i];
+        if (p != 0 && arg0 != p && (*(u32 *)p & 1) && arg0 == ((u32 *)p)[0x38 / 4]) {
+            if (arg1 == 0 || ++cnt >= arg1) {
+                res = *(u32 *)((u8 *)&lbl_801AAFF8 + i * 4 + 0x668);
                 break;
             }
         }
