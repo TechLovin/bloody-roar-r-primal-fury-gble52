@@ -13,11 +13,13 @@ static inline s32 fn_800BBC24_a(void) {
 }
 static inline s32 fn_800BBC24_b(s32 v) {
     extern void fn_800BBB58(s32);
-    if (v != 0 && v != 1) {
-        fn_800BBB58(1);
-        return 1;
+    if (v == 0) {
+        return 0;
     }
-    return 0;
+    if (v != 1) {
+        fn_800BBB58(1);
+    }
+    return 1;
 }
 #define VM_BASE (*(s32 *)(*(u8 **)((u8 *)a0 + 0x10) + 0x5C))
 #define VM_SP (*(s32 **)(a1 + 0x5C))
@@ -4396,27 +4398,26 @@ typedef struct A4C328 { u8 p0[2]; u8 f2; u8 p3; u8 f4; u8 f5; u8 p6; u8 f7; u8 p
 typedef struct B4C328 { u8 p0[0x20]; s32 f20; s32 f24; s32 f28; u8 p2C[0xC]; s32 f38; } B4C328;
 s16 fn_8000ABE8(s32 a) {
     s32 t;
-    s16 *p = lbl_801AA1F8;
     s16 *q;
     s16 *r;
-    if (p[2] < 0) {
-        p[0] = 0;
+    if (lbl_801AA1F8[2] < 0) {
+        lbl_801AA1F8[0] = 0;
         return 0;
     }
-    q = &p[3];
-    t = p[3];
+    q = &lbl_801AA1F8[3];
+    t = lbl_801AA1F8[3];
     if (t != 0) {
         *q = t - 1;
-        r = &p[1];
-        p[0] = p[1];
+        r = &lbl_801AA1F8[1];
+        lbl_801AA1F8[0] = lbl_801AA1F8[1];
         if (*q == 0) {
-            p[0] = 0;
+            lbl_801AA1F8[0] = 0;
             *r = 0;
         }
     } else {
-        p[0] = a;
+        lbl_801AA1F8[0] = a;
     }
-    return p[0];
+    return lbl_801AA1F8[0];
 }
 
 void fn_8000AC5C(s32 arg0) {
@@ -56151,16 +56152,17 @@ u8 fn_800B3764(void) {
     extern s16 lbl_801AA188[];
     u8 r;
 
-    if (*lbl_801AA188 != 0) {
+    if (lbl_801AA188[0] != 0) {
         fn_801577BC();
     }
-    do {
-        if (*lbl_801AA188 != 0) {
+    r = 0;
+    while (r == 0) {
+        if (lbl_801AA188[0] != 0) {
             fn_80157650();
         }
         r = fn_801507F8();
-    } while (!r);
-    if (*lbl_801AA188 != 0) {
+    }
+    if (lbl_801AA188[0] != 0) {
         fn_801576A8();
     }
     fn_800BBD78();
@@ -57724,6 +57726,7 @@ void fn_800BBBF8(void) {
 
 void fn_800BBC24(void) {
     if (fn_800BBC24_b(fn_800BBC24_a()) != 0) {
+        return;
     }
 }
 
