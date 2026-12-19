@@ -23452,6 +23452,7 @@ void fn_800B0A1C(void *arg0, s32 arg1, void *arg2) {
     M2C_FIELD(arg2, f32 *, 8) = fn_800B0B30(arg1, M2C_FIELD(arg0, f32 *, 8));
 }
 
+#pragma dont_inline on
 void fn_800B0A8C(void *arg0, void *arg1) {
     M2C_FIELD(arg1, f32 *, 0) = (f32) M2C_FIELD(arg0, f32 *, 0xC);
     M2C_FIELD(arg1, f32 *, 4) = (f32) M2C_FIELD(arg0, f32 *, 0x1C);
@@ -23465,6 +23466,7 @@ void fn_800B0AA8(f32 *arg0) {
     arg0[7] = z;
     arg0[3] = z;
 }
+#pragma dont_inline reset
 
 void fn_800B0ABC(void *arg0, void *arg1) {
     M2C_FIELD(arg1, f32 *, 0xC) = (f32) M2C_FIELD(arg0, f32 *, 0);
