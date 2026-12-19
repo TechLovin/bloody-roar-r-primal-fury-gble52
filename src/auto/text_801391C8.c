@@ -45,7 +45,7 @@ void fn_8015AEB4(void *, int);
     *(pp) = next_; \
 } while (0)
 #define unlink2_8015(pp, kind_) do { \
-    Node8015 *n_ = *(pp); \
+    Node8015 *n_ = n; \
     Node8015 *next_ = n_->next; \
     if (n_ == 0) kind_ = 0; \
     else if ((u32)n_ + 0x10000 == 0xFFFF) kind_ = 2; \
@@ -13166,6 +13166,102 @@ void fn_80158AF0(PoolA *arg0, s32 arg1, u32 arg2) {
         var_r29 = *temp_r3;
         *temp_r3 = arg2;
     } while (var_r29 + 0x10000 != 0xFFFFFFFF && var_r29 < arg0->f4);
+}
+
+extern s32 fn_80104EF4(const char *, void *);
+extern void fn_80104FBC(void *);
+extern u32 fn_80105448(void *, void *, u32, u32, u32);
+void fn_80158EF0(void *);
+void *fn_80158BB4(const char *name) {
+    u32 fi[16];
+    BlobHdr *h;
+    u32 off, len, i, a;
+    OSReport(lbl_801A73B0 + 0x44, name);
+    if (!fn_80104EF4(name, fi)) {
+        OSReport(lbl_801A73B0 + 0x5C);
+        return 0;
+    }
+    h = (BlobHdr *)fn_80157BD0(0x44);
+    if (h) {
+        memset(h, 0, 0x44);
+        if (fn_80105448(fi, h, 0x20, 0, 2) != 0x20) {
+            OSReport(lbl_801A73B0 + 0x70);
+            goto fail;
+        }
+        if (h->size != fi[13]) {
+            OSReport(lbl_801A73B0 + 0x9C);
+            goto fail;
+        }
+        len = h->f4;
+        a = (len + 0x1F) & ~0x1F;
+        h->f20 = fn_80157BD0(a);
+        if (h->f20) {
+            h->f40 = 0;
+            if (fn_80105448(fi, (void *)h->f20, a, 0x20, 2) < len) {
+                OSReport(lbl_801A73B0 + 0xE0);
+                goto fail;
+            }
+            off = len + 0x20;
+            if (h->n8) {
+                len = h->n8 * 4;
+                a = (len + 0x1F) & ~0x1F;
+                h->f24 = fn_80157BD0(a);
+                if (!h->f24) goto fail;
+                if (fn_80105448(fi, (void *)h->f24, a, off, 2) < len) {
+                    OSReport(lbl_801A73B0 + 0x110);
+                    goto fail;
+                }
+                off += len;
+            }
+            if (h->nC) {
+                len = h->nC * 8;
+                a = (len + 0x1F) & ~0x1F;
+                h->f28 = fn_80157BD0(a);
+                if (!h->f28) goto fail;
+                if (fn_80105448(fi, (void *)h->f28, a, off, 2) < len) {
+                    OSReport(lbl_801A73B0 + 0x140);
+                    goto fail;
+                }
+                off += len;
+            }
+            if (h->n10) {
+                len = h->n10 * 8;
+                a = (len + 0x1F) & ~0x1F;
+                h->f2C = fn_80157BD0(a);
+                if (!h->f2C) goto fail;
+                if (fn_80105448(fi, (void *)h->f2C, a, off, 2) < len) {
+                    OSReport(lbl_801A73B0 + 0x170);
+                    goto fail;
+                }
+                off += len;
+            }
+            len = h->size - off;
+            if (len) {
+                a = (len + 0x1F) & ~0x1F;
+                h->f30 = fn_80157BD0(a);
+                if (!h->f30) goto fail;
+                if (fn_80105448(fi, (void *)h->f30, a, off, 2) < len) {
+                    OSReport(lbl_801A73B0 + 0x1A0);
+                    goto fail;
+                }
+            }
+            len = strlen(name);
+            h->f38 = fn_80157BD0(len + 1);
+            if (h->f38) {
+                memcpy((void *)h->f38, name, len + 1);
+                for (i = 0; i < h->n8; i++) {
+                    u32 base = h->f20;
+                    u32 o = ((u32 *)h->f24)[i];
+                    *(u32 *)(base + o) = *(u32 *)(base + o) + base;
+                }
+                return h;
+            }
+        }
+    }
+fail:
+    fn_80104FBC(fi);
+    if (h) fn_80158EF0(h);
+    return 0;
 }
 
 void fn_80158EF0(void *arg0) {
