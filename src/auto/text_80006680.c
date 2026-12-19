@@ -827,7 +827,7 @@ extern s32 lbl_801FF4C0;
 extern E88 *lbl_801FF4C8;
 extern E88 *lbl_801FF4CC;
 extern L440 lbl_801AA440;
-extern void fn_8000EEAC(u32 *);
+extern u32 fn_8000EEAC(u32 *);
 extern s32 fn_8000F288(void *, s32);
 extern void fn_80149E88(void *, void *, int);
 typedef struct Ent12 {
@@ -10502,13 +10502,12 @@ s32 fn_8002BBA8(s32 *arg0, u32 arg1) {
 
 void fn_80036C2C(char *arg0, s32 arg1);
 s32 fn_8002BD0C(S8002BD0C *p, u32 arg) {
-    s32 ret = 0;
     if (arg != 0) {
         if (arg & 1) {
             p->state = 0xF0;
-            ret = 1;
+            return 1;
         }
-        return ret;
+        return 0;
     }
     switch (p->state) {
     case 0:
@@ -10563,7 +10562,7 @@ s32 fn_8002BD0C(S8002BD0C *p, u32 arg) {
         fn_800085D0(p);
         break;
     }
-    return ret;
+    return 0;
 }
 
 void fn_8002D6C8(s32 *a, s32 v) {
