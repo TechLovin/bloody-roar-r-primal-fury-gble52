@@ -1,5 +1,23 @@
 /* Functions from 0x80006680 to 0x800EBFE8, found by decomp-toolkit. */
 #include "common.h"
+typedef struct S800B0598 {
+    s32 a;
+    s32 b;
+    u32 flags;
+    f32 w;
+    f32 y;
+    f32 f30;
+    f32 f34;
+    s32 i38;
+    s32 i3C;
+    s32 i40;
+    s32 i44;
+    s32 i48;
+    s8 c4C;
+    s8 c4D;
+    s8 c4E;
+    s8 c4F;
+} S800B0598;
 extern f32 fn_800F0344(f32);
 extern f32 fn_800F04D8(f32);
 static inline u32 *fn_800AB49C_alloc(u8 *pool, u32 size) {
@@ -21619,7 +21637,7 @@ int fn_8006D1D8(Fn6D1D8Obj *obj) {
     s32 count = 0;
     Fn6D1D8Ctx *ctx = obj->unk10;
     u8 *tbl = lbl_801856A8;
-    s32 h;
+    u32 *h;
     Fn6D1D8Slot *slot;
     s32 i;
     s32 off;
@@ -21643,22 +21661,22 @@ int fn_8006D1D8(Fn6D1D8Obj *obj) {
         ctx = obj->unk10;
         base = (u8 *)ctx + 0x60;
         if (ctx->unkC != 0) {
-            h = (s32)ctx->unk14;
+            h = ctx->unk14;
             if (h != 0) {
                 do {
-                    h = ((s32 (*)(void *, void *))*(u32 *)(tbl + ((*(u32 *)h >> 22) & 0x3FC)))(obj, base);
+                    h = ((u32 *(*)(void *, void *, u32 *))*(u32 *)(tbl + ((*h >> 22) & 0x3FC)))(obj, base, h);
                 } while (h != 0);
                 obj->unk10->unkC = 0;
             }
         }
     }
     ctx = obj->unk10;
-    h = *(s32 *)((u8 *)ctx + 0x64);
+    h = *(u32 **)((u8 *)ctx + 0x64);
     base = (u8 *)ctx + 0x60;
     if (h != 0) {
         ctx->unk4 = -0x1FFFF;
         do {
-            h = ((s32 (*)(void *, void *))*(u32 *)(tbl + ((*(u32 *)h >> 22) & 0x3FC)))(obj, base);
+            h = ((u32 *(*)(void *, void *, u32 *))*(u32 *)(tbl + ((*h >> 22) & 0x3FC)))(obj, base, h);
         } while (h != 0);
     }
     flag = lbl_801AA1F8;
@@ -21670,24 +21688,24 @@ int fn_8006D1D8(Fn6D1D8Obj *obj) {
         if ((ctx->unk8 & 1) && flag[0] != 0) {
             count++;
         } else {
-            h = (s32)slot->unk58;
+            h = slot->unk58;
             if (h != 0) {
                 count++;
                 if (slot->unk0 <= 0 || (slot->unk0 -= ctx->unk2C, slot->unk0 / 256 <= 0)) {
                     obj->unk10->unk4 = i;
-                    while ((h = ((s32 (*)(void *, void *))*(u32 *)(tbl + ((*(u32 *)h >> 22) & 0x3FC)))(obj, slot)) != 0) {
-                        slot->unk58 = (u32 *)h;
+                    while ((h = ((u32 *(*)(void *, void *, u32 *))*(u32 *)(tbl + ((*h >> 22) & 0x3FC)))(obj, slot, h)) != 0) {
+                        slot->unk58 = h;
                     }
                     if (slot->unk58 == 0) count--;
                 }
             }
         }
         if (i != 1) {
-            h = (s32)slot->unk4;
+            h = slot->unk4;
             if (h != 0) {
                 obj->unk10->unk4 = i - 0x20000;
                 do {
-                    h = ((s32 (*)(void *, void *))*(u32 *)(tbl + ((*(u32 *)h >> 22) & 0x3FC)))(obj, slot);
+                    h = ((u32 *(*)(void *, void *, u32 *))*(u32 *)(tbl + ((*h >> 22) & 0x3FC)))(obj, slot, h);
                 } while (h != 0);
             }
         }
