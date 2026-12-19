@@ -1,5 +1,22 @@
 /* Functions from 0x801391C8 to 0x8017882C, found by decomp-toolkit. */
 #include "common.h"
+typedef struct BlobHdr {
+    u32 size;
+    u32 f4;
+    u32 n8;
+    u32 nC;
+    u32 n10;
+    u32 f14[3];
+    u32 f20;
+    u32 f24;
+    u32 f28;
+    u32 f2C;
+    u32 f30;
+    u32 f34;
+    u32 f38;
+    u32 f3C;
+    u32 f40;
+} BlobHdr;
 typedef struct GXVtxEnt148 { s32 attr; s32 type; s32 unk8; s32 fmt; s32 unk10; s32 unk14; } GXVtxEnt148;
 typedef struct GXVtxDesc148 { u8 pad0[8]; GXVtxEnt148 *ents; u16 pad0C; u16 count; u8 *data; } GXVtxDesc148;
 extern void fn_80119668(int, int, int);
