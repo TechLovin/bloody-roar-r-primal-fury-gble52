@@ -29,6 +29,10 @@ extern void *__va_arg(va_list, int);
 
 struct Vec12_80140DBC { s32 a, b, c; };
 
+typedef struct Node8015E0D0 { s32 pad0[2]; s32 unk8; u8 unkC; u8 padD[7]; s32 unk14; u8 unk18; } Node8015E0D0;
+typedef struct Ent8015E0D0 { u8 pad[0x25]; u8 unk25; u8 pad26[2]; Node8015E0D0 *unk28; u8 pad2C[0x1c]; Node8015E0D0 *unk48; } Ent8015E0D0;
+typedef struct Grp8015E0D0 { Ent8015E0D0 *ents; u8 pad[0x24]; } Grp8015E0D0;
+
 typedef struct RcObj8014567C {
     void **vt;
     u16 cnt;
