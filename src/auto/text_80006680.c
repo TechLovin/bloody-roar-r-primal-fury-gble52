@@ -62789,8 +62789,8 @@ void fn_800C7358(u8 *arg0) {
     u32 *pad = (u32 *)(lbl_801A8C74 + 0x20);
     u32 flags = *pad;
     f32 *var;
-    f32 *p1 = &b->f9C;
-    f32 *p2 = &b->fA0;
+    f32 *p1;
+    f32 *p2;
     if (flags & 8) {
         lbl_801FF818 -= 1;
     }
@@ -62802,13 +62802,14 @@ void fn_800C7358(u8 *arg0) {
         var = &b->f98;
         break;
     case 2:
-        var = p1;
+        var = &b->f9C;
         break;
     case 3:
-        var = p2;
+        var = &b->fA0;
         break;
     }
-    if (lbl_801FF818 == 0) {
+    switch (lbl_801FF818) {
+    case 0:
         if (flags & 1) {
             lbl_801FEE68 -= 1;
         }
@@ -62818,7 +62819,10 @@ void fn_800C7358(u8 *arg0) {
         if (lbl_801FEE68 < 1) {
             lbl_801FEE68 = 1;
         }
-    } else if (lbl_801FF818 >= 0 && lbl_801FF818 < 4) {
+        break;
+    case 1:
+    case 2:
+    case 3:
         if (flags & 1) {
             *var -= lbl_80201350;
         }
@@ -62826,6 +62830,7 @@ void fn_800C7358(u8 *arg0) {
             *var += lbl_80201350;
         }
         *var += *(f32 *)(lbl_801A8C74 + 4);
+        break;
     }
     fn_800087DC(0x28, 0x24);
     fn_80008924(s + 0x9EC, arg0 + 0x258);
@@ -62834,17 +62839,21 @@ void fn_800C7358(u8 *arg0) {
     fn_80008924(&lbl_801FEE70, lbl_801FEE68);
     fn_80008924(s + 0xA0C);
     fn_80008924(s + 0xA18, b->f98);
+    p1 = &b->f9C;
     fn_80008924(s + 0xA28, *p1);
+    p2 = &b->fA0;
     fn_80008924(s + 0xA38, *p2);
     fn_80008924(&lbl_801FEE6C);
     fn_80008924(s + 0xA48);
     fn_800087DC(0x14, (lbl_801FF818 + 6) * 0xC);
     fn_80008924(&lbl_801FEE78);
     if (*pad & 0x100) {
+        f64 k;
         *(s32 *)(arg0 + 0x250) = 0;
-        b->fA4 = lbl_80201348 * b->f98;
-        b->fA8 = lbl_80201348 * *p1;
-        b->fAC = lbl_80201348 * *p2;
+        k = lbl_80201348;
+        b->fA4 = k * b->f98;
+        b->fA8 = k * *p1;
+        b->fAC = k * *p2;
         fn_800C75D4(arg0, lbl_801FEE68, &b->fA4);
     } else if (*pad & 0x200) {
         *(s32 *)(arg0 + 0x250) = 0;
