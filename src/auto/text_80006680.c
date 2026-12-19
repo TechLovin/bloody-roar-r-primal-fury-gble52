@@ -16567,13 +16567,16 @@ void fn_800264A8(s32 arg0) {
 void fn_80026594(void) {
     extern St80026 lbl_801AB6B0;
     extern s32 lbl_801FDE9C;
-    if ((lbl_801AB6B0.fC & 1) && lbl_801AB6B0.f10 >= 0) {
+    St80026 *p = &lbl_801AB6B0;
+    if ((p->fC & 1) && p->f10 >= 0) {
         lbl_801FDE9C = -1;
-    } else if (lbl_801AB6B0.fC & 0x80) {
-        lbl_801FDE9C = -1;
-    } else {
-        lbl_801FDE9C = -1;
+        return;
     }
+    if (((s32 *)p)[3] & 0x80) {
+        lbl_801FDE9C = -1;
+        return;
+    }
+    lbl_801FDE9C = -1;
 }
 #pragma dont_inline reset
 
@@ -57586,26 +57589,29 @@ extern void fn_80017030();
 extern char lbl_801AA480[];
 extern s32 lbl_801B1DE0[];
 void fn_800BBAB0(u8 *arg0) {
-    u32 *base = *(u32 **)(arg0 + 0x100);
-    u32 *p;
+    u32 f;
     s32 i;
-    if (base == NULL) return;
-    p = base;
-    for (i = 0; i < *(s32 *)(arg0 + 0x34); i++, p += 0x20) {
-        u32 f = p[1];
-        if ((f & 1) && (f & 4)) {
-            p[1] = f | 2;
+    u32 *p;
+    if (*(u32 **)(arg0 + 0x100) != NULL) {
+        p = *(u32 **)(arg0 + 0x100);
+        for (i = 0; i < *(s32 *)(arg0 + 0x34); i++) {
+            f = p[1];
+            if ((f & 1) && (f & 4)) {
+                p[1] = f | 2;
+            }
+            p += 0x20;
         }
     }
 }
 
 void fn_800BBAFC(u8 *arg0) {
-    u32 *base = *(u32 **)(arg0 + 0x100);
+    u32 f;
     u32 *p;
     s32 i;
-    if (base != NULL) {
-        for (p = base, i = 0; i < *(s32 *)(arg0 + 0x34); p += 0x20, i++) {
-            u32 f = p[1];
+    if (*(u32 **)(arg0 + 0x100) != NULL) {
+        p = *(u32 **)(arg0 + 0x100);
+        for (i = 0; i < *(s32 *)(arg0 + 0x34); p += 0x20, i++) {
+            f = p[1];
             if ((f & 1) && (f & 0x4004)) {
                 p[1] = f | 0x2000;
             }
