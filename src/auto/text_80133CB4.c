@@ -36,7 +36,7 @@ void fn_80133CB4(void) {
     Fn133Entry *e;
     s32 i;
     f32 a, b, c, d;
-    e = &lbl_801F0278[0];
+    e = (Fn133Entry *)&lbl_801F0278;
     i = 0;
     b = lbl_802019E0;
     a = lbl_80201A04;
