@@ -22444,6 +22444,7 @@ static inline void fn_8003EAFC_half2(FnObj *o, FnEnt *e, void **g) {
     if (o->unk14C) fn_8001708C((s32)o->unk14C, 1);
     if (o->unk150) fn_8001708C((s32)o->unk150, 1);
 }
+#undef memcpy
 void fn_8003E984(FnObjA *a, FnObjA *b, FnObjB *c) {
     fn_8008E238(-1);
     if (a != NULL) {
