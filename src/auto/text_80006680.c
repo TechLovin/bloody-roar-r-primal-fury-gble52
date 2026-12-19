@@ -2212,7 +2212,7 @@ extern f32 lbl_80200E48, lbl_80200E4C;
 extern f32 lbl_80200DC0, lbl_80200DE0, lbl_80200DE8, lbl_80200E24, lbl_80200E38, lbl_80200E3C, lbl_80200E40, lbl_80200E44;
 extern s32 fn_8000CAD4(s32);
 extern s32 fn_8000E06C(void *, s32);
-extern void fn_8000E338(s32);
+extern s32 fn_8000E338(s32);
 extern s32 fn_800A5AC4(s32, s32);
 extern s32 fn_80067554(void *);
 extern s32 fn_80067ED0(u8 *, s32);
