@@ -1793,32 +1793,31 @@ void fn_80008910(f32 a, f32 b) {
 }
 
 s32 fn_80008924(const char *fmt, ...) {
-    VaList ap;
     Ent8D70 *e;
-    Obj8958 *o = &lbl_801A8958;
-    if (o->c >= o->d - 1) {
+    VaList ap;
+    if (lbl_801A8958.c >= lbl_801A8958.d - 1) {
         return -1;
     }
-    if (o->c != 0) {
-        *(int *)(o->f - 0x9C) = o->f;
+    if (lbl_801A8958.c != 0) {
+        *(int *)(lbl_801A8958.f - 0x9C) = lbl_801A8958.f;
     }
-    e = (Ent8D70 *)o->f;
+    e = (Ent8D70 *)lbl_801A8958.f;
     e->a = 0;
     e->b = 0;
-    e->c = (s32)o->k;
-    e->d = (s32)o->l;
-    *(u8 *)((char *)e + 0x10) = o->n;
-    *(u8 *)((char *)e + 0x11) = o->o;
-    *(u8 *)((char *)e + 0x12) = o->p;
-    *(u8 *)((char *)e + 0x13) = o->q;
-    e->x = o->i;
-    e->y = o->j;
+    e->c = (s32)lbl_801A8958.k;
+    e->d = (s32)lbl_801A8958.l;
+    *(u8 *)((char *)e + 0x10) = lbl_801A8958.n;
+    *(u8 *)((char *)e + 0x11) = lbl_801A8958.o;
+    *(u8 *)((char *)e + 0x12) = lbl_801A8958.p;
+    *(u8 *)((char *)e + 0x13) = lbl_801A8958.q;
+    e->x = lbl_801A8958.i;
+    e->y = lbl_801A8958.j;
     va_start_(ap, fmt);
     fn_800ED580(e->buf, fmt, ap);
-    o->c++;
-    o->f += 0x9C;
-    o->k = lbl_80200194;
-    o->l = lbl_80200194;
+    lbl_801A8958.c++;
+    lbl_801A8958.f += 0x9C;
+    lbl_801A8958.k = lbl_80200194;
+    lbl_801A8958.l = lbl_80200194;
     return 0;
 }
 
@@ -7947,11 +7946,14 @@ void fn_800239C4() {
                 break;
             }
         }
-        if (found != 0 && ((s32 *)(p + i * 4))[0x22] == flag) {
-            if (flag == 0) {
-                flag++;
-            } else {
-                flag = 0;
+        if (found != 0) {
+            s32 *e = (s32 *)(p + i * 4);
+            if (e[0x22] == flag) {
+                if (flag == 0) {
+                    flag++;
+                } else {
+                    flag = 0;
+                }
             }
         }
     } else if (a == cur && b == flag) {
@@ -20840,17 +20842,13 @@ u16 fn_800BDDAC(s32 arg0, s32 arg1) {
     extern s32 lbl_801FF7F8[2];
     extern s32 fn_8010D430(s32, u16 *);
     extern s32 fn_8010D4B4(s32, u32 *);
-    s32 id = arg0;
-    s32 *q;
-    u16 *p;
-    u32 *p2;
     s32 n = 0x7FFFFFFF;
     if (arg1 != 0) {
-        p = lbl_801FF7D0 + id;
-        q = lbl_801FF7F8 + id;
+        u16 *p = lbl_801FF7D0 + arg0;
+        s32 *q = lbl_801FF7F8 + arg0;
         do {
             n--;
-            switch (fn_8010D430(id, p)) {
+            switch (fn_8010D430(arg0, p)) {
             case 0:
                 *q = 0;
                 n = 0;
@@ -20868,14 +20866,14 @@ u16 fn_800BDDAC(s32 arg0, s32 arg1) {
         } while (n != 0);
         return *p;
     } else {
-        p2 = lbl_801FF7D4 + id;
-        q = lbl_801FF7F8 + id;
+        u32 *p = lbl_801FF7D4 + arg0;
+        s32 *q = lbl_801FF7F8 + arg0;
         do {
             n--;
-            switch (fn_8010D4B4(id, p2)) {
+            switch (fn_8010D4B4(arg0, p)) {
             case 0:
                 n = 0;
-                if (*p2 != 0x2000) {
+                if (*p != 0x2000) {
                     *q = 5;
                 } else {
                     *q = 0;
@@ -20892,7 +20890,7 @@ u16 fn_800BDDAC(s32 arg0, s32 arg1) {
                 break;
             }
         } while (n != 0);
-        return *p2;
+        return *p;
     }
 }
 
@@ -25051,4 +25049,4 @@ void *__va_arg(__va_list_struct *ap, unsigned char type) {
     }
     return addr;
 }
-
+typedef struct { u8 pad0[0x64]; s32 x[9]; s32 y[9]; u8 pad1[0x16C - 0xAC]; s32 z; } P800239;
