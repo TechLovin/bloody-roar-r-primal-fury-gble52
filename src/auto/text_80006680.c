@@ -1,6 +1,34 @@
 /* Functions from 0x80006680 to 0x800EBFE8, found by decomp-toolkit. */
 #include "common.h"
 #define F(p, T, o) (*(T *)((u8 *)(p) + (o)))
+typedef struct { u32 count; void *ent[1]; } SprGroup;
+typedef struct { u8 pad0[0xC]; s32 w; s32 h; } SprFrame;
+typedef struct { f32 u0, v0, u1, v1, u2, v2, u3, v3; } SprUV;
+typedef struct {
+    u8 pad0[4];
+    u16 flags;
+    u8 unk6;
+    u8 unk7;
+    s16 x;
+    s16 y;
+    s16 z;
+    u16 id;
+    s16 w;
+    s16 h;
+    u32 color;
+    SprUV *uv;
+    u8 unk1C;
+    u8 idx;
+    u8 unk1E;
+    u8 unk1F;
+    f32 scale;
+    f32 rx;
+    f32 ry;
+    f32 rz;
+} SprObj;
+#define FIFO_S16 (*(volatile s16 *)0xCC008000)
+#define FIFO_U32 (*(volatile u32 *)0xCC008000)
+#define FIFO_F32 (*(volatile f32 *)0xCC008000)
 typedef struct EffPool { u8 pad0[0x64]; u8 *base; u8 *cur; s32 used; } EffPool;
 typedef struct EffNode { struct EffNode *next; u16 flags; u8 active; u8 hi; f32 pos[3]; u32 *dataA; f32 *dataB; f32 f1C; f32 f20; u8 b24; u16 h26; s32 w28; } EffNode;
 static inline void *EffAlloc(EffPool *pool, u32 size) {
