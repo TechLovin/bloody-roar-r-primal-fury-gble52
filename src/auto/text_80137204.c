@@ -28,17 +28,12 @@ extern void OSRestoreInterrupts(int);
 void fn_80137204(u32 a0, u32 a1, u32 a2, u32 a3, u32 a4, u32 a5) {
     Ent80137204 *base = lbl_801F7208;
     int en;
-    u32 v;
     while (lbl_801FFE0D >= 16) {
     }
     en = OSDisableInterrupts();
     H(4) = 0x2A;
     H(8) = 0;
-    v = 0;
-    if (a3 != 0) {
-        v = 1;
-    }
-    H(0xC) = v;
+    H(0xC) = (a3 != 0) ? 1 : 0;
     H(0x10) = a0;
     H(0x14) = a1;
     H(0x18) = a2;
