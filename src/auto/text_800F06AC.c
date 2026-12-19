@@ -5137,6 +5137,67 @@ void fn_80101E0C(void) {
     OSRestoreInterrupts(en);
 }
 
+void fn_80102134(u16 arg0, u16 arg1, u8 arg2, u16 arg3, u16 arg4, u16 arg5, u16 arg6, u16 arg7, s32 arg8) {
+    extern u8 lbl_801D0B00[];
+    extern u32 lbl_801FFA30;
+    extern u32 lbl_801FFA34;
+    u16 a;
+    u16 b;
+    u16 r0;
+    u16 r3;
+    u16 r6;
+    u16 r7;
+    u16 d;
+    s32 t0;
+    s32 t1;
+    if (arg2 >= 10) {
+        a = 1;
+        b = 2;
+    } else {
+        a = 2;
+        b = 1;
+    }
+    if ((arg0 % 2) == 0) {
+        t0 = b * arg0;
+        t1 = b * (((a * arg3) - arg1) - arg0);
+        r0 = arg4 + t0;
+        r6 = arg6 + t1;
+        r3 = arg5 + t0;
+        r7 = arg7 + t1;
+    } else {
+        t0 = b * arg0;
+        t1 = b * (((a * arg3) - arg1) - arg0);
+        r0 = arg5 + t0;
+        r6 = arg7 + t1;
+        r3 = arg4 + t0;
+        r7 = arg6 + t1;
+    }
+    d = arg1 / a;
+    if (arg8 != 0) {
+        s32 t = (d * 2) - 2;
+        r0 += t;
+        r3 += t;
+        d = 0;
+        r6 += 2;
+        r7 += 2;
+    }
+    *(u16 *)(lbl_801D0B00 + 0) = arg2 | (d << 4);
+    lbl_801FFA34 = lbl_801FFA34;
+    lbl_801FFA30 |= 0x80000000;
+    *(u16 *)(lbl_801D0B00 + 0xE) = r0;
+    lbl_801FFA34 = lbl_801FFA34;
+    lbl_801FFA30 |= 0x01000000;
+    *(u16 *)(lbl_801D0B00 + 0xC) = r6;
+    lbl_801FFA34 = lbl_801FFA34;
+    lbl_801FFA30 |= 0x02000000;
+    *(u16 *)(lbl_801D0B00 + 0x12) = r3;
+    lbl_801FFA34 = lbl_801FFA34;
+    lbl_801FFA30 |= 0x400000;
+    *(u16 *)(lbl_801D0B00 + 0x10) = r7;
+    lbl_801FFA34 = lbl_801FFA34;
+    lbl_801FFA30 |= 0x800000;
+}
+
 void fn_80102A70(void) {
     extern u8 lbl_801D0B00[];
     extern u16 lbl_801D0B78[];
@@ -12457,7 +12518,7 @@ void fn_8011B210(u32 *reg, s32 arg1, s32 arg2, u32 arg3, u8 arg4, u32 arg5, f32 
     }
     reg[0] = (reg[0] & ~0x1FE00) | (((s32)(lbl_80201874 * f3) & 0xFF) << 9);
     reg[0] = (reg[0] & ~0x10) | ((arg2 == 1 ? 1 : 0) << 4);
-    reg[0] = (reg[0] & ~0xE0) | (lbl_801FF008[arg1] << 5);
+    reg[0] = (reg[0] & ~0xE0) | (*(u8 *)((u32)&lbl_801FF008 + arg1) << 5);
     reg[0] = (reg[0] & ~0x100) | ((arg4 != 0 ? 0 : 1) << 8);
     reg[0] = reg[0] & ~0x20000;
     reg[0] = reg[0] & ~0x40000;
