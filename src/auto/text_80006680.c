@@ -1585,6 +1585,12 @@ static inline void snd_put16(u8 **cur, u32 v) {
     q[0] = v >> 8;
     *cur = q + 2;
 }
+static inline void snd_put16b(u8 **cur, u8 lo, u32 hi) {
+    u8 *q = *cur;
+    q[1] = lo;
+    q[0] = hi;
+    *cur = q + 2;
+}
 typedef struct Sub17 { u32 flags; u8 pad[0x18]; f32 f1C; u8 pad2[0x20]; } Sub17;
 typedef struct Node17 { u8 pad[0xC]; struct Node17 *next; u8 pad2[0x24]; s32 count; u8 pad3[4]; Sub17 *items; } Node17;
 typedef struct { char pad[0xA8]; char *obj; char pad2[8]; } Fn48764Ent;
@@ -53915,13 +53921,8 @@ void fn_800AD4FC(u8 *arg0, s32 arg1, u8 arg2) {
     fn_801197CC(arg0[7], 5);
     fn_80119668(0xB0, 0, *(u16 *)(arg0 + 0x10));
     for (i = 0; i < *(u16 *)(arg0 + 0x10); i++) {
-        f32 z = v[2];
-        f32 y = v[1];
-        f32 x = v[0];
+        GXPosition3f32_(v[0], v[1], v[2]);
         v += 3;
-        GXWGFifoF.f32 = x;
-        GXWGFifoF.f32 = y;
-        GXWGFifoF.f32 = z;
         if (!(*(u16 *)(arg0 + 4) & 0x100)) {
             GXWGFifoF.u32 = *c++;
         } else {
