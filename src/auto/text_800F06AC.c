@@ -4434,11 +4434,10 @@ void fn_80104128(s32 arg0, u32 arg1, u32 arg2, s32 arg3) {
     extern u64 __OSGetSystemTime(void);
     extern void fn_800F6D70(void *);
     extern void fn_801040B8(void);
-    extern void fn_800F6FCC(void *, s32, s32, s32, void *);
-    u32 *p = (u32 *)0xCC006000;
+    extern void fn_800F6FCC(void *, s32, s32, void *);
+    volatile u32 *p = (volatile u32 *)0xCC006000;
     u8 *base = (u8 *)lbl_801D0C48;
     s32 t;
-    s32 junk;
     lbl_801FFA60 = 0;
     lbl_801FFA68 = arg3;
     lbl_801FFAA0 = 1;
@@ -4453,11 +4452,11 @@ void fn_80104128(s32 arg0, u32 arg1, u32 arg2, s32 arg3) {
     if (arg1 > 0xA00000) {
         t = (*(u32 *)0x800000F8 >> 2) * 20;
         fn_800F6D70(base + 0x68);
-        fn_800F6FCC(base + 0x68, junk, 0, t, fn_801040B8);
+        fn_800F6FCC(base + 0x68, 0, t, fn_801040B8);
     } else {
         t = (*(u32 *)0x800000F8 >> 2) * 10;
         fn_800F6D70(base + 0x68);
-        fn_800F6FCC(base + 0x68, junk, 0, t, fn_801040B8);
+        fn_800F6FCC(base + 0x68, 0, t, fn_801040B8);
     }
 }
 
@@ -7136,7 +7135,7 @@ void fn_8010EEF8(s32 arg0, s32 arg1) {
     }
 }
 
-s32 fn_8010EFC0(s32 arg0, s32 arg1) {
+s32 fn_8010EFC0(s32 arg0, s32 arg1, void *arg2) {
     char *p = lbl_801D0ED8 + arg0 * 0x110;
     char *q;
     if (*(s32 *)p == 0) {
