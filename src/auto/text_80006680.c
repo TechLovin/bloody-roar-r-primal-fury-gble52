@@ -28410,18 +28410,19 @@ s32 fn_80066B70(u8 *arg0, s32 arg1) {
     extern void fn_8008F00C(void);
     extern void fn_8008F5E8(s32, s32, s32, s32);
     u8 *base = arg0 + 0xAC;
-    Menu69DF4 *m = (Menu69DF4 *)base;
+    Item60 **list = (Item60 **)(base + 0x28);
+    Item60 **q;
     s32 y;
     s32 i;
     Item60 *it;
     switch (arg1) {
     case 1:
         for (i = 0; i < 23; i++) {
-            it = m->items[i];
+            it = list[i];
             it->f5C = 0;
             it->f4 |= 0x10000;
         }
-        it = m->items[0];
+        it = list[0];
         it->f64 = 0x16;
         it->f6C = 0x16;
         it->f4C = 0x200000;
@@ -28432,8 +28433,8 @@ s32 fn_80066B70(u8 *arg0, s32 arg1) {
         it->f24 = 0x14;
         it->f8 |= 0x02000000;
         it->f4 &= 0xFFFEFFFF;
-        for (i = 1, y = 0x6E; i < 5; i++, y += 0x3E) {
-            it = m->items[i];
+        for (i = 1, y = 0x6E, q = list + 1; i < 5; i++) {
+            it = *q;
             it->f64 = 0x12;
             it->f6C = 0x12;
             it->f4C = 0x200000;
@@ -28443,11 +28444,13 @@ s32 fn_80066B70(u8 *arg0, s32 arg1) {
             it->f24 = 0x14;
             it->f8 |= 0x02000000;
             it->f4 &= 0xFFFEFFFF;
-            if (i == m->sel134) {
+            if (i == *(s32 *)(base + 0x134)) {
                 it->f5C = 0xFF8020FF;
             } else {
                 it->f5C = 0x808080FF;
             }
+            q++;
+            y += 0x3E;
         }
         fn_8005D61C(arg0, 0, 5, 0);
         fn_8005E2F4(arg0, 0, 1, 0);
@@ -28455,7 +28458,7 @@ s32 fn_80066B70(u8 *arg0, s32 arg1) {
         break;
     case 0:
         for (i = 0; i < 5; i++) {
-            it = m->items[i];
+            it = list[i];
             it->f50 = it->f4C;
             it->f58 = ((it->f6C * 4) + 0x1E0) << 16;
             it->f24 = 0x14;
@@ -56170,4 +56173,35 @@ extern void fn_8003534C(void *);
 #define F32_(p, o) (*(f32 *)((u8 *)(p) + (o)))
 #define U32_(p, o) (*(u32 *)((u8 *)(p) + (o)))
 #define F5A4(t, o) (*(t *)(a + (o)))
+typedef struct EffPool {
+    u8 pad0[0x64];
+    u8 *base;
+    u8 *cur;
+    s32 used;
+} EffPool;
 
+typedef struct EffNode {
+    struct EffNode *next;
+    u16 flags;
+    u8 active;
+    u8 hi;
+    f32 pos[3];
+    u32 *dataA;
+    f32 *dataB;
+    f32 f1C;
+    f32 f20;
+    u8 b24;
+    u16 h26;
+    s32 w28;
+} EffNode;
+
+typedef struct EffList {
+    u32 flags;
+    EffNode *head0;
+    EffNode *tail0;
+    EffNode *head1;
+    EffNode *tail1;
+} EffList;
+
+extern EffPool lbl_801AEEC0;
+extern EffList *lbl_801FF70C;
