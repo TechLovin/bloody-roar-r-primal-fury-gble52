@@ -4,6 +4,15 @@
 typedef struct CpySrc { struct CpySrc *child; s32 f4; f32 f8; u8 c, d, e, padF; s32 f10; } CpySrc;
 typedef struct CpyDst { struct CpyDst *child; s32 pad4; s32 f8; s32 fC; u8 f10; u8 pad11[2]; u8 f13, f14, f15; u8 pad16[2]; s16 f18; } CpyDst;
 extern void *fn_801467B4(void);
+typedef struct { u8 pad0[4]; u16 w; u16 h; } Fn171450Src;
+typedef struct {
+    u8 pad0[8];
+    u16 u8_, uA, uC, uE, u10, u12, u14, u16_;
+    s32 u18, u1C, u20, u24;
+    u16 u28, u2A;
+    s32 u2C;
+    u8 u30, u31, u32, u33, u34;
+} Fn171450Ent;
 typedef struct { u8 r, g, b, a; } Col801643D8;
 typedef struct { f32 t; u8 c[4]; } Key801643D8;
 
@@ -857,18 +866,18 @@ void fn_8013A978(Node8013A978 *node) {
             continue;
         }
         if (node->f4C & 0x01000000) {
-            g->f1E8 = fn_8013D77C();
-            g->f1EC = node->fA4;
+            *(s32 *)(lbl_801A54C0 + 0x1E8) = fn_8013D77C();
+            *(s32 *)(lbl_801A54C0 + 0x1EC) = node->fA4;
             g->f1F0 = node->fC;
-            g->f1F8 = 0;
-            g->f21C = 0;
-            g->f214 = 0;
+            *(s32 *)(lbl_801A54C0 + 0x1F8) = 0;
+            *(s32 *)(lbl_801A54C0 + 0x21C) = 0;
+            *(u8 *)(lbl_801A54C0 + 0x214) = 0;
             fn_8013D7D8((S_8013D7D8 *)&g->f1E0);
-            g->f1E8 = fn_8013D77C();
-            g->f1EC = node->fA4 + 1;
-            g->f1F8 = 1;
-            g->f21C = 1;
-            g->f214 = 1;
+            *(s32 *)(lbl_801A54C0 + 0x1E8) = fn_8013D77C();
+            *(s32 *)(lbl_801A54C0 + 0x1EC) = node->fA4 + 1;
+            *(s32 *)(lbl_801A54C0 + 0x1F8) = 1;
+            *(s32 *)(lbl_801A54C0 + 0x21C) = 1;
+            *(u8 *)(lbl_801A54C0 + 0x214) = 1;
             fn_8013D7D8((S_8013D7D8 *)&g->f1E0);
         }
         if (node->f4C & 0x100) {
