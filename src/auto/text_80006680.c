@@ -13397,7 +13397,7 @@ void fn_8001D0FC(Chr8001C *o) {
     if ((v & 0xF00) == 0x200) {
         fn_8008F5E8(0x308, v + (o->f4 << 8), 0x7F00, 0);
     } else {
-        fn_8008F5E8(0x308, v, 0x7F00, 0);
+        fn_8008F5E8(0x308, o->f40->f18, 0x7F00, 0);
     }
     v = o->f40->f1C;
     if ((v & 0xF00) == 0x200) {
@@ -54288,16 +54288,15 @@ void fn_800A7960(u8 arg0) {
 void fn_800A79E8(u32 arg0) {
     extern u8 lbl_801A8D78[];
     extern SndBuf711 *lbl_801FF710;
+    u32 *flag = (u32 *)(lbl_801A8D78 + 0x3C);
     u8 *q;
-    if (*(u32 *)(lbl_801A8D78 + 0x3C) == 0 && lbl_801FF710 != NULL) {
-        if (lbl_801FF710->cur != NULL) {
-            *lbl_801FF710->cur++ = 0x8F;
-            SndBuf711_put32(&lbl_801FF710, arg0);
-            if (*(u32 *)(lbl_801A8D78 + 0x3C) == 0 && lbl_801FF710 != NULL) {
-                q = lbl_801FF710->cur;
-                if (q != NULL) {
-                    *q = 0;
-                }
+    if (*flag == 0 && lbl_801FF710 != NULL && lbl_801FF710->cur != NULL) {
+        *lbl_801FF710->cur++ = 0x8F;
+        SndBuf711_put32(&lbl_801FF710, arg0);
+        if (*flag == 0 && lbl_801FF710 != NULL) {
+            q = lbl_801FF710->cur;
+            if (q != NULL) {
+                *q = 0;
             }
         }
     }
@@ -63698,8 +63697,8 @@ s32 fn_800C43D4(s32 a, s32 b, s32 c, s32 d) {
         case -5:
             ret = 0x46;
             break;
-        case -11:
         case -14:
+        case -13:
         case -128:
         default:
             ret = 0x1F;
@@ -74359,14 +74358,16 @@ s32 fn_800E9E00(FnObj800E9E00* obj, u32 arg1) {
 }
 
 void fn_800E9F80(RingBuf *arg0, RingOut *arg1) {
+    RingEnt *temp_r5;
     u32 var_r7;
     u32 temp_r6;
     u32 temp_r8;
     s32 temp_r0;
     u16 idx;
 
-    arg1->unk4 = arg0->ents[arg0->unk160].unkC;
-    var_r7 = arg0->ents[arg0->unk160].unk4;
+    temp_r5 = &arg0->ents[arg0->unk160];
+    arg1->unk4 = temp_r5->unkC;
+    var_r7 = temp_r5->unk4;
     temp_r6 = arg0->unk10C;
     temp_r8 = temp_r6 + 0x3C0;
     if (var_r7 == arg0->unk104) {
