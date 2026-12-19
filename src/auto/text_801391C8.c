@@ -169,6 +169,8 @@ static inline int chk14C1B8(N14C1B8 *o) {
     return !(o->flags & 0x800000) && (o->flags & 0x40);
 }
 
+typedef struct N7BC { struct N7BC *next; u32 f4; N14C1B8 *obj; } N7BC;
+
 static inline void set14C1B8(N14C1B8 *o, u32 fl) {
     if (o != NULL) {
         if ((o->flags ^ fl) & 8) {
@@ -4872,17 +4874,17 @@ f32 fn_80145B7C(u8 **p, u8 mode) {
     case 0x20: {
         s32 a;
         q = *p;
-        a = q[0] | (((s8)q[1]) << 8);
-        *p = q + 2;
+        a = (((s8)q[1]) << 8) | q[0];
         n = a;
+        *p = q + 2;
         break;
     }
     case 0x40: {
         s32 a;
         q = *p;
-        a = q[0] | (q[1] << 8);
-        *p = q + 2;
+        a = (q[1] << 8) | q[0];
         n = a;
+        *p = q + 2;
         break;
     }
     default:
