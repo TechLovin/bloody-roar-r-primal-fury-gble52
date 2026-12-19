@@ -3480,6 +3480,14 @@ void OSInit(void) {
 }
 
 extern char lbl_8019E720[];
+typedef struct OSInitBootInfo {
+    u8 pad0[0x28];
+    u32 memSize;
+    u32 consoleType;
+    u32 arenaLo;
+    u32 arenaHi;
+} OSInitBootInfo;
+
 extern u32 __OSEVSetNumber[];
 #define __OSEVSetNumber (*__OSEVSetNumber)
 extern char __OSEVStart[], __OSEVEnd[], __OSDBINTSTART[], __OSDBINTEND[], __OSDBJUMPEND[];
@@ -3925,96 +3933,97 @@ s32 fn_800F76DC(s32 heap) {
     FHeap *hd;
     FreeCell *cell;
     FreeCell *next;
+    FreeCell *head;
     s32 total = 0;
     s32 free = 0;
-    char *s = lbl_8019E8E0;
+#define S lbl_8019E8E0
 
     if (lbl_801FF958 == 0) {
-        OSReport(s, 0x37D);
+        OSReport(S, 0x37D);
         return -1;
     }
     if (heap < 0 || heap >= lbl_801FF95C) {
-        OSReport(s + 0x24, 0x37E);
+        OSReport(S + 0x24, 0x37E);
         return -1;
     }
     hd = &lbl_801FF958[heap];
     if (hd->size < 0) {
-        OSReport(s + 0x5C, 0x381);
+        OSReport(S + 0x5C, 0x381);
         return -1;
     }
-    cell = hd->allocated;
-    if (cell != 0 && cell->prev != 0) {
-        OSReport(s + 0x84, 0x383);
+    head = hd->allocated;
+    if (head != 0 && head->prev != 0) {
+        OSReport(S + 0x84, 0x383);
         return -1;
     }
-    for (; cell != 0; cell = next) {
+    for (cell = head; cell != 0; cell = next) {
         if ((u32)cell < lbl_801FF960 || (u32)cell >= lbl_801FF964) {
-            OSReport(s + 0xD4, 0x386);
+            OSReport(S + 0xD4, 0x386);
             return -1;
         }
         if ((u32)cell & 0x1F) {
-            OSReport(s + 0x114, 0x387);
+            OSReport(S + 0x114, 0x387);
             return -1;
         }
         next = cell->next;
         if (next != 0 && next->prev != cell) {
-            OSReport(s + 0x14C, 0x388);
+            OSReport(S + 0x14C, 0x388);
             return -1;
         }
         if ((u32)cell->size < 0x40) {
-            OSReport(s + 0x198, 0x389);
+            OSReport(S + 0x198, 0x389);
             return -1;
         }
         if (cell->size & 0x1F) {
-            OSReport(s + 0x1CC, 0x38A);
+            OSReport(S + 0x1CC, 0x38A);
             return -1;
         }
         total += cell->size;
         if (total <= 0 || total > hd->size) {
-            OSReport(s + 0x20C, 0x38D);
+            OSReport(S + 0x20C, 0x38D);
             return -1;
         }
     }
-    cell = hd->free;
-    if (cell != 0 && cell->prev != 0) {
-        OSReport(s + 0x248, 0x395);
+    head = hd->free;
+    if (head != 0 && head->prev != 0) {
+        OSReport(S + 0x248, 0x395);
         return -1;
     }
-    for (; cell != 0; cell = next) {
+    for (cell = head; cell != 0; cell = next) {
         if ((u32)cell < lbl_801FF960 || (u32)cell >= lbl_801FF964) {
-            OSReport(s + 0xD4, 0x398);
+            OSReport(S + 0xD4, 0x398);
             return -1;
         }
         if ((u32)cell & 0x1F) {
-            OSReport(s + 0x114, 0x399);
+            OSReport(S + 0x114, 0x399);
             return -1;
         }
         next = cell->next;
         if (next != 0 && next->prev != cell) {
-            OSReport(s + 0x14C, 0x39A);
+            OSReport(S + 0x14C, 0x39A);
             return -1;
         }
         if ((u32)cell->size < 0x40) {
-            OSReport(s + 0x198, 0x39B);
+            OSReport(S + 0x198, 0x39B);
             return -1;
         }
         if (cell->size & 0x1F) {
-            OSReport(s + 0x1CC, 0x39C);
+            OSReport(S + 0x1CC, 0x39C);
             return -1;
         }
         if (next != 0 && (FreeCell *)((char *)cell + cell->size) >= next) {
-            OSReport(s + 0x290, 0x39D);
+            OSReport(S + 0x290, 0x39D);
             return -1;
         }
         total += cell->size;
         free += cell->size - 0x20;
         if (total <= 0 || total > hd->size) {
-            OSReport(s + 0x20C, 0x3A1);
+            OSReport(S + 0x20C, 0x3A1);
             return -1;
         }
     }
     if (total != hd->size) {
-        OSReport(s + 0x2F0, 0x3A8);
+        OSReport(S + 0x2F0, 0x3A8);
         return -1;
     }
     return free;
@@ -15605,10 +15614,11 @@ s32 fn_80114C8C(s32 arg0) {
 
 s32 fn_80115518(void);
 s32 fn_80114E68(s32 arg0, s32 off, void *buf, s32 len, s32 mode) {
-    s32 ok;
-    u32 lim;
+    Slot801D1120 *base = lbl_801D1120;
     s32 o;
     Slot801D1120 *e;
+    u32 lim;
+    s32 ok;
     if (lbl_801FFC0C == 0) {
         lbl_801FFC08 = 1;
         return 0;
@@ -15629,14 +15639,14 @@ s32 fn_80114E68(s32 arg0, s32 off, void *buf, s32 len, s32 mode) {
         lbl_801FFC08 = 0x15;
         return 0;
     }
-    if (fn_801137A0(lbl_801D1120) == 0) {
+    if (fn_801137A0(base) == 0) {
         lbl_801FFC08 = 0xB;
         goto fail;
     }
     if (arg0 <= 0 || arg0 >= 0x10) {
         lbl_801FFC08 = 0xE;
         ok = 0;
-    } else if (lbl_801D1120[arg0].unk2 & 2) {
+    } else if (base[arg0].unk2 & 2) {
         ok = 1;
     } else {
         ok = 0;
@@ -15646,7 +15656,7 @@ s32 fn_80114E68(s32 arg0, s32 off, void *buf, s32 len, s32 mode) {
         goto fail;
     }
     o = arg0 * 0x18;
-    e = (Slot801D1120 *)((u8 *)lbl_801D1120 + o);
+    e = (Slot801D1120 *)((u8 *)base + o);
     lim = e->unk1 << 13;
     if ((u32)off > lim) {
         lbl_801FFC08 = 0x10;
@@ -15667,7 +15677,7 @@ s32 fn_80114E68(s32 arg0, s32 off, void *buf, s32 len, s32 mode) {
         lbl_801FFC18 |= 0x1000;
         lbl_801FFC18 |= (u8)arg0;
         lbl_801FFC18 = lbl_801FFC18;
-        if (fn_80112F24(off + (*((u8 *)lbl_801D1120 + o) << 13), (s32)buf, len, (s32)fn_80113FDC) == 0) {
+        if (fn_80112F24(off + (*((u8 *)base + o) << 13), (s32)buf, len, (s32)fn_80113FDC) == 0) {
             lbl_801FFC08 = 7;
             goto fail;
         }
@@ -15675,13 +15685,13 @@ s32 fn_80114E68(s32 arg0, s32 off, void *buf, s32 len, s32 mode) {
         lbl_801FFC08 = mode;
         return 1;
     }
-    if (fn_80112C9C(off + (*((u8 *)lbl_801D1120 + o) << 13), (s32)buf, len) == 0) {
+    if (fn_80112C9C(off + (*((u8 *)base + o) << 13), (s32)buf, len) == 0) {
         lbl_801FFC08 = 7;
         goto fail;
     }
     DCInvalidateRange(buf, len);
     if (~e->pad8 & 0x10) {
-        if (fn_801137A0(lbl_801D1120) == 0) {
+        if (fn_801137A0(base) == 0) {
             lbl_801FFC08 = 0xB;
         } else {
             if (arg0 <= 0 || arg0 >= 0x10) {
@@ -15700,7 +15710,7 @@ s32 fn_80114E68(s32 arg0, s32 off, void *buf, s32 len, s32 mode) {
         }
     }
     if (~e->pad8 & 0x40) {
-        void (*cb)(s32, s32, s32) = (void (*)(s32, s32, s32))((Slot801D1120 *)((u8 *)lbl_801D1120 + o))->pad4;
+        void (*cb)(s32, s32, s32) = (void (*)(s32, s32, s32))((Slot801D1120 *)((u8 *)base + o))->pad4;
         if (cb != 0) {
             cb(arg0, 0x40, 0);
         }
