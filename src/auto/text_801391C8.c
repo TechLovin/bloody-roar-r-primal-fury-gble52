@@ -72,6 +72,9 @@ typedef struct BlobHdr {
 typedef struct GXVtxEnt148 { s32 attr; s32 type; s32 unk8; s32 fmt; s32 unk10; s32 unk14; } GXVtxEnt148;
 typedef struct GXVtxDesc148 { u8 pad0[8]; GXVtxEnt148 *ents; u16 pad0C; u16 count; u8 *data; } GXVtxDesc148;
 extern void fn_80119668(int, int, int);
+extern f32 lbl_801FF3D8;
+extern f32 lbl_801FF3DC;
+extern u8 lbl_801A7DD0[][13];
 typedef struct V3_148 { f32 x, y, z; } V3_148;
 typedef struct RcObj636FC { void **vtbl; u16 cnt; } RcObj636FC;
 static inline int dec_ref_801636FC(RcObj636FC *o) {
@@ -10843,6 +10846,7 @@ f32 fn_801522FC(f32 farg0, f32 farg1, f32 farg2, f32 farg3, f32 farg4, f32 farg5
     return (farg5 * f) + ((farg4 * (farg1 + (f - c))) + ((farg2 * (lbl_80201CC0 + (g - e))) + (farg3 * (-g + e))));
 }
 
+#pragma inline_depth(0)
 f32 fn_80152800(SplineData *s, f32 x) {
     extern f32 lbl_80201CB8;
     extern f32 lbl_80201CBC;
@@ -10916,7 +10920,7 @@ f32 fn_80152800(SplineData *s, f32 x) {
     }
     return (t + (f32)i) / ((f32)s->count - lbl_80201CC0);
 }
-
+#pragma inline_depth(smart)
 void fn_80152B90(s32 arg0, s32 arg1) {
     void fn_8015235C(s32, s32);
     void fn_80152800(s32);
@@ -18670,8 +18674,8 @@ s32 fn_80171C90(BitReader *r) {
 
 void fn_80171D00(u8 *ctx, s32 x, s32 y) {
     s32 stride = *(u16 *)(ctx + 0xC);
-    s32 w = *(u16 *)(ctx + 0x625C);
-    s32 a = *(u16 *)(ctx + 8);
+    s32 a;
+    s32 w;
     s32 b = *(u16 *)(ctx + 0xA);
     u8 *src = *(u8 **)(ctx + 4) + (x + y * stride) * 2;
     u8 *dst;
@@ -18687,7 +18691,9 @@ void fn_80171D00(u8 *ctx, s32 x, s32 y) {
     s32 rowCnt;
     s32 h;
 
-    if (a < w) {
+    if (*(u16 *)(ctx + 8) < *(u16 *)(ctx + 0x625C)) {
+        a = *(u16 *)(ctx + 8);
+        w = *(u16 *)(ctx + 0x625C);
         cnt = a;
         mirror = w - a;
         if (mirror > a) {
@@ -18695,7 +18701,7 @@ void fn_80171D00(u8 *ctx, s32 x, s32 y) {
         }
         pad = w - (a + mirror);
     } else {
-        cnt = w;
+        cnt = *(u16 *)(ctx + 0x625C);
         pad = 0;
         mirror = 0;
     }
