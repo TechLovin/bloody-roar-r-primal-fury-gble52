@@ -7876,6 +7876,40 @@ void fn_80157E7C(void *arg0) {
     fn_80119B58(*(u16 *)(t + 4), *(u16 *)(t + 6), 0x20, 0);
 }
 
+extern s32 fn_8011AD30(u16, u16, s32, s32, s32);
+extern void fn_80144F5C(void *, short, short, short, short);
+extern void fn_80145030(void *, f32, f32, f32, f32);
+void fn_80157EEC(void *arg0, u16 w, u16 h) {
+    extern char lbl_801FF318;
+    extern f32 lbl_80201DB8;
+    struct S157EEC { u32 f0; u16 w; u16 h; } *t;
+    s32 r;
+    if (arg0 == NULL) {
+        fn_801615F4(lbl_801A7218, 0x115, &lbl_801FF318);
+    }
+    if (w == 0) {
+        fn_801615F4(lbl_801A7218, 0x116, lbl_801A7218 + 0xC);
+    }
+    if (h == 0) {
+        fn_801615F4(lbl_801A7218, 0x117, lbl_801A7218 + 0x18);
+    }
+    t = *(struct S157EEC **)(*(u8 **)((u8 *)arg0 + 8) + 0x58);
+    if (t->f0 == 0 || t->w != w || t->h != h) {
+        if (t->f0 != 0) {
+            fn_80157B9C((void *)t->f0);
+        }
+        r = fn_8011AD30(w, h, 0, 0, 0);
+        if (r == 0) {
+            fn_801615F4(lbl_801A7218, 0x122, lbl_801A7218 + 0x24);
+        }
+        t->f0 = fn_80157BD0(r);
+        t->w = w;
+        t->h = h;
+        fn_80145030(*(void **)((u8 *)arg0 + 4), lbl_80201DB8, (f32)w, lbl_80201DB8, (f32)h);
+        fn_80144F5C(*(void **)((u8 *)arg0 + 4), 0, w, 0, h);
+    }
+}
+
 void fn_80158048(void *arg0) {
     extern char lbl_801A6CF0[];
     struct S7120 { s32 a; s32 b; s32 c; s32 d; };
@@ -11353,3 +11387,8 @@ void fn_80177E5C(s32 arg0, s32 arg1, s32 arg2, s32 arg3) {
     M2C_UNK fn_80177E80(s32, s32, s32, s32, s32);
     fn_80177E80(arg0, arg1, arg2, arg3, arg2);
 }
+typedef struct { u8 pad[0xE]; u8 a; u8 b; } E98Ent;
+typedef struct { u8 a; u8 pad; u8 b; u8 pad2; E98Ent *e; } E98Slot;
+typedef struct { u8 pad[0x21]; u8 v; u8 pad2[0x22]; E98Slot s[1]; } E98Obj;
+typedef struct { u8 pad[0xC]; u8 c[4][2]; } E98Q;
+typedef struct { u8 pad[0x29C]; u32 t[4][4]; } E98T;
