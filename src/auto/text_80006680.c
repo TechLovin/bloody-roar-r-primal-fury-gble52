@@ -10985,11 +10985,15 @@ void fn_8001E430(void *arg0, s32 arg1) {
     if (Q30_(4) == 0) {
         q = self + 0x74;
     }
-    if (P30_(0x14C) != 0) {
-        fn_8001708C(P30_(0x14C), 0);
-    }
-    if (P30_(0x150) != 0) {
-        fn_8001708C(P30_(0x150), 0);
+    {
+        s32 a = P30_(0x14C);
+        if (a != 0) {
+            fn_8001708C(a, 0);
+        }
+        a = P30_(0x150);
+        if (a != 0) {
+            fn_8001708C(a, 0);
+        }
     }
     P30_(0x108) = Q30_(4);
     P30_(0x14C) = Q30_(0x14);
@@ -10998,11 +11002,15 @@ void fn_8001E430(void *arg0, s32 arg1) {
     *(u32 *)(*(u8 **)(*(u8 **)(self + 0x30) + 0x18) + 0x28) = P30_(0x104);
     *(u32 *)(*(u8 **)(*(u8 **)(self + 0x30) + 0x18) + 0x24) = Q30_(4);
     *(u32 *)(*(u8 **)(*(u8 **)(self + 0x30) + 0x18) + 0x20) = Q30_(0xC);
-    if (P30_(0x14C) != 0) {
-        fn_8001708C(P30_(0x14C), 1);
-    }
-    if (P30_(0x150) != 0) {
-        fn_8001708C(P30_(0x150), 1);
+    {
+        s32 a = P30_(0x14C);
+        if (a != 0) {
+            fn_8001708C(a, 1);
+        }
+        a = P30_(0x150);
+        if (a != 0) {
+            fn_8001708C(a, 1);
+        }
     }
     if (src != 0) {
         fn_8001295C((u8 *)P30_(0x108), src, 4);
@@ -23058,7 +23066,6 @@ s32 fn_80055558(void *arg0, void *arg1, s32 arg2) {
     return 0;
 }
 
-typedef struct { u8 pad0[0x14]; u32 *tab; s32 cnt; s32 pad20; s32 idx; } S55558;
 extern s32 fn_80055558(void *, void *, s32);
 extern s32 fn_80059F38();
 s32 fn_80055908(u8 *arg0, u8 *arg1, s32 arg2) {
@@ -37329,6 +37336,8 @@ void fn_800B1CC0(void) {
 s32 fn_800B1CEC(LblObjB *obj, u32 arg1) {
     int i, done;
     f32 z;
+    f32 dec;
+    LblEnt *p;
     if (arg1 != 0) {
         return 0;
     }
@@ -37382,12 +37391,15 @@ s32 fn_800B1CEC(LblObjB *obj, u32 arg1) {
                 obj->unkC--;
             } else {
                 done = 0;
+                z = lbl_802011B8;
+                dec = lbl_802011BC;
                 for (i = 0; i < 4; i++) {
-                    if (obj->e[i].v0 > lbl_802011B8) {
-                        obj->e[i].v3 += obj->e[i].v1;
-                        obj->e[i].v0 -= lbl_802011BC;
-                        if (obj->e[i].v0 <= lbl_802011B8) {
-                            obj->e[i].v3 = obj->e[i].v2;
+                    p = &obj->e[i];
+                    if (p->v0 > z) {
+                        p->v3 += p->v1;
+                        p->v0 -= dec;
+                        if (p->v0 <= z) {
+                            p->v3 = p->v2;
                             done++;
                             obj->unkA |= 1 << i;
                         }
