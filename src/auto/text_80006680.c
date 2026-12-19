@@ -4296,31 +4296,27 @@ void fn_80012BE4(void *arg0, u8 arg1, u8 arg2, u8 arg3, u8 arg4, s32 arg5) {
     fn_8014B3A4(*(u32 *)((char *)arg0 + 0x28), 0, 5, 0x4000000);
 }
 
-void fn_80012D14(void *a0, void *a1, u32 arg2) {
+void fn_80012D14(void *arg0, void *arg1, u32 arg2) {
     extern void fn_8014B3A4(u32, int, int, int);
     extern void fn_8014C1B8(void *, s32);
     extern void fn_8014C3B8(void *, s32);
     extern s32 fn_80163504(s32);
-    E14Grp *arg0 = a0;
-    E14Obj *arg1 = a1;
     s32 i;
     s32 off;
-    u32 t;
-    E14Ent *p;
-    if (arg0->flags & 0x1000) {
+    if (((E14Grp *)arg0)->flags & 0x1000) {
         if (arg2 == 2) {
             fn_80012BE4(arg1, 0x80, 0x80, 0x80, 0x80, 0x120);
         }
     } else {
         if (arg2 == 2) {
-            t = arg1->f28;
+            u32 t = ((E14Obj *)arg1)->f28;
             fn_8014B3A4(t, 0, fn_80163504(arg2), 0);
-            for (i = 0, off = 0; i < arg0->count; i++, off += sizeof(E14Ent)) {
-                p = (E14Ent *)((u8 *)arg0->ents + off);
+            for (i = 0, off = 0; i < ((E14Grp *)arg0)->count; i++, off += sizeof(E14Ent)) {
+                E14Ent *p = (E14Ent *)((u8 *)((E14Grp *)arg0)->ents + off);
                 if (p->flags & 0x10000) {
                     fn_8014C3B8(p->obj, 0x10);
                 }
-                p = (E14Ent *)((u8 *)arg0->ents + off);
+                p = (E14Ent *)((u8 *)((E14Grp *)arg0)->ents + off);
                 if (p->flags & 0x20000) {
                     fn_8014C1B8(p->obj, 0x10);
                 }
@@ -4328,8 +4324,10 @@ void fn_80012D14(void *a0, void *a1, u32 arg2) {
             fn_80012BE4(arg1, 0x80, 0x80, 0x80, 0x20, 0x10);
             return;
         }
-        t = arg1->f28;
-        fn_8014B3A4(t, 0, fn_80163504(arg2), 0);
+        {
+            u32 t = ((E14Obj *)arg1)->f28;
+            fn_8014B3A4(t, 0, fn_80163504(arg2), 0);
+        }
     }
 }
 
@@ -11015,13 +11013,15 @@ s32 fn_8004A2DC(void *arg0, void *arg1) {
     extern void fn_8016247C(s32);
     s32 *flags = (s32 *)arg1;
     f32 *p = (f32 *)arg1;
+    f32 v;
     f32 z;
     if (!(*flags & 1)) {
         return 0;
     }
+    v = p[3];
     z = lbl_80200998;
-    if (p[3] < z) {
-        p[2] = p[2] + p[3];
+    if (v < z) {
+        p[2] = p[2] + v;
         if (p[2] <= z) {
             p[2] = z;
             if (*flags & 2) {
@@ -11036,11 +11036,10 @@ s32 fn_8004A2DC(void *arg0, void *arg1) {
                 return -1;
             }
         }
-    } else if (p[3] > z) {
-        f32 one = lbl_8020099C;
-        p[2] = p[2] + p[3];
-        if (p[2] >= one) {
-            p[2] = one;
+    } else if (v > z) {
+        p[2] = p[2] + v;
+        if (p[2] >= lbl_8020099C) {
+            p[2] = lbl_8020099C;
             if (*flags & 2) {
                 p[3] = -p[3];
             } else if (*flags & 4) {
@@ -19791,7 +19790,7 @@ void fn_800CBB40(s32 c, s32 *out) {
     }
 }
 
-u32 *fn_800CBBE4(void *, u32 ***);
+u32 *fn_800CBBE4();
 u32 *fn_800CBD24(void *, u32 ***, u32 **, u32 *);
 u32 *fn_800CDC48(void *unused, void *ctx, u32 *p) {
     u32 **dst;
