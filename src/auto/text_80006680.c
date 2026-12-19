@@ -6,6 +6,22 @@ static inline void push_free(s32 **head, s32 *n) {
     *head = n;
 }
 
+extern f32 lbl_802011B8;
+extern f64 lbl_802011D0;
+extern f64 lbl_802011D8;
+static inline f32 fsqrt_802011B8(f32 d) {
+    if (d > lbl_802011B8) {
+        volatile f32 s;
+        f64 r = __frsqrte(d);
+        r = lbl_802011D0 * r * -(((f64) d * (r * r)) - lbl_802011D8);
+        r = lbl_802011D0 * r * -(((f64) d * (r * r)) - lbl_802011D8);
+        r = lbl_802011D0 * r * -(((f64) d * (r * r)) - lbl_802011D8);
+        s = (f32) ((f64) d * r);
+        d = s;
+    }
+    return d;
+}
+
 typedef struct Node24 { s32 a; struct Node24 *b; struct Node24 *c; s32 d; s32 e; s32 f; } Node24;
 typedef struct { f32 x, y, z; } LV3;
 typedef struct { u8 pad[0xA8]; u8 *p; u8 pad2[8]; } E_DAA08;
