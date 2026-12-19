@@ -6434,7 +6434,8 @@ void fn_8002D6C8(s32 *a, s32 v) {
         a[24] = a[25];
         a[25] = a[26];
         a[26] = a[27];
-        a[27] = v;
+        a[27] = a[28];
+        a[28] = v;
         return;
     }
     a[4 + a[1]] = v;
@@ -7461,6 +7462,16 @@ void fn_8003DCBC(void *arg0, void *arg1) {
         return;
     }
     M2C_FIELD(arg0, s32 *, 0x34) = (s32) M2C_FIELD(arg1, s32 *, 0x30);
+}
+
+s32 fn_8003DCE0(s32 unused) {
+    s32 n = 0;
+    s32 **a = (s32 **)((u8 *)&lbl_801AAFF8 + 0x668);
+    if (a[0] != NULL && (*a[0] & 1)) n++;
+    if (a[1] != NULL && (*a[1] & 1)) n++;
+    if (a[2] != NULL && (*a[2] & 1)) n++;
+    if (a[3] != NULL && (*a[3] & 1)) n++;
+    return n;
 }
 
 void fn_8003DE6C(void) {
