@@ -2280,15 +2280,14 @@ void fn_801398E0(S9E0 *obj, S9E0Src *list) {
         return;
     }
     key = obj->fC;
+    src = NULL;
     while (list != NULL) {
         if (list->f4 == key) {
             src = list;
-            goto found;
+            break;
         }
         list = list->next;
     }
-    src = NULL;
-found:
     if (src == NULL) {
         return;
     }
@@ -2298,19 +2297,15 @@ found:
     obj->f64 = fn_8013F7BC(src->f8);
     obj->f68 = src->fC;
     if (obj->f6C != NULL) {
-        i = 0;
-        while ((u32)obj->f6C[i] != 0) {
+        for (i = 0; (u32)obj->f6C[i] != 0; i++) {
             fn_8013C52C(obj->f6C[i]);
-            i++;
         }
         fn_80157B9C(obj->f6C);
     }
     if (src->f16 != 0) {
         obj->f6C = (s32 *)fn_80157BD0((src->f16 + 1) * 4);
-        j = 0;
-        while (j < src->f16) {
+        for (j = 0; j < src->f16; j++) {
             obj->f6C[j] = fn_8013A084((void *)src->f10[j]);
-            j++;
         }
         obj->f6C[j] = 0;
     } else {
@@ -10133,6 +10128,15 @@ void fn_8014BE9C(Nd *o) {
 }
 
 static inline void BENode_propagateFlags(BENode *p, u32 mask) {
+    for (; p != NULL; p = p->parent) {
+        if ((mask & ~p->flags) == 0) {
+            break;
+        }
+        p->flags |= mask;
+    }
+}
+
+static inline void BENode_prop2(u32 mask, BENode *p) {
     for (; p != NULL; p = p->parent) {
         if ((mask & ~p->flags) == 0) {
             break;
