@@ -8281,9 +8281,7 @@ void fn_8001B068(void *arg0, f32 farg0, f32 farg1, f32 farg2, f32 farg3) {
     }
     obj = ((s32 *)arg0)[1];
     var_f31 = fn_8014398C(obj);
-    if (!(var_f31 > lbl_80200338)) {
-        var_f31 = lbl_8020033C;
-    }
+    var_f31 = (var_f31 > lbl_80200338) ? var_f31 : lbl_8020033C;
     if (!(var_f31 > lbl_80200338)) {
         fn_801615F4(file + 0xC, 0x14E, file + 0x18);
     }
@@ -35658,4 +35656,3 @@ void *__va_arg(__va_list_struct *ap, unsigned char type) {
 }
 typedef struct Ent { s32 a; s32 b; s32 c; s32 d; u8 e; u8 pad; u16 f; s32 g; } Ent;
 extern void fn_800B1104(void);
-typedef struct { u8 pad[0x18]; s32 *list; } Fn52580Obj;
