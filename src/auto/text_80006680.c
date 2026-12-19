@@ -30898,6 +30898,26 @@ void fn_80098018(s32 arg0) {
     }
 }
 
+void fn_800981B4(void) {
+    s32 i, j;
+    for (i = 0; i < 0x65; i++) {
+        fn_80119668(0xB0, 0, 0x65);
+        for (j = 0; j < 0x65; j++) {
+            GXWGFifoF.u16 = i * 0x65 + j;
+            GXWGFifoF.u16 = i * 0x65 + j;
+            GXWGFifoF.u16 = i * 0x65 + j;
+        }
+    }
+    for (i = 0; i < 0x65; i++) {
+        fn_80119668(0xB0, 0, 0x65);
+        for (j = 0; j < 0x65; j++) {
+            GXWGFifoF.u16 = i + j * 0x65;
+            GXWGFifoF.u16 = i + j * 0x65;
+            GXWGFifoF.u16 = i + j * 0x65;
+        }
+    }
+}
+
 extern char fn_801636B8[];
 extern s32 fn_8009F248(u8, u32);
 extern s32 fn_800B3714();
