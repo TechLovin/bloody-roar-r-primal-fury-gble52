@@ -5,11 +5,12 @@ typedef struct EffNode { struct EffNode *next; u16 flags; u8 active; u8 hi; f32 
 static inline void *EffAlloc(EffPool *pool, u32 size) {
     u8 **pcur = &pool->cur;
     u8 *base = pool->base;
-    u8 *p = *pcur;
-    u8 *end = p + size;
+    u8 *p;
+    u8 *end = *pcur + size;
     if ((u32)(end - base) > 0x40000) {
         return NULL;
     }
+    p = *pcur;
     *pcur = end;
     pool->used = *pcur - pool->base;
     return p;
@@ -30908,6 +30909,7 @@ u32 *fn_80072070(void *a0, u8 *a1, u32 *p) {
         break;
     }
     case 9: {
+        f32 pad[4];
         f32 m[16];
         f32 **t = *(f32 ***)(a1 + 0x5C);
         p = fn_8006CDC0(a0, a1, (void **)&a, &b, p);
@@ -47839,6 +47841,35 @@ s32 fn_800C3878(S800C16C0 *arg0, s32 arg1, s32 *arg2) {
             break;
         }
         switch (*arg2) {
+        case 0x42:
+            arg0->f8 = 0x78;
+            arg0->f0 += 0xE;
+            break;
+        case 0x44:
+            fn_800C4480(0, *arg2, 8);
+            fn_800C4480(0, 0x33, 0);
+            if (arg0->f8 != 0) {
+                fn_800C4480(0, 8, 0);
+            } else {
+                fn_800C4480(0, 9, 0);
+            }
+            if (lbl_801A8C34[10] & 0x40001) {
+                arg0->f8 = 1;
+            } else if (lbl_801A8C34[10] & 0x80002) {
+                arg0->f8 = 0;
+            } else if (lbl_801A8C34[10] & 0x100) {
+                if (arg0->f8 != 0) {
+                    return -2;
+                }
+                arg0->f0 = 0xF0;
+            } else if (lbl_801A8C34[10] & 0x200) {
+                if (arg0->f8 != 0) {
+                    arg0->f8 = 0;
+                } else {
+                    arg0->f0 = 0xF0;
+                }
+            }
+            break;
         case 0x2E:
         case 0x2F:
         case 0x43:
@@ -47869,40 +47900,11 @@ s32 fn_800C3878(S800C16C0 *arg0, s32 arg1, s32 *arg2) {
                 }
             }
             break;
-        case 0x42:
+        default:
             arg0->f8 = 0x78;
             arg0->f0 += 0xE;
-            break;
-        case 0x44:
-            fn_800C4480(0, *arg2, 8);
-            fn_800C4480(0, 0x33, 0);
-            if (arg0->f8 != 0) {
-                fn_800C4480(0, 8, 0);
-            } else {
-                fn_800C4480(0, 9, 0);
-            }
-            if (lbl_801A8C34[10] & 0x40001) {
-                arg0->f8 = 1;
-            } else if (lbl_801A8C34[10] & 0x80002) {
-                arg0->f8 = 0;
-            } else if (lbl_801A8C34[10] & 0x100) {
-                if (arg0->f8 != 0) {
-                    return -2;
-                }
-                arg0->f0 = 0xF0;
-            } else if (lbl_801A8C34[10] & 0x200) {
-                if (arg0->f8 != 0) {
-                    arg0->f8 = 0;
-                } else {
-                    arg0->f0 = 0xF0;
-                }
-            }
             break;
         case 0x40:
-            arg0->f8 = 0x78;
-            arg0->f0 += 0xE;
-            break;
-        default:
             arg0->f8 = 0x78;
             arg0->f0 += 0xE;
             break;
