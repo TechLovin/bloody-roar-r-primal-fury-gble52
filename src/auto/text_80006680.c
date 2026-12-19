@@ -19,9 +19,8 @@ typedef struct ColorItem {
 
 typedef struct SelMenuA {
     u8 pad_00[0xAC];
-    ColorItem *items[0x4C];
+    ColorItem *items[0x4D];
     s32 sel;
-    u8 pad_1E4[4];
     s32 page;
 } SelMenuA;
 
@@ -10146,19 +10145,19 @@ void fn_8003E358(s32 *arg0, s32 arg1) {
     extern s32 lbl_801ABBE8[];
     extern char lbl_801A8760[];
     extern s32 *lbl_801FF540[2];
+    s32 *q = lbl_801ABBE8 + 0x104;
     s32 *p = lbl_801ABBE8;
-    s32 *q = p + 0x104;
     s32 i;
     s32 *r;
     s32 z = 0;
-    q[0] = z;
-    q[1] = z;
-    q[2] = z;
-    q[3] = z;
-    q[4] = z;
-    q[5] = z;
-    q[6] = z;
-    q[7] = z;
+    p[0x104] = z;
+    p[0x105] = z;
+    p[0x106] = z;
+    p[0x107] = z;
+    p[0x108] = z;
+    p[0x109] = z;
+    p[0x10A] = z;
+    p[0x10B] = z;
     p[0x110] = (s32)arg0;
     if (arg0 != 0) {
         r = fn_80007F88(0x13, fn_8003E650, 8);
@@ -11590,9 +11589,8 @@ s32 fn_80051174(s32 *arg0) {
     }
     lbl_801FE3D0 = -1;
     if ((u8)((u32 *)arg0[5])[arg0[9]] == 0) {
-        u16 r = fn_80159278();
+        target = ((arg0[7] - 1) * (s32)fn_80159278()) / 65536;
         lbl_801FE3D0 = 0;
-        target = ((arg0[7] - 1) * r) / 65536;
         tbl = (u32 *)arg0[5];
         cnt = 0;
         i = 0;
@@ -12168,6 +12166,40 @@ int fn_8005CC60(int a, short b) {
     case 4: return 0x800;
     case 5: return 0x1000;
     case 6: return 0x2000;
+    }
+    return 0;
+}
+
+s32 fn_80060B00(SelMenuA *a, SelMenuB *b) {
+    s32 i, j;
+    if (a != NULL) {
+        ColorItem **list = a->items;
+        PageRange *r = &lbl_80178CE8.ranges[a->page];
+        if (a->page != 0) {
+            list = &a->items[10];
+        }
+        for (j = r->start; j < r->end; j++) {
+            if (j == a->sel) {
+                list[j]->color = 0xFF8020FF;
+            } else {
+                list[j]->color = 0x808080FF;
+            }
+        }
+    } else if (b != NULL) {
+        PageRange *r = &lbl_80178CE8.ranges[b->page];
+        for (i = 0; i < 2; i++) {
+            ColorItem **row = &b->items[i * 13];
+            for (j = r->start; j < r->end; j++) {
+                if (j == b->sel[i]) {
+                    row[j]->color = 0xFF8020FF;
+                } else {
+                    row[j]->color = 0x808080FF;
+                }
+            }
+            if (b->sel[i] == 10) {
+                b->items[i * 13 + 9]->color = 0xFF8020FF;
+            }
+        }
     }
     return 0;
 }
