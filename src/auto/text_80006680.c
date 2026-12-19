@@ -27192,6 +27192,7 @@ void *fn_8006C658(s32 arg0, s32 arg1, s32 arg2, s32 arg3) {
 }
 
 s32 *fn_80007EFC(s32, void *, s32);
+#pragma dont_inline on
 void *fn_8006C6EC(s32 arg0, s32 arg1, s32 arg2, s32 arg3) {
     Obj6D *p = (Obj6D *)fn_80007EFC(arg2, fn_8006D0BC, 0x2C);
     if (p == NULL) {
