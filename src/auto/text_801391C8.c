@@ -1,5 +1,27 @@
 /* Functions from 0x801391C8 to 0x8017882C, found by decomp-toolkit. */
 #include "common.h"
+#define REL_SET(self, off, nv) \
+    do { \
+        void **o_; \
+        u16 v_; \
+        s32 r_; \
+        if ((self) != NULL) { \
+            o_ = *(void ***)((u8 *)(self) + (off)); \
+            if (o_ != NULL) { \
+                v_ = *(u16 *)((u8 *)o_ + 4); \
+                r_ = (v_ == 0xFFFF); \
+                if (r_ == 0) { \
+                    *(u16 *)((u8 *)o_ + 4) = v_ - 1; \
+                    r_ = (v_ == 0); \
+                } \
+                if (r_ != 0 && o_ != NULL) { \
+                    (*(void (**)(void *))((u8 *)o_[0] + 0x30))(o_); \
+                    (*(void (**)(void *))((u8 *)o_[0] + 0x34))(o_); \
+                } \
+            } \
+            *(void **)((u8 *)(self) + (off)) = (nv); \
+        } \
+    } while (0)
 extern s32 lbl_801A85B8[];
 #pragma always_inline on
 static inline void adpcm_step(s16 *predp, u8 *idxp, u32 nib) {
@@ -5177,6 +5199,92 @@ s32 fn_801421D0(void *arg0) {
 s32 fn_801421E8(void *arg0) {
     if (arg0 != NULL) {
         return M2C_FIELD(arg0, s32 *, 0x1C);
+    }
+    return 0;
+}
+
+s32 fn_80142200(void *arg0, void *arg1) {
+    extern char lbl_801A6110[];
+    extern M2C_UNK lbl_801FF0D0;
+    extern M2C_UNK lbl_801FF0F0;
+    extern void *fn_801563E8(s32);
+    extern void fn_8016164C(void *, s32, void *);
+    extern void OSReport(const char *, ...);
+    u8 *self = (u8 *)arg0;
+    u8 *src = (u8 *)arg1;
+    void *n;
+    f32 *s;
+    *(s32 *)(self + 0x10) = *(s32 *)(src + 0xC);
+    if (self != NULL) {
+        *(u16 *)(self + 8) = *(u16 *)(self + 8) | *(u16 *)(src + 8);
+    }
+    switch (*(u16 *)(src + 8) & 3) {
+    case 0:
+        break;
+    case 1:
+        n = fn_801563E8(*(s32 *)(src + 0x10));
+        REL_SET(self, 0x18, n);
+        break;
+    case 2:
+        n = fn_801563E8(*(s32 *)(src + 0x10));
+        REL_SET(self, 0x18, n);
+        if (*(u16 *)(src + 0xA) & 1) {
+            if (self != NULL) {
+                *(u16 *)(self + 8) |= 0x40;
+            }
+            s = *(f32 **)(src + 0x18);
+            if (self != NULL) {
+                *(f32 *)(self + 0x2C) = s[3];
+                *(f32 *)(self + 0x30) = s[4];
+                *(f32 *)(self + 0x34) = s[5];
+            }
+        } else {
+            s = *(f32 **)(src + 0x18);
+            if (self != NULL) {
+                *(f32 *)(self + 0x2C) = s[1];
+                *(f32 *)(self + 0x28) = s[0];
+                *(s32 *)(self + 0x30) = ((s32 *)s)[2];
+            }
+        }
+        break;
+    case 3:
+        n = fn_801563E8(*(s32 *)(src + 0x10));
+        REL_SET(self, 0x18, n);
+        n = fn_801563E8(*(s32 *)(src + 0x14));
+        REL_SET(self, 0x1C, n);
+        if (*(u16 *)(src + 0xA) != 0) {
+            if (self != NULL) {
+                *(u16 *)(self + 8) |= 0x40;
+            }
+            s = *(f32 **)(src + 0x18);
+            if (self != NULL) {
+                *(f32 *)(self + 0x20) = s[0];
+                *(f32 *)(self + 0x24) = s[1];
+                *(f32 *)(self + 0x28) = s[2];
+            }
+            if (self != NULL) {
+                *(f32 *)(self + 0x2C) = s[3];
+                *(f32 *)(self + 0x30) = s[4];
+                *(f32 *)(self + 0x34) = s[5];
+            }
+        } else {
+            s = *(f32 **)(src + 0x18);
+            if (self != NULL) {
+                *(f32 *)(self + 0x2C) = s[3];
+                *(f32 *)(self + 0x28) = s[2];
+                *(s32 *)(self + 0x30) = ((s32 *)s)[4];
+            }
+            s = *(f32 **)(src + 0x18);
+            if (self != NULL) {
+                *(f32 *)(self + 0x20) = s[0];
+                *(s32 *)(self + 0x24) = ((s32 *)s)[1];
+            }
+        }
+        break;
+    default:
+        OSReport(lbl_801A6110);
+        fn_8016164C(&lbl_801FF0D0, 0x63F, &lbl_801FF0F0);
+        break;
     }
     return 0;
 }
@@ -11252,24 +11360,24 @@ void fn_80152BD8(void *A, void *B, void *C) {
     f0 = f2 * f3;
     f9 = f27 * f1;
     f23 = f6 * f5;
-    f26 = -((f7 * f23) - -((f4 * f10) - -((f2 * f9) - ((f5 * f0) + ((f4 * f11) + (f27 * f8))))));
+    f26 = ((((f4 * f11 + f27 * f8) + f5 * f0) - f2 * f9) - f4 * f10) - f7 * f23;
     if (lbl_80201CF0 != f26) {
         f12 = a[7];
         f28 = lbl_80201CF4 / f26;
         f13 = a[3];
         f31 = a[11];
         r0 = f28 * ((f1 * f4) - (f5 * f7));
-        r1 = f28 * -((f30 * f4) - (f5 * f2));
-        r2 = f28 * -((f3 * f4) - (f27 * f7));
+        r1 = f28 * (f5 * f2 - f30 * f4);
+        r2 = f28 * (f27 * f7 - f3 * f4);
         r3 = f28 * ((f6 * f4) - (f27 * f2));
         r4 = f28 * ((f3 * f5) - f9);
-        r5 = f28 * -((f27 * f30) - f23);
-        r6 = f28 * -((f1 * f2) - f8);
-        r7 = f28 * -((f6 * f7) - f0);
+        r5 = f28 * -(f23 - f27 * f30);
+        r6 = f28 * (f8 - f1 * f2);
+        r7 = f28 * (f0 - f6 * f7);
         r8 = f28 * (f11 - f10);
-        t0 = -((r6 * f31) - ((-r0 * f13) - (r1 * f12)));
-        t1 = -((r7 * f31) - ((-r2 * f13) - (r3 * f12)));
-        t2 = -((r8 * f31) - ((-r4 * f13) - (r5 * f12)));
+        t0 = ((-r0 * f13) - (r1 * f12)) - (r6 * f31);
+        t1 = ((-r2 * f13) - (r3 * f12)) - (r7 * f31);
+        t2 = ((-r4 * f13) - (r5 * f12)) - (r8 * f31);
         if (a == c || b == c) {
             sp[0] = (r6 * b[8]) + ((r0 * b[0]) + (r1 * b[4]));
             sp[1] = (r6 * b[9]) + ((r0 * b[1]) + (r1 * b[5]));
@@ -20336,10 +20444,8 @@ void fn_8017630C(Ctx *arg0, In34 *arg1, s32 arg2, s32 arg3) {
 
 void fn_80176BD4(Fn176Ctx** arg0, Fn176Plane* d0) {
     u8* ctx = (u8*)*arg0;
-    BitReader* ra = (BitReader*)(ctx + 0x6234);
-    BitReader* rb = (BitReader*)(ctx + 0x6248);
-    Fn176Plane* d1 = d0 + 1;
-    Fn176Plane* d2 = d0 + 2;
+    Fn176Plane* d1;
+    Fn176Plane* d2;
     s32 run1 = 0;
     s32 run2 = 0;
     s32 flip = 0;
@@ -20348,37 +20454,39 @@ void fn_80176BD4(Fn176Ctx** arg0, Fn176Plane* d0) {
     s32 x;
     s32 t;
     s32 bit;
-    if (ra->ptr != NULL) {
-        BITREADER_GETBIT(bit, ra);
+    if (RA->ptr != NULL) {
+        BITREADER_GETBIT(bit, RA);
         flip = bit;
         run1 = 0;
         do {
-            t = fn_80171C90(ra);
+            t = fn_80171C90(RA);
             run1 += t;
         } while (t >= 0xFF);
     }
-    if (rb->ptr != NULL) {
-        BITREADER_GETBIT(bit, rb);
+    if (RB->ptr != NULL) {
+        BITREADER_GETBIT(bit, RB);
         q = bit << 1;
-        BITREADER_GETBIT(bit, rb);
+        BITREADER_GETBIT(bit, RB);
         q |= bit;
         run2 = 0;
         do {
-            t = fn_80171C90(rb);
+            t = fn_80171C90(RB);
             run2 += t;
         } while (t >= 0xFF);
     }
+    d1 = d0 + 1;
+    d2 = d0 + 2;
     for (y = 0; y < (*arg0)->h; y += 8) {
         d0->pos = d0->rowPos;
         d1->pos = d1->rowPos;
         d2->pos = d2->rowPos;
         for (x = 0; x < (*arg0)->w; x += 8) {
             if (run2 == 0) {
-                BITREADER_GETBIT(bit, rb);
+                BITREADER_GETBIT(bit, RB);
                 q = lbl_8017B3E8[bit][q];
                 run2 = 0;
                 do {
-                    t = fn_80171C90(rb);
+                    t = fn_80171C90(RB);
                     run2 += t;
                 } while (t >= 0xFF);
             }
@@ -20419,7 +20527,7 @@ void fn_80176BD4(Fn176Ctx** arg0, Fn176Plane* d0) {
                     run1 = 0;
                     flip ^= 1;
                     do {
-                        t = fn_80171C90(ra);
+                        t = fn_80171C90(RA);
                         run1 += t;
                     } while (t >= 0xFF);
                 }
