@@ -2,6 +2,28 @@
 #include "common.h"
 extern u8 lbl_801FCE08[];
 
+typedef struct EA20Obj EA20Obj;
+struct EA20Vt {
+    char pad[0x44];
+    void (*f44)(EA20Obj *, void *, void *);
+    void (*f48)(EA20Obj *, void *, void *, int, int);
+};
+struct EA20Obj {
+    struct EA20Vt *vt;
+    char pad[0x10];
+    unsigned flags;
+};
+typedef struct EA20Node {
+    char pad[0x30];
+    void *p30;
+    void *p34;
+    int p38;
+    char pad2[4];
+    void *n3C;
+    void *n40;
+    char n44[4];
+} EA20Node;
+
 typedef struct {
     u8 pad0[0x10];
     u8 flags;
