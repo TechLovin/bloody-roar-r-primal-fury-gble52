@@ -1,5 +1,51 @@
 /* Functions from 0x801391C8 to 0x8017882C, found by decomp-toolkit. */
 #include "common.h"
+typedef struct Obj801657 {
+    u8 pad0[4];
+    u32 u4;
+    u8 u8_;
+    u8 u9;
+    u8 uA;
+    u8 uB;
+    s16 uC;
+    s16 uE;
+    s16 u10;
+    u8 u12, u13, u14, u15, u16, u17, u18, u19;
+    s16 u1A;
+    u8 pad1C;
+    u8 u1D;
+    s16 u1E;
+    s32 u20;
+    s16 u24;
+    s16 u26;
+    s16 pad28;
+    s16 u2A;
+    f32 u2C, u30, u34, u38, u3C, u40, u44, u48, u4C, u50;
+    s16 u54;
+    u8 u56, u57, u58, u59;
+    s16 u5A, u5C, u5E;
+    u8 pad60[4];
+    f32 u64;
+    s16 u68, u6A;
+    u8 pad6C[8];
+    s16 u74, u76, u78;
+    u8 pad7A[2];
+    u8 u7C, u7D, u7E, u7F;
+    f32 u80x;
+    f32 u84;
+    void *u88;
+    s32 u8C;
+    s32 u90;
+    s32 u94;
+} Obj801657;
+typedef struct Par801657 {
+    u8 pad[0x1C];
+    u16 u1C;
+    u8 pad1E[0x32];
+    s32 u50;
+    void *u54;
+    void **u58;
+} Par801657;
 typedef struct L163Node { struct L163Node *next; u8 cnt; u8 pad[3]; u32 *vals; } L163Node;
 typedef struct L163Pair { u32 a, b; } L163Pair;
 typedef struct L163Cfg { u8 a; u8 b; u8 c; u8 d; L163Node *list; } L163Cfg;
@@ -7581,21 +7627,18 @@ void fn_8014D9A0(void *arg0) {
     extern void fn_8013954C();
     extern void fn_8013F8EC();
     extern void fn_80155530();
+    char *p = *(char **)((char *)arg0 + 0x10);
     char *o = arg0;
-    char *p;
-    p = *(char **)(o + 0x10);
     if (p != NULL) {
         if (*(u32 *)(o + 0x14) & 0x1000) {
             if (p != NULL) {
                 u16 *c1 = (u16 *)(p + 4);
+                u16 *c2 = (u16 *)(p + 6);
                 int z = (*c1 == (u16)-1);
                 if (!z) {
-                    u16 old = *c1;
-                    *c1 = old - 1;
-                    z = (old == 0);
+                    z = (*c1)-- == 0;
                 }
                 if (z) {
-                    u16 *c2 = (u16 *)(p + 6);
                     if ((s32)(*c2 - 1) < 0) {
                         if (p != NULL) {
                             (*(void (**)(void *))(*(char **)p + 0x30))(p);
@@ -7607,8 +7650,7 @@ void fn_8014D9A0(void *arg0) {
                         (*(void (**)(void *))(*(char **)p + 0x4C))(p);
                         z = (*c2 == 0);
                         if (!z) {
-                            *c2 = *c2 - 1;
-                            z = (*c2 == 0);
+                            z = (--*c2 == 0);
                         }
                         if (z && p != NULL) {
                             (*(void (**)(void *))(*(char **)p + 0x30))(p);
