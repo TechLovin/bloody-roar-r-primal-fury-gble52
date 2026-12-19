@@ -10985,15 +10985,11 @@ void fn_8001E430(void *arg0, s32 arg1) {
     if (Q30_(4) == 0) {
         q = self + 0x74;
     }
-    {
-        u32 a = P30_(0x14C);
-        u32 b = P30_(0x150);
-        if (a != 0) {
-            fn_8001708C(a, 0);
-        }
-        if (b != 0) {
-            fn_8001708C(P30_(0x150), 0);
-        }
+    if (*(void **)(self + 0x14C) != 0) {
+        fn_8001708C((s32)*(void **)(self + 0x14C), 0);
+    }
+    if (*(void **)(self + 0x150) != 0) {
+        fn_8001708C((s32)*(void **)(self + 0x150), 0);
     }
     P30_(0x108) = Q30_(4);
     P30_(0x14C) = Q30_(0x14);
@@ -11002,14 +10998,11 @@ void fn_8001E430(void *arg0, s32 arg1) {
     *(u32 *)(*(u8 **)(*(u8 **)(self + 0x30) + 0x18) + 0x28) = P30_(0x104);
     *(u32 *)(*(u8 **)(*(u8 **)(self + 0x30) + 0x18) + 0x24) = Q30_(4);
     *(u32 *)(*(u8 **)(*(u8 **)(self + 0x30) + 0x18) + 0x20) = Q30_(0xC);
-    {
-        u32 a = P30_(0x14C);
-        if (a != 0) {
-            fn_8001708C(a, 1);
-        }
-        if (P30_(0x150) != 0) {
-            fn_8001708C(P30_(0x150), 1);
-        }
+    if (*(void **)(self + 0x14C) != 0) {
+        fn_8001708C((s32)*(void **)(self + 0x14C), 1);
+    }
+    if (*(void **)(self + 0x150) != 0) {
+        fn_8001708C((s32)*(void **)(self + 0x150), 1);
     }
     if (src != 0) {
         fn_8001295C((u8 *)P30_(0x108), src, 4);
@@ -22976,7 +22969,7 @@ s32 fn_80054C10(void *arg0, s32 idx) {
 
 extern s32 lbl_801FE41C;
 extern int fn_8005A0A0();
-typedef struct { u8 pad0[0x14]; u32 *tab; s32 cnt; s32 pad20; s32 idx; } S55558;
+typedef struct { u8 pad0[0x14]; u32 *tab; s32 pad18; s32 cnt; s32 pad20; s32 idx; } S55558;
 s32 fn_80055558(void *a0, void *arg1, s32 arg2) {
     S55558 *arg0 = a0;
     u8 *p;
