@@ -573,9 +573,7 @@ static inline void chk80149F90(B80149F90 *o) {
     }
 }
 static inline int has74(B80149F90 *p) {
-    int r = 0;
-    if (p != NULL && p->m74 != NULL) r = 1;
-    return r;
+    return p != NULL && p->m74 != NULL;
 }
 
 static inline int n7bcIsType(N7BC *n) {
@@ -2089,7 +2087,7 @@ void fn_8013BC20(DrawNode *node) {
     extern void fn_801615F4(void *, int, void *);
     extern void fn_8011B5A8(void *, u32, u32, u16);
     extern void fn_8011B5F0(void *, s32);
-    extern void fn_8011B1C8(void *, u32, u16, u16, s32, s32, s32, s32);
+    extern void fn_8011B1C8(void *, u32, u16, u16, s32, s32, s32, s32, s32);
     extern void fn_8011AF54(void *, u32, u16, u16, s32, s32, s32, s32);
     extern void fn_8011B210(void *, s32, s32, u8, u8, s32, f32, f32, f32);
     extern void fn_8011B554(void *, s32);
@@ -2103,6 +2101,7 @@ void fn_8013BC20(DrawNode *node) {
     DrawInfo *info;
     MatInfo *mat;
     TexInfo *tex;
+    TexInfo **p;
     s32 flags;
     s32 i;
     lbl_801FFE54 = (u32)node;
@@ -2122,15 +2121,13 @@ void fn_8013BC20(DrawNode *node) {
             if (mat == 0) mat = (MatInfo *)(base + 0x298);
             flags = mat->unk0;
             switch (info->unk8) {
-            case 0: case 1: case 2: case 3: case 4: case 5: case 6: case 0xE:
-                fn_8011AF54(sp38, info->unk0, info->unk4, info->unk6, info->unk8, node->unk40, node->unk44, info->unkC != 0);
-                break;
             case 8: case 9: case 10:
                 if (node->unk70 != 0xFF) tex = node->unk6C[node->unk70];
                 else tex = node->unk5C;
                 if (tex == 0) fn_801615F4(&lbl_801FF048, 0x646, &lbl_801FF064);
-                for (i = 0; i < count; i++) {
-                    if (list[i]->unkC == tex->unkC) break;
+                p = list;
+                for (i = 0; i < count; i++, p++) {
+                    if ((*p)->unkC == tex->unkC) break;
                 }
                 if (i < count) {
                     tex->unk8 = list[i]->unk8;
@@ -2144,8 +2141,11 @@ void fn_8013BC20(DrawNode *node) {
                 } else {
                     tex->unk8 = 0;
                 }
-                fn_8011B1C8(sp38, info->unk0, info->unk4, info->unk6, info->unk8, node->unk40, node->unk44, info->unkC != 0);
+                fn_8011B1C8(sp38, info->unk0, info->unk4, info->unk6, info->unk8, node->unk40, node->unk44, info->unkC != 0, tex->unk8);
                 if (flags == 5) flags = 3;
+                break;
+            case 0: case 1: case 2: case 3: case 4: case 5: case 6: case 0xE:
+                fn_8011AF54(sp38, info->unk0, info->unk4, info->unk6, info->unk8, node->unk40, node->unk44, info->unkC != 0);
                 break;
             default:
                 fn_801615F4(&lbl_801FF048, 0x682, &lbl_801FF060);
@@ -7177,8 +7177,8 @@ void fn_80149F90(O80149F90 *self) {
     extern void fn_8015399C(f32 *, f32 *, void *, f32 *, f32 *);
     extern void *fn_80153B70(void);
     extern void fn_80153BBC(s32);
+    V80149F90 sp;
     B80149F90 *q;
-    f32 sp[3];
     chk80149F90(self->parent);
     if (self->flags & 8) {
         if (self->parent != NULL && self->parent->m74 != NULL) {
@@ -7195,10 +7195,7 @@ void fn_80149F90(O80149F90 *self) {
             self->m74->y = self->m2C.y * self->parent->m74->y;
             self->m74->z = self->m2C.z * self->parent->m74->z;
         } else {
-            V80149F90 *d = self->m74;
-            d->x = self->m2C.x;
-            d->y = self->m2C.y;
-            d->z = self->m2C.z;
+            *self->m74 = self->m2C;
         }
     }
     if (self->flags & 0x20000) {
@@ -7210,11 +7207,10 @@ void fn_80149F90(O80149F90 *self) {
         fn_80102FE4(self->parent->m44, self->m44, self->m44);
     }
     if (self->m7C != NULL && (q = self->m7C->f18) != NULL) {
-        chk80149F90(q);
-        fn_80103888(q->m44, self->m38, sp);
-        *(f32 *)((u8 *)self + 0x50) = sp[0];
-        *(f32 *)((u8 *)self + 0x60) = sp[1];
-        *(f32 *)((u8 *)self + 0x70) = sp[2];
+        fn_80103888(q->m44, self->m38, &sp);
+        *(f32 *)((u8 *)self + 0x50) = sp.x;
+        *(f32 *)((u8 *)self + 0x60) = sp.y;
+        *(f32 *)((u8 *)self + 0x70) = sp.z;
     }
 }
 
@@ -11976,11 +11972,12 @@ void fn_80156E5C(u8 *o) {
     extern void fn_8016164C(void *, s32, void *);
     extern s32 fn_80157338(void *);
     u8 sp88[0x18];
-    f32 sp70[6];
+    f32 sp70[4];
     f32 sp30[16];
     f32 sp14[7];
     s32 sp10;
     s32 spC;
+    s32 *pC;
     u8 *c;
     s32 g;
     s32 flags;
@@ -11998,9 +11995,10 @@ void fn_80156E5C(u8 *o) {
     if (g == 0) {
         fn_8016164C(&lbl_801FF2C0, 0x4F, lbl_801A6FF4);
     }
+    pC = &spC;
     spC = *(s32 *)(o + 0x18);
     f0 = fn_80144EFC((void *)g);
-    fn_8011CDF4(*(s32 *)(o + 8), &spC, *(f32 *)(o + 0x10), *(f32 *)(o + 0x14), fn_80144ED4((void *)g), f0);
+    fn_8011CDF4(*(s32 *)(o + 8), pC, *(f32 *)(o + 0x10), *(f32 *)(o + 0x14), fn_80144ED4((void *)g), f0);
     c = o != NULL ? *(u8 **)(o + 0xC) : NULL;
     flags = fn_80157338(c);
     if (c != NULL && (flags & 7)) {
@@ -12022,15 +12020,7 @@ void fn_80156E5C(u8 *o) {
             m = sp30;
             memset(m, 0, 0x40);
             fn_8011DB5C(sp14);
-            if ((s32)sp14[0] != 0) {
-                sp30[0] = sp14[1];
-                sp30[3] = sp14[2];
-                sp30[5] = sp14[3];
-                sp30[7] = sp14[4];
-                sp30[10] = sp14[5];
-                sp30[11] = sp14[6];
-                sp30[15] = lbl_80201D94;
-            } else {
+            if ((s32)sp14[0] == 0) {
                 sp30[0] = sp14[1];
                 sp30[2] = sp14[2];
                 sp30[5] = sp14[3];
@@ -12038,6 +12028,14 @@ void fn_80156E5C(u8 *o) {
                 sp30[10] = sp14[5];
                 sp30[11] = sp14[6];
                 sp30[14] = lbl_80201D90;
+            } else {
+                sp30[0] = sp14[1];
+                sp30[3] = sp14[2];
+                sp30[5] = sp14[3];
+                sp30[7] = sp14[4];
+                sp30[10] = sp14[5];
+                sp30[11] = sp14[6];
+                sp30[15] = lbl_80201D94;
             }
         }
         fn_8011CFA4(sp88, b, m);
