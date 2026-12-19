@@ -5978,6 +5978,7 @@ s32 fn_800240B4(void) {
 extern void fn_8002FBC8(void);
 extern void fn_8003CD00(void *, s32);
 extern void fn_8003CE54(s32, s32, s32, s32, s32, s32, s32);
+extern void fn_8002FBC8();
 s32 fn_800240BC(void) {
     u8 *g = (u8 *)&lbl_801AAFF8;
     void *p;
@@ -5998,7 +5999,7 @@ s32 fn_800240BC(void) {
     c = *(s32 *)(g + 0x6A8);
     d = *(s32 *)(g + 0x6AC);
     *(s32 *)(g + 0x44) = *(s32 *)(g + 0x694);
-    fn_8002FBC8();
+    fn_8002FBC8(0);
     fn_8003CD00(p, 0);
     if (flag == 0) {
         fn_8003CE54(0, 0x10, a, c, 0, 0x4B, 0);
@@ -13034,10 +13035,10 @@ void fn_800AD4FC(u8 *arg0, s32 arg1, u8 arg2) {
     fn_801197CC(arg0[7], 5);
     fn_80119668(0xB0, 0, *(u16 *)(arg0 + 0x10));
     for (i = 0; i < *(u16 *)(arg0 + 0x10); i++) {
-        LV3 p = *v++;
-        GXWGFifoF.f32 = p.x;
-        GXWGFifoF.f32 = p.y;
-        GXWGFifoF.f32 = p.z;
+        GXWGFifoF.f32 = v->x;
+        GXWGFifoF.f32 = v->y;
+        GXWGFifoF.f32 = v->z;
+        v++;
         if (!(*(u16 *)(arg0 + 4) & 0x100)) {
             GXWGFifoF.u32 = *c++;
         } else {
@@ -16654,14 +16655,14 @@ void *fn_800D9540(void *unused, u8 *arg0, u8 *arg1) {
         *(f32 *)(r + 0x40) = *(f32 *)(arg1 + 0x18);
         v = *(u32 *)(arg1 + 0x1C);
         r[0x4C] = v >> 24;
-        r[0x4D] = v >> 16;
-        r[0x4E] = v >> 8;
-        r[0x4F] = v;
+        r[0x4D] = (v >> 16) & 0xFF;
+        r[0x4E] = (v >> 8) & 0xFF;
+        r[0x4F] = v & 0xFF;
         v = *(u32 *)(arg1 + 0x20);
         r[0x50] = v >> 24;
-        r[0x51] = v >> 16;
-        r[0x52] = v >> 8;
-        r[0x53] = v;
+        r[0x51] = (v >> 16) & 0xFF;
+        r[0x52] = (v >> 8) & 0xFF;
+        r[0x53] = v & 0xFF;
         *(f32 *)(r + 0x68) = *(f32 *)(arg1 + 0x24);
         *(f32 *)(r + 0x6C) = *(f32 *)(arg1 + 0x28);
         *(s16 *)(r + 0x5C) = *(s32 *)(arg1 + 0x2C);
