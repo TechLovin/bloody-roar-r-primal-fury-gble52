@@ -162,7 +162,7 @@ extern s32 fn_80113B80(s32, s32, s32);
 extern void fn_80106A18(s32 *);
 extern volatile u32 __DIRegs[] : 0xCC006000;
 #define DI_ACK() (__DIRegs[1] = __DIRegs[1])
-extern void fn_80106CD8(void);
+extern void fn_80106CD8(u32);
 extern s32 fn_80112DE0(s32, void *, s32);
 extern void DCFlushRange(void *, u32);
 extern s32 fn_800FE4B0(s32, s32, s32, s32);
@@ -8131,6 +8131,124 @@ void fn_8010179C(u32 arg0) {
     }
 }
 
+void fn_80101994(void) {
+    extern u8 lbl_801D0B00[];
+    extern s32 lbl_801FFA20, lbl_801FFA34, lbl_801FFA30, lbl_801FFA44, lbl_801FFA40, lbl_801FFA28, lbl_801FFA38, lbl_801FFA0C;
+    extern u32 lbl_801FFA08;
+    extern s16 lbl_801FFA24, lbl_801FFA26;
+    extern u8 *lbl_801FFA48;
+    extern s32 CurrTvMode_801FFA4C;
+    volatile u16 *vi = (volatile u16 *)0xCC002000;
+    u32 tvm;
+    u8 *t = lbl_801A0948;
+    u8 *b = lbl_801D0B00;
+    u16 cfg;
+    s32 coeff;
+    s32 frac;
+    s32 a, c, d;
+#define HV ((VIHV *)(b + 0xF0))
+#define VR ((volatile u16 *)0xCC002000)
+
+    lbl_801FFA20 = 1;
+    if (!(vi[1] & 1)) {
+        fn_8010179C(0);
+    }
+    tvm = 0;
+    lbl_801FFA08 = 0;
+    lbl_801FFA34 = 0;
+    lbl_801FFA30 = 0;
+    lbl_801FFA44 = 0;
+    lbl_801FFA40 = 0;
+    lbl_801FFA28 = 0;
+    lbl_801FFA38 = 0;
+    lbl_801FFA0C = 0;
+    VR[0x27] = *(u16 *)(t + 0x130) | ((*(u16 *)(t + 0x132) << 10) & 0xFC00);
+    VR[0x26] = ((s32)*(u16 *)(t + 0x132) >> 6) | (*(u16 *)(t + 0x134) << 4);
+    VR[0x29] = *(u16 *)(t + 0x136) | ((*(u16 *)(t + 0x138) << 10) & 0xFC00);
+    VR[0x28] = ((s32)*(u16 *)(t + 0x138) >> 6) | (*(u16 *)(t + 0x13A) << 4);
+    VR[0x2B] = *(u16 *)(t + 0x13C) | ((*(u16 *)(t + 0x13E) << 10) & 0xFC00);
+    VR[0x2A] = ((s32)*(u16 *)(t + 0x13E) >> 6) | (*(u16 *)(t + 0x140) << 4);
+    VR[0x2D] = *(u16 *)(t + 0x142) | (*(u16 *)(t + 0x144) << 8);
+    VR[0x2C] = *(u16 *)(t + 0x146) | (*(u16 *)(t + 0x148) << 8);
+    VR[0x2F] = *(u16 *)(t + 0x14A) | (*(u16 *)(t + 0x14C) << 8);
+    VR[0x2E] = *(u16 *)(t + 0x14E) | (*(u16 *)(t + 0x150) << 8);
+    VR[0x31] = *(u16 *)(t + 0x152) | (*(u16 *)(t + 0x154) << 8);
+    VR[0x30] = *(u16 *)(t + 0x156) | (*(u16 *)(t + 0x158) << 8);
+    VR[0x33] = *(u16 *)(t + 0x15A) | (*(u16 *)(t + 0x15C) << 8);
+    VR[0x32] = *(u16 *)(t + 0x15E) | (*(u16 *)(t + 0x160) << 8);
+    VR[0x38] = 0x280;
+    lbl_801FFA24 = ((s8 *)__OSLockSram())[0x10];
+    lbl_801FFA26 = 0;
+    __OSUnlockSram(0);
+    cfg = vi[0];
+    HV->nonInter = (cfg >> 2) & 1;
+    HV->tv = (cfg >> 8) & 3;
+    if (HV->tv != 3) {
+        tvm = HV->tv;
+    }
+    HV->timing = fn_8010170C(tvm * 4 + HV->nonInter);
+    *(u16 *)(b + 2) = cfg;
+    lbl_801FFA48 = HV->timing;
+    CurrTvMode_801FFA4C = HV->tv;
+    HV->DispSizeX = 0x280;
+    HV->DispSizeY = (*(u16 *)(lbl_801FFA48 + 2) * 2) & 0xFFFE;
+    HV->DispPosX = (0x2D0 - HV->DispSizeX) / 2;
+    HV->DispPosY = 0;
+    {
+        s32 lim = 0x2D0 - HV->DispSizeX;
+        s32 v = HV->DispPosX + lbl_801FFA24;
+        if (v > lim) {
+            v = lim;
+        } else if (v < 0) {
+            v = 0;
+        }
+        HV->AdjDispPosX = v;
+    }
+    coeff = (HV->FBMode == 0) ? 2 : 1;
+    {
+        u16 acv = *(u16 *)(lbl_801FFA48 + 2);
+        s16 pos;
+        frac = HV->DispPosY & 1;
+        pos = HV->DispPosY + lbl_801FFA26;
+        HV->AdjDispPosY = VI_MAX(pos, frac);
+        a = (s16)HV->DispPosY + (s16)(HV->DispSizeY + lbl_801FFA26) - ((acv << 1) - frac);
+        a = VI_MAX(a, 0);
+        c = (s16)HV->DispPosY + lbl_801FFA26 - frac;
+        c = VI_MIN(c, 0);
+        HV->AdjDispSizeY = HV->DispSizeY + c - a;
+        d = (s16)HV->DispPosY + lbl_801FFA26 - frac;
+        d = VI_MIN(d, 0);
+        HV->AdjPanPosY = HV->PanPosY - d / coeff;
+        a = (s16)HV->DispPosY + (s16)(HV->DispSizeY + lbl_801FFA26) - ((acv << 1) - frac);
+        a = VI_MAX(a, 0);
+        c = (s16)HV->DispPosY + lbl_801FFA26 - frac;
+        c = VI_MIN(c, 0);
+        HV->AdjPanSizeY = HV->PanSizeY + c / coeff - a / coeff;
+    }
+    HV->FBSizeX = 0x280;
+    HV->FBSizeY = (*(u16 *)(lbl_801FFA48 + 2) * 2) & 0xFFFE;
+    HV->PanPosX = 0;
+    HV->PanPosY = 0;
+    HV->PanSizeX = 0x280;
+    HV->PanSizeY = (*(u16 *)(lbl_801FFA48 + 2) * 2) & 0xFFFE;
+    HV->FBMode = 0;
+    HV->wpar[0] = 0x28;
+    HV->wpar[1] = 0x28;
+    HV->wpar[2] = 0x28;
+    HV->f3C = 0;
+    HV->f40 = 1;
+    HV->f44 = 0;
+    OSInitThreadQueue(&lbl_801FFA10);
+    VR[0x18] &= 0x7FFF;
+    VR[0x1A] &= 0x7FFF;
+    lbl_801FFA18 = 0;
+    lbl_801FFA1C = 0;
+    __OSSetInterruptHandler(0x18, fn_8010145C);
+    __OSUnmaskInterrupts(0x80);
+#undef HV
+#undef VR
+}
+
 #pragma scheduling reset
 #pragma peephole off
 void fn_80101E0C(void) {
@@ -13871,6 +13989,147 @@ s32 fn_8010F97C(s32 arg0) {
     return r;
 }
 
+s32 fn_8010FA08(s32 arg0, s32 *arg1, s32 arg2) {
+    extern s32 OSDisableInterrupts(void);
+    extern void OSRestoreInterrupts(s32);
+    u8 *card;
+    u8 *dirs[2];
+    u8 *fats[2];
+    s32 cur_fat;
+    s32 cur_dir;
+    u8 *fc;
+    s32 bad;
+    s32 updated_fat = 0;
+    s32 updated_dir = 0;
+    s32 fixed = 0;
+    s32 r;
+    u16 free_cnt;
+    u16 num;
+    s32 k;
+
+    if (arg1 != 0) {
+        *arg1 = 0;
+    }
+    r = fn_8010D10C(arg0, (void **)&card);
+    if (r < 0) {
+        return r;
+    }
+    r = fn_8010F234((char *)card);
+    if (r < 0) {
+        return fn_8010D1C4((s32 *)card, r);
+    }
+    bad = fn_8010F4B8(card, &cur_dir);
+    bad += fn_8010F6F8(card, &cur_fat);
+    if (bad > 1) {
+        return fn_8010D1C4((s32 *)card, -6);
+    }
+    {
+        u8 *base = *(u8 **)(card + 0x80);
+        dirs[0] = base + 0x2000;
+        fats[0] = base + 0x6000;
+        dirs[1] = base + 0x4000;
+        fats[1] = base + 0x8000;
+    }
+    switch (bad) {
+    case 1:
+        if (*(u8 **)(card + 0x84) == 0) {
+            *(u8 **)(card + 0x84) = dirs[cur_dir];
+            memcpy(dirs[cur_dir], dirs[cur_dir ^ 1], 0x2000);
+            updated_dir = 1;
+        } else {
+            *(u8 **)(card + 0x88) = fats[cur_fat];
+            memcpy(fats[cur_fat], fats[cur_fat ^ 1], 0x2000);
+            updated_fat = 1;
+        }
+        break;
+    case 0:
+        break;
+    }
+    fc = fats[cur_fat ^ 1];
+    memset(fc, 0, 0x2000);
+    for (k = 0; k < 127; k++) {
+        u8 *ent = *(u8 **)(card + 0x84) + k * 0x40;
+        if (ent[0] != 0xFF) {
+            u16 b = *(u16 *)(ent + 0x36);
+            u16 j = 0;
+            while (b != 0xFFFF && j < *(u16 *)(ent + 0x38)) {
+                if (b < 5 || b >= *(u16 *)(card + 0x10) || ++*(u16 *)(fc + b * 2) > 1) {
+                    return fn_8010D1C4((s32 *)card, -6);
+                }
+                j++;
+                b = *(u16 *)(*(u8 **)(card + 0x88) + b * 2);
+            }
+            if (j != *(u16 *)(ent + 0x38) || b != 0xFFFF) {
+                return fn_8010D1C4((s32 *)card, -6);
+            }
+        }
+    }
+    free_cnt = 0;
+    {
+        u16 *cp = (u16 *)(fc + 0xA);
+        s32 off = 0xA;
+        for (num = 5; num < *(u16 *)(card + 0x10); num++) {
+            u16 *fp = (u16 *)(*(u8 **)(card + 0x88) + off);
+            u16 v = *fp;
+            if (*cp == 0) {
+                if (v != 0) {
+                    *fp = 0;
+                    fixed = 1;
+                }
+                free_cnt++;
+            } else if ((v < 5 || v >= *(u16 *)(card + 0x10)) && v != 0xFFFF) {
+                return fn_8010D1C4((s32 *)card, -6);
+            }
+            off += 2;
+            cp++;
+        }
+    }
+    {
+        u16 *fat = (u16 *)*(u8 **)(card + 0x88);
+        if (free_cnt != fat[3]) {
+            fat[3] = free_cnt;
+            fixed = 1;
+        }
+    }
+    if (fixed != 0) {
+        u16 *fat = (u16 *)*(u8 **)(card + 0x88);
+        u16 *w = fat + 2;
+        fat[1] = 0;
+        fat[0] = 0;
+        for (k = 0x1FFC / 2; k > 0; k--) {
+            fat[0] += *w;
+            fat[1] += ~*w;
+            w++;
+        }
+        if (fat[0] == 0xFFFF) {
+            fat[0] = 0;
+        }
+        if (fat[1] == 0xFFFF) {
+            fat[1] = 0;
+        }
+    }
+    memcpy(fats[cur_fat ^ 1], fats[cur_fat], 0x2000);
+    if (updated_dir != 0) {
+        if (arg1 != 0) {
+            *arg1 = 0x2000;
+        }
+        return fn_8010EFC0(arg0, arg2);
+    }
+    if ((updated_fat | fixed) != 0) {
+        if (arg1 != 0) {
+            *arg1 = 0x2000;
+        }
+        return fn_8010ED74(arg0, *(char **)(card + 0x88), arg2);
+    }
+    fn_8010D1C4((s32 *)card, 0);
+    if (arg2 != 0) {
+        s32 en = OSDisableInterrupts();
+        ((void (*)(s32, s32))arg2)(arg0, 0);
+        OSRestoreInterrupts(en);
+    }
+    return 0;
+}
+
 void fn_8010FF98(s32 a, s32 b) {
     void fn_8010FA08(s32, void *, s32);
     s32 sp10;
@@ -13883,6 +14142,115 @@ s32 fn_8010FFC0(s32 a) {
         return 0;
     }
     return fn_800FEA7C(a);
+}
+
+s32 fn_8010FFF8(s32 arg0) {
+    extern u16 lbl_801FEF98;
+    extern u32 lbl_801A14E0[];
+    extern u32 lbl_801A1500[];
+    extern s32 fn_8010D8CC(s32, void *);
+    extern void fn_8011049C(s32, s32);
+    extern void fn_80110744(s32, s32);
+    char *p = lbl_801D0ED8 + arg0 * 0x110;
+    s32 r;
+    s32 sp18;
+    u8 sp14;
+    s32 i;
+    u16 w;
+    u8 sum;
+    u8 *d;
+    u8 *buf;
+
+    if (*(s32 *)(p + 0x24) == 0) {
+        if (fn_800FF680(arg0, 0, &sp18) == 0) {
+            r = -3;
+        } else if ((sp18 == 0x80000004 && lbl_801FEF98 != 0xFFFF) || ((sp18 & 0xFFFF0000) == 0 && (sp18 & 3) == 0)) {
+            r = 0;
+        } else {
+            r = -2;
+        }
+        if (r < 0) goto fail;
+        *(s32 *)(p + 0x108) = sp18;
+        *(u16 *)(p + 8) = sp18 & 0xFC;
+        switch (*(u16 *)(p + 8)) {
+        case 4: case 8: case 0x10: case 0x20: case 0x40: case 0x80:
+            break;
+        default:
+            r = -2;
+            goto fail;
+        }
+        *(u32 *)(p + 0xC) = *(u32 *)((char *)lbl_801A14E0 + (((u32)sp18 >> 9) & 0x1C));
+        if (*(s32 *)(p + 0xC) == 0) {
+            r = -2;
+            goto fail;
+        }
+        *(u16 *)(p + 0x10) = (s32)((s32)(*(u16 *)(p + 8) << 20) / 8) / *(s32 *)(p + 0xC);
+        if (*(u16 *)(p + 0x10) < 8) {
+            r = -2;
+            goto fail;
+        }
+        *(u32 *)(p + 0x14) = *(u32 *)((char *)lbl_801A1500 + (((u32)sp18 >> 6) & 0x1C));
+        r = fn_8010C6C8(arg0);
+        if (r < 0) goto fail;
+        r = fn_8010C5D8(arg0, (s32 *)&sp14);
+        if (r < 0) goto fail;
+        if (fn_800FEA7C(arg0) == 0) {
+            r = -3;
+            goto fail;
+        }
+        if (!(sp14 & 0x40)) {
+            r = fn_8010D8CC(arg0, p + 0x18);
+            if (r < 0) goto fail;
+            buf = (u8 *)fn_800FBCB4();
+            d = buf + arg0 * 0xC;
+            sum = 0;
+            for (i = 0; i < 12; i++) {
+                *d++ = p[0x18 + i];
+                sum += p[0x18 + i];
+            }
+            buf[arg0 + 0x26] = ~sum;
+            fn_800FC03C(1);
+            return r;
+        }
+        *(s32 *)(p + 0x24) = 1;
+        buf = (u8 *)fn_800FBCB4();
+        d = buf + arg0 * 0xC;
+        sum = 0;
+        for (i = 0; i < 12; i++) {
+            sum += *d++;
+        }
+        fn_800FC03C(0);
+        if (buf[arg0 + 0x26] != (u8)~sum) {
+            r = -5;
+            goto fail;
+        }
+    }
+    if (*(s32 *)(p + 0x24) == 1) {
+        if (*(s32 *)(p + 0x108) == 0x80000004) {
+            w = *(u16 *)((u8 *)fn_800FBCB4() + arg0 * 0xC);
+            fn_800FC03C(0);
+            if (lbl_801FEF98 != 0xFFFF && w != lbl_801FEF98) {
+                r = -2;
+                goto fail;
+            }
+        }
+        *(s32 *)(p + 0x24) = 2;
+        r = fn_8010C518(arg0, 1);
+        if (r < 0) goto fail;
+        fn_800FE88C(arg0, (u32)fn_8010C2D4);
+        EXIUnlock(arg0);
+        DCInvalidateRange(*(void **)(p + 0x80), 0xA000);
+    }
+    i = *(s32 *)(p + 0x24) - 2;
+    r = fn_8010E878(arg0, *(s32 *)(p + 0xC) * i, 0x2000, *(s32 *)(p + 0x80) + (i << 13), (void *)fn_8011049C);
+    if (r < 0) {
+        fn_8010D1C4((s32 *)p, r);
+    }
+    return r;
+fail:
+    EXIUnlock(arg0);
+    fn_80110744(arg0, r);
+    return r;
 }
 
 s32 fn_8010FFF8(s32);
