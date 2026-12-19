@@ -13,6 +13,7 @@ typedef struct {
     s32 u2C;
     u8 u30, u31, u32, u33, u34;
 } Fn171450Ent;
+typedef struct { s32 a[64]; s32 b[64]; void *c[64]; void *d[64]; s32 e[64]; void *f[64]; } Tbl80165028;
 typedef struct { u8 r, g, b, a; } Col801643D8;
 typedef struct { f32 t; u8 c[4]; } Key801643D8;
 
@@ -4093,6 +4094,40 @@ void fn_8014A47C(void *arg0) {
     }
 }
 
+void fn_8014B1CC(void *arg0) {
+    extern void fn_801545D4(void *);
+    Node8014A2F8 *node = arg0;
+    Node8014A2F8 *a;
+    Node8014A2F8 *b;
+    if (node != NULL) {
+        if (node != NULL) {
+            fn_80149B84(node);
+            fn_8013F5B0((s32)node->unk7C, node, *(s32 *)(*(char **)node + 0x50));
+            fn_801545D4(node->unk80);
+            if (!(node->flags & 0x4020)) {
+                fn_80139338(node->unk18);
+            }
+        }
+        if (!(node->flags & 0x1000)) {
+            for (a = node->child; a != NULL; a = a->next) {
+                if (a != NULL) {
+                    fn_80149B84(a);
+                    fn_8013F5B0((s32)a->unk7C, a, *(s32 *)(*(char **)a + 0x50));
+                    fn_801545D4(a->unk80);
+                    if (!(a->flags & 0x4020)) {
+                        fn_80139338(a->unk18);
+                    }
+                }
+                if (!(a->flags & 0x1000)) {
+                    for (b = a->child; b != NULL; b = b->next) {
+                        fn_8014B1CC(b);
+                    }
+                }
+            }
+        }
+    }
+}
+
 void fn_8014B2F0(void *arg0) {
     extern void fn_801545D4(void *);
     char *p = arg0;
@@ -5671,6 +5706,40 @@ void fn_801551AC(void *arg0, s32 arg1, Cb801551AC arg2) {
                 if (b != 0) {
                     fn_80155654(n + 2, f & 0x0FFFFFFF, arg1, arg2);
                 }
+            }
+        }
+    }
+}
+
+void fn_801552C8(u32 arg0, s32 arg1) {
+    extern void fn_8014BC2C(void *);
+    extern void *fn_80156030(int, void *, int);
+    extern M2C_UNK lbl_801FF258;
+    extern char lbl_801A6D68[];
+    S552 *a = (S552 *)arg0;
+    T552 *b = (T552 *)arg1;
+    char *base = lbl_801A6D68;
+    u16 *p;
+    for (; a != NULL && b != NULL; a = a->next, b = b->next) {
+        if (a != NULL && b != NULL) {
+            switch (a->flags & 0x70000000) {
+            case 0x10000000:
+                fn_8014BC2C(a->res);
+                a->res = fn_80156030(0, b->res, 0);
+                if (a->res == NULL) {
+                    fn_801615F4(&lbl_801FF258, 0x330, base + 0x4c);
+                }
+                if (a->res != NULL) {
+                    p = &a->res->cnt;
+                    *p = *p + 1;
+                    if (*p == 0) {
+                        fn_801615F4(base + 0x5c, 0x9e, base + 0x68);
+                    }
+                }
+                break;
+            case 0:
+                fn_80155D2C(a->c, b->res->id);
+                break;
             }
         }
     }
