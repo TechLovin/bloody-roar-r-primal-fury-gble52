@@ -9009,7 +9009,6 @@ s32 fn_80111AFC(void *arg0, s32 arg1, s32 arg2, s32 arg3, void *arg4) {
 }
 
 void fn_80111DB4(s32, s32);
-#pragma peephole off
 void fn_80111C44(s32 arg0, s32 arg1) {
     void fn_8010D1C4(void *, s32);
     char *p = lbl_801D0ED8 + arg0 * 0x110;
@@ -9050,6 +9049,7 @@ fail:
     *(s32 *)(p + 0xD0) = 0;
     fn_8010D1C4(p, arg1);
     cb(arg0, arg1);
+    return;
 }
 #pragma peephole on
 extern s32 fn_8010E9B8(s32, s32, s32, s32, void *);
@@ -11169,7 +11169,6 @@ void fn_80119B58(u16 arg0, u16 arg1, s32 arg2, u8 arg3) {
     s32 a, b, c;
     s32 v = arg2 & 0xF;
     u32 m;
-    u32 w;
     *(u8 *)((u8 *)gx + 0x200) = 0;
     if (arg2 == 0x13) {
         v = 0xB;
@@ -11185,7 +11184,7 @@ void fn_80119B58(u16 arg0, u16 arg1, s32 arg2, u8 arg3) {
     *(u8 *)((u8 *)gx + 0x200) = (m - 0x10) == 0;
     p = (u32 *)((u8 *)gx + 0x1FC);
     *p = (*p & 0xFFFFFFF7) | (v & 8);
-    w = v & 7;
+    v &= 7;
     fn_8011AE8C(arg2, arg0, arg1, &a, &b, &c);
     *(u32 *)((u8 *)gx + 0x1F8) = 0;
     p = (u32 *)((u8 *)gx + 0x1F8);
@@ -11195,7 +11194,7 @@ void fn_80119B58(u16 arg0, u16 arg1, s32 arg2, u8 arg3) {
     p = (u32 *)((u8 *)gx + 0x1FC);
     *p = (*p & 0xFFFFFDFF) | (arg3 << 9);
     p = (u32 *)((u8 *)gx + 0x1FC);
-    *p = (*p & 0xFFFFFF8F) | (w << 4);
+    *p = (*p & 0xFFFFFF8F) | (v << 4);
 }
 
 void fn_80119CC8(s32 arg0) {
