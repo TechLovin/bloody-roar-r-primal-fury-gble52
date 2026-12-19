@@ -3056,6 +3056,14 @@ typedef struct DAlarm {
     s64 period;
 } DAlarm;
 
+extern void InsertAlarm(DAlarm *, s64, void *);
+extern void OSLoadContext(void *);
+extern void OSClearContext(OSCtx *);
+extern void OSSetCurrentContext(void *);
+extern s32 OSDisableScheduler(void);
+extern s32 OSEnableScheduler(void);
+extern void __OSReschedule(void);
+
 static void DSetTimer(DAlarm *alarm) {
     s64 delta = alarm->fire - __OSGetSystemTime();
     if (delta < 0) {
@@ -10035,7 +10043,7 @@ extern void fn_8010C3EC();
 s32 fn_8010C818(s32 arg0) {
     extern void fn_800F6FCC(void *, long long, void *);
     char *p = lbl_801D0ED8 + arg0 * 0x110;
-    s32 ret = 0;
+    s32 sz;
     if (EXISelect(arg0, 0, 4) == 0) {
         EXIUnlock(arg0);
         return -3;
@@ -10067,12 +10075,17 @@ s32 fn_8010C818(s32 arg0) {
         EXIUnlock(arg0);
         return 0;
     }
-    if (EXIDma(arg0, *(u32 *)(p + 0xB4), *(u8 *)(p + 0x94) == 0x52 ? 0x200 : 0x80, *(s32 *)(p + 0xA4), (u32)fn_8010C3EC) == 0) {
+    if (*(u8 *)(p + 0x94) == 0x52) {
+        sz = 0x200;
+    } else {
+        sz = 0x80;
+    }
+    if (EXIDma(arg0, *(u32 *)(p + 0xB4), sz, *(s32 *)(p + 0xA4), (u32)fn_8010C3EC) == 0) {
         EXIDeselect(arg0);
         EXIUnlock(arg0);
         return -3;
     }
-    return ret;
+    return 0;
 }
 #pragma scheduling reset
 extern void fn_8010C494();
