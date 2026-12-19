@@ -25929,6 +25929,7 @@ void fn_8003DE6C(s32 arg0) {
     fn_8003DD68(lbl_801AA6A0 + 0x31C, 0);
     fn_8003DD68(lbl_801AA6A0 + 0x434, 0);
 }
+#pragma dont_inline reset
 
 s32 fn_8003DED8(void *a0, s32 arg1) {
     extern u8 lbl_801AA6A0[];
@@ -63866,26 +63867,23 @@ void fn_800C9F8C(s32 a0, s32 arg1, s32 arg2, s32 arg3) {
     extern void fn_8011B5A8(void *, s32, s32, u16);
     extern void fn_8011B5F0(void *, s32);
     extern void fn_801615F4(void *, s32, void *);
-    s32 *arg0 = (s32 *)a0;
     char sp40[16];
     char sp20[32];
-    s32 *base;
     u16 var;
 
-    switch (arg0[1]) {
+    switch (((s32 *)a0)[1]) {
     case 8: case 9:
-        base = &arg0[arg0[0] + 6];
-        if ((u32)arg0[1] == 8) {
+        if (((s32 *)a0)[1] == 8) {
             var = 0x10;
         } else {
             var = 0x100;
         }
-        fn_8011B5A8(sp40, base[arg2], arg0[2], var);
+        fn_8011B5A8(sp40, ((s32 *)a0)[((s32 *)a0)[0] + 6 + arg2], ((s32 *)a0)[2], var);
         fn_8011B5F0(sp40, 0);
-        fn_8011B1C8(sp20, arg0[arg1 + 6], (u16)arg0[3], (u16)arg0[4], arg0[1], 0, 0, 0, 0);
+        fn_8011B1C8(sp20, ((s32 *)a0)[arg1 + 6], (u16)((s32 *)a0)[3], (u16)((s32 *)a0)[4], ((s32 *)a0)[1], 0, 0, 0, 0);
         break;
     case 0: case 1: case 2: case 3: case 4: case 5: case 6: case 14:
-        fn_8011AF54(sp20, arg0[arg1 + 6], (u16)arg0[3], (u16)arg0[4], arg0[1], 0, 0, 0);
+        fn_8011AF54(sp20, ((s32 *)a0)[arg1 + 6], (u16)((s32 *)a0)[3], (u16)((s32 *)a0)[4], ((s32 *)a0)[1], 0, 0, 0);
         break;
     default:
         fn_801615F4(lbl_8019A930, 0x16C, lbl_801FEE90);
