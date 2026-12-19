@@ -1,5 +1,9 @@
 /* Functions from 0x80006680 to 0x800EBFE8, found by decomp-toolkit. */
 #include "common.h"
+typedef struct { f32 x, y, z; } V3_455E8;
+static inline void v3sub_455E8(V3_455E8 *a, V3_455E8 *b, V3_455E8 *o) { o->x = a->x - b->x; o->y = a->y - b->y; o->z = a->z - b->z; }
+static inline void v3scale_455E8(V3_455E8 *a, f32 s, V3_455E8 *o) { o->x = a->x * s; o->y = a->y * s; o->z = a->z * s; }
+static inline void v3add_455E8(V3_455E8 *a, V3_455E8 *b, V3_455E8 *o) { o->x = a->x + b->x; o->y = a->y + b->y; o->z = a->z + b->z; }
 typedef struct F2B2E4Row {
     f32 a[3];
     f32 b[3];
