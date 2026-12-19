@@ -8239,7 +8239,7 @@ void fn_8014DD24(void) {
     extern char lbl_801A6608[];
     extern char lbl_801A71B0[];
     void fn_8015A960(void *, void *, void *, void *, int, int);
-    void fn_80149F90(void);
+    void fn_80149F90(O80149F90 *);
     void fn_8014E624(u8 *, f32 *, f32 *);
     s32 fn_8014B558(Dst8014B558 *, Src8014B558 *, s32);
     void fn_8014D9A0(void *);
