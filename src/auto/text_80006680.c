@@ -25617,8 +25617,8 @@ void fn_8003D3A4(void *p, s32 arg1) {
     s16 var_r4;
     if (arg1 == 0) {
         fn_80011750((void *)arg0->unk108);
-        fn_80039488(arg0, 0);
-        fn_800345F8((u8 *)arg0, 0);
+        fn_80039488(p, 0);
+        fn_800345F8(p, 0);
     } else {
         *arg0->unk108 &= ~1;
         var_r4 = 0;
