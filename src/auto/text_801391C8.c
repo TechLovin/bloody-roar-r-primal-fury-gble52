@@ -25,6 +25,15 @@ static inline f32 rsqrt_inl(f32 d) {
 
 typedef struct { u8 pad[6]; u16 w; } G142F14;
 
+extern f32 lbl_80201EF0;
+extern f32 lbl_80201EF4;
+extern f32 lbl_80201EF8;
+extern f32 lbl_80201EFC;
+extern f64 lbl_80201F00;
+extern f64 lbl_80201F08;
+extern f64 lbl_80201F10;
+extern f64 lbl_80201F18;
+
 typedef struct { u8 pad[4]; u8 val; } F8E27C_B;
 typedef struct { u8 pad[5]; u8 kind; u8 pad2[2]; F8E27C_B *next; u8 pad3[0x1c]; } F8E27C_A;
 
