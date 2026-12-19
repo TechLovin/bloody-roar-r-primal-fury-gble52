@@ -12561,6 +12561,64 @@ void fn_80045430(void *arg0, s32 arg1) {
     M2C_FIELD(arg0, f32 *, 0x3C) = z;
 }
 
+void fn_80045464(s32 *p, s32 arg1) {
+    extern void fn_800430E8(void *, s32);
+    extern void fn_80043DB8(void *, s32);
+    extern void fn_80044180(void *, s32);
+    extern void fn_800449CC(void *, s32);
+    extern void fn_800451C0(void *, s32);
+    extern u8 lbl_801A8C74[];
+    extern s16 lbl_801AA188[];
+    extern s16 lbl_801AA1F8[];
+    if (lbl_801AA188[0] >= 3) {
+        switch (p[1]) {
+        case 2:
+            fn_80044180(p, arg1);
+            break;
+        case 0:
+        case 1:
+        case 3:
+            break;
+        }
+    }
+    if (lbl_801AA188[0] != 0) {
+        if (*(u32 *)(lbl_801A8C74 + 0x68) & 0x10) {
+            p[0] ^= 0x20;
+        }
+        if (lbl_801AA1F8[0] == 0xF || (p[0] & 0x20)) {
+            fn_800451C0(p, 1);
+            fn_800430E8(p, arg1);
+            return;
+        }
+    }
+    if (lbl_801AA1F8[0] == 0) {
+        if (p[2] == 0 || (p[0] & 0x80)) {
+            p[2]++;
+            switch (p[1]) {
+            case 3:
+                fn_800451C0(p, 0);
+                break;
+            case 0:
+            case 1:
+            case 2:
+                break;
+            }
+            p[0] &= ~0x80;
+        }
+        switch (p[1]) {
+        case 0:
+            fn_800430E8(p, arg1);
+            break;
+        case 2:
+            fn_80043DB8(p, arg1);
+            break;
+        case 3:
+            fn_800449CC(p, arg1);
+            break;
+        }
+    }
+}
+
 extern f32 lbl_80200834;
 void fn_800455E8(void *, void *, void *, s32, s32, f32);
 void fn_80045814(void *, void *, void *, s32, s32, f32);
@@ -23532,12 +23590,12 @@ void fn_800CA2C0(void *arg0, void *arg1) {
 }
 
 void fn_800CB03C(u8 *arg0) {
-    s32 i;
     u8 *q;
-    s32 j;
+    s32 i;
     u8 *r;
+    s32 j;
     s32 k;
-    for (i = 0, q = arg0; i < *(s32 *)(arg0 + 0x54); i++, q += 4) {
+    for (i = 0, q = arg0; i < *(s32 *)(arg0 + 0x54); q += 4, i++) {
         u8 *o = *(u8 **)(q + 0x34);
         if (o != 0) {
             u32 flags = *(u32 *)o;
@@ -23564,7 +23622,7 @@ void fn_800CB03C(u8 *arg0) {
             }
         }
     }
-    for (j = 0, r = arg0; j < *(s32 *)(arg0 + 0x54); j++, r += 4) {
+    for (j = 0, r = arg0; j < *(s32 *)(arg0 + 0x54); r += 4, j++) {
         if (*(u8 **)(r + 0x34) != 0) {
             if (*(u8 *)(*(u8 **)(*(u8 **)(*(u8 **)(r + 0x34) + 4) + 0x2c) + 3) != 0xff) {
                 fn_80162C3C();
