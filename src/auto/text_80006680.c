@@ -24,6 +24,10 @@ typedef struct E4388 {
 } E4388;
 typedef struct RelocSub { u8 pad0[2]; u8 flagA; u8 pad3[5]; u32 ptr; u8 padC[0x17]; u8 flagB; } RelocSub;
 typedef struct RelocHdr { u32 magic; u32 count; RelocSub **table; } RelocHdr;
+typedef struct RelocA { u8 pad0[8]; u32 ptr; u8 padC[0x17]; u8 flag; } RelocA;
+typedef struct RelocB { u8 pad0[2]; u8 flag; u8 pad3[5]; u32 ptr; } RelocB;
+typedef struct RelocPair { RelocA *a; RelocB *b; } RelocPair;
+typedef struct RelocHdr2 { u32 magic; u32 count; RelocPair *table; } RelocHdr2;
 typedef struct F9A4_Ent { char pad0[0x2c]; s16 unk2C; char pad2E[0x4c-0x2e]; } F9A4_Ent;
 typedef struct F9A4_Obj8 { int pad0; int unk4; } F9A4_Obj8;
 typedef struct F9A4_Ctx { char pad0[4]; int unk4; F9A4_Obj8 *unk8; char padC[0x100-0xc]; s16 unk100; } F9A4_Ctx;
