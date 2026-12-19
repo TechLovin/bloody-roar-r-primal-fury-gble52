@@ -1,5 +1,11 @@
 /* Functions from 0x801391C8 to 0x8017882C, found by decomp-toolkit. */
 #include "common.h"
+typedef struct S4516C { char pad0[8]; u32 f8; f32 fC, f10, f14, f18; s32 f1C, f20; void *f24, *f28; f32 f2C, f30, f34, f38, f3C, f40, f44, f48, f4C; u8 f50; } S4516C;
+static inline void setflags_4516C(S4516C *o, u32 v) {
+    if (o != NULL) {
+        o->f8 = (o->f8 & 0xC0000000) | v;
+    }
+}
 typedef struct RelocEnt {
     u32 count;
     u32 type;
