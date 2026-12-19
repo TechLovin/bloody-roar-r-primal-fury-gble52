@@ -23683,10 +23683,3 @@ extern f32 lbl_80201CC4;
 extern f32 lbl_80201CC8;
 extern f32 lbl_80201CCC;
 extern f32 lbl_80201CD0;
-typedef struct PoolHdr {
-    int size;
-    int used;
-    int free_cnt;
-    void **head;
-    struct PoolHdr *next;
-} PoolHdr;
