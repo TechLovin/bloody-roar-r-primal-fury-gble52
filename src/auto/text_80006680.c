@@ -22684,6 +22684,9 @@ s32 fn_8008F0AC(void) {
 
 extern u32 lbl_801ACD20[];
 s32 fn_8008F0B4(s32, s32);
+
+extern u32 lbl_801ACD20[];
+s32 fn_8008F0B4(s32, s32);
 s32 fn_8008F318(u32 op, s32 arg, s32 a, s32 b) {
     extern s32 lbl_801FF614;
     extern void fn_80161AA0(s32);
