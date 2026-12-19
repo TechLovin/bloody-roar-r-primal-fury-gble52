@@ -1,16 +1,25 @@
 /* Functions from 0x80006680 to 0x800EBFE8, found by decomp-toolkit. */
 #include "common.h"
-static inline s32 A23C_has(s32 *a, s32 n, s32 i) {
+typedef struct A23CSlot { u8 pad0[0xE9]; u8 unkE9; } A23CSlot;
+typedef struct A23CSel { u8 pad0[0x18]; s32 *list; u8 pad1C[4]; s32 count; u8 pad24[0x54]; s32 n0; s32 n1; u8 pad80[8]; s32 a0[9]; s32 a1[1]; } A23CSel;
+static inline s32 A23C_has0(A23CSel *s, s32 i) {
     s32 j;
-    for (j = 0; j < n; j++) {
-        if (a[j] == i) {
+    for (j = 0; j < s->n0; j++) {
+        if (s->a0[j] == i) {
             return 1;
         }
     }
     return 0;
 }
-typedef struct A23CSlot { u8 pad0[0xE9]; u8 unkE9; } A23CSlot;
-typedef struct A23CSel { u8 pad0[0x18]; s32 *list; u8 pad1C[4]; s32 count; u8 pad24[0x54]; s32 n0; s32 n1; u8 pad80[8]; s32 a0[9]; s32 a1[1]; } A23CSel;
+static inline s32 A23C_has1(A23CSel *s, s32 i) {
+    s32 j;
+    for (j = 0; j < s->n1; j++) {
+        if (s->a1[j] == i) {
+            return 1;
+        }
+    }
+    return 0;
+}
 typedef struct A23CObj { u8 pad0[0xC4]; A23CSlot *s0[5]; A23CSlot *s1[1]; u8 pad_DC[0x6C]; u32 flags; } A23CObj;
 typedef struct { s32 pad0; char *buf; char pad8[0x1c]; void *p24; void *p28; s32 cnt; } Fn14BF0;
 #define FN14BF0_W(o, v) (*(u32 *)(a->buf + (o)) = (v))
@@ -15181,11 +15190,9 @@ void fn_80045BDC(u8 *arg0) {
     if (arg0 != NULL) {
         s32 h;
         f32 f;
-        f32 a;
         f32 *p;
         fn_80008924(s + 0xAC, *(s32 *)(arg0 + 0), *(s32 *)(arg0 + 4), *(s32 *)(arg0 + 8), *(s32 *)(arg0 + 0x10), *(s32 *)(arg0 + 0x14), *(s32 *)(arg0 + 0x1C), *(s32 *)(arg0 + 0x20));
-        a = fn_800468F4(0);
-        fn_80008924(s + 0xDC, *(s32 *)(arg0 + 0x50), *(f32 *)(arg0 + 0x58), *(f32 *)(arg0 + 0x54), lbl_80200764 * *(s32 *)(arg0 + 0x94), lbl_80200764 * a);
+        fn_80008924(s + 0xDC, *(s32 *)(arg0 + 0x50), *(f32 *)(arg0 + 0x54), *(f32 *)(arg0 + 0x58), lbl_80200764 * *(s32 *)(arg0 + 0x94), lbl_80200764 * fn_800468F4(0));
         fn_80008924(s + 0x110, *(f32 *)(arg0 + 0xA4), *(f32 *)(arg0 + 0xA8), *(f32 *)(arg0 + 0xAC));
         fn_80008924(s + 0x128, *(f32 *)(arg0 + 0xB0), *(f32 *)(arg0 + 0xB4), *(f32 *)(arg0 + 0xB8));
         h = fn_80046868(0);
@@ -16763,8 +16770,6 @@ s32 fn_8005A23C(A23CSel *arg0, A23CObj *arg1) {
     s32 target;
     s32 skip;
     s32 i;
-    s32 j;
-    s32 found;
     s32 v;
     s32 t;
 
@@ -16779,14 +16784,7 @@ s32 fn_8005A23C(A23CSel *arg0, A23CObj *arg1) {
             v = arg0->list[i];
             t = v & 0xFF;
             if (t != 0 && !(v & 0x1000) && t != 0x12) {
-                found = 0;
-                for (j = 0; j < arg0->n0; j++) {
-                    if (arg0->a0[j] == i) {
-                        found = 1;
-                        break;
-                    }
-                }
-                if (!found) {
+                if (!A23C_has((s32 *)((u8 *)arg0 + 0x88), arg0->n0, i)) {
                     if (skip == target) {
                         arg1->s0[arg0->n0]->unkE9 = lbl_80178B5C[i];
                         break;
@@ -16807,14 +16805,7 @@ s32 fn_8005A23C(A23CSel *arg0, A23CObj *arg1) {
             }
             v = arg0->list[i];
             if ((v & 0xFF) != 0 && !(v & 0x1000)) {
-                found = 0;
-                for (j = 0; j < arg0->n1; j++) {
-                    if (arg0->a1[j] == i) {
-                        found = 1;
-                        break;
-                    }
-                }
-                if (!found) {
+                if (!A23C_has(arg0->a1, arg0->n1, i)) {
                     if (skip == target) {
                         arg1->s1[arg0->n1]->unkE9 = lbl_80178B5C[i];
                         break;
