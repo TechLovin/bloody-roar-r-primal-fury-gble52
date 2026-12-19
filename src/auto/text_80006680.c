@@ -20225,7 +20225,7 @@ extern void fn_8010A058(s32);
 extern void fn_8010A064(int);
 extern void fn_8010A324(u8);
 extern void fn_8010A350(u8);
-extern void fn_80090E5C(void);
+extern void fn_80090E5C(s32);
 void fn_80090D44(u8 arg0) {
     extern s32 lbl_801FF664;
     extern s32 lbl_801FF674;
