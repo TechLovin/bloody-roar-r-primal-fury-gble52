@@ -11342,6 +11342,7 @@ void fn_8003DE6C(s32 arg0) {
     fn_8003DD68(lbl_801AA6A0 + 0x434, 0);
 }
 
+typedef struct TblEnt8C { u8 pad[0x30]; u8 a, b, c, d; } TblEnt8C;
 s32 fn_8003E2E0(void *arg0) {
     return 0;
 }
@@ -16544,11 +16545,11 @@ void *fn_8009F0D0(u8 arg0, u8 *arg1) {
     extern void *fn_80154220(void *);
     extern void fn_800B116C(void);
     extern void fn_800B12B8(u8 *, s32);
-    extern s16 fn_800B1188(s32);
+    extern s32 fn_800B1188(s32);
     extern void fn_8009EE24(void);
     u8 *q = lbl_801ADDE8;
-    u16 *var_r30;
     u8 *var_r31;
+    u16 *var_r30;
     switch (arg0) {
     case 0:
         fn_801543A0(q + 0x7C, 0x10, 4);
@@ -16567,7 +16568,7 @@ void *fn_8009F0D0(u8 arg0, u8 *arg1) {
             if (var_r31 != 0) {
                 fn_800B116C();
                 fn_800B12B8(var_r31, 0xFF);
-                var_r30[4] = fn_800B1188(0);
+                var_r30[4] = (s16)fn_800B1188(0);
                 *(u8 **)(var_r30 + 6) = var_r31;
             } else {
                 *(u8 **)(var_r30 + 6) = 0;
@@ -16587,7 +16588,7 @@ void *fn_8009F0D0(u8 arg0, u8 *arg1) {
             if (var_r31 != 0) {
                 fn_800B116C();
                 fn_800B12B8(var_r31, 0xFF);
-                var_r30[4] = fn_800B1188(0);
+                var_r30[4] = (s16)fn_800B1188(0);
                 *(u8 **)(var_r30 + 6) = var_r31;
             } else {
                 *(u8 **)(var_r30 + 6) = 0;
