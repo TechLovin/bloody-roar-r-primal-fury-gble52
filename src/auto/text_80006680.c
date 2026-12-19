@@ -16549,6 +16549,7 @@ void *fn_8009F0D0(u8 arg0, u8 *arg1) {
     u8 *q = lbl_801ADDE8;
     u8 *var_r31;
     u16 *var_r30;
+    s32 pad[2];
     switch (arg0) {
     case 0:
         fn_801543A0(q + 0x7C, 0x10, 4);
