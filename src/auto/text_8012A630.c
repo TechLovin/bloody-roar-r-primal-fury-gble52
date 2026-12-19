@@ -14,23 +14,21 @@ static inline u32 get_8012A630(u8 *obj, u32 idx) {
     return (lbl_801E226C - 0x10)[idx];
 }
 
-static inline void push2_8012A630(u8 *p, u32 val) {
-    if (p[0x3F0] < 4) {
-        p[0x3F0]++;
-        *(u32 *)(p + p[0x3F2] * 4 + 0x3F4) = val;
-        p[0x3F2] = (p[0x3F2] + 1) & 3;
-        if (p[0x68] != 0 && *(u32 *)(p + 0x58) != 0) {
-            *(u32 *)(p + 0x38) = *(u32 *)(p + 0x64);
-            *(u32 *)(p + 0x34) = *(u32 *)(p + 0x58);
-            *(u32 *)(p + 0x58) = 0;
-            fn_8012C364(p, *(u32 *)(p + 0x34));
-        }
-    }
-}
-
 static inline void push_8012A630(s32 r, u32 val) {
+    u8 *p;
     if ((u32)(r + 0x10000) != 0xFFFF) {
-        push2_8012A630(lbl_801FFCE8 + (u8)r * 0x408, val);
+        p = lbl_801FFCE8 + (u8)r * 0x408;
+        if (p[0x3F0] < 4) {
+            p[0x3F0]++;
+            *(u32 *)(p + p[0x3F2] * 4 + 0x3F4) = val;
+            p[0x3F2] = (p[0x3F2] + 1) & 3;
+            if (p[0x68] != 0 && *(u32 *)(p + 0x58) != 0) {
+                *(u32 *)(p + 0x38) = *(u32 *)(p + 0x64);
+                *(u32 *)(p + 0x34) = *(u32 *)(p + 0x58);
+                *(u32 *)(p + 0x58) = 0;
+                fn_8012C364(p, *(u32 *)(p + 0x34));
+            }
+        }
     }
 }
 
