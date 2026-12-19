@@ -468,7 +468,7 @@ typedef struct N8013EE44 {
     u32 unk58;
 } N8013EE44;
 void fn_8013B9C0(void *);
-void fn_8015DDEC(void *, void *);
+void fn_8015DDEC(void *, void *, void *);
 void fn_8015E090(void *);
 void fn_8015B710(void *, int, int);
 typedef struct Node8014595C {
@@ -1906,9 +1906,10 @@ void **fn_8013E3C0(void **arg0) {
 void fn_8013EE44(void *self) {
     extern s32 lbl_801FFEC8;
     extern N8013EE44 *lbl_801FFECC;
-    char *p = self;
     N8013EE44 **link = 0;
+    char *p = self;
     N8013EE44 *head;
+    void *r;
     if (p != 0) {
         if (*(void **)(p + 0x18) != 0) {
             fn_8015E090(*(void **)(p + 0x18));
@@ -1931,8 +1932,8 @@ void fn_8013EE44(void *self) {
             head = *(N8013EE44 **)&lbl_801FFEC8;
         }
         fn_8013B9C0(head);
-        (*(void (**)(void *, void *, void *))(*(char **)p + 0x44))(p, head, p + 0x1C);
-        fn_8015DDEC(p + 0x18, p + 0x1C);
+        r = (*(void *(**)(void *, void *, void *))(*(char **)p + 0x44))(p, head, p + 0x1C);
+        ((void (*)(void *, void *, void *))fn_8015DDEC)(r, p + 0x18, p + 0x1C);
         if (link != 0) {
             *link = 0;
         }
@@ -2423,11 +2424,11 @@ void fn_8014167C(void *arg0) {
     extern LNode14167C *fn_801579CC(LNode14167C *, void *);
     extern void fn_801417DC(void *);
     extern void fn_801615F4(void *, int, void *);
-    LNode14167C *n;
+    Obj14167C *o = arg0;
     LNode14167C **pp;
     void *d;
     u8 prio;
-    Obj14167C *o = arg0;
+    LNode14167C *n;
     if (o != 0) {
         for (n = lbl_801FFEE4; n != 0; n = n->next) {
             if ((void *)n->data == o) {
@@ -8636,29 +8637,27 @@ extern void fn_800F8BAC(void *, int, void *, ...);
 void fn_80165028(s32 arg0, u16 *arg1, s32 *arg2, s32 arg3, s32 *arg4) {
     extern u8 lbl_801FC678[];
     char *str = lbl_801A80C0;
-    s32 *tbl = (s32 *)lbl_801FC678;
-    u8 *p;
+    Tbl80165028 *t = (Tbl80165028 *)lbl_801FC678;
     if (arg4 != NULL && *arg4 != *arg2) {
         fn_800F8BAC(str, 0x56, str + 0xC);
     }
-    tbl[arg0] = arg3;
-    p = (u8 *)(tbl + arg0);
-    *(s32 *)(p + 0x100) = *arg2;
-    *(s32 **)(p + 0x200) = arg2 + 1;
+    t->a[arg0] = arg3;
+    t->b[arg0] = *arg2;
+    t->c[arg0] = arg2 + 1;
     if (arg4 != NULL) {
-        *(s32 **)(p + 0x300) = arg4 + 1;
+        t->d[arg0] = arg4 + 1;
     } else {
-        *(s32 **)(p + 0x300) = NULL;
+        t->d[arg0] = NULL;
     }
     switch (*arg1) {
     case 0:
-        *(s32 *)(p + 0x400) = ((s32 *)arg1)[1];
-        *(u8 **)(p + 0x500) = (u8 *)arg1 + 8;
+        t->e[arg0] = ((s32 *)arg1)[1];
+        t->f[arg0] = (u8 *)arg1 + 8;
         break;
     case 0x40: case 0x41: case 0x42: case 0x43: {
         s32 a = ((s32 *)arg1)[1];
-        *(s32 *)(p + 0x400) = ((s32 *)arg1)[2] + a;
-        *(u8 **)(p + 0x500) = (u8 *)arg1 + 0xC - a * 4;
+        t->e[arg0] = ((s32 *)arg1)[2] + a;
+        t->f[arg0] = (u8 *)arg1 + 0xC - a * 4;
         break;
     }
     default:
