@@ -465,8 +465,6 @@ typedef struct N8013EE44 {
     char pad1[0x4C];
     u32 unk58;
 } N8013EE44;
-extern N8013EE44 *lbl_801FFEC8_n;
-extern N8013EE44 *lbl_801FFECC_n;
 void fn_8013B9C0(void *);
 void fn_8015DDEC(void *, void *);
 void fn_8015E090(void *);
