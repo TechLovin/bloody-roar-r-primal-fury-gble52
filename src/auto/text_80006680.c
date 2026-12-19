@@ -1805,22 +1805,21 @@ void fn_80006718(void) {
 }
 
 s32 fn_80006854(f32 x, f32 y) {
-    u16 *tbl = (u16 *)lbl_801FF468;
     if (x >= lbl_80200120) {
         if (y >= lbl_80200120) {
             if (x >= y) {
                 if (lbl_80200120 == x) return 0;
-                return 0x4000 - tbl[atan_idx(y / x)];
+                return 0x4000 - atan_tbl(y / x);
             }
             if (lbl_80200120 == y) return 0x4000;
-            return tbl[atan_idx(x / y)];
+            return atan_tbl(x / y);
         } else {
             f32 ny = -y;
             if (x >= ny) {
                 if (lbl_80200120 == x) return 0;
-                return tbl[atan_idx(ny / x)] + 0x4000;
+                return atan_tbl(ny / x) + 0x4000;
             }
-            return 0x8000 - tbl[atan_idx(x / ny)];
+            return 0x8000 - atan_tbl(x / ny);
         }
     }
     if (y >= lbl_80200120) {
@@ -1828,15 +1827,15 @@ s32 fn_80006854(f32 x, f32 y) {
         {
             f32 nx = -x;
             if (nx >= y) {
-                return tbl[atan_idx(y / nx)] - 0x4000;
+                return atan_tbl(y / nx) - 0x4000;
             }
-            return -tbl[atan_idx(nx / y)];
+            return -atan_tbl(nx / y);
         }
     }
     if (x <= y) {
-        return -0x4000 - tbl[atan_idx(y / x)];
+        return -0x4000 - atan_tbl(y / x);
     }
-    return tbl[atan_idx(x / y)] - 0x8000;
+    return atan_tbl(x / y) - 0x8000;
 }
 
 void fn_80006BA0(void *arg0) {
@@ -28804,6 +28803,7 @@ void fn_8009483C(u8 *arg0) {
     char *fmt = lbl_80188DE0;
     f32 sp24[3];
     f32 sp18[3];
+    f32 sp0c[3];
     u8 *obj;
     u8 *p;
     u8 *q;
