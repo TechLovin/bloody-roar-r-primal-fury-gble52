@@ -17,7 +17,7 @@ static inline f32 rsqrt_inl(f32 d) {
         r = lbl_80201D30 * r * (lbl_80201D50 - ((f64) d * (r * r)));
         r = lbl_80201D30 * r * (lbl_80201D50 - ((f64) d * (r * r)));
         y = (f32) ((f64) d * r);
-        return y;
+        d = y;
     }
     return d;
 }
@@ -8228,12 +8228,13 @@ void fn_80108EA4(void);
 void fn_801520F8(u16, s32);
 void fn_80151974(u8 arg0, s32 arg1, u16 arg2, s32 arg3) {
     u8 *g = lbl_801FB098;
-    S44_80151974 tmp = lbl_801A6C68;
+    S44_80151974 tmp;
     s32 i;
     *(S34_80151974 *)g = lbl_801A6CAC;
     g[0] = arg0;
     *(s32 *)(g + 8) = arg1;
     fn_801520F8(arg2, arg3);
+    tmp = lbl_801A6C68;
     for (i = 0; i < 4; i++) {
         S44_80151974 *a = &((S44_80151974 *)(g + 0x34))[i];
         S44_80151974 *b = &((S44_80151974 *)(g + 0x144))[i];
@@ -9103,6 +9104,33 @@ s32 fn_801547BC(void *arg0, s32 id, void *arg2) {
         out->z = s * v.z;
     }
     return n;
+}
+
+void fn_8015498C(void *a0, void *a1, void *a2, void *arg3, s32 arg4) {
+    f32 *arg0 = a0;
+    f32 *arg1 = a1;
+    f32 *arg2 = a2;
+    f32 sp30[3];
+    f32 sp24[3];
+    void (*cb)(void *, int, void *, void *) = (void (*)(void *, int, void *, void *)) arg4;
+
+    fn_80103C50(arg0, arg1, sp30);
+    fn_80103B7C(arg0, arg0, rsqrt_inl(lbl_80201D38 / (lbl_80201D48 + fn_80103C30(arg0, arg0))));
+    fn_80103B7C(sp30, sp30, rsqrt_inl(lbl_80201D38 / (lbl_80201D48 + fn_80103C30(sp30, sp30))));
+    fn_80103C50(sp30, arg0, arg1);
+    sp24[0] = arg0[0] * arg2[0];
+    sp24[1] = arg0[1] * arg2[0];
+    sp24[2] = arg0[2] * arg2[0];
+    cb(arg3, 0x32, sp24, 0);
+    sp24[0] = arg1[0] * arg2[1];
+    sp24[1] = arg1[1] * arg2[1];
+    sp24[2] = arg1[2] * arg2[1];
+    cb(arg3, 0x33, sp24, 0);
+    sp24[0] = sp30[0] * arg2[2];
+    sp24[1] = sp30[1] * arg2[2];
+    sp24[2] = sp30[2] * arg2[2];
+    cb(arg3, 0x34, sp24, 0);
+    cb(arg3, 0x37, 0, 0);
 }
 
 extern V154BD4 lbl_8017B39C;
