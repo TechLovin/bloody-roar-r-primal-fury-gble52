@@ -40,8 +40,9 @@ void fn_80124884(s32 arg0, u32 arg1) {
     i = 0;
     for (n = 0; n < arg1; n++) {
         *(s32 *)(lbl_801FFCE8 + off + 0xF4) = -1;
-        *(s32 *)(lbl_801FFCE8 + off + 0x114) = 0;
-        *(s32 *)(lbl_801FFCE8 + off + 0x118) = 0;
+        t = (s32 *)(lbl_801FFCE8 + off + 0x114);
+        t[1] = 0;
+        t[0] = 0;
         *(s32 *)(lbl_801FFCE8 + off + 0x110) = 0;
         *(u8 *)(lbl_801FFCE8 + off + 0x10C) = 0;
         *(u8 *)(lbl_801FFCE8 + off + 0x121) = 0xFF;
