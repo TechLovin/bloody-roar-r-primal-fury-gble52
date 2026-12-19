@@ -19033,7 +19033,7 @@ void fn_8003D3A4(void *p, s32 arg1) {
 }
 
 typedef void (*F2_3D4C4)(void *, s32);
-extern void fn_80034208(void *, s32);
+extern s32 fn_80034208(void *, s32);
 extern void fn_80034770(void *, s32);
 extern void fn_800358AC(void *, s32);
 void fn_8003D4C4(u8 *a) {
@@ -24991,8 +24991,9 @@ s32 fn_80061018(u8 *arg0, void *arg1) {
     u8 *p = arg0 + 0xac;
     u8 *q;
     s32 v;
+    s32 ret;
     if (*(u32 *)(arg0 + 0x1dc) & 2) {
-        s32 ret = 1;
+        ret = 1;
         switch (*(u32 *)(p + 0x134)) {
         case 0:
             break;
