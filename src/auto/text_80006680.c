@@ -11617,15 +11617,15 @@ s32 fn_8003D9D4(s32 a0, s32 arg1) {
     return res;
 }
 
-u32 fn_8003DB30(u32 arg0, s32 arg1) {
-    u32 res = 0;
+s32 fn_8003DB30(u32 arg0, s32 arg1) {
+    s32 res = 0;
     s32 cnt = 0;
     s32 i;
     for (i = 0; i < 4; i++) {
         u32 p = ((u32 *)&lbl_801AAFF8)[0x19A + i];
         if (p != 0 && arg0 != p && (*(u32 *)p & 1) && arg0 == ((u32 *)p)[0x38 / 4]) {
             if (arg1 == 0 || ++cnt >= arg1) {
-                res = ((u32 *)((u8 *)&lbl_801AAFF8 + i * 4))[0x668 / 4];
+                res = fn_80023E8C(i);
                 break;
             }
         }
