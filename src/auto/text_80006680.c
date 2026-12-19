@@ -3,6 +3,10 @@
 typedef struct F915A { s32 f0; u16 f4; u16 f6; s32 f8; } F915A;
 typedef struct F915B { s32 f0; s32 f4; s32 f8; u16 fC; } F915B;
 typedef struct F915Obj { char pad[0x58]; F915A *a; F915B *b; } F915Obj;
+extern char lbl_80188DE0[];
+extern s32 lbl_801FEAF0;
+extern char lbl_801FEAF4;
+extern f32 lbl_80200EB0, lbl_80200EB4, lbl_80200EB8;
 #define ABS_(x) ((((s32)(x) >> 31) ^ (s32)(x)) - ((s32)(x) >> 31))
 typedef struct MenuNode {
     struct MenuNode *next;
