@@ -1,5 +1,11 @@
 /* Functions from 0x801391C8 to 0x8017882C, found by decomp-toolkit. */
 #include "common.h"
+static inline s32 hexval(u8 c) {
+    if (c >= '0' && c <= '9') return c - '0';
+    if (c >= 'A' && c <= 'F') return c - 'A' + 10;
+    if (c >= 'a' && c <= 'f') return c - 'a' + 10;
+    return 0;
+}
 typedef struct BlobHdr {
     u32 size;
     u32 f4;
@@ -10123,8 +10129,7 @@ static inline f32 rsqrt80150C68(f32 d) {
     return d;
 }
 void fn_80150C68(u8 *arg0, u8 *arg1, u8 arg2, s8 arg3, s8 arg4) {
-    f32 len = (f32)(s8)*arg0 * (f32)(s8)*arg0 + (f32)(s8)*arg1 * (f32)(s8)*arg1;
-    len = rsqrt80150C68(len);
+    f32 len = rsqrt80150C68((f32)(s8)*arg0 * (f32)(s8)*arg0 + (f32)(s8)*arg1 * (f32)(s8)*arg1);
     if (len < (f32)arg3) {
         *arg1 = 0;
         *arg0 = 0;
@@ -10133,8 +10138,7 @@ void fn_80150C68(u8 *arg0, u8 *arg1, u8 arg2, s8 arg3, s8 arg4) {
     if (len > (f32)arg4) {
         *arg0 = (u8)(s32)((f32)(s8)*arg0 * (f32)arg4 / len);
         *arg1 = (u8)(s32)((f32)(s8)*arg1 * (f32)arg4 / len);
-        len = (f32)(s8)*arg0 * (f32)(s8)*arg0 + (f32)(s8)*arg1 * (f32)(s8)*arg1;
-        len = rsqrt80150C68(len);
+        len = rsqrt80150C68((f32)(s8)*arg0 * (f32)(s8)*arg0 + (f32)(s8)*arg1 * (f32)(s8)*arg1);
     }
     if (arg2 == 1 && len > lbl_80201C70) {
         *arg0 = (u8)(s32)((f32)(s8)*arg0 - (f32)(s8)*arg0 * (f32)arg3 / len);
@@ -13291,23 +13295,22 @@ extern u32 fn_80105448(void *, void *, u32, u32, u32);
 void fn_80158EF0(void *);
 void *fn_80158BB4(const char *name) {
     struct { u32 pad; u32 fi[15]; } s;
-    u32 *fi = s.fi;
     u32 i;
     u32 off, a, len;
     BlobHdr *h;
     OSReport(lbl_801A73B0 + 0x44, name);
-    if (!fn_80104EF4(name, fi)) {
+    if (!fn_80104EF4(name, s.fi)) {
         OSReport(lbl_801A73B0 + 0x5C);
         return 0;
     }
     h = (BlobHdr *)fn_80157BD0(0x44);
     if (h) {
         memset(h, 0, 0x44);
-        if (fn_80105448(fi, h, 0x20, 0, 2) != 0x20) {
+        if (fn_80105448(s.fi, h, 0x20, 0, 2) != 0x20) {
             OSReport(lbl_801A73B0 + 0x70);
             goto fail;
         }
-        if (h->size != fi[13]) {
+        if (h->size != s.fi[13]) {
             OSReport(lbl_801A73B0 + 0x9C);
             goto fail;
         }
@@ -13316,7 +13319,7 @@ void *fn_80158BB4(const char *name) {
         h->f20 = fn_80157BD0(a);
         if (h->f20) {
             h->f40 = 0;
-            if (fn_80105448(fi, (void *)h->f20, a, 0x20, 2) < len) {
+            if (fn_80105448(s.fi, (void *)h->f20, a, 0x20, 2) < len) {
                 OSReport(lbl_801A73B0 + 0xE0);
                 goto fail;
             }
@@ -13326,7 +13329,7 @@ void *fn_80158BB4(const char *name) {
                 a = (len + 0x1F) & ~0x1F;
                 h->f24 = fn_80157BD0(a);
                 if (!h->f24) goto fail;
-                if (fn_80105448(fi, (void *)h->f24, a, off, 2) < len) {
+                if (fn_80105448(s.fi, (void *)h->f24, a, off, 2) < len) {
                     OSReport(lbl_801A73B0 + 0x110);
                     goto fail;
                 }
@@ -13337,7 +13340,7 @@ void *fn_80158BB4(const char *name) {
                 a = (len + 0x1F) & ~0x1F;
                 h->f28 = fn_80157BD0(a);
                 if (!h->f28) goto fail;
-                if (fn_80105448(fi, (void *)h->f28, a, off, 2) < len) {
+                if (fn_80105448(s.fi, (void *)h->f28, a, off, 2) < len) {
                     OSReport(lbl_801A73B0 + 0x140);
                     goto fail;
                 }
@@ -13348,7 +13351,7 @@ void *fn_80158BB4(const char *name) {
                 a = (len + 0x1F) & ~0x1F;
                 h->f2C = fn_80157BD0(a);
                 if (!h->f2C) goto fail;
-                if (fn_80105448(fi, (void *)h->f2C, a, off, 2) < len) {
+                if (fn_80105448(s.fi, (void *)h->f2C, a, off, 2) < len) {
                     OSReport(lbl_801A73B0 + 0x170);
                     goto fail;
                 }
@@ -13359,7 +13362,7 @@ void *fn_80158BB4(const char *name) {
                 a = (len + 0x1F) & ~0x1F;
                 h->f30 = fn_80157BD0(a);
                 if (!h->f30) goto fail;
-                if (fn_80105448(fi, (void *)h->f30, a, off, 2) < len) {
+                if (fn_80105448(s.fi, (void *)h->f30, a, off, 2) < len) {
                     OSReport(lbl_801A73B0 + 0x1A0);
                     goto fail;
                 }
@@ -13378,7 +13381,7 @@ void *fn_80158BB4(const char *name) {
         }
     }
 fail:
-    fn_80104FBC(fi);
+    fn_80104FBC(s.fi);
     if (h) fn_80158EF0(h);
     return 0;
 }
