@@ -10163,7 +10163,7 @@ void fn_80036B00(char *arg0) {
     }
 }
 
-void fn_80036B58(char *arg0) {
+void fn_80036B58(char *arg0, int arg1) {
     s32 v;
     s32 add;
     s32 f;
