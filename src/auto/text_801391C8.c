@@ -14385,7 +14385,6 @@ void *fn_8016A554(void) {
     return n;
 }
 
-extern void fn_8016A2FC(void *);
 extern f32 fn_801592A8();
 extern f32 fn_8016A668(void *);
 void fn_8016B984(u32 mask) {
