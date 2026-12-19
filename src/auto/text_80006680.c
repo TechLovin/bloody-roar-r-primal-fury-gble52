@@ -24366,7 +24366,7 @@ void fn_800E4BEC(void *arg0) {
 }
 
 extern void fn_800E5020(s32);
-extern void fn_800E53D0(f32 *);
+extern void fn_800E53D0();
 extern f32 lbl_80201504;
 extern f32 lbl_80201508;
 void fn_800E5254(u8 *arg0, u32 arg1) {
