@@ -19657,14 +19657,15 @@ void fn_80163FC4(u8 arg0, f32 farg0, f32 farg1) {
 
 #pragma always_inline on
 static inline s32 hexdigit(s32 c) {
+    s32 r = 0;
     if (c < 0x47) {
         if (c < 10) {
-            if (c >= 0) return c - 0x30;
-        } else if (c >= 0x41) return c - 0x37;
+            if (c >= 0) r = c - 0x30;
+        } else if (c >= 0x41) r = c - 0x37;
     } else if (c < 0x67) {
-        if (c >= 0x61) return c - 0x57;
+        if (c >= 0x61) r = c - 0x57;
     }
-    return 0;
+    return r;
 }
 #pragma always_inline reset
 #define HEXV(dst, ch) dst = hexdigit(ch)
