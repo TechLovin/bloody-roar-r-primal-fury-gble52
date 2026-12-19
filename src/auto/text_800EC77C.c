@@ -36,7 +36,7 @@ typedef struct {
 extern s32 __pformatter(void *, void *, const char *, va_list);
 extern void fn_800ED674(s32 *p, void *src, u32 n);
 typedef struct {
-    u8 sign;
+    s8 sign;
     s16 exp;
     struct {
         u8 length;
@@ -262,6 +262,7 @@ s32 __flush_buffer(FlushFile *f, s32 *arg1) {
     if (n != 0) {
         f->unk24 = n;
         if (((u32) f->flags5 << 24 >> 27) & 1) {
+            n = 0;
         }
         r = f->unk3C(f->unk0, f->unk18, &f->unk24, f->unk44);
         if (arg1 != NULL) {
@@ -468,8 +469,8 @@ void fn_800ED340(void *dst, const void *src, unsigned long n)
     const unsigned char *s;
     unsigned char *d;
 
-    s = (const unsigned char *)src + n;
     d = (unsigned char *)dst + n;
+    s = (const unsigned char *)src + n;
     if ((i = (unsigned long)d & 3) != 0) {
         n -= i;
         do {
@@ -588,10 +589,16 @@ s32 vprintf(const char *fmt, va_list args) {
 }
 
 void fn_800ED674(s32 *p, void *src, u32 n) {
-    s32 pos = p[2];
-    u32 len = (pos + n <= (u32)p[1]) ? n : p[1] - pos;
-    memcpy(p[0] + pos, src, len);
-    p[2] += len;
+    StrCtx *c = (StrCtx *)p;
+    u32 len;
+    if (c->count + n <= c->max) {
+        len = n;
+    } else {
+        len = c->max - c->count;
+    }
+    memcpy(c->s + c->count, src, len);
+    c->count += len;
+    return;
 }
 
 s32 __FileWrite(s32 file, void *buf, u32 n) {
@@ -602,7 +609,8 @@ s32 __FileWrite(s32 file, void *buf, u32 n) {
 }
 
 s32 __pformatter(void *WriteProc, void *WriteProcArg, const char *format_str, va_list arg) {
-    extern u16 lbl_801FEF00[7];
+    extern u16 lbl_801FEF00[3];
+    extern char lbl_8017A5A8[];
     extern void *__va_arg(__va_list_struct *ap, unsigned char type);
     extern char *strchr(const char *, int);
     extern unsigned long strlen(const char *);
@@ -611,9 +619,8 @@ s32 __pformatter(void *WriteProc, void *WriteProcArg, const char *format_str, va
     extern char *parse_format_800EE9D8(const char *format_string, __va_list_struct *arg, print_format *format);
     extern char *longlong2str_800EE4D4(s64 num, char *buff, print_format *format);
     extern char *long2str_800EE7B4(s32 num, char *buff, print_format *format);
-    extern char *float2str(__va_list_struct *arg, char *buff, print_format *format);
+    extern char *float2str(__va_list_struct *arg, char *buff, print_format *format, int unused);
     typedef u32 (*WriteFn)(void *, const char *, u32);
-    WriteFn Write = (WriteFn)WriteProc;
     int num_chars;
     int chars_written;
     int total;
@@ -632,14 +639,14 @@ s32 __pformatter(void *WriteProc, void *WriteProcArg, const char *format_str, va
         if (!(curr_format = strchr(format_ptr, '%'))) {
             num_chars = strlen(format_ptr);
             chars_written += num_chars;
-            if (num_chars && !Write(WriteProcArg, format_ptr, num_chars)) {
+            if (num_chars && !((WriteFn)WriteProc)(WriteProcArg, format_ptr, num_chars)) {
                 return -1;
             }
             break;
         }
         num_chars = curr_format - format_ptr;
         chars_written += num_chars;
-        if (num_chars && !Write(WriteProcArg, format_ptr, num_chars)) {
+        if (num_chars && !((WriteFn)WriteProc)(WriteProcArg, format_ptr, num_chars)) {
             return -1;
         }
         format_ptr = parse_format_800EE9D8(curr_format, arg, &format);
@@ -657,11 +664,10 @@ s32 __pformatter(void *WriteProc, void *WriteProcArg, const char *format_str, va
             if (format.argument_options == 2) long_num = (short)long_num;
             if (format.argument_options == 1) long_num = (char)long_num;
             if (format.argument_options == 4) {
-                buff_ptr = longlong2str_800EE4D4(long_long_num, buff + 512, &format);
+                if (!(buff_ptr = longlong2str_800EE4D4(long_long_num, buff + 512, &format))) goto conversion_error;
             } else {
-                buff_ptr = long2str_800EE7B4(long_num, buff + 512, &format);
+                if (!(buff_ptr = long2str_800EE7B4(long_num, buff + 512, &format))) goto conversion_error;
             }
-            if (!buff_ptr) goto conversion_error;
             num_chars = (buff + 511) - buff_ptr;
             break;
         case 'o':
@@ -678,11 +684,10 @@ s32 __pformatter(void *WriteProc, void *WriteProcArg, const char *format_str, va
             if (format.argument_options == 2) long_num = (unsigned short)long_num;
             if (format.argument_options == 1) long_num = (unsigned char)long_num;
             if (format.argument_options == 4) {
-                buff_ptr = longlong2str_800EE4D4(long_long_num, buff + 512, &format);
+                if (!(buff_ptr = longlong2str_800EE4D4(long_long_num, buff + 512, &format))) goto conversion_error;
             } else {
-                buff_ptr = long2str_800EE7B4(long_num, buff + 512, &format);
+                if (!(buff_ptr = long2str_800EE7B4(long_num, buff + 512, &format))) goto conversion_error;
             }
-            if (!buff_ptr) goto conversion_error;
             num_chars = (buff + 511) - buff_ptr;
             break;
         case 'E':
@@ -690,8 +695,7 @@ s32 __pformatter(void *WriteProc, void *WriteProcArg, const char *format_str, va
         case 'e':
         case 'f':
         case 'g':
-            buff_ptr = float2str(arg, buff + 512, &format);
-            if (!buff_ptr) goto conversion_error;
+            if (!(buff_ptr = float2str(arg, buff + 512, &format, 0))) goto conversion_error;
             num_chars = (buff + 511) - buff_ptr;
             break;
         case 's':
@@ -703,7 +707,7 @@ s32 __pformatter(void *WriteProc, void *WriteProcArg, const char *format_str, va
             } else {
                 buff_ptr = *(char **)__va_arg(arg, 1);
             }
-            if (buff_ptr == 0) buff_ptr = "(null)";
+            if (buff_ptr == 0) buff_ptr = lbl_8017A5A8;
             if (format.alternate_form) {
                 num_chars = (u8)*buff_ptr++;
                 if (format.pad_char && num_chars > format.precision) {
@@ -750,7 +754,7 @@ s32 __pformatter(void *WriteProc, void *WriteProcArg, const char *format_str, va
         default:
         conversion_error:
             num_chars = strlen(curr_format);
-            if (num_chars && !Write(WriteProcArg, curr_format, num_chars)) {
+            if (num_chars && !((WriteFn)WriteProc)(WriteProcArg, curr_format, num_chars)) {
                 return -1;
             }
             return chars_written + num_chars;
@@ -760,22 +764,22 @@ s32 __pformatter(void *WriteProc, void *WriteProcArg, const char *format_str, va
         if (format.justification_options) {
             fill_char = (format.justification_options == 2) ? '0' : ' ';
             if ((*buff_ptr == '+' || *buff_ptr == '-') && fill_char == '0') {
-                if (!Write(WriteProcArg, buff_ptr, 1)) return -1;
+                if (!((WriteFn)WriteProc)(WriteProcArg, buff_ptr, 1)) return -1;
                 buff_ptr++;
                 num_chars--;
             }
             while (total < format.field_width) {
-                if (!Write(WriteProcArg, &fill_char, 1)) return -1;
+                if (!((WriteFn)WriteProc)(WriteProcArg, &fill_char, 1)) return -1;
                 total++;
             }
         }
-        if (num_chars && !Write(WriteProcArg, buff_ptr, num_chars)) {
+        if (num_chars && !((WriteFn)WriteProc)(WriteProcArg, buff_ptr, num_chars)) {
             return -1;
         }
         if (!format.justification_options) {
             char sp = ' ';
             while (total < format.field_width) {
-                if (!Write(WriteProcArg, &sp, 1)) return -1;
+                if (!((WriteFn)WriteProc)(WriteProcArg, &sp, 1)) return -1;
                 total++;
             }
         }
@@ -987,10 +991,10 @@ zero:
         carry = c > 5;
     }
     while (digits != 0) {
-        t = *--p + carry;
+        t = *(unsigned char *)--p + carry;
         c = t - '0';
-        carry = (c > 9) != 0;
-        if (carry != 0 || c == 0) {
+        carry = (c > 9);
+        if (carry || c == 0) {
             digits--;
             continue;
         }
@@ -1400,12 +1404,12 @@ s32 fn_800EEF54(const unsigned char *p1, const unsigned char *p2) {
         w2 = (const unsigned long *)p2;
         v1 = *w1;
         v2 = *w2;
-        if (!(lbl_801FEF10 & (v1 + lbl_801FEF14))) {
+        if (!((v1 + lbl_801FEF14) & lbl_801FEF10)) {
             goto mid;
             for (;;) {
                 v1 = *++w1;
                 v2 = *++w2;
-                if (lbl_801FEF10 & (v1 + lbl_801FEF14)) {
+                if ((v1 + lbl_801FEF14) & lbl_801FEF10) {
                     break;
                 }
 mid:
@@ -1462,15 +1466,14 @@ char* fn_800EF0A4(char* dst, const char* src, size_t n) {
 char* fn_800EF0E8(char* dst, const char* src) {
     register unsigned char* d = (unsigned char*)dst;
     register const unsigned char* s = (const unsigned char*)src;
-    register unsigned long lw, mask, w, lg;
-    register unsigned long a = (unsigned long)s & 3;
-    if (((unsigned long)d & 3) != a) {
+    unsigned long w, lw, mask;
+    if (((unsigned long)d & 3) != ((unsigned long)s & 3)) {
         goto bytes;
     }
-    if (a) {
+    if ((unsigned long)s & 3) {
         if (!(*d = *s)) return dst;
         {
-            unsigned long n = 3 - a;
+            unsigned long n = 3 - ((unsigned long)s & 3);
             for (; n; n--) {
                 if (!(*++d = *++s)) return dst;
             }
@@ -1478,11 +1481,10 @@ char* fn_800EF0E8(char* dst, const char* src) {
         d++;
         s++;
     }
-    lg = *(unsigned long*)s;
     lw = lbl_801FEF14;
     mask = lbl_801FEF10;
-    w = lg;
-    if (!((lg + lw) & mask)) {
+    w = *(unsigned long*)s;
+    if (!((w + lw) & mask)) {
         unsigned long* wd = (unsigned long*)d - 1;
         unsigned long* ws = (unsigned long*)s;
         do {
@@ -1580,6 +1582,239 @@ f32 fn_800EF3BC(f32 x) {
     return __fabsf(x);
 }
 
+extern f64 lbl_8017A5B8[];
+extern s32 lbl_801FF908;
+f64 fn_800F06AC(f64 x);
+f64 fn_800EF3C4(f64 x, f64 y) {
+    extern f64 fn_800EF3BC(f64);
+    extern f64 fn_800EFBDC(f64);
+    extern f32 lbl_8019E5B8[];
+    f64 *tbl = lbl_8017A5B8;
+    f64 z, ax, z_h, z_l, p_h, p_l;
+    f64 y1, t1, t2, r, s, t, u, v, w, sgn;
+    s32 j, i, k, yisint, n, neg;
+    s32 hx, hy, ix, iy;
+    u32 lx, ly;
+
+    hx = __HI(x);
+    lx = __LO(x);
+    hy = __HI(y);
+    ly = __LO(y);
+    ix = hx & 0x7FFFFFFF;
+    iy = hy & 0x7FFFFFFF;
+
+    if ((iy | ly) == 0) {
+        return 1.0;
+    }
+    if (ix > 0x7FF00000 || (ix == 0x7FF00000 && lx != 0) || iy > 0x7FF00000 || (iy == 0x7FF00000 && ly != 0)) {
+        return x + y;
+    }
+
+    yisint = 0;
+    if (hx < 0) {
+        if (iy >= 0x43400000) {
+            yisint = 2;
+        } else if (iy >= 0x3FF00000) {
+            k = (iy >> 20) - 0x3FF;
+            if (k > 20) {
+                j = ly >> (52 - k);
+                if ((j << (52 - k)) == ly) {
+                    yisint = 2 - (j & 1);
+                }
+            } else if (ly == 0) {
+                j = iy >> (20 - k);
+                if ((j << (20 - k)) == iy) {
+                    yisint = 2 - (j & 1);
+                }
+            }
+        }
+    }
+
+    if (ly == 0) {
+        if (iy == 0x7FF00000) {
+            if (((ix - 0x3FF00000) | lx) == 0) {
+                return y - y;
+            } else if (ix >= 0x3FF00000) {
+                return (hy >= 0) ? y : 0.0;
+            } else {
+                return (hy < 0) ? -y : 0.0;
+            }
+        }
+        if (iy == 0x3FF00000) {
+            if (hy < 0) {
+                return 1.0 / x;
+            }
+            return x;
+        }
+        if (hy == 0x40000000) {
+            return x * x;
+        }
+        if (hy == 0x3FE00000) {
+            if (hx >= 0) {
+                return fn_800F06AC(x);
+            }
+        }
+    }
+
+    ax = fn_800EF3BC(x);
+    if (lx == 0) {
+        if (ix == 0x7FF00000 || ix == 0 || ix == 0x3FF00000) {
+            z = ax;
+            if (hy < 0) {
+                z = 1.0 / z;
+            }
+            if (hx < 0) {
+                if (((ix - 0x3FF00000) | yisint) == 0) {
+                    z = (z - z) / (z - z);
+                } else if (yisint == 1) {
+                    z = -z;
+                }
+            }
+            return z;
+        }
+    }
+
+    neg = (hx >> 31) + 1;
+    if ((neg | yisint) == 0) {
+        lbl_801FF908 = 33;
+        return lbl_8019E5B8[0];
+    }
+
+    if (iy > 0x41E00000) {
+        if (iy > 0x43F00000) {
+            if (ix <= 0x3FEFFFFF) {
+                return (hy < 0) ? 1.0e300 : 0.0;
+            }
+            if (ix >= 0x3FF00000) {
+                return (hy > 0) ? 1.0e300 : 0.0;
+            }
+        }
+        if (ix < 0x3FEFFFFF) {
+            return (hy < 0) ? 1.0e300 : 0.0;
+        }
+        if (ix > 0x3FF00000) {
+            return (hy > 0) ? 1.0e300 : 0.0;
+        }
+        t = x - 1.0;
+        w = (t * t) * (0.5 - t * (0.3333333333333333333333 - t * 0.25));
+        u = 1.44269502162933349609e+00 * t;
+        v = t * 1.92596299112661746887e-08 - w * 1.44269504088896338700e+00;
+        t1 = u + v;
+        __LO(t1) = 0;
+        t2 = v - (t1 - u);
+    } else {
+        f64 s2, s_h, s_l, t_h, t_l;
+        n = 0;
+        if (ix < 0x00100000) {
+            ax *= 9007199254740992.0;
+            n -= 53;
+            ix = __HI(ax);
+        }
+        n += ((ix) >> 20) - 0x3FF;
+        j = ix & 0x000FFFFF;
+        ix = j | 0x3FF00000;
+        if (j <= 0x3988E) {
+            k = 0;
+        } else if (j < 0xBB67A) {
+            k = 1;
+        } else {
+            k = 0;
+            n += 1;
+            ix -= 0x00100000;
+        }
+        __HI(ax) = ix;
+
+        u = ax - tbl[k];
+        v = 1.0 / (ax + tbl[k]);
+        s = u * v;
+        s_h = s;
+        __LO(s_h) = 0;
+        t_h = 0.0;
+        __HI(t_h) = ((ix >> 1) | 0x20000000) + 0x00080000 + (k << 18);
+        t_l = ax - (t_h - tbl[k]);
+        s_l = v * ((u - s_h * t_h) - s_h * t_l);
+        s2 = s * s;
+        r = s2 * s2 * (5.99999999999994648725e-01 + s2 * (4.28571428578550184252e-01 + s2 * (3.33333329818377432918e-01 + s2 * (2.72728123808534006489e-01 + s2 * (2.30660745775561754067e-01 + s2 * 2.06975017800338417784e-01)))));
+        r += s_l * (s_h + s);
+        s2 = s_h * s_h;
+        t_h = 3.0 + s2 + r;
+        __LO(t_h) = 0;
+        t_l = r - ((t_h - 3.0) - s2);
+        u = s_h * t_h;
+        v = s_l * t_h + t_l * s;
+        p_h = u + v;
+        __LO(p_h) = 0;
+        p_l = v - (p_h - u);
+        z_h = 9.61796700954437255859e-01 * p_h;
+        z_l = tbl[4 + k] + (-7.02846165095275826516e-09 * p_h + p_l * 9.61796693925975554329e-01);
+        t = (f64)n;
+        t1 = (((z_h + z_l) + tbl[2 + k]) + t);
+        __LO(t1) = 0;
+        t2 = z_l - (((t1 - t) - tbl[2 + k]) - z_h);
+    }
+
+    sgn = 1.0;
+    if ((neg | (yisint - 1)) == 0) {
+        sgn = -1.0;
+    }
+
+    y1 = y;
+    __LO(y1) = 0;
+    p_l = (y - y1) * t1 + y * t2;
+    p_h = y1 * t1;
+    z = p_l + p_h;
+    j = __HI(z);
+    i = __LO(z);
+    if (j >= 0x40900000) {
+        if (((j - 0x40900000) | i) != 0) {
+            return sgn * 1.0e300 * 1.0e300;
+        }
+        if (p_l + 8.0085662595372944372e-17 > z - p_h) {
+            return sgn * 1.0e300 * 1.0e300;
+        }
+    } else if ((j & 0x7FFFFFFF) >= 0x4090CC00) {
+        if (((j - 0xC090CC00) | i) != 0) {
+            return sgn * 1.0e-300 * 1.0e-300;
+        }
+        if (p_l <= z - p_h) {
+            return sgn * 1.0e-300 * 1.0e-300;
+        }
+    }
+
+    i = j & 0x7FFFFFFF;
+    k = (i >> 20) - 0x3FF;
+    n = 0;
+    if (i > 0x3FE00000) {
+        n = j + (0x00100000 >> (k + 1));
+        k = ((n & 0x7FFFFFFF) >> 20) - 0x3FF;
+        t = 0.0;
+        __HI(t) = n & ~(0x000FFFFF >> k);
+        n = ((n & 0x000FFFFF) | 0x00100000) >> (20 - k);
+        if (j < 0) {
+            n = -n;
+        }
+        p_h -= t;
+    }
+    t = p_l + p_h;
+    __LO(t) = 0;
+    u = t * 6.93147182464599609375e-01;
+    v = (p_l - (t - p_h)) * 6.93147180559945286227e-01 + t * -1.90465429995776804525e-09;
+    z = u + v;
+    w = v - (z - u);
+    t = z * z;
+    t1 = z - t * (1.66666666666666019037e-01 + t * (-2.77777777770155933842e-03 + t * (6.61375632143793436117e-05 + t * (-1.65339022054652515390e-06 + t * 4.13813679705723846039e-08))));
+    r = (z * t1) / (t1 - 2.0) - (w + z * w);
+    z = 1.0 - (r - z);
+    j = __HI(z);
+    j += (n << 20);
+    if ((j >> 20) <= 0) {
+        z = fn_800EFBDC(z);
+    } else {
+        __HI(z) += (n << 20);
+    }
+    return sgn * z;
+}
+
 void fn_800EFBDC(void) {
     M2C_UNK fn_800EFD44();
     fn_800EFD44();
@@ -1612,8 +1847,8 @@ f64 fn_800EFC7C(f64 x, f64 y) {
 f64 fn_800EFCA8(f64 x, s32 *eptr) {
     s32 hx, ix, lx;
     hx = __HI(x);
-    ix = 0x7FFFFFFF & hx;
     lx = __LO(x);
+    ix = 0x7FFFFFFF & hx;
     *eptr = 0;
     if (ix >= 0x7FF00000 || ((ix | lx) == 0)) {
         return x;
