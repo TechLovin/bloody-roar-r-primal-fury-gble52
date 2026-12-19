@@ -1,7 +1,7 @@
 /* Functions from 0x801391C8 to 0x8017882C, found by decomp-toolkit. */
 #include "common.h"
 extern void fn_8014D598(void *);
-typedef struct SlotA { u8 p0[0xD]; u8 f0D; u8 p0E; u8 f0F; u8 f10; u8 p11[0xF]; u8 f20; u8 p21[4]; u8 f25; u8 p26[7]; u8 f2D; u8 p2E[0xE]; u32 f3C; u32 f40; } SlotA;
+typedef struct SlotA { u8 p0[0xD]; u8 f0D; u8 p0E; u8 f0F; u8 f10; u8 p11[0xF]; u8 f20; u8 p21[4]; u8 f25; u8 p26[7]; u8 f2D; u8 p2E[0xE]; u8 f3C; u8 p3D[3]; u32 f40; } SlotA;
 typedef struct SlotB { u8 p0[0x19]; u8 f19; u8 p1A; u8 f1B; u8 f1C; u8 p1D[4]; u8 f21; u8 p22[0x23]; u8 f45; u8 p46[7]; u8 f4D; u8 p4E[0xE]; u32 f5C; u32 f60; } SlotB;
 typedef struct Ent { u8 st; u8 b; u8 p[2]; void *ptr; } Ent;
 typedef struct Hold { u8 p0[0x20]; u8 g20; u8 g21; u8 p22[2]; Ent a[4]; Ent b[4]; } Hold;
@@ -11491,19 +11491,15 @@ void fn_8015AA50(s32 n) {
 }
 
 char *fn_8015AAA0(s32 arg0) {
-    s32 sz;
-    s32 n;
     s32 i;
     s32 found;
-    void **tbl;
-    u32 *node;
-    void *p;
     if (arg0 < 0) {
         fn_801615F4(&lbl_801FF358, 0xAC, lbl_801A7728);
     }
     if (arg0 >= lbl_801FFFAC) {
         if (lbl_801FFFAC == 0) {
-            n = 0x20;
+            s32 sz;
+            s32 n = 0x20;
             while (arg0 >= n) {
                 n *= 2;
             }
@@ -11515,7 +11511,10 @@ char *fn_8015AAA0(s32 arg0) {
             memset(lbl_801FFFA8, 0, sz);
             lbl_801FFFAC = n;
         } else {
-            n = lbl_801FFFAC * 2;
+            void *p;
+            s32 n = lbl_801FFFAC * 2;
+            u32 *node;
+            void **tbl;
             while (arg0 >= n) {
                 n *= 2;
             }
@@ -11531,7 +11530,7 @@ char *fn_8015AAA0(s32 arg0) {
             n = (i * 4) & 0xFFFFFFE0;
             lbl_801FFFA8 = p;
             fn_8015AEB4(tbl, n);
-            node = ((u32 **)((char *)lbl_801FFFA8 + (((u32)(n + 0x1F) >> 3) & 0x1FFFFFFC)))[-1];
+            node = *(u32 **)((char *)lbl_801FFFA8 + (((u32)(n + 0x1F) >> 3) & 0x1FFFFFFC) - 4);
             node[1] += 1;
         }
     }
@@ -12443,6 +12442,68 @@ s32 fn_80161278(s32 arg0) {
     }
     fn_80160FD4(self);
     return var_r30;
+}
+
+s32 fn_80161308(Hold *self) {
+    s32 i;
+    Hold *h = self;
+    Ent *e = h->a;
+    for (i = 0; i < 4; i++, e++) {
+        SlotA *s = e->ptr;
+        u8 v = e->b;
+        if (e->st == 1 && v == 1) {
+            s32 r3 = 0, r4 = 0, r5 = 0, r6 = 0;
+            if (s->f0D == 0 && s->f25 == 7) r6 = 1;
+            if (r6 && s->f2D == 7) r5 = 1;
+            if (r5 && s->f0F == 0) r4 = 1;
+            if (r4 && s->f10 == 0) r3 = 1;
+            if (r3) {
+                switch (s->f3C & 0xFF) {
+                case 6:
+                    if (h->g20 == 0xFF) {
+                        h->g20 = s->f20;
+                    } else if (h->g20 != s->f20) {
+                        break;
+                    }
+                case 5:
+                    *(u32 *)e = s->f3C;
+                    e->ptr = (void *)s->f40;
+                    fn_8015B570(e->ptr, e->b);
+                    fn_8015B5F8((s32 *)s, v);
+                    break;
+                }
+            }
+        }
+    }
+    e = h->b;
+    for (i = 0; i < 4; i++, e++) {
+        SlotB *s = e->ptr;
+        u8 v = e->b;
+        if (e->st == 1) {
+            s32 r3 = 0, r4 = 0, r5 = 0, r6 = 0;
+            if (s->f19 == 0 && s->f45 == 7) r6 = 1;
+            if (r6 && s->f4D == 7) r5 = 1;
+            if (r5 && s->f1B == 0) r4 = 1;
+            if (r4 && s->f1C == 0) r3 = 1;
+            if (r3) {
+                switch (s->f5C & 0xFF) {
+                case 6:
+                    if (h->g21 == 0xFF) {
+                        h->g21 = s->f21;
+                    } else if (h->g21 != s->f21) {
+                        break;
+                    }
+                case 5:
+                    *(u32 *)e = s->f5C;
+                    e->ptr = (void *)s->f60;
+                    fn_8015B570(e->ptr, e->b);
+                    fn_8015B5F8((s32 *)s, v);
+                    break;
+                }
+            }
+        }
+    }
+    return 0;
 }
 
 void fn_801615F4(void *a, int b, void *c) {
