@@ -30,8 +30,8 @@ typedef struct Obj801657 {
     s16 u1A;
     u8 pad1C;
     u8 u1D;
-    s16 u1E;
-    s32 u20;
+    u16 u1E;
+    u32 u20;
     s16 u24;
     s16 u26;
     s16 pad28;
