@@ -12951,15 +12951,3 @@ typedef struct ThreadQ2 {
     s32 c;
     s32 d;
 } ThreadQ2;
-static inline s32 fn_801112F0_chk(u8 *cb, u8 *q) {
-    extern char lbl_801D10F8[];
-    if (*q == 0xFF) {
-        return -4;
-    }
-    if (*(char **)(cb + 0x10C) == lbl_801D10F8
-        || (fn_800ED080(q, *(u8 **)(cb + 0x10C), 4) == 0
-            && fn_800ED080(q + 4, *(u8 **)(cb + 0x10C) + 4, 2) == 0)) {
-        return 0;
-    }
-    return -0xA;
-}
