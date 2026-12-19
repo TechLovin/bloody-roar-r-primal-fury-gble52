@@ -5,21 +5,26 @@ typedef struct Ent { s32 a; u16 id; u16 cnt; } Ent;
 extern u8 lbl_801E3F30[];
 extern u16 lbl_801FFD0C;
 typedef struct Tbl { u8 pad[0x4600]; Ent ent[1]; } Tbl;
-extern void fn_80137D80(void *);
+extern void fn_80137D80();
 extern void fn_80137D48(void);
 
 s32 fn_80127218(u16 arg0) {
-    Ent *tbl;
-    s32 i, n;
-    fn_80137D80(lbl_801E3F30);
-    tbl = (Ent *)(lbl_801E3F30 + 0x4600);
-    for (i = 0; i < lbl_801FFD0C; i++) {
-        if (arg0 == tbl[i].id) break;
+    Tbl *t = (Tbl *)lbl_801E3F30;
+    s32 i, n, cnt;
+    Ent *p;
+    fn_80137D80(t);
+    cnt = lbl_801FFD0C;
+    p = t->ent;
+    i = 0;
+    while (i < cnt && arg0 != p->id) {
+        p++;
+        i++;
     }
-    if (i != lbl_801FFD0C) {
-        if (--tbl[i].cnt == 0) {
-            for (n = i + 1; n < lbl_801FFD0C; n++) {
-                tbl[n - 1] = tbl[n];
+    if (i != cnt) {
+        if (--t->ent[i].cnt == 0) {
+            p = &t->ent[i + 1];
+            for (n = i + 1; n < cnt; n++, p++) {
+                p[-1] = p[0];
             }
             lbl_801FFD0C--;
             fn_80137D48();
