@@ -6690,19 +6690,19 @@ void fn_8000E3CC(s32 arg0) {
 u32 fn_8000E46C(arg0)
 const char *arg0;
 {
-    E20 *e;
-    s32 j;
-    s32 i;
-    E4 *p;
     E88 *g;
-    const char *s;
-    s32 len;
+    E4 *p;
+    s32 i;
+    s32 j;
+    E20 *e;
     for (i = 0; i < lbl_801FF4C0; i++) {
         g = &lbl_801FF4C8[i];
         lbl_801FF4CC = g;
         p = g->f4;
         if (p != NULL) {
             for (j = 0; j < p->f4; j++) {
+                const char *s;
+                s32 len;
                 e = &p->f8[j];
                 s = arg0;
                 len = strlen(s);
@@ -17812,12 +17812,12 @@ found:;
 void fn_8002A064(u8 *arg0, void *arg1, u32 *arg2) {
     extern u8 lbl_801AB6B0[];
     u32 *fn_8006CDC0(void *, void *, s32 **, s32 **, u32 *);
-    void fn_8002A130(s32 *, u32, u32, u32);
-    u8 *p;
-    s32 ok;
-    u8 op;
+    void fn_8002A130(s32 *, s32, u32, u32 *);
     s32 *sp18;
     s32 *sp14;
+    u8 *p;
+    u32 op;
+    s32 ok;
     p = *(u8 **)(*(u8 **)(arg0 + 0x10) + 0x38);
     if ((*(u32 *)(lbl_801AB6B0 + 0xC) & 1) && p != 0 && *(s32 *)(lbl_801AB6B0 + 8) == *(s32 *)(p + 4)
         && ((*(u32 *)(lbl_801AB6B0 + 0xC) & 0x20) || *(s32 *)(p + 0x230) == *(s32 *)(lbl_801AB6B0 + 0x10))) {
@@ -17827,9 +17827,9 @@ void fn_8002A064(u8 *arg0, void *arg1, u32 *arg2) {
     }
     if (ok) {
         fn_8006CDC0(arg0, arg1, &sp18, &sp14, arg2);
-        op = *arg2 >> 16;
+        op = (*arg2 >> 16) & 0xFF;
         if ((u8 *)sp18 == p + 0x12C) {
-            fn_8002A130(sp14, *sp14, op, (u32)arg2);
+            fn_8002A130(sp14, *sp14, op, arg2);
         }
     }
 }
@@ -21521,8 +21521,8 @@ void fn_800324E0(u8 *arg0, f32 *arg1) {
     f32 cnt = lbl_80200534;
     f32 zero = cnt;
     f32 one;
-    u8 *p;
     s32 i;
+    u8 *p;
     f32 inv;
     f32 *y = arg1 + 1;
     f32 *z = arg1 + 2;
@@ -27506,7 +27506,7 @@ void fn_80042280(void *self, s32 unused) {
 
 void fn_80042844(s32 *p) {
     f32 *f = (f32 *)p;
-    f32 f1, f3, f2, f0;
+    f32 f0, f1, f2, f3;
     p[0] = 0;
     p[1] = 0;
     p[2] = 0;
@@ -29068,7 +29068,7 @@ s32 fn_80046868() {
 }
 #pragma dont_inline reset
 
-#pragma dont_inline reset
+#pragma dont_inline on
 s32 fn_800468F4(s32 unused) {
     extern s32 fn_80006854(f32, f32);
     void *fn_801444D8(s32);
@@ -30129,11 +30129,9 @@ s32 fn_8004886C(Fn48764Ctx *arg0, s32 arg1, s32 arg2, s32 arg3) {
 void fn_80048BA8(void *arg0) {
     s32 i;
     u8 *p;
-    for (i = 0; i < M2C_FIELD(arg0, s32 *, 0x38); i++) {
-        p = (u8 *)(i * 16);
+    for (i = 0, p = 0; i < M2C_FIELD(arg0, s32 *, 0x38); i++, p = (u8 *)(i * 16)) {
     }
-    for (i = 0; i < M2C_FIELD(arg0, s32 *, 0x40); i++) {
-        p = (u8 *)(i * 0x34);
+    for (i = 0, p = 0; i < M2C_FIELD(arg0, s32 *, 0x40); i++, p = (u8 *)(i * 0x34)) {
     }
 }
 
