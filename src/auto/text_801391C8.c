@@ -3681,6 +3681,7 @@ void fn_8013F9F8(void *a, void *b, s32 c, s32 fn, s32 idx, s32 args) {
     }
 }
 
+#pragma dont_inline on
 void fn_8013FB14(void *arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4) {
     void fn_8013F9F8(void *, void *, s32, s32, s32, s32);
     s32 f = arg1 & 0x400;
@@ -3691,6 +3692,7 @@ void fn_8013FB14(void *arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4) {
         arg0 = *(void **)((char *)arg0 + 8);
     }
 }
+#pragma dont_inline reset
 
 void fn_8013FB88(void *arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4) {
     s32 f = arg1 & 0x200;
