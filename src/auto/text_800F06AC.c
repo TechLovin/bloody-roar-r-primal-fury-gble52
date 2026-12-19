@@ -23,6 +23,18 @@ typedef struct PadCmdOut {
         d->F = b - a; \
     }
 
+#define CLAMP2(F, I) \
+    a = tbl[I]; \
+    b = d->F; \
+    if ((s8)a > 0) { \
+        t = (s8)a - 0x80; \
+        if ((s8)b < t) b = t; \
+    } else if ((s8)a < 0) { \
+        t = (s8)a + 0x7F; \
+        if (t < (s8)b) b = t; \
+    } \
+    d->F = b - a;
+
 typedef struct DumpCtx {
     u32 gpr[32];
     u32 cr;
