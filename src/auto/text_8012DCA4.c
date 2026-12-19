@@ -11,6 +11,7 @@ typedef struct Obj408 {
     u32 unk114;
     u32 unk118;
     u8 unk11C;
+    char pad11D[0x408 - 0x11D];
 } Obj408;
 
 typedef struct Tbl { char pad[0x210]; u8 count; } Tbl;
@@ -32,4 +33,38 @@ static inline void clear408(Obj408 *p, s32 i) {
         fn_80125E9C(i);
     }
     fn_80136650(i);
+}
+
+void fn_8012DCA4(u16 *arg0) {
+    u32 i;
+    u32 j;
+    u16 k;
+    Obj408 *p;
+    for (i = 0; i < lbl_801E19D8.count; i++) {
+        p = &lbl_801FFCE8[i];
+        if (p->unk34 == 0 && p->unk11C == 0) {
+            clear408(p, i);
+        }
+    }
+    while (*arg0 != 0xFFFF) {
+        if (*arg0 & 0x8000) {
+            for (k = *arg0 & 0x3FFF; k <= arg0[1]; k++) {
+                for (j = 0; j < lbl_801E19D8.count; j++) {
+                    p = &lbl_801FFCE8[j];
+                    if (p->unk34 != 0 && k == p->unk102) {
+                        clear408(p, j);
+                    }
+                }
+            }
+            arg0 += 2;
+        } else {
+            for (j = 0; j < lbl_801E19D8.count; j++) {
+                p = &lbl_801FFCE8[j];
+                if (p->unk34 != 0 && *arg0 == p->unk102) {
+                    clear408(p, j);
+                }
+            }
+            arg0++;
+        }
+    }
 }
