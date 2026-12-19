@@ -24311,7 +24311,7 @@ void fn_8005172C(u32 a, u32 b, s32 c, s32 fmt, ...) {
 }
 
 extern char lbl_801FE3E4, lbl_801FE3EC, lbl_801FE3F0, lbl_801FE3F8, lbl_801FE3FC, lbl_801FE404, lbl_801FE40C;
-void fn_80051808(int *p, int n) {
+void fn_80051808(int *p, int n, s32 unused) {
     int *r;
     int *q = p + n;
     int i;
