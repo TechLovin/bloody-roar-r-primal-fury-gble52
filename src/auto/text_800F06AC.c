@@ -1299,21 +1299,23 @@ s32 fn_800F1A58(Buf800F *arg0, u64 v) {
 }
 
 s32 fn_800F1AE0(Buf800F *arg0, u8 *arg1, s32 arg2) {
-    s32 i;
+    s32 i = 0;
     s32 ret = 0;
-    for (i = 0; ret == 0 && i < arg2; i++, arg1++) {
+    while (ret == 0 && i < arg2) {
         u32 pos = arg0->pos;
         u8 c = *arg1;
+        s32 r;
         if (pos >= 0x880) {
-            pos = 0x301;
+            r = 0x301;
         } else {
-            u32 next = pos + 1;
-            arg0->pos = next;
+            arg0->pos = pos + 1;
+            r = 0;
             arg0->data[pos] = c;
             arg0->size += 1;
-            pos = 0;
         }
-        ret = pos;
+        ret = r;
+        i++;
+        arg1++;
     }
     return ret;
 }
@@ -1542,10 +1544,11 @@ s32 fn_800F20FC(s32 a0, s32 a1, s32 a2) {
 #pragma scheduling reset
 #pragma peephole reset
 s32 fn_800F2194(s32 arg0) {
-    s32 n;
-    for (n = 3; n > 0; n--) {
+    s32 n = 3;
+    do {
+        n--;
         if (fn_800F1628((s32 *)arg0) == 0) break;
-    }
+    } while (n > 0);
 }
 s32 fn_800F21E4(s32 arg0, s32 arg1, s32 arg2) {
     extern void fn_800F20FC(void);
@@ -2389,6 +2392,22 @@ s32 fn_800F3834(u8 arg0) {
     return r;
 }
 
+void fn_800F390C(u32 addr, s32 len) {
+    extern void __dcbf(void *, int);
+    extern void __dcbst(void *, int);
+    u32 p = addr & 0xFFFFFFF1;
+    s32 n = len + (addr - p);
+    do {
+        __dcbst((void *)p, 0);
+        __dcbf((void *)p, 0);
+        __sync();
+        __icbi(0, p);
+        p += 8;
+        n -= 8;
+    } while (n >= 0);
+    __isync();
+}
+
 void fn_800F3944(void *dst, int val, unsigned long n) {
     unsigned char *cp = (unsigned char *)dst;
     unsigned long v = (unsigned char)val;
@@ -2777,6 +2796,8 @@ s32 TRKTargetInterrupt(u8 *arg0) {
             ret = fn_800F3834(0x90);
         }
         break;
+    default:
+        break;
     }
     return ret;
 }
@@ -2949,11 +2970,14 @@ int fn_800F4B50_tmp(void) {
 
 s32 fn_800F4C40(u32 arg0, u32 arg1, u32 arg2) {
     void fn_800F390C(u32, u32);
-    if (arg1 >= arg2) {
-        return 0x700;
+    s32 ret;
+    if (arg1 < arg2) {
+        fn_800F390C(arg1, arg2 - arg1);
+        ret = 0;
+    } else {
+        ret = 0x700;
     }
-    fn_800F390C(arg1, arg2 - arg1);
-    return 0;
+    return ret;
 }
 
 int fn_800F4C7C(void) {
@@ -3165,11 +3189,13 @@ s32 TRKInitializeIntDrivenUART(s32 a, s32 b, s32 c, unsigned char **d) {
     fn(d, TRKEXICallBack);
     return 0;
 }
-#pragma peephole on
-void fn_800F57D0(void) {
-    ((void (*)(void *))gDBCommTable[1])(gDBCommTable);
-}
 #pragma peephole reset
+#pragma scheduling off
+void fn_800F57D0(void) {
+    void (*f)(void *) = (void (*)(void *))gDBCommTable[1];
+    f(gDBCommTable);
+}
+#pragma scheduling reset
 void fn_800F5800(void) {
     ((void (*)(void *))gDBCommTable[2])(gDBCommTable);
 }
@@ -3531,13 +3557,9 @@ loop_1:
 extern u8 *BootInfo_801FF930;
 u32 OSGetConsoleType(void) {
     u32 type;
-    if (BootInfo_801FF930 != NULL) {
-        type = *(u32 *)(BootInfo_801FF930 + 0x2C);
-        if (type != 0) {
-            return type;
-        }
+    if (BootInfo_801FF930 == NULL || (type = *(u32 *)(BootInfo_801FF930 + 0x2C)) == 0) {
+        type = 0x10000002;
     }
-    type = 0x10000002;
     return type;
 }
 
@@ -4107,10 +4129,10 @@ void fn_800F7600(FHeap *arg0, u32 arg1, s32 arg2) {
 s32 fn_800F7670(u32 arg0, u32 arg1) {
     extern s32 lbl_801FF95C;
     s32 i;
-    FHeap *hd = lbl_801FF958;
     FreeCell *cell = (FreeCell *)((arg0 + 0x1F) & ~0x1F);
     arg1 &= ~0x1F;
-    for (i = 0; i < lbl_801FF95C; i++, hd++) {
+    for (i = 0; i < lbl_801FF95C; i++) {
+        FHeap *hd = &lbl_801FF958[i];
         if (hd->size < 0) {
             hd->size = arg1 - (u32)cell;
             cell->prev = 0;
@@ -4326,6 +4348,22 @@ void __OSStopAudioSystem(void) {
 void DCEnable(void) {
     __sync();
     __mtspr(1008, __mfspr(1008) | 0x4000);
+}
+
+void DCInvalidateRange(void *addr, u32 nBytes) {
+    u8 *p = (u8 *)addr;
+    s32 n = nBytes;
+    if (n > 0) {
+        if ((u32)p & 0x1F) {
+            n += 0x20;
+        }
+        n += 0x1F;
+        n = (u32)n >> 5;
+        do {
+            __dcbi(0, p);
+            p += 0x20;
+        } while (--n);
+    }
 }
 
 void DCFlushRangeNoSync(u8 *addr, u32 nBytes) {
@@ -5783,11 +5821,10 @@ u32 OSGetResetCode(void) {
     if (*(u8 *)0x800030E2 != 0) {
         ret = 0x80000000;
     } else {
-        volatile u32 *regs = (volatile u32 *)0xCC003000;
-        u32 v;
-        regs += 9;
-        v = *regs;
-        ret = (v >> 3) & 0x1FFFFFFF;
+        volatile u32 *pi = (volatile u32 *)0xCC003000;
+        u32 v = pi[9];
+        v &= ~7;
+        ret = v >> 3;
     }
     return ret;
 }
@@ -6215,9 +6252,10 @@ void __OSInitSystemCall(void) {
     extern char __OSSystemCallVectorStart[];
     extern char __OSSystemCallVectorEnd[];
     extern void *memcpy(void *, const void *, u32);
-    extern void DCFlushRangeNoSync(u32, u32);
-    u32 dst = 0x80000C00;
-    memcpy((void *)dst, __OSSystemCallVectorStart, __OSSystemCallVectorEnd - __OSSystemCallVectorStart);
+    extern void DCFlushRangeNoSync(void *, u32);
+    extern void ICInvalidateRange(void *, u32);
+    void *dst = (void *)((u32)0xC00 + 0x80000000);
+    memcpy(dst, __OSSystemCallVectorStart, (u32)__OSSystemCallVectorEnd - (u32)__OSSystemCallVectorStart);
     DCFlushRangeNoSync(dst, 0x100);
     __sync();
     ICInvalidateRange(dst, 0x100);
@@ -6977,12 +7015,12 @@ extern long long OSGetTime(void);
 #pragma peephole off
 long long __OSGetSystemTime(void) {
     long enabled;
-    long long *timeAdjustAddr = (long long *)0x800030D8;
-    long long result;
+    long long time;
     enabled = OSDisableInterrupts();
-    result = OSGetTime() + *timeAdjustAddr;
+    time = OSGetTime();
+    time += *(long long *)0x800030D8;
     OSRestoreInterrupts(enabled);
-    return result;
+    return time;
 }
 #pragma peephole off
 void fn_800FDD2C(s32 days, s32 *out) {
@@ -7072,6 +7110,7 @@ void __init_user(void) {
     __init_cpp();
 }
 
+#pragma push
 #pragma scheduling off
 void __init_cpp(void) {
     void (**f)(void);
@@ -7079,7 +7118,7 @@ void __init_cpp(void) {
         (*f)();
     }
 }
-#pragma scheduling reset
+#pragma pop
 void _ExitProcess(void) {
     void PPCHalt(void);
     PPCHalt();
@@ -8863,19 +8902,15 @@ void fn_80102BF8(s32 arg0) {
 }
 
 s32 fn_80102C74(void) {
-    volatile u16 *p = (volatile u16 *)0xCC00202C;
-    u8 *st;
-    u32 v, h, h2, x;
-    h = p[0] & 0x7FF;
+    volatile u16 *vi = (volatile u16 *)0xCC002000;
+    u32 hcount, vcount0, vcount;
+    vcount = vi[22] & 0x7FF;
     do {
-        h2 = h;
-        h = p[0] & 0x7FF;
-        x = p[1] & 0x7FF;
-    } while (h2 != h);
-    st = lbl_801FFA48;
-    v = (h - 1) * 2 + (x - 1) / *(u16 *)(st + 0x1A);
-    if (v < *(u16 *)(st + 0x18)) return 1;
-    return 0;
+        vcount0 = vcount;
+        hcount = vi[23] & 0x7FF;
+        vcount = vi[22] & 0x7FF;
+    } while (vcount0 != vcount);
+    return ((vcount - 1) * 2 + (hcount - 1) / *(u16 *)((u8 *)lbl_801FFA48 + 0x1A)) < *(u16 *)((u8 *)lbl_801FFA48 + 0x18);
 }
 
 static inline u32 getCurrentHalfLine(void) {
@@ -9492,12 +9527,10 @@ s32 fn_801045E4(void *arg0) {
     extern s32 lbl_801FFA60;
     extern s32 lbl_801FFA68;
     extern s32 lbl_801FFA7C;
-    volatile u32 *regs;
     lbl_801FFA68 = (s32)arg0;
     lbl_801FFA7C = 1;
-    regs = (volatile u32 *)0xCC000000;
     lbl_801FFA60 = 0;
-    ((volatile u32 *)((u32)regs + 0x6000))[1] = 2;
+    __DIRegs[1] = 2;
     return 1;
 }
 
@@ -12819,12 +12852,11 @@ void fn_8010A86C(s32 arg0, u32 arg1, u32 arg2, u32 arg3) {
 
 #pragma scheduling off
 s32 fn_8010A95C(s32 arg0) {
-    s32 old;
-    s32 en;
-    en = OSDisableInterrupts();
-    old = lbl_801FFB98;
+    s32 en = OSDisableInterrupts();
+    s32 old = lbl_801FFB98;
+    s32 *p = lbl_801FFBA0;
     lbl_801FFB98 = old + arg0;
-    *lbl_801FFBA0 = arg0;
+    *p = arg0;
     lbl_801FFBA0 = lbl_801FFBA0 + 1;
     lbl_801FFB9C = lbl_801FFB9C - 1;
     OSRestoreInterrupts(en);
@@ -19817,9 +19849,9 @@ extern f32 lbl_80201818;
 void fn_80119E44(u8 *arg0, u32 arg1) {
     u8 *g = gx;
     *(u8 *)0xCC008000 = 0x61;
-    *(u32 *)0xCC008000 = (((arg0[3] << 8) | arg0[0]) & 0xFFFFFF) | 0x4F000000;
+    *(u32 *)0xCC008000 = ((arg0[3] << 8) + arg0[0] & 0xFFFFFF) | 0x4F000000;
     *(u8 *)0xCC008000 = 0x61;
-    *(u32 *)0xCC008000 = (((arg0[1] << 8) | arg0[2]) & 0xFFFFFF) | 0x50000000;
+    *(u32 *)0xCC008000 = ((arg0[1] << 8) + arg0[2] & 0xFFFFFF) | 0x50000000;
     *(u8 *)0xCC008000 = 0x61;
     *(u32 *)0xCC008000 = (arg1 & 0xFFFFFF) | 0x51000000;
     *(u16 *)(g + 2) = 0;
@@ -21549,9 +21581,8 @@ void fn_8011DBD4(void *, void *);
 void fn_8011DC08(void *, void *);
 #pragma scheduling off
 void fn_8011DC60(void *p, s32 n) {
-    u32 v = (n * 4) | 0xB0000;
     *(u8 *)0xCC008000 = 0x10;
-    *(u32 *)0xCC008000 = v;
+    *(u32 *)0xCC008000 = (n * 4) | 0xB0000;
     fn_8011DBD4(p, (void *)0xCC008000);
 }
 #pragma scheduling reset
@@ -21563,8 +21594,8 @@ void fn_8011DC9C(void *p, u32 arg1) {
 
 void fn_8011E094();
 void fn_8011DCDC(u32 arg0) {
-    u32 *p = (u32 *)gx + 0x20;
-    p[0] = (p[0] & ~0x3F) | arg0;
+    u32 *p = (u32 *)((u8 *)gx + 0x80);
+    *p = (*p & ~0x3F) | arg0;
     fn_8011E094(0, p);
 }
 
@@ -21657,24 +21688,25 @@ void fn_8011DF28(u32 left, u32 top, u32 wd, u32 ht) {
     *(u16 *)((u8 *)gx + 2) = 0;
 }
 
+#pragma peephole off
 void fn_8011DFD8(s32 *arg0, s32 *arg1, s32 *arg2, s32 *arg3) {
-    u32 r7, r8, x, y, x2, y2;
-    r7 = M2C_FIELD(gx, u32 *, 0xF8);
-    r8 = M2C_FIELD(gx, u32 *, 0xFC);
-    x = (r7 & 0x7FF000) >> 12;
-    y = r7 & 0x7FF;
-    *arg0 = x - 0x156;
-    *arg1 = y - 0x156;
-    x2 = (r8 & 0x7FF000) >> 12;
-    y2 = r8 & 0x7FF;
-    *arg2 = x2 - x + 1;
-    *arg3 = y2 - y + 1;
+    u32 bottom, right, top, left, br, tp;
+    tp = M2C_FIELD(gx, u32 *, 0xF8);
+    br = M2C_FIELD(gx, u32 *, 0xFC);
+    left = (tp & 0x7FF000) >> 12;
+    top = tp & 0x7FF;
+    *arg0 = left - 0x156;
+    *arg1 = top - 0x156;
+    right = (br & 0x7FF000) >> 12;
+    bottom = br & 0x7FF;
+    *arg2 = right - left + 1;
+    *arg3 = bottom - top + 1;
 }
-
+#pragma peephole reset
 void fn_8011E028(s32 arg0, s32 arg1) {
     u32 reg = (u32)(arg0 + 0x156) >> 1;
     u32 v = (u32)(arg1 + 0x156) >> 1;
-    reg = (reg & 0xFFF003FF) | ((v & 0x3FFFFF) << 10);
+    reg = (reg & 0xFFF003FF) | (v << 10);
     reg = (reg & 0xFFFFFF) | 0x59000000;
     GXWGFifo.u8 = 0x61;
     GXWGFifo.u32 = reg;
