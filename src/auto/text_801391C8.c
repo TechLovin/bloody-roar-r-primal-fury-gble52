@@ -6755,8 +6755,6 @@ void fn_8015472C(N801546C0 *a, N801546C0 *b) {
 }
 
 typedef void (*Cb801551AC)(s32, s32, void *);
-typedef struct V154BD4 { f32 x, y, z; } V154BD4;
-typedef struct O154BD4 { char pad[0x50]; f32 x; char pad2[0xC]; f32 y; char pad3[0xC]; f32 z; char pad4[4]; V154BD4 *p; } O154BD4;
 s32 fn_801547BC(void *, s32, void *);
 void fn_80154BD4(void *, s32, Cb801551AC);
 void fn_80154D3C(void *, s32, Cb801551AC);
