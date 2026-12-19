@@ -47874,8 +47874,14 @@ s32 fn_800C3878(S800C16C0 *arg0, s32 arg1, s32 *arg2) {
         case 0x2F:
         case 0x43:
             fn_800C4480(0, *arg2, 8);
-            if (*arg2 != 0x44 && (*arg2 < 0x2E || *arg2 >= 0x30)) {
+            switch (*arg2) {
+            case 0x2E:
+            case 0x2F:
+            case 0x44:
+                break;
+            default:
                 fn_800C4480(0, 0x2F, 0);
+                break;
             }
             fn_800C4480(0, 0x33, 0);
             if (arg0->f8 != 0) {
@@ -47941,8 +47947,13 @@ s32 fn_800C3878(S800C16C0 *arg0, s32 arg1, s32 *arg2) {
             return -1;
         }
         fn_800C4480(0, *arg2, 8);
-        if (*arg2 == 0x3A || *arg2 == 0x38 || (*arg2 >= 0x46 && *arg2 < 0x48)) {
+        switch (*arg2) {
+        case 0x38:
+        case 0x3A:
+        case 0x46:
+        case 0x47:
             fn_800C4480(0, 0x40, 0);
+            break;
         }
         fn_800C4480(0, 0xC, 0);
         if (lbl_801A8C34[10] & 0x100) {
