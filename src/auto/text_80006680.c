@@ -152,6 +152,8 @@ typedef struct BufState { u32 flags; u32 *data; s32 count; u16 hi; u16 lo; s32 p
 typedef struct IdTable800A { u16 cap; u16 count; u32 *vals; u16 *ids; } IdTable800A;
 typedef struct AllocNode { struct AllocNode *next; struct AllocNode *prev; s32 unk8; s32 unkC; } AllocNode;
 typedef struct Unk90D60 { char pad[0xC]; u32 flags; void (*cb)(void); } Unk90D60;
+typedef struct { char pad[0x12C]; u32 f12C; } Unk31AF4A;
+typedef struct { char pad0[0x120]; u32 f120; u32 f124; char pad1[0x8]; u32 f130; char pad2[0x138]; s32 f26C; s32 f270; } Unk31AF4B;
 typedef struct Unk911F8 { struct Unk911F8 *prev; struct Unk911F8 *next; s32 a; u32 flags; s32 (*cb)(void); } Unk911F8;
 typedef struct Pool { void **head; void **first; s32 count; s32 size; } Pool;
 typedef struct Ent80026 { u8 pad0[0x21C]; s32 f21C; u8 pad220[0x10]; s32 f230; } Ent80026;
@@ -10309,8 +10311,8 @@ s32 fn_8006D474(u8 *arg0, s32 a1, u32 *arg2);
 u32 *fn_8006D558(u8 *arg0, u32 *arg1, u32 *arg2);
 u32 *fn_8006D558();
 s32 fn_8006D0BC(void *arg0, s32 arg1) {
-    s32 flags = arg1;
     u8 *p = arg0;
+    s32 flags = arg1;
     u32 *t;
     if (flags != 0) {
         fn_8006D474(p + 8, *(s32 *)(p + 4), (u32 *)flags);
@@ -18162,7 +18164,7 @@ s32 fn_800E8E4C(u8 *arg0, u32 arg1) {
 
 s32 fn_800E8F4C(struct { u8 pad[0x24]; s16 id; } *arg0, u16 arg1) {
     extern char lbl_8019E280[];
-    extern char lbl_801FEEF0[];
+    extern char lbl_801FEEF0[8];
     extern void fn_80008924(char *, ...);
     extern void fn_8000A720(void *, s32, s32, s32);
     extern void fn_800E7D4C(s16, s32, s32);
