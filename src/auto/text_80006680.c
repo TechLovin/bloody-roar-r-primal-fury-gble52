@@ -5106,6 +5106,7 @@ G16 *fn_80016F08(s32 arg0, L16 *arg1) {
     return p;
 }
 
+#pragma dont_inline on
 void fn_80017030(u8 *arg0, u8 *arg1) {
     extern char lbl_801A8760[];
     void fn_800077F8(void *, void *);
@@ -5119,6 +5120,7 @@ void fn_80017030(u8 *arg0, u8 *arg1) {
     }
     fn_800077F8(lbl_801A8760, arg0);
 }
+#pragma dont_inline reset
 
 void fn_8001708C(s32 a0, s32 arg1) {
     u8 *arg0 = (u8 *)a0;
@@ -8836,7 +8838,7 @@ void fn_800A76F0(s16, s16);
 void fn_800A6BB0(const char *);
 void fn_800A7A8C(u32);
 void fn_8003B880(u16 *arg0, s32 arg1, s32 arg2) {
-    char buf[256];
+    char buf[260];
     char *str = lbl_8017ED68;
     s32 n;
     s32 t;
@@ -13635,16 +13637,16 @@ void fn_800A5D7C(u32 arg0) {
 
 void fn_800A5DA8(void) {
     extern s32 lbl_801AEEC0[];
-    s32 *tbl = lbl_801AEEC0;
-    s32 zero = 0;
     u32 i;
     for (i = 0; i < 8; i++) {
+        s32 *p;
         u32 idx = i;
         if (idx > 7) {
             idx = 7;
         }
-        tbl[idx + 11] = zero;
-        tbl[idx + 3] = zero;
+        p = lbl_801AEEC0 + idx;
+        p[11] = 0;
+        p[3] = 0;
     }
 }
 
@@ -16292,16 +16294,41 @@ void fn_800B71F8(void *arg0, s32 arg1, s32 arg2) {
 extern f32 lbl_80197548[4];
 extern f32 lbl_801B1D60[32];
 void fn_800B7210(f32 x, f32 y, f32 z) {
-    s32 i;
     lbl_80197548[0] = x;
     lbl_80197548[1] = y;
     lbl_80197548[2] = z;
-    for (i = 0; i < 8; i++) {
-        lbl_801B1D60[i * 4 + 0] = lbl_80197548[0];
-        lbl_801B1D60[i * 4 + 1] = lbl_80197548[1];
-        lbl_801B1D60[i * 4 + 2] = lbl_80197548[2];
-        lbl_801B1D60[i * 4 + 3] = lbl_80197548[3];
-    }
+    lbl_801B1D60[0] = lbl_80197548[0];
+    lbl_801B1D60[1] = lbl_80197548[1];
+    lbl_801B1D60[2] = lbl_80197548[2];
+    lbl_801B1D60[3] = lbl_80197548[3];
+    lbl_801B1D60[4] = lbl_80197548[0];
+    lbl_801B1D60[5] = lbl_80197548[1];
+    lbl_801B1D60[6] = lbl_80197548[2];
+    lbl_801B1D60[7] = lbl_80197548[3];
+    lbl_801B1D60[8] = lbl_80197548[0];
+    lbl_801B1D60[9] = lbl_80197548[1];
+    lbl_801B1D60[10] = lbl_80197548[2];
+    lbl_801B1D60[11] = lbl_80197548[3];
+    lbl_801B1D60[12] = lbl_80197548[0];
+    lbl_801B1D60[13] = lbl_80197548[1];
+    lbl_801B1D60[14] = lbl_80197548[2];
+    lbl_801B1D60[15] = lbl_80197548[3];
+    lbl_801B1D60[16] = lbl_80197548[0];
+    lbl_801B1D60[17] = lbl_80197548[1];
+    lbl_801B1D60[18] = lbl_80197548[2];
+    lbl_801B1D60[19] = lbl_80197548[3];
+    lbl_801B1D60[20] = lbl_80197548[0];
+    lbl_801B1D60[21] = lbl_80197548[1];
+    lbl_801B1D60[22] = lbl_80197548[2];
+    lbl_801B1D60[23] = lbl_80197548[3];
+    lbl_801B1D60[24] = lbl_80197548[0];
+    lbl_801B1D60[25] = lbl_80197548[1];
+    lbl_801B1D60[26] = lbl_80197548[2];
+    lbl_801B1D60[27] = lbl_80197548[3];
+    lbl_801B1D60[28] = lbl_80197548[0];
+    lbl_801B1D60[29] = lbl_80197548[1];
+    lbl_801B1D60[30] = lbl_80197548[2];
+    lbl_801B1D60[31] = lbl_80197548[3];
 }
 
 #pragma inline_depth(0)
