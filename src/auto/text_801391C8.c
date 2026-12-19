@@ -11,6 +11,19 @@ static inline void setpos_4516C(S4516C *o, V3_4516C *p) {
                 o->f8 |= 0xC0000000;
             }
             *(V3_4516C *)&o->f2C = *p;
+        } else {
+            extern char lbl_801A6158[];
+            extern void fn_80143880(void *, void *);
+            extern void fn_80103514(void *, void *, void *, void *);
+            extern void fn_801038DC(void *, void *, f32 *);
+            extern f32 fn_801441B8(f32, f32);
+            extern void fn_80144888(void *, f32);
+            char t1[12], t2[12];
+            f32 t3[3];
+            fn_80143880(o, t1);
+            fn_80103514(t2, lbl_801A6158 + 0xB8, lbl_801A6158 + 0xC4, t1);
+            fn_801038DC(t2, p, t3);
+            fn_80144888(o, fn_801441B8(-t3[0], t3[1]));
         }
     }
 }
@@ -16664,6 +16677,7 @@ f32 fn_80163C24(int ch, s32 *cp, f32 px, f32 py) {
     int idx;
     u8 *p;
     int i;
+    u8 *q;
     u8 *c = (u8 *)cp;
     if (ch >= '0' && ch <= '9') {
         idx = ch - '0';
@@ -16730,7 +16744,8 @@ f32 fn_80163C24(int ch, s32 *cp, f32 px, f32 py) {
         }
     }
     p = lbl_801A7DD0[idx];
-    for (i = 0; i < 41 && p[i] != 0xFF; ) {
+    q = p;
+    for (i = 0; i < 41 && *q != 0xFF; q += 2) {
         u8 a = p[i++];
         u8 b = p[i++];
         u8 r0, r4, r5, r6;
