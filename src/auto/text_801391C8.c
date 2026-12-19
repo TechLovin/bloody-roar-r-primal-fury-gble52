@@ -11786,13 +11786,15 @@ void fn_8014F608(s32 arg0) {
     }
 }
 
+#pragma optimization_level 0
 void fn_8014F6A8(void) {
     extern s32 lbl_801FFF68;
-    s32 x = lbl_801FFF68;
-    if (x == 3) {
+    switch (lbl_801FFF68) {
+    case 3:
+        break;
     }
 }
-
+#pragma optimization_level reset
 void fn_8014F6B4(s32 arg0) {
     extern s32 lbl_801FFF7C;
     lbl_801FFF7C |= arg0;
