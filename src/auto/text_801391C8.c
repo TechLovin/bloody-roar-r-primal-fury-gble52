@@ -9353,20 +9353,21 @@ void fn_8014A47C(void *arg0) {
     char *p = arg0;
     char *cur;
     char *prev;
-    if (p == NULL) return;
-    if (*(char **)(p + 0x14) == NULL) return;
-    prev = p + 0x14;
-    do {
-        cur = *(char **)prev;
-        if (cur == NULL) return;
-        if (*(u8 *)(cur + 0x13) == 0xC) {
-            *(char **)prev = *(char **)cur;
-            *(char **)cur = *(char **)(p + 0x14);
-            *(char **)(p + 0x14) = cur;
+    if (p != NULL) {
+        if (*(char **)(p + 0x14) == NULL) {
             return;
         }
-        prev = cur;
-    } while (1);
+        prev = p + 0x14;
+        while ((cur = *(char **)prev) != NULL) {
+            if (*(u8 *)(cur + 0x13) == 0xC) {
+                *(char **)prev = *(char **)cur;
+                *(char **)cur = *(char **)(p + 0x14);
+                *(char **)(p + 0x14) = cur;
+                return;
+            }
+            prev = cur;
+        }
+    }
 }
 
 extern void fn_8014C11C(struct Nd *, u32);
@@ -15209,8 +15210,9 @@ void fn_8015760C(void) {
 void fn_80157650(void) {
     struct B90 { char b[0x90]; };
     extern struct B90 lbl_801A7090[];
-    lbl_801A7090[0] = lbl_801A7090[1];
-    memset(&lbl_801A7090[1], 0, 0x90);
+    struct B90 *p = lbl_801A7090;
+    *p = *(struct B90 *)((char *)p + 0x88 + 8);
+    memset((char *)p + 0x90, 0, 0x90);
 }
 
 void fn_801576A8(void) {
