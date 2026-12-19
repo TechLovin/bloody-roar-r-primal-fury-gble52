@@ -6,6 +6,8 @@ typedef struct B6F9C_Node { u8 pad0[0xC]; struct B6F9C_Node *next; u8 pad10[0x70
 typedef struct B6F9C_Ent { u8 pad0[0xA8]; B6F9C_Node *node; u8 padAC[8]; } B6F9C_Ent;
 typedef struct B6F9C_Ctx { u8 pad0[0x34]; s32 count; B6F9C_Ent *ents; } B6F9C_Ctx;
 
+typedef struct Fn8004BEF4Obj { s32 state; s32 unk4; s32 timer; u8 *unkC; } Fn8004BEF4Obj;
+
 static inline void push_free(s32 **head, s32 *n) {
     *--n = (s32) *head;
     *head = n;
@@ -1422,6 +1424,29 @@ extern char lbl_801FD864;
 void fn_80008910(f32 a, f32 b) {
     lbl_801A8958.i = a;
     lbl_801A8958.j = b;
+}
+
+void fn_80008EC4(void) {
+    int sp8;
+    EN8EC4 *p;
+    lbl_801A8958.g = lbl_80200188;
+    lbl_801A8958.k = lbl_80200188;
+    lbl_801A8958.l = lbl_80200188;
+    if (lbl_801A8958.c != 0) {
+        for (p = (EN8EC4 *)lbl_801A8958.e; p != 0; p = p->next) {
+            if (p->unk4 != 0) continue;
+            if (lbl_80200194 != (f32)p->unk8) {
+                lbl_801A8958.g = (f32)p->unk8;
+                lbl_801A8958.k = (f32)p->unk8;
+            }
+            if (lbl_80200194 != (f32)p->unkC) {
+                lbl_801A8958.l = (f32)p->unkC;
+            }
+            fn_8000900C();
+            sp8 = p->unk10;
+            fn_80009420((char *)p + 0x1C, &sp8, p);
+        }
+    }
 }
 
 void fn_80008FE4(void) {
@@ -7447,6 +7472,42 @@ void fn_800318E4(u8 *arg0, u8 *arg1) {
     c = lbl_80200558;
     *(f32 *)(arg1 + 0x1BC) = (c * *(f32 *)(arg1 + 0x1BC)) / (f32)(*(s32 *)(arg1 + 0x81C) + 0xFA0);
     *(f32 *)(arg1 + 0x1C8) = (c * *(f32 *)(arg1 + 0x1C8)) / (f32)(*(s32 *)(arg1 + 0x81C) + 0xFA0);
+}
+
+s32 fn_80031AF4(Unk31AF4A *arg0, Unk31AF4B *arg1) {
+    u32 temp_r5 = arg1->f130;
+    s32 var_r6 = 0x80;
+    u32 temp_r3;
+    u32 temp_r7 = arg0->f12C;
+    if ((temp_r5 & 0x20000000) || (!(arg1->f124 & 0x20000000) && (temp_r5 & 0x10000000))) {
+        var_r6 = 0x99;
+        arg1->f130 |= 0x08000000;
+    }
+    if (arg1->f120 & 0x80000000) {
+        if (arg1->f270 != 0) {
+            arg1->f130 |= 0x08000000;
+            var_r6 = (var_r6 * 0x99) / 128;
+        } else if (arg1->f26C != 0) {
+            arg1->f130 |= 0x08000000;
+            var_r6 = (var_r6 * 0x99) / 128;
+        } else {
+            var_r6 = (var_r6 << 7) / 128;
+        }
+    }
+    temp_r3 = arg1->f120;
+    if ((temp_r3 & 0x20) && (temp_r7 & 0x40) && !(temp_r3 & 0x10)) {
+        return (var_r6 << 8) / 128;
+    }
+    if (arg1->f130 & 2) {
+        return (var_r6 * 0x99) / 128;
+    }
+    if (temp_r3 & 8) {
+        return (var_r6 * 0x99) / 128;
+    }
+    if (temp_r3 == 0x402) {
+        return (var_r6 * 0x99) / 128;
+    }
+    return var_r6;
 }
 
 s32 fn_800321F8(u8 *obj, s32 id) {
@@ -13757,20 +13818,18 @@ void fn_800AEC00(char *arg0) {
     extern void fn_800AAE20(u32);
     extern void fn_800AE6FC(u32, s32);
     extern unsigned long long fn_800EC534(unsigned long long, s32);
-    unsigned long long m;
-    s32 i;
-    u32 t;
     BlkEC *p = &lbl_80196940;
-    u32 *pd = &p->d;
+    u32 *pd;
+    s32 i;
+    unsigned long long m;
+    u32 t;
     if (p->a != 0) {
+        pd = &p->d;
         m = *(unsigned long long *)(arg0 + 0x20);
         i = 0;
         while (m != 0) {
             if ((m & 1) != 0) {
-                s32 f = 0;
-                if (lbl_801FF70C != 0) {
-                    f = *lbl_801FF70C & 1;
-                }
+                s32 f = lbl_801FF70C != 0 ? (*lbl_801FF70C & 1) : 0;
                 if (f != 0) {
                     if (i == p->c && *pd != 0) {
                         t = fn_80145108();
