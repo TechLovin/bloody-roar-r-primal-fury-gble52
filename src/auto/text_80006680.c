@@ -5162,25 +5162,6 @@ void fn_80011974(u8 *a, s32 arg1) {
 }
 #pragma pop
 void fn_80010A64(void *, void *, void *);
-static inline void fn_800125D4_sub(u8 *arg0) {
-    u8 *p = *(u8 **)(arg0 + 0x38);
-    u8 *q;
-    u8 *r;
-    *(u32 *)p &= ~0x1D0;
-    q = *(u8 **)(arg0 + 0x38);
-    r = *(u8 **)(q + 0xA8);
-    fn_80010A64(r, q, *(u8 **)(q + 0xA4) + 0xCC);
-    if (*(u32 *)q & 8) {
-        u8 *s = *(u8 **)(q + 0xA4);
-        fn_80102FE4(s + 0x9C, s + 0xCC, r + 0x44);
-    }
-    if (*(u8 **)(r + 0xC) != 0) {
-        fn_80102FE4(*(u8 **)(r + 0xC) + 0x44, r + 0x44, r + 0x44);
-    } else if (*(void **)(arg0 + 0xFC) != 0) {
-        fn_80102FE4(*(void **)(arg0 + 0xFC), r + 0x44, r + 0x44);
-    }
-    *(u32 *)q |= 0x1D0;
-}
 s32 fn_800127A4(void *arg0) {
     u8 *a = arg0;
     u8 *p = *(u8 **)(a + 0x38);
