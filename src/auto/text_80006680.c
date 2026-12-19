@@ -14118,10 +14118,9 @@ s32 fn_800885F0(s32 *arg0, u32 arg1) {
         }
         break;
     case 0xF0:
-        while (1) {
+        while (arg0[2] != 0) {
             fn_8008ED30();
             arg0[2] = arg0[2] - 1;
-            if (arg0[2] == 0) break;
         }
         arg0[0] = 0xF1;
         break;
@@ -22350,9 +22349,9 @@ E7BC *fn_800DB7BC(s32 *arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4) {
     extern void fn_801628D4(s32, void *, s32, s32);
     extern void fn_80163294(s32, s32, void *, void *);
     extern void *fn_80008064(s32, void *, s32);
-    extern s32 fn_80007870(void *, s32);
+    extern void *fn_80007870(void *, s32);
     s32 h;
-    s32 m;
+    u8 *m;
     f32 z;
     E7BC *p = (E7BC *)fn_80008064(0x10, (void *)fn_800DB918, lbl_801FF870);
     if (p == NULL) {
@@ -22382,8 +22381,8 @@ E7BC *fn_800DB7BC(s32 *arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4) {
         p->unk0 &= ~8;
     }
     m = fn_80007870(lbl_801A8760, p->unk54 * 0x10);
-    p->unk44 = m;
-    p->unk48 = m + p->unk54 * 0xC;
+    p->unk44 = (s32)m;
+    p->unk48 = (s32)(m + p->unk54 * 0xC);
     return p;
 }
 
