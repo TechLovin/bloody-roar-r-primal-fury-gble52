@@ -19,7 +19,7 @@ typedef struct F980Obj {
     u16 fC;
     u16 fE;
     s32 f10;
-    s32 f14;
+    u32 f14;
 } F980Obj;
 extern void fn_8013F9F8(void *, void *, s32, s32, s32, s32);
 typedef struct S9E0Src { struct S9E0Src *next; s32 f4; s32 f8; s32 fC; s32 *f10; u8 pad14[2]; u16 f16; } S9E0Src;
@@ -4199,6 +4199,7 @@ extern void fn_80148848(void *);
 extern void fn_8011D8A4(s32, s32);
 extern char lbl_801A65CC[];
 extern char lbl_801FF120[];
+#pragma dont_inline on
 void fn_8014980C(F980Obj *obj, s32 a, s32 b, s32 c) {
     switch (obj->fC & 0xC000) {
     case 0:
@@ -4227,7 +4228,7 @@ void fn_8014980C(F980Obj *obj, s32 a, s32 b, s32 c) {
     fn_8014734C((u8 *)obj);
     fn_8011D8A4(obj->f10, obj->fE << 5);
 }
-
+#pragma dont_inline reset
 void fn_80149950(void *arg0) {
     void fn_8013F8EC();
     void fn_8014BC2C(void *);
@@ -5576,17 +5577,18 @@ void fn_80150ADC(s32 arg0) {
     s32 en;
     s32 pad[4];
     u8 *p = lbl_801FB098;
-    u8 *b;
     u8 *a;
-    u8 old;
+    u8 *b;
     u8 v;
     en = OSDisableInterrupts();
     switch (arg0) {
     case 0:
         while (p[3] > 1) {
-            old = p[1];
-            p[1] = (old + 1) % p[0];
-            a = *(u8 **)(p + 8) + old * 0x34;
+            u8 old = p[1];
+            u8 *base = *(u8 **)(p + 8);
+            u8 nw = (old + 1) % p[0];
+            p[1] = nw;
+            a = base + old * 0x34;
             b = *(u8 **)(p + 8) + p[1] * 0x34;
             *(u16 *)(b + 0x0) = *(u16 *)(a + 0x0) | *(u16 *)(b + 0x0);
             *(u16 *)(b + 0xC) = *(u16 *)(a + 0xC) | *(u16 *)(b + 0xC);
