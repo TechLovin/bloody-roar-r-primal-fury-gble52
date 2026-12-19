@@ -396,6 +396,19 @@ typedef struct {
 } Obj800EA;
 
 void fn_8008E238(s32 arg0);
+typedef struct {
+    u8 pad0[0x1C];
+    u32 unk1C;
+    u8 pad20[4];
+    u32 unk24;
+    u8 pad28[0x138 - 0x28];
+    s64 unk138;
+    s64 unk140;
+    s64 unk148;
+    u8 pad150[0x162 - 0x150];
+    u16 unk162;
+    u16 unk164;
+} Unk800EAA88;
 typedef struct FnObj800E9E00 {
     u8 pad0[0x1C]; u32 unk1C;
     u8 pad20[0xF0 - 0x20]; Ent800EA *unkF0;
