@@ -21,12 +21,24 @@ void fn_8011FEF4(u32 arg0, s16 arg1) {
     char *tbl = lbl_801D3DD8;
     s32 h = findHandle(arg0);
     char *base;
-    int i;
     if (!(h & 0x80000000)) {
         base = tbl + h * 0x1868;
-        for (i = 0; i < 16; i++) {
-            *(s16 *)(base + 0x291A + i * 0x38) = arg1;
-        }
+        *(s16 *)(base + 0x291A) = arg1;
+        *(s16 *)(base + 0x2952) = arg1;
+        *(s16 *)(base + 0x298A) = arg1;
+        *(s16 *)(base + 0x29C2) = arg1;
+        *(s16 *)(base + 0x29FA) = arg1;
+        *(s16 *)(base + 0x2A32) = arg1;
+        *(s16 *)(base + 0x2A6A) = arg1;
+        *(s16 *)(base + 0x2AA2) = arg1;
+        *(s16 *)(base + 0x2ADA) = arg1;
+        *(s16 *)(base + 0x2B12) = arg1;
+        *(s16 *)(base + 0x2B4A) = arg1;
+        *(s16 *)(base + 0x2B82) = arg1;
+        *(s16 *)(base + 0x2BBA) = arg1;
+        *(s16 *)(base + 0x2BF2) = arg1;
+        *(s16 *)(base + 0x2C2A) = arg1;
+        *(s16 *)(base + 0x2C62) = arg1;
         return;
     }
     base = tbl + (h & 0x7FFFFFFF) * 0x1868;
