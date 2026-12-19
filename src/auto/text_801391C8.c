@@ -4345,7 +4345,7 @@ f32 fn_801446C4(u32 *arg0) {
     f32 sp20[3];
     f32 sp14[3];
     f32 pad0[2];
-    f32 x, y;
+    f32 x;
     if (arg0 == NULL) {
         return lbl_80201B30;
     }
@@ -4384,8 +4384,7 @@ f32 fn_801446C4(u32 *arg0) {
         fn_80103514(sp44, base + 0xb8, base + 0xc4, sp38);
         fn_801038DC(sp44, &sp74, sp2C);
         x = -sp2C[0];
-        y = sp2C[1];
-        return fn_801441B8(x, y);
+        return fn_801441B8(x, sp2C[1]);
     }
     return *(f32 *)(arg0 + 11);
 }
@@ -6580,7 +6579,7 @@ void fn_80153BBC(s32);
 void fn_80153C38(s32);
 s32 fn_8014D93C(void *);
 void fn_80149F90(void);
-void fn_8014E624(void);
+void fn_8014E624(u8 *, f32 *, f32 *);
 void fn_8014E958(Obj58 *, s32, s32, s32, u32);
 void fn_8014B558(void);
 void fn_8014D9A0(void);
