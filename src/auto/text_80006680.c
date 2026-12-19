@@ -9498,28 +9498,26 @@ void fn_8002AE2C(u8 *arg0, f32 *arg1, s32 arg2, s32 arg3) {
     extern void fn_80141FE4();
     extern void fn_800C5320(f32 *out, s32 x, s32 y);
     extern u8 *fn_8016BC70(s32, s32, s32);
+    s32 r26;
+    s32 r27;
+    f32 *p;
     f32 *a1;
     f32 *a2;
-    f32 *p;
-    u8 *g;
-    s32 *slot;
     u8 *t;
     f32 *t2;
     if (!(*(u32 *)(*(u8 **)(arg0 + 0x38) + 0x128) & 0x40)) {
-        g = lbl_801A8D78;
         a1 = arg1 + 1;
         a2 = arg1 + 2;
-        *(f32 *)(g + 0xF60) = arg1[0];
-        *(f32 *)(g + 0xF64) = *a1;
-        *(f32 *)(g + 0xF68) = *a2;
-        p = (f32 *)(g + 0xF70);
+        *(f32 *)(lbl_801A8D78 + 0xF60) = arg1[0];
+        *(f32 *)(lbl_801A8D78 + 0xF64) = *a1;
+        *(f32 *)(lbl_801A8D78 + 0xF68) = *a2;
+        p = (f32 *)(lbl_801A8D78 + 0xF70);
         fn_800C5320(p, arg3 + 0x4000, arg2 + 0x4000);
-        *(s32 *)(g + 0x860) = 0;
-        *(s32 *)(g + 0x54) = 0;
-        slot = (s32 *)(g + 0x58);
-        *slot = 1;
+        *(s32 *)(lbl_801A8D78 + 0x860) = 0;
+        *(s32 *)(lbl_801A8D78 + 0x54) = 0;
+        *(s32 *)(lbl_801A8D78 + 0x58) = 1;
         if (*(u32 *)(*(u8 **)(arg0 + 0x38) + 0x12C) & 0x20000) {
-            *slot = 6;
+            *(s32 *)(lbl_801A8D78 + 0x58) = 6;
         }
         fn_80008544(0x10, 0x800, 1);
         if (*(u32 *)(arg0 + 0x120) & 0x80000000) {
@@ -9536,8 +9534,8 @@ void fn_8002AE2C(u8 *arg0, f32 *arg1, s32 arg2, s32 arg3) {
                 t[1] = 1;
             }
         } else {
-            s32 r26 = *(s32 *)((u8 *)&lbl_801AAFF8 + 0x664);
-            s32 r27 = fn_80013858(0, 0);
+            r26 = *(s32 *)((u8 *)&lbl_801AAFF8 + 0x664);
+            r27 = fn_80013858(0, 0);
             fn_80141FE4(r27, arg1);
             fn_80141FCC(r27, 3, lbl_8020044C, lbl_80200450);
             t2 = fn_8004A618(r26, r27, 0, 0);
@@ -17165,6 +17163,8 @@ s32 fn_8008ED30(void) {
     return r;
 }
 
+extern void fn_80091314(s32);
+extern void fn_80091380(s32);
 int fn_8008F00C(void) {
     u32 fn_80091560();
     void fn_80091314(s32);
