@@ -8,11 +8,10 @@ typedef struct LBucket { LNode *h[3]; } LBucket;
 typedef struct LTable { char pad[0x240]; LBucket b[32]; } LTable;
 
 void fn_80123878(LNode *arg0, s32 kind, u32 arg2) {
-    LNode **t = (LNode **)(lbl_801E1618 + 0x240);
-    u32 idx = (arg2 >> 8) + lbl_801FFCC1;
-    u32 b = idx & 0x1F;
+    LTable *t = (LTable *)lbl_801E1618;
+    u8 b = ((arg2 >> 8) + lbl_801FFCC1) & 0x1F;
     LNode **head;
-    LNode **base = &t[b * 3];
+    LNode **base = t->b[b].h;
     LNode *node;
     LNode *first;
     switch (kind) {
@@ -22,7 +21,7 @@ void fn_80123878(LNode *arg0, s32 kind, u32 arg2) {
             if (node->bucket == b) return;
             if (node->next) node->next->prev = node->prev;
             if (node->prev) node->prev->next = node->next;
-            else t[node->bucket * 3] = node->next;
+            else t->b[node->bucket].h[0] = node->next;
         }
         head = base;
         break;
@@ -32,7 +31,7 @@ void fn_80123878(LNode *arg0, s32 kind, u32 arg2) {
             if (node->bucket == b) return;
             if (node->next) node->next->prev = node->prev;
             if (node->prev) node->prev->next = node->next;
-            else t[node->bucket * 3 + 2] = node->next;
+            else t->b[node->bucket].h[2] = node->next;
         }
         head = base + 2;
         break;
@@ -42,7 +41,7 @@ void fn_80123878(LNode *arg0, s32 kind, u32 arg2) {
         head = base + 1;
         break;
     }
-    node->bucket = idx & 0x1F;
+    node->bucket = b;
     first = *head;
     node->next = first;
     if (first) (*head)->prev = node;
