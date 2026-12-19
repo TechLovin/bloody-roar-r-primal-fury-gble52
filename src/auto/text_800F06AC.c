@@ -393,6 +393,7 @@ static inline s32 chk801145CC(s32 n) {
 }
 typedef struct Node { struct Node *next; int unk4; int unk8; } Node;
 typedef struct DvdCtx { u8 pad0[0x30]; s32 unk30; u32 unk34; void (*unk38)(void); } DvdCtx;
+typedef struct DvdCtx2 { u8 pad0[0xC]; s32 unkC; u8 pad10[0x10]; s32 unk20; u8 pad24[0xC]; s32 unk30; u32 unk34; } DvdCtx2;
 typedef struct DvdEnt { u32 flags; s32 unk4; s32 unk8; } DvdEnt;
 extern DvdEnt *lbl_801FFAAC;
 extern s32 lbl_801FFAB8;
@@ -2968,6 +2969,33 @@ void fn_800FB9AC(void) {
     if (*(s32 *)(sram + 0x4C) != 0) {
         *flush = 0x40;
     }
+}
+
+s32 fn_800FBA0C(s32 arg0, s32 arg1, s32 arg2) {
+    extern s32 EXISelect(s32, s32, s32);
+    extern s32 EXIImm(s32, s32 *, s32, s32, s32);
+    extern s32 EXISync(s32);
+    s32 cmd;
+    s32 err;
+
+    if (EXILock(0, 1, (u32)fn_800FB9AC) == 0) {
+        return 0;
+    }
+    if (EXISelect(0, 1, 3) == 0) {
+        EXIUnlock(0);
+        return 0;
+    }
+    arg1 <<= 6;
+    cmd = (arg1 + 0x100) | 0xA0000000;
+    err = !EXIImm(0, &cmd, 4, 1, 0);
+    err |= !EXISync(0);
+    err |= !fn_800FE4B0(0, arg0, arg2, 1);
+    err |= !EXIDeselect(0);
+    EXIUnlock(0);
+    if (err) {
+        return 0;
+    }
+    return 1;
 }
 
 #pragma peephole off
