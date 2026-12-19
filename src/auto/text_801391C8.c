@@ -1,7 +1,7 @@
 /* Functions from 0x801391C8 to 0x8017882C, found by decomp-toolkit. */
 #include "common.h"
 #define SETUP_80177E80(ioff, o) \
-    { u32 v; u32 *p = (u32 *)(base + *(u32 *)(a1 + (ioff))); \
+    { u32 *p = (u32 *)(base + *(u32 *)(a1 + (ioff))); u32 v; \
     v = *p; \
     *(u32 *)(c + (o) + 4) = v; \
     if (v == 0) *(u32 *)(c + (o)) = 0; else *(u32 *)(c + (o)) = (u32)(p + 1); } \
@@ -21976,7 +21976,6 @@ extern void fn_80177004(void *, s32, s32, s32);
 void fn_80177E80(u8 **arg0, u8 *a1, s32 arg2, s32 arg3, s32 arg4) {
     u8 *base = a1 + 0x4c;
     u8 *c = *arg0;
-    u32 *p;
     s32 *q;
     c[0x6cd0] = a1[1];
     c[0x6cd1] = a1[0];
