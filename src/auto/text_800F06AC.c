@@ -3672,7 +3672,7 @@ s32 fn_800FA93C(s32 arg0) {
     return 1;
 }
 
-extern void __OSUnhandledException();
+extern void __OSUnhandledException(u8, u32 *, u32, u32);
 void MEMIntrruptHandler(void) {
     volatile u16 *mem = (volatile u16 *)0xCC004000;
     u32 addr;
