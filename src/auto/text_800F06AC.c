@@ -3047,6 +3047,26 @@ void fn_800F6FCC(void *alarm, int unused, long long tick, int handler) {
 }
 
 extern void PPCMtdec(u32);
+typedef struct DAlarm {
+    void (*handler)(struct DAlarm *, void *);
+    u32 tag;
+    s64 fire;
+    struct DAlarm *prev;
+    struct DAlarm *next;
+    s64 period;
+} DAlarm;
+
+static void DSetTimer(DAlarm *alarm) {
+    s64 delta = alarm->fire - __OSGetSystemTime();
+    if (delta < 0) {
+        PPCMtdec(0);
+    } else if (delta < 0x80000000LL) {
+        PPCMtdec((u32)delta);
+    } else {
+        PPCMtdec(0x7FFFFFFF);
+    }
+}
+
 void fn_800F7034(void *arg0) {
     AlarmT *alarm = arg0;
     AlarmT *p;
