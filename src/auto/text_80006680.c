@@ -21428,6 +21428,36 @@ s32 fn_8006D0BC(void *arg0, s32 arg1) {
     return 0;
 }
 
+typedef struct Fn6D1D8Slot {
+    s32 unk0;
+    u32 *unk4;
+    u8 pad8[0x50];
+    u32 *unk58;
+    u8 pad5C[4];
+} Fn6D1D8Slot;
+
+typedef struct Fn6D1D8Ctx {
+    u8 pad0[4];
+    s32 unk4;
+    u32 unk8;
+    s32 unkC;
+    u32 unk10;
+    u32 *unk14;
+    s32 unk18;
+    s32 unk1C;
+    s32 unk20;
+    s32 unk24;
+    s32 unk28;
+    s32 unk2C;
+} Fn6D1D8Ctx;
+
+typedef struct Fn6D1D8Obj {
+    u8 pad0[4];
+    s32 unk4;
+    u8 pad8[8];
+    Fn6D1D8Ctx *unk10;
+} Fn6D1D8Obj;
+
 s32 fn_8006D474(u8 *arg0, s32 a1, u32 *arg2) {
     extern u8 lbl_801856A8[];
     u8 *s = *(u8 **)(arg0 + 0x10);
