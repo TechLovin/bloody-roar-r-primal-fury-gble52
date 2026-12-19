@@ -4660,7 +4660,8 @@ s32 fn_800F8EF4(u16 c) {
             lo = c & 0xFF;
             row = c >> 8;
             lo -= 0x40;
-            row = (row - 0x88) * 0xBC;
+            row -= 0x88;
+            row *= 0xBC;
             if (lo >= 0x40) lo--;
             if (lo >= 0xBC) return 0;
             return row + lo + 0x2BE;
@@ -4669,7 +4670,8 @@ s32 fn_800F8EF4(u16 c) {
             lo = c & 0xFF;
             row = c >> 8;
             lo -= 0x40;
-            row = (row - 0x81) * 0xBC;
+            row -= 0x81;
+            row *= 0xBC;
             if (lo >= 0x40) lo--;
             if (lo >= 0xBC) return 0;
             return lbl_8019F5A0[row + lo];
@@ -5892,7 +5894,7 @@ s32 fn_800FBA0C(s32 arg0, s32 arg1, s32 arg2) {
     return !err;
 }
 
-static s32 ReadSram(void *buffer) {
+static inline s32 ReadSram(void *buffer) {
     extern void DCInvalidateRange(void *, u32);
     extern s32 EXIDma(s32, void *, s32, s32, u32);
     extern s32 EXISelect(s32, s32, s32);
@@ -11937,7 +11939,7 @@ void fn_80108C70(s32 arg0, u32 arg1) {
     extern u32 lbl_801FFB34;
     extern u32 lbl_801FFB38;
     s32 ints;
-    u32 mask = 0x80000000U >> arg0;
+    s32 mask = (s32)(0x80000000U >> arg0);
     u32 type;
     if (lbl_801FFB24 & mask) {
         lbl_801FFB30 &= ~mask;
