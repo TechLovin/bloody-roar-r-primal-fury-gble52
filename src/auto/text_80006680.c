@@ -16532,10 +16532,10 @@ void fn_80039694(void *self, int unused) {
 void fn_8003999C(void *arg0, s32 arg1) {
     Fn3999C *p = arg0;
     extern f32 lbl_80200680;
-    s16 ang;
+    s32 ang;
     s32 out;
     s32 lim;
-    s32 a, s;
+    s32 a, s, s2, s3, s4, s5, s6, s7;
     Fn3999CTgt *obj;
     s32 flags;
 
@@ -16546,13 +16546,13 @@ void fn_8003999C(void *arg0, s32 arg1) {
     if (((s ^ a) - s) > 0x4000) {
         p->f124 = p->f124 | 0x400000;
     }
-    ang = p->f19C - (s32) (lbl_80200680 * p->f108->f38->f30);
+    ang = (s16) (p->f19C - (s32) (lbl_80200680 * p->f108->f38->f30));
     s = ang >> 31;
     if (((s ^ ang) - s) > 0x3555) {
         p->f124 = p->f124 | 0x400;
     }
-    s = ang >> 31;
-    if (((s ^ ang) - s) > 0x5555) {
+    s2 = ang >> 31;
+    if (((s2 ^ ang) - s2) > 0x5555) {
         p->f124 = p->f124 | 0x100000;
     }
     obj = p->f38;
@@ -16561,9 +16561,9 @@ void fn_8003999C(void *arg0, s32 arg1) {
             if (p->f124 & 0x20000) {
                 lim = (p->f218 * 0xB60) / 256;
                 if (p->f124 & 0x08000000) {
-                    s = ang >> 31;
-                    if (((s ^ ang) - s) > p->f1DC || (p->f1AC & 4)) {
-                        ang = ang - 0x8000;
+                    s3 = ang >> 31;
+                    if (((s3 ^ ang) - s3) > p->f1DC || (p->f1AC & 4)) {
+                        ang = (s16) (ang - 0x8000);
                         out = -lim;
                         if (ang >= out) {
                             if (ang > lim) ang = lim;
@@ -16571,8 +16571,8 @@ void fn_8003999C(void *arg0, s32 arg1) {
                         }
                     }
                 } else {
-                    s = ang >> 31;
-                    if (((s ^ ang) - s) < p->f1DC || (p->f1AC & 4)) {
+                    s3 = ang >> 31;
+                    if (((s3 ^ ang) - s3) < p->f1DC || (p->f1AC & 4)) {
                         out = -lim;
                         if (ang >= out) {
                             if (ang > lim) ang = lim;
@@ -16584,17 +16584,17 @@ void fn_8003999C(void *arg0, s32 arg1) {
                 flags = p->f128;
                 if (flags & 0x02000000) {
                     lim = (p->f218 * 0x222) / 256;
-                    s = ang >> 31;
-                    if (((s ^ ang) - s) <= 0x2AAA) {
+                    s4 = ang >> 31;
+                    if (((s4 ^ ang) - s4) <= 0x2AAA) {
                         out = -lim;
                         if (ang >= out) {
                             if (ang <= lim) lim = ang;
                             out = lim;
                         }
                     } else {
-                        s = ang >> 31;
-                        if (((s ^ ang) - s) >= 0x5555) {
-                            ang = ang - 0x8000;
+                        s5 = ang >> 31;
+                        if (((s5 ^ ang) - s5) >= 0x5555) {
+                            ang = (s16) (ang - 0x8000);
                             out = -lim;
                             if (ang >= out) {
                                 if (ang <= lim) lim = ang;
@@ -16604,17 +16604,17 @@ void fn_8003999C(void *arg0, s32 arg1) {
                     }
                 } else if ((flags & 0x08000000) && (obj->f120 & 0x02000000)) {
                     lim = (p->f218 * 0x5B0) / 256;
-                    s = ang >> 31;
-                    if (((s ^ ang) - s) <= 0x2AAA) {
+                    s6 = ang >> 31;
+                    if (((s6 ^ ang) - s6) <= 0x2AAA) {
                         out = -lim;
                         if (ang >= out) {
                             if (ang <= lim) lim = ang;
                             out = lim;
                         }
                     } else {
-                        s = ang >> 31;
-                        if (((s ^ ang) - s) >= 0x5555) {
-                            ang = ang - 0x8000;
+                        s7 = ang >> 31;
+                        if (((s7 ^ ang) - s7) >= 0x5555) {
+                            ang = (s16) (ang - 0x8000);
                             out = -lim;
                             if (ang >= out) {
                                 if (ang <= lim) lim = ang;
@@ -37800,7 +37800,9 @@ s32 fn_800BF280(u8 *arg0, s32 arg1) {
     u32 i;
     s32 **r;
     s32 k = 2;
+    s32 t;
     u32 *b = (u32 *)&lbl_80197A98;
+    u32 *tab = b + 200;
     switch (arg1 & 3) {
     default:
         *(s32 *)(arg0 + 0x144) = 0;
@@ -37809,7 +37811,7 @@ s32 fn_800BF280(u8 *arg0, s32 arg1) {
     case 1:
         fn_800BF6CC((s32)b + 0x330, 2);
         if (b[202] == 0) return 0;
-        r = (s32 **)fn_800C52C8((void *)b[k + 200], 0);
+        r = (s32 **)fn_800C52C8((void *)tab[k], 0);
         if (r == 0) return 0;
         *(s32 *)(arg0 + 0x144) = (*r)[2];
         *(s32 *)(arg0 + 0x148) = 0;
@@ -37817,7 +37819,7 @@ s32 fn_800BF280(u8 *arg0, s32 arg1) {
     case 2:
         fn_800BF6CC((s32)b + 0x344, 2);
         if (b[202] == 0) return 0;
-        r = (s32 **)fn_800C52C8((void *)b[k + 200], 0);
+        r = (s32 **)fn_800C52C8((void *)tab[k], 0);
         if (r == 0) return 0;
         *(s32 *)(arg0 + 0x144) = r[0][2];
         *(s32 *)(arg0 + 0x148) = r[1][2];
@@ -37825,42 +37827,41 @@ s32 fn_800BF280(u8 *arg0, s32 arg1) {
     case 3:
         fn_800BF6CC((s32)b + 0x358, 2);
         if (b[202] == 0) return 0;
-        r = (s32 **)fn_800C52C8((void *)b[k + 200], 0);
+        r = (s32 **)fn_800C52C8((void *)tab[k], 0);
         if (r == 0) return 0;
         *(s32 *)(arg0 + 0x144) = (*r)[2];
         *(s32 *)(arg0 + 0x148) = 0;
         break;
     }
-    switch (arg1 & 0xF0) {
+    t = arg1 & 0xF0;
+    arg1 = 3;
+    switch (t) {
     default:
-        arg1 = 3;
         fn_800BF6CC((s32)b + 0x368, 3);
         if (b[203] == 0) return 0;
         *(s32 *)(arg0 + 0x140) = 1;
-        r = (s32 **)fn_800C52C8((void *)b[arg1 + 200], 0);
+        r = (s32 **)fn_800C52C8((void *)tab[arg1], 0);
         if (r == 0) return 0;
         *(s32 *)(arg0 + 0x14C) = (*r)[2];
         *(s32 *)(arg0 + 0x16C) = 0;
         return 3;
     case 16:
-        arg1 = 3;
         fn_800BF6CC((s32)b + 0x37C, 3);
         if (b[203] == 0) return 0;
         *(s32 *)(arg0 + 0x140) = 8;
         for (i = 0; i < *(u32 *)(arg0 + 0x140); i++) {
-            r = (s32 **)fn_800C52C8((void *)b[arg1 + 200], i);
+            r = (s32 **)fn_800C52C8((void *)tab[arg1], i);
             if (r == 0) return 0;
             *(s32 *)(arg0 + 0x14C + i * 4) = (*r)[2];
         }
         *(s32 *)(arg0 + 0x16C) = r[1][2];
         return 0xAAAA;
     case 32:
-        arg1 = 3;
         fn_800BF6CC((s32)b + 0x38C, 3);
         if (b[203] == 0) return 0;
         *(s32 *)(arg0 + 0x140) = 4;
         for (i = 0; i < *(u32 *)(arg0 + 0x140); i++) {
-            r = (s32 **)fn_800C52C8((void *)b[arg1 + 200], i);
+            r = (s32 **)fn_800C52C8((void *)tab[arg1], i);
             if (r == 0) return 0;
             *(s32 *)(arg0 + 0x14C + i * 4) = (*r)[2];
         }
@@ -45689,16 +45690,3 @@ void *__va_arg(__va_list_struct *ap, unsigned char type) {
 }
 typedef struct Ent { s32 a; s32 b; s32 c; s32 d; u8 e; u8 pad; u16 f; s32 g; } Ent;
 extern void fn_800B1104(void);
-typedef struct Pad40 {
-    s32 f0; f32 f4, f8, fC, f10, f14, f18;
-    u32 f1C, f20, f24, f28, f2C;
-    s32 f30, f34, f38, f3C;
-} Pad40;
-typedef struct PadIn {
-    u8 pad[0x2C4];
-    u32 c4, c8, cc, d0;
-    u8 pad2[8];
-    s32 dc;
-    u8 pad3[4];
-    Pad40 e[2];
-} PadIn;
