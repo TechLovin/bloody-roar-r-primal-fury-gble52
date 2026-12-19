@@ -17,6 +17,7 @@ void fn_80133748(SndObj *obj, f32 a, f32 b, f32 c, f32 d, f32 e) {
     u8 *p;
     f32 t;
     s32 v;
+    u16 w;
     if (obj->flags & 0x100000) {
         t = lbl_80201A00 * (obj->vol * a);
         v = (s32)t;
@@ -31,7 +32,12 @@ void fn_80133748(SndObj *obj, f32 a, f32 b, f32 c, f32 d, f32 e) {
     t = lbl_80201A14 * (lbl_80201A04 - d);
     fn_801240B4(h, 0x83, ((u8)(s32)t > 0x7F) ? 0x7F : (s32)t);
     t = lbl_80201A18 * e;
-    fn_8012419C(h, 0x84, (fn_800EC0A0(t) > 0x3FFF) ? 0x3FFF : fn_800EC0A0(t));
+    if (fn_800EC0A0(t) > 0x3FFF) {
+        w = 0x3FFF;
+    } else {
+        w = fn_800EC0A0(t);
+    }
+    fn_8012419C(h, 0x84, w);
     if (obj->list != 0) {
         p = obj->list->items;
         for (i = 0; i < obj->list->count; i++) {
