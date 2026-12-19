@@ -18996,7 +18996,7 @@ void fn_80034170(void *arg0) {
 }
 
 extern s32 fn_80034B90(void *, f32 *);
-extern void fn_8003534C(void *);
+extern s32 fn_8003534C(void *);
 #define F32_(p, o) (*(f32 *)((u8 *)(p) + (o)))
 #define U32_(p, o) (*(u32 *)((u8 *)(p) + (o)))
 typedef struct BtlObjC {
