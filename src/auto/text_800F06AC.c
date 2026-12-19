@@ -3937,6 +3937,51 @@ void OSClearContext(OSCtx *ctx) {
     }
 }
 
+void OSDumpContext(void *ctx) {
+    extern u32 fn_800EC0A0(f64);
+    DumpCtx *context = (DumpCtx *)ctx;
+    u32 i;
+    u32 *p;
+    OSReport("------------------------- Context 0x%08x -------------------------\n", context);
+    for (i = 0; i < 16; i++) {
+        OSReport("r%-2d  = 0x%08x (%14d)  r%-2d  = 0x%08x (%14d)\n", i, context->gpr[i], context->gpr[i], i + 16, context->gpr[i + 16], context->gpr[i + 16]);
+    }
+    OSReport("LR   = 0x%08x                   CR   = 0x%08x\n", context->lr, context->cr);
+    OSReport("SRR0 = 0x%08x                   SRR1 = 0x%08x\n", context->srr0, context->srr1);
+    OSReport("\nGQRs----------\n");
+    for (i = 0; i < 4; i++) {
+        OSReport("gqr%d = 0x%08x \t gqr%d = 0x%08x\n", i, context->gqr[i], i + 4, context->gqr[i + 4]);
+    }
+    if (context->state & 1) {
+        DumpCtx fpuContext;
+        s32 enabled;
+        DumpCtx *currentContext;
+        enabled = OSDisableInterrupts();
+        currentContext = *(DumpCtx **)0x800000D4;
+        fpuContext.mode = 0;
+        fpuContext.state = 0;
+        if (&fpuContext == *(DumpCtx **)0x800000D8) *(DumpCtx **)0x800000D8 = 0;
+        OSSetCurrentContext(&fpuContext);
+        OSReport("\n\nFPRs----------\n");
+        for (i = 0; i < 32; i += 2) {
+            OSReport("fr%d \t= %d \t fr%d \t= %d\n", i, fn_800EC0A0(context->fpr[i]), i + 1, fn_800EC0A0(context->fpr[i + 1]));
+        }
+        OSReport("\n\nPSFs----------\n");
+        for (i = 0; i < 32; i += 2) {
+            OSReport("ps%d \t= 0x%x \t ps%d \t= 0x%x\n", i, fn_800EC0A0(context->psf[i]), i + 1, fn_800EC0A0(context->psf[i + 1]));
+        }
+        fpuContext.mode = 0;
+        fpuContext.state = 0;
+        if (&fpuContext == *(DumpCtx **)0x800000D8) *(DumpCtx **)0x800000D8 = 0;
+        OSSetCurrentContext(currentContext);
+        OSRestoreInterrupts(enabled);
+    }
+    OSReport("\nAddress:      Back Chain    LR Save\n");
+    for (i = 0, p = (u32 *)context->gpr[1]; p && (u32)p != 0xffffffff && i++ < 16; p = (u32 *)*p) {
+        OSReport("0x%08x:   0x%08x    0x%08x\n", p, p[0], p[1]);
+    }
+}
+
 void __OSContextInit(void) {
     extern void OSSwitchFPUContext(void);
     __OSSetExceptionHandler(7, (u32)OSSwitchFPUContext);
@@ -6964,6 +7009,7 @@ s32 SITransfer(s32 chan, u32 output, u32 outputBytes, u32 input, u32 inputBytes,
 }
 
 extern s64 TypeTime_801D0A20[];
+extern u32 lbl_801FF9F8;
 extern void GetTypeCallback();
 u32 SIGetType(s32 chan) {
     static u32 cmdTypeAndStatus = 0;
@@ -9101,6 +9147,89 @@ void fn_801067D0(void) {
     }
     M2C_FIELD(p, s32 *, 0xC) = 1;
     fn_80106A18(lbl_801FFAC8);
+}
+
+void fn_80106A18(s32 *blk) {
+    extern void (*lbl_801FFB0C)(s32 *);
+    extern s32 lbl_801FFADC;
+    extern s32 *lbl_801FFAC8;
+    extern void fn_801042B8(s32, s32, s32, void *);
+    lbl_801FFB0C = fn_80106A18;
+    switch (blk[2]) {
+    case 5:
+        ((volatile u32 *)0xCC006000)[1] = ((volatile u32 *)0xCC006000)[1];
+        blk[7] = 0x20;
+        fn_80104610(blk[6], (s32)fn_80106CD8);
+        break;
+    case 1:
+    case 4: {
+        u32 rem;
+        ((volatile u32 *)0xCC006000)[1] = ((volatile u32 *)0xCC006000)[1];
+        rem = blk[5] - blk[8];
+        if (rem > 0x80000) {
+            rem = 0x80000;
+        }
+        blk[7] = rem;
+        fn_801042B8(blk[6] + blk[8], blk[7], blk[4] + blk[8], fn_80106CD8);
+        break;
+    }
+    case 2:
+        ((volatile u32 *)0xCC006000)[1] = ((volatile u32 *)0xCC006000)[1];
+        fn_80104550(blk[4], (s32)fn_80106CD8);
+        break;
+    case 3:
+        fn_801046B4(fn_80106CD8);
+        break;
+    case 15:
+        fn_801046B4(fn_80106CD8);
+        break;
+    case 6:
+        ((volatile u32 *)0xCC006000)[1] = ((volatile u32 *)0xCC006000)[1];
+        if (lbl_801FFADC != 0) {
+            lbl_801FFAC8[7] = 0;
+            fn_80104900(0, (s32)fn_80106CD8);
+        } else {
+            lbl_801FFAC8[7] = 1;
+            fn_80104868(0, blk[5], blk[4], (s32)fn_80106CD8);
+        }
+        break;
+    case 7:
+        ((volatile u32 *)0xCC006000)[1] = ((volatile u32 *)0xCC006000)[1];
+        fn_80104868(0x10000, 0, 0, (s32)fn_80106CD8);
+        break;
+    case 8:
+        ((volatile u32 *)0xCC006000)[1] = ((volatile u32 *)0xCC006000)[1];
+        lbl_801FFADC = 1;
+        fn_80104868(0, 0, 0, (s32)fn_80106CD8);
+        break;
+    case 9:
+        ((volatile u32 *)0xCC006000)[1] = ((volatile u32 *)0xCC006000)[1];
+        fn_80104900(0, (s32)fn_80106CD8);
+        break;
+    case 10:
+        ((volatile u32 *)0xCC006000)[1] = ((volatile u32 *)0xCC006000)[1];
+        fn_80104900(0x10000, (s32)fn_80106CD8);
+        break;
+    case 11:
+        ((volatile u32 *)0xCC006000)[1] = ((volatile u32 *)0xCC006000)[1];
+        fn_80104900(0x20000, (s32)fn_80106CD8);
+        break;
+    case 12:
+        ((volatile u32 *)0xCC006000)[1] = ((volatile u32 *)0xCC006000)[1];
+        fn_80104900(0x30000, (s32)fn_80106CD8);
+        break;
+    case 13:
+        ((volatile u32 *)0xCC006000)[1] = ((volatile u32 *)0xCC006000)[1];
+        fn_8010498C(blk[4], blk[5], (s32)fn_80106CD8);
+        break;
+    case 14:
+        ((volatile u32 *)0xCC006000)[1] = ((volatile u32 *)0xCC006000)[1];
+        blk[7] = 0x20;
+        fn_801047CC(blk[6], (s32)fn_80106CD8);
+        break;
+    case 0:
+        break;
+    }
 }
 
 s32 fn_801072AC(void *p, s32 arg1, s32 arg2, s32 arg3, void *arg4, s32 arg5) {
@@ -15504,6 +15633,73 @@ void fn_80118DA4(s32 arg0, u32 arg1, u8 arg2) {
 
 void fn_80118E30(void) {
     *(s8 *)0xCC008000 = 0x48;
+}
+
+void fn_80118E40(u32 dst, s32 type, u32 src, u32 mtx, u8 norm, u32 pt) {
+    u32 reg = 0;
+    u32 row = 5;
+    u32 form = 0;
+    u32 *p;
+    switch (src) {
+    case 0: row = 0; form = 1; break;
+    case 1: row = 1; form = 1; break;
+    case 2: row = 3; form = 1; break;
+    case 3: row = 4; form = 1; break;
+    case 19: row = 2; break;
+    case 20: row = 2; break;
+    case 4: row = 5; break;
+    case 5: row = 6; break;
+    case 6: row = 7; break;
+    case 7: row = 8; break;
+    case 8: row = 9; break;
+    case 9: row = 10; break;
+    case 10: row = 11; break;
+    case 11: row = 12; break;
+    }
+    switch (type) {
+    case 0:
+        SETF(reg, 1, 1, 0);
+        SETF(reg, 1, 2, form);
+        SETF(reg, 5, 7, row);
+        break;
+    case 1:
+        SETF(reg, 1, 1, 1);
+        SETF(reg, 1, 2, form);
+        SETF(reg, 5, 7, row);
+        break;
+    case 2: case 3: case 4: case 5: case 6: case 7: case 8: case 9:
+        SETF(reg, 1, 2, form);
+        SETF(reg, 3, 4, 1);
+        SETF(reg, 5, 7, row);
+        SETF(reg, 3, 12, src - 12);
+        SETF(reg, 3, 15, type - 2);
+        break;
+    case 10:
+        SETF(reg, 1, 2, form);
+        SETF(reg, 3, 4, src == 19 ? 2 : 3);
+        SETF(reg, 5, 7, 2);
+        break;
+    }
+    GXWGFifo.u8 = 0x10;
+    GXWGFifo.u32 = dst + 0x1040;
+    GXWGFifo.u32 = reg;
+    reg = 0;
+    SETF(reg, 8, 0, pt - 0x40);
+    SETF(reg, 1, 8, norm);
+    GXWGFifo.u8 = 0x10;
+    GXWGFifo.u32 = dst + 0x1050;
+    GXWGFifo.u32 = reg;
+    switch (dst) {
+    case 0: p = (u32 *)((u8 *)gx + 0x80); SETF(*p, 6, 6, mtx); break;
+    case 1: p = (u32 *)((u8 *)gx + 0x80); SETF(*p, 6, 12, mtx); break;
+    case 2: p = (u32 *)((u8 *)gx + 0x80); SETF(*p, 6, 18, mtx); break;
+    case 3: p = (u32 *)((u8 *)gx + 0x80); SETF(*p, 6, 24, mtx); break;
+    case 4: p = (u32 *)((u8 *)gx + 0x84); SETF(*p, 6, 0, mtx); break;
+    case 5: p = (u32 *)((u8 *)gx + 0x84); SETF(*p, 6, 6, mtx); break;
+    case 6: p = (u32 *)((u8 *)gx + 0x84); SETF(*p, 6, 12, mtx); break;
+    default: p = (u32 *)((u8 *)gx + 0x84); SETF(*p, 6, 18, mtx); break;
+    }
+    fn_8011E094(dst + 1);
 }
 
 void fn_80119110(u8 arg0) {
