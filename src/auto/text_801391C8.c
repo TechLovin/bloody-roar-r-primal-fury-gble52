@@ -381,6 +381,8 @@ typedef struct LNode14179C {
     struct LNode14179C *next;
 } LNode14179C;
 void fn_8014167C(void *);
+typedef struct Obj14167C { void *vt; u16 cnt; u16 pad; s32 unk8; } Obj14167C;
+typedef struct LNode14167C { struct LNode14167C *next; struct { u8 pad[0xA]; u16 prio; } *data; } LNode14167C;
 void fn_801437A8(void *arg0, s32 arg1);
 void fn_801436D0(void *arg0, s32 arg1);
 void fn_80143D30(void *arg0, void *arg1);
@@ -872,29 +874,33 @@ s32 fn_8013A168(u32 arg0) {
 
 void fn_8013A978(Node8013A978 *node) {
     extern char lbl_801A54C0[];
-    Node8013A978 *n;
     Glob8013A978 *g = (Glob8013A978 *)lbl_801A54C0;
     for (; node != NULL; node = node->next) {
         if (node->fC == 0xFF) {
             continue;
         }
         if (node->f4C & 0x01000000) {
-            *(s32 *)(lbl_801A54C0 + 0x1E8) = fn_8013D77C();
-            *(s32 *)(lbl_801A54C0 + 0x1EC) = node->fA4;
+            s32 *p1E8 = (s32 *)(lbl_801A54C0 + 0x1E8);
+            s32 *p1EC = (s32 *)(lbl_801A54C0 + 0x1EC);
+            s32 *p1F8 = (s32 *)(lbl_801A54C0 + 0x1F8);
+            s32 *p21C = (s32 *)(lbl_801A54C0 + 0x21C);
+            u8 *p214 = (u8 *)(lbl_801A54C0 + 0x214);
+            *p1E8 = fn_8013D77C();
+            *p1EC = node->fA4;
             g->f1F0 = node->fC;
-            *(s32 *)(lbl_801A54C0 + 0x1F8) = 0;
-            *(s32 *)(lbl_801A54C0 + 0x21C) = 0;
-            *(u8 *)(lbl_801A54C0 + 0x214) = 0;
+            *p1F8 = 0;
+            *p21C = 0;
+            *p214 = 0;
             fn_8013D7D8((S_8013D7D8 *)&g->f1E0);
-            *(s32 *)(lbl_801A54C0 + 0x1E8) = fn_8013D77C();
-            *(s32 *)(lbl_801A54C0 + 0x1EC) = node->fA4 + 1;
-            *(s32 *)(lbl_801A54C0 + 0x1F8) = 1;
-            *(s32 *)(lbl_801A54C0 + 0x21C) = 1;
-            *(u8 *)(lbl_801A54C0 + 0x214) = 1;
+            *p1E8 = fn_8013D77C();
+            *p1EC = node->fA4 + 1;
+            *p1F8 = 1;
+            *p21C = 1;
+            *p214 = 1;
             fn_8013D7D8((S_8013D7D8 *)&g->f1E0);
         }
         if (node->f4C & 0x100) {
-            n = node;
+            Node8013A978 *n = node;
             while (n != NULL && (n->f4C & 0xF) == 3) {
                 g->f174 = fn_8013D77C();
                 g->f178 = n->fA4;
@@ -3643,6 +3649,47 @@ void fn_80146DFC(O146 *arg0, E146 **arg1) {
                 }
             }
         }
+    }
+}
+
+void fn_80146EF8(void *arg0, void *arg1) {
+    extern void fn_80146DFC(void *, void *);
+    extern void fn_8014BC2C(void *);
+    extern void *fn_80156030(int, u32, int);
+    extern M2C_UNK fn_801615F4(M2C_UNK *, M2C_UNK, M2C_UNK *);
+    extern char lbl_801A62C8[];
+    extern M2C_UNK lbl_801FF120;
+    char *base = lbl_801A62C8;
+    u16 *p;
+    void *res;
+    while (arg0 != NULL && arg1 != NULL) {
+        if (arg0 != NULL && arg1 != NULL) {
+            switch (*(u16 *)((char *)arg0 + 0xC) & 0x3000) {
+            case 0x2000:
+                fn_80146DFC(*(void **)((char *)arg0 + 0x14), *(void **)((char *)arg1 + 0x14));
+                break;
+            case 0:
+                fn_8014BC2C(*(void **)((char *)arg0 + 0x14));
+                *(void **)((char *)arg0 + 0x14) = NULL;
+                if (*(u32 *)((char *)arg1 + 0x14) != 0) {
+                    *(void **)((char *)arg0 + 0x14) = fn_80156030(0, *(u32 *)((char *)arg1 + 0x14), 0);
+                    if (*(void **)((char *)arg0 + 0x14) == NULL) {
+                        fn_801615F4(&lbl_801FF120, 0x2E5, (M2C_UNK *)(base + 0xE0));
+                    }
+                    res = *(void **)((char *)arg0 + 0x14);
+                    if (res != NULL) {
+                        p = (u16 *)((char *)res + 6);
+                        *p = *p + 1;
+                        if (*p == 0) {
+                            fn_801615F4((M2C_UNK *)(base + 0xAC), 0x9E, (M2C_UNK *)(base + 0xB8));
+                        }
+                    }
+                }
+                break;
+            }
+        }
+        arg0 = *(void **)((char *)arg0 + 4);
+        arg1 = *(void **)((char *)arg1 + 4);
     }
 }
 
