@@ -1,5 +1,9 @@
 /* Functions from 0x801391C8 to 0x8017882C, found by decomp-toolkit. */
 #include "common.h"
+typedef struct TexInfo { u32 unk0; u32 unk4; s32 unk8; u16 unkC; } TexInfo;
+typedef struct DrawInfo { u32 unk0; u16 unk4; u16 unk6; s32 unk8; u32 unkC; f32 unk10; f32 unk14; } DrawInfo;
+typedef struct MatInfo { s32 unk0; f32 unk4; u8 unk8; u8 unk9; s32 unkC; } MatInfo;
+typedef struct DrawNode { u8 pad0[8]; struct DrawNode *next; s32 unkC; u8 pad10[0x30]; s32 unk40; s32 unk44; u8 pad48[0xC]; s32 unk54; DrawInfo *unk58; TexInfo *unk5C; MatInfo *unk60; u8 pad64[8]; TexInfo **unk6C; u8 unk70; } DrawNode;
 typedef struct N8013FD34 N8013FD34;
 struct N8013FD34 {
     N8013FD34 *p0; N8013FD34 *p4; N8013FD34 *p8; N8013FD34 *pC; N8013FD34 *p10; u32 f14; N8013FD34 *p18;
@@ -3729,11 +3733,11 @@ void fn_8013FBFC(FBNode *node, s32 flags, s32 a, s32 b, s32 c) {
 extern char lbl_801FF0C0, lbl_801FF0CC;
 void fn_8013FD34(N8013FD34 *n, s32 a, s32 b, s32 c, s32 d) {
     N8013FD34 *p, *q, *r, *s;
-    s32 m;
+    s32 m, t;
     if (n == NULL) fn_801615F4(&lbl_801FF0C0, 0x2CB, &lbl_801FF0CC);
     m = a & 0x20;
     if (m != 0 && n->p7C != NULL) fn_8013F9F8(n->p7C, n, 6, b, c, d);
-    if (!(n->f14 & 0x4020)) {
+    if (visible_8013FD34(n)) {
         for (p = n->p18; p != NULL; p = p->p4) {
             if ((a & 4) != 0 && p->p10 != NULL) fn_8013F9F8(p->p10, p, 3, b, c, d);
             q = p->p8;
@@ -3746,17 +3750,18 @@ void fn_8013FD34(N8013FD34 *n, s32 a, s32 b, s32 c, s32 d) {
             }
         }
     }
+    t = a & 0x200;
     for (q = n->p80; q != NULL; q = q->p0) {
-        if ((a & 0x200) != 0 && q->p18 != NULL) fn_8013F9F8(q->p18, q, 10, b, c, d);
+        if (t != 0 && q->p18 != NULL) fn_8013F9F8(q->p18, q, 10, b, c, d);
     }
     if (!(n->f14 & 0x1000)) {
         for (n = n->p10; n != NULL; n = n->p8) {
             r = n;
             if (n == NULL) fn_801615F4(&lbl_801FF0C0, 0x2CB, &lbl_801FF0CC);
             if (m != 0 && n->p7C != NULL) fn_8013F9F8(r->p7C, r, 6, b, c, d);
-            if (!(n->f14 & 0x4020)) fn_8013FBFC((FBNode *)r->p18, a, b, c, d);
+            if (visible_8013FD34(n)) fn_8013FBFC((FBNode *)r->p18, a, b, c, d);
             for (q = n->p80; q != NULL; q = q->p0) {
-                if ((a & 0x200) != 0 && q->p18 != NULL) fn_8013F9F8(q->p18, q, 10, b, c, d);
+                if (t != 0 && q->p18 != NULL) fn_8013F9F8(q->p18, q, 10, b, c, d);
             }
             if (!(n->f14 & 0x1000)) {
                 for (s = n->p10; s != NULL; s = s->p8) fn_8013FD34(s, a, b, c, d);
