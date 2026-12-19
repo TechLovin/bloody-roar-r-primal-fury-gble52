@@ -4222,8 +4222,8 @@ void fn_8014D808(void *arg0) {
     Nd *o = arg0;
     Nd *b;
     Nd *a;
+    u32 fl;
     s32 r;
-    s32 r2;
 
     o->flags |= 0x40;
     if (!(o->flags & 0x1000)) {
@@ -4232,8 +4232,8 @@ void fn_8014D808(void *arg0) {
                 if (a == NULL) {
                     fn_801615F4(&lbl_801FF148, 0x232, &lbl_801FF150);
                 }
-                r = 0;
-                if (!(a->flags & 0x800000) && (a->flags & 0x40)) r = 1;
+                fl = a->flags;
+                r = (!(fl & 0x800000) && (fl & 0x40));
                 if (r == 0) {
                     a->flags |= 0x40;
                     if (!(a->flags & 0x1000)) {
@@ -4242,9 +4242,9 @@ void fn_8014D808(void *arg0) {
                                 if (b == NULL) {
                                     fn_801615F4(&lbl_801FF148, 0x232, &lbl_801FF150);
                                 }
-                                r2 = 0;
-                                if (!(b->flags & 0x800000) && (b->flags & 0x40)) r2 = 1;
-                                if (r2 == 0) {
+                                fl = b->flags;
+                                r = (!(fl & 0x800000) && (fl & 0x40));
+                                if (r == 0) {
                                     fn_8014D808(b);
                                 }
                             }
