@@ -7,11 +7,11 @@ static inline Chunk *findChunk(s32 *hdr, s32 off, u16 id) {
     Chunk *p;
     if (hdr == NULL) return NULL;
     p = (Chunk *)((char *)hdr + *(s32 *)((char *)hdr + off));
-    while (p->id != id) {
+    for (;;) {
+        if (p->id == id) return p;
         p = (Chunk *)((char *)p + p->size);
         if ((u32)(p->size + 0x10000) == 0xffff) return NULL;
     }
-    return p;
 }
 
 extern void fn_8012834C(void *);
@@ -34,15 +34,15 @@ void fn_8012E9DC(u16 id, s32 *hdr, u8 type, u32 flag) {
         } else fn_8012865C();
         break;
     case 2:
+        id |= 0x4000;
         if (flag == 0) {
-            id |= 0x4000;
             c = findChunk(hdr, 8, id);
             if (c != NULL) fn_80127028((char *)c + 8); else fn_80127028(NULL);
         } else fn_80127218();
         break;
     case 3:
+        id |= 0x8000;
         if (flag == 0) {
-            id |= 0x8000;
             c = findChunk(hdr, 12, id);
             if (c != NULL) fn_8012739C((char *)c + 12, (u16)*(s32 *)((char *)c + 8)); else fn_8012739C(NULL, 0);
         } else fn_801275E4();
