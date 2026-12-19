@@ -6063,6 +6063,7 @@ s32 fn_80024BA8(void) {
     }
     return n;
 }
+#pragma dont_inline reset
 
 void fn_80024BF0(u16 *arg0, s32 arg1) {
     u8 *g = (u8 *)&lbl_801AAFF8;
