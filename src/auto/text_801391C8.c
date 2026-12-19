@@ -2763,7 +2763,7 @@ void fn_8013AA94(int a1, char *obj, int *out1, int *out2, int a5) {
 }
 
 void fn_8013B364(char *obj, int a1, int mask, int *out1, int *out2, int a5) {
-    extern int fn_8015BA30(int, int);
+    extern int fn_8015BA30(int);
     extern void fn_8013AA94(int, void *, int *, int *, int, int);
     extern void fn_8015C988(int, void *, int);
     extern int fn_8015BAF0(void *, int, int, int);
@@ -2775,11 +2775,15 @@ void fn_8013B364(char *obj, int a1, int mask, int *out1, int *out2, int a5) {
     extern char lbl_801FF048, lbl_801FF060;
     int h;
     int flag;
-    int sp2C = -1;
-    int sp28 = -1;
+    int sp2C;
+    int sp28;
+    int m;
     int t;
-    flag = (mask & (*(u32 *)(obj + 0x4C) & 0x1F0)) != 0;
-    h = fn_8015BA30(a5, -(mask & (*(u32 *)(obj + 0x4C) & 0x1F0)));
+    m = mask & (*(u32 *)(obj + 0x4C) & 0x1F0);
+    sp2C = -1;
+    sp28 = -1;
+    flag = m != 0;
+    h = fn_8015BA30(a5);
     if (*(char **)(obj + 0xA8) != 0 && (*(u32 *)(*(char **)(obj + 0xA8) + 0x1C) & 0xC0000000)) {
         fn_8013AA94(a1, obj, &sp2C, &sp28, a5, flag);
     }
@@ -22340,26 +22344,27 @@ void fn_80172294(u8 *arg0, u8 *dst, s32 stride, u8 *arg3) {
 }
 
 s32 fn_80172448(u8 *ctx, s32 *out, u8 *base, s32 stride, s32 idx) {
-    u8 *c16 = ctx + idx * 16;
-    u8 *p = *(u8 **)(c16 + 0x61dc);
-    u8 *q;
-    u32 v;
-    u8 *src;
-    s32 step;
-    u32 lo = 0, hi = 0;
-    u32 flag;
+    u16 v;
+    u32 lo, hi;
+    u16 flag;
     u8 buf[16];
+    u8 *d = buf;
     u8 *node;
     u8 *tab;
     s32 n;
     s32 a, b;
     s32 m, s;
+    u8 *src;
+    s32 step;
+    u8 *q;
+    u8 *p;
+    u8 *c16 = ctx + idx * 16;
 
+    p = *(u8 **)(c16 + 0x61dc);
     *(u8 **)(c16 + 0x61dc) = p + 1;
     q = *(u8 **)(c16 + 0x61dc);
     *(u8 **)(c16 + 0x61dc) = q + 1;
-    v = *q;
-    v |= *p << 8;
+    v = (*p << 8) | *q;
     if (ctx[0x6260] != 0) {
         step = stride << ((v >> 12) & 1);
         src = base + ((v >> 6) & 0x1F) * stride + (v & 0x3F);
@@ -22369,18 +22374,16 @@ s32 fn_80172448(u8 *ctx, s32 *out, u8 *base, s32 stride, s32 idx) {
         src = base + (v & 0x3F) * stride + ((v >> 6) & 0x1F);
         flag = 0x1000;
     }
-    if (!((v & 0xFFFF) & (flag & 0xFFFF))) {
-#define G1(r) buf[r] = src[0]; lo |= 1 << src[0]; hi |= 0x80000000U >> src[0]; \
-    buf[r+1] = src[1]; lo |= 1 << src[1]; hi |= 0x80000000U >> src[1]; \
-    buf[r+2] = src[2]; lo |= 1 << src[2]; hi |= 0x80000000U >> src[2]; \
-    buf[r+3] = src[3]; lo |= 1 << src[3]; hi |= 0x80000000U >> src[3]; src += step;
-        G1(0) G1(4) G1(8) G1(12)
+#define NB(o, off) { u32 t = src[off]; d[o] = t; lo |= 1 << t; hi |= 0x80000000U >> t; }
+#define NB0(o, off) { u32 t = src[off]; d[o] = t; lo = 1 << t; hi = 0x80000000U >> t; }
+#define RW1(r) NB(r, 0) NB(r + 1, 1) NB(r + 2, 2) NB(r + 3, 3) src += step;
+#define RW2(r) NB(r, 0) NB(r + 1, 2) NB(r + 2, 4) NB(r + 3, 6) src += step;
+    if (!(v & flag)) {
+        NB0(0, 0) NB(1, 1) NB(2, 2) NB(3, 3) src += step;
+        RW1(4) RW1(8) RW1(12)
     } else {
-#define G2(r) buf[r] = src[0]; lo |= 1 << src[0]; hi |= 0x80000000U >> src[0]; \
-    buf[r+1] = src[2]; lo |= 1 << src[2]; hi |= 0x80000000U >> src[2]; \
-    buf[r+2] = src[4]; lo |= 1 << src[4]; hi |= 0x80000000U >> src[4]; \
-    buf[r+3] = src[6]; lo |= 1 << src[6]; hi |= 0x80000000U >> src[6]; src += step;
-        G2(0) G2(4) G2(8) G2(12)
+        NB0(0, 0) NB(1, 2) NB(2, 4) NB(3, 6) src += step;
+        RW2(4) RW2(8) RW2(12)
     }
     a = __cntlzw(hi);
     b = 31 - __cntlzw(lo);
@@ -22390,7 +22393,7 @@ s32 fn_80172448(u8 *ctx, s32 *out, u8 *base, s32 stride, s32 idx) {
     while (n >= 0x100) {
         n = *(s32 *)(node + (fn_80171C50(tab + 0x6150) << 11) + n * 4 + 8);
     }
-    m = *(s32 *)(node + n * 4 + 8) + ((v & 0xFFFF) >> 13 & 3);
+    m = *(s32 *)(node + n * 4 + 8) + ((v >> 13) & 3);
     if (v & 0x8000) {
         m = m * -(s32)lbl_801FD008[b - a];
     } else {
@@ -23781,8 +23784,8 @@ void fn_80177E5C(s32 arg0, s32 arg1, s32 arg2, s32 arg3) {
 
 extern void fn_80177004(void *, s32, s32, s32);
 void fn_80177E80(u8 **arg0, u8 *a1, s32 arg2, s32 arg3, s32 arg4) {
-    u8 *c = *arg0;
     u8 *base = a1 + 0x4c;
+    u8 *c = *arg0;
     u32 *p;
     s32 *q;
     c[0x6cd0] = a1[1];
