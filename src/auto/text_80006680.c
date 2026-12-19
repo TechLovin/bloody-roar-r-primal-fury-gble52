@@ -16860,49 +16860,41 @@ void fn_800BE228(s32 arg0) {
 
 void fn_800BE328(s32 arg0, s32 arg1) {
     extern s32 fn_801112F0(s32, s32, void *);
-    extern char lbl_801C62B8[];
+    extern s32 lbl_801C62B8[];
     extern s32 lbl_801FF7C8[2];
     extern s32 lbl_801FF7E8[2];
     extern s32 lbl_801FF7F8[2];
-    s32 var_r25;
-    s32 *temp_r26;
-    s32 *temp_r27;
-    s32 *temp_r28;
-    s32 *temp_r29;
+    s32 *p = lbl_801C62B8 + arg0 * 5;
+    s32 n = 0x7FFFFFFF;
 
-    temp_r29 = (s32 *)(lbl_801C62B8 + arg0 * 0x14);
-    var_r25 = 0x7FFFFFFF;
-    temp_r28 = &lbl_801FF7F8[arg0];
-    temp_r27 = &lbl_801FF7E8[arg0];
-    temp_r26 = &lbl_801FF7C8[arg0];
     do {
-        var_r25 -= 1;
-        switch (fn_801112F0(arg0, arg1, temp_r29)) {
+        n -= 1;
+        switch (fn_801112F0(arg0, arg1, p)) {
         case -4:
-            *temp_r28 = 0x10;
-            var_r25 = 0;
+            lbl_801FF7F8[arg0] = 0x10;
+            n = 0;
             break;
         case 0:
-            var_r25 = 0;
-            *temp_r27 = temp_r29[1];
-            *temp_r26 |= 4;
-            *temp_r28 = 0;
+            n = 0;
+            lbl_801FF7E8[arg0] = p[1];
+            lbl_801FF7C8[arg0] |= 4;
+            lbl_801FF7F8[arg0] = 0;
             break;
         case -1:
-            *temp_r28 = 2;
+            lbl_801FF7F8[arg0] = 2;
             break;
         case -6:
-            *temp_r26 |= 0x10;
+            lbl_801FF7C8[arg0] |= 0x10;
         default:
         case -2:
         case -10:
         case -13:
         case -128:
-            *temp_r28 = 1;
-            var_r25 = 0;
+            lbl_801FF7F8[arg0] = 1;
+            n = 0;
             break;
         }
-    } while (var_r25 != 0);
+    } while (n != 0);
 }
 
 void fn_800BE454(s32 arg0, s32 arg1) {
@@ -17575,41 +17567,27 @@ s32 fn_800C43D4(s32 a, s32 b, s32 c, s32 d) {
 extern char lbl_80198E6C[];
 extern char lbl_80198E78[];
 extern void fn_800F8BAC(char *, int, char *, ...);
-void fn_800C5158(RelocHdr *hdr) {
-    s32 off;
+void fn_800C5158(RelocHdr2 *hdr) {
     u16 i;
     if (hdr->magic != 0x20AF30) {
         fn_800F8BAC(lbl_80198E6C, 0x1008, lbl_80198E78);
     }
-    hdr->table = (RelocSub **)((u32)hdr->table + (u32)hdr);
-    off = 0;
+    hdr->table = (RelocPair *)((u32)hdr->table + (u32)hdr);
     for (i = 0; i < hdr->count; i++) {
-        u32 *p = (u32 *)((u32)hdr->table + off);
-        if (*p != 0) {
-            u32 *q;
-            *p = (u32)hdr + *p;
-            if ((*(RelocSub **)((u32)hdr->table + off))->flagB == 0) {
-                q = &(*(RelocSub **)((u32)hdr->table + off))->ptr;
-                *q = (u32)hdr + *q;
-                (*(RelocSub **)((u32)hdr->table + off))->flagB = 1;
+        if (hdr->table[i].a != 0) {
+            hdr->table[i].a = (RelocA *)((u32)hdr + (u32)hdr->table[i].a);
+            if (hdr->table[i].a->flag == 0) {
+                hdr->table[i].a->ptr = (u32)hdr + hdr->table[i].a->ptr;
+                hdr->table[i].a->flag = 1;
             }
         }
-        {
-            s32 o;
-            o = off + 4;
-            p = (u32 *)((u32)hdr->table + o);
-            if (*p != 0) {
-                u32 *q;
-                *p = (u32)hdr + *p;
-                o = off + 4;
-                if ((*(RelocSub **)((u32)hdr->table + o))->flagA == 0) {
-                    q = &(*(RelocSub **)((u32)hdr->table + o))->ptr;
-                    *q = (u32)hdr + *q;
-                    (*(RelocSub **)((u32)hdr->table + o))->flagA = 1;
-                }
+        if (hdr->table[i].b != 0) {
+            hdr->table[i].b = (RelocB *)((u32)hdr + (u32)hdr->table[i].b);
+            if (hdr->table[i].b->flag == 0) {
+                hdr->table[i].b->ptr = (u32)hdr + hdr->table[i].b->ptr;
+                hdr->table[i].b->flag = 1;
             }
         }
-        off += 8;
     }
 }
 
