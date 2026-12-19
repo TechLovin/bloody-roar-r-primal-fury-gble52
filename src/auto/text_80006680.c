@@ -11342,7 +11342,6 @@ void fn_8003DE6C(s32 arg0) {
     fn_8003DD68(lbl_801AA6A0 + 0x434, 0);
 }
 
-typedef struct TblEnt8C { u8 pad[0x30]; u8 a, b, c, d; } TblEnt8C;
 s32 fn_8003E2E0(void *arg0) {
     return 0;
 }
