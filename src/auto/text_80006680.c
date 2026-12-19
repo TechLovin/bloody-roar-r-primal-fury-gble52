@@ -13,11 +13,14 @@ static inline s32 fn_800BBC24_a(void) {
 }
 static inline s32 fn_800BBC24_b(s32 v) {
     extern void fn_800BBB58(s32);
-    if (v != 0 && v != 1) {
-        fn_800BBB58(1);
+    if (v == 0) {
+        return 0;
+    }
+    if (v == 1) {
         return 1;
     }
-    return 0;
+    fn_800BBB58(1);
+    return 1;
 }
 #define VM_BASE (*(s32 *)(*(u8 **)((u8 *)a0 + 0x10) + 0x5C))
 #define VM_SP (*(s32 **)(a1 + 0x5C))
