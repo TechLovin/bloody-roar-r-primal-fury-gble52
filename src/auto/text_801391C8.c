@@ -3184,8 +3184,8 @@ void fn_80146638(void *arg0, s32 arg1, s32 arg2, f32 farg0) {
 #pragma dont_inline on
 CpyDst *fn_801466A8(CpySrc *src) {
     CpyDst *dst;
-    CpyDst *child;
     CpySrc *sc;
+    CpyDst *child;
     if (src != NULL) {
         dst = fn_801467B4();
         sc = src->child;
@@ -3199,10 +3199,10 @@ CpyDst *fn_801466A8(CpySrc *src) {
             child->f8 = sc->f10;
             child->fC = sc->f4;
             child->f10 = 0;
+            dst->child = child;
         } else {
-            child = NULL;
+            dst->child = NULL;
         }
-        dst->child = child;
         dst->f18 = (s16)src->f8;
         dst->f13 = src->c;
         dst->f14 = src->d;
@@ -4836,6 +4836,27 @@ void fn_801536A0(f32 *dst, f32 *ang) {
     dst[3] = zero;
     dst[7] = zero;
     dst[11] = zero;
+}
+
+extern void fn_80103414(f32 m[3][4], f32 x, f32 y, f32 z);
+extern void fn_80103448(f32 m[3][4], f32 x, f32 y, f32 z);
+extern void fn_80103470(f32 m[3][4], void *q);
+extern f64 lbl_80201D28;
+void fn_8015399C(f32 *dst, f32 *scale, void *quat, f32 *trans, f32 *div) {
+    f32 m[3][4];
+    fn_80103448((void *)dst, scale[0], scale[1], scale[2]);
+    if (div != 0) {
+        fn_80103448(m, div[0], div[1], div[2]);
+        fn_80102FE4(m, dst, dst);
+    }
+    fn_80103470(m, quat);
+    fn_80102FE4(m, dst, dst);
+    if (div != 0) {
+        fn_80103448(m, lbl_80201D28 / div[0], lbl_80201D28 / div[1], lbl_80201D28 / div[2]);
+        fn_80102FE4(m, dst, dst);
+    }
+    fn_80103414(m, trans[0], trans[1], trans[2]);
+    fn_80102FE4(m, dst, dst);
 }
 
 void fn_80153AAC(f32 *a, f32 *b, f32 *c, f32 t) {
@@ -8534,11 +8555,9 @@ s32 fn_801708F0(s32 n) {
     s32 i;
     s32 j;
     void **p;
-    u32 *c;
-    u32 *b;
     u32 *a = lbl_801FCD48;
-    c = a + 0x20;
-    b = a + 0x10;
+    u32 *c = a + 0x20;
+    u32 *b = a + 0x10;
     for (i = 0; i < 2; i++) {
         c[0] = 0; a[0] = 0; b[0] = 0;
         c[1] = 0; a[1] = 0; b[1] = 0;
