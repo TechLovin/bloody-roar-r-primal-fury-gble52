@@ -13920,6 +13920,7 @@ void fn_800C540C(f32 *out, s32 x, s32 y) {
     out[2] = s * lbl_801FF46C[b & 0x3FFF];
 }
 
+#pragma dont_inline on
 void fn_800C546C(f32 *out, s32 x, s32 y) {
     s32 a = (x + 2) >> 2;
     f32 s = lbl_801FF46C[a & 0x3FFF];
@@ -13929,6 +13930,7 @@ void fn_800C546C(f32 *out, s32 x, s32 y) {
     out[1] = s * lbl_801FF46C[b & 0x3FFF];
     out[2] = -s * lbl_801FF46C[(b + 0x1000) & 0x3FFF];
 }
+#pragma dont_inline reset
 
 void fn_800C54CC(void *arg0, void *arg1, void *arg2, f32 farg0) {
     extern f32 lbl_80201318;
