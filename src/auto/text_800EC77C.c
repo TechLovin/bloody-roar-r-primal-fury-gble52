@@ -1,6 +1,9 @@
 /* Functions from 0x800EC77C to 0x800F067C, found by decomp-toolkit. */
 #include "common.h"
 
+extern unsigned int lbl_801FEF10;
+extern unsigned int lbl_801FEF14;
+
 typedef struct {
     char gpr;
     char fpr;
@@ -467,6 +470,62 @@ s32 __FileWrite(s32 file, void *buf, u32 n) {
         return file;
     }
     return 0;
+}
+
+void fn_800EE3A0(Fn800EE3A0Dec *d, int digits) {
+    int i;
+    char c;
+    u8 *p;
+    int carry;
+    if (digits < 0) {
+        d->sign = 0;
+        d->exp = 0;
+        d->sig.length = 1;
+        d->sig.text[0] = '0';
+        return;
+    }
+    if (digits >= d->sig.length) {
+        return;
+    }
+    p = d->sig.text + digits;
+    c = *p - '0';
+    if (c == 5) {
+        u8 *e = d->sig.text + d->sig.length;
+        while (--e > p) {
+            if (*e != '0') break;
+        }
+        if (e == p) {
+            carry = p[-1] & 1;
+        } else {
+            carry = 1;
+        }
+    } else {
+        carry = c > 5;
+    }
+    for (i = digits; i > 0; i--) {
+        c = *--p + carry - '0';
+        carry = c > 9;
+        if (carry == 0 && c != 0) {
+            break;
+        }
+    }
+    if (i != 0) {
+        *p = c + '0';
+    }
+    if (carry) {
+        d->exp++;
+        d->sig.length = 1;
+        d->sig.text[0] = '1';
+        return;
+    }
+    if (i != 0) {
+        d->sig.length = i;
+        return;
+    }
+    d->sign = 0;
+    d->exp = 0;
+    d->sig.length = 1;
+    d->sig.text[0] = '0';
 }
 
 void fn_800EEEB0(s32 arg0) {
