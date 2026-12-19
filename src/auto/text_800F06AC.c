@@ -723,29 +723,6 @@ typedef struct VIFbInfo {
     s32 unk44;
     s32 unk48;
 } VIFbInfo;
-
-static inline void fn_80101E60_calc(VIFbInfo *arg0, s32 base, u32 *p, u32 *q) {
-    s32 stride = arg0->unk2C << 5;
-    u32 f16 = arg0->unk16;
-    s32 f20 = arg0->unk20;
-    u16 fA = arg0->unkA;
-    u32 v;
-    u32 tmp;
-    *p = base + (((f16 << 1) & 0xFFFFFFE0) + (stride * arg0->unkE));
-    if (f20 == 0) {
-        v = *p;
-    } else {
-        v = *p + stride;
-    }
-    *q = v;
-    if ((s32) (fA % 2) == 1) {
-        tmp = *p;
-        *p = *q;
-        *q = tmp;
-    }
-    *p &= 0x3FFFFFFF;
-    *q &= 0x3FFFFFFF;
-}
 typedef struct DvdCtx { u8 pad0[0x30]; s32 unk30; u32 unk34; void (*unk38)(void); } DvdCtx;
 typedef struct DvdCtx2 { u8 pad0[0xC]; s32 unkC; u8 pad10[0x10]; s32 unk20; u8 pad24[0xC]; s32 unk30; u32 unk34; } DvdCtx2;
 typedef struct DvdEnt { u32 flags; s32 unk4; s32 unk8; } DvdEnt;
@@ -8653,54 +8630,11 @@ void fn_80101E60(void *a0, void *a1, void *a2, void *a3, void *a4) {
     u32 *arg2 = a2;
     u32 *arg3 = a3;
     u32 *arg4 = a4;
-    s32 temp_r31;
     u32 var_r10;
-    u32 tmp;
-    u32 var_r8;
-    s32 f20;
-    s32 base;
-    u32 f16;
-    u16 fA;
 
-    temp_r31 = arg0->unk2C << 5;
-    f16 = arg0->unk16;
-    base = arg0->unk30;
-    f20 = arg0->unk20;
-    fA = arg0->unkA;
-    *arg1 = base + (((f16 << 1) & 0xFFFFFFE0) + (temp_r31 * arg0->unkE));
-    if (f20 == 0) {
-        var_r8 = *arg1;
-    } else {
-        var_r8 = *arg1 + temp_r31;
-    }
-    *arg2 = var_r8;
-    if ((s32) (fA % 2) == 1) {
-        tmp = *arg1;
-        *arg1 = *arg2;
-        *arg2 = tmp;
-    }
-    *arg1 &= 0x3FFFFFFF;
-    *arg2 &= 0x3FFFFFFF;
+    fn_80101E60_calc(arg0, arg0->unk30, arg1, arg2);
     if (arg0->unk44 != 0) {
-        temp_r31 = arg0->unk2C << 5;
-        f16 = arg0->unk16;
-        base = arg0->unk48;
-        f20 = arg0->unk20;
-        fA = arg0->unkA;
-        *arg3 = base + (((f16 << 1) & 0xFFFFFFE0) + (temp_r31 * arg0->unkE));
-        if (f20 == 0) {
-            var_r8 = *arg3;
-        } else {
-            var_r8 = *arg3 + temp_r31;
-        }
-        *arg4 = var_r8;
-        if ((s32) (fA % 2) == 1) {
-            tmp = *arg3;
-            *arg3 = *arg4;
-            *arg4 = tmp;
-        }
-        *arg3 &= 0x3FFFFFFF;
-        *arg4 &= 0x3FFFFFFF;
+        fn_80101E60_calc(arg0, arg0->unk48, arg3, arg4);
     }
     if (((u32) *arg1 < 0x01000000U) && ((u32) *arg2 < 0x01000000U) && ((u32) *arg3 < 0x01000000U) && ((u32) *arg4 < 0x01000000U)) {
         var_r10 = 0;
