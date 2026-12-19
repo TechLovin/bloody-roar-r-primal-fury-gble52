@@ -20144,6 +20144,7 @@ u32 *fn_800734E4(void *a0, u8 *a1, u32 *p) {
     extern s32 fn_8000F094(s32);
     s32 *a;
     s32 *b;
+    s32 *q;
     s32 r;
     switch ((u8)(*p >> 16)) {
     case 0:
@@ -20152,11 +20153,12 @@ u32 *fn_800734E4(void *a0, u8 *a1, u32 *p) {
         *(s32 *)(a1 + 0x4C) = r;
         *(s32 *)(a1 + 0x54) = r;
         for (;;) {
-            if (!(*p & 0xFF000000) || !(*p & 0xFF0000) || !(*p & 0xFF00) || !(*p & 0xFF)) {
+            if ((*p & 0xFF000000) && (*p & 0xFF0000) && (*p & 0xFF00) && (*p & 0xFF)) {
                 p++;
-                break;
+                continue;
             }
             p++;
+            break;
         }
         break;
     case 1:
@@ -20175,16 +20177,18 @@ u32 *fn_800734E4(void *a0, u8 *a1, u32 *p) {
         *(s32 *)(a1 + 0x4C) = r;
         *(s32 *)(a1 + 0x54) = r;
         for (;;) {
-            if (!(*p & 0xFF000000) || !(*p & 0xFF0000) || !(*p & 0xFF00) || !(*p & 0xFF)) {
+            if ((*p & 0xFF000000) && (*p & 0xFF0000) && (*p & 0xFF00) && (*p & 0xFF)) {
                 p++;
-                break;
+                continue;
             }
             p++;
+            break;
         }
         break;
     case 4:
         p = fn_8006CDC0(a0, a1, &a, &b, p);
-        r = fn_8000ED48((u32 *)*a, *b, **(s32 **)(a1 + 0x5C));
+        q = *(s32 **)(a1 + 0x5C);
+        r = fn_8000ED48((u32 *)*a, *b, *q);
         *(s32 *)(a1 + 0x4C) = r;
         *(s32 *)(a1 + 0x54) = r;
         *(s32 *)(a1 + 0x5C) += 4;
