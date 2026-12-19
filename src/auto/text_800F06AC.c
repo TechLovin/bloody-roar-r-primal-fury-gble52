@@ -475,7 +475,7 @@ typedef struct Slot801D1120 {
     s32 unk14;
 } Slot801D1120;
 extern Slot801D1120 lbl_801D1120[];
-extern s32 fn_80114C8C(Slot801D1120 *);
+extern s32 fn_80114C8C();
 extern s32 fn_80114A70(s32, s32, void *);
 void fn_801132A4(s32, u32);
 extern u8 lbl_801FFC08;
@@ -13768,6 +13768,52 @@ void fn_8011CB60(s32 arg0, s32 arg1, u32 arg2) {
     *(u8 *)0xCC008000 = 0x61;
     *(u32 *)0xCC008000 = (v & 0xFFFFFF) | 0xF5000000;
     M2C_FIELD(gx, u16 *, 2) = 0;
+}
+
+extern u32 lbl_801A1DA8[];
+void fn_8011CBE4(s32 arg0, s32 arg1, s32 arg2, s32 arg3) {
+    u32 *p;
+    u32 a;
+    u32 b;
+    s32 c;
+    s32 d;
+    a = arg2 & 0xFFFFFEFF;
+    *(s32 *)((u8 *)gx + arg0 * 4 + 0x49C) = arg2;
+    p = (u32 *)((u8 *)gx + (arg0 / 2) * 4 + 0x100);
+    if (a >= 8) {
+        a = 0;
+    }
+    if (arg1 >= 8) {
+        arg1 = 0;
+        *(u32 *)((u8 *)gx + 0x4E0) &= ~(1 << arg0);
+    } else {
+        *(u32 *)((u8 *)gx + 0x4E0) |= (1 << arg0);
+    }
+    if (arg0 & 1) {
+        *p = (*p & 0xFFFF8FFF) | (a << 12);
+        *p = (*p & 0xFFFC7FFF) | (arg1 << 15);
+        c = (arg3 == 0xFF) ? 7 : lbl_801A1DA8[arg3];
+        *p = (*p & 0xFFC7FFFF) | (c << 19);
+        d = 0;
+        if (arg2 != 0xFF && !(arg2 & 0x100)) {
+            d = 1;
+        }
+        *p = (*p & 0xFFFBFFFF) | (d << 18);
+    } else {
+        *p = (*p & 0xFFFFFFF8) | a;
+        *p = (*p & 0xFFFFFFC7) | (arg1 << 3);
+        c = (arg3 == 0xFF) ? 7 : lbl_801A1DA8[arg3];
+        *p = (*p & 0xFFFFFC7F) | (c << 7);
+        d = 0;
+        if (arg2 != 0xFF && !(arg2 & 0x100)) {
+            d = 1;
+        }
+        *p = (*p & 0xFFFFFFBF) | (d << 6);
+    }
+    *(u8 *)0xCC008000 = 0x61;
+    *(u32 *)0xCC008000 = *p;
+    *(u16 *)((u8 *)gx + 2) = 0;
+    *(u32 *)((u8 *)gx + 0x4F4) |= 1;
 }
 
 void fn_8011CDC0(u8 arg0) {
