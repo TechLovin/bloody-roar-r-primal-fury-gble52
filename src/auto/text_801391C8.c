@@ -12,6 +12,24 @@ typedef struct S5AF0C { u8 pad[0x10]; s16 id; u8 pad2[0xE]; u32 cur; u32 max; } 
     q[0] = 0x100; \
     if (*(u32 *)(c + (o) + 4) != 0) q[1] = fn_801715D0(q, c + (o)); else q[1] = 0;
 typedef struct V3_8014D028 { f32 x, y, z; } V3_8014D028;
+typedef struct Node145A40 {
+    struct Node145A40 *next;
+    s32 f4;
+    s32 f8;
+    u8 pad[4];
+    u8 flags;
+    u8 f11;
+    u8 f12;
+    u8 pad2[3];
+    s16 f16;
+    s16 f18;
+    s16 f1A;
+    f32 f1C;
+    f32 f20;
+    f32 f24;
+    f32 f28;
+    f32 f2C;
+} Node145A40;
 static inline int chk8014C0CC(void *o) {
     if (*(u32 *)((char *)o + 0x14) & 0x4020) {
         return 0;
@@ -12590,7 +12608,7 @@ void fn_80151C04(u8 arg0) {
     QNode *n;
     QNode *next;
     QNode **pp;
-    s32 en = OSDisableInterrupts();
+    OSDisableInterrupts();
     n = q->head;
     pool = (QPool *)(lbl_801FB098 + 0x2C);
     while (n != NULL) {
@@ -13709,17 +13727,15 @@ void fn_8015463C(void **arg0, u32 arg1, f32 farg0) {
     void fn_8013F570(void *, f32);
     u32 f;
     void **p;
-    if ((p = arg0) != NULL) {
-        f = arg1 & 0x80;
-        goto test;
-        do {
-            if (p != NULL && p[6] != NULL && f != 0) {
-                fn_8013F570(p[6], farg0);
-            }
-            p = (void **)*p;
-test:
-            ;
-        } while (p != NULL);
+    if ((p = arg0) == NULL) {
+        return;
+    }
+    f = arg1 & 0x80;
+    while (p != NULL) {
+        if (p != NULL && p[6] != NULL && f != 0) {
+            fn_8013F570(p[6], farg0);
+        }
+        p = (void **)*p;
     }
 }
 
@@ -18108,17 +18124,17 @@ void fn_801615F4(void *a, int b, void *c) {
 
 void fn_8016164C(void *a, s32 b, void *c) {
     extern void OSReport(const char *, ...);
-    extern void fn_800F8BAC(int, int, int, ...);
+    extern void fn_800F8BAC(void *, s32, void *, ...);
     extern void fn_8016155C(void);
     extern char lbl_801A7C00[];
     extern char lbl_801FBE18[];
     extern void (*lbl_801FFFB8)(const char *, ...);
-    if (lbl_801FFFB8 != NULL) {
+    if (lbl_801FFFB8) {
         fn_8016155C();
-        OSReport(lbl_801A7C00, (int)c, (int)a, b);
-        lbl_801FFFB8(lbl_801FBE18);
+        OSReport(lbl_801A7C00, c, a, b);
+        (*lbl_801FFFB8)(lbl_801FBE18);
     }
-    fn_800F8BAC((int)a, b, (int)c);
+    fn_800F8BAC(a, b, c);
 }
 
 extern M2C_UNK lbl_801FF3B4;
