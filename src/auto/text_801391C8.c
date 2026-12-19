@@ -7318,6 +7318,9 @@ static inline s32 find5CP(u8 *p, s32 st) {
     return -1;
 }
 
+extern void (*lbl_801A8598[4])(s32, s32, s32, s32);
+extern void fn_8017533C(void *, s32, s32, u16, s32, u16, s32, s32);
+extern void fn_8017564C(void *, s32, s32, u16, s32, u16, s32, s32);
 typedef struct { u8 pad[0x1400]; Ent5C ent[3]; u8 pad2[0x1578 - 0x1400 - 3 * 0x60]; s32 f1578; u8 f157C[0x60]; } G5C;
 static inline s32 find5CE(Ent5C *e, s32 st) {
     s32 i;
@@ -8118,17 +8121,16 @@ void fn_801537B0(void *arg0, void *arg1, void *arg2, void *arg3, void *arg4) {
     f32 *rot = arg2;
     f32 *t = arg3;
     f32 *k = arg4;
-    f32 sx, cx, sy, cy, sz, cz;
-    f32 temp_f13, temp_f11, temp_f1;
-    f32 temp_f22, temp_f25, temp_f26, temp_f8, temp_f9, temp_f7;
-    f32 temp_f3, temp_f6;
+    f32 temp_f11, temp_f13, temp_f13_2, temp_f1;
+    f32 temp_f22, temp_f25, temp_f26, temp_f27, temp_f28, temp_f29, temp_f30, temp_f31;
+    f32 temp_f3, temp_f6, temp_f7, temp_f8, temp_f9;
     f32 var_f0, var_f2, var_f4, var_f5, var_f23, var_f24;
 
-    sx = fn_800F04D8(rot[0]);
-    cx = fn_800F0344(rot[0]);
-    sy = fn_800F04D8(rot[1]);
-    cy = fn_800F0344(rot[1]);
-    sz = fn_800F04D8(rot[2]);
+    temp_f27 = fn_800F04D8(rot[0]);
+    temp_f28 = fn_800F0344(rot[0]);
+    temp_f29 = fn_800F04D8(rot[1]);
+    temp_f30 = fn_800F0344(rot[1]);
+    temp_f31 = fn_800F04D8(rot[2]);
     temp_f1 = fn_800F0344(rot[2]);
     var_f23 = s[0];
     var_f5 = s[1];
@@ -8153,17 +8155,17 @@ void fn_801537B0(void *arg0, void *arg1, void *arg2, void *arg3, void *arg4) {
         var_f23 *= temp_f26 * temp_f7;
         var_f5 *= temp_f13 * temp_f7;
     }
-    temp_f13 = sx * sy;
-    m[0] = temp_f1 * (temp_f25 * cy);
-    m[4] = cz * (var_f24 * cy);
-    temp_f11 = cx * sy;
-    m[8] = -var_f23 * sy;
-    m[1] = var_f0 * ((temp_f1 * temp_f13) - (cx * cz));
-    m[5] = temp_f3 * ((cz * temp_f13) + (cx * temp_f1));
-    m[9] = cy * (var_f5 * sx);
-    m[2] = var_f2 * ((temp_f1 * temp_f11) + (sx * cz));
-    m[6] = var_f4 * ((cz * temp_f11) - (sx * temp_f1));
-    m[10] = cy * (temp_f6 * cx);
+    temp_f13_2 = temp_f27 * temp_f29;
+    m[0] = temp_f1 * (temp_f25 * temp_f30);
+    m[4] = temp_f31 * (var_f24 * temp_f30);
+    temp_f11 = temp_f28 * temp_f29;
+    m[8] = -var_f23 * temp_f29;
+    m[1] = var_f0 * ((temp_f1 * temp_f13_2) - (temp_f28 * temp_f31));
+    m[5] = temp_f3 * ((temp_f31 * temp_f13_2) + (temp_f28 * temp_f1));
+    m[9] = temp_f30 * (var_f5 * temp_f27);
+    m[2] = var_f2 * ((temp_f1 * temp_f11) + (temp_f27 * temp_f31));
+    m[6] = var_f4 * ((temp_f31 * temp_f11) - (temp_f27 * temp_f1));
+    m[10] = temp_f30 * (temp_f6 * temp_f28);
     m[3] = t[0];
     m[7] = t[1];
     m[11] = t[2];
@@ -10634,6 +10636,7 @@ void fn_8015B008(void) {
     *(void **)(lbl_801A7620 + 0x38) = fn_8015AFDC;
 }
 
+#pragma inline_depth(2)
 void fn_8015B188(F8015 *n, s32 rec, s32 ind) {
     extern void OSReport(const char *, ...);
     extern char lbl_801A7620[];
@@ -10654,7 +10657,6 @@ void fn_8015B188(F8015 *n, s32 rec, s32 ind) {
         }
     }
 }
-
 void *fn_8015B374(void *arg0, u32 arg1, s32 arg2, void ***arg3) {
     void **p;
     void **q;
