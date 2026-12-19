@@ -5911,6 +5911,8 @@ s32 fn_800248F0(void) {
     return 0;
 }
 
+#pragma dont_inline reset
+
 s32 fn_80024928(void) {
     s32 *g = (s32 *)&lbl_801AAFF8;
     if (**(s32 **)((u8 *)g + 0xA0) & 2) {
