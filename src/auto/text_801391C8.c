@@ -2001,14 +2001,6 @@ void fn_8013EF64(void *, s32, s32);
 void fn_8013E0C8(void);
 void fn_8013F31C(void *);
 void fn_8013F3B8(void *);
-typedef struct N8013EE44 {
-    char pad0[8];
-    struct N8013EE44 *next;
-    char pad1[0x4C];
-    u32 unk58;
-} N8013EE44;
-void fn_8013B9C0(void *);
-void fn_8015DDEC(void *, void *);
 void fn_8013F31C(void *self) {
     char *p = self;
     fn_8013F8EC(*(void **)(p + 0x14));
