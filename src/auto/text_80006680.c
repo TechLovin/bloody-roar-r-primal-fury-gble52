@@ -3356,7 +3356,7 @@ void fn_8000B310(void *fmt, ...) {
     *(s32 *)1 = 0;
 }
 
-void fn_8000B380(void) {
+static void fn_8000B380_tmp(void) {
     extern s16 lbl_801AA188[];
     extern s32 lbl_801AA210[];
     extern s32 lbl_801FD8A8;
@@ -9728,16 +9728,24 @@ void fn_80022048(s32 *a, s32 b) {
 }
 
 void fn_800220C8(void *arg, s32 b) {
+    extern u8 lbl_801AA6A0[];
     s32 *a = arg;
+    u8 *g = lbl_801AA6A0;
+    u8 *s = (u8 *)&lbl_801AAFF8;
     s32 i;
     s32 sum;
     u32 v;
     u8 *q;
-    extern u8 lbl_801AA6A0[];
     if (a[5] == 0) {
         return;
     }
-    switch (lbl_801AAFF8.f10) {
+    switch (*(s32 *)(s + 0x10)) {
+    case 0:
+    case 1:
+    case 4:
+    case 7:
+    case 13:
+        return;
     case 2:
     case 3:
     case 5:
@@ -9745,20 +9753,20 @@ void fn_800220C8(void *arg, s32 b) {
     case 10:
     case 11:
     case 12:
-        (*(u16 *)(lbl_801AA6A0 + 0x54c + *(s16 *)((u8 *)a + 0xA) * 0x32))++;
-        *(s32 *)(lbl_801AA6A0 + 0x20) = 1;
+        (*(u16 *)(g + 0x54c + *(s16 *)((u8 *)a + 0xA) * 0x32))++;
+        *(s32 *)(g + 0x20) = 1;
         return;
     case 8:
     case 9:
         q = (u8 *)a;
-        for (i = 0; i < *(s32 *)((u8 *)&lbl_801AAFF8 + 0x5C); i++) {
-            (*(u16 *)(lbl_801AA6A0 + 0x54c + *(s32 *)(q + 0x64) * 0x32))++;
+        for (i = 0; i < *(s32 *)(s + 0x5C); i++) {
+            (*(u16 *)(g + 0x54c + *(s32 *)(q + 0x64) * 0x32))++;
             q += 4;
         }
-        *(s32 *)(lbl_801AA6A0 + 0x20) = 1;
+        *(s32 *)(g + 0x20) = 1;
         sum = 0;
         for (i = 1; i < 18; i++) {
-            sum += *(u16 *)(lbl_801AA6A0 + 0x54c + i * 0x32);
+            sum += *(u16 *)(g + 0x54c + i * 0x32);
         }
         v = *(u32 *)((u8 *)lbl_801AA12C + 0x24);
         if (!(v & 4)) {
