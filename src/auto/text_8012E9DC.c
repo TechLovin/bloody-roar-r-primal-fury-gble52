@@ -8,9 +8,11 @@ static inline Chunk *findChunk(s32 *hdr, s32 off, u16 id) {
     if (hdr == NULL) return NULL;
     p = (Chunk *)((char *)hdr + *(s32 *)((char *)hdr + off));
     for (;;) {
+        s32 w;
         if (p->id == id) return p;
         p = (Chunk *)((char *)p + p->size);
-        if ((u32)(p->size + 0x10000) == 0xffff) return NULL;
+        w = p->size;
+        if ((u32)(w + 0x10000) == 0xffff) return NULL;
     }
 }
 
