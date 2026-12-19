@@ -9377,32 +9377,21 @@ s32 fn_80013C70(void *a0, s32 arg1) {
     S80013C70 *arg0 = a0;
     s32 ret = 0;
     T80013C70 *d = arg0->t;
-    u32 *p;
-    s32 n;
     if (d->a != NULL) {
-        p = d->a;
-        n = 0;
-        while (*p != 0) { p++; n++; }
-        if (n > arg1) {
+        if (fn_80013C70_len(d->a) > arg1) {
             ret = 1;
             fn_8014A620(arg0->h, d->a[arg1],
                         d->b != NULL ? d->b[arg1] : 0,
                         d->c != NULL ? d->c[arg1] : 0);
         }
     } else if (d->b != NULL) {
-        p = d->b;
-        n = 0;
-        while (*p != 0) { p++; n++; }
-        if (n > arg1) {
+        if (fn_80013C70_len(d->b) > arg1) {
             ret = 1;
             fn_8014A620(arg0->h, 0, d->b[arg1],
                         d->c != NULL ? d->c[arg1] : 0);
         }
     } else if (d->c != NULL) {
-        p = d->c;
-        n = 0;
-        while (*p != 0) { p++; n++; }
-        if (n > arg1) {
+        if (fn_80013C70_len(d->c) > arg1) {
             ret = 1;
             fn_8014A620(arg0->h, 0, 0, d->c[arg1]);
         }
@@ -13044,6 +13033,60 @@ void fn_8001C42C(u8 *p) {
                 }
             }
         }
+    }
+}
+
+void fn_8001C7F0(u8 *p, s32 mode, s32 a, s32 b) {
+    switch (mode) {
+    case 0:
+        *(s32 *)(p + 0x27C) = a;
+        *(s32 *)(p + 0x284) = b;
+        break;
+    case 1:
+    case 2:
+        *(s32 *)(p + 0x27C) = *(s32 *)(p + 0x27C) + a;
+        *(s32 *)(p + 0x284) = *(s32 *)(p + 0x284) + b;
+        break;
+    case 3:
+        if (*(s32 *)(p + 0x134) & 0x100) {
+            a = (a * (*(s32 *)(p + 0x260) * 2 + 0x12BFB)) / 153590;
+        } else {
+            a = (a * (*(s32 *)(p + 0x260) * 4 + 0x1A3F9)) / 153590;
+        }
+        *(s32 *)(p + 0x27C) = a;
+        *(s32 *)(p + 0x284) = b;
+        break;
+    }
+    *(s16 *)(p + 0x790) = *(s16 *)(p + 0x790) + a;
+    if (*(s32 *)(p + 0x12C) & 0x10000000) {
+        *(s32 *)(*(u8 **)(p + 0x38) + 0x80C) = 0x10B;
+    } else {
+        *(s32 *)(*(u8 **)(p + 0x38) + 0x80C) = 0x100;
+    }
+    switch (*(s32 *)(p + 0x12C) & 0x38) {
+    case 8:
+        *(s32 *)(p + 0x810) = 0x110;
+        return;
+    case 16:
+        *(s32 *)(p + 0x810) = 0x111;
+        return;
+    case 32:
+        *(s32 *)(p + 0x810) = 0x112;
+        return;
+    case 0:
+        *(s32 *)(p + 0x810) = 0x112;
+        return;
+    default:
+        if (*(s32 *)(p + 0x27C) > 0x19) {
+            *(s32 *)(p + 0x810) = 0x112;
+            return;
+        }
+        if (*(s32 *)(p + 0x27C) > 0x14) {
+            *(s32 *)(p + 0x810) = 0x111;
+            return;
+        }
+        *(s32 *)(p + 0x810) = 0x110;
+        return;
     }
 }
 
