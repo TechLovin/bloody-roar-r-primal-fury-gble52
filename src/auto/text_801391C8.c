@@ -24,6 +24,13 @@ static inline void setposB_4516C(S4516C *o, V3_4516C *p, char *base) {
         }
     }
 }
+static inline void setposC_4516C(S4516C *o, V3_4516C *p, char *base) {
+    if (p != NULL) {
+        setposB_4516C(o, p, base);
+    } else {
+        setposB_4516C(o, (V3_4516C *)(base + 0xF4), base);
+    }
+}
 static inline void setf38_4516C(S4516C *o, f32 v) { if (o != NULL) o->f38 = v; }
 static inline void setf3C_4516C(S4516C *o, f32 v) { if (o != NULL) o->f3C = v; }
 static inline void setpos_4516C(S4516C *o, V3_4516C *p) {
