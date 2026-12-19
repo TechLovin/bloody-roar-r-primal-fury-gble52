@@ -12693,6 +12693,102 @@ void fn_80155628(s32 arg0) {
     fn_80154378(lbl_801FB378, arg0);
 }
 
+void fn_80155654(void *arg0, s32 arg1, s32 arg2, Cb801551AC arg3) {
+    extern f32 *lbl_801FFF90;
+    extern u32 lbl_801FFF94;
+    extern f32 lbl_80201D58;
+    extern f32 lbl_80201D5C;
+    extern char lbl_801A6E2C[];
+    extern M2C_UNK lbl_801FF258;
+    extern M2C_UNK lbl_801FF260;
+    extern M2C_UNK lbl_801FF268;
+    extern M2C_UNK lbl_801FF278;
+    extern f32 fn_8015933C(void *, f32 *, u32);
+    H655 *h = arg0;
+    f32 sp3C[3];
+    f32 sp2C[3];
+    f32 sp1C;
+    f32 *dst;
+    N655 *n;
+    u8 *o;
+    u8 *p;
+    s32 bit;
+    f32 sc;
+    if ((u32)(h->count + 0x10000) == 0xFFFFFFFF) {
+        N655 *q = h->head;
+        u32 cnt = 0;
+        for (; q != NULL; q = q->next) {
+            cnt += fn_80153D4C(q->flags);
+        }
+        h->count = cnt;
+    }
+    if (lbl_801FFF90 == NULL) {
+        if (lbl_801FFF94 == 0) {
+            lbl_801FFF94 = 100;
+        }
+        lbl_801FFF90 = (f32 *)fn_80157BD0(lbl_801FFF94 * 4);
+    }
+    if (lbl_801FFF94 < h->count) {
+        OSReport(lbl_801A6E2C);
+        fn_8016164C(&lbl_801FF258, 0x41B, &lbl_801FF278);
+    }
+    dst = lbl_801FFF90;
+    sc = lbl_80201D5C;
+    for (n = h->head; n != NULL; n = n->next) {
+        p = n->obj;
+        if (p == NULL) {
+            fn_801615F4(&lbl_801FF258, 0x424, &lbl_801FF268);
+        }
+        o = n->obj;
+        if (o != NULL) {
+            s32 r;
+            u32 fl;
+            if (o == NULL) {
+                fn_801615F4(&lbl_801FF260, 0x232, &lbl_801FF268);
+            }
+            fl = *(u32 *)(o + 0x14);
+            r = 0;
+            if (!(fl & 0x800000) && (fl & 0x40)) {
+                r = 1;
+            }
+            if (r != 0) {
+                fn_8014D598(o);
+            }
+        }
+        for (bit = 1; bit != 0 && (u32)bit <= n->flags; bit <<= 1) {
+            switch (n->flags & bit) {
+            case 0x1: *dst = sc * *(f32 *)(p + 0x1C); dst++; break;
+            case 0x2: *dst = sc * *(f32 *)(p + 0x20); dst++; break;
+            case 0x4: *dst = sc * *(f32 *)(p + 0x24); dst++; break;
+            case 0x10: *dst = *(f32 *)(p + 0x38); dst++; break;
+            case 0x20: *dst = *(f32 *)(p + 0x3C); dst++; break;
+            case 0x40: *dst = *(f32 *)(p + 0x40); dst++; break;
+            case 0x80: *dst = *(f32 *)(p + 0x2C); dst++; break;
+            case 0x100: *dst = *(f32 *)(p + 0x30); dst++; break;
+            case 0x200: *dst = *(f32 *)(p + 0x34); dst++; break;
+            case 0x10000: fn_801531F0((f32 *)(p + 0x44), sp2C); *dst = sc * sp2C[0]; dst++; break;
+            case 0x20000: fn_801531F0((f32 *)(p + 0x44), sp2C); *dst = sc * sp2C[1]; dst++; break;
+            case 0x40000: fn_801531F0((f32 *)(p + 0x44), sp2C); *dst = sc * sp2C[2]; dst++; break;
+            case 0x100000: *dst = *(f32 *)(p + 0x50); dst++; break;
+            case 0x200000: *dst = *(f32 *)(p + 0x60); dst++; break;
+            case 0x400000: *dst = *(f32 *)(p + 0x70); dst++; break;
+            case 0x800000: fn_80153508((f32 *)(p + 0x44), sp3C); *dst = sp3C[0]; dst++; break;
+            case 0x1000000: fn_80153508((f32 *)(p + 0x44), sp3C); *dst = sp3C[1]; dst++; break;
+            case 0x2000000: fn_80153508((f32 *)(p + 0x44), sp3C); *dst = sp3C[2]; dst++; break;
+            }
+        }
+    }
+    if (h->flag != 0) {
+        sp1C = fn_8015933C(h->fn, lbl_801FFF90, h->count);
+    } else {
+        sp1C = h->fn(lbl_801FFF90);
+    }
+    if ((u32)(arg1 - 1) <= 2) {
+        sp1C = lbl_80201D58 * sp1C;
+    }
+    arg3(arg2, arg1, &sp1C);
+}
+
 f32 fn_80155AD8(void) {
     extern f32 lbl_80201D4C;
     return lbl_80201D4C;
@@ -20467,6 +20563,27 @@ void fn_80174614(s32* out, s32* avg, s32* range, u8* a, s32 stride) {
     *range = mx - mn;
 }
 
+void fn_801749A8(s32* out, s32* avg, s32* range, u8* a, s32 stride) {
+    s32 sum;
+    s32 mn;
+    s32 mx;
+    s32 v;
+    u8* b = a + stride;
+    sum = mn = mx = v = (a[0] + (a[1] + b[0] + b[1] + 2)) >> 2;
+    out[0] = v;
+#define STEP(i, k) v = (a[k] + (a[k + 1] + b[k] + b[k + 1] + 2)) >> 2; out[i] = v; sum += v; if (v < mn) { mn = v; } else if (v > mx) { mx = v; }
+    STEP(1, 1) STEP(2, 2) STEP(3, 3)
+    b += stride; a += stride;
+    STEP(4, 0) STEP(5, 1) STEP(6, 2) STEP(7, 3)
+    b += stride; a += stride;
+    STEP(8, 0) STEP(9, 1) STEP(10, 2) STEP(11, 3)
+    b += stride; a += stride;
+    STEP(12, 0) STEP(13, 1) STEP(14, 2) STEP(15, 3)
+#undef STEP
+    *avg = (sum + 8) >> 4;
+    *range = mx - mn;
+}
+
 extern void (*lbl_801A8598[4])(s32, s32, s32, s32);
 
 typedef struct PlaneA {
@@ -21072,3 +21189,10 @@ void fn_80178410(u8 *src, s16 *dst, s32 channels, u32 first, u32 count, u8 *st) 
     *(u8 **)(st + 0) = src;
     *(s16 **)(st + 4) = dst;
 }
+extern f32 lbl_80201CB8;
+extern f32 lbl_80201CBC;
+extern f32 lbl_80201CC0;
+extern f32 lbl_80201CC4;
+extern f32 lbl_80201CC8;
+extern f32 lbl_80201CCC;
+extern f32 lbl_80201CD0;
