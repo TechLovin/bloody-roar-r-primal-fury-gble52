@@ -23,6 +23,18 @@ extern u8 lbl_801FB2F0[];
 extern u8 lbl_801FB098[];
 extern void fn_80151BBC();
 
+typedef struct Node8014A2F8 {
+    u8 pad0[8];
+    struct Node8014A2F8 *next;
+    s32 unkC;
+    struct Node8014A2F8 *child;
+    u32 flags;
+    void *unk18;
+    u8 pad1c[0x7c - 0x1c];
+    void *unk7C;
+    void *unk80;
+} Node8014A2F8;
+
 typedef struct { s32 a; s32 b; } Pair8;
 typedef struct { u8 pad[0x5C]; s32 state; } Ent5C;
 
@@ -3169,6 +3181,28 @@ void fn_80146638(void *arg0, s32 arg1, s32 arg2, f32 farg0) {
     }
 }
 
+#pragma dont_inline on
+CpyDst *fn_801466A8(CpySrc *src) {
+    CpyDst *dst;
+    CpyDst *child;
+    CpySrc *sc;
+    if (src == NULL) {
+        return NULL;
+    }
+    dst = fn_801467B4();
+    sc = src->child;
+    if (sc != NULL) {
+        child = fn_801467B4();
+        child->child = fn_801466A8(sc->child);
+        fn_801466A8_copy(child, sc);
+    } else {
+        child = NULL;
+    }
+    dst->child = child;
+    fn_801466A8_copy(dst, src);
+    return dst;
+}
+#pragma dont_inline reset
 void *fn_801467B4(void) {
     extern char lbl_801F99F8[];
     extern char lbl_801FF110;
@@ -8425,12 +8459,9 @@ s32 fn_801708F0(s32 n) {
     s32 i;
     s32 j;
     void **p;
-    u32 *b;
-    u32 *c;
-    u32 *a;
-    a = lbl_801FCD48;
-    c = lbl_801FCD48 + 0x20;
-    b = lbl_801FCD48 + 0x10;
+    u32 *a = lbl_801FCD48;
+    u32 *c = a + 0x20;
+    u32 *b = a + 0x10;
     for (i = 0; i < 2; i++) {
         c[0] = 0; a[0] = 0; b[0] = 0;
         c[1] = 0; a[1] = 0; b[1] = 0;
