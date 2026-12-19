@@ -1,5 +1,13 @@
 /* Functions from 0x80006680 to 0x800EBFE8, found by decomp-toolkit. */
 #include "common.h"
+#define LZ_GETBIT(bit) \
+    do { \
+        if (mask == 0x8000) { \
+            mask = (*src++ << 8) | 0x80; \
+        } \
+        bit = mask & 0x8000; \
+        mask <<= 1; \
+    } while (0)
 extern void fn_80010A64(void *, void *, void *);
 extern void fn_80102FE4(void *, void *, void *);
 typedef struct F123S { u32 flags; u8 pad[0xA0]; u8 *unkA4; u8 *unkA8; } F123S;
@@ -13177,7 +13185,6 @@ void fn_8003A030(void *arg0) {
     s32 *q = (s32 *)arg0;
     f32 t = p[0x6D];
     f32 v;
-    f64 d;
     s32 idx = q[0x63] + q[0x6C];
     if (t > lbl_80200660) {
         s32 k = (idx + 2) >> 2;
@@ -13186,9 +13193,9 @@ void fn_8003A030(void *arg0) {
         q[0x6B] |= 1;
         p[0x6D] = p[0x6D] + p[0x6E];
         v = p[0x6D];
-        d = (v < lbl_80200698) ? lbl_80200698 : (v > lbl_802006A0) ? lbl_802006A0 : v;
-        p[0x6D] = d;
-        if (p[0x6D] < lbl_80200660) {
+        p[0x6D] = (v < lbl_80200698) ? lbl_80200698 : (v > lbl_802006A0) ? lbl_802006A0 : v;
+        v = p[0x6D];
+        if (v < lbl_80200660) {
             p[0x6E] = lbl_80200660;
             p[0x6D] = lbl_80200660;
         }
@@ -13199,9 +13206,9 @@ void fn_8003A030(void *arg0) {
         q[0x6B] |= 1;
         p[0x6D] = p[0x6D] + p[0x6E];
         v = p[0x6D];
-        d = (v < lbl_80200698) ? lbl_80200698 : (v > lbl_802006A0) ? lbl_802006A0 : v;
-        p[0x6D] = d;
-        if (p[0x6D] > lbl_80200660) {
+        p[0x6D] = (v < lbl_80200698) ? lbl_80200698 : (v > lbl_802006A0) ? lbl_802006A0 : v;
+        v = p[0x6D];
+        if (v > lbl_80200660) {
             p[0x6E] = lbl_80200660;
             p[0x6D] = lbl_80200660;
         }
@@ -13213,8 +13220,7 @@ void fn_8003A030(void *arg0) {
         q[0x6B] |= 1;
         p[0x75] = p[0x75] * p[0x76];
         v = p[0x75];
-        d = (v < lbl_80200698) ? lbl_80200698 : (v > lbl_802006A0) ? lbl_802006A0 : v;
-        p[0x75] = d;
+        p[0x75] = (v < lbl_80200698) ? lbl_80200698 : (v > lbl_802006A0) ? lbl_802006A0 : v;
     }
 }
 
@@ -27087,32 +27093,35 @@ void fn_800B7428(char *arg0, char *arg1, s32 arg2, s32 arg3) {
     }
     case 2: {
         f32 y = *(f32 *)(arg1 + 0x28);
-        if (y != lbl_802011F8) {
-            if (y < lbl_802011F8) {
+        f32 z = lbl_802011F8;
+        if (y != z) {
+            if (y < z) {
                 f32 v = fabsf(y);
-                if (v > lbl_80201218) v -= lbl_80201248;
+                f32 w = v;
+                if (v > lbl_80201218) w -= lbl_80201248;
                 sp34[0] = *(f32 *)(arg1 + 0x24);
-                sp34[1] = v;
-                sp34[2] = lbl_802011F8;
-                sp34[3] = lbl_802011F8;
+                sp34[1] = w;
+                sp34[2] = z;
+                sp34[3] = z;
             } else {
                 sp34[0] = *(f32 *)(arg1 + 0x24);
                 sp34[1] = *(f32 *)(p + 0x54);
-                sp34[2] = lbl_802011F8;
-                sp34[3] = lbl_802011F8;
+                sp34[2] = z;
+                sp34[3] = z;
             }
         } else {
             f32 x = *(f32 *)(arg1 + 0x24);
+            f32 c = lbl_80201218;
             sp34[0] = x;
-            sp34[1] = y;
-            sp34[2] = y;
-            sp34[3] = y;
-            if (x > lbl_80201218) {
-                sp34[0] = lbl_80201218 - (x - lbl_80201218);
-                sp34[1] += lbl_80201218;
-            } else if (x < y) {
-                sp34[0] = -x;
-                sp34[1] += lbl_80201218;
+            sp34[1] = z;
+            sp34[2] = z;
+            sp34[3] = z;
+            if (sp34[0] > c) {
+                sp34[0] = c - (sp34[0] - c);
+                sp34[1] += c;
+            } else if (sp34[0] < z) {
+                sp34[0] = -sp34[0];
+                sp34[1] += c;
             }
         }
         fn_800B7A10(sp34, sp34);
