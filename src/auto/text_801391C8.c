@@ -2,7 +2,7 @@
 #include "common.h"
 extern u8 lbl_801FCE08[];
 
-typedef struct { u8 b[16]; f32 f; } FnE0C8A;
+typedef struct { u8 b[12]; f32 f; } FnE0C8A;
 typedef struct { u8 pad[0xC]; FnE0C8A *a; u8 *b; } FnE0C8Obj;
 
 typedef struct EA20Obj EA20Obj;
@@ -2452,6 +2452,25 @@ void fn_8013E060(void *arg0, s32 arg1, f32 arg2) {
             fn_8013F570(M2C_FIELD(arg0, void **, 0x14), arg2);
         }
         fn_80139A80(M2C_FIELD(arg0, s32 *, 8), arg1, arg2);
+    }
+}
+
+void fn_8013E0C8(FnE0C8Obj *obj, u32 idx, f32 *val) {
+    if (obj == NULL) return;
+    switch (idx) {
+    case 0: obj->a->b[0] = 255.0 * *val; break;
+    case 1: obj->a->b[1] = 255.0 * *val; break;
+    case 2: obj->a->b[2] = 255.0 * *val; break;
+    case 3: obj->a->b[4] = 255.0 * *val; break;
+    case 4: obj->a->b[5] = 255.0 * *val; break;
+    case 5: obj->a->b[6] = 255.0 * *val; break;
+    case 6: obj->a->f = 1.0f - *val; break;
+    case 7: obj->a->b[8] = 255.0 * *val; break;
+    case 8: obj->a->b[9] = 255.0 * *val; break;
+    case 9: obj->a->b[10] = 255.0 * *val; break;
+    case 10: if (obj->b != NULL) obj->b[1] = 255.0 * *val; break;
+    case 11: if (obj->b != NULL) obj->b[2] = 255.0 * *val; break;
+    case 12: if (obj->b != NULL) obj->b[3] = 255.0 * *val; break;
     }
 }
 
@@ -8064,13 +8083,14 @@ void fn_801520F8(u16 arg0, s32 arg1) {
     QPool *pool = (QPool *)(lbl_801FB098 + 0x2C);
     QInit tmp;
     QInit *dst = (QInit *)lbl_801FB2F0;
-    s32 i;
-    s32 n = arg0;
     s32 pad[2];
+    s32 i;
+    s32 last;
+    s32 n = arg0;
     pool->max = arg0;
     pool->free = (QNode *)arg1;
     if (n != 0) {
-        s32 last = n - 1;
+        last = n - 1;
         for (i = 0; i < last; i++) {
             pool->free[i].next = &pool->free[i + 1];
         }
