@@ -10639,6 +10639,17 @@ void fn_8010886C(s32 arg0, u32 arg1) {
 }
 
 extern u32 lbl_801FFB28;
+#define fn_80108944_tail(b) do { \
+    extern void *memset(void *, s32, u32); \
+    extern void fn_80108944(); \
+    extern s32 lbl_801FEF78; \
+    lbl_801FEF78 = __cntlzw(lbl_801FFB28); \
+    if (lbl_801FEF78 != 0x20) { \
+        lbl_801FFB28 &= ~(0x80000000U >> lbl_801FEF78); \
+        memset((b) + lbl_801FEF78 * 0xC + 0x10, 0, 0xC); \
+        fn_80101218(lbl_801FEF78, fn_80108944); \
+    } \
+} while (0)
 #define fn_80108944_next() do { \
     extern void *memset(void *, s32, u32); \
     extern void fn_80108944(); \
@@ -12489,13 +12500,12 @@ void fn_8010E478(char *arg0) {
     u32 r;
     u8 buf[0x44];
     u8 st[0x24];
-    if (p + 0x30 == arg0) {
-    } else if (lbl_801D0ED8 + 0x140 == arg0) {
+    if (p + 0x30 != arg0) {
         p = p + 0x110;
         chan = 1;
-    } else {
-        p = p + 0x110;
-        chan = 2;
+        if (lbl_801D0ED8 + 0x140 != arg0) {
+            chan = 2;
+        }
     }
     key = *(u32 *)(((*(u32 *)(p + 0x80) + 0x2F) & ~0x1F) + 0x20);
     len = fn_8010D838();
