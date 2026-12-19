@@ -1,6 +1,11 @@
 /* Functions from 0x80006680 to 0x800EBFE8, found by decomp-toolkit. */
 #include "common.h"
 #define FLD(p, o, t) (*(t *)((u8 *)(p) + (o)))
+typedef struct SelB { u32 pad0; u32 f4; u32 pad8[2]; s32 f10; s32 f14; s32 f18; u8 pad1c[0x40]; u32 f5C; } SelB;
+typedef struct SelA {
+    u8 pad0[0x38]; SelB *f38; SelB *f3C; u8 pad40[4]; SelB *f44; SelB *f48; SelB *f4C;
+    u8 pad50[0xD8]; s32 f128; s32 f12C; u32 f130; s32 f134; s32 f138; s32 f13C; s32 f140; s32 f144;
+} SelA;
 #define P_W(o) (((s32 *)p)[(o) / 4])
 #define P_U(o) (((u32 *)p)[(o) / 4])
 #define P_PT(o) (((void **)p)[(o) / 4])
@@ -31136,49 +31141,49 @@ s32 fn_80062E38(void *arg0, s32 arg1) {
         fn_800621B4(arg0, arg1);
         return 1;
     }
-    if (FLD(p, 0x130, u32) & 2) {
-        FLD(p, 0x13C, s32) = 0;
-        FLD(p, 0x134, s32) = 3;
+    if (P_U(0x130) & 2) {
+        P_W(0x13C) = 0;
+        P_W(0x134) = 3;
         fn_80068AD4(arg0, 0);
-        FLD(p, 0x130, u32) &= ~2;
+        P_U(0x130) &= ~2;
         return 1;
     }
-    if (FLD(p, 0x144, s32) == 0) {
+    if (P_W(0x144) == 0) {
         if (lbl_801A8C34[8] & 0x10008) {
             do {
-                FLD(p, 0x134, s32) = FLD(p, 0x134, s32) - 1;
-                if (FLD(p, 0x134, s32) < 1) FLD(p, 0x134, s32) = 9;
-            } while (FLD(p, 0x134, s32) == 5);
+                P_W(0x134) = P_W(0x134) - 1;
+                if (P_W(0x134) < 1) P_W(0x134) = 9;
+            } while (P_W(0x134) == 5);
             fn_80060B00(arg0, 0, arg1);
             fn_8005EF58(arg0, 0, 2, 0);
             fn_8005E2F4(arg0, 0, 1, 0);
-            if (FLD(p, 0x134, s32) == 7) {
+            if (P_W(0x134) == 7) {
                 if (FLD(rt, 0x18, s16) != FLD(rt, 0x1C, s16)) {
-                    FLD(p, 0x138, s32) = 0;
-                    FLD(p, 0x130, u32) |= 1;
+                    P_W(0x138) = 0;
+                    P_U(0x130) |= 1;
                 }
                 return 1;
             }
-            if (FLD(p, 0x134, s32) == 4) {
-                FLD(FLD(p, 0x3C, void *), 0x5C, u32) = 0xFF8020FF;
+            if (P_W(0x134) == 4) {
+                FLD(P_PT(0x3C), 0x5C, u32) = 0xFF8020FF;
             }
         } else if (lbl_801A8C34[8] & 0x20004) {
             do {
-                FLD(p, 0x134, s32) = FLD(p, 0x134, s32) + 1;
-                if (FLD(p, 0x134, s32) > 9) FLD(p, 0x134, s32) = 1;
-            } while (FLD(p, 0x134, s32) == 5);
+                P_W(0x134) = P_W(0x134) + 1;
+                if (P_W(0x134) > 9) P_W(0x134) = 1;
+            } while (P_W(0x134) == 5);
             fn_80060B00(arg0, 0, arg1);
             fn_8005EF58(arg0, 0, 2, 0);
             fn_8005E2F4(arg0, 0, 1, 0);
-            if (FLD(p, 0x134, s32) == 7) {
+            if (P_W(0x134) == 7) {
                 if (FLD(rt, 0x18, s16) != FLD(rt, 0x1C, s16)) {
-                    FLD(p, 0x138, s32) = 0;
-                    FLD(p, 0x130, u32) |= 1;
+                    P_W(0x138) = 0;
+                    P_U(0x130) |= 1;
                 }
                 return 1;
             }
-            if (FLD(p, 0x134, s32) == 4) {
-                FLD(FLD(p, 0x3C, void *), 0x5C, u32) = 0xFF8020FF;
+            if (P_W(0x134) == 4) {
+                FLD(P_PT(0x3C), 0x5C, u32) = 0xFF8020FF;
             }
         } else if (lbl_801A8C34[8] & 0x40001) {
             if (fn_8005FA34(arg0, 0, (void *)arg1, -1, 0) != 0) {
@@ -31190,25 +31195,25 @@ s32 fn_80062E38(void *arg0, s32 arg1) {
             }
         }
     } else {
-        FLD(p, 0x144, s32) = FLD(p, 0x144, s32) - 1;
+        P_W(0x144) = P_W(0x144) - 1;
     }
     if (lbl_801A8C34[10] & 0x200) {
         void *q;
         fn_8008F5E8(0x303, -1, 0x7F00, 0);
         fn_8008F5E8(0x300, 5, 0x7F00, 0);
-        FLD(p, 0x134, s32) = 9;
+        P_W(0x134) = 9;
         fn_80060B00(arg0, 0, arg1);
         fn_8005EF58(arg0, 0, 2, 0);
         fn_8005E2F4(arg0, 0, 1, 0);
-        q = FLD(p, 0x4C, void *);
+        q = P_PT(0x4C);
         FLD(q, 4, u32) &= 0xFFFF7FFF;
-        FLD(q, 0x14, s32) = FLD(p, 0x12C, s32);
-        FLD(q, 0x10, s32) = FLD(p, 0x12C, s32);
+        FLD(q, 0x14, s32) = P_W(0x12C);
+        FLD(q, 0x10, s32) = P_W(0x12C);
         FLD(q, 0x18, s32) = 0;
-        FLD(p, 0x130, u32) |= 2;
-        FLD(p, 0x140, s32) = 0x18;
+        P_U(0x130) |= 2;
+        P_W(0x140) = 0x18;
     } else if (lbl_801A8C34[10] & 0x100) {
-        switch (FLD(p, 0x134, s32)) {
+        switch (P_W(0x134)) {
         case 8: {
             void *q;
             fn_8008F00C();
@@ -31216,12 +31221,12 @@ s32 fn_80062E38(void *arg0, s32 arg1) {
             fn_8008F5E8(0x300, 6, 0x7F00, 0);
             fn_8005DF9C(3, 0);
             fn_8005D61C(arg0, 0, 3, 0);
-            q = FLD(p, 0x48, void *);
+            q = P_PT(0x48);
             FLD(q, 4, u32) &= 0xFFFF7FFF;
-            FLD(q, 0x14, s32) = FLD(p, 0x128, s32);
-            FLD(q, 0x10, s32) = FLD(p, 0x128, s32);
+            FLD(q, 0x14, s32) = P_W(0x128);
+            FLD(q, 0x10, s32) = P_W(0x128);
             FLD(q, 0x18, s32) = 0;
-            FLD(p, 0x140, s32) = 6;
+            P_W(0x140) = 6;
             break;
         }
         case 9: {
@@ -31231,46 +31236,46 @@ s32 fn_80062E38(void *arg0, s32 arg1) {
                 fn_8008ED30();
                 FLD(rt, 0x22, s16) = FLD(rt, 0x22, s16) - 1;
             }
-            q = FLD(p, 0x4C, void *);
+            q = P_PT(0x4C);
             FLD(q, 4, u32) &= 0xFFFF7FFF;
-            FLD(q, 0x14, s32) = FLD(p, 0x12C, s32);
-            FLD(q, 0x10, s32) = FLD(p, 0x12C, s32);
+            FLD(q, 0x14, s32) = P_W(0x12C);
+            FLD(q, 0x10, s32) = P_W(0x12C);
             FLD(q, 0x18, s32) = 0;
-            FLD(p, 0x130, u32) |= 2;
-            FLD(p, 0x140, s32) = 0x18;
+            P_U(0x130) |= 2;
+            P_W(0x140) = 0x18;
             break;
         }
         }
     } else if (lbl_801A8C34[10] & 0x400) {
-        switch (FLD(p, 0x134, s32)) {
+        switch (P_W(0x134)) {
         case 4: {
             void *q;
             fn_8008F00C();
             fn_8008F5E8(0x203, FLD(tbl, FLD(rt, 0x16, s16) * 2, s16), 0, 0);
             fn_8008F5E8(0x200, FLD(tbl, FLD(rt, 0x16, s16) * 2, s16), 0, 0);
-            q = FLD(p, 0x38, void *);
+            q = P_PT(0x38);
             FLD(q, 4, u32) &= 0xFFFF7FFF;
-            FLD(q, 0x14, s32) = FLD(p, 0x128, s32);
-            FLD(q, 0x10, s32) = FLD(p, 0x128, s32);
+            FLD(q, 0x14, s32) = P_W(0x128);
+            FLD(q, 0x10, s32) = P_W(0x128);
             FLD(q, 0x18, s32) = 0;
-            FLD(p, 0x140, s32) = 6;
+            P_W(0x140) = 6;
             break;
         }
         case 7: {
             void *q;
             fn_8008F5E8(0x303, -1, 0x7F00, 0);
             fn_8008F5E8(0x300, FLD(tbl, FLD(rt, 0x18, s16) * 0x64 + FLD(rt, 0x1A, s16) * 2 + 0x30, s16), 0x7F00, 0);
-            q = FLD(p, 0x44, void *);
+            q = P_PT(0x44);
             FLD(q, 4, u32) &= 0xFFFF7FFF;
-            FLD(q, 0x14, s32) = FLD(p, 0x128, s32);
-            FLD(q, 0x10, s32) = FLD(p, 0x128, s32);
+            FLD(q, 0x14, s32) = P_W(0x128);
+            FLD(q, 0x10, s32) = P_W(0x128);
             FLD(q, 0x18, s32) = 0;
-            FLD(p, 0x140, s32) = 6;
+            P_W(0x140) = 6;
             break;
         }
         }
     } else if (lbl_801A8C34[10] & 0x800) {
-        switch (FLD(p, 0x134, s32)) {
+        switch (P_W(0x134)) {
         case 4:
             fn_8008F00C();
             break;
