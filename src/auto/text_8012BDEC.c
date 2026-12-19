@@ -9,7 +9,7 @@ typedef struct QObj4 {
     u8 pad40[4];
     struct QObj4 *next;
     u8 pad48[0x54 - 0x48];
-    s32 active;
+    u32 active;
     u8 pad58[8];
     s32 unk60;
     u8 pad64[4];
