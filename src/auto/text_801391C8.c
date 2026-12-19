@@ -2,6 +2,9 @@
 #include "common.h"
 
 typedef struct N801553 { struct N801553 *unk0; u32 unk4; void *unk8; } N801553;
+void *fn_801555CC(void);
+void fn_80155B50(void **, void **);
+void fn_80155C3C(void *, void *);
 
 typedef struct BENode {
     u8 pad0[8];
@@ -864,9 +867,9 @@ void fn_80139864(void) {
 }
 
 void fn_801398E0(S9E0 *obj, S9E0Src *list) {
-    s32 i;
     S9E0Src *src;
     s32 j;
+    s32 i;
     if (obj == NULL) {
         return;
     }
@@ -4892,13 +4895,11 @@ void fn_8014BEF4(BENode *arg0, BENode *arg1) {
     }
     arg1->parent = arg0;
     mask = (arg1->flags | (arg1->flags << 10)) & 0x70000000;
-    n = arg0;
-    while (n != NULL) {
+    for (n = arg0; n != NULL; n = n->parent) {
         if ((mask & ~n->flags) == 0) {
             break;
         }
         n->flags |= mask;
-        n = n->parent;
     }
 }
 
