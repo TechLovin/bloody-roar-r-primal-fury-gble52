@@ -1183,6 +1183,29 @@ typedef struct HTree {
     s32 a[512];
     s32 b[512];
 } HTree;
+
+typedef struct Fn176Plane {
+    s32 pad0;
+    s32 val;
+    u8* buf;
+    u8* rowBuf;
+    s32 rowPos;
+    s32 pos;
+    u8 pad18[0xC];
+    u16 colPosStep;
+    u8 pad26[2];
+    s32 rowPosStep;
+    s32 colBufStep;
+    s32 rowBufStep;
+} Fn176Plane;
+
+typedef struct Fn176Ctx {
+    u8 pad0[4];
+    u16 w;
+    u16 h;
+} Fn176Ctx;
+
+extern s32 lbl_8017B3E8[2][3];
 static inline s32 BitReader_getbit(BitReader *r) {
     s32 n = r->bits;
     u32 v;
