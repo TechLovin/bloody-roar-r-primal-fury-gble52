@@ -16007,6 +16007,10 @@ void fn_8015D458(void *src, void *dst, s32 *a2, s32 *a3) {
 
 typedef struct ClrNode { s32 type; struct ClrNode *next; void *data; u8 kind; u8 fmt; u8 idx; u8 chan; } ClrNode;
 typedef struct ClrC { u8 c[4]; } ClrC;
+extern f32 lbl_80201E20;
+extern f64 lbl_80201E28;
+extern void fn_8011C7E4(s32, ClrC *);
+extern void fn_8011C8CC(s32, ClrC *);
 extern s32 lbl_801A7A04[];
 void fn_8015D860(s32);
 void fn_8015DD80(void *arg0, s32 arg1) {
