@@ -15163,6 +15163,49 @@ void fn_8003E984(FnObjA *a, FnObjA *b, FnObjB *c) {
     fn_8008E238(0);
 }
 
+void fn_8003F018(s32 idx, s16 a, s32 b) {
+    extern u8 lbl_801ABBE8[];
+    extern u8 lbl_801ABFF8[];
+    u8 *e = lbl_801ABBE8 + idx * 0xd0;
+    u8 *p0 = RP((u8 *)&lbl_801AAFF8, 0x668);
+    u8 *p1 = RP((u8 *)&lbl_801AAFF8, 0x66c);
+    u8 *q = RP(RP(lbl_801ABFF8, 0x30), 0x2c);
+    RW(e, 0) = b;
+    *(s16 *)(e + 4) = a;
+    *(s16 *)(e + 6) = (s16)RW(RP(lbl_801ABFF8, 0x30), 0x10);
+    memcpy(RP(e, 8), RP(RP(p0, 0x30), 0x18), RW(e, 0xc));
+    memcpy(RP(e, 0x10), RP(p0, 0x48), RW(e, 0x1c));
+    memcpy(RP(e, 0x14), RP(p0, 0x78), RW(e, 0x20));
+    if (RP(p0, 0xd8) != 0 && RP(p0, 0xd8) != RP(p0, 0x48)) {
+        memcpy(RP(e, 0x18), RP(p0, 0xd8), RW(e, 0x24));
+    }
+    memcpy(RP(e, 0x28), RP(p0, 0x50), RW(e, 0x34));
+    memcpy(RP(e, 0x2c), RP(p0, 0x80), RW(e, 0x38));
+    if (RP(p0, 0xe0) != 0 && RP(p0, 0xe0) != RP(p0, 0x50)) {
+        memcpy(RP(e, 0x30), RP(p0, 0xe0), RW(e, 0x3c));
+    }
+    memcpy(RP(e, 0x40), RP(p0, 0x148), RW(e, 0x4c));
+    memcpy(RP(e, 0x58), RP(RP(p1, 0x30), 0x18), RW(e, 0x5c));
+    memcpy(RP(e, 0x60), RP(p1, 0x48), RW(e, 0x6c));
+    memcpy(RP(e, 0x64), RP(p1, 0x78), RW(e, 0x70));
+    if (RP(p1, 0xd8) != 0 && RP(p1, 0xd8) != RP(p1, 0x48)) {
+        memcpy(RP(e, 0x68), RP(p1, 0xd8), RW(e, 0x74));
+    }
+    memcpy(RP(e, 0x78), RP(p1, 0x50), RW(e, 0x84));
+    memcpy(RP(e, 0x7c), RP(p1, 0x80), RW(e, 0x88));
+    if (RP(p1, 0xe0) != 0 && RP(p1, 0xe0) != RP(p1, 0x50)) {
+        memcpy(RP(e, 0x80), RP(p1, 0xe0), RW(e, 0x8c));
+    }
+    memcpy(RP(e, 0x90), RP(p1, 0x148), RW(e, 0x9c));
+    if (q != 0) {
+        memcpy(RP(e, 0xa8), RP(RP(q, 0xc), 0x18), RW(e, 0xac));
+        memcpy(RP(e, 0xb0), RP(q, 0x3c), RW(e, 0xb8));
+        memcpy(RP(e, 0xb4), RP(q, 0x44), RW(e, 0xbc));
+        memcpy(RP(e, 0xc0), RP(q, 0x48), RW(e, 0xc8));
+        memcpy(RP(e, 0xc4), RP(q, 0x4c), RW(e, 0xcc));
+    }
+}
+
 void fn_8003E6FC(s32, s32, s32, s32);
 void fn_8003FA24(s32 arg0) {
     extern s32 lbl_801ABFF8[];
@@ -17593,6 +17636,24 @@ void fn_80051E30(s32 arg0) {
     if (r != 0) {
         r->p->f68 = arg0;
     }
+}
+
+s32 fn_80052580(void *arg0, s32 arg1) {
+    s32 i;
+    if (arg1 == 5) {
+        return 5;
+    }
+    for (i = 0; i < 18; i++) {
+        if (arg1 == (*(s32 **)((u8 *)arg0 + 0x18))[i]) {
+            return i;
+        }
+    }
+    for (i = 0; i < 18; i++) {
+        if (!((*(s32 **)((u8 *)arg0 + 0x18))[i] & 0x1000)) {
+            return i;
+        }
+    }
+    return 0;
 }
 
 s32 fn_80053D18(void) {
@@ -35597,3 +35658,4 @@ void *__va_arg(__va_list_struct *ap, unsigned char type) {
 }
 typedef struct Ent { s32 a; s32 b; s32 c; s32 d; u8 e; u8 pad; u16 f; s32 g; } Ent;
 extern void fn_800B1104(void);
+typedef struct { u8 pad[0x18]; s32 *list; } Fn52580Obj;
