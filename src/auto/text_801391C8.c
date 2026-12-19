@@ -22358,21 +22358,12 @@ void fn_8017399C(u8 *s, u8 *d, s32 a, s32 b, s32 c) {
 }
 
 void fn_80173A28(u8 *arg0, s32 arg1, u8 *arg2, s32 arg3) {
-    u8 *d;
-    s32 v = *(s32 *)arg2;
-    arg2 += arg3;
-    d = arg0 + arg1;
-    *(s32 *)arg0 = v;
-    v = *(s32 *)arg2;
-    arg2 += arg3;
-    *(s32 *)d = v;
-    d += arg1;
-    v = *(s32 *)arg2;
-    arg2 += arg3;
-    *(s32 *)d = v;
-    d += arg1;
-    v = *(s32 *)arg2;
-    *(s32 *)d = v;
+    s32 i;
+    for (i = 0; i < 4; i++) {
+        *(s32 *)arg0 = *(s32 *)arg2;
+        arg0 += arg1;
+        arg2 += arg3;
+    }
 }
 
 void fn_80173A64(u8 *dst, s32 dstStride, u8 *src, s32 srcStride) {
