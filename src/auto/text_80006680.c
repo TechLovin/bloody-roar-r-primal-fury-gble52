@@ -33800,7 +33800,7 @@ static inline s32 chk_state(void) {
     return r;
 }
 
-static inline s32 chk_err(void) {
+static inline s32 dvd_not_ready(void) {
     s32 r = chk_state();
     if (r != 0) {
         if (r != 1) {
