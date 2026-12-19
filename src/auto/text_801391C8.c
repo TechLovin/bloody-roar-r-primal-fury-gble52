@@ -540,6 +540,12 @@ static inline u8 prio14167C(Obj14167C *p) {
 }
 void fn_801437A8(void *arg0, s32 arg1);
 void fn_801436D0(void *arg0, s32 arg1);
+void fn_8014373C(void *arg0, s32 arg1);
+void fn_80143814(void *arg0, s32 arg1);
+void fn_80144C2C(void *arg0, f32 farg0);
+void fn_80144EEC(void *arg0, f32 farg0);
+void fn_80144F14(void *arg0, f32 farg0);
+void fn_80144888(void *arg0, f32 farg0);
 void fn_80143D30(void *arg0, void *arg1);
 void fn_80103514(void *arg0, void *arg1, void *arg2, void *arg3);
 s32 fn_80144210(void *arg0);
@@ -5069,7 +5075,12 @@ void fn_8014BAC8(void *arg0) {
     if (o != 0) {
         c = (u16 *)(o + 4);
         cur = *c;
-        z = (cur == 0xFFFF) ? 1 : (*c = cur - 1, cur == 0);
+        z = (cur == 0xFFFF);
+        if (z != 0) {
+        } else {
+            *c = cur - 1;
+            z = (cur == 0);
+        }
         if (z != 0) {
             r = (u16 *)(o + 6);
             cur = *r;
@@ -5085,7 +5096,12 @@ void fn_8014BAC8(void *arg0) {
                 }
                 (*(void (**)(void *))(*(u8 **)o + 0x4c))(o);
                 cur = *r;
-                z = (cur == 0) ? 1 : (*r = cur - 1, *r == 0);
+                z = (cur == 0);
+                if (z != 0) {
+                } else {
+                    *r = cur - 1;
+                    z = (*r == 0);
+                }
                 if (z != 0 && o != 0) {
                     (*(void (**)(void *))(*(u8 **)o + 0x30))(o);
                     (*(void (**)(void *))(*(u8 **)o + 0x34))(o);
