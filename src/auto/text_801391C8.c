@@ -5228,6 +5228,25 @@ void fn_8014C11C(Nd *o, u32 bits) {
     }
 }
 
+void fn_8014C1B8(N14C1B8 *arg0, u32 arg1) {
+    N14C1B8 *a, *b;
+    if (arg0 != NULL) {
+        set14C1B8(arg0, arg1);
+        if (!(arg0->flags & 0x1000)) {
+            for (a = arg0->child; a != NULL; a = a->next) {
+                if (a != NULL) {
+                    set14C1B8(a, arg1);
+                    if (!(a->flags & 0x1000)) {
+                        for (b = a->child; b != NULL; b = b->next) {
+                            fn_8014C1B8(b, arg1);
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+
 void fn_8014C31C(Nd *o, u32 bits) {
     if (o != NULL) {
         if ((o->flags ^ bits) & 8) {
@@ -6711,6 +6730,8 @@ void fn_8015472C(N801546C0 *a, N801546C0 *b) {
 }
 
 typedef void (*Cb801551AC)(s32, s32, void *);
+typedef struct V154BD4 { f32 x, y, z; } V154BD4;
+typedef struct O154BD4 { char pad[0x50]; f32 x; char pad2[0xC]; f32 y; char pad3[0xC]; f32 z; char pad4[4]; V154BD4 *p; } O154BD4;
 s32 fn_801547BC(void *, s32, void *);
 void fn_80154BD4(void *, s32, Cb801551AC);
 void fn_80154D3C(void *, s32, Cb801551AC);
@@ -9203,14 +9224,13 @@ void fn_80161C7C(Nd161 *n) {
     extern Nd161 *lbl_801FFFF8;
     extern Nd161 **lbl_80200000;
     extern Nd161 **lbl_80200004;
+    u8 lvl = n->lvl;
+    Ty161 *type = n->type;
+    s32 idx = type->idx;
+    s32 w = lbl_801FFFC8 + 1;
     Nd161 *q;
     Ty161 *t;
-    s32 idx;
-    s32 w;
-    Ty161 *type = n->type;
-    u8 lvl = n->lvl;
-    idx = type->idx;
-    w = lbl_801FFFC8 + 1;
+    s32 slot;
     if (lbl_80200004[idx + lvl * w] != NULL) {
         for (t = type; t != NULL; t = t->parent) {
             for (q = t->head; q != NULL; q = q->next0) {
@@ -9226,15 +9246,16 @@ void fn_80161C7C(Nd161 *n) {
     } else {
         lbl_80200004[idx + lvl * w] = n;
     }
+    slot = idx + lvl * (lbl_801FFFC8 + 1);
     for (;;) {
-        if (idx == 0) {
+        if (idx-- == 0) {
             n->next = lbl_80200000[lvl];
             lbl_80200000[lvl] = n;
             n->prev = NULL;
             break;
         }
-        idx--;
-        q = lbl_80200004[idx + lvl * (lbl_801FFFC8 + 1)];
+        slot--;
+        q = lbl_80200004[slot];
         if (q != NULL) {
 found:
             n->next = q->next;
