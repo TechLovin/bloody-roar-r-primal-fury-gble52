@@ -2,14 +2,15 @@
 #include "common.h"
 extern void fn_80010A64(void *, void *, void *);
 extern void fn_80102FE4(void *, void *, void *);
+typedef struct F123S { u32 flags; u8 pad[0x9C]; u8 *unkA4; u8 *unkA8; } F123S;
 #define F123_tail(o) do { \
-    u8 *p, *s; \
+    u8 *p; F123S *s; \
     **(u32 **)((o) + 0x38) &= ~0x1D0; \
-    s = *(u8 **)((o) + 0x38); \
-    p = *(u8 **)(s + 0xA8); \
-    fn_80010A64(p, s, *(u8 **)(s + 0xA4) + 0xCC); \
-    if (*(u32 *)s & 8) { \
-        u8 *q = *(u8 **)(s + 0xA4); \
+    s = *(F123S **)((o) + 0x38); \
+    p = s->unkA8; \
+    fn_80010A64(p, s, s->unkA4 + 0xCC); \
+    if (s->flags & 8) { \
+        u8 *q = s->unkA4; \
         fn_80102FE4(q + 0x9C, q + 0xCC, p + 0x44); \
     } \
     if (*(u8 **)(p + 0xC) != 0) { \
@@ -5766,9 +5767,8 @@ void fn_80011974(u8 *a, s32 arg1) {
 
 extern void fn_80012874(void *, f32 *);
 extern void fn_80010A64(void *, void *, void *);
-void fn_800123B8(void *arg0, f32 *arg1) {
+void fn_800123B8(u8 *o, f32 *arg1) {
     f32 v[3];
-    u8 *o = (u8 *)arg0;
     if (*(u32 *)o & 0x400) {
         fn_80012874(o, v);
         *(f32 *)(o + 0xA8) += arg1[0] - v[0];
@@ -5780,7 +5780,7 @@ void fn_800123B8(void *arg0, f32 *arg1) {
         *(f32 *)(o + 0xC8) += arg1[0] - v[0];
         *(f32 *)(o + 0xA8) += arg1[1] - v[1];
         *(f32 *)(o + 0xB8) += arg1[2] - v[2];
-        F123_tail(o);
+        F123_tail2(o);
     }
 }
 
@@ -17338,13 +17338,15 @@ extern u8 lbl_80200B20;
 s32 fn_8005A43C(void *unused, char *arg) {
     s32 mask[2];
     s32 i;
-    s32 *m = mask;
-    s32 *cnt = &lbl_801FF570;
+    s32 *m;
     char *p = arg;
     char *q = arg;
-    u32 *pad = (u32 *)lbl_801AA12C;
+    s32 *cnt = &lbl_801FF570;
+    u32 *pad;
     mask[0] = lbl_80200B28;
     mask[1] = lbl_80200B2C;
+    m = mask;
+    pad = (u32 *)lbl_801AA12C;
     for (i = 0; i < 2; i++) {
         if (*(u32 *)(arg + 0x148) & *m) {
             switch (*(s32 *)(p + 0x174)) {
@@ -30603,9 +30605,6 @@ u8 *fn_800CAC80(void *arg0, s32 arg1, s32 arg2, s32 arg3) {
     s32 cnt;
     u8 *p;
     s32 i;
-    u8 *q;
-    s32 j;
-    s32 k;
     if (arg1 > 8) {
         return 0;
     }
@@ -30637,8 +30636,8 @@ u8 *fn_800CAC80(void *arg0, s32 arg1, s32 arg2, s32 arg3) {
         *(s32 *)(obj + 0x30) += 1;
     }
     *(void **)(*(u8 **)(obj + 0x10) + 0x50) = arg0;
-    q = obj;
-    for (j = 0; j < arg2; q += 4, j++) {
+    p = obj;
+    for (i = 0; i < arg2; p += 4, i++) {
         s32 *n = *lbl_801FF844;
         s32 *r;
         if (n == 0) {
@@ -30647,13 +30646,13 @@ u8 *fn_800CAC80(void *arg0, s32 arg1, s32 arg2, s32 arg3) {
             r = n + 1;
             *lbl_801FF844 = (s32 *)*n;
         }
-        *(s32 **)(q + 0x34) = r;
+        *(s32 **)(p + 0x34) = r;
         if (r == 0) {
             goto fail;
         }
         *(s32 *)(obj + 0x54) += 1;
-        **(s32 **)(q + 0x34) = 0;
-        *(s32 *)(*(u8 **)(q + 0x34) + 0xc) = 0;
+        **(s32 **)(p + 0x34) = 0;
+        *(s32 *)(*(u8 **)(p + 0x34) + 0xc) = 0;
     }
     *(s32 *)obj = 0;
     *(s32 *)(obj + 4) = 0;
@@ -30666,16 +30665,18 @@ u8 *fn_800CAC80(void *arg0, s32 arg1, s32 arg2, s32 arg3) {
     return obj;
 fail:
     p = obj;
-    for (k = 0; k < *(s32 *)(obj + 0x30); p += 4, k++) {
+    for (i = 0; i < *(s32 *)(obj + 0x30); p += 4, i++) {
+        s32 **h = lbl_801FF848;
         s32 *n = *(s32 **)(p + 0x10);
-        *--n = (s32)*lbl_801FF848;
-        *lbl_801FF848 = n;
+        *--n = (s32)*h;
+        *h = n;
     }
-    q = obj;
-    for (k = 0; k < *(s32 *)(obj + 0x54); q += 4, k++) {
-        s32 *n = *(s32 **)(q + 0x34);
-        *--n = (s32)*lbl_801FF844;
-        *lbl_801FF844 = n;
+    p = obj;
+    for (i = 0; i < *(s32 *)(obj + 0x54); p += 4, i++) {
+        s32 **h = lbl_801FF844;
+        s32 *n = *(s32 **)(p + 0x34);
+        *--n = (s32)*h;
+        *h = n;
     }
     fn_800085D0(obj);
     return 0;
