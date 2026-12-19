@@ -3125,16 +3125,17 @@ void InitMetroTRKCommTable(s32 arg0) {
         gDBCommTable[4] = DBWrite;
         gDBCommTable[5] = DBOpen;
         gDBCommTable[6] = DBClose;
-        return;
+    } else {
+        AMC_IsStub();
+        gDBCommTable[0] = EXI2_Init;
+        gDBCommTable[1] = EXI2_EnableInterrupts;
+        gDBCommTable[2] = EXI2_Poll;
+        gDBCommTable[3] = EXI2_ReadN;
+        gDBCommTable[4] = EXI2_WriteN;
+        gDBCommTable[5] = EXI2_Reserve;
+        gDBCommTable[6] = EXI2_Unreserve;
     }
-    AMC_IsStub();
-    gDBCommTable[0] = EXI2_Init;
-    gDBCommTable[1] = EXI2_EnableInterrupts;
-    gDBCommTable[2] = EXI2_Poll;
-    gDBCommTable[3] = EXI2_ReadN;
-    gDBCommTable[4] = EXI2_WriteN;
-    gDBCommTable[5] = EXI2_Reserve;
-    gDBCommTable[6] = EXI2_Unreserve;
+    return;
 }
 #pragma peephole reset
 void TRKUARTInterruptHandler(void) {
@@ -4421,7 +4422,6 @@ void DMAErrorHandler(s16 error, u8 *context, ...)
     }
     PPCMthid2(hid2);
 }
-#pragma peephole reset
 extern u32 PPCMfhid0(void);
 extern u32 PPCMfmsr(void);
 extern void PPCMtmsr(u32);
@@ -7106,6 +7106,7 @@ s32 fn_800FE4B0(s32 chan, s32 data, s32 len, s32 type) {
 
 s32 EXIDma(s32 chan, u32 addr, s32 len, s32 type, u32 cb) {
     extern u8 Ecb_801D0840[];
+    extern void __OSUnmaskInterrupts(u32);
     extern void fn_800FE844(s32, s32, s32, s32);
     volatile u32 *exiRegs = (volatile u32 *)0xCC006800;
     volatile u32 *ecb = (volatile u32 *)(Ecb_801D0840 + chan * 0x40);
@@ -8216,6 +8217,39 @@ u32 fn_80101218(s32 chan, void *cb) {
     }
     OSRestoreInterrupts(enabled);
     return type;
+}
+
+void SISetSamplingRate(u32 msec) {
+    extern s32 SamplingRate_801FFA00;
+    extern s32 VIGetTvFormat(void);
+    extern s32 OSDisableInterrupts(void);
+    extern void OSRestoreInterrupts(s32);
+    SIXYEntry *xy;
+    SIXYEntry *tbl;
+    s32 enabled;
+    tbl = XYNTSC_801A08B0;
+    if (msec > 11) {
+        msec = 11;
+    }
+    enabled = OSDisableInterrupts();
+    SamplingRate_801FFA00 = msec;
+    switch (VIGetTvFormat()) {
+    case 0:
+    case 2:
+    case 5:
+        xy = tbl;
+        break;
+    case 1:
+        xy = tbl + 12;
+        break;
+    default:
+        OSReport((const char *)(tbl + 24));
+        msec = 0;
+        xy = tbl;
+        break;
+    }
+    SISetXY(((*(volatile u16 *)0xCC00206C) & 1 ? 2 : 1) * xy[msec].line, xy[msec].count);
+    OSRestoreInterrupts(enabled);
 }
 
 void fn_80101438(void) {
@@ -10287,23 +10321,27 @@ void fn_80106110(void) {
     extern Node fn_80106260;
     int fn_801061F4();
     int fn_80106228();
-    if (lbl_801FFAE4 == 3) {
-        if (fn_800ED080(lbl_801D0D20, M2C_FIELD(lbl_801FFAC8, s32 *, 0x24), 0x1C) != 0) {
+    void *buf = lbl_801D0D20;
+    switch (lbl_801FFAE4) {
+    case 3:
+        if (fn_800ED080(buf, M2C_FIELD(lbl_801FFAC8, s32 *, 0x24), 0x1C) != 0) {
             fn_801046B4(&fn_80106260);
             return;
         }
-        memcpy(lbl_801FFACC, lbl_801D0D20, 0x20);
+        memcpy(lbl_801FFACC, buf, 0x20);
         M2C_FIELD(lbl_801FFAC8, s32 *, 0xC) = 1;
-        DCInvalidateRange(lbl_801D0D20, 0x20);
+        DCInvalidateRange(buf, 0x20);
         lbl_801FFB0C = (void *)fn_80106228;
         fn_80106228(lbl_801FFAC8);
-    } else {
-        if (fn_800ED080(lbl_801D0D20, lbl_801FFACC, 0x20) != 0) {
+        break;
+    default:
+        if (fn_800ED080(buf, lbl_801FFACC, 0x20) != 0) {
             fn_801046B4(&fn_80106260);
             return;
         }
         lbl_801FFB0C = (void *)fn_801061F4;
         fn_801061F4(lbl_801FFAC8);
+        break;
     }
 }
 
@@ -11413,7 +11451,7 @@ s32 fn_80107D74(void) {
         break;
     case 0:
     case 8:
-        reg = *(u32 *)((u8 *)0xCC006000 + 4);
+        reg = *(volatile u32 *)0xCC006004;
         if (((reg >> 2) & 1) || (reg & 1)) {
             res = 0;
         } else {
@@ -12706,14 +12744,15 @@ s32 fn_8010A828(s32 arg0) {
 #pragma scheduling reset
 
 void fn_8010A86C(s32 arg0, u32 arg1, u32 arg2, u32 arg3) {
+    volatile u16* const r = (volatile u16*)0xCC005000;
     s32 en = OSDisableInterrupts();
-    *(volatile u16*)0xCC005020 = (*(volatile u16*)0xCC005020 & ~0x3FF) | (arg1 >> 16);
-    *(volatile u16*)0xCC005022 = (*(volatile u16*)0xCC005022 & ~0xFFE0) | (arg1 & 0xFFFF);
-    *(volatile u16*)0xCC005024 = (*(volatile u16*)0xCC005024 & ~0x3FF) | (arg2 >> 16);
-    *(volatile u16*)0xCC005026 = (*(volatile u16*)0xCC005026 & ~0xFFE0) | (arg2 & 0xFFFF);
-    *(volatile u16*)0xCC005028 = (*(volatile u16*)0xCC005028 & ~0x8000) | (arg0 << 15);
-    *(volatile u16*)0xCC005028 = (*(volatile u16*)0xCC005028 & ~0x3FF) | (arg3 >> 16);
-    *(volatile u16*)0xCC00502A = (*(volatile u16*)0xCC00502A & ~0xFFE0) | (arg3 & 0xFFFF);
+    r[0x10] = (u16)((r[0x10] & ~0x3FF) | (arg1 >> 16));
+    r[0x11] = (u16)((r[0x11] & ~0xFFE0) | (arg1 & 0xFFFF));
+    r[0x12] = (u16)((r[0x12] & ~0x3FF) | (arg2 >> 16));
+    r[0x13] = (u16)((r[0x13] & ~0xFFE0) | (arg2 & 0xFFFF));
+    r[0x14] = (u16)((r[0x14] & ~0x8000) | (arg0 << 15));
+    r[0x14] = (u16)((r[0x14] & ~0x3FF) | (arg3 >> 16));
+    r[0x15] = (u16)((r[0x15] & ~0xFFE0) | (arg3 & 0xFFFF));
     OSRestoreInterrupts(en);
 }
 
