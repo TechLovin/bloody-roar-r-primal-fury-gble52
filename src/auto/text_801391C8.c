@@ -1,5 +1,6 @@
 /* Functions from 0x801391C8 to 0x8017882C, found by decomp-toolkit. */
 #include "common.h"
+extern void fn_8014D598(void *);
 extern u8 lbl_801FF228;
 typedef struct { s32 h; s32 st; s32 f8; u8 p0[0x38]; s32 f44; u8 p1[0x10]; u8 f5c; u8 p2[3]; } FA58Ent;
 typedef struct { u8 pad[0x1458]; FA58Ent e[3]; s32 f1578; u8 f157C[0x3c]; s32 f15b8; u8 p3[0x14]; u8 f15d0; u8 p4[3]; s32 f15d4; void (*f15d8)(void *); u8 p5[0x10]; s32 f15ec; s32 f15f0; } FA58G;
