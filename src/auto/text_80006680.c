@@ -52299,21 +52299,11 @@ u32 *fn_800CD738(void *unused, s32 *ctx, u32 *ip) {
         ip = fn_800CBD24(ctx, (u32 ***)&a, (u32 **)&b, ip);
         *a = -*b;
         break;
-    case 8: {
-        f32 x, r;
+    case 8:
         ip = fn_800CBD24(ctx, (u32 ***)&a, (u32 **)&b, ip);
         ip = fn_800CBBE4(ctx, (s32 **)&c8, ip);
-        x = *a;
-        r = *b;
-        if (x < r) {
-        } else if (x > *c8) {
-            r = *c8;
-        } else {
-            r = x;
-        }
-        *a = r;
+        *a = *a < *b ? *b : (*a > *c8 ? *c8 : *a);
         break;
-    }
     case 9: {
         f32 lo;
         ip = fn_800CBD24(ctx, (u32 ***)&a, (u32 **)&b, ip);
