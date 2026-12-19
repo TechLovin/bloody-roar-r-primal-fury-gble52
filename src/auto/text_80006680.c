@@ -20460,7 +20460,7 @@ void fn_800A71CC(u8, u8);
 void fn_800A76F0(s16, s16);
 void fn_800A6BB0(const char *);
 void fn_800A7A8C(u32);
-void fn_8003B880(u16 *arg0, s32 arg1, s32 arg2) {
+void fn_8003B880(u16 *arg0, s32 arg1, s32 arg2, s32 arg3) {
     char buf[260];
     char *str = lbl_8017ED68;
     s32 n;
