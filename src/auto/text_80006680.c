@@ -2909,6 +2909,12 @@ void fn_8000B278(void) {
     }
 }
 
+static inline u32 fn_8000B5C8_kb(u32 x) {
+    u32 v = x >> 10;
+    if (v > 99999) v = 99999;
+    return v;
+}
+
 void fn_8000B310(void *fmt, ...) {
     VaList ap;
     va_start_(ap, fmt);
