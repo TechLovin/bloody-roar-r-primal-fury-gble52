@@ -5,6 +5,10 @@ extern u8 lbl_801FCE08[];
 typedef struct { u8 b[12]; f32 f; } FnE0C8A;
 typedef struct { u8 pad[0xC]; FnE0C8A *a; u8 *b; } FnE0C8Obj;
 
+typedef struct { u8 pad[0xC]; u8 type; u8 pad2; u8 a; u8 b; } CC78Slot;
+typedef struct { u8 cnt; u8 flag; } CC78Pair;
+typedef struct { u8 pad[0x20]; u8 v; u8 pad2[3]; struct { u8 s24; u8 pad; u8 s26; u8 pad2; CC78Slot *p; } e[1]; } CC78Obj;
+
 typedef struct EA20Obj EA20Obj;
 struct EA20Vt {
     char pad[0x44];
@@ -7201,6 +7205,48 @@ void fn_8014F148(s32 arg0) {
 
 void fn_8014F160(void) {
 
+}
+
+u32 *fn_8014F164(s32 arg0, void *arg1) {
+    extern s32 OSGetArenaLo(void);
+    extern s32 OSGetArenaHi(void);
+    extern void OSSetArenaLo(s32);
+    extern u32 fn_800F7478(s32, s32);
+    extern void fn_8016164C(void *, s32, void *);
+    extern u8 lbl_801A6AC0[];
+    extern u8 lbl_801A6AD0[];
+    extern u32 lbl_801F9A68[];
+    extern s32 lbl_801FEF20;
+    s32 size;
+    u32 lo;
+    u32 hi;
+    s32 i;
+    if (arg1 == NULL) {
+        return NULL;
+    }
+    size = (((u16 *)arg1)[2] + 0xF) & 0xFFF0;
+    size = size * ((u16 *)arg1)[4] * 2;
+    lo = (OSGetArenaLo() + 0x1F) & ~0x1F;
+    hi = OSGetArenaHi() & ~0x1F;
+    lbl_801F9A68[5] = size * arg0;
+    if (lo == hi) {
+        for (i = 0; i < arg0; i++) {
+            lbl_801F9A68[i] = fn_800F7478(lbl_801FEF20, size);
+        }
+    } else {
+        for (i = 0; i < arg0; i++) {
+            lbl_801F9A68[i] = lo;
+            lo = (lo + size + 0x1F) & ~0x1F;
+        }
+        if (lo > hi) {
+            fn_8016164C(lbl_801A6AC0, 0x10A, lbl_801A6AD0);
+        }
+        OSSetArenaLo(lo);
+    }
+    for (i = arg0; i < 3; i++) {
+        lbl_801F9A68[i] = 0;
+    }
+    return lbl_801F9A68;
 }
 
 u32 fn_8014F37C(s32 arg0) {
