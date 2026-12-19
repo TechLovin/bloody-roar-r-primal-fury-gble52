@@ -2977,7 +2977,23 @@ static inline s32 fn_80007A84_count(char *arg0) {
 }
 
 void fn_80007A84(void *arg0) {
-    fn_80007A84_count(arg0);
+    AllocNode *n = (AllocNode *)((char *)arg0 + 4);
+    AllocNode *head = n;
+    s32 cnt = 0;
+    s32 c;
+    do {
+        c = n->unkC;
+        n = n->next;
+        switch (c) {
+        case 0:
+            cnt++;
+            break;
+        case 1:
+            break;
+        default:
+            break;
+        }
+    } while (n != head);
     fn_80007A48(arg0);
     fn_80007A48(arg0);
 }
@@ -25439,18 +25455,16 @@ extern s32 fn_80036564(void *, s32);
 extern void fn_8003999C(void *, s32);
 extern void fn_80042280(void *, s32);
 void fn_8003D2A4(void *arg0) {
-    M2C_UNK fn_8001BD6C(M2C_UNK);
-    M2C_UNK fn_8001BE00(void *, M2C_UNK);
     M2C_UNK fn_8001BE98(void *, M2C_UNK);
     M2C_UNK fn_8001CEF0(void *, s32, s32);
     s32 fn_80036564(void *, M2C_UNK);
     M2C_UNK fn_8003999C(void *, M2C_UNK);
     M2C_UNK fn_80042280(void *, M2C_UNK);
-    s32 temp_r30;
     s32 temp_r31;
+    s32 temp_r30;
 
     temp_r30 = M2C_FIELD(arg0, s32 *, 0x124);
-    fn_8001BD6C(0);
+    fn_8001BD6C(arg0, 0);
     fn_80042280(arg0, 0);
     temp_r31 = fn_80036564(arg0, 0);
     fn_8003999C(arg0, 0);
