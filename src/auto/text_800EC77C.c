@@ -473,9 +473,8 @@ s32 __FileWrite(s32 file, void *buf, u32 n) {
 }
 
 void fn_800EE3A0(Fn800EE3A0Dec *d, int digits) {
-    int i;
     char c;
-    u8 *p;
+    char *p;
     int carry;
     if (digits < 0) {
         d->sign = 0;
@@ -487,12 +486,13 @@ void fn_800EE3A0(Fn800EE3A0Dec *d, int digits) {
     if (digits >= d->sig.length) {
         return;
     }
-    p = d->sig.text + digits;
-    c = *p - '0';
+    p = (char *)d->sig.text + digits + 1;
+    c = *--p - '0';
     if (c == 5) {
-        u8 *e = d->sig.text + d->sig.length;
-        while (--e > p) {
-            if (*e != '0') break;
+        char *e = (char *)d->sig.text + d->sig.length;
+        e--;
+        while (e > p && *e == '0') {
+            e--;
         }
         if (e == p) {
             carry = p[-1] & 1;
@@ -502,15 +502,14 @@ void fn_800EE3A0(Fn800EE3A0Dec *d, int digits) {
     } else {
         carry = c > 5;
     }
-    for (i = digits; i > 0; i--) {
+    while (digits != 0) {
         c = *--p + carry - '0';
         carry = c > 9;
-        if (carry == 0 && c != 0) {
+        if (!carry && c != 0) {
+            *p = c + '0';
             break;
         }
-    }
-    if (i != 0) {
-        *p = c + '0';
+        digits--;
     }
     if (carry) {
         d->exp++;
@@ -518,8 +517,8 @@ void fn_800EE3A0(Fn800EE3A0Dec *d, int digits) {
         d->sig.text[0] = '1';
         return;
     }
-    if (i != 0) {
-        d->sig.length = i;
+    if (digits != 0) {
+        d->sig.length = digits;
         return;
     }
     d->sign = 0;
@@ -571,6 +570,70 @@ char *strchr(const char *s, int c) {
         return 0;
     }
     return (char *)p;
+}
+
+s32 fn_800EEF54(const unsigned char *p1, const unsigned char *p2) {
+    unsigned long c1, c2, n;
+    unsigned long a1, a2;
+    const unsigned long *w1, *w2;
+    unsigned long v1, v2, k1, k2;
+
+    c1 = *p1;
+    c2 = *p2;
+    if (c1 - c2) {
+        return c1 - c2;
+    }
+    a1 = (unsigned long)p1 & 3;
+    a2 = (unsigned long)p2 & 3;
+    if (a2 == a1) {
+        if (a1) {
+            if (!c1) {
+                return 0;
+            }
+            for (n = 3 - a1; n; n--) {
+                c1 = *++p1;
+                c2 = *++p2;
+                if (c1 - c2) {
+                    return c1 - c2;
+                }
+                if (!c1) {
+                    return 0;
+                }
+            }
+            ++p1;
+            ++p2;
+        }
+        w1 = (const unsigned long *)p1;
+        w2 = (const unsigned long *)p2;
+        v1 = *w1;
+        k1 = lbl_801FEF14;
+        k2 = lbl_801FEF10;
+        v2 = *w2;
+        while (!((v1 + k1) & k2)) {
+            if (v1 != v2) {
+                return v1 > v2 ? 1 : -1;
+            }
+            v1 = *++w1;
+            v2 = *++w2;
+        }
+        p1 = (const unsigned char *)w1;
+        p2 = (const unsigned char *)w2;
+        c1 = *p1;
+        c2 = *p2;
+        if (c1 - c2) {
+            return c1 - c2;
+        }
+    }
+    for (;;) {
+        if (!c1) {
+            return 0;
+        }
+        c1 = *++p1;
+        c2 = *++p2;
+        if (c1 - c2) {
+            return c1 - c2;
+        }
+    }
 }
 
 typedef unsigned int size_t;
@@ -769,14 +832,15 @@ f64 fn_800EFCA8(f64 x, s32 *eptr) {
 }
 
 f64 fn_800EFD44(f64 x, s32 n) {
-    s32 k, hx, lx;
+    s32 k, hx, ix, lx;
     if (fn_800EFBFC(x) <= 2 || x == 0.0) {
         return x;
     }
     hx = __HI(x);
     lx = __LO(x);
-    k = (hx & 0x7FF00000) >> 20;
-    if (k == 0) {
+    ix = (hx & 0x7FF00000) >> 20;
+    k = ix;
+    if (ix == 0) {
         if ((lx | (hx & 0x7FFFFFFF)) == 0) {
             return x;
         }
