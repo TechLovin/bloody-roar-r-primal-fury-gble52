@@ -23,8 +23,8 @@ typedef struct E2434Obj {
     E2434Ref *ref;
     s32 fC;
     u32 f10;
-    s32 f14;
-    u8 pad18[0xC];
+    void *f14;
+    f32 pos[3];
     f32 x, y, z;
     f32 x0, y0, z0;
     f32 x1, y1, z1;
@@ -6544,7 +6544,7 @@ void fn_80010778(void *arg0, void *arg1, void *arg2, void *arg3, u32 unused) {
     extern f64 lbl_80200258, lbl_80200260;
     extern void fn_80102FE4(void *, void *, void *);
     f32 d = v[2] * v[2] + (v[0] * v[0] + v[1] * v[1]);
-    f32 a, b, k;
+    f32 a, b, k, e;
     if (d > lbl_80200250) {
         volatile f32 y;
         f64 r = __frsqrte(d);
@@ -6560,12 +6560,12 @@ void fn_80010778(void *arg0, void *arg1, void *arg2, void *arg3, u32 unused) {
     m[8] = v[2] * k;
     a = m[4] * m[4];
     b = m[8] * m[8];
-    d = a + b;
-    if (lbl_80200250 != d) {
+    e = a + b;
+    if (lbl_80200250 != e) {
         f32 t;
-        f32 buf[12];
+        f32 buf[10];
         m[1] = -m[4];
-        t = (lbl_80200268 - m[0]) / d;
+        t = (lbl_80200268 - m[0]) / e;
         m[5] = b * t + m[0];
         m[9] = t * (-m[8] * m[4]);
         m[2] = -m[8];
@@ -39892,13 +39892,11 @@ void fn_800DE148(O_DE148 *o) {
     S_DE148 *base = o->e + o->sel;
     s32 start;
     s32 i;
-    f32 one;
     if (o->n == o->mod) {
         start = (o->cur + 1) % o->mod;
     } else {
         start = 1;
     }
-    one = lbl_80201478;
     for (i = 0; i < o->cnt - 1; i++) {
         S_DE148 *a = o->e + i;
         S_DE148 *b = o->e + (i + 1);
@@ -39906,7 +39904,7 @@ void fn_800DE148(O_DE148 *o) {
         s32 j;
         fn_80119668(0x98, 0, (u16)(o->n * 2));
         for (j = 0; j < o->n; j++) {
-            f32 f = (f32)(1.0 - (f32)j / (f32)(o->n - 1)) * (one - o->t);
+            f32 f = (f32)(1.0 - (f32)j / (f32)(o->n - 1)) * (lbl_80201478 - o->t);
             V3_DE148 *pa = a->v + k;
             V3_DE148 *pb = base->v + k;
             V3_DE148 p, q;
