@@ -10,6 +10,10 @@ extern void fn_801139C0(s32);
 extern s32 fn_80113B80(s32, s32, s32);
 extern s32 fn_80112DE0(s32, void *, s32);
 extern void DCFlushRange(void *, u32);
+extern s32 fn_800FE4B0(s32, s32, s32, s32);
+extern s32 EXIDeselect(s32);
+extern s32 EXILock(s32, u32, u32);
+extern s32 EXIUnlock(s32);
 
 extern s32 fn_8010CD08(s32, void (*)(s32, s32));
 extern s32 fn_8010CE3C(s32, void (*)(s32, s32));
@@ -3624,9 +3628,7 @@ extern void TCIntrruptHandler(s16 irq, void *ctx);
 void EXIInit(void) {
     extern u8 Ecb_801D0840[];
     extern s32 __EXIProbe(s32);
-    u32 z;
     __OSMaskInterrupts(0x7F8000);
-    z = 0;
     *(volatile u32 *)0xCC006800 = 0;
     *(volatile u32 *)0xCC006814 = 0;
     *(volatile u32 *)0xCC006828 = 0;
@@ -3640,10 +3642,10 @@ void EXIInit(void) {
     __OSSetInterruptHandler(0xF, EXIIntrruptHandler);
     __OSSetInterruptHandler(0x10, TCIntrruptHandler);
     if (OSGetConsoleType() & 0x10000000) {
-        *(u32 *)0x800030C4 = z;
-        *(u32 *)0x800030C0 = z;
-        *(u32 *)(Ecb_801D0840 + 0x60) = z;
-        *(u32 *)(Ecb_801D0840 + 0x20) = z;
+        *(u32 *)0x800030C4 = 0;
+        *(u32 *)0x800030C0 = 0;
+        *(u32 *)(Ecb_801D0840 + 0x60) = 0;
+        *(u32 *)(Ecb_801D0840 + 0x20) = 0;
         __EXIProbe(0);
         __EXIProbe(1);
     }
@@ -5200,6 +5202,7 @@ void fn_80106260(u32 arg0) {
     extern s32 lbl_801FFAF0;
     extern s32 lbl_801FFAFC;
     void *temp_r31;
+    void *p;
     s32 var_r4;
 
     if (arg0 == 0x10) {
@@ -5233,8 +5236,9 @@ void fn_80106260(u32 arg0) {
         var_r4 = 1;
     }
     if (var_r4 == 0) {
-        M2C_FIELD(lbl_801FFAC8, s32 *, 0xC) = 6;
-        fn_801066C4(lbl_801FFAC8);
+        p = lbl_801FFAC8;
+        M2C_FIELD(p, s32 *, 0xC) = 6;
+        fn_801066C4(p);
     }
 }
 
