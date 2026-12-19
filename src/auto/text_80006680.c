@@ -27861,7 +27861,7 @@ void fn_800565FC(char *a) {
     *(s32 *)(a + 0x17c) = 0;
 }
 
-s32 fn_80059DF4(void *a0, void *a1) {
+s32 fn_80059DF4(void *a0, void *a1, s32 unused) {
     extern void fn_80054CF8(void *, void *, s32);
     extern s32 lbl_80180CA8[];
     extern s32 lbl_80180D34[];
