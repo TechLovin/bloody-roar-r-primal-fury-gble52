@@ -8,6 +8,10 @@ typedef struct Node154 {
     f32 val;
 } Node154;
 
+static inline int Node154_isType2(Node154 *n) {
+    return (n->flags & 0x70000000) == 0x20000000;
+}
+
 typedef struct { u8 b[12]; f32 f; } FnE0C8A;
 typedef struct { u8 pad[0xC]; FnE0C8A *a; u8 *b; } FnE0C8Obj;
 
@@ -6942,9 +6946,6 @@ static inline f32 sqrt_inl(f32 d) {
 }
 
 void fn_8014DEA0(void *arg0, f32 *arg1, f32 *arg2) {
-    extern f32 lbl_80201C20;
-    extern f64 lbl_80201C28;
-    extern f64 lbl_80201C30;
     extern f32 lbl_801A69E0;
     extern f32 fn_80103BF4(void *);
     extern void fn_80103C50(void *, void *, void *);
@@ -6952,8 +6953,6 @@ void fn_8014DEA0(void *arg0, f32 *arg1, f32 *arg2) {
     f32 sp3C[3];
     f32 sp30[3];
     f32 sp24[3];
-    volatile f32 y1;
-    volatile f32 y2;
     f32 a, b, c, d;
     sp48[0] = arg1[3];
     sp48[1] = arg1[7];
@@ -6961,28 +6960,8 @@ void fn_8014DEA0(void *arg0, f32 *arg1, f32 *arg2) {
     sp30[0] = arg1[1];
     sp30[1] = arg1[5];
     sp30[2] = arg1[9];
-    a = arg1[0] * arg1[0];
-    a = arg1[4] * arg1[4] + a;
-    a = arg1[8] * arg1[8] + a;
-    if (a > lbl_80201C20) {
-        f64 r = __frsqrte(a);
-        r = lbl_80201C28 * r * (lbl_80201C30 - ((f64) a * (r * r)));
-        r = lbl_80201C28 * r * (lbl_80201C30 - ((f64) a * (r * r)));
-        r = lbl_80201C28 * r * (lbl_80201C30 - ((f64) a * (r * r)));
-        y1 = (f32) ((f64) a * r);
-        a = y1;
-    }
-    b = arg1[2] * arg1[2];
-    b = arg1[6] * arg1[6] + b;
-    b = arg1[10] * arg1[10] + b;
-    if (b > lbl_80201C20) {
-        f64 r = __frsqrte(b);
-        r = lbl_80201C28 * r * (lbl_80201C30 - ((f64) b * (r * r)));
-        r = lbl_80201C28 * r * (lbl_80201C30 - ((f64) b * (r * r)));
-        r = lbl_80201C28 * r * (lbl_80201C30 - ((f64) b * (r * r)));
-        y2 = (f32) ((f64) b * r);
-        b = y2;
-    }
+    a = sqrt_inl(arg1[8] * arg1[8] + (arg1[4] * arg1[4] + arg1[0] * arg1[0]));
+    b = sqrt_inl(arg1[10] * arg1[10] + (arg1[6] * arg1[6] + arg1[2] * arg1[2]));
     if (*(u32 *)((u8 *)arg0 + 0x14) & 0x2000) {
         fn_80103C50(sp48, sp30, sp3C);
     } else {
