@@ -1,5 +1,14 @@
 /* Functions from 0x80006680 to 0x800EBFE8, found by decomp-toolkit. */
 #include "common.h"
+static inline int fn_80007564_dec(u16 *cnt) {
+    int r = (*cnt == 0xFFFF);
+    if (r == 0) {
+        u16 old = *cnt;
+        *cnt = old - 1;
+        r = (old == 0);
+    }
+    return r;
+}
 static inline s32 fn_800BBC24_a(void) {
     extern s32 lbl_801FF7AC;
     extern s32 fn_8011591C();
@@ -56683,19 +56692,19 @@ void fn_800B77AC(f32 *a, f32 *b, f32 *c, f32 t) {
 
 extern f32 lbl_80201200;
 void fn_800B783C(f32 *a, f32 *b, f32 *c, f32 t) {
-    f32 d[4];
-    d[0] = b[0] - a[0];
-    d[1] = b[1] - a[1];
-    d[2] = b[2] - a[2];
-    d[3] = b[3] - a[3];
-    d[0] *= t;
-    d[1] *= t;
-    d[2] *= t;
-    d[3] *= t;
-    c[0] = a[0] + d[0];
-    c[1] = a[1] + d[1];
-    c[2] = a[2] + d[2];
-    c[3] = a[3] + d[3];
+    struct { f32 x, y, z, w; } d;
+    d.x = b[0] - a[0];
+    d.y = b[1] - a[1];
+    d.z = b[2] - a[2];
+    d.w = b[3] - a[3];
+    d.x *= t;
+    d.y *= t;
+    d.z *= t;
+    d.w *= t;
+    c[0] = a[0] + d.x;
+    c[1] = a[1] + d.y;
+    c[2] = a[2] + d.z;
+    c[3] = a[3] + d.w;
 }
 
 #pragma auto_inline on
