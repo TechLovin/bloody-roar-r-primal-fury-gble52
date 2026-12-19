@@ -6864,8 +6864,8 @@ void fn_8000EBC4(s32 arg0) {
         h->unk4 = 0;
         *(s16 *)((u8 *)h + 6) = arg0;
         h->unk8 = (u32 *)fn_80007DC4(*(s16 *)((u8 *)h + 6), 0x40);
-        h->unkC = 1;
         n = (PNode *)&h->unkC;
+        n->item = (u32 *)1;
         h->unk10 = n;
         h->unk14 = n;
     }
@@ -71923,18 +71923,10 @@ void fn_800EADC0(f32 farg0, f32 farg1) {
     extern f32 lbl_80201580;
     extern f32 lbl_80201584;
 
-    if (farg0 < lbl_80201578) {
-        farg0 = lbl_80201578;
-    } else if (farg0 > lbl_8020157C) {
-        farg0 = lbl_8020157C;
-    }
-    if (farg1 < lbl_80201578) {
-        farg1 = lbl_80201578;
-    } else if (farg1 > lbl_8020157C) {
-        farg1 = lbl_8020157C;
-    }
-    lbl_801FF8B0 = (s16) (lbl_80201580 + (lbl_80201584 * farg0));
-    lbl_801FF8B2 = (s16) (lbl_80201580 + (lbl_80201584 * farg1));
+    farg0 = (farg0 < lbl_80201578) ? lbl_80201578 : ((farg0 > lbl_8020157C) ? lbl_8020157C : farg0);
+    farg1 = (farg1 < lbl_80201578) ? lbl_80201578 : ((farg1 > lbl_8020157C) ? lbl_8020157C : farg1);
+    lbl_801FF8B0 = (s16) (lbl_80201584 * farg0 + lbl_80201580);
+    lbl_801FF8B2 = (s16) (lbl_80201584 * farg1 + lbl_80201580);
 }
 
 s32 fn_800EAE44(void) {
