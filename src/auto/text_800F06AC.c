@@ -7186,7 +7186,7 @@ void fn_80109504(s32 arg0) {
     lbl_801FEF84 = arg0;
 }
 
-void fn_801096D8(u8 *out, u32 *in) {
+void fn_801096D8(void *unused, u8 *out, u32 *in) {
     *(u16 *)out = 0;
     *(u16 *)out |= ((in[0] >> 16) & 0x80) ? 0x100 : 0;
     *(u16 *)out |= ((in[0] >> 16) & 0x100) ? 0x200 : 0;
@@ -9118,7 +9118,7 @@ void fn_80111C44(s32 arg0, s32 arg1) {
                 }
                 arg1 = fn_8010CF58(arg0, *(s32 *)(p + 0xC) * v, fn_80111DB4);
             }
-            if (arg1 >= 0) return;
+            if (arg1 >= 0) goto done;
         }
     }
 fail:
@@ -9126,6 +9126,7 @@ fail:
     *(s32 *)(p + 0xD0) = 0;
     fn_8010D1C4(p, arg1);
     cb(arg0, arg1);
+done:;
 }
 extern s32 fn_8010E9B8(s32, s32, s32, s32, void *);
 extern void fn_80111C44(s32, s32);
