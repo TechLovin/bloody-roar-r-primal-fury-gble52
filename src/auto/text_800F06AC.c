@@ -4078,6 +4078,53 @@ u32 fn_800FE88C(s32 chan, u32 val) {
     return old;
 }
 
+s32 __EXIProbe(s32 chan) {
+    extern long long fn_800EC1E8(long long, long long);
+    u8 *ecb = Ecb_801D0840 + chan * 0x40;
+    volatile u32 *reg;
+    s32 enabled;
+    s32 rc;
+    u32 status;
+    u32 *tick;
+
+    if (chan == 2) {
+        return 1;
+    }
+    rc = 1;
+    enabled = OSDisableInterrupts();
+    reg = (volatile u32 *)(0xCC006800 + chan * 0x14);
+    status = *reg;
+    if (!(*(u32 *)(ecb + 0xC) & 8)) {
+        if (status & 0x800) {
+            *reg = (*reg & 0x7F5) | 0x800;
+            *(u32 *)(ecb + 0x20) = 0;
+            *(u32 *)(0x800030C0 + chan * 4) = 0;
+        }
+        if (status & 0x1000) {
+            s32 now;
+            now = *(u32 *)0x800000F8 / 4000;
+            now = (s32)fn_800EC1E8(fn_800EC1E8(OSGetTime(), now), 100) + 1;
+            tick = (u32 *)(0x800030C0 + chan * 4);
+            if (*tick == 0) {
+                *tick = now;
+            }
+            if (now - (s32)*tick < 3) {
+                rc = 0;
+            }
+        } else {
+            *(u32 *)(ecb + 0x20) = 0;
+            *(u32 *)(0x800030C0 + chan * 4) = 0;
+            rc = 0;
+        }
+    } else if (!(status & 0x1000) || (status & 0x800)) {
+        *(u32 *)(ecb + 0x20) = 0;
+        *(u32 *)(0x800030C0 + chan * 4) = 0;
+        rc = 0;
+    }
+    OSRestoreInterrupts(enabled);
+    return rc;
+}
+
 extern u8 Ecb_801D0840[];
 extern s32 OSDisableInterrupts(void);
 extern void OSRestoreInterrupts(s32);
@@ -7113,8 +7160,7 @@ void fn_80109460(s32 arg0, u32 arg1) {
 
 void fn_80109504(s32 arg0) {
     extern s32 __PADSpec;
-    typedef struct { u16 button; s8 stickX; s8 stickY; s8 substickX; s8 substickY; u8 triggerL; u8 triggerR; u8 analogA; u8 analogB; } PadStatusX;
-extern void fn_80109564();
+    extern void fn_80109564();
     extern void fn_801096D8();
     extern void fn_8010984C();
     extern s32 lbl_801FEF84;
@@ -9050,7 +9096,6 @@ fail:
     *(s32 *)(p + 0xD0) = 0;
     fn_8010D1C4(p, arg1);
     cb(arg0, arg1);
-    return;
 }
 extern s32 fn_8010E9B8(s32, s32, s32, s32, void *);
 extern void fn_80111C44(s32, s32);
