@@ -15150,6 +15150,30 @@ void fn_8011B930(void) {
     }
 }
 
+void __GXSetTmemConfig(s32 arg0) {
+    if (arg0 == 1) {
+        GX_BP(0x8C0D8000); GX_BP(0x900DC000);
+        GX_BP(0x8D0D8800); GX_BP(0x910DC800);
+        GX_BP(0x8E0D9000); GX_BP(0x920DD000);
+        GX_BP(0x8F0D9800); GX_BP(0x930DD800);
+        GX_BP(0xAC0DA000); GX_BP(0xB00DE000);
+        GX_BP(0xAD0DA800); GX_BP(0xB10DE800);
+        GX_BP(0xAE0DB000); GX_BP(0xB20DF000);
+        GX_BP(0xAF0DB800); GX_BP(0xB30DF800);
+    } else {
+        if (arg0 < 1) {
+        }
+        GX_BP(0x8C0D8000); GX_BP(0x900DC000);
+        GX_BP(0x8D0D8400); GX_BP(0x910DC400);
+        GX_BP(0x8E0D8800); GX_BP(0x920DC800);
+        GX_BP(0x8F0D8C00); GX_BP(0x930DCC00);
+        GX_BP(0xAC0D9000); GX_BP(0xB00DD000);
+        GX_BP(0xAD0D9400); GX_BP(0xB10DD400);
+        GX_BP(0xAE0D9800); GX_BP(0xB20DD800);
+        GX_BP(0xAF0D9C00); GX_BP(0xB30DDC00);
+    }
+}
+
 void fn_8011BCEC(u32 a, u32 b, u32 c, u32 d, u32 e, u32 f, u32 g, u32 h, u8 i, u32 j) {
     u32 v = b;
     v = (v & ~0xC) | (c << 2);
@@ -16288,20 +16312,3 @@ typedef struct ThreadQ2 {
     s32 c;
     s32 d;
 } ThreadQ2;
-static void fn_8010F4B8_sum(u16 *p, s32 len, u16 *s1, u16 *s2) {
-    u16 a = 0;
-    u16 b = 0;
-    for (len /= 2; len > 0; len--) {
-        a += *p;
-        b += ~*p;
-        p++;
-    }
-    if (a == 0xFFFF) {
-        a = 0;
-    }
-    if (b == 0xFFFF) {
-        b = 0;
-    }
-    *s1 = a;
-    *s2 = b;
-}
