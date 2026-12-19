@@ -9131,6 +9131,22 @@ void fn_80150C20(u8 *arg0, u8 arg1, u8 arg2, u8 arg3) {
     }
 }
 
+extern f32 lbl_80201C58;
+extern f64 lbl_80201C60;
+extern f64 lbl_80201C68;
+static inline f32 sqrt_150(f32 d) {
+    volatile f32 y;
+    if (d > lbl_80201C58) {
+        f64 r = __frsqrte(d);
+        r = lbl_80201C60 * r * (lbl_80201C68 - ((f64) d * (r * r)));
+        r = lbl_80201C60 * r * (lbl_80201C68 - ((f64) d * (r * r)));
+        r = lbl_80201C60 * r * (lbl_80201C68 - ((f64) d * (r * r)));
+        y = (f32) ((f64) d * r);
+        return y;
+    }
+    return d;
+}
+
 void fn_80150FAC(s32 *arg0, s8 arg1, s8 arg2, s32 arg3, s32 arg4, s32 arg5, s32 arg6) {
     extern u8 lbl_801FB098[];
     extern f32 lbl_80201C58;
