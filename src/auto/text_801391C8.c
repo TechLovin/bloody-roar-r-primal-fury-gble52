@@ -1513,7 +1513,7 @@ extern s16 lbl_80200056;
 extern u16 lbl_8020005C;
 extern s32 lbl_80200068;
 extern s32 lbl_8020006C;
-extern s32 lbl_80200070;
+extern RefObj *lbl_80200070;
 extern s32 lbl_80200074;
 extern void *lbl_80200078;
 extern void *lbl_8020007C;
