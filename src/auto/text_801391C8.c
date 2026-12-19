@@ -443,6 +443,20 @@ typedef struct PoolB {
     s32 f30;
 } PoolB;
 
+typedef struct Pool9100 {
+    u8 pad0[0xC];
+    u32 fC;
+    u32 f10;
+    u8 pad14[0xC];
+    s32 f20;
+    u8 pad24[4];
+    PoolEnt *f28;
+    PoolEnt *f2C;
+    s32 f30;
+    struct Pool9100 *next;
+    s32 name;
+} Pool9100;
+
 typedef struct N80165 {
     u8 pad0[2];
     u16 h2;
@@ -3311,36 +3325,30 @@ void fn_8014280C(void *arg0) {
     extern M2C_UNK fn_8013F8EC(s32);
     extern char lbl_801A5FF8[];
     char *self = (char *)arg0;
-    void **obj;
-    u16 v;
-    s32 r;
+    void **o;
     fn_8013F8EC(*(s32 *)(self + 0x48));
-    obj = self != NULL ? *(void ***)(self + 0x18) : NULL;
-    if (obj != NULL) {
-        v = *(u16 *)((u8 *)obj + 4);
-        r = (v == 0xFFFF);
-        if (r != 0) {
-        } else {
-            *(u16 *)((u8 *)obj + 4) = v - 1;
-            r = (v == 0);
+    o = self != NULL ? *(void ***)(self + 0x18) : NULL;
+    if (o != NULL) {
+        u16 *r = (u16 *)((u8 *)o + 4);
+        int z = (*r == 0xFFFF);
+        if (!z) {
+            z = (*r)-- == 0;
         }
-        if (r != 0 && obj != NULL) {
-            (*(void (**)(void *))((u8 *)obj[0] + 0x30))(obj);
-            (*(void (**)(void *))((u8 *)obj[0] + 0x34))(obj);
+        if (z != 0 && o != NULL) {
+            ((void (*)(void *))(*(void ***)((u8 *)o + 0))[0x30 / 4])(o);
+            ((void (*)(void *))(*(void ***)((u8 *)o + 0))[0x34 / 4])(o);
         }
     }
-    obj = self != NULL ? *(void ***)(self + 0x1C) : NULL;
-    if (obj != NULL) {
-        v = *(u16 *)((u8 *)obj + 4);
-        r = (v == 0xFFFF);
-        if (r != 0) {
-        } else {
-            *(u16 *)((u8 *)obj + 4) = v - 1;
-            r = (v == 0);
+    o = self != NULL ? *(void ***)(self + 0x1C) : NULL;
+    if (o != NULL) {
+        u16 *r = (u16 *)((u8 *)o + 4);
+        int z = (*r == 0xFFFF);
+        if (!z) {
+            z = (*r)-- == 0;
         }
-        if (r != 0 && obj != NULL) {
-            (*(void (**)(void *))((u8 *)obj[0] + 0x30))(obj);
-            (*(void (**)(void *))((u8 *)obj[0] + 0x34))(obj);
+        if (z != 0 && o != NULL) {
+            ((void (*)(void *))(*(void ***)((u8 *)o + 0))[0x30 / 4])(o);
+            ((void (*)(void *))(*(void ***)((u8 *)o + 0))[0x34 / 4])(o);
         }
     }
     (*(void (**)(void *))(*(char **)(lbl_801A5FF8 + 0x14) + 0x30))(self);
@@ -8480,6 +8488,49 @@ void fn_801587CC(S801587CC *arg0, S801587CC *arg1, s32 arg2, void *arg3, s32 arg
     arg0->f40 = arg0->f4C = lbl_80201DD0;
     arg0->f44 = arg0->f48 = lbl_80201DD4;
     arg0->f50 = arg4;
+}
+
+s32 fn_801588A4(RelocFile *f, u8 *data, u32 size) {
+    u32 off;
+    u32 i;
+    u32 idx;
+    if (f == NULL) {
+        return -1;
+    }
+    memset(f, 0, 0x44);
+    f->flags |= 1;
+    memcpy(f, data, 0x20);
+    if (f->size != size) {
+        OSReport(lbl_801A73B0);
+        return -1;
+    }
+    off = 0x20;
+    if (f->n4 != 0) {
+        f->p20 = (u32)(data + 0x20);
+        off = f->n4 + 0x20;
+    }
+    if (f->n8 != 0) {
+        f->p24 = (u32 *)(data + off);
+        off += f->n8 * 4;
+    }
+    if (f->nC != 0) {
+        f->p28 = (u32)(data + off);
+        off += f->nC * 8;
+    }
+    if (f->n10 != 0) {
+        f->p2C = (u32)(data + off);
+        off += f->n10 * 8;
+    }
+    if (off < f->size) {
+        f->p30 = (u32)(data + off);
+    }
+    f->base = data;
+    for (i = 0, idx = 0; i < f->n8; i++, idx += 4) {
+        u32 e = *(u32 *)((u8 *)f->p24 + idx);
+        u32 b = f->p20;
+        *(u32 *)(b + e) = *(u32 *)(b + e) + b;
+    }
+    return 0;
 }
 
 s32 fn_80158A14(PoolB *arg0, s32 arg1) {
