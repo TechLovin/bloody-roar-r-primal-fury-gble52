@@ -1592,11 +1592,9 @@ extern f32 fn_80103CB4(f32 *, f32 *);
 typedef struct { f32 a, b, c, d; } V4_17;
 typedef struct { f32 x, y, z; } V3_17;
 static inline void pos17o(V3_17 *r, f32 *q) {
-    V3_17 t;
-    t.x = q[3];
-    t.y = q[7];
-    t.z = q[11];
-    *r = t;
+    r->x = q[3];
+    r->y = q[7];
+    r->z = q[11];
 }
 static inline V3_17 pos17(f32 *q) {
     V3_17 r;
@@ -10987,20 +10985,14 @@ f32 fn_80017AD4(char *arg0, Node17 *arg1, f32 lim) {
                 p = (f32 *)s;
                 if ((s->flags & 0x10) && (s->flags & 0x8000000)) {
                     V3_17 v;
-                    f32 *q = *(f32 **)((u8 *)s + 4);
-                    v.z = q[11];
-                    v.y = q[7];
-                    v.x = q[3];
+                    pos17o(&v, *(f32 **)((u8 *)s + 4));
                     ok = 1;
                     p[4] = v.x + p[12];
                     p[5] = v.y + p[13];
                     p[6] = v.z + p[14];
                 } else if ((s->flags & 0x20) && (s->flags & 0x4000000)) {
                     V3_17 v;
-                    f32 *q = *(f32 **)((u8 *)s + 4);
-                    v.z = q[11];
-                    v.y = q[7];
-                    v.x = q[3];
+                    pos17o(&v, *(f32 **)((u8 *)s + 4));
                     ok = 1;
                     p[4] = v.x + p[8];
                     p[5] = v.y + p[9];
@@ -68996,12 +68988,10 @@ void fn_800E1BA8(u8 *arg0, u32 arg1) {
     f32 v[3];
     u8 *g = (u8 *)fn_80145108();
     arg0 = *(u8 **)(arg0 + 0x2c);
-    if (arg1 == 2 && *(s32 *)(arg0 + 4) != 0) {
+    if (arg1 == 2 && *(s32 *)(arg0 + 4) != 0 && *(s32 *)(arg0 + 4) != 1) {
         f32 *a, *b;
         u8 *n;
-        if (*(s32 *)(arg0 + 4) == 1) {
-            return;
-        }
+        u32 t;
         fn_800E1970(arg0);
         fn_80118960();
         fn_80118498(9, 1);
@@ -69025,8 +69015,8 @@ void fn_800E1BA8(u8 *arg0, u32 arg1) {
                 v[2] *= inv;
             }
         }
-        for (n = *(u8 **)(arg0 + 0x10); *(u32 *)n != 1; n = *(u8 **)(n + 8)) {
-            fn_800E1D48(arg0, *(u32 *)n, v);
+        for (n = *(u8 **)(arg0 + 0x10); (t = *(u32 *)n) != 1; n = *(u8 **)(n + 8)) {
+            fn_800E1D48(arg0, t, v);
         }
         fn_8013D240(-1);
     }
