@@ -22,8 +22,8 @@ void fn_801368B8(s32, u8);
 void fn_801368F4(s32);
 
 void fn_801236E8(s32 arg0) {
-    Fn801236E8Obj *p = (Fn801236E8Obj *)((u8 *)lbl_801FFCE8 + arg0 * 0x408);
-    if (fn_80136468() != 0 || p->unk34 != 0) {
+    Fn801236E8Obj *p = &lbl_801FFCE8[arg0];
+    if (fn_80136468(arg0) != 0 || p->unk34 != 0) {
         fn_8012C0D8(p, (u32)(0x1F80 - fn_80135934(p)) >> 31);
         if ((p->flags & 0x20) != 0) {
             p->flags &= ~0x20ULL;
@@ -33,8 +33,8 @@ void fn_801236E8(s32 arg0) {
         if ((p->flags & 0x10000000090ULL) == 0x90) {
             p->flags &= ~0x90ULL;
             fn_801368F4(arg0);
-            if ((p->flags & 0x200) != 0 && fn_8012E768(p->unk1E0) != 0) {
-                p->flags &= ~0x200ULL;
+            if ((p->flags & 0x20000000000ULL) != 0 && fn_8012E768(p->unk1E0) != 0) {
+                p->flags &= ~0x20000000000ULL;
             }
         }
     }
