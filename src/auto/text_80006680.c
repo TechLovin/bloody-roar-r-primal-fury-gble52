@@ -6697,7 +6697,7 @@ void fn_80025FD0(u8 *arg0, s32 arg1) {
 void fn_800260CC(s32 arg0) {
     extern St80026 lbl_801AB6B0;
     St80026 *s = &lbl_801AB6B0;
-    int i, j, k = 0;
+    int k, j;
     if (!(s->fC & 8) && (s->fC & 1) && s->f10 >= 0) {
         s->fC |= 8;
         return;
@@ -6707,16 +6707,15 @@ void fn_800260CC(s32 arg0) {
     s->f14 = -1;
     s->f18 = 0;
     s->f1C = 0;
-    for (i = 0; i < 16; i++) {
+    for (k = 0; k < 256; k += 16) {
         for (j = 0; j < 8; j++) {
-            s->w[i][j] = 0;
-            *((u8 *)s + k + 0x420 + j) = 0;
+            s->w[0][k + j] = 0;
+            s->b[0][k + j] = 0;
         }
-        for (j = 0; j < 8; j++) {
-            s->w[i][j + 8] = 0;
-            *((u8 *)s + k + 0x428 + j) = 0;
+        for (j = 8; j < 16; j++) {
+            s->w[0][k + j] = 0;
+            s->b[0][k + j] = 0;
         }
-        k += 16;
     }
     s->f520 = 0;
     if (s->f524 != 0) *s->f524 = 0;
@@ -9155,32 +9154,20 @@ s32 fn_8004805C(Fn48764Ctx *arg0, s32 arg1) {
 }
 
 s32 fn_80048168(Fn48764Ctx *arg0, s32 arg1) {
-    extern void fn_801615F4(void *, s32, void *);
     extern void fn_8014C1B8(void *, s32);
     extern void fn_8014C3B8(void *, s32);
-    extern char lbl_801FE128, lbl_801FE130;
     extern char *lbl_801FF54C;
     extern f32 lbl_80200858;
     f32 buf[16];
     s32 var_r30;
-    char *o;
-    s32 ok;
-    s32 flags;
+    EObj *o;
 
     var_r30 = 0;
     if (arg1 < 0) {
         return 0;
     }
-    if ((o = arg0->ents[arg1].obj) != NULL) {
-        if (o == NULL) {
-            fn_801615F4(&lbl_801FE128, 0x232, &lbl_801FE130);
-        }
-        flags = *(s32 *)(o + 0x14);
-        ok = 0;
-        if (!(flags & 0x800000) && (flags & 0x40)) {
-            ok = 1;
-        }
-        if (ok != 0) {
+    if ((o = (EObj *)arg0->ents[arg1].obj) != NULL) {
+        if (eobj_check2(o)) {
             fn_8014D598(o);
         }
     }
@@ -14707,6 +14694,7 @@ s32 fn_800B6F9C(B6F9C_Ctx *arg0, s32 arg1, s32 arg2) {
     B6F9C_Obj *q;
     B6F9C_Node *p;
     s32 ok;
+    s32 pad[2];
 
     if (arg1 >= arg0->count) {
         return 0;
