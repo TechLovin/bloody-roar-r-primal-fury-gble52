@@ -5,7 +5,7 @@ extern void fn_801615F4(void *, int, void *);
 extern void fn_8014D808(void *);
 extern M2C_UNK lbl_801FF148;
 extern M2C_UNK lbl_801FF150;
-typedef struct N14C1B8 { u8 pad0[8]; struct N14C1B8 *next; struct N14C1B8 *child; u32 flags; } N14C1B8;
+typedef struct N14C1B8 { u8 pad0[8]; struct N14C1B8 *next; u32 padC; struct N14C1B8 *child; u32 flags; } N14C1B8;
 
 static inline int chk14C1B8(N14C1B8 *o) {
     if (o == NULL) {
@@ -5031,31 +5031,37 @@ void fn_8014BAC8(void *arg0) {
     extern void fn_801615F4(void *, s32, void *);
     u8 *o = arg0;
     u16 *c;
+    u16 *r;
+    u16 cur;
     s32 z;
     if (o != 0) {
         c = (u16 *)(o + 4);
-        z = (*c == 0xFFFF);
-        if (z == 0) {
-            u16 old = *c;
-            *c = old - 1;
-            z = (old == 0);
+        cur = *c;
+        z = (cur == 0xFFFF);
+        if (z != 0) {
+        } else {
+            *c = cur - 1;
+            z = (cur == 0);
         }
         if (z != 0) {
-            u16 *r = (u16 *)(o + 6);
-            if ((s32)(*r - 1) < 0) {
+            r = (u16 *)(o + 6);
+            cur = *r;
+            if ((s32)(cur - 1) < 0) {
                 if (o != 0) {
                     (*(void (**)(void *))(*(u8 **)o + 0x30))(o);
                     (*(void (**)(void *))(*(u8 **)o + 0x34))(o);
                 }
             } else {
-                *r = *r + 1;
+                *r = cur + 1;
                 if (*r == 0) {
                     fn_801615F4(lbl_801A67E8, 0x9e, lbl_801A681C);
                 }
                 (*(void (**)(void *))(*(u8 **)o + 0x4c))(o);
-                z = (*r == 0);
-                if (z == 0) {
-                    *r = *r - 1;
+                cur = *r;
+                z = (cur == 0);
+                if (z != 0) {
+                } else {
+                    *r = cur - 1;
                     z = (*r == 0);
                 }
                 if (z != 0 && o != 0) {
