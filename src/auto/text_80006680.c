@@ -6573,7 +6573,7 @@ void fn_80036C2C(char *arg0, s32 arg1) {
     }
 }
 
-void fn_800371D8(s16 arg0, s16 arg1, s16 arg2) {
+void fn_800371D8(s32 arg0, s32 arg1, s32 arg2) {
     lbl_801AA188[0x36 / 2] = arg1;
     lbl_801AA188[0x3E / 2] = 0;
     lbl_801AA188[0x46 / 2] = 0x64;
