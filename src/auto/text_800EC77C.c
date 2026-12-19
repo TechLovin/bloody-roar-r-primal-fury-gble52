@@ -574,8 +574,6 @@ char *strchr(const char *s, int c) {
 }
 
 typedef unsigned int size_t;
-extern unsigned int lbl_801FEF10;
-extern unsigned int lbl_801FEF14;
 
 char* fn_800EF078(char* dst, const char* src) {
     const unsigned char* s = (const unsigned char*)src - 1;
@@ -767,6 +765,47 @@ f64 fn_800EFCA8(f64 x, s32 *eptr) {
     hx = (hx & 0x800FFFFF) | 0x3FE00000;
     __HI(x) = hx;
     return x;
+}
+
+f64 fn_800EFD44(f64 x, s32 n) {
+    s32 k, hx, lx;
+    if (fn_800EFBFC(x) <= 2 || x == 0.0) {
+        return x;
+    }
+    hx = __HI(x);
+    lx = __LO(x);
+    k = (hx & 0x7FF00000) >> 20;
+    if (k == 0) {
+        if ((lx | (hx & 0x7FFFFFFF)) == 0) {
+            return x;
+        }
+        x *= 18014398509481984.0;
+        hx = __HI(x);
+        k = ((hx & 0x7FF00000) >> 20) - 54;
+        if (n < -50000) {
+            return 1.0e-300 * x;
+        }
+    }
+    if (k == 0x7FF) {
+        return x + x;
+    }
+    k = k + n;
+    if (k > 0x7FE) {
+        return 1.0e300 * fn_800EFC7C(1.0e300, x);
+    }
+    if (k > 0) {
+        __HI(x) = (hx & 0x800FFFFF) | (k << 20);
+        return x;
+    }
+    if (k <= -54) {
+        if (n > 50000) {
+            return 1.0e300 * fn_800EFC7C(1.0e300, x);
+        }
+        return 1.0e-300 * fn_800EFC7C(1.0e-300, x);
+    }
+    k += 54;
+    __HI(x) = (hx & 0x800FFFFF) | (k << 20);
+    return 5.55111512312578270212e-17 * x;
 }
 
 void fn_800EFEBC(void) {
