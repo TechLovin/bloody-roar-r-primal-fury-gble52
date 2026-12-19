@@ -1,5 +1,27 @@
 /* Functions from 0x80006680 to 0x800EBFE8, found by decomp-toolkit. */
 #include "common.h"
+typedef struct E2434Ref { u8 pad0[0x108]; u32 f108; u8 pad10C[0x120-0x10C]; u32 f120; } E2434Ref;
+typedef struct E2434Out { u8 pad0[8]; f32 x; f32 y; f32 z; } E2434Out;
+typedef struct E2434Flag { u8 pad[0x14]; s16 f14; } E2434Flag;
+typedef struct E2434Glob { char pad[0x54]; s32 f54; s32 f58; } E2434Glob;
+typedef struct E2434Obj {
+    u32 flags;
+    s32 state;
+    E2434Ref *ref;
+    s32 fC;
+    u32 f10;
+    s32 f14;
+    u8 pad18[0xC];
+    f32 x, y, z;
+    f32 x0, y0, z0;
+    f32 x1, y1, z1;
+    u8 pad48[0xE];
+    s16 f56;
+    s16 f58;
+    s16 f5A;
+    E2434Flag *f5C;
+    E2434Out *f60;
+} E2434Obj;
 typedef struct FnSub30 { char pad0[0x18]; void *unk18; } FnSub30;
 typedef struct FnObj {
     char pad0[0x30]; FnSub30 *unk30;
@@ -39773,6 +39795,43 @@ void fn_800DDFD4(void *arg0, u32 arg1) {
         }
         fn_801198DC(2);
         fn_8013D240(-1);
+    }
+}
+
+void fn_800DE148(O_DE148 *o) {
+    S_DE148 *base = o->e + o->sel;
+    s32 start;
+    s32 i;
+    if (o->n == o->mod) {
+        start = (o->cur + 1) % o->mod;
+    } else {
+        start = 1;
+    }
+    for (i = 0; i < o->cnt - 1; i++) {
+        S_DE148 *a = o->e + i;
+        S_DE148 *b = o->e + (i + 1);
+        s32 k = start;
+        s32 j;
+        fn_80119668(0x98, 0, (u16)(o->n * 2));
+        for (j = 0; j < o->n; j++) {
+            f32 f = (f32)(1.0 - (f32)j / (f32)(o->n - 1)) * (lbl_80201478 - o->t);
+            V3_DE148 *pa = a->v + k;
+            V3_DE148 *pb = base->v + k;
+            V3_DE148 p, q;
+            f32 s;
+            p.x = pa->x + f * (pb->x - pa->x);
+            p.y = pa->y + f * (pb->y - pa->y);
+            p.z = pa->z + f * (pb->z - pa->z);
+            pa = b->v + k;
+            pb = base->v + k;
+            q.x = pa->x + f * (pb->x - pa->x);
+            q.y = pa->y + f * (pb->y - pa->y);
+            q.z = pa->z + f * (pb->z - pa->z);
+            s = (f32)j / (f32)(o->n - 1);
+            PV_80091CEC(p.x, p.y, p.z, a->r, a->g, a->b, (s32)(o->alpha * ((f32)a->a * s)));
+            PV_80091CEC(q.x, q.y, q.z, b->r, b->g, b->b, (s32)(o->alpha * ((f32)b->a * s)));
+            k = (k + 1) % o->mod;
+        }
     }
 }
 
