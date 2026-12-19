@@ -14419,6 +14419,20 @@ typedef struct Owner8015 {
     else if ((u32)(p) + 0x10000 == 0xFFFE) { out = 3; } \
     else { out = *(p); }
 
+#define REFP8015(tp, pp) { \
+    s32 *q = *(pp); \
+    s32 k; \
+    KIND8015(k, q); \
+    switch (k) { \
+    case 1: \
+        if (*(tp) == 1) { q[2]++; } else { q[5]++; } \
+        break; \
+    case 4: \
+        ((u8 *)q)[0x10]++; \
+        break; \
+    } \
+}
+
 #define REF8015(s) { \
     s32 *q = (s)->ptr; \
     s32 k; \
