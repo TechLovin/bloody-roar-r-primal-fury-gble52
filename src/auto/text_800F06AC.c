@@ -6,6 +6,10 @@
 #define WG8(v) (*(volatile u8 *)0xCC008000 = (v))
 #define WG32(v) (*(volatile u32 *)0xCC008000 = (v))
 
+extern void *__piReg;
+extern void *__memReg;
+extern u8 gxData_801D3340[];
+
 typedef struct { u8 hi : 4; u8 lo : 4; } Nib;
 
 typedef struct VIHV {
