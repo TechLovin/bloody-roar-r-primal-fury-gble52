@@ -23,6 +23,7 @@ static inline void adpcm_step(s16 *predp, u8 *idxp, u32 nib) {
     *predp = pred;
     *idxp = idx;
 }
+#pragma always_inline reset
 typedef struct S4516C { char pad0[8]; u32 f8; f32 fC, f10, f14, f18; s32 f1C, f20; void *f24, *f28; f32 f2C, f30, f34, f38, f3C, f40, f44, f48, f4C; u8 f50; } S4516C;
 typedef struct V3_4516C { f32 x, y, z; } V3_4516C;
 static inline void setposB_4516C(S4516C *o, V3_4516C *p, char *base) {
