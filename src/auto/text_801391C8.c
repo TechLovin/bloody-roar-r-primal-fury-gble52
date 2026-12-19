@@ -1273,6 +1273,7 @@ void **fn_801394B4(void **arg0) {
     ((void (*)(void *, void *))((void **)*var_r31)[0x40 / 4])(var_r31, arg0);
     return var_r31;
 }
+#pragma dont_inline reset
 
 void fn_8013954C(void **arg0) {
     void **next;
