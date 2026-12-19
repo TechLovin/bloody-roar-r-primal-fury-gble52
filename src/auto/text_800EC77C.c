@@ -75,6 +75,45 @@ static inline s32 __init_check(void) {
 }
 
 void __prep_buffer(void *arg0);
+extern int __aborting;
+extern int atexit_curr_func_801FF8F4;
+extern int __atexit_curr_func_801FF8F8;
+extern void (*atexit_funcs_801CDBF8[])(void);
+extern void (*__atexit_funcs_801CDCF8[])(void);
+extern void (*_dtors[])(void);
+extern void (*__stdio_exit)(void);
+extern void (*__console_exit)(void);
+extern void __destroy_global_chain(void);
+extern void __kill_critical_regions(void);
+extern void _ExitProcess(void);
+void exit(void) {
+    void (**dtor)(void);
+    if (__aborting == 0) {
+        while (atexit_curr_func_801FF8F4 > 0) {
+            atexit_funcs_801CDBF8[--atexit_curr_func_801FF8F4]();
+        }
+        __destroy_global_chain();
+        dtor = _dtors;
+        while (*dtor != 0) {
+            (*dtor)();
+            dtor++;
+        }
+        if (__stdio_exit != 0) {
+            __stdio_exit();
+            __stdio_exit = 0;
+        }
+    }
+    while (__atexit_curr_func_801FF8F8 > 0) {
+        __atexit_funcs_801CDCF8[--__atexit_curr_func_801FF8F8]();
+    }
+    __kill_critical_regions();
+    if (__console_exit != 0) {
+        __console_exit();
+        __console_exit = 0;
+    }
+    _ExitProcess();
+}
+
 s32 __flush_buffer(FlushFile *f, s32 *arg1) {
     s32 r;
     s32 n = f->unk20 - f->unk18;
@@ -277,6 +316,94 @@ void fn_800ED27C(void *dst0, const void *src0, unsigned long n) {
         src -= 4 - src_offset;
         do {
             *++dst = *++src;
+        } while (--n);
+    }
+}
+
+void fn_800ED340(void *dst, const void *src, unsigned long n)
+{
+    unsigned long i;
+    const unsigned char *s;
+    unsigned char *d;
+
+    s = (const unsigned char *)src + n;
+    d = (unsigned char *)dst + n;
+    if ((i = (unsigned long)d & 3) != 0) {
+        n -= i;
+        do {
+            *--d = *--s;
+        } while (--i);
+    }
+    i = n >> 5;
+    if (i) {
+        do {
+            ((unsigned long *)d)[-1] = ((const unsigned long *)s)[-1];
+            ((unsigned long *)d)[-2] = ((const unsigned long *)s)[-2];
+            ((unsigned long *)d)[-3] = ((const unsigned long *)s)[-3];
+            ((unsigned long *)d)[-4] = ((const unsigned long *)s)[-4];
+            ((unsigned long *)d)[-5] = ((const unsigned long *)s)[-5];
+            ((unsigned long *)d)[-6] = ((const unsigned long *)s)[-6];
+            ((unsigned long *)d)[-7] = ((const unsigned long *)s)[-7];
+            *(unsigned long *)(d -= 32) = *(const unsigned long *)(s -= 32);
+        } while (--i);
+    }
+    i = (n >> 2) & 7;
+    if (i) {
+        do {
+            *(unsigned long *)(d -= 4) = *(const unsigned long *)(s -= 4);
+        } while (--i);
+    }
+    n &= 3;
+    if (n) {
+        do {
+            *--d = *--s;
+        } while (--n);
+    }
+}
+
+void fn_800ED3EC(void *dst, const void *src, unsigned long n)
+{
+    unsigned long i;
+    unsigned char *d;
+    const unsigned char *s;
+    unsigned long *ld;
+    const unsigned long *ls;
+
+    s = (const unsigned char *)src - 1;
+    d = (unsigned char *)dst - 1;
+    if ((i = (-(unsigned long)dst) & 3) != 0) {
+        n -= i;
+        do {
+            *++d = *++s;
+        } while (--i);
+    }
+    ls = (const unsigned long *)(s - 3);
+    ld = (unsigned long *)(d - 3);
+    i = n >> 5;
+    if (i) {
+        do {
+            ld[1] = ls[1];
+            ld[2] = ls[2];
+            ld[3] = ls[3];
+            ld[4] = ls[4];
+            ld[5] = ls[5];
+            ld[6] = ls[6];
+            ld[7] = ls[7];
+            *(ld += 8) = *(ls += 8);
+        } while (--i);
+    }
+    i = (n >> 2) & 7;
+    if (i) {
+        do {
+            *++ld = *++ls;
+        } while (--i);
+    }
+    s = (const unsigned char *)ls + 3;
+    d = (unsigned char *)ld + 3;
+    n &= 3;
+    if (n) {
+        do {
+            *++d = *++s;
         } while (--n);
     }
 }
@@ -651,4 +778,11 @@ f32 fn_800F0324(f32 x) {
     f32 fn_800F04D8();
     return fn_800F04D8();
 }
-
+typedef struct {
+    u8 sign;
+    s16 exp;
+    struct {
+        u8 length;
+        u8 text[36];
+    } sig;
+} Fn800EE3A0Dec;
