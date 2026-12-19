@@ -3386,7 +3386,6 @@ void OSInit(void) {
     extern s32 __OSInIPL;
     extern s64 __OSStartTime;
     extern u32 __PADSpec;
-    extern char lbl_8019E720[];
     extern void OSEnableInterrupts(void);
     extern void EnableMetroTRKInterrupts(void);
     extern void OSSetArenaLo(s32);
@@ -3407,6 +3406,7 @@ void OSInit(void) {
     extern void __OSInitMemoryProtection(void);
     extern void __OSResetSWInterruptHandler(void);
     extern void ClearArena(void);
+#define BI ((OSInitBootInfo *)BootInfo_801FF930)
     s32 arenaHi;
     u32 type;
     u32 *p;
@@ -3421,19 +3421,19 @@ void OSInit(void) {
             u8 *bi2 = *(u8 **)0x800000F4;
             BI2DebugFlag_801FF934 = (u32 *)(bi2 + 0xC);
             __PADSpec = *(u32 *)(bi2 + 0x24);
-            *(u8 *)0x800030E8 = *BI2DebugFlag_801FF934;
-            *(u8 *)0x800030E9 = __PADSpec;
+            *(u8 *)0x800030E8 = (u8)*BI2DebugFlag_801FF934;
+            *(u8 *)0x800030E9 = (u8)__PADSpec;
         } else if (*(u32 *)0x80000034 != 0) {
             BI2DebugFlagHolder_801FF938 = *(u8 *)0x800030E8;
             BI2DebugFlag_801FF934 = &BI2DebugFlagHolder_801FF938;
             __PADSpec = *(u8 *)0x800030E9;
         }
         __DVDLongFileNameFlag = 1;
-        OSSetArenaLo(*(s32 *)(BootInfo_801FF930 + 0x30) == 0 ? (s32)__ArenaLo : *(s32 *)(BootInfo_801FF930 + 0x30));
-        if (*(u32 *)(BootInfo_801FF930 + 0x30) == 0 && BI2DebugFlag_801FF934 != 0 && *BI2DebugFlag_801FF934 < 2) {
+        OSSetArenaLo(BI->arenaLo == 0 ? (s32)__ArenaLo : BI->arenaLo);
+        if (BI->arenaLo == 0 && BI2DebugFlag_801FF934 != 0 && *BI2DebugFlag_801FF934 < 2) {
             OSSetArenaLo(((u32)_stack_addr + 0x1F) & ~0x1F);
         }
-        OSSetArenaHi(*(s32 *)(BootInfo_801FF930 + 0x34) == 0 ? (s32)__ArenaHi : *(s32 *)(BootInfo_801FF930 + 0x34));
+        OSSetArenaHi(BI->arenaHi == 0 ? (s32)__ArenaHi : BI->arenaHi);
         OSExceptionInit();
         __OSInitSystemCall();
         OSInitAlarm();
@@ -3448,42 +3448,43 @@ void OSInit(void) {
         __OSThreadInit();
         __OSInitAudioSystem();
         PPCMthid2(PPCMfhid2() & 0xBFFFFFFF);
-        p = (u32 *)(BootInfo_801FF930 + 0x2C);
+        p = &BI->consoleType;
         if (*p & 0x10000000) {
             *p = 0x10000004;
         } else {
             *p = 1;
         }
-        *(u32 *)(BootInfo_801FF930 + 0x2C) += (*(u32 *)0xCC00302C >> 28);
+        BI->consoleType += (*(u32 *)0xCC00302C >> 28);
         if (__OSInIPL == 0) {
             __OSInitMemoryProtection();
         }
-        OSReport(lbl_8019E720);
-        OSReport(lbl_8019E720 + 0x20, lbl_8019E720 + 0x38, lbl_8019E720 + 0x44);
-        OSReport(lbl_8019E720 + 0x50);
-        if (BootInfo_801FF930 == 0 || (type = *(u32 *)(BootInfo_801FF930 + 0x2C)) == 0) {
+        OSReport("\nDolphin OS $Revision: 54 $.\n");
+        OSReport("Kernel built : %s %s\n", "Jul 18 2002", "10:44:23");
+        OSReport("Console Type : ");
+        if (BootInfo_801FF930 == 0 || (type = BI->consoleType) == 0) {
             type = 0x10000002;
         }
         if ((type & 0x10000000) == 0) {
-            OSReport(lbl_8019E720 + 0x60);
+            OSReport("Retail %d\n", type);
         } else {
             switch (type) {
-            case 0x10000000: OSReport(lbl_8019E720 + 0x6C); break;
-            case 0x10000001: OSReport(lbl_8019E720 + 0x7C); break;
-            case 0x10000002: OSReport(lbl_8019E720 + 0x8C); break;
-            case 0x10000003: OSReport(lbl_8019E720 + 0x9C); break;
-            default: OSReport(lbl_8019E720 + 0xAC, type - 0x10000003); break;
+            case 0x10000000: OSReport("Mac Emulator\n"); break;
+            case 0x10000001: OSReport("PC Emulator\n"); break;
+            case 0x10000002: OSReport("EPPC Arthur\n"); break;
+            case 0x10000003: OSReport("EPPC Minnow\n"); break;
+            default: OSReport("Development HW%d\n", type - 0x10000003); break;
             }
         }
-        OSReport(lbl_8019E720 + 0xC0, *(u32 *)(BootInfo_801FF930 + 0x28) >> 20);
+        OSReport("Memory %d MB\n", BI->memSize >> 20);
         arenaHi = OSGetArenaHi();
-        OSReport(lbl_8019E720 + 0xD0, OSGetArenaLo(), arenaHi);
+        OSReport("Arena : 0x%x - 0x%x\n", OSGetArenaLo(), arenaHi);
         if (BI2DebugFlag_801FF934 != 0 && *BI2DebugFlag_801FF934 >= 2) {
             EnableMetroTRKInterrupts();
         }
         ClearArena();
         OSEnableInterrupts();
     }
+#undef BI
 }
 
 extern char lbl_8019E720[];
@@ -4675,6 +4676,39 @@ u8 *fn_800F94C0(u8 *s, u8 *image, s32 pos, s32 stride, u32 *out) {
     }
     return s;
 }
+
+void fn_800F9794(u8 *src, u8 *dst) {
+    extern u8 *lbl_801FF970;
+    extern void fn_800F7D94(void *, s32);
+    u8 *pal = lbl_801FF970 + 0x2C;
+    u16 mode = *(u16 *)(lbl_801FF970 + 0x18);
+    s32 i;
+    if (mode == 0) {
+        s8 *o;
+        i = *(s32 *)(lbl_801FF970 + 0x28) / 2 - 1;
+        o = (s8 *)dst + i * 2;
+        for (; i >= 0; i--) {
+            u8 b = src[i];
+            o[0] = ((pal[(b >> 4) & 3] & 0xF) & ~0xF0) | (pal[(b >> 6) & 3] & 0xF0);
+            o[1] = ((pal[b & 3] & 0xF) & ~0xF0) | (pal[(b >> 2) & 3] & 0xF0);
+            o -= 2;
+        }
+    } else if (mode == 2) {
+        u8 *o;
+        i = *(s32 *)(lbl_801FF970 + 0x28) / 4 - 1;
+        o = dst + i * 4;
+        for (; i >= 0; i--) {
+            u8 b = src[i];
+            o[0] = pal[(b >> 6) & 3];
+            o[1] = pal[(b >> 4) & 3];
+            o[2] = pal[(b >> 2) & 3];
+            o[3] = pal[b & 3];
+            o -= 4;
+        }
+    }
+    fn_800F7D94(dst, *(s32 *)(lbl_801FF970 + 0x28));
+}
+
 typedef struct FontHdr {
     u8 pad0[0x10];
     u16 cellW;
@@ -4684,6 +4718,7 @@ typedef struct FontHdr {
     u16 colCount;
 } FontHdr;
 extern s32 fn_800F8EF4(u16);
+typedef struct { u8 hi : 4; u8 lo : 4; } Nib;
 s32 fn_800F9B44(s32 arg0) {
     extern u16 lbl_801FEF38;
     extern u8 *lbl_801FF970;
@@ -11248,6 +11283,131 @@ s32 fn_80108EA4(void) {
     return 1;
 }
 
+s32 fn_801090B4(u8 *status) {
+    extern s32 OSDisableInterrupts();
+    extern void OSRestoreInterrupts(s32);
+    extern u32 SIGetType(s32);
+    extern s32 SITransfer(s32, void *, u32, void *, u32, void *, s64);
+    extern void fn_800FC33C(s32, s32);
+    extern s32 fn_800FFC94(s32);
+    extern u32 fn_80100818(s32);
+    extern s32 fn_80100B00(s32, u32 *);
+    extern s32 fn_80101218(s32, void *);
+    extern void *memset(void *, s32, u32);
+    extern void fn_80108944(void);
+    extern void fn_80108C70(void);
+    extern void fn_801087AC(void);
+    extern u8 lbl_801D0E98[];
+    extern u8 lbl_801FEF8C;
+    extern s32 lbl_801FEF78;
+    extern u32 lbl_801FEF84;
+    extern void (*lbl_801FEF88)(s32, void *, u32 *);
+    extern u32 lbl_801FFB24;
+    extern u32 lbl_801FFB28;
+    extern u32 lbl_801FFB2C;
+    extern u32 lbl_801FFB30;
+    extern u32 lbl_801FFB34;
+    extern u32 lbl_801FFB38;
+    u8 *p = status;
+    s32 ints2;
+    u8 *cmd;
+    u32 mask;
+    s32 ints;
+    s32 chan;
+    u32 resetting;
+    u32 sr;
+    u32 m;
+    u32 t;
+    u32 type;
+    ints = OSDisableInterrupts();
+    chan = 0;
+    cmd = lbl_801D0E98 + chan * 0xC;
+    resetting = 0;
+    do {
+        mask = 0x80000000U >> chan;
+        if (lbl_801FFB38 & mask) {
+            ints2 = OSDisableInterrupts();
+            m = lbl_801FFB38 & ~(lbl_801FFB30 | lbl_801FFB34);
+            lbl_801FFB28 |= m;
+            t = lbl_801FFB28 & lbl_801FFB24;
+            lbl_801FFB38 = 0;
+            lbl_801FFB24 &= ~m;
+            if (lbl_801FEF84 == 4) {
+                lbl_801FFB2C |= m;
+            }
+            fn_801009C0(t);
+            if (lbl_801FEF78 == 0x20) {
+                lbl_801FEF78 = __cntlzw(lbl_801FFB28);
+                if (lbl_801FEF78 != 0x20) {
+                    lbl_801FFB28 &= ~(0x80000000U >> lbl_801FEF78);
+                    memset(lbl_801D0E98 + lbl_801FEF78 * 0xC, 0, 0xC);
+                    fn_80101218(lbl_801FEF78, fn_80108944);
+                }
+            }
+            OSRestoreInterrupts(ints2);
+            p[10] = -2;
+            memset(p, 0, 10);
+        } else if ((lbl_801FFB28 & mask) || lbl_801FEF78 == chan) {
+            p[10] = -2;
+            memset(p, 0, 10);
+        } else if (!(lbl_801FFB24 & mask)) {
+            p[10] = -1;
+            memset(p, 0, 10);
+        } else if (fn_800FFC94(chan)) {
+            p[10] = -3;
+            memset(p, 0, 10);
+        } else if (fn_80100818(chan) & 8) {
+            fn_80100B00(chan, &sr);
+            if (lbl_801FFB30 & mask) {
+                p[10] = 0;
+                memset(p, 0, 10);
+                if (!(lbl_801FFB34 & mask)) {
+                    lbl_801FFB34 |= mask;
+                    fn_80101218(chan, fn_80108C70);
+                }
+            } else {
+                ints2 = OSDisableInterrupts();
+                fn_801009C0(mask);
+                lbl_801FFB24 &= ~mask;
+                lbl_801FFB30 &= ~mask;
+                lbl_801FFB34 &= ~mask;
+                lbl_801FFB38 &= ~mask;
+                fn_800FC33C(chan, 0);
+                OSRestoreInterrupts(ints2);
+                p[10] = -1;
+                memset(p, 0, 10);
+            }
+        } else {
+            type = SIGetType(chan);
+            if (!(type & 0x20000000)) {
+                resetting |= mask;
+            }
+            if (!fn_80100B00(chan, &sr)) {
+                p[10] = -3;
+                memset(p, 0, 10);
+            } else if (sr & 0x80000000) {
+                p[10] = -3;
+                memset(p, 0, 10);
+            } else {
+                lbl_801FEF88(chan, p, &sr);
+                if (*(u16 *)p & 0x2000) {
+                    p[10] = -3;
+                    memset(p, 0, 10);
+                    SITransfer(chan, &lbl_801FEF8C, 1, cmd, 10, fn_801087AC, 0);
+                } else {
+                    p[10] = 0;
+                    *(u16 *)p &= ~0x80;
+                }
+            }
+        }
+        chan++;
+        cmd += 0xC;
+        p += 0xC;
+    } while (chan < 4);
+    OSRestoreInterrupts(ints);
+    return resetting;
+}
+
 void fn_80109460(s32 arg0, u32 arg1) {
     s32 OSDisableInterrupts();
     M2C_UNK OSRestoreInterrupts(s32);
@@ -15720,8 +15880,12 @@ fail:
 }
 
 s32 fn_801151B4(s32 arg0, u32 arg1, s32 arg2, s32 arg3, u32 arg4) {
-    Slot801D1120 *slot;
+    s32 ok;
     u32 limit;
+    s32 off;
+    Slot801D1120 *base = lbl_801D1120;
+    Slot801D1120 *slot;
+    s32 *flags;
     if (lbl_801FFC0C == 0) {
         lbl_801FFC08 = 1;
         return 0;
@@ -15742,32 +15906,41 @@ s32 fn_801151B4(s32 arg0, u32 arg1, s32 arg2, s32 arg3, u32 arg4) {
         lbl_801FFC08 = 0x15;
         return 0;
     }
-    if (fn_801137A0(lbl_801D1120) == 0) {
+    if (fn_801137A0(base) == 0) {
         lbl_801FFC08 = 0xB;
-        return 0;
+        goto fail;
     }
-    if (chk801145CC(arg0) == 0) {
+    if (arg0 <= 0 || arg0 >= 0x10) {
+        lbl_801FFC08 = 0xE;
+        ok = 0;
+    } else if (base[arg0].unk2 & 2) {
+        ok = 1;
+    } else {
+        ok = 0;
+    }
+    if (ok == 0) {
         lbl_801FFC08 = 0x12;
-        return 0;
+        goto fail;
     }
-    slot = &lbl_801D1120[arg0];
+    off = arg0 * 0x18;
+    slot = (Slot801D1120 *)((u8 *)base + off);
     if (slot->pad3 == 1) {
         lbl_801FFC08 = 0x13;
-        return 0;
+        goto fail;
     }
     limit = slot->unk1 << 13;
     if (arg1 > limit) {
         lbl_801FFC08 = 0x10;
-        return 0;
+        goto fail;
     }
     if (arg1 + arg3 > limit) {
         lbl_801FFC08 = 0xF;
-        return 0;
+        goto fail;
     }
-    if (arg4 == 1) {
+    if ((s32)arg4 == 1) {
         if (fn_80115518() == 0) {
             lbl_801FFC08 = 0x15;
-            return 0;
+            goto fail;
         }
         lbl_801FFC18 = 0;
         lbl_801FFC18 &= 0xFFFF0FFF;
@@ -15775,35 +15948,48 @@ s32 fn_801151B4(s32 arg0, u32 arg1, s32 arg2, s32 arg3, u32 arg4) {
         lbl_801FFC18 |= (u8)arg0;
         lbl_801FFC18 |= 0x100;
         DCFlushRange((void *)arg2, arg3);
-        if (fn_8011304C(arg1 + (slot->unk0 << 13), arg2, arg3, (s32)fn_80113FC0) == 0) {
+        if (fn_8011304C(arg1 + (*(u8 *)((u8 *)base + off) << 13), arg2, arg3, (s32)fn_80113FC0) == 0) {
             lbl_801FFC08 = 8;
-            return 0;
+            goto fail;
         }
         lbl_801FFC08 = 0;
         return 1;
     }
     DCFlushRange((void *)arg2, arg3);
-    if (fn_80112DE0(arg1 + (slot->unk0 << 13), (void *)arg2, arg3) == 0) {
+    if (fn_80112DE0(arg1 + (*(u8 *)((u8 *)base + off) << 13), (void *)arg2, arg3) == 0) {
         lbl_801FFC08 = 8;
-        return 0;
+        goto fail;
     }
-    if (~slot->pad8 & 0x20) {
-        if (fn_801137A0(lbl_801D1120) == 0) {
+    flags = &slot->pad8;
+    if (~*flags & 0x20) {
+        if (fn_801137A0(base) == 0) {
             lbl_801FFC08 = 0xB;
-        } else if (chk801145CC(arg0) == 0) {
-            lbl_801FFC08 = 0x12;
         } else {
-            fn_80113B80(arg0, 0x20, 0xA);
+            if (arg0 <= 0 || arg0 >= 0x10) {
+                lbl_801FFC08 = 0xE;
+                ok = 0;
+            } else if (slot->unk2 & 2) {
+                ok = 1;
+            } else {
+                ok = 0;
+            }
+            if (ok == 0) {
+                lbl_801FFC08 = 0x12;
+            } else {
+                fn_80113B80(arg0, 0x20, 0xA);
+            }
         }
     }
-    if (~slot->pad8 & 0x80) {
-        void (*cb)(s32, s32, s32) = (void (*)(s32, s32, s32))slot->pad4;
+    if (~*flags & 0x80) {
+        void (*cb)(s32, s32, s32) = (void (*)(s32, s32, s32))((Slot801D1120 *)((u8 *)base + off))->pad4;
         if (cb != 0) {
             cb(arg0, 0x80, 0);
         }
     }
     lbl_801FFC08 = 0;
     return 1;
+fail:
+    return 0;
 }
 
 s32 fn_80115518(void) {
