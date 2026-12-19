@@ -647,6 +647,15 @@ typedef struct PoolHead {
     int a20;
     char pad[0x1C];
 } PoolHead;
+static inline void PoolLink(PoolHead *h, PoolNode *c, void *e) {
+    h->a10->prev = c;
+    c->next = c;
+    c->prev = e;
+    c->link = h->a10;
+    h->a10 = c;
+    c->owner = h;
+    c->tag = -1;
+}
 typedef struct S800B0598 {
     s32 a;
     s32 b;
@@ -53646,23 +53655,24 @@ s32 fn_800AB470(s32 arg0) {
     return 0;
 }
 
-void *fn_800AB49C(s32 arg0) {
+void *fn_800AB49C(s32 arg0_) {
     extern u32 lbl_801FF70C;
-    extern P800AB49C lbl_801AEEC0;
-    P800AB49C *pool = &lbl_801AEEC0;
+    extern u8 lbl_801AEEC0[];
+    u8 *pool = lbl_801AEEC0;
+    u8 arg0 = arg0_;
     u32 *p = 0;
     if (*(u32 *)(lbl_801A8D78 + 0x3C) != 0) {
         return 0;
     }
     if (lbl_801FF70C != 0) {
-        switch ((u8)arg0) {
-        case 0: p = fn_800AB49C_alloc2(pool, 0x28); break;
-        case 1: p = fn_800AB49C_alloc2(pool, 0x14); break;
-        case 2: p = fn_800AB49C_alloc2(pool, 0x30); break;
-        case 3: p = fn_800AB49C_alloc2(pool, 0x24); break;
-        case 4: p = fn_800AB49C_alloc2(pool, 0x24); break;
-        case 5: p = fn_800AB49C_alloc2(pool, 0x20); break;
-        case 6: p = fn_800AB49C_alloc2(pool, 0x2C); break;
+        switch (arg0) {
+        case 0: p = fn_800AB49C_alloc(pool, 0x28); break;
+        case 1: p = fn_800AB49C_alloc(pool, 0x14); break;
+        case 2: p = fn_800AB49C_alloc(pool, 0x30); break;
+        case 3: p = fn_800AB49C_alloc(pool, 0x24); break;
+        case 4: p = fn_800AB49C_alloc(pool, 0x24); break;
+        case 5: p = fn_800AB49C_alloc(pool, 0x20); break;
+        case 6: p = fn_800AB49C_alloc(pool, 0x2C); break;
         case 7: break;
         }
         if (p != 0) {
