@@ -5748,41 +5748,43 @@ void fn_80015538(f32 *m) {
     extern f32 lbl_802002A0;
     extern f32 lbl_802002A8;
     extern f32 fn_80103BF4(void *);
-    V3_8001295C right, fwd, up;
+    V3_8001295C v[3];
     f32 len;
-    up.x = lbl_802002A8;
-    up.y = lbl_802002A0;
-    up.z = lbl_802002A0;
-    fwd.x = m[1];
-    fwd.y = m[5];
-    fwd.z = m[9];
-    right.x = m[2];
-    right.y = m[6];
-    right.z = m[10];
-    len = fn_80103BF4(&fwd);
+    v[2].x = lbl_802002A8;
+    v[2].y = lbl_802002A0;
+    v[2].z = lbl_802002A0;
+    v[1].x = m[1];
+    v[1].y = m[5];
+    v[1].z = m[9];
+    v[0].x = m[2];
+    v[0].y = m[6];
+    v[0].z = m[10];
+    len = fn_80103BF4(&v[1]);
     if (lbl_802002A0 != len) {
         f32 s = lbl_802002A8 / len;
-        fwd.x *= s;
-        fwd.y *= s;
-        fwd.z *= s;
+        v[1].x *= s;
+        v[1].y *= s;
+        v[1].z *= s;
     }
-    V3Cross_80015538(&up, &fwd, &right);
-    len = fn_80103BF4(&right);
+    v[0].x = v[2].y * v[1].z - v[2].z * v[1].y;
+    v[0].y = v[2].z * v[1].x - v[2].x * v[1].z;
+    v[0].z = v[2].x * v[1].y - v[2].y * v[1].x;
+    len = fn_80103BF4(&v[0]);
     if (lbl_802002A0 != len) {
         f32 s = lbl_802002A8 / len;
-        right.x *= s;
-        right.y *= s;
-        right.z *= s;
+        v[0].x *= s;
+        v[0].y *= s;
+        v[0].z *= s;
     }
-    m[0] = up.x;
-    m[4] = up.y;
-    m[8] = up.z;
-    m[1] = fwd.x;
-    m[5] = fwd.y;
-    m[9] = fwd.z;
-    m[2] = right.x;
-    m[6] = right.y;
-    m[10] = right.z;
+    m[0] = v[2].x;
+    m[4] = v[2].y;
+    m[8] = v[2].z;
+    m[1] = v[1].x;
+    m[5] = v[1].y;
+    m[9] = v[1].z;
+    m[2] = v[0].x;
+    m[6] = v[0].y;
+    m[10] = v[0].z;
 }
 
 extern u8 lbl_8017C1F4[];
@@ -9294,7 +9296,6 @@ extern s32 lbl_801FF530;
 extern void fn_8002F7E4(u8 *, s32);
 extern void fn_8004A0F4(u8 *, s32);
 extern s32 fn_8002E64C(u8 *);
-extern void fn_8002F634(u8 *);
 s32 fn_8002F7A4(u8 *arg0) {
     *(s32 *)(arg0 + 0xE0) = 0x32;
     *(s32 *)(lbl_801A8D78 + 0x60) = 7;
