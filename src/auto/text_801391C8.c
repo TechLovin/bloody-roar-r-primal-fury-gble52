@@ -7587,7 +7587,7 @@ void fn_80149F90(void);
 void fn_8014E624(u8 *, f32 *, f32 *);
 void fn_8014E958(Obj58 *, s32, s32, s32, u32);
 s32 fn_8014B558(Dst8014B558 *, Src8014B558 *, s32);
-void fn_8014D9A0(void);
+void fn_8014D9A0(void *);
 void fn_8014A884(void);
 void fn_8014DC28(void *);
 void fn_8014DCC0(void *);
