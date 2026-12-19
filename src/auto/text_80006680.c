@@ -38,6 +38,12 @@ typedef struct Item60 {
     char pad68[4];
     s32 f6C;
 } Item60;
+typedef struct Menu69DF4 {
+    char pad0[0x28];
+    Item60 *items[23];
+    char pad84[0x134 - 0x84];
+    s32 sel134;
+} Menu69DF4;
 #define F43(o) (*(f32 *)(p + (o)))
 #define W43(o) (*(s32 *)(p + (o)))
 typedef struct MenuNode {
