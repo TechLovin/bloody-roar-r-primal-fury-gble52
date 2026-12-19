@@ -844,7 +844,7 @@ typedef struct PageRange {
 
 typedef struct BcNode {
     struct BcNode *next;
-    u8 *entries;
+    char *entries;
     s16 count;
     s16 sel;
     char name[1];
