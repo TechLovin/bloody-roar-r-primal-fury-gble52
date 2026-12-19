@@ -1411,7 +1411,7 @@ extern u32 lbl_801FFE54;
 void fn_8015AEB4(void *, int);
 void fn_80157B9C(void *);
 void fn_8013F8EC(void *);
-void fn_80139AF4(void);
+void fn_80139AF4(Obj139AF4 *, int, f32 *);
 typedef struct { u8 p0[4]; s32 f4, f8, fC; f32 f10, f14, f18; s32 f1C, f20, f24, f28, f2C, f30, f34, f38; u8 f3C, f3D; u8 p3E[2]; s32 f40; f32 f44; s32 f48, f4C, f50, f54, f58; } Src80139EC4;
 typedef struct { u8 p0[8]; s32 f8, fC, f10, f14; f32 f18, f1C, f20; u8 p24[4]; s32 f28, f2C, f30, f34, f38, f3C, f40, f44; u8 f48, f49; u8 p4A[2]; s32 f4C; f32 f50; s32 f54, f58, f5C, f60, f64; u8 p68[8]; u8 f70; u8 p71[0x37]; s32 fA8; } Dst80139EC4;
 s32 fn_80139EC4(Dst80139EC4 *, Src80139EC4 *);
