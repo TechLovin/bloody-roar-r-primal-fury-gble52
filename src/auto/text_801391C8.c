@@ -2,6 +2,7 @@
 #include "common.h"
 extern void fn_8014D598(void *);
 extern u8 lbl_801FF228;
+extern u8 lbl_801A6BE0[];
 typedef struct { s32 h; s32 st; s32 f8; u8 p0[0x38]; s32 f44; u8 p1[0x10]; u8 f5c; u8 p2[3]; } FA58Ent;
 typedef struct { u8 pad[0x1458]; FA58Ent e[3]; s32 f1578; u8 f157C[0x3c]; s32 f15b8; u8 p3[0x14]; u8 f15d0; u8 p4[3]; s32 f15d4; void (*f15d8)(void *); u8 p5[0x10]; s32 f15ec; s32 f15f0; } FA58G;
 static inline s32 fa58_find(FA58G *g, s32 v) {
@@ -13751,7 +13752,7 @@ void fn_801662A8(void *arg0, f32 farg0) {
     f32 z = v[0xC];
     f32 y = v[0xD];
     f32 ang;
-    f32 s1, c1, s2, c2, t, a, b, p, q;
+    f32 s1, c1, s2, c2, t, a, b, p, q, w;
 
     sp28 = y;
     *(u32 *)&sp28 &= 0x7FFFFFFF;
@@ -13791,12 +13792,15 @@ void fn_801662A8(void *arg0, f32 farg0) {
     }
     {
         f64 d2 = lbl_80201F18 * fn_801592A8();
-        f32 ang2 = (f32) (lbl_80201F10 * d2);
-        f32 g = x * fn_800F04D8(farg0);
+        f32 ang2;
+        f32 g;
+        w = farg0;
+        ang2 = (f32) (lbl_80201F10 * d2);
+        g = x * fn_800F04D8(w);
         a = g * fn_800F0344(ang2);
         b = g * fn_800F04D8(ang2);
         p = -a;
-        q = x * fn_800F0344(farg0);
+        q = x * fn_800F0344(w);
         v[0xB] = a * c2 + q * s2;
         v[0xC] = c2 * (q * s1) + (s2 * (p * s1) + b * c1);
         v[0xD] = c2 * (q * c1) + (s2 * (p * c1) - b * s1);
