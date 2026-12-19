@@ -26948,6 +26948,7 @@ s32 fn_800A31E8(void) {
     extern s32 lbl_801FF698;
     extern f32 lbl_80200FA8;
     extern s32 lbl_8020111C;
+    s32 pad[4];
     u8 *g = lbl_801A8D78;
     s32 *st = (s32 *)(g + 0x4C);
     u32 *cnt;
@@ -38149,10 +38150,9 @@ void fn_800E5F70(E5Owner *arg0) {
     f32 scale;
     u32 v;
     E5Src *s;
-    E5List *it;
     E5Node *n;
+    E5List *it;
     u8 *p;
-    u8 *q;
     s32 sz;
 
     sz = arg0->f44 * 4 + (arg0->f44 * 4 + arg0->f44 * 4 + arg0->f48 * (arg0->f46 * 4) + arg0->f48 * (arg0->f46 * 4) + arg0->f48 * (arg0->f46 * 4) + arg0->f48 * (arg0->f46 * 2));
@@ -38160,23 +38160,18 @@ void fn_800E5F70(E5Owner *arg0) {
     memset(p, 0, sz);
     arg0->f34 = p;
     arg0->f38 = p;
-    q = p + arg0->f44 * 4;
-    arg0->f3C = q;
-    q = q + arg0->f44 * 4;
-    arg0->f40 = q;
-    p = q + arg0->f44 * 4;
+    arg0->f3C = p + arg0->f44 * 4;
+    arg0->f40 = arg0->f3C + arg0->f44 * 4;
+    p = arg0->f40 + arg0->f44 * 4;
     for (it = arg0->list; (n = it->node) != (E5Node *)1; it = it->next) {
         n->f0 = 1;
         n->f2 = 0;
         n->f10 = arg0;
         n->f20 = (f32 *)p;
-        q = p + arg0->f48 * 4;
-        n->f24 = (f32 *)q;
-        q = q + arg0->f48 * 4;
-        n->f28 = q;
-        q = q + arg0->f48 * 4;
-        n->f38 = q;
-        p = q + arg0->f48 * 2;
+        n->f24 = (f32 *)(p + arg0->f48 * 4);
+        n->f28 = (u8 *)n->f24 + arg0->f48 * 4;
+        n->f38 = (u8 *)n->f28 + arg0->f48 * 4;
+        p = (u8 *)n->f38 + arg0->f48 * 2;
         n->f24[0] = -180.0f + 360.0f * (f32)(s32)fn_80159278() / 65536.0f;
         n->f30 = 1.0f;
         n->f3C = arg0->f48;
