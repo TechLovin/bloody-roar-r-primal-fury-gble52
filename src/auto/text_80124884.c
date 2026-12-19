@@ -26,6 +26,7 @@ void fn_80124884(s32 arg0, u32 arg1) {
     u8 *p;
     u8 j;
     u32 *q;
+    s32 *t;
 
     lbl_801FFCFC = 0;
     lbl_801FFCF8 = 0;
