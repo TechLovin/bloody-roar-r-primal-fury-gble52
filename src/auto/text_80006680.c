@@ -49428,3 +49428,12 @@ void *__va_arg(__va_list_struct *ap, unsigned char type) {
 }
 typedef struct Ent { s32 a; s32 b; s32 c; s32 d; u8 e; u8 pad; u16 f; s32 g; } Ent;
 extern void fn_800B1104(void);
+static inline s32 ok_80063D64(s32 i) {
+    u32 f = *(u32 *)((u8 *)lbl_801AA12C + 0x24);
+    if (i == 4 && !(f & 8)) return 0;
+    if (i == 5) return 0;
+    if (i == 7 && !(f & 4)) return 0;
+    if (i == 9 && !(f & 1)) return 0;
+    if (i == 14 && !(f & 2)) return 0;
+    return 1;
+}
