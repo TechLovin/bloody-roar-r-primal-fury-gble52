@@ -31925,7 +31925,7 @@ s32 fn_800A3574(s32 *arg0, u32 arg1) {
                         } else if (lbl_801A8C34[10] & 0x400) {
                             fn_80026200(0x80);
                         }
-                    } else if ((s->fC & 0x80) && !(s->fC & 1) && (lbl_801A8C34[10] & 0x1000)) {
+                    } else if ((s->fC & 0x80) && !(s->fC & 1) && (lbl_801A8C34[10] & 0x800)) {
                         s->fC = s->fC & ~0x40;
                     }
                 }
@@ -38063,7 +38063,7 @@ s32 fn_800BCC34(char *out, s32 unused, u32 flags) {
     extern f32 lbl_802012E8;
     char buf[256];
     MenuNode *cur;
-    s32 entries;
+    u8 *entries;
     s32 y;
     s32 e;
     s32 i;
@@ -38080,7 +38080,7 @@ s32 fn_800BCC34(char *out, s32 unused, u32 flags) {
         fn_800072EC();
         fn_800B3764();
         fn_80009DF8();
-        entries = (s32)cur->entries;
+        entries = cur->entries;
         fn_800A83C0(0, 0, 0, 0x80, 0x280, 0x1e0, 0);
         fn_8000885C(0x10, 0x10, 0);
         if (lbl_801FF788 == cur) {
@@ -38090,7 +38090,7 @@ s32 fn_800BCC34(char *out, s32 unused, u32 flags) {
         }
         fn_80008828(y);
         i = 0;
-        e = entries + i * 0x2c;
+        e = (s32)entries + i * 0x2c;
         for (; i < cur->count; i++) {
             if (i == cur->sel) {
                 fn_80008D70(0xFFFF00FF, lbl_801FED70, lbl_802012E8, lbl_802012E8, e + 8);
@@ -38115,16 +38115,30 @@ s32 fn_800BCC34(char *out, s32 unused, u32 flags) {
         } else if (lbl_801A8C34[8] & 2) {
             y -= 4;
         } else if (lbl_801A8C34[10] & 0x100) {
-            s32 ent = entries + cur->sel * 0x2c;
+            u8 *ent = entries + cur->sel * 0x2c;
             if (*(s32 *)(ent + 4) == 1) {
                 if (fn_800EEF54((char *)(ent + 8), lbl_801FED74) != 0) {
-                    if (fn_800EEF54((char *)(entries + (cur->sel * 0x2c + 8)), lbl_801FED78) == 0) {
+                    if (fn_800EEF54((char *)&entries[cur->sel * 0x2c + 8], lbl_801FED78) == 0) {
                         if (cur != lbl_801FF788) {
-                            goto up;
+up:
+                            fn_800EF0E8(buf, (u32 *)cur->path);
+                            z = 0;
+                            *fn_800EEEDC(buf, 0x2f) = z;
+                            p = fn_800EEEDC(buf, 0x2f);
+                            if (p != NULL) {
+                                p[1] = z;
+                                n = lbl_801FF788;
+                                while (fn_800EEF54(n->path, buf) != 0) {
+                                    n = n->next;
+                                }
+                                cur = n;
+                            } else {
+                                cur = lbl_801FF788;
+                            }
                         }
                     } else {
                         fn_800EF0E8(buf, (u32 *)cur->path);
-                        fn_800EF078(buf, (char *)(entries + (cur->sel * 0x2c + 8)));
+                        fn_800EF078(buf, (char *)&entries[cur->sel * 0x2c + 8]);
                         fn_800EF078(buf, lbl_801FED7C);
                         n = lbl_801FF788;
                         while (fn_800EEF54(n->path, buf) != 0) {
@@ -38135,7 +38149,7 @@ s32 fn_800BCC34(char *out, s32 unused, u32 flags) {
                 }
             } else {
                 fn_800EF0E8(out, (u32 *)cur->path);
-                fn_800EF078(out, (char *)(entries + (cur->sel * 0x2c + 8)));
+                fn_800EF078(out, (char *)&entries[cur->sel * 0x2c + 8]);
                 if (!(flags & 0x10)) {
                     fn_800BD658(lbl_801FF788);
                     fn_800BD64C();
@@ -38146,21 +38160,7 @@ s32 fn_800BCC34(char *out, s32 unused, u32 flags) {
             if (cur == lbl_801FF788) {
                 return 0;
             }
-up:
-            fn_800EF0E8(buf, (u32 *)cur->path);
-            z = 0;
-            *fn_800EEEDC(buf, 0x2f) = z;
-            p = fn_800EEEDC(buf, 0x2f);
-            if (p != NULL) {
-                p[1] = z;
-                n = lbl_801FF788;
-                while (fn_800EEF54(n->path, buf) != 0) {
-                    n = n->next;
-                }
-                cur = n;
-            } else {
-                cur = lbl_801FF788;
-            }
+            goto up;
         }
     }
     return 0;
