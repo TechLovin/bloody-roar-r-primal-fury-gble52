@@ -1,5 +1,6 @@
 /* Functions from 0x801391C8 to 0x8017882C, found by decomp-toolkit. */
 #include "common.h"
+extern u8 lbl_801FF228;
 extern u8 lbl_801FCE08[];
 extern f64 lbl_80201D30;
 extern f32 lbl_80201D38;
@@ -9110,10 +9111,33 @@ typedef void (*Cb8015498C)(void *, int, void *, void *);
 void fn_8015498C(void *a0, void *a1, void *a2, void *arg3, s32 arg4) {
     f32 sp30[3];
     f32 sp24[3];
+    volatile f32 y;
+    volatile f32 y2;
+    f32 d;
+    f32 e;
+    f64 r;
 
     fn_80103C50(a0, a1, sp30);
-    fn_80103B7C(a0, a0, rsqrt_inl(lbl_80201D38 / (lbl_80201D48 + fn_80103C30(a0, a0))));
-    fn_80103B7C(sp30, sp30, rsqrt_inl(lbl_80201D38 / (lbl_80201D48 + fn_80103C30(sp30, sp30))));
+    d = lbl_80201D38 / (lbl_80201D48 + fn_80103C30(a0, a0));
+    if (d > lbl_80201D4C) {
+        r = __frsqrte(d);
+        r = lbl_80201D30 * r * (lbl_80201D50 - ((f64) d * (r * r)));
+        r = lbl_80201D30 * r * (lbl_80201D50 - ((f64) d * (r * r)));
+        r = lbl_80201D30 * r * (lbl_80201D50 - ((f64) d * (r * r)));
+        y = (f32) ((f64) d * r);
+        d = y;
+    }
+    fn_80103B7C(a0, a0, d);
+    e = lbl_80201D38 / (lbl_80201D48 + fn_80103C30(sp30, sp30));
+    if (e > lbl_80201D4C) {
+        r = __frsqrte(e);
+        r = lbl_80201D30 * r * (lbl_80201D50 - ((f64) e * (r * r)));
+        r = lbl_80201D30 * r * (lbl_80201D50 - ((f64) e * (r * r)));
+        r = lbl_80201D30 * r * (lbl_80201D50 - ((f64) e * (r * r)));
+        y2 = (f32) ((f64) e * r);
+        e = y2;
+    }
+    fn_80103B7C(sp30, sp30, e);
     fn_80103C50(sp30, a0, a1);
     sp24[0] = ((f32 *) a0)[0] * ((f32 *) a2)[0];
     sp24[1] = ((f32 *) a0)[1] * ((f32 *) a2)[0];
