@@ -18555,7 +18555,7 @@ void *fn_8002BAB4(s32 arg0, s32 arg1) {
     return NULL;
 }
 
-#define SETV(o, v) do { s32 _v; FLD(o, 4, u32) &= ~0x8000; _v = (v); FLD(o, 0x14, s32) = _v; FLD(o, 0x10, s32) = _v; FLD(o, 0x18, s32) = 0; } while (0)
+#define SETV(o, v) do { u8 *_o = (o); s32 _v; FLD(_o, 4, u32) &= ~0x8000; _v = (v); FLD(_o, 0x14, s32) = _v; FLD(_o, 0x10, s32) = _v; FLD(_o, 0x18, s32) = 0; } while (0)
 #define CHK5(o) if (*(s32 *)(*(u8 **)((u8 *)&lbl_801AAFF8 + 0x664) + 8) != 5) FLD(o, 4, u32) &= ~0x10000
 extern void fn_8002BEEC(void *);
 extern void fn_8002C48C(void *);
@@ -18866,6 +18866,185 @@ void fn_8002BEEC(void *self) {
         *(s32 *)(o0 + 8) = 0;
         *(s32 *)(o1 + 8) = 0;
         *(s32 *)(o2 + 8) = 0;
+    }
+}
+
+void fn_8002C48C(void *this) {
+    extern f32 lbl_802004B0, lbl_802004BC, lbl_802004C0, lbl_802004D0, lbl_802004D4, lbl_802004D8, lbl_802004DC, lbl_802004E0;
+    extern f64 lbl_802004E8;
+    u8 *a = (u8 *)this + 0x30;
+    u8 *p = FLD(this, 0x30, u8 *);
+    u8 *e = FLD(this, 8, u8 *);
+    u32 fl = FLD(this, 4, u32);
+    if (!(fl & 0x10)) {
+        if (FLD(e, 0x20, s32) != 0) {
+            f32 t = lbl_802004D0 * (f32)FLD(e, 0x260, s32);
+            f32 u = lbl_802004BC - t;
+            f32 w = lbl_802004D4 * (lbl_802004B0 * t);
+            FLD(p, 0xAC, f32) = u;
+            FLD(p, 0x94, f32) = u;
+            FLD(p, 0x64, s32) = (s32)w;
+            FLD(p, 0x4C, s32) = (0x8F - (s32)w) << 16;
+            {
+                s32 k = FLD(e, 0x20, s32);
+                if (k == 0x31 && !(FLD(this, 4, u32) & 8)) {
+                    SETV(FLD(a, 4, u8 *), FLD(a, 0x18, s32));
+                    SETV(p, FLD(a, 0x1C, s32));
+                    FLD(this, 4, u32) |= 8;
+                } else if (k == 0x21 && !(FLD(this, 4, u32) & 4)) {
+                    SETV(FLD(a, 4, u8 *), FLD(a, 0x18, s32));
+                    SETV(FLD(a, 8, u8 *), FLD(a, 0x24, s32));
+                    SETV(p, FLD(a, 0x40, s32));
+                    FLD(this, 4, u32) |= 4;
+                }
+            }
+        } else {
+            s32 v = FLD(e, 0x260, s32);
+            if (v <= 0x1E00) {
+                f32 t = lbl_802004D8 * (f32)v;
+                f32 u = lbl_802004BC - t;
+                f32 w = lbl_802004D4 * (lbl_802004B0 * t);
+                FLD(p, 0xAC, f32) = u;
+                FLD(p, 0x94, f32) = u;
+                FLD(p, 0x64, s32) = (s32)w;
+                FLD(p, 0x4C, s32) = (0x8F - (s32)w) << 16;
+                if (FLD(this, 4, u32) & 3) {
+                    SETV(FLD(a, 4, u8 *), FLD(a, 0x28, s32));
+                    SETV(p, FLD(a, 0x34, s32));
+                    FLD(this, 4, u32) &= ~3;
+                }
+            } else if (v < 0x3BFF) {
+                f32 t = lbl_802004DC * (f32)(v - 0x1E00);
+                f32 u = lbl_802004BC - t;
+                f32 w = lbl_802004D4 * (lbl_802004B0 * t);
+                FLD(p, 0xAC, f32) = u;
+                FLD(p, 0x94, f32) = u;
+                FLD(p, 0x64, s32) = (s32)w;
+                FLD(p, 0x4C, s32) = (0x8F - (s32)w) << 16;
+                if (!(FLD(this, 4, u32) & 1)) {
+                    u8 *o = FLD(a, 4, u8 *);
+                    SETV(o, FLD(a, 0x10, s32));
+                    CHK5(o);
+                    SETV(FLD(a, 8, u8 *), FLD(a, 0x1C, s32));
+                    SETV(p, FLD(a, 0x38, s32));
+                    FLD(this, 4, u32) |= 1;
+                }
+                if (FLD(this, 4, u32) & 2) {
+                    SETV(FLD(a, 4, u8 *), FLD(a, 0x10, s32));
+                    SETV(p, FLD(a, 0x38, s32));
+                    FLD(this, 4, u32) &= ~2;
+                    FLD(this, 4, u32) |= 1;
+                }
+            } else if (!(fl & 2)) {
+                u8 *o = FLD(a, 4, u8 *);
+                SETV(o, FLD(a, 0x14, s32));
+                CHK5(o);
+                SETV(FLD(a, 8, u8 *), FLD(a, 0x20, s32));
+                SETV(p, FLD(a, 0x3C, s32));
+                FLD(p, 0xAC, f32) = lbl_802004C0;
+                FLD(p, 0x94, f32) = lbl_802004C0;
+                FLD(p, 0x64, s32) = 0x78;
+                FLD(p, 0x4C, s32) = 0x170000;
+                FLD(this, 4, u32) |= 2;
+            }
+            if (FLD(this, 4, u32) & 0xC) {
+                FLD(p, 4, u32) &= ~0x8000;
+                {
+                    s32 _v = FLD(a, 0x34, s32);
+                    FLD(p, 0x14, s32) = _v;
+                    FLD(p, 0x10, s32) = _v;
+                }
+                FLD(p, 0x18, s32) = 0;
+                FLD(this, 4, u32) &= ~0xF;
+            }
+        }
+    }
+    fl = FLD(this, 4, u32);
+    a = (u8 *)this + 0x74;
+    e = FLD(this, 0xC, u8 *);
+    p = FLD(this, 0x74, u8 *);
+    if (!(fl & 0x400)) {
+        if (FLD(e, 0x20, s32) != 0) {
+            f32 t = lbl_802004D0 * (f32)FLD(e, 0x260, s32);
+            f32 w = lbl_802004E0 * (lbl_802004B0 * t);
+            f32 u = (f32)(lbl_802004E8 - (f64)t);
+            FLD(p, 0xAC, f32) = u;
+            FLD(p, 0x94, f32) = u;
+            FLD(p, 0x64, s32) = (s32)w;
+            FLD(p, 0x4C, s32) = (0x1F1 - (s32)w) << 16;
+            {
+                s32 k = FLD(e, 0x20, s32);
+                if (k == 0x31 && !(FLD(this, 4, u32) & 0x200)) {
+                    SETV(FLD(a, 4, u8 *), FLD(a, 0x18, s32));
+                    SETV(p, FLD(a, 0x1C, s32));
+                    FLD(this, 4, u32) |= 0x200;
+                } else if (k == 0x21 && !(FLD(this, 4, u32) & 0x100)) {
+                    SETV(FLD(a, 4, u8 *), FLD(a, 0x18, s32));
+                    SETV(FLD(a, 8, u8 *), FLD(a, 0x24, s32));
+                    SETV(p, FLD(a, 0x40, s32));
+                    FLD(this, 4, u32) |= 0x100;
+                }
+            }
+        } else {
+            s32 v = FLD(e, 0x260, s32);
+            if (v <= 0x1E00) {
+                f32 t = lbl_802004D8 * (f32)v;
+                f32 w = lbl_802004E0 * (lbl_802004B0 * t);
+                f32 u = (f32)(lbl_802004E8 - (f64)t);
+                FLD(p, 0xAC, f32) = u;
+                FLD(p, 0x94, f32) = u;
+                FLD(p, 0x64, s32) = (s32)w;
+                FLD(p, 0x4C, s32) = (0x1F1 - (s32)w) << 16;
+                if (FLD(this, 4, u32) & 0xC0) {
+                    SETV(FLD(a, 4, u8 *), FLD(a, 0x28, s32));
+                    SETV(p, FLD(a, 0x34, s32));
+                    FLD(this, 4, u32) &= ~0xC0;
+                }
+            } else if (v < 0x3BFF) {
+                f32 t = lbl_802004DC * (f32)(v - 0x1E00);
+                f32 w = lbl_802004E0 * (lbl_802004B0 * t);
+                f32 u = (f32)(lbl_802004E8 - (f64)t);
+                FLD(p, 0xAC, f32) = u;
+                FLD(p, 0x94, f32) = u;
+                FLD(p, 0x64, s32) = (s32)w;
+                FLD(p, 0x4C, s32) = (0x1F1 - (s32)w) << 16;
+                if (!(FLD(this, 4, u32) & 0x40)) {
+                    u8 *o = FLD(a, 4, u8 *);
+                    SETV(o, FLD(a, 0x10, s32));
+                    CHK5(o);
+                    SETV(FLD(a, 8, u8 *), FLD(a, 0x1C, s32));
+                    SETV(p, FLD(a, 0x38, s32));
+                    FLD(this, 4, u32) |= 0x40;
+                }
+                if (FLD(this, 4, u32) & 0x80) {
+                    SETV(FLD(a, 4, u8 *), FLD(a, 0x10, s32));
+                    SETV(p, FLD(a, 0x38, s32));
+                    FLD(this, 4, u32) &= ~0x80;
+                    FLD(this, 4, u32) |= 0x40;
+                }
+            } else if (!(fl & 0x80)) {
+                u8 *o = FLD(a, 4, u8 *);
+                SETV(o, FLD(a, 0x14, s32));
+                CHK5(o);
+                SETV(FLD(a, 8, u8 *), FLD(a, 0x20, s32));
+                SETV(p, FLD(a, 0x3C, s32));
+                FLD(p, 0xAC, f32) = lbl_802004C0;
+                FLD(p, 0x94, f32) = lbl_802004C0;
+                FLD(p, 0x64, s32) = -0x78;
+                FLD(p, 0x4C, s32) = 0x02690000;
+                FLD(this, 4, u32) |= 0x80;
+            }
+            if (FLD(this, 4, u32) & 0x300) {
+                FLD(p, 4, u32) &= ~0x8000;
+                {
+                    s32 _v = FLD(a, 0x34, s32);
+                    FLD(p, 0x14, s32) = _v;
+                    FLD(p, 0x10, s32) = _v;
+                }
+                FLD(p, 0x18, s32) = 0;
+                FLD(this, 4, u32) &= ~0x3C0;
+            }
+        }
     }
 }
 
@@ -30686,6 +30865,197 @@ s32 fn_8004B34C(u8 *arg0, u32 arg1) {
         fn_800085D0(arg0);
         break;
     }
+    }
+    return 0;
+}
+
+s32 fn_8004B588(s16 *p, u16 arg1) {
+    extern char lbl_8017F578[];
+    extern u32 lbl_801A8C34[];
+    extern s16 lbl_801AA188[];
+    extern char lbl_801FE174, lbl_801FE17C, lbl_801FE184;
+    extern char lbl_801FE18C, lbl_801FE194, lbl_801FE19C, lbl_801FE1A4, lbl_801FE1AC, lbl_801FE1B4, lbl_801FE1BC, lbl_801FE1C4, lbl_801FE1CC, lbl_801FE1D4, lbl_801FE1DC, lbl_801FE1E4, lbl_801FE1EC, lbl_801FE1F4, lbl_801FE1FC;
+    extern char lbl_801FE204, lbl_801FE20C, lbl_801FE214, lbl_801FE21C, lbl_801FE224, lbl_801FE22C, lbl_801FE234, lbl_801FE23C;
+    extern char lbl_801FE244, lbl_801FE24C, lbl_801FE254, lbl_801FE25C, lbl_801FE264, lbl_801FE26C, lbl_801FE274;
+    char *s = lbl_8017F578;
+    u32 *fl = (u32 *)((u8 *)lbl_801AA188 + 4);
+    fn_8004B188(p);
+    switch (arg1) {
+    case 0x100:
+        fn_80008924(s + 0x1b0);
+        break;
+    case 1:
+        if (!(lbl_801A8C34[9] & 0xf)) {
+            fn_8000A720(p + 0x1b, 0, 3, 1);
+            fn_8004B188(p);
+        }
+        break;
+    case 0x101:
+        fn_80008924(s + 0x1c0, p[0x1b]);
+        break;
+    case 2:
+        if (!(lbl_801A8C34[9] & 0xf)) {
+            fn_8000A720(p + 0x1c, 0, 3, 1);
+            fn_8004B244(p);
+        }
+        break;
+    case 0x102:
+        fn_80008924(s + 0x1cc);
+        switch (p[0x1c]) {
+        case 0: fn_80008924(&lbl_801FE174); break;
+        case 1: fn_80008924(&lbl_801FE17C); break;
+        case 2: fn_80008924(&lbl_801FE184); break;
+        case 3: fn_80008924(s + 0x1d8); break;
+        }
+        break;
+    case 3:
+        if (!(lbl_801A8C34[9] & 0xf)) {
+            fn_8000A720(p + 0x1d, 0, 0xf, 1);
+            fn_8004B244(p);
+        }
+        break;
+    case 0x103:
+        fn_80008924(s + 0x1e8);
+        switch (p[0x1d]) {
+        case 0: fn_80008924(&lbl_801FE18C); break;
+        case 1: fn_80008924(&lbl_801FE194); break;
+        case 2: fn_80008924(&lbl_801FE19C); break;
+        case 3: fn_80008924(&lbl_801FE1A4); break;
+        case 4: fn_80008924(&lbl_801FE1AC); break;
+        case 5: fn_80008924(&lbl_801FE1B4); break;
+        case 6: fn_80008924(&lbl_801FE1BC); break;
+        case 7: fn_80008924(&lbl_801FE1C4); break;
+        case 8: fn_80008924(&lbl_801FE1CC); break;
+        case 9: fn_80008924(&lbl_801FE1D4); break;
+        case 10: fn_80008924(&lbl_801FE1DC); break;
+        case 11: fn_80008924(&lbl_801FE1E4); break;
+        case 12: fn_80008924(&lbl_801FE1EC); break;
+        case 13: fn_80008924(&lbl_801FE1F4); break;
+        case 14: fn_80008924(&lbl_801FE1FC); break;
+        default: fn_80008924(&lbl_801FE18C); break;
+        }
+        break;
+    case 4:
+        if (!(lbl_801A8C34[9] & 0xf)) {
+            fn_8000A720(p + 0x1e, 0, 7, 1);
+            fn_8004B244(p);
+        }
+        break;
+    case 0x104:
+        fn_80008924(s + 0x1f4);
+        switch (p[0x1e]) {
+        case 0: fn_80008924(&lbl_801FE204); break;
+        case 1: fn_80008924(&lbl_801FE20C); break;
+        case 2: fn_80008924(&lbl_801FE214); break;
+        case 3: fn_80008924(&lbl_801FE21C); break;
+        case 4: fn_80008924(&lbl_801FE224); break;
+        case 5: fn_80008924(&lbl_801FE22C); break;
+        case 6: fn_80008924(&lbl_801FE234); break;
+        case 7: fn_80008924(&lbl_801FE23C); break;
+        }
+        break;
+    case 5:
+        if (!(lbl_801A8C34[9] & 0xf)) {
+            fn_8000A720(p + 0x12, 0, 3, 1);
+            lbl_801AA188[0x17] = p[0x12];
+        }
+        break;
+    case 0x105:
+        fn_80008924(s + 0x200);
+        switch (p[0x12]) {
+        case 0: fn_80008924(&lbl_801FE174); break;
+        case 1: fn_80008924(&lbl_801FE17C); break;
+        case 2: fn_80008924(&lbl_801FE184); break;
+        case 3: fn_80008924(s + 0x1d8); break;
+        }
+        break;
+    case 6:
+        if (!(lbl_801A8C34[9] & 0xf)) {
+            fn_8000A720(p + 0x13, 0, 7, 1);
+            lbl_801AA188[0x18] = p[0x13];
+        }
+        break;
+    case 0x106:
+        fn_80008924(s + 0x1f4);
+        switch (p[0x13]) {
+        case 0: fn_80008924(&lbl_801FE204); break;
+        case 1: fn_80008924(&lbl_801FE244); break;
+        case 2: fn_80008924(&lbl_801FE24C); break;
+        case 3: fn_80008924(&lbl_801FE254); break;
+        case 4: fn_80008924(&lbl_801FE25C); break;
+        case 5: fn_80008924(&lbl_801FE264); break;
+        case 6: fn_80008924(&lbl_801FE26C); break;
+        case 7: fn_80008924(&lbl_801FE274); break;
+        }
+        break;
+    case 7:
+        if (fn_8000A720(p + 0x14, 0, 1, 1)) {
+            if (p[0x14] != 0) *fl |= 4; else *fl &= ~4;
+        }
+        break;
+    case 0x107:
+        fn_80008924(s + 0x20c);
+        fn_8000AB10((s32)p, p[0x14]);
+        break;
+    case 8:
+        if (fn_8000A720(p + 0x15, 0, 1, 1)) {
+            if (p[0x15] != 0) *fl |= 8; else *fl &= ~8;
+        }
+        break;
+    case 0x108:
+        fn_80008924(s + 0x218);
+        fn_8000AB10((s32)p, p[0x15]);
+        break;
+    case 9:
+        if (fn_8000A720(p + 0x16, 0, 1, 1)) {
+            if (p[0x16] != 0) *fl |= 0x10; else *fl &= ~0x10;
+        }
+        break;
+    case 0x109:
+        fn_80008924(s + 0x224);
+        fn_8000AB10((s32)p, p[0x16]);
+        break;
+    case 10:
+        if (fn_8000A720(p + 0x17, 0, 1, 1)) {
+            if (p[0x17] != 0) *fl |= 0x20; else *fl &= ~0x20;
+        }
+        break;
+    case 0x10a:
+        fn_80008924(s + 0x230);
+        fn_8000AB10((s32)p, p[0x17]);
+        break;
+    case 11:
+        if (fn_8000A720(p + 0x18, 0, 1, 1)) {
+            if (p[0x18] != 0) *fl |= 0x80; else *fl &= ~0x80;
+            if (p[0x18] != 0) fn_8001360C(); else fn_800136C8();
+        }
+        break;
+    case 0x10b:
+        fn_80008924(s + 0x23c);
+        fn_8000AB10((s32)p, p[0x18]);
+        break;
+    case 12:
+        if (fn_8000A720(p + 0x1a, 0, 1, 1)) {
+            if (p[0x1a] != 0) *fl |= 0x100; else *fl &= ~0x100;
+        }
+        break;
+    case 0x10c:
+        fn_80008924(s + 0x248);
+        fn_8000AB10((s32)p, p[0x1a]);
+        break;
+    case 13:
+        if (fn_8000A720(p + 0x19, 0, 1, 1)) {
+            if (p[0x19] != 0) *fl |= 0x40; else *fl &= ~0x40;
+        }
+        break;
+    case 0x10d:
+        fn_80008924(s + 0x254);
+        fn_8000AB10((s32)p, p[0x19]);
+        break;
+    case 0x1ff:
+        break;
+    default:
+        return 1;
     }
     return 0;
 }
