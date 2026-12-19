@@ -3961,9 +3961,9 @@ void OSClearContext(OSCtx *ctx) {
 
 void OSDumpContext(void *ctx) {
     extern u32 fn_800EC0A0(f64);
-    DumpCtx *context = (DumpCtx *)ctx;
     u32 i;
     u32 *p;
+    DumpCtx *context = (DumpCtx *)ctx;
     OSReport("------------------------- Context 0x%08x -------------------------\n", context);
     for (i = 0; i < 16; i++) {
         OSReport("r%-2d  = 0x%08x (%14d)  r%-2d  = 0x%08x (%14d)\n", i, context->gpr[i], context->gpr[i], i + 16, context->gpr[i + 16], context->gpr[i + 16]);
@@ -3976,8 +3976,8 @@ void OSDumpContext(void *ctx) {
     }
     if ((u32)(context->state & 1) != 0) {
         DumpCtx fpuContext;
-        DumpCtx *currentContext;
         s32 enabled;
+        DumpCtx *currentContext;
         enabled = OSDisableInterrupts();
         currentContext = *(DumpCtx **)0x800000D4;
         fpuContext.mode = 0;
@@ -7353,10 +7353,11 @@ void fn_80101E0C(void) {
     OSRestoreInterrupts(en);
 }
 
-void fn_80101E60(void *arg0, void *a1, void *a2, void *a3, void *a4) {
+void fn_80101E60(void *a0, void *a1, void *a2, void *a3, void *a4) {
     extern M2C_UNK lbl_801D0B00;
     extern s32 lbl_801FFA30;
     extern s32 lbl_801FFA34;
+    VIFbInfo *arg0 = a0;
     u32 *arg1 = a1;
     u32 *arg2 = a2;
     u32 *arg3 = a3;
@@ -7369,31 +7370,31 @@ void fn_80101E60(void *arg0, void *a1, void *a2, void *a3, void *a4) {
     u32 var_r8;
     u32 var_r8_2;
 
-    temp_r31 = M2C_FIELD(arg0, u8 *, 0x2C) << 5;
-    *arg1 = M2C_FIELD(arg0, s32 *, 0x30) + (((M2C_FIELD(arg0, u16 *, 0x16) * 2) & 0xFFFFFFE0) + (temp_r31 * M2C_FIELD(arg0, u16 *, 0xE)));
-    if ((s32) M2C_FIELD(arg0, s32 *, 0x20) == 0) {
+    temp_r31 = arg0->unk2C << 5;
+    *arg1 = arg0->unk30 + (((arg0->unk16 * 2) & 0xFFFFFFE0) + (temp_r31 * arg0->unkE));
+    if (arg0->unk20 == 0) {
         var_r8 = *arg1;
     } else {
         var_r8 = *arg1 + temp_r31;
     }
     *arg2 = var_r8;
-    if ((s32) (M2C_FIELD(arg0, u16 *, 0xA) % 2) == 1) {
+    if ((s32) (arg0->unkA % 2) == 1) {
         temp_r8 = *arg1;
         *arg1 = *arg2;
         *arg2 = temp_r8;
     }
     *arg1 &= 0x3FFFFFFF;
     *arg2 &= 0x3FFFFFFF;
-    if ((s32) M2C_FIELD(arg0, s32 *, 0x44) != 0) {
-        temp_r31_2 = M2C_FIELD(arg0, u8 *, 0x2C) << 5;
-        *arg3 = M2C_FIELD(arg0, s32 *, 0x48) + (((M2C_FIELD(arg0, u16 *, 0x16) * 2) & 0xFFFFFFE0) + (temp_r31_2 * M2C_FIELD(arg0, u16 *, 0xE)));
-        if ((s32) M2C_FIELD(arg0, s32 *, 0x20) == 0) {
+    if (arg0->unk44 != 0) {
+        temp_r31_2 = arg0->unk2C << 5;
+        *arg3 = arg0->unk48 + (((arg0->unk16 * 2) & 0xFFFFFFE0) + (temp_r31_2 * arg0->unkE));
+        if (arg0->unk20 == 0) {
             var_r8_2 = *arg3;
         } else {
             var_r8_2 = *arg3 + temp_r31_2;
         }
         *arg4 = var_r8_2;
-        if ((s32) (M2C_FIELD(arg0, u16 *, 0xA) % 2) == 1) {
+        if ((s32) (arg0->unkA % 2) == 1) {
             temp_r8_2 = *arg3;
             *arg3 = *arg4;
             *arg4 = temp_r8_2;
@@ -7415,7 +7416,7 @@ void fn_80101E60(void *arg0, void *a1, void *a2, void *a3, void *a4) {
     M2C_FIELD(&lbl_801D0B00, s16 *, 0x1E) = (s16) *arg1;
     lbl_801FFA34 = lbl_801FFA34;
     lbl_801FFA30 |= 0x10000;
-    M2C_FIELD(&lbl_801D0B00, s16 *, 0x1C) = (s16) ((var_r10 << 0xC) | (((u32) *arg1 >> 0x10U) | (M2C_FIELD(arg0, u8 *, 0x3C) << 8)));
+    M2C_FIELD(&lbl_801D0B00, s16 *, 0x1C) = (s16) ((var_r10 << 0xC) | (((u32) *arg1 >> 0x10U) | (arg0->unk3C << 8)));
     lbl_801FFA34 = lbl_801FFA34;
     lbl_801FFA30 |= 0x20000;
     M2C_FIELD(&lbl_801D0B00, s16 *, 0x26) = (s16) *arg2;
@@ -7424,7 +7425,7 @@ void fn_80101E60(void *arg0, void *a1, void *a2, void *a3, void *a4) {
     M2C_FIELD(&lbl_801D0B00, s16 *, 0x24) = (s16) ((u32) *arg2 >> 0x10U);
     lbl_801FFA34 = lbl_801FFA34;
     lbl_801FFA30 |= 0x2000;
-    if ((s32) M2C_FIELD(arg0, s32 *, 0x44) != 0) {
+    if (arg0->unk44 != 0) {
         M2C_FIELD(&lbl_801D0B00, s16 *, 0x22) = (s16) *arg3;
         lbl_801FFA34 = lbl_801FFA34;
         lbl_801FFA30 |= 0x4000;
@@ -15832,12 +15833,12 @@ void fn_80118E40(u32 dst, s32 type, s32 src, u32 mtx, u8 norm, u32 pt) {
     case 11: row = 12; break;
     }
     switch (type) {
-    case 0:
+    case 1:
         SETF(reg, 1, 2, form);
         SETF(reg, 3, 4, 0);
         SETF(reg, 5, 7, row);
         break;
-    case 1:
+    case 0:
         SETF(reg, 1, 1, 1);
         SETF(reg, 1, 2, form);
         SETF(reg, 3, 4, 0);
