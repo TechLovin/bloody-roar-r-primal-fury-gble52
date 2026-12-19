@@ -605,6 +605,22 @@ static inline f32 fsqrt_802011B8(f32 d) {
     return d;
 }
 
+extern f32 lbl_802001D0;
+extern f64 lbl_802001D8;
+extern f64 lbl_802001E0;
+static inline f32 fsqrt_802001D0(f32 d) {
+    if (d > lbl_802001D0) {
+        volatile f32 s;
+        f64 r = __frsqrte(d);
+        r = lbl_802001D8 * r * -(((f64) d * (r * r)) - lbl_802001E0);
+        r = lbl_802001D8 * r * -(((f64) d * (r * r)) - lbl_802001E0);
+        r = lbl_802001D8 * r * -(((f64) d * (r * r)) - lbl_802001E0);
+        s = (f32) ((f64) d * r);
+        d = s;
+    }
+    return d;
+}
+
 typedef struct E40EF0 { s32 a; s16 b[4]; } E40EF0;
 typedef struct O40EF0 { u8 pad[0xac]; E40EF0 e[8]; } O40EF0;
 extern void fn_80040EF0();
@@ -13579,7 +13595,7 @@ void fn_80036F84(char *buf, int mode, int idx, int a, int b, char *name) {
         break;
     case 1:
         if (idx < 0x12) {
-            fn_800ED4AC(buf, s + 0x138, *(int *)(s + idx * 4 + 0x18));
+            fn_800ED4AC(buf, s + 0x138, ((StrTbl_80036F84 *)s)->tbl[idx]);
         } else {
             fn_800ED4AC(buf, s + 0x148);
         }
@@ -13593,7 +13609,7 @@ void fn_80036F84(char *buf, int mode, int idx, int a, int b, char *name) {
         break;
     case 3:
         if (idx < 0x12) {
-            fn_800ED4AC(buf, s + 0x138, *(int *)(s + idx * 4 + 0x18));
+            fn_800ED4AC(buf, s + 0x138, ((StrTbl_80036F84 *)s)->tbl[idx]);
         } else {
             fn_800ED4AC(buf, s + 0x148);
         }
