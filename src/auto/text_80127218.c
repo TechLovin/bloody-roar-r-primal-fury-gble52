@@ -12,7 +12,7 @@ s32 fn_80127218(u16 arg0) {
     Tbl *t = (Tbl *)lbl_801E3F30;
     s32 i, n, cnt;
     Ent *p;
-    fn_80137D80(t);
+    fn_80137D80();
     cnt = lbl_801FFD0C;
     p = t->ent;
     i = 0;
@@ -22,8 +22,9 @@ s32 fn_80127218(u16 arg0) {
     }
     if (i != cnt) {
         if (--t->ent[i].cnt == 0) {
-            p = &t->ent[i + 1];
-            for (n = i + 1; n < cnt; n++, p++) {
+            n = i + 1;
+            p = (Ent *)((char *)t + n * 8);
+            for (p = p + 0x8C0; n < cnt; n++, p++) {
                 p[-1] = p[0];
             }
             lbl_801FFD0C--;
