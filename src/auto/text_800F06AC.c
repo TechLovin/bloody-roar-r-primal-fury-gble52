@@ -6643,6 +6643,7 @@ typedef struct CThr_800FD558 {
     struct CThr_800FD558 *next;
     struct CThr_800FD558 *prev;
     u8 joinQueue[8];
+    u32 mutexp;
     CMtx_800FD558 *mutex;
     u32 pad2F8;
     struct CThr_800FD558 *anext;
