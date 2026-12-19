@@ -7403,13 +7403,9 @@ void fn_80158048(void *arg0) {
     extern f32 fn_80144ED4(void *);
     extern void fn_80119668(int, int, int);
     void *obj = *(void **)((u8 *)arg0 + 4);
-    struct S7120 *p;
-    s32 t;
     f32 a, b, c, d, e;
     fn_8011DC60((s32)lbl_801A6CF0, 0);
-    p = &lbl_801A7120;
-    t = p->d;
-    p->d = t + 1;
+    lbl_801A7120.d++;
     fn_8011DCDC(0);
     fn_801472A8();
     fn_80118498(9, 1);
