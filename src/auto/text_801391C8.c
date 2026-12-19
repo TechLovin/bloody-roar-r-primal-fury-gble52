@@ -6,7 +6,11 @@
         q = (u32 *)(hdr + *(u32 *)(arg1 + (hoff))); \
         v = *q; \
         F(ctx, (a) + 4) = v; \
-        F(ctx, (a)) = (v == 0) ? 0 : (u32)(q + 1); \
+        if (v == 0) { \
+            F(ctx, (a)) = 0; \
+        } else { \
+            F(ctx, (a)) = (u32)(q + 1); \
+        } \
         F(ctx, (a) + 0xC) = -1; \
     } while (0)
 extern f32 lbl_80201CB8;
@@ -11205,7 +11209,8 @@ void fn_801512F8(void) {
                 slot->b18[5] = src[7];
                 slot->b18[6] = src[8];
                 slot->b18[7] = src[9];
-                if ((s32)g[0x1C] == 0) {
+                if ((s32)g[0x1C] != 0) {
+                } else {
                     fn_80150C68(&slot->b18[0], &slot->b18[1], g[0x1D], g[0x1F], g[0x1E]);
                     fn_80150C68(&slot->b18[2], &slot->b18[3], g[0x1D], g[0x1F], g[0x1E]);
                 }
@@ -11213,7 +11218,8 @@ void fn_801512F8(void) {
                 fn_80150C20(&slot->b18[5], g[0x20], g[0x22], g[0x21]);
                 fn_80150C20(&slot->b18[6], g[0x23], g[0x25], g[0x24]);
                 fn_80150C20(&slot->b18[7], g[0x23], g[0x25], g[0x24]);
-                if ((s32)g[0x14] == 0) {
+                if ((s32)g[0x14] != 0) {
+                } else {
                     fn_80150FAC((s32 *)slot, slot->b18[0], slot->b18[1], 0x10000, 0x20000, 0x40000, 0x80000);
                     fn_80150FAC((s32 *)slot, slot->b18[2], slot->b18[3], 0x100000, 0x200000, 0x400000, 0x800000);
                 }
