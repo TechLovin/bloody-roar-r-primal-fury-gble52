@@ -13,6 +13,9 @@ typedef struct { u8 pad[0x38]; E_DAA08 *e; } B_DAA08;
 typedef union { u8 u8; u16 u16; u32 u32; f32 f32; } GXWGPipeF;
 extern volatile GXWGPipeF GXWGFifoF : 0xCC008000;
 extern f32 lbl_8020114C;
+#define PV_80091CEC(x, y, z, r, g, b, a) \
+    GXWGFifoF.f32 = x; GXWGFifoF.f32 = y; GXWGFifoF.f32 = z; \
+    GXWGFifoF.u8 = r; GXWGFifoF.u8 = g; GXWGFifoF.u8 = b; GXWGFifoF.u8 = a;
 void fn_80119668(u32, u32, u16);
 static inline void gx_quad_vtx(f32 x, f32 y, s16 h, s32 sx, s32 sy, f32 u, f32 v) {
     GXWGFifoF.u16 = (s32)x + (sx ? h : -h);
@@ -598,10 +601,9 @@ void fn_80006DDC(f32 *arg0, f32 *arg1) {
     extern f64 lbl_80200128;
     extern f64 lbl_80200130;
     extern f32 lbl_80200144;
-    f32 y = arg1[1];
     f32 d;
-    arg0[2] = lbl_80200144 * (f32) fn_80006854(y, arg1[0]);
-    d = y * y + arg1[0] * arg1[0];
+    arg0[2] = lbl_80200144 * (f32) fn_80006854(arg1[1], arg1[0]);
+    d = arg1[1] * arg1[1] + arg1[0] * arg1[0];
     if (d > lbl_80200120) {
         volatile f32 s;
         f64 r = __frsqrte(d);
