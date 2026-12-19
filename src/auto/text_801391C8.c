@@ -745,11 +745,11 @@ extern f32 lbl_80201D4C;
 extern f64 lbl_80201D50;
 static inline f32 sqrt_154(f32 d) {
     volatile f32 y;
-    if (d > lbl_80201D4C) {
+    if (d > 0.0f) {
         f64 r = __frsqrte(d);
-        r = lbl_80201D30 * r * (lbl_80201D50 - ((f64) d * (r * r)));
-        r = lbl_80201D30 * r * (lbl_80201D50 - ((f64) d * (r * r)));
-        r = lbl_80201D30 * r * (lbl_80201D50 - ((f64) d * (r * r)));
+        r = 0.5 * r * (3.0 - ((f64) d * (r * r)));
+        r = 0.5 * r * (3.0 - ((f64) d * (r * r)));
+        r = 0.5 * r * (3.0 - ((f64) d * (r * r)));
         y = (f32) ((f64) d * r);
         return y;
     }
