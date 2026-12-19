@@ -11586,7 +11586,9 @@ void fn_8014F608(s32 arg0) {
 
 void fn_8014F6A8(void) {
     extern s32 lbl_801FFF68;
-    lbl_801FFF68 == 3;
+    s32 x = lbl_801FFF68;
+    if (x == 3) {
+    }
 }
 
 void fn_8014F6B4(s32 arg0) {
@@ -19197,11 +19199,9 @@ s32 fn_80163884(char *arg0, LNode *arg1) {
     return sum;
 }
 
-void fn_801638BC(s32 *arg0) {
-    s32 a = lbl_801FF3D0;
-    s32 b = lbl_801FF3D4;
-    arg0[0] = a;
-    arg0[1] = b;
+void fn_801638BC(void *arg0) {
+    typedef struct { s32 a; s32 b; } P8;
+    *(P8 *)arg0 = *(P8 *)&lbl_801FF3D0;
 }
 
 void fn_801638D0(L163Cfg *cfg) {
@@ -22059,6 +22059,92 @@ void fn_801729D0(u8 *arg0, u8 *dst, s32 stride, u8 *arg3) {
     p += stride;
     p[0] = t[(sp[12] + a) >> shift]; p[1] = t[(sp[13] + a) >> shift]; p[2] = t[(sp[14] + a) >> shift]; p[3] = t[(sp[15] + a) >> shift];
     arg3[0x14] = arg3[0x10];
+}
+
+s32 fn_80172B8C(u8 *arg0, s32 *out, u8 count, u8 *base, s32 stride, s32 idx) {
+    u8 v[16];
+    u32 m1, m2;
+    u16 w;
+    u8 *p;
+    u8 *tbl;
+    s32 e, sum, i, step;
+    s32 hi, lo, mul;
+    u8 **pp = (u8 **)(arg0 + idx * 16 + 0x61dc);
+
+    w = *(*pp)++ << 8;
+    w |= *(*pp)++;
+    if (arg0[0x6260] != 0) {
+        step = stride << ((w >> 12) & 1);
+        p = base + ((w >> 6) & 0x1F) * stride + (w & 0x3F);
+        i = 0x800;
+    } else {
+        step = stride << ((w >> 11) & 1);
+        p = base + (w & 0x3F) * stride + ((w >> 6) & 0x1F);
+        i = 0x1000;
+    }
+    m1 = 0; m2 = 0;
+    if (!(w & i)) {
+        BLOCK(m1, m2, 0, 1, 2, 3)
+    } else {
+        BLOCK(m1, m2, 0, 2, 4, 6)
+    }
+    lo = __cntlzw(m2);
+    hi = 31 - __cntlzw(m1);
+    tbl = *(u8 **)(arg0 + idx * 0x14 + 0x6160);
+    e = *(s32 *)(tbl + 4);
+    while (e >= 0x100) {
+        e = *(s32 *)(tbl + (fn_80171C50(arg0 + idx * 0x14 + 0x6150) << 11) + e * 4 + 8);
+    }
+    sum = *(s32 *)(tbl + e * 4 + 8);
+    if (w & 0x8000) {
+        mul = -*(s32 *)(lbl_801FCE08 + 0x200 + (hi - lo) * 4);
+    } else {
+        mul = *(s32 *)(lbl_801FCE08 + 0x200 + (hi - lo) * 4);
+    }
+    mul = (sum + ((w >> 13) & 3)) * mul;
+    out[0] = mul * v[0]; out[1] = mul * v[1]; out[2] = mul * v[2]; out[3] = mul * v[3];
+    out[4] = mul * v[4]; out[5] = mul * v[5]; out[6] = mul * v[6]; out[7] = mul * v[7];
+    out[8] = mul * v[8]; out[9] = mul * v[9]; out[10] = mul * v[10]; out[11] = mul * v[11];
+    out[12] = mul * v[12]; out[13] = mul * v[13]; out[14] = mul * v[14]; out[15] = mul * v[15];
+    while (--count != 0) {
+        u32 n1 = 0, n2 = 0;
+        u16 w2;
+        w2 = *(*pp)++ << 8;
+        w2 |= *(*pp)++;
+        if (arg0[0x6260] != 0) {
+            step = stride << ((w2 >> 12) & 1);
+            p = base + ((w2 >> 6) & 0x1F) * stride + (w2 & 0x3F);
+            i = 0x800;
+        } else {
+            step = stride << ((w2 >> 11) & 1);
+            p = base + (w2 & 0x3F) * stride + ((w2 >> 6) & 0x1F);
+            i = 0x1000;
+        }
+        if (!(w2 & i)) {
+            BLOCK(n1, n2, 0, 1, 2, 3)
+        } else {
+            BLOCK(n1, n2, 0, 2, 4, 6)
+        }
+        lo = __cntlzw(n2);
+        tbl = *(u8 **)(arg0 + idx * 0x14 + 0x6160);
+        e = *(s32 *)(tbl + 4);
+        hi = 31 - __cntlzw(n1);
+        while (e >= 0x100) {
+            e = *(s32 *)(tbl + (fn_80171C50(arg0 + idx * 0x14 + 0x6150) << 11) + e * 4 + 8);
+        }
+        sum += *(s32 *)(tbl + e * 4 + 8);
+        if (w2 & 0x8000) {
+            mul = -*(s32 *)(lbl_801FCE08 + 0x200 + (hi - lo) * 4);
+        } else {
+            mul = *(s32 *)(lbl_801FCE08 + 0x200 + (hi - lo) * 4);
+        }
+        mul = (sum + ((w2 >> 13) & 3)) * mul;
+        out[0] += mul * v[0]; out[1] += mul * v[1]; out[2] += mul * v[2]; out[3] += mul * v[3];
+        out[4] += mul * v[4]; out[5] += mul * v[5]; out[6] += mul * v[6]; out[7] += mul * v[7];
+        out[8] += mul * v[8]; out[9] += mul * v[9]; out[10] += mul * v[10]; out[11] += mul * v[11];
+        out[12] += mul * v[12]; out[13] += mul * v[13]; out[14] += mul * v[14]; out[15] += mul * v[15];
+    }
+    return (out[0] + (out[1] + out[2] + out[3] + out[4] + out[5] + out[6] + out[7] + out[8] + out[9] + out[10] + out[11] + out[12] + out[13] + out[14] + out[15])) >> 4;
 }
 
 extern s32 fn_80171C50(void *);
