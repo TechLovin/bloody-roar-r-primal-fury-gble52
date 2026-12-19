@@ -1,5 +1,25 @@
 /* Functions from 0x801391C8 to 0x8017882C, found by decomp-toolkit. */
 #include "common.h"
+typedef struct {
+    u8 pad0[4];
+    s32 idxType;
+    s32 unk8;
+} Fn80147538Idx;
+
+typedef struct {
+    u8 pad0[0xC];
+    s32 type;
+    u8 shift;
+    u8 pad11;
+    u16 stride;
+    u8 *data;
+} Fn80147538Fmt;
+
+typedef struct {
+    u8 pad0[8];
+    void *info;
+    u8 **tables;
+} Fn80147538Obj;
 typedef struct Obj139AF4 {
     u8 pad0[0x18]; f32 f18; f32 f1C; f32 f20; f32 f24; f32 f28; f32 f2C; u8 pad30[4]; f32 f34; f32 f38;
     u8 pad3C[0x10]; u32 flags4C; f32 f50; u8 pad54[4]; void **f58; u8 pad5C[4]; f32 *f60; u8 pad64[4];
@@ -1836,16 +1856,13 @@ void fn_80139AF4(Obj139AF4 *obj, int idx, f32 *val) {
     extern char lbl_801FF048;
     if (obj == 0) return;
     switch (idx) {
-    case 1: {
-        void **arr;
+    case 1:
         if (obj->f68 == 0) fn_801615F4(&lbl_801FF048, 0x115, lbl_801A550C);
-        arr = obj->f68;
-        if (arr[(s32)*val] != 0) {
+        if (obj->f68[(s32)*val] != 0) {
             s32 i = *val;
-            obj->f58 = (void **)arr[i];
+            obj->f58 = (void **)obj->f68[i];
         }
         break;
-    }
     case 10:
         if (obj->f6C != 0) obj->f70 = (s32)*val;
         break;
@@ -18679,6 +18696,35 @@ void fn_80174008(s32* out, s32* avg, s32* range, u8* src, s32 stride) {
     v = src[1]; out[13] = v; sum += v; if (v < mn) { mn = v; } else if (v > mx) { mx = v; }
     v = src[2]; out[14] = v; sum += v; if (v < mn) { mn = v; } else if (v > mx) { mx = v; }
     v = src[3]; out[15] = v; sum += v; if (v < mn) { mn = v; } else if (v > mx) { mx = v; }
+    *avg = (sum + 8) >> 4;
+    *range = mx - mn;
+}
+
+void fn_80174290(s32* out, s32* avg, s32* range, u8* src, s32 stride) {
+    s32 sum;
+    s32 mn;
+    s32 mx;
+    s32 v;
+    sum = mn = mx = v = ((src[1] + 1) + src[0]) >> 1;
+    out[0] = v;
+    v = ((src[2] + 1) + src[1]) >> 1; out[1] = v; sum += v; if (v < mn) { mn = v; } else if (v > mx) { mx = v; }
+    v = ((src[3] + 1) + src[2]) >> 1; out[2] = v; sum += v; if (v < mn) { mn = v; } else if (v > mx) { mx = v; }
+    v = ((src[4] + 1) + src[3]) >> 1; out[3] = v; sum += v; if (v < mn) { mn = v; } else if (v > mx) { mx = v; }
+    src += stride;
+    v = ((src[1] + 1) + src[0]) >> 1; out[4] = v; sum += v; if (v < mn) { mn = v; } else if (v > mx) { mx = v; }
+    v = ((src[2] + 1) + src[1]) >> 1; out[5] = v; sum += v; if (v < mn) { mn = v; } else if (v > mx) { mx = v; }
+    v = ((src[3] + 1) + src[2]) >> 1; out[6] = v; sum += v; if (v < mn) { mn = v; } else if (v > mx) { mx = v; }
+    v = ((src[4] + 1) + src[3]) >> 1; out[7] = v; sum += v; if (v < mn) { mn = v; } else if (v > mx) { mx = v; }
+    src += stride;
+    v = ((src[1] + 1) + src[0]) >> 1; out[8] = v; sum += v; if (v < mn) { mn = v; } else if (v > mx) { mx = v; }
+    v = ((src[2] + 1) + src[1]) >> 1; out[9] = v; sum += v; if (v < mn) { mn = v; } else if (v > mx) { mx = v; }
+    v = ((src[3] + 1) + src[2]) >> 1; out[10] = v; sum += v; if (v < mn) { mn = v; } else if (v > mx) { mx = v; }
+    v = ((src[4] + 1) + src[3]) >> 1; out[11] = v; sum += v; if (v < mn) { mn = v; } else if (v > mx) { mx = v; }
+    src += stride;
+    v = ((src[1] + 1) + src[0]) >> 1; out[12] = v; sum += v; if (v < mn) { mn = v; } else if (v > mx) { mx = v; }
+    v = ((src[2] + 1) + src[1]) >> 1; out[13] = v; sum += v; if (v < mn) { mn = v; } else if (v > mx) { mx = v; }
+    v = ((src[3] + 1) + src[2]) >> 1; out[14] = v; sum += v; if (v < mn) { mn = v; } else if (v > mx) { mx = v; }
+    v = ((src[4] + 1) + src[3]) >> 1; out[15] = v; sum += v; if (v < mn) { mn = v; } else if (v > mx) { mx = v; }
     *avg = (sum + 8) >> 4;
     *range = mx - mn;
 }
