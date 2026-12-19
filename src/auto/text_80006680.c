@@ -851,9 +851,7 @@ typedef struct S8003F018Dst {
 typedef struct { u8 pad[0x18]; s32 *list; } Fn52580Obj;
 extern void *memcpy(void *, const void *, u32);
 static inline void cp8003F018(u32 n, void *src, void *dst) {
-    u32 sz = n;
-    void *s = src;
-    memcpy(dst, s, sz);
+    memcpy(dst, src, n);
 }
 typedef struct S800C16C0 { s32 f0; s32 f4; s16 f8; } S800C16C0;
 typedef struct { u8 pad[0x18]; s32 tbl[18]; } Fn36D40Str;
@@ -12234,8 +12232,8 @@ void fn_8001B068(void *arg0, f32 farg0, f32 farg1, f32 farg2, f32 farg3) {
     extern f32 lbl_80200338;
     extern f32 lbl_8020033C;
     char *file = lbl_8017C760;
-    f32 var_f30;
     f32 var_f2;
+    f32 var_f30;
     f32 var_f31;
     s32 obj;
 
@@ -12244,9 +12242,7 @@ void fn_8001B068(void *arg0, f32 farg0, f32 farg1, f32 farg2, f32 farg3) {
     }
     obj = ((s32 *)arg0)[1];
     var_f31 = fn_8014398C(obj);
-    if (!(var_f31 > lbl_80200338)) {
-        var_f31 = lbl_8020033C;
-    }
+    var_f31 = (var_f31 > lbl_80200338) ? var_f31 : lbl_8020033C;
     if (!(var_f31 > lbl_80200338)) {
         fn_801615F4(file + 0xC, 0x14E, file + 0x18);
     }
