@@ -13586,7 +13586,7 @@ void fn_80036F84(char *buf, int mode, int idx, int a, int b, char *name) {
         break;
     case 1:
         if (idx < 0x12) {
-            fn_800ED4AC(buf, s + 0x138, *(int *)((char *)((int *)s + idx) + 0x18));
+            fn_800ED4AC(buf, s + 0x138, ((StrTbl_80036F84 *)lbl_8017E538)->tbl[idx]);
         } else {
             fn_800ED4AC(buf, s + 0x148);
         }
@@ -13600,7 +13600,7 @@ void fn_80036F84(char *buf, int mode, int idx, int a, int b, char *name) {
         break;
     case 3:
         if (idx < 0x12) {
-            fn_800ED4AC(buf, s + 0x138, *(int *)((char *)((int *)s + idx) + 0x18));
+            fn_800ED4AC(buf, s + 0x138, ((StrTbl_80036F84 *)lbl_8017E538)->tbl[idx]);
         } else {
             fn_800ED4AC(buf, s + 0x148);
         }
