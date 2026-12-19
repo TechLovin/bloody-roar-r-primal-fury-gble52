@@ -51308,7 +51308,7 @@ void fn_800A5ED8(s32 arg0, s32 arg1) {
     extern u8 *lbl_801FF704;
     lbl_801FF704 = fn_800A5C1C(arg1, 0);
     if (lbl_801FF704 != NULL) {
-        *(s16 *)(lbl_801FF704 + 0xE) = arg0;
+        *(u16 *)(lbl_801FF704 + 0xE) = arg0;
     }
     if (lbl_801FF704 != NULL) {
         *(s16 *)(lbl_801FF704 + 4) = 0;
