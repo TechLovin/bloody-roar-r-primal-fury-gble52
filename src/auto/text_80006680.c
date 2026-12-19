@@ -22255,6 +22255,7 @@ void fn_80092E04(F92E04 *self) {
     F92E04A *a = self->a;
     F92E04B *b = self->b;
     f32 f, x;
+    s32 k[2];
     if (lbl_801AA1F8[0] == 0) {
         f = b->f28;
         if (a == NULL) {
