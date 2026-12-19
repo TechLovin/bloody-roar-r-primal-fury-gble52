@@ -851,7 +851,9 @@ typedef struct S8003F018Dst {
 typedef struct { u8 pad[0x18]; s32 *list; } Fn52580Obj;
 extern void *memcpy(void *, const void *, u32);
 static inline void cp8003F018(u32 n, void *src, void *dst) {
-    memcpy(dst, src, n);
+    u32 sz = n;
+    void *s = src;
+    memcpy(dst, s, sz);
 }
 typedef struct S800C16C0 { s32 f0; s32 f4; s16 f8; } S800C16C0;
 typedef struct { u8 pad[0x18]; s32 tbl[18]; } Fn36D40Str;
@@ -12232,8 +12234,8 @@ void fn_8001B068(void *arg0, f32 farg0, f32 farg1, f32 farg2, f32 farg3) {
     extern f32 lbl_80200338;
     extern f32 lbl_8020033C;
     char *file = lbl_8017C760;
-    f32 var_f2;
     f32 var_f30;
+    f32 var_f2;
     f32 var_f31;
     s32 obj;
 
@@ -24678,6 +24680,8 @@ void fn_8003AC74(void *arg0, int arg1) {
     u16 r30 = 0;
     u16 r29 = 0;
     u16 r28 = 0;
+    u32 *p;
+    int m;
     int i;
     if (*(u32 *)arg0 & 0x10) {
         *(u16 *)(base + 0x370) = 0;
@@ -24691,8 +24695,8 @@ void fn_8003AC74(void *arg0, int arg1) {
         return;
     }
     for (i = 0; i < 16; i++) {
-        u32 *p = &temp_r31[i];
-        int m = 1 << i;
+        p = &temp_r31[i];
+        m = 1 << i;
         if (*(u16 *)(base + 0x370) & m) {
             if (p[0x10] <= temp_r31[0x20] && p[0x10] < 12) {
                 r30 |= m;
