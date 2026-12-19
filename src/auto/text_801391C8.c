@@ -7267,6 +7267,16 @@ s32 fn_8014FA00(s32 arg0) {
     return old;
 }
 
+extern u8 lbl_801F9AA0[];
+extern void fn_8014FFE8(void *, s32, s32);
+static inline s32 find5C(s32 st) {
+    Ent5C *e = (Ent5C *)(lbl_801F9AA0 + 0x1400);
+    if (*(s32 *)(lbl_801F9AA0 + 0x145C) == st) return 0;
+    if (e[1].state == st) return 1;
+    if (e[2].state == st) return 2;
+    return -1;
+}
+
 void fn_8014FE90(void) {
     extern u8 lbl_801F9AA0[];
     *(s32 *)(lbl_801F9AA0 + 0x15E0) = 0;
@@ -8315,39 +8325,31 @@ s32 fn_801547BC(void *arg0, s32 id, void *arg2) {
         return 0;
     }
     for (p = list; p != NULL; p = p->next) {
-        u32 f = p->f4;
-        int a = (f & 0x70000000) == 0x10000000;
-        if (a) {
-            int b = (f & 0x80000000) != 0;
-            if (b) {
-                u32 key = (p == NULL) ? 0 : (f & 0x0FFFFFFF);
-                if (id == key) {
-                    N14C1B8 *o;
-                    O154BD4 *q;
-                    int r;
-                    if (p->obj == NULL) {
-                        fn_801615F4(&lbl_801FF258, 0x1F2, lbl_801A6D68);
-                    }
-                    o = p->obj;
-                    if (o != NULL) {
-                        if (o == NULL) {
-                            fn_801615F4(&lbl_801FF260, 0x232, &lbl_801FF268);
-                        }
-                        r = 0;
-                        if (!(o->flags & 0x800000) && (o->flags & 0x40)) {
-                            r = 1;
-                        }
-                        if (r) {
-                            fn_8014D598(o);
-                        }
-                    }
-                    q = (O154BD4 *)p->obj;
-                    n++;
-                    v.x += q->x;
-                    v.y += q->y;
-                    v.z += q->z;
+        if (n7bcIsType(p) && n7bcIsActive(p) && id == n7bcId(p)) {
+            N14C1B8 *o;
+            O154BD4 *q;
+            int r;
+            if (p->obj == NULL) {
+                fn_801615F4(&lbl_801FF258, 0x1F2, lbl_801A6D68);
+            }
+            o = p->obj;
+            if (o != NULL) {
+                if (o == NULL) {
+                    fn_801615F4(&lbl_801FF260, 0x232, &lbl_801FF268);
+                }
+                r = 0;
+                if (!(o->flags & 0x800000) && (o->flags & 0x40)) {
+                    r = 1;
+                }
+                if (r) {
+                    fn_8014D598(o);
                 }
             }
+            q = (O154BD4 *)p->obj;
+            n++;
+            v.x += q->x;
+            v.y += q->y;
+            v.z += q->z;
         }
     }
     if (n != 0) {
