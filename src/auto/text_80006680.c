@@ -11300,6 +11300,92 @@ void fn_8001CA9C(void *arg0) {
     M2C_FIELD(arg0, s32 *, 0x800) = -1;
 }
 
+extern u32 lbl_801FF4FC;
+extern void *lbl_801FF4F8;
+extern void fn_8002B07C();
+extern void fn_8002B2E4();
+extern void fn_8002B50C();
+extern void fn_8002B688();
+extern void fn_8002B90C();
+extern void fn_8002B7C0();
+extern s32 fn_800321F8();
+extern void fn_8002AFE4();
+void fn_8001CAB4(u8 *a, s32 b) {
+    s32 x, y, z;
+    if (!(*(u32 *)((u8 *)lbl_801AA188 + 4) & 8)) return;
+    if (F5A4(s32, 0x7F8) < 0) x = F5A4(s32, 0x270) / F5A4(s32, 0x218) - 4;
+    else x = (F5A4(s32, 0x7F8) << 8) / F5A4(s32, 0x218);
+    if (F5A4(s32, 0x7FC) < 0) y = F5A4(s32, 0x26C) / F5A4(s32, 0x218);
+    else y = (F5A4(s32, 0x7FC) << 8) / F5A4(s32, 0x218);
+    if (F5A4(s32, 0x800) < 0) z = 4;
+    else z = (F5A4(s32, 0x800) << 8) / F5A4(s32, 0x218);
+    switch (F5A4(s32, 0x7F4)) {
+    case 6:
+        switch (b) {
+        case 10: fn_8002B07C(a, 10, x, y, z); break;
+        case 14: fn_8002B07C(a, 14, x, y, z); break;
+        case 17: fn_8002B07C(a, 17, x, y, z); break;
+        case 20: fn_8002B07C(a, 20, x, y, z); break;
+        }
+        break;
+    case 2:
+    case 3:
+        switch (b) {
+        case 10: fn_8002B2E4(a, 10, x, y, z); break;
+        case 14: fn_8002B2E4(a, 14, x, y, z); break;
+        case 17: fn_8002B2E4(a, 45, x, y, z); break;
+        case 20: fn_8002B2E4(a, 51, x, y, z); break;
+        }
+        break;
+    case 4:
+        switch (b) {
+        case 10: fn_8002B50C(a, 10, x, y, z); break;
+        case 14: fn_8002B50C(a, 14, x, y, z); break;
+        case 17: fn_8002B50C(a, 45, x, y, z); break;
+        case 20: fn_8002B50C(a, 51, x, y, z); break;
+        }
+        break;
+    case 1:
+        switch (b) {
+        case 10: fn_8002B688(a, 10, x, y, z); break;
+        case 14: fn_8002B688(a, 14, x, y, z); break;
+        case 17: fn_8002B688(a, 45, x, y, z); break;
+        case 20: fn_8002B688(a, 51, x, y, z); break;
+        }
+        break;
+    case 7:
+        switch (b) {
+        case 10: fn_8002B90C(a, 10, x, y, z); break;
+        case 14: fn_8002B90C(a, 14, x, y, z); break;
+        case 17: fn_8002B90C(a, 45, x, y, z); break;
+        case 20: fn_8002B90C(a, 51, x, y, z); break;
+        }
+        break;
+    case 5:
+        switch (b) {
+        case 10: fn_8002B7C0(a, 10, x, y, z); break;
+        case 14: fn_8002B7C0(a, 14, x, y, z); break;
+        case 17: fn_8002B7C0(a, 45, x, y, z); break;
+        case 20: fn_8002B7C0(a, 51, x, y, z); break;
+        }
+        break;
+    }
+    if (F5A4(u32, 0x818) & 0x40000) F5A4(u32, 0x12C) |= 0x20000;
+    if (F5A4(u32, 0x818) & 0x400000) {
+        if (fn_800321F8(a, 16) || fn_800321F8(a, 17) || fn_800321F8(a, 19) || fn_800321F8(a, 20))
+            F5A4(u32, 0x12C) |= 0x20000;
+    }
+    if ((F5A4(u32, 0x12C) & 0x20000) && F5A4(s32, 0x21C) != 0x11F && !(F5A4(u32, 0x128) & 0x80)) {
+        u32 t;
+        fn_8002AFE4(a, b, 0, 0, 0);
+        t = *(u32 *)(lbl_801A8D78 + 0x34);
+        if (t == lbl_801FF4FC && a == lbl_801FF4F8) return;
+        lbl_801FF4FC = t;
+        lbl_801FF4F8 = a;
+        fn_8008F5E8(0x300, 0x124, 0x7F00, 0);
+    }
+}
+
 void fn_8001CEF0(void *arg0, s32 arg1, s32 arg2) {
     char *p = arg0;
     s32 v;
@@ -48714,8 +48800,8 @@ s32 fn_800DD67C(D67CObj *arg0, u32 arg1) {
     extern void fn_8016247C(s32);
     D67CElem *e;
     s32 i;
-    s32 c;
-    s32 m;
+    s16 c;
+    s16 m;
     s32 t;
     #define G ((DB918Glob *)lbl_801A8D78)
     if (arg1 != 0) {
@@ -48787,11 +48873,7 @@ s32 fn_800DD67C(D67CObj *arg0, u32 arg1) {
         c = arg0->f1C;
         if (c < m) {
             t = c + arg0->f20;
-            if (t < m) {
-            } else {
-                t = m;
-            }
-            arg0->f1C = t;
+            arg0->f1C = t >= m ? m : t;
         }
         if (arg0->f26 > -1) {
             arg0->f26--;
@@ -48814,11 +48896,7 @@ s32 fn_800DD67C(D67CObj *arg0, u32 arg1) {
         c = arg0->f1C;
         if (c < m) {
             t = c + arg0->f20;
-            if (t < m) {
-            } else {
-                t = m;
-            }
-            arg0->f1C = t;
+            arg0->f1C = t >= m ? m : t;
         }
         arg0->f30 = (f32)arg0->f26 / (f32)arg0->f34;
         if (--arg0->f26 < 0) {
@@ -52754,3 +52832,6 @@ extern void fn_8003534C(void *);
 #define FN37358_O(o) (*(s16 *)((u8 *)arg0 + (o)))
 #define FN37358_A(o) (*(s16 *)((u8 *)lbl_801AA188 + (o)))
 #define FN37358_B(o) (*(s16 *)((u8 *)lbl_801AA12C + (o)))
+#define O_ FN37358_O
+#define A_ FN37358_A
+#define B_ FN37358_B
