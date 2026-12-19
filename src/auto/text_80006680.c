@@ -13187,9 +13187,8 @@ void fn_8001CAB4(u8 *a, s32 b, s32 c) {
     if (F5A4(s32, 0x800) < 0) z = 4;
     else z = (F5A4(s32, 0x800) << 8) / F5A4(s32, 0x218);
     switch (F5A4(s32, 0x7F4)) {
+    case -1:
     case 0:
-        break;
-    default:
         break;
     case 6:
         switch (b) {
@@ -32785,7 +32784,7 @@ extern char lbl_801FE3D4, lbl_801FE3D8, lbl_801FE3E0, lbl_801FE410;
 s32 fn_80051A00(int *p, s32 arg1) {
     extern void fn_800A76F0(s32, s32);
     char *b = lbl_801801E8;
-    int k, i, o;
+    int k, o, i;
     s32 ok;
     if (p[0] & 1) {
         fn_800A76F0(0x190, 0x190);
@@ -32796,7 +32795,7 @@ s32 fn_80051A00(int *p, s32 arg1) {
         fn_800A76F0(0x32, 0x64);
         fn_8005172C(12, 12, -1, (s32)(b + 0x1D4));
         fn_800A76F0(0x32, 0x96);
-        for (i = 0, o = 0; i < p[8]; i++, o += 4) {
+        for (i = 0, o = 0; i < p[8]; o += 4, i++) {
             u32 f = *(u32 *)((char *)p[6] + o);
             if (f & 0x1000) {
                 fn_8005172C(12, 12, -1, (s32)&lbl_801FE3D4, i);
@@ -32814,7 +32813,7 @@ s32 fn_80051A00(int *p, s32 arg1) {
         fn_800A76F0(0x32, 0x64);
         fn_8005172C(12, 12, -1, (s32)(b + 0x1D4));
         fn_800A76F0(0x32, 0x96);
-        for (i = 0, o = 0; i < p[8]; i++, o += 4) {
+        for (i = 0, o = 0; i < p[8]; o += 4, i++) {
             u32 f = *(u32 *)((char *)p[6] + o);
             if (f & 0x1000) {
                 fn_8005172C(12, 12, -1, (s32)&lbl_801FE3D4, i);
@@ -32841,7 +32840,7 @@ s32 fn_80051A00(int *p, s32 arg1) {
             fn_800A76F0(0x190, 0x64);
             fn_8005172C(12, 12, -1, (s32)(b + 0x1E8));
             fn_800A76F0(0x190, 0x96);
-            for (i = 0, o = 0; i < p[7]; i++, o += 4) {
+            for (i = 0, o = 0; i < p[7]; o += 4, i++) {
                 u32 f = *(u32 *)((char *)p[5] + o);
                 if (f & 0x1000) {
                     fn_8005172C(12, 12, -1, (s32)&lbl_801FE3D4, i);
@@ -67860,7 +67859,10 @@ s32 fn_800DD67C(D67CObj *arg0, u32 arg1) {
         c = arg0->f1C;
         if (c < m) {
             t = c + arg0->f20;
-            arg0->f1C = t >= m ? m : t;
+            if (t >= m) {
+                t = m;
+            }
+            arg0->f1C = t;
         }
         if (arg0->f26 > -1) {
             arg0->f26--;
@@ -67883,7 +67885,10 @@ s32 fn_800DD67C(D67CObj *arg0, u32 arg1) {
         c = arg0->f1C;
         if (c < m) {
             t = c + arg0->f20;
-            arg0->f1C = t >= m ? m : t;
+            if (t >= m) {
+                t = m;
+            }
+            arg0->f1C = t;
         }
         arg0->f30 = (f32)arg0->f26 / (f32)arg0->f34;
         if (--arg0->f26 < 0) {
