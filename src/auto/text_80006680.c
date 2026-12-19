@@ -10986,7 +10986,7 @@ void fn_8001E430(void *arg0, s32 arg1) {
         q = self + 0x74;
     }
     {
-        s32 a = P30_(0x14C);
+        u32 a = P30_(0x14C);
         if (a != 0) {
             fn_8001708C(a, 0);
         }
@@ -11003,7 +11003,7 @@ void fn_8001E430(void *arg0, s32 arg1) {
     *(u32 *)(*(u8 **)(*(u8 **)(self + 0x30) + 0x18) + 0x24) = Q30_(4);
     *(u32 *)(*(u8 **)(*(u8 **)(self + 0x30) + 0x18) + 0x20) = Q30_(0xC);
     {
-        s32 a = P30_(0x14C);
+        u32 a = P30_(0x14C);
         if (a != 0) {
             fn_8001708C(a, 1);
         }
@@ -22974,6 +22974,7 @@ s32 fn_80054C10(void *arg0, s32 idx) {
 
 extern s32 lbl_801FE41C;
 extern int fn_8005A0A0();
+typedef struct { u8 pad0[0x14]; u32 *tab; s32 cnt; s32 pad20; s32 idx; } S55558;
 s32 fn_80055558(void *arg0, void *arg1, s32 arg2) {
     u8 *p;
     if (arg2 < 0) {
