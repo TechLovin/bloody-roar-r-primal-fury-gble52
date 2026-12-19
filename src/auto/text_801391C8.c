@@ -2107,6 +2107,23 @@ void fn_8013F9C8(s32 arg0) {
     }
 }
 
+void fn_8013F9F8(void *a, void *b, s32 c, s32 fn, s32 idx, s32 args) {
+    switch (idx) {
+    case 0: ((void (*)(void *, void *, s32))fn)(a, b, c); break;
+    case 1: ((void (*)(void *, void *, s32, f32))fn)(a, b, c, *(f32 *)args); break;
+    case 2: ((void (*)(void *, s32, s32))fn)(a, *(s32 *)args, c); break;
+    case 3: ((void (*)(void *, void *, s32))fn)(a, *(void **)args, c); break;
+    case 4: ((void (*)(void *, void *, s32))fn)(a, b, c); break;
+    case 5: ((void (*)(void *, void *, s32))fn)(a, b, c); break;
+    case 6: ((void (*)(void *, void *, s32, f32))fn)(a, b, c, *(f32 *)args); break;
+    case 7: ((void (*)(void *, void *, s32))fn)(a, b, *(s32 *)args); break;
+    case 8: ((void (*)(void *, void *, s32))fn)(a, b, *(s32 *)args); break;
+    case 9: ((void (*)(void *, void *, s32, f32))fn)(a, b, c, *(f32 *)args); break;
+    case 10: ((void (*)(void *, void *, s32, s32))fn)(a, b, c, *(s32 *)args); break;
+    case 11: ((void (*)(void *, void *, s32, s32))fn)(a, b, c, *(s32 *)args); break;
+    }
+}
+
 void fn_8013FB14(void *arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4) {
     void fn_8013F9F8(void *, void *, s32, s32, s32, s32);
     s32 f = arg1 & 0x400;
