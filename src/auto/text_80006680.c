@@ -1,5 +1,10 @@
 /* Functions from 0x80006680 to 0x800EBFE8, found by decomp-toolkit. */
 #include "common.h"
+typedef struct C91Item { u32 flags; u8 pad4[0x34]; void *unk38; void (*unk3C)(void *); } C91Item;
+typedef struct C91Node { C91Item *item; void *unk4; struct C91Node *next; } C91Node;
+typedef struct C91List { u8 pad0[0xC]; C91Node *head; s32 count; s32 cur; } C91List;
+typedef struct C91Arg { u8 pad0[0x2C]; C91List *list; } C91Arg;
+typedef struct C91Glob { u8 pad[0x20]; u32 unk20; u32 unk24; } C91Glob;
 typedef struct { u32 *unk0; u32 **unk4; } E97E40;
 typedef struct { u8 pad[0x28]; struct { u8 pad[8]; E97E40 **list; } *unk28; } H97E40;
 typedef struct { s16 a; u8 b; u8 c; s16 d; s16 e; } P97E40;
