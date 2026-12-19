@@ -48,6 +48,34 @@ static inline void sw8013452C(u8 a0, u8 a1, u8 a2, u8 a3) {
     }
 }
 
+#define CHKB (u16)(B[a2 * 0x860 + a1 * 0x86 + 0x124] | (B[a2 * 0x860 + a1 * 0x86 + 0x125] << 8))
+static inline void swb8013452C(u8 *B, u8 a0, u8 a1, u8 a2, u8 a3) {
+    switch (a0) {
+    case 0x26:
+        break;
+    case 6:
+        if (CHKB != 0) return;
+        if (a3 > 0x18) a3 = 0x18;
+        B[a2 * 0x10 + a1 + 0x6800] = a3;
+        SETVAL(a3);
+        break;
+    case 0x60:
+        if (CHKB != 0) return;
+        a3 = B[a2 * 0x10 + a1 + 0x6800];
+        if (a3 != 0) a3--;
+        B[a2 * 0x10 + a1 + 0x6800] = a3;
+        SETVAL(a3);
+        break;
+    case 0x61:
+        if (CHKB != 0) return;
+        a3 = B[a2 * 0x10 + a1 + 0x6800];
+        if (a3 < 0x18) a3++;
+        B[a2 * 0x10 + a1 + 0x6800] = a3;
+        SETVAL(a3);
+        break;
+    }
+}
+
 #define SWITCH_BODY \
     switch (a0) { \
     case 0x26: break; \
@@ -79,13 +107,11 @@ static inline void sw8013452C(u8 a0, u8 a1, u8 a2, u8 a3) {
     }
 
 void fn_8013452C(u8 a0, u8 a1, u8 a2, u8 a3) {
-    u8 *B = lbl_801F0948;
     u32 i;
     int off;
-#define lbl_801F0948 B
     if (a1 != 0xFF) {
         if (a2 != 0xFF) {
-            SWITCH_BODY
+            sw8013452C(a0, a1, a2, a3);
             lbl_801F0948[a2 * 0x860 + a1 * 0x86 + a0 + 0xC0] = a3 & 0x7F;
             off = 0;
             for (i = 0; i < lbl_801E19D8.cnt; i++) {
@@ -99,7 +125,7 @@ void fn_8013452C(u8 a0, u8 a1, u8 a2, u8 a3) {
             *(s32 *)(lbl_801F0948 + a2 * 0x40 + a1 * 4 + 0x6600) = 0xFF;
             return;
         }
-        SWITCH_BODY
+        sw8013452C(a0, a1, a2, a3);
         lbl_801F0948[a1 * 0x86 + a0 + 0x43C0] = a3 & 0x7F;
         off = 0;
         for (i = 0; i < lbl_801E19D8.cnt; i++) {
@@ -111,5 +137,4 @@ void fn_8013452C(u8 a0, u8 a1, u8 a2, u8 a3) {
             off += 0x408;
         }
     }
-#undef lbl_801F0948
 }
