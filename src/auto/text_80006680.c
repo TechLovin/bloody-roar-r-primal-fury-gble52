@@ -1,6 +1,9 @@
 /* Functions from 0x80006680 to 0x800EBFE8, found by decomp-toolkit. */
 #include "common.h"
 #define FLD(p, o, t) (*(t *)((u8 *)(p) + (o)))
+#define Q16(p, o) (*(s16 *)((u8 *)(p) + (o)))
+#define Q32(p, o) (*(s32 *)((u8 *)(p) + (o)))
+#define Q8(p, o) (*(u8 *)((u8 *)(p) + (o)))
 #define SEG_FACE(flag, bit, A, B, C, plo, blo, bhi, clo, chi, CMP, OA, OB, OC) \
     if (flags & (flag)) { \
         do { \
@@ -47127,8 +47130,9 @@ void fn_8009B6B0(void *arg0) {
     extern char lbl_801FEC24[4], lbl_801FEC2C[4], lbl_801FEC34[4], lbl_801FEC3C[4], lbl_801FEC44[4], lbl_801FEC4C[4];
     char *b = lbl_80189460;
     u8 *p = arg0;
-    s32 a, t, n, i;
+    s32 t, n, i;
     u8 *e;
+    u8 *e0;
 
     fn_8000885C(*(s16 *)(p + 8), *(s16 *)(p + 0xA), 0);
     fn_800088F4(0xFF, 0xFF, 0xFF, 0xFF);
@@ -47177,8 +47181,10 @@ void fn_8009B6B0(void *arg0) {
         fn_80008AA0(0xFFFF00FF, lbl_801FEC1C);
         return;
     }
-    a = fn_800BDB44(*(s32 *)(p + 0x24));
-    fn_80008924(b + 0xC950, (s32)fn_800BDB34(*(s32 *)(p + 0x24)), a);
+    {
+        s32 a = fn_800BDB44(*(s32 *)(p + 0x24));
+        fn_80008924(b + 0xC950, (s32)fn_800BDB34(*(s32 *)(p + 0x24)), a);
+    }
     t = *(s32 *)(p + 0x14);
     if (t & 1) {
         switch (*(s32 *)(p + 0x10)) {
@@ -47186,12 +47192,12 @@ void fn_8009B6B0(void *arg0) {
             fn_80008924(b + 0xC978, *(s32 *)(p + 0x6C));
             fn_80008924(b + 0xC984, *(s32 *)(p + 0x64) / 8192, *(s32 *)(p + 0x64), *(s32 *)(p + 0x68));
             n = *(s32 *)(p + 0x28);
-            e = *(u8 **)(p + 0x88);
+            e0 = *(u8 **)(p + 0x88);
             switch (n) {
             case 2:
                 fn_800087DC(0x20, *(s32 *)(p + 0x44));
                 i = 0;
-                e = e + i * 0x6C;
+                e = e0 + i * 0x6C;
                 for (; i < *(s32 *)(p + 0x6C); i++, e += 0x6C) {
                     if (*(s32 *)(p + 0x18) == i) {
                         fn_80008AA0(0xFFFF00FF, b + 0xC9B0, e, *(u32 *)(e + 0x20) >> 13);
@@ -47201,7 +47207,7 @@ void fn_8009B6B0(void *arg0) {
                 }
                 return;
             case 3: {
-                u8 *q = e + *(s32 *)(p + 0x18) * 0x6C;
+                u8 *q = e0 + *(s32 *)(p + 0x18) * 0x6C;
                 fn_80008AA0(0xFFFF00FF, b + 0xC9B0, q, *(u32 *)(q + 0x20) >> 13);
                 i = 0;
                 do {
@@ -47232,7 +47238,7 @@ void fn_8009B6B0(void *arg0) {
                 return;
             }
             case 4: {
-                u8 *q = e + *(s32 *)(p + 0x18) * 0x6C;
+                u8 *q = e0 + *(s32 *)(p + 0x18) * 0x6C;
                 fn_80008AA0(0xFFFF00FF, b + 0xC9B0, q, *(u32 *)(q + 0x20) >> 13);
                 if (*(u32 *)(p + 0x14) & 2) {
                     switch (*(s32 *)(p + 0x34)) {
