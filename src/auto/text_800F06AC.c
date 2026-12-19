@@ -1273,13 +1273,14 @@ void fn_800F1CF8(Buf800F2 *arg0, u8 *arg1) {
 }
 
 #pragma dont_inline on
-void fn_800F1DA8(Buf800F2 *arg0, u8 *arg1, s32 arg2) {
+s32 fn_800F1DA8(Buf800F2 *arg0, u8 *arg1, s32 arg2) {
     s32 ret = 0;
     s32 i = 0;
     while (ret == 0 && i < arg2) {
         ret = fn_800F1BC4(arg0, arg1 + i);
         i++;
     }
+    return ret;
 }
 
 #pragma scheduling off
