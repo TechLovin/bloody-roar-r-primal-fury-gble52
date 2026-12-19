@@ -18347,7 +18347,3 @@ void *__va_arg(__va_list_struct *ap, unsigned char type) {
     }
     return addr;
 }
-typedef struct B6F9C_Obj { u8 pad0[4]; u32 flags; } B6F9C_Obj;
-typedef struct B6F9C_Node { u8 pad0[0xC]; struct B6F9C_Node *next; u8 pad10[0x70]; B6F9C_Obj *obj; } B6F9C_Node;
-typedef struct B6F9C_Ent { u8 pad0[0xA8]; B6F9C_Node *node; u8 padAC[8]; } B6F9C_Ent;
-typedef struct B6F9C_Ctx { u8 pad0[0x34]; s32 count; B6F9C_Ent *ents; } B6F9C_Ctx;
