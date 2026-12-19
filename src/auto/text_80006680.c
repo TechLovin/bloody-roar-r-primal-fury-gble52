@@ -1,6 +1,16 @@
 /* Functions from 0x80006680 to 0x800EBFE8, found by decomp-toolkit. */
 #include "common.h"
 typedef struct TblEnt8C { u8 pad[0x30]; u8 a, b, c, d; } TblEnt8C;
+typedef struct { u32 a; u32 pos; s32 state; u32 pad; } Ent800EA;
+typedef struct {
+    u8 pad0[0x1C]; u32 unk1C;
+    u8 pad1[0xF0-0x20]; Ent800EA *unkF0; u8 pad2[0xFC-0xF4]; void (*unkFC)(void *, u32, s32);
+    u8 pad3[0x118-0x100]; u32 unk118;
+    u8 pad4[0x12C-0x11C]; u32 unk12C;
+    u8 pad5[0x138-0x130]; s32 unk138; s32 unk13C; s32 unk140; s32 unk144;
+    u8 pad6[0x15C-0x148]; u16 unk15C;
+    u8 pad7[0x162-0x15E]; u16 unk162; u16 unk164;
+} Obj800EA;
 
 void fn_8008E238(s32 arg0);
 typedef struct { u8 pad0[0x48]; void *p48; u8 pad1[0x2C]; void *p78; u8 pad2[0x2C]; void *pA8; u8 pad3[0x2C]; void *pD8; } FnObjA;
@@ -19444,17 +19454,17 @@ s32 fn_800B0D54(f32 *arg0, f32 *arg1, u8 arg2) {
     case 0x78:
     case 0x58:
         arg0[0] = lbl_802011BC;
-        arg0[2] = arg0[1] = lbl_802011B8;
+        arg0[1] = arg0[2] = lbl_802011B8;
         break;
     case 0x79:
     case 0x59:
         arg0[1] = lbl_802011BC;
-        arg0[2] = arg0[0] = lbl_802011B8;
+        arg0[0] = arg0[2] = lbl_802011B8;
         break;
     case 0x7A:
     case 0x5A:
         arg0[2] = lbl_802011BC;
-        arg0[1] = arg0[0] = lbl_802011B8;
+        arg0[0] = arg0[1] = lbl_802011B8;
         break;
     }
     return 0;
