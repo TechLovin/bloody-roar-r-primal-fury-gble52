@@ -4490,20 +4490,24 @@ void fn_8001708C(s32 a0, s32 arg1) {
             *(u32 *)(p + off) |= 1;
         }
         break;
-    case 1:
-        for (i = 0, off = i; i < *(s32 *)(arg0 + 0x34); i++, off += 0x40) {
-            u32 *p = (u32 *)(*(u8 **)(arg0 + 0x3C) + off);
+    case 1: {
+        s32 j, o;
+        for (j = 0, o = j; j < *(s32 *)(arg0 + 0x34); j++, o += 0x40) {
+            u32 *p = (u32 *)(*(u8 **)(arg0 + 0x3C) + o);
             if (*p & 0x3C) {
                 *p &= ~1;
             }
         }
         break;
-    case 2:
-        for (i = 0, off = i; i < *(s32 *)(arg0 + 0x34); i++, off += 0x40) {
+    }
+    case 2: {
+        s32 j, o;
+        for (j = 0, o = j; j < *(s32 *)(arg0 + 0x34); j++, o += 0x40) {
             u8 *p = *(u8 **)(arg0 + 0x3C);
-            *(u32 *)(p + off) = 3;
+            *(u32 *)(p + o) = 3;
         }
         break;
+    }
     }
 }
 
@@ -7247,7 +7251,7 @@ f32 fn_80041CD8(char *arg0, char *arg1) {
 
 void fn_80042844(s32 *p) {
     f32 *f = (f32 *)p;
-    f32 f3, f2, f1, f0;
+    f32 f1, f3, f2, f0;
     p[0] = 0;
     p[1] = 0;
     p[2] = 0;
@@ -12013,13 +12017,14 @@ void fn_800B3704(void *arg0, s32 arg1, s32 arg2, s32 arg3) {
     M2C_FIELD(arg0, s32 *, 0x18) = arg3;
 }
 
-void fn_800B3714(void) {
+s32 fn_800B3714(void) {
     s32 fn_8014B7B0();
     s32 r = fn_8014B7B0();
     if ((&lbl_801FF770)[2] < 0x80) {
         lbl_801B0D60[0x200 + (&lbl_801FF770)[2]] = r;
         (&lbl_801FF770)[2]++;
     }
+    return r;
 }
 
 u8 fn_800B3764(void) {
@@ -12031,17 +12036,16 @@ u8 fn_800B3764(void) {
     extern s16 lbl_801AA188[];
     u8 r;
 
-    if (lbl_801AA188[0] != 0) {
+    if (*lbl_801AA188 != 0) {
         fn_801577BC();
     }
-    while (1) {
-        if (lbl_801AA188[0] != 0) {
+    do {
+        if (*lbl_801AA188 != 0) {
             fn_80157650();
         }
         r = fn_801507F8();
-        if (r != 0) break;
-    }
-    if (lbl_801AA188[0] != 0) {
+    } while (!r);
+    if (*lbl_801AA188 != 0) {
         fn_801576A8();
     }
     fn_800BBD78();
