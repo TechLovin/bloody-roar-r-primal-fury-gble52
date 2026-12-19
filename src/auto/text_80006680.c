@@ -5953,6 +5953,45 @@ void fn_8001E30C(char *self, int arg) {
         break;
     }
 }
+
+s32 fn_8001E9B0(u8 *arg0) {
+    extern s32 fn_8003ABBC(void *, s32);
+    extern void fn_8003AC58(void *);
+    extern s16 lbl_801AA188[];
+    extern s32 lbl_801FF510;
+    extern f64 lbl_802003C8;
+    s32 r;
+    u8 *p;
+    s32 v;
+    if (*(u32 *)(arg0 + 0x124) & 0x02000000) {
+        return -1;
+    }
+    if (!(*(u32 *)(arg0 + 0x120) & 0x400000) && ((*(u32 *)(arg0 + 0x120) & 0x10000000) || (*(u32 *)(arg0 + 0x124) & 0x40000000))) {
+        return -1;
+    }
+    lbl_801FF510++;
+    r = fn_8003ABBC(arg0, 0);
+    if (r != 0) {
+        p = *(u8 **)(arg0 + 0x38);
+        if ((*(u32 *)(p + 0x120) & 0x80000000) &&
+            (v = *(s32 *)(p + 0x270)) >= 0 &&
+            v < lbl_801AA188[0x31] * *(s32 *)(p + 0x218) &&
+            *(s32 *)(p + 0x274) <= 0 &&
+            (*(f32 *)(arg0 + 0x1A4) < lbl_802003C8 || (*(u32 *)(p + 0x12C) & 0x02000000))) {
+            if (!(*(u32 *)(arg0 + 0x120) & 0x400000) && r != 2) {
+                fn_8003AC58(arg0);
+                return -1;
+            }
+            if (*(s32 *)(p + 0x27C) == 0) {
+                return -1;
+            }
+            return 0;
+        }
+        fn_8003AC58(arg0);
+    }
+    return -1;
+}
+
 #pragma inline_depth(1000)
 void fn_8001EADC(u8 *arg0) {
     extern s32 lbl_801FF520;
@@ -7692,6 +7731,47 @@ void fn_80031208(s32 a, u8 *arg1, s32 b, s32 arg3) {
         }
         fn_80022048(arg1, arg3);
     }
+}
+
+extern void fn_80024AA0(s32);
+extern void fn_8003C42C(s32, s32);
+s32 fn_800314B0(u32 *arg0, s32 arg1) {
+    s32 *st = &lbl_801AAFF8.f10;
+    u8 *g = (u8 *)&lbl_801AAFF8;
+    s32 r = 0;
+    s32 a = *(s32 *)(*(u8 **)(g + 0x668) + 0x2C);
+    s32 b = *(s32 *)(*(u8 **)(g + 0x66C) + 0x2C);
+    if (lbl_801AAFF8.f10 == 7) {
+        return 0;
+    }
+    if (lbl_801AAFF8.f10 == 2 && fn_800248B4() != 0) {
+        return 0;
+    }
+    fn_80024AA0(0);
+    if (!(*arg0 & 0x40000)) {
+        switch (arg1) {
+        case 0:
+            if (*arg0 & 0x40) {
+                if (*st != 2 && *st != 6 && *st != 9) {
+                    fn_8003C42C(b, 0);
+                }
+                r = 1;
+            }
+            break;
+        case 1:
+            if (*arg0 & 0x20) {
+                if (*st != 2 && *st != 6 && *st != 9) {
+                    fn_8003C42C(a, 0);
+                }
+                r = 1;
+            }
+            break;
+        }
+    }
+    if (*arg0 & 0x30000) {
+        return r;
+    }
+    return 0;
 }
 
 void fn_80031718(u8 *arg0, u8 *arg1) {
