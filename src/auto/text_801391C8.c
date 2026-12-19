@@ -573,7 +573,9 @@ static inline void chk80149F90(B80149F90 *o) {
     }
 }
 static inline int has74(B80149F90 *p) {
-    return p != NULL && p->m74 != NULL;
+    int r = 0;
+    if (p != NULL && p->m74 != NULL) r = 1;
+    return r;
 }
 
 static inline int n7bcIsType(N7BC *n) {
@@ -2091,9 +2093,9 @@ void fn_8013BC20(DrawNode *node) {
     extern void fn_8011AF54(void *, u32, u16, u16, s32, s32, s32, s32);
     extern void fn_8011B210(void *, s32, s32, u8, u8, s32, f32, f32, f32);
     extern void fn_8011B554(void *, s32);
-    TexInfo *list[8];
-    u8 sp38[0x20];
     u8 sp58[0x10];
+    u8 sp38[0x20];
+    TexInfo *list[8];
     s32 count = 0;
     s32 idxA = 0;
     s32 idxB = 0x10;
@@ -7207,6 +7209,7 @@ void fn_80149F90(O80149F90 *self) {
         fn_80102FE4(self->parent->m44, self->m44, self->m44);
     }
     if (self->m7C != NULL && (q = self->m7C->f18) != NULL) {
+        chk80149F90(q);
         fn_80103888(q->m44, self->m38, &sp);
         *(f32 *)((u8 *)self + 0x50) = sp.x;
         *(f32 *)((u8 *)self + 0x60) = sp.y;
@@ -11975,8 +11978,8 @@ void fn_80156E5C(u8 *o) {
     f32 sp70[4];
     f32 sp30[16];
     f32 sp14[7];
-    s32 sp10;
     s32 spC;
+    s32 sp10;
     s32 *pC;
     u8 *c;
     s32 g;
@@ -12020,15 +12023,7 @@ void fn_80156E5C(u8 *o) {
             m = sp30;
             memset(m, 0, 0x40);
             fn_8011DB5C(sp14);
-            if ((s32)sp14[0] == 0) {
-                sp30[0] = sp14[1];
-                sp30[2] = sp14[2];
-                sp30[5] = sp14[3];
-                sp30[6] = sp14[4];
-                sp30[10] = sp14[5];
-                sp30[11] = sp14[6];
-                sp30[14] = lbl_80201D90;
-            } else {
+            if ((s32)sp14[0] != 0) {
                 sp30[0] = sp14[1];
                 sp30[3] = sp14[2];
                 sp30[5] = sp14[3];
@@ -12036,6 +12031,14 @@ void fn_80156E5C(u8 *o) {
                 sp30[10] = sp14[5];
                 sp30[11] = sp14[6];
                 sp30[15] = lbl_80201D94;
+            } else {
+                sp30[0] = sp14[1];
+                sp30[2] = sp14[2];
+                sp30[5] = sp14[3];
+                sp30[6] = sp14[4];
+                sp30[10] = sp14[5];
+                sp30[11] = sp14[6];
+                sp30[14] = lbl_80201D90;
             }
         }
         fn_8011CFA4(sp88, b, m);
