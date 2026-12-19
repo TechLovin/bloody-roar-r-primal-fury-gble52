@@ -6,6 +6,28 @@ typedef struct B6F9C_Node { u8 pad0[0xC]; struct B6F9C_Node *next; u8 pad10[0x70
 typedef struct B6F9C_Ent { u8 pad0[0xA8]; B6F9C_Node *node; u8 padAC[8]; } B6F9C_Ent;
 typedef struct B6F9C_Ctx { u8 pad0[0x34]; s32 count; B6F9C_Ent *ents; } B6F9C_Ctx;
 
+typedef struct G16 {
+    struct G16 *self;
+    struct G16 *owner;
+    struct G16 *next;
+    s32 unkC;
+    f32 f10, f14, f18, f1C;
+    s32 unk20;
+    s32 pad24;
+    s32 unk28;
+    s32 unk2C;
+    s32 unk30;
+    s32 count;
+    s32 pad38;
+    u8 *ents;
+} G16;
+typedef struct O16 {
+    s32 pad[2];
+    G16 *head;
+    s32 pad2[2];
+    s32 cnt;
+} O16;
+
 typedef struct Fn8004BEF4Obj { s32 state; s32 unk4; s32 timer; u8 *unkC; } Fn8004BEF4Obj;
 
 static inline void push_free(s32 **head, s32 *n) {
@@ -1428,6 +1450,7 @@ void fn_80008910(f32 a, f32 b) {
 
 void fn_80008EC4(void) {
     int sp8;
+    int *sp;
     EN8EC4 *p;
     f32 k;
     lbl_801A8958.g = lbl_80200188;
@@ -1435,21 +1458,20 @@ void fn_80008EC4(void) {
     lbl_801A8958.l = lbl_80200188;
     if (lbl_801A8958.c != 0) {
         p = (EN8EC4 *)lbl_801A8958.e;
+        sp = &sp8;
         k = lbl_80200194;
-        while (p != 0) {
-            if (p->unk4 != 0) {
-            } else {
+        for (; p != 0; p = p->next) {
+            if (p->unk4 == 0) {
                 if (k != (f32)p->unk8) {
-                    lbl_801A8958.k = lbl_801A8958.g = (f32)p->unk8;
+                    lbl_801A8958.g = lbl_801A8958.k = (f32)p->unk8;
                 }
                 if (k != (f32)p->unkC) {
                     lbl_801A8958.l = (f32)p->unkC;
                 }
                 fn_8000900C();
                 sp8 = p->unk10;
-                fn_80009420((char *)p + 0x1C, &sp8, p);
+                fn_80009420((char *)p + 0x1C, sp, p);
             }
-            p = p->next;
         }
     }
 }
