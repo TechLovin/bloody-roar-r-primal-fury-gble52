@@ -33,6 +33,7 @@ typedef struct Fn800DD4D4Obj {
     f32 unk30;
     s32 unk34;
 } Fn800DD4D4Obj;
+extern f32 lbl_80201478;
 typedef struct E59AC_Node { struct E59AC_Node *unk0; struct E59AC_Node *unk4; void *unk8; void *unkC; } E59AC_Node;
 typedef struct E59AC {
     s32 unk0; s32 unk4; s32 unk8; E59AC_Node *unkC; E59AC_Node *unk10; s32 unk14; s32 *unk18; s32 unk1C;
@@ -15482,9 +15483,8 @@ s32 fn_8006CB54(s32 c, s32 *out, s32 r5) {
 }
 
 u32 *fn_8006CC18(void *arg0, void *arg1, s32 **arg2, u32 *arg3) {
-    u32 v = arg3[0];
-    u32 idx = v & 0xFF;
-    if (v & 0x40) {
+    u32 idx = arg3[0];
+    if (arg3[0] & 0x40) {
         idx = idx & 0x3F;
         if ((s32)idx < 0x18) {
             *(s32 *)arg2 = ((s32 *)arg1)[idx];
@@ -15498,6 +15498,7 @@ u32 *fn_8006CC18(void *arg0, void *arg1, s32 **arg2, u32 *arg3) {
     } else if (idx & 0x80) {
         u32 w;
         s32 r5;
+        s32 t;
         idx = idx & 0x3F;
         if ((s32)idx < 0x18) {
             *(s32 *)arg2 = ((s32 *)arg1)[idx];
@@ -15512,7 +15513,8 @@ u32 *fn_8006CC18(void *arg0, void *arg1, s32 **arg2, u32 *arg3) {
         } else {
             r5 = (*(s32 **)((u8 *)arg0 + 0x10) + (w & 0xFFFF))[-24];
         }
-        *(s32 *)arg2 += r5 + ((s32)w >> 16);
+        t = (s32)w >> 16;
+        *(s32 *)arg2 = *(s32 *)arg2 + (r5 + t);
         arg3 += 2;
     } else if ((s32)idx < 0x18) {
         *(s32 *)arg2 = (s32)((s32 *)arg1 + idx);
