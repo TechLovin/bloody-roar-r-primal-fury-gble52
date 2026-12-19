@@ -16,13 +16,13 @@ void fn_8012C46C(void *, int);
 void fn_8012CEC0(void *);
 
 void fn_8012D578(u8 *arg0) {
-    u8 idx;
+    u32 idx;
     Ent *e;
     fn_8012C46C(arg0, 2);
     fn_8012CEC0(arg0);
     *(s32 *)(arg0 + 0x34) = 0;
     arg0[0x10C] = 0;
-    idx = *(u32 *)(arg0 + 0xF4);
+    idx = *(u32 *)(arg0 + 0xF4) & 0xFF;
     e = &lbl_801EF448[idx];
     if (e->c == 0) {
         e->c = 1;
