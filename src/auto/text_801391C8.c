@@ -6496,6 +6496,13 @@ void fn_80145810(void *self) {
     (*(void (**)(void *))(*(char **)(lbl_801A6158 + 0x14) + 0x38))(self);
 }
 
+typedef struct S4516C { char pad0[8]; u32 f8; f32 fC, f10, f14, f18; s32 f1C, f20; void *f24, *f28; f32 f2C, f30, f34, f38, f3C, f40, f44, f48, f4C; u8 f50; } S4516C;
+static inline void setflags_4516C(S4516C *o, u32 v) {
+    if (o != NULL) {
+        o->f8 = (o->f8 & 0xC0000000) | v;
+    }
+}
+
 void fn_80145870(void) {
     extern char lbl_801A6158[];
     extern char lbl_801A71B0[];
@@ -16622,7 +16629,7 @@ void fn_80163B40(u8 *arg0, f32 x, f32 y, f32 w, f32 h) {
     *(volatile u8 *)0xCC008000 = r6;
 }
 
-f32 fn_80163C24(s8 ch, s32 *cp, f32 px, f32 py) {
+f32 fn_80163C24(int ch, s32 *cp, f32 px, f32 py) {
     u8 *c = (u8 *)cp;
     int idx;
     u8 *p;
