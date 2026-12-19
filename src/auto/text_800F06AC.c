@@ -20659,13 +20659,13 @@ void fn_8011C3BC(s32 arg0, s32 arg1) {
 }
 #pragma scheduling reset
 void fn_8011C560(u32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4) {
-    u32 *p = (u32 *)((u8 *)gx + (arg0 * 4 + 0x130));
+    u32 *p = (u32 *)gx + arg0 + 0x4C;
     *p = (*p & 0xFFFF0FFF) | (arg1 << 12);
     *p = (*p & 0xFFFFF0FF) | (arg2 << 8);
     *p = (*p & 0xFFFFFF0F) | (arg3 << 4);
     *p = (*p & 0xFFFFFFF0) | arg4;
-    *(u8 *)0xCC008000 = 0x61;
-    *(u32 *)0xCC008000 = *p;
+    GXWGFifo.u8 = 0x61;
+    GXWGFifo.u32 = *p;
     *(u16 *)((u8 *)gx + 2) = 0;
 }
 
