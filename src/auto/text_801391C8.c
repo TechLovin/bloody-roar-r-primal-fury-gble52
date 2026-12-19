@@ -6935,28 +6935,15 @@ void fn_8014E958(Obj58 *arg0, s32 arg1, s32 arg2, s32 arg3, u32 arg4) {
 }
 
 void fn_8014EA20(EA20Obj *o, char *p, int a, int arg) {
-    extern u8 lbl_801FF198;
     extern char lbl_801F9A38[];
     extern s32 lbl_801FFF44, lbl_801FFF54, lbl_801FFF5C;
     extern void **lbl_801FF180, **lbl_801FF184, **lbl_801FF188;
-    extern void fn_8014D598(void *);
-    char sp[0x40];
+    char sp[0x30];
+    char tmp[0xc];
     unsigned f = o->flags;
     unsigned m;
     if (!(f & 0x10) && (m = f & (a << 18))) {
-        if (o != 0) {
-            int r;
-            if (o == 0) {
-                fn_801615F4(&lbl_801FF198, 0x232, &lbl_801FF18C);
-            }
-            r = 0;
-            if (!(o->flags & 0x800000) && (o->flags & 0x40)) {
-                r = 1;
-            }
-            if (r) {
-                fn_8014D598(o);
-            }
-        }
+        fn_8014EA20_check(o);
         if (p == 0) {
             p = (char *)fn_80145108() + 0x54;
         }
@@ -6973,8 +6960,10 @@ void fn_8014EA20(EA20Obj *o, char *p, int a, int arg) {
             }
         } else if (m & 0x180000) {
             EA20Node *n = fn_80154220(lbl_801F9A38);
+            s32 dst;
             memset((char *)n + 0x30, 0, 0x18);
-            fn_80102FB0((s32)sp, (s32)n);
+            dst = (s32)n;
+            fn_80102FB0((s32)sp, dst);
             if (p != 0) {
                 n->p30 = fn_80153BEC();
                 fn_80102FB0((s32)p, (s32)n->p30);
