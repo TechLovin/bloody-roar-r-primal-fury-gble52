@@ -35914,6 +35914,8 @@ void fn_800CB1BC(s32 *arg0) {
 
 extern void fn_800CB28C(void *);
 typedef u32 *(*Op17)(void *, void *, void *);
+typedef struct OpEnt17 { u8 pad[0x40]; Op17 fn; } OpEnt17;
+
 s32 fn_800CB8A4(u8 *arg0, u32 arg1) {
     extern u8 lbl_8019A940[];
     u8 *tbl = lbl_8019A940;
