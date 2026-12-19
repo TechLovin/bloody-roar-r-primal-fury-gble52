@@ -2393,6 +2393,35 @@ void fn_8013FB88(void *arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4) {
     }
 }
 
+void fn_8013FBFC(FBNode *node, s32 flags, s32 a, s32 b, s32 c) {
+    s32 m4 = flags & 4;
+    s32 m80 = flags & 0x80;
+    s32 m400 = flags & 0x400;
+    s32 m100 = flags & 0x100;
+    FBNode *p;
+    for (; node != NULL; node = node->next) {
+        if (m4 != 0 && node->f10 != NULL) {
+            fn_8013F9F8(node->f10, node, 3, a, b, c);
+        }
+        p = node->child;
+        if (p != NULL) {
+            if (m80 != 0 && p->f14 != NULL) {
+                fn_8013F9F8(p->f14, p, 8, a, b, c);
+            }
+            for (p = p->child; p != NULL; p = p->child) {
+                if (m400 != 0 && p->f64 != NULL) {
+                    fn_8013F9F8(p->f64, p, 0xb, a, b, c);
+                }
+            }
+        }
+        for (p = node->list; p != NULL; p = p->next) {
+            if (m100 != 0 && p->f18 != NULL) {
+                fn_8013F9F8(p->f18, p, 9, a, b, c);
+            }
+        }
+    }
+}
+
 void fn_801406EC(void *arg0, f32 farg0) {
     if (arg0 != NULL) {
         M2C_FIELD(arg0, f32 *, 8) = farg0;
@@ -9039,6 +9068,28 @@ void fn_801654D4(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4) {
     }
 }
 
+void fn_8016569C(void) {
+    extern void fn_80165D98(void);
+    extern void fn_8016A2A4(void);
+    extern void fn_801709F8(void);
+    extern void fn_80165FB4(void);
+    extern u8 lbl_801FC678[];
+    Tbl80165028 *t = (Tbl80165028 *)lbl_801FC678;
+    s32 i;
+    fn_80165D98();
+    fn_8016A2A4();
+    fn_801709F8();
+    for (i = 0; i < 64; i++) {
+        t->e[i] = 0;
+        t->b[i] = 0;
+        t->f[i] = NULL;
+        t->c[i] = NULL;
+        t->d[i] = NULL;
+        t->a[i] = 0;
+    }
+    fn_80165FB4();
+}
+
 extern u8 lbl_801FC678[];
 extern f32 lbl_80201EE8;
 typedef s32 (*Fn801657D4)(s32, s32, s32, s32, u16, void *, u16, u16, f32, f32, f32, f32, f32, f32, f32, f32, f32, s32, s32);
@@ -10134,7 +10185,6 @@ void fn_801738C0(u8 *base, s32 idx, u8 *dst) {
     fn_80173784(base, dst, w, buf, h);
 }
 
-void fn_80173784(void *a, u8 *dst, s32 stride, void *st, s32 w);
 void fn_8017399C(u8 *s, u8 *d, s32 a, s32 b, s32 c) {
     s32 i;
     for (i = 0; i < 3; i++) {
