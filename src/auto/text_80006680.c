@@ -52,6 +52,7 @@ static inline f32 fsqrt_802011B8(f32 d) {
 }
 
 typedef struct E40EF0 { s32 a; s16 b[4]; } E40EF0;
+extern void fn_80040EF0(u8 *);
 extern void fn_800406B0(void *);
 extern void fn_8004082C(void *);
 extern void fn_8004097C(void *);
@@ -5852,8 +5853,7 @@ void fn_8001DFAC(void *arg0) {
 void fn_8001E194(void *, int);
 #pragma inline_depth(0)
 void fn_8001E30C(char *self, int arg) {
-    u32 h;
-    u32 f;
+    u16 h;
     switch (arg) {
     case -1:
         if (*(s32 *)(self + 0x260) == 0x3BFF) {
@@ -5884,10 +5884,10 @@ void fn_8001E30C(char *self, int arg) {
         }
         break;
     case 5:
-        f = *(u32 *)(self + 0x818) & 8;
-        if (!f) {
+        arg = *(u32 *)(self + 0x818) & 8;
+        if (arg == 0) {
             h = *(u16 *)(self + 0x376);
-            if ((h & 0x200) && (h & 0x30) && !f) {
+            if ((h & 0x200) && (h & 0x30) && arg == 0) {
                 fn_8001E194(self, 1);
             }
         }
@@ -7717,18 +7717,18 @@ s32 fn_800319D0(void *arg0, void *arg1) {
         sum = base + *(s32 *)((u8 *)arg0 + 0x278);
         if (*(s32 *)((u8 *)arg1 + 0x124) & 0x400000) {
             d = target - sum - 0x8000;
-            if (abs(d) < 0x4000) {
+            if (__abs(d) < 0x4000) {
                 s32 b = *(s32 *)((u8 *)arg0 + 0x19C);
-                if (abs(b) > 0x4000) {
+                if (__abs(b) > 0x4000) {
                     sum = base + b;
                     flags |= 0x800000;
                 }
             }
         } else {
             d = target - sum - 0x8000;
-            if (abs(d) > 0x4000) {
+            if (__abs(d) > 0x4000) {
                 s32 b = *(s32 *)((u8 *)arg0 + 0x19C);
-                if (abs(b) > 0x4000) {
+                if (__abs(b) > 0x4000) {
                     sum = base + b;
                 }
             }
@@ -7740,9 +7740,9 @@ s32 fn_800319D0(void *arg0, void *arg1) {
     } else {
         flags |= 8;
     }
-    if (abs(d) < 0x1555) {
+    if (__abs(d) < 0x1555) {
         flags |= 1;
-    } else if (abs(d) > 0x4E38) {
+    } else if (__abs(d) > 0x4E38) {
         flags |= 2;
     }
     return flags;
