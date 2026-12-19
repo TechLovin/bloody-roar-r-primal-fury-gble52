@@ -2,6 +2,8 @@
 #include "common.h"
 
 typedef struct { u8 pad0[4]; f32 f4, f8, fC, f10, f14, f18; u8 pad1c[8]; u32 f24; u8 pad28[0x2C]; f32 f54, f58; } Blk_801A8C74;
+typedef struct { f32 x, y, z; } V3_8001295C;
+typedef struct { f32 x, y, z, w; } V4_8001295C;
 typedef struct { u8 pad[0x10]; s16 v; } E10_8004082C;
 typedef struct { u8 pad[0xA0]; u32 v; } EA0_8004082C;
 typedef struct { u8 pad[0x10]; s16 v[7]; s16 pad1e[0x0A]; s16 w[14]; } T10_8004082C;
@@ -8154,26 +8156,25 @@ void fn_80026200(s32 arg0) {
 }
 
 void fn_80026218(u32 arg0) {
-    extern s32 lbl_801AB6B0[];
+    extern Set80026 lbl_801AB6B0;
     extern void fn_80026454();
-    s32 *s = lbl_801AB6B0;
-    u32 *a = (u32 *)(lbl_801AB6B0 + 8);
+    Set80026 *s = &lbl_801AB6B0;
     u32 v;
     s32 i, j, n;
     fn_80026454(s);
-    for (i = 0; i < s[6]; i++) {
-        if (a[i] == arg0) return;
+    for (i = 0; i < s->n; i++) {
+        if (s->a[i] == arg0) return;
     }
-    s[6] = s[6] + 1;
-    a[i] = arg0;
-    v = a[i];
-    n = s[6] - 1;
+    s->n = s->n + 1;
+    s->a[i] = arg0;
+    v = s->a[i];
+    n = s->n - 1;
     for (i = 0; i < n; i++) {
-        if (a[i] > v) {
+        if (s->a[i] > v) {
             for (j = n; j > i; j--) {
-                a[j] = a[j - 1];
+                s->a[j] = s->a[j - 1];
             }
-            a[i] = v;
+            s->a[i] = v;
             return;
         }
     }
@@ -15012,10 +15013,11 @@ extern s32 fn_800B3714();
 void fn_80098BCC(s32 arg0, s32 arg1, u32 arg2) {
     s32 sp20[2];
     s32 sp1C;
-    u32 ***obj;
+    u32 **p;
     s32 i;
-    s32 n28;
     s32 n29;
+    s32 n28;
+    u32 ***obj;
     u8 *r23;
     u32 j;
     s32 *e;
@@ -15025,8 +15027,10 @@ void fn_80098BCC(s32 arg0, s32 arg1, u32 arg2) {
     t = fn_8000F478(arg1, 1);
     if (t == 0) return;
     obj = *(u32 ****)(t + 0x28);
-    for (i = 0; i < fn_800101EC((u32 **)obj); i++) {
-        n28 = fn_800B3714(*(*obj)[i]);
+    i = 0;
+    p = *obj + i;
+    for (; i < fn_800101EC((u32 **)obj); i++, p++) {
+        n28 = fn_800B3714(**p);
         n29 = fn_801623A4(0x8000, 0x1E, 0x80);
         fn_801631CC(n29, lbl_80200009, n28);
         if (arg2 == 0) {
