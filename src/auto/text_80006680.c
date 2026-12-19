@@ -9,7 +9,7 @@ typedef struct { f32 x, y, z; } V3F;
     *(s32 *)((o) + 0x64) = (s32)(e); \
     *(s32 *)((o) + 0x4C) = ((k) - (s32)(e)) << 16; \
 } while (0)
-static int fn_80042280_chk(u8 *s, u8 *o) {
+static inline int fn_80042280_chk(u8 *s, u8 *o) {
     int r = 0;
     if ((*(u32 *)(o + 0x124) & 0x80000) || *(f32 *)(s + 0x154) != *(f32 *)(o + 0x154)) {
         r = 1;
@@ -24048,9 +24048,10 @@ void fn_80042280(void *self, s32 unused) {
     extern s32 fn_800415A8(void *);
     extern s32 fn_80041DB0(void *, void *);
     extern s32 fn_80047FFC(s32);
-    u8 *a = self;
-    u8 *b = *(u8 **)(a + 0x38);
     s32 ra, rb;
+    u8 *b;
+    u8 *a = self;
+    b = *(u8 **)(a + 0x38);
 
     if (b != NULL && *(u32 *)(b + 0x108) != 0) {
         if (!(*(u32 *)a & 0x200) && !(*(u32 *)b & 0x200)) {
