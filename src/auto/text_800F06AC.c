@@ -4182,8 +4182,8 @@ TN_800FC894 *fn_800FC6D4(TN_800FC894 *arg0, s32 arg1) {
         t->prev = n;
         t->next = NULL;
         t->queue->tail = (struct WThread *)t;
-        RunQueueHint_801FF9D4 = 1;
         RunQueueBits_801FF9D0 |= 1 << (31 - t->priority);
+        RunQueueHint_801FF9D4 = 1;
         break;
     case 4: {
         RT_800FD3B8 *nx = t->next;
@@ -10794,10 +10794,10 @@ s32 fn_80113328(s32 arg0, s32 arg1) {
 extern s32 fn_80114A70(s32, s32, void *);
 extern void fn_801132A4(s32, u32);
 extern void *memset(void *, int, unsigned long);
-void fn_801133A0(s32 arg0) {
+s32 fn_801133A0(s32 arg0) {
     Slot801D1120 *s = lbl_801D1120;
     s[arg0].unk14 = 0;
-    fn_80114C8C(&s[arg0]);
+    return fn_80114C8C(&s[arg0]);
 }
 
 s32 fn_801137A0(void *arg0) {
