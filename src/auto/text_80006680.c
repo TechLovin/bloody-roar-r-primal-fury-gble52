@@ -1,6 +1,10 @@
 /* Functions from 0x80006680 to 0x800EBFE8, found by decomp-toolkit. */
 #include "common.h"
 
+typedef struct F9A4_Ent { char pad0[0x2c]; s16 unk2C; char pad2E[0x4c-0x2e]; } F9A4_Ent;
+typedef struct F9A4_Obj8 { int pad0; int unk4; } F9A4_Obj8;
+typedef struct F9A4_Ctx { char pad0[4]; int unk4; F9A4_Obj8 *unk8; char padC[0x100-0xc]; s16 unk100; } F9A4_Ctx;
+typedef struct F9A4_Arg { char pad[0x2c]; F9A4_Ctx *unk2C; } F9A4_Arg;
 typedef struct B6F9C_Obj { u8 pad0[4]; u32 flags; } B6F9C_Obj;
 typedef struct B6F9C_Node { u8 pad0[0xC]; struct B6F9C_Node *next; u8 pad10[0x70]; B6F9C_Obj *obj; } B6F9C_Node;
 typedef struct B6F9C_Ent { u8 pad0[0xA8]; B6F9C_Node *node; u8 padAC[8]; } B6F9C_Ent;
@@ -9388,7 +9392,7 @@ void fn_80045AB4(void *arg0, void *arg1) {
     char *p = arg0;
     char *q = arg1;
     f32 f = *(f32 *)(p + 0x54);
-    f32 s = lbl_80200834;
+    f32 s;
     if (*(u32 *)p & 0x10000) {
         f = lbl_80200708;
     }
@@ -9405,6 +9409,7 @@ void fn_80045AB4(void *arg0, void *arg1) {
     fn_80143408(arg1);
     if (*(s32 *)(p + 0x2C) == 0) {
         *(s32 *)(p + 0x2C) = *(s32 *)(p + 0x28);
+        s = lbl_80200834;
         *(f32 *)(p + 0xD4) = *(f32 *)(p + 0xD4) * s;
         *(f32 *)(p + 0xD8) = *(f32 *)(p + 0xD8) * s;
         *(f32 *)(p + 0xDC) = *(f32 *)(p + 0xDC) * s;
@@ -13395,8 +13400,7 @@ void fn_800A6BB0(const char *arg0) {
         *lbl_801FF710->cur++ = 0x9D;
         p = (u32)lbl_801FF710->cur;
         fn_800EF0E8((void *)p, arg0);
-        lbl_801FF710->cur += len;
-        lbl_801FF710->cur++;
+        lbl_801FF710->cur = (u8 *)(len + (u32)lbl_801FF710->cur) + 1;
         *lbl_801FF710->cur++ = 0x81;
         q = lbl_801FF710->cur;
         q[3] = p;
@@ -16867,7 +16871,6 @@ s32 fn_800BF5A8(u8 *arg0) {
     s32 **r;
     s32 k = 0;
     s32 z = 0;
-    u32 *p;
     u32 *b = (u32 *)&lbl_80197A98;
     *(s32 *)(arg0 + 0x144) = z;
     *(s32 *)(arg0 + 0x148) = z;
@@ -16880,10 +16883,9 @@ s32 fn_800BF5A8(u8 *arg0) {
     *(s32 *)(arg0 + 0x148) = z;
     fn_800BF6CC((s32)&lbl_80197A98 + 0x3AC, k);
     if (b[201] == 0) return 0;
-    p = &b[k + 200];
     *(s32 *)(arg0 + 0x140) = 8;
     for (i = 0; i < *(s32 *)(arg0 + 0x140); i++) {
-        r = (s32 **)fn_800C52C8((void *)*p, i);
+        r = (s32 **)fn_800C52C8((void *)b[k + 200], i);
         if (r == 0) return 0;
         *(s32 *)(arg0 + 0x14C + i * 4) = (*r)[2];
     }
