@@ -2953,22 +2953,25 @@ void fn_8000AD30(void) {
 s32 fn_8008F05C(void);
 s32 fn_8008F084(void);
 s32 fn_8000AD80(void *arg) {
-    extern char lbl_801FD8A0[];
+    extern char lbl_801FD8A0;
+    u32 *a = arg;
     s16 *p = lbl_801AA1F8;
-    s16 *b = &p[2];
     s16 *r;
+    s16 *b = &p[2];
+    s16 *q;
     s32 t;
     s32 (*f)(u32, void *);
     if (*b < 0) {
         p[0] = 0;
         return 0;
     }
-    t = p[3];
+    q = &p[3];
+    t = *q;
     if (t != 0) {
-        p[3] = t - 1;
+        *q = t - 1;
         r = &p[1];
         p[0] = p[1];
-        if (p[3] == 0) {
+        if (*q == 0) {
             p[0] = 0;
             *r = 0;
         }
@@ -2982,8 +2985,8 @@ s32 fn_8000AD80(void *arg) {
         return f(*(u32 *)((char *)p + 0xC), arg);
     }
     r = &p[1];
-    if (p[1] == 0) {
-        if (*(u32 *)((u8 *)arg + 0x28) & 0x1000) {
+    if (*r == 0) {
+        if (a[10] & 0x1000) {
             fn_8008F5E8(0x300, 2, 0x7F00, 0);
             *r = 0xF;
             *b = 0;
@@ -2991,14 +2994,14 @@ s32 fn_8000AD80(void *arg) {
             *(u8 **)((char *)p + 0x10) = fn_80009974((u8 *)1);
         }
         p[0] = *r ^ *b;
-    } else if (p[1] > 0) {
+    } else if (*r > 0) {
         *b = 0;
-        if (!(*(u32 *)((u8 *)arg + 0x24) & 0x60)) {
-            fn_80008924(lbl_801FD8A0);
+        if (!(a[9] & 0x60)) {
+            fn_80008924(&lbl_801FD8A0);
         }
-        if (*(u32 *)((u8 *)arg + 0x28) & 0x1000) {
+        if (a[10] & 0x1000) {
             fn_80009974(*(u8 **)((char *)p + 0x10));
-            if (*(u32 *)((u8 *)arg + 0x24) & 0x10) {
+            if (a[9] & 0x10) {
                 fn_8008F5E8(0x300, 5, 0x7F00, 0);
                 fn_8008F084();
                 return -1;
@@ -3009,14 +3012,14 @@ s32 fn_8000AD80(void *arg) {
             p[0] = 0xF;
             fn_8008F084();
         } else {
-            if (*(u32 *)((u8 *)arg + 0x20) & 0x10) {
+            if (a[8] & 0x10) {
                 *b = 0xF;
             }
             p[0] = *r ^ *b;
         }
     } else {
-        if (p[1] < 0) {
-            *r = p[1] + 1;
+        if (*r < 0) {
+            *r = *r + 1;
         }
         p[0] = 0xF;
     }
@@ -15920,6 +15923,52 @@ void fn_80045464(s32 *p, s32 arg1) {
             break;
         }
     }
+}
+
+void fn_800455E8(void *arg0, void *arg1, void *arg2, s32 arg3, s32 arg4, f32 farg0) {
+    extern f32 lbl_80200764;
+    extern f64 lbl_80200808;
+    extern f32 lbl_80200810;
+    void fn_801436D0(void *, f32 *);
+    void fn_8014373C(void *, f32 *);
+    void fn_801437A8(f32 *);
+    void fn_80143814(void *, f32 *);
+    f32 fn_801446C4(void *);
+    void fn_80144888(void *, f32);
+    f32 fn_80144C08(void *);
+    void fn_80144C2C(void *, f32);
+    f32 sp40, sp3C, sp38, sp34, sp30, sp2C, sp28, sp24, sp20;
+    f32 t;
+
+    fn_801437A8(&sp2C);
+    sp20 = ((f32 *)arg1)[0] - sp2C;
+    sp24 = ((f32 *)arg1)[1] - sp30;
+    sp28 = ((f32 *)arg1)[2] - sp34;
+    sp20 = sp20 * farg0;
+    sp24 = sp24 * farg0;
+    sp28 = sp28 * farg0;
+    sp2C += sp20;
+    sp30 += sp24;
+    sp34 += sp28;
+    fn_801436D0(arg0, &sp38);
+    sp20 = ((f32 *)arg2)[0] - sp38;
+    sp24 = ((f32 *)arg2)[1] - sp3C;
+    sp28 = ((f32 *)arg2)[2] - sp40;
+    sp20 = sp20 * farg0;
+    sp24 = sp24 * farg0;
+    sp28 = sp28 * farg0;
+    sp38 += sp20;
+    sp3C += sp24;
+    sp40 += sp28;
+    if ((sp2C == sp38) && (sp30 == sp3C) && (sp34 == sp40)) {
+        sp30 = (f32) ((f64) sp30 + lbl_80200808);
+    }
+    fn_80143814(arg0, &sp2C);
+    fn_8014373C(arg0, &sp38);
+    t = fn_801446C4(arg0);
+    fn_80144888(arg0, (farg0 * ((lbl_80200810 * (f32) arg3) - t)) + t);
+    t = fn_80144C08(arg0);
+    fn_80144C2C(arg0, (farg0 * ((lbl_80200764 * (f32) (arg4 / 2)) - t)) + t);
 }
 
 extern f32 lbl_80200834;
@@ -32421,48 +32470,49 @@ E0 *fn_800DFEB0(s32 *arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4) {
 }
 
 extern f32 lbl_80201480;
-void fn_800E0348(u8 *a, u8 *b) {
+void fn_800E0348(Spline800E *a, Trail800E *b) {
     f32 buf[13];
     f32 *u = buf + 1;
     f32 *q = buf + 4;
     f32 *t = buf + 7;
     f32 *p = buf + 10;
-    f32 step = lbl_80201478 / (f32)*(s16 *)(a + 0x2E);
+    f32 step = lbl_80201478 / (f32)a->steps;
     f32 s = step;
-    s32 idx = *(s16 *)(b + 0x3E);
+    s32 idx = b->head;
     s32 i;
-    fn_80103888(*(void **)(b + 0x10), (f32 *)(b + 0x14), p);
-    for (i = 0; i < *(s16 *)(a + 0x2E); i++) {
-        f32 om = lbl_80201478 - s;
-        f32 w1 = om * s + lbl_80201480;
-        f32 w2 = s * s * lbl_80201480;
-        f32 w0 = om * om * lbl_80201480;
-        f32 *dst;
-        vscale3(t, (f32 *)(b + 0x2C), w0);
-        vscale3(q, (f32 *)(b + 0x20), w1);
+    f32 half, one;
+    fn_80103888(b->obj, b->pos, p);
+    one = lbl_80201478;
+    half = lbl_80201480;
+    for (i = 0; i < a->steps; i++) {
+        f32 om = one - s;
+        f32 w1 = om * s + half;
+        f32 w2 = s * s * half;
+        f32 w0 = om * om * half;
+        vscale3(t, b->prev, w0);
+        vscale3(q, b->cur, w1);
         vscale3(u, p, w2);
         vadd3(t, t, q);
-        dst = (f32 *)(*(u8 **)(b + 0x38) + idx * 12);
-        vadd3(dst, t, u);
-        if (*(s16 *)(b + 0x3C) < *(s16 *)(a + 0x2C)) {
-            *(s16 *)(b + 0x3C) = *(s16 *)(b + 0x3C) + 1;
+        vadd3((f32 *)&b->buf[idx], t, u);
+        if (b->count < a->max) {
+            b->count++;
         }
         s += step;
-        idx = (idx + 1) % *(s16 *)(a + 0x2C);
+        idx = (idx + 1) % a->max;
     }
     {
-        f32 *d = (f32 *)(*(u8 **)(b + 0x38) + idx * 12);
-        d[0] = p[0];
-        d[1] = p[1];
-        d[2] = p[2];
+        V3 *d = &b->buf[idx];
+        d->x = p[0];
+        d->y = p[1];
+        d->z = p[2];
     }
-    *(s16 *)(b + 0x3E) = idx;
-    *(f32 *)(b + 0x2C) = *(f32 *)(b + 0x20);
-    *(f32 *)(b + 0x30) = *(f32 *)(b + 0x24);
-    *(f32 *)(b + 0x34) = *(f32 *)(b + 0x28);
-    *(f32 *)(b + 0x20) = p[0];
-    *(f32 *)(b + 0x24) = p[1];
-    *(f32 *)(b + 0x28) = p[2];
+    b->head = idx;
+    b->prev[0] = b->cur[0];
+    b->prev[1] = b->cur[1];
+    b->prev[2] = b->cur[2];
+    b->cur[0] = p[0];
+    b->cur[1] = p[1];
+    b->cur[2] = p[2];
 }
 
 void fn_800E0570(s32 arg0) {
@@ -34434,3 +34484,7 @@ void *__va_arg(__va_list_struct *ap, unsigned char type) {
 }
 typedef struct Ent { s32 a; s32 b; s32 c; s32 d; u8 e; u8 pad; u16 f; s32 g; } Ent;
 extern void fn_800B1104(void);
+typedef struct { f32 x, y, z; } V3_455E8;
+static inline void v3sub_455E8(V3_455E8 *a, V3_455E8 *b, V3_455E8 *o) { o->x = a->x - b->x; o->y = a->y - b->y; o->z = a->z - b->z; }
+static inline void v3scale_455E8(V3_455E8 *a, f32 s, V3_455E8 *o) { o->x = a->x * s; o->y = a->y * s; o->z = a->z * s; }
+static inline void v3add_455E8(V3_455E8 *a, V3_455E8 *b, V3_455E8 *o) { o->x = a->x + b->x; o->y = a->y + b->y; o->z = a->z + b->z; }
