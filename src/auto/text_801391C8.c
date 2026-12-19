@@ -7321,7 +7321,10 @@ static inline s32 find5CP(u8 *p, s32 st) {
 
 extern void (*lbl_801A8598[4])(s32, s32, s32, s32);
 extern void fn_8017533C(void *, s32, s32, u16, s32, u16, s32, s32);
-extern void fn_8017564C(void *, s32, s32, u16, s32, u16, s32, s32);
+extern void fn_8017564C(void *, s32, s32, u16, s32, s32, u16, s32, s32);
+typedef struct { u8 pad0[0x8]; u8 *f8; u8 pad1[0xC]; s32 f14; s32 f18; u8 pad2[0x1C]; } In34;
+typedef struct { u8 pad0[0x10]; u16 f10[4]; s32 f18[4]; u8 pad1[0x8]; u16 f28; u8 pad2[6]; u8 f30; u8 f31; u8 pad3[2]; u8 f34; u8 pad4[3]; } Pl38;
+typedef struct { Pl38 pl[3]; u8 pad[0x61DC - 3 * 0x38]; s32 *f61DC; } Ctx;
 typedef struct { u8 pad[0x1400]; Ent5C ent[3]; u8 pad2[0x1578 - 0x1400 - 3 * 0x60]; s32 f1578; u8 f157C[0x60]; } G5C;
 static inline s32 find5CE(Ent5C *e, s32 st) {
     s32 i;
@@ -13664,6 +13667,64 @@ s32 fn_80171C90(BitReader *r) {
         idx = *(s32 *)(tree + (bit << 11) + idx * 4 + 8);
     }
     return *(s32 *)(tree + idx * 4 + 8);
+}
+
+void fn_801720A4(u8 *arg0, u8 *dst, s32 stride, u8 *st) {
+    u8 *pa = *(u8 **)(st + 4);
+    u8 e = st[0x12];
+    u8 *pb;
+    s32 a, b, c, d;
+    s32 k, e2, s1, s2;
+    u8 *t;
+    u8 *p;
+    if (pa[1] & 0x77) a = e; else a = pa[0];
+    pb = *(u8 **)(st + 0xC);
+    if (pb[1] & 0x77) b = e; else b = pb[0];
+    if (st[0x11] & 0x77) c = e; else c = st[0x10];
+    d = st[0x14];
+    a = (u8)a; b = (u8)b; c = (u8)c;
+    {
+        s32 t1 = a - b;
+        s32 t2 = d - c;
+        s1 = t1 + t2;
+        s2 = t1 - t2;
+    }
+    k = e * 8 + 4;
+    e2 = e * 2;
+    t = lbl_801FCE08 + 0x80;
+    {
+        s32 r12 = a + d - e2;
+        s32 r8 = a - d;
+        s32 r11 = a + c - e2;
+        s32 r7 = a - c;
+        s32 r10 = b + c - e2;
+        s32 r9 = d + b - e2;
+        s32 r3b = b - d;
+        s32 r21 = b - c;
+        s32 r8b = k - s2;
+        s32 r22 = k - s1;
+        p = dst;
+        p[0] = t[(k + s1 + r12) >> 3];
+        p[1] = t[(k + s1 + r8) >> 3];
+        p[2] = t[(k + s2 + r7) >> 3];
+        p[3] = t[(k + s2 + r11) >> 3];
+        p += stride;
+        p[0] = t[(k + s1 - r8) >> 3];
+        p[1] = t[(k - r10) >> 3];
+        p[2] = t[(k - r9) >> 3];
+        p[3] = t[(k + s2 - r7) >> 3];
+        p += stride;
+        p[0] = t[(r8b - r3b) >> 3];
+        p[1] = t[(k - r11) >> 3];
+        p[2] = t[(k - r12) >> 3];
+        p[3] = t[(r22 - r21) >> 3];
+        p += stride;
+        p[0] = t[(r8b + r9) >> 3];
+        p[1] = t[(r8b + r3b) >> 3];
+        p[2] = t[(r22 + r21) >> 3];
+        p[3] = t[(r22 + r10) >> 3];
+    }
+    st[0x14] = e;
 }
 
 extern u8 lbl_801FCE08[];
