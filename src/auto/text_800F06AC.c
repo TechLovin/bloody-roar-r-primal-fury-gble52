@@ -1657,7 +1657,7 @@ s32 fn_800F3E38(u32 first, u32 last, Buf800F *buf, s32 *size, s32 write) {
 
 extern u8 lbl_8019E690[];
 s32 fn_800F3F80(u32 first, u32 last, void *buf, s32 *size, s32 write) {
-    TRKExcStatus_t saved;
+    s32 s0, s1, s2, s3;
     s32 count;
     u32 *regs;
     u8 *flag;
@@ -1665,7 +1665,10 @@ s32 fn_800F3F80(u32 first, u32 last, void *buf, s32 *size, s32 write) {
     if (last > 0x60) {
         return 0x701;
     }
-    saved = gTRKExceptionStatus_8019E69C;
+    s0 = gTRKExceptionStatus_8019E69C.a;
+    s1 = gTRKExceptionStatus_8019E69C.b;
+    s2 = gTRKExceptionStatus_8019E69C.c;
+    s3 = gTRKExceptionStatus_8019E69C.d;
     flag = &((u8 *)&gTRKExceptionStatus_8019E69C)[0xD];
     *flag = 0;
     *size = 0;
@@ -1689,7 +1692,10 @@ s32 fn_800F3F80(u32 first, u32 last, void *buf, s32 *size, s32 write) {
         *size = 0;
         first = 0x702;
     }
-    gTRKExceptionStatus_8019E69C = saved;
+    gTRKExceptionStatus_8019E69C.a = s0;
+    gTRKExceptionStatus_8019E69C.b = s1;
+    gTRKExceptionStatus_8019E69C.c = s2;
+    gTRKExceptionStatus_8019E69C.d = s3;
     return first;
 }
 
@@ -2984,6 +2990,15 @@ void fn_800F91F4(s32 arg0, s32 arg1, s32 arg2) {
     }
 }
 #pragma optimization_level reset
+typedef struct FontHdr {
+    u8 pad0[0x10];
+    u16 cellW;
+    u16 cellH;
+    u32 sheetSize;
+    u8 pad18[2];
+    u16 colCount;
+} FontHdr;
+extern s32 fn_800F8EF4(u16);
 s32 fn_800F9B44(s32 arg0) {
     extern u16 lbl_801FEF38;
     extern u8 *lbl_801FF970;
@@ -9325,6 +9340,7 @@ s32 fn_80112324(s32 arg0, s32 arg1, u8 *arg2) {
     return fn_8010D1C4(sp14, var_r30);
 }
 
+#pragma peephole off
 s32 fn_80112450(s32 arg0, s32 arg1, u8 *arg2, s32 arg3) {
     extern s32 fn_8010D10C(s32, u8 **);
     extern s32 fn_8010D1C4(u8 *, s32);
@@ -9369,8 +9385,7 @@ s32 fn_80112450(s32 arg0, s32 arg1, u8 *arg2, s32 arg3) {
     }
     return r;
 }
-
-#pragma peephole reset
+#pragma peephole on
 void fn_801125C4(s32 arg0) {
     extern s32 lbl_801FEFA0;
     extern s32 lbl_801FFBF0;
