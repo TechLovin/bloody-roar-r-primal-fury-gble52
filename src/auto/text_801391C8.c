@@ -54,6 +54,23 @@ typedef struct Src142200 {
             *(void **)((u8 *)(self) + (off)) = (nv); \
         } \
     } while (0)
+typedef struct Fn7F8Ent {
+    u8 *p0;
+    u8 *p4;
+    u8 pad8[4];
+    u16 uC;
+    u16 uE;
+    u8 pad10[0x28];
+} Fn7F8Ent;
+
+typedef struct Fn7F8Src {
+    void *dst;
+    u16 w;
+    u16 h;
+    u8 a;
+    u8 b;
+} Fn7F8Src;
+
 extern s32 lbl_801A85B8[];
 #pragma always_inline on
 static inline void adpcm_step(s16 *predp, u8 *idxp, u32 nib) {
