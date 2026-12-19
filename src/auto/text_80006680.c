@@ -6459,7 +6459,7 @@ void fn_80010120(void) {
     lbl_801AA440.fC = &lbl_801AA440.f4;
 }
 
-s16 fn_80010144(void) {
+s32 fn_80010144(void) {
     return lbl_801AA440.f0;
 }
 
