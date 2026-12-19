@@ -7113,7 +7113,8 @@ void fn_80109460(s32 arg0, u32 arg1) {
 
 void fn_80109504(s32 arg0) {
     extern s32 __PADSpec;
-    extern void fn_80109564();
+    typedef struct { u16 button; s8 stickX; s8 stickY; s8 substickX; s8 substickY; u8 triggerL; u8 triggerR; u8 analogA; u8 analogB; } PadStatusX;
+extern void fn_80109564();
     extern void fn_801096D8();
     extern void fn_8010984C();
     extern s32 lbl_801FEF84;
