@@ -1,6 +1,10 @@
 /* Functions from 0x801391C8 to 0x8017882C, found by decomp-toolkit. */
 #include "common.h"
 extern void fn_8014D598(void *);
+typedef struct SlotA { u8 p0[0xD]; u8 f0D; u8 p0E; u8 f0F; u8 f10; u8 p11[0xF]; u8 f20; u8 p21[4]; u8 f25; u8 p26[7]; u8 f2D; u8 p2E[0xE]; u32 f3C; u32 f40; } SlotA;
+typedef struct SlotB { u8 p0[0x19]; u8 f19; u8 p1A; u8 f1B; u8 f1C; u8 p1D[4]; u8 f21; u8 p22[0x23]; u8 f45; u8 p46[7]; u8 f4D; u8 p4E[0xE]; u32 f5C; u32 f60; } SlotB;
+typedef struct Ent { u8 st; u8 b; u8 p[2]; void *ptr; } Ent;
+typedef struct Hold { u8 p0[0x20]; u8 g20; u8 g21; u8 p22[2]; Ent a[4]; Ent b[4]; } Hold;
 typedef struct { u32 a; u32 b; u32 c; u32 d; } G9A28;
 typedef struct { u8 pad[0x14]; u32 flags; } O91E0b;
 typedef struct { u8 pad[0x14]; u32 *f14; } O91E0;
@@ -11484,6 +11488,80 @@ void fn_8015AA50(s32 n) {
     for (i = 0; i < n; i++) {
         OSReport(&lbl_801FF360);
     }
+}
+
+char *fn_8015AAA0(s32 arg0) {
+    s32 sz;
+    s32 n;
+    s32 i;
+    s32 found;
+    void **tbl;
+    u32 *node;
+    void *p;
+    if (arg0 < 0) {
+        fn_801615F4(&lbl_801FF358, 0xAC, lbl_801A7728);
+    }
+    if (arg0 >= lbl_801FFFAC) {
+        if (lbl_801FFFAC == 0) {
+            n = 0x20;
+            while (arg0 >= n) {
+                n *= 2;
+            }
+            sz = n * 4;
+            lbl_801FFFA8 = (void **)fn_80157BD0(sz);
+            if (lbl_801FFFA8 == NULL) {
+                return NULL;
+            }
+            memset(lbl_801FFFA8, 0, sz);
+            lbl_801FFFAC = n;
+        } else {
+            n = lbl_801FFFAC * 2;
+            while (arg0 >= n) {
+                n *= 2;
+            }
+            p = (void *)fn_80157BD0(n * 4);
+            if (p == NULL) {
+                return NULL;
+            }
+            memcpy(p, lbl_801FFFA8, lbl_801FFFAC * 4);
+            memset((char *)p + lbl_801FFFAC * 4, 0, (n - lbl_801FFFAC) * 4);
+            i = lbl_801FFFAC;
+            tbl = lbl_801FFFA8;
+            lbl_801FFFAC = n;
+            n = (i * 4) & 0xFFFFFFE0;
+            lbl_801FFFA8 = p;
+            fn_8015AEB4(tbl, n);
+            node = ((u32 **)((char *)lbl_801FFFA8 + (((u32)(n + 0x1F) >> 3) & 0x1FFFFFFC)))[-1];
+            node[1] += 1;
+        }
+    }
+    if (lbl_801FFFA8[arg0] == NULL) {
+        u32 *e = (u32 *)fn_80157BD0(0x14);
+        if (e == NULL) {
+            return NULL;
+        }
+        memset(e, 0, 0x14);
+        e[0] = (arg0 + 1) << 5;
+        lbl_801FFFA8[arg0] = e;
+        found = 0;
+        for (i = arg0 - 1; i >= 0; i--) {
+            if (lbl_801FFFA8[i] != NULL) {
+                found = 1;
+                e[4] = ((u32 *)lbl_801FFFA8[i])[4];
+                ((u32 *)lbl_801FFFA8[i])[4] = (u32)e;
+                break;
+            }
+        }
+        if (found == 0) {
+            for (i = arg0 + 1; i < lbl_801FFFAC; i++) {
+                if (lbl_801FFFA8[i] != NULL) {
+                    e[4] = (u32)lbl_801FFFA8[i];
+                    break;
+                }
+            }
+        }
+    }
+    return lbl_801FFFA8[arg0];
 }
 
 extern void **lbl_801FFFA8;
