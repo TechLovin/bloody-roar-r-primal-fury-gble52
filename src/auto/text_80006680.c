@@ -18209,6 +18209,9 @@ s32 *fn_800DB424(s32 a, u8 *arg1, s32 *arg2) {
 }
 
 s32 *fn_800DB4CC(s32 a, u8 *arg1, s32 *arg2) {
+    extern void fn_80008544(s32, s32, s32);
+    extern s32 fn_800C5B7C(void *, void *, s32);
+    extern void fn_801038DC(s32, f32 *, void *);
     s32 y;
     s32 r31;
     f32 sp[3];
