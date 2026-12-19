@@ -11953,12 +11953,12 @@ void fn_8001AD14(u8 *arg0) {
 
 void fn_8001AD70(u8 *arg0, s32 arg1, s32 arg2, s32 arg3) {
     if (arg0 != NULL) {
+        s32 *p;
         s32 v = fn_8001AF94(arg1, arg3);
-        s32 *p = (s32 *)arg0 + arg2;
+        p = (s32 *)arg0 + arg2;
         p[0x44] = v;
-        p += 0x44;
-        fn_8015857C(*p, *(s32 *)(arg0 + 0x30));
-        fn_801584C4(p[0], 1);
+        fn_8015857C(*(s32 *)((u8 *)p + 0x110), *(s32 *)(arg0 + 0x30));
+        fn_801584C4(*(s32 *)((u8 *)p + 0x110), 1);
     }
 }
 
@@ -44314,7 +44314,8 @@ int fn_8008E7AC(int v) {
     if (v < 0) {
         v = lbl_801AA12C[5];
     }
-    fn_80161BF8((((v * 0x64) / 100) * 0x7A) / 100, 0);
+    v = (((v * 0x64) / 100) * 0x7A) / 100;
+    fn_80161BF8((u8)v, 0);
 }
 
 void fn_8008E818(s32 arg0) {
