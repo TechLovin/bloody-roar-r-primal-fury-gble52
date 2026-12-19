@@ -873,16 +873,15 @@ void fn_801398E0(S9E0 *obj, S9E0Src *list) {
     if (obj == NULL) {
         return;
     }
-    src = list;
-    while (1) {
-        if (src == NULL) {
-            break;
+    do {
+        if (list->f4 == obj->fC) {
+            src = list;
+            goto found;
         }
-        if (src->f4 == obj->fC) {
-            break;
-        }
-        src = src->next;
-    }
+        list = list->next;
+    } while (list != NULL);
+    src = NULL;
+found:
     if (src == NULL) {
         return;
     }
@@ -10175,8 +10174,8 @@ void fn_8016C470(s32 arg0) {
 void fn_8016C70C(u8 *arg0, u8 *arg1, u8 *arg2) {
     u16 d0 = *(u16 *)(arg0 + 0xE);
     if (d0 != 0) {
-        s32 t = (s32)(*(u16 *)(arg0 + 0x68) << 16) / (s32)d0;
         u8 a;
+        s32 t = (s32)(*(u16 *)(arg0 + 0x68) << 16) / (s32)d0;
         a = arg0[0x6C]; arg1[0] = ((a << 16) + t * (arg0[0x12] - a)) >> 16;
         a = arg0[0x6D]; arg1[1] = ((a << 16) + t * (arg0[0x13] - a)) >> 16;
         a = arg0[0x6E]; arg1[2] = ((a << 16) + t * (arg0[0x14] - a)) >> 16;
@@ -10187,8 +10186,8 @@ void fn_8016C70C(u8 *arg0, u8 *arg1, u8 *arg2) {
     {
         u16 d1 = *(u16 *)(arg0 + 0x10);
         if (d1 != 0) {
-            s32 t = (s32)(*(u16 *)(arg0 + 0x6A) << 16) / (s32)d1;
             u8 a;
+            s32 t = (s32)(*(u16 *)(arg0 + 0x6A) << 16) / (s32)d1;
             a = arg0[0x70]; arg2[0] = ((a << 16) + t * (arg0[0x16] - a)) >> 16;
             a = arg0[0x71]; arg2[1] = ((a << 16) + t * (arg0[0x17] - a)) >> 16;
             a = arg0[0x72]; arg2[2] = ((a << 16) + t * (arg0[0x18] - a)) >> 16;
