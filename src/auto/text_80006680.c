@@ -8843,10 +8843,10 @@ s32 fn_800145E8(Obj14 *arg0, Obj14 *arg1, s32 arg2, f32 farg0) {
 }
 
 s32 fn_8001469C(ArObj *a, ArObj *b, s32 n) {
-    s32 i, j;
+    s32 i;
     ArNode *node;
     s16 *map;
-    ArSub *d, *s;
+    ArSub *ds, *ss;
     f32 z;
     a->flags = b->flags;
     a->f0C = b->f0C;
@@ -8864,12 +8864,14 @@ s32 fn_8001469C(ArObj *a, ArObj *b, s32 n) {
         ArEnt *se = &b->ents[i];
         if ((a->flags & 0x100) && !(e->flags & (a->flags & 0xFF000000))) continue;
         if (e->pC == 0) continue;
-        d = e->s;
-        s = se->s;
         if (i < n) {
-            for (j = 0; j < 3; j++, d++, s++) { AN_COPY(d, s); AN_ZERO(d); }
+            ds = &e->s[0]; ss = &se->s[0]; AN_COPY(ds, ss); AN_ZERO(ds);
+            ds = &e->s[1]; ss = &se->s[1]; AN_COPY(ds, ss); AN_ZERO(ds);
+            ds = &e->s[2]; ss = &se->s[2]; AN_COPY(ds, ss); AN_ZERO(ds);
         } else {
-            for (j = 0; j < 3; j++, d++, s++) { d->w0 |= 2; AN_ZERO(d); }
+            ds = &e->s[0]; ss = &se->s[0]; ds->w0 |= 2; AN_ZERO(ds);
+            ds = &e->s[1]; ss = &se->s[1]; ds->w0 |= 2; AN_ZERO(ds);
+            ds = &e->s[2]; ss = &se->s[2]; ds->w0 |= 2; AN_ZERO(ds);
         }
     }
     if (a->flags & 4) {
@@ -8892,7 +8894,6 @@ s32 fn_8001469C(ArObj *a, ArObj *b, s32 n) {
             ArEnt *se = &b->ents[idx];
             u8 *t;
             u32 nf;
-            ArSub *ds, *ss;
             if ((fl & 0x100) && !(e->flags & (fl & 0xFF000000))) continue;
             t = a->tbl + idx * 0xB4;
             if (*(s32 *)(t + 0xA8) == 0) continue;
@@ -33513,7 +33514,7 @@ void fn_80092DB4(u8 *arg0) {
     fn_800077F8(lbl_801A8760, (s32)arg0);
 }
 
-extern void fn_80015AD8(void *);
+extern s32 fn_80015AD8(void *);
 extern void fn_8001695C(void *);
 extern f64 lbl_80200F58;
 extern f32 lbl_80200F60;
@@ -37124,23 +37125,23 @@ void fn_800A3FF8(void) {
     fn_8011CA18(4, 0, 0);
     {
         T8_800A a0 = lbl_80201128;
-        set8_800A(1, &a0);
+        fn_800A3FF8_set8(1, a0);
     }
     {
         T4_800A b0 = lbl_80201130;
-        set4_800A(0, &b0);
+        fn_800A3FF8_set4(0, b0);
     }
     {
         T4_800A c0 = lbl_80201134;
-        set4_800A(1, &c0);
+        fn_800A3FF8_set4(1, c0);
     }
     {
         T4_800A d0 = lbl_80201138;
-        set4_800A(2, &d0);
+        fn_800A3FF8_set4(2, d0);
     }
     {
         T4_800A e0 = lbl_8020113C;
-        set4_800A(3, &e0);
+        fn_800A3FF8_set4(3, e0);
     }
     fn_8011CA70(0, 0, 1, 2, 3);
     fn_8011CA70(1, 0, 3, 3, 3);
