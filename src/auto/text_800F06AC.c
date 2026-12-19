@@ -1520,10 +1520,10 @@ s32 fn_800F2194(s32 arg0) {
     } while (var_r31 > 0);
 }
 s32 fn_800F21E4(s32 arg0, s32 arg1, s32 arg2) {
-    void fn_800F20FC(void);
-    void fn_800F2194(s32);
+    extern void fn_800F20FC(void);
+    extern s32 fn_800F2194(s32);
     fn_800F20FC();
-    fn_800F2194(arg0);
+    return fn_800F2194(arg0);
 }
 s32 fn_800F2218(s32 arg0) {
     return fn_800F21E4(arg0, 0x80, 0x10);
@@ -3100,13 +3100,11 @@ s32 TRKInitializeIntDrivenUART(s32 a, s32 b, s32 c, unsigned char **d) {
     (*(void (**)(unsigned char **, void (*)(s32, s32)))gDBCommTable)(d, TRKEXICallBack);
     return 0;
 }
-#pragma scheduling off
 #pragma peephole off
-s32 fn_800F57D0(void) {
-    return ((s32 (*)(void *))gDBCommTable[1])(gDBCommTable);
+void fn_800F57D0(void) {
+    ((void (*)(void *))gDBCommTable[1])(gDBCommTable);
 }
 #pragma peephole reset
-#pragma scheduling reset
 void fn_800F5800(void) {
     ((void (*)(void *))gDBCommTable[2])(gDBCommTable);
 }
@@ -3131,10 +3129,14 @@ void fn_800F58B8(void) {
     ((void (**)(void *))gDBCommTable)[5](gDBCommTable);
 }
 
+#pragma scheduling off
+#pragma peephole off
 void fn_800F58E8(void) {
-    ((void (**)(void *))gDBCommTable)[6](gDBCommTable);
+    void (*f)(void *) = (void (*)(void *))gDBCommTable[6];
+    f(gDBCommTable);
 }
-
+#pragma peephole reset
+#pragma scheduling reset
 extern s32 fn_800F6000(s32, s32 *, s32);
 extern void fn_800F58E8(void);
 extern void fn_800F4688(void);
@@ -3147,6 +3149,10 @@ void TRK_board_display(char *msg) {
 }
 #pragma scheduling reset
 s32 fn_800F593C(void) {
+    M2C_UNK fn_800F4688();
+    M2C_UNK fn_800F4C8C(M2C_UNK);
+    M2C_UNK fn_800F58B8();
+    M2C_UNK fn_800F58E8();
     fn_800F4C8C(0);
     fn_800F58E8();
     fn_800F4688();
@@ -3670,6 +3676,8 @@ u32 __OSGetExceptionHandler(u8 type) {
     return *(u32 *)((u8 *)table + off);
 }
 
+extern void __sync(void);
+extern void __mtspr(int spr, unsigned int val);
 void __OSPSInit(void) {
     PPCMthid2(PPCMfhid2() | 0xA0000000);
     ICFlashInvalidate();
@@ -5637,8 +5645,11 @@ u32 OSGetResetCode(void) {
     if (*(u8 *)0x800030E2 != 0) {
         ret = 0x80000000;
     } else {
-        volatile u32 *p = (volatile u32 *)0xCC003000;
-        ret = (p[9] & ~7) >> 3;
+        volatile u32 *regs = (volatile u32 *)0xCC003000;
+        u32 v;
+        regs += 9;
+        v = *regs;
+        ret = (v >> 3) & 0x1FFFFFFF;
     }
     return ret;
 }
@@ -19686,12 +19697,11 @@ void fn_8011A260(u32 arg0, u8 arg1) {
 }
 
 void fn_8011A3F0(void) {
-    u8 *g = gx;
-    *(u8 *)0xCC008000 = 0x61;
-    *(u32 *)0xCC008000 = 0x550003FF;
-    *(u8 *)0xCC008000 = 0x61;
-    *(u32 *)0xCC008000 = 0x560003FF;
-    *(u16 *)(g + 2) = 0;
+    GXWGFifo.u8 = 0x61;
+    GXWGFifo.u32 = 0x550003FF;
+    GXWGFifo.u8 = 0x61;
+    GXWGFifo.u32 = 0x560003FF;
+    *(u16 *)((u8 *)gx + 2) = 0;
 }
 
 #pragma scheduling reset
