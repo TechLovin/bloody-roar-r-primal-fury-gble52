@@ -940,15 +940,11 @@ s32 TRKInitializeEventQueue(void) {
     return 0;
 }
 
-#pragma dont_inline reset
-#pragma peephole reset
-#pragma scheduling off
+#pragma optimization_level 1
 void fn_800F1294(void *dst, void *src) {
-    fn_80003244(dst, src, 0xC);
+    fn_80003244(dst, src, 12);
 }
-#pragma scheduling reset
-#pragma peephole off
-#pragma dont_inline on
+#pragma optimization_level reset
 int TRKGetNextEvent(unsigned char *ev) {
     s32 r = 0;
     s32 *q = lbl_801CDDF8;
@@ -3148,10 +3144,11 @@ extern void fn_800F4688(void);
 extern void fn_800F58B8(void);
 extern s32 lbl_801FF920;
 extern s32 lbl_801FF924;
+#pragma scheduling off
 void TRK_board_display(char *msg) {
     OSReport(msg);
 }
-
+#pragma scheduling reset
 s32 fn_800F593C(void) {
     fn_800F4C8C(0);
     fn_800F58E8();
@@ -9484,12 +9481,13 @@ s32 fn_80104EF4(s32 a, DvdCtx *b) {
     return 1;
 }
 
+#pragma scheduling off
 s32 fn_80104FBC(void) {
     extern void fn_80107C9C(void);
     fn_80107C9C();
     return 1;
 }
-
+#pragma scheduling reset
 u32 fn_80104FE0(s32 a0, s32 buf0, u32 size) {
     extern u8 *lbl_801FFAB0;
     u32 a = a0;
@@ -18216,10 +18214,13 @@ s32 fn_80116B30(void) {
 
 s32 fn_80116BAC(u32 arg0) {
     extern void *gx;
+    s32 ret;
     if (arg0 >= 0x14) {
-        return 0;
+        ret = 0;
+    } else {
+        ret = (s32)((u8 *)gx + 0x2D0 + (arg0 << 4));
     }
-    return (s32)((u8 *)gx + 0x2D0 + (arg0 << 4));
+    return ret;
 }
 
 extern void PPCMtwpar(u32);
