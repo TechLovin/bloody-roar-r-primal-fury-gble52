@@ -177,6 +177,21 @@ static inline int chk14C1B8(N14C1B8 *o) {
 
 typedef struct N7BC { struct N7BC *next; u32 f4; N14C1B8 *obj; } N7BC;
 
+static inline int n7bcIsType(N7BC *n) {
+    return (n->f4 & 0x70000000) == 0x10000000;
+}
+
+static inline int n7bcIsActive(N7BC *n) {
+    return (n->f4 & 0x80000000) != 0;
+}
+
+static inline u32 n7bcId(N7BC *n) {
+    if (n == NULL) {
+        return 0;
+    }
+    return n->f4 & 0x0FFFFFFF;
+}
+
 static inline void set14C1B8(N14C1B8 *o, u32 fl) {
     if (o != NULL) {
         if ((o->flags ^ fl) & 8) {
@@ -8280,6 +8295,68 @@ void fn_8015472C(N801546C0 *a, N801546C0 *b) {
             p->unk18 = (void *)fn_8013F7BC(q->unk4);
         }
     }
+}
+
+s32 fn_801547BC(void *arg0, s32 id, void *arg2) {
+    extern void fn_8014D598(void *);
+    extern V154BD4 lbl_8017B390[];
+    extern char lbl_801A6D68[];
+    extern M2C_UNK lbl_801FF258;
+    extern M2C_UNK lbl_801FF260;
+    extern M2C_UNK lbl_801FF268;
+    extern f32 lbl_80201D38;
+    N7BC *list = arg0;
+    V154BD4 *out = arg2;
+    V154BD4 v;
+    s32 n = 0;
+    N7BC *p;
+    v = lbl_8017B390[0];
+    if (list == NULL) {
+        return 0;
+    }
+    for (p = list; p != NULL; p = p->next) {
+        u32 f = p->f4;
+        int a = (f & 0x70000000) == 0x10000000;
+        if (a) {
+            int b = (f & 0x80000000) != 0;
+            if (b) {
+                u32 key = (p == NULL) ? 0 : (f & 0x0FFFFFFF);
+                if (id == key) {
+                    N14C1B8 *o;
+                    O154BD4 *q;
+                    int r;
+                    if (p->obj == NULL) {
+                        fn_801615F4(&lbl_801FF258, 0x1F2, lbl_801A6D68);
+                    }
+                    o = p->obj;
+                    if (o != NULL) {
+                        if (o == NULL) {
+                            fn_801615F4(&lbl_801FF260, 0x232, &lbl_801FF268);
+                        }
+                        r = 0;
+                        if (!(o->flags & 0x800000) && (o->flags & 0x40)) {
+                            r = 1;
+                        }
+                        if (r) {
+                            fn_8014D598(o);
+                        }
+                    }
+                    q = (O154BD4 *)p->obj;
+                    n++;
+                    v.x += q->x;
+                    v.y += q->y;
+                    v.z += q->z;
+                }
+            }
+        }
+    }
+    if (n != 0) {
+        f32 s = lbl_80201D38 / (f32)n;
+        out->x = s * v.x;
+        out->y = s * v.y;
+        out->z = s * v.z;
+    }
+    return n;
 }
 
 extern V154BD4 lbl_8017B39C;
