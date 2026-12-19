@@ -2423,31 +2423,30 @@ void fn_8014167C(void *arg0) {
     extern u8 lbl_801A6074[], lbl_801A6080[];
     extern LNode14167C *fn_801579CC(LNode14167C *, void *);
     extern void fn_801417DC(void *);
-    Obj14167C *o = arg0;
     LNode14167C **pp;
     LNode14167C *n;
-    if (o != 0) {
+    if (arg0 != 0) {
         for (n = lbl_801FFEE4; n != 0; n = n->next) {
-            if ((void *)n->data == o) {
-                fn_801417DC(o);
+            if ((void *)n->data == arg0) {
+                fn_801417DC(arg0);
                 break;
             }
         }
-        if (o != 0) {
-            o->cnt++;
-            if (o->cnt == 0xFFFF) {
+        if (arg0 != 0) {
+            ((Obj14167C *)arg0)->cnt++;
+            if (((Obj14167C *)arg0)->cnt == 0xFFFF) {
                 fn_801615F4(lbl_801A6074, 0x5D, lbl_801A6080);
             }
         }
         pp = &lbl_801FFEE4;
         while (*pp != 0) {
-            u8 p = prio14167C(o);
+            u8 p = prio14167C(arg0);
             if (prio14167C((Obj14167C *)(*pp)->data) > p) {
                 break;
             }
             pp = (LNode14167C **)*pp;
         }
-        *pp = fn_801579CC(*pp, o);
+        *pp = fn_801579CC(*pp, arg0);
     }
 }
 
@@ -3989,6 +3988,45 @@ void fn_80149AF0(void) {
     *(void **)(lbl_801A62C8 + 0x40) = fn_8014979C;
     *(void **)(lbl_801A62C8 + 0x44) = fn_80146BC8;
     *(void **)(lbl_801A62C8 + 0x48) = fn_80146944;
+}
+
+void fn_80149B84(void *arg0) {
+    Nd *o = arg0;
+    Nd *c;
+    u32 fl;
+    u32 m;
+    s32 r;
+
+    if (o != NULL) {
+        if (o == NULL) {
+            fn_801615F4(&lbl_801FF148, 0x232, &lbl_801FF150);
+        }
+        fl = o->flags;
+        r = (!(fl & 0x800000) && (fl & 0x40));
+        if (r == 0) {
+            if ((fl & 0x800000) != 0) {
+                if (!(fl & 0x01000000)) {
+                    c = o->child;
+                    if (c != NULL) {
+                        if (c == NULL) {
+                            fn_801615F4(&lbl_801FF148, 0x232, &lbl_801FF150);
+                        }
+                        fl = c->flags;
+                        r = (!(fl & 0x800000) && (fl & 0x40));
+                        if (r != 0) {
+                            o->flags |= 0x40;
+                        }
+                    }
+                }
+            } else {
+                c = o->child;
+                m = fl & 0x600000;
+                if ((c != NULL && (c->flags & 0x40)) || m == 0x200000 || m == 0x400000 || m == 0x600000 || *(u32 *)((u8 *)o + 0x80) != 0) {
+                    o->flags |= 0x40;
+                }
+            }
+        }
+    }
 }
 
 void fn_80149CB0(char *arg0) {
