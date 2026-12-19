@@ -7914,12 +7914,12 @@ void fn_8014FA58(void *arg0) {
     s32 r28 = 0;
     s32 i = fa58_find(e, 6);
     if (i != -1) {
-        u8 *q = p + i * 0x60;
-        u8 *q2 = q + 0x1400;
-        fn_80102B8C(*(s32 *)(q + 0x1458));
-        if (*(u8 *)(p + i * 0x60 + 0x14B4) != 0) {
-            fn_801022D4(q2 + 0x60);
-            fn_80102BF8(*(s32 *)(q2 + 0x9C));
+        s32 off = i * 0x60;
+        r28 = (s32)(p + off) + 0x1400;
+        fn_80102B8C(*(s32 *)(p + off + 0x1458));
+        if (*(u8 *)(p + off + 0x14B4) != 0) {
+            fn_801022D4((u8 *)r28 + 0x60);
+            fn_80102BF8(*(s32 *)((u8 *)r28 + 0x9C));
         }
         r5 = 1;
         r28 = 1;
@@ -11468,6 +11468,9 @@ void fn_8015AA50(s32 n) {
     }
 }
 
+extern void **lbl_801FFFA8;
+extern s32 lbl_801FFFAC;
+extern char lbl_801A7728[];
 s32 fn_8015AF64(void) {
     return 0;
 }
