@@ -788,7 +788,7 @@ extern f32 lbl_80201788;
 extern f32 lbl_8020178C;
 extern f32 lbl_80201790;
 extern f32 lbl_80201794;
-void TRKHandleSupportEvent(void) {
+void TRKHandleSupportEvent(void *event) {
     fn_800F4B50();
 }
 
