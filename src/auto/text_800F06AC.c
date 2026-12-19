@@ -469,20 +469,6 @@ typedef struct DvdCtx { u8 pad0[0x30]; s32 unk30; u32 unk34; void (*unk38)(void)
 typedef struct DvdCtx2 { u8 pad0[0xC]; s32 unkC; u8 pad10[0x10]; s32 unk20; u8 pad24[0xC]; s32 unk30; u32 unk34; } DvdCtx2;
 typedef struct DvdEnt { u32 flags; s32 unk4; s32 unk8; } DvdEnt;
 extern DvdEnt *lbl_801FFAAC;
-static inline u32 DvdAppend(u8 *buf, u32 len, u32 size, u8 *src) {
-    u32 rem;
-    u32 t;
-    u8 *d;
-    buf[len++] = '/';
-    t = size - len;
-    rem = t;
-    d = buf + len;
-    while (rem != 0 && *(s8 *)src != 0) {
-        *d++ = *src++;
-        rem--;
-    }
-    return len + (t - rem);
-}
 extern s32 lbl_801FFAB8;
 extern u8 lbl_801FEF58;
 extern u8 lbl_801A0D28[];
@@ -1509,13 +1495,14 @@ s32 fn_800F3A18(u32 addr, u32 size, u8 type) {
 }
 
 s32 fn_800F3B8C(s32 arg0, s32 arg1, u32 *arg2, s32 arg3, s32 arg4) {
-    extern u32 fn_800F5098();
-    extern void fn_800F3B50();
-    extern void fn_800F390C();
+    extern u32 fn_800F5098(u32);
+    extern void fn_800F3B50(s32, s32, u32, s32, s32);
+    extern void fn_800F390C(u32, u32);
     TRKExcStatus_t saved;
     u32 tmp;
     s32 err;
     s32 flags;
+    s32 mask;
     u8 *flag;
 
     err = 0;
@@ -1532,10 +1519,11 @@ s32 fn_800F3B8C(s32 arg0, s32 arg1, u32 *arg2, s32 arg3, s32 arg4) {
         *arg2 = 0;
     } else {
         flags = fn_800F3A08();
+        mask = flags | (gTRKCPUState[0x1F8 / 4] & 0x10);
         if (arg4 != 0) {
-            fn_800F3B50(arg0, tmp, *arg2, flags);
+            fn_800F3B50(arg0, tmp, *arg2, flags, 0);
         } else {
-            fn_800F3B50(tmp, arg0, *arg2, flags | (gTRKCPUState[0x1F8 / 4] & 0x10), flags);
+            fn_800F3B50(tmp, arg0, *arg2, mask, flags);
             fn_800F390C(tmp, *arg2);
             if (arg1 != tmp) {
                 fn_800F390C(arg1, *arg2);
@@ -6792,6 +6780,42 @@ void fn_80108304(s32 arg0, s32 arg1) {
     }
 }
 
+extern char lbl_801A1178[];
+extern char lbl_801D0E18[];
+extern char lbl_801D0E58[];
+extern char lbl_801FEF68[];
+extern char lbl_801FEF6C[];
+extern char lbl_801FEF70[];
+extern s32 OSGetArenaHi(void);
+extern void fn_80108304(s32, s32);
+void fn_801083DC(void) {
+    u8 buf[0x20];
+    char *p;
+    OSGetArenaHi();
+    lbl_801FFB18 = (s32)buf & ~0x1F;
+    lbl_801FFB14 = (char *)(((s32)lbl_801D0E18 + 0x1F) & ~0x1F);
+    fn_801078E0();
+    fn_80107458((s32)lbl_801D0E58, lbl_801FFB18, fn_80108304);
+    while (fn_80107970() != 0) {
+    }
+    *(s32 *)0x80000038 = *(s32 *)(lbl_801FFB14 + 0x10);
+    *(s32 *)0x8000003C = *(s32 *)(lbl_801FFB14 + 0xC);
+    memcpy((void *)0x80000000, (void *)lbl_801FFB18, 0x20);
+    OSReport(lbl_801FEF68);
+    OSReport(lbl_801A1178, *(s8 *)0x80000000, *(s8 *)0x80000001, *(s8 *)0x80000002, *(s8 *)0x80000003);
+    OSReport(lbl_801A1178 + 0x1C, *(s8 *)0x80000004, *(s8 *)0x80000005);
+    OSReport(lbl_801A1178 + 0x34, *(s8 *)0x80000006);
+    OSReport(lbl_801A1178 + 0x48, *(s8 *)0x80000007);
+    if (*(u8 *)0x80000008 == 0) {
+        p = lbl_801FEF6C;
+    } else {
+        p = lbl_801FEF70;
+    }
+    OSReport(lbl_801A1178 + 0x5C, p);
+    OSReport(lbl_801FEF68);
+    OSSetArenaHi(*(s32 *)(lbl_801FFB14 + 0x10));
+}
+
 void fn_801086E8(s32 arg0, u32 arg1) {
     extern s32 fn_80108544(s32);
     extern s32 fn_80101218(s32, void *);
@@ -7206,18 +7230,18 @@ void fn_8010A37C(s32 arg0) {
     extern s32 lbl_801FFB4C;
     u32 t;
     if (lbl_801FFB58 != 1) {
-        t = (*(u32 *)0x800000F8 / 4) / 500000;
+        t = (*(u32 *)0x800000F8 / 4) / 125000;
         lbl_801FFB64 = (t * 0x7B24) / 8000;
         lbl_801FFB6C = (t * (0x10000 - 0x5BD8)) / 8000;
         lbl_801FFB74 = (t * (0x10000 - 0x5BF0)) / 8000;
         lbl_801FFB7C = (t * (0x10000 - 0x9E8)) / 8000;
         lbl_801FFB84 = (t * 0xBB8) / 8000;
+        SIREG6C00 = (SIREG6C00 & ~0x20) | 0x20;
         lbl_801FFB60 = 0;
         lbl_801FFB68 = 0;
         lbl_801FFB70 = 0;
         lbl_801FFB78 = 0;
         lbl_801FFB80 = 0;
-        SIREG6C00 = (SIREG6C00 & ~0x20) | 0x20;
         *(u32 *)0xCC006C04 &= 0xFFFF00FF;
         *(u32 *)0xCC006C04 &= 0xFFFFFF00;
         *(u32 *)0xCC006C0C = 0;
@@ -11272,7 +11296,7 @@ extern f32 lbl_80201880;
 void fn_8011BD88(s32 id, f32 *offset, s32 scaleExp) {
     s32 mtxId;
     s32 sc;
-    u32 a = 0, b = 0, c = 0;
+    u32 a, b, c;
     s32 m0, m1, m2, m3, m4, m5;
     switch (id) {
     case 1: case 2: case 3:
@@ -11287,25 +11311,25 @@ void fn_8011BD88(s32 id, f32 *offset, s32 scaleExp) {
     sc = (s8)(scaleExp + 17);
     m0 = lbl_80201880 * offset[0];
     m3 = lbl_80201880 * offset[3];
+    a = (m3 & 0x7FF) << 11;
     a = (a & ~0x7FF) | (m0 & 0x7FF);
-    a = (a & ~0x3FF800) | ((m3 & 0x7FF) << 11);
-    a = (a & ~0xC00000) | ((sc & 3) << 22);
+    a = (a & ~0xC00000) | ((sc << 22) & 0xC00000);
     a = (a & 0xFFFFFF) | ((mtxId * 3 + 6) << 24);
     *(volatile u8 *)0xCC008000 = 0x61;
     *(volatile u32 *)0xCC008000 = a;
     m1 = lbl_80201880 * offset[1];
     m4 = lbl_80201880 * offset[4];
+    b = (m4 & 0x7FF) << 11;
     b = (b & ~0x7FF) | (m1 & 0x7FF);
-    b = (b & ~0x3FF800) | ((m4 & 0x7FF) << 11);
-    b = (b & ~0xC00000) | (((sc >> 2) & 3) << 22);
+    b = (b & ~0xC00000) | ((sc << 20) & 0xC00000);
     b = (b & 0xFFFFFF) | ((mtxId * 3 + 7) << 24);
     *(volatile u8 *)0xCC008000 = 0x61;
     *(volatile u32 *)0xCC008000 = b;
     m2 = lbl_80201880 * offset[2];
     m5 = lbl_80201880 * offset[5];
+    c = (m5 & 0x7FF) << 11;
     c = (c & ~0x7FF) | (m2 & 0x7FF);
-    c = (c & ~0x3FF800) | ((m5 & 0x7FF) << 11);
-    c = (c & ~0xC00000) | (((sc >> 4) & 3) << 22);
+    c = (c & ~0xC00000) | ((sc << 18) & 0xC00000);
     c = (c & 0xFFFFFF) | ((mtxId * 3 + 8) << 24);
     *(volatile u8 *)0xCC008000 = 0x61;
     *(volatile u32 *)0xCC008000 = c;
