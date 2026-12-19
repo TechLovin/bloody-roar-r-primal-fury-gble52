@@ -27,6 +27,19 @@ static inline void set14C1B8(N14C1B8 *o, u32 fl) {
     }
 }
 
+static inline void clr14C1B8(N14C1B8 *o, u32 fl) {
+    if (o != NULL) {
+        if ((o->flags ^ fl) & 8) {
+            if (o != NULL) {
+                if (!chk14C1B8(o)) {
+                    fn_8014D808(o);
+                }
+            }
+        }
+        o->flags &= ~fl;
+    }
+}
+
 typedef struct { u8 pad[0xE]; u8 a; u8 b; } E98Ent;
 typedef struct { u8 pad0[0x44]; u8 a; u8 pad; u8 b; u8 pad2; E98Ent *e; } E98Slot;
 typedef struct { u8 pad[0x21]; u8 v; u8 pad2[0x22]; E98Slot s[1]; } E98Obj;
@@ -5025,6 +5038,22 @@ void fn_8014B858(O858 *o, E858 *e) {
     }
 }
 
+void fn_8014B960(A960 *a, B960 *b) {
+    for (; a != NULL && b != NULL; a = a->next, b = b->next) {
+        fn_8014B858((O858 *)a, (E858 *)b);
+        if (!(a->flags & 0x1000)) {
+            A960 *ca = a->child;
+            B960 *cb = b->child;
+            for (; ca != NULL && cb != NULL; ca = ca->next, cb = cb->next) {
+                fn_8014B858((O858 *)ca, (E858 *)cb);
+                if (!(ca->flags & 0x1000)) {
+                    fn_8014B960(ca->child, cb->child);
+                }
+            }
+        }
+    }
+}
+
 void fn_8014BAC8(void *arg0) {
     extern char lbl_801A67E8[];
     extern char lbl_801A681C[];
@@ -5037,12 +5066,7 @@ void fn_8014BAC8(void *arg0) {
     if (o != 0) {
         c = (u16 *)(o + 4);
         cur = *c;
-        z = (cur == 0xFFFF);
-        if (z != 0) {
-        } else {
-            *c = cur - 1;
-            z = (cur == 0);
-        }
+        z = (cur == 0xFFFF) ? 1 : (*c = cur - 1, cur == 0);
         if (z != 0) {
             r = (u16 *)(o + 6);
             cur = *r;
@@ -5058,12 +5082,7 @@ void fn_8014BAC8(void *arg0) {
                 }
                 (*(void (**)(void *))(*(u8 **)o + 0x4c))(o);
                 cur = *r;
-                z = (cur == 0);
-                if (z != 0) {
-                } else {
-                    *r = cur - 1;
-                    z = (*r == 0);
-                }
+                z = (cur == 0) ? 1 : (*r = cur - 1, *r == 0);
                 if (z != 0 && o != 0) {
                     (*(void (**)(void *))(*(u8 **)o + 0x30))(o);
                     (*(void (**)(void *))(*(u8 **)o + 0x34))(o);
