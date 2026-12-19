@@ -17,3 +17,26 @@ typedef struct Obj8012BFE4 {
 } Obj8012BFE4;
 
 void fn_8012C364(Obj8012BFE4 *);
+
+void fn_8012BFE4(Obj8012BFE4 *arg0) {
+    u32 done;
+    *(u64 *)&arg0->unk114 |= 8;
+    if (arg0->unk34 != 0) {
+        if ((*(u64 *)&arg0->unk114 & 0x10000000000ULL) == 0) {
+            if (arg0->unk68 != 0 && arg0->unk50 != 0) {
+                arg0->unk38 = arg0->unk5C;
+                arg0->unk34 = arg0->unk50;
+                arg0->unk50 = 0;
+                fn_8012C364(arg0);
+                done = 1;
+            } else {
+                done = 0;
+            }
+            if (done == 0 && (*(u64 *)&arg0->unk114 & 4) != 0) {
+                fn_8012C364(arg0);
+            }
+        } else {
+            *(u64 *)&arg0->unk114 |= 0x40000000000ULL;
+        }
+    }
+}
