@@ -453,6 +453,15 @@ typedef struct List8013F2B8 {
     char pad[8];
     struct List8013F2B8 *next;
 } List8013F2B8;
+typedef struct Node8013A978 {
+    char pad0[8];
+    struct Node8013A978 *next;
+    s32 fC;
+    char pad10[0x3C];
+    u32 f4C;
+    char pad50[0x54];
+    s32 fA4;
+} Node8013A978;
 typedef struct Obj8013F8EC {
     char pad[0x14];
     void *unk14;
