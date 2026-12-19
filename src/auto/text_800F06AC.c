@@ -6630,6 +6630,27 @@ void fn_800FD3B8(void *arg) {
     OSRestoreInterrupts(en);
 }
 
+typedef struct CMtx_800FD558 { struct CThr_800FD558 *thread; u8 pad[0xC]; struct CMtx_800FD558 *next; } CMtx_800FD558;
+typedef struct CThr_800FD558 {
+    u8 pad0[0x2c8];
+    u16 state;
+    u16 attr;
+    s32 suspend;
+    s32 priority;
+    s32 base;
+    s32 val;
+    struct CQ_800FD558 *queue;
+    struct CThr_800FD558 *next;
+    struct CThr_800FD558 *prev;
+    u8 joinQueue[8];
+    CMtx_800FD558 *mutex;
+    u32 pad2F8;
+    struct CThr_800FD558 *anext;
+    struct CThr_800FD558 *aprev;
+    u32 stackBase;
+    u32 *stackEnd;
+} CThr_800FD558;
+typedef struct CQ_800FD558 { CThr_800FD558 *head; CThr_800FD558 *tail; } CQ_800FD558;
 int fn_800FD4BC(TQ_800FD4BC *queue) {
     TH_800FD4BC *thread;
     if (queue->head != 0 && queue->head->prev != 0) return 0;
@@ -14637,6 +14658,84 @@ void fn_8011088C(s32 arg0, s32 arg1) {
     fn_8010D1C4((s32 *)p, arg1);
     cb(arg0, arg1);
 }
+
+s32 fn_801109D0(s32 chan, s16 arg1, void *cb) {
+    extern s32 fn_8010D10C(void *);
+    extern void fn_8010D1C4(void *, s32);
+    extern void *fn_800FBCB4(void);
+    extern void fn_800FC03C(int);
+    extern void fn_8010F084(void *, int, void *, void *);
+    extern void fn_800F7D94(void *, int, void *);
+    extern s32 fn_8010CF58(s32, s32, void *, void *);
+    extern void fn_8010C1F8(void);
+    extern void fn_8011088C(void);
+    extern void *memset(void *, int, u32);
+    extern void *__OSLockSram(void);
+    extern void __OSUnlockSram(int);
+    extern s64 OSGetTime(void);
+    char *card;
+    char *id;
+    char *work;
+    u8 *flash;
+    u16 enc;
+    u64 rnd;
+    s64 t;
+    s16 i;
+    s32 ret;
+    s32 res;
+    char *sram;
+
+    res = fn_8010D10C(&card);
+    if (res < 0) {
+        return res;
+    }
+    id = *(char **)(card + 0x80);
+    memset(id, 0xFF, 0x2000);
+    enc = *(u16 *)0xCC00206E;
+    *(s16 *)(id + 0x24) = arg1;
+    sram = __OSLockSram();
+    *(u32 *)(id + 0x14) = *(u32 *)(sram + 0xC);
+    *(u32 *)(id + 0x18) = *(u8 *)(sram + 0x12);
+    __OSUnlockSram(0);
+    t = OSGetTime();
+    rnd = t;
+    flash = (u8 *)fn_800FBCB4() + chan * 12;
+    for (i = 0; i < 12; i++) {
+        rnd = (rnd * 0x41C64E6DULL + 0x3039) >> 16;
+        id[i] = flash[i] + (u8)rnd;
+        rnd = ((rnd * 0x41C64E6DULL + 0x3039) >> 16) & 0x7FFF;
+    }
+    fn_800FC03C(0);
+    *(u32 *)(id + 0x1C) = enc;
+    *(u32 *)(id + 0x10) = (u32)t;
+    *(u32 *)(id + 0xC) = (u32)(t >> 32);
+    *(s16 *)(id + 0x20) = 0;
+    *(u16 *)(id + 0x22) = *(u16 *)(card + 8);
+    fn_8010F084(id, 0x1FC, id + 0x1FC, id + 0x1FE);
+    for (i = 0; i < 2; i++) {
+        work = *(char **)(card + 0x80) + ((i + 1) << 13);
+        memset(work, 0xFF, 0x2000);
+        *(s16 *)(work + 0x1FFA) = i;
+        fn_8010F084(work, 0x1FFC, work + 0x1FFC, work + 0x1FFE);
+    }
+    for (i = 0; i < 2; i++) {
+        work = *(char **)(card + 0x80) + ((i + 3) << 13);
+        memset(work, 0, 0x2000);
+        *(s16 *)(work + 4) = i;
+        *(s16 *)(work + 6) = *(u16 *)(card + 0x10) - 5;
+        *(s16 *)(work + 8) = 4;
+        fn_8010F084(work + 4, 0x1FFC, work, work + 2);
+    }
+    *(void **)(card + 0xD0) = cb ? cb : (void *)fn_8010C1F8;
+    fn_800F7D94(*(void **)(card + 0x80), -0x6000 + 0x10000, card);
+    *(s32 *)(card + 0x24) = 0;
+    ret = fn_8010CF58(chan, *(s32 *)(card + 0xC) * *(s32 *)(card + 0x24), (void *)fn_8011088C, card);
+    if (ret < 0) {
+        fn_8010D1C4(card, ret);
+    }
+    return ret;
+}
+
 #pragma peephole reset
 void fn_80111028(s32 arg0, s32 arg1) {
     s32 fn_800F919C();
