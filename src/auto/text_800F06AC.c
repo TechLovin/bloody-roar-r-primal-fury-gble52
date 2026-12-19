@@ -11,8 +11,8 @@ typedef struct PadCmdOut {
 
 #define CLAMP_S8(F, I) \
     { \
-        u8 b = d->F; \
         u8 a = tbl[I]; \
+        u8 b = d->F; \
         if ((s8)a > 0) { \
             t = (s8)a - 0x80; \
             if ((s8)b < t) b = t; \
@@ -11533,6 +11533,8 @@ void fn_8010984C(s32 idx, PadCmdOut *d, u32 *src) {
     extern u32 lbl_801FEF80;
     u8 *tbl;
     s8 t;
+    u8 a;
+    u8 b;
     u8 uv;
     u8 ut;
     d->a = (src[0] >> 16) & 0x3FFF;
@@ -11551,16 +11553,16 @@ void fn_8010984C(s32 idx, PadCmdOut *d, u32 *src) {
         d->u9 = (src[1] << 4) & 0xF0;
         break;
     case 0x100:
-        d->s4 = (src[1] >> 24) & 0xF0;
-        d->s5 = (src[1] >> 20) & 0xF0;
+        d->s4 = (s8)((src[1] >> 24) & 0xF0);
+        d->s5 = (s8)((src[1] >> 20) & 0xF0);
         d->u6 = src[1] >> 16;
         d->u7 = src[1] >> 8;
         d->u8_ = src[1] & 0xF0;
         d->u9 = (src[1] << 4) & 0xF0;
         break;
     case 0x200:
-        d->s4 = (src[1] >> 24) & 0xF0;
-        d->s5 = (src[1] >> 20) & 0xF0;
+        d->s4 = (s8)((src[1] >> 24) & 0xF0);
+        d->s5 = (s8)((src[1] >> 20) & 0xF0);
         d->u6 = (src[1] >> 16) & 0xF0;
         d->u7 = (src[1] >> 12) & 0xF0;
         d->u8_ = src[1] >> 8;
