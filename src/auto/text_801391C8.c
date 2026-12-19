@@ -3647,14 +3647,12 @@ extern u8 lbl_801FFE84;
 extern u8 lbl_801FFE9B;
 extern u8 lbl_801FFE9C;
 void fn_8013D240(s32 arg0) {
-    struct E { s32 mask; void (*fn)(void); };
-    extern struct E lbl_801A5AB0[];
-    struct E *e = lbl_801A5AB0;
-    while (e->mask != 0) {
-        if (arg0 & e->mask) {
-            e->fn();
+    extern struct { s32 mask; void (*fn)(void); } lbl_801A5AB0[];
+    int i = 0;
+    for (; lbl_801A5AB0[i].mask != 0; i++) {
+        if (arg0 & lbl_801A5AB0[i].mask) {
+            lbl_801A5AB0[i].fn();
         }
-        e++;
     }
 }
 
@@ -12753,9 +12751,9 @@ f32 fn_801522FC(f32 farg0, f32 farg1, f32 farg2, f32 farg3, f32 farg4, f32 farg5
     extern f32 lbl_80201CC0;
     f32 a = farg0 * farg0;
     f32 b = farg1 * farg1;
-    f32 e = lbl_80201CBC * b * a;
     f32 c = b * farg0;
     f32 d = a * (b * farg1);
+    f32 e = lbl_80201CBC * b * a;
     f32 f = d - c;
     f32 g = lbl_80201CB8 * d * farg0;
     return (farg5 * f) + ((farg4 * (farg1 + (f - c))) + ((farg2 * (lbl_80201CC0 + (g - e))) + (farg3 * (-g + e))));
@@ -16265,9 +16263,10 @@ void fn_8015AEB4(void *arg0, int arg1) {
 
 void fn_8015AF0C(S5AF0C *arg0) {
     extern u32 fn_8015ACF0(s32);
-    if (fn_8015ACF0(arg0->id)) {
-        arg0->cur += 1;
-        if (arg0->max < arg0->cur) {
+    u32 ok = fn_8015ACF0(arg0->id);
+    if (ok != 0) {
+        arg0->cur++;
+        if (arg0->cur > arg0->max) {
             arg0->max = arg0->cur;
         }
     }
@@ -20330,18 +20329,13 @@ void fn_80165EF0(RefObj *obj, s32 idx) {
 }
 
 void fn_80165FB4(void) {
-    RefObj **p;
     s32 i;
-    i = 0;
-    p = lbl_801FCC78;
-    do {
-        if (*p != NULL) {
-            fn_8014BAC8(*p);
-            *p = NULL;
+    for (i = 0; i < 8; i++) {
+        if (lbl_801FCC78[i] != NULL) {
+            fn_8014BAC8(lbl_801FCC78[i]);
+            lbl_801FCC78[i] = NULL;
         }
-        i++;
-        p++;
-    } while (i < 8);
+    }
 }
 
 void fn_8016601C(u8 *arg0) {
@@ -21615,9 +21609,9 @@ void fn_80171450(void **arg0, s32 arg1, u8 arg2, u8 arg3) {
 }
 
 u8 fn_8017156C(BitReader *r) {
-    s32 n = r->bits;
     u32 v;
     u32 *p;
+    s32 n = r->bits;
     u8 res;
     if (n >= 7) {
         v = r->cache >> (n - 7);
