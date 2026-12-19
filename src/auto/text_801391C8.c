@@ -384,7 +384,7 @@ typedef struct LNode14179C {
     struct LNode14179C *next;
 } LNode14179C;
 void fn_8014167C(void *);
-typedef struct Obj14167C { void *vt; u16 cnt; u16 pad; s32 unk8; } Obj14167C;
+typedef struct Obj14167C { void *vt; u16 cnt; u16 pad; u16 pad8; u16 prio; } Obj14167C;
 typedef struct LNode14167C { struct LNode14167C *next; struct { u8 pad[0xA]; u16 prio; } *data; } LNode14167C;
 void fn_801437A8(void *arg0, s32 arg1);
 void fn_801436D0(void *arg0, s32 arg1);
