@@ -5235,7 +5235,6 @@ extern u8 *lbl_801FFA48;
 s32 OSDisableInterrupts(void);
 void OSRestoreInterrupts(s32);
 void fn_80101E60(void *, void *, void *, void *, void *);
-void fn_80102134(u16, u16, u8, u16, u16, u16, u16, u16, s32);
 void fn_80102BF8(s32 arg0) {
     u8 *b = lbl_801D0B00;
     s32 en;
