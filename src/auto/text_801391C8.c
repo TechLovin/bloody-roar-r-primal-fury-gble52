@@ -1,6 +1,12 @@
 /* Functions from 0x801391C8 to 0x8017882C, found by decomp-toolkit. */
 #include "common.h"
 
+typedef struct { u8 pad[0xE]; u8 a; u8 b; } E98Ent;
+typedef struct { u8 a; u8 pad; u8 b; u8 pad2; E98Ent *e; } E98Slot;
+typedef struct { u8 pad[0x21]; u8 v; u8 pad2[0x22]; E98Slot s[1]; } E98Obj;
+typedef struct { u8 pad[0xC]; u8 c[4][2]; } E98Q;
+typedef struct { u8 pad[0x29C]; u32 t[4][4]; } E98T;
+
 typedef struct N801553 { struct N801553 *unk0; u32 unk4; void *unk8; } N801553;
 void *fn_801555CC(void);
 void *fn_80154220(void *);
@@ -7900,9 +7906,10 @@ extern void fn_80145030(void *, f32, f32, f32, f32);
 void fn_80157EEC(void *arg0, u16 w, u16 h) {
     extern char lbl_801FF318;
     extern f32 lbl_80201DB8;
-    u8 *file = lbl_801A7218;
     struct S157EEC { u32 f0; u16 w; u16 h; } *t;
+    u8 *file;
     s32 r;
+    file = lbl_801A7218;
     if (arg0 == NULL) {
         fn_801615F4(file, 0x115, &lbl_801FF318);
     }
@@ -8735,10 +8742,11 @@ void fn_8015C988(s32 *arg0, s32 arg1, s32 arg2) {
 }
 
 s32 fn_8015CA4C(u8 *arg0, s32 arg1, Pair5CA4C *arg2) {
-    Row5CA4C *s = (Row5CA4C *)(arg0 + arg1 * 8);
+    s32 off = arg1 * 8;
+    Row5CA4C *s = (Row5CA4C *)(arg0 + off);
     Ent5CA4C *e = s->f28;
     s32 *tab = lbl_801A77C8;
-    u8 i;
+    s32 i;
     if (e->fE != 0xFF) {
         if (e->fE < 4) {
             return -1;
@@ -8756,7 +8764,7 @@ s32 fn_8015CA4C(u8 *arg0, s32 arg1, Pair5CA4C *arg2) {
             if (arg2->e[i].b == 0) {
                 Row5CA4C *r;
                 arg2->e[i].b = 1;
-                r = (Row5CA4C *)(arg0 + arg1 * 8);
+                r = (Row5CA4C *)(arg0 + off);
                 e->fE = i;
                 e->fF = 3;
                 r->f24 = 5;
@@ -8769,7 +8777,7 @@ s32 fn_8015CA4C(u8 *arg0, s32 arg1, Pair5CA4C *arg2) {
             if (arg2->e[i].a == 0) {
                 Row5CA4C *r;
                 arg2->e[i].a = 3;
-                r = (Row5CA4C *)(arg0 + arg1 * 8);
+                r = (Row5CA4C *)(arg0 + off);
                 e->fE = i;
                 e->fF = 0;
                 r->f24 = 5;
