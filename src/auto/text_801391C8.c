@@ -3029,15 +3029,25 @@ void fn_80140DBC(u8 *self, void *arg1, s32 arg2) {
     *(s32 *)(self + 0x90) = arg2;
     if (arg2 != 0) {
         f32 t;
+        s32 m;
         sp2C = *(s32 *)(self + 0x10);
         fn_8011A6C0(self + 0x94, &sp2C);
         *(f32 *)(self + 0x38) = lbl_80201B14;
         t = *(f32 *)(self + 0x38) * lbl_80201B08;
         fn_8011A428(self + 0x94, lbl_80201B0C, lbl_80201B0C, lbl_80201B10, t, lbl_80201B0C, lbl_80201B10 - t);
-        switch (*(u16 *)(self + 8) & 3) {
-        case 1: {
-            struct Vec12_80140DBC v1 = lbl_8017B2D0;
-            struct Vec12_80140DBC v2 = lbl_8017B2DC;
+        m = *(u16 *)(self + 8) & 3;
+        if (m != 1) {
+            if (m >= 1 && m < 4) {
+                fn_8014206C(self, self + 0x3C);
+                fn_80103888(arg1, self + 0x3C, self + 0x3C);
+            } else {
+                fn_801615F4(&lbl_801FF0D0, 0x2AB, &lbl_801FF0D8);
+            }
+        } else {
+            struct Vec12_80140DBC v2;
+            struct Vec12_80140DBC v1;
+            v1 = lbl_8017B2D0;
+            v2 = lbl_8017B2DC;
             if (self != 0) {
                 fn_8014206C(self, &v1);
                 fn_80142134(self, &v2);
@@ -3046,16 +3056,6 @@ void fn_80140DBC(u8 *self, void *arg1, s32 arg2) {
             }
             fn_801038DC(arg1, self + 0x3C, self + 0x3C);
             fn_80103B98(self + 0x3C, self + 0x3C);
-            break;
-        }
-        case 2:
-        case 3:
-            fn_8014206C(self, self + 0x3C);
-            fn_80103888(arg1, self + 0x3C, self + 0x3C);
-            break;
-        default:
-            fn_801615F4(&lbl_801FF0D0, 0x2AB, &lbl_801FF0D8);
-            break;
         }
         *(u16 *)(self + 8) |= 0x100;
         lbl_801FFEF0 |= arg2;
@@ -6876,10 +6876,11 @@ void fn_80153508(f32 *arg0, f32 *arg1) {
     extern void fn_80103C50(void *, void *, void *);
     extern f64 lbl_80201D18;
     extern f64 lbl_80201D20;
-    f32 d[3];
-    f32 c[3];
-    f32 b[3];
+    f32 e[3];
     f32 a[3];
+    f32 b[3];
+    f32 c[3];
+    f32 d[3];
 
     a[0] = arg0[0];
     a[1] = arg0[4];
@@ -6907,9 +6908,9 @@ void fn_80153508(f32 *arg0, f32 *arg1) {
     fn_80103B98(c, c);
     fn_80103C50(b, c, d);
     if (fn_80103C30(a, d) < lbl_80201D18) {
-        arg1[0] = arg1[0] * lbl_80201D20;
-        arg1[1] = arg1[1] * lbl_80201D20;
-        arg1[2] = arg1[2] * lbl_80201D20;
+        arg1[0] = lbl_80201D20 * arg1[0];
+        arg1[1] = lbl_80201D20 * arg1[1];
+        arg1[2] = lbl_80201D20 * arg1[2];
     }
 }
 
@@ -12573,7 +12574,3 @@ void fn_80177E5C(s32 arg0, s32 arg1, s32 arg2, s32 arg3) {
     M2C_UNK fn_80177E80(s32, s32, s32, s32, s32);
     fn_80177E80(arg0, arg1, arg2, arg3, arg2);
 }
-typedef struct RcObj8014567C {
-    void **vt;
-    u16 cnt;
-} RcObj8014567C;
