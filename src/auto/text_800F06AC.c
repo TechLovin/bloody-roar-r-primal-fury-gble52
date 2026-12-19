@@ -79,7 +79,8 @@ extern void *memset(void *, int, u32);
 extern void fn_801139C0(s32);
 extern s32 fn_80113B80(s32, s32, s32);
 extern void fn_80106A18(s32 *);
-#define DI_ACK() { u32 *r = (u32 *)0xCC006000; ((volatile u32 *)r)[1] = ((volatile u32 *)r)[1]; }
+extern volatile u32 __DIRegs[] : 0xCC006000;
+#define DI_ACK() (__DIRegs[1] = __DIRegs[1])
 extern void fn_80106CD8(void);
 extern s32 fn_80112DE0(s32, void *, s32);
 extern void DCFlushRange(void *, u32);
