@@ -9042,8 +9042,8 @@ void fn_80040E70(s16 *arg0, s32 arg1) {
 }
 
 void fn_80040EF0(u8 *arg0) {
-    O40EF0 *p = (O40EF0 *)arg0;
     GSt *g = &lbl_801AAFF8;
+    O40EF0 *p = (O40EF0 *)arg0;
     s32 i;
     s32 j;
     for (i = 0; i < 2; i++) {
@@ -16699,29 +16699,29 @@ u32 fn_800BF208(s32 arg0) {
     return (u32) (var_r4 + 0x1FFF) >> 13;
 }
 
-extern u8 lbl_80197A98[];
+typedef struct { u8 p[0x320]; u32 h[2]; u8 q[0x74]; } Tbl80197A98;
+extern Tbl80197A98 lbl_80197A98;
 void fn_800BF6CC(s32 arg0, s32 arg1);
 s32 fn_800C52C8(void *arg0, s32 arg1);
 s32 fn_800BF5A8(u8 *arg0) {
     s32 i;
     s32 **r;
-    s32 *t = (s32 *)(lbl_80197A98 + 0x320);
     s32 k = 0;
     s32 z = 0;
     *(s32 *)(arg0 + 0x144) = z;
     *(s32 *)(arg0 + 0x148) = z;
-    fn_800BF6CC((s32)(lbl_80197A98 + 0x39C), k);
-    if (t[k] == 0) return 0;
-    r = (s32 **)fn_800C52C8((void *)t[k], 0);
+    fn_800BF6CC((s32)&lbl_80197A98 + 0x39C, k);
+    if (lbl_80197A98.h[k] == 0) return 0;
+    r = (s32 **)fn_800C52C8((void *)lbl_80197A98.h[k], 0);
     if (r == 0) return 0;
     k = 1;
     *(s32 *)(arg0 + 0x144) = (*r)[2];
     *(s32 *)(arg0 + 0x148) = z;
-    fn_800BF6CC((s32)(lbl_80197A98 + 0x3AC), k);
-    if (t[k] == 0) return 0;
+    fn_800BF6CC((s32)&lbl_80197A98 + 0x3AC, k);
+    if (lbl_80197A98.h[k] == 0) return 0;
     *(s32 *)(arg0 + 0x140) = 8;
     for (i = 0; i < *(s32 *)(arg0 + 0x140); i++) {
-        r = (s32 **)fn_800C52C8((void *)t[k], i);
+        r = (s32 **)fn_800C52C8((void *)lbl_80197A98.h[k], i);
         if (r == 0) return 0;
         *(s32 *)(arg0 + 0x14C + i * 4) = (*r)[2];
     }
