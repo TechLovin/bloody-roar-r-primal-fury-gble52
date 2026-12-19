@@ -1,5 +1,20 @@
 /* Functions from 0x80006680 to 0x800EBFE8, found by decomp-toolkit. */
 #include "common.h"
+typedef union { u32 i; f32 f; } U32F_80015F44;
+typedef struct { f32 x, y, z, w; } V4_80015F44;
+static inline V4_80015F44 ld_80015F44(u16 *p) {
+    U32F_80015F44 a, b, c, d;
+    V4_80015F44 r;
+    a.i = p[0] << 16;
+    b.i = p[1] << 16;
+    c.i = p[2] << 16;
+    d.i = p[3] << 16;
+    r.x = a.f;
+    r.y = b.f;
+    r.z = c.f;
+    r.w = d.f;
+    return r;
+}
 typedef struct Fx6A1F8 { u8 pad0[8]; u32 flags; u8 pad1[0x1C]; s32 f28; u8 pad2[0x34]; u32 color; } Fx6A1F8;
 typedef struct TblEnt8C { u8 pad[0x30]; u8 a, b, c, d; } TblEnt8C;
 typedef struct { u32 a; u32 pos; s32 state; u32 pad; } Ent800EA;
@@ -12486,6 +12501,48 @@ void fn_80042914(s32 arg0) {
     }
 }
 
+void fn_80042B80(s32 arg0, f32 farg0, f32 farg1) {
+    typedef struct { f32 x, y, z; } V3f;
+    extern V3f lbl_80178B38;
+    extern f32 lbl_80200708, lbl_8020070C, lbl_80200740, lbl_80200744, lbl_80200748, lbl_8020074C;
+    f32 fn_800F01A4(void);
+    void fn_80103310(void *, void *, f32);
+    void fn_80103888(void *, void *, void *);
+    void fn_80103B58(s32, void *, void *);
+    void fn_80103B7C(void *, void *, f32);
+    void fn_80103B98(void *, void *);
+    f32 fn_80103BF4(void *);
+    void fn_80103C30(void *, void *);
+    void fn_80103C50(void *, void *, void *);
+    f32 sp48[12];
+    V3f sp3C;
+    V3f sp30;
+    V3f sp24 = lbl_80178B38;
+    f32 sp18[4];
+    f32 b, a, c;
+    if (lbl_8020070C != farg0 || lbl_8020070C != farg1) {
+        fn_80103B58(arg0 + 0xB0, (void *)(arg0 + 0xA4), &sp3C);
+        fn_80103B98(&sp3C, &sp3C);
+        fn_80103C30(&sp3C, &sp24);
+        a = fn_800F01A4();
+        a = lbl_80200740 * a;
+        b = lbl_80200744 * farg1;
+        if (a + b > lbl_80200748) b = lbl_80200748 - a;
+        if (a + b < lbl_80200708) b = lbl_80200708 - a;
+        fn_80103C50(&sp24, &sp3C, &sp30);
+        fn_80103B98(&sp30, &sp30);
+        fn_80103310(sp48, &sp30, lbl_8020074C * b);
+        fn_80103888(sp48, &sp3C, &sp3C);
+        fn_80103B58(arg0 + 0xB0, (void *)(arg0 + 0xA4), sp18);
+        c = fn_80103BF4(sp18);
+        b = c;
+        fn_80103310(sp48, &sp24, lbl_8020074C * (lbl_80200744 * farg0));
+        fn_80103888(sp48, &sp3C, &sp3C);
+        fn_80103B7C(&sp3C, &sp3C, b);
+        fn_80103B58(arg0 + 0xB0, &sp3C, (void *)(arg0 + 0xA4));
+    }
+}
+
 void fn_80042D08(s32 arg0, f32 farg0, f32 farg1) {
     extern f32 lbl_80200708;
     extern f32 lbl_8020070C;
@@ -16573,6 +16630,47 @@ void fn_80091E04(void) {
         PV_80091CEC(x, lbl_80200EB8, lim, 0x40, 0x40, 0x40, 0x40)
         PV_80091CEC(nlim, lbl_80200EB8, x, 0x40, 0x40, 0x40, 0x40)
         PV_80091CEC(lim, lbl_80200EB8, x, 0x40, 0x40, 0x40, 0x40)
+    }
+}
+
+void fn_8009210C(s32 arg0, f32 farg0, f32 farg1) {
+    typedef struct { f32 x, y, z; } V3f;
+    extern V3f lbl_80179D70;
+    extern f32 lbl_80200EB8, lbl_80200ECC, lbl_80200F08, lbl_80200F0C, lbl_80200F10, lbl_80200F14;
+    f32 fn_800F01A4(void);
+    void fn_80103310(void *, void *, f32);
+    void fn_80103888(void *, void *, void *);
+    void fn_80103B58(s32, void *, void *);
+    void fn_80103B7C(void *, void *, f32);
+    void fn_80103B98(void *, void *);
+    f32 fn_80103BF4(void *);
+    void fn_80103C30(void *, void *);
+    void fn_80103C50(void *, void *, void *);
+    f32 sp48[12];
+    V3f sp3C;
+    V3f sp30;
+    V3f sp24 = lbl_80179D70;
+    V3f sp18;
+    f32 sp14;
+    f32 b, a;
+    if (lbl_80200EB8 != farg0 || lbl_80200EB8 != farg1) {
+        fn_80103B58(arg0 + 0x14, (void *)(arg0 + 8), &sp3C);
+        fn_80103B98(&sp3C, &sp3C);
+        fn_80103C30(&sp3C, &sp24);
+        a = lbl_80200F08 * fn_800F01A4();
+        b = lbl_80200F0C * farg1;
+        if (a + b > lbl_80200F10) b = lbl_80200F10 - a;
+        if (a + b < lbl_80200ECC) b = lbl_80200ECC - a;
+        fn_80103C50(&sp24, &sp3C, &sp30);
+        fn_80103B98(&sp30, &sp30);
+        fn_80103310(sp48, &sp30, lbl_80200F14 * b);
+        fn_80103888(sp48, &sp3C, &sp3C);
+        fn_80103B58(arg0 + 0x14, (void *)(arg0 + 8), &sp18);
+        b = fn_80103BF4(&sp18);
+        fn_80103310(sp48, &sp24, lbl_80200F14 * (lbl_80200F0C * farg0));
+        fn_80103888(sp48, &sp3C, &sp3C);
+        fn_80103B7C(&sp3C, &sp3C, b);
+        fn_80103B58(arg0 + 0x14, &sp3C, (void *)(arg0 + 8));
     }
 }
 
