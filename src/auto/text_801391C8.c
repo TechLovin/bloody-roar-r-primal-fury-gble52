@@ -291,6 +291,7 @@ typedef struct N80165 {
 typedef struct VT58 { s32 pad0; void (*cb)(void *); } VT58;
 typedef struct Own { u8 pad0[0x50]; s32 cnt; u8 pad54[4]; VT58 *vt; } Own;
 typedef struct Emitter { struct Emitter *next; u8 pad4[0x19]; u8 id; u8 pad1e[0x6A]; Own *own; void *x8c; } Emitter;
+typedef struct E2 { struct E2 *next; u32 flags; u8 pad8[0x11]; u8 id; u8 pad1a[2]; u16 x1c; u16 x1e; u8 pad20[0x68]; Own *own; void *x8c; } E2;
 typedef struct RO { u8 pad0[2]; u16 idx; u16 u4; u16 u6; s32 u8; f32 uC; f32 u10; f32 u14; f32 u18; f32 u1C; u8 pad20[0xC]; f32 u2C; u8 pad30[0xC]; u8 u3C[1]; } RO;
 extern u8 lbl_801FC678[];
 extern f32 lbl_80201EE8;
@@ -561,28 +562,28 @@ s32 fn_801393A4(u8 *arg0, u8 *arg1) {
     extern char lbl_801A53E8[];
     extern M2C_UNK lbl_801FF030;
     extern M2C_UNK lbl_801FF038;
-    u8 *obj;
-    u32 flags;
+    u8 *temp_r3;
+    s32 temp_r3_2;
     *(void ***)(arg0 + 4) = fn_801394B4(*(void ***)(arg1 + 4));
     *(void ***)(arg0 + 8) = fn_8013E3C0(*(void ***)(arg1 + 8));
     *(void ***)(arg0 + 0xC) = fn_80146C94(*(void ***)(arg1 + 0xC));
-    obj = *(u8 **)(arg0 + 8);
-    if (obj != NULL) {
-        flags = *(u32 *)(obj + 4) & 0x60000000;
-        switch (flags) {
+    temp_r3 = *(u8 **)(arg0 + 8);
+    if (temp_r3 != NULL) {
+        temp_r3_2 = *(s32 *)(temp_r3 + 4) & 0x60000000;
+        switch (temp_r3_2) {
         case 0:
             if (arg0 != NULL) {
-                *(u32 *)(arg0 + 0x14) = (*(u32 *)(arg0 + 0x14) & 0xFFFFFFF1) | 2;
+                *(s32 *)(arg0 + 0x14) = (*(s32 *)(arg0 + 0x14) & 0xFFFFFFF1) | 2;
             }
             break;
         case 0x40000000:
             if (arg0 != NULL) {
-                *(u32 *)(arg0 + 0x14) = (*(u32 *)(arg0 + 0x14) & 0xFFFFFFF1) | 8;
+                *(s32 *)(arg0 + 0x14) = (*(s32 *)(arg0 + 0x14) & 0xFFFFFFF1) | 8;
             }
             break;
         case 0x60000000:
             if (arg0 != NULL) {
-                *(u32 *)(arg0 + 0x14) = (*(u32 *)(arg0 + 0x14) & 0xFFFFFFF1) | 4;
+                *(s32 *)(arg0 + 0x14) = (*(s32 *)(arg0 + 0x14) & 0xFFFFFFF1) | 4;
             }
             break;
         default:
@@ -4243,9 +4244,13 @@ void *fn_8014E84C(char *a, void *b) {
     if (a == 0) {
         fn_801615F4(lbl_801A6A04, 0x156, &lbl_801FF18C);
     }
-    while (p != 0) {
-        if (*(unsigned *)(p + 0x14) & 3) break;
+loop:
+    if (p == 0) {
+        p = 0;
+    } else if (*(unsigned *)(p + 0x14) & 3) {
+    } else {
         p = *(char **)(p + 0xC);
+        goto loop;
     }
     if (p == 0) {
         fn_801615F4(lbl_801A6A04, 0x1a6, &lbl_801FF194);
