@@ -17841,7 +17841,6 @@ void fn_800B34CC(char *arg0, u32 arg1) {
 }
 
 void fn_800B3510(void) {
-    s32 *row;
     u32 i;
     int k;
 
@@ -17849,12 +17848,11 @@ void fn_800B3510(void) {
     (&lbl_801FF770)[1] = 0;
     (&lbl_801FF770)[2] = 0;
     (&lbl_801FF770)[3] = 0;
-    row = lbl_801B0D60;
     for (i = 0; i < 4; i++) {
+        s32 *row = &lbl_801B0D60[i * 256];
         for (k = 0; k < 256; k++) {
             row[k] = 0;
         }
-        row += 256;
     }
 }
 
