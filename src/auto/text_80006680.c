@@ -17018,15 +17018,11 @@ static inline void hudUpdate(HudSelf *self, HudSrc *A, HudSrc *B, HudCtr *p, u32
     }
     if (A->unk124 & 0x20000000) {
         if (hp > 1) {
-            s32 v;
+            HudIcon *i;
+            s32 v = (hp > 99) ? 99 : hp;
             s32 t;
-            if (hp > 99) {
-                v = 99;
-            } else {
-                v = hp;
-            }
             if (p->unk28 != hp) {
-                HudIcon *i = p->b;
+                i = p->b;
                 i->unkE9 = v % 10;
                 i->flags &= ~0x8000;
                 i->unk10 = i->unk14 = p->unk10;
