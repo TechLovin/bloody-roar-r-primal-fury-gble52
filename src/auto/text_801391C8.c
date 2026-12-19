@@ -16139,6 +16139,7 @@ extern u8 lbl_801FB618[];
 void fn_800EF0E8(void *);
 char *strchr(const char *, int);
 void fn_80158FB0(PoolA *arg0, NodeFB0 *head, CreateFB0 create, void *ctx) {
+    extern void fn_800EF0E8(void *, u32);
     NodeFB0 *n;
     char *c;
     u32 name;
@@ -16161,7 +16162,7 @@ void fn_80158FB0(PoolA *arg0, NodeFB0 *head, CreateFB0 create, void *ctx) {
             name = arg0->f30 + arg0->f2C[i].off;
         }
         if (name != 0) {
-            fn_800EF0E8(buf);
+            fn_800EF0E8(buf, name);
             c = strchr(buf, 0x3A);
             if (c != NULL) {
                 *c = 0;
@@ -23638,11 +23639,3 @@ extern f32 lbl_80201CC4;
 extern f32 lbl_80201CC8;
 extern f32 lbl_80201CCC;
 extern f32 lbl_80201CD0;
-static inline void BENode_propagateFlags(BENode *p, u32 mask) {
-    for (; p != NULL; p = p->parent) {
-        if ((mask & ~p->flags) == 0) {
-            break;
-        }
-        p->flags |= mask;
-    }
-}
