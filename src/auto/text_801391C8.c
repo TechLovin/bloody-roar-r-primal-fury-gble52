@@ -1336,6 +1336,8 @@ void fn_8013CC18(s32 arg0) {
 }
 #pragma pop
 
+#pragma push
+#pragma dont_inline on
 void fn_8013CC9C(s32 *arg0, s32 *arg1, s32 *arg2, f32 farg0) {
     extern struct { s32 a; s32 b; s32 c; u8 d; } lbl_801F9900;
     extern f64 lbl_80201AD0;
@@ -1349,6 +1351,7 @@ void fn_8013CCE0(f32 farg0) {
     extern f32 lbl_801F9900[];
     lbl_801F9900[4] = farg0;
 }
+#pragma pop
 
 void fn_8013CCF0(u8 arg0, s32 arg1) {
     extern void fn_801197CC(u8, s32);
