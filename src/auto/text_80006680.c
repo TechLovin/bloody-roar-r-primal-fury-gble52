@@ -7207,9 +7207,9 @@ void fn_80023140(u8 *arg0) {
 
 void fn_80023194(s32 arg0) {
     extern void fn_8003B440(void *, s32, s32);
-    s32 i;
-    u8 *p;
     u8 *g = (u8 *)&lbl_801AAFF8;
+    u8 *p;
+    s32 i;
     i = 0;
     *(s32 *)(g + 0x0) = 0;
     p = g + i * 0x170;
@@ -8236,6 +8236,53 @@ void fn_8002B688(u8 *arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4) {
         *(s16 *)(r + 0x5C) = (s16)arg2;
         *(s16 *)(r + 0x5E) = (s16)arg3;
         *(s32 *)(r + 0x74) = arg4;
+    }
+}
+
+void fn_8002B7C0(u8 *arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4) {
+    extern u8 lbl_8019B9AC[];
+    extern u8 lbl_8019BCA0[];
+    extern u8 lbl_8019BF28[];
+    extern f32 lbl_802004A4;
+    extern f32 lbl_802004A8;
+    s32 fn_800C5B7C(void *, void *, s32);
+    u8 *fn_800DFEB0(u8 *, s32, s32, s32, s32);
+    u8 *r = fn_800DFEB0(arg0, fn_8001A3C4((s32)(lbl_8019B9AC + *(s32 *)(arg0 + 0x18) * 0x10), 0), 1, 0xC, 5);
+    if (r != NULL) {
+        s32 id;
+        u8 *p;
+        f32 *f;
+        u8 **n;
+        *(s16 *)(r + 0x30) = (s16)arg2;
+        *(s16 *)(r + 0x32) = (s16)arg3;
+        *(s32 *)(r + 0x38) = arg4;
+        *(f32 *)(r + 0x40) = lbl_802004A4;
+        *(f32 *)(r + 0x44) = lbl_802004A8;
+        id = fn_800C5B7C(*(void **)(arg0 + 0x10C), *(void **)(arg0 + 0x108), arg1);
+        switch (arg1) {
+        case 0xE:
+        case 0xA:
+            p = lbl_8019BCA0 + *(s32 *)(arg0 + 0x18) * 0x24;
+            break;
+        case 0x2D:
+        case 0x33:
+            p = lbl_8019BF28 + *(s32 *)(arg0 + 0x18) * 0x24;
+            break;
+        default:
+            p = lbl_8019BCA0;
+            break;
+        }
+        n = *(u8 ***)(r + 0x10);
+        f = (f32 *)p;
+        while (*n != (u8 *)1) {
+            u8 *e = *n;
+            *(s32 *)(e + 0x10) = id;
+            *(f32 *)(e + 0x14) = f[0];
+            *(f32 *)(e + 0x18) = f[1];
+            *(f32 *)(e + 0x1C) = f[2];
+            f += 3;
+            n = *(u8 ***)((u8 *)n + 8);
+        }
     }
 }
 
@@ -12279,10 +12326,12 @@ s32 fn_80060B00(SelMenuA *a, SelMenuB *b) {
     s32 i, j;
     if (a != NULL) {
         SelInner *p = (SelInner *)&a->items[0];
-        ColorItem **list;
-        s16 start = *(s16 *)(tbl + a->page * 4 + 0xD34);
-        s16 end = *(s16 *)(tbl + a->page * 4 + 0xD36);
-        list = (a->page != 0) ? &p->items[10] : p->items;
+        ColorItem **list = &p->items[10];
+        s32 start = *(s16 *)(tbl + a->page * 4 + 0xD34);
+        s32 end = *(s16 *)(tbl + a->page * 4 + 0xD36);
+        if (a->page == 0) {
+            list = p->items;
+        }
         for (j = start; j < end; j++) {
             if (j == p->sel) {
                 list[j]->color = 0xFF8020FF;
@@ -12291,8 +12340,8 @@ s32 fn_80060B00(SelMenuA *a, SelMenuB *b) {
             }
         }
     } else if (b != NULL) {
-        s16 start = *(s16 *)(tbl + b->page * 4 + 0xD34);
-        s16 end = *(s16 *)(tbl + b->page * 4 + 0xD36);
+        s32 start = *(s16 *)(tbl + b->page * 4 + 0xD34);
+        s32 end = *(s16 *)(tbl + b->page * 4 + 0xD36);
         for (i = 0; i < 2; i++) {
             ColorItem **row = &b->items[i * 13];
             for (j = start; j < end; j++) {
@@ -22081,4 +22130,3 @@ void *__va_arg(__va_list_struct *ap, unsigned char type) {
     }
     return addr;
 }
-typedef struct { u8 pad0[4]; f32 f4, f8, fC, f10, f14, f18; u8 pad1c[8]; u32 f24; u8 pad28[0x2C]; f32 f54, f58; } Blk_801A8C74;
