@@ -26,41 +26,30 @@ void fn_80134450(f32 *v);
 
 #define RSQ(res, d) do { \
     f64 r = __frsqrte(d); \
-    r = lbl_802019F8 * r * (lbl_80201A08 - ((f64)(d) * (r * r))); \
-    r = lbl_802019F8 * r * (lbl_80201A08 - ((f64)(d) * (r * r))); \
-    r = lbl_802019F8 * r * (lbl_80201A08 - ((f64)(d) * (r * r))); \
+    r = 0.5 * r * (3.0 - ((f64)(d) * (r * r))); \
+    r = 0.5 * r * (3.0 - ((f64)(d) * (r * r))); \
+    r = 0.5 * r * (3.0 - ((f64)(d) * (r * r))); \
     res = (f32)((f64)(d) * r); \
 } while (0)
 
 void fn_8013328C(u8 *o, f32 *a1, f32 *a2, f32 *a3, f32 *a4, f32 *a5) {
     f32 sp48[3];
-    f64 C2;
-    f64 C1;
-    f32 H;
-    f32 One;
-    f32 Z;
     f32 sumC, sumB, sumA;
     u32 n = 0;
     NodeB *p;
-    Z = lbl_802019E0;
-    sumC = Z;
+    sumC = lbl_802019E0;
     sumB = sumC;
     sumA = sumB;
-    *a1 = Z;
-    One = lbl_80201A04;
-    *a2 = One;
-    p = lbl_801FFDD8;
-    H = lbl_80201A10;
-    C1 = lbl_802019F8;
-    C2 = lbl_80201A08;
-    for (; p != 0; p = p->next, n++) {
+    *a1 = lbl_802019E0;
+    *a2 = lbl_80201A04;
+    for (p = lbl_801FFDD8; p != 0; p = p->next, n++) {
         f32 dx = *(f32 *)(o + 0x14) - p->pos[0];
         f32 dy = *(f32 *)(o + 0x18) - p->pos[1];
         f32 dz = *(f32 *)(o + 0x1C) - p->pos[2];
         f32 d = dx * dx + dy * dy + dz * dz;
         f32 dist = d;
         f32 rad;
-        if (d > Z) {
+        if (d > lbl_802019E0) {
             f32 y;
             RSQ(y, d);
             dist = y;
@@ -71,11 +60,11 @@ void fn_8013328C(u8 *o, f32 *a1, f32 *a2, f32 *a3, f32 *a4, f32 *a5) {
             f32 k = *(f32 *)(o + 0x38);
             f32 b = *(f32 *)(o + 0x34);
             f32 a = *(f32 *)(o + 0x30);
-            if (k >= Z) {
-                *a1 += p->m8C * (b + ((a - b) * (One - (((One - k) * t) + (t * (k * t))))));
+            if (k >= lbl_802019E0) {
+                *a1 += p->m8C * (b + ((a - b) * (lbl_80201A04 - (((lbl_80201A04 - k) * t) + (t * (k * t))))));
             } else {
-                f32 u = One - t;
-                *a1 += p->m8C * (b + ((a - b) * (One - (((One + k) * t) - (k * (One - (u * u)))))));
+                f32 u = lbl_80201A04 - t;
+                *a1 += p->m8C * (b + ((a - b) * (lbl_80201A04 - (((lbl_80201A04 + k) * t) - (k * (lbl_80201A04 - (u * u)))))));
             }
             if (!(*(u32 *)(o + 0x10) & 0x80000)) {
                 if ((*(u32 *)(o + 0x10) & 8) || (p->flags & 1)) {
@@ -84,18 +73,18 @@ void fn_8013328C(u8 *o, f32 *a1, f32 *a2, f32 *a3, f32 *a4, f32 *a5) {
                     f32 vz = p->vel[2] - *(f32 *)(o + 0x28);
                     f32 vd = vx * vx + vy * vy + vz * vz;
                     f32 vl = vd;
-                    if (vd > Z) {
+                    if (vd > lbl_802019E0) {
                         f32 y;
                         RSQ(y, vd);
                         vl = y;
                     }
-                    if (vl > Z) {
-                        f32 ex = (*(f32 *)(o + 0x14) + *(f32 *)(o + 0x20) * H) - (p->pos[0] + p->vel[0] * H);
-                        f32 ey = (*(f32 *)(o + 0x18) + *(f32 *)(o + 0x24) * H) - (p->pos[1] + p->vel[1] * H);
-                        f32 ez = (*(f32 *)(o + 0x1C) + *(f32 *)(o + 0x28) * H) - (p->pos[2] + p->vel[2] * H);
+                    if (vl > lbl_802019E0) {
+                        f32 ex = (*(f32 *)(o + 0x14) + *(f32 *)(o + 0x20) * lbl_80201A10) - (p->pos[0] + p->vel[0] * lbl_80201A10);
+                        f32 ey = (*(f32 *)(o + 0x18) + *(f32 *)(o + 0x24) * lbl_80201A10) - (p->pos[1] + p->vel[1] * lbl_80201A10);
+                        f32 ez = (*(f32 *)(o + 0x1C) + *(f32 *)(o + 0x28) * lbl_80201A10) - (p->pos[2] + p->vel[2] * lbl_80201A10);
                         f32 ed = ex * ex + ey * ey + ez * ez;
                         f32 el = ed;
-                        if (ed > Z) {
+                        if (ed > lbl_802019E0) {
                             f32 y;
                             RSQ(y, ed);
                             el = y;
@@ -107,14 +96,14 @@ void fn_8013328C(u8 *o, f32 *a1, f32 *a2, f32 *a3, f32 *a4, f32 *a5) {
                         }
                     }
                 }
-                if (Z != dist) {
+                if (lbl_802019E0 != dist) {
                     fn_801343A4(p->mtx, (f32 *)(o + 0x14), sp48);
-                    if (sp48[2] <= Z) {
-                        sumC += (-p->m80 < sp48[2]) ? -sp48[2] / p->m80 : One;
+                    if (sp48[2] <= lbl_802019E0) {
+                        sumC += (-p->m80 < sp48[2]) ? -sp48[2] / p->m80 : lbl_80201A04;
                     } else {
                         sumC += (p->m84 > sp48[2]) ? -sp48[2] / p->m84 : lbl_802019F0;
                     }
-                    if (Z != sp48[0] || Z != sp48[1] || Z != sp48[2]) {
+                    if (lbl_802019E0 != sp48[0] || lbl_802019E0 != sp48[1] || lbl_802019E0 != sp48[2]) {
                         fn_80134450(sp48);
                     }
                     sumA += sp48[0];
