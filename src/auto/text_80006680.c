@@ -1,10 +1,17 @@
 /* Functions from 0x80006680 to 0x800EBFE8, found by decomp-toolkit. */
 #include "common.h"
 static inline s32 fn_80031EFC_idx(s16 *p, s32 i) {
-    if (p == NULL) return -1;
-    if (*p <= 0) return -1;
-    if (i >= *p) return -1;
-    return i;
+    s32 r;
+    if (p == NULL) {
+        r = -1;
+    } else if (*p <= 0) {
+        r = -1;
+    } else if (i >= *p) {
+        r = -1;
+    } else {
+        r = i;
+    }
+    return r;
 }
 typedef struct { int id; int kind; int a; int b; unsigned char c; unsigned char pad; unsigned short d; int e; } Ent18A;
 typedef struct { char pad[0x1D4]; Ent18A ents[1]; } Blk1A;
@@ -14744,7 +14751,7 @@ s32 fn_80031D3C(char *arg0, s32 arg1, s32 arg2, f32 *arg3) {
     return ret;
 }
 
-s32 fn_80031EFC(void *arg0, s32 arg1, s16 arg2, f32 *arg3, s16 arg4, f32 farg0) {
+s32 fn_80031EFC(char *arg0, s32 arg1, s32 arg2, f32 *arg3, s32 arg4, f32 farg0) {
     extern f32 lbl_80200580;
     extern void fn_80103888(void *, f32 *, f32 *);
     f32 sp38[3];
@@ -14752,16 +14759,16 @@ s32 fn_80031EFC(void *arg0, s32 arg1, s16 arg2, f32 *arg3, s16 arg4, f32 farg0) 
     s32 ret = -1;
     s32 i;
     for (i = 0; i < 20; i++) {
-        char *e = *(char**)(*(char**)((char*)arg0 + 0x148) + 0x3c) + i * 0x40;
+        char *e = *(char**)(*(char**)(arg0 + 0x148) + 0x3c) + i * 0x40;
         if ((*(u32*)e & 3) != 0) {
-            char *a = *(char**)((char*)arg0 + 0x10c);
-            char *b = *(char**)((char*)arg0 + 0x108);
+            char *a = *(char**)(arg0 + 0x10c);
+            char *b = *(char**)(arg0 + 0x108);
             s16 *t;
             s32 r12, r26, i1, i2;
             s16 n;
             if (*(u32*)a & 4) {
                 arg3[2] = arg3[2] * lbl_80200580;
-                t = *(s16**)(*(char**)((char*)arg0 + 0x10c) + 0x28);
+                t = *(s16**)(*(char**)(arg0 + 0x10c) + 0x28);
             } else {
                 t = *(s16**)(a + 0x24);
             }
@@ -37274,7 +37281,7 @@ extern f32 lbl_80201370;
 void fn_800C6800(void) {
     s32 m[14];
     s32 a[1];
-    s32 pad[11];
+    s32 pad[10];
     s32 obj = fn_80145108();
     f32 x, y, z;
     f32 *p;
@@ -39379,8 +39386,8 @@ u32 *fn_800D7DE4(void *unused, u8 *ctx, u32 *p) {
     u32 *q;
     s32 r;
     u32 x;
-    u8 *t;
     D7DE4Obj *o;
+    u8 *t;
 
     switch ((*p >> 16) & 0xFF) {
     case 0:
