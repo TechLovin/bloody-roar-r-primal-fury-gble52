@@ -17163,6 +17163,18 @@ typedef struct Pool800AA { u8 pad[0x64]; u8 *start; u8 *cur; s32 used; s32 count
 typedef struct Hdr800AA { u8 pad[0xC]; u8 *head; u8 **tail; } Hdr800AA;
 typedef struct Ent800AA { u8 *next; s16 a; u8 b; u8 c; s16 d8; s16 dA; s16 dC; s16 dE; s16 d10; s16 d12; s32 d14; s32 d18; u8 d1C; u8 d1D; u8 d1E; u8 d1F; f32 f20; f32 f24; f32 f28; f32 f2C; } Ent800AA;
 
+static inline u8 *Pool800AA_alloc(Pool800AA *p) {
+    u8 *r = p->cur;
+    u8 *n = r + 0x30;
+    if ((u32)(n - p->start) > 0x40000) {
+        return NULL;
+    }
+    p->cur = n;
+    p->used = p->cur - p->start;
+    p->count++;
+    return r;
+}
+
 void fn_800AABD0(void) {
     extern s32 lbl_801FF704;
     extern s32 lbl_801FF708;
@@ -17185,27 +17197,28 @@ u8 *fn_800AAC14(u32 arg0) {
     extern f32 lbl_80201160;
     extern f32 lbl_8020114C;
     Ent800AA *e;
+    Pool800AA *p = &lbl_801AEEC0;
     if (*(u32 *)(lbl_801A8D78 + 0x3C) != 0) {
         return NULL;
     }
     if (lbl_801FF708->tail != NULL) {
-        e = (Ent800AA *)lbl_801AEEC0.cur;
-        if ((u8 *)e + 0x30 - lbl_801AEEC0.start > 0x40000) {
+        e = (Ent800AA *)p->cur;
+        if ((u32)((u8 *)e + 0x30 - p->start) > 0x40000) {
             e = NULL;
         } else {
-            lbl_801AEEC0.cur = (u8 *)e + 0x30;
-            lbl_801AEEC0.used = lbl_801AEEC0.cur - lbl_801AEEC0.start;
-            lbl_801AEEC0.count++;
+            p->cur = (u8 *)e + 0x30;
+            p->used = p->cur - p->start;
+            p->count++;
         }
         *(Ent800AA **)lbl_801FF708->tail = e;
     } else {
-        e = (Ent800AA *)lbl_801AEEC0.cur;
-        if ((u8 *)e + 0x30 - lbl_801AEEC0.start > 0x40000) {
+        e = (Ent800AA *)p->cur;
+        if ((u32)((u8 *)e + 0x30 - p->start) > 0x40000) {
             e = NULL;
         } else {
-            lbl_801AEEC0.cur = (u8 *)e + 0x30;
-            lbl_801AEEC0.used = lbl_801AEEC0.cur - lbl_801AEEC0.start;
-            lbl_801AEEC0.count++;
+            p->cur = (u8 *)e + 0x30;
+            p->used = p->cur - p->start;
+            p->count++;
         }
         lbl_801FF708->head = (u8 *)e;
     }
@@ -21046,7 +21059,6 @@ s32 fn_800C8FB4(s32 arg0, void *arg1v, void *arg2v, void *arg3v, void *arg4v) {
     char *arg1 = arg1v;
     char *t;
     s32 *f;
-    char *it;
     char *e;
     s32 n;
     char *node;
@@ -21082,12 +21094,12 @@ s32 fn_800C8FB4(s32 arg0, void *arg1v, void *arg2v, void *arg3v, void *arg4v) {
     *(char **)(node + 0xC) = *(char **)(cnt + 0xC);
     *(char **)(cnt + 0xC) = node + 4;
     *(s32 *)(cnt + 0x10) = *(s32 *)(cnt + 0x10) + 1;
-    it = *(char **)(cnt + 0xC);
-    while ((e = *(char **)it) != (char *)1) {
+    cnt = *(char **)(cnt + 0xC);
+    while ((e = *(char **)cnt) != (char *)1) {
         if (fn_800EEF54(arg1, e + 0x10) == 0) {
             n++;
         }
-        it = *(char **)(it + 8);
+        cnt = *(char **)(cnt + 8);
     }
     if (n > 1) {
         fn_800ED4AC(node + 0x30, lbl_801FEE88, 0x28, n, 0x29);
