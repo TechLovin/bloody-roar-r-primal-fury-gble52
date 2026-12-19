@@ -197,6 +197,7 @@ void fn_8002B078();
 void fn_80034170(void *);
 typedef struct HeapBlk { struct HeapBlk *next; struct HeapBlk *prev; u32 size; s32 used; } HeapBlk;
 extern f32 lbl_802002A0;
+typedef struct { s32 hdr; u8 *ents; u8 *srcs; u8 pad[0x20]; s32 n; } EntList;
 extern f32 lbl_802002C4;
 extern f32 lbl_8017C1B4[];
 extern u32 lbl_8017C3EC[];
@@ -4279,6 +4280,37 @@ void fn_80012BE4(void *arg0, u8 arg1, u8 arg2, u8 arg3, u8 arg4, s32 arg5) {
         break;
     }
     fn_8014B3A4(*(u32 *)((char *)arg0 + 0x28), 0, 5, 0x4000000);
+}
+
+void fn_80012D14(void *arg0, void *arg1, u32 arg2) {
+    extern void fn_8014B3A4(u32, int, int, int);
+    extern void fn_8014C1B8(void *, s32);
+    extern void fn_8014C3B8(void *, s32);
+    extern s32 fn_80163504(s32);
+    s32 i;
+    s32 off;
+    if (*(u32 *)arg0 & 0x1000) {
+        if (arg2 == 2) {
+            fn_80012BE4(arg1, 0x80, 0x80, 0x80, 0x80, 0x120);
+        }
+    } else {
+        if (arg2 == 2) {
+            fn_8014B3A4(*(u32 *)((u8 *)arg1 + 0x28), 0, fn_80163504(arg2), 0);
+            for (i = 0, off = 0; i < *(s32 *)((u8 *)arg0 + 0x34); i++, off += 0xB4) {
+                u8 *p = *(u8 **)((u8 *)arg0 + 0x38) + off;
+                if (*(u32 *)p & 0x10000) {
+                    fn_8014C3B8(*(void **)(p + 0xA8), 0x10);
+                }
+                p = *(u8 **)((u8 *)arg0 + 0x38) + off;
+                if (*(u32 *)p & 0x20000) {
+                    fn_8014C1B8(*(void **)(p + 0xA8), 0x10);
+                }
+            }
+            fn_80012BE4(arg1, 0x80, 0x80, 0x80, 0x20, 0x10);
+            return;
+        }
+        fn_8014B3A4(*(u32 *)((u8 *)arg1 + 0x28), 0, fn_80163504(arg2), 0);
+    }
 }
 
 typedef struct { u32 flags; } E54Node;
@@ -13742,8 +13774,8 @@ void fn_80098D20(u8 *arg0, Out98 *arg1) {
                 cnt++;
                 *(Node98 **)((u8 *)arg1->arr + k) = p;
                 k += 4;
-                off += 4;
                 p = p ? p->next : 0;
+                off += 4;
             }
         }
     } else {
