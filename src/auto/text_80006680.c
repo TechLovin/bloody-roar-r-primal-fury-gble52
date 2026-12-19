@@ -492,6 +492,19 @@ typedef struct ESlot { u32 flags; u8 pad4[0xA4]; EObj *obj; void *link; } ESlot;
 typedef struct EOwner { u32 flags; u8 pad4[0x2C]; void *f30; s32 count; ESlot *slots; } EOwner;
 typedef struct ENode { struct ENode *prev; struct ENode *next; } ENode;
 
+extern char lbl_801FE128, lbl_801FE130;
+static inline s32 eobj_check2(EObj *o) {
+    s32 r;
+    if (o == NULL) {
+        fn_801615F4(&lbl_801FE128, 0x232, &lbl_801FE130);
+    }
+    r = 0;
+    if (!(o->f14 & 0x800000) && (o->f14 & 0x40)) {
+        r = 1;
+    }
+    return r;
+}
+
 static inline s32 eobj_check(EObj *o) {
     s32 r;
     if (o == NULL) {
@@ -6697,11 +6710,11 @@ void fn_800260CC(s32 arg0) {
     for (i = 0; i < 16; i++) {
         for (j = 0; j < 8; j++) {
             s->w[i][j] = 0;
-            s->b[0][k + j] = 0;
+            *((u8 *)s + k + 0x420 + j) = 0;
         }
-        for (j = 8; j < 16; j++) {
-            s->w[i][j] = 0;
-            s->b[0][k + j] = 0;
+        for (j = 0; j < 8; j++) {
+            s->w[i][j + 8] = 0;
+            *((u8 *)s + k + 0x428 + j) = 0;
         }
         k += 16;
     }
@@ -14706,8 +14719,7 @@ s32 fn_800B6F9C(B6F9C_Ctx *arg0, s32 arg1, s32 arg2) {
         if (p == NULL) {
             fn_801615F4(&lbl_801FED58, 0x193, &lbl_801FED60);
         }
-        q = p->obj;
-        if (q != NULL) {
+        if ((q = p->obj) != NULL) {
             fn_801544DC(q);
             if (!(q->flags & 0x70000000)) {
                 ok = 1;
