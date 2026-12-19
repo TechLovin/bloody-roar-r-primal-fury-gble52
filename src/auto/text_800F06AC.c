@@ -9047,6 +9047,20 @@ s32 fn_801110D8(u8 *arg0, u8 *arg1) {
     return -0xA;
 }
 
+static inline s32 fn_801112F0_chk(u8 *cb, u8 *q) {
+    extern char lbl_801D10F8[];
+    s32 fn_800ED080(u8 *, u8 *, s32);
+    if (*q == 0xFF) {
+        return -4;
+    }
+    if (*(char **)(cb + 0x10C) == lbl_801D10F8
+        || (fn_800ED080(q, *(u8 **)(cb + 0x10C), 4) == 0
+            && fn_800ED080(q + 4, *(u8 **)(cb + 0x10C) + 4, 2) == 0)) {
+        return 0;
+    }
+    return -0xA;
+}
+
 #pragma peephole on
 s32 fn_80111170(void *arg0) {
     if ((u8) M2C_FIELD(arg0, u8 *, 0) == 0xFF) {
