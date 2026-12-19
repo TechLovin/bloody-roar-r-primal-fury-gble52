@@ -10378,6 +10378,12 @@ void fn_8001B954(void *arg0, s32 arg1) {
 }
 
 void fn_8001C1B8(void *, s32, s32);
+typedef struct { f32 x, y, z; } V3_1B978;
+static inline V3_1B978 fn_1B978_pos(f32 *m) {
+    V3_1B978 r;
+    r.x = m[3]; r.y = m[7]; r.z = m[11];
+    return r;
+}
 s32 fn_8001B978(void *arg0) {
     s32 fn_800474AC(f32 *, f32 *, s32);
     f32 fn_80047458(M2C_UNK);
