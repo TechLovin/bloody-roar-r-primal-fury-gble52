@@ -26507,8 +26507,9 @@ void fn_800A4700(s32 arg0) {
     extern void fn_8011B210(void *, s32, s32, s32, s32, s32, f32, f32, f32);
     extern void fn_8011B554(void *, s32);
     extern void fn_8011DD18(void *, s32, s32);
+    typedef struct { f32 x, y, z; } V3;
     f32 m[12];
-    f32 q[6];
+    V3 q[2];
     f32 tmp[12];
     char *b = lbl_80196940;
     char *a = lbl_801AEEC0;
@@ -26524,12 +26525,8 @@ void fn_800A4700(s32 arg0) {
     fn_8011BEE8(0, 3, 3);
     fn_8011C268(0, 0, 1, 0, 2);
     fn_80102F84(m);
-    q[0] = m[0];
-    q[1] = m[1];
-    q[2] = m[2];
-    q[3] = m[4];
-    q[4] = m[5];
-    q[5] = m[6];
+    q[0] = *(V3 *)&m[0];
+    q[1] = *(V3 *)&m[4];
     fn_8011BD88(2, q, 1, m[5]);
     fn_80118E40(0, 0, 4, 0x1E, 0, 0x7D);
     fn_80119110(2);
@@ -38710,5 +38707,3 @@ void *__va_arg(__va_list_struct *ap, unsigned char type) {
 }
 typedef struct Ent { s32 a; s32 b; s32 c; s32 d; u8 e; u8 pad; u16 f; s32 g; } Ent;
 extern void fn_800B1104(void);
-typedef struct { u8 pad0[4]; f32 f4; u8 pad8[0x18]; u32 f20; } S7358A;
-typedef struct { u8 pad0[0x98]; f32 f98; f32 f9C; f32 fA0; f32 fA4; f32 fA8; f32 fAC; } S7358B;
