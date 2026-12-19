@@ -14,14 +14,14 @@ typedef struct Obj8012BF34 {
     u8 pad64[4];
     u8 unk68;
     u8 pad69[0xA7];
-    u64 unk110;
-    u64 unk114;
+    u32 unk110;
+    u32 unk114;
 } Obj8012BF34;
 
 void fn_8012C364(Obj8012BF34 *);
 
 void fn_8012BF34(Obj8012BF34 *arg0) {
-    int done;
+    u32 done;
     if (arg0->unk4C == 1) {
         if (arg0->unk68 != 0 && arg0->unk54 != 0) {
             arg0->unk38 = arg0->unk60;
@@ -32,7 +32,7 @@ void fn_8012BF34(Obj8012BF34 *arg0) {
         } else {
             done = 0;
         }
-        if (done == 0 && (arg0->unk114 & 0x40000) != 0) {
+        if (done == 0 && (*(u64 *)&arg0->unk110 & 0x40000) != 0) {
             fn_8012C364(arg0);
         }
     }
