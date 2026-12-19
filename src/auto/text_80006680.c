@@ -1,5 +1,34 @@
 /* Functions from 0x80006680 to 0x800EBFE8, found by decomp-toolkit. */
 #include "common.h"
+typedef struct Fn6D1D8Slot {
+    s32 unk0;
+    u32 *unk4;
+    u8 pad8[0x50];
+    u32 *unk58;
+    u8 pad5C[4];
+} Fn6D1D8Slot;
+
+typedef struct Fn6D1D8Ctx {
+    u8 pad0[4];
+    s32 unk4;
+    u32 unk8;
+    s32 unkC;
+    u32 unk10;
+    u32 *unk14;
+    s32 unk18;
+    s32 unk1C;
+    s32 unk20;
+    s32 unk24;
+    s32 unk28;
+    s32 unk2C;
+} Fn6D1D8Ctx;
+
+typedef struct Fn6D1D8Obj {
+    u8 pad0[4];
+    s32 unk4;
+    u8 pad8[8];
+    Fn6D1D8Ctx *unk10;
+} Fn6D1D8Obj;
 typedef struct E5Node {
     s16 f0;
     s16 f2;
