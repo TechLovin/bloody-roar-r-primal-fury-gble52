@@ -8742,19 +8742,19 @@ s32 fn_80102C74(void) {
     return 0;
 }
 
-static inline s32 getCurrentFieldEvenOdd(void) {
-    volatile u16 *p = (volatile u16 *)0xCC00202C;
-    u8 *st;
-    u32 v, h, h2, x;
-    h = p[0] & 0x7FF;
+static inline u32 getCurrentHalfLine(void) {
+    u32 hcount, vcount0, vcount;
+    vcount = *(volatile u16 *)0xCC00202C & 0x7FF;
     do {
-        h2 = h;
-        h = p[0] & 0x7FF;
-        x = p[1] & 0x7FF;
-    } while (h2 != h);
-    st = lbl_801FFA48;
-    v = (h - 1) * 2 + (x - 1) / *(u16 *)(st + 0x1A);
-    if (v < *(u16 *)(st + 0x18)) return 1;
+        vcount0 = vcount;
+        vcount = *(volatile u16 *)0xCC00202C & 0x7FF;
+        hcount = *(volatile u16 *)0xCC00202E & 0x7FF;
+    } while (vcount0 != vcount);
+    return ((vcount - 1) * 2) + ((hcount - 1) / *(u16 *)(lbl_801FFA48 + 0x1A));
+}
+
+static inline s32 getCurrentFieldEvenOdd(void) {
+    if (getCurrentHalfLine() < *(u16 *)(lbl_801FFA48 + 0x18)) return 1;
     return 0;
 }
 
@@ -8763,7 +8763,7 @@ s32 fn_80102CDC(void) {
     s32 enabled;
     s32 r;
     enabled = OSDisableInterrupts();
-    r = fn_80102C74();
+    r = getCurrentFieldEvenOdd();
     OSRestoreInterrupts(enabled);
     return (r ^ 1) ^ (*(u16 *)(lbl_801D0BF0 + 0xA) & 1);
 }
@@ -13415,11 +13415,10 @@ void fn_8010C3EC(s32 arg0) {
     char *p = lbl_801D0ED8 + arg0 * 0x110;
     void (*cb)(s32, s32);
     s32 ok = !EXIDeselect(arg0);
-    s32 r;
+    s32 r = 0;
     EXIUnlock(arg0);
     cb = *(void (**)(s32, s32))(p + 0xC8);
     if (cb != 0) {
-        r = 0;
         *(s32 *)(p + 0xC8) = r;
         if (!ok && fn_800FEA7C(arg0) != 0) {
             r = 1;
@@ -15672,14 +15671,18 @@ s32 fn_80111E64(void *arg0, s32 arg1, s32 arg2, s32 arg3, void *arg4) {
 extern s32 fn_8010ECD8(s32, u16, void (*)(s32, s32));
 #pragma scheduling off
 void fn_80111F78(s32 arg0, s32 arg1) {
-    char *p = lbl_801D0ED8 + arg0 * 0x110;
-    void (*cb)(s32, s32) = *(void (**)(s32, s32))(p + 0xD0);
+    char *p;
+    void (*cb)(s32, s32);
+    if (arg1 < 0) goto err;
+    p = lbl_801D0ED8 + arg0 * 0x110;
+    cb = *(void (**)(s32, s32))(p + 0xD0);
     *(void (**)(s32, s32))(p + 0xD0) = 0;
-    if (arg1 < 0 || (arg1 = fn_8010ECD8(arg0, *(u16 *)(p + 0xBE), cb)) < 0) {
-        fn_8010D1C4((s32 *)p, arg1);
-        if (cb != 0) {
-            cb(arg0, arg1);
-        }
+    arg1 = fn_8010ECD8(arg0, *(u16 *)(p + 0xBE), cb);
+    if (arg1 >= 0) return;
+err:
+    fn_8010D1C4((s32 *)p, arg1);
+    if (cb != 0) {
+        cb(arg0, arg1);
     }
 }
 #pragma scheduling reset
