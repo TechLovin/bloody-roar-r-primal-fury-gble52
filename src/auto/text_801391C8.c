@@ -1,5 +1,14 @@
 /* Functions from 0x801391C8 to 0x8017882C, found by decomp-toolkit. */
 #include "common.h"
+typedef struct RcObj636FC { void **vtbl; u16 cnt; } RcObj636FC;
+static inline int dec_ref_801636FC(RcObj636FC *o) {
+    u16 c = o->cnt;
+    if (c == 0xFFFF) {
+        return 1;
+    }
+    o->cnt = c - 1;
+    return c == 0;
+}
 typedef struct TexInfo { u32 unk0; u32 unk4; s32 unk8; u16 unkC; } TexInfo;
 typedef struct DrawInfo { u32 unk0; u16 unk4; u16 unk6; s32 unk8; u32 unkC; f32 unk10; f32 unk14; } DrawInfo;
 typedef struct MatInfo { s32 unk0; f32 unk4; u8 unk8; u8 unk9; s32 unkC; } MatInfo;
@@ -12341,6 +12350,7 @@ int fn_80157948(void *arg0, int arg1) {
     extern char lbl_801FB590[];
     extern char lbl_801FF2E8;
     extern char lbl_801FF2F0;
+    s32 pad[2];
     int *p = (int *)fn_80154220(lbl_801FB590);
     if (p == 0) {
         fn_801615F4(&lbl_801FF2E8, 0x4C, &lbl_801FF2F0);
