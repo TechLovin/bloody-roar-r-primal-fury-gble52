@@ -1266,6 +1266,7 @@ s32 fn_801393A4(u8 *arg0, u8 *arg1) {
     return 0;
 }
 
+#pragma dont_inline on
 void **fn_801394B4(void **arg0) {
     extern u32 fn_8015B148();
     extern void **fn_8015B08C();
