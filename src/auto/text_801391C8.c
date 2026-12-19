@@ -1,5 +1,6 @@
 /* Functions from 0x801391C8 to 0x8017882C, found by decomp-toolkit. */
 #include "common.h"
+static inline int fn_8014BC2C_z(u16 *c) { return *c == 0; }
 typedef struct P8 { u8 *a; u8 *b; s32 c, d, e, f, g; u16 h; u16 pad; s32 i, j, k; s32 t0, t1; } P8;
 #define DEC2(c, tabo, rd, outv, sh) { \
     u8 *t_ = *(u8 **)((c) + tabo); \
@@ -7651,24 +7652,27 @@ s32 fn_80145A24(void *arg0) {
 
 void fn_80145A40(Node145A40 *p, f32 arg) {
     extern f32 lbl_80201B78;
-    while (p != NULL) {
-        if (p != NULL) {
-            p->f4 = p->f8;
-            p->f1C = (f32)p->f18 + arg;
-            p->f11 = 0;
-            p->f12 = 0;
-            p->flags &= ~0x40;
-            p->f16 = 0;
-            p->f1A = 0;
-            p->f20 = lbl_80201B78;
-            p->f24 = lbl_80201B78;
-            p->f28 = lbl_80201B78;
-            p->f2C = lbl_80201B78;
+    if (p != NULL) {
+        f32 z = lbl_80201B78;
+        while (p != NULL) {
             if (p != NULL) {
-                p->flags = (p->flags & 0xF0) | 1;
+                p->f4 = p->f8;
+                p->f1C = (f32)p->f18 + arg;
+                p->f11 = 0;
+                p->f12 = 0;
+                p->flags &= ~0x40;
+                p->f16 = 0;
+                p->f1A = 0;
+                p->f20 = z;
+                p->f24 = z;
+                p->f28 = z;
+                p->f2C = z;
+                if (p != NULL) {
+                    p->flags = (p->flags & 0xF0) | 1;
+                }
             }
+            p = p->next;
         }
-        p = p->next;
     }
 }
 
@@ -21583,16 +21587,16 @@ s32 fn_8017075C(RcObj *arg0, RcObj *arg1) {
 }
 
 s32 fn_80170798(RcObj *arg0) {
-    u32 r;
     RcObj *p;
+    u32 r;
     if (arg0->unk8C == NULL) {
         return -1;
     }
     r = --arg0->unk8C->refs;
     if (r == 0) {
         p = arg0->unk8C;
-        if (p->dtor != NULL) {
-            p->dtor(p);
+        if (arg0->unk8C->dtor != NULL) {
+            arg0->unk8C->dtor(p);
         }
         p->next = lbl_802000D8;
         lbl_802000D8 = p;
@@ -21664,10 +21668,10 @@ extern f32 lbl_80202004;
 extern u32 lbl_801FCD48[];
 extern void *lbl_802000E0;
 void fn_801709F8(void) {
-    s32 i;
     u32 *c;
     u32 *a = lbl_801FCD48;
     u32 *b;
+    s32 i;
     PoolObj *p;
     p = lbl_802000E0;
     while (p != NULL) {
