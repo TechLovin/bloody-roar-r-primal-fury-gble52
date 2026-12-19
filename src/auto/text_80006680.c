@@ -10,6 +10,7 @@ extern s32 lbl_80200B10, lbl_80200B14, lbl_80200B18, lbl_80200B1C;
 
 s32 fn_8008ED30(void);
 extern char lbl_801CC700[];
+s32 fn_800EB5F4(u8 *arg0, s32 arg1);
 void fn_8017795C(void *, s32 *, s32);
 void fn_80177E5C(void *, s32 *, s32, s32);
 void fn_80177E80(void *, s32 *, s32, s32, s32);
