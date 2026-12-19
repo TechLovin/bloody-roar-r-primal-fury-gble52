@@ -5385,10 +5385,10 @@ s32 fn_800FBD10(s32 commit, u32 offset) {
                 *(u16 *)(sram + 2) += ~*p;
             }
         }
-        flush = (u32 *)(sram + 0x40);
-        if (*flush > offset) {
-            *flush = offset;
+        if (offset < *(u32 *)(sram + 0x40)) {
+            *(u32 *)(sram + 0x40) = offset;
         }
+        flush = (u32 *)(sram + 0x40);
         {
             u32 err = *flush;
             char *buf;
@@ -12460,14 +12460,6 @@ s32 fn_8010D838(void) {
         return 4;
     }
     return r;
-}
-
-static inline u32 lfsr_step(u32 r, u32 n) {
-    u32 i;
-    for (i = 0; i < n; i++) {
-        r = (r << 1) | ((~(r ^ (r << 7) ^ (r << 15) ^ (r << 23)) >> 30) & 2);
-    }
-    return r | (~(r ^ (r << 7) ^ (r << 15) ^ (r << 23)) >> 31);
 }
 
 void fn_8010E408(u32 arg0) {
