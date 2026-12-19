@@ -2423,11 +2423,11 @@ void fn_8014167C(void *arg0) {
     extern LNode14167C *fn_801579CC(LNode14167C *, void *);
     extern void fn_801417DC(void *);
     extern void fn_801615F4(void *, int, void *);
-    Obj14167C *o = arg0;
     LNode14167C *n;
     LNode14167C **pp;
-    u8 prio;
     void *d;
+    u8 prio;
+    Obj14167C *o = arg0;
     if (o != 0) {
         for (n = lbl_801FFEE4; n != 0; n = n->next) {
             if ((void *)n->data == o) {
@@ -5716,10 +5716,11 @@ void fn_801552C8(u32 arg0, s32 arg1) {
     extern void *fn_80156030(int, void *, int);
     extern M2C_UNK lbl_801FF258;
     extern char lbl_801A6D68[];
-    S552 *a = (S552 *)arg0;
     T552 *b = (T552 *)arg1;
+    S552 *a = (S552 *)arg0;
     char *base = lbl_801A6D68;
     u16 *p;
+    s32 pad[2];
     for (; a != NULL && b != NULL; a = a->next, b = b->next) {
         if (a != NULL && b != NULL) {
             switch (a->flags & 0x70000000) {
