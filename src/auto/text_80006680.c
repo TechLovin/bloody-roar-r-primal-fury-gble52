@@ -10274,7 +10274,6 @@ void fn_8006CA4C(Obj6C *o, s32 a, s32 b, s32 c) {
 }
 
 extern void fn_8006C8D0(void *, s32, s32, s32);
-extern void fn_8006D0BC(void);
 extern void *fn_8000F478(s32, s32);
 void fn_8006CB08(void *arg0, s32 arg1) {
     char *t = *(char **)((char *)arg0 + 0x10);
