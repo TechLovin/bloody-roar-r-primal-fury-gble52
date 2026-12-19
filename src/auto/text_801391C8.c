@@ -69,6 +69,7 @@ static inline void **make8014B558(u32 *p, void *owner) {
 }
 extern void fn_8014D598(void *);
 typedef struct { u8 p0[0x44]; f32 f44; u8 p48[8]; f32 f50; f32 f54; u8 p58[8]; f32 f60; f32 f64; u8 p68[8]; f32 f70; f32 *f74; u8 p78[8]; s32 f80; } O8014D598b;
+typedef struct { u8 pad[0x80]; u32 f80; } O8014D598c;
 typedef struct { u8 p0[0x50]; void (*f50)(s32, s32, void *); } V8014D598;
 typedef struct { V8014D598 *vt; u8 p4[8]; O8014D598b *fC; u8 p10[4]; u32 flags; u8 p18[0x38]; f32 f50; u8 p54[0xC]; f32 f60; u8 p64[0xC]; f32 f70; u8 p74[0xC]; s32 f80; } O8014D598;
 extern f32 lbl_80201BD8;
@@ -7346,6 +7347,87 @@ void fn_8014C688(void *arg0) {
 s32 fn_8014C834(void) {
     extern s32 lbl_801FFF3C;
     return lbl_801FFF3C;
+}
+
+extern void fn_8014C83C(void *);
+extern void fn_8014D028(void *);
+extern void *fn_80154524(void *, u32, u32);
+extern void fn_801551AC(void *, s32, void (*)(s32, s32, void *));
+void fn_8014D598(void *arg0) {
+    O8014D598 *o = arg0;
+    f32 sp28[3];
+    f32 sp1C[3];
+    f32 sp10[3];
+    volatile f32 y;
+    f32 d;
+    f64 r;
+    f32 s;
+    O8014D598b *b;
+    void *p;
+    s32 t;
+
+    ((void (*)(void *))((void **)o->vt)[0x40 / 4])(o);
+    o->flags &= ~0x40;
+    if (!(o->flags & 0x800000)) {
+        switch (o->flags & 0x600000) {
+        case 0x200000:
+            fn_8014C83C(o);
+            break;
+        case 0x400000:
+            fn_8014D028(o);
+            break;
+        case 0x600000:
+            b = o->fC;
+            s = lbl_80201BE8;
+            if (b != NULL) {
+                p = fn_80154524((void *) b->f80, 0x40000000, 0);
+                if (p != NULL) {
+                    sp1C[0] = b->f50;
+                    sp1C[1] = b->f60;
+                    sp1C[2] = b->f70;
+                    sp10[0] = b->f44;
+                    sp10[1] = b->f54;
+                    sp10[2] = b->f64;
+                    d = lbl_80201BE8 / (lbl_80201C04 + fn_80103C30(sp10, sp10));
+                    if (d > lbl_80201BD8) {
+                        r = __frsqrte(d);
+                        r = lbl_80201BF0 * r * (lbl_80201C08 - ((f64) d * (r * r)));
+                        r = lbl_80201BF0 * r * (lbl_80201C08 - ((f64) d * (r * r)));
+                        r = lbl_80201BF0 * r * (lbl_80201C08 - ((f64) d * (r * r)));
+                        y = (f32) ((f64) d * r);
+                        d = y;
+                    }
+                    fn_80103B7C(sp10, sp10, d);
+                    if (b->f74 != NULL) {
+                        s = *b->f74;
+                    }
+                    fn_80103B7C(sp10, sp10, ((f32 *) p)[2] * s);
+                    fn_80103B34(sp1C, sp10, sp28);
+                    o->f50 = sp28[0];
+                    o->f60 = sp28[1];
+                    o->f70 = sp28[2];
+                }
+            }
+            break;
+        default:
+            if (o->f80 != 0 && o != NULL && o->f80 != 0) {
+                fn_801551AC((void *) o->f80, (s32) o, o->vt->f50);
+                if (o == NULL) {
+                    fn_801615F4(&lbl_801FF148, 0x232, &lbl_801FF150);
+                }
+                t = 0;
+                if (!(o->flags & 0x800000) && (o->flags & 0x40)) {
+                    t = 1;
+                }
+                if (t != 0) {
+                    ((void (*)(void *))((void **)o->vt)[0x40 / 4])(o);
+                    o->flags &= ~0x40;
+                }
+            }
+            break;
+        }
+        o->flags &= ~0x40;
+    }
 }
 
 void fn_8014D808(void *arg0) {
