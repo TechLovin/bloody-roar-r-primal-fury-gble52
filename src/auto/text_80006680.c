@@ -17336,7 +17336,7 @@ extern s32 lbl_80200B28, lbl_80200B2C;
 extern s32 lbl_801FF570;
 extern u8 lbl_80200B20;
 s32 fn_8005A43C(void *unused, char *arg) {
-    s32 mask[3];
+    s32 mask[2];
     s32 i;
     u32 *pad;
     s32 *a = (s32 *)arg;
@@ -17370,7 +17370,7 @@ s32 fn_8005A43C(void *unused, char *arg) {
                         break;
                     } while (1);
                     {
-                        u8 c = (&lbl_80200B20)[a[0x17C / 4 + i]];
+                        long c = (&lbl_80200B20)[a[0x17C / 4 + i]];
                         *(u32 *)(o + 0x128) = c | (c << 8);
                     }
                     *(s32 *)(o + 0x60) = -1;
@@ -27209,6 +27209,54 @@ void fn_800B8288(u8 *arg0, B8288Ent *arg1, s32 arg2, f32 *arg3) {
         }
     }
 }
+
+void fn_800B848C(u8 *arg0, B8288Ent *arg1, s32 arg2) {
+    extern s32 fn_80006854(f32, f32);
+    extern f32 lbl_802011F8;
+    extern f32 lbl_80201218;
+    extern f32 lbl_80201248;
+    extern f64 lbl_80201290;
+    extern f64 lbl_80201298;
+    extern f32 lbl_80201288;
+    f32 v[3];
+    f32 w[3];
+    s16 i;
+    if (*(u32 *)(arg0 + 4) & 0x10) {
+        i = *(s16 *)(*(u8 **)(arg0 + 0xC) + 0x20);
+        if (i >= 0) {
+            f32 d;
+            fn_800B0A8C((void *)fn_800B10FC(arg1[i].unkA8), v);
+            fn_800B0A8C((void *)fn_800B10FC(arg1[arg2].unkA8), w);
+            v[0] -= w[0];
+            v[1] -= w[1];
+            v[2] -= w[2];
+            fn_800B0D54(v, v, 0x78);
+            fn_800B0BC8(v, lbl_801A8D78 + 0xC90, v);
+            v[1] = lbl_80201288 * (f32) fn_80006854(v[2], v[1]);
+            d = v[1] * v[1] + v[2] * v[2];
+            if (d > lbl_802011F8) {
+                volatile f32 s;
+                f64 r = __frsqrte(d);
+                r = lbl_80201290 * r * -(((f64) d * (r * r)) - lbl_80201298);
+                r = lbl_80201290 * r * -(((f64) d * (r * r)) - lbl_80201298);
+                r = lbl_80201290 * r * -(((f64) d * (r * r)) - lbl_80201298);
+                s = (f32) ((f64) d * r);
+                d = s;
+            }
+            v[0] = lbl_80201288 * (f32) fn_80006854(d, v[0]);
+            v[2] = lbl_802011F8;
+            *(f32 *)(arg0 + 0x54) = v[1];
+        } else {
+            f32 a = fabs_bits((f32) i);
+            if (a > lbl_80201218) {
+                a -= lbl_80201248;
+            }
+            *(f32 *)(arg0 + 0x54) = a;
+        }
+        *(u32 *)(arg0 + 4) &= ~0x10;
+    }
+}
+
 #pragma pop
 void fn_800BB0CC(char *arg0, s32 arg1) {
     char *p;
