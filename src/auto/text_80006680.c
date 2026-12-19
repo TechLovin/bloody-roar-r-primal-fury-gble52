@@ -4595,7 +4595,7 @@ void fn_8001762C(s32 arg0, s32 arg1, s32 arg2, LstHead *arg3) {
     }
 }
 
-void fn_800176BC(LstHead *arg0) {
+f32 fn_800176BC(LstHead *arg0) {
     f32 best = lbl_802002D4;
     struct { u8 pad[0x860]; void *grp; void *slot; } *g = (void *)lbl_801A8D78;
     s32 i;
@@ -4616,6 +4616,7 @@ void fn_800176BC(LstHead *arg0) {
             }
         }
     }
+    return best;
 }
 
 void *fn_80017D7C(s32 *arg0, s32 arg1, s32 arg2, LstHead *arg3) {
@@ -14966,6 +14967,7 @@ s32 *fn_800DB118(s32 a, u8 *arg1, s32 *arg2) {
     extern void fn_80008544(s32, s32, s32);
     extern s32 fn_800C5B7C(void *, void *, s32);
     extern void fn_801038DC(s32, f32 *, void *);
+    void (*f)(f32 *, s32, s32) = (void (*)(f32 *, s32, s32))fn_800C546C;
     f32 sp[3];
     s32 r31 = fn_800C5B7C(*(void **)(arg1 + 0x10C), *(void **)(arg1 + 0x108), arg2[1]);
     s32 y;
@@ -14975,7 +14977,7 @@ s32 *fn_800DB118(s32 a, u8 *arg1, s32 *arg2) {
     } else {
         y = arg2[3] * 16;
     }
-    fn_800C546C(sp, -(arg2[2] * 16 - 0x8000), y + 0x4000);
+    f(sp, -(arg2[2] * 16 - 0x8000), y + 0x4000);
     fn_801038DC(r31, sp, lbl_801A8D78 + 0xF60);
     *(s32 *)(lbl_801A8D78 + 0x864) = fn_800C5B7C(*(void **)(arg1 + 0x10C), *(void **)(arg1 + 0x108), arg2[0]);
     *(s32 *)(lbl_801A8D78 + 0x60) = arg2[0];
