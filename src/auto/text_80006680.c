@@ -117,6 +117,9 @@ static inline f32 fn_800B0BC8_abs(f32 x) {
     *(u32 *)&x &= 0x7FFFFFFF;
     return x;
 }
+static inline s32 abs_s32(s32 x) {
+    return (x >> 31 ^ x) - (x >> 31);
+}
 #define FN_CP(d, s, n) do { u32 _n = (n); void *_s = (s); memcpy((d), _s, _n); } while (0)
 #define VM_BASE (*(s32 *)(*(u8 **)((u8 *)a0 + 0x10) + 0x5C))
 #define VM_SP (*(s32 **)(a1 + 0x5C))
@@ -14003,9 +14006,11 @@ void fn_8001E30C(char *self, int arg) {
         break;
     case 5:
         f = *(u32 *)(self + 0x818) & 8;
-        h = *(u16 *)(self + 0x376);
-        if (f == 0 && (h & 0x200) && (h & 0x30) && f == 0) {
-            fn_8001E194(self, 1);
+        if (f == 0) {
+            h = *(u16 *)(self + 0x376);
+            if ((h & 0x200) && (h & 0x30) && f == 0) {
+                fn_8001E194(self, 1);
+            }
         }
         break;
     }
@@ -29899,11 +29904,10 @@ void fn_80143408(void *);
 void fn_80045AB4(void *arg0, void *arg1) {
     char *p = arg0;
     char *q = arg1;
-    f32 f;
+    f32 f = *(f32 *)(p + 0x54);
+    f32 s;
     if (*(u32 *)p & 0x10000) {
         f = lbl_80200708;
-    } else {
-        f = *(f32 *)(p + 0x54);
     }
     if (*(u32 *)p & 0x10) {
         *(u32 *)p &= ~0x10;
@@ -29918,9 +29922,10 @@ void fn_80045AB4(void *arg0, void *arg1) {
     fn_80143408(arg1);
     if (*(s32 *)(p + 0x2C) == 0) {
         *(s32 *)(p + 0x2C) = *(s32 *)(p + 0x28);
-        *(f32 *)(p + 0xD4) = *(f32 *)(p + 0xD4) * lbl_80200834;
-        *(f32 *)(p + 0xD8) = *(f32 *)(p + 0xD8) * lbl_80200834;
-        *(f32 *)(p + 0xDC) = *(f32 *)(p + 0xDC) * lbl_80200834;
+        s = lbl_80200834;
+        *(f32 *)(p + 0xD4) = *(f32 *)(p + 0xD4) * s;
+        *(f32 *)(p + 0xD8) = *(f32 *)(p + 0xD8) * s;
+        *(f32 *)(p + 0xDC) = *(f32 *)(p + 0xDC) * s;
         *(f32 *)(q + 0x60) += *(f32 *)(p + 0xD4);
         *(f32 *)(q + 0x70) += *(f32 *)(p + 0xD8);
         *(f32 *)(q + 0x80) += *(f32 *)(p + 0xDC);
