@@ -835,6 +835,14 @@ typedef struct PageRange {
     s16 start, end;
 } PageRange;
 
+typedef struct BcNode {
+    struct BcNode *next;
+    u8 *entries;
+    s16 count;
+    s16 sel;
+    char name[1];
+} BcNode;
+
 typedef struct Lbl80178CE8 {
     u8 pad[0xD34];
     PageRange ranges[1];
@@ -31846,6 +31854,101 @@ void fn_800A3484(void) {
     fn_800B16DC(p, (s32)fn_800A0128, 8, 0xF0);
     p = fn_80007F88(0xF, fn_8009ACAC, 0xA8);
     *p = 0;
+}
+
+extern s32 fn_800B1894(s32 *, s32, s32);
+extern u8 lbl_801ADEBC[];
+extern s32 lbl_801FF6F8;
+extern char lbl_801FEC18[];
+extern char lbl_801FECC4[];
+extern char lbl_801FECCC[];
+s32 fn_800A3574(s32 *arg0, u32 arg1) {
+    s32 g = *(s32 *)((u8 *)&lbl_801AAFF8 + 0x668);
+    St80026 *s = (St80026 *)&lbl_801AB6B0;
+    char *b = lbl_80189460;
+    if (arg1 != 0) {
+        if (arg1 & 1) {
+            *arg0 = 0xF0;
+            return 1;
+        }
+        return 0;
+    }
+    switch (*arg0) {
+    case 0:
+        if (g != 0) {
+            fn_80025FD0(lbl_801ADEBC, 0);
+            *arg0 += 1;
+        case 1:
+            if (g != 0) {
+                fn_80026370();
+                fn_800265E4(1);
+                if (lbl_801AA1F8[0] != 0) {
+                    if (!(s->fC & 2)) {
+                        if ((lbl_801A8C34[9] & 0x900) == 0x900) {
+                            if (lbl_801A8C34[10] & 0x600) {
+                                fn_80026594();
+                            }
+                        } else if (lbl_801A8C34[9] & 0x800) {
+                            if (s->fC & 0x81) {
+                                if (lbl_801A8C34[10] & 0x200) {
+                                    fn_80026200(0x10);
+                                    fn_800261E8(0x20);
+                                } else if (lbl_801A8C34[10] & 0x400) {
+                                    fn_80026200(0x20);
+                                    fn_800261E8(0x10);
+                                }
+                            }
+                        } else if (lbl_801A8C34[9] & 0x100) {
+                            fn_800B1894(&lbl_801FF6F8, 1, 0x100);
+                            if (lbl_801A8C34[10] & 0x200) {
+                                fn_800260CC(lbl_801FF6F8);
+                            } else if (lbl_801A8C34[10] & 0x400) {
+                                lbl_801FF6F8 = *(s32 *)((u8 *)g + 0x230);
+                                fn_800260CC(lbl_801FF6F8);
+                            }
+                        } else if (lbl_801A8C34[10] & 0x200) {
+                            *s->f524 = 0;
+                        } else if (lbl_801A8C34[10] & 0x400) {
+                            fn_80026200(0x80);
+                        }
+                    } else if ((s->fC & 0x80) && !(s->fC & 1) && (lbl_801A8C34[10] & 0x1000)) {
+                        s->fC = s->fC & ~0x40;
+                    }
+                }
+                fn_800087DC(0x10, 0x40);
+                fn_80008924(b + 0xD460, lbl_801FF6F8, s->f10, s->f14);
+                if (s->fC & 0x10) {
+                    fn_80008924(b + 0xD47C);
+                } else if (s->fC & 0x20) {
+                    fn_80008924(b + 0xD488);
+                } else if (s->fC & 1) {
+                    fn_80008924(b + 0xD494);
+                }
+                if (s->fC & 0x80) {
+                    fn_80008924(lbl_801FECC4);
+                }
+                if (s->fC & 2) {
+                    fn_80008924(lbl_801FECCC);
+                }
+                if (s->fC & 8) {
+                    fn_800088F4(0xFF, 0, 0, 0xFF);
+                    fn_80008924(b + 0xD4A0);
+                }
+                fn_80008924(lbl_801FEC18);
+                fn_800088F4(0xFF, 0xFF, 0xFF, 0xFF);
+                fn_80008924(b + 0xD4B0, *(s32 *)((u8 *)g + 0x230), *(s32 *)((u8 *)g + 0x21C));
+                fn_800264A8(0);
+                fn_800087DC(0x10, 0x18);
+            }
+        }
+        break;
+    case 0xF0:
+        *arg0 = 0xF1;
+    case 0xF1:
+        fn_800085D0(arg0);
+        break;
+    }
+    return 0;
 }
 
 s32 fn_800A38E0(void) {
