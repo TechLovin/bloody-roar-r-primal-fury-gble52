@@ -13,8 +13,8 @@ void fn_801240B4(s32, u8, s32);
 void fn_8012419C(s32, u8, u16);
 void fn_80133748(SndObj *obj, f32 a, f32 b, f32 c, f32 d, f32 e) {
     s32 h = obj->handle;
-    u8 *p;
     u8 i;
+    u8 *p;
     f32 t;
     s32 v;
     if (obj->flags & 0x100000) {
