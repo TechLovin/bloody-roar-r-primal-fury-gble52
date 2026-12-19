@@ -49273,8 +49273,8 @@ void fn_8009EBF8(f32 *p, u32 c0, u32 c1, f32 d) {
     void fn_8013CC18(u32);
     void fn_80118498(u32, u32);
     void fn_8011DCDC(u32);
-    u32 fn_80145108();
-    void fn_8014428C(void *);
+    void *fn_80145108();
+    void fn_8014428C(void *, void *);
     void fn_8011DC60(void *, u32);
     void fn_8013CCF0(u32, u32);
     f32 sp30[12];
@@ -49289,20 +49289,16 @@ void fn_8009EBF8(f32 *p, u32 c0, u32 c1, f32 d) {
     fn_80118498(9, 1);
     fn_80118498(0xB, 1);
     fn_8011DCDC(0);
-    fn_80145108();
-    fn_8014428C(sp30);
+    fn_8014428C(fn_80145108(), sp30);
     fn_8011DC60(sp30, 0);
     fn_8013CCF0(6, 5);
     fn_80119668(0xA8, 0, 6);
-    x = p[0];
-    z = p[2];
-    y = p[1];
-    GXWGFifoF.f32 = x + d; GXWGFifoF.f32 = y; GXWGFifoF.f32 = z; GXWGFifoF.u32 = c0;
-    GXWGFifoF.f32 = x - d; GXWGFifoF.f32 = y; GXWGFifoF.f32 = z; GXWGFifoF.u32 = c0;
-    GXWGFifoF.f32 = x; GXWGFifoF.f32 = y + d; GXWGFifoF.f32 = z; GXWGFifoF.u32 = c0;
-    GXWGFifoF.f32 = x; GXWGFifoF.f32 = y - d; GXWGFifoF.f32 = z; GXWGFifoF.u32 = c0;
-    GXWGFifoF.f32 = x; GXWGFifoF.f32 = y; GXWGFifoF.f32 = z + d; GXWGFifoF.u32 = c1;
-    GXWGFifoF.f32 = x; GXWGFifoF.f32 = y; GXWGFifoF.f32 = z - d; GXWGFifoF.u32 = c1;
+    GXWGFifoF.f32 = p[0] + d; GXWGFifoF.f32 = p[1]; GXWGFifoF.f32 = p[2]; GXWGFifoF.u32 = c0;
+    GXWGFifoF.f32 = p[0] - d; GXWGFifoF.f32 = p[1]; GXWGFifoF.f32 = p[2]; GXWGFifoF.u32 = c0;
+    GXWGFifoF.f32 = p[0]; GXWGFifoF.f32 = p[1] + d; GXWGFifoF.f32 = p[2]; GXWGFifoF.u32 = c0;
+    GXWGFifoF.f32 = p[0]; GXWGFifoF.f32 = p[1] - d; GXWGFifoF.f32 = p[2]; GXWGFifoF.u32 = c0;
+    GXWGFifoF.f32 = p[0]; GXWGFifoF.f32 = p[1]; GXWGFifoF.f32 = p[2] + d; GXWGFifoF.u32 = c1;
+    GXWGFifoF.f32 = p[0]; GXWGFifoF.f32 = p[1]; GXWGFifoF.f32 = p[2] - d; GXWGFifoF.u32 = c1;
 }
 
 void fn_8009ED64(u32 arg0, u32 arg1) {
@@ -59164,8 +59160,8 @@ s32 fn_800BE0BC(s32 arg0) {
     extern s32 lbl_801FF7C8[2];
     extern s32 lbl_801FF7F8[2];
     s32 t;
-    s32 *temp_r29;
     s32 *temp_r30;
+    s32 *temp_r29;
     s32 var_r28;
     s32 var_r27;
     s32 var_r26;
