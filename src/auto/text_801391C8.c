@@ -35,6 +35,8 @@ typedef struct F980Obj {
 } F980Obj;
 extern void fn_8013F9F8(void *, void *, s32, s32, s32, s32);
 typedef struct S9E0Src { struct S9E0Src *next; s32 f4; s32 f8; s32 fC; s32 *f10; u8 pad14[2]; u16 f16; } S9E0Src;
+typedef struct NodeFB0 { u8 pad0[0x34]; struct NodeFB0 *next; s32 name; } NodeFB0;
+typedef NodeFB0 *(*CreateFB0)(char *, void *);
 extern s32 fn_8013F7BC(s32);
 extern void fn_8013C52C(u32);
 extern s32 fn_80157BD0(s32);
