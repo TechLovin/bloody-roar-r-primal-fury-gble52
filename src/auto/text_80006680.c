@@ -452,6 +452,7 @@ extern s32 lbl_801FF4D0, lbl_801FF4D4, lbl_801FF4DC, lbl_801FF4E0;
 extern void *lbl_801FF4D8;
 extern void *lbl_801FF4E4;
 
+extern void fn_80102FB0(void *, void *);
 typedef struct EVt { u8 pad[0x40]; void *f40; } EVt;
 typedef struct EObj { EVt *vt; u8 pad4[0x10]; u32 f14; void *f18; u8 pad1C[0x68]; void *f84; } EObj;
 typedef struct ESlot { u32 flags; u8 pad4[0xA4]; EObj *obj; void *link; } ESlot;
@@ -7662,20 +7663,23 @@ void fn_80039F24(u8 *arg0) {
 void fn_8003A254(void *arg0) {
     extern void fn_800125D4(void *, f32 *);
     extern f32 lbl_80200660;
-    f32 v[3];
     f32 w[3];
+    f32 v[3];
     char *p;
-    if (M2C_FIELD(arg0, s32 *, 0x134) & 0x60000) {
-        M2C_FIELD(arg0, s32 *, 0x134) &= 0xFFF9FFFF;
+    s32 f;
+    f = M2C_FIELD(arg0, s32 *, 0x134);
+    if (f & 0x60000) {
+        M2C_FIELD(arg0, s32 *, 0x134) = f & 0xFFFDFFFF;
         v[0] = *(f32 *)(*(char **)(*(char **)((char *)arg0 + 0x38) + 0x108) + 0xC8) - *(f32 *)(*(char **)((char *)arg0 + 0x108) + 0xC8);
         v[1] = *(f32 *)(*(char **)(*(char **)((char *)arg0 + 0x38) + 0x108) + 0xA8) - *(f32 *)(*(char **)((char *)arg0 + 0x108) + 0xA8);
         v[2] = *(f32 *)(*(char **)(*(char **)((char *)arg0 + 0x38) + 0x108) + 0xB8) - *(f32 *)(*(char **)((char *)arg0 + 0x108) + 0xB8);
         fn_800125D4(*(void **)((char *)arg0 + 0x108), v);
         fn_80012B20(*(char **)((char *)arg0 + 0x108));
     }
-    if (M2C_FIELD(arg0, s32 *, 0x134) & 0x80) {
-        M2C_FIELD(arg0, s32 *, 0x134) &= 0xFFFFFF7F;
+    f = M2C_FIELD(arg0, s32 *, 0x134);
+    if (f & 0x80) {
         p = *(char **)(*(char **)(*(char **)(*(char **)((char *)arg0 + 0x38) + 0x108) + 0x38) + 0x2C4) + 0x44;
+        M2C_FIELD(arg0, s32 *, 0x134) = f & 0xFFFFFF7F;
         w[0] = *(f32 *)(p + 0xC) - *(f32 *)(*(char **)((char *)arg0 + 0x108) + 0xC8);
         w[2] = *(f32 *)(p + 0x2C) - *(f32 *)(*(char **)((char *)arg0 + 0x108) + 0xB8);
         w[1] = lbl_80200660;
@@ -16644,25 +16648,20 @@ void *fn_800D9540(void *unused, u8 *arg0, u8 *arg1) {
     }
     r = fn_800DB7BC(arg0, fn_800C5B7C(*(void **)(arg0 + 0x10C), *(void **)(arg0 + 0x108), *(s32 *)arg1), *(s32 *)(arg1 + 4), *(s32 *)(arg1 + 8), *(s32 *)(arg1 + 0xC));
     if (r != NULL) {
+        u32 v;
         *(f32 *)(r + 0x38) = *(f32 *)(arg1 + 0x10);
         *(f32 *)(r + 0x3C) = *(f32 *)(arg1 + 0x14);
         *(f32 *)(r + 0x40) = *(f32 *)(arg1 + 0x18);
-        {
-            u32 v = *(u32 *)(arg1 + 0x1C);
-            u8 a = v >> 24, b = v >> 16, c = v >> 8, d = v;
-            r[0x4C] = a;
-            r[0x4D] = b;
-            r[0x4E] = c;
-            r[0x4F] = d;
-        }
-        {
-            u32 v = *(u32 *)(arg1 + 0x20);
-            u8 a = v >> 24, b = v >> 16, c = v >> 8, d = v;
-            r[0x50] = a;
-            r[0x51] = b;
-            r[0x52] = c;
-            r[0x53] = d;
-        }
+        v = *(u32 *)(arg1 + 0x1C);
+        r[0x4C] = v >> 24;
+        r[0x4D] = v >> 16;
+        r[0x4E] = v >> 8;
+        r[0x4F] = v;
+        v = *(u32 *)(arg1 + 0x20);
+        r[0x50] = v >> 24;
+        r[0x51] = v >> 16;
+        r[0x52] = v >> 8;
+        r[0x53] = v;
         *(f32 *)(r + 0x68) = *(f32 *)(arg1 + 0x24);
         *(f32 *)(r + 0x6C) = *(f32 *)(arg1 + 0x28);
         *(s16 *)(r + 0x5C) = *(s32 *)(arg1 + 0x2C);
