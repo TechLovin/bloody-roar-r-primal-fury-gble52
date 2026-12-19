@@ -27,8 +27,8 @@ typedef struct T1E90 { u8 pad[0x210]; u8 cnt; } T1E90;
 extern T1E90 lbl_801E19D8;
 extern E1E90 *lbl_801FFCE8;
 extern u32 fn_80136468(u32);
-extern void fn_8012CA0C(void *, s32);
-extern s32 fn_8012CD74(void *, s32, s32);
+extern void fn_8012CA0C();
+extern s32 fn_8012CD74();
 extern void fn_8012DF70(void *);
 extern void fn_801351EC(u8, u8, u8);
 
