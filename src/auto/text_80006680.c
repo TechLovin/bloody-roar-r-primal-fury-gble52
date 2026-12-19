@@ -61351,8 +61351,8 @@ void fn_800BE7BC(s32 arg0, s32 arg1) {
         case -1:
             *temp_r30 = 2;
             break;
-        case -6:
-        case -5:
+        case -4:
+        case -3:
         default:
         case -10:
         case -128:
