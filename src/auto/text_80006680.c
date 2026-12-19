@@ -25,6 +25,9 @@ typedef struct Fn8005AB14Obj {
     s16 unk58, unk5A;
 } Fn8005AB14Obj;
 
+void fn_8008E818(s32 arg0);
+s32 fn_800FC194(void);
+
 typedef struct S9E4C {
     s32 count;
     s32 type;
@@ -4134,6 +4137,8 @@ extern void fn_801537B0(void *, void *, void *, void *, u32);
 void fn_80010A64(void *a0, void *a1, void *a2) {
     u8 *arg0 = a0;
     u8 *arg1 = a1;
+    u8 *o;
+    int ok;
     if (!(*(u32 *)arg1 & 2)) {
         if (!(*(u32 *)arg1 & 4)) {
             fn_80006DDC((f32 *)(arg1 + 0x34), (f32 *)(arg1 + 0x24));
@@ -4149,18 +4154,16 @@ void fn_80010A64(void *a0, void *a1, void *a2) {
         *(f32 *)(arg0 + 0x40) = *(f32 *)(arg1 + 0xC);
     }
     if (!(*(u32 *)arg1 & 6)) {
-        int ok = 0;
-        u8 *o = *(u8 **)(arg0 + 0xC);
+        o = *(u8 **)(arg0 + 0xC);
+        ok = 0;
         if (o != 0 && *(u32 *)(o + 0x74) != 0) ok = 1;
         fn_80010778(a2, arg1 + 0x24, arg0 + 0x2C, arg0 + 0x38, ok ? *(u32 *)(o + 0x74) : 0);
         return;
     }
-    {
-        int ok = 0;
-        u8 *o = *(u8 **)(arg0 + 0xC);
-        if (o != 0 && *(u32 *)(o + 0x74) != 0) ok = 1;
-        fn_801537B0(a2, arg0 + 0x2C, arg0 + 0x1C, arg0 + 0x38, ok ? *(u32 *)(o + 0x74) : 0);
-    }
+    o = *(u8 **)(arg0 + 0xC);
+    ok = 0;
+    if (o != 0 && *(u32 *)(o + 0x74) != 0) ok = 1;
+    fn_801537B0(a2, arg0 + 0x2C, arg0 + 0x1C, arg0 + 0x38, ok ? *(u32 *)(o + 0x74) : 0);
 }
 
 #pragma pop
