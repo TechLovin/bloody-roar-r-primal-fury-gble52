@@ -10501,15 +10501,13 @@ extern f32 lbl_802002D0;
 #pragma dont_inline on
 void fn_800172F4(F7NodeA *a, F7ListA *b) {
     F7NodeA *m;
-    F7NodeA *n;
-    n = a->prev;
-    if (n != NULL) {
-        m = a->next;
-        m->prev = n;
-        n->next = m;
-        a->prev = NULL;
-        b->count--;
-    }
+    F7NodeA *n = a->prev;
+    if (n == NULL) return;
+    m = a->next;
+    n->next = m;
+    m->prev = n;
+    a->prev = NULL;
+    b->count--;
 }
 #pragma dont_inline reset
 
@@ -53030,11 +53028,10 @@ void fn_800AB0BC(void *arg0, u32 arg1) {
 }
 
 void fn_800AB268(void *arg0) {
-    extern void fn_8016247C();
-    u32 *q = *(u32 **)((u8 *)arg0 + 0x2C);
-    u32 f = q[1];
-    if (f & 1) {
-        fn_8016247C();
+    extern void fn_8016247C(void *);
+    s32 *q = *(s32 **)((u8 *)arg0 + 0x2C);
+    if (q[1] & 1) {
+        fn_8016247C(arg0);
     }
 }
 
