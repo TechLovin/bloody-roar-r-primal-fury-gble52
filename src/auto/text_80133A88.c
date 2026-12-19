@@ -20,6 +20,11 @@ typedef struct {
     Node80133A88 nodes[1];
 } Tbl80133A88;
 
+typedef struct {
+    char pad[0x40];
+    u32 id;
+} Obj80133A88;
+
 extern Tbl80133A88 lbl_801F0228;
 extern u8 lbl_801FFDEA;
 extern u8 lbl_801FFDEC;
