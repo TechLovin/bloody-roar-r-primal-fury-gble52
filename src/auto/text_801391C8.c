@@ -118,8 +118,8 @@ typedef struct Src142200 {
             if ((o_ = (self)->fld) != NULL) { \
                 cp_ = &o_->cnt; \
                 v_ = *cp_; \
-                                if (v_ == 0xFFFF) { \
-                      r_ = 1; \
+                                r_ = (v_ == 0xFFFF); \
+                  if (r_ != 0) { \
                   } else { \
                       *cp_ = v_ - 1; \
                       r_ = (v_ == 0); \
@@ -21708,7 +21708,7 @@ s32 fn_80170C50(s32 arg0) {
 
 SortNode *fn_80170CC0(s32 arg0, SortNode **arg1, SortNode **arg2) {
     s32 *t = (s32 *)lbl_801FCD48;
-    SortNode **q = (SortNode **)(t + 32 + arg0);
+    s32 *q = t + arg0;
     SortBucket b[16];
     SortNode *cur;
     SortNode *nxt;
@@ -21717,9 +21717,9 @@ SortNode *fn_80170CC0(s32 arg0, SortNode **arg1, SortNode **arg2) {
     SortNode *r;
     s32 i, k, key;
     SortBucket *p;
-    cur = *q;
+    cur = (SortNode *)q[32];
     key = 0;
-    if (t[arg0] == 0) {
+    if (q[0] == 0) {
         if (cur == NULL) {
             *arg1 = NULL;
             *arg2 = NULL;
@@ -21733,7 +21733,7 @@ SortNode *fn_80170CC0(s32 arg0, SortNode **arg1, SortNode **arg2) {
         *arg2 = (SortNode *)t[16 + arg0];
         return cur;
     }
-    t[arg0] = key;
+    q[0] = key;
     if (cur == NULL) {
         t[16 + arg0] = key;
         *arg1 = NULL;
@@ -21788,7 +21788,7 @@ SortNode *fn_80170CC0(s32 arg0, SortNode **arg1, SortNode **arg2) {
         if (r == NULL) r = h1;
         *t1 = NULL;
     }
-    *q = r;
+    q[32] = (s32)r;
     t[16 + arg0] = (s32)h1;
     *arg1 = h0;
     *arg2 = h1;
@@ -23466,7 +23466,6 @@ void fn_801774F8(Fn7F8Src *arg0, u8 *arg1) {
     u8 *end;
     s32 i, j;
     u8 *p;
-    u8 *q;
     s32 f;
     arg0->dst = arg1;
     fn_80171450((void **)arg0, 0, 1, 1);
@@ -23522,12 +23521,11 @@ void fn_801774F8(Fn7F8Src *arg0, u8 *arg1) {
             p[1] = 0xFF;
             p += e->uC * 2;
         }
-        j = e->uE - 2;
-        q = e->p0 + e->uC * 4 - 2;
-        for (; j > 0; j--) {
-            q[0] = 0x7F;
-            q[1] = 0xFF;
-            q += e->uC * 2;
+        p = e->p0 + e->uC * 4 - 2;
+        for (j = e->uE - 2; j > 0; j--) {
+            p[0] = 0x7F;
+            p[1] = 0xFF;
+            p += e->uC * 2;
         }
     }
 }
