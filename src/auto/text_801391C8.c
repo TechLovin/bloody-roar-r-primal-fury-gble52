@@ -39,6 +39,22 @@ typedef struct { f32 x, y, z; } A2FC_V;
 typedef struct { u8 p0[4]; void *owner; f32 f8, fC, f10; } A2FC_P;
 typedef struct { u8 p0[0x14]; u32 flags; u8 p18[0x2C]; f32 f44, f48, f4C, f50, f54, f58, f5C, f60, f64, f68, f6C, f70; } A2FC_B;
 typedef struct { u8 p0[0x10]; A2FC_B *f10; u8 p14[2]; u16 f16; u8 p18[0xC]; f32 f24, f28, f2C, f30, f34, f38; u8 p3C[0x18]; A2FC_P *f54; u8 p58[8]; f32 f60, f64, f68; } A2FC_O;
+extern void fn_801615F4(void *, int, void *);
+static inline void chk2FC(A2FC_B *o) {
+    s32 r;
+    if (o != 0) {
+        if (o == 0) {
+            fn_801615F4(&lbl_801FF42C, 0x232, &lbl_801FF434);
+        }
+        r = 0;
+        if (!(o->flags & 0x800000) && (o->flags & 0x40)) {
+            r = 1;
+        }
+        if (r) {
+            fn_8014D598(o);
+        }
+    }
+}
 typedef struct SlotA { u8 p0[0xD]; u8 f0D; u8 p0E; u8 f0F; u8 f10; u8 p11[0xF]; u8 f20; u8 p21[4]; u8 f25; u8 p26[7]; u8 f2D; u8 p2E[0xE]; u8 f3C; u8 p3D[3]; u32 f40; } SlotA;
 typedef struct SlotB { u8 p0[0x19]; u8 f19; u8 p1A; u8 f1B; u8 f1C; u8 p1D[4]; u8 f21; u8 p22[0x23]; u8 f45; u8 p46[7]; u8 f4D; u8 p4E[0xE]; u8 f5C; u8 p5D[3]; u32 f60; } SlotB;
 typedef struct Ent { u8 st; u8 b; u8 p[2]; void *ptr; } Ent;
