@@ -9825,17 +9825,9 @@ s16 fn_8003965C(void *arg0, s32 arg1) {
 
 static inline void sync_3D4C4(u8 *p) {
     if (*(u32 *)(p + 0x120) & 0x100) {
-        u32 *q = (u32 *)(p + 0x130);
-        u32 v = *(u32 *)(p + 0x130);
-        if (!(v & 0x80000000)) {
-            *q = v | 0x80000000;
-        }
+        set_msb_3D4C4((u32 *)(p + 0x130));
     } else {
-        u32 *q = (u32 *)(p + 0x130);
-        u32 v = *(u32 *)(p + 0x130);
-        if (v & 0x80000000) {
-            *q = v & 0x7FFFFFFF;
-        }
+        clr_msb_3D4C4((u32 *)(p + 0x130));
     }
 }
 
