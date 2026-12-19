@@ -5481,8 +5481,7 @@ void fn_80155654(void *, s32, s32, Cb801551AC);
 void fn_801551AC(void *arg0, s32 arg1, Cb801551AC arg2) {
     char sp14[12];
     u32 *n;
-    if (arg0 != NULL) {
-        n = arg0;
+    if ((n = arg0) != NULL) {
         if (fn_801547BC(n, 1, sp14) != 0) {
             arg2(arg1, 0x35, sp14);
             arg2(arg1, 0x38, NULL);
