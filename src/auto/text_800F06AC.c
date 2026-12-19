@@ -18215,10 +18215,10 @@ s32 fn_80116B30(void) {
 s32 fn_80116BAC(u32 arg0) {
     extern void *gx;
     s32 ret;
-    if (arg0 >= 0x14) {
-        ret = 0;
-    } else {
+    if (arg0 < 0x14) {
         ret = (s32)((u8 *)gx + 0x2D0 + (arg0 << 4));
+    } else {
+        ret = 0;
     }
     return ret;
 }
@@ -19367,10 +19367,9 @@ void fn_8011992C(u8 arg0) {
 }
 #pragma scheduling reset
 void fn_80119970(void) {
-    u8 *g = gx;
-    *(u8 *)0xCC008000 = 0x61;
-    *(u32 *)0xCC008000 = *(u32 *)(g + 0x204);
-    *(u16 *)(g + 2) = 0;
+    GXWGFifo.u8 = 0x61;
+    GXWGFifo.u32 = *(u32 *)((u8 *)gx + 0x204);
+    *(u16 *)((u8 *)gx + 2) = 0;
 }
 
 void fn_80119994(u16 arg0, u16 arg1, u16 arg2, u16 arg3) {
