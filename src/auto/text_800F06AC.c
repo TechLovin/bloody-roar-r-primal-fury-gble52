@@ -1,6 +1,11 @@
 /* Functions from 0x800F06AC to 0x8011EB90, found by decomp-toolkit. */
 #include "common.h"
 
+#define GXW(o) (*(u32 *)((u8 *)gx + (o)))
+#define GXTOP(o, v) (GXW(o) = (GXW(o) & 0xFFFFFF) | ((u32)(v) << 24))
+#define WG8(v) (*(volatile u8 *)0xCC008000 = (v))
+#define WG32(v) (*(volatile u32 *)0xCC008000 = (v))
+
 typedef struct { u8 hi : 4; u8 lo : 4; } Nib;
 
 typedef struct VIHV {
