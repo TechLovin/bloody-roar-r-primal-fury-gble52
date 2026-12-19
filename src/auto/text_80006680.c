@@ -33,6 +33,14 @@ static inline u8 *Pool800A5C_alloc(Pool800A5C *p) {
     return r;
 }
 typedef struct { f32 x, y, z; } V3_8001295C;
+static inline void V3Cross_80015538(V3_8001295C *a, V3_8001295C *b, V3_8001295C *out) {
+    f32 x = a->y * b->z - a->z * b->y;
+    f32 y = a->z * b->x - a->x * b->z;
+    f32 z = a->x * b->y - a->y * b->x;
+    out->x = x;
+    out->y = y;
+    out->z = z;
+}
 typedef struct { f32 x, y, z, w; } V4_8001295C;
 typedef struct { u8 pad[0x10]; s16 v; } E10_8004082C;
 typedef struct { u8 pad[0xA0]; u32 v; } EA0_8004082C;
@@ -20361,9 +20369,9 @@ s32 fn_800BE0BC(s32 arg0) {
     extern void fn_800BDDAC(s32, s32);
     extern s32 lbl_801FF7C8[2];
     extern s32 lbl_801FF7F8[2];
-    s32 var_r28;
-    s32 var_r27;
     s32 var_r26;
+    s32 var_r27;
+    s32 var_r28;
     s32 *temp_r30;
     s32 *temp_r29;
     s32 t;
