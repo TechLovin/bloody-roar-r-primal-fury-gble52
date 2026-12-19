@@ -21229,48 +21229,11 @@ void *fn_8016C2C8(s32 a, s32 b, s32 c, RefObj *obj) {
     return r;
 }
 
-static inline void RefObj_release(RefObj *p) {
-    if (p != NULL) {
-        u16 *c = &p->refs;
-        u16 cur = *c;
-        s32 z = (cur == 0xFFFF);
-        if (z != 0) {
-        } else {
-            *c = cur - 1;
-            z = (cur == 0);
-        }
-        if (z != 0) {
-            if (p != NULL) {
-                ((void (*)(void *))(*(void ***)p)[0x30 / 4])(p);
-                ((void (*)(void *))(*(void ***)p)[0x34 / 4])(p);
-            }
-        }
-    }
-}
-
 void fn_8016C370(int argi) {
     extern char lbl_801A83FC[];
     extern char lbl_801A8408[];
     RefObj *arg = (RefObj *)argi;
-    RefObj *old = lbl_80200070;
-    u16 *c;
-    u16 cur;
-    s32 z;
-    if (old != NULL) {
-        c = &old->refs;
-        cur = *c;
-        z = (cur == 0xFFFF);
-        if (z != 0) {
-        } else {
-            *c = cur - 1;
-            z = (cur == 0);
-        }
-        if (z != 0 && old != NULL) {
-            void **o = (void **)old;
-            ((void (*)(void *))(*(void ***)((u8 *)o + 0))[0x30 / 4])(o);
-            ((void (*)(void *))(*(void ***)((u8 *)o + 0))[0x34 / 4])(o);
-        }
-    }
+    RefObj_release(lbl_80200070);
     if (arg != NULL && lbl_80200070 != NULL) {
         u16 *r = &lbl_80200070->refs;
         (*r)++;
