@@ -1206,6 +1206,7 @@ static inline s32 eobj_check3(EObj *o) {
 typedef struct F92E04Sub { u32 flags; u8 pad4[0x3C]; } F92E04Sub;
 typedef struct F92E04B { u8 pad0[0x1C]; f32 f1C; u8 pad20[8]; f32 f28; u8 pad2C[4]; void *f30; F92E04Sub *f34; } F92E04B;
 typedef struct F92E04A { u8 pad0[0x14]; u32 f14; u8 pad18[8]; f32 f20; u8 pad24[0x18]; f32 f3C; } F92E04A;
+typedef struct F9AA78 { u8 pad0[8]; s16 f8; s16 fA; u8 padC[4]; s32 f10; u8 pad14[0x4C]; s32 f60; s32 f64; s32 f68; s32 f6C; u8 pad70[4]; f32 f74[4]; void *f84; } F9AA78;
 typedef struct F92E04 { u8 pad0[0x28]; F92E04A *a; F92E04B *b; } F92E04;
 
 typedef struct Obj14 {
@@ -20131,6 +20132,73 @@ s32 fn_8008962C(s32 *arg0, u32 arg1) {
         break;
     }
     return 0;
+}
+
+void fn_8008AF5C(void *p) {
+    Obj8008AF5C *arg0 = p;
+    extern void fn_800A5ED8(u16, s32);
+    extern void fn_800A5F34(u16, s32);
+    extern void fn_800A5F90(u8, u8, u8);
+    extern void fn_800A5FDC(s32);
+    extern void fn_800A5FF8(u8);
+    extern void fn_800A600C(s16, s16);
+    extern void fn_800A6024(s16);
+    extern void fn_800A6038(s16, s16);
+    extern void fn_800A6050(s32);
+    extern void fn_800A60AC(f32);
+    extern void fn_800A60EC(s32, f32);
+    extern void fn_800A6150(void *);
+    extern void fn_800A6218(void);
+    extern void fn_800A6B0C(s32);
+    extern void fn_800A6CD8(s32, s32);
+    extern void fn_800A711C(u8, u8, s8);
+    extern void fn_800A73DC(s32);
+    extern void fn_800A76F0(s16, s16);
+    extern void fn_800A7A8C(s32);
+    extern void fn_800A7B30(s32);
+    extern void fn_800ABDBC(u16, void *, void *, s32, s32, s32, void *, u16, f32);
+    switch (arg0->unk4 & 0x7F) {
+    case 1:
+        fn_800A76F0(arg0->unk4C >> 16, arg0->unk54 >> 16);
+        fn_800A711C(arg0->unk64, arg0->unk6C, arg0->unk74);
+        fn_800A73DC(arg0->unk5C);
+        fn_800A7B30(arg0->unk48);
+        fn_800A6B0C(arg0->unkDC);
+        fn_800A7A8C(~arg0->unk48);
+        break;
+    case 2:
+        fn_800A76F0(arg0->unk4C >> 16, arg0->unk54 >> 16);
+        fn_800A711C(arg0->unk64, arg0->unk6C, arg0->unk74);
+        fn_800A73DC(arg0->unk5C);
+        fn_800A7B30(arg0->unk48);
+        fn_800A6CD8(arg0->unkD4, arg0->unkD8);
+        fn_800A7A8C(~arg0->unk48);
+        break;
+    case 0x10:
+    case 0x20:
+        if (arg0->unk4 & 0x20000) {
+            fn_800A5F34(arg0->unkE0, arg0->unkE4);
+        } else {
+            fn_800A5ED8(arg0->unkE0, arg0->unkE4);
+        }
+        fn_800A5F90(arg0->unkE8, arg0->unkE9, arg0->unkEA);
+        fn_800A5FF8(arg0->unkEB);
+        fn_800A600C(arg0->unk4C / 65536, arg0->unk54 / 65536);
+        fn_800A6038(arg0->unk64, arg0->unk6C);
+        fn_800A6024(arg0->unkEC);
+        fn_800A6050(arg0->unk5C);
+        fn_800A60AC(arg0->unkF0);
+        fn_800A60EC(0x200, arg0->unk7C);
+        fn_800A60EC(0x400, arg0->unk84);
+        fn_800A60EC(0x800, arg0->unk8C);
+        fn_800A6150(arg0->unk94);
+        fn_800A5FDC(arg0->unk48);
+        fn_800A6218();
+        break;
+    case 0x40:
+        fn_800ABDBC(arg0->unkF8, arg0->unkFC, arg0->unk114, arg0->unk5C, arg0->unk124, arg0->unk128, arg0->unk94, arg0->unk48, arg0->unk8C);
+        break;
+    }
 }
 
 void fn_8008B190(void) {
