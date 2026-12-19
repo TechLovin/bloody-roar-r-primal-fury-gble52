@@ -4918,13 +4918,12 @@ G16 *fn_80016DE4(s32 arg0, O16 *arg1) {
     extern f32 lbl_802002D0;
     extern void *fn_80007870(void *, s32);
     G16 *p;
-    s32 i, off;
+    s32 off, i;
     f32 z;
     s32 zero;
     p = fn_80007870(lbl_801A8760, (arg0 << 6) + 0x40);
     if (p == NULL) return NULL;
     zero = 0;
-    z = lbl_802002D0;
     p->unk20 = zero;
     p->unk28 = zero;
     ((G16 *)arg1->head)->owner = p;
@@ -4934,6 +4933,7 @@ G16 *fn_80016DE4(s32 arg0, O16 *arg1) {
     arg1->head = p;
     arg1->cnt++;
     p->unkC = zero;
+    z = lbl_802002D0;
     p->f10 = z;
     p->f14 = z;
     p->f18 = z;
@@ -5500,7 +5500,6 @@ void fn_8001B7A0(void *arg0, int arg1, int arg2) {
         fn_8000A244(*(int *)((char *)arg0 + 4), arg1, arg2);
     }
 }
-#pragma dont_inline reset
 
 void fn_8001B954(void *arg0, s32 arg1) {
     unsigned *p = arg0;
@@ -6355,6 +6354,50 @@ s32 fn_800240BC(void) {
     *(u32 *)(*(u8 **)(g + 0x668) + 0x11C) |= 2;
     *(u32 *)(*(u8 **)(g + 0x66C) + 0x11C) |= 2;
     return 0;
+}
+
+s32 fn_80024950(s32);
+s32 fn_800241CC(void) {
+    u8 *g = (u8 *)&lbl_801AAFF8;
+    SelE *sel;
+    s32 v;
+    if (*(s16 *)(g + 0xAA) == 2) {
+        sel = (SelE *)(g + 0xA4);
+    } else if (*(s16 *)(g + 0x21A) == 2) {
+        sel = (SelE *)(g + 0x214);
+    }
+    if (*(u32 *)(g + 0x684) != 0) {
+        return 0;
+    }
+    *(s32 *)(g + 0x684) = 1;
+    if (*(s32 *)(g + 0x10) != 2) {
+        return 0;
+    }
+    if (*(s32 *)(g + 0x48) != 0) {
+        return 0;
+    }
+    if (fn_80024950(0) == 2) {
+        return 0;
+    }
+    if (*(s16 *)((u8 *)sel + 0x10) > 1) {
+        return 0;
+    }
+    fn_800244C8();
+    fn_800B1C18(1);
+    if (sel->f4 == 0) {
+        v = 0x10;
+    } else {
+        v = 0x11;
+    }
+    switch (sel->fA) {
+    case 1: case 2: case 3: case 4: case 6: case 7: case 8:
+    case 10: case 11: case 12: case 13: case 14: case 16: case 17:
+        fn_800E8C14(0x14, v | 0x100);
+        break;
+    default:
+        return 0;
+    }
+    return 1;
 }
 
 s32 fn_800242F0(s32 arg0) {
