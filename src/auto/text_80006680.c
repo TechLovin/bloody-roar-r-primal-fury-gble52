@@ -1,5 +1,8 @@
 /* Functions from 0x80006680 to 0x800EBFE8, found by decomp-toolkit. */
 #include "common.h"
+#define CG(o) M2C_FIELD(lbl_801A8C74, f32 *, o)
+#define CGI(o) M2C_FIELD(lbl_801A8C74, u32 *, o)
+#define CA(o) ((u8 *)arg0 + (o))
 #define GS ((s32 *)&lbl_801AAFF8)
 #define RT ((s32 *)lbl_801AC6B0)
 #define ROT_TBL() do { \
