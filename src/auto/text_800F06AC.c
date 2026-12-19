@@ -1696,6 +1696,49 @@ s32 fn_800F3F80(u32 first, u32 last, void *buf, s32 *size, s32 write) {
     return err;
 }
 
+void fn_800F4CC4(s32 arg0, u32 arg1, s32 arg2);
+s32 fn_800F4D74(s32 arg0, u32 arg1, s32 arg2);
+s32 fn_800F40F8(u32 first, u32 last, Buf800F *buf, s32 *size, s32 write) {
+    u8 *flag;
+    u32 i;
+    s32 err;
+    s32 val[2];
+    s32 sp8;
+    TRKExcStatus_t saved;
+
+    if (last > 0x1F) {
+        return 0x701;
+    }
+    saved = gTRKExceptionStatus_8019E69C;
+    flag = &((u8 *)&gTRKExceptionStatus_8019E69C)[0xD];
+    *flag = 0;
+    fn_800F4CC4((s32)&sp8, 0x398, 1);
+    sp8 |= 0xA0000000;
+    fn_800F4CC4((s32)&sp8, 0x398, 0);
+    sp8 = 0;
+    fn_800F4CC4((s32)&sp8, 0x390, 0);
+    *size = 0;
+    i = first;
+    err = 0;
+    while (i <= last && err == 0) {
+        if (write != 0) {
+            fn_800F4D74((s32)val, i, write);
+            err = fn_800F1A58(buf, *(u64 *)val);
+        } else {
+            fn_800F1CF8((Buf800F2 *)buf, (u8 *)val);
+            err = fn_800F4D74((s32)val, i, write);
+        }
+        i++;
+        *size += 8;
+    }
+    if (*flag != 0) {
+        *size = 0;
+        err = 0x702;
+    }
+    gTRKExceptionStatus_8019E69C = saved;
+    return err;
+}
+
 s32 fn_800F4274(void *arg0) {
     M2C_FIELD(arg0, s8 *, 0) = 0;
     M2C_FIELD(arg0, s8 *, 1) = 8;
@@ -2987,20 +3030,6 @@ void fn_800F91F4(s32 arg0, s32 arg1, s32 arg2) {
     }
 }
 #pragma optimization_level reset
-extern u16 lbl_801FEF38;
-static inline u16 fn_inl_FontEncode(void) {
-    s32 temp_r0;
-    if (lbl_801FEF38 <= 1) {
-        return lbl_801FEF38;
-    }
-    temp_r0 = *(s32 *)0x800000CC;
-    if (temp_r0 != 0) {
-        lbl_801FEF38 = 0;
-    } else {
-        lbl_801FEF38 = (*(u16 *)0xCC00206E & 2) ? 1 : 0;
-    }
-    return lbl_801FEF38;
-}
 typedef struct FontHdr {
     u8 pad0[0x10];
     u16 cellW;
