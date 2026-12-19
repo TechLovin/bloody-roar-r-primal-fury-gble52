@@ -15,7 +15,7 @@ typedef struct Fn6D1D8Ctx {
     s32 unk4;
     u32 unk8;
     s32 unkC;
-    u32 unk10;
+    s32 unk10;
     u32 *unk14;
     s32 unk18;
     s32 unk1C;
@@ -17902,10 +17902,10 @@ void fn_80045814(void *arg0, void *arg1, void *arg2, s32 arg3, s32 arg4, f32 far
     void fn_80144888(void *, f32);
     f32 fn_80144C08(void *);
     void fn_80144C2C(void *, f32);
-    V3_455E8 b, a, d;
-    V3_455E8 *pd = &d;
     f32 t;
     s32 v;
+    V3_455E8 b, a, d;
+    V3_455E8 *pd = &d;
 
     fn_801437A8(&a);
     pd->x = ((V3_455E8 *)arg1)->x - a.x;
@@ -21521,6 +21521,79 @@ s32 fn_8006D0BC(void *arg0, s32 arg1) {
         fn_800085D0(p);
     }
     return 0;
+}
+
+int fn_8006D1D8(Fn6D1D8Obj *obj) {
+    extern u8 lbl_801856A8[];
+    s32 count = 0;
+    s32 i;
+    Fn6D1D8Ctx *ctx = obj->unk10;
+    u32 *h;
+    Fn6D1D8Slot *slot;
+    if (ctx->unk10 != 0) {
+        ctx->unkC = 0;
+        if (ctx->unk10 & 0x400) {
+            ctx->unk20--;
+            if (ctx->unk20 == 0) ctx->unkC = 0x400;
+        }
+        if (ctx->unk10 & 0x800) {
+            ctx->unk24--;
+            if (ctx->unk24 == 0) ctx->unkC = 0x800;
+        }
+        if (ctx->unk10 & 0x1000) {
+            ctx->unk28--;
+            if (ctx->unk28 == 0) ctx->unkC = 0x1000;
+        }
+        obj->unk10->unk4 = -0xFFFF;
+        if (obj->unk10->unkC != 0) {
+            h = obj->unk10->unk14;
+            if (h != 0) {
+                do {
+                    h = ((u32 *(*)(void *, void *))*(u32 *)(lbl_801856A8 + ((*h >> 22) & 0x3FC)))(obj, (u8 *)obj->unk10 + 0x60);
+                } while (h != 0);
+                obj->unk10->unkC = 0;
+            }
+        }
+    }
+    ctx = obj->unk10;
+    h = *(u32 **)((u8 *)ctx + 0x64);
+    if (h != 0) {
+        ctx->unk4 = -0x1FFFF;
+        do {
+            h = ((u32 *(*)(void *, void *))*(u32 *)(lbl_801856A8 + ((*h >> 22) & 0x3FC)))(obj, (u8 *)ctx + 0x60);
+        } while (h != 0);
+    }
+    for (i = 1; i < obj->unk4; i++) {
+        extern s16 lbl_801AA1F8[];
+        ctx = obj->unk10;
+        slot = (Fn6D1D8Slot *)((u8 *)ctx + i * 0x60);
+        if ((ctx->unk8 & 1) && lbl_801AA1F8[0] != 0) {
+            count++;
+        } else {
+            h = slot->unk58;
+            if (h != 0) {
+                count++;
+                if (slot->unk0 <= 0 || (slot->unk0 -= ctx->unk2C, slot->unk0 / 256 <= 0)) {
+                    obj->unk10->unk4 = i;
+                    while ((h = ((u32 *(*)(void *, void *))*(u32 *)(lbl_801856A8 + ((*h >> 22) & 0x3FC)))(obj, slot)) != 0) {
+                        slot->unk58 = h;
+                    }
+                    if (slot->unk58 == 0) count--;
+                }
+            }
+        }
+        if (i != 1) {
+            h = slot->unk4;
+            if (h != 0) {
+                obj->unk10->unk4 = i - 0x20000;
+                do {
+                    h = ((u32 *(*)(void *, void *))*(u32 *)(lbl_801856A8 + ((*h >> 22) & 0x3FC)))(obj, slot);
+                } while (h != 0);
+            }
+        }
+    }
+    obj->unk10->unk1C++;
+    return count;
 }
 
 s32 fn_8006D474(u8 *arg0, s32 a1, u32 *arg2) {
@@ -27453,6 +27526,47 @@ void fn_800A3F68(s32 *p) {
             p += 6;
         }
     }
+}
+
+extern u8 lbl_801AEF60[];
+extern double sqrt(double);
+void fn_800A4460(s32 arg0_, f32 farg0, f32 farg1, f32 farg2, f32 farg3) {
+    u8 arg0 = arg0_;
+    s32 y, x;
+    for (y = 0; y < 0x3C; y++) {
+        for (x = 0; x < 0x40; x++) {
+            f32 fx, fy, len, scale, s;
+            u8 *p;
+            if (arg0 <= 2) {
+                fy = (f32)y / 4.0f - 1.0f;
+                fx = (f32)x * 0.03125f - 1.0f;
+            } else {
+                fx = (f32)x * 0.03125f * fn_800F0344(farg3);
+                fy = ((f32)y / 4.0f) * fn_800F04D8(farg3);
+            }
+            if (fx != 0.0f || fy != 0.0f) {
+                len = fx * fx + fy * fy;
+                if (len > 0.0f) {
+                    len = sqrt(len);
+                }
+                s = 1.0f / len;
+                fx *= s;
+                fy *= s;
+                scale = len;
+            } else {
+                s = 0.0f;
+                scale = s;
+            }
+            if (arg0 == 2) {
+                scale = 0.5f * s;
+            }
+            s = fn_800F04D8(scale * farg1 + farg0);
+            p = &lbl_801AEF60[((((y >> 2) << 8) | ((y & 3) << 2) | ((x >> 2) << 4) | (x & 3))) * 2];
+            p[0] = (s8)(127.0f * (farg2 * (fx * s)) + 0.0f);
+            p[1] = (s8)(127.0f * (farg2 * (fy * s)) + 0.0f);
+        }
+    }
+    DCFlushRange(lbl_801AEF60, 0x1E00);
 }
 
 void fn_800A4700(s32 arg0) {
