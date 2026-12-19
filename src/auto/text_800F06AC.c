@@ -7428,7 +7428,7 @@ void fn_80111DB4(s32 arg0, s32 arg1) {
     }
 }
 
-extern s32 fn_80111814(s32, s32, void **);
+extern s32 fn_80111814();
 s32 fn_80111E64(void *arg0, s32 arg1, s32 arg2, s32 arg3, void *arg4) {
     u8 *sp1C;
     s32 r;
