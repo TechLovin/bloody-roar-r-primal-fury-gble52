@@ -420,6 +420,7 @@ extern f32 lbl_80200188, lbl_8020018C, lbl_80200190, lbl_80200194;
 extern int fn_80007870();
 typedef struct EN8EC4 { struct EN8EC4 *next; int unk4; int unk8; int unkC; int unk10; } EN8EC4;
 extern void fn_80009420(void *, int *, void *);
+void fn_8000900C(void);
 void fn_8008B22C(void);
 void fn_8008C364(void);
 extern s32 lbl_80197DB8[];
