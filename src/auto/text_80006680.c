@@ -4691,6 +4691,18 @@ s32 fn_80016C24(u8 *arg0) {
     return 0;
 }
 
+void fn_80016CD0(Node24 *p, int n) {
+    int i;
+    for (i = 0; i < n; i++, p++) {
+        p->a = 1;
+        p->b = p;
+        p->c = p;
+        p->d = 0;
+        p->e = 0;
+        p->f = 0;
+    }
+}
+
 void fn_80017030(u8 *arg0, u8 *arg1) {
     extern char lbl_801A8760[];
     void fn_800077F8(void *, void *);
