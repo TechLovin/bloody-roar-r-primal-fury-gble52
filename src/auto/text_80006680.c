@@ -9793,6 +9793,17 @@ s16 fn_8003965C(void *arg0, s32 arg1) {
     return (s16)r;
 }
 
+static inline void sync_3D4C4(u8 *p) {
+    u32 *q = (u32 *)(p + 0x130);
+    if (*(u32 *)(p + 0x120) & 0x100) {
+        if (!(*q & 0x80000000)) {
+            *q |= 0x80000000;
+        }
+    } else if (*q & 0x80000000) {
+        *q &= 0x7FFFFFFF;
+    }
+}
+
 void fn_80039F24(u8 *arg0, s32 arg1) {
     extern void fn_800123B8(void *, f32 *);
     extern f32 lbl_80200660;
