@@ -33,7 +33,8 @@ typedef struct PadCmdOut {
         t = (s8)a + 0x7F; \
         if (t < (s8)b) b = t; \
     } \
-    d->F = b - a;
+    b -= a; \
+    d->F = b;
 
 typedef struct DumpCtx {
     u32 gpr[32];
@@ -11545,8 +11546,8 @@ void fn_8010984C(s32 idx, PadCmdOut *d, u32 *src) {
     extern u32 lbl_801FEF80;
     u8 *tbl;
     s8 t;
-    u8 a;
     u8 b;
+    u8 a;
     u8 uv;
     u8 ut;
     d->a = (src[0] >> 16) & 0x3FFF;
@@ -11602,10 +11603,10 @@ void fn_8010984C(s32 idx, PadCmdOut *d, u32 *src) {
     d->s3 -= 0x80;
     d->s4 -= 0x80;
     d->s5 -= 0x80;
-    CLAMP_S8(s2, 2)
-    CLAMP_S8(s3, 3)
-    CLAMP_S8(s4, 4)
-    CLAMP_S8(s5, 5)
+    CLAMP2(s2, 2)
+    CLAMP2(s3, 3)
+    CLAMP2(s4, 4)
+    CLAMP2(s5, 5)
     uv = tbl[6];
     ut = d->u6;
     if (ut < uv) ut = uv;
