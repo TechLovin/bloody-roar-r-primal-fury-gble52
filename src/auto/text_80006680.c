@@ -17199,6 +17199,10 @@ void fn_80034170(void *arg0) {
     fn_8001708C(M2C_FIELD(arg0, s32 *, 0x148), 2);
 }
 
+extern s32 fn_80034B90(void *, f32 *);
+extern void fn_8003534C(void *);
+#define F32_(p, o) (*(f32 *)((u8 *)(p) + (o)))
+#define U32_(p, o) (*(u32 *)((u8 *)(p) + (o)))
 void fn_80034198(void *arg0) {
     f32 fn_80047458(M2C_UNK);
     M2C_FIELD(arg0, s32 *, 0x13C) = -1;
