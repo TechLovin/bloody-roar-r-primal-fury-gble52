@@ -7222,9 +7222,9 @@ s32 fn_8001E030(u8 *p) {
 
 s32 fn_8001E194(void *arg0, int arg1) {
     u8 *p = arg0;
-    u16 a, b;
-    u8 *q;
     u32 f;
+    u8 *q;
+    u16 b, a;
     if (*(u32 *)p & 0x10) return 0;
     if (*(s32 *)((u8 *)&lbl_801AAFF8 + 0x68C) != 0 && (*(u32 *)((u8 *)lbl_801AA12C + 0x54) & 0x800)) return 0;
     if (*(s32 *)((u8 *)&lbl_801AAFF8 + 0x68C) != 0 && (*(u32 *)((u8 *)lbl_801AA12C + 0x54) & 0x1000)) return 0;
