@@ -3302,7 +3302,6 @@ extern s32 lbl_801FFEC8;
 extern List8013F2B8 *lbl_801FFECC;
 void fn_8013C3D0(void *);
 void fn_8015E090(void *);
-void fn_8015B710(void *, int, int);
 void fn_8013EFDC(O8013EFDC *);
 void fn_8013F120(void);
 s32 fn_8013E320(s32 *, s32 *);
@@ -5017,7 +5016,7 @@ void fn_80143A90(void *self, void *outp, f32 ang) {
     f32 v[3];
     f32 r[3];
     f32 w[3];
-    f32 q[3];
+    f32 q[12];
     f32 b[3];
     f32 a[3];
     f32 len;
