@@ -991,6 +991,14 @@ static inline void mid_39694(V3_39694 *out, u8 *o) {
     out->z = lbl_80200684 * (a.z - b.z) + b.z;
 }
 
+static inline void mid2_39694(V3_39694 *out, u8 *o, V3_39694 *a, V3_39694 *b) {
+    trans_39694(a, (f32 *)(*(u8 **)(*(u8 **)(*(u8 **)(o + 0x108) + 0x38) + 0x4E0) + 0x44));
+    trans_39694(b, (f32 *)(*(u8 **)(*(u8 **)(*(u8 **)(o + 0x108) + 0x38) + 0x2C4) + 0x44));
+    out->x = lbl_80200684 * (a->x - b->x) + b->x;
+    out->y = lbl_80200684 * (a->y - b->y) + b->y;
+    out->z = lbl_80200684 * (a->z - b->z) + b->z;
+}
+
 typedef struct E40EF0 { s32 a; s16 b[4]; } E40EF0;
 typedef struct O40EF0 { u8 pad[0xac]; E40EF0 e[8]; } O40EF0;
 extern void fn_80040EF0();
@@ -22604,17 +22612,18 @@ s32 fn_8006A1F8(u8 *arg0) {
 s32 fn_8006A378(u8 *arg0, void *arg1) {
     extern s32 lbl_801AC7AC[];
     extern s32 lbl_801AC85C[];
+    u8 *tbl = (u8 *)&lbl_80178CE8;
     s32 *p4;
     s32 *p5;
     u32 *f;
     u8 *a, *b;
-    s32 n, i, v, t;
+    s32 i, n, v, t;
     u32 c;
     fn_80067748(arg0, arg1);
     p4 = lbl_801AC7AC;
     p5 = lbl_801AC85C;
     f = (u32 *)lbl_801AA12C;
-    for (i = 0, n = 0; i < 11; i++) {
+    for (n = 0, i = 0; i < 11; i++) {
         v = *(s32 *)(arg0 + 0x9C) + i;
         if (v > 10) v -= 11;
         if (v == 7 && !(f[0x2C / 4] & 2)) continue;
@@ -22627,20 +22636,20 @@ s32 fn_8006A378(u8 *arg0, void *arg1) {
         *(u32 *)(a + 4) &= 0xFFFEFFFF;
         b = *(u8 **)(arg0 + v * 4 + 0x5C);
         if (n == 0) {
-            *(u32 *)(b + 0x5C) = *(u32 *)((u8 *)&lbl_80178CE8 + v * 4 + 0xE28);
+            *(u32 *)(b + 0x5C) = *(u32 *)(tbl + v * 4 + 0xE28);
             t = *(s32 *)(arg0 + 0x8C);
             *(s32 *)(b + 0x14) = t;
             *(s32 *)(b + 0x10) = t;
             *(s32 *)(b + 0x18) = 0;
         } else if (n == 1 || n == lbl_801FF58C - 1) {
-            c = *(u32 *)((u8 *)&lbl_80178CE8 + v * 4 + 0xE28);
+            c = *(u32 *)(tbl + v * 4 + 0xE28);
             *(u32 *)(b + 0x60) = (((((c >> 16) & 0xFF) >> 1) << 16) | ((((c >> 8) & 0xFF) >> 1) << 8) | (((c >> 24) >> 1) << 24)) + *p5;
             t = *(s32 *)(arg0 + 0x90);
             *(s32 *)(b + 0x14) = t;
             *(s32 *)(b + 0x10) = t;
             *(s32 *)(b + 0x18) = 0;
         } else {
-            c = *(u32 *)((u8 *)&lbl_80178CE8 + v * 4 + 0xE28);
+            c = *(u32 *)(tbl + v * 4 + 0xE28);
             *(u32 *)(b + 0x60) = ((((c >> 24) / 3) << 24) | ((((c >> 16) & 0xFF) / 3) << 16) | ((((c >> 8) & 0xFF) / 3) << 8)) + *p5;
             t = *(s32 *)(arg0 + 0x90);
             *(s32 *)(b + 0x14) = t;
