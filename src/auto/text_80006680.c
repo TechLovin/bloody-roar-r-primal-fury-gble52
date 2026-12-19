@@ -7466,7 +7466,7 @@ extern void fn_8002F7E4(u8 *, s32);
 extern void fn_8004A0F4(u8 *, s32);
 extern s32 fn_8002E64C(u8 *);
 extern void fn_8002F634(u8 *);
-extern void fn_80023F88(s32, u8 *);
+extern s32 fn_80023F88(s32, u8 *);
 s32 fn_8002E5A8(u8 *arg0) {
     s32 t = *(s32 *)(arg0 + 0xD8);
     s32 w = t + 0x10;
@@ -18687,12 +18687,12 @@ extern void fn_800C9F8C(s32, s32, s32, s32);
 extern void fn_800DF6D4(s32, F9A4_Ctx *);
 extern void fn_800DFACC(F9A4_Ctx *);
 void fn_800DF9A4(F9A4_Arg *arg0, u32 arg1) {
-    F9A4_Ctx *e = arg0->unk2C;
-    F9A4_Ctx *ctx = e;
-    if (arg1 == 2 && e->unk4 != 0) {
+    F9A4_Ctx *ctx = arg0->unk2C;
+    F9A4_Ent *e = (F9A4_Ent *)ctx;
+    if (arg1 == 2 && ctx->unk4 != 0) {
         s32 i;
-        for (i = 0; i < e->unk100; i++, e = (F9A4_Ctx *)((char *)e + 0x4c)) {
-            if (*(s16 *)((char *)e + 0x2c) < 2) return;
+        for (i = 0; i < ((F9A4_Ctx *)e)->unk100; i++, e++) {
+            if (e->unk2C < 2) return;
         }
         fn_800C9F8C(ctx->unk8->unk4, 0, 0, 0);
         fn_800C9F8C(ctx->unk8->unk4, 1, 0, 1);
