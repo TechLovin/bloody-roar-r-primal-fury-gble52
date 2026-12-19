@@ -1,5 +1,37 @@
 /* Functions from 0x801391C8 to 0x8017882C, found by decomp-toolkit. */
 #include "common.h"
+typedef struct N8014B558 {
+    struct N8014B558 *next;
+    u32 flags;
+} N8014B558;
+typedef struct Src8014B558 {
+    u8 pad0[4];
+    u32 flags;
+    u32 *p8;
+    u32 *pC;
+    N8014B558 *p10;
+    f32 f14, f18, f1C;
+    s32 f20, f24, f28, f2C, f30, f34;
+    void *f38;
+    s32 f3C;
+} Src8014B558;
+typedef struct Dst8014B558 {
+    u8 pad0[8];
+    void **p8;
+    s32 pC;
+    void **p10;
+    u32 flags;
+    N8014B558 *p18;
+    f32 f1C, f20, f24;
+    u8 pad28[4];
+    s32 f2C, f30, f34, f38, f3C, f40;
+    u8 pad44[0x30];
+    s32 f74;
+    void *f78;
+    u8 pad7C[4];
+    s32 f80;
+    void *f84;
+} Dst8014B558;
 extern void fn_8014D598(void *);
 typedef struct SlotA { u8 p0[0xD]; u8 f0D; u8 p0E; u8 f0F; u8 f10; u8 p11[0xF]; u8 f20; u8 p21[4]; u8 f25; u8 p26[7]; u8 f2D; u8 p2E[0xE]; u8 f3C; u8 p3D[3]; u32 f40; } SlotA;
 typedef struct SlotB { u8 p0[0x19]; u8 f19; u8 p1A; u8 f1B; u8 f1C; u8 p1D[4]; u8 f21; u8 p22[0x23]; u8 f45; u8 p46[7]; u8 f4D; u8 p4E[0xE]; u8 f5C; u8 p5D[3]; u32 f60; } SlotB;
@@ -12449,21 +12481,21 @@ s32 fn_80161278(s32 arg0) {
     return var_r30;
 }
 
-s32 fn_80161308(Hold2 *self) {
+s32 fn_80161308(Hold3 *self) {
+    Hold3 *p;
     s32 i;
-    Hold2 *p = self;
-    for (i = 0; i < 4; i++, p = (Hold2 *)((u8 *)p + 8)) {
-        SlotA *s = p->ptr28;
-        u8 v = p->b25;
-        if (p->st24 == 1 && v == 1) {
-            s32 r3, r4, r5, r6;
-            r3 = r4 = r5 = r6 = 0;
+    i = 0;
+    for (p = self; i < 4; i++, p = (Hold3 *)((u8 *)p + 8)) {
+        SlotA2 *s = p->a.ptr;
+        u8 v = p->a.b;
+        if (p->a.st == 1 && v == 1) {
+            s32 r3 = 0, r4 = r3, r5 = r3, r6 = r3;
             if (s->f0D == 0 && s->f25 == 7) r6 = 1;
             if (r6 && s->f2D == 7) r5 = 1;
             if (r5 && s->f0F == 0) r4 = 1;
             if (r4 && s->f10 == 0) r3 = 1;
             if (r3) {
-                switch (s->f3C) {
+                switch (s->t.st) {
                 case 6:
                     if (self->g20 == 0xFF) {
                         self->g20 = s->f20;
@@ -12471,28 +12503,26 @@ s32 fn_80161308(Hold2 *self) {
                         break;
                     }
                 case 5:
-                    *(u32 *)&p->st24 = *(u32 *)&s->f3C;
-                    p->ptr28 = (void *)s->f40;
-                    fn_8015B570(p->ptr28, p->b25);
+                    p->a = s->t;
+                    fn_8015B570(p->a.ptr, p->a.b);
                     fn_8015B5F8((s32 *)s, v);
                     break;
                 }
             }
         }
     }
-    p = self;
-    for (i = 0; i < 4; i++, p = (Hold2 *)((u8 *)p + 8)) {
-        SlotB *s = p->ptr48;
-        u8 v = p->b45;
-        if (p->st44 == 1) {
-            s32 r3, r4, r5, r6;
-            r3 = r4 = r5 = r6 = 0;
+    i = 0;
+    for (p = self; i < 4; i++, p = (Hold3 *)((u8 *)p + 8)) {
+        SlotB2 *s = p->b.ptr;
+        u8 v = p->b.b;
+        if (p->b.st == 1) {
+            s32 r3 = 0, r4 = r3, r5 = r3, r6 = r3;
             if (s->f19 == 0 && s->f45 == 7) r6 = 1;
             if (r6 && s->f4D == 7) r5 = 1;
             if (r5 && s->f1B == 0) r4 = 1;
             if (r4 && s->f1C == 0) r3 = 1;
             if (r3) {
-                switch (s->f5C) {
+                switch (s->t.st) {
                 case 6:
                     if (self->g21 == 0xFF) {
                         self->g21 = s->f21;
@@ -12500,9 +12530,8 @@ s32 fn_80161308(Hold2 *self) {
                         break;
                     }
                 case 5:
-                    *(u32 *)&p->st44 = *(u32 *)&s->f5C;
-                    p->ptr48 = (void *)s->f60;
-                    fn_8015B570(p->ptr48, p->b45);
+                    p->b = s->t;
+                    fn_8015B570(p->b.ptr, p->b.b);
                     fn_8015B5F8((s32 *)s, v);
                     break;
                 }
@@ -14391,15 +14420,16 @@ void fn_8016B984(u32 mask) {
                 char *p;
                 if ((p = *(char **)(cur + 0x10)) != NULL) {
                     if (p != NULL) {
-                        u32 fl;
                         s32 r;
                         if (p == NULL) {
                             fn_801615F4(&lbl_801FF42C, 0x232, &lbl_801FF434);
                         }
-                        fl = *(u32 *)(p + 0x14);
-                        r = 0;
-                        if (!(fl & 0x800000) && (fl & 0x40)) {
-                            r = 1;
+                        {
+                            u32 fl = *(u32 *)(p + 0x14);
+                            r = 0;
+                            if (!(fl & 0x800000) && (fl & 0x40)) {
+                                r = 1;
+                            }
                         }
                         if (r != 0) {
                             fn_8014D598(p);
@@ -14419,6 +14449,7 @@ void fn_8016B984(u32 mask) {
                     }
                 }
             }
+            *(f32 *)(cur + 0xC) = *(f32 *)(cur + 0xC);
             {
                 f32 s = *(f32 *)(cur + 8);
                 if (s < zero) {
