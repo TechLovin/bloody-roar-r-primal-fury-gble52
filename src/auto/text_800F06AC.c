@@ -2139,6 +2139,40 @@ void fn_800F6FCC(void *alarm, int unused, long long tick, int handler) {
     OSRestoreInterrupts(en);
 }
 
+extern void PPCMtdec(u32);
+void fn_800F7034(void *arg0) {
+    AlarmT *alarm = arg0;
+    AlarmT *p;
+    s32 en = OSDisableInterrupts();
+    if (alarm->handler == 0) {
+        OSRestoreInterrupts(en);
+        return;
+    }
+    p = alarm->b;
+    if (p == 0) {
+        ((AlarmT **)&AlarmQueue_801FF950)[1] = alarm->a;
+    } else {
+        p->a = alarm->a;
+    }
+    if (alarm->a != 0) {
+        alarm->a->b = p;
+    } else {
+        AlarmQueue_801FF950.head = p;
+        if (p != 0) {
+            s64 delta = p->fire - __OSGetSystemTime();
+            if (delta < 0) {
+                PPCMtdec(0);
+            } else if (delta < 0x80000000LL) {
+                PPCMtdec((u32)delta);
+            } else {
+                PPCMtdec(0x7FFFFFFF);
+            }
+        }
+    }
+    alarm->handler = 0;
+    OSRestoreInterrupts(en);
+}
+
 FreeCell *fn_800F73CC(FreeCell *list, FreeCell *cell) {
     FreeCell *prev = 0;
     FreeCell *next = list;
@@ -4061,6 +4095,34 @@ void fn_80101E0C(void) {
     OSRestoreInterrupts(en);
 }
 
+void fn_80102A70(void) {
+    extern u8 lbl_801D0B00[];
+    extern u16 lbl_801D0B78[];
+    extern s32 lbl_801FFA0C;
+    extern s32 lbl_801FFA28;
+    extern u64 lbl_801FFA30;
+    extern s32 lbl_801FFA38;
+    extern u64 lbl_801FFA40;
+    s32 intr = OSDisableInterrupts();
+    s32 idx;
+    lbl_801FFA38 |= lbl_801FFA28;
+    lbl_801FFA28 = 0;
+    lbl_801FFA40 |= lbl_801FFA30;
+    while (lbl_801FFA30 != 0) {
+        u64 bits = lbl_801FFA30;
+        u32 hi = bits >> 32;
+        if (__cntlzw(hi) < 32) {
+            idx = __cntlzw(hi);
+        } else {
+            idx = __cntlzw((u32)bits) + 32;
+        }
+        lbl_801D0B78[idx] = ((u16 *)lbl_801D0B00)[idx];
+        lbl_801FFA30 &= ~((u64)1 << (63 - idx));
+    }
+    lbl_801FFA0C = 1;
+    OSRestoreInterrupts(intr);
+}
+
 extern u8 lbl_801D0B00[];
 extern s32 lbl_801FFA50;
 void fn_80101E60(void *, void *, void *, void *, void *);
@@ -4878,6 +4940,7 @@ s32 fn_80105448(DvdCtx2 *a, s32 b, s32 c, s32 d, s32 e) {
     s32 t;
     s32 r;
     s32 ints;
+    s32 ok;
     if (d < 0 || (u32)d >= a->unk34) {
         fn_800F8BAC(&lbl_801FEF58, 0x329, lbl_801A0D5C);
     }
@@ -4885,7 +4948,8 @@ s32 fn_80105448(DvdCtx2 *a, s32 b, s32 c, s32 d, s32 e) {
     if (t < 0 || (u32)t >= a->unk34 + 0x20) {
         fn_800F8BAC(&lbl_801FEF58, 0x32F, lbl_801A0D5C);
     }
-    if (fn_801072AC(a, b, c, a->unk30 + d, fn_80105560, e) == 0) {
+    ok = fn_801072AC(a, b, c, a->unk30 + d, fn_80105560, e);
+    if (ok == 0) {
         return -1;
     }
     ints = OSDisableInterrupts();
@@ -5840,6 +5904,58 @@ s32 fn_80107D74(void) {
     return res;
 }
 
+void fn_80107E58(void (*arg0)(s32, s32)) {
+    extern s32 OSDisableInterrupts(void);
+    extern void OSRestoreInterrupts(s32);
+    extern void fn_80107F74(void);
+    extern void fn_801067D0(void);
+    extern s32 fn_80107A2C(void *, void *);
+    extern void *fn_80108014(void);
+    extern void *lbl_801FFAC8;
+    extern s32 lbl_801FFAD4;
+    extern s32 lbl_801FFAD8;
+    extern u32 lbl_801FFAE8;
+    extern void (*lbl_801FFAEC)(s32, s32);
+    s32 a;
+    s32 b;
+    void *n;
+    a = OSDisableInterrupts();
+    fn_80107F74();
+    if (lbl_801FFAE8 != 0) {
+        lbl_801FFAEC = arg0;
+    } else {
+        s32 c;
+        s32 d;
+        if (lbl_801FFAC8 != NULL) {
+            M2C_FIELD(lbl_801FFAC8, s32 *, 0x28) = 0;
+        }
+        b = OSDisableInterrupts();
+        c = OSDisableInterrupts();
+        lbl_801FFAD4 = 1;
+        if (lbl_801FFAC8 == NULL) {
+            lbl_801FFAD8 = 1;
+        }
+        OSRestoreInterrupts(c);
+        while ((n = fn_80108014()) != NULL) {
+            fn_80107A2C(n, NULL);
+        }
+        if (lbl_801FFAC8 != NULL) {
+            fn_80107A2C(lbl_801FFAC8, arg0);
+        } else if (arg0 != NULL) {
+            arg0(0, 0);
+        }
+        d = OSDisableInterrupts();
+        lbl_801FFAD4 = 0;
+        if (lbl_801FFAD8 != 0) {
+            lbl_801FFAD8 = 0;
+            fn_801067D0();
+        }
+        OSRestoreInterrupts(d);
+        OSRestoreInterrupts(b);
+    }
+    OSRestoreInterrupts(a);
+}
+
 void fn_80107F74(void) {
     QNode *a = &lbl_801D0DF8[0];
     QNode *c = &lbl_801D0DF8[2];
@@ -5919,6 +6035,20 @@ s32 fn_8010810C(void *arg0) {
     next[1] = prev;
     OSRestoreInterrupts(en);
     return 1;
+}
+
+extern u32 lbl_801A1130[18];
+u8 fn_8010816C(u32 arg0) {
+    int i;
+    for (i = 0; i < 18; i++) {
+        if (arg0 == lbl_801A1130[i]) {
+            return i;
+        }
+    }
+    if (arg0 >= 0x100000 && arg0 <= 0x100008) {
+        return 0x11;
+    }
+    return 0x1D;
 }
 
 void fn_80108288(u32 arg0) {
@@ -6717,10 +6847,12 @@ void fn_8010C1FC(s32 arg0) {
 extern s32 fn_8010C5D8(s32, s32 *);
 extern s32 fn_8010C6C8(s32);
 extern s32 fn_8010C818(s32);
+#pragma scheduling off
 void fn_8010C2D4(s32 arg0) {
     char *p = lbl_801D0ED8 + arg0 * 0x110;
     void (*cb)(s32, s32);
     s32 r;
+    u32 pad;
     u8 st;
     fn_800F7034(p + 0xE0);
     if (*(s32 *)p != 0) {
@@ -6755,7 +6887,7 @@ cbk:
         }
     }
 }
-
+#pragma scheduling reset
 void fn_8010C3EC(s32 arg0) {
     char *p = lbl_801D0ED8 + arg0 * 0x110;
     void (*cb)(s32, s32);
@@ -7235,25 +7367,26 @@ void fn_8010EAF8(s32 arg0, s32 arg1) {
 
 s32 fn_8010EBC0(s32 arg0, u32 arg1, s32 arg2) {
     u8 *p = (u8 *)lbl_801D0ED8 + arg0 * 0x110;
-    u8 *q;
-    u16 prev;
-    u16 first;
+    u16 *q;
     u16 cur;
+    u16 first;
+    u16 prev;
     u16 cnt;
+    u16 len;
 
     if (*(s32 *)p == 0) {
         return -3;
     }
-    q = *(u8 **)(p + 0x88);
-    if (*(u16 *)(q + 6) < arg1) {
+    q = *(u16 **)(p + 0x88);
+    len = q[3];
+    if (len < arg1) {
         return -9;
     }
-    *(u16 *)(q + 6) -= arg1;
+    q[3] = len - arg1;
     first = 0xFFFF;
-    cur = *(u16 *)(q + 8);
+    cur = q[4];
     cnt = 0;
     while (arg1 != 0) {
-        u16 *e;
         u16 n = *(u16 *)(p + 0x10);
         cnt++;
         if (n - 5 < cnt) {
@@ -7263,19 +7396,18 @@ s32 fn_8010EBC0(s32 arg0, u32 arg1, s32 arg2) {
         if (cur < 5 || cur >= n) {
             cur = 5;
         }
-        e = (u16 *)q + cur;
-        if (*e == 0) {
+        if (q[cur] == 0) {
             if (first == 0xFFFF) {
                 first = cur;
             } else {
-                *(u16 *)(q + prev * 2) = cur;
+                q[prev] = cur;
             }
-            *e = 0xFFFF;
+            q[cur] = 0xFFFF;
             prev = cur;
             arg1--;
         }
     }
-    *(u16 *)(q + 8) = cur;
+    q[4] = cur;
     *(u16 *)(p + 0xBE) = first;
     return fn_8010ED74(arg0, (char *)q, arg2);
 }
