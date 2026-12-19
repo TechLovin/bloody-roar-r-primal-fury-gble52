@@ -19655,13 +19655,17 @@ void fn_80163FC4(u8 arg0, f32 farg0, f32 farg1) {
 }
 
 
-#define HEXV(dst, ch)                                                              \
-    {                                                                              \
-        s32 c_ = (ch);                                                             \
-        dst = c_ < 0x47 ? (c_ < 10 ? (c_ >= 0 ? c_ - '0' : 0)                      \
-                                   : (c_ >= 'A' ? c_ - 'A' + 10 : 0))              \
-                        : (c_ < 'g' ? (c_ >= 'a' ? c_ - 'a' + 10 : 0) : 0);        \
+static inline s32 hexdigit(s32 c) {
+    if (c < 0x47) {
+        if (c < 10) {
+            if (c >= 0) return c - 0x30;
+        } else if (c >= 0x41) return c - 0x37;
+    } else if (c < 0x67) {
+        if (c >= 0x61) return c - 0x57;
     }
+    return 0;
+}
+#define HEXV(dst, ch) dst = hexdigit(ch)
 
 s32 fn_80164088(s8 *str, u8 *col, f32 x, f32 y) {
     s32 i;
@@ -21781,16 +21785,20 @@ void fn_801710F0(void) {
     u8 *b = lbl_801FCE08;
     u8 *t = b;
     s32 n, i;
+    s32 *a;
+    s32 *c;
     for (n = 0, i = -128; n < 512; i++, n++) {
         *t++ = (i < 0) ? 0 : (i > 255) ? 255 : (u8)i;
     }
+    a = (s32 *)(b + 0x200);
+    c = (s32 *)(b + 0x240);
+    a[0] = 0;
     for (i = 1; i < 16; i++) {
-        ((s32 *)(b + 0x200))[i] = (0x1000 / (i << 4)) << 4;
+        a[i] = (0x1000 / (i * 16)) * 16;
     }
-    ((s32 *)(b + 0x200))[0] = 0;
-    ((s32 *)(b + 0x240))[0] = 0;
+    c[0] = 0;
     for (i = 1; i < 512; i++) {
-        ((s32 *)(b + 0x240))[i] = 0x1000 / i;
+        c[i] = 0x1000 / i;
     }
 }
 
