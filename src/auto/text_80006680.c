@@ -7,7 +7,7 @@ static inline void push_free(s32 **head, s32 *n) {
 }
 
 typedef struct { f32 x, y, z; } LV3;
-typedef struct { char pad[0xA8]; char *obj; char pad2[0xC]; } Fn48764Ent;
+typedef struct { char pad[0xA8]; char *obj; char pad2[8]; } Fn48764Ent;
 typedef struct { char pad[0x38]; Fn48764Ent *ents; } Fn48764Ctx;
 typedef struct { u16 flags; u16 pad; u16 pad2; s16 count; u8 pad3[0x10]; s32 field18; } Unk8003C55C;
 void fn_8003C55C(void *arg0, s32 arg1);
@@ -7114,6 +7114,32 @@ void fn_80031718(u8 *arg0, u8 *arg1) {
     *(f32 *)(arg1 + 0x1C8) = lbl_80200534;
 }
 
+void fn_800317D8(u8 *arg0, u8 *arg1) {
+    extern f32 lbl_80200530;
+    extern f32 lbl_80200534;
+    extern f32 lbl_80200538;
+    extern f32 lbl_80200558;
+    extern f64 lbl_80200570;
+    extern f64 lbl_80200578;
+    s32 a = *(s32 *)(arg0 + 0x280);
+    s32 idx;
+    f32 c;
+    f64 k;
+    *(f32 *)(arg1 + 0x1D8) = lbl_80200530;
+    idx = (((u16)((a ^ (a >> 31)) - (a >> 31))) / 4 + 0x3002) >> 2;
+    *(f32 *)(arg1 + 0x1D4) = lbl_80200534;
+    *(f32 *)(arg1 + 0x1C0) = lbl_80200538;
+    *(f32 *)(arg1 + 0x1BC) = lbl_80200570 * -lbl_801FF46C[(idx + 0x1000) & 0x3FFF];
+    k = lbl_80200578;
+    *(f32 *)(arg1 + 0x1C8) = k * -lbl_801FF46C[idx & 0x3FFF];
+    if (*(u32 *)(arg0 + 0x20) & 0xF0) {
+        *(f32 *)(arg1 + 0x1C8) = *(f32 *)(arg1 + 0x1C8) - k;
+    }
+    c = lbl_80200558;
+    *(f32 *)(arg1 + 0x1BC) = (c * *(f32 *)(arg1 + 0x1BC)) / (f32)(*(s32 *)(arg1 + 0x81C) + 0xFA0);
+    *(f32 *)(arg1 + 0x1C8) = (c * *(f32 *)(arg1 + 0x1C8)) / (f32)(*(s32 *)(arg1 + 0x81C) + 0xFA0);
+}
+
 void fn_800318E4(u8 *arg0, u8 *arg1) {
     extern f32 lbl_80200530;
     extern f32 lbl_80200534;
@@ -8609,27 +8635,24 @@ void fn_80048058(void) {
 
 }
 
-s32 fn_80048764(char *arg0, s32 arg1, s32 arg2, s32 arg3) {
+s32 fn_80048764(Fn48764Ctx *arg0, s32 arg1, s32 arg2, s32 arg3) {
     extern void fn_8014C1B8(void *, s32);
     extern void fn_8014C3B8(void *, s32);
     extern void fn_801615F4(void *, s32, void *);
     extern char lbl_801FE128, lbl_801FE130;
     extern s32 lbl_801FF548;
-    extern int abs(int);
     s32 var_r30 = 0;
-    s32 off;
-    char *e;
     char *o;
     s32 flags;
     s32 ok;
-    s16 d;
+    s32 d;
+    s32 m;
+    s32 a;
 
     if (arg1 < 0) {
         return 0;
     }
-    off = arg1 * 0xB4;
-    e = *(char **)(arg0 + 0x38) + off;
-    o = *(char **)(e + 0xA8);
+    o = arg0->ents[arg1].obj;
     if (o != NULL) {
         if (o == NULL) {
             fn_801615F4(&lbl_801FE128, 0x232, &lbl_801FE130);
@@ -8643,15 +8666,16 @@ s32 fn_80048764(char *arg0, s32 arg1, s32 arg2, s32 arg3) {
             fn_8014D598(o);
         }
     }
-    d = (s16)(s16)(arg2 + 0x4000) - lbl_801FF548;
-    if (abs(d) < arg3) {
+    d = (s16)((s16)(arg2 + 0x4000) - lbl_801FF548);
+    m = d >> 31;
+    a = (m ^ d) - m;
+    if (a < arg3) {
         var_r30 = 1;
     }
-    e = *(char **)(arg0 + 0x38) + off;
     if (var_r30 != 0) {
-        fn_8014C1B8(*(void **)(e + 0xA8), 0x10);
+        fn_8014C1B8(arg0->ents[arg1].obj, 0x10);
     } else {
-        fn_8014C3B8(*(void **)(e + 0xA8), 0x10);
+        fn_8014C3B8(arg0->ents[arg1].obj, 0x10);
     }
     return var_r30;
 }
@@ -13481,7 +13505,7 @@ s32 fn_800B321C(void *arg0, s32 arg1) {
 }
 
 u16 fn_800B327C(Seq800B *s) {
-    u16 ret = 0xFFFF;
+    u32 ret = 0xFFFF;
     if (s->data != NULL) {
         u32 f = s->flags;
         if (f & 0x20000000) {
@@ -13510,9 +13534,8 @@ u16 fn_800B327C(Seq800B *s) {
             } else {
                 u32 d = s->data[s->idx];
                 if (d != 0xFFFF) {
-                    u16 v = d;
                     s->wait = d >> 16;
-                    ret = v;
+                    ret = (u16)d;
                     s->val = d;
                     s->idx++;
                     if (s->idx > s->count) {
