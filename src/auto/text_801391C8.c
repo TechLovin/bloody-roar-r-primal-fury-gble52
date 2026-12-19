@@ -14363,6 +14363,29 @@ void fn_8015B570(s32 *arg0, u8 arg1) {
     }
 }
 
+static inline s32 kind8015(s32 *p) {
+    if (p == 0) return 0;
+    if ((u32)p + 0x10000 == 0xFFFF) return 2;
+    if ((u32)p + 0x10000 == 0xFFFE) return 3;
+    return *p;
+}
+
+static inline void ref8015(s32 *p, u8 type) {
+    s32 k = kind8015(p);
+    switch (k) {
+    case 1:
+        if (type == 1) {
+            p[2]++;
+        } else {
+            p[5]++;
+        }
+        break;
+    case 4:
+        ((u8 *)p)[0x10]++;
+        break;
+    }
+}
+
 void fn_8015B5F8(s32 *arg0, u8 arg1) {
     s32 kind;
     if (arg0 == 0) {
@@ -16700,28 +16723,24 @@ f32 fn_80163C24(int ch, s32 *cp, f32 px, f32 py) {
     for (i = 0; i < 41 && p[i] != 0xFF; ) {
         u8 a = p[i++];
         u8 b = p[i++];
-        f32 sx, sy, x1, y1, x2, y2;
         u8 r0, r4, r5, r6;
+        f32 sx, sy;
         fn_80119668(0xA8, 0, 2);
         sx = lbl_801FF3D8;
         sy = lbl_801FF3DC;
-        x1 = sx * (0.11f * (f32)(a >> 4)) + px;
-        y1 = sy * (0.11f * (f32)(a & 0xF)) + py;
-        x2 = sx * (0.11f * (f32)(b >> 4)) + px;
-        y2 = sy * (0.11f * (f32)(b & 0xF)) + py;
-        *(volatile f32 *)0xCC008000 = x1;
-        *(volatile f32 *)0xCC008000 = y1;
-        r6 = c[3]; r5 = c[2]; r4 = c[1]; r0 = c[0];
+        *(volatile f32 *)0xCC008000 = sx * (0.11f * (f32)(a >> 4)) + px;
+        *(volatile f32 *)0xCC008000 = sy * (0.11f * (f32)(a & 0xF)) + py;
+        r5 = c[3]; r4 = c[2]; r6 = c[1]; r0 = c[0];
         *(volatile u8 *)0xCC008000 = r0;
+        *(volatile u8 *)0xCC008000 = r6;
         *(volatile u8 *)0xCC008000 = r4;
         *(volatile u8 *)0xCC008000 = r5;
-        *(volatile u8 *)0xCC008000 = r6;
-        *(volatile f32 *)0xCC008000 = x2;
-        *(volatile f32 *)0xCC008000 = y2;
+        *(volatile f32 *)0xCC008000 = sx * (0.11f * (f32)(b >> 4)) + px;
+        *(volatile f32 *)0xCC008000 = sy * (0.11f * (f32)(b & 0xF)) + py;
         *(volatile u8 *)0xCC008000 = r0;
+        *(volatile u8 *)0xCC008000 = r6;
         *(volatile u8 *)0xCC008000 = r4;
         *(volatile u8 *)0xCC008000 = r5;
-        *(volatile u8 *)0xCC008000 = r6;
     }
     return lbl_801FF3D8;
 }
