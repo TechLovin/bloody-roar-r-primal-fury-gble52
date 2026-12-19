@@ -48488,6 +48488,126 @@ void fn_8009B6B0(void *arg0) {
     }
 }
 
+extern f32 lbl_802010FC;
+extern f32 lbl_80201100;
+s32 fn_8009D098(S9D098 *arg0, u32 arg1) {
+    extern void fn_800085D0(void *);
+    extern void fn_8009E198(s32);
+    extern void fn_800A5F34(s16, s32);
+    extern void fn_800A5FDC(s32);
+    extern void fn_800A600C(s16, s16);
+    extern void fn_800A6038(s16, s16);
+    extern void fn_800A6050(s32);
+    extern void fn_800A6218(void);
+    extern void fn_800AD040(void *, s32 *, void *, s32, s32, s32, f32, f32, s32);
+    extern s16 lbl_801AA1F8[];
+    s32 buf[0x22];
+    s32 i;
+    s32 flags;
+    s32 t;
+    if (arg1 != 0) {
+        if (arg1 & 1) {
+            arg0->unk0 = 0xF0;
+            return 1;
+        }
+        return 0;
+    }
+    switch (arg0->unk0) {
+    case 0:
+        arg0->unk8 = 0x1C;
+        arg0->unkC = 0x89;
+        arg0->unk10 = 0xF00;
+        if (arg0->unk4 & 0x400) {
+            arg0->unk40 = arg0->unk34 / lbl_802010FC;
+        }
+        arg0->unk14 = 4;
+        arg0->unk0++;
+    case 1:
+        flags = 0x600;
+        switch (arg0->unk4 & 0xF) {
+        case 0: flags |= 0x17; break;
+        case 1: flags |= 0x27; break;
+        case 2: flags |= 0x37; break;
+        case 3: flags |= 0x47; break;
+        case 4: flags |= 0x7; break;
+        }
+        switch (arg0->unk4 & 0xF0) {
+        case 0x00:
+            buf[0] = -0x100;
+            for (i = 1; i < 0x22; i++) buf[i] = (arg0->unk10 >> 4) | 0xFFFFFF0F;
+            break;
+        case 0x10:
+            buf[0] = 0;
+            for (i = 1; i < 0x22; i++) buf[i] = (arg0->unk10 >> 4) | 0xF;
+            break;
+        case 0x20:
+            buf[0] = -1;
+            for (i = 1; i < 0x22; i++) buf[i] = (arg0->unk10 >> 4) | 0xFFFFFF0F;
+            break;
+        case 0x30:
+            buf[0] = 0xFF;
+            for (i = 1; i < 0x22; i++) buf[i] = (arg0->unk10 >> 4) | 0xF;
+            break;
+        case 0x80:
+            buf[0] = -0x100;
+            for (i = 1; i < 0x22; i++) buf[i] = ((arg0->unk10 >> 8) * 0x11111100) | 0xFF;
+            break;
+        case 0x90:
+            buf[0] = -1;
+            for (i = 1; i < 0x22; i++) buf[i] = ((arg0->unk10 >> 8) * 0x11111100) | 0xFF;
+            break;
+        case 0xA0:
+            buf[0] = -0x100;
+            for (i = 1; i < 0x22; i++) buf[i] = (arg0->unk10 >> 8) * 0x11111100;
+            break;
+        case 0xB0:
+            buf[0] = -1;
+            for (i = 1; i < 0x22; i++) buf[i] = (arg0->unk10 >> 8) * 0x11111100;
+            break;
+        }
+        if (arg0->unk4 & 0x100) {
+            fn_800AD040(arg0->unk28, buf, arg0->unk38, 0x20, 0x20000000, 0, arg0->unk34, lbl_80200FA8, flags);
+        } else if (arg0->unk4 & 0x200) {
+            fn_800AD040(arg0->unk28, buf, arg0->unk38, 0x20, 0, 0, arg0->unk34, lbl_80200FA8, flags);
+        } else {
+            fn_800AD040(arg0->unk28, buf, arg0->unk38, 0x20, 0x10000000, 0, arg0->unk34, lbl_80200FA8, flags);
+        }
+        if ((arg0->unk4 & 0x1000) && arg0->unk14 != 0) {
+            fn_800A5F34(0, 0);
+            fn_800A5FDC(0x46);
+            fn_800A600C(0x140, 0xF0);
+            fn_800A6038(0x280, 0x1E0);
+            fn_800A6050(0xFF);
+            fn_800A6218();
+        }
+        if (lbl_801AA1F8[0] == 0) {
+            if (arg0->unk14 != 0) {
+                arg0->unk14--;
+            }
+            arg0->unk10 -= arg0->unkC;
+            arg0->unk8--;
+            if (arg0->unk8 <= 0) {
+                arg0->unk0 = 0xF0;
+            } else if (arg0->unk8 < 0xE) {
+                if (arg0->unk4 & 0x400) {
+                    arg0->unk34 -= arg0->unk40;
+                } else {
+                    arg0->unk34 *= lbl_80201100;
+                }
+            }
+        } else {
+            fn_8009E198(1);
+        }
+        break;
+    case 0xF0:
+        arg0->unk0 = 0xF1;
+    case 0xF1:
+        fn_800085D0(arg0);
+        break;
+    }
+    return 0;
+}
+
 extern s32 fn_8009D098(S9D098 *, u32);
 extern f32 lbl_80201078;
 void *fn_8009E05C(s32 arg0, f32 *arg1, f32 *arg2, f32 farg0, f32 farg1, f32 farg2) {
