@@ -17008,6 +17008,82 @@ s32 fn_8002BBA8(s32 *arg0, u32 arg1) {
 }
 
 void fn_80036C2C(char *arg0, s32 arg1);
+static inline void hudUpdate(HudSelf *self, HudSrc *A, HudSrc *B, HudCtr *p, u32 flag)
+{
+    s32 hp = B->unk144 + B->unk146;
+    if (A->unk254 > 0) {
+        p->unk2C = A->unk254;
+        p->unk3C = p->unk3C + A->unk254;
+        p->unk40 = 60;
+    }
+    if (A->unk124 & 0x20000000) {
+        if (hp > 1) {
+            s32 v = (hp > 99) ? 99 : hp;
+            s32 t;
+            if (p->unk28 != hp) {
+                p->b->unkE9 = v % 10;
+                p->b->flags &= ~0x8000;
+                p->b->unk10 = p->b->unk14 = p->unk10;
+                p->b->unk18 = 0;
+            }
+            t = v / 10;
+            if (t != 0 && p->unk20 != t) {
+                p->c->unkE9 = t;
+                p->c->flags &= ~0x8000;
+                p->c->unk10 = p->c->unk14 = p->unk14;
+                p->c->unk18 = 0;
+                p->unk20 = t;
+            }
+            if ((hp == 2 && hp != p->unk28) || (hp - p->unk28 != 1 && hp != p->unk28)) {
+                p->a->flags &= ~0x8000;
+                p->a->unk10 = p->a->unk14 = p->unk18;
+                p->a->unk18 = 0;
+                self->flags |= flag;
+            }
+            if (!(self->flags & flag)) {
+                p->a->unk5C = -1;
+                p->a->flags &= ~0x10000;
+                p->b->flags &= ~0x10000;
+                p->c->flags &= ~0x10000;
+                self->flags |= flag;
+            }
+            if (hp > p->unk24) p->unk24 = hp;
+            if (A->unk254 > 0) {
+                p->unk34 += A->unk254;
+                p->unk38 = (p->unk34 > p->unk38) ? p->unk34 : p->unk38;
+            }
+            p->unk40 = 60;
+        } else if (hp == 1) {
+            if (A->unk254 > 0) {
+                p->unk34 = A->unk254;
+                p->unk38 = (p->unk34 > p->unk38) ? p->unk34 : p->unk38;
+            }
+            p->unk40 = 60;
+        }
+    }
+    if ((self->flags & flag) && hp == 0) {
+        p->b->flags &= ~0x8000;
+        p->b->unk10 = p->b->unk14 = p->unkC;
+        p->b->unk18 = 0;
+        if (p->unk20 != 0) {
+            p->c->flags &= ~0x8000;
+            p->c->unk10 = p->c->unk14 = p->unkC;
+            p->c->unk18 = 0;
+            p->unk20 = 0;
+        }
+        p->a->flags &= ~0x8000;
+        p->a->unk10 = p->a->unk14 = p->unkC;
+        p->a->unk18 = 0;
+        self->flags &= ~flag;
+        p->unk40 = 60;
+    }
+    p->unk28 = hp;
+    if (G51F[4] == 4) {
+        if (B->unk120 & 0x40000000) p->unk40 = 60;
+        if (p->unk40 != 0) p->unk40--;
+        if (p->unk40 == 0) fn_80036C2C((char *)A, 0xC8);
+    }
+}
 s32 fn_8002BD0C(S8002BD0C *p, u32 arg) {
     if (arg != 0) {
         if (arg & 1) {
@@ -21102,7 +21178,7 @@ s32 fn_80038D50(u8 *arg0, u16 arg1) {
     u8 *p;
     char *s = lbl_8017E538;
     s32 i;
-    u8 a, b, c, d;
+    u8 e, a, b, c, d;
     switch (arg1) {
     case 0x100:
         fn_80008924(s + 0x50C);
@@ -21251,11 +21327,12 @@ s32 fn_80038D50(u8 *arg0, u16 arg1) {
         for (i = 0; i < 4; i++) {
             fn_8000A130((char *)lbl_801A8C74 + (i << 6));
             p = lbl_801FB1DC + (u8)i * 0x44;
+            e = p[0x18];
             a = p[0x1A];
             b = p[0x1B];
             c = p[0x1C];
             d = p[0x1D];
-            fn_80008924(s + 0x650, (s8)p[0x18], (s8)p[0x19]);
+            fn_80008924(s + 0x650, (s8)e, (s8)p[0x19]);
             fn_80008924(s + 0x650, (s8)a, (s8)b);
             fn_80008924(s + 0x660, c, d);
         }
@@ -24233,16 +24310,16 @@ void fn_80040014(void *arg, s32 arg1) {
     s32 i;
     if (*(s32 *)(g + 0x10) != 4 && *(s32 *)(g + 0x10) != 7 && *(s32 *)(g + 0x68C) != 0) {
         u32 *f = (u32 *)((u8 *)lbl_801AA12C + 0x28);
-        if ((*f & 1) && (*(u32 *)(lbl_801A8C74 + *(s16 *)(a + 4) * 0x40 + 0x24) & 0x40)) {
+        if ((*f & 1) && (*(u32 *)((u8 *)lbl_801A8C74 + (*(s16 *)(a + 4) << 6) + 0x24) & 0x40)) {
             *(u32 *)(a + 0x1C) &= 0xF;
             *(u32 *)(a + 0x1C) |= 0x10;
         }
-        if ((*f & 2) && (*(u32 *)(lbl_801A8C74 + *(s16 *)(a + 4) * 0x40 + 0x24) & 0x20)) {
+        if ((*f & 2) && (*(u32 *)((u8 *)lbl_801A8C74 + (*(s16 *)(a + 4) << 6) + 0x24) & 0x20)) {
             *(u32 *)(a + 0x1C) &= 0xF;
             *(u32 *)(a + 0x1C) |= 0x20;
         }
         if (*f & 4) {
-            u32 v = *(u32 *)(lbl_801A8C74 + *(s16 *)(a + 4) * 0x40 + 0x24);
+            u32 v = *(u32 *)((u8 *)lbl_801A8C74 + (*(s16 *)(a + 4) << 6) + 0x24);
             if ((v & 0x40) && (v & 0x20)) {
                 *(u32 *)(a + 0x1C) &= 0xF;
                 *(u32 *)(a + 0x1C) |= 0x40;
@@ -24294,6 +24371,7 @@ void fn_80040014(void *arg, s32 arg1) {
                 p++;
             }
             break;
+        case 0: case 3: case 5: case 6: case 8: case 9: case 10: case 11: case 14: case 16: case 17:
         default:
             e = a;
             p = t;
@@ -24366,6 +24444,7 @@ void fn_80040014(void *arg, s32 arg1) {
             *(s16 *)(a + *(s32 *)(g + 0x40) * 0xC + 0x9A) = 7;
             *(s16 *)(a + *(s32 *)(g + 0x40) * 0xC + 0xA6) = 15;
             break;
+        case 0: case 5: case 6: case 10: case 11: case 12: case 14: case 16: case 17:
         default:
             e = a; p = t + 0x10;
             for (i = 0; i < *(s32 *)(g + 0x40); i++) { *(s16 *)(e + 0xB2) = *p++; e += 0xC; }
