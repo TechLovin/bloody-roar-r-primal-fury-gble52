@@ -9661,6 +9661,51 @@ s32 fn_8005C3EC(u8 *arg0) {
     return 0;
 }
 
+s32 fn_80061018(void *);
+s32 fn_80061890(void *);
+s32 fn_80062E38(void *);
+s32 fn_8006685C(void *);
+s32 fn_80067020(void *);
+s32 fn_80068578(void *, s32);
+s32 fn_80068A00(void *, s32);
+s32 fn_8005CB24(u8 *arg0) {
+    s32 ret = 1;
+    u8 *p = arg0 + 0xac;
+    if (*(s32 *)(arg0 + 0x1ec) != 0) {
+        *(s32 *)(p + 0x140) -= 1;
+        return 1;
+    }
+    switch (*(u32 *)(p + 0x13c)) {
+    case 0:
+        ret = fn_80061018(arg0);
+        break;
+    case 1:
+        ret = fn_80061890(arg0);
+        break;
+    case 2:
+        if (*(s32 *)(lbl_801A8D78 + 0x5c) == 1) {
+            *(s32 *)(p + 0x13c) = 0;
+            *(s32 *)(p + 0x134) = 2;
+            fn_80068A00(arg0 + 0, 0);
+        }
+        break;
+    case 3:
+        ret = fn_80062E38(arg0);
+        break;
+    case 4:
+        ret = fn_8006685C(arg0);
+        break;
+    case 5:
+        ret = fn_80067020(arg0);
+    case 6:
+        if (ret == 0) {
+            fn_80068578(arg0 + 0, 0);
+        }
+        break;
+    }
+    return ret;
+}
+
 int fn_8005CC60(int a, short b) {
     if (a == 0) {
         switch (b) {
@@ -16884,6 +16929,7 @@ void *fn_800DAA08(void *unused, void *unused2, u8 *arg1) {
     u8 *r;
     u32 v;
     u32 w;
+    s32 pad[2];
     B_DAA08 *base = *(B_DAA08 **)(lbl_801A8D78 + 0x868);
     if (!(*(u32 *)((u8 *)lbl_801AA188 + 4) & 8)) {
         return arg1 + 0x38;
