@@ -45,7 +45,7 @@ void fn_8012C46C(QObj2 *arg0, s32 arg1) {
             }
             arg0->key = 0;
             arg0->unkA0 = lbl_801FFD60;
-            arg0->flags &= ~0x40004ULL;
+            *(u64 *)((u8 *)arg0 + 0x114) &= ~0x40004ULL;
         }
         arg0->state = arg1;
     }
