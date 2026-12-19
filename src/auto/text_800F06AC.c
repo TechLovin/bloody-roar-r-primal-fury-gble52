@@ -3330,8 +3330,8 @@ s32 fn_800FCB14(char *thread, void *func, void *param, char *stack, s32 size, s3
     }
     *(s16 *)(thread + 0x2c8) = 1;
     *(s16 *)(thread + 0x2ca) = attr & 1;
-    *(s32 *)(thread + 0x2d0) = prio;
     *(s32 *)(thread + 0x2d4) = prio;
+    *(s32 *)(thread + 0x2d0) = prio;
     *(s32 *)(thread + 0x2cc) = 1;
     *(s32 *)(thread + 0x2d8) = -1;
     *(s32 *)(thread + 0x2f0) = 0;
@@ -3342,7 +3342,7 @@ s32 fn_800FCB14(char *thread, void *func, void *param, char *stack, s32 size, s3
     sp = (char *)((u32)stack & ~7);
     *(s32 *)(sp - 8) = 0;
     *(s32 *)(sp - 4) = 0;
-    fn_800F85D0(thread, sp - 8, -1, 1, sp);
+    fn_800F85D0(thread, func, (s32)(sp - 8), -1, (void *)1);
     *(void **)(thread + 0x84) = (void *)fn_800FCC34;
     *(void **)(thread + 0xc) = param;
     *(char **)(thread + 0x304) = stack;
@@ -7129,19 +7129,21 @@ void fn_8010CA44(s32 arg0, s32 arg1) {
     }
 }
 
-#pragma scheduling off
+#pragma scheduling reset
 s32 fn_8010CE3C(s32 arg0, void (*arg1)(s32, s32)) {
     S_8010CE3C *p = (S_8010CE3C *)(lbl_801D0ED8 + arg0 * 0x110);
     s32 r;
+    s32 one = 1;
+    s32 len = 5;
     p->cmd[0] = 0xF2;
     p->cmd[1] = (p->unkB0 >> 17) & 0x7F;
     p->cmd[2] = p->unkB0 >> 9;
     p->cmd[3] = (p->unkB0 >> 7) & 3;
     p->cmd[4] = p->unkB0 & 0x7F;
-    p->len = 5;
-    p->unkA4 = 1;
+    p->len = len;
+    p->unkA4 = one;
     p->unkA8 = 3;
-    r = fn_8010CB54(arg0, 0, arg1, p->unkA4, p->len);
+    r = fn_8010CB54(arg0, 0, arg1, one, len);
     if (r == -1) {
         return 0;
     }
@@ -7156,7 +7158,6 @@ s32 fn_8010CE3C(s32 arg0, void (*arg1)(s32, s32)) {
     }
     return r;
 }
-#pragma scheduling reset
 s32 fn_8010CF58(s32 arg0, s32 arg1, void *arg2) {
     S_8010CF58 *p = (S_8010CF58 *)(lbl_801D0ED8 + arg0 * 0x110);
     s32 r;
@@ -10393,20 +10394,20 @@ void fn_8011DD18(void *p, u32 arg1, s32 arg2) {
     }
 }
 
+#pragma fp_contract off
 void fn_8011DD9C(s32 arg0, f32 arg1, f32 arg2, f32 arg3, f32 arg4, f32 arg5, f32 arg6) {
-    f32 a, b, c, d, e, f, g;
+    f32 a, b, c, d, e, f;
     if (arg0 == 0) {
         arg2 -= 0.5f;
     }
     a = arg3 * 0.5f;
-    g = arg4 * 0.5f;
     M2C_FIELD(gx, f32 *, 0x43C) = arg1;
     f = 16777215.0f * arg6;
     M2C_FIELD(gx, f32 *, 0x440) = arg2;
     c = -arg4 * 0.5f;
     d = 342.0f + (arg1 + a);
     M2C_FIELD(gx, f32 *, 0x444) = arg3;
-    e = 342.0f + (arg2 + g);
+    e = 342.0f + (arg2 + arg4 * 0.5f);
     b = f - 16777215.0f * arg5;
     M2C_FIELD(gx, f32 *, 0x448) = arg4;
     M2C_FIELD(gx, f32 *, 0x44C) = arg5;
@@ -10424,11 +10425,10 @@ void fn_8011DD9C(s32 arg0, f32 arg1, f32 arg2, f32 arg3, f32 arg4, f32 arg5, f32
     *(f32 *)0xCC008000 = f;
     M2C_FIELD(gx, u16 *, 2) = 1;
 }
-
+#pragma fp_contract on
 void fn_8011E094();
-void fn_8011DD9C(s32, f32, f32, f32, f32, f32, f32);
 void fn_8011DEB8(void) {
-    ((void (*)(s32))fn_8011DD9C)(1);
+    ((void (*)(u32))fn_8011DD9C)(1);
 }
 
 void fn_8011DEDC(f32 *arg0) {
