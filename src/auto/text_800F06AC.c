@@ -3342,7 +3342,6 @@ s32 DBRead(s32 arg0, s32 arg1) {
 
 extern s32 fn_800F5E78(s32);
 extern s32 fn_800F60DC(s32);
-extern void fn_800F5DFC(s32);
 extern void fn_800F5E3C(void);
 #pragma scheduling off
 s32 DBQueryData(void) {
@@ -9805,14 +9804,12 @@ s32 fn_80104AF8(void) {
 
 #pragma scheduling off
 void fn_80104B10(s32 arg0, s32 arg1) {
-    M2C_UNK OSDisableInterrupts();
-    M2C_UNK OSRestoreInterrupts();
     extern s32 lbl_801FFA84;
     extern s32 lbl_801FFA88;
-    OSDisableInterrupts();
+    s32 en = OSDisableInterrupts();
     lbl_801FFA84 = arg0;
     lbl_801FFA88 = arg1;
-    OSRestoreInterrupts();
+    OSRestoreInterrupts(en);
 }
 #pragma scheduling reset
 void fn_80104B54(void) {
