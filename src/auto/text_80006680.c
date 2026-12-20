@@ -2707,7 +2707,7 @@ void fn_80006DDC(f32 *arg0, f32 *arg1) {
     extern f32 lbl_80200144;
     f32 d;
     arg0[2] = lbl_80200144 * (f32) fn_80006854(arg1[1], arg1[0]);
-    d = arg1[0] * arg1[0] + arg1[1] * arg1[1];
+    d = arg1[1] * arg1[1] + arg1[0] * arg1[0];
     if (d > lbl_80200120) {
         volatile f32 s;
         f64 r = __frsqrte(d);
@@ -14161,8 +14161,8 @@ s32 fn_8001E194(void *arg0, int arg1) {
 s32 fn_8001E194(void *, int);
 #pragma inline_depth(0)
 void fn_8001E30C(char *self, int arg) {
-    u32 f;
     u16 h;
+    u32 f;
     switch (arg) {
     case -1:
         if (*(s32 *)(self + 0x260) == 0x3BFF) {
@@ -14193,10 +14193,9 @@ void fn_8001E30C(char *self, int arg) {
         }
         break;
     case 5:
-        f = *(u32 *)(self + 0x818) & 8;
-        if (f == 0) {
+        if (!(f = *(u32 *)(self + 0x818) & 8)) {
             h = *(u16 *)(self + 0x376);
-            if ((h & 0x200) && (h & 0x30) && f == 0) {
+            if ((h & 0x200) && (h & 0x30) && !f) {
                 fn_8001E194(self, 1);
             }
         }
