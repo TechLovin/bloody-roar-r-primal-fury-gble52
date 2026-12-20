@@ -242,7 +242,7 @@ extern s32 *tbl;
         if ((NIB) & 4) diff_ += step_; \
         if ((NIB) & 8) { pred_ -= diff_; if (pred_ < -0x8000) pred_ = -0x8000; } \
         else { pred_ += diff_; if (pred_ > 0x7FFF) pred_ = 0x7FFF; } \
-        idx_ = (IDX) + lbl_801A85B8[(NIB) & 0xF]; \
+        idx_ = (IDX) + tbl[(NIB) & 0xF]; \
         if (idx_ < 0) idx_ = 0; else if (idx_ > 0x58) idx_ = 0x58; \
         (PRED) = pred_; \
         (IDX) = idx_; \
