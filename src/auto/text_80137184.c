@@ -9,3 +9,14 @@ typedef struct Entry80137184 {
 
 extern Entry80137184 lbl_801F7208[16];
 extern u8 lbl_801FFE0D;
+
+void fn_80137184(Entry80137184 *p) {
+    u32 i;
+    Entry80137184 *e = lbl_801F7208;
+    for (i = 0; i < 16; i++) {
+        if (p == &lbl_801F7208[i] && lbl_801F7208[i].func != NULL) {
+            lbl_801F7208[i].func(lbl_801F7208[i].arg);
+        }
+    }
+    lbl_801FFE0D--;
+}
