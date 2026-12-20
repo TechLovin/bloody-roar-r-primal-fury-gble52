@@ -11593,11 +11593,9 @@ s32 fn_800182F0(u8 *a, u8 *b, f32 *out) {
     extern void fn_80103888(void *, f32 *, f32 *);
     extern void fn_801038DC(void *, f32 *, f32 *);
     extern f32 fn_80103BF4(void *);
-    typedef struct { f32 v[3]; } V3;
     f32 p[4];
     f32 e[4];
-    V3 c;
-    f32 padc;
+    f32 c[4];
     f32 d[4];
     f32 n[4];
     f32 m[12];
@@ -11650,7 +11648,9 @@ s32 fn_800182F0(u8 *a, u8 *b, f32 *out) {
         goto have;
     }
     cnt = 0;
-    c = *(V3 *)p;
+    c[0] = p[0];
+    c[1] = p[1];
+    c[2] = p[2];
     if (flags & 0x20000) {
         if (p[0] <= *(f32 *)(b + 0x20) - r29) return 0;
         if (p[0] < *(f32 *)(b + 0x20)) {
@@ -11669,7 +11669,7 @@ s32 fn_800182F0(u8 *a, u8 *b, f32 *out) {
     }
     cnt = 1;
     e[0] = lbl_802002F8;
-    c.v[0] = lbl_802002F8;
+    c[0] = lbl_802002F8;
 xdone:
     if (flags & 0x100000) {
         if (p[1] <= *(f32 *)(b + 0x24) - r29) return 0;
@@ -11689,7 +11689,7 @@ xdone:
     }
     cnt += 1;
     e[1] = lbl_802002F8;
-    c.v[1] = lbl_802002F8;
+    c[1] = lbl_802002F8;
 ydone:
     if (flags & 0x10000) {
         if (p[2] < *(f32 *)(b + 0x28)) {
@@ -11708,11 +11708,11 @@ ydone:
     }
     cnt += 1;
     e[2] = lbl_802002F8;
-    c.v[2] = lbl_802002F8;
+    c[2] = lbl_802002F8;
 zdone:
-    e[0] = c.v[0] - e[0];
-    e[1] = c.v[1] - e[1];
-    e[2] = c.v[2] - e[2];
+    e[0] = c[0] - e[0];
+    e[1] = c[1] - e[1];
+    e[2] = c[2] - e[2];
     r30 = fn_80103BF4(e);
     if (r30 >= r29) return 0;
 have:
@@ -44676,13 +44676,13 @@ u32 *fn_8007D468(void *a0, char *a1, u32 *p) {
     extern s32 fn_80046868();
     extern f32 lbl_80200C80;
     extern f64 lbl_80200C48;
-    s32 *b;
     s32 *a;
+    s32 *b;
+    f32 v1[3];
+    f32 v2[3];
     s32 r;
     char *e;
     u32 *q;
-    f32 v1[3];
-    f32 v2[3];
     f32 *d;
     switch ((u8)(*p >> 16)) {
     case 0:
@@ -62092,7 +62092,8 @@ up:
 }
 
 MenuNode *fn_800BCFA0(char *arg0, char *arg1, s32 arg2) {
-    typedef struct { char d[0x2c]; } Ent;
+    typedef struct { s32 a; s32 b; char name[0x24]; } Ent;
+    typedef struct { char d[0x2c]; } Raw;
     typedef struct { s32 a; s32 b; char *name; } Dirent;
     extern char lbl_801A8760[];
     extern char lbl_801FED74, lbl_801FED78, lbl_801FED7C;
@@ -62106,7 +62107,7 @@ MenuNode *fn_800BCFA0(char *arg0, char *arg1, s32 arg2) {
     extern void fn_800EF0E8(void *, const char *);
     extern void *fn_80007870(void *, s32);
     extern void fn_800077F8(void *, void *);
-    char spA4[0x1c];
+    char spA4[0xc];
     Dirent d;
     char sp18[0x80];
     MenuNode *r30 = NULL;
@@ -62155,24 +62156,32 @@ MenuNode *fn_800BCFA0(char *arg0, char *arg1, s32 arg2) {
                 r30->sel = 0;
                 fn_800EF0E8(r30->path, arg0);
                 for (i = 0; i < n; i++) {
-                    ents[i] = lbl_801FF78C[i];
+                    ((Raw *)ents)[i] = ((Raw *)lbl_801FF78C)[i];
                 }
                 if (lbl_801FF7C0 == NULL) {
                     lbl_801FF7C0 = r30;
                 }
                 for (i = 0; i < n; i++) {
-                    if (*(s32 *)((char *)ents + 4) == 1 && fn_800EEF54((char *)ents + 8, &lbl_801FED74) != 0
-                        && fn_800EEF54((char *)ents + 8, &lbl_801FED78) != 0) {
+                    if (ents->b == 1 && fn_800EEF54(ents->name, &lbl_801FED74) != 0
+                        && fn_800EEF54(ents->name, &lbl_801FED78) != 0) {
                         MenuNode *t;
                         fn_800EF0E8(sp18, arg0);
-                        fn_800EF078(sp18, (char *)ents + 8);
-                        fn_800EF078(sp18, (char *)ents + 8 - 8 + 8 + (&lbl_801FED7C - &lbl_801FED7C));
+                        fn_800EF078(sp18, ents->name);
+                        fn_800EF078(sp18, &lbl_801FED7C);
                         t = fn_800BCFA0(sp18, arg1, 1);
                         lbl_801FF7C0->next = t;
                         lbl_801FF7C0 = t;
                     }
                     ents++;
                 }
+            } else {
+                if (ents != NULL) {
+                    fn_800077F8(lbl_801A8760, ents);
+                }
+                if (r30 != NULL) {
+                    fn_800077F8(lbl_801A8760, r30);
+                }
+                r30 = NULL;
             }
         }
     }
@@ -67741,7 +67750,7 @@ u8 *fn_800CA500(s32 arg0, void *arg1, s32 arg2, s32 arg3, s32 arg4) {
     extern u32 **lbl_801FF844;
     extern u32 **lbl_801FF848;
     extern s32 lbl_801FF874;
-    u32 *sp[9];
+    u32 *sp[10];
     u32 *node;
     u32 *t;
     s32 i, j, n;
