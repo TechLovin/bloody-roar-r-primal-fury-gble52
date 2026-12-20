@@ -8807,12 +8807,11 @@ void fn_80011B38(char *arg0, s32 arg1) {
 }
 
 void fn_80011F5C(s32 arg0, s32 arg1) {
-    f32 buf2[12];
-    f32 buf[12];
     f32 f60, f70, f50;
     f32 sn, cs;
     s32 idx;
     char *o = (char *)arg0;
+    s32 a = arg1;
     char *m;
     char *s;
     char *m2;
@@ -8826,7 +8825,9 @@ void fn_80011F5C(s32 arg0, s32 arg1) {
     f60 = *(f32 *)(m + 0x60);
     f70 = *(f32 *)(m + 0x70);
     if (*(u32 *)o & 0x400) {
-        idx = (-arg1 + 2) >> 2;
+        f32 buf[12];
+        a = -a;
+        idx = (a + 2) >> 2;
         sn = *(f32 *)((char *)lbl_801FF46C + ((idx * 4) & 0xFFFC));
         cs = *(f32 *)((char *)lbl_801FF46C + (((idx + 0x1000) * 4) & 0xFFFC));
         buf[0] = cs;
@@ -8850,7 +8851,9 @@ void fn_80011F5C(s32 arg0, s32 arg1) {
         *(f32 *)(o + 0xC8) = *(f32 *)(o + 0xC8) + (f70 - *(f32 *)(m + 0x70));
         F123_tail(o);
     } else {
-        idx = (-arg1 + 2) >> 2;
+        f32 buf2[12];
+        a = -a;
+        idx = (a + 2) >> 2;
         sn = *(f32 *)((char *)lbl_801FF46C + ((idx * 4) & 0xFFFC));
         cs = *(f32 *)((char *)lbl_801FF46C + (((idx + 0x1000) * 4) & 0xFFFC));
         buf2[0] = lbl_80200268;
@@ -49314,7 +49317,7 @@ void fn_80092E04(F92E04 *self) {
         }
         if (b->f34 != NULL) {
             fn_80015AD8((u8 *)&b->f34[0]);
-            fn_80015AD8(&b->f34[1]);
+            fn_80015AD8((u8 *)&b->f34[1]);
             fn_80015AD8(&b->f34[2]);
             fn_80015AD8(&b->f34[3]);
         }
