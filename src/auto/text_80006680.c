@@ -44,7 +44,7 @@ static inline void v3_lerp_92294(V3_92294 *p, f32 *tgt, f32 s) {
     p->y += d.y;
     p->z += d.z;
 }
-typedef struct Ctx2FE4 { s32 state; s32 unk4; s16 sel; } Ctx2FE4;
+typedef struct Ctx2FE4 { s32 state; s32 unk4; s16 sel; s16 pad; } Ctx2FE4;
 #define C ((Ctx2FE4 *)ctx)
 #define F8 ((w >> 8) & 0xFF)
 typedef struct E5B4C_It { s16 a; s16 b; u8 p0[0x10]; f32 f14; f32 f18; s32 i1C; f32 *p20; f32 *p24; f32 *p28; f32 f2C; f32 f30; u8 p1[4]; s16 *p38; u8 p2[2]; s16 s3E; s16 s40; } E5B4C_It;
