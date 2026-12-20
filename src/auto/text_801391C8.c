@@ -246,7 +246,7 @@ static inline void adpcm_step(s16 *predp, u8 *idxp, u32 nib) {
 extern s32 *tbl;
 #define ADPCM_STEP(PRED, IDX, NIB) \
     do { \
-        s32 step_ = tbl[0x10 + (IDX)]; \
+        s32 step_ = (tbl + 0x10)[(IDX)]; \
         s32 diff_ = step_ >> 3; \
         s32 pred_ = (PRED); \
         s32 idx_; \
@@ -7146,6 +7146,7 @@ void fn_80144888(void *arg0_, f32 ang) {
     f32 sp28[3];
     f32 sp1C[3];
     f32 len;
+    f64 fa;
     if (arg0 != NULL) {
         if (arg0[2] & 1) {
             if (arg0 != NULL) {
@@ -7172,7 +7173,8 @@ void fn_80144888(void *arg0_, f32 ang) {
                 fn_80103B58(b, a, v);
                 fn_80103B98(v, v);
             }
-            if (1.0 - __fabs(v[1]) < 1e-3) {
+            fa = __fabs(v[1]);
+            if (1.0 - fa < 1e-3) {
                 len = sqrt_80143A90(v[1] * v[1] + v[2] * v[2]);
                 r[0] = len;
                 r[1] = v[1] * (-v[0] / r[0]);
@@ -13369,7 +13371,7 @@ void fn_80152BD8(void *A, void *B, void *C) {
         r2 = f28 * -((f3 * f4) - (f27 * f7));
         r3 = f28 * ((f6 * f4) - (f27 * f2));
         r4 = f28 * ((f3 * f5) - f9);
-        r5 = f28 * -(-((f27 * f30) - f23));
+        r5 = f28 * -(f23 - (f27 * f30));
         r6 = f28 * -((f1 * f2) - f8);
         r7 = f28 * -((f6 * f7) - f0);
         r8 = f28 * (f11 - f10);
@@ -22558,10 +22560,10 @@ s32 fn_80171C90(BitReader *r) {
 void fn_80171D00(u8 *ctx, s32 x, s32 y) {
     s32 stride = *(u16 *)(ctx + 0xC);
     s32 a = *(u16 *)(ctx + 8);
-    s32 w = *(u16 *)(ctx + 0x625C);
+    u16 w = *(u16 *)(ctx + 0x625C);
     s32 b = *(u16 *)(ctx + 0xA);
     u8 *src = *(u8 **)(ctx + 4) + (x + y * stride) * 2;
-    u8 *dst;
+    register s32 rowMirror;
     u8 *row;
     u8 *s;
     s32 i;
@@ -22569,9 +22571,9 @@ void fn_80171D00(u8 *ctx, s32 x, s32 y) {
     s32 cnt;
     s32 mirror;
     s32 pad;
-    s32 rowMirror;
+    u8 *dst;
     s32 rowPad;
-    s32 rowCnt;
+    u32 rowCnt;
     s32 h;
 
     if (a < w) {
@@ -22588,14 +22590,14 @@ void fn_80171D00(u8 *ctx, s32 x, s32 y) {
     }
     h = *(u16 *)(ctx + 0x625E);
     if (b < h) {
-        rowCnt = b;
+        register rowCnt = b;
         rowMirror = h - b;
         if (rowMirror > b) {
             rowMirror = b;
         }
         rowPad = h - (b + rowMirror);
     } else {
-        rowCnt = h;
+        register rowCnt = h;
         rowPad = 0;
         rowMirror = 0;
     }
