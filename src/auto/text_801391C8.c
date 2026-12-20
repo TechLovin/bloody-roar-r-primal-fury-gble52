@@ -12,14 +12,6 @@ typedef struct Cls8015B08C {
     void (*f34)(void *);
 } Cls8015B08C;
 static inline int fn_8014BC2C_z(u16 *c) { return *c == 0; }
-static inline s32 rc_dec(u16 *c) {
-    u16 cur = *c;
-    if (cur == 0xFFFF) {
-        return 1;
-    }
-    *c = cur - 1;
-    return cur == 0;
-}
 typedef struct P8 { u8 *a; u8 *b; s32 c, d, e, f, g; u16 h; u16 pad; s32 i, j, k; s32 t0, t1; } P8;
 #define DEC2(c, tabo, rd, outv, sh) { \
     u8 *t_ = *(u8 **)((c) + tabo); \
@@ -10065,23 +10057,13 @@ void fn_8014B960(A960 *o, B960 *e) {
 void fn_8014BAC8(void *arg0) {
     extern char lbl_801A67E8[];
     extern char lbl_801A681C[];
-    register u8 *o = arg0;
     extern void fn_801615F4(void *, s32, void *);
+    u8 *o = arg0;
     u16 *r;
-    u16 *c;
     u16 cur;
-    s32 z;
     if (o != 0) {
-        c = (u16 *)(o + 4);
-        cur = *c;
-        z = (cur == 0xFFFF);
-        if (z != 0) {
-        } else {
-            *c = cur - 1;
-            z = (cur == 0);
-        }
-        if (z != 0) {
-            r = (u16 *)((s32)o + 6);
+        if (rc_dec((u16 *)(o + 4)) != 0) {
+            r = (u16 *)(o + 6);
             cur = *r;
             if ((s32)(cur - 1) < 0) {
                 if (o != 0) {
@@ -10094,14 +10076,7 @@ void fn_8014BAC8(void *arg0) {
                     fn_801615F4(lbl_801A67E8, 0x9e, lbl_801A681C);
                 }
                 (*(void (**)(void *))(*(u8 **)o + 0x4c))(o);
-                cur = *r;
-                z = (cur == 0);
-                if (z != 0) {
-                } else {
-                    *r = cur - 1;
-                    z = (*r == 0);
-                }
-                if (z != 0 && o != 0) {
+                if (rc_dec(r) != 0 && o != 0) {
                     (*(void (**)(void *))(*(u8 **)o + 0x30))(o);
                     (*(void (**)(void *))(*(u8 **)o + 0x34))(o);
                 }
@@ -16149,6 +16124,7 @@ void fn_801587CC(S801587CC *arg0, S801587CC *arg1, s32 arg2, void *arg3, s32 arg
     arg0->f50 = arg4;
 }
 
+#pragma scheduling off
 s32 fn_801588A4(RelocFile *f, u8 *data, u32 size) {
     u32 off;
     u32 i;
@@ -16183,18 +16159,16 @@ s32 fn_801588A4(RelocFile *f, u8 *data, u32 size) {
     if (off < f->size) {
         f->p30 = (u32)(data + off);
     }
-    i = 0;
     f->base = data;
-    idx = i;
-    for (; i < f->n8; i++) {
+    for (i = idx = 0; i < f->n8; i++, idx += 4) {
         u32 b = f->p20;
-        u32 *p = (u32 *)(b + *(u32 *)((u8 *)f->p24 + idx));
+        unsigned short e = *(u32 *)((u8 *)f->p24 + idx);
+        u32 *p = (u32 *)(b + e);
         *p += b;
-        idx += 4;
     }
     return 0;
 }
-
+#pragma scheduling reset
 s32 fn_80158A14(PoolB *arg0, s32 arg1) {
     s32 fn_800EEF54(s32, s32);
     u32 i;
@@ -18649,8 +18623,8 @@ void fn_80161C7C(Nd161 *n) {
     extern Nd161 **lbl_80200004;
     u8 lvl = n->lvl;
     Ty161 *type = n->type;
-    s32 w = lbl_801FFFC8 + 1;
     s32 idx = type->idx;
+    s32 w = lbl_801FFFC8 + 1;
     Nd161 *q;
     Ty161 *t;
     s32 slot;
@@ -18670,23 +18644,23 @@ void fn_80161C7C(Nd161 *n) {
         lbl_80200004[idx + lvl * w] = n;
     }
     slot = idx + lvl * (lbl_801FFFC8 + 1);
-    while (idx != 0) {
+    for (;;) {
+        if (idx-- == 0) {
+            n->next = lbl_80200000[lvl];
+            lbl_80200000[lvl] = n;
+            n->prev = NULL;
+            break;
+        }
         slot--;
-        idx--;
         q = lbl_80200004[slot];
         if (q != NULL) {
-            goto found;
+found:
+            n->next = q->next;
+            q->next = n;
+            n->prev = q;
+            break;
         }
     }
-    n->next = lbl_80200000[lvl];
-    lbl_80200000[lvl] = n;
-    n->prev = NULL;
-    goto done;
-found:
-    n->next = q->next;
-    q->next = n;
-    n->prev = q;
-done:
     if (n->next != NULL) {
         n->next->prev = n;
     }
