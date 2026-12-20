@@ -55,11 +55,13 @@ typedef struct PoolHdr {
     struct PoolHdr *next;
 } PoolHdr;
 typedef struct S5AF0C { u8 pad[0x10]; s16 id; u8 pad2[0xE]; u32 cur; u32 max; } S5AF0C;
-#define SETUP_80177E80(ioff, o) \
-    { u32 off = *(u32 *)(a1 + (ioff)); u32 *p = (u32 *)(base + off); u32 v = *p; \
-    *(u32 *)(c + (o) + 4) = v; \
-    if (v == 0) *(u32 *)(c + (o)) = 0; else *(u32 *)(c + (o)) = (u32)(p + 1); } \
-    *(s32 *)(c + (o) + 0xc) = -1;
+static void setup_80177E80(u32 *p, u32 *d) {
+    u32 v = *p;
+    d[1] = v;
+    if (v == 0) d[0] = 0; else d[0] = (u32)(p + 1);
+    d[3] = -1;
+}
+#define SETUP_80177E80(ioff, o) setup_80177E80((u32 *)(base + *(u32 *)(a1 + (ioff))), (u32 *)(c + (o)));
 #define INIT_80177E80(poff, o, v0, v1) \
     q = *(s32 **)(c + (poff)); \
     lbl_802000E8 = (v0); lbl_802000EC = (v1); \
@@ -17949,18 +17951,28 @@ void fn_8015D860(s32 arg) {
     if (mask != 0) {
         ClrC c;
         ClrC d;
+        ClrC *o;
+        s32 *slot;
         fn_80119280();
+        o = out;
+        slot = (s32 *)(base + 0x330);
         for (i = 0; i < 4; i++) {
             if (mask & (1 << i)) {
-                c = out[i];
-                fn_8011C8CC(*(s32 *)(base + 0x330 + i * 4), &c);
+                c = *o;
+                fn_8011C8CC(*slot, &c);
             }
+            o++;
+            slot++;
         }
+        o = &out[4];
+        slot = (s32 *)(base + 0x330) + 4;
         for (i = 4; i < 7; i++) {
             if (mask & (1 << i)) {
-                d = out[i];
-                fn_8011C7E4(*(s32 *)(base + 0x330 + i * 4), &d);
+                d = *o;
+                fn_8011C7E4(*slot, &d);
             }
+            o++;
+            slot++;
         }
         fn_8013D240(0x10);
         fn_80119280();
@@ -24083,6 +24095,8 @@ void fn_8017795C(u8 **arg0, u8 *arg1, u8 *arg2) {
     s32 i;
     u8 *p;
     s32 *s;
+    u32 v;
+    u32 *q;
 
     ctx[0x6CD0] = arg1[1];
     SETUP(0x8, 0x618C);
