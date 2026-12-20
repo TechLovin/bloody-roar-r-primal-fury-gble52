@@ -1558,8 +1558,8 @@ s32 fn_800F21E4(s32 arg0, s32 arg1, s32 arg2) {
     fn_800F20FC();
     return fn_800F2194(arg0);
 }
-s32 fn_800F2218(s32 arg0) {
-    return fn_800F21E4(arg0, 0x80, 0x10);
+void fn_800F2218(s32 arg0) {
+    fn_800F21E4(arg0, 0x80, 0x10);
 }
 s32 fn_800F21E4(s32, s32, s32);
 s32 fn_800F2240(s32 arg0) {
@@ -3199,7 +3199,7 @@ s32 fn_800F5874(void *a, s32 b) {
 
 #pragma peephole reset
 void fn_800F58B8(void) {
-    ((void (**)(void *))gDBCommTable)[5](gDBCommTable);
+    ((void (*)(void *))gDBCommTable[5])(gDBCommTable);
 }
 
 #pragma scheduling off
@@ -3397,13 +3397,11 @@ void DBInitComm(s8 **arg0, s32 arg1) {
     OSRestoreInterrupts(en);
 }
 #pragma scheduling reset
-void fn_800F5DFC(s32 arg0, s32 arg1, s32 arg2) {
+void fn_800F5DFC(s32 arg0, s32 arg1) {
     extern M2C_UNK (*lbl_801FF91C)(s16);
-    u32 *p = (u32 *)0xCC003000;
-    M2C_UNK (*cb)(s16) = lbl_801FF91C;
-    *p = 0x1000;
-    if (cb != NULL) {
-        cb((s16)arg0);
+    *(volatile u32 *)0xCC003000 = 0x1000;
+    if (lbl_801FF91C != NULL) {
+        lbl_801FF91C((s16)arg0);
     }
 }
 
@@ -5823,14 +5821,14 @@ void OSResetSystem(s32 reset, u32 resetCode, s32 forceMenu) {
 }
 #pragma pop
 u32 OSGetResetCode(void) {
+    u32 ret;
     if (*(u8 *)0x800030E2 != 0) {
-        return 0x80000000;
+        ret = 0x80000000;
     } else {
-        volatile u32 *regs = (volatile u32 *)0xCC003000;
-        volatile u32 *p = &regs[9];
-        u32 v = *p;
-        return (v & 0xFFFFFFF8) >> 3;
+        volatile u32 *pi = (volatile u32 *)0xCC003000;
+        ret = (pi[9] & ~7) >> 3;
     }
+    return ret;
 }
 
 void __OSResetSWInterruptHandler(void) {
@@ -11412,12 +11410,13 @@ s32 fn_80107824(u32 *arg0, s32 arg1) {
 }
 
 void fn_801078E0(void) {
-    M2C_UNK fn_80104A28();
+    extern void fn_80104A28(void);
     extern s32 lbl_801FFAF0;
     extern s32 lbl_801FFB00;
+    volatile u32 *__DIRegs = (volatile u32 *)0xCC006000;
     fn_80104A28();
-    *(s32 *)0xCC006000 = 0x2A;
-    M2C_FIELD(((s32 *)0xCC000000 + 0x6000), s32 *, 4) = (s32) *(s32 *)0xCC006004;
+    __DIRegs[0] = 0x2A;
+    __DIRegs[1] = __DIRegs[1];
     lbl_801FFB00 = 0;
     lbl_801FFAF0 = 0;
 }
@@ -21704,11 +21703,13 @@ void fn_8011DC60(void *p, s32 n) {
     fn_8011DBD4(p, (void *)0xCC008000);
 }
 #pragma scheduling reset
+#pragma scheduling off
 void fn_8011DC9C(void *p, s32 arg1) {
     *(u8 *)0xCC008000 = 0x10;
     *(u32 *)0xCC008000 = 0x80000 | (0x400 + arg1 * 3);
     fn_8011DC08(p, (void *)0xCC008000);
 }
+#pragma scheduling reset
 
 void fn_8011E094();
 void fn_8011DCDC(u32 arg0) {
@@ -21821,12 +21822,12 @@ void fn_8011DFD8(s32 *arg0, s32 *arg1, s32 *arg2, s32 *arg3) {
     *arg3 = h;
 }
 #pragma peephole reset
-void fn_8011E028(s32 arg0, s32 arg1) {
+void fn_8011E028(u32 arg0, u32 arg1) {
     u32 reg = 0;
-    u32 v = (u32)(arg1 + 0x156) >> 1;
-    u32 u = (u32)(arg0 + 0x156) >> 1;
-    reg = (reg & 0xFFF003FF) | u;
-    reg = (reg & 0xFFF003FF) | (v << 10);
+    u32 a = (arg0 + 0x156) >> 1;
+    u32 b = (arg1 + 0x156) >> 1;
+    reg = (reg & ~0x3FF) | (a & 0x3FF);
+    reg = (reg & ~0xFFC00) | ((b & 0x3FF) << 10);
     reg = (reg & 0xFFFFFF) | 0x59000000;
     GXWGFifo.u8 = 0x61;
     GXWGFifo.u32 = reg;
