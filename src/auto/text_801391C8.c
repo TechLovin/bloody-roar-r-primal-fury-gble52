@@ -633,10 +633,8 @@ static inline void **make8014B558(u32 *p, void *owner) {
     extern void fn_801615F4(void *, int, void *);
     extern M2C_UNK lbl_801FF150;
     extern M2C_UNK lbl_801FF158;
-    void **obj;
-    if (p == NULL) {
-        obj = NULL;
-    } else {
+    void **obj = NULL;
+    if (p != NULL) {
         if (*p == 0 || fn_8015B148(*p) == 0) {
             obj = (void **)fn_8014C528();
         } else {
@@ -16513,11 +16511,13 @@ void fn_8015AA50(s32 n) {
 }
 
 char *fn_8015AAA0(s32 arg0) {
-    s32 n;
-    s32 old;
+    void *p;
+    u32 *node;
+    void **tbl;
     s32 found;
     s32 i;
-    u32 *node;
+    s32 old;
+    s32 n;
     if (arg0 < 0) {
         fn_801615F4(&lbl_801FF358, 0xAC, lbl_801A7728);
     }
@@ -16534,8 +16534,6 @@ char *fn_8015AAA0(s32 arg0) {
             memset(lbl_801FFFA8, 0, n * 4);
             lbl_801FFFAC = n;
         } else {
-            void *p;
-            void **tbl;
             n = lbl_801FFFAC * 2;
             while (arg0 >= n) {
                 n *= 2;
@@ -16550,9 +16548,9 @@ char *fn_8015AAA0(s32 arg0) {
             tbl = lbl_801FFFA8;
             lbl_801FFFAC = n;
             lbl_801FFFA8 = p;
-            n = (old * 4) & 0xFFFFFFE0;
-            fn_8015AEB4(tbl, n);
-            node = *(u32 **)((char *)lbl_801FFFA8 + (((u32)(n + 0x1F) >> 3) & 0x1FFFFFFC) - 4);
+            i = (old * 4) & 0xFFFFFFE0;
+            fn_8015AEB4(tbl, i);
+            node = (u32 *)lbl_801FFFA8[((u32)(i + 0x1F) >> 5) - 1];
             node[1] += 1;
         }
     }
