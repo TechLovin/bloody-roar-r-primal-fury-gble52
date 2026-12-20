@@ -3297,13 +3297,13 @@ s32 fn_80007B18(void *arg0) {
         switch (n->unkC) {
         case 0:
             cnt++;
-            goto next;
+            break;
         case 1:
-            goto next;
+            break;
         default:
-            *(s32 *)1 = z;
+            *(s32 *)((char *)head + 1) = z;
+            break;
         }
-next:
         n = n->next;
     } while (n != head);
     return cnt;
@@ -5949,8 +5949,7 @@ s32 fn_8000CAD4(s32 arg0) {
 s32 fn_8000CAEC(s32 a, s32 b, s32 c) {
     extern char lbl_801AA3C0[];
     extern s32 fn_8000CB28(s32, s32, s32);
-    u32 v = *(u32 *)(lbl_801AA3C0 + 8);
-    if (v == 0) {
+    if (*(u32 *)(lbl_801AA3C0 + 8) == 0) {
         return 0;
     }
     return fn_8000CB28(a, b, c);
@@ -15565,12 +15564,13 @@ void fn_80022310(s32 arg0) {
 }
 #pragma dont_inline reset
 
+#pragma scheduling off
 void *fn_80022344(void) {
     memcpy(lbl_801AA6A0 + 0x90, lbl_801AA12C, 0x5C);
     memcpy(lbl_801AA6A0 + 0x24, lbl_801AA188, 0x6C);
     return lbl_801AA6A0;
 }
-
+#pragma scheduling reset
 void fn_8002239C(void *arg0) {
     extern u8 lbl_801AA6A0[];
     extern s16 lbl_801AA12C[];
@@ -48628,19 +48628,21 @@ s32 fn_80091568(void) {
     return lbl_801FF650;
 }
 
+#pragma scheduling off
 void fn_80091570(u8 arg0, u8 arg1) {
     extern void fn_8010A324(void);
     extern void fn_8010A350(u8);
     extern u32 lbl_801FF65C;
-    extern u8 lbl_801FF66C[2];
-    lbl_801FF66C[0] = arg0;
-    lbl_801FF66C[1] = arg1;
+    extern u8 lbl_801FF66C;
+    extern u8 lbl_801FF66D;
+    lbl_801FF66C = arg0;
+    lbl_801FF66D = arg1;
     if (lbl_801FF65C == 1) {
         fn_8010A324();
         fn_8010A350(arg1);
     }
 }
-
+#pragma scheduling reset
 void fn_800915B8(F915Obj *obj) {
     extern void fn_80102F84();
     extern void fn_80118498();
