@@ -130,11 +130,9 @@ extern u32 lbl_801FD008[];
 #define F(p, o) (*(u32 *)((p) + (o)))
 #define SETUP(hoff, a) \
     do { \
-        u32 vv; \
         u32 *qq = (u32 *)(hdr + *(u32 *)(arg1 + (hoff))); \
-        vv = *qq; \
-        F(ctx, (a) + 4) = vv; \
-        if (vv == 0) { \
+        F(ctx, (a) + 4) = *qq; \
+        if (*qq == 0) { \
             F(ctx, (a)) = 0; \
         } else { \
             F(ctx, (a)) = (u32)(qq + 1); \
@@ -23381,7 +23379,7 @@ void fn_80174E4C(PlaneA *arg0, PlaneB *arg1, s32 arg2, s32 arg3) {
 }
 
 void fn_80174F20(u8* src, u8* dst, s32 a, s32 b) {
-    u8 v = (b << 5) | (a << 4);
+    u8 v = (b << 5) | (a * 16);
     if (a == 1) {
         s32 i;
         for (i = 0; i < 3; i++) {
@@ -24016,14 +24014,11 @@ void fn_801774F8(Fn7F8Src *arg0, u8 *arg1) {
     u8 *end;
     s32 i, j;
     u8 *p;
-    s32 f;
     arg0->dst = arg1;
     fn_80171450((void **)arg0, 0, 1, 1);
     fn_80171450((void **)arg0, 1, arg0->a, arg0->b);
     fn_80171450((void **)arg0, 2, arg0->a, arg0->b);
-    f = (arg0->w >= arg0->h);
-    *(u8 *)(arg1 + 0x6260) = f;
-    if ((u8)f) {
+    if ((*(u8 *)(arg1 + 0x6260) = (arg0->w >= arg0->h))) {
         *(u16 *)(arg1 + 0x625C) = 0x46;
         *(u16 *)(arg1 + 0x625E) = 0x26;
     } else {
