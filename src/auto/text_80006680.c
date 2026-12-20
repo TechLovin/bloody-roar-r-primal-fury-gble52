@@ -1,5 +1,6 @@
 /* Functions from 0x80006680 to 0x800EBFE8, found by decomp-toolkit. */
 #include "common.h"
+typedef struct N12B8 { u8 pad0[4]; struct N12B8 *next; struct N12B8 *f8; u8 padC[4]; struct N12B8 *child; } N12B8;
 static inline void gx_put_800C6C04(f32 x, f32 y, f32 z) {
     *(s8 *)0xCC008000 = (s8) x;
     *(s8 *)0xCC008000 = (s8) y;
@@ -20967,15 +20968,14 @@ s32 fn_8002F164(F164Ctx *arg0, s32 arg1) {
 
 s32 fn_8002F370(void *a0, s32 arg1) {
     u8 *arg0 = a0;
-    s32 i;
-    s32 val;
-    u8 *p;
+    u8 *tbl = lbl_801788C8;
     u8 *e;
+    u8 *p;
     u8 *t;
-    u8 *q;
     s32 idx;
     s32 v;
-    u8 *tbl = lbl_801788C8;
+    s32 i;
+    s32 val;
     if (arg1 != 0) {
         p = arg0;
         for (i = 0; i < 3; i++) {
@@ -20990,8 +20990,7 @@ s32 fn_8002F370(void *a0, s32 arg1) {
         if (v > 0x2C) idx = *(s32 *)(arg0 + 0xD8) - 0x1D;
         else idx = v;
         t = tbl + idx * 4;
-        q = arg0 + *(s32 *)(arg0 + 0xF8) * 4;
-        e = *(u8 **)(q + 0x68);
+        e = *(u8 **)(arg0 + *(s32 *)(arg0 + 0xF8) * 4 + 0x68);
         *(s16 *)(e + 0xE0) = t[0x30];
         e[0xE8] = t[0x31];
         e[0xE9] = t[0x32];
@@ -45798,12 +45797,12 @@ void fn_8008C918(void) {
         }
     }
     if (lbl_801A8C34[10] & 0x1000) {
+        lbl_801FE9E0 = lbl_80200E44;
         lbl_801FE9D0 = lbl_80200E44;
         lbl_801FE9CC = lbl_80200E48;
         lbl_801FE9D4 = lbl_80200E4C;
         lbl_801FE9D8 = lbl_80200E40;
         lbl_801FE9DC = lbl_80200DE0;
-        lbl_801FE9E0 = lbl_80200E44;
         lbl_801FE9E4 = lbl_80200E24;
         lbl_801FE9E8 = lbl_80200DC0;
         lbl_801FE9EC = lbl_80200DE8;
@@ -57165,8 +57164,7 @@ f32 fn_800B0598(u8 *arg0, s8 arg1, s8 arg2, u32 arg3, f32 *arg4) {
     f32 ratio;
     s32 more;
     s32 tmp;
-    s32 adv;
-    s32 spaceW;
+    s8 adv;
 
     if (lbl_801FF718 == NULL) {
         return lbl_8020114C;
@@ -57193,7 +57191,6 @@ f32 fn_800B0598(u8 *arg0, s8 arg1, s8 arg2, u32 arg3, f32 *arg4) {
     s.c4F = 0;
     lbl_801FF710 = &s;
     ratio = (f32) s.c4C / (f32) *(u16 *)(lbl_801FF718 + 0xC);
-    spaceW = (s32) (lbl_802011B4 * ratio);
     while (*arg0 != 0 && more != 0) {
         if (maxW < s.w) {
             maxW = s.w;
@@ -57212,20 +57209,20 @@ f32 fn_800B0598(u8 *arg0, s8 arg1, s8 arg2, u32 arg3, f32 *arg4) {
         default:
             arg0 = fn_800F9D9C(&tmp);
             if (s.flags & 1) {
-                adv = (s32) ((f32) tmp * ratio);
+                adv = (s8) ((f32) tmp * ratio);
             } else {
-                adv = (s16) s.c4C;
+                adv = s.c4C;
             }
-            s.w += (f32) adv;
+            s.w += (f32) (s16) adv;
             break;
         case 32:
             if (s.flags & 1) {
-                adv = spaceW;
+                adv = (s8) (lbl_802011B4 * ratio);
             } else {
-                adv = (s16) s.c4C;
+                adv = s.c4C;
             }
             arg0++;
-            s.w += (f32) adv;
+            s.w += (f32) (s16) adv;
             break;
         }
     }
@@ -63950,12 +63947,10 @@ void fn_800C58D4(f32 *arg0, s32 arg1, f32 *arg2) {
     V3C5500 a, b, c;
     V3C5500 *pa = &a;
     f32 len;
-    f32 ay;
     pa->x = arg2[0];
     pa->y = arg2[1];
     pa->z = arg2[2];
-    ay = fabs_bits(pa->y);
-    if (ay > lbl_8020131C) {
+    if (fabs_bits(pa->y) > lbl_8020131C) {
         b.x = lbl_80201318;
         b.z = b.y = lbl_80201304;
     } else {
@@ -70060,7 +70055,6 @@ s32 *fn_800DE850(s32 arg0, s32 *arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5) {
     s32 i;
     s32 v;
     s32 h;
-    s32 t;
     Obj800DE850 *p;
     Ent800DE850 *e;
     p = (Obj800DE850 *)fn_80008064(0x10, (s32)fn_800DEB04, (AllocNode **)lbl_801FF868);
@@ -70092,11 +70086,11 @@ s32 *fn_800DE850(s32 arg0, s32 *arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5) {
         p->f0 &= ~8;
     }
     e = (Ent800DE850 *)((u8 *)p + 0x60);
-    for (i = 0; i < arg3; i++) {
+    for (i = arg3; i > 0; i--) {
         e->a = v;
-        t = v + p->s102 * 0xC;
-        e->b = t;
-        v = t + p->s102 * 0xC;
+        v += p->s102 * 0xC;
+        e->b = v;
+        v += p->s102 * 0xC;
         e++;
     }
     return (s32 *)p;
