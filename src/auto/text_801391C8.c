@@ -1,5 +1,16 @@
 /* Functions from 0x801391C8 to 0x8017882C, found by decomp-toolkit. */
 #include "common.h"
+typedef struct Cls8015B08C {
+    void (*f0)(void);
+    u32 f4;
+    u8 pad8[8];
+    s16 f10;
+    u8 pad12[0x16];
+    void *(*f28)(void *);
+    s32 (*f2C)(void *);
+    u8 pad30[4];
+    void (*f34)(void *);
+} Cls8015B08C;
 static inline int fn_8014BC2C_z(u16 *c) { return *c == 0; }
 typedef struct P8 { u8 *a; u8 *b; s32 c, d, e, f, g; u16 h; u16 pad; s32 i, j, k; s32 t0, t1; } P8;
 #define DEC2(c, tabo, rd, outv, sh) { \
@@ -11812,19 +11823,17 @@ void fn_8013D240(s32);
 #pragma push
 #pragma inline_depth(0)
 void fn_8014F440(void) {
+    s32 i;
     u8 spC[0x40];
     s32 sp8;
-    s32 i;
     fn_8011A694(spC, lbl_80201C3C, lbl_80201C40, lbl_80201C40);
     fn_8011A6A4(spC, lbl_80201C3C, lbl_80201C40, lbl_80201C40);
     fn_8011A428(spC, lbl_80201C3C, lbl_80201C40, lbl_80201C40, lbl_80201C3C, lbl_80201C40, lbl_80201C40);
     sp8 = lbl_801FF1BC;
     fn_8011A6C0(spC, &sp8);
-    i = 0;
-    do {
+    for (i = 0; i < 8; i++) {
         fn_8011A6E8(spC, fn_80141E6C(i));
-        i++;
-    } while (i < 8);
+    }
     fn_8013D240(-1);
 }
 #pragma pop
@@ -18448,6 +18457,7 @@ void fn_801615F4(void *a, int b, void *c) {
     fn_8016164C(a, b, lbl_801FF3A8);
 }
 
+#pragma scheduling off
 void fn_8016164C(void *a, s32 b, void *c) {
     extern void OSReport(const char *, ...);
     extern void fn_800F8BAC(void *, s32, void *, ...);
@@ -18455,14 +18465,14 @@ void fn_8016164C(void *a, s32 b, void *c) {
     extern char lbl_801A7C00[];
     extern char lbl_801FBE18[];
     extern void (*lbl_801FFFB8)(const char *, ...);
-    if (lbl_801FFFB8) {
+    if (lbl_801FFFB8 != NULL) {
         fn_8016155C();
         OSReport(lbl_801A7C00, c, a, b);
-        (*lbl_801FFFB8)(lbl_801FBE18);
+        lbl_801FFFB8(lbl_801FBE18);
     }
     fn_800F8BAC(a, b, c);
 }
-
+#pragma scheduling reset
 extern M2C_UNK lbl_801FF3B4;
 extern M2C_UNK lbl_801FF3BC;
 extern char lbl_801A7C18[];
@@ -18731,7 +18741,10 @@ void fn_80161FDC(Nd161 *n) {
     if (p == n) {
         t->head = n->next0;
     } else {
-        while (p->next0 != n) p = p->next0;
+        while (1) {
+            if (p->next0 == n) break;
+            p = p->next0;
+        }
         p->next0 = n->next0;
     }
     fn_80154378(lbl_801FC30C, (s32)n);
@@ -19283,24 +19296,20 @@ void fn_80162FCC(N8016 *arg0, u8 arg1) {
     extern void fn_80162874(void *, s32);
     extern int fn_80162C3C();
     extern u8 lbl_801FFFC8;
-    extern u8 *lbl_801FFFE0;
+    extern N8016 **lbl_801FFFE0;
     u8 b;
     N8016 *n;
-    s32 off;
     u8 pad[8];
     b = (&lbl_801FFFC8)[1] + 1;
     fn_80162C3C(arg0);
     arg0->b3 = b;
     arg0->b5 = arg1;
-    off = arg0->b3 << 2;
-    n = *(N8016 **)(lbl_801FFFE4 + off);
-    while (n != NULL && n->b5 < arg0->b5) {
-        n = n->prev;
+    for (n = ((N8016 **)lbl_801FFFE4)[arg0->b3]; n != NULL && n->b5 < arg0->b5; n = n->prev) {
     }
     if (n != NULL) {
         n = n->next;
     } else {
-        n = *(N8016 **)(lbl_801FFFE0 + off);
+        n = lbl_801FFFE0[arg0->b3];
     }
     fn_80162874(arg0, (s32)n);
 }
