@@ -6966,8 +6966,8 @@ s32 fn_80144210(void *arg0) {
 }
 
 static inline s32 chk801444D8(void *arg0) {
-    s32 ret = 1;
-    s32 ok = ret;
+    s32 ok = 1;
+    s32 ret = ok;
     if (!(*(u32 *)((char *)arg0 + 8) & 0x40000000)) {
         if (chk144210(*(F144210 **)((char *)arg0 + 0x24)) == 0) {
             ok = 0;
@@ -13414,8 +13414,8 @@ void fn_80153014(s32 arg0, void *arg1) {
     f32 det;
     f32 inv;
 
-    det = (m[1] * m[6]) * m[8] + (m[0] * m[5]) * m[10] + (m[2] * m[4]) * m[9]
-        - (m[8] * m[5]) * m[2] - (m[4] * m[1]) * m[10] - (m[0] * m[9]) * m[6];
+    det = m[8] * (m[1] * m[6]) + m[10] * (m[0] * m[5]) + m[9] * (m[2] * m[4])
+        - m[2] * (m[8] * m[5]) - m[10] * (m[4] * m[1]) - m[6] * (m[0] * m[9]);
     if (lbl_80201CF0 != det) {
         if (m == o) {
             fn_80102FB0(arg0, (s32)sp10);
@@ -14072,12 +14072,11 @@ s32 fn_801547BC(void *arg0, s32 id, void *arg2) {
     extern void fn_8014D598(void *);
     extern V154BD4 lbl_8017B390[];
     extern f32 lbl_80201D38;
-    V154BD4 v;
     N7BC *list = arg0;
     V154BD4 *out = arg2;
     N7BC *p;
     s32 n = 0;
-    v = lbl_8017B390[0];
+    V154BD4 v = lbl_8017B390[0];
     if (list == NULL) {
         return 0;
     }
