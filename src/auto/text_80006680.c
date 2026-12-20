@@ -37181,10 +37181,9 @@ s32 fn_8005CD64(u32 arg0) {
         rt[6] = (lbl_801AA12C[0x1E] == 0x80) ? 1 : 0;
         break;
     case 2:
-        i = 0;
-        a = lbl_801AA12C;
         s = rt + 0x16;
-        do {
+        a = lbl_801AA12C;
+        for (i = 0; i < 4; i++) {
             d = (s16 *)(lbl_801AA6A0 + i * 16);
             s[1] = fn_8005CC60(0, d[0x914 / 2]);
             s[0] = fn_8005CC60(0, d[0x916 / 2]);
@@ -37194,11 +37193,10 @@ s32 fn_8005CD64(u32 arg0) {
             s[5] = fn_8005CC60(0, d[0x91E / 2]);
             s[6] = fn_8005CC60(0, d[0x920 / 2]);
             s[7] = fn_8005CC60(0, d[0x922 / 2]);
-            i++;
             s[8] = a[0x24];
             s = (s16 *)((u8 *)s + 0x12);
             a++;
-        } while (i < 4);
+        }
         break;
     case 3:
         rt[8] = lbl_801AA12C[3];
@@ -37213,16 +37211,16 @@ s32 fn_8005CD64(u32 arg0) {
         rt[17] = 0;
         break;
     case 4:
-        p = rt + 0x15;
         rt[0x12] = 1;
         rt[0x13] = 1;
-        *p = 0xd;
+        rt[0x15] = 0xd;
+        p = rt + 0x15;
         f = *(u32 *)((u8 *)lbl_801AA12C + 0x24);
-        if (f & 1) (*p)++;
-        if (f & 2) (*p)++;
-        if (f & 4) (*p)++;
-        if (f & 8) (*p)++;
-        if (f & 0x10) (*p)++;
+        if (f & 1) *p += 1;
+        if (f & 2) *p += 1;
+        if (f & 4) *p += 1;
+        if (f & 8) *p += 1;
+        if (f & 0x10) *p += 1;
         break;
     case 5:
         rt[0x14] = lbl_801AA12C[0xE];
@@ -44867,8 +44865,8 @@ u32 *fn_8007DBE8(void *a0, u8 *a1, u32 *p) {
         u8 *c;
         E7D_Ob *o;
         p = fn_8006CDC0(a0, a1, &a, &b, p);
-        o = (E7D_Ob *)*a;
         n = *(u8 **)(*(u8 **)((u8 *)&lbl_801AAFF8 + 0x664) + 0x30);
+        o = (E7D_Ob *)*a;
         w[0] = o->e[*b].x[0x50 / 4];
         w[1] = o->e[*b].x[0x60 / 4];
         w[2] = o->e[*b].x[0x70 / 4];
