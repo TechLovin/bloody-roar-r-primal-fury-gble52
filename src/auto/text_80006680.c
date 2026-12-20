@@ -3267,12 +3267,11 @@ static inline s32 fn_80007A84_count(char *arg0) {
 }
 
 void fn_80007A84(void *arg0) {
-    AllocNode *n = (AllocNode *)((char *)arg0 + 4);
-    AllocNode *head = n;
-    AllocNode *next;
+    AllocNode *head = (AllocNode *)((char *)arg0 + 4);
+    AllocNode *n = head;
     s32 cnt = 0;
     do {
-        next = n->next;
+        AllocNode *next = n->next;
         switch (n->unkC) {
         case 0:
             cnt++;
@@ -19168,7 +19167,6 @@ void fn_8002A980(void *arg0, f32 *arg1, s32 arg2, s32 arg3) {
     extern f32 lbl_8020045C;
     extern f32 lbl_80200460;
     extern f32 lbl_80200464;
-    extern void fn_80008544();
     extern s32 fn_80013858();
     extern void *fn_8004A618();
     extern void fn_80141FCC();
@@ -34578,22 +34576,19 @@ void fn_80053DAC(A53DAC *a, B53DAC *b, s32 c) {
 }
 
 void fn_80054064(char *a) {
-    E54 *p = (E54 *)a;
-    s32 i = 0;
-    for (; i < lbl_801AAFF8.f54; p = (E54 *)((char *)p + 4), i++) {
-        s32 f = p->f38;
-        if (f != 0 && p->f48 < 0) {
-            s32 g;
-            if (f & 2) {
+    E54 *p;
+    s32 i;
+    for (i = 0, p = (E54 *)a; i < lbl_801AAFF8.f54; p = (E54 *)((char *)p + 4), i++) {
+        if (p->f38 != 0 && p->f48 < 0) {
+            if (p->f38 & 2) {
                 p->f48 = 1;
             }
-            g = p->f38;
-            if (g & 4) {
+            if (p->f38 & 4) {
                 a += i * 4;
                 ((E54 *)a)->f48 = 0;
                 return;
             }
-            if (g & 8) {
+            if (p->f38 & 8) {
                 a += i * 4;
                 ((E54 *)a)->f48 = 0;
                 return;
@@ -60416,16 +60411,12 @@ s32 fn_800B7768(f32 *a, f32 *b, f32 f) {
 
 void fn_800B77AC(f32 *a, f32 *b, f32 *c, f32 t) {
     f32 d[3];
-    f32 e[1];
-    d[0] = b[0] - a[0];
-    d[1] = b[1] - a[1];
-    d[2] = b[2] - a[2];
-    d[0] *= t;
-    d[1] *= t;
-    d[2] *= t;
-    c[0] = a[0] + d[0];
-    c[1] = a[1] + d[1];
-    c[2] = a[2] + d[2];
+    f32 *p;
+    int i;
+    p = d;
+    for (i = 0; i < 3; i++) p[i] = b[i] - a[i];
+    for (i = 0; i < 3; i++) p[i] *= t;
+    for (i = 0; i < 3; i++) c[i] = a[i] + p[i];
 }
 
 extern f32 lbl_80201200;
