@@ -19499,11 +19499,13 @@ void fn_801636FC(void *arg0) {
     if (arg0 != NULL) {
         temp_r4 = M2C_FIELD(arg0, u16 *, 4);
         var_r0 = temp_r4 == 0xFFFF;
-        if (var_r0 != 0) {
-
-        } else {
+        switch (var_r0) {
+        case 0:
             M2C_FIELD(arg0, u16 *, 4) = (u16) (temp_r4 - 1);
-            var_r0 = -(s32) temp_r4 == 0;
+            var_r0 = temp_r4 == 0;
+            break;
+        default:
+            break;
         }
         if ((var_r0 != 0) && (arg0 != NULL)) {
             temp_r4_2 = M2C_FIELD(arg0, void **, 0);
