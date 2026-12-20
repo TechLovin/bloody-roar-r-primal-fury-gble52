@@ -5555,17 +5555,17 @@ extern void fn_80104FBC(void *, s32);
 extern void *fn_8014F5EC();
 extern void fn_800F7574(void *, void *);
 u32 fn_8000C0CC(void) {
-    struct { u32 hdr; FileInfoTmp info; } s;
-    s32 h = fn_80104B8C();
+    FileInfoTmp info;
     u32 size;
+    s32 h = fn_80104B8C();
     if (h < 0) {
         return 0;
     }
-    if (fn_80104E80(h, &s.info) == 0) {
+    if (fn_80104E80(h, &info) == 0) {
         return 0;
     }
-    size = (s.info.length + 0x1F) & ~0x1F;
-    fn_80104FBC(&s.info, s.info.length);
+    size = (info.length + 0x1F) & ~0x1F;
+    fn_80104FBC(&info, info.length);
     return size;
 }
 
@@ -12431,10 +12431,9 @@ void fn_8001AD14(u8 *arg0) {
 
 void fn_8001AD70(u8 *arg0, s32 arg1, s32 arg2, s32 arg3) {
     if (arg0 != NULL) {
-        s32 *arr = (s32 *)(arg0 + 0x110);
-        arr[arg2] = fn_8001AF94(arg1, arg3);
-        fn_8015857C(arr[arg2], *(s32 *)(arg0 + 0x30));
-        fn_801584C4(arr[arg2], 1);
+        ((s32 *)(arg0 + 0x110))[arg2] = fn_8001AF94(arg1, arg3);
+        fn_8015857C(((s32 *)(arg0 + 0x110))[arg2], *(s32 *)(arg0 + 0x30));
+        fn_801584C4(((s32 *)(arg0 + 0x110))[arg2], 1);
     }
 }
 
@@ -36814,12 +36813,14 @@ s32 fn_8005C2F4(u8 *arg0, s32 arg1) {
 }
 
 s32 fn_8005C3EC(u8 *arg0) {
-    if (*(s32 *)(arg0 + 0xA0) != 0) {
-        if ((lbl_801A8C34[10] & 0x1000) && *(s32 *)(arg0 + 0xA0) < 0x73) {
+    s32 v = *(s32 *)(arg0 + 0xA0);
+    if (v != 0) {
+        if ((lbl_801A8C34[10] & 0x1000) && v < 0x73) {
             fn_80067554(arg0);
             return 0;
         }
-        *(s32 *)(arg0 + 0xA0) -= 1;
+        v = *(s32 *)(arg0 + 0xA0);
+        *(s32 *)(arg0 + 0xA0) = v - 1;
         return 1;
     }
     return 0;
