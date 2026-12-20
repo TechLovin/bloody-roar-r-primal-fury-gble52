@@ -1408,9 +1408,9 @@ void fn_800F1CF8(Buf800F2 *arg0, u8 *arg1) {
 s32 fn_800F1DA8(Buf800F2 *arg0, u8 *arg1, s32 arg2) {
     s32 ret = 0;
     s32 i = 0;
-    for (; i < arg2; ) {
-        ret = fn_800F1BC4(arg0, arg1 + i++);
-        if (ret != 0) break;
+    while (i < arg2 && ret == 0) {
+        ret = fn_800F1BC4(arg0, arg1 + i);
+        i++;
     }
     return ret;
 }
@@ -5599,6 +5599,7 @@ s32 fn_800FAF68(N800FAF *arg0) {
     return 0;
 }
 
+#pragma scheduling off
 s32 fn_800FAFA0(N800FAF *arg0) {
     N800FAF *p = arg0->unk2F4;
     while (p != NULL) {
@@ -5612,7 +5613,7 @@ s32 fn_800FAFA0(N800FAF *arg0) {
     }
     return 1;
 }
-
+#pragma scheduling reset
 void fn_800FB014(s32 arg0) {
     M2C_UNK ICFlashInvalidate();
     M2C_UNK OSDisableInterrupts();
@@ -9070,8 +9071,7 @@ void fn_80103268(s32, s32, f32, f32);
 #pragma scheduling off
 void fn_801031F8(s32 arg0, s32 arg1, f32 farg0) {
     f32 a = fn_800F04D8(farg0);
-    f32 b = fn_800F0344(farg0);
-    fn_80103268(arg0, arg1, a, b);
+    fn_80103268(arg0, arg1, a, fn_800F0344(farg0));
 }
 #pragma scheduling reset
 void fn_80103B98(Vec3_ *a, Vec3_ *b);
@@ -19109,7 +19109,7 @@ void GXInitFifoBase(GXFifoObjTmp *fifo, void *base, u32 size) {
     fn_80117DC4((s32 *)fifo, (s32)base, (s32)base);
 }
 
-#pragma peephole off
+#pragma scheduling off
 void fn_80117DC4(s32 *arg0, s32 arg1, s32 arg2) {
     s32 t;
     s32 en = OSDisableInterrupts();
@@ -19122,7 +19122,7 @@ void fn_80117DC4(s32 *arg0, s32 arg1, s32 arg2) {
     }
     OSRestoreInterrupts(en);
 }
-#pragma peephole reset
+#pragma scheduling reset
 void fn_80117E34(void *arg0, s32 arg1, s32 arg2) {
     M2C_FIELD(arg0, s32 *, 0xC) = arg1;
     M2C_FIELD(arg0, s32 *, 0x10) = arg2;
