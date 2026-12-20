@@ -2431,6 +2431,21 @@ static inline int has10BAC(B10BAC *p) {
     if (p != NULL && p->m74 != NULL) r = 1;
     return r;
 }
+#define CHK10BAC(o, r) do { \
+    if ((o) != NULL) { \
+        if ((o) == NULL) { \
+            fn_801615F4(&lbl_801FD918, 0x232, &lbl_801FD920); \
+        } \
+        r = 0; \
+        if (!((o)->flags & 0x800000) && ((o)->flags & 0x40)) { \
+            r = 1; \
+        } \
+        if (r) { \
+            fn_8014D598(o); \
+        } \
+    } \
+} while (0)
+#define HAS10BAC(r, p) (r = 0, ((p) != NULL && (p)->m74 != NULL) ? (r = 1) : 0, r ? (p)->m74 : NULL)
 typedef struct O10BAC { u8 pad0[0xC]; B10BAC *parent; u8 pad10[4]; u32 flags; u8 pad18[4]; V10BAC m1C; u8 pad28[4]; V10BAC m2C; V10BAC m38; u8 m44[0x30]; V10BAC *m74; u8 pad78[4]; struct { u8 pad[0x18]; B10BAC *f18; } *m7C; u8 pad80[4]; S10BAC2 *m84; } O10BAC;
 extern s32 lbl_801FF4D0, lbl_801FF4D4, lbl_801FF4DC, lbl_801FF4E0;
 extern void *lbl_801FF4D8;
@@ -41169,14 +41184,13 @@ u32 *fn_8006E71C(void *a0, u8 *a1, u32 *p) {
         *(s32 *)(a1 + 0x54) = *a;
         break;
     case 20: {
-        s32 v, lo, r;
+        s32 v, r;
         s32 *t;
         p = fn_8006CDC0(a0, a1, &a, &b, p);
-        lo = *b;
         v = *a;
         t = *(s32 **)(a1 + 0x5C);
-        if (v < lo) {
-            r = lo;
+        if (v < *b) {
+            r = *b;
         } else if (v > *t) {
             r = *t;
         } else {
