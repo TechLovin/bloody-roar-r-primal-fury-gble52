@@ -3191,9 +3191,11 @@ void *fn_8000790C(char *heap, s32 size) {
     HeapBlk *nb;
     HeapBlk *best = NULL;
     u32 bestSize = 0;
-    HeapBlk *cur = (HeapBlk *)(heap + 4);
-    HeapBlk *head = cur;
+    HeapBlk *cur;
+    HeapBlk *head;
     s32 asz = (size + 0x1F) & ~0x1F;
+    head = (HeapBlk *)(heap + 4);
+    cur = (HeapBlk *)(heap + 4);
     do {
         if (cur->used == 0 && bestSize < cur->size) {
             bestSize = cur->size;
@@ -65656,6 +65658,14 @@ s32 fn_800C43D4(s32 a, s32 b, s32 c, s32 d) {
         case -14:
         case -13:
         case -12:
+        case -11:
+        case -10:
+        case -9:
+        case -8:
+        case -7:
+        case -6:
+            ret = 0x1F;
+            break;
         case -128:
         default:
             ret = 0x1F;
@@ -70050,7 +70060,6 @@ u8 *fn_800D8D78(u8 *unused, u8 *a, u8 *b) {
 }
 #pragma dont_inline reset
 s32 *fn_800D8FD4(s32 a, u8 *arg1, s32 *arg2) {
-    extern void fn_80008544(s32, s32, s32);
     *(s32 *)(lbl_801A8D78 + 0x60) = arg2[0];
     *(s32 *)(lbl_801A8D78 + 0x64) = arg2[1];
     *(s32 *)(lbl_801A8D78 + 0x68) = arg2[2];
