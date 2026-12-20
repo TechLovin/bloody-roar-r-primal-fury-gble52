@@ -5834,7 +5834,6 @@ void fn_8000C868(void) {
 
 void fn_8000C874(s32 arg0) {
     extern s32 fn_80007DC4(s16, s32);
-    extern s16 rd_s16(s16 *);
     extern char lbl_801AA3C0[];
     char *p = lbl_801AA3C0;
     if (arg0 == 0) {
@@ -5855,7 +5854,7 @@ void fn_8000C874(s32 arg0) {
         *(s32 *)(p + 4) = 0;
         *(s16 *)(p + 0) = 0;
         *q = arg0;
-        *(s32 *)(p + 0xC) = fn_80007DC4(rd_s16(q), 0x2C);
+        *(s32 *)(p + 0xC) = fn_80007DC4(*q, 0x2C);
         n = p + 0x10;
         *(s32 *)n = 1;
         *(char **)(p + 0x14) = n;
@@ -55760,11 +55759,13 @@ void fn_800A7B30(u32 arg0) {
     if (*(u32 *)(lbl_801A8D78 + 0x3C) == 0 && lbl_801FF710 != NULL) {
         p = lbl_801FF710->cur;
         if (p != NULL) {
+            u8 b2;
             lbl_801FF710->cur = p + 1;
             *p = 0x91;
+            b2 = arg0 >> 8;
             p = lbl_801FF710->cur;
             *(p + 3) = arg0;
-            *(p + 2) = arg0 >> 8;
+            *(p + 2) = b2;
             *(p + 1) = arg0 >> 16;
             *p = arg0 >> 24;
             lbl_801FF710->cur = p + 4;
@@ -65655,8 +65656,6 @@ s32 fn_800C43D4(s32 a, s32 b, s32 c, s32 d) {
         case -14:
         case -13:
         case -12:
-            ret = 0x1F;
-            break;
         case -128:
         default:
             ret = 0x1F;
@@ -69977,7 +69976,6 @@ s32 *fn_800D8C58(s32 a, u8 *arg1, s32 *arg2) {
 }
 
 s32 *fn_800D8CD0(s32 a, u8 *arg1, s32 *arg2) {
-    extern void fn_80008544(s32, s32, s32);
     extern s32 fn_800C5B7C(void *, void *, s32);
     *(s32 *)(lbl_801A8D78 + 0x864) = fn_800C5B7C(*(void **)(arg1 + 0x10C), *(void **)(arg1 + 0x108), arg2[0]);
     *(s32 *)(lbl_801A8D78 + 0x868) = fn_800C5B7C(*(void **)(arg1 + 0x10C), *(void **)(arg1 + 0x108), arg2[1]);
