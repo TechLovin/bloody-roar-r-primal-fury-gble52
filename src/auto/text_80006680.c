@@ -3415,17 +3415,20 @@ void fn_80007E34(Pool *arg0, s32 arg1, s32 arg2) {
     s32 size = (arg2 + 0x1F) & ~0x1F;
     char *p;
     s32 stride;
-    u32 i;
+    u32 n;
     arg0->size = size;
+    n = arg1 - 1;
     p = (char *)arg0 + 0x10;
     arg0->count = arg1;
     stride = size + 4;
     arg0->first = (void **)p;
     arg0->head = arg0->first;
-    for (i = 0; i < arg1 - 1; i++) {
-        char *next = p + stride;
-        *(char **)p = next;
-        p = next;
+    if (n > 0) {
+        do {
+            char *next = p + stride;
+            *(char **)p = next;
+            p = next;
+        } while (--n);
     }
     *(void **)p = NULL;
 }
@@ -31522,10 +31525,10 @@ s32 fn_8004886C(Fn48764Ctx *arg0, s32 arg1, s32 arg2, s32 arg3) {
 
 void fn_80048BA8(void *arg0) {
     s32 i;
-    u8 *p;
-    for (i = 0, p = 0; i < M2C_FIELD(arg0, s32 *, 0x38); i++, p = (u8 *)(i * 16)) {
+    s32 p;
+    for (i = 0, p = 0; i < M2C_FIELD(arg0, s32 *, 0x38); i++, p += 16) {
     }
-    for (i = 0, p = 0; i < M2C_FIELD(arg0, s32 *, 0x40); i++, p = (u8 *)(i * 0x34)) {
+    for (i = 0, p = 0; i < M2C_FIELD(arg0, s32 *, 0x40); i++, p += 0x34) {
     }
 }
 
@@ -71035,7 +71038,6 @@ static inline E7BC *E7BC_alloc(E7BC *p) {
 }
 
 char *fn_800DB5F0(s32 a0, s32 a1, char *arg2) {
-    extern void fn_80008544(s32, s32, s32);
     typedef struct { char pad[0xA8]; char *f; char pad2[0x8]; } Ent;
     char *q = arg2;
     char *p = (char *)lbl_801A8D78;
