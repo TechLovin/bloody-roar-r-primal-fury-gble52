@@ -6939,8 +6939,8 @@ s32 fn_80144210(void *arg0) {
 }
 
 static inline s32 chk801444D8(void *arg0) {
-    s32 ok = 1;
-    s32 ret = ok;
+    s32 ret = 1;
+    s32 ok = ret;
     if (!(*(u32 *)((char *)arg0 + 8) & 0x40000000)) {
         if (chk144210(*(F144210 **)((char *)arg0 + 0x24)) == 0) {
             ok = 0;
