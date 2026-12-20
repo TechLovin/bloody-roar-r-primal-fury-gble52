@@ -44678,9 +44678,9 @@ u32 *fn_8007D468(void *a0, char *a1, u32 *p) {
     extern f64 lbl_80200C48;
     s32 *a;
     s32 *b;
-    f32 v1[3];
-    f32 v2[3];
-    f32 pad[8];
+    f32 v1[4];
+    f32 v2[5];
+    f32 pad[5];
     f32 *w1 = v1;
     f32 *w2 = v2;
     s32 r;
