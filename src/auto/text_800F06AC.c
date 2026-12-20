@@ -8,17 +8,6 @@
 
 typedef struct B800F { s32 pad0[2]; s32 size; u32 count; u8 data[0x880]; } B800F;
 typedef struct { u16 line; u8 count; u8 pad; } SIXYEntry;
-static inline void fn_800FADF8_rm(char* q, char* n) {
-    char* next = *(char**)(n + 0x10);
-    if (next == 0) {
-        *(char**)(q + 0x2F8) = 0;
-    } else {
-        *(char**)(next + 0x14) = 0;
-    }
-    *(char**)(q + 0x2F4) = next;
-    *(char**)(n + 0xC) = 0;
-    *(char**)(n + 8) = 0;
-}
 extern SIXYEntry XYNTSC_801A08B0[];
 
 extern void *__piReg;
@@ -5547,15 +5536,7 @@ void fn_800FADF8(void* qv) {
     char* q = qv;
     char* p;
     while ((p = *(char**)(q + 0x2F4)) != 0) {
-        char* next = *(char**)(p + 0x10);
-        if (next == 0) {
-            *(char**)(q + 0x2F8) = 0;
-        } else {
-            *(char**)(next + 0x14) = 0;
-        }
-        *(char**)(q + 0x2F4) = next;
-        *(char**)(p + 0xC) = 0;
-        *(char**)(p + 8) = 0;
+        fn_800FADF8_rm(q, p);
         fn_800FD3B8(p);
     }
 }
