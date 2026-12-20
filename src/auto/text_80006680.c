@@ -41361,19 +41361,9 @@ u32 *fn_8006E71C(void *a0, u8 *a1, u32 *p) {
         break;
     case 20: {
         s32 *t;
-        s32 r, v, lo;
         p = fn_8006CDC0(a0, a1, &a, &b, p);
-        v = *a;
-        lo = *b;
         t = *(s32 **)(a1 + 0x5C);
-        if (v < lo) {
-            r = lo;
-        } else if (v > *t) {
-            r = *t;
-        } else {
-            r = v;
-        }
-        *a = r;
+        *a = (*a < *b) ? *b : ((*a > *t) ? *t : *a);
         *(s32 *)(a1 + 0x54) = *a;
         *(s32 **)(a1 + 0x5C) += 1;
         break;
@@ -62020,7 +62010,6 @@ MenuNode *fn_800BCFA0(char *arg0, char *arg1, s32 arg2) {
     MenuNode *r30 = NULL;
     s32 n = 0;
     s32 i;
-    s32 off;
     Ent *ents;
     char *dot;
 
@@ -62041,7 +62030,6 @@ MenuNode *fn_800BCFA0(char *arg0, char *arg1, s32 arg2) {
         *(s32 *)((char *)lbl_801FF78C + 0x30) = n;
         fn_800EF0E8((char *)lbl_801FF78C + n * 0x2c + 8, &lbl_801FED78);
         n++;
-        off = n * 0x2c;
         while (fn_80105644(spA4, &d) == 1) {
             if (d.b != 1 && arg1 != NULL) {
                 dot = fn_800EEEDC(d.name, 0x2E);
@@ -62049,11 +62037,10 @@ MenuNode *fn_800BCFA0(char *arg0, char *arg1, s32 arg2) {
                     continue;
                 }
             }
-            *(s32 *)((char *)lbl_801FF78C + off) = d.a;
-            *(s32 *)((char *)lbl_801FF78C + off + 4) = d.b;
-            fn_800EF0E8((char *)lbl_801FF78C + off + 8, d.name);
+            *(s32 *)((char *)lbl_801FF78C + n * 0x2c) = d.a;
+            *(s32 *)((char *)lbl_801FF78C + n * 0x2c + 4) = d.b;
+            fn_800EF0E8((char *)lbl_801FF78C + n * 0x2c + 8, d.name);
             n++;
-            off += 0x2c;
             if (n >= 0x100) break;
         }
         if (n != 0) {
