@@ -1,6 +1,6 @@
 /* Functions from 0x80006680 to 0x800EBFE8, found by decomp-toolkit. */
 #include "common.h"
-typedef struct O65 { u8 pad0[4]; u32 f4; u32 f8; u8 pad0C[0x18]; s32 f24; u8 pad28[0x24]; s32 f4C; s32 f50; s32 f54; s32 f58; s32 f5C; s32 f60; s32 f64; u8 pad68[4]; s32 f6C; } O65;
+typedef struct O65 { u8 pad0[4]; u32 f4; u32 f8; u8 pad0C[0x18]; s32 f24; s32 f28; u8 pad2C[0x20]; s32 f4C; s32 f50; s32 f54; s32 f58; s32 f5C; s32 f60; s32 f64; u8 pad68[4]; s32 f6C; } O65;
 typedef struct B65 { u8 pad0[0x28]; O65 *a28[23]; u8 pad84[8]; O65 *a8C[18]; O65 *aD4[18]; u8 pad11C[8]; O65 *a124; u8 pad128[0xC]; s32 f134; u8 pad138[8]; s32 f140; u8 pad144[4]; O65 *a148[18][18]; } B65;
 extern s32 fn_800C045C(s32);
 static inline s32 chk_8002A064(u8 *p, u8 *l) {
@@ -48854,33 +48854,21 @@ void fn_8009210C(s32 arg0, f32 farg0, f32 farg1) {
 }
 
 void fn_80092294(s32 arg0, f32 *arg1) {
-    f32 d[3];
-    f32 a[3];
-    f32 b[3];
+    V3_92294 d;
+    V3_92294 a;
+    V3_92294 b;
     f32 t;
 
-    fn_801437A8(arg0, a);
-    d[0] = arg1[2] - a[0];
-    d[1] = arg1[3] - a[1];
-    d[2] = arg1[4] - a[2];
-    d[0] *= arg1[8];
-    d[1] *= arg1[8];
-    d[2] *= arg1[8];
-    a[0] += d[0];
-    a[1] += d[1];
-    a[2] += d[2];
-    fn_80143814(arg0, a);
-    fn_801436D0(arg0, b);
-    d[0] = arg1[5] - b[0];
-    d[1] = arg1[6] - b[1];
-    d[2] = arg1[7] - b[2];
-    d[0] *= arg1[8];
-    d[1] *= arg1[8];
-    d[2] *= arg1[8];
-    b[0] += d[0];
-    b[1] += d[1];
-    b[2] += d[2];
-    fn_8014373C(arg0, b);
+    fn_801437A8(arg0, (f32 *)&a);
+    v3_sub_92294(&d, arg1 + 2, &a);
+    v3_scale_92294(&d, arg1[8]);
+    v3_add_92294(&a, &d);
+    fn_80143814(arg0, (f32 *)&a);
+    fn_801436D0(arg0, (f32 *)&b);
+    v3_sub_92294(&d, arg1 + 5, &b);
+    v3_scale_92294(&d, arg1[8]);
+    v3_add_92294(&b, &d);
+    fn_8014373C(arg0, (f32 *)&b);
     t = fn_801446C4(arg0);
     fn_80144888(arg0, arg1[8] * (arg1[10] - t) + t);
     t = fn_80144C08(arg0);
