@@ -633,8 +633,10 @@ static inline void **make8014B558(u32 *p, void *owner) {
     extern void fn_801615F4(void *, int, void *);
     extern M2C_UNK lbl_801FF150;
     extern M2C_UNK lbl_801FF158;
-    void **obj = NULL;
-    if (p != NULL) {
+    void **obj;
+    if (p == NULL) {
+        obj = NULL;
+    } else {
         if (*p == 0 || fn_8015B148(*p) == 0) {
             obj = (void **)fn_8014C528();
         } else {
@@ -21150,17 +21152,15 @@ void fn_8016A2FC(A2FC_O *o) {
     if (o->f16 & 0x200) {
         if ((b = o->f10) != 0) {
             if (b != 0) {
-                u32 fl;
                 s32 r;
+                u32 fl;
                 if (b == 0) {
                     fn_801615F4(&lbl_801FF42C, 0x232, &lbl_801FF434);
                 }
-                fl = b->flags;
                 r = 0;
-                if (!(fl & 0x800000)) {
-                    if (fl & 0x40) {
-                        r = 1;
-                    }
+                fl = b->flags;
+                if (!(fl & 0x800000) && (fl & 0x40)) {
+                    r = 1;
                 }
                 if (r) {
                     fn_8014D598(b);
@@ -21275,14 +21275,12 @@ void fn_8016B984(u32 mask) {
                 char *p;
                 if ((p = *(char **)(cur + 0x10)) != NULL) {
                     if (p != NULL) {
-                        s32 r = 0;
+                        u32 fl;
                         if (p == NULL) {
                             fn_801615F4(&lbl_801FF42C, 0x232, &lbl_801FF434);
                         }
-                        if (!(*(u32 *)(p + 0x14) & 0x800000) && (*(u32 *)(p + 0x14) & 0x40)) {
-                            r = 1;
-                        }
-                        if (r != 0) {
+                        fl = *(u32 *)(p + 0x14);
+                        if ((!(fl & 0x800000) && (fl & 0x40)) ? 1 : 0) {
                             fn_8014D598(p);
                         }
                     }
