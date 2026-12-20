@@ -198,8 +198,8 @@ typedef struct BRPad {
             { \
                 f32 pl = *(f32 *)(b + (plo)); \
                 f32 t = (pl - P[A]) / (Q[A] - P[A]); \
-                f32 u = t * (Q[B] - P[B]) + P[B]; \
-                f32 v = t * (Q[C] - P[C]) + P[C]; \
+                f32 u = P[B] + (Q[B] - P[B]) * t; \
+                f32 v = P[C] + (Q[C] - P[C]) * t; \
                 if (!(u >= *(f32 *)(b + (blo)))) break; \
                 if (!(u <= *(f32 *)(b + (bhi)))) break; \
                 if (!(v >= *(f32 *)(b + (clo)))) break; \
@@ -41165,17 +41165,20 @@ u32 *fn_8006E71C(void *a0, u8 *a1, u32 *p) {
         break;
     case 19:
         p = fn_8006CDC0(a0, a1, &a, &b, p);
-        *a = (s16)*b;
+        *a = ((*b) << 16) >> 16;
         *(s32 *)(a1 + 0x54) = *a;
         break;
     case 20: {
-        s32 v, r;
+        s32 v, lo, r;
+        s32 *t;
         p = fn_8006CDC0(a0, a1, &a, &b, p);
+        lo = *b;
         v = *a;
-        if (v < *b) {
-            r = *b;
-        } else if (v > **(s32 **)(a1 + 0x5C)) {
-            r = **(s32 **)(a1 + 0x5C);
+        t = *(s32 **)(a1 + 0x5C);
+        if (v < lo) {
+            r = lo;
+        } else if (v > *t) {
+            r = *t;
         } else {
             r = v;
         }
@@ -41185,12 +41188,12 @@ u32 *fn_8006E71C(void *a0, u8 *a1, u32 *p) {
         break;
     }
     case 21: {
-        s32 *t;
         s32 lo;
+        s32 *t;
         p = fn_8006CDC0(a0, a1, &a, &b, p);
         t = *(s32 **)(a1 + 0x5C);
         lo = *b;
-        *a = lo + (((*t - lo) * (u16)fn_80159278()) >> 16);
+        *a = lo + (((*t - lo) * (u16)fn_80159278()) / 65536);
         *(s32 *)(a1 + 0x54) = *a;
         *(s32 **)(a1 + 0x5C) += 1;
         break;
