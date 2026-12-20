@@ -9838,9 +9838,9 @@ Fn14010Elem *fn_80014010(Fn14010Src *arg0, s32 arg1, s32 arg2) {
     if (arg0->unk34 <= 0) return NULL;
     off1 = arg1 << 6;
     off2 = (off1 + (arg2 * 4 + 0xF)) & ~0xF;
-    r = fn_80007870(lbl_801A8760, v * 0xA0 + off2, v * 0xA0);
-    z = lbl_802002A0;
+    r = fn_80007870(lbl_801A8760, off2 + v * 0xA0, v * 0xA0);
     k = lbl_802002A4;
+    z = lbl_802002A0;
     p = r;
     q1 = (char *)r + off2;
     q2 = (char *)r + off1;
@@ -10341,6 +10341,8 @@ void fn_80015538(f32 *m) {
 }
 
 void fn_800156A8(u8 *o) {
+    s32 i;
+    s32 j;
     f32 *s = lbl_8017C1A8;
     f32 *b = s + 7;
     f32 *g = s + 11;
@@ -10353,8 +10355,6 @@ void fn_800156A8(u8 *o) {
     f32 *g1 = g + 1;
     f32 *g2 = g + 2;
     f32 *g3 = g + 3;
-    s32 i;
-    s32 j;
     *(u32 *)o |= 0x80;
     for (i = 0; i < *(s32 *)(o + 0x2c); i++) {
         u8 *e = *(u8 **)(o + 4) + i * 0xa0;
@@ -10375,6 +10375,9 @@ void fn_800156A8(u8 *o) {
                         v = (v << 16) >> 16;
                         *(f32 *)(p + 0x1c) = 0.0054931640625f * v;
                     }
+                    break;
+                case 0:
+                case 1:
                     break;
                 }
                 if (*(u32 *)(p + 0xc) != 0) {
@@ -50516,7 +50519,7 @@ void fn_80096F38(void *arg0, s32 arg1) {
     Fn96F38A *a = *(Fn96F38A **)((u8 *)arg0 + 0x2C);
     s32 b = *(s32 *)((u8 *)arg0 + 0x28);
     f32 tmp[12], v[3], pad[4];
-    f32 c, d, y, x;
+    f32 x, y, c, d;
     s32 sgn;
 
     if (a->s4 == lbl_801FEB90) {
@@ -50536,6 +50539,8 @@ void fn_80096F38(void *arg0, s32 arg1) {
     }
     x = lbl_801FB1DC[10];
     y = lbl_801FB1DC[11];
+    c = lbl_801FB1DC[12];
+    d = lbl_801FB1DC[13];
     if (x > lbl_80200FB4 && x < lbl_80200FB8) {
         x = lbl_80200FA8;
     } else {
@@ -50548,8 +50553,6 @@ void fn_80096F38(void *arg0, s32 arg1) {
         sgn = (y > lbl_80200FA8) ? 1 : -1;
         y = (y - lbl_80200FB8 * sgn) / lbl_80200FBC;
     }
-    c = lbl_801FB1DC[12];
-    d = lbl_801FB1DC[13];
     switch (a->mode) {
     default:
         a->mode = 0;
@@ -54560,9 +54563,10 @@ void fn_800A561C(u8 arg0, s32 arg1) {
     extern s32 lbl_801FF700;
     extern s32 lbl_80201180;
     extern s32 lbl_80201184;
-    s32 sp10;
-    fn_800A561C_S sp14;
     s32 temp_r30;
+    s32 t;
+    fn_800A561C_S sp14;
+    s32 sp10;
 
     fn_8011D370(1);
     fn_8011D3B0(0);
@@ -54606,8 +54610,9 @@ void fn_800A561C(u8 arg0, s32 arg1) {
         fn_8011CB10(7, 0, 0, 7, 0);
     }
     fn_8011AB00(1);
-    sp14.b = lbl_80201184;
+    t = lbl_80201184;
     sp14.a = lbl_80201180;
+    sp14.b = t;
     fn_8011A830(4, &sp14);
     sp10 = sp14.b;
     fn_8011A998(4, &sp10);
@@ -56175,6 +56180,21 @@ void fn_800A99E4(void *arg0, u8 *arg1, s32 arg2) {
             break;
         }
         s++;
+    }
+}
+
+static inline void fn_800AA1E4_ents(char *b) {
+    char *p;
+    if (b + 0x1D4 != 0) {
+        fn_801198DC(0);
+        fn_80118960();
+        for (p = b + 0x1D4; *(int *)p != 0xFF; p += 0x18) {
+            fn_80118498(*(int *)p, *(int *)(p + 4));
+            fn_801189AC(0, *(int *)p, *(int *)(p + 8), *(int *)(p + 0xC), *(unsigned char *)(p + 0x10));
+            if (*(int *)(p + 4) != 1) {
+                fn_80118DA4(*(int *)p, *(int *)(p + 0x14), *(unsigned short *)(p + 0x12) & 0xFF);
+            }
+        }
     }
 }
 
@@ -69818,8 +69838,8 @@ u32 *fn_800D7DE4(void *unused, u8 *ctx, u32 *p) {
     u32 *q;
     s32 r;
     u32 x;
-    u8 *t;
     D7DE4Obj *o;
+    u8 *t;
 
     switch ((*p >> 16) & 0xFF) {
     case 0:
@@ -69889,7 +69909,6 @@ u32 *fn_800D7DE4(void *unused, u8 *ctx, u32 *p) {
         *(s32 *)(ctx + 0x58) = r;
         break;
     case 10:
-        (void)&f;
         break;
     }
     return p;
@@ -73787,6 +73806,7 @@ extern void fn_80103888(void *, f32 *, f32 *);
 extern f32 fn_80103BF4(void *);
 extern void fn_800E2A00(void *);
 extern void fn_800E2A58(void *);
+#pragma scheduling off
 void fn_800E2718(void *arg) {
     E2718 *s = arg;
     f32 v[3];
@@ -73861,7 +73881,7 @@ void fn_800E2718(void *arg) {
     s->b[1] = v[1];
     s->b[2] = v[2];
 }
-
+#pragma scheduling reset
 void fn_800E2A00(void *arg0) {
     void *fn_8016BC70(s16, s16, s16);
     void *temp_r3;
