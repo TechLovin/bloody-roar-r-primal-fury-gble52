@@ -7900,7 +7900,6 @@ u32 fn_80010160(s32 arg0) {
     }
     return 0;
 }
-#pragma dont_inline reset
 
 void *fn_800101C0(s32 arg0) {
     u32 *n;
