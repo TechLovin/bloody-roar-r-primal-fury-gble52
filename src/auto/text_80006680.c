@@ -49461,7 +49461,6 @@ void *fn_80097778(s32 arg0, s32 arg1, u32 arg2) {
     s32 h;
     u8 *e;
     s32 r30;
-    s16 t;
     h = fn_801623A4(0, 0, 0x80);
     r30 = fn_800B3660((char *)&c, (s32)&a, (s32)&b);
     fn_801631CC(h, lbl_8020000B, r30);
@@ -49471,15 +49470,14 @@ void *fn_80097778(s32 arg0, s32 arg1, u32 arg2) {
         e = fn_8009EE9C(5, h, r30);
     }
     if (arg2 & 0x80000000) {
-        t = (arg2 >> 8) & 0xFFFF;
-        *(s16 *)(e + 4) = t;
+        *(s16 *)(e + 4) = (s16)((arg2 >> 8) & 0xFFFF);
     } else {
         lbl_801FF69C++;
         *(s16 *)(e + 4) = lbl_801FF69C;
     }
     fn_80162AD4(h, fn_800B3454, 10);
-    *(s32 *)(h + 0x20) = arg0;
     *(s32 *)(h + 0x24) = arg1;
+    *(s32 *)(h + 0x20) = arg0;
     if (arg2 & 0x40000000) {
         *(u16 *)(e + 6) |= 2;
     }
@@ -59333,28 +59331,6 @@ void fn_800B848C(u8 *arg0, B8288Ent *arg1, s32 arg2) {
         }
         *(u32 *)(arg0 + 4) &= ~0x10;
     }
-}
-
-extern s32 fn_80006854(f32, f32);
-static inline f32 fang_b86ac(f32 a, f32 b) {
-    extern f32 lbl_80201288;
-    return lbl_80201288 * (f32)fn_80006854(a, b);
-}
-
-static inline f32 fsqrt_b86ac(f32 d) {
-    extern f64 lbl_80201290;
-    extern f64 lbl_80201298;
-    extern f32 lbl_802011F8;
-    if (d > lbl_802011F8) {
-        volatile f32 s;
-        f64 r = __frsqrte(d);
-        r = lbl_80201290 * r * -(((f64) d * (r * r)) - lbl_80201298);
-        r = lbl_80201290 * r * -(((f64) d * (r * r)) - lbl_80201298);
-        r = lbl_80201290 * r * -(((f64) d * (r * r)) - lbl_80201298);
-        s = (f32) ((f64) d * r);
-        d = s;
-    }
-    return d;
 }
 
 void fn_800B86AC(char *arg0, char *arg1, s32 arg2, f32 *arg3) {
