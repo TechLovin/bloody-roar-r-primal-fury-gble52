@@ -5115,6 +5115,7 @@ u32 fn_800F9F14(s32 type) {
     return (u32)InterruptHandlerTable_801FF980[(s16)type];
 }
 
+#pragma scheduling off
 void __OSInterruptInit(void) {
     extern void *memset(void *, int, u32);
     extern void __OSMaskInterrupts(u32);
@@ -5127,7 +5128,7 @@ void __OSInterruptInit(void) {
     __OSMaskInterrupts(0xFFFFFFE0);
     __OSSetExceptionHandler(4, (u32)ExternalInterruptHandler);
 }
-
+#pragma scheduling reset
 u32 fn_800F9F9C(u32 mask, u32 cur) {
     u32 reg;
     switch (__cntlzw(mask)) {
@@ -5536,7 +5537,15 @@ void fn_800FADF8(void* qv) {
     char* q = qv;
     char* p;
     while ((p = *(char**)(q + 0x2F4)) != 0) {
-        fn_800FADF8_rm(q, p);
+        char* next = *(char**)(p + 0x10);
+        if (next == 0) {
+            *(char**)(q + 0x2F8) = 0;
+        } else {
+            *(char**)(next + 0x14) = 0;
+        }
+        *(char**)(q + 0x2F4) = next;
+        *(char**)(p + 0xC) = 0;
+        *(char**)(p + 8) = 0;
         fn_800FD3B8(p);
     }
 }
@@ -13285,7 +13294,8 @@ void fn_8010B7FC(void) {
     }
 }
 
-void fn_8010B8B4(s32 *arg0) {
+#pragma peephole off
+s32 *fn_8010B8B4(s32 *arg0) {
     extern s32 *lbl_801FFBE8;
     s32 OSDisableInterrupts(void);
     void OSRestoreInterrupts(s32);
@@ -13301,8 +13311,9 @@ void fn_8010B8B4(s32 *arg0) {
     if (arg0 == lbl_801FFBE8) {
         fn_8010BF38(arg0);
     }
+    return arg0;
 }
-
+#pragma peephole reset
 void fn_8010B924(const char *fmt, ...) {
 }
 
@@ -21080,19 +21091,23 @@ void fn_8011C7E4(s32 arg0, u8 *arg1) {
 }
 
 void fn_8011C858(s32 arg0, s16 *arg1) {
-    u32 a = ((arg0 * 2 + 0xE0) << 24) | (((arg1[3] << 12) & 0x7FF000) | (arg1[0] & 0x7FF));
-    u32 b = ((arg0 * 2 + 0xE1) << 24) | (((arg1[1] << 12) & 0x7FF000) | (arg1[2] & 0x7FF));
-    u8 *g;
-    *(u8 *)0xCC008000 = 0x61;
-    *(u32 *)0xCC008000 = a;
-    *(u8 *)0xCC008000 = 0x61;
-    *(u32 *)0xCC008000 = b;
-    *(u8 *)0xCC008000 = 0x61;
-    *(u32 *)0xCC008000 = b;
-    *(u8 *)0xCC008000 = 0x61;
-    *(u32 *)0xCC008000 = b;
-    g = gx;
-    *(u16 *)(g + 2) = 0;
+    u32 reg = 0;
+    u32 reg2 = 0;
+    reg = (reg & ~0x7FF) | (arg1[0] & 0x7FF);
+    reg = (reg & ~(0x7FF << 12)) | ((arg1[3] & 0x7FF) << 12);
+    reg = (reg & 0xFFFFFF) | ((arg0 * 2 + 0xE0) << 24);
+    reg2 = (reg2 & ~0x7FF) | (arg1[2] & 0x7FF);
+    reg2 = (reg2 & ~(0x7FF << 12)) | ((arg1[1] & 0x7FF) << 12);
+    reg2 = (reg2 & 0xFFFFFF) | ((arg0 * 2 + 0xE1) << 24);
+    GXWGFifo.u8 = 0x61;
+    GXWGFifo.u32 = reg;
+    GXWGFifo.u8 = 0x61;
+    GXWGFifo.u32 = reg2;
+    GXWGFifo.u8 = 0x61;
+    GXWGFifo.u32 = reg2;
+    GXWGFifo.u8 = 0x61;
+    GXWGFifo.u32 = reg2;
+    *(u16 *)((u8 *)gx + 2) = 0;
 }
 
 void fn_8011C8CC(s32 arg0, u8 *arg1) {
