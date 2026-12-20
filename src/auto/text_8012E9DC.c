@@ -5,17 +5,15 @@ typedef struct Chunk { s32 size; u16 id; u16 pad; } Chunk;
 
 static inline Chunk *findChunk(s32 *hdr, s32 off, u16 id) {
     Chunk *p;
-    Chunk *r = NULL;
-    if (hdr != NULL) {
-        p = (Chunk *)((char *)hdr + *(s32 *)((char *)hdr + off));
-        while (p->id != id) {
-            p = (Chunk *)((char *)p + p->size);
-            if ((u32)(p->size + 0x10000) == 0xffff) goto done;
-        }
-        r = p;
+    if (hdr == NULL) return NULL;
+    p = (Chunk *)((char *)hdr + *(s32 *)((char *)hdr + off));
+    for (;;) {
+        s32 w;
+        if (p->id == id) return p;
+        p = (Chunk *)((char *)p + p->size);
+        w = p->size;
+        if ((u32)(w + 0x10000) == 0xffff) return NULL;
     }
-done:
-    return r;
 }
 
 extern void fn_8012834C(void *);
