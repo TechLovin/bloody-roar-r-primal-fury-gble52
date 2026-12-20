@@ -1,5 +1,10 @@
 /* Functions from 0x80006680 to 0x800EBFE8, found by decomp-toolkit. */
 #include "common.h"
+static inline u32 get_80010A64(u8 *o) {
+    int ok = 0;
+    if (o != 0 && *(u32 *)(o + 0x74) != 0) ok = 1;
+    return ok ? *(u32 *)(o + 0x74) : 0;
+}
 static inline s32 chk_8002A064(u8 *p, u8 *l) {
     u32 flags = *(u32 *)(l + 0xC);
     if ((flags & 1) && p != 0 && *(s32 *)(l + 8) == *(s32 *)(p + 4)
@@ -2936,7 +2941,7 @@ void fn_80007420(void) {
     void fn_80145030(s32, f32, f32, f32, f32);
     void fn_80144F5C(s32, s32, s32, s32, s32);
     void fn_80143814(s32, f32 *);
-    void fn_8014373C(s32, f32 *);
+    void fn_8014373C(void *, f32 *);
     void fn_80144888(s32, f32);
     void fn_80144EEC(s32, f32);
     void fn_80144F14(s32, f32);
@@ -2969,10 +2974,10 @@ void fn_80007420(void) {
     p[1] = lbl_80200150;
     p[2] = lbl_8020015C;
     fn_80143814(o, p);
-    v[0] = lbl_80200150;
-    v[1] = lbl_80200150;
-    v[2] = lbl_80200150;
-    fn_8014373C(o, v);
+    p[0] = lbl_80200150;
+    p[1] = lbl_80200150;
+    p[2] = lbl_80200150;
+    fn_8014373C((void *)o, p);
     fn_80144888(o, lbl_80200150);
     fn_80144EEC(o, lbl_80200160);
     fn_80144F14(o, lbl_80200164);
@@ -10358,13 +10363,13 @@ void fn_800156A8(u8 *o) {
 
 extern u8 lbl_8017C1F4[];
 void fn_80015998(EntList *arg0) {
-    s32 i;
-    u8 *q;
-    u8 *e;
-    s32 o;
-    s32 j;
-    u8 *p;
     f32 *f;
+    u8 *p;
+    s32 j;
+    s32 o;
+    u8 *e;
+    u8 *q;
+    s32 i;
     f32 z = lbl_802002A0;
     for (i = 0; i < arg0->n; i++) {
         e = arg0->ents + i * 0xa0;
@@ -35746,29 +35751,29 @@ s32 fn_80059DF4(void *a0, void *a1) {
     u8 *base = (u8 *)lbl_80178B48;
     s32 i;
     u8 *t;
-    u8 *arg1 = a1;
-    u8 *arg0 = a0;
+    s32 *arg1 = a1;
+    s32 *arg0 = a0;
 
-    if (*(u32 *)(arg1 + 0x148) & 1) {
-        t = *(u8 **)(arg1 + 0xF4);
-        t[0xE9] = base[*(s32 *)(arg0 + 0x24) + 0x16C];
-        t[0xEA] = base[*(s32 *)(arg0 + 0x24) + 0x16C];
+    if (arg1[0x148 / 4] & 1) {
+        t = (u8 *)arg1[0xF4 / 4];
+        t[0xE9] = base[arg0[9] + 0x16C];
+        t[0xEA] = base[arg0[9] + 0x16C];
         *(s32 *)(t + 0x4C) = 0x01400000;
         *(s32 *)(t + 0x54) = 0xA00000;
-        t = *(u8 **)(arg1 + 0xF8);
-        t[0xE9] = base[*(s32 *)(arg0 + 0x24) + 0x16C];
-        t[0xEA] = base[*(s32 *)(arg0 + 0x24) + 0x16C];
+        t = (u8 *)arg1[0xF8 / 4];
+        t[0xE9] = base[arg0[9] + 0x16C];
+        t[0xEA] = base[arg0[9] + 0x16C];
         *(s32 *)(t + 0x4C) = 0x03C00000;
         *(s32 *)(t + 0x54) = 0xA00000;
     } else {
-        *(s32 *)(arg0 + 0x24) = 0;
+        arg0[9] = 0;
     }
-    *(s32 *)(*(u8 **)(arg1 + 0x140) + 0xDC) = lbl_80180CA8[*(s32 *)(arg0 + 0x24)];
-    *(s32 *)(*(u8 **)(arg1 + 0x144) + 0xDC) = lbl_80180D34[*(s32 *)(arg0 + 0x34)];
+    *(s32 *)((u8 *)arg1[0x140 / 4] + 0xDC) = lbl_80180CA8[arg0[9]];
+    *(s32 *)((u8 *)arg1[0x144 / 4] + 0xDC) = lbl_80180D34[arg0[0x34 / 4]];
     for (i = 0; i < 5; i++) {
         fn_80054CF8(arg0, arg1, i + 0xA);
     }
-    *(s32 *)(arg1 + 0x164) = 0x28;
+    arg1[0x164 / 4] = 0x28;
     *(s32 *)(lbl_801A8D78 + 0x60) = 5;
     fn_800083E8(0x40000);
     return 0;
@@ -62450,19 +62455,19 @@ void fn_800BE328(s32 arg0, s32 arg1) {
     extern s32 lbl_801FF7C8[2];
     extern s32 lbl_801FF7E8[2];
     extern s32 lbl_801FF7F8[2];
+    s32 var_r25;
     s32 *temp_r29;
     s32 *temp_r28;
     s32 *temp_r27;
     s32 *temp_r26;
-    s32 var_r25;
     s32 pad;
 
-    pad = 0;
     var_r25 = 0x7FFFFFFF;
     temp_r29 = (s32 *)(lbl_801C62B8 + arg0 * 0x14);
     temp_r28 = &lbl_801FF7F8[arg0];
     temp_r27 = &lbl_801FF7E8[arg0];
     temp_r26 = &lbl_801FF7C8[arg0];
+    pad = 0;
     do {
         var_r25 -= 1;
         switch (fn_801112F0(arg0, arg1, temp_r29)) {
