@@ -18972,9 +18972,9 @@ void fn_8002A130(s32 *arg0, u32 mask, u32 op, u32 id) {
     St80026 *s = &lbl_801AB6B0;
     char *str = lbl_8017D658;
     s32 sel;
-    char out[512];
-    char buf2[512];
     char buf[512];
+    char buf2[512];
+    char out[512 + 32];
     s32 i, n, found;
     s32 orig;
     u32 *in;
