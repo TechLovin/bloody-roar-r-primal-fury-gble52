@@ -55,13 +55,11 @@ typedef struct PoolHdr {
     struct PoolHdr *next;
 } PoolHdr;
 typedef struct S5AF0C { u8 pad[0x10]; s16 id; u8 pad2[0xE]; u32 cur; u32 max; } S5AF0C;
-static inline void setup_80177E80(u32 *p, u32 *d) {
-    u32 v = *p;
-    d[1] = v;
-    if (v == 0) d[0] = 0; else d[0] = (u32)(p + 1);
-    d[3] = -1;
-}
-#define SETUP_80177E80(ioff, o) setup_80177E80((u32 *)(base + *(u32 *)(a1 + (ioff))), (u32 *)(c + (o)));
+#define SETUP_80177E80(ioff, o) \
+    { u32 off = *(u32 *)(a1 + (ioff)); u32 *p = (u32 *)(base + off); u32 v = *p; \
+    *(u32 *)(c + (o) + 4) = v; \
+    if (v == 0) *(u32 *)(c + (o)) = 0; else *(u32 *)(c + (o)) = (u32)(p + 1); } \
+    *(s32 *)(c + (o) + 0xc) = -1;
 #define INIT_80177E80(poff, o, v0, v1) \
     q = *(s32 **)(c + (poff)); \
     lbl_802000E8 = (v0); lbl_802000EC = (v1); \
