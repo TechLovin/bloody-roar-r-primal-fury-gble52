@@ -6469,10 +6469,7 @@ s32 fn_8014315C(char *p) {
     x0 = (f32) * (u16 *)(p + 0x1C);
     x1 = (f32) * (u16 *)(p + 0x1E);
     v = *(u16 *)(p + 0x20);
-    if (v > s) {
-    } else {
-        v = s;
-    }
+    v = (v > s) ? v : s;
     y0 = (f32)(v - s);
     h = (f32)(*(u16 *)(p + 0x22) - s) - y0;
     w = x1 - x0;
@@ -9734,20 +9731,22 @@ void fn_8014A620(N8014A620 *arg0, N8014A620 *arg1, N8014A620 *arg2, N8014A620 *a
             arg1 = arg1 != NULL ? arg1->f0 : NULL;
             arg2 = arg2 != NULL ? arg2->f0 : NULL;
             arg3 = arg3 != NULL ? arg3->f0 : NULL;
-            for (; c != NULL; c = c->f8) {
+            while (c != NULL) {
                 fn_8014A4D4(c, arg1, arg2, arg3);
                 if (!(c->f14 & 0x1000)) {
                     d = c->f10;
                     x2 = arg1 != NULL ? arg1->f0 : NULL;
                     y2 = arg2 != NULL ? arg2->f0 : NULL;
                     z2 = arg3 != NULL ? arg3->f0 : NULL;
-                    for (; d != NULL; d = d->f8) {
+                    while (d != NULL) {
                         fn_8014A620(d, x2, y2, z2);
+                        d = d->f8;
                         x2 = x2 != NULL ? x2->f4 : NULL;
                         y2 = y2 != NULL ? y2->f4 : NULL;
                         z2 = z2 != NULL ? z2->f4 : NULL;
                     }
                 }
+                c = c->f8;
                 arg1 = arg1 != NULL ? arg1->f4 : NULL;
                 arg2 = arg2 != NULL ? arg2->f4 : NULL;
                 arg3 = arg3 != NULL ? arg3->f4 : NULL;
@@ -11168,6 +11167,19 @@ extern f32 lbl_80201C20;
 extern f64 lbl_80201C28;
 extern f64 lbl_80201C30;
 static inline f32 sqrt_inl(f32 d) {
+    volatile f32 y;
+    if (d > lbl_80201C20) {
+        f64 r = __frsqrte(d);
+        r = lbl_80201C28 * r * (lbl_80201C30 - ((f64) d * (r * r)));
+        r = lbl_80201C28 * r * (lbl_80201C30 - ((f64) d * (r * r)));
+        r = lbl_80201C28 * r * (lbl_80201C30 - ((f64) d * (r * r)));
+        y = (f32) ((f64) d * r);
+        return y;
+    }
+    return d;
+}
+
+static inline f32 sqrt_inl_c(f32 d) {
     volatile f32 y;
     if (d > lbl_80201C20) {
         f64 r = __frsqrte(d);
@@ -18233,32 +18245,24 @@ void fn_80160FD4(u8 *arg0) {
     s32 i;
     u8 *s;
     if (arg0[0x3D] != 7) {
-        if (fn_8015B534(*(void **)(arg0 + 0x40)) == 1) {
-            if (arg0[0x3D] == 1) {
-                s = *(u8 **)(arg0 + 0x40);
-                if (s[0xE] != 1 && s[0x11] == 1) {
-                    arg0[0x11] = 1;
-                    goto second;
-                }
-                r4 = 0x100;
-            } else {
-                s = *(u8 **)(arg0 + 0x40);
-                if (s[0x1A] != 1 && s[0x1D] == 1) {
-                    arg0[0x11] = 1;
-                    goto second;
-                }
-                r4 = 0x100;
+        if (fn_8015B534(*(void **)(arg0 + 0x40)) != 1) {
+            r4 = 0x100;
+        } else if (arg0[0x3D] == 1) {
+            s = *(u8 **)(arg0 + 0x40);
+            if (s[0xE] != 1 && s[0x11] == 1) {
+                arg0[0x11] = 1;
+                goto second;
             }
+            r4 = 0x100;
         } else {
-            goto fail1;
+            s = *(u8 **)(arg0 + 0x40);
+            if (s[0x1A] != 1 && s[0x1D] == 1) {
+                arg0[0x11] = 1;
+                goto second;
+            }
+            r4 = 0x100;
         }
-    } else {
-        goto loop1;
     }
-    goto loop1;
-fail1:
-    r4 = 0x100;
-loop1:
     for (i = 0; i < 3; i++) {
         if (arg0[0x25 + i * 8] != 7) {
             if (arg0[0xD] == 1) {
@@ -18292,14 +18296,14 @@ loop1:
 second:
     r4 = 0;
     if (arg0[0x5D] != 7) {
-        if (fn_8015B534(*(void **)(arg0 + 0x60)) == 1) {
+        if (fn_8015B534(*(void **)(arg0 + 0x60)) != 1) {
+            r4 = 0x100;
+        } else {
             s = *(u8 **)(arg0 + 0x60);
             if (s[0x1A] != 1 && s[0x1D] == 1) {
                 arg0[0x1D] = 1;
                 return;
             }
-            r4 = 0x100;
-        } else {
             r4 = 0x100;
         }
     }
@@ -19621,16 +19625,17 @@ void fn_801638D0(L163Cfg *cfg) {
     extern s32 lbl_801FFFD8, lbl_801FFFDC, lbl_801FFFFC;
     extern s32 *lbl_801FFFE0, *lbl_801FFFE8, *lbl_80200000, *lbl_80200004;
     extern u8 lbl_801FC2E0[], lbl_801FC30C[];
-    s32 i, j, n;
-    u32 k;
+    s32 i, j, n, k;
     L163Node *p;
     fn_8016383C((s32)cfg);
     lbl_801FFFC8 = *(L163Pair *)cfg;
     lbl_801FFFEC = (N163 **)fn_80157BD0((cfg->a + 1) * 4);
     lbl_801FFFE8 = (s32 *)fn_80157BD0((cfg->a + 1) * 4);
-    for (i = 0; i < cfg->a + 1; i++) {
+    i = 0;
+    while (i < cfg->a + 1) {
         lbl_801FFFE8[i] = 0;
         lbl_801FFFEC[i] = 0;
+        i++;
     }
     lbl_801FFFE4 = (u8 *)fn_80157BD0((cfg->b + 2) * 4);
     lbl_801FFFE0 = (s32 *)fn_80157BD0((cfg->b + 2) * 4);
@@ -21102,17 +21107,20 @@ void fn_8016A2FC(A2FC_O *o) {
     A2FC_B *b;
     f32 a0, a1, a2, b0, b1, b2, c0, c1, c2;
     f32 x, y, z;
-    s32 r;
     if (o->f16 & 0x200) {
         if ((b = o->f10) != 0) {
             if (b != 0) {
+                u32 fl;
+                s32 r;
                 if (b == 0) {
                     fn_801615F4(&lbl_801FF42C, 0x232, &lbl_801FF434);
                 }
+                fl = b->flags;
                 r = 0;
-                if (b->flags & 0x800000) {
-                } else if (b->flags & 0x40) {
-                    r = 1;
+                if (!(fl & 0x800000)) {
+                    if (fl & 0x40) {
+                        r = 1;
+                    }
                 }
                 if (r) {
                     fn_8014D598(b);
