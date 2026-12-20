@@ -349,12 +349,15 @@ static inline void norm_E53D0(f32 *src, f32 *dst) {
 typedef struct EffPool { u8 pad0[0x64]; u8 *base; u8 *cur; s32 used; } EffPool;
 typedef struct EffNode { struct EffNode *next; u16 flags; u8 active; u8 hi; f32 pos[3]; u32 *dataA; f32 *dataB; f32 f1C; f32 f20; u8 b24; u16 h26; s32 w28; } EffNode;
 static inline void *EffAlloc(EffPool *pool, u32 size) {
-    u8 *p = pool->cur;
-    if ((u32)(pool->cur + size - pool->base) > 0x40000) {
+    u8 **cp = &pool->cur;
+    u8 *base = pool->base;
+    u8 *p = *cp;
+    u8 *np = p + size;
+    if ((u32)(np - base) > 0x40000) {
         return NULL;
     }
-    pool->cur += size;
-    pool->used = pool->cur - pool->base;
+    *cp = np;
+    pool->used = *cp - pool->base;
     return p;
 }
 typedef struct EffList { u32 flags; EffNode *head0; EffNode *tail0; EffNode *head1; EffNode *tail1; } EffList;
@@ -17873,7 +17876,7 @@ void fn_80027FCC(void *arg0, void *arg1, f32 *arg2) {
     extern s32 lbl_801FDE9C;
     extern u8 lbl_801FDEC4[], lbl_801FDED0[], lbl_801FDED4[];
     extern f32 lbl_80200420, lbl_80200424, lbl_80200440;
-    extern f32 *fn_8006CC18(void *, f32 *);
+    extern f32 *fn_8006CC18(void *, void *, f32 *);
     extern void fn_800263C0(void);
     extern s32 fn_80026218(void *);
     extern void fn_800ED4AC(void *, void *, ...);
@@ -17908,7 +17911,7 @@ void fn_80027FCC(void *arg0, void *arg1, f32 *arg2) {
         }
     }
     if (ok == 0) return;
-    p = fn_8006CC18(spD8, arg2);
+    p = fn_8006CC18(arg0, spD8, arg2);
     fn_800263C0();
     if (*flags & 0x30) {
         fn_800ED4AC(sp3C, lbl_8017D658 + 0x410, p[0], p[1], p[2]);
