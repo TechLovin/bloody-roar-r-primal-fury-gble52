@@ -5749,7 +5749,7 @@ static inline s32 CallResetFunctions(s32 final) {
 }
 
 #pragma push
-#pragma optimization_level 0
+#pragma optimization_level 1
 void OSResetSystem(s32 reset, u32 resetCode, s32 forceMenu) {
     extern void OSCancelThread(char *);
     extern void __OSReboot(s32);
@@ -5762,24 +5762,37 @@ void OSResetSystem(s32 reset, u32 resetCode, s32 forceMenu) {
     extern void LCDisable(void);
     extern void *memset(void *, int, u32);
     s32 prev;
-    char *thread;
-    u32 unk[3];
+    s32 rc;
+    RT *info;
     OSDisableScheduler();
     __OSStopAudioSystem();
     if (reset == 2) {
         prev = __PADDisableRecalibration(1);
     }
-    while (!CallResetFunctions(0)) {
-    }
+    do {
+        info = (RT *)ResetFunctionQueue_801FF9A8.head;
+        rc = 0;
+        while (info != NULL) {
+            rc |= !info->f(0);
+            info = info->next;
+        }
+        rc |= !__OSSyncSram();
+        rc = (rc != 0) ? 0 : 1;
+    } while (rc == 0);
     if (reset == 1 && forceMenu) {
-        s8 *sram = (s8 *)__OSLockSram();
-        sram[0x13] |= 0x40;
+        ((s8 *)__OSLockSram())[0x13] |= 0x40;
         __OSUnlockSram(1);
         while (!__OSSyncSram()) {
         }
     }
     OSDisableInterrupts();
-    CallResetFunctions(1);
+    info = (RT *)ResetFunctionQueue_801FF9A8.head;
+    rc = 0;
+    while (info != NULL) {
+        rc |= !info->f(1);
+        info = info->next;
+    }
+    __OSSyncSram();
     LCDisable();
     if (reset == 1) {
         OSDisableInterrupts();
@@ -5787,16 +5800,14 @@ void OSResetSystem(s32 reset, u32 resetCode, s32 forceMenu) {
         ICFlashInvalidate();
         Reset(resetCode * 8);
     } else if (reset == 0) {
-        for (thread = *(char **)0x800000DC; thread != NULL; thread = *(char **)(thread + 0x2FC)) {
-            u16 st = *(u16 *)(thread + 0x2C8);
-            if (st == 1 || st == 4) OSCancelThread(thread);
+        for (info = *(RT **)0x800000DC; info != NULL; info = *(RT **)((char *)info + 0x2FC)) {
+            if (*(u16 *)((char *)info + 0x2C8) == 1 || *(u16 *)((char *)info + 0x2C8) == 4) OSCancelThread((char *)info);
         }
         OSEnableScheduler();
         ((void (*)(s32, s32))__OSReboot)(resetCode, forceMenu);
     }
-    for (thread = *(char **)0x800000DC; thread != NULL; thread = *(char **)(thread + 0x2FC)) {
-        u16 st = *(u16 *)(thread + 0x2C8);
-        if (st == 1 || st == 4) OSCancelThread(thread);
+    for (info = *(RT **)0x800000DC; info != NULL; info = *(RT **)((char *)info + 0x2FC)) {
+        if (*(u16 *)((char *)info + 0x2C8) == 1 || *(u16 *)((char *)info + 0x2C8) == 4) OSCancelThread((char *)info);
     }
     memset((void *)0x80000040, 0, 0x8C);
     memset((void *)0x800000D4, 0, 0x14);
@@ -8029,12 +8040,9 @@ s32 fn_80100818(s32 chan) {
     return status;
 }
 #pragma peephole reset
-void fn_80100894(s32 arg0, u32 arg1) {
-    volatile u32 *base = (volatile u32 *)0xCC006400;
-    volatile u32 *p = (volatile u32 *)((u32)base + arg0 * 12);
-    if (arg0 >= 0) {
-    }
-    *p = arg1;
+void fn_80100894(u32 arg0, u32 arg1) {
+    volatile u32 *regs = (volatile u32 *)0xCC006400;
+    regs[arg0 * 3] = arg1;
 }
 
 void fn_801008A8(void) {
