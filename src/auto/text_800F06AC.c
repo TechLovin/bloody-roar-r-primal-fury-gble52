@@ -623,6 +623,8 @@ extern SIRegsX Si_801A07E0;
 extern volatile u32 __SIRegs64[] : 0xCC006400;
 extern volatile u16 __DSPRegs[];
 #define DSPREG(off) __DSPRegs[(off) / 2]
+extern volatile u16 __HWBase[] : 0xCC000000;
+extern volatile u16 __DSPRegs50[] : 0xCC005000;
 #define SIREG6C00 (*(volatile u32 *)0xCC006C00)
 typedef struct SortNode { u32 pad; u32 key; u8 pad2[0x30]; struct SortNode *next; struct SortNode *prev; } SortNode;
 extern u32 lbl_801FFB3C;
@@ -1383,13 +1385,13 @@ s32 fn_800F1C68(Buf800F2 *arg0, u8 *arg1) {
 }
 
 void fn_800F1CF8(Buf800F2 *arg0, u8 *arg1) {
-    u64 tmp;
+    u8 sp8[8];
     u8 *p;
     s32 r;
     if (lbl_801CDE20[0] != 0) {
         p = arg1;
     } else {
-        p = (u8 *)&tmp;
+        p = sp8;
     }
     r = fn_800F1914(arg0, p, 8);
     if (lbl_801CDE20[0] == 0 && r == 0) {
@@ -8951,6 +8953,7 @@ static inline s32 getCurrentFieldEvenOdd(void) {
     return 0;
 }
 
+extern volatile u16 __VIRegs2000[] : 0xCC002000;
 s32 fn_80102CDC(void) {
     extern char lbl_801D0BF0[];
     s32 enabled;
@@ -9660,12 +9663,12 @@ s32 fn_80104610(u32 arg0, s32 arg1) {
     u32 t;
     lbl_801FFA68 = arg1;
     lbl_801FFA60 = 0;
-    *(u32 *)0xCC006008 = 0xA8000040;
-    *(u32 *)0xCC00600C = 0;
-    *(u32 *)0xCC006010 = 0x20;
-    *(u32 *)0xCC006014 = arg0;
-    *(u32 *)0xCC006018 = 0x20;
-    *(u32 *)0xCC00601C = 3;
+    __DIRegs[2] = 0xA8000040;
+    __DIRegs[3] = 0;
+    __DIRegs[4] = 0x20;
+    __DIRegs[5] = arg0;
+    __DIRegs[6] = 0x20;
+    __DIRegs[7] = 3;
     t = (*(u32 *)0x800000F8 >> 2) * 10;
     fn_800F6D70((s32 *)lbl_801D0CB0);
     fn_800F6FCC(lbl_801D0CB0, t, fn_801040B8);
@@ -9719,11 +9722,11 @@ s32 fn_801047CC(u32 arg0, s32 arg1) {
     u32 t;
     lbl_801FFA68 = arg1;
     lbl_801FFA60 = 0;
-    *(u32 *)0xCC006008 = 0x12000000;
-    *(u32 *)0xCC006010 = 0x20;
-    *(u32 *)0xCC006014 = arg0;
-    *(u32 *)0xCC006018 = 0x20;
-    *(u32 *)0xCC00601C = 3;
+    __DIRegs[2] = 0x12000000;
+    __DIRegs[4] = 0x20;
+    __DIRegs[5] = arg0;
+    __DIRegs[6] = 0x20;
+    __DIRegs[7] = 3;
     t = (*(u32 *)0x800000F8 >> 2) * 10;
     fn_800F6D70((s32 *)lbl_801D0CB0);
     fn_800F6FCC(lbl_801D0CB0, t, fn_801040B8);
@@ -14086,6 +14089,7 @@ void fn_8010D0D4(void *arg0) {
     *(void **)(b + 0x21C) = arg0 ? arg0 : b + 0x220;
 }
 
+#pragma scheduling off
 s32 fn_8010D10C(s32 arg0, void **arg1) {
     s32 ret;
     char *p = lbl_801D0ED8 + arg0 * 0x110;
@@ -14107,8 +14111,7 @@ s32 fn_8010D10C(s32 arg0, void **arg1) {
     OSRestoreInterrupts(en);
     return ret;
 }
-
-#pragma scheduling off
+#pragma scheduling reset
 s32 fn_8010D1C4(s32 *arg0, s32 arg1) {
     s32 en = OSDisableInterrupts();
     if (arg0[0] != 0) {
@@ -14701,20 +14704,20 @@ extern s32 fn_8010ED74(s32, char *, s32);
 s32 fn_8010ECD8(s32 arg0, u16 arg1, void (*arg2)(s32, s32)) {
     u8 *p = (u8 *)lbl_801D0ED8 + arg0 * 0x110;
     u16 *q;
+    u16 *e;
 
     if (*(s32 *)p == 0) {
         return -3;
     }
     q = *(u16 **)(p + 0x88);
     while (arg1 != 0xFFFF) {
-        u16 *e;
         if (arg1 < 5 || arg1 >= *(u16 *)(p + 0x10)) {
             return -6;
         }
         e = q + arg1;
         arg1 = *e;
         *e = 0;
-        q[3] = q[3] + 1;
+        q[3]++;
     }
     return fn_8010ED74(arg0, (char *)q, (s32)arg2);
 }
@@ -21201,13 +21204,13 @@ void fn_8011CA18(s32 arg0, s32 arg1, s32 arg2) {
 }
 
 void fn_8011CA70(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4) {
-    u32 *k;
-    k = (u32 *)((u8 *)gx + 0x1B0) + arg0 * 2;
+    s32 i = arg0 * 2;
+    u32 *k = (u32 *)((u8 *)gx + (arg0 * 8 + 0x1B0));
     *k = (*k & ~3) | arg1;
     *k = (*k & ~0xC) | (arg2 << 2);
     *(u8 *)0xCC008000 = 0x61;
     *(u32 *)0xCC008000 = *k;
-    k = (u32 *)((u8 *)gx + 0x1B0) + (arg0 * 2 + 1);
+    k = (u32 *)((u8 *)gx + ((i + 1) * 4 + 0x1B0));
     *k = (*k & ~3) | arg3;
     *k = (*k & ~0xC) | (arg4 << 2);
     *(u8 *)0xCC008000 = 0x61;
