@@ -43,17 +43,20 @@ static inline void sincos_q_800B7AA0(f32 ang, f32 *sn, f32 *cs) {
     *cs = *(f32 *)((char *)lbl_801FF46C + (((a + 0x1000) * 4) & 0xFFFC));
 }
 typedef struct { f32 x, y, z; } V3_92294;
-static inline void v3_lerp_92294(V3_92294 *p, f32 *tgt, f32 s) {
-    V3_92294 d;
-    d.x = tgt[0] - p->x;
-    d.y = tgt[1] - p->y;
-    d.z = tgt[2] - p->z;
-    d.x *= s;
-    d.y *= s;
-    d.z *= s;
-    p->x += d.x;
-    p->y += d.y;
-    p->z += d.z;
+static inline void v3_sub_92294(V3_92294 *o, f32 *a, V3_92294 *b) {
+    o->x = a[0] - b->x;
+    o->y = a[1] - b->y;
+    o->z = a[2] - b->z;
+}
+static inline void v3_scale_92294(V3_92294 *v, f32 s) {
+    v->x *= s;
+    v->y *= s;
+    v->z *= s;
+}
+static inline void v3_add_92294(V3_92294 *p, V3_92294 *d) {
+    p->x += d->x;
+    p->y += d->y;
+    p->z += d->z;
 }
 typedef struct Ctx2FE4 { s32 state; s32 unk4; s16 sel; s16 pad; } Ctx2FE4;
 #define C ((Ctx2FE4 *)ctx)
@@ -15552,13 +15555,13 @@ void fn_800220C8(void *arg, s32 b) {
 void *memcpy(void *, const void *, unsigned long);
 #pragma dont_inline on
 void fn_80022310(s32 arg0) {
-    s32 *p = (s32 *)(lbl_801AA6A0 + 0x8F0);
-    (*p)++;
+    s32 a = *(s32 *)(lbl_801AA6A0 + 0x8F0);
+    *(s32 *)(lbl_801AA6A0 + 0x8F0) = a + 1;
     if (arg0 == 0) {
         return;
     }
-    p = (s32 *)(lbl_801AA6A0 + 0x8F4);
-    (*p)++;
+    a = *(s32 *)(lbl_801AA6A0 + 0x8F4);
+    *(s32 *)(lbl_801AA6A0 + 0x8F4) = a + 1;
 }
 #pragma dont_inline reset
 
