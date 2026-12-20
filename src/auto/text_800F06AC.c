@@ -1251,7 +1251,7 @@ s32 fn_800F1914(Buf800F2 *arg0, void *arg1, u32 arg2) {
 }
 
 #pragma peephole off
-s32 fn_800F19A0(Buf800F *arg0, u16 v) {
+s32 fn_800F19A0(Buf800F *arg0, s16 v) {
     u8 buf[2];
     s16 tmp = v;
     u8 *src;
@@ -1545,9 +1545,11 @@ void fn_800F20FC(s32 a0, s32 a1, s32 a2) {
 s32 fn_800F2194(s32 arg0) {
     s32 n = 3;
     do {
+        s32 r = fn_800F1628((s32 *)arg0);
         n--;
-        if (fn_800F1628((s32 *)arg0) == 0) break;
+        if (r == 0) break;
     } while (n > 0);
+    return arg0;
 }
 s32 fn_800F21E4(s32 arg0, s32 arg1, s32 arg2) {
     extern void fn_800F20FC(void);
@@ -3394,10 +3396,11 @@ void DBInitComm(s8 **arg0, s32 arg1) {
     OSRestoreInterrupts(en);
 }
 #pragma scheduling reset
-void fn_800F5DFC(s32 arg0) {
+void fn_800F5DFC(s32 arg0, s32 arg1, s32 arg2) {
     extern M2C_UNK (*lbl_801FF91C)(s16);
+    u32 *p = (u32 *)0xCC003000;
     M2C_UNK (*cb)(s16) = lbl_801FF91C;
-    *(volatile u32 *)0xCC003000 = 0x1000;
+    *p = 0x1000;
     if (cb != NULL) {
         cb((s16)arg0);
     }
@@ -7008,8 +7011,8 @@ long long __OSGetSystemTime(void) {
     long enabled;
     long long time;
     enabled = OSDisableInterrupts();
-    time = OSGetTime();
-    time += *(long long *)0x800030D8;
+    time = *(volatile long long *)0x800030D8;
+    time += OSGetTime();
     OSRestoreInterrupts(enabled);
     return time;
 }
@@ -7256,7 +7259,8 @@ s32 EXISync(s32 chan) {
 
 #pragma scheduling off
 u32 fn_800FE844(s32 chan, s32 a, s32 b, s32 c) {
-    u32 *reg = (u32 *)(0xCC006800 + chan * 0x14);
+    u32 *base = (u32 *)0xCC006800;
+    u32 *reg = (u32 *)((u8 *)base + chan * 0x14);
     u32 old = *reg;
     u32 v = old & 0x7F5;
     if (a != 0) v |= 2;
@@ -9006,10 +9010,8 @@ void OSDumpContext(void *);
 void PPCHalt(void);
 void fn_80102EC0(void) {
     u32 ctx = *(u32 *)0xC0;
-    void *p = (void *)(ctx + 0x80000000);
-    u32 tmp[2];
     OSReport(lbl_801A0C10, ctx);
-    OSDumpContext(p);
+    OSDumpContext((void *)(ctx + 0x80000000));
     PPCHalt();
 }
 
@@ -9804,12 +9806,14 @@ s32 fn_80104AF8(void) {
 
 #pragma scheduling off
 void fn_80104B10(s32 arg0, s32 arg1) {
+    M2C_UNK OSDisableInterrupts();
+    M2C_UNK OSRestoreInterrupts();
     extern s32 lbl_801FFA84;
     extern s32 lbl_801FFA88;
-    s32 en = OSDisableInterrupts();
+    OSDisableInterrupts();
     lbl_801FFA84 = arg0;
     lbl_801FFA88 = arg1;
-    OSRestoreInterrupts(en);
+    OSRestoreInterrupts();
 }
 #pragma scheduling reset
 void fn_80104B54(void) {
@@ -19761,13 +19765,12 @@ void fn_80119824(u32 arg0, u32 arg1) {
 }
 
 void fn_80119878(s32 arg0, u32 arg1, u32 arg2) {
-    u32 *p = (u32 *)((u8 *)gx + arg0 * 4);
-    u32 *q;
-    p[0xB8 / 4] = (p[0xB8 / 4] & 0xFFFBFFFF) | ((arg1 & 0xFF) << 18);
-    q = (u32 *)((u8 *)gx + arg0 * 4);
-    q[0xB8 / 4] = (q[0xB8 / 4] & 0xFFF7FFFF) | ((arg2 & 0xFF) << 19);
+    u32 *p = (u32 *)((u8 *)gx + 0xB8) + arg0;
+    *p = (*p & 0xFFFBFFFF) | ((arg1 & 0xFF) << 18);
+    p = (u32 *)((u8 *)gx + 0xB8) + arg0;
+    *p = (*p & 0xFFF7FFFF) | ((arg2 & 0xFF) << 19);
     GXWGFifo.u8 = 0x61;
-    GXWGFifo.u32 = ((u32 *)((u8 *)gx + arg0 * 4))[0xB8 / 4];
+    GXWGFifo.u32 = *((u32 *)((u8 *)gx + 0xB8) + arg0);
     *(u16 *)((u8 *)gx + 2) = 0;
 }
 
@@ -21788,22 +21791,25 @@ void fn_8011DF28(u32 left, u32 top, u32 wd, u32 ht) {
 
 #pragma peephole off
 void fn_8011DFD8(s32 *arg0, s32 *arg1, s32 *arg2, s32 *arg3) {
-    u32 bottom, right, top, left, br, tp;
-    tp = M2C_FIELD(gx, u32 *, 0xF8);
-    br = M2C_FIELD(gx, u32 *, 0xFC);
-    left = (tp & 0x7FF000) >> 12;
-    top = tp & 0x7FF;
-    *arg0 = left - 0x156;
-    *arg1 = top - 0x156;
-    right = (br & 0x7FF000) >> 12;
-    bottom = br & 0x7FF;
-    *arg2 = right - left + 1;
-    *arg3 = bottom - top + 1;
+    u32 a = *(u32 *)((u8 *)gx + 0xF8);
+    u32 b = *(u32 *)((u8 *)gx + 0xFC);
+    u32 lf = (a & 0x7FF000) >> 12;
+    u32 tp = a & 0x7FF;
+    u32 rt = (b & 0x7FF000) >> 12;
+    u32 bm = b & 0x7FF;
+    u32 w = rt - lf + 1;
+    u32 h = bm - tp + 1;
+    *arg0 = lf - 0x156;
+    *arg1 = tp - 0x156;
+    *arg2 = w;
+    *arg3 = h;
 }
 #pragma peephole reset
 void fn_8011E028(s32 arg0, s32 arg1) {
-    u32 reg = (u32)(arg0 + 0x156) >> 1;
+    u32 reg = 0;
     u32 v = (u32)(arg1 + 0x156) >> 1;
+    u32 u = (u32)(arg0 + 0x156) >> 1;
+    reg = (reg & 0xFFF003FF) | u;
     reg = (reg & 0xFFF003FF) | (v << 10);
     reg = (reg & 0xFFFFFF) | 0x59000000;
     GXWGFifo.u8 = 0x61;
