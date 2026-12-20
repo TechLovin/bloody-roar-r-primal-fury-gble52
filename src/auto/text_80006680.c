@@ -3152,39 +3152,27 @@ s32 arg1;
 {
     Blk *start = *arg0;
     Blk *b = start;
-    Blk *n;
-    u32 rest;
-    u32 avail;
     u32 want = (arg1 + 0x1F) & ~0x1F;
-    int ret;
     for (;;) {
-        if (b->c == 0) {
-            avail = b->size - 0x20;
-            if (avail >= want) {
-                rest = avail - want;
-                if (rest >= 0x60) {
-                    n = (Blk *)((u8 *)b + want + 0x20);
-                    n->c = 0;
-                    n->b = b;
-                    n->a = b->a;
-                    n->size = rest;
-                    b->a->b = n;
-                    b->size = want + 0x20;
-                    b->a = n;
-                }
-                b->c = 1;
-                *arg0 = b->a;
-                ret = (int)((u8 *)b + 0x20);
-                break;
+        if (b->c == 0 && b->size - 0x20 >= want) {
+            u32 rest = b->size - 0x20 - want;
+            if (rest >= 0x60) {
+                Blk *n = (Blk *)((u8 *)b + want + 0x20);
+                n->c = 0;
+                n->b = b;
+                n->a = b->a;
+                n->size = rest;
+                b->a->b = n;
+                b->size = want + 0x20;
+                b->a = n;
             }
+            b->c = 1;
+            *arg0 = b->a;
+            return (int)((u8 *)b + 0x20);
         }
         b = b->a;
-        if (b == start) {
-            ret = 0;
-            break;
-        }
+        if (b == start) return 0;
     }
-    return ret;
 }
 
 void *fn_8000790C(char *heap, s32 size) {
@@ -19212,7 +19200,6 @@ void fn_8002AAB8(u8 *arg0, f32 *arg1, s32 arg2, s32 arg3, s32 arg4) {
     extern u8 lbl_801A8D78[];
     extern s16 lbl_801AA12C[];
     extern s16 lbl_801AA188[];
-    extern void fn_80008544(s32, s32, s32);
     extern s32 fn_80013858(s32, s32);
     extern void fn_80141FE4(void *);
     extern void fn_80141FCC(s32, s32, f32, f32);
@@ -34576,19 +34563,21 @@ void fn_80053DAC(A53DAC *a, B53DAC *b, s32 c) {
 }
 
 void fn_80054064(char *a) {
-    E54 *p;
+    E54 *p = (E54 *)a;
     s32 i;
-    for (i = 0, p = (E54 *)a; i < lbl_801AAFF8.f54; p = (E54 *)((char *)p + 4), i++) {
-        if (p->f38 != 0 && p->f48 < 0) {
-            if (p->f38 & 2) {
+    for (i = 0; i < lbl_801AAFF8.f54; p = (E54 *)((char *)p + 4), i++) {
+        s32 f = p->f38;
+        if (f != 0 && p->f48 < 0) {
+            if (f & 2) {
                 p->f48 = 1;
             }
-            if (p->f38 & 4) {
+            f = p->f38;
+            if (f & 4) {
                 a += i * 4;
                 ((E54 *)a)->f48 = 0;
                 return;
             }
-            if (p->f38 & 8) {
+            if (f & 8) {
                 a += i * 4;
                 ((E54 *)a)->f48 = 0;
                 return;
@@ -59439,13 +59428,14 @@ void fn_800B1B6C(u32 arg0, f32 farg0, f32 farg1, f32 farg2) {
     extern LblObj *lbl_801FF76C;
     LblEnt *q;
     if (lbl_801FF76C != NULL && arg0 < 4U && !(lbl_801FF76C->flags & 0x800)) {
-        lbl_801FF76C->unk4 &= ~(1 << arg0);
+        u32 m = ~(1 << arg0);
+        lbl_801FF76C->unk4 &= m;
         lbl_801FF76C->e[arg0].v3 = farg0;
         lbl_801FF76C->e[arg0].v2 = farg1;
         lbl_801FF76C->e[arg0].v0 = farg2;
         q = &lbl_801FF76C->e[arg0];
         q->v1 = (q->v2 - q->v3) / q->v0;
-        lbl_801FF76C->unkA &= ~(1 << arg0);
+        lbl_801FF76C->unkA &= m;
     }
 }
 
