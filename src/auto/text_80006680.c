@@ -38285,7 +38285,7 @@ s32 fn_80062E38(void *arg0, s32 arg1) {
         case 7: {
             SelB *q;
             fn_8008F5E8(0x303, -1, 0x7F00, 0);
-            fn_8008F5E8(0x300, ((s16 (*)[50])tbl)[FLD(rt, 0x18, s16)][FLD(rt, 0x1A, s16) + 24], 0x7F00, 0);
+            fn_8008F5E8(0x300, FLD(tbl, FLD(rt, 0x18, s16) * 0x64 + FLD(rt, 0x1A, s16) * 2 + 0x30, s16), 0x7F00, 0);
             q = p->f44;
             q->f4 &= 0xFFFF7FFF;
             q->f10 = q->f14 = p->f128;
@@ -38301,6 +38301,8 @@ s32 fn_80062E38(void *arg0, s32 arg1) {
             break;
         case 7:
             fn_8008F5E8(0x303, -1, 0x7F00, 0);
+            break;
+        default:
             break;
         }
     }
@@ -39479,14 +39481,13 @@ s32 fn_800693C0(u8 *arg0) {
     extern void fn_8005EAA8(s32, u8 *, s32, s32, s32);
     extern void fn_8005EF58(s32, u8 *, s32, s32);
     extern void fn_8005E2F4(s32, u8 *, s32, s32);
-    Item60 **list = (Item60 **)arg0;
     Item60 *it;
-    u32 mk[2];
     u8 *pl = arg0;
     s32 i, j, x;
+    u32 mk[2];
     mk[0] = lbl_80200B64;
     mk[1] = lbl_80200B68;
-    it = list[0];
+    it = ((Item60 **)arg0)[0];
     it->f64 = 0x16;
     it->f6C = 0x16;
     it->f4C = 0x200000;
@@ -39498,9 +39499,8 @@ s32 fn_800693C0(u8 *arg0) {
     it->f8 |= 0x02000000;
     x = 0x12;
     for (i = 0; i < 2; i++) {
-        Item60 **l = (Item60 **)(arg0 + i * 0x34);
         for (j = 1; j < 13; j++) {
-            it = l[j];
+            it = ((Item60 **)(arg0 + i * 0x34))[j];
             it->f64 = 0x10;
             it->f6C = 0x12;
             it->f4C = x << 16;
@@ -39523,9 +39523,8 @@ s32 fn_800693C0(u8 *arg0) {
     }
     x = 0x12;
     for (i = 0; i < 2; i++) {
-        Item60 **l = (Item60 **)(arg0 + i * 0x1C);
         for (j = 0; j < 7; j++) {
-            it = l[0x68 / 4 + j];
+            it = ((Item60 **)(arg0 + i * 0x1C))[0x68 / 4 + j];
             it->f64 = 0x12;
             it->f6C = 0x12;
             it->f4C = x << 16;
@@ -39541,9 +39540,8 @@ s32 fn_800693C0(u8 *arg0) {
     }
     x = 0x2A;
     for (i = 0; i < 2; i++) {
-        Item60 **l = (Item60 **)(arg0 + i * 0x1C);
         for (j = 0; j < 7; j++) {
-            it = l[0xA0 / 4 + j];
+            it = ((Item60 **)(arg0 + i * 0x1C))[0xA0 / 4 + j];
             it->f64 = 0xC;
             it->f6C = 0xC;
             it->f4C = x << 16;
@@ -45119,11 +45117,10 @@ void fn_80087130(B87130_A *arg0, s32 arg1, s32 arg2) {
                             cond = (r27 <= e->fB) ? 1 : 0;
                         }
                         if (cond != 0) {
+                            s32 v = 0;
                             u32 fl;
-                            s32 v;
-                            e->fB = 0;
+                            e->fB = v;
                             fl = p->f130;
-                            v = 0;
                             if (fl & 0x400000) {
                                 v = 0x200;
                                 if (fl & 1) v |= 1;
@@ -71559,18 +71556,6 @@ s32 fn_800DEB04(u8 *p, u32 flags) {
     extern f32 fn_80103BF4(void *);
     extern void fn_800DF0C0(void *);
     extern void fn_8016247C(s32);
-    typedef struct E {
-        u8 p0[0x1C];
-        V3F pos;
-        f32 f28;
-        u8 p2c[4];
-        V3F a;
-        V3F b;
-        V3F pa;
-        V3F pb;
-        f32 *q60;
-        f32 *q64;
-    } E;
     typedef struct O {
         u32 flags;
         s32 state;
@@ -71594,7 +71579,7 @@ s32 fn_800DEB04(u8 *p, u32 flags) {
     O *o = (O *)p;
     V3F v[4];
     s32 i;
-    E *e;
+    u8 *e;
     f32 len;
 
     if (flags != 0) {
@@ -71608,35 +71593,41 @@ s32 fn_800DEB04(u8 *p, u32 flags) {
         }
         return 0;
     }
-    if (o->state == 0xF0) {
+    switch (o->state) {
+    case 0xF0:
         if (lbl_801AA1F8[0] != 0) return 0;
-    } else if (o->state >= 0 && o->state < 2) {
+        break;
+    case 0:
+    case 1:
         if (lbl_801AA1F8[0] != 0) return 0;
         if (!(o->flags & 4) && o->u10 != FLD(o->owner, 0x108, u32)) {
             o->state = 0xF0;
             o->s108 = o->s114;
         }
+        break;
     }
     switch (o->state) {
     case 0:
         if (o->s2e == 0) {
-            for (i = 0, e = (E *)p; i < o->cnt; i++, e++) {
-                fn_80103888(o->cam, &e->pos, &e->a);
-                fn_80103888(o->cam, &e->pos, &e->b);
-                e->q60[0] = e->a.x;
-                e->q60[1] = e->a.y;
-                e->q60[2] = e->a.z;
-                e->q64[0] = e->b.x;
-                e->q64[1] = e->b.y;
-                e->q64[2] = e->b.z;
+            for (i = 0; i < o->cnt; i++) {
+                e = p + i * 0x4C;
+                fn_80103888(o->cam, e + 0x1C, e + 0x30);
+                fn_80103888(o->cam, e + 0x1C, e + 0x3C);
+                FLD(e, 0x60, f32 *)[0] = FLD(e, 0x30, f32);
+                FLD(e, 0x60, f32 *)[1] = FLD(e, 0x34, f32);
+                FLD(e, 0x60, f32 *)[2] = FLD(e, 0x38, f32);
+                FLD(e, 0x64, f32 *)[0] = FLD(e, 0x3C, f32);
+                FLD(e, 0x64, f32 *)[1] = FLD(e, 0x40, f32);
+                FLD(e, 0x64, f32 *)[2] = FLD(e, 0x44, f32);
             }
             o->s2e = o->s2e + 1;
         }
         v[0].x = FLD(o->cam, 0xC, f32);
         v[0].y = FLD(o->cam, 0x1C, f32);
         v[0].z = FLD(o->cam, 0x2C, f32);
-        for (i = 0, e = (E *)p; i < o->cnt; i++, e++) {
-            fn_80103888(o->cam, &e->pos, &v[1]);
+        for (i = 0; i < o->cnt; i++) {
+            e = p + i * 0x4C;
+            fn_80103888(o->cam, e + 0x1C, &v[1]);
             v[3].x = v[1].x - v[0].x;
             v[3].y = v[1].y - v[0].y;
             v[3].z = v[1].z - v[0].z;
@@ -71648,15 +71639,21 @@ s32 fn_800DEB04(u8 *p, u32 flags) {
                 v[2].y = v[3].y * len;
                 v[2].z = v[3].z * len;
             }
-            v[3].x = v[2].x * e->f28;
-            v[3].y = v[2].y * e->f28;
-            v[3].z = v[2].z * e->f28;
-            e->pa = e->a;
-            e->pb = e->b;
-            e->a = v[1];
-            e->b.x = v[3].x + v[1].x;
-            e->b.y = v[3].y + v[1].y;
-            e->b.z = v[3].z + v[1].z;
+            v[3].x = v[2].x * FLD(e, 0x28, f32);
+            v[3].y = v[2].y * FLD(e, 0x28, f32);
+            v[3].z = v[2].z * FLD(e, 0x28, f32);
+            FLD(e, 0x48, f32) = FLD(e, 0x30, f32);
+            FLD(e, 0x4C, f32) = FLD(e, 0x34, f32);
+            FLD(e, 0x50, f32) = FLD(e, 0x38, f32);
+            FLD(e, 0x54, f32) = FLD(e, 0x3C, f32);
+            FLD(e, 0x58, f32) = FLD(e, 0x40, f32);
+            FLD(e, 0x5C, f32) = FLD(e, 0x44, f32);
+            FLD(e, 0x30, f32) = v[1].x;
+            FLD(e, 0x34, f32) = v[1].y;
+            FLD(e, 0x38, f32) = v[1].z;
+            FLD(e, 0x3C, f32) = v[3].x + v[1].x;
+            FLD(e, 0x40, f32) = v[3].y + v[1].y;
+            FLD(e, 0x44, f32) = v[3].z + v[1].z;
         }
         o->s106 = o->s106 - 1;
         if (o->s106 <= 0) {
@@ -71669,8 +71666,9 @@ s32 fn_800DEB04(u8 *p, u32 flags) {
         v[0].x = FLD(o->cam, 0xC, f32);
         v[0].y = FLD(o->cam, 0x1C, f32);
         v[0].z = FLD(o->cam, 0x2C, f32);
-        for (i = 0, e = (E *)p; i < o->cnt; i++, e++) {
-            fn_80103888(o->cam, &e->pos, &v[1]);
+        for (i = 0; i < o->cnt; i++) {
+            e = p + i * 0x4C;
+            fn_80103888(o->cam, e + 0x1C, &v[1]);
             v[3].x = v[1].x - v[0].x;
             v[3].y = v[1].y - v[0].y;
             v[3].z = v[1].z - v[0].z;
@@ -71682,15 +71680,21 @@ s32 fn_800DEB04(u8 *p, u32 flags) {
                 v[2].y = v[3].y * len;
                 v[2].z = v[3].z * len;
             }
-            v[3].x = v[2].x * e->f28;
-            v[3].y = v[2].y * e->f28;
-            v[3].z = v[2].z * e->f28;
-            e->pa = e->a;
-            e->pb = e->b;
-            e->a = v[1];
-            e->b.x = v[3].x + v[1].x;
-            e->b.y = v[3].y + v[1].y;
-            e->b.z = v[3].z + v[1].z;
+            v[3].x = v[2].x * FLD(e, 0x28, f32);
+            v[3].y = v[2].y * FLD(e, 0x28, f32);
+            v[3].z = v[2].z * FLD(e, 0x28, f32);
+            FLD(e, 0x48, f32) = FLD(e, 0x30, f32);
+            FLD(e, 0x4C, f32) = FLD(e, 0x34, f32);
+            FLD(e, 0x50, f32) = FLD(e, 0x38, f32);
+            FLD(e, 0x54, f32) = FLD(e, 0x3C, f32);
+            FLD(e, 0x58, f32) = FLD(e, 0x40, f32);
+            FLD(e, 0x5C, f32) = FLD(e, 0x44, f32);
+            FLD(e, 0x30, f32) = v[1].x;
+            FLD(e, 0x34, f32) = v[1].y;
+            FLD(e, 0x38, f32) = v[1].z;
+            FLD(e, 0x3C, f32) = v[3].x + v[1].x;
+            FLD(e, 0x40, f32) = v[3].y + v[1].y;
+            FLD(e, 0x44, f32) = v[3].z + v[1].z;
         }
         if (o->s108 > -1) {
             o->s108 = o->s108 - 1;
@@ -77186,6 +77190,3 @@ extern s32 fn_80034B90(void *, f32 *);
 #define Q16(p, o) (*(s16 *)((u8 *)(p) + (o)))
 #define Q32(p, o) (*(s32 *)((u8 *)(p) + (o)))
 #define Q8(p, o) (*(u8 *)((u8 *)(p) + (o)))
-#define DO (*(char **)(arg0 + 0xB4))
-#define DQ (*(char **)(DO + 0x58))
-#define DR (*(char **)(DO + 0x5C))
