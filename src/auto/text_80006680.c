@@ -28405,6 +28405,7 @@ void fn_80041014(void *a, s32 b, s32 c, s32 d, u8 *p) {
 int fn_800410A0(arg0)
 s32 arg0;
 {
+    typedef struct E800410A0 { u8 pad[0xBE]; s16 a; s16 b; } E800410A0;
     extern s32 fn_80024858(void);
     extern s32 fn_80024928(void);
     extern void fn_8004082C(u8 *, s32);
@@ -28415,8 +28416,7 @@ s32 arg0;
     u8 *b;
     s16 *p = (s16 *)(g + 0xAA);
     u8 *c;
-    s16 *t;
-    s32 off;
+    E800410A0 *t;
     if (*(s16 *)(g + 0xAA) == 2) {
         c = g + 0xA4;
     }
@@ -28440,8 +28440,7 @@ s32 arg0;
             b = g + 0x214;
         }
         *(s32 *)(g + 0x48) = *(s16 *)(b + 0x34);
-        off = (*(s16 *)(b + 0x34) % *(s32 *)(g + 0x40)) * 0xC + 0xAC;
-        *(u8 **)(g + 0xA0) = off + b;
+        *(u8 **)(g + 0xA0) = (u8 *)(b + 0xAC) + (*(s16 *)(b + 0x34) % *(s32 *)(g + 0x40)) * 0xC;
         *(s32 *)(g + 0x44) = *(s16 *)(*(u8 **)(g + 0xA0) + 4);
         *(s32 *)(g + 0x30) = *(s16 *)(*(u8 **)(g + 0xA0) + 6);
         fn_800239C4(arg0);
@@ -28449,10 +28448,10 @@ s32 arg0;
     }
     if (*(s32 *)(g + 0x10) == 2) {
         if (*(s16 *)(c + 0x34) == 3 && *(s32 *)(c + 0x50) >= 4 && *(s16 *)(c + 0x10) == 1 && (*(u32 *)((u8 *)lbl_801AA12C + 0x24) & 8)) {
-            t = (s16 *)(c + *(s16 *)(c + 0x34) * 0xC);
-            t[0x5F] = 9;
-            t = (s16 *)(c + *(s16 *)(c + 0x34) * 0xC);
-            t[0x60] += 0x10;
+            t = (E800410A0 *)(c + *(s16 *)(c + 0x34) * 0xC);
+            t->a = 9;
+            t = (E800410A0 *)(c + *(s16 *)(c + 0x34) * 0xC);
+            t->b += 0x10;
         }
     }
     if (fn_80024858() != 0) {
@@ -28471,8 +28470,7 @@ s32 arg0;
         b = g + 0x214;
     }
     *(s32 *)(g + 0x48) = *(s16 *)(b + 0x34);
-    off = (*(s16 *)(b + 0x34) % *(s32 *)(g + 0x40)) * 0xC + 0xAC;
-    *(u8 **)(g + 0xA0) = off + b;
+    *(u8 **)(g + 0xA0) = (u8 *)(b + 0xAC) + (*(s16 *)(b + 0x34) % *(s32 *)(g + 0x40)) * 0xC;
     *(s32 *)(g + 0x44) = *(s16 *)(*(u8 **)(g + 0xA0) + 4);
     *(s32 *)(g + 0x30) = *(s16 *)(*(u8 **)(g + 0xA0) + 6);
     fn_800239C4(arg0);
@@ -31259,9 +31257,9 @@ s32 fn_80048284(Fn48764Ctx *arg0, s32 arg1, s32 arg2) {
     extern f32 lbl_80200894;
     extern s32 fn_80006BA0(void *);
     extern f32 fn_80103BF4(void *);
-    f32 buf[16];
+    f32 pad[7];
     f32 c[3];
-    f32 pad[9];
+    f32 buf[16];
     s32 flags;
     s32 ok;
     char *o;
@@ -70645,8 +70643,8 @@ void fn_800DBC2C(Trail800D *a) {
     for (i = 0; i < a->steps; i++) {
         f32 om = one - s;
         f32 w1 = om * s + half;
-        f32 w2 = (s * s) * half;
-        f32 w0 = (om * om) * half;
+        f32 w2 = half * (s * s);
+        f32 w0 = half * (om * om);
         vscale3(t, a->prev, w0);
         vscale3(q, a->cur, w1);
         vscale3(u, p, w2);
@@ -75801,6 +75799,15 @@ s32 fn_800E9068(u8 *a, u8 *b, u32 n) {
     return ret;
 }
 
+typedef struct Ring800E9328 {
+    u8 pad0[0x3C];
+    u8 m3C;
+    u8 pad3D[0x6C - 0x3D];
+    u32 m6C;
+    u8 pad70[0xAC - 0x70];
+    struct { u8 *p; u8 pad[0x14]; } ent[1];
+} Ring800E9328;
+
 static inline s32 fn_800E9328_room(u8 *arg0, u32 need) {
     u8 *a = *(u8 **)(arg0 + 0x108);
     u8 *b = *(u8 **)(arg0 + 0x10C);
@@ -76426,8 +76433,8 @@ s32 fn_800EAA88(s32 arg0) {
     if (p != NULL) {
         flags = p->unk162;
         if (!(flags & 8)) {
-            u32 q = p->unk24;
-            v = fn_800EC1E8(fn_800EC1E8((p->unk140 - p->unk138) * 8, (*(u32 *)0x800000F8 >> 2) / 125000) + (q >> 1), q);
+            v = p->unk24;
+            v = fn_800EC1E8(fn_800EC1E8((p->unk140 - p->unk138) * 8, (*(u32 *)0x800000F8 >> 2) / 125000) + (v >> 1), v);
         } else {
             v = *(u32 *)((u8 *)p + 0x11C);
         }
