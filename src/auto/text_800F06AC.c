@@ -3749,9 +3749,9 @@ void OSExceptionInit(void) {
 #pragma scheduling reset
 extern u32 *OSExceptionTable_801FF940;
 u32 __OSSetExceptionHandler(u8 type, u32 handler) {
-    u32 *p = OSExceptionTable_801FF940 + type;
-    u32 old = *p;
-    *p = handler;
+    u32 old;
+    old = OSExceptionTable_801FF940[type];
+    OSExceptionTable_801FF940[type] = handler;
     return old;
 }
 
@@ -4330,15 +4330,14 @@ void DCEnable(void) {
 
 void DCInvalidateRange(void *addr, u32 nBytes) {
     u8 *p = (u8 *)addr;
-    s32 n = nBytes;
+    u32 n = nBytes;
     if (n > 0) {
         if ((u32)p & 0x1F) {
             n += 0x20;
         }
-        n += 0x1F;
-        n = (u32)n >> 5;
+        n = (n + 0x1F) >> 5;
         do {
-            __dcbi(p, 0);
+            __dcbi(0, p);
             p += 0x20;
         } while (--n);
     }
@@ -8043,8 +8042,8 @@ s32 fn_80100818(s32 chan) {
 }
 #pragma peephole reset
 void fn_80100894(s32 arg0, u32 arg1) {
-    u32 off = arg0 * 12;
-    *(volatile u32 *)((0xCC006400 | 0) + off) = arg1;
+    u32 *base = (u32 *)0xCC006400;
+    *(u32 *)((u8 *)base + arg0 * 12) = arg1;
 }
 
 void fn_801008A8(void) {
@@ -12795,7 +12794,9 @@ s32 fn_8010A314(void) {
 
 void fn_8010A324(u32 arg0) {
     volatile u32 *regs = (volatile u32 *)0xCC006C00;
-    regs[1] = (regs[1] & ~0xFF) | (arg0 & 0xFF);
+    u32 v = regs[1];
+    v = (v & ~0xFF) | (arg0 & 0xFF);
+    regs[1] = v;
 }
 
 u32 fn_8010A340(void) {
@@ -18653,13 +18654,10 @@ s32 fn_80116B30(void) {
 
 s32 fn_80116BAC(u32 arg0) {
     extern void *gx;
-    s32 r;
     if (arg0 >= 0x14) {
-        r = 0;
-    } else {
-        r = (s32)((u8 *)gx + 0x2D0 + (arg0 << 4));
+        return 0;
     }
-    return r;
+    return (s32)((u8 *)gx + 0x2D0 + (arg0 << 4));
 }
 
 extern void PPCMtwpar(u32);
@@ -21770,12 +21768,11 @@ void fn_8011DD9C(s32 arg0, f32 arg1, f32 arg2, f32 arg3, f32 arg4, f32 arg5, f32
 }
 #pragma fp_contract on
 void fn_8011E094();
+#pragma scheduling off
 void fn_8011DEB8(f32 a, f32 b, f32 c, f32 d, f32 e, f32 f) {
-    s32 one;
-    one = 1;
-    fn_8011DD9C(one, a, b, c, d, e, f);
+    fn_8011DD9C(1, a, b, c, d, e, f);
 }
-
+#pragma scheduling reset
 void fn_8011DEDC(f32 *arg0) {
     arg0[0] = M2C_FIELD(gx, f32 *, 0x43C);
     arg0[1] = M2C_FIELD(gx, f32 *, 0x440);
