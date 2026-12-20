@@ -56669,7 +56669,7 @@ void fn_800AB0BC(void *arg0, u32 arg1) {
     s32 i;
     Cmd *c;
     Obj *o;
-    s32 id;
+    Sub *s;
     u8 pad[0x18];
 
     c = *(Cmd **)((u8 *)arg0 + 0x2c);
@@ -56679,8 +56679,8 @@ void fn_800AB0BC(void *arg0, u32 arg1) {
         for (; i < 4; i++, var_r29++) {
             o = *var_r29;
             if (o != NULL) {
-                id = c->id;
-                if (id == -1 || o->sub->key == id) {
+                s = o->sub;
+                if (c->id == -1 || s->key == c->id) {
                 fn_80013BC4();
                 lbl_801FF74C = fn_80145108();
                 temp_r26 = (*var_r29)->v28;
@@ -75084,7 +75084,9 @@ E59AC *fn_800E59AC(s32 *arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4) {
             n = (E59AC_Node *)(t + 1);
             *l = (s32 *)*t;
         }
-        if ((m = memset(n, 0, 0x44)) == NULL) break;
+        m = n;
+        if (m == NULL) break;
+        memset(m, 0, 0x44);
         i++;
         p->unk10->unk4 = (E59AC_Node *)&n->unk4;
         n->unk4 = (E59AC_Node *)n;
