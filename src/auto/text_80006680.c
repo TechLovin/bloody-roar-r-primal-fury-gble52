@@ -7873,9 +7873,11 @@ void fn_80010120(void) {
     lbl_801AA440.fC = &lbl_801AA440.f4;
 }
 
+#pragma dont_inline on
 s32 fn_80010144(void) {
     return lbl_801AA440.f0;
 }
+#pragma dont_inline reset
 
 u32 fn_80010160(s32 arg0) {
     s32 i;
