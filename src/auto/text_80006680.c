@@ -1981,6 +1981,12 @@ static inline void SndBuf711_put16x(SndBuf711 **pb, s16 v) {
     q[0] = (u16)v >> 8;
     (*pb)->cur = q + 2;
 }
+static inline void SndBuf711_put16y(SndBuf711 **pb, s16 v) {
+    u8 *q = (*pb)->cur;
+    q[1] = v;
+    q[0] = (u32)v >> 8;
+    (*pb)->cur = q + 2;
+}
 static inline void SndBuf711_put32(SndBuf711 **pb, u32 v) {
     u8 *q = (*pb)->cur;
     q[3] = v;
@@ -22478,10 +22484,10 @@ s32 fn_80031D3C(char *arg0, s32 arg1, s32 arg2, f32 *arg3) {
     s32 i;
     s32 off = 0;
     s32 ret = -1;
+    char *b;
     for (i = 0; i < 0x14; i++, off += 0x40) {
         char *e = *(char **)(arg0 + 0x148);
         u32 *slot;
-        char *b;
         char *a;
         char *ent;
         s32 v;
@@ -24590,12 +24596,12 @@ s32 fn_800384B0(s32 arg0) {
 }
 
 s32 fn_80038584(u8 *arg0, u32 arg1) {
-    extern void fn_80038740(void);
+    extern void fn_80038740();
     extern u32 lbl_801A8C34[];
     extern u8 lbl_801A8D78[];
     extern s16 lbl_801AA188[];
     extern void fn_8000A33C();
-    extern void fn_8000A300(u8 *, void (*)(void), s32);
+    extern void fn_8000A300();
     if (arg1 != 0) {
         return 0;
     }
@@ -70644,13 +70650,13 @@ u8 *fn_800DA080(u8 *arg0, u8 *arg1, s32 *arg2) {
     id = fn_8001A3C4((s32)(tbl + 0xD4), 0);
     r = fn_800E0F10(*(s32 *)e, id, arg1, *(s32 *)(e + 4), *(s32 *)(e + 8), *(s32 *)(e + 0xC));
     if (r != NULL) {
-        u8 *t = tbl + *(s32 *)(e + 0x10) * 4;
+        s32 k = *(s32 *)(e + 0x10);
         i = 0;
         p = e + i * 16;
         q = e + 0x2C;
-        *(s32 *)(r + 0x18) = (s32)*(f32 *)(t + 0x74);
-        *(f32 *)(r + 0x1C) = *(f32 *)(t + 0x94);
-        *(f32 *)(r + 0x20) = *(f32 *)(t + 0xB4);
+        *(s32 *)(r + 0x18) = (s32)*(f32 *)(tbl + k * 4 + 0x74);
+        *(f32 *)(r + 0x1C) = *(f32 *)(tbl + k * 4 + 0x94);
+        *(f32 *)(r + 0x20) = *(f32 *)(tbl + k * 4 + 0xB4);
         *(s16 *)(r + 0x3C) = *(s32 *)(e + 0x14);
         *(s16 *)(r + 0x3E) = *(s32 *)(e + 0x18);
         *(s32 *)(r + 0x44) = *(s32 *)(e + 0x1C);
