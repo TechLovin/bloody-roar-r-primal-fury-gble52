@@ -31546,7 +31546,6 @@ s32 fn_800492D4(char *arg0, u32 arg1) {
     extern void fn_80047078(s32);
     extern void *fn_8016BC70(s32, s32, s32);
     extern void fn_8016618C(s32, u32);
-    extern void fn_80008544(s32, s32, s32);
     extern void fn_800085D0(void *);
     extern void fn_80011750(void *);
     s32 sp28[12];
@@ -54686,6 +54685,7 @@ s32 fn_800A5A24(u32 arg0, u16 arg1) {
     return -1;
 }
 
+#pragma scheduling off
 s32 fn_800A5AC4(s32 arg0, s32 arg1) {
     extern IdTable800A lbl_801AEEC0;
     IdTable800A *t = &lbl_801AEEC0;
@@ -54706,7 +54706,7 @@ s32 fn_800A5AC4(s32 arg0, s32 arg1) {
     }
     return -1;
 }
-
+#pragma scheduling reset
 s32 fn_800A5B60(u16 arg0) {
     extern IdTable800A lbl_801AEEC0;
     s32 ret = 0;
@@ -67625,19 +67625,18 @@ void fn_800C9660(void) {
     void *next;
     s32 i;
     void *n;
-    void *m;
     for (i = 0; i < 16; i++, p++) {
         for (n = *p; n != NULL; n = next) {
             next = *(void **)n;
             if (*((u8 *)n + 8) < 0x1C) {
-                fn_80165CC0();
+                fn_80165CC0(n);
             }
         }
     }
-    for (m = lbl_8020007C; m != NULL; m = next) {
-        next = *(void **)m;
-        if (*((u8 *)m + 0x18) < 0x1C) {
-            fn_8016A200();
+    for (n = lbl_8020007C; n != NULL; n = next) {
+        next = *(void **)n;
+        if (*((u8 *)n + 0x18) < 0x1C) {
+            fn_8016A200(n);
         }
     }
 }
