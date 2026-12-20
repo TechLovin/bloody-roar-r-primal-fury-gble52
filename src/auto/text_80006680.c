@@ -3193,11 +3193,9 @@ void *fn_8000790C(char *heap, s32 size) {
     HeapBlk *best = NULL;
     HeapBlk *head;
     HeapBlk *cur;
-    s32 asz;
-    size += 0x1F;
+    s32 asz = (size + 0x1F) & ~0x1F;
     cur = (HeapBlk *)(heap + 4);
     head = cur;
-    asz = size & ~0x1F;
     do {
         if (cur->used == 0 && bestSize < cur->size) {
             bestSize = cur->size;
@@ -6638,6 +6636,7 @@ s32 fn_8000D9F0(s32 arg0, s32 arg1) {
     return -1;
 }
 
+#pragma scheduling off
 void fn_8000DAB0(s32 arg0) {
     extern s32 fn_80007DC4(s16, s32);
     extern char lbl_801AA400[];
@@ -6668,7 +6667,7 @@ void fn_8000DAB0(s32 arg0) {
     *(s32 *)(p + 0x20) = 0;
     *(s32 *)(p + 0x24) = 0;
 }
-
+#pragma scheduling reset
 s32 fn_8000DB64(u32 *arg0) {
     extern char lbl_801AA400[];
     char *p = lbl_801AA400;
@@ -36820,8 +36819,7 @@ s32 fn_8005C084(s32 arg0) {
 void fn_8005C244(s32 arg0) {
     u8 *b = lbl_80181170;
     s32 h;
-    s32 *p;
-    s32 *q;
+    Obj6C *p;
     fn_8000CAD4(0x2000);
     h = fn_8000E06C(b + 0x1D0C, 0);
     fn_800A5AC4(fn_8001A3C4((s32)(b + 0x1D20), 0x800), 0x6F);
@@ -36829,9 +36827,8 @@ void fn_8005C244(s32 arg0) {
     fn_8000E338(h);
     fn_8000CAD4(0);
     p = fn_8006C780((s32)(b + 0x1D40), 5, 0);
-    q = p ? (s32 *)p[6] : 0;
     if (p != 0) {
-        q[0x1A] = arg0;
+        *(s32 *)(p->f18 + 0x68) = arg0;
     }
 }
 
@@ -41095,20 +41092,18 @@ s32 fn_8006D474(u8 *arg0, s32 a1, u32 *arg2) {
 
 typedef u32 *(*fn_8006D558_cb)(u8 *, u8 *, u32 *);
 u32 *fn_8006D558(u8 *arg0, u32 *arg1, u32 *arg2) {
-    extern u32 lbl_801856A8[];
+    extern u8 lbl_801856A8[];
     u8 *s = *(u8 **)(arg0 + 0x10);
-    u8 *p;
     *(s32 *)(s + 0xC) = 0;
     if (*(u32 *)(s + 0x10) & 0x200) {
         *(s32 *)(s + 0xC) = 0x200;
         *(s32 *)(*(u8 **)(arg0 + 0x10) + 4) = 0xFFFC0001;
         s = *(u8 **)(arg0 + 0x10);
         arg2 = *(u32 **)(s + 0x14);
-        p = s + 0x60;
         if (arg2 != NULL) {
-            do {
-                arg2 = ((u32 *(*)(u8 *, u8 *, u32 *))lbl_801856A8[(*arg2 >> 24) & 0xFF])(arg0, p, arg2);
-            } while (arg2 != NULL);
+            u8 *p = s + 0x60;
+            while ((arg2 = ((u32 *(*)(u8 *, u8 *, u32 *))*(u32 *)(lbl_801856A8 + ((*arg2 >> 22) & 0x3FC)))(arg0, p, arg2)) != NULL) {
+            }
         }
     }
     return arg2;
@@ -70890,7 +70885,6 @@ void *fn_800DAA08(void *unused, void *unused2, u8 *arg1) {
 }
 
 s32 *fn_800DAB18(s32 a, u8 *arg1, s32 *arg2) {
-    extern void fn_80008544(s32, s32, s32);
     extern s32 fn_800C5B7C(void *, void *, s32);
     u8 *p = *(u8 **)(arg1 + 0x38);
     *(s32 *)(lbl_801A8D78 + 0x864) = fn_800C5B7C(*(void **)(arg1 + 0x10C), *(void **)(arg1 + 0x108), arg2[0]);
