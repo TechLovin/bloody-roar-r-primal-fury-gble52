@@ -7175,11 +7175,11 @@ s32 EXIImm(s32 chan, s32 addr, s32 len, s32 type, s32 cb) {
         for (i = 0, d = 0; i < len; i++) {
             d |= ((u8 *)addr)[i] << ((3 - i) * 8);
         }
-        ((volatile u32 *)(0xCC006800 + chan * 0x14))[4] = d;
+        ((volatile u32 *)0xCC006800)[chan * 5 + 4] = d;
     }
     ecb[5] = addr;
     ecb[4] = ((u32)type != 1) ? len : 0;
-    ((volatile u32 *)(0xCC006800 + chan * 0x14))[3] = (type << 2) | 1 | ((len - 1) << 4);
+    ((volatile u32 *)0xCC006800)[chan * 5 + 3] = (type << 2) | 1 | ((len - 1) << 4);
     OSRestoreInterrupts(en);
     return 1;
 }
@@ -8378,7 +8378,7 @@ extern s32 fn_80102C74(void);
 void fn_8010145C(s16 arg0, void *arg1) {
     extern u32 lbl_801FFA18;
     extern u32 lbl_801FFA1C;
-    extern u32 lbl_801FFA0C;
+    extern s32 lbl_801FFA0C;
     extern s32 lbl_801FFA38;
     extern u64 lbl_801FFA40;
     extern s32 CurrTvMode_801FFA4C;
@@ -8393,26 +8393,26 @@ void fn_8010145C(s16 arg0, void *arg1) {
     u8 *b = lbl_801D0B00;
     u32 flags = 0;
     u16 v;
-    volatile u16 *r = (volatile u16 *)0xCC002000;
+#define VIR ((volatile u16 *)0xCC002000)
 
-    v = r[0x18];
+    v = VIR[0x18];
     if (v & 0x8000) {
-        r[0x18] = v & ~0x8000;
+        VIR[0x18] = v & ~0x8000;
         flags |= 1;
     }
-    v = r[0x1A];
+    v = VIR[0x1A];
     if (v & 0x8000) {
-        r[0x1A] = v & ~0x8000;
+        VIR[0x1A] = v & ~0x8000;
         flags |= 2;
     }
-    v = r[0x1C];
+    v = VIR[0x1C];
     if (v & 0x8000) {
-        r[0x1C] = v & ~0x8000;
+        VIR[0x1C] = v & ~0x8000;
         flags |= 4;
     }
-    v = r[0x1E];
+    v = VIR[0x1E];
     if (v & 0x8000) {
-        r[0x1E] = v & ~0x8000;
+        VIR[0x1E] = v & ~0x8000;
         flags |= 8;
     }
     if ((flags & 4) || (flags & 8)) {
@@ -8439,7 +8439,7 @@ void fn_8010145C(s16 arg0, void *arg1) {
                 } else {
                     idx = __cntlzw((u32)bits) + 32;
                 }
-                r[idx] = ((u16 *)b)[idx + 0x3C];
+                VIR[idx] = ((u16 *)b)[idx + 0x3C];
                 lbl_801FFA40 &= ~((u64)1 << (63 - idx));
             }
             lbl_801FFA38 = 0;
@@ -17647,30 +17647,9 @@ fail:
     return 0;
 }
 
-static inline s32 fn_80115518_chk(Slot801D1120 *base, s32 idx, s32 mask) {
-    s32 ok = 0;
-    if (fn_801137A0(base) == 0) {
-        lbl_801FFC08 = 0xB;
-    } else {
-        if (idx <= 0 || idx >= 0x10) {
-            lbl_801FFC08 = 0xE;
-        } else if (base[idx].unk2 & 2) {
-            ok = 1;
-        } else {
-            ok = 0;
-        }
-        if (ok == 0) {
-            lbl_801FFC08 = 0x12;
-        } else {
-            fn_80113B80(idx, mask, 0xA);
-        }
-    }
-    return ok;
-}
 s32 fn_80115518(void) {
     extern s32 lbl_801FFC0C;
     extern u16 lbl_801FFC18;
-    extern s32 fn_801137A0(void *);
     Slot801D1120 *base = lbl_801D1120;
     u32 st;
     if (lbl_801FFC0C == 0) {
@@ -17682,32 +17661,15 @@ s32 fn_80115518(void) {
         return 0;
     }
     if (st != 0 && st == 0x2000) {
-        s32 ok;
         Slot801D1120 *s;
         s32 idx;
         u32 hi = lbl_801FFC18 & 0xF00;
-        ok = 0;
         idx = (u8)lbl_801FFC18;
-        lbl_801FFC18 = ok;
+        lbl_801FFC18 = 0;
+        s = &base[idx];
         if (hi == 0) {
-            s = &base[idx];
             if (~s->pad8 & 0x10) {
-                if (fn_801137A0(base) == 0) {
-                    lbl_801FFC08 = 0xB;
-                } else {
-                    if (idx <= 0 || idx >= 0x10) {
-                        lbl_801FFC08 = 0xE;
-                    } else if (base[idx].unk2 & 2) {
-                        ok = 1;
-                    } else {
-                        ok = 0;
-                    }
-                    if (ok == 0) {
-                        lbl_801FFC08 = 0x12;
-                    } else {
-                        fn_80113B80(idx, 0x10, 0xA);
-                    }
-                }
+                fn_80115518_chk(base, idx, 0x10);
             }
             if (~s->pad8 & 0x40) {
                 void (*cb)(s32, s32, s32) = (void (*)(s32, s32, s32))base[idx].pad4;
@@ -17716,24 +17678,8 @@ s32 fn_80115518(void) {
                 }
             }
         } else {
-            s = &base[idx];
             if (~s->pad8 & 0x20) {
-                if (fn_801137A0(base) == 0) {
-                    lbl_801FFC08 = 0xB;
-                } else {
-                    if (idx <= 0 || idx >= 0x10) {
-                        lbl_801FFC08 = 0xE;
-                    } else if (base[idx].unk2 & 2) {
-                        ok = 1;
-                    } else {
-                        ok = 0;
-                    }
-                    if (ok == 0) {
-                        lbl_801FFC08 = 0x12;
-                    } else {
-                        fn_80113B80(idx, 0x20, 0xA);
-                    }
-                }
+                fn_80115518_chk(base, idx, 0x20);
             }
             if (~s->pad8 & 0x80) {
                 void (*cb)(s32, s32, s32) = (void (*)(s32, s32, s32))base[idx].pad4;
@@ -19893,14 +19839,10 @@ void fn_80119E44(u8 *arg0, u32 arg1) {
 void fn_80119EAC(u8 aa, u8 *sp, u8 vf, u8 *vp) {
     u32 r0, r1, r2, r3, f0, f1;
     if (aa) {
-        r0 = sp[0]; PK(r0, 4, sp[1]); PK(r0, 8, sp[2]); PK(r0, 12, sp[3]); PK(r0, 16, sp[4]); PK(r0, 20, sp[5]);
-        r0 = (r0 & 0xFFFFFF) | 0x01000000;
-        r1 = sp[6]; PK(r1, 4, sp[7]); PK(r1, 8, sp[8]); PK(r1, 12, sp[9]); PK(r1, 16, sp[10]); PK(r1, 20, sp[11]);
-        r1 = (r1 & 0xFFFFFF) | 0x02000000;
-        r2 = sp[12]; PK(r2, 4, sp[13]); PK(r2, 8, sp[14]); PK(r2, 12, sp[15]); PK(r2, 16, sp[16]); PK(r2, 20, sp[17]);
-        r2 = (r2 & 0xFFFFFF) | 0x03000000;
-        r3 = sp[18]; PK(r3, 4, sp[19]); PK(r3, 8, sp[20]); PK(r3, 12, sp[21]); PK(r3, 16, sp[22]); PK(r3, 20, sp[23]);
-        r3 = (r3 & 0xFFFFFF) | 0x04000000;
+        r0 = 0; SETF(r0, 4, 0, sp[0]); SETF(r0, 4, 4, sp[1]); SETF(r0, 4, 8, sp[2]); SETF(r0, 4, 12, sp[3]); SETF(r0, 4, 16, sp[4]); SETF(r0, 4, 20, sp[5]); SETF(r0, 8, 24, 1);
+        r1 = 0; SETF(r1, 4, 0, sp[6]); SETF(r1, 4, 4, sp[7]); SETF(r1, 4, 8, sp[8]); SETF(r1, 4, 12, sp[9]); SETF(r1, 4, 16, sp[10]); SETF(r1, 4, 20, sp[11]); SETF(r1, 8, 24, 2);
+        r2 = 0; SETF(r2, 4, 0, sp[12]); SETF(r2, 4, 4, sp[13]); SETF(r2, 4, 8, sp[14]); SETF(r2, 4, 12, sp[15]); SETF(r2, 4, 16, sp[16]); SETF(r2, 4, 20, sp[17]); SETF(r2, 8, 24, 3);
+        r3 = 0; SETF(r3, 4, 0, sp[18]); SETF(r3, 4, 4, sp[19]); SETF(r3, 4, 8, sp[20]); SETF(r3, 4, 12, sp[21]); SETF(r3, 4, 16, sp[22]); SETF(r3, 4, 20, sp[23]); SETF(r3, 8, 24, 4);
     } else {
         r0 = 0x01666666; r1 = 0x02666666; r2 = 0x03666666; r3 = 0x04666666;
     }
