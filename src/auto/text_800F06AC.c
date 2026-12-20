@@ -8102,11 +8102,8 @@ u32 fn_80100924(u32 poll) {
     poll &= 0xFC0000FF;
     *p |= poll;
     poll = *p;
-    {
-        volatile u8 *b = (volatile u8 *)0xCC006400;
-        *(volatile u32 *)(b + 0x38) = 0x80000000;
-        *(volatile u32 *)(b + 0x30) = poll;
-    }
+    __SIRegs64[14] = 0x80000000;
+    __SIRegs64[12] = poll;
     OSRestoreInterrupts(enabled);
     return poll;
 }
