@@ -3,6 +3,13 @@
 typedef struct O65 { u8 pad0[4]; u32 f4; u32 f8; u8 pad0C[0x18]; s32 f24; s32 f28; u8 pad2C[0x20]; s32 f4C; s32 f50; s32 f54; s32 f58; s32 f5C; s32 f60; s32 f64; u8 pad68[4]; s32 f6C; } O65;
 typedef struct B65 { u8 pad0[0x28]; O65 *a28[23]; u8 pad84[8]; O65 *a8C[18]; O65 *aD4[18]; u8 pad11C[8]; O65 *a124; u8 pad128[0xC]; s32 f134; u8 pad138[8]; s32 f140; u8 pad144[4]; O65 *a148[18][18]; } B65;
 extern s32 fn_800C045C(s32);
+static inline void unlink_node_85D0(void **p)
+{
+    void **next = (void **)p[0];
+    void **prev = (void **)p[1];
+    prev[0] = next;
+    next[1] = prev;
+}
 typedef struct FxSegA {
     u32 flags; u8 pad4[0x34]; f32 **nodes; f32 *unk3C; f32 *lens; s16 count; u8 pad46[4]; s16 unk4A; u8 pad4C[0xC]; f32 unk58; f32 unk5C;
 } FxSegA;
@@ -15589,13 +15596,12 @@ void fn_800220C8(void *arg, s32 b) {
 void *memcpy(void *, const void *, unsigned long);
 #pragma dont_inline on
 void fn_80022310(s32 arg0) {
-    s32 a = *(s32 *)(lbl_801AA6A0 + 0x8F0);
-    *(s32 *)(lbl_801AA6A0 + 0x8F0) = a + 1;
-    if (arg0 == 0) {
-        return;
+    s32 *p = (s32 *)(lbl_801AA6A0 + 0x8F0);
+    *p += 1;
+    if (arg0 != 0) {
+        p = (s32 *)(lbl_801AA6A0 + 0x8F4);
+        *p += 1;
     }
-    a = *(s32 *)(lbl_801AA6A0 + 0x8F4);
-    *(s32 *)(lbl_801AA6A0 + 0x8F4) = a + 1;
 }
 #pragma dont_inline reset
 
@@ -38638,7 +38644,8 @@ s32 fn_80065BAC(void *arg0, s32 arg1) {
     extern void fn_80065130(void *, s32);
     B65 *b = (B65 *)((u8 *)arg0 + 0xAC);
     O65 *o;
-    s32 i, j;
+    u32 i;
+    s32 j;
     u32 k;
     switch (arg1) {
     case 1:
@@ -67831,9 +67838,11 @@ s32 fn_800C9734(Obj90 *arg0) {
 
 s32 fn_800C97B4(Obj90 *arg0) {
     extern void **lbl_801FF838;
+    void **pool;
+    void **p;
     if (arg0->m90 != NULL) {
-        void **pool = lbl_801FF838;
-        void **p = (void **)((u8 *)arg0->m90 - 4);
+        p = (void **)((u8 *)arg0->m90 - 4);
+        pool = lbl_801FF838;
         *p = *pool;
         *pool = p;
         arg0->m90 = NULL;
