@@ -22847,7 +22847,14 @@ typedef struct BtlObjC {
     u32 flags134;
     u8 pad138[0x6C];
     f32 unk1A4;
-} BtlObjC;
+  } BtlObjC;
+static inline s32 fn_pairTest(BtlObjC *x, BtlObjC *y) {
+    s32 r = 0;
+    if ((x->flags120 & 0x40000000) && (y->flags120 & 0x100000)) {
+        r = 1;
+    }
+    return r;
+}
 typedef struct BtlObjD {
     u8 pad0[0x38];
     struct BtlObjD *other;
@@ -48447,12 +48454,12 @@ void fn_800915B8(F915Obj *obj) {
     char sp48[0x20];
     char sp18[0x20];
     s32 sp14;
+    f32 *t = (f32 *)lbl_80188DE0;
     f32 w;
     f32 h;
-    f32 *t = (f32 *)lbl_80188DE0;
     w = lbl_80200EB0;
-    h = lbl_80200EB4;
     t[0] = (f32)obj->a->f4 / w;
+    h = lbl_80200EB4;
     t[1] = (f32)obj->a->f6 / h;
     t[2] = -((f32)obj->a->f4 / w);
     t[3] = (f32)obj->a->f6 / h;
@@ -60618,18 +60625,17 @@ extern f32 lbl_802012C8;
 extern f32 lbl_802012CC;
 void fn_800B0974(f32 *arg0, f32 *arg1, f32 lo, f32 hi);
 void fn_800B8CBC(char *base, char *base2, s32 idx, f32 *in) {
-    char *q = base2 + idx * 0xB4;
     char *p = base + (idx << 7);
+    char *q = base2 + idx * 0xB4;
     f32 *out = in + 4;
-    u32 *cfg;
-    f32 *pos1;
+    u32 *cfg = *(u32 **)(p + 0xC);
     f32 *out1;
-    f32 *pos2;
     f32 *out2;
+    f32 *pos1;
+    f32 *pos2;
     f32 d[3];
     f32 *t;
 
-    cfg = *(u32 **)(p + 0xC);
     *(u32 *)(p + 4) |= 0x80000000;
     if ((cfg[0] & 0xF) == 1) {
         s32 a = ((s32)(lbl_8020128C * *(f32 *)(p + 0x34)) + 2) >> 2;
@@ -60646,8 +60652,8 @@ void fn_800B8CBC(char *base, char *base2, s32 idx, f32 *in) {
         *(f32 *)(p + 0x20) = lbl_802011F8;
     }
     pos1 = (f32 *)(p + 0x18);
-    out1 = out + 1;
     pos2 = (f32 *)(p + 0x1C);
+    out1 = out + 1;
     out2 = out + 2;
     out[0] = in[0] + *(f32 *)(p + 0x14);
     out[1] = in[1] + *(f32 *)(p + 0x18);
@@ -71975,13 +71981,11 @@ void fn_800DFACC(F9A4_Ctx *ctx) {
             {
                 u8 *p0 = *(u8 **)(seg + 0x60);
                 u8 *p1 = *(u8 **)(seg + 0x64);
-                s32 o = idx * 12;
-                VTX_DFACC(p0 + o, c0, f28, f28)
-                VTX_DFACC(p1 + o, c0, f28, f29)
+                vtx_dfacc(p0 + idx * 12, c0, f28, f28);
+                vtx_dfacc(p1 + idx * 12, c0, f28, f29);
                 idx = (idx + 1) % *(s16 *)(obj + 0x102);
-                o = idx * 12;
-                VTX_DFACC(p0 + o, c1, f29, f28)
-                VTX_DFACC(p1 + o, c1, f29, f29)
+                vtx_dfacc(p0 + idx * 12, c1, f29, f28);
+                vtx_dfacc(p1 + idx * 12, c1, f29, f29);
             }
         }
         seg += 0x4C;
@@ -71996,14 +72000,14 @@ void fn_800DFACC(F9A4_Ctx *ctx) {
             u8 *p0, *p1;
             fn_80119668(0x98, 0, 4);
             p0 = *(u8 **)(s2 + 0x60);
-            VTX_DFACC(p0 + o, c0, g0, g0)
+            vtx_dfacc(p0 + o, c0, g0, g0);
             p1 = *(u8 **)(s2 + 0x64);
             s2 += 0x4C;
-            VTX_DFACC(p1 + o, 0, g0, g1)
+            vtx_dfacc(p1 + o, 0, g0, g1);
             {
                 s32 o2 = ((idx + 1) % *(s16 *)(obj + 0x102)) * 12;
-                VTX_DFACC(p0 + o2, c1, g1, g0)
-                VTX_DFACC(p1 + o2, 0, g1, g1)
+                vtx_dfacc(p0 + o2, c1, g1, g0);
+                vtx_dfacc(p1 + o2, 0, g1, g1);
             }
         }
     }
@@ -73400,8 +73404,8 @@ extern f32 lbl_802014F8;
 #pragma inline_depth(0)
 f32 fn_800E3468(char *arg0, f32 *arg1, char *arg2) {
     f32 m[10];
-    f32 v[3];
     u32 sp14;
+    f32 v[3];
     f32 res = lbl_80201478;
     s16 x = *(f32 *)(arg0 + 0x30);
     s16 y = *(f32 *)(arg0 + 0x34);
