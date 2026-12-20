@@ -3060,10 +3060,10 @@ s32 fn_800F4DEC(void *p, u32 arg1, s32 arg2) {
     return 0;
 }
 
-int fn_800F4F6C(void *arg0, u32 *arg1) {
-    arg1[4] = 0x4E800020;
+int fn_800F4F6C(void *arg0, void (*arg1)(void *, void *)) {
+    ((u32 *)arg1)[4] = 0x4E800020;
     fn_800F390C(arg1, 0x14);
-    ((void (*)(void *, void *))arg1)(arg0, lbl_801CF890);
+    arg1(arg0, lbl_801CF890);
     return 0;
 }
 
@@ -7129,13 +7129,11 @@ void __init_user(void) {
 }
 
 #pragma push
-#pragma scheduling off
+#pragma optimization_level 1
 void __init_cpp(void) {
     void (**f)(void);
-    f = _ctors;
-    while (*f != 0) {
+    for (f = _ctors; *f != 0; f++) {
         (*f)();
-        f++;
     }
 }
 #pragma pop
@@ -7287,11 +7285,12 @@ s32 EXISync(s32 chan) {
 }
 
 #pragma scheduling off
+extern volatile u32 __EXIRegs[] : 0xCC006800;
 u32 fn_800FE844(s32 chan, s32 a, s32 b, s32 c) {
-    volatile u32 *regs = (volatile u32 *)0xCC006800;
-    u32 *reg = (u32 *)&regs[chan * 5];
-    u32 old = *reg;
-    u32 v = old & 0x7F5;
+    volatile u32 *reg = &__EXIRegs[chan * 5];
+    u32 v = *reg;
+    u32 old = v;
+    v &= 0x7F5;
     if (a != 0) v |= 2;
     if (b != 0) v |= 8;
     if (c != 0) v |= 0x800;
@@ -8119,6 +8118,7 @@ u32 fn_80100924(u32 poll) {
     return poll;
 }
 
+#pragma scheduling off
 u32 fn_801009C0(u32 poll) {
     s32 enabled;
     if (poll == 0) {
@@ -8132,7 +8132,7 @@ u32 fn_801009C0(u32 poll) {
     OSRestoreInterrupts(enabled);
     return poll;
 }
-
+#pragma scheduling reset
 s32 fn_80100A2C(s32 chan) {
     SIStateX *si = &Packet_801D0900;
     u32 status;
@@ -11771,6 +11771,7 @@ void fn_80107F74(void) {
     d->prev = d;
 }
 
+#pragma scheduling off
 s32 fn_80107FAC(s32 idx, QNode *node) {
     s32 en = OSDisableInterrupts();
     QNode *q = &lbl_801D0DF8[idx];
@@ -11781,7 +11782,7 @@ s32 fn_80107FAC(s32 idx, QNode *node) {
     OSRestoreInterrupts(en);
     return 1;
 }
-
+#pragma scheduling reset
 QNode *fn_80108014(void) {
     s32 en = OSDisableInterrupts();
     s32 i;
@@ -15687,15 +15688,13 @@ void fn_801112F0(s32 arg0, s32 arg1, s32 *arg2) {
 
 void fn_80111468(s32 *arg0) {
     s32 fn_8010D10C(s32, s32 *);
-    void fn_8010D1C4(s32, s32);
+    M2C_UNK fn_8010D1C4(s32, M2C_UNK);
     s32 spC;
 
     if (fn_8010D10C(*arg0, &spC) < 0) {
         return;
     }
-    else {
-        *arg0 = -1;
-    }
+    *arg0 = -1;
     fn_8010D1C4(spC, 0);
 }
 
@@ -21730,14 +21729,18 @@ void fn_8011DBD4(void *, void *);
 void fn_8011DC08(void *, void *);
 #pragma scheduling off
 void fn_8011DC60(void *p, s32 n) {
+    u32 v = (n << 2) | 0xB0000;
     *(u8 *)0xCC008000 = 0x10;
-    *(u32 *)0xCC008000 = (n * 4) | 0xB0000;
+    *(u32 *)0xCC008000 = v;
     fn_8011DBD4(p, (void *)0xCC008000);
 }
 #pragma scheduling reset
 void fn_8011DC9C(void *p, s32 arg1) {
+    u32 v;
     *(u8 *)0xCC008000 = 0x10;
-    *(u32 *)0xCC008000 = (arg1 * 3 + 0x400) | 0x80000;
+    v = arg1 * 3;
+    v += 0x400;
+    *(u32 *)0xCC008000 = v | 0x80000;
     fn_8011DC08(p, (void *)0xCC008000);
 }
 
