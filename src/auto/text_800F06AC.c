@@ -7570,7 +7570,7 @@ void EXTIntrruptHandler(s16 irq, void *ctx) {
     u32 *ecb;
     void (*cb)(s32, void *);
     __OSMaskInterrupts(0x700000U >> (chan * 3));
-    *(volatile u32 *)(0xCC006800 + chan * 0x14) = 0;
+    __EXIRegs[chan * 5] = 0;
     ecb = (u32 *)(Ecb_801D0840 + chan * 0x40);
     cb = (void (*)(s32, void *))ecb[2];
     ecb[3] &= ~8;
@@ -21832,20 +21832,21 @@ void fn_8011DEDC(f32 *arg0) {
 extern void *gx;
 void fn_8011DF28(u32 left, u32 top, u32 wd, u32 ht) {
     u32 *p;
-    u32 lf = left + 0x156;
-    u32 rt = lf + (wd - 1);
+    u32 lf, rt;
+    lf = left + 0x156;
+    rt = lf + (wd - 1);
     top += 0x156;
     p = &GXW(0xF8);
     *p = (*p & ~0x7FF) | top;
+    ht = top + (ht - 1);
+    lf <<= 12;
+    rt <<= 12;
     p = &GXW(0xF8);
-    *p = (*p & ~0x7FF000) | (lf << 12);
-    {
-        u32 bm = top + (ht - 1);
-        p = &GXW(0xFC);
-        *p = (*p & ~0x7FF) | bm;
-        p = &GXW(0xFC);
-        *p = (*p & ~0x7FF000) | (rt << 12);
-    }
+    *p = (*p & ~0x7FF000) | lf;
+    p = &GXW(0xFC);
+    *p = (*p & ~0x7FF) | ht;
+    p = &GXW(0xFC);
+    *p = (*p & ~0x7FF000) | rt;
     *(u8 *)0xCC008000 = 0x61;
     *(u32 *)0xCC008000 = GXW(0xF8);
     *(u8 *)0xCC008000 = 0x61;
