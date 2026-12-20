@@ -10877,6 +10877,19 @@ extern u8 lbl_8017B300[];
 extern M2C_UNK lbl_801FF174;
 extern M2C_UNK lbl_801FF178;
 extern void fn_801551AC(void *, s32, void (*)(s32, s32, void *));
+static inline f32 rsqrt_8014D598(f32 d) {
+    volatile f32 y;
+    f32 res = d;
+    if (d > lbl_80201BD8) {
+        f64 r = __frsqrte(d);
+        r = lbl_80201BF0 * r * (lbl_80201C08 - ((f64) d * (r * r)));
+        r = lbl_80201BF0 * r * (lbl_80201C08 - ((f64) d * (r * r)));
+        r = lbl_80201BF0 * r * (lbl_80201C08 - ((f64) d * (r * r)));
+        y = (f32) ((f64) d * r);
+        res = y;
+    }
+    return res;
+}
 void fn_8014D598(void *arg0) {
     volatile f32 y;
     f32 sp28[3];
