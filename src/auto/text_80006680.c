@@ -6201,8 +6201,7 @@ u32 fn_8000CEC0(s32 arg, s32 arg1) {
     s32 pad[2];
     name = (char *)arg;
     dst = arg1;
-    p = *(char ***)(lbl_801AA3C0 + 0x18);
-    while ((e = *p) != (char *)1) {
+    for (p = *(char ***)(lbl_801AA3C0 + 0x18); (e = *p) != (char *)1; p = (char **)p[2]) {
         s = (s32)name;
         n = e + 0x1C;
         len = strlen((char *)s);
@@ -6210,14 +6209,13 @@ u32 fn_8000CEC0(s32 arg, s32 arg1) {
             s = len + s;
             s -= 0xF;
         }
-        if (fn_800EEF54((s32)n, s) == 0) {
-            break;
+        if (fn_800EEF54((s32)n, s) != 0) {
+            continue;
         }
-        p = (char **)p[2];
+        goto done;
     }
-    if (e == (char *)1) {
-        e = 0;
-    }
+    e = 0;
+done:
     if (e == 0) {
         return 0;
     }
@@ -59096,12 +59094,16 @@ void fn_800B0BC8(f32 *out, void *a, f32 *v) {
     fn_80103888(a, v, out);
 }
 
+static inline f32 fn_abs_f32(f32 a) {
+    *(u32 *)&a &= 0x7FFFFFFF;
+    return a;
+}
 void fn_800B0C64(f32 *out, f32 *m, f32 *v) {
     extern f32 lbl_802011B8;
     void fn_80103888(void *, f32 *, f32 *);
     f32 t[12];
-    f32 pad[4];
     f32 z, x, y;
+    f32 pad[4];
     f32 zero = lbl_802011B8;
     y = v[1];
     *(u32 *)&y &= 0x7FFFFFFF;
@@ -59109,7 +59111,7 @@ void fn_800B0C64(f32 *out, f32 *m, f32 *v) {
     *(u32 *)&x &= 0x7FFFFFFF;
     z = v[2];
     *(u32 *)&z &= 0x7FFFFFFF;
-    if (zero == y + x + z) {
+    if (zero == z + (x + y)) {
         out[0] = zero;
         out[1] = zero;
         out[2] = zero;
@@ -78233,7 +78235,6 @@ void *__va_arg(__va_list_struct *ap, unsigned char type) {
     int base = 0;
     int stride = 4;
     int addr;
-    int area;
 
     if (type == 4) {
         addr = ((int)ap->input_arg_area + 15) & ~15;
@@ -78260,6 +78261,7 @@ void *__va_arg(__va_list_struct *ap, unsigned char type) {
         addr = (base + reg * stride) + (int)ap->reg_save_area;
         *regp = reg + inc;
     } else {
+        int area;
         *regp = 8;
         addr = ~(size - 1);
         area = (int)ap->input_arg_area;
