@@ -3372,24 +3372,22 @@ s32 fn_80007DC4(s32 arg0, s32 arg1) {
 }
 
 void fn_80007E34(Pool *arg0, s32 arg1, s32 arg2) {
-    s32 size;
+    s32 size = (arg2 + 0x1F) & ~0x1F;
     u32 n;
     char *p;
-    s32 stride;
-
-    size = (arg2 + 0x1F) & ~0x1F;
     arg0->size = size;
     n = arg1 - 1;
     p = (char *)arg0 + 0x10;
     arg0->count = arg1;
     arg0->first = (void **)p;
     arg0->head = arg0->first;
-    stride = size + 4;
-    while (n > 0) {
-        char *next = p + stride;
-        *(char **)p = next;
-        p = next;
-        n--;
+    if (n > 0) {
+        u32 i;
+        for (i = 0; i < n; i++) {
+            char *next = p + size + 4;
+            *(char **)p = next;
+            p = next;
+        }
     }
     *(void **)p = NULL;
 }
@@ -8098,17 +8096,15 @@ void fn_800105A8(void) {
             n = lbl_801AA440.fC;
             i = 0;
             while ((v = (u32 *)*n) != (u32 *)1) {
-                if (i != 0) {
-                    n = *(u32 **)(n + 2);
-                    i++;
-                    continue;
+                if (i == 0) {
+                    goto found;
                 }
-                break;
+                n = *(u32 **)(n + 2);
+                i++;
             }
-            if (v == (u32 *)1) {
-                v = NULL;
-            }
+            v = NULL;
         }
+    found:
         o = v;
         if (v == NULL) {
             break;
@@ -21878,11 +21874,10 @@ void fn_80030D3C(u8 *arg0, u8 *arg1) {
 }
 
 s32 fn_80030E54(u32 *arg0, s32 arg1) {
-    extern void fn_80030C34(void);
-    s32 *b;
+    extern void fn_80030C34(u32 *, s32);
     s32 *a;
+    s32 *b;
     u8 *g = (u8 *)&lbl_801AAFF8;
-    s32 *c = (s32 *)arg1;
     a = *(s32 **)(g + 0x668);
     b = *(s32 **)(g + 0x66C);
     if (*arg0 & 0x200) {
@@ -21903,7 +21898,7 @@ s32 fn_80030E54(u32 *arg0, s32 arg1) {
             *arg0 |= 0x1000;
         }
     }
-    fn_80030C34();
+    fn_80030C34(arg0, arg1);
     return 0;
 }
 
