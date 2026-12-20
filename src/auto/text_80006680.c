@@ -22,10 +22,11 @@ extern u32 fn_80159278();
 static inline f32 segLen_E61FC(FxSegA *a, s32 i) {
     f32 v[6];
     f32 l = a->lens[i];
-    if (l == lbl_80201504) {
+    if (lbl_80201504 == l) {
         f32 *p = a->nodes[i];
-        f32 *q = a->nodes[i + 1];
+        f32 *q;
         v[0] = p[3]; v[1] = p[7]; v[2] = p[11];
+        q = a->nodes[i + 1];
         v[3] = q[3]; v[4] = q[7]; v[5] = q[11];
         v[0] = v[3] - v[0];
         v[1] = v[4] - v[1];
@@ -75616,6 +75617,109 @@ void fn_800E5F70(E5Owner *arg0) {
         *(f32 *)(arg0->f3C + off) = scale * lbl_8019B754[*sp];
         sp++;
         off += 4;
+    }
+}
+
+void fn_800E61FC(FxSegA *a, FxSegB *b) {
+    f32 d, lim, t, rem, sum, x, y, len, acc;
+    s32 cur;
+    switch (b->unk2) {
+    case 0:
+        b->unk2 = 1;
+    case 1:
+        len = segLen_E61FC(a, b->unk1C);
+        d = (len > b->unk18) ? len - b->unk18 : lbl_80201504;
+        if (a->flags & 0x40000) {
+            t = b->unk14;
+        } else {
+            f32 f = b->unk14;
+            f32 g = f * lbl_8020152C;
+            t = g + ((f - f * lbl_8020152C) * (f32)(s32)fn_80159278()) / lbl_80201510;
+        }
+        sum = t;
+        while (t > d) {
+            if (b->unk1C == a->count - 2) {
+                b->unk2 = 2;
+                b->unk18 = segLen_E61FC(a, b->unk1C);
+                break;
+            }
+            b->unk18 = lbl_80201504;
+            t -= d;
+            b->unk1C = b->unk1C + 1;
+            d = segLen_E61FC(a, b->unk1C);
+        }
+        if (b->unk2 == 1) b->unk18 = b->unk18 + t;
+        acc = sum + b->unk2C;
+        if (a->flags & 0x40000) {
+            lim = a->unk58;
+        } else {
+            f32 f = a->unk58;
+            f32 g = f * lbl_8020152C;
+            lim = g + ((f - g) * (f32)(s32)fn_80159278()) / lbl_80201510;
+        }
+        rem = lim;
+        while (acc > lim) {
+            s16 n = b->unk38[b->unk40];
+            f32 off = b->unk20[b->unk40];
+            f32 l2 = segLen_E61FC(a, n);
+            f32 target = off + lim;
+            f32 s;
+            if (target > l2) {
+                s = l2;
+                do {
+                    n++;
+                    rem = s;
+                    if (n > a->count - 2) {
+                        lim = acc;
+                        n = a->count - 2;
+                        rem = target - s;
+                        break;
+                    }
+                    s += segLen_E61FC(a, n);
+                } while (target > s);
+                rem = target - rem;
+            } else {
+                rem = target;
+            }
+            if (b->unk3E < b->unk3C) b->unk3E = b->unk3E + 1;
+            b->unk40 = (b->unk40 + 1) % b->unk3C;
+            cur = b->unk40;
+            b->unk38[cur] = n;
+            x = segLen_E61FC(a, n);
+            if (x < lbl_80201540) {
+                b->unk20[cur] = lbl_80201540;
+                b->unk28[cur] = a->unk3C[n];
+            } else {
+                f32 *p = &a->unk3C[n];
+                b->unk20[cur] = rem;
+                b->unk28[cur] = (b->unk20[cur] / x) * (p[1] - p[0]) + p[0];
+            }
+            if (a->flags & 0x40000) {
+                b->unk24[cur] = (f32)((f64)lbl_8020153C * (lbl_80201548 + lbl_80201548 / (f64)b->unk28[cur]) * (lbl_80201550 + lbl_80201550 / (f64)lim)) + b->unk24[b->unk40];
+            } else {
+                f32 f = a->unk5C;
+                f32 g = f * lbl_8020152C;
+                b->unk28[cur] += -g + ((f + g) * (f32)(s32)fn_80159278()) / lbl_80201510;
+                y = (f32)(lbl_80201548 + lbl_80201558 / (f64)b->unk28[cur]);
+                b->unk24[cur] = b->unk24[b->unk40] + (-y + ((y + y) * (f32)(s32)fn_80159278()) / lbl_80201510);
+            }
+            acc -= lim;
+        }
+        b->unk2C = acc;
+        return;
+    case 2:
+        b->unk2 = 0xF0;
+        b->unk34 = b->unk30 / (f32)a->unk4A;
+    case 0xF0:
+        b->unk30 = b->unk30 - b->unk34;
+        if (b->unk30 < lbl_80201504) {
+            b->unk2 = 0xF1;
+            b->unk0 = 0;
+        }
+        return;
+    case 0xF1:
+        b->unk0 = 0;
+        break;
     }
 }
 
