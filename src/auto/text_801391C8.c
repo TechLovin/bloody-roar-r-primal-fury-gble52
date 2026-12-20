@@ -6966,8 +6966,8 @@ s32 fn_80144210(void *arg0) {
 }
 
 static inline s32 chk801444D8(void *arg0) {
-    s32 ok = 1;
     s32 ret = 1;
+    s32 ok = ret;
     if (!(*(u32 *)((char *)arg0 + 8) & 0x40000000)) {
         if (chk144210(*(F144210 **)((char *)arg0 + 0x24)) == 0) {
             ok = 0;
@@ -10057,13 +10057,23 @@ void fn_8014B960(A960 *o, B960 *e) {
 void fn_8014BAC8(void *arg0) {
     extern char lbl_801A67E8[];
     extern char lbl_801A681C[];
+    register u8 *o = arg0;
     extern void fn_801615F4(void *, s32, void *);
-    u8 *o = arg0;
     u16 *r;
+    u16 *c;
     u16 cur;
+    s32 z;
     if (o != 0) {
-        if (rc_dec((u16 *)(o + 4)) != 0) {
-            r = (u16 *)(o + 6);
+        c = (u16 *)(o + 4);
+        cur = *c;
+        z = (cur == 0xFFFF);
+        if (z != 0) {
+        } else {
+            *c = cur - 1;
+            z = (cur == 0);
+        }
+        if (z != 0) {
+            r = (u16 *)((s32)o + 6);
             cur = *r;
             if ((s32)(cur - 1) < 0) {
                 if (o != 0) {
@@ -10076,7 +10086,14 @@ void fn_8014BAC8(void *arg0) {
                     fn_801615F4(lbl_801A67E8, 0x9e, lbl_801A681C);
                 }
                 (*(void (**)(void *))(*(u8 **)o + 0x4c))(o);
-                if (rc_dec(r) != 0 && o != 0) {
+                cur = *r;
+                z = (cur == 0);
+                if (z != 0) {
+                } else {
+                    *r = cur - 1;
+                    z = (*r == 0);
+                }
+                if (z != 0 && o != 0) {
                     (*(void (**)(void *))(*(u8 **)o + 0x30))(o);
                     (*(void (**)(void *))(*(u8 **)o + 0x34))(o);
                 }
@@ -10117,7 +10134,6 @@ void fn_8014BCDC(Obj8014BCDC *p) {
     extern char lbl_801A67E8[];
     extern char lbl_801A681C[];
     Obj8014BCDC *next;
-    int max = 0xFFFF;
     if (p == NULL) return;
     if (p->parent != NULL) {
         s32 *r = fn_8014C040(p);
@@ -10127,6 +10143,9 @@ void fn_8014BCDC(Obj8014BCDC *p) {
             ((s32 *)p->parent)[4] = 0;
         }
     }
+    {
+    u32 big = 0x10000;
+    u16 max = big - 1;
     while (p != NULL) {
         next = p->next;
         p->parent = NULL;
@@ -10135,7 +10154,7 @@ void fn_8014BCDC(Obj8014BCDC *p) {
             u16 *c1 = &p->rc;
             u16 *c2;
             int z;
-            if (*c1 == max) {
+            if (max == *c1) {
                 z = 1;
             } else {
                 z = (*c1)-- == 0;
@@ -10165,6 +10184,7 @@ void fn_8014BCDC(Obj8014BCDC *p) {
             }
         }
         p = next;
+    }
     }
 }
 
@@ -13447,6 +13467,7 @@ void fn_801534EC(void *arg0, void *arg1) {
     M2C_FIELD(arg1, f32 *, 8) = (f32) M2C_FIELD(arg0, f32 *, 0x2C);
 }
 
+#pragma scheduling off
 void fn_80153508(f32 *arg0, f32 *arg1) {
     extern void fn_80103B58(void *, void *, void *);
     extern void fn_80103B7C(void *, void *);
@@ -13494,7 +13515,7 @@ void fn_80153508(f32 *arg0, f32 *arg1) {
         arg1[2] = arg1[2] * s;
     }
 }
-
+#pragma scheduling reset
 f32 fn_800F0344(f32);
 f32 fn_800F04D8(f32);
 extern f32 lbl_80201CF0;
@@ -14051,9 +14072,9 @@ s32 fn_801547BC(void *arg0, s32 id, void *arg2) {
     extern void fn_8014D598(void *);
     extern V154BD4 lbl_8017B390[];
     extern f32 lbl_80201D38;
+    V154BD4 v;
     N7BC *list = arg0;
     V154BD4 *out = arg2;
-    V154BD4 v;
     N7BC *p;
     s32 n = 0;
     v = lbl_8017B390[0];
@@ -16596,7 +16617,7 @@ void *fn_8015ACF0(int arg0) {
                 return 0;
             }
             blk = b->head;
-            b->head = (void **)*blk;
+            b->head = (void **)*b->head;
             b->free_cnt -= 1;
             b->used -= 1;
             e = (void **)((char *)blk + a->size);
@@ -21641,9 +21662,9 @@ void fn_8016C580(u8 *arg0, f32 *arg1, f32 *arg2, f32 *arg3) {
     c1 = fn_800F04D8(*(f32 *)(arg0 + 0x3C));
     s0 = fn_800F0344(*(f32 *)(arg0 + 0x38));
     s1 = fn_800F0344(*(f32 *)(arg0 + 0x3C));
-    mag = *(f32 *)(p + 0x48);
     dz = *(f32 *)(arg0 + 0x34) - *(f32 *)(p + 0x60);
     dy = *(f32 *)(arg0 + 0x2C) - *(f32 *)(p + 0x3C);
+    mag = *(f32 *)(p + 0x48);
     if (mag < 0.0f) {
         mag = -mag;
     }
