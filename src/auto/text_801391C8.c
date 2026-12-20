@@ -4568,7 +4568,7 @@ void fn_8015E090(void *);
 void fn_8013EFDC(O8013EFDC *);
 void fn_8013F120(void);
 s32 fn_8013E320(s32 *, s32 *);
-void fn_8013E460(void);
+s32 fn_8013E460(char *, char *, s32 *);
 void fn_8013EF64(void *, s32, s32);
 void fn_8013E0C8(FnE0C8Obj *, u32, f32 *);
 void fn_8013F31C(void *);
@@ -4600,7 +4600,7 @@ void fn_8015E090(void *);
 void fn_8013EFDC(O8013EFDC *);
 void fn_8013F120(void);
 s32 fn_8013E320(s32 *, s32 *);
-void fn_8013E460(void);
+s32 fn_8013E460(char *, char *, s32 *);
 void fn_8013EF64(void *, s32, s32);
 void fn_8013E0C8(FnE0C8Obj *, u32, f32 *);
 void fn_8013F31C(void *);
@@ -16666,13 +16666,12 @@ void fn_8015AEB4(void *arg0, int arg1) {
 
 void fn_8015AF0C(S5AF0C *arg0) {
     extern u32 fn_8015ACF0(s32);
-    if (fn_8015ACF0(arg0->id)) {
-        u32 n = arg0->cur + 1;
-        arg0->cur = n;
-        n = arg0->cur;
-        if (n > arg0->max) {
-            arg0->max = n;
-        }
+    u32 n;
+    if (fn_8015ACF0(arg0->id) == 0) return;
+    arg0->cur = arg0->cur + 1;
+    n = arg0->cur;
+    if (n > arg0->max) {
+        arg0->max = n;
     }
 }
 
@@ -24172,6 +24171,7 @@ extern void fn_80177004(void *, s32, s32, s32);
 void fn_80177E80(u8 **arg0, u8 *a1, s32 arg2, s32 arg3, s32 arg4) {
     u8 *base = a1 + 0x4c;
     u8 *c = *arg0;
+    u32 *p;
     s32 *q;
     c[0x6cd0] = a1[1];
     c[0x6cd1] = a1[0];
