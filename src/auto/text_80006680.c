@@ -3292,7 +3292,6 @@ s32 fn_80007B18(void *arg0) {
     AllocNode *n = (AllocNode *)((char *)arg0 + 4);
     AllocNode *head = n;
     s32 cnt = 0;
-    s32 z = 0;
     do {
         switch (n->unkC) {
         case 0:
@@ -3301,7 +3300,7 @@ s32 fn_80007B18(void *arg0) {
         case 1:
             break;
         default:
-            *(s32 *)((char *)head + 1) = z;
+            *(s32 *)1 = 0;
             break;
         }
         n = n->next;
@@ -3573,11 +3572,12 @@ s32 fn_800083D4(void) {
 
 s32 fn_800083E8(s32 arg0) {
     extern s32 lbl_801FF478;
-    Node *p = (Node *)&lbl_801A8778;
-    Node *next;
-    s32 r = -1;
     s32 pad[2];
+    Node *next;
+    Node *p;
+    s32 r = -1;
     lbl_801FF478 = 0;
+    p = (Node *)&lbl_801A8778;
     for (;;) {
         next = p->next;
         if (((ObjA3 *)p)->f8 != NULL) {
@@ -8204,24 +8204,26 @@ s32 fn_8001066C(s32 *arg0, s32 arg1) {
 }
 
 s32 *fn_80010700(s32 *arg0, s32 arg1) {
+    s32 *node;
     s32 *p;
     s32 i = 1;
     if (arg1 == 0 && !(*arg0 & 0x20000)) {
         return arg0;
     }
     p = (s32 *)arg0[6];
-    for (; (u32)p[0] != 1; p = (s32 *)p[2], i++) {
-        arg0 = (s32 *)p[0];
+    while ((u32)(node = (s32 *)p[0]) != 1) {
         if (arg1 < 0) {
-            if (!(*arg0 & 0x20000)) {
-                return arg0;
+            if (!(*node & 0x20000)) {
+                return node;
             }
         } else if (i == arg1) {
-            if (!(*arg0 & 0x20000)) {
-                return arg0;
+            if (!(*node & 0x20000)) {
+                return node;
             }
             return NULL;
         }
+        p = (s32 *)p[2];
+        i++;
     }
     return NULL;
 }
@@ -48177,15 +48179,16 @@ extern void fn_8010A064(int);
 extern void fn_8010A324(u8);
 extern void fn_8010A350(u8);
 extern void fn_80090E5C(s32);
+#pragma scheduling off
 void fn_80090D44(u8 arg0) {
     extern s32 lbl_801FF664;
     extern s32 lbl_801FF674;
     if (arg0 == 0) {
         lbl_801FF674 = 1;
-        lbl_801FF664 = arg0;
+        lbl_801FF664 = 0;
     }
 }
-
+#pragma scheduling reset
 s32 fn_80090D60(void) {
     extern char lbl_801AD2F0[];
     extern s32 lbl_801FF650;
@@ -59989,18 +59992,17 @@ void fn_800B37D8(void) {
     void fn_80009DF8();
     void fn_800072EC();
     extern s16 lbl_801AA188[];
+    u8 r;
 
     if (lbl_801AA188[0] != 0) {
         fn_801577BC();
     }
-    while (1) {
+    do {
         if (lbl_801AA188[0] != 0) {
             fn_80157650();
         }
-        if ((u8)fn_801507F8() != 0) {
-            break;
-        }
-    }
+        r = fn_801507F8();
+    } while (r == 0);
     if (lbl_801AA188[0] != 0) {
         fn_801576A8();
     }
@@ -62424,13 +62426,15 @@ s32 fn_801107E0(s32);
 void fn_800BD940(s32 arg0) {
     extern s32 lbl_801FF7C8[2];
     extern s32 lbl_801FF7F8[2];
-    if (fn_8010FFC0() == 1) {
+    s32 temp_r3;
+    temp_r3 = fn_8010FFC0();
+    if (temp_r3 == 1) {
         lbl_801FF7C8[arg0] = 1;
         lbl_801FF7F8[arg0] = 0;
-        return;
+    } else {
+        lbl_801FF7C8[arg0] = 0;
+        lbl_801FF7F8[arg0] = 1;
     }
-    lbl_801FF7C8[arg0] = 0;
-    lbl_801FF7F8[arg0] = 1;
 }
 
 s32 fn_800BD9B0(s32 arg0) {
