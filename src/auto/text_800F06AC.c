@@ -5724,12 +5724,13 @@ extern void (*lbl_801FF9B0)(void);
 extern s64 lbl_801FF9C8;
 extern void Reset(u32);
 void fn_800FB320(s32 arg0) {
-    M2C_UNK ICFlashInvalidate(M2C_UNK);
-    M2C_UNK OSDisableInterrupts();
-    M2C_UNK Reset(s32);
+    extern void ICFlashInvalidate();
+    extern void Reset(s32);
+    volatile u16 *p;
     OSDisableInterrupts();
-    M2C_FIELD((void *)0xCC002000, s16 *, 2) = 0;
-    ICFlashInvalidate(0xCC002000);
+    p = (volatile u16 *)0xCC002000;
+    p[1] = 0;
+    ICFlashInvalidate(p);
     Reset(arg0 * 8);
 }
 
@@ -9010,9 +9011,11 @@ extern char lbl_801A0C10[];
 void OSDumpContext(void *);
 void PPCHalt(void);
 void fn_80102EC0(void) {
+    u32 tmp[2];
     u32 ctx = *(u32 *)0xC0;
+    void *p = (void *)(ctx + 0x80000000);
     OSReport(lbl_801A0C10, ctx);
-    OSDumpContext((void *)(ctx + 0x80000000));
+    OSDumpContext(p);
     PPCHalt();
 }
 
@@ -11410,13 +11413,12 @@ s32 fn_80107824(u32 *arg0, s32 arg1) {
 }
 
 void fn_801078E0(void) {
-    extern void fn_80104A28(void);
+    M2C_UNK fn_80104A28();
     extern s32 lbl_801FFAF0;
     extern s32 lbl_801FFB00;
-    volatile u32 *__DIRegs = (volatile u32 *)0xCC006000;
     fn_80104A28();
-    __DIRegs[0] = 0x2A;
-    __DIRegs[1] = __DIRegs[1];
+    *(s32 *)0xCC006000 = 0x2A;
+    M2C_FIELD(((s32 *)0xCC000000 + 0x6000), s32 *, 4) = (s32) *(s32 *)0xCC006004;
     lbl_801FFB00 = 0;
     lbl_801FFAF0 = 0;
 }
@@ -21703,13 +21705,11 @@ void fn_8011DC60(void *p, s32 n) {
     fn_8011DBD4(p, (void *)0xCC008000);
 }
 #pragma scheduling reset
-#pragma scheduling off
 void fn_8011DC9C(void *p, s32 arg1) {
     *(u8 *)0xCC008000 = 0x10;
     *(u32 *)0xCC008000 = 0x80000 | (0x400 + arg1 * 3);
     fn_8011DC08(p, (void *)0xCC008000);
 }
-#pragma scheduling reset
 
 void fn_8011E094();
 void fn_8011DCDC(u32 arg0) {
@@ -21822,12 +21822,10 @@ void fn_8011DFD8(s32 *arg0, s32 *arg1, s32 *arg2, s32 *arg3) {
     *arg3 = h;
 }
 #pragma peephole reset
-void fn_8011E028(u32 arg0, u32 arg1) {
-    u32 reg = 0;
-    u32 a = (arg0 + 0x156) >> 1;
-    u32 b = (arg1 + 0x156) >> 1;
-    reg = (reg & ~0x3FF) | (a & 0x3FF);
-    reg = (reg & ~0xFFC00) | ((b & 0x3FF) << 10);
+void fn_8011E028(s32 arg0, s32 arg1) {
+    u32 reg = (u32)(arg0 + 0x156) >> 1;
+    u32 v = (u32)(arg1 + 0x156) >> 1;
+    reg = (reg & 0xFFF003FF) | (v << 10);
     reg = (reg & 0xFFFFFF) | 0x59000000;
     GXWGFifo.u8 = 0x61;
     GXWGFifo.u32 = reg;
