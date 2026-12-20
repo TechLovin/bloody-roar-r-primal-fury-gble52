@@ -7224,7 +7224,6 @@ s32 EXIDma(s32 chan, u32 addr, s32 len, s32 type, u32 cb) {
     extern u8 Ecb_801D0840[];
     extern void __OSUnmaskInterrupts(u32);
     extern void fn_800FE844(s32, s32, s32, s32);
-    volatile u32 *exiRegs = (volatile u32 *)0xCC006800;
     volatile u32 *ecb = (volatile u32 *)(Ecb_801D0840 + chan * 0x40);
     s32 en = OSDisableInterrupts();
     if ((ecb[3] & 3) || !(ecb[3] & 4)) {
@@ -7237,9 +7236,9 @@ s32 EXIDma(s32 chan, u32 addr, s32 len, s32 type, u32 cb) {
         __OSUnmaskInterrupts(0x200000U >> (chan * 3));
     }
     ecb[3] |= 1;
-    exiRegs[chan * 5 + 1] = addr & 0x03FFFFE0;
-    exiRegs[chan * 5 + 2] = len;
-    exiRegs[chan * 5 + 3] = (type << 2) | 3;
+    __EXIRegs68[chan * 5 + 1] = addr & 0x03FFFFE0;
+    __EXIRegs68[chan * 5 + 2] = len;
+    __EXIRegs68[chan * 5 + 3] = (type << 2) | 3;
     OSRestoreInterrupts(en);
     return 1;
 }
