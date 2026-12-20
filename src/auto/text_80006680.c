@@ -38285,7 +38285,7 @@ s32 fn_80062E38(void *arg0, s32 arg1) {
         case 7: {
             SelB *q;
             fn_8008F5E8(0x303, -1, 0x7F00, 0);
-            fn_8008F5E8(0x300, FLD(tbl, FLD(rt, 0x18, s16) * 0x64 + FLD(rt, 0x1A, s16) * 2 + 0x30, s16), 0x7F00, 0);
+            fn_8008F5E8(0x300, ((s16 *)(tbl + FLD(rt, 0x18, s16) * 0x64))[FLD(rt, 0x1A, s16) + 24], 0x7F00, 0);
             q = p->f44;
             q->f4 &= 0xFFFF7FFF;
             q->f10 = q->f14 = p->f128;
@@ -49276,6 +49276,9 @@ void fn_80094694(EObj *o) {
     }
 }
 
+#define DO (*(char **)(arg0 + 0xB4))
+#define DQ (*(char **)(DO + 0x58))
+#define DR (*(char **)(DO + 0x5C))
 void fn_80094704(EObj *o) {
     extern s32 lbl_801FF684;
     typedef struct N3 { void *a; struct N3 *next; void *c; } N3;
