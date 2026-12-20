@@ -11,6 +11,14 @@ typedef struct FxSegB {
 } FxSegB;
 extern f32 fn_80103BF4(void *);
 extern f32 lbl_80201504;
+extern f32 lbl_80201510;
+extern f32 lbl_8020152C;
+extern f32 lbl_8020153C;
+extern f32 lbl_80201540;
+extern f64 lbl_80201548;
+extern f64 lbl_80201550;
+extern f64 lbl_80201558;
+extern u32 fn_80159278();
 static inline f32 segLen_E61FC(FxSegA *a, s32 i) {
     f32 v[6];
     f32 l = a->lens[i];
