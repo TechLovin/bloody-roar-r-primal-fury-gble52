@@ -3178,13 +3178,12 @@ s32 fn_8013C144(s32 arg0) {
     return -1;
 }
 
-s32 fn_8013C1F4(u32 arg0) {
+static inline s32 fn_8013C1F4_sub(u32 v) {
     extern M2C_UNK lbl_801FF048;
     extern M2C_UNK lbl_801FF06C;
     extern char lbl_801A58AC[];
     extern void OSReport(char *, ...);
     extern void fn_8016164C(M2C_UNK *, M2C_UNK, M2C_UNK *);
-    u32 v = arg0;
     s32 ret;
     switch (v) {
     case 0: ret = 30; break;
@@ -16018,8 +16017,9 @@ void fn_801584C4(char *obj, s32 val) {
     }
     cur = *(s32 *)(obj + 0x1c);
     if (cur != 0 && val != 0) {
-    } else if (cur == 0 && val == 0) {
-    } else {
+        return;
+    }
+    if (cur != 0 || val != 0) {
         *(s32 *)(obj + 0x1c) = val;
         if (val != 0) {
             u32 *r = *(u32 **)(*(char **)(obj + 8) + 0x58);
@@ -18741,10 +18741,7 @@ void fn_80161FDC(Nd161 *n) {
     if (p == n) {
         t->head = n->next0;
     } else {
-        while (1) {
-            if (p->next0 == n) break;
-            p = p->next0;
-        }
+        while (p->next0 != n) p = p->next0;
         p->next0 = n->next0;
     }
     fn_80154378(lbl_801FC30C, (s32)n);
@@ -21948,7 +21945,6 @@ s32 fn_80170798(RcObj *arg0) {
 }
 
 s32 fn_80170838(RcObj *arg0) {
-    RcObj *p;
     u32 r;
     if (arg0->unk54 == NULL) {
         return -1;
@@ -21958,12 +21954,11 @@ s32 fn_80170838(RcObj *arg0) {
     }
     r = --arg0->unk54->refs;
     if (r == 0) {
-        p = arg0->unk54;
-        if (p->dtor != NULL) {
-            p->dtor(p);
+        if (arg0->unk54->dtor != NULL) {
+            arg0->unk54->dtor(arg0->unk54);
         }
-        p->next = lbl_802000D8;
-        lbl_802000D8 = p;
+        arg0->unk54->next = lbl_802000D8;
+        lbl_802000D8 = arg0->unk54;
         lbl_8020005A -= 1;
     }
     arg0->unk54 = NULL;
