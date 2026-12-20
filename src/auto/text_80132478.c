@@ -6,8 +6,6 @@ extern f32 fn_800EC580();
 extern void fn_800EC634(f32);
 
 static inline f32 wrap132478(f32 x) {
-    f32 pad[2];
-    pad[0] = x;
     fn_800EC634(__fabsf(lbl_802019BC) > __fabsf(x) ? x : x / lbl_802019BC);
     return x - lbl_802019BC * fn_800EC580();
 }
@@ -32,8 +30,8 @@ void fn_80132478(u8 arg0, f32 *out, u32 r5, u32 r6, u32 r7, u32 r8, f32 farg0, f
         r5 = 0;
         r6 = 0x7F0000;
     }
-    if (r5 > 0x10000) { a = r5 - 0x10000; } else { a = 0; }
-    if (r6 > 0x10000) { b = r6 - 0x10000; } else { b = 0; }
+    if (r5 <= 0x10000) { a = 0; } else { a = r5 - 0x10000; }
+    if (r6 <= 0x10000) { b = 0; } else { b = r6 - 0x10000; }
     fx = lbl_802019D0 * (f32)a;
     fy = lbl_802019D0 * (f32)b;
     if (r8 != 0) {
