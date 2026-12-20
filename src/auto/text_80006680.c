@@ -2638,7 +2638,20 @@ void fn_80006BA0(void *arg0) {
 
 void fn_80006BC8(f32 *arg0) {
     extern s32 fn_80006854(f32, f32);
-    fn_80006854(arg0[1], sqrt_80006BC8(arg0[0] * arg0[0] + arg0[2] * arg0[2]));
+    extern f32 lbl_80200120;
+    extern f64 lbl_80200128;
+    extern f64 lbl_80200130;
+    volatile f32 y;
+    f32 d = arg0[0] * arg0[0] + arg0[2] * arg0[2];
+    if (d > lbl_80200120) {
+        f64 r = __frsqrte(d);
+        r = lbl_80200128 * r * (lbl_80200130 - ((f64) d * (r * r)));
+        r = lbl_80200128 * r * (lbl_80200130 - ((f64) d * (r * r)));
+        r = lbl_80200128 * r * (lbl_80200130 - ((f64) d * (r * r)));
+        y = (f32) ((f64) d * r);
+        d = y;
+    }
+    fn_80006854(arg0[1], d);
 }
 
 void fn_80006C5C(f32 *out, s32 x, s32 y) {
@@ -6009,13 +6022,12 @@ s32 fn_8000CCF4(char *name) {
     return 0;
 }
 
-s32 fn_8000CD90(s32 arg) {
+static inline char *fn_8000CD90_find(char *name) {
     extern char lbl_801AA3C0[];
     char **p;
     char *n;
     s32 s;
     char *e;
-    char *name = (char *)arg;
     s32 len;
     for (p = *(char ***)(lbl_801AA3C0 + 0x18); (e = *p) != (char *)1; p = (char **)p[2]) {
         s = (s32)name;
@@ -6026,12 +6038,14 @@ s32 fn_8000CD90(s32 arg) {
             s -= 0xF;
         }
         if (fn_800EEF54((s32)n, s) == 0) {
-            goto done;
+            return e;
         }
     }
-    e = 0;
-done:
-    if (e != 0) {
+    return 0;
+}
+
+s32 fn_8000CD90(s32 arg) {
+    if (fn_8000CD90_find((char *)arg) != 0) {
         return 0;
     }
     return 1;
@@ -6044,7 +6058,8 @@ u32 fn_8000CE28(char *name) {
     s32 s;
     char *e;
     s32 len;
-    for (p = *(char ***)(lbl_801AA3C0 + 0x18); (e = *p) != (char *)1; p = (char **)p[2]) {
+    p = *(char ***)(lbl_801AA3C0 + 0x18);
+    while ((e = *p) != (char *)1) {
         s = (s32)name;
         n = e + 0x1C;
         len = strlen((char *)s);
@@ -6052,12 +6067,15 @@ u32 fn_8000CE28(char *name) {
             s = len + s;
             s -= 0xF;
         }
-        if (fn_800EEF54((s32)n, s) == 0) {
-            goto done;
+        if (fn_800EEF54((s32)n, s) != 0) {
+            p = (char **)p[2];
+            continue;
         }
+        break;
     }
-    e = 0;
-done:
+    if (e == (char *)1) {
+        e = 0;
+    }
     if (e == 0) {
         return 0;
     }
@@ -34520,27 +34538,25 @@ void fn_80053DAC(A53DAC *a, B53DAC *b, s32 c) {
 void fn_80054064(char *a) {
     E54 *p = (E54 *)a;
     s32 i = 0;
-    s32 f;
-    while (i < lbl_801AAFF8.f54) {
-        f = p->f38;
+    for (; i < lbl_801AAFF8.f54; p = (E54 *)((char *)p + 4), i++) {
+        s32 f = p->f38;
         if (f != 0 && p->f48 < 0) {
+            s32 g;
             if (f & 2) {
                 p->f48 = 1;
             }
-            f = p->f38;
-            if (f & 4) {
+            g = p->f38;
+            if (g & 4) {
                 a += i * 4;
                 ((E54 *)a)->f48 = 0;
                 return;
             }
-            if (f & 8) {
+            if (g & 8) {
                 a += i * 4;
                 ((E54 *)a)->f48 = 0;
                 return;
             }
         }
-        p = (E54 *)((char *)p + 4);
-        i++;
     }
 }
 
