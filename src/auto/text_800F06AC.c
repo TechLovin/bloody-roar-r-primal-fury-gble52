@@ -3519,23 +3519,26 @@ s32 fn_800F60DC(s32 arg0) {
 
 s32 fn_800F6188(void *p, s32 len, u32 type) {
     u8 *buf = p;
-    volatile u32 *reg = (u32 *)0xCC006800;
+    u8 *src = buf;
     u32 data;
     s32 i;
 
     if (type != 0) {
+        i = 0;
         data = 0;
-        for (i = 0; i < len; i++) {
-            data |= buf[i] << ((3 - i) * 8);
+        while (i < len) {
+            data |= *src++ << ((3 - i) * 8);
+            i++;
         }
-        reg[0x38 / 4] = data;
+        *(volatile u32 *)0xCC006838 = data;
     }
-    reg[0x34 / 4] = (type * 4) | 1 | ((len - 1) * 16);
-    while (reg[0x34 / 4] & 1) {
+    *(volatile u32 *)0xCC006834 = (type * 4) | 1 | ((len - 1) * 16);
+    while (*(volatile u32 *)0xCC006834 & 1) {
     }
     if (type == 0) {
-        data = reg[0x38 / 4];
-        for (i = 0; i < len; i++) {
+        i = 0;
+        data = *(volatile u32 *)0xCC006838;
+        for (; i < len; i++) {
             *buf++ = data >> ((3 - i) * 8);
         }
     }
@@ -5885,7 +5888,7 @@ void __OSResetSWInterruptHandler(void) {
 extern s64 lbl_801FF9C0;
 extern s64 __OSStartTime;
 s32 fn_800FB6F4(void) {
-    extern long long fn_800EC1E8(long long, long long);
+    extern unsigned long long fn_800EC1E8(unsigned long long, unsigned long long);
     s32 enabled;
     s32 state;
     s64 now;
@@ -14941,23 +14944,6 @@ s32 fn_8010F4B8(void *arg0, s32 *arg1) {
     return bad;
 }
 
-#pragma always_inline on
-static inline void fn_8010F6F8_sum(u16 *w, s32 len, u16 *osum, u16 *oinv) {
-    u16 sum, inv;
-    sum = 0;
-    inv = 0;
-    for (len /= 2; len > 0; len--) {
-        sum += *w;
-        inv += ~*w;
-        w++;
-    }
-    if (sum == 0xFFFF) sum = 0;
-    if (inv == 0xFFFF) inv = 0;
-    *osum = sum;
-    *oinv = inv;
-}
-#pragma always_inline reset
-
 s32 fn_8010F6F8(u8 *arg0, s32 *arg1) {
     u8 *bufs[2];
     s32 i;
@@ -14965,19 +14951,9 @@ s32 fn_8010F6F8(u8 *arg0, s32 *arg1) {
     s32 idx = 0;
     for (i = 0; i < 2; i++) {
         u8 *p = *(u8 **)(arg0 + 0x80) + ((i + 3) << 13);
-        u16 *w = (u16 *)(p + 4);
-        u16 sum = 0;
-        u16 inv = 0;
-        s32 n = 0x1FFC / 2;
-        s32 j;
+        u16 sum, inv;
         bufs[i] = p;
-        for (j = 0; j < n; j++) {
-            u16 v = w[j];
-            sum += v;
-            inv += ~v;
-        }
-        if (sum == 0xFFFF) sum = 0;
-        if (inv == 0xFFFF) inv = 0;
+        fn_8010F6F8_sum((u16 *)(p + 4), 0x1FFC, &sum, &inv);
         if (*(u16 *)p != sum || *(u16 *)(p + 2) != inv) {
             *(u8 **)(arg0 + 0x88) = 0;
             idx = i;
