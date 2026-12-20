@@ -7,7 +7,7 @@ typedef struct { u16 id; u8 b2; u8 b3; s8 b4; u8 b5; s16 off; u8 b8; u8 pad[3]; 
 extern Ent80122088 *fn_80128BB4(u16, u16 *);
 extern u8 fn_801352B8(s32, u8);
 extern s32 fn_80121E90(s32, s32, u8);
-extern s32 fn_80122474(u16, s16, s32, s32, s32, s32, u8, s32, u8, u8, u16, u16, u8, u8, s32);
+extern s32 fn_80122474();
 extern s32 fn_8012C568(u16, u8, s32, s32, s32, s32, u8, s32, u8, u8, u16, u16, u8, u8, u8, s32);
 extern s32 fn_8012CD60(void *);
 extern u8 *lbl_801FFCE8;
