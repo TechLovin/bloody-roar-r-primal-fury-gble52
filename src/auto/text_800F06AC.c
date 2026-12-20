@@ -1117,6 +1117,7 @@ void fn_800F1650(void *arg0, s32 arg1) {
 }
 
 extern char lbl_801CDE28[];
+#pragma scheduling off
 s32 TRKInitializeMessageBuffers(void) {
     char *p;
     int i = 0;
@@ -1131,7 +1132,7 @@ s32 TRKInitializeMessageBuffers(void) {
     } while (i < 3);
     return 0;
 }
-
+#pragma scheduling reset
 s32 fn_800F16D0(s32 *arg0, void **arg1) {
     s32 ret = 0x300;
     s32 i;
@@ -9071,7 +9072,8 @@ void fn_80103268(s32, s32, f32, f32);
 #pragma scheduling off
 void fn_801031F8(s32 arg0, s32 arg1, f32 farg0) {
     f32 a = fn_800F04D8(farg0);
-    fn_80103268(arg0, arg1, a, fn_800F0344(farg0));
+    f32 b = fn_800F0344(farg0);
+    fn_80103268(arg0, arg1, a, b);
 }
 #pragma scheduling reset
 void fn_80103B98(Vec3_ *a, Vec3_ *b);
@@ -13044,14 +13046,14 @@ s32 fn_8010AA88(void) {
     return lbl_801FFB8C;
 }
 
+extern volatile u16 __PERegs[] : 0xCC005000;
 void fn_8010AA90(u32 unused, void *arg1) {
     u8 ctx[0x2C8];
     void OSClearContext(void *);
     void OSSetCurrentContext(void *);
-    volatile u16 *pe = (volatile u16 *)0xCC005000;
-    u16 reg = pe[5];
+    u16 reg = __PERegs[5];
     reg = (reg & ~0x88) | 0x20;
-    pe[5] = reg;
+    __PERegs[5] = reg;
     OSClearContext(ctx);
     OSSetCurrentContext(ctx);
     if ((u32) lbl_801FFB88 != 0) {
@@ -16599,18 +16601,19 @@ void fn_801132A4(s32 arg0, u32 arg1) {
     }
 }
 
+#pragma scheduling off
 s32 fn_80113328(s32 arg0, s32 arg1) {
     Slot801D1120 *s = lbl_801D1120;
     s32 ret = 0;
     if (fn_80114A70(arg0, arg1, fn_801132A4) != 0) {
         s[arg0].unk14 = 0;
+        ret = 1;
         s[arg0].unk10 = 0;
         s[arg0].unkC = 0;
-        ret = 1;
     }
     return ret;
 }
-
+#pragma scheduling reset
 extern s32 fn_80114A70(s32, s32, void *);
 extern void fn_801132A4(s32, u32);
 extern void *memset(void *, int, unsigned long);
