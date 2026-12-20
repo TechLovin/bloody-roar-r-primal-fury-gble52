@@ -5834,6 +5834,7 @@ void fn_8000C868(void) {
 
 void fn_8000C874(s32 arg0) {
     extern s32 fn_80007DC4(s16, s32);
+    extern s16 rd_s16(s16 *);
     extern char lbl_801AA3C0[];
     char *p = lbl_801AA3C0;
     if (arg0 == 0) {
@@ -5850,13 +5851,11 @@ void fn_8000C874(s32 arg0) {
     } else {
         s16 *q = (s16 *)(p + 2);
         char *n;
-        s32 v;
         *(s32 *)(p + 8) = 0;
         *(s32 *)(p + 4) = 0;
         *(s16 *)(p + 0) = 0;
         *q = arg0;
-        v = fn_80007DC4(q[0], 0x2C);
-        *(s32 *)(p + 0xC) = v;
+        *(s32 *)(p + 0xC) = fn_80007DC4(rd_s16(q), 0x2C);
         n = p + 0x10;
         *(s32 *)n = 1;
         *(char **)(p + 0x14) = n;
@@ -55305,14 +55304,16 @@ void fn_800A6B0C(u32 arg0) {
     extern u8 *lbl_801FF710;
     u8 *q;
     u8 *p;
+    u8 b;
     if (*(u32 *)(lbl_801A8D78 + 0x3C) == 0 && lbl_801FF710 != NULL) {
         q = *(u8 **)(lbl_801FF710 + 0x2C);
         if (q != NULL) {
             *(u8 **)(lbl_801FF710 + 0x2C) = q + 1;
             *q = 0x81;
+            b = arg0 >> 8;
             p = *(u8 **)(lbl_801FF710 + 0x2C);
             p[3] = arg0;
-            p[2] = arg0 >> 8;
+            p[2] = b;
             p[1] = arg0 >> 16;
             p[0] = arg0 >> 24;
             *(u8 **)(lbl_801FF710 + 0x2C) = p + 4;
@@ -55752,6 +55753,7 @@ void fn_800A7A8C(u32 arg0) {
     }
 }
 
+#pragma scheduling off
 void fn_800A7B30(u32 arg0) {
     extern struct { u8 pad[0x2C]; u8 *cur; } *lbl_801FF710;
     u8 *p;
@@ -55775,7 +55777,7 @@ void fn_800A7B30(u32 arg0) {
         }
     }
 }
-
+#pragma scheduling reset
 void fn_800A7BD4(s16 arg0, s16 arg1, s16 arg2, s16 arg3) {
     extern u8 lbl_801A8D78[];
     extern SndBuf711 *lbl_801FF710;
@@ -65654,7 +65656,6 @@ s32 fn_800C43D4(s32 a, s32 b, s32 c, s32 d) {
         case -14:
         case -13:
         case -12:
-        case -11:
         default:
             ret = 0x1F;
             break;
@@ -69949,7 +69950,6 @@ s32 fn_800D8BAC(s32 a, s32 b, s32 arg2) {
 }
 
 s32 *fn_800D8BE8(s32 a, u8 *arg1, s32 *arg2) {
-    extern void fn_80008544(s32, s32, s32);
     extern u32 fn_800C5B7C(void *, void *, s32);
     u32 r;
     *(s32 *)(lbl_801A8D78 + 0x60) = *arg2;
