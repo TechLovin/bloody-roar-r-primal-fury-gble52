@@ -979,6 +979,23 @@ extern void *memcpy(void *, const void *, u32);
 static inline void cp8003F018(u32 n, void *src, void *dst) {
     memcpy(dst, src, n);
 }
+static inline void cp8003E6FCHalf(S8003F018Src *p, u8 *d) {
+    memcpy(*(void **)(d + 8), p->f30->f18, *(u32 *)(d + 0xc));
+    if ((*(u32 *)((u8 *)p + 0x20) & 0xF) == 0) {
+        memcpy(*(void **)(d + 0x10), p->f48, *(u32 *)(d + 0x1c));
+        memcpy(*(void **)(d + 0x28), p->f50, *(u32 *)(d + 0x34));
+    } else if (*(void **)((u8 *)p + 0x108) == p->f48) {
+        memcpy(*(void **)(d + 0x10), p->f48, *(u32 *)(d + 0x1c));
+        memcpy(*(void **)(d + 0x28), p->f50, *(u32 *)(d + 0x34));
+    } else if (*(void **)((u8 *)p + 0x108) == p->f78) {
+        memcpy(*(void **)(d + 0x14), p->f78, *(u32 *)(d + 0x20));
+        memcpy(*(void **)(d + 0x2c), p->f80, *(u32 *)(d + 0x38));
+    } else {
+        memcpy(*(void **)(d + 0x18), p->fd8, *(u32 *)(d + 0x24));
+        memcpy(*(void **)(d + 0x30), p->fe0, *(u32 *)(d + 0x3c));
+    }
+    memcpy(*(void **)(d + 0x40), p->f148, *(u32 *)(d + 0x4c));
+}
 typedef struct S800C16C0 { s32 f0; s32 f4; s16 f8; } S800C16C0;
 typedef struct { u8 pad[0x18]; s32 tbl[18]; } Fn36D40Str;
 #define RW(p, o) (*(u32 *)((u8 *)(p) + (o)))
@@ -26900,9 +26917,9 @@ void fn_8003D61C(void *arg0) {
     extern void fn_80041C20();
     extern void fn_80041C98();
     extern void fn_80041C5C();
+    s32 v = 0;
     s32 *p = arg0;
     char *s = lbl_8017EFE0;
-    u32 v = 0;
     if (p[1] == 0) {
         v = lbl_801AA188[0x12];
     }
@@ -31257,9 +31274,9 @@ s32 fn_80048284(Fn48764Ctx *arg0, s32 arg1, s32 arg2) {
     extern f32 lbl_80200894;
     extern s32 fn_80006BA0(void *);
     extern f32 fn_80103BF4(void *);
-    f32 pad[7];
-    f32 c[3];
     f32 buf[16];
+    f32 c[3];
+    f32 pad[9];
     s32 flags;
     s32 ok;
     char *o;
@@ -31267,6 +31284,7 @@ s32 fn_80048284(Fn48764Ctx *arg0, s32 arg1, s32 arg2) {
     f32 *src;
     f32 len;
     s16 d;
+    s32 m;
 
     var_r30 = 0;
     if (arg1 < 0) {
@@ -31311,7 +31329,8 @@ s32 fn_80048284(Fn48764Ctx *arg0, s32 arg1, s32 arg2) {
             buf[2] *= len;
         }
         d = (s16)(-fn_80006BA0(buf) + 0x4000) - lbl_801FF548;
-        if ((d >> 31 ^ d) - (d >> 31) < arg2) {
+        m = d >> 31;
+        if ((m ^ d) - m < arg2) {
             var_r30 = 1;
         }
     }
@@ -75872,14 +75891,14 @@ void fn_800E9174(u8 *arg0, u16 arg1, s32 arg2) {
 
 void fn_800E9328(u8 *arg0, u16 arg1, s32 arg2) {
     s32 sp1C;
-    u8 *e;
-    u8 *cur;
-    s32 rem;
-    u32 need;
-    s32 size;
+    s32 *p;
     s32 *data;
     s32 base;
-    s32 *p;
+    s32 size;
+    u32 need;
+    u8 *cur;
+    u8 *e;
+    s32 rem;
 
     fn_800EB5F4(*(u8 **)(arg0 + 0x100), arg2);
     p = *(s32 **)(arg0 + 0x100);
@@ -75891,7 +75910,7 @@ void fn_800E9328(u8 *arg0, u16 arg1, s32 arg2) {
         fn_800FA854(lbl_801CC700, &sp1C, 1);
     }
     fn_80178410(data, *(u8 **)(arg0 + 0x108), *(u8 *)(arg0 + 0x3C), arg1, base, arg0 + 0xC0);
-    cur = *(u8 **)(arg0 + *(u8 *)(arg0 + 0x3C) * 0x18 + 0xAC);
+    cur = ((Ring800E9328 *)arg0)->ent[((Ring800E9328 *)arg0)->m3C].p;
     if (*(u32 *)(arg0 + 0x128) + 1 == *(u32 *)(arg0 + 0x6C) && *(u32 *)(arg0 + 0x120) + 1 >= *(u32 *)(arg0 + 0x18)) {
         rem = 0x3C0 - ((cur - *(u8 **)(arg0 + 0x104)) % 0x3C0);
         if (rem != 0x3C0) {
