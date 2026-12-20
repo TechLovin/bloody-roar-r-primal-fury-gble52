@@ -222,7 +222,7 @@ typedef struct HudSelf { u8 pad0[4]; u32 flags; HudSrc *x; HudSrc *y; u8 pad10[0
 #define EF(o) (*(f32 *)((char *)e + (o)))
 #define EP(o) (*(void **)((char *)e + (o)))
 #define REMOVE() do { \
-    s32 *prev = (s32 *)EP(8); s32 *blk = e - 1; s32 *next = (s32 *)EP(0xC); \
+    s32 *next = (s32 *)EP(0xC); s32 *blk = e - 1; s32 *prev = (s32 *)EP(8); \
     s32 **fl; \
     prev[2] = (s32)next; next[1] = (s32)prev; \
     fl = lbl_801FF83C; \
