@@ -18309,7 +18309,8 @@ void fn_80160FD4(u8 *arg0) {
     s32 i;
     u8 *s;
     if (arg0[0x3D] != 7) {
-        if (fn_8015B534(*(void **)(arg0 + 0x40)) == 1) {
+        switch (fn_8015B534(*(void **)(arg0 + 0x40))) {
+        case 1:
             if (arg0[0x3D] == 1) {
                 s = *(u8 **)(arg0 + 0x40);
                 if (s[0xE] != 1 && s[0x11] == 1) {
@@ -18325,8 +18326,10 @@ void fn_80160FD4(u8 *arg0) {
                 }
                 r4 = 0x100;
             }
-        } else {
+            break;
+        default:
             r4 = 0x100;
+            break;
         }
     }
     for (i = 0; i < 3; i++) {
@@ -18362,15 +18365,18 @@ void fn_80160FD4(u8 *arg0) {
 second:
     r4 = 0;
     if (arg0[0x5D] != 7) {
-        if (fn_8015B534(*(void **)(arg0 + 0x60)) == 1) {
+        switch (fn_8015B534(*(void **)(arg0 + 0x60))) {
+        case 1:
             s = *(u8 **)(arg0 + 0x60);
             if (s[0x1A] != 1 && s[0x1D] == 1) {
                 arg0[0x1D] = 1;
                 return;
             }
             r4 = 0x100;
-        } else {
+            break;
+        default:
             r4 = 0x100;
+            break;
         }
     }
     for (i = 0; i < 3; i++) {
