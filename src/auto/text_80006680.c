@@ -8141,16 +8141,20 @@ void fn_800105A8(void) {
         } else {
             n = lbl_801AA440.fC;
             i = 0;
-            while ((v = (u32 *)*n) != (u32 *)1) {
-                if (i == 0) {
-                    goto found;
+            for (;;) {
+                v = (u32 *)*n;
+                if (v == (u32 *)1) {
+                    v = NULL;
+                    break;
                 }
-                n = *(u32 **)(n + 2);
-                i++;
+                if (i != 0) {
+                    n = *(u32 **)(n + 2);
+                    i++;
+                    continue;
+                }
+                break;
             }
-            v = NULL;
         }
-    found:
         o = v;
         if (v == NULL) {
             break;
@@ -9785,19 +9789,22 @@ void fn_80013E24(f32 *arg0, f32 *arg1);
 s32 fn_80013E48(void *arg0, f32 *arg1, f32 *arg2) {
     f32 sp[2];
     void *p;
+    s32 ret;
     sp[0] = lbl_80200298;
     sp[1] = lbl_8020029C;
     for (p = *(void **)((char *)arg0 + 0x30); p != NULL; p = *(void **)((char *)p + 8)) {
         fn_80140008(p, 6, 0xFFFF, fn_80013E24, 2, sp);
     }
-    if (sp[1] < lbl_80200298) {
+    if (sp[1] >= lbl_80200298) {
+        *arg1 = sp[0];
+        *arg2 = sp[1];
+        ret = 0;
+    } else {
         *arg1 = lbl_80200298;
         *arg2 = lbl_8020029C;
-        return -1;
+        ret = -1;
     }
-    *arg1 = sp[0];
-    *arg2 = sp[1];
-    return 0;
+    return ret;
 }
 
 #pragma dont_inline on
@@ -41094,19 +41101,22 @@ typedef u32 *(*fn_8006D558_cb)(u8 *, u8 *, u32 *);
 u32 *fn_8006D558(u8 *arg0, u32 *arg1, u32 *arg2) {
     extern u8 lbl_801856A8[];
     u8 *s = *(u8 **)(arg0 + 0x10);
+    u8 *p;
+    u32 *r5 = arg2;
     *(s32 *)(s + 0xC) = 0;
     if (*(u32 *)(s + 0x10) & 0x200) {
         *(s32 *)(s + 0xC) = 0x200;
         *(s32 *)(*(u8 **)(arg0 + 0x10) + 4) = 0xFFFC0001;
         s = *(u8 **)(arg0 + 0x10);
-        arg2 = *(u32 **)(s + 0x14);
-        if (arg2 != NULL) {
-            u8 *p = s + 0x60;
-            while ((arg2 = ((u32 *(*)(u8 *, u8 *, u32 *))*(u32 *)(lbl_801856A8 + ((*arg2 >> 22) & 0x3FC)))(arg0, p, arg2)) != NULL) {
-            }
+        r5 = *(u32 **)(s + 0x14);
+        p = s + 0x60;
+        if (r5 != NULL) {
+            do {
+                r5 = ((u32 *(*)(u8 *, u8 *, u32 *))*(u32 *)(lbl_801856A8 + ((*r5 >> 22) & 0x3FC)))(arg0, p, r5);
+            } while (r5 != NULL);
         }
     }
-    return arg2;
+    return r5;
 }
 
 extern char lbl_801857C8[];
@@ -70896,7 +70906,6 @@ s32 *fn_800DAB18(s32 a, u8 *arg1, s32 *arg2) {
 }
 
 s32 *fn_800DB118(s32 a, u8 *arg1, s32 *arg2) {
-    extern void fn_80008544(s32, s32, s32);
     extern s32 fn_800C5B7C(void *, void *, s32);
     extern void fn_801038DC(s32, f32 *, void *);
     s32 y;
