@@ -6211,12 +6211,13 @@ u32 fn_8000CEC0(s32 arg, s32 arg1) {
             s -= 0xF;
         }
         if (fn_800EEF54((s32)n, s) == 0) {
-            goto done;
+            break;
         }
         p = (char **)p[2];
     }
-    e = 0;
-done:
+    if (e == (char *)1) {
+        e = 0;
+    }
     if (e == 0) {
         return 0;
     }
@@ -27936,7 +27937,6 @@ void fn_8003FE3C(s32 arg0, s32 arg1) {
     }
     fn_80009A48(0);
 }
-#pragma scheduling reset
 void fn_8003FF2C(s32 arg0) {
     extern s32 lbl_801ABFF8[];
     lbl_801ABFF8[0] = 0;
@@ -55597,28 +55597,12 @@ void fn_800A72F0(u32 arg0, u32 arg1, u32 arg2, u32 arg3) {
     extern u8 lbl_801A8D78[];
     extern SndBuf711 *lbl_801FF710;
     u8 *q;
-    u8 *p;
-    u8 t;
     if (((u32 *)lbl_801A8D78)[15] == 0 && lbl_801FF710 != NULL && lbl_801FF710->cur != NULL) {
-        p = lbl_801FF710->cur;
-        lbl_801FF710->cur = p + 1;
-        *p = 0x86;
-        t = arg1 >> 8;
-        q = lbl_801FF710->cur;
-        q[3] = arg1;
-        q[2] = t;
-        q[1] = arg1 >> 16;
-        q[0] = arg1 >> 24;
-        lbl_801FF710->cur = q + 4;
+        *lbl_801FF710->cur++ = 0x86;
+        SndBuf711_put32(&lbl_801FF710, arg1);
         *(u32 *)lbl_801FF710->cur = arg2;
         lbl_801FF710->cur += 4;
-        t = arg3 >> 8;
-        q = lbl_801FF710->cur;
-        q[3] = arg3;
-        q[2] = t;
-        q[1] = arg3 >> 16;
-        q[0] = arg3 >> 24;
-        lbl_801FF710->cur = q + 4;
+        SndBuf711_put32(&lbl_801FF710, arg3);
         if (((u32 *)lbl_801A8D78)[15] == 0 && lbl_801FF710 != NULL) {
             q = lbl_801FF710->cur;
             if (q != NULL) {
