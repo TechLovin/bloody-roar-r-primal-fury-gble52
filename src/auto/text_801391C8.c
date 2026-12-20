@@ -3206,6 +3206,10 @@ static inline s32 fn_8013C1F4_sub(u32 v) {
     return ret;
 }
 
+s32 fn_8013C1F4(u32 arg0) {
+    return fn_8013C1F4_sub(arg0);
+}
+
 s32 fn_8013C2B0(u32 arg0) {
     extern M2C_UNK lbl_801FF048;
     extern M2C_UNK lbl_801FF060;
@@ -21945,6 +21949,7 @@ s32 fn_80170798(RcObj *arg0) {
 }
 
 s32 fn_80170838(RcObj *arg0) {
+    RcObj *p;
     u32 r;
     if (arg0->unk54 == NULL) {
         return -1;
@@ -21954,11 +21959,12 @@ s32 fn_80170838(RcObj *arg0) {
     }
     r = --arg0->unk54->refs;
     if (r == 0) {
-        if (arg0->unk54->dtor != NULL) {
-            arg0->unk54->dtor(arg0->unk54);
+        p = arg0->unk54;
+        if (p->dtor != NULL) {
+            p->dtor(p);
         }
-        arg0->unk54->next = lbl_802000D8;
-        lbl_802000D8 = arg0->unk54;
+        p->next = lbl_802000D8;
+        lbl_802000D8 = p;
         lbl_8020005A -= 1;
     }
     arg0->unk54 = NULL;
