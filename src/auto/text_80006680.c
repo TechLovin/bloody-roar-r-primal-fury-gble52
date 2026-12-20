@@ -5946,10 +5946,11 @@ s32 fn_8000CAD4(s32 arg0) {
     return old;
 }
 
-s32 fn_8000CAEC(s32 a, s32 b, s32 c) {
+s32 fn_8000CAEC(s32 a, s32 b, s32 c, u32 d) {
     extern char lbl_801AA3C0[];
     extern s32 fn_8000CB28(s32, s32, s32);
-    if (*(u32 *)(lbl_801AA3C0 + 8) == 0) {
+    d = *(u32 *)(lbl_801AA3C0 + 8);
+    if (d == 0) {
         return 0;
     }
     return fn_8000CB28(a, b, c);
@@ -19141,7 +19142,6 @@ void fn_8002A130(s32 *arg0, u32 mask, u32 op, u32 id) {
 }
 
 extern s32 fn_800083E8(s32);
-extern void fn_80008544(s32, s32, s32);
 extern u8 lbl_801AB6B0[];
 extern void fn_8002A130(s32 *, u32, u32, u32);
 void fn_8002A8E4(void) {
@@ -60416,12 +60416,16 @@ s32 fn_800B7768(f32 *a, f32 *b, f32 f) {
 
 void fn_800B77AC(f32 *a, f32 *b, f32 *c, f32 t) {
     f32 d[3];
-    f32 *p;
-    int i;
-    p = d;
-    for (i = 0; i < 3; i++) p[i] = b[i] - a[i];
-    for (i = 0; i < 3; i++) p[i] *= t;
-    for (i = 0; i < 3; i++) c[i] = a[i] + p[i];
+    f32 e[1];
+    d[0] = b[0] - a[0];
+    d[1] = b[1] - a[1];
+    d[2] = b[2] - a[2];
+    d[0] *= t;
+    d[1] *= t;
+    d[2] *= t;
+    c[0] = a[0] + d[0];
+    c[1] = a[1] + d[1];
+    c[2] = a[2] + d[2];
 }
 
 extern f32 lbl_80201200;
