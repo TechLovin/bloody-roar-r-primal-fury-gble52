@@ -5424,19 +5424,20 @@ s32 fn_800FA93C(s32 arg0) {
 }
 
 extern void __OSUnhandledException(u8, u32 *, u32, u32);
+extern volatile u16 __CCRegs[] : 0xCC000000;
+extern volatile u16 __MEMRegs[] : 0xCC004000;
+#pragma scheduling off
 void MEMIntrruptHandler(s32 interrupt, void *context) {
-    volatile u16 *hw = (volatile u16 *)0xCC000000;
-    volatile u16 *mem = (volatile u16 *)0xCC004000;
-    u32 addr = ((hw[0x2012] & 0x3FF) << 16) | mem[0x11];
-    u32 cause = mem[0xF];
-    mem[0x10] = 0;
+    u32 addr = ((__CCRegs[0x2012] & 0x3FF) << 16) | __MEMRegs[0x11];
+    u32 cause = __MEMRegs[0xF];
+    __MEMRegs[0x10] = 0;
     if (__OSErrorTable[15]) {
         ((void (*)(s32, void *, ...))__OSErrorTable[15])(15, context, cause, addr);
         return;
     }
     __OSUnhandledException(15, context, cause, addr);
 }
-
+#pragma scheduling reset
 extern u8 Config24MB[];
 extern u8 Config48MB[];
 extern OSResetFn ResetFunctionInfo_8019FF60;
@@ -16225,12 +16226,13 @@ void fn_80112600(void) {
     }
 }
 
+extern volatile u32 __PIRegs[] : 0xCC003000;
 void fn_80112630(u32 unused, void *arg1) {
     extern void (*lbl_801FFBF4)(void);
     u8 ctx[0x2C8];
     void OSClearContext(void *);
     void OSSetCurrentContext(void *);
-    *(volatile s32 *)0xCC003000 = 0x1000;
+    __PIRegs[0] = 0x1000;
     if (lbl_801FFBF4 != 0) {
         OSClearContext(ctx);
         OSSetCurrentContext(ctx);
@@ -17953,7 +17955,9 @@ void fn_801158B0(void) {
     extern s32 lbl_801FFC38;
     extern s32 lbl_801FFC3C;
     extern s32 lbl_801FFC40;
-    if (fn_80114C8C(lbl_801FFC24) != 0) {
+    if (fn_80114C8C(lbl_801FFC24) == 0) {
+        lbl_801FFC34 = 0x87;
+    } else {
         lbl_801FEFB4 = 1;
         lbl_801FFC24 = 0;
         lbl_801FFC20 = 0;
@@ -17965,8 +17969,6 @@ void fn_801158B0(void) {
         lbl_801FFC3C = 0;
         lbl_801FFC40 = 0;
         lbl_801FFC38 = 0;
-    } else {
-        lbl_801FFC34 = 0x87;
     }
 }
 
