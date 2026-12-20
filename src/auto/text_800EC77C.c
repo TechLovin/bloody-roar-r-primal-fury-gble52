@@ -261,8 +261,9 @@ s32 __flush_buffer(FlushFile *f, s32 *arg1) {
     s32 n = f->unk20 - f->unk18;
     if (n != 0) {
         f->unk24 = n;
-        if (((u32) f->flags5 << 24 >> 27) & 1) {
-            n = 0;
+        switch ((f->flags5 >> 3) & 1) {
+            case 1:
+                break;
         }
         r = f->unk3C(f->unk0, f->unk18, &f->unk24, f->unk44);
         if (arg1 != NULL) {
@@ -420,8 +421,8 @@ void fn_800ED1CC(void *dst0, const void *src0, unsigned long n) {
 }
 
 void fn_800ED27C(void *dst0, const void *src0, unsigned long n) {
-    unsigned long i, v1, v2;
     unsigned int src_offset, left_shift, right_shift;
+    unsigned long i, v1, v2;
     unsigned char *dst = dst0;
     const unsigned char *src = src0;
     unsigned long *wd, *ws;
@@ -466,12 +467,13 @@ void fn_800ED27C(void *dst0, const void *src0, unsigned long n) {
 void fn_800ED340(void *dst, const void *src, unsigned long n)
 {
     unsigned long i;
-    const unsigned char *s;
-    unsigned char *d;
+    const unsigned char *s = (const unsigned char *)src;
+    unsigned char *d = (unsigned char *)dst;
 
-    d = (unsigned char *)dst + n;
-    s = (const unsigned char *)src + n;
-    if ((i = (unsigned long)d & 3) != 0) {
+    d += n;
+    i = (unsigned long)d & 3;
+    s += n;
+    if (i) {
         n -= i;
         do {
             *--d = *--s;
@@ -541,8 +543,8 @@ void fn_800ED3EC(void *dst, const void *src, unsigned long n)
             *++ld = *++ls;
         } while (--i);
     }
-    s = (const unsigned char *)ls + 3;
     d = (unsigned char *)ld + 3;
+    s = (const unsigned char *)ls + 3;
     n &= 3;
     if (n) {
         do {
@@ -588,19 +590,19 @@ s32 vprintf(const char *fmt, va_list args) {
     return __pformatter(__FileWrite, f, fmt, args);
 }
 
+#pragma scheduling off
 void fn_800ED674(s32 *p, void *src, u32 n) {
-    StrCtx *c = (StrCtx *)p;
     u32 len;
-    if (c->count + n <= c->max) {
+    s32 pos = p[2];
+    if (pos + n <= (u32)p[1]) {
         len = n;
     } else {
-        len = c->max - c->count;
+        len = p[1] - pos;
     }
-    memcpy(c->s + c->count, src, len);
-    c->count += len;
-    return;
+    memcpy(p[0] + pos, src, len);
+    p[2] += len;
 }
-
+#pragma scheduling reset
 s32 __FileWrite(s32 file, void *buf, u32 n) {
     if (n == (u32)fwrite(buf, 1, n, file)) {
         return file;
@@ -621,6 +623,8 @@ s32 __pformatter(void *WriteProc, void *WriteProcArg, const char *format_str, va
     extern char *long2str_800EE7B4(s32 num, char *buff, print_format *format);
     extern char *float2str(__va_list_struct *arg, char *buff, print_format *format, int unused);
     typedef u32 (*WriteFn)(void *, const char *, u32);
+    long long_num;
+    long long long_long_num;
     int num_chars;
     int chars_written;
     int total;
@@ -630,8 +634,6 @@ s32 __pformatter(void *WriteProc, void *WriteProcArg, const char *format_str, va
     char buff[512];
     char *buff_ptr;
     char fill_char = ' ';
-    long long_num;
-    long long long_long_num;
 
     format_ptr = format_str;
     chars_written = 0;
@@ -805,7 +807,7 @@ char *float2str(__va_list_struct *arg, char *buff, print_format *format, int unu
     s32 m;
     s32 i;
     s32 digits;
-    s8 sign;
+    s32 sign;
 
     if (format->argument_options == 5) {
         num = *(f64 *)__va_arg(arg, 3);
@@ -877,9 +879,9 @@ char *float2str(__va_list_struct *arg, char *buff, print_format *format, int unu
         if (dec.sig.length > format->precision + 1) {
             fn_800EE3A0(&dec, format->precision + 1);
         }
-        n = dec.exp;
         sign = '+';
-        if (dec.exp < 0) {
+        n = dec.exp;
+        if (n < 0) {
             n = -n;
             sign = '-';
         }
@@ -887,7 +889,7 @@ char *float2str(__va_list_struct *arg, char *buff, print_format *format, int unu
             *--p = n % 10 + '0';
             n /= 10;
         }
-        *--p = sign;
+        *--p = (char)sign;
         *--p = format->conversion_char;
         if (buff - p + format->precision > 509) {
             return 0;
@@ -897,8 +899,9 @@ char *float2str(__va_list_struct *arg, char *buff, print_format *format, int unu
                 *--p = '0';
             }
         }
+        q = (char *)dec.sig.text + dec.sig.length;
         for (n = dec.sig.length; --n;) {
-            *--p = dec.sig.text[n];
+            *--p = *--q;
         }
         if (format->precision != 0 || format->alternate_form) {
             *--p = '.';
@@ -993,8 +996,7 @@ zero:
     while (digits != 0) {
         t = *(unsigned char *)--p + carry;
         c = t - '0';
-        carry = (c > 9);
-        if (carry || c == 0) {
+        if ((carry = (c > 9)) || c == 0) {
             digits--;
             continue;
         }
@@ -1372,7 +1374,6 @@ char *strchr(const char *s, int c) {
 
 s32 fn_800EEF54(const unsigned char *p1, const unsigned char *p2) {
     unsigned long c1, c2, n;
-    unsigned long a1;
     const unsigned long *w1, *w2;
     unsigned long v1, v2;
 
@@ -1381,13 +1382,12 @@ s32 fn_800EEF54(const unsigned char *p1, const unsigned char *p2) {
     if (c1 - c2) {
         return c1 - c2;
     }
-    a1 = (unsigned long)p1 & 3;
-    if (((unsigned long)p2 & 3) == a1) {
-        if (a1) {
+    if (((unsigned long)p2 & 3) == ((unsigned long)p1 & 3)) {
+        if ((unsigned long)p1 & 3) {
             if (!c1) {
                 return 0;
             }
-            for (n = 3 - a1; n; n--) {
+            for (n = 3 - ((unsigned long)p1 & 3); n; n--) {
                 c1 = *++p1;
                 c2 = *++p2;
                 if (c1 - c2) {
@@ -1404,12 +1404,12 @@ s32 fn_800EEF54(const unsigned char *p1, const unsigned char *p2) {
         w2 = (const unsigned long *)p2;
         v1 = *w1;
         v2 = *w2;
-        if (!((v1 + lbl_801FEF14) & lbl_801FEF10)) {
+        if (!(lbl_801FEF10 & (v1 + lbl_801FEF14))) {
             goto mid;
             for (;;) {
                 v1 = *++w1;
                 v2 = *++w2;
-                if ((v1 + lbl_801FEF14) & lbl_801FEF10) {
+                if (lbl_801FEF10 & (v1 + lbl_801FEF14)) {
                     break;
                 }
 mid:
@@ -1466,7 +1466,7 @@ char* fn_800EF0A4(char* dst, const char* src, size_t n) {
 char* fn_800EF0E8(char* dst, const char* src) {
     register unsigned char* d = (unsigned char*)dst;
     register const unsigned char* s = (const unsigned char*)src;
-    unsigned long w, lw, mask;
+    unsigned long mask, lw, w;
     if (((unsigned long)d & 3) != ((unsigned long)s & 3)) {
         goto bytes;
     }
@@ -1481,16 +1481,16 @@ char* fn_800EF0E8(char* dst, const char* src) {
         d++;
         s++;
     }
+    w = *(unsigned long*)s;
     lw = lbl_801FEF14;
     mask = lbl_801FEF10;
-    w = *(unsigned long*)s;
-    if (!((w + lw) & mask)) {
+    if (!(mask & (w + lw))) {
         unsigned long* wd = (unsigned long*)d - 1;
         unsigned long* ws = (unsigned long*)s;
         do {
             *++wd = w;
             w = *++ws;
-        } while (!((w + lw) & mask));
+        } while (!(mask & (w + lw)));
         d = (unsigned char*)(wd + 1);
         s = (unsigned char*)ws;
     }
