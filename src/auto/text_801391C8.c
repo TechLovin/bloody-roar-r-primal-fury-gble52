@@ -1039,8 +1039,9 @@ static inline void chk80149F90(B80149F90 *o) {
     }
 }
 static inline int has74(B80149F90 *p) {
-    if (p != NULL && p->m74 != NULL) return 1;
-    return 0;
+    int r = 0;
+    if (p != NULL && p->m74 != NULL) r = 1;
+    return r;
 }
 
 static inline int n7bcIsType(N7BC *n) {
