@@ -2410,7 +2410,7 @@ extern void fn_80149CB0(void *);
 struct O10BAC;
 void fn_80010BAC(struct O10BAC *);
 typedef struct V10BAC { f32 x, y, z; } V10BAC;
-typedef struct B10BAC { u8 pad0[0x14]; u32 flags; u8 pad18[0x5C]; V10BAC *m74; } B10BAC;
+typedef struct B10BAC { u8 pad0[0x14]; u32 flags; u8 pad18[0x2C]; u8 m44[0x30]; V10BAC *m74; } B10BAC;
 typedef struct T10BAC { u8 pad0[0x9C]; u8 m9C[0x30]; u8 mCC[0x30]; u32 mFC; } T10BAC;
 typedef struct S10BAC2 { u32 flags; V10BAC m4; u8 pad10[4]; V10BAC m14; u8 pad20[4]; u8 m24[0x10]; V10BAC m34; u8 pad40[0x34]; u8 m74[0x30]; T10BAC *mA4; } S10BAC2;
 static inline int act10BAC(B10BAC *o) {
