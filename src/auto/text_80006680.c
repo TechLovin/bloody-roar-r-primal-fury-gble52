@@ -77802,3 +77802,4 @@ extern s32 fn_80034B90(void *, f32 *);
 #define Q16(p, o) (*(s16 *)((u8 *)(p) + (o)))
 #define Q32(p, o) (*(s32 *)((u8 *)(p) + (o)))
 #define Q8(p, o) (*(u8 *)((u8 *)(p) + (o)))
+static inline s16 rd_s16(s16 *p) { return *p; }
