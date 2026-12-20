@@ -4700,14 +4700,21 @@ void fn_8013F5B0(s32 arg0, void *arg1, s32 arg2) {
     }
 }
 
+#pragma scheduling off
 f32 fn_8013F760(f32 farg0, f32 farg1) {
     f32 fn_800EC580();
     void fn_800EC634(f32);
+    f32 x;
     f32 pad[2];
-    fn_800EC634(__fabsf(farg1) > __fabsf(farg0) ? farg0 : farg0 / farg1);
+    if (__fabsf(farg1) > __fabsf(farg0)) {
+        x = farg0;
+    } else {
+        x = farg0 / farg1;
+    }
+    fn_800EC634(x);
     return farg0 - farg1 * fn_800EC580();
 }
-
+#pragma scheduling reset
 extern f32 lbl_80201AF0;
 extern u8 lbl_801A5EF0[], lbl_801A5EFC[];
 s32 fn_8013F7BC(s32 a0) {
@@ -12894,10 +12901,10 @@ void fn_80151BBC(QList *q, QNode *n) {
 void fn_80151C04(u8 arg0) {
     QList *q = (QList *)(lbl_801FB2F0 + arg0 * 0xC);
     QPool *pool;
-    QNode *n;
     QNode *next;
+    QNode *n;
     QNode **pp;
-    OSDisableInterrupts();
+    BOOL en = OSDisableInterrupts();
     n = q->head;
     pool = (QPool *)(lbl_801FB098 + 0x2C);
     while (n != NULL) {
@@ -12912,21 +12919,23 @@ void fn_80151C04(u8 arg0) {
         pool->free = n;
         n = next;
     }
-    OSRestoreInterrupts();
+    OSRestoreInterrupts(en);
 }
 
 void fn_80151C9C(void) {
+    QNode *n;
     QNode *next;
     s32 en;
     QList *q;
-    QNode *n;
     s32 i;
     for (i = 0; i < 4; i++) {
         q = (QList *)(lbl_801FB2F0 + (u8)i * 0xC);
         en = OSDisableInterrupts();
-        for (n = q->head; n != NULL; n = next) {
+        n = q->head;
+        while (n != NULL) {
             next = n->next;
             fn_80151BBC(q, n);
+            n = next;
         }
         OSRestoreInterrupts(en);
     }
@@ -21739,7 +21748,7 @@ void fn_8016FE24(void) {
 }
 
 void fn_8016FE30(int *arg0) {
-    extern u32 lbl_802000D0;
+    extern s32 lbl_802000D0;
     extern void fn_8011CDC0(int);
     extern void fn_80119110(int);
     extern void fn_8011CBE4(int, int, int, int);
@@ -21748,7 +21757,7 @@ void fn_8016FE30(int *arg0) {
     extern void fn_8011C3BC(int, int);
     if ((arg0[1] & 0x80100480) != lbl_802000D0) {
     lbl_802000D0 = arg0[1] & 0x80100480;
-    switch ((s32)lbl_802000D0) {
+    switch (lbl_802000D0) {
     case 0x80000080:
         arg0[1] &= ~0x80;
         lbl_802000D0 &= ~0x80;
@@ -22778,10 +22787,15 @@ s32 fn_80172B8C(u8 *arg0, s32 *out, u8 count, u8 *base, s32 stride, s32 idx) {
     u16 w;
     u8 *p;
     u8 *tbl;
+    u8 *tab = lbl_801FCE08;
+    u8 *cb;
+    u8 *c_;
     s32 e, sum, i, step;
     s32 hi, lo, mul;
 
-    RD16(arg0, idx, w);
+    cb = arg0 + idx * 16;
+    c_ = *(u8 **)(cb + 0x61dc); *(u8 **)(cb + 0x61dc) = c_ + 1; w = c_[0] << 8;
+    c_ = *(u8 **)(cb + 0x61dc); *(u8 **)(cb + 0x61dc) = c_ + 1; w |= c_[0];
     if (arg0[0x6260] != 0) {
         step = stride << ((w >> 12) & 1);
         p = base + ((w >> 6) & 0x1F) * stride + (w & 0x3F);
@@ -22806,9 +22820,9 @@ s32 fn_80172B8C(u8 *arg0, s32 *out, u8 count, u8 *base, s32 stride, s32 idx) {
     }
     sum = *(s32 *)(tbl + e * 4 + 8);
     if (w & 0x8000) {
-        mul = -*(s32 *)(lbl_801FCE08 + 0x200 + (hi - lo) * 4);
+        mul = -*(s32 *)(tab + 0x200 + (hi - lo) * 4);
     } else {
-        mul = *(s32 *)(lbl_801FCE08 + 0x200 + (hi - lo) * 4);
+        mul = *(s32 *)(tab + 0x200 + (hi - lo) * 4);
     }
     mul = (sum + ((w >> 13) & 3)) * mul;
     out[0] = mul * v[0]; out[1] = mul * v[1]; out[2] = mul * v[2]; out[3] = mul * v[3];
@@ -22818,7 +22832,8 @@ s32 fn_80172B8C(u8 *arg0, s32 *out, u8 count, u8 *base, s32 stride, s32 idx) {
     while (--count != 0) {
         u32 n1 = 0, n2 = 0;
         u16 w2;
-        RD16(arg0, idx, w2);
+        c_ = *(u8 **)(cb + 0x61dc); *(u8 **)(cb + 0x61dc) = c_ + 1; w2 = c_[0] << 8;
+        c_ = *(u8 **)(cb + 0x61dc); *(u8 **)(cb + 0x61dc) = c_ + 1; w2 |= c_[0];
         if (arg0[0x6260] != 0) {
             step = stride << ((w2 >> 12) & 1);
             p = base + ((w2 >> 6) & 0x1F) * stride + (w2 & 0x3F);
@@ -22842,9 +22857,9 @@ s32 fn_80172B8C(u8 *arg0, s32 *out, u8 count, u8 *base, s32 stride, s32 idx) {
         }
         sum += *(s32 *)(tbl + e * 4 + 8);
         if (w2 & 0x8000) {
-            mul = -*(s32 *)(lbl_801FCE08 + 0x200 + (hi - lo) * 4);
+            mul = -*(s32 *)(tab + 0x200 + (hi - lo) * 4);
         } else {
-            mul = *(s32 *)(lbl_801FCE08 + 0x200 + (hi - lo) * 4);
+            mul = *(s32 *)(tab + 0x200 + (hi - lo) * 4);
         }
         mul = (sum + ((w2 >> 13) & 3)) * mul;
         out[0] += mul * v[0]; out[1] += mul * v[1]; out[2] += mul * v[2]; out[3] += mul * v[3];
@@ -24024,10 +24039,12 @@ void fn_801774F8(Fn7F8Src *arg0, u8 *arg1) {
 
 void fn_8017795C(u8 **arg0, u8 *arg1, u8 *arg2) {
     u8 *ctx = *arg0;
-    u8 *hdr = arg1 + 0x48;
+    u32 hdr = (u32)arg1 + 0x48;
     s32 i;
     u8 *p;
     s32 *s;
+    u32 v;
+    u32 *q;
 
     ctx[0x6CD0] = arg1[1];
     SETUP(0x8, 0x618C);
