@@ -9690,21 +9690,22 @@ s32 fn_801046B4(void *arg0) {
     return 1;
 }
 
+extern volatile u32 __PIRegs6000[] : 0xCC006000;
 s32 fn_80104740(void *arg0) {
     extern s32 lbl_801FFA60;
     extern s32 lbl_801FFA68;
     extern u8 lbl_801D0CB0[];
-    extern void fn_800F6D70(s32 *, u32);
+    extern void fn_800F6D70(s32 *);
     extern void fn_801040B8(void);
-    extern void fn_800F6FCC(void *, s32, s32, void *);
+    extern void fn_800F6FCC(void *, s32, s32, s32, void *);
     s32 t;
     lbl_801FFA68 = (s32)arg0;
     lbl_801FFA60 = 0;
-    *(u32 *)0xCC006008 = 0xE0000000;
-    *(u32 *)0xCC00601C = 1;
+    __PIRegs6000[2] = 0xE0000000;
+    __PIRegs6000[7] = 1;
     t = (*(u32 *)0x800000F8 >> 2) * 10;
-    fn_800F6D70((s32 *)lbl_801D0CB0, 0x80000000);
-    fn_800F6FCC(lbl_801D0CB0, 0, t, fn_801040B8);
+    fn_800F6D70((s32 *)lbl_801D0CB0);
+    fn_800F6FCC(lbl_801D0CB0, 0, 0, t, fn_801040B8);
     return 1;
 }
 
@@ -12899,12 +12900,15 @@ void fn_8010A4E0(u32 unused, void *arg1) {
     OSSetCurrentContext(arg1);
 }
 
+extern volatile u16 __PERegs5000[] : 0xCC005000;
 void fn_8010A55C(s32 arg0, void *arg1) {
     extern s32 lbl_801FFB4C;
     extern s32 lbl_801FFB50;
     extern void fn_8010A5EC(s32);
     FullCtx sp;
-    ((u16 *)0xCC005000)[5] = (u16) ((((u16 *)0xCC005000)[5] & 0xFFFFFF5F) | 8);
+    u16 reg = __PERegs5000[5];
+    reg = (reg & ~0xA0) | 8;
+    __PERegs5000[5] = reg;
     OSClearContext(&sp.c);
     OSSetCurrentContext(&sp.c);
     if ((u32)lbl_801FFB4C != 0) {
