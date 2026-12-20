@@ -1,5 +1,6 @@
 /* Functions from 0x80006680 to 0x800EBFE8, found by decomp-toolkit. */
 #include "common.h"
+extern s32 fn_800C045C(s32);
 static inline s32 chk_8002A064(u8 *p, u8 *l) {
     u32 flags = *(u32 *)(l + 0xC);
     if ((flags & 1) && p != 0 && *(s32 *)(l + 8) == *(s32 *)(p + 4)
