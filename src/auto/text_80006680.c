@@ -65652,10 +65652,12 @@ s32 fn_800C43D4(s32 a, s32 b, s32 c, s32 d) {
     default:
     case 1:
         switch (r) {
-        case -128:
         case -14:
         case -13:
         case -12:
+            ret = 0x1F;
+            break;
+        case -128:
         default:
             ret = 0x1F;
             break;
@@ -69962,7 +69964,6 @@ s32 *fn_800D8BE8(s32 a, u8 *arg1, s32 *arg2) {
 }
 
 s32 *fn_800D8C58(s32 a, u8 *arg1, s32 *arg2) {
-    extern void fn_80008544(s32, s32, s32);
     extern u32 fn_800C5B7C(void *, void *, s32);
     u32 r = fn_800C5B7C(*(void **)(arg1 + 0x10C), *(void **)(arg1 + 0x108), *arg2);
     *(u32 *)(lbl_801A8D78 + 0x864) = r;
