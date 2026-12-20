@@ -8702,8 +8702,6 @@ void fn_801478C4(VtxSrc478C4 *src, int a, int b, f32 *out) {
     VtxFmt478C4 *idx = src->fmt;
     u8 *tbl = src->idx[a];
     u32 i;
-    VtxFmt478C4 *fmt;
-    int type;
     u8 *p;
     int d;
     int pad[4];
@@ -8715,15 +8713,13 @@ void fn_801478C4(VtxSrc478C4 *src, int a, int b, f32 *out) {
     if (idx->unk8 != 0) {
         fn_801615F4(&lbl_801FF120, 0x477, lbl_801A6404);
     }
-    fmt = src->fmt;
-    p = fmt->data + i * fmt->stride;
-    type = fmt->compType;
-    if (type == 4) {
+    p = src->fmt->data + i * src->fmt->stride;
+    if (src->fmt->compType == 4) {
         memcpy(out, p, 12);
         return;
     }
-    d = 1 << fmt->shift;
-    switch (type) {
+    d = 1 << src->fmt->shift;
+    switch (src->fmt->compType) {
     case 0:
         out[0] = (f32)p[0] / (f32)d;
         out[1] = (f32)p[1] / (f32)d;
@@ -11299,9 +11295,9 @@ void fn_8014E0CC(void *arg0, f32 *arg1, f32 *arg2) {
     sp4C[1] = arg1[4];
     sp4C[2] = arg1[8];
     a = sqrt_inl(arg1[9] * arg1[9] + (arg1[5] * arg1[5] + arg1[1] * arg1[1]));
-    b = sqrt_inl_b(arg1[10] * arg1[10] + (arg1[6] * arg1[6] + arg1[2] * arg1[2]));
+    b = sqrt_inl(arg1[10] * arg1[10] + (arg1[6] * arg1[6] + arg1[2] * arg1[2]));
     if (*(u32 *)((u8 *)arg0 + 0x14) & 0x2000) {
-        f32 n = sqrt_inl_c(x * x + z * z);
+        f32 n = sqrt_inl(x * x + z * z);
         sp28[1] = n;
         sp28[0] = x * (-y / sp28[1]);
         sp28[2] = z * (-y / sp28[1]);
