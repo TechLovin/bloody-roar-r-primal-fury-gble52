@@ -10412,7 +10412,6 @@ void fn_8014BEF4(BENode *arg0, BENode *arg1) {
     extern void fn_801615F4(void *, int, void *);
     char *base = lbl_801A6608;
     BENode *n;
-    u32 f;
     if (arg0 == NULL || arg1 == NULL) {
         return;
     }
@@ -10440,8 +10439,19 @@ void fn_8014BEF4(BENode *arg0, BENode *arg1) {
         n->next = arg1;
     }
     arg1->parent = arg0;
-    f = arg1->flags;
-    BENode_prop2((f | (f << 10)) & 0x70000000, arg0);
+    {
+        u32 f = arg1->flags;
+        u32 mask = (f | (f << 10)) & 0x70000000;
+        BENode *p = arg0;
+        while (p != NULL) {
+            u32 cur = p->flags;
+            if ((mask & ~cur) == 0) {
+                break;
+            }
+            p->flags = cur | mask;
+            p = p->parent;
+        }
+    }
 }
 
 Nd *fn_8014C040(Nd *o) {
