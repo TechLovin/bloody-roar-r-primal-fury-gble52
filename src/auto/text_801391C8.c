@@ -12,6 +12,14 @@ typedef struct Cls8015B08C {
     void (*f34)(void *);
 } Cls8015B08C;
 static inline int fn_8014BC2C_z(u16 *c) { return *c == 0; }
+static inline s32 rc_dec(u16 *c) {
+    u16 cur = *c;
+    if (cur == 0xFFFF) {
+        return 1;
+    }
+    *c = cur - 1;
+    return cur == 0;
+}
 typedef struct P8 { u8 *a; u8 *b; s32 c, d, e, f, g; u16 h; u16 pad; s32 i, j, k; s32 t0, t1; } P8;
 #define DEC2(c, tabo, rd, outv, sh) { \
     u8 *t_ = *(u8 **)((c) + tabo); \
@@ -16175,12 +16183,14 @@ s32 fn_801588A4(RelocFile *f, u8 *data, u32 size) {
     if (off < f->size) {
         f->p30 = (u32)(data + off);
     }
+    i = 0;
     f->base = data;
-    for (i = idx = 0; i < f->n8; i++, idx += 4) {
+    idx = i;
+    for (; i < f->n8; i++) {
         u32 b = f->p20;
-        unsigned short e = *(u32 *)((u8 *)f->p24 + idx);
-        u32 *p = (u32 *)(b + e);
+        u32 *p = (u32 *)(b + *(u32 *)((u8 *)f->p24 + idx));
         *p += b;
+        idx += 4;
     }
     return 0;
 }
@@ -16941,10 +16951,9 @@ void fn_8015B5F8(s32 *arg0, u8 arg1) {
         }
         if (arg0[2] == 0 && arg0[5] == 0) {
             s32 i;
-            u8 *p;
-            for (i = 0, p = (u8 *)arg0; i < 4; i++, p += 8) {
-                u8 *q = (u8 *)arg0 + (i << 3);
-                fn_8015B5F8(*(s32 **)(q + 0x28), *(u8 *)(p + 0x25));
+            for (i = 0; i < 4; i++) {
+                u8 *p = (u8 *)arg0 + i * 8;
+                fn_8015B5F8(*(s32 **)(p + 0x28), *(u8 *)(p + 0x25));
                 fn_8015B5F8(*(s32 **)(p + 0x48), *(u8 *)(p + 0x45));
             }
         }
@@ -18640,8 +18649,8 @@ void fn_80161C7C(Nd161 *n) {
     extern Nd161 **lbl_80200004;
     u8 lvl = n->lvl;
     Ty161 *type = n->type;
-    s32 idx = type->idx;
     s32 w = lbl_801FFFC8 + 1;
+    s32 idx = type->idx;
     Nd161 *q;
     Ty161 *t;
     s32 slot;
@@ -18661,23 +18670,23 @@ void fn_80161C7C(Nd161 *n) {
         lbl_80200004[idx + lvl * w] = n;
     }
     slot = idx + lvl * (lbl_801FFFC8 + 1);
-    for (;;) {
-        if (idx-- == 0) {
-            n->next = lbl_80200000[lvl];
-            lbl_80200000[lvl] = n;
-            n->prev = NULL;
-            break;
-        }
+    while (idx != 0) {
         slot--;
+        idx--;
         q = lbl_80200004[slot];
         if (q != NULL) {
-found:
-            n->next = q->next;
-            q->next = n;
-            n->prev = q;
-            break;
+            goto found;
         }
     }
+    n->next = lbl_80200000[lvl];
+    lbl_80200000[lvl] = n;
+    n->prev = NULL;
+    goto done;
+found:
+    n->next = q->next;
+    q->next = n;
+    n->prev = q;
+done:
     if (n->next != NULL) {
         n->next->prev = n;
     }
@@ -20338,8 +20347,8 @@ extern char lbl_801A80C0[];
 extern void fn_800F8BAC(void *, int, void *, ...);
 void fn_80165028(s32 arg0, u16 *arg1, s32 *arg2, s32 arg3, s32 *arg4) {
     extern u8 lbl_801FC678[];
-    Tbl80165028 *t = (Tbl80165028 *)lbl_801FC678;
     char *str = lbl_801A80C0;
+    Tbl80165028 *t = (Tbl80165028 *)lbl_801FC678;
     if (arg4 != NULL && *arg4 != *arg2) {
         fn_800F8BAC(str, 0x56, str + 0xC);
     }
