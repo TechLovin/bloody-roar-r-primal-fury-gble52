@@ -10127,21 +10127,16 @@ void fn_8014BCDC(Obj8014BCDC *p) {
 
 #pragma inline_depth()
 void fn_8014BE9C(Nd *o) {
-    u32 t;
-    u32 f;
-    while (o != NULL) {
+    for (; o != NULL; o = o->next) {
         Nd *c;
         u32 m = 0x8FFFFFFF;
         for (c = o->child; c != NULL; c = c->next) {
-            t = c->flags;
-            m |= (t | (t << 10)) & 0x70000000;
+            m |= (c->flags | (c->flags << 10)) & 0x70000000;
         }
-        f = o->flags;
-        if ((f & ~m) == 0) {
+        if ((o->flags & ~m) == 0) {
             return;
         }
-        o->flags = f & m;
-        o = o->next;
+        o->flags = o->flags & m;
     }
 }
 
@@ -16650,6 +16645,14 @@ void fn_8015B008(void) {
     *(void **)(lbl_801A7620 + 0x38) = fn_8015AFDC;
 }
 
+s32 fn_8015B148(s32 arg0) {
+    extern s32 fn_8015B474(s32, s32, s32);
+    if ((u32) lbl_801FFFB0 != 0U) {
+        return fn_8015B474(lbl_801FFFB0, arg0, 0);
+    }
+    return 0;
+}
+
 #pragma inline_depth(2)
 void fn_8015B188(F8015 *n, s32 rec, s32 ind) {
     extern void OSReport(const char *, ...);
@@ -19291,18 +19294,15 @@ N163 *fn_80163148(u16 id, u8 idx) {
     return n;
 }
 
-void fn_8016317C(u32 x) {
+void fn_8016317C(u16 id) {
     extern N163 **lbl_801FFFEC;
     extern u8 lbl_801FFFC8;
-    u16 id = x;
-    s32 cnt = lbl_801FFFC8;
-    N163 **tbl = lbl_801FFFEC;
-    N163 *n;
     s32 i;
-    for (i = 0; i <= cnt; i++) {
-        n = tbl[(u8)i];
-        while (n != 0) {
-            if (n->id == id) {
+    N163 *n;
+    for (i = 0; i <= (s32)lbl_801FFFC8; i++) {
+        n = lbl_801FFFEC[(u8)i];
+        while (n) {
+            if (n->id == (unsigned)id) {
                 return;
             }
             n = n->next;
@@ -19545,10 +19545,10 @@ void fn_8016379C(void *arg0) {
 void fn_8016383C(s32 arg0) {
     s32 fn_80163884(s32, char *);
     extern char lbl_801A7DC0[];
-    extern s8 lbl_80200008;
-    extern s8 lbl_80200009;
-    extern s8 lbl_8020000A;
-    extern s8 lbl_8020000B;
+    extern u8 lbl_80200008;
+    extern u8 lbl_80200009;
+    extern u8 lbl_8020000A;
+    extern u8 lbl_8020000B;
     s32 v;
 
     v = fn_80163884(arg0, lbl_801A7DC0);
@@ -22397,23 +22397,18 @@ void fn_80171B14(u8 *base) {
 }
 
 s32 fn_80171C50(void *arg0) {
-    s32 n;
-    u32 *p;
-    u32 v;
-    u32 ret;
-    n = *(s32 *)((u8 *)arg0 + 0xC);
+    s32 n = *(s32 *)((u8 *)arg0 + 0xC);
     if (n < 0) {
-        p = *(u32 **)arg0;
+        u32 *p = *(u32 **)arg0;
         n = 0x1F;
         *(u32 **)arg0 = p + 1;
-        v = *p;
-        *(u32 *)((u8 *)arg0 + 8) = v;
-    } else {
-        v = *(u32 *)((u8 *)arg0 + 8);
+        *(u32 *)((u8 *)arg0 + 8) = *p;
     }
-    ret = (v >> n) & 1;
-    *(s32 *)((u8 *)arg0 + 0xC) = n - 1;
-    return ret;
+    {
+        u32 r = (*(u32 *)((u8 *)arg0 + 8) >> n) & 1;
+        *(s32 *)((u8 *)arg0 + 0xC) = n - 1;
+        return r;
+    }
 }
 
 s32 fn_80171C90(BitReader *r) {
@@ -22892,7 +22887,10 @@ s32 fn_80172B8C_old(u8 *arg0, s32 *out, u8 count, u8 *base, u16 stride, s32 idx)
 void fn_801736F8(u8 *base, u8 *dst, s32 stride, u8 *st) {
     u32 **pp = (u32 **)(base + *(s32 *)st * 16 + 0x61DC);
     u32 *src = *pp;
-    u32 a = src[0], b = src[1], c = src[2], d = src[3];
+    u32 b = src[1];
+    u32 c = src[2];
+    u32 d = src[3];
+    u32 a = src[0];
     u8 *p = dst + stride;
     *(u32 *)dst = a;
     *(u32 *)p = b;
