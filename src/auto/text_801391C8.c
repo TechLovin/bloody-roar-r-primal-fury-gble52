@@ -1039,9 +1039,8 @@ static inline void chk80149F90(B80149F90 *o) {
     }
 }
 static inline int has74(B80149F90 *p) {
-    int r = 0;
-    if (p != NULL && p->m74 != NULL) r = 1;
-    return r;
+    if (p != NULL && p->m74 != NULL) return 1;
+    return 0;
 }
 
 static inline int n7bcIsType(N7BC *n) {
@@ -11254,6 +11253,7 @@ void fn_8014E380(void *arg0, f32 *arg1, f32 *arg2) {
     f32 sp24[3];
     f32 *p;
     f32 a, b, c, d;
+    volatile f32 pad[2];
     a = sqrt_inl(arg1[8] * arg1[8] + (arg1[4] * arg1[4] + arg1[0] * arg1[0]));
     b = sqrt_inl(arg1[10] * arg1[10] + (arg1[6] * arg1[6] + arg1[2] * arg1[2]));
     sp30[0] = arg1[1];
@@ -11288,10 +11288,6 @@ void fn_8014E380(void *arg0, f32 *arg1, f32 *arg2) {
     arg2[3] = sp24[0];
     arg2[7] = sp24[1];
     arg2[11] = sp24[2];
-    {
-        volatile f32 pad[2];
-        (void)pad;
-    }
 }
 
 void fn_8014E624(u8 *arg0, f32 *arg1, f32 *arg2) {
