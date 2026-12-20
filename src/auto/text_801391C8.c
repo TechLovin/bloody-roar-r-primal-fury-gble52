@@ -230,9 +230,10 @@ static inline void adpcm_step(s16 *predp, u8 *idxp, u32 nib) {
     *idxp = idx;
 }
 #pragma always_inline reset
+extern s32 *tbl;
 #define ADPCM_STEP(PRED, IDX, NIB) \
     do { \
-        s32 step_ = lbl_801A85B8[0x10 + (IDX)]; \
+        s32 step_ = tbl[0x10 + (IDX)]; \
         s32 diff_ = step_ >> 3; \
         s32 pred_ = (PRED); \
         s32 idx_; \
@@ -2370,13 +2371,15 @@ void fn_80139AF4(Obj139AF4 *obj, int idx, f32 *val) {
     extern char lbl_801FF048;
     if (obj == 0) return;
     switch (idx) {
-    case 1:
+    case 1: {
+        void **t;
         if (obj->f68 == 0) fn_801615F4(&lbl_801FF048, 0x115, lbl_801A550C);
-        if (obj->f68[(s32)*val] != 0) {
-            s32 i = *val;
-            obj->f58 = (void **)obj->f68[i];
+        t = (void **)obj->f68;
+        if (t[(s32)*val] != 0) {
+            obj->f58 = (void **)t[(u32)*val];
         }
         break;
+    }
     case 10:
         if (obj->f6C != 0) obj->f70 = (s32)*val;
         break;
@@ -8658,7 +8661,6 @@ void fn_801478C4(VtxSrc478C4 *src, int a, int b, f32 *out) {
     int pad[4];
     int d;
     u8 *p;
-    int type;
     VtxFmt478C4 *fmt;
     u32 i;
     u8 *tbl = src->idx[a];
@@ -8673,13 +8675,12 @@ void fn_801478C4(VtxSrc478C4 *src, int a, int b, f32 *out) {
     }
     fmt = src->fmt;
     p = fmt->data + i * fmt->stride;
-    type = fmt->compType;
-    if (type == 4) {
+    if (fmt->compType == 4) {
         memcpy(out, p, 12);
         return;
     }
     d = 1 << fmt->shift;
-    switch (type) {
+    switch (fmt->compType) {
     case 0:
         out[0] = (f32)p[0] / (f32)d;
         out[1] = (f32)p[1] / (f32)d;
@@ -9452,8 +9453,7 @@ void fn_80149F90(O80149F90 *self) {
     extern void *fn_80153B70(void);
     extern void fn_80153BBC(s32);
     B80149F90 *q;
-    B80149F90 *p;
-    int r;
+    f32 sp[3];
     chk80149F90(self->parent);
     if (self->flags & 8) {
         if (self->parent != NULL && self->parent->m74 != NULL) {
@@ -9474,21 +9474,14 @@ void fn_80149F90(O80149F90 *self) {
         }
     }
     if (self->flags & 0x20000) {
-        p = self->parent;
-        r = 0;
-        if (p != NULL && p->m74 != NULL) r = 1;
-        fn_8015399C((f32 *)self->m44, &self->m2C.x, self->m1C, (f32 *)self->m38, r ? &p->m74->x : NULL);
+        fn_8015399C((f32 *)self->m44, &self->m2C.x, self->m1C, (f32 *)self->m38, has74(self->parent) ? &self->parent->m74->x : NULL);
     } else {
-        p = self->parent;
-        r = 0;
-        if (p != NULL && p->m74 != NULL) r = 1;
-        fn_801537B0(self->m44, &self->m2C, self->m1C, self->m38, r ? p->m74 : NULL);
+        fn_801537B0(self->m44, &self->m2C, self->m1C, self->m38, has74(self->parent) ? self->parent->m74 : NULL);
     }
     if (self->parent != NULL) {
         fn_80102FE4(self->parent->m44, self->m44, self->m44);
     }
     if (self->m7C != NULL && (q = self->m7C->f18) != NULL) {
-        f32 sp[3];
         chk80149F90(q);
         fn_80103888(q->m44, self->m38, sp);
         *(f32 *)((u8 *)self + 0x50) = sp[0];
@@ -18218,9 +18211,15 @@ void fn_80160FD4(u8 *arg0) {
                 r4 = 0x100;
             }
         } else {
-            r4 = 0x100;
+            goto fail1;
         }
+    } else {
+        goto loop1;
     }
+    goto loop1;
+fail1:
+    r4 = 0x100;
+loop1:
     for (i = 0; i < 3; i++) {
         if (arg0[0x25 + i * 8] != 7) {
             if (arg0[0xD] == 1) {
@@ -18459,7 +18458,7 @@ void fn_80161788(s32 a, s32 b, s32 n0, s32 c) {
     lbl_801FFFC0 = (Node161 *)((char *)lbl_801FFFC4 + 0xC);
     off = 0xC;
     for (i = 1; i <= n; i++) {
-        Node161 *q = (Node161 *)((char *)lbl_801FFFC4 + off);
+        Node161 *q = (Node161 *)(off + (char *)lbl_801FFFC4);
         q->next = q + 1;
         off += 0xC;
     }
@@ -20279,10 +20278,8 @@ void fn_80165148(u8 *arg0, s32 *arg1, s32 *arg2) {
     u32 j;
     u32 *p;
     s32 end;
-    s32 type;
 
-    type = *(u16 *)arg0;
-    switch (type) {
+    switch (*(u16 *)arg0) {
     case 0:
         tbl = (u32 *)(arg0 + 8);
         end = *(s32 *)(arg0 + 4);
