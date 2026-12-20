@@ -119,13 +119,15 @@ extern u32 lbl_801FD008[];
 #define F(p, o) (*(u32 *)((p) + (o)))
 #define SETUP(hoff, a) \
     do { \
-        u8 *qq = (u8 *)hdr + *(u32 *)(arg1 + (hoff)); \
-        u32 vv = *(u32 *)qq; \
+        u32 vv; \
+        u32 *qq; \
+        qq = (u32 *)(hdr + *(u32 *)(arg1 + (hoff))); \
+        vv = *qq; \
         F(ctx, (a) + 4) = vv; \
         if (vv == 0) { \
             F(ctx, (a)) = 0; \
         } else { \
-            F(ctx, (a)) = (u32)(qq + 4); \
+            F(ctx, (a)) = (u32)(qq + 1); \
         } \
         F(ctx, (a) + 0xC) = -1; \
     } while (0)
@@ -23764,8 +23766,6 @@ void fn_8017795C(u8 **arg0, u8 *arg1, u8 *arg2) {
     s32 i;
     u8 *p;
     s32 *s;
-    u32 v;
-    u32 *q;
 
     ctx[0x6CD0] = arg1[1];
     SETUP(0x8, 0x618C);
