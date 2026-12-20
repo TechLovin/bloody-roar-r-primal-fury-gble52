@@ -22246,11 +22246,12 @@ void fn_800318E4(u8 *arg0, u8 *arg1) {
 extern int abs(int);
 s32 fn_800319D0(void *arg0, void *arg1) {
     s32 flags = *(s32 *)((u8 *)arg1 + 0x130) & 0xB0000000;
+    s32 mode = *(s32 *)((u8 *)arg0 + 0x280);
     s32 target = *(s32 *)((u8 *)arg1 + 0x190);
     s32 sum;
     s32 d;
 
-    if (*(s32 *)((u8 *)arg0 + 0x280) == 0) {
+    if (mode == 0) {
         sum = *(s32 *)((u8 *)arg0 + 0x190) + *(s32 *)((u8 *)arg0 + 0x19C);
     } else {
         s32 base = *(s32 *)((u8 *)arg0 + 0x190);
@@ -40794,35 +40795,35 @@ typedef struct O6D {
 s32 fn_8006D474(u8 *arg0, s32 a1, u32 *arg2);
 u32 *fn_8006D558(u8 *arg0, u32 *arg1, u32 *arg2);
 u32 *fn_8006D558();
-s32 fn_8006D0BC(void *arg0, s32 arg1) {
-    if (arg1 != 0) {
-        fn_8006D474((u8 *)arg0 + 8, ((O6D *)arg0)->f4, (u32 *)arg1);
-        if (arg1 & 1) {
-            if (!(((O6D *)arg0)->f18[2] & 8)) {
-                ((O6D *)arg0)->state = 0xF0;
+s32 fn_8006D0BC(O6D *p, s32 flags) {
+    if (flags != 0) {
+        fn_8006D474((u8 *)p + 8, p->f4, (u32 *)flags);
+        if (flags & 1) {
+            if (!(p->f18[2] & 8)) {
+                p->state = 0xF0;
             }
             return 1;
         }
-        if (arg1 & 0x200) {
+        if (flags & 0x200) {
             return 1;
         }
         return 0;
     }
-    if (((O6D *)arg0)->state != 0xF0 && fn_8006D1D8((u8 *)arg0 + 8, ((O6D *)arg0)->f4) == 0) {
-        ((O6D *)arg0)->state = 0xF0;
+    if (p->state != 0xF0 && fn_8006D1D8((u8 *)p + 8, p->f4) == 0) {
+        p->state = 0xF0;
     }
-    if (((O6D *)arg0)->state == 0xF0) {
-        fn_8006D558((u8 *)arg0 + 8, (u32 *)((O6D *)arg0)->f4);
-        if (((O6D *)arg0)->f24 != NULL && !(*((O6D *)arg0)->f24 & 0x30000)) {
-            fn_8000EEAC(((O6D *)arg0)->f24);
+    if (p->state == 0xF0) {
+        fn_8006D558((u8 *)p + 8, (u32 *)p->f4);
+        if (p->f24 != NULL && !(*p->f24 & 0x30000)) {
+            fn_8000EEAC(p->f24);
         }
-        ((O6D *)arg0)->f24 = NULL;
-        ((O6D *)arg0)->f28 = 0;
-        if (((O6D *)arg0)->f18 != NULL) {
-            fn_800077F8(lbl_801A8760, (s32)((O6D *)arg0)->f18);
+        p->f24 = NULL;
+        p->f28 = 0;
+        if (p->f18 != NULL) {
+            fn_800077F8(lbl_801A8760, (s32)p->f18);
         }
-        ((O6D *)arg0)->f18 = NULL;
-        fn_800085D0(arg0);
+        p->f18 = NULL;
+        fn_800085D0(p);
     }
     return 0;
 }
