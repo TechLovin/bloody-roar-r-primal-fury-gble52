@@ -2636,22 +2636,13 @@ void fn_80006BA0(void *arg0) {
     fn_80006854(M2C_FIELD(arg0, f32 *, 8), M2C_FIELD(arg0, f32 *, 0));
 }
 
-void fn_80006BC8(f32 *arg0) {
+void fn_80006BC8(void *arg0) {
     extern s32 fn_80006854(f32, f32);
-    extern f32 lbl_80200120;
-    extern f64 lbl_80200128;
-    extern f64 lbl_80200130;
-    volatile f32 y;
-    f32 d = arg0[0] * arg0[0] + arg0[2] * arg0[2];
-    if (d > lbl_80200120) {
-        f64 r = __frsqrte(d);
-        r = lbl_80200128 * r * (lbl_80200130 - ((f64) d * (r * r)));
-        r = lbl_80200128 * r * (lbl_80200130 - ((f64) d * (r * r)));
-        r = lbl_80200128 * r * (lbl_80200130 - ((f64) d * (r * r)));
-        y = (f32) ((f64) d * r);
-        d = y;
-    }
-    fn_80006854(arg0[1], d);
+    f32 x = M2C_FIELD(arg0, f32 *, 0);
+    f32 z = M2C_FIELD(arg0, f32 *, 8);
+    f32 a = x * x;
+    f32 b = z * z;
+    fn_80006854(M2C_FIELD(arg0, f32 *, 4), sqrt_80006BC8(a + b));
 }
 
 void fn_80006C5C(f32 *out, s32 x, s32 y) {
@@ -5324,10 +5315,12 @@ s32 fn_8000BA58(s32 arg0, s32 arg1, s32 arg2, s32 arg3) {
         return temp_r3;
     }
     switch (lbl_801FF4A0) {
-    case -1:
-        break;
     case 0:
         return fn_8000BAF4(arg0, arg1, arg2, arg3);
+    case -2:
+        break;
+    case -1:
+        break;
     default:
         break;
     }
@@ -6022,7 +6015,35 @@ s32 fn_8000CCF4(char *name) {
     return 0;
 }
 
-static inline char *fn_8000CD90_find(char *name) {
+s32 fn_8000CD90(s32 arg) {
+    extern char lbl_801AA3C0[];
+    char **p;
+    char *n;
+    s32 s;
+    char *e;
+    char *name = (char *)arg;
+    s32 len;
+    for (p = *(char ***)(lbl_801AA3C0 + 0x18); (e = *p) != (char *)1; p = (char **)p[2]) {
+        s = (s32)name;
+        n = e + 0x1C;
+        len = strlen((char *)s);
+        if (len > 0xF) {
+            s = len + s;
+            s -= 0xF;
+        }
+        if (fn_800EEF54((s32)n, s) == 0) {
+            goto done;
+        }
+    }
+    e = 0;
+done:
+    if (e != 0) {
+        return 0;
+    }
+    return 1;
+}
+
+u32 fn_8000CE28(char *name) {
     extern char lbl_801AA3C0[];
     char **p;
     char *n;
@@ -6038,44 +6059,11 @@ static inline char *fn_8000CD90_find(char *name) {
             s -= 0xF;
         }
         if (fn_800EEF54((s32)n, s) == 0) {
-            return e;
+            goto done;
         }
     }
-    return 0;
-}
-
-s32 fn_8000CD90(s32 arg) {
-    if (fn_8000CD90_find((char *)arg) != 0) {
-        return 0;
-    }
-    return 1;
-}
-
-u32 fn_8000CE28(char *name) {
-    extern char lbl_801AA3C0[];
-    char **p;
-    char *n;
-    s32 s;
-    char *e;
-    s32 len;
-    p = *(char ***)(lbl_801AA3C0 + 0x18);
-    while ((e = *p) != (char *)1) {
-        s = (s32)name;
-        n = e + 0x1C;
-        len = strlen((char *)s);
-        if (len > 0xF) {
-            s = len + s;
-            s -= 0xF;
-        }
-        if (fn_800EEF54((s32)n, s) != 0) {
-            p = (char **)p[2];
-            continue;
-        }
-        break;
-    }
-    if (e == (char *)1) {
-        e = 0;
-    }
+    e = 0;
+done:
     if (e == 0) {
         return 0;
     }
@@ -74273,7 +74261,7 @@ void fn_800E53D0(u8 *self, f32 *dir) {
     W32_(lbl_80201508);
 }
 
-void fn_800E5914(void *arg0) {
+void fn_800E5914(void **arg0) {
     extern void **lbl_801FF850;
     extern void **lbl_801FF854;
     void fn_800085D0(void);
@@ -74281,9 +74269,8 @@ void fn_800E5914(void *arg0) {
     void **e;
     void **q;
     void **n;
-    void **p;
-    p = ((void ***)arg0)[3];
-    while ((n = (void **)p[0]) != (void **)1) {
+    arg0 = (void **)arg0[3];
+    while ((n = (void **)arg0[0]) != (void **)1) {
         q = (void **)n[8];
         while ((e = (void **)q[0]) != (void **)1) {
             void **prev = (void **)e[1];
@@ -74306,7 +74293,7 @@ void fn_800E5914(void *arg0) {
             ent[0] = *h;
             *h = ent;
         }
-        p = (void **)p[2];
+        arg0 = (void **)arg0[2];
     }
     fn_800085D0();
 }
