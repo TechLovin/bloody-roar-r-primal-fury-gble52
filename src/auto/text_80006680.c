@@ -3,6 +3,34 @@
 typedef struct O65 { u8 pad0[4]; u32 f4; u32 f8; u8 pad0C[0x18]; s32 f24; s32 f28; u8 pad2C[0x20]; s32 f4C; s32 f50; s32 f54; s32 f58; s32 f5C; s32 f60; s32 f64; u8 pad68[4]; s32 f6C; } O65;
 typedef struct B65 { u8 pad0[0x28]; O65 *a28[23]; u8 pad84[8]; O65 *a8C[18]; O65 *aD4[18]; u8 pad11C[8]; O65 *a124; u8 pad128[0xC]; s32 f134; u8 pad138[8]; s32 f140; u8 pad144[4]; O65 *a148[18][18]; } B65;
 extern s32 fn_800C045C(s32);
+static inline u32 h_8000BB98(s32 arg0, s32 arg1) {
+    extern void fn_8000B310(const char *, ...);
+    extern u32 fn_8000B9A4(s32, s32);
+    extern u32 fn_8000C844(s32, s32);
+    extern u32 fn_8000CEC0(s32, s32);
+    extern u32 fn_8000E5AC(s32, s32);
+    extern char lbl_8017BA34[];
+    extern s16 lbl_801FF4A0;
+    u32 r;
+
+    r = fn_8000E5AC(arg0, arg1);
+    if (r != 0) {
+        return r;
+    }
+    r = fn_8000CEC0(arg0, arg1);
+    if (r != 0) {
+        return r;
+    }
+    switch (lbl_801FF4A0) {
+    case 0:
+        return fn_8000B9A4(arg0, arg1);
+    case 1:
+        return fn_8000C844(arg0, arg1);
+    default:
+        fn_8000B310(lbl_8017BA34);
+        return 0;
+    }
+}
 static inline s32 chk_8002A064(u8 *p, u8 *l) {
     u32 flags = *(u32 *)(l + 0xC);
     if ((flags & 1) && p != 0 && *(s32 *)(l + 8) == *(s32 *)(p + 4)
@@ -5435,14 +5463,8 @@ s32 fn_8000BB98(s32 arg0) {
 
 s32 fn_8000BC78(s32 arg0) {
     extern s32 fn_8000790C(void *, s32);
-    extern void fn_8000B310(const char *, ...);
-    extern void fn_8000B9A4(s32, s32);
     extern s32 fn_8000C010();
-    extern void fn_8000C844(s32, s32);
-    extern u32 fn_8000CEC0(s32, s32);
-    extern u32 fn_8000E5AC(s32, s32);
-    extern char lbl_8017BA34[], lbl_801A8760[];
-    extern s16 lbl_801FF4A0;
+    extern char lbl_801A8760[];
     s32 temp_r3;
     s32 t;
 
@@ -5454,23 +5476,7 @@ s32 fn_8000BC78(s32 arg0) {
     if (temp_r3 == 0) {
         return 0;
     }
-    if (fn_8000E5AC(arg0, temp_r3) != 0U) {
-        return temp_r3;
-    }
-    if (fn_8000CEC0(arg0, temp_r3) != 0U) {
-        return temp_r3;
-    }
-    switch (lbl_801FF4A0) {
-    case 0:
-        fn_8000B9A4(arg0, temp_r3);
-        break;
-    case 1:
-        fn_8000C844(arg0, temp_r3);
-        break;
-    default:
-        fn_8000B310(lbl_8017BA34);
-        break;
-    }
+    fn_8000B8F8(arg0, temp_r3);
     return temp_r3;
 }
 
@@ -23028,7 +23034,7 @@ void fn_800345F8(u8 *arg0, s32 arg1) {
 #pragma dont_inline reset
 
 f32 fn_80034690(char *arg0) {
-    extern u32 fn_80017C74(s32, s32, s32, void *);
+    extern u32 fn_80017C74();
     extern char lbl_801AA480[];
     extern f32 lbl_80200534;
     s32 i;
@@ -23042,7 +23048,7 @@ f32 fn_80034690(char *arg0) {
         flags = 0x400;
     }
     for (i = 0; i < *(s32 *)(*(char **)(arg0 + 0x150) + 0x34); i++) {
-        if (fn_80017C74(i, 0x40, flags, lbl_801AA480) != 0) {
+        if (fn_80017C74(lbl_801AA480, i, 0x40, flags, lbl_801AA480) != 0) {
             f32 d;
             char *other;
             *(u32 *)(arg0 + 0x124) |= 0x800000;
