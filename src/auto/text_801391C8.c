@@ -9452,6 +9452,8 @@ void fn_80149F90(O80149F90 *self) {
     extern void *fn_80153B70(void);
     extern void fn_80153BBC(s32);
     B80149F90 *q;
+    B80149F90 *p;
+    int r;
     chk80149F90(self->parent);
     if (self->flags & 8) {
         if (self->parent != NULL && self->parent->m74 != NULL) {
@@ -9472,9 +9474,15 @@ void fn_80149F90(O80149F90 *self) {
         }
     }
     if (self->flags & 0x20000) {
-        fn_8015399C((f32 *)self->m44, &self->m2C.x, self->m1C, (f32 *)self->m38, has74(self->parent) ? &self->parent->m74->x : NULL);
+        p = self->parent;
+        r = 0;
+        if (p != NULL && p->m74 != NULL) r = 1;
+        fn_8015399C((f32 *)self->m44, &self->m2C.x, self->m1C, (f32 *)self->m38, r ? &p->m74->x : NULL);
     } else {
-        fn_801537B0(self->m44, &self->m2C, self->m1C, self->m38, has74(self->parent) ? self->parent->m74 : NULL);
+        p = self->parent;
+        r = 0;
+        if (p != NULL && p->m74 != NULL) r = 1;
+        fn_801537B0(self->m44, &self->m2C, self->m1C, self->m38, r ? p->m74 : NULL);
     }
     if (self->parent != NULL) {
         fn_80102FE4(self->parent->m44, self->m44, self->m44);
@@ -18188,8 +18196,7 @@ s32 fn_8015FBA4(s32 arg0) {
     }
 }
 
-void fn_80160FD4(s32 a0) {
-    u8 *arg0 = (u8 *)a0;
+void fn_80160FD4(u8 *arg0) {
     s32 r4 = 0;
     s32 i;
     u8 *s;
@@ -18309,7 +18316,7 @@ s32 fn_80161278(s32 arg0) {
     if (fn_8015FBF4(self) != 0) {
         var_r30 = 1;
     }
-    fn_80160FD4(self);
+    fn_80160FD4((u8 *)self);
     return var_r30;
 }
 
