@@ -36,8 +36,3 @@ void fn_8012A500(u8 *arg0, u32 *arg1, u8 op) {
     }
     fn_8012A49C(arg0, (arg1[0] >> 8) & 0xFF, (arg1[0] >> 16) & 0xFF, r);
 }
-static inline s16 clamp16(s32 r) {
-    if (r < -0x8000) return -0x8000;
-    if (r > 0x7FFF) return 0x7FFF;
-    return r;
-}
