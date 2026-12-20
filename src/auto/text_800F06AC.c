@@ -11456,6 +11456,7 @@ void fn_801078E0(void) {
     lbl_801FFAF0 = 0;
 }
 
+#pragma scheduling off
 s32 fn_80107924(void *arg0) {
     M2C_UNK OSDisableInterrupts();
     M2C_UNK OSRestoreInterrupts();
@@ -11472,7 +11473,7 @@ s32 fn_80107924(void *arg0) {
     OSRestoreInterrupts();
     return var_r31;
 }
-
+#pragma scheduling reset
 s32 fn_80107970(void) {
     extern char lbl_801D0DA0[];
     extern void *lbl_801FFAC8;
