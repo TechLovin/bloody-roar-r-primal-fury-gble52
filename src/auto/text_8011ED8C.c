@@ -7,7 +7,8 @@ extern N *lbl_801FFCA4;
 extern u32 lbl_801FFCB0;
 extern N *lbl_801FFCB8;
 extern N *lbl_801FFCBC;
-extern char lbl_801D51D8[];
+typedef struct EE { u32 pad[3]; u32 id; char rest[0x1868 - 16]; } EE;
+extern EE lbl_801D51D8[];
 
 void fn_8011ED8C(N *n) {
     N *h;
@@ -30,26 +31,20 @@ void fn_8011ED8C(N *n) {
 
 u32 fn_8011EDEC(s32 arg0) {
     u32 id;
-    u32 cur;
-    N *b;
     N *a;
     N *p;
     do {
         a = lbl_801FFCBC;
-        b = lbl_801FFCB8;
-        cur = lbl_801FFCB0;
-        p = a;
-        lbl_801FFCB0 = cur + 1;
-        id = cur;
+        id = lbl_801FFCB0++;
         lbl_801FFCB0 &= 0x7FFFFFFF;
-        for (; p != 0; p = p->next) {
+        for (p = a; p != 0; p = p->next) {
             if (p->id == id) { id = -1; break; }
         }
-        for (p = b; p != 0; p = p->next) {
+        for (p = lbl_801FFCB8; p != 0; p = p->next) {
             if (p->id == id) { id = -1; break; }
         }
     } while (id == -1);
-    *(u32 *)(lbl_801D51D8 + arg0 * 0x1868 + 0xC) = id;
+    ((u32 *)(lbl_801D51D8 + arg0 * 0x1868))[3] = id;
     return id;
 }
 
