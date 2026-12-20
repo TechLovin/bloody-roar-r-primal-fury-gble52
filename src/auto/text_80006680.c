@@ -6960,15 +6960,12 @@ s32 fn_8000E338(s32 arg0) {
 void fn_8000E3CC(s32 arg0) {
     s32 i, j;
     E88 *p;
-    E20 *e;
     if (arg0 != 0) {
         p = lbl_801FF4C8;
         for (i = 0; i < lbl_801FF4C0; i++) {
             E4 *q = p->f4;
             if (q != NULL) {
-                e = (E20 *)0;
                 for (j = 0; j < q->f4; j++) {
-                    e++;
                 }
             }
             p++;
@@ -29017,8 +29014,9 @@ void fn_80042D08(s32 arg0, f32 farg0, f32 farg1) {
     void fn_80103B98(void *, void *);
     f32 fn_80103BF4(void *);
     void fn_80103B7C(void *, void *, f32, f32);
-    f32 sp24[4];
+    f32 sp24[3];
     f32 sp18[3];
+    f32 pad;
     if (lbl_8020070C != farg1) {
         f32 len;
         fn_80103B58(arg0 + 0xB0, (void *)(arg0 + 0xA4), sp24);
@@ -55309,16 +55307,15 @@ void fn_800A7960(u8 arg0) {
 void fn_800A79E8(u32 arg0) {
     extern u8 lbl_801A8D78[];
     extern SndBuf711 *lbl_801FF710;
-    u32 *flag = (u32 *)(lbl_801A8D78 + 0x3C);
-    u8 *q;
-    if (*flag == 0 && lbl_801FF710 != NULL && lbl_801FF710->cur != NULL) {
+    if (*(u32 *)(lbl_801A8D78 + 0x3C) == 0 && lbl_801FF710 != NULL && lbl_801FF710->cur != NULL) {
         *lbl_801FF710->cur++ = 0x8F;
-        SndBuf711_put32(&lbl_801FF710, arg0);
-        if (*flag == 0 && lbl_801FF710 != NULL) {
-            q = lbl_801FF710->cur;
-            if (q != NULL) {
-                *q = 0;
-            }
+        lbl_801FF710->cur[3] = arg0;
+        lbl_801FF710->cur[2] = arg0 >> 8;
+        lbl_801FF710->cur[1] = arg0 >> 16;
+        lbl_801FF710->cur[0] = arg0 >> 24;
+        lbl_801FF710->cur += 4;
+        if (*(u32 *)(lbl_801A8D78 + 0x3C) == 0 && lbl_801FF710 != NULL && lbl_801FF710->cur != NULL) {
+            *lbl_801FF710->cur = 0;
         }
     }
 }
@@ -61103,8 +61100,9 @@ void fn_800BBB58(s32 arg0) {
     s32 n = lbl_801FF7A0;
     if (n <= 0x100) {
         if (arg0 == 5 && n != 0) {
-            s32 i = n + lbl_801FF7A4 - 1;
-            if (lbl_801B1DE0[i % 256] == 5) {
+            s32 h = lbl_801FF7A4;
+            s32 t = n + h;
+            if (lbl_801B1DE0[(t - 1) % 256] == 5) {
                 lbl_801FF7A8++;
                 return;
             }
