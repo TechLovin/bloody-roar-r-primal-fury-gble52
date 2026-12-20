@@ -1558,6 +1558,7 @@ typedef struct S9E4C {
     s32 unk14;
     s32 items[1];
 } S9E4C;
+typedef s32 A9E4C;
 
 typedef struct Node98 { u32 pad0; struct Node98 *next; } Node98;
 typedef struct Out98 { u16 a, b, c, d; f32 f; u32 u0, u1; u32 count; Node98 **arr; } Out98;
@@ -3875,8 +3876,7 @@ s32 fn_80008D70(s32 arg0, const char *fmt, f32 x, f32 y, ...) {
         return -1;
     }
     if (lbl_801A8958.c != 0) {
-        e = (Ent8D70 *)lbl_801A8958.f;
-        ((Ent8D70 **)e)[-0x9C / 4] = e;
+        ((Ent8D70 **)lbl_801A8958.f)[-0x9C / 4] = (Ent8D70 *)lbl_801A8958.f;
     }
     e = (Ent8D70 *)lbl_801A8958.f;
     e->a = 0;
@@ -26665,15 +26665,13 @@ void *fn_8003CD00(void *arg, s32 arg1) {
     extern void *memset(void *, int, u32);
     extern s32 lbl_801FE110;
     u8 sp10[0x100];
-    s32 a1 = arg1;
     u8 *r31;
     u8 *r30;
-    s16 *arg0 = arg;
-    fn_80036D40(sp10, 1, arg0[5], 0, 0, &lbl_801FE110);
-    if (arg0[5] == 0) {
+    fn_80036D40(sp10, 1, ((s16 *)arg)[5], 0, 0, &lbl_801FE110);
+    if (((s16 *)arg)[5] == 0) {
         return NULL;
     }
-    switch (arg0[2]) {
+    switch (((s16 *)arg)[2]) {
     case 0:
         fn_8000F094(0x04002000);
         break;
@@ -26694,9 +26692,9 @@ void *fn_8003CD00(void *arg, s32 arg1) {
     }
     r31 = *(u8 **)(*(u8 **)(r30 + 0x18) + 0x50);
     memset(r31, 0, 0x82C);
-    ((u8 **)((u8 *)&lbl_801AAFF8 + 0x668))[arg0[2]] = r31;
-    *(u8 **)((u8 *)arg0 + 0x28) = r31;
-    fn_8003CC08(r31, arg0, r30, a1);
+    ((u8 **)((u8 *)&lbl_801AAFF8 + 0x668))[((s16 *)arg)[2]] = r31;
+    *(u8 **)((u8 *)arg + 0x28) = r31;
+    fn_8003CC08(r31, arg, r30, arg1);
     return r30;
 }
 
@@ -37777,11 +37775,12 @@ s32 fn_80060B00(SelMenuA *a, SelMenuB *b, void *c) {
     ColorItem *it;
     if (a != NULL) {
         SelInner *p = (SelInner *)&a->items[0];
-        ColorItem **list = &p->items[10];
-        s32 page = a->page;
-        s32 start = *(s16 *)(tbl + page * 4 + 0xD34);
-        s32 end = *(s16 *)(tbl + page * 4 + 0xD36);
-        if (page == 0) {
+        ColorItem **list;
+        s32 start, end;
+        list = p->items + 10;
+        start = *(s16 *)(tbl + a->page * 4 + 0xD34);
+        end = *(s16 *)(tbl + a->page * 4 + 0xD36);
+        if (a->page == 0) {
             list = p->items;
         }
         for (j = start; j < end; j++) {
