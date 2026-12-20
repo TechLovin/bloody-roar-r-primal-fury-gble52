@@ -17,4 +17,4 @@ void fn_8012A49C(u8 *arg0, u32 arg1, u32 arg2, s32 arg3) {
     }
     lbl_801E226C[arg2 - 16] = arg3;
 }
-#pragma scheduling reset
+
