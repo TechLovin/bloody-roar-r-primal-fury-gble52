@@ -6,29 +6,27 @@ extern u32 fn_8012A3D0(u8 *, u32, u32);
 extern void fn_8012A49C(u8 *, u32, u32, s16);
 
 void fn_8012A500(u8 *arg0, u32 *arg1, u8 op) {
-    u32 w0 = arg1[0];
-    u32 w1 = arg1[1];
-    s16 a = fn_8012A3D0(arg0, w0 >> 24, w1 & 0xFF);
-    s32 b;
     s32 r;
+    s16 a = fn_8012A3D0(arg0, arg1[0] >> 24, arg1[1] & 0xFF);
+    s16 b;
     if (op == 4) {
-        b = (s16)(w1 >> 8);
+        b = arg1[1] >> 8;
     } else {
-        b = (s16)fn_8012A3D0(arg0, (w1 >> 8) & 0xFF, (w1 >> 16) & 0xFF);
+        b = fn_8012A3D0(arg0, (arg1[1] >> 8) & 0xFF, (arg1[1] >> 16) & 0xFF);
     }
     switch (op) {
     case 4:
     case 0:
-        r = a + (s16)b;
+        r = a + b;
         break;
     case 1:
-        r = a - (s16)b;
+        r = a - b;
         break;
     case 2:
-        r = a * (s16)b;
+        r = a * b;
         break;
     case 3:
-        r = (s16)b != 0 ? a / (s16)b : 0;
+        r = b != 0 ? a / b : 0;
         break;
     }
     if (r < -0x8000) {
@@ -36,5 +34,10 @@ void fn_8012A500(u8 *arg0, u32 *arg1, u8 op) {
     } else if (r > 0x7FFF) {
         r = 0x7FFF;
     }
-    fn_8012A49C(arg0, (w0 >> 8) & 0xFF, (w0 >> 16) & 0xFF, r);
+    fn_8012A49C(arg0, (arg1[0] >> 8) & 0xFF, (arg1[0] >> 16) & 0xFF, r);
+}
+static inline s16 clamp16(s32 r) {
+    if (r < -0x8000) return -0x8000;
+    if (r > 0x7FFF) return 0x7FFF;
+    return r;
 }
