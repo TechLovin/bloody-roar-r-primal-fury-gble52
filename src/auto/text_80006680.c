@@ -3415,20 +3415,18 @@ void fn_80007E34(Pool *arg0, s32 arg1, s32 arg2) {
     s32 size = (arg2 + 0x1F) & ~0x1F;
     char *p;
     s32 stride;
-    u32 n;
+    u32 n = arg1 - 1;
     arg0->size = size;
-    n = arg1 - 1;
     p = (char *)arg0 + 0x10;
     arg0->count = arg1;
     stride = size + 4;
     arg0->first = (void **)p;
     arg0->head = arg0->first;
-    if (n > 0) {
-        do {
-            char *next = p + stride;
-            *(char **)p = next;
-            p = next;
-        } while (--n);
+    while (n > 0) {
+        char *next = p + stride;
+        *(char **)p = next;
+        p = next;
+        n--;
     }
     *(void **)p = NULL;
 }
@@ -31525,10 +31523,12 @@ s32 fn_8004886C(Fn48764Ctx *arg0, s32 arg1, s32 arg2, s32 arg3) {
 
 void fn_80048BA8(void *arg0) {
     s32 i;
-    s32 p;
-    for (i = 0, p = 0; i < M2C_FIELD(arg0, s32 *, 0x38); i++, p += 16) {
+    u8 *p;
+    for (i = 0; i < M2C_FIELD(arg0, s32 *, 0x38); i++) {
+        p = (u8 *)(i * 16);
     }
-    for (i = 0, p = 0; i < M2C_FIELD(arg0, s32 *, 0x40); i++, p += 0x34) {
+    for (i = 0; i < M2C_FIELD(arg0, s32 *, 0x40); i++) {
+        p = (u8 *)(i * 0x34);
     }
 }
 
@@ -55839,11 +55839,12 @@ void fn_800A7CE0(u32 arg0, s16 arg1, s16 arg2) {
     }
 }
 
+#pragma scheduling off
 void fn_800A7DD0(u32 arg0, u32 arg1) {
     typedef struct { u8 pad[0x2C]; u8 *cur; } Fn7DD0Buf;
     extern u8 lbl_801A8D78[];
     extern Fn7DD0Buf *lbl_801FF710;
-    #define PUT(v) { u8 *p = lbl_801FF710->cur; p[0] = (v) >> 24; p[1] = (v) >> 16; p[2] = (v) >> 8; p[3] = (v); lbl_801FF710->cur = p + 4; }
+    #define PUT(v) { u8 *p = lbl_801FF710->cur; p[3] = (v); p[2] = (v) >> 8; p[1] = (v) >> 16; p[0] = (v) >> 24; lbl_801FF710->cur = p + 4; }
     if (*(u32 *)(lbl_801A8D78 + 0x3C) == 0 && lbl_801FF710 != NULL && lbl_801FF710->cur != NULL) {
         *lbl_801FF710->cur++ = 0x95;
         PUT(arg0);
@@ -55854,7 +55855,7 @@ void fn_800A7DD0(u32 arg0, u32 arg1) {
     }
     #undef PUT
 }
-
+#pragma scheduling off
 void fn_800A7EA4(u32 arg0, u32 arg1) {
     typedef struct { u8 pad[0x2C]; u8 *cur; } WBuf;
     extern u8 lbl_801A8D78[];
@@ -55874,7 +55875,7 @@ void fn_800A7EA4(u32 arg0, u32 arg1) {
         }
     }
 }
-
+#pragma scheduling reset
 void fn_800A7F78(u32 arg0, u32 arg1) {
     extern u8 lbl_801A8D78[];
     extern u8 *lbl_801FF710;
@@ -55886,10 +55887,10 @@ void fn_800A7F78(u32 arg0, u32 arg1) {
             p = (*wp)++;
             *p = 0x97;
             p = *(u8 **)(lbl_801FF710 + 0x2C);
-            p[0] = arg0 >> 24; p[1] = arg0 >> 16; p[2] = arg0 >> 8; p[3] = arg0;
+            p[3] = arg0; p[2] = arg0 >> 8; p[1] = arg0 >> 16; p[0] = arg0 >> 24;
             *(u8 **)(lbl_801FF710 + 0x2C) = p + 4;
             p = *(u8 **)(lbl_801FF710 + 0x2C);
-            p[0] = arg1 >> 24; p[1] = arg1 >> 16; p[2] = arg1 >> 8; p[3] = arg1;
+            p[3] = arg1; p[2] = arg1 >> 8; p[1] = arg1 >> 16; p[0] = arg1 >> 24;
             *(u8 **)(lbl_801FF710 + 0x2C) = p + 4;
             if (*flag == 0 && lbl_801FF710 != NULL) {
                 p = *(u8 **)(lbl_801FF710 + 0x2C);
@@ -55900,7 +55901,7 @@ void fn_800A7F78(u32 arg0, u32 arg1) {
         }
     }
 }
-
+#pragma scheduling reset
 void fn_800A804C(s16 arg0, s16 arg1, s16 arg2, s16 arg3) {
     extern u8 lbl_801A8D78[];
     extern SndBuf711 *lbl_801FF710;
@@ -71067,7 +71068,6 @@ char *fn_800DB5F0(s32 a0, s32 a1, char *arg2) {
 }
 
 char *fn_800DB6D4(s32 a0, s32 a1, char *arg2) {
-    extern void fn_80008544(s32, s32, s32);
     extern char *fn_800C5B7C(void *, void *, s32);
     char *p;
     char *r30;
