@@ -5749,38 +5749,27 @@ static inline s32 CallResetFunctions(s32 final) {
 }
 
 #pragma push
-#pragma optimization_level 1
+#pragma optimization_level 0
 void OSResetSystem(s32 reset, u32 resetCode, s32 forceMenu) {
     extern void OSCancelThread(char *);
     extern void __OSReboot(s32);
     extern void __OSStopAudioSystem(void);
     extern s32 __PADDisableRecalibration(s32);
-    extern s32 __OSSyncSram(void);
     extern s32 *__OSLockSram(void);
     extern void __OSUnlockSram(s32);
     extern void OSDisableInterrupts(void);
     extern void OSEnableScheduler(void);
     extern void LCDisable(void);
     extern void *memset(void *, int, u32);
-    typedef s32 (*ResetCb)(s32);
-    typedef struct RT { ResetCb f; u32 pri; struct RT *next; } RT;
-    RT *info;
-    s32 rc;
     s32 prev;
     char *thread;
+    u32 unk[3];
     OSDisableScheduler();
     __OSStopAudioSystem();
     if (reset == 2) {
         prev = __PADDisableRecalibration(1);
     }
-    while (1) {
-        info = (RT *)ResetFunctionQueue_801FF9A8.head;
-        rc = 0;
-        for (; info != NULL; info = info->next) {
-            rc |= !info->f(0);
-        }
-        rc |= !__OSSyncSram();
-        if (!rc) break;
+    while (!CallResetFunctions(0)) {
     }
     if (reset == 1 && forceMenu) {
         s8 *sram = (s8 *)__OSLockSram();
@@ -5790,12 +5779,7 @@ void OSResetSystem(s32 reset, u32 resetCode, s32 forceMenu) {
         }
     }
     OSDisableInterrupts();
-    info = (RT *)ResetFunctionQueue_801FF9A8.head;
-    rc = 0;
-    for (; info != NULL; info = info->next) {
-        rc |= !info->f(1);
-    }
-    __OSSyncSram();
+    CallResetFunctions(1);
     LCDisable();
     if (reset == 1) {
         OSDisableInterrupts();
@@ -19970,8 +19954,8 @@ void fn_80119E44(u8 *arg0, u32 arg1) {
 }
 
 void fn_80119EAC(u8 aa, u8 *sp, u8 vf, u8 *vp) {
-    u32 f0, f1;
     u32 msLoc[4];
+    u32 f1, f0;
     if (aa) {
         msLoc[0] = 0; SETF(msLoc[0], 4, 0, sp[0]); SETF(msLoc[0], 4, 4, sp[1]); SETF(msLoc[0], 4, 8, sp[2]); SETF(msLoc[0], 4, 12, sp[3]); SETF(msLoc[0], 4, 16, sp[4]); SETF(msLoc[0], 4, 20, sp[5]); SETF(msLoc[0], 8, 24, 1);
         msLoc[1] = 0; SETF(msLoc[1], 4, 0, sp[6]); SETF(msLoc[1], 4, 4, sp[7]); SETF(msLoc[1], 4, 8, sp[8]); SETF(msLoc[1], 4, 12, sp[9]); SETF(msLoc[1], 4, 16, sp[10]); SETF(msLoc[1], 4, 20, sp[11]); SETF(msLoc[1], 8, 24, 2);
