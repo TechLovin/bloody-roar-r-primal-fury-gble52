@@ -3640,7 +3640,6 @@ s32 fn_80008508(void *arg0) {
     return f ? f() : -1;
 }
 
-#pragma scheduling off
 s32 fn_80008544(s32 arg0, s32 arg1, s32 arg2) {
     extern s32 lbl_801FF478;
     Node *p;
@@ -3650,11 +3649,9 @@ s32 fn_80008544(s32 arg0, s32 arg1, s32 arg2) {
     p = (Node *)((char *)&lbl_801A8778 + arg0 * 16);
     r = -1;
     for (;;) {
-        s32 (*f)(void *, s32);
         p = p->next;
-        f = (s32 (*)(void *, s32))((ObjA3 *)p)->f8;
-        if (f == NULL) break;
-        r = f((char *)p + 0x10, arg1);
+        if (((ObjA3 *)p)->f8 == NULL) break;
+        r = ((s32 (*)(void *, s32))((ObjA3 *)p)->f8)(&((ObjA3 *)p)->f10, arg1);
         if (arg2 != 0 && lbl_801FF478 >= arg2) break;
     }
     return r;
@@ -5424,8 +5421,14 @@ s32 fn_8000BB90(void) {
 
 s32 fn_8000BB98(s32 arg0) {
     extern s32 fn_80007870(void *, s32);
+    extern void fn_8000B310(const char *, ...);
+    extern void fn_8000B9A4(s32, s32);
     extern s32 fn_8000C010();
-    extern char lbl_801A8760[];
+    extern void fn_8000C844(s32, s32);
+    extern u32 fn_8000CEC0(s32, s32);
+    extern u32 fn_8000E5AC(s32, s32);
+    extern char lbl_8017BA34[], lbl_801A8760[];
+    extern s16 lbl_801FF4A0;
     s32 temp_r3;
     s32 t;
 
@@ -5437,7 +5440,23 @@ s32 fn_8000BB98(s32 arg0) {
     if (temp_r3 == 0) {
         return 0;
     }
-    h_8000BB98(arg0, temp_r3);
+    if (fn_8000E5AC(arg0, temp_r3) != 0U) {
+        return temp_r3;
+    }
+    if (fn_8000CEC0(arg0, temp_r3) != 0U) {
+        return temp_r3;
+    }
+    switch (lbl_801FF4A0) {
+    case 0:
+        fn_8000B9A4(arg0, temp_r3);
+        break;
+    case 1:
+        fn_8000C844(arg0, temp_r3);
+        break;
+    default:
+        fn_8000B310(lbl_8017BA34);
+        break;
+    }
     return temp_r3;
 }
 
@@ -43164,8 +43183,8 @@ u32 *fn_80075BA4(void *arg0, void *arg1, u32 *arg2) {
     void fn_800EF0E8(void *, u32 *);
     extern u8 lbl_80185F9C[];
     u32 sp14[64];
-    switch ((*arg2 >> 16) & 0xFF) {
-    case 0:
+    u32 k = (*arg2 >> 16) & 0xFF;
+    if (k == 0) {
         arg2++;
         fn_800EF0E8(sp14, arg2);
         {
@@ -43185,11 +43204,9 @@ u32 *fn_80075BA4(void *arg0, void *arg1, u32 *arg2) {
             }
         }
         arg2++;
-        break;
-    case 1:
+    } else if (k == 1) {
         arg2++;
         *(s32 *)(*(u8 **)((u8 *)arg0 + 0x10) + 0x30) = 0;
-        break;
     }
     return arg2;
 }
@@ -59803,7 +59820,7 @@ s32 fn_800B313C(BufState *s) {
         if (s->flags & 0x40000000) {
             s->rem -= (s->data[s->pos] >> 16) + 1;
         }
-        s->data[s->pos] = (s->hi << 16) ^ s->lo;
+        s->data[s->pos] = (s->hi << 16) | s->lo;
         s->pos++;
         if (s->flags & 0x40000000) {
             s->rem -= (s->data[s->pos] >> 16) + 1;
