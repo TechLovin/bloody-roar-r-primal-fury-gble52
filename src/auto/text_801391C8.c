@@ -951,7 +951,6 @@ static inline s32 rcDec8014567C(RcObj8014567C *o) {
     u16 *cp = &o->cnt;
     s32 r = (v == 0xFFFF);
     if (r != 0) {
-        r = 1;
     } else {
         *cp = v - 1;
         r = (v == 0);
