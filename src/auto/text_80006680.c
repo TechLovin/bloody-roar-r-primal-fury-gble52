@@ -2412,6 +2412,24 @@ typedef struct V10BAC { f32 x, y, z; } V10BAC;
 typedef struct B10BAC { u8 pad0[0x14]; u32 flags; u8 pad18[0x5C]; V10BAC *m74; } B10BAC;
 typedef struct T10BAC { u8 pad0[0x9C]; u8 m9C[0x30]; u8 mCC[0x30]; u32 mFC; } T10BAC;
 typedef struct S10BAC2 { u32 flags; V10BAC m4; u8 pad10[4]; V10BAC m14; u8 pad20[4]; u8 m24[0x10]; V10BAC m34; u8 pad40[0x34]; u8 m74[0x30]; T10BAC *mA4; } S10BAC2;
+static inline int act10BAC(B10BAC *o) {
+    if (o == NULL) {
+        fn_801615F4(&lbl_801FD918, 0x232, &lbl_801FD920);
+    }
+    return !(o->flags & 0x800000) && (o->flags & 0x40);
+}
+static inline void chk10BAC(B10BAC *o) {
+    if (o != NULL) {
+        if (act10BAC(o)) {
+            fn_8014D598(o);
+        }
+    }
+}
+static inline int has10BAC(B10BAC *p) {
+    int r = 0;
+    if (p != NULL && p->m74 != NULL) r = 1;
+    return r;
+}
 typedef struct O10BAC { u8 pad0[0xC]; B10BAC *parent; u8 pad10[4]; u32 flags; u8 pad18[4]; V10BAC m1C; u8 pad28[4]; V10BAC m2C; V10BAC m38; u8 m44[0x30]; V10BAC *m74; u8 pad78[4]; struct { u8 pad[0x18]; B10BAC *f18; } *m7C; u8 pad80[4]; S10BAC2 *m84; } O10BAC;
 extern s32 lbl_801FF4D0, lbl_801FF4D4, lbl_801FF4DC, lbl_801FF4E0;
 extern void *lbl_801FF4D8;
@@ -39183,10 +39201,10 @@ s32 fn_800693C0(u8 *arg0) {
     extern void fn_8005EAA8(s32, u8 *, s32, s32, s32);
     extern void fn_8005EF58(s32, u8 *, s32, s32);
     extern void fn_8005E2F4(s32, u8 *, s32, s32);
+    u8 *pl = arg0;
     Item60 **list = (Item60 **)arg0;
     Item60 *it;
     F68E90Pair mk = lbl_80200B64;
-    u8 *pl = arg0;
     s32 i, j, x;
     it = list[0];
     it->f64 = 0x16;
