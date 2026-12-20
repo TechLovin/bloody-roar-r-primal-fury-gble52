@@ -222,8 +222,7 @@ typedef struct HudSelf { u8 pad0[4]; u32 flags; HudSrc *x; HudSrc *y; u8 pad10[0
 #define EF(o) (*(f32 *)((char *)e + (o)))
 #define EP(o) (*(void **)((char *)e + (o)))
 #define REMOVE() do { \
-    s32 *next; s32 *blk; s32 *prev; \
-    s32 **fl; \
+    s32 **fl; s32 *next; s32 *prev; s32 *blk; \
     prev = (s32 *)EP(8); blk = e - 1; next = (s32 *)EP(0xC); \
     prev[2] = (s32)next; next[1] = (s32)prev; \
     fl = lbl_801FF83C; \
@@ -39181,12 +39180,9 @@ s32 fn_800693C0(u8 *arg0) {
     extern void fn_8005E2F4(s32, u8 *, s32, s32);
     Item60 **list = (Item60 **)arg0;
     Item60 *it;
-    u8 *g = (u8 *)&lbl_801AAFF8;
-    u8 *q = lbl_801A8C74;
-    u32 masks[2];
+    F68E90Pair mk = lbl_80200B64;
+    u32 *masks = &mk.a;
     s32 i, j, x;
-    masks[0] = lbl_80200B64.a;
-    masks[1] = lbl_80200B64.b;
     it = list[0];
     it->f64 = 0x16;
     it->f6C = 0x16;
@@ -39262,11 +39258,11 @@ s32 fn_800693C0(u8 *arg0) {
     fn_8005EF58(0, arg0, 5, 1);
     fn_8005E2F4(0, arg0, 1, 0);
     fn_8005E2F4(0, arg0, 1, 1);
-    if (*(s32 *)(g + 0x10) == 0) {
+    if (*(s32 *)((u8 *)&lbl_801AAFF8 + 0x10) == 0) {
         for (i = 0; i < 2; i++) {
             it = ((Item60 **)arg0)[0xF8 / 4 + i];
             it->f4C = (0xA2 + i * 0x140) << 16;
-            if (*(s32 *)(q + i * 0x40 + 0x38) != -1) {
+            if (*(s32 *)(lbl_801A8C74 + i * 0x40 + 0x38) != -1) {
                 *(u32 *)(arg0 + 0x108) |= masks[i];
                 it->fE4 = 4;
                 it->f5C = 0;
@@ -39279,7 +39275,7 @@ s32 fn_800693C0(u8 *arg0) {
         for (i = 0; i < 2; i++) {
             it = ((Item60 **)arg0)[0xF8 / 4 + i];
             it->f4C = (0xA2 + i * 0x140) << 16;
-            if ((*(u16 *)(g + i * 0x170 + 0xA4) & 2) || *(s32 *)(*(u8 **)(g + i * 4 + 0x668) + 0x10) == 0x1E) {
+            if ((*(u16 *)((u8 *)&lbl_801AAFF8 + i * 0x170 + 0xA4) & 2) || *(s32 *)(*(u8 **)((u8 *)&lbl_801AAFF8 + i * 4 + 0x668) + 0x10) == 0x1E) {
                 *(u32 *)(arg0 + 0x108) |= masks[i];
                 it->fE4 = 4;
                 it->f5C = 0;
@@ -43046,7 +43042,8 @@ u32 *fn_800762AC(void *a0, u8 *a1, u32 *p) {
         break;
     case 2:
         p = fn_8006CC18(a0, a1, &a, p);
-        if (*a == 0) {
+        r = *a;
+        if ((u32)r == 0) {
             r = fn_80013ACC();
             *(s32 *)(a1 + 0x4C) = r;
             *(s32 *)(a1 + 0x54) = r;
@@ -43079,7 +43076,8 @@ u32 *fn_800762AC(void *a0, u8 *a1, u32 *p) {
         break;
     case 22:
         p = fn_8006CC18(a0, a1, &a, p);
-        if (*a == 0) {
+        r = *a;
+        if ((u32)r == 0) {
             r = fn_8001356C();
             *(s32 *)(a1 + 0x4C) = r;
             *(s32 *)(a1 + 0x54) = r;
@@ -56749,13 +56747,13 @@ void fn_800AD608(u8 *arg0, f32 *arg1) {
     extern void fn_8011DC60(void *, s32);
     extern void fn_8011DEDC(void *);
     extern void fn_80119668(u32, u32, u16);
-    f32 sp314, sp310, sp30C, sp308, sp304, sp300, sp2FC, sp2F8;
     f32 sp2C8[12];
     f32 sp298[12];
     f32 sp268[12];
     f32 sp238[12];
-    f32 sp234;
     f32 sp1F4[16], sp1B4[16], sp174[16], sp134[16], spF4[16], spB4[16], sp74[16], sp34[16];
+    f32 sp234;
+    f32 sp314, sp310, sp30C, sp308, sp304, sp300, sp2FC, sp2F8;
     f32 f28, f29, f30, f31;
     u16 key = *(u16 *)(arg0 + 0x26);
     u8 *t = lbl_801AEEC0;
@@ -64006,11 +64004,12 @@ s32 fn_800C2FE4(void *ctx, s32 arg1, s32 *cmd) {
     extern void fn_800BDFE8(s32);
     extern void OSResetSystem(s32, s32, s32);
     u32 p;
+#define SELX (((s16 *)ctx)[4])
     *(u32 *)(lbl_801A8D78 + 0x1370) &= ~4;
     switch (arg1) {
     case 0:
         if (!fn_800C3DD0(0)) {
-            C->sel = 0x1E;
+            SELX = 0x1E;
             return -1;
         }
         fn_800C4480(0, 0x10, 8);
@@ -64022,7 +64021,7 @@ s32 fn_800C2FE4(void *ctx, s32 arg1, s32 *cmd) {
         break;
     case 1:
         if (fn_800C3E04(0)) {
-            C->sel = 0;
+            SELX = 0;
             C->state -= 1;
             break;
         }
@@ -64034,22 +64033,22 @@ s32 fn_800C2FE4(void *ctx, s32 arg1, s32 *cmd) {
         case 0x2E:
         case 0x2F:
             fn_800C4480(0, 0x33, 0);
-            if (C->sel) {
+            if (SELX) {
                 fn_800C4480(0, 0xA, 0);
             } else {
                 fn_800C4480(0, 0xB, 0);
             }
             p = lbl_801A8C34[10];
             if (p & 0x40001) {
-                C->sel = 1;
+                SELX = 1;
             } else if (p & 0x80002) {
-                C->sel = 0;
+                SELX = 0;
             } else if (p & 0x100) {
-                if (C->sel) return -2;
+                if (SELX) return -2;
                 *cmd = 0x40;
             } else if (p & 0x200) {
-                if (C->sel) {
-                    C->sel = 0;
+                if (SELX) {
+                    SELX = 0;
                 } else {
                     *cmd = 0x40;
                 }
@@ -64058,24 +64057,24 @@ s32 fn_800C2FE4(void *ctx, s32 arg1, s32 *cmd) {
         case 0x40:
         case 0x42:
             fn_800C4480(0, 0x36, 0);
-            if (C->sel) {
+            if (SELX) {
                 fn_800C4480(0, 5, 0);
             } else {
                 fn_800C4480(0, 4, 0);
             }
             p = lbl_801A8C34[10];
             if (p & 0x40001) {
-                C->sel = 0;
+                SELX = 0;
             } else if (p & 0x80002) {
-                C->sel = 1;
+                SELX = 1;
             } else if (p & 0x100) {
-                if (C->sel == 0) {
+                if (SELX == 0) {
                     C->state = 0xF0;
                 } else {
                     OSResetSystem(1, 0, 1);
                 }
             } else if (p & 0x200) {
-                if (C->sel) C->sel = 0;
+                if (SELX) SELX = 0;
             }
             break;
         case 0x45:
@@ -64087,22 +64086,22 @@ s32 fn_800C2FE4(void *ctx, s32 arg1, s32 *cmd) {
             break;
         case 0x44:
             fn_800C4480(0, 0x33, 0);
-            if (C->sel) {
+            if (SELX) {
                 fn_800C4480(0, 8, 0);
             } else {
                 fn_800C4480(0, 9, 0);
             }
             p = lbl_801A8C34[10];
             if (p & 0x40001) {
-                C->sel = 1;
+                SELX = 1;
             } else if (p & 0x80002) {
-                C->sel = 0;
+                SELX = 0;
             } else if (p & 0x100) {
-                if (C->sel) return -2;
+                if (SELX) return -2;
                 C->state = 0xF0;
             } else if (p & 0x200) {
-                if (C->sel) {
-                    C->sel = 0;
+                if (SELX) {
+                    SELX = 0;
                 } else {
                     C->state = 0xF0;
                 }
@@ -64112,34 +64111,34 @@ s32 fn_800C2FE4(void *ctx, s32 arg1, s32 *cmd) {
         break;
     case 8:
         if (fn_800C3DD0(0)) {
-            C->sel = 0x1E;
+            SELX = 0x1E;
             return -1;
         }
         fn_800C4480(0, *cmd, 8);
         fn_800C4480(0, 0x36, 0);
-        if (C->sel) {
+        if (SELX) {
             fn_800C4480(0, 5, 0);
         } else {
             fn_800C4480(0, 4, 0);
         }
         p = lbl_801A8C34[10];
         if (p & 0x40001) {
-            C->sel = 0;
+            SELX = 0;
         } else if (p & 0x80002) {
-            C->sel = 1;
+            SELX = 1;
         } else if (p & 0x100) {
-            if (C->sel == 0) {
+            if (SELX == 0) {
                 C->state = 0xF0;
             } else {
                 OSResetSystem(1, 0, 1);
             }
         } else if (p & 0x200) {
-            if (C->sel) C->sel = 0;
+            if (SELX) SELX = 0;
         }
         break;
     case 13:
         if (fn_800C3E04(0)) {
-            C->sel = 0x1E;
+            SELX = 0x1E;
             return -1;
         }
         fn_800C4480(0, *cmd, 8);
@@ -64153,7 +64152,7 @@ s32 fn_800C2FE4(void *ctx, s32 arg1, s32 *cmd) {
         break;
     case 15:
         if (fn_800C3E04(0)) {
-            C->sel = 0x1E;
+            SELX = 0x1E;
             return -1;
         }
         fn_800C4480(0, *cmd, 8);
@@ -64168,9 +64167,9 @@ s32 fn_800C2FE4(void *ctx, s32 arg1, s32 *cmd) {
         default:
             break;
         }
-        if (C->sel) {
-            C->sel -= 1;
-            if (C->sel <= 0) {
+        if (SELX) {
+            SELX -= 1;
+            if (SELX <= 0) {
                 C->state = 0xF0;
             }
         }
