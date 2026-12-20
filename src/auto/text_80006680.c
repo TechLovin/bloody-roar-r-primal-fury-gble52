@@ -1,5 +1,13 @@
 /* Functions from 0x80006680 to 0x800EBFE8, found by decomp-toolkit. */
 #include "common.h"
+static inline s32 chk_8002A064(u8 *p, u8 *l) {
+    u32 flags = *(u32 *)(l + 0xC);
+    if ((flags & 1) && p != 0 && *(s32 *)(l + 8) == *(s32 *)(p + 4)
+        && ((flags & 0x20) || *(s32 *)(p + 0x230) == *(s32 *)(l + 0x10))) {
+        return 1;
+    }
+    return 0;
+}
 typedef struct N12B8 { u8 pad0[4]; struct N12B8 *next; struct N12B8 *f8; u8 padC[4]; struct N12B8 *child; } N12B8;
 static inline void gx_put_800C6C04(f32 x, f32 y, f32 z) {
     *(s8 *)0xCC008000 = (s8) x;
@@ -3372,22 +3380,23 @@ s32 fn_80007DC4(s32 arg0, s32 arg1) {
 }
 
 void fn_80007E34(Pool *arg0, s32 arg1, s32 arg2) {
-    s32 size = (arg2 + 0x1F) & ~0x1F;
+    s32 size;
+    s32 stride;
     u32 n;
     char *p;
+
+    size = (arg2 + 0x1F) & ~0x1F;
     arg0->size = size;
     n = arg1 - 1;
     p = (char *)arg0 + 0x10;
     arg0->count = arg1;
+    stride = size + 4;
     arg0->first = (void **)p;
     arg0->head = arg0->first;
-    if (n > 0) {
-        u32 i;
-        for (i = 0; i < n; i++) {
-            char *next = p + size + 4;
-            *(char **)p = next;
-            p = next;
-        }
+    for (; n != 0; n--) {
+        char *next = p + stride;
+        *(char **)p = next;
+        p = next;
     }
     *(void **)p = NULL;
 }
@@ -6975,10 +6984,10 @@ void fn_8000E3CC(s32 arg0) {
 u32 fn_8000E46C(arg0)
 const char *arg0;
 {
-    s32 len;
     const char *s;
-    E88 *g;
+    s32 len;
     E4 *p;
+    E88 *g;
     s32 i;
     s32 j;
     E20 *e;
@@ -22592,23 +22601,20 @@ void fn_80032314(u8 *arg0, s32 arg1) {
 void fn_800324E0(u8 *arg0, f32 *arg1) {
     extern f32 lbl_80200534;
     extern f32 lbl_80200584;
-    f32 *z = arg1 + 2;
     f32 *y = arg1 + 1;
-    f32 inv;
-    f32 one;
-    f32 zero;
+    f32 *z = arg1 + 2;
     f32 cnt = lbl_80200534;
-    s32 i;
-    u8 *p;
-    zero = cnt;
+    f32 zero = cnt;
+    s32 i = 0;
+    s32 p = 0;
+    f32 one;
+    f32 inv;
     arg1[0] = cnt;
     arg1[1] = cnt;
     arg1[2] = cnt;
     one = lbl_80200584;
-    i = 0;
-    p = 0;
     for (; i < *(s32 *)(arg0 + 0x34); i++, p += 0x40) {
-        u8 *e = *(u8 **)(arg0 + 0x3C) + (s32)p;
+        u8 *e = *(u8 **)(arg0 + 0x3C) + p;
         if ((*(u32 *)e & 3) == 0 && *(f32 *)(e + 0x1C) > zero) {
             cnt += one;
             arg1[0] = arg1[0] + *(f32 *)(*(u8 **)(e + 4) + 0xC);
@@ -59451,14 +59457,15 @@ u32 fn_800B3384(BufState *s, char *arg1, s32 arg2) {
     u32 ret = 0;
     s32 t = fn_800468F4(0);
     if (!(s->flags & 0x10)) {
+        u32 v;
         if ((((t + *(s32 *)(arg1 + 0x18C)) << 16) >> 16) < 0) {
             neg = 0;
         } else {
             neg = 1;
         }
-        ret = fn_8003A930(lbl_801AA6A0 + *(s32 *)((char *)s + 4) * 16 + 0x914, arg2);
+        ret = (u16)fn_8003A930(lbl_801AA6A0 + *(s32 *)((char *)s + 4) * 16 + 0x914, arg2);
         if (neg != 0) {
-            u32 v = ret & ~3;
+            v = ret & ~3;
             if (ret & 2) v |= 1;
             if (ret & 1) v |= 2;
             ret = v;
