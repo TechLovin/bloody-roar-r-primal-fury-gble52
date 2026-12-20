@@ -40171,6 +40171,16 @@ s32 fn_8006B6AC(u8 *arg0, s32 arg1) {
     return 0;
 }
 
+static inline s32 skip_8006B8DC(s32 s, s16 *b, u32 *g) {
+    return (s != 1 && s != 9 && b[0xEA / 2] == 0)
+        || (s == 2 && !(g[10] & 7))
+        || (s == 3 && !(g[10] & 0x38))
+        || (s == 4 && !(g[10] & 0xC0))
+        || (s == 5 && !(g[10] & 0x100))
+        || (s == 6 && !(g[10] & 0x200))
+        || (s == 7 && !(g[10] & 0x400))
+        || (s == 8 && !(g[10] & 0x3800));
+}
 s32 fn_8006B8DC(u8 *arg0, void *arg1) {
     u8 *p = arg0 + 0xac;
     s16 *b = lbl_801AC6B0;
@@ -44884,7 +44894,8 @@ u32 *fn_8007DBE8(void *a0, u8 *a1, u32 *p) {
             v[0] = *(f32 *)(n + 0xB0);
             v[1] = 0.0f;
             v[2] = *(f32 *)(n + 0xB8);
-            d = fn_80103CB4(w, v) + 1.0;
+            d = fn_80103CB4(w, v);
+            d += 1.0;
             if (best > d) {
                 best = d;
                 bestObj = 0;
