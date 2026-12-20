@@ -3749,11 +3749,9 @@ void OSExceptionInit(void) {
 #pragma scheduling reset
 extern u32 *OSExceptionTable_801FF940;
 u32 __OSSetExceptionHandler(u8 type, u32 handler) {
-    u32 old;
-    u32 i = type;
-    u32 *t = OSExceptionTable_801FF940;
-    old = t[i];
-    t[i] = handler;
+    u32 *p = OSExceptionTable_801FF940 + type;
+    u32 old = *p;
+    *p = handler;
     return old;
 }
 
@@ -5735,6 +5733,19 @@ void fn_800FB320(s32 arg0) {
     M2C_FIELD((void *)0xCC002000, s16 *, 2) = 0;
     ICFlashInvalidate(0xCC002000);
     Reset(arg0 * 8);
+}
+
+typedef s32 (*ResetCb)(s32);
+typedef struct RT { ResetCb f; u32 pri; struct RT *next; } RT;
+extern s32 __OSSyncSram(void);
+static inline s32 CallResetFunctions(s32 final) {
+    RT *info;
+    s32 err = 0;
+    for (info = (RT *)ResetFunctionQueue_801FF9A8.head; info != NULL; info = info->next) {
+        err |= !info->f(final);
+    }
+    err |= !__OSSyncSram();
+    return err == 0;
 }
 
 #pragma push
@@ -8035,9 +8046,11 @@ s32 fn_80100818(s32 chan) {
 }
 #pragma peephole reset
 void fn_80100894(s32 arg0, u32 arg1) {
-    typedef struct { volatile u32 a, b, c; } HwReg;
-    HwReg *r = (HwReg *)0xCC006400;
-    r[arg0].a = arg1;
+    volatile u32 *base = (volatile u32 *)0xCC006400;
+    volatile u32 *p = (volatile u32 *)((u32)base + arg0 * 12);
+    if (arg0 >= 0) {
+    }
+    *p = arg1;
 }
 
 void fn_801008A8(void) {
@@ -19957,19 +19970,20 @@ void fn_80119E44(u8 *arg0, u32 arg1) {
 }
 
 void fn_80119EAC(u8 aa, u8 *sp, u8 vf, u8 *vp) {
-    u32 r0, r1, r2, r3, f0, f1;
+    u32 f0, f1;
+    u32 msLoc[4];
     if (aa) {
-        r0 = 0; SETF(r0, 4, 0, sp[0]); SETF(r0, 4, 4, sp[1]); SETF(r0, 4, 8, sp[2]); SETF(r0, 4, 12, sp[3]); SETF(r0, 4, 16, sp[4]); SETF(r0, 4, 20, sp[5]); SETF(r0, 8, 24, 1);
-        r1 = 0; SETF(r1, 4, 0, sp[6]); SETF(r1, 4, 4, sp[7]); SETF(r1, 4, 8, sp[8]); SETF(r1, 4, 12, sp[9]); SETF(r1, 4, 16, sp[10]); SETF(r1, 4, 20, sp[11]); SETF(r1, 8, 24, 2);
-        r2 = 0; SETF(r2, 4, 0, sp[12]); SETF(r2, 4, 4, sp[13]); SETF(r2, 4, 8, sp[14]); SETF(r2, 4, 12, sp[15]); SETF(r2, 4, 16, sp[16]); SETF(r2, 4, 20, sp[17]); SETF(r2, 8, 24, 3);
-        r3 = 0; SETF(r3, 4, 0, sp[18]); SETF(r3, 4, 4, sp[19]); SETF(r3, 4, 8, sp[20]); SETF(r3, 4, 12, sp[21]); SETF(r3, 4, 16, sp[22]); SETF(r3, 4, 20, sp[23]); SETF(r3, 8, 24, 4);
+        msLoc[0] = 0; SETF(msLoc[0], 4, 0, sp[0]); SETF(msLoc[0], 4, 4, sp[1]); SETF(msLoc[0], 4, 8, sp[2]); SETF(msLoc[0], 4, 12, sp[3]); SETF(msLoc[0], 4, 16, sp[4]); SETF(msLoc[0], 4, 20, sp[5]); SETF(msLoc[0], 8, 24, 1);
+        msLoc[1] = 0; SETF(msLoc[1], 4, 0, sp[6]); SETF(msLoc[1], 4, 4, sp[7]); SETF(msLoc[1], 4, 8, sp[8]); SETF(msLoc[1], 4, 12, sp[9]); SETF(msLoc[1], 4, 16, sp[10]); SETF(msLoc[1], 4, 20, sp[11]); SETF(msLoc[1], 8, 24, 2);
+        msLoc[2] = 0; SETF(msLoc[2], 4, 0, sp[12]); SETF(msLoc[2], 4, 4, sp[13]); SETF(msLoc[2], 4, 8, sp[14]); SETF(msLoc[2], 4, 12, sp[15]); SETF(msLoc[2], 4, 16, sp[16]); SETF(msLoc[2], 4, 20, sp[17]); SETF(msLoc[2], 8, 24, 3);
+        msLoc[3] = 0; SETF(msLoc[3], 4, 0, sp[18]); SETF(msLoc[3], 4, 4, sp[19]); SETF(msLoc[3], 4, 8, sp[20]); SETF(msLoc[3], 4, 12, sp[21]); SETF(msLoc[3], 4, 16, sp[22]); SETF(msLoc[3], 4, 20, sp[23]); SETF(msLoc[3], 8, 24, 4);
     } else {
-        r0 = 0x01666666; r1 = 0x02666666; r2 = 0x03666666; r3 = 0x04666666;
+        msLoc[0] = 0x01666666; msLoc[1] = 0x02666666; msLoc[2] = 0x03666666; msLoc[3] = 0x04666666;
     }
-    *(u8 *)0xCC008000 = 0x61; *(u32 *)0xCC008000 = r0;
-    *(u8 *)0xCC008000 = 0x61; *(u32 *)0xCC008000 = r1;
-    *(u8 *)0xCC008000 = 0x61; *(u32 *)0xCC008000 = r2;
-    *(u8 *)0xCC008000 = 0x61; *(u32 *)0xCC008000 = r3;
+    *(u8 *)0xCC008000 = 0x61; *(u32 *)0xCC008000 = msLoc[0];
+    *(u8 *)0xCC008000 = 0x61; *(u32 *)0xCC008000 = msLoc[1];
+    *(u8 *)0xCC008000 = 0x61; *(u32 *)0xCC008000 = msLoc[2];
+    *(u8 *)0xCC008000 = 0x61; *(u32 *)0xCC008000 = msLoc[3];
     if (vf) {
         f0 = 0x53000000; f1 = 0x54000000;
         SETF(f0, 6, 0, vp[0]); SETF(f0, 6, 6, vp[1]); SETF(f0, 6, 12, vp[2]); SETF(f0, 6, 18, vp[3]);
