@@ -1050,7 +1050,7 @@ static inline s32 clp_8001695C(f32 x) {
     }
     return r;
 }
-#define CLP_8001695C(x) ((((s32)(lbl_802002C8 * (x) > lbl_802002A0 ? lbl_802002C8 * (x) + lbl_802002CC : lbl_802002C8 * (x) - lbl_802002CC)) - 1 < 0) ? 0 : (((s32)(lbl_802002C8 * (x) > lbl_802002A0 ? lbl_802002C8 * (x) + lbl_802002CC : lbl_802002C8 * (x) - lbl_802002CC)) - 1))
+#define CLP_8001695C(x) clp_8001695C(x)
 typedef struct Rnd1695C_Arr { s32 pad0; s16 b4; s16 b6; s32 pad8; f32 *v10; } Rnd1695C_Arr;
 typedef struct Rnd1695C_In { s32 pad0; Rnd1695C_Arr *arr; f32 f8; f32 fC; } Rnd1695C_In;
 typedef struct Rnd1695C { s32 f0; s32 pad4; s32 pad8; f32 fC; f32 f10; s32 pad14; s32 pad18; Rnd1695C_In *f1C; s32 f20; } Rnd1695C;
@@ -27209,10 +27209,11 @@ void fn_8003E098(s32 idx, u8 *a, u8 *b, s32 kind) {
     case 3: base = (Ent1C *)(lbl_801AA6A0 + 0x31C); break;
     }
     e = base + idx;
+    n = lbl_801FF538;
     lo = lbl_801FF53C;
-    n = lbl_801FF538 + lo;
-    if (idx >= n) return;
-    if (idx >= lo) {
+    n += lo;
+    if (idx < n) {
+        if (idx >= lo) {
         for (i = n - 2; i >= idx; i--) {
             base[i + 1] = base[i];
         }
@@ -27226,6 +27227,7 @@ void fn_8003E098(s32 idx, u8 *a, u8 *b, s32 kind) {
         *(s32 *)((u8 *)e + 0xC) = *(s32 *)(a + 0x58);
         *(s32 *)((u8 *)e + 0x10) = *(s32 *)(a + 0x3C);
         *(s32 *)((u8 *)e + 0x14) = *(s32 *)(a + 0x48);
+        }
     }
 }
 
