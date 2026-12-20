@@ -15,6 +15,7 @@ extern void *__memReg;
 extern u8 gxData_801D3340[];
 
 typedef struct { u8 hi : 4; u8 lo : 4; } Nib;
+typedef struct QN { int pad0; int pad1; struct QN* a8; struct QN* aC; struct QN* prev; struct QN* next; } QN;
 
 typedef struct VIHV {
     s16 DispPosX;
@@ -5417,12 +5418,9 @@ s32 fn_800FA93C(s32 arg0) {
 
 extern void __OSUnhandledException(u8, u32 *, u32, u32);
 void MEMIntrruptHandler(s32 interrupt, void *context) {
-    volatile u16 *base = (volatile u16 *)0xCC000000;
-    volatile u16 *mem = base + 0x2000;
-    u32 hi = base[0x4024 / 2] & 0x3FF;
-    u32 cause = mem[0x1E / 2];
-    u32 addr = (hi << 16) | mem[0x22 / 2];
-    mem[0x20 / 2] = 0;
+    u32 cause = *(volatile u16 *)0xCC00401E;
+    u32 addr = ((*(volatile u16 *)0xCC004024 & 0x3FF) << 16) | *(volatile u16 *)0xCC004022;
+    *(volatile u16 *)0xCC004020 = 0;
     if (__OSErrorTable[15]) {
         ((void (*)(s32, void *, ...))__OSErrorTable[15])(15, context, cause, addr);
         return;
@@ -6242,19 +6240,19 @@ void fn_800FC33C(s32 idx, u16 val) {
     }
     fn_800FBD10(0, 0x14);
 }
+#pragma scheduling off
 void __OSInitSystemCall(void) {
     extern char __OSSystemCallVectorStart[];
     extern char __OSSystemCallVectorEnd[];
     extern void *memcpy(void *, const void *, u32);
-    extern void DCFlushRangeNoSync(void *, u32);
-    extern void ICInvalidateRange(void *, u32);
-    void *dst = (void *)((u32)0xC00 + 0x80000000);
-    memcpy(dst, __OSSystemCallVectorStart, (u32)__OSSystemCallVectorEnd - (u32)__OSSystemCallVectorStart);
-    DCFlushRangeNoSync(dst, 0x100);
+    extern void DCFlushRangeNoSync(u32, u32);
+    u32 addr = 0x80000C00;
+    memcpy((void *)addr, __OSSystemCallVectorStart, __OSSystemCallVectorEnd - __OSSystemCallVectorStart);
+    DCFlushRangeNoSync(addr, 0x100);
     __sync();
-    ICInvalidateRange(dst, 0x100);
+    ICInvalidateRange(addr, 0x100);
 }
-
+#pragma scheduling reset
 void __OSThreadInit(void) {
     OSTInit *prev;
     s32 i;
@@ -7009,12 +7007,12 @@ extern long long OSGetTime(void);
 #pragma peephole off
 long long __OSGetSystemTime(void) {
     long enabled;
-    long long time;
+    long long *timeAdjustAddr = (long long *)0x800030D8;
+    long long result;
     enabled = OSDisableInterrupts();
-    time = *(volatile long long *)0x800030D8;
-    time += OSGetTime();
+    result = OSGetTime() + *timeAdjustAddr;
     OSRestoreInterrupts(enabled);
-    return time;
+    return result;
 }
 #pragma peephole off
 void fn_800FDD2C(s32 days, s32 *out) {
@@ -8096,7 +8094,8 @@ u32 fn_801009C0(u32 poll) {
         return Si_801A07E0.poll;
     }
     enabled = OSDisableInterrupts();
-    poll = (poll >> 24) & 0xF0;
+    poll >>= 24;
+    poll &= 0xF0;
     poll = Si_801A07E0.poll & ~poll;
     __SIRegs[12] = poll;
     Si_801A07E0.poll = poll;
@@ -8869,7 +8868,7 @@ void fn_80102A70(void) {
 extern u8 lbl_801D0B00[];
 extern s32 lbl_801FFA50;
 void fn_80101E60(void *, void *, void *, void *, void *);
-#pragma scheduling off
+#pragma peephole off
 void fn_80102B8C(s32 arg0) {
     u8 *b = lbl_801D0B00;
     s32 en;
@@ -8879,7 +8878,7 @@ void fn_80102B8C(s32 arg0) {
     fn_80101E60(b + 0xF0, b + 0x124, b + 0x128, b + 0x13C, b + 0x140);
     OSRestoreInterrupts(en);
 }
-#pragma scheduling reset
+#pragma peephole reset
 extern u8 lbl_801D0B00[];
 extern s32 lbl_801FFA50;
 extern u8 *lbl_801FFA48;
@@ -14399,10 +14398,8 @@ s32 fn_8010D8CC(s32 arg0, u32 *arg1) {
 void fn_8010E408(u32 arg0) {
     char *c = lbl_801D0ED8;
     s32 v;
-    if (c + 0x30 == (char *)arg0) {
-    } else if (c + 0x140 == (char *)arg0) {
-        c = c + 0x110;
-    } else {
+    if (c + 0x30 != (char *)arg0) {
+        s32 t = (c + 0x140 == (char *)arg0);
         c = c + 0x110;
     }
     v = *(s32 *)(c + 0x80);
