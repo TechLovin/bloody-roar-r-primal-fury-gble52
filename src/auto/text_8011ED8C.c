@@ -44,7 +44,7 @@ u32 fn_8011EDEC(s32 arg0) {
             if (p->id == id) { id = -1; break; }
         }
     } while (id == -1);
-    ((u32 *)(lbl_801D51D8 + arg0 * 0x1868))[3] = id;
+    lbl_801D51D8[arg0].id = id;
     return id;
 }
 
