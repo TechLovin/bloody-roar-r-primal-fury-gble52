@@ -1503,6 +1503,27 @@ static inline s32 BitReader_getbit(BitReader *r) {
         (out) = *(s32 *)(tree_ + idx_ * 4 + 8); \
     } while (0)
 
+static inline s16 BR_dec(BitReader *r) {
+    char *tree = (char *)r->tree;
+    s32 idx = *(s32 *)(tree + 4);
+    while (idx >= 0x100) {
+        s32 n = r->bits;
+        u32 v;
+        if (n < 0) {
+            u32 *p = r->ptr;
+            n = 31;
+            r->ptr = p + 1;
+            v = *p;
+            r->cache = v;
+        } else {
+            v = r->cache;
+        }
+        r->bits = n - 1;
+        idx = *(s32 *)(tree + (((v >> n) & 1) << 11) + idx * 4 + 8);
+    }
+    return *(s32 *)(tree + idx * 4 + 8);
+}
+
 extern char lbl_801A84F0[];
 extern char lbl_801A8534[];
 extern s32 lbl_801FCDC8[];
@@ -6764,17 +6785,17 @@ void fn_80143D30(void *self, void *outp) {
     extern char lbl_801A61F0[], lbl_801A6200[];
     extern M2C_UNK lbl_801FF0F8, lbl_801FF100;
     typedef struct V3_43D30 { f32 x, y, z; } V3_43D30;
-    u32 *arg0 = self;
     V3_43D30 *out = outp;
+    u32 *arg0 = self;
     f32 q[12];
     f32 w[3];
     f32 r[3];
     f32 v[3];
     f32 b[3];
     f32 a[3];
-    f32 pad[2];
     f32 len;
     f32 ang;
+    f32 pad[2];
     if (arg0 != NULL) {
         if (arg0[2] & 1) {
             *out = *(V3_43D30 *)&arg0[0x2c / 4];
@@ -6793,7 +6814,7 @@ void fn_80143D30(void *self, void *outp) {
             fn_80103B58(b, a, v);
             fn_80103B98(v, v);
         }
-        if (1.0 - __fabs(v[1]) < 1e-3) {
+        if (1.0 - (f64)__fabs(v[1]) < 1e-3) {
             len = sqrt_80143A90(v[1] * v[1] + v[2] * v[2]);
             r[0] = len;
             r[1] = v[1] * (-v[0] / r[0]);
@@ -11233,10 +11254,6 @@ void fn_8014E380(void *arg0, f32 *arg1, f32 *arg2) {
     f32 sp24[3];
     f32 *p;
     f32 a, b, c, d;
-    {
-        volatile f32 pad[2];
-        (void)pad;
-    }
     a = sqrt_inl(arg1[8] * arg1[8] + (arg1[4] * arg1[4] + arg1[0] * arg1[0]));
     b = sqrt_inl(arg1[10] * arg1[10] + (arg1[6] * arg1[6] + arg1[2] * arg1[2]));
     sp30[0] = arg1[1];
@@ -11271,6 +11288,10 @@ void fn_8014E380(void *arg0, f32 *arg1, f32 *arg2) {
     arg2[3] = sp24[0];
     arg2[7] = sp24[1];
     arg2[11] = sp24[2];
+    {
+        volatile f32 pad[2];
+        (void)pad;
+    }
 }
 
 void fn_8014E624(u8 *arg0, f32 *arg1, f32 *arg2) {
