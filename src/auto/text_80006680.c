@@ -75160,7 +75160,7 @@ void fn_800E8B54(void) {
 void *fn_80008628(u32);
 s32 fn_800EACF0(void);
     extern s32 fn_800E82E0(s32 *, u32);
-extern char fn_800E8448[];
+extern s32 fn_800E8448(void *, s32);
 void *fn_800E8C14(s32 arg0, s32 arg1) {
     s32 *var_r31 = NULL;
     s32 var_r0;
