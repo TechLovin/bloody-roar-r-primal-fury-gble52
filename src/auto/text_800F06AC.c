@@ -3294,22 +3294,24 @@ void DBOpen(void) {
 s32 DBWrite(s32 arg0, s32 arg1) {
     extern u8 lbl_801FEF18;
     volatile u32 *base = (volatile u32 *)0xCC000000;
-    volatile u32 *cr = base + 0x6828 / 4;
+    volatile u32 *cr;
     volatile u32 *st;
     u32 sp54;
     u32 sp50;
     u32 sp4C;
     u32 sp44;
     u32 sp3C;
+    u32 pad[13];
     u32 err;
     u32 v;
     s32 en = OSDisableInterrupts();
+    cr = base + 0x6800 / 4;
     do {
-        *cr = (base[0x6828 / 4] & 0x405) | 0xC0;
+        *(cr += 0x28 / 4) = (base[0x6828 / 4] & 0x405) | 0xC0;
         sp50 = 0x40000000;
         err = !fn_800F6188(&sp50, 2, 1);
-        st = base + 0x6834 / 4;
-        while (*st & 1) {}
+        st = base + 0x6800 / 4;
+        while (*(st += 0x34 / 4) & 1) {}
         fn_800F6188(&sp54, 4, 0);
         while (*st & 1) {}
         *cr = *cr & 0x405;
@@ -3947,6 +3949,7 @@ void fn_800F7034(void *arg0) {
     OSRestoreInterrupts(en);
 }
 
+#pragma scheduling off
 void DecrementerExceptionCallback(u32 exception, void *context) {
     DAlarm *alarm;
     DAlarm *next;
@@ -3991,7 +3994,7 @@ void DecrementerExceptionCallback(u32 exception, void *context) {
     __OSReschedule();
     OSLoadContext(context);
 }
-#pragma peephole reset
+#pragma scheduling reset
 FreeCell *fn_800F73CC(FreeCell *list, FreeCell *cell) {
     FreeCell *prev = 0;
     FreeCell *next = list;
@@ -4653,14 +4656,16 @@ extern s32 OSDisableScheduler(void);
 extern void __OSReschedule(void);
 void __OSUnhandledException(u8 exception, u32 *context, u32 dsisr, u32 dar)
 {
-    s64 now;
     if (!(context[0x19c / 4] & 2)) {
         OSReport("Non-recoverable Exception %d", exception);
     } else {
-        u32 e = exception;
-        if (__OSErrorTable[e]) {
+        void (**p)(u8, void *, u32, u32, ...);
+        u32 e;
+        e = exception;
+        p = (void (**)(u8, void *, u32, u32, ...))&__OSErrorTable[e];
+        if (*p) {
             OSDisableScheduler();
-            ((void (*)(u8, void *, u32, u32, ...))__OSErrorTable[e])(e, context, dsisr, dar);
+            (*p)(e, context, dsisr, dar);
             OSEnableScheduler();
             __OSReschedule();
             OSLoadContext(context);
@@ -4673,8 +4678,7 @@ void __OSUnhandledException(u8 exception, u32 *context, u32 dsisr, u32 dar)
     OSReport("\n");
     OSDumpContext(context);
     OSReport("\nDSISR = 0x%08x                   DAR  = 0x%08x\n", dsisr, dar);
-    now = OSGetTime();
-    OSReport("TB = 0x%016llx\n", now);
+    OSReport("TB = 0x%016llx\n", OSGetTime());
     switch (exception) {
     case 2:
         OSReport("\nInstruction at 0x%x (read from SRR0) attempted to access invalid address 0x%x (read from DAR)\n", context[0x198 / 4], dar);
@@ -5767,8 +5771,7 @@ static inline s32 CallResetFunctions(s32 final) {
     return err == 0;
 }
 
-#pragma push
-#pragma optimization_level 1
+#pragma optimization_level 0
 void OSResetSystem(s32 reset, u32 resetCode, s32 forceMenu) {
     extern void OSCancelThread(char *);
     extern void __OSReboot(s32);
@@ -5840,7 +5843,7 @@ void OSResetSystem(s32 reset, u32 resetCode, s32 forceMenu) {
     memset((void *)0x800030C8, 0, 0xC);
     __PADDisableRecalibration(prev);
 }
-#pragma pop
+#pragma optimization_level reset
 u32 OSGetResetCode(void) {
     u32 ret;
     if (*(u8 *)0x800030E2 != 0) {
@@ -6652,6 +6655,7 @@ void fn_800FCC34(s32 arg0) {
 }
 
 #pragma optimization_level 1
+#pragma scheduling off
 void OSCancelThread(char *thread) {
     s32 enabled;
     char *p;
@@ -6723,6 +6727,7 @@ void OSCancelThread(char *thread) {
     }
     OSRestoreInterrupts(enabled);
 }
+#pragma scheduling reset
 #pragma optimization_level reset
 s32 fn_800FCED4(s32 arg) {
     extern s32 fn_800FC698(TT_800FC698 *);
@@ -7110,8 +7115,11 @@ void fn_800FDEC8(long long ticks, s32 *td) {
     td[9] = fn_800EC404(fn_800EC1E8(d * 8, (*(u32 *)0x800000F8 >> 2) / 125000), 1000);
     td[8] = fn_800EC404(fn_800EC1E8(d, (*(u32 *)0x800000F8 >> 2) / 1000), 1000);
     ticks -= d;
-    days = fn_800EC1E8(fn_800EC1E8(ticks, *(u32 *)0x800000F8 >> 2), 86400) + 0xB2575;
-    secs = fn_800EC404(fn_800EC1E8(ticks, *(u32 *)0x800000F8 >> 2), 86400);
+    {
+        long long sd = 86400;
+        days = fn_800EC1E8(fn_800EC1E8(ticks, *(u32 *)0x800000F8 >> 2), sd) + 0xB2575;
+        secs = fn_800EC404(fn_800EC1E8(ticks, *(u32 *)0x800000F8 >> 2), sd);
+    }
     if (secs < 0) {
         days--;
         secs += 86400;
@@ -7194,11 +7202,11 @@ s32 EXIImm(s32 chan, s32 addr, s32 len, s32 type, s32 cb) {
         for (i = 0, d = 0; i < len; i++) {
             d |= ((u8 *)addr)[i] << ((3 - i) * 8);
         }
-        ((volatile u32 *)0xCC006800)[chan * 5 + 4] = d;
+        *(volatile u32 *)((u8 *)0xCC006800 + chan * 0x14 + 0x10) = d;
     }
     ecb[5] = addr;
     ecb[4] = ((u32)type != 1) ? len : 0;
-    ((volatile u32 *)0xCC006800)[chan * 5 + 3] = (type << 2) | 1 | ((len - 1) << 4);
+    *(volatile u32 *)((u8 *)0xCC006800 + chan * 0x14 + 0xC) = (type << 2) | 1 | ((len - 1) << 4);
     OSRestoreInterrupts(en);
     return 1;
 }
@@ -11513,6 +11521,7 @@ s32 fn_80107A1C(s32 arg0) {
     return temp_r0;
 }
 
+#pragma scheduling off
 s32 fn_80107A2C(u32 *arg0, void (*cb)(s32, u32 *)) {
     extern u32 lbl_801FFAE8;
     extern void (*lbl_801FFAEC)(s32, u32 *);
@@ -11612,8 +11621,7 @@ s32 fn_80107A2C(u32 *arg0, void (*cb)(s32, u32 *)) {
     OSRestoreInterrupts(en);
     return 1;
 }
-
-#pragma scheduling off
+#pragma scheduling reset
 s32 fn_80107C9C(u32 *arg0) {
     extern s32 fn_80107A2C(void *, void *);
     extern void fn_80107D48(void);
@@ -12925,12 +12933,11 @@ extern s64 OSGetTime(void);
 void fn_8010A644(void) {
     extern s64 lbl_801FFB60, lbl_801FFB68, lbl_801FFB70, lbl_801FFB78, lbl_801FFB80;
     s64 start = 0, res = 0, d, end;
-    s64 A, B, E;
     u32 done = 0;
-    volatile u32 *p;
-    u32 v;
     do {
-        p = (volatile u32 *)(0xCC006C00 + 8);
+        volatile u32 *p = (volatile u32 *)0xCC006C08;
+        u32 v;
+        s64 A, B, E;
         *(s32 *)0xCC006C00 = (*(s32 *)0xCC006C00 & 0xFFFFFFDF) | 0x20;
         *(s32 *)0xCC006C00 &= 0xFFFFFFFD;
         *(s32 *)0xCC006C00 = (*(s32 *)0xCC006C00 & 0xFFFFFFFE) | 1;
@@ -13496,6 +13503,7 @@ void fn_8010B974(s32 unused, void *arg1) {
     OSSetCurrentContext(arg1);
 }
 
+#pragma scheduling off
 void fn_8010BD98(u32 *arg0, u32 *arg1) {
     if (arg0 != NULL) {
         fn_8010B7E8(arg0[6]);
@@ -13555,7 +13563,7 @@ void fn_8010BD98(u32 *arg0, u32 *arg1) {
         }
     }
 }
-
+#pragma scheduling reset
 extern char lbl_801A1230[];
 void fn_8010BF38(u32 *arg0) {
     volatile s32 spC;
@@ -14932,6 +14940,23 @@ s32 fn_8010F4B8(void *arg0, s32 *arg1) {
     }
     return bad;
 }
+
+#pragma always_inline on
+static inline void fn_8010F6F8_sum(u16 *w, s32 len, u16 *osum, u16 *oinv) {
+    u16 sum, inv;
+    sum = 0;
+    inv = 0;
+    for (len /= 2; len > 0; len--) {
+        sum += *w;
+        inv += ~*w;
+        w++;
+    }
+    if (sum == 0xFFFF) sum = 0;
+    if (inv == 0xFFFF) inv = 0;
+    *osum = sum;
+    *oinv = inv;
+}
+#pragma always_inline reset
 
 s32 fn_8010F6F8(u8 *arg0, s32 *arg1) {
     u8 *bufs[2];
@@ -17497,8 +17522,11 @@ s32 fn_80114C8C(s32 arg0) {
     extern u16 lbl_801FFC18;
     extern s32 fn_801137A0(void *);
     extern s32 fn_801138BC(void *);
-    s32 ok;
     Slot801D1120 *base = lbl_801D1120;
+    s32 ok;
+    u8 *p;
+    s32 off;
+    Slot801D1120 *s;
     if (lbl_801FFC0C == 0) {
         lbl_801FFC08 = 1;
         return 0;
@@ -17525,12 +17553,12 @@ s32 fn_80114C8C(s32 arg0) {
         if (ok == 0) {
             lbl_801FFC08 = 0x12;
         } else {
-            s32 off = arg0 * 0x18;
             u8 *b2 = (u8 *)base + 2;
-            u8 *p = b2 + off;
+            off = arg0 * 0x18;
+            p = b2 + off;
             *p &= ~2;
             if (*p == 0) {
-                Slot801D1120 *s = (Slot801D1120 *)((u8 *)base + off);
+                s = (Slot801D1120 *)((u8 *)base + off);
                 ((u8 *)base)[off] = 0;
                 s->unk1 = 0;
                 b2[off] = 0;
@@ -17543,7 +17571,7 @@ s32 fn_80114C8C(s32 arg0) {
                 lbl_801FFC08 = 0xA;
             } else {
                 if (*p != 0) {
-                    Slot801D1120 *s = (Slot801D1120 *)((u8 *)base + off);
+                    s = (Slot801D1120 *)((u8 *)base + off);
                     if (~s->pad8 & 2) {
                         void (*cb)(s32, s32, s32);
                         fn_80113B80(arg0, 2, 0xA);
@@ -18535,9 +18563,9 @@ s32 fn_8011670C(s32 arg0, u32 arg1) {
     s32 ok = 1;
     s32 q = lbl_801FFC20;
     u8 b = lbl_801FEFB0;
+    char *strs = lbl_801A1560;
     u32 blk = b << 13;
     u32 n = arg1 / blk;
-    char *strs = lbl_801A1560;
     s32 rem = ((arg1 % blk) + 0x1F) & ~0x1F;
     s32 p = arg0;
     s32 t;
