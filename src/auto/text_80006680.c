@@ -6072,10 +6072,9 @@ s32 fn_8000CD90(s32 arg) {
             s = len + s;
             s -= 0xF;
         }
-        if (fn_800EEF54((s32)n, s) != 0) {
-            continue;
+        if (fn_800EEF54((s32)n, s) == 0) {
+            goto done;
         }
-        goto done;
     }
     e = 0;
 done:
@@ -23781,7 +23780,6 @@ extern f32 lbl_80200628;
 extern f32 lbl_8020062C;
 extern f32 lbl_80200630;
 void fn_80036294(u8 *arg0, s32 arg1) {
-    extern void fn_80008544(s32, s32, s32);
     extern s32 fn_800C5B7C(void *, void *, s32);
     s32 cur;
     s32 v;
@@ -55629,14 +55627,14 @@ void fn_800A77B4(s16 arg0) {
     extern SndBuf711 *lbl_801FF710;
     u8 *q;
     u8 *p;
-    s32 v;
+    u32 v;
     if (*(u32 *)(lbl_801A8D78 + 0x3C) == 0 && lbl_801FF710 != NULL) {
         if (lbl_801FF710->cur != NULL) {
             *lbl_801FF710->cur++ = 0x9E;
-            v = arg0;
+            v = (s32)arg0;
             p = lbl_801FF710->cur;
-            p[1] = v & 0xFF;
-            p[0] = (u32)v >> 8;
+            p[1] = (u8)v;
+            p[0] = (u8)(v >> 8);
             lbl_801FF710->cur = p + 2;
             if (*(u32 *)(lbl_801A8D78 + 0x3C) == 0 && lbl_801FF710 != NULL) {
                 q = lbl_801FF710->cur;
@@ -74978,34 +74976,35 @@ void fn_800E5914(void **arg0) {
     extern void **lbl_801FF850;
     extern void **lbl_801FF854;
     void fn_800085D0(void);
-    void **p;
+    void **h;
+    void **e;
+    void **q;
     void **n;
-    p = (void **)arg0[3];
-    for (; (n = (void **)p[0]) != (void **)1; p = (void **)p[2]) {
-        void **q = (void **)n[8];
-        void **e;
-        for (; (e = (void **)q[0]) != (void **)1; q = (void **)q[2]) {
+    arg0 = (void **)arg0[3];
+    while ((n = (void **)arg0[0]) != (void **)1) {
+        q = (void **)n[8];
+        while ((e = (void **)q[0]) != (void **)1) {
             void **prev = (void **)e[1];
             void **ent = e - 1;
             void **next = (void **)e[2];
-            void **h;
             prev[2] = next;
             next[1] = prev;
             h = lbl_801FF854;
             ent[0] = *h;
             *h = ent;
+            q = (void **)q[2];
         }
         {
             void **a = (void **)n[2];
             void **b = (void **)n[3];
             void **ent = n - 1;
-            void **h;
             a[2] = b;
             b[1] = a;
             h = lbl_801FF850;
             ent[0] = *h;
             *h = ent;
         }
+        arg0 = (void **)arg0[2];
     }
     fn_800085D0();
 }
