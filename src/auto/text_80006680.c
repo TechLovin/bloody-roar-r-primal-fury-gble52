@@ -8460,7 +8460,6 @@ void fn_80010494(u32 arg0) {
     extern void fn_800077F8(void *, void *);
     void **node;
     void **it;
-    void **n, **p;
     void **a;
     s16 *cnt = &lbl_801AA440.f0;
     if ((a = (void **)arg0) != NULL) {
@@ -8475,10 +8474,7 @@ void fn_80010494(u32 arg0) {
                     fn_8014BCDC(node[0x30 / 4]);
                 }
                 (*cnt)--;
-                p = (void **)node[2];
-                n = (void **)node[3];
-                p[2] = n;
-                n[1] = p;
+                unlink_node(node);
                 fn_800077F8(lbl_801A8760, node);
                 it = (void **)it[2];
             }
@@ -8491,10 +8487,7 @@ void fn_80010494(u32 arg0) {
             fn_8014BCDC(a[0x30 / 4]);
         }
         (*cnt)--;
-        n = (void **)a[3];
-        p = (void **)a[2];
-        p[2] = n;
-        n[1] = p;
+        unlink_node(a);
         fn_800077F8(lbl_801A8760, a);
     }
 }
@@ -63966,19 +63959,17 @@ void fn_800BE328(s32 arg0, s32 arg1) {
     extern s32 lbl_801FF7C8[2];
     extern s32 lbl_801FF7E8[2];
     extern s32 lbl_801FF7F8[2];
-    s32 var_r25;
     s32 *temp_r29;
     s32 *temp_r28;
     s32 *temp_r27;
     s32 *temp_r26;
-    s32 pad;
+    s32 var_r25;
 
     var_r25 = 0x7FFFFFFF;
     temp_r29 = (s32 *)(lbl_801C62B8 + arg0 * 0x14);
     temp_r28 = &lbl_801FF7F8[arg0];
     temp_r27 = &lbl_801FF7E8[arg0];
     temp_r26 = &lbl_801FF7C8[arg0];
-    pad = 0;
     do {
         var_r25 -= 1;
         switch (fn_801112F0(arg0, arg1, temp_r29)) {
