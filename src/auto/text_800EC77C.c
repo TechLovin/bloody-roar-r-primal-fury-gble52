@@ -508,11 +508,11 @@ void fn_800ED340(void *dst, const void *src, unsigned long n)
 
 void fn_800ED3EC(void *dst, const void *src, unsigned long n)
 {
+    unsigned long *ld;
+    const unsigned long *ls;
     unsigned long i;
     unsigned char *d;
     const unsigned char *s;
-    unsigned long *ld;
-    const unsigned long *ls;
 
     s = (const unsigned char *)src - 1;
     d = (unsigned char *)dst - 1;
@@ -966,10 +966,10 @@ char *float2str(__va_list_struct *arg, char *buff, print_format *format, int unu
 }
 
 void fn_800EE3A0(Fn800EE3A0Dec *d, int digits) {
-    int t;
-    int carry;
-    char *p;
     char c;
+    char *p;
+    int carry;
+    int t;
     if (digits < 0) {
 zero:
         d->sign = 0;
@@ -1464,7 +1464,7 @@ char* fn_800EF0A4(char* dst, const char* src, size_t n) {
 char* fn_800EF0E8(char* dst, const char* src) {
     register unsigned char* d = (unsigned char*)dst;
     register const unsigned char* s = (const unsigned char*)src;
-    unsigned long mask, lw, w, first;
+    unsigned long mask, lw, w, t;
     if (((unsigned long)d & 3) != ((unsigned long)s & 3)) {
         goto bytes;
     }
@@ -1479,17 +1479,18 @@ char* fn_800EF0E8(char* dst, const char* src) {
         d++;
         s++;
     }
-    first = *(unsigned long*)s;
+    t = *(unsigned long*)s;
     lw = lbl_801FEF14;
     mask = lbl_801FEF10;
-    if (!((first + lw) & mask)) {
+    w = t;
+    if (!((t + lw) & mask)) {
         unsigned long* wd = (unsigned long*)d - 1;
         unsigned long* ws = (unsigned long*)s;
-        w = first;
         do {
             *++wd = w;
             w = *++ws;
-        } while (!((w + lw) & mask));
+            t = w + lw;
+        } while (!(t & mask));
         d = (unsigned char*)(wd + 1);
         s = (unsigned char*)ws;
     }
@@ -1845,12 +1846,13 @@ f64 fn_800EFC7C(f64 x, f64 y) {
 }
 
 f64 fn_800EFCA8(f64 x, s32 *eptr) {
-    s32 hx, ix, lx;
+    s32 t, hx, ix, lx;
     hx = __HI(x);
     lx = __LO(x);
-    ix = 0x7FFFFFFF & hx;
+    t = 0x7FFFFFFF & hx;
+    ix = t;
     *eptr = 0;
-    if (ix >= 0x7FF00000 || ((ix | lx) == 0)) {
+    if (t >= 0x7FF00000 || ((ix | lx) == 0)) {
         return x;
     }
     if (ix < 0x00100000) {
@@ -2104,8 +2106,8 @@ f32 fn_800F04D8(f32 x) {
     }
     r2 = r * r;
     if (q & 1) {
-        return (r2 * (r2 * (r2 * (lbl_8017ADA0[0] * r2 + lbl_8017ADA0[2]) + lbl_8017ADA0[4]) + lbl_8017ADA0[6]) + lbl_8017ADA0[8]) * lbl_8017AD80[q * 2];
+        return (r2 * (r2 * (r2 * (lbl_8017ADA0[0] * r2 + lbl_8017ADA0[2]) + lbl_8017ADA0[4]) + lbl_8017ADA0[6]) + lbl_8017ADA0[8]) * lbl_8017AD80[q << 1];
     }
-    return r * (r2 * (r2 * (r2 * (lbl_8017ADA0[1] * r2 + lbl_8017ADA0[3]) + lbl_8017ADA0[5]) + lbl_8017ADA0[7]) + lbl_8017ADA0[9]) * lbl_8017AD80[q * 2 + 1];
+    return r * (r2 * (r2 * (r2 * (lbl_8017ADA0[1] * r2 + lbl_8017ADA0[3]) + lbl_8017ADA0[5]) + lbl_8017ADA0[7]) + lbl_8017ADA0[9]) * lbl_8017AD80[(q << 1) + 1];
 }
 
