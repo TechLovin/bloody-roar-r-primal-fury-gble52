@@ -13029,14 +13029,14 @@ extern f64 lbl_80201C68;
 extern f32 lbl_80201C70;
 #pragma dont_inline reset
 static inline f32 rsqrt80150C68(f32 d) {
-    volatile f32 y[2];
+    volatile f32 y;
     if (d > lbl_80201C58) {
         f64 r = __frsqrte(d);
         r = lbl_80201C60 * r * (lbl_80201C68 - ((f64) d * (r * r)));
         r = lbl_80201C60 * r * (lbl_80201C68 - ((f64) d * (r * r)));
         r = lbl_80201C60 * r * (lbl_80201C68 - ((f64) d * (r * r)));
-        y[0] = (f32) ((f64) d * r);
-        return y[0];
+        y = (f32) ((f64) d * r);
+        return y;
     }
     return d;
 }
@@ -13050,7 +13050,7 @@ void fn_80150C68(u8 *arg0, u8 *arg1, u8 arg2, s8 arg3, s8 arg4) {
     if (len > (f32)arg4) {
         *arg0 = (u8)(s32)((f32)(s8)*arg0 * (f32)arg4 / len);
         *arg1 = (u8)(s32)((f32)(s8)*arg1 * (f32)arg4 / len);
-        len = rsqrt80150C68((f32)(s8)*arg0 * (f32)(s8)*arg0 + (f32)(s8)*arg1 * (f32)arg1[0] * 0 + (f32)(s8)*arg1 * (f32)(s8)*arg1 - (f32)(s8)*arg1 * (f32)arg1[0] * 0);
+        len = rsqrt80150C68((f32)(s8)*arg0 * (f32)(s8)*arg0 + (f32)(s8)*arg1 * (f32)(s8)*arg1);
     }
     if (arg2 == 1 && len > lbl_80201C70) {
         *arg0 = (u8)(s32)((f32)(s8)*arg0 - (f32)(s8)*arg0 * (f32)arg3 / len);
@@ -20389,6 +20389,7 @@ s32 fn_80164088(s8 *str, u8 *col, f32 x, f32 y) {
     s32 tmp;
     s32 *p = &tmp;
     s32 i;
+    s32 lo, hi;
     u8 *s;
     if (str == NULL) return (s32)x;
     for (i = 0; str[i] != 0; i++) {
@@ -20401,9 +20402,15 @@ s32 fn_80164088(s8 *str, u8 *col, f32 x, f32 y) {
             case 'c':
             case 'C':
                 s = (u8 *)str + i;
-                col[0] = hexdigit(s[2]) + hexdigit(s[1]) * 16;
-                col[1] = hexdigit(s[4]) + hexdigit(s[3]) * 16;
-                col[2] = hexdigit(s[6]) + hexdigit(s[5]) * 16;
+                HEXV(lo, s[2]);
+                HEXV(hi, s[1]);
+                col[0] = lo + hi * 16;
+                HEXV(lo, s[4]);
+                HEXV(hi, s[3]);
+                col[1] = lo + hi * 16;
+                HEXV(lo, s[6]);
+                HEXV(hi, s[5]);
+                col[2] = lo + hi * 16;
                 i += 6;
                 col[3] = 0xFF;
                 break;
