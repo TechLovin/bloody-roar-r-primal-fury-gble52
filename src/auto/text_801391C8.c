@@ -20339,6 +20339,19 @@ extern f64 lbl_80201E80;
 extern f64 lbl_80201E88;
 extern f32 lbl_80201E90;
 extern f32 lbl_80201E94;
+static inline f32 sqrt_inl3(f32 d) {
+    volatile f32 y;
+    if (d > lbl_80201E78) {
+        f64 r = __frsqrte(d);
+        r = lbl_80201E80 * r * (lbl_80201E88 - ((f64) d * (r * r)));
+        r = lbl_80201E80 * r * (lbl_80201E88 - ((f64) d * (r * r)));
+        r = lbl_80201E80 * r * (lbl_80201E88 - ((f64) d * (r * r)));
+        y = (f32) ((f64) d * r);
+        return y;
+    }
+    return d;
+}
+
 void fn_801644E8(u8 *arg0, f32 x0, f32 y0, f32 x1, f32 y1, f32 n) {
     extern void fn_80119668(int, int, int);
     f32 dx = x1 - x0;
