@@ -10338,7 +10338,12 @@ void fn_8014BCDC(Obj8014BCDC *p) {
         if (p != NULL) {
             u16 *c1 = &p->rc;
             u16 *c2;
-            int z = (max == *c1) || ((*c1)-- == 0);
+            int z;
+            if (max == *c1) {
+                z = 1;
+            } else {
+                z = (*c1)-- == 0;
+            }
             if (z) {
                 c2 = &p->rc2;
                 if ((s32)(*c2 - 1) < 0) {
@@ -10350,7 +10355,12 @@ void fn_8014BCDC(Obj8014BCDC *p) {
                     *c2 = *c2 + 1;
                     if (*c2 == 0) fn_801615F4(lbl_801A67E8, 0x9E, lbl_801A681C);
                     p->vt[0x4C / 4](p);
-                    z = (*c2 == 0) || ((*c2)-- , (*c2 == 0));
+                    if (*c2 == 0) {
+                        z = 1;
+                    } else {
+                        (*c2)--;
+                        z = (*c2 == 0);
+                    }
                     if (z && p != NULL) {
                         p->vt[0x30 / 4](p);
                         p->vt[0x34 / 4](p);
@@ -13617,7 +13627,7 @@ void fn_80153014(s32 arg0, void *arg1) {
 
     det = m[8] * (m[1] * m[6]) + m[10] * (m[0] * m[5]) + m[9] * (m[2] * m[4])
         - m[2] * (m[8] * m[5]) - m[10] * (m[4] * m[1]) - m[6] * (m[0] * m[9]);
-    if (lbl_80201CF0 != det) {
+    if (det != lbl_80201CF0) {
         if (m == o) {
             fn_80102FB0(arg0, (s32)sp10);
             m = sp10;
@@ -13668,7 +13678,6 @@ void fn_801534EC(void *arg0, void *arg1) {
     M2C_FIELD(arg1, f32 *, 8) = (f32) M2C_FIELD(arg0, f32 *, 0x2C);
 }
 
-#pragma scheduling off
 void fn_80153508(f32 *arg0, f32 *arg1) {
     extern void fn_80103B58(void *, void *, void *);
     extern void fn_80103B7C(void *, void *);
@@ -16794,7 +16803,6 @@ void *fn_8015ACF0(int arg0) {
     PoolHdr *b;
     PoolHdr *c;
     void **q;
-    int n;
     if (a == 0) {
         return 0;
     }
@@ -16825,8 +16833,7 @@ void *fn_8015ACF0(int arg0) {
             return blk;
         }
     }
-    n = lbl_801FFFAC - idx;
-    idx = n - 2;
+    idx = lbl_801FFFAC - idx - 2;
     if (idx >= 0) {
         c = (PoolHdr *)fn_8015AAA0(idx);
         if (c == 0) {
