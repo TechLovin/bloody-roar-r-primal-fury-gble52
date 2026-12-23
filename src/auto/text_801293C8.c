@@ -14,5 +14,38 @@ typedef struct {
 extern V801293C8 lbl_801EE568;
 extern s32 fn_801289AC(u16, V801293C8 *);
 extern void fn_8012972C(void *);
-extern void fn_801364A4(s32, s16, V801293C8 *, u32, s32, s32, u32, s32);
+extern void fn_801364A4(s32, s16, V801293C8 *, u32, s32, u32, u32, s32);
 extern void fn_80123A70(void *);
+
+void fn_801293C8(O801293C8 *obj, u32 *msg) {
+    V801293C8 *v = &lbl_801EE568;
+    u16 id = msg[0] >> 8;
+    if (fn_801289AC(id, v) != 0) return;
+    switch (msg[0] >> 24) {
+    case 0:
+        v->cur = msg[1];
+        break;
+    case 1:
+        v->cur = (u8)(0x7F - (obj->f_158 >> 16)) * msg[1] / 127;
+        break;
+    case 2:
+        v->cur = (u8)(obj->f_158 >> 16) * msg[1] / 127;
+        break;
+    default:
+        v->cur = 0;
+        break;
+    }
+    if (v->cur >= v->max) {
+        v->cur = v->max - 1;
+    }
+    fn_801364A4(obj->f_F4, id, v, (obj->f_118 & 0x100) == 0,
+                (obj->f_110 >> 15) | (obj->f_10C << 24), obj->f_F4,
+                (obj->f_114 & 0x800) == 0, obj->f_197);
+    obj->f_128 = v->w0;
+    obj->f_124 = v->w4;
+    if (obj->f_12C != -0x10000) {
+        fn_8012972C(obj);
+    }
+    obj->f_118 |= 0x20;
+    fn_80123A70(obj);
+}
