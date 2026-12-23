@@ -43659,6 +43659,10 @@ u32 *fn_800762AC(void *a0, u8 *a1, u32 *p) {
     extern s32 fn_80013904();
     extern void *fn_8004A618();
     extern void *fn_8001AE84();
+    extern s32 fn_80013ACC();
+    extern s32 fn_80013AC4();
+    extern s32 fn_8001356C();
+    extern s32 fn_80013564();
     s32 *a;
     s32 *b;
     s32 r;
@@ -43695,7 +43699,7 @@ u32 *fn_800762AC(void *a0, u8 *a1, u32 *p) {
             *(s32 *)(a1 + 0x4C) = r;
             *(s32 *)(a1 + 0x54) = r;
         } else {
-            r = fn_80013AC4();
+            r = fn_80013AC4(r);
             *(s32 *)(a1 + 0x4C) = r;
             *(s32 *)(a1 + 0x54) = r;
         }
@@ -43729,7 +43733,7 @@ u32 *fn_800762AC(void *a0, u8 *a1, u32 *p) {
             *(s32 *)(a1 + 0x4C) = r;
             *(s32 *)(a1 + 0x54) = r;
         } else {
-            r = fn_80013564();
+            r = fn_80013564(r);
             *(s32 *)(a1 + 0x4C) = r;
             *(s32 *)(a1 + 0x54) = r;
         }
