@@ -1,19 +1,6 @@
 /* Functions from 0x800F06AC to 0x8011EB90, found by decomp-toolkit. */
 #include "common.h"
 
-static inline u32 fn_80104FE0_cat(u8 *buf, u32 len, u32 size, u8 *s) {
-    u32 rem;
-    u8 *d;
-    buf[len++] = '/';
-    rem = size - len;
-    d = buf + len;
-    while (rem != 0 && *(s8 *)s != 0) {
-        *d++ = *s++;
-        rem--;
-    }
-    return len + (size - len - rem);
-}
-
 typedef struct { s32 used; u8 pad0[0xC]; u16 count; u8 pad1[0x76]; u16 *tbl; u8 pad2[0x84]; } fn_8010ECD8_Ent;
 
 #define GXW(o) (*(u32 *)((u8 *)gx + (o)))
@@ -7346,26 +7333,25 @@ s32 __EXIProbe(s32 chan) {
     s32 rc;
     u32 status;
     s32 *tick;
-    volatile u32 *reg;
+    u32 *reg;
+    u64 t;
 
     if (chan == 2) {
         return 1;
     }
     rc = 1;
     enabled = OSDisableInterrupts();
-    reg = &__EXIRegs68[chan * 5];
+    reg = (u32 *)&__EXIRegs68[chan * 5];
     status = *reg;
     if (!(*(u32 *)(ecb + 0xC) & 8)) {
         if (status & 0x800) {
-            u32 v = *reg;
-            *reg = (v & 0x7F5) | 0x800;
+            *reg = (*reg & 0x7F5) | 0x800;
             *(u32 *)(ecb + 0x20) = 0;
             __OSTicks[chan] = 0;
         }
         if (status & 0x1000) {
             u32 div;
             s32 now;
-            u64 t;
             div = (__OSLow80[0xF8 / 4] / 4) / 1000;
             t = fn_800EC1E8(OSGetTime(), div);
             now = (s32)fn_800EC1E8(t, 100) + 1;
@@ -9947,50 +9933,29 @@ s32 fn_80104FBC(void) {
 #pragma scheduling reset
 u32 fn_80104FE0(s32 a0, s32 buf0, u32 size) {
     extern u8 *lbl_801FFAB0;
-    u32 a = a0;
     u8 *buf = (u8 *)buf0;
     u32 len;
-    u32 t;
-    u32 rem;
     u32 p;
     u8 *name;
     u8 *parent;
-    u8 *d;
-    if (a == 0) {
+    if (a0 == 0) {
         return 0;
     }
-    name = lbl_801FFAB0 + (lbl_801FFAAC[a].flags & 0xFFFFFF);
-    p = lbl_801FFAAC[a].unk4;
+    name = lbl_801FFAB0 + (lbl_801FFAAC[a0].flags & 0xFFFFFF);
+    p = lbl_801FFAAC[a0].unk4;
     if (p == 0) {
         len = 0;
     } else {
         parent = lbl_801FFAB0 + (lbl_801FFAAC[p].flags & 0xFFFFFF);
         len = fn_80104FE0(lbl_801FFAAC[p].unk4, buf0, size);
-        if (len == size) {
-        } else {
-            buf[len++] = '/';
-            t = size - len;
-            rem = t;
-            d = buf + len;
-            while (rem != 0 && *(s8 *)parent != 0) {
-                *d++ = *parent++;
-                rem--;
-            }
-            len += t - rem;
+        if (len != size) {
+            len = fn_80104FE0_cat(buf, len, size, parent);
         }
     }
     if (len == size) {
         return len;
     }
-    buf[len++] = '/';
-    t = size - len;
-    rem = t;
-    d = buf + len;
-    while (rem != 0 && *(s8 *)name != 0) {
-        *d++ = *name++;
-        rem--;
-    }
-    return len + (t - rem);
+    return fn_80104FE0_cat(buf, len, size, name);
 }
 
 s32 fn_80105140(s32 arg0, void *buf0, s32 size0) {
