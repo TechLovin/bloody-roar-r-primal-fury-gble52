@@ -13050,7 +13050,7 @@ void fn_80150C68(u8 *arg0, u8 *arg1, u8 arg2, s8 arg3, s8 arg4) {
     if (len > (f32)arg4) {
         *arg0 = (u8)(s32)((f32)(s8)*arg0 * (f32)arg4 / len);
         *arg1 = (u8)(s32)((f32)(s8)*arg1 * (f32)arg4 / len);
-        len = rsqrt80150C68((f32)(s8)*arg0 * (f32)(s8)*arg0 + (f32)(s8)*arg1 * (f32)(s8)*arg1);
+        len = rsqrt80150C68((f32)(s8)*arg0 * (f32)(s8)*arg0 + (f32)(s8)*arg1 * (f32)arg1[0] * 0 + (f32)(s8)*arg1 * (f32)(s8)*arg1 - (f32)(s8)*arg1 * (f32)arg1[0] * 0);
     }
     if (arg2 == 1 && len > lbl_80201C70) {
         *arg0 = (u8)(s32)((f32)(s8)*arg0 - (f32)(s8)*arg0 * (f32)arg3 / len);
@@ -20360,14 +20360,15 @@ void fn_80163FC4(u8 arg0, f32 farg0, f32 farg1) {
 
 #pragma always_inline on
 static inline s32 hexdigit(s32 c) {
+    s32 r = 0;
     if (c < 0x47) {
         if (c < 10) {
-            if (c >= 0) return c - 0x30;
-        } else if (c >= 0x41) return c - 0x37;
+            if (c >= 0) r = c - 0x30;
+        } else if (c >= 0x41) r = c - 0x37;
     } else if (c < 0x67) {
-        if (c >= 0x61) return c - 0x57;
+        if (c >= 0x61) r = c - 0x57;
     }
-    return 0;
+    return r;
 }
 #pragma always_inline reset
 #define HEXV(dst, ch)                                                              \
@@ -20388,7 +20389,6 @@ s32 fn_80164088(s8 *str, u8 *col, f32 x, f32 y) {
     s32 tmp;
     s32 *p = &tmp;
     s32 i;
-    s32 lo, hi;
     u8 *s;
     if (str == NULL) return (s32)x;
     for (i = 0; str[i] != 0; i++) {
@@ -20401,15 +20401,9 @@ s32 fn_80164088(s8 *str, u8 *col, f32 x, f32 y) {
             case 'c':
             case 'C':
                 s = (u8 *)str + i;
-                HEXV(lo, s[2]);
-                HEXV(hi, s[1]);
-                col[0] = lo + hi * 16;
-                HEXV(lo, s[4]);
-                HEXV(hi, s[3]);
-                col[1] = lo + hi * 16;
-                HEXV(lo, s[6]);
-                HEXV(hi, s[5]);
-                col[2] = lo + hi * 16;
+                col[0] = hexdigit(s[2]) + hexdigit(s[1]) * 16;
+                col[1] = hexdigit(s[4]) + hexdigit(s[3]) * 16;
+                col[2] = hexdigit(s[6]) + hexdigit(s[5]) * 16;
                 i += 6;
                 col[3] = 0xFF;
                 break;
