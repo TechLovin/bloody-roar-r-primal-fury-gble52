@@ -1056,6 +1056,7 @@ typedef struct {
     u8 data[0x880];
 } Buf800F;
 extern s32 lbl_801CDDF8[];
+#pragma peephole reset
 #pragma scheduling off
 s32 TRKInitializeEventQueue(void) {
     fn_800F381C(lbl_801CDDF8);
@@ -1067,6 +1068,7 @@ s32 TRKInitializeEventQueue(void) {
     return 0;
 }
 #pragma scheduling reset
+#pragma peephole off
 void fn_800F1294(void *dst, void *src) {
     fn_80003244(dst, src, 0xC);
 }
@@ -3183,14 +3185,14 @@ u32 fn_800F5098(u32 arg0) {
     return (arg0 & 0x3FFFFFFF) | 0x80000000;
 }
 
-#pragma peephole off
+#pragma optimization_level 1
 void fn_800F50E0(u32 arg0) {
     void fn_800F390C(u32, u32);
     u32 t = fn_800F5098(arg0);
     fn_80003244((void *)t, gTRKInterruptVectorTable + arg0, 0x100);
     fn_800F390C(t, 0x100);
 }
-#pragma peephole reset
+#pragma optimization_level reset
 void fn_800F5140(void) {
     extern u32 lbl_8019E6C0[];
     s32 i;
@@ -5474,6 +5476,7 @@ void __OSModuleInit(void) {
 }
 #pragma scheduling reset
 void OSInitThreadQueue(void *arg0);
+#pragma peephole off
 #pragma scheduling off
 void fn_800FA72C(MQ *mq, void *msgArray, s32 msgCount) {
     OSInitThreadQueue(&mq->q0);
@@ -5483,7 +5486,7 @@ void fn_800FA72C(MQ *mq, void *msgArray, s32 msgCount) {
     mq->msgCount = msgCount;
     mq->usedCount = 0;
 }
-#pragma peephole off
+#pragma scheduling reset
 s32 fn_800FA78C(MsgQ *mq, void *msg, s32 flags) {
     s32 en = OSDisableInterrupts();
     while (mq->msgCount <= mq->usedCount) {
@@ -6046,6 +6049,7 @@ void fn_800FB98C(void) {
     fn_800FB6F4();
 }
 
+#pragma peephole off
 void fn_800FB9AC(void) {
     extern char Scb_801CFE00[];
     extern s32 fn_800FBA0C(void *, s32, s32);
@@ -6058,8 +6062,7 @@ void fn_800FB9AC(void) {
         *flush = 0x40;
     }
 }
-
-#pragma scheduling off
+#pragma peephole reset
 s32 fn_800FBA0C(s32 arg0, s32 arg1, s32 arg2) {
     extern s32 EXISelect(s32, s32, s32);
     extern s32 EXIImm(s32, s32 *, s32, s32, s32);
@@ -9239,6 +9242,7 @@ void fn_80102BF8(s32 arg0) {
 }
 #pragma scheduling reset
 extern volatile u16 __VIRegsC74[] : 0xCC002000;
+#pragma peephole reset
 s32 fn_80102C74(void) {
     volatile u16 *p = (volatile u16 *)0xCC00202C;
     u8 *st;
@@ -9254,7 +9258,7 @@ s32 fn_80102C74(void) {
     if (v < *(u16 *)(st + 0x18)) return 1;
     return 0;
 }
-
+#pragma peephole off
 static inline u32 getCurrentHalfLine(void) {
     u32 hcount, vcount0, vcount;
     vcount = *(volatile u16 *)0xCC00202C & 0x7FF;
@@ -22516,3 +22520,4 @@ typedef struct ThreadQ2 {
     s32 c;
     s32 d;
 } ThreadQ2;
+extern volatile u16 __VIRegs[] : 0xCC002000;
