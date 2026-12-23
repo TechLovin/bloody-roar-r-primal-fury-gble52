@@ -2569,10 +2569,12 @@ void fn_80139AF4(Obj139AF4 *obj, int idx, f32 *val) {
     switch (idx) {
     case 1: {
         void **t;
+        s32 i;
         if (obj->f68 == 0) fn_801615F4(&lbl_801FF048, 0x115, lbl_801A550C);
         t = (void **)obj->f68;
-        if (t[(s32)*val] != 0) {
-            obj->f58 = (void **)t[(u32)*val];
+        i = (s32)*val;
+        if (t[i] != 0) {
+            obj->f58 = (void **)t[(s32)*val];
         }
         break;
     }
@@ -17412,7 +17414,6 @@ void *fn_8015B710(void *head, int type, int flag) {
     Node8015 **pp = &list;
     Node8015 *n;
     int kind;
-    Node8015 *q;
     if (flag != 0) {
         while (*pp != 0) {
             n = *pp;
@@ -17435,7 +17436,7 @@ adv1:
         }
     } else {
         if (type == 7 || type == 1) {
-            q = *pp;
+            Node8015 *q = *pp;
             while (q != 0) {
                 switch (q->type) {
                 case 1:
@@ -20360,15 +20361,14 @@ void fn_80163FC4(u8 arg0, f32 farg0, f32 farg1) {
 
 #pragma always_inline on
 static inline s32 hexdigit(s32 c) {
-    s32 r = 0;
     if (c < 0x47) {
         if (c < 10) {
-            if (c >= 0) r = c - 0x30;
-        } else if (c >= 0x41) r = c - 0x37;
+            if (c >= 0) return c - 0x30;
+        } else if (c >= 0x41) return c - 0x37;
     } else if (c < 0x67) {
-        if (c >= 0x61) r = c - 0x57;
+        if (c >= 0x61) return c - 0x57;
     }
-    return r;
+    return 0;
 }
 #pragma always_inline reset
 #define HEXV(dst, ch)                                                              \
