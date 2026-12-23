@@ -22157,6 +22157,7 @@ void fn_8011D914(f32 *m, f32 *p, f32 *q, f32 *out0, f32 *out1, f32 *out2, f32 x,
 #pragma fp_contract on
 extern volatile f32 __GXFifoF[] : 0xCC008000;
 void fn_8011DA88(f32 *arg0, s32 arg1) {
+    u8 *g;
     M2C_FIELD(gx, s32 *, 0x420) = arg1;
     M2C_FIELD(gx, f32 *, 0x424) = arg0[0];
     M2C_FIELD(gx, f32 *, 0x42C) = arg0[5];
@@ -22169,16 +22170,17 @@ void fn_8011DA88(f32 *arg0, s32 arg1) {
         M2C_FIELD(gx, f32 *, 0x428) = arg0[2];
         M2C_FIELD(gx, f32 *, 0x430) = arg0[6];
     }
+    g = gx;
     GXWGFifo.u8 = 0x10;
     GXWGFifo.u32 = 0x61020;
-    *(volatile f32 *)0xCC008000 = M2C_FIELD(gx, f32 *, 0x424);
-    *(volatile f32 *)0xCC008000 = M2C_FIELD(gx, f32 *, 0x428);
-    *(volatile f32 *)0xCC008000 = M2C_FIELD(gx, f32 *, 0x42C);
-    *(volatile f32 *)0xCC008000 = M2C_FIELD(gx, f32 *, 0x430);
-    *(volatile f32 *)0xCC008000 = M2C_FIELD(gx, f32 *, 0x434);
-    *(volatile f32 *)0xCC008000 = M2C_FIELD(gx, f32 *, 0x438);
-    GXWGFifo.u32 = M2C_FIELD(gx, s32 *, 0x420);
-    M2C_FIELD(gx, u16 *, 2) = 1;
+    *(volatile f32 *)0xCC008000 = *(f32 *)(g + 0x424);
+    *(volatile f32 *)0xCC008000 = *(f32 *)(g + 0x428);
+    *(volatile f32 *)0xCC008000 = *(f32 *)(g + 0x42C);
+    *(volatile f32 *)0xCC008000 = *(f32 *)(g + 0x430);
+    *(volatile f32 *)0xCC008000 = *(f32 *)(g + 0x434);
+    *(volatile f32 *)0xCC008000 = *(f32 *)(g + 0x438);
+    GXWGFifo.u32 = *(u32 *)(g + 0x420);
+    *(u16 *)(g + 2) = 1;
 }
 
 #pragma scheduling off
@@ -22458,52 +22460,10 @@ void fn_8011E9B0(void) {
     M2C_FIELD(__cpReg, s16 *, 4) = 4;
 }
 
-static inline void lst_free(LN **head) {
-    LN *p;
-    LN *q;
-    if ((p = *head) != 0) {
-        while ((q = p->next) != 0) p = q;
-        if (lbl_801FFCA4 != 0) {
-            p->next = lbl_801FFCA4;
-            lbl_801FFCA4->prev = p;
-        }
-        lbl_801FFCA4 = *head;
-        *head = 0;
-    }
-}
-
 void fn_8011E9C0(LH *h) {
-    LN *z = 0;
-    LH *h2 = (LH *)((u8 *)h + 4);
-    LN *p;
-    LN *q;
-    if ((p = h->head[0]) != 0) {
-        while ((q = p->next) != 0) p = q;
-        if (lbl_801FFCA4 != 0) {
-            p->next = lbl_801FFCA4;
-            lbl_801FFCA4->prev = p;
-        }
-        lbl_801FFCA4 = h->head[0];
-        h->head[0] = z;
-    }
-    if ((p = h->head[1]) != 0) {
-        while ((q = p->next) != 0) p = q;
-        if (lbl_801FFCA4 != 0) {
-            p->next = lbl_801FFCA4;
-            lbl_801FFCA4->prev = p;
-        }
-        lbl_801FFCA4 = h2->head[0];
-        h2->head[0] = z;
-    }
-    if ((p = h->head[2]) != 0) {
-        while ((q = p->next) != 0) p = q;
-        if (lbl_801FFCA4 != 0) {
-            p->next = lbl_801FFCA4;
-            lbl_801FFCA4->prev = p;
-        }
-        lbl_801FFCA4 = h->head[2];
-        h->head[2] = 0;
-    }
+    lst_free(&h->head[0]);
+    lst_free(&h->head[1]);
+    lst_free(&h->head[2]);
 }
 
 LN *fn_8011EA9C(s32 arg0, u8 arg1) {
