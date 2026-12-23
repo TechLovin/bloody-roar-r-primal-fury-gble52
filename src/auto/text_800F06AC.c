@@ -1290,7 +1290,7 @@ s32 fn_800F1914(Buf800F2 *arg0, void *arg1, u32 arg2) {
 }
 
 #pragma peephole off
-s32 fn_800F19A0(Buf800F *arg0, s16 v) {
+s32 fn_800F19A0(Buf800F *arg0, u16 v) {
     u8 buf[2];
     s16 tmp = v;
     u8 *src;
@@ -8555,7 +8555,9 @@ void fn_8010179C(u32 arg0) {
     *(u32 *)0x800000CC = chan;
     t = fn_8010170C(arg0);
     __VIR[1] = 2;
-    for (i = 0; i < 1000; i += 8) {
+    i = 0;
+    while (i < 1000) {
+        i += 8;
     }
     __VIR[1] = 0;
     __VIR[3] = *(u16 *)(t + 0x1A);
@@ -21290,8 +21292,9 @@ void fn_8011CBE4(s32 arg0, s32 arg1, s32 arg2, s32 arg3) {
     u32 a;
     s32 c;
     s32 d;
+    u32 m;
     GXS *g = (GXS *)gx;
-    u32 m = arg2 & 0xFFFFFEFF;
+    m = arg2 & 0xFFFFFEFF;
     p = &g->r100[arg0 / 2];
     g->r49c[arg0] = arg2;
     a = (m >= 8) ? 0 : m;
