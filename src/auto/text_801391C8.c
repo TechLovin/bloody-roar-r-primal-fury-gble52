@@ -11,6 +11,44 @@ typedef struct Cls8015B08C {
     u8 pad30[4];
     void (*f34)(void *);
 } Cls8015B08C;
+static inline void fn_8013D320_ch(s32 id, s32 *flag, char *base, char *p, int off, int poff, void (*fn)(s32, u32 *)) {
+    u32 sp0, sp1;
+    s32 idx = id & 1;
+    char *e;
+    if (*flag != 0) {
+        *flag = 0;
+        sp0 = *(u32 *)(p + poff);
+        fn(idx + 4, &sp0);
+        e = base + idx * 0x30;
+        *(u32 *)(e + off) = *(u32 *)(p + poff);
+    } else if ((u32)(id - 4) <= 1) {
+        u32 v = *(u32 *)(p + poff);
+        e = base + idx * 0x30;
+        if (v != *(u32 *)(e + off)) {
+            *(u32 *)(e + off) = v;
+            sp1 = *(u32 *)(p + poff);
+            fn(id, &sp1);
+        }
+    } else if ((u32)id <= 1) {
+        u32 v = *(u32 *)(p + poff);
+        u32 o;
+        e = base + idx * 0x30;
+        o = *(u32 *)(e + off);
+        if ((v ^ o) & 0xFFFFFF00) {
+            *(u32 *)(e + off) = (v & 0xFFFFFF00) | (o & 0xFF);
+            sp1 = *(u32 *)(p + poff);
+            fn(id, &sp1);
+        }
+    } else {
+        u8 v = *(u8 *)(p + poff - 1);
+        e = base + idx * 0x30;
+        if (v != *(u8 *)(e + off + 3)) {
+            *(u8 *)(e + off + 3) = v;
+            sp1 = *(u32 *)(p + poff);
+            fn(id, &sp1);
+        }
+    }
+}
 static inline int fn_8014BC2C_z(u16 *c) { return *c == 0; }
 static inline void fn_80149950_free(void *p, s32 n) {
     extern void fn_8015AEB4(void *, s32);
@@ -16534,8 +16572,7 @@ extern void fn_80104FBC(void *);
 extern u32 fn_80105448(void *, void *, u32, u32, u32);
 void fn_80158EF0(void *);
 void *fn_80158BB4(const char *name) {
-    u32 fi0[16];
-    u32 *fi = fi0 + 1;
+    u32 fi[15];
     u32 i;
     u32 off, a, len;
     BlobHdr *h;
@@ -17277,10 +17314,10 @@ void fn_8015B5F8(s32 *arg0, u8 arg1) {
 
 extern s32 lbl_801FF380;
 void *fn_8015B710(void *head, int type, int flag) {
-    Node8015 *list = head;
-    Node8015 **pp = &list;
     Node8015 *n;
     int kind;
+    Node8015 *list = head;
+    Node8015 **pp = &list;
     if (flag != 0) {
         while (*pp != 0) {
             n = *pp;
@@ -20251,21 +20288,22 @@ static inline s32 hexdigit(s32 c) {
     }
 
 s32 fn_80164088(s8 *str, u8 *col, f32 x, f32 y) {
-    s32 i;
     s32 tmp;
     s32 *p = &tmp;
+    s32 i;
     s32 lo, hi;
+    u8 *s;
     if (str == NULL) return (s32)x;
     for (i = 0; str[i] != 0; i++) {
         if (str[i] != '\\') {
             tmp = *(s32 *)col;
-            x += fn_80163C24((s8)str[i], p, x, y);
+            x += fn_80163C24(str[i], p, x, y);
         } else {
             i++;
             switch (str[i]) {
             case 'c':
-            case 'C': {
-                u8 *s = (u8 *)str + i;
+            case 'C':
+                s = (u8 *)str + i;
                 HEXV(lo, s[2]);
                 HEXV(hi, s[1]);
                 col[0] = lo + hi * 16;
@@ -20278,7 +20316,6 @@ s32 fn_80164088(s8 *str, u8 *col, f32 x, f32 y) {
                 i += 6;
                 col[3] = 0xFF;
                 break;
-            }
             }
         }
     }
@@ -22558,16 +22595,19 @@ void fn_801710F0(void) {
     u8 *b = lbl_801FCE08;
     u8 *t = b;
     s32 n, i;
+    s32 *a, *c;
     for (n = 0, i = -128; n < 512; i++, n++) {
         *t++ = (i < 0) ? 0 : (i > 255) ? 255 : (u8)i;
     }
+    a = (s32 *)(b + 0x200);
+    c = (s32 *)(b + 0x240);
     for (i = 1; i < 16; i++) {
-        ((s32 *)(b + 0x200))[i] = (0x1000 / (i << 4)) << 4;
+        a[i] = (0x1000 / (i << 4)) << 4;
     }
-    ((s32 *)(b + 0x200))[0] = 0;
-    ((s32 *)(b + 0x240))[0] = 0;
+    a[0] = 0;
+    c[0] = 0;
     for (i = 1; i < 512; i++) {
-        ((s32 *)(b + 0x240))[i] = 0x1000 / i;
+        c[i] = 0x1000 / i;
     }
 }
 
