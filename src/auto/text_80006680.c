@@ -39405,7 +39405,7 @@ s32 fn_80066B70(u8 *arg0, s32 arg1) {
 s32 fn_800BF1FC(s32);
 void fn_800C0414(s32);
 void fn_800C1678(s32);
-#pragma scheduling off
+#pragma scheduling reset
 s32 fn_80067020(u8 *arg0, void *arg1) {
     u8 *tbl = (u8 *)lbl_801AC6B0;
     u8 *p = arg0 + 0xac;
@@ -47740,9 +47740,8 @@ void fn_8008CF5C(void) {
     }
     if (lbl_801A8C34[10] & 0x1000) {
         lbl_801FEA18 = lbl_80200E20;
-        lbl_801FEA1C = lbl_80200E44;
+        lbl_801FEA1C = lbl_801FEA24 = lbl_80200E44;
         lbl_801FEA20 = lbl_80200E50;
-        lbl_801FEA24 = lbl_80200E44;
         lbl_801FEA28 = lbl_80200DF4;
     }
     fn_80008924(lbl_8018863C, lbl_801FEA18, lbl_801FEA1C, lbl_801FEA20);
@@ -47782,9 +47781,8 @@ void fn_8008D110(void) {
     }
     if (lbl_801A8C34[10] & 0x1000) {
         lbl_801FEA2C = lbl_80200E54;
-        lbl_801FEA30 = lbl_80200E44;
+        lbl_801FEA30 = lbl_801FEA38 = lbl_80200E44;
         lbl_801FEA34 = lbl_80200E50;
-        lbl_801FEA38 = lbl_80200E44;
         lbl_801FEA3C = lbl_80200DF4;
     }
     fn_80008924(lbl_8018863C, lbl_801FEA2C, lbl_801FEA30, lbl_801FEA34);
@@ -70649,6 +70647,7 @@ u32 *fn_800D4BCC(u8 *arg0, u8 *arg1, u32 *arg2) {
     u32 *q;
     u32 kind;
     s32 i, end, j, jend;
+    f32 k;
 
     kind = (arg2[0] >> 16) & 0xFF;
     switch (kind) {
@@ -70664,6 +70663,7 @@ u32 *fn_800D4BCC(u8 *arg0, u8 *arg1, u32 *arg2) {
         } else {
             end = i + 1;
         }
+        k = lbl_80201408;
         for (; i < end; i++) {
             f32 *d;
             if (kind == 0) {
@@ -70678,9 +70678,9 @@ u32 *fn_800D4BCC(u8 *arg0, u8 *arg1, u32 *arg2) {
                 d[2] = sp14[2];
             } else if (kind == 2) {
                 d = (f32 *)(*(u8 **)(*(u8 **)(*(u8 **)(arg0 + i * 4 + 0x34) + 4) + 0x38) + (*sp18 * 0xB4 + 0x34));
-                d[0] = lbl_80201408 * sp14[0];
-                d[1] = lbl_80201408 * sp14[1];
-                d[2] = lbl_80201408 * sp14[2];
+                d[0] = k * sp14[0];
+                d[1] = k * sp14[1];
+                d[2] = k * sp14[2];
             }
         }
         break;
