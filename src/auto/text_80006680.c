@@ -3802,12 +3802,16 @@ int fn_8000865C(void) {
 #pragma dont_inline on
 void fn_80008690(Node *head) {
     Node *p = head;
-    loop:
-    p = p->next;
-    if (p->unk8 == 0) {
-        if (p == head) return;
+    while (1) {
+        p = p->next;
+        if (p->unk8 != 0) {
+            continue;
+        }
+        if (p != head) {
+            continue;
+        }
+        return;
     }
-    goto loop;
 }
 #pragma dont_inline reset
 
@@ -10719,12 +10723,12 @@ void fn_800160D0(void) {
 }
 
 void fn_800160D4(void *arg0, f32 t, f32 t1, f32 t0) {
+    V4_80015F44 v;
+    f32 r;
     Anim_800160D4 *a = arg0;
-    Trk_800160D4 *trk = a->trk;
     u32 fl = a->flags;
+    Trk_800160D4 *trk = a->trk;
     if (fl & 2) {
-        V4_80015F44 v;
-        f32 r;
         if (lbl_802002A0 == t1) {
             V4_80015F44 *o = a->out;
             a->flags = fl & ~2;
@@ -19970,10 +19974,9 @@ static inline void hudUpdate(HudSelf *self, HudSrc *A, HudSrc *B, HudCtr *p, u32
             s32 t;
             HudIcon *i;
             s32 v;
+            v = hp;
             if (hp > 99) {
                 v = 99;
-            } else {
-                v = hp;
             }
             if (p->unk28 != hp) {
                 i = p->b;
@@ -42040,20 +42043,17 @@ u32 *fn_8006FBD8(void *a0, u8 *a1, u32 *a2) {
     extern long long fn_800EC510(long long, int);
     extern long long fn_800EC558(long long, int);
     extern char lbl_8018599C[];
-    u32 *p;
     long long *a;
     long long *b;
     char buf[0x100];
-    u32 hi, lo;
-    p = a2;
+    u32 *p = a2;
     switch ((*p >> 16) & 0xFF) {
-    case 0:
+    case 0: {
         p = fn_8006CC18(a0, a1, &a, p);
-        hi = ((u32 *)a)[0];
-        lo = ((u32 *)a)[1];
-        fn_800ED4AC(buf, lbl_8018599C, hi, lo, hi, lo);
+        fn_800ED4AC(buf, lbl_8018599C, *a, *a);
         fn_8006CB08(a0, buf);
         break;
+    }
     case 1:
         p = fn_8006CDC0(a0, a1, &a, &b, p);
         *(f32 *)a = (s32)*b;
@@ -68456,13 +68456,13 @@ u8 *fn_800CA500(s32 arg0, void *arg1, s32 arg2, s32 arg3, s32 arg4) {
     extern u32 **lbl_801FF844;
     extern u32 **lbl_801FF848;
     extern s32 lbl_801FF874;
-    u32 *sp[10];
-    u32 *node;
-    u32 *t;
-    s32 i, j, n;
-    s32 *obj;
-    s32 *p;
     u32 **sq;
+    s32 *p;
+    s32 *obj;
+    s32 i, j, n;
+    u32 *t;
+    u32 *node;
+    u32 *sp[9];
 
     if (arg2 > 8) return 0;
     if (arg3 > 8) return 0;
