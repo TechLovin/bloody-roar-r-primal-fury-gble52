@@ -106,9 +106,9 @@ typedef struct S5AF0C { u8 pad[0x10]; s16 id; u8 pad2[0xE]; u32 cur; u32 max; } 
     *(s32 *)(c + (o) + 0xc) = -1;
 #define SETUP2_80177E80(hoff, a) \
     do { \
+        u32 vv; \
         u32 *qq = (u32 *)(hdr + *(u32 *)(arg1 + (hoff))); \
-        u32 vv = *qq; \
-        F(ctx, (a) + 4) = vv; \
+        F(ctx, (a) + 4) = vv = *qq; \
         if (vv == 0) { \
             F(ctx, (a)) = 0; \
         } else { \
@@ -11082,7 +11082,7 @@ void fn_8014D028(void *arg0) {
     u8 *lo;
     u8 *hi;
     s32 hit;
-    s32 dir;
+    long dir;
     f32 *pos;
 
     s = lbl_80201BE8;
@@ -11109,8 +11109,8 @@ found:
         if (*(V3_8014D028 **) (self + 0x74) != NULL) {
             sc = **(V3_8014D028 **) (self + 0x74);
         }
-        m += 0x44;
         sp88[0] = ((f32 *) m)[3];
+        m += 0x44;
         sp88[1] = ((f32 *) m)[7];
         sp88[2] = ((f32 *) m)[11];
         m = *(u8 **) (self + 0xC);
@@ -11163,10 +11163,10 @@ found:
             } else {
                 dir = 0;
             }
-            m = *(u8 **) (self + 0xC);
             m += 0x44;
-            sp28[0] = ((f32 *) m)[0];
+            m = *(u8 **) (self + 0xC);
             sp28[1] = ((f32 *) m)[4];
+            sp28[0] = ((f32 *) m)[0];
             sp28[2] = ((f32 *) m)[8];
             fn_80103B98(sp28, sp28);
             d = fn_80103C30(sp28, sp7C);
@@ -23155,7 +23155,7 @@ void fn_80172294(u8 *arg0, u8 *dst, s32 stride, u8 *arg3) {
 }
 
 s32 fn_80172448(u8 *ctx, s32 *out, u8 *base, s32 stride, s32 idx) {
-    u16 v;
+    u32 v;
     u32 lo = 0, hi = 0;
     u16 flag;
     u8 buf[16];
@@ -23188,7 +23188,7 @@ s32 fn_80172448(u8 *ctx, s32 *out, u8 *base, s32 stride, s32 idx) {
 #define NB(o, off) { u32 t = src[off]; d[o] = t; lo |= 1 << t; hi |= 0x80000000U >> t; }
 #define RW1(r) NB(r, 0) NB(r + 1, 1) NB(r + 2, 2) NB(r + 3, 3) src += step;
 #define RW2(r) NB(r, 0) NB(r + 1, 2) NB(r + 2, 4) NB(r + 3, 6) src += step;
-    if (!(v & flag)) {
+    if (!((u16)v & flag)) {
         RW1(0) RW1(4) RW1(8) RW1(12)
     } else {
         RW2(0) RW2(4) RW2(8) RW2(12)
