@@ -17139,10 +17139,10 @@ void fn_80026218(u32 arg0) {
     u32 v;
     s32 i, k, j, n;
     fn_80026454(arg0);
-    for (i = 0; i < s->n; i++) {
-        if (s->a[i] == arg0) {
-            return;
-        }
+    i = 0;
+    while (i < s->n) {
+        if (s->a[i] == arg0) goto end;
+        i++;
     }
     s->n++;
     s->a[i] = arg0;
@@ -17154,9 +17154,11 @@ void fn_80026218(u32 arg0) {
                 s->a[j] = s->a[j - 1];
             }
             s->a[k] = v;
-            return;
+            break;
         }
     }
+end:
+    return;
 }
 
 #pragma dont_inline on
@@ -28204,7 +28206,7 @@ void fn_8004082C(void *arg) {
     u8 *p;
     s16 *q;
     s32 i;
-    u8 *e;
+    s16 *e;
 
     if (g[0x10] == 0) {
         g[0x10] = 2;
@@ -28223,8 +28225,8 @@ void fn_8004082C(void *arg) {
             *(s16 *)(p + 0xB0) = 9;
             *(s16 *)(p + 0xB2) = 4;
         } else {
-            e = (u8 *)t + ((u32)i % 7) * 2;
-            *(s16 *)(p + 0xB0) = *(s16 *)(e + 0x10);
+            e = &t[(u32)i % 7];
+            *(s16 *)(p + 0xB0) = e[8];
             *(s16 *)(p + 0xB2) = *q;
         }
         p += 0xC;
@@ -51251,8 +51253,8 @@ void fn_80098BCC(s32 arg0, s32 arg1, u32 arg2) {
     s32 sp20[2];
     s32 sp1C;
     u32 ***obj;
+    u32 ***lst;
     u32 **p;
-    u32 **arr;
     s32 i;
     s32 n28;
     s32 n29;
@@ -51266,9 +51268,9 @@ void fn_80098BCC(s32 arg0, s32 arg1, u32 arg2) {
     if (t == 0) return;
     obj = *(u32 ****)(t + 0x28);
     i = 0;
-    arr = *obj;
-    p = arr + i;
-    for (; i < fn_800101EC((u32 **)obj); i++, p++) {
+    lst = obj;
+    p = &(*obj)[i];
+    for (; i < fn_800101EC((u32 **)lst); i++, p++) {
         n28 = fn_800B3714(**p);
         n29 = fn_801623A4(0x8000, 0x1E, 0x80);
         fn_801631CC(n29, lbl_80200009, n28);
@@ -68119,22 +68121,22 @@ extern char lbl_801FEE90[];
 #pragma push
 #pragma dont_inline on
 void fn_800C9E4C(void *arg0, S9E4C *arg1, s32 arg2, s32 arg3) {
+    extern char lbl_801FEE90[1];
     char sp20[16];
-    u16 var;
-    s32 type = arg1->type;
+    u32 type = arg1->type;
 
     switch (type) {
     case 8:
     case 9: {
         s32 *p = &arg1->items[arg1->count];
-        var = ((u32)type == 8) ? 0x10 : 0x100;
-        fn_8011B5A8(sp20, p[arg3], arg1->unk8, var);
+        type = (type == 8) ? 0x10 : 0x100;
+        fn_8011B5A8(sp20, p[arg3], arg1->unk8, (u16)type);
         fn_8011B5F0(sp20, 0);
         fn_8011B1C8(arg0, arg1->items[arg2], (u16)arg1->unkC, (u16)arg1->unk10, arg1->type, 0, 0, 0, 0);
         break;
     }
     case 0: case 1: case 2: case 3: case 4: case 5: case 6: case 14:
-        fn_8011AF54(arg0, arg1->items[arg2], (u16)arg1->unkC, (u16)arg1->unk10, 0, 0, 0, 0);
+        fn_8011AF54(arg0, arg1->items[arg2], (u16)arg1->unkC, (u16)arg1->unk10, type, 0, 0, 0);
         break;
     default:
         fn_801615F4(lbl_8019A930, 0x140, lbl_801FEE90);
@@ -78302,3 +78304,4 @@ extern s32 fn_80034B90(void *, f32 *);
 #define Q16(p, o) (*(s16 *)((u8 *)(p) + (o)))
 #define Q32(p, o) (*(s32 *)((u8 *)(p) + (o)))
 #define Q8(p, o) (*(u8 *)((u8 *)(p) + (o)))
+typedef struct Ent8004097C { u32 flags; s16 x, y, z, pad; } Ent8004097C;
