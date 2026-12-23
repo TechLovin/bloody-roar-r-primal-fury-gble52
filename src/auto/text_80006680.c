@@ -15664,9 +15664,9 @@ static inline void inc_80022310(s32 off) {
 }
 #pragma dont_inline on
 void fn_80022310(s32 arg0) {
-    inc_80022310(0x8F0);
+    (*(s32 *)(lbl_801AA6A0 + 0x8F0))++;
     if (arg0 != 0) {
-        inc_80022310(0x8F4);
+        (*(s32 *)(lbl_801AA6A0 + 0x8F4))++;
     }
 }
 #pragma dont_inline reset
@@ -60558,9 +60558,9 @@ void fn_800B71E0(void *arg0, s32 arg1, s32 arg2) {
     p[0] |= arg2;
 }
 
-void fn_800B71F8(char *arg0, s32 arg1, s32 arg2) {
-    s32 *p = (s32 *)(*(char **)(arg0 + 0x100) + (arg1 << 7));
-    p[0] &= ~arg2;
+void fn_800B71F8(char *arg0, s32 arg1, u32 arg2) {
+    char *base = *(char **)(arg0 + 0x100);
+    *(u32 *)(base + (arg1 << 7)) &= ~arg2;
 }
 
 extern f32 lbl_80197548[4];
@@ -78478,3 +78478,4 @@ extern s32 fn_80034B90(void *, f32 *);
 #define Q32(p, o) (*(s32 *)((u8 *)(p) + (o)))
 #define Q8(p, o) (*(u8 *)((u8 *)(p) + (o)))
 typedef struct Ent8004097C { u32 flags; s16 x, y, z, pad; } Ent8004097C;
+typedef struct { u32 flags; char pad[0x7C]; } Ent80;
