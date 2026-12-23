@@ -56,6 +56,9 @@ static inline void v3q_add(V3q *a, V3q *b) {
     a->x = a->x + b->x; a->y = a->y + b->y; a->z = a->z + b->z;
 }
 typedef struct { f32 x, y, z, w; } V4_;
+static inline void v4sub_(V4_ *o, f32 *b, f32 *a) { o->x = b[0]-a[0]; o->y = b[1]-a[1]; o->z = b[2]-a[2]; o->w = b[3]-a[3]; }
+static inline void v4scale_(V4_ *o, f32 t) { o->x *= t; o->y *= t; o->z *= t; o->w *= t; }
+static inline void v4add_(f32 *c, f32 *a, V4_ *o) { c[0] = a[0]+o->x; c[1] = a[1]+o->y; c[2] = a[2]+o->z; c[3] = a[3]+o->w; }
 static inline void q_mul(V3q *d, V3q *s, f32 k) { d->x = s->x * k; d->y = s->y * k; d->z = s->z * k; }
 static inline void q_add(V3q *d, V3q *a, V3q *b) { d->x = a->x + b->x; d->y = a->y + b->y; d->z = a->z + b->z; }
 static inline void q_sub(V3q *d, V3q *a, V3q *b) { d->x = a->x - b->x; d->y = a->y - b->y; d->z = a->z - b->z; }
@@ -28443,8 +28446,8 @@ extern s16 lbl_8017F0F4[16];
 void fn_80040E70();
 void fn_8003FE3C(s32 arg0, s32 arg1) {
     extern u8 lbl_801ABBE8[];
+    s32 *g = (s32 *)(lbl_801ABBE8 + 0x410);
     u8 *b = lbl_801ABBE8;
-    s32 *g = (s32 *)(b + 0x410);
     g[0] = 3;
     if (arg0 < 0) {
         g[3] = fn_8003EAFC(3, 0);
