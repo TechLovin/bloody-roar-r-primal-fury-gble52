@@ -1238,7 +1238,7 @@ static inline s32 clp_8001695C(f32 x) {
 #define CLP_8001695C(x) clp_8001695C(x)
 #define CLR_8001695C(dst, x) { \
     s32 rv_; \
-    if (60.0f * (x) > 0.0f) { \
+    if ((x) * 60.0f > 0.0f) { \
         rv_ = (s32)(60.0f * (x) + 0.5f); \
     } else { \
         rv_ = (s32)(60.0f * (x) - 0.5f); \
@@ -4765,10 +4765,9 @@ void fn_8000A3D0(ObjA3 *o) {
 
 void fn_8000A474(ObjA3 *arg0) {
     u8 *o = (u8 *)arg0;
-    u32 *p = *(u32 **)(o + 0x18);
     u32 *in = lbl_801A8C34;
-    if (p != 0) {
-        in = p;
+    if (*(u32 **)(o + 0x18) != 0) {
+        in = *(u32 **)(o + 0x18);
     }
     if (in[9] & 0xFFF0FFF0) {
         return;
@@ -11089,15 +11088,15 @@ void fn_8001695C(void *arg0) {
     if (p->f1C != NULL) {
         fn_80016B90((u32 *)p);
         fn_80008924(lbl_8017C3A4, p->f0, p->f20, p->fC, p->f10);
-        CLS_8001695C(a, p->fC);
-        CLS_8001695C(b, p->f1C->f8);
-        CLS_8001695C(c, p->f1C->fC);
+        CLR_8001695C(a, p->fC);
+        CLR_8001695C(b, p->f1C->f8);
+        CLR_8001695C(c, p->f1C->fC);
         fn_80008924(lbl_8017C3CC, a, b, c);
         r = p->f1C->arr;
         if (r->b4 < 0) {
             v = r->v10;
             for (i = 0; i < r->b6; i++) {
-                CLS_8001695C(d, *v);
+                CLR_8001695C(d, *v);
                 fn_80008924(&lbl_801FD928, d);
                 v++;
             }
