@@ -2006,6 +2006,14 @@ extern u8 lbl_801A68DC[];
 extern void fn_8016164C(void *, s32, void *);
 extern void fn_8014D808(void *);
 typedef struct Nd { u8 pad0[8]; struct Nd *next; struct Nd *parent; struct Nd *child; u32 flags; s32 val; } Nd;
+static inline s32 chk80149B84(Nd *n) {
+    u32 fl;
+    if (n == NULL) {
+        fn_801615F4(&lbl_801FF148, 0x232, &lbl_801FF150);
+    }
+    fl = n->flags;
+    return (!(fl & 0x800000) && (fl & 0x40));
+}
 typedef struct N8014EEB0 {
     u8 pad0[0x30];
     s32 f30;
@@ -2519,10 +2527,10 @@ void fn_80139864(void) {
 }
 
 void fn_801398E0(S9E0 *obj, S9E0Src *list) {
-    S9E0Src *src;
-    s32 i;
-    s32 j;
     s32 key;
+    s32 i;
+    S9E0Src *src;
+    s32 j;
     if (obj == NULL) {
         return;
     }
