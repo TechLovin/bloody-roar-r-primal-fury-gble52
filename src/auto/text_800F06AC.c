@@ -1370,7 +1370,7 @@ s32 fn_800F1914(Buf800F2 *arg0, void *arg1, u32 arg2) {
     return ret;
 }
 #pragma peephole reset
-s32 fn_800F19A0(Buf800F *arg0, s16 v) {
+s32 fn_800F19A0(Buf800F *arg0, u16 v) {
     u8 buf[2];
     s16 tmp = v;
     u8 *src;
@@ -1899,6 +1899,7 @@ void fn_800F2548(Buf800F *arg0) {
     fn_800F2194((s32)arg0);
 }
 
+#pragma peephole reset
 void fn_800F278C(s32 arg0) {
     u8 sp14[0x800];
     u32 sp10;
@@ -1958,7 +1959,7 @@ void fn_800F278C(s32 arg0) {
         fn_800F2194(arg0);
     }
 }
-
+#pragma peephole off
 void fn_800F2974(s32 arg0) {
     u8 sp14[0x7fc];
     u32 sp10;
@@ -17943,8 +17944,8 @@ s32 fn_80114C8C(s32 arg0) {
     s32 pad[6];
     s32 ok;
     Slot801D1120 *s;
-    u8 *p;
     s32 off;
+    u8 *p;
     Slot801D1120 *base = lbl_801D1120;
     if (lbl_801FFC0C == 0) {
         lbl_801FFC08 = 1;
