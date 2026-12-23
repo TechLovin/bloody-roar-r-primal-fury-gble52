@@ -9887,25 +9887,10 @@ void fn_80013BC4(void) {
 #pragma dont_inline reset
 
 s32 fn_80013BE8(void *arg0) {
-    struct T { u32 pad; u32 *a; u32 *b; u32 *c; };
-    u32 *p;
-    s32 n;
-    struct T *t = *(struct T **)((char *)arg0 + 0x20);
-    if ((p = t->a) != NULL) {
-        n = 0;
-        while (*p != 0) { p++; n++; }
-        return n;
-    }
-    if ((p = t->b) != NULL) {
-        n = 0;
-        while (*p != 0) { p++; n++; }
-        return n;
-    }
-    if ((p = t->c) != NULL) {
-        n = 0;
-        while (*p != 0) { p++; n++; }
-    }
-    return n;
+    u32 **t = *(u32 ***)((char *)arg0 + 0x20);
+    if (t[1] != NULL) return cnt80013(t[1]);
+    if (t[2] != NULL) return cnt80013(t[2]);
+    if (t[3] != NULL) return cnt80013(t[3]);
 }
 
 s32 fn_80013C70(void *a0, s32 arg1) {
@@ -21666,18 +21651,20 @@ s32 fn_8002FD08(s32 *arg0) {
     extern s32 fn_80030608(void *, s32);
     extern void fn_8002FEE0(void *, s32);
     s32 r = -1;
-    s32 t = arg0[2];
-    if (t == 5) {
-        fn_8002FEE0(arg0, 0);
-    } else if (t >= 5) {
-        if (t < 13 && t < 7) {
-            fn_80030608(arg0, 1);
-        }
-    } else if (t >= 3) {
+    switch (arg0[2]) {
+    case 3:
+    case 4:
         r = fn_80030608(arg0, 0);
         if (r >= 0) {
             return r;
         }
+        break;
+    case 5:
+        fn_8002FEE0(arg0, 0);
+        break;
+    case 6:
+        fn_80030608(arg0, 1);
+        break;
     }
     return r;
 }
@@ -60961,12 +60948,15 @@ s32 fn_800B7768(f32 *a, f32 *b, f32 f) {
 
 void fn_800B77AC(f32 *a, f32 *b, f32 *c, f32 t) {
     f32 d[3];
-    f32 *p;
-    int i;
-    p = d;
-    for (i = 0; i < 3; i++) p[i] = b[i] - a[i];
-    for (i = 0; i < 3; i++) p[i] *= t;
-    for (i = 0; i < 3; i++) c[i] = a[i] + p[i];
+    d[0] = b[0] - a[0];
+    d[1] = b[1] - a[1];
+    d[2] = b[2] - a[2];
+    d[0] *= t;
+    d[1] *= t;
+    d[2] *= t;
+    c[0] = a[0] + d[0];
+    c[1] = a[1] + d[1];
+    c[2] = a[2] + d[2];
 }
 
 extern f32 lbl_80201200;
