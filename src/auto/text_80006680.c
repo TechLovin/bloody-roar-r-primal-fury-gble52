@@ -182,9 +182,9 @@ static inline f32 sqrt_80006BC8(f32 d) {
     volatile f32 y;
     if (d > lbl_80200120) {
         f64 r = __frsqrte(d);
-        r = lbl_80200128 * r * -(((f64) d * (r * r)) - lbl_80200130);
-        r = lbl_80200128 * r * -(((f64) d * (r * r)) - lbl_80200130);
-        r = lbl_80200128 * r * -(((f64) d * (r * r)) - lbl_80200130);
+        r = lbl_80200128 * r * (lbl_80200130 - ((f64) d * (r * r)));
+        r = lbl_80200128 * r * (lbl_80200130 - ((f64) d * (r * r)));
+        r = lbl_80200128 * r * (lbl_80200130 - ((f64) d * (r * r)));
         y = (f32) ((f64) d * r);
         return y;
     }
@@ -60948,15 +60948,12 @@ s32 fn_800B7768(f32 *a, f32 *b, f32 f) {
 
 void fn_800B77AC(f32 *a, f32 *b, f32 *c, f32 t) {
     f32 d[3];
-    d[0] = b[0] - a[0];
-    d[1] = b[1] - a[1];
-    d[2] = b[2] - a[2];
-    d[0] *= t;
-    d[1] *= t;
-    d[2] *= t;
-    c[0] = a[0] + d[0];
-    c[1] = a[1] + d[1];
-    c[2] = a[2] + d[2];
+    f32 *p;
+    int i;
+    p = d;
+    for (i = 0; i < 3; i++) p[i] = b[i] - a[i];
+    for (i = 0; i < 3; i++) p[i] *= t;
+    for (i = 0; i < 3; i++) c[i] = a[i] + p[i];
 }
 
 extern f32 lbl_80201200;
