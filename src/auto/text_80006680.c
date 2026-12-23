@@ -18136,6 +18136,7 @@ void fn_8002735C(u8 *arg0, void *arg1, u32 *arg2) {
     extern void fn_800EF0E8(u8 *, char *);
     St80026 *s;
     char *f;
+    s32 *fl;
     u32 *in;
     char buf[0x80];
     s32 pad[4];
@@ -18149,6 +18150,7 @@ void fn_8002735C(u8 *arg0, void *arg1, u32 *arg2) {
     u8 *e;
     u32 orig;
     s = &lbl_801AB6B0;
+    fl = &s->fC;
     f = lbl_8017D658;
     p = *(u8 **)(*(u8 **)(arg0 + 0x10) + 0x38);
     if ((s->fC & 1) && p != 0 && s->f8 == *(s32 *)(p + 4)
@@ -18162,7 +18164,7 @@ void fn_8002735C(u8 *arg0, void *arg1, u32 *arg2) {
         a = (s16)(arg2[1] >> 16) + 1;
         b = (s16)arg2[1] + 1;
         fn_800263C0();
-        if (s->fC & 0x30) {
+        if (*fl & 0x30) {
             switch (kind) {
             case 0:
                 fn_800ED4AC(buf, f + 0x180, a, b);
@@ -26829,9 +26831,9 @@ void fn_8003BD6C(void *arg0, int arg1, int arg2) {
     char buf2[0x100];
     char buf[0x100];
     s32 x, y;
-    s32 late;
     s32 mode;
     s32 t;
+    s32 late;
     s32 n;
     if (g[5] != 0 && lbl_801AA1F8[0] != 0xF) {
     if (*(s16 *)((char *)arg0 + 4) == 0) { x = 0x18; y = 0x1c; } else { x = 0x178; y = 0x1c; }
@@ -29521,6 +29523,7 @@ f32 fn_80041CD8(char *arg0, char *arg1) {
 extern f64 lbl_802006F8;
 extern f64 lbl_80200700;
 extern f32 lbl_802006EC, lbl_802006F0, lbl_802006F4;
+#pragma opt_common_subs off
 s32 fn_80041DB0(void *self, void *other) {
     u8 *a = self;
     u8 *b = other;
@@ -29580,7 +29583,7 @@ s32 fn_80041DB0(void *self, void *other) {
     if ((*(u32 *)(a + 0x7D8) & 0x800) && (*(u32 *)(b + 0x124) & 0x40000)) return 1;
     return -1;
 }
-
+#pragma opt_common_subs reset
 void fn_80042280(void *self, s32 unused) {
     extern s32 fn_80014540(s32);
     extern s32 fn_800415A8(void *);
@@ -34643,11 +34646,11 @@ void fn_800508A0(s32 *arg0) {
 }
 
 static inline s32 fn_80050A3C_has(s32 *o, s32 idx, s32 v) {
-    s32 n = o[0x1E + idx];
     s32 *p = (s32 *)((u8 *)o + idx * 0x24);
+    s32 n = o[0x1E + idx];
     s32 i;
     for (i = 0; i < n; i++) {
-        if (v == p[0x22 + i]) return 1;
+        if (p[0x22 + i] == v) return 1;
     }
     return 0;
 }
@@ -38440,9 +38443,9 @@ s32 fn_8005E2F4(void *a, s32 b0, s32 c, s32 d)
 
 extern s32 lbl_801FE5AC;
 s32 fn_8005EAA8(u8 *a, u8 *b, s32 mode, s32 val, s32 idx) {
-    s32 type;
-    s32 *out2;
     s32 *out1;
+    s32 *out2;
+    s32 type;
     u8 *s;
 
     if (a != 0) {
@@ -41222,7 +41225,7 @@ s32 fn_8006B8DC(u8 *arg0, void *arg1) {
     }
     if (*(s32 *)(p + 0x144) == 0) {
         if (lbl_801A8C34[8] & 0x10008) {
-            u32 *g = (u32 *)lbl_801AA12C;
+            u8 *g = (u8 *)lbl_801AA12C;
             do {
                 *(s32 *)(p + 0x134) -= 1;
                 if (*(s32 *)(p + 0x134) < 1) {
@@ -41230,19 +41233,19 @@ s32 fn_8006B8DC(u8 *arg0, void *arg1) {
                 }
                 s = *(s32 *)(p + 0x134);
             } while ((s != 1 && s != 9 && b[0xEA / 2] == 0)
-                  || (s == 2 && !(g[10] & 7))
-                  || (s == 3 && !(g[10] & 0x38))
-                  || (s == 4 && !(g[10] & 0xC0))
-                  || (s == 5 && !(g[10] & 0x100))
-                  || (s == 6 && !(g[10] & 0x200))
-                  || (s == 7 && !(g[10] & 0x400))
-                  || (s == 8 && !(g[10] & 0x3800)));
+                  || (s == 2 && !(*(u32 *)(g + 0x28) & 7))
+                  || (s == 3 && !(*(u32 *)(g + 0x28) & 0x38))
+                  || (s == 4 && !(*(u32 *)(g + 0x28) & 0xC0))
+                  || (s == 5 && !(*(u32 *)(g + 0x28) & 0x100))
+                  || (s == 6 && !(*(u32 *)(g + 0x28) & 0x200))
+                  || (s == 7 && !(*(u32 *)(g + 0x28) & 0x400))
+                  || (s == 8 && !(*(u32 *)(g + 0x28) & 0x3800)));
             fn_80060B00((SelMenuA *)arg0, 0, arg1);
             fn_8005EF58(arg0, 0, 2, 0);
             fn_8005E2F4(arg0, 0, 1, 0);
             fn_8006B6AC(arg0, b[0xEA / 2]);
         } else if (lbl_801A8C34[8] & 0x20004) {
-            u32 *g = (u32 *)lbl_801AA12C;
+            u8 *g = (u8 *)lbl_801AA12C;
             do {
                 *(s32 *)(p + 0x134) += 1;
                 if (*(s32 *)(p + 0x134) > 9) {
@@ -41250,13 +41253,13 @@ s32 fn_8006B8DC(u8 *arg0, void *arg1) {
                 }
                 s = *(s32 *)(p + 0x134);
             } while ((s != 1 && s != 9 && b[0xEA / 2] == 0)
-                  || (s == 2 && !(g[10] & 7))
-                  || (s == 3 && !(g[10] & 0x38))
-                  || (s == 4 && !(g[10] & 0xC0))
-                  || (s == 5 && !(g[10] & 0x100))
-                  || (s == 6 && !(g[10] & 0x200))
-                  || (s == 7 && !(g[10] & 0x400))
-                  || (s == 8 && !(g[10] & 0x3800)));
+                  || (s == 2 && !(*(u32 *)(g + 0x28) & 7))
+                  || (s == 3 && !(*(u32 *)(g + 0x28) & 0x38))
+                  || (s == 4 && !(*(u32 *)(g + 0x28) & 0xC0))
+                  || (s == 5 && !(*(u32 *)(g + 0x28) & 0x100))
+                  || (s == 6 && !(*(u32 *)(g + 0x28) & 0x200))
+                  || (s == 7 && !(*(u32 *)(g + 0x28) & 0x400))
+                  || (s == 8 && !(*(u32 *)(g + 0x28) & 0x3800)));
             fn_80060B00((SelMenuA *)arg0, 0, arg1);
             fn_8005EF58(arg0, 0, 2, 0);
             fn_8005E2F4(arg0, 0, 1, 0);
@@ -56343,6 +56346,7 @@ void fn_800A6224(void *arg0, u32 arg1) {
     char *tbl = lbl_801AEEC0;
     u8 sp24[0x30];
     u8 sp54[0x30];
+    s32 pad[6];
     SprGroup *grp;
     SprFrame *frm;
     s16 idx;
@@ -56352,8 +56356,7 @@ void fn_800A6224(void *arg0, u32 arg1) {
     u32 color;
     int i;
 
-    if (obj != NULL && arg1 != 0) {
-        if (obj->unk6 == 0) {
+    if (obj != NULL && arg1 != 0 && obj->unk6 == 0) {
             grp = NULL;
             if (obj->id != 0) {
                 u16 *p = *(u16 **)(tbl + 8);
@@ -56454,7 +56457,6 @@ void fn_800A6224(void *arg0, u32 arg1) {
                 FIFO_F32 = u3;
                 FIFO_F32 = v3;
             }
-        }
     }
 }
 
@@ -76588,8 +76590,8 @@ extern f32 lbl_80201534;
 extern f32 lbl_80201538;
 extern f32 lbl_8020153C;
 void fn_800E53D0(u8 *self, f32 *dir) {
-    f32 pad[4];
     struct { f32 d[3], n[3], c[3], a[3]; } v;
+    f32 pad[4];
     f32 t0, tex, w, t1;
     f32 zero, one, half, scale;
     s32 i, k;
