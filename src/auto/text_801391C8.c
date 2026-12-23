@@ -7159,8 +7159,8 @@ s32 fn_80144210(void *arg0) {
 }
 
 static inline s32 chk801444D8(void *arg0) {
-    s32 ret = 1;
-    s32 ok = ret;
+    s32 ok = 1;
+    s32 ret = ok;
     if (!(*(u32 *)((char *)arg0 + 8) & 0x40000000)) {
         if (chk144210(*(F144210 **)((char *)arg0 + 0x24)) == 0) {
             ok = 0;
@@ -13627,7 +13627,7 @@ void fn_80153014(s32 arg0, void *arg1) {
 
     det = m[8] * (m[1] * m[6]) + m[10] * (m[0] * m[5]) + m[9] * (m[2] * m[4])
         - m[2] * (m[8] * m[5]) - m[10] * (m[4] * m[1]) - m[6] * (m[0] * m[9]);
-    if (det != lbl_80201CF0) {
+    if (lbl_80201CF0 != det) {
         if (m == o) {
             fn_80102FB0(arg0, (s32)sp10);
             m = sp10;
