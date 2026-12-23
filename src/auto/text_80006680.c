@@ -1,6 +1,18 @@
 /* Functions from 0x80006680 to 0x800EBFE8, found by decomp-toolkit. */
 #include "common.h"
 
+extern f32 lbl_801FEA2C;
+extern f32 lbl_801FEA30;
+extern f32 lbl_801FEA34;
+extern f32 lbl_801FEA38;
+extern f32 lbl_801FEA3C;
+extern f32 lbl_80200DB0;
+extern f32 lbl_80200DF4;
+extern f32 lbl_80200E44;
+extern f32 lbl_80200E50;
+extern f32 lbl_80200E54;
+extern char lbl_8018863C[];
+extern char lbl_801885FC[];
 typedef struct { u8 pad0[0x18]; s32 f18; } T18;
 typedef struct { f32 x, y, z; } V3q;
 extern f32 lbl_8020070C;
@@ -47634,9 +47646,12 @@ void fn_8008CDA8(void) {
         }
     }
     if (lbl_801A8C34[10] & 0x1000) {
-        lbl_801FEA04 = lbl_80200E54;
-        lbl_801FEA08 = lbl_801FEA10 = lbl_80200E44;
+        f32 b = lbl_80200E54;
+        f32 a = lbl_80200E44;
+        lbl_801FEA04 = b;
+        lbl_801FEA08 = a;
         lbl_801FEA0C = lbl_80200E50;
+        lbl_801FEA10 = a;
         lbl_801FEA14 = lbl_80200DF4;
     }
     fn_80008924(lbl_8018863C, lbl_801FEA04, lbl_801FEA08, lbl_801FEA0C);
@@ -47680,13 +47695,16 @@ void fn_8008CF5C(void) {
     }
     if (lbl_801A8C34[10] & 0x1000) {
         lbl_801FEA18 = lbl_80200E20;
-        lbl_801FEA1C = lbl_801FEA24 = lbl_80200E44;
+        lbl_801FEA1C = lbl_80200E44;
         lbl_801FEA20 = lbl_80200E50;
+        lbl_801FEA24 = lbl_80200E44;
         lbl_801FEA28 = lbl_80200DF4;
     }
     fn_80008924(lbl_8018863C, lbl_801FEA18, lbl_801FEA1C, lbl_801FEA20);
     fn_80008924(lbl_801885FC, lbl_801FEA24, lbl_801FEA28);
 }
+
+void fn_8008D110(void) {}
 
 #pragma scheduling reset
 extern f32 lbl_801FE9A8, lbl_801FE9AC, lbl_801FE9B0, lbl_801FE9B4, lbl_801FE9B8, lbl_801FE9BC, lbl_801FE9C0, lbl_801FE9C4, lbl_801FE9C8;
