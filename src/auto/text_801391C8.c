@@ -7366,12 +7366,16 @@ void fn_80144200(void *arg0) {
 
 s32 fn_80144210(void *arg0) {
     s32 ret = 1;
-    s32 ok = ret;
+    s32 ok = 1;
     if (!(*(u32 *)((char *)arg0 + 8) & 0x40000000)) {
-        ok = chk144210(*(F144210 **)((char *)arg0 + 0x24)) != 0;
+        if (chk144210(*(F144210 **)((char *)arg0 + 0x24)) == 0) {
+            ok = 0;
+        }
     }
-    if (!ok) {
-        ret = chk144210(*(F144210 **)((char *)arg0 + 0x28)) != 0;
+    if (ok == 0) {
+        if (chk144210(*(F144210 **)((char *)arg0 + 0x28)) == 0) {
+            ret = 0;
+        }
     }
     return ret;
 }
@@ -16071,15 +16075,16 @@ ListNode80164 *fn_801579CC(ListNode80164 *arg0, void *arg1) {
     extern char lbl_801FB590[];
     extern char lbl_801FF2E8;
     extern char lbl_801FF2F0;
-    extern ListNode80164 *fn_80157AC0(ListNode80164 *, void *);
     s32 pad[2];
     s32 *p = (s32 *)fn_80154220(lbl_801FB590);
+    s32 *q;
     if (p == 0) {
         fn_801615F4(&lbl_801FF2E8, 0x4C, &lbl_801FF2F0);
     }
     memset(p, 0, 8);
     p[1] = (s32)arg1;
-    return fn_80157AC0(arg0, p);
+    q = p;
+    return (ListNode80164 *)fn_80157AC0((s32)arg0, q);
 }
 #pragma scheduling reset
 int fn_80157A50(int *arg0, int *arg1) {
