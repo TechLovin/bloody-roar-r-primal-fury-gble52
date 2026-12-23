@@ -9111,6 +9111,7 @@ void fn_80147C50(void *arg0, s32 arg1, s32 arg2, f32 *arg3) {
     char *tbl = lbl_801A62C8;
     u8 *base = obj->f18[arg1];
     Fmt *fmt;
+    s32 type;
     u32 idx;
     u8 *src;
     s32 scale;
@@ -9129,12 +9130,13 @@ void fn_80147C50(void *arg0, s32 arg1, s32 arg2, f32 *arg3) {
     }
     fmt = obj->f14;
     src = fmt->f14 + idx * fmt->f12;
-    if (fmt->fC == 4) {
+    type = fmt->fC;
+    if (type == 4) {
         memcpy(arg3, src, 0x24);
         return;
     }
     scale = 1 << fmt->f10;
-    switch (fmt->fC) {
+    switch (type) {
     case 0:
         for (i = 0; i < 9; i++) {
             arg3[i] = (f32)((u8 *)src)[i] / (f32)scale;
@@ -9342,16 +9344,17 @@ void fn_80148848(void *arg0) {
     if (o->flags & 1) {
         f32 ft = o->u.t;
         f32 fr;
-        int ic;
+        int ic, i1;
         i0 = IPOS(ft) < o->cols - 1 ? IPOS(ft) : o->cols - 1;
         ic = i0;
         fr = FCLAMP(ft - (f32)i0);
+        i1 = i0 + 1;
         for (i = 0; i < o->rows; i++) {
             f32 p[3], q[3];
             int n;
             fn_80147538((void *)o, ic, i, p);
             n = o->cols - 1;
-            if (i0 + 1 < n) n = i0 + 1;
+            if (i1 < n) n = i1;
             fn_80147538((void *)o, n, i, q);
             lbl_801FFF0C[i * 3] = fr * (q[0] - p[0]) + p[0];
             lbl_801FFF0C[i * 3 + 1] = fr * (q[1] - p[1]) + p[1];
@@ -9364,7 +9367,7 @@ void fn_80148848(void *arg0) {
                     int n;
                     fn_80147C50(o, ic, i, a);
                     n = o->cols - 1;
-                    if (i0 + 1 < n) n = i0 + 1;
+                    if (i1 < n) n = i1;
                     fn_80147C50(o, n, i, b);
                     for (j = 0; j < 9; j++) {
                         lbl_801FFF10[i * 9 + j] = fr * (b[j] - a[j]) + a[j];
@@ -9376,7 +9379,7 @@ void fn_80148848(void *arg0) {
                     int n;
                     fn_801478C4((void *)o, ic, i, p);
                     n = o->cols - 1;
-                    if (i0 + 1 < n) n = i0 + 1;
+                    if (i1 < n) n = i1;
                     fn_801478C4((void *)o, n, i, q);
                     lbl_801FFF10[i * 3] = fr * (q[0] - p[0]) + p[0];
                     lbl_801FFF10[i * 3 + 1] = fr * (q[1] - p[1]) + p[1];
@@ -19808,10 +19811,12 @@ N163 *fn_80163148(u16 id, u8 idx) {
 void fn_8016317C(u16 id) {
     extern N163 **lbl_801FFFEC;
     extern u8 lbl_801FFFC8;
+    s32 cnt = lbl_801FFFC8;
+    N163 **tbl = lbl_801FFFEC;
     s32 i;
     N163 *n;
-    for (i = 0; i <= (s32)lbl_801FFFC8; i++) {
-        n = lbl_801FFFEC[(u8)i];
+    for (i = 0; i <= cnt; i++) {
+        n = tbl[(u8)i];
         while (n) {
             if (n->id == (unsigned)id) {
                 return;
@@ -20056,20 +20061,17 @@ void fn_8016379C(void *arg0) {
 void fn_8016383C(s32 arg0) {
     s32 fn_80163884(s32, char *);
     extern char lbl_801A7DC0[];
-    extern s8 lbl_80200008;
-    extern s8 lbl_80200009;
-    extern s8 lbl_8020000A;
-    extern s8 lbl_8020000B;
-    s32 v;
+    extern u8 lbl_80200008;
+    extern u8 lbl_80200009;
+    extern u8 lbl_8020000A;
+    extern u8 lbl_8020000B;
+    u32 v;
 
     v = fn_80163884(arg0, lbl_801A7DC0);
     lbl_8020000B = v;
-    v++;
-    lbl_8020000A = v;
-    v++;
-    lbl_80200009 = v;
-    v++;
-    lbl_80200008 = v;
+    lbl_8020000A = ++v;
+    lbl_80200009 = ++v;
+    lbl_80200008 = ++v;
 }
 
 s32 fn_80163884(char *arg0, LNode *arg1) {
@@ -24220,22 +24222,22 @@ void fn_80176504(u8 *arg0, u8 *arg1) {
     u8 *q[2];
     u8 *in = arg1;
     s32 plane = 0;
+    u8 *t = lbl_801FCE08;
     s32 **pp;
     q[0] = arg0;
     q[1] = arg0;
     do {
         u8 *tab = *(u8 **)(in + 8);
         u16 *idx = (u16 *)(q[0] + 0x10);
-        u16 w = *(u16 *)(q[0] + 0xC);
-        s32 *off = (s32 *)(q[0] + 0x18);
         u16 stride = *(u16 *)(q[0] + 0x28);
+        s32 *off = (s32 *)(q[0] + 0x18);
+        u16 w = *(u16 *)(q[0] + 0xC);
         u8 cnt = q[0][0x34];
         s32 i = 0;
         pp = (s32 **)(q[1] + 0x61DC);
         for (; i < cnt; i++) {
             u16 ix = *idx++;
             u8 *e = tab + ix * 2;
-            u8 *t = lbl_801FCE08;
             u8 *d = *(u8 **)(in + 0x14) + *off++;
             u32 ty = e[1] & 0xF;
             if (ty == 0) {
@@ -24842,3 +24844,5 @@ extern f32 lbl_80201CC4;
 extern f32 lbl_80201CC8;
 extern f32 lbl_80201CCC;
 extern f32 lbl_80201CD0;
+typedef struct FNode { struct FNode *next; char pad[0xF]; u8 kind; } FNode;
+typedef struct FHead { char pad[0x14]; FNode *list; } FHead;
