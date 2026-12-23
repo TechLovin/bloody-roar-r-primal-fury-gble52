@@ -30,26 +30,34 @@ void fn_801269D8(u32 arg0) {
     s32 i;
     s32 j;
     u32 n;
+    u8 *p;
+    u8 *q;
+    Slot2730 *s = lbl_801E2730;
     fn_80137D80();
     i = find2730(arg0);
     if ((u32)(i + 0x10000) != 0xFFFF) {
+        s32 *np;
         fn_80126DE8(arg0);
-        fn_80136F60(lbl_801E2730[i].f5B);
-        n = lbl_801E2730[i].next;
+        p = (u8 *)s + 0x5B;
+        fn_80136F60(p[i * 0x60]);
+        q = (u8 *)s + 0x5C;
+        np = (s32 *)(q + i * 0x60);
+        n = *np;
         if ((u32)(n + 0x10000) != 0xFFFF) {
             fn_80137D80();
             j = fn_80125F20(n);
             if ((u32)(j + 0x10000) != 0xFFFF) {
                 fn_80126DE8(n);
-                fn_80136F60(lbl_801E2730[j].f5B);
-                if ((u32)(lbl_801E2730[j].next + 0x10000) != 0xFFFF) {
-                    fn_801269D8(lbl_801E2730[j].next);
+                fn_80136F60(p[j * 0x60]);
+                np = (s32 *)(q + j * 0x60);
+                if ((u32)(*np + 0x10000) != 0xFFFF) {
+                    fn_801269D8(*np);
                 }
-                lbl_801E2730[j].used = 0;
+                s[j].used = 0;
             }
             fn_80137D48();
         }
-        lbl_801E2730[i].used = 0;
+        s[i].used = 0;
     }
     fn_80137D48();
 }

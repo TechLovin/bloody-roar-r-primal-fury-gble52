@@ -54,13 +54,15 @@ void fn_80133A88(Obj80133A88 *obj, f32 time) {
     Key80133A88 *p = t->keys;
     Node80133A88 *cur;
     Node80133A88 *prev;
+    Node80133A88 *n;
+    int cnt = lbl_801FFDEA;
     int i;
-    for (i = 0; i < lbl_801FFDEA; p++, i++) {
+    for (i = 0; i < cnt; p++, i++) {
         if (obj->id == p->key) {
             break;
         }
     }
-    if (i == lbl_801FFDEA) {
+    if (i == cnt) {
         t->keys[i].unk4 = 0;
         t->keys[i].head = NULL;
         t->keys[i].key = obj->id;
@@ -80,7 +82,49 @@ void fn_80133A88(Obj80133A88 *obj, f32 time) {
     } else {
         prev->next = &t->nodes[lbl_801FFDEC];
     }
-    t->nodes[lbl_801FFDEC].next = cur;
-    t->nodes[lbl_801FFDEC].obj = obj;
+    n = &t->nodes[lbl_801FFDEC];
+    n->next = cur;
+    n->obj = obj;
     t->nodes[lbl_801FFDEC++].time = time;
 }
+
+s32 fn_80133B88(Obj80133A88 *arg0, f32 f1, f32 f2, f32 f3, f32 f4, f32 f5) {
+    Tbl80133B88 *t = (Tbl80133B88 *)&lbl_801F0228;
+    int i;
+    u8 cnt = lbl_801FFDEA;
+    u8 j;
+    Node80133B88 *n, *p, *h;
+    Slot80133B88 *q = t->slots;
+    for (i = 0; i < cnt; q++, i++) {
+        if (arg0->id == q->key) break;
+    }
+    if (i == cnt) {
+        if (cnt == 0x20) return 0;
+        t->slots[i].head = 0;
+        t->slots[i].pad = 0;
+        t->slots[i].key = arg0->id;
+        lbl_801FFDEA++;
+    }
+    j = lbl_801FFDEB;
+    if (j == 0x20) return 0;
+    h = t->slots[i].head;
+    p = h;
+    if (p != 0) {
+        for (; (n = p->next) != 0; p = n) {
+            if (p->key < f1) break;
+        }
+        t->nodes[j].next = n;
+        p->next = &t->nodes[j];
+    } else {
+        t->nodes[j].next = h;
+        t->slots[i].head = &t->nodes[j];
+    }
+    t->nodes[lbl_801FFDEB].obj = arg0;
+    t->nodes[lbl_801FFDEB].d = f5;
+    t->nodes[lbl_801FFDEB].a = f2;
+    t->nodes[lbl_801FFDEB].b = f3;
+    t->nodes[lbl_801FFDEB].c = f4;
+    t->nodes[lbl_801FFDEB++].key = f1;
+    return 1;
+}
+

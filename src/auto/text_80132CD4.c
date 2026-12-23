@@ -62,9 +62,7 @@ void fn_80132CD4(void) {
     count = 0;
     for (a = lbl_801FFDD8; a != 0; a = a->next) count++;
     if (count == 0) return;
-    b = lbl_801FFDDC;
-    k = lbl_802019F4;
-    for (; b != 0; b = b->next) {
+    for (b = lbl_801FFDDC, k = lbl_802019F4, thr = lbl_802019F8; b != 0; b = b->next) {
         if (b->id == 0xFF) {
             sum = lbl_802019E0;
             for (a = lbl_801FFDD8; a != 0; a = a->next) {

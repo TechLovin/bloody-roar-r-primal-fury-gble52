@@ -33,29 +33,26 @@ static inline s32 find6784(u32 arg0) {
 }
 
 void fn_80126784(u32 arg0, u8 arg1, u8 arg2, u8 arg3, u8 arg4, u8 arg5) {
-    s32 i;
     s32 idx;
-    Slot6784 *s;
+    Slot6784 *s = lbl_801E2730;
     fn_80137D80();
-    idx = -1;
-    for (i = 0; i < 8 * 8; i++) {
-        if (lbl_801E2730[i].used != 0 && lbl_801E2730[i].id == arg0) {
-            idx = i;
-            break;
-        }
-    }
+    idx = find6784(arg0);
     if ((u32)(idx + 0x10000) != 0xFFFF) {
-        s = &lbl_801E2730[idx];
-        s->f55 = arg1;
-        s->f56 = arg2;
-        s->f57 = arg3;
-        s->f58 = arg4;
-        s->f59 = arg5;
-        if (s->used == 2) {
-            fn_80136A48(s->p48, 0, arg2 << 16, arg3 << 16, lbl_80201944 * arg1, lbl_80201944 * arg4, lbl_80201944 * arg5, lbl_80201944);
+        u8 *base = (u8 *)s;
+        s32 off = idx * 0x60;
+        Slot6784 *e = (Slot6784 *)(base + off);
+        u8 *q;
+        e->f55 = arg1;
+        e->f56 = arg2;
+        e->f57 = arg3;
+        e->f58 = arg4;
+        e->f59 = arg5;
+        if (e->used == 2) {
+            fn_80136A48(e->p48, 0, arg2 << 16, arg3 << 16, lbl_80201944 * arg1, lbl_80201944 * arg4, lbl_80201944 * arg5, lbl_80201944);
         }
-        if ((u32)(lbl_801E2730[idx].next + 0x10000) != 0xFFFF) {
-            fn_80126784(lbl_801E2730[idx].next, arg1, arg2, arg3, arg4, arg5);
+        q = base + 0x5C;
+        if ((u32)(*(s32 *)(q + off) + 0x10000) != 0xFFFF) {
+            fn_80126784(*(u32 *)(q + idx * 0x60), arg1, arg2, arg3, arg4, arg5);
         }
     }
     fn_80137D48();

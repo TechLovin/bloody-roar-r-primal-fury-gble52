@@ -18,7 +18,6 @@ extern void fn_80134504(u8, u8, s32);
 extern void fn_80135034(s32, u8, s32, u8, s32, s32);
 void fn_8012A180(Obj8012A180 *arg0, s32 arg1, u32 *arg2, u64 mask, u32 flags) {
     u8 var_r6;
-    s32 hi;
     s32 var_r7;
     u8 temp_r4;
 
@@ -28,11 +27,11 @@ void fn_8012A180(Obj8012A180 *arg0, s32 arg1, u32 *arg2, u64 mask, u32 flags) {
     } else {
         var_r6 = (u8)arg2[1];
     }
-    hi = (s32)(arg2[0] & 0xFFFF0000) / 100;
-    if (hi < 0) {
-        var_r7 = hi - (((s8)(arg2[1] >> 16) << 8) / 100);
+    var_r7 = (s32)(arg2[0] & 0xFFFF0000) / 100;
+    if (var_r7 < 0) {
+        var_r7 -= ((s8)(arg2[1] >> 16) << 8) / 100;
     } else {
-        var_r7 = hi + (((s8)(arg2[1] >> 16) << 8) / 100);
+        var_r7 += ((s8)(arg2[1] >> 16) << 8) / 100;
     }
     temp_r4 = (u8)(arg2[1] >> 8);
     fn_80135034(arg1, (u8)(arg2[0] >> 8), var_r7, var_r6, temp_r4 != 0, -(s32)temp_r4);

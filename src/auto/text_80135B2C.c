@@ -42,15 +42,17 @@ u16 fn_80135B2C(u8 arg0, u8 arg1, u8 arg2, u8 arg3) {
     extern u32 lbl_801A3140[];
     extern u8 lbl_801E24EC[];
     extern u32 lbl_801F6F48[][16];
+    u32 idx = arg1;
     u32 mask = lbl_801A3140[arg1];
     u32 *p = &lbl_801F6F48[arg3][arg2];
-    u32 hit = (mask & *p) != 0;
+    u32 v = *p;
+    u32 hit = (mask & v) != 0;
 
     if (hit) {
-        *p &= ~mask;
+        *p = v & ~mask;
     }
     if (hit == 0) {
-        return *(u16 *)(lbl_801E24EC + arg0 * 0x90 + arg1 * 0x24 + 0x20);
+        return *(u16 *)(lbl_801E24EC + arg0 * 0x90 + idx * 0x24 + 0x20);
     }
-    return fn_801352FC(0, lbl_801E24EC + arg0 * 0x90 + arg1 * 0x24);
+    return fn_801352FC(0, lbl_801E24EC + arg0 * 0x90 + idx * 0x24);
 }

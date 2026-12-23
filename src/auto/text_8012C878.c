@@ -28,19 +28,23 @@ extern LN8012 *lbl_801FFD78;
 extern u32 lbl_801FFD70;
 extern LN8012 *lbl_801FFD74;
 
+#pragma scheduling off
 void fn_8012C878(void) {
+    u32 off;
     u32 i;
     lbl_801FFD64 = 0;
+    off = 0;
     lbl_801FFD54 = 0;
     lbl_801FFD58 = 0;
     lbl_801FFD60 = 0;
     for (i = 0; i < lbl_801E19D8.cnt; i++) {
-        lbl_801FFCE8[i].unk34 = 0;
-        lbl_801FFCE8[i].unk4C = 2;
-        lbl_801FFCE8[i].unkAA = 0;
+        *(u32 *)((u8 *)lbl_801FFCE8 + off + 0x34) = 0;
+        *(u32 *)((u8 *)lbl_801FFCE8 + off + 0x4C) = 2;
+        *(u16 *)((u8 *)lbl_801FFCE8 + off + 0xAA) = 0;
+        off += 0x408;
     }
 }
-
+#pragma scheduling reset
 void fn_8012C8E0(void) {
     int i;
     LN8012 *cur;

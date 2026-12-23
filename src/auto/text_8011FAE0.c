@@ -9,3 +9,43 @@ extern HNode *lbl_801FFCBC;
 extern char lbl_801D51D8[];
 extern void fn_8012DB94(s32);
 extern void fn_8011E9C0(HEnt *);
+
+void fn_8011FAE0(u32 arg0) {
+    u32 k = arg0 & 0x7FFFFFFF;
+    HNode *p;
+    s32 h;
+    u32 i;
+    LNode *n;
+    char *q;
+    HEnt *e;
+    LNode *m;
+    for (p = lbl_801FFCBC; p != 0; p = p->next) {
+        if (p->key == k) { h = p->idx | (arg0 & 0x80000000); goto found; }
+    }
+    for (p = lbl_801FFCB8; p != 0; p = p->next) {
+        if (p->key == k) { h = p->idx | (arg0 & 0x80000000); goto found; }
+    }
+    h = -1;
+found:
+    if ((u32)(h + 0x10000) == 0xFFFF) return;
+    if (!(h & 0x80000000)) {
+        e = (HEnt *)(lbl_801D51D8 + h * 0x1868);
+        if (e->state != 1) return;
+        if (e->prev != 0) e->prev->next = e->next;
+        else lbl_801FFCBC = (HNode *)e->next;
+        if (e->next != 0) e->next->prev = e->prev;
+        if ((e->next = (HEnt *)lbl_801FFCB8) != 0) ((HEnt *)lbl_801FFCB8)->prev = e;
+        e->prev = (HEnt *)(i = 0);
+        q = (char *)(lbl_801FFCB8 = (HNode *)e);
+        e->state = 2;
+        for (; i < 2; i++) {
+            for (n = *(LNode **)(q + 0xE64); n != 0; n = n->next) fn_8012DB94(n->id);
+            q += 4;
+        }
+        for (m = e->list2; m != 0; m = m->next) fn_8012DB94(m->id);
+        fn_8011E9C0(e);
+        return;
+    }
+    e = (HEnt *)(lbl_801D51D8 + (h & 0x7FFFFFFF) * 0x1868);
+    if (e->state != 0) e->flagsEDA |= 8;
+}

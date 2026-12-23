@@ -37,32 +37,36 @@ static inline void clear408(Obj408 *p, s32 i) {
 
 void fn_8012DCA4(u16 *arg0) {
     u32 i;
-    u32 j;
-    u16 k;
     Obj408 *p;
-    for (i = 0; i < lbl_801E19D8.count; i++) {
-        p = &lbl_801FFCE8[i];
+    s32 off;
+    u16 k;
+    u32 j;
+    for (i = 0, off = 0; i < lbl_801E19D8.count; i++) {
+        p = (Obj408 *)((char *)lbl_801FFCE8 + off);
         if (p->unk34 == 0 && p->unk11C == 0) {
             clear408(p, i);
         }
+        off += 0x408;
     }
     while (*arg0 != 0xFFFF) {
         if (*arg0 & 0x8000) {
             for (k = *arg0 & 0x3FFF; k <= arg0[1]; k++) {
-                for (j = 0; j < lbl_801E19D8.count; j++) {
-                    p = &lbl_801FFCE8[j];
+                for (j = 0, off = 0; j < lbl_801E19D8.count; j++) {
+                    p = (Obj408 *)((char *)lbl_801FFCE8 + off);
                     if (p->unk34 != 0 && k == p->unk102) {
                         clear408(p, j);
                     }
+                    off += 0x408;
                 }
             }
             arg0 += 2;
         } else {
-            for (j = 0; j < lbl_801E19D8.count; j++) {
-                p = &lbl_801FFCE8[j];
+            for (j = 0, off = 0; j < lbl_801E19D8.count; j++) {
+                p = (Obj408 *)((char *)lbl_801FFCE8 + off);
                 if (p->unk34 != 0 && *arg0 == p->unk102) {
                     clear408(p, j);
                 }
+                off += 0x408;
             }
             arg0++;
         }

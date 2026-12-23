@@ -3166,13 +3166,12 @@ void TRKTargetSetInputPendingPtr(unsigned char *arg0) {
     *(unsigned char **)((char *)gTRKState + 0xA0) = arg0;
 }
 
-#pragma push
-#pragma scheduling off
+#pragma optimization_level 1
 void EnableMetroTRKInterrupts(void) {
     extern void fn_800F57D0(void);
     fn_800F57D0();
 }
-#pragma pop
+#pragma optimization_level reset
 u32 fn_800F5098(u32 arg0) {
     extern u32 lbl_801CFD78[];
     u32 base = lbl_801CFD78[0];
@@ -7989,23 +7988,22 @@ void SIInterruptHandler_800FFFCC(s32 arg0, s32 arg1) {
         s32 chan = si->pad;
         u32 sr = fn_800FFCD0();
         void (*cb)(s32, u32, s32) = (void (*)(s32, u32, s32))si->pad2[2];
-        s32 i = 0;
+        s32 i;
         s32 n = chan;
         SIPacketX *p;
         si->pad2[2] = 0;
-        do {
-            n = n + 1;
+        for (i = 0; i < 4; i++) {
+            n++;
             n = n % 4;
             p = &pk->packet[n];
             if (p->chan != -1 && __OSGetSystemTime() >= *(s64 *)&p->pad[0]) {
                 if (fn_8010060C(p->chan, p->output, p->outputBytes, p->input, p->inputBytes, p->callback)) {
-                    fn_800F7034(&pk->alarm[n]);
+                    fn_800F7034((u8 *)pk + n * 0x28 + 0x80);
                     p->chan = -1;
                 }
                 break;
             }
-            i++;
-        } while (i < 4);
+        }
         if (cb) {
             cb(chan, sr, arg1);
         }
@@ -16743,6 +16741,8 @@ s32 fn_8011271C(s32 (*arg0)(s32)) {
     return 1;
 }
 
+#pragma push
+#pragma scheduling on
 s32 fn_801127E4(s32 arg0, u32 arg1) {
     extern s32 lbl_801FEFA0;
     extern u32 lbl_801FFBF0;
@@ -16824,8 +16824,7 @@ s32 fn_801127E4(s32 arg0, u32 arg1) {
     }
     return 1;
 }
-
-#pragma scheduling off
+#pragma pop
 s32 fn_80112A78(s32 *arg0) {
     extern s32 lbl_801FEFA0;
     extern s32 lbl_801FFBF0;

@@ -43,12 +43,8 @@ extern void fn_80137160();
 typedef void (*CbFn)(int, s16 *, u32);
 void fn_80123B98(s32 arg0) {
     char *base = lbl_801E1618;
-    char *t;
-    u32 m;
-    char *p;
-    u32 j;
-    int i;
     if (*(u32 *)(base + 0x3C4) != 0) {
+        char *t;
         fn_8012BDEC(arg0);
         t = base + lbl_801FFCC1 * 0xC;
         t += 0x240;
@@ -59,9 +55,9 @@ void fn_80123B98(s32 arg0) {
         if (fn_80136460() == 0) {
             if (lbl_801FFCE0 | lbl_801FFCDC) {
                 f32 zero = lbl_80201938;
-                p = base + 0x5D4;
-                j = 0;
-                m = 1;
+                char *p = base + 0x5D4;
+                u32 j = 0;
+                u32 m = 1;
                 for (; j < 0x20; j++, m <<= 1, p += 0x30) {
                     if (lbl_801FFCE0 & m) {
                         f32 a = *(f32 *)(p + 4);
@@ -99,10 +95,7 @@ void fn_80123B98(s32 arg0) {
                 }
             }
             {
-                u32 *h1 = (u32 *)(base + 0xC14);
-                CbFn *f1 = (CbFn *)(base + 0xC24);
-                u32 *h2 = (u32 *)(base + 0xC34);
-                CbFn *f2 = (CbFn *)(base + 0xC44);
+                int i;
                 for (i = 0; i < 4; i++) {
                     s16 buf1[4];
                     s16 buf2[4];
@@ -111,13 +104,13 @@ void fn_80123B98(s32 arg0) {
                         for (k = 0; k < 4; k++) {
                             buf1[k] = fn_80135B2C(i, k, lbl_801FFCD8[i], lbl_801FFCD4[i]);
                         }
-                        f1[i](1, buf1, h1[i]);
+                        (*(void (**)(int, s16 *, u32))(base + 0xC24 + i * 4))(1, buf1, *(u32 *)(base + 0xC14 + i * 4));
                     }
                     if (lbl_801FFCD0[i] != 0xFF) {
                         for (k = 0; k < 4; k++) {
                             buf2[k] = fn_80135BE8(i, k, lbl_801FFCD0[i], lbl_801FFCCC[i]);
                         }
-                        f2[i](1, buf2, h2[i]);
+                        (*(void (**)(int, s16 *, u32))(base + 0xC44 + i * 4))(1, buf2, *(u32 *)(base + 0xC34 + i * 4));
                     }
                 }
             }

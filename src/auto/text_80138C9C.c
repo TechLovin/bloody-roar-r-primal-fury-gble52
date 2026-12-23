@@ -13,14 +13,18 @@ extern f32 lbl_80201A98;
 void fn_80138600(void *, void *, f32, f32);
 void fn_80138790(void *, Obj80138C9C *, s32);
 
+#pragma scheduling off
 void fn_80138C9C(void *arg0, void *arg1, void *arg2, Obj80138C9C *arg3) {
     u8 i;
+    f32 k5C = lbl_80201A5C;
+    f32 k98 = lbl_80201A98;
+    f32 k58 = lbl_80201A58;
     for (i = 0; i < 3; i++) {
         switch (i) {
         case 0:
-            if (lbl_80201A58 != arg3->unk1A8) {
-                f32 t = lbl_80201A98 * arg3->unk1A8;
-                fn_80138600(arg0, arg1, t, lbl_80201A5C - t);
+            if (k58 != arg3->unk1A8) {
+                f32 t = k98 * arg3->unk1A8;
+                fn_80138600(arg0, arg1, t, k5C - t);
             }
             fn_80138790(arg0, arg3, 0);
             break;
@@ -33,3 +37,4 @@ void fn_80138C9C(void *arg0, void *arg1, void *arg2, Obj80138C9C *arg3) {
         }
     }
 }
+#pragma scheduling reset

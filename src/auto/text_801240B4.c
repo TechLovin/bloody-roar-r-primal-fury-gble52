@@ -18,19 +18,24 @@ extern Ent *lbl_801FFCE8;
 extern u32 fn_8012CE70(void);
 extern void fn_8013452C(s32, u8, s32);
 
-s32 fn_801240B4(s32 a, s32 b) {
+s32 fn_801240B4(s32 unused, s32 a, s32 b) {
     s32 ret = 0;
     u32 i = fn_8012CE70();
     while (i != -1) {
-        Ent *e = &lbl_801FFCE8[(u8)i];
-        if (i != e->id) break;
-        if (e->flags & 2) {
-            fn_8013452C(a, e->b20F, b);
+        s32 off = (u8)i * 0x408;
+        u8 *e;
+        if (i == *(u32 *)((u8 *)lbl_801FFCE8 + off + 0xF4)) {
+            e = (u8 *)lbl_801FFCE8 + off;
+            if (*(u64 *)(e + 0x114) & 2) {
+                fn_8013452C(a, *(u8 *)(e + 0x20F), b);
+            } else {
+                fn_8013452C(a, *(u8 *)(e + 0x122), b);
+            }
+            ret = 1;
+            i = *(u32 *)((u8 *)lbl_801FFCE8 + off + 0xEC);
         } else {
-            fn_8013452C(a, e->b122, b);
+            return ret;
         }
-        ret = 1;
-        i = e->next;
     }
     return ret;
 }

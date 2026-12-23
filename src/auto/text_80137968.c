@@ -15,9 +15,11 @@ static inline void h_80137968(u32 sz, u32 base) {
     fn_80109F4C(base + 0x80000000 + lbl_801FFE44 * sz, sz);
 }
 void fn_80137968(void) {
-    h_80137968(lbl_801FFE24, 0x280);
-    lbl_801FFE34 = OSGetTick();
+    u32 t;
+    h_80137968(0x280, lbl_801FFE24);
+    t = OSGetTick();
     if (lbl_801FFE28 != 0) {
+        lbl_801FFE34 = t;
         if (lbl_801FFE30 == 0) {
             lbl_801FFE30 = 1;
             OSEnableInterrupts();
@@ -27,6 +29,7 @@ void fn_80137968(void) {
         }
         return;
     }
+    lbl_801FFE34 = t;
     lbl_801FFE2C = 1;
 }
 #pragma scheduling reset

@@ -10,29 +10,30 @@ extern s16 fn_8012A434(void *, s32, u8);
 extern u16 fn_80134D28();
 u16 fn_801352FC(u8 *arg0, Hd801352FC *arg1, s32 arg2, s32 arg3) {
     u32 acc = 0;
+    Ev801352FC *e = (Ev801352FC *)arg1;
     u32 sgn;
     u32 i;
-    Ev801352FC *e = (Ev801352FC *)arg1;
     for (i = 0; i < arg1->count; i++, e++) {
+        s32 v;
+        u8 t;
         if (e->flags & 0x10) {
-            s16 r = 0;
-            if (arg0 != 0) {
-                r = fn_8012A434(arg0, 0, e->type);
-            }
-            continue;
+            v = arg0 != 0 ? fn_8012A434(arg0, 0, e->type) : 0;
+            goto scale;
         }
-        if (e->type == 0x80 || e->type == 1 || e->type == 0xA || (u8)(e->type - 0xA0) <= 1 || e->type == 0x83) {
-            s32 v;
-            if (e->type < 0xA2 && e->type >= 0xA0) {
+        t = e->type;
+        if (t == 0x80 || t == 1 || t == 0xA || (u8)(t - 0xA0) <= 1 || t == 0x83) {
+            s32 s = t;
+            if (s < 0xA2 && s >= 0xA0) {
                 if (arg0 != 0) {
-                    arg0[0x138 + e->type] = 1;
-                    v = *(s16 *)(arg0 + e->type * 12 - 0x5B8) * 2;
+                    arg0[0x138 + t] = 1;
+                    v = *(s16 *)(arg0 + t * 12 - 0x5B8) * 2;
                 } else {
                     v = 0;
                 }
             } else {
-                v = (s16)(fn_80134D28(arg2, arg3) - 0x2000);
+                v = fn_80134D28(t, arg2, arg3) - 0x2000;
             }
+scale:
             v = (v * (e->amt >> 1)) >> 15;
             if (v < -0x2000) v = -0x2000;
             else if (v > 0x1FFF) v = 0x1FFF;
@@ -79,8 +80,7 @@ u16 fn_801352FC(u8 *arg0, Hd801352FC *arg1, s32 arg2, s32 arg3) {
             }
         } else {
             u32 w;
-            s32 v;
-            switch (e->type) {
+            switch (t) {
             case 0xA2:
                 w = arg0 != 0 ? arg0[0x133] << 7 : 0;
                 break;
@@ -97,7 +97,7 @@ u16 fn_801352FC(u8 *arg0, Hd801352FC *arg1, s32 arg2, s32 arg3) {
                 }
                 break;
             default:
-                w = fn_80134D28(arg2, arg3);
+                w = fn_80134D28(t, arg2, arg3);
                 break;
             }
             v = (s32)(w * (e->amt >> 1)) >> 15;
@@ -125,9 +125,9 @@ u16 fn_801352FC(u8 *arg0, Hd801352FC *arg1, s32 arg2, s32 arg3) {
                     else if (v > 0x1FFF) v = 0x1FFF;
                     acc = v + 0x2000;
                 } else {
-                    u32 t = (acc * v) >> 14;
-                    if (t > 0x3FFF) acc = 0x3FFF;
-                    else acc = t;
+                    u32 u = (acc * v) >> 14;
+                    if (u > 0x3FFF) acc = 0x3FFF;
+                    else acc = u;
                 }
                 break;
             case 3:

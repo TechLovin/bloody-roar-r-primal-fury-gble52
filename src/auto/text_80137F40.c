@@ -52,6 +52,8 @@ s32 fn_80137F40(Reverb *rv, f32 f0, f32 f1, f32 f2, f32 f3, f32 f4, f32 f5) {
     s32 n;
     s32 *tp;
     s32 *tq;
+    Delay *d;
+    f32 *g;
     f32 z;
     f32 s;
     if (f0 < 0.0f || f0 > 1.0f || f1 < 0.01f || f1 > 10.0f || f2 < 0.0f || f2 > 1.0f ||
@@ -65,15 +67,21 @@ s32 fn_80137F40(Reverb *rv, f32 f0, f32 f1, f32 f2, f32 f3, f32 f4, f32 f5) {
     tp = lbl_801A5380;
     for (i = 0; i < 3; i++) {
         tq = lbl_801A5380;
+        d = &rv->b[n];
+        g = &rv->g[n];
         for (j = 0; j < 3; j++) {
-            DelayInit(&rv->b[n + j], *tq);
-            rv->g[n + j] = fn_800F073C(10.0f, (f32)(*tq * -3) / s);
+            DelayInit(d, *tq);
+            *g = fn_800F073C(10.0f, (f32)(*tq * -3) / s);
             tq++;
+            g++;
+            d++;
         }
         tq = lbl_801A5380;
+        d = &rv->a[n];
         for (j = 0; j < 2; j++) {
-            DelayInit(&rv->a[n + j], tq[3]);
+            DelayInit(d, tq[3]);
             tq++;
+            d++;
         }
         DelayInit(&rv->a[n + 2], tp[5]);
         rv->h[i] = z;
@@ -100,8 +108,8 @@ s32 fn_80137F40(Reverb *rv, f32 f0, f32 f1, f32 f2, f32 f3, f32 f4, f32 f5) {
         rv->bufs2[0] = 0;
         rv->bufs[0] = 0;
         rv->bufs2[1] = 0;
-        rv->bufs[1] = 0;
         rv->bufs2[2] = 0;
+        rv->bufs[1] = 0;
         rv->bufs[2] = 0;
     }
     return 1;

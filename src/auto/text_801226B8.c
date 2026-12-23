@@ -17,6 +17,9 @@ static inline s32 lookup_801226B8(s32 a3, s32 a6, s32 a7) {
     }
     return -1;
 }
+extern s32 fn_80122088(s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32);
+extern s32 fn_80122474(s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32);
+extern s32 fn_8012C568(s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32);
 s32 fn_801226B8(s32 a0, s32 a1, s32 a2, s32 a3, s32 a4, s32 a5, s32 a6, s32 a7, u8 s8, u16 sC, u16 s10, u8 s14, s16 s18, u8 s1C, s32 s20) {
     s32 v = a1 + s18;
     s32 r;

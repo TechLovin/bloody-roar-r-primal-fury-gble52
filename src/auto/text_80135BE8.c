@@ -20,14 +20,7 @@ static inline u32 TestClear(u8 a, u8 b, u8 c) {
 u16 fn_80135BE8(u8 arg0, u8 arg1, u8 arg2, u8 arg3) {
     extern u16 fn_801352FC(s32, void *);
     u32 idx = arg1;
-    u32 m = lbl_801A3150[arg1];
-    u32 *p = &lbl_801F6F48[arg3][arg2];
-    u32 v = *p;
-    u32 hit = (m & v) != 0;
-    if (hit) {
-        *p = v & ~m;
-    }
-    if (hit == 0) {
+    if (TestClear(arg1, arg2, arg3) == 0) {
         return *(u16 *)((u8 *)lbl_801E22AC + arg0 * 0x90 + idx * 0x24 + 0x20);
     }
     return fn_801352FC(0, (u8 *)lbl_801E22AC + arg0 * 0x90 + idx * 0x24);

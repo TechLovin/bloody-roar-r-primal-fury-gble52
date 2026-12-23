@@ -34,12 +34,12 @@ extern u8 lbl_801FFD7F;
 extern u8 lbl_801FFD80;
 extern u8 lbl_801FFD81;
 s32 fn_8012D130(u8 arg0, u8 arg1, u16 arg2, u8 arg3) {
-    u8 *tbl = lbl_801EE588;
+    Tbl *tbl = (Tbl *)lbl_801EE588;
     s32 best, cnt;
     u32 flag;
     u16 n;
     u8 e;
-    u8 *p;
+    Ent *p;
     if (lbl_801FFCF0 != 0) goto fail;
     if (arg3 != 0) {
         flag = 0;
@@ -54,32 +54,32 @@ s32 fn_8012D130(u8 arg0, u8 arg1, u16 arg2, u8 arg3) {
     cnt = 0;
     best = -1;
     while (n != 0xFFFF && arg0 >= n && best == -1) {
-        e = tbl[n + 0x9C0];
+        e = tbl->head[n];
         while (e != 0xFF) {
-            p = lbl_801FFCE8 + e * 0x408;
-            if (p[0x11C] == 0 && *(u16 *)(p + 0x100) == arg2) {
+            p = &((Ent *)lbl_801FFCE8)[e];
+            if (p->used == 0 && p->id == arg2) {
                 cnt++;
-                if (flag == 0 || arg3 == p[0x11D]) {
-                    if ((((*(u32 *)(p + 0x118)) & 2) ^ 0 | ((*(u32 *)(p + 0x114) & 0) ^ 0)) == 0) {
+                if (flag == 0 || arg3 == p->kind) {
+                    if (((p->f118 & 2) ^ 0 | ((p->f114 & 0) ^ 0)) == 0) {
                         if (best != -1) {
-                            if (*(u32 *)(p + 0x110) < *(u32 *)(lbl_801FFCE8 + best * 0x408 + 0x110)) best = e;
+                            if (p->pri < ((Ent *)lbl_801FFCE8)[best].pri) best = e;
                         } else best = e;
                     }
                 }
             }
-            e = tbl[e * 4 + 0x8C1];
+            e = tbl->lnk[e].next;
         }
-        n = *(u16 *)(tbl + n * 4 + 0xAC0);
+        n = tbl->grp[n].next;
     }
     if (cnt < arg1) {
         while (n != 0xFFFF && cnt < arg1) {
-            e = tbl[n + 0x9C0];
+            e = tbl->head[n];
             while (e != 0xFF) {
-                p = lbl_801FFCE8 + e * 0x408;
-                if (p[0x11C] == 0 && *(u16 *)(p + 0x100) == arg2) cnt++;
-                e = tbl[e * 4 + 0x8C1];
+                p = &((Ent *)lbl_801FFCE8)[e];
+                if (p->used == 0 && p->id == arg2) cnt++;
+                e = tbl->lnk[e].next;
             }
-            n = *(u16 *)(tbl + n * 4 + 0xAC0);
+            n = tbl->grp[n].next;
         }
         if (cnt < arg1) goto l40;
     }
@@ -92,33 +92,33 @@ l40:
         n = lbl_801FFD7C;
         if (arg0 < n) goto fail;
         while (n != 0xFFFF && arg0 >= n && best == -1) {
-            e = tbl[n + 0x9C0];
+            e = tbl->head[n];
             while (e != 0xFF) {
-                p = lbl_801FFCE8 + e * 0x408;
-                if (p[0x11C] == 0 && (flag == 0 || arg3 == p[0x11D])) {
-                    if ((((*(u32 *)(p + 0x118)) & 2) ^ 0 | ((*(u32 *)(p + 0x114) & 0) ^ 0)) == 0) {
+                p = &((Ent *)lbl_801FFCE8)[e];
+                if (p->used == 0 && (flag == 0 || arg3 == p->kind)) {
+                    if (((p->f118 & 2) ^ 0 | ((p->f114 & 0) ^ 0)) == 0) {
                         if (best != -1) {
-                            if (*(u32 *)(lbl_801FFCE8 + best * 0x408 + 0x110) > *(u32 *)(p + 0x110)) best = e;
+                            if (((Ent *)lbl_801FFCE8)[best].pri > p->pri) best = e;
                         } else best = e;
                     }
                 }
-                e = tbl[e * 4 + 0x8C1];
+                e = tbl->lnk[e].next;
             }
-            n = *(u16 *)(tbl + n * 4 + 0xAC0);
+            n = tbl->grp[n].next;
         }
         if (best == -1) goto fail;
     }
-    if ((lbl_801FFCE8 + best * 0x408)[0x10C] > arg0) goto fail;
+    if (((Ent *)lbl_801FFCE8)[best].minLvl > arg0) goto fail;
 l64:
     if (best == -1) goto fail;
-    p = tbl + best * 4;
-    if (*(u16 *)(p + 0xEC2) == 1) {
-        if (p[0xEC0] != 0xFF) tbl[p[0xEC0] * 4 + 0xEC1] = p[0xEC1];
-        else lbl_801FFD81 = p[0xEC1];
-        if (p[0xEC1] != 0xFF) tbl[p[0xEC1] * 4 + 0xEC0] = p[0xEC0];
-        if (best == lbl_801FFD80) lbl_801FFD80 = p[0xEC0];
-        *(u16 *)(p + 0xEC2) = 0;
-    } else if ((lbl_801FFCE8 + best * 0x408)[0x11D] != 0) lbl_801FFD7F--;
+    if (tbl->q[best].b == 1) {
+        Lnk *q = &tbl->q[best];
+        if (q->a != 0xFF) tbl->q[q->a].next = q->next;
+        else lbl_801FFD81 = q->next;
+        if (q->next != 0xFF) tbl->q[q->next].a = q->a;
+        if (best == lbl_801FFD80) lbl_801FFD80 = q->a;
+        q->b = 0;
+    } else if (((Ent *)lbl_801FFCE8)[best].kind != 0) lbl_801FFD7F--;
     else lbl_801FFD7E--;
     if (arg3 != 0) lbl_801FFD7F++;
     else lbl_801FFD7E++;

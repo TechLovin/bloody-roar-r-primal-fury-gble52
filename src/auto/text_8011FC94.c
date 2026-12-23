@@ -13,6 +13,7 @@ extern void fn_8012DB94(s32);
 extern void fn_8011E9C0(HEnt *);
 
 void fn_8011FC94(u32 arg0) {
+    HTab *tbl = (HTab *)lbl_801D3DD8;
     u32 k = arg0 & 0x7FFFFFFF;
     HNode *p;
     s32 h;
@@ -21,8 +22,6 @@ void fn_8011FC94(u32 arg0) {
     HEnt *q;
     HEnt *e;
     LNode *m;
-    s32 off;
-    char *tbl = lbl_801D3DD8;
     for (p = lbl_801FFCBC; p != 0; p = p->next) {
         if (p->key == k) { h = p->idx | (arg0 & 0x80000000); goto found; }
     }
@@ -33,9 +32,8 @@ void fn_8011FC94(u32 arg0) {
 found:
     if ((u32)(h + 0x10000) == 0xFFFF) return;
     if (!(h & 0x80000000)) {
-        off = h * 0x1868;
-        e = (HEnt *)(tbl + off + 0x1400);
-        switch (*(u8 *)(tbl + off + 0x1408)) {
+        e = &tbl->ents[h];
+        switch (e->state) {
         case 1:
             if (e->prev != 0) e->prev->next = e->next;
             else lbl_801FFCBC = (HNode *)e->next;
@@ -44,7 +42,7 @@ found:
                 for (n = q->lists[0]; n != 0; n = n->next) fn_8012DB94(n->id);
                 q = (HEnt *)((char *)q + 4);
             }
-            for (m = *(LNode **)(tbl + off + 0x226C); m != 0; m = m->next) fn_8012DB94(m->id);
+            for (m = tbl->ents[h].list2; m != 0; m = m->next) fn_8012DB94(m->id);
             fn_8011E9C0(e);
             break;
         case 2:
@@ -60,6 +58,6 @@ found:
         lbl_801FFCB4 = e;
         return;
     }
-    e = (HEnt *)(tbl + (h & 0x7FFFFFFF) * 0x1868 + 0x1400);
-    if (*(u8 *)((char *)e + 8) != 0) e->flagsEDC = 0;
+    e = &tbl->ents[h & 0x7FFFFFFF];
+    if (e->state != 0) e->flagsEDC = 0;
 }

@@ -24,16 +24,16 @@ typedef struct Obj {
     u32 word;
 } Obj;
 
-void fn_8012CFA0(void *arg0, u8 arg1) {
+void fn_8012CFA0(Obj *arg0, u8 arg1) {
     Tbl *t = (Tbl *) lbl_801EE588;
-    u32 raw = M2C_FIELD(arg0, u32 *, 0xF4);
+    u32 raw = arg0->id;
     u8 id = raw;
     Ent *e = &t->ent[id];
     u16 cur;
     u16 p;
     u8 nx;
     if (e->state == 1) {
-        if (M2C_FIELD(arg0, u8 *, 0x10C) == arg1) {
+        if (arg0->slot == arg1) {
             return;
         }
         fn_8012CEC0(arg0);
@@ -43,14 +43,17 @@ void fn_8012CFA0(void *arg0, u8 arg1) {
     nx = t->head[arg1];
     e->next = nx;
     if (nx != 0xFF) {
-        t->ent[t->head[arg1]].prev = raw;
+        t->ent[t->head[arg1]].prev = id;
     } else if (lbl_801FFD7C != 0xFFFF) {
-        if (arg1 >= lbl_801FFD7C) {
+        if (!(arg1 < lbl_801FFD7C)) {
             cur = lbl_801FFD7C;
-            while (cur != 0xFFFF && cur <= arg1) {
+            do {
+                if (cur > arg1) {
+                    break;
+                }
                 p = cur;
                 cur = t->link[cur].prev;
-            }
+            } while (cur != 0xFFFF);
             t->link[p].prev = arg1;
             t->link[arg1].next = p;
             t->link[arg1].prev = cur;
@@ -69,6 +72,6 @@ void fn_8012CFA0(void *arg0, u8 arg1) {
         lbl_801FFD7C = arg1;
     }
     t->head[arg1] = id;
-    M2C_FIELD(arg0, u8 *, 0x10C) = arg1;
-    fn_80136490(M2C_FIELD(arg0, u32 *, 0xF4) & 0xFF, (M2C_FIELD(arg0, u32 *, 0x110) >> 15 & 0xFFFFFF) | (arg1 << 24), M2C_FIELD(arg0, u32 *, 0xF4));
+    arg0->slot = arg1;
+    fn_80136490(arg0->id & 0xFF, (arg0->word >> 15 & 0xFFFFFF) | (arg1 << 24), arg0->id);
 }

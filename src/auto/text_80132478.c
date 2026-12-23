@@ -18,7 +18,7 @@ void fn_80132478(u8 arg0, f32 *out, u32 r5, u32 r6, u32 r7, u32 r8, f32 farg0, f
     f32 *p;
     u32 a, b;
     f32 fx, fy, f23, f24, f25, f26, f27, f28, t, w, fr, d;
-    u32 i23, i24, i25, i26, i27, i28;
+    u32 i23 = 0, i24 = 0, i25, i26, i27, i28;
     f32 y, nx, ny;
 
     if (arg0 == 0) {

@@ -9740,15 +9740,13 @@ void fn_801491E0(O91E0 *arg0, void *arg1, s32 arg2) {
             }
         }
         if ((var_r30 | 2) != 0) {
+            s32 r;
             if ((q = (O91E0b *)arg0->f14) != 0) {
-                s32 r;
-                u32 fl;
                 if (q == 0) {
                     fn_801615F4(&lbl_801FF130, 0x232, &lbl_801FF138);
                 }
-                fl = q->flags;
                 r = 0;
-                if (!(fl & 0x800000) && (fl & 0x40)) {
+                if (!(q->flags & 0x800000) && (q->flags & 0x40)) {
                     r = 1;
                 }
                 if (r) {

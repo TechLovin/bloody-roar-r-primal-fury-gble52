@@ -23,14 +23,14 @@ static inline void fn_8012F5A4_clr(void **p, u32 n) {
     memset(*p, 0, n);
     DCFlushRangeNoSync(*p, n);
 }
+#pragma peephole off
 void fn_8012F5A4(u8 arg0, s8 arg1, s32 arg2) {
-    u8 *base = (u8 *)lbl_801EFB48;
-    s32 off = arg0 * 0xBC;
     fn_8012F5A4_Ent *e;
-    void **p = (void **)(base + off + 0x28);
-    memset(*p, 0, 0x3C00);
-    DCFlushRangeNoSync(*p, 0x3C00);
-    e = (fn_8012F5A4_Ent *)(base + off);
+    void **p;
+    void **q;
+    s32 pad[2];
+    fn_8012F5A4_clr(&lbl_801EFB48[arg0].p28, 0x3C00);
+    e = &lbl_801EFB48[arg0];
     memset(e->p0, 0, 0x36);
     e->fc = 0;
     e->f8 = 0;
@@ -45,9 +45,9 @@ void fn_8012F5A4(u8 arg0, s8 arg1, s32 arg2) {
     p = &e->p30;
     memset(*p, 0, 0x780);
     DCFlushRangeNoSync(*p, 0x780);
-    p = &e->p3c;
-    memset(*p, 0, 0x780);
-    DCFlushRangeNoSync(*p, 0x780);
+    q = &e->p3c;
+    memset(*q, 0, 0x780);
+    DCFlushRangeNoSync(*q, 0x780);
     e->f48 = 0;
     e->f4c = 0;
     e->f50 = 1;
@@ -57,3 +57,4 @@ void fn_8012F5A4(u8 arg0, s8 arg1, s32 arg2) {
     e->fb0 = 0;
     e->fac = 0;
 }
+#pragma peephole reset

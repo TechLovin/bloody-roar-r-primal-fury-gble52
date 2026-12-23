@@ -3,6 +3,31 @@
 
 extern u8 lbl_801F0948[][16];
 extern u8 lbl_801F09C8[];
+void fn_801350D0(u8 arg0, u8 *arg1, u8 *arg2) {
+    u8 *base = (u8 *)lbl_801F0948;
+    u8 dst = *(u32 *)(arg1 + 0xF4);
+    u8 src = *(u32 *)(arg2 + 0xF4);
+    if (arg0 < 0x40) {
+        u8 i = arg0 & 0x1F;
+        (base + dst * 0x86 + i)[0x43C0] = (base + src * 0x86 + i)[0x43C0];
+        (base + 0x43E0)[dst * 0x86 + i] = (base + 0x43E0)[src * 0x86 + i];
+        return;
+    }
+    if ((u8)(arg0 - 0x80) <= 1) {
+        u8 i = arg0 & 0xFE;
+        (base + dst * 0x86 + i)[0x43C0] = (base + src * 0x86 + i)[0x43C0];
+        (base + 0x43C1)[dst * 0x86 + i] = (base + 0x43C1)[src * 0x86 + i];
+        return;
+    }
+    if ((u8)(arg0 - 0x84) <= 1) {
+        u8 i = arg0 & 0xFE;
+        (base + dst * 0x86 + i)[0x43C0] = (base + src * 0x86 + i)[0x43C0];
+        (base + 0x43C1)[dst * 0x86 + i] = (base + 0x43C1)[src * 0x86 + i];
+        return;
+    }
+    (base + dst * 0x86 + arg0)[0x43C0] = (base + src * 0x86 + arg0)[0x43C0];
+}
+
 void fn_801351EC(u8 arg0, u8 arg1, u8 arg2) {
     if (arg1 != 0xFF) {
         lbl_801F0948[arg1][arg0] = arg2;

@@ -38,19 +38,23 @@ void fn_8012CA0C(void *);
 void fn_8012D578(void *);
 void fn_80125E9C(s32);
 void fn_80136650(s32);
-s32 fn_8012DB94(u32 v) {
+s32 fn_8012DB94(u32 arg0) {
+    u32 v;
+    u8 i;
     s32 ret = -1;
     if (lbl_801FFCC0 != 0) {
         u8 *t;
-        if (v + 0x10000 != 0xFFFF && (t = fn_8012C9D8()) != 0) {
+        if (arg0 + 0x10000 != 0xFFFF && (t = fn_8012C9D8()) != 0) {
             v = *(u32 *)(t + 0xC);
         } else {
             v = -1;
         }
         while (v + 0x10000 != 0xFFFF) {
-            u8 i = v;
-            Obj408 *p = (Obj408 *)(lbl_801FFCE8 + i * 0x408);
-            u32 next = *(u32 *)((char *)p + 0xEC);
+            u32 next;
+            Obj408 *p;
+            i = v;
+            p = (Obj408 *)(lbl_801FFCE8 + i * 0x408);
+            next = *(u32 *)((char *)p + 0xEC);
             if (v == *(u32 *)((char *)p + 0xF4)) {
                 if (p->unk34 != 0) {
                     fn_8012CA0C(p);

@@ -33,25 +33,20 @@ s32 fn_8011EB90(void) {
     s32 r;
     for (i = 0; i < 2; i++) {
         n = lbl_801FFCA0->head[i];
-        if (n != 0) {
-            do {
-                if (n->limit > ((struct { s32 v; s32 w; } *)&lbl_801FFCA0->tbl[n->idx])[i].v) {
-                    break;
-                }
-                fn_80124308(n->arg);
-                t = n->next;
-                lbl_801FFCA0->head[i] = t;
-                if (t != 0) {
-                    lbl_801FFCA0->head[i]->prev = 0;
-                }
-                t = lbl_801FFCA0->tail;
-                n->next = t;
-                if (t != 0) {
-                    lbl_801FFCA0->tail->prev = n;
-                }
-                lbl_801FFCA0->tail = n;
-                n = lbl_801FFCA0->head[i];
-            } while (n != 0);
+        while (n != 0 && n->limit <= lbl_801FFCA0->tbl[n->idx].e[i].v) {
+            fn_80124308(n->arg);
+            t = n->next;
+            lbl_801FFCA0->head[i] = t;
+            if (t != 0) {
+                lbl_801FFCA0->head[i]->prev = 0;
+            }
+            t = lbl_801FFCA0->tail;
+            n->next = t;
+            if (t != 0) {
+                lbl_801FFCA0->tail->prev = n;
+            }
+            lbl_801FFCA0->tail = n;
+            n = lbl_801FFCA0->head[i];
         }
     }
     r = 1;

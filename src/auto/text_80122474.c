@@ -8,11 +8,12 @@ extern u8 fn_801352B8(s32, u8);
 extern s32 fn_80121E90(s32, s32, u8);
 extern s32 fn_80122088(u16, s16, s32, s32, s32, s32, u8, s32, u8, u8, u16, u16, u8, u8, s32);
 extern s32 fn_8012C568(u16, u8, s32, s32, s32, s32, u8, s32, u8, u8, u16, u16, u8, u8, u8, s32);
-s32 fn_80122474(s32 a0, s16 a1, s32 a2, s32 a3, u8 a4, s32 a5, u8 a6, s32 a7, u8 p8, u8 pC, u16 p10, u16 p14, u32 p18, u8 p1C, u8 p20, s32 p24) {
+s32 fn_80122474(s32 a0, s16 a1, s32 a2, s32 a3, u32 a4, s32 a5, u32 a6, s32 a7, u8 p8, u8 pC, u16 p10, u16 p14, u32 p18, u8 p1C, u8 p20, s32 p24) {
     u8 *tbl = (u8 *)fn_80128B44();
     if (tbl != 0) {
-        u8 *e = tbl + ((a4 * 8) & 0x3F8);
-        if (*(u16 *)e != 0xFFFF) {
+        u32 off = (a4 & 0x7F) << 3;
+        if (*(u16 *)(tbl + off) != 0xFFFF) {
+            u8 *e = tbl + off;
             u16 flags = *(u16 *)e;
             s32 kind = flags & 0xC000;
             if (kind != 0x4000) {
@@ -21,10 +22,10 @@ s32 fn_80122474(s32 a0, s16 a1, s32 a2, s32 a3, u8 a4, s32 a5, u8 a6, s32 a7, u8
                 s32 idx;
                 s16 n;
                 if (!(e[3] & 0x80)) {
-                    v = (s32)(tbl + a4 * 8)[3] - 0x40 + a6;
+                    v = (s32)(tbl + (a4 & 0xFF) * 8)[3] - 0x40 + (a6 & 0xFF);
                     if (v < 0) a6 = 0;
                     else if (v > 0x7F) a6 = 0x7F;
-                    else a6 = v;
+                    else a6 = v & 0xFF;
                 } else {
                     a6 = 0x80;
                 }

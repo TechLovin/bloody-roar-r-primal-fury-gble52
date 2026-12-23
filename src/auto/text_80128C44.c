@@ -17,9 +17,10 @@ extern s32 fn_80128C34(u16 *, u16 *);
 void *fn_80128C44(s16 arg0) {
     s32 i;
     void *r;
-    lbl_801E3F30.unk_A62C = arg0;
+    Unk3F30C *g = &lbl_801E3F30;
+    g->unk_A62C = arg0;
     for (i = 0; i < lbl_801FFD12; i++) {
-        r = fn_8013613C(&lbl_801E3F30.unk_A62C, lbl_801E3F30.arr[i].unk4, lbl_801E3F30.arr[i].unk2, 10, fn_80128C34);
+        r = fn_8013613C(&g->unk_A62C, g->arr[i].unk4, g->arr[i].unk2, 10, fn_80128C34);
         if (r != NULL) {
             return r;
         }

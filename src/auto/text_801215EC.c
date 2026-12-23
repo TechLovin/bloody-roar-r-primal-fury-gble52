@@ -34,7 +34,7 @@ void fn_801215EC(u32 arg0) {
     u32 t;
     u32 r22;
     u32 r23;
-    u8 *c;
+    Ch801215EC *c;
     u8 *e;
     u8 *en;
     u32 v;
@@ -50,19 +50,18 @@ void fn_801215EC(u32 arg0) {
         lbl_801FFCA8 = n[9];
         lbl_801FFCAC = fn_801247A4(n[0xEB0]);
         if (W(lbl_801FFCA0, 0x14E4) == 0) {
-            c = lbl_801FFCA0 + 0x14E8;
-            if (W(lbl_801FFCA0, 0x14E8) != 0) {
-                while (*(u32 *)W(c, 4) + 0x10000 != 0xffff) {
-                    if (*(u32 *)W(c, 4) > W(c, c[0x30] * 8 + 0x24)) break;
-                    W(c, 8) = ((u32 *)W(c, 4))[1];
-                    fn_80121D68(W(c, 8), lbl_801FFCA8, 0);
-                    W(c, 4) += 8;
+            c = (Ch801215EC *)(lbl_801FFCA0 + 0x14E8);
+            if (c->act != 0) {
+                while (*c->cur + 0x10000 != 0xffff) {
+                    if (*c->cur > *(u32 *)((u8 *)c + c->b30 * 8 + 0x24)) break;
+                    fn_80121D68(c->val = c->cur[1], lbl_801FFCA8, 0);
+                    c->cur += 2;
                 }
             }
-            c = lbl_801FFCA0 + 0x14E8;
-            v = ((t * ((W(lbl_801FFCA0, 0x14F0) * 0xC00) / 60)) >> 3) * *(u16 *)(c + 0x32);
-            W(c, c[0x30] * 8 + 0xC) = (v >> 8) & 0xFFFF;
-            W(c, c[0x30] * 8 + 0x10) = v >> 24;
+            c = (Ch801215EC *)(lbl_801FFCA0 + 0x14E8);
+            v = ((t * ((W(lbl_801FFCA0, 0x14F0) * 0xC00) / 60)) >> 3) * c->h32;
+            *(u32 *)((u8 *)c + c->b30 * 8 + 0xC) = (v >> 8) & 0xFFFF;
+            *(u32 *)((u8 *)c + c->b30 * 8 + 0x10) = v >> 24;
             r22 = fn_80121414(0, arg0);
             r23 = fn_8011EB90();
             if (lbl_801FFCA0[0xEE2] == 0) {
@@ -85,19 +84,18 @@ void fn_801215EC(u32 arg0) {
             r23 = 0;
             off = 0;
             for (i = 0; i < 16; i++) {
-                c = lbl_801FFCA0 + i * 0x38 + 0x14E8;
-                if (W(c, 0) != 0) {
-                    while (*(u32 *)W(c, 4) + 0x10000 != 0xffff) {
-                        if (*(u32 *)W(c, 4) > W(c, c[0x30] * 8 + 0x24)) break;
-                        W(c, 8) = ((u32 *)W(c, 4))[1];
-                        fn_80121D68(W(c, 8), lbl_801FFCA8, i);
-                        W(c, 4) += 8;
+                c = (Ch801215EC *)(lbl_801FFCA0 + i * 0x38 + 0x14E8);
+                if (c->act != 0) {
+                    while (*c->cur + 0x10000 != 0xffff) {
+                        if (*c->cur > *(u32 *)((u8 *)c + c->b30 * 8 + 0x24)) break;
+                        fn_80121D68(c->val = c->cur[1], lbl_801FFCA8, i);
+                        c->cur += 2;
                     }
                 }
-                c = lbl_801FFCA0 + off + 0x14E8;
-                v = ((t * ((W(c, 8) * 0xC00) / 60)) >> 3) * *(u16 *)(c + 0x32);
-                W(c, c[0x30] * 8 + 0xC) = (v >> 8) & 0xFFFF;
-                W(c, c[0x30] * 8 + 0x10) = v >> 24;
+                c = (Ch801215EC *)(lbl_801FFCA0 + off + 0x14E8);
+                v = ((t * ((c->val * 0xC00) / 60)) >> 3) * c->h32;
+                *(u32 *)((u8 *)c + c->b30 * 8 + 0xC) = (v >> 8) & 0xFFFF;
+                *(u32 *)((u8 *)c + c->b30 * 8 + 0x10) = v >> 24;
                 r22 |= fn_80121414(i, arg0);
                 off += 0x38;
             }

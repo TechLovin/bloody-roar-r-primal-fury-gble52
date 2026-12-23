@@ -18,7 +18,7 @@ typedef struct S8012419C {
     u8 b20F;
     u8 pad210[0x408 - 0x210];
 } S8012419C;
-s32 fn_8012419C(s32 arg0, s32 arg1, s32 arg2) {
+s32 fn_8012419C(s32 arg1, s32 arg2) {
     s32 ret = 0;
     u32 v = fn_8012CE70();
     while (v + 0x10000 != 0xFFFF) {

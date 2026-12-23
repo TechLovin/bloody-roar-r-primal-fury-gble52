@@ -8,12 +8,13 @@ extern void fn_8012BFE4();
 extern void fn_8012DAF4(s32);
 
 void fn_8012A864(char *arg0, u32 *arg1) {
-    s32 off = 0;
+    s32 off;
     u32 i;
     u32 v;
     u8 id;
-    s32 flag;
-    arg0[0x104] = 0;
+    u32 flag;
+    off = 0;
+    arg0[0x104] = off;
     v = *arg1;
     id = (u8)(v >> 8);
     flag = (u8)(v >> 16) != 0;
@@ -22,7 +23,7 @@ void fn_8012A864(char *arg0, u32 *arg1) {
             char *p = lbl_801FFCE8 + off;
             if (*(u32 *)(p + 0x34) != 0 && (*(u64 *)(p + 0x114) & 2) == 0 && id == (u8)p[0x104]) {
                 if (flag == 0) {
-                    fn_8012BFE4();
+                    fn_8012BFE4(p);
                 } else {
                     fn_8012DAF4(i);
                 }

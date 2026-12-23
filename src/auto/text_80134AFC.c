@@ -13,15 +13,13 @@ void fn_80134AFC(u32 arg0, u8 arg1, u8 arg2, u16 arg3) {
             return;
         }
         if ((u8)(arg0 - 0x80) <= 1) {
-            u8 t2 = a & 0xFE;
-            fn_8013452C(t2, arg1, arg2, (u8)(arg3 >> 7));
-            fn_8013452C(t2 + 1, arg1, arg2, arg3 & 0x7F);
+            fn_8013452C(a & 0xFE, arg1, arg2, (u8)(arg3 >> 7));
+            fn_8013452C((a & 0xFE) + 1, arg1, arg2, arg3 & 0x7F);
             return;
         }
         if ((u8)(arg0 - 0x84) <= 1) {
-            u8 t3 = a & 0xFE;
-            fn_8013452C(t3, arg1, arg2, (u8)(arg3 >> 7));
-            fn_8013452C(t3 + 1, arg1, arg2, arg3 & 0x7F);
+            fn_8013452C(a & 0xFE, arg1, arg2, (u8)(arg3 >> 7));
+            fn_8013452C((a & 0xFE) + 1, arg1, arg2, arg3 & 0x7F);
             return;
         }
         fn_8013452C(arg0, arg1, arg2, (u8)(arg3 >> 7));

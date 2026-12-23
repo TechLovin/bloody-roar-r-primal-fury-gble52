@@ -46,11 +46,8 @@ void fn_80123050(s32 arg0) {
     f32 scale, f31;
     s32 idx;
     if (fn_80136468(arg0) != 0 || p->unk34 != 0) {
-        u32 t0 = lbl_801FFCF8;
-        u32 t1 = lbl_801FFCFC;
-        dt = t1 - p->unk30;
-        p->unk30 = t1;
-        p->unk2C = t0;
+        dt = (u32)(*(u64 *)&lbl_801FFCF8 - *(u64 *)&p->unk2C);
+        *(u64 *)&p->unk2C = *(u64 *)&lbl_801FFCF8;
         if ((p->flags & 0x8000) != 0) {
             p->unk1A0 += p->unk198 * (dt >> 8);
             if (p->unk198 < 0) {
@@ -75,7 +72,10 @@ void fn_80123050(s32 arg0) {
         } else {
             idx = 0x15;
         }
-        scale = *(f32 *)(base + p->unk11E * 0x30 + 0x5E8) * *(f32 *)(base + p->unk11E * 0x30 + 0x5D4) * *(f32 *)(base + idx * 0x30 + 0x5D4);
+        {
+            f32 *q = (f32 *)(base + p->unk11E * 0x30);
+            scale = q[0x5E8 / 4] * q[0x5D4 / 4] * *(f32 *)(base + idx * 0x30 + 0x5D4);
+        }
         if (p->unk120 != 0xFF) {
             scale *= lbl_80201904 * (f32)base[p->unk120 + 0xBD4];
             f31 = lbl_80201900 * (f32)p->unk158 * scale;

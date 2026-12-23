@@ -23,16 +23,18 @@ void fn_8012CFA0(E98C *, s32, s32);
 s32 fn_8012D98C(s32 arg0) {
     s32 i = fn_8012D130(arg0, 0xFF, 0xFFFF, 1);
     if ((u32)(i + 0x10000) != 0xFFFF) {
-        lbl_801FFCE8[i].unk11C = 1;
-        lbl_801FFCE8[i].unk11D = 1;
-        fn_8012CA0C(&lbl_801FFCE8[i], 1);
+        u8 one = 1;
+        s32 zero = 0;
+        lbl_801FFCE8[i].unk11C = one;
+        lbl_801FFCE8[i].unk11D = one;
+        fn_8012CA0C(&lbl_801FFCE8[i], one);
         lbl_801FFCE8[i].unkF4 = i | 0xFFFFFF00;
         if (fn_80136468(i) != 0) {
             fn_801366CC(i);
         }
         fn_8012C46C(&lbl_801FFCE8[i], 2);
-        lbl_801FFCE8[i].unk34 = 0;
-        fn_8012CFA0(&lbl_801FFCE8[i], arg0, 0);
+        lbl_801FFCE8[i].unk34 = zero;
+        fn_8012CFA0(&lbl_801FFCE8[i], arg0, zero);
     }
     return i;
 }

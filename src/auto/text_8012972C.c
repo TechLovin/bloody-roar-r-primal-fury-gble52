@@ -10,10 +10,11 @@ typedef struct Unk8012972C {
 extern u16 lbl_801A1F30[];
 
 void fn_8012972C(Unk8012972C *p) {
+    u16 *t = lbl_801A1F30;
+    u32 y = p->b & 0xFFFFFF;
     u32 a = p->a;
     u32 x = a & 0xFFFFFF;
-    u32 y = p->b & 0xFFFFFF;
-    u32 q, r;
+    u32 r, q;
     s32 k, j, v;
     if (x == y) {
         p->c = a >> 24;
@@ -26,9 +27,13 @@ void fn_8012972C(Unk8012972C *p) {
             if ((q >> 12) < (1 << (k + 1))) break;
         }
         r = q / (1 << k);
-        for (j = 11; r <= lbl_801A1F30[j]; j--) {}
+        j = 11;
+        while (1) {
+            if (r > t[j]) break;
+            j--;
+        }
         p->c = (a >> 24) + (k * 12 + j);
-        p->d = (r - lbl_801A1F30[j]) * 100 / (lbl_801A1F30[j + 1] - lbl_801A1F30[j]);
+        p->d = (r - t[j]) * 100 / (t[j + 1] - t[j]);
         return;
     }
     q = (x << 12) / y;
@@ -36,7 +41,11 @@ void fn_8012972C(Unk8012972C *p) {
         if ((q >> 12) < (1 << (k + 1))) break;
     }
     r = q / (1 << k);
-    for (j = 11; r <= lbl_801A1F30[j]; j--) {}
+    j = 11;
+    while (1) {
+        if (r > t[j]) break;
+        j--;
+    }
     v = j + k * 12;
     if (v > (s32)(a >> 24)) {
         p->d = 0;
@@ -44,5 +53,5 @@ void fn_8012972C(Unk8012972C *p) {
         return;
     }
     p->c = (a >> 24) - v;
-    p->d = (lbl_801A1F30[j] - r) * 100 / (lbl_801A1F30[j + 1] - lbl_801A1F30[j]);
+    p->d = (t[j] - r) * 100 / (t[j + 1] - t[j]);
 }

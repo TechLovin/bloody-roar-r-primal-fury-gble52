@@ -29,23 +29,29 @@ void fn_8010B7FC(void *, void *, int, int, int);
 void fn_8010B8B4(void *);
 void fn_80137D48(void);
 void fn_80137D80(void);
+#pragma scheduling off
 s32 fn_80137B9C(void) {
-    S80137 *s = &lbl_801F78A0;
-    s->fC = lbl_801A39A0;
-    s->f10 = lbl_801FF028;
-    s->f14 = 0;
-    s->f18 = (u8 *)s + 0x60;
-    s->f1C = 0x2000;
-    s->f20 = 0;
-    s->f24 = 0x10;
-    s->f26 = 0x30;
-    s->f28 = fn_80137A0C;
-    s->f2C = fn_80137A1C;
-    s->f30 = 0;
-    s->f34 = 0;
-    s->f4 = 0;
-    fn_8010B7FC(fn_80137A1C, fn_80137A0C, 0x30, 0x10, 0x2000);
-    fn_8010B8B4(s);
+    void *unused;
+    s32 pad[2];
+    s32 size = 0x2000;
+    s16 w = 0x10;
+    s16 h = 0x30;
+    void *cb = fn_80137A0C;
+    lbl_801F78A0.fC = lbl_801A39A0;
+    lbl_801F78A0.f10 = lbl_801FF028;
+    lbl_801F78A0.f14 = 0;
+    lbl_801F78A0.f18 = (u8 *)&lbl_801F78A0 + 0x60;
+    lbl_801F78A0.f1C = size;
+    lbl_801F78A0.f20 = 0;
+    lbl_801F78A0.f24 = w;
+    lbl_801F78A0.f26 = h;
+    lbl_801F78A0.f28 = cb;
+    lbl_801F78A0.f2C = fn_80137A1C;
+    lbl_801F78A0.f30 = 0;
+    lbl_801F78A0.f34 = 0;
+    lbl_801F78A0.f4 = 0;
+    fn_8010B7FC(unused, cb, h, w, size);
+    fn_8010B8B4(&lbl_801F78A0);
     lbl_801FFE38 = 0;
     fn_80137D48();
     while (lbl_801FFE38 == 0) {
@@ -53,3 +59,4 @@ s32 fn_80137B9C(void) {
     fn_80137D80();
     return 1;
 }
+#pragma scheduling reset

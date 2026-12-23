@@ -30,12 +30,14 @@ static inline s32 find126(u32 arg0) {
 }
 
 s32 fn_80126BE8(u32 arg0) {
-    Slot126BE8 *s = lbl_801E2730;
     s32 ret = 0;
     s32 i;
     s32 t;
+    Slot126BE8 *s;
+    u32 id = arg0;
+    s = lbl_801E2730;
     fn_80137D80();
-    i = find126(arg0);
+    i = find126(id);
     if ((u32)(i + 0x10000) != 0xFFFF) {
         u8 *p;
         if (s[i].used == 3) {
