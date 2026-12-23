@@ -3831,9 +3831,12 @@ int fn_8000865C(void) {
 #pragma dont_inline on
 void fn_80008690(Node *head) {
     Node *p = head;
-    do {
+    for (;;) {
         p = p->next;
-    } while (p->unk8 != 0 || p != head);
+        if (p->unk8 == 0) {
+            if (p == head) return;
+        }
+    }
 }
 #pragma dont_inline reset
 
@@ -9819,20 +9822,24 @@ void fn_80013BC4(void) {
 #pragma dont_inline reset
 
 s32 fn_80013BE8(void *arg0) {
-    struct T { u32 pad; u32 *a; u32 *b; u32 *c; } *t = *(struct T **)((char *)arg0 + 0x20);
-    u32 *p;
+    struct T { u32 pad; u32 *a; u32 *b; u32 *c; } *t;
     s32 n;
-    if ((p = t->a) != NULL) {
+    u32 *p;
+    t = *(struct T **)((char *)arg0 + 0x20);
+    if (t->a != NULL) {
+        p = t->a;
         n = 0;
         while (*p != 0) { p++; n++; }
         return n;
     }
-    if ((p = t->b) != NULL) {
+    if (t->b != NULL) {
+        p = t->b;
         n = 0;
         while (*p != 0) { p++; n++; }
         return n;
     }
-    if ((p = t->c) != NULL) {
+    if (t->c != NULL) {
+        p = t->c;
         n = 0;
         while (*p != 0) { p++; n++; }
     }
@@ -48282,7 +48289,7 @@ s32 fn_8008F5C0(s32 arg0) {
 
 s32 fn_8008F5D4(s32 arg0) {
     extern s32 lbl_801FF614;
-    lbl_801FF614 = lbl_801FF614 & ~arg0;
+    lbl_801FF614 &= ~arg0;
     return lbl_801FF614;
 }
 
@@ -59836,14 +59843,16 @@ void fn_800B1ACC(s16 arg0) {
 
 void fn_800B1AE0(u32 arg0, f32 farg0, f32 farg1) {
     extern LblObj *lbl_801FF76C;
-    LblEnt *q;
     if (lbl_801FF76C != NULL && arg0 < 4U && !(lbl_801FF76C->flags & 0x800)) {
-        lbl_801FF76C->unk4 &= ~(1 << arg0);
+        u32 m = ~(1 << arg0);
+        lbl_801FF76C->unk4 &= m;
         lbl_801FF76C->e[arg0].v2 = farg0;
         lbl_801FF76C->e[arg0].v0 = farg1;
-        q = &lbl_801FF76C->e[arg0];
-        q->v1 = (q->v2 - q->v3) / q->v0;
-        lbl_801FF76C->unkA &= ~(1 << arg0);
+        {
+            LblEnt *q = &lbl_801FF76C->e[arg0];
+            q->v1 = (q->v2 - q->v3) / q->v0;
+        }
+        lbl_801FF76C->unkA &= m;
     }
 }
 
@@ -78547,3 +78556,4 @@ extern s32 fn_80034B90(void *, f32 *);
 #define Q8(p, o) (*(u8 *)((u8 *)(p) + (o)))
 typedef struct Ent8004097C { u32 flags; s16 x, y, z, pad; } Ent8004097C;
 typedef struct { u32 flags; char pad[0x7C]; } Ent80;
+typedef struct V3_77AC { f32 x, y, z; } V3_77AC;
