@@ -1300,14 +1300,15 @@ typedef struct F2B2E4Obj {
     } while (0)
 extern void fn_80010A64(void *, void *, void *);
 extern void fn_80102FE4(void *, void *, void *);
-typedef struct F123S { u32 flags[1]; u8 pad[0xA0]; u8 *unkA4; u8 *unkA8; } F123S;
+typedef struct F123F { u32 w; } F123F;
+typedef struct F123S { F123F fl; u8 pad[0xA0]; u8 *unkA4; u8 *unkA8; } F123S;
 #define F123_tail(o) do { \
     u8 *p; F123S *s; \
     **(u32 **)((o) + 0x38) &= ~0x1D0; \
     s = *(F123S **)((o) + 0x38); \
     p = s->unkA8; \
-    fn_80010A64(p, s->flags, s->unkA4 + 0xCC); \
-    if (s->flags[0] & 8) { \
+    fn_80010A64(p, &s->fl, s->unkA4 + 0xCC); \
+    if (s->fl.w & 8) { \
         u8 *q = s->unkA4; \
         fn_80102FE4(q + 0x9C, q + 0xCC, p + 0x44); \
     } \
@@ -1323,8 +1324,8 @@ typedef struct F123S { u32 flags[1]; u8 pad[0xA0]; u8 *unkA4; u8 *unkA8; } F123S
     **(u32 **)((o) + 0x38) &= ~0x1D0; \
     s = *(F123S **)((o) + 0x38); \
     p = s->unkA8; \
-    fn_80010A64(p, s->flags, s->unkA4 + 0xCC); \
-    if (s->flags[0] & 8) { \
+    fn_80010A64(p, &s->fl, s->unkA4 + 0xCC); \
+    if (s->fl.w & 8) { \
         u8 *q = s->unkA4; \
         fn_80102FE4(q + 0x9C, q + 0xCC, p + 0x44); \
     } \
@@ -66755,6 +66756,7 @@ void fn_800C56D0(f32 *arg0, f32 *arg1) {
     V3_c56 c, a, b;
     V3_c56 *pc = &c;
     f32 len;
+    f32 t;
 
     len = fn_80103BF4(arg1);
     if (lbl_80201304 != len) {
@@ -66763,7 +66765,8 @@ void fn_800C56D0(f32 *arg0, f32 *arg1) {
         pc->y = arg1[1] * len;
         pc->z = arg1[2] * len;
     }
-    if (fabs_bits(pc->y) > lbl_8020131C) {
+    t = pc->y;
+    if (fabs_bits(t) > lbl_8020131C) {
         a.x = lbl_80201318;
         a.y = lbl_80201304;
         a.z = lbl_80201304;
