@@ -19993,7 +19993,7 @@ static inline void hudUpdate(HudSelf *self, HudSrc *A, HudSrc *B, HudCtr *p, u32
             HudIcon *i;
             s32 t;
             s32 v;
-            v = (hp <= 99) ? hp : 99;
+            v = (hp > 99) ? 99 : hp;
             if (p->unk28 != hp) {
                 i = p->b;
                 i->unkE9 = v % 10;
