@@ -699,11 +699,24 @@ static inline void **sel8014B558(u32 *p) {
     return obj;
 }
 static inline void **make8014B558(u32 *p, void *owner) {
+    extern u32 fn_8015B148();
+    extern void **fn_8015B08C();
+    extern s32 fn_8014C528(void);
+    extern void fn_801615F4(void *, int, void *);
+    extern M2C_UNK lbl_801FF150;
+    extern M2C_UNK lbl_801FF158;
     void **obj;
     if (p == NULL) {
         return NULL;
     }
-    obj = sel8014B558(p);
+    if (*p == 0 || fn_8015B148(*p) == 0) {
+        obj = (void **)fn_8014C528();
+    } else {
+        obj = fn_8015B08C();
+        if (obj == NULL) {
+            fn_801615F4(&lbl_801FF158, 0x3C3, &lbl_801FF150);
+        }
+    }
     ((void (*)(void **, u32 *, void *))((void **)*obj)[0x3C / 4])(obj, p, owner);
     return obj;
 }
@@ -14504,30 +14517,12 @@ void fn_8015498C(void *a0, void *a1, void *a2, void *arg3, s32 arg4) {
     f32 sp30[3];
     f32 sp24[3];
     f32 d1, d2;
-    volatile f32 y;
-    f64 r;
 
     fn_80103C50(a0, a1, sp30);
     d1 = lbl_80201D38 / (lbl_80201D48 + fn_80103C30(a0, a0));
-    if (d1 > lbl_80201D4C) {
-        r = __frsqrte(d1);
-        r = lbl_80201D30 * r * (lbl_80201D50 - ((f64) d1 * (r * r)));
-        r = lbl_80201D30 * r * (lbl_80201D50 - ((f64) d1 * (r * r)));
-        r = lbl_80201D30 * r * (lbl_80201D50 - ((f64) d1 * (r * r)));
-        y = (f32) ((f64) d1 * r);
-        d1 = y;
-    }
-    fn_80103B7C(a0, a0, d1);
+    fn_80103B7C(a0, a0, rsqrt_inl4(d1));
     d2 = lbl_80201D38 / (lbl_80201D48 + fn_80103C30(sp30, sp30));
-    if (d2 > lbl_80201D4C) {
-        r = __frsqrte(d2);
-        r = lbl_80201D30 * r * (lbl_80201D50 - ((f64) d2 * (r * r)));
-        r = lbl_80201D30 * r * (lbl_80201D50 - ((f64) d2 * (r * r)));
-        r = lbl_80201D30 * r * (lbl_80201D50 - ((f64) d2 * (r * r)));
-        y = (f32) ((f64) d2 * r);
-        d2 = y;
-    }
-    fn_80103B7C(sp30, sp30, d2);
+    fn_80103B7C(sp30, sp30, rsqrt_inl4(d2));
     fn_80103C50(sp30, a0, a1);
     sp24[0] = ((f32 *) a0)[0] * ((f32 *) a2)[0];
     sp24[1] = ((f32 *) a0)[1] * ((f32 *) a2)[0];
@@ -18891,8 +18886,7 @@ s32 fn_80161308(Hold3 *self) {
                         break;
                     }
                 case 5:
-                    *(u32 *)&p->a = *(u32 *)&s->t;
-                    *(u32 *)&p->a.ptr = *(u32 *)&s->t.ptr;
+                    p->a = s->t;
                     fn_8015B570(p->a.ptr, p->a.b);
                     fn_8015B5F8((s32 *)s, v);
                     break;
@@ -18919,8 +18913,7 @@ s32 fn_80161308(Hold3 *self) {
                         break;
                     }
                 case 5:
-                    *(u32 *)&p->b = *(u32 *)&s->t;
-                    *(u32 *)&p->b.ptr = *(u32 *)&s->t.ptr;
+                    p->b = s->t;
                     fn_8015B570(p->b.ptr, p->b.b);
                     fn_8015B5F8((s32 *)s, v);
                     break;
