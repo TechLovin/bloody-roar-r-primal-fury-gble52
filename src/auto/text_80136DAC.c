@@ -5,9 +5,8 @@
 typedef struct { char b[0xBC]; } S_BC;
 
 void fn_80136DAC(u8 arg0) {
-    void fn_801321EC(void *, s32);
+    void fn_801321EC(void *);
     extern char lbl_801EFB48[];
-    s32 t = arg0 * 0xBC;
-    fn_801321EC(lbl_801EFB48 + t, t);
+    fn_801321EC((char *)(arg0 * 0xBC) + (u32)lbl_801EFB48);
 }
-
+typedef struct { char d[0xBC]; } E80136DAC;
