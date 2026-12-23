@@ -261,7 +261,9 @@ s32 __flush_buffer(FlushFile *f, s32 *arg1) {
     s32 n = f->unk20 - f->unk18;
     if (n != 0) {
         f->unk24 = n;
-        if (((FileFlags *)f)->mode & 1) {
+        switch ((f->flags5 >> 3) & 1) {
+        case 1:
+            break;
         }
         r = f->unk3C(f->unk0, f->unk18, &f->unk24, f->unk44);
         if (arg1 != NULL) {
@@ -419,9 +421,9 @@ void fn_800ED1CC(void *dst0, const void *src0, unsigned long n) {
 }
 
 void fn_800ED27C(void *dst0, const void *src0, unsigned long n) {
-    unsigned int src_offset, left_shift, right_shift;
-    unsigned long i, v1, v2;
     unsigned long *wd, *ws;
+    unsigned long i, v1, v2;
+    unsigned int src_offset, left_shift, right_shift;
 
     i = (-(unsigned long)dst0) & 3;
     src0 = (const unsigned char *)src0 - 1;
@@ -620,8 +622,8 @@ s32 __pformatter(void *WriteProcP, void *WriteProcArgP, const char *format_str, 
     int chars_written;
     __va_list_struct *arg = argP;
     long long_num;
-    void *WriteProcArg = WriteProcArgP;
     void *WriteProc = WriteProcP;
+    void *WriteProcArg = WriteProcArgP;
     long long long_long_num;
     int num_chars;
     char *buff_ptr;
@@ -631,6 +633,7 @@ s32 __pformatter(void *WriteProcP, void *WriteProcArgP, const char *format_str, 
     print_format format;
     char buff[512];
     char fill_char = ' ';
+    char sp;
 
     format_ptr = format_str;
     chars_written = 0;
@@ -753,10 +756,11 @@ s32 __pformatter(void *WriteProcP, void *WriteProcArgP, const char *format_str, 
         default:
         conversion_error:
             num_chars = strlen(curr_format);
+            chars_written += num_chars;
             if (num_chars && !((WriteFn)WriteProc)(WriteProcArg, curr_format, num_chars)) {
                 return -1;
             }
-            return chars_written + num_chars;
+            return chars_written;
         }
 
         total = num_chars;
@@ -776,7 +780,7 @@ s32 __pformatter(void *WriteProcP, void *WriteProcArgP, const char *format_str, 
             return -1;
         }
         if (!format.justification_options) {
-            char sp = ' ';
+            sp = ' ';
             while (total < format.field_width) {
                 if (!((WriteFn)WriteProc)(WriteProcArg, &sp, 1)) return -1;
                 total++;
@@ -800,8 +804,8 @@ char *float2str(__va_list_struct *arg, char *buff, print_format *format, int unu
     } form;
     char *p;
     char *q;
-    s32 m;
     s32 n;
+    s32 m;
     s32 i;
     s32 digits;
     s32 sign;
@@ -878,7 +882,7 @@ char *float2str(__va_list_struct *arg, char *buff, print_format *format, int unu
         }
         sign = '+';
         n = dec.exp;
-        if (n < 0) {
+        if (0 > n) {
             n = -n;
             sign = '-';
         }
@@ -1463,7 +1467,7 @@ char* fn_800EF0A4(char* dst, const char* src, size_t n) {
 char* fn_800EF0E8(char* dst, const char* src) {
     register unsigned char* d = (unsigned char*)dst;
     register const unsigned char* s = (const unsigned char*)src;
-    unsigned long mask, lw, w, t;
+    unsigned long t, w, mask, lw;
     if (((unsigned long)d & 3) != ((unsigned long)s & 3)) {
         goto bytes;
     }
@@ -1478,11 +1482,10 @@ char* fn_800EF0E8(char* dst, const char* src) {
         d++;
         s++;
     }
-    t = *(unsigned long*)s;
+    w = *(unsigned long*)s;
     lw = lbl_801FEF14;
     mask = lbl_801FEF10;
-    w = t;
-    if (!((t + lw) & mask)) {
+    if (!((w + lw) & mask)) {
         unsigned long* wd = (unsigned long*)d - 1;
         unsigned long* ws = (unsigned long*)s;
         do {
