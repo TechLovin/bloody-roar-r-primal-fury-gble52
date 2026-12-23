@@ -5968,17 +5968,17 @@ void OSResetSystem(s32 reset, u32 resetCode, s32 forceMenu) {
     memset((void *)0x800030C8, 0, 0xC);
     __PADDisableRecalibration(prev);
 }
+#pragma peephole off
 u32 OSGetResetCode(void) {
-    volatile u32 *pi = (volatile u32 *)0xCC003000;
     u32 v;
     if (*(u8 *)0x800030E2 != 0) {
         return 0x80000000;
     }
-    v = pi[9];
+    v = __PIRegs3000[9];
     v = v & 0xFFFFFFF8;
     return v >> 3;
 }
-
+#pragma peephole reset
 extern u32 lbl_801FF9CC;
 void __OSResetSWInterruptHandler(void) {
     u32 wait;
@@ -15601,15 +15601,14 @@ s32 fn_8010FA08(s32 arg0, s32 *arg1, s32 arg2) {
     u8 *fats[2];
     s32 cur_fat;
     s32 cur_dir;
-    s32 pad[1];
     u8 *fc;
     s32 bad;
     s32 updated_fat = 0;
     s32 updated_dir = 0;
     s32 fixed = 0;
     s32 r;
-    u16 free_cnt;
     u16 num;
+    u16 free_cnt;
     s32 k;
 #define card cardv[0]
 
@@ -15671,23 +15670,17 @@ s32 fn_8010FA08(s32 arg0, s32 *arg1, s32 arg2) {
         }
     }
     free_cnt = 0;
-    {
-        u16 *cp = (u16 *)(fc + 0xA);
-        s32 off = 0xA;
-        for (num = 5; num < *(u16 *)(card + 0x10); num++) {
-            u16 *fp = (u16 *)(*(u8 **)(card + 0x88) + off);
-            u16 v = *fp;
-            if (*cp == 0) {
-                if (v != 0) {
-                    *fp = 0;
-                    fixed = 1;
-                }
-                free_cnt++;
-            } else if ((v < 5 || v >= *(u16 *)(card + 0x10)) && v != 0xFFFF) {
-                return fn_8010D1C4((s32 *)card, -6);
+    for (num = 5; num < *(u16 *)(card + 0x10); num++) {
+        u16 *fp = (u16 *)(*(u8 **)(card + 0x88) + num * 2);
+        u16 v = *fp;
+        if (*(u16 *)(fc + num * 2) == 0) {
+            if (v != 0) {
+                *fp = 0;
+                fixed = 1;
             }
-            off += 2;
-            cp++;
+            free_cnt++;
+        } else if ((v < 5 || v >= *(u16 *)(card + 0x10)) && v != 0xFFFF) {
+            return fn_8010D1C4((s32 *)card, -6);
         }
     }
     {
@@ -15700,12 +15693,14 @@ s32 fn_8010FA08(s32 arg0, s32 *arg1, s32 arg2) {
     if (fixed != 0) {
         u16 *fat = (u16 *)*(u8 **)(card + 0x88);
         u16 *w = fat + 2;
+        s32 len = 0x1FFC;
+        s32 i;
+        len /= 2;
         fat[1] = 0;
         fat[0] = 0;
-        for (k = 0x1FFC / 2; k > 0; k--) {
-            fat[0] += *w;
-            fat[1] += ~*w;
-            w++;
+        for (i = 0; i < len; i++) {
+            fat[0] += w[i];
+            fat[1] += ~w[i];
         }
         if (fat[0] == 0xFFFF) {
             fat[0] = 0;
