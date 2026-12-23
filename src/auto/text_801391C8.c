@@ -7385,14 +7385,14 @@ void fn_80144888(void *arg0_, f32 ang) {
     f32 w[3];
     f32 r[3];
     f32 v[3];
-    f32 b[3];
     f32 a[3];
-    f32 pad0[11];
-    f32 sp34[3];
-    f32 sp28[3];
-    f32 sp1C[3];
+    f32 b[3];
     f32 len;
     f64 fa;
+    f32 sp1C[3];
+    f32 sp28[3];
+    f32 sp34[3];
+    f32 pad0[9];
     if (arg0 != NULL) {
         if (arg0[2] & 1) {
             if (arg0 != NULL) {
@@ -20173,13 +20173,15 @@ static inline s32 hexdigit(s32 c) {
 #define HEXV(dst, ch)                                                              \
     {                                                                              \
         s32 c_ = (ch);                                                             \
-        if (c_ < 0x47) {                                                           \
-            if (c_ < 10) { if (c_ >= 0) dst = c_ - 0x30; else dst = 0; }           \
-            else { if (c_ >= 0x41) dst = c_ - 0x37; else dst = 0; }                \
-        } else {                                                                   \
-            if (c_ < 0x67) { if (c_ >= 0x61) dst = c_ - 0x57; else dst = 0; }      \
-            else dst = 0;                                                          \
-        }                                                                          \
+        do {                                                                       \
+            if (c_ < 0x47) {                                                       \
+                if (c_ < 10) { if (c_ >= 0) { dst = c_ - 0x30; break; } }          \
+                else if (c_ >= 0x41) { dst = c_ - 0x37; break; }                   \
+            } else if (c_ < 0x67) {                                                \
+                if (c_ >= 0x61) { dst = c_ - 0x57; break; }                        \
+            }                                                                      \
+            dst = 0;                                                               \
+        } while (0);                                                               \
     }
 
 s32 fn_80164088(s8 *str, u8 *col, f32 x, f32 y) {
@@ -22479,18 +22481,16 @@ void fn_801710F0(void) {
     u8 *b = lbl_801FCE08;
     u8 *t = b;
     s32 n, i;
-    s32 *a = (s32 *)(b + 0x200);
-    s32 *c = (s32 *)(b + 0x240);
     for (n = 0, i = -128; n < 512; i++, n++) {
         *t++ = (i < 0) ? 0 : (i > 255) ? 255 : (u8)i;
     }
     for (i = 1; i < 16; i++) {
-        a[i] = (0x1000 / (i << 4)) << 4;
+        ((s32 *)(b + 0x200))[i] = (0x1000 / (i << 4)) << 4;
     }
-    a[0] = 0;
-    c[0] = 0;
+    ((s32 *)(b + 0x200))[0] = 0;
+    ((s32 *)(b + 0x240))[0] = 0;
     for (i = 1; i < 512; i++) {
-        c[i] = 0x1000 / i;
+        ((s32 *)(b + 0x240))[i] = 0x1000 / i;
     }
 }
 
