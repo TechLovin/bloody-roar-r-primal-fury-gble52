@@ -1,5 +1,7 @@
 /* Functions from 0x801391C8 to 0x8017882C, found by decomp-toolkit. */
 #include "common.h"
+typedef struct FNode { struct FNode *next; char pad[0xF]; u8 kind; } FNode;
+typedef struct FHead { char pad[0x14]; FNode *list; } FHead;
 typedef struct Cls8015B08C {
     void (*f0)(void);
     u32 f4;
@@ -13319,11 +13321,11 @@ void fn_80151C04(u8 arg0) {
 }
 
 void fn_80151C9C(void) {
-    s32 i;
-    QNode *n;
-    QNode *next;
-    s32 en;
     QList *q;
+    s32 en;
+    QNode *next;
+    QNode *n;
+    s32 i;
     for (i = 0; i < 4; i++) {
         q = (QList *)(lbl_801FB2F0 + (u8)i * 0xC);
         en = OSDisableInterrupts();
@@ -19607,17 +19609,21 @@ void fn_80162B3C(N8016 *arg0, s32 arg1, u8 arg2) {
     extern void fn_80162874(void *, s32);
     extern u8 lbl_801FFFC8;
     extern u8 *lbl_801FFFE0;
-    N8016 *n;
     s32 off;
+    N8016 *n;
+    u8 lvl = (&lbl_801FFFC8)[1];
     arg0->x1C = arg1;
-    arg0->b3 = (&lbl_801FFFC8)[1] + 1;
+    arg0->b3 = lvl + 1;
     arg0->b5 = arg2;
-    off = arg0->b3 << 2;
-    n = *(N8016 **)(lbl_801FFFE4 + off);
-    while (n != NULL && n->b5 < arg0->b5) {
-        n = n->prev;
+    off = arg0->b3 * 4;
+    for (n = *(N8016 **)(lbl_801FFFE4 + off); n != NULL && n->b5 < arg0->b5; n = n->prev) {
     }
-    fn_80162874(arg0, n != NULL ? (s32)n->next : *(s32 *)(lbl_801FFFE0 + off));
+    if (n != NULL) {
+        n = n->next;
+    } else {
+        n = *(N8016 **)(lbl_801FFFE0 + off);
+    }
+    fn_80162874(arg0, (s32)n);
 }
 
 void fn_80162BBC(N8016 *arg0, s32 arg1, N8016 *arg2) {
@@ -22708,21 +22714,24 @@ void fn_80171450(void **arg0, s32 arg1, u8 arg2, u8 arg3) {
 }
 
 u8 fn_8017156C(BitReader *r) {
+    u32 *p;
     u32 v;
     s32 n = r->bits;
     if (n >= 7) {
-        v = r->cache >> (n - 7);
+        v = r->cache;
+        v >>= n - 7;
         n -= 8;
     } else {
-        u32 *p = r->ptr;
-        v = r->cache << (7 - n);
+        p = r->ptr;
+        v = r->cache;
+        v <<= 7 - n;
         r->ptr = p + 1;
         r->cache = *p;
         v |= r->cache >> (n + 25);
         n += 24;
     }
     r->bits = n;
-    return (u8)v;
+    return v;
 }
 
 extern s32 lbl_802000E8;
@@ -22998,8 +23007,8 @@ s32 fn_80171C50(void *arg0) {
 }
 #pragma scheduling reset
 s32 fn_80171C90(BitReader *r) {
-    s32 n;
     HTree *tree = (HTree *)r->tree;
+    s32 n;
     s32 idx = tree->root;
     while (idx >= 0x100) {
         u32 *p;
