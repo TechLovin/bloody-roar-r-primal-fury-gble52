@@ -624,12 +624,12 @@ s32 __pformatter(void *WriteProcP, void *WriteProcArgP, const char *format_str, 
     void *WriteProc = WriteProcP;
     long long long_long_num;
     int num_chars;
+    char *buff_ptr;
     int total;
     const char *format_ptr;
     const char *curr_format;
     print_format format;
     char buff[512];
-    char *buff_ptr;
     char fill_char = ' ';
 
     format_ptr = format_str;
@@ -800,8 +800,8 @@ char *float2str(__va_list_struct *arg, char *buff, print_format *format, int unu
     } form;
     char *p;
     char *q;
-    s32 n;
     s32 m;
+    s32 n;
     s32 i;
     s32 digits;
     s32 sign;
