@@ -651,7 +651,7 @@ typedef struct LE { char pad[0x30]; u8 b30; char pad31[7]; } LE;
 typedef struct LH { char pad[0xE64]; LN *head[3]; char pad2[0x14E8 - 0xE70]; LE tbl[1]; } LH;
 extern LH *lbl_801FFCA0;
 extern LN *lbl_801FFCA4;
-typedef union { u8 u8; u16 u16; u32 u32; } GXWGPipe;
+typedef union { u8 u8; u16 u16; u32 u32; f32 f32; } GXWGPipe;
 extern volatile GXWGPipe GXWGFifo : 0xCC008000;
 void fn_8011DBD4(void *, void *);
 void fn_8011E094();
@@ -7578,6 +7578,7 @@ void EXTIntrruptHandler(s16 irq, void *ctx) {
 }
 
 extern void TCIntrruptHandler(s16 irq, void *ctx);
+#pragma peephole off
 void EXIInit(void) {
     extern u8 Ecb_801D0840[];
     extern s32 __EXIProbe(s32);
@@ -7603,7 +7604,7 @@ void EXIInit(void) {
         __EXIProbe(1);
     }
 }
-#pragma scheduling reset
+#pragma peephole reset
 typedef struct EXIEcbS {
     u32 pad[3];
     u32 state;
@@ -12144,9 +12145,8 @@ void fn_80108C70(s32 arg0, u32 arg1) {
     extern u32 lbl_801FFB30;
     extern u32 lbl_801FFB34;
     extern u32 lbl_801FFB38;
-    u32 mask = 0x80000000U >> arg0;
-    s32 ints;
     u32 type;
+    u32 mask = 0x80000000U >> arg0;
     if (lbl_801FFB24 & mask) {
         lbl_801FFB30 = lbl_801FFB30 & ~mask;
         lbl_801FFB34 = lbl_801FFB34 & ~mask;
@@ -12154,7 +12154,7 @@ void fn_80108C70(s32 arg0, u32 arg1) {
         if (!(arg1 & 0xF) && (type & 0x80000000) && (type & 0x100000) && (type & 0x40000000) && !(type & 0x04000000) && !(type & 0x80000) && !(type & 0x40000)) {
             SITransfer(arg0, &lbl_801FEF8C, 1, lbl_801D0E98 + arg0 * 0xC, 10, fn_801087AC, 0);
         } else {
-            ints = OSDisableInterrupts();
+            s32 ints = OSDisableInterrupts();
             fn_801009C0(mask);
             lbl_801FFB24 &= ~(0x80000000U >> arg0);
             lbl_801FFB30 &= ~(0x80000000U >> arg0);
@@ -15408,13 +15408,10 @@ s32 fn_801107E0(s32 arg0) {
     return 0;
 }
 #pragma scheduling reset
-void fn_8011088C(s32 arg0, s32 arg1) {
-    char *p;
+void fn_8011088C(s32 id, s32 r) {
+    char *p = lbl_801D0ED8 + id * 0x110;
     void (*cb)(s32, s32);
     s32 n;
-    s32 r = arg1;
-    s32 id = arg0;
-    p = lbl_801D0ED8 + id * 0x110;
     if (r >= 0) {
         *(s32 *)(p + 0x24) = *(s32 *)(p + 0x24) + 1;
         n = *(s32 *)(p + 0x24);
@@ -15701,8 +15698,9 @@ extern long long fn_800EC1E8(long long, long long);
 void fn_801114C4(s32 arg0, s32 arg1) {
     char *p = lbl_801D0ED8 + arg0 * 0x110;
     void (*cb)(s32, s32) = *(void (**)(s32, s32))(p + 0xD0);
+    s32 r = arg1;
     *(void **)(p + 0xD0) = 0;
-    if (arg1 >= 0) {
+    if (r >= 0) {
         u8 *e = (u8 *)fn_8010EE20(p) + (*(u16 *)(p + 0xBC) << 6);
         u32 t;
         memcpy(e, *(void **)(p + 0x10C), 4);
@@ -15720,14 +15718,14 @@ void fn_801114C4(s32 arg0, s32 arg1) {
         *(u16 *)(*(char **)(p + 0xC0) + 0x10) = *(u16 *)(e + 0x36);
         t = *(u32 *)0x800000F8 >> 2;
         *(s32 *)(e + 0x28) = (s32)fn_800EC1E8(OSGetTime(), t);
-        arg1 = fn_8010EFC0(arg0, (s32)cb);
-        if (arg1 >= 0) {
+        r = fn_8010EFC0(arg0, (s32)cb);
+        if (r >= 0) {
             return;
         }
     }
-    fn_8010D1C4((s32 *)p, arg1);
+    fn_8010D1C4((s32 *)p, r);
     if (cb != 0) {
-        cb(arg0, arg1);
+        cb(arg0, r);
     }
 }
 
@@ -19063,9 +19061,9 @@ extern s32 lbl_801FFC78;
 extern s32 lbl_801FFC68, lbl_801FFC70;
 void fn_80117C1C(s16 arg0, OSCtx *arg1) {
     FullCtx ctx;
-    u32 v;
-    u8 *g;
     u32 *p;
+    u8 *g;
+    u32 v;
     *(u32 *)((u8 *)gx + 0xC) = *(u16 *)__cpReg;
     if (((*(u32 *)((u8 *)gx + 8) >> 3) & 1) && ((*(u32 *)((u8 *)gx + 0xC) >> 1) & 1)) {
         fn_800FCED4(lbl_801FFC68);
