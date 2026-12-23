@@ -40714,6 +40714,8 @@ s32 fn_8006B8DC(u8 *arg0, void *arg1) {
     s16 *b = lbl_801AC6B0;
     u8 *q;
     s32 v;
+    s32 s;
+    s32 pad[2];
     if (*(s32 *)(arg0 + 0x1ec) != 0) {
         *(s32 *)(p + 0x140) -= 1;
         return 1;
@@ -40727,7 +40729,6 @@ s32 fn_8006B8DC(u8 *arg0, void *arg1) {
     }
     if (*(s32 *)(p + 0x144) == 0) {
         if (lbl_801A8C34[8] & 0x10008) {
-            s32 s;
             u8 *g = (u8 *)lbl_801AA12C;
             do {
                 *(s32 *)(p + 0x134) -= 1;
@@ -40748,7 +40749,6 @@ s32 fn_8006B8DC(u8 *arg0, void *arg1) {
             fn_8005E2F4(arg0, 0, 1, 0);
             fn_8006B6AC(arg0, b[0xEA / 2]);
         } else if (lbl_801A8C34[8] & 0x20004) {
-            s32 s;
             u8 *g = (u8 *)lbl_801AA12C;
             do {
                 *(s32 *)(p + 0x134) += 1;
@@ -70077,6 +70077,7 @@ u32 *fn_800CE5D4(void *unused, void *ctx, u32 *p) {
     f32 **c6;
     f32 **c7;
     f32 **c8;
+    s32 pad[7];
     switch ((*p >> 16) & 0xFF) {
     case 0:
         p = fn_800CBBE4(ctx, &a, p);
@@ -78708,3 +78709,4 @@ static inline f32 fn_sqrt42988(f32 d) {
 typedef struct { u8 pad0[0x20]; u32 a; u32 pad24; u32 b; u8 pad2c[0x10]; } E64CEnt;
 typedef struct { u8 pad0[6]; s16 t; u8 pad8[0x10]; s32 v; u8 pad1c[0x170-0x1c]; } E170;
 typedef struct { u8 pad0[0x28]; s32 fl; u8 pad2c[0x14]; } E40;
+typedef struct { u8 pad0[0x18]; s32 f18; } T18;
