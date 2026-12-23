@@ -7323,9 +7323,8 @@ s32 fn_80144210(void *arg0) {
 }
 
 static inline s32 chk801444D8(void *arg0) {
-    s32 ret;
     s32 ok = 1;
-    ret = ok;
+    s32 ret = ok;
     if (!(*(u32 *)((char *)arg0 + 8) & 0x40000000)) {
         if (chk144210(*(F144210 **)((char *)arg0 + 0x24)) == 0) {
             ok = 0;
@@ -14462,16 +14461,18 @@ s32 fn_801547BC(void *arg0, s32 id, void *arg2) {
     extern f32 lbl_80201D38;
     N7BC *list = arg0;
     V154BD4 *out = arg2;
-    V154BD4 v = lbl_8017B390[0];
+    V154BD4 v;
     N7BC *p;
     s32 n = 0;
+    v = lbl_8017B390[0];
     if (list == NULL) {
         return 0;
     }
     for (p = list; p != NULL; p = p->next) {
         if (n7bcIsType(p) && n7bcIsActive(p) && id == n7bcId(p)) {
+            N14C1B8 *o;
             O154BD4 *q;
-            N14C1B8 *o = n7bcObj(p);
+            o = n7bcObj(p);
             if (o != NULL) {
                 if (n7bcChk(o)) {
                     fn_8014D598(o);
@@ -24187,8 +24188,9 @@ void fn_8017630C(Ctx *arg0, In34 *arg1, s32 arg2, s32 arg3) {
     In34 *in = arg1;
     Ctx *c2 = arg0;
     s32 plane = 0;
-    s32 sel = (arg3 & 1) | ((arg2 & 1) << 1);
-    s32 base = (arg2 >> 1) + arg1->f18 + ((arg3 >> 1) - 0x10) * arg0->pl[0].f28 - 0x20;
+    s32 sel = (arg3 & 1) | ((arg2 << 1) & 2);
+    s32 base = (arg2 >> 1) + arg1->f18 + ((arg3 >> 1) - 0x10) * arg0->pl[0].f28;
+    base -= 0x20;
     pl = arg0->pl;
     do {
         u16 *idx = pl->f10;
