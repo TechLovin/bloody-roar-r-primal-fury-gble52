@@ -9,5 +9,6 @@ void fn_801375E0(void *arg0, u32 arg1) {
     u32 size = (arg1 + 0x1F) & ~0x1F;
     DCFlushRange(arg0, size);
     fn_80137204(arg0, lbl_801FFE04, size, 0, 0, 0);
-    lbl_801FFE04 += size;
+    lbl_801FFE04 = lbl_801FFE04 + size;
 }
+#pragma scheduling reset
