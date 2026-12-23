@@ -2395,7 +2395,6 @@ extern f32 lbl_80200714;
 typedef struct LcgObj { s32 pad0[4]; s32 seed; } LcgObj;
 typedef struct E64 { u8 pad[0x24]; s32 f24; u8 pad2[0x18]; } E64;
 typedef struct E64b { u8 pad[0x28]; u32 f28; u8 pad2[0x14]; } E64b;
-extern E64b lbl_801A8C74b[] : 0;
 typedef struct SelE { s16 pad0; s16 f2; s16 f4; s16 f6; s16 f8; s16 fA; } SelE;
 extern f32 lbl_802013A8;
 typedef struct BndA { u8 p0[0x30]; f32 f30; u8 p34[0x10]; f32 f44; } BndA;
@@ -27870,7 +27869,7 @@ s32 fn_8003F524(void) {
     u32 *s2 = *(u32 **)(*(char **)(lbl_801ABFF8 + 0x30) + 0x2C);
     char *a1 = lbl_801A8760, *a2 = lbl_801A8760, *a3 = lbl_801A8760, *a4 = lbl_801A8760;
     char *a5 = lbl_801A8760, *a6 = lbl_801A8760, *a7 = lbl_801A8760, *a8 = lbl_801A8760;
-    char *a9 = lbl_801A8760, *a10 = lbl_801A8760, *a11 = lbl_801A8760, *a12 = lbl_801A8760;
+    char *a9 = lbl_801A8760, *a10 = lbl_801A8760, *a12 = lbl_801A8760;
     char *a13 = lbl_801A8760, *a14 = lbl_801A8760, *a15 = lbl_801A8760, *a16 = lbl_801A8760;
     char *a17 = lbl_801A8760, *a18 = lbl_801A8760, *a19 = lbl_801A8760, *a20 = lbl_801A8760;
     char *a21 = lbl_801A8760, *a22 = lbl_801A8760, *a23 = lbl_801A8760, *a24 = lbl_801A8760;
@@ -27886,7 +27885,7 @@ s32 fn_8003F524(void) {
         if (e[5] == 0) { e[8] = fn_80007DA8(a5, s0[30]); e[5] = (u32)fn_8000790C(a6, e[8]); }
         if (e[6] == 0) { x = s0[54]; if (x != 0 && x != s0[18]) { e[9] = fn_80007DA8(a7, x); e[6] = (u32)fn_8000790C(a8, e[9]); } }
         if (e[10] == 0) { e[13] = fn_80007DA8(a9, s0[20]); e[10] = (u32)fn_8000790C(a10, e[13]); }
-        if (e[11] == 0) { e[14] = fn_80007DA8(a11, s0[32]); e[11] = (u32)fn_8000790C(a12, e[14]); }
+        if (e[11] == 0) { e[14] = fn_80007DA8(lbl_801A8760, s0[32]); e[11] = (u32)fn_8000790C(a12, e[14]); }
         if (e[12] == 0) { x = s0[56]; if (x != 0 && x != s0[20]) { e[15] = fn_80007DA8(a13, x); e[12] = (u32)fn_8000790C(a14, e[15]); } }
         if (e[16] == 0) { e[19] = fn_80007DA8(a15, s0[82]); e[16] = (u32)fn_8000790C(a16, e[19]); }
         if (e[22] == 0) { e[23] = fn_80007DA8(a17, ((u32 *)s1[12])[6]); e[22] = (u32)fn_8000790C(a18, e[23]); }
