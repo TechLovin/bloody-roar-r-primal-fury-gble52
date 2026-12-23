@@ -1,5 +1,18 @@
 /* Functions from 0x801391C8 to 0x8017882C, found by decomp-toolkit. */
 #include "common.h"
+typedef struct E8015 {
+    u8 pad0[0x24];
+    struct { u8 flag; u8 p[3]; void *ptr; } a[4];
+    struct { u8 flag; u8 p[3]; void *ptr; } b[4];
+} E8015;
+typedef struct O8015 {
+    void *src;
+    u8 idx;
+    u8 cnt;
+    u8 ref;
+    u8 pad;
+    struct O8015 *list[8];
+} O8015;
 typedef struct RefObj8014C688 { void **vt; u16 strong; u16 weak; } RefObj8014C688;
 static inline void RefDestroy8014C688(RefObj8014C688 *o) {
     if (o != NULL) {
