@@ -601,7 +601,6 @@ void fn_800ED674(s32 *p, void *src, u32 n) {
     memcpy(p[0] + pos, src, len);
     p[2] += len;
 }
-#pragma scheduling reset
 s32 __FileWrite(s32 file, void *buf, u32 n) {
     if (n == (u32)fwrite(buf, 1, n, file)) {
         return file;
