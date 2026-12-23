@@ -66,4 +66,3 @@ void fn_80126080(u32 arg0, u32 a, u32 b, u32 c, u32 d) {
     }
     fn_80137D48();
 }
-#pragma scheduling reset
