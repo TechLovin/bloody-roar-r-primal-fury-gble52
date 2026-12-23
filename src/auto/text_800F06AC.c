@@ -3,6 +3,8 @@
 
 typedef struct { s32 used; u8 pad0[0xC]; u16 count; u8 pad1[0x76]; u16 *tbl; u8 pad2[0x84]; } fn_8010ECD8_Ent;
 
+typedef struct { s32 f0; u8 pad4[8]; s32 fC; u8 pad10[0x70]; char *f80; char *f84; u8 pad88[0x50]; s32 fD8; u8 padDC[0x34]; } Ent110;
+
 #define GXW(o) (*(u32 *)((u8 *)gx + (o)))
 #define GXTOP(o, v) (GXW(o) = (GXW(o) & 0xFFFFFF) | ((u32)(v) << 24))
 #define WG8(v) (*(volatile u8 *)0xCC008000 = (v))
@@ -1485,14 +1487,10 @@ s32 fn_800F1C68(Buf800F2 *arg0, u8 *arg1) {
 }
 #pragma pop
 void fn_800F1CF8(Buf800F2 *arg0, u8 *arg1) {
-    u8 sp8[8];
     u8 *p;
+    u8 sp8[8];
     s32 r;
-    if (lbl_801CDE20[0] != 0) {
-        p = arg1;
-    } else {
-        p = sp8;
-    }
+    p = lbl_801CDE20[0] != 0 ? arg1 : sp8;
     r = fn_800F1914(arg0, p, 8);
     if (lbl_801CDE20[0] == 0 && r == 0) {
         arg1[0] = p[7];
@@ -2499,7 +2497,7 @@ void fn_800F390C(u32 addr, s32 len) {
     __isync();
 }
 
-#pragma scheduling off
+#pragma peephole reset
 void fn_800F3944(void *dst, int val, unsigned long n) {
     unsigned char *cp = (unsigned char *)dst - 1;
     unsigned long v = (unsigned char)val;
@@ -2546,7 +2544,7 @@ void fn_800F3944(void *dst, int val, unsigned long n) {
         } while (--n);
     }
 }
-#pragma scheduling reset
+#pragma peephole off
 s32 fn_800F3A08(void) {
     return M2C_ERROR(/* unknown instruction: mfmsr $r3 */);
 }
@@ -7628,8 +7626,7 @@ s32 EXIDeselect(s32 chan) {
 }
 #pragma scheduling reset
 void EXIIntrruptHandler(s16 irq, void *ctx) {
-    u32 pad[2];
-    struct { FullCtx c; u8 pad[8]; } sp;
+    struct { FullCtx c; u8 pad[16]; } sp;
     s32 chan = (irq - 9) / 3;
     void (*cb)(s32, void *);
     u32 v = __EXIRegs[chan * 5];
