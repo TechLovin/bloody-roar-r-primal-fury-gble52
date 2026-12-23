@@ -16957,7 +16957,27 @@ s32 fn_8015B148(s32 arg0) {
     return 0;
 }
 
-#pragma inline_depth(2)
+void fn_8015B188(F8015 *n, s32 rec, s32 ind);
+static inline void fn_8015B188_a(F8015 *n, s32 rec, s32 ind) {
+    extern void OSReport(const char *, ...);
+    extern char lbl_801A7620[];
+    F8015 *c;
+    if (n == NULL) {
+        fn_8015B188((F8015 *)lbl_801A7620, 1, ind);
+        return;
+    }
+    if (n->flags & 1) {
+        fn_8015AA50(ind);
+        OSReport(lbl_801A7620 + 0x150, n->pC);
+        fn_8015AA50(ind);
+        OSReport(lbl_801A7620 + 0x15C, n->s12, n->s10, n->i20, n->i24);
+        if (rec) {
+            for (c = n->c1C; c != NULL; c = c->next) {
+                fn_8015B188(c, 1, ind + 2);
+            }
+        }
+    }
+}
 void fn_8015B188(F8015 *n, s32 rec, s32 ind) {
     extern void OSReport(const char *, ...);
     extern char lbl_801A7620[];
@@ -22858,56 +22878,37 @@ void fn_801720A4(u8 *arg0, u8 *dst, s32 stride, u8 *st) {
     u8 *pb;
     s32 e = st[0x12];
     s32 a, b, c, d;
-    s32 k, e2, s1, s2;
+    s32 k, s1, s2;
     u8 *t;
-    u8 *p;
     if (pa[1] & 0x77) a = e; else a = pa[0];
     pb = *(u8 **)(st + 0xC);
     if (pb[1] & 0x77) b = e; else b = pb[0];
     if (st[0x11] & 0x77) c = e; else c = st[0x10];
     d = st[0x14];
     a = (u8)a; b = (u8)b; c = (u8)c;
-    {
-        s32 t1 = a - b;
-        s32 t2 = d - c;
-        s1 = t1 + t2;
-        s2 = t1 - t2;
-    }
+    s1 = (a - b) + (d - c);
+    s2 = (a - b) - (d - c);
     k = e * 8 + 4;
-    e2 = e * 2;
     t = lbl_801FCE08 + 0x80;
-    {
-        s32 r12 = a + d - e2;
-        s32 r8 = a - d;
-        s32 r11 = a + c - e2;
-        s32 r7 = a - c;
-        s32 r10 = b + c - e2;
-        s32 r9 = d + b - e2;
-        s32 r3b = b - d;
-        s32 r21 = b - c;
-        s32 r8b = k - s2;
-        s32 r22 = k - s1;
-        p = dst;
-        p[0] = t[(k + s1 + r12) >> 3];
-        p[1] = t[(k + s1 + r8) >> 3];
-        p[2] = t[(k + s2 + r7) >> 3];
-        p[3] = t[(k + s2 + r11) >> 3];
-        p += stride;
-        p[0] = t[(k + s1 - r8) >> 3];
-        p[1] = t[(k - r10) >> 3];
-        p[2] = t[(k - r9) >> 3];
-        p[3] = t[(k + s2 - r7) >> 3];
-        p += stride;
-        p[0] = t[(r8b - r3b) >> 3];
-        p[1] = t[(k - r11) >> 3];
-        p[2] = t[(k - r12) >> 3];
-        p[3] = t[(r22 - r21) >> 3];
-        p += stride;
-        p[0] = t[(r8b + r9) >> 3];
-        p[1] = t[(r8b + r3b) >> 3];
-        p[2] = t[(r22 + r21) >> 3];
-        p[3] = t[(r22 + r10) >> 3];
-    }
+    dst[0] = t[(k + s1 + (a + d - e * 2)) >> 3];
+    dst[1] = t[(k + s1 + (a - d)) >> 3];
+    dst[2] = t[(k + s2 + (a - c)) >> 3];
+    dst[3] = t[(k + s2 + (a + c - e * 2)) >> 3];
+    dst += stride;
+    dst[0] = t[(k + s1 - (a - d)) >> 3];
+    dst[1] = t[(k - (b + c - e * 2)) >> 3];
+    dst[2] = t[(k - (d + b - e * 2)) >> 3];
+    dst[3] = t[(k + s2 - (a - c)) >> 3];
+    dst += stride;
+    dst[0] = t[(k - s2 - (b - d)) >> 3];
+    dst[1] = t[(k - (a + c - e * 2)) >> 3];
+    dst[2] = t[(k - (a + d - e * 2)) >> 3];
+    dst[3] = t[(k - s1 - (b - c)) >> 3];
+    dst += stride;
+    dst[0] = t[(k - s2 + (d + b - e * 2)) >> 3];
+    dst[1] = t[(k - s2 + (b - d)) >> 3];
+    dst[2] = t[(k - s1 + (b - c)) >> 3];
+    dst[3] = t[(k - s1 + (b + c - e * 2)) >> 3];
     st[0x14] = e;
 }
 
