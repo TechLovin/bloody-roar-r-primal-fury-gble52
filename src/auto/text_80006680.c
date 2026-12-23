@@ -1303,12 +1303,11 @@ extern void fn_80102FE4(void *, void *, void *);
 typedef struct F123F { u32 w; } F123F;
 typedef struct F123S { F123F fl; u8 pad[0xA0]; u8 *unkA4; u8 *unkA8; } F123S;
 #define F123_tail(o) do { \
-    u8 *p; F123S *s; F123F *fp; \
+    u8 *p; F123S *s; \
     **(u32 **)((o) + 0x38) &= ~0x1D0; \
     s = *(F123S **)((o) + 0x38); \
     p = s->unkA8; \
-    fp = &s->fl; \
-    fn_80010A64(p, fp, s->unkA4 + 0xCC); \
+    fn_80010A64(p, &s->fl, s->unkA4 + 0xCC); \
     if (s->fl.w & 8) { \
         u8 *q = s->unkA4; \
         fn_80102FE4(q + 0x9C, q + 0xCC, p + 0x44); \
@@ -5076,8 +5075,8 @@ s32 fn_8000AD80(void *arg) {
     extern char lbl_801FD8A0;
     u32 *a = arg;
     s16 *p = lbl_801AA1F8;
-    s16 *r = &p[1];
     s16 *b = &p[2];
+    s16 *r = &p[1];
     s16 *q;
     s32 t;
     s32 (*f)(u32, void *);
