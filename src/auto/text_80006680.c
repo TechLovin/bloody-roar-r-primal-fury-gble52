@@ -257,7 +257,9 @@ static inline f32 sqrt_80006BC8(f32 d) {
     return d;
 }
 static inline f32 len2_80006BC8(f32 x, f32 z) {
-    return sqrt_80006BC8(x * x + z * z);
+    f32 a = x * x;
+    f32 b = z * z;
+    return sqrt_80006BC8(a + b);
 }
 static inline f32 len_800B7AA0(f32 d) {
     extern f32 lbl_802011F8;
@@ -3000,9 +3002,7 @@ void fn_80006BC8(void *arg0) {
     extern s32 fn_80006854(f32, f32);
     f32 x = M2C_FIELD(arg0, f32 *, 0);
     f32 z = M2C_FIELD(arg0, f32 *, 8);
-    f32 a = x * x;
-    f32 b = z * z;
-    fn_80006854(M2C_FIELD(arg0, f32 *, 4), sqrt_80006BC8(a + b));
+    fn_80006854(M2C_FIELD(arg0, f32 *, 4), len2_80006BC8(x, z));
 }
 
 void fn_80006C5C(f32 *out, s32 x, s32 y) {
