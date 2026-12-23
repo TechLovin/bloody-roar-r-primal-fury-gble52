@@ -3,6 +3,11 @@
 
 typedef struct { u8 pad0[0x18]; s32 f18; } T18;
 typedef struct { f32 x, y, z; } V3q;
+static inline s32 cnt80013(u32 *p) {
+    s32 n = 0;
+    while (*p != 0) { p++; n++; }
+    return n;
+}
 static inline void v3q_norm(V3q *d, V3q *s, f32 len) {
     f32 r = 1.0f / len;
     d->x = s->x * r; d->y = s->y * r; d->z = s->z * r;
@@ -21661,20 +21666,18 @@ s32 fn_8002FD08(s32 *arg0) {
     extern s32 fn_80030608(void *, s32);
     extern void fn_8002FEE0(void *, s32);
     s32 r = -1;
-    switch (arg0[2]) {
-    case 3:
-    case 4:
+    s32 t = arg0[2];
+    if (t == 5) {
+        fn_8002FEE0(arg0, 0);
+    } else if (t >= 5) {
+        if (t < 13 && t < 7) {
+            fn_80030608(arg0, 1);
+        }
+    } else if (t >= 3) {
         r = fn_80030608(arg0, 0);
         if (r >= 0) {
             return r;
         }
-        break;
-    case 5:
-        fn_8002FEE0(arg0, 0);
-        break;
-    case 6:
-        fn_80030608(arg0, 1);
-        break;
     }
     return r;
 }
