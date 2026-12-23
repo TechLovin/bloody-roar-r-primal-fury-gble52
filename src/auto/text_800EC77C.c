@@ -590,7 +590,6 @@ s32 vprintf(const char *fmt, va_list args) {
     return __pformatter(__FileWrite, f, fmt, args);
 }
 
-#pragma scheduling off
 void fn_800ED674(s32 *p, void *src, u32 n) {
     u32 len;
     s32 pos = p[2];
@@ -968,10 +967,10 @@ char *float2str(__va_list_struct *arg, char *buff, print_format *format, int unu
 }
 
 void fn_800EE3A0(Fn800EE3A0Dec *d, int digits) {
-    char c;
-    char *p;
-    int carry;
     int t;
+    int carry;
+    char *p;
+    char c;
     if (digits < 0) {
 zero:
         d->sign = 0;
@@ -1466,7 +1465,7 @@ char* fn_800EF0A4(char* dst, const char* src, size_t n) {
 char* fn_800EF0E8(char* dst, const char* src) {
     register unsigned char* d = (unsigned char*)dst;
     register const unsigned char* s = (const unsigned char*)src;
-    unsigned long mask, lw, w;
+    unsigned long mask, lw, w, first;
     if (((unsigned long)d & 3) != ((unsigned long)s & 3)) {
         goto bytes;
     }
@@ -1481,16 +1480,17 @@ char* fn_800EF0E8(char* dst, const char* src) {
         d++;
         s++;
     }
-    w = *(unsigned long*)s;
+    first = *(unsigned long*)s;
     lw = lbl_801FEF14;
     mask = lbl_801FEF10;
-    if (!(mask & (w + lw))) {
+    if (!((first + lw) & mask)) {
         unsigned long* wd = (unsigned long*)d - 1;
         unsigned long* ws = (unsigned long*)s;
+        w = first;
         do {
             *++wd = w;
             w = *++ws;
-        } while (!(mask & (w + lw)));
+        } while (!((w + lw) & mask));
         d = (unsigned char*)(wd + 1);
         s = (unsigned char*)ws;
     }
@@ -1592,7 +1592,8 @@ f64 fn_800EF3C4(f64 x, f64 y) {
     f64 *tbl = lbl_8017A5B8;
     f64 z, ax, z_h, z_l, p_h, p_l;
     f64 y1, t1, t2, r, s, t, u, v, w, sgn;
-    s32 j, i, k, yisint, n, neg;
+    s32 j, k, yisint, n, neg;
+    u32 i;
     s32 hx, hy, ix, iy;
     u32 lx, ly;
 
@@ -2090,7 +2091,6 @@ f32 fn_800F04D8(f32 x) {
     s32 n;
     s32 q;
     f32 r, r2, t;
-    f32 *p;
     f32 *c = lbl_8019E5C0;
     t = lbl_80201720 * x;
     if (*(s32 *)&x & 0x80000000) {
@@ -2101,8 +2101,7 @@ f32 fn_800F04D8(f32 x) {
     q = n & 3;
     r = c[3] * x + (c[2] * x + (c[1] * x + (c[0] * x + (x - (f32)(n * 2)))));
     if (fn_800EFEDC(r) < lbl_80201728) {
-        p = &lbl_8017AD80[q * 2];
-        return lbl_8017ADA0[9] * (r * p[1]) + p[0];
+        return lbl_8017ADA0[9] * (r * lbl_8017AD80[q * 2 + 1]) + lbl_8017AD80[q * 2];
     }
     r2 = r * r;
     if (q & 1) {
