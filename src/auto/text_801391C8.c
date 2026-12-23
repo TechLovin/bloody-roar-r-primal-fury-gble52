@@ -15113,9 +15113,10 @@ void fn_80155654(void *arg0, s32 arg1, s32 arg2, Cb801551AC arg3) {
     extern M2C_UNK lbl_801FF278;
     extern f32 fn_8015933C(void *, f32 *, u32);
     H655 *h = arg0;
-    f32 sp3C[4];
+    f32 sp3C[3];
     f32 sp2C[4];
-    f32 sp1C[5];
+    f32 sp1C[4];
+    s32 pad[1];
     s32 bit;
     u32 cnt;
     N655 *q;
@@ -15123,7 +15124,7 @@ void fn_80155654(void *arg0, s32 arg1, s32 arg2, Cb801551AC arg3) {
     f32 sc;
     N655 *n;
     f32 *dst;
-    if ((u32)(h->count + 0x10000) == 0xFFFFFFFF) {
+    if ((u32)h->count == 0xFFFFFFFF) {
         q = h->head;
         cnt = 0;
         for (; q != NULL; q = q->next) {
@@ -15138,7 +15139,7 @@ void fn_80155654(void *arg0, s32 arg1, s32 arg2, Cb801551AC arg3) {
         lbl_801FFF90 = (f32 *)fn_80157BD0(lbl_801FFF94 * 4);
     }
     if (lbl_801FFF94 < h->count) {
-        OSReport(lbl_801A6E2C);
+        OSReport(lbl_801A6E2C, h->count, lbl_801FFF94);
         fn_8016164C(&lbl_801FF258, 0x41B, &lbl_801FF278);
     }
     dst = lbl_801FFF90;
