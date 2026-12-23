@@ -1080,18 +1080,19 @@ s32 TRKInitializeNub(void) {
     return err;
 }
 
-#pragma optimization_level 0
+#pragma scheduling off
 s32 TRKTerminateNub(void) {
     fn_800F2058();
     return 0;
 }
-#pragma optimization_level reset
+#pragma scheduling reset
 extern void TRK_board_display(char *);
 extern char gTRKWelcome[];
+#pragma peephole off
 void TRKNubWelcome(void) {
     TRK_board_display(gTRKWelcome);
 }
-
+#pragma peephole reset
 s32 TRKInitializeEndian(void) {
     s32 ret = 0;
     union { u8 b[4]; u32 w; } u;
@@ -1111,13 +1112,12 @@ s32 TRKInitializeEndian(void) {
 #pragma scheduling reset
 
 extern s32 fn_800F5874(void *, s32);
-#pragma peephole off
 #pragma scheduling off
 s32 fn_800F1628(s32 *arg0) {
-    return fn_800F5874(arg0 + 4, arg0[2]);
+    s32 v = arg0[2];
+    return fn_800F5874(arg0 + 4, v);
 }
 #pragma scheduling reset
-#pragma peephole reset
 void fn_800F1650(void *arg0, s32 arg1) {
     M2C_FIELD(arg0, s32 *, 4) = arg1;
 }
@@ -1349,11 +1349,11 @@ s32 fn_800F1B48(Buf800F *arg0, u32 *arg1, s32 n) {
     return r;
 }
 
+#pragma scheduling off
 s32 fn_800F1BC4(struct Buf800F2 *a, void *b) {
     return fn_800F1914(a, b, 1);
 }
-
-#pragma peephole off
+#pragma scheduling reset
 s32 fn_800F1BE8(Buf800F2 *arg0, u8 *arg1) {
     u16 tmp;
     u8 *p = arg1;
@@ -3544,20 +3544,14 @@ loop_1:
 }
 
 extern u8 *BootInfo_801FF930;
+#pragma peephole off
 u32 OSGetConsoleType(void) {
-    u32 type = 0;
-    if (BootInfo_801FF930 != NULL) {
-        type = *(u32 *)(BootInfo_801FF930 + 0x2C);
-        if (type != 0) {
-            goto done;
-        }
+    if (BootInfo_801FF930 == NULL || *(u32 *)(BootInfo_801FF930 + 0x2C) == 0) {
+        return 0x10000002;
     }
-    type = 0x10000002;
-done:
-    return type;
+    return *(u32 *)(BootInfo_801FF930 + 0x2C);
 }
-
-#pragma scheduling off
+#pragma peephole reset
 void ClearArena(void) {
     u32 end;
     u32 start;
@@ -3768,9 +3762,8 @@ u32 __OSSetExceptionHandler(u8 type, u32 handler) {
 
 u32 __OSGetExceptionHandler(u8 type) {
     u32 *tbl = OSExceptionTable_801FF940;
-    u32 off = type;
-    off <<= 2;
-    return *(u32 *)((u8 *)tbl + off);
+    u32 i = type;
+    return tbl[i * 4 / 4];
 }
 
 extern void __sync(void);
@@ -3783,11 +3776,12 @@ void __OSPSInit(void) {
 }
 
 extern volatile u32 __DIRegs60[] : 0xCC006000;
+#pragma optimization_level 1
 u32 fn_800F6D10(void) {
-    volatile u32 *r = __DIRegs60;
+    volatile u32 *r = (volatile u32 *)0xCC006000;
     return r[9] & 0xFF;
 }
-
+#pragma optimization_level reset
 extern void DecrementerExceptionHandler(void);
 extern AlarmQueue_t AlarmQueue_801FF950;
 void OSInitAlarm(void) {
@@ -14345,21 +14339,21 @@ s32 fn_8010D8CC(s32 arg0, u32 *arg1) {
     extern void fn_8010E408(u32);
     extern void fn_8010E478(char *);
     extern char lbl_801A1380[];
-    u32 *buf2;
-    u32 *buf;
-    u32 *blk;
-    u32 *d30;
-    u32 *q;
-    char *p;
-    u32 key;
-    u32 r;
-    u32 w[21];
-    u32 lo[22];
     u32 a, b, c, d, e;
-    s32 len;
-    s32 len2;
-    u32 n;
+    u32 lo[22];
+    u32 w[21];
     u32 k;
+    u32 n;
+    s32 len2;
+    s32 len;
+    u32 r;
+    u32 key;
+    char *p;
+    u32 *q;
+    u32 *d30;
+    u32 *blk;
+    u32 *buf;
+    u32 *buf2;
     p = lbl_801D0ED8 + arg0 * 0x110;
     q = (u32 *)p;
     d30 = (u32 *)(p + 0x30);
@@ -14369,7 +14363,8 @@ s32 fn_8010D8CC(s32 arg0, u32 *arg1) {
     OSGetTick();
     fn_800EEEB0();
     key = 0x7FEC8000;
-    key = (key | fn_800EEEB8(0x7FED0000)) & 0xFFFFF000;
+    key |= fn_800EEEB8(0x7FED0000);
+    key &= 0xFFFFF000;
     len = fn_8010D838();
     if (fn_8010D6F4(arg0, key, w, len, 0) < 0) {
         return -3;
