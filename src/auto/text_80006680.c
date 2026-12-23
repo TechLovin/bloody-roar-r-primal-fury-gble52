@@ -3,6 +3,7 @@
 
 typedef struct { u8 pad0[0x18]; s32 f18; } T18;
 typedef struct { f32 x, y, z; } V3q;
+typedef struct { s32 f0; } Fn8002E1D0Arg;
 static inline s32 cnt80013(u32 *p) {
     s32 n = 0;
     while (*p != 0) { p++; n++; }
@@ -54429,8 +54430,8 @@ void fn_800A3EA8(void) {
     extern BlkA lbl_801AEEC0;
     extern BlkB lbl_80196940;
     s32 pad[4];
-    BlkA *a = &lbl_801AEEC0;
     BlkB *b = &lbl_80196940;
+    BlkA *a = &lbl_801AEEC0;
     if (a->f64 != 0U) {
         fn_800077F8(lbl_801A8760, a->f64);
     }
@@ -66160,7 +66161,6 @@ s32 fn_800C4304(s32 a, s32 b, s32 c, s32 d) {
         switch (r) {
         case -14:
         case -128:
-        case -12:
         case -11:
         default:
             ret = 0x1A;
