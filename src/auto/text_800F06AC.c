@@ -1803,11 +1803,13 @@ void fn_800F246C(Buf800F *arg0) {
 }
 
 extern s32 fn_800F4340(u8 *arg0);
+#pragma push
+#pragma scheduling off
 void fn_800F2548(Buf800F *arg0) {
+    u8 sp8[8];
     s32 r;
     u32 n;
     u8 v;
-    u8 sp8[7];
 
     if (arg0->size != 1) {
         fn_800F21E4((s32)arg0, 0x80, 2);
@@ -1898,8 +1900,7 @@ void fn_800F2548(Buf800F *arg0) {
     }
     fn_800F2194((s32)arg0);
 }
-
-#pragma peephole reset
+#pragma pop
 void fn_800F278C(s32 arg0) {
     u32 sp10;
     u32 spC;
@@ -4035,6 +4036,8 @@ void fn_800F7034(void *arg0) {
     OSRestoreInterrupts(en);
 }
 
+#pragma push
+#pragma peephole reset
 void DecrementerExceptionCallback(u32 exception, void *context) {
     DAlarm *alarm;
     DAlarm *next;
@@ -4078,9 +4081,8 @@ void DecrementerExceptionCallback(u32 exception, void *context) {
     OSEnableScheduler();
     __OSReschedule();
     OSLoadContext(context);
-    return;
 }
-#pragma scheduling reset
+#pragma pop
 FreeCell *fn_800F73CC(FreeCell *list, FreeCell *cell) {
     FreeCell *prev = 0;
     FreeCell *next = list;
@@ -5251,7 +5253,13 @@ void __OSInterruptInit(void) {
     __OSMaskInterrupts(0xFFFFFFE0);
     __OSSetExceptionHandler(4, (u32)ExternalInterruptHandler);
 }
-#pragma scheduling reset
+extern volatile u16 __MaskMEM[] : 0xCC004000;
+extern volatile u16 __MaskDSP[] : 0xCC005000;
+extern volatile u32 __MaskSI[] : 0xCC006C00;
+extern volatile u32 __MaskEXI[] : 0xCC006800;
+extern volatile u32 __MaskPI[] : 0xCC003000;
+#pragma peephole off
+#pragma scheduling on
 u32 fn_800F9F9C(u32 mask, u32 cur) {
     u32 reg;
     switch (__cntlzw(mask)) {
@@ -5262,57 +5270,51 @@ u32 fn_800F9F9C(u32 mask, u32 cur) {
         if (!(cur & 0x20000000)) reg |= 4;
         if (!(cur & 0x10000000)) reg |= 8;
         if (!(cur & 0x08000000)) reg |= 0x10;
-        ((u16 *)0xCC004000)[0xE] = reg;
+        __MaskMEM[0xE] = reg;
         mask &= 0x07FFFFFF;
         break;
-    case 5: case 6: case 7: {
-        u16 *p = (u16 *)0xCC00500A;
-        reg = *p;
+    case 5: case 6: case 7:
+        reg = __MaskDSP[5];
         reg &= ~0x1F8;
         if (!(cur & 0x04000000)) reg |= 0x10;
         if (!(cur & 0x02000000)) reg |= 0x40;
         if (!(cur & 0x01000000)) reg |= 0x100;
-        *p = reg;
+        __MaskDSP[5] = reg;
         mask &= 0xF8FFFFFF;
         break;
-    }
     case 8:
-        reg = ((u32 *)0xCC006C00)[0];
+        reg = __MaskSI[0];
         reg &= ~0x2C;
         if (!(cur & 0x00800000)) reg |= 4;
-        ((u32 *)0xCC006C00)[0] = reg;
+        __MaskSI[0] = reg;
         mask &= 0xFF7FFFFF;
         break;
     case 9: case 10: case 11:
-        reg = ((u32 *)0xCC006800)[0];
+        reg = __MaskEXI[0];
         reg &= ~0x2C0F;
         if (!(cur & 0x00400000)) reg |= 1;
         if (!(cur & 0x00200000)) reg |= 4;
         if (!(cur & 0x00100000)) reg |= 0x400;
-        ((u32 *)0xCC006800)[0] = reg;
+        __MaskEXI[0] = reg;
         mask &= 0xFF8FFFFF;
         break;
-    case 12: case 13: case 14: {
-        u32 *p = (u32 *)0xCC006814;
-        reg = *p;
+    case 12: case 13: case 14:
+        reg = __MaskEXI[5];
         reg &= ~0xC0F;
         if (!(cur & 0x00080000)) reg |= 1;
         if (!(cur & 0x00040000)) reg |= 4;
         if (!(cur & 0x00020000)) reg |= 0x400;
-        *p = reg;
+        __MaskEXI[5] = reg;
         mask &= 0xFFF1FFFF;
         break;
-    }
-    case 15: case 16: {
-        u32 *p = (u32 *)0xCC006828;
-        reg = *p;
+    case 15: case 16:
+        reg = __MaskEXI[10];
         reg &= ~0xF;
         if (!(cur & 0x00010000)) reg |= 1;
         if (!(cur & 0x00008000)) reg |= 4;
-        *p = reg;
+        __MaskEXI[10] = reg;
         mask &= 0xFFFE7FFF;
         break;
-    }
     case 17: case 18: case 19: case 20: case 21: case 22: case 23: case 24: case 25: case 26:
         reg = 0xF0;
         if (!(cur & 0x4000)) reg |= 0x800;
@@ -5325,13 +5327,14 @@ u32 fn_800F9F9C(u32 mask, u32 cur) {
         if (!(cur & 0x2000)) reg |= 0x200;
         if (!(cur & 0x1000)) reg |= 0x400;
         if (!(cur & 0x20)) reg |= 0x2000;
-        ((u32 *)0xCC003000)[1] = reg;
+        __MaskPI[1] = reg;
         mask &= 0xFFFF801F;
         break;
     }
     return mask;
 }
-
+#pragma peephole reset
+#pragma scheduling reset
 u32 __OSMaskInterrupts(u32 mask) {
     u32 prev;
     s32 en;
@@ -12643,6 +12646,8 @@ s32 fn_80108EA4(void) {
     u32 mask;
     u32 old;
     u64 t;
+    u32 sum;
+    s32 pad[4];
     u32 *p = lbl_801D0E88;
     if (lbl_801FFB20) {
         return 1;
@@ -12653,8 +12658,9 @@ s32 fn_80108EA4(void) {
     lbl_801FFB20 = 1;
     if (lbl_801FF9F8) {
         t = OSGetTime();
+        sum = (t & 0xFFFF) + ((t >> 16) & 0xFFFF) + ((t >> 32) & 0xFFFF) + ((t >> 48) & 0xFFFF);
         lbl_801FFB2C = 0xF0000000;
-        *(u16 *)0x800030E0 = ((t & 0xFFFF) + ((t >> 16) & 0xFFFF) + ((t >> 32) & 0xFFFF) + ((t >> 48) & 0xFFFF)) & 0x3FFF;
+        *(u16 *)0x800030E0 = sum & 0x3FFF;
     }
     p[0x40 / 4] = ((*(u16 *)0x800030E0 << 8) & 0x3FFF00) | 0x4D000000;
     p[0x44 / 4] = ((*(u16 *)0x800030E0 << 8) & 0x3FFF00) | 0x4D400000;
@@ -12662,8 +12668,10 @@ s32 fn_80108EA4(void) {
     p[0x4C / 4] = ((*(u16 *)0x800030E0 << 8) & 0x3FFF00) | 0x4DC00000;
     fn_80101438(0x80000000);
     OSRegisterResetFunction(lbl_801A11E8);
+    mask = 0xF0000000;
     ints = OSDisableInterrupts();
-    mask = (0xF0000000 | lbl_801FFB38) & ~(lbl_801FFB30 | lbl_801FFB34);
+    mask |= lbl_801FFB38;
+    mask &= ~(lbl_801FFB30 | lbl_801FFB34);
     old = lbl_801FFB24;
     lbl_801FFB38 = 0;
     lbl_801FFB28 |= mask;
@@ -15310,16 +15318,18 @@ s32 fn_8010F4B8(void *arg0, s32 *arg1) {
     char *base = (char *)arg0;
     u16 *blk[2];
     u16 *dir[2];
+    u16 **pb = blk;
+    u16 **pd = dir;
     s32 bad = 0;
     s32 cur = 0;
     s32 i;
-    for (i = 0; i < 2; i++) {
+    for (i = 0; i < 2; i++, pb++, pd++) {
         u16 *w;
         u16 a, b;
         s32 n;
-        blk[i] = (u16 *)(*(char **)(base + 0x80) + ((i + 1) << 13));
-        dir[i] = (u16 *)((char *)blk[i] + 0x1FC0);
-        w = blk[i];
+        *pb = (u16 *)(*(char **)(base + 0x80) + ((i + 1) << 13));
+        *pd = (u16 *)((char *)*pb + 0x1FC0);
+        w = *pb;
         a = 0;
         b = 0;
         n = 0x1FFC;
@@ -15335,7 +15345,7 @@ s32 fn_8010F4B8(void *arg0, s32 *arg1) {
         if (b == 0xFFFF) {
             b = 0;
         }
-        if (a != dir[i][0x3C / 2] || b != dir[i][0x3E / 2]) {
+        if (a != (*pd)[0x3C / 2] || b != (*pd)[0x3E / 2]) {
             *(u16 **)(base + 0x84) = 0;
             cur = i;
             bad++;
@@ -16163,12 +16173,12 @@ extern s32 strlen(char *);
 extern s32 fn_800EF0A4(u8 *, char *, s32, u8 *, u8 *);
 extern void fn_801114C4(s32, s32);
 s32 fn_801115F4(s32 arg0, char *arg1, u32 arg2, s32 *arg3, void *arg4) {
+    u8 *sp1C;
     u8 *dir;
     u8 *p;
     u16 found;
     u16 i;
     s32 res;
-    u8 *sp1C;
     u8 *t;
 
     if ((u32)strlen(arg1) > 0x20) {
@@ -20981,12 +20991,12 @@ void fn_8011AE8C(s32 arg0, u16 arg1, u16 arg2, s32 *arg3, s32 *arg4, s32 *arg5) 
 }
 
 void fn_8011AF54(obj, image, width, height, fmt, wrap_s, wrap_t, mipmap)
-TexObjX *obj; u32 image; u16 width; u16 height; u32 fmt; u32 wrap_s; u32 wrap_t; u8 mipmap;
+u8 mipmap; u32 wrap_t; u32 wrap_s; u32 fmt; u16 height; u16 width; u32 image; TexObjX *obj;
 {
-    u32 imageBase;
-    u32 maxLOD;
-    f32 lmax;
     u16 rowT, colT;
+    f32 lmax;
+    u32 maxLOD;
+    u32 imageBase;
     memset(obj, 0, 0x20);
     obj->mode0 = (obj->mode0 & ~3) | wrap_s;
     obj->mode0 = (obj->mode0 & ~0xC) | (wrap_t << 2);
