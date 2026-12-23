@@ -14,7 +14,7 @@ typedef struct {
 extern V801293C8 lbl_801EE568;
 extern s32 fn_801289AC(u16, V801293C8 *);
 extern void fn_8012972C(void *);
-extern void fn_801364A4(s32, s16, V801293C8 *, u32, s32, u32, u32, s32);
+extern void fn_801364A4();
 extern void fn_80123A70(void *);
 
 void fn_801293C8(O801293C8 *obj, u32 *msg) {
