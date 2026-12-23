@@ -867,13 +867,13 @@ f64 fn_800F06AC(f64 x) {
     return lbl_8019E5BC[0];
 }
 
+#pragma scheduling off
 f32 fn_800F0E7C(f32 x) {
     s32 pad;
     union { s32 i; f32 f; } u;
-    f32 *c;
+    f32 *c = lbl_8017ADC8;
     s32 i, k;
     f32 t, r;
-    c = lbl_8017ADC8;
     if (x > lbl_80201788) {
         return lbl_80201760;
     }
@@ -887,7 +887,7 @@ f32 fn_800F0E7C(f32 x) {
     r = t * (t * (t * (t * (t * (t * (t * (t * c[0x244 / 4] + c[0x240 / 4]) + c[0x23C / 4]) + c[0x238 / 4]) + c[0x234 / 4]) + c[0x230 / 4]) + c[0x22C / 4]) + c[0x228 / 4]);
     return lbl_8017A8B4[k] * (u.f * (lbl_80201790 + (lbl_80201794 + r)));
 }
-
+#pragma scheduling reset
 extern f32 lbl_80201798, lbl_8020179C, lbl_802017A0, lbl_802017A4, lbl_802017A8;
 extern f32 lbl_8017A6B0[], lbl_8017AB7C[];
 extern f32 lbl_802017A0, lbl_802017A4, lbl_802017A8;
@@ -1015,24 +1015,21 @@ int TRKGetNextEvent(unsigned char *ev) {
 }
 
 s32 fn_800F1378(void *arg) {
-    typedef struct Ev { s32 a; s32 b; s32 c; } Ev;
-    typedef struct EvQ { s32 pad0; s32 count; s32 head; Ev ev[2]; s32 seq; } EvQ;
-    EvQ *q = (EvQ *)lbl_801CDDF8;
     s32 ret = 0;
-    fn_800F3824(q);
-    if (q->count == 2) {
+    fn_800F3824(lbl_801CDDF8);
+    if (lbl_801CDDF8[1] == 2) {
         ret = 0x100;
     } else {
-        Ev *e = &q->ev[(q->head + q->count) % 2];
-        fn_800F1294(e, arg);
-        e->b = q->seq;
-        q->seq++;
-        if ((u32)q->seq < 0x100) {
-            q->seq = 0x100;
+        s32 *ev = &lbl_801CDDF8[3 + ((lbl_801CDDF8[2] + lbl_801CDDF8[1]) % 2) * 3];
+        fn_800F1294(ev, arg);
+        ev[1] = lbl_801CDDF8[9];
+        lbl_801CDDF8[9]++;
+        if ((u32)lbl_801CDDF8[9] < 0x100) {
+            lbl_801CDDF8[9] = 0x100;
         }
-        q->count++;
+        lbl_801CDDF8[1]++;
     }
-    fn_800F382C(q);
+    fn_800F382C(lbl_801CDDF8);
     return ret;
 }
 
@@ -5005,21 +5002,13 @@ typedef struct FontHdr {
 } FontHdr;
 extern s32 fn_800F8EF4(u16);
 s32 fn_800F9B44(s32 arg0) {
-    extern u16 lbl_801FEF38;
     extern u8 *lbl_801FF970;
     extern u8 *lbl_801FF974;
     extern u32 fn_800F9280(u32);
     extern void fn_800F9794(u8 *, u8 *);
     u32 a;
     u8 *p;
-    if (lbl_801FEF38 > 1) {
-        if (*(s32 *)0x800000CC == 0) {
-            lbl_801FEF38 = (*(u16 *)0xCC00206E & 2) ? 1 : 0;
-        } else {
-            lbl_801FEF38 = 0;
-        }
-    }
-    if (lbl_801FEF38 == 1) {
+    if (fn_800F9B44_mode() == 1) {
         a = arg0 + 0xD3F00;
     } else {
         a = arg0 + 0x1D120;
@@ -10554,9 +10543,9 @@ void fn_80106110(void) {
     extern Node fn_80106260;
     int fn_801061F4();
     int fn_80106228();
-    void *buf = lbl_801D0D20;
-    switch (lbl_801FFAE4) {
-    case 3:
+    u8 *buf;
+    if (lbl_801FFAE4 == 3) {
+        buf = lbl_801D0D20;
         if (fn_800ED080(buf, M2C_FIELD(lbl_801FFAC8, s32 *, 0x24), 0x1C) != 0) {
             fn_801046B4(&fn_80106260);
             return;
@@ -10566,15 +10555,14 @@ void fn_80106110(void) {
         DCInvalidateRange(buf, 0x20);
         lbl_801FFB0C = (void *)fn_80106228;
         fn_80106228(lbl_801FFAC8);
-        break;
-    default:
+    } else {
+        buf = lbl_801D0D20;
         if (fn_800ED080(buf, lbl_801FFACC, 0x20) != 0) {
             fn_801046B4(&fn_80106260);
             return;
         }
         lbl_801FFB0C = (void *)fn_801061F4;
         fn_801061F4(lbl_801FFAC8);
-        break;
     }
 }
 
@@ -14556,7 +14544,6 @@ void fn_8010E79C(s32 arg0, s32 arg1) {
         cb(arg0, arg1);
     }
 }
-#pragma scheduling reset
 extern s32 fn_8010CD08(s32, void (*)(s32, s32));
 extern s32 fn_8010CE3C(s32, void (*)(s32, s32));
 void fn_8010E79C(s32 arg0, s32 arg1);
@@ -19194,8 +19181,8 @@ void fn_801180E8(s32 *a) {
     a[1] = *(u32 *)((u8 *)__piReg + 0x10) + 0x80000000;
     a[6] = (*(u32 *)((u8 *)__piReg + 0x14) & 0xFBFFFFFF) + 0x80000000;
     if (lbl_801FFC6C != 0) {
-        a[5] = (u32)(((u32)*(u16 *)((u8 *)__cpReg + 0x3A) << 16) | *(u16 *)((u8 *)__cpReg + 0x38)) + 0x80000000;
-        a[7] = ((u32)*(u16 *)((u8 *)__cpReg + 0x32) << 16) | *(u16 *)((u8 *)__cpReg + 0x30);
+        a[5] = (*(u16 *)((u8 *)__cpReg + 0x38) | ((u32)*(u16 *)((u8 *)__cpReg + 0x3A) << 16)) + 0x80000000;
+        a[7] = *(u16 *)((u8 *)__cpReg + 0x30) | ((u32)*(u16 *)((u8 *)__cpReg + 0x32) << 16);
     } else {
         a[7] = a[6] - a[5];
         if (a[7] < 0) {
