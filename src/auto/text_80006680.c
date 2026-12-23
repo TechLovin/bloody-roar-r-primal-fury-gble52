@@ -48195,8 +48195,7 @@ s32 fn_8008F5C0(s32 arg0) {
 
 s32 fn_8008F5D4(s32 arg0) {
     extern volatile s32 lbl_801FF614;
-    s32 old = lbl_801FF614;
-    lbl_801FF614 = old & ~arg0;
+    lbl_801FF614 &= ~arg0;
     return lbl_801FF614;
 }
 
@@ -52099,9 +52098,8 @@ void fn_8009B6B0(void *arg0) {
     extern char lbl_801FEC24[4], lbl_801FEC2C[4], lbl_801FEC34[4], lbl_801FEC3C[4], lbl_801FEC44[4], lbl_801FEC4C[4];
     char *b = lbl_80189460;
     u8 *p = arg0;
-    s32 t, n, i;
+    s32 t, i, n;
     u8 *e;
-    u8 *e0;
 
     fn_8000885C(*(s16 *)(p + 8), *(s16 *)(p + 0xA), 0);
     fn_800088F4(0xFF, 0xFF, 0xFF, 0xFF);
@@ -52161,12 +52159,12 @@ void fn_8009B6B0(void *arg0) {
             fn_80008924(b + 0xC978, *(s32 *)(p + 0x6C));
             fn_80008924(b + 0xC984, *(s32 *)(p + 0x64) / 8192, *(s32 *)(p + 0x64), *(s32 *)(p + 0x68));
             n = *(s32 *)(p + 0x28);
-            e0 = *(u8 **)(p + 0x88);
+            e = *(u8 **)(p + 0x88);
             switch (n) {
             case 2:
                 fn_800087DC(0x20, *(s32 *)(p + 0x44));
                 i = 0;
-                e = e0 + i * 0x6C;
+                e = e + i * 0x6C;
                 for (; i < *(s32 *)(p + 0x6C); i++, e += 0x6C) {
                     if (*(s32 *)(p + 0x18) == i) {
                         fn_80008AA0(0xFFFF00FF, b + 0xC9B0, e, *(u32 *)(e + 0x20) >> 13);
@@ -52176,7 +52174,7 @@ void fn_8009B6B0(void *arg0) {
                 }
                 return;
             case 3: {
-                u8 *q = e0 + *(s32 *)(p + 0x18) * 0x6C;
+                u8 *q = e + *(s32 *)(p + 0x18) * 0x6C;
                 fn_80008AA0(0xFFFF00FF, b + 0xC9B0, q, *(u32 *)(q + 0x20) >> 13);
                 i = 0;
                 do {
@@ -52207,7 +52205,7 @@ void fn_8009B6B0(void *arg0) {
                 return;
             }
             case 4: {
-                u8 *q = e0 + *(s32 *)(p + 0x18) * 0x6C;
+                u8 *q = e + *(s32 *)(p + 0x18) * 0x6C;
                 fn_80008AA0(0xFFFF00FF, b + 0xC9B0, q, *(u32 *)(q + 0x20) >> 13);
                 if (*(u32 *)(p + 0x14) & 2) {
                     switch (*(s32 *)(p + 0x34)) {
@@ -57461,8 +57459,8 @@ void fn_800AC820(a0, a1, a2, a3, a4, a5, a6, a7, a8)
     extern Q800AB8D0 *lbl_801FF70C;
     extern u8 *fn_800AB49C();
     f32 *arg2 = (f32 *)a2;
-    u32 *curp;
     Pool800AB8D0 *p;
+    u32 *curp;
     u8 *o;
     u32 i;
     u32 cur, end;
