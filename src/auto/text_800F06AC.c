@@ -1900,12 +1900,12 @@ void fn_800F2548(Buf800F *arg0) {
 }
 #pragma pop
 void fn_800F278C(s32 arg0) {
+    u8 sp14[0x800];
     u32 sp10;
     u32 spC;
     u16 spA;
     u8 sp9;
     u8 sp8;
-    u8 sp14[0x800];
     s32 r;
     s32 r5;
 
@@ -3110,10 +3110,10 @@ s32 fn_800F4D74(s32 arg0, u32 arg1, s32 arg2) {
 }
 #pragma peephole off
 extern s32 lbl_8017B068[5];
+extern TRKInsn5 lbl_8017B068x;
 s32 fn_800F4DEC(void *p, u32 arg1, s32 arg2) {
     u32 *arg0 = p;
     TRKInsn5 sp = *(TRKInsn5 *)lbl_8017B068;
-    s32 r;
     if (arg1 < 0x20U) {
         if (arg2 != 0) {
             sp.w[0] = (arg1 << 0x15) | 0xD8030000;
@@ -3123,6 +3123,7 @@ s32 fn_800F4DEC(void *p, u32 arg1, s32 arg2) {
         return fn_800F4F6C(p, sp.w, arg2);
     }
     if (arg1 == 0x20) {
+        s32 r;
         if (arg2 != 0) {
             sp.w[0] = 0xD8240000;
             sp.w[1] = 0xFC20048E;
@@ -4975,8 +4976,7 @@ u32 fn_800F9280(u8 *arg0, u8 *arg1) {
         lbl_801FF970 = (FontHdr2 *)arg0;
         lbl_801FF978 = arg0 + ((FontHdr2 *)arg0)->w22;
         lbl_801FF97C = ((FontHdr2 *)arg0)->w1A * ((FontHdr2 *)arg0)->w1C;
-        if (lbl_801FEF38 <= 1) {
-        } else {
+        if (lbl_801FEF38 > 1) {
             if (*(s32 *)0x800000CC == 0) {
                 lbl_801FEF38 = (*(u16 *)0xCC00206E & 2) ? 1 : 0;
             } else {
@@ -4984,9 +4984,7 @@ u32 fn_800F9280(u8 *arg0, u8 *arg1) {
             }
         }
         if (lbl_801FEF38 == 1) {
-            s32 idx;
-            s32 page, m, cy, cx;
-            u8 *base;
+            s32 idx, page, m, cy, cx;
             *(u32 *)&buf[0] = *(u32 *)&lbl_802017B8[0];
             *(u32 *)&buf[2] = *(u32 *)&lbl_802017B8[2];
             idx = fn_800F8EF4(0x54);
@@ -4994,11 +4992,8 @@ u32 fn_800F9280(u8 *arg0, u8 *arg1) {
             m = idx - page * lbl_801FF97C;
             cy = m / lbl_801FF970->w1A;
             cx = m - cy * lbl_801FF970->w1A;
-            base = (u8 *)lbl_801FF970 + lbl_801FF970->w24 + ((u32)(page * lbl_801FF970->w14) >> 1);
             for (i = 4; i < 8; i++) {
-                s32 py = cy * lbl_801FF970->h12 + i;
-                s32 px = cx * lbl_801FF970->w10;
-                u16 *p = (u16 *)(base + (((lbl_801FF970->w1E / 8 * 32) / 2) * (py / 8)) + (px / 8) * 16 + (py % 8) * 2 + (px % 8) / 4);
+                u16 *p = fn_tile(page, cx, cy, i);
                 *p = buf[i - 4];
                 fn_800F7D94(p, 2);
             }
@@ -6212,7 +6207,7 @@ s32 fn_800FBD10(s32 commit, u32 offset) {
             }
         }
         flush = (u32 *)(sram + 0x40);
-        if (offset < *(u32 *)(sram + 0x40)) {
+        if (offset < *flush) {
             *flush = offset;
         }
         {
@@ -6840,6 +6835,7 @@ void OSCancelThread(char *thread) {
     }
     OSRestoreInterrupts(enabled);
 }
+#pragma scheduling off
 s32 fn_800FCED4(s32 arg) {
     extern s32 fn_800FC698(TT_800FC698 *);
     char *thread = (char *)arg;
@@ -6953,8 +6949,7 @@ s32 fn_800FCED4(s32 arg) {
     OSRestoreInterrupts(enabled);
     return old;
 }
-
-#pragma peephole on
+#pragma scheduling reset
 void fn_800FD2CC(void *arg) {
     WThreadQ *q = arg;
     s32 en = OSDisableInterrupts();
@@ -7989,18 +7984,18 @@ void SIInterruptHandler_800FFFCC(s32 arg0, s32 arg1) {
     extern s32 fn_8010060C(s32, u32, u32, u32, u32, u32);
     SIStateX *pk = &Packet_801D0900;
     SIRegsX *si = &Si_801A07E0;
-    volatile u32 *hw = __SIRegs;
-    u32 reg = hw[13];
+    u32 reg = __SIRegs[13];
     if ((reg & 0xC0000000) == 0xC0000000) {
         s32 chan = si->pad;
         u32 sr = fn_800FFCD0();
         void (*cb)(s32, u32, s32) = (void (*)(s32, u32, s32))si->pad2[2];
-        s32 i;
+        s32 i = 0;
         s32 n = chan;
+        SIPacketX *p;
         si->pad2[2] = 0;
-        for (i = 0; i < 4; i++) {
-            SIPacketX *p;
-            n = (n + 1) % 4;
+        do {
+            n = n + 1;
+            n = n % 4;
             p = &pk->packet[n];
             if (p->chan != -1 && __OSGetSystemTime() >= *(s64 *)&p->pad[0]) {
                 if (fn_8010060C(p->chan, p->output, p->outputBytes, p->input, p->inputBytes, p->callback)) {
@@ -8009,11 +8004,12 @@ void SIInterruptHandler_800FFFCC(s32 arg0, s32 arg1) {
                 }
                 break;
             }
-        }
+            i++;
+        } while (i < 4);
         if (cb) {
             cb(chan, sr, arg1);
         }
-        hw[14] = hw[14] & (0x0F000000 >> (chan * 8));
+        __SIRegs[14] = __SIRegs[14] & (0x0F000000 >> (chan * 8));
         if (Type_801A07F4[chan] == 0x80) {
             s32 r = 1;
             if (pk->packet[chan].chan == -1 && (s32)si->pad != chan) {
@@ -16495,7 +16491,7 @@ void fn_80111F78(s32 arg0, s32 arg1) {
 }
 #pragma peephole reset
 extern s32 fn_801111A0(void *, s32, s32 *);
-#pragma peephole on
+#pragma scheduling off
 s32 fn_8011201C(s32 arg0, s32 arg1, void *arg2) {
     u8 *sp18;
     s32 sp14;
@@ -16523,6 +16519,7 @@ s32 fn_8011201C(s32 arg0, s32 arg1, void *arg2) {
     }
     return r;
 }
+#pragma scheduling reset
 void fn_8011212C(u8 *a, u8 *b) {
     s32 shift;
     s32 *p;
@@ -19312,6 +19309,7 @@ extern u8 lbl_801A1980[];
 extern u8 lbl_801A1AAC[];
 extern u8 lbl_801A1AE8[];
 extern u8 lbl_801A1B24[];
+#pragma peephole on
 void __GXInitGX(void) {
     struct C { u8 r, g, b, a; };
     extern void fn_80118960(void);
@@ -21096,7 +21094,7 @@ void fn_8011B210(u32 *reg, s32 arg1, s32 arg2, u8 arg3, u8 arg4, u32 arg5, f32 f
     } else if (f1 > lbl_8020187C) {
         f1 = lbl_8020187C;
     }
-    i1 = (s32)(f1 * lbl_80201858);
+    i1 = (s32)(lbl_80201858 * f1);
     if (f2 < lbl_80201878) {
         f2 = lbl_80201878;
     } else if (f2 > lbl_8020187C) {
@@ -22194,9 +22192,9 @@ void fn_8011D914(f32 *m, f32 *p, f32 *q, f32 *out0, f32 *out1, f32 *out2, f32 x,
         w = p[6] + c * p[5];
     }
     t0 = q[2] * h;
-    *out0 = t0 + (q[0] + k * ((u * q[2]) * h));
+    *out0 = t0 + (q[0] + k * (h * (u * q[2])));
     t1 = q[3] * h;
-    *out1 = t1 + (q[1] + k * ((-v * q[3]) * h));
+    *out1 = t1 + (q[1] + k * (h * (-v * q[3])));
     *out2 = q[5] + k * (w * (q[5] - q[4]));
 }
 #pragma fp_contract on
