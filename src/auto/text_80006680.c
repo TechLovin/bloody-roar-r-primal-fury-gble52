@@ -11166,16 +11166,17 @@ void fn_8001729C(F7NodeA *a, F7ListA *b) {
 extern f32 lbl_802002D0;
 #pragma dont_inline on
 void fn_800172F4(F7NodeA *a, F7ListA *b) {
-    F7NodeA *m;
     F7NodeA *n;
+    F7NodeA *m;
     n = a->prev;
-    if (n != NULL) {
-        m = a->next;
-        m->prev = n;
-        n->next = m;
-        a->prev = NULL;
-        b->count--;
+    if (n == NULL) {
+        return;
     }
+    m = a->next;
+    m->prev = n;
+    n->next = m;
+    a->prev = NULL;
+    b->count--;
 }
 #pragma dont_inline reset
 
@@ -15659,12 +15660,13 @@ void fn_800220C8(void *arg, s32 b) {
 
 void *memcpy(void *, const void *, unsigned long);
 #pragma dont_inline on
+static inline void inc_80022310(s32 off) {
+    *(s32 *)(lbl_801AA6A0 + off) += 1;
+}
 void fn_80022310(s32 arg0) {
-    s32 *p = (s32 *)(lbl_801AA6A0 + 0x8F0);
-    *p += 1;
+    inc_80022310(0x8F0);
     if (arg0 != 0) {
-        p = (s32 *)(lbl_801AA6A0 + 0x8F4);
-        *p += 1;
+        inc_80022310(0x8F4);
     }
 }
 #pragma dont_inline reset
@@ -38745,8 +38747,8 @@ s32 fn_80065BAC(void *arg0, s32 arg1) {
     B65 *b = (B65 *)((u8 *)arg0 + 0xAC);
     O65 *o;
     u32 i;
+    s32 k;
     s32 j;
-    u32 k;
     switch (arg1) {
     case 1:
         for (i = 0; i < 23; i++) {
@@ -38766,8 +38768,8 @@ s32 fn_80065BAC(void *arg0, s32 arg1) {
         o->f8 |= 0x02000000;
         o->f4 &= ~0x10000;
         k = 0x42;
-        for (i = 1; i < 4; i++) {
-            o = b->a28[i];
+        for (j = 1; j < 4; j++) {
+            o = b->a28[j];
             o->f64 = 0x12;
             o->f6C = 0x12;
             o->f4C = 0x200000;
@@ -38776,9 +38778,9 @@ s32 fn_80065BAC(void *arg0, s32 arg1) {
             o->f58 = (k & 0xFFFF) << 16;
             o->f24 = 0x14;
             o->f8 |= 0x02000000;
-            if (i == 2) o->f4 |= 0x10000;
+            if (j == 2) o->f4 |= 0x10000;
             else o->f4 &= ~0x10000;
-            if (i == b->f134) o->f5C = 0xFF8020FF;
+            if (j == b->f134) o->f5C = 0xFF8020FF;
             else o->f5C = 0x808080FF;
             k += 0x12;
         }
@@ -68031,14 +68033,12 @@ s32 fn_800C9734(Obj90 *arg0) {
 }
 
 s32 fn_800C97B4(Obj90 *arg0) {
-    extern void **lbl_801FF838;
-    void **pool;
-    void **p;
+    extern struct PN { struct PN *next; } *lbl_801FF838;
     if (arg0->m90 != NULL) {
-        p = (void **)((u8 *)arg0->m90 - 4);
-        pool = lbl_801FF838;
-        *p = *pool;
-        *pool = p;
+        struct PN *p = (struct PN *)((u8 *)arg0->m90 - 4);
+        struct PN *pool = lbl_801FF838;
+        p->next = pool->next;
+        pool->next = p;
         arg0->m90 = NULL;
     }
     return 0;
