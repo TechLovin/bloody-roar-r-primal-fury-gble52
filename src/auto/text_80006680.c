@@ -72338,6 +72338,11 @@ static inline E7BC *E7BC_set(E7BC *p, s32 m) {
     return p;
 }
 
+static inline void E7BC_set2(E7BC *p, s32 m) {
+    p->unk44 = m;
+    p->unk48 = m + p->unk54 * 0xC;
+}
+
 static inline E7BC *E7BC_alloc(E7BC *p) {
     extern s32 fn_80007870(void *, s32);
     return E7BC_set(p, fn_80007870(lbl_801A8760, p->unk54 * 0x10));
@@ -72418,6 +72423,7 @@ E7BC *fn_800DB7BC(s32 *arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4) {
     extern void fn_801628D4(s32, void *, s32, s32);
     extern void fn_80163294(s32, s32, void *, void *);
     extern void *fn_80008064(s32, void *, s32);
+    extern s32 fn_80007870(void *, s32);
     s32 h;
     f32 z;
     s32 pad[6];
@@ -72448,8 +72454,13 @@ E7BC *fn_800DB7BC(s32 *arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4) {
         p->unk0 |= 4;
         p->unk0 &= ~8;
     }
-    E7BC_alloc(p);
-    return p;
+    {
+        E7BC *q = p;
+        s32 m = fn_80007870(lbl_801A8760, q->unk54 * 0x10);
+        q->unk44 = m;
+        q->unk48 = m + q->unk54 * 0xC;
+        return q;
+    }
 }
 s32 fn_800DB918(DB918Obj *arg0, u32 arg1) {
     extern u8 lbl_801A8D78[];
