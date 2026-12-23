@@ -8101,33 +8101,25 @@ void fn_80145934(u32 arg0) {
     }
 }
 
-void fn_8014595C(u32 *arg0) {
+void fn_8014595C(NN8014595C *p) {
     void fn_80145934(u32);
     void fn_80146810(s32);
-    u32 *a;
-    u32 *b;
-    u32 *c;
-    if (arg0 != NULL) {
-        a = (u32 *)arg0[0];
-        if (a != NULL) {
-            b = (u32 *)a[0];
-            if (b != NULL) {
-                c = (u32 *)b[0];
-                if (c != NULL) {
-                    fn_8014595C((u32 *)c[0]);
+    NN8014595C *a, *b, *c;
+    if (p != 0) {
+        a = p->n;
+        if (a != 0) {
+            b = a->n;
+            if (b != 0) {
+                c = b->n;
+                if (c != 0) {
+                    fn_8014595C(c->n);
                     fn_80145934((u32)c);
                 }
-                if (b != NULL) {
-                    fn_80146810((s32)b);
-                }
+                if (b != 0) fn_80146810((s32)b);
             }
-            if (a != NULL) {
-                fn_80146810((s32)a);
-            }
+            if (a != 0) fn_80146810((s32)a);
         }
-        if (arg0 != NULL) {
-            fn_80146810((s32)arg0);
-        }
+        if (p != 0) fn_80146810((s32)p);
     }
 }
 
@@ -12038,6 +12030,7 @@ void fn_8014ED98(void) {
 
 void fn_8014EDE8(void) {
     extern s32 lbl_801FFF50, lbl_801FFF58;
+    s32 pad[2];
     u8 *base = (u8 *)fn_80145108() + 0x54;
     u8 *p;
     u8 *q;
@@ -14459,11 +14452,13 @@ void fn_8015463C(N801546C0 *p, u32 arg1, f32 farg0) {
     if (p == NULL) {
         return;
     }
-    for (f = arg1 & 0x80; p != NULL; p = p->next) {
+    f = arg1 & 0x80;
+    do {
         if (p != NULL && p->unk18 != NULL && f != 0) {
             fn_8013F570(p->unk18, farg0);
         }
-    }
+        p = p->next;
+    } while (p != NULL);
 }
 
 #pragma auto_inline off
@@ -15924,14 +15919,14 @@ static void fn_801574D4_rel(void *o) {
 void fn_801574D4(void *arg0) {
     M2C_UNK fn_8013F8EC(s32);
     extern char lbl_801A6F78[];
-    void *self = arg0;
+    u32 self = (u32)arg0;
     s32 var_r0;
     u16 temp_r4;
     void *temp_r4_2;
     void *temp_r4_3;
     void *temp_r30;
 
-    if ((temp_r30 = M2C_FIELD(self, void **, 0xC)) != NULL) {
+    if ((temp_r30 = M2C_FIELD((void *)self, void **, 0xC)) != NULL) {
         temp_r4 = M2C_FIELD(temp_r30, u16 *, 4);
         var_r0 = temp_r4 == 0xFFFF;
         switch (var_r0) {
@@ -15949,8 +15944,8 @@ void fn_801574D4(void *arg0) {
             M2C_FIELD(temp_r4_3, M2C_UNK (**)(void *, void *), 0x34)(temp_r30, temp_r4_3);
         }
     }
-    fn_8013F8EC(M2C_FIELD(self, s32 *, 0x1C));
-    M2C_FIELD(M2C_FIELD(lbl_801A6F78, void **, 0x14), M2C_UNK (**)(void *, void *), 0x30)(self, M2C_FIELD(lbl_801A6F78, void **, 0x14));
+    fn_8013F8EC(M2C_FIELD((void *)self, s32 *, 0x1C));
+    M2C_FIELD(M2C_FIELD(lbl_801A6F78, void **, 0x14), M2C_UNK (**)(void *, void *), 0x30)((void *)self, M2C_FIELD(lbl_801A6F78, void **, 0x14));
 }
 
 void fn_801575A8(void) {
@@ -16456,11 +16451,15 @@ void fn_801584C4(char *obj, s32 val) {
     if (obj == NULL) {
         fn_801615F4(lbl_801A7218, 0x244, &lbl_801FF318);
     }
-    if (*(s32 *)(obj + 0x1c) != 0 && val != 0) {
-        return;
+    if (*(s32 *)(obj + 0x1c) != 0) {
+        if (val != 0) {
+            return;
+        }
     }
-    if (*(s32 *)(obj + 0x1c) == 0 && val == 0) {
-        return;
+    if (*(s32 *)(obj + 0x1c) == 0) {
+        if (val == 0) {
+            return;
+        }
     }
     *(s32 *)(obj + 0x1c) = val;
     if (val != 0) {
@@ -16480,11 +16479,11 @@ void fn_8015857C(void **head, void *item) {
     void **p;
     if (head != NULL) {
         if (item == NULL) {
-            goto end;
+            return;
         }
         for (p = *head; p != NULL; p = (void **)*p) {
             if (p[1] == item) {
-                goto end;
+                return;
             }
         }
         *head = fn_801579CC(*head, item);
@@ -16496,7 +16495,6 @@ void fn_8015857C(void **head, void *item) {
             }
         }
     }
-end:;
 }
 
 void fn_80158628(void **arg0, void *arg1) {
@@ -17152,8 +17150,9 @@ void fn_8015B008(void) {
 
 int fn_8015B08C(Cls8015B08C *self) {
     extern void fn_8015A92C(void *);
-    Cls8015B08C *s = self;
     void *obj = self;
+    Cls8015B08C *s;
+    s = self;
     if (!(self->f4 & 1)) {
         s->f0();
     }
