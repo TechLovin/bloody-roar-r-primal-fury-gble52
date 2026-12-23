@@ -6608,16 +6608,20 @@ void fn_8014280C(void *arg0) {
     extern char lbl_801A5FF8[];
     char *self = (char *)arg0;
     void **obj;
-    u16 v;
-    s32 r;
+    s32 pad[2];
     fn_8013F8EC(*(s32 *)(self + 0x48));
     obj = self != NULL ? *(void ***)(self + 0x18) : NULL;
     if (obj != NULL) {
-        v = *(u16 *)((u8 *)obj + 4);
-        r = (v == 0xFFFF);
-        if (r == 0) {
+        int r;
+        u16 v = *(u16 *)((u8 *)obj + 4);
+        r = ((u16)0xFFFF == v);
+        switch (r) {
+        case 0:
             *(u16 *)((u8 *)obj + 4) = v - 1;
             r = (v == 0);
+            break;
+        default:
+            break;
         }
         if (r != 0 && obj != NULL) {
             (*(void (**)(void *))((u8 *)obj[0] + 0x30))(obj);
@@ -6626,11 +6630,16 @@ void fn_8014280C(void *arg0) {
     }
     obj = self != NULL ? *(void ***)(self + 0x1C) : NULL;
     if (obj != NULL) {
-        v = *(u16 *)((u8 *)obj + 4);
-        r = (v == 0xFFFF);
-        if (r == 0) {
+        int r;
+        u16 v = *(u16 *)((u8 *)obj + 4);
+        r = ((u16)0xFFFF == v);
+        switch (r) {
+        case 0:
             *(u16 *)((u8 *)obj + 4) = v - 1;
             r = (v == 0);
+            break;
+        default:
+            break;
         }
         if (r != 0 && obj != NULL) {
             (*(void (**)(void *))((u8 *)obj[0] + 0x30))(obj);
@@ -9772,20 +9781,37 @@ void fn_80149B84(void *arg0) {
     Nd *o = arg0;
     Nd *c;
     u32 fl;
+    u32 t;
+    s32 r;
 
-    if (o == NULL) return;
-    if (chk80149B84(o)) return;
-    fl = o->flags;
-    if (fl & 0x800000) {
-        if (fl & 0x01000000) return;
-        c = o->parent;
-        if (c == NULL) return;
-        if (!chk80149B84(c)) return;
-        o->flags |= 0x40;
-    } else {
-        c = o->parent;
-        if ((c != NULL && (c->flags & 0x40)) || (fl & 0x600000) == 0x200000 || (fl & 0x600000) == 0x400000 || (fl & 0x600000) == 0x600000 || *(u32 *)((u8 *)o + 0x80) != 0) {
-            o->flags |= 0x40;
+    if (o != NULL) {
+        if (o == NULL) {
+            fn_801615F4(&lbl_801FF148, 0x232, &lbl_801FF150);
+        }
+        fl = o->flags;
+        t = fl & 0x800000;
+        r = (t == 0 && (fl & 0x40));
+        if (r == 0) {
+            if (t != 0) {
+                if (!(fl & 0x01000000)) {
+                    c = o->parent;
+                    if (c != NULL) {
+                        if (c == NULL) {
+                            fn_801615F4(&lbl_801FF148, 0x232, &lbl_801FF150);
+                        }
+                        fl = c->flags;
+                        r = (!(fl & 0x800000) && (fl & 0x40));
+                        if (r != 0) {
+                            o->flags |= 0x40;
+                        }
+                    }
+                }
+            } else {
+                c = o->parent;
+                if ((c != NULL && (c->flags & 0x40)) || (fl & 0x600000) == 0x200000 || (fl & 0x600000) == 0x400000 || (fl & 0x600000) == 0x600000 || *(u32 *)((u8 *)o + 0x80) != 0) {
+                    o->flags |= 0x40;
+                }
+            }
         }
     }
 }
