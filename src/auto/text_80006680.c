@@ -67572,9 +67572,9 @@ s32 fn_800C8FB4(s32 arg0, void *arg1v, void *arg2v, void *arg3v, void *arg4v) {
     extern s32 fn_800EEF54(const char *, void *);
     extern void fn_800ED4AC(void *, void *, s32, s32, s32, ...);
     char *node;
-    char *cnt;
     char *arg1 = arg1v;
     s32 n;
+    char *cnt;
     char *t;
     s32 *f;
     char *e;
@@ -68121,7 +68121,7 @@ extern char lbl_801FEE90[1];
 #pragma push
 #pragma dont_inline on
 void fn_800C9E4C(void *arg0, S9E4C *arg1, s32 arg2, s32 arg3) {
-    extern char lbl_801FEE90[1];
+    extern void fn_8011AF54(void *, s32, u16, u16, s32, s32, s32, s32);
     char sp20[16];
     u32 type = arg1->type;
 
@@ -68136,7 +68136,7 @@ void fn_800C9E4C(void *arg0, S9E4C *arg1, s32 arg2, s32 arg3) {
         break;
     }
     case 0: case 1: case 2: case 3: case 4: case 5: case 6: case 14:
-        fn_8011AF54(arg0, arg1->items[arg2], (u16)arg1->unkC, (u16)arg1->unk10, type, 0, 0, 0);
+        fn_8011AF54(arg0, arg1->items[arg2], (u16)arg1->unkC, (u16)arg1->unk10, arg1->type, 0, 0, 0);
         break;
     default:
         fn_801615F4(lbl_8019A930, 0x140, lbl_801FEE90);
@@ -71391,8 +71391,11 @@ E7BC *fn_800DB7BC(s32 *arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4) {
         p->unk0 &= ~8;
     }
     m = fn_80007870(lbl_801A8760, p->unk54 * 0x10);
-    p->unk44 = m;
-    p->unk48 = m + p->unk54 * 0xC;
+    {
+        E7BC *q = p;
+        q->unk44 = m;
+        q->unk48 = m + q->unk54 * 0xC;
+    }
     return p;
 }
 
