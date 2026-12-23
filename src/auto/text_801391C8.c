@@ -691,15 +691,17 @@ typedef struct { u8 p0[4]; void *owner; f32 f8, fC, f10; } A2FC_P;
 typedef struct { u8 p0[0x14]; u32 flags; u8 p18[0x2C]; f32 f44, f48, f4C, f50, f54, f58, f5C, f60, f64, f68, f6C, f70; } A2FC_B;
 typedef struct { u8 p0[0x10]; A2FC_B *f10; u8 p14[2]; u16 f16; u8 p18[0xC]; f32 f24, f28, f2C, f30, f34, f38; u8 p3C[0x18]; A2FC_P *f54; u8 p58[8]; f32 f60, f64, f68; } A2FC_O;
 extern void fn_801615F4(void *, int, void *);
-static inline int act2FC(A2FC_B *o) {
-    if (o == 0) {
-        fn_801615F4(&lbl_801FF42C, 0x232, &lbl_801FF434);
-    }
-    return !(o->flags & 0x800000) && (o->flags & 0x40);
-}
 static inline void chk2FC(A2FC_B *o) {
+    s32 r;
     if (o != 0) {
-        if (act2FC(o)) {
+        if (o == 0) {
+            fn_801615F4(&lbl_801FF42C, 0x232, &lbl_801FF434);
+        }
+        r = 0;
+        if (!(o->flags & 0x800000) && (o->flags & 0x40)) {
+            r = 1;
+        }
+        if (r) {
             fn_8014D598(o);
         }
     }
@@ -21417,21 +21419,7 @@ void fn_8016A2FC(A2FC_O *o) {
     f32 x, y, z;
     if (o->f16 & 0x200) {
         if ((b = o->f10) != 0) {
-            if (b != 0) {
-                s32 r;
-                u32 fl;
-                if (b == 0) {
-                    fn_801615F4(&lbl_801FF42C, 0x232, &lbl_801FF434);
-                }
-                r = 0;
-                fl = b->flags;
-                if (!(fl & 0x800000) && (fl & 0x40)) {
-                    r = 1;
-                }
-                if (r) {
-                    fn_8014D598(b);
-                }
-            }
+            chk2FC(b);
             if ((o->f16 & 0x100) && o->f54 != 0) {
                 if (o->f54->owner == o) {
                     o->f54->f8 = b->f50;
