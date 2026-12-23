@@ -3,6 +3,12 @@
 
 typedef struct { u8 pad0[0x18]; s32 f18; } T18;
 typedef struct { f32 x, y, z; } V3q;
+static inline void put16_snd(u8 **pp, u32 v) {
+    u8 *q = *pp;
+    q[1] = v;
+    q[0] = v >> 8;
+    *pp += 2;
+}
 typedef struct { s32 f0; } Fn8002E1D0Arg;
 static inline s32 cnt80013(u32 *p) {
     s32 n = 0;
@@ -19133,9 +19139,9 @@ void fn_8002A064(u8 *arg0, void *arg1, u32 *arg2) {
     void fn_8002A130(s32 *, s32, u8, u32 *);
     s32 *sp18;
     s32 *sp14;
-    u8 *p = *(u8 **)(*(u8 **)(arg0 + 0x10) + 0x38);
-    s32 ok;
     u8 op;
+    s32 ok;
+    u8 *p = *(u8 **)(*(u8 **)(arg0 + 0x10) + 0x38);
     if ((*(u32 *)(lbl_801AB6B0 + 0xC) & 1) && p != 0 && *(s32 *)(lbl_801AB6B0 + 8) == *(s32 *)(p + 4)
         && ((*(u32 *)(lbl_801AB6B0 + 0xC) & 0x20) || *(s32 *)(p + 0x230) == *(s32 *)(lbl_801AB6B0 + 0x10))) {
         ok = 1;
@@ -20840,7 +20846,7 @@ void fn_8002E124(void *arg0, s32 arg1) {
     lbl_801FF530 = (s32)arg0;
 }
 
-s32 fn_8002E1D0(u8 *arg0, s32 *arg1) {
+s32 fn_8002E1D0(u8 *arg0, Fn8002E1D0Arg *arg1) {
     extern s32 fn_8003DED8(void *);
     extern void fn_8002EE2C(void *, s32 *);
     extern u8 *lbl_801FF530;
@@ -20860,7 +20866,7 @@ s32 fn_8002E1D0(u8 *arg0, s32 *arg1) {
     *(s32 *)(arg0 + 0xEC) = *(s32 *)(lbl_801FF530 + 0x48);
     *(s32 *)(arg0 + 0xF0) = *(s32 *)(lbl_801FF530 + 0x58);
     *(s32 *)(arg0 + 0xF4) = fn_8003DED8(lbl_801FF530);
-    fn_8002EE2C(arg0, &arg1[0]);
+    fn_8002EE2C(arg0, &arg1->f0);
     return 0;
 }
 
@@ -29288,8 +29294,7 @@ void fn_80042844(s32 *p) {
     f[0x29] = f2;
     f1 = lbl_80200710;
     f[0x2A] = f1;
-    f0 = lbl_80200714;
-    f[0x2B] = f0;
+    f[0x2B] = lbl_80200714;
     f[0x2C] = f2;
     f[0x2D] = f1;
     f[0x2E] = f2;
@@ -37234,18 +37239,17 @@ s32 fn_8005C084(s32 arg0) {
 void fn_8005C244(s32 arg0) {
     u8 *b = lbl_80181170;
     s32 h;
-    Obj6C *p;
-    char *q;
+    Obj6CB *p;
     fn_8000CAD4(0x2000);
     h = fn_8000E06C(b + 0x1D0C, 0);
     fn_800A5AC4(fn_8001A3C4((s32)(b + 0x1D20), 0x800), 0x6F);
     fn_800A5AC4(fn_8001A3C4((s32)(b + 0x1D30), 0x800), 0x69);
     fn_8000E338(h);
     fn_8000CAD4(0);
-    p = fn_8006C780((s32)(b + 0x1D40), 5, 0);
-    if (p == 0) return;
-    q = p->f18;
-    *(s32 *)(q + 0x68) = arg0;
+    p = (Obj6CB *)fn_8006C780((s32)(b + 0x1D40), 5, 0);
+    if (p != 0) {
+        p->f18->f68 = arg0;
+    }
 }
 
 s32 fn_8005C2F4(u8 *arg0, s32 arg1) {
