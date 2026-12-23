@@ -68117,7 +68117,7 @@ extern void fn_8011B1C8(void *, s32, u16, u16, s32, s32, s32, s32, s32);
 extern void fn_8011B5A8(void *, s32, s32, u16);
 extern void fn_8011B5F0(void *, s32);
 extern char lbl_8019A930[];
-extern char lbl_801FEE90[];
+extern char lbl_801FEE90[1];
 #pragma push
 #pragma dont_inline on
 void fn_800C9E4C(void *arg0, S9E4C *arg1, s32 arg2, s32 arg3) {
