@@ -652,6 +652,15 @@ s32 fn_80100474(void *);
 extern u32 lbl_801D0AA0[4];
 extern void *__peReg;
 extern void *gx;
+typedef struct GXD {
+    u8 pad0[2];
+    u16 f2;
+    u8 pad4[0x120 - 4];
+    u32 f120;
+    u32 f124;
+    u8 pad128[0x204 - 0x128];
+    u32 f204;
+} GXD;
 extern void *__cpReg;
 extern s32 lbl_801FFC60, lbl_801FFC64;
 extern u8 lbl_801FFC6C;
@@ -5470,7 +5479,7 @@ void fn_800FA72C(MQ *mq, void *msgArray, s32 msgCount) {
     mq->msgCount = msgCount;
     mq->usedCount = 0;
 }
-#pragma scheduling reset
+#pragma peephole off
 s32 fn_800FA78C(MsgQ *mq, void *msg, s32 flags) {
     s32 en = OSDisableInterrupts();
     while (mq->msgCount <= mq->usedCount) {
@@ -5487,7 +5496,6 @@ s32 fn_800FA78C(MsgQ *mq, void *msg, s32 flags) {
     return 1;
 }
 #pragma peephole reset
-#pragma scheduling reset
 s32 fn_800FA854(MsgQ *mq, void **msg, s32 flags) {
     s32 block;
     s32 en;
@@ -7613,7 +7621,8 @@ s32 EXIDeselect(s32 chan) {
 }
 #pragma scheduling reset
 void EXIIntrruptHandler(s16 irq, void *ctx) {
-    struct { FullCtx c; u8 pad[16]; } sp;
+    u32 pad[2];
+    struct { FullCtx c; u8 pad[8]; } sp;
     s32 chan = (irq - 9) / 3;
     void (*cb)(s32, void *);
     u32 v = __EXIRegs[chan * 5];
@@ -11580,6 +11589,7 @@ s32 fn_80107388(s32 a0, void *arg1, s32 arg2, s32 arg3, void *arg4) {
     extern void *lbl_801FFAC8;
     extern s32 lbl_801FFAD4;
     u32 *arg0 = (u32 *)a0;
+    s32 pad[2];
     s32 r;
     s32 ints;
     arg0[2] = 4;
