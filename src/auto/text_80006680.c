@@ -15716,12 +15716,13 @@ static inline void inc_80022310(s32 off) {
 }
 #pragma dont_inline on
 void fn_80022310(s32 arg0) {
-    s32 *p = (s32 *)(lbl_801AA6A0 + 0x8F0);
-    *p += 1;
-    if (arg0 != 0) {
-        s32 *q = (s32 *)(lbl_801AA6A0 + 0x8F4);
-        *q += 1;
+    s32 a = *(s32 *)(lbl_801AA6A0 + 0x8F0);
+    *(s32 *)(lbl_801AA6A0 + 0x8F0) = a + 1;
+    if (arg0 == 0) {
+        return;
     }
+    a = *(s32 *)(lbl_801AA6A0 + 0x8F4);
+    *(s32 *)(lbl_801AA6A0 + 0x8F4) = a + 1;
 }
 #pragma dont_inline reset
 
@@ -35437,10 +35438,6 @@ s32 fn_80055BD0(s32 *a, u8 *b, s32 c) {
     s32 n;
     s32 j;
     s32 i;
-    u8 *s;
-    s32 *q;
-    s32 *t1;
-    s32 *t2;
     if (a[0] & 0x20) {
         ret = 0;
     } else if (lbl_801AAFF8.f10 == 2 && *(s32 *)(b + 0x150) != 0) {
@@ -35456,22 +35453,15 @@ s32 fn_80055BD0(s32 *a, u8 *b, s32 c) {
     if (ret != 0) {
         return -1;
     }
-    s = (u8 *)&lbl_801AAFF8;
-    q = a;
-    t1 = lbl_801AC170;
-    t2 = lbl_801AC180;
     for (i = 0; i < lbl_801AAFF8.f54; i++) {
-        if ((*(u16 *)(s + 0xA4) & 1) && q[0xE] == 2 && *(s16 *)(s + 0xAA) == 2) {
-            q[0xE] = 1;
-            q[0x12] = 0;
-            q[0x16] = fn_80052580((void *)a, *t1);
-            q[0x1A] = *t2;
+        u8 *s = (u8 *)&lbl_801AAFF8 + i * 0x170;
+        if ((*(u16 *)(s + 0xA4) & 1) && a[0xE + i] == 2 && *(s16 *)(s + 0xAA) == 2) {
+            a[0xE + i] = 1;
+            a[0x12 + i] = 0;
+            a[0x16 + i] = fn_80052580((void *)a, lbl_801AC170[i]);
+            a[0x1A + i] = lbl_801AC180[i];
             fn_80058130(a, b, i);
         }
-        s += 0x170;
-        q++;
-        t1++;
-        t2++;
     }
     switch (a[2]) {
     case 0:
@@ -40430,10 +40420,12 @@ s32 fn_8006AC4C(u8 *arg0, s32 arg1) {
     s32 n;
     switch (arg1) {
     case 1:
-        for (i = 0; i < 0x17; i++) {
+        i = 0;
+        while (i < 0x17) {
             e = *(u8 **)(p + 0x28 + i * 4);
             *(s32 *)(e + 0x5c) = 0;
             *(u32 *)(e + 4) |= 0x10000;
+            i++;
         }
         e = *(u8 **)(p + 0x28);
         *(s32 *)(e + 0x64) = 0x16;
@@ -57884,13 +57876,12 @@ void fn_800AD608(u8 *arg0, f32 *arg1) {
     f32 sp1F4[16], sp1B4[16], sp174[16], sp134[16], spF4[16], spB4[16], sp74[16], sp34[16];
     f32 pad[9];
     f32 f31, f30, f29, f28;
-    u16 key;
+    u16 key = *(u16 *)(arg0 + 0x26);
     u8 *t = lbl_801AEEC0;
     u32 r3 = 0;
-    key = *(u16 *)(arg0 + 0x26);
     if (key != 0) {
+        u32 j = r3;
         u16 *k = *(u16 **)(t + 8);
-        u32 j = 0;
         for (; j < *(u16 *)(t + 2); j++, k++) {
             if (key == *k) {
                 r3 = (*(u32 **)(t + 4))[j];
@@ -57959,8 +57950,7 @@ void fn_800AD608(u8 *arg0, f32 *arg1) {
         f31 = -(f29 * lbl_80201144);
         f29 += f31;
     } else {
-        f30 = lbl_8020114C;
-        f31 = f30;
+        f31 = f30 = lbl_8020114C;
     }
     if (*(u16 *)(arg0 + 4) & 0x400) {
         fn_8011DB5C(sp1B4);
@@ -62404,6 +62394,7 @@ BcNode *fn_800BC648(char *arg0, char *arg1, s32 arg2) {
     Ent *ents;
     char *dot;
     s32 st;
+    s32 off;
     s32 i;
     s32 k;
 
@@ -62433,21 +62424,31 @@ BcNode *fn_800BC648(char *arg0, char *arg1, s32 arg2) {
     }
     fn_800EF0E8(sp18, arg0);
     fn_800EF078(sp18, &lbl_801FED80);
-    arg2 = n * 0x124;
-    if (fn_80115EA8(sp18, (char *)lbl_801FF794 + arg2) == 1) {
-        do {
-            char *e = (char *)lbl_801FF794 + arg2;
+    off = n * 0x124;
+    if (fn_80115EA8(sp18, (char *)lbl_801FF794 + off) == 1) {
+        if (arg1 != NULL && !(*(u32 *)lbl_801FF794 & 1)) {
+            dot = fn_800EEEDC((char *)lbl_801FF794 + (off + 0x24), 0x2E);
+            if (dot != NULL && fn_800EEF54(dot + 1, arg1) == 0) {
+                n = 1;
+            }
+        } else {
+            n = 1;
+        }
+        off = n * 0x124;
+        while (fn_80115FA0((char *)lbl_801FF794 + off) == 1) {
+            char *e = (char *)lbl_801FF794 + off;
             if (arg1 != NULL && !(*(u32 *)e & 1)) {
                 dot = fn_800EEEDC(e + 0x24, 0x2E);
                 if (dot != NULL && fn_800EEF54(dot + 1, arg1) == 0) {
                     n++;
-                    arg2 = n * 0x124;
+                    off += 0x124;
                 }
             } else {
                 n++;
-                arg2 = n * 0x124;
+                off += 0x124;
             }
-        } while (n < 0x100 && fn_80115FA0((char *)lbl_801FF794 + arg2) == 1);
+            if (n >= 0x100) break;
+        }
         r30 = fn_80007870(lbl_801A8760, 0x80);
         ents = fn_80007870(lbl_801A8760, n * 0x124);
         if (ents != NULL && r30 != NULL) {
@@ -65286,13 +65287,13 @@ s32 fn_800C2104(SaveCtx *arg0, s32 arg1, s32 *arg2, u8 *arg3) {
                 r = fn_800BF5A8(tbl + 0x20);
                 *arg2 = fn_800BF068(0, tbl + 0x20, r, lbl_801FF810, fn_800BDB44(0) * 2);
                 for (r = 2; r < 4; r++) {
-                    fn_800C52D8((s32 *)(tbl + (r << 2)) + 0xC8, r);
+                    fn_800C52D8((s32 *)((u8 *)&lbl_80197A98 + (r << 2)) + 0xC8, r);
                 }
             } else {
                 r = fn_800BF5A8(tbl + 0x190);
                 *arg2 = fn_800BF068(0, tbl + 0x190, r, lbl_801FF810, fn_800BDB44(0) * 2);
                 for (r = 2; r < 4; r++) {
-                    fn_800C52D8((s32 *)(tbl + (r << 2)) + 0xC8, r);
+                    fn_800C52D8((s32 *)((u8 *)&lbl_80197A98 + (r << 2)) + 0xC8, r);
                 }
             }
             if (*arg2 != 0) {
@@ -65410,7 +65411,6 @@ s32 fn_800C2104(SaveCtx *arg0, s32 arg1, s32 *arg2, u8 *arg3) {
     return 0;
 }
 
-#pragma peephole off
 s32 fn_800C2FE4(void *ctx, s32 arg1, s32 *cmd) {
     extern s32 fn_800C3DD0(s32);
     extern s32 fn_800C3E04(s32);
@@ -77409,10 +77409,10 @@ u8 *fn_800E97DC(u8 *p, u32 n) {
     extern void fn_801774F8(void *, s32, s32);
     extern void *memset(void *, int, u32);
     u8 sp10[4];
-    u32 c, a, b, total, d, size;
-    s32 i;
-    s32 cur;
     u8 *g = lbl_801CA390;
+    u32 c, a, b, total, d, size;
+    u32 i;
+    s32 cur;
 
     *(u16 *)(p + 0x15A) = 0;
     fn_800EB5F4(p, 0x44);
