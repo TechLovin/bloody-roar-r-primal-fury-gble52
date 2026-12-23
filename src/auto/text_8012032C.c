@@ -20,7 +20,7 @@ extern s32 fn_8012F07C(u16, u16, u32, void *, int, u8);
 extern s32 fn_8012F1BC(u16, u16, u32, void *, u8);
 
 extern s32 fn_8011EE88(u32);
-typedef struct Spawn { u32 flags; u32 a; u32 b; u16 c; u16 d; u8 e; u8 pad[7]; u8 g; u8 pad2[15]; } Spawn;
+typedef struct Spawn { u32 flags; u32 a; u32 b; u16 c; u16 d; u8 e; u8 pad[7]; u8 g; u8 pad2[7]; } Spawn;
 typedef struct Copy40 { u32 w[10]; } Copy40;
 
 static inline s32 lookup(u32 h) {
