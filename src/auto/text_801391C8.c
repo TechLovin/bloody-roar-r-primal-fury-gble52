@@ -782,6 +782,13 @@ static inline void chk91E0(O91E0b *o) {
         }
     }
 }
+static inline s32 isX91E0(O91E0b *o) {
+    s32 r = 0;
+    if (!(o->flags & 0x800000) && (o->flags & 0x40)) {
+        r = 1;
+    }
+    return r;
+}
 extern u8 lbl_801FF228;
 extern u8 lbl_801A6BE0[];
 extern void fn_801022D4(void *);
@@ -12454,14 +12461,12 @@ void fn_8014FA58(void *arg0) {
     s32 r28 = 0;
     s32 i = fa58_find(e, 6);
     if (i != -1) {
-        volatile s32 dummy;
         s32 off = i * 0x60;
-        u8 *q = p + off;
-        fn_80102B8C(*(s32 *)(q + 0x1458));
-        q += 0x1400;
+        r28 = (s32)(p + off) + 0x1400;
+        fn_80102B8C(*(s32 *)(p + off + 0x1458));
         if (*(u8 *)(p + off + 0x14B4) != 0) {
-            fn_801022D4(q + 0x60);
-            fn_80102BF8(*(s32 *)(q + 0x9C));
+            fn_801022D4((u8 *)r28 + 0x60);
+            fn_80102BF8(*(s32 *)((u8 *)r28 + 0x9C));
         }
         r5 = 1;
         r28 = 1;
@@ -14157,19 +14162,19 @@ u32 fn_80153FC0(void *p, u32 count) {
     u32 bytes;
     char *blk;
     s32 i;
-    u32 start, end, avail;
+    u32 end, avail;
     if (pool == NULL) {
         fn_801615F4(&g[4], 0xED, &lbl_801FF250);
     }
     bytes = pool->size * count;
     if (g[0] != 0) {
+        u32 *cur = &g[1];
         end = g[0] + g[2];
-        start = (g[1] + pool->align) & ~pool->align;
-        blk = (char *)start;
-        if (start > end) {
+        blk = (char *)((g[1] + pool->align) & ~pool->align);
+        if ((u32)blk > end) {
             return 0;
         }
-        avail = end - start;
+        avail = end - (u32)blk;
         if (avail < bytes) {
             bytes = avail - (avail % pool->size);
         }
@@ -14177,8 +14182,8 @@ u32 fn_80153FC0(void *p, u32 count) {
         if (count == 0) {
             return 0;
         }
-        g[1] = start + bytes;
-        g[3] = end - g[1];
+        *cur = (u32)blk + bytes;
+        g[3] = end - *cur;
     } else {
         blk = (char *)fn_80157BD0(bytes);
         if (blk == NULL) {
