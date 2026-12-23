@@ -47680,9 +47680,8 @@ void fn_8008CF5C(void) {
     }
     if (lbl_801A8C34[10] & 0x1000) {
         lbl_801FEA18 = lbl_80200E20;
-        lbl_801FEA1C = lbl_80200E44;
+        lbl_801FEA1C = lbl_801FEA24 = lbl_80200E44;
         lbl_801FEA20 = lbl_80200E50;
-        lbl_801FEA24 = lbl_80200E44;
         lbl_801FEA28 = lbl_80200DF4;
     }
     fn_80008924(lbl_8018863C, lbl_801FEA18, lbl_801FEA1C, lbl_801FEA20);
