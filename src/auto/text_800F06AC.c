@@ -7215,7 +7215,7 @@ typedef struct CThr_800FD558 {
     u32 *stackEnd;
 } CThr_800FD558;
 typedef struct CQ_800FD558 { CThr_800FD558 *head; CThr_800FD558 *tail; } CQ_800FD558;
-#define ARPT(line, off, cond) if (!(cond)) { OSReport(lbl_8019FF70 + (off), line); fn_800F8BAC(lbl_8019FF70 + 0x60, line, &lbl_801FEF40); }
+#define ARPT(line, off, cond) if (!(cond)) { OSReport(s + (off), line); fn_800F8BAC(s + 0x60, line, &lbl_801FEF40); }
 extern char lbl_801FEF40;
 static inline s32 EffPrio_800FD558(CThr_800FD558 *t) {
     s32 p = t->base;
@@ -7248,6 +7248,7 @@ s32 fn_800FD558(void) {
     CQ_800FD558 *act = (CQ_800FD558 *)0x800000DC;
     CQ_800FD558 *rq = (CQ_800FD558 *)RunQueue_801CFE58;
     CThr_800FD558 *thread;
+    char *s = lbl_8019FF70;
     s32 cc = 0;
     s32 en = OSDisableInterrupts();
     s32 i;
@@ -7300,8 +7301,8 @@ s32 fn_800FD558(void) {
             ARPT(0x5a6, 0x720, thread->mutex == 0 && thread->pad2F8 == 0);
             break;
         default:
-            OSReport(lbl_8019FF70 + 0x788, thread);
-            fn_800F8BAC(lbl_8019FF70 + 0x60, 0x5AC, &lbl_801FEF40);
+            OSReport(s + 0x788, thread);
+            fn_800F8BAC(s + 0x60, 0x5AC, &lbl_801FEF40);
             break;
         }
         ARPT(0x5b1, 0x7D0, fn_800FAFA0((N800FAF *)thread));
