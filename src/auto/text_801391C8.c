@@ -24896,13 +24896,3 @@ extern f32 lbl_80201CC4;
 extern f32 lbl_80201CC8;
 extern f32 lbl_80201CCC;
 extern f32 lbl_80201CD0;
-static inline s32 hexv(s32 c) {
-    if (c < 0x47) {
-        if (c < 10) {
-            if (c >= 0) return c - 0x30;
-        } else if (c >= 0x41) return c - 0x37;
-    } else if (c < 0x67) {
-        if (c >= 0x61) return c - 0x57;
-    }
-    return 0;
-}
