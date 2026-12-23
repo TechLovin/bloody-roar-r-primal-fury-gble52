@@ -13211,9 +13211,9 @@ void fn_80151C04(u8 arg0) {
 }
 
 void fn_80151C9C(void) {
-    QNode *next;
-    s32 en;
     QList *q;
+    s32 en;
+    QNode *next;
     QNode *n;
     s32 i;
     for (i = 0; i < 4; i++) {
@@ -13398,7 +13398,7 @@ f32 fn_801522FC(f32 farg0, f32 farg1, f32 farg2, f32 farg3, f32 farg4, f32 farg5
     f32 d = a * (b * farg1);
     f32 f = d - c;
     f32 g = lbl_80201CB8 * d * farg0;
-    f32 e = lbl_80201CBC * a * b;
+    f32 e = lbl_80201CBC * b * a;
     return (farg5 * f) + ((farg4 * (farg1 + (f - c))) + ((farg2 * (lbl_80201CC0 + (g - e))) + (farg3 * (-g + e))));
 }
 
@@ -22257,17 +22257,14 @@ s32 fn_8017075C(RcObj *arg0, RcObj *arg1) {
 }
 
 s32 fn_80170798(RcObj *arg0) {
-    RcObj *q;
     RcObj *p;
     u32 r;
-    q = arg0->unk8C;
-    if (q == NULL) {
+    if (arg0->unk8C == NULL) {
         return -1;
     }
-    r = --q->refs;
+    r = --arg0->unk8C->refs;
     if (r == 0) {
-        p = arg0->unk8C;
-        if (p->dtor != NULL) {
+        if ((p = arg0->unk8C)->dtor != NULL) {
             p->dtor(p);
         }
         p->next = lbl_802000D8;
