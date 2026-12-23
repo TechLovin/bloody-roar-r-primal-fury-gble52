@@ -20868,6 +20868,7 @@ void __GXSetTmemConfig(s32 arg0) {
     }
 }
 
+#pragma scheduling off
 void fn_8011BCEC(u32 a, u32 b, u32 c, u32 d, u32 e, u32 f, u32 g, u32 h, u8 i, u32 j) {
     u32 v = b;
     v = (v & ~0xC) | (c << 2);
@@ -20883,7 +20884,7 @@ void fn_8011BCEC(u32 a, u32 b, u32 c, u32 d, u32 e, u32 f, u32 g, u32 h, u8 i, u
     GXWGFifo.u32 = v;
     ((u16 *)gx)[1] = 0;
 }
-
+#pragma scheduling reset
 extern f32 lbl_80201880;
 void fn_8011BD88(s32 id, f32 *offset, s32 scaleExp) {
     s32 mtxId;
@@ -22097,4 +22098,3 @@ typedef struct ThreadQ2 {
     s32 c;
     s32 d;
 } ThreadQ2;
-typedef struct { s32 used; u8 pad0[0xC]; u16 count; u8 pad1[0x76]; u16 *tbl; u8 pad2[0x84]; } fn_8010ECD8_Ent;
