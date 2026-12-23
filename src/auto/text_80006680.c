@@ -13,6 +13,7 @@ extern f32 lbl_80200E50;
 extern f32 lbl_80200E54;
 extern char lbl_8018863C[];
 extern char lbl_801885FC[];
+typedef struct { u16 cnt; u8 pad[0x30]; } CntEnt;
 typedef struct { u8 pad0[0x18]; s32 f18; } T18;
 typedef struct { f32 x, y, z; } V3q;
 extern f32 lbl_8020070C;
