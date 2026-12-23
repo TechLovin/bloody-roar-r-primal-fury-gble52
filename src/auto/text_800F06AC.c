@@ -3730,7 +3730,7 @@ void OSInit(void) {
         } else {
             BI->consoleType = 1;
         }
-        BI->consoleType += (*(u32 *)0xCC00302C >> 28);
+        BI->consoleType += (__PIRegsOSInit[0x2C / 4] >> 28);
         if (__OSInIPL == 0) {
             __OSInitMemoryProtection();
         }
@@ -4205,10 +4205,10 @@ s32 fn_800F76DC(s32 heap) {
     extern s32 lbl_801FF95C;
     extern u32 lbl_801FF960;
     extern u32 lbl_801FF964;
-    FHeap *hd;
-    FreeCell *cell;
     s32 total = 0;
     s32 free = 0;
+    FHeap *hd;
+    FreeCell *cell;
     char *s = lbl_8019E8E0;
 
     if (lbl_801FF958 == 0) {
