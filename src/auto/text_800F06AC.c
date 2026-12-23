@@ -653,6 +653,7 @@ extern LH *lbl_801FFCA0;
 extern LN *lbl_801FFCA4;
 typedef union { u8 u8; u16 u16; u32 u32; f32 f32; } GXWGPipe;
 extern volatile GXWGPipe GXWGFifo : 0xCC008000;
+static inline void wr61(u32 v) { GXWGFifo.u8 = 0x61; GXWGFifo.u32 = v; }
 void fn_8011DBD4(void *, void *);
 void fn_8011E094();
 void fn_8011DC3C(void *, void *);
