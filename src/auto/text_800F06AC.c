@@ -19,18 +19,6 @@ extern u8 gxData_801D3340[];
 typedef struct { u8 hi : 4; u8 lo : 4; } Nib;
 typedef struct QN { int pad0; int pad1; struct QN* a8; struct QN* aC; struct QN* prev; struct QN* next; } QN;
 
-extern s32 OSDisableInterrupts(void);
-extern void OSRestoreInterrupts(s32);
-static inline void fn_8010D258_put(s32 *c, s32 v) {
-    s32 en = OSDisableInterrupts();
-    if (c[0] != 0) {
-        c[1] = v;
-    } else if (c[1] == -1) {
-        c[1] = v;
-    }
-    OSRestoreInterrupts(en);
-}
-
 typedef struct VIHV {
     s16 DispPosX;
     u16 DispPosY;
@@ -14494,9 +14482,7 @@ s32 fn_8010D258(s32 arg0, s32 *arg1, s32 *arg2) {
     u8 *dir;
     u8 *ent;
     u16 i;
-    s32 en;
     s32 r;
-    s32 pad[2];
 
     r = fn_8010D10C(arg0, (void **)&cb);
     if (r < 0) {
@@ -14505,14 +14491,7 @@ s32 fn_8010D258(s32 arg0, s32 *arg1, s32 *arg2) {
     dir = (u8 *)fn_8010EA1C(cb);
     ent = (u8 *)fn_8010EE20(cb);
     if (dir == 0 || ent == 0) {
-        s32 *c = cb;
-        en = OSDisableInterrupts();
-        if (c[0] != 0) {
-            c[1] = -6;
-        } else if (c[1] == -1) {
-            c[1] = -6;
-        }
-        OSRestoreInterrupts(en);
+        fn_8010D258_put(cb, -6);
         return -6;
     }
     if (arg1 != 0) {
@@ -14527,16 +14506,7 @@ s32 fn_8010D258(s32 arg0, s32 *arg1, s32 *arg2) {
             ent += 0x40;
         }
     }
-    {
-        s32 *c = cb;
-        en = OSDisableInterrupts();
-        if (c[0] != 0) {
-            c[1] = 0;
-        } else if (c[1] == -1) {
-            c[1] = 0;
-        }
-        OSRestoreInterrupts(en);
-    }
+    fn_8010D258_put(cb, 0);
     return 0;
 }
 
