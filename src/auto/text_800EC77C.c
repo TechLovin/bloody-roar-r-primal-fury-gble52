@@ -1594,8 +1594,7 @@ f64 fn_800EF3C4(f64 x, f64 y) {
     f64 *tbl = lbl_8017A5B8;
     f64 z, ax, z_h, z_l, p_h, p_l;
     f64 y1, t1, t2, r, s, t, u, v, w, sgn;
-    s32 j, k, yisint, n, neg;
-    u32 i;
+    s32 j, i, k, yisint, n, neg;
     s32 hx, hy, ix, iy;
     u32 lx, ly;
 
@@ -1848,11 +1847,11 @@ f64 fn_800EFC7C(f64 x, f64 y) {
 }
 
 f64 fn_800EFCA8(f64 x, s32 *eptr) {
-    s32 t, hx, ix, lx;
+    s32 hx, ix, lx, t;
     hx = __HI(x);
     lx = __LO(x);
-    t = 0x7FFFFFFF & hx;
-    ix = t;
+    ix = 0x7FFFFFFF & hx;
+    t = ix;
     *eptr = 0;
     if (t >= 0x7FF00000 || ((ix | lx) == 0)) {
         return x;
