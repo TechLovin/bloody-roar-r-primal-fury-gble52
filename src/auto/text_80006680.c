@@ -42468,10 +42468,9 @@ u32 *fn_8006FBD8(void *a0, u8 *a1, u32 *a2) {
     extern long long fn_800EC510(long long, int);
     extern long long fn_800EC558(long long, int);
     extern char lbl_8018599C[];
-    long long *b;
     long long *a;
+    long long *b;
     char buf[0x100];
-    u32 pad;
     u32 *p = a2;
     switch ((*p >> 16) & 0xFF) {
     case 0: {
@@ -50646,16 +50645,16 @@ s32 fn_80094DF4(u8 *arg0, u16 arg1) {
         break;
     case 2:
         if (!(lbl_801A8C34[9] & 0xF) && fn_8000A720((s16 *)(arg0 + 0xc8), 0, 1, 1) != 0) {
-            q = *(u8 **)(*(u8 **)(o + 0x2c) + 0x2c);
-            f = *(u32 **)(q + 0x34);
-            if (f != 0) {
+            u8 *q2 = *(u8 **)(*(u8 **)(o + 0x2c) + 0x2c);
+            if (*(u32 **)(q2 + 0x34) != 0) {
+                u32 *f2 = *(u32 **)(q2 + 0x34);
                 fl = 0;
                 if (*(s16 *)(arg0 + 0xc8) != 0) fl |= 8;
                 if (*(s16 *)(arg0 + 0xca) != 0) fl |= 4;
                 if (*(s16 *)(arg0 + 0xcc) != 0) fl |= 0x20;
                 if (*(s16 *)(arg0 + 0xce) != 0) fl |= 0x10;
-                *f &= ~0x3C;
-                **(u32 **)(q + 0x34) |= fl;
+                *f2 &= ~0x3C;
+                **(u32 **)(q2 + 0x34) |= fl;
             }
         }
         break;
@@ -50702,16 +50701,16 @@ s32 fn_80094DF4(u8 *arg0, u16 arg1) {
         break;
     case 5:
         if (!(lbl_801A8C34[9] & 0xF) && fn_8000A720((s16 *)(arg0 + 0xce), 0, 1, 1) != 0) {
-            q = *(u8 **)(*(u8 **)(o + 0x2c) + 0x2c);
-            f = *(u32 **)(q + 0x34);
-            if (f != 0) {
+            u8 *q2 = *(u8 **)(*(u8 **)(o + 0x2c) + 0x2c);
+            if (*(u32 **)(q2 + 0x34) != 0) {
+                u32 *f2 = *(u32 **)(q2 + 0x34);
                 fl = 0;
                 if (*(s16 *)(arg0 + 0xc8) != 0) fl |= 8;
                 if (*(s16 *)(arg0 + 0xca) != 0) fl |= 4;
                 if (*(s16 *)(arg0 + 0xcc) != 0) fl |= 0x20;
                 if (*(s16 *)(arg0 + 0xce) != 0) fl |= 0x10;
-                *f &= ~0x3C;
-                **(u32 **)(q + 0x34) |= fl;
+                *f2 &= ~0x3C;
+                **(u32 **)(q2 + 0x34) |= fl;
             }
         }
         break;
