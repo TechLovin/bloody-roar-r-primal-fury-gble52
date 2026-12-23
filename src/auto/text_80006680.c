@@ -17050,17 +17050,17 @@ s32 fn_80024950(s32 arg0) {
 
 #pragma dont_inline on
 s32 fn_800249A8(s32 unused) {
-    u8 *g = (u8 *)&lbl_801AAFF8;
-    s16 *p = (s16 *)(g + 0xA4);
-    s32 cnt = *(s32 *)(g + 0x54);
     s32 n = 0;
+    u8 *g = (u8 *)&lbl_801AAFF8;
+    s32 cnt = *(s32 *)(g + 0x54);
+    u8 *p = g + 0xA4;
     s32 i;
     for (i = 0; i < cnt; i++) {
-        if ((*(u16 *)(g + 0xA4) & 1) && p[3] == 0) {
+        if ((*(u16 *)g[0xA4 - 0xA4 + 0xA4 - 0xA4 + 0] , (*(u16 *)(g + 0xA4) & 1)) && *(s16 *)(p + 6) == 0) {
             n++;
         }
         g += 0x170;
-        p = (s16 *)((u8 *)p + 0x170);
+        p += 0x170;
     }
     return n;
 }
@@ -38826,6 +38826,7 @@ s32 fn_80062E38(void *arg0, s32 arg1) {
     u8 *tbl = (u8 *)&lbl_80178CE8;
     SelA *p = (SelA *)((u8 *)arg0 + 0xAC);
     u8 *rt = (u8 *)&lbl_801AC6B0;
+    s32 pad[2];
     extern s32 fn_800621B4(void *, s32);
     extern s32 fn_80068AD4(void *, s32);
     extern s32 fn_80060B00(void *, s32, s32);
@@ -38954,7 +38955,7 @@ s32 fn_80062E38(void *arg0, s32 arg1) {
         case 7: {
             SelB *q;
             fn_8008F5E8(0x303, -1, 0x7F00, 0);
-            fn_8008F5E8(0x300, FLD(tbl, FLD(rt, 0x18, s16) * 0x64 + FLD(rt, 0x1A, s16) * 2 + 0x30, s16), 0x7F00, 0);
+            fn_8008F5E8(0x300, ((s16 *)(tbl + FLD(rt, 0x18, s16) * 0x64 + FLD(rt, 0x1A, s16) * 2))[24], 0x7F00, 0);
             q = p->f44;
             q->f4 &= 0xFFFF7FFF;
             q->f10 = q->f14 = p->f128;
@@ -38970,8 +38971,6 @@ s32 fn_80062E38(void *arg0, s32 arg1) {
             break;
         case 7:
             fn_8008F5E8(0x303, -1, 0x7F00, 0);
-            break;
-        default:
             break;
         }
     }
@@ -58332,10 +58331,10 @@ void fn_800AD608(u8 *arg0, f32 *arg1) {
     u8 *t = lbl_801AEEC0;
     u32 r3 = 0;
     u16 key = *(u16 *)(arg0 + 0x26);
+    u32 j;
     if (key != 0) {
         u16 *k = *(u16 **)(t + 8);
-        u32 j = r3;
-        for (; j < *(u16 *)(t + 2); j++, k++) {
+        for (j = r3; j < *(u16 *)(t + 2); j++, k++) {
             if (key == *k) {
                 r3 = (*(u32 **)(t + 4))[j];
                 break;
