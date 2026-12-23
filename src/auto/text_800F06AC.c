@@ -3766,8 +3766,10 @@ u32 __OSSetExceptionHandler(u8 type, u32 handler) {
 }
 
 u32 __OSGetExceptionHandler(u8 type) {
-    u32 i = type;
-    return *(u32 *)((u8 *)OSExceptionTable_801FF940 + (i << 2));
+    u32 *tbl = OSExceptionTable_801FF940;
+    u32 off = type;
+    off <<= 2;
+    return *(u32 *)((u8 *)tbl + off);
 }
 
 extern void __sync(void);
@@ -3779,9 +3781,10 @@ void __OSPSInit(void) {
     __mtspr(912, 0);
 }
 
+extern volatile u32 __DIRegs60[] : 0xCC006000;
 u32 fn_800F6D10(void) {
-    volatile u32 *regs = (volatile u32 *)0xCC006000;
-    return regs[9] & 0xFF;
+    volatile u32 *r = __DIRegs60;
+    return r[9] & 0xFF;
 }
 
 extern void DecrementerExceptionHandler(void);
@@ -8063,9 +8066,7 @@ s32 fn_80100818(s32 chan) {
 }
 #pragma peephole reset
 void fn_80100894(s32 arg0, u32 arg1) {
-    u32 off = arg0 * 12;
-    u32 base = 0xCC006400;
-    *(volatile u32 *)(base + off) = arg1;
+    __SIRegs64[arg0 * 3] = arg1;
 }
 
 extern volatile u32 __HWRegs[] : 0xCC000000;
@@ -13363,7 +13364,7 @@ void fn_8010B974(s32 unused, void *arg1) {
     extern Blk8010B974 *lbl_801FFBE4;
     extern Blk8010B974 *lbl_801FFBE8;
     extern Blk8010B974 *lbl_801FFBEC;
-    volatile u16 *dsp = (volatile u16 *)0xCC005000;
+    volatile u16 *dsp = __DSPRegs50;
     s32 r;
     u8 sp10[0x2C8];
     dsp[5] = (u16)((dsp[5] & ~0x28) | 0x80);
