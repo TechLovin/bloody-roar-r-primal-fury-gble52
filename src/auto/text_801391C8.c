@@ -1,5 +1,12 @@
 /* Functions from 0x801391C8 to 0x8017882C, found by decomp-toolkit. */
 #include "common.h"
+typedef struct RefObj8014C688 { void **vt; u16 strong; u16 weak; } RefObj8014C688;
+static inline void RefDestroy8014C688(RefObj8014C688 *o) {
+    if (o != NULL) {
+        ((void (*)(RefObj8014C688 *))o->vt[0x30 / 4])(o);
+        ((void (*)(RefObj8014C688 *))o->vt[0x34 / 4])(o);
+    }
+}
 typedef struct Ent8015F238 { u8 a; u8 b; u8 pad[2]; s32 *c; } Ent8015F238;
 typedef struct S8015F238 {
     u8 pad0[8];
@@ -17047,7 +17054,7 @@ void *fn_8015ACF0(int arg0) {
             return blk;
         }
     }
-    idx = (lbl_801FFFAC - idx) - 2;
+    idx = lbl_801FFFAC - idx - 2;
     if (idx >= 0) {
         c = (PoolHdr *)fn_8015AAA0(idx);
         if (c == 0) {
@@ -22345,7 +22352,7 @@ void fn_8016C580(u8 *arg0, f32 *arg1, f32 *arg2, f32 *arg3) {
     f32 fn_800F02C0(f32);
     f32 fn_800F0344(f32);
     f32 fn_800F04D8(f32);
-    f32 sx, dy, dz, c0, c1, s0, s1, a, b, t5, t6, mag;
+    f32 sx, dy, dz, mag, c0, c1, s0, s1, a, b, t5, t6;
     u8 *p;
 
     p = *(u8 **)(arg0 + 0x88);
@@ -22359,9 +22366,9 @@ void fn_8016C580(u8 *arg0, f32 *arg1, f32 *arg2, f32 *arg3) {
     c1 = fn_800F04D8(*(f32 *)(arg0 + 0x3C));
     s0 = fn_800F0344(*(f32 *)(arg0 + 0x38));
     s1 = fn_800F0344(*(f32 *)(arg0 + 0x3C));
-    mag = *(f32 *)(p + 0x48);
     dz = *(f32 *)(arg0 + 0x34) - *(f32 *)(p + 0x60);
     dy = *(f32 *)(arg0 + 0x2C) - *(f32 *)(p + 0x3C);
+    mag = *(f32 *)(p + 0x48);
     if (mag < 0.0f) {
         mag = -mag;
     }
@@ -22369,7 +22376,7 @@ void fn_8016C580(u8 *arg0, f32 *arg1, f32 *arg2, f32 *arg3) {
     if (a < 0.0f) {
         a = -a;
     }
-    mag = (dz * fn_800F02C0(a)) + mag;
+    mag += dz * fn_800F02C0(a);
     mag *= *(f32 *)(arg0 + 0x30);
     sx = mag * fn_800F0344(dy);
     t6 = mag * fn_800F04D8(dy);
