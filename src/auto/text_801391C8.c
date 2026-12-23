@@ -18856,28 +18856,6 @@ second:
 
 s32 fn_8015B534();
 s32 fn_8015EDA8(s32);
-typedef struct Ent8015F238 { u8 a; u8 b; u8 pad[2]; s32 *c; } Ent8015F238;
-typedef struct S8015F238 {
-    u8 pad0[8];
-    s32 f8;
-    u8 padc;
-    u8 fd;
-    u8 fe;
-    u8 ff;
-    u8 pad10[4];
-    s32 f14;
-    u8 pad18;
-    u8 f19;
-    u8 pad1a[4];
-    u8 f1e;
-    u8 f1f;
-    u8 pad20[4];
-    Ent8015F238 A[4];
-    Ent8015F238 B[4];
-    s32 f64;
-    u8 f68;
-} S8015F238;
-extern Ent8015F238 lbl_801FF3A0;
 s32 fn_8015F238(s32);
 s32 fn_8015FBF4(s32);
 s32 fn_80161278(s32 arg0) {
