@@ -13022,7 +13022,6 @@ extern f32 lbl_80201C58;
 extern f64 lbl_80201C60;
 extern f64 lbl_80201C68;
 extern f32 lbl_80201C70;
-#pragma dont_inline reset
 static inline f32 rsqrt80150C68(f32 d) {
     volatile f32 y;
     if (d > lbl_80201C58) {
@@ -14906,7 +14905,7 @@ void fn_80155654(void *arg0, s32 arg1, s32 arg2, Cb801551AC arg3) {
     H655 *h = arg0;
     f32 sp3C[4];
     f32 sp2C[4];
-    f32 sp1C[4];
+    f32 sp1C[5];
     s32 bit;
     u32 cnt;
     N655 *q;
