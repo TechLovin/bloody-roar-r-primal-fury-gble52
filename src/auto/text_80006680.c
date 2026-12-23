@@ -19969,7 +19969,12 @@ static inline void hudUpdate(HudSelf *self, HudSrc *A, HudSrc *B, HudCtr *p, u32
         if (hp > 1) {
             s32 t;
             HudIcon *i;
-            s32 v = (hp > 99) ? 99 : hp;
+            s32 v;
+            if (hp > 99) {
+                v = 99;
+            } else {
+                v = hp;
+            }
             if (p->unk28 != hp) {
                 i = p->b;
                 i->unkE9 = v % 10;
@@ -42995,6 +43000,7 @@ void *fn_80072DE0(u8 *arg0) {
     return 0;
 }
 
+#pragma scheduling off
 u32 *fn_80072E4C(void *a0, u8 *a1, u32 *p) {
     extern u32 *fn_8006CC18(void *, void *, s32 **, u32 *);
     extern u32 *fn_8006CDC0(void *, void *, s32 **, s32 **, u32 *);
@@ -43184,7 +43190,7 @@ u32 *fn_80072E4C(void *a0, u8 *a1, u32 *p) {
     }
     return p;
 }
-
+#pragma scheduling reset
 u32 *fn_800734E4(void *a0, u8 *a1, u32 *p) {
     extern u32 *fn_8006CC18(void *, void *, s32 **, u32 *);
     extern u32 *fn_8006CDC0(void *, void *, s32 **, s32 **, u32 *);
@@ -57715,16 +57721,8 @@ void fn_800AD608(u8 *arg0, f32 *arg1) {
     f32 sp238[12];
     f32 sp1F4[16], sp1B4[16], sp174[16], sp134[16], spF4[16], spB4[16], sp74[16], sp34[16];
     f32 sp234;
-    f32 sc[8];
+    f32 sp314, sp310, sp30C, sp308, sp304, sp300, sp2FC, sp2F8;
     f32 f28, f29, f30, f31;
-#define sp314 sc[0]
-#define sp310 sc[1]
-#define sp30C sc[2]
-#define sp308 sc[3]
-#define sp304 sc[4]
-#define sp300 sc[5]
-#define sp2FC sc[6]
-#define sp2F8 sc[7]
     u16 key = *(u16 *)(arg0 + 0x26);
     u8 *t = lbl_801AEEC0;
     u32 r3 = 0;
