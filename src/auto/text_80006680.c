@@ -64374,11 +64374,15 @@ s32 fn_800BFDD4(s32 *arg0, u32 arg1) {
             fn_800BDFE8(0);
         }
         *(u32 *)(lbl_801A8D78 + 0x1370) &= ~4;
-        lbl_801FED98 = lbl_801FED98 & ~3;
-        lbl_801FED98 = lbl_801FED98 | 4;
-        if (lbl_801FF800 != 0) {
-            fn_800077F8(lbl_801A8760);
-            lbl_801FF800 = 0;
+        {
+            u32 fl = lbl_801FED98;
+            void *buf = lbl_801FF800;
+            lbl_801FED98 = fl & ~3;
+            lbl_801FED98 |= 4;
+            if (buf != 0) {
+                fn_800077F8(lbl_801A8760);
+                lbl_801FF800 = 0;
+            }
         }
         arg0[0] = 0xF1;
     case 0xF1:
@@ -65591,7 +65595,6 @@ s32 fn_800C2FE4(void *ctx, s32 arg1, s32 *cmd) {
     }
     return 0;
 }
-#pragma peephole reset
 s32 fn_800C3614(S800C16C0 *arg0, s32 arg1, s32 *arg2) {
     extern s32 fn_800C3DD0(s32);
     extern s32 fn_800C3E04(s32);
