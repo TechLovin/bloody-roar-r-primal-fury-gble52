@@ -2553,9 +2553,10 @@ s32 fn_800F3A08(void) {
 
 #pragma peephole off
 s32 fn_800F3A18(u32 addr, u32 size, u8 type) {
-    u32 last = size + addr - 1;
+    u32 last = addr + size;
     s32 ret = 0x700;
     s32 i;
+    last--;
     if (last < addr) {
         return 0x700;
     }
@@ -6105,19 +6106,18 @@ void __OSInitSram(void) {
     *(s32 *)(sram + 0x44) = err;
     *(s32 *)(sram + 0x48) = err;
     DCInvalidateRange(sram, 0x40);
-    if (EXILock(0, 1, 0)) {
-        if (!EXISelect(0, 1, 3)) {
-            EXIUnlock(0);
-        } else {
-            cmd = 0x20000100;
-            err = !EXIImm(0, (s32)&cmd, 4, 1, 0);
-            err |= !EXISync(0);
-            err |= !EXIDma(0, (u32)sram, 0x40, 0, 0);
-            err |= !EXISync(0);
-            err |= !EXIDeselect(0);
-            EXIUnlock(0);
-            err = !err;
-        }
+    if (!EXILock(0, 1, 0)) {
+    } else if (!EXISelect(0, 1, 3)) {
+        EXIUnlock(0);
+    } else {
+        cmd = 0x20000100;
+        err = !EXIImm(0, (s32)&cmd, 4, 1, 0);
+        err |= !EXISync(0);
+        err |= !EXIDma(0, (u32)sram, 0x40, 0, 0);
+        err |= !EXISync(0);
+        err |= !EXIDeselect(0);
+        EXIUnlock(0);
+        err = !err;
     }
     *(s32 *)(sram + 0x4C) = err;
     *(s32 *)(sram + 0x40) = 0x40;
@@ -6656,7 +6656,6 @@ s32 fn_800FCB14(char *thread, void *func, void *param, char *stack, s32 size, s3
     }
     *(s16 *)(thread + 0x2c8) = 1;
     *(s16 *)(thread + 0x2ca) = attr & 1;
-    sp = (char *)((u32)stack & ~7) - 8;
     *(s32 *)(thread + 0x2d4) = prio;
     *(s32 *)(thread + 0x2d0) = prio;
     *(s32 *)(thread + 0x2cc) = 1;
@@ -6666,9 +6665,10 @@ s32 fn_800FCB14(char *thread, void *func, void *param, char *stack, s32 size, s3
     *(s32 *)(thread + 0x2e8) = 0;
     *(s32 *)(thread + 0x2f8) = 0;
     *(s32 *)(thread + 0x2f4) = 0;
-    *(s32 *)(sp) = 0;
-    *(s32 *)(sp + 4) = 0;
-    fn_800F85D0(thread, func, (s32)sp, -1, (void *)1);
+    sp = (char *)((u32)stack & ~7);
+    *(s32 *)(sp - 8) = 0;
+    *(s32 *)(sp - 4) = 0;
+    fn_800F85D0(thread, func, (s32)(sp - 8), -1, (void *)1);
     *(void **)(thread + 0x84) = (void *)fn_800FCC34;
     *(void **)(thread + 0xc) = param;
     *(char **)(thread + 0x304) = stack;
@@ -8420,9 +8420,9 @@ u32 SIGetType(s32 chan) {
 
 extern u32 lbl_801D0A60[][4];
 #pragma scheduling off
-s32 fn_80101218(s32 chan, void *cb) {
+u32 fn_80101218(s32 chan, void (*cb)(s32, u32)) {
     s32 enabled;
-    s32 type;
+    u32 type;
     u32 *list;
     s32 i;
     enabled = OSDisableInterrupts();
@@ -8438,7 +8438,7 @@ s32 fn_80101218(s32 chan, void *cb) {
             }
         }
     } else {
-        ((void (*)(s32, s32))cb)(chan, type);
+        cb(chan, type);
     }
     OSRestoreInterrupts(enabled);
     return type;
@@ -15944,7 +15944,8 @@ void fn_801119CC(s32 arg0, s32 arg1) {
         } else {
             s32 a = *(s32 *)(p + 0xC);
             s32 b = *(s32 *)(q + 8);
-            n = ((b + a) & ~(a - 1)) - b;
+            n = ((a - 1) ^ -1) & (b + a);
+            n -= b;
             *(s32 *)(q + 0xC) -= n;
             if (*(s32 *)(q + 0xC) > 0) {
                 u16 *tbl = (u16 *)fn_8010EA1C(p);
@@ -16469,8 +16470,8 @@ s32 fn_801127E4(s32 arg0, u32 arg1) {
 s32 fn_80112A78(s32 *arg0) {
     extern s32 lbl_801FEFA0;
     extern s32 lbl_801FFBF0;
-    s32 err;
     s32 cmd;
+    s32 err;
     s32 EXIDeselect(s32);
     s32 EXIImm(s32, s32 *, s32, s32, s32);
     s32 EXISelect(s32, s32, s32);
@@ -16524,7 +16525,6 @@ s32 fn_80112BA8(u32 arg0) {
     return !err;
 }
 
-#pragma scheduling off
 s32 fn_80112C9C(u32 arg0, s32 arg1, s32 arg2) {
     extern s32 lbl_801FEFA0;
     extern s32 lbl_801FFBF0;
@@ -19173,9 +19173,8 @@ extern s32 lbl_801FFC78;
 extern s32 lbl_801FFC68, lbl_801FFC70;
 void fn_80117C1C(s16 arg0, OSCtx *arg1) {
     FullCtx ctx;
-    u32 *p;
     u32 v;
-    u8 *g;
+    u32 *p;
     *(u32 *)((u8 *)gx + 0xC) = *(u16 *)__cpReg;
     if (((*(u32 *)((u8 *)gx + 8) >> 3) & 1) && ((*(u32 *)((u8 *)gx + 0xC) >> 1) & 1)) {
         fn_800FCED4(lbl_801FFC68);
@@ -19190,10 +19189,9 @@ void fn_80117C1C(s16 arg0, OSCtx *arg1) {
         lbl_801FFC70 = 1;
         fn_800FD15C(lbl_801FFC68);
     }
-    g = gx;
-    v = *(u32 *)(g + 8);
-    p = (u32 *)(g + 8);
-    if (((v >> 5) & 1) && ((*(u32 *)(g + 0xC) >> 4) & 1)) {
+    p = (u32 *)((u8 *)gx + 8);
+    v = *p;
+    if (((v >> 5) & 1) && ((*(u32 *)((u8 *)gx + 0xC) >> 4) & 1)) {
         *p = v & ~0x20;
         *(u16 *)((u8 *)__cpReg + 2) = *(u32 *)((u8 *)gx + 8);
         if (lbl_801FFC74 != 0) {
