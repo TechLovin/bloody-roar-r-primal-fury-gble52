@@ -313,7 +313,7 @@ static inline void adpcm_step(s16 *predp, u8 *idxp, u32 nib) {
 extern s32 *tbl;
 #define ADPCM_STEP(PRED, IDX, NIB) \
     do { \
-        s32 step_ = (tbl + 0x10)[(IDX)]; \
+        s32 step_ = lbl_801A85B8[0x10 + (IDX)]; \
         s32 diff_ = step_ >> 3; \
         s32 pred_ = (PRED); \
         s32 idx_; \
