@@ -149,8 +149,9 @@ typedef struct S5AF0C { u8 pad[0x10]; s16 id; u8 pad2[0xE]; u32 cur; u32 max; } 
 #define SETUP2_80177E80(hoff, a) \
     do { \
         u32 *qq = (u32 *)(hdr + *(u32 *)(arg1 + (hoff))); \
-        F(ctx, (a) + 4) = *qq; \
-        if (*qq == 0) { \
+        u32 vv = *qq; \
+        F(ctx, (a) + 4) = vv; \
+        if (vv == 0) { \
             F(ctx, (a)) = 0; \
         } else { \
             F(ctx, (a)) = (u32)(qq + 1); \
