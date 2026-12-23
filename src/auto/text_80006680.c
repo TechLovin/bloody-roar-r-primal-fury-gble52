@@ -15659,10 +15659,10 @@ void fn_800220C8(void *arg, s32 b) {
 }
 
 void *memcpy(void *, const void *, unsigned long);
-#pragma dont_inline on
 static inline void inc_80022310(s32 off) {
     *(s32 *)(lbl_801AA6A0 + off) += 1;
 }
+#pragma dont_inline on
 void fn_80022310(s32 arg0) {
     inc_80022310(0x8F0);
     if (arg0 != 0) {
