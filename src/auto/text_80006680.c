@@ -1,18 +1,6 @@
 /* Functions from 0x80006680 to 0x800EBFE8, found by decomp-toolkit. */
 #include "common.h"
 
-static inline void init_800AB298(u32 *p, u32 a2, s32 a3) {
-    p[0] = a3;
-    p[1] = 0;
-    if (a2 != 0U) {
-        p[2] = a2;
-    } else {
-        p[2] = 0;
-    }
-    p[4] = 0;
-    p[3] = 0;
-}
-
 extern f32 lbl_801FEA2C;
 extern f32 lbl_801FEA30;
 extern f32 lbl_801FEA34;
@@ -57770,16 +57758,9 @@ void fn_800AB298(s32 arg0, s32 arg1, u32 arg2, s32 arg3) {
     s32 h;
     u32 *p;
     if (lbl_801FF708 == NULL && (h = fn_801623A4(0xB000, 0x28, 0xFF)) != 0) {
-        if ((p = (u32 *)fn_80007870(lbl_801A8760, 0x14)) != NULL) {
-            p[0] = arg3;
-            p[1] = 0;
-            if (arg2 != 0U) {
-                p[2] = arg2;
-            } else {
-                p[2] = 0;
-            }
-            p[4] = 0;
-            p[3] = 0;
+        p = (u32 *)fn_80007870(lbl_801A8760, 0x14);
+        if (p != NULL) {
+            init_800AB298(p, arg2, arg3);
             lbl_801FF708 = p;
             fn_80163294(h, 0xE0, fn_800AABE0);
             fn_801628D4(h, fn_800AB0BC, arg0, arg1);
@@ -68659,10 +68640,7 @@ void fn_800C9110(char *arg0) {
     char *t = fn_80163148(0xB, 0xA);
     if (t != NULL) {
         s32 *cnt = *(s32 **)(t + 0x2C);
-        char *prev = *(char **)(arg0 + 8);
-        char *next = *(char **)(arg0 + 0xC);
-        *(char **)(prev + 8) = next;
-        *(char **)(next + 4) = prev;
+        unlink_node_85D0((void **)(arg0 + 8));
         if (*(void (**)(s32))(arg0 + 0x40) != NULL) {
             (*(void (**)(s32))(arg0 + 0x40))(*(s32 *)(arg0 + 0x38));
         }
