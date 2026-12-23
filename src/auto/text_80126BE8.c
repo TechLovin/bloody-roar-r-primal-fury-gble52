@@ -30,29 +30,27 @@ static inline s32 find126(u32 arg0) {
 }
 
 s32 fn_80126BE8(u32 arg0) {
+    Slot126BE8 *s = lbl_801E2730;
     s32 ret = 0;
     s32 i;
+    s32 t;
     fn_80137D80();
-    for (i = 0; i < 64; i++) {
-        if (lbl_801E2730[i].used != 0 && lbl_801E2730[i].id == arg0) {
-            break;
-        }
-    }
-    if (i == 64) {
-        i = -1;
-    }
-    if (i != -1) {
-        if (lbl_801E2730[i].used == 3) {
-            lbl_801E2730[i].f48 = fn_8012D98C(lbl_801E2730[i].f54);
-            if (lbl_801E2730[i].f48 == -1) {
+    i = find126(arg0);
+    if ((u32)(i + 0x10000) != 0xFFFF) {
+        u8 *p;
+        if (s[i].used == 3) {
+            t = fn_8012D98C(s[i].f54);
+            s[i].f48 = t;
+            if ((u32)(t + 0x10000) == 0xFFFF) {
                 fn_80137D48();
                 return 0;
             }
-            lbl_801E2730[i].f1C = 0;
-            lbl_801E2730[i].used = 1;
+            s[i].f1C = 0;
+            s[i].used = 1;
         }
-        if (lbl_801E2730[i].next != -1) {
-            ret = fn_80126BE8(lbl_801E2730[i].next);
+        p = (u8 *)s + 0x5C;
+        if ((u32)(*(s32 *)(p + i * 0x60) + 0x10000) != 0xFFFF) {
+            ret = fn_80126BE8(*(s32 *)(p + i * 0x60));
         } else {
             ret = 1;
         }
@@ -60,3 +58,4 @@ s32 fn_80126BE8(u32 arg0) {
     fn_80137D48();
     return ret;
 }
+#pragma scheduling reset
