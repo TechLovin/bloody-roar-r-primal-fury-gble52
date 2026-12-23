@@ -791,6 +791,7 @@ static inline f32 rsqrt_inl(f32 d) {
 static inline f32 rsqrt_inl4(f32 d) {
     volatile f32 y;
     f64 r;
+    f32 out;
     if (d > lbl_80201D4C) {
         r = __frsqrte(d);
         r = lbl_80201D30 * r * (lbl_80201D50 - ((f64) d * (r * r)));
@@ -14407,6 +14408,7 @@ s32 fn_801547BC(void *arg0, s32 id, void *arg2) {
 }
 
 typedef void (*Cb8015498C)(void *, int, void *, void *);
+typedef void (*Cb3_8015498C)(void *, int, void *);
 void fn_8015498C(void *a0, void *a1, void *a2, void *arg3, s32 arg4) {
     f32 sp30[3];
     f32 sp24[3];
@@ -14421,16 +14423,16 @@ void fn_8015498C(void *a0, void *a1, void *a2, void *arg3, s32 arg4) {
     sp24[0] = ((f32 *) a0)[0] * ((f32 *) a2)[0];
     sp24[1] = ((f32 *) a0)[1] * ((f32 *) a2)[0];
     sp24[2] = ((f32 *) a0)[2] * ((f32 *) a2)[0];
-    ((Cb8015498C) arg4)(arg3, 0x32, sp24, 0);
+    ((Cb3_8015498C) arg4)(arg3, 0x32, sp24);
     sp24[0] = ((f32 *) a1)[0] * ((f32 *) a2)[1];
     sp24[1] = ((f32 *) a1)[1] * ((f32 *) a2)[1];
     sp24[2] = ((f32 *) a1)[2] * ((f32 *) a2)[1];
-    ((Cb8015498C) arg4)(arg3, 0x33, sp24, 0);
+    ((Cb3_8015498C) arg4)(arg3, 0x33, sp24);
     sp24[0] = sp30[0] * ((f32 *) a2)[2];
     sp24[1] = sp30[1] * ((f32 *) a2)[2];
     sp24[2] = sp30[2] * ((f32 *) a2)[2];
-    ((Cb8015498C) arg4)(arg3, 0x34, sp24, 0);
-    ((Cb8015498C) arg4)(arg3, 0x37, 0, 0);
+    ((Cb3_8015498C) arg4)(arg3, 0x34, sp24);
+    ((Cb3_8015498C) arg4)(arg3, 0x37, 0);
 }
 
 extern V154BD4 lbl_8017B39C;
