@@ -1,7 +1,7 @@
 /* Functions from 0x80006680 to 0x800EBFE8, found by decomp-toolkit. */
 #include "common.h"
 
-typedef struct Slot58 { u32 flags; s16 a; s16 b; f32 f[5]; u8 pad[0x14]; s32 h; u32 arg; } Slot58;
+typedef struct Slot58 { u32 flags; s16 a; s16 b; f32 f[5]; u8 pad[0x18]; s32 h; u32 arg; } Slot58;
 typedef struct O65 { u8 pad0[4]; u32 f4; u32 f8; u8 pad0C[0x18]; s32 f24; s32 f28; u8 pad2C[0x20]; s32 f4C; s32 f50; s32 f54; s32 f58; s32 f5C; s32 f60; s32 f64; u8 pad68[4]; s32 f6C; } O65;
 typedef struct B65 { u8 pad0[0x28]; O65 *a28[23]; u8 pad84[8]; O65 *a8C[18]; O65 *aD4[18]; u8 pad11C[8]; O65 *a124; u8 pad128[0xC]; s32 f134; u8 pad138[8]; s32 f140; u8 pad144[4]; O65 *a148[18][18]; } B65;
 extern s32 fn_800C045C(s32);
