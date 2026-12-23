@@ -12909,17 +12909,17 @@ extern f32 lbl_80201C58;
 extern f64 lbl_80201C60;
 extern f64 lbl_80201C68;
 extern f32 lbl_80201C70;
-static inline f32 rsqrt80150C68(f32 d) {
+static inline f32 rsqrt80150C68(f32 x) {
     volatile f32 y;
-    if (d > lbl_80201C58) {
-        f64 r = __frsqrte(d);
-        r = lbl_80201C60 * r * (lbl_80201C68 - ((f64) d * (r * r)));
-        r = lbl_80201C60 * r * (lbl_80201C68 - ((f64) d * (r * r)));
-        r = lbl_80201C60 * r * (lbl_80201C68 - ((f64) d * (r * r)));
-        y = (f32) ((f64) d * r);
+    if (x > lbl_80201C58) {
+        f64 guess = __frsqrte((f64)x);
+        guess = lbl_80201C60 * guess * (lbl_80201C68 - guess * guess * x);
+        guess = lbl_80201C60 * guess * (lbl_80201C68 - guess * guess * x);
+        guess = lbl_80201C60 * guess * (lbl_80201C68 - guess * guess * x);
+        y = (f32)(x * guess);
         return y;
     }
-    return d;
+    return x;
 }
 void fn_80150C68(u8 *arg0, u8 *arg1, u8 arg2, s8 arg3, s8 arg4) {
     f32 len = rsqrt80150C68((f32)(s8)*arg0 * (f32)(s8)*arg0 + (f32)(s8)*arg1 * (f32)(s8)*arg1);
@@ -16534,7 +16534,8 @@ extern void fn_80104FBC(void *);
 extern u32 fn_80105448(void *, void *, u32, u32, u32);
 void fn_80158EF0(void *);
 void *fn_80158BB4(const char *name) {
-    u32 fi[15];
+    u32 fi0[16];
+    u32 *fi = fi0 + 1;
     u32 i;
     u32 off, a, len;
     BlobHdr *h;
