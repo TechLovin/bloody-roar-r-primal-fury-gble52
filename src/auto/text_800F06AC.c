@@ -1,6 +1,19 @@
 /* Functions from 0x800F06AC to 0x8011EB90, found by decomp-toolkit. */
 #include "common.h"
 
+static inline u32 fn_80104FE0_cat(u8 *buf, u32 len, u32 size, u8 *s) {
+    u32 rem;
+    u8 *d;
+    buf[len++] = '/';
+    rem = size - len;
+    d = buf + len;
+    while (rem != 0 && *(s8 *)s != 0) {
+        *d++ = *s++;
+        rem--;
+    }
+    return len + (size - len - rem);
+}
+
 typedef struct { s32 used; u8 pad0[0xC]; u16 count; u8 pad1[0x76]; u16 *tbl; u8 pad2[0x84]; } fn_8010ECD8_Ent;
 
 #define GXW(o) (*(u32 *)((u8 *)gx + (o)))
