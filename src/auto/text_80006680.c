@@ -1,6 +1,6 @@
 /* Functions from 0x80006680 to 0x800EBFE8, found by decomp-toolkit. */
 #include "common.h"
-extern u32 fn_800B3384();
+
 typedef struct Slot58 { u32 flags; s16 a; s16 b; f32 f[5]; u8 pad[0x14]; s32 h; u32 arg; } Slot58;
 typedef struct O65 { u8 pad0[4]; u32 f4; u32 f8; u8 pad0C[0x18]; s32 f24; s32 f28; u8 pad2C[0x20]; s32 f4C; s32 f50; s32 f54; s32 f58; s32 f5C; s32 f60; s32 f64; u8 pad68[4]; s32 f6C; } O65;
 typedef struct B65 { u8 pad0[0x28]; O65 *a28[23]; u8 pad84[8]; O65 *a8C[18]; O65 *aD4[18]; u8 pad11C[8]; O65 *a124; u8 pad128[0xC]; s32 f134; u8 pad138[8]; s32 f140; u8 pad144[4]; O65 *a148[18][18]; } B65;
@@ -32405,39 +32405,32 @@ void *fn_8004A618(s32 arg0, u32 arg1, s32 arg2) {
     extern void fn_800135B4(void);
     extern u8 lbl_8020000A;
     extern f32 lbl_80200998;
-    s32 temp_r29;
-    s32 temp_r31;
-    u8 *temp_r30;
-    u8 *temp_r4;
-    u8 *temp_r3;
+    s32 h;
+    Slot58 *s = (Slot58 *)(arg0 + 0x58) + arg2;
 
-    temp_r31 = arg2 * 0x3C;
-    temp_r30 = (u8 *)(arg0 + temp_r31);
-    if (*(u32 *)(temp_r30 + 0x58) & 1) {
-        fn_8016247C(*(s32 *)((u8 *)(arg0 + temp_r31) + 0x8C));
+    if (s->flags & 1) {
+        fn_8016247C(s->h);
     }
     if (arg1 == 0) {
-        *(s32 *)(temp_r30 + 0x58) = 0;
+        s->flags = 0;
         return 0;
     }
-    temp_r29 = fn_801623A4(0x6000, 0xA, 0x80);
+    h = fn_801623A4(0x6000, 0xA, 0x80);
     fn_801631CC(lbl_8020000A, arg1);
-    fn_801628D4(temp_r29, fn_800135B4, 0, 0x80);
-    *(s32 *)(temp_r30 + 0x58) = 0;
-    temp_r4 = (u8 *)(arg0 + temp_r31);
-    *(s16 *)(temp_r4 + 0x5C) = 0;
-    temp_r3 = (u8 *)(arg0 + (temp_r31 + 0x58));
-    *(s16 *)(temp_r4 + 0x5E) = 0;
-    *(f32 *)(temp_r4 + 0x60) = lbl_80200998;
-    *(f32 *)(temp_r4 + 0x64) = lbl_80200998;
-    *(s32 *)(temp_r4 + 0x8C) = 0;
-    *(s32 *)(temp_r4 + 0x90) = 0;
-    *(f32 *)(temp_r3 + 0x10) = lbl_80200998;
-    *(f32 *)(temp_r3 + 0x14) = lbl_80200998;
-    *(f32 *)(temp_r3 + 0x18) = lbl_80200998;
-    *(u32 *)(temp_r4 + 0x90) = arg1;
-    *(s32 *)(temp_r4 + 0x8C) = temp_r29;
-    return temp_r3;
+    fn_801628D4(h, fn_800135B4, 0, 0x80);
+    s->flags = 0;
+    s->a = 0;
+    s->b = 0;
+    s->f[0] = lbl_80200998;
+    s->f[1] = lbl_80200998;
+    s->h = 0;
+    s->arg = 0;
+    s->f[2] = lbl_80200998;
+    s->f[3] = lbl_80200998;
+    s->f[4] = lbl_80200998;
+    s->arg = arg1;
+    s->h = h;
+    return s;
 }
 
 s32 fn_8004A6F8(void) {
