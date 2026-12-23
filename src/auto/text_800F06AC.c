@@ -13210,6 +13210,7 @@ void fn_8010B5EC(void) {
     }
 }
 
+#pragma scheduling off
 void fn_8010B654(QEnt *ent, int a4, u32 a5, int type, int a7, int a8, u32 a9, void *cb) {
     extern QEnt *lbl_801FFBA8;
     extern QEnt *lbl_801FFBAC;
@@ -13266,7 +13267,7 @@ void fn_8010B654(QEnt *ent, int a4, u32 a5, int type, int a7, int a8, u32 a9, vo
     }
     OSRestoreInterrupts(level);
 }
-
+#pragma scheduling reset
 s32 fn_8010B7B0(void) {
     return ((u16) *(u16 *)0xCC005000 >> 0xFU) & 1;
 }
@@ -20287,26 +20288,25 @@ void fn_8011A6E8(u8 *arg0, s32 arg1) {
     case 0x80: r = 7; break;
     default: r = 0; break;
     }
-    arg1 = (s32)gx;
     GXWGFifo.u8 = 0x10;
     GXWGFifo.u32 = ((r << 4) + 0x600) | 0xF0000;
     GXWGFifo.u32 = 0;
     GXWGFifo.u32 = 0;
     GXWGFifo.u32 = 0;
     GXWGFifo.u32 = *(u32 *)(arg0 + 0xC);
-    *(volatile f32 *)0xCC008000 = *(f32 *)(arg0 + 0x10);
-    *(volatile f32 *)0xCC008000 = *(f32 *)(arg0 + 0x14);
-    *(volatile f32 *)0xCC008000 = *(f32 *)(arg0 + 0x18);
-    *(volatile f32 *)0xCC008000 = *(f32 *)(arg0 + 0x1C);
-    *(volatile f32 *)0xCC008000 = *(f32 *)(arg0 + 0x20);
-    *(volatile f32 *)0xCC008000 = *(f32 *)(arg0 + 0x24);
-    *(volatile f32 *)0xCC008000 = *(f32 *)(arg0 + 0x28);
-    *(volatile f32 *)0xCC008000 = *(f32 *)(arg0 + 0x2C);
-    *(volatile f32 *)0xCC008000 = *(f32 *)(arg0 + 0x30);
-    *(volatile f32 *)0xCC008000 = *(f32 *)(arg0 + 0x34);
-    *(volatile f32 *)0xCC008000 = *(f32 *)(arg0 + 0x38);
-    *(volatile f32 *)0xCC008000 = *(f32 *)(arg0 + 0x3C);
-    *(u16 *)(arg1 + 2) = 1;
+    GXWGFifo.f32 = *(f32 *)(arg0 + 0x10);
+    GXWGFifo.f32 = *(f32 *)(arg0 + 0x14);
+    GXWGFifo.f32 = *(f32 *)(arg0 + 0x18);
+    GXWGFifo.f32 = *(f32 *)(arg0 + 0x1C);
+    GXWGFifo.f32 = *(f32 *)(arg0 + 0x20);
+    GXWGFifo.f32 = *(f32 *)(arg0 + 0x24);
+    GXWGFifo.f32 = *(f32 *)(arg0 + 0x28);
+    GXWGFifo.f32 = *(f32 *)(arg0 + 0x2C);
+    GXWGFifo.f32 = *(f32 *)(arg0 + 0x30);
+    GXWGFifo.f32 = *(f32 *)(arg0 + 0x34);
+    GXWGFifo.f32 = *(f32 *)(arg0 + 0x38);
+    GXWGFifo.f32 = *(f32 *)(arg0 + 0x3C);
+    *(u16 *)((u8 *)gx + 2) = 1;
 }
 
 void fn_8011A830(s32 arg0, u8 *arg1) {
