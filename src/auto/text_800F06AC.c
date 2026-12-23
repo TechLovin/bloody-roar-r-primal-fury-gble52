@@ -748,6 +748,60 @@ static inline s32 chk145CC(s32 n) {
     }
     return 0;
 }
+s32 fn_801137A0(void *);
+s32 fn_801138BC(u32 *);
+u8 fn_80113A80(s32, s8 *);
+s32 fn_80113B80(s32, s32, s32);
+static inline s32 slot80114A70(s32 idx, u8 id, s32 raw, void *cbarg) {
+    Slot801D1120 *base = lbl_801D1120;
+    s8 sp34;
+    void (*cb)(s32, s32, s32);
+
+    if (idx <= 0 || idx >= 0x10) {
+        lbl_801FFC08 = 0xE;
+    } else if (fn_801137A0(base) == 0) {
+        lbl_801FFC08 = 0xB;
+    } else if (base[idx].unk2 == 0) {
+        if (id > fn_80113A80(1, &sp34)) {
+            lbl_801FFC08 = 0xC;
+        } else {
+            base[idx].unk0 = sp34;
+            base[idx].unk1 = raw;
+            base[idx].unk2 = 2;
+            base[idx].pad3 = 0;
+            base[idx].pad8 = 0;
+            base[idx].pad4 = (s32)cbarg;
+            base[idx].unkC = 0;
+            if (fn_801138BC((u32 *)base) == 0) {
+                lbl_801FFC08 = 0xA;
+            } else {
+                lbl_801FFC08 = 0;
+                return 1;
+            }
+        }
+    } else if (base[idx].unk2 & 2) {
+        lbl_801FFC08 = 0x11;
+    } else if (id != base[idx].unk1) {
+        lbl_801FFC08 = 0xD;
+    } else {
+        base[idx].unk2 = 3;
+        base[idx].pad4 = (s32)cbarg;
+        if (fn_801138BC((u32 *)base) == 0) {
+            lbl_801FFC08 = 0xA;
+        } else {
+            if (!(base[idx].pad8 & 1)) {
+                fn_80113B80(idx, 1, 0xA);
+                cb = (void (*)(s32, s32, s32))base[idx].pad4;
+                if (cb != 0) {
+                    cb(idx, 1, 0);
+                }
+            }
+            lbl_801FFC08 = 0;
+            return 1;
+        }
+    }
+    return 0;
+}
 typedef struct Node { struct Node *next; int unk4; int unk8; } Node;
 typedef struct VIFbInfo {
     u8 pad0[0xA];
@@ -7096,24 +7150,25 @@ test:
     out[3] = tot - tbl[month] + 1;
 }
 #pragma peephole reset
+extern u32 __OSBusClock2 : 0x800000F8;
 void fn_800FDEC8(long long ticks, s32 *td) {
     extern long long fn_800EC1E8(long long, long long);
     extern long long fn_800EC404(long long, long long);
     s32 days, secs;
     long long d;
-    d = fn_800EC404(ticks, *(u32 *)0x800000F8 >> 2);
+    d = fn_800EC404(ticks, __OSBusClock2 >> 2);
     if (d < 0) {
-        d += *(u32 *)0x800000F8 >> 2;
+        d += __OSBusClock2 >> 2;
     }
-    td[9] = fn_800EC404(fn_800EC1E8(d * 8, (*(u32 *)0x800000F8 >> 2) / 125000), 1000);
-    td[8] = fn_800EC404(fn_800EC1E8(d, (*(u32 *)0x800000F8 >> 2) / 1000), 1000);
+    td[9] = fn_800EC404(fn_800EC1E8(d * 8, (__OSBusClock2 >> 2) / 125000), 1000);
+    td[8] = fn_800EC404(fn_800EC1E8(d, (__OSBusClock2 >> 2) / 1000), 1000);
     ticks -= d;
     {
         long long sd = 86400;
         long long t;
-        t = fn_800EC1E8(ticks, *(u32 *)0x800000F8 >> 2);
+        t = fn_800EC1E8(ticks, __OSBusClock2 >> 2);
         days = fn_800EC1E8(t, sd) + 0xB2575;
-        t = fn_800EC1E8(ticks, *(u32 *)0x800000F8 >> 2);
+        t = fn_800EC1E8(ticks, __OSBusClock2 >> 2);
         secs = fn_800EC404(t, sd);
     }
     if (secs < 0) {
@@ -17467,11 +17522,6 @@ fail:
 }
 
 s32 fn_80114A70(s32 arg0, s32 arg1, void *arg2) {
-    Slot801D1120 *base = lbl_801D1120;
-    s8 sp34;
-    void (*cb)(s32, s32, s32);
-    u32 id;
-
     if (lbl_801FFC0C == 0) {
         lbl_801FFC08 = 1;
         return 0;
@@ -17484,55 +17534,11 @@ s32 fn_80114A70(s32 arg0, s32 arg1, void *arg2) {
         lbl_801FFC08 = 0x15;
         return 0;
     }
-    id = arg1 & 0xFF;
-    if (id == 0) {
+    if ((arg1 & 0xFF) == 0) {
         lbl_801FFC08 = 0xF;
         return 0;
     }
-    if (arg0 <= 0 || arg0 >= 0x10) {
-        lbl_801FFC08 = 0xE;
-    } else if (fn_801137A0(base) == 0) {
-        lbl_801FFC08 = 0xB;
-    } else if (base[arg0].unk2 == 0) {
-        if (id > fn_80113A80(1, &sp34)) {
-            lbl_801FFC08 = 0xC;
-        } else {
-            base[arg0].unk0 = sp34;
-            base[arg0].unk1 = arg1;
-            base[arg0].unk2 = 2;
-            base[arg0].pad3 = 0;
-            base[arg0].pad8 = 0;
-            base[arg0].pad4 = (s32)arg2;
-            base[arg0].unkC = 0;
-            if (fn_801138BC((u32 *)base) == 0) {
-                lbl_801FFC08 = 0xA;
-            } else {
-                lbl_801FFC08 = 0;
-                return 1;
-            }
-        }
-    } else if (base[arg0].unk2 & 2) {
-        lbl_801FFC08 = 0x11;
-    } else if (id != base[arg0].unk1) {
-        lbl_801FFC08 = 0xD;
-    } else {
-        base[arg0].unk2 = 3;
-        base[arg0].pad4 = (s32)arg2;
-        if (fn_801138BC((u32 *)base) == 0) {
-            lbl_801FFC08 = 0xA;
-        } else {
-            if (!(base[arg0].pad8 & 1)) {
-                fn_80113B80(arg0, 1, 0xA);
-                cb = (void (*)(s32, s32, s32))base[arg0].pad4;
-                if (cb != 0) {
-                    cb(arg0, 1, 0);
-                }
-            }
-            lbl_801FFC08 = 0;
-            return 1;
-        }
-    }
-    return 0;
+    return slot80114A70(arg0, arg1, arg1, arg2);
 }
 
 s32 fn_80114C8C(s32 arg0) {
@@ -17540,12 +17546,12 @@ s32 fn_80114C8C(s32 arg0) {
     extern u16 lbl_801FFC18;
     extern s32 fn_801137A0(void *);
     extern s32 fn_801138BC(void *);
-    Slot801D1120 *base = lbl_801D1120;
-    u8 *p;
-    s32 off;
+    s32 pad[6];
     s32 ok;
     Slot801D1120 *s;
-    s32 pad[4];
+    s32 off;
+    u8 *p;
+    Slot801D1120 *base = lbl_801D1120;
     if (lbl_801FFC0C == 0) {
         lbl_801FFC08 = 1;
         return 0;
@@ -18583,9 +18589,9 @@ s32 fn_8011670C(s32 arg0, u32 arg1) {
     s32 ok = 1;
     s32 q = lbl_801FFC20;
     u8 b = lbl_801FEFB0;
-    char *strs = lbl_801A1560;
     u32 n = arg1 / (u32)(b << 13);
     s32 rem = ((arg1 % (u32)(b << 13)) + 0x1F) & ~0x1F;
+    char *strs = lbl_801A1560;
     s32 p = arg0;
     s32 t;
     u32 *r;
@@ -20563,7 +20569,6 @@ void fn_8011AE8C(s32 arg0, u16 arg1, u16 arg2, s32 *arg3, s32 *arg4, s32 *arg5) 
 void fn_8011AF54(obj, image, width, height, fmt, wrap_s, wrap_t, mipmap)
 TexObjX *obj; u32 image; u16 width; u16 height; u32 fmt; u32 wrap_s; u32 wrap_t; u8 mipmap;
 {
-    u32 imageBase;
     u32 maxLOD;
     f32 lmax;
     u16 rowT, colT;
@@ -20589,11 +20594,10 @@ TexObjX *obj; u32 image; u16 width; u16 height; u32 fmt; u32 wrap_s; u32 wrap_t;
         obj->mode0 = (obj->mode0 & ~0xE0) | 0x80;
     }
     obj->fmt = fmt;
-    imageBase = (image >> 5) & 0x1FFFFFF;
     obj->image0 = (obj->image0 & ~0x3FF) | (u16)(width - 1);
     obj->image0 = (obj->image0 & ~0xFFC00) | ((u16)(height - 1) << 10);
     obj->image0 = (obj->image0 & ~0xF00000) | ((fmt & 0xF) << 20);
-    obj->image3 = (obj->image3 & ~0x1FFFFFF) | imageBase;
+    obj->image3 = (obj->image3 & ~0x1FFFFFF) | ((image >> 5) & 0x1FFFFFF);
     switch (fmt & 0xF) {
     case 0: case 8: colT = 3; rowT = 3; obj->loadFmt = 1; break;
     case 1: case 2: case 9: colT = 3; rowT = 2; obj->loadFmt = 2; break;
@@ -21293,8 +21297,9 @@ void fn_8011CBE4(s32 arg0, s32 arg1, s32 arg2, s32 arg3) {
     s32 c;
     s32 d;
     u32 m;
-    GXS *g = (GXS *)gx;
+    GXS *g;
     m = arg2 & 0xFFFFFEFF;
+    g = (GXS *)gx;
     p = &g->r100[arg0 / 2];
     g->r49c[arg0] = arg2;
     a = (m >= 8) ? 0 : m;
