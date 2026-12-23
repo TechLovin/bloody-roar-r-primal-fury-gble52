@@ -16720,6 +16720,7 @@ char *fn_8015AAA0(s32 arg0) {
     s32 i;
     s32 old;
     s32 n;
+    s32 m;
     if (arg0 < 0) {
         fn_801615F4(&lbl_801FF358, 0xAC, lbl_801A7728);
     }
@@ -16737,19 +16738,19 @@ char *fn_8015AAA0(s32 arg0) {
             memset(lbl_801FFFA8, 0, sz);
             lbl_801FFFAC = n;
         } else {
-            n = lbl_801FFFAC * 2;
-            while (arg0 >= n) {
-                n *= 2;
+            m = lbl_801FFFAC * 2;
+            while (arg0 >= m) {
+                m *= 2;
             }
-            p = (void *)fn_80157BD0(n * 4);
+            p = (void *)fn_80157BD0(m * 4);
             if (p == NULL) {
                 return NULL;
             }
             memcpy(p, lbl_801FFFA8, lbl_801FFFAC * 4);
-            memset((char *)p + lbl_801FFFAC * 4, 0, (n - lbl_801FFFAC) * 4);
+            memset((char *)p + lbl_801FFFAC * 4, 0, (m - lbl_801FFFAC) * 4);
             old = lbl_801FFFAC;
             tbl = lbl_801FFFA8;
-            lbl_801FFFAC = n;
+            lbl_801FFFAC = m;
             lbl_801FFFA8 = p;
             i = (old * 4) & 0xFFFFFFE0;
             fn_8015AEB4(tbl, i);
