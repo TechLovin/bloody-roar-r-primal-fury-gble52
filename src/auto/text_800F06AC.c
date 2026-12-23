@@ -986,7 +986,8 @@ f32 fn_800F0F64(f32 x) {
 
 #pragma scheduling off
 void TRKHandleRequestEvent(unsigned char *event) {
-    fn_800F176C(*(int *)(event + 8));
+    int x = *(int *)(event + 8);
+    fn_800F176C(x);
     fn_800F2078();
 }
 #pragma scheduling reset
@@ -1107,11 +1108,11 @@ void fn_800F1458(void *arg0, s8 arg1) {
     M2C_FIELD(arg0, s32 *, 8) = -1;
 }
 
-#pragma optimization_level 1
+#pragma scheduling off
 void TRKDestructEvent(unsigned char *event) {
     fn_800F1798(*(s32 *)(event + 8));
 }
-#pragma optimization_level reset
+#pragma scheduling reset
 extern s32 TRKInitializeEndian(void);
 extern s32 TRKInitializeEventQueue(void);
 extern s32 TRKInitializeMessageBuffers(void);
@@ -1189,7 +1190,8 @@ s32 TRKInitializeEndian(void) {
 extern s32 fn_800F5874(void *, s32);
 #pragma peephole off
 s32 fn_800F1628(s32 *arg0) {
-    return fn_800F5874(arg0 + 4, arg0[2]);
+    s32 v = arg0[2];
+    return fn_800F5874(arg0 + 4, v);
 }
 #pragma peephole reset
 void fn_800F1650(void *arg0, s32 arg1) {
@@ -1647,14 +1649,15 @@ s32 fn_800F21E4(s32 arg0, s32 arg1, s32 arg2) {
     fn_800F20FC();
     return fn_800F2194(arg0);
 }
-void fn_800F2218(s32 arg0) {
-    fn_800F21E4(arg0, 0x80, 0x10);
+#pragma scheduling off
+s32 fn_800F2218(s32 arg0) {
+    return fn_800F21E4(arg0, 0x80, 0x10);
 }
+#pragma scheduling reset
 s32 fn_800F21E4(s32, s32, s32);
 s32 fn_800F2240(s32 arg0) {
     return fn_800F21E4(arg0, 0x80, 0);
 }
-#pragma peephole reset
 s32 fn_800F2268(s32 arg0) {
     s32 r;
     s32 sp8;
@@ -3261,12 +3264,11 @@ s32 TRKInitializeIntDrivenUART(s32 a, s32 b, s32 c, unsigned char **d) {
 void fn_800F57D0(void) {
     ((void (**)(void *))gDBCommTable)[1](gDBCommTable);
 }
-#pragma peephole reset
+#pragma scheduling off
 void fn_800F5800(void) {
     ((void (*)(void *))gDBCommTable[2])(gDBCommTable);
 }
-
-#pragma scheduling off
+#pragma scheduling reset
 s32 fn_800F5830(void *a, s32 b) {
     if (((s32 (*)(void *, s32))gDBCommTable[3])(a, b) == 0) {
         return 0;
@@ -3282,11 +3284,9 @@ s32 fn_800F5874(void *a, s32 b) {
 }
 
 #pragma scheduling off
-#pragma optimization_level 1
 void fn_800F58B8(void) {
     ((void (*)(void *))gDBCommTable[5])(gDBCommTable);
 }
-#pragma optimization_level reset
 #pragma scheduling reset
 void fn_800F58E8(void) {
     void (*f)(void *) = (void (*)(void *))gDBCommTable[6];
@@ -3829,8 +3829,9 @@ void OSExceptionInit(void) {
 #pragma scheduling reset
 extern u32 *OSExceptionTable_801FF940;
 u32 __OSSetExceptionHandler(u8 type, u32 handler) {
-    u32 old = OSExceptionTable_801FF940[type];
-    OSExceptionTable_801FF940[type] = handler;
+    u32 *p = OSExceptionTable_801FF940 + type;
+    u32 old = *p;
+    *p = handler;
     return old;
 }
 
@@ -3851,9 +3852,10 @@ void __OSPSInit(void) {
 extern volatile u32 __DIRegs60[] : 0xCC006000;
 #pragma optimization_level 1
 extern volatile u32 __HW6000[] : 0xCC006000;
+extern volatile u32 __DIRegs6000[] : 0xCC006000;
 u32 fn_800F6D10(void) {
-    u32 r = __DIRegs[9];
-    return r & 0xFF;
+    volatile u32 *p = __DIRegs6000;
+    return p[9] & 0xFF;
 }
 #pragma optimization_level reset
 extern void DecrementerExceptionHandler(void);
@@ -4413,12 +4415,12 @@ void DCEnable(void) {
 
 void DCInvalidateRange(void *addr, u32 nBytes) {
     u32 i;
-    u32 p = (u32)addr;
+    u8 *p = (u8 *)addr;
     if (nBytes > 0) {
-        if (p & 0x1F) nBytes += 0x20;
+        if ((u32)p & 0x1F) nBytes += 0x20;
         i = (nBytes + 0x1F) >> 5;
         do {
-            __dcbi(0, p);
+            __dcbi(p, 0);
             p += 0x20;
         } while (--i != 0);
     }
@@ -5034,10 +5036,10 @@ u8 *fn_800F94C0(u8 *s, u8 *image, s32 pos, s32 stride, u32 *out) {
 void fn_800F9794(u8 *src, u8 *dst) {
     extern u8 *lbl_801FF970;
     extern void fn_800F7D94(void *, s32);
-    u8 *o;
-    s32 i;
     u8 *pal = lbl_801FF970 + 0x2C;
     u16 mode = *(u16 *)(lbl_801FF970 + 0x18);
+    u8 *o;
+    s32 i;
     if (mode == 0) {
         i = *(s32 *)(lbl_801FF970 + 0x28) / 2 - 1;
         o = dst + i * 2;
@@ -5912,10 +5914,10 @@ void OSResetSystem(s32 reset, u32 resetCode, s32 forceMenu) {
 }
 #pragma optimization_level reset
 u32 OSGetResetCode(void) {
-    if (*(u8 *)0x800030E2 != 0) {
+    if (*(volatile u8 *)0x800030E2 != 0) {
         return 0x80000000;
     }
-    return (((volatile u32 *)0xCC003000)[9] & ~7) >> 3;
+    return (__PIRegs3000[9] >> 3);
 }
 
 void __OSResetSWInterruptHandler(void) {
@@ -13374,8 +13376,9 @@ s32 fn_8010B7D0(void) {
 extern volatile u16 __MIRegs5000[] : 0xCC005000;
 extern volatile u16 __Regs5000[] : 0xCC005000;
 void fn_8010B7E8(u32 arg0) {
-    __Regs5000[0] = arg0 >> 16;
-    __Regs5000[1] = arg0;
+    volatile u16 *r = (volatile u16 *)0xCC005000;
+    r[0] = arg0 >> 16;
+    r[1] = arg0;
 }
 #pragma scheduling reset
 void fn_8010B7FC(void) {
