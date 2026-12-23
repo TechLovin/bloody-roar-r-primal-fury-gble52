@@ -617,13 +617,13 @@ s32 __pformatter(void *WriteProcP, void *WriteProcArgP, const char *format_str, 
     extern char *long2str_800EE7B4(s32 num, char *buff, print_format *format);
     extern char *float2str(__va_list_struct *arg, char *buff, print_format *format, int unused);
     typedef u32 (*WriteFn)(void *, const char *, u32);
-    void *WriteProc = WriteProcP;
-    void *WriteProcArg = WriteProcArgP;
+    int chars_written;
     __va_list_struct *arg = argP;
     long long_num;
+    void *WriteProcArg = WriteProcArgP;
+    void *WriteProc = WriteProcP;
     long long long_long_num;
     int num_chars;
-    int chars_written;
     int total;
     const char *format_ptr;
     const char *curr_format;
