@@ -322,7 +322,7 @@ extern s32 *tbl;
         if ((NIB) & 4) diff_ += step_; \
         if ((NIB) & 8) { pred_ -= diff_; if (pred_ < -0x8000) pred_ = -0x8000; } \
         else { pred_ += diff_; if (pred_ > 0x7FFF) pred_ = 0x7FFF; } \
-        idx_ = (IDX) + lbl_801A85B8[(NIB) & 0xF]; \
+        idx_ = (IDX) + tbl[(NIB) & 0xF]; \
         if (idx_ < 0) idx_ = 0; else if (idx_ > 0x58) idx_ = 0x58; \
         (PRED) = pred_; \
         (IDX) = idx_; \
@@ -18118,6 +18118,8 @@ s32 fn_8015CE98(E98Obj *p, s32 idx, E98Q *q) {
     return -1;
 }
 
+#pragma push
+#pragma inline_depth(0)
 s32 fn_8015CFF8(void *arg0, void *arg1) {
     u8 *tab = (u8 *)lbl_801A77C8;
     u8 *p = arg0;
@@ -18221,7 +18223,7 @@ s32 fn_8015CFF8(void *arg0, void *arg1) {
     }
     return 0;
 }
-
+#pragma pop
 void fn_8015D458(void *src, void *dst, s32 *a2, s32 *a3) {
     S8015D458Src *s = src;
     S8015D458Dst *d = dst;
