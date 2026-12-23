@@ -270,10 +270,9 @@ extern u32 lbl_801FD008[];
 #define F(p, o) (*(u32 *)((p) + (o)))
 #define SETUP(hoff, a) \
     do { \
-        u32 *qq = (u32 *)(hdr + *(u32 *)(arg1 + (hoff))); \
-        u32 vv = *qq; \
-        F(ctx, (a) + 4) = vv; \
-        if (vv == 0) { \
+        u32 *qq = (u32 *)(*(u32 *)(arg1 + (hoff)) + hdr); \
+        F(ctx, (a) + 4) = *qq; \
+        if (*qq == 0) { \
             F(ctx, (a)) = 0; \
         } else { \
             F(ctx, (a)) = (u32)(qq + 1); \
@@ -18658,28 +18657,18 @@ void fn_8015D860(s32 arg) {
     if (mask != 0) {
         ClrC c;
         ClrC d;
-        ClrC *o;
-        s32 *slot;
         fn_80119280();
-        o = out;
-        slot = (s32 *)(base + 0x330);
         for (i = 0; i < 4; i++) {
             if (mask & (1 << i)) {
-                c = *o;
-                fn_8011C8CC(*slot, &c);
+                c = out[i];
+                fn_8011C8CC(((s32 *)(base + 0x330))[i], &c);
             }
-            o++;
-            slot++;
         }
-        o = &out[4];
-        slot = (s32 *)(base + 0x330) + 4;
         for (j = 4; j < 7; j++) {
             if (mask & (1 << j)) {
-                d = *o;
-                fn_8011C7E4(*slot, &d);
+                d = out[j];
+                fn_8011C7E4(((s32 *)(base + 0x330))[j], &d);
             }
-            o++;
-            slot++;
         }
         fn_8013D240(0x10);
         fn_80119280();
@@ -19045,6 +19034,145 @@ void fn_8015EB6C(s32 n, u8 *grps, u8 **out, u8 *outb) {
         ord++;
         po++;
     }
+}
+
+s32 fn_8015EDA8(s32 arg0) {
+    s32 ret;
+    Slot5 *s;
+    u8 v;
+    s32 i;
+    Hold5 *p;
+    Hold5 *self = (Hold5 *)arg0;
+    ret = 0;
+    i = 0;
+    p = self;
+    for (; i < 4; i++, p = (Hold5 *)((u8 *)p + 8)) {
+        if (p->a[0].st == 1) {
+            s = p->a[0].ptr;
+            v = p->a[0].b;
+            if (fn_80161278((s32)s) != 0) {
+                ret = 1;
+            }
+            if (v == 1) {
+                switch (s->f0D) {
+                case 0xFF:
+                    fn_8015B5F8((s32 *)s, v);
+                    ret = 1;
+                    p->a[0] = *(Pair *)&lbl_801FF3A0;
+                    break;
+                case 0:
+                    if (s->f25 == 7 && s->f2D == 7 && s->f0F == 0 && s->f10 == 0) {
+                        switch (s->tA.st) {
+                        case 5:
+                            p->a[0] = s->tA;
+                            fn_8015B570(p->a[0].ptr, p->a[0].b);
+                            fn_8015B5F8((s32 *)s, v);
+                            ret = 1;
+                            break;
+                        case 1:
+                            if (i == 3 && s->f0E != 0 && s->f11 == 1) {
+                                break;
+                            }
+                            p->a[0] = s->tA;
+                            fn_8015B570(p->a[0].ptr, p->a[0].b);
+                            fn_8015B5F8((s32 *)s, v);
+                            ret = 1;
+                            break;
+                        case 2:
+                            if ((self->f64 == 0 || self->f64 == s->f64)
+                                && (self->f1E == 0xFF || s->f1E == 0xFF || self->f1E == s->f1E)) {
+                                p->a[0] = s->tA;
+                                self->f64 = s->f64;
+                                if (self->f1E == 0xFF) {
+                                    self->f1E = s->f1E;
+                                }
+                                fn_8015B5F8((s32 *)s, v);
+                                ret = 1;
+                            }
+                            break;
+                        case 3:
+                            if ((self->f68 == 0xFF || self->f68 == s->f68)
+                                && (self->f1F == 0xFF || s->f1F == 0xFF || self->f1F == s->f1F)) {
+                                p->a[0] = s->tA;
+                                self->f68 = s->f68;
+                                if (self->f1F == 0xFF) {
+                                    self->f1F = s->f1F;
+                                }
+                                fn_8015B5F8((s32 *)s, v);
+                                ret = 1;
+                            }
+                            break;
+                        }
+                    }
+                    break;
+                }
+            } else {
+                switch (s->f19) {
+                case 0xFF:
+                    fn_8015B5F8((s32 *)s, v);
+                    ret = 1;
+                    p->a[0] = *(Pair *)&lbl_801FF3A0;
+                    break;
+                case 0:
+                    break;
+                }
+            }
+        }
+    }
+    i = 0;
+    p = self;
+    for (; i < 4; i++, p = (Hold5 *)((u8 *)p + 8)) {
+        if (p->b[0].st == 1) {
+            s = p->b[0].ptr;
+            v = p->b[0].b;
+            fn_80161278((s32)s);
+            switch (s->f19) {
+            case 0xFF:
+                fn_8015B5F8((s32 *)s, v);
+                ret = 1;
+                p->b[0] = *(Pair *)&lbl_801FF3A0;
+                break;
+            case 0:
+                if (s->f45 == 7 && s->f4D == 7 && s->f1B == 0 && s->f1C == 0) {
+                    switch (s->tB.st) {
+                    case 5:
+                        p->b[0] = s->tB;
+                        fn_8015B570(p->b[0].ptr, p->b[0].b);
+                        fn_8015B5F8((s32 *)s, v);
+                        ret = 1;
+                        break;
+                    case 1:
+                        if (i == 3 && s->f1A != 0 && s->f1D == 1) {
+                            break;
+                        }
+                        p->b[0] = s->tB;
+                        fn_8015B570(p->b[0].ptr, p->b[0].b);
+                        fn_8015B5F8((s32 *)s, v);
+                        ret = 1;
+                        break;
+                    case 2:
+                        if (self->f64 == 0 || self->f64 == s->f64) {
+                            p->b[0] = s->tB;
+                            self->f64 = s->f64;
+                            fn_8015B5F8((s32 *)s, v);
+                            ret = 1;
+                        }
+                        break;
+                    case 3:
+                        if (self->f68 == 0xFF || self->f68 == s->f68) {
+                            p->b[0] = s->tB;
+                            self->f68 = s->f68;
+                            fn_8015B5F8((s32 *)s, v);
+                            ret = 1;
+                        }
+                        break;
+                    }
+                }
+                break;
+            }
+        }
+    }
+    return ret;
 }
 
 s32 fn_8015F238(s32 arg0) {
