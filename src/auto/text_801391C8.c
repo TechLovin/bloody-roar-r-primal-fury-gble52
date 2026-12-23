@@ -791,16 +791,15 @@ static inline f32 rsqrt_inl(f32 d) {
 static inline f32 rsqrt_inl4(f32 d) {
     volatile f32 y;
     f64 r;
-    f32 out = d;
     if (d > lbl_80201D4C) {
         r = __frsqrte(d);
         r = lbl_80201D30 * r * (lbl_80201D50 - ((f64) d * (r * r)));
         r = lbl_80201D30 * r * (lbl_80201D50 - ((f64) d * (r * r)));
         r = lbl_80201D30 * r * (lbl_80201D50 - ((f64) d * (r * r)));
         y = (f32) ((f64) d * r);
-        out = y;
+        d = y;
     }
-    return out;
+    return d;
 }
 static inline void norm_inl(void *v) {
     f32 d = lbl_80201D38 / (lbl_80201D48 + fn_80103C30(v, v));
@@ -3054,6 +3053,7 @@ s32 fn_8013B9C0(void *arg0) {
     u32 a = 0;
     N8013B9C0 *p;
     N8013B9C0 *s;
+    N8013B9C0 *r;
 
     if (head == NULL) {
         return 0;
@@ -3105,9 +3105,9 @@ s32 fn_8013B9C0(void *arg0) {
             p->fC = 0xFF;
         }
     }
-    for (p = head; p != NULL; p = p->next) {
-        if (p->fC != 0xFF && !(p->f4C & 0x1000000) && (p->f4C & 0xF) == 0) {
-            p->fA4 = fn_8013C0B4(b++);
+    for (r = head; r != NULL; r = r->next) {
+        if (r->fC != 0xFF && !(r->f4C & 0x1000000) && (r->f4C & 0xF) == 0) {
+            r->fA4 = fn_8013C0B4(b++);
         }
     }
     if (q24 != NULL) {
@@ -11546,7 +11546,6 @@ void fn_8014DEA0(void *arg0, f32 *arg1, f32 *arg2) {
     f32 sp3C[3];
     f32 sp30[3];
     f32 sp24[3];
-    f32 sp20, sp1C;
     f32 a, b, c, d;
     sp48[0] = arg1[3];
     sp48[1] = arg1[7];
@@ -11555,7 +11554,7 @@ void fn_8014DEA0(void *arg0, f32 *arg1, f32 *arg2) {
     sp30[1] = arg1[5];
     sp30[2] = arg1[9];
     a = sqrt_inl(arg1[8] * arg1[8] + (arg1[4] * arg1[4] + arg1[0] * arg1[0]));
-    b = sqrt_inl_b(arg1[10] * arg1[10] + (arg1[6] * arg1[6] + arg1[2] * arg1[2]));
+    b = sqrt_inl(arg1[10] * arg1[10] + (arg1[6] * arg1[6] + arg1[2] * arg1[2]));
     if (*(u32 *)((u8 *)arg0 + 0x14) & 0x2000) {
         fn_80103C50(sp48, sp30, sp3C);
     } else {
@@ -12404,12 +12403,11 @@ void fn_8014FA58(void *arg0) {
     s32 i = fa58_find(e, 6);
     if (i != -1) {
         s32 off = i * 0x60;
-        u8 *q = p + off;
-        fn_80102B8C(*(s32 *)(q + 0x1458));
-        q += 0x1400;
+        r28 = (s32)(p + off) + 0x1400;
+        fn_80102B8C(*(s32 *)(p + off + 0x1458));
         if (*(u8 *)(p + off + 0x14B4) != 0) {
-            fn_801022D4(q + 0x60);
-            fn_80102BF8(*(s32 *)(q + 0x9C));
+            fn_801022D4((u8 *)r28 + 0x60);
+            fn_80102BF8(*(s32 *)((u8 *)r28 + 0x9C));
         }
         r5 = 1;
         r28 = 1;
@@ -14105,7 +14103,7 @@ u32 fn_80153FC0(void *p, u32 count) {
     u32 *g = lbl_801A6D48;
     u32 bytes;
     char *blk;
-    u32 i;
+    s32 i;
     u32 start, end, avail;
     if (pool == NULL) {
         fn_801615F4(&g[4], 0xED, &lbl_801FF250);
@@ -14135,10 +14133,8 @@ u32 fn_80153FC0(void *p, u32 count) {
         }
         g[3] = g[3] - bytes;
     }
-    i = 0;
-    while (i < count - 1) {
+    for (i = 0; i < count - 1; i++) {
         *(char **)(blk + pool->size * i) = blk + pool->size * (i + 1);
-        i++;
     }
     *(char **)(blk + pool->size * i) = pool->head;
     pool->head = blk;
@@ -14414,10 +14410,13 @@ typedef void (*Cb8015498C)(void *, int, void *, void *);
 void fn_8015498C(void *a0, void *a1, void *a2, void *arg3, s32 arg4) {
     f32 sp30[3];
     f32 sp24[3];
+    f32 d1, d2;
 
     fn_80103C50(a0, a1, sp30);
-    fn_80103B7C(a0, a0, rsqrt_inl(lbl_80201D38 / (lbl_80201D48 + fn_80103C30(a0, a0))));
-    fn_80103B7C(sp30, sp30, rsqrt_inl(lbl_80201D38 / (lbl_80201D48 + fn_80103C30(sp30, sp30))));
+    d1 = lbl_80201D38 / (lbl_80201D48 + fn_80103C30(a0, a0));
+    fn_80103B7C(a0, a0, rsqrt_inl4(d1));
+    d2 = lbl_80201D38 / (lbl_80201D48 + fn_80103C30(sp30, sp30));
+    fn_80103B7C(sp30, sp30, rsqrt_inl4(d2));
     fn_80103C50(sp30, a0, a1);
     sp24[0] = ((f32 *) a0)[0] * ((f32 *) a2)[0];
     sp24[1] = ((f32 *) a0)[1] * ((f32 *) a2)[0];
