@@ -18713,7 +18713,6 @@ void fn_80029284(u8 *arg0, void *arg1, u32 *arg2) {
     extern void fn_800EF078(u8 *, char *);
     extern void fn_800EF0E8(u8 *, char *);
     s32 *tmp;
-    s32 gap;
     s32 orig[2];
     s32 v[2];
     char buf[0x80];
@@ -18728,7 +18727,6 @@ void fn_80029284(u8 *arg0, void *arg1, u32 *arg2) {
     u8 *e;
     St80026 *s;
     char *f;
-    u32 *in;
     s = &lbl_801AB6B0;
     e = (u8 *)&s->fC;
     f = lbl_8017D658;
@@ -18780,15 +18778,14 @@ found:;
             orig[1] = v[1];
             sel = 0;
             e = (u8 *)s + ((s32 (*)(u32))fn_80026218)((u32)arg2);
-            in = lbl_801A8C34;
-            in10 = &in[10];
+            in10 = &lbl_801A8C34[10];
             while (chk80029284(s, in10)) {
                 fn_8000885C(0x10, 0x60, 0);
                 fn_80008910(lbl_80200420, lbl_80200424);
                 fn_800088F4(0xFF, 0xFF, 0xFF, 0xFF);
-                if (in[9] & 0x100) {
-                    if (in[8] & 3) {
-                        if (in[8] & 1) {
+                if (lbl_801A8C34[9] & 0x100) {
+                    if (lbl_801A8C34[8] & 3) {
+                        if (lbl_801A8C34[8] & 1) {
                             vp[sel] = vp[sel] - 1;
                         } else {
                             vp[sel] = vp[sel] + 1;
@@ -20463,6 +20460,7 @@ void fn_8002C48C(void *this) {
 
 void fn_8002CE14(void *arg0)
 {
+    s32 pad[2];
     HudSelf *self = arg0;
     HudCtr *p = (HudCtr *)((u8 *)self + 0xb8);
     hudUpdate(self, self->y, self->x, p, 0x20);
@@ -68228,10 +68226,11 @@ s32 fn_800C9734(Obj90 *arg0) {
 
 s32 fn_800C97B4(Obj90 *arg0) {
     extern void **lbl_801FF838;
-    void *ent = arg0->m90;
-    if (ent != NULL) {
-        void **pool = lbl_801FF838;
-        void **p = (void **)((u8 *)ent - 4);
+    void **p;
+    void **pool;
+    if (arg0->m90 != NULL) {
+        pool = lbl_801FF838;
+        p = (void **)((u8 *)arg0->m90 - 4);
         *p = *pool;
         *pool = p;
         arg0->m90 = NULL;
