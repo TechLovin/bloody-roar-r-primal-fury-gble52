@@ -261,9 +261,7 @@ s32 __flush_buffer(FlushFile *f, s32 *arg1) {
     s32 n = f->unk20 - f->unk18;
     if (n != 0) {
         f->unk24 = n;
-        switch ((f->flags5 >> 3) & 1) {
-            case 1:
-                break;
+        if (((FileFlags *)f)->mode & 1) {
         }
         r = f->unk3C(f->unk0, f->unk18, &f->unk24, f->unk44);
         if (arg1 != NULL) {
@@ -423,24 +421,22 @@ void fn_800ED1CC(void *dst0, const void *src0, unsigned long n) {
 void fn_800ED27C(void *dst0, const void *src0, unsigned long n) {
     unsigned int src_offset, left_shift, right_shift;
     unsigned long i, v1, v2;
-    unsigned char *dst = dst0;
-    const unsigned char *src = src0;
     unsigned long *wd, *ws;
 
-    src--;
-    dst--;
     i = (-(unsigned long)dst0) & 3;
+    src0 = (const unsigned char *)src0 - 1;
+    dst0 = (unsigned char *)dst0 - 1;
     if (i) {
         n -= i;
         do {
-            *++dst = *++src;
+            *(unsigned char *)(dst0 = (unsigned char *)dst0 + 1) = *(const unsigned char *)(src0 = (const unsigned char *)src0 + 1);
         } while (--i);
     }
-    src_offset = (unsigned long)(src + 1) & 3;
+    src_offset = ((unsigned long)src0 + 1) & 3;
     left_shift = src_offset << 3;
     right_shift = 32 - left_shift;
-    ws = (unsigned long *)(src + 1 - src_offset) - 1;
-    wd = (unsigned long *)(dst + 1) - 1;
+    ws = (unsigned long *)((unsigned char *)src0 + 1 - src_offset) - 1;
+    wd = (unsigned long *)((unsigned char *)dst0 + 1) - 1;
     v1 = *++ws;
     i = n >> 3;
     do {
@@ -453,13 +449,13 @@ void fn_800ED27C(void *dst0, const void *src0, unsigned long n) {
         v2 = *++ws;
         *++wd = (v1 << left_shift) | (v2 >> right_shift);
     }
-    src = (unsigned char *)ws + 3;
-    dst = (unsigned char *)wd + 3;
+    src0 = (unsigned char *)ws + 3;
+    dst0 = (unsigned char *)wd + 3;
     n &= 3;
     if (n) {
-        src -= 4 - src_offset;
+        src0 = (const unsigned char *)src0 - (4 - src_offset);
         do {
-            *++dst = *++src;
+            *(unsigned char *)(dst0 = (unsigned char *)dst0 + 1) = *(const unsigned char *)(src0 = (const unsigned char *)src0 + 1);
         } while (--n);
     }
 }
@@ -608,7 +604,7 @@ s32 __FileWrite(s32 file, void *buf, u32 n) {
     return 0;
 }
 
-s32 __pformatter(void *WriteProc, void *WriteProcArg, const char *format_str, va_list arg) {
+s32 __pformatter(void *WriteProcP, void *WriteProcArgP, const char *format_str, va_list argP) {
     extern u16 lbl_801FEF00[3];
     extern char lbl_8017A5A8[];
     extern void *__va_arg(__va_list_struct *ap, unsigned char type);
@@ -621,6 +617,9 @@ s32 __pformatter(void *WriteProc, void *WriteProcArg, const char *format_str, va
     extern char *long2str_800EE7B4(s32 num, char *buff, print_format *format);
     extern char *float2str(__va_list_struct *arg, char *buff, print_format *format, int unused);
     typedef u32 (*WriteFn)(void *, const char *, u32);
+    void *WriteProc = WriteProcP;
+    void *WriteProcArg = WriteProcArgP;
+    __va_list_struct *arg = argP;
     long long_num;
     long long long_long_num;
     int num_chars;
@@ -1402,12 +1401,12 @@ s32 fn_800EEF54(const unsigned char *p1, const unsigned char *p2) {
         w2 = (const unsigned long *)p2;
         v1 = *w1;
         v2 = *w2;
-        if (!(lbl_801FEF10 & (v1 + lbl_801FEF14))) {
+        if (!((v1 + lbl_801FEF14) & lbl_801FEF10)) {
             goto mid;
             for (;;) {
                 v1 = *++w1;
                 v2 = *++w2;
-                if (lbl_801FEF10 & (v1 + lbl_801FEF14)) {
+                if ((v1 + lbl_801FEF14) & lbl_801FEF10) {
                     break;
                 }
 mid:
@@ -2067,7 +2066,6 @@ f32 fn_800F0344(f32 x) {
     s32 n;
     s32 q;
     f32 r, r2, t;
-    f32 *p;
     f32 *c = lbl_8019E5C0;
     t = lbl_80201720 * x;
     if (*(s32 *)&x & 0x80000000) {
@@ -2078,14 +2076,13 @@ f32 fn_800F0344(f32 x) {
     q = n & 3;
     r = c[3] * x + (c[2] * x + (c[1] * x + (c[0] * x + (x - (f32)(n * 2)))));
     if (fn_800EFEDC(r) < lbl_80201728) {
-        p = &lbl_8017AD80[q * 2];
-        return -(r * p[0] - p[1]);
+        return lbl_8017AD80[(q << 1) + 1] - r * lbl_8017AD80[q << 1];
     }
     r2 = r * r;
     if (q & 1) {
-        return r * -((r2 * (r2 * (r2 * (lbl_8017ADA0[1] * r2 + lbl_8017ADA0[3]) + lbl_8017ADA0[5]) + lbl_8017ADA0[7]) + lbl_8017ADA0[9])) * lbl_8017AD80[q * 2];
+        return r * -((r2 * (r2 * (r2 * (lbl_8017ADA0[1] * r2 + lbl_8017ADA0[3]) + lbl_8017ADA0[5]) + lbl_8017ADA0[7]) + lbl_8017ADA0[9])) * lbl_8017AD80[q << 1];
     }
-    return (r2 * (r2 * (r2 * (lbl_8017ADA0[0] * r2 + lbl_8017ADA0[2]) + lbl_8017ADA0[4]) + lbl_8017ADA0[6]) + lbl_8017ADA0[8]) * lbl_8017AD80[q * 2 + 1];
+    return (r2 * (r2 * (r2 * (lbl_8017ADA0[0] * r2 + lbl_8017ADA0[2]) + lbl_8017ADA0[4]) + lbl_8017ADA0[6]) + lbl_8017ADA0[8]) * lbl_8017AD80[(q << 1) + 1];
 }
 
 f32 fn_800F04D8(f32 x) {
