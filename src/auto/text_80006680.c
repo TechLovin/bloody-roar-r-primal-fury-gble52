@@ -1236,6 +1236,18 @@ static inline s32 clp_8001695C(f32 x) {
     return r;
 }
 #define CLP_8001695C(x) clp_8001695C(x)
+#define CLR_8001695C(dst, x) { \
+    s32 rv_; \
+    if (60.0f * (x) > 0.0f) { \
+        rv_ = (s32)(60.0f * (x) + 0.5f); \
+    } else { \
+        rv_ = (s32)(60.0f * (x) - 0.5f); \
+    } \
+    dst = rv_ - 1; \
+    if (rv_ - 1 < 0) { \
+        dst = 0; \
+    } \
+}
 typedef struct Rnd1695C_Arr { s32 pad0; s16 b4; s16 b6; s32 pad8; f32 *v10; } Rnd1695C_Arr;
 typedef struct Rnd1695C_In { s32 pad0; Rnd1695C_Arr *arr; f32 f8; f32 fC; } Rnd1695C_In;
 typedef struct Rnd1695C { s32 f0; s32 pad4; s32 pad8; f32 fC; f32 f10; s32 pad14; s32 pad18; Rnd1695C_In *f1C; s32 f20; } Rnd1695C;
@@ -4753,9 +4765,10 @@ void fn_8000A3D0(ObjA3 *o) {
 
 void fn_8000A474(ObjA3 *arg0) {
     u8 *o = (u8 *)arg0;
+    u32 *p = *(u32 **)(o + 0x18);
     u32 *in = lbl_801A8C34;
-    if (*(u32 **)(o + 0x18) != 0) {
-        in = *(u32 **)(o + 0x18);
+    if (p != 0) {
+        in = p;
     }
     if (in[9] & 0xFFF0FFF0) {
         return;
@@ -30634,30 +30647,30 @@ void fn_800455E8(void *arg0, void *arg1, void *arg2, s32 arg3, s32 arg4, f32 far
     f32 fn_80144C08(void *);
     void fn_80144C2C(void *, f32);
     V3_455E8 b, a;
-    f32 dd[3];
-    register f32 *pd = dd;
+    V3_455E8 d;
+    register V3_455E8 *pd = &d;
     f32 t;
 
     fn_801437A8(&a);
-    pd[0] = ((V3_455E8 *)arg1)->x - a.x;
-    pd[1] = ((V3_455E8 *)arg1)->y - a.y;
-    pd[2] = ((V3_455E8 *)arg1)->z - a.z;
-    pd[0] = pd[0] * farg0;
-    pd[1] = pd[1] * farg0;
-    pd[2] = pd[2] * farg0;
-    a.x = a.x + pd[0];
-    a.y = a.y + pd[1];
-    a.z = a.z + pd[2];
+    pd->x = ((V3_455E8 *)arg1)->x - a.x;
+    pd->y = ((V3_455E8 *)arg1)->y - a.y;
+    pd->z = ((V3_455E8 *)arg1)->z - a.z;
+    pd->x = pd->x * farg0;
+    pd->y = pd->y * farg0;
+    pd->z = pd->z * farg0;
+    a.x = a.x + pd->x;
+    a.y = a.y + pd->y;
+    a.z = a.z + pd->z;
     fn_801436D0(arg0, &b);
-    pd[0] = ((V3_455E8 *)arg2)->x - b.x;
-    pd[1] = ((V3_455E8 *)arg2)->y - b.y;
-    pd[2] = ((V3_455E8 *)arg2)->z - b.z;
-    pd[1] = pd[1] * farg0;
-    pd[0] = pd[0] * farg0;
-    pd[2] = pd[2] * farg0;
-    b.x = b.x + pd[0];
-    b.y = b.y + pd[1];
-    b.z = b.z + pd[2];
+    pd->x = ((V3_455E8 *)arg2)->x - b.x;
+    pd->y = ((V3_455E8 *)arg2)->y - b.y;
+    pd->z = ((V3_455E8 *)arg2)->z - b.z;
+    pd->y = pd->y * farg0;
+    pd->x = pd->x * farg0;
+    pd->z = pd->z * farg0;
+    b.x = b.x + pd->x;
+    b.y = b.y + pd->y;
+    b.z = b.z + pd->z;
     if ((a.x == b.x) && (a.y == b.y) && (a.z == b.z)) {
         a.y = (f32) ((f64) a.y + lbl_80200808);
     }
