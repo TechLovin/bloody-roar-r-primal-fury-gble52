@@ -1100,9 +1100,7 @@ static inline void chk80149F90(B80149F90 *o) {
     }
 }
 static inline int has74(B80149F90 *p) {
-    int r = 0;
-    if (p != NULL && p->m74 != NULL) r = 1;
-    return r;
+    return p != NULL && p->m74 != NULL;
 }
 
 static inline int n7bcIsType(N7BC *n) {
@@ -6692,9 +6690,9 @@ s32 fn_80142C8C(char *p) {
     }
     y = (f32) * (u16 *)(p + 0x20) * sy;
     y2 = (f32) * (u16 *)(p + 0x22) * sy;
+    h = y2 - y;
     x = (f32) * (u16 *)(p + 0x1C) * sx;
     x2 = (f32) * (u16 *)(p + 0x1E) * sx;
-    h = y2 - y;
     w = x2 - x;
     i0 = fn_800EC0A0(h);
     i1 = fn_800EC0A0(w);
@@ -6797,7 +6795,6 @@ s32 fn_8014315C(char *p) {
     char sp[0x40];
     f32 y0, x0, w, x1, h, t, a, b, f, e;
     s32 mode;
-    s32 i0, i1, i2;
     s = *(u16 *)(g + 6) - 8;
     if (*(f32 *)(p + 0x18) < (f32)s) {
         return 0;
@@ -6812,10 +6809,7 @@ s32 fn_8014315C(char *p) {
     y0 = (f32)(v - s);
     h = (f32)(*(u16 *)(p + 0x22) - s) - y0;
     w = x1 - x0;
-    i0 = fn_800EC0A0(h);
-    i1 = fn_800EC0A0(w);
-    i2 = fn_800EC0A0(y0);
-    fn_8011DF28(fn_800EC0A0(x0), i2, i1, i0);
+    fn_8011DF28(fn_800EC0A0(x0), fn_800EC0A0(y0), fn_800EC0A0(w), fn_800EC0A0(h));
     f = *(f32 *)(p + 0x14);
     e = *(f32 *)(p + 0x18);
     if (f > (f32)s) {
@@ -7135,21 +7129,24 @@ void fn_80143D30(void *self, void *outp) {
     extern char lbl_801A61F0[], lbl_801A6200[];
     extern M2C_UNK lbl_801FF0F8, lbl_801FF100;
     typedef struct V3_43D30 { f32 x, y, z; } V3_43D30;
-    V3_43D30 *out = outp;
     u32 *arg0 = self;
+    V3_43D30 *out = outp;
     f32 q[12];
     f32 w[3];
     f32 r[3];
     f32 v[3];
     f32 b[3];
     f32 a[3];
+    f32 pad[2];
     f32 len;
     f32 ang;
-    f32 pad[2];
     if (arg0 != NULL) {
         if (arg0[2] & 1) {
-            *out = *(V3_43D30 *)&arg0[0x2c / 4];
-        } else {
+            out->x = ((f32 *)arg0)[0x2c / 4];
+            out->y = ((f32 *)arg0)[0x30 / 4];
+            out->z = ((f32 *)arg0)[0x34 / 4];
+            return;
+        }
         ang = ((f32 *)arg0)[0x2c / 4];
         if (arg0 != NULL) {
             if (arg0[9] == 0U) fn_801615F4(&lbl_801FF0F8, 0x302, lbl_801A61F0);
@@ -7177,7 +7174,6 @@ void fn_80143D30(void *self, void *outp) {
         fn_80103310(q, v, -ang);
         fn_801038DC(q, r, w);
         fn_80103B98(w, out);
-        }
     }
 }
 
@@ -20894,7 +20890,7 @@ void fn_8016569C(void) {
     fn_80165FB4();
 }
 
-Obj801657 *fn_801657D4(s32 arg0, s32 a1, void *a2, s32 a3, s32 a4, u32 a5, s32 a6, s32 a7, f32 f0, f32 f1, f32 f2, f32 f3, f32 f4, f32 f5, f32 f6, f32 f7, f32 f8, Par801657 *par, s32 flag) {
+Obj801657 *fn_801657D4(s32 arg0, s32 a1, u8 *a2, s32 a3, s32 a4, u32 a5, s32 a6, s32 a7, f32 f0, f32 f1, f32 f2, f32 f3, f32 f4, f32 f5, f32 f6, f32 f7, f32 f8, Par801657 *par, s32 flag) {
     extern void *fn_80170A94();
     extern u16 fn_80169FBC(void);
     extern void fn_80170720(void *, void *);
@@ -20914,7 +20910,7 @@ Obj801657 *fn_801657D4(s32 arg0, s32 a1, void *a2, s32 a3, s32 a4, u32 a5, s32 a
     if (par != NULL && par->u54 != NULL) {
         fn_80170720(o, par->u54);
     }
-    o->u8_ = (u32)a2;
+    o->u8_ = (u8)(u32)a2;
     o->u1D = a1;
     o->u4 = a3;
     o->u9 = a4;
