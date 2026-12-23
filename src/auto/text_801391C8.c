@@ -18721,7 +18721,7 @@ s32 fn_8015F238(s32 arg0) {
     s32 i;
     s32 ic, id, ia, ib;
     for (;;) {
-        ia = -1; ib = -1; ic = -1; id = -1;
+        ic = -1; id = -1; ia = -1; ib = -1;
         for (i = 0; i < 4; i++) {
             switch (s->A[i].a) {
             case 3: ic = i; break;
@@ -23265,15 +23265,18 @@ void fn_80171B14(u8 *base) {
 #pragma scheduling off
 s32 fn_80171C50(void *arg0) {
     BitReader *r = arg0;
+    u32 *p;
     s32 n = r->bits;
-    s32 bit;
+    u32 bit;
     if (n < 0) {
-        r->cache = *r->ptr++;
+        p = r->ptr;
         n = 31;
+        r->ptr = p + 1;
+        r->cache = *p;
     }
-    bit = (r->cache >> n) & 1;
+    bit = r->cache >> n;
     r->bits = n - 1;
-    return bit;
+    return bit & 1;
 }
 #pragma scheduling reset
 s32 fn_80171C90(BitReader *r) {
