@@ -2569,12 +2569,10 @@ void fn_80139AF4(Obj139AF4 *obj, int idx, f32 *val) {
     switch (idx) {
     case 1: {
         void **t;
-        s32 i;
         if (obj->f68 == 0) fn_801615F4(&lbl_801FF048, 0x115, lbl_801A550C);
         t = (void **)obj->f68;
-        i = (s32)*val;
-        if (t[i] != 0) {
-            obj->f58 = (void **)t[(s32)*val];
+        if (t[(s32)*val] != 0) {
+            obj->f58 = (void **)t[(u32)*val];
         }
         break;
     }
@@ -13029,17 +13027,18 @@ extern f32 lbl_80201C58;
 extern f64 lbl_80201C60;
 extern f64 lbl_80201C68;
 extern f32 lbl_80201C70;
-static inline f32 rsqrt80150C68(f32 x) {
-    volatile f32 y;
-    if (x > lbl_80201C58) {
-        f64 guess = __frsqrte((f64)x);
-        guess = lbl_80201C60 * guess * (lbl_80201C68 - guess * guess * x);
-        guess = lbl_80201C60 * guess * (lbl_80201C68 - guess * guess * x);
-        guess = lbl_80201C60 * guess * (lbl_80201C68 - guess * guess * x);
-        y = (f32)(x * guess);
-        return y;
+#pragma dont_inline reset
+static inline f32 rsqrt80150C68(f32 d) {
+    volatile f32 y[2];
+    if (d > lbl_80201C58) {
+        f64 r = __frsqrte(d);
+        r = lbl_80201C60 * r * (lbl_80201C68 - ((f64) d * (r * r)));
+        r = lbl_80201C60 * r * (lbl_80201C68 - ((f64) d * (r * r)));
+        r = lbl_80201C60 * r * (lbl_80201C68 - ((f64) d * (r * r)));
+        y[0] = (f32) ((f64) d * r);
+        return y[0];
     }
-    return x;
+    return d;
 }
 void fn_80150C68(u8 *arg0, u8 *arg1, u8 arg2, s8 arg3, s8 arg4) {
     f32 len = rsqrt80150C68((f32)(s8)*arg0 * (f32)(s8)*arg0 + (f32)(s8)*arg1 * (f32)(s8)*arg1);
