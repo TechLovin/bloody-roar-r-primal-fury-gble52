@@ -16893,14 +16893,12 @@ void fn_801139C0(s32 arg0) {
 void fn_801139C8(u8 *arg0) {
     u8 i;
     u8 j;
-    Slot801D1120 *p;
     memset(arg0, 0, 0x10);
-    p = lbl_801D1120;
-    for (i = 0; i < 0x10; i++, p++) {
-        if (p->unk2 != 0) {
-            for (j = 0; j < p->unk1; j++) {
-                if (j + p->unk0 < 0x10) {
-                    arg0[j + p->unk0] = i + 1;
+    for (i = 0; i < 0x10; i++) {
+        if (lbl_801D1120[i].unk2 != 0) {
+            for (j = 0; j < lbl_801D1120[i].unk1; j++) {
+                if (j + lbl_801D1120[i].unk0 < 0x10) {
+                    arg0[j + lbl_801D1120[i].unk0] = i + 1;
                 } else {
                     lbl_801FFC08 = 0xD;
                 }
