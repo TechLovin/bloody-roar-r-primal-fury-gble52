@@ -4984,16 +4984,14 @@ f32 fn_8013F760(f32 farg0, f32 farg1) {
     f32 fn_800EC580();
     void fn_800EC634(f32);
     f32 x;
-    f32 r;
+    f32 pad[2];
     if (__fabsf(farg1) > __fabsf(farg0)) {
         x = farg0;
     } else {
         x = farg0 / farg1;
     }
     fn_800EC634(x);
-    r = fn_800EC580();
-    r = farg0 - farg1 * r;
-    return r;
+    return farg0 - farg1 * fn_800EC580();
 }
 extern f32 lbl_80201AF0;
 extern u8 lbl_801A5EF0[], lbl_801A5EFC[];
@@ -10411,20 +10409,20 @@ void fn_8014BCDC(Obj8014BCDC *p) {
 
 #pragma inline_depth()
 void fn_8014BE9C(Nd *o) {
+    u32 t;
+    u32 f;
     while (o != NULL) {
         Nd *c;
-        u32 m = ~0x70000000;
+        u32 m = 0x8FFFFFFF;
         for (c = o->child; c != NULL; c = c->next) {
-            u32 t = c->flags;
+            t = c->flags;
             m |= (t | (t << 10)) & 0x70000000;
         }
-        {
-            u32 f = o->flags;
-            if ((f & ~m) == 0) {
-                return;
-            }
-            o->flags = f & m;
+        f = o->flags;
+        if ((f & ~m) == 0) {
+            return;
         }
+        o->flags = f & m;
         o = o->next;
     }
 }
@@ -13377,9 +13375,9 @@ f32 fn_801522FC(f32 farg0, f32 farg1, f32 farg2, f32 farg3, f32 farg4, f32 farg5
     f32 b = farg1 * farg1;
     f32 c = b * farg0;
     f32 d = a * (b * farg1);
-    f32 e = lbl_80201CBC * b * a;
+    f32 e = (lbl_80201CBC * b) * a;
     f32 f = d - c;
-    f32 g = lbl_80201CB8 * d * farg0;
+    f32 g = (lbl_80201CB8 * d) * farg0;
     return (farg5 * f) + ((farg4 * (farg1 + (f - c))) + ((farg2 * (lbl_80201CC0 + (g - e))) + (farg3 * (-g + e))));
 }
 
@@ -19682,11 +19680,17 @@ N163 *fn_80163148(u16 id, u8 idx) {
 }
 
 void fn_8016317C(u16 id) {
+    extern N163 **lbl_801FFFEC;
     extern u8 lbl_801FFFC8;
     s32 i;
+    u32 key = id;
     for (i = 0; i <= (s32)lbl_801FFFC8; i++) {
-        if (fn_80163148(id, i) != 0) {
-            return;
+        N163 *n = lbl_801FFFEC[(u8)i];
+        while (n) {
+            if (n->id == key) {
+                return;
+            }
+            n = n->next;
         }
     }
 }
@@ -22540,7 +22544,28 @@ void fn_80171450(void **arg0, s32 arg1, u8 arg2, u8 arg3) {
     e->u20 = v + 4;
 }
 
-u8 fn_8017156C(BitReader *r) {
+static inline u32 fn_8017156C_body(BitReader *r) {
+    u32 *p;
+    u32 v;
+    s32 n = r->bits;
+    if (n >= 7) {
+        v = r->cache;
+        v >>= n - 7;
+        n -= 8;
+    } else {
+        p = r->ptr;
+        v = r->cache;
+        v <<= 7 - n;
+        r->ptr = p + 1;
+        r->cache = *p;
+        v |= r->cache >> (n + 25);
+        n += 24;
+    }
+    r->bits = n;
+    return v;
+}
+
+u8 fn_8017156C_old(BitReader *r) {
     u32 *p;
     u32 v;
     s32 n = r->bits;
@@ -22837,20 +22862,15 @@ s32 fn_80171C90(BitReader *r) {
     s32 idx = tree->root;
     while (idx >= 0x100) {
         s32 n = r->bits;
-        u32 v;
-        s32 bit;
+        u32 *p;
         if (n < 0) {
-            u32 *p = r->ptr;
+            p = r->ptr;
             n = 31;
             r->ptr = p + 1;
-            v = *p;
-            r->cache = v;
-        } else {
-            v = r->cache;
+            r->cache = *p;
         }
-        bit = (v >> n) & 1;
         r->bits = n - 1;
-        idx = *(s32 *)((char *)tree + (bit << 11) + idx * 4 + 8);
+        idx = *(s32 *)((char *)tree + (((r->cache >> n) & 1) << 11) + idx * 4 + 8);
     }
     return tree->a[idx];
 }
@@ -23292,16 +23312,15 @@ s32 fn_80172B8C_old(u8 *arg0, s32 *out, u8 count, u8 *base, u16 stride, s32 idx)
 void fn_801736F8(u8 *base, u8 *dst, s32 stride, u8 *st) {
     u32 **pp = (u32 **)(base + *(s32 *)st * 16 + 0x61DC);
     u32 *src = *pp;
-    u32 d, c, b, a;
+    u32 a = src[0], b = src[1], c = src[2], d = src[3];
     u8 *p = dst + stride;
-    b = src[1]; c = src[2]; d = src[3]; a = src[0];
-    *pp = src + 4;
     *(u32 *)dst = a;
     *(u32 *)p = b;
     p += stride;
     *(u32 *)p = c;
     p += stride;
     *(u32 *)p = d;
+    *pp = src + 4;
     st[0x14] = st[0x10];
 }
 
