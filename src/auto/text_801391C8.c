@@ -9348,9 +9348,9 @@ void fn_80148848(void *arg0) {
     extern f32 *lbl_801FFF10;
     extern u32 lbl_801FFF14;
     extern u32 lbl_801FFF18;
+    int mode;
     char *str = lbl_801A62C8;
     F48848Obj *o = *(F48848Obj **)((char *)arg0 + 0x14);
-    int mode;
     int i, j, k;
     f32 w;
     int i0;
@@ -10915,7 +10915,6 @@ void fn_8014C83C(void *arg0) {
     u8 *p;
     u8 *self = arg0;
     u8 *a;
-    u8 *kid;
 
     dir = 0;
     f29 = lbl_80201BD8;
@@ -10938,23 +10937,17 @@ void fn_8014C83C(void *arg0) {
         }
         f29 = sc.x * (((f32 *) p)[2] * ((f32 *) a)[0x2C / 4]);
         dir = (*(u32 *) (p + 4) & 4) ? 1 : 0;
-        kid = findChild8014C83C(a, 0x600000);
-        if (kid == NULL) {
+        node = findChild8014C83C(a, 0x600000);
+        if (node == NULL) {
             fn_801615F4(&lbl_801FF158, 0x805, &lbl_801FF174);
         }
-        node = kid;
-        if (fn_80154524(*(void **) (kid + 0x80), 0x10000000, 1) == NULL) {
-            node = NULL;
-        }
+        node = fn_80154524(*(void **) (node + 0x80), 0x10000000, 1) ? node : NULL;
     } else {
-        kid = findChild8014C83C(self, 0x600000);
-        if (kid == NULL) {
+        node = findChild8014C83C(self, 0x600000);
+        if (node == NULL) {
             fn_801615F4(&lbl_801FF158, 0x805, &lbl_801FF174);
         }
-        node = kid;
-        if (fn_80154524(*(void **) (kid + 0x80), 0x10000000, 1) == NULL) {
-            node = NULL;
-        }
+        node = fn_80154524(*(void **) (node + 0x80), 0x10000000, 1) ? node : NULL;
     }
     if (node != NULL) {
         if (fn_80154524(*(void **) (self + 0x80), 0x10000000, 3) == NULL && self != NULL && *(void **) (self + 0x80) != NULL) {
@@ -18863,6 +18856,28 @@ second:
 
 s32 fn_8015B534();
 s32 fn_8015EDA8(s32);
+typedef struct Ent8015F238 { u8 a; u8 b; u8 pad[2]; s32 *c; } Ent8015F238;
+typedef struct S8015F238 {
+    u8 pad0[8];
+    s32 f8;
+    u8 padc;
+    u8 fd;
+    u8 fe;
+    u8 ff;
+    u8 pad10[4];
+    s32 f14;
+    u8 pad18;
+    u8 f19;
+    u8 pad1a[4];
+    u8 f1e;
+    u8 f1f;
+    u8 pad20[4];
+    Ent8015F238 A[4];
+    Ent8015F238 B[4];
+    s32 f64;
+    u8 f68;
+} S8015F238;
+extern Ent8015F238 lbl_801FF3A0;
 s32 fn_8015F238(s32);
 s32 fn_8015FBF4(s32);
 s32 fn_80161278(s32 arg0) {
