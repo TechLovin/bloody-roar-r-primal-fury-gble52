@@ -20,6 +20,63 @@ extern void *__piReg;
 extern void *__memReg;
 extern u8 gxData_801D3340[];
 
+extern float lbl_8017AB7C[];
+extern float lbl_8017ADC8[];
+extern float lbl_80201750[];
+extern float lbl_80201758, lbl_8020175C, lbl_80201760, lbl_80201764, lbl_80201768, lbl_8020176C, lbl_80201770, lbl_80201774, lbl_80201778, lbl_8020177C;
+
+static inline float p_log2(float x) {
+    union { float f; unsigned u; int s; } a, b, c;
+    float t[2];
+    int e, i;
+    float d;
+    a.f = x;
+    t[0] = lbl_80201758;
+    t[1] = lbl_8020175C;
+    e = (a.u >> 23) - 0x80;
+    i = (a.u >> 16) & 0x7F;
+    if ((unsigned short)a.u != 0) {
+        b.u = (a.u & 0x7F0000) | 0x3F800000;
+        c.u = (a.u & 0x7FFFFF) | 0x3F800000;
+        if (a.u & 0x8000) {
+            i += 1;
+            b.u += 0x10000;
+        }
+        d = (c.f - b.f) * lbl_8017AB7C[i];
+        return lbl_8020176C + (float)e + (lbl_8017ADC8[i] + (d + (lbl_80201750[0] * d + (lbl_80201750[1] * d + (d * d * (d * t[1] + t[0]))))));
+    }
+    return lbl_8020176C + (float)e + lbl_8017ADC8[i];
+}
+
+static inline float p_exp2(float x) {
+    union { float f; int s; } u;
+    int n = (int)x;
+    float f = x - (float)n;
+    float p;
+    if (n > 0x80) return lbl_80201760;
+    if (n < -0x7F) return lbl_80201768;
+    u.s = (n + 0x7F) << 23;
+    p = f * lbl_8017ADC8[0x224/4] + lbl_8017ADC8[0x220/4];
+    p = f * p + lbl_8017ADC8[0x21C/4];
+    p = f * p + lbl_8017ADC8[0x218/4];
+    p = f * p + lbl_8017ADC8[0x214/4];
+    p = f * p + lbl_8017ADC8[0x210/4];
+    p = f * p + lbl_8017ADC8[0x20C/4];
+    p = f * p + lbl_8017ADC8[0x208/4];
+    p = f * p + lbl_8017ADC8[0x204/4];
+    return u.f * (lbl_80201770 + (lbl_80201774 + f * p));
+}
+
+static inline int p_class(float x) {
+    union { float f; int s; } u;
+    u.f = x;
+    switch (u.s & 0x7F800000) {
+    case 0x7F800000: return (u.s & 0x7FFFFF) ? 1 : 2;
+    case 0: return (u.s & 0x7FFFFF) ? 5 : 3;
+    default: return 4;
+    }
+}
+
 typedef struct { u8 hi : 4; u8 lo : 4; } Nib;
 typedef struct QN { int pad0; int pad1; struct QN* a8; struct QN* aC; struct QN* prev; struct QN* next; } QN;
 
