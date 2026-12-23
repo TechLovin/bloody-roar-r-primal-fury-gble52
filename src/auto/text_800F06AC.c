@@ -1,6 +1,8 @@
 /* Functions from 0x800F06AC to 0x8011EB90, found by decomp-toolkit. */
 #include "common.h"
 
+typedef struct { s32 used; u8 pad0[0xC]; u16 count; u8 pad1[0x76]; u16 *tbl; u8 pad2[0x84]; } fn_8010ECD8_Ent;
+
 #define GXW(o) (*(u32 *)((u8 *)gx + (o)))
 #define GXTOP(o, v) (GXW(o) = (GXW(o) & 0xFFFFFF) | ((u32)(v) << 24))
 #define WG8(v) (*(volatile u8 *)0xCC008000 = (v))
@@ -4449,7 +4451,6 @@ void L2GlobalInvalidate(void) {
         DBPrintf(msg);
     }
 }
-
 extern u32 PPCMfhid2(void);
 extern void PPCMthid2(u32);
 extern void PPCHalt(void);
