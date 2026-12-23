@@ -20757,6 +20757,18 @@ static inline s32 hexdigit(s32 c) {
     return r;
 }
 #pragma always_inline reset
+static inline s32 hexdigit2(s32 c) {
+    if (c >= 0x47) {
+        if (c < 0x67 && c >= 0x61) return c - 0x57;
+        return 0;
+    }
+    if (c >= 10) {
+        if (c >= 0x41) return c - 0x37;
+        return 0;
+    }
+    if (c >= 0) return c - 0x30;
+    return 0;
+}
 #define HEXV(dst, ch)                                                              \
     {                                                                              \
         s32 c_ = (ch);                                                             \
