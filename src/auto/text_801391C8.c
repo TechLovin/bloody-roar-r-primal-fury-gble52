@@ -788,6 +788,20 @@ static inline f32 rsqrt_inl(f32 d) {
     }
     return res;
 }
+static inline f32 rsqrt_inl4(f32 d) {
+    volatile f32 y;
+    f64 r;
+    f32 out = d;
+    if (d > lbl_80201D4C) {
+        r = __frsqrte(d);
+        r = lbl_80201D30 * r * (lbl_80201D50 - ((f64) d * (r * r)));
+        r = lbl_80201D30 * r * (lbl_80201D50 - ((f64) d * (r * r)));
+        r = lbl_80201D30 * r * (lbl_80201D50 - ((f64) d * (r * r)));
+        y = (f32) ((f64) d * r);
+        out = y;
+    }
+    return out;
+}
 static inline void norm_inl(void *v) {
     f32 d = lbl_80201D38 / (lbl_80201D48 + fn_80103C30(v, v));
     fn_80103B7C(v, v, rsqrt_inl(d));
@@ -11527,12 +11541,12 @@ static inline f32 sqrt_inl_b(f32 d) {
 void fn_8014DEA0(void *arg0, f32 *arg1, f32 *arg2) {
     extern f32 lbl_801A69E0[];
     extern f32 fn_80103BF4(void *);
-    extern void fn_80103C80(void *, void *, void *);
     extern void fn_80103C50(void *, void *, void *);
     f32 sp48[3];
     f32 sp3C[3];
     f32 sp30[3];
     f32 sp24[3];
+    f32 sp20, sp1C;
     f32 a, b, c, d;
     sp48[0] = arg1[3];
     sp48[1] = arg1[7];
@@ -12044,11 +12058,12 @@ u32 *fn_8014F164(s32 arg0, void *arg1) {
     extern u8 lbl_801A6AD0[];
     extern u32 lbl_801F9A68[];
     extern s32 lbl_801FEF20;
-    s32 i;
-    u32 hi;
-    u32 lo;
-    s32 size;
     u32 *base = lbl_801F9A68;
+    s32 n = arg0;
+    s32 size;
+    u32 lo;
+    u32 hi;
+    s32 i;
     if (arg1 == NULL) {
         return NULL;
     }
@@ -12056,13 +12071,13 @@ u32 *fn_8014F164(s32 arg0, void *arg1) {
     size = size * ((u16 *)arg1)[4] * 2;
     lo = (OSGetArenaLo() + 0x1F) & ~0x1F;
     hi = OSGetArenaHi() & ~0x1F;
-    base[5] = size * arg0;
+    base[5] = size * n;
     if (lo == hi) {
-        for (i = 0; i < arg0; i++) {
+        for (i = 0; i < n; i++) {
             base[i] = fn_800F7478(lbl_801FEF20, size);
         }
     } else {
-        for (i = 0; i < arg0; i++) {
+        for (i = 0; i < n; i++) {
             base[i] = lo;
             lo = (lo + size + 0x1F) & ~0x1F;
         }
@@ -12071,7 +12086,7 @@ u32 *fn_8014F164(s32 arg0, void *arg1) {
         }
         OSSetArenaLo(lo);
     }
-    for (i = arg0; i < 3; i++) {
+    for (i = n; i < 3; i++) {
         base[i] = 0;
     }
     return base;
@@ -12389,11 +12404,12 @@ void fn_8014FA58(void *arg0) {
     s32 i = fa58_find(e, 6);
     if (i != -1) {
         s32 off = i * 0x60;
-        r28 = (s32)(p + off) + 0x1400;
-        fn_80102B8C(*(s32 *)(p + off + 0x1458));
+        u8 *q = p + off;
+        fn_80102B8C(*(s32 *)(q + 0x1458));
+        q += 0x1400;
         if (*(u8 *)(p + off + 0x14B4) != 0) {
-            fn_801022D4((u8 *)r28 + 0x60);
-            fn_80102BF8(*(s32 *)((u8 *)r28 + 0x9C));
+            fn_801022D4(q + 0x60);
+            fn_80102BF8(*(s32 *)(q + 0x9C));
         }
         r5 = 1;
         r28 = 1;
@@ -14386,9 +14402,10 @@ s32 fn_801547BC(void *arg0, s32 id, void *arg2) {
         }
     }
     if (n != 0) {
-        out->x = lbl_80201D38 / (f32)n * v.x;
-        out->y = lbl_80201D38 / (f32)n * v.y;
-        out->z = lbl_80201D38 / (f32)n * v.z;
+        f32 s = lbl_80201D38 / (f32)n;
+        out->x = s * v.x;
+        out->y = s * v.y;
+        out->z = s * v.z;
     }
     return n;
 }
@@ -17055,19 +17072,21 @@ static inline void fn_8015B188_a(F8015 *n, s32 rec, s32 ind) {
 void fn_8015B188(F8015 *n, s32 rec, s32 ind) {
     extern void OSReport(const char *, ...);
     extern char lbl_801A7620[];
+    extern char lbl_801FF360;
     F8015 *c;
+    s32 i;
     if (n == NULL) {
-        fn_8015B188((F8015 *)lbl_801A7620, 1, ind);
+        fn_8015B188_a((F8015 *)lbl_801A7620, 1, ind);
         return;
     }
     if (n->flags & 1) {
-        fn_8015AA50(ind);
+        for (i = 0; i < ind; i++) OSReport(&lbl_801FF360);
         OSReport(lbl_801A7620 + 0x150, n->pC);
-        fn_8015AA50(ind);
+        for (i = 0; i < ind; i++) OSReport(&lbl_801FF360);
         OSReport(lbl_801A7620 + 0x15C, n->s12, n->s10, n->i20, n->i24);
         if (rec) {
             for (c = n->c1C; c != NULL; c = c->next) {
-                fn_8015B188(c, 1, ind + 2);
+                fn_8015B188_a(c, 1, ind + 2);
             }
         }
     }
@@ -21218,8 +21237,8 @@ void fn_801662A8(void *arg0, f32 farg0) {
     f32 x = v[0xB];
     f32 z = v[0xC];
     f32 y = v[0xD];
-    f32 ang;
     f32 s1, c1, s2, c2, t, a, b, q, w;
+    f32 ang;
 
     sp28 = y;
     *(u32 *)&sp28 &= 0x7FFFFFFF;
@@ -22965,7 +22984,7 @@ void fn_801720A4(u8 *arg0, u8 *dst, s32 stride, u8 *st) {
     u8 *pb;
     s32 e = st[0x12];
     s32 a, b, c, d;
-    s32 k, s1, s2, ks1, ks2;
+    s32 k, s1, s2;
     u8 *t;
     if (pa[1] & 0x77) a = e; else a = pa[0];
     pb = *(u8 **)(st + 0xC);
@@ -22976,18 +22995,16 @@ void fn_801720A4(u8 *arg0, u8 *dst, s32 stride, u8 *st) {
     s1 = (a - b) + (d - c);
     s2 = (a - b) - (d - c);
     k = e * 8 + 4;
-    ks1 = k + s1;
-    ks2 = k + s2;
     t = lbl_801FCE08 + 0x80;
-    dst[0] = t[(ks1 + (a + d - e * 2)) >> 3];
-    dst[1] = t[(ks1 + (a - d)) >> 3];
-    dst[2] = t[(ks2 + (a - c)) >> 3];
-    dst[3] = t[(ks2 + (a + c - e * 2)) >> 3];
+    dst[0] = t[(k + s1 + (a + d - e * 2)) >> 3];
+    dst[1] = t[(k + s1 + (a - d)) >> 3];
+    dst[2] = t[(k + s2 + (a - c)) >> 3];
+    dst[3] = t[(k + s2 + (a + c - e * 2)) >> 3];
     dst += stride;
-    dst[0] = t[(ks1 - (a - d)) >> 3];
+    dst[0] = t[(k + s1 - (a - d)) >> 3];
     dst[1] = t[(k - (b + c - e * 2)) >> 3];
     dst[2] = t[(k - (d + b - e * 2)) >> 3];
-    dst[3] = t[(ks2 - (a - c)) >> 3];
+    dst[3] = t[(k + s2 - (a - c)) >> 3];
     dst += stride;
     dst[0] = t[(k - s2 - (b - d)) >> 3];
     dst[1] = t[(k - (a + c - e * 2)) >> 3];
