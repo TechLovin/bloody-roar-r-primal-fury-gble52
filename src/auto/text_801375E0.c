@@ -11,4 +11,4 @@ void fn_801375E0(void *arg0, u32 arg1) {
     fn_80137204(arg0, lbl_801FFE04, size, 0, 0, 0);
     lbl_801FFE04 = lbl_801FFE04 + size;
 }
-#pragma scheduling reset
+
