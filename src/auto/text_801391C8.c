@@ -1100,7 +1100,9 @@ static inline void chk80149F90(B80149F90 *o) {
     }
 }
 static inline int has74(B80149F90 *p) {
-    return p != NULL && p->m74 != NULL;
+    int r = 0;
+    if (p != NULL && p->m74 != NULL) r = 1;
+    return r;
 }
 
 static inline int n7bcIsType(N7BC *n) {
@@ -6817,7 +6819,7 @@ s32 fn_8014315C(char *p) {
     } else {
         a = (f32)s;
     }
-    b = (e - (f32)s) - (a - (f32)s);
+    b = e - (f32)s - (a - (f32)s);
     t = b / (e - f);
     fn_8011DEB8(*(f32 *)(p + 0xC), a - (f32)s, *(f32 *)(p + 0x10) - *(f32 *)(p + 0xC), b, lbl_80201B30, lbl_80201B34);
     switch (*(u8 *)(p + 0x50)) {
@@ -7142,9 +7144,7 @@ void fn_80143D30(void *self, void *outp) {
     f32 ang;
     if (arg0 != NULL) {
         if (arg0[2] & 1) {
-            out->x = ((f32 *)arg0)[0x2c / 4];
-            out->y = ((f32 *)arg0)[0x30 / 4];
-            out->z = ((f32 *)arg0)[0x34 / 4];
+            *out = *(V3_43D30 *)&arg0[0x2c / 4];
             return;
         }
         ang = ((f32 *)arg0)[0x2c / 4];
