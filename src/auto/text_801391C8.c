@@ -118,9 +118,9 @@ typedef struct S5AF0C { u8 pad[0x10]; s16 id; u8 pad2[0xE]; u32 cur; u32 max; } 
     *(s32 *)(c + (o) + 0xc) = -1;
 #define SETUP2_80177E80(hoff, a) \
     do { \
-        u32 vv; \
         u32 *qq = (u32 *)(hdr + *(u32 *)(arg1 + (hoff))); \
-        F(ctx, (a) + 4) = vv = *qq; \
+        u32 vv = *qq; \
+        F(ctx, (a) + 4) = vv; \
         if (vv == 0) { \
             F(ctx, (a)) = 0; \
         } else { \
@@ -23228,7 +23228,7 @@ s32 fn_80172448(u8 *ctx, s32 *out, u8 *base, s32 stride, s32 idx) {
     *(u8 **)(c16 + 0x61dc) = p + 1;
     q = *(u8 **)(c16 + 0x61dc);
     *(u8 **)(c16 + 0x61dc) = q + 1;
-    v = (*p << 8) | *q;
+    v = *q | (*p << 8);
     if (ctx[0x6260] != 0) {
         step = stride << ((v >> 12) & 1);
         src = base + ((v >> 6) & 0x1F) * stride + (v & 0x3F);
