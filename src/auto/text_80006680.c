@@ -19990,9 +19990,9 @@ static inline void hudUpdate(HudSelf *self, HudSrc *A, HudSrc *B, HudCtr *p, u32
     }
     if (A->unk124 & 0x20000000) {
         if (hp > 1) {
-            s32 v;
-            s32 t;
             HudIcon *i;
+            s32 t;
+            s32 v;
             v = (hp > 99) ? 99 : hp;
             if (p->unk28 != hp) {
                 i = p->b;
