@@ -26,23 +26,21 @@ typedef struct Fn133Entry {
     Fn133Node *head;
     Fn133Node *cur;
 } Fn133Entry;
-extern Fn133Entry lbl_801F0278;
+extern Fn133Entry lbl_801F0278[];
 extern u8 lbl_801FFDEA;
 extern f32 lbl_802019E0, lbl_80201A04, lbl_80201A1C, lbl_80201A20;
 extern s32 fn_80123EB0(u16, s32, s32, u8, s32);
 extern void fn_80133748(Fn133Obj *, f32, f32, f32, f32, f32);
 
 void fn_80133CB4(void) {
-    Fn133Entry *e;
+    Fn133Entry *e = lbl_801F0278;
     s32 i;
     f32 a, b, c, d;
-    e = (Fn133Entry *)&lbl_801F0278;
-    i = 0;
     b = lbl_802019E0;
     a = lbl_80201A04;
     c = lbl_80201A20;
     d = lbl_80201A1C;
-    for (; i < lbl_801FFDEA; e++, i++) {
+    for (i = 0; i < lbl_801FFDEA; e++, i++) {
         Fn133Node *n;
         for (n = e->head; n != NULL; n = n->next) {
             Fn133Obj *o;
@@ -85,3 +83,4 @@ blk:
         }
     }
 }
+#pragma scheduling reset
