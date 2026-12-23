@@ -12394,6 +12394,7 @@ extern void fn_8017533C(void *, s32, s32, s32, s32, u16, s32, s32);
 extern void (*lbl_801A85A8[])(s32 *, s32 *, s32 *, s32, s32);
 extern s32 lbl_801FD048[];
 extern void fn_8017564C(void *, s32, s32, u16, s32, s32, u16, s32, s32);
+extern s32 fn_80175DD8(u8 *ctx, u8 *out, s32 *acc, u8 *base, s32 stride, s32 idx);
 typedef struct { u8 pad0[0x8]; u8 *f8; u8 pad1[0x8]; s32 f14; s32 f18; u8 pad2[0x18]; } In34;
 typedef struct { u8 pad0[0x10]; u16 f10[4]; s32 f18[4]; u16 f28; u8 pad2[6]; u8 f30; u8 f31; u8 pad3[2]; u8 f34; u8 pad4[3]; } Pl38;
 typedef struct { Pl38 pl[3]; u8 pad[0x61DC - 3 * 0x38]; s32 *f61DC; } Ctx;
@@ -18186,6 +18187,7 @@ void fn_8015D860(s32 arg) {
     u8 *base = (u8 *)lbl_801A77C8;
     u32 mask = 0;
     s32 i;
+    s32 j;
     f64 sd = lbl_80201E28;
     f32 sf = lbl_80201E20;
     for (; n != 0; n = n->next) {
@@ -18303,8 +18305,8 @@ void fn_8015D860(s32 arg) {
         }
         o = &out[4];
         slot = (s32 *)(base + 0x330) + 4;
-        for (i = 4; i < 7; i++) {
-            if (mask & (1 << i)) {
+        for (j = 4; j < 7; j++) {
+            if (mask & (1 << j)) {
                 d = *o;
                 fn_8011C7E4(*slot, &d);
             }
