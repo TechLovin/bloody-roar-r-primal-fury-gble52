@@ -77,6 +77,7 @@ static inline int p_class(float x) {
     default: return 4;
     }
 }
+#pragma always_inline reset
 
 typedef struct { u8 hi : 4; u8 lo : 4; } Nib;
 typedef struct QN { int pad0; int pad1; struct QN* a8; struct QN* aC; struct QN* prev; struct QN* next; } QN;
