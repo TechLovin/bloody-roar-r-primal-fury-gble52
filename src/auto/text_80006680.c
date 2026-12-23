@@ -65678,15 +65678,12 @@ s32 fn_800C2FE4(Ctx2FE4 *ctx, s32 arg1, s32 *cmd) {
             break;
         }
         s = ctx->sel;
-        if (s == 0) {
-            ctx->state = 0xF0;
-        } else {
+        if (s != 0) {
             s -= 1;
             ctx->sel = s;
-            if ((s16)s <= 0) {
-                ctx->state = 0xF0;
-            }
+            if ((s16)s > 0) break;
         }
+        ctx->state = 0xF0;
         break;
     }
     return 0;
