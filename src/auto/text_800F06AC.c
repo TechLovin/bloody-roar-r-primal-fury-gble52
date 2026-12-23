@@ -17292,7 +17292,6 @@ s32 fn_80113B80(s32 arg0, s32 arg1, s32 arg2) {
     }
     return 0;
 }
-#pragma scheduling reset
 s32 fn_80113C88(u32 arg0, s32 *arg1, s32 arg2) {
     s32 OSGetTick();
     u32 div;
