@@ -186,6 +186,13 @@ static inline s32 fn_80013C70_len(u32 *p) {
     return n;
 }
 static inline s32 fn_ftoi(f32 v) { return (s32)v; }
+static inline f32 dz_9749C(f32 v) {
+    extern f32 lbl_80200FA8, lbl_80200FB4, lbl_80200FB8, lbl_80200FBC;
+    if (v > lbl_80200FB4 && v < lbl_80200FB8) {
+        return lbl_80200FA8;
+    }
+    return (v - lbl_80200FB8 * (f32)((v > lbl_80200FA8) ? 1 : -1)) / lbl_80200FBC;
+}
 static inline f32 fn_8003A030_clamp(f32 x) {
     extern f64 lbl_80200698;
     extern f64 lbl_802006A0;
@@ -31505,9 +31512,10 @@ s32 fn_800484EC(Fn48764Ctx *arg0, s32 arg1, s32 arg2) {
     extern f32 lbl_80200894;
     extern s32 fn_80006BA0(void *);
     extern f32 fn_80103BF4(void *);
-    f32 pad[8];
-    f32 buf[16];
+    f32 m[12];
+    f32 buf[3];
     V3_394 v;
+    f32 pad[14];
     EObj *o;
     s32 var_r30;
     f32 len;
@@ -31523,8 +31531,8 @@ s32 fn_800484EC(Fn48764Ctx *arg0, s32 arg1, s32 arg2) {
             fn_8014D598(o);
         }
     }
-    fn_80102FE4(lbl_801FF54C + 0x54, arg0->ents[arg1].obj + 0x44, &buf[3]);
-    if (buf[14] >= lbl_80200858) {
+    fn_80102FE4(lbl_801FF54C + 0x54, arg0->ents[arg1].obj + 0x44, m);
+    if (m[11] >= lbl_80200858) {
         var_r30 = 1;
     }
     if (var_r30 == 0) {
@@ -71515,7 +71523,6 @@ s32 fn_800DB918(DB918Obj *arg0, u32 arg1) {
 void fn_800DBC2C(Trail800D *a) {
     extern f32 lbl_80201480;
     extern void fn_80103888(void *, f32 *, f32 *);
-    extern void *fn_80046868(int);
     f32 p[3];
     f32 buf[9];
     f32 *u = buf;
