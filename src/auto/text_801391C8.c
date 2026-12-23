@@ -4980,42 +4980,40 @@ void fn_8013F5B0(s32 arg0, void *arg1, s32 arg2) {
     extern void fn_80146638();
     AnimCtl *p = (AnimCtl *)arg0;
     f32 delta;
-    if (p != NULL) {
-        if (!(p->flags & 0x40000000)) {
-            if (p->flags & 0x08000000) {
-                p->flags &= ~0x08000000;
+    if (p != NULL && !(p->flags & 0x40000000)) {
+        if (p->flags & 0x08000000) {
+            p->flags &= ~0x08000000;
+            delta = 0.0f;
+        } else {
+            delta = p->speed;
+            p->cur += delta;
+        }
+        if ((p->flags & 0x20000000) && p->end <= p->cur) {
+            if (p->start < p->end) {
+                fn_80145AE4(p->handle, arg1, arg2);
+                p->cur = p->start + fn_8013F760(p->cur - p->start, p->end - p->start);
+                fn_80145A40(p->handle, p->cur);
+            } else {
+                p->cur = p->end;
                 delta = 0.0f;
-            } else {
-                delta = p->speed;
-                p->cur = p->cur + delta;
+                p->flags |= 0x04000000;
             }
-            if ((p->flags & 0x20000000) && p->end <= p->cur) {
-                if (p->start < p->end) {
-                    fn_80145AE4(p->handle, arg1, arg2);
-                    p->cur = p->start + fn_8013F760(p->cur - p->start, p->end - p->start);
-                    fn_80145A40(p->handle, p->cur);
-                } else {
-                    p->cur = p->end;
-                    delta = 0.0f;
-                    p->flags |= 0x04000000;
-                }
-            } else {
-                p->flags &= ~0x04000000;
-            }
-            if (p->flags & 0x10000000) {
-                fn_80146638(p->handle, arg1, 0);
-            } else {
-                fn_80146638(p->handle, arg1, arg2);
-            }
-            if (!(p->flags & 0x20000000) && p->end <= p->cur && p != NULL) {
-                fn_80145AE4(p->handle, arg1, arg2, p->speed);
-                p->flags |= 0x40000000;
-            }
-            if (p->flags & 0x40000000) {
-                lbl_801FFED4++;
-            } else {
-                lbl_801FFED8++;
-            }
+        } else {
+            p->flags &= ~0x04000000;
+        }
+        if (p->flags & 0x10000000) {
+            fn_80146638(p->handle, arg1, 0);
+        } else {
+            fn_80146638(p->handle, arg1, arg2);
+        }
+        if (!(p->flags & 0x20000000) && p->end <= p->cur && p != NULL) {
+            fn_80145AE4(p->handle, arg1, arg2, p->speed);
+            p->flags |= 0x40000000;
+        }
+        if (p->flags & 0x40000000) {
+            lbl_801FFED4++;
+        } else {
+            lbl_801FFED8++;
         }
     }
 }
@@ -7262,8 +7260,8 @@ s32 fn_80144210(void *arg0) {
 }
 
 static inline s32 chk801444D8(void *arg0) {
+    s32 ret = 1;
     s32 ok = 1;
-    s32 ret = ok;
     if (!(*(u32 *)((char *)arg0 + 8) & 0x40000000)) {
         if (chk144210(*(F144210 **)((char *)arg0 + 0x24)) == 0) {
             ok = 0;
@@ -10414,10 +10412,12 @@ void fn_8014BCDC(Obj8014BCDC *p) {
             u16 *c1 = &p->rc;
             u16 *c2;
             int z;
-            if (max == *c1) {
+            int e = (max - *c1) == 0;
+            if (e) {
                 z = 1;
             } else {
-                z = (*c1)-- == 0;
+                *c1 = *c1 - 1;
+                z = (*c1 + 1 == 0);
             }
             if (z) {
                 c2 = &p->rc2;
@@ -12614,9 +12614,9 @@ void fn_801502DC(void) {
     typedef struct { s32 w[22]; } S58;
     u8 *p = lbl_801F9AA0;
     u8 *s = lbl_801A6BE0;
-    Ent5C *x;
-    s32 en2, en, r;
+    s32 en, en2, en3, r;
     Ent5C *e;
+    Ent5C *x;
     s32 *st;
     if (*(s32 *)(p + 0x15D4) >= 2) {
         en = OSDisableInterrupts();
@@ -12636,14 +12636,14 @@ void fn_801502DC(void) {
         *(S58 *)((u8 *)x + 0x60) = *(S58 *)(p + 0x1400);
         p[0x1454] = 0;
         OSRestoreInterrupts(en2);
-        en2 = OSDisableInterrupts();
+        en3 = OSDisableInterrupts();
         if (*st != 4) {
             fn_801615F4(&lbl_801FF228, 0x2D4, s + 0x5C);
         }
         r = find5CE(e, 6);
         if (r != -1) *st = 5;
         else *st = 6;
-        OSRestoreInterrupts(en2);
+        OSRestoreInterrupts(en3);
         OSRestoreInterrupts(en);
     }
 }
