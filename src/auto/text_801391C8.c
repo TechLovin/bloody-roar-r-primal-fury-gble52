@@ -2628,6 +2628,7 @@ static inline void fn_8013A6DC_sub(N8013A6DC *p, u32 flags, u32 flag) {
     }
 }
 void fn_8013A6DC(N8013A6DC *p) {
+    extern void fn_80118E40(s32, s32, s32, s32, s32, s32);
     extern s32 fn_8013BF9C(u32);
     extern s32 fn_8014073C(void);
     extern s32 lbl_801A560C[];
@@ -2640,7 +2641,22 @@ void fn_8013A6DC(N8013A6DC *p) {
         flags = p->f4C;
         flag = flags & 0x01000000;
         if (flag != 0) {
-            fn_8013A6DC_sub(p, flags, flag);
+            switch (flags & 0xF) {
+            case 3:
+                fn_80118E40(p->fA4, 0, 0, 0, 0, p->f14);
+                break;
+            case 1:
+            case 2:
+                fn_80118E40(p->fA4, 0, 1, 0x1E, 1, p->f14);
+                break;
+            default:
+                if (flag != 0) {
+                    fn_80118E40(p->fA4, 1, p->f10, p->f14, 0, 0x7D);
+                } else {
+                    fn_80118E40(p->fA4, 1, p->f10, 0x3C, 0, p->f14);
+                }
+                break;
+            }
             bits = fn_8014073C();
             for (i = 0; i < 8; i++) {
                 if (bits & (1 << i)) break;
@@ -2650,7 +2666,22 @@ void fn_8013A6DC(N8013A6DC *p) {
         } else if ((flags & 0xF) == 4) {
             fn_80118E40(p->fA4, 0xA, p->f10, 0x3C, 0, 0x7D);
         } else {
-            fn_8013A6DC_sub(p, flags, flag);
+            switch (flags & 0xF) {
+            case 3:
+                fn_80118E40(p->fA4, 0, 0, 0, 0, p->f14);
+                break;
+            case 1:
+            case 2:
+                fn_80118E40(p->fA4, 0, 1, 0x1E, 1, p->f14);
+                break;
+            default:
+                if (flag != 0) {
+                    fn_80118E40(p->fA4, 1, p->f10, p->f14, 0, 0x7D);
+                } else {
+                    fn_80118E40(p->fA4, 1, p->f10, 0x3C, 0, p->f14);
+                }
+                break;
+            }
         }
     }
 }
@@ -6569,8 +6600,7 @@ s32 fn_80142C8C(char *p) {
     extern f32 lbl_80201B30;
     extern f32 lbl_80201B34;
     u8 *g = lbl_801FAEA0;
-    char sp[0x40];
-    char pad[4];
+    char sp[0x44];
     s32 mode;
     f32 sx, sy, y, x, w, h, x2, y2;
     s32 i2, i1, i0;
@@ -9921,10 +9951,6 @@ void fn_8014A620(N8014A620 *arg0, N8014A620 *arg1, N8014A620 *arg2, N8014A620 *a
     extern M2C_UNK fn_8014C11C();
     extern M2C_UNK fn_8014C31C();
     extern M2C_UNK fn_8015472C();
-    N8014A620 *z2;
-    N8014A620 *y2;
-    N8014A620 *x2;
-    N8014A620 *d;
     N8014A620 *c;
     s32 ok;
 
@@ -9960,19 +9986,7 @@ void fn_8014A620(N8014A620 *arg0, N8014A620 *arg1, N8014A620 *arg2, N8014A620 *a
             arg3 = arg3 != NULL ? arg3->f0 : NULL;
             while (c != NULL) {
                 fn_8014A4D4(c, arg1, arg2, arg3);
-                if (!(c->f14 & 0x1000)) {
-                    d = c->f10;
-                    x2 = arg1 != NULL ? arg1->f0 : NULL;
-                    y2 = arg2 != NULL ? arg2->f0 : NULL;
-                    z2 = arg3 != NULL ? arg3->f0 : NULL;
-                    while (d != NULL) {
-                        fn_8014A620(d, x2, y2, z2);
-                        d = d->f8;
-                        x2 = x2 != NULL ? x2->f4 : NULL;
-                        y2 = y2 != NULL ? y2->f4 : NULL;
-                        z2 = z2 != NULL ? z2->f4 : NULL;
-                    }
-                }
+                walk8014A620(c, arg1, arg2, arg3);
                 c = c->f8;
                 arg1 = arg1 != NULL ? arg1->f4 : NULL;
                 arg2 = arg2 != NULL ? arg2->f4 : NULL;
@@ -15845,7 +15859,6 @@ int fn_80157948(void *arg0, int arg1) {
     extern char lbl_801FB590[];
     extern char lbl_801FF2E8;
     extern char lbl_801FF2F0;
-    s32 pad[2];
     int *p = (int *)fn_80154220(lbl_801FB590);
     if (p == 0) {
         fn_801615F4(&lbl_801FF2E8, 0x4C, &lbl_801FF2F0);
@@ -20792,7 +20805,7 @@ void fn_8016569C(void) {
     fn_80165FB4();
 }
 
-Obj801657 *fn_801657D4(s32 arg0, s32 a1, u32 a2, s32 a3, s32 a4, u32 a5, s32 a6, s32 a7, f32 f0, f32 f1, f32 f2, f32 f3, f32 f4, f32 f5, f32 f6, f32 f7, f32 f8, Par801657 *par, s32 flag) {
+Obj801657 *fn_801657D4(s32 arg0, s32 a1, void *a2, s32 a3, s32 a4, u32 a5, s32 a6, s32 a7, f32 f0, f32 f1, f32 f2, f32 f3, f32 f4, f32 f5, f32 f6, f32 f7, f32 f8, Par801657 *par, s32 flag) {
     extern void *fn_80170A94();
     extern u16 fn_80169FBC(void);
     extern void fn_80170720(void *, void *);
@@ -20812,7 +20825,7 @@ Obj801657 *fn_801657D4(s32 arg0, s32 a1, u32 a2, s32 a3, s32 a4, u32 a5, s32 a6,
     if (par != NULL && par->u54 != NULL) {
         fn_80170720(o, par->u54);
     }
-    o->u8_ = a2;
+    o->u8_ = (u32)a2;
     o->u1D = a1;
     o->u4 = a3;
     o->u9 = a4;
@@ -21417,9 +21430,21 @@ void fn_8016A2FC(A2FC_O *o) {
     A2FC_B *b;
     f32 a0, a1, a2, b0, b1, b2, c0, c1, c2;
     f32 x, y, z;
+    s32 r;
     if (o->f16 & 0x200) {
         if ((b = o->f10) != 0) {
-            chk2FC(b);
+            if (b != 0) {
+                if (b == 0) {
+                    fn_801615F4(&lbl_801FF42C, 0x232, &lbl_801FF434);
+                }
+                r = 0;
+                if (!(b->flags & 0x800000) && (b->flags & 0x40)) {
+                    r = 1;
+                }
+                if (r) {
+                    fn_8014D598(b);
+                }
+            }
             if ((o->f16 & 0x100) && o->f54 != 0) {
                 if (o->f54->owner == o) {
                     o->f54->f8 = b->f50;
@@ -22515,6 +22540,28 @@ u8 fn_8017156C(BitReader *r) {
 
 extern s32 lbl_802000E8;
 extern s32 lbl_802000EC;
+static inline s32 HuffBit(BitReader *r) {
+    s32 n = r->bits;
+    u32 c;
+    if (n < 0) {
+        u32 *p = r->ptr;
+        n = 31;
+        r->ptr = p + 1;
+        c = *p;
+        r->cache = c;
+    } else {
+        c = r->cache;
+    }
+    r->bits = n - 1;
+    return (c >> n) & 1;
+}
+static inline void HuffLeaf(s32 *t, s32 v) {
+    s32 s = v;
+    if (lbl_802000E8 != 0 && v > 0x7F) {
+        s -= 0x100;
+    }
+    t[v + 2] = s << lbl_802000EC;
+}
 s32 fn_801715D0(s32 *arg0, void *arg1) {
     s32 fn_8017156C(void *);
     extern s32 lbl_802000E8;
