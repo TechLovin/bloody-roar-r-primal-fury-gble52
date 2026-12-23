@@ -799,8 +799,7 @@ static inline f32 rsqrt_inl4(f32 d) {
         r = lbl_80201D30 * r * (lbl_80201D50 - ((f64) d * (r * r)));
         y = (f32) ((f64) d * r);
         out = y;
-    }
-    if (!(d > lbl_80201D4C)) {
+    } else {
         out = d;
     }
     return out;
