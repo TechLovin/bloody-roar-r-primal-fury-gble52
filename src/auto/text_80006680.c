@@ -1605,9 +1605,10 @@ typedef struct Ent800A5C { u8 *next; s16 a; u8 b; u8 c; s16 d8; s16 dA; s16 dC; 
 
 static inline u8 *Pool800A5C_alloc(Pool800A5C *p) {
     u8 **pc = &p->cur;
+    u8 *s = p->start;
     u8 *r = *pc;
     u8 *n = r + 0x30;
-    if ((u32)(n - p->start) > 0x40000) {
+    if ((u32)(n - s) > 0x40000) {
         return NULL;
     }
     *pc = n;
