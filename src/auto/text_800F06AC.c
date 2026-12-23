@@ -1901,12 +1901,12 @@ void fn_800F2548(Buf800F *arg0) {
 
 #pragma peephole reset
 void fn_800F278C(s32 arg0) {
-    u8 sp14[0x800];
     u32 sp10;
     u32 spC;
     u16 spA;
     u8 sp9;
     u8 sp8;
+    u8 sp14[0x800];
     s32 r;
     s32 r5;
 
@@ -16493,11 +16493,11 @@ s32 fn_8011201C(s32 arg0, s32 arg1, void *arg2) {
 void fn_8011212C(u8 *a, u8 *b) {
     s32 shift;
     s32 *p;
-    s32 off;
+    u32 off;
     s32 any;
     s32 i;
-    off = *(s32 *)(a + 0x2c);
-    if ((u32)(off + 0x10000) == 0xFFFF) {
+    off = *(u32 *)(a + 0x2c);
+    if (off == 0xFFFFFFFF) {
         *(u8 *)(b + 0x2e) = 0;
         off = 0;
         *(u16 *)(b + 0x34) = 0;
