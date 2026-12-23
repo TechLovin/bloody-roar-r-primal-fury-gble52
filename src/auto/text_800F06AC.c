@@ -193,6 +193,7 @@ extern void fn_801139C0(s32);
 extern s32 fn_80113B80(s32, s32, s32);
 extern void fn_80106A18(s32 *);
 extern volatile u32 __DIRegs[] : 0xCC006000;
+extern volatile u32 __PIRegsCb[] : 0xCC003000;
 extern volatile u32 __EXIRegs68[] : 0xCC006800;
 #define DI_ACK() (__DIRegs[1] = __DIRegs[1])
 extern void fn_80106CD8(u32);
@@ -3225,6 +3226,7 @@ extern void TRKLoadContext(void *, s32);
 void TRKEXICallBack(s32 arg0, s32 arg1) {
     OSEnableScheduler();
     TRKLoadContext((void *)arg1, 0x500);
+    return;
 }
 #pragma optimization_level reset
 void InitMetroTRKCommTable(s32 arg0) {
@@ -3309,8 +3311,7 @@ s32 fn_800F593C(void) {
     fn_800F4C8C(0);
     fn_800F58E8();
     fn_800F4688();
-    fn_800F58B8();
-    return 0;
+    return fn_800F58B8(), 0;
 }
 
 #pragma scheduling reset
@@ -14436,8 +14437,8 @@ s32 fn_8010D8CC(s32 arg0, u32 *arg1) {
     extern void fn_8010E478(char *);
     extern char lbl_801A1380[];
     u32 a, b, c, d, e;
-    u32 lo[22];
     u32 w[21];
+    u32 lo[22];
     u32 k;
     u32 n;
     s32 len2;
@@ -21849,8 +21850,9 @@ void fn_8011DC08(void *, void *);
 extern volatile u8 __GXFifoB : 0xCC008000;
 extern volatile u32 __GXFifoW : 0xCC008000;
 void fn_8011DC60(void *p, s32 n) {
-    register u32 v = (n << 2) | 0xB0000;
-    __GXFifoB = 0x10;
+    u8 c = 0x10;
+    u32 v = (n << 2) | 0xB0000;
+    __GXFifoB = c;
     __GXFifoW = v;
     fn_8011DBD4(p, (void *)&__GXFifoW);
 }
@@ -21858,18 +21860,17 @@ void fn_8011DC60(void *p, s32 n) {
 extern volatile u8 __FifoB[] : 0xCC008000;
 extern volatile u32 __FifoW[] : 0xCC008000;
 void fn_8011DC9C(void *p, s32 arg1) {
-    u32 v = (arg1 * 3 + 0x400) | 0x80000;
-    *(u8 *)0xCC008000 = 0x10;
-    *(u32 *)0xCC008000 = v;
+    volatile u8 *b = (volatile u8 *)0xCC008000;
+    *b = 0x10;
+    *(volatile u32 *)0xCC008000 = (arg1 * 3 + 0x400) | 0x80000;
     fn_8011DC08(p, (void *)0xCC008000);
 }
 
 void fn_8011E094();
 void fn_8011DCDC(u32 arg0) {
-    u8 *g = (u8 *)gx + 0x80;
-    u32 v = *(u32 *)g;
-    v = (v & ~0x3F) | arg0;
-    *(u32 *)g = v;
+    u32 *p = &((u32 *)gx)[0x20];
+    u32 v = *p;
+    *p = (v & ~0x3F) | arg0;
     fn_8011E094(0);
 }
 
