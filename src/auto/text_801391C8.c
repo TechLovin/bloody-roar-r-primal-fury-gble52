@@ -1,6 +1,16 @@
 /* Functions from 0x801391C8 to 0x8017882C, found by decomp-toolkit. */
 #include "common.h"
 typedef struct FNode { struct FNode *next; char pad[0xF]; u8 kind; } FNode;
+typedef struct Fn164Node {
+    struct Fn164Node *next;
+    s32 n;
+    f32 f0;
+    s32 i0;
+    f32 f1;
+    s32 i1;
+    f32 f2;
+    u8 pad[0x88 - 0x1c];
+} Fn164Node;
 typedef struct FHead { char pad[0x14]; FNode *list; } FHead;
 typedef struct Cls8015B08C {
     void (*f0)(void);
@@ -2767,28 +2777,30 @@ void fn_8013A6DC(N8013A6DC *p) {
     extern s32 fn_8013BF9C(u32);
     extern s32 fn_8014073C(void);
     extern s32 lbl_801A560C[];
-    for (; p != 0; p = p->next) {
+    N8013A6DC *cur = p;
+    s32 *tbl = lbl_801A560C;
+    s32 i;
+    for (; cur != 0; cur = cur->next) {
         u32 flags;
         u32 flag;
         s32 bits;
-        s32 i;
-        if (p->fC == 0xFF) continue;
-        flags = p->f4C;
+        if (cur->fC == 0xFF) continue;
+        flags = cur->f4C;
         flag = flags & 0x01000000;
         if (flag != 0) {
             switch (flags & 0xF) {
             case 3:
-                fn_80118E40(p->fA4, 0, 0, 0, 0, p->f14);
+                fn_80118E40(cur->fA4, 0, 0, 0, 0, cur->f14);
                 break;
             case 1:
             case 2:
-                fn_80118E40(p->fA4, 0, 1, 0x1E, 1, p->f14);
+                fn_80118E40(cur->fA4, 0, 1, 0x1E, 1, cur->f14);
                 break;
             default:
                 if (flag != 0) {
-                    fn_80118E40(p->fA4, 1, p->f10, p->f14, 0, 0x7D);
+                    fn_80118E40(cur->fA4, 1, cur->f10, cur->f14, 0, 0x7D);
                 } else {
-                    fn_80118E40(p->fA4, 1, p->f10, 0x3C, 0, p->f14);
+                    fn_80118E40(cur->fA4, 1, cur->f10, 0x3C, 0, cur->f14);
                 }
                 break;
             }
@@ -2797,23 +2809,23 @@ void fn_8013A6DC(N8013A6DC *p) {
                 if (bits & (1 << i)) break;
             }
             if (i >= 8) i = 0;
-            fn_80118E40(p->fA4 + 1, lbl_801A560C[i], fn_8013BF9C(p->fA4), 0x3C, 0, 0x7D);
+            fn_80118E40(cur->fA4 + 1, tbl[i], fn_8013BF9C(cur->fA4), 0x3C, 0, 0x7D);
         } else if ((flags & 0xF) == 4) {
-            fn_80118E40(p->fA4, 0xA, p->f10, 0x3C, 0, 0x7D);
+            fn_80118E40(cur->fA4, 0xA, cur->f10, 0x3C, 0, 0x7D);
         } else {
             switch (flags & 0xF) {
             case 3:
-                fn_80118E40(p->fA4, 0, 0, 0, 0, p->f14);
+                fn_80118E40(cur->fA4, 0, 0, 0, 0, cur->f14);
                 break;
             case 1:
             case 2:
-                fn_80118E40(p->fA4, 0, 1, 0x1E, 1, p->f14);
+                fn_80118E40(cur->fA4, 0, 1, 0x1E, 1, cur->f14);
                 break;
             default:
                 if (flag != 0) {
-                    fn_80118E40(p->fA4, 1, p->f10, p->f14, 0, 0x7D);
+                    fn_80118E40(cur->fA4, 1, cur->f10, cur->f14, 0, 0x7D);
                 } else {
-                    fn_80118E40(p->fA4, 1, p->f10, 0x3C, 0, p->f14);
+                    fn_80118E40(cur->fA4, 1, cur->f10, 0x3C, 0, cur->f14);
                 }
                 break;
             }
@@ -6743,8 +6755,8 @@ s32 fn_80142C8C(char *p) {
     extern f32 lbl_80201B30;
     extern f32 lbl_80201B34;
     u8 *g = lbl_801FAEA0;
+    char sp[0x48];
     s32 mode;
-    char sp[0x44];
     f32 sx, sy, y, x, w, h, x2, y2;
     sx = (f32) * (u16 *)(g + 4) / (f32) * (u16 *)(g + 0xE);
     sy = (f32) * (u16 *)(g + 6) / (f32) * (u16 *)(g + 0x10);
