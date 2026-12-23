@@ -1429,6 +1429,27 @@ typedef struct BitReader {
     u32 *tree;
 } BitReader;
 
+static inline u32 fn_8017156C_body(BitReader *r) {
+    u32 *p;
+    u32 v;
+    s32 n = r->bits;
+    if (n >= 7) {
+        v = r->cache;
+        v >>= n - 7;
+        n -= 8;
+    } else {
+        p = r->ptr;
+        v = r->cache;
+        v <<= 7 - n;
+        r->ptr = p + 1;
+        r->cache = *p;
+        v |= r->cache >> (n + 25);
+        n += 24;
+    }
+    r->bits = n;
+    return v;
+}
+
 typedef struct {
     u8 pad0[4];
     u8 *buf;
@@ -7204,12 +7225,16 @@ void fn_80144200(void *arg0) {
 
 s32 fn_80144210(void *arg0) {
     s32 ret = 1;
-    s32 ok = ret;
+    s32 ok = 1;
     if (!(*(u32 *)((char *)arg0 + 8) & 0x40000000)) {
-        ok = chk144210(*(F144210 **)((char *)arg0 + 0x24));
+        if (chk144210(*(F144210 **)((char *)arg0 + 0x24)) == 0) {
+            ok = 0;
+        }
     }
-    if (!ok) {
-        ret = chk144210(*(F144210 **)((char *)arg0 + 0x28));
+    if (ok == 0) {
+        if (chk144210(*(F144210 **)((char *)arg0 + 0x28)) == 0) {
+            ret = 0;
+        }
     }
     return ret;
 }
@@ -13186,9 +13211,9 @@ void fn_80151C04(u8 arg0) {
 }
 
 void fn_80151C9C(void) {
-    QList *q;
-    s32 en;
     QNode *next;
+    s32 en;
+    QList *q;
     QNode *n;
     s32 i;
     for (i = 0; i < 4; i++) {
@@ -13372,8 +13397,8 @@ f32 fn_801522FC(f32 farg0, f32 farg1, f32 farg2, f32 farg3, f32 farg4, f32 farg5
     f32 c = b * farg0;
     f32 d = a * (b * farg1);
     f32 f = d - c;
-    f32 g = farg0 * (lbl_80201CB8 * d);
-    f32 e = a * (lbl_80201CBC * b);
+    f32 g = lbl_80201CB8 * d * farg0;
+    f32 e = lbl_80201CBC * a * b;
     return (farg5 * f) + ((farg4 * (farg1 + (f - c))) + ((farg2 * (lbl_80201CC0 + (g - e))) + (farg3 * (-g + e))));
 }
 
