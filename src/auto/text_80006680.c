@@ -450,9 +450,11 @@ typedef struct HudSelf { u8 pad0[4]; u32 flags; HudSrc *x; HudSrc *y; u8 pad10[0
 #define EF(o) (*(f32 *)((char *)e + (o)))
 #define EP(o) (*(void **)((char *)e + (o)))
 #define REMOVE() do { \
-    s32 *next = (s32 *)EP(0xC); \
-    ((s32 *)EP(8))[2] = (s32)next; next[1] = (s32)EP(8); \
-    e[-1] = (s32)*lbl_801FF83C; *lbl_801FF83C = e - 1; } while (0)
+    s32 **fl; s32 *next; s32 *prev; s32 *blk; \
+    prev = (s32 *)EP(8); blk = e - 1; next = (s32 *)EP(0xC); \
+    prev[2] = (s32)next; next[1] = (s32)prev; \
+    fl = lbl_801FF83C; \
+    e[-1] = (s32)*fl; *fl = blk; } while (0)
 typedef struct SelRow { u8 pad[0x30]; s16 v[26]; } SelRow;
 typedef struct SelB { u32 pad0; u32 f4; u32 pad8[2]; s32 f10; s32 f14; s32 f18; u8 pad1c[0x40]; u32 f5C; } SelB;
 typedef struct SelA {
