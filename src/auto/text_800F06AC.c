@@ -25,6 +25,7 @@ extern float lbl_8017ADC8[];
 extern float lbl_80201750[];
 extern float lbl_80201758, lbl_8020175C, lbl_80201760, lbl_80201764, lbl_80201768, lbl_8020176C, lbl_80201770, lbl_80201774, lbl_80201778, lbl_8020177C;
 
+#pragma always_inline on
 static inline float p_log2(float x) {
     union { float f; unsigned u; int s; } a, b, c;
     float t[2];
@@ -1001,6 +1002,37 @@ f64 fn_800F06AC(f64 x) {
     }
     return lbl_8019E5BC[0];
 }
+
+float fn_800F073C(float x, float y) {
+    int c;
+    if (x > lbl_80201768) {
+        return p_exp2(y * p_log2(x));
+    }
+    if (x < lbl_80201768) {
+        if (y - (float)(int)y != lbl_80201768) return lbl_80201764;
+        if (((int)y % 2) != 0) {
+            return -p_exp2(y * p_log2(-x));
+        }
+        return p_exp2(y * p_log2(-x));
+    }
+    if (p_class(x) == 1) return x;
+    c = p_class(y);
+    if (c != 3) {
+        if (c < 3) {
+            if (c < 1) return lbl_80201768;
+            return lbl_80201764;
+        }
+        if (c < 6) {
+            if (y < lbl_80201768) {
+                if (lbl_8020177C == x) return -lbl_80201760;
+                return lbl_80201760;
+            }
+        }
+        return lbl_80201768;
+    }
+    return lbl_80201778;
+}
+
 #pragma peephole off
 f32 fn_800F0E7C(f32 x) {
     s32 pad;
@@ -7215,7 +7247,6 @@ s32 fn_800FD558(void) {
     CQ_800FD558 *act = (CQ_800FD558 *)0x800000DC;
     CQ_800FD558 *rq = (CQ_800FD558 *)RunQueue_801CFE58;
     CThr_800FD558 *thread;
-    char *s = lbl_8019FF70;
     s32 cc = 0;
     s32 en = OSDisableInterrupts();
     s32 i;
@@ -7268,8 +7299,8 @@ s32 fn_800FD558(void) {
             ARPT(0x5a6, 0x720, thread->mutex == 0 && thread->pad2F8 == 0);
             break;
         default:
-            OSReport(s + 0x788, thread);
-            fn_800F8BAC(s + 0x60, 0x5AC, &lbl_801FEF40);
+            OSReport(lbl_8019FF70 + 0x788, thread);
+            fn_800F8BAC(lbl_8019FF70 + 0x60, 0x5AC, &lbl_801FEF40);
             break;
         }
         ARPT(0x5b1, 0x7D0, fn_800FAFA0((N800FAF *)thread));
