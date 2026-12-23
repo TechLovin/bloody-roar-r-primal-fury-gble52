@@ -4247,7 +4247,9 @@ void fn_8000900C(void) {
 }
 
 extern u8 lbl_8017B400[];
-f32 fn_800090CC(s8 c, int *col, void *o, f32 x, f32 y) {
+#define FF(v) (*(f32 *)0xCC008000 = (v))
+#define FB(v) (*(u8 *)0xCC008000 = (v))
+f32 fn_800090CC(int c, int *col, void *o, f32 x, f32 y) {
     u8 *cp = (u8 *)col;
     f32 *of = (f32 *)o;
     int idx;
@@ -4259,30 +4261,39 @@ f32 fn_800090CC(s8 c, int *col, void *o, f32 x, f32 y) {
         idx = c - 'a' + 10;
     } else {
         switch (c) {
-        case '.':
+        case '.': {
+            f32 px, py;
             fn_80119668(0xB8, 0, 1);
-            *(volatile f32 *)0xCC008000 = 0.3 * of[5] + x;
-            *(volatile f32 *)0xCC008000 = 0.7 * of[6] + y;
+            px = 0.3 * of[5] + x;
+            py = 0.7 * of[6] + y;
+            *(volatile f32 *)0xCC008000 = px;
+            *(volatile f32 *)0xCC008000 = py;
             *(volatile u8 *)0xCC008000 = cp[0];
             *(volatile u8 *)0xCC008000 = cp[1];
             *(volatile u8 *)0xCC008000 = cp[2];
             *(volatile u8 *)0xCC008000 = cp[3];
             return of[5];
-        case ':':
+        }
+        case ':': {
+            f32 px, py, qy;
             fn_80119668(0xB8, 0, 2);
-            *(volatile f32 *)0xCC008000 = 0.45 * of[5] + x;
-            *(volatile f32 *)0xCC008000 = 0.2 * of[6] + y;
+            px = 0.45 * of[5] + x;
+            py = 0.2 * of[6] + y;
+            qy = 0.6 * of[6] + y;
+            *(volatile f32 *)0xCC008000 = px;
+            *(volatile f32 *)0xCC008000 = py;
             *(volatile u8 *)0xCC008000 = cp[0];
             *(volatile u8 *)0xCC008000 = cp[1];
             *(volatile u8 *)0xCC008000 = cp[2];
             *(volatile u8 *)0xCC008000 = cp[3];
-            *(volatile f32 *)0xCC008000 = 0.45 * of[5] + x;
-            *(volatile f32 *)0xCC008000 = 0.6 * of[6] + y;
+            *(volatile f32 *)0xCC008000 = px;
+            *(volatile f32 *)0xCC008000 = qy;
             *(volatile u8 *)0xCC008000 = cp[0];
             *(volatile u8 *)0xCC008000 = cp[1];
             *(volatile u8 *)0xCC008000 = cp[2];
             *(volatile u8 *)0xCC008000 = cp[3];
             return of[5];
+        }
         case '-': idx = 0x24; break;
         case '<': idx = 0x25; break;
         case '=': idx = 0x26; break;
@@ -4296,7 +4307,12 @@ f32 fn_800090CC(s8 c, int *col, void *o, f32 x, f32 y) {
         case '$': idx = 0x2E; break;
         case '*': idx = 0x2F; break;
         case '[': idx = 0x30; break;
-        case ']': idx = 0x31; break;
+        case '~': idx = 0x31; break;
+        case '%': case '&': case '\'':
+        case ';': case '@': case '\\': case ']': case '^': case '_': case '`':
+        case '{': case '|': case '}':
+        case '0': case '1': case '2': case '3': case '4':
+        case '5': case '6': case '7': case '8': case '9':
         default: return of[5];
         }
     }
@@ -4307,17 +4323,22 @@ f32 fn_800090CC(s8 c, int *col, void *o, f32 x, f32 y) {
         while (i < 0x29 && *p != 0xFF) {
             u8 a = g[i];
             u8 b = g[i + 1];
+            f32 ax, ay, bx, by;
             i += 2;
             p += 2;
             fn_80119668(0xA8, 0, 2);
-            *(volatile f32 *)0xCC008000 = of[5] * (0.11f * (f32)(a >> 4)) + x;
-            *(volatile f32 *)0xCC008000 = of[6] * (0.11f * (f32)(a & 15)) + y;
+            ax = of[5] * (0.11f * (f32)(a >> 4)) + x;
+            ay = of[6] * (0.11f * (f32)(a & 15)) + y;
+            bx = of[5] * (0.11f * (f32)(b >> 4)) + x;
+            by = of[6] * (0.11f * (f32)(b & 15)) + y;
+            *(volatile f32 *)0xCC008000 = ax;
+            *(volatile f32 *)0xCC008000 = ay;
             *(volatile u8 *)0xCC008000 = cp[0];
             *(volatile u8 *)0xCC008000 = cp[1];
             *(volatile u8 *)0xCC008000 = cp[2];
             *(volatile u8 *)0xCC008000 = cp[3];
-            *(volatile f32 *)0xCC008000 = of[5] * (0.11f * (f32)(b >> 4)) + x;
-            *(volatile f32 *)0xCC008000 = of[6] * (0.11f * (f32)(b & 15)) + y;
+            *(volatile f32 *)0xCC008000 = bx;
+            *(volatile f32 *)0xCC008000 = by;
             *(volatile u8 *)0xCC008000 = cp[0];
             *(volatile u8 *)0xCC008000 = cp[1];
             *(volatile u8 *)0xCC008000 = cp[2];
