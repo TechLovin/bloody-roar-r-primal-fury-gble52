@@ -1,6 +1,13 @@
 /* Functions from 0x80006680 to 0x800EBFE8, found by decomp-toolkit. */
 #include "common.h"
 
+static inline void unlink_node(void **x) {
+    void **p = (void **)x[2];
+    void **n = (void **)x[3];
+    p[2] = n;
+    n[1] = p;
+}
+
 extern f32 lbl_801FEA2C;
 extern f32 lbl_801FEA30;
 extern f32 lbl_801FEA34;
