@@ -64374,15 +64374,11 @@ s32 fn_800BFDD4(s32 *arg0, u32 arg1) {
             fn_800BDFE8(0);
         }
         *(u32 *)(lbl_801A8D78 + 0x1370) &= ~4;
-        {
-            u32 fl = lbl_801FED98;
-            void *buf = lbl_801FF800;
-            lbl_801FED98 = fl & ~3;
-            lbl_801FED98 |= 4;
-            if (buf != 0) {
-                fn_800077F8(lbl_801A8760);
-                lbl_801FF800 = 0;
-            }
+        lbl_801FED98 &= ~3;
+        lbl_801FED98 |= 4;
+        if (lbl_801FF800 != 0) {
+            fn_800077F8(lbl_801A8760);
+            lbl_801FF800 = 0;
         }
         arg0[0] = 0xF1;
     case 0xF1:
@@ -64952,7 +64948,7 @@ c4:
     case 0xF0:
         if (fn_800BDB00(0) == 0) fn_800BDFE8(0);
         *(u32 *)(lbl_801A8D78 + 0x1370) &= ~4;
-        lbl_801FED98.a &= ~3;
+        lbl_801FED98.a = lbl_801FED98.a & ~3;
         lbl_801FED98.a |= 4;
         if (lbl_801FF800 != NULL) {
             fn_800077F8(lbl_801A8760);
