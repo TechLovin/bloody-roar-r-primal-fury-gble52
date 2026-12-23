@@ -21090,7 +21090,6 @@ void fn_8011C664(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5) {
 
 void fn_8011C724(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5) {
     u32 *p = (u32 *)((u8 *)gx + arg0 * 4 + 0x170);
-    u8 *g;
     *p = (*p & 0xFFFBFFFF) | ((arg1 << 18) & 0x40000);
     if (arg1 <= 1) {
         *p = (*p & 0xFFCFFFFF) | (arg3 << 20);
@@ -21102,9 +21101,8 @@ void fn_8011C724(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5) {
     *p = (*p & 0xFFF7FFFF) | ((arg4 << 19) & 0x07F80000);
     *p = (*p & 0xFF3FFFFF) | (arg5 << 22);
     GXWGFifo.u8 = 0x61;
-    g = gx;
     GXWGFifo.u32 = *p;
-    *(u16 *)(g + 2) = 0;
+    *(u16 *)((u8 *)gx + 2) = 0;
 }
 
 void fn_8011C7E4(s32 arg0, u8 *arg1) {
