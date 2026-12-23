@@ -798,9 +798,11 @@ static inline f32 rsqrt_inl4(f32 d) {
         r = lbl_80201D30 * r * (lbl_80201D50 - ((f64) d * (r * r)));
         r = lbl_80201D30 * r * (lbl_80201D50 - ((f64) d * (r * r)));
         y = (f32) ((f64) d * r);
-        d = y;
+        out = y;
+    } else {
+        out = d;
     }
-    return d;
+    return out;
 }
 static inline void norm_inl(void *v) {
     f32 d = lbl_80201D38 / (lbl_80201D48 + fn_80103C30(v, v));
