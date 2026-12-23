@@ -22,6 +22,7 @@ typedef struct S8015F238 {
     u8 f68;
 } S8015F238;
 extern Ent8015F238 lbl_801FF3A0;
+typedef struct NN8014595C { struct NN8014595C *n; } NN8014595C;
 typedef struct FNode { struct FNode *next; char pad[0xF]; u8 kind; } FNode;
 typedef struct Fn164Node {
     struct Fn164Node *next;
@@ -7363,7 +7364,7 @@ void fn_80144200(void *arg0) {
 
 s32 fn_80144210(void *arg0) {
     s32 ret = 1;
-    s32 ok = ret;
+    s32 ok = 1;
     if (!(*(u32 *)((char *)arg0 + 8) & 0x40000000)) {
         if (chk144210(*(F144210 **)((char *)arg0 + 0x24)) == 0) {
             ok = 0;
@@ -10039,14 +10040,17 @@ void fn_8014A47C(FHead *p) {
     FNode **prev;
     if (p == NULL) return;
     if (p->list != NULL) {
-        for (prev = &p->list; (cur = *prev) != NULL; prev = &cur->next) {
+        prev = &p->list;
+        while ((cur = *prev) != NULL) {
             if (cur->kind == 0xC) {
                 *prev = cur->next;
                 cur->next = p->list;
                 p->list = cur;
                 return;
             }
+            prev = &cur->next;
         }
+    } else {
         return;
     }
 }
@@ -10582,8 +10586,8 @@ void fn_8014BCDC(Obj8014BCDC *p) {
 
 #pragma inline_depth()
 void fn_8014BE9C(Nd *o) {
-    u32 f;
     u32 t;
+    u32 f;
     while (o != NULL) {
         Nd *c;
         u32 m = 0x8FFFFFFF;
@@ -13381,11 +13385,9 @@ void fn_80151C9C(void) {
     for (i = 0; i < 4; i++) {
         q = (QList *)(lbl_801FB2F0 + (u8)i * 0xC);
         en = OSDisableInterrupts();
-        n = q->head;
-        while (n != NULL) {
+        for (n = q->head; n != NULL; n = next) {
             next = n->next;
             fn_80151BBC(q, n);
-            n = next;
         }
         OSRestoreInterrupts(en);
     }
@@ -14451,30 +14453,17 @@ void fn_801545D4(void *arg0) {
     }
 }
 
-void fn_8015463C(void **arg0, u32 arg1, f32 farg0) {
-    void fn_8013F570(void *, f32);
+void fn_8015463C(N801546C0 *p, u32 arg1, f32 farg0) {
+    extern void fn_8013F570(void *, f32);
     u32 f;
-    void **p = arg0;
-    if (p == NULL) goto end;
-    goto setup;
-    for (;;) {
-        if (p == NULL) goto end;
-        if (p[6] != NULL && f != 0) {
-            fn_8013F570(p[6], farg0);
-        }
-        p = (void **)*p;
-        if (p == NULL) goto end;
+    if (p == NULL) {
+        return;
     }
-setup:
-    f = arg1 & 0x80;
-    goto test;
-test:
-    for (; p != NULL; p = (void **)*p) {
-        if (p[6] != NULL && f != 0) {
-            fn_8013F570(p[6], farg0);
+    for (f = arg1 & 0x80; p != NULL; p = p->next) {
+        if (p != NULL && p->unk18 != NULL && f != 0) {
+            fn_8013F570(p->unk18, farg0);
         }
     }
-end:;
 }
 
 #pragma auto_inline off
@@ -17098,9 +17087,9 @@ void fn_8015AEB4(void *arg0, int arg1) {
 
 void fn_8015AF0C(S5AF0C *arg0) {
     extern u32 fn_8015ACF0(s32);
-    u32 *p = &arg0->cur;
-    if (fn_8015ACF0(arg0->id)) {
-        arg0->cur = arg0->cur + 1;
+    u32 ok = fn_8015ACF0(arg0->id);
+    if (ok) {
+        arg0->cur += 1;
         if (arg0->cur > arg0->max) {
             arg0->max = arg0->cur;
         }
@@ -19885,19 +19874,17 @@ void fn_80162B3C(N8016 *arg0, s32 arg1, u8 arg2) {
     extern void fn_80162874(void *, s32);
     extern u8 lbl_801FFFC8;
     extern u8 *lbl_801FFFE0;
-    s32 off;
     N8016 *n;
     u8 lvl = (&lbl_801FFFC8)[1];
     arg0->x1C = arg1;
     arg0->b3 = lvl + 1;
     arg0->b5 = arg2;
-    off = arg0->b3 * 4;
-    for (n = *(N8016 **)(lbl_801FFFE4 + off); n != NULL && n->b5 < arg0->b5; n = n->prev) {
+    for (n = *(N8016 **)(lbl_801FFFE4 + arg0->b3 * 4); n != NULL && n->b5 < arg0->b5; n = n->prev) {
     }
     if (n != NULL) {
         n = n->next;
     } else {
-        n = *(N8016 **)(lbl_801FFFE0 + off);
+        n = *(N8016 **)(lbl_801FFFE0 + arg0->b3 * 4);
     }
     fn_80162874(arg0, (s32)n);
 }
@@ -23280,9 +23267,11 @@ s32 fn_80171C50(void *arg0) {
 }
 #pragma scheduling reset
 s32 fn_80171C90(BitReader *r) {
+    HTree *tree;
     s32 n;
-    HTree *tree = (HTree *)r->tree;
-    s32 idx = tree->root;
+    s32 idx;
+    tree = (HTree *)r->tree;
+    idx = tree->root;
     while (idx >= 0x100) {
         u32 *p;
         u32 v;
