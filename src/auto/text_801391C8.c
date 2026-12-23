@@ -10252,21 +10252,26 @@ extern void fn_80155E84(struct N155 **, unsigned, int);
 extern void fn_80102F84();
 s32 fn_8014B558(Dst8014B558 *dst, Src8014B558 *src, s32 arg2) {
     N8014B558 *n;
+    s32 t;
     if (!(src->flags & 0x1000)) {
         dst->p10 = make8014B558(src->p8, dst);
     }
     dst->p8 = make8014B558(src->pC, (void *)arg2);
     dst->pC = arg2;
     dst->flags |= src->flags;
-    if (has8014B558(dst->flags, 0x4000)) {
+    t = (dst->flags & 0x4000) ? 1 : 0;
+    if (t != 0) {
         dst->p18 = src->p10;
-    } else if (has8014B558(dst->flags, 0x20)) {
-        dst->p18 = src->p10;
-        for (n = src->p10; n != NULL; n = n->next) {
-            n->flags |= 0x80000000;
-        }
     } else {
-        dst->p18 = (N8014B558 *)fn_801394B4((void **)src->p10);
+        t = (dst->flags & 0x20) ? 1 : 0;
+        if (t != 0) {
+            dst->p18 = src->p10;
+            for (n = src->p10; n != NULL; n = n->next) {
+                n->flags |= 0x80000000;
+            }
+        } else {
+            dst->p18 = (N8014B558 *)fn_801394B4((void **)src->p10);
+        }
     }
     dst->f80 = fn_801553E8(src->f3C);
     dst->f1C = src->f14;
