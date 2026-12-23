@@ -2749,7 +2749,7 @@ s32 fn_800F3F80(u32 first, u32 last, void *buf, s32 *size, s32 write) {
 
 void fn_800F4CC4(s32 arg0, u32 arg1, s32 arg2);
 s32 fn_800F4D74(s32 arg0, u32 arg1, s32 arg2);
-#pragma scheduling off
+#pragma optimization_level 1
 s32 fn_800F40F8(u32 first, u32 last, Buf800F *buf, s32 *size, s32 write) {
     s32 sp8;
     TRKExcStatus_t saved;
@@ -2790,7 +2790,7 @@ s32 fn_800F40F8(u32 first, u32 last, Buf800F *buf, s32 *size, s32 write) {
     gTRKExceptionStatus_8019E69C = saved;
     return err;
 }
-#pragma scheduling reset
+#pragma optimization_level reset
 s32 fn_800F4274(void *arg0) {
     M2C_FIELD(arg0, s8 *, 0) = 0;
     M2C_FIELD(arg0, s8 *, 1) = 8;
@@ -19600,7 +19600,7 @@ void fn_80117C1C(s16 arg0, OSCtx *arg1) {
         fn_801182A0(0, 1);
         fn_801182EC(1, 0);
         lbl_801FFC70 = 1;
-        fn_800FD15C(lbl_801FFC68);
+        fn_800FD15C((char *)lbl_801FFC68);
     }
     g = gx;
     v = *(u32 *)(g + 8);
