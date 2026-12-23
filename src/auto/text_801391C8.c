@@ -2009,6 +2009,23 @@ typedef struct N8014A620 {
     u32 f7C;
     s32 f80;
 } N8014A620;
+extern void fn_8014A620(N8014A620 *, N8014A620 *, N8014A620 *, N8014A620 *);
+static inline void walk8014A620(N8014A620 *p, N8014A620 *a, N8014A620 *b, N8014A620 *e) {
+    N8014A620 *d;
+    if (!(p->f14 & 0x1000)) {
+        d = p->f10;
+        a = a != NULL ? a->f0 : NULL;
+        b = b != NULL ? b->f0 : NULL;
+        e = e != NULL ? e->f0 : NULL;
+        while (d != NULL) {
+            fn_8014A620(d, a, b, e);
+            d = d->f8;
+            a = a != NULL ? a->f4 : NULL;
+            b = b != NULL ? b->f4 : NULL;
+            e = e != NULL ? e->f4 : NULL;
+        }
+    }
+}
 s32 fn_8015DDEC(void *, void *, void *);
 void fn_8015E090(void *);
 void *fn_8015B710(void *, int, int);
