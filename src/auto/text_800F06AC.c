@@ -1082,12 +1082,12 @@ s32 TRKInitializeNub(void) {
     return err;
 }
 
-#pragma scheduling off
+#pragma peephole off
 s32 TRKTerminateNub(void) {
     fn_800F2058();
     return 0;
 }
-#pragma scheduling reset
+#pragma peephole reset
 extern void TRK_board_display(char *);
 extern char gTRKWelcome[];
 #pragma peephole off
@@ -4967,10 +4967,10 @@ u8 *fn_800F94C0(u8 *s, u8 *image, s32 pos, s32 stride, u32 *out) {
 void fn_800F9794(u8 *src, u8 *dst) {
     extern u8 *lbl_801FF970;
     extern void fn_800F7D94(void *, s32);
-    u8 *pal = lbl_801FF970 + 0x2C;
-    u16 mode = *(u16 *)(lbl_801FF970 + 0x18);
     u8 *o;
     s32 i;
+    u8 *pal = lbl_801FF970 + 0x2C;
+    u16 mode = *(u16 *)(lbl_801FF970 + 0x18);
     if (mode == 0) {
         i = *(s32 *)(lbl_801FF970 + 0x28) / 2 - 1;
         o = dst + i * 2;
@@ -9834,9 +9834,10 @@ s32 fn_80104AE4(void) {
 s32 fn_80104AF8(void) {
     extern s32 lbl_801FFA68;
     s32 temp_r3;
-    __HWRegs[0x6004 / 4] = 0;
+    s32 zero = 0;
+    *(volatile u32 *)0xCC006004 = zero;
     temp_r3 = lbl_801FFA68;
-    lbl_801FFA68 = 0;
+    lbl_801FFA68 = zero;
     return temp_r3;
 }
 #pragma scheduling reset
@@ -12516,7 +12517,9 @@ void fn_8010984C(s32 idx, PadCmdOut *d, u32 *src) {
     extern u8 lbl_801D0E98[];
     extern u32 lbl_801FEF80;
     u8 *tbl;
-    s8 a, b, t;
+    s8 t;
+    u8 b;
+    u8 a;
     u8 uv;
     u8 ut;
     d->a = (src[0] >> 16) & 0x3FFF;
@@ -13380,7 +13383,8 @@ void fn_8010B974(s32 unused, void *arg1) {
     volatile u16 *dsp = __DSPRegs50;
     s32 r;
     u8 sp10[0x2C8];
-    dsp[5] = (u16)((dsp[5] & ~0x28) | 0x80);
+    u16 v = dsp[5];
+    dsp[5] = (u16)((v & ~0x28) | 0x80);
     OSClearContext(sp10);
     OSSetCurrentContext(sp10);
     while (fn_8010B7C0() == 0) {
@@ -13419,8 +13423,8 @@ void fn_8010B974(s32 unused, void *arg1) {
                 }
                 fn_8010BD98(lbl_801FFBEC, lbl_801FFBDC);
                 lbl_801FFBEC->state = 2;
-                lbl_801FFBD8 = 0;
                 lbl_801FFBEC = lbl_801FFBDC;
+                lbl_801FFBD8 = 0;
                 lbl_801FFBDC = NULL;
             }
         } else if (lbl_801FFBEC->next == NULL) {
@@ -13458,8 +13462,8 @@ void fn_8010B974(s32 unused, void *arg1) {
             }
             fn_8010BD98(NULL, lbl_801FFBDC);
             fn_8010C164(lbl_801FFBEC);
-            lbl_801FFBD8 = 0;
             lbl_801FFBEC = lbl_801FFBDC;
+            lbl_801FFBD8 = 0;
             lbl_801FFBDC = NULL;
         } else if (lbl_801FFBEC->next == NULL) {
             if (lbl_801FFBEC == lbl_801FFBE8) {
@@ -17707,6 +17711,7 @@ fail:
     return 0;
 }
 
+#pragma dont_inline off
 s32 fn_801151B4(s32 arg0, u32 arg1, s32 arg2, s32 arg3, u32 arg4) {
     s32 ok;
     u32 limit;
@@ -17819,7 +17824,7 @@ s32 fn_801151B4(s32 arg0, u32 arg1, s32 arg2, s32 arg3, u32 arg4) {
 fail:
     return 0;
 }
-
+#pragma dont_inline on
 s32 fn_80115518(void) {
     extern s32 lbl_801FFC0C;
     extern u16 lbl_801FFC18;
