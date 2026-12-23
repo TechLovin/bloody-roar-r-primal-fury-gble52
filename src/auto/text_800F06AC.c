@@ -14651,9 +14651,10 @@ void fn_8010EA24(s32 arg0, s32 arg1) {
     void (*cb)(s32, s32);
     if (arg1 >= 0) {
         u32 base = *(u32 *)(c + 0x80);
+        u32 cur = *(u32 *)(c + 0x88);
         u32 a = base + 0x6000;
         u32 b = base + 0x8000;
-        if (*(u32 *)(c + 0x88) == a) {
+        if (cur == a) {
             *(u32 *)(c + 0x88) = b;
             memcpy((void *)b, (void *)a, 0x2000);
         } else {
@@ -18282,7 +18283,8 @@ s32 fn_80115FA0(void *arg0) {
     } else if (lbl_801FFC3C != 0) {
         lbl_801FFC34 = 0xA1;
     } else {
-        *fn_80116200(0x12, 4, 0) = 0;
+        s32 *p = fn_80116200(0x12, 4, 0);
+        *p = 0;
         if (fn_801162C4(1, 0) != 0) {
             r = fn_80116408(0x13, 1);
             if (r != 0) {
@@ -20021,10 +20023,10 @@ u32 fn_80119D70(f32 farg0) {
     GXWGFifo.u32 = temp_r6 | 0x4E000000;
     *(u16 *)((u8 *)gx + 2) = 0;
     *(u32 *)((u8 *)gx + 0x1EC) = (*(u32 *)((u8 *)gx + 0x1EC) & 0xFFFFFBFF) | (((temp_r6 != 0x100) << 10) & 0x3FC00);
-    var_r4 = temp_r6;
     reg = *(u32 *)((u8 *)gx + 0x1E4);
     w = ((reg >> 10) & 0x3FF) + 1;
-    var_r3 = ((reg >> 2) & 0x3FF00) / temp_r6 + 1;
+    var_r4 = temp_r6;
+    var_r3 = ((reg >> 2) & 0x3FF00) / var_r4 + 1;
     if (temp_r6 > 0x80U && temp_r6 < 0x100U) {
         while (!(var_r4 & 1)) {
             var_r4 >>= 1;
@@ -21736,8 +21738,8 @@ void fn_8011DA88(f32 *arg0, s32 arg1) {
         M2C_FIELD(gx, f32 *, 0x430) = arg0[6];
     }
     {
-        u8 *g = gx;
         volatile f32 *f = (volatile f32 *)0xCC008000;
+        u8 *g = gx;
         GXWGFifo.u8 = 0x10;
         GXWGFifo.u32 = 0x61020;
         *f = *(f32 *)(g + 0x424);
