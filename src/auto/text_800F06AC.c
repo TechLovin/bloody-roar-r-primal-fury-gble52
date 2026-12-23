@@ -4268,47 +4268,46 @@ void __OSInitAudioSystem(void) {
     extern u8 DSPInitCode_8019EC78[];
     extern void *memcpy(void *, const void *, u32);
     extern u32 OSGetTick(void);
+    extern volatile u16 __DSPRegs50[];
     u32 tick;
-#define R ((volatile u16 *)0xCC005000)
     memcpy((void *)(OSGetArenaHi() - 0x80), (void *)0x81000000, 0x80);
     memcpy((void *)0x81000000, DSPInitCode_8019EC78, 0x80);
     DCFlushRange((void *)0x81000000, 0x80);
 
-    R[9] = 0x43;
-    R[5] = 0x8AC;
-    R[5] |= 1;
-    while (R[5] & 1) {}
+    __DSPRegs50[9] = 0x43;
+    __DSPRegs50[5] = 0x8AC;
+    __DSPRegs50[5] |= 1;
+    while (__DSPRegs50[5] & 1) {}
 
-    R[0] = 0;
-    while ((((u32)R[2] << 16) | R[3]) & 0x80000000) {}
+    __DSPRegs50[0] = 0;
+    while ((((u32)__DSPRegs50[2] << 16) | __DSPRegs50[3]) & 0x80000000) {}
 
-    *(volatile u32 *)&R[16] = 0x01000000;
-    *(volatile u32 *)&R[18] = 0;
-    *(volatile u32 *)&R[20] = 0x20;
-    while (!(R[5] & 0x20)) {}
-    R[5] = R[5];
+    *(volatile u32 *)&__DSPRegs50[16] = 0x01000000;
+    *(volatile u32 *)&__DSPRegs50[18] = 0;
+    *(volatile u32 *)&__DSPRegs50[20] = 0x20;
+    while (!(__DSPRegs50[5] & 0x20)) {}
+    __DSPRegs50[5] = __DSPRegs50[5];
 
     tick = OSGetTick();
     while ((s32)(OSGetTick() - tick) < 0x892) {}
 
-    *(volatile u32 *)&R[16] = 0x01000000;
-    *(volatile u32 *)&R[18] = 0;
-    *(volatile u32 *)&R[20] = 0x20;
-    while (!(R[5] & 0x20)) {}
-    R[5] = R[5];
+    *(volatile u32 *)&__DSPRegs50[16] = 0x01000000;
+    *(volatile u32 *)&__DSPRegs50[18] = 0;
+    *(volatile u32 *)&__DSPRegs50[20] = 0x20;
+    while (!(__DSPRegs50[5] & 0x20)) {}
+    __DSPRegs50[5] = __DSPRegs50[5];
 
-    R[5] &= ~0x800;
-    while (R[5] & 0x400) {}
-    R[5] &= ~4;
-    while (!(R[2] & 0x8000)) {}
+    __DSPRegs50[5] &= ~0x800;
+    while (__DSPRegs50[5] & 0x400) {}
+    __DSPRegs50[5] &= ~4;
+    while (!(__DSPRegs50[2] & 0x8000)) {}
 
-    R[5] |= 4;
-    R[5] = 0x8AC;
-    R[5] |= 1;
-    while (R[5] & 1) {}
+    __DSPRegs50[5] |= 4;
+    __DSPRegs50[5] = 0x8AC;
+    __DSPRegs50[5] |= 1;
+    while (__DSPRegs50[5] & 1) {}
 
     memcpy((void *)0x81000000, (void *)(OSGetArenaHi() - 0x80), 0x80);
-#undef R
 }
 
 extern u32 OSGetTick(void);
@@ -6381,6 +6380,7 @@ s32 fn_800FC698(TT_800FC698 *t) {
     return best;
 }
 
+#pragma scheduling off
 TN_800FC894 *fn_800FC6D4(TN_800FC894 *arg0, s32 arg1) {
     RT_800FD3B8 *t = (RT_800FD3B8 *)arg0;
     RT_800FD3B8 *p;
@@ -6459,7 +6459,7 @@ TN_800FC894 *fn_800FC6D4(TN_800FC894 *arg0, s32 arg1) {
     }
     return NULL;
 }
-
+#pragma scheduling reset
 void fn_800FC894(TN_800FC894 *p, s32 prio) {
     do {
         if (p->a > 0 || p->b <= prio) break;
@@ -6638,8 +6638,8 @@ void fn_800FCC34(s32 arg0) {
     OSRestoreInterrupts(enabled);
 }
 
+#pragma peephole reset
 #pragma optimization_level 1
-#pragma scheduling off
 void OSCancelThread(char *thread) {
     s32 enabled;
     char *p;
@@ -6711,7 +6711,6 @@ void OSCancelThread(char *thread) {
     }
     OSRestoreInterrupts(enabled);
 }
-#pragma scheduling reset
 #pragma optimization_level reset
 s32 fn_800FCED4(s32 arg) {
     extern s32 fn_800FC698(TT_800FC698 *);
@@ -8289,11 +8288,9 @@ u32 SIGetType(s32 chan) {
     s32 enabled;
     u32 type;
     s64 diff;
-    s64 now;
     enabled = OSDisableInterrupts();
     type = Type_801A07F4[chan];
-    now = __OSGetSystemTime();
-    diff = now - TypeTime_801D0A20[chan];
+    diff = __OSGetSystemTime() - TypeTime_801D0A20[chan];
     if (Si_801A07E0.poll & (0x80 >> chan)) {
         if (type != 8) {
             TypeTime_801D0A20[chan] = __OSGetSystemTime();
@@ -8307,7 +8304,7 @@ u32 SIGetType(s32 chan) {
             OSRestoreInterrupts(enabled);
             return type;
         }
-        if (diff <= (s64)(u32)(((*(u32 *)0x800000F8 / 4) / 1000) * 75)) {
+        if (diff <= (s64)(u32)(((*(volatile u32 *)0x800000F8 / 4) / 1000) * 75)) {
             Type_801A07F4[chan] = 0x80;
         } else {
             Type_801A07F4[chan] = 0x80;
@@ -13487,7 +13484,7 @@ void fn_8010B974(s32 unused, void *arg1) {
     OSSetCurrentContext(arg1);
 }
 
-#pragma scheduling off
+#pragma peephole off
 void fn_8010BD98(u32 *arg0, u32 *arg1) {
     if (arg0 != NULL) {
         fn_8010B7E8(arg0[6]);
@@ -13547,8 +13544,9 @@ void fn_8010BD98(u32 *arg0, u32 *arg1) {
         }
     }
 }
-#pragma scheduling reset
+#pragma peephole reset
 extern char lbl_801A1230[];
+#pragma scheduling off
 void fn_8010BF38(u32 *arg0) {
     volatile s32 spC;
     char *fmt = lbl_801A1230;
@@ -13594,7 +13592,7 @@ void fn_8010BF38(u32 *arg0) {
     fn_8010B924(fmt + 0xB0, arg0[7]);
     fn_8010B924(fmt + 0xE0, h[0x12]);
 }
-
+#pragma scheduling reset
 void fn_8010C0C4(SortNode *arg0) {
     extern SortNode *lbl_801FFBE4;
     extern SortNode *lbl_801FFBE8;
@@ -20107,11 +20105,14 @@ void fn_8011A260(u32 arg0, u8 arg1) {
     u32 b;
     u8 chg;
     if (arg1) {
+        u32 x, y;
         g = gx;
         GXWGFifo.u8 = 0x61;
-        GXWGFifo.u32 = (((*(u32 *)(g + 0x1D8) & ~1) | 1) & ~0xE) | 0xE;
+        x = *(u32 *)(g + 0x1D8);
+        GXWGFifo.u32 = (((x & ~1) | 1) & ~0xE) | 0xE;
         GXWGFifo.u8 = 0x61;
-        GXWGFifo.u32 = *(u32 *)(g + 0x1D0) & ~3;
+        y = *(u32 *)(g + 0x1D0);
+        GXWGFifo.u32 = y & ~3;
     }
     g = gx;
     chg = 0;
@@ -21316,6 +21317,7 @@ void fn_8011CDF4(s32 arg0, u8 *arg1, f32 farg0, f32 farg1, f32 farg2, f32 farg3)
     u32 r0, r1, r2, r3, r4;
     u32 ia, ib;
     u8 *g;
+    u32 t, u;
 
     if (farg3 == farg2 || farg1 == farg0) {
         c = a = lbl_80201888;
@@ -21337,24 +21339,22 @@ void fn_8011CDF4(s32 arg0, u8 *arg1, f32 farg0, f32 farg1, f32 farg2, f32 farg3)
         e--;
     }
     bm = e + 1;
-    sp2C = c;
-    sp28 = a / (f32)(1 << bm);
+    sp28 = c;
+    sp2C = a / (f32)(1 << bm);
     r1 = fn_800EC0A0(lbl_802018A8 * b);
-    ia = *(u32 *)&sp28;
     ib = *(u32 *)&sp2C;
-    r0 = 0;
-    r0 = (r0 & ~0x7FF) | ((ia >> 12) & 0x7FF);
-    r0 = (r0 & ~0x7F800) | (((ia >> 23) & 0xFF) << 11);
-    r0 = (r0 & ~0x80000) | ((ia >> 31) << 19);
-    r0 = (r0 & 0xFFFFFF) | 0xEE000000;
+    ia = *(u32 *)&sp28;
+    t = (ib >> 12) & 0x7FF;
+    t |= ((ib >> 23) & 0xFF) << 11;
+    t |= (ib >> 31) << 19;
+    r0 = (t & 0xFFFFFF) | 0xEE000000;
     r1 = (r1 & 0xFFFFFF) | 0xEF000000;
     r2 = ((u32)bm & 0xFFFFFF) | 0xF0000000;
-    r3 = 0;
-    r3 = (r3 & ~0x7FF) | ((ib >> 12) & 0x7FF);
-    r3 = (r3 & ~0x7F800) | (((ib >> 23) & 0xFF) << 11);
-    r3 = (r3 & ~0x80000) | ((ib >> 31) << 19);
-    r3 = (r3 & ~0xE00000) | ((u32)arg0 << 21);
-    r3 = (r3 & 0xFFFFFF) | 0xF1000000;
+    u = (ia >> 12) & 0x7FF;
+    u |= ((ia >> 23) & 0xFF) << 11;
+    u |= (ia >> 31) << 19;
+    u |= (u32)arg0 << 21;
+    r3 = (u & 0xFFFFFF) | 0xF1000000;
     r4 = (arg1[0] << 16) | (arg1[1] << 8) | arg1[2];
     r4 = (r4 & 0xFFFFFF) | 0xF2000000;
     g = (u8 *)gx;
