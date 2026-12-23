@@ -16,35 +16,6 @@ extern void *__piReg;
 extern void *__memReg;
 extern u8 gxData_801D3340[];
 
-static inline s32 fn_80106418_helper(void) {
-    extern void *lbl_801FFAC8;
-    extern u32 lbl_801FFAE8;
-    extern void (*lbl_801FFAEC)(s32, void *);
-    extern s32 lbl_801FFAF0;
-    extern s32 lbl_801FFAFC;
-    extern char lbl_801D0DA0[];
-    extern void fn_801067D0(void);
-    void *temp_r31;
-
-    lbl_801FFAFC = 0;
-    if (lbl_801FFAE8 != 0U) {
-        lbl_801FFAF0 = 0;
-        temp_r31 = lbl_801FFAC8;
-        lbl_801FFAE8 = 0U;
-        lbl_801FFAC8 = lbl_801D0DA0;
-        M2C_FIELD(temp_r31, s32 *, 0xC) = 0xA;
-        if (M2C_FIELD(temp_r31, void (**)(s32, void *), 0x28) != NULL) {
-            M2C_FIELD(temp_r31, void (**)(s32, void *), 0x28)(-3, temp_r31);
-        }
-        if (lbl_801FFAEC != NULL) {
-            lbl_801FFAEC(0, temp_r31);
-        }
-        fn_801067D0();
-        return 1;
-    }
-    return 0;
-}
-
 typedef struct { u8 hi : 4; u8 lo : 4; } Nib;
 typedef struct QN { int pad0; int pad1; struct QN* a8; struct QN* aC; struct QN* prev; struct QN* next; } QN;
 
@@ -2664,6 +2635,7 @@ s32 fn_800F3CF0(s32 a, s32 b) {
 }
 #pragma scheduling reset
 
+#pragma peephole reset
 s32 fn_800F3D3C(s32 first, u32 last, void *buf, s32 *size, s32 write) {
     TRKExcStatus_t saved;
     s32 count;
@@ -2690,7 +2662,7 @@ s32 fn_800F3D3C(s32 first, u32 last, void *buf, s32 *size, s32 write) {
     gTRKExceptionStatus_8019E69C = saved;
     return err;
 }
-
+#pragma peephole off
 s32 fn_800F4DEC(void *, u32, s32);
 #pragma optimization_level 1
 s32 fn_800F3E38(u32 first, u32 last, Buf800F *buf, s32 *size, s32 write) {
@@ -11018,12 +10990,6 @@ void fn_80106374(u32 arg0) {
 #pragma scheduling off
 void fn_80106418(u32 arg0) {
     extern void *lbl_801FFAC8;
-    extern u32 lbl_801FFAE8;
-    extern void (*lbl_801FFAEC)(s32, void *);
-    extern s32 lbl_801FFAF0;
-    extern s32 lbl_801FFAFC;
-    extern char lbl_801D0DA0[];
-    void *temp_r31;
 
     if (arg0 == 0x10) {
         M2C_FIELD(lbl_801FFAC8, s32 *, 0xC) = -1;
@@ -11033,24 +10999,7 @@ void fn_80106418(u32 arg0) {
         return;
     }
     if (arg0 & 1) {
-        s32 var_r4 = 0;
-        lbl_801FFAFC = 0;
-        if (lbl_801FFAE8 != 0U) {
-            lbl_801FFAF0 = 0;
-            temp_r31 = lbl_801FFAC8;
-            lbl_801FFAE8 = 0U;
-            lbl_801FFAC8 = lbl_801D0DA0;
-            M2C_FIELD(temp_r31, s32 *, 0xC) = 0xA;
-            if (M2C_FIELD(temp_r31, void (**)(s32, void *), 0x28) != NULL) {
-                M2C_FIELD(temp_r31, void (**)(s32, void *), 0x28)(-3, temp_r31);
-            }
-            if (lbl_801FFAEC != NULL) {
-                lbl_801FFAEC(0, temp_r31);
-            }
-            fn_801067D0();
-            var_r4 = 1;
-        }
-        if (var_r4 == 0) {
+        if (fn_80106418_helper() == 0) {
             M2C_FIELD(lbl_801FFAC8, s32 *, 0xC) = 1;
             fn_80106A18(lbl_801FFAC8);
         }
