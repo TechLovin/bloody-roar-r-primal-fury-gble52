@@ -4456,13 +4456,15 @@ void L2GlobalInvalidate(void) {
     PPCMtl2cr(PPCMfl2cr() & 0x7FFFFFFF);
     __sync();
     PPCMtl2cr(PPCMfl2cr() | 0x200000);
-    do {
-    } while ((PPCMfl2cr() & 1) != 0);
+    while ((PPCMfl2cr() & 1) != 0) {
+        do {
+        } while (0);
+    }
     PPCMtl2cr(PPCMfl2cr() & 0xFFDFFFFF);
     msg = lbl_8019ECF8;
-    do {
+    while ((PPCMfl2cr() & 1) != 0) {
         DBPrintf(msg);
-    } while ((PPCMfl2cr() & 1) != 0);
+    }
 }
 extern u32 PPCMfhid2(void);
 extern void PPCMthid2(u32);
@@ -7461,7 +7463,7 @@ s32 fn_800FEBB0(s32 chan, s32 cb) {
 
 #pragma scheduling off
 s32 fn_800FECBC(s32 chan) {
-    u32 *ecb = (u32 *)(Ecb_801D0840 + chan * 0x40);
+    volatile u32 *ecb = (volatile u32 *)(Ecb_801D0840 + chan * 0x40);
     s32 en = OSDisableInterrupts();
     if (!(ecb[3] & 8)) {
         OSRestoreInterrupts(en);
@@ -7535,17 +7537,18 @@ s32 EXIDeselect(s32 chan) {
 }
 
 void EXIIntrruptHandler(s16 irq, void *ctx) {
-    struct { FullCtx c; u8 pad[16]; } sp;
+    FullCtx sp;
     s32 chan = (irq - 9) / 3;
     void (*cb)(s32, void *);
     u32 v = __EXIRegs[chan * 5];
+    u8 pad[16];
     __EXIRegs[chan * 5] = (v & 0x7F5) | 2;
     cb = (void (*)(s32, void *))*(u32 *)(Ecb_801D0840 + chan * 0x40);
     if (cb != 0) {
-        OSClearContext(&sp.c.c);
-        OSSetCurrentContext(&sp.c);
+        OSClearContext(&sp.c);
+        OSSetCurrentContext(&sp);
         cb(chan, ctx);
-        OSClearContext(&sp.c.c);
+        OSClearContext(&sp.c);
         OSSetCurrentContext(ctx);
     }
 }
@@ -12037,8 +12040,8 @@ void fn_801087AC(s32 arg0, s32 arg1) {
     extern u32 lbl_801FFB38;
     s32 ints;
     u32 mask = 0x80000000U >> arg0;
-    u32 pad[2];
-    pad[0] = 0;
+    u32 pad;
+    pad = 0;
     if (lbl_801FFB24 & mask) {
         if (!(arg1 & 0xF)) {
             fn_80108544(arg0);
@@ -12055,7 +12058,7 @@ void fn_801087AC(s32 arg0, s32 arg1) {
         }
     }
 }
-
+#pragma scheduling reset
 void fn_8010886C(s32 arg0, u32 arg1) {
     extern s32 fn_80101218(s32, void *);
     extern void *memset(void *, s32, u32);
@@ -13035,7 +13038,6 @@ s32 fn_8010A95C(s32 arg0) {
 #pragma scheduling reset
 s32 fn_8010A9C4(s32* arg0, s32 arg1) {
     s32 en;
-    u32 d;
     if (lbl_801FFBA4 == 1) {
         return 0x4000;
     }
@@ -13046,8 +13048,7 @@ s32 fn_8010A9C4(s32* arg0, s32 arg1) {
     lbl_801FFB9C = arg1;
     lbl_801FFB98 = 0x4000;
     lbl_801FFBA0 = arg0;
-    d = __DSPRegs50[13] & ~0xFF;
-    __DSPRegs50[13] = (u16)(d | (__HWBase[0x280D] & 0xFF));
+    __DSPRegs50[13] = (__DSPRegs50[13] & 0xFF00) | (__HWBase[0x280D] & 0xFF);
     fn_8010AB08();
     lbl_801FFBA4 = 1;
     OSRestoreInterrupts(en);
@@ -13342,16 +13343,14 @@ void fn_8010B7FC(void) {
     extern void fn_8010B974(void);
     void fn_8010B924(const char *fmt, ...);
     s32 en;
-    volatile u16 *dsp;
 
     fn_8010B924(lbl_801A11F8, lbl_801A11F8 + 0x20, lbl_801A11F8 + 0x2C);
     if (lbl_801FFBD0 != 1) {
         en = OSDisableInterrupts();
         __OSSetInterruptHandler(7, fn_8010B974);
         __OSUnmaskInterrupts(0x01000000);
-        dsp = (volatile u16 *)0xCC005000;
-        dsp[5] = (__HWBase[0x2805] & ~0xA8) | 0x800;
-        dsp[5] = dsp[5] & ~0xAC;
+        __DSPRegs50[5] = (__HWBase[0x2805] & ~0xA8) | 0x800;
+        __DSPRegs50[5] = __DSPRegs50[5] & ~0xAC;
         lbl_801FFBE0 = 0;
         lbl_801FFBEC = 0;
         lbl_801FFBE4 = 0;
@@ -13798,7 +13797,7 @@ void fn_8010C494(s32 arg0) {
         cb(arg0, fn_800FEA7C(arg0) != 0 ? 1 : -3);
     }
 }
-#pragma scheduling reset
+#pragma scheduling off
 s32 fn_8010C518(s32 chan, s32 flag) {
     extern s32 EXISelect(s32, u32, u32);
     extern s32 EXIImm(s32, u32 *, s32, s32, s32);
@@ -13820,8 +13819,7 @@ s32 fn_8010C518(s32 chan, s32 flag) {
     }
     return 0;
 }
-
-#pragma scheduling off
+#pragma scheduling reset
 s32 fn_8010C5D8(s32 arg0, s32 *arg1) {
     s32 EXISelect(s32, s32, s32);
     s32 EXISync(s32);
@@ -16011,16 +16009,15 @@ extern void fn_80111C44(s32, s32);
 typedef void (*Cb)(s32, s32);
 void fn_80111DB4(s32 arg0, s32 arg1) {
     void fn_8010D1C4(s32, s32);
-    char *p;
-    Cb cb;
-    p = lbl_801D0ED8 + arg0 * 0x110;
+    char *p = lbl_801D0ED8 + arg0 * 0x110;
+    void (*cb)(s32, s32);
     if (arg1 >= 0) {
         arg1 = fn_8010E9B8(arg0, *(s32 *)(p + 0xC) * *(u16 *)(*(char **)(p + 0xC0) + 0x10), *(s32 *)(p + 0xC), *(s32 *)(p + 0xB4), fn_80111C44);
         if (arg1 >= 0) {
             return;
         }
     }
-    cb = *(Cb *)(p + 0xD0);
+    cb = *(void (**)(s32, s32))(p + 0xD0);
     *(s32 *)(p + 0xD0) = 0;
     fn_8010D1C4((s32)p, arg1);
     cb(arg0, arg1);
@@ -21616,6 +21613,7 @@ void fn_8011D704(f32 arg0, f32 arg1) {
 
 }
 
+#pragma scheduling off
 void fn_8011D708(u32 arg0, u32 arg1) {
     extern void *gx;
     extern Fifo8011 lbl_801D38B8;
@@ -21632,7 +21630,7 @@ void fn_8011D708(u32 arg0, u32 arg1) {
         memcpy(f->saved, gx, 0x4F8);
     }
     f->base = arg0;
-    f->end = arg0 + (arg1 - 4);
+    f->end = arg1 - 4 + arg0;
     f->size = arg1;
     f->cnt = 0;
     f->rdPtr = arg0;
@@ -21642,8 +21640,7 @@ void fn_8011D708(u32 arg0, u32 arg1) {
     lbl_801FFC98 = r;
     GXSetCPUFifo(f);
 }
-
-#pragma scheduling off
+#pragma scheduling reset
 s32 fn_8011D7D0(void) {
     extern void *gx;
     extern void *__piReg;
