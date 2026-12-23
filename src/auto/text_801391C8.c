@@ -7204,16 +7204,12 @@ void fn_80144200(void *arg0) {
 
 s32 fn_80144210(void *arg0) {
     s32 ret = 1;
-    s32 ok = 1;
+    s32 ok = ret;
     if (!(*(u32 *)((char *)arg0 + 8) & 0x40000000)) {
-        if (chk144210(*(F144210 **)((char *)arg0 + 0x24)) == 0) {
-            ok = 0;
-        }
+        ok = chk144210(*(F144210 **)((char *)arg0 + 0x24));
     }
-    if (ok == 0) {
-        if (chk144210(*(F144210 **)((char *)arg0 + 0x28)) == 0) {
-            ret = 0;
-        }
+    if (!ok) {
+        ret = chk144210(*(F144210 **)((char *)arg0 + 0x28));
     }
     return ret;
 }
@@ -13190,11 +13186,11 @@ void fn_80151C04(u8 arg0) {
 }
 
 void fn_80151C9C(void) {
-    QNode *n;
-    QNode *next;
-    s32 en;
-    s32 i;
     QList *q;
+    s32 en;
+    QNode *next;
+    QNode *n;
+    s32 i;
     for (i = 0; i < 4; i++) {
         q = (QList *)(lbl_801FB2F0 + (u8)i * 0xC);
         en = OSDisableInterrupts();
@@ -13375,9 +13371,9 @@ f32 fn_801522FC(f32 farg0, f32 farg1, f32 farg2, f32 farg3, f32 farg4, f32 farg5
     f32 b = farg1 * farg1;
     f32 c = b * farg0;
     f32 d = a * (b * farg1);
-    f32 e = (lbl_80201CBC * b) * a;
     f32 f = d - c;
-    f32 g = (lbl_80201CB8 * d) * farg0;
+    f32 g = farg0 * (lbl_80201CB8 * d);
+    f32 e = a * (lbl_80201CBC * b);
     return (farg5 * f) + ((farg4 * (farg1 + (f - c))) + ((farg2 * (lbl_80201CC0 + (g - e))) + (farg3 * (-g + e))));
 }
 
@@ -19481,17 +19477,17 @@ void fn_80162AD4(N8016 *arg0, s32 arg1, u8 arg2) {
 void fn_80162B3C(N8016 *arg0, s32 arg1, u8 arg2) {
     extern void fn_80162874(void *, s32);
     extern u8 lbl_801FFFC8;
-    extern u8 *lbl_801FFFE0;
+    extern s32 *lbl_801FFFE0;
     N8016 *n;
     u8 lvl = (&lbl_801FFFC8)[1];
     arg0->x1C = arg1;
     arg0->b3 = lvl + 1;
     arg0->b5 = arg2;
-    n = *(N8016 **)(lbl_801FFFE4 + arg0->b3 * 4);
+    n = ((N8016 **)lbl_801FFFE4)[arg0->b3];
     while (n != NULL && n->b5 < arg0->b5) {
         n = n->prev;
     }
-    fn_80162874(arg0, n != NULL ? (s32)n->next : *(s32 *)(lbl_801FFFE0 + arg0->b3 * 4));
+    fn_80162874(arg0, n != NULL ? (s32)n->next : lbl_801FFFE0[arg0->b3]);
 }
 
 void fn_80162BBC(N8016 *arg0, s32 arg1, N8016 *arg2) {
@@ -19683,11 +19679,11 @@ void fn_8016317C(u16 id) {
     extern N163 **lbl_801FFFEC;
     extern u8 lbl_801FFFC8;
     s32 i;
-    u32 key = id;
+    N163 *n;
     for (i = 0; i <= (s32)lbl_801FFFC8; i++) {
-        N163 *n = lbl_801FFFEC[(u8)i];
+        n = lbl_801FFFEC[(u8)i];
         while (n) {
-            if (n->id == key) {
+            if (n->id == (unsigned)id) {
                 return;
             }
             n = n->next;
@@ -22544,28 +22540,7 @@ void fn_80171450(void **arg0, s32 arg1, u8 arg2, u8 arg3) {
     e->u20 = v + 4;
 }
 
-static inline u32 fn_8017156C_body(BitReader *r) {
-    u32 *p;
-    u32 v;
-    s32 n = r->bits;
-    if (n >= 7) {
-        v = r->cache;
-        v >>= n - 7;
-        n -= 8;
-    } else {
-        p = r->ptr;
-        v = r->cache;
-        v <<= 7 - n;
-        r->ptr = p + 1;
-        r->cache = *p;
-        v |= r->cache >> (n + 25);
-        n += 24;
-    }
-    r->bits = n;
-    return v;
-}
-
-u8 fn_8017156C_old(BitReader *r) {
+u8 fn_8017156C(BitReader *r) {
     u32 *p;
     u32 v;
     s32 n = r->bits;
@@ -22862,15 +22837,20 @@ s32 fn_80171C90(BitReader *r) {
     s32 idx = tree->root;
     while (idx >= 0x100) {
         s32 n = r->bits;
-        u32 *p;
+        u32 v;
+        s32 bit;
         if (n < 0) {
-            p = r->ptr;
+            u32 *p = r->ptr;
             n = 31;
             r->ptr = p + 1;
-            r->cache = *p;
+            v = *p;
+            r->cache = v;
+        } else {
+            v = r->cache;
         }
+        bit = (v >> n) & 1;
         r->bits = n - 1;
-        idx = *(s32 *)((char *)tree + (((r->cache >> n) & 1) << 11) + idx * 4 + 8);
+        idx = *(s32 *)((char *)tree + (bit << 11) + idx * 4 + 8);
     }
     return tree->a[idx];
 }
