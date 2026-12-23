@@ -31512,10 +31512,9 @@ s32 fn_800484EC(Fn48764Ctx *arg0, s32 arg1, s32 arg2) {
     extern f32 lbl_80200894;
     extern s32 fn_80006BA0(void *);
     extern f32 fn_80103BF4(void *);
-    f32 m[12];
-    f32 buf[3];
+    f32 pad[8];
+    f32 buf[16];
     V3_394 v;
-    f32 pad[14];
     EObj *o;
     s32 var_r30;
     f32 len;
@@ -31531,8 +31530,8 @@ s32 fn_800484EC(Fn48764Ctx *arg0, s32 arg1, s32 arg2) {
             fn_8014D598(o);
         }
     }
-    fn_80102FE4(lbl_801FF54C + 0x54, arg0->ents[arg1].obj + 0x44, m);
-    if (m[11] >= lbl_80200858) {
+    fn_80102FE4(lbl_801FF54C + 0x54, arg0->ents[arg1].obj + 0x44, &buf[3]);
+    if (buf[14] >= lbl_80200858) {
         var_r30 = 1;
     }
     if (var_r30 == 0) {
@@ -76995,11 +76994,9 @@ typedef struct R9328 {
     u16 m15E;
 } R9328;
 
-static inline s32 fn_800E9328_room(u8 *arg0, u32 need) {
-    u8 *a = *(u8 **)(arg0 + 0x108);
-    u8 *b = *(u8 **)(arg0 + 0x10C);
-    if ((a < b && (u32)(b - a) > need) ||
-        (a > b && (u32)((*(u8 **)(arg0 + 0x110) + (b - *(u8 **)(arg0 + 0x104))) - a) > need)) {
+static inline s32 fn_800E9328_room(R9328 *arg0, u32 need) {
+    if ((arg0->m108 < arg0->m10C && (u32)(arg0->m10C - arg0->m108) > need) ||
+        (arg0->m108 > arg0->m10C && (u32)((arg0->m110 + (arg0->m10C - arg0->m104)) - arg0->m108) > need)) {
         return 1;
     }
     return 0;
@@ -77057,7 +77054,7 @@ void fn_800E9174(u8 *arg0, u16 arg1, s32 arg2) {
     *(s32 *)(arg0 + 0x124) += 1;
 }
 
-void fn_800E9328(u8 *arg0, u16 arg1, s32 arg2) {
+void fn_800E9328(R9328 *arg0, u16 arg1, s32 arg2) {
     s32 sp1C;
     s32 *p;
     s32 *data;
@@ -77065,49 +77062,50 @@ void fn_800E9328(u8 *arg0, u16 arg1, s32 arg2) {
     s32 size;
     u32 need;
     u8 *cur;
-    u8 *e;
+    R9328Ent *e;
     s32 rem;
 
-    fn_800EB5F4(*(u8 **)(arg0 + 0x100), arg2);
-    p = *(s32 **)(arg0 + 0x100);
+    fn_800EB5F4((u8 *)arg0->m100, arg2);
+    p = arg0->m100;
     base = *p;
     data = p + 1;
     size = base * 4;
     need = size + 0x3C0;
-    while (fn_800E9328_room(arg0, need) == 0) {
+    while (!((arg0->m108 < arg0->m10C && (u32)(arg0->m10C - arg0->m108) > need) ||
+             (arg0->m108 > arg0->m10C && (u32)((arg0->m110 + (arg0->m10C - arg0->m104)) - arg0->m108) > need))) {
         fn_800FA854(lbl_801CC700, &sp1C, 1);
     }
-    fn_80178410(data, *(u8 **)(arg0 + 0x108), *(u8 *)(arg0 + 0x3C), arg1, base, arg0 + 0xC0);
-    cur = ((Ring800E9328 *)arg0)->ent[((Ring800E9328 *)arg0)->m3C].p;
-    if (*(u32 *)(arg0 + 0x128) + 1 == *(u32 *)(arg0 + 0x6C) && *(u32 *)(arg0 + 0x120) + 1 >= *(u32 *)(arg0 + 0x18)) {
-        rem = 0x3C0 - ((cur - *(u8 **)(arg0 + 0x104)) % 0x3C0);
+    fn_80178410(data, arg0->m108, arg0->m3C, arg1, base, (u8 *)arg0 + 0xC0);
+    cur = arg0->ent[arg0->m3C].p;
+    if (arg0->m128 + 1 == arg0->m6C && arg0->m120 + 1 >= arg0->m18) {
+        rem = 0x3C0 - ((cur - arg0->m104) % 0x3C0);
         if (rem != 0x3C0) {
             s32 i;
             for (i = 0; i < rem; i++) {
                 *cur++ = 0;
             }
         }
-        if (cur >= *(u8 **)(arg0 + 0x110)) {
-            cur = *(u8 **)(arg0 + 0x104);
+        if (cur >= arg0->m110) {
+            cur = arg0->m104;
         }
     }
-    e = *(u8 **)(arg0 + 0xF8) + *(u16 *)(arg0 + 0x15E) * 0x10;
-    *(u8 **)(e + 0) = *(u8 **)(arg0 + 0x108) - 0x3C0;
-    if (*(u8 **)(e + 0) < *(u8 **)(arg0 + 0x104)) {
-        *(u8 **)(e + 0) = *(u8 **)(e + 0) + (*(u8 **)(arg0 + 0x110) - *(u8 **)(arg0 + 0x104));
+    e = (R9328Ent *)((u8 *)arg0->mF8 + arg0->m15E * 0x10);
+    e->a = arg0->m108 - 0x3C0;
+    if (e->a < arg0->m104) {
+        e->a = e->a + (arg0->m110 - arg0->m104);
     }
-    *(u8 **)(e + 4) = cur - 0x3C0;
-    if (*(u8 **)(e + 4) < *(u8 **)(arg0 + 0x104)) {
-        *(u8 **)(e + 4) = *(u8 **)(e + 4) + (*(u8 **)(arg0 + 0x110) - *(u8 **)(arg0 + 0x104));
+    e->b = cur - 0x3C0;
+    if (e->b < arg0->m104) {
+        e->b = e->b + (arg0->m110 - arg0->m104);
     }
-    *(s32 *)(e + 8) = size;
-    *(s32 *)(e + 0xC) = *(s32 *)(arg0 + 0x128) + *(s32 *)(arg0 + 0x114);
-    *(u16 *)(arg0 + 0x15E) += 1;
-    if (*(u16 *)(arg0 + 0x15E) >= *(u32 *)(arg0 + 0x130)) {
-        *(u16 *)(arg0 + 0x15E) = 0;
+    e->c = size;
+    e->d = arg0->m128 + arg0->m114;
+    arg0->m15E += 1;
+    if (arg0->m15E >= arg0->m130) {
+        arg0->m15E = 0;
     }
-    *(u8 **)(arg0 + 0x108) = cur;
-    *(s32 *)(arg0 + 0x128) += 1;
+    arg0->m108 = cur;
+    arg0->m128 += 1;
 }
 
 void fn_800E959C(void) {
