@@ -5091,7 +5091,8 @@ f32 fn_8013F760(f32 farg0, f32 farg1) {
         x = farg0 / farg1;
     }
     fn_800EC634(x);
-    return farg0 - farg1 * fn_800EC580();
+    x = fn_800EC580();
+    return -(farg1 * x - farg0);
 }
 extern f32 lbl_80201AF0;
 extern u8 lbl_801A5EF0[], lbl_801A5EFC[];
@@ -7300,7 +7301,7 @@ void fn_80144200(void *arg0) {
 
 s32 fn_80144210(void *arg0) {
     s32 ret = 1;
-    s32 ok = 1;
+    s32 ok = ret;
     if (!(*(u32 *)((char *)arg0 + 8) & 0x40000000)) {
         if (chk144210(*(F144210 **)((char *)arg0 + 0x24)) == 0) {
             ok = 0;
@@ -13318,11 +13319,11 @@ void fn_80151C04(u8 arg0) {
 }
 
 void fn_80151C9C(void) {
-    QList *q;
-    s32 en;
-    QNode *next;
-    QNode *n;
     s32 i;
+    QNode *n;
+    QNode *next;
+    s32 en;
+    QList *q;
     for (i = 0; i < 4; i++) {
         q = (QList *)(lbl_801FB2F0 + (u8)i * 0xC);
         en = OSDisableInterrupts();
@@ -17040,9 +17041,10 @@ void fn_8015AEB4(void *arg0, int arg1) {
 }
 
 void fn_8015AF0C(S5AF0C *arg0) {
-    extern s32 fn_8015ACF0(s32);
-    if ((u32)fn_8015ACF0(arg0->id) != 0) {
-        arg0->cur++;
+    extern u32 fn_8015ACF0(s32);
+    u32 *p = &arg0->cur;
+    if (fn_8015ACF0(arg0->id)) {
+        arg0->cur = arg0->cur + 1;
         if (arg0->cur > arg0->max) {
             arg0->max = arg0->cur;
         }
@@ -19607,9 +19609,8 @@ void fn_80162B3C(N8016 *arg0, s32 arg1, u8 arg2) {
     extern u8 *lbl_801FFFE0;
     N8016 *n;
     s32 off;
-    u8 lvl = (&lbl_801FFFC8)[1];
     arg0->x1C = arg1;
-    arg0->b3 = lvl + 1;
+    arg0->b3 = (&lbl_801FFFC8)[1] + 1;
     arg0->b5 = arg2;
     off = arg0->b3 << 2;
     n = *(N8016 **)(lbl_801FFFE4 + off);
@@ -20061,17 +20062,20 @@ void fn_8016379C(void *arg0) {
 void fn_8016383C(s32 arg0) {
     s32 fn_80163884(s32, char *);
     extern char lbl_801A7DC0[];
-    extern u8 lbl_80200008;
-    extern u8 lbl_80200009;
-    extern u8 lbl_8020000A;
-    extern u8 lbl_8020000B;
-    u32 v;
+    extern s8 lbl_80200008;
+    extern s8 lbl_80200009;
+    extern s8 lbl_8020000A;
+    extern s8 lbl_8020000B;
+    s32 v;
 
     v = fn_80163884(arg0, lbl_801A7DC0);
     lbl_8020000B = v;
-    lbl_8020000A = ++v;
-    lbl_80200009 = ++v;
-    lbl_80200008 = ++v;
+    v++;
+    lbl_8020000A = v;
+    v++;
+    lbl_80200009 = v;
+    v++;
+    lbl_80200008 = v;
 }
 
 s32 fn_80163884(char *arg0, LNode *arg1) {
@@ -22704,26 +22708,21 @@ void fn_80171450(void **arg0, s32 arg1, u8 arg2, u8 arg3) {
 }
 
 u8 fn_8017156C(BitReader *r) {
-    u32 *p;
     u32 v;
-    u8 res;
     s32 n = r->bits;
     if (n >= 7) {
-        v = r->cache;
-        v >>= n - 7;
+        v = r->cache >> (n - 7);
         n -= 8;
     } else {
-        p = r->ptr;
-        v = r->cache;
-        v <<= 7 - n;
+        u32 *p = r->ptr;
+        v = r->cache << (7 - n);
         r->ptr = p + 1;
         r->cache = *p;
         v |= r->cache >> (n + 25);
         n += 24;
     }
     r->bits = n;
-    res = v;
-    return res;
+    return (u8)v;
 }
 
 extern s32 lbl_802000E8;
@@ -22999,13 +22998,15 @@ s32 fn_80171C50(void *arg0) {
 }
 #pragma scheduling reset
 s32 fn_80171C90(BitReader *r) {
+    s32 n;
     HTree *tree = (HTree *)r->tree;
     s32 idx = tree->root;
     while (idx >= 0x100) {
+        u32 *p;
         u32 v;
-        s32 n = r->bits;
+        n = r->bits;
         if (n < 0) {
-            u32 *p = r->ptr;
+            p = r->ptr;
             n = 31;
             r->ptr = p + 1;
             v = *p;
@@ -23013,8 +23014,9 @@ s32 fn_80171C90(BitReader *r) {
         } else {
             v = r->cache;
         }
+        v = (v >> n) & 1;
         r->bits = n - 1;
-        idx = *(s32 *)((char *)tree + (((v >> n) & 1) << 11) + idx * 4 + 8);
+        idx = *(s32 *)((char *)tree + (v << 11) + idx * 4 + 8);
     }
     return tree->a[idx];
 }
@@ -24844,5 +24846,3 @@ extern f32 lbl_80201CC4;
 extern f32 lbl_80201CC8;
 extern f32 lbl_80201CCC;
 extern f32 lbl_80201CD0;
-typedef struct FNode { struct FNode *next; char pad[0xF]; u8 kind; } FNode;
-typedef struct FHead { char pad[0x14]; FNode *list; } FHead;
