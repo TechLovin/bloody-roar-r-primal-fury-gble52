@@ -102,8 +102,6 @@ void fn_8013786C(u8 arg0) {
     Node *node = &lbl_801F7488[arg0];
     Node *cur = lbl_801FFE10;
     Node *prev = NULL;
-    Node *n;
-    Node *next;
     u32 min;
 
     while (cur != NULL) {
@@ -119,6 +117,7 @@ void fn_8013786C(u8 arg0) {
         cur = cur->next;
     }
     if (node->size == lbl_801FFE08) {
+        Node *n;
         min = -1;
         node->next = lbl_801FFE18;
         lbl_801FFE18 = node;
@@ -127,15 +126,15 @@ void fn_8013786C(u8 arg0) {
                 min = n->size;
             }
         }
-        n = lbl_801FFE14;
-        while (n != NULL) {
-            next = n->next;
-            if (n->size < min) {
-                lbl_801FFE14 = next;
-                n->next = lbl_801FFE18;
-                lbl_801FFE18 = n;
+        prev = lbl_801FFE14;
+        while (prev != NULL) {
+            cur = prev->next;
+            if (prev->size < min) {
+                lbl_801FFE14 = cur;
+                prev->next = lbl_801FFE18;
+                lbl_801FFE18 = prev;
             }
-            n = next;
+            prev = cur;
         }
         lbl_801FFE08 = (min + 0x10000 != 0xFFFF) ? min : lbl_801FFE00;
         return;
