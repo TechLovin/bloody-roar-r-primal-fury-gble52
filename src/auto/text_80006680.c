@@ -3913,10 +3913,11 @@ void fn_800086B4(void) {
 }
 
 int fn_800086DC(int arg0, int arg1) {
+    int i = arg1;
     lbl_801A8958.a = 0;
     lbl_801A8958.b = arg0;
-    lbl_801A8958.d = arg1;
-    lbl_801A8958.e = fn_80007870(lbl_801A8760, arg1 * 0x9C);
+    lbl_801A8958.d = i;
+    lbl_801A8958.e = fn_80007870(lbl_801A8760, i * 0x9C);
     lbl_801A8958.g = lbl_80200188;
     lbl_801A8958.h = lbl_8020018C;
     lbl_801A8958.i = lbl_80200190;
@@ -6094,27 +6095,26 @@ void fn_8000C874(s32 arg0) {
 
 s32 fn_8000C918(u32 arg0, u32 arg1) {
     extern void fn_8000C9C8();
-    extern char lbl_801AA3C0[];
-    u32 **cur;
-    u32 **next;
-    u32 *d;
-    s32 count = 0;
-
-    if (*(u32 *)(lbl_801AA3C0 + 0xC) == 0) {
+    extern PHead2 lbl_801AA3C0;
+    PNode *n;
+    PNode *next;
+    u32 v;
+    s32 i = 0;
+    if (lbl_801AA3C0.unkC == 0) {
         return 0;
     }
-    cur = *(u32 ***)(lbl_801AA3C0 + 0x18);
-    while ((d = cur[0]) != (u32 *)1) {
-        next = (u32 **)cur[2];
-        if (arg0 == 0 || (*d & arg0)) {
-            if (!(*d & arg1)) {
-                fn_8000C9C8();
-                count++;
-            }
+    n = lbl_801AA3C0.unk18;
+    while ((v = (u32)n->item) != 1) {
+        u32 *it;
+        next = n->next;
+        it = (u32 *)v;
+        if ((arg0 == 0 || (*it & arg0)) && !(*it & arg1)) {
+            fn_8000C9C8(it);
+            i++;
         }
-        cur = next;
+        n = next;
     }
-    return count;
+    return i;
 }
 
 s32 fn_8000C9C8(u32 *arg0) {
@@ -54420,6 +54420,7 @@ extern void fn_800AB394(void);
 extern void fn_800A6728(void);
 extern s32 fn_800B15EC(s32);
 extern void fn_800B1CC0(void);
+#pragma scheduling off
 void fn_800A3EA8(void) {
     typedef struct { u8 pad[0x64]; u32 f64; s32 f68; s32 f6C; s32 f70; } BlkA;
     typedef struct { u8 pad[0x1C4]; s32 f1C4; s32 f1C8; s32 f1CC; s32 f1D0; } BlkB;
@@ -54450,7 +54451,7 @@ void fn_800A3EA8(void) {
     fn_800B1CC0();
     fn_800AFCE0();
 }
-
+#pragma scheduling reset
 extern void fn_801198DC(s32);
 extern void fn_80118960(void);
 extern void fn_80118498(s32, s32);
@@ -66157,7 +66158,6 @@ s32 fn_800C4304(s32 a, s32 b, s32 c, s32 d) {
         switch (r) {
         case -14:
         case -128:
-        case -11:
         default:
             ret = 0x1A;
             break;
