@@ -622,9 +622,9 @@ s32 __pformatter(void *WriteProcP, void *WriteProcArgP, const char *format_str, 
     int chars_written;
     __va_list_struct *arg = argP;
     long long_num;
+    long long long_long_num;
     void *WriteProc = WriteProcP;
     void *WriteProcArg = WriteProcArgP;
-    long long long_long_num;
     int num_chars;
     char *buff_ptr;
     int total;
