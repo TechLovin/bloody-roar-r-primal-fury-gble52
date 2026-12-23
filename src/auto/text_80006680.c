@@ -4498,6 +4498,22 @@ void fn_80009A6C(void) {
     ((f32 *)p)[0x3B0 / 4] = f;
 }
 
+extern f32 lbl_802001D0;
+extern f64 lbl_802001D8;
+extern f64 lbl_802001E0;
+static inline f32 sqrt_80009BA0(f32 x) {
+    volatile f32 y;
+    f64 r;
+    if (!(x > lbl_802001D0)) {
+        return x;
+    }
+    r = __frsqrte(x);
+    r = lbl_802001D8 * r * -(((f64)x * (r * r)) - lbl_802001E0);
+    r = lbl_802001D8 * r * -(((f64)x * (r * r)) - lbl_802001E0);
+    r = lbl_802001D8 * r * -(((f64)x * (r * r)) - lbl_802001E0);
+    y = (f32)((f64)x * r);
+    return y;
+}
 void fn_80009BA0(u8 *arg0, f32 farg1, f32 farg2, f32 farg3, f32 farg4) {
     f32 fn_800F01E8(f32, f32);
     extern f32 lbl_802001D0;
