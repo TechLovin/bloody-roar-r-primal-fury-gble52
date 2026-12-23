@@ -3759,9 +3759,10 @@ void OSExceptionInit(void) {
 #pragma scheduling reset
 extern u32 *OSExceptionTable_801FF940;
 u32 __OSSetExceptionHandler(u8 type, u32 handler) {
-    u32 old;
-    old = OSExceptionTable_801FF940[type];
-    OSExceptionTable_801FF940[type] = handler;
+    u32 *tbl = OSExceptionTable_801FF940;
+    u32 *p = (u32 *)((u8 *)tbl + ((u32)type << 2));
+    u32 old = *p;
+    *p = handler;
     return old;
 }
 
@@ -5353,10 +5354,11 @@ void fn_800FA384(s16 interrupt, void *context) {
     }
     OSLoadContext(context);
 }
+extern volatile u32 __OSLow[] : 0x80000000;
 void __OSModuleInit(void) {
-    *(volatile u32 *)0x800030CC = 0;
-    *(volatile u32 *)0x800030C8 = 0;
-    *(volatile u32 *)0x800030D0 = 0;
+    __OSLow[0x30CC/4] = 0;
+    __OSLow[0x30C8/4] = 0;
+    __OSLow[0x30D0/4] = 0;
 }
 #pragma scheduling reset
 void OSInitThreadQueue(void *arg0);
@@ -9826,8 +9828,7 @@ s32 fn_80104AE4(void) {
 s32 fn_80104AF8(void) {
     extern s32 lbl_801FFA68;
     s32 temp_r3;
-    u32 *base = (u32 *)0xCC000000;
-    base[0x6004 / 4] = 0;
+    __HWRegs[0x6004 / 4] = 0;
     temp_r3 = lbl_801FFA68;
     lbl_801FFA68 = 0;
     return temp_r3;
@@ -12830,10 +12831,7 @@ s32 fn_8010A314(void) {
 }
 
 void fn_8010A324(u32 arg0) {
-    volatile u32 *regs = (volatile u32 *)0xCC006C00;
-    u32 v = regs[1];
-    v = (v & ~0xFF) | (arg0 & 0xFF);
-    regs[1] = v;
+    __SIRegs6C00[1] = (__SIRegs6C00[1] & 0xFFFFFF00) | (arg0 & 0xFF);
 }
 
 u32 fn_8010A340(void) {
@@ -13290,10 +13288,12 @@ s32 fn_8010B7D0(void) {
 }
 
 #pragma scheduling off
+extern volatile u16 __MIRegs5000[] : 0xCC005000;
 void fn_8010B7E8(u32 arg0) {
-    u16 hi = arg0 >> 16;
-    *(volatile u16 *)0xCC005000 = hi;
-    *(volatile u16 *)0xCC005002 = arg0;
+    volatile u16 *r = __MIRegs5000;
+    u16 lo = arg0;
+    r[0] = arg0 >> 16;
+    r[1] = lo;
 }
 #pragma scheduling reset
 void fn_8010B7FC(void) {
