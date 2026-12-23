@@ -8641,8 +8641,8 @@ void *fn_80146ACC(u16 *arg0) {
     *(u32 *)(n + 12) = *(u32 *)(arg0 + 12);
     if (n[0] & 2) {
         *(f32 **)(n + 14) = fn_80157BD0(n[1] * 4);
-        for (i = 0; i < n[1]; i++) {
-            (*(f32 **)(n + 14))[i] = lbl_80201BA0;
+        for (i = 0; i < n[1];) {
+            (*(f32 **)(n + 14))[i++] = lbl_80201BA0;
         }
     } else {
         *(f32 *)(n + 14) = lbl_80201BA0;
@@ -15135,18 +15135,15 @@ void fn_80155E54(void) {
 
 void fn_80155E84(N155 **tab, unsigned key, int val) {
     extern char lbl_801FB3D0[];
-    N155 *n;
     N155 **slot;
+    N155 *n;
     s32 pad[4];
     if (tab == NULL) {
-        slot = (N155 **)lbl_801FB3FC + key % 0x65;
-    } else {
-        slot = tab + key % 0x65;
+        tab = (N155 **)lbl_801FB3FC;
     }
-    n = *slot;
-    while (n != NULL) {
+    slot = &tab[key % 0x65];
+    for (n = *slot; n != NULL; n = n->next) {
         if (n->key == key) break;
-        n = n->next;
     }
     if (n != NULL) {
         n->key = key;
@@ -21373,39 +21370,7 @@ void fn_80165B48(s32 a0, s32 a1, s32 a2, s32 a3, s32 a4, s32 a5, s32 a6, s32 a7,
     fn_801657D4(0, a0, a1, a2, a3, a4, a5, a6, f1, f2, f3, f4, f5, f6, f7, f8, f, a7, 1);
 }
 
-static inline s32 fn_80165BC8_inl(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4) {
-    extern s32 fn_801657D4(s32, s32, s32, s32, u16, void *, u16, u16, f32, f32, f32, f32, f32, f32, f32, f32, f32, s32, s32);
-    u8 *base = lbl_801FC678;
-    u8 *tbl;
-    N80165 *p;
-    N80165B *q;
-    u16 idx;
-    u16 var;
-    if (arg1 >= 8) {
-        return 0;
-    }
-    if (arg2 >= 0x40) {
-        return 0;
-    }
-    tbl = base + arg2 * 4;
-    if (arg3 >= *(s32 *)(tbl + 0x400)) {
-        return 0;
-    }
-    p = *(N80165 **)(*(u8 **)(tbl + 0x500) + arg3 * 4);
-    if (p == NULL) {
-        return 0;
-    }
-    idx = p->h2;
-    q = *(N80165B **)(*(u8 **)(tbl + 0x200) + idx * 4);
-    if (q != NULL) {
-        var = q->h16;
-    } else {
-        var = 0;
-    }
-    return fn_801657D4(arg0, arg1, arg2, p->w8, idx, p->data3C, p->h6, var,
-                       lbl_80201EE8, lbl_80201EE8, lbl_80201EE8, p->f14, p->f18, p->f1C, p->f2C, p->fC,
-                       p->f10, 0, arg4);
-}
+#pragma scheduling off
 s32 fn_80165BC8(s32 a, s32 b, s32 c) {
     extern s32 fn_801657D4(s32, s32, s32, s32, u16, void *, u16, u16, f32, f32, f32, f32, f32, f32, f32, f32, f32, s32, s32);
     u8 *tbl = lbl_801FC678;
