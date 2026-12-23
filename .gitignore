@@ -36,3 +36,57 @@ compile_commands.json
 
 # decomp.wtf
 .decomp-wtf/
+.decomp.wtf.json
+
+# AI agent and MCP tooling (local settings, sessions, absolute paths)
+/agents/
+/mcp/
+.agents/
+.aider*
+.claude/
+.claude.json
+CLAUDE.local.md
+.codex/
+.continue/
+.cursor/
+.gemini/
+.mcp/
+.mcp.json
+.playwright-mcp/
+.rea/
+.t3/
+.windsurf/
+
+# Secrets and local environment
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.secret
+.venv/
+venv/
+
+# Game disc images (anywhere, not only in orig/)
+*.iso
+*.gcm
+*.ciso
+*.gcz
+*.rvz
+*.wbfs
+
+# Logs, databases, and backups
+*.log
+*.db
+*.db-shm
+*.db-wal
+*.bak
+*.orig
+*.swp
+*~
+
+# OS files
+.DS_Store
+Thumbs.db
+Desktop.ini
+*:Zone.Identifier
