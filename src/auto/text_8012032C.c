@@ -20,7 +20,7 @@ extern s32 fn_8012F07C(u16, u16, u32, void *, int, u8);
 extern s32 fn_8012F1BC(u16, u16, u32, void *, u8);
 
 extern s32 fn_8011EE88(u32);
-typedef struct Spawn { u32 flags; u32 a; u32 b; u16 c; u16 d; u8 e; u8 pad[7]; u8 g; u8 pad2[7]; } Spawn;
+typedef struct Spawn { u32 flags; u32 a; u32 b; u16 c; u16 d; u8 e; u8 pad[7]; u8 g; u8 pad2[15]; } Spawn;
 typedef struct Copy40 { u32 w[10]; } Copy40;
 
 static inline s32 lookup(u32 h) {
@@ -38,11 +38,7 @@ void fn_8012032C(Req *r, s32 *out, u8 flag) {
     u8 *tbl = lbl_801D3DD8;
     u8 *e;
     s32 idx;
-    u32 sp20[5];
-    u16 sp2C;
-    u16 sp2E;
-    u8 sp30;
-    u8 sp38;
+    Spawn sp;
     idx = lookup(r->f0);
     if (r->f26 & 4) {
         e = tbl + idx * 0x1868;
@@ -70,8 +66,8 @@ void fn_8012032C(Req *r, s32 *out, u8 flag) {
                 fn_8011FFD0();
                 fn_80120190(r->f18, r->fC, r->f8, 0);
                 if (r->f26 & 0x10) {
-                    u32 b = r->f20;
                     u32 a = r->f1C;
+                    u32 b = r->f20;
                     s32 i = fn_8011EE88(r->f8);
                     if (i + 0x10000 != -1U) {
                         if (!(i & 0x80000000)) {
@@ -125,22 +121,22 @@ void fn_8012032C(Req *r, s32 *out, u8 flag) {
         }
         return;
     }
-    sp20[0] = 4;
-    if (r->f26 & 8) sp20[0] |= 0x10;
+    sp.flags = 4;
+    if (r->f26 & 8) sp.flags |= 0x10;
     if (r->f26 & 0x20) {
-        sp20[0] |= 2;
-        sp2C = r->f24;
+        sp.flags |= 2;
+        sp.c = r->f24;
     }
     if (r->f26 & 0x10) {
-        sp20[0] |= 1;
-        sp20[1] = r->f1C;
-        sp20[2] = r->f20;
+        sp.flags |= 1;
+        sp.a = r->f1C;
+        sp.b = r->f20;
     }
-    sp2E = r->fC;
-    sp30 = r->f18;
-    sp38 = 0;
+    sp.d = r->fC;
+    sp.e = r->f18;
+    sp.g = 0;
     if (flag) {
-        *out = fn_8012F07C(r->f14, r->f16, r->f10, sp20, 1, r->f19);
+        *out = fn_8012F07C(r->f14, r->f16, r->f10, &sp, 1, r->f19);
         if (*out + 0x10000 != -1U && (r->f26 & 0x80)) {
             s32 i = fn_8011EE88(*out);
             if (i + 0x10000 != -1U) {
@@ -157,7 +153,7 @@ void fn_8012032C(Req *r, s32 *out, u8 flag) {
             }
         }
     } else {
-        *out = fn_8012F1BC(r->f14, r->f16, r->f10, sp20, r->f19);
+        *out = fn_8012F1BC(r->f14, r->f16, r->f10, &sp, r->f19);
         if (*out + 0x10000 != -1U && (r->f26 & 0x80)) fn_80124DF0(*out, 0, 0);
     }
 }
