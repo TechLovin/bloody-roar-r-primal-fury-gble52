@@ -14963,6 +14963,7 @@ void fn_80155B50(void **arg0, void **arg1) {
     extern char lbl_801FF258;
     extern char lbl_801FF27C;
     void *list;
+    void *result;
     void **p;
     u32 *src;
     void *n;
@@ -14975,10 +14976,11 @@ void fn_80155B50(void **arg0, void **arg1) {
             arg0[0] = (void *)fn_80155AD8;
         }
         src = (u32 *)arg1[1];
+        result = NULL;
         list = NULL;
         p = &list;
         if (src != NULL) {
-            while (src[1] != 0) {
+            for (; src[1] != 0; src += 2) {
                 n = fn_80154220(lbl_801FB3A4);
                 if (n == NULL) {
                     fn_801615F4(&lbl_801FF258, 0x485, &lbl_801FF27C);
@@ -14986,11 +14988,11 @@ void fn_80155B50(void **arg0, void **arg1) {
                 memset(n, 0, 0xC);
                 *p = n;
                 ((u32 *)*p)[1] = src[0];
-                src += 2;
                 p = (void **)*p;
             }
+            result = list;
         }
-        arg0[1] = list;
+        arg0[1] = result;
         arg0[2] = (void *)-1;
     }
 }
@@ -15088,13 +15090,10 @@ void fn_80155E54(void) {
 
 void fn_80155E84(N155 **tab, unsigned key, int val) {
     extern char lbl_801FB3D0[];
-    N155 **slot;
     N155 *n;
+    N155 **slot;
     s32 pad[4];
-    if (tab == NULL) {
-        tab = (N155 **)lbl_801FB3FC;
-    }
-    slot = &tab[key % 0x65];
+    slot = (tab == NULL ? (N155 **)lbl_801FB3FC : tab) + key % 0x65;
     for (n = *slot; n != NULL; n = n->next) {
         if (n->key == key) break;
     }
@@ -16116,7 +16115,7 @@ void *fn_80157C6C(void) {
     *(int *)(q + 0x10) = 0;
     *(int *)(q + 0x40) = 0;
     *(int *)(q + 0x44) = 0;
-    *(int *)(q + 0x4C) = 0x540000 + 0x103;
+    *(int *)(q + 0x4C) = 0x540103;
     *(void **)(q + 0x58) = fn_8013C5B0(0x540000);
     *(void **)(p + 8) = q;
     z = lbl_80201DB0;
@@ -19930,9 +19929,9 @@ s32 fn_80163504(s32 arg0) {
 
 void fn_8016351C(char *arg0, u32 arg1) {
     void *old;
-    Node8016360C *o;
-    u64 bits;
     s32 off;
+    u64 bits;
+    Node8016360C *o;
     s32 i;
     i = 0;
     while (arg1 != 0) {
@@ -21175,30 +21174,31 @@ void fn_80165D98(void) {
 void fn_80165DF4(s32 idx, RefObj *obj) {
     RefObj **slot;
     s32 i;
-    if (idx >= 0 && idx <= 8) {
-        if (idx != 0) {
-            slot = &lbl_801FCC78[idx - 1];
-            if (*slot != obj) {
-                if (*slot != NULL) {
-                    fn_8014BAC8(obj);
-                }
-                *slot = obj;
-                if (obj != NULL) {
-                    obj->refs++;
-                    if (obj->refs == 0xFFFF) {
-                        fn_801615F4(lbl_801A8120, 0x5D, lbl_801A812C);
-                    }
+    if (idx < 0 || idx > 8) {
+        return;
+    }
+    if (idx != 0) {
+        slot = &lbl_801FCC78[idx];
+        if (*--slot != obj) {
+            if (*slot != NULL) {
+                fn_8014BAC8(obj);
+            }
+            *slot = obj;
+            if (obj != NULL) {
+                obj->refs++;
+                if (obj->refs == 0xFFFF) {
+                    fn_801615F4(lbl_801A8120, 0x5D, lbl_801A812C);
                 }
             }
-        } else {
-            slot = lbl_801FCC78;
-            for (i = 0; i < 8; i++) {
-                if (*slot == obj) {
-                    fn_8014BAC8(*slot);
-                    *slot = NULL;
-                }
-                slot++;
+        }
+    } else {
+        slot = lbl_801FCC78;
+        for (i = 0; i < 8; i++) {
+            if (*slot == obj) {
+                fn_8014BAC8(*slot);
+                *slot = NULL;
             }
+            slot++;
         }
     }
 }
@@ -22342,19 +22342,8 @@ void fn_801705B0(void) {
     lbl_802000D8 = NULL;
 }
 
-static inline void *PoolHead(void) {
-    if (lbl_802000D8 == NULL) {
-        lbl_802000D8 = (void *)fn_80157BD0(lbl_802000DC);
-        if (lbl_802000D8 != NULL) {
-            memset(lbl_802000D8, 0, lbl_802000DC);
-        }
-    }
-    return lbl_802000D8;
-}
-
 void fn_801705F8(s8 arg0, s16 arg1) {
     PoolObj *p;
-    void *q;
     f32 v;
     if (lbl_802000D8 == NULL) {
         lbl_802000D8 = (void *)fn_80157BD0(lbl_802000DC);
@@ -22362,9 +22351,8 @@ void fn_801705F8(s8 arg0, s16 arg1) {
             memset(lbl_802000D8, 0, lbl_802000DC);
         }
     }
-    q = lbl_802000D8;
-    if (q != NULL) {
-        p = q;
+    p = lbl_802000D8;
+    if (p != NULL) {
         lbl_802000D8 = p->next;
         p->next = NULL;
         p->unk32 = 1;
