@@ -4247,16 +4247,10 @@ void fn_8000900C(void) {
 }
 
 extern u8 lbl_8017B400[];
-static inline void GXPosition2f32_(f32 x, f32 y) {
-    GXWGFifoF.f32 = x;
-    GXWGFifoF.f32 = y;
-}
-static inline void GXColor4u8_(u8 r, u8 g, u8 b, u8 a) {
-    GXWGFifoF.u8 = r;
-    GXWGFifoF.u8 = g;
-    GXWGFifoF.u8 = b;
-    GXWGFifoF.u8 = a;
-}
+#define GXPosition2f32_(X, Y) do { f32 _px = (X); f32 _py = (Y); \
+    GXWGFifoF.f32 = _px; GXWGFifoF.f32 = _py; } while (0)
+#define GXColor4u8_(R, G, B, A) do { u8 _r = (R); u8 _g = (G); u8 _b = (B); u8 _a = (A); \
+    GXWGFifoF.u8 = _r; GXWGFifoF.u8 = _g; GXWGFifoF.u8 = _b; GXWGFifoF.u8 = _a; } while (0)
 f32 fn_800090CC(int c, int *col, void *o, f32 x, f32 y) {
     u8 *cp = (u8 *)col;
     f32 *of = (f32 *)o;
@@ -4271,18 +4265,15 @@ f32 fn_800090CC(int c, int *col, void *o, f32 x, f32 y) {
         switch (c) {
         case '.':
             fn_80119668(0xB8, 0, 1);
-            GXWGFifoF.f32 = 0.3 * of[5] + x;
-            GXWGFifoF.f32 = 0.7 * of[6] + y;
-            GXWGFifoF.u8 = cp[0]; GXWGFifoF.u8 = cp[1]; GXWGFifoF.u8 = cp[2]; GXWGFifoF.u8 = cp[3];
+            GXPosition2f32_(0.3 * of[5] + x, 0.7 * of[6] + y);
+            GXColor4u8_(cp[0], cp[1], cp[2], cp[3]);
             return of[5];
         case ':':
             fn_80119668(0xB8, 0, 2);
-            GXWGFifoF.f32 = 0.45 * of[5] + x;
-            GXWGFifoF.f32 = 0.2 * of[6] + y;
-            GXWGFifoF.u8 = cp[0]; GXWGFifoF.u8 = cp[1]; GXWGFifoF.u8 = cp[2]; GXWGFifoF.u8 = cp[3];
-            GXWGFifoF.f32 = 0.45 * of[5] + x;
-            GXWGFifoF.f32 = 0.6 * of[6] + y;
-            GXWGFifoF.u8 = cp[0]; GXWGFifoF.u8 = cp[1]; GXWGFifoF.u8 = cp[2]; GXWGFifoF.u8 = cp[3];
+            GXPosition2f32_(0.45 * of[5] + x, 0.2 * of[6] + y);
+            GXColor4u8_(cp[0], cp[1], cp[2], cp[3]);
+            GXPosition2f32_(0.45 * of[5] + x, 0.6 * of[6] + y);
+            GXColor4u8_(cp[0], cp[1], cp[2], cp[3]);
             return of[5];
         case '-': idx = 0x24; break;
         case '<': idx = 0x25; break;
@@ -4316,12 +4307,10 @@ f32 fn_800090CC(int c, int *col, void *o, f32 x, f32 y) {
             i += 2;
             p += 2;
             fn_80119668(0xA8, 0, 2);
-            GXWGFifoF.f32 = of[5] * (0.11f * (f32)(a >> 4)) + x;
-            GXWGFifoF.f32 = of[6] * (0.11f * (f32)(a & 15)) + y;
-            GXWGFifoF.u8 = cp[0]; GXWGFifoF.u8 = cp[1]; GXWGFifoF.u8 = cp[2]; GXWGFifoF.u8 = cp[3];
-            GXWGFifoF.f32 = of[5] * (0.11f * (f32)(b >> 4)) + x;
-            GXWGFifoF.f32 = of[6] * (0.11f * (f32)(b & 15)) + y;
-            GXWGFifoF.u8 = cp[0]; GXWGFifoF.u8 = cp[1]; GXWGFifoF.u8 = cp[2]; GXWGFifoF.u8 = cp[3];
+            GXPosition2f32_(of[5] * (0.11f * (f32)(a >> 4)) + x, of[6] * (0.11f * (f32)(a & 15)) + y);
+            GXColor4u8_(cp[0], cp[1], cp[2], cp[3]);
+            GXPosition2f32_(of[5] * (0.11f * (f32)(b >> 4)) + x, of[6] * (0.11f * (f32)(b & 15)) + y);
+            GXColor4u8_(cp[0], cp[1], cp[2], cp[3]);
         }
     }
     return of[5];
