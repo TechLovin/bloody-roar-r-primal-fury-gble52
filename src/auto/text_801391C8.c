@@ -6139,10 +6139,14 @@ void fn_801417DC(Obj141EDC *arg0) {
                 *pp = fn_80157B10(*pp);
                 if (arg0 != NULL) {
                     v = *(u16 *)((u8 *)arg0 + 4);
-                    r = (v == 0xFFFF);
-                    if (r == 0) {
+                    r = ((u16)0xFFFF == v);
+                    switch (r) {
+                    case 0:
                         *(u16 *)((u8 *)arg0 + 4) = v - 1;
                         r = (v == 0);
+                        break;
+                    default:
+                        break;
                     }
                     if (r != 0 && arg0 != NULL) {
                         (*(void (**)(void *))(*(u8 **)arg0 + 0x30))(arg0);
