@@ -1,5 +1,6 @@
 /* Functions from 0x80006680 to 0x800EBFE8, found by decomp-toolkit. */
 #include "common.h"
+typedef struct Slot58 { u32 flags; s16 a; s16 b; f32 f[5]; u8 pad[0x14]; s32 h; u32 arg; } Slot58;
 typedef struct O65 { u8 pad0[4]; u32 f4; u32 f8; u8 pad0C[0x18]; s32 f24; s32 f28; u8 pad2C[0x20]; s32 f4C; s32 f50; s32 f54; s32 f58; s32 f5C; s32 f60; s32 f64; u8 pad68[4]; s32 f6C; } O65;
 typedef struct B65 { u8 pad0[0x28]; O65 *a28[23]; u8 pad84[8]; O65 *a8C[18]; O65 *aD4[18]; u8 pad11C[8]; O65 *a124; u8 pad128[0xC]; s32 f134; u8 pad138[8]; s32 f140; u8 pad144[4]; O65 *a148[18][18]; } B65;
 extern s32 fn_800C045C(s32);
@@ -63432,32 +63433,32 @@ s32 fn_800BEBA4(s32 arg0) {
     extern M2C_UNK lbl_801FF7E8;
     extern M2C_UNK lbl_801FF7F8;
     s32 temp_r3;
-    s32 *temp_r29;
     s32 *temp_r28;
+    s32 *temp_r29;
     s32 var_r27;
 
     var_r27 = 0x7FFFFFFF;
-    if (!(*(s32 *)(&lbl_801FF7C8 + arg0) & 4) || (temp_r29 = (s32 *)(&lbl_801FF7E8 + arg0), *temp_r29 == -1)) {
+    if (!(*(s32 *)(&lbl_801FF7C8 + arg0) & 4) || (temp_r28 = (s32 *)(&lbl_801FF7E8 + arg0), *temp_r28 == -1)) {
         *(s32 *)(&lbl_801FF7F8 + arg0) = 0x15;
         return 0;
     }
-    temp_r28 = (s32 *)(&lbl_801FF7F8 + arg0);
+    temp_r29 = (s32 *)(&lbl_801FF7F8 + arg0);
     do {
         var_r27 -= 1;
-        temp_r3 = fn_80112324(arg0, *temp_r29, lbl_801C61E0 + arg0 * 0x6C);
+        temp_r3 = fn_80112324(arg0, *temp_r28, lbl_801C61E0 + arg0 * 0x6C);
         switch (temp_r3) {
         case 0:
-            *temp_r28 = 0;
+            *temp_r29 = 0;
             var_r27 = 0;
             break;
         case -1:
-            *temp_r28 = 2;
+            *temp_r29 = 2;
             break;
-        case -4:
+        case -3:
         default:
         case -10:
         case -128:
-            *temp_r28 = 1;
+            *temp_r29 = 1;
             var_r27 = 0;
             break;
         }
