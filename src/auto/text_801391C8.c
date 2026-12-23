@@ -1,5 +1,27 @@
 /* Functions from 0x801391C8 to 0x8017882C, found by decomp-toolkit. */
 #include "common.h"
+typedef struct Ent8015F238 { u8 a; u8 b; u8 pad[2]; s32 *c; } Ent8015F238;
+typedef struct S8015F238 {
+    u8 pad0[8];
+    s32 f8;
+    u8 padc;
+    u8 fd;
+    u8 fe;
+    u8 ff;
+    u8 pad10[4];
+    s32 f14;
+    u8 pad18;
+    u8 f19;
+    u8 pad1a[4];
+    u8 f1e;
+    u8 f1f;
+    u8 pad20[4];
+    Ent8015F238 A[4];
+    Ent8015F238 B[4];
+    s32 f64;
+    u8 f68;
+} S8015F238;
+extern Ent8015F238 lbl_801FF3A0;
 typedef struct FNode { struct FNode *next; char pad[0xF]; u8 kind; } FNode;
 typedef struct Fn164Node {
     struct Fn164Node *next;
