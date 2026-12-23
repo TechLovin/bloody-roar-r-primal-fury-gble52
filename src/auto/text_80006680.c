@@ -79125,3 +79125,4 @@ static inline f32 fn_sqrt42988(f32 d) {
 typedef struct { u8 pad0[0x20]; u32 a; u32 pad24; u32 b; u8 pad2c[0x10]; } E64CEnt;
 typedef struct { u8 pad0[6]; s16 t; u8 pad8[0x10]; s32 v; u8 pad1c[0x170-0x1c]; } E170;
 typedef struct { u8 pad0[0x28]; s32 fl; u8 pad2c[0x14]; } E40;
+typedef struct { u16 cnt; u8 pad[0x30]; } CntEnt;
