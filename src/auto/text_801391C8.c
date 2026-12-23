@@ -782,6 +782,7 @@ static inline void chk91E0(O91E0b *o) {
         }
     }
 }
+#pragma always_inline on
 static inline s32 isX91E0(O91E0b *o) {
     s32 r = 0;
     if (!(o->flags & 0x800000) && (o->flags & 0x40)) {
@@ -789,6 +790,7 @@ static inline s32 isX91E0(O91E0b *o) {
     }
     return r;
 }
+#pragma always_inline reset
 extern u8 lbl_801FF228;
 extern u8 lbl_801A6BE0[];
 extern void fn_801022D4(void *);
@@ -9528,16 +9530,11 @@ void fn_801491E0(O91E0 *arg0, void *arg1, s32 arg2) {
             }
         }
         if ((var_r30 | 2) != 0) {
-            s32 r;
             if ((q = (O91E0b *)arg0->f14) != 0) {
                 if (q == 0) {
                     fn_801615F4(&lbl_801FF130, 0x232, &lbl_801FF138);
                 }
-                r = 0;
-                if (!(q->flags & 0x800000) && (q->flags & 0x40)) {
-                    r = 1;
-                }
-                if (r) {
+                if (isX91E0(q)) {
                     fn_8014D598(q);
                 }
             }
@@ -21674,17 +21671,20 @@ extern f32 fn_801592A8();
 extern f32 fn_8016A668(void *);
 extern f32 fn_801592A8(void);
 void fn_8016B984(u32 mask) {
+    extern char lbl_801FF42C;
+    extern char lbl_801FF434;
     extern f32 lbl_80201F48;
     extern f32 lbl_80201F4C;
     char *cur;
+    char *p;
     f32 lim, zero;
     while ((u32)lbl_80200074 != 0) {
-        char *o = *(char **)(lbl_80200074 + 4);
-        fn_8016A2FC((A2FC_O *)o);
+        p = *(char **)(lbl_80200074 + 4);
+        fn_8016A2FC((A2FC_O *)p);
         lbl_80200074 = fn_80157B10((s32 *)lbl_80200074);
-        if (*(void **)(o + 0x10) != NULL) {
-            fn_8014BAC8(*(void **)(o + 0x10));
-            *(void **)(o + 0x10) = NULL;
+        if (*(void **)(p + 0x10) != NULL) {
+            fn_8014BAC8(*(void **)(p + 0x10));
+            *(void **)(p + 0x10) = NULL;
         }
     }
     cur = lbl_8020007C;
@@ -21700,9 +21700,22 @@ void fn_8016B984(u32 mask) {
             cur = *(char **)cur;
         } else {
             if (*(u16 *)(cur + 0x16) & 0x200) {
-                char *p;
                 if ((p = *(char **)(cur + 0x10)) != NULL) {
-                    chk2FC((A2FC_B *)p);
+                    if (p != NULL) {
+                        u32 fl;
+                        s32 r;
+                        if (p == NULL) {
+                            fn_801615F4(&lbl_801FF42C, 0x232, &lbl_801FF434);
+                        }
+                        fl = *(u32 *)(p + 0x14);
+                        r = 0;
+                        if (!(fl & 0x800000) && (fl & 0x40)) {
+                            r = 1;
+                        }
+                        if (r != 0) {
+                            fn_8014D598(p);
+                        }
+                    }
                     if ((*(u16 *)(cur + 0x16) & 0x100) && *(char **)(cur + 0x54) != NULL) {
                         char *t = *(char **)(cur + 0x54);
                         if (*(char **)(t + 4) == cur) {
