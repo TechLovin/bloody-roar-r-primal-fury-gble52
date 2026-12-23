@@ -599,15 +599,12 @@ static inline void norm_E53D0(f32 *src, f32 *dst) {
 typedef struct EffPool { u8 pad0[0x64]; u8 *base; u8 *cur; s32 used; } EffPool;
 typedef struct EffNode { struct EffNode *next; u16 flags; u8 active; u8 hi; f32 pos[3]; u32 *dataA; f32 *dataB; f32 f1C; f32 f20; u8 b24; u16 h26; s32 w28; } EffNode;
 static inline void *EffAlloc(EffPool *pool, u32 size) {
-    u8 **pc = &pool->cur;
-    u8 *b = pool->base;
-    u8 *p = *pc;
-    u8 *e = p + size;
-    if ((u32)(e - b) > 0x40000) {
+    u8 *p = pool->cur;
+    if ((u32)(pool->cur + size - pool->base) > 0x40000) {
         return NULL;
     }
-    *pc = e;
-    pool->used = *pc - pool->base;
+    pool->cur += size;
+    pool->used = pool->cur - pool->base;
     return p;
 }
 typedef struct EffList { u32 flags; EffNode *head0; EffNode *tail0; EffNode *head1; EffNode *tail1; } EffList;
@@ -18137,9 +18134,8 @@ void fn_8002735C(u8 *arg0, void *arg1, u32 *arg2) {
     extern int fn_800ED4AC(char *, char *, ...);
     extern void fn_800EF078(u8 *, char *);
     extern void fn_800EF0E8(u8 *, char *);
-    char *f;
     St80026 *s;
-    s32 *fl;
+    char *f;
     u32 *in;
     char buf[0x80];
     s32 pad[4];
@@ -18152,9 +18148,8 @@ void fn_8002735C(u8 *arg0, void *arg1, u32 *arg2) {
     u8 *p;
     u8 *e;
     u32 orig;
-    f = lbl_8017D658;
     s = &lbl_801AB6B0;
-    fl = &s->fC;
+    f = lbl_8017D658;
     p = *(u8 **)(*(u8 **)(arg0 + 0x10) + 0x38);
     if ((s->fC & 1) && p != 0 && s->f8 == *(s32 *)(p + 4)
         && ((s->fC & 0x20) || *(s32 *)(p + 0x230) == s->f10)) {
@@ -18167,7 +18162,7 @@ void fn_8002735C(u8 *arg0, void *arg1, u32 *arg2) {
         a = (s16)(arg2[1] >> 16) + 1;
         b = (s16)arg2[1] + 1;
         fn_800263C0();
-        if (*fl & 0x30) {
+        if (s->fC & 0x30) {
             switch (kind) {
             case 0:
                 fn_800ED4AC(buf, f + 0x180, a, b);
@@ -38445,9 +38440,9 @@ s32 fn_8005E2F4(void *a, s32 b0, s32 c, s32 d)
 
 extern s32 lbl_801FE5AC;
 s32 fn_8005EAA8(u8 *a, u8 *b, s32 mode, s32 val, s32 idx) {
-    s32 *out1;
-    s32 *out2;
     s32 type;
+    s32 *out2;
+    s32 *out1;
     u8 *s;
 
     if (a != 0) {
@@ -38589,7 +38584,9 @@ s32 fn_8005EAA8(u8 *a, u8 *b, s32 mode, s32 val, s32 idx) {
         *out2 = 4;
         break;
     case 5:
-        if (type < 10 && type >= 8) {
+        switch (type) {
+        case 8:
+        case 9:
             *(s32 *)(a + 0x50) = *(s32 *)(a + 0x4c);
             *(s32 *)(a + 0x54) = -*(s32 *)(a + 0x6c) << 18;
             *(s32 *)(a + 0x58) = val;
@@ -38603,7 +38600,8 @@ s32 fn_8005EAA8(u8 *a, u8 *b, s32 mode, s32 val, s32 idx) {
             *(u32 *)(b + 8) |= 0x2000000;
             *(u32 *)(b + 4) &= 0xfffeffff;
             *out1 = 0x14;
-        } else {
+            break;
+        default:
             *(s32 *)(a + 0x50) = *(s32 *)(a + 0x4c);
             *(s32 *)(a + 0x54) = (*(s32 *)(a + 0x6c) * 4 + 0x1e0) << 16;
             *(s32 *)(a + 0x58) = val;
@@ -38617,6 +38615,7 @@ s32 fn_8005EAA8(u8 *a, u8 *b, s32 mode, s32 val, s32 idx) {
             *(u32 *)(b + 8) |= 0x2000000;
             *(u32 *)(b + 4) &= 0xfffeffff;
             *out1 = 0x14;
+            break;
         }
         break;
     }
@@ -71097,13 +71096,15 @@ u32 *fn_800CE5D4(void *unused, void *ctx, u32 *p) {
     }
     case 4: {
         f32 *src;
+        f32 *d;
         s32 i;
         p = fn_800CBD24(ctx, &a, &b, p);
         i = p[1];
         src = *b;
-        ((f32 *)a)[0] = src[i];
-        ((f32 *)a)[1] = src[i + 4];
-        ((f32 *)a)[2] = src[i + 8];
+        d = (f32 *)a;
+        d[0] = src[i];
+        d[1] = src[i + 4];
+        d[2] = src[i + 8];
         if (p[0] != 0) {
             ((f32 *)a)[3] = lbl_802013D8;
         }
