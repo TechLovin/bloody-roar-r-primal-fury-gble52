@@ -13725,7 +13725,6 @@ void fn_80153508(f32 *arg0, f32 *arg1) {
         arg1[2] = arg1[2] * s;
     }
 }
-#pragma scheduling reset
 f32 fn_800F0344(f32);
 f32 fn_800F04D8(f32);
 extern f32 lbl_80201CF0;
