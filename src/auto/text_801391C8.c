@@ -2006,14 +2006,6 @@ extern u8 lbl_801A68DC[];
 extern void fn_8016164C(void *, s32, void *);
 extern void fn_8014D808(void *);
 typedef struct Nd { u8 pad0[8]; struct Nd *next; struct Nd *parent; struct Nd *child; u32 flags; s32 val; } Nd;
-static inline s32 chk80149B84(Nd *n) {
-    u32 fl;
-    if (n == NULL) {
-        fn_801615F4(&lbl_801FF148, 0x232, &lbl_801FF150);
-    }
-    fl = n->flags;
-    return (!(fl & 0x800000) && (fl & 0x40));
-}
 typedef struct N8014EEB0 {
     u8 pad0[0x30];
     s32 f30;
@@ -9780,27 +9772,15 @@ void fn_80149B84(void *arg0) {
     Nd *o = arg0;
     Nd *c;
     u32 fl;
-    u32 t;
-    s32 r;
 
     if (o == NULL) return;
-    if (o == NULL) {
-        fn_801615F4(&lbl_801FF148, 0x232, &lbl_801FF150);
-    }
+    if (chk80149B84(o)) return;
     fl = o->flags;
-    t = fl & 0x800000;
-    r = (t == 0 && (fl & 0x40));
-    if (r != 0) return;
-    if (t != 0) {
+    if (fl & 0x800000) {
         if (fl & 0x01000000) return;
         c = o->parent;
         if (c == NULL) return;
-        if (c == NULL) {
-            fn_801615F4(&lbl_801FF148, 0x232, &lbl_801FF150);
-        }
-        fl = c->flags;
-        r = (!(fl & 0x800000) && (fl & 0x40));
-        if (r == 0) return;
+        if (!chk80149B84(c)) return;
         o->flags |= 0x40;
     } else {
         c = o->parent;
