@@ -18714,6 +18714,221 @@ void fn_8015EB6C(s32 n, u8 *grps, u8 **out, u8 *outb) {
     }
 }
 
+s32 fn_8015F238(s32 arg0) {
+    S8015F238 *s = (S8015F238 *)arg0;
+    s32 ret = 0;
+    s32 changed;
+    s32 i;
+    s32 ic, id, ia, ib;
+    for (;;) {
+        ia = -1; ib = -1; ic = -1; id = -1;
+        for (i = 0; i < 4; i++) {
+            switch (s->A[i].a) {
+            case 3: ic = i; break;
+            case 2: ia = i; break;
+            }
+            switch (s->B[i].a) {
+            case 3: id = i; break;
+            case 2: ib = i; break;
+            }
+        }
+        if (ia == -1 && ib == -1) {
+            s->f64 = 0;
+            s->f1e = 0xff;
+        }
+        if (ic == -1 && id == -1) {
+            s->f68 = 0xff;
+            s->f1f = 0xff;
+        }
+        changed = 0;
+        if (s->f19 == 0xff || (u8)(s->f19 - 0xe) < 2 || s->f19 < 2) {
+            if (s->fd != 0xff && s->f8 == 0) {
+                s->fd = 0xff;
+                for (i = 0; i < 4; i++) {
+                    fn_8015B5F8(s->A[i].c, s->A[i].b);
+                    s->A[i] = lbl_801FF3A0;
+                }
+                changed = 1;
+            }
+            switch (s->fd) {
+            case 0:
+            case 1:
+                if (s->A[2].b == 7) {
+                    if (s->A[1].b != 7) {
+                        fn_8015B5F8(s->A[1].c, s->A[1].b);
+                        s->A[1] = lbl_801FF3A0;
+                        changed = 1;
+                    }
+                    if (s->fd == 0 && s->A[3].b == 7) {
+                        s->A[3] = s->A[0];
+                        s->A[0] = lbl_801FF3A0;
+                        s->fe = 1;
+                        changed = 1;
+                    }
+                }
+                if (s->A[2].b == 8) {
+                    if (s->A[0].b != 7) {
+                        fn_8015B5F8(s->A[0].c, s->A[0].b);
+                        s->A[0] = lbl_801FF3A0;
+                        changed = 1;
+                    }
+                    if (s->fd == 0 && s->A[3].b == 7) {
+                        s->A[3] = s->A[1];
+                        s->A[1] = lbl_801FF3A0;
+                        s->A[2] = lbl_801FF3A0;
+                        changed = 1;
+                    }
+                }
+                if (s->A[0].b == 7 && s->A[1].b == 8) {
+                    s->A[0] = s->A[2];
+                    s->A[1] = lbl_801FF3A0;
+                    s->A[2] = lbl_801FF3A0;
+                    changed = 1;
+                }
+                if (s->A[0].b == 7 && s->A[1].b == 7 && s->A[3].b == 7 && s->ff == 0) {
+                    s->fd = 0xff;
+                    fn_8015B5F8(s->A[2].c, s->A[2].b);
+                    s->A[2] = lbl_801FF3A0;
+                    changed = 1;
+                }
+                break;
+            case 8:
+            case 10:
+            case 12:
+            case 14:
+                if (s->A[2].b == 7) {
+                    s->fd = 0;
+                    fn_8015B5F8(s->A[0].c, s->A[0].b);
+                    s->A[0] = lbl_801FF3A0;
+                    fn_8015B5F8(s->A[1].c, s->A[1].b);
+                    s->A[1] = lbl_801FF3A0;
+                    changed = 1;
+                } else if (s->A[0].b == 7) {
+                    s->fd = 0;
+                    fn_8015B5F8(s->A[1].c, s->A[1].b);
+                    s->A[1] = lbl_801FF3A0;
+                    fn_8015B5F8(s->A[2].c, s->A[2].b);
+                    s->A[2] = lbl_801FF3A0;
+                    changed = 1;
+                }
+                break;
+            case 9:
+            case 11:
+            case 13:
+            case 15:
+                if (s->A[2].b == 7) {
+                    s->fd = 0;
+                    fn_8015B5F8(s->A[0].c, s->A[0].b);
+                    s->A[0] = lbl_801FF3A0;
+                    fn_8015B5F8(s->A[1].c, s->A[1].b);
+                    s->A[1] = lbl_801FF3A0;
+                    changed = 1;
+                } else if (s->A[0].b == 7 && s->A[1].b == 7) {
+                    s->fd = 0;
+                    s->A[0] = s->A[2];
+                    s->A[2] = lbl_801FF3A0;
+                    changed = 1;
+                }
+                break;
+            }
+        }
+        if (s->f19 != 0xff && s->f14 == 0) {
+            s->f19 = 0xff;
+            for (i = 0; i < 4; i++) {
+                fn_8015B5F8(s->B[i].c, s->B[i].b);
+                s->B[i] = lbl_801FF3A0;
+            }
+            changed = 1;
+        }
+        switch (s->f19) {
+        case 0:
+        case 1:
+            if (s->B[2].b == 7) {
+                if (s->B[1].b != 7) {
+                    fn_8015B5F8(s->B[1].c, s->B[1].b);
+                    s->B[1] = lbl_801FF3A0;
+                    changed = 1;
+                }
+                if (s->f19 == 0 && s->B[3].b == 7) {
+                    s->B[3] = s->B[0];
+                    s->B[0] = lbl_801FF3A0;
+                    changed = 1;
+                }
+            }
+            if (s->B[2].b == 8) {
+                if (s->B[0].b != 7) {
+                    fn_8015B5F8(s->B[0].c, s->B[0].b);
+                    s->B[0] = lbl_801FF3A0;
+                    changed = 1;
+                }
+                if (s->f19 == 0 && s->B[3].b == 7) {
+                    s->B[3] = s->B[1];
+                    s->B[1] = lbl_801FF3A0;
+                    s->B[2] = lbl_801FF3A0;
+                    changed = 1;
+                }
+            }
+            if (s->B[0].b == 7 && s->B[1].b == 7 && s->B[3].b == 7) {
+                s->f19 = 0xff;
+                changed = 1;
+            }
+            break;
+        case 8:
+        case 9:
+        case 10:
+        case 11:
+        case 12:
+        case 13:
+            if (s->B[2].b == 7) {
+                s->f19 = 0;
+                fn_8015B5F8(s->B[0].c, s->B[0].b);
+                s->B[0] = lbl_801FF3A0;
+                fn_8015B5F8(s->B[1].c, s->B[1].b);
+                s->B[1] = lbl_801FF3A0;
+                changed = 1;
+            }
+            break;
+        case 14:
+            if (s->B[2].b == 7) {
+                s->f19 = 0;
+                fn_8015B5F8(s->B[0].c, s->B[0].b);
+                s->B[0] = lbl_801FF3A0;
+                fn_8015B5F8(s->B[1].c, s->B[1].b);
+                s->B[1] = lbl_801FF3A0;
+                changed = 1;
+            } else if (s->B[0].b == 7) {
+                s->f19 = 0;
+                fn_8015B5F8(s->B[1].c, s->B[1].b);
+                s->B[1] = lbl_801FF3A0;
+                fn_8015B5F8(s->B[2].c, s->B[2].b);
+                s->B[2] = lbl_801FF3A0;
+                changed = 1;
+            }
+            break;
+        case 15:
+            if (s->B[2].b == 7) {
+                s->f19 = 0;
+                fn_8015B5F8(s->B[0].c, s->B[0].b);
+                s->B[0] = lbl_801FF3A0;
+                fn_8015B5F8(s->B[1].c, s->B[1].b);
+                s->B[1] = lbl_801FF3A0;
+                changed = 1;
+            } else if (s->B[0].b == 7 && s->B[1].b == 7) {
+                s->f19 = 0;
+                s->B[0] = s->B[2];
+                s->B[2] = lbl_801FF3A0;
+                changed = 1;
+            }
+            break;
+        }
+        if (!changed) {
+            break;
+        }
+        ret = 1;
+    }
+    return ret;
+}
+
 s32 fn_8015FAEC(s32 arg0, s32 arg1, s32 arg2, s32 *arg3) {
     s32 var_r5;
 
