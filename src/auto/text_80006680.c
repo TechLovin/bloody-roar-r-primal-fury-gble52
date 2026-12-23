@@ -1,6 +1,7 @@
 /* Functions from 0x80006680 to 0x800EBFE8, found by decomp-toolkit. */
 #include "common.h"
 
+typedef struct { u8 pad0[0x18]; s32 f18; } T18;
 typedef struct { f32 x, y, z; } V3q;
 static inline void v3q_norm(V3q *d, V3q *s, f32 len) {
     f32 r = 1.0f / len;
@@ -70117,14 +70118,18 @@ u32 *fn_800CE5D4(void *unused, void *ctx, u32 *p) {
         break;
     }
     case 4: {
+        f32 *src;
+        f32 *d;
         s32 i;
         p = fn_800CBD24(ctx, &a, &b, p);
         i = p[1];
-        ((f32 *)a)[0] = (*b)[i];
-        ((f32 *)a)[1] = (*b)[i + 4];
-        ((f32 *)a)[2] = (*b)[i + 8];
+        src = *b;
+        d = (f32 *)a;
+        d[0] = src[i];
+        d[1] = src[i + 4];
+        d[2] = src[i + 8];
         if (p[0] != 0) {
-            ((f32 *)a)[3] = lbl_802013D8;
+            d[3] = lbl_802013D8;
         }
         p += 2;
         break;
@@ -70157,14 +70162,18 @@ u32 *fn_800CE5D4(void *unused, void *ctx, u32 *p) {
         fn_800C56D0(*(void **)a, b);
         break;
     case 11: {
+        f32 *src;
+        f32 *dst;
         s32 i0, i1;
         p = fn_800CBD24(ctx, &a, &b, p);
-        i0 = p[0];
         i1 = p[1];
+        i0 = p[0];
         p += 2;
-        (*a)[i0] = (*b)[i1];
-        (*a)[i0 + 4] = (*b)[i1 + 4];
-        (*a)[i0 + 8] = (*b)[i1 + 8];
+        src = *b;
+        dst = *a;
+        dst[i0] = src[i1];
+        dst[i0 + 4] = src[i1 + 4];
+        dst[i0 + 8] = src[i1 + 8];
         break;
     }
     case 12:
