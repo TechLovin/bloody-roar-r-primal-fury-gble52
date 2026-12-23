@@ -60507,7 +60507,9 @@ void fn_800B71A8(void *arg0, s32 arg1, s32 arg2) {
 
 void fn_800B71C4(void *arg0, s32 arg1, s32 arg2) {
     Chan80 *c = *(Chan80 **)((char *)arg0 + 0x100);
-    c[arg1].b &= ~arg2;
+    Chan80 *e = &c[arg1];
+    u32 v = e->b;
+    e->b = v & ~arg2;
 }
 
 void fn_800B71E0(void *arg0, s32 arg1, s32 arg2) {
