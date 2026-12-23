@@ -229,7 +229,7 @@ extern u32 lbl_801FD008[];
 #define SETUP(hoff, a) \
     do { \
         u32 *qq = (u32 *)(hdr + *(u32 *)(arg1 + (hoff))); \
-        s32 vv = *qq; \
+        u32 vv = *qq; \
         F(ctx, (a) + 4) = vv; \
         if (vv == 0) { \
             F(ctx, (a)) = 0; \
@@ -24841,8 +24841,6 @@ void fn_8017795C(u8 **arg0, u8 *arg1, u8 *arg2) {
     s32 i;
     u8 *p;
     s32 *s;
-    u32 v;
-    u32 *q;
 
     ctx[0x6CD0] = arg1[1];
     SETUP(0x8, 0x618C);
