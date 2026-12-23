@@ -14533,7 +14533,6 @@ void fn_8010E478(char *arg0) {
     fn_8011049C(chan, res);
 }
 
-#pragma scheduling off
 void fn_8010E79C(s32 arg0, s32 arg1) {
     DvdSlot *p = (DvdSlot *)lbl_801D0ED8 + arg0;
     void (*cb)(s32, s32);
