@@ -19974,9 +19974,10 @@ static inline void hudUpdate(HudSelf *self, HudSrc *A, HudSrc *B, HudCtr *p, u32
             s32 t;
             HudIcon *i;
             s32 v;
-            v = hp;
             if (hp > 99) {
                 v = 99;
+            } else {
+                v = hp;
             }
             if (p->unk28 != hp) {
                 i = p->b;
@@ -57456,109 +57457,151 @@ void fn_800AC108(void *a0, void *a1, void *a2, void *a3, void *a4, u16 arg5, u32
 void fn_800AC820(a0, a1, a2, a3, a4, a5, a6, a7, a8)
     void *a0; void *a1; s32 a2; s32 a3; s32 a4; u16 a5; u32 a6; s32 a7; u16 a8;
 {
-    typedef struct V3 { f32 x, y, z; } V3;
-    typedef struct O { u32 pad0; u16 flags; u8 active; u8 unk7; V3 *v8; u32 *vC; f32 *v10; u16 count; u16 unk16; s32 unk18; f32 *v1C; f32 *v20; } O;
-    typedef struct Q { u32 flags; O *head; O *tail; O *shead; O *stail; } Q;
-    extern P800AC820 lbl_801AEEC0;
-    extern Q *lbl_801FF70C;
-    extern O *fn_800AB49C();
-    P800AC820 *pool = &lbl_801AEEC0;
-    O *o;
+    extern Pool800AB8D0 lbl_801AEEC0;
+    extern Q800AB8D0 *lbl_801FF70C;
+    extern u8 *fn_800AB49C();
+    f32 *arg2 = (f32 *)a2;
+    u32 *curp;
+    Pool800AB8D0 *p;
+    u8 *o;
     u32 i;
+    u32 cur, end;
+    p = &lbl_801AEEC0;
+    curp = &p->cur;
     o = fn_800AB49C(5);
     if (o != NULL) {
         if (a8 & 0x200) {
-            o->v8 = (V3 *)fn_800AC820_alloc(pool, a5 * 12);
-            if (o->v8 == NULL) {
-                o->active = 0;
+            cur = *curp;
+            end = cur + a5 * 12;
+            if (end - p->start > 0x40000) {
+                cur = 0;
+            } else {
+                *curp = end;
+                p->used = *curp - p->start;
+            }
+            *(u32 *)(o + 8) = cur;
+            if (*(u32 *)(o + 8) == 0) {
+                o[6] = 0;
                 return;
             }
             for (i = 0; i < a5; i++) {
-                o->v8[i].x = ((V3 *)a0)[i].x;
-                o->v8[i].y = ((V3 *)a0)[i].y;
-                o->v8[i].z = ((V3 *)a0)[i].z;
+                (*(f32 **)(o + 8))[i * 3] = ((f32 *)a0)[i * 3];
+                (*(f32 **)(o + 8))[i * 3 + 1] = ((f32 *)a0)[i * 3 + 1];
+                (*(f32 **)(o + 8))[i * 3 + 2] = ((f32 *)a0)[i * 3 + 2];
             }
             if (!(a8 & 0x100)) {
-                o->vC = (u32 *)fn_800AC820_alloc(pool, a5 * 4);
-                if (o->vC == NULL) {
-                    o->active = 0;
+                cur = *curp;
+                end = cur + a5 * 4;
+                if (end - p->start > 0x40000) {
+                    cur = 0;
+                } else {
+                    *curp = end;
+                    p->used = *curp - p->start;
+                }
+                *(u32 *)(o + 0xC) = cur;
+                if (*(u32 *)(o + 0xC) == 0) {
+                    o[6] = 0;
                     return;
                 }
                 for (i = 0; i < a5; i++) {
-                    o->vC[i] = ((u32 *)a1)[i];
+                    (*(u32 **)(o + 0xC))[i] = ((u32 *)a1)[i];
                 }
             } else {
-                o->vC = a1;
+                *(void **)(o + 0xC) = a1;
             }
-            if (a2 != 0) {
-                o->v10 = (f32 *)fn_800AC820_alloc(pool, 0x20);
-                if (o->v10 == NULL) {
-                    o->active = 0;
+            if (arg2 != NULL) {
+                cur = *curp;
+                end = cur + 0x20;
+                if (end - p->start > 0x40000) {
+                    cur = 0;
+                } else {
+                    *curp = end;
+                    p->used = *curp - p->start;
+                }
+                *(u32 *)(o + 0x10) = cur;
+                if (*(u32 *)(o + 0x10) == 0) {
+                    o[6] = 0;
                     return;
                 }
-                o->v10[0] = ((f32 *)a2)[0];
-                o->v10[1] = ((f32 *)a2)[1];
-                o->v10[2] = ((f32 *)a2)[2];
-                o->v10[3] = ((f32 *)a2)[3];
-                o->v10[4] = ((f32 *)a2)[4];
-                o->v10[5] = ((f32 *)a2)[5];
-                o->v10[6] = ((f32 *)a2)[6];
-                o->v10[7] = ((f32 *)a2)[7];
+                (*(f32 **)(o + 0x10))[0] = arg2[0];
+                (*(f32 **)(o + 0x10))[1] = arg2[1];
+                (*(f32 **)(o + 0x10))[2] = arg2[2];
+                (*(f32 **)(o + 0x10))[3] = arg2[3];
+                (*(f32 **)(o + 0x10))[4] = arg2[4];
+                (*(f32 **)(o + 0x10))[5] = arg2[5];
+                (*(f32 **)(o + 0x10))[6] = arg2[6];
+                (*(f32 **)(o + 0x10))[7] = arg2[7];
             } else {
-                o->v10 = NULL;
+                *(u32 *)(o + 0x10) = 0;
             }
             if (a3 != 0) {
-                o->v1C = (f32 *)fn_800AC820_alloc(pool, 0x10);
-                if (o->v1C == NULL) {
-                    o->active = 0;
+                cur = *curp;
+                end = cur + 0x10;
+                if (end - p->start > 0x40000) {
+                    cur = 0;
+                } else {
+                    *curp = end;
+                    p->used = *curp - p->start;
+                }
+                *(u32 *)(o + 0x1C) = cur;
+                if (*(u32 *)(o + 0x1C) == 0) {
+                    o[6] = 0;
                     return;
                 }
-                o->v1C[0] = ((f32 *)a3)[0];
-                o->v1C[1] = ((f32 *)a3)[1];
-                o->v1C[2] = ((f32 *)a3)[2];
-                o->v1C[3] = ((f32 *)a3)[3];
+                (*(f32 **)(o + 0x1C))[0] = ((f32 *)a3)[0];
+                (*(f32 **)(o + 0x1C))[1] = ((f32 *)a3)[1];
+                (*(f32 **)(o + 0x1C))[2] = ((f32 *)a3)[2];
+                (*(f32 **)(o + 0x1C))[3] = ((f32 *)a3)[3];
             } else {
-                o->v1C = NULL;
+                *(u32 *)(o + 0x1C) = 0;
             }
             if (a4 != 0) {
-                o->v20 = (f32 *)fn_800AC820_alloc(pool, 0xC);
-                if (o->v20 == NULL) {
-                    o->active = 0;
+                cur = *curp;
+                end = cur + 0xC;
+                if (end - p->start > 0x40000) {
+                    cur = 0;
+                } else {
+                    *curp = end;
+                    p->used = *curp - p->start;
+                }
+                *(u32 *)(o + 0x20) = cur;
+                if (*(u32 *)(o + 0x20) == 0) {
+                    o[6] = 0;
                     return;
                 }
-                o->v20[0] = ((f32 *)a4)[0];
-                o->v20[1] = ((f32 *)a4)[1];
-                o->v20[2] = ((f32 *)a4)[2];
+                (*(f32 **)(o + 0x20))[0] = ((f32 *)a4)[0];
+                (*(f32 **)(o + 0x20))[1] = ((f32 *)a4)[1];
+                (*(f32 **)(o + 0x20))[2] = ((f32 *)a4)[2];
             } else {
-                o->v20 = NULL;
+                *(u32 *)(o + 0x20) = 0;
             }
         } else {
-            o->v8 = a0;
-            o->vC = a1;
-            o->v10 = (f32 *)a2;
-            o->v1C = (f32 *)a3;
-            o->v20 = (f32 *)a4;
+            *(void **)(o + 8) = a0;
+            *(void **)(o + 0xC) = a1;
+            *(s32 *)(o + 0x10) = a2;
+            *(s32 *)(o + 0x1C) = a3;
+            *(s32 *)(o + 0x20) = a4;
         }
-        o->count = a5;
-        o->unk16 = a6;
-        o->unk18 = a7;
-        o->flags = a8;
-        o->unk7 = a6 >> 24;
+        *(u16 *)(o + 0x14) = a5;
+        *(u16 *)(o + 0x16) = a6;
+        *(s32 *)(o + 0x18) = a7;
+        *(u16 *)(o + 4) = a8;
+        o[7] = a6 >> 24;
         if (lbl_801FF70C != NULL && o != NULL) {
             if (lbl_801FF70C->flags & 1) {
                 if (lbl_801FF70C->shead != NULL) {
-                    *(O **)lbl_801FF70C->stail = o;
-                    lbl_801FF70C->stail = o;
+                    *(u8 **)lbl_801FF70C->stail = o;
+                    lbl_801FF70C->stail = (Obj800AB8D0 *)o;
                 } else {
-                    lbl_801FF70C->stail = o;
-                    lbl_801FF70C->shead = o;
+                    lbl_801FF70C->stail = (Obj800AB8D0 *)o;
+                    lbl_801FF70C->shead = (Obj800AB8D0 *)o;
                 }
             } else if (lbl_801FF70C->head != NULL) {
-                *(O **)lbl_801FF70C->tail = o;
-                lbl_801FF70C->tail = o;
+                *(u8 **)lbl_801FF70C->tail = o;
+                lbl_801FF70C->tail = (Obj800AB8D0 *)o;
             } else {
-                lbl_801FF70C->tail = o;
-                lbl_801FF70C->head = o;
+                lbl_801FF70C->tail = (Obj800AB8D0 *)o;
+                lbl_801FF70C->head = (Obj800AB8D0 *)o;
             }
         }
     }
@@ -68456,13 +68499,13 @@ u8 *fn_800CA500(s32 arg0, void *arg1, s32 arg2, s32 arg3, s32 arg4) {
     extern u32 **lbl_801FF844;
     extern u32 **lbl_801FF848;
     extern s32 lbl_801FF874;
-    u32 **sq;
-    s32 *p;
-    s32 *obj;
-    s32 i, j, n;
-    u32 *t;
+    u32 *sp[10];
     u32 *node;
-    u32 *sp[9];
+    u32 *t;
+    s32 i, j, n;
+    s32 *obj;
+    s32 *p;
+    u32 **sq;
 
     if (arg2 > 8) return 0;
     if (arg3 > 8) return 0;
