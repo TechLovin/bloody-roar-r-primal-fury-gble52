@@ -1362,18 +1362,18 @@ typedef struct F123S { F123F fl; u8 pad[0xA0]; u8 *unkA4; u8 *unkA8; } F123S;
     **(u32 **)((o) + 0x38) &= ~0x1D0; \
     s = *(F123S **)((o) + 0x38); \
     p = s->unkA8; \
-    fn_80010A64(p, &s->fl, s->unkA4 + 0xCC); \
-    if (s->fl.w & 8) { \
-        u8 *q = s->unkA4; \
-        fn_80102FE4(q + 0x9C, q + 0xCC, p + 0x44); \
-    } \
-    if (*(u8 **)(p + 0xC) != 0) { \
-        fn_80102FE4(*(u8 **)(p + 0xC) + 0x44, p + 0x44, p + 0x44); \
-    } else if (*(u8 **)((o) + 0xFC) != 0) { \
-        fn_80102FE4(*(u8 **)((o) + 0xFC), p + 0x44, p + 0x44); \
-    } \
-    *(u32 *)s |= 0x1D0; \
-} while (0)
+        fn_80010A64(p, (u8 *)s + 0, s->unkA4 + 0xCC); \
+      if (s->fl.w & 8) { \
+          u8 *q = s->unkA4; \
+          fn_80102FE4(q + 0x9C, q + 0xCC, p + 0x44); \
+      } \
+      if (*(u8 **)(p + 0xC) != 0) { \
+          fn_80102FE4(*(u8 **)(p + 0xC) + 0x44, p + 0x44, p + 0x44); \
+      } else if (*(u8 **)((o) + 0xFC) != 0) { \
+          fn_80102FE4(*(u8 **)((o) + 0xFC), p + 0x44, p + 0x44); \
+      } \
+      *(u32 *)s |= 0x1D0; \
+  } while (0)
 #define F123_tail2(o) do { \
     F123S *s; u8 *p; \
     **(u32 **)((o) + 0x38) &= ~0x1D0; \
@@ -46942,6 +46942,13 @@ s32 fn_8008962C(s32 *arg0, u32 arg1) {
         return 0;
     }
     switch (arg0[0]) {
+    case 0xF2:
+    case 0xF3:
+    case 0xF4:
+    case 0xF5:
+    case 0xF6:
+    case 0xF7:
+        break;
     case 0:
         arg0[0] = 1;
         break;
@@ -46978,9 +46985,6 @@ s32 fn_8008962C(s32 *arg0, u32 arg1) {
         *(s32 *)arg0[0x11] = 0;
         arg0[0] = -1;
         fn_800085D0(arg0);
-        break;
-    case 0xF8:
-    case 0xF2:
         break;
     }
     return 0;
