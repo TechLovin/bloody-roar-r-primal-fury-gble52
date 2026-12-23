@@ -1179,7 +1179,11 @@ static inline int n7bcChk(N14C1B8 *o) {
     if (o == NULL) {
         fn_801615F4(&lbl_801FF260, 0x232, &lbl_801FF268);
     }
-    return !(o->flags & 0x800000) && (o->flags & 0x40);
+    {
+        int r = 0;
+        if (!(o->flags & 0x800000) && (o->flags & 0x40)) r = 1;
+        return r;
+    }
 }
 
 static inline u32 n7bcId(N7BC *n) {
