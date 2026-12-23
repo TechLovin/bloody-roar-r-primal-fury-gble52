@@ -2417,7 +2417,9 @@ typedef struct PoolEnt { s32 a; f32 *p; f32 x, y, z; } PoolEnt;
 typedef struct Obj88 { u8 pad[0x10]; u8 *m10; } Obj88;
 typedef struct Obj90 { u8 pad0[0x20]; u8 *m20; u8 pad24[6]; u16 m2A; u8 pad2C[0x5C]; Obj88 *m88; u8 pad8c[4]; PoolEnt *m90; } Obj90;
 typedef struct Node { struct Node *next; int unk4; u32 unk8; } Node;
+typedef struct Obj6CSub { s32 pad[0x1A]; s32 f68; } Obj6CSub;
 typedef struct Obj6C { s32 f0, f4, f8, fC; void *f10; char *f14; char *f18; } Obj6C;
+typedef struct Obj6CB { s32 f0, f4, f8, fC; void *f10; char *f14; Obj6CSub *f18; } Obj6CB;
 typedef struct Obj6D { s32 f0; s32 f4; } Obj6D;
 typedef struct Seq800B { u32 flags; u32 *data; s32 count; u16 wait; u16 val; s32 last; s32 idx; } Seq800B;
 typedef struct Blk { struct Blk *a; struct Blk *b; s32 size; s32 c; } Blk;
@@ -54427,8 +54429,8 @@ void fn_800A3EA8(void) {
     extern BlkA lbl_801AEEC0;
     extern BlkB lbl_80196940;
     s32 pad[4];
-    BlkB *b = &lbl_80196940;
     BlkA *a = &lbl_801AEEC0;
+    BlkB *b = &lbl_80196940;
     if (a->f64 != 0U) {
         fn_800077F8(lbl_801A8760, a->f64);
     }
@@ -66158,6 +66160,8 @@ s32 fn_800C4304(s32 a, s32 b, s32 c, s32 d) {
         switch (r) {
         case -14:
         case -128:
+        case -12:
+        case -11:
         default:
             ret = 0x1A;
             break;
