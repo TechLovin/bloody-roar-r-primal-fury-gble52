@@ -3652,6 +3652,8 @@ void ClearArena(void) {
     }
 }
 
+extern volatile u32 __PIRegsOSInit[] : 0xCC003000;
+
 void OSInit(void) {
     extern int AreWeInitialized_801FF93C;
     extern u32 BI2DebugFlagHolder_801FF938;
@@ -7869,9 +7871,9 @@ u32 fn_800FFCD0(void) {
     volatile u32 *hw = __SIRegs64;
     volatile u32 *csr = &__SIRegs64[13];
     u32 sr;
+    u32 *lp;
     u32 i;
     u32 rLen;
-    u32 *lp;
     u8 *in;
     sr = hw[14];
     *csr = (*csr | 0x80000000) & ~1;
@@ -13370,11 +13372,10 @@ s32 fn_8010B7D0(void) {
 
 #pragma scheduling off
 extern volatile u16 __MIRegs5000[] : 0xCC005000;
+extern volatile u16 __Regs5000[] : 0xCC005000;
 void fn_8010B7E8(u32 arg0) {
-    volatile u16 *r = (volatile u16 *)0xCC005000;
-    u32 hi = arg0 >> 16;
-    r[0] = hi;
-    r[1] = arg0;
+    __Regs5000[0] = arg0 >> 16;
+    __Regs5000[1] = arg0;
 }
 #pragma scheduling reset
 void fn_8010B7FC(void) {
@@ -14566,14 +14567,14 @@ void fn_8010E478(char *arg0) {
     char *p = lbl_801D0ED8;
     s32 len;
     s32 res;
-    u32 i;
     u32 n;
+    u32 i;
     u32 r;
     u8 buf[0x44];
     u8 st[0x24];
     if (p + 0x30 != arg0) {
-        p = p + 0x110;
         chan = 1;
+        p = p + 0x110;
         if (lbl_801D0ED8 + 0x140 != arg0) {
             chan = 2;
         }
@@ -14585,10 +14586,9 @@ void fn_8010E478(char *arg0) {
         fn_8011049C(chan, -3);
         return;
     }
-    i = 0;
     r = *(u32 *)(p + 0x28);
     n = (len + *(s32 *)(p + 0x14) + 4) * 8 + 1;
-    for (; i < n; i++) {
+    for (i = 0; i < n; i++) {
         r = (r << 1) | ((~(r ^ (r << 7) ^ (r << 15) ^ (r << 23)) >> 30) & 2);
     }
     r = r | (~(r ^ (r << 7) ^ (r << 15) ^ (r << 23)) >> 31);
@@ -17244,9 +17244,8 @@ s32 fn_80113FF8(u8 arg0) {
         if (arg0 != 0) {
             start = OSGetTick();
             wrap = 0x80000000 - start;
-            ticks = *(u32 *)0x800000F8 >> 2;
             done = 0;
-            while (lbl_801FFC04 != 1) {
+            while (ticks = *(u32 *)0x800000F8 >> 2, lbl_801FFC04 != 1) {
                 t = OSGetTick() - start;
                 if (t & 0x80000000) {
                     t = wrap + OSGetTick();
@@ -17297,10 +17296,10 @@ s32 fn_80114328(u32 arg0, s32 arg1, s32 arg2) {
     extern s32 lbl_801FFC00;
     B *p = (B *)lbl_801D1120;
     u8 buf[0x2c];
-    s32 sp34;
     s32 sp38;
-    u32 hz;
+    s32 sp34;
     u32 t0;
+    u32 hz;
     u32 rem;
     u32 t;
     s32 i;
@@ -17522,6 +17521,11 @@ fail:
 }
 
 s32 fn_80114A70(s32 arg0, s32 arg1, void *arg2) {
+    Slot801D1120 *base = lbl_801D1120;
+    s8 sp34;
+    void (*cb)(s32, s32, s32);
+    u32 id;
+
     if (lbl_801FFC0C == 0) {
         lbl_801FFC08 = 1;
         return 0;
@@ -17534,11 +17538,55 @@ s32 fn_80114A70(s32 arg0, s32 arg1, void *arg2) {
         lbl_801FFC08 = 0x15;
         return 0;
     }
-    if ((arg1 & 0xFF) == 0) {
+    id = arg1 & 0xFF;
+    if (id == 0) {
         lbl_801FFC08 = 0xF;
         return 0;
     }
-    return slot80114A70(arg0, arg1, arg1, arg2);
+    if (arg0 <= 0 || arg0 >= 0x10) {
+        lbl_801FFC08 = 0xE;
+    } else if (fn_801137A0(base) == 0) {
+        lbl_801FFC08 = 0xB;
+    } else if (base[arg0].unk2 == 0) {
+        if (id > fn_80113A80(1, &sp34)) {
+            lbl_801FFC08 = 0xC;
+        } else {
+            base[arg0].unk0 = sp34;
+            base[arg0].unk1 = arg1;
+            base[arg0].unk2 = 2;
+            base[arg0].pad3 = 0;
+            base[arg0].pad8 = 0;
+            base[arg0].pad4 = (s32)arg2;
+            base[arg0].unkC = 0;
+            if (fn_801138BC((u32 *)base) == 0) {
+                lbl_801FFC08 = 0xA;
+            } else {
+                lbl_801FFC08 = 0;
+                return 1;
+            }
+        }
+    } else if (base[arg0].unk2 & 2) {
+        lbl_801FFC08 = 0x11;
+    } else if (id != base[arg0].unk1) {
+        lbl_801FFC08 = 0xD;
+    } else {
+        base[arg0].unk2 = 3;
+        base[arg0].pad4 = (s32)arg2;
+        if (fn_801138BC((u32 *)base) == 0) {
+            lbl_801FFC08 = 0xA;
+        } else {
+            if (!(base[arg0].pad8 & 1)) {
+                fn_80113B80(arg0, 1, 0xA);
+                cb = (void (*)(s32, s32, s32))base[arg0].pad4;
+                if (cb != 0) {
+                    cb(arg0, 1, 0);
+                }
+            }
+            lbl_801FFC08 = 0;
+            return 1;
+        }
+    }
+    return 0;
 }
 
 s32 fn_80114C8C(s32 arg0) {
@@ -20569,6 +20617,7 @@ void fn_8011AE8C(s32 arg0, u16 arg1, u16 arg2, s32 *arg3, s32 *arg4, s32 *arg5) 
 void fn_8011AF54(obj, image, width, height, fmt, wrap_s, wrap_t, mipmap)
 TexObjX *obj; u32 image; u16 width; u16 height; u32 fmt; u32 wrap_s; u32 wrap_t; u8 mipmap;
 {
+    u32 imageBase;
     u32 maxLOD;
     f32 lmax;
     u16 rowT, colT;
@@ -20594,10 +20643,11 @@ TexObjX *obj; u32 image; u16 width; u16 height; u32 fmt; u32 wrap_s; u32 wrap_t;
         obj->mode0 = (obj->mode0 & ~0xE0) | 0x80;
     }
     obj->fmt = fmt;
+    imageBase = (image >> 5) & 0x1FFFFFF;
     obj->image0 = (obj->image0 & ~0x3FF) | (u16)(width - 1);
     obj->image0 = (obj->image0 & ~0xFFC00) | ((u16)(height - 1) << 10);
     obj->image0 = (obj->image0 & ~0xF00000) | ((fmt & 0xF) << 20);
-    obj->image3 = (obj->image3 & ~0x1FFFFFF) | ((image >> 5) & 0x1FFFFFF);
+    obj->image3 = (obj->image3 & ~0x1FFFFFF) | imageBase;
     switch (fmt & 0xF) {
     case 0: case 8: colT = 3; rowT = 3; obj->loadFmt = 1; break;
     case 1: case 2: case 9: colT = 3; rowT = 2; obj->loadFmt = 2; break;
