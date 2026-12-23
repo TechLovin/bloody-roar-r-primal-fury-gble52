@@ -7125,7 +7125,7 @@ typedef struct CThr_800FD558 {
     u32 *stackEnd;
 } CThr_800FD558;
 typedef struct CQ_800FD558 { CThr_800FD558 *head; CThr_800FD558 *tail; } CQ_800FD558;
-#define ARPT(line, off, cond) if (!(cond)) { OSReport(s + (off), line); fn_800F8BAC(s + 0x60, line, &lbl_801FEF40); }
+#define ARPT(line, off, cond) if (!(cond)) { OSReport(lbl_8019FF70 + (off), line); fn_800F8BAC(lbl_8019FF70 + 0x60, line, &lbl_801FEF40); }
 extern char lbl_801FEF40;
 static inline s32 EffPrio_800FD558(CThr_800FD558 *t) {
     s32 p = t->base;
