@@ -199,13 +199,8 @@ extern u32 lbl_801FD008[];
 #define SETUP(hoff, a) \
     do { \
         u32 *qq = (u32 *)(hdr + *(u32 *)(arg1 + (hoff))); \
-        u32 vv = *qq; \
-        F(ctx, (a) + 4) = vv; \
-        if (vv == 0) { \
-            F(ctx, (a)) = 0; \
-        } else { \
-            F(ctx, (a)) = (u32)(qq + 1); \
-        } \
+        F(ctx, (a) + 4) = *qq; \
+        F(ctx, (a)) = (*qq == 0) ? 0 : (u32)(qq + 1); \
         F(ctx, (a) + 0xC) = -1; \
     } while (0)
 extern f32 lbl_80201CB8;
@@ -24821,6 +24816,7 @@ void fn_80177E80(u8 **arg0, u8 *arg1, s32 arg2, s32 arg3, s32 arg4) {
 }
 
 void fn_80178410(u8 *src, s16 *dst, s32 channels, u32 first, u32 count, u8 *st) {
+    s32 *tbl = lbl_801A85B8;
     s16 *buf;
     s16 *end;
     if (src == NULL) return;
