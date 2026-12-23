@@ -8033,12 +8033,15 @@ void fn_8014567C(void *arg0) {
     }
     if ((o = *(RcObj8014567C **)((u8 *)arg0 + 0x24)) != NULL) {
         v = o->cnt;
-        r = (v == 0xFFFF);
+        r = ((u16)0xFFFF == v);
         cp = &o->cnt;
-        if (r != 0) {
-        } else {
+        switch (r) {
+        case 0:
             *cp = v - 1;
             r = (v == 0);
+            break;
+        default:
+            break;
         }
         if (r != 0 && o != NULL) {
             (*(void (**)(void *))((u8 *)o->vt + 0x30))(o);
@@ -8050,12 +8053,15 @@ void fn_8014567C(void *arg0) {
     }
     if ((o = *(RcObj8014567C **)((u8 *)arg0 + 0x28)) != NULL) {
         v = o->cnt;
-        r = (v == 0xFFFF);
+        r = ((u16)0xFFFF == v);
         cp = &o->cnt;
-        if (r != 0) {
-        } else {
+        switch (r) {
+        case 0:
             *cp = v - 1;
             r = (v == 0);
+            break;
+        default:
+            break;
         }
         if (r != 0 && o != NULL) {
             (*(void (**)(void *))((u8 *)o->vt + 0x30))(o);
@@ -10849,12 +10855,11 @@ void fn_8014C688(void *arg0) {
     extern void *lbl_801FFF3C;
     extern u8 lbl_801A6608[];
     extern void fn_801615F4(void *, int, void *);
+    u8 *base = lbl_801A6608;
+    void *o;
     u16 *q;
-    u16 *cp;
     u16 v;
     s32 r;
-    void *o;
-    u8 *base = lbl_801A6608;
     if (arg0 != NULL) {
         *(u16 *)((u8 *)arg0 + 4) += 1;
         if (*(u16 *)((u8 *)arg0 + 4) == 0xFFFF) {
@@ -10863,12 +10868,14 @@ void fn_8014C688(void *arg0) {
     }
     if ((o = lbl_801FFF3C) != NULL) {
         v = *(u16 *)((u8 *)o + 4);
-        r = (v == 0xFFFF);
-        cp = (u16 *)((u8 *)o + 4);
-        if (r != 0) {
-        } else {
-            *cp = v - 1;
+        r = ((u16)0xFFFF == v);
+        switch (r) {
+        case 0:
+            *(u16 *)((u8 *)o + 4) = v - 1;
             r = (v == 0);
+            break;
+        default:
+            break;
         }
         if (r != 0) {
             q = (u16 *)((u8 *)o + 6);
@@ -10886,10 +10893,13 @@ void fn_8014C688(void *arg0) {
                 (*(void (**)(void *))(*(u8 **)o + 0x4C))(o);
                 v = *q;
                 r = (v == 0);
-                if (r != 0) {
-                } else {
+                switch (r) {
+                case 0:
                     *q = v - 1;
                     r = (*q == 0);
+                    break;
+                default:
+                    break;
                 }
                 if (r != 0 && o != NULL) {
                     (*(void (**)(void *))(*(u8 **)o + 0x30))(o);
@@ -22394,9 +22404,9 @@ void fn_8016C580(u8 *arg0, f32 *arg1, f32 *arg2, f32 *arg3) {
     c1 = fn_800F04D8(*(f32 *)(arg0 + 0x3C));
     s0 = fn_800F0344(*(f32 *)(arg0 + 0x38));
     s1 = fn_800F0344(*(f32 *)(arg0 + 0x3C));
+    mag = *(f32 *)(p + 0x48);
     dz = *(f32 *)(arg0 + 0x34) - *(f32 *)(p + 0x60);
     dy = *(f32 *)(arg0 + 0x2C) - *(f32 *)(p + 0x3C);
-    mag = *(f32 *)(p + 0x48);
     if (mag < 0.0f) {
         mag = -mag;
     }
