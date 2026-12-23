@@ -4,6 +4,40 @@
 typedef struct { int a; int b; int c; } FragmentInfo;
 extern FragmentInfo fragmentinfo_801CDBE8[1];
 
+#pragma push
+#pragma optimization_level 2
+#pragma peephole off
+void __unregister_fragment(int i) {
+    FragmentInfo *f;
+    if (i >= 0 && i < 1) {
+        f = &fragmentinfo_801CDBE8[i];
+        f->c = f->b = f->a = 0;
+    }
+}
+int __register_fragment(int a, int b) {
+    FragmentInfo *f = fragmentinfo_801CDBE8;
+    if (f->c == 0) {
+        f->a = a;
+        f->b = b;
+        f->c = 1;
+        return 0;
+    }
+    return -1;
+}
+#pragma pop
+extern double lbl_8017A308[3];
+u32 fn_800EC0A0(double d) {
+    u32 r = 0;
+    double t;
+    if (d < lbl_8017A308[0]) return 0;
+    if (d >= lbl_8017A308[1]) return -1;
+    t = d;
+    if (d >= lbl_8017A308[2]) t = d - lbl_8017A308[2];
+    r = (s32)t;
+    if (d >= lbl_8017A308[2]) r += 0x80000000;
+    return r;
+}
+
 unsigned long long __div2u(unsigned long long a, unsigned long long b) {
     return a / b;
 }
@@ -29,6 +63,36 @@ float fn_800EC580(long long a) {
 }
 
 long long fn_800EC634(double d) {
-    return (long long)d;
+    union { double d; struct { unsigned int hi, lo; } w; } x;
+    union { long long ll; struct { unsigned int hi, lo; } w; } r;
+    unsigned int hi, lo, sign;
+    unsigned int e;
+    int s;
+    x.d = d;
+    hi = x.w.hi;
+    lo = x.w.lo;
+    sign = hi;
+    e = (hi >> 20) & 0x7ff;
+    if (e < 0x3ff) return 0;
+    hi = (hi & 0xFFFFF) | 0x100000;
+    s = e - 0x433;
+    if (s < 0) {
+        s = -s;
+        lo = (lo >> s) | (hi << (32 - s)) | (hi >> (s - 32));
+        hi = hi >> s;
+    } else if (s > 10) {
+        if (sign & 0x80000000) return 0x8000000000000000LL;
+        return 0x7FFFFFFFFFFFFFFFLL;
+    } else {
+        hi = (hi << s) | (lo >> (32 - s)) | (lo << (s - 32));
+        lo = lo << s;
+    }
+    r.w.hi = hi;
+    r.w.lo = lo;
+    if (sign & 0x80000000) return -r.ll;
+    return r.ll;
 }
+
+extern int _SDA2_BASE_;
+int GetR2__Fv_800EC700(void) { return (int)&_SDA2_BASE_; }
 
