@@ -444,19 +444,19 @@ void fn_8015AEB4(void *, int);
     } \
     *(pp) = next_; \
 } while (0)
-static inline void unlink2_inl_8015(Node8015 **pp, Node8015 *n_) {
-    Node8015 *next_ = n_->next;
-    int kind_ = n_->type;
-    if (n_ == 0) kind_ = 0;
-    else if ((u32)n_ + 0x10000 == 0xFFFF) kind_ = 2;
-    else if ((u32)n_ + 0x10000 == 0xFFFE) kind_ = 3;
-    switch (kind_) {
-    case 1: fn_8015AEB4(n_, 0x6C); break;
-    case 4: fn_8015AEB4(n_, 0x14); break;
-    }
-    *pp = next_;
-}
-#define unlink2_8015(pp, kind_) unlink2_inl_8015(pp, n)
+#define unlink2_8015(pp, kind_) do { \
+    Node8015 *n_ = n; \
+    Node8015 *next_; \
+    next_ = n_->next; \
+    if (n_ == 0) kind_ = 0; \
+    else if ((u32)n_ + 0x10000 == 0xFFFF) kind_ = 2; \
+    else if ((u32)n_ + 0x10000 == 0xFFFE) kind_ = 3; \
+    switch (kind_) { \
+    case 1: fn_8015AEB4(n_, 0x6C); break; \
+    case 4: fn_8015AEB4(n_, 0x14); break; \
+    } \
+    *(pp) = next_; \
+} while (0)
 typedef struct TexInfo { u32 unk0; u32 unk4; s32 unk8; u16 unkC; } TexInfo;
 typedef struct DrawInfo { u32 unk0; u16 unk4; u16 unk6; s32 unk8; u32 unkC; f32 unk10; f32 unk14; } DrawInfo;
 typedef struct MatInfo { s32 unk0; f32 unk4; u8 unk8; u8 unk9; s32 unkC; } MatInfo;
