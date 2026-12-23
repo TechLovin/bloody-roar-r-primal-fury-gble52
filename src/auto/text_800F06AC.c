@@ -1660,12 +1660,10 @@ s32 fn_800F2194(s32 arg0) {
         if (fn_800F1628((s32*)arg0) == 0) break;
     } while (n > 0);
 }
-#pragma peephole off
 s32 fn_800F21E4(s32 arg0, s32 arg1, s32 arg2) {
     fn_800F20FC(arg0, arg1, arg2);
     return fn_800F2194(arg0);
 }
-#pragma peephole reset
 #pragma scheduling off
 s32 fn_800F2218(s32 arg0) {
     return fn_800F21E4(arg0, 0x80, 0x10);
