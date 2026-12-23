@@ -16,6 +16,8 @@ extern char lbl_801885FC[];
 typedef struct { u16 cnt; u8 pad[0x30]; } CntEnt;
 typedef struct { u8 pad0[0x18]; s32 f18; } T18;
 typedef struct { f32 x, y, z; } V3q;
+typedef u32 *(*OpFn)(u8 *, u8 *, u32 *);
+typedef struct { u8 pad[0x40]; OpFn ops[256]; } OpTbl;
 extern f32 lbl_8020070C;
 extern f64 lbl_80200728;
 extern f64 lbl_80200730;
@@ -30714,14 +30716,12 @@ void fn_80045814(void *arg0, void *arg1, void *arg2, s32 arg3, s32 arg4, f32 far
     void fn_80144888(void *, f32);
     f32 fn_80144C08(void *);
     void fn_80144C2C(void *, f32);
-    V3_455E8 b, a;
-    V3_455E8 *pd;
+    V3_455E8 d, a, b;
+    V3_455E8 *pd = &d;
     f32 t;
     f32 dist;
     f32 r;
     s32 v;
-    struct { V3_455E8 d; } dd;
-    pd = &dd.d;
 
     fn_801437A8(arg0, &a);
     pd->x = ((V3_455E8 *)arg1)->x - a.x;
@@ -69524,7 +69524,7 @@ typedef struct OpEnt17 { u8 pad[0x40]; Op17 fn; } OpEnt17;
 s32 fn_800CB8A4(u8 *arg0, u32 arg1) {
     extern u8 lbl_8019A940[];
     typedef u32 *(*Op17)(u8 *, u8 *, u32 *);
-    u8 *tbl = lbl_8019A940;
+    Op17 *tbl = (Op17 *)(lbl_8019A940 + 0x40);
     s32 i;
     u32 *op;
     u8 *item;
@@ -69568,7 +69568,7 @@ s32 fn_800CB8A4(u8 *arg0, u32 arg1) {
                     op = *(u32 **)(item + 0x50);
                     if (op != 0) {
                         while (1) {
-                            op = (*(Op17 *)(tbl + 0x40 + ((*op >> 22) & 0x3FC)))(arg0, item, op);
+                            op = tbl[*op >> 24](arg0, item, op);
                             if (op == 0) break;
                             *(u32 **)(item + 0x50) = op;
                         }
@@ -69578,7 +69578,7 @@ s32 fn_800CB8A4(u8 *arg0, u32 arg1) {
             op = *(u32 **)(item + 0x64);
             if (op != 0) {
                 do {
-                    op = (*(Op17 *)(tbl + 0x40 + ((*op >> 22) & 0x3FC)))(arg0, item, op);
+                    op = tbl[*op >> 24](arg0, item, op);
                 } while (op != 0);
             }
         }
@@ -69593,7 +69593,7 @@ s32 fn_800CB8A4(u8 *arg0, u32 arg1) {
             op = *(u32 **)(item + 0x6C);
             if (op != 0) {
                 do {
-                    op = (*(Op17 *)(tbl + 0x40 + ((*op >> 22) & 0x3FC)))(arg0, item, op);
+                    op = tbl[*op >> 24](arg0, item, op);
                 } while (op != 0);
             }
         }
@@ -74961,17 +74961,16 @@ s32 fn_800E2D6C(u8 *obj, u32 arg1);
 void fn_800E3D40(char *arg0);
 #pragma scheduling off
 void *fn_800E2AB0(int arg0, int arg1, int arg2) {
-    int size;
-    int id;
-    PoolNode *n;
     PoolHead *h;
-    int i;
-    void *e;
+    int id;
+    int size;
+    PoolNode *n;
     PoolNode *c;
-    int tag = -1;
-    int pad[4];
+    void *e;
+    int i;
+    void *cb = (void *)fn_800E2D6C;
 
-    h = (PoolHead *)fn_80007F88(0x10, (void *)fn_800E2D6C, 0x40);
+    h = (PoolHead *)fn_80007F88(0x10, cb, 0x40);
     if (h == 0) {
         return 0;
     }
@@ -74999,7 +74998,7 @@ void *fn_800E2AB0(int arg0, int arg1, int arg2) {
         c->link = h->a10;
         h->a10 = c;
         c->owner = h;
-        c->tag = tag;
+        c->tag = -1;
     }
     return h;
 }
