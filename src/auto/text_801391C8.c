@@ -136,11 +136,9 @@ extern u32 lbl_801FD008[];
 #define F(p, o) (*(u32 *)((p) + (o)))
 #define SETUP(hoff, a) \
     do { \
-        u32 vv; \
         u32 *qq = (u32 *)(hdr + *(u32 *)(arg1 + (hoff))); \
-        vv = *qq; \
-        F(ctx, (a) + 4) = vv; \
-        if (vv == 0) { \
+        F(ctx, (a) + 4) = *qq; \
+        if (F(ctx, (a) + 4) == 0) { \
             F(ctx, (a)) = 0; \
         } else { \
             F(ctx, (a)) = (u32)(qq + 1); \
