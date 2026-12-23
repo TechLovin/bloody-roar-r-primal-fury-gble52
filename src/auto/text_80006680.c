@@ -78474,3 +78474,12 @@ extern s32 fn_80034B90(void *, f32 *);
 #define Q8(p, o) (*(u8 *)((u8 *)(p) + (o)))
 typedef struct Ent8004097C { u32 flags; s16 x, y, z, pad; } Ent8004097C;
 typedef struct { u32 flags; char pad[0x7C]; } Ent80;
+typedef struct Slot58 {
+    u32 flags;
+    s16 a;
+    s16 b;
+    f32 f[5];
+    u8 pad[0x14];
+    s32 h;
+    u32 arg;
+} Slot58;
