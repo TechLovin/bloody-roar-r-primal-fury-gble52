@@ -1,6 +1,10 @@
 /* Functions from 0x80006680 to 0x800EBFE8, found by decomp-toolkit. */
 #include "common.h"
 
+static inline s32 abs_8001EB84(s32 x) {
+    s32 s = x >> 31;
+    return (s ^ x) - s;
+}
 static inline void unlink_node(void **x) {
     void **p = (void **)x[2];
     void **n = (void **)x[3];
@@ -14837,7 +14841,7 @@ void fn_8001EB84(u8 *arg0) {
             *(u32 *)(arg0 + 0x134) |= 8;
         } else {
             r = *(s32 *)(p + 0x280);
-            if (!((((r >> 31) ^ r) - (r >> 31)) > 0x2AAA && (((r >> 31) ^ r) - (r >> 31)) < 0x5555)) {
+            if (abs_8001EB84(r) <= 0x2AAA || abs_8001EB84(r) >= 0x5555) {
                 *(u32 *)(arg0 + 0x134) &= ~8;
             }
         }
@@ -21425,20 +21429,21 @@ char *fn_8002EA9C(void *arg0, s32 arg1) {
     extern char lbl_801FDF88;
     char *buf = lbl_801ABBD8;
     char *fmts = lbl_8017E350;
-    s32 f, c, h;
+    s32 f, c, s, n;
     switch (arg1) {
     case 3:
     case 0:
         f = *(s32 *)((char *)arg0 + 0xF0);
         c = (f % 60) * 100 / 60;
-        h = f / 60 / 60;
-        fn_800ED4AC(buf, fmts + 0xC0, h, f / 60 - h * 60, c);
+        s = f / 60;
+        fn_800ED4AC(buf, fmts + 0xC0, s / 60, s % 60, c);
         break;
     case 1:
         fn_800ED4AC(buf, &lbl_801FDF88, *(s32 *)((char *)arg0 + 0xE8));
         break;
     case 2:
-        if (*(s32 *)((char *)arg0 + 0xEC) > 1) {
+        n = *(s32 *)((char *)arg0 + 0xEC);
+        if (n > 1) {
             fn_800ED4AC(buf, fmts + 0xD0);
         } else {
             fn_800ED4AC(buf, fmts + 0xDC);
@@ -63959,17 +63964,19 @@ void fn_800BE328(s32 arg0, s32 arg1) {
     extern s32 lbl_801FF7C8[2];
     extern s32 lbl_801FF7E8[2];
     extern s32 lbl_801FF7F8[2];
+    s32 var_r25;
     s32 *temp_r29;
     s32 *temp_r28;
     s32 *temp_r27;
     s32 *temp_r26;
-    s32 var_r25;
+    s32 pad;
 
     var_r25 = 0x7FFFFFFF;
     temp_r29 = (s32 *)(lbl_801C62B8 + arg0 * 0x14);
     temp_r28 = &lbl_801FF7F8[arg0];
     temp_r27 = &lbl_801FF7E8[arg0];
     temp_r26 = &lbl_801FF7C8[arg0];
+    pad = 0;
     do {
         var_r25 -= 1;
         switch (fn_801112F0(arg0, arg1, temp_r29)) {
