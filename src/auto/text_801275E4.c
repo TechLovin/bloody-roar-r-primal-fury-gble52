@@ -11,15 +11,23 @@ extern void fn_80137D48(void);
 s32 fn_801275E4(u16 id) {
     s32 i;
     s32 j;
+    s32 n;
+    Ent801275E4 *p;
     Grp801275E4 *g = &lbl_801E3F30;
-    fn_80137D80(g);
-    for (i = 0; i < lbl_801FFD0E; i++) {
-        if (id == g->ents[i].id) break;
+    fn_80137D80();
+    n = lbl_801FFD0E;
+    i = 0;
+    p = g->ents;
+    while (i < n && id != p->id) {
+        p++;
+        i++;
     }
-    if (i != lbl_801FFD0E) {
+    if (i != n) {
         if (--g->ents[i].cnt == 0) {
-            for (j = i + 1; j < lbl_801FFD0E; j++) {
-                g->ents[j - 1] = g->ents[j];
+            j = i + 1;
+            p = (Ent801275E4 *)((char *)g + j * 12);
+            for (p = p + 0x680; j < n; j++, p++) {
+                p[-1] = *p;
             }
             lbl_801FFD0E--;
             fn_80137D48();
