@@ -8020,8 +8020,8 @@ void fn_8000FE3C(u32 **a) {
     if (p != 0) {
         for (q = p; *p != 0; p++) q++;
     }
-    if (((u32 *volatile *)a)[1] != 0) {}
-    if (((u32 *volatile *)a)[3] != 0) {}
+    switch ((u32)((u32 *volatile *)a)[1]) { case 0: break; }
+    switch ((u32)((u32 *volatile *)a)[3]) { case 0: break; }
 }
 #pragma optimization_level reset
 void fn_8000FEA0(void) {
@@ -8431,22 +8431,21 @@ s32 fn_8001066C(s32 *arg0, s32 arg1) {
 }
 
 s32 *fn_80010700(s32 *arg0, s32 arg1) {
+    s32 *node;
     s32 *p;
     s32 i = 1;
-    if (arg1 == 0) {
-        if (!(*arg0 & 0x20000)) {
-            return arg0;
-        }
+    if (arg1 == 0 && !(*arg0 & 0x20000)) {
+        return arg0;
     }
     p = (s32 *)arg0[6];
-    while ((u32)(arg0 = (s32 *)p[0]) != 1) {
+    while ((u32)(node = (s32 *)p[0]) != 1) {
         if (arg1 < 0) {
-            if (!(*arg0 & 0x20000)) {
-                return arg0;
+            if (!(*node & 0x20000)) {
+                return node;
             }
         } else if (i == arg1) {
-            if (!(*arg0 & 0x20000)) {
-                return arg0;
+            if (!(*node & 0x20000)) {
+                return node;
             }
             return NULL;
         }
@@ -37287,10 +37286,10 @@ s32 fn_8005C2F4(u8 *arg0, s32 arg1) {
 
 s32 fn_8005C3EC(u8 *arg0) {
     u8 *p = arg0;
-    s32 v = *(s32 *)(p + 0xA0);
+    s32 v = *(s32 *)(arg0 + 0xA0);
     if (v != 0) {
         if ((lbl_801A8C34[10] & 0x1000) && v < 0x73) {
-            fn_80067554(p);
+            fn_80067554(arg0);
             return 0;
         }
         *(s32 *)(p + 0xA0) -= 1;
@@ -60511,7 +60510,7 @@ u8 fn_800B3764(void) {
         fn_801577BC();
     }
     do {
-        if (lbl_801AA188[0] != 0) {
+        if (*(volatile s16 *)lbl_801AA188 != 0) {
             fn_80157650();
         }
         r = fn_801507F8();
@@ -78063,6 +78062,7 @@ s32 fn_800EADA4(void) {
     return *(u16 *)(lbl_801FF8B8 + 0x152);
 }
 
+#pragma opt_common_subs off
 void fn_800EADC0(f32 farg0, f32 farg1) {
     extern s16 lbl_801FF8B0;
     extern s16 lbl_801FF8B2;
@@ -78088,7 +78088,7 @@ void fn_800EADC0(f32 farg0, f32 farg1) {
     lbl_801FF8B0 = (s16) ((lbl_80201584 * var_f1) + lbl_80201580);
     lbl_801FF8B2 = (s16) ((lbl_80201584 * var_f2) + lbl_80201580);
 }
-
+#pragma opt_common_subs reset
 s32 fn_800EAE44(void) {
     extern u8 *lbl_801FF8B8;
     extern char lbl_801A8760[];
