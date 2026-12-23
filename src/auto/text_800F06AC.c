@@ -653,7 +653,6 @@ extern LH *lbl_801FFCA0;
 extern LN *lbl_801FFCA4;
 typedef union { u8 u8; u16 u16; u32 u32; f32 f32; } GXWGPipe;
 extern volatile GXWGPipe GXWGFifo : 0xCC008000;
-static inline void wr61(u32 v) { GXWGFifo.u8 = 0x61; GXWGFifo.u32 = v; }
 void fn_8011DBD4(void *, void *);
 void fn_8011E094();
 void fn_8011DC3C(void *, void *);
@@ -7036,7 +7035,6 @@ void fn_800FDD2C(s32 days, s32 *out) {
     s32 base;
     s32 leaps;
     s32 tot;
-    s32 doy;
     s32 *tbl;
     s32 month;
     s32 leap;
@@ -7060,12 +7058,11 @@ test:
         goto dec;
     }
     out[5] = year;
-    doy = days - tot;
-    out[7] = doy;
+    out[7] = days - tot;
     leap = 1;
     d4 = 0;
     if ((year % 4) == 0 && (year % 100) != 0) {
-        d4 = 1;
+        d4 = leap;
     }
     if (d4 == 0 && (year % 400) != 0) {
         leap = 0;
@@ -8793,18 +8790,13 @@ void fn_80101E60(void *a0, void *a1, void *a2, void *a3, void *a4) {
 }
 
 void fn_80102134(u16 arg0, u16 arg1, u8 arg2, u16 arg3, s32 arg4, s32 arg5, s32 arg6, s32 arg7, s32 arg_sp8) {
-    extern M2C_UNK lbl_801D0B00;
+    extern s16 lbl_801D0B00[];
     extern s32 lbl_801FFA30;
     extern s32 lbl_801FFA34;
     s16 var_r0;
     s16 var_r3;
     s16 var_r6;
     s16 var_r7;
-    s32 temp_r29;
-    s32 temp_r29_2;
-    s32 temp_r30;
-    s32 temp_r30_2;
-    s32 temp_r4;
     u16 var_r12;
     u16 var_r29;
     u16 var_r4;
@@ -8817,42 +8809,38 @@ void fn_80102134(u16 arg0, u16 arg1, u8 arg2, u16 arg3, s32 arg4, s32 arg5, s32 
         var_r29 = 1;
     }
     if ((arg0 % 2) == 0) {
-        temp_r29 = var_r29 * arg0;
-        temp_r30 = var_r29 * (((var_r12 * arg3) - arg1) - arg0);
-        var_r0 = arg4 + temp_r29;
-        var_r6 = arg6 + temp_r30;
-        var_r3 = arg5 + temp_r29;
-        var_r7 = arg7 + temp_r30;
+        var_r0 = arg4 + var_r29 * arg0;
+        var_r6 = arg6 + var_r29 * (((var_r12 * arg3) - arg1) - arg0);
+        var_r3 = arg5 + var_r29 * arg0;
+        var_r7 = arg7 + var_r29 * (((var_r12 * arg3) - arg1) - arg0);
     } else {
-        temp_r29_2 = var_r29 * arg0;
-        temp_r30_2 = var_r29 * (((var_r12 * arg3) - arg1) - arg0);
-        var_r0 = arg5 + temp_r29_2;
-        var_r6 = arg7 + temp_r30_2;
-        var_r3 = arg4 + temp_r29_2;
-        var_r7 = arg6 + temp_r30_2;
+        var_r0 = arg5 + var_r29 * arg0;
+        var_r6 = arg7 + var_r29 * (((var_r12 * arg3) - arg1) - arg0);
+        var_r3 = arg4 + var_r29 * arg0;
+        var_r7 = arg6 + var_r29 * (((var_r12 * arg3) - arg1) - arg0);
     }
     var_r4 = (u16) ((s32) arg1 / (s32) var_r12);
     if (arg_sp8 != 0) {
-        temp_r4 = (var_r4 * 2) - 2;
-        var_r0 += temp_r4;
-        var_r3 += temp_r4;
+        s32 t = (var_r4 * 2) - 2;
+        var_r0 += t;
+        var_r3 += t;
         var_r4 = 0;
         var_r6 += 2;
         var_r7 += 2;
     }
-    M2C_FIELD(&lbl_801D0B00, s16 *, 0) = (s16) (arg2 | ((var_r4 * 0x10) & 0xFFFF0));
+    lbl_801D0B00[0] = (s16) (arg2 | ((var_r4 * 0x10) & 0xFFFF0));
     lbl_801FFA34 = lbl_801FFA34;
     lbl_801FFA30 |= 0x80000000;
-    M2C_FIELD(&lbl_801D0B00, s16 *, 0xE) = var_r0;
+    lbl_801D0B00[7] = var_r0;
     lbl_801FFA34 = lbl_801FFA34;
     lbl_801FFA30 |= 0x01000000;
-    M2C_FIELD(&lbl_801D0B00, s16 *, 0xC) = var_r6;
+    lbl_801D0B00[6] = var_r6;
     lbl_801FFA34 = lbl_801FFA34;
     lbl_801FFA30 |= 0x02000000;
-    M2C_FIELD(&lbl_801D0B00, s16 *, 0x12) = var_r3;
+    lbl_801D0B00[9] = var_r3;
     lbl_801FFA34 = lbl_801FFA34;
     lbl_801FFA30 |= 0x400000;
-    M2C_FIELD(&lbl_801D0B00, s16 *, 0x10) = var_r7;
+    lbl_801D0B00[8] = var_r7;
     lbl_801FFA34 = lbl_801FFA34;
     lbl_801FFA30 |= 0x800000;
 }
@@ -20114,18 +20102,13 @@ void fn_8011A0F0(u32 arg0, u8 arg1) {
 }
 
 void fn_8011A260(u32 arg0, u8 arg1) {
-    u8 *g;
     u32 b;
     u8 chg;
+    u8 *g;
     if (arg1) {
-        u32 x, y;
         g = gx;
-        GXWGFifo.u8 = 0x61;
-        x = *(u32 *)(g + 0x1D8);
-        GXWGFifo.u32 = (((x & ~1) | 1) & ~0xE) | 0xE;
-        GXWGFifo.u8 = 0x61;
-        y = *(u32 *)(g + 0x1D0);
-        GXWGFifo.u32 = y & ~3;
+        wr61((((*(u32 *)(g + 0x1D8) & ~1) | 1) & ~0xE) | 0xE);
+        wr61(*(u32 *)(g + 0x1D0) & ~3);
     }
     g = gx;
     chg = 0;
@@ -20139,18 +20122,13 @@ void fn_8011A260(u32 arg0, u8 arg1) {
         b &= ~0x40;
     }
     if (chg) {
-        GXWGFifo.u8 = 0x61;
-        GXWGFifo.u32 = b;
+        wr61(b);
     }
     g = gx;
-    GXWGFifo.u8 = 0x61;
-    GXWGFifo.u32 = *(u32 *)(g + 0x1F0);
-    GXWGFifo.u8 = 0x61;
-    GXWGFifo.u32 = *(u32 *)(g + 0x1F4);
-    GXWGFifo.u8 = 0x61;
-    GXWGFifo.u32 = *(u32 *)(g + 0x1F8);
-    GXWGFifo.u8 = 0x61;
-    GXWGFifo.u32 = ((arg0 >> 5) & 0xFFFFFF) | 0x4B000000;
+    wr61(*(u32 *)(g + 0x1F0));
+    wr61(*(u32 *)(g + 0x1F4));
+    wr61(*(u32 *)(g + 0x1F8));
+    wr61(((arg0 >> 5) & 0xFFFFFF) | 0x4B000000);
     *(u32 *)(g + 0x1FC) = (*(u32 *)(g + 0x1FC) & ~0x800) | (arg1 << 11);
     *(u32 *)((u8 *)gx + 0x1FC) = *(u32 *)((u8 *)gx + 0x1FC) & ~0x4000;
     *(u32 *)((u8 *)gx + 0x1FC) = (*(u32 *)((u8 *)gx + 0x1FC) & 0xFFFFFF) | 0x52000000;
@@ -20158,14 +20136,11 @@ void fn_8011A260(u32 arg0, u8 arg1) {
     g = gx;
     GXWGFifo.u32 = *(u32 *)(g + 0x1FC);
     if (arg1) {
-        GXWGFifo.u8 = 0x61;
-        GXWGFifo.u32 = *(u32 *)(g + 0x1D8);
-        GXWGFifo.u8 = 0x61;
-        GXWGFifo.u32 = *(u32 *)(g + 0x1D0);
+        wr61(*(u32 *)(g + 0x1D8));
+        wr61(*(u32 *)(g + 0x1D0));
     }
     if (chg) {
-        GXWGFifo.u8 = 0x61;
-        GXWGFifo.u32 = *(u32 *)((u8 *)gx + 0x1DC);
+        wr61(*(u32 *)((u8 *)gx + 0x1DC));
     }
     *(u16 *)((u8 *)gx + 2) = 0;
 }
