@@ -11930,14 +11930,13 @@ extern char lbl_801FEF6C[4];
 extern char lbl_801FEF70[4];
 #pragma peephole on
 void fn_801083DC(void) {
+    char *s = lbl_801A1178;
     u8 buf[0x40];
     u32 pad[1];
     u8 *bi;
-    char *s;
     OSGetArenaHi();
     lbl_801FFB18 = (s32)(buf + 0x1F) & ~0x1F;
     lbl_801FFB14 = (char *)(((s32)lbl_801D0E18 + 0x1F) & ~0x1F);
-    s = lbl_801A1178;
     fn_801078E0();
     fn_80107458((s32)lbl_801D0E58, lbl_801FFB18, fn_80108304);
     while (fn_80107970() != 0) {
@@ -18452,10 +18451,10 @@ void *fn_80116408(u32 arg0, s32 arg1) {
 
     tick = OSGetTick();
     rem = 0x80000000 - tick;
-    while (div = *(volatile u32 *)0x800000F8 >> 2, lbl_801FEFB4 != 1) {
+    while (div = (*(u32 *)0x800000F8) >> 2, lbl_801FEFB4 != 1) {
         elapsed = OSGetTick() - tick;
         if (elapsed & 0x80000000) {
-            elapsed = rem + OSGetTick();
+            elapsed = OSGetTick() + rem;
         }
         if (elapsed / div >= 10) {
             OSReport(lbl_801A1560);
@@ -22113,15 +22112,3 @@ typedef struct ThreadQ2 {
     s32 c;
     s32 d;
 } ThreadQ2;
-static inline u32 fn_80104FE0_cat(u8 *buf, u32 len, u32 size, u8 *s) {
-    u32 rem;
-    u8 *d;
-    buf[len++] = '/';
-    rem = size - len;
-    d = buf + len;
-    while (rem != 0 && *(s8 *)s != 0) {
-        *d++ = *s++;
-        rem--;
-    }
-    return len + (size - len - rem);
-}
