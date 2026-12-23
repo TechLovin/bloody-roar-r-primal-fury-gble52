@@ -7366,16 +7366,12 @@ void fn_80144200(void *arg0) {
 
 s32 fn_80144210(void *arg0) {
     s32 ret = 1;
-    s32 ok = 1;
+    s32 ok = ret;
     if (!(*(u32 *)((char *)arg0 + 8) & 0x40000000)) {
-        if (chk144210(*(F144210 **)((char *)arg0 + 0x24)) == 0) {
-            ok = 0;
-        }
+        ok = chk144210(*(F144210 **)((char *)arg0 + 0x24)) != 0;
     }
-    if (ok == 0) {
-        if (chk144210(*(F144210 **)((char *)arg0 + 0x28)) == 0) {
-            ret = 0;
-        }
+    if (!ok) {
+        ret = chk144210(*(F144210 **)((char *)arg0 + 0x28)) != 0;
     }
     return ret;
 }
@@ -10929,11 +10925,11 @@ void fn_8014C83C(void *arg0) {
     f32 f27;
     f32 f26;
     u32 fl;
+    u8 *a;
     u8 *node;
     s32 dir;
     u8 *p;
     u8 *self = arg0;
-    u8 *a;
 
     dir = 0;
     f29 = lbl_80201BD8;
@@ -16071,11 +16067,11 @@ int fn_80157948(void *arg0, int arg1) {
 }
 
 s32 *fn_80157AC0(s32 arg0, s32 *arg1);
-#pragma scheduling off
 ListNode80164 *fn_801579CC(ListNode80164 *arg0, void *arg1) {
     extern char lbl_801FB590[];
     extern char lbl_801FF2E8;
     extern char lbl_801FF2F0;
+    extern ListNode80164 *fn_80157AC0(ListNode80164 *, void *);
     s32 pad[2];
     s32 *p = (s32 *)fn_80154220(lbl_801FB590);
     if (p == 0) {
@@ -16083,7 +16079,7 @@ ListNode80164 *fn_801579CC(ListNode80164 *arg0, void *arg1) {
     }
     memset(p, 0, 8);
     p[1] = (s32)arg1;
-    return (ListNode80164 *)fn_80157AC0((s32)arg0, p);
+    return fn_80157AC0(arg0, p);
 }
 #pragma scheduling reset
 int fn_80157A50(int *arg0, int *arg1) {
@@ -17110,9 +17106,9 @@ void fn_8015AEB4(void *arg0, int arg1) {
 
 void fn_8015AF0C(S5AF0C *arg0) {
     extern u32 fn_8015ACF0(s32);
-    u32 ok = fn_8015ACF0(arg0->id);
-    if (ok) {
-        arg0->cur += 1;
+    if (fn_8015ACF0(arg0->id)) {
+        u32 n = arg0->cur + 1;
+        arg0->cur = n;
         if (arg0->cur > arg0->max) {
             arg0->max = arg0->cur;
         }
@@ -20093,12 +20089,10 @@ N163 *fn_80163148(u16 id, u8 idx) {
 void fn_8016317C(u16 id) {
     extern N163 **lbl_801FFFEC;
     extern u8 lbl_801FFFC8;
-    s32 cnt = lbl_801FFFC8;
-    N163 **tbl = lbl_801FFFEC;
     s32 i;
     N163 *n;
-    for (i = 0; i <= cnt; i++) {
-        n = tbl[(u8)i];
+    for (i = 0; i <= (s32)lbl_801FFFC8; i++) {
+        n = lbl_801FFFEC[(u8)i];
         while (n) {
             if (n->id == (unsigned)id) {
                 return;
@@ -23231,11 +23225,9 @@ s32 fn_80171C50(void *arg0) {
 }
 #pragma scheduling reset
 s32 fn_80171C90(BitReader *r) {
-    HTree *tree;
     s32 n;
-    s32 idx;
-    tree = (HTree *)r->tree;
-    idx = tree->root;
+    HTree *tree = (HTree *)r->tree;
+    s32 idx = tree->root;
     while (idx >= 0x100) {
         u32 *p;
         u32 v;
@@ -23414,7 +23406,7 @@ s32 fn_80172448(u8 *ctx, s32 *out, u8 *base, s32 stride, s32 idx) {
     *(u8 **)(c16 + 0x61dc) = p + 1;
     q = *(u8 **)(c16 + 0x61dc);
     *(u8 **)(c16 + 0x61dc) = q + 1;
-    v = *q | (*p << 8);
+    v = (*p << 8) | *q;
     if (ctx[0x6260] != 0) {
         step = stride << ((v >> 12) & 1);
         src = base + ((v >> 6) & 0x1F) * stride + (v & 0x3F);
@@ -24927,23 +24919,23 @@ void fn_80177E80(u8 **arg0, u8 *arg1, s32 arg2, s32 arg3, s32 arg4) {
     ctx[0x6cd4] = arg1[3];
     ctx[0x6cd3] = arg1[4];
     ctx[0x6cd5] = arg1[5];
-    SETUP2_80177E80(0x8, 0x618c);
-    SETUP2_80177E80(0xc, 0x61b4);
-    SETUP2_80177E80(0x10, 0x61a0);
-    SETUP2_80177E80(0x14, 0x61c8);
-    SETUP2_80177E80(0x18, 0x60d8);
-    SETUP2_80177E80(0x1c, 0x6150);
-    SETUP2_80177E80(0x20, 0x61dc);
-    SETUP2_80177E80(0x24, 0x60ec);
-    SETUP2_80177E80(0x28, 0x6164);
-    SETUP2_80177E80(0x2c, 0x61ec);
-    SETUP2_80177E80(0x30, 0x6100);
-    SETUP2_80177E80(0x34, 0x6178);
-    SETUP2_80177E80(0x38, 0x61fc);
-    SETUP2_80177E80(0x3c, 0x620c);
-    SETUP2_80177E80(0x40, 0x6220);
-    SETUP2_80177E80(0x44, 0x6248);
-    SETUP2_80177E80(0x48, 0x6234);
+    SETUP(0x8, 0x618c);
+    SETUP(0xc, 0x61b4);
+    SETUP(0x10, 0x61a0);
+    SETUP(0x14, 0x61c8);
+    SETUP(0x18, 0x60d8);
+    SETUP(0x1c, 0x6150);
+    SETUP(0x20, 0x61dc);
+    SETUP(0x24, 0x60ec);
+    SETUP(0x28, 0x6164);
+    SETUP(0x2c, 0x61ec);
+    SETUP(0x30, 0x6100);
+    SETUP(0x34, 0x6178);
+    SETUP(0x38, 0x61fc);
+    SETUP(0x3c, 0x620c);
+    SETUP(0x40, 0x6220);
+    SETUP(0x44, 0x6248);
+    SETUP(0x48, 0x6234);
     s = *(s32 **)(ctx + 0x619c);
     lbl_802000E8 = 0;
     lbl_802000EC = 0;
