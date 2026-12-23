@@ -135,17 +135,6 @@ typedef struct FnBuf {
     u8 data[1];
 } FnBuf;
 
-extern u16 lbl_801FEF38;
-static inline u16 fn_800F9B44_mode(void) {
-    if (lbl_801FEF38 > 1) {
-        if (*(s32 *)0x800000CC == 0) {
-            lbl_801FEF38 = (*(u16 *)0xCC00206E & 2) ? 1 : 0;
-        } else {
-            lbl_801FEF38 = 0;
-        }
-    }
-    return lbl_801FEF38;
-}
 s32 fn_800F3678(void *arg0, s32 *arg1, s32 arg2, s32 arg3, s32 arg4);
 s32 fn_800F6188(void *buf, s32 len, u32 type);
 void fn_801067D0(void);
@@ -929,6 +918,7 @@ void TRKHandleRequestEvent(unsigned char *event) {
 }
 #pragma peephole reset
 
+#pragma scheduling off
 void TRKNubMainLoop(void) {
     unsigned char event[8];
     int done = 0;
@@ -963,7 +953,7 @@ void TRKNubMainLoop(void) {
         }
     }
 }
-
+#pragma scheduling reset
 extern s32 fn_800F381C(void *);
 extern s32 fn_800F3824(void *);
 extern s32 fn_800F382C(void *);
@@ -4507,7 +4497,7 @@ void __OSCacheInit(void) {
         PPCMtl2cr((PPCMfl2cr() | 0x80000000) & 0xFFDFFFFF);
         DBPrintf(s + 0x1E4);
     }
-    OSSetErrorHandler(1, (u32)&DMAErrorHandler);
+    ((u32 (*)(u32, void *))OSSetErrorHandler)(1, (void *)DMAErrorHandler);
     DBPrintf(s + 0x1FC);
 }
 #pragma scheduling reset
@@ -10536,16 +10526,16 @@ void fn_80105FB8(u32 arg0) {
 #pragma scheduling reset
 void fn_80106110(void) {
     extern void *lbl_801FFAC8;
-    extern u8 lbl_801D0D20[];
+    extern char lbl_801D0D20[];
     extern s32 lbl_801FFAE4;
     extern void *lbl_801FFACC;
     extern void *lbl_801FFB0C;
     extern Node fn_80106260;
     int fn_801061F4();
     int fn_80106228();
-    u8 *buf;
-    if (lbl_801FFAE4 == 3) {
-        buf = lbl_801D0D20;
+    char *buf = lbl_801D0D20;
+    switch (lbl_801FFAE4) {
+    case 3:
         if (fn_800ED080(buf, M2C_FIELD(lbl_801FFAC8, s32 *, 0x24), 0x1C) != 0) {
             fn_801046B4(&fn_80106260);
             return;
@@ -10555,14 +10545,15 @@ void fn_80106110(void) {
         DCInvalidateRange(buf, 0x20);
         lbl_801FFB0C = (void *)fn_80106228;
         fn_80106228(lbl_801FFAC8);
-    } else {
-        buf = lbl_801D0D20;
+        break;
+    default:
         if (fn_800ED080(buf, lbl_801FFACC, 0x20) != 0) {
             fn_801046B4(&fn_80106260);
             return;
         }
         lbl_801FFB0C = (void *)fn_801061F4;
         fn_801061F4(lbl_801FFAC8);
+        break;
     }
 }
 
@@ -13796,10 +13787,7 @@ s32 fn_8010C5D8(s32 arg0, s32 *arg1) {
     err |= !EXIImm(arg0, (s32)arg1, 1, 0, 0);
     err |= !EXISync(arg0);
     err |= !EXIDeselect(arg0);
-    if (err) {
-        return -3;
-    }
-    return 0;
+    return err ? -3 : 0;
 }
 #pragma scheduling reset
 s32 fn_8010C6C8(s32 arg0) {
