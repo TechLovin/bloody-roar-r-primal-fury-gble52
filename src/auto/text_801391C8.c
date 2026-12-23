@@ -7569,12 +7569,10 @@ f32 fn_80144C08(void *arg0) {
 }
 
 void fn_80144C2C(void *arg0, f32 farg0) {
-    if (arg0 != NULL) {
-        if ((u8) M2C_FIELD(arg0, u8 *, 0x50) != 1) {
-            return;
-        }
-        M2C_FIELD(arg0, f32 *, 0x40) = farg0;
+    if (arg0 == NULL || *(u8 *)((char *)arg0 + 0x50) != 1) {
+        return;
     }
+    *(f32 *)((char *)arg0 + 0x40) = farg0;
 }
 
 void fn_80144C4C(void *arg0, f32 farg0) {
@@ -22595,19 +22593,16 @@ void fn_801710F0(void) {
     u8 *b = lbl_801FCE08;
     u8 *t = b;
     s32 n, i;
-    s32 *a, *c;
     for (n = 0, i = -128; n < 512; i++, n++) {
         *t++ = (i < 0) ? 0 : (i > 255) ? 255 : (u8)i;
     }
-    a = (s32 *)(b + 0x200);
-    c = (s32 *)(b + 0x240);
     for (i = 1; i < 16; i++) {
-        a[i] = (0x1000 / (i << 4)) << 4;
+        ((s32 *)(b + 0x200))[i] = (0x1000 / (i << 4)) << 4;
     }
-    a[0] = 0;
-    c[0] = 0;
+    ((s32 *)(b + 0x200))[0] = 0;
+    ((s32 *)(b + 0x240))[0] = 0;
     for (i = 1; i < 512; i++) {
-        c[i] = 0x1000 / i;
+        ((s32 *)(b + 0x240))[i] = 0x1000 / i;
     }
 }
 
