@@ -13,15 +13,15 @@ static inline f32 clamp80136A48(f32 x) {
     if (x >= lbl_80201A40) x = lbl_80201A40;
     return x;
 }
-void fn_80136A48(s32 arg0, s32 arg1, u32 arg2, f32 f1, f32 f2, f32 f3) {
-    s32 un;
+#pragma opt_common_subs off
+void fn_80136A48(s32 arg0, s32 arg1, u32 arg2, s32 un, f32 f1, f32 f2, f32 f3) {
     f32 v[9];
     u8 *e = lbl_801FFDC4 + arg0 * 0xF0;
     if (f1 >= lbl_80201A40) f1 = lbl_80201A40;
     if (f2 >= lbl_80201A40) f2 = lbl_80201A40;
     if (f3 >= lbl_80201A40) f3 = lbl_80201A40;
     fn_80132478(arg1, v, arg2, un, (*(u32 *)(e + 0xEC) & 0x80000000) != 0,
-                *(s32 *)(lbl_801EFB48 + e[0xEA] * 0xBC + 0x54) == 1, f1, f2, f3);
+                lbl_801EFB48[e[0xEA]].f54 == 1, f1, f2, f3);
     {
         s32 a = lbl_80201A44 * v[0], b = lbl_80201A44 * v[1], c = lbl_80201A44 * v[2];
         if (e[0xE5] == 0xFF || *(u16 *)(e + 0x4C) != (u16)a || *(u16 *)(e + 0x4E) != (u16)b || *(u16 *)(e + 0x50) != (u16)c) {
@@ -53,3 +53,4 @@ void fn_80136A48(s32 arg0, s32 arg1, u32 arg2, f32 f1, f32 f2, f32 f3) {
         *(u32 *)(e + 0x24) |= 0x200;
     }
 }
+#pragma opt_common_subs reset
