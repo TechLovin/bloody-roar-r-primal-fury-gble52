@@ -2737,6 +2737,7 @@ static inline s32 ok_80063D64(s32 i) {
     if (i == 14 && !(f & 2)) return 0;
     return 1;
 }
+#define SKIP_80063D64(i) (((i) == 4 && !(*(u32 *)((u8 *)lbl_801AA12C + 0x24) & 8)) || (i) == 5 || ((i) == 7 && !(*(u32 *)((u8 *)lbl_801AA12C + 0x24) & 4)) || ((i) == 9 && !(*(u32 *)((u8 *)lbl_801AA12C + 0x24) & 1)) || ((i) == 14 && !(*(u32 *)((u8 *)lbl_801AA12C + 0x24) & 2)))
 extern s16 lbl_801AA1F8[];
 extern char lbl_8017E350[];
 extern f32 lbl_802004F0;
