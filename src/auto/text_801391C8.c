@@ -229,7 +229,7 @@ extern u32 lbl_801FD008[];
 #define SETUP(hoff, a) \
     do { \
         u32 *qq = (u32 *)(hdr + *(u32 *)(arg1 + (hoff))); \
-        u32 vv = *qq; \
+        s32 vv = *qq; \
         F(ctx, (a) + 4) = vv; \
         if (vv == 0) { \
             F(ctx, (a)) = 0; \
@@ -13166,6 +13166,8 @@ void fn_8015123C(u8 *arg0) {
     }
 }
 
+#pragma push
+#pragma inline_depth(0)
 void fn_801512F8(void) {
     s32 pad[4];
     u32 *btn;
@@ -13260,7 +13262,7 @@ void fn_801512F8(void) {
     }
     OSRestoreInterrupts(en);
 }
-
+#pragma pop
 extern f32 lbl_80201C58;
 void fn_801517D8(void) {
     u8 *base = lbl_801FB098;
