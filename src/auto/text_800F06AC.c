@@ -194,6 +194,7 @@ extern s32 fn_80113B80(s32, s32, s32);
 extern void fn_80106A18(s32 *);
 extern volatile u32 __DIRegs[] : 0xCC006000;
 extern volatile u32 __PIRegsCb[] : 0xCC003000;
+extern volatile u32 __PIRegsCb0 : 0xCC003000;
 extern volatile u32 __EXIRegs68[] : 0xCC006800;
 #define DI_ACK() (__DIRegs[1] = __DIRegs[1])
 extern void fn_80106CD8(u32);
@@ -3480,9 +3481,9 @@ void DBInitComm(s8 **arg0, s32 arg1) {
     OSRestoreInterrupts(en);
 }
 #pragma scheduling reset
-void fn_800F5DFC(s32 arg0, s32 arg1) {
+void fn_800F5DFC(s32 arg0, s32 arg1, s32 arg2, s32 arg3) {
     extern M2C_UNK (*lbl_801FF91C)(s16);
-    *(volatile u32 *)0xCC003000 = 0x1000;
+    __PIRegsCb[0] = 0x1000;
     if (lbl_801FF91C != NULL) {
         lbl_801FF91C((s16)arg0);
     }
@@ -6400,8 +6401,7 @@ s32 OSDisableScheduler(void) {
 #pragma peephole on
 s32 OSEnableScheduler(void) {
     s32 enabled = OSDisableInterrupts();
-    s32 count = Reschedule_801FF9D8;
-    Reschedule_801FF9D8 = count - 1;
+    s32 count = Reschedule_801FF9D8--;
     OSRestoreInterrupts(enabled);
     return count;
 }
