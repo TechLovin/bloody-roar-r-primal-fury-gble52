@@ -128,45 +128,33 @@ static inline S9E0Src *lookupTextureAnim(s32 id, S9E0Src *texanim) {
 void HSD_TObjAddAnim(S9E0 *obj, S9E0Src *list) {
     S9E0Src *src;
     s32 i;
-    s32 j;
-    s32 key;
-    if (obj == NULL) {
-        return;
-    }
-    key = obj->fC;
-    while (list != NULL) {
-        if (list->f4 == key) {
-            src = list;
-            goto found;
+
+    if (obj != NULL) {
+        src = lookupTextureAnim(obj->fC, list);
+        if (src != NULL) {
+            if ((u32)obj->f64 != 0) {
+                HSD_AObjRemove((void *)obj->f64);
+            }
+            obj->f64 = HSD_AObjLoadDesc(src->f8);
+            obj->f68 = src->fC;
+            if (obj->f6C != NULL) {
+                for (i = 0; (u32)obj->f6C[i] != 0; i++) {
+                    HSD_TlutRemove(obj->f6C[i]);
+                }
+                HSD_Free(obj->f6C);
+            }
+            if (src->f16 != 0) {
+                obj->f6C = (s32 *)HSD_MemAlloc((src->f16 + 1) * 4);
+                for (i = 0; i < src->f16; i++) {
+                    obj->f6C[i] = HSD_TlutLoadDesc((void *)src->f10[i]);
+                }
+                obj->f6C[i] = 0;
+            } else {
+                obj->f6C = NULL;
+            }
+            obj->f70 = 0xFF;
         }
-        list = list->next;
     }
-    src = NULL;
-found:
-    if (src == NULL) {
-        return;
-    }
-    if ((u32)obj->f64 != 0) {
-        HSD_AObjRemove((void *)obj->f64);
-    }
-    obj->f64 = HSD_AObjLoadDesc(src->f8);
-    obj->f68 = src->fC;
-    if (obj->f6C != NULL) {
-        for (i = 0; (u32)obj->f6C[i] != 0; i++) {
-            HSD_TlutRemove(obj->f6C[i]);
-        }
-        HSD_Free(obj->f6C);
-    }
-    if (src->f16 != 0) {
-        obj->f6C = (s32 *)HSD_MemAlloc((src->f16 + 1) * 4);
-        for (j = 0; j < src->f16; j++) {
-            obj->f6C[j] = HSD_TlutLoadDesc((void *)src->f10[j]);
-        }
-        obj->f6C[j] = 0;
-    } else {
-        obj->f6C = NULL;
-    }
-    obj->f70 = 0xFF;
 }
 
 void HSD_TObjAddAnimAll(s32 arg0, s32 arg1) {
