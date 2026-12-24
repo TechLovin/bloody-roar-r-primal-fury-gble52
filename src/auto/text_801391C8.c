@@ -301,10 +301,10 @@ extern u32 lbl_801FD008[];
         if (vv == 0) { \
             F(ctx, (a)) = 0; \
         } else { \
-            F(ctx, (a)) = (u32)(qq + 1); \
-        } \
-        F(ctx, (a) + 0xC) = -1; \
-    } while (0)
+            F(ctx, (a)) = (qq + 4); \
+            } \
+            F(ctx, (a) + 0xC) = -1; \
+        } while (0)
 extern f32 lbl_80201CB8;
 extern f32 lbl_80201CBC;
 extern f32 lbl_80201CC0;
