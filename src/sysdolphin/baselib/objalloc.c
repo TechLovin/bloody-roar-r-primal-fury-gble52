@@ -97,10 +97,6 @@ s32 fn_80153F94(void) {
     return sum;
 }
 
-static inline u32 alignUp(u32 addr, u32 align) {
-    return (addr + align) & ~align;
-}
-
 u32 HSD_ObjAllocAddFree(void *p, u32 count) {
     extern char lbl_801FF250;
     Pool3FC0 *pool = p;
