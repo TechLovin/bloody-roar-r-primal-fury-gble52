@@ -70,10 +70,9 @@ static inline int p_class(float x) {
 #pragma push
 #pragma always_inline on
 static inline float log2_inline(float x, const float *tbl) {
-    union Log2Bits { float f; int s; } b;
+    float b;
     struct Log2Coef { float a, b; } t;
-    int pad[1];
-    union Log2Bits c;
+    float c;
     int e, i, m;
     float d;
     t = *(struct Log2Coef *)&lbl_80201758;
@@ -81,13 +80,13 @@ static inline float log2_inline(float x, const float *tbl) {
     e = (*(unsigned *)&x >> 23) - 0x80;
     i = (*(unsigned *)&x >> 16) & 0x7F;
     if ((*(int *)&x & 0xFFFF) != 0) {
-        b.s = (*(int *)&x & 0x7F0000) | 0x3F800000;
-        c.s = m | 0x3F800000;
+        *(int *)&b = (*(int *)&x & 0x7F0000) | 0x3F800000;
+        *(int *)&c = m | 0x3F800000;
         if (*(int *)&x & 0x8000) {
             i += 1;
-            b.s += 0x10000;
+            *(int *)&b += 0x10000;
         }
-        d = c.f - b.f;
+        d = c - b;
         d *= lbl_8017AB7C[i];
         return 1.375f + (float)e + (tbl[i] + (d + (lbl_80201750[0] * d + (lbl_80201750[1] * d + (d * d * (d * t.b + t.a))))));
     }
