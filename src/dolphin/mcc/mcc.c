@@ -78,14 +78,6 @@ static inline s32 IsChannelOpened(s32 chID) {
     }
     return 0;
 }
-static inline u32 GetElapsedTicks(u32 start) {
-    u32 elapsed = OSGetTick() - start;
-
-    if (elapsed & 0x80000000) {
-        return (0x80000000 - start) + OSGetTick();
-    }
-    return elapsed;
-}
 void callbackEventStream(s32 arg0, u32 arg1) {
     Slot801D1120 *s = lbl_801D1120;
     if (arg1 == 0x10) {
