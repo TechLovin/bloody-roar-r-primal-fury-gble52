@@ -227,22 +227,17 @@ void HSD_MkRotationMtx(f32 *dst, f32 *ang) {
     f32 cy = cos(ang[1]);
     f32 sz = sin(ang[2]);
     f32 cz = cos(ang[2]);
-    f32 t = sx * sy;
-    f32 u = cx * sy;
-    f32 zero;
+
     dst[0] = cy * cz;
     dst[4] = cy * sz;
     dst[8] = -sy;
-    dst[1] = cz * t - cx * sz;
-    dst[5] = sz * t + cx * cz;
+    dst[1] = cz * (sx * sy) - cx * sz;
+    dst[5] = sz * (sx * sy) + cx * cz;
     dst[9] = sx * cy;
-    dst[2] = cz * u + sx * sz;
-    dst[6] = sz * u - sx * cz;
+    dst[2] = cz * (cx * sy) + sx * sz;
+    dst[6] = sz * (cx * sy) - sx * cz;
     dst[10] = cx * cy;
-    zero = lbl_80201CF0;
-    dst[3] = zero;
-    dst[7] = zero;
-    dst[11] = zero;
+    dst[11] = dst[7] = dst[3] = 0.0f;
 }
 
 void HSD_MtxSRT(f32 *m, f32 *s, f32 *rot, f32 *t, f32 *k) {
