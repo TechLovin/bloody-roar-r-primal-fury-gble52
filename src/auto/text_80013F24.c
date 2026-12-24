@@ -475,8 +475,10 @@ static inline void setSubValue(ArSub *s, f32 *v) {
     s->f10[3] = v[3];
 }
 
-static inline f32 scaleAbout(f32 v, f32 center, f32 scale) {
-    return scale * (v - center) + center;
+static inline void scaleAbout(ArSub *s, f32 *y, f32 *z, f32 *center, f32 scale) {
+    s->f10[0] = scale * (s->f10[0] - center[0]) + center[0];
+    *y = scale * (*y - center[1]) + center[1];
+    *z = scale * (*z - center[2]) + center[2];
 }
 
 s32 fn_80014F68(void *arg) {
@@ -490,8 +492,6 @@ s32 fn_80014F68(void *arg) {
     u8 *t;
     u32 nf;
     int idx;
-    f32 *p;
-    f32 s;
     s32 v;
     ArHdr *hdr = a->hdr;
     if (hdr == 0) {
@@ -532,11 +532,7 @@ s32 fn_80014F68(void *arg) {
         if (nf & 1) {
             ds->p28 = t + 4;
             if (ds->w0 & 2) {
-                p = ds->p28;
-                ds->f10[0] = p[0];
-                ds->f10[1] = p[1];
-                ds->f10[2] = p[2];
-                ds->f10[3] = p[3];
+                setSubValue(ds, ds->p28);
                 if (a->flags & 4) {
                     if (e->flags & 0x100) {
                         ds->f10[0] = -ds->f10[0];
@@ -565,11 +561,7 @@ s32 fn_80014F68(void *arg) {
         if (nf & 2) {
             ds->p28 = t + 0x14;
             if (ds->w0 & 2) {
-                p = ds->p28;
-                ds->f10[0] = p[0];
-                ds->f10[1] = p[1];
-                ds->f10[2] = p[2];
-                ds->f10[3] = p[3];
+                setSubValue(ds, ds->p28);
             }
         }
         if (nf & 0x1C) {
@@ -577,11 +569,7 @@ s32 fn_80014F68(void *arg) {
             if (ds->w0 & 2) {
                 f32 *q1 = &ds->f10[1];
                 f32 *q2 = &ds->f10[2];
-                p = ds->p28;
-                ds->f10[0] = p[0];
-                ds->f10[1] = p[1];
-                ds->f10[2] = p[2];
-                ds->f10[3] = p[3];
+                setSubValue(ds, ds->p28);
                 if (a->flags & 4) {
                     if (e->flags & 0x10) {
                         ds->f10[0] = -ds->f10[0];
@@ -595,10 +583,14 @@ s32 fn_80014F68(void *arg) {
                     }
                 }
                 if (e->flags & 0x1000) {
-                    s = 1.0f / *(f32 *)&e->pad4[0];
-                    ds->f10[0] = s * (ds->f10[0] - c[0]) + c[0];
-                    *q1 = s * (*q1 - c[1]) + c[1];
-                    *q2 = s * (*q2 - c[2]) + c[2];
+                    f32 b;
+                    f32 s = 1.0f / *(f32 *)&e->pad4[0];
+                    b = c[0];
+                    ds->f10[0] = s * (ds->f10[0] - b) + b;
+                    b = c[1];
+                    *q1 = s * (*q1 - b) + b;
+                    b = c[2];
+                    *q2 = s * (*q2 - b) + b;
                     ds->f10[3] *= 1.0f / *(f32 *)&e->pad4[0];
                 }
                 v = 182.04445f * ds->f10[3];
@@ -613,29 +605,25 @@ s32 fn_80014F68(void *arg) {
         if ((a->flags & 0x100) && !(e->flags & (a->flags & 0xFF000000))) continue;
         t = a->tbl + i * 0xB4;
         for (j = 0; j < 3; j++) {
-            ds = &e->s[j];
-            if (ds->w0 & 1) {
-                ds->w0 &= ~1;
+            ArSub *sub = &e->s[j];
+            if (sub->w0 & 1) {
+                sub->w0 &= ~1;
                 switch (j) {
                 case 0:
-                    ds->p28 = t + 4;
+                    sub->p28 = t + 4;
                     break;
                 case 1:
-                    ds->p28 = t + 0x14;
+                    sub->p28 = t + 0x14;
                     break;
                 case 2:
-                    ds->p28 = t + 0x24;
+                    sub->p28 = t + 0x24;
                     break;
                 }
-                p = ds->p28;
-                ds->f10[0] = p[0];
-                ds->f10[1] = p[1];
-                ds->f10[2] = p[2];
-                ds->f10[3] = p[3];
+                setSubValue(sub, sub->p28);
                 if (j == 2) {
-                    v = 182.04445f * ds->f10[3];
+                    v = 182.04445f * sub->f10[3];
                     v = (v << 16) >> 16;
-                    ds->f10[3] = 0.0054931640625f * v;
+                    sub->f10[3] = 0.0054931640625f * v;
                 }
             }
         }
