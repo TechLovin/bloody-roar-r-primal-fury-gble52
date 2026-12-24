@@ -7,6 +7,8 @@ extern u32 HSD_Rand();
 
 #define D51F ((s32 *)lbl_801A8D78)
 
+static s32 lbl_801AC170[0x58];
+
 typedef struct { u8 pad[0x18]; s32 *list; } Fn52580Obj;
 typedef struct A23CSlot { u8 pad0[0xE9]; u8 unkE9; } A23CSlot;
 typedef struct A23CSel { u8 pad0[0x18]; s32 *list; u8 pad1C[4]; s32 count; u8 pad24[0x54]; s32 n0; s32 n1; u8 pad80[8]; s32 a0[9]; s32 a1[1]; } A23CSel;
