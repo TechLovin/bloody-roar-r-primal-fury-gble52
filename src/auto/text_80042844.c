@@ -409,21 +409,8 @@ static inline f32 camGetFov(Camera430E8 *cam) {
     return 0.0054931640625f * (f32)(cam->fov / 2);
 }
 
-static inline f32 camDegToRad(f32 deg) {
-    return 0.017453292f * deg;
-}
-
-/* Widen or narrow the field of view. */
-static inline void camZoom(Camera430E8 *cam, f32 amount) {
-    if (0.0f != amount) {
-        cam->fov += (s32)(182.04444885253906f * (0.5f * -amount)) * 2;
-        if (cam->fov < 0x444) {
-            cam->fov = 0x444;
-        }
-        if (cam->fov > 0xE38E) {
-            cam->fov = 0xE38E;
-        }
-    }
+static inline s32 camDegToAngle(f32 deg) {
+    return (s32)(182.04444885253906f * deg);
 }
 
 /* Move the eye towards the point looked at. */
