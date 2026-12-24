@@ -201,33 +201,22 @@ s32 HSD_AObjLoadDesc(s32 a0) {
     extern void HSD_AObjSetRewindFrame(void *, f32);
     extern void HSD_AObjSetEndFrame(void *, f32);
     extern void *HSD_FObjLoadDesc(void *);
-    extern void HSD_FObjRemoveAll(void *);
     extern void HSD_JObjUnref(void *);
     extern void *HSD_JObjLoadJoint(void *);
     extern void *HSD_IDGetDataFromTable(int, void *, int);
     extern void __assert(void *, int, void *);
     S13F7BC *arg0 = (S13F7BC *)a0;
-    void *r;
     D13F7BC *d;
+    void *r;
     Obj14167C *res;
     u16 *p;
-    u32 fl;
     if (arg0 != 0) {
         d = HSD_AObjAlloc();
-        fl = arg0->flags;
-        if (d != 0) {
-            fl &= 0x30000000;
-            d->flags |= fl;
-        }
+        HSD_AObjSetFlags(d, arg0->flags);
         HSD_AObjSetRewindFrame(d, lbl_80201AF0);
         HSD_AObjSetEndFrame(d, arg0->f4);
         r = HSD_FObjLoadDesc(arg0->p8);
-        if (d != 0) {
-            if (d->p14 != 0) {
-                HSD_FObjRemoveAll(d->p14);
-            }
-            d->p14 = r;
-        }
+        HSD_AObjSetFObj(d, r);
         if (arg0->pC != 0) {
             res = HSD_IDGetDataFromTable(0, arg0->pC, 0);
             r = res;
