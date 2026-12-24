@@ -6,18 +6,40 @@
 #define __LO(x) *(1 + (s32 *)&x)
 
 f32 fabs(f32 x);
-extern f64 lbl_8017A5B8[];
 
 static const f64 bp[] = { 1.0, 1.5 };
 static const f64 dp_h[] = { 0.0, 5.84962487220764160156e-01 };
 static const f64 dp_l[] = { 0.0, 1.35003920212974897128e-08 };
 
+static const f64 zero = 0.0;
+static const f64 one = 1.0;
+static const f64 two = 2.0;
+static const f64 two53 = 9007199254740992.0;
+static const f64 huge = 1.0e300;
+static const f64 tiny = 1.0e-300;
+
+/* poly coefs for (3/2)*(log(x)-2s-2/3*s**3) */
+static const f64 L1 = 5.99999999999994648725e-01;
+static const f64 L2 = 4.28571428578550184252e-01;
+static const f64 L3 = 3.33333329818377432918e-01;
+static const f64 L4 = 2.72728123808534006489e-01;
+static const f64 L5 = 2.30660745775561754067e-01;
+static const f64 L6 = 2.06975017800338417784e-01;
+static const f64 P1 = 1.66666666666666019037e-01;
+static const f64 P2 = -2.77777777770155933842e-03;
+static const f64 P3 = 6.61375632143793436117e-05;
+static const f64 P4 = -1.65339022054652515390e-06;
+static const f64 P5 = 4.13813679705723846039e-08;
 static const f64 lg2 = 6.93147180559945286227e-01;
 static const f64 lg2_h = 6.93147182464599609375e-01;
 static const f64 lg2_l = -1.90465429995776804525e-09;
-
-#define huge 1.0e300
-#define tiny 1.0e-300
+static const f64 ovt = 8.0085662595372944372e-17;      /* -(1024-log2(ovfl+.5ulp)) */
+static const f64 cp = 9.61796693925975554329e-01;      /* 2/(3ln2) */
+static const f64 cp_h = 9.61796700954437255859e-01;    /* (float)cp */
+static const f64 cp_l = -7.02846165095275826516e-09;   /* tail of cp_h */
+static const f64 ivln2 = 1.44269504088896338700e+00;   /* 1/ln2 */
+static const f64 ivln2_h = 1.44269502162933349609e+00; /* 24b 1/ln2 */
+static const f64 ivln2_l = 1.92596299112661746887e-08; /* 1/ln2 tail */
 
 extern s32 lbl_801FF908;
 f64 fn_800F06AC(f64 x);
