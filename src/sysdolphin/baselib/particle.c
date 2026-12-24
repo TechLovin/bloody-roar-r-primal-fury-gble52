@@ -489,18 +489,16 @@ void fn_80165D98(void) {
 }
 
 void psSetPointJObj(s32 idx, RefObj *obj) {
-    RefObj **slot;
     s32 i;
     if (idx < 0 || idx > 8) {
         return;
     }
     if (idx != 0) {
-        slot = (RefObj **)((u8 *)lbl_801FCC78 + ((u32)idx << 2));
-        if (*--slot != obj) {
-            if (*slot != NULL) {
+        if (lbl_801FCC78[idx - 1] != obj) {
+            if (lbl_801FCC78[idx - 1] != NULL) {
                 HSD_JObjUnref(obj);
             }
-            *slot = obj;
+            lbl_801FCC78[idx - 1] = obj;
             if (obj != NULL) {
                 obj->refs++;
                 if (obj->refs == 0xFFFF) {
@@ -509,13 +507,11 @@ void psSetPointJObj(s32 idx, RefObj *obj) {
             }
         }
     } else {
-        slot = lbl_801FCC78;
         for (i = 0; i < 8; i++) {
-            if (*slot == obj) {
-                HSD_JObjUnref(*slot);
-                *slot = NULL;
+            if (lbl_801FCC78[i] == obj) {
+                HSD_JObjUnref(lbl_801FCC78[i]);
+                lbl_801FCC78[i] = NULL;
             }
-            slot++;
         }
     }
 }
