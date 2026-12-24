@@ -4,7 +4,6 @@
 extern f32 PSVECMag(void *);
 extern u32 HSD_Rand();
 typedef struct { u32 flags; s16 a; s16 b; f32 c; f32 d; } SrcEnt;
-typedef struct { u32 w0; u32 w4; s32 w8; s32 wC; u8 pad[0x10]; f32 f20, f24, f28, f2C, f30, f34, f38, f3C; } DstEnt;
 extern f32 PSVECMag(void *);
 extern void PSMTXConcat(void *, void *, void *);
 extern f32 PSVECMag(void *);
