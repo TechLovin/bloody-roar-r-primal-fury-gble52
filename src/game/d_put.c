@@ -3668,10 +3668,7 @@ void fn_800AC108(void *verts, void *colors, void *uv, void *rot, void *scale, u1
                     o->active = 0;
                     return;
                 }
-                o->rot[0] = ((f32 *)rot)[0];
-                o->rot[1] = ((f32 *)rot)[1];
-                o->rot[2] = ((f32 *)rot)[2];
-                o->rot[3] = ((f32 *)rot)[3];
+                EffQuatCopy(o->rot, rot);
             } else {
                 o->rot = NULL;
             }
@@ -3681,9 +3678,7 @@ void fn_800AC108(void *verts, void *colors, void *uv, void *rot, void *scale, u1
                     o->active = 0;
                     return;
                 }
-                o->scale[0] = ((f32 *)scale)[0];
-                o->scale[1] = ((f32 *)scale)[1];
-                o->scale[2] = ((f32 *)scale)[2];
+                EffVecCopy(o->scale, scale);
             } else {
                 o->scale = NULL;
             }
@@ -4842,7 +4837,6 @@ extern f32 lbl_802011A0;
 extern f32 lbl_802011A4;
 extern f64 lbl_802011A8;
 extern f32 lbl_802011B0;
-extern void fn_800AC820();
 void fn_800AF878(s32 a0, void *a1, s32 a2, s32 a3, f32 off) {
     f32 mtx[14];
     V3 v[18];
