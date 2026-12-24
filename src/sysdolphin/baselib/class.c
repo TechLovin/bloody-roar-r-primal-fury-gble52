@@ -179,44 +179,41 @@ static inline s32 restIndex(s32 idx) {
 void *hsdAllocMemPiece(int arg0) {
     int idx = (arg0 + 31) / 32 - 1;
     PoolHdr *a = (PoolHdr *)GetMemoryEntry(idx);
-    PoolHdr *c;
-    int rest;
     PoolHdr *b;
+    PoolHdr *c;
     void **q;
+    void **e;
     if (a == 0) {
         return 0;
     }
     if (a->head != 0) {
-        void **p = a->head;
-        a->head = (void **)*p;
+        q = a->head;
+        a->head = (void **)*q;
         a->free_cnt -= 1;
-        return p;
+        return q;
     }
     for (b = a->next; b != 0; b = b->next) {
         if (b->head != 0) {
-            PoolHdr *t = (PoolHdr *)GetMemoryEntry((((b->size - a->size) + 31) / 32) - 1);
-            void **e;
-            void **blk;
-            if (t == 0) {
+            c = (PoolHdr *)GetMemoryEntry((((b->size - a->size) + 31) / 32) - 1);
+            if (c == 0) {
                 return 0;
             }
-            blk = b->head;
+            q = b->head;
             b->head = (void **)*b->head;
             b->free_cnt -= 1;
             b->used -= 1;
-            e = (void **)((char *)blk + a->size);
-            *e = t->head;
-            t->head = e;
-            t->used += 1;
-            t->free_cnt += 1;
+            e = (void **)((char *)q + a->size);
+            *e = c->head;
+            c->head = e;
+            c->used += 1;
+            c->free_cnt += 1;
             a->used += 1;
-            return blk;
+            return q;
         }
     }
-    rest = lbl_801FFFAC - idx;
-    rest -= 2;
-    if (rest >= 0) {
-        c = (PoolHdr *)GetMemoryEntry(rest);
+    idx = restIndex(idx);
+    if (idx >= 0) {
+        c = (PoolHdr *)GetMemoryEntry(idx);
         if (c == 0) {
             return 0;
         }
@@ -225,8 +222,8 @@ void *hsdAllocMemPiece(int arg0) {
     if (q == 0) {
         return 0;
     }
-    if (rest >= 0) {
-        void **e = (void **)((char *)q + a->size);
+    if (idx >= 0) {
+        e = (void **)((char *)q + a->size);
         *e = c->head;
         c->head = e;
         c->used += 1;
@@ -347,9 +344,9 @@ s32 hsdSearchClassInfo(s32 arg0) {
 
 void hsdDumpClassStat(F8015 *n, s32 rec, s32 ind);
 
+#pragma push
+#pragma inline_depth(1)
 void hsdDumpClassStat(F8015 *n, s32 rec, s32 ind) {
-    F8015 *c;
-
     if (n == NULL) {
         hsdDumpClassStat(&hsdClass.head, 1, ind);
         return;
@@ -360,9 +357,10 @@ void hsdDumpClassStat(F8015 *n, s32 rec, s32 ind) {
         OSReport_PrintSpaces(ind);
         OSReport("    info %d object %d nb_exist %d nb_peak %d\n", n->s12, n->s10, n->i20, n->i24);
         if (rec) {
-            for (c = n->c1C; c != NULL; c = c->next) {
-                hsdDumpClassStat(c, 1, ind + 2);
+            for (n = n->c1C; n != NULL; n = n->next) {
+                hsdDumpClassStat(n, 1, ind + 2);
             }
         }
     }
 }
+#pragma pop
