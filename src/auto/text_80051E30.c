@@ -533,16 +533,6 @@ static inline s32 isTeamPick(F5470Obj *obj, s32 slot, s32 idx) {
     return 0;
 }
 
-static inline s32 isPicked(O540F4 *o, s32 slot, s32 idx) {
-    s32 j;
-    for (j = 0; j < o->f78[slot]; j++) {
-        if (o->f88[slot][j] == idx) {
-            return 1;
-        }
-    }
-    return 0;
-}
-
 #define G540 ((G540F4 *)&lbl_801AAFF8)
 
 s32 fn_800540F4(F5470Obj *obj, F5470Par *par, s32 slot, s32 color) {
@@ -551,12 +541,11 @@ s32 fn_800540F4(F5470Obj *obj, F5470Par *par, s32 slot, s32 color) {
     extern s32 lbl_802009E4;
     extern s32 lbl_801AC170[];
     extern char lbl_80180428[];
-    s32 id;
     S540F4 *s = (S540F4 *)lbl_801AC170;
     char *b = lbl_80180428;
+    u32 random = 0;
     s32 sp[2];
     s32 idx, i, j, v;
-    u32 random = 0;
 
     sp[0] = lbl_802009E0;
     sp[1] = lbl_802009E4;
@@ -605,7 +594,7 @@ s32 fn_800540F4(F5470Obj *obj, F5470Par *par, s32 slot, s32 color) {
         fn_8008F5E8(0x300, 3, 0x7F00, 0);
         return 0;
     }
-    id = (u8)obj->unk18[obj->unk58[slot]];
+    v = obj->unk18[obj->unk58[slot]] & 0xFF;
     if (obj->flags[slot] & 0x50) {
         fn_8008F5E8(0x300, 1, 0x7F00, 0);
         if (!(obj->unk0 & 8)) {
@@ -618,15 +607,15 @@ s32 fn_800540F4(F5470Obj *obj, F5470Par *par, s32 slot, s32 color) {
         if (random) {
             s->f20[slot][obj->unk78[slot]] = 0;
         } else {
-            s->f20[slot][obj->unk78[slot]] = id;
+            s->f20[slot][obj->unk78[slot]] = v;
         }
         s->fB0[slot][obj->unk78[slot]] = color;
-        G540->pl[slot].f64[obj->unk78[slot]] = id;
+        G540->pl[slot].f64[obj->unk78[slot]] = v;
         G540->pl[slot].f88[obj->unk78[slot]] = color;
         obj->unk88[slot][obj->unk78[slot]] = obj->unk58[slot];
         obj->unk118[slot][obj->unk78[slot]] = color;
         obj->unk78[slot]++;
-        G540->pl[slot].fA = id;
+        G540->pl[slot].fA = v;
         fn_80040014(&G540->pl[slot], 0);
         if (obj->unk78[slot] >= G540->f58) {
             if (obj->flags[slot] & 0x10) {
@@ -635,7 +624,7 @@ s32 fn_800540F4(F5470Obj *obj, F5470Par *par, s32 slot, s32 color) {
             if (obj->unk34 < 0) {
                 obj->unk34 = slot;
             }
-            obj->unk58[slot] = id;
+            obj->unk58[slot] = v;
             obj->unk68[slot] = color;
             obj->unk48[slot] = 1;
         } else {
@@ -643,16 +632,16 @@ s32 fn_800540F4(F5470Obj *obj, F5470Par *par, s32 slot, s32 color) {
                 obj->unk58[slot] = 0;
                 s->f20[slot][obj->unk78[slot]] = 0;
             } else {
-                s->f20[slot][obj->unk78[slot]] = id;
+                s->f20[slot][obj->unk78[slot]] = v;
             }
             obj->unk10++;
         }
     } else {
         if (random) {
             s->f0[slot] = 0;
-            s->f150[slot] = id;
+            s->f150[slot] = v;
         } else {
-            s->f0[slot] = id;
+            s->f0[slot] = v;
             s->f150[slot] = 0;
         }
         s->f10[slot] = color;
@@ -670,16 +659,16 @@ s32 fn_800540F4(F5470Obj *obj, F5470Par *par, s32 slot, s32 color) {
         obj->unk68[slot] = color;
         obj->unk48[slot] = 1;
         if (obj->flags[slot] & 4) {
-            G540->f30 = id;
+            G540->f30 = v;
             G540->f34 = color;
             fn_80040014(&G540->pl[slot], 0);
         } else if (obj->flags[slot] & 8) {
-            G540->pl[slot].fA = id;
+            G540->pl[slot].fA = v;
             G540->pl[slot].fC = color;
             fn_80040014(&G540->pl[slot], 0);
         } else {
             G540->pl[slot].f0 |= 0x40;
-            G540->pl[slot].fA = id;
+            G540->pl[slot].fA = v;
             G540->pl[slot].fC = color;
             fn_80040014(&G540->pl[slot], 0);
         }
@@ -1375,17 +1364,21 @@ typedef struct Ring5664C {
 void fn_8005664C(u8 *arg0) {
     extern s32 lbl_801AC170[];
     Ring5664C *w = (Ring5664C *)lbl_801AC170;
-    s32 inc;
-    s32 k;
-    s32 j;
+    Vec5664C *a;
+    Vec5664C *b;
+    Vec5664C *c;
+    Vec5664C *d;
+    u32 *col;
     s32 half;
-    s32 n;
-    s32 i;
+    s32 j;
+    s32 k;
+    s32 inc;
     f32 step;
     f32 t;
+    s32 i;
+    s32 n = 0;
     s32 pad[4];
 
-    n = 0;
     for (i = 0; i < 18; i++) {
         u32 *p = (u32 *)(*(u8 **)(arg0 + 0x18) + i * 4);
         u32 v = *p;
@@ -1438,45 +1431,55 @@ void fn_8005664C(u8 *arg0) {
     }
 
     step = 360.0f / n;
+    a = w->rings[0];
+    b = w->rings[1];
+    c = w->rings[2];
+    d = w->rings[3];
     for (i = 0; i < n; i++) {
         t = step * i;
-        w->rings[0][i].x = 6.0f * SIN_DEG(45.0f + t);
-        w->rings[0][i].y = 5.5f * SIN_DEG(225.0f + t);
-        w->rings[0][i].z = 7.0f * SIN_DEG(90.0f + t);
-        w->rings[0][i].x += -8.5f - -1.5f * COS_DEG(180.0f + (45.0f + t));
-        w->rings[0][i].y += 8.5f - 0.5f * COS_DEG(180.0f + (225.0f + t));
-        w->rings[0][i].z += -19.0f;
-        w->rings[1][i].x = 7.5f * SIN_DEG(45.0f + t);
-        w->rings[1][i].y = 0.0f;
-        w->rings[1][i].z = 13.0f * SIN_DEG(90.0f + t);
-        w->rings[1][i].x += -9.5f;
-        w->rings[1][i].y += 4.5f - COS_DEG(t);
-        w->rings[1][i].z += -22.0f - 0.5f * COS_DEG(180.0f + (90.0f + t));
-        w->rings[2][i].x = 36.0f * SIN_DEG(45.0f + t);
-        w->rings[2][i].y = 35.5f * SIN_DEG(225.0f + t);
-        w->rings[2][i].z = 37.0f * SIN_DEG(90.0f + t);
-        w->rings[2][i].x += -8.5f - 28.5f * COS_DEG(180.0f + (45.0f + t));
-        w->rings[2][i].y += 8.5f - 30.5f * COS_DEG(180.0f + (225.0f + t));
-        w->rings[2][i].z += -19.0f - 30.0f * COS_DEG(180.0f + (90.0f + t));
-        w->rings[3][i].x = 27.5f * SIN_DEG(45.0f + t);
-        w->rings[3][i].y = 20.0f * SIN_DEG(t);
-        w->rings[3][i].z = 33.0f * SIN_DEG(90.0f + t);
-        w->rings[3][i].x += -9.5f - 20.0f * COS_DEG(180.0f + (45.0f + t));
-        w->rings[3][i].y += 4.5f - 21.0f * COS_DEG(t);
-        w->rings[3][i].z += -22.0f - 20.5f * COS_DEG(180.0f + (90.0f + t));
+        a->x = 6.0f * SIN_DEG(45.0f + t);
+        a->y = 5.5f * SIN_DEG(225.0f + t);
+        a->z = 7.0f * SIN_DEG(90.0f + t);
+        a->x += -8.5f - -1.5f * COS_DEG(180.0f + (45.0f + t));
+        a->y += 8.5f - 0.5f * COS_DEG(180.0f + (225.0f + t));
+        a->z += -19.0f;
+        a++;
+        b->x = 7.5f * SIN_DEG(45.0f + t);
+        b->y = 0.0f;
+        b->z = 13.0f * SIN_DEG(90.0f + t);
+        b->x += -9.5f;
+        b->y += 4.5f - COS_DEG(t);
+        b->z += -22.0f - 0.5f * COS_DEG(180.0f + (90.0f + t));
+        b++;
+        c->x = 36.0f * SIN_DEG(45.0f + t);
+        c->y = 35.5f * SIN_DEG(225.0f + t);
+        c->z = 37.0f * SIN_DEG(90.0f + t);
+        c->x += -8.5f - 28.5f * COS_DEG(180.0f + (45.0f + t));
+        c->y += 8.5f - 30.5f * COS_DEG(180.0f + (225.0f + t));
+        c->z += -19.0f - 30.0f * COS_DEG(180.0f + (90.0f + t));
+        c++;
+        d->x = 27.5f * SIN_DEG(45.0f + t);
+        d->y = 20.0f * SIN_DEG(t);
+        d->z = 33.0f * SIN_DEG(90.0f + t);
+        d->x += -9.5f - 20.0f * COS_DEG(180.0f + (45.0f + t));
+        d->y += 4.5f - 21.0f * COS_DEG(t);
+        d->z += -22.0f - 20.5f * COS_DEG(180.0f + (90.0f + t));
+        d++;
     }
 
     half = n / 2;
     inc = 200 / half;
+    col = w->colors;
     k = 0;
     for (j = 0; j < n; j++) {
         s32 m = inc * k;
-        w->colors[j] = 0xFFFFFFFF - ((m << 24) | ((m << 8) | (m << 16)));
+        *col = 0xFFFFFFFF - ((m << 24) | ((m << 8) | (m << 16)));
         if (j < half) {
             k++;
         } else {
             k--;
         }
+        col++;
     }
 }
 
