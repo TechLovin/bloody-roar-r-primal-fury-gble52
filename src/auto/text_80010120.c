@@ -908,6 +908,72 @@ void fn_80011974(void *a0, s32 arg1) {
 
 extern f32 lbl_80200250;
 extern f32 lbl_80200268;
+
+static inline void slot_concat(char *o, char *s, char *m) {
+    if (*(u32 *)s & 8) {
+        char *q = *(char **)(s + 0xA4);
+        PSMTXConcat(q + 0x9C, q + 0xCC, m + 0x44);
+    }
+    if (*(char **)(m + 0xC) != NULL) {
+        PSMTXConcat(*(char **)(m + 0xC) + 0x44, m + 0x44, m + 0x44);
+    } else if (*(void **)(o + 0xFC) != NULL) {
+        PSMTXConcat(*(void **)(o + 0xFC), m + 0x44, m + 0x44);
+    }
+    *(u32 *)s |= 0x1D0;
+}
+
+static inline void slot_apply_root(char *o) {
+    char *s = *(char **)(o + 0x38);
+    char *m = *(char **)(s + 0xA8);
+    slot_concat(o, s, m);
+}
+
+static inline void slot_rebuild(char *o) {
+    char *s;
+    char *m;
+    **(u32 **)(o + 0x38) &= ~0x1D0;
+    s = *(char **)(o + 0x38);
+    m = *(char **)(s + 0xA8);
+    fn_80010A64(m, s, *(char **)(s + 0xA4) + 0xCC);
+    slot_concat(o, s, m);
+}
+
+static inline void mtx_rot_y(f32 *mtx, s32 angle) {
+    s32 idx = (angle + 2) >> 2;
+    f32 sn = lbl_801FF46C[idx & 0x3FFF];
+    f32 cs = lbl_801FF46C[(idx + 0x1000) & 0x3FFF];
+    mtx[0] = cs;
+    mtx[1] = 0.0f;
+    mtx[2] = sn;
+    mtx[3] = 0.0f;
+    mtx[4] = 0.0f;
+    mtx[5] = 1.0f;
+    mtx[6] = 0.0f;
+    mtx[7] = 0.0f;
+    mtx[8] = -sn;
+    mtx[9] = 0.0f;
+    mtx[10] = cs;
+    mtx[11] = 0.0f;
+}
+
+static inline void mtx_rot_x(f32 *mtx, s32 angle) {
+    s32 idx = (angle + 2) >> 2;
+    f32 sn = lbl_801FF46C[idx & 0x3FFF];
+    f32 cs = lbl_801FF46C[(idx + 0x1000) & 0x3FFF];
+    mtx[0] = 1.0f;
+    mtx[1] = 0.0f;
+    mtx[2] = 0.0f;
+    mtx[3] = 0.0f;
+    mtx[4] = 0.0f;
+    mtx[5] = cs;
+    mtx[6] = -sn;
+    mtx[7] = 0.0f;
+    mtx[8] = 0.0f;
+    mtx[9] = sn;
+    mtx[10] = cs;
+    mtx[11] = 0.0f;
+}
+
 void fn_80011B38(char *arg0, s32 arg1) {
     f32 f60, f70, f50;
     f32 sn, cs;
