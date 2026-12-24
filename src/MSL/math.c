@@ -90,7 +90,8 @@ static inline float log2_inline(float x, const float *tbl) {
         }
         d = c - b;
         d *= lbl_8017AB7C[i];
-        return 1.375f + (float)e + (tbl[i] + (d + (lbl_80201750[0] * d + (lbl_80201750[1] * d + (d * d * (d * t.b + t.a))))));
+        r = d * d * (d * t.b + t.a);
+        return 1.375f + (float)e + (tbl[i] + (d + (lbl_80201750[0] * d + (lbl_80201750[1] * d + r))));
     }
     return 1.375f + (float)e + tbl[i];
 }
