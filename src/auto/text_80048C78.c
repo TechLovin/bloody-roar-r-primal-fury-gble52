@@ -162,6 +162,10 @@ static inline void subVec(ShardVec *dst, ShardVec *src) {
     dst->z -= src->z;
 }
 
+static inline s32 randBit(void) {
+    return HSD_Rand() & 1;
+}
+
 static inline void initShardVel(ShardWork *work, s32 n, s32 type, f32 len) {
     switch (type) {
     case 0:
@@ -179,7 +183,9 @@ static inline void initShardVel(ShardWork *work, s32 n, s32 type, f32 len) {
     }
 }
 
-s32 fn_80048C78(ShardOwner *owner, ShardParam *param, s32 type) {
+s32 fn_80048C78(void *arg0, void *arg1, s32 type) {
+    ShardOwner *owner = arg0;
+    ShardParam *param = arg1;
     ShardVec v;
     f32 base[3];
     ShardPart *part;
@@ -261,9 +267,7 @@ s32 fn_80048C78(ShardOwner *owner, ShardParam *param, s32 type) {
             entry->y = 0.0f;
             entry->z = 0.0f;
             entry->w = 4.0f;
-            v.x = *(f32 *)(bone + 0x50);
-            v.y = *(f32 *)(bone + 0x60);
-            v.z = *(f32 *)(bone + 0x70);
+            getMtxPos((f32 *)(bone + 0x44), &v);
             subVec(&v, (ShardVec *)&base);
             len = PSVECMag(&v);
             work->vel[n].x = 0.0f;
@@ -272,20 +276,7 @@ s32 fn_80048C78(ShardOwner *owner, ShardParam *param, s32 type) {
             if (len > 40.0) {
                 len = 30.0f;
             }
-            switch (type) {
-            case 0:
-            case 1:
-            case 2:
-                work->vel[n].x = -(f32)(-0.2 + (0.4 * (s32)HSD_Rand()) / 65536.0);
-                work->vel[n].y = -((-0.1 / 30.0) * len + (f32)(-0.7000000000000001 + ((-0.5 - -0.7000000000000001) * (s32)HSD_Rand()) / 65536.0));
-                work->vel[n].z = -((0.2 / 30.0) * len + (f32)(0.4 + (0.6 * (s32)HSD_Rand()) / 65536.0));
-                break;
-            case 3:
-                work->vel[n].x = -(f32)(-0.5 + (s32)HSD_Rand() / 65536.0);
-                work->vel[n].y = -((-0.5 / 30.0) * len + (f32)(-1.0 + (0.5 * (s32)HSD_Rand()) / 65536.0));
-                work->vel[n].z = -((0.5 / 30.0) * len + (f32)(0.5 + (4.5 * (s32)HSD_Rand()) / 65536.0));
-                break;
-            }
+            initShardVel(work, n, type, len);
             work->gravity[n] = -(0.05 + (0.5 / 30.0) * (30.0 - len));
             work->rotX[n] = 2.0f + (3.0f * (f32)(s32)HSD_Rand()) / 65536.0f;
             work->rotZ[n] = 2.0f + (3.0f * (f32)(s32)HSD_Rand()) / 65536.0f;
