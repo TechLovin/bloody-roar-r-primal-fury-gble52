@@ -119,7 +119,7 @@ void fn_80008910(f32 a, f32 b);
 s32 fn_80008924(const char *fmt, ...);
 void fn_80009DF8(void);
 s32 fn_8001D3D4(s32 arg0);
-typedef struct { s32 pad[6]; s32 n; s32 pad2; u32 a[1]; } Set80026;
+typedef EntryList80026 Set80026;
 void fn_80026218(u32 arg0) {
     extern Set80026 lbl_801AB6B0;
     extern void fn_80026454();
