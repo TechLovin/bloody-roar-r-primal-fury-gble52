@@ -1093,7 +1093,6 @@ void fn_800BEDA4(u8 *p, u8 *b, u32 flags, u8 *dst) {
 
 s32 fn_800BF068(s32 arg0, void *arg1, u32 arg2, s32 arg3, s32 arg4) {
     s32 var_r8;
-    extern void fn_800BEDA4(void *);
 
     if (arg2 == 0U) {
         return 1;
@@ -1115,7 +1114,7 @@ s32 fn_800BF068(s32 arg0, void *arg1, u32 arg2, s32 arg3, s32 arg4) {
     if (var_r8 > arg4) {
         return var_r8 - arg4;
     }
-    fn_800BEDA4(lbl_801C61E0 + arg0 * 0x6C);
+    fn_800BEDA4((u8 *)lbl_801C61E0 + arg0 * 0x6C, (u8 *)arg1, arg2, (u8 *)arg3);
     return 0;
 }
 
