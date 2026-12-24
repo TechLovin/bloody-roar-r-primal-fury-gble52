@@ -1806,24 +1806,6 @@ static inline s32 decodeSOvfSym(BitReader *r, s32 min, s32 max) {
     return sum;
 }
 
-static inline void initMCBproc(BitReader *r, s32 *proc, s32 *count) {
-    if (r->ptr != NULL) {
-        BITREADER_GETBIT(*proc, r);
-        decodeRun(r, count);
-    }
-}
-
-static inline void initMCBtype(BitReader *r, s32 *type, s32 *count) {
-    if (r->ptr != NULL) {
-        s32 bit;
-        BITREADER_GETBIT(*type, r);
-        *type <<= 1;
-        BITREADER_GETBIT(bit, r);
-        *type |= bit;
-        decodeRun(r, count);
-    }
-}
-
 static inline s32 getMCBproc(BitReader *r, s32 *proc, s32 *count) {
     if (*count == 0) {
         *proc ^= 1;
@@ -2006,28 +1988,28 @@ static inline void BitReader_UpdateMotion(s32 *mv, BitReader *r, s32 bits) {
 #pragma push
 #pragma auto_inline off
 void fn_80177004(void *arg0, s32 arg1, s32 arg2, s32 arg3) {
-    Fn176Ctx *seq = arg0;
-    Ctx *ctx = *(Ctx **)seq;
+    Ctx *ctx = *(Ctx **)arg0;
     s32 mvx, mvy;
     s32 ref;
     s32 x, y;
     Fn176Plane planes[3];
 
     fn_8017399C((void *)ctx, (void *)planes, arg1, arg2, arg3);
-    fn_80176BD4((void *)seq, planes);
+    fn_80176BD4(arg0, planes);
     MCPlanes_Reset((Fn171450Ent *)ctx, planes, arg1);
     ref = -1;
-    for (y = 0; y < seq->h; y += 8) {
+    for (y = 0; y < ((Fn176Ctx *)arg0)->h; y += 8) {
         MCPlanes_SetTop(planes);
-        for (x = 0; x < seq->w; x += 8) {
+        for (x = 0; x < ((Fn176Ctx *)arg0)->w; x += 8) {
             u8 type = planes[0].buf[1];
-            s32 newRef = (type >> 5) & 3;
-            if (newRef == 0) {
+            s32 refType = (type >> 5) & 3;
+            if (refType == 0) {
                 fn_80176504((void *)ctx, (void *)planes);
             } else {
-                if (ref != --newRef) {
+                s32 newRef = refType - 1;
+                if (newRef != ref) {
                     ref = newRef;
-                    MCPlanes_SetRef(planes, ref);
+                    MCPlanes_SetRef(planes, newRef);
                     mvy = 0;
                     mvx = 0;
                 }
