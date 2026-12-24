@@ -837,6 +837,12 @@ static inline void BtlVec_NormalizeTo(BtlVec *src, BtlVec *dst) {
     }
 }
 
+/* Clears a body part's hit flag and looks its hits up again. */
+static inline void *Btl_FindHits(u8 *p, s32 part, s32 mask, LstHead *hits) {
+    *(u32 *)(*(u8 **)(*(u8 **)(p + 0x150) + 0x3C) + (part << 6)) &= ~1;
+    return fn_80017C74(*(char **)(p + 0x150), part, mask, 0, hits);
+}
+
 /* The part of a push distance that one of the two fighters takes. */
 static inline f32 pushShare(f64 dist, f32 weight, f32 total) {
     return dist * (weight / total);
@@ -1332,6 +1338,7 @@ s32 fn_8003534C(void *arg) {
     extern void fn_80012B20(void *);
     u8 *p = arg;
     BtlHitInfo *info;
+    LstHead *hits;
     BtlVec *hitDir;
     u8 *q;
     u32 *hitFlags;
@@ -1343,13 +1350,13 @@ s32 fn_8003534C(void *arg) {
     f32 len;
     s32 idx;
     s32 i;
-    s32 end;
 
     if (p == NULL) {
         return 0;
     }
     info = (BtlHitInfo *)lbl_801A8D78;
-    hitDir = &info->hitDir;
+    hits = (LstHead *)(lbl_801AA480 + 0x18);
+    hitDir = (BtlVec *)(lbl_801A8D78 + 0xF60);
     best = 0.0f;
     dir.x = 0.0f;
     dir.y = 0.0f;
@@ -1357,12 +1364,10 @@ s32 fn_8003534C(void *arg) {
     pushVec->x = 0.0f;
     pushVec->y = 0.0f;
     pushVec->z = 0.0f;
-    i = 0;
-    end = 1;
-    for (; i < end; i++) {
+    for (i = 0; i < 1; i++) {
         *(u32 *)(*(u8 **)(*(u8 **)(p + 0x150) + 0x3C) + (i << 6)) &= ~1;
-        if (fn_80017C74(*(void **)(p + 0x150), i, 4, 0, lbl_801AA480 + 0x18) != 0) {
-            fn_80017730(lbl_801AA480 + 0x18);
+        if (fn_80017C74(*(void **)(p + 0x150), i, 4, 0, hits) != 0) {
+            fn_80017730(hits);
             hitFlags = info->hitFlags;
             if (!(*(u32 *)p & 0x400000)) {
                 if (*hitFlags & 4) {
@@ -1410,13 +1415,7 @@ s32 fn_8003534C(void *arg) {
     if (0.0f != best) {
         *(u32 *)(p + 0x134) |= 1;
         BtlVec_Add(&dir, pushVec, &dir);
-        len = BtlVec_Length(&dir);
-        if (0.0f != len) {
-            len = 1.0f / len;
-            *(f32 *)(p + 0x168) = dir.x * len;
-            *(f32 *)(p + 0x16C) = dir.y * len;
-            *(f32 *)(p + 0x170) = dir.z * len;
-        }
+        BtlVec_NormalizeTo(&dir, (BtlVec *)(p + 0x168));
         *(f32 *)(p + 0x158) = dir.x;
         *(f32 *)(p + 0x15C) = dir.y;
         *(f32 *)(p + 0x160) = dir.z;
