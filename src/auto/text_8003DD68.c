@@ -1055,32 +1055,42 @@ s32 fn_8003FFD4(void) {
 
 void fn_80040014(PlSt *a, s32 arg1) {
     GMode *g = (GMode *)&lbl_801AAFF8;
-    s16 *t = lbl_8017F0A0;
+    StageTbl *t = (StageTbl *)&lbl_8017F0A0;
+    PadSt *pad;
     s32 i;
     if (g->f10 != 4 && g->f10 != 7 && g->f68C != 0) {
-        if ((((PadSys *)lbl_801AA12C)->f28 & 1) && (((PadSt *)lbl_801A8C74)[a->f4].f24 & 0x40)) {
-            a->f1C &= 0xF;
-            a->f1C |= 0x10;
+        if (((PadSys *)lbl_801AA12C)->f28 & 1) {
+            pad = (PadSt *)lbl_801A8C74;
+            if (pad[a->f4].f24 & 0x40) {
+                a->f1C &= 0xF;
+                a->f1C |= 0x10;
+            }
         }
-        if ((((PadSys *)lbl_801AA12C)->f28 & 2) && (((PadSt *)lbl_801A8C74)[a->f4].f24 & 0x20)) {
-            a->f1C &= 0xF;
-            a->f1C |= 0x20;
+        if (((PadSys *)lbl_801AA12C)->f28 & 2) {
+            pad = (PadSt *)lbl_801A8C74;
+            if (pad[a->f4].f24 & 0x20) {
+                a->f1C &= 0xF;
+                a->f1C |= 0x20;
+            }
         }
-        if ((((PadSys *)lbl_801AA12C)->f28 & 4) && (((PadSt *)lbl_801A8C74)[a->f4].f24 & 0x40) && (((PadSt *)lbl_801A8C74)[a->f4].f24 & 0x20)) {
-            a->f1C &= 0xF;
-            a->f1C |= 0x40;
+        if (((PadSys *)lbl_801AA12C)->f28 & 4) {
+            pad = (PadSt *)lbl_801A8C74;
+            if ((pad[a->f4].f24 & 0x40) && (pad[a->f4].f24 & 0x20)) {
+                a->f1C &= 0xF;
+                a->f1C |= 0x40;
+            }
         }
     }
     if (g->f10 == 2) {
-        fn_80040E70(t, 7, 0);
-        fn_80040E70(t + 8, 8, 0);
+        fn_80040E70(t->a, 7, 0);
+        fn_80040E70(t->b, 8, 0);
         switch (a->fA) {
         case 1: case 2: case 12:
             for (i = 0; i < g->f40; i++) {
                 if (i == g->f40 - 1) {
                     a->ent[i].f4 = 8;
                 } else {
-                    a->ent[i].f4 = t[i];
+                    a->ent[i].f4 = t->a[i];
                 }
             }
             break;
@@ -1089,7 +1099,7 @@ void fn_80040014(PlSt *a, s32 arg1) {
                 if (i == g->f40 - 1) {
                     a->ent[i].f4 = 9;
                 } else {
-                    a->ent[i].f4 = (t + 8)[i];
+                    a->ent[i].f4 = t->b[i];
                 }
             }
             break;
@@ -1100,7 +1110,7 @@ void fn_80040014(PlSt *a, s32 arg1) {
                 } else if (i == g->f40 - 2) {
                     a->ent[i].f4 = 8;
                 } else {
-                    a->ent[i].f4 = t[i];
+                    a->ent[i].f4 = t->a[i];
                 }
             }
             break;
@@ -1112,70 +1122,70 @@ void fn_80040014(PlSt *a, s32 arg1) {
                 } else if (i == g->f40 - 2) {
                     a->ent[i].f4 = 8;
                 } else {
-                    a->ent[i].f4 = t[i];
+                    a->ent[i].f4 = t->a[i];
                 }
             }
             break;
         }
-        fn_80040E70(t + 0x10, 12, 0);
-        a->f16C = t[0x1B];
+        fn_80040E70(t->c, 12, 0);
+        a->f16C = t->c[11];
         a->ent[0].flags |= 1;
         a->ent[g->f40 - 2].flags |= 2;
         a->ent[g->f40 - 1].flags |= 6;
         switch (a->fA) {
         case 1:
-            fn_80040E70(t + 0x3A, 11, 0);
-            a->f16C = t[0x44];
+            fn_80040E70(t->f, 11, 0);
+            a->f16C = t->f[10];
             for (i = 0; i < g->f40; i++) {
-                a->ent[i].f6 = (t + 0x3A)[i];
+                a->ent[i].f6 = t->f[i];
             }
             a->ent[g->f40 - 2].f6 = 7;
             a->ent[g->f40 - 1].f6 = 10;
             break;
         case 2:
-            fn_80040E70(t + 0x46, 11, 0);
-            a->f16C = t[0x50];
+            fn_80040E70(t->g, 11, 0);
+            a->f16C = t->g[10];
             for (i = 0; i < g->f40; i++) {
-                a->ent[i].f6 = (t + 0x46)[i];
+                a->ent[i].f6 = t->g[i];
             }
             a->ent[g->f40 - 2].f6 = 7;
             a->ent[g->f40 - 1].f6 = 17;
             break;
         case 3:
-            fn_80040E70(t + 0x52, 11, 0);
-            a->f16C = t[0x5C];
+            fn_80040E70(t->h, 11, 0);
+            a->f16C = t->h[10];
             for (i = 0; i < g->f40; i++) {
-                a->ent[i].f6 = (t + 0x52)[i];
+                a->ent[i].f6 = t->h[i];
             }
             a->ent[g->f40 - 2].f6 = 7;
             a->ent[g->f40 - 1].f6 = 13;
             break;
         case 8:
-            fn_80040E70(t + 0x5E, 11, 0);
-            a->f16C = t[0x68];
+            fn_80040E70(t->i, 11, 0);
+            a->f16C = t->i[10];
             for (i = 0; i < g->f40; i++) {
-                a->ent[i].f6 = (t + 0x5E)[i];
+                a->ent[i].f6 = t->i[i];
             }
             a->ent[g->f40 - 2].f6 = 7;
             a->ent[g->f40 - 1].f6 = 6;
             break;
         case 7:
             for (i = 0; i < g->f40; i++) {
-                a->ent[i].f6 = (t + 0x10)[i];
+                a->ent[i].f6 = t->c[i];
             }
             a->ent[g->f40 - 1].f6 = 4;
             a->ent[g->f40 - 2].flags &= ~2;
             break;
         case 4: case 13: case 15:
             for (i = 0; i < g->f40; i++) {
-                a->ent[i].f6 = (t + 0x10)[i];
+                a->ent[i].f6 = t->c[i];
             }
             a->ent[g->f40 - 2].f6 = 7;
             a->ent[g->f40 - 1].f6 = 15;
             break;
         case 9:
             for (i = 0; i < g->f40; i++) {
-                a->ent[i].f6 = (t + 0x10)[i];
+                a->ent[i].f6 = t->c[i];
             }
             a->ent[g->f40 - 2].f6 = 7;
             a->ent[g->f40 - 1].f6 = 15;
@@ -1183,7 +1193,7 @@ void fn_80040014(PlSt *a, s32 arg1) {
         case 0: case 5: case 6: case 10: case 11: case 12: case 14: case 16: case 17:
         default:
             for (i = 0; i < g->f40; i++) {
-                a->ent[i].f6 = (t + 0x10)[i];
+                a->ent[i].f6 = t->c[i];
             }
             a->ent[g->f40 - 2].f6 = 7;
             a->ent[g->f40 - 1].f6 = 4;
@@ -1196,7 +1206,7 @@ void fn_80040014(PlSt *a, s32 arg1) {
 void fn_800406B0(void *arg) {
     u8 *arg0 = arg;
     u8 *g = (u8 *)&lbl_801AAFF8;
-    s16 *p = lbl_8017F0A0;
+    s16 *p = (s16 *)&lbl_8017F0A0;
     s16 idx = lbl_801AA12C[2];
     s16 *q;
     s16 *r;
