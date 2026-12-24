@@ -984,48 +984,13 @@ static inline void JObjAnim(char *p) {
 }
 
 void JObjAnimAll(char *p) {
-    char *b;
-    s32 ok;
+    char *child;
     if (p != NULL) {
-        if (p != NULL) {
-            HSD_JObjCheckDepend(p);
-            HSD_AObjInterpretAnim(*(s32 *)(p + 0x7C), p, *(s32 *)(*(char **)p + 0x50));
-            HSD_RObjAnimAll(*(void **)(p + 0x80));
-            if (*(u32 *)(p + 0x14) & 0x4020) {
-                ok = 0;
-            } else {
-                ok = 1;
-            }
-            if (ok != 0) {
-                HSD_DObjAnimAll(*(void **)(p + 0x18));
-            }
-        }
+        JObjAnim(p);
         if (!(*(u32 *)(p + 0x14) & 0x1000)) {
-            p = *(char **)(p + 0x10);
-            goto chk;
-            do {
-                if (p != NULL) {
-                    HSD_JObjCheckDepend(p);
-                    HSD_AObjInterpretAnim(*(s32 *)(p + 0x7C), p, *(s32 *)(*(char **)p + 0x50));
-                    HSD_RObjAnimAll(*(void **)(p + 0x80));
-                    if (*(u32 *)(p + 0x14) & 0x4020) {
-                        ok = 0;
-                    } else {
-                        ok = 1;
-                    }
-                    if (ok != 0) {
-                        HSD_DObjAnimAll(*(void **)(p + 0x18));
-                    }
-                }
-                if (!(*(u32 *)(p + 0x14) & 0x1000)) {
-                    for (b = *(char **)(p + 0x10); b != NULL; b = *(char **)(b + 8)) {
-                        JObjAnimAll(b);
-                    }
-                }
-                p = *(char **)(p + 8);
-chk:
-                ;
-            } while (p != NULL);
+            for (child = *(char **)(p + 0x10); child != NULL; child = *(char **)(child + 8)) {
+                JObjAnimAll(child);
+            }
         }
     }
 }
