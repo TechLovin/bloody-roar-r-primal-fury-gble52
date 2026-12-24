@@ -303,20 +303,9 @@ static inline s32 fixedToPercent(s32 v) {
     return (s32)(x - 0.5f);
 }
 
-static inline s32 findListEntry(St80026 *s, u32 *arg0) {
-    extern s32 lbl_801FDE9C;
-    s32 i;
-    if (lbl_801FDE9C >= 0 && (s->fC & 2)) {
-        EntryList80026 *list = (EntryList80026 *)s;
-        s->fC |= 4;
-        for (i = 0; i < list->n; i++) {
-            if (list->a[i] == (u32)arg0) {
-                return i + 1;
-            }
-        }
-        return -1;
-    }
-    return 0;
+static inline St80026 *getEditState(void) {
+    extern St80026 lbl_801AB6B0;
+    return &lbl_801AB6B0;
 }
 
 static inline u32 packAtkTouch(s32 a, s32 b) {
