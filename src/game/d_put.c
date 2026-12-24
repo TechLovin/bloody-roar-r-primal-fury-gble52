@@ -270,6 +270,21 @@ static inline void GXColor1u32_(u32 clr) {
     GXWGFifoF.u32 = clr;
 }
 
+typedef struct GlyphQuad {
+    s8 pos[8];
+    u32 color;
+} GlyphQuad;
+
+static inline void GXPosition2s8_(s8 x, s8 y) {
+    GXWGFifoF.u8 = x;
+    GXWGFifoF.u8 = y;
+}
+
+static inline void GXTexCoord2s8_(s8 s, s8 t) {
+    GXWGFifoF.u8 = s;
+    GXWGFifoF.u8 = t;
+}
+
 static inline void GXTexCoord2f32_(f32 s, f32 t) {
     GXWGFifoF.f32 = s;
     GXWGFifoF.f32 = t;
