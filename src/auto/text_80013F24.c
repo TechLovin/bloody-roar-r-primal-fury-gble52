@@ -871,9 +871,10 @@ s32 fn_80015AD8(ArObj *o) {
                     }
                 }
                 if ((e->flags & 0x1000) && (tf & 0x1C)) {
+                    k = *(f32 *)&e->pad4[0];
                     q1 = &c->scale[1];
                     q2 = &c->scale[2];
-                    c->scale[0] = (k = *(f32 *)&e->pad4[0]) * (c->scale[0] - s[0]) + s[0];
+                    c->scale[0] = k * (c->scale[0] - s[0]) + s[0];
                     *q1 = k * (*q1 - s[1]) + s[1];
                     *q2 = k * (*q2 - s[2]) + s[2];
                     c->scale[3] *= *(f32 *)&e->pad4[0];
