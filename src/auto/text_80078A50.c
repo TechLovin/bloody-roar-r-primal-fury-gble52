@@ -96,7 +96,7 @@ u32 *fn_80078A50(void *a0, u8 *a1, u32 *p) {
     extern void fn_800A711C(s32, s32, s32);
     extern void fn_800A71CC(s32, s32);
     extern void fn_800A7268(s32);
-    extern void fn_800A72F0();
+    extern void fn_800A72F0(s8, u32, u32, u32);
     extern void fn_800A73DC(s32);
     extern void fn_800A7480(s32, s32, s32);
     extern void fn_800A7530(s32);
