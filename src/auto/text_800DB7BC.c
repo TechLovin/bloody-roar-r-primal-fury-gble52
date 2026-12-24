@@ -240,7 +240,14 @@ typedef struct S9E4C {
 } S9E4C;
 typedef struct S9E4C *A9E4C;
 typedef struct F9A4_Obj8 { int pad0; int unk4; } F9A4_Obj8;
-typedef struct F9A4_Ctx { char pad0[4]; int unk4; F9A4_Obj8 *unk8; char padC[0x100-0xc]; s16 unk100; } F9A4_Ctx;
+typedef struct F9A4_Seg {
+    f32 pos[3]; f32 scale; s16 count; s16 head; f32 a[3]; f32 b[3]; f32 c[3]; f32 d[3];
+    struct V3 *buf0; struct V3 *buf1;
+} F9A4_Seg;
+typedef struct F9A4_Ctx {
+    char pad0[4]; int unk4; F9A4_Obj8 *unk8; char padC[0x1c-0xc]; F9A4_Seg seg[3];
+    s16 unk100; s16 unk102; s16 unk104; s16 unk106; s32 unk108; void *unk10C; s32 unk110; s32 unk114; f32 unk118;
+} F9A4_Ctx;
 typedef struct F9A4_Arg { char pad[0x2c]; F9A4_Ctx *unk2C; } F9A4_Arg;
 typedef union { u8 u8; u16 u16; u32 u32; f32 f32; } GXWGPipeF;
 extern volatile GXWGPipeF GXWGFifoF : 0xCC008000;
