@@ -688,7 +688,7 @@ s32 fn_800540F4(F5470Obj *obj, F5470Par *par, s32 slot, s32 color) {
     return 1;
 }
 
-extern s32 fn_80057A80(void *, void *, s32, s32);
+extern s32 fn_80057A80();
 extern void fn_80058DC4(void *, void *, s32);
 /* Input words of one entry in the pad table. */
 static inline u32 padEntry_unk20(s32 i) {
