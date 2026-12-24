@@ -13421,12 +13421,14 @@ void fn_8001B55C(char *arg0) {
     }
 }
 
+#pragma dont_inline on
 void fn_8001B594(char *arg0, int arg1) {
     if (arg0 != 0) {
         char *p = *(char **)(arg0 + 0x38) + arg1 * 0xB4;
         fn_80149E88(*(void **)(p + 0xA8), fn_8001B484, 0);
     }
 }
+#pragma dont_inline reset
 
 void fn_8001B5D8(char *arg0, int arg1) {
     if (arg0 != 0) {
