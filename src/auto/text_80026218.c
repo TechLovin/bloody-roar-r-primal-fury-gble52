@@ -171,6 +171,58 @@ s32 fn_80008924(const char *fmt, ...);
 void fn_80009DF8(void);
 s32 fn_8001D3D4(s32 arg0);
 typedef EntryList80026 Set80026;
+
+/* debug parameter editor state, as the separate objects it consists of */
+typedef struct EditState { s32 f0; s32 f4; s32 f8; s32 fC; s32 f10; s32 f14; s32 f18; s32 f1C; } EditState;
+typedef struct EditOutput { u8 edited[256]; s32 wait; u8 *text; } EditOutput;
+EditState editState;
+u32 editEntries[256];
+EditOutput editOutput;
+
+static inline s32 editIsCurrent(u8 *arg0) {
+    u8 *p = *(u8 **)(*(u8 **)(arg0 + 0x10) + 0x38);
+    if ((editState.fC & 0x80) && p != 0 && editState.f8 == *(s32 *)(p + 4)) {
+        return 1;
+    }
+    return 0;
+}
+
+static inline s32 editFindEntry(u32 *arg0) {
+    extern s32 lbl_801FDE9C;
+    s32 i;
+    if (lbl_801FDE9C >= 0 && (editState.fC & 2)) {
+        editState.fC |= 4;
+        for (i = 0; i < editState.f18; i++) {
+            if (editEntries[i] == (u32)arg0) {
+                return i + 1;
+            }
+        }
+        return -1;
+    }
+    return 0;
+}
+
+static inline void editAppendText(char *buf) {
+    extern void strcat(u8 *, char *);
+    extern void strcpy(u8 *, char *);
+    if (editOutput.wait < 0) {
+        editOutput.wait = 0;
+        strcpy(editOutput.text, buf);
+    } else {
+        strcat(editOutput.text, buf);
+    }
+}
+
+static inline s32 editIsOpen(u32 *in10) {
+    if (!(*in10 & 0x200) || editOutput.wait != 0) {
+        if (editOutput.wait != 0) {
+            editOutput.wait--;
+        }
+        return 1;
+    }
+    editOutput.wait = 10;
+    return 0;
+}
 St80026 lbl_801AB6B0;
 void fn_80026218(u32 arg0) {
     extern St80026 lbl_801AB6B0;
