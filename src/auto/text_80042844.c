@@ -925,13 +925,15 @@ static inline f32 camAbs(f32 x) {
 void fn_800449CC(Camera430E8 *cam) {
     void PSMTXRotTrig(void *, s32, f32, f32);
     void PSMTXMultVec(void *, void *, void *);
-    CamVec a;
-    CamVec b;
-    CamVec mid;
-    CamVec d;
+    s32 diagHi[2];
+    f32 a[3];
+    f32 b[3];
+    f32 mid[3];
+    f32 d[3];
     f32 up[3];
-    CamVec dir;
+    f32 dir[3];
     f32 mtx[12];
+    s32 diagLo[2];
     char *o1 = cam->target1;
     char *o2 = cam->target2;
     f32 base = fn_80047458(0);
@@ -947,39 +949,39 @@ void fn_800449CC(Camera430E8 *cam) {
         base = *(f32 *)(o2 + 0x154);
     }
     fn_8004463C((Fn4463C *)cam, o1, o2);
-    r1 = fn_80044850((s32 *)cam, o1, (f32 *)&a);
-    r2 = fn_80044850((s32 *)cam, o2, (f32 *)&b);
+    r1 = fn_80044850((s32 *)cam, o1, a);
+    r2 = fn_80044850((s32 *)cam, o2, b);
     if (r1 == 0 && r2 == 0) {
         return;
     }
-    if (a.y >= base || b.y >= base) {
-        if (a.y < base) {
-            a.y = base;
+    if (a[1] >= base || b[1] >= base) {
+        if (a[1] < base) {
+            a[1] = base;
         }
-        if (b.y < base) {
-            b.y = base;
+        if (b[1] < base) {
+            b[1] = base;
         }
     }
     if (cam->flags & 0x200) {
-        camVecLerp(&mid, &a, &b, 0.7f);
+        camVecLerp((CamVec *)mid, (CamVec *)a, (CamVec *)b, 0.7f);
     } else if (cam->flags & 0x20000) {
-        camVecLerp(&mid, &a, &b, 0.95f);
+        camVecLerp((CamVec *)mid, (CamVec *)a, (CamVec *)b, 0.95f);
     } else if (cam->flags & 0x400) {
-        camVecLerp(&mid, &a, &b, 0.3f);
+        camVecLerp((CamVec *)mid, (CamVec *)a, (CamVec *)b, 0.3f);
     } else if (cam->flags & 0x40000) {
-        camVecLerp(&mid, &a, &b, 0.05f);
+        camVecLerp((CamVec *)mid, (CamVec *)a, (CamVec *)b, 0.05f);
     } else {
-        camVecLerp(&mid, &a, &b, 0.5f);
+        camVecLerp((CamVec *)mid, (CamVec *)a, (CamVec *)b, 0.5f);
     }
-    camVecCopy((f32 *)&cam->at, (f32 *)&mid);
-    up[0] = 0.0f;
-    up[1] = 1.0f;
-    up[2] = 0.0f;
-    camVecSub(&d, &a, &b);
-    d.y = 0.0f;
-    dist = PSVECMag(&d);
-    low = a.y < b.y ? a.y - base : b.y - base;
-    height = camAbs(a.y - b.y);
+    cam->at.x = mid[0];
+    cam->at.y = mid[1];
+    cam->at.z = mid[2];
+    camVecSet(up, 0.0f, 1.0f, 0.0f);
+    camVecSub((CamVec *)d, (CamVec *)a, (CamVec *)b);
+    d[1] = 0.0f;
+    dist = PSVECMag(d);
+    low = a[1] < b[1] ? a[1] - base : b[1] - base;
+    height = camAbs(a[1] - b[1]);
     if (cam->flags & 0x60000) {
         if (dist > 50.0) {
             dist = 50.0f;
@@ -992,25 +994,25 @@ void fn_800449CC(Camera430E8 *cam) {
         low = 50.0f;
     }
     if (dist < 5.0 || (cam->flags & 0x100)) {
-        camVecSub(&d, &a, &b);
-        fn_80045ED8_norm(&d);
-        dir.x = cam->side.x;
-        dir.y = cam->side.y;
-        dir.z = cam->side.z;
+        camVecSub((CamVec *)d, (CamVec *)a, (CamVec *)b);
+        fn_80045ED8_norm((CamVec *)d);
+        dir[0] = cam->side.x;
+        dir[1] = cam->side.y;
+        dir[2] = cam->side.z;
     } else {
-        camVecSub(&d, &a, &b);
-        fn_80045ED8_norm(&d);
-        fn_80045ED8_cross((CamVec *)up, &d, &dir);
-        fn_80045ED8_norm(&dir);
-        if (camVecDot(&cam->side, &dir) < 0.2f) {
+        camVecSub((CamVec *)d, (CamVec *)a, (CamVec *)b);
+        fn_80045ED8_norm((CamVec *)d);
+        fn_80045ED8_cross((CamVec *)up, (CamVec *)d, (CamVec *)dir);
+        fn_80045ED8_norm((CamVec *)dir);
+        if (camVecDot(&cam->side, (CamVec *)dir) < 0.2f) {
             cam->flags ^= 0x40;
         }
     }
-    cam->side.x = dir.x;
-    cam->side.y = dir.y;
-    cam->side.z = dir.z;
+    cam->side.x = dir[0];
+    cam->side.y = dir[1];
+    cam->side.z = dir[2];
     if (cam->flags & 0x40) {
-        camVecScale(&dir, &dir, -1.0f);
+        camVecScale((CamVec *)dir, (CamVec *)dir, -1.0f);
     }
     angle = cam->angle;
     if (cam->flags & 0x40200) {
@@ -1030,7 +1032,7 @@ void fn_800449CC(Camera430E8 *cam) {
     if (angle != 0) {
         s32 i = (angle + 2) >> 2;
         PSMTXRotTrig(mtx, 'Y', lbl_801FF46C[i & 0x3FFF], lbl_801FF46C[(i + 0x1000) & 0x3FFF]);
-        PSMTXMultVec(mtx, &dir, &dir);
+        PSMTXMultVec(mtx, dir, dir);
     }
     if (lbl_801AA1F8[0] == 0 && cam->angleSpeed != 0) {
         cam->angle += cam->angleSpeed;
@@ -1055,8 +1057,8 @@ void fn_800449CC(Camera430E8 *cam) {
     if (cam->flags & 0x600) {
         len *= cam->unk34;
     }
-    camVecScale(&dir, &dir, len);
-    camVecAdd(&cam->eye, &dir, &mid);
+    camVecScale((CamVec *)dir, (CamVec *)dir, len);
+    camVecAdd(&cam->eye, (CamVec *)dir, (CamVec *)mid);
     if (cam->flags & 0x60000) {
         len0 *= 0.6;
     }
@@ -1473,10 +1475,14 @@ static inline s32 camCheckJoint(CamModel *model, s32 idx) {
     if (*count <= 0) {
         return -1;
     }
-    if (idx < *count) {
-        return idx;
+    if (idx >= *count) {
+        return -1;
     }
-    return -1;
+    return idx;
+}
+
+static inline CamJoint *camGetJoint(CamModel *model, s32 idx) {
+    return (CamJoint *)((u8 *)model->joints + idx * sizeof(CamJoint));
 }
 
 static inline f32 *camJointMtx(CamJoint *joint) {
@@ -1503,11 +1509,11 @@ static inline void camSetMtxAxes(f32 *m, CamVec *x, CamVec *y, CamVec *z) {
 }
 
 void fn_80045ED8(f32 *out, CamTarget *a, s32 ia, s32 ib, s32 flag) {
-    CamTarget *b;
-    f32 *ma;
-    f32 *mb;
     s32 ra = -1;
     s32 rb = -1;
+    f32 *ma;
+    f32 *mb;
+    CamTarget *b;
     s32 flip = 0;
     CamVec x;
     CamVec y;
@@ -1521,15 +1527,17 @@ void fn_80045ED8(f32 *out, CamTarget *a, s32 ia, s32 ib, s32 flag) {
     b = a->other;
     if (a != NULL && ia >= 0) {
         CamModel *model = a->model;
-        ia = camCheckJoint(model, ia);
-        ma = camJointMtx(&model->joints[ia]);
-        ra = ia;
+        CamJoint *joint;
+        ra = camCheckJoint(model, ia);
+        joint = &model->joints[ra];
+        ma = joint->jobj->mtx;
     }
     if (b != NULL && ib >= 0) {
         CamModel *model = b->model;
-        ib = camCheckJoint(model, ib);
-        mb = camJointMtx(&model->joints[ib]);
-        rb = ib;
+        CamJoint *joint;
+        rb = camCheckJoint(model, ib);
+        joint = &model->joints[rb];
+        mb = joint->jobj->mtx;
     }
     if (ra >= 0 && rb >= 0) {
         out[3] = 0.5f * (ma[3] - mb[3]) + mb[3];
