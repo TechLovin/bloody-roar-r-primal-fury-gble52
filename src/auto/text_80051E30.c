@@ -74,20 +74,21 @@ typedef struct MenuSprites {
     u32 flags;
 } MenuSprites;
 
-static inline s32 MenuSprite_RowOffset(s32 height, s32 line, s32 space) {
-    s32 offset = height * line - 12;
-    return offset + space;
-}
-
 /* row placement: the wide layout starts one line lower than the others */
-#define MENU_SPRITE_ROW(p, row)                                                       \
-    if (menu->flags & 1) {                                                            \
-        (p)->h = 0x14;                                                                \
-        (p)->y = (y + MenuSprite_RowOffset((p)->h, (row) + 1, gap * (row))) << 16;    \
-    } else {                                                                          \
-        (p)->h = 0x18;                                                                \
-        (p)->y = (y + MenuSprite_RowOffset((p)->h, (row), gap * (row))) << 16;        \
+#define MENU_SPRITE_ROW_(p, row, Y)      \
+    if (menu->flags & 1) {               \
+        (p)->h = 0x14;                   \
+        (p)->y = Y(p, (row) + 1, (row)); \
+    } else {                             \
+        (p)->h = 0x18;                   \
+        (p)->y = Y(p, (row), (row));     \
     }
+#define ROW_YA(p, n, m) ((y + ((p)->h * (n) - 12 + gap * (m))) * 0x10000)
+#define ROW_YB(p, n, m) ((y + (u32)((p)->h * (n) - 12 + gap * (m))) << 16)
+#define ROW_YC(p, n, m) ((y + ((u32)((p)->h * (n) - 12) + gap * (m))) << 16)
+#define ROW_YD(p, n, m) ((s16)(y + ((p)->h * (n) - 12 + gap * (m))) << 16)
+#define ROW_YE(p, n, m) ((y + ((u32)(p)->h * (n) - 12 + gap * (m))) << 16)
+#define ROW_YF(p, n, m) ((y + ((p)->h * (n) - 12u + gap * (m))) << 16)
 
 struct G801A8D78 { char pad[0x60]; int unk60; };
 extern s32 lbl_80180CA8[];
