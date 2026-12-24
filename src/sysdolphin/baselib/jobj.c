@@ -1493,9 +1493,10 @@ static inline f32 ik_sqrtf(f32 x) {
     return x;
 }
 
-static inline void vec_normalize(V3_8014D028 *src, V3_8014D028 *dst) {
+static inline f32 vec_normalize(V3_8014D028 *src, V3_8014D028 *dst) {
     f32 mag = ik_sqrtf(lbl_80201BE8 / (lbl_80201C04 + PSVECDotProduct(src, src)));
     PSVECScale(src, dst, mag);
+    return mag;
 }
 
 void resolveIKJoint1(void *arg0) {
@@ -1710,175 +1711,101 @@ void resolveIKJoint2(void *arg0) {
     extern void PSVECAdd(void *, void *, void *);
     extern void PSVECSubtract(void *, void *, void *);
     extern void PSVECNormalize(void *, void *);
-    u8 *self = arg0;
-    V3_8014D028 sc;
-    f32 sp94[3];
-    f32 sp88[3];
-    f32 sp7C[3];
-    f32 sp70[3];
-    f32 sp64[3];
-    f32 sp34[12];
-    f32 sp28[3];
-    f32 sp1C[3];
-    volatile f32 y;
-    volatile f32 y2;
-    volatile f32 y3;
-    f32 d;
-    f64 r;
-    f32 s;
-    u8 *node;
-    u8 *m;
-    u8 *p;
-    u8 *q;
-    u8 *lo;
-    u8 *hi;
-    s32 hit;
-    long dir;
-    f32 *pos;
-    s32 pad[1];
+    extern void PSMTXRotAxisRad(void *, void *, f32);
+    IKJObj *jobj = arg0;
+    V3_8014D028 scale;
+    V3_8014D028 pos;
+    V3_8014D028 parentPos;
+    V3_8014D028 xAxis;
+    V3_8014D028 yAxis;
+    V3_8014D028 zAxis;
+    f32 rot[3][4];
+    V3_8014D028 parentX;
+    V3_8014D028 parentZ;
+    f32 xScale = lbl_80201BE8;
+    IKJObj *eff;
+    IKRObj *robj;
 
-    s = lbl_80201BE8;
-    sc = *(V3_8014D028 *) lbl_8017B300;
-    for (node = *(u8 **) (self + 0x10); node != NULL; node = *(u8 **) (node + 8)) {
-        if ((*(u32 *) (node + 0x14) & 0x600000) == 0x600000) {
-            goto found;
-        }
+    scale = *(V3_8014D028 *) lbl_8017B300;
+    eff = jobj_get_effector_checked(jobj);
+    if (eff == NULL) {
+        return;
     }
-    node = NULL;
-found:
-    if (node == NULL) {
-        __assert(&lbl_801FF158, 0x805, &lbl_801FF174);
+    if (jobj->parent == NULL) {
+        return;
     }
-    p = HSD_RObjGetByType(*(void **) (node + 0x80), 0x10000000, 1);
-    if (p == NULL) {
-        node = NULL;
+    if (jobj->scl != NULL) {
+        scale = *jobj->scl;
     }
-    if (node != NULL) {
-        m = *(u8 **) (self + 0xC);
-        if (m == NULL) {
-            return;
-        }
-        if (*(V3_8014D028 **) (self + 0x74) != NULL) {
-            sc = **(V3_8014D028 **) (self + 0x74);
-        }
-        q = m + 0x44;
-        sp88[0] = ((f32 *) m)[3];
-        sp88[1] = ((f32 *) q)[7];
-        sp88[2] = ((f32 *) q)[11];
-        m = *(u8 **) (self + 0xC);
-        m += 0x44;
-        sp7C[0] = ((f32 *) m)[0];
-        sp7C[1] = ((f32 *) m)[4];
-        sp7C[2] = ((f32 *) m)[8];
-        d = lbl_80201BE8 / (lbl_80201C04 + PSVECDotProduct(sp7C, sp7C));
-        if (d > lbl_80201BD8) {
-            r = __frsqrte(d);
-            r = lbl_80201BF0 * r * (lbl_80201C08 - ((f64) d * (r * r)));
-            r = lbl_80201BF0 * r * (lbl_80201C08 - ((f64) d * (r * r)));
-            r = lbl_80201BF0 * r * (lbl_80201C08 - ((f64) d * (r * r)));
-            y = (f32) ((f64) d * r);
-            d = y;
-        }
-        PSVECScale(sp7C, sp7C, d);
-        m = *(u8 **) (self + 0xC);
-        pos = *(f32 **) (m + 0x74);
-        if (pos != NULL) {
-            s = *pos;
-        }
-        p = HSD_RObjGetByType(*(void **) (m + 0x80), 0x40000000, 0);
-        if (p == NULL) {
-            __assert(&lbl_801FF158, 0x8DD, &lbl_801FF178);
-        }
-        PSVECScale(sp7C, sp7C, ((f32 *) p)[2] * s);
-        PSVECAdd(sp88, sp7C, sp94);
-        PSVECSubtract(node + 0x38, sp94, sp7C);
-        d = lbl_80201BE8 / (lbl_80201C04 + PSVECDotProduct(sp7C, sp7C));
-        if (d > lbl_80201BD8) {
-            r = __frsqrte(d);
-            r = lbl_80201BF0 * r * (lbl_80201C08 - ((f64) d * (r * r)));
-            r = lbl_80201BF0 * r * (lbl_80201C08 - ((f64) d * (r * r)));
-            r = lbl_80201BF0 * r * (lbl_80201C08 - ((f64) d * (r * r)));
-            y2 = (f32) ((f64) d * r);
-            d = y2;
-        }
-        PSVECScale(sp7C, sp7C, d);
-        lo = HSD_RObjGetByType(*(void **) (self + 0x80), 0x20000000, 5);
-        hi = HSD_RObjGetByType(*(void **) (self + 0x80), 0x20000000, 6);
-        if (lo != NULL || hi != NULL) {
-            hit = 0;
-            p = HSD_RObjGetByType(*(void **) (self + 0x80), 0x40000000, 0);
-            if (p == NULL) {
+    mtx_get_column(jobj->parent->mtx, 3, &parentPos);
+    mtx_get_column(jobj->parent->mtx, 0, &xAxis);
+    vec_normalize(&xAxis, &xAxis);
+    if (jobj->parent->scl != NULL) {
+        xScale = jobj->parent->scl->x;
+    }
+    robj = HSD_RObjGetByType(jobj->parent->robj, 0x40000000, 0);
+    if (robj == NULL) {
+        __assert(&lbl_801FF158, 0x8DD, &lbl_801FF178);
+    }
+    PSVECScale(&xAxis, &xAxis, robj->value * xScale);
+    PSVECAdd(&parentPos, &xAxis, &pos);
+    PSVECSubtract(&eff->position, &pos, &xAxis);
+    PSVECScale(&xAxis, &xAxis, ik_sqrtf(lbl_80201BE8 / (lbl_80201C04 + PSVECDotProduct(&xAxis, &xAxis))));
+    {
+        IKRObj *lower = HSD_RObjGetByType(jobj->robj, 0x20000000, 5);
+        IKRObj *upper = HSD_RObjGetByType(jobj->robj, 0x20000000, 6);
+        if (lower != NULL || upper != NULL) {
+            f32 angle;
+            s32 limited = 0;
+            s32 flip;
+            robj = HSD_RObjGetByType(jobj->robj, 0x40000000, 0);
+            if (robj == NULL) {
                 __assert(&lbl_801FF158, 0x8FF, &lbl_801FF178);
             }
-            if (*(u32 *) (p + 4) & 4) {
-                dir = 1;
+            flip = (robj->flags & 4) ? 1 : 0;
+            mtx_get_column(jobj->parent->mtx, 0, &parentX);
+            PSVECNormalize(&parentX, &parentX);
+            angle = PSVECDotProduct(&parentX, &xAxis);
+            if (angle >= lbl_80201BE8) {
+                angle = lbl_80201BD8;
+            } else if (angle <= lbl_80201C18) {
+                angle = lbl_80201C1C;
             } else {
-                dir = 0;
+                angle = acosf(angle);
             }
-            m = *(u8 **) (self + 0xC);
-            q = m + 0x44;
-            sp28[0] = ((f32 *) q)[0];
-            sp28[1] = ((f32 *) q)[4];
-            sp28[2] = ((f32 *) q)[8];
-            PSVECNormalize(sp28, sp28);
-            d = PSVECDotProduct(sp28, sp7C);
-            if (d >= lbl_80201BE8) {
-                d = lbl_80201BD8;
-            } else if (d <= lbl_80201C18) {
-                d = lbl_80201C1C;
-            } else {
-                d = acosf(d);
+            if (flip == 0) {
+                angle = -angle;
             }
-            if (dir == 0) {
-                d = -d;
+            if (lower != NULL && angle < lower->value) {
+                angle = lower->value;
+                limited = 1;
+            } else if (upper != NULL && angle > upper->value) {
+                angle = upper->value;
+                limited = 1;
             }
-            if (lo != NULL && d < ((f32 *) lo)[2]) {
-                d = ((f32 *) lo)[2];
-                hit = 1;
-            } else if (hi != NULL && ((f32 *) hi)[2] < d) {
-                d = ((f32 *) hi)[2];
-                hit = 1;
-            }
-            if (hit != 0) {
-                m = *(u8 **) (self + 0xC);
-                q = m + 0x44;
-                sp1C[0] = ((f32 *) m)[0x4C / 4];
-                sp1C[1] = ((f32 *) q)[6];
-                sp1C[2] = ((f32 *) q)[10];
-                PSMTXRotAxisRad(sp34, sp1C, q);
-                PSMTXMultVec(sp34, sp28, sp7C);
+            if (limited) {
+                mtx_get_column(jobj->parent->mtx, 2, &parentZ);
+                PSMTXRotAxisRad(rot, &parentZ, angle);
+                PSMTXMultVec(rot, &parentX, &xAxis);
             }
         }
-        m = *(u8 **) (self + 0xC);
-        q = m + 0x44;
-        sp64[0] = ((f32 *) m)[0x4C / 4];
-        sp64[1] = ((f32 *) q)[6];
-        sp64[2] = ((f32 *) q)[10];
-        PSVECCrossProduct(sp64, sp7C, sp70);
-        d = lbl_80201BE8 / (lbl_80201C04 + PSVECDotProduct(sp70, sp70));
-        if (d > lbl_80201BD8) {
-            r = __frsqrte(d);
-            r = lbl_80201BF0 * r * (lbl_80201C08 - ((f64) d * (r * r)));
-            r = lbl_80201BF0 * r * (lbl_80201C08 - ((f64) d * (r * r)));
-            r = lbl_80201BF0 * r * (lbl_80201C08 - ((f64) d * (r * r)));
-            y3 = (f32) ((f64) d * r);
-            d = y3;
-        }
-        PSVECScale(sp70, sp70, d);
-        PSVECCrossProduct(sp7C, sp70, sp64);
-        ((f32 *) self)[0x44 / 4] = sp7C[0] * sc.x;
-        ((f32 *) self)[0x54 / 4] = sp7C[1] * sc.x;
-        ((f32 *) self)[0x64 / 4] = sp7C[2] * sc.x;
-        ((f32 *) self)[0x48 / 4] = sp70[0] * sc.y;
-        ((f32 *) self)[0x58 / 4] = sp70[1] * sc.y;
-        ((f32 *) self)[0x68 / 4] = sp70[2] * sc.y;
-        ((f32 *) self)[0x4C / 4] = sp64[0] * sc.z;
-        ((f32 *) self)[0x5C / 4] = sp64[1] * sc.z;
-        ((f32 *) self)[0x6C / 4] = sp64[2] * sc.z;
-        ((f32 *) self)[0x50 / 4] = sp94[0];
-        ((f32 *) self)[0x60 / 4] = sp94[1];
-        ((f32 *) self)[0x70 / 4] = sp94[2];
     }
+    mtx_get_column(jobj->parent->mtx, 2, &zAxis);
+    PSVECCrossProduct(&zAxis, &xAxis, &yAxis);
+    vec_normalize(&yAxis, &yAxis);
+    PSVECCrossProduct(&xAxis, &yAxis, &zAxis);
+    jobj->mtx[0][0] = xAxis.x * scale.x;
+    jobj->mtx[1][0] = xAxis.y * scale.x;
+    jobj->mtx[2][0] = xAxis.z * scale.x;
+    jobj->mtx[0][1] = yAxis.x * scale.y;
+    jobj->mtx[1][1] = yAxis.y * scale.y;
+    jobj->mtx[2][1] = yAxis.z * scale.y;
+    jobj->mtx[0][2] = zAxis.x * scale.z;
+    jobj->mtx[1][2] = zAxis.y * scale.z;
+    jobj->mtx[2][2] = zAxis.z * scale.z;
+    jobj->mtx[0][3] = pos.x;
+    jobj->mtx[1][3] = pos.y;
+    jobj->mtx[2][3] = pos.z;
 }
 
 extern void resolveIKJoint1(void *);
