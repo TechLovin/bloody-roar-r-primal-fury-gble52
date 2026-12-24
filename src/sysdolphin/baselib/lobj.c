@@ -530,6 +530,19 @@ static inline void add_active_light(HSD_LObj *lobj) {
     lbl_801F99D0[idx] = (s32)lobj;
     lobj->id = HSD_Index2LightID(idx);
 }
+static inline HSD_LObj *get_active_by_id(HSD_LObj **active_lights, s32 id) {
+    s32 i = HSD_LightID2Index(id);
+    if (i >= 0 && i < 9) {
+        return active_lights[i];
+    }
+    return NULL;
+}
+static inline HSD_LObj *get_active_by_index(HSD_LObj **active_lights, s32 i) {
+    if (i >= 0 && i < 8) {
+        return active_lights[i];
+    }
+    return NULL;
+}
 static inline void activate_light(HSD_LObj **active_lights, HSD_LObj *lobj) {
     extern s32 lbl_801FFEE8;
     extern s32 HSD_Index2LightID(u32);
