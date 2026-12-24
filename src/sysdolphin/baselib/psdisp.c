@@ -329,6 +329,36 @@ extern void GXSetLineWidth(u8, s32);
 extern void GXSetPointSize(u8, s32);
 extern void GXBegin(s32, s32, u16);
 
+typedef struct HSD_Obj {
+    void *parent;
+    u16 ref_count;
+    u16 ref_count_individual;
+} HSD_Obj;
+#define HSD_OBJ(o) ((HSD_Obj *) (o))
+#define HSD_OBJ_NOREF ((u16) -1)
+
+static inline void ref_INC(void *o) {
+    if (o != NULL) {
+        HSD_OBJ(o)->ref_count++;
+        if (!(HSD_OBJ(o)->ref_count != HSD_OBJ_NOREF)) {
+            __assert("object.h", 0x5D, "HSD_OBJ(o)->ref_count != HSD_OBJ_NOREF");
+        }
+    }
+}
+
+/* Corners of a quad, one row for each flip and rotation. */
+u8 texCoords[16][2] __attribute__((aligned(32))) = {
+    { 0, 1 }, { 0, 0 }, { 1, 0 }, { 1, 1 },
+    { 1, 1 }, { 1, 0 }, { 0, 0 }, { 0, 1 },
+    { 0, 0 }, { 0, 1 }, { 1, 1 }, { 1, 0 },
+    { 1, 0 }, { 1, 1 }, { 0, 1 }, { 0, 0 },
+};
+
+Mtx viewMtx;
+Mtx viewInv;
+f32 projection[7];
+f32 projView[2][4];     /* projection * viewMtx */
+
 static inline void GXPosition3f32(f32 x, f32 y, f32 z) {
     GXWGFifoF.f32 = x;
     GXWGFifoF.f32 = y;
@@ -1156,7 +1186,6 @@ void psDispParticles(int arg0, unsigned int arg1) {
     HSD_Particle *head;
     GXTexObj texobj;
     HSD_Tlut tlut;
-    PSCamera *cam = &lbl_801FCC98;
     char *base = lbl_801A8460;
     HSD_Particle *p;
     u32 *form;
@@ -1244,36 +1273,36 @@ void psDispParticles(int arg0, unsigned int arg1) {
                 lbl_802000AC = -1;
                 GXSetZCompLoc(0);
 
-                HSD_CObjGetViewingMtx(HSD_CObjGetCurrent(), cam->view);
-                PSMTXInverse(cam->view, cam->inv);
-                GXGetProjectionv(cam->proj);
-                if (0.0f == cam->proj[0]) {
-                    cam->projview[0][0] = cam->proj[1] * cam->view[0][0] + cam->proj[2] * cam->view[2][0];
-                    cam->projview[0][1] = cam->proj[1] * cam->view[0][1] + cam->proj[2] * cam->view[2][1];
-                    cam->projview[0][2] = cam->proj[1] * cam->view[0][2] + cam->proj[2] * cam->view[2][2];
-                    cam->projview[0][3] = cam->proj[1] * cam->view[0][3] + cam->proj[2] * cam->view[2][3];
-                    cam->projview[1][0] = cam->proj[3] * cam->view[1][0] + cam->proj[4] * cam->view[2][0];
-                    cam->projview[1][1] = cam->proj[3] * cam->view[1][1] + cam->proj[4] * cam->view[2][1];
-                    cam->projview[1][2] = cam->proj[3] * cam->view[1][2] + cam->proj[4] * cam->view[2][2];
-                    cam->projview[1][3] = cam->proj[3] * cam->view[1][3] + cam->proj[4] * cam->view[2][3];
+                HSD_CObjGetViewingMtx(HSD_CObjGetCurrent(), lbl_801FCC98.view);
+                PSMTXInverse(lbl_801FCC98.view, lbl_801FCC98.inv);
+                GXGetProjectionv(lbl_801FCC98.proj);
+                if (0.0f == lbl_801FCC98.proj[0]) {
+                    lbl_801FCC98.projview[0][0] = lbl_801FCC98.proj[1] * lbl_801FCC98.view[0][0] + lbl_801FCC98.proj[2] * lbl_801FCC98.view[2][0];
+                    lbl_801FCC98.projview[0][1] = lbl_801FCC98.proj[1] * lbl_801FCC98.view[0][1] + lbl_801FCC98.proj[2] * lbl_801FCC98.view[2][1];
+                    lbl_801FCC98.projview[0][2] = lbl_801FCC98.proj[1] * lbl_801FCC98.view[0][2] + lbl_801FCC98.proj[2] * lbl_801FCC98.view[2][2];
+                    lbl_801FCC98.projview[0][3] = lbl_801FCC98.proj[1] * lbl_801FCC98.view[0][3] + lbl_801FCC98.proj[2] * lbl_801FCC98.view[2][3];
+                    lbl_801FCC98.projview[1][0] = lbl_801FCC98.proj[3] * lbl_801FCC98.view[1][0] + lbl_801FCC98.proj[4] * lbl_801FCC98.view[2][0];
+                    lbl_801FCC98.projview[1][1] = lbl_801FCC98.proj[3] * lbl_801FCC98.view[1][1] + lbl_801FCC98.proj[4] * lbl_801FCC98.view[2][1];
+                    lbl_801FCC98.projview[1][2] = lbl_801FCC98.proj[3] * lbl_801FCC98.view[1][2] + lbl_801FCC98.proj[4] * lbl_801FCC98.view[2][2];
+                    lbl_801FCC98.projview[1][3] = lbl_801FCC98.proj[3] * lbl_801FCC98.view[1][3] + lbl_801FCC98.proj[4] * lbl_801FCC98.view[2][3];
                 } else {
-                    cam->projview[0][0] = cam->proj[1] * cam->view[0][0] + cam->proj[2];
-                    cam->projview[0][1] = cam->proj[1] * cam->view[0][1] + cam->proj[2];
-                    cam->projview[0][2] = cam->proj[1] * cam->view[0][2] + cam->proj[2];
-                    cam->projview[0][3] = cam->proj[1] * cam->view[0][3] + cam->proj[2];
-                    cam->projview[1][0] = cam->proj[3] * cam->view[1][0] + cam->proj[4];
-                    cam->projview[1][1] = cam->proj[3] * cam->view[1][1] + cam->proj[4];
-                    cam->projview[1][2] = cam->proj[3] * cam->view[1][2] + cam->proj[4];
-                    cam->projview[1][3] = cam->proj[3] * cam->view[1][3] + cam->proj[4];
+                    lbl_801FCC98.projview[0][0] = lbl_801FCC98.proj[1] * lbl_801FCC98.view[0][0] + lbl_801FCC98.proj[2];
+                    lbl_801FCC98.projview[0][1] = lbl_801FCC98.proj[1] * lbl_801FCC98.view[0][1] + lbl_801FCC98.proj[2];
+                    lbl_801FCC98.projview[0][2] = lbl_801FCC98.proj[1] * lbl_801FCC98.view[0][2] + lbl_801FCC98.proj[2];
+                    lbl_801FCC98.projview[0][3] = lbl_801FCC98.proj[1] * lbl_801FCC98.view[0][3] + lbl_801FCC98.proj[2];
+                    lbl_801FCC98.projview[1][0] = lbl_801FCC98.proj[3] * lbl_801FCC98.view[1][0] + lbl_801FCC98.proj[4];
+                    lbl_801FCC98.projview[1][1] = lbl_801FCC98.proj[3] * lbl_801FCC98.view[1][1] + lbl_801FCC98.proj[4];
+                    lbl_801FCC98.projview[1][2] = lbl_801FCC98.proj[3] * lbl_801FCC98.view[1][2] + lbl_801FCC98.proj[4];
+                    lbl_801FCC98.projview[1][3] = lbl_801FCC98.proj[3] * lbl_801FCC98.view[1][3] + lbl_801FCC98.proj[4];
                 }
-                lbl_80200094 = cam->inv[0][0] + cam->inv[0][1];
-                lbl_80200098 = cam->inv[0][0] - cam->inv[0][1];
-                lbl_8020009C = cam->inv[1][0] + cam->inv[1][1];
-                lbl_802000A0 = cam->inv[1][0] - cam->inv[1][1];
-                lbl_802000A4 = cam->inv[2][0] + cam->inv[2][1];
-                lbl_802000A8 = cam->inv[2][0] - cam->inv[2][1];
+                lbl_80200094 = lbl_801FCC98.inv[0][0] + lbl_801FCC98.inv[0][1];
+                lbl_80200098 = lbl_801FCC98.inv[0][0] - lbl_801FCC98.inv[0][1];
+                lbl_8020009C = lbl_801FCC98.inv[1][0] + lbl_801FCC98.inv[1][1];
+                lbl_802000A0 = lbl_801FCC98.inv[1][0] - lbl_801FCC98.inv[1][1];
+                lbl_802000A4 = lbl_801FCC98.inv[2][0] + lbl_801FCC98.inv[2][1];
+                lbl_802000A8 = lbl_801FCC98.inv[2][0] - lbl_801FCC98.inv[2][1];
 
-                GXLoadPosMtxImm(cam->view, 0);
+                GXLoadPosMtxImm(lbl_801FCC98.view, 0);
                 identity = lbl_8017B3B8;
                 GXLoadPosMtxImm(identity.m, 3);
                 lbl_802000C8 = 3;
@@ -1363,69 +1392,8 @@ void psDispParticles(int arg0, unsigned int arg1) {
                 }
             }
 
-            if (p->kind & 0x80000000) {
-                GXColor prim;
-                GXColor amb;
-                GXColor mat;
-                u8 *lobj;
-
-                getColorMatAmb(p, &mat, &amb);
-                if (p->kind & 0x80) {
-                    prim.r = prim.g = prim.b = 0xFF;
-                } else {
-                    getColorPrimEnv((u8 *) p, (u8 *) &prim, (u8 *) &mat);
-                    amb.r = (amb.r * prim.r) >> 8;
-                    amb.g = (amb.g * prim.g) >> 8;
-                    amb.b = (amb.b * prim.b) >> 8;
-                }
-                if (COLOR_RGB_NE(prim, lbl_802000B4)) {
-                    GXSetChanMatColor(0, lbl_802000B4 = prim);
-                }
-                lobj = HSD_LObjGetActiveByID(0x100);
-                if (lobj != NULL) {
-                    HSD_MulColor(&amb, lobj + 0x10, &amb);
-                } else {
-                    amb.r = amb.g = amb.b = 0;
-                }
-                if (COLOR_RGB_NE(amb, lbl_802000B8)) {
-                    GXSetChanAmbColor(0, lbl_802000B8 = amb);
-                }
-            }
-
-            {
-                GXColor prim;
-                GXColor env;
-                GXColor mat;
-                GXColor amb;
-
-                getColorPrimEnv((u8 *) p, (u8 *) &prim, (u8 *) &env);
-                if ((p->kind & 0x80) || (!(p->kind & 0x80000000) && !(p->kind & 0x100000))) {
-                    if (COLOR_NE(lbl_802000BC, prim)) {
-                        GXSetTevColor(1, lbl_802000BC = prim);
-                    }
-                    if (p->kind & 0x80) {
-                        if (COLOR_NE(lbl_802000C0, env)) {
-                            GXSetTevColor(2, lbl_802000C0 = env);
-                        }
-                    } else if (lbl_802000C0.r != 0 || lbl_802000C0.g != 0 || lbl_802000C0.b != 0 || lbl_802000C0.a != 0) {
-                        lbl_802000C0.r = lbl_802000C0.g = lbl_802000C0.b = lbl_802000C0.a = 0;
-                        GXSetTevColor(2, lbl_802000C0);
-                    }
-                }
-                if (p->kind & 0x80000000) {
-                    getColorMatAmb(p, &mat, &amb);
-                    if (p->kind & 0x80) {
-                        if (COLOR_NE(lbl_802000C4, mat)) {
-                            GXSetTevColor(3, lbl_802000C4 = mat);
-                        }
-                    } else {
-                        mat.a = (mat.a * prim.a) >> 8;
-                        if (COLOR_NE(lbl_802000C4, mat)) {
-                            GXSetTevColor(3, lbl_802000C4 = mat);
-                        }
-                    }
-                }
-            }
+            setupChanColor(p);
+            setupTevColor(p);
 
             {
                 u32 zmode = p->kind & 8;
@@ -1558,644 +1526,14 @@ void psDispParticles(int arg0, unsigned int arg1) {
 
             if (p->kind & 0x40000000) {
                 if (p->appsrt != NULL) {
-                    Mtx m;
-                    Vec scale;
-                    f32 lx, ly, lz;
-                    GXColor color;
-                    f32 x, y, z;
-                    f32 px, py, pz;
-                    u8 size;
-
-                    setCurrentMtx(3);
-                    updateAppSRT(p, m, &scale);
-                    x = p->appsrt->mmtx[0][0] * p->pos.x + p->appsrt->mmtx[0][1] * p->pos.y + p->appsrt->mmtx[0][2] * p->pos.z + p->appsrt->mmtx[0][3];
-                    y = p->appsrt->mmtx[1][0] * p->pos.x + p->appsrt->mmtx[1][1] * p->pos.y + p->appsrt->mmtx[1][2] * p->pos.z + p->appsrt->mmtx[1][3];
-                    z = p->appsrt->mmtx[2][0] * p->pos.x + p->appsrt->mmtx[2][1] * p->pos.y + p->appsrt->mmtx[2][2] * p->pos.z + p->appsrt->mmtx[2][3];
-                    if (p->kind & 4) {
-                        calcTornadoLastPos((u8 *) p, &lx, &ly, &lz);
-                        px = p->appsrt->mmtx[0][0] * lx + p->appsrt->mmtx[0][1] * ly + p->appsrt->mmtx[0][2] * lz + p->appsrt->mmtx[0][3];
-                        py = p->appsrt->mmtx[1][0] * lx + p->appsrt->mmtx[1][1] * ly + p->appsrt->mmtx[1][2] * lz + p->appsrt->mmtx[1][3];
-                        pz = p->appsrt->mmtx[2][0] * lx + p->appsrt->mmtx[2][1] * ly + p->appsrt->mmtx[2][2] * lz + p->appsrt->mmtx[2][3];
-                    } else {
-                        px = p->appsrt->mmtx[0][0] * (p->pos.x - p->vel.x) + p->appsrt->mmtx[0][1] * (p->pos.y - p->vel.y) + p->appsrt->mmtx[0][2] * (p->pos.z - p->vel.z) + p->appsrt->mmtx[0][3];
-                        py = p->appsrt->mmtx[1][0] * (p->pos.x - p->vel.x) + p->appsrt->mmtx[1][1] * (p->pos.y - p->vel.y) + p->appsrt->mmtx[1][2] * (p->pos.z - p->vel.z) + p->appsrt->mmtx[1][3];
-                        pz = p->appsrt->mmtx[2][0] * (p->pos.x - p->vel.x) + p->appsrt->mmtx[2][1] * (p->pos.y - p->vel.y) + p->appsrt->mmtx[2][2] * (p->pos.z - p->vel.z) + p->appsrt->mmtx[2][3];
-                    }
-                    size = p->size > 42.5 ? 255.0f : 6.0f * p->size;
-                    if (p->kind & 0x100000) {
-                        if (lbl_80200090 != size) {
-                            lbl_80200090 = size;
-                            GXSetLineWidth(size, 5);
-                        }
-                        getVtxColor(p, &color);
-                        if (p->kind & 0x400) {
-                            setVtxDesc(2);
-                            GXBegin(0xA8, 2, 2);
-                        } else {
-                            setVtxDesc(3);
-                            GXBegin(0xA8, 3, 2);
-                        }
-                        GXPosition3f32(px, py, pz);
-                        GXColor4u8(color.r, color.g, color.b, color.a * p->trail);
-                        if (p->kind & 0x400) {
-                            GXTexCoord1x8(0);
-                        }
-                        GXPosition3f32(x, y, z);
-                        GXColor4u8(color.r, color.g, color.b, color.a);
-                        if (p->kind & 0x400) {
-                            GXTexCoord1x8(1);
-                        }
-                    } else {
-                        if (lbl_8020008C != size) {
-                            lbl_8020008C = size;
-                            GXSetPointSize(size, 5);
-                        }
-                        if (p->kind & 0x400) {
-                            setVtxDesc(0);
-                            GXBegin(0xB8, 0, 1);
-                        } else {
-                            setVtxDesc(1);
-                            GXBegin(0xB8, 1, 1);
-                        }
-                        GXPosition3f32(x, y, z);
-                        if (p->kind & 0x400) {
-                            GXTexCoord1x8(1);
-                        }
-                    }
-                } else if (p->kind & 0x100000) {
-                    f32 lx, ly, lz;
-                    GXColor color;
-                    f32 size;
-
-                    setCurrentMtx(0);
-                    size = p->size > 42.5 ? 255.0f : 6.0f * p->size;
-                    if (lbl_80200090 != (u8) size) {
-                        lbl_80200090 = (u8) size;
-                        GXSetLineWidth(size, 5);
-                    }
-                    if (p->kind & 4) {
-                        calcTornadoLastPos((u8 *) p, &lx, &ly, &lz);
-                    } else {
-                        lx = p->pos.x - p->vel.x;
-                        ly = p->pos.y - p->vel.y;
-                        lz = p->pos.z - p->vel.z;
-                    }
-                    getVtxColor(p, &color);
-                    if (p->kind & 0x400) {
-                        setVtxDesc(2);
-                        GXBegin(0xA8, 2, 2);
-                    } else {
-                        setVtxDesc(3);
-                        GXBegin(0xA8, 3, 2);
-                    }
-                    GXPosition3f32(lx, ly, lz);
-                    GXColor4u8(color.r, color.g, color.b, color.a * p->trail);
-                    if (p->kind & 0x400) {
-                        GXTexCoord1x8(0);
-                    }
-                    GXPosition3f32(p->pos.x, p->pos.y, p->pos.z);
-                    GXColor4u8(color.r, color.g, color.b, color.a);
-                    if (p->kind & 0x400) {
-                        GXTexCoord1x8(1);
-                    }
+                    dispPointAppSRT(p);
                 } else {
-                    f32 size;
-
-                    setCurrentMtx(0);
-                    size = p->size > 42.5 ? 255.0f : 6.0f * p->size;
-                    if (lbl_8020008C != (u8) size) {
-                        lbl_8020008C = (u8) size;
-                        GXSetPointSize(size, 5);
-                    }
-                    if (p->kind & 0x400) {
-                        setVtxDesc(0);
-                        GXBegin(0xB8, 0, 1);
-                    } else {
-                        setVtxDesc(1);
-                        GXBegin(0xB8, 1, 1);
-                    }
-                    GXPosition3f32(p->pos.x, p->pos.y, p->pos.z);
-                    if (p->kind & 0x400) {
-                        GXTexCoord1x8(1);
-                    }
+                    dispPoint(p);
                 }
             } else if (p->appsrt != NULL) {
-                Mtx m;
-                Vec scale;
-                f32 lx, ly, lz;
-                f32 x, y, z;
-                f32 px, py, pz;
-                f32 ax, ay, bx, by;
-                f32 sy;
-                f32 angle;
-
-                updateAppSRT(p, m, &scale);
-                PSMTXCopy(p->appsrt->mmtx, m);
-                x = m[0][0] * p->pos.x + m[0][1] * p->pos.y + m[0][2] * p->pos.z + m[0][3];
-                y = m[1][0] * p->pos.x + m[1][1] * p->pos.y + m[1][2] * p->pos.z + m[1][3];
-                z = m[2][0] * p->pos.x + m[2][1] * p->pos.y + m[2][2] * p->pos.z + m[2][3];
-                if (p->kind & 4) {
-                    calcTornadoLastPos((u8 *) p, &lx, &ly, &lz);
-                    px = m[0][0] * lx + m[0][1] * ly + m[0][2] * lz + m[0][3];
-                    py = m[1][0] * lx + m[1][1] * ly + m[1][2] * lz + m[1][3];
-                    pz = m[2][0] * lx + m[2][1] * ly + m[2][2] * lz + m[2][3];
-                } else {
-                    px = m[0][0] * (p->pos.x - p->vel.x) + m[0][1] * (p->pos.y - p->vel.y) + m[0][2] * (p->pos.z - p->vel.z) + m[0][3];
-                    py = m[1][0] * (p->pos.x - p->vel.x) + m[1][1] * (p->pos.y - p->vel.y) + m[1][2] * (p->pos.z - p->vel.z) + m[1][3];
-                    pz = m[2][0] * (p->pos.x - p->vel.x) + m[2][1] * (p->pos.y - p->vel.y) + m[2][2] * (p->pos.z - p->vel.z) + m[2][3];
-                }
-                m[0][0] *= p->size;
-                m[1][0] *= p->size;
-                m[2][0] *= p->size;
-                m[0][1] *= p->size;
-                m[1][1] *= p->size;
-                m[2][1] *= p->size;
-                m[0][2] *= p->size;
-                m[1][2] *= p->size;
-                m[2][2] *= p->size;
-
-                bx = p->appsrt->size_x * p->size;
-                sy = p->appsrt->size_y * p->size;
-                if (form == NULL) {
-                    ax = bx;
-                    ay = sy;
-                    by = -sy;
-                } else {
-                    ax = bx;
-                    ay = 0.0f;
-                    bx = 0.0f;
-                    by = -sy;
-                }
-
-                if ((p->kind & 0x100000) || (p->kind & 0x200000)) {
-                    f32 dx, dy;
-                    if (0.0f == cam->proj[0]) {
-                        f32 lx, ly, lz;
-                        f32 w, lw;
-                        f32 m00, m01, m02, m03, m10, m11, m12, m13;
-                        if (p->kind & 4) {
-                            calcTornadoLastPos((u8 *) p, &lx, &ly, &lz);
-                        } else {
-                            lx = p->pos.x - p->vel.x;
-                            ly = p->pos.y - p->vel.y;
-                            lz = p->pos.z - p->vel.z;
-                        }
-                        lw = -1.0f / (p->appsrt->mmtx[2][0] * lx + p->appsrt->mmtx[2][1] * ly + p->appsrt->mmtx[2][2] * lz + p->appsrt->mmtx[2][3]);
-                        w = -1.0f / (p->appsrt->mmtx[2][0] * p->pos.x + p->appsrt->mmtx[2][1] * p->pos.y + p->appsrt->mmtx[2][2] * p->pos.z + p->appsrt->mmtx[2][3]);
-                        m00 = cam->proj[1] * p->appsrt->mmtx[0][0] + cam->proj[2] * p->appsrt->mmtx[2][0];
-                        m01 = cam->proj[1] * p->appsrt->mmtx[0][1] + cam->proj[2] * p->appsrt->mmtx[2][1];
-                        m02 = cam->proj[1] * p->appsrt->mmtx[0][2] + cam->proj[2] * p->appsrt->mmtx[2][2];
-                        m03 = cam->proj[1] * p->appsrt->mmtx[0][3] + cam->proj[2] * p->appsrt->mmtx[2][3];
-                        m10 = cam->proj[3] * p->appsrt->mmtx[1][0] + cam->proj[4] * p->appsrt->mmtx[2][0];
-                        m11 = cam->proj[3] * p->appsrt->mmtx[1][1] + cam->proj[4] * p->appsrt->mmtx[2][1];
-                        m12 = cam->proj[3] * p->appsrt->mmtx[1][2] + cam->proj[4] * p->appsrt->mmtx[2][2];
-                        m13 = cam->proj[3] * p->appsrt->mmtx[1][3] + cam->proj[4] * p->appsrt->mmtx[2][3];
-                        dx = w * (m00 * p->pos.x + m01 * p->pos.y + m02 * p->pos.z + m03) - lw * (m00 * lx + m01 * ly + m02 * lz + m03);
-                        dy = w * (m10 * p->pos.x + m11 * p->pos.y + m12 * p->pos.z + m13) - lw * (m10 * lx + m11 * ly + m12 * lz + m13);
-                    } else {
-                        f32 lx, ly, lz;
-                        f32 m00, m01, m02, m10, m11, m12;
-                        m00 = cam->proj[1] * p->appsrt->mmtx[0][0] + cam->proj[2];
-                        m01 = cam->proj[1] * p->appsrt->mmtx[0][1] + cam->proj[2];
-                        m02 = cam->proj[1] * p->appsrt->mmtx[0][2] + cam->proj[2];
-                        m10 = cam->proj[3] * p->appsrt->mmtx[1][0] + cam->proj[4];
-                        m11 = cam->proj[3] * p->appsrt->mmtx[1][1] + cam->proj[4];
-                        m12 = cam->proj[3] * p->appsrt->mmtx[1][2] + cam->proj[4];
-                        if (p->kind & 4) {
-                            calcTornadoLastPos((u8 *) p, &lx, &ly, &lz);
-                            dx = m00 * (p->pos.x - lx) + m01 * (p->pos.y - ly) + m02 * (p->pos.z - lz);
-                            dy = m10 * (p->pos.x - lx) + m11 * (p->pos.y - ly) + m12 * (p->pos.z - lz);
-                        } else {
-                            dx = m00 * p->vel.x + m01 * p->vel.y + m02 * p->vel.z;
-                            dy = m10 * p->vel.x + m11 * p->vel.y + m12 * p->vel.z;
-                        }
-                    }
-                    if (fabsf(dy) < 1.17549435e-38f) {
-                        if (-dx >= 0.0f) {
-                            angle = 1.5707963705062866f;
-                        } else {
-                            angle = -1.5707963705062866f;
-                        }
-                    } else {
-                        angle = atan2(-dx, dy);
-                    }
-                    if (p->kind & 0x200000) {
-                        angle += p->rotate;
-                    }
-                } else {
-                    angle = p->rotate;
-                }
-
-                if (fabsf(angle) > 0.01) {
-                    f32 c = cos(angle);
-                    f32 s = sin(angle);
-                    f32 t;
-                    t = ax;
-                    ax = c * ax - s * ay;
-                    ay = s * t + c * ay;
-                    t = bx;
-                    bx = c * bx - s * by;
-                    by = s * t + c * by;
-                }
-
-                setCurrentMtx(3);
-                if (p->kind & 0x100000) {
-                    GXColor color;
-                    getVtxColor(p, &color);
-                    if (form == NULL) {
-                        if (p->kind & 0x400) {
-                            setVtxDesc(2);
-                            GXBegin(0x80, 2, 4);
-                        } else {
-                            setVtxDesc(3);
-                            GXBegin(0x80, 3, 4);
-                        }
-                        GXPosition3f32(-ax + px, -ay + py, pz);
-                        GXColor4u8(color.r, color.g, color.b, color.a * p->trail);
-                        if (p->kind & 0x400) {
-                            GXTexCoord1x8((p->kind >> 16) & 0xC);
-                        }
-                        GXPosition3f32(-bx + x, -by + y, z);
-                        GXColor4u8(color.r, color.g, color.b, color.a);
-                        if (p->kind & 0x400) {
-                            GXTexCoord1x8(((p->kind >> 16) & 0xC) + 1);
-                        }
-                        GXPosition3f32(ax + x, ay + y, z);
-                        GXColor4u8(color.r, color.g, color.b, color.a);
-                        if (p->kind & 0x400) {
-                            GXTexCoord1x8(((p->kind >> 16) & 0xC) + 2);
-                        }
-                        GXPosition3f32(bx + px, by + py, pz);
-                        GXColor4u8(color.r, color.g, color.b, color.a * p->trail);
-                        if (p->kind & 0x400) {
-                            GXTexCoord1x8(((p->kind >> 16) & 0xC) + 3);
-                        }
-                    } else {
-                        f32 fade = 255.0f * (1.0f - p->trail);
-                        f32 len = sqrtf(bx * bx + by * by);
-                        f32 stretch;
-                        f32 *vtx;
-                        u32 n;
-                        if (fabsf(len) < 1.17549435e-38f) {
-                            goto next;
-                        }
-                        stretch = vecLength(x - px, y - py, z - pz) / len;
-                        if (stretch < 1.0f) {
-                            stretch = 1.0f;
-                        }
-                        bx *= stretch;
-                        by *= stretch;
-                        n = *form;
-                        vtx = (f32 *) (form + 1);
-                        while (n != 0) {
-                            s32 prim = ((u8 *) vtx)[0];
-                            s32 count = ((u8 *) vtx)[1];
-                            int j;
-                            vtx++;
-                            if (p->kind & 0x400) {
-                                setVtxDesc(5);
-                                GXBegin(prim, 5, count);
-                            } else {
-                                setVtxDesc(3);
-                                GXBegin(prim, 3, count);
-                            }
-                            for (j = 0; j < count; j++) {
-                                f32 u, v, fx, fy;
-                                s32 alpha;
-                                u = vtx[0];
-                                fx = 2.0f * (u - 0.5f);
-                                if (p->kind & 0x40000) {
-                                    u = 1.0f - u;
-                                }
-                                v = vtx[1];
-                                alpha = 255.0f - v * fade;
-                                if (alpha < 0) {
-                                    alpha = 0;
-                                }
-                                if (alpha > 0xFF) {
-                                    alpha = 0xFF;
-                                }
-                                fy = 2.0f * (v - 0.5f);
-                                if (p->kind & 0x80000) {
-                                    v = 1.0f - v;
-                                }
-                                vtx += 2;
-                                GXPosition3f32(ax * fx + x + bx * fy, ay * fx + y + by * fy, z);
-                                GXColor4u8(color.r, color.g, color.b, alpha);
-                                if (p->kind & 0x400) {
-                                    GXTexCoord2f32(u, v);
-                                }
-                            }
-                            n--;
-                        }
-                    }
-                } else if (form == NULL) {
-                    if (p->kind & 0x400) {
-                        setVtxDesc(0);
-                        GXBegin(0x80, 0, 4);
-                    } else {
-                        setVtxDesc(1);
-                        GXBegin(0x80, 1, 4);
-                    }
-                    GXPosition3f32(-ax + x, -ay + y, z);
-                    if (p->kind & 0x400) {
-                        GXTexCoord1x8((p->kind >> 16) & 0xC);
-                    }
-                    GXPosition3f32(-bx + x, -by + y, z);
-                    if (p->kind & 0x400) {
-                        GXTexCoord1x8(((p->kind >> 16) & 0xC) + 1);
-                    }
-                    GXPosition3f32(ax + x, ay + y, z);
-                    if (p->kind & 0x400) {
-                        GXTexCoord1x8(((p->kind >> 16) & 0xC) + 2);
-                    }
-                    GXPosition3f32(bx + x, by + y, z);
-                    if (p->kind & 0x400) {
-                        GXTexCoord1x8(((p->kind >> 16) & 0xC) + 3);
-                    }
-                } else {
-                    u32 n = *form;
-                    f32 *vtx = (f32 *) (form + 1);
-                    while (n != 0) {
-                        s32 prim = ((u8 *) vtx)[0];
-                        s32 count = ((u8 *) vtx)[1];
-                        int j;
-                        vtx++;
-                        if (p->kind & 0x400) {
-                            setVtxDesc(4);
-                            GXBegin(prim, 4, count);
-                        } else {
-                            setVtxDesc(1);
-                            GXBegin(prim, 1, count);
-                        }
-                        for (j = 0; j < count; j++) {
-                            f32 u, v, fx, fy;
-                            u = vtx[0];
-                            fx = 2.0f * (u - 0.5f);
-                            if (p->kind & 0x40000) {
-                                u = 1.0f - u;
-                            }
-                            v = vtx[1];
-                            fy = 2.0f * (v - 0.5f);
-                            if (p->kind & 0x80000) {
-                                v = 1.0f - v;
-                            }
-                            vtx += 2;
-                            GXPosition3f32(ax * fx + x + bx * fy, ay * fx + y + by * fy, z);
-                            if (p->kind & 0x400) {
-                                GXTexCoord2f32(u, v);
-                            }
-                        }
-                        n--;
-                    }
-                }
+                dispFormAppSRT(p, form);
             } else {
-                f32 x, y, z;
-                f32 ax, ay, az, bx, by, bz;
-                f32 angle;
-
-                x = p->pos.x;
-                y = p->pos.y;
-                z = p->pos.z;
-                if (form != NULL) {
-                    ax = cam->inv[0][0] * p->size;
-                    ay = cam->inv[1][0] * p->size;
-                    az = cam->inv[2][0] * p->size;
-                    bx = -cam->inv[0][1] * p->size;
-                    by = -cam->inv[1][1] * p->size;
-                    bz = -cam->inv[2][1] * p->size;
-                } else {
-                    ax = lbl_80200094 * p->size;
-                    bx = lbl_80200098 * p->size;
-                    ay = lbl_8020009C * p->size;
-                    by = lbl_802000A0 * p->size;
-                    az = lbl_802000A4 * p->size;
-                    bz = lbl_802000A8 * p->size;
-                }
-
-                if ((p->kind & 0x100000) || (p->kind & 0x200000)) {
-                    f32 dx, dy;
-                    if (0.0f == cam->proj[0]) {
-                        f32 lx, ly, lz;
-                        f32 w, lw;
-                        if (p->kind & 4) {
-                            calcTornadoLastPos((u8 *) p, &lx, &ly, &lz);
-                        } else {
-                            lx = p->pos.x - p->vel.x;
-                            ly = p->pos.y - p->vel.y;
-                            lz = p->pos.z - p->vel.z;
-                        }
-                        w = -1.0f / (cam->view[2][0] * p->pos.x + cam->view[2][1] * p->pos.y + cam->view[2][2] * p->pos.z + cam->view[2][3]);
-                        lw = -1.0f / (cam->view[2][0] * lx + cam->view[2][1] * ly + cam->view[2][2] * lz + cam->view[2][3]);
-                        dx = w * (cam->projview[0][0] * p->pos.x + cam->projview[0][1] * p->pos.y + cam->projview[0][2] * p->pos.z + cam->projview[0][3]) - lw * (cam->projview[0][0] * lx + cam->projview[0][1] * ly + cam->projview[0][2] * lz + cam->projview[0][3]);
-                        dy = w * (cam->projview[1][0] * p->pos.x + cam->projview[1][1] * p->pos.y + cam->projview[1][2] * p->pos.z + cam->projview[1][3]) - lw * (cam->projview[1][0] * lx + cam->projview[1][1] * ly + cam->projview[1][2] * lz + cam->projview[1][3]);
-                    } else if (p->kind & 4) {
-                        f32 lx, ly, lz;
-                        calcTornadoLastPos((u8 *) p, &lx, &ly, &lz);
-                        dx = cam->projview[0][0] * (p->pos.x - lx) + cam->projview[0][1] * (p->pos.y - ly) + cam->projview[0][2] * (p->pos.z - lz);
-                        dy = cam->projview[1][0] * (p->pos.x - lx) + cam->projview[1][1] * (p->pos.y - ly) + cam->projview[1][2] * (p->pos.z - lz);
-                    } else {
-                        dx = cam->projview[0][0] * p->vel.x + cam->projview[0][1] * p->vel.y + cam->projview[0][2] * p->vel.z;
-                        dy = cam->projview[1][0] * p->vel.x + cam->projview[1][1] * p->vel.y + cam->projview[1][2] * p->vel.z;
-                    }
-                    if (fabsf(dy) < 1.17549435e-38f) {
-                        if (dx >= 0.0f) {
-                            angle = 1.5707963705062866f;
-                        } else {
-                            angle = -1.5707963705062866f;
-                        }
-                    } else {
-                        angle = atan2(dx, dy);
-                    }
-                    if (p->kind & 0x200000) {
-                        angle += p->rotate;
-                    }
-                } else {
-                    angle = p->rotate;
-                }
-
-                if (fabsf(angle) > 0.01) {
-                    Mtx rot;
-                    Vec axis;
-                    f32 tx, ty, tz;
-                    axis.x = ay * bz - az * by;
-                    axis.y = az * bx - ax * bz;
-                    axis.z = ax * by - ay * bx;
-                    PSMTXRotAxisRad(rot, &axis, angle);
-                    tx = rot[0][0] * ax + rot[0][1] * ay + rot[0][2] * az;
-                    ty = rot[1][0] * ax + rot[1][1] * ay + rot[1][2] * az;
-                    tz = rot[2][0] * ax + rot[2][1] * ay + rot[2][2] * az;
-                    ax = tx;
-                    ay = ty;
-                    az = tz;
-                    tx = rot[0][0] * bx + rot[0][1] * by + rot[0][2] * bz;
-                    ty = rot[1][0] * bx + rot[1][1] * by + rot[1][2] * bz;
-                    tz = rot[2][0] * bx + rot[2][1] * by + rot[2][2] * bz;
-                    bx = tx;
-                    by = ty;
-                    bz = tz;
-                }
-
-                setCurrentMtx(0);
-                if (p->kind & 0x100000) {
-                    GXColor color;
-                    f32 lx, ly, lz;
-                    if (p->kind & 4) {
-                        calcTornadoLastPos((u8 *) p, &lx, &ly, &lz);
-                    } else {
-                        lx = x - p->vel.x;
-                        ly = y - p->vel.y;
-                        lz = z - p->vel.z;
-                    }
-                    getVtxColor(p, &color);
-                    if (form == NULL) {
-                        if (p->kind & 0x400) {
-                            setVtxDesc(2);
-                            GXBegin(0x80, 2, 4);
-                        } else {
-                            setVtxDesc(3);
-                            GXBegin(0x80, 3, 4);
-                        }
-                        GXPosition3f32(lx - ax, ly - ay, lz - az);
-                        GXColor4u8(color.r, color.g, color.b, color.a * p->trail);
-                        if (p->kind & 0x400) {
-                            GXTexCoord1x8((p->kind >> 16) & 0xC);
-                        }
-                        GXPosition3f32(x - bx, y - by, z - bz);
-                        GXColor4u8(color.r, color.g, color.b, color.a);
-                        if (p->kind & 0x400) {
-                            GXTexCoord1x8(((p->kind >> 16) & 0xC) + 1);
-                        }
-                        GXPosition3f32(x + ax, y + ay, z + az);
-                        GXColor4u8(color.r, color.g, color.b, color.a);
-                        if (p->kind & 0x400) {
-                            GXTexCoord1x8(((p->kind >> 16) & 0xC) + 2);
-                        }
-                        GXPosition3f32(lx + bx, ly + by, lz + bz);
-                        GXColor4u8(color.r, color.g, color.b, color.a * p->trail);
-                        if (p->kind & 0x400) {
-                            GXTexCoord1x8(((p->kind >> 16) & 0xC) + 3);
-                        }
-                    } else {
-                        f32 fade = 255.0f * (1.0f - p->trail);
-                        f32 len = sqrtf(bx * bx + by * by + bz * bz);
-                        f32 stretch;
-                        f32 *vtx;
-                        u32 n;
-                        if (fabsf(len) < 1.17549435e-38f) {
-                            goto next;
-                        }
-                        stretch = vecLength(x - lx, y - ly, z - lz) / len;
-                        if (stretch < 1.0f) {
-                            stretch = 1.0f;
-                        }
-                        bx *= stretch;
-                        by *= stretch;
-                        bz *= stretch;
-                        n = *form;
-                        vtx = (f32 *) (form + 1);
-                        while (n != 0) {
-                            s32 prim = ((u8 *) vtx)[0];
-                            s32 count = ((u8 *) vtx)[1];
-                            int j;
-                            vtx++;
-                            if (p->kind & 0x400) {
-                                setVtxDesc(5);
-                                GXBegin(prim, 5, count);
-                            } else {
-                                setVtxDesc(3);
-                                GXBegin(prim, 3, count);
-                            }
-                            for (j = 0; j < count; j++) {
-                                f32 u, v, fx, fy;
-                                s32 alpha;
-                                u = vtx[0];
-                                fx = 2.0f * (u - 0.5f);
-                                if (p->kind & 0x40000) {
-                                    u = 1.0f - u;
-                                }
-                                v = vtx[1];
-                                alpha = 255.0f - v * fade;
-                                if (alpha < 0) {
-                                    alpha = 0;
-                                }
-                                if (alpha > 0xFF) {
-                                    alpha = 0xFF;
-                                }
-                                fy = 2.0f * (v - 0.5f);
-                                if (p->kind & 0x80000) {
-                                    v = 1.0f - v;
-                                }
-                                vtx += 2;
-                                GXPosition3f32(ax * fx + x + bx * fy, ay * fx + y + by * fy, az * fx + z + bz * fy);
-                                GXColor4u8(color.r, color.g, color.b, alpha);
-                                if (p->kind & 0x400) {
-                                    GXTexCoord2f32(u, v);
-                                }
-                            }
-                            n--;
-                        }
-                    }
-                } else if (form == NULL) {
-                    if (p->kind & 0x400) {
-                        setVtxDesc(0);
-                        GXBegin(0x80, 0, 4);
-                    } else {
-                        setVtxDesc(1);
-                        GXBegin(0x80, 1, 4);
-                    }
-                    GXPosition3f32(x - ax, y - ay, z - az);
-                    if (p->kind & 0x400) {
-                        GXTexCoord1x8((p->kind >> 16) & 0xC);
-                    }
-                    GXPosition3f32(x - bx, y - by, z - bz);
-                    if (p->kind & 0x400) {
-                        GXTexCoord1x8(((p->kind >> 16) & 0xC) + 1);
-                    }
-                    GXPosition3f32(x + ax, y + ay, z + az);
-                    if (p->kind & 0x400) {
-                        GXTexCoord1x8(((p->kind >> 16) & 0xC) + 2);
-                    }
-                    GXPosition3f32(x + bx, y + by, z + bz);
-                    if (p->kind & 0x400) {
-                        GXTexCoord1x8(((p->kind >> 16) & 0xC) + 3);
-                    }
-                } else {
-                    u32 n = *form;
-                    f32 *vtx = (f32 *) (form + 1);
-                    while (n != 0) {
-                        s32 prim = ((u8 *) vtx)[0];
-                        s32 count = ((u8 *) vtx)[1];
-                        int j;
-                        vtx++;
-                        if (p->kind & 0x400) {
-                            setVtxDesc(4);
-                            GXBegin(prim, 4, count);
-                        } else {
-                            setVtxDesc(1);
-                            GXBegin(prim, 1, count);
-                        }
-                        for (j = 0; j < count; j++) {
-                            f32 u, v, fx, fy;
-                            u = vtx[0];
-                            fx = 2.0f * (u - 0.5f);
-                            if (p->kind & 0x40000) {
-                                u = 1.0f - u;
-                            }
-                            v = vtx[1];
-                            fy = 2.0f * (v - 0.5f);
-                            if (p->kind & 0x80000) {
-                                v = 1.0f - v;
-                            }
-                            vtx += 2;
-                            GXPosition3f32(ax * fx + x + bx * fy, ay * fx + y + by * fy, az * fx + z + bz * fy);
-                            if (p->kind & 0x400) {
-                                GXTexCoord2f32(u, v);
-                            }
-                        }
-                        n--;
-                    }
-                }
+                dispForm(p, form);
             }
 next:
             lastKind = p->kind;
