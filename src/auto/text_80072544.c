@@ -565,25 +565,25 @@ u32 *fn_80072E4C(void *a0, u8 *a1, u32 *p) {
         break;
     case 13: {
         s32 link;
-        s32 pri;
+        c = (s8)(*p >> 8);
+        p = fn_8006CC18(a0, a1, &a, p);
+        w = *p;
+        t = fn_80072DE0(*a, c);
+        link = (w >> 16) & 0xFF;
+        GObj_SetupGXLink(*a, t, link, w);
+        p++;
+        break;
+    }
+    case 14: {
+        u32 link;
+        u32 pri;
         c = (s8)(*p >> 8);
         p = fn_8006CC18(a0, a1, &a, p);
         w = *p;
         t = fn_80072DE0(*a, c);
         link = (w >> 16) & 0xFF;
         pri = w & 0xFF;
-        GObj_SetupGXLink(*a, t, link, pri);
-        p++;
-        break;
-    }
-    case 14: {
-        s32 link;
-        c = (s8)(*p >> 8);
-        p = fn_8006CC18(a0, a1, &a, p);
-        w = *p;
-        t = fn_80072DE0(*a, c);
-        link = (w >> 16) & 0xFF;
-        fn_80162990(*a, t, link, w);
+        fn_80162990(*a, t, link, pri);
         p++;
         break;
     }
@@ -729,6 +729,38 @@ u32 *fn_800734E4(void *a0, u8 *a1, u32 *p) {
         break;
     }
     return p;
+}
+
+typedef struct ModelJoint {
+    u8 pad0[0xA8];
+    u8 *jobj;
+    u8 padAC[4];
+    s32 unkB0;
+} ModelJoint;
+
+typedef struct Model {
+    u8 pad0[0x1C];
+    u8 *archive;
+    u8 pad20[4];
+    s16 *jointTable;
+    u8 pad28[8];
+    void *root;
+    s32 jointCount;
+    ModelJoint *joints;
+} Model;
+
+static inline s32 getJointIndex(Model *model, s32 index) {
+    s16 *table = model->jointTable;
+    if (table == NULL) {
+        return -1;
+    }
+    if (*table <= 0) {
+        return -1;
+    }
+    if (index < *table) {
+        return index;
+    }
+    return -1;
 }
 
 unsigned int *fn_8007372C(void *a, void *b, unsigned int *c) {
