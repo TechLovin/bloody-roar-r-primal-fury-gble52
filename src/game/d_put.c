@@ -240,18 +240,12 @@ static inline void setVtxDescList(s32 *list) {
     }
 }
 
-static inline void effXluBegin(u16 *tex, u8 *node) {
-    void fn_80013BC4(void);
-    if (*tex == 0 && (node[7] & 0xF0)) {
-        fn_80013BC4();
-    }
+static inline s32 effIsLine(u8 type) {
+    return type == 1 || type == 2 || type == 6;
 }
 
-static inline void effXluEnd(u16 *tex, u8 *node) {
-    void fn_80013B80(void);
-    if (*tex == 0 && (node[7] & 0xF0)) {
-        fn_80013B80();
-    }
+static inline s32 effIsUntexturedXlu(u16 *tex, u8 *node) {
+    return *tex == 0 && (node[7] & 0xF0);
 }
 
 typedef struct Unk911F8 { struct Unk911F8 *prev; struct Unk911F8 *next; s32 a; u32 flags; s32 (*cb)(void); } Unk911F8;
@@ -4556,15 +4550,10 @@ void fn_800AE6FC(u8 *arg0, u32 arg1) {
     void GXSetTevSwapMode(s32, s32, s32);
     void GXSetTevDirect(s32);
     void fn_800AD4FC(void *, void *, u8);
-    void fn_800AD608(void *, void *, u8);
-    void fn_800ADC38(void *, void *, u8);
-    void fn_800ADECC(void *, void *, u8);
     void fn_800AE160(void *, void *, u8);
-    void fn_800AE328(void *, void *, u8);
     u8 *node;
     u8 prev;
     void *p;
-    u16 *tex;
     u8 *base = lbl_80196940;
     if (arg1 == 2) {
         node = *(u8 **)(arg0 + 0x2c);
@@ -4605,31 +4594,19 @@ void fn_800AE6FC(u8 *arg0, u32 arg1) {
                     fn_800AD4FC(node, p, prev);
                     break;
                 case 3:
-                    tex = (u16 *)(node + 0x26);
-                    effXluBegin(tex, node);
-                    fn_800AD608(node, p, prev);
-                    effXluEnd(tex, node);
+                    effDraw3(node, p, prev);
                     break;
                 case 4:
-                    tex = (u16 *)(node + 0x16);
-                    effXluBegin(tex, node);
-                    fn_800ADC38(node, p, prev);
-                    effXluEnd(tex, node);
+                    effDraw4(node, p, prev);
                     break;
                 case 5:
-                    tex = (u16 *)(node + 0x16);
-                    effXluBegin(tex, node);
-                    fn_800ADECC(node, p, prev);
-                    effXluEnd(tex, node);
+                    effDraw5(node, p, prev);
                     break;
                 case 6:
                     fn_800AE160(node, p, prev);
                     break;
                 case 7:
-                    tex = (u16 *)(node + 0x26);
-                    effXluBegin(tex, node);
-                    fn_800AE328(node, p, prev);
-                    effXluEnd(tex, node);
+                    effDraw7(node, p, prev);
                     break;
                 }
             }
