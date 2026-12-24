@@ -236,13 +236,13 @@ void fn_8003B9B0(u16 *arg0, s32 arg1, s32 arg2) {
     }
 }
 
-void fn_8003BBAC(u8 *arg0, s16 arg1, s16 arg2, s32 arg3) {
+void fn_8003BBAC(u8 *arg0, s32 arg1, s32 arg2, s32 arg3) {
     extern s32 fn_800248B4();
-    extern void fn_8003B9B0(void *, s16, s16, s32);
+    extern void fn_8003B9B0(void *, s32, s32, s32);
     extern void fn_800A6BB0(char *);
     extern void fn_800A71CC(s32, s32);
     extern void fn_800A73DC(s32);
-    extern void fn_800A76F0(s32, s32);
+    extern void fn_800A76F0(s16, s16);
     extern void sprintf(char *, char *, ...);
     extern char lbl_8017EF04[];
     extern char lbl_8017EF1C[];
