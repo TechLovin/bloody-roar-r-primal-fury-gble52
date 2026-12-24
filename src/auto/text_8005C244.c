@@ -15,9 +15,9 @@ typedef struct SelA {
 } SelA;
 
 /* GUESS: inlined twice in fn_80062E38 */
-static inline void requestReload(SelA *p) {
-    p->f138 = 0;
-    p->f130 |= 1;
+s32 fn_8008F5E8(s32, s32, s32, s32);
+static inline void playCharSound(s32 cmd, s32 id) {
+    fn_8008F5E8(cmd, id, 0, 0);
 }
 
 #define GS ((s32 *)&lbl_801AAFF8)
@@ -1714,8 +1714,8 @@ s32 fn_80062E38(void *arg0, s32 arg1) {
         case 4: {
             SelB *q;
             fn_8008F00C();
-            fn_8008F5E8(0x203, tbl->charOrder[FLD(rt, 0x16, s16)], 0, 0);
-            fn_8008F5E8(0x200, tbl->charOrder[FLD(rt, 0x16, s16)], 0, 0);
+            playCharSound(0x203, tbl->charOrder[FLD(rt, 0x16, s16)]);
+            playCharSound(0x200, tbl->charOrder[FLD(rt, 0x16, s16)]);
             q = p->f38;
             q->f4 &= 0xFFFF7FFF;
             q->f10 = q->f14 = p->f128;
@@ -1725,12 +1725,8 @@ s32 fn_80062E38(void *arg0, s32 arg1) {
         }
         case 7: {
             SelB *q;
-            s32 chara;
-            s32 voice;
             fn_8008F5E8(0x303, -1, 0x7F00, 0);
-            chara = FLD(rt, 0x18, s16);
-            voice = FLD(rt, 0x1A, s16);
-            fn_8008F5E8(0x300, tbl->voices[chara][voice], 0x7F00, 0);
+            fn_8008F5E8(0x300, tbl->voices[FLD(rt, 0x18, s16)][FLD(rt, 0x1A, s16)], 0x7F00, 0);
             q = p->f44;
             q->f4 &= 0xFFFF7FFF;
             q->f10 = q->f14 = p->f128;
@@ -1741,7 +1737,7 @@ s32 fn_80062E38(void *arg0, s32 arg1) {
         }
     } else if (lbl_801A8C34[10] & 0x800) {
         switch (p->f134) {
-        case 3:
+        case 8:
             break;
         case 4:
             fn_8008F00C();
