@@ -812,7 +812,7 @@ s32 fn_80038B48(Obj38B48 *arg0, u32 arg1) {
         arg0->h2A = *(s32 *)(lbl_801A8C14 + 4);
         arg0->h2C = lbl_801A8C14[8];
         arg0->h2E = lbl_801A8C14[9];
-        f = 57.29578f * *(f32 *)(lbl_801A8C14 + 0xC);
+        f = 57.295776f * *(f32 *)(lbl_801A8C14 + 0xC);
         arg0->h30 = (f > 0.0f) ? (s32)(f + 0.5f) : (s32)(f - 0.5f);
         arg0->h32 = lbl_801A8C14[0x10];
         arg0->h34 = lbl_801A8C14[0x11];

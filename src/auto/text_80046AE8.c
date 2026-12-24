@@ -369,7 +369,7 @@ void fn_800470E8(OwnA *o, InA *in, OutA *out) {
         p[2] = z;
         if (st != 2) {
             if (in->f2C < z) {
-                m->ents[idx].pos[2] = 0.5 * in->f2C;
+                m->ents[idx].pos[2] = 1.5 * in->f2C;
             }
         }
         m->ents[idx].flags |= 0x40;

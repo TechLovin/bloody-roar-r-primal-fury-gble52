@@ -3626,17 +3626,17 @@ s32 fn_8013C144(s32 arg0) {
     extern void fn_8016164C(M2C_UNK *, M2C_UNK, char *);
     switch (arg0) {
     case 30: return 0;
-    case 31: return 1;
-    case 32: return 2;
-    case 33: return 3;
-    case 34: return 4;
-    case 35: return 5;
-    case 36: return 6;
-    case 37: return 7;
-    case 38: return 8;
-    case 39: return 9;
-    case 40: return 10;
-    case 60: break;
+    case 33: return 1;
+    case 36: return 2;
+    case 39: return 3;
+    case 42: return 4;
+    case 45: return 5;
+    case 48: return 6;
+    case 51: return 7;
+    case 54: return 8;
+    case 57: return 9;
+    case 60: return 10;
+    case 31: break;
     }
     fn_8016164C(&lbl_801FF048, 0x740, lbl_801A580C);
     return -1;
@@ -4801,20 +4801,20 @@ void fn_8013E060(void *arg0, s32 arg1, f32 arg2) {
 void fn_8013E0C8(FnE0C8Obj *obj, u32 idx, f32 *val) {
     if (obj == NULL) return;
     switch (idx) {
-    case 0: obj->a->b[0] = 255.0 * *val; break;
-    case 1: obj->a->b[1] = 255.0 * *val; break;
-    case 2: obj->a->b[2] = 255.0 * *val; break;
-    case 3: obj->a->b[4] = 255.0 * *val; break;
-    case 4: obj->a->b[5] = 255.0 * *val; break;
-    case 5: obj->a->b[6] = 255.0 * *val; break;
-    case 6: obj->a->f = 1.0f - *val; break;
+    case 1: obj->a->b[0] = 255.0 * *val; break;
+    case 2: obj->a->b[1] = 255.0 * *val; break;
+    case 3: obj->a->b[2] = 255.0 * *val; break;
+    case 4: obj->a->b[4] = 255.0 * *val; break;
+    case 5: obj->a->b[5] = 255.0 * *val; break;
+    case 6: obj->a->b[6] = 255.0 * *val; break;
+    case 10: obj->a->f = 1.0f - *val; break;
     case 7: obj->a->b[8] = 255.0 * *val; break;
     case 8: obj->a->b[9] = 255.0 * *val; break;
     case 9: obj->a->b[10] = 255.0 * *val; break;
-    case 10: if (obj->b != NULL) obj->b[1] = 255.0 * *val; break;
-    case 11: if (obj->b != NULL) obj->b[2] = 255.0 * *val; break;
-    case 12: if (obj->b != NULL) obj->b[3] = 255.0 * *val; break;
-    case 13: break;
+    case 11: if (obj->b != NULL) obj->b[1] = 255.0 * *val; break;
+    case 12: if (obj->b != NULL) obj->b[2] = 255.0 * *val; break;
+    case 13: if (obj->b != NULL) obj->b[3] = 255.0 * *val; break;
+    case 0: break;
     }
 }
 
@@ -5518,10 +5518,10 @@ void fn_8013F9F8(void *a, void *b, s32 c, s32 fn, s32 idx, s32 args) {
     case 2: ((void (*)(void *, s32, s32))fn)(a, *(s32 *)args, c); break;
     case 3: ((void (*)(void *, void *, s32))fn)(a, *(void **)args, c); break;
     case 4: ((void (*)(void *, void *, s32))fn)(a, b, c); break;
-    case 5: ((void (*)(void *, void *, s32))fn)(a, b, c); break;
-    case 6: ((void (*)(void *, void *, s32, f32))fn)(a, b, c, *(f32 *)args); break;
+    case 8: ((void (*)(void *, void *, s32))fn)(a, b, c); break;
+    case 5: ((void (*)(void *, void *, s32, f32))fn)(a, b, c, *(f32 *)args); break;
+    case 6: ((void (*)(void *, void *, s32))fn)(a, b, *(s32 *)args); break;
     case 7: ((void (*)(void *, void *, s32))fn)(a, b, *(s32 *)args); break;
-    case 8: ((void (*)(void *, void *, s32))fn)(a, b, *(s32 *)args); break;
     case 9: ((void (*)(void *, void *, s32, f32))fn)(a, b, c, *(f32 *)args); break;
     case 10: ((void (*)(void *, void *, s32, s32))fn)(a, b, c, *(s32 *)args); break;
     case 11: ((void (*)(void *, void *, s32, s32))fn)(a, b, c, *(s32 *)args); break;
@@ -14199,13 +14199,13 @@ void fn_801531F0(f32 *m, f32 *out) {
     f32 cos(f32);
     f32 lx, ly, lz;
     lx = sqrt_80143A90(m[0] * m[0] + m[4] * m[4] + m[8] * m[8]);
-    if (!(lx < 0.0001f)) {
+    if (!(lx < 1.17549435e-38f)) {
         ly = sqrt_80143A90(m[1] * m[1] + m[5] * m[5] + m[9] * m[9]);
-        if (!(ly < 0.0001f)) {
+        if (!(ly < 1.17549435e-38f)) {
             lz = sqrt_80143A90(m[2] * m[2] + m[6] * m[6] + m[10] * m[10]);
-            if (!(lz < 0.0001f)) {
+            if (!(lz < 1.17549435e-38f)) {
                 out[1] = asin_801531F0(-m[8] / lx);
-                if (cos(out[1]) >= 0.0001f) {
+                if (cos(out[1]) >= 1.17549435e-38f) {
                     out[0] = atan2_801531F0(m[9] / ly, m[10] / lz);
                     out[2] = atan2_801531F0(m[4], m[0]);
                 } else {
@@ -14994,43 +14994,43 @@ void fn_80154F80(void *arg0, s32 arg1, Cb801551AC arg2) {
     for (n = list; n != NULL; n = n->next) {
         if (Node154_isType2(n)) {
             switch (n->flags & 0xFFFFFFF) {
-            case 0:
+            case 1:
                 if (*(f32 *)(dst + 0x1C) < n->val) { *(f32 *)(dst + 0x1C) = n->val; }
                 break;
-            case 1:
+            case 2:
                 if (*(f32 *)(dst + 0x1C) > n->val) { *(f32 *)(dst + 0x1C) = n->val; }
                 break;
-            case 2:
+            case 3:
                 if (*(f32 *)(dst + 0x20) < n->val) { *(f32 *)(dst + 0x20) = n->val; }
                 break;
-            case 3:
+            case 4:
                 if (*(f32 *)(dst + 0x20) > n->val) { *(f32 *)(dst + 0x20) = n->val; }
                 break;
-            case 4:
+            case 5:
                 if (*(f32 *)(dst + 0x24) < n->val) { *(f32 *)(dst + 0x24) = n->val; }
                 break;
-            case 5:
+            case 6:
                 if (*(f32 *)(dst + 0x24) > n->val) { *(f32 *)(dst + 0x24) = n->val; }
                 break;
-            case 6:
+            case 7:
                 if (*(f32 *)(dst + 0x38) < n->val) { *(f32 *)(dst + 0x38) = n->val; }
                 break;
-            case 7:
+            case 8:
                 if (*(f32 *)(dst + 0x38) > n->val) { *(f32 *)(dst + 0x38) = n->val; }
                 break;
-            case 8:
-                if (*(f32 *)(dst + 0x3C) < n->val) { *(f32 *)(dst + 0x3C) = n->val; }
-                break;
             case 9:
-                if (*(f32 *)(dst + 0x3C) > n->val) { *(f32 *)(dst + 0x3C) = n->val; }
+                if (*(f32 *)(dst + 0x3C) < n->val) { *(f32 *)(dst + 0x3C) = n->val; }
                 break;
             case 10:
-                if (*(f32 *)(dst + 0x3C) < n->val) { *(f32 *)(dst + 0x3C) = n->val; }
-                break;
-            case 11:
                 if (*(f32 *)(dst + 0x3C) > n->val) { *(f32 *)(dst + 0x3C) = n->val; }
                 break;
+            case 11:
+                if (*(f32 *)(dst + 0x3C) < n->val) { *(f32 *)(dst + 0x3C) = n->val; }
+                break;
             case 12:
+                if (*(f32 *)(dst + 0x3C) > n->val) { *(f32 *)(dst + 0x3C) = n->val; }
+                break;
+            case 0:
             default:
                 continue;
             }
@@ -16178,25 +16178,25 @@ void fn_80157350(u8 *p, u32 id, f32 *v) {
     extern f32 lbl_80201DA0;
     if (p != NULL) {
         switch (id) {
-        case 0:
+        case 1:
             *(f32 *)(p + 0x10) = *v;
             break;
-        case 1:
+        case 2:
             *(f32 *)(p + 0x14) = *v;
             break;
-        case 2:
+        case 5:
             p[0x18] = (s32)(lbl_80201DA0 * *v);
             break;
-        case 3:
+        case 6:
             p[0x19] = (s32)(lbl_80201DA0 * *v);
             break;
-        case 4:
+        case 7:
             p[0x1A] = (s32)(lbl_80201DA0 * *v);
             break;
-        case 5:
+        case 8:
             p[0x1B] = (s32)(lbl_80201DA0 * *v);
             break;
-        case 6: {
+        case 20: {
             s32 x = (s32)*v;
             u8 *q = p != NULL ? *(u8 **)(p + 0xC) : NULL;
             if (q != NULL) {
@@ -16210,7 +16210,7 @@ void fn_80157350(u8 *p, u32 id, f32 *v) {
             }
             break;
         }
-        case 7: {
+        case 21: {
             s32 y = (s32)*v;
             u8 *q = p != NULL ? *(u8 **)(p + 0xC) : NULL;
             if (q != NULL) {
@@ -16224,8 +16224,7 @@ void fn_80157350(u8 *p, u32 id, f32 *v) {
             }
             break;
         }
-        case 8: case 9: case 10: case 11: case 12: case 13: case 14:
-        case 15: case 16: case 17: case 18: case 19: case 20: case 21:
+        case 0: case 3: case 4:
             break;
         }
     }

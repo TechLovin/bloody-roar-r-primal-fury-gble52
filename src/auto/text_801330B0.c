@@ -32,7 +32,7 @@ void fn_801330B0(void) {
         if (!(n->flags & 0x80000000)) {
             if (n->a->id != 0xFF && n->b->id != 0xFF) {
                 f32 s = n->scale;
-                u8 r = 255.0f * s;
+                u8 r = 127.0f * s;
                 n->col[1] = n->unk1C * s;
                 n->col[2] = 0;
                 n->col[0] = r;
@@ -54,7 +54,7 @@ void fn_801330B0(void) {
                 n->flags &= 0x7FFFFFFF;
             } else {
                 f32 s = n->scale;
-                u8 r = 255.0f * s;
+                u8 r = 127.0f * s;
                 n->col[1] = n->unk1C * s;
                 n->col[2] = 0;
                 n->col[0] = r;

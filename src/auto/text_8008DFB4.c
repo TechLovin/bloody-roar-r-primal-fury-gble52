@@ -385,17 +385,17 @@ s32 fn_8008E8B8(void *arg0, s32 arg1, s32 arg2) {
     case 4: {
         s32 x;
         switch (arg1) {
-        case 0: lbl_801FF648 = 0x14; off = 0x980; x = 1; break;
-        case 1: lbl_801FF648 = 0x15; off = 0x9a0; x = 2; break;
-        case 2: lbl_801FF648 = 0x16; off = 0x9c0; x = 3; break;
-        case 3: lbl_801FF648 = 0x17; off = 0x9e0; x = 4; break;
-        case 4: lbl_801FF648 = 0x18; off = 0xa00; x = 5; break;
-        case 5: lbl_801FF648 = 0x19; off = 0xa20; x = 6; break;
-        case 6: lbl_801FF648 = 0x1a; off = 0xa40; x = 7; break;
-        case 7: lbl_801FF648 = 0x1b; off = 0xa60; x = 8; break;
-        case 8: lbl_801FF648 = 0x1c; off = 0xa80; x = 9; break;
-        case 9: lbl_801FF648 = 0x1c; off = 0xa80; x = 10; break;
-        case 10:
+        case 1: lbl_801FF648 = 0x14; off = 0x980; x = 1; break;
+        case 2: lbl_801FF648 = 0x15; off = 0x9a0; x = 2; break;
+        case 3: lbl_801FF648 = 0x16; off = 0x9c0; x = 3; break;
+        case 4: lbl_801FF648 = 0x17; off = 0x9e0; x = 4; break;
+        case 5: lbl_801FF648 = 0x18; off = 0xa00; x = 5; break;
+        case 6: lbl_801FF648 = 0x19; off = 0xa20; x = 6; break;
+        case 7: lbl_801FF648 = 0x1a; off = 0xa40; x = 7; break;
+        case 8: lbl_801FF648 = 0x1b; off = 0xa60; x = 8; break;
+        case 9: lbl_801FF648 = 0x1c; off = 0xa80; x = 9; break;
+        case 10: lbl_801FF648 = 0x1c; off = 0xa80; x = 10; break;
+        case 0:
         default: lbl_801FF648 = 0x1c; off = 0xa80; x = 9; break;
         }
         fn_80036D40(arg0, 2, x, 0x1e, 0, &lbl_801FEA60);
@@ -405,24 +405,24 @@ s32 fn_8008E8B8(void *arg0, s32 arg1, s32 arg2) {
     case 3: {
         s32 x;
         switch (arg1) {
-        case 0: lbl_801FF648 = 3; off = 0x100; x = 0xb; break;
-        case 1: lbl_801FF648 = 4; off = 0x180; x = 0x10; break;
-        case 2: lbl_801FF648 = 5; off = 0x200; x = 0x11; break;
-        case 3: lbl_801FF648 = 6; off = 0x280; x = 0xd; break;
-        case 4: lbl_801FF648 = 7; off = 0x300; x = 8; break;
-        case 5: lbl_801FF648 = 8; off = 0x380; x = 0xe; break;
-        case 6: lbl_801FF648 = 9; off = 0x400; x = 0xa; break;
-        case 7: lbl_801FF648 = 10; off = 0x480; x = 0xc; break;
-        case 8: lbl_801FF648 = 11; off = 0x500; x = 3; break;
-        case 9: lbl_801FF648 = 12; off = 0x580; x = 1; break;
-        case 10: lbl_801FF648 = 13; off = 0x600; x = 2; break;
-        case 11: lbl_801FF648 = 14; off = 0x680; x = 6; break;
-        case 12: lbl_801FF648 = 15; off = 0x700; x = 7; break;
-        case 13: lbl_801FF648 = 16; off = 0x780; x = 4; break;
-        case 14: lbl_801FF648 = 17; off = 0x800; x = 9; break;
+        case 11: lbl_801FF648 = 3; off = 0x100; x = 0xb; break;
+        case 16: lbl_801FF648 = 4; off = 0x180; x = 0x10; break;
+        case 17: lbl_801FF648 = 5; off = 0x200; x = 0x11; break;
+        case 13: lbl_801FF648 = 6; off = 0x280; x = 0xd; break;
+        case 8: lbl_801FF648 = 7; off = 0x300; x = 8; break;
+        case 14: lbl_801FF648 = 8; off = 0x380; x = 0xe; break;
+        case 10: lbl_801FF648 = 9; off = 0x400; x = 0xa; break;
+        case 12: lbl_801FF648 = 10; off = 0x480; x = 0xc; break;
+        case 3: lbl_801FF648 = 11; off = 0x500; x = 3; break;
+        case 1: lbl_801FF648 = 12; off = 0x580; x = 1; break;
+        case 2: lbl_801FF648 = 13; off = 0x600; x = 2; break;
+        case 6: lbl_801FF648 = 14; off = 0x680; x = 6; break;
+        case 7: lbl_801FF648 = 15; off = 0x700; x = 7; break;
+        case 4: lbl_801FF648 = 16; off = 0x780; x = 4; break;
+        case 9: lbl_801FF648 = 17; off = 0x800; x = 9; break;
         case 15: lbl_801FF648 = 18; off = 0x880; x = 0xf; break;
-        case 16: lbl_801FF648 = 19; off = 0x900; x = 5; break;
-        case 17:
+        case 5: lbl_801FF648 = 19; off = 0x900; x = 5; break;
+        case 0:
         default: lbl_801FF648 = 7; off = 0x300; x = 0x11; break;
         }
         fn_80036D40(arg0, 1, x, 0x1e, 0, &lbl_801FEA60);
@@ -656,35 +656,33 @@ s32 fn_8008F318(u32 op, s32 arg, s32 a, s32 b) {
         if (hi == 0 && !(lbl_801FF614 & 1)) return 1;
         fn_8008F0B4(arg, 0);
         break;
-    case 4:
+    case 3:
         if (arg < 0) {
             fn_80161B58();
         } else {
             fn_80161AA0((u16)((arg & 0xFF) + lbl_801ACD20[arg >> 8]));
         }
         break;
-    case 1:
+    case 8:
         if (lbl_801FF614 & 4) return 1;
         hi = arg / 256;
         if (hi != 0 && !(lbl_801FF614 & 2)) return 1;
         if (hi == 0 && !(lbl_801FF614 & 1)) return 1;
         fn_8008F0B4(arg, 1);
         break;
-    case 2:
+    case 9:
         if (lbl_801FF614 & 4) return 1;
         hi = arg / 256;
         if (hi != 0 && !(lbl_801FF614 & 2)) return 1;
         if (hi == 0 && !(lbl_801FF614 & 1)) return 1;
         fn_8008F0B4(arg, 2);
         break;
-    case 3:
+    case 10:
         if (lbl_801FF614 & 4) return 1;
         hi = arg / 256;
         if (hi != 0 && !(lbl_801FF614 & 2)) return 1;
         if (hi == 0 && !(lbl_801FF614 & 1)) return 1;
         fn_8008F0B4(arg, 3);
-        break;
-    case 10:
         break;
     }
     return 1;

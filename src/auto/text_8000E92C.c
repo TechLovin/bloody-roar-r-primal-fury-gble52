@@ -10,13 +10,13 @@ u32 fn_8000E92C(s32 arg0) {
     u32 *p = (u32 *)(lbl_801A8D78 + 0x1370);
     *p &= ~0xC1;
     switch (arg0) {
-    case -1: *p |= 0x80; break;
-    case 0: *(s32 *)(lbl_801A8D78 + 0x136C) = 0; *p |= 1; break;
-    case 1: *(s32 *)(lbl_801A8D78 + 0x136C) = 1; *p |= 1; break;
-    case 2: *(s32 *)(lbl_801A8D78 + 0x136C) = 2; *p |= 1; break;
-    case 3: *(s32 *)(lbl_801A8D78 + 0x136C) = 3; *p |= 1; break;
-    case 4: *(s32 *)(lbl_801A8D78 + 0x136C) = 4; *p |= 3; break;
-    case 5: case 6: case 7: case 8: case 9: case 10: case 11: break;
+    case 2: *p |= 0x80; break;
+    case 5: *(s32 *)(lbl_801A8D78 + 0x136C) = 0; *p |= 1; break;
+    case 4: *(s32 *)(lbl_801A8D78 + 0x136C) = 1; *p |= 1; break;
+    case 6: *(s32 *)(lbl_801A8D78 + 0x136C) = 2; *p |= 1; break;
+    case 11: *(s32 *)(lbl_801A8D78 + 0x136C) = 3; *p |= 1; break;
+    case -1: *(s32 *)(lbl_801A8D78 + 0x136C) = 4; *p |= 3; break;
+    case 0: case 1: case 3: case 7: case 8: case 9: case 10: break;
     }
     return *p & 1;
 }

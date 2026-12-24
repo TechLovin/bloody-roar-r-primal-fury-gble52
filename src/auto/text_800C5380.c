@@ -415,7 +415,7 @@ s32 fn_800C5BC4(void *arg0, F7Src *arg1, s32 arg2) {
 void fn_800C5C08(EObj *o) {
     s32 pad[2];
     if (o != NULL) {
-        if (eobj_check(o)) {
+        if (eobj_check3(o)) {
             fn_8014D598(o);
         }
     }
@@ -437,7 +437,7 @@ void fn_800C5C74(EOwner *p) {
                 o = *(EObj **)((char *)p->slots + off + 0xA8);
                 if (o != NULL) {
                     if (o != NULL) {
-                        if (eobj_check(o)) {
+                        if (eobj_check3(o)) {
                             fn_8014D598(o);
                         }
                     }

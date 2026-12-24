@@ -16,11 +16,11 @@ s32 fn_8001A544(u32 fmt, s32 w, s32 h) {
     case 1:
     case 2:
     case 9:
-    case 10:
         return ((w + 7) & ~7) * ((h + 3) & ~3);
     case 3:
     case 4:
     case 5:
+    case 10:
         return (((w + 3) & ~3) * ((h + 3) & ~3)) << 1;
     case 6:
         return (((w + 3) & ~3) * ((h + 3) & ~3)) << 2;

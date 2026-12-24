@@ -1249,50 +1249,48 @@ u32 *fn_800762AC(void *a0, u8 *a1, u32 *p) {
         fn_80141FCC(*(s32 *)((u8 *)*a + 0x38), 3, (f32)(0.1 * ((f32 *)p)[0]), ((f32 *)p)[1]);
         p += 2;
         break;
-    case 30:
+    case 40:
         p = fn_8006CDC0(a0, a1, &a, &b, p);
         fn_8001AD70((u8 *)*a, *b, (s16)(*p >> 16), (s16)*p);
         p++;
         break;
-    case 31:
+    case 41:
         p = fn_8006CDC0(a0, a1, &a, &b, p);
         fn_8001ADD8((u8 *)*a, *b);
         break;
-    case 32:
+    case 42:
         p = fn_8006CDC0(a0, a1, &a, &b, p);
         r = (s32)fn_8001AE84(*a, *b);
         *(s32 *)(a1 + 0x4C) = r;
         *(s32 *)(a1 + 0x54) = r;
         break;
-    case 33:
+    case 43:
         p = fn_8006CC18(a0, a1, &a, p);
         fn_8001B524((char *)*a);
         break;
-    case 34:
+    case 44:
         p = fn_8006CC18(a0, a1, &a, p);
         fn_8001B55C((char *)*a);
         break;
-    case 35:
+    case 45:
         p = fn_8006CDC0(a0, a1, &a, &b, p);
         fn_8001B594((char *)*a, *b);
         break;
-    case 36:
+    case 46:
         p = fn_8006CDC0(a0, a1, &a, &b, p);
         fn_8001B5D8((char *)*a, *b);
         break;
-    case 37:
+    case 47:
         p = fn_8006CDC0(a0, a1, &a, &b, p);
         fn_8001B61C((void *)*a, *b);
         break;
-    case 38:
+    case 48:
         p = fn_8006CDC0(a0, a1, &a, &b, p);
         fn_8001B660((void *)*a, *b);
         break;
-    case 39:
+    case 49:
         p = fn_8006CDC0(a0, a1, &a, &b, p);
         fn_8001AF28((u8 *)*a, *b);
-        break;
-    case 49:
         break;
     }
     return p;

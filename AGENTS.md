@@ -9,7 +9,7 @@ Rules and lessons come from the finished Gauntlet Dark Legacy project (`../gaunt
 |---|---|
 | I1 | After a change, `ninja` must print `build/GBLE52/main.dol: OK`. Rework or revert anything that prints `FAILED`. |
 | I2 | **I1 is not enough here.** A `NonMatching` unit is linked from the original object, so `OK` says nothing about its source. For those units, also check that no function's match percentage in objdiff dropped. |
-| I2b | **100% in objdiff is not enough either.** It does not compare the values of constants, the contents of jump tables or which function a relocation names. The import found a matched `GXInitLightSpot` with every `case` off by one, and a matched `GXInitLightDistAttn` with `2.0f` for `0.5f`. Check literals and `case` values against the data; only linking the unit (`Matching`) proves it. |
+| I2b | **100% in objdiff is not enough either.** It does not compare the values of constants, the contents of jump tables or which function a relocation names. The import found a matched `GXInitLightSpot` with every `case` off by one, and a matched `GXInitLightDistAttn` with `2.0f` for `0.5f`. Check literals and `case` values against the data; only linking the unit (`Matching`) proves it. A scan of all 2,987 matched functions on 2026-12-24 found 23 like this (14 with wrong `case` labels, 7 with a wrong constant, 2 naming the wrong string); they are fixed, but new matches can bring new ones. |
 | I3 | Never commit `orig/`, `build/`, the DOL, disc images or extracted assets. Never publish them or upload them to a service. |
 | I4 | Keep `config/GBLE52/symbols.txt`, `config/GBLE52/splits.txt`, `configure.py` and the source consistent, in the same commit. |
 | I5 | An honest `fn_XXXXXXXX`, `lbl_XXXXXXXX` or `unkXX` beats a name without evidence. |
@@ -124,7 +124,7 @@ To link a finished unit: `Matching` in `configure.py`, then `ninja` must print `
 **S3 result, game.** `text_80006680.c` became 72 units. The constant pools require at least 71 boundaries and nothing contradicts them. `docs/game_files.tsv` has one row per unit; `start_choices` is how many start positions the evidence allows (1 = exact, `earliest_start`/`latest_start` give the range). Only 7 of the 71 starts are exact; the others were placed where the fewest shared variables and local calls cross.
 - Move a boundary, or split further, when new evidence says so: change `splits.txt` (with its `.sdata2` range), the source and the table together. A unit may still hold more than one original file.
 - Named by asserts: `src/game/` `gl_tex.c`, `gl_shad.c`, `ochi_put.c`, `d_put.c`, `mc_main.c`, `saho_par.c`, `eft_main.c`, `exhvqm4read.c`. The rest are `src/auto/text_<start>.c`.
-- Each unit has its `.sdata2` range. `.data`, `.sdata`, `.rodata` and `.bss` are not divided yet; a unit that emits its own jump table or strings needs its range before it can link.
+- Each unit has its `.sdata2` range. `.data`, `.sdata`, `.rodata` and `.bss` are not divided yet; a unit that emits its own jump table or strings needs its range before it can link (`text_8000E92C.c` shows how).
 - `#pragma X reset` undoes only the last setting of X, not all of them. Settings leaked through the old file this way; removing them raised 91 functions.
 - `fn_80023E8C` is inlined into another unit (`text_8003D61C.c` has a copy, marked `GUESS`), so it probably came from a header.
 
@@ -180,7 +180,7 @@ grep -rhoE '\blbl_[0-9A-F]{8}\b' src | sort -u | wc -l
 grep -rn GUESS src | wc -l
 ls src/auto | wc -l
 ```
-After the game split, 2026-12-24: 10,151 externs (each new unit repeats the ones it needs), 1,717 pragma lines by the command above (1,214 of them came with the MetroTRK source), 1,724 `M2C_*` uses, 1 `GUESS`, 351 units in `src/auto`; 2,987 of 3,938 functions and 41.1% of code matched, 12.4% linked (289 of 508 units). Left: 609 game functions, 195 sysdolphin and later, 101 sound driver, 46 in the library range.
+After the game split, 2026-12-24: 10,151 externs (each new unit repeats the ones it needs), 1,717 pragma lines by the command above (1,214 of them came with the MetroTRK source), 1,724 `M2C_*` uses, 1 `GUESS`, 351 units in `src/auto`; 2,987 of 3,938 functions and 41.1% of code matched, 12.5% linked (290 of 509 units). Left: 609 game functions, 195 sysdolphin and later, 101 sound driver, 46 in the library range.
 
 ## 9. After 100%
 

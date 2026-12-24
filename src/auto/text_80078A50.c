@@ -830,11 +830,13 @@ u32 *fn_8007C170(void *a0, u8 *a1, u32 *p) {
         *(s32 *)(a1 + 0x4C) = r;
         *(s32 *)(a1 + 0x54) = r;
         break;
-    case 10:
+    case 9:
         p = fn_8006CDC0(a0, a1, &a, &b, p);
         r = fn_80030F18(*a, *b);
         *(s32 *)(a1 + 0x4C) = r;
         *(s32 *)(a1 + 0x54) = r;
+        break;
+    case 10:
         break;
     }
     return p;

@@ -766,23 +766,23 @@ s32 fn_80054B08(s32 *arg0) {
 s32 fn_80054C10(void *arg0, s32 idx) {
     s32 *p = lbl_80178B48;
     switch (lbl_801AAFF8.f10) {
-    case 0:
+    case 2:
         if (*(u32 *)((char *)arg0 + 0x148) & 1) {
             return (p + 0x38)[idx];
         }
         return (p + 0x33)[idx];
-    case 1:
-        return (p + 0x38)[idx];
-    case 2:
-        return (p + 0x3d)[idx];
     case 3:
+        return (p + 0x38)[idx];
+    case 7:
+        return (p + 0x3d)[idx];
+    case 8:
         return (p + 0x42)[idx];
-    case 4:
+    case 9:
         return (p + 0x47)[idx];
-    case 5:
+    case 4:
         return (p + 0x4c)[idx];
-    case 8: return 0;
-    case 9: return 0;
+    case 5: return 0;
+    case 6: return 0;
     case 10: return 0;
     case 11: return 0;
     case 12: return 0;

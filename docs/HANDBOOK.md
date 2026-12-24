@@ -24,7 +24,7 @@ Facts were measured on 24 December 2026 unless a date is given.
 
 ## 1. Where the project stands
 
-2987 of 3938 functions match, 41.1% of the bytes. 289 of 508 files are linked from source. The functions left are
+2987 of 3938 functions match, 41.1% of the bytes. 290 of 509 files are linked from source. The functions left are
 mostly the larger ones, and two thirds of them are in the game itself.
 
 The Dolphin SDK, C library, runtime and debugger stub have their own folders. The game was one file of 81,000 lines until
@@ -92,6 +92,10 @@ So more than a third of the "game" is libraries, and most of that exists as sour
 **The SDK, C library and debugger stub are the ones Gauntlet uses**, linked in the same order. Their source was
 imported from there on 24 December 2026, together with the right compiler settings: a variant called 1.2.5n for the
 SDK and GC/1.1p1 for MetroTRK. That raised the matched functions from 2456 to 2985.
+
+**A matched function can still be wrong.** The matching tool does not compare constants or the order of `case`
+labels. A check of every matched function on 24 December 2026 found 23 with such mistakes, all fixed. Only linking a
+file from source rules them out.
 
 **The sound driver was built with C++ exceptions switched on.** Its files matched before, but could not be linked,
 because the exception tables were missing. One compiler flag fixed that.

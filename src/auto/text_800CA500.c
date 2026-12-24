@@ -1457,11 +1457,11 @@ u32 *fn_800CD738(void *unused, s32 *ctx, u32 *ip) {
         break;
     case 12:
         ip = fn_800CBD24(ctx, (u32 ***)&a, (u32 **)&b, ip);
-        *a = *(f32 *)((char *)lbl_801FF46C + (((s32)(182.04444f * *b) + 2) & 0xFFFC));
+        *a = *(f32 *)((char *)lbl_801FF46C + (((s32)(182.04445f * *b) + 2) & 0xFFFC));
         break;
     case 13:
         ip = fn_800CBD24(ctx, (u32 ***)&a, (u32 **)&b, ip);
-        *a = lbl_801FF46C[((((s32)(182.04444f * *b) + 2) >> 2) + 0x1000) & 0x3FFF];
+        *a = lbl_801FF46C[((((s32)(182.04445f * *b) + 2) >> 2) + 0x1000) & 0x3FFF];
         break;
     case 14:
         ip = fn_800CBD24(ctx, (u32 ***)&a, (u32 **)&b, ip);

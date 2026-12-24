@@ -34,6 +34,7 @@ auto/text_8000B108.c:
 
 auto/text_8000E92C.c:
 	.text       start:0x8000E92C end:0x8000EBC4
+	.data       start:0x8017C058 end:0x8017C090
 
 auto/text_8000EBC4.c:
 	.text       start:0x8000EBC4 end:0x80010120

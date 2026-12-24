@@ -2851,7 +2851,6 @@ s32 fn_800C2FE4(Ctx2FE4 *ctx, s32 arg1, s32 *cmd) {
         fn_800C4480(0, *cmd, 8);
         switch (*cmd) {
         default:
-        case 0x47:
             fn_800C4480(0, 0x2F, 0);
         case 0x2E:
         case 0x2F:
@@ -2901,6 +2900,8 @@ s32 fn_800C2FE4(Ctx2FE4 *ctx, s32 arg1, s32 *cmd) {
             }
             break;
         case 0x45:
+        case 0x46:
+        case 0x47:
             fn_800C4480(0, 0x36, 0);
             fn_800C4480(0, 0xC, 0);
             if (lbl_801A8C34[10] & 0x100) {

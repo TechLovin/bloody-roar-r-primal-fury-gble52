@@ -391,7 +391,7 @@ u32 *fn_8007DBE8(void *a0, u8 *a1, u32 *p) {
         w[0] = o->e[*b].x[0x50 / 4];
         w[1] = o->e[*b].x[0x60 / 4];
         w[2] = o->e[*b].x[0x70 / 4];
-        best = 1.0e9f;
+        best = 1000.0f;
         bestObj = 0;
         c = *(u8 **)((u8 *)&lbl_801AAFF8 + 0x668);
         if (c != 0) {
@@ -414,7 +414,7 @@ u32 *fn_8007DBE8(void *a0, u8 *a1, u32 *p) {
             v[1] = 0.0f;
             v[2] = *(f32 *)(n + 0xB8);
             d = PSVECDistance(w, v);
-            d += 1.0;
+            d += 30.0;
             if (best > d) {
                 best = d;
                 bestObj = 0;
