@@ -299,19 +299,13 @@ void callbackForeachFunc(void *a, void *b, s32 c, s32 fn, s32 idx, s32 args) {
 }
 #pragma pop
 
-#pragma push
-#pragma dont_inline on
-void TObjForeachAnim(void *arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4) {
-    void callbackForeachFunc(void *, void *, s32, s32, s32, s32);
-    s32 f = arg1 & 0x400;
-    while (arg0 != NULL) {
-        if (f != 0 && *(void **)((char *)arg0 + 0x64) != NULL) {
-            callbackForeachFunc(*(void **)((char *)arg0 + 0x64), arg0, 0xB, arg2, arg3, arg4);
-        }
-        arg0 = *(void **)((char *)arg0 + 8);
+extern char lbl_801FF0C0, lbl_801FF0CC;
+
+void TObjForeachAnim(FBNode *tobj, s32 mask, s32 func, s32 type, s32 arg) {
+    for (; tobj != NULL; tobj = tobj->child) {
+        if ((mask & 0x400) && tobj->f64 != NULL) callbackForeachFunc(tobj->f64, tobj, 11, func, type, arg);
     }
 }
-#pragma pop
 
 void RObjForeachAnim(N8013FD34 *robj, s32 mask, s32 func, s32 type, s32 arg) {
     for (; robj != NULL; robj = robj->p0) {
@@ -319,85 +313,36 @@ void RObjForeachAnim(N8013FD34 *robj, s32 mask, s32 func, s32 type, s32 arg) {
     }
 }
 
-#pragma push
-#pragma dont_inline off
-void DObjForeachAnim(FBNode *node, s32 flags, s32 a, s32 b, s32 c) {
-    s32 m4 = flags & 4;
-    s32 m80 = flags & 0x80;
-    s32 m400 = flags & 0x400;
-    s32 m100 = flags & 0x100;
-    FBNode *p;
-    for (; node != NULL; node = node->next) {
-        if (m4 != 0 && node->f10 != NULL) {
-            callbackForeachFunc(node->f10, node, 3, a, b, c);
-        }
-        if ((p = node->child) != NULL) {
-            if (m80 != 0 && p->f14 != NULL) {
-                callbackForeachFunc(p->f14, p, 8, a, b, c);
-            }
-            for (p = p->child; p != NULL; p = p->child) {
-                if (m400 != 0 && p->f64 != NULL) {
-                    callbackForeachFunc(p->f64, p, 0xb, a, b, c);
-                }
-            }
-        }
-        for (p = node->list; p != NULL; p = p->next) {
-            if (m100 != 0 && p->f18 != NULL) {
-                callbackForeachFunc(p->f18, p, 9, a, b, c);
-            }
-        }
+static inline void MObjForeachAnim(FBNode *mobj, s32 mask, s32 func, s32 type, s32 arg) {
+    if (mobj != NULL) {
+        if ((mask & 0x80) && mobj->f14 != NULL) callbackForeachFunc(mobj->f14, mobj, 8, func, type, arg);
+        TObjForeachAnim(mobj->child, mask, func, type, arg);
     }
 }
-#pragma pop
 
-extern char lbl_801FF0C0, lbl_801FF0CC;
-
-#define F8(p, o, t) (*(t *)((char *)(p) + (o)))
-
-#pragma push
-#pragma dont_inline off
-void JObjForeachAnim(N8013FD34 *n, s32 a, s32 b, s32 c, s32 d) {
-    N8013FD34 *p, *q, *r;
-    s32 m, t, m4, m80, m100;
-    N8013FD34 *s;
-    if (n == NULL) __assert(&lbl_801FF0C0, 0x2CB, &lbl_801FF0CC);
-    m = a & 0x20;
-    if (m != 0 && n->p7C != NULL) callbackForeachFunc(n->p7C, n, 6, b, c, d);
-    if (visible_8013FD34(n)) {
-        m4 = a & 4;
-        m80 = a & 0x80;
-        m100 = a & 0x100;
-        for (p = n->p18; p != NULL; p = p->p4) {
-            if (m4 != 0 && p->p10 != NULL) callbackForeachFunc(p->p10, p, 3, b, c, d);
-            if ((q = p->p8) != NULL) {
-                if (m80 != 0 && q->f14 != 0) callbackForeachFunc((void *)q->f14, q, 8, b, c, d);
-                TObjForeachAnim(q->p8, a, b, c, d);
-            }
-            for (q = p->pC; q != NULL; q = q->p4) {
-                if (m100 != 0 && q->p18 != NULL) callbackForeachFunc(q->p18, q, 9, b, c, d);
-            }
-        }
-    }
-    t = a & 0x200;
-    for (q = n->p80; q != NULL; q = q->p0) {
-        if (t != 0 && q->p18 != NULL) callbackForeachFunc(q->p18, q, 10, b, c, d);
-    }
-    if (!(n->f14 & 0x1000)) {
-        for (n = n->p10; n != NULL; n = n->p8) {
-            r = n;
-            if (n == NULL) __assert(&lbl_801FF0C0, 0x2CB, &lbl_801FF0CC);
-            if (m != 0 && n->p7C != NULL) callbackForeachFunc(r->p7C, r, 6, b, c, d);
-            if (visible_8013FD34(n)) DObjForeachAnim((FBNode *)r->p18, a, b, c, d);
-            for (q = n->p80; q != NULL; q = q->p0) {
-                if (t != 0 && q->p18 != NULL) callbackForeachFunc(q->p18, q, 10, b, c, d);
-            }
-            if (!(n->f14 & 0x1000)) {
-                for (s = n->p10; s != NULL; s = s->p8) JObjForeachAnim(s, a, b, c, d);
-            }
-        }
+static inline void PObjForeachAnim(FBNode *pobj, s32 mask, s32 func, s32 type, s32 arg) {
+    for (; pobj != NULL; pobj = pobj->next) {
+        if ((mask & 0x100) && pobj->f18 != NULL) callbackForeachFunc(pobj->f18, pobj, 9, func, type, arg);
     }
 }
-#pragma pop
+
+void DObjForeachAnim(FBNode *dobj, s32 mask, s32 func, s32 type, s32 arg) {
+    for (; dobj != NULL; dobj = dobj->next) {
+        if ((mask & 4) && dobj->f10 != NULL) callbackForeachFunc(dobj->f10, dobj, 3, func, type, arg);
+        MObjForeachAnim(dobj->child, mask, func, type, arg);
+        PObjForeachAnim(dobj->list, mask, func, type, arg);
+    }
+}
+
+void JObjForeachAnim(N8013FD34 *jobj, s32 mask, s32 func, s32 type, s32 arg) {
+    if (jobj == NULL) __assert(&lbl_801FF0C0, 0x2CB, &lbl_801FF0CC);
+    if ((mask & 0x20) && jobj->p7C != NULL) callbackForeachFunc(jobj->p7C, jobj, 6, func, type, arg);
+    if (visible_8013FD34(jobj)) DObjForeachAnim((FBNode *)jobj->p18, mask, func, type, arg);
+    RObjForeachAnim(jobj->p80, mask, func, type, arg);
+    if (!(jobj->f14 & 0x1000)) {
+        for (jobj = jobj->p10; jobj != NULL; jobj = jobj->p8) JObjForeachAnim(jobj, mask, func, type, arg);
+    }
+}
 
 typedef struct AnimWObj { char pad0[0x18]; void *aobj; void *robj; } AnimWObj;
 typedef struct AnimLObj {
