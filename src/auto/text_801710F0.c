@@ -1916,10 +1916,8 @@ void fn_80176BD4(Fn176Ctx **arg0, Fn176Plane *planes) {
         decodeRun(&state->procReader, &procCount);
     }
     if (state->typeReader.ptr != NULL) {
-        s32 bit;
         type = getBit(&state->typeReader) << 1;
-        bit = getBit(&state->typeReader);
-        type |= bit;
+        type = getBit(&state->typeReader) | type;
         decodeRun(&state->typeReader, &typeCount);
     }
     for (y = 0; y < ((Fn176Ctx *)arg0)->h; y += 8) {
@@ -1992,8 +1990,9 @@ static inline void MCPlanes_NextRow(Fn176Plane *planes) {
 static inline s32 BitReader_DecodeCall(BitReader *r) {
     HuffTree *tree = (HuffTree *)r->tree;
     s32 idx = tree->root;
+    void *buf = &r->ptr;
     while (idx >= 0x100) {
-        idx = tree->child[fn_80171C50(&r->ptr)][idx];
+        idx = tree->child[fn_80171C50(buf)][idx];
     }
     return tree->child[0][idx];
 }
