@@ -476,22 +476,21 @@ s32 setupBottomHalfCamera(char *p) {
 }
 
 #pragma pop
+static inline void wobjClearFlags(F144210 *wobj, u32 flags) {
+    wobj->flags &= ~flags;
+}
+
 void HSD_CObjSetupViewingMtx(void *arg0) {
     f32 a[3];
     f32 b[3];
     f32 c[3];
-    u32 *p;
-    s32 x;
     if (!(*(u32 *)((char *)arg0 + 8) & 2) && HSD_CObjMtxIsDirty(arg0) != 0) {
-        x = 0;
         HSD_CObjGetEyePosition(arg0, (s32)a);
         HSD_CObjGetUpVector(arg0, b);
         HSD_CObjGetInterest(arg0, (s32)c);
         C_MTXLookAt((char *)arg0 + 0x54, a, b, c);
-        p = *(u32 **)((char *)arg0 + 0x24);
-        p[2] &= ~2;
-        p = *(u32 **)((char *)arg0 + 0x28);
-        p[2] &= ~2;
+        wobjClearFlags(*(F144210 **)((char *)arg0 + 0x24), 2);
+        wobjClearFlags(*(F144210 **)((char *)arg0 + 0x28), 2);
         HSD_CObjClearFlags(arg0, 0x40000000);
         HSD_CObjSetFlags(arg0, 0x80000000);
     }
@@ -515,9 +514,6 @@ static inline s32 setupOffscreenCamera(char *p) {
 #pragma push
 #pragma dont_inline off
 s32 HSD_CObjSetCurrent(char *p) {
-    extern void GXSetViewport(f32, f32, f32, f32, f32, f32);
-    extern void GXSetScissor(u16, u16, s32, s32);
-    extern void GXSetProjection(void *, s32);
     extern void HSD_Panic(void *, s32, void *);
     extern s32 HSD_GetCurrentRenderPass(void);
     extern void _HSD_ZListClear(void);
@@ -527,11 +523,6 @@ s32 HSD_CObjSetCurrent(char *p) {
     extern void *lbl_801FFF04;
     extern char lbl_801A61D0[];
     extern char lbl_801FF0F8;
-    extern f32 lbl_80201B30;
-    extern f32 lbl_80201B34;
-    s32 pad2;
-    char pad[0x30];
-    char sp[12];
     s32 r;
     s32 t;
     if (p == NULL) {
@@ -542,10 +533,7 @@ s32 HSD_CObjSetCurrent(char *p) {
     lbl_801FFF04 = p;
     switch (t) {
     case 3:
-        GXSetViewport(*(f32 *)(p + 0xC), *(f32 *)(p + 0x14), *(f32 *)(p + 0x10) - *(f32 *)(p + 0xC), *(f32 *)(p + 0x18) - *(f32 *)(p + 0x14), lbl_80201B30, lbl_80201B34);
-        GXSetScissor(*(u16 *)(p + 0x1C), *(u16 *)(p + 0x20), *(u16 *)(p + 0x1E) - *(u16 *)(p + 0x1C), *(u16 *)(p + 0x22) - *(u16 *)(p + 0x20));
-        GXSetProjection(sp, makeProjectionMtx(p, (s32)sp));
-        r = 1;
+        r = setupOffscreenCamera(p);
         break;
     case 0:
         r = setupNormalCamera(p);
