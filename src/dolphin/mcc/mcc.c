@@ -79,6 +79,16 @@ static inline s32 IsChannelOpened(s32 chID) {
     }
     return 0;
 }
+typedef void (*MCCCallback)(s32 chID, s32 event, s32 value);
+static inline void ClearChannelInfo(s32 chID) {
+    lbl_801D1120[chID].unk0 = 0;
+    lbl_801D1120[chID].unk1 = 0;
+    lbl_801D1120[chID].unk2 = 0;
+    lbl_801D1120[chID].pad3 = 0;
+    lbl_801D1120[chID].pad8 = 0;
+    lbl_801D1120[chID].pad4 = 0;
+    lbl_801D1120[chID].unkC = 0;
+}
 void callbackEventStream(s32 arg0, u32 arg1) {
     Slot801D1120 *s = lbl_801D1120;
     if (arg1 == 0x10) {
