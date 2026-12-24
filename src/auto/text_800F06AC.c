@@ -355,6 +355,7 @@ typedef struct GXFifoObjTmp {
 } GXFifoObjTmp;
 void GXInitFifoBase(GXFifoObjTmp *fifo, void *base, u32 size);
 void GXSetGPFifo(GXFifoObjTmp *fifo);
+void GXSetCPUFifo(GXFifoObjTmp *fifo);
 void __GXFifoInit(void);
 void __GXPEInit(void);
 void GXInitTlutRegion(s32 *arg0, s32 arg1, s32 arg2);
@@ -6211,7 +6212,8 @@ s32 fn_800FBA0C(s32 arg0, s32 arg1, s32 arg2) {
     }
     arg1 <<= 6;
     cmd = (arg1 + 0x100) | 0xA0000000;
-    err = !EXIImm(0, &cmd, 4, 1, 0);
+    err = 0;
+    err |= !EXIImm(0, &cmd, 4, 1, 0);
     err |= !EXISync(0);
     err |= !fn_800FE4B0(0, arg0, arg2, 1);
     err |= !EXIDeselect(0);
@@ -10501,7 +10503,7 @@ s32 fn_80105448(DvdCtx2 *a, s32 b, s32 c, s32 d, s32 e) {
     if (t < 0 || (u32)t >= a->unk34 + 0x20) {
         fn_800F8BAC(&lbl_801FEF58, 0x32F, lbl_801A0D5C);
     }
-    if (fn_801072AC(a, b, c, a->unk30 + d, fn_80105560, e) == 0) {
+    if (!fn_801072AC(a, b, c, d + a->unk30, fn_80105560, e)) {
         return -1;
     }
     ints = OSDisableInterrupts();
@@ -14223,6 +14225,7 @@ extern s32 fn_8010C818(s32);
 void fn_8010C2D4(s32 arg0) {
     char *p = lbl_801D0ED8 + arg0 * 0x110;
     u8 st[8];
+    s32 pad[1];
     void (*cb)(s32, s32);
     s32 r;
     fn_800F7034(p + 0xE0);
