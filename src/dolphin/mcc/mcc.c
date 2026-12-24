@@ -760,13 +760,12 @@ void MCCExit(void) {
     extern s32 lbl_801FFC0C;
     extern s32 lbl_801FFC10;
     u8 i;
-    u32 chID;
+    s32 chID;
     if (lbl_801FFC0C == 0) {
         lbl_801FFC08 = 1;
     } else {
         for (i = 1; i < 0x10; i++) {
-            chID = i;
-            if (IsChannelOpened(chID)) {
+            if (IsChannelOpened(chID = i)) {
                 MCCClose(chID);
             }
         }
