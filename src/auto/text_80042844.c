@@ -976,7 +976,9 @@ void fn_800449CC(Camera430E8 *cam) {
     cam->at.x = mid[0];
     cam->at.y = mid[1];
     cam->at.z = mid[2];
-    camVecSet(up, 0.0f, 1.0f, 0.0f);
+    up[0] = 0.0f;
+    up[1] = 1.0f;
+    up[2] = 0.0f;
     camVecSub((CamVec *)d, (CamVec *)a, (CamVec *)b);
     d[1] = 0.0f;
     dist = PSVECMag(d);
