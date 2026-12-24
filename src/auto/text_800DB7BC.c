@@ -1596,40 +1596,42 @@ s32 *fn_800DE850(s32 arg0, s32 *arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5) {
     return (s32 *)p;
 }
 
+typedef struct TrailPoint {
+    Vec_E1D48 pos;
+    f32 scale;
+    s16 count;
+    s16 head;
+    Vec_E1D48 a;
+    Vec_E1D48 b;
+    Vec_E1D48 c;
+    Vec_E1D48 d;
+    Vec_E1D48 *buf0;
+    Vec_E1D48 *buf1;
+} TrailPoint;
+typedef struct TrailObj {
+    u32 flags;
+    s32 state;
+    u8 p8[4];
+    u8 *owner;
+    u32 u10;
+    s32 id;
+    f32 (*mtx)[4];
+    TrailPoint e[3];
+    s16 cnt;
+    s16 max;
+    s16 steps;
+    s16 s106;
+    s16 s108;
+    s32 *p10c;
+    u8 p110[4];
+    s32 s114;
+    f32 f118;
+} TrailObj;
+
 s32 fn_800DEB04(u8 *p, u32 flags) {
     extern void PSMTXMultVec(void *, void *, void *);
-    extern void fn_800DF0C0(void *);
+    extern void fn_800DF0C0(TrailObj *);
     extern void HSD_GObjFree(s32);
-    typedef struct TrailPoint {
-        Vec_E1D48 pos;
-        f32 scale;
-        s16 count;
-        s16 head;
-        Vec_E1D48 a;
-        Vec_E1D48 b;
-        Vec_E1D48 c;
-        Vec_E1D48 d;
-        Vec_E1D48 *buf0;
-        Vec_E1D48 *buf1;
-    } TrailPoint;
-    typedef struct TrailObj {
-        u32 flags;
-        s32 state;
-        u8 p8[4];
-        u8 *owner;
-        u32 u10;
-        s32 id;
-        f32 (*mtx)[4];
-        TrailPoint e[3];
-        s16 cnt;
-        u8 p102[4];
-        s16 s106;
-        s16 s108;
-        s32 *p10c;
-        u8 p110[4];
-        s32 s114;
-        f32 f118;
-    } TrailObj;
     TrailObj *o = (TrailObj *)p;
     Vec_E1D48 dir;
     Vec_E1D48 unit;
@@ -3145,7 +3147,7 @@ void fn_800E2E90(void *arg0, u32 arg1) {
         u8 p8[8];
         N *list;
         u8 pad[0x10];
-        union { Vec_E1D48 v; f32 (*m)[4]; } pos;
+        union { Vec_E1D48 v; Vec_E1D48 *p; f32 (*m)[4]; } pos;
         f32 px;
         f32 py;
     } E;
@@ -3163,7 +3165,7 @@ void fn_800E2E90(void *arg0, u32 arg1) {
     E *e = *(E **)((u8 *)arg0 + 0x2C);
     E *e2 = e;
     B *b;
-    f32 cx, cy, len, d, dx, dy, v28, v27, f31, z, scale;
+    f32 cx, cy, len, d, ax, ay, v28, v27, t, f31;
     O *o;
     N *n;
 
@@ -3203,14 +3205,14 @@ void fn_800E2E90(void *arg0, u32 arg1) {
         }
         cx = (b->x0 + b->x1) / 2.0f;
         cy = (b->y0 + b->y1) / 2.0f;
-        dx = __abs((s32)(e2->px - cx));
-        dy = __abs((s32)(e2->py - cy));
-        if (0.75f * dx > dy) {
+        ax = __abs((s32)(e2->px - cx));
+        ay = __abs((s32)(e2->py - cy));
+        if (0.75f * ax > ay) {
             d = cx - (30.0f + b->x0);
-            len = dx;
+            len = ax;
         } else {
             d = cy - (30.0f + b->y0);
-            len = dy;
+            len = ay;
         }
         if (e->px < 30.0f + b->x0 || e->px > b->x1 - 30.0f ||
             e->py < 30.0f + b->y0 || e->py > b->y1 - 30.0f) {
@@ -3218,16 +3220,15 @@ void fn_800E2E90(void *arg0, u32 arg1) {
         } else {
             v28 = len / d;
         }
-        v27 = Trail_Max(1.0f - len / (30.0f + d), 0.4f);
+        t = 1.0f - len / (30.0f + d);
+        v27 = t < 0.4f ? 0.4f : t;
         sp2C.x = cx;
-        z = 0.0f;
         sp2C.y = cy;
-        scale = 2.0f;
-        sp2C.z = z;
+        sp2C.z = 0.0f;
         sp20.x = e->px;
         sp20.y = e->py;
-        sp20.z = z;
-        fn_800C54CC(&sp2C, &sp2C, &sp20, scale);
+        sp20.z = 0.0f;
+        fn_800C54CC(&sp2C, &sp2C, &sp20, 2.0f);
         fn_800E383C();
         GXClearVtxDesc();
         GXSetVtxDesc(9, 1);
@@ -3242,9 +3243,7 @@ void fn_800E2E90(void *arg0, u32 arg1) {
         color = o->c38;
         color.a = f31 * (color.a * v27);
         GXSetTevColor(1, color);
-        dx = e->px - cx;
-        dy = e->py - cy;
-        fn_800E3B08(o, &sp38, fn_80006854(dy, dx));
+        fn_800E3B08(o, &sp38, fn_80006854(e->px - cx, e->py - cy));
         n = n->next;
         while ((u32)(o = n->obj) != 1) {
             fn_800C54CC(&sp38, &sp2C, &sp20, o->f34);
