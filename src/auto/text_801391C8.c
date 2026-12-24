@@ -21049,15 +21049,14 @@ void fn_80163B40(u8 *arg0, f32 x, f32 y, f32 w, f32 h) {
 }
 
 f32 fn_80163C24(int ch, u8 *col, f32 px, f32 py) {
-    int i;
-    u8 *g;
+    int idx;
     s32 pad[4];
     if (ch >= '0' && ch <= '9') {
-        i = ch - '0';
+        idx = ch - '0';
     } else if (ch >= 'A' && ch <= 'Z') {
-        i = ch - 55;
+        idx = ch - 55;
     } else if (ch >= 'a' && ch <= 'z') {
-        i = ch - 87;
+        idx = ch - 87;
     } else {
         switch (ch) {
         case '.':
@@ -21072,32 +21071,22 @@ f32 fn_80163C24(int ch, u8 *col, f32 px, f32 py) {
             GXPos163_(0.3 * lbl_801FF3D8 + px, 0.7 * lbl_801FF3DC + py);
             GXCol163_(col[0], col[1], col[2], col[3]);
             return lbl_801FF3D8;
-        case '-': i = 36; break;
-        case '_': i = 37; break;
-        case '~': i = 38; break;
-        case '>': i = 39; break;
-        case '/': i = 40; break;
-        case '(': i = 41; break;
-        case ')': i = 42; break;
-        case ',': i = 43; break;
-        case '<': i = 44; break;
-        case '+': i = 45; break;
-        case '$': i = 46; break;
+        case '-': idx = 36; break;
+        case '_': idx = 37; break;
+        case '~': idx = 38; break;
+        case '>': idx = 39; break;
+        case '/': idx = 40; break;
+        case '(': idx = 41; break;
+        case ')': idx = 42; break;
+        case ',': idx = 43; break;
+        case '<': idx = 44; break;
+        case '+': idx = 45; break;
+        case '$': idx = 46; break;
         default:
             return lbl_801FF3D8;
         }
     }
-    g = lbl_801A7DD0[i];
-    i = 0;
-    while (i < 41 && g[i] != 0xFF) {
-        u8 a = g[i++];
-        u8 b = g[i++];
-        fn_80119668(0xA8, 0, 2);
-        GXPos163_(lbl_801FF3D8 * (0.11f * (f32)(a >> 4)) + px, lbl_801FF3DC * (0.11f * (f32)(a & 15)) + py);
-        GXCol163_(col[0], col[1], col[2], col[3]);
-        GXPos163_(lbl_801FF3D8 * (0.11f * (f32)(b >> 4)) + px, lbl_801FF3DC * (0.11f * (f32)(b & 15)) + py);
-        GXCol163_(col[0], col[1], col[2], col[3]);
-    }
+    DrawGlyph163(lbl_801A7DD0[idx], col, px, py);
     return lbl_801FF3D8;
 }
 
@@ -24505,22 +24494,20 @@ void fn_80174008(s32* out, s32* avg, s32* range, u8* src, s32 stride) {
     *range = mx - mn;
 }
 
-static inline s32 Avg2(s32 a, s32 b) {
-    return (a + b) >> 1;
-}
-
 void fn_80174290(s32* out, s32* avg, s32* range, u8* src, s32 stride) {
     s32 sum;
     s32 mn;
     s32 mx;
     s32 v;
-    sum = mn = mx = v = ((src[1] + 1) + src[0]) >> 1;
+    u8* b;
+    sum = mn = mx = v = Avg2(src[0], src[1] + 1);
     out[0] = v;
-    v = ((src[2] + 1) + src[1]) >> 1; out[1] = v; sum += v; if (v < mn) { mn = v; } else if (v > mx) { mx = v; }
-    v = ((src[3] + 1) + src[2]) >> 1; out[2] = v; sum += v; if (v < mn) { mn = v; } else if (v > mx) { mx = v; }
-    v = ((src[4] + 1) + src[3]) >> 1; out[3] = v; sum += v; if (v < mn) { mn = v; } else if (v > mx) { mx = v; }
+    b = src + 1;
+    v = (src[1] + b[1] + 1) >> 1; out[1] = v; sum += v; if (v < mn) { mn = v; } else if (v > mx) { mx = v; }
+    v = src[3]; v += 1; v += src[2]; v >>= 1; out[2] = v; sum += v; if (v < mn) { mn = v; } else if (v > mx) { mx = v; }
+    v = src[4] + 1; v = (src[3] + v) >> 1; out[3] = v; sum += v; if (v < mn) { mn = v; } else if (v > mx) { mx = v; }
     src += stride;
-    v = ((src[1] + 1) + src[0]) >> 1; out[4] = v; sum += v; if (v < mn) { mn = v; } else if (v > mx) { mx = v; }
+    v = Avg2(src[0], src[1] + 1); out[4] = v; sum += v; if (v < mn) { mn = v; } else if (v > mx) { mx = v; }
     v = ((src[2] + 1) + src[1]) >> 1; out[5] = v; sum += v; if (v < mn) { mn = v; } else if (v > mx) { mx = v; }
     v = ((src[3] + 1) + src[2]) >> 1; out[6] = v; sum += v; if (v < mn) { mn = v; } else if (v > mx) { mx = v; }
     v = ((src[4] + 1) + src[3]) >> 1; out[7] = v; sum += v; if (v < mn) { mn = v; } else if (v > mx) { mx = v; }
