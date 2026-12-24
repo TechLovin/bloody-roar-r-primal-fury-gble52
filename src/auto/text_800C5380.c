@@ -231,6 +231,105 @@ static inline void str_join(char *dst, char *a, char *b) {
     strcat(dst, b);
 }
 
+static inline void file_menu_list(FileMenu *menu, char *data) {
+    extern s32 lbl_801FEE3C;
+    extern s32 lbl_801FEE40;
+    extern char lbl_801FEE44[4];
+    extern char lbl_801FEE48[8];
+    extern char lbl_801FEE50[8];
+    extern char lbl_801FEE58[8];
+    extern char lbl_801FEE60[4];
+    extern f64 pow(f64, f64);
+    extern s32 DVDOpenDir(void *, void *);
+    extern s32 DVDReadDir(void *, void *);
+    extern void DVDCloseDir(void *);
+    extern void strcpy(void *, void *);
+    DVDDir dir;
+    DVDDirEntry entry;
+    char path[0x78];
+    s32 color;
+    s32 n;
+    s32 i;
+
+    fn_800087DC(0x140, 0x30);
+    fn_80008AA0(0xFFFF00FF, data + 0x9C4, ((char (*)[12])(data + 0x994))[menu->mode]);
+    if (*(f32 *)(lbl_801A8C74 + 0x14) > 0.0f) {
+        menu->y += 10.0 * pow(*(f32 *)(lbl_801A8C74 + 0x14), lbl_801FEE3C);
+    }
+    if (*(f32 *)(lbl_801A8C74 + 0x18) > 0.0f) {
+        menu->y -= 10.0 * pow(*(f32 *)(lbl_801A8C74 + 0x18), lbl_801FEE40);
+    }
+    fn_800087DC(0x1E, (s32)menu->y);
+    memset(path, 0, 0x78);
+    for (i = 1; i <= menu->depth; i++) {
+        str_join(path, path, menu->names[i]);
+        str_join(path, path, lbl_801FEE44);
+    }
+    fn_80008924(data + 0x9D4, path);
+    if (!DVDOpenDir(path, &dir)) {
+        return;
+    }
+    n = 0;
+    color = menu->cursor == n ? 0xFF4040FF : -1;
+    if (menu->depth != 0) {
+        fn_80008AA0(color, lbl_801FEE48);
+        if (menu->cursor == n && (*(u32 *)(lbl_801A8C74 + 0x20) & 0x100)) {
+            menu->depth--;
+        }
+        if (*(u32 *)(lbl_801A8C74 + 0x20) & 0x200) {
+            menu->depth--;
+            menu->cursor = 0;
+        }
+    } else {
+        fn_80008AA0(color, lbl_801FEE50);
+    }
+    n++;
+    while (DVDReadDir(&dir, &entry)) {
+        color = n == menu->cursor ? 0xFF4040FF : -1;
+        if (entry.isDir == 1) {
+            fn_80008AA0(color, lbl_801FEE58, entry.name);
+            if (n == menu->cursor && (*(u32 *)(lbl_801A8C74 + 0x20) & 0x100)) {
+                menu->cursor = 0;
+                menu->depth++;
+                strcpy(menu->names[menu->depth], entry.name);
+            }
+        } else {
+            fn_80008AA0(color, lbl_801FEE60, entry.name);
+            if (n == menu->cursor && (*(u32 *)(lbl_801A8C74 + 0x20) & 0x100)) {
+                menu->selected = 1;
+                str_join(menu->path, path, entry.name);
+            }
+        }
+        n++;
+    }
+    menu->count = n - 1;
+    if (*(u32 *)(lbl_801A8C74 + 0x20) & 8) {
+        menu->cursor--;
+    }
+    if (*(u32 *)(lbl_801A8C74 + 0x20) & 4) {
+        menu->cursor++;
+    }
+    if (menu->cursor < 0) {
+        menu->cursor = menu->count;
+    }
+    if (menu->cursor > menu->count) {
+        menu->cursor = 0;
+    }
+    if (*(u32 *)(lbl_801A8C74 + 0x20) & 1) {
+        menu->mode--;
+    }
+    if (*(u32 *)(lbl_801A8C74 + 0x20) & 2) {
+        menu->mode++;
+    }
+    if (menu->mode < 0) {
+        menu->mode = 2;
+    }
+    if (menu->mode > 2) {
+        menu->mode = 0;
+    }
+    DVDCloseDir(&dir);
+}
+
 void fn_800C5380(f32 *out, f32 x, f32 y) {
     s32 xi = (s32)(lbl_80201300 * x);
     s32 yi = (s32)(lbl_80201300 * y);
@@ -677,7 +776,6 @@ void fn_800C6144(void) {
 }
 
 void fn_800C631C(u8 *arg0) {
-    extern u8 lbl_801A8C74[];
     extern s32 lbl_801FEE18, lbl_801FEE1C, lbl_801FEE20, lbl_801FEE24, lbl_801FEE28, lbl_801FEE2C;
     extern f32 lbl_80201304, lbl_80201308, lbl_80201318, lbl_80201328, lbl_8020132C, lbl_80201330;
     extern f64 lbl_80201338;
@@ -694,77 +792,77 @@ void fn_800C631C(u8 *arg0) {
     extern void HSD_CObjSetEyePosition(s32, void *);
     extern void HSD_CObjSetInterest(s32, void *);
     extern void fn_800087DC(s32, s32);
-    extern float __fabsf(float);
+    extern f32 __fabs(f32);
     f32 pad[6];
     f32 v[3];
     f32 tmp;
-    f32 sp;
-    u8 *p;
-    s32 o;
-    o = *(s32 *)(arg0 + 0x28);
-    p = *(u8 **)(arg0 + 0x2C);
-    sp = lbl_80201318;
-    if (*(u32 *)(lbl_801A8C74 + 0x24) & 0x100) {
-        sp = lbl_80201328;
+    f32 speed;
+    DebugCam *cam;
+    s32 cobj;
+    cobj = *(s32 *)(arg0 + 0x28);
+    cam = *(DebugCam **)(arg0 + 0x2C);
+    speed = lbl_80201318;
+    if (((PadState *)lbl_801A8C74)[0].held & 0x100) {
+        speed = lbl_80201328;
     }
-    if (*(u32 *)(lbl_801A8C74 + 0x24) & 0x200) {
-        sp *= lbl_8020132C;
+    if (((PadState *)lbl_801A8C74)[0].held & 0x200) {
+        speed *= lbl_8020132C;
     }
-    if (*(f32 *)(lbl_801A8C74 + 0x14) > lbl_80201304) {
-        *(f32 *)(p + 0x10) += lbl_80201330 * sp * pow(*(f32 *)(lbl_801A8C74 + 0x14), (f64)lbl_801FEE18);
+    if (((PadState *)lbl_801A8C74)[0].trigL > lbl_80201304) {
+        cam->dist += lbl_80201330 * speed * pow(((PadState *)lbl_801A8C74)[0].trigL, (f64)lbl_801FEE18);
     }
-    if (*(f32 *)(lbl_801A8C74 + 0x18) > lbl_80201304) {
-        *(f32 *)(p + 0x10) -= lbl_80201330 * sp * pow(*(f32 *)(lbl_801A8C74 + 0x18), (f64)lbl_801FEE1C);
+    if (((PadState *)lbl_801A8C74)[0].trigR > lbl_80201304) {
+        cam->dist -= lbl_80201330 * speed * pow(((PadState *)lbl_801A8C74)[0].trigR, (f64)lbl_801FEE1C);
     }
-    if (*(f32 *)(p + 0x10) > lbl_80201338) {
-        *(f32 *)(p + 0x10) = lbl_80201340;
+    if (cam->dist > lbl_80201338) {
+        cam->dist = lbl_80201340;
     }
-    if (*(f32 *)(p + 0x10) < lbl_80201348) {
-        *(f32 *)(p + 0x10) = lbl_80201350;
+    if (cam->dist < lbl_80201348) {
+        cam->dist = lbl_80201350;
     }
-    if (*(f32 *)(lbl_801A8C74 + 4) > lbl_80201354) {
-        *(f32 *)(p + 0xC) -= sp * __fabsf(lbl_80201358 * pow(*(f32 *)(lbl_801A8C74 + 4), (f64)lbl_801FEE20));
+    if (((PadState *)lbl_801A8C74)[0].stickX > lbl_80201354) {
+        cam->yaw -= speed * __fabs(lbl_80201358 * pow(((PadState *)lbl_801A8C74)[0].stickX, (f64)lbl_801FEE20));
     }
-    if (*(f32 *)(lbl_801A8C74 + 4) < lbl_80201360) {
-        *(f32 *)(p + 0xC) += sp * __fabsf(lbl_80201358 * pow(*(f32 *)(lbl_801A8C74 + 4), (f64)lbl_801FEE24));
+    if (((PadState *)lbl_801A8C74)[0].stickX < lbl_80201360) {
+        cam->yaw += speed * __fabs(lbl_80201358 * pow(((PadState *)lbl_801A8C74)[0].stickX, (f64)lbl_801FEE24));
     }
-    if (*(f32 *)(lbl_801A8C74 + 8) > lbl_80201354) {
-        *(f32 *)(p + 8) += sp * __fabsf(lbl_80201358 * pow(*(f32 *)(lbl_801A8C74 + 8), (f64)lbl_801FEE28));
+    if (((PadState *)lbl_801A8C74)[0].stickY > lbl_80201354) {
+        cam->pitch += speed * __fabs(lbl_80201358 * pow(((PadState *)lbl_801A8C74)[0].stickY, (f64)lbl_801FEE28));
     }
-    if (*(f32 *)(lbl_801A8C74 + 8) < lbl_80201360) {
-        *(f32 *)(p + 8) -= sp * __fabsf(lbl_80201358 * pow(*(f32 *)(lbl_801A8C74 + 8), (f64)lbl_801FEE2C));
+    if (((PadState *)lbl_801A8C74)[0].stickY < lbl_80201360) {
+        cam->pitch -= speed * __fabs(lbl_80201358 * pow(((PadState *)lbl_801A8C74)[0].stickY, (f64)lbl_801FEE2C));
     }
-    if (*(f32 *)(p + 8) < lbl_80201364) {
-        *(f32 *)(p + 8) += lbl_80201368;
+    if (cam->pitch < lbl_80201364) {
+        cam->pitch += lbl_80201368;
     }
-    if (*(f32 *)(p + 8) > lbl_8020136C) {
-        *(f32 *)(p + 8) -= lbl_80201368;
+    if (cam->pitch > lbl_8020136C) {
+        cam->pitch -= lbl_80201368;
     }
-    if (*(f32 *)(p + 0xC) < lbl_80201364) {
-        *(f32 *)(p + 0xC) += lbl_80201368;
+    if (cam->yaw < lbl_80201364) {
+        cam->yaw += lbl_80201368;
     }
-    if (*(f32 *)(p + 0xC) > lbl_8020136C) {
-        *(f32 *)(p + 0xC) -= lbl_80201368;
+    if (cam->yaw > lbl_8020136C) {
+        cam->yaw -= lbl_80201368;
     }
-    if (*(u32 *)(lbl_801A8C74 + 0x24) & 0x100) {
-        tmp = cos(lbl_80201308 * (lbl_8020136C + *(f32 *)(p + 0xC)));
-        v[0] = cos(lbl_80201308 * *(f32 *)(p + 8)) * tmp;
-        v[1] = sin(lbl_80201308 * (lbl_8020136C + *(f32 *)(p + 8)));
-        tmp = sin(lbl_80201308 * (lbl_8020136C + *(f32 *)(p + 0xC)));
-        v[2] = cos(lbl_80201308 * *(f32 *)(p + 8)) * tmp;
-        PSVECScale(v, v, *(f32 *)(p + 0x10));
-        PSVECAdd(p + 0x14, v, p + 0x20);
+    if (((PadState *)lbl_801A8C74)[0].held & 0x100) {
+        tmp = cos(lbl_80201308 * (lbl_8020136C + cam->yaw));
+        v[0] = cos(lbl_80201308 * cam->pitch) * tmp;
+        v[1] = sin(lbl_80201308 * (lbl_8020136C + cam->pitch));
+        tmp = sin(lbl_80201308 * (lbl_8020136C + cam->yaw));
+        v[2] = cos(lbl_80201308 * cam->pitch) * tmp;
+        PSVECScale(v, v, cam->dist);
+        PSVECAdd(cam->eye, v, cam->interest);
     } else {
-        tmp = cos(lbl_80201308 * *(f32 *)(p + 0xC));
-        v[0] = cos(lbl_80201308 * *(f32 *)(p + 8)) * tmp;
-        v[1] = sin(lbl_80201308 * *(f32 *)(p + 8));
-        tmp = sin(lbl_80201308 * *(f32 *)(p + 0xC));
-        v[2] = cos(lbl_80201308 * *(f32 *)(p + 8)) * tmp;
-        PSVECScale(v, v, *(f32 *)(p + 0x10));
-        PSVECAdd(p + 0x20, v, p + 0x14);
+        tmp = cos(lbl_80201308 * cam->yaw);
+        v[0] = cos(lbl_80201308 * cam->pitch) * tmp;
+        v[1] = sin(lbl_80201308 * cam->pitch);
+        tmp = sin(lbl_80201308 * cam->yaw);
+        v[2] = cos(lbl_80201308 * cam->pitch) * tmp;
+        PSVECScale(v, v, cam->dist);
+        PSVECAdd(cam->interest, v, cam->eye);
     }
-    HSD_CObjSetEyePosition(o, p + 0x14);
-    HSD_CObjSetInterest(o, p + 0x20);
+    HSD_CObjSetEyePosition(cobj, cam->eye);
+    HSD_CObjSetInterest(cobj, cam->interest);
     fn_800087DC(0x14, 0x24);
 }
 
@@ -996,91 +1094,94 @@ void fn_800C6F04(FileMenu *menu) {
     extern void DVDCloseDir(void *);
     extern void strcpy(void *, void *);
     char *data = lbl_80198EC0;
-    s32 i;
-    s32 n;
     DVDDir dir;
     DVDDirEntry entry;
     char path[0x78];
+    s32 color;
+    s32 n;
+    s32 i;
 
     if (menu->selected != 0) {
         ((void (**)(FileMenu *))(data + 0x9B8))[menu->mode](menu);
-    } else {
-        fn_800087DC(0x140, 0x30);
-        fn_80008AA0(0xFFFF00FF, data + 0x9C4, ((char (*)[12])(data + 0x994))[menu->mode]);
-        if (*(f32 *)(lbl_801A8C74 + 0x14) > 0.0f) {
-            menu->y += 10.0 * pow(*(f32 *)(lbl_801A8C74 + 0x14), lbl_801FEE3C);
+        return;
+    }
+    fn_800087DC(0x140, 0x30);
+    fn_80008AA0(0xFFFF00FF, data + 0x9C4, ((char (*)[12])(data + 0x994))[menu->mode]);
+    if (*(f32 *)(lbl_801A8C74 + 0x14) > 0.0f) {
+        menu->y += 10.0 * pow(*(f32 *)(lbl_801A8C74 + 0x14), lbl_801FEE3C);
+    }
+    if (*(f32 *)(lbl_801A8C74 + 0x18) > 0.0f) {
+        menu->y -= 10.0 * pow(*(f32 *)(lbl_801A8C74 + 0x18), lbl_801FEE40);
+    }
+    fn_800087DC(0x1E, (s32)menu->y);
+    memset(path, 0, 0x78);
+    for (i = 1; i <= menu->depth; i++) {
+        str_join(path, path, menu->names[i]);
+        str_join(path, path, lbl_801FEE44);
+    }
+    fn_80008924(data + 0x9D4, path);
+    if (!DVDOpenDir(path, &dir)) {
+        return;
+    }
+    n = 0;
+    color = menu->cursor == n ? 0xFF4040FF : -1;
+    if (menu->depth != 0) {
+        fn_80008AA0(color, lbl_801FEE48);
+        if (menu->cursor == n && (*(u32 *)(lbl_801A8C74 + 0x20) & 0x100)) {
+            menu->depth--;
         }
-        if (*(f32 *)(lbl_801A8C74 + 0x18) > 0.0f) {
-            menu->y -= 10.0 * pow(*(f32 *)(lbl_801A8C74 + 0x18), lbl_801FEE40);
-        }
-        fn_800087DC(0x1E, (s32)menu->y);
-        memset(path, 0, 0x78);
-        for (i = 1; i <= menu->depth; i++) {
-            str_join(path, path, menu->names[i]);
-            str_join(path, path, lbl_801FEE44);
-        }
-        fn_80008924(data + 0x9D4, path);
-        if (!DVDOpenDir(path, &dir)) {
-            return;
-        }
-        if (menu->depth != 0) {
-            fn_80008AA0(menu->cursor == 0 ? 0xFF4040FF : -1, lbl_801FEE48);
-            if (menu->cursor == 0 && (*(u32 *)(lbl_801A8C74 + 0x20) & 0x100)) {
-                menu->depth--;
-            }
-            if (*(u32 *)(lbl_801A8C74 + 0x20) & 0x200) {
-                menu->depth--;
-                menu->cursor = 0;
-            }
-        } else {
-            fn_80008AA0(menu->cursor == 0 ? 0xFF4040FF : -1, lbl_801FEE50);
-        }
-        n = 1;
-        while (DVDReadDir(&dir, &entry) != 0) {
-            s32 color = n == menu->cursor ? 0xFF4040FF : -1;
-            if (entry.isDir == 1) {
-                fn_80008AA0(color, lbl_801FEE58, entry.name);
-                if (n == menu->cursor && (*(u32 *)(lbl_801A8C74 + 0x20) & 0x100)) {
-                    menu->cursor = 0;
-                    menu->depth++;
-                    strcpy(menu->names[menu->depth], entry.name);
-                }
-            } else {
-                fn_80008AA0(color, lbl_801FEE60, entry.name);
-                if (n == menu->cursor && (*(u32 *)(lbl_801A8C74 + 0x20) & 0x100)) {
-                    menu->selected = 1;
-                    str_join(menu->path, path, entry.name);
-                }
-            }
-            n++;
-        }
-        menu->count = n - 1;
-        if (*(u32 *)(lbl_801A8C74 + 0x20) & 8) {
-            menu->cursor--;
-        }
-        if (*(u32 *)(lbl_801A8C74 + 0x20) & 4) {
-            menu->cursor++;
-        }
-        if (menu->cursor < 0) {
-            menu->cursor = menu->count;
-        }
-        if (menu->cursor > menu->count) {
+        if (*(u32 *)(lbl_801A8C74 + 0x20) & 0x200) {
+            menu->depth--;
             menu->cursor = 0;
         }
-        if (*(u32 *)(lbl_801A8C74 + 0x20) & 1) {
-            menu->mode--;
-        }
-        if (*(u32 *)(lbl_801A8C74 + 0x20) & 2) {
-            menu->mode++;
-        }
-        if (menu->mode < 0) {
-            menu->mode = 2;
-        }
-        if (menu->mode > 2) {
-            menu->mode = 0;
-        }
-        DVDCloseDir(&dir);
+    } else {
+        fn_80008AA0(color, lbl_801FEE50);
     }
+    n++;
+    while (DVDReadDir(&dir, &entry)) {
+        color = n == menu->cursor ? 0xFF4040FF : -1;
+        if (entry.isDir == 1) {
+            fn_80008AA0(color, lbl_801FEE58, entry.name);
+            if (n == menu->cursor && (*(u32 *)(lbl_801A8C74 + 0x20) & 0x100)) {
+                menu->cursor = 0;
+                menu->depth++;
+                strcpy(menu->names[menu->depth], entry.name);
+            }
+        } else {
+            fn_80008AA0(color, lbl_801FEE60, entry.name);
+            if (n == menu->cursor && (*(u32 *)(lbl_801A8C74 + 0x20) & 0x100)) {
+                menu->selected = 1;
+                str_join(menu->path, path, entry.name);
+            }
+        }
+        n++;
+    }
+    menu->count = n - 1;
+    if (*(u32 *)(lbl_801A8C74 + 0x20) & 8) {
+        menu->cursor--;
+    }
+    if (*(u32 *)(lbl_801A8C74 + 0x20) & 4) {
+        menu->cursor++;
+    }
+    if (menu->cursor < 0) {
+        menu->cursor = menu->count;
+    }
+    if (menu->cursor > menu->count) {
+        menu->cursor = 0;
+    }
+    if (*(u32 *)(lbl_801A8C74 + 0x20) & 1) {
+        menu->mode--;
+    }
+    if (*(u32 *)(lbl_801A8C74 + 0x20) & 2) {
+        menu->mode++;
+    }
+    if (menu->mode < 0) {
+        menu->mode = 2;
+    }
+    if (menu->mode > 2) {
+        menu->mode = 0;
+    }
+    DVDCloseDir(&dir);
 }
 
 void fn_800C732C(s32 arg0) {
