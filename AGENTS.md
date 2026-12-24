@@ -168,6 +168,7 @@ Headers from the start: GDL had to remove 4,987 pasted `extern` lines, and this 
 | P11 | MWCC ignores unknown `-opt` options silently | show that removing a flag changes the object |
 | P12 | Equal size is not identity | check body and callers before naming |
 | P13 | wibo opens files case-insensitively | after a case-only rename, delete the old object |
+| P14 | Renaming a function in `symbols.txt` leaves its old row in decomp.wtf's database (status `nosource`, same `vram`) if it has attempts, so "Check again" shows too many functions. Moving it to another file does not | with no claims open: back up `~/Decomp/.decomp/decomp.db`, then in one transaction move `attempts`, `notes` and the attempt count to the row with the new name and delete the old row. Done 2026-12-24 for 692 rows; the total must equal the report's |
 
 ## 8. Measurement
 
