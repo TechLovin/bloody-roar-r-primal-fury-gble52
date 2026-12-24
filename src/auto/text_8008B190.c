@@ -1259,7 +1259,6 @@ void fn_8008DBD8(s32 arg0) {
     void fn_800A60C0(f32 farg0);
     void fn_800A6050(s32);
     Work80188450 *work = (Work80188450 *)lbl_80188450;
-    f32 *angle;
     s32 j;
     s32 i;
     s32 a[4][2] = {{3, 0}, {3, 1}, {2, 0}, {1, 0}};
@@ -1271,26 +1270,24 @@ void fn_8008DBD8(s32 arg0) {
     work->unk214[1] -= 0.2f;
     work->unk214[2] += 0.2f;
     for (i = 0; i < 4; i++) {
-        angle = &work->unk204[i];
         fn_800A5F34(0x69, 3);
         fn_800A5F90((u8)a[i][0], (u8)a[i][1], 0);
         fn_800A600C(0xA0, 0x78);
-        fn_800A6038((s16)b[i][0], (s16)b[i][0]);
+        fn_800A6038(b[i][0], b[i][0]);
         fn_800A6050(0xFF000080);
         fn_800A60AC(lbl_80200DE8);
-        fn_800A60C0(*angle);
+        fn_800A60C0(*(f32 *)((s32)work->unk204 + i * 4));
         fn_800A5FDC(0x4000);
         fn_800A6218();
     }
     for (j = 0; j < 4; j++) {
-        angle = &work->unk214[j];
         fn_800A5F34(0x69, 4);
         fn_800A5F90((u8)a[j][0], (u8)a[j][1], 0);
         fn_800A600C(0x280, 0x1E0);
-        fn_800A6038((s16)b[j][0], (s16)b[j][0]);
+        fn_800A6038(b[j][0], b[j][0]);
         fn_800A6050(0x808080);
         fn_800A60AC(lbl_80200E68);
-        fn_800A60C0(*angle);
+        fn_800A60C0(*(f32 *)((s32)work->unk214 + j * 4));
         fn_800A5FDC(0x4000);
         fn_800A6218();
     }
