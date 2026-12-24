@@ -97,6 +97,15 @@ static inline s32 HSD_VIGetXFBIndex(HSD_VIInfo *info, s32 status) {
     return HSD_VISearchXFBByStatus(info, status);
 }
 
+static inline void HSD_VISetXFBConfigure(HSD_VIInfo *info, s32 idx) {
+    VISetNextFrameBuffer((s32)info->xfb[idx].buffer);
+    if (HSD_VIData.xfb[idx].vi_all.chg_flag) {
+        HSD_VIStatus *vi = &info->xfb[idx].vi_all.vi;
+        VIConfigure(&vi->rmode);
+        VISetBlack(vi->black);
+    }
+}
+
 static inline s32 find5CE(Ent5C *e, s32 st) {
     s32 i;
     for (i = 0; i < 3; i++) {
@@ -127,53 +136,52 @@ s32 HSD_VISetUserPostRetraceCallback(s32 arg0) {
 }
 
 void HSD_VIPreRetraceCB(void *arg0) {
-    u8 *p = lbl_801F9AA0;
-    u8 *e = p + 0x1400;
-    s32 r5 = 0;
-    s32 r28 = 0;
-    s32 i = fa58_find(e, 6);
-    if (i != -1) {
-        s32 off = i * 0x60;
-        r28 = (s32)(p + off) + 0x1400;
-        VISetNextFrameBuffer(*(s32 *)(p + off + 0x1458));
-        if (*(u8 *)(p + off + 0x14B4) != 0) {
-            VIConfigure((u8 *)r28 + 0x60);
-            VISetBlack(*(s32 *)((u8 *)r28 + 0x9C));
+    s32 idx;
+    s32 flush = 0;
+    s32 renew = 0;
+
+    idx = HSD_VISearchXFBByStatus(&HSD_VIData, 6);
+    if (idx != -1) {
+        HSD_VIInfo *info = &HSD_VIData;
+        VISetNextFrameBuffer((s32)info->xfb[idx].buffer);
+        if (HSD_VIData.xfb[idx].vi_all.chg_flag) {
+            VIConfigure(&info->xfb[idx].vi_all.vi.rmode);
+            VISetBlack(info->xfb[idx].vi_all.vi.black);
         }
-        r5 = 1;
-        r28 = 1;
-    } else if (*(s32 *)(p + 0x15D4) == 1 && *(s32 *)(p + 0x1578) == 1) {
-        r28 = fa58_find(e, 7);
-        if (r28 == -1) {
-            r28 = fa58_find(e, 2);
-            if (r28 == -1) {
+        flush = 1;
+        renew = 1;
+    } else if (HSD_VIData.nb_xfb == 1 && HSD_VIData.efb.status == 1) {
+        idx = HSD_VISearchXFBByStatus(&HSD_VIData, 7);
+        if (idx == -1) {
+            idx = HSD_VISearchXFBByStatus(&HSD_VIData, 2);
+            if (idx == -1) {
                 __assert(&lbl_801FF228, 0xFC, lbl_801A6BE0);
             }
-            VISetNextFrameBuffer(*(s32 *)(p + r28 * 0x60 + 0x1458));
-            r5 = 1;
+            VISetNextFrameBuffer((s32)HSD_VIData.xfb[idx].buffer);
+            flush = 1;
         }
-        *(s32 *)(p + r28 * 0x60 + 0x145C) = 8;
-        if (*(u8 *)(p + 0x15D0) != 0) {
-            VIConfigure(p + 0x157C);
-            VISetBlack(*(s32 *)(p + 0x15B8));
-            r5 = 1;
+        HSD_VIData.xfb[idx].status = 8;
+        if (HSD_VIData.efb.vi_all.chg_flag) {
+            VIConfigure(&HSD_VIData.efb.vi_all.vi.rmode);
+            VISetBlack(HSD_VIData.efb.vi_all.vi.black);
+            flush = 1;
         }
-        r28 = 1;
+        renew = 1;
     }
-    if (r5 != 0) {
+    if (flush) {
         VIFlush();
     }
-    if (r28 != 0) {
-        lbl_801FFF84 += 1;
+    if (renew) {
+        lbl_801FFF84++;
     }
-    lbl_801FFF80 += 1;
-    if (lbl_801FFF80 >= *(s32 *)(p + 0x15EC)) {
-        *(s32 *)(p + 0x15F0) = lbl_801FFF84;
+    lbl_801FFF80++;
+    if (lbl_801FFF80 >= HSD_VIData.perf.frame_period) {
+        HSD_VIData.perf.frame_renew = lbl_801FFF84;
         lbl_801FFF84 = 0;
         lbl_801FFF80 = 0;
     }
-    if (*(void **)(p + 0x15D8) != 0) {
-        (*(void (**)(void *))(p + 0x15D8))(arg0);
+    if (HSD_VIData.pre_cb != NULL) {
+        HSD_VIData.pre_cb((s32)arg0);
     }
 }
 
