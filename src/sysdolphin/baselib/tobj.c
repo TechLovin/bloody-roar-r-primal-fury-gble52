@@ -574,20 +574,15 @@ void MakeColorGenTExp(int a1, char *obj, int *out1, int *out2, int a5) {
     extern void HSD_TExpAlphaIn(int, int, int, int, int, int, int, int, int);
     extern void __assert(void *, int, void *);
     extern char lbl_801FF048, lbl_801FF060;
-    u8 *info;
-    u8 *p;
-    int has80 = 0, has81 = 0, has82 = 0, has83 = 0, has84 = 0, has86 = 0, has88 = 0;
-    int has85 = 0, has87 = 0;
+    TObjTev *tev = *(TObjTev **)(obj + 0xA8);
+    int has80 = 0, has81 = 0, has82 = 0, has83 = 0, has84 = 0, has85 = 0, has86 = 0, has87 = 0, has88 = 0;
     int i, h, h2;
     int v80, v81, v82, v83, v84, v85, v86, v87, v88;
-    int types[4];
-    int vals[4];
-    int types2[4];
-    int vals2[4];
-    info = *(u8 **)(obj + 0xA8);
-    p = info + 8;
+    u8 *in;
+
+    in = tev->color_in;
     for (i = 0; i < 4; i++) {
-        switch (*p) {
+        switch (in[i]) {
         case 0x80: has80 = 1; break;
         case 0x81: has81 = 1; break;
         case 0x82: has82 = 1; break;
@@ -598,11 +593,10 @@ void MakeColorGenTExp(int a1, char *obj, int *out1, int *out2, int a5) {
         case 0x87: has87 = 1; break;
         case 0x88: has88 = 1; break;
         }
-        p++;
     }
-    p = info + 0xC;
+    in = tev->alpha_in;
     for (i = 0; i < 4; i++) {
-        switch (*p) {
+        switch (in[i]) {
         case 0x40: has81 = 1; break;
         case 0x41: has82 = 1; break;
         case 0x42: has83 = 1; break;
@@ -610,28 +604,29 @@ void MakeColorGenTExp(int a1, char *obj, int *out1, int *out2, int a5) {
         case 0x44: has86 = 1; break;
         case 0x45: has88 = 1; break;
         }
-        p++;
     }
-    if (has80) v80 = HSD_TExpCnst(info + 0x10, 1, 0, a5);
-    if (has81) v81 = HSD_TExpCnst(*(char **)(obj + 0xA8) + 0x10, 6, 0, a5);
-    if (has82) v82 = HSD_TExpCnst(*(char **)(obj + 0xA8) + 0x11, 6, 0, a5);
-    if (has83) v83 = HSD_TExpCnst(*(char **)(obj + 0xA8) + 0x12, 6, 0, a5);
-    if (has84) v84 = HSD_TExpCnst(*(char **)(obj + 0xA8) + 0x13, 6, 0, a5);
-    if (has85) v85 = HSD_TExpCnst(*(char **)(obj + 0xA8) + 0x14, 1, 0, a5);
-    if (has86) v86 = HSD_TExpCnst(*(char **)(obj + 0xA8) + 0x17, 6, 0, a5);
-    if (has87) v87 = HSD_TExpCnst(*(char **)(obj + 0xA8) + 0x18, 1, 0, a5);
-    if (has88) v88 = HSD_TExpCnst(*(char **)(obj + 0xA8) + 0x1B, 6, 0, a5);
+    if (has80) v80 = HSD_TExpCnst(tev->konst, 1, 0, a5);
+    if (has81) v81 = HSD_TExpCnst(&(*(TObjTev **)(obj + 0xA8))->konst[0], 6, 0, a5);
+    if (has82) v82 = HSD_TExpCnst(&(*(TObjTev **)(obj + 0xA8))->konst[1], 6, 0, a5);
+    if (has83) v83 = HSD_TExpCnst(&(*(TObjTev **)(obj + 0xA8))->konst[2], 6, 0, a5);
+    if (has84) v84 = HSD_TExpCnst(&(*(TObjTev **)(obj + 0xA8))->konst[3], 6, 0, a5);
+    if (has85) v85 = HSD_TExpCnst((*(TObjTev **)(obj + 0xA8))->tev0, 1, 0, a5);
+    if (has86) v86 = HSD_TExpCnst(&(*(TObjTev **)(obj + 0xA8))->tev0[3], 6, 0, a5);
+    if (has87) v87 = HSD_TExpCnst((*(TObjTev **)(obj + 0xA8))->tev1, 1, 0, a5);
+    if (has88) v88 = HSD_TExpCnst(&(*(TObjTev **)(obj + 0xA8))->tev1[3], 6, 0, a5);
     h = HSD_TExpTev(a5);
     HSD_TExpOrder(h, obj, 0xFF);
-    if (*(u32 *)(info + 0x1C) & 0x40000000) {
-        p = info + 8;
+    if (tev->active & 0x40000000) {
+        int types[4];
+        int vals[4];
+        in = tev->color_in;
         for (i = 0; i < 4; i++) {
-            switch (*p) {
-            case 8: types[i] = 1; vals[i] = -1; break;
-            case 9: types[i] = 5; vals[i] = -1; break;
+            switch (in[i]) {
+            case 0xF: types[i] = 7; vals[i] = 0; break;
             case 0xC: types[i] = 8; vals[i] = 0; break;
             case 0xD: types[i] = 0xC; vals[i] = 0; break;
-            case 0xF: types[i] = 7; vals[i] = 0; break;
+            case 8: types[i] = 1; vals[i] = -1; break;
+            case 9: types[i] = 5; vals[i] = -1; break;
             case 0x80: types[i] = 1; vals[i] = v80; break;
             case 0x81: types[i] = 6; vals[i] = v81; break;
             case 0x82: types[i] = 6; vals[i] = v82; break;
@@ -669,44 +664,44 @@ void MakeColorGenTExp(int a1, char *obj, int *out1, int *out2, int a5) {
                 __assert(&lbl_801FF048, 0x4B2, &lbl_801FF060);
                 break;
             }
-            p++;
         }
-        HSD_TExpColorOp(h, info[0], info[2], info[4], info[6]);
+        HSD_TExpColorOp(h, tev->color_op, tev->color_bias, tev->color_scale, tev->color_clamp);
         HSD_TExpColorIn(h, types[0], vals[0], types[1], vals[1], types[2], vals[2], types[3], vals[3]);
         *out1 = h;
     }
-    if (*(u32 *)(info + 0x1C) & 0x80000000) {
-        p = info + 0xC;
+    if (tev->active & 0x80000000) {
+        int types[4];
+        int vals[4];
+        u8 *in = tev->alpha_in;
         for (i = 0; i < 4; i++) {
-            switch (*p) {
-            case 4: types2[i] = 5; vals2[i] = -1; break;
-            case 7: types2[i] = 7; vals2[i] = 0; break;
-            case 0x40: types2[i] = 6; vals2[i] = v81; break;
-            case 0x41: types2[i] = 6; vals2[i] = v82; break;
-            case 0x42: types2[i] = 6; vals2[i] = v83; break;
-            case 0x43: types2[i] = 6; vals2[i] = v84; break;
+            switch (in[i]) {
+            case 7: types[i] = 7; vals[i] = 0; break;
+            case 4: types[i] = 5; vals[i] = -1; break;
+            case 0x40: types[i] = 6; vals[i] = v81; break;
+            case 0x41: types[i] = 6; vals[i] = v82; break;
+            case 0x42: types[i] = 6; vals[i] = v83; break;
+            case 0x43: types[i] = 6; vals[i] = v84; break;
             case 0x44:
                 h2 = HSD_TExpTev(a5);
                 HSD_TExpOrder(h2, 0, 0xFF);
                 HSD_TExpAlphaOp(h2, 0, 0, 0, 1);
                 HSD_TExpAlphaIn(h2, 7, 0, 7, 0, 7, 0, 6, v86);
-                types2[i] = 5; vals2[i] = h2;
+                types[i] = 5; vals[i] = h2;
                 break;
             case 0x45:
                 h2 = HSD_TExpTev(a5);
                 HSD_TExpOrder(h2, 0, 0xFF);
                 HSD_TExpAlphaOp(h2, 0, 0, 0, 1);
                 HSD_TExpAlphaIn(h2, 7, 0, 7, 0, 7, 0, 6, v88);
-                types2[i] = 5; vals2[i] = h2;
+                types[i] = 5; vals[i] = h2;
                 break;
             default:
                 __assert(&lbl_801FF048, 0x4FB, &lbl_801FF060);
                 break;
             }
-            p++;
         }
-        HSD_TExpAlphaOp(h, info[1], info[3], info[5], info[7]);
-        HSD_TExpAlphaIn(h, types2[0], vals2[0], types2[1], vals2[1], types2[2], vals2[2], types2[3], vals2[3]);
+        HSD_TExpAlphaOp(h, tev->alpha_op, tev->alpha_bias, tev->alpha_scale, tev->alpha_clamp);
+        HSD_TExpAlphaIn(h, types[0], vals[0], types[1], vals[1], types[2], vals[2], types[3], vals[3]);
         *out2 = h;
     }
 }
