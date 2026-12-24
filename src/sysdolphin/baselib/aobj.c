@@ -313,18 +313,11 @@ void TObjForeachAnim(void *arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4) {
 }
 #pragma pop
 
-#pragma push
-#pragma dont_inline off
-void RObjForeachAnim(void *arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4) {
-    s32 f = arg1 & 0x200;
-    while (arg0 != NULL) {
-        if (f != 0 && *(void **)((char *)arg0 + 0x18) != NULL) {
-            callbackForeachFunc(*(void **)((char *)arg0 + 0x18), arg0, 0xA, arg2, arg3, arg4);
-        }
-        arg0 = *(void **)arg0;
+void RObjForeachAnim(N8013FD34 *robj, s32 mask, s32 func, s32 type, s32 arg) {
+    for (; robj != NULL; robj = robj->p0) {
+        if ((mask & 0x200) && robj->p18 != NULL) callbackForeachFunc(robj->p18, robj, 10, func, type, arg);
     }
 }
-#pragma pop
 
 #pragma push
 #pragma dont_inline off
@@ -467,24 +460,20 @@ static inline void FogForeachAnim(AnimFog *fog, s32 mask, s32 func, s32 type, s3
 
 #pragma push
 #pragma dont_inline off
-void HSD_ForeachAnim(N8013FD34 *node, u32 mode, s32 flags, s32 b, u32 idx, ...) {
-    extern void HSD_Panic();
-    extern void __assert();
+void HSD_ForeachAnim(void *obj, u32 type, s32 mask, s32 func, u32 arg_type, ...) {
     va_list ap;
-    union { f32 f; s32 i; } u;
-    void *p, *q;
-    s32 m1, m2, m3;
-    if (node == NULL) return;
-    va_start(ap, idx);
-    switch (idx) {
+    union { f32 f; s32 i; } arg;
+    if (obj == NULL) return;
+    va_start(ap, arg_type);
+    switch (arg_type) {
     case 1: case 5: case 9:
-        u.f = va_arg(ap, f64);
+        arg.f = va_arg(ap, f64);
         break;
     case 2: case 6: case 10:
-        u.i = va_arg(ap, s32);
+        arg.i = va_arg(ap, s32);
         break;
     case 3: case 7: case 11:
-        u.i = va_arg(ap, s32);
+        arg.i = va_arg(ap, s32);
         break;
     case 0: case 4: case 8:
         break;
@@ -492,99 +481,36 @@ void HSD_ForeachAnim(N8013FD34 *node, u32 mode, s32 flags, s32 b, u32 idx, ...) 
         HSD_Panic(&lbl_801FF0C0, 0x33a, "unexpected argument format.\n");
         break;
     }
-    switch (mode) {
+    switch (type) {
     case 6:
-        if (node == NULL) __assert(&lbl_801FF0C0, 0x2CB, &lbl_801FF0CC);
-        if ((flags & 0x20) && F8(node, 0x7C, void *) != NULL) callbackForeachFunc(F8(node, 0x7C, void *), node, 6, b, idx, (s32)&u);
-        if (visible_8013FD34(node)) DObjForeachAnim((void *)node->p18, flags, b, idx, (s32)&u);
-        m1 = flags & 0x200;
-        for (q = node->p80; q != NULL; q = F8(q, 0, void *)) {
-            if (m1 != 0 && F8(q, 0x18, void *) != NULL) callbackForeachFunc(F8(q, 0x18, void *), q, 10, b, idx, (s32)&u);
-        }
-        if (!(node->f14 & 0x1000)) {
-            for (p = node->p10; p != NULL; p = F8(p, 8, void *)) JObjForeachAnim(p, flags, b, idx, (s32)&u);
-        }
+        JObjForeachAnim(obj, mask, func, arg_type, (s32)&arg);
         break;
     case 3:
-        m1 = flags & 4; m2 = flags & 0x80; m3 = flags & 0x100;
-        for (; node != NULL; node = F8(node, 4, void *)) {
-            if (m1 != 0 && F8(node, 0x10, void *) != NULL) callbackForeachFunc(F8(node, 0x10, void *), node, 3, b, idx, (s32)&u);
-            if ((q = F8(node, 8, void *)) != NULL) {
-                if (m2 != 0 && F8(q, 0x14, void *) != NULL) callbackForeachFunc(F8(q, 0x14, void *), q, 8, b, idx, (s32)&u);
-                TObjForeachAnim(F8(q, 8, void *), flags, b, idx, (s32)&u);
-            }
-            for (q = F8(node, 0xC, void *); q != NULL; q = F8(q, 4, void *)) {
-                if (m3 != 0 && F8(q, 0x18, void *) != NULL) callbackForeachFunc(F8(q, 0x18, void *), q, 9, b, idx, (s32)&u);
-            }
-        }
+        DObjForeachAnim(obj, mask, func, arg_type, (s32)&arg);
         break;
     case 8:
-        if (node != NULL) {
-            if ((flags & 0x80) && F8(node, 0x14, void *) != NULL) callbackForeachFunc(F8(node, 0x14, void *), node, 8, b, idx, (s32)&u);
-            node = F8(node, 8, void *);
-            m1 = flags & 0x400;
-            for (; node != NULL; node = F8(node, 8, void *)) {
-                if (m1 != 0 && F8(node, 0x64, void *) != NULL) callbackForeachFunc(F8(node, 0x64, void *), node, 0xB, b, idx, (s32)&u);
-            }
-        }
+        MObjForeachAnim(obj, mask, func, arg_type, (s32)&arg);
         break;
     case 9:
-        m1 = flags & 0x100;
-        for (; node != NULL; node = F8(node, 4, void *)) {
-            if (m1 != 0 && F8(node, 0x18, void *) != NULL) callbackForeachFunc(F8(node, 0x18, void *), node, 9, b, idx, (s32)&u);
-        }
+        PObjForeachAnim(obj, mask, func, arg_type, (s32)&arg);
         break;
     case 11:
-        m1 = flags & 0x400;
-        for (; node != NULL; node = F8(node, 8, void *)) {
-            if (m1 != 0 && F8(node, 0x64, void *) != NULL) callbackForeachFunc(F8(node, 0x64, void *), node, 0xB, b, idx, (s32)&u);
-        }
+        TObjForeachAnim(obj, mask, func, arg_type, (s32)&arg);
         break;
     case 7:
-        m1 = flags & 0x40; m2 = flags & 0x800;
-        for (; node != NULL; node = F8(node, 0xC, void *)) {
-            if (m1 != 0 && F8(node, 0x48, void *) != NULL) callbackForeachFunc(F8(node, 0x48, void *), node, 7, b, idx, (s32)&u);
-            if ((q = F8(node, 0x18, void *)) != NULL) {
-                if (m2 != 0 && F8(q, 0x18, void *) != NULL) callbackForeachFunc(F8(q, 0x18, void *), q, 0xC, b, idx, (s32)&u);
-                RObjForeachAnim(F8(q, 0x1C, void *), flags, b, idx, (s32)&u);
-            }
-            if ((q = F8(node, 0x1C, void *)) != NULL) {
-                if (m2 != 0 && F8(q, 0x18, void *) != NULL) callbackForeachFunc(F8(q, 0x18, void *), q, 0xC, b, idx, (s32)&u);
-                RObjForeachAnim(F8(q, 0x1C, void *), flags, b, idx, (s32)&u);
-            }
-        }
+        LObjForeachAnim(obj, mask, func, arg_type, (s32)&arg);
         break;
     case 2:
-        if (node != NULL) {
-            if ((flags & 2) && F8(node, 0x84, void *) != NULL) callbackForeachFunc(F8(node, 0x84, void *), node, 2, b, idx, (s32)&u);
-            if ((q = F8(node, 0x24, void *)) != NULL) {
-                if ((flags & 0x800) && F8(q, 0x18, void *) != NULL) callbackForeachFunc(F8(q, 0x18, void *), q, 0xC, b, idx, (s32)&u);
-                RObjForeachAnim(F8(q, 0x1C, void *), flags, b, idx, (s32)&u);
-            }
-            if ((q = F8(node, 0x28, void *)) != NULL) {
-                if ((flags & 0x800) && F8(q, 0x18, void *) != NULL) callbackForeachFunc(F8(q, 0x18, void *), q, 0xC, b, idx, (s32)&u);
-                RObjForeachAnim(F8(q, 0x1C, void *), flags, b, idx, (s32)&u);
-            }
-        }
+        CObjForeachAnim(obj, mask, func, arg_type, (s32)&arg);
         break;
     case 10:
-        m1 = flags & 0x200;
-        for (; node != NULL; node = F8(node, 0, void *)) {
-            if (m1 != 0 && F8(node, 0x18, void *) != NULL) callbackForeachFunc(F8(node, 0x18, void *), node, 10, b, idx, (s32)&u);
-        }
+        RObjForeachAnim(obj, mask, func, arg_type, (s32)&arg);
         break;
     case 12:
-        if (node != NULL) {
-            if ((flags & 0x800) && F8(node, 0x18, void *) != NULL) callbackForeachFunc(F8(node, 0x18, void *), node, 0xC, b, idx, (s32)&u);
-            node = F8(node, 0x1C, void *);
-            m1 = flags & 0x200;
-            for (; node != NULL; node = F8(node, 0, void *)) {
-                if (m1 != 0 && F8(node, 0x18, void *) != NULL) callbackForeachFunc(F8(node, 0x18, void *), node, 10, b, idx, (s32)&u);
-            }
-        }
+        WObjForeachAnim(obj, mask, func, arg_type, (s32)&arg);
         break;
     case 5:
-        if ((flags & 0x10) && node != NULL && F8(node, 0x1C, void *) != NULL) callbackForeachFunc(F8(node, 0x1C, void *), node, 5, b, idx, (s32)&u);
+        FogForeachAnim(obj, mask, func, arg_type, (s32)&arg);
         break;
     default:
         HSD_Panic(&lbl_801FF0C0, 0x35e, "unexpected type of object.\n");
