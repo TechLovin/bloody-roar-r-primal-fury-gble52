@@ -406,6 +406,65 @@ void JObjForeachAnim(N8013FD34 *n, s32 a, s32 b, s32 c, s32 d) {
 }
 #pragma pop
 
+typedef struct AnimWObj { char pad0[0x18]; void *aobj; void *robj; } AnimWObj;
+typedef struct AnimLObj {
+    char pad0[0xC];
+    struct AnimLObj *next;
+    char pad10[8];
+    AnimWObj *position;
+    AnimWObj *interest;
+    char pad20[0x28];
+    void *aobj;
+} AnimLObj;
+typedef struct AnimCObj {
+    char pad0[0x24];
+    AnimWObj *eye;
+    AnimWObj *interest;
+    char pad2C[0x58];
+    void *aobj;
+} AnimCObj;
+typedef struct AnimFog { char pad0[0x1C]; void *aobj; } AnimFog;
+
+static inline void MObjForeachAnim(FBNode *mobj, s32 mask, s32 func, s32 type, s32 arg) {
+    if (mobj != NULL) {
+        if ((mask & 0x80) && mobj->f14 != NULL) callbackForeachFunc(mobj->f14, mobj, 8, func, type, arg);
+        TObjForeachAnim(mobj->child, mask, func, type, arg);
+    }
+}
+
+static inline void PObjForeachAnim(FBNode *pobj, s32 mask, s32 func, s32 type, s32 arg) {
+    for (; pobj != NULL; pobj = pobj->next) {
+        if ((mask & 0x100) && pobj->f18 != NULL) callbackForeachFunc(pobj->f18, pobj, 9, func, type, arg);
+    }
+}
+
+static inline void WObjForeachAnim(AnimWObj *wobj, s32 mask, s32 func, s32 type, s32 arg) {
+    if (wobj != NULL) {
+        if ((mask & 0x800) && wobj->aobj != NULL) callbackForeachFunc(wobj->aobj, wobj, 12, func, type, arg);
+        RObjForeachAnim(wobj->robj, mask, func, type, arg);
+    }
+}
+
+static inline void LObjForeachAnim(AnimLObj *lobj, s32 mask, s32 func, s32 type, s32 arg) {
+    for (; lobj != NULL; lobj = lobj->next) {
+        if ((mask & 0x40) && lobj->aobj != NULL) callbackForeachFunc(lobj->aobj, lobj, 7, func, type, arg);
+        WObjForeachAnim(lobj->position, mask, func, type, arg);
+        WObjForeachAnim(lobj->interest, mask, func, type, arg);
+    }
+}
+
+static inline void CObjForeachAnim(AnimCObj *cobj, s32 mask, s32 func, s32 type, s32 arg) {
+    if (cobj != NULL) {
+        if ((mask & 2) && cobj->aobj != NULL) callbackForeachFunc(cobj->aobj, cobj, 2, func, type, arg);
+        WObjForeachAnim(cobj->eye, mask, func, type, arg);
+        WObjForeachAnim(cobj->interest, mask, func, type, arg);
+    }
+}
+
+static inline void FogForeachAnim(AnimFog *fog, s32 mask, s32 func, s32 type, s32 arg) {
+    if ((mask & 0x10) && fog != NULL && fog->aobj != NULL) callbackForeachFunc(fog->aobj, fog, 5, func, type, arg);
+}
+
 #pragma push
 #pragma dont_inline off
 void HSD_ForeachAnim(N8013FD34 *node, u32 mode, s32 flags, s32 b, u32 idx, ...) {
