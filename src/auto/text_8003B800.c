@@ -529,9 +529,7 @@ static inline void resetEntry8003B800(void *arg0, s32 flag) {
     if (p->f6 != 0) {
         fn_800220C8(p, flag);
         fn_80021D90(p, flag);
-        p->f0 &= 1;
-        p->f6 = 0;
-        p->f18 = 0;
+        clearEntry8003B800(p);
         if (flag != 0) {
             p->f0 |= 0x10;
             if (fn_80024BA8(0) == 0) {
