@@ -126,46 +126,44 @@ Q170 *ref;
 {
     extern char lbl_801A7C68[];
     extern char lbl_801A7C74[];
-    extern u8 lbl_801FC2E0[];
     extern u8 lbl_801FFFC8;
     Q170 *n;
-    Q170 *t;
+    Q170 *gobj;
     if (idx > lbl_801FFFC8) {
         __assert(lbl_801A7C68, 0xA8, lbl_801A7C74);
     }
-    n = HSD_ObjAlloc(lbl_801FC2E0);
-    t = n;
-    if (t == NULL) {
+    gobj = n = GObj_Alloc();
+    if (gobj == NULL) {
         return NULL;
     }
-    t->id = id;
-    t->idx = idx;
-    t->b3 = 0xFF;
-    t->pri = pri;
-    t->b5 = 0;
-    t->b6 = 0xFF;
-    t->b7 = 0xFF;
-    t->x14 = 0;
-    t->x10 = 0;
-    t->x18 = 0;
-    t->x1c = 0;
-    t->x24 = 0;
-    t->x20 = 0;
-    t->x28 = 0;
-    t->x2c = 0;
-    t->x30 = 0;
+    n->id = id;
+    n->idx = idx;
+    n->b3 = 0xFF;
+    n->pri = pri;
+    n->b5 = 0;
+    n->b6 = 0xFF;
+    n->b7 = 0xFF;
+    n->x14 = 0;
+    n->x10 = 0;
+    n->x18 = 0;
+    n->x1c = 0;
+    n->x24 = 0;
+    n->x20 = 0;
+    n->x28 = 0;
+    n->x2c = 0;
+    n->x30 = 0;
     switch (where) {
     case 0:
-        GObj_PLinkLast(t);
+        GObj_PLinkLast(n);
         break;
     case 1:
-        GObj_PLinkFirst(t);
+        GObj_PLinkFirst(n);
         break;
     case 2:
-        GObj_PReorder((N163 *)t, (N163 *)ref);
+        GObj_PReorder((N163 *)n, (N163 *)ref);
         break;
     case 3:
-        GObj_PReorder((N163 *)t, (N163 *)ref->prev);
+        GObj_PReorder((N163 *)n, (N163 *)ref->prev);
         break;
     }
     return n;
