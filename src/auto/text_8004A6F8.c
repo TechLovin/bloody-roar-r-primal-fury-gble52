@@ -1991,7 +1991,7 @@ static inline void joinPlayers_800512BC(s32 *arg0) {
             && *(s16 *)((u8 *)&lbl_801AAFF8 + i * 0x170 + 0xAA) == 2) {
             arg0[14 + i] = 1;
             arg0[18 + i] = 0;
-            arg0[22 + i] = findChara_800512BC((s32 *)arg0[6], lbl_801AC030[i]);
+            arg0[22 + i] = findChara_800512BC(arg0, i);
             arg0[26 + i] = lbl_801AC040[i];
         }
     }
