@@ -985,9 +985,9 @@ s32 fn_8005E2F4(void *a, s32 b0, s32 c, s32 d)
 extern s32 lbl_801FE5AC;
 s32 fn_8005EAA8(u8 *a, u8 *b, s32 mode, s32 val, s32 idx) {
     s32 *out1;
+    u8 *s;
     s32 *out2;
     s32 type;
-    u8 *s;
 
     if (a != 0) {
         s = a + 0xac;
