@@ -1692,6 +1692,33 @@ unsigned int *fn_800CFC40(void *a, void *b, unsigned int *c) { return c; }
 
 extern void fn_800C58D4(f32 *, s32, f32 *);
 extern f32 lbl_80201408;
+typedef struct D4Vec { f32 x, y, z; } D4Vec;
+typedef struct D4Joint {
+    u32 flags;
+    D4Vec rot; f32 pad10;
+    D4Vec trans; f32 pad20;
+    f32 pad24[4];
+    D4Vec scale; f32 pad40;
+    u8 pad44[0x30];
+    f32 mtx[3][4];
+    u8 padA4[0x10];
+} D4Joint;
+typedef struct D4Model { u8 pad0[0x34]; s32 count; D4Joint *joints; } D4Model;
+typedef struct D4Slot { s32 used; D4Model *model; D4Model *src; } D4Slot;
+typedef struct D4Obj { u8 pad0[0x34]; D4Slot *slots[8]; s32 count; } D4Obj;
+
+static inline void d4_vec_copy(D4Vec *d, D4Vec *s) {
+    d->x = s->x;
+    d->y = s->y;
+    d->z = s->z;
+}
+
+static inline void d4_vec_scale(D4Vec *d, D4Vec *s, f32 k) {
+    d->x = k * s->x;
+    d->y = k * s->y;
+    d->z = k * s->z;
+}
+
 u32 *fn_800D4BCC(u8 *arg0, u8 *arg1, u32 *arg2) {
     s32 *sp1C;
     s32 *sp18;
