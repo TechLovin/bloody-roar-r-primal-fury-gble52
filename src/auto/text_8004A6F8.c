@@ -2012,11 +2012,12 @@ typedef struct PadEnt_800512BC { u32 unk0; u32 unk4; u32 unk8; u8 padC[0x34]; } 
 typedef struct PadTable_800512BC { u8 pad0[0x20]; PadEnt_800512BC pads[4]; } PadTable_800512BC;
 
 static inline s32 selectStage_800512BC(s32 *arg0) {
-    if (((PadTable_800512BC *)lbl_801A8C74)->pads[arg0[13]].unk0 & 0x10008) {
+    PadEnt_800512BC *pads = ((PadTable_800512BC *)lbl_801A8C74)->pads;
+    if (pads[arg0[13]].unk0 & 0x10008) {
         fn_8008F5E8(0x300, 0, 0x7F00, 0);
         arg0[9]--;
     }
-    if (((PadTable_800512BC *)lbl_801A8C74)->pads[arg0[13]].unk0 & 0x20004) {
+    if (pads[arg0[13]].unk0 & 0x20004) {
         fn_8008F5E8(0x300, 0, 0x7F00, 0);
         arg0[9]++;
     }
@@ -2044,7 +2045,7 @@ s32 fn_800512BC(s32 *arg0, s32 arg1) {
         arg0[4] = 0;
         cnt = 0;
         for (i = 0; i < lbl_801AAFF8.f54; i++) {
-            if (((s32 (*)(void *, s32, s32))fn_80050F90)(arg0, i, arg1) > 0) {
+            if (fn_80050F90((Fn50F90Obj *)arg0, i, arg1) > 0) {
                 cnt++;
             }
         }
