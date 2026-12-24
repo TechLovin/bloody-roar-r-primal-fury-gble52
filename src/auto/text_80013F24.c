@@ -82,7 +82,7 @@ static inline void V4Lerp_800160D4(V4_80015F44 *out, V4_80015F44 *a, V4_80015F44
 }
 
 typedef struct { u8 pad0[6]; s16 count; u8 pad8[8]; f32 *times; u16 *data; } Trk_800160D4;
-typedef struct { u32 flags; s32 idx; f32 time; Trk_800160D4 *trk; V4_80015F44 cur; void (*cb)(); s32 stride; V4_80015F44 *out; } Anim_800160D4;
+typedef struct { u32 flags; s32 idx; f32 time; Trk_800160D4 *trk; V4_80015F44 cur; void (*cb)(V4_80015F44 *, Trk_800160D4 *, s32, f32); s32 stride; V4_80015F44 *out; } Anim_800160D4;
 typedef struct { f32 x, y, z; } V3_8001295C;
 
 static inline void V3Cross_80015538(V3_8001295C *a, V3_8001295C *b, V3_8001295C *out) {
@@ -964,18 +964,14 @@ void fn_800160D0(void) {
 
 void fn_800160D4(void *arg0, f32 t, f32 t1, f32 t0) {
     Anim_800160D4 *a = arg0;
+    Trk_800160D4 *trk = a->trk;
     V4_80015F44 v;
     s32 i;
     s32 n;
-    f32 r;
-    Trk_800160D4 *trk;
-    u32 flags;
 
-    flags = a->flags;
-    trk = a->trk;
-    if (flags & 2) {
+    if (a->flags & 2) {
         if (lbl_802002A0 == t1) {
-            a->flags = flags & ~2;
+            a->flags &= ~2;
             V4Copy_800160D4(&a->cur, a->out);
         } else {
             n = trk->count;
@@ -994,13 +990,12 @@ void fn_800160D4(void *arg0, f32 t, f32 t1, f32 t0) {
                         break;
                     }
                     if (trk->times[i + 1] > t1) {
-                        a->cb(&v, t1);
+                        a->cb(&v, trk, i, t1);
                         break;
                     }
                 }
             }
-            r = (t - t0) / (t1 - t0);
-            V4Lerp_800160D4(a->out, &a->cur, &v, r);
+            V4Lerp_800160D4(a->out, &a->cur, &v, (t - t0) / (t1 - t0));
             return;
         }
     }
@@ -1030,7 +1025,7 @@ void fn_800160D4(void *arg0, f32 t, f32 t1, f32 t0) {
             }
             if (trk->times[i + 1] > t) {
                 a->idx = i;
-                a->cb(&a->cur, t);
+                a->cb(&a->cur, trk, i, t);
                 break;
             }
         }
@@ -1048,7 +1043,7 @@ void fn_800160D4(void *arg0, f32 t, f32 t1, f32 t0) {
             }
             if (trk->times[i] < t) {
                 a->idx = i;
-                a->cb(&a->cur, t);
+                a->cb(&a->cur, trk, i, t);
                 break;
             }
         }
