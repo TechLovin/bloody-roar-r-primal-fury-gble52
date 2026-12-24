@@ -185,7 +185,7 @@ typedef EntryList80026 Set80026;
 typedef St80026 EditState;
 typedef struct EditOutput { u8 edited[256]; s32 wait; u8 *text; } EditOutput;
 static EditState editState;
-u32 editEntries[256];
+static u32 editEntries[256];
 static EditOutput editOutput;
 
 static inline s32 editIsCurrent(u8 *arg0) {
@@ -674,6 +674,7 @@ void fn_8002735C(u8 *arg0, void *arg1, u32 *arg2) {
     s32 pad[4];
     s32 kind;
     u8 *e;
+    u32 orig;
     s32 *fl;
     u32 *in10;
     s32 sel;
@@ -682,7 +683,6 @@ void fn_8002735C(u8 *arg0, void *arg1, u32 *arg2) {
     s32 a0;
     s32 b0;
     s32 r;
-    s32 orig;
 
     s = &editState;
     fl = &s->fC;
@@ -701,7 +701,7 @@ void fn_8002735C(u8 *arg0, void *arg1, u32 *arg2) {
                 sprintf(buf, f + 0x194, a, b);
                 break;
             }
-            appendText80026(&editState, buf);
+            appendText80026(s, buf);
             return;
         }
         r = stateFindEntry(s, arg2);
@@ -720,10 +720,11 @@ void fn_8002735C(u8 *arg0, void *arg1, u32 *arg2) {
             a0 = a;
             b0 = b;
             sel = 0;
-            e = (u8 *)&editState + fn_80026218((u32)arg2);
-            orig = (u16)(b - 1) | ((a - 1) << 16);
+            e = (u8 *)s + fn_80026218((u32)arg2);
+            orig = (a - 1) << 16;
+            orig |= (u16)(b - 1);
             in10 = &lbl_801A8C34[10];
-            while (chk80029284(&editState, in10)) {
+            while (chk80029284(s, in10)) {
                 fn_8000885C(0x10, 0x60, 0);
                 fn_80008910(lbl_80200420, lbl_80200424);
                 fn_800088F4(0xFF, 0xFF, 0xFF, 0xFF);
@@ -1279,12 +1280,12 @@ void fn_800288C4(u8 *arg0, void *arg1, u32 *arg2) {
     char buf[0x80];
     s32 pad[8];
     s32 r;
-    s32 *fl;
     u8 *e;
     u32 *in10;
     s32 *vp;
     s32 sel;
     s32 i;
+    s32 *fl;
 
     s = &editState;
     fl = &s->fC;
