@@ -3,7 +3,7 @@
 
 extern float lbl_8017AB7C[];
 extern float lbl_8017ADC8[];
-extern float lbl_80201750[];
+extern float lbl_80201750[2];
 extern float lbl_80201758, lbl_8020175C, lbl_80201760, lbl_80201764, lbl_80201768, lbl_8020176C, lbl_80201770, lbl_80201774, lbl_80201778, lbl_8020177C;
 
 #pragma push
