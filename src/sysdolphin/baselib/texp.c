@@ -915,6 +915,11 @@ typedef struct HSD_TETev {
     HSD_TEArg a_in[4];
 } HSD_TETev;
 
+typedef union HSD_TExp {
+    s32 type;
+    HSD_TETev tev;
+} HSD_TExp;
+
 static inline s32 IsThroughColor(HSD_TETev *tev) {
     return tev->c_op == 0 && tev->c_in[0].sel == 7 && tev->c_in[1].sel == 7 && tev->c_bias == 0 && tev->c_scale == 0;
 }
@@ -923,102 +928,85 @@ static inline s32 IsThroughAlpha(HSD_TETev *tev) {
     return tev->a_op == 0 && tev->a_in[0].sel == 7 && tev->a_in[1].sel == 7 && tev->a_bias == 0 && tev->a_scale == 0;
 }
 
-s32 TExpAssignReg(void *arg0, void *arg1) {
-    u8 *tab = (u8 *)lbl_801A77C8;
-    u8 *p = arg0;
+s32 TExpAssignReg(void *texp, void *res) {
+    HSD_TETev *tev = texp;
     s32 i;
-    s32 r;
-    u8 *q;
-    s32 a, b, c, d;
-    if (*(s32 *)(p + 8) > 0) {
-        if (p[0x20] != 0xFF) {
-            for (i = 0, q = p; i < 4; i++, q += 8) {
-                if (q[0x24] == 4) {
-                    r = AssignColorReg(p, i, arg1);
-                    if (r < 0) {
-                        if (r < 0) __assert(&lbl_801FF370, 0x47D, tab + 0x2DC);
-                        return r;
+    s32 val;
+    if (tev->c_ref > 0) {
+        if (tev->kcsel != 0xFF) {
+            for (i = 0; i < 4; i++) {
+                if (tev->c_in[i].type == 4) {
+                    val = AssignColorReg((u8 *)tev, i, res);
+                    if (val < 0) {
+                        (val >= 0) ? ((void)0) : __assert(&lbl_801FF370, 0x47D, (char *)lbl_801A77C8 + 0x2DC);
+                        return val;
                     }
                 }
             }
+        } else if (IsThroughColor(tev) && tev->c_in[3].type == 4) {
+            if (AssignColorReg((u8 *)tev, 3, res) < 0) {
+                val = AssignColorKonst((CC78Obj *)tev, 3, res);
+                if (val < 0) {
+                    (val >= 0) ? ((void)0) : __assert(&lbl_801FF370, 0x489, (char *)lbl_801A77C8 + 0x2DC);
+                    return val;
+                }
+            }
         } else {
-            a = 0, b = 0, c = 0, d = 0;
-            if (p[0xD] == 0 && p[0x25] == 7) d = 1;
-            if (d != 0 && p[0x2D] == 7) c = 1;
-            if (c != 0 && p[0xF] == 0) b = 1;
-            if (b != 0 && p[0x10] == 0) a = 1;
-            if (a != 0 && p[0x3C] == 4) {
-                if (AssignColorReg(p, 3, arg1) < 0) {
-                    r = AssignColorKonst((void *)p, 3, arg1);
-                    if (r < 0) {
-                        if (r < 0) __assert(&lbl_801FF370, 0x489, tab + 0x2DC);
-                        return r;
+            for (i = 0; i < 4; i++) {
+                if (tev->c_in[i].type == 4 && AssignColorKonst((CC78Obj *)tev, i, res) < 0) {
+                    val = AssignColorReg((u8 *)tev, i, res);
+                    if (val < 0) {
+                        (val >= 0) ? ((void)0) : __assert(&lbl_801FF370, 0x496, (char *)lbl_801A77C8 + 0x2DC);
+                        return val;
                     }
                 }
-            } else {
-                for (i = 0, q = p; i < 4; i++, q += 8) {
-                    if (q[0x24] == 4 && AssignColorKonst((void *)p, i, arg1) < 0) {
-                        r = AssignColorReg(p, i, arg1);
-                        if (r < 0) {
-                            if (r < 0) __assert(&lbl_801FF370, 0x496, tab + 0x2DC);
-                            return r;
-                        }
-                    }
-                }
-                for (q = p + i * 8; i < 4; i++, q += 8) {
-                    if (q[0x24] == 4) {
-                        r = AssignColorReg(p, i, arg1);
-                        if (r < 0) {
-                            if (r < 0) __assert(&lbl_801FF370, 0x49F, tab + 0x2DC);
-                            return r;
-                        }
+            }
+            for (; i < 4; i++) {
+                if (tev->c_in[i].type == 4) {
+                    val = AssignColorReg((u8 *)tev, i, res);
+                    if (val < 0) {
+                        (val >= 0) ? ((void)0) : __assert(&lbl_801FF370, 0x49F, (char *)lbl_801A77C8 + 0x2DC);
+                        return val;
                     }
                 }
             }
         }
     }
-    if (*(s32 *)(p + 0x14) > 0) {
-        if (p[0x21] != 0xFF) {
-            for (i = 0, q = p; i < 4; i++, q += 8) {
-                if (q[0x44] == 4) {
-                    r = AssignAlphaReg(p, i, arg1);
-                    if (r < 0) {
-                        if (r < 0) __assert(&lbl_801FF370, 0x4AF, tab + 0x2DC);
-                        return r;
+    if (tev->a_ref > 0) {
+        if (tev->kasel != 0xFF) {
+            for (i = 0; i < 4; i++) {
+                if (tev->a_in[i].type == 4) {
+                    val = AssignAlphaReg((u8 *)tev, i, res);
+                    if (val < 0) {
+                        (val >= 0) ? ((void)0) : __assert(&lbl_801FF370, 0x4AF, (char *)lbl_801A77C8 + 0x2DC);
+                        return val;
                     }
                 }
             }
+        } else if (IsThroughAlpha(tev) && tev->a_in[3].type == 4) {
+            if (AssignAlphaReg((u8 *)tev, 3, res) < 0) {
+                val = AssignAlphaKonst((E98Obj *)tev, 3, res);
+                if (val < 0) {
+                    (val >= 0) ? ((void)0) : __assert(&lbl_801FF370, 0x4BB, (char *)lbl_801A77C8 + 0x2DC);
+                    return val;
+                }
+            }
         } else {
-            a = 0, b = 0, c = 0, d = 0;
-            if (p[0x19] == 0 && p[0x45] == 7) d = 1;
-            if (d != 0 && p[0x4D] == 7) c = 1;
-            if (c != 0 && p[0x1B] == 0) b = 1;
-            if (b != 0 && p[0x1C] == 0) a = 1;
-            if (a != 0 && p[0x5C] == 4) {
-                if (AssignAlphaReg(p, 3, arg1) < 0) {
-                    r = AssignAlphaKonst((void *)p, 3, arg1);
-                    if (r < 0) {
-                        if (r < 0) __assert(&lbl_801FF370, 0x4BB, tab + 0x2DC);
-                        return r;
+            for (i = 0; i < 4; i++) {
+                if (tev->a_in[i].type == 4 && AssignAlphaKonst((E98Obj *)tev, i, res) < 0) {
+                    val = AssignAlphaReg((u8 *)tev, i, res);
+                    if (val < 0) {
+                        (val >= 0) ? ((void)0) : __assert(&lbl_801FF370, 0x4C8, (char *)lbl_801A77C8 + 0x2DC);
+                        return val;
                     }
                 }
-            } else {
-                for (i = 0, q = p; i < 4; i++, q += 8) {
-                    if (q[0x44] == 4 && AssignAlphaKonst((void *)p, i, arg1) < 0) {
-                        r = AssignAlphaReg(p, i, arg1);
-                        if (r < 0) {
-                            if (r < 0) __assert(&lbl_801FF370, 0x4C8, tab + 0x2DC);
-                            return r;
-                        }
-                    }
-                }
-                for (q = p + i * 8; i < 4; i++, q += 8) {
-                    if (q[0x44] == 4) {
-                        r = AssignAlphaReg(p, i, arg1);
-                        if (r < 0) {
-                            if (r < 0) __assert(&lbl_801FF370, 0x4D1, tab + 0x2DC);
-                            return r;
-                        }
+            }
+            for (; i < 4; i++) {
+                if (tev->a_in[i].type == 4) {
+                    val = AssignAlphaReg((u8 *)tev, i, res);
+                    if (val < 0) {
+                        (val >= 0) ? ((void)0) : __assert(&lbl_801FF370, 0x4D1, (char *)lbl_801A77C8 + 0x2DC);
+                        return val;
                     }
                 }
             }
