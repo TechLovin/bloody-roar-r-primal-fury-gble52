@@ -64,10 +64,6 @@ typedef struct ScrThread {
     s32 result;
 } ScrThread;
 
-static inline ScrPlayer *scrGetPlayer(ScrVm *vm) {
-    return vm->owner->player;
-}
-
 static inline f32 scrAbs(f32 v) {
     *(u32 *)&v &= 0x7FFFFFFF;
     return v;
