@@ -689,9 +689,11 @@ s32 fn_8003F524(void) {
     extern u8 lbl_801ABBE8[];
     extern u8 lbl_801ABFF8[];
     s32 i;
-    FnObj *a = ((FnA *)&lbl_801AAFF8)->unk668;
-    FnObj *b = ((FnA *)&lbl_801AAFF8)->unk66C;
-    FnSub2C *c = *(FnSub2C **)(*(u8 **)(lbl_801ABFF8 + 0x30) + 0x2C);
+    u8 *p = *(u8 **)(lbl_801ABFF8 + 0x30);
+    FnA *g = (FnA *)&lbl_801AAFF8;
+    FnObj *a = g->unk668;
+    FnObj *b = g->unk66C;
+    FnSub2C *c = *(FnSub2C **)(p + 0x2C);
 
     for (i = 0; i < 5; i++) {
         FnEnt *e = &((FnEnt *)lbl_801ABBE8)[i];
@@ -767,11 +769,11 @@ s32 fn_8003F524(void) {
                 e->unkA8 = fn_8000790C(lbl_801A8760, e->unkAC);
             }
             if (e->unkB0 == NULL) {
-                e->unkB8 = *(s32 *)((u8 *)c + 0x38) * 0x10;
+                e->unkB8 = c->unk38 * 0x10;
                 e->unkB0 = fn_8000790C(lbl_801A8760, e->unkB8);
             }
             if (e->unkB4 == NULL) {
-                e->unkBC = *(s32 *)((u8 *)c + 0x40) * 0x34;
+                e->unkBC = c->unk40 * 0x34;
                 e->unkB4 = fn_8000790C(lbl_801A8760, e->unkBC);
             }
             if (e->unkC0 == NULL) {
