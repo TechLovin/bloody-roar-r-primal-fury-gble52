@@ -964,9 +964,8 @@ static inline void mtx_rot_y(f32 *mtx, s32 angle) {
 }
 
 static inline void mtx_rot_x(f32 *mtx, s32 angle) {
-    s32 idx = (angle + 2) >> 2;
-    f32 sn = lbl_801FF46C[idx & 0x3FFF];
-    f32 cs = lbl_801FF46C[(idx + 0x1000) & 0x3FFF];
+    f32 sn = tbl_sin(angle);
+    f32 cs = tbl_cos(angle);
     mtx[0] = 1.0f;
     mtx[1] = 0.0f;
     mtx[2] = 0.0f;
