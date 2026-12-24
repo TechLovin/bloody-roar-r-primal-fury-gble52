@@ -932,7 +932,8 @@ static inline void camMtxRotY(f32 *mtx, s32 angle) {
 }
 
 static inline f32 camVecLength(CamVec *v) {
-    return PSVECMag(v);
+    f32 len = PSVECMag(v);
+    return len;
 }
 
 static inline f32 camVecDot(CamVec *a, CamVec *b) {
