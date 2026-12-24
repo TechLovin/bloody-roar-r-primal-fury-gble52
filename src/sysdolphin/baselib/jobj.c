@@ -1525,8 +1525,6 @@ void resolveIKJoint1(IKJObj *jobj) {
     extern M2C_UNK lbl_801FF150;
     extern M2C_UNK lbl_801FF158;
     extern f32 lbl_80201C00;
-    extern f32 lbl_80201C10;
-    extern f32 lbl_80201C14;
     extern u8 lbl_8017B2E8[];
     extern u8 lbl_8017B2F4[];
     V3_8014D028 scale;
@@ -1541,7 +1539,7 @@ void resolveIKJoint1(IKJObj *jobj) {
     V3_8014D028 side;
     f32 rot[3][4];
     f32 len0;
-    f32 len1 = lbl_80201BD8;
+    f32 len1 = 0.0f;
     f32 rotate;
     f32 distSq;
     f32 sq0;
@@ -1567,8 +1565,9 @@ void resolveIKJoint1(IKJObj *jobj) {
     if (robj == NULL) {
         __assert(&lbl_801FF158, 0x834, &lbl_801FF178);
     }
-    len0 = robj->value * scale.x;
+    x = scale.x;
     rotate = robj->rotate_x;
+    len0 = robj->value * x;
     if (joint2 != NULL) {
         IKRObj *hint = HSD_RObjGetByType(joint2->robj, 0x40000000, 0);
         if (hint == NULL) {
@@ -1576,9 +1575,9 @@ void resolveIKJoint1(IKJObj *jobj) {
         }
         len1 = scale.x * (hint->value * joint2->scale.x);
         flip = (hint->flags & 4) ? 1 : 0;
-        eff = jobj_get_effector_checked(joint2);
+        eff = jobj_check_effector(jobj_get_effector(joint2));
     } else {
-        eff = jobj_get_effector_checked(jobj);
+        eff = jobj_check_effector(jobj_get_effector(jobj));
     }
     if (eff == NULL) {
         return;
@@ -1603,7 +1602,7 @@ void resolveIKJoint1(IKJObj *jobj) {
         axis = dir;
         if (HSD_RObjGetGlobalPosition(jobj->robj, 3, &up)) {
             PSVECSubtract(&up, &pos, &up);
-            if (lbl_80201BD8 != rotate) {
+            if (0.0f != rotate) {
                 PSMTXRotAxisRad(rot, &axis, rotate);
                 PSMTXMultVec(rot, &up, &up);
             }
@@ -1622,13 +1621,15 @@ void resolveIKJoint1(IKJObj *jobj) {
         PSVECScale(&up, &yAxis, yLen);
         sq0 = len0 * len0;
         sq1 = len1 * len1;
-        ySq = lbl_80201C10 * (lbl_80201C14 * (sq0 + sq1) - distSq - (sq0 - sq1) * (sq0 - sq1) / distSq);
-        ySq = ySq < lbl_80201BD8 ? lbl_80201BD8 : ySq;
+        ySq = 0.25f * (2.0f * (sq0 + sq1) - distSq - (sq0 - sq1) * (sq0 - sq1) / distSq);
+        if (ySq < 0.0f) {
+            ySq = 0.0f;
+        }
         x = (sq0 - ySq) / distSq;
         x = x * ik_rsqrtf(x);
         y = ySq * ik_rsqrtf(ySq);
     } else {
-        x = lbl_80201BD8;
+        x = 0.0f;
         y = len0;
     }
     if (flip) {
@@ -2021,7 +2022,6 @@ void HSD_JObjMakePositionMtx(u8 *, f32 *, f32 *);
 void HSD_JObjDispSub(Obj58 *, s32, s32, s32, u32);
 s32 JObjLoad(Dst8014B558 *, Src8014B558 *, s32);
 void JObjReleaseChild(void *);
-void JObjUpdateFunc(void);
 void JObjRelease(void *);
 void JObjAmnesia(void *);
 void JObjRelease(void *self) {
