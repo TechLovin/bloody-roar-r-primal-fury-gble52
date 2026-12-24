@@ -543,6 +543,15 @@ int fn_8005CC38(u32 x) {
     return 0;
 }
 
+typedef struct PadRow { s16 v[9]; } PadRow;
+typedef struct PadCfg { s16 f0[0x16]; PadRow rows[4]; } PadCfg;
+typedef struct PadMap { s16 v[8]; } PadMap;
+typedef struct PadSave { u8 pad0[0x914]; PadMap maps[4]; } PadSave;
+
+static inline PadRow *getPadRow(PadCfg *cfg, s32 i) {
+    return &cfg->rows[i];
+}
+
 short fn_8005CC60(int a, short b) {
     if (a == 0) {
         switch (b) {
