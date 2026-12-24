@@ -143,6 +143,7 @@ typedef struct {
     u32 cnt;
 } FwFile;
 
+extern s32 fwide(FileFlags *, s32);
 void __prep_buffer(void *arg0);
 extern int __aborting;
 extern int atexit_curr_func_801FF8F4;
