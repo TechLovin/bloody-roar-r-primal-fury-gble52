@@ -2,6 +2,7 @@
 // split_file divides it into the game's real files (file_status shows its range).
 #include "common.h"
 
+typedef struct { u8 pad[0xD4]; u8 unk_D4; u8 pad2[0x1B]; } Ent801368B8;
 extern u8* lbl_801FFDC4;
 extern u8 lbl_801FFDF0;
 void fn_801320EC(u8*);
