@@ -1003,38 +1003,39 @@ void fn_8008D110(void) {
     if (!(lbl_801A8C34[9] & 0x40)) {
         if (lbl_801A8C34[9] & 0x20) {
             if (lbl_801A8C34[10] & 0x80000) {
-                lbl_801FEA38 += lbl_80200DB0;
+                lbl_801FEA38 += 0.1f;
             } else if (lbl_801A8C34[10] & 0x40000) {
-                lbl_801FEA38 -= lbl_80200DB0;
+                lbl_801FEA38 -= 0.1f;
             }
             if (lbl_801A8C34[10] & 0x10000) {
-                lbl_801FEA3C += lbl_80200DB0;
+                lbl_801FEA3C += 0.1f;
             } else if (lbl_801A8C34[10] & 0x20000) {
-                lbl_801FEA3C -= lbl_80200DB0;
+                lbl_801FEA3C -= 0.1f;
             }
         } else {
             if (lbl_801A8C34[10] & 0x80000) {
-                lbl_801FEA2C += lbl_80200DB0;
+                lbl_801FEA2C += 0.1f;
             } else if (lbl_801A8C34[10] & 0x40000) {
-                lbl_801FEA2C -= lbl_80200DB0;
+                lbl_801FEA2C -= 0.1f;
             }
             if (lbl_801A8C34[10] & 0x10000) {
-                lbl_801FEA30 += lbl_80200DB0;
+                lbl_801FEA30 += 0.1f;
             } else if (lbl_801A8C34[10] & 0x20000) {
-                lbl_801FEA30 -= lbl_80200DB0;
+                lbl_801FEA30 -= 0.1f;
             }
             if (lbl_801A8C34[10] & 0x100) {
-                lbl_801FEA34 += lbl_80200DB0;
+                lbl_801FEA34 += 0.1f;
             } else if (lbl_801A8C34[10] & 0x200) {
-                lbl_801FEA34 -= lbl_80200DB0;
+                lbl_801FEA34 -= 0.1f;
             }
         }
     }
     if (lbl_801A8C34[10] & 0x1000) {
-        lbl_801FEA2C = lbl_80200E54;
-        lbl_801FEA30 = lbl_801FEA38 = lbl_80200E44;
-        lbl_801FEA34 = lbl_80200E50;
-        lbl_801FEA3C = lbl_80200DF4;
+        lbl_801FEA2C = -3.0f;
+        lbl_801FEA30 = 6.0f;
+        lbl_801FEA34 = 9.0f;
+        lbl_801FEA38 = 6.0f;
+        lbl_801FEA3C = 2.0f;
     }
     fn_80008924(lbl_8018863C, lbl_801FEA2C, lbl_801FEA30, lbl_801FEA34);
     fn_80008924(lbl_801885FC, lbl_801FEA38, lbl_801FEA3C);
