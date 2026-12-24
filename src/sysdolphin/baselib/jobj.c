@@ -191,6 +191,20 @@ static inline void clr14C1B8(N14C1B8 *o, u32 fl) {
     }
 }
 
+void HSD_JObjClearFlagsAll(N14C1B8 *arg0, u32 arg1);
+
+static inline void clrAll14C1B8(N14C1B8 *o, u32 fl) {
+    N14C1B8 *child;
+    if (o != NULL) {
+        clr14C1B8(o, fl);
+        if (!(o->flags & 0x1000)) {
+            for (child = o->child; child != NULL; child = child->next) {
+                HSD_JObjClearFlagsAll(child, fl);
+            }
+        }
+    }
+}
+
 typedef struct R960 { int p0; u16 cnt; } R960;
 typedef struct A960 { char p0[8]; struct A960 *next; int p2; struct A960 *child; u32 flags; int c; char p1[0x64]; int x; } A960;
 typedef struct B960 { char p0[8]; struct B960 *child; struct B960 *next; int d; char p1[0x28]; int y; } B960;
@@ -1530,19 +1544,12 @@ void HSD_JObjClearFlags(Nd *o, u32 bits) {
 }
 
 void HSD_JObjClearFlagsAll(N14C1B8 *arg0, u32 arg1) {
-    N14C1B8 *b, *a;
+    N14C1B8 *child;
     if (arg0 != NULL) {
-        clr14C1B8(arg0, arg1);
+        HSD_JObjClearFlags((Nd *)arg0, arg1);
         if (!(arg0->flags & 0x1000)) {
-            for (a = arg0->child; a != NULL; a = a->next) {
-                if (a != NULL) {
-                    clr14C1B8(a, arg1);
-                    if (!(a->flags & 0x1000)) {
-                        for (b = a->child; b != NULL; b = b->next) {
-                            HSD_JObjClearFlagsAll(b, arg1);
-                        }
-                    }
-                }
+            for (child = arg0->child; child != NULL; child = child->next) {
+                HSD_JObjClearFlagsAll(child, arg1);
             }
         }
     }
