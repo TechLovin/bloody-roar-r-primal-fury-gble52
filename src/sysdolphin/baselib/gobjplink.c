@@ -87,19 +87,10 @@ void GObj_PReorder(N163 *n, N163 *p) {
     lbl_801FFFE8[i] = n;
 }
 
-static inline void GObj_PLinkBefore(Q170 *n, Q170 *p) {
-    while (p != NULL && p->pri > n->pri) {
-        p = p->prev;
-    }
-    GObj_PReorder((N163 *)n, (N163 *)p);
-}
-
-static inline void GObj_PLinkAfter(Q170 *n, Q170 *p) {
-    extern Q170 **lbl_801FFFE8;
-    while (p != NULL && p->pri < n->pri) {
-        p = p->next;
-    }
-    GObj_PReorder((N163 *)n, (N163 *)(p != NULL ? p->prev : lbl_801FFFE8[n->idx]));
+static inline Q170 *GObj_Alloc(void) {
+    extern u8 lbl_801FC2E0[];
+    Q170 *n = HSD_ObjAlloc(lbl_801FC2E0);
+    return n;
 }
 
 static inline void GObj_PLinkLast(Q170 *n) {
@@ -126,50 +117,55 @@ static inline void GObj_PLinkFirst(Q170 *n) {
     GObj_PReorder((N163 *)n, (N163 *)p);
 }
 
-Q170 *CreateGObj(s32 arg0, s32 id, s32 idx, s32 pri, Q170 *ref) {
+Q170 *CreateGObj(where, id, idx, pri, ref)
+s32 where;
+u16 id;
+u8 idx;
+u8 pri;
+Q170 *ref;
+{
     extern char lbl_801A7C68[];
     extern char lbl_801A7C74[];
     extern u8 lbl_801FC2E0[];
     extern u8 lbl_801FFFC8;
     Q170 *n;
     Q170 *t;
-    if ((u8)idx > lbl_801FFFC8) {
+    if (idx > lbl_801FFFC8) {
         __assert(lbl_801A7C68, 0xA8, lbl_801A7C74);
     }
-    t = HSD_ObjAlloc(lbl_801FC2E0);
-    n = t;
+    n = HSD_ObjAlloc(lbl_801FC2E0);
     t = n;
     if (t == NULL) {
         return NULL;
     }
-    n->id = id;
-    n->idx = idx;
-    n->b3 = 0xFF;
-    n->pri = pri;
-    n->b5 = 0;
-    n->b6 = 0xFF;
-    n->b7 = 0xFF;
-    n->x14 = 0;
-    n->x10 = 0;
-    n->x18 = 0;
-    n->x1c = 0;
-    n->x24 = 0;
-    n->x20 = 0;
-    n->x28 = 0;
-    n->x2c = 0;
-    n->x30 = 0;
-    switch (arg0) {
+    t->id = id;
+    t->idx = idx;
+    t->b3 = 0xFF;
+    t->pri = pri;
+    t->b5 = 0;
+    t->b6 = 0xFF;
+    t->b7 = 0xFF;
+    t->x14 = 0;
+    t->x10 = 0;
+    t->x18 = 0;
+    t->x1c = 0;
+    t->x24 = 0;
+    t->x20 = 0;
+    t->x28 = 0;
+    t->x2c = 0;
+    t->x30 = 0;
+    switch (where) {
     case 0:
-        GObj_PLinkLast(n);
+        GObj_PLinkLast(t);
         break;
     case 1:
-        GObj_PLinkFirst(n);
+        GObj_PLinkFirst(t);
         break;
     case 2:
-        GObj_PReorder((N163 *)n, (N163 *)ref);
+        GObj_PReorder((N163 *)t, (N163 *)ref);
         break;
     case 3:
-        GObj_PReorder((N163 *)n, (N163 *)ref->prev);
+        GObj_PReorder((N163 *)t, (N163 *)ref->prev);
         break;
     }
     return n;
