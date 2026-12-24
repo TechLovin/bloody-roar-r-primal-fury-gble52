@@ -483,52 +483,21 @@ s32 fn_8000BB90(void) {
 
 s32 fn_8000BB98(s32 arg0) {
     extern s32 fn_80007870(void *, s32);
-    extern void fn_8000B310(const char *, ...);
-    extern void fn_8000B9A4(s32, s32);
     extern s32 fn_8000C010();
-    extern void fn_8000C844(s32, s32);
-    extern u32 fn_8000CEC0(s32, s32);
-    extern u32 fn_8000E5AC(s32, s32);
-    extern char lbl_8017BA34[], lbl_801A8760[];
-    extern s16 lbl_801FF4A0;
-    s32 temp_r3;
-    s32 t;
-    u32 r;
+    extern char lbl_801A8760[];
+    s32 size;
+    s32 buf;
 
-    t = fn_8000C010();
-    if (t == 0) {
+    size = fn_8000C010();
+    if (size == 0) {
         return 0;
     }
-    temp_r3 = fn_80007870(lbl_801A8760, t);
-    if (temp_r3 == 0) {
+    buf = fn_80007870(lbl_801A8760, size);
+    if (buf == 0) {
         return 0;
     }
-    r = fn_8000E5AC(arg0, temp_r3);
-    switch (r) {
-    case 0:
-        r = fn_8000CEC0(arg0, temp_r3);
-        switch (r) {
-        case 0:
-            switch (lbl_801FF4A0) {
-            case 0:
-                fn_8000B9A4(arg0, temp_r3);
-                break;
-            case 1:
-                fn_8000C844(arg0, temp_r3);
-                break;
-            default:
-                fn_8000B310(lbl_8017BA34);
-                break;
-            }
-            break;
-        default:
-            break;
-        }
-        break;
-    default:
-        break;
-    }
-    return temp_r3;
+    fn_8000B8F8(arg0, buf);
+    return buf;
 }
 
 s32 fn_8000BC78(s32 arg0) {
