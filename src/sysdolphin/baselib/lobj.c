@@ -573,154 +573,79 @@ static inline void setup_diffuse_lightobj(HSD_LObj *lobj) {
         lbl_801FFEF8 |= lobj->id;
     }
 }
-void HSD_LObjSetupInit(u8 *arg0) {
-    typedef struct LN141220 { struct LN141220 *next; u8 *data; } LN141220;
-    extern LN141220 *lbl_801FFEE4;
-    extern s32 lbl_801F99D0[];
+void HSD_LObjSetupInit(u8 *cobj) {
+    typedef struct LightList { struct LightList *next; HSD_LObj *data; } LightList;
+    extern LightList *lbl_801FFEE4;
     extern s32 lbl_801FFEE8, lbl_801FFEEC, lbl_801FFEF0, lbl_801FFEF4, lbl_801FFEF8;
-    extern f32 lbl_80201B0C, lbl_80201B10, lbl_80201B18;
-    extern void PSMTXMultVec(void *, f32 *, f32 *);
-    extern void GXInitLightAttn(void *, f32, f32, f32, f32, f32, f32);
-    extern void GXInitLightPos(void *, f32, f32, f32);
-    extern void GXInitLightColor(void *, s32 *);
-    extern void HSD_LObjSetup(s32 *, f32);
+    extern void HSD_LObjSetup(HSD_LObj *, GXColor, f32);
     extern void setup_spec_lightobj(void *, void *, s32);
     extern void setup_point_lightobj(void *, void *);
     extern void setup_spot_lightobj(void *, void *);
-    extern s32 HSD_LightID2Index(s32);
-    extern s32 HSD_Index2LightID(s32);
-    extern void HSD_LObjGetPosition(void *, f32 *);
-    s32 sp34;
-    f32 sp28[3];
-    s32 sp24;
-    s32 *p24 = &sp24;
-    s32 *p34 = &sp34;
-    u8 *vec = arg0 + 0x54;
-    u8 **tbl = (u8 **)lbl_801F99D0;
-    s32 cnt = 0;
+    extern s32 HSD_Index2LightID(u32);
+    void *vmtx = cobj + 0x54;
+    s32 num = 0;
+    LightList *list;
+    HSD_LObj *lobj;
+    s32 nb_active;
     s32 i;
-    s32 n;
-    LN141220 *node;
-    u8 *o;
-    s32 idx;
-    s32 flags;
-    s32 kind;
-    f32 scale;
+
     lbl_801FFEEC = 0;
     lbl_801FFEF0 = 0;
     lbl_801FFEF4 = 0;
     lbl_801FFEF8 = 0;
-    for (i = 0; i < 9; i++) {
-        tbl[i] = NULL;
-    }
-    node = lbl_801FFEE4;
+    clear_active_lights();
     lbl_801FFEE8 = 0;
-    scale = lbl_80201B18;
-    for (; cnt < 8 && node != NULL; node = node->next) {
-        o = node->data;
-        if (o == NULL) continue;
-        if (*(u16 *)(o + 8) & 0x20) continue;
-        flags = *(u16 *)(o + 8) & 0x1C;
-        kind = *(u16 *)(o + 8) & 3;
-        if (flags == 0) continue;
-        if (kind == 0) {
-            idx = 8;
-            if (tbl[8] != NULL) continue;
-        } else {
-            idx = lbl_801FFEE8++;
-        }
-        tbl[idx] = o;
-        *(s32 *)(o + 0x4C) = HSD_Index2LightID(idx);
-        cnt = lbl_801FFEE8;
-        *(s32 *)(o + 0x90) = 0;
-        switch (kind) {
-        case 0:
-            continue;
-        case 1:
-            HSD_LObjGetPosition(o, sp28);
-            sp28[0] *= scale;
-            sp28[1] *= scale;
-            sp28[2] *= scale;
-            PSMTXMultVec(vec, sp28, sp28);
-            if (*(u16 *)(o + 8) & 4) {
-                GXInitLightPos(o + 0x50, sp28[0], sp28[1], sp28[2]);
-                GXInitLightAttn(o + 0x50, lbl_80201B10, lbl_80201B0C, lbl_80201B0C, lbl_80201B10, lbl_80201B0C, lbl_80201B0C);
+    for (list = lbl_801FFEE4; num < 8 && list != NULL; list = list->next) {
+        lobj = list->data;
+        if (lobj != NULL && !(lobj->flags & 0x20)) {
+            u32 diff_spec = lobj->flags & 0x1C;
+            u32 type = lobj->flags & 3;
+            if (diff_spec == 0) {
+                continue;
             }
-            if (*(u16 *)(o + 8) & 8) {
-                GXInitLightPos(o + 0x94, sp28[0], sp28[1], sp28[2]);
-            }
-            break;
-        case 2:
-            setup_point_lightobj(o, vec);
-            break;
-        case 3:
-            setup_spot_lightobj(o, vec);
-            break;
-        }
-        if (flags & 0x14) {
-            sp24 = *(s32 *)(o + 0x10);
-            GXInitLightColor(o + 0x50, p24);
-            *(s32 *)(o + 0x14) = *(s32 *)(o + 0x10);
-            *(u16 *)(o + 8) |= 0x80;
-            switch (*(u16 *)(o + 8) & 3) {
+            add_active_light(lobj);
+            num = lbl_801FFEE8;
+            lobj->spec_id = 0;
+            switch (type) {
+            case 0:
+                continue;
             case 1:
+                setup_infinite_lightobj(lobj, vmtx);
                 break;
             case 2:
+                setup_point_lightobj(lobj, vmtx);
+                break;
             case 3:
-                lbl_801FFEF4 |= *(s32 *)(o + 0x4C);
-                break;
-            default:
-                __assert(&lbl_801FF0D0, 0x283, &lbl_801FF0D8);
+                setup_spot_lightobj(lobj, vmtx);
                 break;
             }
-            if (*(u16 *)(o + 8) & 4) {
-                lbl_801FFEEC |= *(s32 *)(o + 0x4C);
+            if (diff_spec & 0x14) {
+                setup_diffuse_lightobj(lobj);
+            } else if (diff_spec & 8) {
+                setup_spec_lightobj(lobj, vmtx, lobj->id);
             }
-            if (*(u16 *)(o + 8) & 0x10) {
-                lbl_801FFEF8 |= *(s32 *)(o + 0x4C);
-            }
-        } else if (flags & 8) {
-            setup_spec_lightobj(o, vec, *(s32 *)(o + 0x4C));
         }
     }
-    idx = HSD_LightID2Index(0x100);
-    if (idx >= 0 && idx < 9) {
-        o = tbl[idx];
-    } else {
-        o = NULL;
-    }
-    if (o == NULL) {
-        for (; node != NULL; node = node->next) {
-            o = node->data;
-            if (o != NULL && !(*(u16 *)(o + 8) & 0x20) && (*(u16 *)(o + 8) & 3) == 0 && (*(u16 *)(o + 8) & 0x14)) {
-                idx = 8;
-                if (tbl[8] != NULL) break;
-                tbl[idx] = o;
-                *(s32 *)(o + 0x4C) = HSD_Index2LightID(idx);
+    if (HSD_LObjGetActiveByID(0x100) == NULL) {
+        for (; list != NULL; list = list->next) {
+            lobj = list->data;
+            if (lobj != NULL && !(lobj->flags & 0x20) && (lobj->flags & 3) == 0 && (lobj->flags & 0x14)) {
+                add_active_light(lobj);
                 break;
             }
         }
     }
-    n = lbl_801FFEE8;
-    for (i = 0; cnt < 8 && i < n; i++) {
-        if (i >= 0 && i < 8) {
-            o = tbl[i];
-        } else {
-            o = NULL;
-        }
-        if (o != NULL && (*(u16 *)(o + 8) & 8) && (*(u16 *)(o + 8) & 0x14)) {
-            setup_spec_lightobj(o, vec, HSD_Index2LightID(cnt++));
+    nb_active = lbl_801FFEE8;
+    for (i = 0; num < 8 && i < nb_active; i++) {
+        lobj = HSD_LObjGetActiveByIndex(i);
+        if (lobj != NULL && (lobj->flags & 8) && (lobj->flags & 0x14)) {
+            setup_spec_lightobj(lobj, vmtx, HSD_Index2LightID(num++));
         }
     }
-    for (i = 0; i < n; i++) {
-        if (i >= 0 && i < 8) {
-            o = tbl[i];
-        } else {
-            o = NULL;
-        }
-        if (o != NULL) {
-            sp34 = *(s32 *)(o + 0x10);
-            HSD_LObjSetup(p34, *(f32 *)(o + 0x38));
+    for (i = 0; i < nb_active; i++) {
+        lobj = HSD_LObjGetActiveByIndex(i);
+        if (lobj != NULL) {
+            HSD_LObjSetup(lobj, lobj->color, lobj->shininess);
         }
     }
 }
@@ -1099,8 +1024,9 @@ s32 HSD_LObjGetInterestWObj(void *arg0) {
 }
 static inline s32 ref_DEC(RcObj142200 *obj) {
     u16 *ref_count = &obj->cnt;
+    u16 count = *ref_count;
     s32 ret;
-    return (ret = ((u16)0xFFFF == *ref_count)) ? ret : (*ref_count)-- == 0;
+    return (ret = ((u16)0xFFFF == count)) ? ret : (*ref_count = count - 1, count == 0);
 }
 static inline void HSD_WObjUnref(RcObj142200 *wobj) {
     if (wobj != NULL) {
