@@ -1027,6 +1027,10 @@ static inline void HSD_LObjSetAttnK(Dst142200 *lobj, f32 k0, f32 k1, f32 k2) {
         lobj->f34 = k2;
     }
 }
+static inline void HSD_LObjSetAttn(Dst142200 *lobj, f32 a0, f32 a1, f32 a2, f32 k0, f32 k1, f32 k2) {
+    HSD_LObjSetAttnA(lobj, a0, a1, a2);
+    HSD_LObjSetAttnK(lobj, k0, k1, k2);
+}
 s32 LObjLoad(Dst142200 *self, Src142200 *src) {
     extern char lbl_801A6110[];
     extern M2C_UNK lbl_801FF0D0;
