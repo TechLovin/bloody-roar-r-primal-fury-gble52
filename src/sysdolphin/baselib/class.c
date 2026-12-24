@@ -344,8 +344,6 @@ s32 hsdSearchClassInfo(s32 arg0) {
 
 void hsdDumpClassStat(F8015 *n, s32 rec, s32 ind);
 
-#pragma push
-#pragma inline_depth(1)
 void hsdDumpClassStat(F8015 *n, s32 rec, s32 ind) {
     if (n == NULL) {
         hsdDumpClassStat(&hsdClass.head, 1, ind);
@@ -363,4 +361,3 @@ void hsdDumpClassStat(F8015 *n, s32 rec, s32 ind) {
         }
     }
 }
-#pragma pop
