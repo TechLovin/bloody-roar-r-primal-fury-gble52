@@ -565,7 +565,8 @@ typedef struct {
     Vec498EC unkBE8[32];
 } Fx498EC;
 static inline f32 absf(f32 x) {
-    return __fabsf(x);
+    f32 result = __fabsf(x);
+    return result;
 }
 
 extern s32 fn_80049C80();
@@ -669,10 +670,10 @@ extern f32 lbl_80200990;
 extern f32 lbl_80200994;
 s32 fn_80049C80(ShardWork *work, u32 arg1) {
     ShardPart *part;
-    u8 *bone;
     s32 active;
     s32 i;
     s32 n;
+    u8 *bone;
 
     if (arg1 != 0) {
         if (arg1 & 1) {
@@ -748,12 +749,12 @@ s32 fn_80049C80(ShardWork *work, u32 arg1) {
                         part->pos.z += work->vel[n].z;
                     } else {
                         active = 1;
-                        part->rot.x += 0.017453292f * (work->rotX[n] * 0.25f);
-                        part->rot.z += 0.017453292f * (work->rotZ[n] * 0.25f);
-                        if (__fabs(part->rot.x) > 0.017453292f) {
+                        part->rot.x += 0.017453292f * (work->rotX[n] / 4.0f);
+                        part->rot.z += 0.017453292f * (work->rotZ[n] / 4.0f);
+                        if (absf(part->rot.x) > 0.017453292f) {
                             work->rotX[n] = -work->rotX[n];
                         }
-                        if (__fabs(part->rot.z) > 0.017453292f) {
+                        if (absf(part->rot.z) > 0.017453292f) {
                             work->rotZ[n] = -work->rotZ[n];
                         }
                     }
