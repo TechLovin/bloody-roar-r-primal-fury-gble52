@@ -209,8 +209,7 @@ static inline f32 randRange_E4C50(f32 hi, f32 lo) {
 
 /* Random value between hi * ratio and hi. */
 static inline f32 randScaled_E4C50(f32 hi, f32 ratio) {
-    f32 lo = hi * ratio;
-    return lo + ((hi - lo) * (f32)(s32)HSD_Rand()) / 65536.0f;
+    return randRange_E4C50(hi, hi * ratio);
 }
 
 /* Random value from 0 up to 1. */
@@ -547,19 +546,14 @@ void *fn_800E4768(void *p0, void *p1, void *p2) {
     } else {
         s32 hi = param->max;
         s32 lo = hi / 4;
-        f32 range, length, rangeLo, lengthLo;
         max = lo + ((hi / 2 - lo) * (u16)HSD_Rand()) / 65536;
         if (max < 2) {
             max = 2;
         }
         bolt->param.max = max;
         bolt->param.step = param->step;
-        range = param->unk8;
-        rangeLo = range * 0.25f;
-        bolt->param.unk8 = randRange_E4C50(range, rangeLo);
-        length = param->length;
-        lengthLo = length * 0.25f;
-        bolt->param.length = randRange_E4C50(length, lengthLo);
+        bolt->param.unk8 = randScaled_E4C50(param->unk8, 0.25f);
+        bolt->param.length = randScaled_E4C50(param->length, 0.25f);
         bolt->param.branchRate = 0.6f * param->branchRate;
         for (i = 0; i < bolt->param.max; i++) {
             void **pool = lbl_801FF854;
@@ -587,9 +581,7 @@ void *fn_800E4768(void *p0, void *p1, void *p2) {
         pt = parent->points;
         advancePoints_E4C50(&pt, &prev, param->count - 1);
         first = bolt->points->self;
-        first->pos.x = pt->self->pos.x;
-        first->pos.y = pt->self->pos.y;
-        first->pos.z = pt->self->pos.z;
+        vecCopy_E4768(&pt->self->pos, &first->pos);
         bolt->param.count = 1;
         dir.x = first->pos.x - prev->pos.x;
         dir.y = first->pos.y - prev->pos.y;
