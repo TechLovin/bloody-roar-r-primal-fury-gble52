@@ -168,6 +168,20 @@ static inline s32 prevVisibleSlot(s32 sel, u32 flags) {
     return sel;
 }
 
+/* trade the records of characters a and b; slot 0 is unused and serves as the temporary */
+static inline void swapRecords(CharRecord *rec, int a, int b) {
+    int i;
+    u16 t;
+    memcpy(&rec[0], &rec[a], 0x32);
+    memcpy(&rec[a], &rec[b], 0x32);
+    memcpy(&rec[b], &rec[0], 0x32);
+    for (i = 0; i < 18; i++) {
+        t = rec[i].wins[a];
+        rec[i].wins[a] = rec[i].wins[b];
+        rec[i].wins[b] = t;
+    }
+}
+
 static inline s32 wrapSlot(s32 sel) {
     if (sel >= 18) {
         sel = 0;
@@ -1812,112 +1826,94 @@ s32 fn_80064130(s32 arg0) {
 
 s32 fn_80064AA4(u8 *arg0, s32 arg1) {
     extern u8 lbl_801AA6A0[];
-    extern u8 lbl_80181170[];
-    extern s16 lbl_801AA12C[];
     extern s16 lbl_801AC6B0[];
-    extern f32 lbl_80200B40, lbl_80200B44, lbl_80200B48;
-    extern int sprintf(s32, u8 *, ...);
-    u16 buf[18][25];
-    s32 tail;
-    s32 pad[3];
-    u8 *base;
-    u8 *e;
-    u8 *e2;
-    f32 f27, f29, f30, f31;
-    s32 i, k, sum, v, q, r, wa, wb;
-    u8 *f = lbl_80181170;
-    base = arg0 + 0xAC;
+    extern int sprintf(char *, const char *, ...);
+    CharRecord rec[18];
+    MenuText *text = (MenuText *)lbl_80181170;
+    B65 *b = (B65 *)(arg0 + 0xAC);
+    O65 *o;
+    int i;
+    int row;
+    int wins, losses, total, rate, q, r;
+    f32 w;
+    u16 t;
+
     for (i = 0; i < 18; i++) {
-        memcpy(buf[i], lbl_801AA6A0 + 0x54C + i * 0x32, 0x32);
+        memcpy(&rec[i], lbl_801AA6A0 + 0x54C + i * 0x32, 0x32);
     }
-    memcpy(buf[0], buf[11], 0x32);
-    memcpy(buf[11], buf[12], 0x32);
-    memcpy(buf[12], buf[0], 0x32);
+    memcpy(&rec[0], &rec[11], 0x32);
+    memcpy(&rec[11], &rec[12], 0x32);
+    memcpy(&rec[12], &rec[0], 0x32);
     for (i = 0; i < 18; i++) {
-        u16 t = buf[i][18];
-        buf[i][18] = buf[i][19];
-        buf[i][19] = t;
+        t = rec[i].wins[11];
+        rec[i].wins[11] = rec[i].wins[12];
+        rec[i].wins[12] = t;
     }
-    memcpy(buf[0], buf[14], 0x32);
-    memcpy(buf[14], buf[15], 0x32);
-    memcpy(buf[15], buf[0], 0x32);
+    memcpy(&rec[0], &rec[14], 0x32);
+    memcpy(&rec[14], &rec[15], 0x32);
+    memcpy(&rec[15], &rec[0], 0x32);
     for (i = 0; i < 18; i++) {
-        u16 t = buf[i][21];
-        buf[i][21] = buf[i][22];
-        buf[i][22] = t;
+        t = rec[i].wins[14];
+        rec[i].wins[14] = rec[i].wins[15];
+        rec[i].wins[15] = t;
     }
-    sprintf(*(s32 *)(f + 0x3260), f + 0x3E2C);
-    e = *(u8 **)(base + 0x38);
-    *(s32 *)(e + 0x64) = 0x10;
-    *(s32 *)(e + 0x6C) = 0x10;
-    *(s32 *)(e + 0x4C) = 0x200000;
-    *(s32 *)(e + 0x50) = *(s32 *)(e + 0x4C);
-    *(s32 *)(e + 0x54) = 0x870000;
-    *(s32 *)(e + 0x5C) = 0x40FF40FF;
-    *(s32 *)(e + 0xDC) = *(s32 *)(f + 0x3260);
-    *(s32 *)(e + 4) &= 0xFFFEFFFF;
-    tail = 0x900000;
-    f29 = lbl_80200B40;
-    f30 = lbl_80200B44;
-    f31 = lbl_80200B48;
-    k = 1;
-    for (i = 1; i < 18; i++, base += 4) {
-        switch (i) {
-        case 4:
-            if (!(*(u32 *)((u8 *)lbl_801AA12C + 0x24) & 8)) continue;
-            break;
-        case 5:
-            continue;
-        case 7:
-            if (!(*(u32 *)((u8 *)lbl_801AA12C + 0x24) & 4)) continue;
-            break;
-        case 9:
-            if (!(*(u32 *)((u8 *)lbl_801AA12C + 0x24) & 1)) continue;
-            break;
-        case 14:
-            if (!(*(u32 *)((u8 *)lbl_801AA12C + 0x24) & 2)) continue;
-            break;
+    sprintf(text->lines[0], (char *)text + 0x3E2C);
+    o = b->a28[4];
+    o->f64 = 0x10;
+    o->f6C = 0x10;
+    o->f4C = 0x200000;
+    o->f50 = o->f4C;
+    o->f54 = 0x870000;
+    o->f5C = 0x40FF40FF;
+    o->fDC = text->lines[0];
+    o->f4 &= ~0x10000;
+    row = 1;
+    for (i = 1; i < 18; i++) {
+        if (SLOT_HIDDEN(i, UNLOCKS)) continue;
+        wins = rec[arg1].wins[i];
+        losses = rec[i].wins[arg1];
+        total = wins + losses;
+        rate = wins * 1000 / (total == 0 ? 1 : total);
+        w = rate / 1000.0f;
+        q = rate / 10;
+        r = rate % 10;
+        if (wins > 9999) wins = 9999;
+        if (losses > 9999) losses = 9999;
+        sprintf(text->lines[i], (char *)text + 0x3E54, text->names[i], q, r, wins, losses);
+        o = b->a28[i + 4];
+        o->f64 = 0x10;
+        o->f6C = 0x10;
+        o->f4C = 0x100000;
+        o->f50 = o->f4C;
+        o->f54 = (0x119 / lbl_801AC6B0[0x15] * row + 0x87) << 16;
+        if (i == arg1) {
+            o->f5C = 0xFF8020FF;
+        } else if (total == 0) {
+            o->f5C = 0x808080FF;
+        } else {
+            o->f5C = -1;
         }
-        wa = *(u16 *)((u8 *)buf + arg1 * 0x32 + 2 + (i - 1) * 2 + 0xE);
-        wb = *(u16 *)((u8 *)buf + arg1 * 2 + 0x32 + (i - 1) * 0x32 + 0xE);
-        sum = wa + wb;
-        v = wa * 1000 / (sum == 0 ? 1 : sum);
-        f27 = (f32)v / f29;
-        q = v / 10;
-        r = v % 10;
-        if (wa > 9999) wa = 9999;
-        if (wb > 9999) wb = 9999;
-        sprintf(*(s32 *)(f + 0x3260 + i * 4), f + 0x3E54, *(s32 *)(f + 0x3260 + i * 4 + 0xE4), q, r, wa, wb);
-        e = *(u8 **)(base + 4 + 0x38);
-        *(s32 *)(e + 0x64) = 0x10;
-        *(s32 *)(e + 0x6C) = 0x10;
-        *(s32 *)(e + 0x4C) = 0x100000;
-        *(s32 *)(e + 0x50) = *(s32 *)(e + 0x4C);
-        *(s32 *)(e + 0x54) = ((0x119 / lbl_801AC6B0[0x15]) * k + 0x87) << 16;
-        if (i == arg1) *(s32 *)(e + 0x5C) = 0xFF8020FF;
-        else if (sum == 0) *(s32 *)(e + 0x5C) = 0x808080FF;
-        else *(s32 *)(e + 0x5C) = -1;
-        *(s32 *)(e + 0xDC) = *(s32 *)(f + 0x3260 + i * 4);
-        *(s32 *)(e + 4) &= 0xFFFEFFFF;
-        e2 = *(u8 **)(base + 4 + 0x8C);
-        *(s32 *)(e2 + 0x4C) = tail;
-        *(s32 *)(e2 + 0x54) = ((0x119 / lbl_801AC6B0[0x15]) * k + 0x89) << 16;
-        *(s32 *)(e2 + 0x68) = (r > 4 ? q + 1 : q) * 2;
-        k++;
-        *(s32 *)(e2 + 0x70) = *(s32 *)(e2 + 0x6C);
-        *(f32 *)(e2 + 0xB4) = f30;
-        *(f32 *)(e2 + 0xB8) = f30;
-        *(f32 *)(e2 + 0xBC) = f27;
-        *(f32 *)(e2 + 0xC0) = f30;
-        *(f32 *)(e2 + 0xC4) = f27;
-        *(f32 *)(e2 + 0xC8) = f31;
-        *(f32 *)(e2 + 0xCC) = f30;
-        *(f32 *)(e2 + 0xD0) = f31;
-        *(s32 *)(e2 + 0x5C) = -1;
-        *(s32 *)(e2 + 0x3C) = 4;
-        *(s32 *)(e2 + 0x40) = 4;
-        *(s32 *)(e2 + 8) |= 0x60;
-        *(s32 *)(e2 + 4) &= 0xFFFEFFFF;
+        o->fDC = text->lines[i];
+        o->f4 &= ~0x10000;
+        o = b->a8C[i];
+        o->f4C = 0x900000;
+        o->f54 = (0x119 / lbl_801AC6B0[0x15] * row + 0x89) << 16;
+        o->f68 = (r > 4 ? q + 1 : q) * 2;
+        o->f70 = o->f6C;
+        o->fB4 = 0.0f;
+        o->fB8 = 0.0f;
+        o->fBC = w;
+        o->fC0 = 0.0f;
+        o->fC4 = w;
+        o->fC8 = 1.0f;
+        o->fCC = 0.0f;
+        o->fD0 = 1.0f;
+        o->f5C = -1;
+        o->f3C = 4;
+        o->f40 = 4;
+        o->f8 |= 0x60;
+        o->f4 &= ~0x10000;
+        row++;
     }
     return 0;
 }
