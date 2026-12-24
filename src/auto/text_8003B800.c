@@ -7,7 +7,7 @@ extern void fn_800A73DC(u32);
 void fn_8001E430(void *, s32);
 extern void fn_80040EF0();
 typedef struct { u16 flags; u16 pad; u16 pad2; s16 count; u8 pad3[0x10]; s32 field18; } Unk8003C55C;
-void fn_8003C55C(void *arg0, s32 arg1);
+void fn_8003C55C();
 s32 fn_8008F5E8(s32, s32, s32, s32);
 typedef struct GSt { s32 pad0[4]; s32 f10; u8 pad14[0x40]; s32 f54; } GSt;
 extern GSt lbl_801AAFF8;
