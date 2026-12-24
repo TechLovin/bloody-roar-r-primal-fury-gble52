@@ -143,7 +143,7 @@ u8 *arg0;
         HSD_CObjSetProjectionType(*(void **)(p + 4), 2);
         break;
     default:
-        __assert(lbl_8017C76C, 0x12D, &lbl_801FD9F8);
+        __assert("gl_shad.c", 0x12D, "0");
         break;
     }
     HSD_ShadowSetSize(p, 0x200, 0x200);
