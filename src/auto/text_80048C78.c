@@ -3,12 +3,6 @@
 
 extern u8 lbl_80200009;
 
-#define F48C78(p, o) (*(f32 *)((u8 *)(p) + (o)))
-
-#define W48C78(p, o) (*(s32 *)((u8 *)(p) + (o)))
-
-#define P48C78(p, o) (*(u8 **)((u8 *)(p) + (o)))
-
 extern f32 PSVECMag(void *);
 extern u32 HSD_Rand();
 extern f32 PSVECMag(void *);
