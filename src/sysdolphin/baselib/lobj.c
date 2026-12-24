@@ -509,6 +509,70 @@ void setup_spot_lightobj(u8 *arg0, void *arg1) {
         GXInitLightSpot(arg0 + 0x50, e, d);
     }
 }
+static inline void clear_active_lights(void) {
+    s32 i;
+    for (i = 0; i < 9; i++) {
+        lbl_801F99D0[i] = 0;
+    }
+}
+static inline void add_active_light(HSD_LObj *lobj) {
+    extern s32 lbl_801FFEE8;
+    extern s32 HSD_Index2LightID(u32);
+    s32 idx;
+    if ((lobj->flags & 3) == 0) {
+        idx = 8;
+        if (lbl_801F99D0[8] != 0) {
+            return;
+        }
+    } else {
+        idx = lbl_801FFEE8++;
+    }
+    lbl_801F99D0[idx] = (s32)lobj;
+    lobj->id = HSD_Index2LightID(idx);
+}
+static inline void setup_infinite_lightobj(HSD_LObj *lobj, void *vmtx) {
+    extern void HSD_LObjGetPosition(void *, void *);
+    extern void PSMTXMultVec(void *, f32 *, f32 *);
+    extern void GXInitLightPos(void *, f32, f32, f32);
+    extern void GXInitLightAttn(void *, f32, f32, f32, f32, f32, f32);
+    f32 v[3];
+    HSD_LObjGetPosition(lobj, v);
+    v[0] *= 1048576.0f;
+    v[1] *= 1048576.0f;
+    v[2] *= 1048576.0f;
+    PSMTXMultVec(vmtx, v, v);
+    if (lobj->flags & 4) {
+        GXInitLightPos(lobj->lightobj, v[0], v[1], v[2]);
+        GXInitLightAttn(lobj->lightobj, 1.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f);
+    }
+    if (lobj->flags & 8) {
+        GXInitLightPos(lobj->spec_lightobj, v[0], v[1], v[2]);
+    }
+}
+static inline void setup_diffuse_lightobj(HSD_LObj *lobj) {
+    extern s32 lbl_801FFEEC, lbl_801FFEF4, lbl_801FFEF8;
+    extern void GXInitLightColor(void *, GXColor);
+    GXInitLightColor(lobj->lightobj, lobj->color);
+    lobj->hw_color = lobj->color;
+    lobj->flags |= 0x80;
+    switch (lobj->flags & 3) {
+    case 1:
+        break;
+    case 2:
+    case 3:
+        lbl_801FFEF4 |= lobj->id;
+        break;
+    default:
+        __assert(&lbl_801FF0D0, 0x283, &lbl_801FF0D8);
+        break;
+    }
+    if (lobj->flags & 4) {
+        lbl_801FFEEC |= lobj->id;
+    }
+    if (lobj->flags & 0x10) {
+        lbl_801FFEF8 |= lobj->id;
+    }
+}
 void HSD_LObjSetupInit(u8 *arg0) {
     typedef struct LN141220 { struct LN141220 *next; u8 *data; } LN141220;
     extern LN141220 *lbl_801FFEE4;
