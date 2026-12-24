@@ -259,6 +259,37 @@ extern s32 lbl_8017B3E8[2][3];
         (out) = *(s32 *)(tree_ + idx_ * 4 + 8); \
     } while (0)
 
+typedef struct HuffTree {
+    s32 count;
+    s32 root;
+    s32 child[2][512];
+} HuffTree;
+
+static inline s32 BitReader_GetBit(BitReader *r) {
+    s32 n = r->bits;
+    u32 v;
+    if (n < 0) {
+        u32 *p = r->ptr;
+        n = 31;
+        r->ptr = p + 1;
+        v = *p;
+        r->cache = v;
+    } else {
+        v = r->cache;
+    }
+    r->bits = n - 1;
+    return (v >> n) & 1;
+}
+
+static inline s32 BitReader_Decode(BitReader *r) {
+    HuffTree *tree = (HuffTree *)r->tree;
+    s32 idx = tree->root;
+    while (idx >= 0x100) {
+        idx = tree->child[BitReader_GetBit(r)][idx];
+    }
+    return tree->child[0][idx];
+}
+
 typedef struct E801738C0 {
     u8 pad0[4];
     s32 p;
