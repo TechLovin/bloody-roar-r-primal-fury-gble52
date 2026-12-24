@@ -468,20 +468,32 @@ s32 fn_80014E90(Obj14 *arg0, s32 arg1, s32 arg2, f32 farg0) {
     return fn_80014F68(o);
 }
 
+static inline void setSubValue(ArSub *s, f32 *v) {
+    s->f10[0] = v[0];
+    s->f10[1] = v[1];
+    s->f10[2] = v[2];
+    s->f10[3] = v[3];
+}
+
+static inline f32 scaleAbout(f32 v, f32 center, f32 scale) {
+    return scale * (v - center) + center;
+}
+
 s32 fn_80014F68(void *arg) {
     ArObj *a = (ArObj *)arg;
-    extern f32 lbl_802002AC;
-    extern f32 lbl_802002B0;
-    s16 *map;
     f32 *c = lbl_8017C1A8;
-    f32 one = lbl_802002A8;
-    f32 zero = lbl_802002A0;
-    f32 k1 = lbl_802002AC;
-    f32 k2 = lbl_802002B0;
-    ArHdr *hdr = a->hdr;
-    s32 i;
-    s32 j;
+    ArEnt *e;
     ArNode *node;
+    s32 i, j, k;
+    s16 *map;
+    ArSub *ds;
+    u8 *t;
+    u32 nf;
+    int idx;
+    f32 *p;
+    f32 s;
+    s32 v;
+    ArHdr *hdr = a->hdr;
     if (hdr == 0) {
         return 0;
     }
@@ -491,123 +503,139 @@ s32 fn_80014F68(void *arg) {
         map = a->map24;
     }
     node = hdr->nodes;
-    for (i = 0; i < a->hdr->count; i++, node++) {
-        s32 idx = node->idx;
-        if (idx < 0) continue;
+    for (k = 0; k < a->hdr->count; k++, node++) {
+        s32 no = node->idx;
+        idx = no;
+        if (no < 0) continue;
         if (map != 0 && idx < map[0]) {
             idx = map[idx + 1];
             if (idx < 0) continue;
         }
         if (idx >= a->count) continue;
-        {
-            ArEnt *e = &a->ents[idx];
-            u8 *t;
-            u32 nf;
-            ArSub *ds;
-            if ((a->flags & 0x100) && !(e->flags & (a->flags & 0xFF000000))) continue;
-            t = a->tbl + idx * 0xB4;
-            if (*(s32 *)(t + 0xA8) == 0) continue;
-            e->pC = t;
-            nf = node->flags;
-            if (nf & 0x02000000) {
-                if (nf & 1) { ds = &e->s[0]; e->s[0].fn20 = (void *)fn_80015F44; e->s[0].n24 = 8; }
-                if (nf & 2) { ds = &e->s[1]; e->s[1].fn20 = (void *)fn_80015F44; e->s[1].n24 = 8; }
-                if (nf & 0x1C) { ds = &e->s[2]; e->s[2].fn20 = (void *)fn_80015F44; e->s[2].n24 = 8; }
-            } else if (nf & 0x04000000) {
-                if (nf & 1) { ds = &e->s[0]; e->s[0].fn20 = (void *)fn_800160D0; e->s[0].n24 = 0x28; }
-                if (nf & 2) { ds = &e->s[1]; e->s[1].fn20 = (void *)fn_800160D0; e->s[1].n24 = 0x28; }
-                if (nf & 0x1C) { ds = &e->s[2]; e->s[2].fn20 = (void *)fn_800160D0; e->s[2].n24 = 0x28; }
-            }
-            ds->pC = node;
-            ds->w0 &= ~1;
-            if (nf & 1) {
-                ds->p28 = t + 4;
-                if (ds->w0 & 2) {
-                    f32 *p = ds->p28;
-                    ds->f10[0] = p[0];
-                    ds->f10[1] = p[1];
-                    ds->f10[2] = p[2];
-                    ds->f10[3] = p[3];
-                    if (a->flags & 4) {
-                        u32 ef = e->flags;
-                        if (ef & 0x100) ds->f10[0] = -ds->f10[0];
-                        else if (ef & 0x200) ds->f10[1] = -ds->f10[1];
-                        else if (ef & 0x400) ds->f10[2] = -ds->f10[2];
-                    }
-                    if (e->flags & 0x22000) {
-                        f32 v = ds->f10[2];
-                        if (v > zero) ds->f10[2] = v / *(f32 *)((u8 *)e + 4);
-                    }
-                    if (e->flags & 0x180000) {
-                        ds->f10[2] = ds->f10[2] + *(f32 *)((u8 *)e + 8);
-                    }
-                    if (e->flags & 0x14000) {
-                        ds->f10[1] = ds->f10[1] / *(f32 *)((u8 *)e + 8);
-                    }
-                    if (e->flags & 0x8000) {
-                        ds->f10[0] = ds->f10[0] / *(f32 *)((u8 *)e + 8);
+        e = &a->ents[idx];
+        if ((a->flags & 0x100) && !(e->flags & (a->flags & 0xFF000000))) continue;
+        t = a->tbl + idx * 0xB4;
+        if (*(void **)(t + 0xA8) == 0) continue;
+        e->pC = t;
+        nf = node->flags;
+        if (nf & 0x02000000) {
+            if (nf & 1) { ds = &e->s[0]; ds->fn20 = (void *)fn_80015F44; ds->n24 = 8; }
+            if (nf & 2) { ds = &e->s[1]; ds->fn20 = (void *)fn_80015F44; ds->n24 = 8; }
+            if (nf & 0x1C) { ds = &e->s[2]; ds->fn20 = (void *)fn_80015F44; ds->n24 = 8; }
+        } else if (nf & 0x04000000) {
+            if (nf & 1) { ds = &e->s[0]; ds->fn20 = (void *)fn_800160D0; ds->n24 = 0x28; }
+            if (nf & 2) { ds = &e->s[1]; ds->fn20 = (void *)fn_800160D0; ds->n24 = 0x28; }
+            if (nf & 0x1C) { ds = &e->s[2]; ds->fn20 = (void *)fn_800160D0; ds->n24 = 0x28; }
+        }
+        ds->pC = node;
+        ds->w0 &= ~1;
+        if (nf & 1) {
+            ds->p28 = t + 4;
+            if (ds->w0 & 2) {
+                p = ds->p28;
+                ds->f10[0] = p[0];
+                ds->f10[1] = p[1];
+                ds->f10[2] = p[2];
+                ds->f10[3] = p[3];
+                if (a->flags & 4) {
+                    if (e->flags & 0x100) {
+                        ds->f10[0] = -ds->f10[0];
+                    } else if (e->flags & 0x200) {
+                        ds->f10[1] = -ds->f10[1];
+                    } else if (e->flags & 0x400) {
+                        ds->f10[2] = -ds->f10[2];
                     }
                 }
-            }
-            if (nf & 2) {
-                ds->p28 = t + 0x14;
-                if (ds->w0 & 2) {
-                    f32 *p = ds->p28;
-                    ds->f10[0] = p[0];
-                    ds->f10[1] = p[1];
-                    ds->f10[2] = p[2];
-                    ds->f10[3] = p[3];
+                if (e->flags & 0x22000) {
+                    if (ds->f10[2] > 0.0f) {
+                        ds->f10[2] /= *(f32 *)&e->pad4[0];
+                    }
+                }
+                if (e->flags & 0x180000) {
+                    ds->f10[2] += *(f32 *)&e->pad4[4];
+                }
+                if (e->flags & 0x14000) {
+                    ds->f10[1] /= *(f32 *)&e->pad4[4];
+                }
+                if (e->flags & 0x8000) {
+                    ds->f10[0] /= *(f32 *)&e->pad4[4];
                 }
             }
-            if (nf & 0x1C) {
-                ds->p28 = t + 0x24;
-                if (ds->w0 & 2) {
-                    f32 *p = ds->p28;
-                    ds->f10[0] = p[0];
-                    ds->f10[1] = p[1];
-                    ds->f10[2] = p[2];
-                    ds->f10[3] = p[3];
-                    if (a->flags & 4) {
-                        u32 ef = e->flags;
-                        if (ef & 0x10) ds->f10[0] = -ds->f10[0];
-                        else if (ef & 0x20) ds->f10[1] = -ds->f10[1];
-                        else if (ef & 0x40) ds->f10[2] = -ds->f10[2];
-                        if (e->flags & 0x80) ds->f10[3] = -ds->f10[3];
+        }
+        if (nf & 2) {
+            ds->p28 = t + 0x14;
+            if (ds->w0 & 2) {
+                p = ds->p28;
+                ds->f10[0] = p[0];
+                ds->f10[1] = p[1];
+                ds->f10[2] = p[2];
+                ds->f10[3] = p[3];
+            }
+        }
+        if (nf & 0x1C) {
+            ds->p28 = t + 0x24;
+            if (ds->w0 & 2) {
+                f32 *q1 = &ds->f10[1];
+                f32 *q2 = &ds->f10[2];
+                p = ds->p28;
+                ds->f10[0] = p[0];
+                ds->f10[1] = p[1];
+                ds->f10[2] = p[2];
+                ds->f10[3] = p[3];
+                if (a->flags & 4) {
+                    if (e->flags & 0x10) {
+                        ds->f10[0] = -ds->f10[0];
+                    } else if (e->flags & 0x20) {
+                        ds->f10[1] = -ds->f10[1];
+                    } else if (e->flags & 0x40) {
+                        ds->f10[2] = -ds->f10[2];
                     }
-                    if (e->flags & 0x1000) {
-                        f32 s = one / *(f32 *)((u8 *)e + 4);
-                        ds->f10[0] = s * (ds->f10[0] - c[0]) + c[0];
-                        ds->f10[1] = s * (ds->f10[1] - c[1]) + c[1];
-                        ds->f10[2] = s * (ds->f10[2] - c[2]) + c[2];
-                        ds->f10[3] = ds->f10[3] * (one / *(f32 *)((u8 *)e + 4));
+                    if (e->flags & 0x80) {
+                        ds->f10[3] = -ds->f10[3];
                     }
-                    ds->f10[3] = k2 * (f32)(s16)(k1 * ds->f10[3]);
                 }
+                if (e->flags & 0x1000) {
+                    s = 1.0f / *(f32 *)&e->pad4[0];
+                    ds->f10[0] = s * (ds->f10[0] - c[0]) + c[0];
+                    *q1 = s * (*q1 - c[1]) + c[1];
+                    *q2 = s * (*q2 - c[2]) + c[2];
+                    ds->f10[3] *= 1.0f / *(f32 *)&e->pad4[0];
+                }
+                v = 182.04445f * ds->f10[3];
+                v = (v << 16) >> 16;
+                ds->f10[3] = 0.0054931640625f * v;
             }
         }
     }
     for (i = 0; i < a->count; i++) {
-        ArEnt *e = &a->ents[i];
+        e = &a->ents[i];
         if (e->pC == 0) continue;
         if ((a->flags & 0x100) && !(e->flags & (a->flags & 0xFF000000))) continue;
+        t = a->tbl + i * 0xB4;
         for (j = 0; j < 3; j++) {
-            ArSub *s = &e->s[j];
-            if (s->w0 & 1) {
-                u8 *t = a->tbl + i * 0xB4;
-                f32 *p;
-                s->w0 &= ~1;
+            ds = &e->s[j];
+            if (ds->w0 & 1) {
+                ds->w0 &= ~1;
                 switch (j) {
-                case 0: s->p28 = t + 4; break;
-                case 1: s->p28 = t + 0x14; break;
-                case 2: s->p28 = t + 0x24; break;
+                case 0:
+                    ds->p28 = t + 4;
+                    break;
+                case 1:
+                    ds->p28 = t + 0x14;
+                    break;
+                case 2:
+                    ds->p28 = t + 0x24;
+                    break;
                 }
-                p = s->p28;
-                s->f10[0] = p[0];
-                s->f10[1] = p[1];
-                s->f10[2] = p[2];
-                s->f10[3] = p[3];
+                p = ds->p28;
+                ds->f10[0] = p[0];
+                ds->f10[1] = p[1];
+                ds->f10[2] = p[2];
+                ds->f10[3] = p[3];
                 if (j == 2) {
-                    s->f10[3] = k2 * (f32)(s16)(k1 * s->f10[3]);
+                    v = 182.04445f * ds->f10[3];
+                    v = (v << 16) >> 16;
+                    ds->f10[3] = 0.0054931640625f * v;
                 }
             }
         }
