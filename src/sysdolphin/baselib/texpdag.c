@@ -300,6 +300,21 @@ void fn_8015EB68(void) {
 }
 
 extern u8 lbl_801A7B30[];
+typedef struct TExpRes8015 {
+    u8 pad0[0x14];
+    struct { u8 color; u8 alpha; } reg[8];
+} TExpRes8015;
+
+static inline void make_dependency_mtx(s32 num, O8015 *list, u32 *mtx) {
+    s32 i, j;
+    for (i = 0; i < num; i++) {
+        mtx[i] = 0;
+        for (j = 0; j < list[i].cnt; j++) {
+            mtx[i] |= 1 << list[i].list[j]->idx;
+        }
+    }
+}
+
 void order_dag(s32, u32 *, u32 *, void *, s32, s32, s32, s32, u32 *, s32 *, s32 *);
 void HSD_TExpSchedule(s32 n, u8 *grps, u8 **out, u8 *outb) {
     s32 sp28 = 5;
