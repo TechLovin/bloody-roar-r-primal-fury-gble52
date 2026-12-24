@@ -1522,13 +1522,11 @@ s32 fn_80061C10(u8 *arg0, s32 arg1) {
     extern void fn_8005D61C(void *, s32, s32, s32);
     extern void fn_8005E2F4(void *, s32, s32, s32);
     Menu69DF4 *m = (Menu69DF4 *)(arg0 + 0xAC);
-    Item60 **q;
-    s32 y;
-    s32 i;
     Item60 *it;
+    int i;
     switch (arg1) {
     case 1:
-        for (i = 0; i < 0x17; i++) {
+        for (i = 0; i < 23; i++) {
             it = m->items[i];
             it->f5C = 0;
             it->f4 |= 0x10000;
@@ -1544,14 +1542,14 @@ s32 fn_80061C10(u8 *arg0, s32 arg1) {
         it->f24 = 0x14;
         it->f8 |= 0x02000000;
         it->f4 &= 0xFFFEFFFF;
-        for (i = 1, y = 0x4F, q = m->items + 1; i < 10; i++) {
-            it = *q;
+        for (i = 1; i < 10; i++) {
+            it = m->items[i];
             it->f64 = 0x12;
             it->f6C = 0x12;
             it->f4C = 0x200000;
             it->f54 = ((it->f6C * 4) + 0x1E0) << 16;
             it->f50 = it->f4C;
-            it->f58 = y << 16;
+            it->f58 = (i * 0x1F + 0x30) << 16;
             it->f24 = 0x14;
             it->f8 |= 0x02000000;
             it->f4 &= 0xFFFEFFFF;
@@ -1560,8 +1558,6 @@ s32 fn_80061C10(u8 *arg0, s32 arg1) {
             } else {
                 it->f5C = 0x808080FF;
             }
-            q++;
-            y += 0x1F;
         }
         fn_8005D61C(arg0, 0, 3, 0);
         fn_8005E2F4(arg0, 0, 1, 0);
