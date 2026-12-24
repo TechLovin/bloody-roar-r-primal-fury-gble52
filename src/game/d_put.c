@@ -88,9 +88,9 @@ static inline void *EffHeapAlloc(u32 size) {
 }
 
 static inline void *EffHeapAllocA(EffHeap *heap, u32 size) {
-    u8 *end;
-    u8 *cur;
     u8 **curp;
+    u8 *cur;
+    u8 *end;
     cur = *(curp = &sEffHeap.cur);
     end = cur + size;
     if ((u32)(end - sEffHeap.base) > 0x40000) {
@@ -1611,6 +1611,7 @@ void fn_800A6224(void *arg0, u32 arg1) {
     s16 x, y;
     s16 w, h;
     f32 u0, v0, u1, v1, u2, v2, u3, v3;
+    f32 z;
 
     if (obj == NULL || arg1 == 0 || obj->unk6 != 0) {
         return;
@@ -1635,7 +1636,7 @@ void fn_800A6224(void *arg0, u32 arg1) {
     } else {
         h = obj->h << 5;
     }
-    if (obj->scale != 0.0f && w != 0 && h != 0) {
+    if (obj->scale && w && h) {
         fn_800A497C((u32)grp, obj->unk7, x, obj->unk1E, obj->unk1F);
         if ((u8)obj->flags != 0) {
             fn_800A561C((u8)obj->flags, -1);
@@ -1645,28 +1646,28 @@ void fn_800A6224(void *arg0, u32 arg1) {
         PSMTXIdentity(sp24);
         PSMTXIdentity(sp54);
         if (obj->flags & 0xE00) {
-            if ((obj->flags & 0x200) && obj->rx != 0.0f) {
+            if ((obj->flags & 0x200) && obj->rx) {
                 PSMTXRotRad(sp24, 'x', 0.017453292f * obj->rx);
                 PSMTXConcat(sp54, sp24, sp54);
             }
-            if ((obj->flags & 0x400) && obj->ry != 0.0f) {
+            if ((obj->flags & 0x400) && obj->ry) {
                 PSMTXRotRad(sp24, 'y', 0.017453292f * obj->ry);
                 PSMTXConcat(sp54, sp24, sp54);
             }
-            if ((obj->flags & 0x800) && obj->rz != 0.0f) {
+            if ((obj->flags & 0x800) && obj->rz) {
                 PSMTXRotRad(sp24, 'z', 0.017453292f * obj->rz);
                 PSMTXConcat(sp54, sp24, sp54);
             }
         }
-        if (1.0f != obj->scale) {
+        if (obj->scale != 1.0f) {
             PSMTXScale(sp24, obj->scale, obj->scale, obj->scale);
             PSMTXConcat(sp54, sp24, sp54);
         }
         HSD_CObjGetViewingMtx(arg1, sp24);
         if (obj->flags & 0x4000) {
-            f32 z = -(HSD_CObjGetFar(arg1) - 128.0f);
-            z += obj->z;
-            fn_800B0AD8(sp54, obj->x, obj->y, z);
+            z = HSD_CObjGetFar(arg1) - 128.0f;
+            z = -z;
+            fn_800B0AD8(sp54, obj->x, obj->y, z + obj->z);
         } else {
             fn_800B0AD8(sp54, obj->x, obj->y, obj->z);
         }
@@ -3990,13 +3991,12 @@ void fn_800AD040(f32 *pos, u32 *dataA, f32 *dataB, u8 count, u32 arg4, s32 arg5,
     node->pos[2] = pos[2];
     if (flags & 0x200) {
         if (!(flags & 0x100)) {
-            n = count + 2;
-            node->dataA = (u32 *)EffHeapAllocB(&sEffHeap, n * 4);
+            node->dataA = (u32 *)EffHeapAllocA(&sEffHeap, (count + 2) * 4);
             if (node->dataA == NULL) {
                 node->active = 0;
                 return;
             }
-            for (i = 0; i < n; i++) {
+            for (i = 0; i < count + 2; i++) {
                 node->dataA[i] = dataA[i];
             }
         } else {
@@ -4008,7 +4008,7 @@ void fn_800AD040(f32 *pos, u32 *dataA, f32 *dataB, u8 count, u32 arg4, s32 arg5,
             } else {
                 n = count + 2;
             }
-            node->dataB = (f32 *)EffHeapAllocB(&sEffHeap, n * 8);
+            node->dataB = (f32 *)EffHeapAllocA(&sEffHeap, n * 8);
             if (node->dataB == NULL) {
                 node->active = 0;
                 return;
