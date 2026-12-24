@@ -52,16 +52,6 @@ typedef struct {
 typedef struct EffPool { u8 pad0[0x64]; u8 *base; u8 *cur; s32 used; } EffPool;
 typedef struct EffNode { struct EffNode *next; u16 flags; u8 active; u8 hi; f32 pos[3]; u32 *dataA; f32 *dataB; f32 f1C; f32 f20; u8 b24; u16 h26; s32 w28; } EffNode;
 
-static inline void *EffAlloc(EffPool *pool, u32 size) {
-    u8 *p = pool->cur;
-    if ((u32)(pool->cur + size - pool->base) > 0x40000) {
-        return NULL;
-    }
-    pool->cur += size;
-    pool->used = pool->cur - pool->base;
-    return p;
-}
-
 typedef struct EffIdTable { u16 cap; u16 count; u32 *vals; u16 *ids; } EffIdTable;
 typedef struct EffQueue { void *head[8]; void *tail[8]; } EffQueue;
 typedef struct EffHeap { u8 *base; u8 *cur; s32 used; s32 count; } EffHeap;
