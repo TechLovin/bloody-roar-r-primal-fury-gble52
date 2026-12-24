@@ -1095,78 +1095,50 @@ typedef struct B8CBC_Bone {
 } B8CBC_Bone;
 typedef struct B8CBC_Ent { u8 pad0[0x24]; f32 pos[3]; u8 pad30[0x84]; } B8CBC_Ent;
 static inline void vecAdd_B8CBC(f32 *out, f32 *a, f32 *b) {
-    out[0] = a[0] + b[0];
-    out[1] = a[1] + b[1];
-    out[2] = a[2] + b[2];
+    s32 i;
+    for (i = 0; i < 3; i++) out[i] = a[i] + b[i];
 }
 static inline void vecSub_B8CBC(f32 *out, f32 *a, f32 *b) {
-    out[0] = a[0] - b[0];
-    out[1] = a[1] - b[1];
-    out[2] = a[2] - b[2];
+    s32 i;
+    for (i = 0; i < 3; i++) out[i] = a[i] - b[i];
 }
 static inline void vecScale_B8CBC(f32 *out, f32 *a, f32 s) {
-    out[0] = a[0] * s;
-    out[1] = a[1] * s;
-    out[2] = a[2] * s;
+    s32 i;
+    for (i = 0; i < 3; i++) out[i] = a[i] * s;
 }
 void fn_800B8CBC(B8CBC_Bone *bones, B8CBC_Ent *ents, s32 idx, f32 *in) {
     B8CBC_Bone *p = &bones[idx];
     B8CBC_Ent *q = &ents[idx];
     f32 *out = in + 4;
     B8CBC_Cfg *cfg = p->cfg;
-    f32 d[3];
+    f32 d[4];
 
     p->state |= 0x80000000;
     if ((cfg->flags & 0xF) == 1) {
         fn_800B7A10(p->pos, p->rot);
         p->pos[3] = lbl_802011F8;
     }
-    out[0] = in[0] + p->pos[0];
-    out[1] = in[1] + p->pos[1];
-    out[2] = in[2] + p->pos[2];
-    out[0] *= lbl_80201204;
-    out[1] *= lbl_80201204;
-    out[2] *= lbl_80201204;
-    out[0] -= p->pos[0];
-    out[1] -= p->pos[1];
-    out[2] -= p->pos[2];
+    vecAdd_B8CBC(out, in, p->pos);
+    vecScale_B8CBC(out, out, lbl_80201204);
+    vecSub_B8CBC(out, out, p->pos);
     if (cfg->flags & 0x20) {
-        f32 k = cfg->scale;
-        out[0] *= k;
-        out[1] *= k;
-        out[2] *= k;
+        vecScale_B8CBC(out, out, cfg->scale);
         if (p->flags & 0x20) {
             fn_800B0974(out, out, lbl_802012C4, lbl_802012C8);
         }
-        p->vel[0] += out[0];
-        p->vel[1] += out[1];
-        p->vel[2] += out[2];
-        p->vel[0] *= lbl_802012CC;
-        p->vel[1] *= lbl_802012CC;
-        p->vel[2] *= lbl_802012CC;
-        p->pos[0] += p->vel[0];
-        p->pos[1] += p->vel[1];
-        p->pos[2] += p->vel[2];
+        vecAdd_B8CBC(p->vel, p->vel, out);
+        vecScale_B8CBC(p->vel, p->vel, lbl_802012CC);
+        vecAdd_B8CBC(p->pos, p->pos, p->vel);
     } else {
-        out[0] *= lbl_8020123C;
-        out[1] *= lbl_8020123C;
-        out[2] *= lbl_8020123C;
+        vecScale_B8CBC(out, out, lbl_8020123C);
         if (p->flags & 0x20) {
             fn_800B0974(out, out, lbl_802012C4, lbl_802012C8);
         }
-        p->pos[0] += out[0];
-        p->pos[1] += out[1];
-        p->pos[2] += out[2];
+        vecAdd_B8CBC(p->pos, p->pos, out);
         if (p->flags & 0x10) {
-            d[0] = q->pos[0] - bones[p->target].pos[0];
-            d[1] = q->pos[1] - bones[p->target].pos[1];
-            d[2] = q->pos[2] - bones[p->target].pos[2];
-            d[0] *= lbl_802012C8;
-            d[1] *= lbl_802012C8;
-            d[2] *= lbl_802012C8;
-            bones[p->target].pos[0] += d[0];
-            bones[p->target].pos[1] += d[1];
-            bones[p->target].pos[2] += d[2];
+            vecSub_B8CBC(d, q->pos, bones[p->target].pos);
+            vecScale_B8CBC(d, d, lbl_802012C8);
+            vecAdd_B8CBC(bones[p->target].pos, bones[p->target].pos, d);
         }
     }
 }
