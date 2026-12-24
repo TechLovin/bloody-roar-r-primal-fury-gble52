@@ -901,6 +901,7 @@ s32 HSD_Index2LightID(u32 arg0) {
     default: return 0;
     }
 }
+#ifndef HSD_OBJ_NOREF
 #define HSD_OBJ_NOREF ((u16) -1)
 
 typedef struct HSD_Obj HSD_Obj;
@@ -938,6 +939,7 @@ static inline void HSD_LObjUnref(HSD_LObj *lobj) {
         }
     }
 }
+#endif
 
 void HSD_LObjRemoveAll(HSD_LObj *lobj) {
     void HSD_LObjDeleteCurrent(void *);
