@@ -78,7 +78,7 @@ void fn_801705B0(void) {
     lbl_802000D8 = NULL;
 }
 
-void psAddGeneratorAppSRT(s8 arg0, s16 arg1) {
+PoolObj *psAddGeneratorAppSRT(s8 arg0, s16 arg1) {
     PoolObj *p;
     f32 v;
     if (lbl_802000D8 == NULL) {
@@ -87,27 +87,27 @@ void psAddGeneratorAppSRT(s8 arg0, s16 arg1) {
             memset(lbl_802000D8, 0, lbl_802000DC);
         }
     }
-    if (lbl_802000D8 == NULL) {
-        return;
-    }
     p = lbl_802000D8;
-    lbl_802000D8 = p->next;
-    p->next = NULL;
-    p->unk32 = 1;
-    p->unk31 = 0;
-    p->unk30 = arg0;
-    v = lbl_80202000;
-    p->unk8 = p->unkC = p->unk10 = v;
-    p->unk14 = p->unk18 = p->unk1C = v;
-    p->unk24 = p->unk28 = p->unk2C = lbl_80202004;
-    p->unk9C = 0;
-    p->unkA2 = 0;
-    p->unk4 = 0;
-    p->unkA0 = arg1;
-    lbl_8020005A += 1;
-    if (lbl_8020005A > lbl_80200054) {
-        lbl_80200054 = lbl_8020005A;
+    if (p != NULL) {
+        lbl_802000D8 = p->next;
+        p->next = NULL;
+        p->unk32 = 1;
+        p->unk31 = 0;
+        p->unk30 = arg0;
+        v = lbl_80202000;
+        p->unk8 = p->unkC = p->unk10 = v;
+        p->unk14 = p->unk18 = p->unk1C = v;
+        p->unk24 = p->unk28 = p->unk2C = lbl_80202004;
+        p->unk9C = 0;
+        p->unkA2 = 0;
+        p->unk4 = 0;
+        p->unkA0 = arg1;
+        lbl_8020005A += 1;
+        if (lbl_8020005A > lbl_80200054) {
+            lbl_80200054 = lbl_8020005A;
+        }
     }
+    return p;
 }
 
 void psAddGeneratorAppSRT_begin(void *arg0, s32 arg1) {
