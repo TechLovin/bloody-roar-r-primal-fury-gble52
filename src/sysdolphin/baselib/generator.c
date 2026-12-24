@@ -577,7 +577,7 @@ void *fn_8016BC70(s32 linkNo, s32 bank, s32 id) {
             }
         }
         group = lbl_801FC878[bank][gp->texGroup];
-        if (group != NULL && (u16)group->palnum != 0) {
+        if (group != NULL && group->palnum != 0) {
             gp->kind |= 0x10;
         }
         gp->jobj = NULL;
@@ -655,11 +655,11 @@ void *fn_8016BC70(s32 linkNo, s32 bank, s32 id) {
             }
             gp->aux.sphere.lonRange = lbl_801FCB78[bank][id]->param2;
             break;
-        default: {
-            void (*cb)(void *) = (void (*)(void *))lbl_8020006C;
-            if (cb != NULL) cb(gp);
+        default:
+            if (lbl_8020006C != NULL) {
+                lbl_8020006C(gp);
+            }
             break;
-        }
         }
         if (gp->kind & 0x20000) {
             gp->type |= 0x100;
