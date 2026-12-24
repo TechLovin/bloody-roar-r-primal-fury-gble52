@@ -141,9 +141,7 @@ u32 HSD_AllocateFifo(s32 arg0) {
     extern void OSSetArenaLo(s32);
     extern u32 OSAllocFromHeap(s32, s32);
     extern void HSD_Panic(void *, s32, void *);
-    extern u8 lbl_801A6AC0[];
     extern s32 __OSCurrHeap;
-    u8 *base = lbl_801A6AC0;
     u32 ret;
     u32 lo;
     u32 hi;
@@ -152,13 +150,13 @@ u32 HSD_AllocateFifo(s32 arg0) {
     if (lo == 0 && hi == 0) {
         ret = OSAllocFromHeap(__OSCurrHeap, arg0);
         if (ret == 0) {
-            HSD_Panic(base, 0x128, base + 0x34);
+            HSD_Panic("initialize.c", 0x128, "cannot allocate memory for gx fifo.\n");
         }
     } else {
         ret = lo;
         lo += arg0;
         if (lo > OSGetArenaHi()) {
-            HSD_Panic(base, 0x12F, base + 0x5C);
+            HSD_Panic("initialize.c", 0x12F, "no space remains for gx fifo.\n");
         }
         OSSetArenaLo(lo);
     }
