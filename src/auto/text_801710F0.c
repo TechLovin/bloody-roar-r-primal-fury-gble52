@@ -1801,9 +1801,9 @@ static inline s32 getBit(BitReader *r) {
     } else {
         value = r->cache;
     }
-    value >>= bit;
+    result = value >> bit;
     r->bits = bit - 1;
-    return value & 1;
+    return result & 1;
 }
 
 static inline void decodeRun(BitReader *r, s32 *count) {
