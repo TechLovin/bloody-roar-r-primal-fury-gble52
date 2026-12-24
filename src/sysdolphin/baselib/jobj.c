@@ -972,6 +972,17 @@ void JObjUpdateFunc(void *obj, u32 type, HSD_ObjData *val) {
     }
 }
 
+static inline void JObjAnim(char *p) {
+    if (p != NULL) {
+        HSD_JObjCheckDepend(p);
+        HSD_AObjInterpretAnim(*(s32 *)(p + 0x7C), p, *(s32 *)(*(char **)p + 0x50));
+        HSD_RObjAnimAll(*(void **)(p + 0x80));
+        if (chk8014C0CC(p)) {
+            HSD_DObjAnimAll(*(void **)(p + 0x18));
+        }
+    }
+}
+
 void JObjAnimAll(char *p) {
     char *b;
     s32 ok;
