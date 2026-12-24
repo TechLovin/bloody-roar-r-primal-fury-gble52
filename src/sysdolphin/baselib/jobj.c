@@ -1951,8 +1951,12 @@ static inline void resolveIKEffector(IKJObj *jobj) {
     if (robj == NULL) {
         return;
     }
-    mtx_get_column(parent->mtx, 3, &parentPos);
-    mtx_get_column(parent->mtx, 0, &xAxis);
+    parentPos.x = parent->mtx[0][3];
+    parentPos.y = parent->mtx[1][3];
+    parentPos.z = parent->mtx[2][3];
+    xAxis.x = parent->mtx[0][0];
+    xAxis.y = parent->mtx[1][0];
+    xAxis.z = parent->mtx[2][0];
     PSVECScale(&xAxis, &xAxis, ik_rsqrtf(PSVECDotProduct(&xAxis, &xAxis)));
     if (parent->scl != NULL) {
         xScale = parent->scl->x;
@@ -1971,7 +1975,7 @@ extern void HSD_RObjUpdateAll(void *, s32, void (*)(s32, s32, void *));
 void HSD_JObjSetupMatrixSub(void *arg0) {
     O8014D598 *o = arg0;
 
-    ((void (*)(void *))((void **)o->vt)[0x40 / 4])(arg0);
+    ((void (*)(void *))((void **)o->vt)[0x40 / 4])(o);
     o->flags &= ~0x40;
     if (!(o->flags & 0x800000)) {
         switch (o->flags & 0x600000) {
