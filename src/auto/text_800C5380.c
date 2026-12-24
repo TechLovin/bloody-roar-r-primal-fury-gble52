@@ -283,18 +283,6 @@ typedef struct JointViewerText {
     char kinds[4][12];
 } JointViewerText;
 
-static inline void sphere_to_axis(f32 *out, s32 x, s32 y) {
-    s32 a = (x + 2) >> 2;
-    s32 b = (y + 2) >> 2;
-    f32 s = lbl_801FF46C[a & 0x3FFF];
-    f32 ox = s * lbl_801FF46C[b & 0x3FFF];
-    f32 oy = lbl_801FF46C[(a + 0x1000) & 0x3FFF];
-    f32 oz = s * lbl_801FF46C[(b + 0x1000) & 0x3FFF];
-    out[0] = ox;
-    out[1] = oy;
-    out[2] = oz;
-}
-
 void fn_800C5380(f32 *out, f32 x, f32 y) {
     s32 xi = (s32)(lbl_80201300 * x);
     s32 yi = (s32)(lbl_80201300 * y);
