@@ -2206,7 +2206,7 @@ void JObjReleaseChild(void *arg0) {
         jobj->child = NULL;
     }
     if (jobj->parent != NULL) {
-        JObjReparent((Nd *)jobj, NULL);
+        JObjReparent((void *)jobj, NULL);
     }
     if (chk8014C0CC(jobj) && jobj->dobj != NULL) {
         HSD_DObjRemoveAll(jobj->dobj);
