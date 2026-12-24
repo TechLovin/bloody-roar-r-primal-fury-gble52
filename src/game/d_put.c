@@ -49,7 +49,6 @@ typedef struct {
 
 #define W8_(v) (*(volatile u8 *)0xCC008000 = (v))
 
-typedef struct EffPool { u8 pad0[0x64]; u8 *base; u8 *cur; s32 used; } EffPool;
 typedef struct EffNode { struct EffNode *next; u16 flags; u8 active; u8 hi; f32 pos[3]; u32 *dataA; f32 *dataB; f32 f1C; f32 f20; u8 b24; u16 h26; s32 w28; } EffNode;
 
 typedef struct EffIdTable { u16 cap; u16 count; u32 *vals; u16 *ids; } EffIdTable;
