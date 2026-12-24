@@ -296,7 +296,7 @@ void fn_8000900C(void) {
 
 extern u8 lbl_8017B400[];
 
-f32 fn_800090CC(int c, u8 *col, Ent8D70 *o, f32 x, f32 y) {
+f32 fn_800090CC(int c, GXColor col, Ent8D70 *o, f32 x, f32 y) {
     u8 *g;
     int i;
     int idx;
@@ -311,14 +311,14 @@ f32 fn_800090CC(int c, u8 *col, Ent8D70 *o, f32 x, f32 y) {
         case '.':
             GXBegin(0xB8, 0, 1);
             GXPosition2f32(0.3 * o->x + x, 0.7 * o->y + y);
-            GXColor4u8(col[0], col[1], col[2], col[3]);
+            GXColor4u8(col.r, col.g, col.b, col.a);
             return o->x;
         case ':':
             GXBegin(0xB8, 0, 2);
             GXPosition2f32(0.45 * o->x + x, 0.2 * o->y + y);
-            GXColor4u8(col[0], col[1], col[2], col[3]);
+            GXColor4u8(col.r, col.g, col.b, col.a);
             GXPosition2f32(0.45 * o->x + x, 0.6 * o->y + y);
-            GXColor4u8(col[0], col[1], col[2], col[3]);
+            GXColor4u8(col.r, col.g, col.b, col.a);
             return o->x;
         case '-': idx = 0x24; break;
         case '_': idx = 0x25; break;
@@ -347,21 +347,18 @@ f32 fn_800090CC(int c, u8 *col, Ent8D70 *o, f32 x, f32 y) {
         f32 y1 = 0.11f * (b & 15);
         GXBegin(0xA8, 0, 2);
         GXPosition2f32(o->x * x0 + x, o->y * y0 + y);
-        GXColor4u8(col[0], col[1], col[2], col[3]);
+        GXColor4u8(col.r, col.g, col.b, col.a);
         GXPosition2f32(o->x * x1 + x, o->y * y1 + y);
-        GXColor4u8(col[0], col[1], col[2], col[3]);
+        GXColor4u8(col.r, col.g, col.b, col.a);
     }
     return o->x;
 }
 
-s32 fn_80009420(void *s, int *colp, void *a2) {
-    char *str = (char *)s;
-    u8 *col = (u8 *)colp;
-    A2_9420 *arg2 = (A2_9420 *)a2;
+s32 fn_80009420(char *str, GXColor col, Ent8D70 *e) {
+    Obj8958 *o = &lbl_801A8958;
     int i;
-    int tmp;
     if (str == 0) {
-        return (s32)lbl_801A8958.k;
+        return (s32)o->k;
     }
     for (i = 0; str[i] != 0; i++) {
         switch (str[i]) {
@@ -369,47 +366,46 @@ s32 fn_80009420(void *s, int *colp, void *a2) {
             i++;
             switch (str[i]) {
             case 'l':
-                lbl_801A8958.k = lbl_801FF480;
-                lbl_801A8958.l = lbl_801FF484;
-                lbl_801A8958.g = lbl_801FF488;
-                lbl_801A8958.h = lbl_801FF48C;
+                o->k = lbl_801FF480;
+                o->l = lbl_801FF484;
+                o->g = lbl_801FF488;
+                o->h = lbl_801FF48C;
                 break;
             case 's':
-                lbl_801FF480 = lbl_801A8958.k;
-                lbl_801FF484 = lbl_801A8958.l;
-                lbl_801FF488 = lbl_801A8958.g;
-                lbl_801FF48C = lbl_801A8958.h;
+                lbl_801FF480 = o->k;
+                lbl_801FF484 = o->l;
+                lbl_801FF488 = o->g;
+                lbl_801FF48C = o->h;
                 break;
             default:
-                *(int *)col = lbl_8017B7F8[str[i] & 7];
+                *(int *)&col = lbl_8017B7F8[str[i] & 7];
                 break;
             }
             continue;
         case '\n':
-            lbl_801A8958.k = lbl_801A8958.g;
-            lbl_801A8958.l += arg2->lh;
+            o->k = o->g;
+            o->l += e->y;
             continue;
         case '\\':
             i++;
             switch (str[i]) {
             case 'c':
             case 'C':
-                col[0] = hexnib(str[i + 2]) + hexnib(str[i + 1]) * 16;
-                col[1] = hexnib(str[i + 4]) + hexnib(str[i + 3]) * 16;
-                col[2] = hexnib(str[i + 6]) + hexnib(str[i + 5]) * 16;
-                col[3] = 0xFF;
+                col.r = hexnib(str[i + 2]) + hexnib(str[i + 1]) * 16;
+                col.g = hexnib(str[i + 4]) + hexnib(str[i + 3]) * 16;
+                col.b = hexnib(str[i + 6]) + hexnib(str[i + 5]) * 16;
+                col.a = 0xFF;
                 i += 6;
                 break;
             case 'n':
-                lbl_801A8958.k = lbl_801A8958.g;
-                lbl_801A8958.l += arg2->lh;
+                o->k = o->g;
+                o->l += e->y;
                 break;
             }
         default:
-            tmp = *(int *)col;
-            lbl_801A8958.k += fn_800090CC(str[i], (u8 *)&tmp, (Ent8D70 *)arg2, lbl_801A8958.k, lbl_801A8958.l + lbl_801A8958.h);
+            o->k += ((f32 (*)(int, GXColor, Ent8D70 *, f32, f32))fn_800090CC)(str[i], col, e, o->k, o->l + o->h);
             break;
         }
     }
-    return (s32)lbl_801A8958.k;
+    return (s32)o->k;
 }
