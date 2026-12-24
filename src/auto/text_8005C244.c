@@ -186,18 +186,31 @@ static inline void swapRecords(CharRecord *rec, int a, int b) {
     }
 }
 
-static inline void showItem(O65 *o, int visible) {
-    if (visible) {
-        o->f4 &= ~0x10000;
-    } else {
-        o->f4 |= 0x10000;
-    }
-}
-
 /* set an item's text and show it */
 static inline void setItemText(O65 *o, char *str) {
     o->fDC = str;
-    showItem(o, 1);
+    o->f4 &= ~0x10000;
+}
+
+/* show the win rate w (0 to 1) as a bar */
+static inline void setItemBar(O65 *o, s32 y, s32 width, f32 w) {
+    o->f4C = 0x900000;
+    o->f54 = y;
+    o->f68 = width;
+    o->f70 = o->f6C;
+    o->fB4 = 0.0f;
+    o->fB8 = 0.0f;
+    o->fBC = w;
+    o->fC0 = 0.0f;
+    o->fC4 = w;
+    o->fC8 = 1.0f;
+    o->fCC = 0.0f;
+    o->fD0 = 1.0f;
+    o->f5C = -1;
+    o->f3C = 4;
+    o->f40 = 4;
+    o->f8 |= 0x60;
+    o->f4 &= ~0x10000;
 }
 
 static inline s32 wrapSlot(s32 sel) {
@@ -1953,7 +1966,7 @@ s32 fn_80064AA4(u8 *arg0, s32 arg1) {
         o->f3C = 4;
         o->f40 = 4;
         o->f8 |= 0x60;
-        o->f4 &= ~0x10000;
+        showItem(o, 1);
         row++;
     }
     return 0;
