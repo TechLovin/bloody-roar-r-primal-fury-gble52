@@ -334,7 +334,7 @@ static inline void trail_vtx(V3 *p, u8 alpha, f32 s, f32 t) {
     GXTexCoord2f32(s, t);
 }
 
-typedef struct Spline800E { u8 pad0[0x2C]; s16 max; s16 steps; } Spline800E;
+typedef struct Spline800E { u8 pad0[0x2C]; s16 max; s16 steps; u8 pad30[0xC]; f32 alpha; f32 width; f32 taper; } Spline800E;
 typedef struct Trail800D { u32 flags; u8 pad4[0x10]; f32 cur[3]; f32 prev[3]; s32 id; s32 id2; void *obj; f32 pos[3]; V3 *buf; s32 *ids; u8 pad4C[8]; s16 max; s16 count; s16 head; s16 steps; } Trail800D;
 typedef struct Trail800E { u8 pad0[0x10]; void *obj; f32 pos[3]; f32 cur[3]; f32 prev[3]; V3 *buf; s16 count; s16 head; } Trail800E;
 typedef struct AllocNode { struct AllocNode *next; struct AllocNode *prev; s32 unk8; s32 unkC; } AllocNode;
@@ -2634,126 +2634,69 @@ s32 fn_800E10D8(E10D8Obj *arg0, u32 arg1) {
     return 0;
 }
 
-void fn_800E1428(u8 *a, u8 *b) {
-    extern f32 lbl_80201478, lbl_8020147C, lbl_80201480, lbl_802014CC, lbl_802014D0, lbl_802014D4, lbl_802014D8;
-    extern void PSMTXMultVec();
-    extern f32 PSVECMag();
-    extern void fn_800C5500();
-    extern void fn_800C5380();
-    extern void PSMTXMultVecSR();
-    extern s32 HSD_Rand();
-    f32 m10[12];
-    f32 v40[3];
-    f32 v4C[3];
-    f32 v58[3];
-    f32 v64[3];
-    f32 v70[3];
-    f32 v7C[3];
-    f32 step, t, len, lim, s, k, r;
+void fn_800E1428(E0F10 *a, Trail800E *b) {
+    Vec_E1D48 pos;
+    Vec_E1D48 last;
+    Vec_E1D48 dir;
+    Vec_E1D48 v;
+    Vec_E1D48 d;
+    Vec_E1D48 w;
+    f32 m[12];
+    f32 step, t, len, seg;
     s32 i, j, idx;
-    f32 *pt;
-    f32 *p70 = (f32 *)&v70;
 
-    step = lbl_80201478 / (f32)*(s16 *)(a + 0x3A);
-    PSMTXMultVec(*(s32 *)(b + 0x10), b + 0x14, v7C);
-    idx = *(s16 *)(b + 0x3E);
-    t = lbl_8020147C;
-    if (*(s16 *)(b + 0x3C) != 0) {
+    step = 1.0f / a->unk3A;
+    PSMTXMultVec(b->obj, b->pos, (f32 *)&pos);
+    idx = b->head;
+    t = 0.0f;
+    if (b->count != 0) {
         if (idx != 0) {
-            pt = (f32 *)(*(u8 **)(b + 0x38) + (idx - 1) * 12);
-            v70[0] = pt[0]; v70[1] = pt[1]; v70[2] = pt[2];
+            Trail_VecCopy((Vec_E1D48 *)&b->buf[idx - 1], &last);
         } else {
-            pt = (f32 *)(*(u8 **)(b + 0x38) + (*(s16 *)(a + 0x38) - 1) * 12);
-            v70[0] = pt[0]; v70[1] = pt[1]; v70[2] = pt[2];
+            Trail_VecCopy((Vec_E1D48 *)&b->buf[a->unk38 - 1], &last);
         }
     } else {
-        pt = *(f32 **)(b + 0x38);
-        v70[0] = pt[0]; v70[1] = pt[1]; v70[2] = pt[2];
+        Trail_VecCopy((Vec_E1D48 *)b->buf, &last);
     }
-    for (i = 0; i < *(s16 *)(a + 0x3A); i++) {
+    for (i = 0; i < a->unk3A; i++) {
+        f32 u, c0, c1, c2;
+
         t += step;
-        {
-            f32 u = lbl_80201478 - t;
-            f32 w = u * t + lbl_80201480;
-            f32 tt = t * t * lbl_80201480;
-            f32 uu = u * u * lbl_80201480;
-            v58[0] = *(f32 *)(b + 0x2C) * uu;
-            v58[1] = *(f32 *)(b + 0x30) * uu;
-            v58[2] = *(f32 *)(b + 0x34) * uu;
-            v4C[0] = *(f32 *)(b + 0x20) * w;
-            v4C[1] = *(f32 *)(b + 0x24) * w;
-            v4C[2] = *(f32 *)(b + 0x28) * w;
-            v40[0] = v7C[0] * tt;
-            v40[1] = v7C[1] * tt;
-            v40[2] = v7C[2] * tt;
-        }
-        v4C[0] = v58[0] + v4C[0];
-        v4C[1] = v58[1] + v4C[1];
-        v4C[2] = v58[2] + v4C[2];
-        v58[0] = v4C[0] + v40[0];
-        v58[1] = v4C[1] + v40[1];
-        v58[2] = v4C[2] + v40[2];
-        v4C[0] = v58[0] - p70[0];
-        v4C[1] = v58[1] - p70[1];
-        v4C[2] = v58[2] - p70[2];
-        len = PSVECMag(v4C);
-        s = *(f32 *)(a + 0x50);
-        k = s * lbl_80201480;
-        lim = k + ((s - k) * (f32)HSD_Rand()) / lbl_802014CC;
-        for (j = 0; len > lim; j++) {
+        u = 1.0f - t;
+        c0 = u * u * 0.5f;
+        c1 = u * t + 0.5f;
+        c2 = t * t * 0.5f;
+        Trail_VecScale((Vec_E1D48 *)b->prev, &v, c0);
+        Trail_VecScale((Vec_E1D48 *)b->cur, &d, c1);
+        Trail_VecScale(&pos, &w, c2);
+        Trail_VecAdd(&v, &d, &d);
+        Trail_VecAdd(&d, &w, &v);
+        Trail_VecSub(&v, &last, &d);
+        len = PSVECMag(&d);
+        seg = Trail_RandRange(a->unk50 * 0.5f, a->unk50);
+        for (j = 0; len > seg; j++) {
             if (j == 0) {
-                r = PSVECMag(v4C);
-                if (lbl_8020147C != r) {
-                    r = lbl_80201478 / r;
-                    v64[0] = v4C[0] * r;
-                    v64[1] = v4C[1] * r;
-                    v64[2] = v4C[2] * r;
-                }
-                fn_800C5500(m10, v64);
+                Trail_VecNormalize(&d, &dir);
+                fn_800C5500(m, (f32 *)&dir);
             }
-            fn_800C5380(v4C, lbl_802014D0, lbl_802014D4 + (lbl_802014D8 * (f32)HSD_Rand()) / lbl_802014CC);
-            PSMTXMultVecSR(m10, v4C, v4C);
-            r = PSVECMag(v4C);
-            if (lbl_8020147C != r) {
-                r = lbl_80201478 / r;
-                v4C[0] *= r;
-                v4C[1] *= r;
-                v4C[2] *= r;
-            }
-            v58[0] = v64[0] * lim;
-            v58[1] = v64[1] * lim;
-            v58[2] = v64[2] * lim;
-            s = *(f32 *)(a + 0x54);
-            len -= lim;
-            r = -s + (s + s) * (f32)HSD_Rand() / lbl_802014CC;
-            v4C[0] *= r;
-            v4C[1] *= r;
-            v4C[2] *= r;
-            v40[0] = v58[0] + v4C[0];
-            v40[1] = v58[1] + v4C[1];
-            v40[2] = v58[2] + v4C[2];
-            pt = (f32 *)(*(u8 **)(b + 0x38) + idx * 12);
-            pt[0] = v40[0] + p70[0];
-            pt[1] = v40[1] + p70[1];
-            pt[2] = v40[2] + p70[2];
-            pt = (f32 *)(*(u8 **)(b + 0x38) + idx * 12);
-            p70[0] = pt[0];
-            p70[1] = pt[1];
-            p70[2] = pt[2];
-            s = *(f32 *)(a + 0x50);
-            k = s * lbl_80201480;
-            idx = (idx + 1) % *(s16 *)(a + 0x38);
-            lim = k + ((s - k) * (f32)HSD_Rand()) / lbl_802014CC;
-            if (*(s16 *)(b + 0x3C) < *(s16 *)(a + 0x38)) {
-                *(s16 *)(b + 0x3C) = *(s16 *)(b + 0x3C) + 1;
+            fn_800C5380((f32 *)&d, 90.0f, Trail_RandRange(-180.0f, 180.0f));
+            PSMTXMultVecSR(m, &d, &d);
+            Trail_VecNormalize(&d, &d);
+            Trail_VecScale(&dir, &v, seg);
+            len -= seg;
+            Trail_VecScale(&d, &d, Trail_RandRange(-a->unk54, a->unk54));
+            Trail_VecAdd(&v, &d, &w);
+            Trail_VecAdd(&w, &last, (Vec_E1D48 *)&b->buf[idx]);
+            Trail_VecCopy((Vec_E1D48 *)&b->buf[idx], &last);
+            idx = (idx + 1) % a->unk38;
+            seg = Trail_RandRange(a->unk50 * 0.5f, a->unk50);
+            if (b->count < a->unk38) {
+                b->count++;
             }
         }
     }
-    pt = (f32 *)(*(u8 **)(b + 0x38) + idx * 12);
-    pt[0] = v7C[0];
-    pt[1] = v7C[1];
-    pt[2] = v7C[2];
-    *(s16 *)(b + 0x3E) = idx;
+    Trail_VecCopy(&pos, (Vec_E1D48 *)&b->buf[idx]);
+    b->head = idx;
 }
 
 void fn_800E1970(s32 *arg0) {
