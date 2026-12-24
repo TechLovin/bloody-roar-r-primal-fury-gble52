@@ -39,7 +39,7 @@ extern u32 lbl_801FD008[];
 #define ROW2(r) NIB(r, 0) NIB(r + 1, 2) NIB(r + 2, 4) NIB(r + 3, 6) src += step;
 
 /* Reads one row of four basis pixels, `s` apart, tracking the lowest and highest value seen. */
-#define BASIS_PX(o, off) t = src[off]; buf[o] = t; lo |= 1 << t; hi |= 0x80000000U >> t;
+#define BASIS_PX(o, off) t = src[off]; d[o] = t; lo |= 1 << t; hi |= 0x80000000U >> t;
 #define BASIS_ROW(r, s) BASIS_PX(r, 0) BASIS_PX(r + 1, s) BASIS_PX(r + 2, 2 * s) BASIS_PX(r + 3, 3 * s)
 
 #define F(p, o) (*(u32 *)((p) + (o)))
@@ -740,43 +740,46 @@ void fn_80172294(u8 *arg0, u8 *dst, s32 stride, u8 *arg3) {
 #pragma push
 #pragma dont_inline on
 s32 fn_80172448(u8 *ctx, s32 *out, u8 *base, s32 stride, s32 idx) {
-    u32 v;
-    u32 lo = 0, hi = 0;
-    u16 flag;
     u8 buf[16];
     u8 *d = buf;
-    u8 *node;
-    u8 *tab;
-    s32 n;
-    s32 a, b;
-    s32 m, s;
-    u8 *src;
-    s32 step;
-    u8 *q;
-    u8 *p;
     u8 *c16 = ctx + idx * 16;
+    u32 v;
+    u32 t;
+    u16 flag;
+    s32 step;
+    u8 *src;
+    u32 lo, hi;
+    s32 a, b;
+    u8 *tab;
+    u8 *node;
+    s32 n;
+    s32 m, s;
 
-    p = *(u8 **)(c16 + 0x61dc);
-    *(u8 **)(c16 + 0x61dc) = p + 1;
-    q = *(u8 **)(c16 + 0x61dc);
-    *(u8 **)(c16 + 0x61dc) = q + 1;
-    v = (*p << 8) | *q;
+    t = *(*(u8 **)(c16 + 0x61dc))++;
+    v = *(*(u8 **)(c16 + 0x61dc))++;
+    v |= t << 8;
     if (ctx[0x6260] != 0) {
         step = stride << ((v >> 12) & 1);
-        src = base + ((v >> 6) & 0x1F) * stride + (v & 0x3F);
+        src = base + ((v >> 6) & 0x1F) * stride;
+        src += v & 0x3F;
         flag = 0x800;
     } else {
         step = stride << ((v >> 11) & 1);
-        src = base + (v & 0x3F) * stride + ((v >> 6) & 0x1F);
+        src = base + (v & 0x3F) * stride;
+        src += (v >> 6) & 0x1F;
         flag = 0x1000;
     }
-#define NB(o, off) { u32 t = src[off]; d[o] = t; lo |= 1 << t; hi |= 0x80000000U >> t; }
-#define RW1(r) NB(r, 0) NB(r + 1, 1) NB(r + 2, 2) NB(r + 3, 3) src += step;
-#define RW2(r) NB(r, 0) NB(r + 1, 2) NB(r + 2, 4) NB(r + 3, 6) src += step;
+    lo = hi = 0;
     if (!((u16)v & flag)) {
-        RW1(0) RW1(4) RW1(8) RW1(12)
+        BASIS_ROW(0, 1) src += step;
+        BASIS_ROW(4, 1) src += step;
+        BASIS_ROW(8, 1) src += step;
+        BASIS_ROW(12, 1)
     } else {
-        RW2(0) RW2(4) RW2(8) RW2(12)
+        BASIS_ROW(0, 2) src += step;
+        BASIS_ROW(4, 2) src += step;
+        BASIS_ROW(8, 2) src += step;
+        BASIS_ROW(12, 2)
     }
     a = __cntlzw(hi);
     b = 31 - __cntlzw(lo);
@@ -786,28 +789,28 @@ s32 fn_80172448(u8 *ctx, s32 *out, u8 *base, s32 stride, s32 idx) {
     while (n >= 0x100) {
         n = *(s32 *)(node + (fn_80171C50(tab + 0x6150) << 11) + n * 4 + 8);
     }
-    m = *(s32 *)(node + n * 4 + 8) + ((v >> 13) & 3);
+    m = *(s32 *)(node + n * 4 + 8);
     if (v & 0x8000) {
-        m = m * -(s32)lbl_801FD008[b - a];
+        m = (m + (((u16)v >> 13) & 3)) * -(s32)lbl_801FD008[b - a];
     } else {
-        m = m * (s32)lbl_801FD008[b - a];
+        m = (m + (((u16)v >> 13) & 3)) * (s32)lbl_801FD008[b - a];
     }
-    out[0] = m * buf[0]; s = out[0];
-    out[1] = m * buf[1]; s += out[1];
-    out[2] = m * buf[2]; s += out[2];
-    out[3] = m * buf[3]; s += out[3];
-    out[4] = m * buf[4]; s += out[4];
-    out[5] = m * buf[5]; s += out[5];
-    out[6] = m * buf[6]; s += out[6];
-    out[7] = m * buf[7]; s += out[7];
-    out[8] = m * buf[8]; s += out[8];
-    out[9] = m * buf[9]; s += out[9];
-    out[10] = m * buf[10]; s += out[10];
-    out[11] = m * buf[11]; s += out[11];
-    out[12] = m * buf[12]; s += out[12];
-    out[13] = m * buf[13]; s += out[13];
-    out[14] = m * buf[14]; s += out[14];
-    out[15] = m * buf[15]; s += out[15];
+    s = out[0] = m * buf[0];
+    s += out[1] = m * buf[1];
+    s += out[2] = m * buf[2];
+    s += out[3] = m * buf[3];
+    s += out[4] = m * buf[4];
+    s += out[5] = m * buf[5];
+    s += out[6] = m * buf[6];
+    s += out[7] = m * buf[7];
+    s += out[8] = m * buf[8];
+    s += out[9] = m * buf[9];
+    s += out[10] = m * buf[10];
+    s += out[11] = m * buf[11];
+    s += out[12] = m * buf[12];
+    s += out[13] = m * buf[13];
+    s += out[14] = m * buf[14];
+    s += out[15] = m * buf[15];
     return s >> 4;
 }
 #pragma pop
