@@ -373,4 +373,4 @@ void hsdDumpClassStat(F8015 *n, s32 rec, s32 ind) {
         }
     }
 }
-#pragma pop
+
