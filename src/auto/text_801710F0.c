@@ -43,6 +43,11 @@ extern u32 lbl_801FD008[];
 #define BASIS_ROW0(s) t = src[0]; buf[0] = t; lo = 1 << t; hi = 0x80000000U >> t; BASIS_PX(1, s) BASIS_PX(2, 2 * s) BASIS_PX(3, 3 * s)
 #define BASIS_ROW(r, s) BASIS_PX(r, 0) BASIS_PX(r + 1, s) BASIS_PX(r + 2, 2 * s) BASIS_PX(r + 3, 3 * s)
 
+/* The same, for basis pixels stored in the high nibble. */
+#define NEST_PX(o, off) t = (src[off] >> 4) & 0xF; out[o] = t; lo |= 1 << t; hi |= 0x80000000U >> t;
+#define NEST_ROW0(s) t = (src[0] >> 4) & 0xF; out[0] = t; lo = 1 << t; hi = 0x80000000U >> t; NEST_PX(1, s) NEST_PX(2, 2 * s) NEST_PX(3, 3 * s)
+#define NEST_ROW(r, s) NEST_PX(r, 0) NEST_PX(r + 1, s) NEST_PX(r + 2, 2 * s) NEST_PX(r + 3, 3 * s)
+
 #define F(p, o) (*(u32 *)((p) + (o)))
 
 #define SETUP(hoff, a) \
@@ -750,35 +755,46 @@ void fn_80172294(u8 *arg0, u8 *dst, s32 stride, u8 *arg3) {
 }
 
 #pragma push
-#pragma optimization_level 2
+#pragma global_optimizer off
 #pragma dont_inline on
-s32 fn_80172448(u8 *arg0, s32 *out, u8 *base, s32 stride, s32 idx) {
-    u8 pix[16];
-    BasisCtx *ctx = (BasisCtx *)arg0;
-    u8 *buf = pix;
+s32 fn_80172448(BasisCtx *ctx, s32 *out, u8 *base, s32 stride, s32 idx) {
+    u8 buf[16];
+    u8 *c16 = (u8 *)ctx + idx * 16;
     u32 hi, lo;
-    u8 t;
+    u32 t;
     s32 step;
     u8 *src;
-    u16 v;
+    u32 v;
     u16 flag;
+    u16 code;
+    s32 row, x, pitch;
     s32 b, a;
-    HuffTree *tree;
     s32 n;
-    s32 dc, m, s;
+    BitReader *rd;
+    u8 *tree;
+    u8 *tab;
+    u8 *node;
+    s32 dc, val, m, s;
+    s32 first, last;
 
-    t = *ctx->fixed[idx].ptr++;
-    v = (t << 8) | *ctx->fixed[idx].ptr++;
+    t = *(*(u8 **)(c16 + 0x61DC))++;
+    v = (t << 8) | *(*(u8 **)(c16 + 0x61DC))++;
     if (ctx->landscape != 0) {
-        step = stride << ((v >> 12) & 1);
-        src = base + ((v >> 6) & 0x1F) * stride + (v & 0x3F);
+        row = ((v >> 6) & 0x1F) * stride;
+        pitch = stride << ((v >> 12) & 1);
+        x = v & 0x3F;
+        src = base + (x + row);
+        step = pitch;
         flag = 0x800;
     } else {
-        step = stride << ((v >> 11) & 1);
-        src = base + (v & 0x3F) * stride + ((v >> 6) & 0x1F);
+        row = (v & 0x3F) * stride;
+        pitch = stride << ((v >> 11) & 1);
+        x = (v >> 6) & 0x1F;
+        src = base + (x + row);
+        step = pitch;
         flag = 0x1000;
     }
-    if (!(v & flag)) {
+    if (!((u16)v & flag)) {
         BASIS_ROW0(1) src += step;
         BASIS_ROW(4, 1) src += step;
         BASIS_ROW(8, 1) src += step;
@@ -789,35 +805,43 @@ s32 fn_80172448(u8 *arg0, s32 *out, u8 *base, s32 stride, s32 idx) {
         BASIS_ROW(8, 2) src += step;
         BASIS_ROW(12, 2)
     }
-    a = __cntlzw(hi);
-    b = 31 - __cntlzw(lo);
-    tree = (HuffTree *)ctx->dc[idx].tree;
-    n = tree->root;
+    first = __cntlzw(hi);
+    last = __cntlzw(lo);
+    a = first;
+    b = 31 - last;
+    tab = (u8 *)ctx + idx * 0x14;
+    tree = *(u8 **)(tab + 0x6160);
+    rd = &ctx->dc[idx];
+    n = *(s32 *)(tree + 4);
     while (n >= 0x100) {
-        n = tree->child[fn_80171C50(&ctx->dc[idx])][n];
+        node = tree + (fn_80171C50(rd) << 11);
+        node += n * 4;
+        n = *(s32 *)(node + 8);
     }
-    dc = tree->child[0][n];
+    node = tree + n * 4;
+    dc = *(s32 *)(node + 8);
+    code = v;
     if (v & 0x8000) {
-        m = (dc + ((v >> 13) & 3)) * -(s32)lbl_801FD008[b - a];
+        m = (dc + ((code >> 13) & 3)) * -(s32)lbl_801FD008[b - a];
     } else {
-        m = (dc + ((v >> 13) & 3)) * (s32)lbl_801FD008[b - a];
+        m = (dc + ((code >> 13) & 3)) * (s32)lbl_801FD008[b - a];
     }
-    s = out[0] = m * pix[0];
-    s += out[1] = m * pix[1];
-    s += out[2] = m * pix[2];
-    s += out[3] = m * pix[3];
-    s += out[4] = m * pix[4];
-    s += out[5] = m * pix[5];
-    s += out[6] = m * pix[6];
-    s += out[7] = m * pix[7];
-    s += out[8] = m * pix[8];
-    s += out[9] = m * pix[9];
-    s += out[10] = m * pix[10];
-    s += out[11] = m * pix[11];
-    s += out[12] = m * pix[12];
-    s += out[13] = m * pix[13];
-    s += out[14] = m * pix[14];
-    s += out[15] = m * pix[15];
+    val = m * buf[0]; out[0] = val; s = val;
+    val = m * buf[1]; out[1] = val; s += val;
+    val = m * buf[2]; out[2] = val; s += val;
+    val = m * buf[3]; out[3] = val; s += val;
+    val = m * buf[4]; out[4] = val; s += val;
+    val = m * buf[5]; out[5] = val; s += val;
+    val = m * buf[6]; out[6] = val; s += val;
+    val = m * buf[7]; out[7] = val; s += val;
+    val = m * buf[8]; out[8] = val; s += val;
+    val = m * buf[9]; out[9] = val; s += val;
+    val = m * buf[10]; out[10] = val; s += val;
+    val = m * buf[11]; out[11] = val; s += val;
+    val = m * buf[12]; out[12] = val; s += val;
+    val = m * buf[13]; out[13] = val; s += val;
+    val = m * buf[14]; out[14] = val; s += val;
+    val = m * buf[15]; out[15] = val; s += val;
     return s >> 4;
 }
 #pragma pop
