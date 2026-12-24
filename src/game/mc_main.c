@@ -1172,11 +1172,13 @@ typedef struct CardHeader {
 } CardHeader;
 
 static char cardFileName[0x20] = "BLOODY_ROAR_EXTREME";
-static CardHeader cardHeaders[2] = {
-    { "BLOODY ROAR extreme", "\x8f\x62\x90\x6c\x8a\x69\x93\xac\x83\x51\x81\x5b\x83\x80",
-      "BLOODY ROAR for GameCube Ver. 0.0  (C)2002 Hudson/8ing" },
-    { "BLOODY ROAR: PF", "Hyper-beast fighting",
-      "BLOODY ROAR for GameCube Ver. 0.0  (C)2002 Hudson/8ing" },
+static CardHeader cardHeaderExtreme = {
+    "BLOODY ROAR extreme", "\x8f\x62\x90\x6c\x8a\x69\x93\xac\x83\x51\x81\x5b\x83\x80",
+    "BLOODY ROAR for GameCube Ver. 0.0  (C)2002 Hudson/8ing"
+};
+static CardHeader cardHeaderPrimalFury = {
+    "BLOODY ROAR: PF", "Hyper-beast fighting",
+    "BLOODY ROAR for GameCube Ver. 0.0  (C)2002 Hudson/8ing"
 };
 static char cardGameName[0x20] = "BLOODY ROAR";
 static s32 cardTextures[4] = { 0, 0, 0, 0 };
