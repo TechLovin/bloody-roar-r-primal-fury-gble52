@@ -148,6 +148,18 @@ static inline u32 *fn_800AB8D0_alloc(u32 size) {
     return (u32 *)cur;
 }
 
+static inline void *Pool800AB8D0_alloc(Pool800AB8D0 *p, u32 size) {
+    u32 *curp = &p->cur;
+    u32 cur = *curp;
+    u32 end = cur + size;
+    if (end - p->start > 0x40000) {
+        return NULL;
+    }
+    *curp = end;
+    p->used = *curp - p->start;
+    return (void *)cur;
+}
+
 extern void fn_800A76F0(s16, s16);
 extern void fn_800A711C(u8, u8, u8);
 extern void fn_800A73DC(u32);
@@ -4573,7 +4585,6 @@ static inline void effDrawLine(u8 *node, void *mtx, u8 prev) {
 
 void fn_800AE6FC(u8 *arg0, u32 arg1) {
     extern u8 lbl_80196940[];
-    extern EffList *lbl_801FF70C;
     extern u32 lbl_801FF700;
     void GXSetCurrentMtx(s32);
     void *HSD_CObjGetViewingMtxPtr();
@@ -4600,7 +4611,7 @@ void fn_800AE6FC(u8 *arg0, u32 arg1) {
         list = *(EffList **)(arg0 + 0x2c);
         setVtxDescList((s32 *)(base + 0x294));
         GXSetCurrentMtx(0);
-        if ((s32)(lbl_801FF70C != NULL ? (lbl_801FF70C->flags & 1) : 0) != 0) {
+        if (effUsesSecondList()) {
             p = HSD_CObjGetViewingMtxPtr(*(s32 *)(base + 0x1c0));
             node = list->head1;
         } else {
@@ -4611,8 +4622,9 @@ void fn_800AE6FC(u8 *arg0, u32 arg1) {
         prev = 0;
         for (; node != NULL; node = node->next) {
             if (node->active != 0) {
-                if ((u8)node->flags != 0) {
-                    fn_800A561C((u8)node->flags, -1);
+                s32 blend = (u8)node->flags;
+                if (blend != 0) {
+                    fn_800A561C(blend, -1);
                 } else if (!(lbl_801FF700 & 0x80)) {
                     fn_800A561C(0x14, 1);
                 }
