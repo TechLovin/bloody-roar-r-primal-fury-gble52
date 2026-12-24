@@ -637,175 +637,160 @@ s32 fn_80018E34(u8 *a, u8 *b, f32 *out) {
 }
 
 s32 fn_80019234(u8 *a, u8 *b, f32 *out) {
-    extern void PSMTXMultVec(void *, f32 *, f32 *);
-    extern void PSMTXMultVecSR(f32 *, f32 *, f32 *);
     extern void PSMTXInverse(void *, f32 *);
-    extern f32 lbl_802002F8;
-    extern f32 lbl_80200304;
-    f32 p0[4];
-    f32 p1[4];
-    f32 mtx[12];
-    int cnt[6] = { 0, 0, 0, 0, 0, 0 };
-    int r31 = 0;
-    int r30 = 0;
-    f32 t, x, y, z, c;
-    int flags;
-    f32 *pa = (f32 *)(a + 0x34);
-    f32 *pb = (f32 *)(a + 0x38);
-    p0[0] = *(f32 *)(a + 0x20);
-    p0[1] = *(f32 *)(a + 0x24);
-    p0[2] = *(f32 *)(a + 0x28);
-    p1[0] = *(f32 *)(a + 0x30);
-    p1[1] = *(f32 *)(a + 0x34);
-    p1[2] = *(f32 *)(a + 0x38);
-    PSMTXMultVec(*(void **)(a + 4), p0, p0);
-    if (*(u32 *)a & 0x10000000) {
-        *(f32 *)(a + 0x30) = p0[0];
-        *pa = p0[1];
-        *pb = p0[2];
-    } else if (*(void **)(a + 0xC) != 0 && !(*(u32 *)a & 0x20000000)) {
-        PSMTXMultVec(*(void **)(a + 0xC), p1, p1);
+    extern void PSMTXMultVecSR(void *, f32 *, f32 *);
+    ColObj *ca = (ColObj *)a;
+    ColObj *cb = (ColObj *)b;
+    f32 P[4];
+    f32 Q[4];
+    f32 m[12];
+    s32 cnt[6] = { 0, 0, 0, 0, 0, 0 };
+    u32 flags;
+    s32 hit = 0;
+    s32 miss = 0;
+    f32 x, y, z;
+
+    V3_98_copy((V3_98 *)P, (V3_98 *)&ca->pos);
+    V3_98_copy((V3_98 *)Q, (V3_98 *)&ca->end);
+    V3_98_transform((V3_98 *)P, ca->mtx, (V3_98 *)P);
+    if (ca->flags & 0x10000000) {
+        V3_98_copy((V3_98 *)&ca->end, (V3_98 *)P);
+    } else if (ca->endMtx != NULL && !(ca->flags & 0x20000000)) {
+        V3_98_transform((V3_98 *)Q, ca->endMtx, (V3_98 *)Q);
     } else {
-        PSMTXMultVec(*(void **)(a + 4), p1, p1);
+        V3_98_transform((V3_98 *)Q, ca->mtx, (V3_98 *)Q);
     }
-    if (*(u8 **)(b + 4) != 0) {
-        p0[0] -= *(f32 *)(*(u8 **)(b + 4) + 0xC);
-        p0[1] -= *(f32 *)(*(u8 **)(b + 4) + 0x1C);
-        p0[2] -= *(f32 *)(*(u8 **)(b + 4) + 0x2C);
-        p1[0] -= *(f32 *)(*(u8 **)(b + 4) + 0xC);
-        p1[1] -= *(f32 *)(*(u8 **)(b + 4) + 0x1C);
-        p1[2] -= *(f32 *)(*(u8 **)(b + 4) + 0x2C);
-        PSMTXInverse(*(void **)(b + 4), mtx);
-        PSMTXMultVecSR(mtx, p0, p0);
-        PSMTXMultVecSR(mtx, p1, p1);
+    if (cb->mtx != NULL) {
+        P[0] -= ((f32 *)cb->mtx)[3];
+        P[1] -= ((f32 *)cb->mtx)[7];
+        P[2] -= ((f32 *)cb->mtx)[11];
+        Q[0] -= ((f32 *)cb->mtx)[3];
+        Q[1] -= ((f32 *)cb->mtx)[7];
+        Q[2] -= ((f32 *)cb->mtx)[11];
+        PSMTXInverse(cb->mtx, m);
+        PSMTXMultVecSR(m, P, P);
+        PSMTXMultVecSR(m, Q, Q);
     }
-    if (*(f32 *)(a + 0x2C) != lbl_802002F8) {
-        if (p0[0] <= *(f32 *)(b + 0x20)) cnt[0]++;
-        if (p1[0] <= *(f32 *)(b + 0x20)) cnt[0]++;
+    if (ca->radius) {
+        if (P[0] <= cb->pos[0]) cnt[0]++;
+        if (Q[0] <= cb->pos[0]) cnt[0]++;
         if (cnt[0] == 2) return 0;
-        if (p0[0] >= *(f32 *)(b + 0x30)) cnt[1]++;
-        if (p1[0] >= *(f32 *)(b + 0x30)) cnt[1]++;
+        if (P[0] >= cb->end[0]) cnt[1]++;
+        if (Q[0] >= cb->end[0]) cnt[1]++;
         if (cnt[1] == 2) return 0;
-        if (p0[1] <= *(f32 *)(b + 0x24)) cnt[2]++;
-        if (p1[1] <= *(f32 *)(b + 0x24)) cnt[2]++;
+        if (P[1] <= cb->pos[1]) cnt[2]++;
+        if (Q[1] <= cb->pos[1]) cnt[2]++;
         if (cnt[2] == 2) return 0;
-        if (p0[1] >= *(f32 *)(b + 0x34)) cnt[3]++;
-        if (p1[1] >= *(f32 *)(b + 0x34)) cnt[3]++;
+        if (P[1] >= cb->end[1]) cnt[3]++;
+        if (Q[1] >= cb->end[1]) cnt[3]++;
         if (cnt[3] == 2) return 0;
-        if (p0[0] <= *(f32 *)(b + 0x28)) cnt[4]++;
-        if (p1[2] <= *(f32 *)(b + 0x28)) cnt[4]++;
+        /* the original tests P's x, not z, against the z planes */
+        if (P[0] <= cb->pos[2]) cnt[4]++;
+        if (Q[2] <= cb->pos[2]) cnt[4]++;
         if (cnt[4] == 2) return 0;
-        if (p0[0] >= *(f32 *)(b + 0x38)) cnt[5]++;
-        if (p1[2] >= *(f32 *)(b + 0x38)) cnt[5]++;
+        if (P[0] >= cb->end[2]) cnt[5]++;
+        if (Q[2] >= cb->end[2]) cnt[5]++;
         if (cnt[5] == 2) return 0;
     }
-    flags = *(u32 *)b;
+    flags = cb->flags;
     if (flags & 0x100000) {
-        t = (*(f32 *)(b + 0x24) - p0[1]) / (p1[1] - p0[1]);
-        x = t * (p1[0] - p0[0]) + p0[0];
-        z = t * (p1[2] - p0[2]) + p0[2];
-        if (x >= *(f32 *)(b + 0x20) && x <= *(f32 *)(b + 0x30) && z >= *(f32 *)(b + 0x28) && z <= *(f32 *)(b + 0x38)) {
-            if (*(f32 *)(a + 0x2C) != lbl_802002F8 && cnt[2] == 0) {
-                r30 = 1;
+        x = P[0] + (Q[0] - P[0]) * ((cb->pos[1] - P[1]) / (Q[1] - P[1]));
+        z = P[2] + (Q[2] - P[2]) * ((cb->pos[1] - P[1]) / (Q[1] - P[1]));
+        if (x >= cb->pos[0] && x <= cb->end[0] && z >= cb->pos[2] && z <= cb->end[2]) {
+            if (ca->radius && cnt[2] == 0) {
+                miss = 1;
             } else {
                 out[0] = x;
-                r31 |= 0x4000000;
-                out[1] = *(f32 *)(b + 0x24);
+                out[1] = cb->pos[1];
                 out[2] = z;
+                hit |= 0x4000000;
             }
         }
     }
     if (flags & 0x200000) {
-        t = (*(f32 *)(b + 0x34) - p0[1]) / (p1[1] - p0[1]);
-        x = t * (p1[0] - p0[0]) + p0[0];
-        z = t * (p1[2] - p0[2]) + p0[2];
-        if (x >= *(f32 *)(b + 0x20) && x <= *(f32 *)(b + 0x30) && z >= *(f32 *)(b + 0x28) && z <= *(f32 *)(b + 0x38)) {
-            if (*(f32 *)(a + 0x2C) != lbl_802002F8 && cnt[3] == 0) {
-                r30 = 1;
+        x = P[0] + (Q[0] - P[0]) * ((cb->end[1] - P[1]) / (Q[1] - P[1]));
+        z = P[2] + (Q[2] - P[2]) * ((cb->end[1] - P[1]) / (Q[1] - P[1]));
+        if (x >= cb->pos[0] && x <= cb->end[0] && z >= cb->pos[2] && z <= cb->end[2]) {
+            if (ca->radius && cnt[3] == 0) {
+                miss = 1;
             } else {
                 out[0] = x;
-                r31 |= 0x8000000;
-                out[1] = *(f32 *)(b + 0x34);
+                out[1] = cb->end[1];
                 out[2] = z;
+                hit |= 0x8000000;
             }
         }
     }
     if (flags & 0x10000) {
-        t = (*(f32 *)(b + 0x28) - p0[2]) / (p1[2] - p0[2]);
-        x = t * (p1[0] - p0[0]) + p0[0];
-        y = t * (p1[1] - p0[1]) + p0[1];
-        if (x >= *(f32 *)(b + 0x20) && x <= *(f32 *)(b + 0x30) && y >= *(f32 *)(b + 0x24) && y <= *(f32 *)(b + 0x34)) {
-            if (*(f32 *)(a + 0x2C) != lbl_802002F8 && cnt[4] == 0) {
-                r30 = 1;
+        x = P[0] + (Q[0] - P[0]) * ((cb->pos[2] - P[2]) / (Q[2] - P[2]));
+        y = P[1] + (Q[1] - P[1]) * ((cb->pos[2] - P[2]) / (Q[2] - P[2]));
+        if (x >= cb->pos[0] && x <= cb->end[0] && y >= cb->pos[1] && y <= cb->end[1]) {
+            if (ca->radius && cnt[4] == 0) {
+                miss = 1;
             } else {
                 out[0] = x;
-                r31 |= 0x400000;
                 out[1] = y;
-                out[2] = *(f32 *)(b + 0x28);
+                out[2] = cb->pos[2];
+                hit |= 0x400000;
             }
         }
     }
     if (flags & 0x40000) {
-        t = (*(f32 *)(b + 0x38) - p0[2]) / (p1[2] - p0[2]);
-        x = t * (p1[0] - p0[0]) + p0[0];
-        y = t * (p1[1] - p0[1]) + p0[1];
-        if (x >= *(f32 *)(b + 0x20) && x <= *(f32 *)(b + 0x30) && y >= *(f32 *)(b + 0x24) && y <= *(f32 *)(b + 0x34)) {
-            if (*(f32 *)(a + 0x2C) != lbl_802002F8 && cnt[5] == 0) {
-                r30 = 1;
+        x = P[0] + (Q[0] - P[0]) * ((cb->end[2] - P[2]) / (Q[2] - P[2]));
+        y = P[1] + (Q[1] - P[1]) * ((cb->end[2] - P[2]) / (Q[2] - P[2]));
+        if (x >= cb->pos[0] && x <= cb->end[0] && y >= cb->pos[1] && y <= cb->end[1]) {
+            if (ca->radius && cnt[5] == 0) {
+                miss = 1;
             } else {
                 out[0] = x;
-                r31 |= 0x1000000;
                 out[1] = y;
-                out[2] = *(f32 *)(b + 0x38);
+                out[2] = cb->end[2];
+                hit |= 0x1000000;
             }
         }
     }
     if (flags & 0x20000) {
-        c = *(f32 *)(b + 0x20);
-        t = (c - p0[0]) / (p1[0] - p0[0]);
-        y = t * (p1[1] - p0[1]) + p0[1];
-        z = t * (p1[2] - p0[2]) + p0[2];
-        if (y >= *(f32 *)(b + 0x24) && y <= *(f32 *)(b + 0x34) && z >= *(f32 *)(b + 0x28) && z <= *(f32 *)(b + 0x38)) {
-            if (*(f32 *)(a + 0x2C) != lbl_802002F8 && cnt[0] == 0) {
-                r30 = 1;
+        y = P[1] + (Q[1] - P[1]) * ((cb->pos[0] - P[0]) / (Q[0] - P[0]));
+        z = P[2] + (Q[2] - P[2]) * ((cb->pos[0] - P[0]) / (Q[0] - P[0]));
+        if (y >= cb->pos[1] && y <= cb->end[1] && z >= cb->pos[2] && z <= cb->end[2]) {
+            if (ca->radius && cnt[0] == 0) {
+                miss = 1;
             } else {
-                out[0] = c;
-                r31 |= 0x800000;
+                out[0] = cb->pos[0];
                 out[1] = y;
                 out[2] = z;
+                hit |= 0x800000;
             }
         }
     }
     if (flags & 0x80000) {
-        c = *(f32 *)(b + 0x30);
-        t = (c - p0[0]) / (p1[0] - p0[0]);
-        y = t * (p1[1] - p0[1]) + p0[1];
-        z = t * (p1[2] - p0[2]) + p0[2];
-        if (y >= *(f32 *)(b + 0x24) && y <= *(f32 *)(b + 0x34) && z >= *(f32 *)(b + 0x28) && z <= *(f32 *)(b + 0x38)) {
-            if (*(f32 *)(a + 0x2C) != lbl_802002F8 && cnt[1] == 0) {
-                r30 = 1;
+        y = P[1] + (Q[1] - P[1]) * ((cb->end[0] - P[0]) / (Q[0] - P[0]));
+        z = P[2] + (Q[2] - P[2]) * ((cb->end[0] - P[0]) / (Q[0] - P[0]));
+        if (y >= cb->pos[1] && y <= cb->end[1] && z >= cb->pos[2] && z <= cb->end[2]) {
+            if (ca->radius && cnt[1] == 0) {
+                miss = 1;
             } else {
-                out[0] = c;
-                r31 |= 0x2000000;
+                out[0] = cb->end[0];
                 out[1] = y;
                 out[2] = z;
+                hit |= 0x2000000;
             }
         }
     }
-    if (*(f32 *)(a + 0x2C) != lbl_802002F8) {
-        if (r31 == 0 && r30 == 0) return 0;
-    } else if (r31 == 0) {
+    if (ca->radius) {
+        if (hit == 0 && miss == 0) return 0;
+    } else if (hit == 0) {
         return 0;
     }
-    if (*(u8 **)(b + 4) != 0) {
-        PSMTXMultVecSR(mtx, out, out);
-        out[0] += *(f32 *)(*(u8 **)(b + 4) + 0xC);
-        out[1] += *(f32 *)(*(u8 **)(b + 4) + 0x1C);
-        out[2] += *(f32 *)(*(u8 **)(b + 4) + 0x2C);
+    if (cb->mtx != NULL) {
+        PSMTXMultVecSR(cb->mtx, out, out);
+        out[0] += ((f32 *)cb->mtx)[3];
+        out[1] += ((f32 *)cb->mtx)[7];
+        out[2] += ((f32 *)cb->mtx)[11];
     }
-    *(u32 *)b &= 0xF03FFFFF;
-    *(u32 *)b |= r31;
-    out[3] = lbl_80200304;
+    cb->flags &= 0xF03FFFFF;
+    cb->flags |= hit;
+    out[3] = 1.0f;
     return 1;
 }
 
