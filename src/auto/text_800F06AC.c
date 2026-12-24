@@ -4829,6 +4829,7 @@ extern void DCEnable(void);
 extern void DMAErrorHandler(s16, u8 *, ...);
 extern u32 OSSetErrorHandler();
 #pragma scheduling off
+typedef void (*OSErrorHandler)(s16, u8 *, ...);
 void __OSCacheInit(void) {
     u32 msr;
     char *s = lbl_8019ECF8;
@@ -4853,7 +4854,7 @@ void __OSCacheInit(void) {
         PPCMtl2cr((PPCMfl2cr() | 0x80000000) & 0xFFDFFFFF);
         DBPrintf(s + 0x1E4);
     }
-    OSSetErrorHandler(1, (u32)DMAErrorHandler);
+    OSSetErrorHandler(1, DMAErrorHandler);
     DBPrintf(s + 0x1FC);
 }
 #pragma scheduling reset
@@ -4989,9 +4990,9 @@ void fn_800F8BAC(void *file, int line, void *msg, ...) {
 }
 #pragma peephole reset
 extern u32 __OSErrorTable[];
-u32 OSSetErrorHandler(u32 error, u32 handler) {
+u32 OSSetErrorHandler(u32 error, OSErrorHandler handler) {
     u32 old = __OSErrorTable[(u16)error];
-    __OSErrorTable[(u16)error] = handler;
+    __OSErrorTable[(u16)error] = (u32)handler;
     return old;
 }
 
@@ -8090,7 +8091,7 @@ typedef struct EXIEcbT {
 } EXIEcbT;
 #pragma scheduling off
 s32 EXILock(s32 chan, u32 dev, u32 cb) {
-    EXIEcbS *ecb = (EXIEcbS *)(Ecb_801D0840 + chan * 0x40);
+    EXIEcbT *ecb = &((EXIEcbT *)Ecb_801D0840)[chan];
     s32 enabled = OSDisableInterrupts();
     s32 i;
     if (ecb->state & 0x10) {
@@ -8108,8 +8109,8 @@ s32 EXILock(s32 chan, u32 dev, u32 cb) {
         OSRestoreInterrupts(enabled);
         return 0;
     }
-    ecb->dev = dev;
     ecb->state |= 0x10;
+    ecb->dev = dev;
     fn_800FE160(chan, (u32 *)ecb);
     OSRestoreInterrupts(enabled);
     return 1;
