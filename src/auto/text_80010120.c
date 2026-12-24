@@ -132,11 +132,11 @@ static inline void jobjSetupMatrix(B10BAC *jobj) {
 }
 
 static inline int jobjHasScale(B10BAC *jobj) {
-    return jobj != NULL && jobj->m74 != NULL;
-}
-
-static inline V10BAC *jobjGetScale(B10BAC *jobj) {
-    return jobjHasScale(jobj) ? jobj->m74 : NULL;
+    int has = 0;
+    if (jobj != NULL && jobj->m74 != NULL) {
+        has = 1;
+    }
+    return has;
 }
 
 extern s32 lbl_801FF4D0, lbl_801FF4D4, lbl_801FF4DC, lbl_801FF4E0;
@@ -627,9 +627,9 @@ void fn_80010BAC(O10BAC *self) {
                 self->m38.z = s->m4.z;
             }
             if (!(s->flags & 6)) {
-                fn_80010778(dst, s->m24, &self->m2C, &self->m38, jobjGetScale(self->parent));
+                fn_80010778(dst, s->m24, &self->m2C, &self->m38, jobjHasScale(self->parent) ? self->parent->m74 : NULL);
             } else {
-                HSD_MtxSRT(dst, &self->m2C, &self->m1C, &self->m38, jobjGetScale(self->parent));
+                HSD_MtxSRT(dst, &self->m2C, &self->m1C, &self->m38, jobjHasScale(self->parent) ? self->parent->m74 : NULL);
             }
             PSMTXConcat(s->mA4->m9C, s->mA4->mCC, self->m44);
         } else {
@@ -646,9 +646,9 @@ void fn_80010BAC(O10BAC *self) {
                 self->m38.z = s->m4.z;
             }
             if (!(s->flags & 6)) {
-                fn_80010778(self->m44, s->m24, &self->m2C, &self->m38, jobjGetScale(self->parent));
+                fn_80010778(self->m44, s->m24, &self->m2C, &self->m38, jobjHasScale(self->parent) ? self->parent->m74 : NULL);
             } else {
-                HSD_MtxSRT(self->m44, &self->m2C, &self->m1C, &self->m38, jobjGetScale(self->parent));
+                HSD_MtxSRT(self->m44, &self->m2C, &self->m1C, &self->m38, jobjHasScale(self->parent) ? self->parent->m74 : NULL);
             }
         }
         if (!(s->flags & 2) && (s->flags & 0x20)) {
@@ -687,9 +687,9 @@ void fn_80010BAC(O10BAC *self) {
             }
         }
         if (self->flags & 0x20000) {
-            HSD_MtxSRTQuat(self->m44, &self->m2C, &self->m1C, &self->m38, jobjGetScale(self->parent));
+            HSD_MtxSRTQuat(self->m44, &self->m2C, &self->m1C, &self->m38, jobjHasScale(self->parent) ? self->parent->m74 : NULL);
         } else {
-            HSD_MtxSRT(self->m44, &self->m2C, &self->m1C, &self->m38, jobjGetScale(self->parent));
+            HSD_MtxSRT(self->m44, &self->m2C, &self->m1C, &self->m38, jobjHasScale(self->parent) ? self->parent->m74 : NULL);
         }
         if (self->parent != NULL) {
             PSMTXConcat(self->parent->m44, self->m44, self->m44);
