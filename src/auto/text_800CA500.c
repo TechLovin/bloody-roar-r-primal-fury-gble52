@@ -551,40 +551,40 @@ void fn_800CB28C(void *arg0)
         case 0: {
             FxAnimVec *a = (FxAnimVec *)e;
             fx_vec_add(a->target, &a->vel);
-            if (--a->time == 0) release_entry_l(e);
+            if (--a->time == 0) release_entry(e);
             break;
         }
         case 1: {
             FxAnimInt *a = (FxAnimInt *)e;
             *a->target += a->vel;
-            if (--a->time == 0) release_entry_l(e);
+            if (--a->time == 0) release_entry(e);
             break;
         }
         case 2: {
             FxAnimFloat *a = (FxAnimFloat *)e;
             *a->target += a->vel;
-            if (--a->time == 0) release_entry_l(e);
+            if (--a->time == 0) release_entry(e);
             break;
         }
         case 3: {
             FxAnimIntAccel *a = (FxAnimIntAccel *)e;
             *a->target += a->vel;
             a->vel += a->accel;
-            if (--a->time == 0) release_entry_l(e);
+            if (--a->time == 0) release_entry(e);
             break;
         }
         case 4: {
             FxAnimFloatAccel *a = (FxAnimFloatAccel *)e;
             *a->target += a->vel;
             a->vel += a->accel;
-            if (--a->time == 0) release_entry_l(e);
+            if (--a->time == 0) release_entry(e);
             break;
         }
         case 5: {
             FxAnimVecAccel *a = (FxAnimVecAccel *)e;
             fx_vec_add(a->target, &a->vel);
             fx_vec_add(&a->vel, &a->accel);
-            if (--a->time == 0) release_entry_l(e);
+            if (--a->time == 0) release_entry(e);
             break;
         }
         case 6: {
@@ -596,7 +596,7 @@ void fn_800CB28C(void *arg0)
             color[1] = (s32)a->cur.g;
             color[2] = (s32)a->cur.b;
             color[3] = (s32)a->cur.a;
-            if (--a->time == 0) release_entry_l(e);
+            if (--a->time == 0) release_entry(e);
             break;
         }
         case 7: {
@@ -605,14 +605,14 @@ void fn_800CB28C(void *arg0)
             a->speed += a->accel;
             a->target[0][3] = a->radius * lbl_801FF46C[(((a->angle + 2) >> 2) + 0x1000) & 0x3FFF] + a->center.x;
             a->target[2][3] = a->radius * *(f32 *)((char *)lbl_801FF46C + ((a->angle + 2) & 0xFFFC)) + a->center.z;
-            if (--a->time == 0) release_entry_l(e);
+            if (--a->time == 0) release_entry(e);
             break;
         }
         case 8: {
             FxAnimPos *a = (FxAnimPos *)e;
             fx_mtx_add_pos(a->target, &a->vel);
             fx_vec_add(&a->vel, &a->accel);
-            if (--a->time == 0) release_entry_l(e);
+            if (--a->time == 0) release_entry(e);
             break;
         }
         case 9: {
@@ -623,19 +623,17 @@ void fn_800CB28C(void *arg0)
             a->vel.y -= a->gravity;
             y = &a->target[1][3];
             if (*y - a->offset < a->floor) {
+                u32 *pc;
                 *y = a->floor + a->offset;
                 if (a->vel.y < 0.0f) {
-                    u32 *pc;
                     a->vel.y *= -a->bounce;
-                    pc = a->pc;
-                    if (pc != NULL) {
-                        do {
-                            pc = (*(FxOp *)(lbl_8019A980 + (*pc >> 22 & 0x3FC)))(*(FxOwner **)a->script->pad54, a->script, pc);
-                        } while (pc != NULL);
+                }
+                if ((pc = a->pc) != NULL) {
+                    while ((pc = (*(FxOp *)(lbl_8019A980 + (*pc >> 22 & 0x3FC)))(*(FxOwner **)a->script->pad54, a->script, pc)) != NULL) {
                     }
                 }
             }
-            if (--a->time == 0) release_entry_l(e);
+            if (--a->time == 0) release_entry(e);
             break;
         }
         }
@@ -869,12 +867,12 @@ u32 *fn_800CBF98(FxOwner *a, FxScript *b, u32 *p) {
         b->pc = NULL;
         b->handler = NULL;
         b->loopStart = NULL;
-        for (i = n = 0; i < a->scriptCount; i++) {
+        for (i = cnt = 0; i < a->scriptCount; i++) {
             if (a->scripts[i]->pc != NULL) {
-                n++;
+                cnt++;
             }
         }
-        if (n == 0) {
+        if (cnt == 0) {
             a->state = 0xF0;
         }
         p = NULL;
@@ -1024,8 +1022,8 @@ u32 *fn_800CBF98(FxOwner *a, FxScript *b, u32 *p) {
         r = fn_800CBBE4((s32 *)b, &x, p);
         hi = (*r >> 16) & 0xFF;
         lo = *r & 0xFF;
-        i = *x;
-        if (*x < 0) {
+        i = n = *x;
+        if (n < 0) {
             n = a->modelCount;
             i = 0;
         } else {
@@ -2134,6 +2132,7 @@ u32 *fn_800D80D4(u8 *arg0, u8 *arg1, u32 *arg2) {
     s32 *b;
     u32 *r;
     u32 kind;
+    u32 flags;
     D8Hit *hit;
     D4Vec *v;
     D4Vec *w;
@@ -2157,13 +2156,7 @@ u32 *fn_800D80D4(u8 *arg0, u8 *arg1, u32 *arg2) {
         }
         for (; i < end; i++) {
             if (obj->slots[i]->hit == NULL) {
-                hit = (D8Hit *)*lbl_801FF834;
-                if (hit == NULL) {
-                    hit = NULL;
-                } else {
-                    *lbl_801FF834 = *(s32 **)hit;
-                    hit = (D8Hit *)((s32 *)hit + 1);
-                }
+                hit = (D8Hit *)d8_hit_alloc(lbl_801FF834);
                 if (hit == NULL) {
                     return r + 2;
                 }
@@ -2188,7 +2181,8 @@ u32 *fn_800D80D4(u8 *arg0, u8 *arg1, u32 *arg2) {
             u8 *o = *(u8 **)(lbl_801A8D78 + 0x864);
             D4Vec dir;
             D4Vec pos;
-            if (r[4] != 0 && !(*(u32 *)o & r[4])) {
+            flags = r[4];
+            if (flags != 0 && !(*(u32 *)o & flags)) {
                 return r + 5;
             }
             v = &dir;
@@ -2213,14 +2207,16 @@ u32 *fn_800D80D4(u8 *arg0, u8 *arg1, u32 *arg2) {
         s32 *d;
         D8Fighter *atk;
         D8Fighter *def;
-        u32 guard;
+        u32 hittable;
         s32 i;
         arg2 = fn_800CBD24(arg1, (u32 ***)&a, (u32 **)&b, arg2);
         arg2 = fn_800CBBE4((s32 *)arg1, &c, arg2);
         arg2 = fn_800CBBE4((s32 *)arg1, &d, arg2);
         def = (D8Fighter *)*c;
         atk = (D8Fighter *)*d;
-        if (d8_is_hittable(atk) && !(def->flags12C & 0x1000)) {
+        hittable = d8_is_hittable(atk);
+        flags = def->flags12C & 0x1000;
+        if (hittable && !flags) {
             return arg2;
         }
         *(s32 *)(arg1 + 0x58) = 0;
