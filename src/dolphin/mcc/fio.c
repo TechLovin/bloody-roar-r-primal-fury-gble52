@@ -13,13 +13,13 @@ typedef struct OSCtx { u32 gpr[32]; u32 cr, lr, ctr, xer; double fpr[32]; u32 fp
 #define FIO_SWAP16(n) ((u16) ((((u16) (n) & 0xFF) << 8) | (((u16) (n) & 0xFF00) >> 8)))
 #define FIO_SWAP32(n) (FIO_SWAP16((n) >> 16) | (FIO_SWAP16(n) << 16))
 typedef struct FIOPacketHeader {
-    u32 length;
+    s32 length;
     u16 result;
     u16 protocol;
 } FIOPacketHeader;
 typedef struct FIOCommandHeader {
-    u32 code;
-    u32 serial;
+    s32 code;
+    s32 serial;
 } FIOCommandHeader;
 typedef struct Slot801D1120 {
     u8 unk0;
@@ -696,10 +696,11 @@ s32 fioPacketRead(s32 arg0, s32 arg1, s32 arg2, s32 arg3) {
     extern s32 fioPacketResultRead(s32, s32);
     extern s32 lbl_801FFC30;
     extern s32 lbl_801FFC44;
-    s32 *p = (s32 *)fioPacketMakeHeader(4, 8, 0);
+    s32 *data;
 
-    p[0] = arg0;
-    p[1] = arg2;
+    data = (s32 *)fioPacketMakeHeader(4, 8, 0);
+    data[0] = arg0;
+    data[1] = arg2;
     lbl_801FFC30 = 0;
     if (fioPacketSendPacket(1, 0) != 0) {
         if (arg3 == 0) {
