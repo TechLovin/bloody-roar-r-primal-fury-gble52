@@ -490,26 +490,24 @@ s32 fn_800492D4(ShardWork *work, u32 arg1) {
     return 0;
 }
 
-extern f32 lbl_802008A0;
-s32 fn_80049834(St49834 *arg0, s32 arg1) {
+s32 fn_80049834(ShardWork *work, s32 hide) {
     s32 i;
-    f32 z = lbl_802008A0;
-    for (i = 1; i < arg0->n; i++) {
-        char *p = arg0->g->objs + i * 0xB4;
-        void *q = *(void **)(p + 0xA8);
-        if (q != NULL) {
-            if (arg1 != 0) {
-                HSD_JObjSetFlags(q, 0x10);
+    for (i = 1; i < work->num; i++) {
+        ShardPart *part = &work->model->parts[i];
+        u8 *bone = part->bone;
+        if (bone != NULL) {
+            if (hide != 0) {
+                HSD_JObjSetFlags(bone, 0x10);
             } else {
-                HSD_JObjClearFlags(q, 0x10);
+                HSD_JObjClearFlags(bone, 0x10);
             }
-            *(f32 *)(p + 4) = z;
-            *(f32 *)(p + 8) = z;
-            *(f32 *)(p + 0xC) = z;
-            *(f32 *)(p + 0x34) = z;
-            *(f32 *)(p + 0x38) = z;
-            *(f32 *)(p + 0x3C) = z;
-            *(u32 *)p |= 0x1C0;
+            part->pos.x = 0.0f;
+            part->pos.y = 0.0f;
+            part->pos.z = 0.0f;
+            part->rot.x = 0.0f;
+            part->rot.y = 0.0f;
+            part->rot.z = 0.0f;
+            part->flags |= 0x1C0;
         }
     }
     return 0;
