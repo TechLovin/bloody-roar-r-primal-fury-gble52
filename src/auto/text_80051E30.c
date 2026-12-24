@@ -562,7 +562,6 @@ s32 fn_800540F4(F5470Obj *obj, F5470Par *par, s32 slot, s32 color) {
     s32 idx, i, j, v;
     char *b = lbl_80180428;
     s32 sp[2];
-    PlayerSel *sel;
     u32 random = 0;
 
     sp[0] = lbl_802009E0;
@@ -579,7 +578,7 @@ s32 fn_800540F4(F5470Obj *obj, F5470Par *par, s32 slot, s32 color) {
         obj->unk58[slot] = idx;
         v = obj->unk18[obj->unk58[slot]];
         if (obj->flags[slot] & 0x50) {
-            for (i = 0; i < G540->f54; i++) {
+            for (i = 0; i < lbl_801AAFF8.f54; i++) {
                 if (obj->flags[i] != 0 && i != slot) {
                     for (j = 0; j < obj->unk78[i]; j++) {
                         if (v == (u8)obj->unk18[obj->unk88[i][j]] && obj->unk118[i][j] == color) {
@@ -594,7 +593,7 @@ s32 fn_800540F4(F5470Obj *obj, F5470Par *par, s32 slot, s32 color) {
                 }
             }
         } else {
-            for (i = 0; i < G540->f54; i++) {
+            for (i = 0; i < lbl_801AAFF8.f54; i++) {
                 if (obj->flags[i] != 0 && obj->unk48[i] > 0 && v == (u8)obj->unk18[obj->unk58[i]] && obj->unk68[i] == color) {
                     if (color == 0) {
                         color++;
@@ -628,17 +627,16 @@ s32 fn_800540F4(F5470Obj *obj, F5470Par *par, s32 slot, s32 color) {
             lbl_801AC190[slot][obj->unk78[slot]] = v;
         }
         lbl_801AC220[slot][obj->unk78[slot]] = color;
-        sel = &PLAYER_SEL[slot];
-        sel->unk108[obj->unk78[slot]] = v;
-        sel->unk12C[obj->unk78[slot]] = color;
+        lbl_801AAFF8.players[slot].f64[obj->unk78[slot]] = v;
+        lbl_801AAFF8.players[slot].f88[obj->unk78[slot]] = color;
         obj->unk88[slot][obj->unk78[slot]] = obj->unk58[slot];
         obj->unk118[slot][obj->unk78[slot]] = color;
         obj->unk78[slot]++;
-        sel->unkAE = v;
-        fn_80040014(&sel->unkA4, 0);
-        if (obj->unk78[slot] >= G540->f58) {
+        lbl_801AAFF8.players[slot].fA = v;
+        fn_80040014(&lbl_801AAFF8.players[slot], 0);
+        if (obj->unk78[slot] >= lbl_801AAFF8.f58) {
             if (obj->flags[slot] & 0x10) {
-                sel->unkA4 |= 0x40;
+                lbl_801AAFF8.players[slot].f0 |= 0x40;
             }
             if (obj->unk34 < 0) {
                 obj->unk34 = slot;
@@ -678,18 +676,18 @@ s32 fn_800540F4(F5470Obj *obj, F5470Par *par, s32 slot, s32 color) {
         obj->unk68[slot] = color;
         obj->unk48[slot] = 1;
         if (obj->flags[slot] & 4) {
-            G540->f30 = v;
-            G540->f34 = color;
-            fn_80040014(&PLAYER_SEL[slot].unkA4, 0);
+            lbl_801AAFF8.f30 = v;
+            lbl_801AAFF8.f34 = color;
+            fn_80040014(&lbl_801AAFF8.players[slot], 0);
         } else if (obj->flags[slot] & 8) {
-            PLAYER_SEL[slot].unkAE = v;
-            PLAYER_SEL[slot].unkB0 = color;
-            fn_80040014(&PLAYER_SEL[slot].unkA4, 0);
+            lbl_801AAFF8.players[slot].fA = v;
+            lbl_801AAFF8.players[slot].fC = color;
+            fn_80040014(&lbl_801AAFF8.players[slot], 0);
         } else {
-            PLAYER_SEL[slot].unkA4 |= 0x40;
-            PLAYER_SEL[slot].unkAE = v;
-            PLAYER_SEL[slot].unkB0 = color;
-            fn_80040014(&PLAYER_SEL[slot].unkA4, 0);
+            lbl_801AAFF8.players[slot].f0 |= 0x40;
+            lbl_801AAFF8.players[slot].fA = v;
+            lbl_801AAFF8.players[slot].fC = color;
+            fn_80040014(&lbl_801AAFF8.players[slot], 0);
         }
     }
     return 1;
