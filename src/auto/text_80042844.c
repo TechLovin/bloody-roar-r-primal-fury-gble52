@@ -497,8 +497,6 @@ void fn_800430E8(Camera430E8 *cam) {
         camPan(cam, x, y);
     }
 }
-#pragma pop
-
 void fn_80043614(f32 *out, f32 *a, f32 *b, s32 t0, s32 t1, s32 mode, s32 t)
 {
     f32 u;
