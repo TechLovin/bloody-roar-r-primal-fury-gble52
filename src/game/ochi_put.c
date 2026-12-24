@@ -1077,7 +1077,7 @@ static inline void debugCam_zoom(DebugCam *cam, f32 amount) {
     }
 }
 
-static inline void debugCam_addRoll(DebugCam *cam, f32 amount) {
+static inline void debugCam_roll(DebugCam *cam, f32 amount) {
     if (0.0f != amount) {
         cam->roll += 0.02617993950843811f * -amount;
     }
