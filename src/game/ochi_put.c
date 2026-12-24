@@ -11,24 +11,6 @@ static inline void vecScale_80092294(f32 *v, f32 s) {
     v[2] *= s;
 }
 
-static inline void v3_sub_92294(V3_92294 *o, f32 *a, V3_92294 *b) {
-    o->x = a[0] - b->x;
-    o->y = a[1] - b->y;
-    o->z = a[2] - b->z;
-}
-
-static inline void v3_scale_92294(V3_92294 *v, f32 s) {
-    v->x *= s;
-    v->y *= s;
-    v->z *= s;
-}
-
-static inline void v3_add_92294(V3_92294 *p, V3_92294 *d) {
-    p->x += d->x;
-    p->y += d->y;
-    p->z += d->z;
-}
-
 extern f32 PSVECMag(void *);
 extern char HSD_GObj_JObjCallback[];
 extern void PSMTXConcat(void *, void *, void *);
