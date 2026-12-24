@@ -2,6 +2,7 @@
 #include "common.h"
 
 typedef struct { f32 x, y, z; } V3_43614;
+typedef struct N7A { struct N7A *next; int a; u32 size; int used; } N7A;
 
 static inline s32 abs_8001EB84(s32 x) {
     s32 s = x >> 31;
@@ -17213,16 +17214,15 @@ s32 fn_80024950(s32 arg0) {
 #pragma dont_inline on
 s32 fn_800249A8(s32 unused) {
     s32 n = 0;
-    u8 *g = (u8 *)&lbl_801AAFF8;
-    s32 cnt = *(s32 *)(g + 0x54);
-    u8 *p = g + 0xA4;
     s32 i;
-    for (i = 0; i < cnt; i++) {
-        if ((*(u16 *)g[0xA4 - 0xA4 + 0xA4 - 0xA4 + 0] , (*(u16 *)(g + 0xA4) & 1)) && *(s16 *)(p + 6) == 0) {
+    u8 *g = (u8 *)&lbl_801AAFF8;
+    s16 *p = (s16 *)(g + 0xA4);
+    for (i = 0; i < *(s32 *)(g + 0x54); i++) {
+        if ((*(u16 *)(g + 0xA4) & 1) && p[3] == 0) {
             n++;
         }
         g += 0x170;
-        p += 0x170;
+        p = (s16 *)((u8 *)p + 0x170);
     }
     return n;
 }
