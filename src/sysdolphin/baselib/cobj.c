@@ -173,10 +173,11 @@ static inline void setposB_4516C(S4516C *o, V3_4516C *p, char *base) {
             extern f32 fn_801441B8(f32, f32);
             extern void HSD_CObjSetRoll(void *, f32);
             f32 t3[3];
-            char t1[12], t2[12];
+            f32 t1[3];
+            f32 mtx[3][4];
             HSD_CObjGetEyeVector(o, t1);
-            C_MTXLookAt(t2, base + 0xB8, base + 0xC4, t1);
-            PSMTXMultVecSR(t2, p, t3);
+            C_MTXLookAt(mtx, base + 0xB8, base + 0xC4, t1);
+            PSMTXMultVecSR(mtx, p, t3);
             HSD_CObjSetRoll(o, fn_801441B8(-t3[0], t3[1]));
         }
     }
