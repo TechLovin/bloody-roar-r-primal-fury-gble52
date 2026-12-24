@@ -843,12 +843,14 @@ static inline void *HSD_RvalueAlloc(void) {
 static inline O155 *loadRvalue(u32 *desc) {
     O155 *list = NULL;
     O155 **p = &list;
+    O155 *rvalue;
 
     if (desc == NULL) {
         return NULL;
     }
     for (; desc[1] != 0; desc += 2) {
-        *p = HSD_RvalueAlloc();
+        rvalue = HSD_RvalueAlloc();
+        *p = rvalue;
         (*p)->a = desc[0];
         p = &(*p)->next;
     }
@@ -856,6 +858,7 @@ static inline O155 *loadRvalue(u32 *desc) {
 }
 
 void expLoadDesc(void **arg0, void **arg1) {
+    u32 *list;
     memset(arg0, 0, 0x10);
     if (arg1 != NULL) {
         if (arg1[0] != NULL) {
@@ -863,7 +866,8 @@ void expLoadDesc(void **arg0, void **arg1) {
         } else {
             arg0[0] = (void *)dummy_func;
         }
-        arg0[1] = loadRvalue(arg1[1]);
+        list = arg1[1];
+        arg0[1] = loadRvalue(list);
         arg0[2] = (void *)-1;
     }
 }
