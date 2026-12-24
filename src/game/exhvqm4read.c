@@ -10,12 +10,12 @@ static inline void cp8003F018(u32 n, void *src, void *dst) {
 }
 
 /* Read thread, its stack and its two message queues with their buffers. */
-u8 lbl_801CA390[0x310];
-u8 lbl_801CA6A0[0x2000];
-char lbl_801CC6A0[0x20];
-void *lbl_801CC6C0[0x10];
-char lbl_801CC700[0x20];
-void *lbl_801CC720[0x10];
+static u8 lbl_801CA390[0x310];
+static u8 lbl_801CA6A0[0x2000];
+static char lbl_801CC6A0[0x20];
+static void *lbl_801CC6C0[0x10];
+static char lbl_801CC700[0x20];
+static void *lbl_801CC720[0x10];
 s32 fn_800EB5F4(u8 *arg0, s32 arg1);
 void fn_8017795C(void *, s32 *, s32);
 void fn_80177E5C(void *, s32 *, s32, s32);
@@ -404,7 +404,6 @@ s32 fn_800E9748() {
 
 u8 *fn_800E97DC(u8 *p, u32 n) {
     extern char lbl_801A8760[];
-    extern u8 lbl_801CA390[];
     extern void fn_800E959C();
     extern void *fn_80007870(void *, s32);
     extern void fn_800EB5F4(void *, s32);
@@ -416,7 +415,6 @@ u8 *fn_800E97DC(u8 *p, u32 n) {
     extern void fn_801774F8(void *, s32, s32);
     extern void *memset(void *, int, u32);
     u8 sp10[4];
-    u8 *g = lbl_801CA390;
     u32 c, a, b, total, d, size;
     s32 cur;
     u32 i;
@@ -494,15 +492,15 @@ u8 *fn_800E97DC(u8 *p, u32 n) {
     *(u16 *)(p + 0x15E) = 0;
     *(u16 *)(p + 0x160) = 0;
     fn_801774F8(p + 0xA0, *(u32 *)(p + 0xF8) + ((*(u32 *)(p + 0x130) * 0x10 + 0x1F) & ~0x1F), *(u32 *)(p + 0xF8));
-    while (OSReceiveMessage(g + 0x2310, sp10, 0) != 0) {
+    while (OSReceiveMessage(lbl_801CC6A0, sp10, 0) != 0) {
     }
-    while (OSReceiveMessage(g + 0x2370, sp10, 0) != 0) {
+    while (OSReceiveMessage(lbl_801CC700, sp10, 0) != 0) {
     }
-    if (OSCreateThread(g, fn_800E959C, 0, g + 0x2310, 0x2000, 0x18, 1) == 0) {
+    if (OSCreateThread(lbl_801CA390, fn_800E959C, 0, lbl_801CA6A0 + 0x2000, 0x2000, 0x18, 1) == 0) {
         return NULL;
     }
-    OSResumeThread(g);
-    return g;
+    OSResumeThread(lbl_801CA390);
+    return lbl_801CA390;
 }
 
 void fn_800E9CDC(void) {
