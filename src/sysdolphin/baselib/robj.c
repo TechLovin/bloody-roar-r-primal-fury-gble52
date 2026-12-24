@@ -840,18 +840,18 @@ static inline void *HSD_RvalueAlloc(void) {
     return n;
 }
 
-static inline void *loadRvalue(u32 *desc) {
-    void *list = NULL;
-    void **p = &list;
-    u32 *src;
+static inline O155 *loadRvalue(void *arg0) {
+    E155 *desc = arg0;
+    O155 *list = NULL;
+    O155 **p = &list;
 
     if (desc == NULL) {
         return NULL;
     }
-    for (src = desc; src[1] != 0; src += 2) {
+    for (; desc->id != 0; desc++) {
         *p = HSD_RvalueAlloc();
-        ((u32 *)*p)[1] = src[0];
-        p = (void **)*p;
+        (*p)->a = desc->a;
+        p = &(*p)->next;
     }
     return list;
 }
