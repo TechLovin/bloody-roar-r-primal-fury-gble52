@@ -299,10 +299,10 @@ void fn_8003BD6C(void *arg0, int arg1, int arg2) {
     char buf2[0x100];
     char buf[0x100];
     s32 x, y;
-    s32 mode;
     s32 t;
-    s32 late;
     s32 n;
+    s32 late;
+    s32 mode;
     if (g[5] != 0 && lbl_801AA1F8[0] != 0xF) {
     if (*(s16 *)((char *)arg0 + 4) == 0) { x = 0x18; y = 0x1c; } else { x = 0x178; y = 0x1c; }
     mode = *(s16 *)((char *)arg0 + 6);
@@ -323,7 +323,7 @@ void fn_8003BD6C(void *arg0, int arg1, int arg2) {
     late = t > 30;
     if (t <= 30) {
         switch (g[5]) {
-        case 0: case 1: case 2: case 3:
+        case 0: case 1: case 2: case 3: case 5: case 6:
             break;
         case 4:
             switch (mode) {
@@ -366,7 +366,7 @@ void fn_8003BD6C(void *arg0, int arg1, int arg2) {
     }
     if (late != 0) {
         switch (g[5]) {
-        case 0: case 1: case 2: case 3:
+        case 0: case 1: case 2: case 3: case 5: case 6:
             break;
         case 4:
             switch (mode) {
@@ -392,13 +392,11 @@ void fn_8003BD6C(void *arg0, int arg1, int arg2) {
                 else fn_8003B880(arg0, x, y, 0);
                 break;
             case 3:
-                {
-                    s32 m = ((T18 *)arg0)->f18;
-                    if (m >= 0) {
-                        sprintf(buf, f + 0x1CC, m / 114);
-                        fn_800A7B30(1); fn_800A73DC(0xFF8020FF); fn_800A71CC(14, 14); fn_800A76F0(x, y);
-                        fn_800A6BB0(buf); fn_800A7A8C(-2);
-                    }
+                n = ((T18 *)arg0)->f18;
+                if (n >= 0) {
+                    sprintf(buf, f + 0x1CC, n / 114);
+                    fn_800A7B30(1); fn_800A73DC(0xFF8020FF); fn_800A71CC(14, 14); fn_800A76F0(x, y);
+                    fn_800A6BB0(buf); fn_800A7A8C(-2);
                 }
                 break;
             }
