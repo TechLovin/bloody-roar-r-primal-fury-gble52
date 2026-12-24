@@ -417,7 +417,7 @@ u8 *fn_800E97DC(u8 *p, u32 n) {
     extern void fn_801774F8(void *, s32, s32);
     extern void *memset(void *, int, u32);
     u8 sp10[4];
-    u32 a, b, c, total, d, size;
+    u32 c, total, d, size;
     s32 cur;
     u32 i;
 
@@ -451,27 +451,26 @@ u8 *fn_800E97DC(u8 *p, u32 n) {
     if (*(u8 *)(p + 0x3C) != 0) {
         *(u16 *)(p + 0x162) |= 8;
     }
-    a = (n * 0x10 + 0x1F) & ~0x1F;
-    b = (n * 4 + 0x1F) & ~0x1F;
-    c = ((((s32)(*(u16 *)(p + 0x150) * *(u16 *)(p + 0x152)) / 2) * 3) + 0x1F) & ~0x1F;
-    total = c * n + (a + b);
+    total = ROUND_UP_32(n * 0x10) + ROUND_UP_32(n * 4);
+    c = ROUND_UP_32((s32)(*(u16 *)(p + 0x150) * *(u16 *)(p + 0x152)) / 2 * 3);
+    total += c * n;
     if (*(u32 *)(p + 0x28) > *(u32 *)(p + 0x30)) {
-        d = (*(u32 *)(p + 0x28) + 0x1F) & ~0x1F;
+        d = ROUND_UP_32(*(u32 *)(p + 0x28));
     } else {
-        d = (*(u32 *)(p + 0x30) + 0x1F) & ~0x1F;
+        d = ROUND_UP_32(*(u32 *)(p + 0x30));
     }
-    size = n * (((((*(u32 *)(p + 0x24) * *(u32 *)(p + 0x40) + 0x7A120) / 1000000 + 0xEF) / 240 * 0x3C0) + 0x1F) & ~0x1F) + 0x12C0;
+    size = n * ROUND_UP_32(((*(u32 *)(p + 0x24) * *(u32 *)(p + 0x40) + 0x7A120) / 1000000 + 0xEF) / 240 * 0x3C0) + 0x12C0;
     *(u32 *)(p + 0x130) = size / 960;
     total += d;
     total += size;
-    total += ((*(u32 *)(p + 0x130) * 0x10 + 0x1F) & ~0x1F);
-    total += (fn_80177484(p + 0xA0) + 0x1F) & ~0x1F;
+    total += ROUND_UP_32(*(u32 *)(p + 0x130) * 0x10);
+    total += ROUND_UP_32(fn_80177484(p + 0xA0));
     *(void **)(p + 0xF0) = fn_80007870(lbl_801A8760, total);
     if (*(u32 *)(p + 0xF0) == 0) {
         return NULL;
     }
-    *(u32 *)(p + 0xF4) = *(u32 *)(p + 0xF0) + a;
-    cur = *(u32 *)(p + 0xF4) + b;
+    *(u32 *)(p + 0xF4) = *(u32 *)(p + 0xF0) + ROUND_UP_32(n * 0x10);
+    cur = *(u32 *)(p + 0xF4) + ROUND_UP_32(n * 4);
     for (i = 0; i < n; i++) {
         *(s32 *)(*(u8 **)(p + 0xF0) + i * 16) = cur;
         cur += c;
@@ -491,7 +490,7 @@ u8 *fn_800E97DC(u8 *p, u32 n) {
     *(u32 *)(p + 0xF8) = *(u32 *)(p + 0x110);
     *(u16 *)(p + 0x15E) = 0;
     *(u16 *)(p + 0x160) = 0;
-    fn_801774F8(p + 0xA0, *(u32 *)(p + 0xF8) + ((*(u32 *)(p + 0x130) * 0x10 + 0x1F) & ~0x1F), *(u32 *)(p + 0xF8));
+    fn_801774F8(p + 0xA0, *(u32 *)(p + 0xF8) + ROUND_UP_32(*(u32 *)(p + 0x130) * 0x10), *(u32 *)(p + 0xF8));
     while (OSReceiveMessage(lbl_801CC6A0, sp10, 0) != 0) {
     }
     while (OSReceiveMessage(lbl_801CC700, sp10, 0) != 0) {
