@@ -22,6 +22,7 @@ typedef struct Slot801D1120 {
     s32 unk14;
 } Slot801D1120;
 static Slot801D1120 lbl_801D1120[16];
+static u32 lbl_801D12A0[8];
 extern s32 MCCClose();
 extern s32 MCCOpen(s32, s32, void *);
 void callbackEventStream(s32, u32);
@@ -930,7 +931,6 @@ s32 MCCClose(s32 arg0) {
     extern u16 lbl_801FFC18;
     extern s32 LoadChannelInfo(void *);
     extern s32 FlushChannelInfo(void *);
-    Slot801D1120 *base = lbl_801D1120;
 
     if (lbl_801FFC0C == 0) {
         lbl_801FFC08 = 1;
@@ -944,30 +944,28 @@ s32 MCCClose(s32 arg0) {
         lbl_801FFC08 = 0x15;
         return 0;
     }
-    if (LoadChannelInfo(base) == 0) {
+    if (LoadChannelInfo(lbl_801D1120) == 0) {
         lbl_801FFC08 = 0xB;
     } else if (IsChannelOpened(arg0) == 0) {
         lbl_801FFC08 = 0x12;
     } else {
-        base[arg0].unk2 &= ~2;
-        if (base[arg0].unk2 == 0) {
-            base[arg0].unk0 = 0;
-            base[arg0].unk1 = 0;
-            base[arg0].unk2 = 0;
-            base[arg0].pad3 = 0;
-            base[arg0].pad8 = 0;
-            base[arg0].pad4 = 0;
-            base[arg0].unkC = 0;
+        lbl_801D1120[arg0].unk2 &= ~2;
+        if (lbl_801D1120[arg0].unk2 == 0) {
+            lbl_801D1120[arg0].unk0 = 0;
+            lbl_801D1120[arg0].unk1 = 0;
+            lbl_801D1120[arg0].unk2 = 0;
+            lbl_801D1120[arg0].pad3 = 0;
+            lbl_801D1120[arg0].pad8 = 0;
+            lbl_801D1120[arg0].pad4 = 0;
+            lbl_801D1120[arg0].unkC = 0;
         }
-        if (FlushChannelInfo(base) == 0) {
+        if (FlushChannelInfo(lbl_801D1120) == 0) {
             lbl_801FFC08 = 0xA;
         } else {
-            if (base[arg0].unk2 != 0 && (~base[arg0].pad8 & 2)) {
-                void (*cb)(s32, s32, s32);
+            if (lbl_801D1120[arg0].unk2 != 0 && (~lbl_801D1120[arg0].pad8 & 2)) {
                 NotifyCompulsorily(arg0, 2, 0xA);
-                cb = (void (*)(s32, s32, s32))base[arg0].pad4;
-                if (cb != NULL) {
-                    cb(arg0, 2, 0);
+                if (lbl_801D1120[arg0].pad4 != 0) {
+                    ((void (*)(s32, s32, s32))lbl_801D1120[arg0].pad4)(arg0, 2, 0);
                 }
             }
             lbl_801FFC08 = 0;
