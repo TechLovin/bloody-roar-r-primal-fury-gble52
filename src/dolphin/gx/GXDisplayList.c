@@ -33,14 +33,16 @@ void GXBeginDisplayList(void* list, u32 size)
 
 u32 GXEndDisplayList(void)
 {
+    u32 overflow;
     BOOL enabled;
     u32 cpEnable;
-    u32 overflow;
+    u32 reg;
 
     if (gx->dirtyState != 0) {
         __GXSetDirtyState();
     }
-    overflow = GET_REG_FIELD(__piReg[5], 1, 26);
+    reg = __piReg[5];
+    overflow = GET_REG_FIELD(reg, 1, 26);
     __GXSaveCPUFifoAux(&DisplayListFifo);
     GXSetCPUFifo((GXFifoObj*)OldCPUFifo);
     if (gx->dlSaveContext != 0) {
