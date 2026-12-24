@@ -86,47 +86,45 @@ extern void HSD_TExpSchedule(s32, u8 *, u8 **, u8 *);
 extern s32 lbl_80201E30;
 extern s32 lbl_80201E34;
 s32 assign_reg(s32 n, s32 *unused, Grp8015E0D0 *grps, s32 *idx) {
-    u8 a[4];
-    u8 b[4];
+    Dag8015E0D0 *list = (Dag8015E0D0 *)grps;
+    u8 a[4] = { 0 };
+    u8 b[4] = { 0 };
     s32 i, j, k, t, m;
     s32 minA = 4;
     s32 minB = 4;
-    *(s32 *)a = lbl_80201E30;
-    *(s32 *)b = lbl_80201E34;
     for (i = n - 1; i >= 0; i--) {
-        Grp8015E0D0 *g = &grps[idx[i]];
-        u8 *base = (u8 *)g->ents;
-        Node8015E0D0 *nd;
+        Dag8015E0D0 *dag = &list[idx[i]];
+        Tev8015E0D0 *tev = dag->tev;
         for (j = 0; j < 4; j++) {
-            Ent8015E0D0 *e = (Ent8015E0D0 *)(base + j * 8);
-            if (HSD_TExpGetType((s32 *)e->unk28) == 1) {
-                if (e->unk25 == 1) {
-                    a[e->unk28->unkC]--;
+            if (HSD_TExpGetType((s32 *)tev->c_in[j].exp) == 1) {
+                u8 sel = tev->c_in[j].sel;
+                if (sel == 1) {
+                    a[tev->c_in[j].exp->c_dst]--;
                 } else {
-                    b[e->unk28->unk18]--;
+                    b[tev->c_in[j].exp->a_dst]--;
                 }
             }
-            if (HSD_TExpGetType((s32 *)e->unk48) == 1) {
-                b[e->unk48->unk18]--;
+            if (HSD_TExpGetType((s32 *)tev->a_in[j].exp) == 1) {
+                b[tev->a_in[j].exp->a_dst]--;
             }
         }
-        nd = (Node8015E0D0 *)g->ents;
-        if (nd->unk8 > 0) {
+        tev = dag->tev;
+        if (tev->c_ref > 0) {
             for (k = 3; k >= 0; k--) {
                 if (a[k] == 0) {
-                    a[k] = nd->unk8;
-                    nd->unkC = k;
+                    a[k] = tev->c_ref;
+                    tev->c_dst = k;
                     if (minA > k) minA = k;
                     break;
                 }
             }
         }
-        t = nd->unk14;
+        t = tev->a_ref;
         if (t > 0) {
             for (m = 3; m >= 0; m--) {
                 if (b[m] == 0) {
                     b[m] = t;
-                    nd->unk18 = m;
+                    tev->a_dst = m;
                     if (minB > m) minB = m;
                     break;
                 }
