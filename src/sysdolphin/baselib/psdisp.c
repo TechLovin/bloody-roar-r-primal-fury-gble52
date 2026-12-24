@@ -443,15 +443,25 @@ static inline void updateAppSRT(HSD_Particle *p, Mtx m, Vec *scale) {
         if (p->appsrt->status == 1) {
             p->appsrt->status = 2;
         }
-        PSMTXConcat(lbl_801FCC98.view, p->appsrt->mtx, p->appsrt->mmtx);
-        p->appsrt->size_x = vecLength(p->appsrt->mmtx[0][0], p->appsrt->mmtx[1][0], p->appsrt->mmtx[2][0]);
-        p->appsrt->size_y = vecLength(p->appsrt->mmtx[0][1], p->appsrt->mmtx[1][1], p->appsrt->mmtx[2][1]);
+        PSMTXConcat(viewMtx, p->appsrt->mtx, p->appsrt->mmtx);
+        {
+            f32 xx = p->appsrt->mmtx[0][0] * p->appsrt->mmtx[0][0];
+            f32 yy = p->appsrt->mmtx[1][0] * p->appsrt->mmtx[1][0];
+            f32 zz = p->appsrt->mmtx[2][0] * p->appsrt->mmtx[2][0];
+            p->appsrt->size_x = sqrtf(xx + yy + zz);
+        }
+        {
+            f32 xx = p->appsrt->mmtx[0][1] * p->appsrt->mmtx[0][1];
+            f32 yy = p->appsrt->mmtx[1][1] * p->appsrt->mmtx[1][1];
+            f32 zz = p->appsrt->mmtx[2][1] * p->appsrt->mmtx[2][1];
+            p->appsrt->size_y = sqrtf(xx + yy + zz);
+        }
         if (p->appsrt->billboard) {
             PSMTXIdentity(m);
             m[0][3] = p->appsrt->translate.x;
             m[1][3] = p->appsrt->translate.y;
             m[2][3] = p->appsrt->translate.z;
-            PSMTXConcat(lbl_801FCC98.view, m, m);
+            PSMTXConcat(viewMtx, m, m);
             HSD_MtxGetScale(m, scale);
             PSMTXScale(p->appsrt->mmtx, scale->x, scale->y, scale->z);
             p->appsrt->mmtx[0][3] = m[0][3];
