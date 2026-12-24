@@ -24,7 +24,6 @@ typedef struct Slot801D1120 {
 static Slot801D1120 lbl_801D1120[16];
 static u32 lbl_801D12A0[8];
 extern s32 MCCClose();
-extern s32 MCCOpen(s32, s32, void *);
 void callbackEventStream(s32, u32);
 extern u8 lbl_801FFC08;
 extern s32 lbl_801FFC0C;
