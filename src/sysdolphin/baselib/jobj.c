@@ -2145,25 +2145,25 @@ s32 JObjInit(void *arg0) {
     return r;
 }
 
-static inline void JObjReparent(Nd *jobj, Nd *parent) {
+static inline void JObjReparent(HSD_JObj *jobj, HSD_JObj *parent) {
     extern M2C_UNK lbl_801FF16C;
-    Nd *next;
-    Nd *prev;
+    HSD_JObj *next;
+    HSD_JObj *prev;
     if (jobj == NULL) {
         return;
     }
     next = jobj->next;
     if (jobj->parent != NULL) {
-        if (M2C_FIELD(jobj->parent, Nd **, 0x10) == jobj) {
-            M2C_FIELD(jobj->parent, Nd **, 0x10) = next;
+        if (M2C_FIELD(jobj->parent, HSD_JObj **, 0x10) == jobj) {
+            M2C_FIELD(jobj->parent, HSD_JObj **, 0x10) = next;
         } else {
-            prev = HSD_JObjGetPrev(jobj);
+            prev = (HSD_JObj *)HSD_JObjGetPrev((Nd *)jobj);
             if (prev == NULL) {
                 __assert(&lbl_801FF158, 0x553, &lbl_801FF16C);
             }
             prev->next = next;
         }
-        RecalcParentTrspBits(jobj->parent);
+        RecalcParentTrspBits((Nd *)jobj->parent);
         jobj->parent = NULL;
     }
     jobj->next = NULL;
