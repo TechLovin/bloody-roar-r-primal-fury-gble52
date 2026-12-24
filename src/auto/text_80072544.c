@@ -790,7 +790,6 @@ u32 *fn_8007372C(void *a0, u8 *a1, u32 *p) {
     extern s32 fn_80010BAC(s32, s32);
     s32 *a;
     s32 *b;
-    s32 pad[8];
     s32 *q;
     s32 r;
     s32 i;
