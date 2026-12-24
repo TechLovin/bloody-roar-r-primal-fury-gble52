@@ -951,12 +951,12 @@ static inline void dispForm(HSD_Particle *p, u32 *form) {
     y = p->pos.y;
     z = p->pos.z;
     if (form != NULL) {
-        ax = lbl_801FCC98.inv[0][0] * p->size;
-        ay = lbl_801FCC98.inv[1][0] * p->size;
-        az = lbl_801FCC98.inv[2][0] * p->size;
-        bx = -lbl_801FCC98.inv[0][1] * p->size;
-        by = -lbl_801FCC98.inv[1][1] * p->size;
-        bz = -lbl_801FCC98.inv[2][1] * p->size;
+        ax = viewInv[0][0] * p->size;
+        ay = viewInv[1][0] * p->size;
+        az = viewInv[2][0] * p->size;
+        bx = -viewInv[0][1] * p->size;
+        by = -viewInv[1][1] * p->size;
+        bz = -viewInv[2][1] * p->size;
     } else {
         ax = lbl_80200094 * p->size;
         bx = lbl_80200098 * p->size;
