@@ -753,6 +753,23 @@ static inline void vec_scale_d(f32 *dst, f32 *src, f64 scale) {
     dst[2] = src[2] * s;
 }
 
+typedef struct BtlVec {
+    f32 x, y, z;
+} BtlVec;
+
+static inline void BtlVec_Scale(BtlVec *src, BtlVec *dst, f32 scale) {
+    dst->x = src->x * scale;
+    dst->y = src->y * scale;
+    dst->z = src->z * scale;
+}
+
+static inline void BtlVec_Normalize(BtlVec *v) {
+    f32 len = PSVECMag(v);
+    if (0.0f != len) {
+        BtlVec_Scale(v, v, 1.0f / len);
+    }
+}
+
 static inline s32 fn_isPaired(BtlObjC *x, BtlObjC *y) {
     s32 paired = 1;
     if (!fn_pairTest(x, y)) {
@@ -955,13 +972,14 @@ void fn_80034770(void *a_, s32 arg1) {
     extern void fn_80012B20(char *);
     BtlObjD *o;
     BtlObjD *a = a_;
-    f64 dist;
+    f32 dist;
     f32 total;
     f32 wo;
     f32 wa;
     f32 v[3];
     f32 u[3];
     f32 w[3];
+    f32 pad[12];
     s32 i;
 
     o = a->other;
@@ -1012,10 +1030,13 @@ void fn_80034770(void *a_, s32 arg1) {
             v[1] = 0.0f;
             len = PSVECMag(v);
             if (0.0f != len) {
-                vec_scale(v, v, 1.0f / len);
+                len = 1.0f / len;
+                v[0] *= len;
+                v[1] *= len;
+                v[2] *= len;
             }
-            vec_scale(u, v, dist * (wo / total));
-            vec_scale(w, v, -dist * (wa / total));
+            vec_scale_d(u, v, (f64)dist * (wo / total));
+            vec_scale_d(w, v, -(f64)dist * (wa / total));
         } else {
             v[0] = F32_(*(u8 **)(*(u8 **)(a->unk108 + 0x38) + 0xA8), 0x6C);
             v[1] = 0.0f;
@@ -1023,14 +1044,14 @@ void fn_80034770(void *a_, s32 arg1) {
             if (a->flags124 & 0x400000) {
                 wo *= -1.0f;
             }
-            vec_scale(u, v, dist * (wo / total));
+            vec_scale_d(u, v, (f64)dist * (wo / total));
             v[0] = F32_(*(u8 **)(*(u8 **)(o->unk108 + 0x38) + 0xA8), 0x6C);
             v[1] = 0.0f;
             v[2] = -F32_(*(u8 **)(*(u8 **)(o->unk108 + 0x38) + 0xA8), 0x4C);
             if (o->flags124 & 0x400000) {
                 wa *= -1.0f;
             }
-            vec_scale(w, v, dist * (wa / total));
+            vec_scale_d(w, v, (f64)dist * (wa / total));
         }
         fn_800125D4(a->unk108, u);
         fn_800125D4(o->unk108, w);
