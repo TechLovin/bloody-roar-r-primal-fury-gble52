@@ -90,6 +90,48 @@ extern s32 *tbl;
         (IDX) = idx_; \
     } while (0)
 
+/* IMA ADPCM channel state and tables */
+typedef struct AdpcmState {
+    u8 *src;
+    s16 *dst;
+    s16 pred;
+    u8 padA;
+    u8 index;
+    u8 padC[4];
+    s16 *buf;
+    s16 *end;
+} AdpcmState;
+typedef struct AdpcmTables {
+    s32 indexTable[16];
+    s32 stepTable[89];
+} AdpcmTables;
+
+static inline void AdpcmDecodeNibble(AdpcmState *st, AdpcmTables *tables, s32 code) {
+    s32 index = st->index;
+    s32 pred = st->pred;
+    s32 step = tables->stepTable[index];
+    s32 diff = step >> 3;
+
+    if (code & 1) diff += step >> 2;
+    if (code & 2) diff += step >> 1;
+    if (code & 4) diff += step;
+    if (code & 8) {
+        pred -= diff;
+        if (pred < -0x8000) pred = -0x8000;
+    } else {
+        pred += diff;
+        if (pred > 0x7FFF) pred = 0x7FFF;
+    }
+    index += tables->indexTable[code];
+    if (index < 0) {
+        index = 0;
+    } else if (index > 88) {
+        index = 88;
+    }
+    st->pred = pred;
+    st->index = index;
+}
+
 extern u8 lbl_801FCE08[];
 typedef struct { u8 pad0[4]; u16 w; u16 h; } Fn171450Src;
 typedef struct {
