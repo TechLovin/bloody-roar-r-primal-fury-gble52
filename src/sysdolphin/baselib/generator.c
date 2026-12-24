@@ -32,7 +32,7 @@ void __assert(void *, int, void *);
 extern s16 lbl_80200056;
 extern u16 lbl_8020005C;
 extern s32 lbl_80200068;
-extern s32 lbl_8020006C;
+extern void (*lbl_8020006C)(void *);
 extern RefObj *lbl_80200070;
 extern s32 lbl_80200074;
 extern void *lbl_80200078;
