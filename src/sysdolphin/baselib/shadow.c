@@ -391,7 +391,6 @@ u32 HSD_ShadowStartRender(S8015818C *arg0) {
 }
 
 void HSD_ShadowEndRender(void *arg0) {
-    extern char lbl_801FF318;
     extern void HSD_ShadowSetSize(void *, u16, u16);
     extern void GXCopyTex(u32, int);
     extern void GXPixModeSync();
