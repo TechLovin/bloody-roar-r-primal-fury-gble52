@@ -107,7 +107,8 @@ void callbackEventStream(s32 arg0, u32 arg1) {
         s[arg0].unk10 = 1;
     }
 }
-s32 MCCStreamOpen(s32 arg0, s32 arg1) {
+s32 MCCStreamOpen(s32 arg0, u8 arg1) {
+    extern s32 MCCOpen(s32, u8, void *);
     Slot801D1120 *s = lbl_801D1120;
     s32 ret = 0;
     if (MCCOpen(arg0, arg1, callbackEventStream) != 0) {
@@ -118,7 +119,6 @@ s32 MCCStreamOpen(s32 arg0, s32 arg1) {
     }
     return ret;
 }
-extern s32 MCCOpen(s32, s32, void *);
 extern void *memset(void *, int, unsigned long);
 s32 MCCStreamClose(s32 arg0) {
     Slot801D1120 *s = lbl_801D1120;
