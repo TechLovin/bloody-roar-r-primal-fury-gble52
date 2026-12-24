@@ -97,6 +97,40 @@ static inline void addEditText(St80026 *s, char *buf) {
     }
 }
 
+static inline s32 isSelected80026(St80026 *s, u8 *p) {
+    if ((s->fC & 1) && p != 0 && s->f8 == *(s32 *)(p + 4)
+        && ((s->fC & 0x20) || *(s32 *)(p + 0x230) == s->f10)) {
+        return 1;
+    }
+    return 0;
+}
+
+static inline s32 searchEntry80026(St80026 *s, u32 *arg0) {
+    extern s32 lbl_801FDE9C;
+    s32 i;
+    if (lbl_801FDE9C >= 0 && (s->fC & 2)) {
+        s->fC |= 4;
+        for (i = 0; i < s->f18; i++) {
+            if (((u32 *)s->w)[i] == (u32)arg0) {
+                return i + 1;
+            }
+        }
+        return -1;
+    }
+    return 0;
+}
+
+static inline void appendText80026(St80026 *s, char *buf) {
+    extern void strcat(u8 *, char *);
+    extern void strcpy(u8 *, char *);
+    if (s->f520 < 0) {
+        s->f520 = 0;
+        strcpy(s->f524, buf);
+    } else {
+        strcat(s->f524, buf);
+    }
+}
+
 s32 fn_800083E8(s32 n);
 typedef struct GSt { s32 pad0[4]; s32 f10; u8 pad14[0x40]; s32 f54; } GSt;
 extern GSt lbl_801AAFF8;
