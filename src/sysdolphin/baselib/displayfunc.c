@@ -101,10 +101,6 @@ void HSD_StateInitDirect(s32 arg0, s32 arg1) {
     GXSetCurrentMtx(0);
 }
 
-extern f32 lbl_80201C20;
-extern f64 lbl_80201C28;
-extern f64 lbl_80201C30;
-
 static inline f32 sqrt_inl(f32 d) {
     volatile f32 y;
     if (d > 0.0f) {
