@@ -103,18 +103,15 @@ static inline void *EffHeapAllocA(EffHeap *heap, u32 size) {
 }
 
 static inline void *EffHeapAllocB(EffHeap *heap, u32 size) {
-    u8 *cur;
-    u8 *end;
+    u8 *base = sEffHeap.base;
     u8 **curp;
-    u8 *base = heap->base;
-    cur = *(curp = &heap->cur);
-    end = cur + size;
+    u8 *cur = *(curp = &sEffHeap.cur);
+    u8 *end = cur + size;
     if ((u32)(end - base) > 0x40000) {
-        cur = NULL;
-    } else {
-        *curp = end;
-        heap->used = *curp - heap->base;
+        return NULL;
     }
+    sEffHeap.cur = end;
+    sEffHeap.used = sEffHeap.cur - sEffHeap.base;
     return cur;
 }
 
