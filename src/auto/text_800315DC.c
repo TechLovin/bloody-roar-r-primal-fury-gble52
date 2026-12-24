@@ -740,6 +740,12 @@ static inline s32 fn_pairTest(BtlObjC *x, BtlObjC *y) {
     return (x->flags120 & 0x40000000) && (y->flags120 & 0x100000);
 }
 
+static inline void vec_scale(f32 *dst, f32 *src, f32 scale) {
+    dst[0] = src[0] * scale;
+    dst[1] = src[1] * scale;
+    dst[2] = src[2] * scale;
+}
+
 static inline s32 fn_isPaired(BtlObjC *x, BtlObjC *y) {
     s32 paired = 1;
     if (!fn_pairTest(x, y)) {
@@ -1412,13 +1418,7 @@ void fn_800358AC(void *a_, s32 arg1) {
             r30 = fn_80034B90(b, v2);
         }
         if (r31 != 0 || r30 != 0) {
-            r3 = 1;
-            if (!fn_pairTest(a, b)) {
-                if (!fn_pairTest(b, a)) {
-                    r3 = 0;
-                }
-            }
-            if (r3 != 0) {
+            if (fn_isPaired(a, b)) {
                 v1[0] += v2[0];
                 v1[1] += v2[1];
                 v1[2] += v2[2];
