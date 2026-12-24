@@ -38,6 +38,14 @@ void hsdFreeMemPiece(void *, int);
 extern char lbl_801A7620[];
 extern char lbl_801A7620[];
 s32 HSD_MemAlloc(s32 arg0);
+void _hsdClassInfoInit(void);
+
+typedef struct HSD_ClassInfo {
+    F8015 head;
+    void *methods[5];
+} HSD_ClassInfo;
+HSD_ClassInfo hsdClass = { { (void (**)(void))_hsdClassInfoInit } };
+
 void ClassInfoInit(void *arg0) {
     if (!(M2C_FIELD(arg0, s32 *, 4) & 1)) {
         M2C_FIELD(arg0, M2C_UNK (**)(), 0)();
@@ -170,37 +178,37 @@ void *hsdAllocMemPiece(int arg0) {
     PoolHdr *b;
     PoolHdr *c;
     void **q;
-    void **e;
     if (a == 0) {
         return 0;
     }
     if (a->head != 0) {
-        q = a->head;
-        a->head = (void **)*q;
+        void **p = a->head;
+        a->head = (void **)*p;
         a->free_cnt -= 1;
-        return q;
+        return p;
     }
     for (b = a->next; b != 0; b = b->next) {
         if (b->head != 0) {
-            c = (PoolHdr *)GetMemoryEntry((((b->size - a->size) + 31) / 32) - 1);
-            if (c == 0) {
+            PoolHdr *t = (PoolHdr *)GetMemoryEntry((((b->size - a->size) + 31) / 32) - 1);
+            void **e;
+            void **blk;
+            if (t == 0) {
                 return 0;
             }
-            q = b->head;
+            blk = b->head;
             b->head = (void **)*b->head;
             b->free_cnt -= 1;
             b->used -= 1;
-            e = (void **)((char *)q + a->size);
-            *e = c->head;
-            c->head = e;
-            c->used += 1;
-            c->free_cnt += 1;
+            e = (void **)((char *)blk + a->size);
+            *e = t->head;
+            t->head = e;
+            t->used += 1;
+            t->free_cnt += 1;
             a->used += 1;
-            return q;
+            return blk;
         }
     }
-    idx = restIndex(idx);
-    if (idx >= 0) {
+    if ((idx = lbl_801FFFAC - idx - 2) >= 0) {
         c = (PoolHdr *)GetMemoryEntry(idx);
         if (c == 0) {
             return 0;
@@ -211,7 +219,7 @@ void *hsdAllocMemPiece(int arg0) {
         return 0;
     }
     if (idx >= 0) {
-        e = (void **)((char *)q + a->size);
+        void **e = (void **)((char *)q + a->size);
         *e = c->head;
         c->head = e;
         c->used += 1;
