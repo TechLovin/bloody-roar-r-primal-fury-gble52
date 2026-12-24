@@ -898,6 +898,40 @@ s32 fn_8005E130(void) {
     return 0;
 }
 
+/* label strings of each page's cursor items, two per choice */
+typedef struct MenuLabels {
+    u8 pad0[0x1FB4];
+    char *page0[44][2];
+    u8 pad2114[4];
+    char *page1[37][2];
+    char *page2[13][8][2];
+    u8 pad2580[0x108];
+    char *page3[22][2];
+    char *page5[8][2];
+    char *page8[51][2];
+    u8 pad2910[4];
+    char *page9[1][2];
+} MenuLabels;
+/* one-player menu, from 0xAC */
+typedef struct LabelMenuA { O65 *items[71]; O65 *label[2]; u8 pad124[0x10]; s32 sel; } LabelMenuA;
+/* two-player menu */
+typedef struct LabelMenuB { O65 *items[58]; O65 *label[2][2]; u8 padF8[0x14]; s32 page; u32 sel[2]; } LabelMenuB;
+
+#define SET_LABELS(table) \
+    for (i = 0; i < 2; i++) { \
+        O65 *o = p->label[i]; \
+        o->f64 = 0x14; \
+        o->f6C = 0x18; \
+        o->f4C = 0x120000; \
+        o->f54 = (o->f6C * i + 0x168) << 16; \
+        o->f5C = -0x100; \
+        o->f60 = -1; \
+        o->fDC = text->table[p->sel][i]; \
+        o->f28 = 0x14; \
+        o->f8 |= 4; \
+        o->f4 &= ~0x10000; \
+    }
+
 s32 fn_8005E2F4(void *a, s32 b0, s32 c, s32 d)
 {
     u8 *p = (u8 *)a;
@@ -1832,7 +1866,8 @@ s32 fn_80064AA4(u8 *arg0, s32 arg1) {
     extern u8 lbl_801AA6A0[];
     extern int sprintf(char *, const char *, ...);
     CharRecord rec[18];
-    s32 pad[4];
+    s32 pad[3];
+    RecordText *text = (RecordText *)lbl_80181170;
     B65 *b = (B65 *)(arg0 + 0xAC);
     O65 *o;
     s16 *rows;
@@ -1846,7 +1881,7 @@ s32 fn_80064AA4(u8 *arg0, s32 arg1) {
     }
     swapRecords(rec, 11, 12);
     swapRecords(rec, 14, 15);
-    sprintf(((RecordText *)lbl_80181170)->lines[0][0], (char *)&lbl_80181170[0x3E2C]);
+    sprintf(text->lines[0][0], text->titleFmt);
     o = b->a28[4];
     o->f64 = 0x10;
     o->f6C = 0x10;
@@ -1854,7 +1889,7 @@ s32 fn_80064AA4(u8 *arg0, s32 arg1) {
     o->f50 = o->f4C;
     o->f54 = 0x870000;
     o->f5C = 0x40FF40FF;
-    o->fDC = ((RecordText *)lbl_80181170)->lines[0][0];
+    o->fDC = text->lines[0][0];
     o->f4 &= ~0x10000;
     row = 1;
     rows = &lbl_801AC6B0[0x15];
@@ -1869,7 +1904,7 @@ s32 fn_80064AA4(u8 *arg0, s32 arg1) {
         r = rate % 10;
         if (wins > 9999) wins = 9999;
         if (losses > 9999) losses = 9999;
-        sprintf(((RecordText *)lbl_80181170)->lines[0][i], (char *)&lbl_80181170[0x3E54], ((RecordText *)lbl_80181170)->names[i], q, r, wins, losses);
+        sprintf(text->lines[0][i], text->rowFmt, text->names[i], q, r, wins, losses);
         o = b->a28[i + 4];
         o->f64 = 0x10;
         o->f6C = 0x10;
@@ -1883,7 +1918,7 @@ s32 fn_80064AA4(u8 *arg0, s32 arg1) {
         } else {
             o->f5C = -1;
         }
-        o->fDC = ((RecordText *)lbl_80181170)->lines[0][i];
+        o->fDC = text->lines[0][i];
         o->f4 &= ~0x10000;
         o = b->a8C[i];
         o->f4C = 0x900000;
