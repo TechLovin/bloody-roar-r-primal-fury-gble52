@@ -8,54 +8,6 @@ extern float lbl_80201758, lbl_8020175C, lbl_80201760, lbl_80201764, lbl_8020176
 
 #pragma push
 #pragma always_inline on
-static inline float p_log2(float x) {
-    union { float f; unsigned u; int s; } a, b, c;
-    float t[2];
-    int e, i;
-    float d;
-    a.f = x;
-    t[0] = lbl_80201758;
-    t[1] = lbl_8020175C;
-    e = (a.u >> 23) - 0x80;
-    i = (a.u >> 16) & 0x7F;
-    if ((unsigned short)a.u != 0) {
-        b.u = (a.u & 0x7F0000) | 0x3F800000;
-        c.u = (a.u & 0x7FFFFF) | 0x3F800000;
-        if (a.u & 0x8000) {
-            i += 1;
-            b.u += 0x10000;
-        }
-        d = (c.f - b.f) * lbl_8017AB7C[i];
-        return lbl_8020176C + (float)e + (lbl_8017ADC8[i] + (d + (lbl_80201750[0] * d + (lbl_80201750[1] * d + (d * d * (d * t[1] + t[0]))))));
-    }
-    return lbl_8020176C + (float)e + lbl_8017ADC8[i];
-}
-#pragma pop
-
-#pragma push
-#pragma always_inline on
-static inline float p_exp2(float x) {
-    union { float f; int s; } u;
-    int n = (int)x;
-    float f = x - (float)n;
-    float p;
-    if (n > 0x80) return lbl_80201760;
-    if (n < -0x7F) return lbl_80201768;
-    u.s = (n + 0x7F) << 23;
-    p = f * lbl_8017ADC8[0x224/4] + lbl_8017ADC8[0x220/4];
-    p = f * p + lbl_8017ADC8[0x21C/4];
-    p = f * p + lbl_8017ADC8[0x218/4];
-    p = f * p + lbl_8017ADC8[0x214/4];
-    p = f * p + lbl_8017ADC8[0x210/4];
-    p = f * p + lbl_8017ADC8[0x20C/4];
-    p = f * p + lbl_8017ADC8[0x208/4];
-    p = f * p + lbl_8017ADC8[0x204/4];
-    return u.f * (lbl_80201770 + (lbl_80201774 + f * p));
-}
-#pragma pop
-
-#pragma push
-#pragma always_inline on
 static inline int p_class(float x) {
     union { float f; int s; } u;
     u.f = x;
