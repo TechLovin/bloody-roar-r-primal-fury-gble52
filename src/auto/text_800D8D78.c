@@ -400,26 +400,9 @@ typedef struct {
     s32 unk34;
 } D9784Obj;
 
-static inline void D9784_SetElems(u8 *arg1, D9784Obj *r, D9784Def *q) {
-    D9784Entry *s = q->entries;
-    D9784Elem *e;
-    s32 i;
-
-    for (i = 0; i < r->unk18; i++, s++) {
-        e = &r->unk14[i];
-        e->unk4 = fn_800C5B7C(*(void **)(arg1 + 0x10C), *(void **)(arg1 + 0x108), q->entries[i].unk0);
-        e->unk8 = s->unk4;
-        e->unkC = s->unk8;
-        e->unk10 = s->unkC;
-        e->unk30 = s->unk10;
-        e->unk31 = s->unk11;
-        e->unk32 = s->unk12;
-        e->unk33 = s->unk13;
-    }
-}
-
 #pragma inline_depth(8)
 u8 *fn_800D9784(u8 *arg0, u8 *arg1, s32 *arg2) {
+    s32 pad[14];
     D9784Def *q;
     D9784Elem *e;
     s32 i;
@@ -438,19 +421,34 @@ u8 *fn_800D9784(u8 *arg0, u8 *arg1, s32 *arg2) {
         return (u8 *)arg2;
     }
     switch (arg2++[0]) {
-    case 0:
+    case 0: {
+        D9784Entry *entries;
+
         q = (D9784Def *)(*(u8 **)(*(u8 **)(arg0 + 0x10) + 0x5C) + arg2[0]);
         r = (D9784Obj *)fn_800DD4D4(arg1, q->unk0, q->unk4, q->unk8, q->unkC, q->unk10);
         if (r != 0) {
             r->unk2C = q->unk14;
+            entries = q->entries;
             r->unk24 = q->unk18;
             r->unk26 = q->unk1C;
             r->unk34 = q->unk20;
             r->unk28 = q->unk24;
-            D9784_SetElems(arg1, r, q);
+            for (i = 0; i < r->unk18;) {
+                e = &r->unk14[i];
+                e->unk4 = fn_800C5B7C(*(void **)(arg1 + 0x10C), *(void **)(arg1 + 0x108), q->entries[i].unk0);
+                s = &entries[i++];
+                e->unk8 = s->unk4;
+                e->unkC = s->unk8;
+                e->unk10 = s->unkC;
+                e->unk30 = s->unk10;
+                e->unk31 = s->unk11;
+                e->unk32 = s->unk12;
+                e->unk33 = s->unk13;
+            }
         }
         arg2 += 1;
         break;
+    }
     case 1:
         if (**(u32 **)(arg1 + 0x10C) & 4) {
             q = (D9784Def *)(*(u8 **)(*(u8 **)(arg0 + 0x10) + 0x5C) + arg2[1]);
@@ -479,23 +477,37 @@ u8 *fn_800D9784(u8 *arg0, u8 *arg1, s32 *arg2) {
         }
         arg2 += 2;
         break;
-    case 2:
+    case 2: {
+        D9784Entry *entries;
+        s32 j;
+
         q = (D9784Def *)(*(u8 **)(*(u8 **)(arg0 + 0x10) + 0x5C) + arg2[0]);
         r = (D9784Obj *)fn_800DD4D4(arg1, q->unk0, q->unk4, q->unk8, q->unkC, q->unk10);
         if (r != 0) {
             r->unk2C = q->unk14;
+            entries = q->entries;
             r->unk24 = arg2[1];
             r->unk26 = arg2[2];
             r->unk34 = arg2[3];
             r->unk28 = q->unk24;
-            D9784_SetElems(arg1, r, q);
+            for (j = 0; j < r->unk18; j++) {
+                e = &r->unk14[j];
+                e->unk4 = fn_800C5B7C(*(void **)(arg1 + 0x10C), *(void **)(arg1 + 0x108), q->entries[j].unk0);
+                e->unk8 = entries[j].unk4;
+                e->unkC = entries[j].unk8;
+                e->unk10 = entries[j].unkC;
+                e->unk30 = entries[j].unk10;
+                e->unk31 = entries[j].unk11;
+                e->unk32 = entries[j].unk12;
+                e->unk33 = entries[j].unk13;
+            }
         }
         arg2 += 4;
         break;
     }
+    }
     return (u8 *)arg2;
 }
-
 extern E4388 *fn_800E4388(s32, s32 *, s32, u32, u32);
 s32 *fn_800D9B20(s32 unused, u8 *arg0, s32 *arg1) {
     s32 r;
