@@ -297,6 +297,13 @@ void _hsdClassInfoInit(void) {
     *(void **)(lbl_801A7620 + 0x38) = _hsdClassAmnesia;
 }
 
+static inline void *hsdClassAlloc(void *info) {
+    if (!(((Cls8015B08C *)info)->f4 & 1)) {
+        ((Cls8015B08C *)info)->f0();
+    }
+    return ((Cls8015B08C *)info)->f28(info);
+}
+
 int hsdNew(Cls8015B08C *self) {
     extern void ClassInfoInit(void *);
     void *obj;
