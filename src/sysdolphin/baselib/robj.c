@@ -681,7 +681,7 @@ u32 HSD_RObjLoadDesc(s32 a0) {
             t = r->unk4 & 0x0FFFFFFF;
             switch (t) {
             case 1: case 2: case 3: case 4: case 5: case 6:
-                *(f32 *)&r->unk8 = lbl_80201D58 * *(f32 *)&arg0->unk8;
+                *(f32 *)&r->unk8 = 0.017453292f * *(f32 *)&arg0->unk8;
                 break;
             default:
                 *(f32 *)&r->unk8 = *(f32 *)&arg0->unk8;
