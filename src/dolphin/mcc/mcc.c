@@ -400,6 +400,7 @@ u8 SearchFreeBlocks(s32 arg0, s8 *arg1) {
 #pragma auto_inline on
 #pragma inline_depth(2)
 #pragma dont_inline on
+extern u32 __OSBusClock : 0x800000F8;
 s32 NotifyCompulsorily(s32 arg0, s32 arg1, s32 arg2) {
     u32 cmd;
     u32 temp_r29;
@@ -414,7 +415,7 @@ s32 NotifyCompulsorily(s32 arg0, s32 arg1, s32 arg2) {
     cmd = arg0 << 0x18;
     cmd |= arg1 & 0x10000000;
     cmd |= arg1 & 0xFFFFFF;
-    temp_r29 = (u32) *(u32 *)0x800000F8 >> 2U;
+    temp_r29 = __OSBusClock / 4;
     do {
         HIOReadStatus(&sp24);
         if (sp24 & 2) {
@@ -435,7 +436,6 @@ s32 NotifyCompulsorily(s32 arg0, s32 arg1, s32 arg2) {
     return 0;
 }
 #pragma pop
-extern u32 __OSBusClock : 0x800000F8;
 s32 WaitAMinute(u32 arg0, s32 *arg1, s32 arg2) {
     u32 start = OSGetTick();
     u32 elapsed;
@@ -857,19 +857,19 @@ s32 MCCSetChannelEventMask(s32 arg0, u16 arg1) {
     extern s32 LoadChannelInfo(void *);
     Slot801D1120 *base = lbl_801D1120;
     s32 ret = -1;
-    Slot801D1120 *info;
     if (lbl_801FFC0C == 0) {
         lbl_801FFC08 = 1;
-    } else if (IsValidChannel(arg0)) {
-        if (LoadChannelInfo(base) == 0) {
-            lbl_801FFC08 = 0xB;
-        } else if (!IsChannelOpened(arg0)) {
-            lbl_801FFC08 = 0x12;
-        } else {
-            info = &base[arg0];
-            ret = info->pad8;
-            info->pad8 = arg1;
-        }
+    } else if (arg0 <= 0 || arg0 >= 0x10) {
+        lbl_801FFC08 = 0xE;
+    } else if (LoadChannelInfo(base) == 0) {
+        lbl_801FFC08 = 0xB;
+    } else if (!IsChannelOpened(arg0)) {
+        lbl_801FFC08 = 0x12;
+    } else {
+        Slot801D1120 *info = &base[arg0];
+        s32 oldMask = info->pad8;
+        info->pad8 = arg1;
+        ret = oldMask;
     }
     return ret;
 }
