@@ -40,7 +40,7 @@ static inline int hexnib(u8 c) {
 }
 
 typedef struct { char pad[0x18]; f32 lh; } A2_9420;
-s32 fn_80009420();
+s32 fn_80009420(char *str, GXColor col, Ent8D70 *e);
 void fn_8000900C(void);
 extern s32 fn_80008924(const char *, ...);
 extern void fn_8000878C(void);
