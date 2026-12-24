@@ -1764,6 +1764,44 @@ static inline void RawBlock(BasisCtx *ctx, u8 *dst, s32 stride, s32 plane) {
     *stream = src + 4;
 }
 
+#define PUT_BASIS_ROW(n) \
+    dst[0] = lbl_801FCE08[((sum[n] + dc) >> shift) + 0x80]; \
+    dst[1] = lbl_801FCE08[((sum[n + 1] + dc) >> shift) + 0x80]; \
+    dst[2] = lbl_801FCE08[((sum[n + 2] + dc) >> shift) + 0x80]; \
+    dst[3] = lbl_801FCE08[((sum[n + 3] + dc) >> shift) + 0x80];
+
+/* 4x4 block made of one basis from the nest */
+static inline void SingleBasisBlock(BasisCtx *ctx, u8 *dst, s32 stride, u8 value, s32 plane) {
+    s32 sum[16];
+    s32 dc;
+    u8 shift = ctx->dcShift;
+
+    dc = (value << shift) - fn_80172448(ctx, sum, ctx->nest, ctx->nestStride, plane);
+    PUT_BASIS_ROW(0)
+    dst += stride;
+    PUT_BASIS_ROW(4)
+    dst += stride;
+    PUT_BASIS_ROW(8)
+    dst += stride;
+    PUT_BASIS_ROW(12)
+}
+
+/* 4x4 block made of several bases from the nest */
+static inline void MultiBasisBlock(BasisCtx *ctx, u8 *dst, s32 stride, u8 value, u8 count, s32 plane) {
+    s32 sum[16];
+    s32 dc;
+    u8 shift = ctx->dcShift;
+
+    dc = (value << shift) - fn_80172B8C((u8 *)ctx, sum, count, ctx->nest, ctx->nestStride, plane);
+    PUT_BASIS_ROW(0)
+    dst += stride;
+    PUT_BASIS_ROW(4)
+    dst += stride;
+    PUT_BASIS_ROW(8)
+    dst += stride;
+    PUT_BASIS_ROW(12)
+}
+
 /* Add the block's average to its basis sum */
 static inline void PutBasisBlock(u8 *dst, s32 stride, s32 *sum, s32 dc, s32 shift) {
     dst[0] = lbl_801FCE08[((sum[0] + dc) >> shift) + 0x80];
@@ -1806,11 +1844,45 @@ void fn_80176504(BasisCtx *ctx, In34 *mcplanes) {
             u8 type = block->type & 0xF;
             if (type == 0) {
                 u8 value = block->value;
-                u8 top = blocks[idx - line].type & 0x77 ? value : blocks[idx - line].value;
-                u8 left = block[-1].type & 0x77 ? value : block[-1].value;
-                u8 right = block[1].type & 0x77 ? value : block[1].value;
-                u8 bottom = blocks[idx + line].type & 0x77 ? value : blocks[idx + line].value;
-                WeightedBlock(dst, stride, value, top, bottom, left, right);
+                u8 top, left, right, bottom;
+                s32 vph, vmh, tpl, tpr, c8, c2, tml, tmr, bpr, bpl, sumTop, difTop, sumBottom, difBottom;
+                if (blocks[idx - line].type & 0x77) top = value; else top = blocks[idx - line].value;
+                if (block[-1].type & 0x77) left = value; else left = block[-1].value;
+                if (block[1].type & 0x77) right = value; else right = block[1].value;
+                if (blocks[idx + line].type & 0x77) bottom = value; else bottom = blocks[idx + line].value;
+                vph = (top - bottom) + (left - right);
+                vmh = (top - bottom) - (left - right);
+                c8 = value * 8 + 4;
+                c2 = value * 2;
+                tpl = (top + left) - c2;
+                tml = top - left;
+                tpr = (top + right) - c2;
+                tmr = top - right;
+                sumTop = c8 + vph;
+                difTop = c8 + vmh;
+                bpr = (bottom + right) - c2;
+                bpl = (left + bottom) - c2;
+                dst[0] = lbl_801FCE08[((sumTop + tpl) >> 3) + 0x80];
+                dst[1] = lbl_801FCE08[((sumTop + tml) >> 3) + 0x80];
+                dst[2] = lbl_801FCE08[((difTop + tmr) >> 3) + 0x80];
+                dst[3] = lbl_801FCE08[((difTop + tpr) >> 3) + 0x80];
+                dst += stride;
+                dst[0] = lbl_801FCE08[((sumTop - tml) >> 3) + 0x80];
+                dst[1] = lbl_801FCE08[((c8 - bpr) >> 3) + 0x80];
+                dst[2] = lbl_801FCE08[((c8 - bpl) >> 3) + 0x80];
+                dst[3] = lbl_801FCE08[((difTop - tmr) >> 3) + 0x80];
+                dst += stride;
+                difBottom = c8 - vmh;
+                sumBottom = c8 - vph;
+                dst[0] = lbl_801FCE08[((difBottom - (bottom - left)) >> 3) + 0x80];
+                dst[1] = lbl_801FCE08[((c8 - tpr) >> 3) + 0x80];
+                dst[2] = lbl_801FCE08[((c8 - tpl) >> 3) + 0x80];
+                dst[3] = lbl_801FCE08[((sumBottom - (bottom - right)) >> 3) + 0x80];
+                dst += stride;
+                dst[0] = lbl_801FCE08[((difBottom + bpl) >> 3) + 0x80];
+                dst[1] = lbl_801FCE08[((difBottom + (bottom - left)) >> 3) + 0x80];
+                dst[2] = lbl_801FCE08[((sumBottom + (bottom - right)) >> 3) + 0x80];
+                dst[3] = lbl_801FCE08[((sumBottom + bpr) >> 3) + 0x80];
             } else if (type == 1) {
                 s32 sum[16];
                 u8 value = block->value;
