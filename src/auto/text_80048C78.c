@@ -104,7 +104,7 @@ typedef struct {
 typedef struct {
     u32 flags;
     u8 pad4[0x28];
-    s32 gobj;
+    u32 gobj;
     void *root;
     s32 num;
     ShardPart *parts;
