@@ -109,8 +109,8 @@ static inline void setLanguage(s32 language) {
 }
 
 static inline void dispSystemInfo(void) {
-    OSCalendarTime td;
     s32 i;
+    OSCalendarTime td;
 
     fn_80008924(&lbl_801FE530);
     fn_8000B5C8();
@@ -229,22 +229,9 @@ s32 fn_8005AD58(u8 *arg0, u16 arg1) {
     case 0x106:
         fn_80008924("DEBUG     %d\n", menu->debug);
         break;
-    case 0x1FF: {
-        OSCalendarTime td;
-        s32 i;
-
-        fn_80008924(&lbl_801FE530);
-        fn_8000B5C8();
-        fn_80008924("MEMORY : %d %d\n", fn_80007B64((s32)lbl_801A8760), fn_80007B18(lbl_801A8760));
-        fn_80008924("TASK   : %d\n", fn_8000865C());
-        fn_80008924("FCACHE : %d\n", fn_8000C738());
-        for (i = 0; i < 4; i++) {
-            fn_8000A130((char *)lbl_801A8C74[i]);
-        }
-        OSTicksToCalendarTime(OSGetTime(), &td);
-        fn_80008924("%4d/%2d/%2d(%d) %2d:%2d:%2d %3d%3d\n", td.year, td.mon + 1, td.mday, td.wday, td.hour, td.min, td.sec, td.msec, td.usec);
+    case 0x1FF:
+        dispSystemInfo();
         break;
-    }
     default:
         return 1;
     }
