@@ -4543,10 +4543,10 @@ static inline void effDrawLine(u8 *node, void *mtx, u8 prev) {
     GXSetLineWidth(node[7], 5);
     GXBegin(0xA8, 0, 2);
     GXPosition3f32_(*(f32 *)(node + 8), *(f32 *)(node + 0xC), *(f32 *)(node + 0x10));
-    GXWGFifoF.u32 = *(u32 *)(node + 0x20);
+    GXColor1u32_(*(u32 *)(node + 0x20));
     GXTexCoord2f32_(0.0f, 0.0f);
     GXPosition3f32_(*(f32 *)(node + 0x14), *(f32 *)(node + 0x18), *(f32 *)(node + 0x1C));
-    GXWGFifoF.u32 = *(u32 *)(node + 0x24);
+    GXColor1u32_(*(u32 *)(node + 0x24));
     GXTexCoord2f32_(0.0f, 0.0f);
 }
 
