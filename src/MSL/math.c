@@ -87,7 +87,8 @@ static inline float log2_inline(float x, const float *tbl) {
             i += 1;
             b.s += 0x10000;
         }
-        d = (c.f - b.f) * lbl_8017AB7C[i];
+        d = c.f - b.f;
+        d *= lbl_8017AB7C[i];
         return 1.375f + (float)e + (tbl[i] + (d + (lbl_80201750[0] * d + (lbl_80201750[1] * d + (d * d * (d * t.b + t.a))))));
     }
     return 1.375f + (float)e + tbl[i];
