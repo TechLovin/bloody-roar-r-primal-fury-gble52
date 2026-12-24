@@ -481,41 +481,6 @@ s32 fn_8000BB90(void) {
     return 0;
 }
 
-/* Loads the file `name` into `buf` and returns `buf` (shared by the allocating loaders below). */
-static inline s32 loadFileTo(s32 name, s32 buf) {
-    extern void fn_8000B310(const char *, ...);
-    extern u32 fn_8000B9A4(s32, s32);
-    extern u32 fn_8000C844(s32, s32);
-    extern u32 fn_8000CEC0(s32, s32);
-    extern u32 fn_8000E5AC(s32, s32);
-    extern char lbl_8017BA34[];
-    extern s16 lbl_801FF4A0;
-
-    if (fn_8000E5AC(name, buf) != 0) {
-        return buf;
-    }
-    if (fn_8000CEC0(name, buf) != 0) {
-        return buf;
-    }
-    switch (lbl_801FF4A0) {
-    case 0:
-        fn_8000B9A4(name, buf);
-        break;
-    case 1:
-        fn_8000C844(name, buf);
-        break;
-    default:
-        fn_8000B310(lbl_8017BA34);
-        break;
-    }
-    return buf;
-}
-
-static inline s32 loadFileInto(s32 name, s32 buf) {
-    fn_8000B8F8(name, buf);
-    return buf;
-}
-
 s32 fn_8000BB98(s32 arg0) {
     extern s32 fn_80007870(void *, s32);
     extern void fn_8000B310(const char *, ...);
