@@ -1583,21 +1583,21 @@ struct HSD_Obj {
     /* 0x06 */ u16 ref_count_individual;
 };
 
-static inline BOOL ref_DEC(HSD_Obj *o) {
+static inline BOOL ref_DEC(u16 *count) {
     BOOL ret;
-    if ((ret = (o->ref_count == 0xFFFF))) {
+    if ((ret = (*count == 0xFFFF))) {
         return ret;
     }
-    return o->ref_count-- == 0;
+    return (*count)-- == 0;
 }
 
-static inline BOOL iref_DEC(HSD_Obj *o) {
+static inline BOOL iref_DEC(u16 *count) {
     BOOL ret;
-    if ((ret = (o->ref_count_individual == 0))) {
+    if ((ret = (*count == 0))) {
         return ret;
     }
-    o->ref_count_individual--;
-    return o->ref_count_individual == 0;
+    *count -= 1;
+    return *count == 0;
 }
 
 static inline void hsdDelete(HSD_Obj *o) {
@@ -1608,63 +1608,37 @@ static inline void hsdDelete(HSD_Obj *o) {
 }
 
 void HSD_JObjSetCurrent(void *arg0) {
-    extern void *lbl_801FFF3C;
-    extern u8 lbl_801A6608[];
-    extern void __assert(void *, int, void *);
-    s32 r;
-    u16 v;
-    u16 *q;
-    void *o;
-    u8 *base = lbl_801A6608;
-    if (arg0 != NULL) {
-        *(u16 *)((u8 *)arg0 + 4) += 1;
-        if (*(u16 *)((u8 *)arg0 + 4) == 0xFFFF) {
+    extern HSD_Obj *lbl_801FFF3C;
+    extern char lbl_801A6608[];
+    char *base = lbl_801A6608;
+    HSD_Obj *jobj = arg0;
+    HSD_Obj *o;
+    u16 *iref;
+
+    if (jobj != NULL) {
+        jobj->ref_count++;
+        if (jobj->ref_count == 0xFFFF) {
             __assert(base + 0x1E0, 0x5D, base + 0x1EC);
         }
     }
     if ((o = lbl_801FFF3C) != NULL) {
-        v = *(u16 *)((u8 *)o + 4);
-        r = ((u16)0xFFFF == v);
-        switch (r) {
-        case 0:
-            *(u16 *)((u8 *)o + 4) = v - 1;
-            r = (v == 0);
-            break;
-        default:
-            break;
-        }
-        if (r != 0) {
-            q = (u16 *)((u8 *)o + 6);
-            v = *q;
-            if ((s32)(v - 1) < 0) {
-                if (o != NULL) {
-                    (*(void (**)(void *))(*(u8 **)o + 0x30))(o);
-                    (*(void (**)(void *))(*(u8 **)o + 0x34))(o);
-                }
+        if (ref_DEC(&o->ref_count)) {
+            iref = &o->ref_count_individual;
+            if (*iref - 1 < 0) {
+                hsdDelete(o);
             } else {
-                *q = v + 1;
-                if (*q == 0) {
+                *iref += 1;
+                if (*iref == 0) {
                     __assert(base + 0x1E0, 0x9E, base + 0x214);
                 }
-                (*(void (**)(void *))(*(u8 **)o + 0x4C))(o);
-                v = *q;
-                r = (v == 0);
-                switch (r) {
-                case 0:
-                    *q = v - 1;
-                    r = (*q == 0);
-                    break;
-                default:
-                    break;
-                }
-                if (r != 0 && o != NULL) {
-                    (*(void (**)(void *))(*(u8 **)o + 0x30))(o);
-                    (*(void (**)(void *))(*(u8 **)o + 0x34))(o);
+                o->class_info->release_child(o);
+                if (iref_DEC(iref)) {
+                    hsdDelete(o);
                 }
             }
         }
     }
-    lbl_801FFF3C = arg0;
+    lbl_801FFF3C = jobj;
 }
 
 s32 HSD_JObjGetCurrent(void) {
