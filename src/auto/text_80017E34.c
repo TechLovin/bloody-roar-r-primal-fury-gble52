@@ -637,7 +637,7 @@ s32 fn_80018E34(u8 *a, u8 *b, f32 *out) {
         pb[1] = *(f32 *)(p + 0x1C);
         pb[2] = *(f32 *)(p + 0x2C);
     } else {
-        V3_98_copy((V3_98 *)pb, &cb->pos);
+        V3_98_copy((V3_98 *)pb, (V3_98 *)&cb->pos);
         PSMTXMultVec(cb->mtx, pb, pb);
     }
     V3_98_sub((V3_98 *)e, (V3_98 *)pb, (V3_98 *)d);
