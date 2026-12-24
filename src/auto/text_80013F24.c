@@ -80,10 +80,6 @@ static inline void V3Cross_80015538(V3_8001295C *a, V3_8001295C *b, V3_8001295C 
     out->z = z;
 }
 
-static inline void clearFlags_80015AD8(ArObj *o, u32 flags) {
-    o->flags &= ~flags;
-}
-
 extern f32 PSVECMag(void *);
 typedef struct Node24 { s32 a; struct Node24 *b; struct Node24 *c; s32 d; s32 e; s32 f; } Node24;
 extern f32 lbl_802002A0;
