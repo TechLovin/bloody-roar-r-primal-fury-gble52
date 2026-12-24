@@ -1323,8 +1323,15 @@ void fn_800BF6CC(s32 arg0, s32 arg1) {
 
 extern s32 lbl_80197DB8[];
 void fn_800C52D8(s32 *, s32);
-static inline void releaseCardTexture(u32 id) {
+static inline void releaseCardTexture(s32 id) {
     fn_800C52D8(&cardTextures[id], id);
+}
+
+static inline void releaseCardTextures(void) {
+    int i;
+    for (i = 2; i < 4; i++) {
+        releaseCardTexture(i);
+    }
 }
 
 #pragma auto_inline on
