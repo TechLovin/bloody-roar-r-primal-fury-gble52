@@ -59468,32 +59468,6 @@ void fn_800AB8D0(void *a0, void *a1, s32 a2, s32 a3, s32 a4) {
     }
 }
 
-static inline u32 fn_800ABDBC_alloc2(u32 size) {
-    extern Pool800AB8D0 lbl_801AEEC0;
-    Pool800AB8D0 *pool = &lbl_801AEEC0;
-    u32 *curp = &pool->cur;
-    u32 cur = *curp;
-    u32 end = cur + size;
-    if (end - pool->start > 0x40000) {
-        return 0;
-    }
-    *curp = end;
-    pool->used = *curp - pool->start;
-    return cur;
-}
-
-static inline u32 fn_800ABDBC_alloc(Pool800AB8D0 *pool, u32 size) {
-    u32 *curp = &pool->cur;
-    u32 cur = *curp;
-    u32 end = cur + size;
-    if (end - pool->start > 0x40000) {
-        return 0;
-    }
-    *curp = end;
-    pool->used = *curp - pool->start;
-    return cur;
-}
-
 void fn_800ABDBC(u16 arg0, f32 *p, f32 *q, s32 arg3, u32 arg4, s32 arg5, f32 *arg6, u16 arg7, f32 scale) {
     extern u32 *lbl_801FF70C;
     u8 *r = (u8 *)fn_800AB49C(3);
