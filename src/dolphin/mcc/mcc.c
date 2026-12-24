@@ -98,7 +98,7 @@ static inline u32 GetChannelEventMask(s32 chID) {
 static inline MCCCallback GetChannelCallback(s32 chID) {
     return (MCCCallback)lbl_801D1120[chID].pad4;
 }
-static inline void SetChannelInfo(s32 chID, s8 firstBlock, u8 blockLength, u8 status, MCCCallback callback) {
+static inline void SetChannelInfo(s32 chID, u32 firstBlock, u8 blockLength, u32 status, MCCCallback callback) {
     lbl_801D1120[chID].unk0 = firstBlock;
     lbl_801D1120[chID].unk1 = blockLength;
     SetChannelStatus(chID, status);
