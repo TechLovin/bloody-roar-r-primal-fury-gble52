@@ -12,6 +12,10 @@ static const f64 bp[] = { 1.0, 1.5 };
 static const f64 dp_h[] = { 0.0, 5.84962487220764160156e-01 };
 static const f64 dp_l[] = { 0.0, 1.35003920212974897128e-08 };
 
+static const f64 lg2 = 6.93147180559945286227e-01;
+static const f64 lg2_h = 6.93147182464599609375e-01;
+static const f64 lg2_l = -1.90465429995776804525e-09;
+
 #define huge 1.0e300
 #define tiny 1.0e-300
 
