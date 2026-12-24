@@ -2601,13 +2601,13 @@ s32 fn_800F3B8C(s32, s32, u32 *, s32, s32);
 s32 fn_800F3B8C();
 #pragma peephole reset
 s32 fn_800F3834(u8 arg0) {
-    s32 sp8;
-    Buf *spC;
-    s32 sp10;
     s32 r;
     s32 err;
     u32 p;
     Buf *b;
+    s32 sp10;
+    Buf *spC;
+    s32 sp8;
 
     r = fn_800F16D0(&sp8, &spC);
     if (r == 0) {
@@ -18057,8 +18057,7 @@ u8 fn_801146EC(void) {
     return lbl_801FFC08;
 }
 
-#pragma push
-#pragma peephole on
+#pragma scheduling on
 s32 fn_801146F4(s32 arg0, u32 arg1) {
     extern s32 lbl_801FFC0C;
     extern s32 fn_801137A0(void *);
@@ -18078,7 +18077,7 @@ s32 fn_801146F4(s32 arg0, u32 arg1) {
     }
     return 0;
 }
-#pragma pop
+#pragma scheduling reset
 s32 fn_801147C4(s32 arg0, s32 *arg1) {
     extern s32 lbl_801FFC0C;
     extern u16 lbl_801FFC18;
@@ -22510,7 +22509,6 @@ void fn_8011D914(f32 *m, f32 *p, f32 *q, f32 *out0, f32 *out1, f32 *out2, f32 x,
 #pragma fp_contract on
 extern volatile f32 __GXFifoF[] : 0xCC008000;
 void fn_8011DA88(f32 *arg0, s32 arg1) {
-    u8 *g;
     M2C_FIELD(gx, s32 *, 0x420) = arg1;
     M2C_FIELD(gx, f32 *, 0x424) = arg0[0];
     M2C_FIELD(gx, f32 *, 0x42C) = arg0[5];
@@ -22524,16 +22522,15 @@ void fn_8011DA88(f32 *arg0, s32 arg1) {
         M2C_FIELD(gx, f32 *, 0x430) = arg0[6];
     }
     GXWGFifo.u8 = 0x10;
-    g = gx;
     GXWGFifo.u32 = 0x61020;
-    *(volatile f32 *)0xCC008000 = *(f32 *)(g + 0x424);
-    *(volatile f32 *)0xCC008000 = *(f32 *)(g + 0x428);
-    *(volatile f32 *)0xCC008000 = *(f32 *)(g + 0x42C);
-    *(volatile f32 *)0xCC008000 = *(f32 *)(g + 0x430);
-    *(volatile f32 *)0xCC008000 = *(f32 *)(g + 0x434);
-    *(volatile f32 *)0xCC008000 = *(f32 *)(g + 0x438);
-    GXWGFifo.u32 = *(u32 *)(g + 0x420);
-    *(u16 *)(g + 2) = 1;
+    GXWGFifo.f32 = M2C_FIELD(gx, f32 *, 0x424);
+    GXWGFifo.f32 = M2C_FIELD(gx, f32 *, 0x428);
+    GXWGFifo.f32 = M2C_FIELD(gx, f32 *, 0x42C);
+    GXWGFifo.f32 = M2C_FIELD(gx, f32 *, 0x430);
+    GXWGFifo.f32 = M2C_FIELD(gx, f32 *, 0x434);
+    GXWGFifo.f32 = M2C_FIELD(gx, f32 *, 0x438);
+    GXWGFifo.u32 = M2C_FIELD(gx, u32 *, 0x420);
+    M2C_FIELD(gx, u16 *, 2) = 1;
 }
 
 #pragma scheduling off
