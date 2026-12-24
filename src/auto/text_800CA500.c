@@ -1898,10 +1898,6 @@ static inline void d8_hit_set(D8Hit *hit, f32 (*mtx)[4], s32 size) {
     hit->unk2C = (f32)size;
 }
 
-static inline D8Hit *d8_get_hit(D8HitObj *obj, s32 slot) {
-    return obj->slots[slot]->hit;
-}
-
 static inline s32 d8_flags120_active(D8Fighter *p) {
     s32 ret = 0;
     if ((p->flags120 & 0x30000) && !(p->flags120 & 0x08000000)) {
@@ -2122,7 +2118,6 @@ u32 *fn_800D80D4(u8 *arg0, u8 *arg1, u32 *arg2) {
     s32 *b;
     u32 kind;
     u32 *r;
-    u32 flags;
     D8Hit *hit;
     D4Vec *v;
     D4Vec *w;
@@ -2146,7 +2141,7 @@ u32 *fn_800D80D4(u8 *arg0, u8 *arg1, u32 *arg2) {
         }
         for (; i < end; i++) {
             if (obj->slots[i]->hit == NULL) {
-                hit = d8_hit_alloc(lbl_801FF834);
+                hit = (D8Hit *)fl_pop(lbl_801FF834);
                 if (hit == NULL) {
                     return r + 2;
                 }
@@ -2171,8 +2166,7 @@ u32 *fn_800D80D4(u8 *arg0, u8 *arg1, u32 *arg2) {
             u8 *o = *(u8 **)(lbl_801A8D78 + 0x864);
             D4Vec dir;
             D4Vec pos;
-            flags = r[4];
-            if (flags != 0 && !(*(u32 *)o & flags)) {
+            if (r[4] != 0 && !(*(u32 *)o & r[4])) {
                 return r + 5;
             }
             v = &dir;
@@ -2197,6 +2191,9 @@ u32 *fn_800D80D4(u8 *arg0, u8 *arg1, u32 *arg2) {
         s32 *d;
         D8Fighter *atk;
         D8Fighter *def;
+        s32 down;
+        s32 active;
+        u32 hittable;
         u32 guard;
         D8Face *face;
         s32 i;
@@ -2205,9 +2202,19 @@ u32 *fn_800D80D4(u8 *arg0, u8 *arg1, u32 *arg2) {
         arg2 = fn_800CBBE4((s32 *)arg1, &d, arg2);
         def = (D8Fighter *)*c;
         atk = (D8Fighter *)*d;
-        flags = d8_is_hittable(atk);
+        hittable = 1;
+        if (!(atk->flags120 & 0x40000)) {
+            active = 0;
+            down = d8_flags120_active(atk);
+            if (down && d8_flags124_active(atk)) {
+                active = 1;
+            }
+            if (!active) {
+                hittable = 0;
+            }
+        }
         guard = def->flags12C & 0x1000;
-        if (flags && !guard) {
+        if (hittable && !guard) {
             return arg2;
         }
         *(s32 *)(arg1 + 0x58) = 0;
