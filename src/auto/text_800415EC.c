@@ -88,165 +88,180 @@ typedef struct CmdGame {
 } CmdGame;
 
 static inline void *cmdPtr(CmdVm *vm, s32 offset) {
-    if (offset == 0) {
-        return NULL;
-    }
-    return (void *)(vm->data->base + offset);
+    return offset == 0 ? NULL : (void *)(vm->data->base + offset);
 }
 
-void fn_800415EC(void *arg0, int arg1) {
+void fn_800415EC(CmdPlayer *p, int arg1) {
     extern s32 fn_8003625C();
-    u8 *p = arg0;
-    s16 *s = (s16 *)(p + 0x37c);
-    u32 *e = *(u32 **)(p + 0x4fc);
+    CmdStep *n;
     int i;
     u16 inp;
-    s16 *n;
-#define HITA() do { \
-        if (*(u32 *)(p + 0x7d8) & 0x8000) goto next; \
-        if (*(s16 *)(p + 0x7e4) < i) goto next; \
-        *(u32 *)(p + 0x7d8) = fl; \
-        *(s16 *)(p + 0x7dc) = ((s16 *)e)[2]; \
-        *(s16 *)(p + 0x7de) = ((s16 *)e)[3]; \
-        *(f32 *)(p + 0x7e0) = 0.1 * *(f32 *)(e + 3); \
-        *(s16 *)(p + 0x7e4) = i; \
-    } while (0)
-#define HITB() do { \
-        if (*(s16 *)(p + 0x7ec) >= ((s16 *)e)[2]) goto next; \
-        *(u32 *)(p + 0x7e8) = fl; \
-        *(s16 *)(p + 0x7ec) = ((s16 *)e)[2]; \
-        *(s16 *)(p + 0x7ee) = ((s16 *)e)[3]; \
-        *(f32 *)(p + 0x7f0) = 0.1 * -*(f32 *)(e + 3); \
-        if (*(u32 *)(p + 0x11c) & 0x20) { \
-            *(f32 *)(p + 0x7f0) = *(f32 *)(p + 0x7f0) * 0.5f; \
-        } else if (*(u32 *)(p + 0x11c) & 0x40) { \
-            *(f32 *)(p + 0x7f0) = 7.0f * *(f32 *)(p + 0x7f0) * 0.125f; \
-        } \
-    } while (0)
-    if (e == NULL || *(u32 *)(p + 0x38) == 0 || (*(u32 *)(p + 0x120) & 0x8000)) {
-        return;
-    }
-    for (i = 0; i < 0x30; i++, s += 4, e += 5) {
-        u32 fl = e[0];
-        if (fl == 0) {
-            return;
-        }
-        if ((fl & 0x100000) && *(s32 *)(lbl_801A8D78 + 0x1364) == 0) {
-            continue;
-        }
-        while (1) {
-            s32 idx = s[0] - 1;
-            s32 off;
-            u8 *base;
-            if (idx < 0) {
-                idx = 0;
+    CmdState *s = p->cmdStates;
+    CmdEntry *e = p->cmds;
+
+    if (e == NULL) return;
+    if (p->unk38 == NULL) return;
+    if (p->unk120 & 0x8000) return;
+
+    for (i = 0; i < 48; i++, s++, e++) {
+        if (e->flags == 0) break;
+        if ((e->flags & 0x100000) && ((CmdGame *)lbl_801A8D78)->unk1364 == 0) continue;
+    retry:
+        n = cmdPtr(&p->unk30->vm, e->steps + (s->step - 1 < 0 ? 0 : s->step - 1) * sizeof(CmdStep));
+        switch (n->type) {
+        case 9:
+            s->step = 0;
+            if (e->flags & 0x80000) {
+                if (p->unk20 & 0xF0) goto check;
+                continue;
             }
-            base = *(u8 **)(p + 0x30) + 8;
-            off = e[4] + idx * 10;
-            if (off == 0) {
-                n = NULL;
-            } else {
-                n = (s16 *)(*(u32 *)(*(u8 **)(base + 0x10) + 0x5c) + off);
+            if (e->flags & 0x40) {
+                if (!(p->unk20 & 0xF0) && (e->flags & 0x80)) continue;
             }
-            switch (n[2]) {
-            case 0: inp = *(u16 *)(p + 0x36e); break;
-            case 1: inp = *(u16 *)(p + 0x370); break;
-            case 2: inp = *(u16 *)(p + 0x376); break;
-            case 3: inp = *(u16 *)(p + 0x37a); break;
-            case 4: inp = *(u16 *)(p + 0x378); break;
-            case 5: inp = (*(u16 *)(p + 0x370) & 0x270) | (*(u16 *)(p + 0x36e) & 0xf); break;
-            case 6:
-                inp = (*(u16 *)(p + 0x370) & 0x270) | (*(u16 *)(p + 0x36e) & 0xf);
-                if (!(inp & 0x40)) goto fail;
-                break;
-            case 7: inp = (*(u16 *)(p + 0x376) & 0x270) | (*(u16 *)(p + 0x36e) & 0xf); break;
-            case 8: inp = (*(u16 *)(p + 0x36e) & 0x4f) | (*(u16 *)(p + 0x370) & 0x230); break;
-            case 9:
-                s[0] = 0;
-                if (fl & 0x80000) {
-                    if (!(*(u32 *)(p + 0x20) & 0xf0)) goto next;
-                } else if ((fl & 0x40) && !(*(u32 *)(p + 0x20) & 0xf0) && (fl & 0x80)) {
-                    goto next;
-                }
-                if (fn_8003625C(p, 0) == 0) goto next;
-                fl = e[0];
-                if (fl & 0x80) {
-                    if ((fl & 0x3000) != 0x3000) {
-                        if (fl & 0x1000) {
-                            u8 *q = *(u8 **)(p + 0x38);
-                            if (*(u32 *)(q + 0x124) & 0x400000) goto next;
-                            if (fl & 0x200000) {
-                                if ((fl & 0x200) && !(*(u32 *)(q + 0x120) & 1)) goto next;
-                                if ((fl & 0x400) && !(*(u32 *)(q + 0x120) & 0x30)) goto next;
-                            }
-                        }
-                        if (fl & 0x2000) {
-                            u8 *q = *(u8 **)(p + 0x38);
-                            if (!(*(u32 *)(q + 0x124) & 0x400000)) goto next;
-                            if (fl & 0x200000) {
-                                if ((fl & 0x200) && !(*(u32 *)(q + 0x120) & 1)) goto next;
-                                if ((fl & 0x400) && !(*(u32 *)(q + 0x120) & 0x30)) goto next;
-                            }
+        check:
+            if (fn_8003625C(p, 0) == 0) continue;
+            if (e->flags & 0x80) {
+                if ((e->flags & 0x3000) != 0x3000) {
+                    if (e->flags & 0x1000) {
+                        if (p->unk38->unk124 & 0x400000) continue;
+                        if (e->flags & 0x200000) {
+                            if ((e->flags & 0x200) && !(p->unk38->unk120 & 1)) continue;
+                            if ((e->flags & 0x400) && !(p->unk38->unk120 & 0x30)) continue;
                         }
                     }
-                    if (*(u32 *)(p + 0x120) & 0x800) goto next;
-                    HITA();
-                } else if (fl & 0x100) {
-                    if (!(*(u32 *)(p + 0x120) & 0x800)) goto next;
-                    HITA();
-                } else if (fl & 0x10000) {
-                    u32 r4 = *(u32 *)(p + 0x120);
-                    if (!(r4 & 0x1000)) goto next;
-                    if (fl & 0x20000) {
-                        if (r4 & 0x2800) goto next;
-                        HITB();
-                    } else if (fl & 0x40000) {
-                        if (!(r4 & 0x4000)) goto next;
-                        if (r4 & 0x80000010) goto next;
-                        HITB();
-                    } else {
-                        if (!(r4 & 0x800)) goto next;
-                        HITB();
+                    if (e->flags & 0x2000) {
+                        if (!(p->unk38->unk124 & 0x400000)) continue;
+                        if (e->flags & 0x200000) {
+                            if ((e->flags & 0x200) && !(p->unk38->unk120 & 1)) continue;
+                            if ((e->flags & 0x400) && !(p->unk38->unk120 & 0x30)) continue;
+                        }
+                    }
+                }
+                if (p->unk120 & 0x800) continue;
+                if (p->unk7D8 & 0x8000) continue;
+                if (p->unk7E4 >= i) continue;
+                p->unk7D8 = e->flags;
+                p->unk7DC = e->unk4;
+                p->unk7DE = e->unk6;
+                p->unk7E0 = 0.1 * e->unkC;
+                p->unk7E4 = i;
+            } else if (e->flags & 0x100) {
+                if (!(p->unk120 & 0x800)) continue;
+                if (p->unk7D8 & 0x8000) continue;
+                if (p->unk7E4 >= i) continue;
+                p->unk7D8 = e->flags;
+                p->unk7DC = e->unk4;
+                p->unk7DE = e->unk6;
+                p->unk7E0 = 0.1 * e->unkC;
+                p->unk7E4 = i;
+            } else if (e->flags & 0x10000) {
+                if (!(p->unk120 & 0x1000)) continue;
+                if (e->flags & 0x20000) {
+                    if (p->unk120 & 0x2800) continue;
+                    if (p->unk7EC >= e->unk4) continue;
+                    p->unk7E8 = e->flags;
+                    p->unk7EC = e->unk4;
+                    p->unk7EE = e->unk6;
+                    p->unk7F0 = 0.1 * -e->unkC;
+                    if (p->unk11C & 0x20) {
+                        p->unk7F0 *= 0.5f;
+                    } else if (p->unk11C & 0x40) {
+                        p->unk7F0 = 7.0f * p->unk7F0 / 8.0f;
+                    }
+                } else if (e->flags & 0x40000) {
+                    if (!(p->unk120 & 0x2000)) continue;
+                    if (p->unk120 & 0x80000010) continue;
+                    if (p->unk7EC >= e->unk4) continue;
+                    p->unk7E8 = e->flags;
+                    p->unk7EC = e->unk4;
+                    p->unk7EE = e->unk6;
+                    p->unk7F0 = 0.1 * -e->unkC;
+                    if (p->unk11C & 0x20) {
+                        p->unk7F0 *= 0.5f;
+                    } else if (p->unk11C & 0x40) {
+                        p->unk7F0 = 7.0f * p->unk7F0 / 8.0f;
                     }
                 } else {
-                    if (*(s16 *)(p + 0x504) >= ((s16 *)e)[2]) goto next;
-                    *(u32 *)(p + 0x500) = fl;
-                    *(s16 *)(p + 0x504) = ((s16 *)e)[2];
-                    *(s16 *)(p + 0x506) = ((s16 *)e)[3];
+                    if (!(p->unk120 & 0x800)) continue;
+                    if (p->unk7EC >= e->unk4) continue;
+                    p->unk7E8 = e->flags;
+                    p->unk7EC = e->unk4;
+                    p->unk7EE = e->unk6;
+                    p->unk7F0 = 0.1 * -e->unkC;
+                    if (p->unk11C & 0x20) {
+                        p->unk7F0 *= 0.5f;
+                    } else if (p->unk11C & 0x40) {
+                        p->unk7F0 = 7.0f * p->unk7F0 / 8.0f;
+                    }
                 }
-                goto next;
-            default: break;
+            } else {
+                if (p->unk504 >= e->unk4) continue;
+                p->unk500 = e->flags;
+                p->unk504 = e->unk4;
+                p->unk506 = e->unk6;
             }
-            if (!(*(u32 *)(p + 0x20) & 0xf0) && fn_8003625C(p, 0) == 0) {
-                inp &= ~0x40;
-            }
-            if (n[4] != (inp & n[3])) goto fail;
-            if (s[0] == 0) {
-                s[0] = 1;
-                s[3] = 0;
-                s[2] = 0;
-                s[1] = 0;
-            }
-            s[1]++;
-            if (s[1] < n[0]) {
-                s[3]++;
-                if (s[3] >= (s16)e[2]) s[0] = 0;
-                break;
-            }
-            s[0]++;
-            s[1] = 0;
-            s[2] = 0;
             continue;
-        fail:
-            if (s[0] != 0) {
-                s[2]++;
-                if (s[2] >= n[1]) s[0] = 0;
-                s[3]++;
-                if (s[3] >= (s16)e[2]) s[0] = 0;
-            }
+        case 0:
+            inp = p->unk36E;
+            break;
+        case 1:
+            inp = p->unk370;
+            break;
+        case 2:
+            inp = p->unk376;
+            break;
+        case 3:
+            inp = p->unk37A;
+            break;
+        case 4:
+            inp = p->unk378;
+            break;
+        case 5:
+            inp = (p->unk36E & 0xF) | (p->unk370 & 0x270);
+            break;
+        case 6:
+            inp = (p->unk36E & 0xF) | (p->unk370 & 0x270);
+            if (inp & 0x200) break;
+            goto fail;
+        case 7:
+            inp = (p->unk36E & 0xF) | (p->unk376 & 0x270);
+            break;
+        case 8:
+            inp = (p->unk36E & 0x4F) | (p->unk370 & 0x230);
             break;
         }
-    next:;
+        if (!(p->unk20 & 0xF0) && fn_8003625C(p, 0) == 0) {
+            inp &= ~0x40;
+        }
+        if (n->value == (inp & n->mask)) {
+            if (s->step == 0) {
+                s->step++;
+                s->held = s->missed = s->total = 0;
+            }
+            s->held++;
+            if (s->held >= n->hold) {
+                s->step++;
+                s->held = 0;
+                s->missed = 0;
+                goto retry;
+            }
+            s->total++;
+            if (s->total >= e->limit) {
+                s->step = 0;
+            }
+        } else {
+        fail:
+            if (s->step != 0) {
+                s->missed++;
+                if (s->missed >= n->maxMiss) {
+                    s->step = 0;
+                }
+                s->total++;
+                if (s->total >= e->limit) {
+                    s->step = 0;
+                }
+            }
+        }
     }
 }
 
