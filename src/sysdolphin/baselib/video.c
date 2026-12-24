@@ -38,6 +38,64 @@ extern u8 lbl_801F9AA0[];
 extern void HSD_VICopyEFB2XFBPtr(void *, s32, s32);
 typedef struct { u8 pad[0x1400]; Ent5C ent[3]; u8 pad2[0x1578 - 0x1400 - 3 * 0x60]; s32 f1578; u8 f157C[0x60]; } G5C;
 
+#include "dolphin/gx/GXStruct.h"
+
+typedef struct _HSD_VIStatus {
+    GXRenderModeObj rmode;
+    s32 black;
+    u8 vf;
+    s32 gamma;
+    GXColor clear_clr;
+    s32 clear_z;
+    u8 update_clr;
+    u8 update_alpha;
+    u8 update_z;
+} HSD_VIStatus;
+
+typedef struct _HSD_VIStatusAll {
+    HSD_VIStatus vi;
+    u8 chg_flag;
+} HSD_VIStatusAll;
+
+typedef struct _HSD_VIInfo {
+    HSD_VIStatusAll current;
+    struct {
+        void *buffer;
+        s32 status;
+        HSD_VIStatusAll vi_all;
+    } xfb[3];
+    struct {
+        s32 status;
+        HSD_VIStatusAll vi_all;
+    } efb;
+    s32 nb_xfb;
+    void (*pre_cb)(s32);
+    void (*post_cb)(s32);
+    struct {
+        s32 waiting;
+        s32 arg;
+        void (*cb)(s32);
+    } drawdone;
+    struct {
+        s32 frame_period;
+        s32 frame_renew;
+    } perf;
+} HSD_VIInfo;
+
+/* lbl_801F9AA0: the copy buffer for mode 2, then the video state (lbl_801FAEA0). */
+typedef struct _HSD_VIWork {
+    u8 garbage[0x1400];
+    HSD_VIInfo info;
+} HSD_VIWork;
+
+static inline s32 HSD_VISearchXFBByStatus(HSD_VIInfo *info, s32 status) {
+    s32 i;
+    for (i = 0; i < 3; i++) {
+        if (info->xfb[i].status == status) return i;
+    }
+    return -1;
+}
+
 static inline s32 find5CE(Ent5C *e, s32 st) {
     s32 i;
     for (i = 0; i < 3; i++) {
