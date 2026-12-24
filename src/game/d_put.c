@@ -4525,19 +4525,12 @@ void fn_800AE328(u8 *arg0, void *arg1) {
     }
 }
 
-static inline void effLineBegin(u8 *node, void *mtx, u8 prev) {
-    void fn_800A497C(s32, s32, s32, s32, s32);
-    void GXLoadPosMtxImm(void *, s32);
-    if (prev != 1 && prev != 2 && prev != 6) {
-        fn_800A497C(0, 0, 0, 0, 0);
-        GXLoadPosMtxImm(mtx, 0);
-        GXSetLineWidth(node[7], 5);
-        GXBegin(0xA8, 0, 2);
-    }
-}
-
 static inline void effDrawLine(u8 *node, void *mtx, u8 prev) {
-    effLineBegin(node, mtx, prev);
+    void GXLoadPosMtxImm(void *, s32);
+    effLineSetup(prev);
+    GXLoadPosMtxImm(mtx, 0);
+    GXSetLineWidth(node[7], 5);
+    GXBegin(0xA8, 0, 2);
     GXPosition3f32_(*(f32 *)(node + 8), *(f32 *)(node + 0xC), *(f32 *)(node + 0x10));
     GXWGFifoF.u32 = *(u32 *)(node + 0x20);
     GXTexCoord2f32_(0.0f, 0.0f);
@@ -4548,13 +4541,15 @@ static inline void effDrawLine(u8 *node, void *mtx, u8 prev) {
 
 void fn_800AE6FC(u8 *arg0, u32 arg1) {
     extern u8 lbl_80196940[];
-    extern u32 *lbl_801FF70C;
+    extern EffList *lbl_801FF70C;
     extern u32 lbl_801FF700;
     void GXSetCurrentMtx(s32);
     void *HSD_CObjGetViewingMtxPtr();
     void *HSD_CObjGetCurrent();
     void fn_800A561C(s32, s32);
     void HSD_StateInvalidate(s32);
+    void fn_80013B80(void);
+    void fn_80013BC4(void);
     void GXSetTevSwapModeTable(s32, s32, s32, s32, s32);
     void GXSetTevSwapMode(s32, s32, s32);
     void GXSetTevDirect(s32);
@@ -4564,63 +4559,72 @@ void fn_800AE6FC(u8 *arg0, u32 arg1) {
     void fn_800ADECC(void *, void *, u8);
     void fn_800AE160(void *, void *, u8);
     void fn_800AE328(void *, void *, u8);
-    u8 *node;
+    EffList *list;
+    EffNode *node;
     u8 prev;
     void *p;
     u8 *base = lbl_80196940;
     if (arg1 == 2) {
-        node = *(u8 **)(arg0 + 0x2c);
+        list = *(EffList **)(arg0 + 0x2c);
         setVtxDescList((s32 *)(base + 0x294));
         GXSetCurrentMtx(0);
-        if ((s32)(lbl_801FF70C != NULL ? (*lbl_801FF70C & 1) : 0) != 0) {
+        if ((s32)(lbl_801FF70C != NULL ? (lbl_801FF70C->flags & 1) : 0) != 0) {
             p = HSD_CObjGetViewingMtxPtr(*(s32 *)(base + 0x1c0));
-            node = *(u8 **)(node + 0xc);
+            node = list->head1;
         } else {
             HSD_CObjGetCurrent();
             p = HSD_CObjGetViewingMtxPtr();
-            node = *(u8 **)(node + 4);
+            node = list->head0;
         }
         prev = 0;
-        for (; node != NULL; node = *(u8 **)node) {
-            if (node[6] != 0) {
-                if ((u8)*(u16 *)(node + 4) != 0) {
-                    fn_800A561C((u8)*(u16 *)(node + 4), -1);
+        for (; node != NULL; node = node->next) {
+            if (node->active != 0) {
+                if ((u8)node->flags != 0) {
+                    fn_800A561C((u8)node->flags, -1);
                 } else if (!(lbl_801FF700 & 0x80)) {
                     fn_800A561C(0x14, 1);
                 }
-                switch (node[6]) {
+                switch (node->active) {
                 case 1:
-                    effDrawLine(node, p, prev);
+                    effDrawLine((u8 *)node, p, prev);
                     break;
                 case 2:
                     fn_800AD4FC(node, p, prev);
                     break;
-                case 3:
-                    effXluBegin((EffTex *)(node + 0x26), node);
+                case 3: {
+                    u16 *tex;
+                    if (*(tex = &node->h26) == 0 && (node->hi & 0xF0)) fn_80013BC4();
                     fn_800AD608(node, p, prev);
-                    effXluEnd((EffTex *)(node + 0x26), node);
+                    if (*tex == 0 && (node->hi & 0xF0)) fn_80013B80();
                     break;
-                case 4:
-                    effXluBegin((EffTex *)(node + 0x16), node);
+                }
+                case 4: {
+                    u16 *tex;
+                    if (*(tex = &((EffMesh *)node)->h16) == 0 && (node->hi & 0xF0)) fn_80013BC4();
                     fn_800ADC38(node, p, prev);
-                    effXluEnd((EffTex *)(node + 0x16), node);
+                    if (*tex == 0 && (node->hi & 0xF0)) fn_80013B80();
                     break;
-                case 5:
-                    effXluBegin((EffTex *)(node + 0x16), node);
+                }
+                case 5: {
+                    u16 *tex;
+                    if (*(tex = &((EffMesh *)node)->h16) == 0 && (node->hi & 0xF0)) fn_80013BC4();
                     fn_800ADECC(node, p, prev);
-                    effXluEnd((EffTex *)(node + 0x16), node);
+                    if (*tex == 0 && (node->hi & 0xF0)) fn_80013B80();
                     break;
+                }
                 case 6:
                     fn_800AE160(node, p, prev);
                     break;
-                case 7:
-                    effXluBegin((EffTex *)(node + 0x26), node);
+                case 7: {
+                    u16 *tex;
+                    if (*(tex = &node->h26) == 0 && (node->hi & 0xF0)) fn_80013BC4();
                     fn_800AE328(node, p, prev);
-                    effXluEnd((EffTex *)(node + 0x26), node);
+                    if (*tex == 0 && (node->hi & 0xF0)) fn_80013B80();
                     break;
                 }
+                }
             }
-            prev = node[6];
+            prev = node->active;
         }
         HSD_StateInvalidate(-1);
         lbl_801FF700 &= ~0x90;
