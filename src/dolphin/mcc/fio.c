@@ -13,7 +13,9 @@ typedef struct OSCtx { u32 gpr[32]; u32 cr, lr, ctr, xer; double fpr[32]; u32 fp
 static inline u16 fioSwap16(u16 n) {
     return ((n & 0xFF) << 8) | ((n & 0xFF00) >> 8);
 }
-#define FIO_SWAP32(n) (fioSwap16((n) >> 16) | (fioSwap16(n) << 16))
+static inline u32 fioSwap32(u32 n) {
+    return fioSwap16(n >> 16) | (fioSwap16(n) << 16);
+}
 typedef struct FIOPacketHeader {
     u32 length;
     u16 result;
