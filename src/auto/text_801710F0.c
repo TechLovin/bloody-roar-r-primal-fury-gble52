@@ -201,6 +201,26 @@ typedef struct AdpcmWork {
         (ST)->index = w.index; \
     } while (0)
 
+static inline s16 AdpcmDecodeHigh(AdpcmState *st, u8 code) {
+    s32 index;
+    s32 pred;
+    s32 step;
+    s32 diff;
+
+    ADPCM_DECODE_NIBBLE(st, code >> 4);
+    return pred;
+}
+
+static inline s16 AdpcmDecodeLow(AdpcmState *st, u8 code) {
+    s32 index;
+    s32 pred;
+    s32 step;
+    s32 diff;
+
+    ADPCM_DECODE_NIBBLE(st, code & 0xF);
+    return pred;
+}
+
 static inline s16 AdpcmDecodeSample(AdpcmState *st, u8 code) {
     s32 index = st->index;
     s32 pred = st->pred;
