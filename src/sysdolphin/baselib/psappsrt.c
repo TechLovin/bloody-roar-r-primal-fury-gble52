@@ -45,8 +45,6 @@ extern void HSD_Free(void *);
 s32 psRemoveGeneratorSRT(struct RcObj *);
 extern u16 lbl_80200054;
 extern u16 lbl_802000DC;
-extern f32 lbl_80202000;
-extern f32 lbl_80202004;
 s32 psInitAppSRT(s32 arg0, s32 arg1) {
     s32 n = 0;
     PoolObj *p;
