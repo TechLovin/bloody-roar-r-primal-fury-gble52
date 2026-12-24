@@ -12153,6 +12153,7 @@ void fn_8014E624(u8 *arg0, f32 *arg1, f32 *arg2) {
     }
 }
 
+#pragma dont_inline on
 f32 fn_8014E7E8(f32 d) {
     extern f32 lbl_80201C20;
     extern f64 lbl_80201C28;
@@ -12168,6 +12169,7 @@ f32 fn_8014E7E8(f32 d) {
     }
     return d;
 }
+#pragma dont_inline reset
 
 extern char lbl_801A6A04[];
 extern u8 lbl_801FF18C;
@@ -14026,22 +14028,17 @@ static inline f32 splineLength80152800(f32 *p, f32 a, f32 b) {
 }
 #pragma inline_depth(1)
 f32 fn_80152800(SplineData *s, f32 x) {
-    s32 j;
-    f32 *p;
-    s32 i = 0;
-    f32 lo = 0.0f;
-    f32 hi = 1.0f;
+    s32 i;
+    f32 *k;
+    f32 lo;
+    f32 hi;
     f32 t;
     f32 rem;
-    f32 step;
-    f32 sum;
-    f32 u;
-    f32 fa;
-    f32 fb;
-    f32 len;
     f32 d;
-    f32 *k;
 
+    i = 0;
+    lo = 0.0f;
+    hi = 1.0f;
     if (x <= lo) {
         return lo;
     }
@@ -14062,22 +14059,9 @@ f32 fn_80152800(SplineData *s, f32 x) {
     case 3:
         rem = s->scale * (x - s->knots[i]);
         while (d = lo - hi, (d < 0.0f ? -d : d) >= 0.0001f) {
+            f32 len;
             t = (lo + hi) * 0.5f;
-            p = s->coef[i];
-            step = (t - lo) * 0.125f;
-            u = lo + step;
-            sum = 0.0f;
-            for (j = 2; j <= 8; j++) {
-                if ((j & 1) == 0) {
-                    sum += 4.0f * splineSpeed80152800(p, u);
-                } else {
-                    sum += 2.0f * splineSpeed80152800(p, u);
-                }
-                u += step;
-            }
-            fa = splineSpeed80152800(p, lo);
-            fb = splineSpeed80152800(p, t);
-            len = (step * (sum + fa + fb)) / 3.0f;
+            len = splineLength80152800(s->coef[i], lo, t);
             if (rem < 0.0001f + len) {
                 hi = t;
             } else {
@@ -21053,11 +21037,12 @@ void fn_80163B40(u8 *arg0, f32 x, f32 y, f32 w, f32 h) {
     *(volatile u8 *)0xCC008000 = r6;
 }
 
-f32 fn_80163C24(int ch, s32 *cp, f32 px, f32 py) {
-    u8 *c = (u8 *)cp;
-    int idx;
-    u8 *p;
+f32 fn_80163C24(int ch, s32 *col, f32 px, f32 py) {
+    u8 *g;
     int i;
+    u8 *cp = (u8 *)col;
+    int idx;
+    s32 pad[4];
     if (ch >= '0' && ch <= '9') {
         idx = ch - '0';
     } else if (ch >= 'A' && ch <= 'Z') {
@@ -21067,43 +21052,21 @@ f32 fn_80163C24(int ch, s32 *cp, f32 px, f32 py) {
     } else {
         switch (ch) {
         case '.': {
-            f32 sx, sy, x, y;
-            u8 r0, r4, r5, r6;
+            f32 sx;
             fn_80119668(0xB8, 0, 1);
             sx = lbl_801FF3D8;
-            x = 0.3 * sx + px;
-            sy = lbl_801FF3DC;
-            y = 0.9 * sy + py;
-            *(volatile f32 *)0xCC008000 = x;
-            *(volatile f32 *)0xCC008000 = y;
-            r6 = c[3]; r5 = c[2]; r4 = c[1]; r0 = c[0];
-            *(volatile u8 *)0xCC008000 = r0;
-            *(volatile u8 *)0xCC008000 = r4;
-            *(volatile u8 *)0xCC008000 = r5;
-            *(volatile u8 *)0xCC008000 = r6;
+            GXPos163_(0.3 * sx + px, 0.9 * lbl_801FF3DC + py);
+            GXCol163_(cp[0], cp[1], cp[2], cp[3]);
             return sx;
         }
         case ':': {
-            f32 sx, sy;
-            f64 k3 = 0.3;
-            f64 k7 = 0.7;
-            u8 r0, r4, r5, r6;
+            f32 sx;
             fn_80119668(0xB8, 0, 2);
             sx = lbl_801FF3D8;
-            sy = lbl_801FF3DC;
-            *(volatile f32 *)0xCC008000 = k3 * sx + px;
-            *(volatile f32 *)0xCC008000 = k3 * sy + py;
-            r6 = c[3]; r5 = c[2]; r4 = c[1]; r0 = c[0];
-            *(volatile u8 *)0xCC008000 = r0;
-            *(volatile u8 *)0xCC008000 = r4;
-            *(volatile u8 *)0xCC008000 = r5;
-            *(volatile u8 *)0xCC008000 = r6;
-            *(volatile f32 *)0xCC008000 = k3 * sx + px;
-            *(volatile f32 *)0xCC008000 = k7 * sy + py;
-            *(volatile u8 *)0xCC008000 = r0;
-            *(volatile u8 *)0xCC008000 = r4;
-            *(volatile u8 *)0xCC008000 = r5;
-            *(volatile u8 *)0xCC008000 = r6;
+            GXPos163_(0.3 * sx + px, 0.3 * lbl_801FF3DC + py);
+            GXCol163_(cp[0], cp[1], cp[2], cp[3]);
+            GXPos163_(0.3 * sx + px, 0.7 * lbl_801FF3DC + py);
+            GXCol163_(cp[0], cp[1], cp[2], cp[3]);
             return sx;
         }
         case '-': idx = 36; break;
@@ -21121,32 +21084,16 @@ f32 fn_80163C24(int ch, s32 *cp, f32 px, f32 py) {
             return lbl_801FF3D8;
         }
     }
-    p = lbl_801A7DD0[idx];
-    for (i = 0; i < 41 && p[i] != 0xFF; ) {
-        u8 a = p[i++];
-        u8 b = p[i++];
-        u8 r0, r4, r5, r6;
-        f32 sx, sy, ax, ay, bx, by;
+    g = lbl_801A7DD0[idx];
+    i = 0;
+    while (i < 41 && g[i] != 0xFF) {
+        u8 a = g[i++];
+        u8 b = g[i++];
         fn_80119668(0xA8, 0, 2);
-        sx = lbl_801FF3D8;
-        sy = lbl_801FF3DC;
-        ax = (f32)(a >> 4);
-        ay = (f32)(a & 0xF);
-        bx = (f32)(b >> 4);
-        by = (f32)(b & 0xF);
-        *(volatile f32 *)0xCC008000 = sx * (0.11f * ax) + px;
-        *(volatile f32 *)0xCC008000 = sy * (0.11f * ay) + py;
-        r5 = c[3]; r4 = c[2]; r6 = c[1]; r0 = c[0];
-        *(volatile u8 *)0xCC008000 = r0;
-        *(volatile u8 *)0xCC008000 = r6;
-        *(volatile u8 *)0xCC008000 = r4;
-        *(volatile u8 *)0xCC008000 = r5;
-        *(volatile f32 *)0xCC008000 = sx * (0.11f * bx) + px;
-        *(volatile f32 *)0xCC008000 = sy * (0.11f * by) + py;
-        *(volatile u8 *)0xCC008000 = r0;
-        *(volatile u8 *)0xCC008000 = r6;
-        *(volatile u8 *)0xCC008000 = r4;
-        *(volatile u8 *)0xCC008000 = r5;
+        GXPos163_(lbl_801FF3D8 * (0.11f * (f32)(a >> 4)) + px, lbl_801FF3DC * (0.11f * (f32)(a & 15)) + py);
+        GXCol163_(cp[0], cp[1], cp[2], cp[3]);
+        GXPos163_(lbl_801FF3D8 * (0.11f * (f32)(b >> 4)) + px, lbl_801FF3DC * (0.11f * (f32)(b & 15)) + py);
+        GXCol163_(cp[0], cp[1], cp[2], cp[3]);
     }
     return lbl_801FF3D8;
 }
