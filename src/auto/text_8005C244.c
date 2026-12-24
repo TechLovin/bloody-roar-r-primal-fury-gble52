@@ -143,17 +143,6 @@ typedef struct Unlocks12C { u8 pad0[0x24]; u32 f24; } Unlocks12C;
 #define SLOT_HIDDEN(i, f) (((i) == 4 && !((f) & 8)) || (i) == 5 || ((i) == 7 && !((f) & 4)) || ((i) == 9 && !((f) & 1)) || ((i) == 14 && !((f) & 2)))
 
 /* GUESS: inlined in fn_80063D64 */
-static inline s32 prevSlot(s32 sel) {
-    u32 flags = UNLOCKS;
-    do {
-        sel--;
-        if (sel < 0) {
-            sel = 17;
-        }
-    } while (sel <= 0 || SLOT_HIDDEN(sel, flags));
-    return sel;
-}
-
 static inline s32 prevVisibleSlot(s32 sel, u32 flags) {
     do {
         sel--;
@@ -713,7 +702,7 @@ s32 fn_8005D224(s32 arg0) {
     extern s16 lbl_801AA12C[];
     extern u8 lbl_801AA6A0[];
     s16 *rt = lbl_801AC6B0;
-    PadRow *s;
+    s16 *s;
     u32 *f;
     s32 i;
     switch (arg0) {
@@ -728,16 +717,17 @@ s32 fn_8005D224(s32 arg0) {
         break;
     case 2:
         for (i = 0; i < 4; i++) {
-            s = getPadRow((PadCfg *)rt, i);
-            ((PadSave *)lbl_801AA6A0)->maps[i].v[0] = fn_8005CC60(1, s->v[1]);
-            ((PadSave *)lbl_801AA6A0)->maps[i].v[1] = fn_8005CC60(1, s->v[0]);
-            ((PadSave *)lbl_801AA6A0)->maps[i].v[2] = fn_8005CC60(1, s->v[2]);
-            ((PadSave *)lbl_801AA6A0)->maps[i].v[3] = fn_8005CC60(1, s->v[3]);
-            ((PadSave *)lbl_801AA6A0)->maps[i].v[4] = fn_8005CC60(1, s->v[4]);
-            ((PadSave *)lbl_801AA6A0)->maps[i].v[5] = fn_8005CC60(1, s->v[5]);
-            ((PadSave *)lbl_801AA6A0)->maps[i].v[6] = fn_8005CC60(1, s->v[6]);
-            ((PadSave *)lbl_801AA6A0)->maps[i].v[7] = fn_8005CC60(1, s->v[7]);
-            lbl_801AA12C[0x24 + i] = s->v[8];
+            s = rt + i * 9;
+            s += 0x16;
+            ((PadSave *)lbl_801AA6A0)->maps[i].v[0] = fn_8005CC60(1, s[1]);
+            ((PadSave *)lbl_801AA6A0)->maps[i].v[1] = fn_8005CC60(1, s[0]);
+            ((PadSave *)lbl_801AA6A0)->maps[i].v[2] = fn_8005CC60(1, s[2]);
+            ((PadSave *)lbl_801AA6A0)->maps[i].v[3] = fn_8005CC60(1, s[3]);
+            ((PadSave *)lbl_801AA6A0)->maps[i].v[4] = fn_8005CC60(1, s[4]);
+            ((PadSave *)lbl_801AA6A0)->maps[i].v[5] = fn_8005CC60(1, s[5]);
+            ((PadSave *)lbl_801AA6A0)->maps[i].v[6] = fn_8005CC60(1, s[6]);
+            ((PadSave *)lbl_801AA6A0)->maps[i].v[7] = fn_8005CC60(1, s[7]);
+            lbl_801AA12C[0x24 + i] = s[8];
         }
         break;
     case 3:
