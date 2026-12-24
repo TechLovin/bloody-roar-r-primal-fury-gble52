@@ -892,11 +892,10 @@ void fn_800B848C(u8 *arg0, B8288Ent *arg1, s32 arg2) {
 }
 
 static inline void angleToDir(f32 *out, s32 a, s32 b) {
-    f32 *tbl = lbl_801FF46C;
-    f32 sa = tbl[a & 0x3FFF];
-    f32 ca = tbl[(a + 0x1000) & 0x3FFF];
-    f32 cb = tbl[(b + 0x1000) & 0x3FFF];
-    f32 sb = tbl[b & 0x3FFF];
+    f32 sa = lbl_801FF46C[a & 0x3FFF];
+    f32 ca = lbl_801FF46C[(a + 0x1000) & 0x3FFF];
+    f32 cb = lbl_801FF46C[(b + 0x1000) & 0x3FFF];
+    f32 sb = lbl_801FF46C[b & 0x3FFF];
     out[0] = ca;
     out[1] = sa * cb;
     out[2] = sa * sb;
@@ -942,13 +941,11 @@ void fn_800B86AC(char *arg0, char *arg1, s32 arg2, f32 *arg3) {
     extern f32 fn_80017730(LstHead *);
     extern void fn_800B0BC8(f32 *, void *, f32 *);
     extern f32 PSVECMag(void *);
-    extern s32 fn_80006854(f32, f32);
     extern char lbl_801AA480[];
     extern u8 lbl_801A8D78[];
     extern char *lbl_801FF778;
     extern f32 lbl_802011F8;
     extern f32 lbl_80201200;
-    extern f32 lbl_80201288;
     extern f32 lbl_8020128C;
     extern f32 lbl_802012B4;
     s16 *p;
@@ -961,12 +958,10 @@ void fn_800B86AC(char *arg0, char *arg1, s32 arg2, f32 *arg3) {
     f32 v[4];
     f32 w[4];
     f32 k;
-    f32 y;
     f32 len;
     u32 flags;
     s32 a;
     s32 b;
-    f32 *tbl;
 
     if (*(u32 *)(arg0 + 0x104) != 0 && (*(u32 *)(arg1 + 4) & 0x40000000)) {
         flags = *(u32 *)(lbl_801FF778 + 0x120);
@@ -994,10 +989,7 @@ void fn_800B86AC(char *arg0, char *arg1, s32 arg2, f32 *arg3) {
                         v[1] *= len;
                         v[2] *= len;
                     }
-                    y = v[1];
-                    v[1] = lbl_80201288 * (f32)fn_80006854(v[2], y);
-                    v[0] = lbl_80201288 * (f32)fn_80006854(sqrtf_800B86AC(y * y + v[2] * v[2]), v[0]);
-                    v[2] = lbl_802011F8;
+                    dirToAngle(v, v);
                     k = lbl_802012B4 * PSVECMag(w);
                     if (!(*(u32 *)(arg1 + 4) & 0x20000000)) {
                         v[1] = *(f32 *)(arg1 + 0x54);
@@ -1006,8 +998,7 @@ void fn_800B86AC(char *arg0, char *arg1, s32 arg2, f32 *arg3) {
                     yi = (s32)(lbl_8020128C * v[1]);
                     a = (xi + 2) >> 2;
                     b = (yi + 2) >> 2;
-                    tbl = lbl_801FF46C;
-                    angleToDirTbl(w, tbl, a, b);
+                    angleToDirTbl(w, lbl_801FF46C, a, b);
                     w[3] = v[3];
                     fn_800B0BC8(w, m, w);
                     w[0] *= k;
