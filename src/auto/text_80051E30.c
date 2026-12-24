@@ -857,13 +857,12 @@ s32 fn_80054C10(void *arg0, s32 idx) {
     }
 }
 
-s32 fn_80054CF8(void *arg0, void *arg1, s32 arg2) {
+s32 fn_80054CF8(void *arg0, MenuSprites *menu, s32 arg2) {
     extern char lbl_80180428[];
     extern s32 lbl_801FE41C;
     extern s32 lbl_801FE420;
     extern s32 lbl_801FE424;
     extern s32 lbl_801FE45C;
-    MenuSprites *menu = arg1;
     char *b = lbl_80180428;
     s32 x;
     s32 y;
@@ -1736,66 +1735,24 @@ static inline void moveRightIcon(Par57A80 *par, Vec5664C *ring, s32 idx, s32 n) 
     icon->unk8 |= 0x1004;
 }
 
-/* Turns the left ring so that entry sel is in front; hidden entries take no position. */
-static inline void turnLeftRing(A53DAC *obj, Par57A80 *par, Vec5664C *ring, s32 sel) {
-    s32 idx, i, n;
+/* Entry i places after sel on the ring. */
+static inline s32 ringNext(s32 sel, s32 i) {
+    s32 idx = sel + i;
 
-    if (par->unk148 & 1) {
-        for (i = 0, n = 0; i < 19; i++, n++) {
-            idx = sel + i;
-            if (idx >= 19) {
-                idx -= 19;
-            }
-            if (obj->tbl[idx] & 0x1000) {
-                n--;
-            } else {
-                moveLeftIcon(par, ring, idx, n);
-            }
-        }
-    } else {
-        for (i = 0, n = 0; i < 19; i++, n++) {
-            idx = sel - i;
-            if (idx < 0) {
-                idx += 19;
-            }
-            if (obj->tbl[idx] & 0x1000) {
-                n--;
-            } else {
-                moveLeftIcon(par, ring, idx, n);
-            }
-        }
+    if (idx >= 19) {
+        idx -= 19;
     }
+    return idx;
 }
 
-/* Turns the right ring so that entry sel is in front; hidden entries take no position. */
-static inline void turnRightRing(A53DAC *obj, Par57A80 *par, Vec5664C *ring, s32 sel) {
-    s32 idx, i, n;
+/* Entry i places before sel on the ring. */
+static inline s32 ringPrev(s32 sel, s32 i) {
+    s32 idx = sel - i;
 
-    if (par->unk148 & 1) {
-        for (i = 0, n = 0; i < 19; i++, n++) {
-            idx = sel + i;
-            if (idx >= 19) {
-                idx -= 19;
-            }
-            if (obj->tbl[idx] & 0x1000) {
-                n--;
-            } else {
-                moveRightIcon(par, ring, idx, n);
-            }
-        }
-    } else {
-        for (i = 0, n = 0; i < 19; i++, n++) {
-            idx = sel - i;
-            if (idx < 0) {
-                idx += 19;
-            }
-            if (obj->tbl[idx] & 0x1000) {
-                n--;
-            } else {
-                moveRightIcon(par, ring, idx, n);
-            }
-        }
+    if (idx < 0) {
+        idx += 19;
     }
+    return idx;
 }
 
 s32 fn_80057A80(void *a0, void *a1, s32 slot, s32 pad) {
