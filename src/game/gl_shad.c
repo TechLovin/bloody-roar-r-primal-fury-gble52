@@ -585,11 +585,7 @@ s32 fn_8001B978(char *p) {
     return ret;
 }
 
-extern f32 lbl_80200378;
-extern f32 lbl_8020037C;
 s32 fn_8001BD6C(void *arg0, s32 arg1) {
-    extern f32 lbl_80200378;
-    extern f32 lbl_8020037C;
     u32 old;
     u32 v;
     s32 ret;
