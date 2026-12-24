@@ -274,24 +274,6 @@ typedef struct N8014A620 {
     u32 f7C;
     s32 f80;
 } N8014A620;
-extern void HSD_JObjAddAnimAll(N8014A620 *, N8014A620 *, N8014A620 *, N8014A620 *);
-
-static inline void walk8014A620(N8014A620 *p, N8014A620 *a, N8014A620 *b, N8014A620 *e) {
-    N8014A620 *d;
-    if (!(p->f14 & 0x1000)) {
-        d = p->f10;
-        a = a != NULL ? a->f0 : NULL;
-        b = b != NULL ? b->f0 : NULL;
-        e = e != NULL ? e->f0 : NULL;
-        while (d != NULL) {
-            HSD_JObjAddAnimAll(d, a, b, e);
-            d = d->f8;
-            a = a != NULL ? a->f4 : NULL;
-            b = b != NULL ? b->f4 : NULL;
-            e = e != NULL ? e->f4 : NULL;
-        }
-    }
-}
 
 typedef struct Obj8013F8EC {
     char pad[0x14];
@@ -1999,15 +1981,6 @@ extern void *HSD_RObjGetByType(void *, u32, u32);
 extern f32 lbl_80201BD8;
 extern void HSD_RObjUpdateAll(void *, s32, void (*)(s32, s32, void *));
 void HSD_JObjSetupMatrixSub(void *arg0) {
-    volatile f32 y;
-    f32 sp28[3];
-    f32 sp1C[3];
-    f32 sp10[3];
-    f32 d;
-    f64 r;
-    f32 s;
-    O8014D598b *b;
-    void *p;
     O8014D598 *o = arg0;
 
     ((void (*)(void *))((void **)o->vt)[0x40 / 4])(arg0);
@@ -2021,37 +1994,7 @@ void HSD_JObjSetupMatrixSub(void *arg0) {
             resolveIKJoint2(arg0);
             break;
         case 0x600000:
-            b = o->fC;
-            s = lbl_80201BE8;
-            if (b != NULL) {
-                p = HSD_RObjGetByType((void *) b->f80, 0x40000000, 0);
-                if (p != NULL) {
-                    sp1C[0] = b->f50;
-                    sp1C[1] = b->f60;
-                    sp1C[2] = b->f70;
-                    sp10[0] = b->f44;
-                    sp10[1] = b->f54;
-                    sp10[2] = b->f64;
-                    d = lbl_80201BE8 / (lbl_80201C04 + PSVECDotProduct(sp10, sp10));
-                    if (d > lbl_80201BD8) {
-                        r = __frsqrte(d);
-                        r = lbl_80201BF0 * r * (lbl_80201C08 - ((f64) d * (r * r)));
-                        r = lbl_80201BF0 * r * (lbl_80201C08 - ((f64) d * (r * r)));
-                        r = lbl_80201BF0 * r * (lbl_80201C08 - ((f64) d * (r * r)));
-                        y = (f32) ((f64) d * r);
-                        d = y;
-                    }
-                    PSVECScale(sp10, sp10, d);
-                    if (b->f74 != NULL) {
-                        s = *b->f74;
-                    }
-                    PSVECScale(sp10, sp10, ((f32 *) p)[2] * s);
-                    PSVECAdd(sp1C, sp10, sp28);
-                    o->f50 = sp28[0];
-                    o->f60 = sp28[1];
-                    o->f70 = sp28[2];
-                }
-            }
+            resolveIKEffector(arg0);
             break;
         default:
             if (o->f80 != 0 && arg0 != NULL && o->f80 != 0) {
