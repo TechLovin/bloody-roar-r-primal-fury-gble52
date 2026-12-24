@@ -464,7 +464,7 @@ void HSD_TExpColorInSub(s32 *base, s32 type, s32 ptrv, s32 idx) {
             ok = 1;
             if (type != 1 && type != 5) ok = 0;
             if (ok == 0) {
-                __assert(&lbl_801FF370, 0x209, tab + 0x74);
+                __assert(&lbl_801FF370, 0x209, "sel == HSD_TE_RGB || sel == HSD_TE_A");
             }
             ok = 1;
             c = 1;
