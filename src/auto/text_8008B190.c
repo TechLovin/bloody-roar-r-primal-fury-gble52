@@ -94,6 +94,13 @@ void fn_800132CC(u8 *);
 extern s32 fn_8001A3C4(s32, s32);
 void fn_8008B190(void);
 void fn_8008B204(void);
+
+static inline void vecScale_8008C154(f32 *v, f32 s) {
+    v[0] *= s;
+    v[1] *= s;
+    v[2] *= s;
+}
+
 void fn_8008B190(void) {
     extern void *fn_8001A3C4(void *, s32);
     extern u8 lbl_80188450[];
