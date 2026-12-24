@@ -923,8 +923,8 @@ static inline void slot_concat(char *o, char *s, char *m) {
 }
 
 /* Build the slot's local matrix from its transform. */
-static inline void slot_setup(char *s, char *m) {
-    fn_80010A64(m, s, *(char **)(s + 0xA4) + 0xCC);
+static inline void slot_setup(EOwner *o, int i) {
+    fn_80010A64(o->slots[i].obj, &o->slots[i], *(char **)((char *)&o->slots[i] + 0xA4) + 0xCC);
 }
 
 static inline void slot_apply_root(char *o) {
@@ -989,7 +989,7 @@ static inline void mtx_rot_x(f32 *mtx, s32 angle) {
     mtx[11] = 0.0f;
 }
 
-void fn_80011B38(char *o, s32 angle) {
+void fn_80011B38(char *o, int angle) {
     f32 x, y, z;
     char *s = *(char **)(o + 0x38);
     char *m = *(char **)(s + 0xA8);
@@ -1002,11 +1002,8 @@ void fn_80011B38(char *o, s32 angle) {
     y = *(f32 *)(m + 0x60);
     z = *(f32 *)(m + 0x70);
     if (*(u32 *)o & 0x400) {
-        s32 rot = angle;
-        f32 sn, cs;
-        rot = -rot;
-        sn = tbl_sin(rot);
-        cs = tbl_cos(rot);
+        f32 sn = tbl_sin(-angle);
+        f32 cs = tbl_cos(-angle);
         *(f32 *)(o + 0x9C) = cs;
         *(f32 *)(o + 0xA0) = 0.0f;
         *(f32 *)(o + 0xA4) = sn;
@@ -1031,15 +1028,12 @@ void fn_80011B38(char *o, s32 angle) {
             **(u32 **)(o + 0x38) &= ~0x1D0;
             s2 = *(char **)(o + 0x38);
             m2 = *(char **)(s2 + 0xA8);
-            slot_setup(s2, m2);
+            fn_80010A64(m2, *(char **)(o + 0x38), *(char **)(s2 + 0xA4) + 0xCC);
             fn_80011B38_upd(o, s2, m2);
         }
     } else {
-        s32 rot = angle;
-        f32 sn, cs;
-        rot = -rot;
-        sn = tbl_sin(rot);
-        cs = tbl_cos(rot);
+        f32 sn = tbl_sin(-angle);
+        f32 cs = tbl_cos(-angle);
         *(f32 *)(o + 0x9C) = 1.0f;
         *(f32 *)(o + 0xA0) = 0.0f;
         *(f32 *)(o + 0xA4) = 0.0f;
@@ -1058,15 +1052,7 @@ void fn_80011B38(char *o, s32 angle) {
         *(f32 *)(o + 0xC8) += x - *(f32 *)(m + 0x50);
         *(f32 *)(o + 0xA8) += y - *(f32 *)(m + 0x60);
         *(f32 *)(o + 0xB8) += z - *(f32 *)(m + 0x70);
-        {
-            char *m2;
-            char *s2;
-            **(u32 **)(o + 0x38) &= ~0x1D0;
-            s2 = *(char **)(o + 0x38);
-            m2 = *(char **)(s2 + 0xA8);
-            slot_setup(s2, m2);
-            fn_80011B38_upd(o, s2, m2);
-        }
+        F123_tail2(o);
     }
 }
 
@@ -1087,8 +1073,9 @@ void fn_80011F5C(char *o, s32 angle) {
     z = *(f32 *)(m + 0x70);
     if (*(u32 *)o & 0x400) {
         f32 rot[3][4];
-        sn = tbl_sin(-angle);
-        cs = tbl_cos(-angle);
+        angle = -angle;
+        sn = tbl_sin(angle);
+        cs = tbl_cos(angle);
         rot[0][0] = cs;
         rot[0][1] = 0.0f;
         rot[0][2] = sn;
@@ -1104,10 +1091,10 @@ void fn_80011F5C(char *o, s32 angle) {
         PSMTXConcat(o + 0x9C, rot, o + 0x9C);
         {
             char *m2;
-            char *s2;
-            s2 = *(char **)(o + 0x38);
-            m2 = *(char **)(s2 + 0xA8);
-            fn_80011B38_upd(o, s2, m2);
+            F123S *s2;
+            s2 = *(F123S **)(o + 0x38);
+            m2 = (char *)s2->unkA8;
+            fn_80011B38_upd(o, (char *)s2, m2);
         }
         *(f32 *)(o + 0xA8) += x - *(f32 *)(m + 0x50);
         *(f32 *)(o + 0xB8) += y - *(f32 *)(m + 0x60);
@@ -1115,8 +1102,9 @@ void fn_80011F5C(char *o, s32 angle) {
         F123_tail(o);
     } else {
         f32 rot[3][4];
-        sn = tbl_sin(-angle);
-        cs = tbl_cos(-angle);
+        angle = -angle;
+        sn = tbl_sin(angle);
+        cs = tbl_cos(angle);
         rot[0][0] = 1.0f;
         rot[0][1] = 0.0f;
         rot[0][2] = 0.0f;
@@ -1132,10 +1120,10 @@ void fn_80011F5C(char *o, s32 angle) {
         PSMTXConcat(o + 0x9C, rot, o + 0x9C);
         {
             char *m2;
-            char *s2;
-            s2 = *(char **)(o + 0x38);
-            m2 = *(char **)(s2 + 0xA8);
-            fn_80011B38_upd(o, s2, m2);
+            F123S *s2;
+            s2 = *(F123S **)(o + 0x38);
+            m2 = (char *)s2->unkA8;
+            fn_80011B38_upd(o, (char *)s2, m2);
         }
         *(f32 *)(o + 0xC8) += x - *(f32 *)(m + 0x50);
         *(f32 *)(o + 0xA8) += y - *(f32 *)(m + 0x60);
