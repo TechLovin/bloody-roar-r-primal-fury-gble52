@@ -1216,7 +1216,7 @@ fail:
 #pragma push
 #pragma auto_inline on
 #pragma inline_depth(2)
-#pragma dont_inline on
+#pragma dont_inline off
 s32 MCCCheckAsyncDone(void) {
     extern s32 lbl_801FFC0C;
     extern u16 lbl_801FFC18;
