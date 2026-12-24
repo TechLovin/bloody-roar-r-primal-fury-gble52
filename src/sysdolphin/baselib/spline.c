@@ -143,7 +143,7 @@ static f32 splineSpeed80152800(f32 *p, f32 t) {
     return fn_8014E7E8(v);
 }
 
-static inline f32 splineLength80152800(f32 *p, f32 a, f32 b) {
+static f32 splineLength80152800(f32 *p, f32 a, f32 b) {
     f32 step;
     f32 sum;
     f32 u;
