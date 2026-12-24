@@ -27,6 +27,16 @@ void HSD_ObjFree(void *, s32);
 void *HSD_ObjAlloc(void *a0);
 void HSD_ObjFree(void *a0, s32 a1);
 void __assert(void *a, int b, void *c);
+
+#define HSD_ASSERT(line, cond) ((cond) ? ((void)0) : __assert("gobjproc.c", line, #cond))
+
+static inline Obj161F10 *GObjProcAlloc(void) {
+    extern u8 lbl_801FC30C[];
+    Obj161F10 *gproc = HSD_ObjAlloc(lbl_801FC30C);
+    HSD_ASSERT(0x1F, gproc);
+    return gproc;
+}
+
 void HSD_GObjProc_QueueProc(Nd161 *n) {
     extern Fl161 lbl_801FC338[];
     extern u8 lbl_801FFFC8;
