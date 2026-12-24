@@ -1567,6 +1567,46 @@ void fn_8014C584(Obj8014C584 *arg0, s32 *out1, s32 *out2) {
     if (out2 != NULL) *out2 = b;
 }
 
+typedef struct HSD_Obj HSD_Obj;
+
+typedef struct HSD_ObjInfo {
+    /* 0x00 */ u8 pad0[0x30];
+    /* 0x30 */ void (*release)(HSD_Obj *);
+    /* 0x34 */ void (*destroy)(HSD_Obj *);
+    /* 0x38 */ u8 pad38[0x14];
+    /* 0x4C */ void (*release_child)(HSD_Obj *);
+} HSD_ObjInfo;
+
+struct HSD_Obj {
+    /* 0x00 */ HSD_ObjInfo *class_info;
+    /* 0x04 */ u16 ref_count;
+    /* 0x06 */ u16 ref_count_individual;
+};
+
+static inline BOOL ref_DEC(HSD_Obj *o) {
+    BOOL ret;
+    if ((ret = (o->ref_count == 0xFFFF))) {
+        return ret;
+    }
+    return o->ref_count-- == 0;
+}
+
+static inline BOOL iref_DEC(HSD_Obj *o) {
+    BOOL ret;
+    if ((ret = (o->ref_count_individual == 0))) {
+        return ret;
+    }
+    o->ref_count_individual--;
+    return o->ref_count_individual == 0;
+}
+
+static inline void hsdDelete(HSD_Obj *o) {
+    if (o != NULL) {
+        o->class_info->release(o);
+        o->class_info->destroy(o);
+    }
+}
+
 void HSD_JObjSetCurrent(void *arg0) {
     extern void *lbl_801FFF3C;
     extern u8 lbl_801A6608[];
