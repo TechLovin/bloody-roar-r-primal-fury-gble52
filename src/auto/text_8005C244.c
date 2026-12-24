@@ -664,11 +664,11 @@ s32 fn_8005CD64(u32 arg0) {
         rt[17] = 0;
         break;
     case 4:
-        rt[0x12] = 1;
-        rt[0x13] = 1;
-        p = &rt[0x15];
-        f = UNLOCKS;
-        rt[0x15] = 0xd;
+        lbl_801AC6B0[0x12] = 1;
+        lbl_801AC6B0[0x13] = 1;
+        p = &lbl_801AC6B0[0x15];
+        lbl_801AC6B0[0x15] = 0xd;
+        f = *(u32 *)&lbl_801AA12C[0x12];
         if (f & 1) *p += 1;
         if (f & 2) *p += 1;
         if (f & 4) *p += 1;
