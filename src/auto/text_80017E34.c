@@ -24,30 +24,6 @@ static inline void Vec4_set(f32 *v, f32 x, f32 y, f32 z, f32 w) { v[0] = x; v[1]
 
 extern f32 PSVECSquareMag(f32 *);
 
-#define SEG_FACE(flag, bit, A, B, C, plo, blo, bhi, clo, chi, CMP, OA, OB, OC) \
-    if (flags & (flag)) { \
-        do { \
-            if (*(f32 *)(a + 0x2C) != lbl_802002F8) { \
-                s32 n = 0; \
-                if (P[A] CMP *(f32 *)(b + (plo))) n = 1; \
-                if (Q[A] CMP *(f32 *)(b + (plo))) n++; \
-                if (n == 0) { r30 = 1; break; } \
-                if (n == 2) break; \
-            } \
-            { \
-                f32 pl = *(f32 *)(b + (plo)); \
-                f32 t = (pl - P[A]) / (Q[A] - P[A]); \
-                f32 u = (Q[B] - P[B]) * t + P[B]; \
-                f32 v = (Q[C] - P[C]) * t + P[C]; \
-                if (!(u >= *(f32 *)(b + (blo)))) break; \
-                if (!(u <= *(f32 *)(b + (bhi)))) break; \
-                if (!(v >= *(f32 *)(b + (clo)))) break; \
-                if (!(v <= *(f32 *)(b + (chi)))) break; \
-                out[OA] = pl; out[OB] = u; out[OC] = v; \
-                r31 |= (bit); \
-            } \
-        } while (0); \
-    }
 
 extern f32 PSVECMag(void *);
 extern f32 PSVECMag(void *);
