@@ -182,12 +182,12 @@ f64 __ieee754_pow(f64 x, f64 y) {
             ix = __HI(ax);
         }
         n += ((ix) >> 20) - 0x3FF;
-        i = ix & 0x000FFFFF;
+        j = ix & 0x000FFFFF;
         /* determine interval */
-        ix = i | 0x3FF00000;
-        if (i <= 0x3988E) {
+        ix = j | 0x3FF00000;
+        if (j <= 0x3988E) {
             k = 0;
-        } else if (i < 0xBB67A) {
+        } else if (j < 0xBB67A) {
             k = 1;
         } else {
             k = 0;
