@@ -1747,10 +1747,6 @@ void fn_8017630C(Ctx *arg0, In34 *arg1, s32 arg2, s32 arg3) {
     } while (plane < 3);
 }
 
-static inline u8 BlockData_GetType(BlockData *block) {
-    return block->type & 0xF;
-}
-
 /* 4x4 block interpolated from its own value and its four neighbours */
 static inline void InterpolatedBlock(u8 *table, u8 *dst, s32 stride, u8 value, u8 top, u8 bottom, u8 left, u8 right) {
     s32 tmb = top - bottom;
