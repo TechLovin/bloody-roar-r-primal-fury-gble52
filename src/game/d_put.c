@@ -285,11 +285,6 @@ static inline void GXTexCoord2s8_(const s8 s, const s8 t) {
     GXWGFifoF.s8 = t;
 }
 
-static inline void GXTexCoord2u8_(u32 s, u32 t) {
-    GXWGFifoF.u8 = s;
-    GXWGFifoF.u8 = t;
-}
-
 static inline void GXTexCoord2f32_(f32 s, f32 t) {
     GXWGFifoF.f32 = s;
     GXWGFifoF.f32 = t;
@@ -5112,7 +5107,7 @@ void fn_800AFFC8(u8 *a0, u8 *s, s32 arg2) {
     extern u8 *lbl_801FF71C;
     extern s32 lbl_801FF724;
     extern s32 lbl_801FF750;
-    extern s8 lbl_801FECEC[8];
+    extern u8 lbl_801FECEC[8];
     extern void GXSetCurrentMtx(s32);
     extern void HSD_CObjGetViewingMtx(s32, void *);
     extern f32 fn_800B0598(u8 *, s8, s8, u32, f32 *);
@@ -5125,7 +5120,7 @@ void fn_800AFFC8(u8 *a0, u8 *s, s32 arg2) {
     extern void DCFlushRange(void *, u32);
     extern void *memset(void *, s32, u32);
     u8 first;
-    s8 *tex;
+    u8 *tex;
     s32 width;
     f32 m[3][4];
     f32 size[2];
@@ -5137,7 +5132,7 @@ void fn_800AFFC8(u8 *a0, u8 *s, s32 arg2) {
     s16 adv;
     s32 i;
     GlyphQuad *quad;
-    s8 *fullUv;
+    u8 *fullUv;
     u8 ch;
 
     if (lbl_801FF718 != NULL) {
@@ -5188,7 +5183,7 @@ void fn_800AFFC8(u8 *a0, u8 *s, s32 arg2) {
                     uv[6] = u0;
                     uv[7] = v1;
                     fn_800AFE8C(image, 0);
-                    tex = uv;
+                    tex = (u8 *)uv;
                 }
                 quad = *(GlyphQuad **)(a0 + 0x20);
                 GXBegin(0x80, 0, 4);
