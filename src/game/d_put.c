@@ -128,6 +128,8 @@ static inline void *EffHeapReserve(u32 size) {
     return cur;
 }
 
+typedef struct EffSprite { void *next; u16 flags; u8 active; u8 hi; f32 pos[3]; f32 size[2]; s32 color; f32 *uv; u16 h24; u16 h26; s32 w28; f32 scale; } EffSprite;
+
 typedef struct EffList { u32 flags; EffNode *head0; EffNode *tail0; EffNode *head1; EffNode *tail1; } EffList;
 typedef struct { s16 r, g, b, a; } T8_800A;
 typedef struct { u8 r, g, b, a; } T4_800A;
@@ -4004,12 +4006,12 @@ void fn_800AD040(f32 *pos, u32 *dataA, f32 *dataB, u8 count, u32 arg4, s32 arg5,
     node->pos[2] = pos[2];
     if (flags & 0x200) {
         if (!(flags & 0x100)) {
-            node->dataA = (u32 *)EffHeapAllocB(&sEffHeap, (n = count + 2) * 4);
+            node->dataA = (u32 *)EffHeapReserve((count + 2) * 4);
             if (node->dataA == NULL) {
                 node->active = 0;
                 return;
             }
-            for (i = 0; i < n; i++) {
+            for (i = 0; i < count + 2; i++) {
                 node->dataA[i] = dataA[i];
             }
         } else {
@@ -4021,7 +4023,7 @@ void fn_800AD040(f32 *pos, u32 *dataA, f32 *dataB, u8 count, u32 arg4, s32 arg5,
             } else {
                 n = count + 2;
             }
-            node->dataB = (f32 *)EffHeapAllocB(&sEffHeap, n * 8);
+            node->dataB = (f32 *)EffHeapReserve(n * 8);
             if (node->dataB == NULL) {
                 node->active = 0;
                 return;
