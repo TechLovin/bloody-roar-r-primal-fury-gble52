@@ -253,8 +253,7 @@ void fn_80008EC4(void) {
                     lbl_801A8958.l = (f32)p->unkC;
                 }
                 fn_8000900C();
-                sp8 = p->unk10;
-                fn_80009420((char *)p + 0x1C, sp, p);
+                fn_80009420((char *)p + 0x1C, *(GXColor *)&p->unk10, (Ent8D70 *)p);
                 break;
             }
         }
