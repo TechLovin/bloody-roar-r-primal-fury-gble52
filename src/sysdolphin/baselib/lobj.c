@@ -1,5 +1,25 @@
 /* 0x8014070C-0x80142A5C. File name from an assert. */
 #include "common.h"
+#include <dolphin/gx/GXStruct.h>
+typedef struct HSD_LObj {
+    /* 0x00 */ void *vt;
+    /* 0x04 */ u32 ref_count;
+    /* 0x08 */ u16 flags;
+    /* 0x0A */ u16 priority;
+    /* 0x0C */ struct HSD_LObj *next;
+    /* 0x10 */ GXColor color;
+    /* 0x14 */ GXColor hw_color;
+    /* 0x18 */ void *position;
+    /* 0x1C */ void *interest;
+    /* 0x20 */ f32 attn[6];
+    /* 0x38 */ f32 shininess;
+    /* 0x3C */ f32 lvec[3];
+    /* 0x48 */ void *aobj;
+    /* 0x4C */ s32 id;
+    /* 0x50 */ u8 lightobj[0x40];
+    /* 0x90 */ s32 spec_id;
+    /* 0x94 */ u8 spec_lightobj[0x40];
+} HSD_LObj;
 extern void HSD_AObjInterpretAnim();
 typedef struct RcObj142200 { void **vt; u16 cnt; } RcObj142200;
 typedef struct Dst142200 {
@@ -1065,23 +1085,18 @@ s32 LObjLoad(Dst142200 *self, Src142200 *src) {
     extern void *HSD_WObjLoadDesc(s32);
     extern void HSD_Panic(void *, s32, void *);
     extern void OSReport(const char *, ...);
-    RcObj142200 *n;
     f32 *s;
-    u16 flags;
 
     HSD_LObjSetColor(self, &src->i0C);
     HSD_LObjSetFlags(self, src->flags);
-    flags = src->flags;
-    switch (flags & 3) {
+    switch (src->flags & 3) {
     case 0:
         break;
     case 1:
-        n = HSD_WObjLoadDesc(src->i10);
-        REL_SET2(self, objA, n);
+        HSD_LObjSetPositionWObj(self, HSD_WObjLoadDesc(src->i10));
         break;
     case 2:
-        n = HSD_WObjLoadDesc(src->i10);
-        REL_SET2(self, objA, n);
+        HSD_LObjSetPositionWObj(self, HSD_WObjLoadDesc(src->i10));
         if (src->flagsA & 1) {
             HSD_LObjSetFlags(self, 0x40);
             s = src->vals;
@@ -1092,10 +1107,8 @@ s32 LObjLoad(Dst142200 *self, Src142200 *src) {
         }
         break;
     case 3:
-        n = HSD_WObjLoadDesc(src->i10);
-        REL_SET2(self, objA, n);
-        n = HSD_WObjLoadDesc(src->i14);
-        REL_SET2(self, objB, n);
+        HSD_LObjSetPositionWObj(self, HSD_WObjLoadDesc(src->i10));
+        HSD_LObjSetInterestWObj(self, HSD_WObjLoadDesc(src->i14));
         if (src->flagsA != 0) {
             HSD_LObjSetFlags(self, 0x40);
             s = src->vals;
@@ -1108,7 +1121,7 @@ s32 LObjLoad(Dst142200 *self, Src142200 *src) {
         }
         break;
     default:
-        OSReport(lbl_801A6110, flags);
+        OSReport(lbl_801A6110, src->flags);
         HSD_Panic(&lbl_801FF0D0, 0x63F, &lbl_801FF0F0);
         break;
     }
