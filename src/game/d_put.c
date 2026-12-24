@@ -106,10 +106,11 @@ static inline void *EffHeapAllocB(EffHeap *heap, u32 size) {
     u8 *cur;
     u8 *end = (cur = *(curp = &sEffHeap.cur)) + size;
     if ((u32)(end - base) > 0x40000) {
-        return NULL;
+        cur = NULL;
+    } else {
+        sEffHeap.cur = end;
+        sEffHeap.used = sEffHeap.cur - sEffHeap.base;
     }
-    *curp = end;
-    sEffHeap.used = *curp - sEffHeap.base;
     return cur;
 }
 
@@ -3600,7 +3601,7 @@ void fn_800ABDBC(u16 arg0, f32 *p, f32 *q, s32 arg3, u32 arg4, s32 arg5, f32 *ar
             } else {
                 n = 4;
             }
-            node->uv = (f32 *)EffHeapReserve(n * 8);
+            node->uv = (f32 *)EffHeapAllocB(&sEffHeap, n * 8);
             if (node->uv == NULL) {
                 node->active = 0;
                 return;
