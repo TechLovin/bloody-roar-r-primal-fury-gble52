@@ -266,7 +266,7 @@ static inline void projectPoint(void *mtx, f32 x, f32 y, f32 z, f32 *sx, f32 *sy
     GXProject(x, y, z, mtx, pm, vp, sx, sy, sz);
 }
 
-static inline void GXColor1u32_(u32 clr) {
+static inline void GXColor1u32_(const u32 clr) {
     GXWGFifoF.u32 = clr;
 }
 
