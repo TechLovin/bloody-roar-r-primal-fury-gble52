@@ -47,34 +47,29 @@ void HSD_GObjProc_QueueProc(Nd161 *n) {
     extern Nd161 **lbl_80200004;
     Nd161 *q;
     Ty161 *t;
-    s32 slot;
     u8 lvl = n->lvl;
     Ty161 *type = n->type;
     s32 idx = type->idx;
-    s32 w = lbl_801FFFC8 + 1;
-    if (lbl_80200004[idx + lvl * w] != NULL) {
+    if (lbl_80200004[idx + lvl * (lbl_801FFFC8 + 1)] != NULL) {
         for (t = type; t != NULL; t = t->parent) {
             for (q = t->head; q != NULL; q = q->next0) {
                 if (q->lvl == lvl) {
-                    Nd161 **e = &lbl_80200004[idx + lvl * w];
-                    if (*e == q) {
-                        *e = n;
+                    if (lbl_80200004[idx + lvl * (lbl_801FFFC8 + 1)] == q) {
+                        lbl_80200004[idx + lvl * (lbl_801FFFC8 + 1)] = n;
                     }
                     goto found;
                 }
             }
         }
     } else {
-        lbl_80200004[idx + lvl * w] = n;
+        lbl_80200004[idx + lvl * (lbl_801FFFC8 + 1)] = n;
     }
-    slot = idx + lvl * (lbl_801FFFC8 + 1);
-    do {
-        q = lbl_80200004[slot];
+    while (idx-- != 0) {
+        q = lbl_80200004[idx + lvl * (lbl_801FFFC8 + 1)];
         if (q != NULL) {
             goto found;
         }
-        slot--;
-    } while (idx-- != 0);
+    }
     n->next = lbl_80200000[lvl];
     lbl_80200000[lvl] = n;
     n->prev = NULL;
