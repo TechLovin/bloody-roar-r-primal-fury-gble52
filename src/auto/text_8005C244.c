@@ -623,8 +623,6 @@ s32 fn_8005CD64(u32 arg0) {
     extern s16 lbl_801FF588;
     s16 *rt = lbl_801AC6B0;
     s32 *g = (s32 *)&lbl_801AAFF8;
-    s16 *map;
-    PadRow *row;
     u32 f;
     s32 i;
     switch (arg0) {
@@ -639,17 +637,15 @@ s32 fn_8005CD64(u32 arg0) {
         break;
     case 2:
         for (i = 0; i < 4; i++) {
-            map = ((PadSave2D *)lbl_801AA6A0)->maps[i];
-            row = getPadRow((PadCfg *)rt, i);
-            row->v[1] = fn_8005CC60(0, map[0]);
-            row->v[0] = fn_8005CC60(0, map[1]);
-            row->v[2] = fn_8005CC60(0, map[2]);
-            row->v[3] = fn_8005CC60(0, map[3]);
-            row->v[4] = fn_8005CC60(0, map[4]);
-            row->v[5] = fn_8005CC60(0, map[5]);
-            row->v[6] = fn_8005CC60(0, map[6]);
-            row->v[7] = fn_8005CC60(0, map[7]);
-            row->v[8] = lbl_801AA12C[0x24 + i];
+            getPadRow((PadCfg *)rt, i)->v[1] = fn_8005CC60(0, ((PadSave2D *)lbl_801AA6A0)->maps[i][0]);
+            getPadRow((PadCfg *)rt, i)->v[0] = fn_8005CC60(0, ((PadSave2D *)lbl_801AA6A0)->maps[i][1]);
+            getPadRow((PadCfg *)rt, i)->v[2] = fn_8005CC60(0, ((PadSave2D *)lbl_801AA6A0)->maps[i][2]);
+            getPadRow((PadCfg *)rt, i)->v[3] = fn_8005CC60(0, ((PadSave2D *)lbl_801AA6A0)->maps[i][3]);
+            getPadRow((PadCfg *)rt, i)->v[4] = fn_8005CC60(0, ((PadSave2D *)lbl_801AA6A0)->maps[i][4]);
+            getPadRow((PadCfg *)rt, i)->v[5] = fn_8005CC60(0, ((PadSave2D *)lbl_801AA6A0)->maps[i][5]);
+            getPadRow((PadCfg *)rt, i)->v[6] = fn_8005CC60(0, ((PadSave2D *)lbl_801AA6A0)->maps[i][6]);
+            getPadRow((PadCfg *)rt, i)->v[7] = fn_8005CC60(0, ((PadSave2D *)lbl_801AA6A0)->maps[i][7]);
+            getPadRow((PadCfg *)rt, i)->v[8] = lbl_801AA12C[0x24 + i];
         }
         break;
     case 3:
@@ -668,8 +664,9 @@ s32 fn_8005CD64(u32 arg0) {
         rt[0x12] = 1;
         rt[0x13] = 1;
         rt[0x15] = 0xd;
+        f = UNLOCKS;
         for (i = 0; i < 5; i++) {
-            if (UNLOCKS & (1 << i)) rt[0x15]++;
+            if (f & (1 << i)) rt[0x15]++;
         }
         break;
     case 5:
@@ -2396,17 +2393,22 @@ typedef struct OptionMenuData {
 #define BAR_Y(i) RT[0x180 / 4 + (i)]
 #define BAR_ALPHA(i) RT[0x1AC / 4 + (i)]
 
+/* Moves the row below row i up into its place. */
+static inline void moveMenuRowUp(s32 i) {
+    TEXT_ALPHA(i) = TEXT_ALPHA(i + 1);
+    ROW_H(i) = ROW_H(i + 1);
+    TEXT_Y(i) = TEXT_Y(i + 1);
+    BAR_Y(i) = BAR_Y(i + 1);
+    BAR_ALPHA(i) = TEXT_ALPHA(i + 1);
+}
+
 /* Drops one row: everything below the middle moves up. */
 static inline void removeMenuRow(void) {
-    s32 i;
-
-    for (i = 5; i < 10; i++) {
-        TEXT_ALPHA(i) = TEXT_ALPHA(i + 1);
-        ROW_H(i) = ROW_H(i + 1);
-        TEXT_Y(i) = TEXT_Y(i + 1);
-        BAR_Y(i) = BAR_Y(i + 1);
-        BAR_ALPHA(i) = TEXT_ALPHA(i + 1);
-    }
+    moveMenuRowUp(5);
+    moveMenuRowUp(6);
+    moveMenuRowUp(7);
+    moveMenuRowUp(8);
+    moveMenuRowUp(9);
     lbl_801FF58C--;
 }
 
