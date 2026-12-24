@@ -151,21 +151,6 @@ void ReadROM(s32 arg0, s32 arg1, s32 arg2) {
 }
 
 #pragma push
-#pragma auto_inline on
-#pragma inline_depth(8)
-#pragma dont_inline on
-#pragma peephole off
-static inline u16 *fn_tile(s32 page, s32 cx, s32 cy, s32 i) {
-    extern FontHdr2 *lbl_801FF970;
-    FontHdr2 *h = lbl_801FF970;
-    u8 *base = (u8 *)h + h->w24 + ((u32)(page * h->w14) >> 1);
-    s32 py = cy * h->h12 + i;
-    s32 px = cx * h->w10;
-    return (u16 *)(base + (((lbl_801FF970->w1E / 8 * 32) / 2) * (py / 8)) + (px / 8) * 16 + (py % 8) * 2 + (px % 8) / 4);
-}
-
-#pragma pop
-#pragma push
 u32 OSLoadFont(u8 *fontData, u8 *temp) {
     extern FontHdr2 *lbl_801FF970;
     extern s32 lbl_801FF974;
