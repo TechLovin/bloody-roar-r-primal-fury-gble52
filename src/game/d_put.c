@@ -88,8 +88,8 @@ static inline void *EffHeapAlloc(u32 size) {
 }
 
 static inline void *EffHeapAllocA(EffHeap *heap, u32 size) {
-    u8 **curp = &heap->cur;
-    u8 *cur = *curp;
+    u8 **curp;
+    u8 *cur = *(curp = &heap->cur);
     u8 *end = cur + size;
     if ((u32)(end - heap->base) > 0x40000) {
         return NULL;
@@ -102,10 +102,11 @@ static inline void *EffHeapAllocA(EffHeap *heap, u32 size) {
 static inline void *EffHeapAllocB(EffHeap *heap, u32 size) {
     u8 *cur;
     u8 *end;
-    u8 **curp = &heap->cur;
-    end = *curp + size;
-    cur = *curp;
-    if ((u32)(end - heap->base) > 0x40000) {
+    u8 **curp;
+    u8 *base = heap->base;
+    cur = *(curp = &heap->cur);
+    end = cur + size;
+    if ((u32)(end - base) > 0x40000) {
         cur = NULL;
     } else {
         *curp = end;
@@ -1644,7 +1645,6 @@ void fn_800A6224(void *arg0, u32 arg1) {
     s16 x, y;
     s16 w, h;
     f32 u0, v0, u1, v1, u2, v2, u3, v3;
-    u32 color;
 
     if (obj == NULL || arg1 == 0 || obj->unk6 != 0) {
         return;
@@ -1731,17 +1731,16 @@ void fn_800A6224(void *arg0, u32 arg1) {
         }
         GXBegin(0x80, 0, 4);
         GXPosition2s16_(x, y);
-        color = obj->color;
-        GXWGFifoF.u32 = color;
+        GXColor1u32_(obj->color);
         GXTexCoord2f32_(u0, v0);
         GXPosition2s16_(w, y);
-        GXWGFifoF.u32 = color;
+        GXColor1u32_(obj->color);
         GXTexCoord2f32_(u1, v1);
         GXPosition2s16_(w, h);
-        GXWGFifoF.u32 = color;
+        GXColor1u32_(obj->color);
         GXTexCoord2f32_(u2, v2);
         GXPosition2s16_(x, h);
-        GXWGFifoF.u32 = color;
+        GXColor1u32_(obj->color);
         GXTexCoord2f32_(u3, v3);
     }
 }
@@ -3566,16 +3565,13 @@ void fn_800AB7C4(f32 *p, f32 *q, s32 arg2, s32 arg3, s8 arg4, s32 arg5) {
 }
 
 void fn_800AB8D0(f32 *verts, u32 *colors, u16 count, u8 type, u16 flags) {
-    extern Pool800AB8D0 lbl_801AEEC0;
     extern Obj800AB8D0 *fn_800AB49C();
-    Pool800AB8D0 *pool = &lbl_801AEEC0;
     Obj800AB8D0 *o;
     u32 i;
     o = fn_800AB49C(2);
     if (o != NULL) {
         if (flags & 0x200) {
-            u32 *curp = &pool->cur;
-            o->v8 = Pool800AB8D0_alloc(pool, curp, count * 12);
+            o->v8 = EffHeapTake(count * 12);
             if (o->v8 == NULL) {
                 o->active = 0;
                 return;
@@ -3586,7 +3582,7 @@ void fn_800AB8D0(f32 *verts, u32 *colors, u16 count, u8 type, u16 flags) {
                 o->v8[i * 3 + 2] = verts[i * 3 + 2];
             }
             if (!(flags & 0x100)) {
-                o->vC = Pool800AB8D0_alloc(pool, curp, count * 4);
+                o->vC = EffHeapTake(count * 4);
                 if (o->vC == NULL) {
                     o->active = 0;
                     return;
