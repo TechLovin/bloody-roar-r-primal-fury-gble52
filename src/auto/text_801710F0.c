@@ -201,6 +201,33 @@ typedef struct AdpcmWork {
         (ST)->index = w.index; \
     } while (0)
 
+static inline s16 AdpcmDecodeSample(AdpcmState *st, u8 code) {
+    s32 index = st->index;
+    s32 pred = st->pred;
+    s32 step = sAdpcmStepTable[index];
+    s32 diff = step >> 3;
+
+    if (code & 1) diff += step >> 2;
+    if (code & 2) diff += step >> 1;
+    if (code & 4) diff += step;
+    if (code & 8) {
+        pred -= diff;
+        if (pred < -0x8000) pred = -0x8000;
+    } else {
+        pred += diff;
+        if (pred > 0x7FFF) pred = 0x7FFF;
+    }
+    index += sAdpcmIndexTable[code];
+    if (index < 0) {
+        index = 0;
+    } else if (index > 88) {
+        index = 88;
+    }
+    st->pred = pred;
+    st->index = index;
+    return pred;
+}
+
 #define ADPCM_DECODE(ST, NIB) \
     do { \
         s32 index_ = (ST)->index; \
