@@ -37,9 +37,6 @@ void HSD_Free(void *arg0);
 s32 HSD_MemAlloc(s32 arg0);
 void __assert(void *a, int b, void *c);
 
-struct PoolNode *next;
-
-u8 pad[0x19];
 extern void HSD_Free(void *);
 extern void __assert(void *, int, void *);
 extern void __assert(void *, int, void *);
@@ -175,7 +172,7 @@ s32 fn_80170C50(s32 arg0) {
 #pragma dont_inline on
 SortNode *particleSort(s32 arg0, SortNode **arg1, SortNode **arg2) {
     s32 *t = (s32 *)lbl_801FCD48;
-    s32 *q = t + arg0;
+    SortNode **list = (SortNode **)&t[32 + arg0];
     SortBucket b[16];
     SortNode *cur;
     SortNode *nxt;
@@ -184,9 +181,8 @@ SortNode *particleSort(s32 arg0, SortNode **arg1, SortNode **arg2) {
     SortNode *r;
     s32 i, k, key;
     SortBucket *p;
-    cur = (SortNode *)q[32];
-    key = 0;
-    if (q[0] == 0) {
+    cur = *list;
+    if (t[arg0] == 0) {
         if (cur == NULL) {
             *arg1 = NULL;
             *arg2 = NULL;
@@ -200,7 +196,8 @@ SortNode *particleSort(s32 arg0, SortNode **arg1, SortNode **arg2) {
         *arg2 = (SortNode *)t[16 + arg0];
         return cur;
     }
-    q[0] = key;
+    key = 0;
+    t[arg0] = key;
     if (cur == NULL) {
         t[16 + arg0] = key;
         *arg1 = NULL;
@@ -209,18 +206,17 @@ SortNode *particleSort(s32 arg0, SortNode **arg1, SortNode **arg2) {
     }
     memset(b, 0, sizeof(b));
     if (cur->flags & 8) {
+        key = 0;
     } else {
         key = 1;
     }
-    key = ((cur->flags >> 25) & 7) + key * 8;
-    b[key].head = cur;
-    k = key;
+    k = ((cur->flags >> 25) & 7) + key * 8;
+    b[k].head = cur;
     nxt = cur->next;
     while (nxt != NULL) {
         if ((cur->flags ^ nxt->flags) & 0x0E000008) {
             b[k].tail = (SortNode **)cur;
-            key = (nxt->flags & 8) ? 0 : 1;
-            k = ((nxt->flags >> 25) & 7) + key * 8;
+            k = ((nxt->flags >> 25) & 7) + ((nxt->flags & 8) ? 0 : 1) * 8;
             if (b[k].head == NULL) {
                 b[k].head = nxt;
             } else {
@@ -231,7 +227,7 @@ SortNode *particleSort(s32 arg0, SortNode **arg1, SortNode **arg2) {
         nxt = nxt->next;
     }
     b[k].tail = (SortNode **)cur;
-    h0 = NULL; h1 = NULL; t0 = NULL; t1 = NULL;
+    t0 = NULL; h0 = NULL; t1 = NULL; h1 = NULL;
     p = b;
     for (i = 0; i < 8; i++, p++) {
         if (p->head != NULL) {
@@ -255,7 +251,7 @@ SortNode *particleSort(s32 arg0, SortNode **arg1, SortNode **arg2) {
         if (r == NULL) r = h1;
         *t1 = NULL;
     }
-    q[32] = (s32)r;
+    *list = r;
     t[16 + arg0] = (s32)h1;
     *arg1 = h0;
     *arg2 = h1;
