@@ -203,6 +203,20 @@ extern void fn_800C9F8C(s32, s32, s32, s32);
 extern void *memset(void *, int, unsigned long);
 extern f32 PSVECMag(void *);
 
+typedef struct BoltVec { f32 x, y, z; } BoltVec;
+typedef struct BoltPoint { struct BoltPoint *self; struct BoltPoint *prev; struct BoltPoint *next; BoltVec pos; } BoltPoint;
+typedef struct BoltParam { s16 max; s16 count; s32 step; f32 unk8; f32 length; f32 branchRate; } BoltParam;
+typedef struct Bolt {
+    s32 state;
+    struct Bolt *self; struct Bolt *prev; struct Bolt *next;
+    u8 *owner;
+    struct Bolt *parent;
+    BoltPoint *list; BoltPoint *listPrev; BoltPoint *points;
+    f32 mtx[3][4];
+    BoltParam param;
+    f32 alpha; f32 fade;
+} Bolt;
+
 /* Random value between lo and hi. */
 static inline f32 randRange_E4C50(f32 lo, f32 hi) {
     return lo + ((hi - lo) * (f32)(s32)HSD_Rand()) / 65536.0f;
@@ -564,33 +578,31 @@ void fn_800E4BEC(void *arg0) {
 }
 
 void fn_800E4C50(s32 *p) {
-    extern s32 HSD_Rand();
     extern void fn_800C540C(f32 *, s32, s32);
     extern void PSMTXMultVecSR(void *, f32 *, f32 *);
-    extern f32 PSVECMag(f32 *);
-    s16 *q = (s16 *)((u8 *)p + 0x54);
-    u8 *d = (u8 *)p[4];
     s32 **n31;
     s32 **n30;
-    s32 i, n, k;
+    u8 *d = (u8 *)p[4];
+    s16 *q = (s16 *)((u8 *)p + 0x54);
+    s32 i, n;
     f32 v24[3];
     f32 v18[3];
-    f32 a, b, len, s, sc;
+    f32 a, len, s;
 
     switch (p[0]) {
     case 0:
         p[0] = 1;
     case 1:
         n31 = (s32 **)p[8];
-        for (k = q[1]; k > 0; k--) {
+        for (i = q[1]; i > 0; i--) {
             n30 = n31;
             n31 = (s32 **)n31[2];
         }
         n = (((s32 *)q)[1] - 1) * (u16)HSD_Rand() / 65536 + 1;
         for (i = 0; i < n; i++) {
             a = *(f32 *)(d + 0x80);
-            b = -a + (a + a) * (f32)HSD_Rand() / 65536.0f;
-            fn_800C540C(v24, (s32)(182.04444f * b), (s32)(182.04444f * (-180.0f + (360.0f * (f32)HSD_Rand()) / 65536.0f)));
+            a = randRange_E4C50(-a, a);
+            fn_800C540C(v24, (s32)(182.04444f * a), (s32)(182.04444f * randRange_E4C50(-180.0f, 180.0f)));
             PSMTXMultVecSR(p + 9, v24, v18);
             len = PSVECMag(v18);
             if (0.0f != len) {
@@ -600,15 +612,14 @@ void fn_800E4C50(s32 *p) {
                 v24[2] = v18[2] * s;
             }
             a = ((f32 *)q)[3];
-            b = a * 0.5f;
-            sc = b + ((a - b) * (f32)HSD_Rand()) / 65536.0f;
-            v18[0] = v24[0] * sc;
-            v18[1] = v24[1] * sc;
-            v18[2] = v24[2] * sc;
+            s = randRange_E4C50(a * 0.5f, a);
+            v18[0] = v24[0] * s;
+            v18[1] = v24[1] * s;
+            v18[2] = v24[2] * s;
             ((f32 *)*n31)[3] = ((f32 *)*n30)[3] + v18[0];
             ((f32 *)*n31)[4] = ((f32 *)*n30)[4] + v18[1];
             ((f32 *)*n31)[5] = ((f32 *)*n30)[5] + v18[2];
-            if ((f32)HSD_Rand() / 65536.0f < ((f32 *)q)[4]) {
+            if ((f32)(s32)HSD_Rand() / 65536.0f < ((f32 *)q)[4]) {
                 fn_800E4768(d, p, q);
             }
             q[1]++;
@@ -624,7 +635,7 @@ void fn_800E4C50(s32 *p) {
     case 0xF0:
         ((f32 *)p)[0x68 / 4] = ((f32 *)p)[0x68 / 4] - ((f32 *)p)[0x6C / 4];
         if (((f32 *)p)[0x68 / 4] <= 0.0f) {
-            fn_800E4BEC(p);
+            releaseBolt_E4C50((void **)p);
         }
         break;
     }
