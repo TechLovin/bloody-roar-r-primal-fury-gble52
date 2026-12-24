@@ -285,6 +285,29 @@ static inline void vecCross_E53D0(BoltVec *a, BoltVec *b, BoltVec *out) {
     out->z = z;
 }
 
+/* Translation column of a 3x4 matrix. */
+static inline void mtxGetPos_E61FC(f32 *m, BoltVec *out) {
+    out->x = m[3];
+    out->y = m[7];
+    out->z = m[11];
+}
+
+/* Length of segment i, measured the first time it is needed. */
+static inline f32 segLength_E61FC(FxSegA *a, s32 i) {
+    BoltVec end;
+    BoltVec dir;
+    f32 len = a->lens[i];
+    if (0.0f != len) {
+        return len;
+    }
+    mtxGetPos_E61FC(a->nodes[i], &dir);
+    mtxGetPos_E61FC(a->nodes[i + 1], &end);
+    vecSub_E4768(&end, &dir, &dir);
+    len = PSVECMag(&dir);
+    a->lens[i] = len;
+    return len;
+}
+
 /* Texture length covered by a segment len widths long. */
 static inline f32 texLength_E53D0(f32 len) {
     return 0.4f * len;
@@ -1202,14 +1225,14 @@ void fn_800E5F70(E5Owner *arg0) {
 }
 
 void fn_800E61FC(FxSegA *a, FxSegB *b) {
-    f32 len, rest, step, total, moved, acc, lim, rem, max, min;
-    s32 idx, prev, n;
-
     switch (b->unk2) {
     case 0:
         b->unk2 = 1;
         /* fallthrough */
-    case 1:
+    case 1: {
+        f32 len, rest, step, total, moved, acc, lim, rem, max, min;
+        s32 n, idx, prev;
+
         len = segLen_E61FC(a, b->unk1C);
         rest = (len > b->unk18) ? len - b->unk18 : 0.0f;
         if (a->flags & 0x40000) {
@@ -1248,12 +1271,12 @@ void fn_800E61FC(FxSegA *a, FxSegB *b) {
         }
         rem = lim;
         while (acc > lim) {
-            f32 dist, seg;
+            f32 dist, pos, seg;
 
             n = b->unk38[idx];
-            dist = b->unk20[idx];
+            pos = b->unk20[idx];
             seg = segLen_E61FC(a, n);
-            dist += lim;
+            dist = pos + lim;
             if (dist > seg) {
                 while (dist > seg) {
                     n++;
@@ -1302,6 +1325,7 @@ void fn_800E61FC(FxSegA *a, FxSegB *b) {
         }
         b->unk2C = acc;
         break;
+    }
     case 2:
         b->unk2 = 0xF0;
         b->unk34 = b->unk30 / a->unk4A;
