@@ -5341,13 +5341,11 @@ s32 fn_8013F7BC(s32 a0) {
     Obj14167C *res;
     u16 *p;
     u32 fl;
-    u32 cur;
     if (arg0 != 0) {
         d = fn_8013F95C();
         fl = arg0->flags;
         if (d != 0) {
-            cur = d->flags;
-            d->flags = cur | (fl & 0x30000000);
+            d->flags = (fl & 0x30000000) | d->flags;
         }
         fn_801406EC(d, lbl_80201AF0);
         fn_801406FC(d, arg0->f4);
@@ -6352,9 +6350,13 @@ void fn_8014195C(void *arg0) {
                 cp = &obj->cnt;
                 v = *cp;
                 r = (v == 0xFFFF);
-                if (r == 0) {
+                switch (r) {
+                case 0:
                     *cp = v - 1;
                     r = (v == 0);
+                    break;
+                default:
+                    break;
                 }
                 if (r != 0) {
                     if (obj != NULL) {
@@ -6384,11 +6386,16 @@ void fn_80141AB0(void *arg0) {
     while (lbl_801FFEE4 != 0) {
         obj = (void **)lbl_801FFEE4->data;
         if (obj != NULL) {
-            v = *(u16 *)((u8 *)obj + 4);
-            r = (v == 0xFFFF);
-            if (r == 0) {
-                *(u16 *)((u8 *)obj + 4) = v - 1;
+            u16 *cp = (u16 *)((u8 *)obj + 4);
+            v = *cp;
+            r = ((u16)0xFFFF == v);
+            switch (r) {
+            case 0:
+                *cp = v - 1;
                 r = (v == 0);
+                break;
+            default:
+                break;
             }
             if (r != 0) {
                 if (obj != NULL) {
@@ -16700,17 +16707,18 @@ void fn_80158390(s32 *arg0, void *arg1, f32 farg0) {
     f32 sp2C[3];
     f32 sp20[3];
     f32 sp14[3];
+    u8 *file = lbl_801A7218;
 
     if (arg0 == NULL) {
-        fn_801615F4(lbl_801A7218, 0x219, &lbl_801FF318);
+        fn_801615F4(file, 0x219, &lbl_801FF318);
     }
     if (arg1 == NULL) {
-        fn_801615F4(lbl_801A7218, 0x21A, &lbl_801FF320);
+        fn_801615F4(file, 0x21A, &lbl_801FF320);
     }
     switch (M2C_FIELD(arg1, u16 *, 8) & 3) {
     case 1:
         if (!(farg0 > lbl_80201DB8)) {
-            fn_801615F4(lbl_801A7218, 0x21E, lbl_801A7218 + 0x11C);
+            fn_801615F4(file, 0x21E, file + 0x11C);
         }
         fn_801436D0(arg0[1], sp20);
         fn_8014206C(arg1, sp14);
@@ -16724,7 +16732,7 @@ void fn_80158390(s32 *arg0, void *arg1, f32 farg0) {
         fn_80143814(arg0[1], sp2C);
         break;
     default:
-        fn_801615F4(lbl_801A7218, 0x22E, &lbl_801FF328);
+        fn_801615F4(file, 0x22E, &lbl_801FF328);
         break;
     }
 }
@@ -23697,6 +23705,7 @@ void fn_80171B14(u8 *base) {
     Fn171B14Ch *ch = (Fn171B14Ch *)base;
     s32 c;
     s32 run;
+    run = 0;
     for (c = 0; c < 3; c++, ch++) {
         u8 *ent = base + c * 0x14;
         BitReader *rd = (BitReader *)(ent + 0x60D8);
@@ -23721,7 +23730,7 @@ void fn_80171B14(u8 *base) {
                     do {
                         v = fn_80171C90(rd);
                         d += v;
-                    } while (hi < v && v < lo);
+                    } while (v <= hi || v >= lo);
                     if (d == 0) {
                         u8 *t = *(u8 **)(ent + 0x6124);
                         s32 n = *(s32 *)(t + 4);
