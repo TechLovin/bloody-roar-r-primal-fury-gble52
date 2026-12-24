@@ -328,7 +328,7 @@ static u32 FObjLoadWait(HSD_FObj *fobj) {
     HSD_FObjSetState(fobj, 2);
     return 2;
 }
-static inline u32 FObjAnimSPL0(HSD_FObj *fobj) {
+static u32 FObjAnimSPL0(HSD_FObj *fobj) {
     u32 st = HSD_FObjGetState(fobj);
 
     HSD_ASSERT(0x1A7, st == FOBJ_LOAD_DATA0 || st == FOBJ_LOAD_DATA);
