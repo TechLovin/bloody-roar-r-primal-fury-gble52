@@ -2007,12 +2007,15 @@ static inline void joinPlayers_800512BC(s32 *arg0) {
     }
 }
 
+typedef struct PadEnt_800512BC { u32 unk0; u32 unk4; u32 unk8; u8 padC[0x34]; } PadEnt_800512BC;
+typedef struct PadTable_800512BC { u8 pad0[0x20]; PadEnt_800512BC pads[4]; } PadTable_800512BC;
+
 static inline s32 selectStage_800512BC(s32 *arg0) {
-    if (((Fn50F90Ent *)lbl_801A8C74)[arg0[13]].unk20 & 0x10008) {
+    if (((PadTable_800512BC *)lbl_801A8C74)->pads[arg0[13]].unk0 & 0x10008) {
         fn_8008F5E8(0x300, 0, 0x7F00, 0);
         arg0[9]--;
     }
-    if (((Fn50F90Ent *)lbl_801A8C74)[arg0[13]].unk20 & 0x20004) {
+    if (((PadTable_800512BC *)lbl_801A8C74)->pads[arg0[13]].unk0 & 0x20004) {
         fn_8008F5E8(0x300, 0, 0x7F00, 0);
         arg0[9]++;
     }
