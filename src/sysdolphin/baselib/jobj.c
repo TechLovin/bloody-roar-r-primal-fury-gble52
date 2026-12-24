@@ -1975,7 +1975,7 @@ extern void HSD_RObjUpdateAll(void *, s32, void (*)(s32, s32, void *));
 void HSD_JObjSetupMatrixSub(void *arg0) {
     O8014D598 *o = arg0;
 
-    ((void (*)(void *))((void **)o->vt)[0x40 / 4])(o);
+    ((void (*)(void *))((void **)o->vt)[0x40 / 4])(arg0);
     o->flags &= ~0x40;
     if (!(o->flags & 0x800000)) {
         switch (o->flags & 0x600000) {
@@ -1985,16 +1985,40 @@ void HSD_JObjSetupMatrixSub(void *arg0) {
         case 0x400000:
             resolveIKJoint2(arg0);
             break;
-        case 0x600000:
-            resolveIKEffector(arg0);
+        case 0x600000: {
+            V3_8014D028 pos;
+            V3_8014D028 parentPos;
+            V3_8014D028 xAxis;
+            O8014D598b *parent = o->fC;
+            f32 xScale = lbl_80201BE8;
+            IKRObj *robj;
+
+            if (parent != NULL) {
+                robj = HSD_RObjGetByType((void *) parent->f80, 0x40000000, 0);
+                if (robj != NULL) {
+                    parentPos.x = parent->f50;
+                    parentPos.y = parent->f60;
+                    parentPos.z = parent->f70;
+                    xAxis.x = parent->f44;
+                    xAxis.y = parent->f54;
+                    xAxis.z = parent->f64;
+                    PSVECScale(&xAxis, &xAxis, ik_rsqrtf(PSVECDotProduct(&xAxis, &xAxis)));
+                    if (parent->f74 != NULL) {
+                        xScale = *parent->f74;
+                    }
+                    PSVECScale(&xAxis, &xAxis, robj->value * xScale);
+                    PSVECAdd(&parentPos, &xAxis, &pos);
+                    o->f50 = pos.x;
+                    o->f60 = pos.y;
+                    o->f70 = pos.z;
+                }
+            }
             break;
+        }
         default:
             if (o->f80 != 0 && arg0 != NULL && o->f80 != 0) {
                 HSD_RObjUpdateAll((void *) o->f80, (s32) arg0, o->vt->f50);
-                if (arg0 == NULL) {
-                    __assert(&lbl_801FF148, 0x232, &lbl_801FF150);
-                }
-                if (chk8014D598(o) != 0) {
+                if (isActive80149F90(arg0)) {
                     ((void (*)(void *))((void **)o->vt)[0x40 / 4])(arg0);
                     o->flags &= ~0x40;
                 }
