@@ -1692,7 +1692,7 @@ s32 fn_8005082C(void) {
 }
 
 s32 fn_80050834(void) {
-    s32 r = 1;
+    s32 r;
     switch (lbl_801AAFF8.f10) {
     case 2:
     case 5:
@@ -1703,8 +1703,22 @@ s32 fn_80050834(void) {
             r = 1;
         }
         break;
-    case 0: case 1: case 3: case 4: case 7: case 8: case 9:
-    case 10: case 11: case 12: case 13:
+    case 9:
+        r = 1;
+        break;
+    case 0:
+    case 1:
+    case 10:
+    case 11:
+    case 12:
+    case 13:
+        r = 1;
+        break;
+    case 3:
+    case 4:
+    case 7:
+    case 8:
+        r = 1;
         break;
     default:
         r = 1;
@@ -1972,11 +1986,10 @@ static inline s32 checkCancel_800512BC(s32 *arg0) {
     return 0;
 }
 
-static inline s32 findChara_800512BC(s32 *arg0, s32 no) {
-    extern s32 lbl_801AC030[];
+static inline s32 findChara_800512BC(s32 *arg0, s32 chara) {
     s32 i;
     for (i = 0; i < 18; i++) {
-        if (lbl_801AC030[no] != (u8)((s32 *)arg0[6])[i]) continue;
+        if (chara != (u8)((s32 *)arg0[6])[i]) continue;
         return i;
     }
     return 0;
