@@ -166,14 +166,6 @@ static inline f32 getVecLength(ShardVec *vec) {
     return PSVECMag(vec);
 }
 
-static inline f32 limitDist(f32 dist, f32 limit) {
-    f32 result = dist;
-    if (dist > 40.0) {
-        result = limit;
-    }
-    return result;
-}
-
 static inline f32 limitShardDist(f32 dist) {
     f32 result = dist;
     if (dist > 40.0) {
