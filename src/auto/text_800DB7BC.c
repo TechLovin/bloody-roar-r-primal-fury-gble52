@@ -90,11 +90,10 @@ static inline void Trail_VecScale(Vec_E1D48 *v, Vec_E1D48 *o, f32 s) {
     o->z = v->z * s;
 }
 
-static inline f32 Trail_Max(f32 a, f32 b) {
-    if (a < b) {
-        return b;
-    }
-    return a;
+static inline void Trail_VecSet(Vec_E1D48 *o, f32 x, f32 y, f32 z) {
+    o->x = x;
+    o->y = y;
+    o->z = z;
 }
 
 static inline void fn_800DD07C_norm(f32 *v, f32 *o) {
@@ -3227,8 +3226,8 @@ void fn_800E2E90(void *arg0, u32 arg1) {
         }
         v27 = Trail_Max(1.0f - len / (30.0f + d), 0.4f);
         sp2C.x = cx;
-        scale = 2.0f;
         sp2C.y = cy;
+        scale = 2.0f;
         sp2C.z = 0.0f;
         sp20.x = e->px;
         sp20.y = e->py;
