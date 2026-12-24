@@ -41,6 +41,12 @@ static inline void fn_800E1D48_scale(Vec_E1D48 *v, f32 s, Vec_E1D48 *o) {
     o->z = v->z * s;
 }
 
+static inline void Trail_VecSet(Vec_E1D48 *o, f32 x, f32 y, f32 z) {
+    o->x = x;
+    o->y = y;
+    o->z = z;
+}
+
 static inline void Trail_VecSub(Vec_E1D48 *a, Vec_E1D48 *b, Vec_E1D48 *o) {
     o->x = a->x - b->x;
     o->y = a->y - b->y;
@@ -982,10 +988,6 @@ void fn_800DD07C(char *arg0, char *arg1, f32 farg0, f32 farg1) {
     Vec_E1D48 out;
     Vec_E1D48 *pup = &up;
     Vec_E1D48 *pp = &p;
-    Vec_E1D48 *pv = &v;
-    Vec_E1D48 *pout = &out;
-    Vec_E1D48 *a;
-    Vec_E1D48 *b;
     f32 step;
     f32 ang;
     s32 n;
@@ -997,19 +999,17 @@ void fn_800DD07C(char *arg0, char *arg1, f32 farg0, f32 farg1) {
         colA = *(Col800DD07C *)(arg1 + 0x4C);
         colB = *(Col800DD07C *)(arg1 + 0x50);
     } else {
-        colB = colA = *(Col800DD07C *)(arg1 + 0x4C);
+        Col800DD07C both = *(Col800DD07C *)(arg1 + 0x4C);
+        colA = both;
+        colB = both;
     }
     if (*(u32 *)arg1 & 0x80000) {
         pup->x = 0.0f;
         pup->y = 1.0f;
         pup->z = 0.0f;
     } else {
-        b = (Vec_E1D48 *)(*(char **)(arg0 + 0x28) + 0xC);
-        a = (Vec_E1D48 *)(*(char **)(arg0 + 0x24) + 0xC);
-        pv->x = a->x - b->x;
-        pv->y = a->y - b->y;
-        pv->z = a->z - b->z;
-        fn_800DD07C_norm((f32 *)pv, (f32 *)pup);
+        Trail_VecSub((Vec_E1D48 *)(*(char **)(arg0 + 0x24) + 0xC), (Vec_E1D48 *)(*(char **)(arg0 + 0x28) + 0xC), &v);
+        Trail_VecNormalize(&v, pup);
     }
     n = (*(s16 *)(arg1 + 0x5A) + 2) * 2;
     if (*(s16 *)(arg1 + 0x58) != 0) {
@@ -1017,23 +1017,22 @@ void fn_800DD07C(char *arg0, char *arg1, f32 farg0, f32 farg1) {
     } else {
         prev = *(s16 *)(arg1 + 0x54) - 1;
     }
-    a = &(*(Vec_E1D48 **)(arg1 + 0x44))[*(s16 *)(arg1 + 0x58)];
-    pp->x = a->x;
-    pp->y = a->y;
-    pp->z = a->z;
-    b = &(*(Vec_E1D48 **)(arg1 + 0x44))[prev];
-    pv->x = pp->x - b->x;
-    pv->y = pp->y - b->y;
-    pv->z = pp->z - b->z;
-    fn_800DD07C_norm((f32 *)pv, (f32 *)pout);
-    fn_800E1D48_cross(pout, (f32 *)pup, pv);
-    fn_800DD07C_norm((f32 *)pv, (f32 *)pv);
-    m[0][0] = pout->x;
-    m[1][0] = pout->y;
-    m[2][0] = pout->z;
-    m[0][1] = pv->x;
-    m[1][1] = pv->y;
-    m[2][1] = pv->z;
+    {
+        Vec_E1D48 *a = &(*(Vec_E1D48 **)(arg1 + 0x44))[*(s16 *)(arg1 + 0x58)];
+        pp->x = a->x;
+        pp->y = a->y;
+        pp->z = a->z;
+    }
+    Trail_VecSub(pp, &(*(Vec_E1D48 **)(arg1 + 0x44))[prev], &v);
+    Trail_VecNormalize(&v, &out);
+    Trail_VecCross(&out, pup, &v);
+    Trail_VecNormalize(&v, &v);
+    m[0][0] = out.x;
+    m[1][0] = out.y;
+    m[2][0] = out.z;
+    m[0][1] = v.x;
+    m[1][1] = v.y;
+    m[2][1] = v.z;
     m[0][2] = pup->x;
     m[1][2] = pup->y;
     m[2][2] = pup->z;
@@ -1045,14 +1044,12 @@ void fn_800DD07C(char *arg0, char *arg1, f32 farg0, f32 farg1) {
     for (i = 0; i <= n; i++) {
         idx = ((s32)(182.04444885253906f * ang) + 2) >> 2;
         ang += step;
-        pv->x = *(f32 *)(arg1 + 0x68) * lbl_801FF46C[(idx + 0x1000) & 0x3FFF];
-        pv->y = *(f32 *)(arg1 + 0x68) * lbl_801FF46C[idx & 0x3FFF];
-        pv->z = 0.0f;
-        PSMTXMultVecSR(m, pv, pout);
-        pv->x = pout->x + pp->x;
-        pv->y = pout->y + pp->y;
-        pv->z = pout->z + pp->z;
-        GXPosition3f32(pv->x, pv->y, pv->z);
+        v.x = *(f32 *)(arg1 + 0x68) * lbl_801FF46C[(idx + 0x1000) & 0x3FFF];
+        v.y = *(f32 *)(arg1 + 0x68) * lbl_801FF46C[idx & 0x3FFF];
+        v.z = 0.0f;
+        PSMTXMultVecSR(m, &v, &out);
+        Trail_VecAdd(&out, pp, &v);
+        GXPosition3f32(v.x, v.y, v.z);
         GXColor4u8(colB.r, colB.g, colB.b, farg1);
     }
 }
