@@ -101,10 +101,11 @@ static inline void *EffHeapAllocA(EffHeap *heap, u32 size) {
 }
 
 static inline void *EffHeapAllocB(EffHeap *heap, u32 size) {
-    u8 *base = sEffHeap.base;
     u8 **curp;
     u8 *cur;
-    u8 *end = (cur = *(curp = &sEffHeap.cur)) + size;
+    u8 *end;
+    u8 *base = sEffHeap.base;
+    end = (cur = *(curp = &sEffHeap.cur)) + size;
     if ((u32)(end - base) > 0x40000) {
         return NULL;
     }
@@ -1601,6 +1602,7 @@ void fn_800A6224(void *arg0, u32 arg1) {
     extern void fn_800B0AE8(void *, void *);
     extern void PSMTXRotRad(void *, s32, f32);
     extern void PSMTXScale(void *, f32, f32, f32);
+    f32 z;
     SprObj *obj = (SprObj *)arg0;
     IdTable800A *t = &lbl_801AEEC0;
     f32 sp54[3][4];
@@ -1610,7 +1612,6 @@ void fn_800A6224(void *arg0, u32 arg1) {
     s16 x, y;
     s16 w, h;
     f32 u0, v0, u1, v1, u2, v2, u3, v3;
-    f32 px, py, pz;
 
     if (obj == NULL || arg1 == 0 || obj->unk6 != 0) {
         return;
@@ -1664,11 +1665,8 @@ void fn_800A6224(void *arg0, u32 arg1) {
         }
         HSD_CObjGetViewingMtx(arg1, sp24);
         if (obj->flags & 0x4000) {
-            pz = getFarPlaneZ(arg1);
-            px = obj->x;
-            py = obj->y;
-            pz += obj->z;
-            fn_800B0AD8(sp54, px, py, pz);
+            z = getFarPlaneZ(arg1);
+            fn_800B0AD8(sp54, obj->x, obj->y, z + obj->z);
         } else {
             fn_800B0AD8(sp54, obj->x, obj->y, obj->z);
         }
@@ -3992,7 +3990,7 @@ void fn_800AD040(f32 *pos, u32 *dataA, f32 *dataB, u8 count, u32 arg4, s32 arg5,
     node->pos[2] = pos[2];
     if (flags & 0x200) {
         if (!(flags & 0x100)) {
-            node->dataA = (u32 *)EffHeapAllocB(&sEffHeap, (count + 2) * sizeof(u32));
+            node->dataA = (u32 *)EffHeapAllocB(&sEffHeap, (count + 2) * 4);
             if (node->dataA == NULL) {
                 node->active = 0;
                 return;
