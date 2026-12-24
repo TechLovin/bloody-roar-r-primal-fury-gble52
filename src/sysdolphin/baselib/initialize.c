@@ -106,31 +106,25 @@ u32 *HSD_AllocateXFB(s32 arg0, void *arg1) {
     extern void OSSetArenaLo(s32);
     extern u32 OSAllocFromHeap(s32, s32);
     extern void HSD_Panic(void *, s32, void *);
-    extern u8 lbl_801A6AC0[];
-    extern u8 lbl_801A6AD0[];
-    extern u32 lbl_801F9A68[];
     extern s32 __OSCurrHeap;
-    s32 i;
-    u32 hi;
     u32 lo;
+    u32 hi;
     u32 size;
-    u32 *base;
+    s32 i;
     if (arg1 == NULL) {
         return NULL;
     }
-    base = lbl_801F9A68;
-    size = (((u16 *)arg1)[2] + 0xF) & 0xFFF0;
-    size = size * ((u16 *)arg1)[4] * 2;
+    size = (u16)((((u16 *)arg1)[2] + 0xF) & ~0xF) * ((u16 *)arg1)[4] * 2;
     lo = (OSGetArenaLo() + 0x1F) & ~0x1F;
     hi = OSGetArenaHi() & ~0x1F;
-    base[5] = size * arg0;
+    MemReport.xfb = size * arg0;
     if (lo == hi) {
         for (i = 0; i < arg0; i++) {
-            base[i] = OSAllocFromHeap(__OSCurrHeap, size);
+            FrameBuffer[i] = OSAllocFromHeap(__OSCurrHeap, size);
         }
     } else {
         for (i = 0; i < arg0; i++) {
-            base[i] = lo;
+            FrameBuffer[i] = lo;
             lo = (lo + size + 0x1F) & ~0x1F;
         }
         if (lo > hi) {
@@ -139,9 +133,9 @@ u32 *HSD_AllocateXFB(s32 arg0, void *arg1) {
         OSSetArenaLo(lo);
     }
     for (i = arg0; i < 3; i++) {
-        base[i] = 0;
+        FrameBuffer[i] = 0;
     }
-    return base;
+    return FrameBuffer;
 }
 
 u32 HSD_AllocateFifo(s32 arg0) {
