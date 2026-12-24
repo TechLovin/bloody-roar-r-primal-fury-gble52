@@ -18,18 +18,6 @@ typedef struct SelA {
 
 #define RT ((s32 *)lbl_801AC6B0)
 
-#define ROT_TBL() do { \
-    *p110 = RT[0x114/4]; \
-    RT[0x13c/4] = RT[0x140/4]; RT[0x168/4] = RT[0x16c/4]; RT[0x194/4] = RT[0x198/4]; \
-    RT[0x1c0/4] = RT[0x114/4]; RT[0x114/4] = RT[0x118/4]; RT[0x140/4] = RT[0x144/4]; \
-    RT[0x16c/4] = RT[0x170/4]; RT[0x198/4] = RT[0x19c/4]; RT[0x1c4/4] = RT[0x118/4]; \
-    RT[0x118/4] = RT[0x11c/4]; RT[0x144/4] = RT[0x148/4]; RT[0x170/4] = RT[0x174/4]; \
-    RT[0x19c/4] = RT[0x1a0/4]; RT[0x1c8/4] = RT[0x11c/4]; RT[0x11c/4] = RT[0x120/4]; \
-    RT[0x148/4] = RT[0x14c/4]; RT[0x174/4] = RT[0x178/4]; RT[0x1a0/4] = RT[0x1a4/4]; \
-    *p1cc = RT[0x120/4]; RT[0x120/4] = RT[0x124/4]; RT[0x14c/4] = RT[0x150/4]; \
-    RT[0x178/4] = RT[0x17c/4]; RT[0x1a4/4] = RT[0x1a8/4]; RT[0x1d0/4] = RT[0x124/4]; \
-} while (0)
-
 typedef struct S69984Ent { u8 pad0[8]; u32 flags; u8 pad1[0x18]; s32 unk24; u8 pad2[0x30]; s32 unk58; u8 pad3[0x10]; s32 unk6C; } S69984Ent;
 typedef struct S69984Obj { S69984Ent *a[2][13]; S69984Ent *b[14]; S69984Ent *c[14]; } S69984Obj;
 
