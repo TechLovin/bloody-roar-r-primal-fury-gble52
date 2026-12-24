@@ -1841,7 +1841,7 @@ typedef struct D8Hit {
     D4Vec unk20; f32 unk2C;
 } D8Hit;
 
-typedef struct D8HitSlot { s32 used; D4Model *model; D4Model *src; void *hit; } D8HitSlot;
+typedef struct D8HitSlot { s32 used; D4Model *model; D4Model *src; D8Hit *hit; } D8HitSlot;
 typedef struct D8HitObj { u8 pad0[0x34]; D8HitSlot *slots[8]; s32 count; } D8HitObj;
 
 typedef struct D8Face {
