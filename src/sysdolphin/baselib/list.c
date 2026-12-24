@@ -48,17 +48,9 @@ void *HSD_SListAlloc(void) {
 }
 
 int HSD_SListAllocAndAppend(void *arg0, int arg1) {
-    extern char lbl_801FB590[];
-    extern char lbl_801FF2E8;
-    extern char lbl_801FF2F0;
-    s32 pad[2];
-    int *p = (int *)HSD_ObjAlloc(lbl_801FB590);
-    if (p == 0) {
-        __assert(&lbl_801FF2E8, 0x4C, &lbl_801FF2F0);
-    }
-    memset(p, 0, 8);
-    p[1] = arg1;
-    return HSD_SListAppendList(p ? arg0 : arg0, p);
+    ListNode80164 *list = HSD_SListAlloc();
+    list->data = (u32 *)arg1;
+    return HSD_SListAppendList(arg0, (int *)list);
 }
 
 s32 *HSD_SListPrependList(s32 arg0, s32 *arg1);
