@@ -219,6 +219,15 @@ extern void GXSetTevOrder(s32, s32, s32, s32);
 extern void GXSetNumTevStages(s32);
 extern s32 *lbl_801FFFEC;
 extern f32 lbl_80201300;
+typedef struct PadEntry {
+    u8 pad0[0x14];
+    f32 unk14;
+    f32 unk18;
+    u8 pad1C[4];
+    u32 unk20;
+    u8 pad24[0x1C];
+} PadEntry;
+
 typedef struct FileMenu {
     char names[24][24];
     s32 depth;
@@ -1092,13 +1101,14 @@ void fn_800C6F04(void *arg0) {
     extern void DVDCloseDir(void *);
     extern void strcpy(void *, void *);
     char *data = lbl_80198EC0;
+    s32 n;
     FileMenu *menu = arg0;
     DVDDir dir;
     DVDDirEntry entry;
     char path[0x78];
     s32 color;
-    s32 n;
     s32 i;
+    C91Glob *pad;
 
     if (menu->selected != 0) {
         ((void (**)(FileMenu *))(data + 0x9B8))[menu->mode](menu);
@@ -1119,10 +1129,11 @@ void fn_800C6F04(void *arg0) {
         str_join(path, path, lbl_801FEE44);
     }
     fn_80008924(data + 0x9D4, path);
-    if (!DVDOpenDir(path, &dir)) {
-        goto end;
+    if (DVDOpenDir(path, &dir)) {
+        n = 0;
+    } else {
+        return;
     }
-    n = 0;
     color = menu->cursor == n ? 0xFF4040FF : -1;
     if (menu->depth != 0) {
         fn_80008AA0(color, lbl_801FEE48);
@@ -1136,24 +1147,23 @@ void fn_800C6F04(void *arg0) {
     } else {
         fn_80008AA0(color, lbl_801FEE50);
     }
-    n++;
-    while (DVDReadDir(&dir, &entry)) {
+    pad = (C91Glob *)lbl_801A8C74;
+    for (n = 1; DVDReadDir(&dir, &entry); n++) {
         color = n == menu->cursor ? 0xFF4040FF : -1;
         if (entry.isDir == 1) {
             fn_80008AA0(color, lbl_801FEE58, entry.name);
-            if (n == menu->cursor && (((C91Glob *)lbl_801A8C74)->unk20 & 0x100)) {
+            if (n == menu->cursor && (pad->unk20 & 0x100)) {
                 menu->cursor = 0;
                 menu->depth++;
                 strcpy(menu->names[menu->depth], entry.name);
             }
         } else {
             fn_80008AA0(color, lbl_801FEE60, entry.name);
-            if (n == menu->cursor && (((C91Glob *)lbl_801A8C74)->unk20 & 0x100)) {
+            if (n == menu->cursor && (pad->unk20 & 0x100)) {
                 menu->selected = 1;
                 str_join(menu->path, path, entry.name);
             }
         }
-        n++;
     }
     menu->count = n - 1;
     if (((C91Glob *)lbl_801A8C74)->unk20 & 8) {
@@ -1181,7 +1191,6 @@ void fn_800C6F04(void *arg0) {
         menu->mode = 0;
     }
     DVDCloseDir(&dir);
-end:;
 }
 
 void fn_800C732C(s32 arg0) {
