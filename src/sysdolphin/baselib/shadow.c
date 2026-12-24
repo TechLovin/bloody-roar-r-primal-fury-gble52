@@ -281,6 +281,77 @@ void drawBackgroundRect(void *arg0) {
     *(volatile f32 *)0xCC008000 = e;
 }
 
+typedef struct ShadowColor { u8 r, g, b, a; } ShadowColor;
+
+typedef struct ShadowChan {
+    struct ShadowChan *next;
+    s32 chan;
+    u32 flags;
+    ShadowColor amb_color;
+    ShadowColor mat_color;
+    u8 enable;
+    s32 amb_src;
+    s32 mat_src;
+    s32 light_mask;
+    s32 diff_fn;
+    s32 attn_fn;
+    void *aobj;
+} ShadowChan;
+
+typedef struct ShadowTevDesc {
+    struct ShadowTevDesc *next;
+    u32 flags;
+    s32 stage;
+    s32 coord;
+    s32 map;
+    s32 color;
+    s32 clr_op;
+    s32 clr_a, clr_b, clr_c, clr_d;
+    s32 clr_scale;
+    s32 clr_bias;
+    u8 clr_clamp;
+    s32 clr_out_reg;
+    s32 alpha_op;
+    s32 alpha_a, alpha_b, alpha_c, alpha_d;
+    s32 alpha_scale;
+    s32 alpha_bias;
+    u8 alpha_clamp;
+    s32 alpha_out_reg;
+    s32 mode;
+    s32 ras_swap;
+    s32 tex_swap;
+    s32 kcsel;
+    s32 kasel;
+} ShadowTevDesc;
+
+typedef struct ShadowPEDesc {
+    u8 flags;
+    u8 ref0;
+    u8 ref1;
+    u8 dst_alpha;
+    u8 type;
+    u8 src_factor;
+    u8 dst_factor;
+    u8 logic_op;
+    u8 z_comp;
+    u8 alpha_comp0;
+    u8 alpha_op;
+    u8 alpha_comp1;
+} ShadowPEDesc;
+
+static ShadowChan shadow_chan = {
+    NULL, 4, 0, { 0, 0, 0, 0 }, { 0, 0, 0, 0xFF }, 0, 0, 0, 0, 2, 2, NULL,
+};
+
+static ShadowTevDesc shadow_tev = {
+    NULL, 1, 0, 0xFF, 0xFF, 4,
+    0, 15, 15, 15, 10, 0, 0, 1, 0,
+    0, 7, 7, 7, 5, 0, 0, 1, 0,
+    0, 0, 0, 0, 0,
+};
+
+static ShadowPEDesc shadow_pe = { 9, 0, 0, 0, 0, 4, 5, 15, 7, 7, 0, 7 };
+
 u32 HSD_ShadowStartRender(S8015818C *arg0) {
     extern char lbl_801FF318;
     extern u32 HSD_CObjSetCurrent(u32);
