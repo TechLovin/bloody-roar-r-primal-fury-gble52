@@ -255,17 +255,17 @@ void fn_8016379C(void *arg0) {
 }
 
 void fn_8016383C(s32 arg0) {
-    s8 fn_80163884(s32, char *);
+    u8 fn_80163884(s32, char *);
     extern char lbl_801A7DC0[];
-    extern s8 lbl_80200008;
-    extern s8 lbl_80200009;
-    extern s8 lbl_8020000A;
-    extern s8 lbl_8020000B;
-    s8 v;
+    extern u8 lbl_80200008;
+    extern u8 lbl_80200009;
+    extern u8 lbl_8020000A;
+    extern u8 lbl_8020000B;
+    u8 v;
 
     v = fn_80163884(arg0, lbl_801A7DC0);
-    lbl_8020000B = v;
-    lbl_8020000A = ++v;
+    lbl_8020000B = v++;
+    lbl_8020000A = v++;
     lbl_80200009 = v++;
     lbl_80200008 = v;
 }
