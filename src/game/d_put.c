@@ -182,6 +182,27 @@ static inline void *Pool800AB8D0_alloc(Pool800AB8D0 *p, u32 *curp, u32 size) {
     return (void *)cur;
 }
 
+static inline void Q800AB8D0_append(Obj800AB8D0 *o) {
+    extern Q800AB8D0 *lbl_801FF70C;
+    if (lbl_801FF70C != NULL && o != NULL) {
+        if (lbl_801FF70C->flags & 1) {
+            if (lbl_801FF70C->shead != NULL) {
+                *(Obj800AB8D0 **)lbl_801FF70C->stail = o;
+                lbl_801FF70C->stail = o;
+            } else {
+                lbl_801FF70C->stail = o;
+                lbl_801FF70C->shead = o;
+            }
+        } else if (lbl_801FF70C->head != NULL) {
+            *(Obj800AB8D0 **)lbl_801FF70C->tail = o;
+            lbl_801FF70C->tail = o;
+        } else {
+            lbl_801FF70C->tail = o;
+            lbl_801FF70C->head = o;
+        }
+    }
+}
+
 extern void fn_800A76F0(s16, s16);
 extern void fn_800A711C(u8, u8, u8);
 extern void fn_800A73DC(u32);
@@ -1567,12 +1588,13 @@ void fn_800A6224(void *arg0, u32 arg1) {
     extern f32 HSD_CObjGetFar(u32);
     SprObj *obj = (SprObj *)arg0;
     IdTable800A *t = &lbl_801AEEC0;
-    f32 sp24[3][4];
     f32 sp54[3][4];
+    f32 sp24[3][4];
     SprGroup *grp;
     SprFrame *frm;
     s16 x, y;
     s16 w, h;
+    s16 fw, fh;
     f32 u0, v0, u1, v1, u2, v2, u3, v3;
     u32 color;
 
@@ -1589,15 +1611,19 @@ void fn_800A6224(void *arg0, u32 arg1) {
         }
         frm = *(SprFrame **)((u8 *)grp + x * 4 + 4);
     }
-    if (obj->w == 0 && grp != NULL) {
-        w = (s16)frm->w << 5;
+    w = obj->w;
+    if (w == 0 && grp != NULL) {
+        fw = frm->w;
+        w = fw << 5;
     } else {
-        w = obj->w << 5;
+        w = w << 5;
     }
-    if (obj->h == 0 && grp != NULL) {
-        h = (s16)frm->h << 5;
+    h = obj->h;
+    if (h == 0 && grp != NULL) {
+        fh = frm->h;
+        h = fh << 5;
     } else {
-        h = obj->h << 5;
+        h = h << 5;
     }
     if (obj->scale != lbl_8020114C && w != 0 && h != 0) {
         fn_800A497C((u32)grp, obj->unk7, x, obj->unk1E, obj->unk1F);
@@ -3505,18 +3531,15 @@ void fn_800AB7C4(f32 *p, f32 *q, s32 arg2, s32 arg3, s8 arg4, s32 arg5) {
 void fn_800AB8D0(f32 *verts, u32 *colors, u16 count, u8 type, u16 flags) {
     extern Pool800AB8D0 lbl_801AEEC0;
     extern Obj800AB8D0 *fn_800AB49C();
-    extern void fn_800AB744(u32 *);
-    u32 i;
+    Pool800AB8D0 *pool = &lbl_801AEEC0;
     Obj800AB8D0 *o;
     u32 n;
-    u32 *curp;
-    Pool800AB8D0 *pool = &lbl_801AEEC0;
+    u32 i;
     o = fn_800AB49C(2);
     if (o != NULL) {
         if (flags & 0x200) {
             n = count;
-            curp = &pool->cur;
-            o->v8 = Pool800AB8D0_alloc(pool, curp, n * 12);
+            o->v8 = Pool800AB8D0_alloc(pool, &pool->cur, n * 12);
             if (o->v8 == NULL) {
                 o->active = 0;
                 return;
@@ -3527,7 +3550,7 @@ void fn_800AB8D0(f32 *verts, u32 *colors, u16 count, u8 type, u16 flags) {
                 o->v8[i * 3 + 2] = verts[i * 3 + 2];
             }
             if (!(flags & 0x100)) {
-                o->vC = Pool800AB8D0_alloc(pool, curp, n * 4);
+                o->vC = Pool800AB8D0_alloc(pool, &pool->cur, n * 4);
                 if (o->vC == NULL) {
                     o->active = 0;
                     return;
@@ -3545,7 +3568,7 @@ void fn_800AB8D0(f32 *verts, u32 *colors, u16 count, u8 type, u16 flags) {
         o->count = count;
         o->unk7 = type;
         o->flags = flags;
-        fn_800AB744((u32 *)o);
+        Q800AB8D0_append(o);
     }
 }
 
