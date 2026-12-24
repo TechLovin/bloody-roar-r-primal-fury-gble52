@@ -391,6 +391,11 @@ void TObjSetupMtx(u8 *arg0) {
     extern s32 HSD_CObjGetCurrent(void);
     extern void __assert();
     extern f32 lbl_801A55DC;
+    static f32 no_highlight_mtx[3][4] = {
+        { 0.0f, 0.0f, 0.0f, 1.0f },
+        { 0.0f, 0.0f, 0.0f, 1.0f },
+        { 0.0f, 0.0f, 0.0f, 0.0f },
+    };
     extern f32 lbl_80201AA8, lbl_80201AAC, lbl_80201AB8, lbl_80201ABC, lbl_80201AC0;
     extern f64 lbl_80201AC8;
     extern char lbl_801FF048, lbl_801FF058;
