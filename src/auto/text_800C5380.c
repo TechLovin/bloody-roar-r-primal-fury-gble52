@@ -228,6 +228,10 @@ typedef struct PadEntry {
     u8 pad24[0x1C];
 } PadEntry;
 
+static inline u32 pad_trigger(s32 port) {
+    return ((PadEntry *)lbl_801A8C74)[port].unk20;
+}
+
 typedef struct FileMenu {
     char names[24][24];
     s32 depth;
