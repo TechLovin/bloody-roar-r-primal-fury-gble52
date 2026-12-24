@@ -30398,7 +30398,7 @@ void fn_800430E8(s32 arg0) {
             fn_80042988(arg0, spB4);
             fn_80103B58(arg0 + 0xB0, (void *)(arg0 + 0xA4), sp50);
             a = fn_80103BF4(sp50);
-            a = lbl_8020075C * (lbl_80200760 * (a * fn_800F02C0((f32)(*(s32 *)(arg0 + 0x94) / 2) * lbl_80200764 * lbl_8020074C * lbl_80200758)));
+            a = lbl_8020075C * (lbl_80200760 * (a * fn_800F02C0(lbl_8020074C * ((f32)(*(s32 *)(arg0 + 0x94) / 2) * lbl_80200764) * lbl_80200758)));
             fn_80103B7C(spA8, spA8, a * -b);
             fn_80103B7C(spB4, spB4, a * d);
             fn_80103B34((void *)(arg0 + 0xB0), spA8, (void *)(arg0 + 0xB0));
@@ -30433,7 +30433,7 @@ void fn_800430E8(s32 arg0) {
         fn_80042988(arg0, sp8C);
         fn_80103B58(arg0 + 0xB0, (void *)(arg0 + 0xA4), sp20);
         a = fn_80103BF4(sp20);
-        a = lbl_8020075C * (lbl_80200760 * (a * fn_800F02C0((f32)(*(s32 *)(arg0 + 0x94) / 2) * lbl_80200764 * lbl_8020074C * lbl_80200758)));
+        a = lbl_8020075C * (lbl_80200760 * (a * fn_800F02C0(lbl_8020074C * ((f32)(*(s32 *)(arg0 + 0x94) / 2) * lbl_80200764) * lbl_80200758)));
         fn_80103B7C(sp80, sp80, a * -d);
         fn_80103B7C(sp8C, sp8C, a * b);
         fn_80103B34((void *)(arg0 + 0xB0), sp80, (void *)(arg0 + 0xB0));
@@ -50725,6 +50725,7 @@ void fn_80091570(u8 arg0, u8 arg1) {
     }
 }
 #pragma scheduling reset
+#pragma opt_propagation off
 void fn_800915B8(F915Obj *obj) {
     extern void fn_80102F84();
     extern void fn_80118498();
@@ -73158,7 +73159,7 @@ typedef struct {
 } D9784Obj;
 
 u8 *fn_800D9784(u8 *arg0, u8 *arg1, s32 *arg2) {
-    s32 pad[16];
+    s32 pad[14];
     D9784Def *q;
     D9784Elem *e;
     D9784Entry *s;
@@ -73182,12 +73183,11 @@ u8 *fn_800D9784(u8 *arg0, u8 *arg1, s32 *arg2) {
         r = (D9784Obj *)fn_800DD4D4(arg1, q->unk0, q->unk4, q->unk8, q->unkC, q->unk10);
         if (r != 0) {
             r->unk2C = q->unk14;
-            s = q->entries;
             r->unk24 = q->unk18;
             r->unk26 = q->unk1C;
             r->unk34 = q->unk20;
             r->unk28 = q->unk24;
-            for (i = 0; i < r->unk18; i++, s++) {
+            for (i = 0, s = q->entries; i < r->unk18; i++, s++) {
                 e = &r->unk14[i];
                 e->unk4 = fn_800C5B7C(*(void **)(arg1 + 0x10C), *(void **)(arg1 + 0x108), q->entries[i].unk0);
                 e->unk8 = s->unk4;
@@ -73210,12 +73210,11 @@ u8 *fn_800D9784(u8 *arg0, u8 *arg1, s32 *arg2) {
         r = (D9784Obj *)fn_800DD4D4(arg1, q->unk0, q->unk4, q->unk8, q->unkC, q->unk10);
         if (r != 0) {
             r->unk2C = q->unk14;
-            s = q->entries;
             r->unk24 = q->unk18;
             r->unk26 = q->unk1C;
             r->unk34 = q->unk20;
             r->unk28 = q->unk24;
-            for (i = 0; i < r->unk18; i++, s++) {
+            for (i = 0, s = q->entries; i < r->unk18; i++, s++) {
                 e = &r->unk14[i];
                 e->unk4 = *(s32 *)(*(u8 **)(*(u8 **)(arg1 + 0x108) + 0x38) + s->unk0 * 0xB4 + 0xA8) + 0x44;
                 e->unk8 = s->unk4;
@@ -73234,12 +73233,11 @@ u8 *fn_800D9784(u8 *arg0, u8 *arg1, s32 *arg2) {
         r = (D9784Obj *)fn_800DD4D4(arg1, q->unk0, q->unk4, q->unk8, q->unkC, q->unk10);
         if (r != 0) {
             r->unk2C = q->unk14;
-            s = q->entries;
             r->unk24 = arg2[1];
             r->unk26 = arg2[2];
             r->unk34 = arg2[3];
             r->unk28 = q->unk24;
-            for (i = 0; i < r->unk18; i++, s++) {
+            for (i = 0, s = q->entries; i < r->unk18; i++, s++) {
                 e = &r->unk14[i];
                 e->unk4 = fn_800C5B7C(*(void **)(arg1 + 0x10C), *(void **)(arg1 + 0x108), q->entries[i].unk0);
                 e->unk8 = s->unk4;
