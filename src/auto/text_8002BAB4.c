@@ -22,13 +22,6 @@ typedef struct HudSelf { u8 pad0[4]; u32 flags; HudSrc *x; HudSrc *y; HudGauge g
 
 #define BE_SC(n, d) ((f32)(n) * (100.0f / (f32)(d) / 100.0f))
 
-#define BE_P(o, t, e, k) do { \
-    *(f32 *)((o) + 0xAC) = (t); \
-    *(f32 *)((o) + 0x94) = (t); \
-    *(s32 *)((o) + 0x64) = (s32)(e); \
-    *(s32 *)((o) + 0x4C) = ((k) - (s32)(e)) << 16; \
-} while (0)
-
 typedef struct { u8 pad[0x24]; s32 unk24; u8 pad2[4]; s32 unk2C; u8 pad3[4]; s32 unk34; s32 unk38; s32 unk3C; } fn_8002DE9C_Ent;
 extern s32 lbl_8017E328[];
 extern void fn_800A76F0(s16, s16);
