@@ -21,7 +21,10 @@ static inline void GXColor4u8_163(u8 r, u8 g, u8 b, u8 a) {
     GXWGFifoF.u8 = a;
 }
 
-#define GXColInl163_(R, G, B, A) GXColor4u8_163(R, G, B, A)
+static inline void GXPosition2f32_163(f32 x, f32 y) {
+    GXWGFifoF.f32 = x;
+    GXWGFifoF.f32 = y;
+}
 
 extern void GXBegin(int, int, int);
 
