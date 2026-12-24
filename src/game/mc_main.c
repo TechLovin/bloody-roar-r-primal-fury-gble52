@@ -1178,6 +1178,7 @@ static CardHeader cardHeaders[2] = {
     { "BLOODY ROAR: PF", "Hyper-beast fighting",
       "BLOODY ROAR for GameCube Ver. 0.0  (C)2002 Hudson/8ing" },
 };
+static char cardGameName[0x20] = "BLOODY ROAR";
 static s32 cardTextures[4] = { 0, 0, 0, 0 };
 
 typedef struct { u8 p[0x320]; u32 h[4]; u8 q[0x6C]; } Tbl80197A98;
