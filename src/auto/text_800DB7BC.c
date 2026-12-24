@@ -91,7 +91,10 @@ static inline void Trail_VecScale(Vec_E1D48 *v, Vec_E1D48 *o, f32 s) {
 }
 
 static inline f32 Trail_Max(f32 a, f32 b) {
-    return a < b ? b : a;
+    if (a < b) {
+        return b;
+    }
+    return a;
 }
 
 static inline void fn_800DD07C_norm(f32 *v, f32 *o) {
