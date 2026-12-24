@@ -990,9 +990,9 @@ void fn_80034770(void *a_, s32 arg1) {
     f32 total;
     f32 wo;
     f32 wa;
-    BtlVec v;
-    BtlVec u;
-    BtlVec w;
+    f32 v[3];
+    f32 u[3];
+    f32 w[3];
     s32 i;
 
     o = a->other;
@@ -1034,33 +1034,33 @@ void fn_80034770(void *a_, s32 arg1) {
     total = wo + wa;
     dist = fn_80034690(a, 0);
     if (dist > 0.0f) {
-        v.x = a->pos[0] - o->pos[0];
-        v.y = a->pos[1] - o->pos[1];
-        v.z = a->pos[2] - o->pos[2];
+        v[0] = a->pos[0] - o->pos[0];
+        v[1] = a->pos[1] - o->pos[1];
+        v[2] = a->pos[2] - o->pos[2];
         if (((a->flags120 & 0x80000) || (o->flags120 & 0x80000))
-            && (0.0f != v.x || 0.0f != v.z)) {
-            v.y = 0.0f;
-            BtlVec_Normalize(&v);
-            pushVec(&u, &v, dist, wo, total);
-            pushVec(&w, &v, -dist, wa, total);
+            && (0.0f != v[0] || 0.0f != v[2])) {
+            v[1] = 0.0f;
+            BtlVec_Normalize((BtlVec *)v);
+            pushVec((BtlVec *)u, (BtlVec *)v, dist, wo, total);
+            pushVec((BtlVec *)w, (BtlVec *)v, -dist, wa, total);
         } else {
-            v.x = F32_(*(u8 **)(*(u8 **)(a->unk108 + 0x38) + 0xA8), 0x6C);
-            v.y = 0.0f;
-            v.z = -F32_(*(u8 **)(*(u8 **)(a->unk108 + 0x38) + 0xA8), 0x4C);
+            v[0] = F32_(*(u8 **)(*(u8 **)(a->unk108 + 0x38) + 0xA8), 0x6C);
+            v[1] = 0.0f;
+            v[2] = -F32_(*(u8 **)(*(u8 **)(a->unk108 + 0x38) + 0xA8), 0x4C);
             if (a->flags124 & 0x400000) {
                 wo *= -1.0f;
             }
-            pushVec(&u, &v, dist, wo, total);
-            v.x = F32_(*(u8 **)(*(u8 **)(o->unk108 + 0x38) + 0xA8), 0x6C);
-            v.y = 0.0f;
-            v.z = -F32_(*(u8 **)(*(u8 **)(o->unk108 + 0x38) + 0xA8), 0x4C);
+            pushVec((BtlVec *)u, (BtlVec *)v, dist, wo, total);
+            v[0] = F32_(*(u8 **)(*(u8 **)(o->unk108 + 0x38) + 0xA8), 0x6C);
+            v[1] = 0.0f;
+            v[2] = -F32_(*(u8 **)(*(u8 **)(o->unk108 + 0x38) + 0xA8), 0x4C);
             if (o->flags124 & 0x400000) {
                 wa *= -1.0f;
             }
-            pushVec(&w, &v, dist, wa, total);
+            pushVec((BtlVec *)w, (BtlVec *)v, dist, wa, total);
         }
-        fn_800125D4(a->unk108, &u.x);
-        fn_800125D4(o->unk108, &w.x);
+        fn_800125D4(a->unk108, u);
+        fn_800125D4(o->unk108, w);
         fn_80012B20((char *)a->unk108);
         fn_80012B20((char *)o->unk108);
     }
