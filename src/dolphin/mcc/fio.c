@@ -10,7 +10,7 @@ extern s32 EXILock(s32, u32, u32);
 extern s32 EXIUnlock(s32);
 extern u32 __OSUnmaskInterrupts(u32);
 typedef struct OSCtx { u32 gpr[32]; u32 cr, lr, ctr, xer; double fpr[32]; u32 fpscr_pad, fpscr; u32 srr0, srr1; u16 mode, state; u32 gqr[8]; } OSCtx;
-#define FIO_SWAP16(n) ((u16) ((((u16) (n) & 0xFF) << 8) | (((u16) (n) & 0xFF00) >> 8)))
+#define FIO_SWAP16(n) ((u16) ((((u16) (n) << 8) & 0xFF00) | (((u16) (n) & 0xFF00) >> 8)))
 #define FIO_SWAP32(n) (FIO_SWAP16((n) >> 16) | (FIO_SWAP16(n) << 16))
 typedef struct FIOPacketHeader {
     u32 length;
