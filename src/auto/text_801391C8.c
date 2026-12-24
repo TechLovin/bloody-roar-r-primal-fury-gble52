@@ -294,9 +294,9 @@ extern u32 lbl_801FD008[];
 #define SETUP(hoff, a) \
     do { \
         u32 vv; \
-        u32 *qq; \
-        qq = (u32 *)(hdr + *(u32 *)(arg1 + (hoff))); \
-        vv = *qq; \
+        u32 qq; \
+        qq = hdr + *(u32 *)(arg1 + (hoff)); \
+        vv = *(u32 *)qq; \
         F(ctx, (a) + 4) = vv; \
         if (vv == 0) { \
             F(ctx, (a)) = 0; \
@@ -13505,8 +13505,8 @@ void fn_801512F8(void) {
         d26 = g + 0x26;
         d27 = g + 0x27;
         d28 = g + 0x28;
-        i = 0;
         g[3] = g[3] - 1;
+        i = 0;
         z = lbl_80201C58;
         do {
             slot->prev = slot->cur;
@@ -19114,12 +19114,12 @@ void fn_8015EB6C(s32 n, u8 *grps, u8 **out, u8 *outb) {
 }
 
 s32 fn_8015EDA8(s32 arg0) {
-    Hold5 *self = (Hold5 *)arg0;
-    Hold5 *p;
-    s32 i;
-    u8 v;
-    Slot5 *s;
     s32 ret;
+    Slot5 *s;
+    u8 v;
+    s32 i;
+    Hold5 *p;
+    Hold5 *self = (Hold5 *)arg0;
     ret = 0;
     i = 0;
     p = self;
