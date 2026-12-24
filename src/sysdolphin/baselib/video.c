@@ -174,19 +174,34 @@ s32 HSD_VIGetDrawDoneWaitingFlag(void) {
 }
 #pragma pop
 
+static inline s32 getXFBDrawEnable(G5C *g) {
+    Ent5C *e = g->ent;
+    s32 idx = find5CE(e, 3);
+    if (idx == -1) {
+        idx = find5CE(e, 2);
+        if (idx != -1) {
+            g->ent[idx].state = 3;
+        }
+    }
+    return idx;
+}
+
 s32 HSD_VIGetXFBDrawEnable(void) {
     G5C *g = (G5C *)lbl_801F9AA0;
+    Ent5C *e = g->ent;
     s32 idx = -1;
+    s32 en;
+    s32 i;
     if (*(s32 *)(lbl_801F9AA0 + 0x15D4) >= 2) {
-        OSDisableInterrupts();
-        idx = find5CE(g->ent, 3);
-        if (idx == -1) {
-            idx = find5CE(g->ent, 2);
-            if (idx != -1) {
-                g->ent[idx].state = 3;
+        en = OSDisableInterrupts();
+        idx = i = find5CE(e, 3);
+        if (i == -1) {
+            idx = i = find5CE(e, 2);
+            if (i != -1) {
+                g->ent[i].state = 3;
             }
         }
-        OSRestoreInterrupts();
+        OSRestoreInterrupts(en);
     }
     return idx;
 }
