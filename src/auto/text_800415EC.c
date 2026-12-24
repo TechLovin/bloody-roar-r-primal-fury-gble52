@@ -87,10 +87,6 @@ typedef struct CmdGame {
     /* 0x1364 */ s32 unk1364;
 } CmdGame;
 
-static inline void *cmdPtr(CmdVm *vm, s32 offset) {
-    return offset == 0 ? NULL : (void *)(vm->data->base + offset);
-}
-
 void fn_800415EC(CmdPlayer *p, int arg1) {
     extern s32 fn_8003625C();
     CmdStep *n;
