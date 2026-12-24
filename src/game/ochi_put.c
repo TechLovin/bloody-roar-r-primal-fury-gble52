@@ -1083,9 +1083,9 @@ static inline void debugCam_roll(DebugCam *cam, f32 amount) {
     }
 }
 
-static inline f32 debugCam_getRollDeg(s32 cobj) {
-    f32 roll = fn_801446C4(cobj);
-    return 57.295780181884766f * roll;
+/* How far the right trigger is pressed beyond the left one. */
+static inline f32 debugCam_getTrigger(void) {
+    return *(f32 *)(lbl_801A8C74 + 0x18) - *(f32 *)(lbl_801A8C74 + 0x14);
 }
 
 /* Move the eye and the interest parallel to the screen. */
@@ -1194,8 +1194,8 @@ void fn_80092444(s32 arg0) {
         fn_80008924("Int");
         fn_80008924("(%4.2f,%4.2f,%4.2f)\n", v.x, v.y, v.z);
         fov = HSD_CObjGetFov(cobj);
-        roll = fn_801446C4(cobj);
-        fn_80008924("fov%4.2f roll%4.2f\n", fov, 57.295780181884766f * roll);
+        roll = debugCam_getRollDeg(cobj);
+        fn_80008924("fov%4.2f roll%4.2f\n", fov, roll);
         mtx = HSD_CObjGetInvViewingMtxPtr(cobj);
         angX = 0.0054931640625f * -fn_80006854(mtx[8], mtx[10]);
         fn_80008924("Ang(Y%4.2f,X%4.2f)\n", angY, angX);
