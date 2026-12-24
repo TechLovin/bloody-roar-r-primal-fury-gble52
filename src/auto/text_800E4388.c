@@ -274,9 +274,12 @@ static inline void vecCopy_E4768(BoltVec *in, BoltVec *out) {
 }
 
 static inline void vecCross_E53D0(BoltVec *a, BoltVec *b, BoltVec *out) {
-    out->x = a->y * b->z - a->z * b->y;
-    out->y = a->z * b->x - a->x * b->z;
-    out->z = a->x * b->y - a->y * b->x;
+    f32 x = a->y * b->z - a->z * b->y;
+    f32 y = a->z * b->x - a->x * b->z;
+    f32 z = a->x * b->y - a->y * b->x;
+    out->x = x;
+    out->y = y;
+    out->z = z;
 }
 
 static inline void vec3Sub_E53D0(f32 *a, f32 *b, f32 *out) {
@@ -838,16 +841,23 @@ void fn_800E53D0(Bolt *bolt, BoltVec *dir) {
     BoltPoint *prev;
     BoltPoint *cur;
     BoltPoint *pt;
+    BoltPoint *next;
+    f32 *py;
+    f32 *pz;
     BoltVec normal;
     BoltVec left;
     BoltVec right;
     BoltVec delta;
+    BoltVec *pn;
+    BoltVec *pl;
+    BoltVec *pr;
+    BoltVec *pd;
     f32 s0;
     f32 s1;
     f32 width;
     u8 alpha;
-    s32 side;
     s32 i;
+    s32 side;
 
     if (param->count < 2) {
         return;
@@ -860,23 +870,36 @@ void fn_800E53D0(Bolt *bolt, BoltVec *dir) {
     side = 0;
     for (i = 0; i < param->count - 1; i++) {
         pt = prev->self;
-        vecSub_E4768(&cur->self->pos, &pt->pos, &delta);
-        vecNormalize_E4C50(&delta, &right);
-        vecCross_E53D0(&right, dir, &left);
-        vecNormalize_E4C50(&left, &normal);
-        vecScale_E4C50(&normal, &left, param->unk8);
-        vecScale_E4C50(&normal, &right, -param->unk8);
-        vecAdd_E4C50(&left, &pt->pos, &left);
-        vecAdd_E4C50(&right, &pt->pos, &right);
+        py = &pt->pos.y;
+        pz = &pt->pos.z;
+        next = cur->self;
+        pd = &delta;
+        pr = &right;
+        pl = &left;
+        pn = &normal;
+        pd->x = next->pos.x - pt->pos.x;
+        pd->y = next->pos.y - *py;
+        pd->z = next->pos.z - *pz;
+        vecNormalize_E4C50(&delta, pr);
+        vecCross_E53D0(pr, dir, pl);
+        vecNormalize_E4C50(&left, pn);
+        vecScale_E4C50(pn, pl, param->unk8);
+        vecScale_E4C50(pn, pr, -param->unk8);
+        pl->x += pt->pos.x;
+        pl->y += *py;
+        pl->z += *pz;
+        pr->x += pt->pos.x;
+        pr->y += *py;
+        pr->z += *pz;
         if (!(side++ & 1)) {
             f32 len = PSVECMag(&delta) / width;
             s0 = *(f32 *)(owner + 0x18);
             s1 = s0 + clampf_E53D0(0.4f * (0.4f * len), 0.0f, 0.4f);
         }
-        GXPosition3s16_E53D0(16.0f * left.x, 16.0f * left.y, 16.0f * left.z);
+        GXPosition3s16_E53D0(16.0f * pl->x, 16.0f * pl->y, 16.0f * pl->z);
         GXColor4u8_E53D0(0, 0, 0, alpha);
         GXTexCoord2f32_E53D0(s0, 0.0f);
-        GXPosition3s16_E53D0(16.0f * right.x, 16.0f * right.y, 16.0f * right.z);
+        GXPosition3s16_E53D0(16.0f * pr->x, 16.0f * pr->y, 16.0f * pr->z);
         GXColor4u8_E53D0(0, 0, 0, alpha);
         GXTexCoord2f32_E53D0(s0, 1.0f);
         s0 = s1 - s0;
@@ -886,14 +909,17 @@ void fn_800E53D0(Bolt *bolt, BoltVec *dir) {
         cur = cur->next;
     }
     pt = prev->self;
-    vecScale_E4C50(&normal, &left, param->unk8);
-    vecScale_E4C50(&normal, &right, -param->unk8);
-    vecAdd_E4C50(&left, &pt->pos, &left);
-    vecAdd_E4C50(&right, &pt->pos, &right);
-    GXPosition3s16_E53D0(16.0f * left.x, 16.0f * left.y, 16.0f * left.z);
+    pr = &right;
+    pl = &left;
+    pn = &normal;
+    vecScale_E4C50(pn, pl, param->unk8);
+    vecScale_E4C50(pn, pr, -param->unk8);
+    vecAdd_E4C50(pl, &pt->pos, pl);
+    vecAdd_E4C50(pr, &pt->pos, pr);
+    GXPosition3s16_E53D0(16.0f * pl->x, 16.0f * pl->y, 16.0f * pl->z);
     GXColor4u8_E53D0(0, 0, 0, 0);
     GXTexCoord2f32_E53D0(s0, 0.0f);
-    GXPosition3s16_E53D0(16.0f * right.x, 16.0f * right.y, 16.0f * right.z);
+    GXPosition3s16_E53D0(16.0f * pr->x, 16.0f * pr->y, 16.0f * pr->z);
     GXColor4u8_E53D0(0, 0, 0, 0);
     GXTexCoord2f32_E53D0(s0, 1.0f);
 }
