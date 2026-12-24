@@ -421,7 +421,7 @@ extern void fn_8017564C(void *, s32, s32, u16, s32, s32, u16, s32, s32);
 extern s32 fn_80175DD8(u8 *ctx, u8 *out, s32 *acc, u8 *base, s32 stride, s32 idx);
 typedef struct { u8 pad0[0x8]; u8 *f8; u8 pad1[0x8]; s32 f14; s32 f18; u8 pad2[0x18]; } In34;
 typedef struct { u8 pad0[0x10]; u16 f10[4]; s32 f18[4]; u16 f28; u8 pad2[6]; u8 f30; u8 f31; u8 pad3[2]; u8 f34; u8 pad4[3]; } Pl38;
-typedef struct { Pl38 pl[3]; u8 pad[0x61DC - 3 * 0x38]; s32 *f61DC; } Ctx;
+typedef struct { Pl38 pl[3]; u8 pad[0x61DC - 3 * 0x38]; s32 *f61DC; u8 pad61E0[0x620C - 0x61E0]; BitReader mvReaderX; BitReader mvReaderY; u8 pad6234[0x6CD2 - 0x6234]; u8 mvBitsX[2]; u8 mvBitsY[2]; } Ctx;
 
 struct PoolNode *next;
 
@@ -1414,18 +1414,19 @@ void fn_80174E4C(PlaneA *arg0, PlaneB *arg1, s32 arg2, s32 arg3) {
 }
 
 void fn_80174F20(u8* src, u8* dst, s32 a, s32 b) {
-    u8 n;
     u16* ip;
     u8* buf;
     u8 v = (b << 5) | (a << 4);
+    u16* p;
     s32 i;
     s32 j;
     if (a == 1) {
         for (i = 0; i < 3; i++) {
-            n = src[0x34];
+            s32 n = src[0x34];
+            p = (u16*)(src + 0x10);
             buf = *(u8**)(dst + 8);
             for (j = 0; j < n; j++) {
-                buf[((u16*)(src + 0x10))[j] * 2 + 1] = v;
+                buf[*p++ * 2 + 1] = v;
             }
             dst += 0x34;
             src += 0x38;
@@ -1434,9 +1435,9 @@ void fn_80174F20(u8* src, u8* dst, s32 a, s32 b) {
         {
             BitReader* r0 = (BitReader*)(src + 0x618C);
             BitReader* r1 = (BitReader*)(src + 0x61B4);
+            s32 n = src[0x34];
             ip = (u16*)(src + 0x10);
             buf = *(u8**)(dst + 8);
-            n = src[0x34];
             for (j = 0; j < n; j++) {
                 u16 idx = *ip++;
                 if (*(s32*)dst == 0) {
@@ -1457,12 +1458,12 @@ void fn_80174F20(u8* src, u8* dst, s32 a, s32 b) {
         {
             BitReader* r2 = (BitReader*)(src + 0x61A0);
             BitReader* r3 = (BitReader*)(src + 0x61C8);
+            u16* ip2 = (u16*)(src + 0x38 + 0x10);
             u8* bu = *(u8**)(dst + 0x3C);
             u8* bv = *(u8**)(dst + 0x70);
-            ip = (u16*)(src + 0x38 + 0x10);
-            n = src[0x6C];
+            s32 n = src[0x6C];
             for (j = 0; j < n; j++) {
-                u16 idx = *ip++;
+                u16 idx = *ip2++;
                 if (*(s32*)(dst + 0x34) == 0) {
                     s16 s;
                     BITREADER_DECODE_TREE(s, r2);
@@ -2360,7 +2361,6 @@ extern void fn_80177004(void *, s32, s32, s32);
 void fn_80177E80(u8 **arg0, u8 *arg1, s32 arg2, s32 arg3, s32 arg4) {
     u8 *ctx = *arg0;
     u32 hdr = (u32)arg1 + 0x4c;
-    s32 *s;
     ctx[0x6cd0] = arg1[1];
     ctx[0x6cd1] = arg1[0];
     ctx[0x6cd2] = arg1[2];
@@ -2384,60 +2384,12 @@ void fn_80177E80(u8 **arg0, u8 *arg1, s32 arg2, s32 arg3, s32 arg4) {
     SETUP(0x40, 0x6220);
     SETUP(0x44, 0x6248);
     SETUP(0x48, 0x6234);
-    s = *(s32 **)(ctx + 0x619c);
-    lbl_802000E8 = 0;
-    lbl_802000EC = 0;
-    s[0] = 0x100;
-    if (F(ctx, 0x6190) != 0) {
-        s[1] = fn_801715D0(s, ctx + 0x618c);
-    } else {
-        s[1] = 0;
-    }
-    s = *(s32 **)(ctx + 0x61c4);
-    lbl_802000E8 = 0;
-    lbl_802000EC = 0;
-    s[0] = 0x100;
-    if (F(ctx, 0x61b8) != 0) {
-        s[1] = fn_801715D0(s, ctx + 0x61b4);
-    } else {
-        s[1] = 0;
-    }
-    s = *(s32 **)(ctx + 0x60e8);
-    lbl_802000E8 = 1;
-    lbl_802000EC = arg1[0];
-    s[0] = 0x100;
-    if (F(ctx, 0x60dc) != 0) {
-        s[1] = fn_801715D0(s, ctx + 0x60d8);
-    } else {
-        s[1] = 0;
-    }
-    s = *(s32 **)(ctx + 0x6160);
-    lbl_802000E8 = 0;
-    lbl_802000EC = 2;
-    s[0] = 0x100;
-    if (F(ctx, 0x6154) != 0) {
-        s[1] = fn_801715D0(s, ctx + 0x6150);
-    } else {
-        s[1] = 0;
-    }
-    s = *(s32 **)(ctx + 0x621c);
-    lbl_802000E8 = 1;
-    lbl_802000EC = 0;
-    s[0] = 0x100;
-    if (F(ctx, 0x6210) != 0) {
-        s[1] = fn_801715D0(s, ctx + 0x620c);
-    } else {
-        s[1] = 0;
-    }
-    s = *(s32 **)(ctx + 0x6258);
-    lbl_802000E8 = 0;
-    lbl_802000EC = 0;
-    s[0] = 0x100;
-    if (F(ctx, 0x624c) != 0) {
-        s[1] = fn_801715D0(s, ctx + 0x6248);
-    } else {
-        s[1] = 0;
-    }
+    BitReader_ReadTree((BitReader *)(ctx + 0x618c), 0, 0);
+    BitReader_ReadTree((BitReader *)(ctx + 0x61b4), 0, 0);
+    BitReader_ReadTree((BitReader *)(ctx + 0x60d8), 1, arg1[0]);
+    BitReader_ReadTree((BitReader *)(ctx + 0x6150), 0, 2);
+    BitReader_ReadTree((BitReader *)(ctx + 0x620c), 1, 0);
+    BitReader_ReadTree((BitReader *)(ctx + 0x6248), 0, 0);
     *(s32 *)(ctx + 0x6cc8) = 0x7f << arg1[0];
     *(s32 *)(ctx + 0x6ccc) = -0x80 << arg1[0];
     fn_80177004(arg0, arg2, arg3, arg4);
