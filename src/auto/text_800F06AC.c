@@ -4913,6 +4913,7 @@ void fn_800F85D0(void *p, void *pc, int sp, int unused0, void *unused1) {
     OSClearContext(c);
 }
 
+#pragma scheduling off
 void OSDumpContext(void *ctx) {
     extern u32 fn_800EC0A0(f64);
     u32 *p;
@@ -4958,7 +4959,7 @@ void OSDumpContext(void *ctx) {
     }
 #undef context
 }
-
+#pragma scheduling reset
 void __OSContextInit(void) {
     extern void OSSwitchFPUContext(void);
     __OSSetExceptionHandler(7, (u32)OSSwitchFPUContext);
@@ -5256,7 +5257,7 @@ u32 fn_800F9280(u8 *arg0, u8 *arg1) {
     return ret;
 }
 
-#pragma optimization_level reset
+#pragma optimization_level 2
 u8 *fn_800F94C0(u8 *s, u8 *image, s32 pos, s32 stride, u32 *out) {
     extern u16 lbl_801FEF38;
     extern FontHdr2 *lbl_801FF970;
@@ -5322,7 +5323,7 @@ u8 *fn_800F94C0(u8 *s, u8 *image, s32 pos, s32 stride, u32 *out) {
     }
     return s;
 }
-
+#pragma optimization_level reset
 void fn_800F9794(u8 *src, u8 *dst) {
     extern u8 *lbl_801FF970;
     extern void fn_800F7D94(void *, s32);
@@ -7145,123 +7146,93 @@ void OSCancelThread(char *thread) {
     }
     OSRestoreInterrupts(enabled);
 }
-#pragma peephole reset
+#pragma dont_inline off
+#pragma auto_inline on
+#pragma inline_depth(4)
+#pragma peephole on
 s32 fn_800FCED4(s32 arg) {
-    extern s32 fn_800FC698(TT_800FC698 *);
-    char *thread = (char *)arg;
-    s32 enabled;
-    s32 old;
-    char *p;
-    char *q;
-    char *prev;
-    char *next;
-    s32 prio;
-    s32 best;
-    enabled = OSDisableInterrupts();
-    old = *(s32 *)(thread + 0x2cc);
-    *(s32 *)(thread + 0x2cc) = old - 1;
-    if (*(s32 *)(thread + 0x2cc) < 0) {
-        *(s32 *)(thread + 0x2cc) = 0;
-    } else if (*(s32 *)(thread + 0x2cc) == 0) {
-        switch (*(u16 *)(thread + 0x2c8)) {
-        case 1:
-            best = *(s32 *)(thread + 0x2d4);
-            for (p = *(char **)(thread + 0x2f4); p != 0; p = *(char **)(p + 0x10)) {
-                q = *(char **)p;
-                if (q != 0) {
-                    prio = *(s32 *)(q + 0x2d0);
-                    if (prio < best) {
-                        best = prio;
-                    }
-                }
-            }
-            *(s32 *)(thread + 0x2d0) = best;
-            *(RQ_800FD3B8 **)(thread + 0x2dc) = &RunQueue_801CFE58[*(s32 *)(thread + 0x2d0)];
-            q = *(char **)(thread + 0x2dc);
-            prev = *(char **)(q + 4);
+    OT_800FCED4 *thread = (OT_800FCED4 *)arg;
+    s32 enabled = OSDisableInterrupts();
+    s32 suspendCount = thread->suspend--;
+    if (thread->suspend < 0) {
+        thread->suspend = 0;
+    } else if (thread->suspend == 0) {
+        switch (thread->state) {
+        case 1: {
+            OT_800FCED4 *prev;
+            thread->priority = EffPrio_800FCED4(thread);
+            thread->queue = (OQ_800FCED4 *)&RunQueue_801CFE58[thread->priority];
+            prev = thread->queue->tail;
             if (prev == 0) {
-                *(char **)q = thread;
+                thread->queue->head = thread;
             } else {
-                *(char **)(prev + 0x2e0) = thread;
+                prev->next = thread;
             }
-            *(char **)(thread + 0x2e4) = prev;
-            *(char **)(thread + 0x2e0) = 0;
-            *(char **)(*(char **)(thread + 0x2dc) + 4) = thread;
-            RunQueueBits_801FF9D0 |= 1 << (31 - *(s32 *)(thread + 0x2d0));
+            thread->prev = prev;
+            thread->next = 0;
+            thread->queue->tail = thread;
+            RunQueueBits_801FF9D0 |= 1 << (31 - thread->priority);
             RunQueueHint_801FF9D4 = 1;
             break;
-        case 4:
-            prev = *(char **)(thread + 0x2e0);
-            next = *(char **)(thread + 0x2e4);
+        }
+        case 4: {
+            OT_800FCED4 *next = thread->next;
+            OT_800FCED4 *prev = thread->prev;
+            OT_800FCED4 *p;
+            if (next == 0) {
+                thread->queue->tail = prev;
+            } else {
+                next->prev = prev;
+            }
             if (prev == 0) {
-                *(char **)(*(char **)(thread + 0x2dc) + 4) = next;
+                thread->queue->head = next;
             } else {
-                *(char **)(prev + 0x2e4) = next;
+                prev->next = next;
             }
-            if (next == 0) {
-                **(char ***)(thread + 0x2dc) = prev;
-            } else {
-                *(char **)(next + 0x2e0) = prev;
+            thread->priority = EffPrio_800FCED4(thread);
+            for (p = thread->queue->head; p && p->priority <= thread->priority; p = p->next) {
             }
-            best = *(s32 *)(thread + 0x2d4);
-            for (p = *(char **)(thread + 0x2f4); p != 0; p = *(char **)(p + 0x10)) {
-                q = *(char **)p;
-                if (q != 0) {
-                    prio = *(s32 *)(q + 0x2d0);
-                    if (prio < best) {
-                        best = prio;
-                    }
-                }
-            }
-            *(s32 *)(thread + 0x2d0) = best;
-            q = *(char **)(thread + 0x2dc);
-            next = *(char **)q;
-            while (next != 0 && *(s32 *)(next + 0x2d0) <= *(s32 *)(thread + 0x2d0)) {
-                next = *(char **)(next + 0x2e0);
-            }
-            if (next == 0) {
-                prev = *(char **)(q + 4);
+            if (p == 0) {
+                prev = thread->queue->tail;
                 if (prev == 0) {
-                    *(char **)q = thread;
+                    thread->queue->head = thread;
                 } else {
-                    *(char **)(prev + 0x2e0) = thread;
+                    prev->next = thread;
                 }
-                *(char **)(thread + 0x2e4) = prev;
-                *(char **)(thread + 0x2e0) = 0;
-                *(char **)(*(char **)(thread + 0x2dc) + 4) = thread;
+                thread->prev = prev;
+                thread->next = 0;
+                thread->queue->tail = thread;
             } else {
-                *(char **)(thread + 0x2e0) = next;
-                prev = *(char **)(next + 0x2e4);
-                *(char **)(next + 0x2e4) = thread;
-                *(char **)(thread + 0x2e4) = prev;
+                thread->next = p;
+                prev = p->prev;
+                p->prev = thread;
+                thread->prev = prev;
                 if (prev == 0) {
-                    **(char ***)(thread + 0x2dc) = thread;
+                    thread->queue->head = thread;
                 } else {
-                    *(char **)(prev + 0x2e0) = thread;
+                    prev->next = thread;
                 }
             }
-            q = *(char **)(thread + 0x2f0);
-            if (q != 0) {
-                p = *(char **)(q + 8);
+            if (thread->mutex) {
+                OT_800FCED4 *t = thread->mutex->thread;
                 do {
-                    if (*(s32 *)(p + 0x2cc) > 0) break;
-                    prio = fn_800FC698((TT_800FC698 *)p);
-                    if (*(s32 *)(p + 0x2d0) == prio) break;
-                    p = (char *)fn_800FC6D4((TN_800FC894 *)p, prio);
-                } while (p != 0);
+                    s32 pr;
+                    if (t->suspend > 0) break;
+                    pr = fn_800FC698((TT_800FC698 *)t);
+                    if (t->priority == pr) break;
+                    t = (OT_800FCED4 *)fn_800FC6D4((TN_800FC894 *)t, pr);
+                } while (t);
             }
             break;
+        }
         }
         if (RunQueueHint_801FF9D4 != 0) {
             SelectThread(0);
         }
     }
     OSRestoreInterrupts(enabled);
-    return old;
+    return suspendCount;
 }
-
-#pragma push
-#pragma scheduling off
 #pragma peephole off
 s32 fn_800FD15C(char *thread) {
     s32 enabled;
@@ -8325,9 +8296,9 @@ u32 fn_800FFCD0(void) {
         lbl_801D0A40[si->pad] = __OSGetSystemTime();
         lp = si->pad2;
         i = 0;
-        rLen = lp[0];
+        rLen = lp[0] >> 2;
         in = (u8 *)lp[1];
-        for (; i < rLen / 4; i++) {
+        for (; i < rLen; i++) {
             *(u32 *)in = hw[32 + i];
             in += 4;
         }
@@ -10187,6 +10158,8 @@ s32 fn_801042B8(s32 arg0, s32 arg1, u32 arg2, void (*arg3)(u32)) {
     volatile u32 *reg = (volatile u32 *)0xCC006000;
     u32 *w = (u32 *)lbl_801D0C48;
     u32 *pcc = &w[0x33];
+    u32 *pbc = &w[0x2F];
+    u32 *pc0 = &w[0x30];
     reg[6] = arg1;
     w[0x31] = arg0;
     w[0x32] = arg1;
@@ -10199,10 +10172,8 @@ s32 fn_801042B8(s32 arg0, s32 arg1, u32 arg2, void (*arg3)(u32)) {
         if (lbl_801FEF50 != 0) {
             fn_80104238(arg0, arg1, arg2, arg3);
         } else {
-            u32 *pbc = &w[0x2F];
-            u32 *pc0 = &w[0x30];
             u32 a = *pcc >> 15;
-            u32 b = (*pbc - 1 + *pc0) >> 15;
+            u32 b = (*pc0 + (*pbc - 1)) >> 15;
             s32 n;
             s32 ok;
             if (fn_80107D6C(*pbc, *pc0)[8] != 0) {
@@ -10493,6 +10464,91 @@ void fn_80104B54(void) {
     if (lbl_801FFAAC != NULL) {
         lbl_801FFAB4 = lbl_801FFAAC->unk8;
         lbl_801FFAB0 = lbl_801FFAAC + lbl_801FFAB4;
+    }
+}
+
+s32 fn_80104B8C(p)
+char *p;
+{
+    extern u8 lbl_801A0C28[];
+    extern char *lbl_801FFAB0;
+    extern s32 lbl_801FFAB8;
+    extern s32 __DVDLongFileNameFlag;
+    char *ptr;
+    int isDir;
+    u32 len;
+    u32 dir;
+    u32 i;
+    char *orig = p;
+    char *ext;
+    int illegal;
+    int extStart;
+    s32 pad[2];
+    dir = lbl_801FFAB8;
+    while (1) {
+        if (*p == 0) return dir;
+        if (*p == '/') { dir = 0; p++; continue; }
+        if (*p == '.') {
+            if (p[1] == '.') {
+                if (p[2] == '/') {
+                    dir = lbl_801FFAAC[dir].unk4;
+                    p += 3;
+                    continue;
+                } else if (p[2] == 0) {
+                    return lbl_801FFAAC[dir].unk4;
+                }
+            } else if (p[1] == '/') {
+                p += 2;
+                continue;
+            } else if (p[1] == 0) {
+                return dir;
+            }
+        }
+        if ((u32)__DVDLongFileNameFlag == 0) {
+            extStart = 0;
+            illegal = 0;
+            for (ptr = p; *ptr != 0 && *ptr != '/'; ptr++) {
+                if (*ptr == '.') {
+                    if (ptr - p > 8 || extStart == 1) { illegal = 1; break; }
+                    extStart = 1;
+                    ext = ptr + 1;
+                } else if (*ptr == ' ') {
+                    illegal = 1;
+                }
+            }
+            if (extStart == 1 && ptr - ext > 3) illegal = 1;
+            if (illegal) fn_800F8BAC(&lbl_801FEF58, 0x178, lbl_801A0C28, orig);
+        } else {
+            for (ptr = p; *ptr != 0 && *ptr != '/'; ptr++) ;
+        }
+        isDir = (*ptr == 0) ? 0 : 1;
+        len = ptr - p;
+        for (i = dir + 1; i < lbl_801FFAAC[dir].unk8; ) {
+            int d;
+            char *b;
+            char *a;
+            int same;
+            if (!(lbl_801FFAAC[i].flags & 0xFF000000)) d = 0; else d = 1;
+            if (d == 0 && isDir == 1) goto next;
+            a = lbl_801FFAB0 + (lbl_801FFAAC[i].flags & 0xFFFFFF);
+            b = p;
+            while (*a != 0) {
+                int x = fn_800ECD40(*a++);
+                int y = fn_800ECD40(*b++);
+                if (y != x) { same = 0; goto cmp; }
+            }
+            if (*b == '/' || *b == 0) same = 1; else same = 0;
+        cmp:
+            if (same == 1) goto found;
+        next:
+            if (!(lbl_801FFAAC[i].flags & 0xFF000000)) d = 0; else d = 1;
+            i = d != 0 ? (u32)lbl_801FFAAC[i].unk8 : i + 1;
+        }
+        return -1;
+    found:
+        if (!isDir) return i;
+        dir = i;
+        p += len + 1;
     }
 }
 
@@ -22730,17 +22786,16 @@ void fn_8011DF28(u32 left, u32 top, u32 wd, u32 ht) {
 
 #pragma peephole off
 void fn_8011DFD8(s32 *arg0, s32 *arg1, s32 *arg2, s32 *arg3) {
-    u32 tp, br, lf, top, rt, bm;
-    tp = *(u32 *)((u8 *)gx + 0xF8);
-    br = *(u32 *)((u8 *)gx + 0xFC);
-    lf = (tp & 0x7FF000) >> 12;
-    top = tp & 0x7FF;
-    *arg0 = lf - 0x156;
-    *arg1 = top - 0x156;
-    rt = (br & 0x7FF000) >> 12;
-    bm = br & 0x7FF;
-    *arg2 = rt - lf + 1;
-    *arg3 = bm - top + 1;
+    u32 tp = *(u32 *)((u8 *)gx + 0xF8);
+    u32 br = *(u32 *)((u8 *)gx + 0xFC);
+    u32 nlf = (tp & 0x7FF000) >> 12;
+    u32 ntp = tp & 0x7FF;
+    u32 nrt = (br & 0x7FF000) >> 12;
+    u32 nbm = br & 0x7FF;
+    *arg0 = nlf - 0x156;
+    *arg1 = ntp - 0x156;
+    *arg2 = nrt - nlf + 1;
+    *arg3 = nbm - ntp + 1;
 }
 #pragma peephole reset
 void fn_8011E028(s32 arg0, s32 arg1) {
