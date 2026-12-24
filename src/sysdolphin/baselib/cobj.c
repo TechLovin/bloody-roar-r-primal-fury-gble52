@@ -901,8 +901,8 @@ void HSD_CObjSetMtxDirty(void *arg0) {
 #pragma dont_inline off
 s32 HSD_CObjMtxIsDirty(void *arg0) {
     return (*(u32 *)((char *)arg0 + 8) & 0x40000000) ||
-           chk144210(*(F144210 **)((char *)arg0 + 0x24)) ||
-           chk144210(*(F144210 **)((char *)arg0 + 0x28));
+           wobjIsDirty(*(F144210 **)((char *)arg0 + 0x24)) ||
+           wobjIsDirty(*(F144210 **)((char *)arg0 + 0x28));
 }
 
 #pragma pop
