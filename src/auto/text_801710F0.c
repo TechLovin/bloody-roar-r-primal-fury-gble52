@@ -255,15 +255,15 @@ static inline s32 BitReader_GetBit(void *arg0) {
     return v;
 }
 
-#define BITREADER_DECODE_NODE(out, r, tree, node) \
+#define BITREADER_DECODE_NODE(out, r, huff, node) \
     do { \
-        tree = (HuffTree *)(r)->tree_; \
-        node = tree->root; \
+        huff = (HuffTree *)(r)->tree; \
+        node = huff->root; \
         while (node >= 0x100) { \
             s32 bit_ = BitReader_GetBit(r); \
-            node = tree->child[bit_][node]; \
+            node = huff->child[bit_][node]; \
         } \
-        (out) = tree->child[0][node]; \
+        (out) = huff->child[0][node]; \
     } while (0)
 
 #define BITREADER_DECODE_TREE(out, r) \
@@ -1911,12 +1911,12 @@ static inline void decodePBdc(Fn176State *state, Fn176Plane *planes) {
 
 void fn_80176BD4(Fn176Ctx **arg0, Fn176Plane *planes) {
     Fn176State *state = (Fn176State *)*arg0;
-    s32 type;
-    s32 proc;
     s32 procCount;
     s32 typeCount;
-    s32 x;
+    s32 proc;
+    s32 type;
     s32 y;
+    s32 x;
 
     if (state->procReader.ptr != NULL) {
         proc = getBit(&state->procReader);
@@ -1924,28 +1924,19 @@ void fn_80176BD4(Fn176Ctx **arg0, Fn176Plane *planes) {
     }
     if (state->typeReader.ptr != NULL) {
         type = getBit(&state->typeReader) << 1;
-        type = type | getBit(&state->typeReader);
+        type |= getBit(&state->typeReader);
         decodeRun(&state->typeReader, &typeCount);
     }
     for (y = 0; y < ((Fn176Ctx *)arg0)->h; y += 8) {
         setMCTop(planes);
         for (x = 0; x < ((Fn176Ctx *)arg0)->w; x += 8) {
-            if (typeCount == 0) {
-                type = lbl_8017B3E8[getBit(&state->typeReader)][type];
-                decodeRun(&state->typeReader, &typeCount);
-            }
-            typeCount--;
+            getMCBtype(&state->typeReader, &type, &typeCount);
             if (type == 0) {
                 decodePBdc(state, planes);
                 fn_80174F20((u8 *)state, (u8 *)planes, 0, type);
             } else {
                 resetMCDC(planes);
-                if (procCount == 0) {
-                    proc ^= 1;
-                    decodeRun(&state->procReader, &procCount);
-                }
-                procCount--;
-                fn_80174F20((u8 *)state, (u8 *)planes, proc, type);
+                fn_80174F20((u8 *)state, (u8 *)planes, getMCBproc(&state->procReader, &proc, &procCount), type);
             }
             setMCNextBlk(planes);
         }
