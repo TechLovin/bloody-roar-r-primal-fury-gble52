@@ -27,6 +27,15 @@ extern void __assert(void *, int, void *);
 void __assert(void *, int, void *);
 typedef struct { u8 p0[0xc]; s32 fC; s32 f10; s32 f14; s32 f18; s32 f1C; } St801F9A68;
 typedef struct { u8 p0[8]; u16 f8; u8 pA[6]; u16 f10; u8 p12[6]; u8 f18; u8 f19; } St801FAEA0;
+typedef struct HSD_MemReport {
+    u32 total;
+    u32 system;
+    u32 xfb;
+    u32 gxfifo;
+    u32 heap;
+} HSD_MemReport;
+static u32 FrameBuffer[3];     /* lbl_801F9A68 */
+static HSD_MemReport MemReport; /* lbl_801F9A74 */
 extern void HSD_Panic(void *, s32, void *);
 void fn_8014F6B4(s32 arg0);
 void HSD_StateInvalidate(s32 arg0);
