@@ -80,8 +80,12 @@ static inline void V3Cross_80015538(V3_8001295C *a, V3_8001295C *b, V3_8001295C 
     out->z = z;
 }
 
-static inline void scaleAbout_80015AD8(f32 *v, f32 base, f32 k) {
-    *v = k * (*v - base) + base;
+static inline void scaleAbout_80015AD8(f32 *v, f32 *base, f32 k) {
+    f32 *y = &v[1];
+    f32 *z = &v[2];
+    v[0] = k * (v[0] - base[0]) + base[0];
+    *y = k * (*y - base[1]) + base[1];
+    *z = k * (*z - base[2]) + base[2];
 }
 
 extern f32 PSVECMag(void *);
@@ -267,11 +271,14 @@ s32 fn_800145E8(Obj14 *arg0, Obj14 *arg1, s32 arg2, f32 farg0) {
 }
 
 s32 fn_8001469C(ArObj *a, ArObj *b, s32 n) {
+    s32 idx;
+    ArSub *ss, *ds;
+    s16 *map;
     s32 i, j;
     ArNode *node;
-    s16 *map;
-    ArSub *ds, *ss;
-    f32 z;
+    ArEnt *se, *e;
+    u32 nf;
+    u8 *t;
     a->flags = b->flags;
     a->f0C = b->f0C;
     a->f18 = b->f18;
@@ -282,16 +289,35 @@ s32 fn_8001469C(ArObj *a, ArObj *b, s32 n) {
     if (a->hdr == 0) {
         return 0;
     }
-    z = lbl_802002A0;
     for (i = 0; i < a->count; i++) {
-        ArEnt *e = &a->ents[i];
-        ArEnt *se = &b->ents[i];
+        e = &a->ents[i];
+        se = &b->ents[i];
         if ((a->flags & 0x100) && !(e->flags & (a->flags & 0xFF000000))) continue;
         if (e->pC == 0) continue;
         if (i < n) {
-            for (j = 0; j < 3; j++) { ds = &e->s[j]; ss = &se->s[j]; AN_COPY(ds, ss); AN_ZERO(ds); }
+            for (j = 0; j < 3; j++) {
+                ds = &e->s[j];
+                ss = &se->s[j];
+                AN_COPY(ds, ss);
+                ds->w0 = 0;
+                ds->w4 = 0;
+                ds->f8 = 0.0f;
+                ds->pC = 0;
+                ds->fn20 = 0;
+                ds->n24 = 0;
+            }
         } else {
-            for (j = 0; j < 3; j++) { ds = &e->s[j]; ss = &se->s[j]; ds->w0 |= 2; AN_ZERO(ds); }
+            for (j = 0; j < 3; j++) {
+                ds = &e->s[j];
+                ss = &se->s[j];
+                ds->w0 |= 2;
+                ds->w0 = 0;
+                ds->w4 = 0;
+                ds->f8 = 0.0f;
+                ds->pC = 0;
+                ds->fn20 = 0;
+                ds->n24 = 0;
+            }
         }
     }
     if (a->flags & 4) {
@@ -301,46 +327,42 @@ s32 fn_8001469C(ArObj *a, ArObj *b, s32 n) {
     }
     node = a->hdr->nodes;
     for (i = 0; i < a->hdr->count; i++, node++) {
-        s32 idx = node->idx;
+        idx = node->idx;
         if (idx < 0) continue;
         if (map != 0 && idx < map[0]) {
             idx = map[idx + 1];
             if (idx < 0) continue;
         }
         if (idx >= a->count) continue;
-        {
-            ArEnt *e = &a->ents[idx];
-            ArEnt *se = &b->ents[idx];
-            u8 *t;
-            u32 nf;
-            if ((a->flags & 0x100) && !(e->flags & (a->flags & 0xFF000000))) continue;
-            t = a->tbl + idx * 0xB4;
-            if (*(s32 *)(t + 0xA8) == 0) continue;
-            e->pC = t;
-            nf = node->flags;
-            if (nf & 0x02000000) {
-                if (nf & 1) { ds = &e->s[0]; ss = &se->s[0]; ds->fn20 = (void *)fn_80015F44; ds->n24 = 8; }
-                if (nf & 2) { ds = &e->s[1]; ss = &se->s[1]; ds->fn20 = (void *)fn_80015F44; ds->n24 = 8; }
-                if (nf & 0x1C) { ds = &e->s[2]; ss = &se->s[2]; ds->fn20 = (void *)fn_80015F44; ds->n24 = 8; }
-            } else if (nf & 0x04000000) {
-                if (nf & 1) { ds = &e->s[0]; ss = &se->s[0]; ds->fn20 = (void *)fn_800160D0; ds->n24 = 0x28; }
-                if (nf & 2) { ds = &e->s[1]; ss = &se->s[1]; ds->fn20 = (void *)fn_800160D0; ds->n24 = 0x28; }
-                if (nf & 0x1C) { ds = &e->s[2]; ss = &se->s[2]; ds->fn20 = (void *)fn_800160D0; ds->n24 = 0x28; }
-            }
-            ds->pC = node;
-            ds->w0 = ss->w0;
-            ds->w4 = ss->w4;
-            ds->f8 = ss->f8;
-            if (nf & 1) ds->p28 = t + 4;
-            if (nf & 2) ds->p28 = t + 0x14;
-            if (nf & 0x1C) ds->p28 = t + 0x24;
-            ds->f10[0] = ss->f10[0];
-            ds->f10[1] = ss->f10[1];
-            ds->f10[2] = ss->f10[2];
-            ds->f10[3] = ss->f10[3];
-            e->flags &= ~0x2000;
-            e->flags |= se->flags & 0x2000;
+        e = &a->ents[idx];
+        se = &b->ents[idx];
+        if ((a->flags & 0x100) && !(e->flags & (a->flags & 0xFF000000))) continue;
+        t = a->tbl + idx * 0xB4;
+        if (*(s32 *)(t + 0xA8) == 0) continue;
+        e->pC = t;
+        nf = node->flags;
+        if (nf & 0x02000000) {
+            if (nf & 1) { ds = &e->s[0]; ss = &se->s[0]; ds->fn20 = (void *)fn_80015F44; ds->n24 = 8; }
+            if (nf & 2) { ds = &e->s[1]; ss = &se->s[1]; ds->fn20 = (void *)fn_80015F44; ds->n24 = 8; }
+            if (nf & 0x1C) { ds = &e->s[2]; ss = &se->s[2]; ds->fn20 = (void *)fn_80015F44; ds->n24 = 8; }
+        } else if (nf & 0x04000000) {
+            if (nf & 1) { ds = &e->s[0]; ss = &se->s[0]; ds->fn20 = (void *)fn_800160D0; ds->n24 = 0x28; }
+            if (nf & 2) { ds = &e->s[1]; ss = &se->s[1]; ds->fn20 = (void *)fn_800160D0; ds->n24 = 0x28; }
+            if (nf & 0x1C) { ds = &e->s[2]; ss = &se->s[2]; ds->fn20 = (void *)fn_800160D0; ds->n24 = 0x28; }
         }
+        ds->pC = node;
+        ds->w0 = ss->w0;
+        ds->w4 = ss->w4;
+        ds->f8 = ss->f8;
+        if (nf & 1) ds->p28 = t + 4;
+        if (nf & 2) ds->p28 = t + 0x14;
+        if (nf & 0x1C) ds->p28 = t + 0x24;
+        ds->f10[0] = ss->f10[0];
+        ds->f10[1] = ss->f10[1];
+        ds->f10[2] = ss->f10[2];
+        ds->f10[3] = ss->f10[3];
+        e->flags &= ~0x2000;
+        e->flags |= se->flags & 0x2000;
     }
     return 1;
 }
@@ -819,8 +841,7 @@ s32 fn_80015AD8(ArObj *o) {
             fn_80014F68(o);
         }
     }
-    fl = o->flags;
-    if (fl & 0x40) {
+    if ((fl = o->flags) & 0x40) {
         if (o->f0C >= o->f14) {
             o->flags &= ~0x40;
         } else {
@@ -863,7 +884,11 @@ s32 fn_80015AD8(ArObj *o) {
                     }
                 }
                 if ((e->flags & 0x1000) && (tf & 0x1C)) {
-                    V3ScaleAbout_80015AD8(c->scale, s, *(f32 *)&e->pad4[0]);
+                    f32 k = *(f32 *)&e->pad4[0];
+                    s32 n;
+                    for (n = 0; n < 3; n++) {
+                        c->scale[n] = k * (c->scale[n] - s[n]) + s[n];
+                    }
                     c->scale[3] *= *(f32 *)&e->pad4[0];
                 }
                 if ((e->flags & 0x22000) && (tf & 1)) {
