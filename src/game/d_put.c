@@ -73,13 +73,15 @@ static u32 sEffFonts[6];
 static EffHeap sEffHeap;
 
 static inline void *EffHeapAlloc(u32 size) {
-    u8 *cur = sEffHeap.cur;
+    u8 **curp = &sEffHeap.cur;
+    u8 *base = sEffHeap.base;
+    u8 *cur = *curp;
     u8 *end = cur + size;
-    if ((u32)(end - sEffHeap.base) > 0x40000) {
+    if ((u32)(end - base) > 0x40000) {
         return NULL;
     }
-    sEffHeap.cur = end;
-    sEffHeap.used = sEffHeap.cur - sEffHeap.base;
+    *curp = end;
+    sEffHeap.used = *curp - sEffHeap.base;
     return cur;
 }
 
@@ -3531,13 +3533,13 @@ void fn_800AB7C4(f32 *p, f32 *q, s32 arg2, s32 arg3, s8 arg4, s32 arg5) {
 
 void fn_800AB8D0(f32 *verts, u32 *colors, u16 count, u8 type, u16 flags) {
     extern Pool800AB8D0 lbl_801AEEC0;
-    extern Q800AB8D0 *lbl_801FF70C;
     extern Obj800AB8D0 *fn_800AB49C();
+    extern void fn_800AB744(u32 *);
     u32 i;
     Obj800AB8D0 *o;
     u32 n;
-    Pool800AB8D0 *pool = &lbl_801AEEC0;
     u32 *curp;
+    Pool800AB8D0 *pool = &lbl_801AEEC0;
     o = fn_800AB49C(2);
     if (o != NULL) {
         if (flags & 0x200) {
@@ -3572,23 +3574,7 @@ void fn_800AB8D0(f32 *verts, u32 *colors, u16 count, u8 type, u16 flags) {
         o->count = count;
         o->unk7 = type;
         o->flags = flags;
-        if (lbl_801FF70C != NULL && o != NULL) {
-            if (lbl_801FF70C->flags & 1) {
-                if (lbl_801FF70C->shead != NULL) {
-                    *(Obj800AB8D0 **)lbl_801FF70C->stail = o;
-                    lbl_801FF70C->stail = o;
-                } else {
-                    lbl_801FF70C->stail = o;
-                    lbl_801FF70C->shead = o;
-                }
-            } else if (lbl_801FF70C->head != NULL) {
-                *(Obj800AB8D0 **)lbl_801FF70C->tail = o;
-                lbl_801FF70C->tail = o;
-            } else {
-                lbl_801FF70C->tail = o;
-                lbl_801FF70C->head = o;
-            }
-        }
+        fn_800AB744((u32 *)o);
     }
 }
 
