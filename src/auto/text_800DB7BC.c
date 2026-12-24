@@ -374,15 +374,6 @@ void fn_800C9F8C(s32 a0, s32 arg1, s32 arg2, s32 arg3);
 void fn_800CA0D8(char *a, char *b, f32 *c);
 extern void GXPeekZ(u16, u16, u32 *);
 
-/* sine table lookups, 0x10000 = one turn */
-static inline f32 tblSin(s32 ang) {
-    return lbl_801FF46C[((ang + 2) >> 2) & 0x3FFF];
-}
-
-static inline f32 tblCos(s32 ang) {
-    return lbl_801FF46C[(((ang + 2) >> 2) + 0x1000) & 0x3FFF];
-}
-
 s32 fn_800CA2F4(char *p, f32 *c, u32 arg2);
 extern void *fn_800E2AB0();
 extern void *fn_800DD4D4(void *, s32, s32, s32, s32, s32);
