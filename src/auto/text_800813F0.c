@@ -3,7 +3,7 @@
 
 typedef struct B87130_E { u32 f0; u32 f4; u8 p8[3]; u8 fB; u8 pC[8]; s32 f14; u8 p18[2]; s16 f1A; } B87130_E;
 typedef struct B87130_O {
-    u8 p0[0x20]; s32 f20; u8 p24[0x14]; struct B87130_O *f38; struct { u8 p[0x14]; s32 f14; } *f3C;
+    s32 f0; s32 f4; u8 p8[0x18]; s32 f20; u8 p24[0x14]; struct B87130_O *f38; struct { u8 p[0x14]; s32 f14; } *f3C;
     u8 p40[0xDC]; u32 f11C; u32 f120; u32 f124; u32 f128; u32 f12C; u32 f130; u32 f134;
     u8 p138[0xC]; s16 f144; u8 p146[0x62]; f32 f1A8; u8 p1AC[0x6C]; s32 f218; u8 p21C[0x54];
     s32 f270; s32 f274; u8 p278[0x28]; s32 f2A0; u8 p2A4[8]; s32 f2AC; s32 f2B0; u8 p2B4[0xBA]; u16 f36E;
