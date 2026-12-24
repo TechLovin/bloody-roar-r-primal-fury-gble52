@@ -21165,7 +21165,7 @@ s32 fn_80164088(s8 *str, u8 *col, f32 x, f32 y) {
     for (i = 0; str[i] != 0; i++) {
         if (str[i] != '\\') {
             tmp = *(s32 *)col;
-            x += fn_80163C24(str[i], p, x, y);
+            x += fn_80163C24(str[i], (void *)p, x, y);
         } else {
             i++;
             switch (str[i]) {
@@ -23815,7 +23815,11 @@ s32 fn_80171C90(BitReader *r) {
 #pragma always_inline on
 void fn_80171D00(u8 *ctx, s32 x, s32 y) {
     s32 stride = *(u16 *)(ctx + 0xC);
+    s32 a = *(u16 *)(ctx + 8);
+    u16 w = *(u16 *)(ctx + 0x625C);
+    s32 b = *(u16 *)(ctx + 0xA);
     u8 *src = *(u8 **)(ctx + 4) + (x + y * stride) * 2;
+    register s32 rowMirror;
     u8 *row;
     u8 *s;
     s32 i;
@@ -23825,30 +23829,31 @@ void fn_80171D00(u8 *ctx, s32 x, s32 y) {
     s32 pad;
     u8 *dst;
     s32 rowPad;
-    s32 rowCnt;
-    s32 rowMirror;
+    u32 rowCnt;
+    s32 h;
 
-    if (*(u16 *)(ctx + 8) < *(u16 *)(ctx + 0x625C)) {
-        cnt = *(u16 *)(ctx + 8);
-        mirror = *(u16 *)(ctx + 0x625C) - cnt;
-        if (mirror > cnt) {
-            mirror = cnt;
+    if (a < w) {
+        cnt = a;
+        mirror = w - a;
+        if (mirror > a) {
+            mirror = a;
         }
-        pad = *(u16 *)(ctx + 0x625C) - (cnt + mirror);
+        pad = w - (a + mirror);
     } else {
-        cnt = *(u16 *)(ctx + 0x625C);
+        cnt = w;
         pad = 0;
         mirror = 0;
     }
-    if (*(u16 *)(ctx + 0xA) < *(u16 *)(ctx + 0x625E)) {
-        rowCnt = *(u16 *)(ctx + 0xA);
-        rowMirror = *(u16 *)(ctx + 0x625E) - rowCnt;
-        if (rowMirror > rowCnt) {
-            rowMirror = rowCnt;
+    h = *(u16 *)(ctx + 0x625E);
+    if (b < h) {
+        register rowCnt = b;
+        rowMirror = h - b;
+        if (rowMirror > b) {
+            rowMirror = b;
         }
-        rowPad = *(u16 *)(ctx + 0x625E) - (rowCnt + rowMirror);
+        rowPad = h - (b + rowMirror);
     } else {
-        rowCnt = *(u16 *)(ctx + 0x625E);
+        register rowCnt = h;
         rowPad = 0;
         rowMirror = 0;
     }
