@@ -162,6 +162,12 @@ static inline void subVec(ShardVec *dst, ShardVec *src) {
     dst->z -= src->z;
 }
 
+static inline void addVec(ShardVec *dst, ShardVec *src) {
+    dst->x += src->x;
+    dst->y += src->y;
+    dst->z += src->z;
+}
+
 static inline f32 getVecLength(ShardVec *vec) {
     return PSVECMag(vec);
 }
