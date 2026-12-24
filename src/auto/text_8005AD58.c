@@ -10,6 +10,8 @@ s32 fn_8005B840(s32 arg0);
 s32 fn_8005BEE8(s32 arg0);
 s32 fn_8005C084(s32 arg0);
 s32 fn_800E8ADC(void);
+extern u8 lbl_80180DC8[];
+extern char lbl_801FE530;
 typedef struct DebugMenu {
     u8 pad0[0x24];
     s16 sysMode;
