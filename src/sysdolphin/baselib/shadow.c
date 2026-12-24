@@ -512,7 +512,6 @@ void HSD_ShadowDeleteObject(void **arg0, void *arg1) {
 extern void C_MTXLightFrustum(f32 *m, f32 t, f32 b, f32 l, f32 r, f32 n, f32 sx, f32 sy, f32 ox, f32 oy);
 extern void C_MTXLightPerspective(f32 *m, f32 fov, f32 aspect, f32 a, f32 b, f32 c, f32 d);
 extern void C_MTXLightOrtho(f32 m[4][4], f32 t, f32 b, f32 l, f32 r, f32 sS, f32 sT, f32 tS, f32 tT);
-extern u8 lbl_801FF328;
 void makeMatrix(u8 *arg0) {
     f32 mtx[12];
     f32 pad[1];
