@@ -272,7 +272,7 @@ extern u32 lbl_801FD008[];
     do { \
         u32 vv; \
         u32 *qq; \
-        qq = (u32 *)(arg1 + 0x48 + *(u32 *)(arg1 + (hoff))); \
+        qq = (u32 *)(*(u32 *)(arg1 + (hoff)) + hdr); \
         F(ctx, (a) + 4) = vv = *qq; \
         if (vv == 0) { \
             F(ctx, (a)) = 0; \
