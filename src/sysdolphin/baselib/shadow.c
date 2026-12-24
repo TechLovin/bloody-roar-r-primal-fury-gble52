@@ -414,10 +414,7 @@ void HSD_ShadowSetActive(char *obj, s32 val) {
     if (obj == NULL) {
         __assert(lbl_801A7218, 0x244, &lbl_801FF318);
     }
-    if (*(s32 *)(obj + 0x1c) != 0 && val != 0) {
-        return;
-    }
-    if (*(s32 *)(obj + 0x1c) == 0 && val == 0) {
+    if ((*(s32 *)(obj + 0x1c) != 0 && val != 0) || (*(s32 *)(obj + 0x1c) == 0 && val == 0)) {
         return;
     }
     *(s32 *)(obj + 0x1c) = val;
