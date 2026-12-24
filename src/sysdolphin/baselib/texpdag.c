@@ -751,6 +751,98 @@ s32 fn_8015FBA4(s32 arg0) {
     }
 }
 
+typedef struct HSD_TEArg {
+    u8 type;
+    u8 sel;
+    u8 arg;
+    void *exp;
+} HSD_TEArg;
+
+typedef struct HSD_TETev {
+    s32 type;
+    struct HSD_TETev *next;
+    s32 c_ref;
+    u8 c_dst;
+    u8 c_op;
+    u8 c_clamp;
+    u8 c_bias;
+    u8 c_scale;
+    u8 c_range;
+    s32 a_ref;
+    u8 a_dst;
+    u8 a_op;
+    u8 a_clamp;
+    u8 a_bias;
+    u8 a_scale;
+    u8 a_range;
+    u8 tex_swap;
+    u8 ras_swap;
+    u8 kcsel;
+    u8 kasel;
+    HSD_TEArg c_in[4];
+    HSD_TEArg a_in[4];
+    void *tex;
+    u8 chan;
+} HSD_TETev;
+
+static inline s32 IsTexChanConflict(HSD_TETev *t0, HSD_TETev *t1)
+{
+    if (t0->tex != NULL && t1->tex != NULL && t0->tex != t1->tex) {
+        return 1;
+    }
+    if (t0->chan != 0xFF && t1->chan != 0xFF && t0->chan != t1->chan) {
+        return 1;
+    }
+    return 0;
+}
+
+static inline s32 HasColorKonst(HSD_TETev *tev)
+{
+    return tev->c_in[0].type == 4 || tev->c_in[1].type == 4 || tev->c_in[2].type == 4 || tev->c_in[3].type == 4;
+}
+
+static inline s32 HasAlphaKonst(HSD_TETev *tev)
+{
+    return tev->a_in[0].type == 4 || tev->a_in[1].type == 4 || tev->a_in[2].type == 4 || tev->a_in[3].type == 4;
+}
+
+static inline s32 MergeScale(s32 scale0, s32 scale1, s32 *scale)
+{
+    switch (fn_8015FBA4(scale0) * fn_8015FBA4(scale1) / 2) {
+    case 1:
+        *scale = 3;
+        break;
+    case 2:
+        *scale = 0;
+        break;
+    case 4:
+        *scale = 1;
+        break;
+    case 8:
+        *scale = 2;
+        break;
+    default:
+        return 0;
+    }
+    return 1;
+}
+
+static inline void MergeTexChan(HSD_TETev *tev, HSD_TETev *src)
+{
+    if (tev->tex == NULL) {
+        tev->tex = src->tex;
+    }
+    if (tev->chan == 0xFF) {
+        tev->chan = src->chan;
+    }
+    if (tev->tex_swap == 0xFF) {
+        tev->tex_swap = src->tex_swap;
+    }
+    if (tev->ras_swap == 0xFF) {
+        tev->ras_swap = src->ras_swap;
+    }
+}
+
 s32 SimplifyByMerge(s32 param_1)
 {
     return 0;
