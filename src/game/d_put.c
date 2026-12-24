@@ -215,6 +215,17 @@ static inline void *Pool800AB8D0_alloc(Pool800AB8D0 *p, u32 *curp, u32 size) {
     return (void *)cur;
 }
 
+static inline void *EffHeapTake(u32 size) {
+    u8 *cur = sEffHeap.cur;
+    u8 *end = cur + size;
+    if ((u32)(end - sEffHeap.base) > 0x40000) {
+        return NULL;
+    }
+    sEffHeap.cur = end;
+    sEffHeap.used = sEffHeap.cur - sEffHeap.base;
+    return cur;
+}
+
 static inline void Q800AB8D0_append(Obj800AB8D0 *o) {
     extern Q800AB8D0 *lbl_801FF70C;
     if (lbl_801FF70C != NULL && o != NULL) {
