@@ -1058,31 +1058,11 @@ s32 HSD_LObjGetInterestWObj(void *arg0) {
     }
     return 0;
 }
-static inline s32 ref_DEC(void *o) {
-    u16 *ref_count = &((RcObj142200 *)o)->cnt;
-    u32 count = *ref_count;
-    s32 ret;
-    return (ret = ((u16)0xFFFF == count)) ? ret : (*ref_count = count - 1, count == 0);
-}
-static inline void HSD_WObjUnref(RcObj142200 *wobj) {
-    if (wobj != NULL) {
-        if (ref_DEC(wobj) && wobj != NULL) {
-            (*(void (**)(void *))((u8 *)wobj->vt + 0x30))(wobj);
-            (*(void (**)(void *))((u8 *)wobj->vt + 0x34))(wobj);
-        }
-    }
-}
 static inline void HSD_LObjSetPositionWObj(Dst142200 *lobj, RcObj142200 *wobj) {
-    if (lobj != NULL) {
-        HSD_WObjUnref(lobj->objA);
-        lobj->objA = wobj;
-    }
+    REL_SET2(lobj, objA, wobj);
 }
 static inline void HSD_LObjSetInterestWObj(Dst142200 *lobj, RcObj142200 *wobj) {
-    if (lobj != NULL) {
-        HSD_WObjUnref(lobj->objB);
-        lobj->objB = wobj;
-    }
+    REL_SET2(lobj, objB, wobj);
 }
 static inline void HSD_LObjSetAttnA(Dst142200 *lobj, f32 a0, f32 a1, f32 a2) {
     if (lobj != NULL) {
