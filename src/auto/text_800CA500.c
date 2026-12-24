@@ -1721,6 +1721,116 @@ static inline void d4_vec_scale(D4Vec *d, D4Vec *s, f32 k) {
     d->z = k * s->z;
 }
 
+static inline void d4_vec_add(D4Vec *a, D4Vec *b, D4Vec *out) {
+    out->x = a->x + b->x;
+    out->y = a->y + b->y;
+    out->z = a->z + b->z;
+}
+
+static inline void d4_vec_mul(D4Vec *in, D4Vec *out, f32 s) {
+    out->x = in->x * s;
+    out->y = in->y * s;
+    out->z = in->z * s;
+}
+
+static inline void d4_vec_normalize(D4Vec *in, D4Vec *out) {
+    f32 len = PSVECMag(in);
+    if (0.0f != len) {
+        d4_vec_mul(in, out, 1.0f / len);
+    }
+}
+
+static inline void d4_vec_lerp(D4Vec *a, D4Vec *b, D4Vec *out, f32 t) {
+    out->x = t * (b->x - a->x) + a->x;
+    out->y = t * (b->y - a->y) + a->y;
+    out->z = t * (b->z - a->z) + a->z;
+}
+
+static inline void d4_mtx_get_pos(f32 (*mtx)[4], D4Vec *out) {
+    out->x = mtx[0][3];
+    out->y = mtx[1][3];
+    out->z = mtx[2][3];
+}
+
+/* 0x20-byte hit entry attached to a slot */
+typedef struct D8Hit {
+    u32 flags;
+    f32 (*mtx)[4];
+    u32 unk8;
+    u32 unkC;
+    D4Vec unk10; f32 pad1C;
+    D4Vec unk20; f32 unk2C;
+} D8Hit;
+
+typedef struct D8HitSlot { s32 used; D4Model *model; D4Model *src; D8Hit *hit; } D8HitSlot;
+typedef struct D8HitObj { u8 pad0[0x34]; D8HitSlot *slots[8]; s32 count; } D8HitObj;
+
+typedef struct D8Face {
+    u32 flags; u8 pad4[0x1C];
+    D4Vec max; f32 pad2C;
+    D4Vec min; f32 pad3C;
+} D8Face;
+typedef struct D8FaceList { u8 pad0[0x34]; s32 count; u8 pad38[4]; D8Face *faces; } D8FaceList;
+typedef struct D8Fighter {
+    u8 pad0[0x38];
+    struct D8Fighter *other;
+    u8 pad3C[0xE4];
+    u32 flags120; u32 flags124; u8 pad128[4]; u32 flags12C;
+    u8 pad130[0x18];
+    D8FaceList *unk148; u8 *unk14C;
+    u8 pad150[0x80];
+    s32 unk1D0;
+    u8 pad1D4[0xAC];
+    s32 unk280;
+} D8Fighter;
+
+static inline void d8_hit_init(D8Hit *hit, f32 (*mtx)[4], s32 size) {
+    hit->unk8 = 0;
+    hit->mtx = NULL;
+    hit->unkC = 0;
+    hit->unk10.x = 0.0f;
+    hit->unk10.y = 0.0f;
+    hit->unk10.z = 0.0f;
+    hit->flags = 4;
+    if (0.0f == (f32)size) {
+        hit->flags |= 0x400;
+    }
+    hit->flags |= 0x800;
+    if (mtx != NULL) {
+        hit->mtx = mtx;
+    }
+    hit->unk20.x = 0.0f;
+    hit->unk20.y = 0.0f;
+    hit->unk20.z = 0.0f;
+    hit->unk2C = (f32)size;
+}
+
+static inline u32 d8_is_hittable(D8Fighter *p) {
+    s32 ret = 1;
+    u32 f = p->flags120;
+    if (!(f & 0x40000)) {
+        s32 a = 0;
+        s32 b = 0;
+        if ((f & 0x30000) && !(f & 0x08000000)) {
+            a = ret;
+        }
+        if (a != 0) {
+            u32 h = p->flags124;
+            s32 c = 1;
+            if ((h & 0x80) && !(h & 0x80000000)) {
+                c = 0;
+            }
+            if (c != 0) {
+                b = 1;
+            }
+        }
+        if (b == 0) {
+            ret = 0;
+        }
+    }
+    return ret;
+}
+
 u32 *fn_800D4BCC(u8 *arg0, u8 *arg1, u32 *arg2) {
     D4Obj *obj = (D4Obj *)arg0;
     s32 *sp1C;
@@ -2077,15 +2187,13 @@ u32 *fn_800D8660(u8 *arg0, u8 *arg1, u32 *arg2) {
     extern void *fn_800E3D80(s32, s32, s32);
     extern void HSD_GObjFree(void *);
     D4Obj *obj = (D4Obj *)arg0;
+    u8 *tbl = lbl_8019A940;
     s32 *a;
     s32 *b;
     D8Camera *cam;
     u32 *r;
-    u32 kind;
-    u8 *tbl;
+    u32 kind = (arg2[0] >> 16) & 0xFF;
 
-    kind = (arg2[0] >> 16) & 0xFF;
-    tbl = lbl_8019A940;
     switch (kind) {
     case 0:
         arg2 = fn_800CBD24(arg1, (u32 ***)&a, (u32 **)&b, arg2);
@@ -2136,8 +2244,16 @@ u32 *fn_800D8660(u8 *arg0, u8 *arg1, u32 *arg2) {
         for (; i < end; i++) {
             e = fn_800DB7BC(NULL, obj->slots[i]->model->joints[r[0]].jobj + 0x44, r[1], r[2], r[3]);
             if (e != NULL) {
-                d8_unpack_color(e->color0, r[4]);
-                d8_unpack_color(e->color1, r[5]);
+                u32 color = r[4];
+                e->color0[0] = (color >> 24) & 0xFF;
+                e->color0[1] = (color >> 16) & 0xFF;
+                e->color0[2] = (color >> 8) & 0xFF;
+                e->color0[3] = color & 0xFF;
+                color = r[5];
+                e->color1[0] = (color >> 24) & 0xFF;
+                e->color1[1] = (color >> 16) & 0xFF;
+                e->color1[2] = (color >> 8) & 0xFF;
+                e->color1[3] = color & 0xFF;
                 e->unk68 = ((f32 *)r)[6];
                 e->unk6C = ((f32 *)r)[7];
                 e->unk74 = r[8];
@@ -2157,11 +2273,13 @@ u32 *fn_800D8660(u8 *arg0, u8 *arg1, u32 *arg2) {
         break;
     }
     case 4: {
-        s32 h;
+        s32 tex;
+        u8 *jobj;
         D8Bolt *e;
         r = fn_800CBD24(arg1, (u32 ***)&a, (u32 **)&b, arg2);
-        h = fn_8001A3C4(tbl + 0x594, 0);
-        e = fn_800E4388(0x420001, NULL, h, obj->slots[*a]->model->joints[r[0]].jobj + 0x44, 0);
+        tex = fn_8001A3C4(tbl + 0x594, 0);
+        jobj = obj->slots[*a]->model->joints[r[0]].jobj;
+        e = fn_800E4388(0x420001, NULL, tex, jobj + 0x44, 0);
         if (e != NULL) {
             e->unk14 = ((f32 *)(tbl + 0x534))[r[1]];
             e->unk18 = ((f32 *)(tbl + 0x554))[r[1]];
