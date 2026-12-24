@@ -394,6 +394,8 @@ static inline u32 FObjAnimKEY(HSD_FObj *fobj) {
     return HSD_FObjSetState(fobj, st == 1 ? 3 : 4);
 }
 static inline u32 FObjLoadData(HSD_FObj *fobj) {
+    u32 st;
+
     if ((u32)(fobj->ad - fobj->ad_head) >= fobj->length) {
         return 6;
     }
@@ -453,8 +455,8 @@ void HSD_FObjInterpretAnim(void *arg0, s32 arg1, s32 arg2, f32 rate) {
             break;
         case 4:
             if (fobj->fterm <= fobj->time) {
-                fobj->time -= fobj->fterm;
                 fterm = fobj->fterm;
+                fobj->time -= fobj->fterm;
                 state = HSD_FObjSetState(fobj, 3);
                 break;
             }
