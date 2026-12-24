@@ -1451,152 +1451,123 @@ void fn_800BB1A8(char *arg0, char *arg1) {
     }
 }
 
-s32 fn_800BB47C(void *arg0, void **arg1, SrcEnt *src, u32 arg3) {
-    extern char lbl_801AA480[];
-    extern f32 lbl_802011F8;
-    extern f32 lbl_80201200;
-    extern f64 lbl_80201228;
-    extern f64 lbl_80201268;
-    s32 pad[12];
-    f32 z;
-    f64 k2;
-    f64 k1;
-    f32 o;
-    DstEnt *dst;
-    u32 nomask;
-    u8 *base = *(u8 **)((u8 *)arg0 + 0x100);
+s32 fn_800BB47C(BoneModel *model, G16 **out, SrcEnt *src, u32 flags) {
+    BoneSlot *slots = model->slots;
     s32 i;
-    u8 *tbl = *(u8 **)((u8 *)arg0 + 0x38);
+    B8288Ent *ents = model->ents;
+    BoneSlot *slot;
     s32 count;
-    s32 idx;
-    u8 *obj;
+    HitEnt *hits;
+    G16 *set;
+    s32 j;
+    s32 mtx;
 
-    if (base != NULL && *arg1 == NULL) {
+    if (slots != NULL && *out == NULL) {
         count = 0;
-        idx = 0;
+        i = 0;
         for (;;) {
-            SrcEnt *s = (SrcEnt *)((u8 *)src + idx * 16);
-            if (s->a < 0) break;
-            switch (s->flags & 0xFF) {
-            case 0x12: idx += 1; break;
-            case 0x22: idx += 2; break;
+            if (src[i].a < 0) break;
+            switch (src[i].flags & 0xFF) {
+            case 0x12: i += 1; break;
+            case 0x22: i += 2; break;
             }
-            idx++;
+            i++;
             count++;
         }
         if (count != 0) {
-        obj = (u8 *)fn_80016DE4(count, (O16 *)(lbl_801AA480 + 0xA8));
-        if (arg3 & 0x10000) *(u32 *)(obj + 0x2C) |= 0x40000000;
-        *(u32 *)(obj + 0x30) |= arg3 & 0xFFFF;
-        nomask = arg3 & 0x80000;
-        *arg1 = obj;
-        dst = *(DstEnt **)(obj + 0x3C);
-        k1 = lbl_80201268;
-        k2 = lbl_80201228;
-        z = lbl_802011F8;
-        o = lbl_80201200;
-        for (i = 0; i < count; i++) {
-            u8 *e = base + (src->a << 7);
-            s32 j;
-            if (src->flags & 0x10000) *(u32 *)(e + 4) |= 0x20000000;
-            if (nomask == 0) *(u32 *)(e + 4) |= 0x40000000;
-            *(f32 *)(e + 0x78) = k2 * src->d;
-            for (j = 3; j < 8; j++) {
-                if (*(s16 *)(e + 0x5C + j * 2) == -1) {
-                    *(s16 *)(e + 0x5C + j * 2) = i;
+            set = fn_80016DE4(count, (O16 *)(lbl_801AA480 + 0xA8));
+            if (flags & 0x10000) {
+                set->unk2C |= 0x40000000;
+            }
+            set->unk30 |= flags & 0xFFFF;
+            *out = set;
+            hits = (HitEnt *)set->ents;
+            for (i = 0; i < count; i++) {
+                slot = &slots[src->a];
+                if (src->flags & 0x10000) {
+                    slot->flags |= 0x20000000;
+                }
+                if (!(flags & 0x80000)) {
+                    slot->flags |= 0x40000000;
+                }
+                slot->f6C[3] = 0.1 * src->d;
+                for (j = 3; j < 8; j++) {
+                    if (slot->h5C[j] == -1) {
+                        slot->h5C[j] = i;
+                        break;
+                    }
+                }
+                if (j == 8) {
+                    *(u32 *)1 = 0;
+                }
+                hits[i].bone = src->a;
+                mtx = fn_800B10FC(ents[src->a].unkA8);
+                hits[i].mtx = mtx;
+                switch (src->flags & 0xFF) {
+                default:
+                    hits[i].type = 0x10008;
+                    Vec4Set(&hits[i].f20, 0.0f, 0.0f, 0.0f, 0.01 * src->c);
+                    if (src->flags & 0x200) {
+                        hits[i].type |= 0x10000000;
+                        fn_800B0A8C((void *)mtx, &hits[i].f30);
+                        hits[i].f30.w = 1.0f;
+                    } else if (src->flags & 0x100) {
+                        hits[i].mtx2 = fn_800B10FC(ents[src->b].unkA8);
+                        Vec4Set(&hits[i].f30, 0.0f, 0.0f, 0.0f, 1.0f);
+                    } else {
+                        hits[i].mtx2 = hits[i].mtx;
+                        Vec4Set(&hits[i].f30, 0.1 * slot->f6C[3], 0.0f, 0.0f, 1.0f);
+                        hits[i].f30.w = 1.0f;
+                    }
+                    break;
+                case 1:
+                    hits[i].type = 0x10008;
+                    Vec4Set(&hits[i].f20, 0.1 * slot->f6C[3], 0.0f, 0.0f, 0.01 * src->c);
+                    if (src->flags & 0x200) {
+                        hits[i].type |= 0x10000000;
+                        fn_800B0A8C((void *)mtx, &hits[i].f30);
+                        hits[i].f30.w = 1.0f;
+                    } else if (src->flags & 0x100) {
+                        hits[i].mtx2 = fn_800B10FC(ents[src->b].unkA8);
+                        Vec4Set(&hits[i].f30, 0.1 * slots[src->b].f6C[3], 0.0f, 0.0f, 1.0f);
+                        hits[i].f30.w = 1.0f;
+                    } else {
+                        hits[i].mtx2 = hits[i].mtx;
+                        Vec4Set(&hits[i].f30, 0.0f, 0.0f, 0.0f, 1.0f);
+                    }
+                    break;
+                case 0x10:
+                    hits[i].type = 0x10004;
+                    Vec4Set(&hits[i].f20, 0.0f, 0.0f, 0.0f, 0.01 * src->c);
+                    break;
+                case 0x11:
+                    hits[i].type = 0x10004;
+                    Vec4Set(&hits[i].f20, 0.1 * slot->f6C[3], 0.0f, 0.0f, 0.01 * src->c);
+                    break;
+                case 0x12: {
+                    Vec4F *v = (Vec4F *)(src + 1);
+                    hits[i].type = 0x10004;
+                    Vec4Set(&hits[i].f20, 0.1 * v->x, 0.1 * v->y, 0.1 * v->z, 0.01 * src->c);
+                    src++;
                     break;
                 }
-            }
-            if (j == 8) *(u32 *)1 = 0;
-            dst->w8 = src->a;
-            dst->w4 = fn_800B10FC(*(s32 *)(tbl + src->a * 0xB4 + 0xA8));
-            switch (src->flags & 0xFF) {
-            default:
-                dst->w0 = 0x10008;
-                dst->f20 = z; dst->f24 = z; dst->f28 = z;
-                dst->f2C = k1 * src->c;
-                if (src->flags & 0x200) {
-                    dst->w0 |= 0x10000000;
-                    fn_800B0A8C((void *)dst->w4, &dst->f30);
-                    dst->f3C = o;
-                } else if (src->flags & 0x100) {
-                    dst->wC = fn_800B10FC(*(s32 *)(tbl + src->b * 0xB4 + 0xA8));
-                    dst->f30 = z; dst->f34 = z; dst->f38 = z; dst->f3C = o;
-                } else {
-                    dst->wC = dst->w4;
-                    dst->f30 = k2 * *(f32 *)(e + 0x78);
-                    dst->f34 = z; dst->f38 = z; dst->f3C = o;
-                    dst->f3C = o;
+                case 0x21:
+                    hits[i].type = 0x3F0010;
+                    Vec4Set(&hits[i].f20, -(0.01 * src->c), -(0.01 * src->c), -(0.01 * src->c), 0.0f);
+                    Vec4Set(&hits[i].f30, 0.01 * src->c, 0.01 * src->c, 0.01 * src->c, 0.0f);
+                    break;
+                case 0x22: {
+                    Vec4F *v = (Vec4F *)(src + 1);
+                    hits[i].type = 0x3F0010;
+                    src += 2;
+                    Vec4Set(&hits[i].f20, 0.1 * v[0].x, 0.1 * v[0].y, 0.1 * v[0].z, 0.1 * v[0].w);
+                    Vec4Set(&hits[i].f30, 0.1 * v[1].x, 0.1 * v[1].y, 0.1 * v[1].z, 0.1 * v[1].w);
+                    break;
                 }
-                break;
-            case 1:
-                dst->w0 = 0x10008;
-                dst->f20 = k2 * *(f32 *)(e + 0x78);
-                dst->f24 = z; dst->f28 = z;
-                dst->f2C = k1 * src->c;
-                if (src->flags & 0x200) {
-                    dst->w0 |= 0x10000000;
-                    fn_800B0A8C((void *)dst->w4, &dst->f30);
-                    dst->f3C = o;
-                } else if (src->flags & 0x100) {
-                    dst->wC = fn_800B10FC(*(s32 *)(tbl + src->b * 0xB4 + 0xA8));
-                    dst->f30 = k2 * *(f32 *)(base + (src->b << 7) + 0x78);
-                    dst->f34 = z; dst->f38 = z; dst->f3C = o;
-                    dst->f3C = o;
-                } else {
-                    dst->wC = dst->w4;
-                    dst->f30 = z; dst->f34 = z; dst->f38 = z; dst->f3C = o;
                 }
-                break;
-            case 0x10:
-                dst->w0 = 0x10004;
-                dst->f20 = z; dst->f24 = z; dst->f28 = z;
-                dst->f2C = k1 * src->c;
-                break;
-            case 0x11:
-                dst->w0 = 0x10004;
-                dst->f20 = k2 * *(f32 *)(e + 0x78);
-                dst->f24 = z; dst->f28 = z;
-                dst->f2C = k1 * src->c;
-                break;
-            case 0x12: {
-                f32 *p = (f32 *)((u8 *)src + 0x10);
-                dst->w0 = 0x10004;
-                dst->f20 = k2 * p[0];
-                dst->f24 = k2 * p[1];
-                dst->f28 = k2 * p[2];
-                dst->f2C = k1 * src->c;
-                src = (SrcEnt *)((u8 *)src + 0x10);
-                break;
+                src++;
             }
-            case 0x21:
-                dst->w0 = 0x3F0010;
-                dst->f20 = -(k1 * src->c);
-                dst->f24 = dst->f20; dst->f28 = dst->f20;
-                dst->f2C = z;
-                dst->f30 = k1 * src->c;
-                dst->f34 = dst->f30; dst->f38 = dst->f30;
-                dst->f3C = z;
-                break;
-            case 0x22: {
-                f32 *p = (f32 *)((u8 *)src + 0x10);
-                dst->w0 = 0x3F0010;
-                src = (SrcEnt *)((u8 *)src + 0x20);
-                dst->f20 = k2 * p[0];
-                dst->f24 = k2 * p[1];
-                dst->f28 = k2 * p[2];
-                dst->f2C = k2 * p[3];
-                dst->f30 = k2 * p[4];
-                dst->f34 = k2 * p[5];
-                dst->f38 = k2 * p[6];
-                dst->f3C = k2 * p[7];
-                break;
-            }
-            }
-            src = (SrcEnt *)((u8 *)src + 0x10);
-            dst++;
-        }
-        return count;
+            return count;
         }
     }
     return 0;
