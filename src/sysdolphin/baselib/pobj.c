@@ -839,8 +839,8 @@ typedef struct F48848Obj {
     union { f32 t; f32 *w; } u;
 } F48848Obj;
 
-static inline int clampShapeIndex(F48848Obj *o, int idx) {
-    return idx < o->cols - 1 ? idx : o->cols - 1;
+static inline int nextShapeIndex(F48848Obj *o, int idx) {
+    return idx + 1 < o->cols - 1 ? idx + 1 : o->cols - 1;
 }
 void interpretShapeAnimDisplayList(GXVtxDesc148 *desc, f32 *pos, f32 *nrm) {
     int k;
@@ -976,11 +976,12 @@ void drawShapeAnim(void *arg0) {
     extern f32 *lbl_801FFF10;
     extern u32 lbl_801FFF14;
     extern u32 lbl_801FFF18;
-    char *str = lbl_801A62C8;
     F48848Obj *o = *(F48848Obj **)((char *)arg0 + 0x14);
-    int mode;
-    int i, j, k;
+    char *str = lbl_801A62C8;
+    int i;
+    int j;
     int i0;
+    int mode;
     f32 fr;
 #define IPOS(x) ((int)(x) < 0 ? 0 : (int)(x))
 #define FPOS(x) (0.0 > (x) ? 0.0 : (x))
@@ -1012,13 +1013,11 @@ void drawShapeAnim(void *arg0) {
         }
     }
     if (o->flags & 1) {
-        s32 cur;
         i0 = IMIN(IPOS(o->u.t), o->cols - 1);
-        cur = i0;
         fr = FCLAMP(o->u.t - (f32)i0);
         for (i = 0; i < o->rows; i++) {
             f32 p[3], q[3];
-            get_shape_vertex_xyz((void *)o, cur, i, p);
+            get_shape_vertex_xyz((void *)o, i0, i, p);
             get_shape_vertex_xyz((void *)o, clampShapeIndex(o, i0 + 1), i, q);
             lbl_801FFF0C[i * 3] = fr * (q[0] - p[0]) + p[0];
             lbl_801FFF0C[i * 3 + 1] = fr * (q[1] - p[1]) + p[1];
@@ -1028,7 +1027,7 @@ void drawShapeAnim(void *arg0) {
             if (mode != 0) {
                 for (i = 0; i < o->n2; i++) {
                     f32 a[9], b[9];
-                    get_shape_nbt_xyz(o, cur, i, a);
+                    get_shape_nbt_xyz(o, i0, i, a);
                     get_shape_nbt_xyz(o, clampShapeIndex(o, i0 + 1), i, b);
                     for (j = 0; j < 9; j++) {
                         lbl_801FFF10[i * 9 + j] = fr * (b[j] - a[j]) + a[j];
@@ -1037,7 +1036,7 @@ void drawShapeAnim(void *arg0) {
             } else {
                 for (i = 0; i < o->n2; i++) {
                     f32 p[3], q[3];
-                    get_shape_normal_xyz((void *)o, cur, i, p);
+                    get_shape_normal_xyz((void *)o, i0, i, p);
                     get_shape_normal_xyz((void *)o, clampShapeIndex(o, i0 + 1), i, q);
                     lbl_801FFF10[i * 3] = fr * (q[0] - p[0]) + p[0];
                     lbl_801FFF10[i * 3 + 1] = fr * (q[1] - p[1]) + p[1];
@@ -1064,6 +1063,7 @@ void drawShapeAnim(void *arg0) {
                     get_shape_nbt_xyz(o, 0, i, lbl_801FFF10 + i * 9);
                     for (j = 0; j < o->cols; j++) {
                         f32 a[9];
+                        int k;
                         f32 w = FPOS(wt[j]);
                         get_shape_nbt_xyz(o, j + 1, i, a);
                         for (k = 0; k < 9; k++) {
