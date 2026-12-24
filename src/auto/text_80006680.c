@@ -75935,6 +75935,22 @@ u8 *fn_800E0F10(s32 arg0, s32 arg1, u8 *arg2, s32 arg3, s32 arg4, s32 arg5) {
     return (u8 *)p;
 }
 
+static inline void updE10D8(E10D8Item *it) {
+    extern void fn_80103888(s32, void *, void *);
+    f32 *py = &it->f24;
+    f32 *pz = &it->f28;
+    f32 *dst;
+
+    it->f2C = it->f20;
+    it->f30 = *py;
+    it->f34 = *pz;
+    fn_80103888(it->f10, it->f14, &it->f20);
+    dst = it->f38;
+    dst[0] = it->f20;
+    dst[1] = *py;
+    dst[2] = *pz;
+}
+
 s32 fn_800E10D8(E10D8Obj *arg0, u32 arg1) {
     extern u8 lbl_801A8D78[];
     extern s16 lbl_801AA1F8[];
