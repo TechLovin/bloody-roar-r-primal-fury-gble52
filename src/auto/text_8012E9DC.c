@@ -4,16 +4,18 @@
 typedef struct Chunk { s32 size; u16 id; u16 pad; } Chunk;
 
 static inline Chunk *findChunk(s32 *hdr, s32 off, u16 id) {
+    Chunk *r;
     Chunk *p;
     if (hdr == NULL) return NULL;
     p = (Chunk *)((char *)hdr + *(s32 *)((char *)hdr + off));
     for (;;) {
         s32 w;
-        if (p->id == id) return p;
+        if (p->id == id) { r = p; break; }
         p = (Chunk *)((char *)p + p->size);
         w = p->size;
-        if ((u32)(w + 0x10000) == 0xffff) return NULL;
+        if ((u32)(w + 0x10000) == 0xffff) { r = NULL; break; }
     }
+    return r;
 }
 
 extern void fn_8012834C(void *);
