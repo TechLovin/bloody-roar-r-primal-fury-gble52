@@ -626,7 +626,8 @@ s32 fn_8000BD58(s32 arg0) {
     if (buf == 0) {
         return 0;
     }
-    return fn_8000B8F8(arg0, buf), buf;
+    fn_8000B8F8(arg0, buf);
+    return buf;
 }
 
 s32 fn_8000BE30(char *arg0) {
