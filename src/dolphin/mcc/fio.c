@@ -237,49 +237,26 @@ static inline s32 fioWaitQueryReply(u32 sec) {
     return 1;
 }
 s32 FIOQuery(void) {
-    extern s32 OSGetTick();
-    extern void OSReport(const char *, ...);
-    extern s32 MCCNotify(s32);
-    extern char lbl_801A1560[];
+    extern s32 MCCNotify(s32, s32);
     extern s32 lbl_801FFC24;
     extern s32 lbl_801FFC28;
     extern u8 lbl_801FFC34;
-    s32 start;
-    s32 ok;
-    u32 hz;
-    u32 t;
+    u32 start;
 
     if (lbl_801FFC24 != 0) {
         lbl_801FFC28 = 0;
-        if (MCCNotify(0x100120) == 0) {
+        if (MCCNotify(lbl_801FFC24, 0x100120) == 0) {
             lbl_801FFC34 = 0x87;
+        } else if (fioWaitQueryReply(10) == 0) {
+            lbl_801FFC34 = 0x88;
         } else {
-            start = OSGetTick();
-            while (hz = *(u32 *)0x800000F8 >> 2U, lbl_801FFC28 != 1) {
-                t = OSGetTick() - start;
-                if (t & 0x80000000) {
-                    t = (0x80000000 - start) + OSGetTick();
-                }
-                if (t / hz >= 10U) {
-                    OSReport(lbl_801A1560);
-                    ok = 0;
-                    goto done;
-                }
-            }
-            ok = 1;
-done:
-            if (ok == 0) {
-                lbl_801FFC34 = 0x88;
-            } else {
-                lbl_801FFC34 = 0;
-                return 1;
-            }
+            lbl_801FFC34 = 0;
+            return 1;
         }
     }
     start = OSGetTick();
-    hz = *(u32 *)0x800000F8 >> 2U;
-    do {
-    } while ((OSGetTick() - start) / hz < 5U);
+    while ((OSGetTick() - start) / (__OSBusClock / 4) < 5) {
+    }
     return 0;
 }
 s32 FIOFopen(char *arg0, u32 arg1) {
