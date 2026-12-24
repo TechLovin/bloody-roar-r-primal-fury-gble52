@@ -624,7 +624,6 @@ s32 fn_8005CD64(u32 arg0) {
     s16 *rt = lbl_801AC6B0;
     s32 *g = (s32 *)&lbl_801AAFF8;
     PadRow *rows;
-    Unlocks12C *unlocks;
     s16 *p;
     u32 f;
     s32 i;
@@ -665,17 +664,16 @@ s32 fn_8005CD64(u32 arg0) {
         rt[17] = 0;
         break;
     case 4:
-        unlocks = (Unlocks12C *)lbl_801AA12C;
         rt[0x12] = 1;
         rt[0x13] = 1;
         p = &rt[0x15];
-        *p = 0xd;
-        f = unlocks->f24;
-        if (f & 1) (*p)++;
-        if (f & 2) (*p)++;
-        if (f & 4) (*p)++;
-        if (f & 8) (*p)++;
-        if (f & 0x10) (*p)++;
+        f = UNLOCKS;
+        rt[0x15] = 0xd;
+        if (f & 1) *p += 1;
+        if (f & 2) *p += 1;
+        if (f & 4) *p += 1;
+        if (f & 8) *p += 1;
+        if (f & 0x10) *p += 1;
         break;
     case 5:
         rt[0x14] = lbl_801AA12C[0xE];
@@ -2402,17 +2400,16 @@ typedef struct OptionMenuData {
 #define BAR_ALPHA(i) RT[0x1AC / 4 + (i)]
 
 /* Drops one row: everything below the middle moves up. */
-static inline void removeMenuRow(void) {
-    s32 i;
-
-    for (i = 5; i < 10; i++) {
-        lbl_801AC7AC[i] = lbl_801AC7AC[i + 1];
-        lbl_801AC7D8[i] = lbl_801AC7D8[i + 1];
-        lbl_801AC804[i] = lbl_801AC804[i + 1];
-        lbl_801AC830[i] = lbl_801AC830[i + 1];
-        lbl_801AC85C[i] = lbl_801AC7AC[i + 1];
-    }
-    lbl_801FF58C--;
+#define removeMenuRow() { \
+    s32 i; \
+    for (i = 5; i < 10; i++) { \
+        lbl_801AC7AC[i] = lbl_801AC7AC[i + 1]; \
+        lbl_801AC7D8[i] = lbl_801AC7D8[i + 1]; \
+        lbl_801AC804[i] = lbl_801AC804[i + 1]; \
+        lbl_801AC830[i] = lbl_801AC830[i + 1]; \
+        lbl_801AC85C[i] = lbl_801AC7AC[i + 1]; \
+    } \
+    lbl_801FF58C--; \
 }
 
 s32 fn_80067748(void) {
