@@ -236,6 +236,20 @@ static inline s32 fioWaitQueryReply(u32 sec) {
     }
     return 1;
 }
+static inline s32 fioWaitPacketReady(u32 sec) {
+    extern char lbl_801A1560[];
+    extern s32 lbl_801FEFB4;
+    u32 start = OSGetTick();
+    u32 elapsed;
+    while (lbl_801FEFB4 != 1) {
+        elapsed = OSGetTick() - start;
+        if (((elapsed & 0x80000000) ? (0x80000000 - start) + OSGetTick() : elapsed) / (__OSBusClock / 4) >= sec) {
+            OSReport(lbl_801A1560);
+            return 0;
+        }
+    }
+    return 1;
+}
 s32 FIOQuery(void) {
     extern s32 MCCNotify(s32, s32);
     extern s32 lbl_801FFC24;
