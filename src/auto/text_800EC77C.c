@@ -111,8 +111,7 @@ static inline s32 __fpclass_inl(f64 x) {
 }
 
 static inline f64 __trunc_inl(f64 x) {
-    f64 t = (f64)(s32)x;
-    return t;
+    return (f64)(s32)x;
 }
 
 static inline s32 __init_check(void) {
@@ -220,7 +219,7 @@ void fn_800EC888(s16 *form, Fn800EE3A0Dec *d, f64 x) {
         x = -x;
         d->sign = 1;
     }
-    __frexp_inl(x, &n);
+    fn_800EFCA8(x, &n);
     exp10 = (n * 0x497E5) / 1000000;
     p = lbl_8017A320;
     i = exp10;
@@ -265,7 +264,7 @@ void fn_800EC888(s16 *form, Fn800EE3A0Dec *d, f64 x) {
         exp10 -= chunk;
         x *= lbl_8017A368[chunk - 1];
         v = (s32)x;
-        x -= (f64)(s32)x;
+        x -= __trunc_inl(x);
         s += chunk;
         for (j = chunk + 1; --j;) {
             *--s = v % 10 + '0';
