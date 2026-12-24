@@ -251,11 +251,6 @@ static inline void poolFree_E4C50(void **pool, void *obj) {
     *pool = ent;
 }
 
-/* Random integer from lo up to hi. */
-static inline s32 randInt_E4768(s32 hi, s32 lo) {
-    return lo + ((hi - lo) * (u16)HSD_Rand()) / 65536;
-}
-
 /* Take an object (its pool link sits just before it) from its pool. */
 static inline void *poolAlloc_E4768(void **pool) {
     void **ent = *pool;
