@@ -81,7 +81,7 @@ extern s32 fn_800468F4();
 extern s32 fn_80046868();
 s32 fn_80046868();
 s32 fn_800468F4(s32 unused);
-f32 fn_80046994(void *arg0);
+f32 fn_80046994(void *arg0, s32 arg1);
 void fn_80046AE8(s32 *p) {
     extern f32 lbl_80200858;
     s32 pad[4];
