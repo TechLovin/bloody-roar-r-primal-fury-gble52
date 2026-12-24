@@ -539,7 +539,12 @@ void HSD_TObjSetupTextureCoordGen(N8013A6DC *p) {
 }
 
 static inline void setup_toon_tev(Node8013A978 *tobj) {
-    static S_8013D7D8 tevdesc = { 0, 1 };
+    static S_8013D7D8 tevdesc = {
+        0, 1, -1, 0xFF, 0xFF, 0xFF, 0, 15, 0, 8, 15, 0, 0,
+        1, { 0 },
+        0, 0, 7, 7, 7, 0, 0, 0,
+        1,
+    };
 
     for (; tobj != NULL && (tobj->f4C & 0xF) == 3; tobj = tobj->next) {
         tevdesc.f8 = HSD_StateAssignTev();
