@@ -1083,15 +1083,15 @@ static inline void debugCam_roll(DebugCam *cam, f32 amount) {
     }
 }
 
-/* How far the right trigger is pressed beyond the left one. */
-static inline f32 debugCam_getTrigger(void) {
-    return *(f32 *)(lbl_801A8C74 + 0x18) - *(f32 *)(lbl_801A8C74 + 0x14);
+/* Tangent of half the field of view. */
+static inline f32 debugCam_getTanHalfFov(DebugCam *cam) {
+    f32 tanf(f32);
+    return tanf(0.01745329238474369f * cam->fov / 2.0f);
 }
 
 /* Move the eye and the interest parallel to the screen. */
 static inline void debugCam_track(DebugCam *cam, f32 dx, f32 dy) {
     void PSVECAdd(void *, void *, void *);
-    f32 tanf(f32);
     V3_92294 right;
     V3_92294 up;
     f32 dist;
@@ -1101,7 +1101,7 @@ static inline void debugCam_track(DebugCam *cam, f32 dx, f32 dy) {
         debugCam_getRight(cam, &right);
         fn_80091F30((s32)cam, &up);
         dist = debugCam_getDistance(cam);
-        viewHeight = 2.0f * (dist * tanf(0.01745329238474369f * cam->fov / 2.0f));
+        viewHeight = 2.0f * (dist * debugCam_getTanHalfFov(cam));
         scale = 0.03f * viewHeight;
         PSVECScale(&right, &right, scale * -dx);
         PSVECScale(&up, &up, scale * dy);
@@ -1120,6 +1120,7 @@ void fn_80092444(s32 arg0) {
     void HSD_CObjGetEyeVector(s32, void *);
     DebugCam *cam;
     s32 cobj;
+    f32 trigger;
 #define STICK_X (*(f32 *)(lbl_801A8C74 + 0xC))
 #define STICK_Y (*(f32 *)(lbl_801A8C74 + 0x10))
     cam = *(DebugCam **)(arg0 + 0x2C);
@@ -1135,7 +1136,8 @@ void fn_80092444(s32 arg0) {
         break;
     case 1:
         fn_8009210C((s32)cam, STICK_X, STICK_Y);
-        debugCam_dolly(cam, *(f32 *)(lbl_801A8C74 + 0x18) - *(f32 *)(lbl_801A8C74 + 0x14));
+        trigger = debugCam_getTrigger();
+        debugCam_dolly(cam, trigger);
         break;
     case 2:
         debugCam_track(cam, STICK_X, STICK_Y);
@@ -1194,8 +1196,8 @@ void fn_80092444(s32 arg0) {
         fn_80008924("Int");
         fn_80008924("(%4.2f,%4.2f,%4.2f)\n", v.x, v.y, v.z);
         fov = HSD_CObjGetFov(cobj);
-        roll = debugCam_getRollDeg(cobj);
-        fn_80008924("fov%4.2f roll%4.2f\n", fov, roll);
+        roll = fn_801446C4(cobj);
+        fn_80008924("fov%4.2f roll%4.2f\n", fov, 57.295780181884766f * roll);
         mtx = HSD_CObjGetInvViewingMtxPtr(cobj);
         angX = 0.0054931640625f * -fn_80006854(mtx[8], mtx[10]);
         fn_80008924("Ang(Y%4.2f,X%4.2f)\n", angY, angX);
