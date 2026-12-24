@@ -1098,26 +1098,6 @@ typedef struct B8CBC_Bone {
     u8 pad62[0x1E];
 } B8CBC_Bone;
 typedef struct B8CBC_Ent { u8 pad0[0x24]; f32 pos[3]; u8 pad30[0x84]; } B8CBC_Ent;
-static inline void vecAdd_B8CBC(f32 *out, f32 *a, f32 *b) {
-    *out++ = *a++ + *b++;
-    *out++ = *a++ + *b++;
-    *out = *a + *b;
-}
-static inline void vecSub_B8CBC(f32 *out, f32 *a, f32 *b) {
-    *out++ = *a++ - *b++;
-    *out++ = *a++ - *b++;
-    *out = *a - *b;
-}
-static inline void vecScale_B8CBC(f32 *out, f32 *a, f32 s) {
-    *out++ = *a++ * s;
-    *out++ = *a++ * s;
-    *out = *a * s;
-}
-static inline void vecMul_B8CBC(f32 *v, f32 s) {
-    *v++ *= s;
-    *v++ *= s;
-    *v *= s;
-}
 static inline void angleToDir_B8CBC(f32 *out, s32 a, s32 b) {
     f32 *tbl = lbl_801FF46C;
     f32 sa = tbl[a & 0x3FFF];
