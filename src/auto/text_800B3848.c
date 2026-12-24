@@ -903,19 +903,10 @@ static inline f32 sqrtf_800B86AC(f32 x) {
     return x;
 }
 
-/* Unit direction from the pitch and yaw in ang; w is passed through. */
-static inline void angleToDir(f32 *out, f32 *ang) {
-    extern f32 lbl_8020128C;
-    s32 a = ((s32)(lbl_8020128C * ang[0]) + 2) >> 2;
-    s32 b = ((s32)(lbl_8020128C * ang[1]) + 2) >> 2;
-    f32 s = lbl_801FF46C[a & 0x3FFF];
-    f32 x = lbl_801FF46C[(a + 0x1000) & 0x3FFF];
-    f32 y = s * lbl_801FF46C[(b + 0x1000) & 0x3FFF];
-    f32 z = s * lbl_801FF46C[b & 0x3FFF];
-    out[0] = x;
-    out[1] = y;
-    out[2] = z;
-    out[3] = ang[3];
+/* fn_80006854's angle, scaled as in fn_800B6EF8. */
+static inline f32 scaledAngle(f32 x, f32 y) {
+    extern f32 lbl_80201288;
+    return lbl_80201288 * (f32)fn_80006854(x, y);
 }
 
 void fn_800B86AC(char *arg0, char *arg1, s32 arg2, f32 *arg3) {
@@ -930,18 +921,26 @@ void fn_800B86AC(char *arg0, char *arg1, s32 arg2, f32 *arg3) {
     extern f32 lbl_802011F8;
     extern f32 lbl_80201200;
     extern f32 lbl_80201288;
+    extern f32 lbl_8020128C;
     extern f32 lbl_802012B4;
     s16 *p;
     char *q;
     char *m;
     s32 i;
     s32 found;
+    f32 pad[2];
     f32 v[4];
     f32 w[4];
     f32 k;
     f32 y;
     f32 len;
     u32 flags;
+    s32 a;
+    s32 b;
+    f32 dy;
+    f32 sb;
+    f32 sa;
+    f32 ca;
 
     if (*(u32 *)(arg0 + 0x104) != 0 && (*(u32 *)(arg1 + 4) & 0x40000000)) {
         flags = *(u32 *)(lbl_801FF778 + 0x120);
@@ -950,46 +949,56 @@ void fn_800B86AC(char *arg0, char *arg1, s32 arg2, f32 *arg3) {
             p = (s16 *)(arg1 + 6);
             found = 0;
             for (i = 3; i < 8; i++, p++) {
-                if (p[0x2E] >= 0) {
-                    if (fn_80017C74(*(char **)(arg0 + 0x104), p[0x2E], 0x4000, 0, (LstHead *)q) != 0) {
-                        f32 *g;
-                        fn_80017730((LstHead *)q);
-                        g = (f32 *)(lbl_801A8D78 + 0xF60);
-                        m = (char *)lbl_801A8D78 + 0xC60;
-                        w[0] = g[0] * lbl_80201200;
-                        w[1] = g[1] * lbl_80201200;
-                        w[2] = g[2] * lbl_80201200;
-                        fn_800B0BC8(v, m, w);
-                        len = PSVECMag(v);
-                        if (lbl_802011F8 != len) {
-                            len = lbl_80201200 / len;
-                            v[0] *= len;
-                            v[1] *= len;
-                            v[2] *= len;
-                        }
-                        y = v[1];
-                        v[1] = lbl_80201288 * (f32)fn_80006854(v[2], y);
-                        v[0] = lbl_80201288 * (f32)fn_80006854(sqrtf_800B86AC(y * y + v[2] * v[2]), v[0]);
-                        v[2] = lbl_802011F8;
-                        k = lbl_802012B4 * PSVECMag(w);
-                        if (!(*(u32 *)(arg1 + 4) & 0x20000000)) {
-                            v[1] = *(f32 *)(arg1 + 0x54);
-                        }
-                        angleToDir(w, v);
-                        fn_800B0BC8(w, m, w);
-                        w[0] *= k;
-                        w[1] *= k;
-                        w[2] *= k;
-                        if (!(*(u32 *)(arg1 + 4) & 0x100)) {
-                            *(u32 *)(arg1 + 4) |= 0x100;
-                        }
-                        found = 1;
-                        arg3[0] = w[0];
-                        arg3[1] = w[1];
-                        arg3[2] = w[2];
-                        arg3[3] = w[3];
-                        break;
+                if (p[0x2E] < 0) {
+                    break;
+                }
+                if (fn_80017C74(*(char **)(arg0 + 0x104), p[0x2E], 0x4000, 0, (LstHead *)q) != 0) {
+                    f32 *g;
+                    fn_80017730((LstHead *)q);
+                    g = (f32 *)(lbl_801A8D78 + 0xF60);
+                    m = (char *)lbl_801A8D78 + 0xC60;
+                    w[0] = g[0] * lbl_80201200;
+                    w[1] = g[1] * lbl_80201200;
+                    w[2] = g[2] * lbl_80201200;
+                    fn_800B0BC8(v, m, w);
+                    len = PSVECMag(v);
+                    if (lbl_802011F8 != len) {
+                        len = lbl_80201200 / len;
+                        v[0] *= len;
+                        v[1] *= len;
+                        v[2] *= len;
                     }
+                    y = v[1];
+                    v[1] = lbl_80201288 * (f32)fn_80006854(v[2], y);
+                    v[0] = lbl_80201288 * (f32)fn_80006854(sqrtf_800B86AC(y * y + v[2] * v[2]), v[0]);
+                    v[2] = lbl_802011F8;
+                    k = lbl_802012B4 * PSVECMag(w);
+                    if (!(*(u32 *)(arg1 + 4) & 0x20000000)) {
+                        v[1] = *(f32 *)(arg1 + 0x54);
+                    }
+                    a = ((s32)(lbl_8020128C * v[0]) + 2) >> 2;
+                    b = ((s32)(lbl_8020128C * v[1]) + 2) >> 2;
+                    sa = lbl_801FF46C[a & 0x3FFF];
+                    ca = lbl_801FF46C[(a + 0x1000) & 0x3FFF];
+                    dy = sa * lbl_801FF46C[(b + 0x1000) & 0x3FFF];
+                    sb = lbl_801FF46C[b & 0x3FFF];
+                    w[0] = ca;
+                    w[1] = dy;
+                    w[2] = sa * sb;
+                    w[3] = v[3];
+                    fn_800B0BC8(w, m, w);
+                    w[0] *= k;
+                    w[1] *= k;
+                    w[2] *= k;
+                    if (!(*(u32 *)(arg1 + 4) & 0x100)) {
+                        *(u32 *)(arg1 + 4) |= 0x100;
+                    }
+                    found = 1;
+                    arg3[0] = w[0];
+                    arg3[1] = w[1];
+                    arg3[2] = w[2];
+                    arg3[3] = w[3];
+                    break;
                 }
             }
             if (found == 0) {
