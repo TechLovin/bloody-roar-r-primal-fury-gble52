@@ -925,7 +925,7 @@ void HSD_LObjSetSpot(void *arg0, f32 farg0, s32 arg1) {
         M2C_FIELD(arg0, s32 *, 0x24) = arg1;
     }
 }
-void HSD_LObjSetDistAttn(void *arg0, s32 arg1, f32 farg0, f32 farg1) {
+void HSD_LObjSetDistAttn(void *arg0, f32 farg0, f32 farg1, s32 arg1) {
     if (arg0 != NULL) {
         M2C_FIELD(arg0, f32 *, 0x2C) = farg0;
         M2C_FIELD(arg0, f32 *, 0x28) = farg1;
