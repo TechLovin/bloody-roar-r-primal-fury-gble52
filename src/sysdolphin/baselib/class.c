@@ -367,13 +367,13 @@ void hsdDumpClassStat(F8015 *n, s32 rec, s32 ind) {
         return;
     }
     if (n->flags & 1) {
-        OSReport_PrintSpaces(ind);
-        OSReport("<class %s>\n", n->pC);
-        OSReport_PrintSpaces(ind);
-        OSReport("    info %d object %d nb_exist %d nb_peak %d\n", n->s12, n->s10, n->i20, n->i24);
+        dumpClassInfo(n, ind);
         if (rec) {
-            for (n = n->c1C, ind += 2; n != NULL; n = n->next) {
+            n = n->c1C;
+            ind += 2;
+            while (n != NULL) {
                 hsdDumpClassStat(n, 1, ind);
+                n = n->next;
             }
         }
     }
