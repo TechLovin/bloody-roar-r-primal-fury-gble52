@@ -80101,4 +80101,3 @@ typedef struct { u8 pad0[0x20]; u32 a; u32 pad24; u32 b; u8 pad2c[0x10]; } E64CE
 typedef struct { u8 pad0[6]; s16 t; u8 pad8[0x10]; s32 v; u8 pad1c[0x170-0x1c]; } E170;
 typedef struct { u8 pad0[0x28]; s32 fl; u8 pad2c[0x14]; } E40;
 typedef struct { u8 pad0[0x34]; u16 f34; u16 f36; u8 pad1[0x8]; s32 a44[8]; u8 pad2[0x10]; s32 f64; } Fn9B3A4Obj;
-typedef struct N7A { struct N7A *next; int a; u32 size; int used; } N7A;
