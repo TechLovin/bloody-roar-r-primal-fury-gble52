@@ -284,6 +284,13 @@ void GXBegin(u32, u32, u16);
 typedef struct { f32 x, y, z; } V3_DE148;
 typedef struct { u8 pad[0x2c]; V3_DE148 *v; u8 r, g, b, a; } S_DE148;
 typedef struct { u8 pad[0x14]; S_DE148 *e; s16 cnt; s16 mod; s16 n; s16 cur; u8 pad2[2]; s16 sel; u8 pad3[8]; f32 t; f32 alpha; } O_DE148;
+
+static inline void lerpV3(V3_DE148 *r, V3_DE148 *a, V3_DE148 *b, f32 t) {
+    r->x = t * (b->x - a->x) + a->x;
+    r->y = t * (b->y - a->y) + a->y;
+    r->z = t * (b->z - a->z) + a->z;
+}
+
 typedef struct V3 { f32 x, y, z; } V3;
 
 static inline void trail_vtx(V3 *p, u8 alpha, f32 s, f32 t) {
@@ -1989,6 +1996,7 @@ void fn_800DF9A4(F9A4_Arg *arg0, u32 arg1) {
 void fn_800DFACC(F9A4_Ctx *ctx) {
     u8 c0, c1;
     s32 i, j, idx, next;
+    V3 *buf0, *buf1;
 
     for (i = 0; i < ctx->unk100; i++) {
         idx = ctx->seg[i].count == ctx->unk102 ? (ctx->seg[i].head + 1) % ctx->unk102 : 1;
@@ -1996,22 +2004,26 @@ void fn_800DFACC(F9A4_Ctx *ctx) {
             c0 = ctx->unk118 * (200.0f * ((f32)j / (f32)(ctx->seg[i].count - 2)));
             c1 = ctx->unk118 * (200.0f * ((f32)(j + 1) / (f32)(ctx->seg[i].count - 2)));
             GXBegin(0x98, 0, 4);
-            trail_vtx(&ctx->seg[i].buf0[idx], c0, 1.0f, 1.0f);
-            trail_vtx(&ctx->seg[i].buf1[idx], c0, 1.0f, 0.0f);
+            buf0 = ctx->seg[i].buf0;
+            trail_vtx(&buf0[idx], c0, 1.0f, 1.0f);
+            buf1 = ctx->seg[i].buf1;
+            trail_vtx(&buf1[idx], c0, 1.0f, 0.0f);
             next = (idx + 1) % ctx->unk102;
-            trail_vtx(&ctx->seg[i].buf0[next], c1, 0.0f, 1.0f);
-            trail_vtx(&ctx->seg[i].buf1[next], c1, 0.0f, 0.0f);
+            trail_vtx(&buf0[next], c1, 0.0f, 1.0f);
+            trail_vtx(&buf1[next], c1, 0.0f, 0.0f);
             idx = next;
         }
     }
     GXSetTevOrder(0, 0, 0, 4);
     for (i = 0; i < ctx->unk100; i++) {
         GXBegin(0x98, 0, 4);
-        trail_vtx(&ctx->seg[i].buf0[idx], c0, 1.0f, 1.0f);
-        trail_vtx(&ctx->seg[i].buf1[idx], 0, 1.0f, 0.0f);
+        buf0 = ctx->seg[i].buf0;
+        trail_vtx(&buf0[idx], c0, 1.0f, 1.0f);
+        buf1 = ctx->seg[i].buf1;
+        trail_vtx(&buf1[idx], 0, 1.0f, 0.0f);
         next = (idx + 1) % ctx->unk102;
-        trail_vtx(&ctx->seg[i].buf0[next], c1, 0.0f, 1.0f);
-        trail_vtx(&ctx->seg[i].buf1[next], 0, 0.0f, 0.0f);
+        trail_vtx(&buf0[next], c1, 0.0f, 1.0f);
+        trail_vtx(&buf1[next], 0, 0.0f, 0.0f);
     }
 }
 
