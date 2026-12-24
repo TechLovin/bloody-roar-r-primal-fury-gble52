@@ -205,11 +205,16 @@ static inline void projectPoint(void *mtx, f32 x, f32 y, f32 z, f32 *sx, f32 *sy
     void GXGetProjectionv(void *);
     void GXGetViewportv(void *);
     void GXProject(f32, f32, f32, void *, void *, void *, f32 *, f32 *, f32 *);
-    f32 vp[16];
     f32 pm[16];
+    f32 vp[16];
     GXGetProjectionv(pm);
     GXGetViewportv(vp);
     GXProject(x, y, z, mtx, pm, vp, sx, sy, sz);
+}
+
+static inline void GXTexCoord2f32_(f32 s, f32 t) {
+    GXWGFifoF.f32 = s;
+    GXWGFifoF.f32 = t;
 }
 
 typedef struct Unk911F8 { struct Unk911F8 *prev; struct Unk911F8 *next; s32 a; u32 flags; s32 (*cb)(void); } Unk911F8;
@@ -4424,13 +4429,13 @@ void fn_800AE328(u8 *arg0, void *arg1) {
     f32 spE0[3][4];
     f32 spB0[3][4];
     f32 sx, sy, sz;
+    s32 i;
     u32 *c = *(u32 **)(arg0 + 0x14);
     f32 *uv = *(f32 **)(arg0 + 0x18);
+    f32 f, g, step;
     f32 a = 0.0f;
     f32 b = 0.0f;
-    f32 f, g, step;
     f32 u, v;
-    s32 i;
     fn_800A497C(fn_800A5B60(*(u16 *)(arg0 + 0x26)), arg0[7], arg0[0x29], arg0[0x2A], arg0[0x2B]);
     PSMTXIdentity(spB0);
     fn_800B0AD8(spB0, *(f32 *)(arg0 + 8), *(f32 *)(arg0 + 0xC), *(f32 *)(arg0 + 0x10));
@@ -4448,7 +4453,8 @@ void fn_800AE328(u8 *arg0, void *arg1) {
             a = *(f32 *)(arg0 + 0x1C) * uv[0];
             b = *(f32 *)(arg0 + 0x1C) * uv[1];
         } else {
-            a = b = *(f32 *)(arg0 + 0x1C);
+            a = *(f32 *)(arg0 + 0x1C);
+            b = *(f32 *)(arg0 + 0x1C);
         }
     }
     GXBegin(0xA0, 0, arg0[0x24] + 2);
