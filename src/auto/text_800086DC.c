@@ -298,7 +298,7 @@ extern u8 lbl_8017B400[];
 
 f32 fn_800090CC(int c, int *col, void *o, f32 x, f32 y) {
     u8 *g;
-    int i = 0;
+    int i;
     u8 *cp = (u8 *)col;
     f32 *of = (f32 *)o;
     int idx;
@@ -324,28 +324,24 @@ f32 fn_800090CC(int c, int *col, void *o, f32 x, f32 y) {
             GXColor4u8_(cp[0], cp[1], cp[2], cp[3]);
             return of[5];
         case '-': idx = 0x24; break;
-        case '<': idx = 0x25; break;
-        case '=': idx = 0x26; break;
+        case '_': idx = 0x25; break;
+        case '~': idx = 0x26; break;
         case '>': idx = 0x27; break;
         case '/': idx = 0x28; break;
         case '(': idx = 0x29; break;
         case ')': idx = 0x2A; break;
         case ',': idx = 0x2B; break;
-        case '?': idx = 0x2C; break;
+        case '<': idx = 0x2C; break;
         case '+': idx = 0x2D; break;
         case '$': idx = 0x2E; break;
         case '*': idx = 0x2F; break;
         case '[': idx = 0x30; break;
-        case '~': idx = 0x31; break;
-        case '%': case '&': case '\'':
-        case ';': case '@': case '\\': case ']': case '^': case '_': case '`':
-        case '{': case '|': case '}':
-        case '0': case '1': case '2': case '3': case '4':
-        case '5': case '6': case '7': case '8': case '9':
+        case ']': idx = 0x31; break;
         default: return of[5];
         }
     }
     g = lbl_8017B400 + idx * 13;
+    i = 0;
     while (i < 0x29 && g[i] != 0xFF) {
         u8 a = g[i++];
         u8 b = g[i++];
@@ -415,7 +411,7 @@ s32 fn_80009420(void *s, int *colp, void *a2) {
             }
         default:
             tmp = *(int *)col;
-            o->k = o->k + fn_800090CC(str[i], &tmp, arg2, o->k, o->l + o->h);
+            o->k = o->k + fn_800090CC(str[i], (void *)&tmp, (Ent8D70 *)arg2, o->k, o->l + o->h);
             continue;
         }
     }
