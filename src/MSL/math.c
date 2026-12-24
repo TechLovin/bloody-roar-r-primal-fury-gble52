@@ -96,6 +96,7 @@ static inline float log2_inline(float x, const float *tbl) {
 
 static inline float exp2_inline(float x, const float *tbl) {
     union { float f; int s; } u;
+    int pad[1];
     float f;
     u.s = (int)x;
     f = x - (float)u.s;
