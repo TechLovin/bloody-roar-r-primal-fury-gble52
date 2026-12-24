@@ -1010,23 +1010,24 @@ static inline void dispForm(HSD_Particle *p, u32 *form) {
     if (fabsf(angle) > 0.01) {
         Mtx rot;
         Vec axis;
-        f32 tx, ty, tz;
+        Vec a;
+        Vec b;
         axis.x = ay * bz - az * by;
         axis.y = az * bx - ax * bz;
         axis.z = ax * by - ay * bx;
         PSMTXRotAxisRad(rot, &axis, angle);
-        tx = rot[0][0] * ax + rot[0][1] * ay + rot[0][2] * az;
-        ty = rot[1][0] * ax + rot[1][1] * ay + rot[1][2] * az;
-        tz = rot[2][0] * ax + rot[2][1] * ay + rot[2][2] * az;
-        ax = tx;
-        ay = ty;
-        az = tz;
-        tx = rot[0][0] * bx + rot[0][1] * by + rot[0][2] * bz;
-        ty = rot[1][0] * bx + rot[1][1] * by + rot[1][2] * bz;
-        tz = rot[2][0] * bx + rot[2][1] * by + rot[2][2] * bz;
-        bx = tx;
-        by = ty;
-        bz = tz;
+        a.x = rot[0][0] * ax + rot[0][1] * ay + rot[0][2] * az;
+        a.y = rot[1][0] * ax + rot[1][1] * ay + rot[1][2] * az;
+        a.z = rot[2][0] * ax + rot[2][1] * ay + rot[2][2] * az;
+        b.x = rot[0][0] * bx + rot[0][1] * by + rot[0][2] * bz;
+        b.y = rot[1][0] * bx + rot[1][1] * by + rot[1][2] * bz;
+        b.z = rot[2][0] * bx + rot[2][1] * by + rot[2][2] * bz;
+        ax = a.x;
+        ay = a.y;
+        az = a.z;
+        bx = b.x;
+        by = b.y;
+        bz = b.z;
     }
 
     setCurrentMtx(0);
@@ -1196,7 +1197,6 @@ void psDispParticles(int arg0, unsigned int arg1) {
     HSD_Particle *head;
     GXTexObj texobj;
     HSD_Tlut tlut;
-    char *base = lbl_801A8460;
     HSD_Particle *p;
     u32 *form;
     void *lastImage;
@@ -1283,43 +1283,43 @@ void psDispParticles(int arg0, unsigned int arg1) {
                 lbl_802000AC = -1;
                 GXSetZCompLoc(0);
 
-                HSD_CObjGetViewingMtx(HSD_CObjGetCurrent(), lbl_801FCC98.view);
-                PSMTXInverse(lbl_801FCC98.view, lbl_801FCC98.inv);
-                GXGetProjectionv(lbl_801FCC98.proj);
-                if (0.0f == lbl_801FCC98.proj[0]) {
-                    lbl_801FCC98.projview[0][0] = lbl_801FCC98.proj[1] * lbl_801FCC98.view[0][0] + lbl_801FCC98.proj[2] * lbl_801FCC98.view[2][0];
-                    lbl_801FCC98.projview[0][1] = lbl_801FCC98.proj[1] * lbl_801FCC98.view[0][1] + lbl_801FCC98.proj[2] * lbl_801FCC98.view[2][1];
-                    lbl_801FCC98.projview[0][2] = lbl_801FCC98.proj[1] * lbl_801FCC98.view[0][2] + lbl_801FCC98.proj[2] * lbl_801FCC98.view[2][2];
-                    lbl_801FCC98.projview[0][3] = lbl_801FCC98.proj[1] * lbl_801FCC98.view[0][3] + lbl_801FCC98.proj[2] * lbl_801FCC98.view[2][3];
-                    lbl_801FCC98.projview[1][0] = lbl_801FCC98.proj[3] * lbl_801FCC98.view[1][0] + lbl_801FCC98.proj[4] * lbl_801FCC98.view[2][0];
-                    lbl_801FCC98.projview[1][1] = lbl_801FCC98.proj[3] * lbl_801FCC98.view[1][1] + lbl_801FCC98.proj[4] * lbl_801FCC98.view[2][1];
-                    lbl_801FCC98.projview[1][2] = lbl_801FCC98.proj[3] * lbl_801FCC98.view[1][2] + lbl_801FCC98.proj[4] * lbl_801FCC98.view[2][2];
-                    lbl_801FCC98.projview[1][3] = lbl_801FCC98.proj[3] * lbl_801FCC98.view[1][3] + lbl_801FCC98.proj[4] * lbl_801FCC98.view[2][3];
+                HSD_CObjGetViewingMtx(HSD_CObjGetCurrent(), viewMtx);
+                PSMTXInverse(viewMtx, viewInv);
+                GXGetProjectionv(projection);
+                if (0.0f == projection[0]) {
+                    projView[0][0] = projection[1] * viewMtx[0][0] + projection[2] * viewMtx[2][0];
+                    projView[0][1] = projection[1] * viewMtx[0][1] + projection[2] * viewMtx[2][1];
+                    projView[0][2] = projection[1] * viewMtx[0][2] + projection[2] * viewMtx[2][2];
+                    projView[0][3] = projection[1] * viewMtx[0][3] + projection[2] * viewMtx[2][3];
+                    projView[1][0] = projection[3] * viewMtx[1][0] + projection[4] * viewMtx[2][0];
+                    projView[1][1] = projection[3] * viewMtx[1][1] + projection[4] * viewMtx[2][1];
+                    projView[1][2] = projection[3] * viewMtx[1][2] + projection[4] * viewMtx[2][2];
+                    projView[1][3] = projection[3] * viewMtx[1][3] + projection[4] * viewMtx[2][3];
                 } else {
-                    lbl_801FCC98.projview[0][0] = lbl_801FCC98.proj[1] * lbl_801FCC98.view[0][0] + lbl_801FCC98.proj[2];
-                    lbl_801FCC98.projview[0][1] = lbl_801FCC98.proj[1] * lbl_801FCC98.view[0][1] + lbl_801FCC98.proj[2];
-                    lbl_801FCC98.projview[0][2] = lbl_801FCC98.proj[1] * lbl_801FCC98.view[0][2] + lbl_801FCC98.proj[2];
-                    lbl_801FCC98.projview[0][3] = lbl_801FCC98.proj[1] * lbl_801FCC98.view[0][3] + lbl_801FCC98.proj[2];
-                    lbl_801FCC98.projview[1][0] = lbl_801FCC98.proj[3] * lbl_801FCC98.view[1][0] + lbl_801FCC98.proj[4];
-                    lbl_801FCC98.projview[1][1] = lbl_801FCC98.proj[3] * lbl_801FCC98.view[1][1] + lbl_801FCC98.proj[4];
-                    lbl_801FCC98.projview[1][2] = lbl_801FCC98.proj[3] * lbl_801FCC98.view[1][2] + lbl_801FCC98.proj[4];
-                    lbl_801FCC98.projview[1][3] = lbl_801FCC98.proj[3] * lbl_801FCC98.view[1][3] + lbl_801FCC98.proj[4];
+                    projView[0][0] = projection[1] * viewMtx[0][0] + projection[2];
+                    projView[0][1] = projection[1] * viewMtx[0][1] + projection[2];
+                    projView[0][2] = projection[1] * viewMtx[0][2] + projection[2];
+                    projView[0][3] = projection[1] * viewMtx[0][3] + projection[2];
+                    projView[1][0] = projection[3] * viewMtx[1][0] + projection[4];
+                    projView[1][1] = projection[3] * viewMtx[1][1] + projection[4];
+                    projView[1][2] = projection[3] * viewMtx[1][2] + projection[4];
+                    projView[1][3] = projection[3] * viewMtx[1][3] + projection[4];
                 }
-                lbl_80200094 = lbl_801FCC98.inv[0][0] + lbl_801FCC98.inv[0][1];
-                lbl_80200098 = lbl_801FCC98.inv[0][0] - lbl_801FCC98.inv[0][1];
-                lbl_8020009C = lbl_801FCC98.inv[1][0] + lbl_801FCC98.inv[1][1];
-                lbl_802000A0 = lbl_801FCC98.inv[1][0] - lbl_801FCC98.inv[1][1];
-                lbl_802000A4 = lbl_801FCC98.inv[2][0] + lbl_801FCC98.inv[2][1];
-                lbl_802000A8 = lbl_801FCC98.inv[2][0] - lbl_801FCC98.inv[2][1];
+                lbl_80200094 = viewInv[0][0] + viewInv[0][1];
+                lbl_80200098 = viewInv[0][0] - viewInv[0][1];
+                lbl_8020009C = viewInv[1][0] + viewInv[1][1];
+                lbl_802000A0 = viewInv[1][0] - viewInv[1][1];
+                lbl_802000A4 = viewInv[2][0] + viewInv[2][1];
+                lbl_802000A8 = viewInv[2][0] - viewInv[2][1];
 
-                GXLoadPosMtxImm(lbl_801FCC98.view, 0);
+                GXLoadPosMtxImm(viewMtx, 0);
                 identity = lbl_8017B3B8;
                 GXLoadPosMtxImm(identity.m, 3);
                 lbl_802000C8 = 3;
                 setCurrentMtx(0);
                 GXEnableTexOffsets(0, 1, 1);
                 GXSetCullMode(2);
-                GXSetArray(0xD, base + 0x40, 2);
+                GXSetArray(0xD, texCoords, 2);
                 GXSetVtxAttrFmt(0, 9, 1, 4, 0);
                 GXSetVtxAttrFmt(0, 0xD, 1, 0, 0);
                 GXSetVtxAttrFmt(1, 9, 1, 4, 0);
@@ -1348,7 +1348,7 @@ void psDispParticles(int arg0, unsigned int arg1) {
                         GXSetBlendMode(1, 4, 1, 0);
                         break;
                     default:
-                        OSReport(base + 0x60);
+                        OSReport("Particle:setBlendMode:Unknown mode\n");
                         break;
                     }
                 }
@@ -1520,7 +1520,7 @@ void psDispParticles(int arg0, unsigned int arg1) {
                         GXInitTexObj(&texobj, image, width, height, fmt, wrapS, wrapT, 0);
                         break;
                     default:
-                        __assert(base + 0x84, 0x7C0, &lbl_801FF444);
+                        __assert("psdisp.c", 0x7C0, "0");
                         break;
                     }
                     interp = p->kind & 0x200;
