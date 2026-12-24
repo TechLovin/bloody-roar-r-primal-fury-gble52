@@ -583,6 +583,10 @@ short fn_8005CC60(int a, short b) {
     return 0;
 }
 
+/* Option menu values: [0] settings, [0x16] four 9-entry button configs; then the saved copy. */
+s16 lbl_801AC6B0[0x3A];
+s16 lbl_801AC724[0x3A];
+
 s32 fn_8005CD64(u32 arg0) {
     extern s16 lbl_801AC6B0[];
     extern s16 lbl_801AA12C[];
