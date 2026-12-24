@@ -291,6 +291,14 @@ static inline void lerpV3(V3_DE148 *r, V3_DE148 *a, V3_DE148 *b, f32 t) {
     r->z = t * (b->z - a->z) + a->z;
 }
 
+typedef struct { f32 v[3]; } Vec3f_DE148;
+
+static inline void lerpVec3f(Vec3f_DE148 *r, V3_DE148 *b, V3_DE148 *a, f32 t) {
+    r->v[0] = t * (b->x - a->x) + a->x;
+    r->v[1] = t * (b->y - a->y) + a->y;
+    r->v[2] = t * (b->z - a->z) + a->z;
+}
+
 typedef struct V3 { f32 x, y, z; } V3;
 
 static inline void trail_buf_vtx(V3 *buf, s32 idx, u8 alpha, f32 s, f32 t) {
