@@ -375,6 +375,7 @@ typedef struct HuffTree {
 static inline s32 BitReader_GetBit(BitReader *r) {
     s32 n = r->bits;
     u32 v;
+    s32 bit;
     if (n < 0) {
         u32 *p = r->ptr;
         n = 31;
@@ -384,9 +385,9 @@ static inline s32 BitReader_GetBit(BitReader *r) {
     } else {
         v = r->cache;
     }
-    v = (v >> n) & 1;
+    bit = (v >> n) & 1;
     r->bits = n - 1;
-    return v;
+    return bit;
 }
 
 #define BITREADER_DECODE_TREE(out, r) \
@@ -2018,10 +2019,10 @@ static inline void decodePBdc(Fn176State *state, Fn176Plane *planes) {
 
 void fn_80176BD4(Fn176Ctx **arg0, Fn176Plane *planes) {
     Fn176State *state = (Fn176State *)*arg0;
-    s32 typeCount;
     s32 type;
-    s32 procCount;
     s32 proc;
+    s32 procCount;
+    s32 typeCount;
     s32 x;
     s32 y;
 
@@ -2030,7 +2031,8 @@ void fn_80176BD4(Fn176Ctx **arg0, Fn176Plane *planes) {
         decodeRun(&state->procReader, &procCount);
     }
     if (state->typeReader.ptr != NULL) {
-        type = BitReader_GetBit(&state->typeReader) << 1;
+        type = BitReader_GetBit(&state->typeReader);
+        type <<= 1;
         type = type | BitReader_GetBit(&state->typeReader);
         decodeRun(&state->typeReader, &typeCount);
     }
@@ -2174,11 +2176,7 @@ void fn_80177004(void *arg0, s32 arg1, s32 arg2, s32 arg3) {
                 s32 newRef = refType - 1;
                 if (newRef != ref) {
                     ref = newRef;
-                    if (newRef == 0) {
-                        MCPlanes_SetRef(planes, 0);
-                    } else {
-                        MCPlanes_SetRef(planes, 1);
-                    }
+                    MCPlanes_SetRef(planes, newRef);
                     mvy = 0;
                     mvx = 0;
                 }
