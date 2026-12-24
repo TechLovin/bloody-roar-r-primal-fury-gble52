@@ -1475,6 +1475,16 @@ static inline IKJObj *jobj_get_effector(IKJObj *jobj) {
     return NULL;
 }
 
+static inline IKJObj *jobj_check_effector(IKJObj *eff) {
+    if (eff == NULL) {
+        __assert(&lbl_801FF158, 0x805, &lbl_801FF174);
+    }
+    if (HSD_RObjGetByType(eff->robj, 0x10000000, 1) != NULL) {
+        return eff;
+    }
+    return NULL;
+}
+
 static inline IKJObj *jobj_get_effector_checked(IKJObj *jobj) {
     IKJObj *eff = jobj_get_effector(jobj);
     if (eff == NULL) {
@@ -1503,7 +1513,7 @@ static inline f32 ik_rsqrtf(f32 x) {
     return x;
 }
 
-void resolveIKJoint1(void *arg0) {
+void resolveIKJoint1(IKJObj *jobj) {
     extern void PSMTXMultVec(void *, void *, void *);
     extern void PSVECAdd(void *, void *, void *);
     extern void PSVECSubtract(void *, void *, void *);
@@ -1539,8 +1549,10 @@ void resolveIKJoint1(void *arg0) {
     f32 ySq;
     f32 x;
     f32 y;
+    f32 zLen;
+    f32 yLen;
+    f32 xLen;
     s32 flip = 0;
-    IKJObj *jobj = arg0;
     IKJObj *joint2;
     IKJObj *eff;
     IKRObj *robj;
@@ -1555,8 +1567,7 @@ void resolveIKJoint1(void *arg0) {
     if (robj == NULL) {
         __assert(&lbl_801FF158, 0x834, &lbl_801FF178);
     }
-    len0 = scale.x;
-    len0 = robj->value * len0;
+    len0 = robj->value * scale.x;
     rotate = robj->rotate_x;
     if (joint2 != NULL) {
         IKRObj *hint = HSD_RObjGetByType(joint2->robj, 0x40000000, 0);
@@ -1605,8 +1616,10 @@ void resolveIKJoint1(void *arg0) {
             PSVECCrossProduct(&side, &axis, &up);
             PSVECCrossProduct(&axis, &up, &side);
         }
-        vec_normalize_len(&side, &zAxis);
-        vec_normalize_len(&up, &yAxis);
+        zLen = ik_rsqrtf(PSVECDotProduct(&side, &side));
+        PSVECScale(&side, &zAxis, zLen);
+        yLen = ik_rsqrtf(PSVECDotProduct(&up, &up));
+        PSVECScale(&up, &yAxis, yLen);
         sq0 = len0 * len0;
         sq1 = len1 * len1;
         ySq = lbl_80201C10 * (lbl_80201C14 * (sq0 + sq1) - distSq - (sq0 - sq1) * (sq0 - sq1) / distSq);
@@ -1628,7 +1641,8 @@ void resolveIKJoint1(void *arg0) {
     }
     PSVECScale(&yAxis, &up, y);
     PSVECAdd(&xAxis, &up, &xAxis);
-    vec_normalize_len(&xAxis, &xAxis);
+    xLen = ik_rsqrtf(PSVECDotProduct(&xAxis, &xAxis));
+    PSVECScale(&xAxis, &xAxis, xLen);
     jobj->mtx[0][0] = xAxis.x * scale.x;
     jobj->mtx[1][0] = xAxis.y * scale.x;
     jobj->mtx[2][0] = xAxis.z * scale.x;
