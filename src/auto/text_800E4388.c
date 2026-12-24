@@ -239,6 +239,13 @@ static inline void vecScale_E4C50(BoltVec *in, BoltVec *out, f32 s) {
     out->z = in->z * s;
 }
 
+static inline void vecNormalize_E4C50(BoltVec *in, BoltVec *out) {
+    f32 len = PSVECMag(in);
+    if (0.0f != len) {
+        vecScale_E4C50(in, out, 1.0f / len);
+    }
+}
+
 /* Move pt count points down the list; prev follows one behind. */
 static inline void advancePoints_E4C50(BoltPoint **pt, BoltPoint **prev, int count) {
     for (; count > 0; count--) {
@@ -608,30 +615,33 @@ void fn_800E4C50(Bolt *bolt) {
     BoltPoint *prev;
     u8 *owner = bolt->owner;
     BoltParam *param = &bolt->param;
+    int i, n;
     BoltVec dir;
     BoltVec v;
+    f32 max, min, len, scale;
 
     switch (bolt->state) {
     case 0:
         bolt->state = 1;
-    case 1: {
-        int i, n;
-        f32 range, length, len;
+    case 1:
         pt = bolt->points;
         advancePoints_E4C50(&pt, &prev, param->count);
-        n = randRangeInt_E4C50(param->step, 1);
+        n = (param->step - 1) * (u16)HSD_Rand() / 65536 + 1;
         for (i = 0; i < n; i++) {
-            range = *(f32 *)(owner + 0x80);
-            fn_800C540C(&dir.x, (s32)(182.04444f * randRange_E4C50(range, -range)), (s32)(182.04444f * randRange_E4C50(180.0f, -180.0f)));
+            max = *(f32 *)(owner + 0x80);
+            min = -max + ((max + max) * (f32)(s32)HSD_Rand()) / 65536.0f;
+            fn_800C540C(&dir.x, (s32)(182.04444f * min), (s32)(182.04444f * randRange_E4C50(180.0f, -180.0f)));
             PSMTXMultVecSR(bolt->mtx, &dir, &v);
             len = PSVECMag(&v);
             if (0.0f != len) {
                 vecScale_E4C50(&v, &dir, 1.0f / len);
             }
-            length = param->length;
-            vecScale_E4C50(&dir, &v, randRange_E4C50(length, length * 0.5f));
+            max = param->length;
+            min = max * 0.5f;
+            scale = min + ((max - min) * (f32)(s32)HSD_Rand()) / 65536.0f;
+            vecScale_E4C50(&dir, &v, scale);
             vecAdd_E4C50(&prev->self->pos, &v, &pt->self->pos);
-            if ((f32)(s32)HSD_Rand() / 65536.0f < param->branchRate) {
+            if (randf_E4C50() < param->branchRate) {
                 fn_800E4768(owner, bolt, param);
             }
             if (++param->count >= param->max) {
@@ -639,11 +649,9 @@ void fn_800E4C50(Bolt *bolt) {
                 bolt->fade = bolt->alpha / (f32)*(s16 *)(owner + 0x8A);
                 return;
             }
-            prev = pt;
-            pt = pt->next;
+            advancePoints_E4C50(&pt, &prev, 1);
         }
         break;
-    }
     case 0xF0:
         bolt->alpha -= bolt->fade;
         if (bolt->alpha <= 0.0f) {
