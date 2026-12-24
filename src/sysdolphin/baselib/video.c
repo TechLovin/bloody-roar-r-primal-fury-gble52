@@ -468,8 +468,7 @@ void HSD_VIInit(HSD_VIStatus *vi, void *xfb0, void *xfb1, void *xfb2) {
     HSD_VIData.xfb[0].buffer = xfb0;
     HSD_VIData.xfb[1].buffer = xfb1;
     HSD_VIData.xfb[2].buffer = xfb2;
-    nb_xfb = 0;
-    for (i = 0; i < 3; i++) {
+    for (i = 0, nb_xfb = 0; i < 3; i++) {
         HSD_VIData.xfb[i].vi_all = HSD_VIData.current;
         if (HSD_VIData.xfb[i].buffer != NULL) {
             HSD_VIData.xfb[i].status = 2;
@@ -494,6 +493,6 @@ void HSD_VIInit(HSD_VIStatus *vi, void *xfb0, void *xfb1, void *xfb2) {
     VIConfigure(&HSD_VIData.current.vi.rmode);
     VISetBlack(HSD_VIData.current.vi.black);
     VIFlush();
-    idx = searchXFBByStatus((Ent5C *)&HSD_VIData, 2);
+    idx = HSD_VIGetXFBIndex(&HSD_VIData, 2);
     HSD_VICopyEFB2XFBPtr(&HSD_VIData.current.vi, (s32)HSD_VIData.xfb[idx].buffer, 0);
 }
