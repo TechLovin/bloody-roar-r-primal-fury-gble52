@@ -737,11 +737,7 @@ typedef struct BtlObjC {
   } BtlObjC;
 
 static inline s32 fn_pairTest(BtlObjC *x, BtlObjC *y) {
-    s32 r = 0;
-    if ((x->flags120 & 0x40000000) && (y->flags120 & 0x100000)) {
-        r = 1;
-    }
-    return r;
+    return (x->flags120 & 0x40000000) && (y->flags120 & 0x100000);
 }
 
 typedef struct BtlObjD {
@@ -1406,12 +1402,7 @@ void fn_800358AC(void *a_, s32 arg1) {
             r30 = fn_80034B90(b, v2);
         }
         if (r31 != 0 || r30 != 0) {
-            r3 = 1;
-            if (!fn_pairTest(a, b)) {
-                if (!fn_pairTest(b, a)) {
-                    r3 = 0;
-                }
-            }
+            r3 = fn_pairTest(a, b) || fn_pairTest(b, a);
             if (r3 != 0) {
                 v1[0] += v2[0];
                 v1[1] += v2[1];
@@ -1458,9 +1449,9 @@ void fn_800358AC(void *a_, s32 arg1) {
                     fn_800125D4(a->unk108, v1);
                     fn_80012B20((char *)a->unk108);
                 } else {
-                    tmp[0] = 0.5f * v2[0];
-                    tmp[1] = 0.5f * v2[1];
-                    tmp[2] = 0.5f * v2[2];
+                    tmp[0] = v2[0] / 2.0f;
+                    tmp[1] = v2[1] / 2.0f;
+                    tmp[2] = v2[2] / 2.0f;
                     tmp[0] += v1[0];
                     tmp[1] += v1[1];
                     tmp[2] += v1[2];
@@ -1471,9 +1462,9 @@ void fn_800358AC(void *a_, s32 arg1) {
                     fn_800125D4(b->unk108, v2);
                     fn_80012B20((char *)b->unk108);
                 } else {
-                    tmp[0] = 0.5f * v1[0];
-                    tmp[1] = 0.5f * v1[1];
-                    tmp[2] = 0.5f * v1[2];
+                    tmp[0] = v1[0] / 2.0f;
+                    tmp[1] = v1[1] / 2.0f;
+                    tmp[2] = v1[2] / 2.0f;
                     tmp[0] += v2[0];
                     tmp[1] += v2[1];
                     tmp[2] += v2[2];
