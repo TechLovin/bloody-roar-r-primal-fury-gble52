@@ -436,8 +436,8 @@ static inline f32 (*robj_getJObjMtx(RObjJObj *jobj))[4] {
     return jobj->mtx;
 }
 
-static inline u32 n7bcType(N7BC *n) {
-    return n->f4 & 0x70000000;
+static inline u32 n7bcFlags(N7BC *n) {
+    return n->f4;
 }
 
 /* inlined copy of HSD_RObjGetByType */
