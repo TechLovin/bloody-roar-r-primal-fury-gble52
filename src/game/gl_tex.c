@@ -7,6 +7,29 @@ extern void __assert(void *, int, void *);
 s32 fn_80008924(const char *fmt, ...);
 void fn_8001AD14(u8 *);
 void PSMTXIdentity(void *);
+
+typedef struct GlTexImage {
+    u32 num;
+    u32 fmt;
+    u32 tlut_fmt;
+    u32 width;
+    u32 height;
+    u32 unk_0x14;
+    void *data[1];
+} GlTexImage;
+
+typedef struct GlTexTable {
+    u32 num;
+    GlTexImage *image[1];
+} GlTexTable;
+
+typedef struct GlTexData {
+    f32 vtx[4][2];
+    f32 tex[4][2];
+    u8 dlist[0x290];
+    char file[0xC];
+} GlTexData;
+
 s32 fn_8001A544(u32 fmt, s32 w, s32 h) {
     switch (fmt) {
     case 0:
