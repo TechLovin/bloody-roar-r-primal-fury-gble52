@@ -73,6 +73,23 @@ typedef struct FxOwner {
 } FxOwner;
 typedef u32 *(*FxOp)(FxOwner *, FxScript *, u32 *);
 
+extern void GObj_SetupGXLink(s32, void *, s32, s32);
+extern void fn_80012E54(void *, u32);
+/* GUESS: inlined in fn_800CBF98; index < 0 means every model */
+static inline void fxSetupGXLink(FxOwner *owner, s32 index, s32 link, s32 prio) {
+    s32 i = index;
+    s32 end;
+    if (index < 0) {
+        end = owner->modelCount;
+        i = 0;
+    } else {
+        end = i + 1;
+    }
+    for (; i < end; i++) {
+        GObj_SetupGXLink(owner->models[i]->link->gobj, (void *)fn_80012E54, link, prio);
+    }
+}
+
 
 extern s32 fn_80017E34(void *, s32, s32 *);
 typedef struct LstHead { s32 pad0; s32 pad4; struct LstNode *list; struct LstEnt *res; s32 cnt; } LstHead;
@@ -2115,18 +2132,16 @@ u32 *fn_800D80D4(u8 *arg0, u8 *arg1, u32 *arg2) {
     D8HitObj *obj = (D8HitObj *)arg0;
     s32 *a;
     s32 *b;
+    s32 n;
     u32 *r;
-    u32 kind;
     u32 flags;
     D8Hit *hit;
     D4Vec *v;
     D4Vec *w;
 
-    kind = (arg2[0] >> 16) & 0xFF;
-    switch (kind) {
+    switch ((arg2[0] >> 16) & 0xFF) {
     case 0: {
         s32 i, end;
-        s32 n;
         s32 joint;
         s32 size;
         r = fn_800CBBE4((s32 *)arg1, &a, arg2);
@@ -2141,7 +2156,7 @@ u32 *fn_800D80D4(u8 *arg0, u8 *arg1, u32 *arg2) {
         }
         for (; i < end; i++) {
             if (obj->slots[i]->hit == NULL) {
-                hit = (D8Hit *)d8_hit_alloc(lbl_801FF834);
+                hit = (D8Hit *)fl_pop(lbl_801FF834);
                 if (hit == NULL) {
                     return r + 2;
                 }
@@ -2192,16 +2207,16 @@ u32 *fn_800D80D4(u8 *arg0, u8 *arg1, u32 *arg2) {
         s32 *d;
         D8Fighter *atk;
         D8Fighter *def;
-        u32 hittable;
+        u32 guard;
         s32 i;
         arg2 = fn_800CBD24(arg1, (u32 ***)&a, (u32 **)&b, arg2);
         arg2 = fn_800CBBE4((s32 *)arg1, &c, arg2);
         arg2 = fn_800CBBE4((s32 *)arg1, &d, arg2);
         def = (D8Fighter *)*c;
         atk = (D8Fighter *)*d;
-        hittable = d8_is_hittable(atk);
-        flags = def->flags12C & 0x1000;
-        if (hittable && !flags) {
+        flags = d8_is_hittable(atk);
+        guard = def->flags12C & 0x1000;
+        if (flags && !guard) {
             return arg2;
         }
         *(s32 *)(arg1 + 0x58) = 0;
