@@ -704,7 +704,6 @@ s32 fn_8005CD64(u32 arg0) {
     return 0;
 }
 
-#pragma push
 s32 fn_8005D224(s32 arg0) {
     extern s16 lbl_801AC6B0[];
     extern s16 lbl_801AA12C[];
