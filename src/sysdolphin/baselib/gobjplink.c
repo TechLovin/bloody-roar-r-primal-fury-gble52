@@ -75,6 +75,28 @@ void GObj_PReorder(N163 *n, N163 *p) {
     lbl_801FFFE8[i] = n;
 }
 
+static inline Q170 *GObj_FindPLinkLast(Q170 *n) {
+    extern Q170 **lbl_801FFFE8;
+    Q170 *p = lbl_801FFFE8[n->idx];
+    while (p != NULL && p->pri > n->pri) {
+        p = p->prev;
+    }
+    return p;
+}
+
+static inline Q170 *GObj_FindPLinkFirst(Q170 *n) {
+    extern Q170 **lbl_801FFFE8;
+    extern Q170 **lbl_801FFFEC;
+    Q170 *p = lbl_801FFFEC[n->idx];
+    while (p != NULL && p->pri < n->pri) {
+        p = p->next;
+    }
+    if (p != NULL) {
+        return p->prev;
+    }
+    return lbl_801FFFE8[n->idx];
+}
+
 static inline void GObj_PLinkLast(Q170 *n) {
     extern Q170 **lbl_801FFFE8;
     Q170 *p = lbl_801FFFE8[n->idx];
@@ -107,12 +129,13 @@ Q170 *CreateGObj(s32 arg0, s32 id, s32 idx, s32 pri, Q170 *ref) {
     extern Q170 **lbl_801FFFE8;
     extern Q170 **lbl_801FFFEC;
     Q170 *n;
+    Q170 *t;
     Q170 *p;
     if ((u8)idx > lbl_801FFFC8) {
         __assert(lbl_801A7C68, 0xA8, lbl_801A7C74);
     }
-    n = HSD_ObjAlloc(lbl_801FC2E0);
-    if (n == NULL) {
+    t = n = HSD_ObjAlloc(lbl_801FC2E0);
+    if (t == NULL) {
         return NULL;
     }
     n->id = id;
@@ -133,23 +156,14 @@ Q170 *CreateGObj(s32 arg0, s32 id, s32 idx, s32 pri, Q170 *ref) {
     n->x30 = 0;
     switch (arg0) {
     case 0:
-        p = lbl_801FFFE8[n->idx];
-        while (p != NULL && p->pri > n->pri) {
-            p = p->prev;
+        for (p = lbl_801FFFE8[n->idx]; p != NULL && p->pri > n->pri; p = p->prev) {
         }
-        GObj_PReorder((N163 *)n, (N163 *)p);
+#pragma dont_inline on
+        GObj_PReorder((N163 *)t, (N163 *)p);
+#pragma dont_inline reset
         break;
     case 1:
-        p = lbl_801FFFEC[n->idx];
-        while (p != NULL && p->pri < n->pri) {
-            p = p->next;
-        }
-        if (p != NULL) {
-            p = p->prev;
-        } else {
-            p = lbl_801FFFE8[n->idx];
-        }
-        GObj_PReorder((N163 *)n, (N163 *)p);
+        GObj_PLinkFirst(t);
         break;
     case 2:
         GObj_PReorder((N163 *)n, (N163 *)ref);
