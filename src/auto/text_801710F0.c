@@ -1477,8 +1477,74 @@ void fn_8017533C(void *ctx, s32 dstAddr, s32 arg2, s32 stride, s32 unused1, u16 
 }
 #pragma pop
 
+/* Weighted sum of `count` 4x4 nest blocks; returns the average of the result */
+static inline s32 sumNestBlocks(u8 *ctx, s32 *out, u8 count, u8 *nest, s32 stride, s32 plane) {
+    if (count == 1) {
+        u8 buf[16];
+        s32 acc = 0;
+        s32 r = fn_80175DD8(ctx, buf, &acc, nest, stride, plane);
+        out[0] = r * buf[0];
+        out[1] = r * buf[1];
+        out[2] = r * buf[2];
+        out[3] = r * buf[3];
+        out[4] = r * buf[4];
+        out[5] = r * buf[5];
+        out[6] = r * buf[6];
+        out[7] = r * buf[7];
+        out[8] = r * buf[8];
+        out[9] = r * buf[9];
+        out[10] = r * buf[10];
+        out[11] = r * buf[11];
+        out[12] = r * buf[12];
+        out[13] = r * buf[13];
+        out[14] = r * buf[14];
+        out[15] = r * buf[15];
+        return (out[0] + out[1] + out[2] + out[3] + out[4] + out[5] + out[6] + out[7] + out[8] + out[9] + out[10] + out[11] + out[12] + out[13] + out[14] + out[15]) >> 4;
+    } else {
+        u8 buf[16];
+        s32 acc = 0;
+        s32 r = fn_80175DD8(ctx, buf, &acc, nest, stride, plane);
+        out[0] = r * buf[0];
+        out[1] = r * buf[1];
+        out[2] = r * buf[2];
+        out[3] = r * buf[3];
+        out[4] = r * buf[4];
+        out[5] = r * buf[5];
+        out[6] = r * buf[6];
+        out[7] = r * buf[7];
+        out[8] = r * buf[8];
+        out[9] = r * buf[9];
+        out[10] = r * buf[10];
+        out[11] = r * buf[11];
+        out[12] = r * buf[12];
+        out[13] = r * buf[13];
+        out[14] = r * buf[14];
+        out[15] = r * buf[15];
+        while (--count != 0) {
+            r = fn_80175DD8(ctx, buf, &acc, nest, stride, plane);
+            out[0] += r * buf[0];
+            out[1] += r * buf[1];
+            out[2] += r * buf[2];
+            out[3] += r * buf[3];
+            out[4] += r * buf[4];
+            out[5] += r * buf[5];
+            out[6] += r * buf[6];
+            out[7] += r * buf[7];
+            out[8] += r * buf[8];
+            out[9] += r * buf[9];
+            out[10] += r * buf[10];
+            out[11] += r * buf[11];
+            out[12] += r * buf[12];
+            out[13] += r * buf[13];
+            out[14] += r * buf[14];
+            out[15] += r * buf[15];
+        }
+        return (out[0] + (out[1] + out[2] + out[3] + out[4] + out[5] + out[6] + out[7] + out[8] + out[9] + out[10] + out[11] + out[12] + out[13] + out[14] + out[15])) >> 4;
+    }
+}
+
 #pragma push
-#pragma dont_inline on
+#pragma auto_inline off
 void fn_8017564C(void *ctx, s32 dstAddr, s32 src, s32 stride, s32 cnt, s32 nest, s32 nestStride, s32 plane, s32 sel) {
     u8 *arg0 = ctx;
     u8 *dst = (u8 *)dstAddr;
