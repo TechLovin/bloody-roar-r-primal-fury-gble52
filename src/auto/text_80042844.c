@@ -361,14 +361,24 @@ void fn_80042DA8(s32 arg0, f32 farg0, f32 farg1) {
     }
 }
 
-typedef struct CamVec { f32 x, y, z; } CamVec;
+typedef Vec_E1D48 CamVec;
 typedef struct Camera430E8 {
     u32 flags;
-    u8 pad4[0x3C];
+    u8 pad4[0x2C];
+    f32 unk30;
+    f32 unk34;
+    f32 unk38;
+    f32 unk3C;
     s32 roll;
-    u8 pad44[0x50];
+    s32 unk44;
+    s32 angle;
+    s32 angleSpeed;
+    u8 pad50[0x34];
+    char *target1;
+    char *target2;
+    u8 pad8C[8];
     s32 fov;
-    u8 pad98[0xC];
+    CamVec side;
     CamVec eye;
     CamVec at;
 } Camera430E8;
