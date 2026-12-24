@@ -49,7 +49,7 @@ void GObj_GXReorder(void *arg0, s32 arg1) {
     }
     *(N162 **)(lbl_801FFFE0 + n->idx * 4) = n;
 }
-/* Last object of the link whose priority is at or above arg0's, searched from the low end. */
+/* Walks arg0's link back from lbl_801FFFE4 past the lower b5 values and returns the node to insert at. */
 static inline N8016 *GObj_FindGXLinkSorted(N8016 *arg0) {
     extern u8 *lbl_801FFFE0;
     N8016 *n;
