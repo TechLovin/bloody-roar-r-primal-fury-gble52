@@ -349,7 +349,7 @@ static inline void Trail_StripVtx(Vec_E1D48 *p, Col800DD07C *c, u8 a) {
     GXColor4u8(c->r, c->g, c->b, a);
 }
 
-static inline void trail_color_vtx(V3 *p, u8 alpha, Col800DD07C *c) {
+static inline void trail_color_vtx(V3 *p, Col800DD07C *c, s32 alpha) {
     GXPosition3f32(p->x, p->y, p->z);
     GXColor4u8(c->r, c->g, c->b, alpha);
 }
@@ -913,16 +913,16 @@ void fn_800DCA44(char *arg0, TrailStrip *strip) {
             alpha = 0;
         }
         cur = next;
-        Trail_StripVtx(&right, &strip->color, alpha);
-        Trail_StripVtx(&left, &strip->color, alpha);
+        trail_strip_vtx((V3 *)&right, &strip->color, alpha);
+        trail_strip_vtx((V3 *)&left, &strip->color, alpha);
     }
     Trail_VecScale(pside, &right, strip->width * (1.0f - strip->taper));
     Trail_VecScale(pside, pleft, -strip->width * (1.0f - strip->taper));
     Trail_VecAdd(&right, &strip->points[cur], &right);
     Trail_VecAdd(pleft, &strip->points[cur], pleft);
-    alpha = strip->color.a * strip->alpha;
-    Trail_StripVtx(&right, &strip->color, alpha);
-    Trail_StripVtx(&left, &strip->color, alpha);
+    alpha = (s32)(strip->color.a * strip->alpha);
+    trail_strip_vtx((V3 *)&right, &strip->color, alpha);
+    trail_strip_vtx((V3 *)&left, &strip->color, alpha);
     if (strip->breaks[strip->head] == 0) {
         fn_800DD07C(arg0, (char *)strip, alpha, alpha);
     }
