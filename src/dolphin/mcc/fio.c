@@ -633,7 +633,7 @@ void fioPacketReceiveDone(void);
 #pragma push
 #pragma auto_inline on
 #pragma inline_depth(2)
-#pragma dont_inline on
+#pragma dont_inline off
 void *fioPacketReceiveResult(u32 arg0, s32 arg1) {
     extern char lbl_801A1560[];
     extern char lbl_801D1340[];
