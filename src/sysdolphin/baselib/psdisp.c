@@ -968,7 +968,7 @@ static inline void dispForm(HSD_Particle *p, u32 *form) {
 
     if ((p->kind & 0x100000) || (p->kind & 0x200000)) {
         f32 dx, dy;
-        if (0.0f == lbl_801FCC98.proj[0]) {
+        if (0.0f == projection[0]) {
             f32 lx, ly, lz;
             f32 w, lw;
             if (p->kind & 4) {
