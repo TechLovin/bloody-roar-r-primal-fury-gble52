@@ -1516,27 +1516,33 @@ typedef struct CmdObj {
     s16 unk7D6;
 } CmdObj;
 
-static inline void *CmdVm_Resolve(CmdVm *vm, u32 offset) {
+static inline u16 *CmdVm_Resolve(CmdVm *vm, u32 offset) {
     if (offset == 0) {
         return NULL;
     }
-    return (void *)(vm->data->base + offset);
+    return (u16 *)(vm->data->base + offset);
 }
 
-void fn_8002277C(CmdObj *obj, int arg1) {
+void fn_8002277C(void *arg0, int arg1) {
     extern s32 fn_8003625C(void *, s32);
     s32 i;
     u16 mask;
-    CmdState *st = obj->cmd;
-    s16 best = -1;
-    s16 value = 0;
-    u32 *script = obj->script;
-    s32 clear = 0;
+    CmdState *st;
+    s16 best;
+    s16 value;
+    u32 *script;
+    s32 clear;
+    CmdObj *obj = arg0;
     s16 cur;
     u16 *p;
     s32 n;
     s32 k;
 
+    st = obj->cmd;
+    best = -1;
+    value = 0;
+    script = obj->script;
+    clear = 0;
     if (script != NULL && !(obj->unk128 & 0x40000)) {
         if (!(obj->unk124 & 0x40) && obj->unk7D6 < 0) {
             obj->unk790 = 0;
@@ -1570,10 +1576,10 @@ void fn_8002277C(CmdObj *obj, int arg1) {
                         n = 1;
                     }
                     for (; k < n; k++) {
-                        if ((!(p[st->pos + 1 + k] & 0x1000) ||
-                             (obj->unk7D2 == obj->unk7D4 && !(obj->unk124 & 0x40))) &&
-                            cur == (p[st->pos + 1 + k] & 0xFFF)) {
-                            st->input = p[st->pos + 1 + k];
+                        u16 v = p[st->pos + 1 + k];
+                        if ((!(v & 0x1000) || (obj->unk7D2 == obj->unk7D4 && !(obj->unk124 & 0x40))) &&
+                            cur == (v & 0xFFF)) {
+                            st->input = v;
                             st->limit = -1;
                             st->value = 0;
                             st->pos += n + 1;
@@ -1630,10 +1636,10 @@ void fn_8002277C(CmdObj *obj, int arg1) {
                     break;
                 case 7:
                     mask = (obj->unk36E & 0xF) | (obj->unk370 & 0x270);
-                    if (!(mask & 0x200)) {
-                        goto next;
+                    if (mask & 0x200) {
+                        break;
                     }
-                    break;
+                    goto next;
                 case 8:
                     mask = (obj->unk36E & 0xF) | (obj->unk376 & 0x270);
                     break;
@@ -1659,7 +1665,7 @@ void fn_8002277C(CmdObj *obj, int arg1) {
                 clear = 0;
                 if (v & 0x2000) {
                     for (k = 0; k < obj->unk7D4; k++) {
-                        if (obj->history[k] == (v & 0xFFF)) {
+                        if ((v & 0xFFF) == obj->history[k]) {
                             st->pos = 0;
                             goto next;
                         }
