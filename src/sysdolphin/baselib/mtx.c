@@ -57,13 +57,10 @@ extern void HSD_MtxInverseTranspose(s32, void *);
 void HSD_VecFree(s32);
 void HSD_MtxFree(s32);
 extern void PSMTXConcat(void *, void *, void *);
-void HSD_MtxInverseConcat(void *arg0, void *arg1, void *arg2) {
+void HSD_MtxInverseConcat(f32 *m, f32 *b, f32 *o) {
     extern f32 lbl_80201CF0;
     extern f32 lbl_80201CF4;
     extern void PSMTXCopy(void *, void *);
-    f32 *m = arg0;
-    f32 *b = arg1;
-    f32 *o = arg2;
     f32 tmp[12];
     f32 det;
     f32 m00, m01, m02, m03;
