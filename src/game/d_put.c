@@ -294,6 +294,25 @@ static inline void drawGlyphQuad(GlyphQuad *quad, s8 *uv) {
     }
 }
 
+typedef struct S8Vec2 {
+    s8 x;
+    s8 y;
+} S8Vec2;
+
+typedef struct Glyph {
+    S8Vec2 pos[4];
+    u32 color;
+} Glyph;
+
+static inline void drawGlyph(Glyph *glyph, S8Vec2 *uv) {
+    s32 i;
+    for (i = 0; i < 4; i++) {
+        GXPosition2s8_(glyph->pos[i].x, glyph->pos[i].y);
+        GXColor1u32_(glyph->color);
+        GXTexCoord2s8_(uv[i].x, uv[i].y);
+    }
+}
+
 static inline void GXTexCoord2f32_(f32 s, f32 t) {
     GXWGFifoF.f32 = s;
     GXWGFifoF.f32 = t;
@@ -4038,23 +4057,22 @@ void fn_800AD4FC(u8 *arg0, s32 arg1, u8 arg2) {
 }
 
 void fn_800AD608(void *arg0, f32 *arg1) {
-    extern IdTable800A lbl_801AEEC0;
     extern void fn_800B0AD8(void *, f32, f32, f32);
     extern void PSMTXIdentity(void *);
     extern void PSMTXConcat(void *, void *, void *);
     extern void PSMTXRotRad(void *, s32, f32);
     extern void GXLoadPosMtxImm(void *, s32);
     EffSprite *obj = (EffSprite *)arg0;
-    IdTable800A *t = &lbl_801AEEC0;
     f32 s0, t0, s1, t1, s2, t2, s3, t3;
     f32 rot[12];
     f32 bill[12];
     f32 m[12];
     f32 trans[12];
     f32 sz;
+    s32 unused;
     f32 x0, y0, x1, y1;
 
-    fn_800A497C(IdTable800A_find(t, obj->h26), obj->hi, ((u8 *)&obj->w28)[1], ((u8 *)&obj->w28)[2], ((u8 *)&obj->w28)[3]);
+    fn_800A497C(fn_800A5B60(obj->h26), obj->hi, ((u8 *)&obj->w28)[1], ((u8 *)&obj->w28)[2], ((u8 *)&obj->w28)[3]);
     PSMTXIdentity(trans);
     fn_800B0AD8(trans, obj->pos[0], obj->pos[1], obj->pos[2]);
     PSMTXConcat(arg1, trans, trans);
@@ -5101,8 +5119,8 @@ void fn_800AFFC8(u8 *a0, u8 *s, s32 arg2) {
     s8 uv[8];
     f32 ratio;
     s16 adv;
-    s32 i;
     GlyphQuad *quad;
+    s8 *fullUv;
     u8 ch;
 
     if (lbl_801FF718 != NULL) {
@@ -5157,18 +5175,11 @@ void fn_800AFFC8(u8 *a0, u8 *s, s32 arg2) {
                 }
                 quad = *(GlyphQuad **)(a0 + 0x20);
                 GXBegin(0x80, 0, 4);
+                fullUv = lbl_801FECEC;
                 if (lbl_801FF714 & 0xF) {
-                    for (i = 0; i < 4; i++) {
-                        GXPosition2s8_(quad->pos[i * 2], quad->pos[i * 2 + 1]);
-                        GXColor1u32_(quad->color);
-                        GXTexCoord2s8_(lbl_801FECEC[i * 2], lbl_801FECEC[i * 2 + 1]);
-                    }
+                    drawGlyphQuad(quad, fullUv);
                 } else {
-                    for (i = 0; i < 4; i++) {
-                        GXPosition2s8_(quad->pos[i * 2], quad->pos[i * 2 + 1]);
-                        GXColor1u32_(quad->color);
-                        GXTexCoord2s8_(tex[i * 2], tex[i * 2 + 1]);
-                    }
+                    drawGlyphQuad(quad, tex);
                 }
                 if (*(u32 *)(a0 + 8) & 1) {
                     adv = (f32)width * ratio;
