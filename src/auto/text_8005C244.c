@@ -983,26 +983,27 @@ s32 fn_8005E2F4(void *a, s32 b0, s32 c, s32 d)
 }
 
 extern s32 lbl_801FE5AC;
-s32 fn_8005EAA8(u8 *a, u8 *b, s32 mode, s32 val, s32 idx) {
+s32 fn_8005EAA8(u8 *arg0, u8 *arg1, s32 mode, s32 val, s32 idx) {
+    u8 *a;
+    u8 *b;
     s32 *out1;
-    u8 *s;
     s32 *out2;
     s32 type;
+    u8 *s;
 
-    if (a != 0) {
-        s = a + 0xac;
+    if (arg0 != 0) {
+        s = arg0 + 0xac;
         a = *(u8 **)(s + 0x84);
         b = *(u8 **)(s + 0x88);
         out1 = (s32 *)(s + 0x140);
         out2 = (s32 *)(s + 0x144);
         type = *(s32 *)(s + 0x13c);
-    } else if (b != 0) {
-        type = *(s32 *)(b + 0x10c);
-        a = *(u8 **)(b + idx * 8 + 0xd8);
-        s = b + idx * 4;
-        b = *(u8 **)(b + idx * 8 + 0xdc);
-        out1 = (s32 *)(s + 0x120);
-        out2 = (s32 *)(s + 0x130);
+    } else if (arg1 != 0) {
+        a = *(u8 **)(arg1 + idx * 8 + 0xd8);
+        b = *(u8 **)(arg1 + idx * 8 + 0xdc);
+        out1 = (s32 *)(arg1 + idx * 4 + 0x120);
+        out2 = (s32 *)(arg1 + idx * 4 + 0x130);
+        type = *(s32 *)(arg1 + 0x10c);
     }
     switch (mode) {
     case 0:
