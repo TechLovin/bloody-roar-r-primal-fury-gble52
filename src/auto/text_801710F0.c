@@ -395,7 +395,8 @@ static inline s32 BitReader_GetBit(BitReader *r) {
         HuffTree *tree_ = (HuffTree *)(r)->tree; \
         idx_ = tree_->root; \
         while (idx_ >= 0x100) { \
-            idx_ = tree_->child[BitReader_GetBit(r)][idx_]; \
+            s32 bit_ = BitReader_GetBit(r); \
+            idx_ = tree_->child[bit_][idx_]; \
         } \
         (out) = tree_->child[0][idx_]; \
     } while (0)
