@@ -51,7 +51,7 @@ void fn_800A5F90(s8 a, s8 b, s8 c);
 void fn_800A600C(s16 arg0, s16 arg1);
 void fn_800A6038(s16 arg0, s16 arg1);
 void fn_800A6218(void);
-typedef struct GSt { s32 pad0[4]; s32 f10; u8 pad14[0x40]; s32 f54; } GSt;
+typedef struct GSt { s32 pad0[4]; s32 f10; u8 pad14[0x40]; s32 f54; u8 pad58[0x60C]; s32 *f664; } GSt;
 extern GSt lbl_801AAFF8;
 typedef struct A53DAC { u8 pad0[0x18]; s32 *tbl; u8 pad1C[0x1C]; s32 f38[8]; s32 f58[4]; s32 f68[4]; s32 f78[4]; s32 f88[4][9]; s32 f118[4][9]; } A53DAC;
 typedef struct P53DAC { s32 f0; u32 f4; } P53DAC;
@@ -1039,11 +1039,14 @@ static inline s32 hasNextScene55BD0(void) {
 }
 
 #pragma push
-s32 fn_80055BD0(s32 *a, u8 *b, s32 c) {
+s32 fn_80055BD0(void *arg0, void *arg1, s32 arg2) {
     s32 *p;
     s32 **pp;
     s32 n;
     s32 j;
+    s32 c = arg2;
+    u8 *b = arg1;
+    s32 *a = arg0;
     if (checkAbort55BD0(a, b) != 0) {
         return -1;
     }
