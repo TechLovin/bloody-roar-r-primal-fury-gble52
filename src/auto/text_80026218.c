@@ -177,6 +177,11 @@ static inline s16 frameCmdTo(u32 *entry) {
     return entry[1];
 }
 
+/* the same frame in both halves */
+static inline u32 packSingleFrame(s32 frame) {
+    return (u16)frame | (frame << 16);
+}
+
 /* four signed halfwords, edited as s32 values */
 static inline void unpackHalves4(s32 *v, u32 *entry) {
     v[0] = (s16)(entry[0] >> 16);
