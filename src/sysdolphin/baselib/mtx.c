@@ -319,19 +319,23 @@ void HSD_MtxSRTQuat(f32 *dst, f32 *scale, void *quat, f32 *trans, f32 *div) {
     PSMTXConcat(m, dst, dst);
 }
 
-void HSD_MtxScaledAdd(f32 *a, f32 *b, f32 *c, f32 t) {
-    c[0] = t * a[0] + b[0];
-    c[5] = t * a[5] + b[5];
-    c[1] = t * a[1] + b[1];
-    c[2] = t * a[2] + b[2];
-    c[3] = t * a[3] + b[3];
-    *(c + 4) = t * *(a + 4) + b[4];
-    c[7] = t * a[7] + b[7];
-    c[6] = t * a[6] + b[6];
-    *(c + 9) = t * a[9] + b[9];
-    c[8] = t * a[8] + b[8];
-    c[10] = t * a[10] + b[10];
-    *(c + 11) = t * a[11] + b[11];
+void HSD_MtxScaledAdd(f32 a[3][4], f32 b[3][4], f32 c[3][4], f32 t) {
+    f32 *src = a[0];
+    f32 *add = b[0];
+    f32 *dst = c[0];
+
+    *dst++ = t * *src++ + *add++;
+    *dst++ = t * *src++ + *add++;
+    *dst++ = t * *src++ + *add++;
+    *dst++ = t * *src++ + *add++;
+    *dst++ = t * *src++ + *add++;
+    *dst++ = t * *src++ + *add++;
+    *dst++ = t * *src++ + *add++;
+    *dst++ = t * *src++ + *add++;
+    *dst++ = t * *src++ + *add++;
+    *dst++ = t * *src++ + *add++;
+    *dst++ = t * *src++ + *add++;
+    *dst++ = t * *src++ + *add++;
 }
 
 void *HSD_VecAlloc(void) {
