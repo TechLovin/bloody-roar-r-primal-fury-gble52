@@ -732,14 +732,14 @@ static inline void dispFormAppSRT(HSD_Particle *p, u32 *form) {
             }
             lw = -1.0f / (p->appsrt->mmtx[2][0] * lx + p->appsrt->mmtx[2][1] * ly + p->appsrt->mmtx[2][2] * lz + p->appsrt->mmtx[2][3]);
             w = -1.0f / (p->appsrt->mmtx[2][0] * p->pos.x + p->appsrt->mmtx[2][1] * p->pos.y + p->appsrt->mmtx[2][2] * p->pos.z + p->appsrt->mmtx[2][3]);
-            m00 = lbl_801FCC98.proj[1] * p->appsrt->mmtx[0][0] + lbl_801FCC98.proj[2] * p->appsrt->mmtx[2][0];
-            m01 = lbl_801FCC98.proj[1] * p->appsrt->mmtx[0][1] + lbl_801FCC98.proj[2] * p->appsrt->mmtx[2][1];
-            m02 = lbl_801FCC98.proj[1] * p->appsrt->mmtx[0][2] + lbl_801FCC98.proj[2] * p->appsrt->mmtx[2][2];
-            m03 = lbl_801FCC98.proj[1] * p->appsrt->mmtx[0][3] + lbl_801FCC98.proj[2] * p->appsrt->mmtx[2][3];
-            m10 = lbl_801FCC98.proj[3] * p->appsrt->mmtx[1][0] + lbl_801FCC98.proj[4] * p->appsrt->mmtx[2][0];
-            m11 = lbl_801FCC98.proj[3] * p->appsrt->mmtx[1][1] + lbl_801FCC98.proj[4] * p->appsrt->mmtx[2][1];
-            m12 = lbl_801FCC98.proj[3] * p->appsrt->mmtx[1][2] + lbl_801FCC98.proj[4] * p->appsrt->mmtx[2][2];
-            m13 = lbl_801FCC98.proj[3] * p->appsrt->mmtx[1][3] + lbl_801FCC98.proj[4] * p->appsrt->mmtx[2][3];
+            m00 = projection[1] * p->appsrt->mmtx[0][0] + projection[2] * p->appsrt->mmtx[2][0];
+            m01 = projection[1] * p->appsrt->mmtx[0][1] + projection[2] * p->appsrt->mmtx[2][1];
+            m02 = projection[1] * p->appsrt->mmtx[0][2] + projection[2] * p->appsrt->mmtx[2][2];
+            m03 = projection[1] * p->appsrt->mmtx[0][3] + projection[2] * p->appsrt->mmtx[2][3];
+            m10 = projection[3] * p->appsrt->mmtx[1][0] + projection[4] * p->appsrt->mmtx[2][0];
+            m11 = projection[3] * p->appsrt->mmtx[1][1] + projection[4] * p->appsrt->mmtx[2][1];
+            m12 = projection[3] * p->appsrt->mmtx[1][2] + projection[4] * p->appsrt->mmtx[2][2];
+            m13 = projection[3] * p->appsrt->mmtx[1][3] + projection[4] * p->appsrt->mmtx[2][3];
             dx = w * (m00 * p->pos.x + m01 * p->pos.y + m02 * p->pos.z + m03) - lw * (m00 * lx + m01 * ly + m02 * lz + m03);
             dy = w * (m10 * p->pos.x + m11 * p->pos.y + m12 * p->pos.z + m13) - lw * (m10 * lx + m11 * ly + m12 * lz + m13);
         } else {
