@@ -510,10 +510,11 @@ typedef struct HudSelf { u8 pad0[4]; u32 flags; HudSrc *x; HudSrc *y; u8 pad10[0
 #define EF(o) (*(f32 *)((char *)e + (o)))
 #define EP(o) (*(void **)((char *)e + (o)))
 #define REMOVE() do { \
-    s32 *next; s32 *prev; s32 *blk; \
+    s32 **fl; s32 *next; s32 *prev; s32 *blk; \
     prev = (s32 *)EP(8); blk = e - 1; next = (s32 *)EP(0xC); \
     prev[2] = (s32)next; next[1] = (s32)prev; \
-    e[-1] = (s32)*lbl_801FF83C; *lbl_801FF83C = blk; } while (0)
+    fl = lbl_801FF83C; \
+    e[-1] = (s32)*fl; *fl = blk; } while (0)
 typedef struct SelRow { u8 pad[0x30]; s16 v[26]; } SelRow;
 typedef struct SelB { u32 pad0; u32 f4; u32 pad8[2]; s32 f10; s32 f14; s32 f18; u8 pad1c[0x40]; u32 f5C; } SelB;
 typedef struct SelA {
@@ -66037,11 +66038,14 @@ s32 fn_800BFDD4(s32 *arg0, u32 arg1) {
             fn_800BDFE8(0);
         }
         *(u32 *)(lbl_801A8D78 + 0x1370) &= ~4;
-        lbl_801FED98 &= ~3;
-        lbl_801FED98 |= 4;
-        if (lbl_801FF800 != 0) {
-            fn_800077F8(lbl_801A8760);
-            lbl_801FF800 = 0;
+        {
+            void *buf = lbl_801FF800;
+            lbl_801FED98 &= ~3;
+            lbl_801FED98 |= 4;
+            if (buf != 0) {
+                fn_800077F8(lbl_801A8760);
+                lbl_801FF800 = 0;
+            }
         }
         arg0[0] = 0xF1;
     case 0xF1:
@@ -70871,8 +70875,10 @@ u32 *fn_800CBF98(s32 *a, s32 *b, u32 *p) {
         b[20] = 0;
         b[25] = 0;
         b[16] = 0;
-        for (i = 0; i < a[12]; i++) {
+        i = 0;
+        while (i < a[12]) {
             if (((u32 **)a)[4 + i][20] == 0) break;
+            i++;
         }
         if (i == 0) {
             a[1] = 0xF0;
@@ -73673,6 +73679,8 @@ void fn_800DCA44(char *arg0, char *arg1) {
     extern f32 fn_80103BF4(void *);
     extern void fn_80119668(s32, s32, s32);
     f32 v[12];
+#define wf ((volatile f32 *)0xCC008000)
+#define wb ((volatile u8 *)0xCC008000)
 #define b (v)
 #define a (v + 3)
 #define c (v + 6)
@@ -73686,8 +73694,6 @@ void fn_800DCA44(char *arg0, char *arg1) {
     f32 *p;
     f32 *q;
     s32 pad[10];
-    volatile f32 *wf = (volatile f32 *)0xCC008000;
-    volatile u8 *wb = (volatile u8 *)0xCC008000;
 
     if (*(u32 *)arg1 & 0x80000) {
         d[0] = 0.0f;
@@ -73814,6 +73820,8 @@ void fn_800DCA44(char *arg0, char *arg1) {
 #undef b
 #undef c
 #undef d
+#undef wf
+#undef wb
 }
 
 extern f32 lbl_802014A0;
