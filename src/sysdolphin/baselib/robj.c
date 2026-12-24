@@ -436,6 +436,10 @@ static inline f32 (*robj_getJObjMtx(RObjJObj *jobj))[4] {
     return jobj->mtx;
 }
 
+static inline u32 n7bcType(N7BC *n) {
+    return n->f4 & 0x70000000;
+}
+
 /* inlined copy of HSD_RObjGetByType */
 static inline N7BC *robj_getByType(N7BC *list, u32 type, u32 id) {
     N7BC *robj;
@@ -443,9 +447,8 @@ static inline N7BC *robj_getByType(N7BC *list, u32 type, u32 id) {
         return NULL;
     }
     for (robj = list; robj != NULL; robj = robj->next) {
-        u32 flags = robj->f4;
-        if (n7bcIsActive(robj) && (flags & 0x70000000) == type) {
-            if (id == 0 || id == (flags & 0x0FFFFFFF)) {
+        if (n7bcIsActive(robj) && n7bcType(robj) == type) {
+            if (id == 0 || id == (robj->f4 & 0x0FFFFFFF)) {
                 return robj;
             }
         }
