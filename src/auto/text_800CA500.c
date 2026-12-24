@@ -27,13 +27,6 @@ extern u32 HSD_Rand();
 
 #define EP(o) (*(void **)((char *)e + (o)))
 
-#define REMOVE() do { \
-    s32 **fl; s32 *next; s32 *prev; s32 *blk; \
-    prev = (s32 *)EP(8); blk = e - 1; next = (s32 *)EP(0xC); \
-    prev[2] = (s32)next; next[1] = (s32)prev; \
-    fl = lbl_801FF83C; \
-    e[-1] = (s32)*fl; *fl = blk; } while (0)
-
 extern f32 PSVECMag(void *);
 extern void PSMTXConcat(void *, void *, void *);
 extern f32 PSVECMag(void *);
