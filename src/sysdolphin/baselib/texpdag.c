@@ -50,7 +50,7 @@ typedef struct Slot5 {
     u8 f4D; u8 p4E[0xE]; Pair tB; u32 f64; u8 f68;
 } Slot5;
 typedef struct Hold5 {
-    u8 p0[0x1E]; u8 f1E; u8 f1F; u8 p20[4]; Pair a[4]; Pair b[4]; u32 f64; u8 f68;
+    u8 p0[0x1E]; u8 f1E; u8 f1F; u8 f20; u8 f21; u8 p22[2]; Pair a[4]; Pair b[4]; u32 f64; u8 f68;
 } Hold5;
 typedef struct SlotB2 { u8 p0[0x19]; u8 f19; u8 p1A; u8 f1B; u8 f1C; u8 p1D[4]; u8 f21; u8 p22[0x23]; u8 f45; u8 p46[7]; u8 f4D; u8 p4E[0xE]; Pair t; } SlotB2;
 extern void __assert(void *, int, void *);
