@@ -602,7 +602,6 @@ void fn_800A3FF8(void) {
     GXSetTevSwapModeTable(2, 0, 0, 3, 0);
     lbl_801FF700 |= 0x20;
 }
-#pragma pop
 
 extern u8 lbl_801AEF60[];
 extern f32 lbl_80201140, lbl_80201144, lbl_80201148, lbl_8020114C, lbl_80201160, lbl_80201164, lbl_80201168, lbl_8020116C;
