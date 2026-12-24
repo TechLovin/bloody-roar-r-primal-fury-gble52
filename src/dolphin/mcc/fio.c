@@ -11,7 +11,7 @@ extern s32 EXIUnlock(s32);
 extern u32 __OSUnmaskInterrupts(u32);
 typedef struct OSCtx { u32 gpr[32]; u32 cr, lr, ctr, xer; double fpr[32]; u32 fpscr_pad, fpscr; u32 srr0, srr1; u16 mode, state; u32 gqr[8]; } OSCtx;
 static inline u16 fioSwap16(u16 n) {
-    return ((n & 0xFF) << 8) | ((n & 0xFF00) >> 8);
+    return ((n & 0xFF00) >> 8) | ((n & 0xFF) << 8);
 }
 static inline u32 fioSwap32(u32 n) {
     return fioSwap16(n >> 16) | (fioSwap16(n) << 16);
@@ -574,9 +574,9 @@ char *fioPacketMakeHeader(s32 arg0, s32 arg1, s32 arg2) {
     packet->result = 0;
     packet->protocol = 0x120;
     if (arg2 != 0) {
-        command->code = FIO_SWAP32(command->code);
-        command->serial = FIO_SWAP32(command->serial);
-        packet->length = FIO_SWAP32(packet->length);
+        command->code = fioSwap32(command->code);
+        command->serial = fioSwap32(command->serial);
+        packet->length = fioSwap32(packet->length);
         packet->protocol = fioSwap16(packet->protocol);
     }
     return data;
