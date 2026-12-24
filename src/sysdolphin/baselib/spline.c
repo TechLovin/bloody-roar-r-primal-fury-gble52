@@ -27,17 +27,14 @@ typedef struct SplineData {
 extern f32 splGetHelmite(f32, f32, f32, f32, f32, f32);
 f32 fn_8014E7E8(f32 d);
 f32 splGetHelmite(f32 farg0, f32 farg1, f32 farg2, f32 farg3, f32 farg4, f32 farg5) {
-    extern f32 lbl_80201CB8;
-    extern f32 lbl_80201CBC;
-    extern f32 lbl_80201CC0;
     f32 a = farg0 * farg0;
     f32 b = farg1 * farg1;
     f32 c = b * farg0;
     f32 d = a * (b * farg1);
     f32 f = d - c;
-    f32 g = lbl_80201CB8 * d * farg0;
-    f32 e = lbl_80201CBC * b * a;
-    return (farg5 * f) + ((farg4 * (farg1 + (f - c))) + ((farg2 * (lbl_80201CC0 + (g - e))) + (farg3 * (-g + e))));
+    f32 g = 2.0f * d * farg0;
+    f32 e = 3.0f * b * a;
+    return (farg5 * f) + ((farg4 * (farg1 + (f - c))) + ((farg2 * (1.0f + (g - e))) + (farg3 * (-g + e))));
 }
 
 static inline void splGetControlPoint(SplineVec *out, SplineVec *cv) {
