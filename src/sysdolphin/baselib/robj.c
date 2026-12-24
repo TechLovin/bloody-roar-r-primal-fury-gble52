@@ -422,6 +422,20 @@ void resolveCnsDirUp(void *arg0, s32 arg1, Cb801551AC arg2) {
     }
 }
 
+typedef struct RObjJObj { u8 pad0[0x44]; f32 mtx[3][4]; } RObjJObj;
+extern void fn_80094694(u8 *);
+
+/* jobj.h inline: world matrix of a joint, brought up to date first */
+static inline f32 (*robj_getJObjMtx(RObjJObj *jobj))[4] {
+    extern M2C_UNK lbl_801FF260;
+    extern M2C_UNK lbl_801FF268;
+    if (jobj == NULL) {
+        __assert(&lbl_801FF260, 0x476, &lbl_801FF268);
+    }
+    fn_80094694((u8 *)jobj);
+    return jobj->mtx;
+}
+
 void fn_80154D3C(void *node0, s32 arg1, Cb801551AC cb) {
     extern char lbl_801FF258, lbl_801FF260, lbl_801FF268, lbl_801FF270;
     extern s32 lbl_801A6D74[];
