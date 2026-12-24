@@ -276,8 +276,8 @@ static inline void vecCopy_E4768(BoltVec *in, BoltVec *out) {
 /* Allocate the points of a bolt; a bolt needs at least two. */
 static inline BOOL allocPoints_E4768(Bolt *bolt) {
     extern void **lbl_801FF854;
-    s32 i;
     BoltPoint *pt;
+    s32 i;
     for (i = 0; i < bolt->param.max; i++) {
         pt = poolAlloc_E4768(lbl_801FF854);
         if (pt == NULL) {
