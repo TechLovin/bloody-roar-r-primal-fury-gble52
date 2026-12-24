@@ -363,13 +363,14 @@ typedef void (*Cb3_8015498C)(void *, int, void *);
 void set_dirup_matrix(void *a0, void *a1, void *a2, void *arg3, s32 arg4) {
     f32 sp30[3];
     f32 sp24[3];
-    f32 d1, d2;
+    f32 len0;
+    f32 len1;
 
     PSVECCrossProduct(a0, a1, sp30);
-    d1 = lbl_80201D38 / (lbl_80201D48 + PSVECDotProduct(a0, a0));
-    PSVECScale(a0, a0, rsqrt_inl4(d1));
-    d2 = lbl_80201D38 / (lbl_80201D48 + PSVECDotProduct(sp30, sp30));
-    PSVECScale(sp30, sp30, rsqrt_inl4(d2));
+    len0 = robj_rsqrtf(PSVECDotProduct(a0, a0));
+    PSVECScale(a0, a0, len0);
+    len1 = robj_rsqrtf(PSVECDotProduct(sp30, sp30));
+    PSVECScale(sp30, sp30, len1);
     PSVECCrossProduct(sp30, a0, a1);
     sp24[0] = ((f32 *) a0)[0] * ((f32 *) a2)[0];
     sp24[1] = ((f32 *) a0)[1] * ((f32 *) a2)[0];
@@ -392,7 +393,6 @@ extern f32 lbl_80201D38;
 extern f32 lbl_80201D48;
 extern s32 HSD_RObjGetGlobalPosition(void *, s32, void *);
 extern f32 PSVECDotProduct(void *, void *);
-extern void set_dirup_matrix(void *, void *, void *, void *, s32);
 void resolveCnsDirUp(void *arg0, s32 arg1, Cb801551AC arg2) {
     V154BD4 sp44 = lbl_8017B39C;
     V154BD4 sp38 = lbl_8017B3A8;
