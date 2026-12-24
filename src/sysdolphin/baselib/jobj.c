@@ -2180,6 +2180,7 @@ void JObjReleaseChild(void *arg0) {
     extern void HSD_RObjRemoveAll(void *);
     HSD_Obj *child;
     HSD_JObj *jobj = arg0;
+    void *obj;
 
     if ((child = (HSD_Obj *)jobj->child) != NULL) {
         if (jobj->flags & 0x1000) {
@@ -2206,18 +2207,18 @@ void JObjReleaseChild(void *arg0) {
         jobj->child = NULL;
     }
     if (jobj->parent != NULL) {
-        JObjReparent((void *)jobj, NULL);
+        JObjReparent(jobj, NULL);
     }
-    if (chk8014C0CC(jobj) && jobj->dobj != NULL) {
-        HSD_DObjRemoveAll(jobj->dobj);
+    if (chk8014C0CC(jobj) && (obj = jobj->dobj) != NULL) {
+        HSD_DObjRemoveAll(obj);
         jobj->dobj = NULL;
     }
-    if (jobj->robj != NULL) {
-        HSD_RObjRemoveAll(jobj->robj);
+    if ((obj = jobj->robj) != NULL) {
+        HSD_RObjRemoveAll(obj);
         jobj->robj = NULL;
     }
-    if (jobj->aobj != NULL) {
-        HSD_AObjRemove(jobj->aobj);
+    if ((obj = jobj->aobj) != NULL) {
+        HSD_AObjRemove(obj);
         jobj->aobj = NULL;
     }
 }
