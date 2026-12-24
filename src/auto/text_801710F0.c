@@ -372,10 +372,10 @@ typedef struct HuffTree {
     s32 child[2][512];
 } HuffTree;
 
-static inline s32 BitReader_GetBit(BitReader *r) {
+static inline s32 BitReader_GetBit(void *arg0) {
+    BitReader *r = arg0;
     s32 n = r->bits;
     u32 v;
-    s32 bit;
     if (n < 0) {
         u32 *p = r->ptr;
         n = 31;
@@ -385,9 +385,9 @@ static inline s32 BitReader_GetBit(BitReader *r) {
     } else {
         v = r->cache;
     }
-    bit = (v >> n) & 1;
+    v = (v >> n) & 1;
     r->bits = n - 1;
-    return bit;
+    return v;
 }
 
 #define BITREADER_DECODE_TREE(out, r) \
@@ -2024,35 +2024,18 @@ void fn_80176BD4(Fn176Ctx **arg0, Fn176Plane *planes) {
     s32 x;
     s32 y;
 
-    if (state->procReader.ptr != NULL) {
-        proc = BitReader_GetBit(&state->procReader);
-        decodeRun(&state->procReader, &procCount);
-    }
-    if (state->typeReader.ptr != NULL) {
-        type = BitReader_GetBit(&state->typeReader);
-        type <<= 1;
-        type = type | BitReader_GetBit(&state->typeReader);
-        decodeRun(&state->typeReader, &typeCount);
-    }
+    initMCBproc(&state->procReader, &proc, &procCount);
+    initMCBtype(&state->typeReader, &type, &typeCount);
     for (y = 0; y < ((Fn176Ctx *)arg0)->h; y += 8) {
         setMCTop(planes);
         for (x = 0; x < ((Fn176Ctx *)arg0)->w; x += 8) {
-            if (typeCount == 0) {
-                type = lbl_8017B3E8[BitReader_GetBit(&state->typeReader)][type];
-                decodeRun(&state->typeReader, &typeCount);
-            }
-            typeCount--;
+            getMCBtype(&state->typeReader, &type, &typeCount);
             if (type == 0) {
                 decodePBdc(state, planes);
                 fn_80174F20((u8 *)state, (u8 *)planes, 0, type);
             } else {
                 resetMCDC(planes);
-                if (procCount == 0) {
-                    proc ^= 1;
-                    decodeRun(&state->procReader, &procCount);
-                }
-                procCount--;
-                fn_80174F20((u8 *)state, (u8 *)planes, proc, type);
+                fn_80174F20((u8 *)state, (u8 *)planes, getMCBproc(&state->procReader, &proc, &procCount), type);
             }
             setMCNextBlk(planes);
         }
@@ -2153,6 +2136,8 @@ static inline void BitReader_UpdateMotion(s32 *mv, BitReader *r, s32 bits) {
 #pragma push
 #pragma auto_inline off
 void fn_80177004(void *arg0, s32 arg1, s32 arg2, s32 arg3) {
+    BitReader *readerX;
+    BitReader *readerY;
     Ctx *ctx = *(Ctx **)arg0;
     s32 mvx, mvy;
     s32 ref;
@@ -2162,6 +2147,8 @@ void fn_80177004(void *arg0, s32 arg1, s32 arg2, s32 arg3) {
     fn_8017399C((void *)ctx, (void *)planes, arg1, arg2, arg3);
     fn_80176BD4(arg0, planes);
     MCPlanes_Reset((Fn171450Ent *)ctx, planes, arg1);
+    readerX = &ctx->mvReaderX;
+    readerY = &ctx->mvReaderY;
     ref = -1;
     for (y = 0; y < ((Fn176Ctx *)arg0)->h; y += 8) {
         MCPlanes_SetTop(planes);
@@ -2178,8 +2165,8 @@ void fn_80177004(void *arg0, s32 arg1, s32 arg2, s32 arg3) {
                     mvy = 0;
                     mvx = 0;
                 }
-                BitReader_UpdateMotion(&mvx, &ctx->mvReaderX, ctx->mvBitsX[ref]);
-                BitReader_UpdateMotion(&mvy, &ctx->mvReaderY, ctx->mvBitsY[ref]);
+                BitReader_UpdateMotion(&mvx, readerX, ctx->mvBitsX[ref]);
+                BitReader_UpdateMotion(&mvy, readerY, ctx->mvBitsY[ref]);
                 if (!((type >> 4) & 1)) {
                     fn_8017630C((void *)ctx, (void *)planes, x * 2 + mvx, y * 2 + mvy);
                 } else {
