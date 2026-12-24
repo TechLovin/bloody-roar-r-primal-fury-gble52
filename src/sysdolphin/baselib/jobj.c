@@ -1468,10 +1468,7 @@ static inline IKJObj *jobj_get_effector_checked(IKJObj *jobj) {
     if (eff == NULL) {
         __assert(&lbl_801FF158, 0x805, &lbl_801FF174);
     }
-    if (HSD_RObjGetByType(eff->robj, 0x10000000, 1) != NULL) {
-        return eff;
-    }
-    return NULL;
+    return HSD_RObjGetByType(eff->robj, 0x10000000, 1) != NULL ? eff : NULL;
 }
 
 static inline void mtx_get_column(f32 (*mtx)[4], int col, V3_8014D028 *v) {
