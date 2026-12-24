@@ -1935,39 +1935,6 @@ void resolveIKJoint2(void *arg0) {
 }
 
 
-static inline void resolveIKEffector(IKJObj *jobj) {
-    extern void PSVECAdd(void *, void *, void *);
-    V3_8014D028 xAxis;
-    V3_8014D028 parentPos;
-    V3_8014D028 pos;
-    IKJObj *parent = jobj->parent;
-    f32 xScale = lbl_80201BE8;
-    IKRObj *robj;
-
-    if (parent == NULL) {
-        return;
-    }
-    robj = HSD_RObjGetByType(parent->robj, 0x40000000, 0);
-    if (robj == NULL) {
-        return;
-    }
-    parentPos.x = parent->mtx[0][3];
-    parentPos.y = parent->mtx[1][3];
-    parentPos.z = parent->mtx[2][3];
-    xAxis.x = parent->mtx[0][0];
-    xAxis.y = parent->mtx[1][0];
-    xAxis.z = parent->mtx[2][0];
-    PSVECScale(&xAxis, &xAxis, ik_rsqrtf(PSVECDotProduct(&xAxis, &xAxis)));
-    if (parent->scl != NULL) {
-        xScale = parent->scl->x;
-    }
-    PSVECScale(&xAxis, &xAxis, robj->value * xScale);
-    PSVECAdd(&parentPos, &xAxis, &pos);
-    jobj->mtx[0][3] = pos.x;
-    jobj->mtx[1][3] = pos.y;
-    jobj->mtx[2][3] = pos.z;
-}
-
 extern void resolveIKJoint2(void *);
 extern void *HSD_RObjGetByType(void *, u32, u32);
 extern f32 lbl_80201BD8;
