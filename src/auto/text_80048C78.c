@@ -162,6 +162,10 @@ static inline void subVec(ShardVec *dst, ShardVec *src) {
     dst->z -= src->z;
 }
 
+static inline f32 getVecLength(ShardVec *vec) {
+    return PSVECMag(vec);
+}
+
 static inline f32 limitDist(f32 dist, f32 limit) {
     f32 result = dist;
     if (dist > 40.0) {
