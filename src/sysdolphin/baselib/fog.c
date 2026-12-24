@@ -254,6 +254,54 @@ void FogUpdateFunc(u8 *p, u32 id, f32 *v) {
     }
 }
 
+typedef struct HSD_Obj HSD_Obj;
+
+typedef struct HSD_ObjInfo {
+    /* 0x00 */ u8 pad0[0x14];
+    /* 0x14 */ struct HSD_ObjInfo *parent;
+    /* 0x18 */ u8 pad18[0x18];
+    /* 0x30 */ void (*release)(HSD_Obj *);
+    /* 0x34 */ void (*destroy)(HSD_Obj *);
+} HSD_ObjInfo;
+
+struct HSD_Obj {
+    /* 0x00 */ HSD_ObjInfo *class_info;
+    /* 0x04 */ u16 ref_count;
+};
+
+typedef struct HSD_Fog {
+    /* 0x00 */ HSD_Obj object;
+    /* 0x08 */ u32 type;
+    /* 0x0C */ HSD_Obj *fog_adj;
+    /* 0x10 */ f32 start;
+    /* 0x14 */ f32 end;
+    /* 0x18 */ u8 color[4];
+    /* 0x1C */ Obj8013F8EC *aobj;
+} HSD_Fog;
+
+static inline BOOL ref_DEC(HSD_Obj *o) {
+    BOOL ret;
+    if ((ret = (o->ref_count == 0xFFFF))) {
+        return ret;
+    }
+    return o->ref_count-- == 0;
+}
+
+static inline void hsdDelete(HSD_Obj *o) {
+    if (o != NULL) {
+        o->class_info->release(o);
+        o->class_info->destroy(o);
+    }
+}
+
+static inline void HSD_FogAdjUnref(HSD_Obj *adj) {
+    if (adj != NULL) {
+        if (ref_DEC(adj)) {
+            hsdDelete(adj);
+        }
+    }
+}
+
 void FogRelease(void *arg0) {
     M2C_UNK HSD_AObjRemove(s32);
     extern char lbl_801A6F78[];
