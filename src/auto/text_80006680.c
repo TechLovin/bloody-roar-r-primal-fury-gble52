@@ -644,7 +644,7 @@ typedef struct EffList { u32 flags; EffNode *head0; EffNode *tail0; EffNode *hea
 typedef struct ArE { u32 flags; s16 f4; s16 pad6; s16 f8; s16 fA; u8 padC[0xA]; s16 f16; s16 f18; u8 pad1A[6]; s16 f20; u8 pad22[2]; f32 f24, f28, f2C; u32 pad30; } ArE;
 typedef struct ArT { u8 pad[0x3C]; f32 *p3C; } ArT;
 typedef struct ArO { u32 flags; u8 pad4[0x3C]; s32 count; ArE *ents; u8 pad48[4]; ArT *t4C; } ArO;
-extern void fn_80048C78(ArO *, ArE *, s32);
+extern s32 fn_80048C78(void *, void *, s32);
 extern f64 lbl_80200870;
 typedef struct ArSub { s32 w0; s32 w4; f32 f8; void *pC; f32 f10[4]; void *fn20; s32 n24; void *p28; s32 pad2C; } ArSub;
 typedef struct ArEnt { u32 flags; u8 pad4[8]; void *pC; ArSub s[3]; } ArEnt;
@@ -8868,9 +8868,9 @@ void fn_80010BAC(O10BAC *self) {
     extern void fn_8015399C(void *, void *, void *, void *, void *);
     extern void *fn_80153B70(void);
     extern void fn_80153BBC(s32);
+    B10BAC *par;
     S10BAC2 *s;
     void *dst;
-    B10BAC *par;
     int r;
     f32 sp[3];
     par = self->parent;
@@ -65629,7 +65629,6 @@ int fn_800BF774(s32 arg0) {
     s32 spC;
     s32 r;
     u8 *g;
-    void *tbl;
 
     if (lbl_801FF804 != 0) {
         return 0;
@@ -65641,7 +65640,6 @@ int fn_800BF774(s32 arg0) {
         fn_80007420(0);
         fn_8000709C();
     }
-    tbl = &lbl_80197A98;
     g = lbl_801A8D78;
     while (st != NULL) {
         *(s32 *)(g + 0x3C) = 0;
@@ -65716,7 +65714,7 @@ int fn_800BF774(s32 arg0) {
                 st->cnt = 0;
                 st->state = 0xC1;
             } else {
-                if ((spC = fn_800C414C(0, tbl, 3)) != 0) {
+                if ((spC = fn_800C414C(0, &lbl_80197A98, 3)) != 0) {
                     if (spC == 0x23) {
                         st->state = 0x51;
                     } else {
