@@ -90,10 +90,14 @@ static inline void Trail_VecScale(Vec_E1D48 *v, Vec_E1D48 *o, f32 s) {
     o->z = v->z * s;
 }
 
-static inline void Trail_VecSet(Vec_E1D48 *o, f32 x, f32 y, f32 z) {
-    o->x = x;
-    o->y = y;
-    o->z = z;
+static inline f32 Trail_Max(f32 a, f32 b) {
+    f32 result;
+    if (a < b) {
+        result = b;
+    } else {
+        result = a;
+    }
+    return result;
 }
 
 static inline void fn_800DD07C_norm(f32 *v, f32 *o) {
@@ -3169,7 +3173,7 @@ void fn_800E2E90(void *arg0, u32 arg1) {
     E *e = *(E **)((u8 *)arg0 + 0x2C);
     E *e2 = e;
     B *b;
-    f32 cx, cy, len, d, dx, dy, v28, v27, f31, scale;
+    f32 cx, cy, len, d, dx, dy, v28, v27, f31;
     O *o;
     N *n;
 
@@ -3224,15 +3228,13 @@ void fn_800E2E90(void *arg0, u32 arg1) {
         } else {
             v28 = len / d;
         }
-        v27 = Trail_Max(1.0f - len / (30.0f + d), 0.4f);
+        v27 = 1.0f - len / (30.0f + d) < 0.4f ? 0.4f : 1.0f - len / (30.0f + d);
         sp2C.x = cx;
         sp2C.y = cy;
-        scale = 2.0f;
-        sp2C.z = 0.0f;
         sp20.x = e->px;
         sp20.y = e->py;
-        sp20.z = 0.0f;
-        fn_800C54CC(&sp2C, &sp2C, &sp20, scale);
+        sp2C.z = sp20.z = 0.0f;
+        fn_800C54CC(&sp2C, &sp2C, &sp20, 2.0f);
         fn_800E383C();
         GXClearVtxDesc();
         GXSetVtxDesc(9, 1);
