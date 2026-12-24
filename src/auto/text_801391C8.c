@@ -25,6 +25,26 @@ static inline void RefDestroy8014C688(RefObj8014C688 *o) {
         ((void (*)(RefObj8014C688 *))o->vt[0x34 / 4])(o);
     }
 }
+extern void fn_80149B84(void *);
+extern void fn_801545D4(void *);
+extern void fn_8013F5B0();
+extern void fn_80139338();
+static inline void Part8014B1CC(char *p) {
+    s32 ok;
+    if (p != NULL) {
+        fn_80149B84(p);
+        fn_8013F5B0(*(s32 *)(p + 0x7C), p, *(s32 *)(*(char **)p + 0x50));
+        fn_801545D4(*(void **)(p + 0x80));
+        if (*(u32 *)(p + 0x14) & 0x4020) {
+            ok = 0;
+        } else {
+            ok = 1;
+        }
+        if (ok != 0) {
+            fn_80139338(*(void **)(p + 0x18));
+        }
+    }
+}
 typedef struct Ent8015F238 { u8 a; u8 b; u8 pad[2]; s32 *c; } Ent8015F238;
 typedef struct S8015F238 {
     u8 pad0[8];
@@ -4988,13 +5008,15 @@ void fn_8013EE44(void *self) {
     char *p = self;
     N8013EE44 *head;
     void *r;
+    void *q;
     if (p != 0) {
         if (*(void **)(p + 0x18) != 0) {
             fn_8015E090(*(void **)(p + 0x18));
             *(u32 *)(p + 0x18) = 0;
         }
-        if (*(void **)(p + 0x1C) != 0) {
-            fn_8015B710(*(void **)(p + 0x1C), 7, 1);
+        q = *(void **)(p + 0x1C);
+        if (q != 0) {
+            fn_8015B710(q, 7, 1);
             *(u32 *)(p + 0x1C) = 0;
         }
         head = *(N8013EE44 **)(p + 8);
@@ -8688,20 +8710,32 @@ void fn_80146638(void *arg0, s32 arg1, s32 arg2, f32 farg0) {
 #pragma dont_inline on
 CpyDst *fn_801466A8(CpySrc *src) {
     CpyDst *dst;
+    CpyDst *child;
+    CpySrc *sc;
     if (src != NULL) {
-        CpySrc *sc;
-        CpyDst *child;
         dst = fn_801467B4();
         sc = src->child;
         if (sc != NULL) {
             child = fn_801467B4();
             child->child = fn_801466A8(sc->child);
-            CpyFields(child, sc);
+            child->f18 = (s16)sc->f8;
+            child->f13 = sc->c;
+            child->f14 = sc->d;
+            child->f15 = sc->e;
+            child->f8 = sc->f10;
+            child->fC = sc->f4;
+            child->f10 = 0;
         } else {
             child = NULL;
         }
         dst->child = child;
-        CpyFields(dst, src);
+        dst->f18 = (s16)src->f8;
+        dst->f13 = src->c;
+        dst->f14 = src->d;
+        dst->f15 = src->e;
+        dst->f8 = src->f10;
+        dst->fC = src->f4;
+        dst->f10 = 0;
         return dst;
     }
     return NULL;
@@ -16697,6 +16731,7 @@ void fn_80158308(void *arg0) {
     fn_801586BC(arg0);
 }
 
+#pragma opt_common_subs off
 void fn_80158390(s32 *arg0, void *arg1, f32 farg0) {
     M2C_UNK fn_80103B34(void *, void *, void *);
     M2C_UNK fn_80103B7C(void *, void *, f32);
@@ -16740,7 +16775,7 @@ void fn_80158390(s32 *arg0, void *arg1, f32 farg0) {
         break;
     }
 }
-
+#pragma opt_common_subs reset
 void fn_801584C4(char *obj, s32 val) {
     extern void fn_80157EEC(void *, u16, u16);
     extern char lbl_801FF318;
@@ -21600,12 +21635,12 @@ extern void fn_800F8BAC(void *, int, void *, ...);
 #pragma opt_propagation off
 void fn_80165028(s32 arg0, u16 *arg1, s32 *arg2, s32 arg3, s32 *arg4) {
     extern u8 lbl_801FC678[];
-    Tbl80165028 *t;
-    char *str;
-    t = (Tbl80165028 *)lbl_801FC678;
-    str = lbl_801A80C0;
-    if (arg4 != NULL && *arg4 != *arg2) {
-        fn_800F8BAC(str, 0x56, str + 0xC);
+    Tbl80165028 *t = (Tbl80165028 *)lbl_801FC678;
+    char *str = lbl_801A80C0;
+    if (arg4 != NULL) {
+        if (*arg4 != *arg2) {
+            fn_800F8BAC(str, 0x56, str + 0xC);
+        }
     }
     t->a[arg0] = arg3;
     t->b[arg0] = *arg2;
@@ -22080,6 +22115,7 @@ void fn_80166074(E2 *arg0) {
     key = arg0->x1c;
     cur = fn_80170C50(id);
     while (cur != NULL) {
+        void **slot;
         E2 *next = cur->next;
         if (cur->x1e == key && cur->own != NULL && cur->own == (Own *)arg0) {
             if (cur->own != NULL) {
@@ -22089,7 +22125,7 @@ void fn_80166074(E2 *arg0) {
                 fn_80170798(cur);
             }
             if (cur->flags & 0x8000) {
-                void **slot = (void **)((u8 *)lbl_801FCC78 + ((cur->flags >> 10) & 0x1C));
+                slot = (void **)((u8 *)lbl_801FCC78 + ((cur->flags >> 10) & 0x1C));
                 if (*slot != NULL) {
                     fn_8014BAC8(*slot);
                     *slot = NULL;
@@ -23712,9 +23748,10 @@ void fn_80171B14(u8 *base) {
     Fn171B14Ch *ch = (Fn171B14Ch *)base;
     s32 c;
     s32 run;
+    u8 *ent;
     run = 0;
-    for (c = 0; c < 3; c++, ch++) {
-        u8 *ent = base + c * 0x14;
+    c = 0;
+    for (ent = base + c * 0x14; c < 3; c++, ch++, ent += 0x14) {
         BitReader *rd = (BitReader *)(ent + 0x60D8);
         u8 *tab = ent + 0x6114;
         s32 w = ch->w;
@@ -23737,7 +23774,7 @@ void fn_80171B14(u8 *base) {
                     do {
                         v = fn_80171C90(rd);
                         d += v;
-                    } while (v <= hi || v >= lo);
+                    } while (hi >= v || v >= lo);
                     if (d == 0) {
                         u8 *t = *(u8 **)(ent + 0x6124);
                         s32 n = *(s32 *)(t + 4);
