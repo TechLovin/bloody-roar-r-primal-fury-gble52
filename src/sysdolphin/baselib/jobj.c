@@ -1508,7 +1508,9 @@ static inline f32 ik_rsqrtf(f32 x) {
 }
 
 static inline void vec_normalize(V3_8014D028 *src, V3_8014D028 *dst) {
-    PSVECScale(src, dst, ik_rsqrtf(PSVECDotProduct(src, src)));
+    f32 mag = lbl_80201BE8 / (lbl_80201C04 + PSVECDotProduct(src, src));
+    mag = ik_sqrtf(mag);
+    PSVECScale(src, dst, mag);
 }
 
 void resolveIKJoint1(void *arg0) {
