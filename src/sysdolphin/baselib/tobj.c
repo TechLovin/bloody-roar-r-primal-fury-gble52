@@ -67,7 +67,7 @@ void TObjAmnesia(void *);
 typedef struct N8013B9C0 {
     char pad0[8];
     struct N8013B9C0 *next;
-    u32 fC;
+    s32 fC;
     u32 f10;
     u32 f14;
     char pad18[0x34];
@@ -837,87 +837,75 @@ void TObjMakeTExp(char *obj, int a1, int mask, int *out1, int *out2, int a5) {
 }
 
 s32 HSD_TObjAssignResources(void *arg0) {
-    extern M2C_UNK lbl_801FF048;
-    extern char lbl_801A5580[];
     extern s32 HSD_Index2TexMap(u32);
     extern s32 HSD_Index2TexCoord(u32);
-    extern void HSD_Panic(void *, s32, void *);
     N8013B9C0 *head = arg0;
-    N8013B9C0 *q4 = NULL;
-    N8013B9C0 *q24 = NULL;
-    u32 limit = 8;
-    s32 b = 0;
-    u32 a = 0;
     N8013B9C0 *p;
-    N8013B9C0 *s;
-    N8013B9C0 *r;
+    N8013B9C0 *bump = NULL;
+    N8013B9C0 *toon = NULL;
+    u32 limit = 8;
+    u32 texcoord = 0;
+    u32 texmap = 0;
 
     if (head == NULL) {
         return 0;
     }
-    for (s = head; s != NULL; s = s->next) {
-        if ((s->f4C & 0xF) == 4) {
-            q4 = s;
-        } else if (s->f4C & 0x1000000) {
-            q24 = s;
+    for (p = head; p != NULL; p = p->next) {
+        if ((p->f4C & 0xF) == 4) {
+            toon = p;
+        } else if (p->f4C & 0x1000000) {
+            bump = p;
         }
     }
-    if (q4 != NULL) {
+    if (toon != NULL) {
         limit = 7;
     }
-    if (q24 != NULL) {
+    if (bump != NULL) {
         limit -= 2;
     }
     for (p = head; p != NULL; p = p->next) {
         if ((p->f4C & 0xF) == 4) {
-            if (p != q4) {
+            if (p != toon) {
                 p->fC = 0xFF;
             }
         } else if (p->f4C & 0x1000000) {
-            if (p != q24) {
+            if (p != bump) {
                 p->fC = 0xFF;
             }
-        } else if (a < limit) {
-            s32 t;
-            p->fC = HSD_Index2TexMap(a++);
-            switch (p->fC) {
-            case 0: p->f14 = 0x40; break;
-            case 1: p->f14 = 0x43; break;
-            case 2: p->f14 = 0x46; break;
-            case 3: p->f14 = 0x49; break;
-            case 4: p->f14 = 0x4C; break;
-            case 5: p->f14 = 0x4F; break;
-            case 6: p->f14 = 0x52; break;
-            case 7: p->f14 = 0x55; break;
-            default:
-                HSD_Panic(&lbl_801FF048, 0x249, lbl_801A5580);
-                p->f14 = 0;
+        } else if (texmap < limit) {
+            p->fC = HSD_Index2TexMap(texmap++);
+            p->f14 = HSD_TexMapID2PTTexMtx(p->fC);
+            switch (p->f4C & 0xF) {
+            case 1:
+            case 2:
+            case 3:
+                p->fA4 = HSD_Index2TexCoord(texcoord++);
                 break;
-            }
-            t = p->f4C & 0xF;
-            if (t >= 1 && t < 4) {
-                p->fA4 = HSD_Index2TexCoord(b++);
             }
         } else {
             p->fC = 0xFF;
         }
     }
-    for (r = head; r != NULL; r = r->next) {
-        if (r->fC != 0xFF && !(r->f4C & 0x1000000) && (r->f4C & 0xF) == 0) {
-            r->fA4 = HSD_Index2TexCoord(b++);
+    for (p = head; p != NULL; p = p->next) {
+        if (p->fC != 0xFF && !(p->f4C & 0x1000000)) {
+            switch (p->f4C & 0xF) {
+            case 0:
+                p->fA4 = HSD_Index2TexCoord(texcoord++);
+                break;
+            }
         }
     }
-    if (q24 != NULL) {
-        q24->fC = HSD_Index2TexMap(a++);
-        q24->f14 = 0x39;
-        q24->fA4 = HSD_Index2TexCoord(b);
-        b += 2;
+    if (bump != NULL) {
+        bump->fC = HSD_Index2TexMap(texmap++);
+        bump->f14 = 0x39;
+        bump->fA4 = HSD_Index2TexCoord(texcoord);
+        texcoord += 2;
     }
-    if (q4 != NULL) {
-        q4->fC = HSD_Index2TexMap(a);
-        q4->fA4 = HSD_Index2TexCoord(b++);
+    if (toon != NULL) {
+        toon->fC = HSD_Index2TexMap(texmap++);
+        toon->fA4 = HSD_Index2TexCoord(texcoord++);
     }
-    return b;
+    return texcoord;
 }
 
 void HSD_TObjSetup(DrawNode *node) {
