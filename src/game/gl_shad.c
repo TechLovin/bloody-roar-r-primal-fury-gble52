@@ -42,6 +42,15 @@ static inline F2AC *HSD_ShadowGetUserData(F2A8 *shadow) {
     return shadow->unk24;
 }
 
+static inline s32 getLuminance(F2AC *light) {
+    f32 t = 0.114f * (f32)light->unk12 + (0.299f * (f32)light->unk10 + 0.587f * (f32)light->unk11);
+    s32 v = (s32)t;
+    if ((s32)t > 0xFF) {
+        v = 0xFF;
+    }
+    return v;
+}
+
 void fn_8001AD70(u8 *arg0, s32 arg1, s32 arg2, s32 arg3) {
     if (arg0 != NULL) {
         ((s32 *)(arg0 + 0x110))[arg2] = fn_8001AF94(arg1, arg3);
@@ -220,24 +229,15 @@ s32 arg2;
     extern void HSD_ShadowStartRender(void *);
     extern void HSD_ShadowEndRender(void *);
     extern void fn_8014F6A8(void);
-    extern void __assert(void *, s32, void *);
-    extern char lbl_8017C760[];
-    extern char lbl_801FD9F0;
-    extern f32 lbl_80200340, lbl_80200344, lbl_80200348, lbl_8020034C, lbl_80200350;
-    extern f32 lbl_80200354, lbl_80200358, lbl_8020035C;
     F2V sp8C;
     char sp38[0x54];
     F2V sp2C;
     F2V sp20;
-    F2V sp14;
-    char *file = lbl_8017C760;
     F2AC *p;
     s32 v;
     f32 t;
-    if (arg0 == NULL) {
-        __assert(file, 0x7F, &lbl_801FD9F0);
-    }
-    p = *(F2AC **)((char *)arg0 + 0x24);
+
+    p = HSD_ShadowGetUserData(arg0);
     if (!(p->unk8 & 0x20)) {
         if (arg1 == 0) {
             arg1 = arg0->unk0[1];
@@ -245,25 +245,19 @@ s32 arg2;
         HSD_MtxGetTranslate(arg1 + 0x44, &sp8C);
         HSD_CObjSetInterest(arg0->unk4, &sp8C);
         HSD_CObjGetEyePosition(arg0->unk4, &sp2C);
-        fn_80158390(arg0, p, lbl_80200340);
+        fn_80158390(arg0, p, 100.0f);
         HSD_CObjGetUpVector(arg0->unk4, &sp20);
         HSD_ViewingRectInit(sp38, &sp2C, &sp8C, &sp20, (u32)(p->unk8 & 3) == 1 ? 0 : 1);
-        fn_8001B068(arg0, lbl_80200344, lbl_80200348, lbl_8020034C, lbl_80200350);
+        fn_8001B068(arg0, 15.0f, -12.0f, -10.0f, 10.0f);
         if (arg2 < 0) {
-            t = lbl_80200354 * (f32)p->unk12 + (lbl_80200358 * (f32)p->unk10 + lbl_8020035C * (f32)p->unk11);
+            t = 0.114f * (f32)p->unk12 + (0.299f * (f32)p->unk10 + 0.587f * (f32)p->unk11);
             v = (s32)t;
             if ((s32)t > 0xFF) {
                 v = 0xFF;
             }
-            if (arg0 == NULL) {
-                __assert(file, 0x63, &lbl_801FD9F0);
-            }
-            arg0->unk20 = 0xFF - v;
+            HSD_ShadowSetIntensity(arg0, 0xFF - v);
         } else {
-            if (arg0 == NULL) {
-                __assert(file, 0x63, &lbl_801FD9F0);
-            }
-            arg0->unk20 = arg2;
+            HSD_ShadowSetIntensity(arg0, arg2);
         }
         HSD_StartRender(3);
         HSD_ShadowInit(arg0);
