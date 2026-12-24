@@ -91,10 +91,11 @@ static inline void *EffHeapAllocA(EffHeap *heap, u32 size) {
     u8 *base = sEffHeap.base;
     u8 **curp;
     u8 *cur = *(curp = &sEffHeap.cur);
-    if ((u32)(cur + size - base) > 0x40000) {
+    u8 *end;
+    if ((u32)((end = cur + size) - base) > 0x40000) {
         return NULL;
     }
-    sEffHeap.cur = cur + size;
+    sEffHeap.cur = end;
     sEffHeap.used = sEffHeap.cur - sEffHeap.base;
     return cur;
 }
@@ -1611,6 +1612,7 @@ void fn_800A6224(void *arg0, u32 arg1) {
     s16 x, y;
     s16 w, h;
     f32 u0, v0, u1, v1, u2, v2, u3, v3;
+    f32 z;
 
     if (obj == NULL || arg1 == 0 || obj->unk6 != 0) {
         return;
@@ -1664,7 +1666,9 @@ void fn_800A6224(void *arg0, u32 arg1) {
         }
         HSD_CObjGetViewingMtx(arg1, sp24);
         if (obj->flags & 0x4000) {
-            fn_800B0AD8(sp54, obj->x, obj->y, getFarPlaneZ(arg1) + obj->z);
+            z = getFarPlaneZ(arg1);
+            z += obj->z;
+            fn_800B0AD8(sp54, obj->x, obj->y, z);
         } else {
             fn_800B0AD8(sp54, obj->x, obj->y, obj->z);
         }
@@ -3978,6 +3982,7 @@ void fn_800AD040(f32 *pos, u32 *dataA, f32 *dataB, u8 count, u32 arg4, s32 arg5,
     extern EffList *lbl_801FF70C;
     EffNode *node;
     u32 i;
+    u32 n;
     node = (EffNode *)fn_800AB49C(7);
     if (node == NULL) {
         return;
@@ -3987,26 +3992,24 @@ void fn_800AD040(f32 *pos, u32 *dataA, f32 *dataB, u8 count, u32 arg4, s32 arg5,
     node->pos[2] = pos[2];
     if (flags & 0x200) {
         if (!(flags & 0x100)) {
-            u32 n = count + 2;
-            node->dataA = (u32 *)EffHeapAllocB(&sEffHeap, n * 4);
+            node->dataA = (u32 *)EffHeapAllocA(&sEffHeap, (count + 2) * 4);
             if (node->dataA == NULL) {
                 node->active = 0;
                 return;
             }
-            for (i = 0; i < n; i++) {
+            for (i = 0; i < count + 2; i++) {
                 node->dataA[i] = dataA[i];
             }
         } else {
             node->dataA = dataA;
         }
         if (dataB != NULL) {
-            u32 n;
             if (flags & 0x400) {
                 n = 1;
             } else {
                 n = count + 2;
             }
-            node->dataB = (f32 *)EffHeapAllocB(&sEffHeap, n * 8);
+            node->dataB = (f32 *)EffHeapAllocA(&sEffHeap, n * 8);
             if (node->dataB == NULL) {
                 node->active = 0;
                 return;
