@@ -211,8 +211,8 @@ static inline s16 AdpcmDecodeHigh(AdpcmState *st, u8 code) {
 
 static inline s16 AdpcmDecodeLow(AdpcmState *st, u8 code) {
     s32 step;
-    s32 index;
     s32 diff;
+    s32 index;
     s32 pred;
     s16 sample;
 
@@ -1418,8 +1418,8 @@ void fn_80174E4C(PlaneA *arg0, PlaneB *arg1, s32 arg2, s32 arg3) {
 }
 
 void fn_80174F20(u8* src, u8* dst, s32 a, s32 b) {
-    u8* buf;
     u16* ip;
+    u8* buf;
     u8 v = (b << 5) | (a << 4);
     u16* p;
     s32 i;
@@ -1440,8 +1440,8 @@ void fn_80174F20(u8* src, u8* dst, s32 a, s32 b) {
             BitReader* r0 = (BitReader*)(src + 0x618C);
             BitReader* r1 = (BitReader*)(src + 0x61B4);
             s32 n = src[0x34];
-            ip = (u16*)(src + 0x10);
             buf = *(u8**)(dst + 8);
+            ip = (u16*)(src + 0x10);
             for (j = 0; j < n; j++) {
                 u16 idx = *ip++;
                 if (*(s32*)dst == 0) {
@@ -2018,12 +2018,12 @@ static inline void decodePBdc(Fn176State *state, Fn176Plane *planes) {
 
 void fn_80176BD4(Fn176Ctx **arg0, Fn176Plane *planes) {
     Fn176State *state = (Fn176State *)*arg0;
-    s32 procCount;
     s32 typeCount;
-    s32 proc;
     s32 type;
-    s32 y;
+    s32 procCount;
+    s32 proc;
     s32 x;
+    s32 y;
 
     if (state->procReader.ptr != NULL) {
         proc = BitReader_GetBit(&state->procReader);
@@ -2031,7 +2031,7 @@ void fn_80176BD4(Fn176Ctx **arg0, Fn176Plane *planes) {
     }
     if (state->typeReader.ptr != NULL) {
         type = BitReader_GetBit(&state->typeReader) << 1;
-        type |= BitReader_GetBit(&state->typeReader);
+        type = type | BitReader_GetBit(&state->typeReader);
         decodeRun(&state->typeReader, &typeCount);
     }
     for (y = 0; y < ((Fn176Ctx *)arg0)->h; y += 8) {
