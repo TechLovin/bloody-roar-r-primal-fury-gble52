@@ -167,8 +167,8 @@ static s32 sAdpcmStepTable[89] = {
         index += sAdpcmIndexTable[NIB]; \
         if (index < 0) index = 0; \
         else if (index > 88) index = 88; \
-        (ST)->pred = pred; \
         (ST)->index = index; \
+        (ST)->pred = pred; \
     } while (0)
 
 #define ADPCM_DECODE(ST, NIB) \
@@ -1349,56 +1349,57 @@ void fn_80174F20(u8* src, u8* dst, s32 a, s32 b) {
             dst += 0x34;
             src += 0x38;
         }
-        return;
-    }
-    {
-        BitReader* r0 = (BitReader*)(src + 0x618C);
-        BitReader* r1 = (BitReader*)(src + 0x61B4);
-        u16* ip = (u16*)(src + 0x10);
-        u8* buf = *(u8**)(dst + 8);
-        u8 n = src[0x34];
-        s32 j;
-        for (j = 0; j < n; j++) {
-            u16 idx = *ip++;
-            if (*(s32*)dst == 0) {
-                s16 s = BitReader_Decode(r0);
-                if (s == 0) {
-                    buf[idx * 2 + 1] = v;
-                    *(s32*)dst = BitReader_Decode(r1);
+    } else {
+        {
+            BitReader* r0 = (BitReader*)(src + 0x618C);
+            BitReader* r1 = (BitReader*)(src + 0x61B4);
+            u16* ip = (u16*)(src + 0x10);
+            u8* buf = *(u8**)(dst + 8);
+            u8 n = src[0x34];
+            s32 j;
+            for (j = 0; j < n; j++) {
+                u16 idx = *ip++;
+                if (*(s32*)dst == 0) {
+                    s16 s;
+                    BITREADER_DECODE_TREE(s, r0);
+                    if (s == 0) {
+                        buf[idx * 2 + 1] = v;
+                        BITREADER_DECODE_TREE(*(s32*)dst, r1);
+                    } else {
+                        buf[idx * 2 + 1] = v | s;
+                    }
                 } else {
-                    buf[idx * 2 + 1] = v | s;
+                    buf[idx * 2 + 1] = v;
+                    *(s32*)dst -= 1;
                 }
-            } else {
-                buf[idx * 2 + 1] = v;
-                *(s32*)dst -= 1;
             }
         }
-    }
-    {
-        BitReader* r2 = (BitReader*)(src + 0x61A0);
-        BitReader* r3 = (BitReader*)(src + 0x61C8);
-        u16* ip = (u16*)(src + 0x38 + 0x10);
-        u8* bu = *(u8**)(dst + 0x3C);
-        u8* bv = *(u8**)(dst + 0x70);
-        u8 n = src[0x6C];
-        s32 j;
-        for (j = 0; j < n; j++) {
-            u16 idx = *ip++;
-            s32* cnt = (s32*)(dst + 0x34);
-            if (*cnt == 0) {
-                s16 s = BitReader_Decode(r2);
-                if (s == 0) {
+        {
+            BitReader* r2 = (BitReader*)(src + 0x61A0);
+            BitReader* r3 = (BitReader*)(src + 0x61C8);
+            u16* ip = (u16*)(src + 0x38 + 0x10);
+            u8* bu = *(u8**)(dst + 0x3C);
+            u8* bv = *(u8**)(dst + 0x70);
+            u8 n = src[0x6C];
+            s32 j;
+            for (j = 0; j < n; j++) {
+                u16 idx = *ip++;
+                if (*(s32*)(dst + 0x34) == 0) {
+                    s16 s;
+                    BITREADER_DECODE_TREE(s, r2);
+                    if (s == 0) {
+                        bu[idx * 2 + 1] = v;
+                        bv[idx * 2 + 1] = v;
+                        BITREADER_DECODE_TREE(*(s32*)(dst + 0x34), r3);
+                    } else {
+                        bu[idx * 2 + 1] = v | (s & 0xF);
+                        bv[idx * 2 + 1] = v | ((s >> 4) & 0xF);
+                    }
+                } else {
                     bu[idx * 2 + 1] = v;
                     bv[idx * 2 + 1] = v;
-                    *cnt = BitReader_Decode(r3);
-                } else {
-                    bu[idx * 2 + 1] = v | (s & 0xF);
-                    bv[idx * 2 + 1] = v | ((s >> 4) & 0xF);
+                    *(s32*)(dst + 0x34) -= 1;
                 }
-            } else {
-                bu[idx * 2 + 1] = v;
-                bv[idx * 2 + 1] = v;
-                *cnt -= 1;
             }
         }
     }
