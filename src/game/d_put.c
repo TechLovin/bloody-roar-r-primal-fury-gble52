@@ -72,9 +72,7 @@ static EffQueue sEffQueue;
 static u32 sEffFonts[6];
 static EffHeap sEffHeap;
 
-static inline void *EffHeapAlloc(u32 size) {
-    u8 **curp = &sEffHeap.cur;
-    u8 *base = sEffHeap.base;
+static inline u8 *EffHeapBump(u8 *base, u8 **curp, u32 size) {
     u8 *cur = *curp;
     u8 *end = cur + size;
     if ((u32)(end - base) > 0x40000) {
@@ -83,6 +81,10 @@ static inline void *EffHeapAlloc(u32 size) {
     *curp = end;
     sEffHeap.used = *curp - sEffHeap.base;
     return cur;
+}
+
+static inline void *EffHeapAlloc(u32 size) {
+    return EffHeapBump(sEffHeap.base, &sEffHeap.cur, size);
 }
 
 typedef struct EffList { u32 flags; EffNode *head0; EffNode *tail0; EffNode *head1; EffNode *tail1; } EffList;
