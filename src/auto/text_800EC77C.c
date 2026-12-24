@@ -110,16 +110,8 @@ static inline s32 __fpclass_inl(f64 x) {
     }
 }
 
-static inline f64 __pow10_inl(f64 *p, int i) {
-    f64 f = 1.0;
-    while (i != 0) {
-        if (i & 1) {
-            f *= *p;
-        }
-        i >>= 1;
-        p++;
-    }
-    return f;
+static inline f64 __frexp_inl(f64 x, s32 *eptr) {
+    return fn_800EFCA8(x, eptr);
 }
 
 static inline s32 __init_check(void) {
@@ -200,7 +192,6 @@ void exit(void) {
 #pragma ppc_unroll_speculative off
 void fn_800EC888(s16 *form, Fn800EE3A0Dec *d, f64 x) {
     s32 n;
-    f64 f;
     s32 exp10;
     s32 digits;
     f64 *p;
@@ -242,15 +233,7 @@ void fn_800EC888(s16 *form, Fn800EE3A0Dec *d, f64 x) {
             p++;
         }
     } else if (i > 0) {
-        f = 1.0;
-        while (i != 0) {
-            if (i & 1) {
-                f *= *p;
-            }
-            i >>= 1;
-            p++;
-        }
-        x /= f;
+        x /= __pow10_inl(p, i);
     }
     while (x >= 1.0) {
         x *= 0.1;
