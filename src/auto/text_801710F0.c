@@ -40,6 +40,7 @@ extern u32 lbl_801FD008[];
 
 /* Reads one row of four basis pixels, `s` apart, tracking the lowest and highest value seen. */
 #define BASIS_PX(o, off) t = src[off]; d[o] = t; lo |= 1 << t; hi |= 0x80000000U >> t;
+#define BASIS_ROW0(s) t = src[0]; d[0] = t; lo = 1 << t; hi = 0x80000000U >> t; BASIS_PX(1, s) BASIS_PX(2, 2 * s) BASIS_PX(3, 3 * s)
 #define BASIS_ROW(r, s) BASIS_PX(r, 0) BASIS_PX(r + 1, s) BASIS_PX(r + 2, 2 * s) BASIS_PX(r + 3, 3 * s)
 
 #define F(p, o) (*(u32 *)((p) + (o)))
@@ -738,17 +739,18 @@ void fn_80172294(u8 *arg0, u8 *dst, s32 stride, u8 *arg3) {
 }
 
 #pragma push
+#pragma opt_lifetimes off
 #pragma dont_inline on
 s32 fn_80172448(u8 *ctx, s32 *out, u8 *base, s32 stride, s32 idx) {
     u8 buf[16];
-    u8 *d = buf;
     u8 *c16 = ctx + idx * 16;
-    u32 v;
-    u32 t;
-    u16 flag;
+    u8 *d = buf;
+    u32 hi, lo;
+    u8 t;
     s32 step;
     u8 *src;
-    u32 lo, hi;
+    u16 v;
+    u16 flag;
     s32 a, b;
     u8 *tab;
     u8 *node;
@@ -756,21 +758,18 @@ s32 fn_80172448(u8 *ctx, s32 *out, u8 *base, s32 stride, s32 idx) {
     s32 m, s;
 
     t = *(*(u8 **)(c16 + 0x61dc))++;
-    v = *(*(u8 **)(c16 + 0x61dc))++;
-    v |= t << 8;
+    v = (t << 8) | *(*(u8 **)(c16 + 0x61dc))++;
     if (ctx[0x6260] != 0) {
         step = stride << ((v >> 12) & 1);
-        src = base + ((v >> 6) & 0x1F) * stride;
-        src += v & 0x3F;
+        src = (v & 0x3F) + (((v >> 6) & 0x1F) * stride + base);
         flag = 0x800;
     } else {
         step = stride << ((v >> 11) & 1);
-        src = base + (v & 0x3F) * stride;
-        src += (v >> 6) & 0x1F;
+        src = ((v >> 6) & 0x1F) + ((v & 0x3F) * stride + base);
         flag = 0x1000;
     }
     lo = hi = 0;
-    if (!((u16)v & flag)) {
+    if (!(v & flag)) {
         BASIS_ROW(0, 1) src += step;
         BASIS_ROW(4, 1) src += step;
         BASIS_ROW(8, 1) src += step;
@@ -791,9 +790,9 @@ s32 fn_80172448(u8 *ctx, s32 *out, u8 *base, s32 stride, s32 idx) {
     }
     m = *(s32 *)(node + n * 4 + 8);
     if (v & 0x8000) {
-        m = (m + (((u16)v >> 13) & 3)) * -(s32)lbl_801FD008[b - a];
+        m = (m + ((v >> 13) & 3)) * -(s32)lbl_801FD008[b - a];
     } else {
-        m = (m + (((u16)v >> 13) & 3)) * (s32)lbl_801FD008[b - a];
+        m = (m + ((v >> 13) & 3)) * (s32)lbl_801FD008[b - a];
     }
     s = out[0] = m * buf[0];
     s += out[1] = m * buf[1];
