@@ -314,25 +314,6 @@ static inline s32 fixedToPercent(s32 v) {
     return (s32)(x - 0.5f);
 }
 
-static inline u32 *getListEntry(St80026 *s, s32 i) {
-    return (u32 *)&s->w[0][i];
-}
-
-static inline s32 findListEntry(St80026 *s, u32 *arg0) {
-    extern s32 lbl_801FDE9C;
-    s32 i;
-    if (lbl_801FDE9C >= 0 && (s->fC & 2)) {
-        s->fC |= 4;
-        for (i = 0; i < s->f18; i++) {
-            if (*getListEntry(s, i) == (u32)arg0) {
-                return i + 1;
-            }
-        }
-        return -1;
-    }
-    return 0;
-}
-
 static inline u32 packAtkTouch(s32 a, s32 b) {
     return (u16)((b << 8) / 100) | (a << 16);
 }
@@ -365,7 +346,7 @@ void fn_80026758(u8 *arg0, s32 arg1, u32 *arg2) {
             appendText80026(s, buf);
             return;
         }
-        r = findListEntry(s, arg2);
+        r = findEditEntry(s, arg2);
         if (r != 0) {
             if (r > 0) {
                 sprintf(buf, "\tanm_atktouch(%d,LCM(%d));", a, b);
