@@ -41,6 +41,11 @@ static inline void fn_800E1D48_scale(Vec_E1D48 *v, f32 s, Vec_E1D48 *o) {
     o->z = v->z * s;
 }
 
+static inline void Trail_SetColors(Col800DD07C *a, Col800DD07C *b, Col800DD07C color) {
+    *a = color;
+    *b = color;
+}
+
 static inline void Trail_VecSet(Vec_E1D48 *o, f32 x, f32 y, f32 z) {
     o->x = x;
     o->y = y;
@@ -988,25 +993,24 @@ void fn_800DD07C(char *arg0, char *arg1, f32 farg0, f32 farg1) {
     Vec_E1D48 out;
     Vec_E1D48 *pup = &up;
     Vec_E1D48 *pp = &p;
-    f32 step;
-    f32 ang;
+    s32 i;
     s32 n;
     s32 prev;
-    s32 i;
     s32 idx;
+    f32 step;
+    f32 ang;
+    Col800DD07C both;
 
     if (!(*(u32 *)arg1 & 0x20000)) {
         colA = *(Col800DD07C *)(arg1 + 0x4C);
         colB = *(Col800DD07C *)(arg1 + 0x50);
     } else {
-        Col800DD07C both = *(Col800DD07C *)(arg1 + 0x4C);
+        both = *(Col800DD07C *)(arg1 + 0x4C);
         colA = both;
         colB = both;
     }
     if (*(u32 *)arg1 & 0x80000) {
-        pup->x = 0.0f;
-        pup->y = 1.0f;
-        pup->z = 0.0f;
+        Trail_VecSet(pup, 0.0f, 1.0f, 0.0f);
     } else {
         Trail_VecSub((Vec_E1D48 *)(*(char **)(arg0 + 0x24) + 0xC), (Vec_E1D48 *)(*(char **)(arg0 + 0x28) + 0xC), &v);
         Trail_VecNormalize(&v, pup);
