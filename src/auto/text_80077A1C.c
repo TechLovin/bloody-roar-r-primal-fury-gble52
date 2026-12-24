@@ -356,6 +356,7 @@ u32 *fn_80077E88(void *a, u8 *b, u32 *c) {
     }
     case 6: {
         u8 *obj;
+        s32 kind;
         s32 x;
         s32 y;
         s32 z;
@@ -382,7 +383,8 @@ u32 *fn_80077E88(void *a, u8 *b, u32 *c) {
         } else {
             z = (z << 8) / *(s32 *)(obj + 0x218);
         }
-        switch ((s32)c[0]) {
+        kind = c[0];
+        switch (kind) {
         case 6:
             fn_8002B07C(obj, c[1], x, y, z, 0);
             break;
@@ -504,7 +506,8 @@ u32 *fn_80077E88(void *a, u8 *b, u32 *c) {
         c += 2;
         break;
     }
-    case 17:
+    case 17: {
+        u8 *obj;
         c = fn_8006CC18(a, b, &p58, c);
         if (*(s32 *)(lbl_801A8D78 + 0x58) > 1000) {
             return scriptPtr(a, c[0]);
@@ -512,11 +515,13 @@ u32 *fn_80077E88(void *a, u8 *b, u32 *c) {
         if (*(u32 *)(lbl_801A8D78 + 0x54) != *p58) {
             return scriptPtr(a, c[0]);
         }
-        if (*(u8 **)(lbl_801A8D78 + 0x860) != NULL && (*(u32 *)(*(u8 **)(lbl_801A8D78 + 0x860) + 0x128) & 2)) {
+        obj = *(u8 **)(lbl_801A8D78 + 0x860);
+        if (obj != NULL && (*(u32 *)(obj + 0x128) & 2)) {
             return scriptPtr(a, c[0]);
         }
         c++;
         break;
+    }
     case 18: {
         s32 table;
         s32 entry;
@@ -533,14 +538,11 @@ u32 *fn_80077E88(void *a, u8 *b, u32 *c) {
         *(s32 *)(b + 0x54) = r;
         c += 5;
         break;
-    case 20: {
-        u32 index;
+    case 20:
         c = fn_8006CDC0(a, b, &p58, &p54, c);
-        index = c[0];
-        *(s32 *)(b + 0x54) = fn_800CAE94((void *)*p58, *p54, index);
+        *(s32 *)(b + 0x54) = fn_800CAE94((void *)*p58, *p54, c[0]);
         c++;
         break;
-    }
     case 21:
         c = fn_8006CC18(a, b, &p58, c);
         r = fn_8001A3C4((s32)c, *p58);
