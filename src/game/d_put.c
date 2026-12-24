@@ -115,6 +115,19 @@ static inline void *EffHeapAllocB(EffHeap *heap, u32 size) {
     return cur;
 }
 
+static inline void *EffHeapReserve(u32 size) {
+    u8 *base = sEffHeap.base;
+    u8 **curp;
+    u8 *cur;
+    u8 *end = (cur = *(curp = &sEffHeap.cur)) + size;
+    if ((u32)(end - base) > 0x40000) {
+        return NULL;
+    }
+    sEffHeap.cur = end;
+    sEffHeap.used = sEffHeap.cur - sEffHeap.base;
+    return cur;
+}
+
 typedef struct EffList { u32 flags; EffNode *head0; EffNode *tail0; EffNode *head1; EffNode *tail1; } EffList;
 typedef struct { s16 r, g, b, a; } T8_800A;
 typedef struct { u8 r, g, b, a; } T4_800A;
@@ -3978,7 +3991,6 @@ void fn_800ACF38(f32 *p, s32 arg1, s8 arg2, s8 arg3, s16 arg4, f32 a) {
 }
 
 void fn_800AD040(f32 *pos, u32 *dataA, f32 *dataB, u8 count, u32 arg4, s32 arg5, u16 flags, f32 f1, f32 f2) {
-    typedef struct { f32 u, v; } EffUV;
     extern EffList *lbl_801FF70C;
     EffNode *node;
     u32 i;
@@ -3992,12 +4004,12 @@ void fn_800AD040(f32 *pos, u32 *dataA, f32 *dataB, u8 count, u32 arg4, s32 arg5,
     node->pos[2] = pos[2];
     if (flags & 0x200) {
         if (!(flags & 0x100)) {
-            node->dataA = (u32 *)EffHeapAllocA(&sEffHeap, (count + 2) * 4);
+            node->dataA = (u32 *)EffHeapAllocB(&sEffHeap, (n = count + 2) * 4);
             if (node->dataA == NULL) {
                 node->active = 0;
                 return;
             }
-            for (i = 0; i < count + 2; i++) {
+            for (i = 0; i < n; i++) {
                 node->dataA[i] = dataA[i];
             }
         } else {
@@ -4009,14 +4021,14 @@ void fn_800AD040(f32 *pos, u32 *dataA, f32 *dataB, u8 count, u32 arg4, s32 arg5,
             } else {
                 n = count + 2;
             }
-            node->dataB = (f32 *)EffHeapAllocA(&sEffHeap, n * sizeof(EffUV));
+            node->dataB = (f32 *)EffHeapAllocB(&sEffHeap, n * 8);
             if (node->dataB == NULL) {
                 node->active = 0;
                 return;
             }
             for (i = 0; i < n; i++) {
-                ((EffUV *)node->dataB)[i].u = ((EffUV *)dataB)[i].u;
-                ((EffUV *)node->dataB)[i].v = ((EffUV *)dataB)[i].v;
+                node->dataB[i * 2] = dataB[i * 2];
+                node->dataB[i * 2 + 1] = dataB[i * 2 + 1];
             }
         } else {
             node->dataB = NULL;
