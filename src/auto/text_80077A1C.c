@@ -241,6 +241,11 @@ extern u8 lbl_80200009;
 
 #define VM_BASE (*(s32 *)(*(u8 **)((u8 *)a + 0x10) + 0x5C))
 
+typedef struct Operand77E88 {
+    u32 hi : 16;
+    u32 lo : 16;
+} Operand77E88;
+
 typedef struct ModelSet77E88 {
     u8 pad0[0x10];
     u32 *tables[9];
@@ -248,8 +253,280 @@ typedef struct ModelSet77E88 {
     s32 count;
 } ModelSet77E88;
 
-u32 *fn_80077E88(void *a, void *b, u32 *c)
-{
+u32 *fn_80077E88(void *a, u8 *b, u32 *c) {
+    extern u32 *fn_800D8B2C(void *, u32, u32, s32, s32, u32 *);
+    extern void fn_8002B07C(void *, s32, s32, s32, s32, s32);
+    extern void fn_8002B688(void *, s32, s32, s32, s32, s32);
+    extern void fn_8002B2E4(void *, s32, s32, s32, s32, s32);
+    extern void fn_8002B50C(void *, s32, s32, s32, s32, s32);
+    extern void fn_8002B90C(void *, s32, s32, s32, s32, s32);
+    extern void fn_8002B7C0(void *, s32, s32, s32, s32, s32);
+    extern void fn_800C9A70(void);
+    extern void fn_800C9AA4(void);
+    extern void fn_800C9C24(void);
+    extern void fn_800C9D50(void);
+    extern void *fn_80010210(void *, s32, s32);
+    extern s32 *fn_80010700(s32 *, s32);
+    extern s32 GObj_Create(s32, s32, s32);
+    extern void fn_801631CC(s32, s32, s32);
+    extern void fn_80012F8C(void *, void *);
+    extern void fn_80013C70(void *, s32, s32);
+    extern s32 fn_800CA500(s32, void *, s32, s32, s32);
+    extern s32 fn_800CAC80(void *, s32, s32, s32);
+    extern s32 fn_800CAE94(void *, s32, u32);
+    extern void fn_80012E54(void *, u32);
+    extern void GObj_SetupGXLink(s32, void *, u8, u8);
+    extern s32 fn_8001A3C4(s32, s32);
+    s32 *p58;
+    s32 *p54;
+    s32 pad[14];
+    s32 r;
+
+    switch ((*c >> 16) & 0xFF) {
+    case 0: {
+        u32 w;
+        c = fn_8006CDC0(a, b, &p58, &p54, c);
+        w = *c++;
+        c = fn_800D8B2C(a, w >> 16, w & 0xFFFF, *p58, *p54, c);
+        break;
+    }
+    case 1:
+        c = fn_8006CC18(a, b, &p58, c);
+        *(s32 *)(lbl_801A8D78 + 0x868) = *p58;
+        c = lbl_8019AF10[c[0] & 0xFFFF](a, 0, c + 1);
+        break;
+    case 2:
+        c = fn_8006CDC0(a, b, &p58, &p54, c);
+        *(s32 *)(lbl_801A8D78 + 0x868) = *p58;
+        *(s32 *)(lbl_801A8D78 + 0x86C) = *p54;
+        c = lbl_8019AF10[c[0] & 0xFFFF](a, 0, c + 1);
+        break;
+    case 3:
+        c = fn_8006CDC0(a, b, &p58, &p54, c);
+        *(s32 *)(lbl_801A8D78 + 0x868) = *p58;
+        *(s32 *)(lbl_801A8D78 + 0x86C) = *p54;
+        c = fn_8006CC18(a, b, &p58, c);
+        *(s32 *)(lbl_801A8D78 + 0x870) = *p58;
+        c = lbl_8019AF10[c[0] & 0xFFFF](a, 0, c + 1);
+        break;
+    case 6: {
+        u8 *obj;
+        s32 x;
+        s32 y;
+        s32 z;
+        c = fn_8006CC18(a, b, &p58, c);
+        obj = (u8 *)*p58;
+        if (!(*(s32 *)((u8 *)lbl_801AA188 + 4) & 8)) {
+            return c += 5;
+        }
+        x = c[2];
+        y = c[3];
+        z = c[4];
+        if (x < 0) {
+            x = *(s32 *)(obj + 0x270) / *(s32 *)(obj + 0x218) - 4;
+        } else {
+            x = (x << 8) / *(s32 *)(obj + 0x218);
+        }
+        if (y < 0) {
+            y = *(s32 *)(obj + 0x26C) / *(s32 *)(obj + 0x218);
+        } else {
+            y = (y << 8) / *(s32 *)(obj + 0x218);
+        }
+        if (z < 0) {
+            z = 4;
+        } else {
+            z = (z << 8) / *(s32 *)(obj + 0x218);
+        }
+        switch ((s32)c[0]) {
+        case 6:
+            fn_8002B07C(obj, c[1], x, y, z, 0);
+            break;
+        case 1:
+            fn_8002B688(obj, c[1], x, y, z, 0);
+            break;
+        case 2:
+        case 3:
+            fn_8002B2E4(obj, c[1], x, y, z, 0);
+            break;
+        case 4:
+            fn_8002B50C(obj, c[1], x, y, z, 0);
+            break;
+        case 7:
+            fn_8002B90C(obj, c[1], x, y, z, 0);
+            break;
+        case 5:
+            fn_8002B7C0(obj, c[1], x, y, z, 0);
+            break;
+        }
+        c += 5;
+        break;
+    }
+    case 8:
+        fn_800C9A70();
+        c++;
+        break;
+    case 9:
+        fn_800C9AA4();
+        c++;
+        break;
+    case 10:
+        c = fn_8006CDC0(a, b, &p58, &p54, c);
+        fn_80010210(c, *p58, *p54 | 1);
+        *(s32 **)(b + 0x5C) += 1;
+        break;
+    case 11: {
+        s32 *o;
+        s32 n;
+        c = fn_8006CDC0(a, b, &p58, &p54, c);
+        if (*p54 < 0) {
+            n = 1;
+        } else {
+            n = *p54;
+        }
+        while (1) {
+            if (fn_80010700((s32 *)*p58, n) == NULL) {
+                break;
+            }
+            o = fn_80010700((s32 *)*p58, n);
+            o[0] |= c[0];
+            o[0] &= ~c[1];
+            o[0x2C / 4] = GObj_Create(0x8000, 0x1E, 0);
+            fn_801631CC(o[0x2C / 4], lbl_80200009, o[0x30 / 4]);
+            fn_80012F8C((void *)o[0x2C / 4], o);
+            if (*p54 > 0) {
+                break;
+            }
+            n++;
+        }
+        c += 2;
+        break;
+    }
+    case 12: {
+        s32 *o;
+        s32 n;
+        c = fn_8006CDC0(a, b, &p58, &p54, c);
+        if (*p54 < 0) {
+            n = 1;
+        } else {
+            n = *p54;
+        }
+        while (1) {
+            o = fn_80010700((s32 *)*p58, n);
+            if (o == NULL) {
+                break;
+            }
+            o[0] |= c[0];
+            o[0] &= ~c[1];
+            o[0x2C / 4] = GObj_Create(0x8000, 0x1E, 0);
+            fn_801631CC(o[0x2C / 4], lbl_80200009, o[0x30 / 4]);
+            fn_80012F8C((void *)o[0x2C / 4], o);
+            fn_80013C70(o, c[2], c[3]);
+            if (*p54 > 0) {
+                break;
+            }
+            n++;
+        }
+        c += 4;
+        break;
+    }
+    case 13:
+        fn_800C9C24();
+        c++;
+        break;
+    case 14:
+        fn_800C9D50();
+        c++;
+        break;
+    case 15:
+        c = fn_8006CC18(a, b, &p58, c);
+        r = fn_800CA500(*p58, (void *)(VM_BASE + c[0]), c[1], c[2], c[3]);
+        *(s32 *)(b + 0x4C) = r;
+        *(s32 *)(b + 0x54) = r;
+        c += 4;
+        break;
+    case 16: {
+        ModelSet77E88 *set;
+        s32 i;
+        c = fn_8006CC18(a, b, &p58, c);
+        set = (ModelSet77E88 *)*p58;
+        for (i = 0; i < set->count; i++) {
+            GObj_SetupGXLink(*(s32 *)(*(u8 **)(set->parts34[i] + 4) + 0x2C), (void *)fn_80012E54, c[0], c[1]);
+        }
+        c += 2;
+        break;
+    }
+    case 17:
+        c = fn_8006CC18(a, b, &p58, c);
+        if (*(s32 *)(lbl_801A8D78 + 0x58) > 1000) {
+            return (u32 *)(VM_BASE + c[0]);
+        }
+        if (*(u32 *)(lbl_801A8D78 + 0x54) != *p58) {
+            return (u32 *)(VM_BASE + c[0]);
+        }
+        if (*(u8 **)(lbl_801A8D78 + 0x860) != NULL && (*(u32 *)(*(u8 **)(lbl_801A8D78 + 0x860) + 0x128) & 2)) {
+            return (u32 *)(VM_BASE + c[0]);
+        }
+        c++;
+        break;
+    case 18: {
+        u8 *t;
+        c = fn_8006CDC0(a, b, &p58, &p54, c);
+        t = (u8 *)*p58 + c[0] * 4;
+        (*(s32 **)(t + 0x10))[c[1]] = *p54;
+        c += 2;
+        break;
+    }
+    case 19:
+        r = fn_800CAC80((void *)(VM_BASE + c[1]), c[2], c[3], c[4]);
+        *(s32 *)(b + 0x4C) = r;
+        *(s32 *)(b + 0x54) = r;
+        c += 5;
+        break;
+    case 20:
+        c = fn_8006CDC0(a, b, &p58, &p54, c);
+        *(s32 *)(b + 0x54) = fn_800CAE94((void *)*p58, *p54, c[0]);
+        c++;
+        break;
+    case 21:
+        c = fn_8006CC18(a, b, &p58, c);
+        r = fn_8001A3C4((s32)c, *p58);
+        *(s32 *)(b + 0x4C) = r;
+        *(s32 *)(b + 0x54) = r;
+        while (1) {
+            u32 v = *c;
+            if ((v & 0xFF000000) && (v & 0xFF0000) && (v & 0xFF00) && (v & 0xFF)) {
+                c++;
+            } else {
+                break;
+            }
+        }
+        c++;
+        break;
+    case 22:
+        c = fn_8006CDC0(a, b, &p58, &p54, c);
+        c += 6;
+        break;
+    case 23:
+        c = fn_8006CC18(a, b, &p58, c);
+        c += 7;
+        break;
+    case 24:
+        c = fn_8006CDC0(a, b, &p58, &p54, c);
+        c += 8;
+        break;
+    case 25:
+        c = fn_8006CC18(a, b, &p58, c);
+        c += 9;
+        break;
+    case 26:
+        c = fn_8006CDC0(a, b, &p58, &p54, c);
+        c += 10;
+        break;
+    case 27:
+        c = fn_8006CC18(a, b, &p58, c);
+        c += 11;
+        break;
+    }
     return c;
 }
 
