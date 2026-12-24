@@ -240,12 +240,20 @@ static inline void setVtxDescList(s32 *list) {
     }
 }
 
-static inline s32 effIsLine(u8 type) {
-    return type == 1 || type == 2 || type == 6;
+typedef struct EffTex { u16 id; } EffTex;
+
+static inline void effXluBegin(EffTex *tex, u8 *node) {
+    void fn_80013BC4(void);
+    if (tex->id == 0 && (node[7] & 0xF0)) {
+        fn_80013BC4();
+    }
 }
 
-static inline s32 effIsUntexturedXlu(u16 *tex, u8 *node) {
-    return *tex == 0 && (node[7] & 0xF0);
+static inline void effXluEnd(EffTex *tex, u8 *node) {
+    void fn_80013B80(void);
+    if (tex->id == 0 && (node[7] & 0xF0)) {
+        fn_80013B80();
+    }
 }
 
 typedef struct Unk911F8 { struct Unk911F8 *prev; struct Unk911F8 *next; s32 a; u32 flags; s32 (*cb)(void); } Unk911F8;
@@ -4526,16 +4534,18 @@ void fn_800AE6FC(u8 *arg0, u32 arg1) {
     void *HSD_CObjGetViewingMtxPtr();
     void *HSD_CObjGetCurrent();
     void fn_800A561C(s32, s32);
-    void fn_800A497C(s32, s32, s32, s32, s32);
-    void GXLoadPosMtxImm(void *, s32);
-    void GXSetLineWidth(u32, u32);
-    void GXBegin(s32, s32, s32);
     void HSD_StateInvalidate(s32);
+    void fn_80013B80(void);
+    void fn_80013BC4(void);
     void GXSetTevSwapModeTable(s32, s32, s32, s32, s32);
     void GXSetTevSwapMode(s32, s32, s32);
     void GXSetTevDirect(s32);
     void fn_800AD4FC(void *, void *, u8);
+    void fn_800AD608(void *, void *, u8);
+    void fn_800ADC38(void *, void *, u8);
+    void fn_800ADECC(void *, void *, u8);
     void fn_800AE160(void *, void *, u8);
+    void fn_800AE328(void *, void *, u8);
     u8 *node;
     u8 prev;
     void *p;
@@ -4562,36 +4572,33 @@ void fn_800AE6FC(u8 *arg0, u32 arg1) {
                 }
                 switch (node[6]) {
                 case 1:
-                    if (prev != 1 && prev != 2 && prev != 6) {
-                        fn_800A497C(0, 0, 0, 0, 0);
-                        GXLoadPosMtxImm(p, 0);
-                        GXSetLineWidth(node[7], 5);
-                        GXBegin(0xA8, 0, 2);
-                    }
-                    GXPosition3f32_(*(f32 *)(node + 8), *(f32 *)(node + 0xC), *(f32 *)(node + 0x10));
-                    GXWGFifoF.u32 = *(u32 *)(node + 0x20);
-                    GXTexCoord2f32_(0.0f, 0.0f);
-                    GXPosition3f32_(*(f32 *)(node + 0x14), *(f32 *)(node + 0x18), *(f32 *)(node + 0x1C));
-                    GXWGFifoF.u32 = *(u32 *)(node + 0x24);
-                    GXTexCoord2f32_(0.0f, 0.0f);
+                    effDrawLine(node, p, prev);
                     break;
                 case 2:
                     fn_800AD4FC(node, p, prev);
                     break;
                 case 3:
-                    effDraw3(node, p, prev);
+                    if (effIsUntexturedXlu((u16 *)(node + 0x26), node)) fn_80013BC4();
+                    fn_800AD608(node, p, prev);
+                    if (effIsUntexturedXlu((u16 *)(node + 0x26), node)) fn_80013B80();
                     break;
                 case 4:
-                    effDraw4(node, p, prev);
+                    if (effIsUntexturedXlu((u16 *)(node + 0x16), node)) fn_80013BC4();
+                    fn_800ADC38(node, p, prev);
+                    if (effIsUntexturedXlu((u16 *)(node + 0x16), node)) fn_80013B80();
                     break;
                 case 5:
-                    effDraw5(node, p, prev);
+                    if (effIsUntexturedXlu((u16 *)(node + 0x16), node)) fn_80013BC4();
+                    fn_800ADECC(node, p, prev);
+                    if (effIsUntexturedXlu((u16 *)(node + 0x16), node)) fn_80013B80();
                     break;
                 case 6:
                     fn_800AE160(node, p, prev);
                     break;
                 case 7:
-                    effDraw7(node, p, prev);
+                    if (effIsUntexturedXlu((u16 *)(node + 0x26), node)) fn_80013BC4();
+                    fn_800AE328(node, p, prev);
+                    if (effIsUntexturedXlu((u16 *)(node + 0x26), node)) fn_80013B80();
                     break;
                 }
             }
