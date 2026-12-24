@@ -65,16 +65,17 @@ extern void cb(s32, s32);
 extern void* __OSSetInterruptHandler(s16, void*);
 extern s32 strlen(char *);
 extern volatile u32 __PIRegs[] : 0xCC003000;
-#pragma push
-#pragma auto_inline on
-#pragma inline_depth(2)
-#pragma dont_inline on
-#pragma pop
-#pragma push
-#pragma auto_inline on
-#pragma inline_depth(2)
-#pragma dont_inline on
-#pragma pop
+static inline s32 IsChannelOpened(s32 chID) {
+    if (chID <= 0 || chID >= 0x10) {
+        lbl_801FFC08 = 0xE;
+    } else {
+        if (lbl_801D1120[chID].unk2 & 2) {
+            return 1;
+        }
+        return 0;
+    }
+    return 0;
+}
 void callbackEventStream(s32 arg0, u32 arg1) {
     Slot801D1120 *s = lbl_801D1120;
     if (arg1 == 0x10) {
