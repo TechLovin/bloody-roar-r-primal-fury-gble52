@@ -241,7 +241,7 @@ static inline s32 editIsOpen(u32 *in10) {
     editOutput.wait = 10;
     return 0;
 }
-St80026 lbl_801AB6B0;
+extern St80026 lbl_801AB6B0;
 void fn_80026218(u32 arg0) {
     extern St80026 lbl_801AB6B0;
     extern void fn_80026454();
@@ -1262,7 +1262,7 @@ void fn_800288C4(u8 *arg0, void *arg1, u32 *arg2) {
 
     fl = &lbl_801AB6B0.fC;
     f = lbl_8017D658;
-    if (editIsCurrent(arg0)) {
+    if (dbgIsCurrent(arg0)) {
         arg2 = fn_8006CC18(arg0, arg1, &tmp, arg2);
         v[0] = (s16)(arg2[0] >> 16);
         v[1] = (s16)arg2[0];
@@ -1271,10 +1271,10 @@ void fn_800288C4(u8 *arg0, void *arg1, u32 *arg2) {
         fn_800263C0();
         if (*fl & 0x30) {
             sprintf(buf, f + 0x500, v[0], v[1], v[2], v[3]);
-            editAppendText(buf);
+            dbgAppendText(buf);
             return;
         }
-        r = editFindEntry(arg2);
+        r = dbgFindEntry(arg2);
         if (r != 0) {
             if (r > 0) {
                 sprintf(buf, f + 0x524, v[0], v[1], v[2], v[3]);
@@ -1288,7 +1288,7 @@ void fn_800288C4(u8 *arg0, void *arg1, u32 *arg2) {
             sel = 0;
             e = (u8 *)&lbl_801AB6B0 + fn_80026218((u32)arg2);
             in10 = &lbl_801A8C34[10];
-            while (editIsOpen(in10)) {
+            while (dbgIsOpen(in10)) {
                 fn_8000885C(0x10, 0x60, 0);
                 fn_80008910(lbl_80200420, lbl_80200424);
                 fn_800088F4(0xFF, 0xFF, 0xFF, 0xFF);
