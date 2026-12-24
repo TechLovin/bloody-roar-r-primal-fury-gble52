@@ -326,10 +326,10 @@ u32 *fn_80079284(void *a0, u8 *a1, u32 *p) {
     extern void *memcpy(void *, const void *, u32);
     u32 *a;
     u32 *b;
-    f32 pad[3];
-    f32 (*tbl)[2] = lbl_801AC888;
-    u32 *q;
     u32 *t;
+    u32 *q;
+    f32 (*tbl)[2] = &lbl_801AC888[0];
+    f32 pad[3];
     switch ((u8)(*p >> 16)) {
     case 0:
         p = fn_8006CDC0(a0, a1, &a, &b, p);
