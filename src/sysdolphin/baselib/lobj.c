@@ -525,12 +525,6 @@ static inline HSD_LObj *get_active_by_id(HSD_LObj **active_lights, s32 id) {
     }
     return NULL;
 }
-static inline HSD_LObj *get_active_by_index(HSD_LObj **active_lights, s32 i) {
-    if (i >= 0 && i < 8) {
-        return active_lights[i];
-    }
-    return NULL;
-}
 static inline HSD_LObj *get_light_in_slot(HSD_LObj **slot, s32 i) {
     if (i >= 0 && i < 8) {
         return *slot;
