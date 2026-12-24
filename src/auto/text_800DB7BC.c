@@ -279,21 +279,6 @@ void GXBegin(u32, u32, u16);
 typedef struct { f32 x, y, z; } V3_DE148;
 typedef struct { u8 pad[0x2c]; V3_DE148 *v; u8 r, g, b, a; } S_DE148;
 typedef struct { u8 pad[0x14]; S_DE148 *e; s16 cnt; s16 mod; s16 n; s16 cur; u8 pad2[2]; s16 sel; u8 pad3[8]; f32 t; f32 alpha; } O_DE148;
-
-static inline void lerpV3(V3_DE148 *r, V3_DE148 *a, V3_DE148 *b, f32 t) {
-    r->x = t * (b->x - a->x) + a->x;
-    r->y = t * (b->y - a->y) + a->y;
-    r->z = t * (b->z - a->z) + a->z;
-}
-
-typedef struct { f32 v[3]; } Vec3f_DE148;
-
-static inline void lerpVec3f(Vec3f_DE148 *r, V3_DE148 *b, V3_DE148 *a, f32 t) {
-    r->v[0] = t * (b->x - a->x) + a->x;
-    r->v[1] = t * (b->y - a->y) + a->y;
-    r->v[2] = t * (b->z - a->z) + a->z;
-}
-
 typedef struct V3 { f32 x, y, z; } V3;
 
 static inline void trail_vtx(V3 *p, u8 alpha, f32 s, f32 t) {
@@ -1525,13 +1510,13 @@ void fn_800DE42C(O_DE148 *o) {
                 a0 = n0->a * o->alpha;
                 a1 = n1->a * o->alpha;
             }
-            GXPosition3f32(p0[0], pp0[1], pp0[2]);
+            GXPosition3f32(pp0[0], pp0[1], pp0[2]);
             GXColor4u8(n0->r, n0->g, n0->b, a0);
-            GXProject(pp0[0], pp0[1], pp0[2], view, proj, vp, &sx, &sy, &sz);
+            GXProject(p0[0], pp0[1], pp0[2], view, proj, vp, &sx, &sy, &sz);
             GXTexCoord2f32(sx / 640.0f, sy / 480.0f);
-            GXPosition3f32(p1[0], pp1[1], pp1[2]);
+            GXPosition3f32(pp1[0], pp1[1], pp1[2]);
             GXColor4u8(n1->r, n1->g, n1->b, a1);
-            GXProject(pp1[0], pp1[1], pp1[2], view, proj, vp, &sx, &sy, &sz);
+            GXProject(p1[0], pp1[1], pp1[2], view, proj, vp, &sx, &sy, &sz);
             GXTexCoord2f32(sx / 640.0f, sy / 480.0f);
             idx = (idx + 1) % o->mod;
         }
@@ -3435,14 +3420,12 @@ extern f32 lbl_802014F8;
 f32 fn_800E3468(char *arg0, f32 *arg1, char *arg2) {
     f32 m[3][4];
     f32 v[3];
+    u32 z;
     s16 x;
     s16 y;
-    u32 z;
     s16 px;
     s16 py;
-    s32 k;
     s32 i;
-    s32 ang;
     u32 ref;
     f32 len;
     f32 res;
@@ -3469,10 +3452,9 @@ f32 fn_800E3468(char *arg0, f32 *arg1, char *arg2) {
         res -= 0.1f;
     }
     r = len / 2.0f;
-    for (i = 0, ang = 0x2000; i < 4; i++, ang += 0x4000) {
-        k = (ang + 2) >> 2;
-        px = x + (s16)(r * lbl_801FF46C[(k + 0x1000) & 0x3FFF]);
-        py = y + (s16)(r * lbl_801FF46C[k & 0x3FFF]);
+    for (i = 0; i < 4; i++) {
+        px = x + (s16)(r * tblCos(i * 0x4000 + 0x2000));
+        py = y + (s16)(r * tblSin(i * 0x4000 + 0x2000));
         if (px < *(f32 *)(arg2 + 0xC) || px > *(f32 *)(arg2 + 0x10) || py < *(f32 *)(arg2 + 0x14) || py > *(f32 *)(arg2 + 0x18)) {
             res -= 0.075f;
         } else {
@@ -3482,10 +3464,9 @@ f32 fn_800E3468(char *arg0, f32 *arg1, char *arg2) {
             }
         }
     }
-    for (i = 0, ang = 0; i < 8; i++, ang += 0x2000) {
-        k = (ang + 2) >> 2;
-        px = x + (s16)(len * lbl_801FF46C[(k + 0x1000) & 0x3FFF]);
-        py = y + (s16)(len * lbl_801FF46C[k & 0x3FFF]);
+    for (i = 0; i < 8; i++) {
+        px = x + (s16)(len * tblCos(i * 0x2000));
+        py = y + (s16)(len * tblSin(i * 0x2000));
         if (px < *(f32 *)(arg2 + 0xC) || px > *(f32 *)(arg2 + 0x10) || py < *(f32 *)(arg2 + 0x14) || py > *(f32 *)(arg2 + 0x18)) {
             res -= 0.075f;
         } else {
