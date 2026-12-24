@@ -101,17 +101,15 @@ static inline void *EffHeapAllocA(EffHeap *heap, u32 size) {
 }
 
 static inline void *EffHeapAllocB(EffHeap *heap, u32 size) {
+    u8 *base = sEffHeap.base;
     u8 **curp;
     u8 *cur;
-    u8 *end;
-    u8 *base = sEffHeap.base;
-    cur = *(curp = &sEffHeap.cur);
-    end = cur + size;
+    u8 *end = (cur = *(curp = &sEffHeap.cur)) + size;
     if ((u32)(end - base) > 0x40000) {
         return NULL;
     }
-    sEffHeap.cur = end;
-    sEffHeap.used = sEffHeap.cur - sEffHeap.base;
+    *curp = end;
+    sEffHeap.used = *curp - sEffHeap.base;
     return cur;
 }
 
@@ -3585,66 +3583,42 @@ void fn_800AB8D0(f32 *verts, u32 *colors, u16 count, u8 type, u16 flags) {
 }
 
 void fn_800ABDBC(u16 arg0, f32 *p, f32 *q, s32 arg3, u32 arg4, s32 arg5, f32 *arg6, u16 arg7, f32 scale) {
-    extern u8 lbl_801AEEC0[];
-    extern u32 *lbl_801FF70C;
-    s32 pad[2];
-    u8 *pool = lbl_801AEEC0;
-    u8 *r = (u8 *)fn_800AB49C(3);
-    if (r != 0) {
-        *(f32 *)(r + 8) = p[0];
-        *(f32 *)(r + 0xC) = p[1];
-        *(f32 *)(r + 0x10) = p[2];
-        *(f32 *)(r + 0x14) = q[0];
-        *(f32 *)(r + 0x18) = q[1];
-        *(s32 *)(r + 0x1C) = arg3;
-        if ((arg7 & 0x200) && arg6 != 0) {
-            u32 n = (arg7 & 0x400) ? 1 : 4;
-            u32 cur = *(u32 *)(pool + 0x68);
-            u32 end = cur + n * 8;
-            u32 i;
-            if (end - *(u32 *)(pool + 0x64) > 0x40000) {
-                cur = 0;
+    EffSprite *node;
+    u32 i;
+    u32 n;
+    node = (EffSprite *)fn_800AB49C(3);
+    if (node != NULL) {
+        node->pos[0] = p[0];
+        node->pos[1] = p[1];
+        node->pos[2] = p[2];
+        node->size[0] = q[0];
+        node->size[1] = q[1];
+        node->color = arg3;
+        if ((arg7 & 0x200) && arg6 != NULL) {
+            if (arg7 & 0x400) {
+                n = 1;
             } else {
-                *(u32 *)(pool + 0x68) = end;
-                *(s32 *)(pool + 0x6C) = *(u32 *)(pool + 0x68) - *(u32 *)(pool + 0x64);
+                n = 4;
             }
-            *(u32 *)(r + 0x20) = cur;
-            if (*(u32 *)(r + 0x20) == 0) {
-                r[6] = 0;
+            node->uv = (f32 *)EffHeapReserve(n * 8);
+            if (node->uv == NULL) {
+                node->active = 0;
                 return;
             }
             for (i = 0; i < n; i++) {
-                *(f32 *)(*(u32 *)(r + 0x20) + i * 8) = arg6[i * 2];
-                *(f32 *)(*(u32 *)(r + 0x20) + i * 8 + 4) = arg6[i * 2 + 1];
+                node->uv[i * 2] = arg6[i * 2];
+                node->uv[i * 2 + 1] = arg6[i * 2 + 1];
             }
         } else {
-            *(u32 *)(r + 0x20) = 0;
+            node->uv = NULL;
         }
-        *(u16 *)(r + 0x24) = arg0;
-        *(u16 *)(r + 0x26) = arg4;
-        *(s32 *)(r + 0x28) = arg5;
-        *(f32 *)(r + 0x2C) = scale;
-        *(u16 *)(r + 4) = arg7 & 0xFEFF;
-        r[7] = arg4 >> 24;
-        if (lbl_801FF70C != NULL && r != NULL) {
-            if (lbl_801FF70C[0] & 1) {
-                if (lbl_801FF70C[3] != 0) {
-                    *(u32 *)lbl_801FF70C[4] = (u32)r;
-                    lbl_801FF70C[4] = (u32)r;
-                    return;
-                }
-                lbl_801FF70C[4] = (u32)r;
-                lbl_801FF70C[3] = (u32)r;
-                return;
-            }
-            if (lbl_801FF70C[1] != 0) {
-                *(u32 *)lbl_801FF70C[2] = (u32)r;
-                lbl_801FF70C[2] = (u32)r;
-                return;
-            }
-            lbl_801FF70C[2] = (u32)r;
-            lbl_801FF70C[1] = (u32)r;
-        }
+        node->h24 = arg0;
+        node->h26 = arg4;
+        node->w28 = arg5;
+        node->scale = scale;
+        node->flags = arg7 & 0xFEFF;
+        node->hi = arg4 >> 24;
+        Q800AB8D0_append((Obj800AB8D0 *)node);
     }
 }
 
