@@ -903,15 +903,29 @@ s32 fn_80044850(s32 *arg0, void *arg1, f32 *arg2) {
     return 1;
 }
 
-static inline void camVecSet(f32 *out, f32 x, f32 y, f32 z) {
-    out[0] = x;
-    out[1] = y;
-    out[2] = z;
+static inline void camVecSet(CamVec *out, f32 x, f32 y, f32 z) {
+    out->x = x;
+    out->y = y;
+    out->z = z;
 }
 
-/* The point between b (t = 0) and a (t = 1). */
-static inline void camVecMix(CamVec *out, CamVec *a, CamVec *b, f32 t) {
-    camVecSet((f32 *)out, t * (a->x - b->x) + b->x, t * (a->y - b->y) + b->y, t * (a->z - b->z) + b->z);
+static inline void camVecCopy(CamVec *out, CamVec *a) {
+    out->x = a->x;
+    out->y = a->y;
+    out->z = a->z;
+}
+
+static inline void camVecCross(CamVec *out, CamVec *a, CamVec *b) {
+    f32 x = a->y * b->z - a->z * b->y;
+    f32 y = a->z * b->x - a->x * b->z;
+    f32 z = a->x * b->y - a->y * b->x;
+    out->x = x;
+    out->y = y;
+    out->z = z;
+}
+
+static inline f32 camVecLength(CamVec *v) {
+    return PSVECMag(v);
 }
 
 static inline f32 camVecDot(CamVec *a, CamVec *b) {
