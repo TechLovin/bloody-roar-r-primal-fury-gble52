@@ -1513,6 +1513,26 @@ static inline void vec_normalize(V3_8014D028 *src, V3_8014D028 *dst) {
     PSVECScale(src, dst, mag);
 }
 
+static inline f32 vec_normalize_len(V3_8014D028 *src, V3_8014D028 *dst) {
+    volatile f32 y;
+    f64 guess;
+    f32 mag = lbl_80201BE8 / (lbl_80201C04 + PSVECDotProduct(src, src));
+    if (mag > lbl_80201BD8) {
+        guess = __frsqrte((f64) mag);
+        guess = lbl_80201BF0 * guess * (lbl_80201C08 - guess * guess * mag);
+        guess = lbl_80201BF0 * guess * (lbl_80201C08 - guess * guess * mag);
+        guess = lbl_80201BF0 * guess * (lbl_80201C08 - guess * guess * mag);
+        y = (f32) (mag * guess);
+        mag = y;
+    }
+    PSVECScale(src, dst, mag);
+    return mag;
+}
+
+static inline void vec_scale(V3_8014D028 *src, V3_8014D028 *dst, f32 scale) {
+    PSVECScale(src, dst, scale);
+}
+
 void resolveIKJoint1(void *arg0) {
     extern void PSMTXMultVec(void *, void *, void *);
     extern void PSVECAdd(void *, void *, void *);
@@ -1761,7 +1781,7 @@ void resolveIKJoint2(void *arg0) {
     PSVECScale(&xAxis, &xAxis, robj->value * xScale);
     PSVECAdd(&parentPos, &xAxis, &pos);
     PSVECSubtract(&eff->position, &pos, &xAxis);
-    PSVECScale(&xAxis, &xAxis, ik_sqrtf(lbl_80201BE8 / (lbl_80201C04 + PSVECDotProduct(&xAxis, &xAxis))));
+    PSVECScale(&xAxis, &xAxis, ik_rsqrtf(PSVECDotProduct(&xAxis, &xAxis)));
     {
         IKRObj *lower = HSD_RObjGetByType(jobj->robj, 0x20000000, 5);
         IKRObj *upper = HSD_RObjGetByType(jobj->robj, 0x20000000, 6);
