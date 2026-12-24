@@ -270,7 +270,7 @@ s32 fn_8001469C(ArObj *a, ArObj *b, s32 n) {
     ArSub *ds, *ss;
     u8 *t;
     u32 nf;
-    s32 idx;
+    int idx;
     a->flags = b->flags;
     a->f0C = b->f0C;
     a->f18 = b->f18;
@@ -309,9 +309,9 @@ s32 fn_8001469C(ArObj *a, ArObj *b, s32 n) {
     }
     node = a->hdr->nodes;
     for (k = 0; k < a->hdr->count; k++, node++) {
-        s16 no = node->idx;
+        s32 no = node->idx;
         idx = no;
-        if (idx < 0) continue;
+        if (no < 0) continue;
         if (map != 0 && idx < map[0]) {
             idx = map[idx + 1];
             if (idx < 0) continue;
