@@ -102,7 +102,8 @@ static inline float exp2_inline(float x, const float *tbl) {
     if (*(int *)&scale < -0x7F) return 0.0f;
     *(int *)&scale += 0x7F;
     *(int *)&scale <<= 23;
-    return scale * (0.75f + (0.25f + f * (f * (f * (f * (f * (f * (f * (f * (f * tbl[0x224 / 4] + tbl[0x220 / 4]) + tbl[0x21C / 4]) + tbl[0x218 / 4]) + tbl[0x214 / 4]) + tbl[0x210 / 4]) + tbl[0x20C / 4]) + tbl[0x208 / 4]) + tbl[0x204 / 4])));
+    r = f * (f * (f * (f * (f * (f * (f * (f * (f * tbl[0x224 / 4] + tbl[0x220 / 4]) + tbl[0x21C / 4]) + tbl[0x218 / 4]) + tbl[0x214 / 4]) + tbl[0x210 / 4]) + tbl[0x20C / 4]) + tbl[0x208 / 4]) + tbl[0x204 / 4]);
+    return scale * (0.75f + (0.25f + r));
 }
 #pragma pop
 
