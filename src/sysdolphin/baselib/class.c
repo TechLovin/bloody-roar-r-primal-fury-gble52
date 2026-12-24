@@ -232,15 +232,16 @@ void hsdFreeMemPiece(void *arg0, int arg1) {
     }
 }
 
-void _hsdClassAlloc(S5AF0C *arg0) {
-    extern s32 hsdAllocMemPiece(s32);
-    if ((u32)hsdAllocMemPiece(arg0->id) != 0) {
-        arg0->cur = arg0->cur + 1;
-        if (arg0->cur <= arg0->max) {
-        } else {
+void *_hsdClassAlloc(S5AF0C *arg0) {
+    void *piece = hsdAllocMemPiece(arg0->id);
+
+    if (piece != NULL) {
+        arg0->cur++;
+        if (arg0->cur > arg0->max) {
             arg0->max = arg0->cur;
         }
     }
+    return piece;
 }
 
 extern void **lbl_801FFFA8;
