@@ -2027,11 +2027,8 @@ static inline s32 selectStage_800512BC(s32 *arg0) {
     if (arg0[9] >= arg0[7]) {
         arg0[9] = 0;
     }
-    {
-        Fn50F90Ent *ents = (Fn50F90Ent *)lbl_801A8C74;
-        if ((ents[arg0[13]].unk28 & 0x300) && fn_80051174(arg0) != 0) {
-            return 1;
-        }
+    if ((getPadTrigger_800512BC((Fn50F90Ent *)lbl_801A8C74, arg0[13]) & 0x300) && fn_80051174(arg0) != 0) {
+        return 1;
     }
     return 0;
 }
