@@ -101,7 +101,7 @@ void fn_8002354C(s32 a0, s32 a1, s32 a2, s32 a3, s32 a4, s32 a5);
 extern void *fn_8003CE54(s32, s32, s32, s32, s32, s32, s32);
 void fn_80051E30(s32);
 s32 fn_800249A8(s32 unused);
-extern u8 lbl_801A8C74[];
+extern Fn50F90Ent lbl_801A8C74[];
 extern s32 fn_800083E8(s32);
 extern void *memset(void *, int, u32);
 void *fn_8003CE54(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5, s32 arg6);
