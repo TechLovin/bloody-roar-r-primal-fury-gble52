@@ -2283,12 +2283,13 @@ void fn_801774F8(Fn7F8Src *arg0, u8 *arg1) {
     }
 }
 
-static inline void BitReader_ReadTree(void *reader, s32 isSigned, s32 scale) {
-    BitReader *r = reader;
-    HuffTree *tree = (HuffTree *)r->tree;
+static inline void BitReader_ReadTree(BitReader *reader, s32 isSigned, s32 scale) {
+    HuffTree *tree = (HuffTree *)reader->tree;
+    BitReader *r;
     lbl_802000E8 = isSigned;
     lbl_802000EC = scale;
     tree->count = 0x100;
+    r = reader;
     if (r->unk4 != 0) {
         tree->root = fn_801715D0((s32 *)tree, r);
     } else {
