@@ -745,12 +745,12 @@ static inline void dispFormAppSRT(HSD_Particle *p, u32 *form) {
         } else {
             f32 lx, ly, lz;
             f32 m00, m01, m02, m10, m11, m12;
-            m00 = lbl_801FCC98.proj[1] * p->appsrt->mmtx[0][0] + lbl_801FCC98.proj[2];
-            m01 = lbl_801FCC98.proj[1] * p->appsrt->mmtx[0][1] + lbl_801FCC98.proj[2];
-            m02 = lbl_801FCC98.proj[1] * p->appsrt->mmtx[0][2] + lbl_801FCC98.proj[2];
-            m10 = lbl_801FCC98.proj[3] * p->appsrt->mmtx[1][0] + lbl_801FCC98.proj[4];
-            m11 = lbl_801FCC98.proj[3] * p->appsrt->mmtx[1][1] + lbl_801FCC98.proj[4];
-            m12 = lbl_801FCC98.proj[3] * p->appsrt->mmtx[1][2] + lbl_801FCC98.proj[4];
+            m00 = projection[1] * p->appsrt->mmtx[0][0] + projection[2];
+            m01 = projection[1] * p->appsrt->mmtx[0][1] + projection[2];
+            m02 = projection[1] * p->appsrt->mmtx[0][2] + projection[2];
+            m10 = projection[3] * p->appsrt->mmtx[1][0] + projection[4];
+            m11 = projection[3] * p->appsrt->mmtx[1][1] + projection[4];
+            m12 = projection[3] * p->appsrt->mmtx[1][2] + projection[4];
             if (p->kind & 4) {
                 calcTornadoLastPos((u8 *) p, &lx, &ly, &lz);
                 dx = m00 * (p->pos.x - lx) + m01 * (p->pos.y - ly) + m02 * (p->pos.z - lz);
