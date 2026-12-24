@@ -15,6 +15,9 @@ extern char HSD_GObj_JObjCallback[];
 typedef struct { s32 w[5]; } Fn97778A;
 typedef struct { s32 w[14]; } Fn97778C;
 typedef struct { Fn97778A a; Fn97778A b; Fn97778C c; } Fn97778Tbl;
+static inline s16 Camera_GetFlagID(u32 flags) {
+    return (flags & 0xFFFF00) >> 8;
+}
 extern void *fn_8009E05C(s32, f32 *, f32 *, f32, f32, f32);
 typedef struct { s16 mode; s16 pad2; s16 s4; u16 flags; f32 f8; f32 fC; f32 f10; u8 pad14[0xC]; s32 i20; } Fn96F38A;
 extern void fn_800A76F0(s16, s16);
@@ -476,15 +479,11 @@ u16 fn_8009775C(s16 arg0) {
     return (u16) lbl_801FF69C;
 }
 
-void *fn_80097778(s32 arg0, s32 arg1, u32 arg2) {
+void *fn_80097778(u64 arg0, u32 arg2) {
     extern Fn97778Tbl lbl_80179DA8;
     extern s16 lbl_801FF69C;
     extern u32 lbl_801FF6A4;
     extern u8 lbl_8020000B;
-    extern s32 lbl_8020101C, lbl_80201020, lbl_80201024, lbl_80201028;
-    extern s32 lbl_8020102C, lbl_80201030, lbl_80201034, lbl_80201038;
-    extern s32 lbl_8020103C, lbl_80201040, lbl_80201044, lbl_80201048;
-    extern s32 lbl_8020104C, lbl_80201050, lbl_80201054, lbl_80201058;
     extern void *fn_8009EE9C(u8, s32, s32);
     extern void HSD_CObjSetScissor(s32, s16 *);
     extern void HSD_CObjSetViewport(s32, s16 *);
@@ -497,7 +496,7 @@ void *fn_80097778(s32 arg0, s32 arg1, u32 arg2) {
     s32 h;
     u8 *e;
     s32 r30;
-    s16 t;
+    s32 type;
     h = GObj_Create(0, 0, 0x80);
     r30 = fn_800B3660((char *)&c, (s32)&a, (s32)&b);
     fn_801631CC(h, lbl_8020000B, r30);
@@ -507,19 +506,18 @@ void *fn_80097778(s32 arg0, s32 arg1, u32 arg2) {
         e = fn_8009EE9C(5, h, r30);
     }
     if (arg2 & 0x80000000) {
-        t = (arg2 >> 8) & 0xFFFF;
-        *(s16 *)(e + 4) = t;
+        *(s16 *)(e + 4) = (s16)((arg2 & 0xFFFF00) >> 8);
     } else {
         lbl_801FF69C++;
         *(s16 *)(e + 4) = lbl_801FF69C;
     }
     GObj_SetupGXLinkMax(h, fn_800B3454, 10);
-    *(s32 *)(h + 0x20) = arg0;
-    *(s32 *)(h + 0x24) = arg1;
+    *(u64 *)(h + 0x20) = arg0;
     if (arg2 & 0x40000000) {
         *(u16 *)(e + 6) |= 2;
     }
-    switch ((u8)arg2) {
+    type = arg2 & 0xFF;
+    switch (type) {
     case 1:
         HSD_GObj_SetupProc(h, fn_8009727C, 0);
         break;
@@ -527,45 +525,39 @@ void *fn_80097778(s32 arg0, s32 arg1, u32 arg2) {
         HSD_GObj_SetupProc(h, fn_800972B4, 0);
         break;
     case 0x10: {
-        s32 v0[2], v1[2];
-        v0[0] = lbl_8020101C; v0[1] = lbl_80201020;
-        v1[0] = lbl_80201024; v1[1] = lbl_80201028;
-        HSD_CObjSetScissor(r30, (s16 *)v0);
-        HSD_CObjSetViewport(r30, (s16 *)v1);
+        s16 scissor[4] = { 0, 320, 0, 240 };
+        s16 viewport[4] = { 0, 320, 0, 240 };
+        HSD_CObjSetScissor(r30, scissor);
+        HSD_CObjSetViewport(r30, viewport);
         HSD_GObj_SetupProc(h, fn_80097244, 0);
         break;
     }
     case 0x11: {
-        s32 v0[2], v1[2];
-        v0[0] = lbl_8020102C; v0[1] = lbl_80201030;
-        v1[0] = lbl_80201034; v1[1] = lbl_80201038;
-        HSD_CObjSetScissor(r30, (s16 *)v0);
-        HSD_CObjSetViewport(r30, (s16 *)v1);
+        s16 viewport[4] = { 320, 640, 0, 240 };
+        s16 scissor[4] = { 320, 640, 0, 240 };
+        HSD_CObjSetScissor(r30, scissor);
+        HSD_CObjSetViewport(r30, viewport);
         HSD_GObj_SetupProc(h, fn_8009727C, 0);
         break;
     }
     case 0x12: {
-        s32 v0[2], v1[2];
-        v0[0] = lbl_8020103C; v0[1] = lbl_80201040;
-        v1[0] = lbl_80201044; v1[1] = lbl_80201048;
-        HSD_CObjSetScissor(r30, (s16 *)v0);
-        HSD_CObjSetViewport(r30, (s16 *)v1);
+        s16 viewport[4] = { 0, 320, 240, 480 };
+        s16 scissor[4] = { 0, 320, 240, 480 };
+        HSD_CObjSetScissor(r30, scissor);
+        HSD_CObjSetViewport(r30, viewport);
         HSD_GObj_SetupProc(h, fn_800972B4, 0);
         break;
     }
     case 0x13: {
-        s32 v0[2], v1[2];
-        v0[0] = lbl_8020104C; v0[1] = lbl_80201050;
-        v1[0] = lbl_80201054; v1[1] = lbl_80201058;
-        HSD_CObjSetScissor(r30, (s16 *)v0);
-        HSD_CObjSetViewport(r30, (s16 *)v1);
+        s16 viewport[4] = { 320, 640, 240, 480 };
+        s16 scissor[4] = { 320, 640, 240, 480 };
+        HSD_CObjSetScissor(r30, scissor);
+        HSD_CObjSetViewport(r30, viewport);
         HSD_GObj_SetupProc(h, fn_80097244, 0);
         break;
     }
     case 0x80:
         lbl_801FF6A4 = r30;
-        HSD_GObj_SetupProc(h, fn_80097714, 0);
-        break;
     case 0x81:
         HSD_GObj_SetupProc(h, fn_80097714, 0);
         break;
@@ -577,8 +569,6 @@ void *fn_80097778(s32 arg0, s32 arg1, u32 arg2) {
         break;
     case 0:
         lbl_801FF6A4 = r30;
-        HSD_GObj_SetupProc(h, fn_80097244, 0);
-        break;
     default:
         HSD_GObj_SetupProc(h, fn_80097244, 0);
         break;
