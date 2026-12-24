@@ -16,8 +16,7 @@ s32 GetFontCode(u16 c) {
             lo = c & 0xFF;
             row = c >> 8;
             lo -= 0x40;
-            row -= 0x88;
-            row *= 0xBC;
+            row = (row - 0x88) * 0xBC;
             if (lo >= 0x40) lo--;
             if (lo >= 0xBC) return 0;
             return row + lo + 0x2BE;
@@ -26,8 +25,7 @@ s32 GetFontCode(u16 c) {
             lo = c & 0xFF;
             row = c >> 8;
             lo -= 0x40;
-            row -= 0x81;
-            row *= 0xBC;
+            row = (row - 0x81) * 0xBC;
             if (lo >= 0x40) lo--;
             if (lo >= 0xBC) return 0;
             return lbl_8019F5A0[row + lo];
@@ -38,44 +36,44 @@ s32 GetFontCode(u16 c) {
     return 0;
 }
 
-void Decode(u8 *src, u8 *dst) {
-    u32 *flags = (u32 *)(src + 0x10);
-    s32 out = 0;
-    u32 bits = 0;
-    s32 end = *(s32 *)(src + 4);
-    s32 lp = *(s32 *)(src + 8);
-    s32 dp = *(s32 *)(src + 0xC);
-    u32 cur;
+void Decode(u8 *s, u8 *d) {
+    int i, j, k, p, q, r7, r25, cnt, os;
+    unsigned flag, code;
+
+    os = *(int *)(s + 0x4);
+    r7 = *(int *)(s + 0x8);
+    r25 = *(int *)(s + 0xC);
+    q = 0;
+    flag = 0;
+    p = 16;
+
     do {
-        if (bits == 0) {
-            cur = *flags++;
-            bits = 32;
+        if (flag == 0) {
+            code = *(u32 *)(s + p);
+            p += sizeof(u32);
+            flag = sizeof(u32) * 8;
         }
-        if (cur & 0x80000000) {
-            dst[out++] = src[dp++];
+
+        if (code & 0x80000000) {
+            d[q++] = s[r25++];
         } else {
-            s32 v = (src[lp] << 8) | src[lp + 1];
-            s32 len = v >> 12;
-            s32 from = out - (v & 0xFFF);
-            lp += 2;
-            if (len == 0) {
-                len = src[dp++] + 0x12;
+            j = s[r7] << 8 | s[r7 + 1];
+            r7 += sizeof(u16);
+            k = q - (j & 0x0fff);
+            cnt = j >> 12;
+            if (cnt == 0) {
+                cnt = s[r25++] + 0x12;
             } else {
-                len += 2;
+                cnt += 2;
             }
-            if (len > 0) {
-                s32 n = len;
-                u8 *d = dst + out;
-                for (; n > 0; n--) {
-                    *d++ = dst[from - 1];
-                    from++;
-                    out++;
-                }
+            for (i = 0; i < cnt; i++, q++, k++) {
+                d[q] = d[k - 1];
             }
         }
-        cur <<= 1;
-        bits--;
-    } while (out < end);
+
+        code <<= 1;
+        flag--;
+    } while (q < os);
 }
 
 /* dolphin/os/OSFont.c: 0x800F919C-0x800F91F4. Imported from Gauntlet Dark Legacy, source by sabishii-bit's decomp (dolphin/os/OSFont.c), names as in this project. */
