@@ -1387,100 +1387,61 @@ void fn_800288C4(u8 *arg0, void *arg1, u32 *arg2) {
 }
 
 void fn_80028DA4(u8 *arg0, void *arg1, u32 *arg2) {
-    extern St80026 lbl_801AB6B0;
     extern char lbl_8017D658[];
     extern char lbl_801FDEA8;
     extern char lbl_801FDEC4;
     extern char lbl_801FDED4;
     extern f32 lbl_80200420;
     extern f32 lbl_80200424;
-    extern s32 lbl_801FDE9C;
-    extern s32 fn_80026218(u32);
     extern int sprintf(char *, char *, ...);
-    extern void strcat(u8 *, char *);
-    extern void strcpy(u8 *, char *);
-    St80026 *s = &lbl_801AB6B0;
-    s32 *fl = &s->fC;
-    char *f = lbl_8017D658;
+    char *f;
+    EditState *s;
     s32 *tmp;
     s32 gap;
     s32 orig[4];
     s32 v[4];
     char buf[0x80];
-    s32 pad[8];
-    s32 i;
     s32 r;
-    s32 ok;
-    u8 *p;
-    s32 sel;
-    s32 *vp;
-    u32 *in10;
     u8 *e;
-    p = *(u8 **)(*(u8 **)(arg0 + 0x10) + 0x38);
-    if ((s->fC & 0x80) && p != 0 && s->f8 == *(s32 *)(p + 4)) {
-        ok = 1;
-    } else {
-        ok = 0;
-    }
-    if (ok) {
+    u32 *in10;
+    s32 *vp;
+    s32 sel;
+    s32 i;
+
+    s = &editState;
+    f = lbl_8017D658;
+    if (isCurrent80026(s, arg0)) {
         arg2 = fn_8006CC18(arg0, arg1, &tmp, arg2);
-        v[0] = (s16)(arg2[0] >> 16);
-        v[1] = (s16)arg2[0];
-        v[2] = (s16)(arg2[1] >> 16);
-        v[3] = (s16)arg2[1];
+        unpackHalves4(v, arg2);
         fn_800263C0();
-        if (*fl & 0x30) {
+        if (editState.fC & 0x30) {
             sprintf(buf, f + 0x590, v[0], v[1], v[2], v[3]);
-            if (s->f520 < 0) {
-                s->f520 = 0;
-                strcpy((u8 *)s->f524, buf);
-                return;
-            }
-            strcat(s->f524, buf);
+            appendText80026(s, buf);
             return;
         }
-        if (lbl_801FDE9C >= 0 && (s->fC & 2)) {
-            u32 *q = (u32 *)s;
-            s->fC |= 4;
-            r = -1;
-            for (i = 0; i < s->f18; i++) {
-                if (q[8] == (u32)arg2) {
-                    r = i + 1;
-                    goto found;
-                }
-                q++;
-            }
-            r = -1;
-found:;
-        } else {
-            r = 0;
-        }
+        r = stateFindEntry(s, arg2);
         if (r != 0) {
             if (r > 0) {
                 sprintf(buf, f + 0x5B4, v[0], v[1], v[2], v[3]);
             }
         } else {
-            orig[0] = v[0];
             vp = v;
-            orig[1] = v[1];
-            orig[2] = v[2];
-            orig[3] = v[3];
+            copyValues4(orig, v);
             sel = 0;
-            e = (u8 *)s + fn_80026218((u32)arg2);
+            e = editAddEntry(arg2);
             in10 = &lbl_801A8C34[10];
             while (chk80029284(s, in10)) {
                 fn_8000885C(0x10, 0x60, 0);
                 fn_80008910(lbl_80200420, lbl_80200424);
                 fn_800088F4(0xFF, 0xFF, 0xFF, 0xFF);
-                if (in10[-1] & 0x100) {
-                    if (in10[-2] & 3) {
-                        if (in10[-2] & 1) {
-                            vp[sel] = vp[sel] - 1;
+                if (lbl_801A8C34[9] & 0x100) {
+                    if (lbl_801A8C34[8] & 3) {
+                        if (lbl_801A8C34[8] & 1) {
+                            vp[sel]--;
                         } else {
-                            vp[sel] = vp[sel] + 1;
+                            vp[sel]++;
                         }
-                        arg2[0] = ((u16)v[1]) | (v[0] << 16);
-                        arg2[1] = ((u16)v[3]) | (v[2] << 16);
+                        packHalves4(arg2, v);
                         e[0x420] |= 1;
                     }
                 } else if (*in10 & 1) {
@@ -1494,12 +1455,8 @@ found:;
                         sel = 0;
                     }
                 } else if (*in10 & 0x800) {
-                    v[0] = orig[0];
-                    v[1] = orig[1];
-                    v[2] = orig[2];
-                    v[3] = orig[3];
-                    arg2[0] = ((u16)v[1]) | (v[0] << 16);
-                    arg2[1] = ((u16)v[3]) | (v[2] << 16);
+                    copyValues4(v, orig);
+                    packHalves4(arg2, v);
                     e[0x420] &= ~1;
                 }
                 if (e[0x420] & 1) {
@@ -1521,7 +1478,7 @@ found:;
                     } else {
                         fn_800088F4(0xFF, 0xFF, 0xFF, 0xFF);
                     }
-                    fn_80008924(&lbl_801FDEA8, vp[i]);
+                    fn_80008924(&lbl_801FDEA8, v[i]);
                     fn_800088F4(0xFF, 0xFF, 0xFF, 0xFF);
                     if (i != 3) {
                         fn_80008924(&lbl_801FDED4);
