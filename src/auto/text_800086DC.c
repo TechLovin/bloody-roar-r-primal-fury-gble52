@@ -39,7 +39,7 @@ static inline int hexnib(u8 c) {
 }
 
 typedef struct { char pad[0x18]; f32 lh; } A2_9420;
-extern s32 fn_80009420(void *, int *, void *);
+s32 fn_80009420();
 void fn_8000900C(void);
 extern s32 fn_80008924(const char *, ...);
 extern void fn_8000878C(void);
@@ -357,29 +357,27 @@ s32 fn_80009420(void *s, int *colp, void *a2) {
     char *str = (char *)s;
     u8 *col = (u8 *)colp;
     A2_9420 *arg2 = (A2_9420 *)a2;
-    Obj8958 *o = &lbl_801A8958;
     int i;
     int tmp;
     if (str == 0) {
-        return (s32)o->k;
+        return (s32)lbl_801A8958.k;
     }
-    i = 0;
-    for (; str[i] != 0; i++) {
+    for (i = 0; str[i] != 0; i++) {
         switch (str[i]) {
         case '#':
             i++;
             switch (str[i]) {
             case 'l':
-                o->k = lbl_801FF480;
-                o->l = lbl_801FF484;
-                o->g = lbl_801FF488;
-                o->h = lbl_801FF48C;
+                lbl_801A8958.k = lbl_801FF480;
+                lbl_801A8958.l = lbl_801FF484;
+                lbl_801A8958.g = lbl_801FF488;
+                lbl_801A8958.h = lbl_801FF48C;
                 break;
             case 's':
-                lbl_801FF480 = o->k;
-                lbl_801FF484 = o->l;
-                lbl_801FF488 = o->g;
-                lbl_801FF48C = o->h;
+                lbl_801FF480 = lbl_801A8958.k;
+                lbl_801FF484 = lbl_801A8958.l;
+                lbl_801FF488 = lbl_801A8958.g;
+                lbl_801FF48C = lbl_801A8958.h;
                 break;
             default:
                 *(int *)col = lbl_8017B7F8[str[i] & 7];
@@ -387,32 +385,30 @@ s32 fn_80009420(void *s, int *colp, void *a2) {
             }
             continue;
         case '\n':
-            o->k = o->g;
-            o->l = o->l + arg2->lh;
+            lbl_801A8958.k = lbl_801A8958.g;
+            lbl_801A8958.l += arg2->lh;
             continue;
         case '\\':
             i++;
             switch (str[i]) {
             case 'c':
-            case 'C': {
-                char *p = str + i;
-                col[0] = hexnib((u8)p[2]) + hexnib((u8)p[1]) * 16;
-                col[1] = hexnib((u8)p[4]) + hexnib((u8)p[3]) * 16;
-                col[2] = hexnib((u8)p[6]) + hexnib((u8)p[5]) * 16;
-                i += 6;
+            case 'C':
+                col[0] = hexnib(str[i + 2]) + hexnib(str[i + 1]) * 16;
+                col[1] = hexnib(str[i + 4]) + hexnib(str[i + 3]) * 16;
+                col[2] = hexnib(str[i + 6]) + hexnib(str[i + 5]) * 16;
                 col[3] = 0xFF;
+                i += 6;
                 break;
-            }
             case 'n':
-                o->k = o->g;
-                o->l = o->l + arg2->lh;
+                lbl_801A8958.k = lbl_801A8958.g;
+                lbl_801A8958.l += arg2->lh;
                 break;
             }
         default:
             tmp = *(int *)col;
-            o->k = o->k + fn_800090CC(str[i], (void *)&tmp, (Ent8D70 *)arg2, o->k, o->l + o->h);
-            continue;
+            lbl_801A8958.k += fn_800090CC(str[i], (u8 *)&tmp, (Ent8D70 *)arg2, lbl_801A8958.k, lbl_801A8958.l + lbl_801A8958.h);
+            break;
         }
     }
-    return (s32)o->k;
+    return (s32)lbl_801A8958.k;
 }
