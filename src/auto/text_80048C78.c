@@ -653,11 +653,6 @@ s32 fn_800498EC(char *arg0, s32 *arg1, f32 *arg2) {
     return 0;
 }
 
-extern f32 lbl_80200950;
-extern f32 lbl_80200964;
-extern f32 lbl_8020098C;
-extern f32 lbl_80200990;
-extern f32 lbl_80200994;
 s32 fn_80049C80(ShardWork *work, u32 arg1) {
     ShardPart *part;
     s32 active;
