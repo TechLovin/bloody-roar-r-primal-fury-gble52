@@ -181,9 +181,9 @@ void HSD_GXInit(void) {
     s32 sp8;
     s32 *p;
     s32 i;
-    GXInitLightPos(spC, lbl_80201C3C, lbl_80201C40, lbl_80201C40);
-    GXInitLightDir(spC, lbl_80201C3C, lbl_80201C40, lbl_80201C40);
-    GXInitLightAttn(spC, lbl_80201C3C, lbl_80201C40, lbl_80201C40, lbl_80201C3C, lbl_80201C40, lbl_80201C40);
+    GXInitLightPos(spC, 1.0f, 0.0f, 0.0f);
+    GXInitLightDir(spC, 1.0f, 0.0f, 0.0f);
+    GXInitLightAttn(spC, 1.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f);
     p = &sp8;
     sp8 = lbl_801FF1BC;
     GXInitLightColor(spC, p);
