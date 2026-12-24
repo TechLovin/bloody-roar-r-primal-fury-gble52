@@ -90,6 +90,25 @@ static inline s32 searchEntry80026(St80026 *s, u32 *arg0) {
     return 0;
 }
 
+static inline u32 getEntry80026(St80026 *s, s32 i) {
+    return s->w[0][i];
+}
+
+static inline s32 findEntry80029284(St80026 *s, u32 *arg0) {
+    extern s32 lbl_801FDE9C;
+    s32 i;
+    if (lbl_801FDE9C >= 0 && (s->fC & 2)) {
+        s->fC |= 4;
+        for (i = 0; i < s->f18; i++) {
+            if (getEntry80026(s, i) == (u32)arg0) {
+                return i + 1;
+            }
+        }
+        return -1;
+    }
+    return 0;
+}
+
 static inline void appendText80026(St80026 *s, char *buf) {
     extern void strcat(u8 *, char *);
     extern void strcpy(u8 *, char *);
@@ -321,7 +340,6 @@ void fn_80026758(u8 *arg0, s32 arg1, u32 *arg2) {
     s32 *fl;
     u8 *e;
     St80026 *s;
-    s32 bc;
     s32 r;
     u32 orig;
 
@@ -329,8 +347,7 @@ void fn_80026758(u8 *arg0, s32 arg1, u32 *arg2) {
     fl = &s->fC;
     if (isEditTarget(s, arg0)) {
         a = (s16)(arg2[1] >> 16);
-        bc = fixedToPercent(arg2[1]);
-        b = bc;
+        b = fixedToPercent(arg2[1]);
         fn_800263C0();
         if (*fl & 0x30) {
             sprintf(buf, "anm_atktouch(%d,LCM(%d))\n", a, b);
@@ -344,10 +361,10 @@ void fn_80026758(u8 *arg0, s32 arg1, u32 *arg2) {
             }
         } else {
             a0 = a;
-            b0 = bc;
+            b0 = b;
             sel = 0;
             e = (u8 *)s + ((s32 (*)(u32 *))fn_80026218)(arg2);
-            orig = packAtkTouch(a, bc);
+            orig = packAtkTouch(a, b);
             in10 = &lbl_801A8C34[10];
             while (chk80029284(s, in10)) {
                 fn_8000885C(0x10, 0x60, 0);
@@ -1466,7 +1483,7 @@ found:;
 }
 
 void fn_80029284(u8 *arg0, void *arg1, u32 *arg2) {
-    extern St80026 lbl_801AB6B0[];
+    extern St80026 lbl_801AB6B0;
     extern char lbl_8017D658[];
     extern char lbl_801FDEA8;
     extern char lbl_801FDEC4;
@@ -1491,7 +1508,7 @@ void fn_80029284(u8 *arg0, void *arg1, u32 *arg2) {
     s32 sel;
     s32 i;
 
-    s = lbl_801AB6B0;
+    s = &lbl_801AB6B0;
     fl = &s->fC;
     f = lbl_8017D658;
     if (isSelected80026(s, arg0)) {
@@ -1504,7 +1521,7 @@ void fn_80029284(u8 *arg0, void *arg1, u32 *arg2) {
             appendText80026(s, buf);
             return;
         }
-        r = searchEntry80026(s, arg2);
+        r = searchEntry80026(&lbl_801AB6B0, arg2);
         if (r != 0) {
             if (r > 0) {
                 sprintf(buf, f + 0x60C, v[0], v[1]);
