@@ -974,9 +974,9 @@ end:
 extern s32 lbl_801AC170[];
 extern s32 lbl_801AC180[];
 void fn_80058130(void *, void *, s32);
-s32 fn_8005A43C(void *, char *);
-s32 fn_80059DF4(void *, void *);
-s32 fn_8005A23C(A23CSel *, A23CObj *);
+s32 fn_8005A43C();
+s32 fn_80059DF4();
+s32 fn_8005A23C();
 typedef void (*Fn55BD0)(void *, void *, s32);
 
 static inline s32 checkAbort55BD0(s32 *a, u8 *b) {
@@ -1039,14 +1039,9 @@ static inline s32 hasNextScene55BD0(void) {
 }
 
 #pragma push
-s32 fn_80055BD0(void *arg0, void *arg1, s32 arg2) {
-    s32 *p;
-    s32 **pp;
+s32 fn_80055BD0(s32 *a, u8 *b, s32 c) {
     s32 n;
     s32 j;
-    s32 c = arg2;
-    u8 *b = arg1;
-    s32 *a = arg0;
     if (checkAbort55BD0(a, b) != 0) {
         return -1;
     }
@@ -1096,23 +1091,6 @@ s32 fn_80055BD0(void *arg0, void *arg1, s32 arg2) {
         if (*(s32 *)(b + 0x164) != 0) {
             *(s32 *)(b + 0x164) -= 1;
         } else {
-            p = (s32 *)(b + 0x154);
-            pp = (s32 **)((u8 *)&lbl_801AAFF8 + 0x664);
-            for (j = 0; j < 2; j++) {
-                (*pp)[0xD] = 12;
-                (*pp)[0xE] = *p;
-                (*pp)[0x11] = 0x10000000;
-                fn_800083E8(0x100);
-                (*pp)[0xD] = 11;
-                (*pp)[0xE] = *p;
-                (*pp)[0x11] = 0x20000000;
-                fn_800083E8(0x100);
-                (*pp)[0xD] = 0x18;
-                (*pp)[0xE] = *p;
-                (*pp)[0xF] = 0x26;
-                fn_800083E8(0x100);
-                p++;
-            }
             if (hasNextScene55BD0()) {
                 ((Fn55BD0)fn_80059DF4)(a, b, c);
                 a[2] = 5;
