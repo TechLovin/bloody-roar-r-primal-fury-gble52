@@ -909,9 +909,12 @@ static inline void angleToDir(f32 *out, f32 *ang) {
     s32 a = ((s32)(lbl_8020128C * ang[0]) + 2) >> 2;
     s32 b = ((s32)(lbl_8020128C * ang[1]) + 2) >> 2;
     f32 s = lbl_801FF46C[a & 0x3FFF];
-    out[0] = lbl_801FF46C[(a + 0x1000) & 0x3FFF];
-    out[1] = s * lbl_801FF46C[(b + 0x1000) & 0x3FFF];
-    out[2] = s * lbl_801FF46C[b & 0x3FFF];
+    f32 x = lbl_801FF46C[(a + 0x1000) & 0x3FFF];
+    f32 y = s * lbl_801FF46C[(b + 0x1000) & 0x3FFF];
+    f32 z = s * lbl_801FF46C[b & 0x3FFF];
+    out[0] = x;
+    out[1] = y;
+    out[2] = z;
     out[3] = ang[3];
 }
 
@@ -923,12 +926,10 @@ void fn_800B86AC(char *arg0, char *arg1, s32 arg2, f32 *arg3) {
     extern s32 fn_80006854(f32, f32);
     extern char lbl_801AA480[];
     extern u8 lbl_801A8D78[];
-    extern f32 *lbl_801FF46C;
     extern char *lbl_801FF778;
     extern f32 lbl_802011F8;
     extern f32 lbl_80201200;
     extern f32 lbl_80201288;
-    extern f32 lbl_8020128C;
     extern f32 lbl_802012B4;
     s16 *p;
     char *q;
@@ -940,8 +941,6 @@ void fn_800B86AC(char *arg0, char *arg1, s32 arg2, f32 *arg3) {
     f32 k;
     f32 y;
     f32 len;
-    s32 a;
-    s32 b;
     u32 flags;
 
     if (*(u32 *)(arg0 + 0x104) != 0 && (*(u32 *)(arg1 + 4) & 0x40000000)) {
@@ -976,18 +975,7 @@ void fn_800B86AC(char *arg0, char *arg1, s32 arg2, f32 *arg3) {
                         if (!(*(u32 *)(arg1 + 4) & 0x20000000)) {
                             v[1] = *(f32 *)(arg1 + 0x54);
                         }
-                        a = ((s32)(lbl_8020128C * v[0]) + 2) >> 2;
-                        b = ((s32)(lbl_8020128C * v[1]) + 2) >> 2;
-                        {
-                            f32 sa = lbl_801FF46C[a & 0x3FFF];
-                            f32 cb = lbl_801FF46C[(b + 0x1000) & 0x3FFF];
-                            f32 ca = lbl_801FF46C[(a + 0x1000) & 0x3FFF];
-                            f32 sb = lbl_801FF46C[b & 0x3FFF];
-                            w[0] = ca;
-                            w[1] = sa * cb;
-                            w[2] = sa * sb;
-                        }
-                        w[3] = v[3];
+                        angleToDir(w, v);
                         fn_800B0BC8(w, m, w);
                         w[0] *= k;
                         w[1] *= k;
