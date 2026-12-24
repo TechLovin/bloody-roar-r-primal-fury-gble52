@@ -13998,10 +13998,15 @@ static inline f32 splineSpeed80152800(f32 *p, f32 t) {
     return fn_8014E7E8(v);
 }
 static inline f32 splineLength80152800(f32 *p, f32 a, f32 b) {
-    f32 step = (b - a) * 0.125f;
-    f32 u = a + step;
-    f32 sum = 0.0f;
+    f32 step;
+    f32 sum;
+    f32 u;
+    f32 fa;
+    f32 fb;
     s32 j;
+    step = (b - a) * 0.125f;
+    u = a + step;
+    sum = 0.0f;
     for (j = 2; j <= 8; j++) {
         if ((j & 1) == 0) {
             sum += 4.0f * splineSpeed80152800(p, u);
@@ -14010,24 +14015,18 @@ static inline f32 splineLength80152800(f32 *p, f32 a, f32 b) {
         }
         u += step;
     }
-    return (step * (sum + splineSpeed80152800(p, a) + splineSpeed80152800(p, b))) / 3.0f;
+    fa = splineSpeed80152800(p, a);
+    fb = splineSpeed80152800(p, b);
+    return (step * (sum + fa + fb)) / 3.0f;
 }
 #pragma inline_depth(2)
 f32 fn_80152800(SplineData *s, f32 x) {
-    extern f32 lbl_80201CB8;
-    extern f32 lbl_80201CBC;
-    extern f32 lbl_80201CC0;
-    extern f32 lbl_80201CC8;
-    extern f32 lbl_80201CD0;
-    extern f32 lbl_80201CE0;
-    extern f32 lbl_80201CE4;
-    extern f32 lbl_80201CE8;
-    extern f32 lbl_80201CEC;
-    s32 i = 0;
+    f32 lo = 0.0f;
+    f32 hi = 1.0f;
     f32 t;
+    s32 i = 0;
     f32 *k;
-    f32 hi = lbl_80201CC0;
-    f32 lo = lbl_80201CD0;
+
     if (x <= lo) {
         return lo;
     }
@@ -14046,69 +14045,22 @@ f32 fn_80152800(SplineData *s, f32 x) {
     case 1:
     case 2:
     case 3: {
-        s32 off = i * 0x14;
         f32 rem = s->scale * (x - s->knots[i]);
-        f32 zero = lbl_80201CD0;
-        f32 z2 = zero;
-        f32 z3 = zero;
-        f32 lim = lbl_80201CE0;
-        f32 c4 = lbl_80201CC8;
-        f32 c2 = lbl_80201CB8;
-        f32 eps = lbl_80201CEC;
-        f32 half = lbl_80201CE8;
-        f32 eighth = lbl_80201CE4;
-        f32 div = lbl_80201CBC;
-        do {
-            f32 d = lo - hi;
-            if (d < zero) d = -d;
-            if (d >= eps) {
-                f32 *p = (f32 *)((u8 *)s->coef + off);
-                f32 sum = lbl_80201CD0;
-                f32 step, u, v, a, b, r;
-                s32 j = 2;
-                t = (lo + hi) * half;
-                step = (t - lo) * eighth;
-                u = lo + step;
-                do {
-                    f32 t2 = u * u;
-                    f32 t3 = t2 * u;
-                    v = p[4] + ((p[3] * u) + ((p[2] * t2) + ((p[0] * (t3 * u)) + (p[1] * t3))));
-                    if (v < zero && v > lim) v = zero;
-                    if ((j & 1) == 0) {
-                        sum += c4 * fn_8014E7E8(v);
-                    } else {
-                        sum += c2 * fn_8014E7E8(v);
-                    }
-                    j++;
-                    u += step;
-                } while (j <= 8);
-                {
-                    f32 t2 = lo * lo;
-                    f32 t3 = t2 * lo;
-                    v = p[4] + ((p[3] * lo) + ((p[2] * t2) + ((p[0] * (t3 * lo)) + (p[1] * t3))));
-                    if (v < z2 && v > lim) v = z2;
-                    a = fn_8014E7E8(v);
-                }
-                {
-                    f32 t2 = t * t;
-                    f32 t3 = t2 * t;
-                    v = p[4] + ((p[3] * t) + ((p[2] * t2) + ((p[0] * (t3 * t)) + (p[1] * t3))));
-                    if (v < z3 && v > lim) v = z3;
-                    b = fn_8014E7E8(v);
-                }
-                r = (step * (sum + a + b)) / div;
-                if (rem < eps + r) {
-                    hi = t;
-                } else {
-                    lo = t;
-                    rem -= r;
-                }
-            } else break;
-        } while (1);
+        while (fabs_80152800(lo - hi) >= 0.0001f) {
+            f32 len;
+            t = (lo + hi) * 0.5f;
+            len = splineLength80152800(s->coef[i], lo, t);
+            if (rem < 0.0001f + len) {
+                hi = t;
+            } else {
+                lo = t;
+                rem -= len;
+            }
+        }
         break;
     }
     }
-    return (t + (f32)i) / ((f32)s->count - lbl_80201CC0);
+    return (t + (f32)i) / ((f32)s->count - 1.0f);
 }
 #pragma inline_depth(smart)
 void fn_80152B90(s32 arg0, s32 arg1) {
