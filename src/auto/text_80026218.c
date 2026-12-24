@@ -165,16 +165,16 @@ static inline u32 packHalves(s32 hi, s32 lo) {
 }
 
 /* command word: type in bits 8-15; second word: from/to frame */
-static inline s32 frameCmdType(u32 *entry) {
-    return (s8)(entry[0] >> 8);
+static inline s8 frameCmdType(u32 *entry) {
+    return entry[0] >> 8;
 }
 
-static inline s32 frameCmdFrom(u32 *entry) {
-    return (s16)(entry[1] >> 16);
+static inline s16 frameCmdFrom(u32 *entry) {
+    return entry[1] >> 16;
 }
 
-static inline s32 frameCmdTo(u32 *entry) {
-    return (s16)entry[1];
+static inline s16 frameCmdTo(u32 *entry) {
+    return entry[1];
 }
 
 /* four signed halfwords, edited as s32 values */
@@ -374,7 +374,6 @@ void fn_80026758(u8 *arg0, s32 arg1, u32 *arg2) {
     char buf[0x80];
     u8 *e;
     u32 orig;
-    u32 *in10;
     s32 sel;
     s32 a0;
     s32 b0;
@@ -401,10 +400,9 @@ void fn_80026758(u8 *arg0, s32 arg1, u32 *arg2) {
             a0 = a;
             b0 = b;
             sel = 0;
-            e = stateAddEntry(s, arg2);
-            orig = packAtkTouch(a, b);
-            in10 = &lbl_801A8C34[10];
-            while (chk80029284(s, in10)) {
+            e = editAddEntry(arg2);
+            orig = packAtkTouch(a0, b0);
+            while (chk80029284(s, &lbl_801A8C34[10])) {
                 fn_8000885C(0x10, 0x60, 0);
                 fn_80008910(9.0f, 12.0f);
                 fn_800088F4(0xFF, 0xFF, 0xFF, 0xFF);
@@ -426,9 +424,9 @@ void fn_80026758(u8 *arg0, s32 arg1, u32 *arg2) {
                         arg2[1] = packAtkTouch(a, b);
                         e[0x420] |= 1;
                     }
-                } else if (*in10 & 3) {
+                } else if (lbl_801A8C34[10] & 3) {
                     sel ^= 1;
-                } else if (*in10 & 0x800) {
+                } else if (lbl_801A8C34[10] & 0x800) {
                     arg2[1] = orig;
                     a = a0;
                     b = b0;
