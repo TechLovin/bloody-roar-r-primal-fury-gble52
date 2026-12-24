@@ -1897,8 +1897,7 @@ static inline void decodePBdc(Fn176State *state, Fn176Plane *planes) {
         int n = plane->f34;
         for (j = 0; j < n; j++) {
             s32 offset = *offsets++;
-            mcplane->val += decodeSOvfSym(reader, state->dcMin, state->dcMax);
-            mcplane->buf[offset * 2] = mcplane->val;
+            mcplane->buf[offset * 2] = mcplane->val += decodeSOvfSym(reader, state->dcMin, state->dcMax);
         }
     }
 }
