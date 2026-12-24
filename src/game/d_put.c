@@ -62,6 +62,27 @@ static inline void *EffAlloc(EffPool *pool, u32 size) {
     return p;
 }
 
+typedef struct EffIdTable { u16 cap; u16 count; u32 *vals; u16 *ids; } EffIdTable;
+typedef struct EffQueue { void *head[8]; void *tail[8]; } EffQueue;
+typedef struct EffHeap { u8 *base; u8 *cur; s32 used; s32 count; } EffHeap;
+
+/* 0x801AEEC0: this file's .bss, addressed from one pooled base */
+static EffIdTable sEffIdTable;
+static EffQueue sEffQueue;
+static u32 sEffFonts[6];
+static EffHeap sEffHeap;
+
+static inline void *EffHeapAlloc(u32 size) {
+    u8 *cur = sEffHeap.cur;
+    u8 *end = cur + size;
+    if ((u32)(end - sEffHeap.base) > 0x40000) {
+        return NULL;
+    }
+    sEffHeap.cur = end;
+    sEffHeap.used = sEffHeap.cur - sEffHeap.base;
+    return cur;
+}
+
 typedef struct EffList { u32 flags; EffNode *head0; EffNode *tail0; EffNode *head1; EffNode *tail1; } EffList;
 typedef struct { s16 r, g, b, a; } T8_800A;
 typedef struct { u8 r, g, b, a; } T4_800A;
@@ -3512,26 +3533,17 @@ void fn_800AB8D0(f32 *verts, u32 *colors, u16 count, u8 type, u16 flags) {
     extern Pool800AB8D0 lbl_801AEEC0;
     extern Q800AB8D0 *lbl_801FF70C;
     extern Obj800AB8D0 *fn_800AB49C();
-    u32 cur, end;
     u32 i;
     Obj800AB8D0 *o;
     u32 n;
-    u32 *curp;
     Pool800AB8D0 *pool = &lbl_801AEEC0;
+    u32 *curp;
     o = fn_800AB49C(2);
     if (o != NULL) {
         if (flags & 0x200) {
             n = count;
             curp = &pool->cur;
-            cur = pool->cur;
-            end = cur + n * 12;
-            if (end - pool->start > 0x40000) {
-                cur = 0;
-            } else {
-                *curp = end;
-                pool->used = *curp - pool->start;
-            }
-            o->v8 = (f32 *)cur;
+            o->v8 = Pool800AB8D0_alloc(pool, curp, n * 12);
             if (o->v8 == NULL) {
                 o->active = 0;
                 return;
@@ -3542,15 +3554,7 @@ void fn_800AB8D0(f32 *verts, u32 *colors, u16 count, u8 type, u16 flags) {
                 o->v8[i * 3 + 2] = verts[i * 3 + 2];
             }
             if (!(flags & 0x100)) {
-                cur = *curp;
-                end = cur + n * 4;
-                if (end - pool->start > 0x40000) {
-                    cur = 0;
-                } else {
-                    *curp = end;
-                    pool->used = *curp - pool->start;
-                }
-                o->vC = (u32 *)cur;
+                o->vC = Pool800AB8D0_alloc(pool, curp, n * 4);
                 if (o->vC == NULL) {
                     o->active = 0;
                     return;
