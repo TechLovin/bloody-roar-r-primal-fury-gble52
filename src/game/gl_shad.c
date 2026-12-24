@@ -465,8 +465,7 @@ static inline void getObjPos(char *obj, F2V *v) {
 typedef struct Joint { char pad[0xA8]; char *jobj; char padAC[8]; } Joint;
 
 static inline void getJointPos(char *obj, s32 idx, F2V *v) {
-    Joint *joints = *(Joint **)(obj + 0x38);
-    f32 (*m)[4] = (f32 (*)[4])(joints[idx].jobj + 0x44);
+    f32 (*m)[4] = (f32 (*)[4])((*(Joint **)(obj + 0x38))[idx].jobj + 0x44);
     v->x = m[0][3];
     v->y = m[1][3];
     v->z = m[2][3];
@@ -564,8 +563,7 @@ s32 fn_8001B978(char *p) {
         if ((*(u32 *)(p + 0x134) & 0x80000) && !(old0 & 0x20000) && (old0 & 0x40000)) {
             fn_8001C1B8(p, 0x40, 0);
         }
-        if ((!(*(u32 *)(p + 0x124) & 0x80) ||
-             *(f32 *)(*(char **)(*(char **)(*(char **)(p + 0x108) + 0x38) + 0x2C4) + 0x60) <= best - 20.0) &&
+        if ((!(*(u32 *)(p + 0x124) & 0x80) || getJointY(*(char **)(p + 0x108), 3) <= best - 20.0) &&
             !(*(u32 *)(p + 0x11C) & 2)) {
             *(u32 *)p |= 0x10;
             *(s32 *)(p + 0x240) = -1;
