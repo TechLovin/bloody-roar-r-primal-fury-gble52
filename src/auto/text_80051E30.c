@@ -1037,7 +1037,6 @@ static inline s32 hasNextScene55BD0(void) {
     }
 }
 
-#pragma push
 s32 fn_80055BD0(s32 *a, u8 *b, s32 c) {
     s32 j;
     s32 n;
