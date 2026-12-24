@@ -98,12 +98,14 @@ s32 fn_80007B64(s32 arg0);
 int fn_8000865C(void);
 s32 fn_8000C738(void);
 void fn_8000A130(char *arg0);
-static inline void timeToCalendar(OSTime time, OSCalendarTime *td) {
-    OSTicksToCalendarTime(time, td);
+static inline void setCountry(s32 country) {
+    *(s32 *)(lbl_801A8D78 + 0x1364) = country;
+    fn_8005AB14(lbl_801AA12C);
+    fn_8005AC58(lbl_801AA12C);
 }
 
-static inline void getCalendarTime(OSCalendarTime *td) {
-    timeToCalendar(OSGetTime(), td);
+static inline void setLanguage(s32 language) {
+    *(s32 *)(lbl_801A8D78 + 0x1368) = language;
 }
 
 s32 fn_8005AD58(u8 *arg0, u16 arg1) {
