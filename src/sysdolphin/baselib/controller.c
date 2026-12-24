@@ -509,20 +509,37 @@ extern S34_80151974 lbl_801A6CAC;
 extern S44_80151974 lbl_801A6C68;
 void PADInit(void);
 void HSD_PadRumbleInit(u16, s32);
+static inline void HSD_PadResetStatus(S44_80151974 *master, S44_80151974 *copy) {
+    S44_80151974 tmp = lbl_801A6C68;
+    int i;
+    for (i = 0; i < 4; i++) {
+        master[i] = tmp;
+        copy[i] = tmp;
+    }
+}
+static inline void HSD_PadSetStatus(u8 *g, S44_80151974 status) {
+    int i;
+    for (i = 0; i < 4; i++) {
+        ((S44_80151974 *)(g + 0x34))[i] = status;
+        ((S44_80151974 *)(g + 0x144))[i] = status;
+    }
+}
+static inline void HSD_PadSetStatus1(u8 *g, int i, S44_80151974 *status) {
+    ((S44_80151974 *)(g + 0x34))[i] = *status;
+    ((S44_80151974 *)(g + 0x144))[i] = *status;
+}
 void HSD_PadInit(u8 arg0, s32 arg1, u16 arg2, s32 arg3) {
     u8 *g = lbl_801FB098;
     S44_80151974 tmp;
-    s32 i;
+    int i;
     *(S34_80151974 *)g = lbl_801A6CAC;
     g[0] = arg0;
     *(s32 *)(g + 8) = arg1;
     HSD_PadRumbleInit(arg2, arg3);
     tmp = lbl_801A6C68;
     for (i = 0; i < 4; i++) {
-        S44_80151974 *a = &((S44_80151974 *)(g + 0x34))[i];
-        S44_80151974 *b = &((S44_80151974 *)(g + 0x144))[i];
-        *a = tmp;
-        *b = tmp;
+        ((S44_80151974 *)(g + 0x34))[i] = tmp;
+        ((S44_80151974 *)(g + 0x144))[i] = tmp;
     }
     PADInit();
 }
