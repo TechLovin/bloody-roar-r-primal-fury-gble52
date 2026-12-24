@@ -120,6 +120,19 @@ int fn_80086AC4(int *obj) {
     return 0;
 }
 
+static inline s32 B87130_getInputBits(B87130_O *p) {
+    s32 bits = 0;
+    u32 fl = p->f130;
+    if (fl & 0x400000) {
+        bits = 0x200;
+        if (fl & 1) bits |= 1;
+        if (fl & 2) bits |= 2;
+        if (fl & 4) bits |= 4;
+        if (fl & 8) bits |= 8;
+    }
+    return bits;
+}
+
 void fn_80087130(B87130_A *arg0, s32 arg1, s32 arg2) {
     extern u32 fn_800B3384();
     extern s32 fn_8003625C();
