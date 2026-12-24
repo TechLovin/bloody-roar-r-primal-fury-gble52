@@ -161,9 +161,7 @@ static f32 splineLength80152800(f32 *p, f32 a, f32 b) {
         }
         u += step;
     }
-    fa = splineSpeed80152800(p, a);
-    fb = splineSpeed80152800(p, b);
-    return (step * (sum + fa + fb)) / 3.0f;
+    return (step * (sum + splineSpeed80152800(p, a) + splineSpeed80152800(p, b))) / 3.0f;
 }
 
 f32 splArcLengthGetParameter(SplineData *s, f32 x) {
@@ -191,17 +189,17 @@ f32 splArcLengthGetParameter(SplineData *s, f32 x) {
     case 1:
     case 2:
     case 3: {
-        f32 rem = s->scale * (x - s->knots[i]);
         f32 d;
-        while (d = lo - hi, (d < 0.0f ? -d : d) >= 0.0001f) {
+        x = s->scale * (x - s->knots[i]);
+        while (d = lo - hi, (d < 0.0f ? -d : d) >= 0.00001f) {
             f32 len;
             t = (lo + hi) * 0.5f;
             len = splineLength80152800(s->coef[i], lo, t);
-            if (rem < 0.0001f + len) {
+            if (x < 0.00001f + len) {
                 hi = t;
             } else {
                 lo = t;
-                rem -= len;
+                x -= len;
             }
         }
         break;
