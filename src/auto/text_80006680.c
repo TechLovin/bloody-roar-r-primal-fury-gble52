@@ -75890,6 +75890,9 @@ extern void fn_80103888(void *, f32 *, f32 *);
 extern f32 fn_80103BF4(void *);
 extern void fn_800E2A00(void *);
 extern void fn_800E2A58(void *);
+static inline void vscale_E2718(f32 *d, f32 *a, f32 k) { d[0] = a[0] * k; d[1] = a[1] * k; d[2] = a[2] * k; }
+static inline void vadd_E2718(f32 *d, f32 *a, f32 *b) { d[0] = a[0] + b[0]; d[1] = a[1] + b[1]; d[2] = a[2] + b[2]; }
+static inline void vsub_E2718(f32 *d, f32 *a, f32 *b) { d[0] = a[0] - b[0]; d[1] = a[1] - b[1]; d[2] = a[2] - b[2]; }
 #pragma scheduling off
 void fn_800E2718(void *arg) {
     E2718 *s = arg;
