@@ -768,7 +768,11 @@ typedef struct BtlHitWork {
 
 /* lbl_801A8D78 */
 typedef struct BtlHitInfo {
-    u8 pad0[0x864];
+    u8 pad0[0x60];
+    s32 unk60;
+    s32 unk64;
+    s32 unk68;
+    u8 pad6C[0x864 - 0x6C];
     u32 *hitFlags;
     u8 pad868[0xF60 - 0x868];
     BtlVec hitDir;
@@ -1336,8 +1340,6 @@ s32 fn_8003534C(void *arg) {
     extern void fn_80012B20(void *);
     u8 *p = arg;
     BtlHitInfo *info;
-    LstHead *hits;
-    BtlVec *hitDir;
     u8 *q;
     u32 *hitFlags;
     BtlVec dir;
@@ -1352,9 +1354,6 @@ s32 fn_8003534C(void *arg) {
     if (p == NULL) {
         return 0;
     }
-    info = (BtlHitInfo *)lbl_801A8D78;
-    hits = (LstHead *)(lbl_801AA480 + 0x18);
-    hitDir = (BtlVec *)(lbl_801A8D78 + 0xF60);
     best = 0.0f;
     dir.x = 0.0f;
     dir.y = 0.0f;
@@ -1362,52 +1361,51 @@ s32 fn_8003534C(void *arg) {
     pushVec->x = 0.0f;
     pushVec->y = 0.0f;
     pushVec->z = 0.0f;
+    info = (BtlHitInfo *)lbl_801A8D78;
     for (i = 0; i < 1; i++) {
-        *(u32 *)(*(u8 **)(*(u8 **)(p + 0x150) + 0x3C) + (i << 6)) &= ~1;
-        if (fn_80017C74(*(char **)(p + 0x150), i, 4, 0, hits) == NULL) {
-            continue;
-        }
-        fn_80017730(hits);
-        hitFlags = info->hitFlags;
-        if (!(*(u32 *)p & 0x400000)) {
-            if (*hitFlags & 4) {
-                *(u32 *)p |= 0x400000;
-                *(u32 *)p |= 0x800;
-                switch (*(u32 *)(p + 0x130) & 0xC) {
-                case 8:
-                    *(s32 *)(p + 0x228) = 0x59;
-                    break;
-                case 4:
-                    *(s32 *)(p + 0x228) = 0x58;
-                    break;
+        if (Btl_FindHits(p, i, 4) != NULL) {
+            fn_80017730((LstHead *)(lbl_801AA480 + 0x18));
+            hitFlags = info->hitFlags;
+            if (!(*(u32 *)p & 0x400000)) {
+                if (*hitFlags & 4) {
+                    *(u32 *)p |= 0x400000;
+                    *(u32 *)p |= 0x800;
+                    switch (*(u32 *)(p + 0x130) & 0xC) {
+                    case 8:
+                        *(s32 *)(p + 0x228) = 0x59;
+                        break;
+                    case 4:
+                        *(s32 *)(p + 0x228) = 0x58;
+                        break;
+                    }
+                    q = *(u8 **)(p + 0x38);
+                    idx = (((0x41 - *(s16 *)(q + 0x144)) * 0x7400) / 64 + 2) >> 2;
+                    *(f32 *)(p + 0x1D8) = 0.9375f;
+                    *(f32 *)(p + 0x1D4) = 0.0f;
+                    *(f32 *)(p + 0x1C0) = -0.048828125f;
+                    *(f32 *)(p + 0x1BC) = 1.015625 * -Btl_Cos(idx);
+                    *(f32 *)(p + 0x1C8) = 0.390625 * -Btl_Sin(idx);
+                    if ((*(u32 *)(q + 0x20) & 0xF0) && (*(u32 *)(q + 0x12C) & 0x480000)) {
+                        *(f32 *)(p + 0x1BC) = 320.0f * *(f32 *)(p + 0x1BC) / 256.0f;
+                    }
+                    *(f32 *)(p + 0x1BC) = (4800.0f * *(f32 *)(p + 0x1BC)) / (f32)(*(s32 *)(p + 0x81C) + 0xFA0);
+                    *(f32 *)(p + 0x1C8) = (4800.0f * *(f32 *)(p + 0x1C8)) / (f32)(*(s32 *)(p + 0x81C) + 0xFA0);
+                    fn_8008F5E8(0x300, 0x11B, 0x7F00, 5);
+                    fn_8008F5E8(0x300, 0x40B, 0x7F00, 1);
+                    fn_8008F5E8(0x303, 0x40B, 0x7F00, 0x3C);
                 }
-                q = *(u8 **)(p + 0x38);
-                idx = (((0x41 - *(s16 *)(q + 0x144)) * 0x7400) / 64 + 2) >> 2;
-                *(f32 *)(p + 0x1D8) = 0.9375f;
-                *(f32 *)(p + 0x1D4) = 0.0f;
-                *(f32 *)(p + 0x1C0) = -0.048828125f;
-                *(f32 *)(p + 0x1BC) = 1.015625 * -Btl_Cos(idx);
-                *(f32 *)(p + 0x1C8) = 0.390625 * -Btl_Sin(idx);
-                if ((*(u32 *)(q + 0x20) & 0xF0) && (*(u32 *)(q + 0x12C) & 0x480000)) {
-                    *(f32 *)(p + 0x1BC) = 320.0f * *(f32 *)(p + 0x1BC) / 256.0f;
-                }
-                *(f32 *)(p + 0x1BC) = (4800.0f * *(f32 *)(p + 0x1BC)) / (f32)(*(s32 *)(p + 0x81C) + 0xFA0);
-                *(f32 *)(p + 0x1C8) = (4800.0f * *(f32 *)(p + 0x1C8)) / (f32)(*(s32 *)(p + 0x81C) + 0xFA0);
-                fn_8008F5E8(0x300, 0x11B, 0x7F00, 5);
-                fn_8008F5E8(0x300, 0x40B, 0x7F00, 1);
-                fn_8008F5E8(0x303, 0x40B, 0x7F00, 0x3C);
+            } else if (!(*(u32 *)(p + 0x124) & 0x40000)) {
+                *(u32 *)p &= ~0x400000;
             }
-        } else if (!(*(u32 *)(p + 0x124) & 0x40000)) {
-            *(u32 *)p &= ~0x400000;
-        }
-        if (!(Btl_Abs(hitDir->x) < 0.001f) || !(Btl_Abs(info->hitDir.z) < 0.001f)) {
-            info->hitDir.y = 0.0f;
-            len = BtlVec_Length(hitDir);
-            if (best < len) {
-                best = len;
-                pushVec->x = hitDir->x;
-                pushVec->y = hitDir->y;
-                pushVec->z = hitDir->z;
+            if (!(Btl_Abs(((BtlVec *)(lbl_801A8D78 + 0xF60))->x) < 0.001f) || !(Btl_Abs(info->hitDir.z) < 0.001f)) {
+                info->hitDir.y = 0.0f;
+                len = PSVECMag(lbl_801A8D78 + 0xF60);
+                if (best < len) {
+                    best = len;
+                    pushVec->x = ((BtlVec *)(lbl_801A8D78 + 0xF60))->x;
+                    pushVec->y = ((BtlVec *)(lbl_801A8D78 + 0xF60))->y;
+                    pushVec->z = ((BtlVec *)(lbl_801A8D78 + 0xF60))->z;
+                }
             }
         }
     }
