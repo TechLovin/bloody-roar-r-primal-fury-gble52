@@ -161,27 +161,31 @@ s32 HSD_ArchiveGetExtern(PoolA *arg0, s32 arg1) {
     return arg0->f30 + arg0->f2C[arg1].off;
 }
 
-void HSD_ArchiveLocateExtern(PoolA *arg0, s32 arg1, u32 arg2) {
-    s32 strcmp(s32, s32);
-    u32 var_r29;
-    u32 i;
-    u32 *temp_r3;
+static inline u32 *pool_data(PoolA *p, u32 offset) {
+    return (u32 *)(p->f20 + offset);
+}
 
-    var_r29 = -1;
-    for (i = 0; i < arg0->f10; i++) {
-        if (strcmp(arg1, arg0->f30 + arg0->f2C[i].off) == 0) {
-            var_r29 = arg0->f2C[i].id;
+void HSD_ArchiveLocateExtern(s32 arg0, s32 arg1, u32 arg2) {
+    s32 strcmp(s32, s32);
+    PoolA *archive = (PoolA *)arg0;
+    u32 offset = -1;
+    u32 i;
+    u32 *p;
+
+    for (i = 0; i < archive->f10; i++) {
+        if (strcmp(arg1, archive->f30 + archive->f2C[i].off) == 0) {
+            offset = archive->f2C[i].id;
             break;
         }
     }
-    if (var_r29 == 0xFFFF0000 + 0xFFFF + 1 - 0x10000 + 0xFFFF0000) {
+    if (offset == -1) {
         return;
     }
-    do {
-        temp_r3 = (u32 *)(arg0->f20 + var_r29);
-        var_r29 = *temp_r3;
-        *temp_r3 = arg2;
-    } while (var_r29 + 0x10000 != 0xFFFFFFFF && var_r29 < arg0->f4);
+    while (offset != -1 && offset < archive->f4) {
+        p = (u32 *)(archive->f20 + offset);
+        offset = *p;
+        *p = arg2;
+    }
 }
 
 extern s32 DVDOpen(const char *, void *);
