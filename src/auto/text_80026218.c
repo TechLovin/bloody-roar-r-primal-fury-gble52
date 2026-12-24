@@ -253,6 +253,13 @@ void fn_800265E4(s32 arg0) {
     }
 }
 
+static inline s32 roundToInt(f32 x) {
+    if (x > 0.0f) {
+        return (s32)(0.5f + x);
+    }
+    return (s32)(x - 0.5f);
+}
+
 void fn_80026758(u8 *arg0, s32 arg1, u32 *arg2) {
     extern St80026 lbl_801AB6B0;
     extern char lbl_8017D658[];
