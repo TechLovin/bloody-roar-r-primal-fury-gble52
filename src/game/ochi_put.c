@@ -1043,13 +1043,17 @@ static inline f32 debugCam_getDistance(DebugCam *cam) {
     return PSVECMag(&d);
 }
 
-static inline void debugCam_getRight(DebugCam *cam, V3_92294 *right) {
+static inline void debugCam_getDir(DebugCam *cam, V3_92294 *dir) {
     void PSVECSubtract(void *, void *, void *);
+    PSVECSubtract(&cam->interest, &cam->eye, dir);
+    PSVECNormalize(dir, dir);
+}
+
+static inline void debugCam_getRight(DebugCam *cam, V3_92294 *right) {
     void PSVECCrossProduct(void *, void *, void *);
     V3_92294 up;
     V3_92294 dir;
-    PSVECSubtract(&cam->interest, &cam->eye, &dir);
-    PSVECNormalize(&dir, &dir);
+    debugCam_getDir(cam, &dir);
     fn_80091F30((s32)cam, &up);
     PSVECCrossProduct(&up, &dir, right);
     PSVECNormalize(right, right);
@@ -1061,8 +1065,7 @@ static inline void debugCam_dolly(DebugCam *cam, f32 amount) {
     V3_92294 dir;
     f32 dist;
     if (0.0f != amount) {
-        PSVECSubtract(&cam->interest, &cam->eye, &dir);
-        PSVECNormalize(&dir, &dir);
+        debugCam_getDir(cam, &dir);
         dist = debugCam_getDistance(cam);
         PSVECScale(&dir, &dir, dist * (1.0f - 0.1f * amount));
         PSVECSubtract(&cam->interest, &dir, &cam->eye);
