@@ -464,7 +464,6 @@ static inline void camPan(Camera430E8 *cam, f32 x, f32 y) {
     }
 }
 
-#pragma push
 void fn_800430E8(Camera430E8 *cam) {
     void fn_80042B80(s32, f32, f32);
 
