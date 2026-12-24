@@ -176,7 +176,7 @@ void HSD_ArchiveLocateExtern(PoolA *arg0, s32 arg1, u32 arg2) {
     u32 *p;
 
     for (i = 0; i < arg0->f10; i++) {
-        if (strcmp(arg1, pool_symbol(arg0, arg0->f2C[i].off)) == 0) {
+        if (strcmp(arg1, arg0->f30 + arg0->f2C[i].off) == 0) {
             offset = arg0->f2C[i].id;
             break;
         }
