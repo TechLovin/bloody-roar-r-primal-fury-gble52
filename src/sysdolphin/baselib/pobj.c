@@ -248,7 +248,6 @@ void *loadShapeSetDesc(u16 *arg0) {
     extern char lbl_801A6320[];
     extern void *hsdAllocMemPiece(int);
     extern void *HSD_MemAlloc(int);
-    extern f32 lbl_80201BA0;
     u16 *n;
     int i;
     n = hsdAllocMemPiece(0x20);
@@ -266,11 +265,11 @@ void *loadShapeSetDesc(u16 *arg0) {
     *(u32 *)(n + 12) = *(u32 *)(arg0 + 12);
     if (n[0] & 2) {
         *(f32 **)(n + 14) = HSD_MemAlloc(n[1] * 4);
-        for (i = 0; i < n[1];) {
-            (*(f32 **)(n + 14))[i++] = lbl_80201BA0;
+        for (i = 0; i < n[1]; i++) {
+            (*(f32 **)(n + 14))[i] = 0.0f;
         }
     } else {
-        *(f32 *)(n + 14) = lbl_80201BA0;
+        *(f32 *)(n + 14) = 0.0f;
     }
     return n;
 }
@@ -1018,7 +1017,7 @@ void drawShapeAnim(void *arg0) {
         for (i = 0; i < o->rows; i++) {
             f32 p[3], q[3];
             get_shape_vertex_xyz((void *)o, i0, i, p);
-            get_shape_vertex_xyz((void *)o, clampShapeIndex(o, i0 + 1), i, q);
+            get_shape_vertex_xyz((void *)o, nextShapeIndex(o, i0), i, q);
             lbl_801FFF0C[i * 3] = fr * (q[0] - p[0]) + p[0];
             lbl_801FFF0C[i * 3 + 1] = fr * (q[1] - p[1]) + p[1];
             lbl_801FFF0C[i * 3 + 2] = fr * (q[2] - p[2]) + p[2];
@@ -1028,7 +1027,7 @@ void drawShapeAnim(void *arg0) {
                 for (i = 0; i < o->n2; i++) {
                     f32 a[9], b[9];
                     get_shape_nbt_xyz(o, i0, i, a);
-                    get_shape_nbt_xyz(o, clampShapeIndex(o, i0 + 1), i, b);
+                    get_shape_nbt_xyz(o, nextShapeIndex(o, i0), i, b);
                     for (j = 0; j < 9; j++) {
                         lbl_801FFF10[i * 9 + j] = fr * (b[j] - a[j]) + a[j];
                     }
@@ -1037,7 +1036,7 @@ void drawShapeAnim(void *arg0) {
                 for (i = 0; i < o->n2; i++) {
                     f32 p[3], q[3];
                     get_shape_normal_xyz((void *)o, i0, i, p);
-                    get_shape_normal_xyz((void *)o, clampShapeIndex(o, i0 + 1), i, q);
+                    get_shape_normal_xyz((void *)o, nextShapeIndex(o, i0), i, q);
                     lbl_801FFF10[i * 3] = fr * (q[0] - p[0]) + p[0];
                     lbl_801FFF10[i * 3 + 1] = fr * (q[1] - p[1]) + p[1];
                     lbl_801FFF10[i * 3 + 2] = fr * (q[2] - p[2]) + p[2];
