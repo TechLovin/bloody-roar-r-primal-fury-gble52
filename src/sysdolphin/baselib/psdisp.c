@@ -399,13 +399,6 @@ static inline f32 fabsf(f32 x) {
     return x;
 }
 
-static inline f32 vecLength(f32 x, f32 y, f32 z) {
-    f32 xx = x * x;
-    f32 yy = y * y;
-    f32 zz = z * z;
-    return sqrtf(xx + yy + zz);
-}
-
 static inline void setCurrentMtx(s32 id) {
     if (lbl_802000C8 != id) {
         lbl_802000C8 = id;
