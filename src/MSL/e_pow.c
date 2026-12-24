@@ -52,9 +52,9 @@ f64 __ieee754_pow(f64 x, f64 y) {
     extern f32 __float_nan[];
     f64 z, ax, z_h, z_l, p_h, p_l;
     f64 y1, t1, t2, r, s, t, u, v, w;
-    s32 i, j, k, yisint, n;
-    s32 hx, hy, ix, iy;
-    u32 lx, ly;
+    int i, j, k, yisint, n;
+    int hx, hy, ix, iy;
+    unsigned lx, ly;
 
     hx = __HI(x);
     lx = __LO(x);
