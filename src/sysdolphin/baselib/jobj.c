@@ -216,9 +216,9 @@ extern s32 HSD_AObjLoadDesc(s32);
 extern u8 lbl_801A665C[];
 typedef struct LNode4D4 { struct LNode4D4 *next; u8 pad4[0xF]; u8 f13; } LNode4D4;
 typedef struct Hd4D4 { u8 pad0[0x14]; LNode4D4 *f14; } Hd4D4;
-typedef struct Obj4D4 { u8 pad0[0x14]; u32 f14; s32 f18; u8 pad1c[0x7C - 0x1C]; Hd4D4 *f7C; s32 f80; } Obj4D4;
-typedef struct Src4D4 { u8 pad0[8]; s32 f8; s32 fC; u32 f10; } Src4D4;
-typedef struct Arg4D4 { u8 pad0[8]; s32 f8; } Arg4D4;
+typedef struct Obj4D4 { u8 pad0[8]; struct Obj4D4 *next; struct Obj4D4 *parent; struct Obj4D4 *child; u32 f14; s32 f18; u8 pad1c[0x7C - 0x1C]; Hd4D4 *f7C; s32 f80; } Obj4D4;
+typedef struct Src4D4 { struct Src4D4 *child; struct Src4D4 *next; s32 f8; s32 fC; u32 f10; } Src4D4;
+typedef struct Arg4D4 { struct Arg4D4 *child; struct Arg4D4 *next; s32 f8; } Arg4D4;
 typedef struct Node8014A2F8 {
     u8 pad0[8];
     struct Node8014A2F8 *next;
