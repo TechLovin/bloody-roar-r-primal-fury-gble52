@@ -15,6 +15,20 @@ static inline void vec4_step_B7E44(f32 *p, f32 *s, f32 inv) {
     t[0] *= inv; t[1] *= inv; t[2] *= inv; t[3] *= inv;
     p[0] += t[0]; p[1] += t[1]; p[2] += t[2]; p[3] += t[3];
 }
+typedef struct TextCtx {
+    s32 f0;
+    s32 f4;
+    s32 flags;
+    f32 x;
+    f32 y;
+    f32 x0;
+    f32 z;
+    s32 pad[5];
+    s8 sx;
+    s8 sy;
+    s8 pad2;
+    u8 font;
+} TextCtx;
 typedef struct N7A { struct N7A *next; int a; u32 size; int used; } N7A;
 
 static inline s32 abs_8001EB84(s32 x) {
@@ -61000,9 +61014,9 @@ void fn_800B12B8(N12B8 *arg0, s32 arg1) {
     case 1:
         v = *(u16 *)((u8 *)arg0 + 4);
         w = (v == 0xFFFF) ? -1 : v;
-        if (w == 0) goto done;
-        if (v == 0xFFFF) goto done;
-        goto done;
+        if (w == 0) {}
+        if (v == 0xFFFF) {}
+        break;
     case 2:
         p = fn_8014C0CC(arg0);
         if (p != NULL) {
@@ -61044,16 +61058,15 @@ void fn_800B12B8(N12B8 *arg0, s32 arg1) {
         while (p != NULL) {
             u32 f;
             lbl_801FF75C += 1;
-            if (p != NULL) f = *(u32 *)((u8 *)p + 8); else f = 0;
+            if (p != NULL) f = *(u32 *)((u8 *)arg0 + 0 + ((u8 *)p - (u8 *)arg0) + 8); else f = 0;
             if (f != 0) lbl_801FF760 += 1;
             if (p != NULL) p = p->next; else p = NULL;
         }
         break;
     default:
-        if (*(u16 *)((u8 *)arg0 + 4) == 0xFFFF) goto done;
-        else goto done;
+        if (*(u16 *)((u8 *)arg0 + 4) == 0xFFFF) {}
+        break;
     }
-done:
     if ((arg0 = (arg0 == NULL) ? NULL : arg0->child) != NULL) {
         lbl_801FF764 += 1;
         while (arg0 != NULL) {
@@ -65200,9 +65213,8 @@ void fn_800BEDA4(u8 *p, u8 *b, u32 flags, u8 *dst) {
             SetField2((u16 *)(p + 0x36), sh, 2);
             break;
         case 3: {
-            u32 x = *(u16 *)(p + 0x36);
-            u32 m = 3 << sh;
-            *(u16 *)(p + 0x36) = (x & ~m) | m;
+            s32 m = 3 << sh;
+            *(u16 *)(p + 0x36) = (*(u16 *)(p + 0x36) & ~m) | m;
             break;
         }
         }
