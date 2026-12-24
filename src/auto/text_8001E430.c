@@ -1516,12 +1516,6 @@ typedef struct CmdObj {
     s16 unk7D6;
 } CmdObj;
 
-static inline u16 *CmdVm_Resolve(CmdVm *vm, u32 offset) {
-    if (offset == 0) {
-        return NULL;
-    }
-    return (u16 *)(vm->data->base + offset);
-}
 
 void fn_8002277C(void *arg0, int arg1) {
     extern s32 fn_8003625C(void *, s32);
