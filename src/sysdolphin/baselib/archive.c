@@ -165,8 +165,8 @@ static inline u32 *pool_data(PoolA *p, u32 offset) {
     return (u32 *)(p->f20 + offset);
 }
 
-static inline s32 pool_name(PoolA *p, u32 i) {
-    return p->f30 + p->f2C[i].off;
+static inline s32 pool_symbol(PoolA *p, s32 off) {
+    return p->f30 + off;
 }
 
 void HSD_ArchiveLocateExtern(PoolA *arg0, s32 arg1, u32 arg2) {
@@ -176,7 +176,7 @@ void HSD_ArchiveLocateExtern(PoolA *arg0, s32 arg1, u32 arg2) {
     u32 *p;
 
     for (i = 0; i < arg0->f10; i++) {
-        if (strcmp(arg1, arg0->f30 + arg0->f2C[i].off) == 0) {
+        if (strcmp(arg1, pool_name(arg0, i)) == 0) {
             offset = arg0->f2C[i].id;
             break;
         }
@@ -185,7 +185,7 @@ void HSD_ArchiveLocateExtern(PoolA *arg0, s32 arg1, u32 arg2) {
         return;
     }
     while (offset != -1 && offset < arg0->f4) {
-        p = pool_data(arg0, offset);
+        p = (u32 *)(arg0->f20 + offset);
         offset = *p;
         *p = arg2;
     }
