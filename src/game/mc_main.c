@@ -2667,18 +2667,7 @@ c2:
 #pragma pop
 
 #pragma push
-#pragma dont_inline off
-static inline void releaseTex(Tbl80197A98 *tbl, s32 i) {
-    fn_800C52D8((s32 *)&tbl->h[i], i);
-}
-
-static inline void releaseTexAll(Tbl80197A98 *tbl) {
-    s32 i;
-    for (i = 2; i < 4; i++) {
-        fn_800C52D8((s32 *)&tbl->h[i], i);
-    }
-}
-
+#pragma inline_depth(0)
 s32 fn_800C2104(SaveCtx *arg0, s32 arg1, s32 *arg2, u8 *arg3) {
     extern s32 lbl_801FF810;
     Tbl80197A98 *tbl = &lbl_80197A98;
