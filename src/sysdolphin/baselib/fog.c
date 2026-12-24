@@ -279,16 +279,12 @@ typedef struct HSD_Fog {
     /* 0x1C */ Obj8013F8EC *aobj;
 } HSD_Fog;
 
-static inline BOOL ref_CNT_DEC(u16 *ref_count) {
+static inline BOOL ref_DEC(void *o) {
     BOOL ret;
-    if ((ret = (*ref_count == 0xFFFF))) {
+    if ((ret = (M2C_FIELD(o, u16 *, 4) == 0xFFFF))) {
         return ret;
     }
-    return (*ref_count)-- == 0;
-}
-
-static inline BOOL ref_DEC(HSD_Obj *o) {
-    return ref_CNT_DEC(&o->ref_count);
+    return M2C_FIELD(o, u16 *, 4)-- == 0;
 }
 
 static inline void hsdDelete(HSD_Obj *o) {
