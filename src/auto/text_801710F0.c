@@ -167,36 +167,6 @@ static s32 sAdpcmStepTable[89] = {
         (ST)->index = index; \
     } while (0)
 
-typedef struct AdpcmWork {
-    s32 diff;
-    s32 index;
-    s32 pred;
-    s32 step;
-} AdpcmWork;
-
-#define ADPCM_DECODE_WORK(ST, NIB) \
-    do { \
-        w.index = (ST)->index; \
-        w.pred = (ST)->pred; \
-        w.step = sAdpcmStepTable[w.index]; \
-        w.diff = w.step >> 3; \
-        if ((NIB) & 1) w.diff += w.step >> 2; \
-        if ((NIB) & 2) w.diff += w.step >> 1; \
-        if ((NIB) & 4) w.diff += w.step; \
-        if ((NIB) & 8) { \
-            w.pred -= w.diff; \
-            if (w.pred < -0x8000) w.pred = -0x8000; \
-        } else { \
-            w.pred += w.diff; \
-            if (w.pred > 0x7FFF) w.pred = 0x7FFF; \
-        } \
-        w.index += sAdpcmIndexTable[NIB]; \
-        if (w.index < 0) w.index = 0; \
-        else if (w.index > 88) w.index = 88; \
-        (ST)->pred = w.pred; \
-        (ST)->index = w.index; \
-    } while (0)
-
 static inline s16 AdpcmDecodeHigh(AdpcmState *st, u8 code) {
     s32 step;
     s32 diff;
@@ -1374,9 +1344,10 @@ void fn_80174F20(u8* src, u8* dst, s32 a, s32 b) {
     u16* ip;
     s32 i;
     s32 j;
+    s32 n;
     if (a == 1) {
         for (i = 0; i < 3; i++) {
-            s32 n = src[0x34];
+            n = src[0x34];
             ip = (u16*)(src + 0x10);
             buf = *(u8**)(dst + 8);
             for (j = 0; j < n; j++) {
@@ -1386,16 +1357,17 @@ void fn_80174F20(u8* src, u8* dst, s32 a, s32 b) {
             src += 0x38;
         }
     } else {
+        u16 idx;
+        s16 s;
         {
             BitReader* r0 = (BitReader*)(src + 0x618C);
             BitReader* r1 = (BitReader*)(src + 0x61B4);
-            s32 n = src[0x34];
-            u16* idxs = (u16*)(src + 0x10);
+            n = src[0x34];
+            ip = (u16*)(src + 0x10);
             buf = *(u8**)(dst + 8);
             for (j = 0; j < n; j++) {
-                u16 idx = *idxs++;
+                idx = *ip++;
                 if (*(s32*)dst == 0) {
-                    s16 s;
                     BITREADER_DECODE_TREE(s, r0);
                     if (s == 0) {
                         buf[idx * 2 + 1] = v;
@@ -1415,12 +1387,11 @@ void fn_80174F20(u8* src, u8* dst, s32 a, s32 b) {
             u8* bu = *(u8**)(dst + 0x3C);
             u8* bv = *(u8**)(dst + 0x70);
             u8* pl = src + 0x38;
-            s32 n = pl[0x34];
-            u16* idxs = (u16*)(pl + 0x10);
+            n = pl[0x34];
+            ip = (u16*)(pl + 0x10);
             for (j = 0; j < n; j++) {
-                u16 idx = *idxs++;
+                idx = *ip++;
                 if (*(s32*)(dst + 0x34) == 0) {
-                    s16 s;
                     BITREADER_DECODE_TREE(s, r2);
                     if (s == 0) {
                         bu[idx * 2 + 1] = v;
@@ -1996,17 +1967,13 @@ void fn_80176BD4(Fn176Ctx **arg0, Fn176Plane *planes) {
     }
     if (state->typeReader.ptr != NULL) {
         type = getBit(&state->typeReader) << 1;
-        type |= getBit(&state->typeReader);
+        type = type | getBit(&state->typeReader);
         decodeRun(&state->typeReader, &typeCount);
     }
     for (y = 0; y < ((Fn176Ctx *)arg0)->h; y += 8) {
         setMCTop(planes);
         for (x = 0; x < ((Fn176Ctx *)arg0)->w; x += 8) {
-            if (typeCount == 0) {
-                type = lbl_8017B3E8[getBit(&state->typeReader)][type];
-                decodeRun(&state->typeReader, &typeCount);
-            }
-            typeCount--;
+            getMCBtype(&state->typeReader, &type, &typeCount);
             if (type == 0) {
                 decodePBdc(state, planes);
                 fn_80174F20((u8 *)state, (u8 *)planes, 0, type);
