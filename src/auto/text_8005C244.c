@@ -1031,12 +1031,8 @@ s32 fn_8005E2F4(void *a, s32 b0, s32 c, s32 d)
             break;
         case 2:
             break;
-        case 6:
-        case 7:
         case 8:
         case 9:
-            break;
-        case 10:
             break;
         }
     }
@@ -1879,12 +1875,13 @@ s32 fn_80064AA4(u8 *arg0, s32 arg1) {
     extern u8 lbl_801AA6A0[];
     extern int sprintf(char *, const char *, ...);
     CharRecord rec[18];
+    s32 pad[2];
     RecordText *text = (RecordText *)lbl_80181170;
     B65 *b = (B65 *)(arg0 + 0xAC);
     O65 *o;
-    s32 i;
-    s32 row;
-    s32 wins, losses, total, rate, q, r;
+    int i;
+    int row;
+    int wins, losses, total, rate, q, r;
     f32 w;
 
     for (i = 0; i < 18; i++) {
@@ -1893,6 +1890,7 @@ s32 fn_80064AA4(u8 *arg0, s32 arg1) {
     swapRecords(rec, 11, 12);
     swapRecords(rec, 14, 15);
     sprintf(text->lines[0][0], text->titleFmt);
+    row = 1;
     o = b->a28[4];
     o->f64 = 0x10;
     o->f6C = 0x10;
@@ -1901,7 +1899,6 @@ s32 fn_80064AA4(u8 *arg0, s32 arg1) {
     o->f54 = 0x870000;
     o->f5C = 0x40FF40FF;
     setItemText(o, text->lines[0][0]);
-    row = 1;
     for (i = 1; i < 18; i++) {
         if (SLOT_HIDDEN(i, UNLOCKS)) continue;
         wins = rec[arg1].wins[i];
@@ -1928,7 +1925,24 @@ s32 fn_80064AA4(u8 *arg0, s32 arg1) {
             o->f5C = -1;
         }
         setItemText(o, text->lines[0][i]);
-        setItemBar(b->a8C[i], (0x119 / lbl_801AC6B0[0x15] * row + 0x89) << 16, (r > 4 ? q + 1 : q) * 2, w);
+        o = b->a8C[i];
+        o->f4C = 0x900000;
+        o->f54 = (0x119 / lbl_801AC6B0[0x15] * row + 0x89) << 16;
+        o->f68 = (r > 4 ? q + 1 : q) * 2;
+        o->f70 = o->f6C;
+        o->fB4 = 0.0f;
+        o->fB8 = 0.0f;
+        o->fBC = w;
+        o->fC0 = 0.0f;
+        o->fC4 = w;
+        o->fC8 = 1.0f;
+        o->fCC = 0.0f;
+        o->fD0 = 1.0f;
+        o->f5C = -1;
+        o->f3C = 4;
+        o->f40 = 4;
+        o->f8 |= 0x60;
+        o->f4 &= ~0x10000;
         row++;
     }
     return 0;
