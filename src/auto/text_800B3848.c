@@ -998,7 +998,7 @@ void fn_800B86AC(char *arg0, char *arg1, s32 arg2, f32 *arg3) {
                     yi = (s32)(lbl_8020128C * v[1]);
                     a = (xi + 2) >> 2;
                     b = (yi + 2) >> 2;
-                    angleToDirTbl(w, lbl_801FF46C, a, b);
+                    angleToDir(w, a, b);
                     w[3] = v[3];
                     fn_800B0BC8(w, m, w);
                     w[0] *= k;
