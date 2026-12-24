@@ -43,13 +43,13 @@ typedef struct E5B4C_Obj { u32 flags; s32 state; u8 p0[8]; E5B4C_Node *list; s32
 typedef struct E5B4C_G { u8 p[0x54]; s32 i54; u32 u58; } E5B4C_G;
 
 static inline s32 E5B4C_UpdateAll(E5B4C_Obj *o) {
-    extern void fn_800E61FC(void *);
+    extern void fn_800E61FC(void *, void *);
     E5B4C_Node *n = o->list;
     E5B4C_It *it;
     s32 cnt = 0;
     while ((it = n->it) != (E5B4C_It *)1) {
         if (it->a != 0) {
-            fn_800E61FC(o);
+            fn_800E61FC(o, it);
             cnt++;
         }
         n = n->next;
@@ -609,17 +609,16 @@ void fn_800E4BEC(void *arg0) {
     *h = ent;
 }
 
-void fn_800E4C50(void *arg0) {
+void fn_800E4C50(Bolt *bolt) {
     extern void PSMTXMultVecSR(void *, void *, void *);
     BoltPoint *pt;
     BoltPoint *prev;
-    u8 *owner = ((Bolt *)arg0)->owner;
-    BoltParam *param = &((Bolt *)arg0)->param;
-    Bolt *bolt = arg0;
+    u8 *owner = bolt->owner;
+    BoltParam *param = &bolt->param;
     int i, n;
     BoltVec dir;
     BoltVec v;
-    f32 length, lo, ang;
+    f32 range, length, lo, ang;
 
     switch (bolt->state) {
     case 0:
@@ -629,7 +628,8 @@ void fn_800E4C50(void *arg0) {
         advancePoints_E4C50(&pt, &prev, param->count);
         n = (param->step - 1) * (u16)HSD_Rand() / 65536 + 1;
         for (i = 0; i < n; i++) {
-            ang = randSpread_E4C50(*(f32 *)(owner + 0x80));
+            range = *(f32 *)(owner + 0x80);
+            ang = randRange_E4C50(range, -range);
             fn_800C540C(&dir.x, (s32)(182.04444f * ang), (s32)(182.04444f * randRange_E4C50(180.0f, -180.0f)));
             PSMTXMultVecSR(bolt->mtx, &dir, &v);
             vecNormalize_E4C50(&v, &dir);
@@ -979,10 +979,6 @@ E59AC *fn_800E59AC(s32 *arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4) {
 s32 fn_800E5B4C(E5B4C_Obj *this, u32 arg1) {
     extern u8 lbl_801A8D78[];
     extern s16 lbl_801AA1F8[];
-    extern f32 lbl_80201510;
-    extern f32 lbl_80201520;
-    extern f32 lbl_80201524;
-    extern f32 lbl_8020152C;
     extern void fn_800083D4(void);
     extern void fn_800E5F70(void *);
     extern u32 HSD_Rand();
@@ -1023,25 +1019,18 @@ s32 fn_800E5B4C(E5B4C_Obj *this, u32 arg1) {
         }
     }
     switch (this->state) {
-    case 0: {
-        f32 k, a, b;
-        f32 d;
+    case 0:
         fn_800E5F70(this);
         n = this->list;
-        k = lbl_8020152C;
-        d = lbl_80201510;
         while ((it = n->it) != (E5B4C_It *)1) {
             if (this->flags & 0x10000) {
                 it->a = 0;
             }
-            a = this->f50;
-            b = a * k;
-            it->f14 = b + ((a - b) * (f32)(s32)HSD_Rand()) / d;
+            it->f14 = randRange_E4C50(this->f50, this->f50 * 0.5f);
             n = n->next;
         }
         this->state = 1;
         break;
-    }
     case 1: {
         s32 cnt;
         memset(this->buf, 0, this->n44 * 4);
@@ -1050,24 +1039,20 @@ s32 fn_800E5B4C(E5B4C_Obj *this, u32 arg1) {
                 n = this->list;
                 while ((it = n->it) != (E5B4C_It *)1) {
                     if (it->a == 0) {
-                        f32 z, a, b;
                         this->s66 = 0;
                         it->a = 1;
                         it->b = 0;
-                        a = this->f50;
-                        b = a * lbl_8020152C;
-                        it->f14 = b + ((a - b) * (f32)(s32)HSD_Rand()) / lbl_80201510;
-                        z = lbl_80201504;
-                        it->f18 = z;
+                        it->f14 = randRange_E4C50(this->f50, this->f50 * 0.5f);
+                        it->f18 = 0.0f;
                         it->i1C = 0;
-                        it->f2C = z;
-                        it->f30 = lbl_80201508;
+                        it->f2C = 0.0f;
+                        it->f30 = 1.0f;
                         it->s3E = 1;
                         it->s40 = 0;
                         *it->p38 = 0;
-                        *it->p20 = z;
-                        *it->p28 = z;
-                        *it->p24 = lbl_80201520 + (lbl_80201524 * (f32)(s32)HSD_Rand()) / lbl_80201510;
+                        *it->p20 = 0.0f;
+                        *it->p28 = 0.0f;
+                        *it->p24 = randRange_E4C50(180.0f, -180.0f);
                         break;
                     }
                     n = n->next;
@@ -1086,15 +1071,14 @@ s32 fn_800E5B4C(E5B4C_Obj *this, u32 arg1) {
         }
         break;
     }
-    case 2: {
+    case 2:
         for (i = 0; i < this->n44; i++) {
-            this->buf[i] = lbl_80201504;
+            this->buf[i] = 0.0f;
         }
         if (E5B4C_UpdateAll(this) == 0) {
             this->state = 0xF0;
         }
         break;
-    }
     case 0xF0:
         this->state = 0xF1;
     case 0xF1:
