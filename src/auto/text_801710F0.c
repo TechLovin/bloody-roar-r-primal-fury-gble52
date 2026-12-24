@@ -1793,7 +1793,8 @@ static inline s32 getBit(BitReader *r) {
     result = value >> bit;
     next = bit - 1;
     r->bits = next;
-    return result & 1;
+    result &= 1;
+    return result;
 }
 
 static inline void decodeRun(BitReader *r, s32 *count) {
@@ -1916,8 +1917,8 @@ void fn_80176BD4(Fn176Ctx **arg0, Fn176Plane *planes) {
         decodeRun(&state->procReader, &procCount);
     }
     if (state->typeReader.ptr != NULL) {
-        s32 hi = getBit(&state->typeReader) << 1;
-        type = hi | getBit(&state->typeReader);
+        type = getBit(&state->typeReader) << 1;
+        type |= getBit(&state->typeReader);
         decodeRun(&state->typeReader, &typeCount);
     }
     for (y = 0; y < ((Fn176Ctx *)arg0)->h; y += 8) {
@@ -2062,17 +2063,17 @@ void fn_80177004(void *arg0, s32 arg1, s32 arg2, s32 arg3) {
                 fn_80176504((void *)ctx, (void *)planes);
             } else {
                 s32 newRef = refType - 1;
-                u8 *base;
+                s32 mcType;
                 if (newRef != ref) {
                     ref = newRef;
                     MCPlanes_SetRef(planes, newRef);
                     mvy = 0;
                     mvx = 0;
                 }
-                base = (u8 *)ctx + ref;
-                BitReader_UpdateMotion(&mvx, &ctx->mvReaderX, base[0x6CD2]);
-                BitReader_UpdateMotion(&mvy, &ctx->mvReaderY, base[0x6CD4]);
-                if (!((type >> 4) & 1)) {
+                BitReader_UpdateMotion(&mvx, &ctx->mvReaderX, ctx->mvBitsX[ref]);
+                BitReader_UpdateMotion(&mvy, &ctx->mvReaderY, ctx->mvBitsY[ref]);
+                mcType = (type >> 4) & 1;
+                if (mcType == 0) {
                     fn_8017630C((void *)ctx, (void *)planes, x * 2 + mvx, y * 2 + mvy);
                 } else {
                     fn_80174E4C((void *)ctx, (void *)planes, x * 2 + mvx, y * 2 + mvy);
