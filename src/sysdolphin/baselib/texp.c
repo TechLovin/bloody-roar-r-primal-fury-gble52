@@ -144,11 +144,12 @@ typedef struct Owner5BDC {
 
 #define REF8015(s) { \
     s32 *q = (s)->ptr; \
+    u8 t = (s)->type; \
     s32 k; \
     KIND8015(k, q); \
     switch (k) { \
     case 1: \
-        if ((s)->type == 1) { q[2]++; } else { q[5]++; } \
+        if (t == 1) { q[2]++; } else { q[5]++; } \
         break; \
     case 4: \
         ((u8 *)q)[0x10]++; \
