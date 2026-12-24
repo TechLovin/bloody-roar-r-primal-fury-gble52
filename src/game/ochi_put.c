@@ -1977,12 +1977,15 @@ s32 fn_80094DF4(u8 *arg0, u16 arg1) {
 
 static inline s32 countJObj_800953E4(void *jobj) {
     extern s32 lbl_801FF684;
+    s32 count;
     if (jobj == 0) {
-        return 0;
+        count = 0;
+    } else {
+        lbl_801FF684 = 0;
+        HSD_JObjWalkTree(jobj, fn_80094704, 0);
+        count = lbl_801FF684;
     }
-    lbl_801FF684 = 0;
-    HSD_JObjWalkTree(jobj, fn_80094704, 0);
-    return lbl_801FF684;
+    return count;
 }
 
 static inline s32 findJObj_800953E4(void *jobj, s32 index) {
@@ -2002,15 +2005,11 @@ static inline s32 findJObj_800953E4(void *jobj, s32 index) {
 s32 fn_800953E4(char *arg0, u16 arg1) {
     extern char lbl_80188DE0[];
     extern u32 lbl_801A8C34[];
-    extern s32 lbl_801FF684;
-    extern s32 lbl_801FF688;
-    extern s32 lbl_801FF68C;
     extern char lbl_801FEB54[8];
     extern char lbl_801FEB7C[8];
     extern f32 lbl_80200F70;
-    char *p;
     char *s = lbl_80188DE0;
-    void *q;
+    char *p;
     s32 n;
     s32 sz;
     s32 tmp[2];
@@ -2028,14 +2027,7 @@ s32 fn_800953E4(char *arg0, u16 arg1) {
     } else if (*(s16 *)(arg0 + 0xC0) < 0) {
         *(s16 *)(arg0 + 0xC0) = 0;
     }
-    q = *(void **)(p + 0x30);
-    if (q == 0) {
-        n = 0;
-    } else {
-        lbl_801FF684 = 0;
-        HSD_JObjWalkTree(q, fn_80094704, 0);
-        n = lbl_801FF684;
-    }
+    n = countJObj_800953E4(*(void **)(p + 0x30));
     switch (arg1) {
     case 0x100:
         fn_80008924(s + 0x354, *(s16 *)(arg0 + 0xBE));
@@ -2045,17 +2037,7 @@ s32 fn_800953E4(char *arg0, u16 arg1) {
             break;
         }
         fn_8000A720((s16 *)(arg0 + 0xD2), 0, n - 1, 1);
-        q = *(void **)(p + 0x30);
-        if (q == 0) {
-            n = 0;
-        } else {
-            lbl_801FF688 = *(s16 *)(arg0 + 0xD2);
-            lbl_801FF684 = 0;
-            lbl_801FF68C = 0;
-            HSD_JObjWalkTree(q, fn_80094780, 0);
-            n = lbl_801FF68C;
-        }
-        *(s32 *)(arg0 + 0xB4) = n;
+        *(s32 *)(arg0 + 0xB4) = findJObj_800953E4(*(void **)(p + 0x30), *(s16 *)(arg0 + 0xD2));
         break;
     case 0x101:
         fn_80008924(s + 0x370, *(s16 *)(arg0 + 0xD2));
@@ -2083,17 +2065,17 @@ s32 fn_800953E4(char *arg0, u16 arg1) {
             fn_80008924(s + 0x46C, *(u16 *)(DQ + 6));
             fn_80008924(s + 0x47C);
             switch (*(u32 *)(DQ + 8)) {
-            case 0: fn_80008924(s + 0x48C); break;
-            case 1: fn_80008924(s + 0x49C); break;
-            case 2: fn_80008924(s + 0x4AC); break;
-            case 3: fn_80008924(s + 0x4BC); break;
-            case 4: fn_80008924(s + 0x4CC); break;
-            case 5: fn_80008924(s + 0x4DC); break;
-            case 6: fn_80008924(s + 0x4EC); break;
-            case 7: fn_80008924(s + 0x4FC); break;
-            case 8: fn_80008924(s + 0x50C); break;
-            case 9: fn_80008924(s + 0x51C); break;
-            case 10: fn_80008924(s + 0x52C); break;
+            case 8: fn_80008924(s + 0x48C); break;
+            case 9: fn_80008924(s + 0x49C); break;
+            case 10: fn_80008924(s + 0x4AC); break;
+            case 0: fn_80008924(s + 0x4BC); break;
+            case 1: fn_80008924(s + 0x4CC); break;
+            case 2: fn_80008924(s + 0x4DC); break;
+            case 3: fn_80008924(s + 0x4EC); break;
+            case 4: fn_80008924(s + 0x4FC); break;
+            case 5: fn_80008924(s + 0x50C); break;
+            case 6: fn_80008924(s + 0x51C); break;
+            case 14: fn_80008924(s + 0x52C); break;
             default: fn_80008924(lbl_801FEB7C); break;
             }
             fn_80008924(s + 0x53C, *(s32 *)(DQ + 0xC));
