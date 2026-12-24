@@ -1058,8 +1058,8 @@ static inline s32 hasNextScene55BD0(void) {
 
 #pragma push
 s32 fn_80055BD0(s32 *a, u8 *b, s32 c) {
-    s32 n;
     s32 j;
+    s32 n;
     if (checkAbort55BD0(a, b) != 0) {
         return -1;
     }
@@ -1081,10 +1081,10 @@ s32 fn_80055BD0(s32 *a, u8 *b, s32 c) {
             a[2]++;
         }
         if (*(u32 *)(b + 0x148) & 0x30) {
-            ((Fn55BD0)fn_8005A23C)(a, b, c);
+            fn_8005A23C(a, b, c);
         }
         if (*(u32 *)(b + 0x148) & 0xC000000) {
-            ((Fn55BD0)fn_8005A43C)(a, b, c);
+            fn_8005A43C(a, b, c);
         }
         break;
     case 1:
@@ -1098,7 +1098,7 @@ s32 fn_80055BD0(s32 *a, u8 *b, s32 c) {
                 *(s32 *)(b + 0x164) = 30;
                 a[2] = 3;
             } else if (hasNextScene55BD0()) {
-                ((Fn55BD0)fn_80059DF4)(a, b, c);
+                fn_80059DF4(a, b, c);
                 a[2] = 5;
             } else {
                 a[2] = 0xF0;
@@ -1109,8 +1109,22 @@ s32 fn_80055BD0(s32 *a, u8 *b, s32 c) {
         if (*(s32 *)(b + 0x164) != 0) {
             *(s32 *)(b + 0x164) -= 1;
         } else {
+            for (n = 0; n < 2; n++) {
+                lbl_801AAFF8.f664[0xD] = 12;
+                lbl_801AAFF8.f664[0xE] = ((s32 *)(b + 0x154))[n];
+                lbl_801AAFF8.f664[0x11] = 0x10000000;
+                fn_800083E8(0x100);
+                lbl_801AAFF8.f664[0xD] = 11;
+                lbl_801AAFF8.f664[0xE] = ((s32 *)(b + 0x154))[n];
+                lbl_801AAFF8.f664[0x11] = 0x20000000;
+                fn_800083E8(0x100);
+                lbl_801AAFF8.f664[0xD] = 0x18;
+                lbl_801AAFF8.f664[0xE] = ((s32 *)(b + 0x154))[n];
+                lbl_801AAFF8.f664[0xF] = 0x26;
+                fn_800083E8(0x100);
+            }
             if (hasNextScene55BD0()) {
-                ((Fn55BD0)fn_80059DF4)(a, b, c);
+                fn_80059DF4(a, b, c);
                 a[2] = 5;
             } else {
                 a[2] = 0xF0;
