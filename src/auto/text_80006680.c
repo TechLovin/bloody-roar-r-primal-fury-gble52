@@ -1,6 +1,31 @@
 /* Functions from 0x80006680 to 0x800EBFE8, found by decomp-toolkit. */
 #include "common.h"
 typedef struct { f32 x, y, z; } V3z;
+static inline s32 chk_800325B0(u8 *p) {
+    s32 ret = 1;
+    u32 f = *(u32 *)(p + 0x120);
+    if (!(f & 0x40000)) {
+        s32 a = 0;
+        s32 b = 0;
+        if ((f & 0x30000) && !(f & 0x08000000)) {
+            a = ret;
+        }
+        if (a != 0) {
+            u32 h = *(u32 *)(p + 0x124);
+            s32 c = 1;
+            if ((h & 0x80) && !(h & 0x80000000)) {
+                c = 0;
+            }
+            if (c != 0) {
+                b = 1;
+            }
+        }
+        if (b == 0) {
+            ret = 0;
+        }
+    }
+    return ret;
+}
 
 typedef struct E800410A0 { s16 w[6]; } E800410A0;
 typedef struct C800410A0 { u8 pad0[0x10]; s16 f10; u8 pad1[0x22]; s16 idx; u8 pad2[0x18]; s32 f50; u8 pad3[0x58]; E800410A0 e[1]; } C800410A0;
@@ -11559,8 +11584,8 @@ void fn_80017030(u8 *arg0, u8 *arg1) {
     u8 *p = *(u8 **)(arg0 + 4);
     if (p != NULL) {
         u8 *n = *(u8 **)(arg0 + 8);
-        *(u8 **)(p + 8) = n;
         *(u8 **)(n + 4) = p;
+        *(u8 **)(p + 8) = n;
         *(u8 **)(arg0 + 4) = NULL;
         *(s32 *)(arg1 + 0x14) -= 1;
     }
@@ -21461,8 +21486,8 @@ void fn_8002DCC0(void *arg0) {
 }
 
 void fn_8002DE9C(u8 *arg0) {
-    s32 v, x, j, i;
     fn_8002DE9C_Ent *ents[2];
+    s32 i, x, v, j;
     s32 a, n;
     s32 t;
 
@@ -78059,8 +78084,10 @@ void fn_800E5F70(E5Owner *arg0) {
     u8 *p;
     s32 sz;
     s32 pad[20];
+    s32 a = arg0->f44 * 4;
+    s32 b = arg0->f48 * (arg0->f46 * 4);
 
-    sz = arg0->f44 * 4 + (arg0->f44 * 4 + arg0->f44 * 4 + arg0->f48 * (arg0->f46 * 4) + arg0->f48 * (arg0->f46 * 4) + arg0->f48 * (arg0->f46 * 4) + arg0->f48 * (arg0->f46 * 2));
+    sz = a + (a + a + b + b + b + arg0->f48 * (arg0->f46 * 2));
     p = (u8 *)fn_80007870(lbl_801A8760, sz);
     memset(p, 0, sz);
     arg0->f34 = p;
