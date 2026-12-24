@@ -263,9 +263,8 @@ void *HSD_RObjGetByType(void *arg0, u32 arg1, u32 arg2) {
 }
 
 void RObjUpdateFunc(void *arg0, s32 arg1, f32 *arg2) {
-    extern f64 lbl_80201D30;
     if (arg0 != NULL && arg1 == 1) {
-        if (*arg2 >= lbl_80201D30) {
+        if (*arg2 >= 0.5) {
             M2C_FIELD(arg0, u32 *, 4) |= 0x80000000;
         } else {
             M2C_FIELD(arg0, u32 *, 4) &= 0x7FFFFFFF;
