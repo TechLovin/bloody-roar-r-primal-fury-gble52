@@ -54,9 +54,9 @@ typedef struct ColObj {
     void *endMtx;
     f32 vec[3];
     f32 w;
-    V3_98 pos;
+    f32 pos[3];
     f32 radius;
-    V3_98 end;
+    f32 end[3];
     u8 pad3C[4];
 } ColObj;
 extern f32 lbl_802002F8;
