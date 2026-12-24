@@ -157,21 +157,11 @@ extern Fl161 lbl_801FC338[];
 extern u8 lbl_801FC30C[];
 extern Nd161 *lbl_801FFFF8;
 void HSD_GObjProc_RemoveProc(Nd161 *n) {
-    Ty161 *t;
-    Nd161 *p;
     if (!lbl_801FC338[0].a && n == lbl_801FFFF8) {
         lbl_801FC338[0].c = 1;
         return;
     }
-    t = n->type;
-    HSD_GObjProc_UnqueueProc(n);
-    p = t->head;
-    if (p == n) {
-        t->head = n->next0;
-    } else {
-        while (p->next0 != n) p = p->next0;
-        p->next0 = n->next0;
-    }
+    HSD_GObjProc_UnlinkProcFromGObj(n);
     HSD_ObjFree(lbl_801FC30C, (s32)n);
 }
 
