@@ -9,7 +9,7 @@ Rules and lessons come from the finished Gauntlet Dark Legacy project (`../gaunt
 |---|---|
 | I1 | After a change, `ninja` must print `build/GBLE52/main.dol: OK`. Rework or revert anything that prints `FAILED`. |
 | I2 | **I1 is not enough here.** A `NonMatching` unit is linked from the original object, so `OK` says nothing about its source. For those units, also check that no function's match percentage in objdiff dropped. |
-| I2b | **100% in objdiff is not enough either.** It does not compare the values of constants, the contents of jump tables or which function a relocation names. The import found a matched `GXInitLightSpot` with every `case` off by one, and a matched `GXInitLightDistAttn` with `2.0f` for `0.5f`. Check literals and `case` values against the data; only linking the unit (`Matching`) proves it. A scan of all 2,987 matched functions on 2026-12-24 found 23 like this (14 with wrong `case` labels, 7 with a wrong constant, 2 naming the wrong string); they are fixed, but new matches can bring new ones. |
+| I2b | **100% in objdiff is not enough either.** It does not compare the values of constants, the contents of jump tables or which function a relocation names. The import found a matched `GXInitLightSpot` with every `case` off by one, and a matched `GXInitLightDistAttn` with `2.0f` for `0.5f`. Check literals and `case` values against the data; only linking the unit (`Matching`) proves it. A scan of all 2,987 matched functions on 2026-12-24 found 23 like this (14 with wrong `case` labels, 7 with a wrong constant, 2 naming the wrong string); they are fixed, but new matches can bring new ones. Run `python tools/check_matches.py [unit or function]` after `ninja` and a fresh report: it compares all of these and exits 1 on a difference. |
 | I3 | Never commit `orig/`, `build/`, the DOL, disc images or extracted assets. Never publish them or upload them to a service. |
 | I4 | Keep `config/GBLE52/symbols.txt`, `config/GBLE52/splits.txt`, `configure.py` and the source consistent, in the same commit. |
 | I5 | An honest `fn_XXXXXXXX`, `lbl_XXXXXXXX` or `unkXX` beats a name without evidence. |
@@ -35,6 +35,7 @@ decomp.wtf helper agents edit `src/` and commit straight to `main`, often severa
 | Expected SHA-1 | `1042a2bce3642e660ae51f435d25f7040ccb5998` (`config/GBLE52/build.sha1`) |
 | Configure / build | `python configure.py`, then `ninja`. decomp.wtf setups pass local tool paths, kept in `.decomp.wtf.json` |
 | Diff | `objdiff` with `objdiff.json`; `ninja build/GBLE52/report.json` rebuilds the report (check its date before quoting it) |
+| Check matched functions | `ninja && ninja build/GBLE52/report.json && python tools/check_matches.py` (I2b); under a second. With the fleet running, run only the script |
 | One unit's command | `ninja -t commands build/GBLE52/src/<path>.o \| tail -1`. Copy it with a scratch `-o`; `-MMD` drops `.d` files in the working directory |
 | Small data | r13 = `0x80205860`, r2 = `0x80208100` |
 

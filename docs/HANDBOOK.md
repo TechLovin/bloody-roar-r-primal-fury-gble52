@@ -94,8 +94,8 @@ imported from there on 24 December 2026, together with the right compiler settin
 SDK and GC/1.1p1 for MetroTRK. That raised the matched functions from 2456 to 2985.
 
 **A matched function can still be wrong.** The matching tool does not compare constants or the order of `case`
-labels. A check of every matched function on 24 December 2026 found 23 with such mistakes, all fixed. Only linking a
-file from source rules them out.
+labels. A check of every matched function on 24 December 2026 found 23 with such mistakes, all fixed. Run
+`python tools/check_matches.py` after a build to find new ones. Only linking a file from source proves it right.
 
 **The sound driver was built with C++ exceptions switched on.** Its files matched before, but could not be linked,
 because the exception tables were missing. One compiler flag fixed that.
