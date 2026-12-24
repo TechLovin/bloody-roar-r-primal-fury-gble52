@@ -80,6 +80,17 @@ void fn_80164820(u32 arg0) {
     }
 }
 
+static inline s32 TotalCount801648A8(Txt801648A8 *t) {
+    s32 sum = 0;
+    s32 i;
+    s32 cnt;
+
+    for (i = 0; (cnt = t->p[i].cnt) > 0; i++) {
+        sum += cnt;
+    }
+    return sum;
+}
+
 static inline s32 TextLength801648A8(void *t) {
     s8 *b = t;
     s32 n;
@@ -140,7 +151,7 @@ void fn_801648A8(void) {
                 }
                 fn_80163FC4(6, 10.0f, 10.0f);
                 fn_80164088((s8 *)t->p, white, (f32)(col * 10), 10.0f * y);
-                col += n;
+                col = n + col;
                 col += 2;
                 break;
             }
@@ -161,11 +172,12 @@ void fn_801648A8(void) {
             case 1: {
                 s32 sum = 0;
                 s32 i;
-                for (i = 0; t->p[i].cnt > 0; i++) {
-                    sum += t->p[i].cnt;
+                s32 cnt;
+                for (i = 0; (cnt = t->p[i].cnt) > 0; i++) {
+                    sum += cnt;
                 }
                 if (sum > 0) {
-                    f32 yy, x;
+                    f32 yy, x, x0;
                     if (col != 0) {
                         y = y - 0.5;
                         if (lbl_801FF3E8[3] != 0) {
@@ -175,10 +187,10 @@ void fn_801648A8(void) {
                     fn_80163FC4(0xC, 10.0f, 10.0f);
                     yy = 10.0f * y + 2.0f;
                     x = 0.0f;
-                    for (i = 0; t->p[i].cnt > 0; i++) {
-                        f32 x0 = x;
-                        x += (600.0f / (f32)sum) * (f32)t->p[i].cnt;
-                        fn_801644E8(*(Col801643D8 *)&t->p[i].val, x0, yy, x, yy, (f32)t->p[i].cnt);
+                    for (i = 0; (cnt = t->p[i].cnt) > 0; i++) {
+                        x0 = x;
+                        fn_801644E8(*(Col801643D8 *)&t->p[i].val, x0, yy,
+                                    x += (600.0f / (f32)sum) * (f32)t->p[i].cnt, yy, (f32)cnt);
                     }
                     col = 0x3C;
                 }
