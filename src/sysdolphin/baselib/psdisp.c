@@ -978,18 +978,18 @@ static inline void dispForm(HSD_Particle *p, u32 *form) {
                 ly = p->pos.y - p->vel.y;
                 lz = p->pos.z - p->vel.z;
             }
-            w = -1.0f / (lbl_801FCC98.view[2][0] * p->pos.x + lbl_801FCC98.view[2][1] * p->pos.y + lbl_801FCC98.view[2][2] * p->pos.z + lbl_801FCC98.view[2][3]);
-            lw = -1.0f / (lbl_801FCC98.view[2][0] * lx + lbl_801FCC98.view[2][1] * ly + lbl_801FCC98.view[2][2] * lz + lbl_801FCC98.view[2][3]);
-            dx = w * (lbl_801FCC98.projview[0][0] * p->pos.x + lbl_801FCC98.projview[0][1] * p->pos.y + lbl_801FCC98.projview[0][2] * p->pos.z + lbl_801FCC98.projview[0][3]) - lw * (lbl_801FCC98.projview[0][0] * lx + lbl_801FCC98.projview[0][1] * ly + lbl_801FCC98.projview[0][2] * lz + lbl_801FCC98.projview[0][3]);
-            dy = w * (lbl_801FCC98.projview[1][0] * p->pos.x + lbl_801FCC98.projview[1][1] * p->pos.y + lbl_801FCC98.projview[1][2] * p->pos.z + lbl_801FCC98.projview[1][3]) - lw * (lbl_801FCC98.projview[1][0] * lx + lbl_801FCC98.projview[1][1] * ly + lbl_801FCC98.projview[1][2] * lz + lbl_801FCC98.projview[1][3]);
+            w = -1.0f / (viewMtx[2][0] * p->pos.x + viewMtx[2][1] * p->pos.y + viewMtx[2][2] * p->pos.z + viewMtx[2][3]);
+            lw = -1.0f / (viewMtx[2][0] * lx + viewMtx[2][1] * ly + viewMtx[2][2] * lz + viewMtx[2][3]);
+            dx = w * (projView[0][0] * p->pos.x + projView[0][1] * p->pos.y + projView[0][2] * p->pos.z + projView[0][3]) - lw * (projView[0][0] * lx + projView[0][1] * ly + projView[0][2] * lz + projView[0][3]);
+            dy = w * (projView[1][0] * p->pos.x + projView[1][1] * p->pos.y + projView[1][2] * p->pos.z + projView[1][3]) - lw * (projView[1][0] * lx + projView[1][1] * ly + projView[1][2] * lz + projView[1][3]);
         } else if (p->kind & 4) {
             f32 lx, ly, lz;
             calcTornadoLastPos((u8 *) p, &lx, &ly, &lz);
-            dx = lbl_801FCC98.projview[0][0] * (p->pos.x - lx) + lbl_801FCC98.projview[0][1] * (p->pos.y - ly) + lbl_801FCC98.projview[0][2] * (p->pos.z - lz);
-            dy = lbl_801FCC98.projview[1][0] * (p->pos.x - lx) + lbl_801FCC98.projview[1][1] * (p->pos.y - ly) + lbl_801FCC98.projview[1][2] * (p->pos.z - lz);
+            dx = projView[0][0] * (p->pos.x - lx) + projView[0][1] * (p->pos.y - ly) + projView[0][2] * (p->pos.z - lz);
+            dy = projView[1][0] * (p->pos.x - lx) + projView[1][1] * (p->pos.y - ly) + projView[1][2] * (p->pos.z - lz);
         } else {
-            dx = lbl_801FCC98.projview[0][0] * p->vel.x + lbl_801FCC98.projview[0][1] * p->vel.y + lbl_801FCC98.projview[0][2] * p->vel.z;
-            dy = lbl_801FCC98.projview[1][0] * p->vel.x + lbl_801FCC98.projview[1][1] * p->vel.y + lbl_801FCC98.projview[1][2] * p->vel.z;
+            dx = projView[0][0] * p->vel.x + projView[0][1] * p->vel.y + projView[0][2] * p->vel.z;
+            dy = projView[1][0] * p->vel.x + projView[1][1] * p->vel.y + projView[1][2] * p->vel.z;
         }
         if (fabsf(dy) < 1.17549435e-38f) {
             if (dx >= 0.0f) {
