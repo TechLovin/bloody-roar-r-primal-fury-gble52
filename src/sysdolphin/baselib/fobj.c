@@ -356,7 +356,7 @@ static u32 FObjAnimSLP(HSD_FObj *fobj) {
     fobj->d1 = parseFloat(&fobj->ad, fobj->frac_slope);
     return HSD_FObjGetState(fobj);
 }
-static inline u32 FObjAnimKEY(HSD_FObj *fobj) {
+static u32 FObjAnimKEY(HSD_FObj *fobj) {
     u32 st = HSD_FObjGetState(fobj);
 
     HSD_ASSERT(0x1E9, st == FOBJ_LOAD_DATA0 || st == FOBJ_LOAD_DATA);
