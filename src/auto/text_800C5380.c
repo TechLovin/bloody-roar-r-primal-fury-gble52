@@ -1289,13 +1289,14 @@ void fn_800C77A8(JointViewer *arg0) {
     extern void fn_800C8034(void *, void *, s32 *);
     extern void fn_800C9110(s32);
     extern void fn_80011750(void *);
-    u32 *fl = &PAD0.unk20;
     char *s = lbl_80198EC0;
+    u32 *fl = &PAD0.unk20;
     s32 cnt;
     s32 *idx;
     JointSlot *e;
     f32 *v;
     u32 *w;
+    s32 cursor;
 
     if (*fl & 0x200) {
         fn_800C9110(arg0->unk4);
@@ -1314,7 +1315,8 @@ void fn_800C77A8(JointViewer *arg0) {
     if (*fl & 4) {
         arg0->cursor++;
     }
-    switch (arg0->cursor) {
+    cursor = arg0->cursor;
+    switch (cursor) {
     case 0:
         idx = &arg0->joint;
         break;
@@ -1322,7 +1324,7 @@ void fn_800C77A8(JointViewer *arg0) {
         idx = &arg0->kind;
         break;
     }
-    if (arg0->cursor < 2) {
+    if (cursor < 2) {
         if (*fl & 1) {
             (*idx)--;
         }
@@ -1354,30 +1356,40 @@ void fn_800C77A8(JointViewer *arg0) {
             case 0:
             case 1:
                 if (*fl & 1) {
-                    v[arg0->cursor - 2] -= 0.2f;
+                    *(f32 *)((u8 *)v + arg0->cursor * 4 - 8) -= 0.2f;
                 }
                 if (*fl & 2) {
-                    v[arg0->cursor - 2] += 0.2f;
+                    *(f32 *)((u8 *)v + arg0->cursor * 4 - 8) += 0.2f;
                 }
                 break;
             case 2:
                 if (*fl & 1) {
-                    v[arg0->cursor - 2] -= 2.0f;
+                    *(f32 *)((u8 *)v + arg0->cursor * 4 - 8) -= 2.0f;
                 }
                 if (*fl & 2) {
-                    v[arg0->cursor - 2] += 2.0f;
+                    *(f32 *)((u8 *)v + arg0->cursor * 4 - 8) += 2.0f;
                 }
-                sphere_to_axis(arg0->axis, v[0], v[1]);
+                {
+                    s32 a = ((s32)(182.04445f * v[0]) + 2) >> 2;
+                    s32 b = ((s32)(182.04445f * v[1]) + 2) >> 2;
+                    f32 sn = lbl_801FF46C[a & 0x3FFF];
+                    f32 x = sn * lbl_801FF46C[b & 0x3FFF];
+                    f32 y = lbl_801FF46C[(a + 0x1000) & 0x3FFF];
+                    f32 z = sn * lbl_801FF46C[(b + 0x1000) & 0x3FFF];
+                    arg0->axis[0] = x;
+                    arg0->axis[1] = y;
+                    arg0->axis[2] = z;
+                }
                 arg0->axis[3] = v[3];
                 e->axis[0] = arg0->axis[0];
                 e->axis[1] = arg0->axis[1];
                 e->axis[2] = arg0->axis[2];
             case 3:
                 if (*fl & 1) {
-                    v[arg0->cursor - 2] -= 2.0f;
+                    *(f32 *)((u8 *)v + arg0->cursor * 4 - 8) -= 2.0f;
                 }
                 if (*fl & 2) {
-                    v[arg0->cursor - 2] += 2.0f;
+                    *(f32 *)((u8 *)v + arg0->cursor * 4 - 8) += 2.0f;
                 }
                 e->quat[0] = 0.017453292f * arg0->rot[0];
                 e->quat[1] = 0.017453292f * arg0->rot[1];
@@ -1412,7 +1424,7 @@ void fn_800C77A8(JointViewer *arg0) {
     fn_80008924(lbl_801FEE84);
     fn_800087DC(0x28, arg0->y + 0x24);
     fn_80008924(s + 0xA98, arg0->joint);
-    fn_80008924(s + 0xAA8, ((JointViewerText *)s)->kinds[arg0->kind]);
+    fn_80008924(s + 0xAA8, ((JointViewerText *)(s + arg0->kind * 12))->kinds[0]);
     fn_80008924(s + 0xAB8, v[0], arg0->axis[0], e->quat[0]);
     fn_80008924(s + 0xAC8, v[1], arg0->axis[1], e->quat[1]);
     fn_80008924(s + 0xAD8, v[2], arg0->axis[1], e->quat[2]);
