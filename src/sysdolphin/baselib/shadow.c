@@ -137,8 +137,8 @@ void *HSD_ShadowAlloc(void) {
     *(int *)(*(char **)(*(char **)(p + 8) + 0x58) + 8) = 0;
     *(s16 *)(*(char **)(*(char **)(p + 8) + 0x58) + 4) = 0x100;
     *(s16 *)(*(char **)(*(char **)(p + 8) + 0x58) + 6) = 0x100;
-    a = lbl_80201DB8;
-    b = lbl_80201DBC;
+    a = 0.0f;
+    b = 256.0f;
     HSD_CObjSetViewportfx4(*(void **)(p + 4), a, b, a, b);
     HSD_CObjSetScissorx4(*(void **)(p + 4), 0, 0x100, 0, 0x100);
     return p;
