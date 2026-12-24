@@ -2358,6 +2358,20 @@ s32 fn_80067554(void *p) {
     return 0;
 }
 
+/* Drops one row: everything below the middle moves up. */
+static inline void removeMenuRow(void) {
+    s32 i;
+
+    for (i = 5; i < 10; i++) {
+        lbl_801AC7AC[i] = lbl_801AC7AC[i + 1];
+        lbl_801AC7D8[i] = lbl_801AC7D8[i + 1];
+        lbl_801AC804[i] = lbl_801AC804[i + 1];
+        lbl_801AC830[i] = lbl_801AC830[i + 1];
+        lbl_801AC85C[i] = lbl_801AC7AC[i + 1];
+    }
+    lbl_801FF58C--;
+}
+
 s32 fn_80067748(void) {
     s32 *p110 = &RT[0x110/4];
     s32 *p1cc;
