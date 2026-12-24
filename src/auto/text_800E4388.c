@@ -251,13 +251,6 @@ static inline void advancePoints_E4C50(BoltPoint **pt, BoltPoint **prev, int cou
     }
 }
 
-/* Give an object (its pool link sits just before it) back to its pool. */
-static inline void poolFree_E4C50(void **pool, void *obj) {
-    void **ent = (void **)obj - 1;
-    *ent = *pool;
-    *pool = ent;
-}
-
 /* Unlink a bolt and all of its points and free them. */
 static inline void releaseBolt_E4C50(void **bolt) {
     extern void **lbl_801FF850;
