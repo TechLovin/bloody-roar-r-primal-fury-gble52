@@ -409,10 +409,6 @@ static inline f32 camGetFovRad(Camera430E8 *cam) {
     return 0.017453292f * (0.0054931640625f * (f32)(cam->fov / 2));
 }
 
-static inline s32 camDegToAngle(f32 deg) {
-    return (s32)(182.04444885253906f * deg);
-}
-
 /* Move the eye towards the point looked at. */
 static inline void camDolly(Camera430E8 *cam, f32 amount) {
     CamVec dir;
