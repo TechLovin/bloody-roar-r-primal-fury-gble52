@@ -515,8 +515,13 @@ void fn_8003C42C(s32 arg0, s32 arg1) {
 }
 
 static inline u32 padTrigger8003B800(s32 idx) {
-    PadInput8003B800 *pad = &lbl_801A8C74[idx];
-    return pad->f28;
+    return lbl_801A8C74[idx].f28;
+}
+
+static inline void clearEntry8003B800(Player8003B800 *p) {
+    p->f0 &= 1;
+    p->f6 = 0;
+    p->f18 = 0;
 }
 
 static inline void resetEntry8003B800(void *arg0, s32 flag) {
