@@ -44,8 +44,8 @@ extern u32 lbl_801FD008[];
 #define BASIS_ROW(r, s) BASIS_PX(r, 0) BASIS_PX(r + 1, s) BASIS_PX(r + 2, 2 * s) BASIS_PX(r + 3, 3 * s)
 
 /* The same, for basis pixels stored in the high nibble. */
-#define NEST_PX(o, off) t = (src[off] & 0xF0) >> 4; out[o] = t; lo |= 1 << t; hi |= 0x80000000U >> t;
-#define NEST_ROW0(s) t = (src[0] & 0xF0) >> 4; out[0] = t; lo = 1 << t; hi = 0x80000000U >> t; NEST_PX(1, s) NEST_PX(2, 2 * s) NEST_PX(3, 3 * s)
+#define NEST_PX(o, off) { u8 pix = src[off]; t = (pix >> 4) & 0xF; out[o] = t; lo |= 1 << t; hi |= 0x80000000U >> t; }
+#define NEST_ROW0(s) t = (src[0] >> 4) & 0xF; out[0] = t; lo = 1 << t; hi = 0x80000000U >> t; NEST_PX(1, s) NEST_PX(2, 2 * s) NEST_PX(3, 3 * s)
 #define NEST_ROW(r, s) NEST_PX(r, 0) NEST_PX(r + 1, s) NEST_PX(r + 2, 2 * s) NEST_PX(r + 3, 3 * s)
 
 #define F(p, o) (*(u32 *)((p) + (o)))
@@ -1779,114 +1779,47 @@ static inline void PutBasisBlock(u8 *dst, s32 stride, s32 *sum, s32 dc, s32 shif
     dst[3] = lbl_801FCE08[((sum[15] + dc) >> shift) + 0x80];
 }
 
-void fn_80176504(u8 *arg0, u8 *arg1) {
-    u8 *q[2];
-    u8 *in = arg1;
-    s32 plane = 0;
-    u8 *t = lbl_801FCE08;
-    s32 **pp;
-    q[0] = arg0;
-    q[1] = arg0;
-    do {
-        u8 *tab = *(u8 **)(in + 8);
-        u16 *idx = (u16 *)(q[0] + 0x10);
-        u16 w = *(u16 *)(q[0] + 0xC);
-        s32 *off = (s32 *)(q[0] + 0x18);
-        u16 stride = *(u16 *)(q[0] + 0x28);
-        u8 cnt = q[0][0x34];
-        s32 i = 0;
-        pp = (s32 **)(q[1] + 0x61DC);
-        for (; i < cnt; i++) {
-            u16 ix = *idx++;
-            u8 *e = tab + ix * 2;
-            u8 *d = *(u8 **)(in + 0x14) + *off++;
-            u32 ty = e[1] & 0xF;
-            if (ty == 0) {
-                u8 c = e[0];
-                u8 *n = tab + (ix - w) * 2;
-                u8 U, L, R, D;
-                s32 s23, s25, s24, s30, k, c2, r11, r26, f1, f2, k1, k2;
-                if (n[1] & 0x77) U = c; else U = n[0];
-                if (e[-1] & 0x77) L = c; else L = e[-2];
-                if (e[3] & 0x77) R = c; else R = e[2];
-                n = tab + (ix + w) * 2;
-                if (n[1] & 0x77) D = c; else D = n[0];
-                s23 = (U - D) + (L - R);
-                s25 = (U - D) - (L - R);
-                k = c * 8 + 4;
-                c2 = c * 2;
-                s24 = (U + L) - c2;
-                r11 = U - L;
-                s30 = (U + R) - c2;
-                r26 = U - R;
-                k1 = k + s23;
-                k2 = k + s25;
-                f1 = (D + R) - c2;
-                f2 = (L + D) - c2;
-                d[0] = t[((k1 + s24) >> 3) + 0x80];
-                d[1] = t[((k1 + r11) >> 3) + 0x80];
-                d[2] = t[((k2 + r26) >> 3) + 0x80];
-                d[3] = t[((k2 + s30) >> 3) + 0x80];
-                d += stride;
-                d[0] = t[((k1 - r11) >> 3) + 0x80];
-                d[1] = t[((k - f1) >> 3) + 0x80];
-                d[2] = t[((k - f2) >> 3) + 0x80];
-                d[3] = t[((k2 - r26) >> 3) + 0x80];
-                d += stride;
-                {
-                    s32 k3 = k - s25, k4 = k - s23;
-                    d[0] = t[((k3 - (D - L)) >> 3) + 0x80];
-                    d[1] = t[((k - s30) >> 3) + 0x80];
-                    d[2] = t[((k - s24) >> 3) + 0x80];
-                    d[3] = t[((k4 - (D - R)) >> 3) + 0x80];
-                    d += stride;
-                    d[0] = t[((k3 + f2) >> 3) + 0x80];
-                    d[1] = t[((k3 + (D - L)) >> 3) + 0x80];
-                    d[2] = t[((k4 + (D - R)) >> 3) + 0x80];
-                    d[3] = t[((k4 + f1) >> 3) + 0x80];
-                }
-            } else if (ty == 1) {
-                s32 sp[16];
-                u8 b = e[0];
-                u8 shift = arg0[0x6CD0];
-                s32 a = (b << shift) - fn_80172448((void *)arg0, sp, arg0 + 0x6261, *(u16 *)(arg0 + 0x625C), plane);
-                d[0] = t[((sp[0] + a) >> shift) + 0x80]; d[1] = t[((sp[1] + a) >> shift) + 0x80]; d[2] = t[((sp[2] + a) >> shift) + 0x80]; d[3] = t[((sp[3] + a) >> shift) + 0x80];
-                d += stride;
-                d[0] = t[((sp[4] + a) >> shift) + 0x80]; d[1] = t[((sp[5] + a) >> shift) + 0x80]; d[2] = t[((sp[6] + a) >> shift) + 0x80]; d[3] = t[((sp[7] + a) >> shift) + 0x80];
-                d += stride;
-                d[0] = t[((sp[8] + a) >> shift) + 0x80]; d[1] = t[((sp[9] + a) >> shift) + 0x80]; d[2] = t[((sp[10] + a) >> shift) + 0x80]; d[3] = t[((sp[11] + a) >> shift) + 0x80];
-                d += stride;
-                d[0] = t[((sp[12] + a) >> shift) + 0x80]; d[1] = t[((sp[13] + a) >> shift) + 0x80]; d[2] = t[((sp[14] + a) >> shift) + 0x80]; d[3] = t[((sp[15] + a) >> shift) + 0x80];
-            } else if (ty == 6) {
-                s32 *s = *pp;
-                u8 *p = d + stride;
-                s32 s1 = s[1], s2 = s[2], s3 = s[3];
-                *(s32 *)d = s[0];
-                *(s32 *)p = s1;
-                p += stride;
-                *(s32 *)p = s2;
-                p += stride;
-                *(s32 *)p = s3;
-                *pp = s + 4;
+void fn_80176504(BasisCtx *ctx, In34 *mcplanes) {
+    s32 plane;
+    s32 i;
+
+    for (plane = 0; plane < 3; plane++) {
+        BlockData *blocks = (BlockData *)mcplanes[plane].f8;
+        Pl38 *pl = &ctx->pl[plane];
+        u16 *blockIdx = pl->f10;
+        s32 stride = pl->f28;
+        s32 *offsets = pl->f18;
+        s32 line = pl->fC;
+        s32 count = pl->f34;
+        for (i = 0; i < count; i++) {
+            s32 idx = *blockIdx++;
+            BlockData *block = &blocks[idx];
+            u8 *dst = (u8 *)(mcplanes[plane].f14 + *offsets++);
+            u8 type = block->type & 0xF;
+            if (type == 0) {
+                u8 value = block->value;
+                u8 top = blocks[idx - line].type & 0x77 ? value : blocks[idx - line].value;
+                u8 left = block[-1].type & 0x77 ? value : block[-1].value;
+                u8 right = block[1].type & 0x77 ? value : block[1].value;
+                u8 bottom = blocks[idx + line].type & 0x77 ? value : blocks[idx + line].value;
+                WeightedBlock(dst, stride, value, top, bottom, left, right);
+            } else if (type == 1) {
+                s32 sum[16];
+                u8 value = block->value;
+                u8 shift = ctx->dcShift;
+                s32 dc = (value << shift) - fn_80172448(ctx, sum, ctx->nest, ctx->nestStride, plane);
+                PutBasisBlock(dst, stride, sum, dc, shift);
+            } else if (type == 6) {
+                RawBlock(ctx, dst, stride, plane);
             } else {
-                s32 sp[16];
-                u8 b = e[0];
-                u8 shift = arg0[0x6CD0];
-                s32 a = (b << shift) - fn_80172B8C(arg0, sp, ty, arg0 + 0x6261, *(u16 *)(arg0 + 0x625C), plane);
-                d[0] = t[((sp[0] + a) >> shift) + 0x80]; d[1] = t[((sp[1] + a) >> shift) + 0x80]; d[2] = t[((sp[2] + a) >> shift) + 0x80]; d[3] = t[((sp[3] + a) >> shift) + 0x80];
-                d += stride;
-                d[0] = t[((sp[4] + a) >> shift) + 0x80]; d[1] = t[((sp[5] + a) >> shift) + 0x80]; d[2] = t[((sp[6] + a) >> shift) + 0x80]; d[3] = t[((sp[7] + a) >> shift) + 0x80];
-                d += stride;
-                d[0] = t[((sp[8] + a) >> shift) + 0x80]; d[1] = t[((sp[9] + a) >> shift) + 0x80]; d[2] = t[((sp[10] + a) >> shift) + 0x80]; d[3] = t[((sp[11] + a) >> shift) + 0x80];
-                d += stride;
-                d[0] = t[((sp[12] + a) >> shift) + 0x80]; d[1] = t[((sp[13] + a) >> shift) + 0x80]; d[2] = t[((sp[14] + a) >> shift) + 0x80]; d[3] = t[((sp[15] + a) >> shift) + 0x80];
+                s32 sum[16];
+                u8 value = block->value;
+                u8 shift = ctx->dcShift;
+                s32 dc = (value << shift) - fn_80172B8C((u8 *)ctx, sum, type, ctx->nest, ctx->nestStride, plane);
+                PutBasisBlock(dst, stride, sum, dc, shift);
             }
         }
-        plane++;
-        q[0] += 0x38;
-        in += 0x34;
-        q[1] += 0x10;
-    } while (plane < 3);
+    }
 }
 
 typedef struct Fn176State {
