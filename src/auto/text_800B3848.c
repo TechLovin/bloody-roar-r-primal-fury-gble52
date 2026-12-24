@@ -1094,86 +1094,80 @@ typedef struct B8CBC_Bone {
     u8 pad62[0x1E];
 } B8CBC_Bone;
 typedef struct B8CBC_Ent { u8 pad0[0x24]; f32 pos[3]; u8 pad30[0x84]; } B8CBC_Ent;
-void fn_800B8CBC(char *base, char *base2, s32 idx, f32 *in) {
-    char *p = base + (idx << 7);
-    char *q = base2 + idx * 0xB4;
+static inline void vecAdd_B8CBC(f32 *out, f32 *a, f32 *b) {
+    out[0] = a[0] + b[0];
+    out[1] = a[1] + b[1];
+    out[2] = a[2] + b[2];
+}
+static inline void vecSub_B8CBC(f32 *out, f32 *a, f32 *b) {
+    out[0] = a[0] - b[0];
+    out[1] = a[1] - b[1];
+    out[2] = a[2] - b[2];
+}
+static inline void vecScale_B8CBC(f32 *out, f32 *a, f32 s) {
+    out[0] = a[0] * s;
+    out[1] = a[1] * s;
+    out[2] = a[2] * s;
+}
+void fn_800B8CBC(B8CBC_Bone *bones, B8CBC_Ent *ents, s32 idx, f32 *in) {
+    B8CBC_Bone *p = &bones[idx];
+    B8CBC_Ent *q = &ents[idx];
     f32 *out = in + 4;
-    u32 *cfg = *(u32 **)(p + 0xC);
-    f32 *out1;
-    f32 *out2;
-    f32 *pos1;
-    f32 *pos2;
+    B8CBC_Cfg *cfg = p->cfg;
     f32 d[3];
-    f32 *t;
 
-    *(u32 *)(p + 4) |= 0x80000000;
-    if ((cfg[0] & 0xF) == 1) {
-        s32 a = ((s32)(lbl_8020128C * *(f32 *)(p + 0x34)) + 2) >> 2;
-        s32 b = ((s32)(lbl_8020128C * *(f32 *)(p + 0x38)) + 2) >> 2;
-        f32 *tbl = lbl_801FF46C;
-        f32 s = tbl[a & 0x3FFF];
-        f32 e = tbl[(b + 0x1000) & 0x3FFF];
-        f32 c = tbl[(a + 0x1000) & 0x3FFF];
-        f32 g = tbl[b & 0x3FFF];
-        *(f32 *)(p + 0x14) = c;
-        *(f32 *)(p + 0x18) = s * e;
-        *(f32 *)(p + 0x1C) = s * g;
-        *(f32 *)(p + 0x20) = *(f32 *)(p + 0x40);
-        *(f32 *)(p + 0x20) = lbl_802011F8;
+    p->state |= 0x80000000;
+    if ((cfg->flags & 0xF) == 1) {
+        fn_800B7A10(p->pos, p->rot);
+        p->pos[3] = lbl_802011F8;
     }
-    pos1 = (f32 *)(p + 0x18);
-    pos2 = (f32 *)(p + 0x1C);
-    out1 = out + 1;
-    out2 = out + 2;
-    out[0] = in[0] + *(f32 *)(p + 0x14);
-    out[1] = in[1] + *(f32 *)(p + 0x18);
-    out[2] = in[2] + *(f32 *)(p + 0x1C);
-    out[0] = out[0] * lbl_80201204;
-    out[1] = out[1] * lbl_80201204;
-    out[2] = out[2] * lbl_80201204;
-    out[0] = out[0] - *(f32 *)(p + 0x14);
-    out[1] = out[1] - *(f32 *)(p + 0x18);
-    out[2] = out[2] - *(f32 *)(p + 0x1C);
-    if (cfg[0] & 0x20) {
-        f32 k = ((f32 *)cfg)[5];
-        out[0] = out[0] * k;
-        *out1 = *out1 * k;
-        *out2 = *out2 * k;
-        if (*(u32 *)p & 0x20) {
+    out[0] = in[0] + p->pos[0];
+    out[1] = in[1] + p->pos[1];
+    out[2] = in[2] + p->pos[2];
+    out[0] *= lbl_80201204;
+    out[1] *= lbl_80201204;
+    out[2] *= lbl_80201204;
+    out[0] -= p->pos[0];
+    out[1] -= p->pos[1];
+    out[2] -= p->pos[2];
+    if (cfg->flags & 0x20) {
+        f32 k = cfg->scale;
+        out[0] *= k;
+        out[1] *= k;
+        out[2] *= k;
+        if (p->flags & 0x20) {
             fn_800B0974(out, out, lbl_802012C4, lbl_802012C8);
         }
-        *(f32 *)(p + 0x24) = *(f32 *)(p + 0x24) + out[0];
-        *(f32 *)(p + 0x28) = *(f32 *)(p + 0x28) + *out1;
-        *(f32 *)(p + 0x2C) = *(f32 *)(p + 0x2C) + *out2;
-        *(f32 *)(p + 0x24) = *(f32 *)(p + 0x24) * lbl_802012CC;
-        *(f32 *)(p + 0x28) = *(f32 *)(p + 0x28) * lbl_802012CC;
-        *(f32 *)(p + 0x2C) = *(f32 *)(p + 0x2C) * lbl_802012CC;
-        *(f32 *)(p + 0x14) = *(f32 *)(p + 0x14) + *(f32 *)(p + 0x24);
-        *pos1 = *pos1 + *(f32 *)(p + 0x28);
-        *pos2 = *pos2 + *(f32 *)(p + 0x2C);
-        return;
-    }
-    out[0] = out[0] * lbl_8020123C;
-    *out1 = *out1 * lbl_8020123C;
-    *out2 = *out2 * lbl_8020123C;
-    if (*(u32 *)p & 0x20) {
-        fn_800B0974(out, out, lbl_802012C4, lbl_802012C8);
-    }
-    *(f32 *)(p + 0x14) = *(f32 *)(p + 0x14) + out[0];
-    *pos1 = *pos1 + *out1;
-    *pos2 = *pos2 + *out2;
-    if (*(u32 *)p & 0x10) {
-        t = (f32 *)(base + (*(s16 *)(p + 0x60) << 7) + 0x14);
-        d[0] = *(f32 *)(q + 0x24) - t[0];
-        d[1] = *(f32 *)(q + 0x28) - t[1];
-        d[2] = *(f32 *)(q + 0x2C) - t[2];
-        d[0] = d[0] * lbl_802012C8;
-        d[1] = d[1] * lbl_802012C8;
-        d[2] = d[2] * lbl_802012C8;
-        t = (f32 *)(base + (*(s16 *)(p + 0x60) << 7) + 0x14);
-        t[0] = t[0] + d[0];
-        t[1] = t[1] + d[1];
-        t[2] = t[2] + d[2];
+        p->vel[0] += out[0];
+        p->vel[1] += out[1];
+        p->vel[2] += out[2];
+        p->vel[0] *= lbl_802012CC;
+        p->vel[1] *= lbl_802012CC;
+        p->vel[2] *= lbl_802012CC;
+        p->pos[0] += p->vel[0];
+        p->pos[1] += p->vel[1];
+        p->pos[2] += p->vel[2];
+    } else {
+        out[0] *= lbl_8020123C;
+        out[1] *= lbl_8020123C;
+        out[2] *= lbl_8020123C;
+        if (p->flags & 0x20) {
+            fn_800B0974(out, out, lbl_802012C4, lbl_802012C8);
+        }
+        p->pos[0] += out[0];
+        p->pos[1] += out[1];
+        p->pos[2] += out[2];
+        if (p->flags & 0x10) {
+            d[0] = q->pos[0] - bones[p->target].pos[0];
+            d[1] = q->pos[1] - bones[p->target].pos[1];
+            d[2] = q->pos[2] - bones[p->target].pos[2];
+            d[0] *= lbl_802012C8;
+            d[1] *= lbl_802012C8;
+            d[2] *= lbl_802012C8;
+            bones[p->target].pos[0] += d[0];
+            bones[p->target].pos[1] += d[1];
+            bones[p->target].pos[2] += d[2];
+        }
     }
 }
 
