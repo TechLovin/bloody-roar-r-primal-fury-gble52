@@ -13,9 +13,6 @@ s32 fn_80008924(const char *fmt, ...);
 void fn_8001B7A0(void *arg0, int arg1, int arg2);
 extern s16 lbl_801AA12C[];
 void fn_80036C2C(char *arg0, s32 arg1);
-extern f32 lbl_80200628;
-extern f32 lbl_8020062C;
-extern f32 lbl_80200630;
 void fn_80036294(u8 *arg0, s32 arg1) {
     extern s32 fn_800C5B7C(void *, void *, s32);
     s32 cur;
