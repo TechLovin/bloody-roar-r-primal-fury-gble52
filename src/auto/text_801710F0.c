@@ -1964,36 +1964,37 @@ static inline s32 getMCBtype(BitReader *r, s32 *type, s32 *count) {
 }
 
 static inline void setMCTop(Fn176Plane *planes) {
-    planes[0].pos = planes[0].rowPos;
-    planes[1].pos = planes[1].rowPos;
-    planes[2].pos = planes[2].rowPos;
+    s32 i;
+    for (i = 0; i < 3; i++) {
+        Fn176Plane *plane = &planes[i];
+        plane->pos = plane->rowPos;
+    }
 }
 
 static inline void resetMCDC(Fn176Plane *planes) {
-    planes[0].val = 0x7F;
-    planes[1].val = 0x7F;
-    planes[2].val = 0x7F;
+    s32 i;
+    for (i = 0; i < 3; i++) {
+        planes[i].val = 0x7F;
+    }
 }
 
 static inline void setMCNextBlk(Fn176Plane *planes) {
-    planes[0].pos += planes[0].colPosStep;
-    planes[0].buf += planes[0].colBufStep * 2;
-    planes[1].pos += planes[1].colPosStep;
-    planes[1].buf += planes[1].colBufStep * 2;
-    planes[2].pos += planes[2].colPosStep;
-    planes[2].buf += planes[2].colBufStep * 2;
+    s32 i;
+    for (i = 0; i < 3; i++) {
+        Fn176Plane *plane = &planes[i];
+        plane->pos += plane->colPosStep;
+        plane->buf += plane->colBufStep * 2;
+    }
 }
 
 static inline void setMCDownBlk(Fn176Plane *planes) {
-    planes[0].rowPos += planes[0].rowPosStep;
-    planes[0].rowBuf += planes[0].rowBufStep * 2;
-    planes[0].buf = planes[0].rowBuf;
-    planes[1].rowPos += planes[1].rowPosStep;
-    planes[1].rowBuf += planes[1].rowBufStep * 2;
-    planes[1].buf = planes[1].rowBuf;
-    planes[2].rowPos += planes[2].rowPosStep;
-    planes[2].rowBuf += planes[2].rowBufStep * 2;
-    planes[2].buf = planes[2].rowBuf;
+    s32 i;
+    for (i = 0; i < 3; i++) {
+        Fn176Plane *plane = &planes[i];
+        plane->rowPos += plane->rowPosStep;
+        plane->rowBuf += plane->rowBufStep * 2;
+        plane->buf = plane->rowBuf;
+    }
 }
 
 static inline void decodePBdc(Fn176State *state, Fn176Plane *planes) {
@@ -2370,12 +2371,12 @@ void fn_80177E80(u8 **arg0, u8 *arg1, s32 arg2, s32 arg3, s32 arg4) {
     SETUP(0x40, 0x6220);
     SETUP(0x44, 0x6248);
     SETUP(0x48, 0x6234);
-    BitReader_ReadTree(ctx + 0x618c, 0, 0);
-    BitReader_ReadTree(ctx + 0x61b4, 0, 0);
-    BitReader_ReadTree(ctx + 0x60d8, 1, arg1[0]);
-    BitReader_ReadTree(ctx + 0x6150, 0, 2);
-    BitReader_ReadTree(ctx + 0x620c, 1, 0);
-    BitReader_ReadTree(ctx + 0x6248, 0, 0);
+    BitReader_ReadTree((BitReader *)(ctx + 0x618c), 0, 0);
+    BitReader_ReadTree((BitReader *)(ctx + 0x61b4), 0, 0);
+    BitReader_ReadTree((BitReader *)(ctx + 0x60d8), 1, arg1[0]);
+    BitReader_ReadTree((BitReader *)(ctx + 0x6150), 0, 2);
+    BitReader_ReadTree((BitReader *)(ctx + 0x620c), 1, 0);
+    BitReader_ReadTree((BitReader *)(ctx + 0x6248), 0, 0);
     *(s32 *)(ctx + 0x6cc8) = 0x7f << arg1[0];
     *(s32 *)(ctx + 0x6ccc) = -0x80 << arg1[0];
     fn_80177004(arg0, arg2, arg3, arg4);
