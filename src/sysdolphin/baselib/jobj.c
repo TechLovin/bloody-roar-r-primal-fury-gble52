@@ -1439,7 +1439,8 @@ typedef struct IKJObj {
     struct IKJObj *parent;
     struct IKJObj *child;
     u32 flags;
-    u8 pad18[0x20];
+    u8 pad18[0x14];
+    V3_8014D028 scale;
     V3_8014D028 position;
     f32 mtx[3][4];
     V3_8014D028 *scl;
