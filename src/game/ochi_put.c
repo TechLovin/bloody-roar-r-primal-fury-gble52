@@ -1370,15 +1370,14 @@ void fn_80092E04(F92E04 *self) {
 
 void fn_80093034(void *arg0, s32 arg1, s32 arg2) {
     extern char lbl_801FEB14, lbl_801FEB18, lbl_801FEB1C, lbl_80188F84[];
-    extern f32 lbl_80200EB0, lbl_80200EB8, lbl_80200F0C, lbl_80200F2C, lbl_80200F64, lbl_80200F68, lbl_80200F6C;
     extern s32 lbl_801AD410[3];
     extern s32 fn_80013C70(void *, s32, s32);
+    extern f32 HSD_Randf(void);
     char *strchr(const char *, int);
+    V3_92294 pos;
     char name[0x100];
-    f32 pos[3];
     s32 i, end;
-    char *s120;
-    f32 c29 = lbl_80200F2C, c30 = lbl_80200EB0, c24 = lbl_80200F64, c25 = lbl_80200F0C, c26 = lbl_80200EB8, c27 = lbl_80200F6C, c28 = lbl_80200F68;
+    s32 *grid = lbl_801AD410;
     if (arg1 < 0) {
         i = 0;
         end = 1000;
@@ -1386,15 +1385,17 @@ void fn_80093034(void *arg0, s32 arg1, s32 arg2) {
         i = arg1;
         end = arg1 + 1;
     }
-    s120 = lbl_80188F84;
     for (; i < end; i++) {
         u32 *obj = fn_80010210(arg0, i, 0x800);
-        void *p;
+        EObj *p;
         s32 r;
-        u32 *w;
+        F92E04B *w;
         u32 *q;
+        s32 *gy;
+        s32 *gz;
+        s32 x;
         if (obj == NULL) break;
-        p = *(void **)((char *)obj + 0x30);
+        p = *(EObj **)((char *)obj + 0x30);
         obj[0] |= 0x20;
         *(s32 *)((char *)obj + 0x2C) = GObj_Create(0x8000, 0x1E, 0x80);
         r = *(s32 *)((char *)obj + 0x2C);
@@ -1411,52 +1412,46 @@ void fn_80093034(void *arg0, s32 arg1, s32 arg2) {
             }
             break;
         }
-        w = (u32 *)fn_80007870(lbl_801A8760, 0x38);
+        w = (F92E04B *)fn_80007870(lbl_801A8760, 0x38);
         GObj_InitUserData((void *)r, 1, (void *)fn_80092DB4, w);
-        w[0x30 / 4] = (u32)obj;
-        w[0x34 / 4] = 0;
-        w[0x34 / 4] = (u32)fn_80014010((void *)obj, 4, 4);
+        w->f30 = obj;
+        w->f34 = NULL;
+        w->f34 = (F92E04Sub *)fn_80014010((void *)obj, 4, 4);
+        gy = &grid[1];
+        gz = &grid[2];
         switch (arg2) {
         case 0: {
             char *c;
             strcpy(name, arg0);
-            c = strchr(name, 0x2E);
-            if (*c == 0x2E) *c = 0;
+            c = strchr(name, '.');
+            if (*c == '.') *c = 0;
             strcat(name, &lbl_801FEB14);
             strcat(name, &lbl_801FEB18);
             q = (u32 *)fn_8000F478((s32)name, 0x800);
-            if (q != NULL) fn_80014324((void *)w[0x34 / 4], 4, 0, q[0x30 / 4]);
+            if (q != NULL) fn_80014324((Obj14 *)w->f34, 4, 0, q[0x30 / 4]);
             break;
         }
         case 1:
-            fn_80036D40(name, 3, *(s16 *)((char *)lbl_801AA188 + 0x5E), 0, 0, &lbl_801FEB1C);
+            fn_80036D40(name, 3, lbl_801AA188[0x2F], 0, 0, &lbl_801FEB1C);
             q = (u32 *)fn_8000F478((s32)name, 0x800);
-            if (q != NULL) fn_80014324((void *)w[0x34 / 4], 4, 0, q[0x30 / 4]);
-            q = (u32 *)fn_8000F478((s32)s120, 0x800);
-            if (q != NULL) fn_80014324((void *)w[0x34 / 4], 4, 1, q[0x30 / 4]);
+            if (q != NULL) fn_80014324((Obj14 *)w->f34, 4, 0, q[0x30 / 4]);
+            q = (u32 *)fn_8000F478((s32)lbl_80188F84, 0x800);
+            if (q != NULL) fn_80014324((Obj14 *)w->f34, 4, 1, q[0x30 / 4]);
             break;
         }
-        pos[0] = c29 * (c30 * (f32)lbl_801AD410[0]) * c24;
-        pos[1] = c25 * (f32)lbl_801AD410[1];
-        pos[2] = c29 * (c30 * (f32)lbl_801AD410[2]) * c24;
-        lbl_801AD410[0] = lbl_801AD410[0] >= 4 ? 0 : lbl_801AD410[0] + 1;
-        if (lbl_801AD410[0] == 0) {
-            lbl_801AD410[2] = lbl_801AD410[2] >= 4 ? 0 : lbl_801AD410[2] + 1;
+        x = grid[0];
+        pos.x = 2.0f * (20.0f * x) / 4.0f;
+        pos.y = 4.0f * *gy;
+        pos.z = 2.0f * (20.0f * *gz) / 4.0f;
+        grid[0] = x >= 4 ? 0 : x + 1;
+        if (grid[0] == 0) {
+            *gz = *gz >= 4 ? 0 : *gz + 1;
         }
-        if (lbl_801AD410[0] == 0 && lbl_801AD410[2] == 0) lbl_801AD410[1]++;
-        if (p == NULL) __assert(&lbl_801FEAF8, 0x392, &lbl_801FEB00);
-        ((f32 *)p)[0x38 / 4] = pos[0];
-        ((f32 *)p)[0x3C / 4] = pos[1];
-        ((f32 *)p)[0x40 / 4] = pos[2];
-        if (!(((u32 *)p)[0x14 / 4] & 0x02000000) && p != NULL) {
-            u32 f = ((u32 *)p)[0x14 / 4];
-            s32 t = 0;
-            if (!(f & 0x800000) && (f & 0x40)) t = 1;
-            if (t == 0) HSD_JObjSetMtxDirtySub(p);
-        }
-        ((f32 *)w)[0x1C / 4] = c26;
-        ((f32 *)w)[0x28 / 4] = c27 * HSD_Randf() + c28;
-        ((f32 *)w)[0x28 / 4] = c26;
+        if (grid[0] == 0 && *gz == 0) (*gy)++;
+        eobj_setTranslate(p, &pos);
+        w->f1C = 0.0f;
+        w->f28 = 0.010181088f * HSD_Randf() + 0.002908882f;
+        w->f28 = 0.0f;
     }
 }
 
