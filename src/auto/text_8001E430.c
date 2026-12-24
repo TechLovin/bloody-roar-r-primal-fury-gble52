@@ -1525,6 +1525,8 @@ static inline u16 *CmdVm_Resolve(CmdVm *vm, u32 offset) {
 
 void fn_8002277C(void *arg0, int arg1) {
     extern s32 fn_8003625C(void *, s32);
+    u16 *p;
+    s32 cur;
     s32 i;
     u16 mask;
     CmdState *st;
@@ -1533,10 +1535,11 @@ void fn_8002277C(void *arg0, int arg1) {
     u32 *script;
     s32 clear;
     CmdObj *obj = arg0;
-    s16 cur;
-    u16 *p;
+    CmdVm *vm;
     s32 n;
     s32 k;
+    u16 v;
+    s16 input;
 
     st = obj->cmd;
     best = -1;
@@ -1550,16 +1553,22 @@ void fn_8002277C(void *arg0, int arg1) {
             obj->unk7D4 = 0;
         }
         obj->unk134 &= ~0x03000000;
-        cur = obj->unk230;
+        input = obj->unk230;
         if (obj->unk7D6 >= 0) {
             obj->unk134 |= 0x01000000;
-            cur = obj->history[obj->unk7D6];
+            input = obj->history[obj->unk7D6];
         }
+        cur = input;
         for (i = 0; i < 64; i++) {
             if (*script == 0) {
                 break;
             }
-            p = CmdVm_Resolve(&obj->unk30->vm, *script);
+            vm = &obj->unk30->vm;
+            if (*script == 0) {
+                p = NULL;
+            } else {
+                p = (u16 *)(vm->data->base + *script);
+            }
         again:
             switch (p[st->pos]) {
             case 0:
@@ -1568,15 +1577,16 @@ void fn_8002277C(void *arg0, int arg1) {
                 break;
             case 1:
                 if (obj->unk120 & 0x80000000) {
-                    if (p[st->pos + 1] & 0x4000) {
-                        n = (p[st->pos + 1] & 0xFFF) + 1;
+                    v = p[st->pos + 1];
+                    if (v & 0x4000) {
+                        n = (v & 0xFFF) + 1;
                         k = 1;
                     } else {
                         k = 0;
                         n = 1;
                     }
                     for (; k < n; k++) {
-                        u16 v = p[st->pos + 1 + k];
+                        v = p[st->pos + 1 + k];
                         if ((!(v & 0x1000) || (obj->unk7D2 == obj->unk7D4 && !(obj->unk124 & 0x40))) &&
                             cur == (v & 0xFFF)) {
                             st->input = v;
@@ -1660,12 +1670,12 @@ void fn_8002277C(void *arg0, int arg1) {
                 st->pos += 5;
                 st->count = 0;
                 goto again;
-            case 3: {
-                s16 v = p[st->pos + 1];
+            case 3:
+                v = p[st->pos + 1];
                 clear = 0;
-                if (v & 0x2000) {
+                if ((s16)v & 0x2000) {
                     for (k = 0; k < obj->unk7D4; k++) {
-                        if ((v & 0xFFF) == obj->history[k]) {
+                        if (((s16)v & 0xFFF) == obj->history[k]) {
                             st->pos = 0;
                             goto next;
                         }
@@ -1682,7 +1692,6 @@ void fn_8002277C(void *arg0, int arg1) {
                     continue;
                 }
                 break;
-            }
             case 4:
                 st->limit = p[st->pos + 1] << 8;
                 st->value = p[st->pos + 2] << 8;
