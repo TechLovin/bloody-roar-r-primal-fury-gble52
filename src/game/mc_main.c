@@ -2668,12 +2668,22 @@ c2:
 #pragma pop
 
 #pragma push
-#pragma inline_depth(0)
+#pragma auto_inline off
+static inline void releaseTex(Tbl80197A98 *tbl, s32 i) {
+    fn_800C52D8((s32 *)&tbl->h[i], i);
+}
+
+static inline void releaseTexAll(Tbl80197A98 *tbl) {
+    s32 i;
+    for (i = 2; i < 4; i++) {
+        fn_800C52D8((s32 *)&tbl->h[i], i);
+    }
+}
+
 s32 fn_800C2104(SaveCtx *arg0, s32 arg1, s32 *arg2, u8 *arg3) {
     extern s32 lbl_801FF810;
-    u8 *tbl = (u8 *)&lbl_80197A98;
+    Tbl80197A98 *tbl = &lbl_80197A98;
     s32 r;
-    s32 v;
     switch (arg1) {
     case 0:
         *(u32 *)(lbl_801A8D78 + 0x1370) |= 4;
@@ -2687,16 +2697,16 @@ s32 fn_800C2104(SaveCtx *arg0, s32 arg1, s32 *arg2, u8 *arg3) {
         if ((u32)lbl_801FF810 != 0) {
             memset((void *)lbl_801FF810, 0, fn_800BDB44(0) * 3);
             if (*(s32 *)(lbl_801A8D78 + 0x1364) == 0) {
-                r = fn_800BF5A8(tbl + 0x20);
-                *arg2 = fn_800BF068(0, tbl + 0x20, r, lbl_801FF810, fn_800BDB44(0) * 2);
+                r = fn_800BF5A8(tbl->p + 0x20);
+                *arg2 = fn_800BF068(0, tbl->p + 0x20, r, lbl_801FF810, fn_800BDB44(0) * 2);
                 for (r = 2; r < 4; r++) {
-                    fn_800C52D8((s32 *)(tbl + (r << 2)) + 0xC8, r);
+                    fn_800C52D8((s32 *)((u32 (*)[1])tbl->h)[r], r);
                 }
             } else {
-                r = fn_800BF5A8(tbl + 0x190);
-                *arg2 = fn_800BF068(0, tbl + 0x190, r, lbl_801FF810, fn_800BDB44(0) * 2);
+                r = fn_800BF5A8(tbl->p + 0x190);
+                *arg2 = fn_800BF068(0, tbl->p + 0x190, r, lbl_801FF810, fn_800BDB44(0) * 2);
                 for (r = 2; r < 4; r++) {
-                    fn_800C52D8((s32 *)(tbl + (r << 2)) + 0xC8, r);
+                    fn_800C52D8((s32 *)((u32 (*)[1])tbl->h)[r], r);
                 }
             }
             if (*arg2 != 0) {
@@ -2805,8 +2815,7 @@ s32 fn_800C2104(SaveCtx *arg0, s32 arg1, s32 *arg2, u8 *arg3) {
         arg0->state += 5;
     case 8:
         fn_800C4480(0, 0x1E, 8);
-        v = arg0->timer;
-        if (v == 0 || (arg0->timer = v - 1, (s16)(v - 1) <= 0)) {
+        if (arg0->timer == 0 || --arg0->timer <= 0) {
             arg0->state = 0xF0;
         }
         break;
