@@ -150,8 +150,9 @@ float powf(float x, float y) {
         return exp2_inline(y * log2_inline(x, tbl), tbl);
     }
     if (x < 0.0f) {
-        if (y - (float)(int)y != 0.0f) return lbl_80201764;
-        if (((int)y % 2) != 0) {
+        int n = (int)y;
+        if (y - (float)(int)y) return lbl_80201764;
+        if (n % 2) {
             return -exp2_inline(y * log2_inline(-x, tbl), tbl);
         }
         return exp2_inline(y * log2_inline(-x, tbl), tbl);
