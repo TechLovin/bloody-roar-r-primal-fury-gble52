@@ -1685,8 +1685,8 @@ void fn_800DF0C0(TrailObj *o) {
         idx = o->e[i].head;
         for (j = 0; j < o->steps; j++) {
             u = 1.0f - t;
-            Trail_VecScale((Vec_E1D48 *)(f32 *)&o->e[i].c, (Vec_E1D48 *)&dir, u * u / 2);
-            Trail_VecScale((Vec_E1D48 *)(f32 *)&o->e[i].a, (Vec_E1D48 *)&unit, u * t + 0.5f);
+            Trail_VecScale((Vec_E1D48 *)&o->e[i].c, (Vec_E1D48 *)&dir, u * u / 2);
+            Trail_VecScale((Vec_E1D48 *)&o->e[i].a, (Vec_E1D48 *)&unit, u * t + 0.5f);
             Trail_VecScale((Vec_E1D48 *)&cur, (Vec_E1D48 *)&w, t * t / 2);
             Trail_VecAdd((Vec_E1D48 *)&dir, (Vec_E1D48 *)&unit, (Vec_E1D48 *)&dir);
             Trail_VecAdd((Vec_E1D48 *)&dir, (Vec_E1D48 *)&w, &o->e[i].buf0[idx]);
