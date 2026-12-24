@@ -1833,17 +1833,6 @@ static inline s32 SelectFindCursor(Fn50F90Obj *obj, s32 id) {
     return 0;
 }
 
-static inline s32 fn_80050A3C_has(s32 *o, s32 idx, s32 v) {
-    s32 *p = (s32 *)((u8 *)o + idx * 0x24);
-    s32 n = *(s32 *)((u8 *)o + idx * 4 + 0x78);
-    s32 i;
-    for (i = 0; i < n; i++) {
-        if (v != p[0x22 + i]) continue;
-        return 1;
-    }
-    return 0;
-}
-
 s32 fn_80050A3C(Fn50F90Obj *obj, s32 idx, s32 color) {
     extern u16 HSD_Rand();
     extern SelectSave lbl_801AC030;
