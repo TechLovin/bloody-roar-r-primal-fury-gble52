@@ -1415,42 +1415,27 @@ s32 arg1;
 }
 
 void fn_80040D18(void *arg) {
-    struct { u8 pad0[0xA0]; struct { u32 flags; u32 x; u32 y; } ent[1]; } *a0 = arg;
-    u8 *g = (u8 *)&lbl_801AAFF8;
-    s16 *p;
-    s32 sel;
-    s16 *q;
-    s16 *q2;
-    s16 *r;
-    s16 *e;
+    PlSt *a = arg;
+    GMode *g = (GMode *)&lbl_801AAFF8;
+    s16 sel = lbl_801AA12C[2];
     s32 i;
-    s32 *d;
-    sel = lbl_801AA12C[2];
-    p = (s16 *)&lbl_8017F0A0;
-    if (*(s32 *)(g + 0x40) == 0) {
-        *(s32 *)(g + 0x40) = 2;
+    if (g->f40 == 0) {
+        g->f40 = 2;
     } else {
-        *(s32 *)(g + 0x40) = 6;
+        g->f40 = 6;
     }
-    fn_80040E70(p, 7, 0);
-    fn_80040E70(p + 0x10, 12, 0);
-    *(s32 *)((u8 *)a0 + 0x16C) = p[0x1B];
-    q = p + 0x10;
-    e = (s16 *)a0;
-    q2 = q;
-    r = (s16 *)((u8 *)(p + sel * 16) + 0xEC);
-    for (i = 0; i < *(s32 *)(g + 0x40); i++) {
-        e[0x58] = *p++;
-        e[0x59] = *q2++;
-        e[0x5A] = (s16)(*r++ << 4);
-        e += 6;
+    fn_80040E70(sTbl_8017F0A0, 7, 0);
+    fn_80040E70(sTbl_8017F0C0, 12, 0);
+    a->f16C = sTbl_8017F0C0[11];
+    for (i = 0; i < g->f40; i++) {
+        a->ent[i].f4 = sTbl_8017F0A0[i];
+        a->ent[i].f6 = sTbl_8017F0C0[i];
+        a->ent[i].f8 = sTbl_8017F18C[sel][i] << 4;
     }
-    *(u32 *)((u8 *)a0 + 0xAC) |= 1;
-    a0->ent[*(s32 *)(g + 0x40)].flags |= 6;
-    d = (s32 *)g;
-    for (i = 0; i < *(s32 *)(g + 0x5C); i++) {
-        d[0x74 / 4] = *q++;
-        d++;
+    a->ent[0].flags |= 1;
+    a->ent[g->f40 - 1].flags |= 6;
+    for (i = 0; i < g->f5C; i++) {
+        g->f74[i] = sTbl_8017F0C0[i];
     }
 }
 
