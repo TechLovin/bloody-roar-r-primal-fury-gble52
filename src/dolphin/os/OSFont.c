@@ -148,9 +148,6 @@ static inline u16 *fn_tile(s32 page, s32 cx, s32 cy, s32 i) {
 
 #pragma pop
 #pragma push
-#pragma auto_inline on
-#pragma inline_depth(8)
-#pragma dont_inline on
 u32 OSLoadFont(u8 *arg0, u8 *arg1) {
     extern u16 FontEncode;
     extern FontHdr2 *lbl_801FF970;
