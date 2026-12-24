@@ -301,34 +301,6 @@ static inline void lerpVec3f(Vec3f_DE148 *r, V3_DE148 *b, V3_DE148 *a, f32 t) {
 
 typedef struct V3 { f32 x, y, z; } V3;
 
-static inline void trail_buf_vtx(V3 *buf, s32 idx, u8 alpha, f32 s, f32 t) {
-    GXPosition3f32(buf[idx].x, buf[idx].y, buf[idx].z);
-    GXColor4u8(0, 0, 0, alpha);
-    GXTexCoord2f32(s, t);
-}
-
-static inline void trail_col_vtx(V3 *p, u8 r, u8 g, u8 b, u8 a, f32 s, f32 t) {
-    GXPosition3f32(p->x, p->y, p->z);
-    GXColor4u8(r, g, b, a);
-    GXTexCoord2f32(s, t);
-}
-
-static inline void vtx_pos(V3 *p) {
-    GXPosition3f32(p->x, p->y, p->z);
-}
-
-static inline void trail_put_vtx(V3 *p, u8 alpha, f32 s, f32 t) {
-    vtx_pos(p);
-    GXColor4u8(0, 0, 0, alpha);
-    GXTexCoord2f32(s, t);
-}
-
-static inline void trail_vtx_s32(V3 *p, s32 alpha, f32 s, f32 t) {
-    GXPosition3f32(p->x, p->y, p->z);
-    GXColor4u8(0, 0, 0, alpha);
-    GXTexCoord2f32(s, t);
-}
-
 static inline void trail_vtx(V3 *p, u8 alpha, f32 s, f32 t) {
     GXPosition3f32(p->x, p->y, p->z);
     GXColor4u8(0, 0, 0, alpha);
