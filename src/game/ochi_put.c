@@ -1026,6 +1026,68 @@ void fn_80092294(s32 arg0, f32 *arg1) {
     HSD_CObjSetFov(arg0, arg1[8] * (arg1[9] - t) + t);
 }
 
+typedef struct DebugCam {
+    s32 unk0;
+    s16 mode;
+    V3_92294 eye;
+    V3_92294 interest;
+    f32 speed;
+    f32 fov;
+    f32 roll;
+} DebugCam;
+
+static inline f32 debugCam_getDistance(DebugCam *cam) {
+    void PSVECSubtract(void *, void *, void *);
+    V3_92294 d;
+    PSVECSubtract(&cam->interest, &cam->eye, &d);
+    return PSVECMag(&d);
+}
+
+static inline void debugCam_getRight(DebugCam *cam, V3_92294 *right) {
+    void PSVECSubtract(void *, void *, void *);
+    void PSVECCrossProduct(void *, void *, void *);
+    V3_92294 dir;
+    V3_92294 up;
+    PSVECSubtract(&cam->interest, &cam->eye, &dir);
+    PSVECNormalize(&dir, &dir);
+    fn_80091F30((s32)cam, &up);
+    PSVECCrossProduct(&up, &dir, right);
+    PSVECNormalize(right, right);
+}
+
+/* Move the eye towards or away from the interest. */
+static inline void debugCam_zoom(DebugCam *cam, f32 amount) {
+    void PSVECSubtract(void *, void *, void *);
+    V3_92294 dir;
+    if (0.0f != amount) {
+        PSVECSubtract(&cam->interest, &cam->eye, &dir);
+        PSVECNormalize(&dir, &dir);
+        PSVECScale(&dir, &dir, debugCam_getDistance(cam) * (1.0f - 0.1f * amount));
+        PSVECSubtract(&cam->interest, &dir, &cam->eye);
+    }
+}
+
+/* Move the eye and the interest parallel to the screen. */
+static inline void debugCam_pan(DebugCam *cam, f32 dx, f32 dy) {
+    void PSVECAdd(void *, void *, void *);
+    f32 tanf(f32);
+    V3_92294 up;
+    V3_92294 right;
+    f32 scale;
+    if (0.0f != dx || 0.0f != dy) {
+        debugCam_getRight(cam, &right);
+        fn_80091F30((s32)cam, &up);
+        scale = debugCam_getDistance(cam);
+        scale = 0.03f * (2.0f * (scale * tanf(0.01745329238474369f * cam->fov * 0.5f)));
+        PSVECScale(&right, &right, scale * -dx);
+        PSVECScale(&up, &up, scale * dy);
+        PSVECAdd(&cam->interest, &right, &cam->interest);
+        PSVECAdd(&cam->interest, &up, &cam->interest);
+        PSVECAdd(&cam->eye, &right, &cam->eye);
+        PSVECAdd(&cam->eye, &up, &cam->eye);
+    }
+}
+
 void fn_80092444(s32 arg0) {
     typedef struct { f32 x, y, z; } V3f;
     extern s32 lbl_801FF680;
