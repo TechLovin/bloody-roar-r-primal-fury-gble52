@@ -208,10 +208,12 @@ static inline f32 randRange_E4C50(f32 hi, f32 lo) {
 }
 
 /* Random value between hi * ratio and hi. */
+static inline f32 randBetween_E4C50(f32 lo, f32 hi) {
+    return lo + ((hi - lo) * (f32)(s32)HSD_Rand()) / 65536.0f;
+}
+
 static inline f32 randScaled_E4C50(f32 hi, f32 ratio) {
-    f32 lo = hi * ratio;
-    s32 r = HSD_Rand();
-    return lo + ((hi - lo) * r) / 65536.0f;
+    return randBetween_E4C50(hi * ratio, hi);
 }
 
 /* Random value from 0 up to 1. */
@@ -468,7 +470,6 @@ void *fn_800E4768(void *p0, void *p1, void *p2) {
     BoltPoint *point;
     s32 i;
     BoltPoint *prev;
-    BoltPoint *first;
     BoltVec dir;
     s32 max;
     BoltPoint *pt;
@@ -491,6 +492,7 @@ void *fn_800E4768(void *p0, void *p1, void *p2) {
     bolt->listPrev = (BoltPoint *)&bolt->list;
     bolt->points = (BoltPoint *)&bolt->list;
     if (parent == NULL) {
+        BoltPoint *first;
         s32 hi = param->max;
         s32 lo = hi / 2;
         max = lo + ((hi - lo) * (u16)HSD_Rand()) / 65536;
@@ -539,6 +541,8 @@ void *fn_800E4768(void *p0, void *p1, void *p2) {
         PSMTXMultVecSR(bolt->mtx, &dir, &dir);
         fn_800C56D0((f32 *)bolt->mtx, &dir.x);
     } else {
+        BoltPoint *src;
+        BoltPoint *dst;
         s32 hi = param->max;
         s32 lo = hi / 4;
         max = lo + ((hi / 2 - lo) * (u16)HSD_Rand()) / 65536;
@@ -547,8 +551,8 @@ void *fn_800E4768(void *p0, void *p1, void *p2) {
         }
         bolt->param.max = max;
         bolt->param.step = param->step;
-        bolt->param.unk8 = randScaled_E4C50(0.25f, param->unk8);
-        bolt->param.length = randScaled_E4C50(0.25f, param->length);
+        bolt->param.unk8 = randScaled_E4C50(param->unk8, 0.25f);
+        bolt->param.length = randScaled_E4C50(param->length, 0.25f);
         bolt->param.branchRate = 0.6f * param->branchRate;
         for (i = 0; i < bolt->param.max; i++) {
             void **pool = lbl_801FF854;
@@ -575,16 +579,15 @@ void *fn_800E4768(void *p0, void *p1, void *p2) {
         }
         pt = parent->points;
         advancePoints_E4C50(&pt, &prev, param->count - 1);
-        {
-            BoltPoint *src;
-            first = bolt->points->self;
-            src = pt->self;
-            first->pos.x = src->pos.x;
-            first->pos.y = src->pos.y;
-            first->pos.z = src->pos.z;
-        }
+        src = pt->self;
+        dst = bolt->points->self;
+        dst->pos.x = src->pos.x;
+        dst->pos.y = src->pos.y;
+        dst->pos.z = src->pos.z;
         bolt->param.count = 1;
-        vecSub_E4768(&first->pos, &prev->pos, &dir);
+        dir.x = dst->pos.x - prev->pos.x;
+        dir.y = dst->pos.y - prev->pos.y;
+        dir.z = dst->pos.z - prev->pos.z;
         fn_800C56D0((f32 *)bolt->mtx, &dir.x);
     }
     return bolt;
