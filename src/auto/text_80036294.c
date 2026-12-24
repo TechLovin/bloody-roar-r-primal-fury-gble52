@@ -36,7 +36,7 @@ void fn_80036294(u8 *arg0, s32 arg1) {
                 arg1 = (s32)((f32)arg1 * (1.0f + 0.125f * (f32)m));
             }
             if (*(s32 *)(arg0 + 0x240) * 100 / *(s32 *)(arg0 + 0x250) > 0x50) {
-                v = (s32)(lbl_80200630 * (f32)arg1 + (f32)cur);
+                v = (s32)(3.0f * (f32)arg1 + (f32)cur);
             } else {
                 v = (s32)((f32)cur + (f32)arg1);
             }
