@@ -285,6 +285,15 @@ static inline void GXTexCoord2s8_(const s8 s, const s8 t) {
     GXWGFifoF.s8 = t;
 }
 
+static inline void drawGlyphQuad(GlyphQuad *quad, s8 *uv) {
+    s32 i;
+    for (i = 0; i < 4; i++) {
+        GXPosition2s8_(quad->pos[i * 2], quad->pos[i * 2 + 1]);
+        GXColor1u32_(quad->color);
+        GXTexCoord2s8_(uv[i * 2], uv[i * 2 + 1]);
+    }
+}
+
 static inline void GXTexCoord2f32_(f32 s, f32 t) {
     GXWGFifoF.f32 = s;
     GXWGFifoF.f32 = t;
@@ -4028,179 +4037,141 @@ void fn_800AD4FC(u8 *arg0, s32 arg1, u8 arg2) {
     }
 }
 
-void fn_800AD608(u8 *arg0, f32 *arg1) {
-    extern u8 lbl_801AEEC0[];
-    extern f32 lbl_80201144, lbl_8020114C, lbl_80201160, lbl_80201188, lbl_8020118C, lbl_80201198, lbl_8020119C;
-    extern void fn_800A497C(u32, s32, u8, u8, u8);
+void fn_800AD608(void *arg0, f32 *arg1) {
+    extern IdTable800A lbl_801AEEC0;
     extern void fn_800B0AD8(void *, f32, f32, f32);
     extern void PSMTXIdentity(void *);
     extern void PSMTXConcat(void *, void *, void *);
     extern void PSMTXRotRad(void *, s32, f32);
-    extern void GXProject(void *, void *, void *, f32 *, f32 *, f32 *, f32, f32, f32);
-    extern void GXGetProjectionv(void *);
     extern void GXLoadPosMtxImm(void *, s32);
-    extern void GXGetViewportv(void *);
-    extern void GXBegin(u32, u32, u16);
-    f32 sp314, sp310, sp30C, sp308, sp304, sp300, sp2FC, sp2F8;
-    f32 sp2C8[12];
-    f32 sp298[12];
-    f32 sp268[12];
-    f32 sp238[12];
-    f32 sp234;
-    f32 sp1F4[16], sp1B4[16], sp174[16], sp134[16], spF4[16], spB4[16], sp74[16], sp34[16];
-    f32 pad[9];
-    f32 f31, f30, f29, f28;
-    u16 key = *(u16 *)(arg0 + 0x26);
-    u8 *t = lbl_801AEEC0;
-    u32 r3 = 0;
-    if (key != 0) {
-        u32 j = r3;
-        u16 *k = *(u16 **)(t + 8);
-        for (; j < *(u16 *)(t + 2); j++, k++) {
-            if (key == *k) {
-                r3 = (*(u32 **)(t + 4))[j];
-                break;
+    EffSprite *obj = (EffSprite *)arg0;
+    IdTable800A *t = &lbl_801AEEC0;
+    f32 s0, t0, s1, t1, s2, t2, s3, t3;
+    f32 rot[12];
+    f32 bill[12];
+    f32 m[12];
+    f32 trans[12];
+    f32 sz;
+    f32 x0, y0, x1, y1;
+
+    fn_800A497C(IdTable800A_find(t, obj->h26), obj->hi, ((u8 *)&obj->w28)[1], ((u8 *)&obj->w28)[2], ((u8 *)&obj->w28)[3]);
+    PSMTXIdentity(trans);
+    fn_800B0AD8(trans, obj->pos[0], obj->pos[1], obj->pos[2]);
+    PSMTXConcat(arg1, trans, trans);
+    PSMTXIdentity(bill);
+    PSMTXIdentity(rot);
+    PSMTXIdentity(m);
+    if (obj->h24 & 0xE0) {
+        if (obj->h24 & 0x20) {
+            bill[1] = arg1[1];
+            bill[2] = arg1[2];
+            bill[5] = arg1[5];
+            bill[6] = arg1[6];
+            bill[9] = arg1[9];
+            bill[10] = arg1[10];
+        }
+        if (obj->h24 & 0x40) {
+            bill[0] = arg1[0];
+            bill[2] = arg1[2];
+            bill[4] = arg1[4];
+            bill[6] = arg1[6];
+            bill[8] = arg1[8];
+            bill[10] = arg1[10];
+        } else if (obj->h24 & 0x80) {
+            bill[0] = arg1[0];
+            bill[1] = arg1[1];
+            bill[4] = arg1[4];
+            bill[5] = arg1[5];
+            bill[8] = arg1[8];
+            bill[9] = arg1[9];
+        }
+    }
+    if (0.0f != obj->scale) {
+        if (obj->h24 & 0xE) {
+            if (obj->h24 & 2) {
+                PSMTXRotRad(rot, 'x', 0.017453292f * -obj->scale);
+                PSMTXConcat(m, rot, m);
+            }
+            if (obj->h24 & 4) {
+                PSMTXRotRad(rot, 'y', 0.017453292f * -obj->scale);
+                PSMTXConcat(m, rot, m);
+            }
+            if (obj->h24 & 8) {
+                PSMTXRotRad(rot, 'z', 0.017453292f * -obj->scale);
+                PSMTXConcat(m, rot, m);
             }
         }
     }
-    fn_800A497C(r3, arg0[7], arg0[0x29], arg0[0x2A], arg0[0x2B]);
-    PSMTXIdentity(sp238);
-    fn_800B0AD8(sp238, *(f32 *)(arg0 + 8), *(f32 *)(arg0 + 0xC), *(f32 *)(arg0 + 0x10));
-    PSMTXConcat(arg1, sp238, sp238);
-    PSMTXIdentity(sp298);
-    PSMTXIdentity(sp2C8);
-    PSMTXIdentity(sp268);
-    if (*(u16 *)(arg0 + 0x24) & 0xE0) {
-        if (*(u16 *)(arg0 + 0x24) & 0x20) {
-            sp298[1] = arg1[1];
-            sp298[2] = arg1[2];
-            sp298[5] = arg1[5];
-            sp298[6] = arg1[6];
-            sp298[9] = arg1[9];
-            sp298[10] = arg1[10];
-        }
-        if (*(u16 *)(arg0 + 0x24) & 0x40) {
-            sp298[0] = arg1[0];
-            sp298[2] = arg1[2];
-            sp298[4] = arg1[4];
-            sp298[6] = arg1[6];
-            sp298[8] = arg1[8];
-            sp298[10] = arg1[10];
-        } else if (*(u16 *)(arg0 + 0x24) & 0x80) {
-            sp298[0] = arg1[0];
-            sp298[1] = arg1[1];
-            sp298[4] = arg1[4];
-            sp298[5] = arg1[5];
-            sp298[8] = arg1[8];
-            sp298[9] = arg1[9];
-        }
-    }
-    if (*(f32 *)(arg0 + 0x2C) != lbl_8020114C) {
-        if (*(u16 *)(arg0 + 0x24) & 0xE) {
-            if (*(u16 *)(arg0 + 0x24) & 2) {
-                PSMTXRotRad(sp2C8, 0x78, lbl_80201188 * -*(f32 *)(arg0 + 0x2C));
-                PSMTXConcat(sp268, sp2C8, sp268);
-            }
-            if (*(u16 *)(arg0 + 0x24) & 4) {
-                PSMTXRotRad(sp2C8, 0x79, lbl_80201188 * -*(f32 *)(arg0 + 0x2C));
-                PSMTXConcat(sp268, sp2C8, sp268);
-            }
-            if (*(u16 *)(arg0 + 0x24) & 8) {
-                PSMTXRotRad(sp2C8, 0x7A, lbl_80201188 * -*(f32 *)(arg0 + 0x2C));
-                PSMTXConcat(sp268, sp2C8, sp268);
-            }
-        }
-    }
-    PSMTXConcat(sp298, sp268, sp268);
-    sp268[3] = sp238[3];
-    sp268[7] = sp238[7];
-    sp268[11] = sp238[11];
-    GXLoadPosMtxImm(sp268, 0);
-    f29 = *(f32 *)(arg0 + 0x14);
-    f28 = -*(f32 *)(arg0 + 0x18);
-    if (*(u16 *)(arg0 + 0x24) & 1) {
-        f30 = f28 / lbl_80201198;
-        f28 += f30;
-        f31 = -(f29 * lbl_80201144);
-        f29 += f31;
+    PSMTXConcat(bill, m, m);
+    m[3] = trans[3];
+    m[7] = trans[7];
+    m[11] = trans[11];
+    GXLoadPosMtxImm(m, 0);
+    x1 = obj->size[0];
+    y1 = -obj->size[1];
+    if (obj->h24 & 1) {
+        x0 = -(x1 / 2.0f);
+        y0 = y1 / -2.0f;
+        x1 = x0 + x1;
+        y1 = y0 + y1;
     } else {
-        f31 = f30 = lbl_8020114C;
+        x0 = y0 = 0.0f;
     }
-    if (*(u16 *)(arg0 + 4) & 0x400) {
-        GXGetProjectionv(sp1B4);
-        GXGetViewportv(sp1F4);
-        GXProject(sp268, sp1B4, sp1F4, &sp314, &sp310, &sp234, f31, f30, lbl_8020114C);
-        GXGetProjectionv(sp134);
-        GXGetViewportv(sp174);
-        GXProject(sp268, sp134, sp174, &sp30C, &sp308, &sp234, f29, f30, lbl_8020114C);
-        GXGetProjectionv(spB4);
-        GXGetViewportv(spF4);
-        GXProject(sp268, spB4, spF4, &sp304, &sp300, &sp234, f29, f28, lbl_8020114C);
-        GXGetProjectionv(sp34);
-        GXGetViewportv(sp74);
-        GXProject(sp268, sp34, sp74, &sp2FC, &sp2F8, &sp234, f31, f28, lbl_8020114C);
-        sp314 /= lbl_8020118C;
-        sp310 /= lbl_8020119C;
-        sp30C /= lbl_8020118C;
-        sp308 /= lbl_8020119C;
-        sp304 /= lbl_8020118C;
-        sp300 /= lbl_8020119C;
-        sp2FC /= lbl_8020118C;
-        sp2F8 /= lbl_8020119C;
-        if (*(f32 **)(arg0 + 0x20) != NULL) {
-            sp314 *= (*(f32 **)(arg0 + 0x20))[0];
-            sp310 *= (*(f32 **)(arg0 + 0x20))[1];
-            sp30C *= (*(f32 **)(arg0 + 0x20))[0];
-            sp308 *= (*(f32 **)(arg0 + 0x20))[1];
-            sp304 *= (*(f32 **)(arg0 + 0x20))[0];
-            sp300 *= (*(f32 **)(arg0 + 0x20))[1];
-            sp2FC *= (*(f32 **)(arg0 + 0x20))[0];
-            sp2F8 *= (*(f32 **)(arg0 + 0x20))[1];
+    if (obj->flags & 0x400) {
+        projectPoint(m, x0, y0, 0.0f, &s0, &t0, &sz);
+        projectPoint(m, x1, y0, 0.0f, &s1, &t1, &sz);
+        projectPoint(m, x1, y1, 0.0f, &s2, &t2, &sz);
+        projectPoint(m, x0, y1, 0.0f, &s3, &t3, &sz);
+        s0 /= 640.0f;
+        t0 /= 480.0f;
+        s1 /= 640.0f;
+        t1 /= 480.0f;
+        s2 /= 640.0f;
+        t2 /= 480.0f;
+        s3 /= 640.0f;
+        t3 /= 480.0f;
+        if (obj->uv != NULL) {
+            s0 *= obj->uv[0];
+            t0 *= obj->uv[1];
+            s1 *= obj->uv[0];
+            t1 *= obj->uv[1];
+            s2 *= obj->uv[0];
+            t2 *= obj->uv[1];
+            s3 *= obj->uv[0];
+            t3 *= obj->uv[1];
         }
-    } else if ((*(u16 *)(arg0 + 4) & 0x10) && *(f32 **)(arg0 + 0x20) != NULL) {
-        sp314 = (*(f32 **)(arg0 + 0x20))[0];
-        sp310 = (*(f32 **)(arg0 + 0x20))[1];
-        sp30C = (*(f32 **)(arg0 + 0x20))[2];
-        sp308 = (*(f32 **)(arg0 + 0x20))[3];
-        sp304 = (*(f32 **)(arg0 + 0x20))[4];
-        sp300 = (*(f32 **)(arg0 + 0x20))[5];
-        sp2FC = (*(f32 **)(arg0 + 0x20))[6];
-        sp2F8 = (*(f32 **)(arg0 + 0x20))[7];
+    } else if ((obj->flags & 0x10) && obj->uv != NULL) {
+        s0 = obj->uv[0];
+        t0 = obj->uv[1];
+        s1 = obj->uv[2];
+        t1 = obj->uv[3];
+        s2 = obj->uv[4];
+        t2 = obj->uv[5];
+        s3 = obj->uv[6];
+        t3 = obj->uv[7];
     } else {
-        sp314 = lbl_8020114C;
-        sp310 = lbl_8020114C;
-        sp30C = lbl_80201160;
-        sp308 = lbl_8020114C;
-        sp304 = lbl_80201160;
-        sp300 = lbl_80201160;
-        sp2FC = lbl_8020114C;
-        sp2F8 = lbl_80201160;
+        s0 = 0.0f;
+        t0 = 0.0f;
+        s1 = 1.0f;
+        t1 = 0.0f;
+        s2 = 1.0f;
+        t2 = 1.0f;
+        s3 = 0.0f;
+        t3 = 1.0f;
     }
     GXBegin(0x80, 0, 4);
-    GXWGFifoF.f32 = f31;
-    GXWGFifoF.f32 = f30;
-    GXWGFifoF.f32 = lbl_8020114C;
-    GXWGFifoF.u32 = *(u32 *)(arg0 + 0x1C);
-    GXWGFifoF.f32 = sp314;
-    GXWGFifoF.f32 = sp310;
-    GXWGFifoF.f32 = f29;
-    GXWGFifoF.f32 = f30;
-    GXWGFifoF.f32 = lbl_8020114C;
-    GXWGFifoF.u32 = *(u32 *)(arg0 + 0x1C);
-    GXWGFifoF.f32 = sp30C;
-    GXWGFifoF.f32 = sp308;
-    GXWGFifoF.f32 = f29;
-    GXWGFifoF.f32 = f28;
-    GXWGFifoF.f32 = lbl_8020114C;
-    GXWGFifoF.u32 = *(u32 *)(arg0 + 0x1C);
-    GXWGFifoF.f32 = sp304;
-    GXWGFifoF.f32 = sp300;
-    GXWGFifoF.f32 = f31;
-    GXWGFifoF.f32 = f28;
-    GXWGFifoF.f32 = lbl_8020114C;
-    GXWGFifoF.u32 = *(u32 *)(arg0 + 0x1C);
-    GXWGFifoF.f32 = sp2FC;
-    GXWGFifoF.f32 = sp2F8;
+    GXPosition3f32_(x0, y0, 0.0f);
+    GXColor1u32_(obj->color);
+    GXTexCoord2f32_(s0, t0);
+    GXPosition3f32_(x1, y0, 0.0f);
+    GXColor1u32_(obj->color);
+    GXTexCoord2f32_(s1, t1);
+    GXPosition3f32_(x1, y1, 0.0f);
+    GXColor1u32_(obj->color);
+    GXTexCoord2f32_(s2, t2);
+    GXPosition3f32_(x0, y1, 0.0f);
+    GXColor1u32_(obj->color);
+    GXTexCoord2f32_(s3, t3);
 }
 
 void fn_800ADC38(u8 *arg0, void *arg1) {
@@ -5107,7 +5078,7 @@ void fn_800AFFC8(u8 *a0, u8 *s, s32 arg2) {
     extern u8 *lbl_801FF71C;
     extern s32 lbl_801FF724;
     extern s32 lbl_801FF750;
-    extern u8 lbl_801FECEC[8];
+    extern s8 lbl_801FECEC[8];
     extern void GXSetCurrentMtx(s32);
     extern void HSD_CObjGetViewingMtx(s32, void *);
     extern f32 fn_800B0598(u8 *, s8, s8, u32, f32 *);
@@ -5120,7 +5091,7 @@ void fn_800AFFC8(u8 *a0, u8 *s, s32 arg2) {
     extern void DCFlushRange(void *, u32);
     extern void *memset(void *, s32, u32);
     u8 first;
-    u8 *tex;
+    s8 *tex;
     s32 width;
     f32 m[3][4];
     f32 size[2];
@@ -5132,7 +5103,6 @@ void fn_800AFFC8(u8 *a0, u8 *s, s32 arg2) {
     s16 adv;
     s32 i;
     GlyphQuad *quad;
-    u8 *fullUv;
     u8 ch;
 
     if (lbl_801FF718 != NULL) {
@@ -5168,37 +5138,36 @@ void fn_800AFFC8(u8 *a0, u8 *s, s32 arg2) {
                         lbl_801FF750++;
                     }
                 } else {
-                    f32 u0, v0, u1, v1;
+                    f32 u, v, w, h;
                     s = OSGetFontTexture(s, &image, &x, &y, &width);
-                    u0 = 128.0f * ((f32)x / (f32)*(u16 *)(lbl_801FF718 + 0x1E));
-                    v0 = 128.0f * ((f32)y / (f32)*(u16 *)(lbl_801FF718 + 0x20));
-                    u1 = u0 + 128.0f * ((f32)*(u16 *)(lbl_801FF718 + 0x10) / (f32)*(u16 *)(lbl_801FF718 + 0x1E));
-                    v1 = v0 + 128.0f * ((f32)*(u16 *)(lbl_801FF718 + 0x12) / (f32)*(u16 *)(lbl_801FF718 + 0x20));
-                    uv[0] = u0;
-                    uv[1] = v0;
-                    uv[2] = u1;
-                    uv[3] = v0;
-                    uv[4] = u1;
-                    uv[5] = v1;
-                    uv[6] = u0;
-                    uv[7] = v1;
+                    u = 128.0f * ((f32)x / (f32)*(u16 *)(lbl_801FF718 + 0x1E));
+                    v = 128.0f * ((f32)y / (f32)*(u16 *)(lbl_801FF718 + 0x20));
+                    w = 128.0f * ((f32)*(u16 *)(lbl_801FF718 + 0x10) / (f32)*(u16 *)(lbl_801FF718 + 0x1E));
+                    h = 128.0f * ((f32)*(u16 *)(lbl_801FF718 + 0x12) / (f32)*(u16 *)(lbl_801FF718 + 0x20));
+                    uv[0] = u;
+                    uv[1] = v;
+                    uv[2] = u + w;
+                    uv[3] = v;
+                    uv[4] = u + w;
+                    uv[5] = v + h;
+                    uv[6] = u;
+                    uv[7] = v + h;
                     fn_800AFE8C(image, 0);
-                    tex = (u8 *)uv;
+                    tex = uv;
                 }
                 quad = *(GlyphQuad **)(a0 + 0x20);
                 GXBegin(0x80, 0, 4);
-                fullUv = lbl_801FECEC;
                 if (lbl_801FF714 & 0xF) {
                     for (i = 0; i < 4; i++) {
                         GXPosition2s8_(quad->pos[i * 2], quad->pos[i * 2 + 1]);
                         GXColor1u32_(quad->color);
-                        GXTexCoord2u8_(fullUv[i * 2], fullUv[i * 2 + 1]);
+                        GXTexCoord2s8_(lbl_801FECEC[i * 2], lbl_801FECEC[i * 2 + 1]);
                     }
                 } else {
                     for (i = 0; i < 4; i++) {
                         GXPosition2s8_(quad->pos[i * 2], quad->pos[i * 2 + 1]);
                         GXColor1u32_(quad->color);
-                        GXTexCoord2u8_(tex[i * 2], tex[i * 2 + 1]);
+                        GXTexCoord2s8_(tex[i * 2], tex[i * 2 + 1]);
                     }
                 }
                 if (*(u32 *)(a0 + 8) & 1) {
