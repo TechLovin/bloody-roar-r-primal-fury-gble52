@@ -434,25 +434,21 @@ void fn_80158390(s32 *arg0, void *arg1, f32 farg0) {
     M2C_UNK HSD_LObjGetPosition(void *, void *);
     M2C_UNK HSD_CObjGetInterest(s32, void *);
     M2C_UNK HSD_CObjSetEyePosition(s32, void *);
-    extern M2C_UNK lbl_801FF318;
-    extern M2C_UNK lbl_801FF320;
-    extern M2C_UNK lbl_801FF328;
     extern f32 lbl_80201DB8;
     f32 sp2C[3];
     f32 sp20[3];
     f32 sp14[3];
-    u8 *file = lbl_801A7218;
 
     if (arg0 == NULL) {
-        __assert(file, 0x219, &lbl_801FF318);
+        __assert("shadow.c", 0x219, "shadow");
     }
     if (arg1 == NULL) {
-        __assert(file, 0x21A, &lbl_801FF320);
+        __assert("shadow.c", 0x21A, "lobj");
     }
     switch (M2C_FIELD(arg1, u16 *, 8) & 3) {
     case 1:
         if (!(farg0 > lbl_80201DB8)) {
-            __assert(file, 0x21E, file + 0x11C);
+            __assert("shadow.c", 0x21E, "distance > 0.0F");
         }
         HSD_CObjGetInterest(arg0[1], sp20);
         HSD_LObjGetPosition(arg1, sp14);
@@ -466,7 +462,7 @@ void fn_80158390(s32 *arg0, void *arg1, f32 farg0) {
         HSD_CObjSetEyePosition(arg0[1], sp2C);
         break;
     default:
-        __assert(file, 0x22E, &lbl_801FF328);
+        __assert("shadow.c", 0x22E, "0");
         break;
     }
 }
