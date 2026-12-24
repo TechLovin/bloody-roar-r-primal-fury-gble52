@@ -164,43 +164,50 @@ char *GetMemoryEntry(s32 arg0) {
     return lbl_801FFFA8[arg0];
 }
 
+/* Index of the entry for what is left of a new block after a piece of entry idx. */
+static inline s32 restIndex(s32 idx) {
+    s32 rest = lbl_801FFFAC - idx;
+    return rest - 2;
+}
+
 void *hsdAllocMemPiece(int arg0) {
     int idx = (arg0 + 31) / 32 - 1;
     PoolHdr *a = (PoolHdr *)GetMemoryEntry(idx);
     PoolHdr *b;
     PoolHdr *c;
     void **q;
+    void **e;
+    int rest;
     if (a == 0) {
         return 0;
     }
     if (a->head != 0) {
-        void **p = a->head;
-        a->head = (void **)*p;
+        q = a->head;
+        a->head = (void **)*q;
         a->free_cnt -= 1;
-        return p;
+        return q;
     }
     for (b = a->next; b != 0; b = b->next) {
         if (b->head != 0) {
-            PoolHdr *t = (PoolHdr *)GetMemoryEntry((((b->size - a->size) + 31) / 32) - 1);
-            void **e;
-            void **blk;
-            if (t == 0) {
+            c = (PoolHdr *)GetMemoryEntry((((b->size - a->size) + 31) / 32) - 1);
+            if (c == 0) {
                 return 0;
             }
-            blk = b->head;
+            q = b->head;
             b->head = (void **)*b->head;
             b->free_cnt -= 1;
             b->used -= 1;
-            e = (void **)((char *)blk + a->size);
-            *e = t->head;
-            t->head = e;
-            t->used += 1;
-            t->free_cnt += 1;
+            e = (void **)((char *)q + a->size);
+            *e = c->head;
+            c->head = e;
+            c->used += 1;
+            c->free_cnt += 1;
             a->used += 1;
-            return blk;
+            return q;
         }
     }
-    idx = restIndex(idx);
+    rest = lbl_801FFFAC - idx;
+    idx = rest - 2;
     if (idx >= 0) {
         c = (PoolHdr *)GetMemoryEntry(idx);
         if (c == 0) {
@@ -212,7 +219,7 @@ void *hsdAllocMemPiece(int arg0) {
         return 0;
     }
     if (idx >= 0) {
-        void **e = (void **)((char *)q + a->size);
+        e = (void **)((char *)q + a->size);
         *e = c->head;
         c->head = e;
         c->used += 1;
