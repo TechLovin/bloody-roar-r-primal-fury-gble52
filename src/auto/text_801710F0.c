@@ -39,8 +39,8 @@ extern u32 lbl_801FD008[];
 #define ROW2(r) NIB(r, 0) NIB(r + 1, 2) NIB(r + 2, 4) NIB(r + 3, 6) src += step;
 
 /* Reads one row of four basis pixels, `s` apart, tracking the lowest and highest value seen. */
-#define BASIS_PX(o, off) t = src[off]; d[o] = t; lo |= 1 << t; hi |= 0x80000000U >> t;
-#define BASIS_ROW0(s) t = src[0]; d[0] = t; lo = 1 << t; hi = 0x80000000U >> t; BASIS_PX(1, s) BASIS_PX(2, 2 * s) BASIS_PX(3, 3 * s)
+#define BASIS_PX(o, off) t = src[off]; buf[o] = t; lo |= 1 << t; hi |= 0x80000000U >> t;
+#define BASIS_ROW0(s) t = src[0]; buf[0] = t; lo = 1 << t; hi = 0x80000000U >> t; BASIS_PX(1, s) BASIS_PX(2, 2 * s) BASIS_PX(3, 3 * s)
 #define BASIS_ROW(r, s) BASIS_PX(r, 0) BASIS_PX(r + 1, s) BASIS_PX(r + 2, 2 * s) BASIS_PX(r + 3, 3 * s)
 
 #define F(p, o) (*(u32 *)((p) + (o)))
@@ -740,9 +740,11 @@ void fn_80172294(u8 *arg0, u8 *dst, s32 stride, u8 *arg3) {
 
 #pragma push
 #pragma opt_lifetimes off
+#pragma opt_common_subs off
 #pragma dont_inline on
 s32 fn_80172448(u8 *ctx, s32 *out, u8 *base, s32 stride, s32 idx) {
     u8 buf[16];
+    s32 a, b;
     u8 *c16 = ctx + idx * 16;
     u8 *d = buf;
     u32 hi, lo;
@@ -751,7 +753,6 @@ s32 fn_80172448(u8 *ctx, s32 *out, u8 *base, s32 stride, s32 idx) {
     u8 *src;
     u16 v;
     u16 flag;
-    s32 a, b;
     u8 *tab;
     u8 *node;
     s32 n;
@@ -761,21 +762,20 @@ s32 fn_80172448(u8 *ctx, s32 *out, u8 *base, s32 stride, s32 idx) {
     v = (t << 8) | *(*(u8 **)(c16 + 0x61dc))++;
     if (ctx[0x6260] != 0) {
         step = stride << ((v >> 12) & 1);
-        src = (v & 0x3F) + (((v >> 6) & 0x1F) * stride + base);
+        src = (u8 *)((v & 0x3F) + (((v >> 6) & 0x1F) * stride + (s32)base));
         flag = 0x800;
     } else {
         step = stride << ((v >> 11) & 1);
-        src = ((v >> 6) & 0x1F) + ((v & 0x3F) * stride + base);
+        src = (u8 *)(((v >> 6) & 0x1F) + ((v & 0x3F) * stride + (s32)base));
         flag = 0x1000;
     }
-    lo = hi = 0;
     if (!(v & flag)) {
-        BASIS_ROW(0, 1) src += step;
+        BASIS_ROW0(1) src += step;
         BASIS_ROW(4, 1) src += step;
         BASIS_ROW(8, 1) src += step;
         BASIS_ROW(12, 1)
     } else {
-        BASIS_ROW(0, 2) src += step;
+        BASIS_ROW0(2) src += step;
         BASIS_ROW(4, 2) src += step;
         BASIS_ROW(8, 2) src += step;
         BASIS_ROW(12, 2)
