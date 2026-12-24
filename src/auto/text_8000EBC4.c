@@ -325,8 +325,15 @@ static inline PEnt *findEntry(const char *name) {
     return NULL;
 }
 
-static inline u32 getFileTypes(u32 flags) {
-    return flags & 0x1F;
+static inline PEnt *findEntryByName(s32 name) {
+    PNode *n;
+    PEnt *e;
+    for (n = getFirstNode(); (u32)(e = (PEnt *)n->item) != 1; n = n->next) {
+        if (fn_8000F288(e->name, name) == 0) {
+            return e;
+        }
+    }
+    return NULL;
 }
 
 static inline void setExtension(char *path, const char *name, char *newExt) {
@@ -355,8 +362,9 @@ void *fn_8000F478(s32 arg0, s32 flags) {
     extern void fn_800077F8(void *, void *);
     char path[0x100];
     PEnt *ent = NULL;
+    PNode *n;
+    PEnt *found;
     void *data;
-    u32 types;
 
     flags |= lbl_801AA428.unk0;
     if (flags & 1) {
@@ -374,17 +382,25 @@ void *fn_8000F478(s32 arg0, s32 flags) {
     if (flags & 0x10) {
         setExtension(path, (const char *)arg0, ".seq");
     }
-    types = getFileTypes(flags);
-    if (types == 0) {
+    if ((flags & 0x1FU) == 0) {
         strcpy(path, (u32 *)arg0);
     }
     if (!(flags & 0x2000)) {
-        ent = findEntry(path);
-        if (ent != NULL) {
-            return ent;
+        n = getFirstNode();
+        while ((u32)(found = (PEnt *)n->item) != 1) {
+            if (fn_8000F288(found->name, (s32)path) == 0) {
+                goto done;
+            }
+            n = n->next;
+        }
+        found = NULL;
+done:
+        ent = found;
+        if (found != NULL) {
+            return found;
         }
     }
-    if (types == 0) {
+    if ((flags & 0x1FU) == 0) {
         flags |= fn_8000F2E0((u8 *)arg0);
     }
     if (flags & 1) {
@@ -405,11 +421,11 @@ void *fn_8000F478(s32 arg0, s32 flags) {
         ent->unk2C = 0;
         setExtension(path, (const char *)arg0, ".jcv");
         if (fn_8000BF08(path) == 0) {
-            s32 cnt = 0;
             s32 i;
+            s32 cnt = 0;
             ent->unk2C = (u32)fn_8000FEEC(path, flags & 0x800);
-            while (((u32 *)ent->unk2C)[cnt] != 0) {
-                ((u32 *)ent->unk2C)[cnt] += ent->unk2C;
+            for (i = 0; ((u32 *)ent->unk2C)[i] != 0; i++) {
+                ((u32 *)ent->unk2C)[i] += ent->unk2C;
                 cnt++;
             }
             for (i = 0; i < cnt; i++) {
