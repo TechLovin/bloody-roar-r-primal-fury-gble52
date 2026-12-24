@@ -271,7 +271,7 @@ s32 *HSD_TExpTev(s32 *arg0) {
     s32 *p;
     s32 pad[4];
     if (arg0 == 0) {
-        __assert(&lbl_801FF370, 0x127, lbl_801A77C8);
+        __assert(&lbl_801FF370, 0x127, "texp_list");
     }
     p = (s32 *)hsdAllocMemPiece(0x6C);
     if (p == 0) {
@@ -598,11 +598,12 @@ void HSD_TExpColorIn(s32 *arg0, s32 a1, s32 a2, s32 a3, s32 a4, s32 a5, s32 a6, 
 }
 
 void HSD_TExpAlphaInSub(s32 *base, s32 type, s32 ptrv, s32 idx) {
+    u8 *tab = (u8 *)lbl_801A77C8;
     Owner8015 *o = (Owner8015 *)base;
     s32 *ptr = (s32 *)ptrv;
-    u8 *tab = (u8 *)lbl_801A77C8;
     Slot8015 old = o->slots[idx];
     s32 v;
+    s32 ok;
 
     o->slots[idx].type = type;
     o->slots[idx].ptr = ptr;
@@ -642,8 +643,7 @@ void HSD_TExpAlphaInSub(s32 *base, s32 type, s32 ptrv, s32 idx) {
             o->slots[idx].type = 7;
             o->slots[idx].state = 7;
             break;
-        case 1: {
-            s32 ok;
+        case 1:
             if (type != 5) {
                 __assert(&lbl_801FF370, 0x305, tab + 0x190);
             }
@@ -656,9 +656,11 @@ void HSD_TExpAlphaInSub(s32 *base, s32 type, s32 ptrv, s32 idx) {
             }
             HSD_TExpRef(o->slots[idx].ptr, o->slots[idx].type);
             break;
-        }
-        case 4: {
-            s32 ok = ((u32)(type - 5) <= 1) ? 1 : 0;
+        case 4:
+            ok = 1;
+            if (type != 5 && type != 6) {
+                ok = 0;
+            }
             if (ok == 0) {
                 __assert(&lbl_801FF370, 0x30A, tab + 0x1C0);
             }
@@ -668,7 +670,6 @@ void HSD_TExpAlphaInSub(s32 *base, s32 type, s32 ptrv, s32 idx) {
             o->slots[idx].type = 6;
             HSD_TExpRef(o->slots[idx].ptr, o->slots[idx].type);
             break;
-        }
         case 2:
             if (type != 5) {
                 __assert(&lbl_801FF370, 0x310, tab + 0x190);
