@@ -62,18 +62,6 @@ static inline void Trail_VecCross(Vec_E1D48 *a, Vec_E1D48 *b, Vec_E1D48 *o) {
     o->z = z;
 }
 
-static inline void Trail_MtxSetAxes(f32 (*m)[4], Vec_E1D48 *x, Vec_E1D48 *y, Vec_E1D48 *z) {
-    m[0][0] = x->x;
-    m[1][0] = x->y;
-    m[2][0] = x->z;
-    m[0][1] = y->x;
-    m[1][1] = y->y;
-    m[2][1] = y->z;
-    m[0][2] = z->x;
-    m[1][2] = z->y;
-    m[2][2] = z->z;
-}
-
 static inline void Trail_VecCopy(Vec_E1D48 *a, Vec_E1D48 *o) {
     o->x = a->x;
     o->y = a->y;
