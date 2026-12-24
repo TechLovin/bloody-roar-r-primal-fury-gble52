@@ -977,7 +977,6 @@ void fn_80058130(void *, void *, s32);
 s32 fn_8005A43C();
 s32 fn_80059DF4();
 s32 fn_8005A23C();
-typedef void (*Fn55BD0)(void *, void *, s32);
 
 static inline s32 checkAbort55BD0(s32 *a, u8 *b) {
     if (a[0] & 0x20) {
