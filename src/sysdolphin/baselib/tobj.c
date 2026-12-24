@@ -75,7 +75,7 @@ typedef struct N8013B9C0 {
     char pad50[0x54];
     s32 fA4;
 } N8013B9C0;
-s32 HSD_TObjAssignResources(void *);
+s32 HSD_TObjAssignResources();
 typedef struct Node8013A978 {
     char pad0[8];
     struct Node8013A978 *next;
