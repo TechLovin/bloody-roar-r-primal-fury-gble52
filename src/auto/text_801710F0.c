@@ -1987,7 +1987,7 @@ static inline void MCPlanes_Reset(Fn171450Ent *ent, Fn176Plane *planes, s32 pres
     s32 i;
     for (i = 0; i < 3; i++) {
         planes[i].rowPos = present;
-        planes[i].buf = planes[i].rowBuf = ent[i].buf;
+        planes[i].rowBuf = planes[i].buf = ent[i].buf;
         present += ent[i].u2C;
     }
 }
