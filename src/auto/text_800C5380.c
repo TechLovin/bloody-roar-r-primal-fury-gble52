@@ -189,6 +189,24 @@ extern void GXSetTevOrder(s32, s32, s32, s32);
 extern void GXSetNumTevStages(s32);
 extern s32 *lbl_801FFFEC;
 extern f32 lbl_80201300;
+typedef struct FileMenu {
+    char names[24][24];
+    s32 depth;
+    s32 cursor;
+    f32 y;
+    s32 count;
+    s32 selected;
+    s32 mode;
+    char path[0x78];
+} FileMenu;
+
+static inline void str_join(char *dst, char *a, char *b) {
+    extern void strcpy(void *, void *);
+    extern void strcat(void *, void *);
+    strcpy(dst, a);
+    strcat(dst, b);
+}
+
 void fn_800C5380(f32 *out, f32 x, f32 y) {
     s32 xi = (s32)(lbl_80201300 * x);
     s32 yi = (s32)(lbl_80201300 * y);
