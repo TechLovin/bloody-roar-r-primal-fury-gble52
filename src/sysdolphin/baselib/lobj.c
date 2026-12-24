@@ -1013,6 +1013,33 @@ s32 HSD_LObjGetInterestWObj(void *arg0) {
     }
     return 0;
 }
+static inline s32 ref_DEC(u16 *ref_count) {
+    s32 ret = (u16)0xFFFF == *ref_count;
+    if (ret) {
+        return ret;
+    }
+    return (*ref_count)-- == 0;
+}
+static inline void HSD_WObjUnref(RcObj142200 *wobj) {
+    if (wobj != NULL) {
+        if (ref_DEC(&wobj->cnt) && wobj != NULL) {
+            (*(void (**)(void *))((u8 *)wobj->vt + 0x30))(wobj);
+            (*(void (**)(void *))((u8 *)wobj->vt + 0x34))(wobj);
+        }
+    }
+}
+static inline void HSD_LObjSetPositionWObj(Dst142200 *lobj, RcObj142200 *wobj) {
+    if (lobj != NULL) {
+        HSD_WObjUnref(lobj->objA);
+        lobj->objA = wobj;
+    }
+}
+static inline void HSD_LObjSetInterestWObj(Dst142200 *lobj, RcObj142200 *wobj) {
+    if (lobj != NULL) {
+        HSD_WObjUnref(lobj->objB);
+        lobj->objB = wobj;
+    }
+}
 static inline void HSD_LObjSetAttnA(Dst142200 *lobj, f32 a0, f32 a1, f32 a2) {
     if (lobj != NULL) {
         lobj->f20 = a0;
@@ -1039,10 +1066,13 @@ s32 LObjLoad(Dst142200 *self, Src142200 *src) {
     extern void HSD_Panic(void *, s32, void *);
     extern void OSReport(const char *, ...);
     RcObj142200 *n;
+    f32 *s;
+    u16 flags;
 
     HSD_LObjSetColor(self, &src->i0C);
     HSD_LObjSetFlags(self, src->flags);
-    switch (src->flags & 3) {
+    flags = src->flags;
+    switch (flags & 3) {
     case 0:
         break;
     case 1:
@@ -1054,9 +1084,11 @@ s32 LObjLoad(Dst142200 *self, Src142200 *src) {
         REL_SET2(self, objA, n);
         if (src->flagsA & 1) {
             HSD_LObjSetFlags(self, 0x40);
-            HSD_LObjSetAttnK(self, src->vals[3], src->vals[4], src->vals[5]);
+            s = src->vals;
+            HSD_LObjSetAttnK(self, s[3], s[4], s[5]);
         } else {
-            HSD_LObjSetDistAttn(self, ((s32 *)src->vals)[2], src->vals[1], src->vals[0]);
+            s = src->vals;
+            HSD_LObjSetDistAttn(self, s[1], s[0], ((s32 *)s)[2]);
         }
         break;
     case 3:
@@ -1065,18 +1097,18 @@ s32 LObjLoad(Dst142200 *self, Src142200 *src) {
         n = HSD_WObjLoadDesc(src->i14);
         REL_SET2(self, objB, n);
         if (src->flagsA != 0) {
-            f32 *s;
             HSD_LObjSetFlags(self, 0x40);
             s = src->vals;
-            HSD_LObjSetAttnA(self, s[0], s[1], s[2]);
-            HSD_LObjSetAttnK(self, s[3], s[4], s[5]);
+            HSD_LObjSetAttn(self, s[0], s[1], s[2], s[3], s[4], s[5]);
         } else {
-            HSD_LObjSetDistAttn(self, ((s32 *)src->vals)[4], src->vals[3], src->vals[2]);
-            HSD_LObjSetSpot(self, ((s32 *)src->vals)[1], src->vals[0]);
+            s = src->vals;
+            HSD_LObjSetDistAttn(self, s[3], s[2], ((s32 *)s)[4]);
+            s = src->vals;
+            HSD_LObjSetSpot(self, s[0], ((s32 *)s)[1]);
         }
         break;
     default:
-        OSReport(lbl_801A6110);
+        OSReport(lbl_801A6110, flags);
         HSD_Panic(&lbl_801FF0D0, 0x63F, &lbl_801FF0F0);
         break;
     }
