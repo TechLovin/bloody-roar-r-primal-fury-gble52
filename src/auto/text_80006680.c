@@ -868,6 +868,10 @@ static inline s32 atan_idx(f32 r) {
 static inline s32 atan_tbl(f32 r) {
     return ((u16 *)lbl_801FF468)[atan_idx(r)];
 }
+static inline s32 abs3999C(s32 x) {
+    s32 s = x >> 31;
+    return (s ^ x) - s;
+}
 typedef struct Fn3999CTgt { char pad0[0x120]; s32 f120; char pad124[0x4]; s32 f128; } Fn3999CTgt;
 typedef struct Fn3999CInfo { char pad0[0x30]; f32 f30; } Fn3999CInfo;
 typedef struct Fn3999CMid { char pad0[0x38]; Fn3999CInfo *f38; } Fn3999CMid;
@@ -21428,8 +21432,8 @@ s32 fn_8002E280(u8 *arg0) {
     extern void fn_800083E8(s32);
     u8 *tbl = lbl_801788C8;
     s32 flags = *(s32 *)(arg0 + 0xCC);
-    s32 i;
     if (flags & 1) {
+        s32 i;
         s32 *var_r8;
         f32 *var_r9;
         *(s32 *)(arg0 + 0xDC) -= 1;
@@ -21482,6 +21486,7 @@ s32 fn_8002E280(u8 *arg0) {
         *(s32 *)(lbl_801A8D78 + 0x60) = 4;
         fn_800083E8(0x10000);
     } else if (flags & 2) {
+        s32 i;
         s32 *var_r5;
         f32 *var_r6;
         *(s32 *)(arg0 + 0xDC) += 1;
@@ -24424,9 +24429,10 @@ void fn_80035CF0(u8 *arg0) {
     extern f32 lbl_80200610;
     extern f64 lbl_80200618;
     extern f32 lbl_80200620;
-    u8 sp70[0x30];
-    u8 sp40[0x30];
-    u8 sp10[0x30];
+    u8 buf[0x94];
+    u8 *sp70 = buf + 0x60;
+    u8 *sp40 = buf + 0x30;
+    u8 *sp10 = buf;
     s32 var_r31 = 0;
     s32 mode = *(s32 *)(arg0 + 4);
 
@@ -24447,17 +24453,13 @@ void fn_80035CF0(u8 *arg0) {
     }
     if (var_r31 != 0) {
         if (var_r31 & 1) {
-            f32 a, b;
             if (fn_80031C14(arg0, *(u8 **)(arg0 + 0x38)) != 0) {
                 fn_80017324(*(LstEnt **)(arg0 + 0x148), 0xFF4040C8);
             }
             fn_800B0B04(*(u8 **)(*(u8 **)(*(u8 **)(arg0 + 0x108) + 0x38) + 0xA8) + 0x44, sp70);
             fn_800AF7A8(0, sp70, (void *)0xFF0000C8, lbl_80200604, lbl_80200584);
-            a = (f32)(*(s32 *)(arg0 + 0x190) + *(s32 *)(arg0 + 0x278)) / lbl_80200608;
-            a = -a;
-            fn_801031F8(sp40, 0x79, lbl_8020060C * fn_800B0B30(2, a));
-            b = (f32)(0x4000 - *(s32 *)(arg0 + 0x280)) / lbl_80200608;
-            fn_801031F8(sp10, 0x78, lbl_8020060C * fn_800B0B30(2, b));
+            fn_801031F8(sp40, 0x79, lbl_8020060C * fn_800B0B30(2, -((f32)(*(s32 *)(arg0 + 0x190) + *(s32 *)(arg0 + 0x278)) / lbl_80200608)));
+            fn_801031F8(sp10, 0x78, lbl_8020060C * fn_800B0B30(2, (f32)(0x4000 - *(s32 *)(arg0 + 0x280)) / lbl_80200608));
             fn_80102FE4(sp40, sp10, sp10);
             fn_800B0AE8(sp70, sp40);
             fn_800B0AE8(sp70, sp10);
@@ -52037,7 +52039,7 @@ void fn_80096F38(void *arg0, s32 arg1) {
     Fn96F38A *a = *(Fn96F38A **)((u8 *)arg0 + 0x2C);
     s32 b = *(s32 *)((u8 *)arg0 + 0x28);
     f32 tmp[12], v[3], pad[4];
-    f32 x, y, c, d;
+    f32 y, x, c, d;
     s32 sgn;
 
     if (a->s4 == lbl_801FEB90) {
@@ -57939,6 +57941,85 @@ void fn_800A99E4(void *arg0, u8 *arg1, s32 arg2) {
     }
 }
 
+f32 fn_800A9F00(u8 *str, s8 sx, s8 sy, s32 flags, u8 font, f32 *out) {
+    extern TextCtx *lbl_801FF710;
+    extern u16 lbl_80196A34[];
+    extern struct { u32 a[4]; f32 *tab; } lbl_801AEF0C[];
+    extern f32 lbl_80201144;
+    extern f32 lbl_8020114C;
+    extern f32 lbl_8020118C;
+    TextCtx ctx;
+    TextCtx *saved = lbl_801FF710;
+    f32 maxx;
+    f32 maxy;
+    s32 go;
+    u32 c;
+    u16 g;
+    f32 *tab;
+
+    ctx.f0 = 0;
+    ctx.f4 = 0;
+    ctx.flags = flags;
+    maxy = lbl_8020114C;
+    maxx = maxy;
+    ctx.z = maxy;
+    ctx.x0 = maxy;
+    ctx.y = maxy;
+    ctx.x = maxy;
+    ctx.pad[0] = 0;
+    ctx.pad[1] = 0;
+    ctx.pad[2] = 0;
+    ctx.pad[3] = 0;
+    ctx.pad[4] = 0;
+    ctx.sx = sx;
+    ctx.sy = sy;
+    ctx.pad2 = 0;
+    ctx.font = font;
+    go = 1;
+    lbl_801FF710 = &ctx;
+    while ((c = *str) != 0 && go) {
+        if (maxx < ctx.x) maxx = ctx.x;
+        if (c == 0xA5) c = 0x7F;
+        if ((u8)c >= 0x80) break;
+        switch ((u8)c) {
+        case 13:
+        case 10:
+            ctx.x = ctx.x0;
+            ctx.y = ctx.y + (f32)ctx.sy;
+            if (maxy < ctx.y) maxy = ctx.y;
+            go = 0;
+            break;
+        case 32:
+            if (ctx.flags & 1) {
+                ctx.x = ctx.x + (f32)(s16)(lbl_80201144 * (f32)ctx.sx);
+            } else {
+                ctx.x = ctx.x + (f32)ctx.sx;
+            }
+            break;
+        default:
+            g = lbl_80196A34[(u8)c - 32];
+            if ((u8)c > 0x20 && (ctx.flags & 1)) {
+                tab = lbl_801AEF0C[ctx.font].tab;
+                if (tab != 0) {
+                    ctx.x = ctx.x - (f32)ctx.sx * *(f32 *)((u8 *)tab + ((g >> 5) & 0x7F8));
+                }
+            }
+            if ((ctx.flags & 1) && (tab = lbl_801AEF0C[ctx.font].tab) != 0) {
+                ctx.x = ctx.x + (f32)ctx.sx * *(f32 *)((u8 *)tab + ((g >> 5) & 0x7F8) + 4);
+            } else {
+                ctx.x = ctx.x + (f32)ctx.sx;
+            }
+            break;
+        }
+        str++;
+    }
+    if (maxx < ctx.x) maxx = ctx.x;
+    lbl_801FF710 = saved;
+    out[0] = maxx;
+    out[1] = maxy;
+    return (lbl_8020118C - maxx) * lbl_80201144;
+}
+
 static inline void fn_800AA1E4_ents(char *b) {
     char *p;
     if (b + 0x1D4 != 0) {
@@ -61014,9 +61095,9 @@ void fn_800B12B8(N12B8 *arg0, s32 arg1) {
     case 1:
         v = *(u16 *)((u8 *)arg0 + 4);
         w = (v == 0xFFFF) ? -1 : v;
-        if (w == 0) {}
-        if (v == 0xFFFF) {}
-        break;
+        if (w == 0) goto done;
+        if (v == 0xFFFF) goto done;
+        goto done;
     case 2:
         p = fn_8014C0CC(arg0);
         if (p != NULL) {
@@ -61058,15 +61139,16 @@ void fn_800B12B8(N12B8 *arg0, s32 arg1) {
         while (p != NULL) {
             u32 f;
             lbl_801FF75C += 1;
-            if (p != NULL) f = *(u32 *)((u8 *)arg0 + 0 + ((u8 *)p - (u8 *)arg0) + 8); else f = 0;
+            if (p != NULL) f = *(u32 *)((u8 *)p + 8); else f = 0;
             if (f != 0) lbl_801FF760 += 1;
             if (p != NULL) p = p->next; else p = NULL;
         }
         break;
     default:
-        if (*(u16 *)((u8 *)arg0 + 4) == 0xFFFF) {}
-        break;
+        if (*(u16 *)((u8 *)arg0 + 4) == 0xFFFF) goto done;
+        goto done;
     }
+done:
     if ((arg0 = (arg0 == NULL) ? NULL : arg0->child) != NULL) {
         lbl_801FF764 += 1;
         while (arg0 != NULL) {
@@ -71747,7 +71829,7 @@ u32 *fn_800D7DE4(void *unused, u8 *ctx, u32 *p) {
     u32 *c;
     u32 *d;
     u32 *e;
-    u32 *f;
+    s32 pad[1];
     u32 *g;
     u32 *q;
     s32 r;
