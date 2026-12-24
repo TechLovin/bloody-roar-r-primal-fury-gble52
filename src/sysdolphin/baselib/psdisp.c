@@ -719,7 +719,7 @@ static inline void dispFormAppSRT(HSD_Particle *p, u32 *form) {
 
     if ((p->kind & 0x100000) || (p->kind & 0x200000)) {
         f32 dx, dy;
-        if (0.0f == lbl_801FCC98.proj[0]) {
+        if (0.0f == projection[0]) {
             f32 lx, ly, lz;
             f32 w, lw;
             f32 m00, m01, m02, m03, m10, m11, m12, m13;
