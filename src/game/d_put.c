@@ -124,15 +124,6 @@ static inline void initTextCtx(S800B0598 *ctx, s8 sx, s8 sy, u32 flags) {
     ctx->c4F = 0;
 }
 
-static inline S800B0598 *pushTextCtx(S800B0598 *ctx, s8 sx, s8 sy, u32 flags) {
-    extern S800B0598 *lbl_801FF710;
-    S800B0598 *prev;
-    initTextCtx(ctx, sx, sy, flags);
-    prev = lbl_801FF710;
-    lbl_801FF710 = ctx;
-    return prev;
-}
-
 extern f32 cos(f32);
 extern f32 sin(f32);
 
