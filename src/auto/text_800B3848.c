@@ -891,6 +891,17 @@ void fn_800B848C(u8 *arg0, B8288Ent *arg1, s32 arg2) {
     }
 }
 
+static inline void angleToDir(f32 *out, s32 a, s32 b) {
+    f32 *tbl = lbl_801FF46C;
+    f32 sa = tbl[a & 0x3FFF];
+    f32 ca = tbl[(a + 0x1000) & 0x3FFF];
+    f32 cb = tbl[(b + 0x1000) & 0x3FFF];
+    f32 sb = tbl[b & 0x3FFF];
+    out[0] = ca;
+    out[1] = sa * cb;
+    out[2] = sa * sb;
+}
+
 static inline f32 sqrtf_800B86AC(f32 x) {
     extern f32 lbl_802011F8;
     extern f64 lbl_80201290;
