@@ -539,40 +539,33 @@ static inline s32 isPicked(O540F4 *o, s32 slot, s32 idx) {
 
 s32 fn_800540F4(void *arg0, void *arg1, s32 arg2, s32 arg3) {
     extern u16 HSD_Rand();
-    extern void fn_80040014(void *, s32);
     extern s32 lbl_802009E0;
     extern s32 lbl_802009E4;
     extern s32 lbl_801AC170[];
     extern char lbl_80180428[];
-    typedef struct O54 { u32 f0; u8 pad4[0xC]; s32 f10; u8 pad14[4]; s32 *tbl; u8 pad1C[4]; s32 f20; u8 pad24[0xC]; s32 f30; s32 f34; s32 f38[4]; s32 f48[4]; s32 f58[4]; s32 f68[4]; s32 f78[4]; s32 f88[4][9]; s32 f118[4][9]; } O54;
-    O54 *o = (O54 *)arg0;
-    u8 *s = (u8 *)lbl_801AC170;
+    O540F4 *o = (O540F4 *)arg0;
+    S540F4 *s = (S540F4 *)lbl_801AC170;
+    char *b = lbl_80180428;
+    u32 random = 0;
     s32 sp[2];
-    u32 r31 = 0;
-    s32 idx, i, j, found, v;
-    u8 id;
-#define g ((u8 *)&lbl_801AAFF8)
+    s32 idx, i, j, v;
+    s32 id;
+
     sp[0] = lbl_802009E0;
     sp[1] = lbl_802009E4;
-    if ((u8)o->tbl[o->f58[arg2]] == 0) {
-        r31 = 1;
+    v = o->tbl[o->f58[arg2]];
+    if ((v & 0xFF) == 0) {
+        random = 1;
         do {
             do {
                 idx = ((o->f20 - 2) * HSD_Rand()) / 65536 + 1;
                 v = o->tbl[idx];
             } while ((v & 0xFF) == 0 || (v & 0xFF) == 0x12 || (v & 0x1000));
-            found = 0;
-            for (j = 0; j < o->f78[arg2]; j++) {
-                if (o->f88[arg2][j] == idx) {
-                    found = 1;
-                    break;
-                }
-            }
-        } while (found != 0);
+        } while (isPicked(o, arg2, idx));
         o->f58[arg2] = idx;
         v = o->tbl[o->f58[arg2]];
         if (o->f38[arg2] & 0x50) {
-            for (i = 0; i < lbl_801AAFF8.f54; i++) {
+            for (i = 0; i < G540->f54; i++) {
                 if (o->f38[i] != 0 && i != arg2) {
                     for (j = 0; j < o->f78[i]; j++) {
                         if (v == (u8)o->tbl[o->f88[i][j]] && o->f118[i][j] == arg3) {
@@ -587,7 +580,7 @@ s32 fn_800540F4(void *arg0, void *arg1, s32 arg2, s32 arg3) {
                 }
             }
         } else {
-            for (i = 0; i < lbl_801AAFF8.f54; i++) {
+            for (i = 0; i < G540->f54; i++) {
                 if (o->f38[i] != 0 && o->f48[i] > 0 && v == (u8)o->tbl[o->f58[i]] && o->f68[i] == arg3) {
                     if (arg3 == 0) {
                         arg3++;
@@ -598,42 +591,39 @@ s32 fn_800540F4(void *arg0, void *arg1, s32 arg2, s32 arg3) {
                 }
             }
         }
-    } else {
-        if (o->tbl[o->f58[arg2]] == 0x12) {
-            fn_8008F5E8(0x300, 3, 0x7F00, 0);
-            return 0;
-        }
-        if (*(u32 *)((u8 *)arg1 + 0x148) & sp[arg2]) {
-            fn_8008F5E8(0x300, 3, 0x7F00, 0);
-            return 0;
-        }
+    } else if (v == 0x12) {
+        fn_8008F5E8(0x300, 3, 0x7F00, 0);
+        return 0;
+    } else if (*(u32 *)((u8 *)arg1 + 0x148) & sp[arg2]) {
+        fn_8008F5E8(0x300, 3, 0x7F00, 0);
+        return 0;
     }
-    id = o->tbl[o->f58[arg2]];
+    id = (u8)o->tbl[o->f58[arg2]];
     if (o->f38[arg2] & 0x50) {
         fn_8008F5E8(0x300, 1, 0x7F00, 0);
         if (!(o->f0 & 8)) {
             if (arg2 == 0) {
-                fn_8008F5E8(0x300, *(s16 *)(lbl_80180428 + o->f58[arg2] * 2 + 0x78), 0x7F00, 5);
+                fn_8008F5E8(0x300, ((s16 *)(b + 0x78))[o->f58[arg2]], 0x7F00, 5);
             } else if (arg2 == 1) {
-                fn_8008F5E8(0x300, *(s16 *)(lbl_80180428 + o->f58[arg2] * 2 + 0x78) + 0x30, 0x7F00, 5);
+                fn_8008F5E8(0x300, ((s16 *)(b + 0x78))[o->f58[arg2]] + 0x30, 0x7F00, 5);
             }
         }
-        if (r31 != 0) {
-            *(s32 *)(s + arg2 * 0x24 + o->f78[arg2] * 4 + 0x20) = 0;
+        if (random) {
+            s->f20[arg2][o->f78[arg2]] = 0;
         } else {
-            *(s32 *)(s + arg2 * 0x24 + o->f78[arg2] * 4 + 0x20) = id;
+            s->f20[arg2][o->f78[arg2]] = id;
         }
-        *(s32 *)(s + arg2 * 0x24 + o->f78[arg2] * 4 + 0xB0) = arg3;
-        *(s32 *)(g + arg2 * 0x170 + o->f78[arg2] * 4 + 0x108) = id;
-        *(s32 *)(g + arg2 * 0x170 + o->f78[arg2] * 4 + 0x12C) = arg3;
+        s->fB0[arg2][o->f78[arg2]] = arg3;
+        G540->pl[arg2].f64[o->f78[arg2]] = id;
+        G540->pl[arg2].f88[o->f78[arg2]] = arg3;
         o->f88[arg2][o->f78[arg2]] = o->f58[arg2];
         o->f118[arg2][o->f78[arg2]] = arg3;
         o->f78[arg2]++;
-        *(s16 *)(g + arg2 * 0x170 + 0xAE) = id;
-        fn_80040014(g + arg2 * 0x170 + 0xA4, 0);
-        if (o->f78[arg2] >= *(s32 *)(g + 0x58)) {
+        G540->pl[arg2].fA = id;
+        fn_80040014(&G540->pl[arg2], 0);
+        if (o->f78[arg2] >= G540->f58) {
             if (o->f38[arg2] & 0x10) {
-                *(u16 *)(g + arg2 * 0x170 + 0xA4) |= 0x40;
+                G540->pl[arg2].f0 |= 0x40;
             }
             if (o->f34 < 0) {
                 o->f34 = arg2;
@@ -642,29 +632,29 @@ s32 fn_800540F4(void *arg0, void *arg1, s32 arg2, s32 arg3) {
             o->f68[arg2] = arg3;
             o->f48[arg2] = 1;
         } else {
-            if (r31 != 0) {
+            if (random) {
                 o->f58[arg2] = 0;
-                *(s32 *)(s + arg2 * 0x24 + o->f78[arg2] * 4 + 0x20) = 0;
+                s->f20[arg2][o->f78[arg2]] = 0;
             } else {
-                *(s32 *)(s + arg2 * 0x24 + o->f78[arg2] * 4 + 0x20) = id;
+                s->f20[arg2][o->f78[arg2]] = id;
             }
             o->f10++;
         }
     } else {
-        if (r31 != 0) {
-            lbl_801AC170[arg2] = 0;
-            *(s32 *)(s + arg2 * 4 + 0x150) = id;
+        if (random) {
+            s->f0[arg2] = 0;
+            s->f150[arg2] = id;
         } else {
-            lbl_801AC170[arg2] = id;
-            *(s32 *)(s + arg2 * 4 + 0x150) = 0;
+            s->f0[arg2] = id;
+            s->f150[arg2] = 0;
         }
-        *(s32 *)(s + arg2 * 4 + 0x10) = arg3;
+        s->f10[arg2] = arg3;
         fn_8008F5E8(0x300, 1, 0x7F00, 0);
         if (!(o->f0 & 8)) {
             if (arg2 == 0) {
-                fn_8008F5E8(0x300, *(s16 *)(lbl_80180428 + o->f58[arg2] * 2 + 0x78), 0x7F00, 5);
+                fn_8008F5E8(0x300, ((s16 *)(b + 0x78))[o->f58[arg2]], 0x7F00, 5);
             } else if (arg2 == 1) {
-                fn_8008F5E8(0x300, *(s16 *)(lbl_80180428 + o->f58[arg2] * 2 + 0x78) + 0x30, 0x7F00, 5);
+                fn_8008F5E8(0x300, ((s16 *)(b + 0x78))[o->f58[arg2]] + 0x30, 0x7F00, 5);
             }
         }
         if (o->f34 < 0) {
@@ -673,22 +663,21 @@ s32 fn_800540F4(void *arg0, void *arg1, s32 arg2, s32 arg3) {
         o->f68[arg2] = arg3;
         o->f48[arg2] = 1;
         if (o->f38[arg2] & 4) {
-            *(s32 *)(g + 0x30) = id;
-            *(s32 *)(g + 0x34) = arg3;
-            fn_80040014(g + arg2 * 0x170 + 0xA4, 0);
+            G540->f30 = id;
+            G540->f34 = arg3;
+            fn_80040014(&G540->pl[arg2], 0);
         } else if (o->f38[arg2] & 8) {
-            *(s16 *)(g + arg2 * 0x170 + 0xAE) = id;
-            *(s16 *)(g + arg2 * 0x170 + 0xB0) = arg3;
-            fn_80040014(g + arg2 * 0x170 + 0xA4, 0);
+            G540->pl[arg2].fA = id;
+            G540->pl[arg2].fC = arg3;
+            fn_80040014(&G540->pl[arg2], 0);
         } else {
-            *(u16 *)(g + arg2 * 0x170 + 0xA4) |= 0x40;
-            *(s16 *)(g + arg2 * 0x170 + 0xAE) = id;
-            *(s16 *)(g + arg2 * 0x170 + 0xB0) = arg3;
-            fn_80040014(g + arg2 * 0x170 + 0xA4, 0);
+            G540->pl[arg2].f0 |= 0x40;
+            G540->pl[arg2].fA = id;
+            G540->pl[arg2].fC = arg3;
+            fn_80040014(&G540->pl[arg2], 0);
         }
     }
     return 1;
-#undef g
 }
 
 extern s32 fn_80057A80(void *, void *, s32, s32);
@@ -1364,6 +1353,22 @@ void fn_800565FC(char *a) {
     *(s32 *)(a + 0x174) = 0;
     *(s32 *)(a + 0x180) = 0;
     *(s32 *)(a + 0x17c) = 0;
+}
+
+typedef struct Vec5664C { f32 x, y, z; } Vec5664C;
+typedef struct Ring5664C {
+    s32 ids[4];
+    u8 pad10[0x150];
+    Vec5664C rings[4][19];
+    u32 colors[19];
+} Ring5664C;
+
+static inline f32 sinDeg(f32 deg) {
+    return lbl_801FF46C[(((s32)(182.04445f * deg) + 2) >> 2) & 0x3FFF];
+}
+
+static inline f32 cosDeg(f32 deg) {
+    return lbl_801FF46C[((((s32)(182.04445f * deg) + 2) >> 2) + 0x1000) & 0x3FFF];
 }
 
 void fn_8005664C(u8 *arg0) {
