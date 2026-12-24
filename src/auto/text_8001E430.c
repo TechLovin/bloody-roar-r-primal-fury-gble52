@@ -1457,6 +1457,72 @@ void fn_80022774(void *arg0, s32 arg1) {
     M2C_FIELD(arg0, s32 *, 0x788) = arg1;
 }
 
+typedef struct CmdState {
+    s16 pos;
+    s16 count;
+    s16 input;
+    s16 limit;
+    s16 value;
+} CmdState;
+
+typedef struct CmdData {
+    u8 pad0[0x5C];
+    u32 base;
+} CmdData;
+
+typedef struct CmdVm {
+    u8 pad0[0x10];
+    CmdData *data;
+} CmdVm;
+
+typedef struct CmdOwner {
+    u8 pad0[8];
+    CmdVm vm;
+} CmdOwner;
+
+typedef struct CmdObj {
+    u8 pad0[0x20];
+    u32 unk20;
+    u8 pad24[0xC];
+    CmdOwner *unk30;
+    u8 pad34[0xEC];
+    u32 unk120;
+    u32 unk124;
+    u32 unk128;
+    u8 pad12C[8];
+    u32 unk134;
+    u8 pad138[0xF8];
+    s32 unk230;
+    u8 pad234[0x40];
+    s32 unk274;
+    u8 pad278[4];
+    s32 unk27C;
+    u8 pad280[0xEE];
+    u16 unk36E;
+    u16 unk370;
+    u8 pad372[4];
+    u16 unk376;
+    u16 unk378;
+    u16 unk37A;
+    u8 pad37C[0x18C];
+    CmdState cmd[64];
+    u32 *script;
+    u8 pad78C[4];
+    s16 unk790;
+    s16 history[16];
+    s16 values[16];
+    s16 unk7D2;
+    s16 unk7D4;
+    s16 unk7D6;
+} CmdObj;
+
+static inline void *CmdVm_Resolve(CmdVm *vm, u32 offset) {
+    if (offset == 0) {
+        return NULL;
+    }
+    return (void *)(vm->data->base + offset);
+}
+
 void fn_8002277C(void *arg0, int arg1) {
     extern s32 fn_8003625C();
     u8 *obj = arg0;
