@@ -749,19 +749,17 @@ typedef struct Model {
     ModelJoint *joints;
 } Model;
 
-static inline s32 checkJointIndex(s16 *table, s32 index) {
-    if (table == NULL) {
-        index = -1;
-    } else if (*table <= 0) {
-        index = -1;
-    } else if (index >= *table) {
-        index = -1;
-    }
-    return index;
-}
-
 static inline s32 getJointIndex(Model *model, s32 index) {
-    return checkJointIndex(model->jointTable, index);
+    s16 *table = model->jointTable;
+    s32 result = index;
+    if (table == NULL) {
+        result = -1;
+    } else if (*table <= 0) {
+        result = -1;
+    } else if (result >= *table) {
+        result = -1;
+    }
+    return result;
 }
 
 u32 *fn_8007372C(void *a0, u8 *a1, u32 *p) {
