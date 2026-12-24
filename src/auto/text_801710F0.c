@@ -1927,26 +1927,27 @@ static inline s32 decodeSOvfSym(BitReader *r, s32 min, s32 max) {
 
 static inline void initMCBproc(BitReader *r, s32 *proc, s32 *count) {
     if (r->ptr != NULL) {
-        BITREADER_GETBIT(*proc, r);
-        *count = decodeUOvfSym(r, 0xFF);
+        s32 bit = BitReader_GetBit(r);
+        *proc = bit;
+        decodeRun(r, count);
     }
 }
 
 static inline void initMCBtype(BitReader *r, s32 *type, s32 *count) {
     if (r->ptr != NULL) {
-        s32 bit;
-        BITREADER_GETBIT(bit, r);
-        *type = bit << 1;
-        BITREADER_GETBIT(bit, r);
-        *type |= bit;
-        *count = decodeUOvfSym(r, 0xFF);
+        s32 hi = BitReader_GetBit(r);
+        s32 lo;
+        *type = hi << 1;
+        lo = BitReader_GetBit(r);
+        *type |= lo;
+        decodeRun(r, count);
     }
 }
 
 static inline s32 getMCBproc(BitReader *r, s32 *proc, s32 *count) {
     if (*count == 0) {
         *proc ^= 1;
-        *count = decodeUOvfSym(r, 0xFF);
+        decodeRun(r, count);
     }
     (*count)--;
     return *proc;
@@ -1956,7 +1957,7 @@ static inline s32 getMCBtype(BitReader *r, s32 *type, s32 *count) {
     if (*count == 0) {
         s32 bit = BitReader_GetBit(r);
         *type = lbl_8017B3E8[bit][*type];
-        *count = decodeUOvfSym(r, 0xFF);
+        decodeRun(r, count);
     }
     (*count)--;
     return *type;
