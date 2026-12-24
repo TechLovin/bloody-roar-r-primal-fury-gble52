@@ -162,11 +162,6 @@ void fn_8001B068(void *arg0, f32 farg0, f32 farg1, f32 farg2, f32 farg3) {
     extern void HSD_CObjSetFrustum(s32, f32, f32, f32, f32);
     extern void HSD_CObjSetOrtho(s32, f32, f32, f32, f32);
     extern void __assert(void *, s32, void *);
-    extern char lbl_8017C760[];
-    extern char lbl_801FD9F0, lbl_801FD9F8;
-    extern f32 lbl_80200338;
-    extern f32 lbl_8020033C;
-    char *file = lbl_8017C760;
     s32 obj;
     f32 var_f2;
     f32 var_f31;
@@ -174,7 +169,7 @@ void fn_8001B068(void *arg0, f32 farg0, f32 farg1, f32 farg2, f32 farg3) {
     f32 var_f29;
 
     if (arg0 == NULL) {
-        __assert(file + 0xC, 0x13D, &lbl_801FD9F0);
+        __assert("gl_shad.c", 0x13D, "shadow");
     }
     obj = ((s32 *)arg0)[1];
     var_f31 = HSD_CObjGetEyeDistance(obj);
@@ -182,7 +177,7 @@ void fn_8001B068(void *arg0, f32 farg0, f32 farg1, f32 farg2, f32 farg3) {
         var_f31 = 0.01f;
     }
     if (!(var_f31 > 0.0f)) {
-        __assert(file + 0xC, 0x14E, file + 0x18);
+        __assert("gl_shad.c", 0x14E, "distance > 0.0F");
     }
     switch (HSD_CObjGetProjectionType(obj)) {
     case 1:
@@ -206,12 +201,12 @@ void fn_8001B068(void *arg0, f32 farg0, f32 farg1, f32 farg2, f32 farg3) {
     case 2:
         var_f29 = HSD_CObjGetNear(obj) / var_f31;
         if (!(var_f29 > 0.0f)) {
-            __assert(file + 0xC, 0x16B, file + 0x28);
+            __assert("gl_shad.c", 0x16B, "scale > 0.0F");
         }
         HSD_CObjSetFrustum(obj, var_f29 * farg0, var_f29 * farg1, var_f29 * farg2, var_f29 * farg3);
         return;
     default:
-        __assert(file + 0xC, 0x173, &lbl_801FD9F8);
+        __assert("gl_shad.c", 0x173, "0");
         return;
     }
 }
