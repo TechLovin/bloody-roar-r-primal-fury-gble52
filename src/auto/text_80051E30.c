@@ -650,7 +650,7 @@ static inline u32 padEntry_unk28(s32 i) {
 
 /* Moves unk58[idx] to the previous or next usable entry; the buttons depend on the side. */
 static inline void moveCursor(F5470Obj *obj, F5470Par *par, s32 idx, s32 port) {
-    s32 prev, next;
+    s32 next, prev;
     u32 pad;
 
     if (idx == par->unk154) {
