@@ -106,6 +106,16 @@ void HSD_ShadowInitAllocData(void) {
     HSD_ObjAllocInit(lbl_801FB5E8, 0x28, 4);
 }
 
+static inline void *shadowTObjAlloc(void) {
+    char *tobj = HSD_TObjAlloc();
+    *(int *)(tobj + 0x10) = 0;
+    *(int *)(tobj + 0x40) = 0;
+    *(int *)(tobj + 0x44) = 0;
+    *(int *)(tobj + 0x4C) = 0x540103;
+    *(s32 *)(tobj + 0x58) = HSD_ImageDescAlloc();
+    return tobj;
+}
+
 void *HSD_ShadowAlloc(void) {
     extern char lbl_801FB5E8[];
     extern f32 lbl_80201DB0;
