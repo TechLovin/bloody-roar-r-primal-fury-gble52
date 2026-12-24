@@ -926,7 +926,7 @@ typedef struct LabelMenuB { O65 *items[58]; O65 *label[2][2]; u8 padF8[0x14]; s3
         o->f54 = (o->f6C * i + 0x168) << 16; \
         o->f5C = -0x100; \
         o->f60 = -1; \
-        o->fDC = text->table[p->sel][i]; \
+        o->fDC = ((char *(*)[2])text->table)[p->sel][i]; \
         o->f28 = 0x14; \
         o->f8 |= 4; \
         o->f4 &= ~0x10000; \
@@ -934,21 +934,20 @@ typedef struct LabelMenuB { O65 *items[58]; O65 *label[2][2]; u8 padF8[0x14]; s3
 
 s32 fn_8005E2F4(void *a, s32 b0, s32 c, s32 d)
 {
-    u8 *p = (u8 *)a;
-    u8 *b = (u8 *)b0;
-    s32 r0;
+    LabelMenuA *p = (LabelMenuA *)a;
+    LabelMenuB *b = (LabelMenuB *)b0;
+    MenuLabels *text = (MenuLabels *)lbl_80181170;
+    u8 *rt = (u8 *)RT;
+    s32 page;
     s32 v;
     s32 i;
-    u8 *rt = (u8 *)RT;
-    u8 *base = lbl_80181170;
-    s16 *e;
 
     if (p != 0) {
-        r0 = *(s32 *)(p + 0x1E8);
-        p += 0xAC;
+        page = ((SelMenuA *)p)->page;
+        p = (LabelMenuA *)((u8 *)p + 0xAC);
     } else if (b != 0) {
-        r0 = *(s32 *)(b + 0x10C);
-        switch (((u32 *)(b + 0x110))[d]) {
+        page = b->page;
+        switch (b->sel[d]) {
         case 2: v = ((s16 *)(rt + 0x2C))[d * 9 + 0]; break;
         case 3: v = ((s16 *)(rt + 0x2C))[d * 9 + 1]; break;
         case 4: v = ((s16 *)(rt + 0x2C))[d * 9 + 2]; break;
@@ -956,74 +955,75 @@ s32 fn_8005E2F4(void *a, s32 b0, s32 c, s32 d)
         case 6: v = ((s16 *)(rt + 0x2C))[d * 9 + 4]; break;
         case 7: v = ((s16 *)(rt + 0x2C))[d * 9 + 5]; break;
         case 8: v = ((s16 *)(rt + 0x2C))[d * 9 + 6]; break;
-        case 0: case 1: case 9: case 10: case 11: case 12:
-        default: v = 0; break;
+        case 0:
+        case 1:
+        case 9:
+        case 10:
+        case 11:
+        case 12: v = 0; break;
         }
     }
     if (c == 1) {
-        switch (r0) {
+        switch (page) {
         case 0:
-            fn_8005E2F4_set(*(u8 **)(p + 0x11C), 0, *(u32 *)(base + *(s32 *)(p + 0x134) * 8 + 0x1FB4));
-            fn_8005E2F4_set(*(u8 **)(p + 0x120), 1, *(u32 *)(base + *(s32 *)(p + 0x134) * 8 + 0x1FB8));
+            SET_LABELS(page0);
             break;
         case 1:
-            fn_8005E2F4_set(*(u8 **)(p + 0x11C), 0, *(u32 *)(base + *(s32 *)(p + 0x134) * 8 + 0x2118));
-            fn_8005E2F4_set(*(u8 **)(p + 0x120), 1, *(u32 *)(base + *(s32 *)(p + 0x134) * 8 + 0x211C));
+            SET_LABELS(page1);
             break;
         case 2:
             for (i = 0; i < 2; i++) {
-                u8 *o = *(u8 **)(b + 0xE8 + d * 8 + i * 4);
-                s32 sel;
-                s32 f;
+                O65 *o = b->label[d][i];
                 if (d == 0) {
-                    *(s32 *)(o + 0x4C) = 0x120000;
+                    o->f4C = 0x120000;
                 } else if (d == 1) {
-                    *(s32 *)(o + 0x4C) = 0x1520000;
+                    o->f4C = 0x1520000;
                 }
-                *(s32 *)(o + 0x64) = 0x10;
-                *(s32 *)(o + 0x6C) = 0x18;
-                *(s32 *)(o + 0x54) = (*(s32 *)(o + 0x6C) * i + 0x16E) << 16;
-                *(s32 *)(o + 0x5C) = -0x100;
-                *(s32 *)(o + 0x60) = -1;
-                *(u32 *)(o + 0xDC) = *(u32 *)(base + v * 8 + 0x2240 + *(s32 *)(b + d * 4 + 0x110) * 64 + i * 4);
-                f = GS[4];
-                sel = *(s32 *)(b + d * 4 + 0x110);
-                if (f == 0 && sel == 0xC) {
-                    *(u32 *)(o + 0xDC) = *(u32 *)(base + sel * 64 + i * 4 + 0x2248);
-                } else if (f == 4 && sel == 0xC) {
-                    *(u32 *)(o + 0xDC) = *(u32 *)(base + sel * 64 + i * 4 + 0x2250);
+                o->f64 = 0x10;
+                o->f6C = 0x18;
+                o->f54 = (o->f6C * i + 0x16E) << 16;
+                o->f5C = -0x100;
+                o->f60 = -1;
+                o->fDC = text->page2[b->sel[d]][v][i];
+                if (lbl_801AAFF8.f10 == 0 && (s32)b->sel[d] == 12) {
+                    o->fDC = text->page2[b->sel[d]][1][i];
+                } else if (lbl_801AAFF8.f10 == 4 && (s32)b->sel[d] == 12) {
+                    o->fDC = text->page2[b->sel[d]][2][i];
                 }
-                *(s32 *)(o + 0x28) = 0x14;
-                *(u32 *)(o + 8) |= 4;
-                *(u32 *)(o + 4) &= 0xFFFEFFFF;
+                o->f28 = 0x14;
+                o->f8 |= 4;
+                o->f4 &= ~0x10000;
             }
             break;
         case 3:
-            fn_8005E2F4_set(*(u8 **)(p + 0x11C), 0, *(u32 *)(base + *(s32 *)(p + 0x134) * 8 + 0x2688));
-            fn_8005E2F4_set(*(u8 **)(p + 0x120), 1, *(u32 *)(base + *(s32 *)(p + 0x134) * 8 + 0x268C));
+            SET_LABELS(page3);
             break;
         case 5:
-            fn_8005E2F4_set(*(u8 **)(p + 0x11C), 0, *(u32 *)(base + *(s32 *)(p + 0x134) * 8 + 0x2738));
-            fn_8005E2F4_set(*(u8 **)(p + 0x120), 1, *(u32 *)(base + *(s32 *)(p + 0x134) * 8 + 0x273C));
+            SET_LABELS(page5);
             break;
         case 8:
-            fn_8005E2F4_set(*(u8 **)(p + 0x11C), 0, *(u32 *)(base + *(s32 *)(p + 0x134) * 8 + 0x2778));
-            fn_8005E2F4_set(*(u8 **)(p + 0x120), 1, *(u32 *)(base + *(s32 *)(p + 0x134) * 8 + 0x277C));
+            SET_LABELS(page8);
             break;
         case 9:
-            fn_8005E2F4_set(*(u8 **)(p + 0x11C), 0, *(u32 *)(base + *(s32 *)(p + 0x134) * 8 + 0x2914));
-            fn_8005E2F4_set(*(u8 **)(p + 0x120), 1, *(u32 *)(base + *(s32 *)(p + 0x134) * 8 + 0x2918));
+            SET_LABELS(page9);
             break;
         }
     } else if (c == 0) {
-        switch (r0) {
+        switch (page) {
         case 0:
         case 1:
         case 3:
         case 4:
         case 5:
-            *(u32 *)(*(u8 **)(p + 0x11C) + 4) |= 0x10000;
-            *(u32 *)(*(u8 **)(p + 0x120) + 4) |= 0x10000;
+            p->label[0]->f4 |= 0x10000;
+            p->label[1]->f4 |= 0x10000;
+            break;
+        case 2:
+            break;
+        case 6:
+        case 7:
+        case 8:
+        case 9:
             break;
         }
     }
@@ -1866,7 +1866,7 @@ s32 fn_80064AA4(u8 *arg0, s32 arg1) {
     extern u8 lbl_801AA6A0[];
     extern int sprintf(char *, const char *, ...);
     CharRecord rec[18];
-    s32 pad[3];
+    s32 pad[4];
     RecordText *text = (RecordText *)lbl_80181170;
     B65 *b = (B65 *)(arg0 + 0xAC);
     O65 *o;
@@ -1882,6 +1882,7 @@ s32 fn_80064AA4(u8 *arg0, s32 arg1) {
     swapRecords(rec, 11, 12);
     swapRecords(rec, 14, 15);
     sprintf(text->lines[0][0], text->titleFmt);
+    rows = &lbl_801AC6B0[0x15];
     o = b->a28[4];
     o->f64 = 0x10;
     o->f6C = 0x10;
@@ -1892,7 +1893,6 @@ s32 fn_80064AA4(u8 *arg0, s32 arg1) {
     o->fDC = text->lines[0][0];
     o->f4 &= ~0x10000;
     row = 1;
-    rows = &lbl_801AC6B0[0x15];
     for (i = 1; i < 18; i++) {
         if (SLOT_HIDDEN(i, UNLOCKS)) continue;
         wins = rec[arg1].wins[i];
