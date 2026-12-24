@@ -1241,6 +1241,11 @@ typedef struct Work80188450 {
     f32 unk214[4];
 } Work80188450;
 
+typedef struct TitleWork {
+    u8 pad0[0x204];
+    f32 rot[2][4];
+} TitleWork;
+
 void fn_8008DBD8(s32 arg0) {
     extern f32 lbl_80200DB4, lbl_80200DE8, lbl_80200E68;
     void fn_800A5ED8(s32, s32);
@@ -1253,36 +1258,39 @@ void fn_8008DBD8(s32 arg0) {
     void fn_800A60AC(f32 farg0);
     void fn_800A60C0(f32 farg0);
     void fn_800A6050(s32);
-    u8 *f = lbl_80188450;
+    Work80188450 *work = (Work80188450 *)lbl_80188450;
+    f32 *angle;
     s32 j;
     s32 i;
     s32 a[4][2] = {{3, 0}, {3, 1}, {2, 0}, {1, 0}};
     s32 b[4][2] = {{0x200, 0x200}, {0x200, 0x200}, {0x1A0, 0x1A0}, {0x160, 0x180}};
-    *(f32 *)(f + 0x204) += 0.1f;
-    *(f32 *)(f + 0x208) -= 0.1f;
-    *(f32 *)(f + 0x20C) += 0.1f;
-    *(f32 *)(f + 0x214) += 0.2f;
-    *(f32 *)(f + 0x218) -= 0.2f;
-    *(f32 *)(f + 0x21C) += 0.2f;
+    work->unk204[0] += 0.1f;
+    work->unk204[1] -= 0.1f;
+    work->unk204[2] += 0.1f;
+    work->unk214[0] += 0.2f;
+    work->unk214[1] -= 0.2f;
+    work->unk214[2] += 0.2f;
     for (i = 0; i < 4; i++) {
+        angle = &work->unk204[i];
         fn_800A5F34(0x69, 3);
         fn_800A5F90((u8)a[i][0], (u8)a[i][1], 0);
         fn_800A600C(0xA0, 0x78);
         fn_800A6038((s16)b[i][0], (s16)b[i][0]);
         fn_800A6050(0xFF000080);
         fn_800A60AC(lbl_80200DE8);
-        fn_800A60C0(*(f32 *)(f + i * 4 + 0x204));
+        fn_800A60C0(*angle);
         fn_800A5FDC(0x4000);
         fn_800A6218();
     }
     for (j = 0; j < 4; j++) {
+        angle = &work->unk214[j];
         fn_800A5F34(0x69, 4);
         fn_800A5F90((u8)a[j][0], (u8)a[j][1], 0);
         fn_800A600C(0x280, 0x1E0);
         fn_800A6038((s16)b[j][0], (s16)b[j][0]);
         fn_800A6050(0x808080);
         fn_800A60AC(lbl_80200E68);
-        fn_800A60C0(*(f32 *)(f + j * 4 + 0x214));
+        fn_800A60C0(*angle);
         fn_800A5FDC(0x4000);
         fn_800A6218();
     }
