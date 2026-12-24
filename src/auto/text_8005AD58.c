@@ -99,8 +99,15 @@ int fn_8000865C(void);
 s32 fn_8000C738(void);
 void fn_8000A130(char *arg0);
 static inline void getCalendarTime(OSCalendarTime *td) {
-    OSTime now = OSGetTime();
-    OSTicksToCalendarTime(now, td);
+    OSTicksToCalendarTime(OSGetTime(), td);
+}
+
+static inline char *getPad(s32 no) {
+    return (char *)lbl_801A8C74[no];
+}
+
+static inline void dispPad(s32 no) {
+    fn_8000A130(getPad(no));
 }
 
 s32 fn_8005AD58(u8 *arg0, u16 arg1) {
@@ -221,7 +228,7 @@ s32 fn_8005AD58(u8 *arg0, u16 arg1) {
         for (i = 0; i < 4; i++) {
             fn_8000A130((char *)lbl_801A8C74[i]);
         }
-        OSTicksToCalendarTime(OSGetTime(), &td);
+        getCalendarTime(&td);
         fn_80008924("%4d/%2d/%2d(%d) %2d:%2d:%2d %3d%3d\n", td.year, td.mon + 1, td.mday, td.wday, td.hour, td.min, td.sec, td.msec, td.usec);
         break;
     default:
