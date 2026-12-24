@@ -364,7 +364,7 @@ void MakeTextureMtx(S8013A1FC *p) {
     float a, b, c, d, e;
     int ok = 0;
     if (p->b48 != 0 && p->b49 != 0) ok = 1;
-    if (ok == 0) __assert(&lbl_801FF048, 0x258, lbl_801A55B8);
+    if (ok == 0) __assert(&lbl_801FF048, 0x258, "tobj->repeat_s && tobj->repeat_t");
     if (__fabsf(p->f28) < lbl_80201AA4) a = lbl_80201AA8; else a = (float)p->b48 / p->f28;
     if (__fabsf(p->f2c) < lbl_80201AA4) b = lbl_80201AA8; else b = (float)p->b49 / p->f2c;
     c = p->f30;
