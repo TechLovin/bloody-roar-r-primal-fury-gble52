@@ -4589,10 +4589,7 @@ void fn_800AE328(u8 *arg0, void *arg1) {
 }
 
 static inline void effDrawLine(u8 *node, void *mtx, u8 prev) {
-    void GXLoadPosMtxImm(void *, s32);
-    effLineSetup(prev);
-    GXLoadPosMtxImm(mtx, 0);
-    GXSetLineWidth(node[7], 5);
+    effLineBegin(node, mtx, prev);
     GXBegin(0xA8, 0, 2);
     GXPosition3f32_(*(f32 *)(node + 8), *(f32 *)(node + 0xC), *(f32 *)(node + 0x10));
     GXColor1u32_(*(u32 *)(node + 0x20));
