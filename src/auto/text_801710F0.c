@@ -148,6 +148,29 @@ static s32 sAdpcmStepTable[89] = {
     15289, 16818, 18500, 20350, 22385, 24623, 27086, 29794, 32767,
 };
 
+#define ADPCM_DECODE_NIBBLE(ST, NIB) \
+    do { \
+        index = (ST)->index; \
+        pred = (ST)->pred; \
+        step = sAdpcmStepTable[index]; \
+        diff = step >> 3; \
+        if ((NIB) & 1) diff += step >> 2; \
+        if ((NIB) & 2) diff += step >> 1; \
+        if ((NIB) & 4) diff += step; \
+        if ((NIB) & 8) { \
+            pred -= diff; \
+            if (pred < -0x8000) pred = -0x8000; \
+        } else { \
+            pred += diff; \
+            if (pred > 0x7FFF) pred = 0x7FFF; \
+        } \
+        index += sAdpcmIndexTable[NIB]; \
+        if (index < 0) index = 0; \
+        else if (index > 88) index = 88; \
+        (ST)->pred = pred; \
+        (ST)->index = index; \
+    } while (0)
+
 #define ADPCM_DECODE(ST, NIB) \
     do { \
         s32 index_ = (ST)->index; \
@@ -1350,11 +1373,10 @@ void fn_80174F20(u8* src, u8* dst, s32 a, s32 b) {
         for (j = 0; j < n; j++) {
             u16 idx = *ip++;
             if (*(s32*)dst == 0) {
-                s16 s;
-                BITREADER_DECODE_TREE(s, r0);
+                s16 s = BitReader_Decode(r0);
                 if (s == 0) {
                     buf[idx * 2 + 1] = v;
-                    BITREADER_DECODE_TREE(*(s32*)dst, r1);
+                    *(s32*)dst = BitReader_Decode(r1);
                 } else {
                     buf[idx * 2 + 1] = v | s;
                 }
@@ -1376,12 +1398,11 @@ void fn_80174F20(u8* src, u8* dst, s32 a, s32 b) {
             u16 idx = *ip++;
             s32* cnt = (s32*)(dst + 0x34);
             if (*cnt == 0) {
-                s16 s;
-                BITREADER_DECODE_TREE(s, r2);
+                s16 s = BitReader_Decode(r2);
                 if (s == 0) {
                     bu[idx * 2 + 1] = v;
                     bv[idx * 2 + 1] = v;
-                    BITREADER_DECODE_TREE(*cnt, r3);
+                    *cnt = BitReader_Decode(r3);
                 } else {
                     bu[idx * 2 + 1] = v | (s & 0xF);
                     bv[idx * 2 + 1] = v | ((s >> 4) & 0xF);
