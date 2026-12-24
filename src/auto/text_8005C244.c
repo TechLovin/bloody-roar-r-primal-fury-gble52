@@ -186,6 +186,12 @@ static inline void swapRecords(CharRecord *rec, int a, int b) {
     }
 }
 
+/* set an item's text and show it */
+static inline void setItemText(O65 *o, char *str) {
+    o->fDC = str;
+    o->f4 &= ~0x10000;
+}
+
 static inline s32 wrapSlot(s32 sel) {
     if (sel >= 18) {
         sel = 0;
@@ -936,8 +942,8 @@ s32 fn_8005E2F4(void *a, s32 b0, s32 c, s32 d)
 {
     LabelMenuA *p = (LabelMenuA *)a;
     LabelMenuB *b = (LabelMenuB *)b0;
-    MenuLabels *text = (MenuLabels *)lbl_80181170;
     u8 *rt = (u8 *)RT;
+    MenuLabels *text = (MenuLabels *)lbl_80181170;
     s32 page;
     s32 v;
     s32 i;
@@ -984,11 +990,11 @@ s32 fn_8005E2F4(void *a, s32 b0, s32 c, s32 d)
                 o->f54 = (o->f6C * i + 0x16E) << 16;
                 o->f5C = -0x100;
                 o->f60 = -1;
-                o->fDC = text->page2[b->sel[d]][v][i];
+                o->fDC = ((char *(*)[8][2])text->page2)[b->sel[d]][v][i];
                 if (lbl_801AAFF8.f10 == 0 && (s32)b->sel[d] == 12) {
-                    o->fDC = text->page2[b->sel[d]][1][i];
+                    o->fDC = ((char *(*)[8][2])text->page2)[b->sel[d]][1][i];
                 } else if (lbl_801AAFF8.f10 == 4 && (s32)b->sel[d] == 12) {
-                    o->fDC = text->page2[b->sel[d]][2][i];
+                    o->fDC = ((char *(*)[8][2])text->page2)[b->sel[d]][2][i];
                 }
                 o->f28 = 0x14;
                 o->f8 |= 4;
