@@ -218,7 +218,7 @@ s32 fn_800182F0(u8 *a, u8 *b, f32 *out) {
     f32 n[4];
     f32 m[12];
     f32 w[4];
-    f32 r31, r30, r29;
+    f32 r31, r30, r29, f;
     u32 flags;
     s32 sel;
     u32 cnt;
@@ -327,7 +327,9 @@ ydone:
     c[2] = lbl_802002F8;
 zdone:
     V3_98_sub((V3_98 *)e, (V3_98 *)c, (V3_98 *)e);
-    if ((r30 = PSVECMag(e)) >= r29) return 0;
+    f = PSVECMag(e);
+    r30 = f;
+    if (f >= r29) return 0;
 have:
     r31 = lbl_80200300;
     if (cnt < 3) {
@@ -349,9 +351,12 @@ have:
                 r31 = d[1];
                 sel = 0x4000000;
             }
-            if ((flags & 0x200000) && (r30 = n[1]) < r31) {
-                r31 = r30;
-                sel = 0x8000000;
+            if (flags & 0x200000) {
+                r30 = n[1];
+                if (n[1] < r31) {
+                    r31 = r30;
+                    sel = 0x8000000;
+                }
             }
         }
         if (*(f32 *)(b + 0x20) != *(f32 *)(b + 0x30) && *(f32 *)(b + 0x24) != *(f32 *)(b + 0x34)) {
@@ -377,13 +382,11 @@ have:
         switch (sel) {
         case 0x800000:
             p[0] = lbl_802002FC;
-            p[1] = lbl_802002F8;
-            p[2] = lbl_802002F8;
+            p[2] = p[1] = lbl_802002F8;
             break;
         case 0x2000000:
             p[0] = lbl_80200304;
-            p[1] = lbl_802002F8;
-            p[2] = lbl_802002F8;
+            p[2] = p[1] = lbl_802002F8;
             break;
         case 0x4000000:
             p[0] = lbl_802002F8;
@@ -396,15 +399,15 @@ have:
             p[2] = lbl_802002F8;
             break;
         case 0x400000:
-            p[0] = lbl_802002F8;
-            p[1] = lbl_802002F8;
-            p[2] = lbl_802002FC;
+            ((V3_98 *)p)->y = ((V3_98 *)p)->x = lbl_802002F8;
+            ((V3_98 *)p)->z = lbl_802002FC;
             break;
-        case 0x1000000:
-            p[0] = lbl_802002F8;
-            p[1] = lbl_802002F8;
-            p[2] = lbl_80200304;
+        case 0x1000000: {
+            V3_98 *v = (V3_98 *)p;
+            v->y = v->x = lbl_802002F8;
+            v->z = lbl_80200304;
             break;
+        }
         }
     }
     *(u32 *)b = *(u32 *)b & 0xF03FFFFF;
