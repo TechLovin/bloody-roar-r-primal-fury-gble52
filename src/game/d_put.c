@@ -200,7 +200,7 @@ static inline u8 *Pool800A5C_alloc(Pool800A5C *p) {
 }
 
 void fn_800B7A10(f32 *out, f32 *in);
-typedef union { u8 u8; u16 u16; s16 s16; u32 u32; f32 f32; } GXWGPipeF;
+typedef union { s8 s8; u8 u8; u16 u16; s16 s16; u32 u32; f32 f32; } GXWGPipeF;
 extern volatile GXWGPipeF GXWGFifoF : 0xCC008000;
 extern f32 lbl_8020114C;
 
@@ -5107,9 +5107,7 @@ void fn_800AFFC8(u8 *a0, u8 *s, s32 arg2) {
     extern u8 *lbl_801FF71C;
     extern s32 lbl_801FF724;
     extern s32 lbl_801FF750;
-    extern u8 lbl_801FECEC[8];
-    extern f32 lbl_80201168;
-    extern f32 lbl_802011B4;
+    extern s8 lbl_801FECEC[8];
     extern void GXSetCurrentMtx(s32);
     extern void HSD_CObjGetViewingMtx(s32, void *);
     extern f32 fn_800B0598(u8 *, s8, s8, u32, f32 *);
@@ -5121,108 +5119,114 @@ void fn_800AFFC8(u8 *a0, u8 *s, s32 arg2) {
     extern void GXBegin(s32, s32, s32);
     extern void DCFlushRange(void *, u32);
     extern void *memset(void *, s32, u32);
-    u8 first;
-    s32 adv;
-    f32 m[12];
-    s32 sp6C;
-    f32 sp34[2];
-    s32 sp30, sp2C, sp28;
-    s8 sp20[8];
-    s32 pad[2];
-    s8 *var_r28;
-    u8 *g;
-    f64 spaceAdv;
+    s32 width;
+    f32 m[3][4];
+    f32 size[2];
+    s32 image;
+    s32 x;
+    s32 y;
+    s8 uv[8];
+    s8 *tex;
+    GlyphQuad *quad;
     f32 ratio;
-    f32 f31;
+    u8 first;
+    u8 ch;
+    s16 adv;
+
     if (lbl_801FF718 != NULL) {
         GXSetCurrentMtx(0);
         HSD_CObjGetViewingMtx(arg2, m);
         first = 1;
-        f31 = lbl_80201168;
         ratio = (f32)*(s8 *)(a0 + 0x30) / (f32)*(u16 *)(lbl_801FF718 + 0xC);
-        spaceAdv = lbl_802011B4 * ratio;
-        while ((arg2 = *s) != 0) {
+        while ((ch = *s) != 0) {
             if ((*(u32 *)(a0 + 8) & 2) && first) {
-                *(f32 *)(a0 + 0xC) = fn_800B0598(s, a0[0x30], a0[0x31], *(u32 *)(a0 + 8), sp34);
+                *(f32 *)(a0 + 0xC) = fn_800B0598(s, a0[0x30], a0[0x31], *(u32 *)(a0 + 8), size);
                 first = 0;
             }
-            switch (arg2) {
+            switch (ch) {
             case 13:
             case 10:
                 first = 1;
                 s++;
                 *(f32 *)(a0 + 0xC) = *(f32 *)(a0 + 0x14);
-                *(f32 *)(a0 + 0x10) = *(f32 *)(a0 + 0x10) + (f32)*(s8 *)(a0 + 0x31);
+                *(f32 *)(a0 + 0x10) += (f32)*(s8 *)(a0 + 0x31);
                 break;
             default:
-                m[3] = *(f32 *)(a0 + 0xC);
-                m[7] = *(f32 *)(a0 + 0x10);
-                m[11] = (f32)*(s8 *)(a0 + 0x32) - f31;
+                m[0][3] = *(f32 *)(a0 + 0xC);
+                m[1][3] = *(f32 *)(a0 + 0x10);
+                m[2][3] = (f32)*(s8 *)(a0 + 0x32) - 128.0f;
                 GXLoadPosMtxImm(m, 0);
                 if (lbl_801FF714 & 0xF) {
                     if (lbl_801FF71C != NULL) {
                         memset(lbl_801FF71C + lbl_801FF724 * (u8)lbl_801FF750, 0, lbl_801FF724);
-                        s = OSGetFontTexel(s, lbl_801FF71C + lbl_801FF724 * (u8)lbl_801FF750, 0, 6, &sp6C);
+                        s = OSGetFontTexel(s, lbl_801FF71C + lbl_801FF724 * (u8)lbl_801FF750, 0, 6, &width);
                         fn_800AFD60(lbl_801FF71C + lbl_801FF724 * (u8)lbl_801FF750, 0);
                         DCFlushRange(lbl_801FF71C + lbl_801FF724 * (u8)lbl_801FF750, lbl_801FF724);
-                        var_r28 = NULL;
-                        lbl_801FF750 += 1;
+                        tex = NULL;
+                        lbl_801FF750++;
                     }
                 } else {
-                    f32 t6, t4, t3, t1;
-                    s = OSGetFontTexture(s, &sp30, &sp2C, &sp28, &sp6C);
-                    t6 = f31 * ((f32)sp2C / (f32)*(u16 *)(lbl_801FF718 + 0x1E));
-                    sp20[0] = (s8)t6;
-                    t4 = f31 * ((f32)sp28 / (f32)*(u16 *)(lbl_801FF718 + 0x20));
-                    t3 = t6 + f31 * ((f32)*(u16 *)(lbl_801FF718 + 0x10) / (f32)*(u16 *)(lbl_801FF718 + 0x1E));
-                    sp20[1] = (s8)t4;
-                    t1 = t4 + f31 * ((f32)*(u16 *)(lbl_801FF718 + 0x12) / (f32)*(u16 *)(lbl_801FF718 + 0x20));
-                    sp20[2] = (s8)t3;
-                    sp20[3] = (s8)t4;
-                    sp20[4] = (s8)t3;
-                    sp20[5] = (s8)t1;
-                    sp20[6] = (s8)t6;
-                    sp20[7] = (s8)t1;
-                    fn_800AFE8C(sp30, 0);
-                    var_r28 = sp20;
+                    f32 u0, v0, u1, v1;
+                    s = OSGetFontTexture(s, &image, &x, &y, &width);
+                    u0 = 128.0f * ((f32)x / (f32)*(u16 *)(lbl_801FF718 + 0x1E));
+                    v0 = 128.0f * ((f32)y / (f32)*(u16 *)(lbl_801FF718 + 0x20));
+                    u1 = u0 + 128.0f * ((f32)*(u16 *)(lbl_801FF718 + 0x10) / (f32)*(u16 *)(lbl_801FF718 + 0x1E));
+                    v1 = v0 + 128.0f * ((f32)*(u16 *)(lbl_801FF718 + 0x12) / (f32)*(u16 *)(lbl_801FF718 + 0x20));
+                    uv[0] = u0;
+                    uv[1] = v0;
+                    uv[2] = u1;
+                    uv[3] = v0;
+                    uv[4] = u1;
+                    uv[5] = v1;
+                    uv[6] = u0;
+                    uv[7] = v1;
+                    fn_800AFE8C(image, 0);
+                    tex = uv;
                 }
-                g = *(u8 **)(a0 + 0x20);
+                quad = *(GlyphQuad **)(a0 + 0x20);
                 GXBegin(0x80, 0, 4);
                 if (lbl_801FF714 & 0xF) {
-                    u8 *h = lbl_801FECEC;
-                    W8_(g[0]); W8_(g[1]); *(volatile u32 *)0xCC008000 = *(u32 *)(g + 8);
-                    W8_(h[0]); W8_(h[1]);
-                    W8_(g[2]); W8_(g[3]); *(volatile u32 *)0xCC008000 = *(u32 *)(g + 8);
-                    W8_(h[2]); W8_(h[3]);
-                    W8_(g[4]); W8_(g[5]); *(volatile u32 *)0xCC008000 = *(u32 *)(g + 8);
-                    W8_(h[4]); W8_(h[5]);
-                    W8_(g[6]); W8_(g[7]); *(volatile u32 *)0xCC008000 = *(u32 *)(g + 8);
-                    W8_(h[6]); W8_(h[7]);
+                    GXPosition2s8_(quad->pos[0], quad->pos[1]);
+                    GXColor1u32_(quad->color);
+                    GXTexCoord2s8_(lbl_801FECEC[0], lbl_801FECEC[1]);
+                    GXPosition2s8_(quad->pos[2], quad->pos[3]);
+                    GXColor1u32_(quad->color);
+                    GXTexCoord2s8_(lbl_801FECEC[2], lbl_801FECEC[3]);
+                    GXPosition2s8_(quad->pos[4], quad->pos[5]);
+                    GXColor1u32_(quad->color);
+                    GXTexCoord2s8_(lbl_801FECEC[4], lbl_801FECEC[5]);
+                    GXPosition2s8_(quad->pos[6], quad->pos[7]);
+                    GXColor1u32_(quad->color);
+                    GXTexCoord2s8_(lbl_801FECEC[6], lbl_801FECEC[7]);
                 } else {
-                    W8_(g[0]); W8_(g[1]); *(volatile u32 *)0xCC008000 = *(u32 *)(g + 8);
-                    W8_(var_r28[0]); W8_(var_r28[1]);
-                    W8_(g[2]); W8_(g[3]); *(volatile u32 *)0xCC008000 = *(u32 *)(g + 8);
-                    W8_(var_r28[2]); W8_(var_r28[3]);
-                    W8_(g[4]); W8_(g[5]); *(volatile u32 *)0xCC008000 = *(u32 *)(g + 8);
-                    W8_(var_r28[4]); W8_(var_r28[5]);
-                    W8_(g[6]); W8_(g[7]); *(volatile u32 *)0xCC008000 = *(u32 *)(g + 8);
-                    W8_(var_r28[6]); W8_(var_r28[7]);
+                    GXPosition2s8_(quad->pos[0], quad->pos[1]);
+                    GXColor1u32_(quad->color);
+                    GXTexCoord2s8_(tex[0], tex[1]);
+                    GXPosition2s8_(quad->pos[2], quad->pos[3]);
+                    GXColor1u32_(quad->color);
+                    GXTexCoord2s8_(tex[2], tex[3]);
+                    GXPosition2s8_(quad->pos[4], quad->pos[5]);
+                    GXColor1u32_(quad->color);
+                    GXTexCoord2s8_(tex[4], tex[5]);
+                    GXPosition2s8_(quad->pos[6], quad->pos[7]);
+                    GXColor1u32_(quad->color);
+                    GXTexCoord2s8_(tex[6], tex[7]);
                 }
                 if (*(u32 *)(a0 + 8) & 1) {
-                    adv = (s32)((f32)sp6C * ratio);
+                    adv = (f32)width * ratio;
                 } else {
-                    adv = (s16)*(s8 *)(a0 + 0x30);
+                    adv = *(s8 *)(a0 + 0x30);
                 }
-                *(f32 *)(a0 + 0xC) = *(f32 *)(a0 + 0xC) + (f32)adv;
+                *(f32 *)(a0 + 0xC) += (f32)adv;
                 break;
             case 32:
                 if (*(u32 *)(a0 + 8) & 1) {
-                    adv = (s32)spaceAdv;
+                    adv = 10.0f * ratio;
                 } else {
-                    adv = (s16)*(s8 *)(a0 + 0x30);
+                    adv = *(s8 *)(a0 + 0x30);
                 }
                 s++;
-                *(f32 *)(a0 + 0xC) = *(f32 *)(a0 + 0xC) + (f32)adv;
+                *(f32 *)(a0 + 0xC) += (f32)adv;
                 break;
             }
         }
