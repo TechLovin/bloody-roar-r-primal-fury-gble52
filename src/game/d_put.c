@@ -285,15 +285,6 @@ static inline void GXTexCoord2s8_(const s8 s, const s8 t) {
     GXWGFifoF.s8 = t;
 }
 
-static inline void drawGlyphQuad(GlyphQuad *quad, s8 *uv) {
-    s32 i;
-    for (i = 0; i < 4; i++) {
-        GXPosition2s8_(quad->pos[i * 2], quad->pos[i * 2 + 1]);
-        GXColor1u32_(quad->color);
-        GXTexCoord2s8_(uv[i * 2], uv[i * 2 + 1]);
-    }
-}
-
 typedef struct S8Vec2 {
     s8 x;
     s8 y;
