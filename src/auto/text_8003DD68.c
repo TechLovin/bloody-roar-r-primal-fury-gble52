@@ -96,6 +96,8 @@ typedef struct PadSt { u8 pad0[0x24]; u32 f24; u8 pad28[0x18]; } PadSt;
 typedef struct PlEnt { u32 flags; s16 f4; s16 f6; s32 f8; } PlEnt;
 typedef struct PlSt { u8 pad0[4]; s16 f4; u8 pad6[4]; s16 fA; u8 padC[0x10]; u32 f1C; u8 pad20[0x8C]; PlEnt ent[16]; s32 f16C; } PlSt;
 typedef struct GMode { u8 pad0[0x10]; s32 f10; u8 pad14[0x2C]; s32 f40; u8 pad44[0x648]; s32 f68C; } GMode;
+typedef struct PadTbl { PadSt pads[4]; } PadTbl;
+typedef struct StageTbl { s16 a[8]; s16 b[8]; s16 c[12]; s16 d[14]; s16 e[16]; s16 f[12]; s16 g[12]; s16 h[12]; s16 i[12]; } StageTbl;
 typedef struct PadSys { u8 pad0[0x28]; u32 f28; } PadSys;
 void fn_80041014();
 extern s16 lbl_8017F0A0[];
@@ -1051,156 +1053,140 @@ s32 fn_8003FFD4(void) {
     return r;
 }
 
-void fn_80040014(void *arg, s32 arg1) {
-    extern u8 lbl_801A8C74[];
-    u8 *a = arg;
-    u8 *g = (u8 *)&lbl_801AAFF8;
+void fn_80040014(PlSt *a, s32 arg1) {
+    GMode *g = (GMode *)&lbl_801AAFF8;
     s16 *t = lbl_8017F0A0;
-    s16 *p;
-    u8 *e;
     s32 i;
-    if (*(s32 *)(g + 0x10) != 4 && *(s32 *)(g + 0x10) != 7 && *(s32 *)(g + 0x68C) != 0) {
-        u32 *f = (u32 *)((u8 *)lbl_801AA12C + 0x28);
-        if ((*f & 1) && (*(u32 *)((u8 *)lbl_801A8C74 + (*(s16 *)(a + 4) << 6) + 0x24) & 0x40)) {
-            *(u32 *)(a + 0x1C) &= 0xF;
-            *(u32 *)(a + 0x1C) |= 0x10;
+    if (g->f10 != 4 && g->f10 != 7 && g->f68C != 0) {
+        if ((((PadSys *)lbl_801AA12C)->f28 & 1) && (((PadSt *)lbl_801A8C74)[a->f4].f24 & 0x40)) {
+            a->f1C &= 0xF;
+            a->f1C |= 0x10;
         }
-        if ((*f & 2) && (*(u32 *)((u8 *)lbl_801A8C74 + (*(s16 *)(a + 4) << 6) + 0x24) & 0x20)) {
-            *(u32 *)(a + 0x1C) &= 0xF;
-            *(u32 *)(a + 0x1C) |= 0x20;
+        if ((((PadSys *)lbl_801AA12C)->f28 & 2) && (((PadSt *)lbl_801A8C74)[a->f4].f24 & 0x20)) {
+            a->f1C &= 0xF;
+            a->f1C |= 0x20;
         }
-        if (*f & 4) {
-            u32 v = *(u32 *)((u8 *)lbl_801A8C74 + (*(s16 *)(a + 4) << 6) + 0x24);
-            if ((v & 0x40) && (v & 0x20)) {
-                *(u32 *)(a + 0x1C) &= 0xF;
-                *(u32 *)(a + 0x1C) |= 0x40;
-            }
+        if ((((PadSys *)lbl_801AA12C)->f28 & 4) && (((PadSt *)lbl_801A8C74)[a->f4].f24 & 0x40) && (((PadSt *)lbl_801A8C74)[a->f4].f24 & 0x20)) {
+            a->f1C &= 0xF;
+            a->f1C |= 0x40;
         }
     }
-    if (*(s32 *)(g + 0x10) == 2) {
+    if (g->f10 == 2) {
         fn_80040E70(t, 7, 0);
         fn_80040E70(t + 8, 8, 0);
-        switch (*(s16 *)(a + 0xA)) {
+        switch (a->fA) {
         case 1: case 2: case 12:
-            e = a;
-            p = t;
-            for (i = 0; i < *(s32 *)(g + 0x40); i++) {
-                if (i == *(s32 *)(g + 0x40) - 1) {
-                    *(s16 *)(e + 0xB0) = 8;
+            for (i = 0; i < g->f40; i++) {
+                if (i == g->f40 - 1) {
+                    a->ent[i].f4 = 8;
                 } else {
-                    *(s16 *)(e + 0xB0) = *p;
+                    a->ent[i].f4 = t[i];
                 }
-                e += 0xC;
-                p++;
             }
             break;
         case 7:
-            e = a;
-            p = t + 8;
-            for (i = 0; i < *(s32 *)(g + 0x40); i++) {
-                if (i == *(s32 *)(g + 0x40) - 1) {
-                    *(s16 *)(e + 0xB0) = 9;
+            for (i = 0; i < g->f40; i++) {
+                if (i == g->f40 - 1) {
+                    a->ent[i].f4 = 9;
                 } else {
-                    *(s16 *)(e + 0xB0) = *p;
+                    a->ent[i].f4 = (t + 8)[i];
                 }
-                e += 0xC;
-                p++;
             }
             break;
         case 4: case 13: case 15:
-            e = a;
-            p = t;
-            for (i = 0; i < *(s32 *)(g + 0x40); i++) {
-                if (i == *(s32 *)(g + 0x40) - 1) {
-                    *(s16 *)(e + 0xB0) = 10;
-                } else if (i == *(s32 *)(g + 0x40) - 2) {
-                    *(s16 *)(e + 0xB0) = 8;
+            for (i = 0; i < g->f40; i++) {
+                if (i == g->f40 - 1) {
+                    a->ent[i].f4 = 10;
+                } else if (i == g->f40 - 2) {
+                    a->ent[i].f4 = 8;
                 } else {
-                    *(s16 *)(e + 0xB0) = *p;
+                    a->ent[i].f4 = t[i];
                 }
-                e += 0xC;
-                p++;
             }
             break;
         case 0: case 3: case 5: case 6: case 8: case 9: case 10: case 11: case 14: case 16: case 17:
         default:
-            e = a;
-            p = t;
-            for (i = 0; i < *(s32 *)(g + 0x40); i++) {
-                if (i == *(s32 *)(g + 0x40) - 1) {
-                    *(s16 *)(e + 0xB0) = 9;
-                } else if (i == *(s32 *)(g + 0x40) - 2) {
-                    *(s16 *)(e + 0xB0) = 8;
+            for (i = 0; i < g->f40; i++) {
+                if (i == g->f40 - 1) {
+                    a->ent[i].f4 = 9;
+                } else if (i == g->f40 - 2) {
+                    a->ent[i].f4 = 8;
                 } else {
-                    *(s16 *)(e + 0xB0) = *p;
+                    a->ent[i].f4 = t[i];
                 }
-                e += 0xC;
-                p++;
             }
             break;
         }
         fn_80040E70(t + 0x10, 12, 0);
-        *(s32 *)(a + 0x16C) = t[0x1B];
-        *(u32 *)(a + 0xAC) |= 1;
-        *(u32 *)(a + *(s32 *)(g + 0x40) * 0xC + 0x94) |= 2;
-        *(u32 *)(a + *(s32 *)(g + 0x40) * 0xC + 0xA0) |= 6;
-        switch (*(s16 *)(a + 0xA)) {
+        a->f16C = t[0x1B];
+        a->ent[0].flags |= 1;
+        a->ent[g->f40 - 2].flags |= 2;
+        a->ent[g->f40 - 1].flags |= 6;
+        switch (a->fA) {
         case 1:
             fn_80040E70(t + 0x3A, 11, 0);
-            *(s32 *)(a + 0x16C) = t[0x44];
-            e = a; p = t + 0x3A;
-            for (i = 0; i < *(s32 *)(g + 0x40); i++) { *(s16 *)(e + 0xB2) = *p++; e += 0xC; }
-            *(s16 *)(a + *(s32 *)(g + 0x40) * 0xC + 0x9A) = 7;
-            *(s16 *)(a + *(s32 *)(g + 0x40) * 0xC + 0xA6) = 10;
+            a->f16C = t[0x44];
+            for (i = 0; i < g->f40; i++) {
+                a->ent[i].f6 = (t + 0x3A)[i];
+            }
+            a->ent[g->f40 - 2].f6 = 7;
+            a->ent[g->f40 - 1].f6 = 10;
             break;
         case 2:
             fn_80040E70(t + 0x46, 11, 0);
-            *(s32 *)(a + 0x16C) = t[0x50];
-            e = a; p = t + 0x46;
-            for (i = 0; i < *(s32 *)(g + 0x40); i++) { *(s16 *)(e + 0xB2) = *p++; e += 0xC; }
-            *(s16 *)(a + *(s32 *)(g + 0x40) * 0xC + 0x9A) = 7;
-            *(s16 *)(a + *(s32 *)(g + 0x40) * 0xC + 0xA6) = 17;
+            a->f16C = t[0x50];
+            for (i = 0; i < g->f40; i++) {
+                a->ent[i].f6 = (t + 0x46)[i];
+            }
+            a->ent[g->f40 - 2].f6 = 7;
+            a->ent[g->f40 - 1].f6 = 17;
             break;
         case 3:
             fn_80040E70(t + 0x52, 11, 0);
-            *(s32 *)(a + 0x16C) = t[0x5C];
-            e = a; p = t + 0x52;
-            for (i = 0; i < *(s32 *)(g + 0x40); i++) { *(s16 *)(e + 0xB2) = *p++; e += 0xC; }
-            *(s16 *)(a + *(s32 *)(g + 0x40) * 0xC + 0x9A) = 7;
-            *(s16 *)(a + *(s32 *)(g + 0x40) * 0xC + 0xA6) = 13;
+            a->f16C = t[0x5C];
+            for (i = 0; i < g->f40; i++) {
+                a->ent[i].f6 = (t + 0x52)[i];
+            }
+            a->ent[g->f40 - 2].f6 = 7;
+            a->ent[g->f40 - 1].f6 = 13;
             break;
         case 8:
             fn_80040E70(t + 0x5E, 11, 0);
-            *(s32 *)(a + 0x16C) = t[0x68];
-            e = a; p = t + 0x5E;
-            for (i = 0; i < *(s32 *)(g + 0x40); i++) { *(s16 *)(e + 0xB2) = *p++; e += 0xC; }
-            *(s16 *)(a + *(s32 *)(g + 0x40) * 0xC + 0x9A) = 7;
-            *(s16 *)(a + *(s32 *)(g + 0x40) * 0xC + 0xA6) = 6;
+            a->f16C = t[0x68];
+            for (i = 0; i < g->f40; i++) {
+                a->ent[i].f6 = (t + 0x5E)[i];
+            }
+            a->ent[g->f40 - 2].f6 = 7;
+            a->ent[g->f40 - 1].f6 = 6;
             break;
         case 7:
-            e = a; p = t + 0x10;
-            for (i = 0; i < *(s32 *)(g + 0x40); i++) { *(s16 *)(e + 0xB2) = *p++; e += 0xC; }
-            *(s16 *)(a + *(s32 *)(g + 0x40) * 0xC + 0xA6) = 4;
-            *(u32 *)(a + *(s32 *)(g + 0x40) * 0xC + 0x94) &= ~2;
+            for (i = 0; i < g->f40; i++) {
+                a->ent[i].f6 = (t + 0x10)[i];
+            }
+            a->ent[g->f40 - 1].f6 = 4;
+            a->ent[g->f40 - 2].flags &= ~2;
             break;
         case 4: case 13: case 15:
-            e = a; p = t + 0x10;
-            for (i = 0; i < *(s32 *)(g + 0x40); i++) { *(s16 *)(e + 0xB2) = *p++; e += 0xC; }
-            *(s16 *)(a + *(s32 *)(g + 0x40) * 0xC + 0x9A) = 7;
-            *(s16 *)(a + *(s32 *)(g + 0x40) * 0xC + 0xA6) = 15;
+            for (i = 0; i < g->f40; i++) {
+                a->ent[i].f6 = (t + 0x10)[i];
+            }
+            a->ent[g->f40 - 2].f6 = 7;
+            a->ent[g->f40 - 1].f6 = 15;
             break;
         case 9:
-            e = a; p = t + 0x10;
-            for (i = 0; i < *(s32 *)(g + 0x40); i++) { *(s16 *)(e + 0xB2) = *p++; e += 0xC; }
-            *(s16 *)(a + *(s32 *)(g + 0x40) * 0xC + 0x9A) = 7;
-            *(s16 *)(a + *(s32 *)(g + 0x40) * 0xC + 0xA6) = 15;
+            for (i = 0; i < g->f40; i++) {
+                a->ent[i].f6 = (t + 0x10)[i];
+            }
+            a->ent[g->f40 - 2].f6 = 7;
+            a->ent[g->f40 - 1].f6 = 15;
             break;
         case 0: case 5: case 6: case 10: case 11: case 12: case 14: case 16: case 17:
         default:
-            e = a; p = t + 0x10;
-            for (i = 0; i < *(s32 *)(g + 0x40); i++) { *(s16 *)(e + 0xB2) = *p++; e += 0xC; }
-            *(s16 *)(a + *(s32 *)(g + 0x40) * 0xC + 0x9A) = 7;
-            *(s16 *)(a + *(s32 *)(g + 0x40) * 0xC + 0xA6) = 4;
+            for (i = 0; i < g->f40; i++) {
+                a->ent[i].f6 = (t + 0x10)[i];
+            }
+            a->ent[g->f40 - 2].f6 = 7;
+            a->ent[g->f40 - 1].f6 = 4;
             break;
         }
         fn_80041014(arg1);
