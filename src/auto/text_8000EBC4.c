@@ -275,12 +275,12 @@ void fn_8000F230(void *dst, const char *s) {
 }
 
 s32 fn_8000F288(void *dst, s32 s) {
-    s32 len = strlen((const char *)s);
+    const char *name = (const char *)s;
+    s32 len = strlen(name);
     if (len > 15) {
-        s = len + s;
-        s -= 15;
+        name = &name[len - 15];
     }
-    return strcmp((const char *)dst, (void *)s);
+    return strcmp((const char *)dst, (void *)name);
 }
 
 s32 fn_8000F2E0(u8 *name) {
@@ -362,8 +362,6 @@ void *fn_8000F478(s32 arg0, s32 flags) {
     extern void fn_800077F8(void *, void *);
     char path[0x100];
     PEnt *ent = NULL;
-    PNode *n;
-    PEnt *found;
     void *data;
 
     flags |= lbl_801AA428.unk0;
@@ -386,18 +384,9 @@ void *fn_8000F478(s32 arg0, s32 flags) {
         strcpy(path, (u32 *)arg0);
     }
     if (!(flags & 0x2000)) {
-        n = getFirstNode();
-        while ((u32)(found = (PEnt *)n->item) != 1) {
-            if (fn_8000F288(found->name, (s32)path) == 0) {
-                goto done;
-            }
-            n = n->next;
-        }
-        found = NULL;
-done:
-        ent = found;
-        if (found != NULL) {
-            return found;
+        ent = findEntryByName((s32)path);
+        if (ent != NULL) {
+            return ent;
         }
     }
     if ((flags & 0x1FU) == 0) {
