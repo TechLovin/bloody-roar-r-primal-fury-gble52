@@ -132,7 +132,8 @@ typedef struct HSD_FObj {
     f32 d0;
     f32 d1;
 } HSD_FObj;
-s32 HSD_FObjSetState(HSD_FObj *fobj, s32 state) {
+u32 HSD_FObjSetState(void *arg0, u32 state) {
+    HSD_FObj *fobj = arg0;
     if (fobj != NULL) {
         fobj->flags = (fobj->flags & 0xF0) | (state & 0xF);
     }
