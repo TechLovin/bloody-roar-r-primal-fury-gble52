@@ -166,8 +166,7 @@ char *GetMemoryEntry(s32 arg0) {
 
 /* Index of the entry for what is left of a new block after a piece of entry idx. */
 static inline s32 restIndex(s32 idx) {
-    s32 rest = lbl_801FFFAC - idx;
-    return rest - 2;
+    return lbl_801FFFAC - idx - 2;
 }
 
 void *hsdAllocMemPiece(int arg0) {
@@ -176,7 +175,6 @@ void *hsdAllocMemPiece(int arg0) {
     PoolHdr *b;
     PoolHdr *c;
     void **q;
-    int rest;
     if (a == 0) {
         return 0;
     }
@@ -207,9 +205,9 @@ void *hsdAllocMemPiece(int arg0) {
             return blk;
         }
     }
-    rest = lbl_801FFFAC - idx - 2;
-    if (rest >= 0) {
-        c = (PoolHdr *)GetMemoryEntry(rest);
+    idx = restIndex(idx);
+    if (idx >= 0) {
+        c = (PoolHdr *)GetMemoryEntry(idx);
         if (c == 0) {
             return 0;
         }
@@ -218,7 +216,7 @@ void *hsdAllocMemPiece(int arg0) {
     if (q == 0) {
         return 0;
     }
-    if (rest >= 0) {
+    if (idx >= 0) {
         void **e = (void **)((char *)q + a->size);
         *e = c->head;
         c->head = e;
@@ -362,23 +360,20 @@ static inline void hsdDumpClassStat_a(F8015 *n, s32 rec, s32 ind) {
 }
 
 void hsdDumpClassStat(F8015 *n, s32 rec, s32 ind) {
-    extern void OSReport(const char *, ...);
-    extern char lbl_801A7620[];
-    extern char lbl_801FF360;
     F8015 *c;
-    s32 i;
+
     if (n == NULL) {
-        hsdDumpClassStat_a((F8015 *)lbl_801A7620, 1, ind);
+        hsdDumpClassStat((F8015 *)lbl_801A7620, 1, ind);
         return;
     }
     if (n->flags & 1) {
-        for (i = 0; i < ind; i++) OSReport(&lbl_801FF360);
+        OSReport_PrintSpaces(ind);
         OSReport(lbl_801A7620 + 0x150, n->pC);
-        for (i = 0; i < ind; i++) OSReport(&lbl_801FF360);
+        OSReport_PrintSpaces(ind);
         OSReport(lbl_801A7620 + 0x15C, n->s12, n->s10, n->i20, n->i24);
         if (rec) {
             for (c = n->c1C; c != NULL; c = c->next) {
-                hsdDumpClassStat_a(c, 1, ind + 2);
+                hsdDumpClassStat(c, 1, ind + 2);
             }
         }
     }
