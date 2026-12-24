@@ -1820,7 +1820,6 @@ void fn_80029AC0(u8 *arg0, void *arg1, u32 *arg2) {
     s32 x, y;
     s32 t;
     s32 r;
-    u8 *e;
     if (isEditTarget(s, arg0)) {
         t = (s8)(arg2[0] >> 8);
         x = (s16)(arg2[1] >> 16);
@@ -1844,7 +1843,7 @@ void fn_80029AC0(u8 *arg0, void *arg1, u32 *arg2) {
             addEditText(s, buf);
             return;
         }
-        r = findSetEntry(s, arg2);
+        r = findEditEntry(s, arg2);
         if (r != 0) {
             if (r > 0) {
                 switch (t) {
@@ -1863,7 +1862,7 @@ void fn_80029AC0(u8 *arg0, void *arg1, u32 *arg2) {
                 }
             }
         } else {
-            e = (u8 *)s + ((s32 (*)(u32 *))fn_80026218)(arg2);
+            fn_80026218((u32)arg2);
         }
     }
 }
