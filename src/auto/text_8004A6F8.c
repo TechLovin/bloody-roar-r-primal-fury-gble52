@@ -2133,6 +2133,56 @@ void fn_80051808(int *p, int n, s32 unused) {
 
 extern char lbl_801801E8[];
 extern char lbl_801FE3D4, lbl_801FE3D8, lbl_801FE3E0, lbl_801FE410;
+static inline void fn_80051A00_chars(int *p, s32 arg1) {
+    extern void fn_800A76F0(s32, s32);
+    int i;
+    fn_800A76F0(0x32, 0x64);
+    fn_8005172C(12, 12, -1, (s32)(lbl_801801E8 + 0x1D4));
+    fn_800A76F0(0x32, 0x96);
+    for (i = 0; i < p[8]; i++) {
+        u32 f = ((u32 *)p[6])[i];
+        if (f & 0x1000) {
+            fn_8005172C(12, 12, -1, (s32)&lbl_801FE3D4, i);
+        } else if ((f & 0xFF) == 0) {
+            fn_8005172C(12, 12, -1, (s32)&lbl_801FE3D8, i);
+        } else {
+            fn_8005172C(12, 12, -1, (s32)&lbl_801FE3E0, ((s32 *)(lbl_801801E8 + 0xB0))[f & 0xFF]);
+        }
+    }
+    for (i = 0; i < ((s32 *)&lbl_801AAFF8)[0x15]; i++) {
+        fn_80051808(p, i, arg1);
+    }
+}
+
+static inline void fn_80051A00_stages(int *p) {
+    extern void fn_800A76F0(s32, s32);
+    int i;
+    fn_800A76F0(0x190, 0x64);
+    fn_8005172C(12, 12, -1, (s32)(lbl_801801E8 + 0x1E8));
+    fn_800A76F0(0x190, 0x96);
+    for (i = 0; i < p[7]; i++) {
+        u32 f = ((u32 *)p[5])[i];
+        if (f & 0x1000) {
+            fn_8005172C(12, 12, -1, (s32)&lbl_801FE3D4, i);
+        } else if ((f & 0xFF) == 0) {
+            fn_8005172C(12, 12, -1, (s32)&lbl_801FE3D8, i);
+        } else {
+            fn_8005172C(12, 12, -1, (s32)&lbl_801FE3E0, ((s32 *)(lbl_801801E8 + 0xF8))[f & 0xFF]);
+        }
+    }
+    fn_800A76F0(0x1F4, 0x96);
+    for (i = 0; i < p[7]; i++) {
+        if (i == p[9]) {
+            if (p[10] == 0) {
+                fn_8005172C(12, 12, -1, (s32)&lbl_801FE410, p[13] + 1);
+            } else {
+                fn_8005172C(12, 12, -1, (s32)&lbl_801FE3EC, p[13] + 1);
+            }
+        }
+        fn_8005172C(12, 12, -1, (s32)&lbl_801FE40C);
+    }
+}
+
 s32 fn_80051A00(int *p, s32 arg1) {
     extern void fn_800A76F0(s32, s32);
     char *b = lbl_801801E8;
