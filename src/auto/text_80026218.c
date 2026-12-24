@@ -185,7 +185,7 @@ typedef EntryList80026 Set80026;
 typedef St80026 EditState;
 typedef struct EditOutput { u8 edited[256]; s32 wait; u8 *text; } EditOutput;
 static EditState editState;
-static u32 editEntries[256];
+u32 editEntries[256];
 static EditOutput editOutput;
 
 static inline s32 editIsCurrent(u8 *arg0) {
@@ -669,13 +669,12 @@ void fn_8002735C(u8 *arg0, void *arg1, u32 *arg2) {
     extern s32 fn_80026218(u32);
     extern int sprintf(char *, char *, ...);
     char *f;
-    St80026 *s;
+    EditState *s;
     char buf[0x80];
     s32 pad[4];
     s32 kind;
     u8 *e;
     s32 *fl;
-    s32 orig;
     u32 *in10;
     s32 sel;
     s32 a;
@@ -683,11 +682,12 @@ void fn_8002735C(u8 *arg0, void *arg1, u32 *arg2) {
     s32 a0;
     s32 b0;
     s32 r;
+    s32 orig;
 
-    s = (St80026 *)&editState;
+    s = &editState;
     fl = &s->fC;
     f = lbl_8017D658;
-    if (isSelected80026(s, arg0)) {
+    if (stateIsSelected(s, arg0)) {
         kind = (s8)(arg2[0] >> 8);
         a = (s16)(arg2[1] >> 16) + 1;
         b = (s16)arg2[1] + 1;
@@ -701,10 +701,10 @@ void fn_8002735C(u8 *arg0, void *arg1, u32 *arg2) {
                 sprintf(buf, f + 0x194, a, b);
                 break;
             }
-            appendText80026(s, buf);
+            appendText80026(&editState, buf);
             return;
         }
-        r = searchEntry80026(s, arg2);
+        r = stateFindEntry(s, arg2);
         if (r != 0) {
             if (r > 0) {
                 switch (kind) {
@@ -720,10 +720,10 @@ void fn_8002735C(u8 *arg0, void *arg1, u32 *arg2) {
             a0 = a;
             b0 = b;
             sel = 0;
-            e = (u8 *)s + fn_80026218((u32)arg2);
-            orig = ((a - 1) << 16) | (u16)(b - 1);
+            e = (u8 *)&editState + fn_80026218((u32)arg2);
+            orig = (u16)(b - 1) | ((a - 1) << 16);
             in10 = &lbl_801A8C34[10];
-            while (chk80029284(s, in10)) {
+            while (chk80029284(&editState, in10)) {
                 fn_8000885C(0x10, 0x60, 0);
                 fn_80008910(lbl_80200420, lbl_80200424);
                 fn_800088F4(0xFF, 0xFF, 0xFF, 0xFF);
