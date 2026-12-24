@@ -111,7 +111,7 @@ char *GetMemoryEntry(s32 arg0) {
     s32 n;
     s32 m;
     if (arg0 < 0) {
-        __assert(&lbl_801FF358, 0xAC, lbl_801A7728);
+        __assert("class.c", 0xAC, "idx >= 0");
     }
     if (arg0 >= lbl_801FFFAC) {
         if (lbl_801FFFAC == 0) {
