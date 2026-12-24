@@ -736,6 +736,11 @@ typedef struct BtlObjC {
     f32 unk1A4;
   } BtlObjC;
 
+static inline s32 fn_isPaired(BtlObjC *x, BtlObjC *y) {
+    return ((x->flags120 & 0x40000000) && (y->flags120 & 0x100000))
+        || ((y->flags120 & 0x40000000) && (x->flags120 & 0x100000));
+}
+
 static inline s32 fn_pairTest(BtlObjC *x, BtlObjC *y) {
     s32 r = 0;
     if ((x->flags120 & 0x40000000) && (y->flags120 & 0x100000)) {
