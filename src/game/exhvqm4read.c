@@ -502,8 +502,9 @@ u8 *fn_800E97DC(u8 *p, u32 n) {
 void fn_800E9CDC(void) {
     extern u8 lbl_801CA390[];
     void OSInitMessageQueue(void *, void *, int);
-    OSInitMessageQueue(lbl_801CA390 + 0x2310, lbl_801CA390 + 0x2330, 0x10);
-    OSInitMessageQueue(lbl_801CA390 + 0x2370, lbl_801CA390 + 0x2390, 0x10);
+    u8 *b = lbl_801CA390;
+    OSInitMessageQueue(b + 0x2310, b + 0x2330, 0x10);
+    OSInitMessageQueue(b + 0x2370, b + 0x2390, 0x10);
 }
 
 s32 fn_800E9D28(RingBuf *arg0, u32 arg1) {
@@ -1440,82 +1441,81 @@ void fn_800EB940(char *arg0, u8 *arg1, u8 *arg2) {
 void fn_800EBB0C(char *arg0, u32 *arg1, u32 *arg2) {
     s32 w = *(u16 *)(arg0 + 0x150);
     s32 h = *(u16 *)(arg0 + 0x152);
-    s32 q = w / 4;
-    u32 *a = arg1;
-    u32 *b = a + q;
-    u32 *c = b + q;
-    u32 *e = c + q;
-    u32 *d = arg2;
-    s32 y, x;
-    s32 hw, hh, n, wh, q2;
-    u32 *u0, *u1, *u2, *u3, *v0, *v1, *v2, *v3, *o;
+    s32 q;
+    u32 *o;
+    s32 x, y;
+    s32 hw, wh, n;
+    u32 *u0, *u1, *u2, *u3, *v0, *v1, *v2, *v3;
+
+    q = w / 4;
+    u0 = arg1;
+    u1 = u0 + q;
+    u2 = u1 + q;
+    u3 = u2 + q;
     y = h;
+    o = arg2;
     while (y > 0) {
-        for (x = 0; x < w; x += 8) {
-            d[0] = a[0];
-            d[1] = a[1];
-            d[2] = b[0];
-            d[3] = b[1];
-            d[4] = c[0];
-            d[5] = c[1];
-            d[6] = e[0];
-            d[7] = e[1];
-            a += 2;
-            b += 2;
-            c += 2;
-            e += 2;
-            d += 8;
-        }
-        a = e;
-        b = a + q;
-        c = b + q;
-        e = c + q;
-        y -= 4;
-    }
-    hw = w / 2;
-    hh = h / 2;
-    n = hw * hh;
-    wh = w * h;
-    q2 = w / 8;
-    u0 = (u32 *)((char *)arg1 + wh);
-    v0 = u0 + (n / 4);
-    u1 = u0 + q2;
-    v1 = v0 + q2;
-    u2 = u1 + q2;
-    v2 = v1 + q2;
-    u3 = u2 + q2;
-    v3 = v2 + q2;
-    o = (u32 *)((char *)arg2 + wh);
-    for (y = hh; y > 0; y -= 4) {
-        for (x = 0; x < hw; x += 4) {
-            u32 p, r;
-            p = v0[0]; r = u0[0];
-            o[0] = (r & 0xFF000000) | ((p >> 8) & 0xFF0000) | ((r >> 8) & 0xFF00) | ((p >> 16) & 0xFF);
-            p = v0[0]; r = u0[0];
-            o[1] = ((p << 8) & 0xFF0000) | ((r << 16) & 0xFF000000) | ((r << 8) & 0xFF00) | (p & 0xFF);
-            p = v1[0]; r = u1[0];
-            o[2] = (r & 0xFF000000) | ((p >> 8) & 0xFF0000) | ((r >> 8) & 0xFF00) | ((p >> 16) & 0xFF);
-            p = v1[0]; r = u1[0];
-            o[3] = ((p << 8) & 0xFF0000) | ((r << 16) & 0xFF000000) | ((r << 8) & 0xFF00) | (p & 0xFF);
-            p = v2[0]; r = u2[0];
-            o[4] = (r & 0xFF000000) | ((p >> 8) & 0xFF0000) | ((r >> 8) & 0xFF00) | ((p >> 16) & 0xFF);
-            p = v2[0]; r = u2[0];
-            o[5] = ((p << 8) & 0xFF0000) | ((r << 16) & 0xFF000000) | ((r << 8) & 0xFF00) | (p & 0xFF);
-            p = v3[0]; r = u3[0];
-            o[6] = (r & 0xFF000000) | ((p >> 8) & 0xFF0000) | ((r >> 8) & 0xFF00) | ((p >> 16) & 0xFF);
-            p = v3[0]; r = u3[0];
-            o[7] = ((p << 8) & 0xFF0000) | ((r << 16) & 0xFF000000) | ((r << 8) & 0xFF00) | (p & 0xFF);
-            u0++; v0++; u1++; v1++; u2++; v2++; u3++; v3++;
+        x = w;
+        while (x > 0) {
+            o[0] = u0[0];
+            o[1] = u0[1];
+            o[2] = u1[0];
+            o[3] = u1[1];
+            o[4] = u2[0];
+            o[5] = u2[1];
+            o[6] = u3[0];
+            o[7] = u3[1];
+            u0 += 2;
+            u1 += 2;
+            u2 += 2;
+            u3 += 2;
             o += 8;
+            x -= 8;
         }
         u0 = u3;
-        u1 = u0 + q2;
-        u2 = u1 + q2;
-        u3 = u2 + q2;
+        u1 = u0 + q;
+        u2 = u1 + q;
+        u3 = u2 + q;
+        y -= 4;
+    }
+    q = w / 8;
+    hw = w / 2;
+    y = h / 2;
+    n = hw * y;
+    wh = w * h;
+    u0 = (u32 *)((char *)arg1 + wh);
+    v0 = u0 + (n / 4);
+    u1 = u0 + q;
+    v1 = v0 + q;
+    u2 = u1 + q;
+    v2 = v1 + q;
+    u3 = u2 + q;
+    v3 = v2 + q;
+    o = (u32 *)((char *)arg2 + wh);
+    while (y > 0) {
+        x = hw;
+        while (x > 0) {
+            o[0] = (u0[0] & 0xFF000000) | ((v0[0] & 0xFF000000) >> 8) | ((u0[0] & 0xFF0000) >> 8) | ((v0[0] & 0xFF0000) >> 16);
+            o[1] = ((u0[0] & 0xFF00) << 16) | ((v0[0] & 0xFF00) << 8) | ((u0[0] & 0xFF) << 8) | (v0[0] & 0xFF);
+            o[2] = (u1[0] & 0xFF000000) | ((v1[0] & 0xFF000000) >> 8) | ((u1[0] & 0xFF0000) >> 8) | ((v1[0] & 0xFF0000) >> 16);
+            o[3] = ((u1[0] & 0xFF00) << 16) | ((v1[0] & 0xFF00) << 8) | ((u1[0] & 0xFF) << 8) | (v1[0] & 0xFF);
+            o[4] = (u2[0] & 0xFF000000) | ((v2[0] & 0xFF000000) >> 8) | ((u2[0] & 0xFF0000) >> 8) | ((v2[0] & 0xFF0000) >> 16);
+            o[5] = ((u2[0] & 0xFF00) << 16) | ((v2[0] & 0xFF00) << 8) | ((u2[0] & 0xFF) << 8) | (v2[0] & 0xFF);
+            o[6] = (u3[0] & 0xFF000000) | ((v3[0] & 0xFF000000) >> 8) | ((u3[0] & 0xFF0000) >> 8) | ((v3[0] & 0xFF0000) >> 16);
+            o[7] = ((u3[0] & 0xFF00) << 16) | ((v3[0] & 0xFF00) << 8) | ((u3[0] & 0xFF) << 8) | (v3[0] & 0xFF);
+            u0++; v0++; u1++; v1++; u2++; v2++; u3++; v3++;
+            o += 8;
+            x -= 4;
+        }
+        u0 = u3;
         v0 = v3;
-        v1 = v0 + q2;
-        v2 = v1 + q2;
-        v3 = v2 + q2;
+        u1 = u0 + q;
+        v1 = v0 + q;
+        u2 = u1 + q;
+        v2 = v1 + q;
+        u3 = u2 + q;
+        v3 = v2 + q;
+        y -= 4;
     }
     DCStoreRange(arg2, wh + n * 2);
 }
