@@ -935,7 +935,6 @@ s32 MCCOpen(s32 arg0, u8 arg1, void *arg2) {
 }
 s32 MCCClose(s32 arg0) {
     extern s32 lbl_801FFC0C;
-    extern u16 lbl_801FFC18;
     extern s32 LoadChannelInfo(void *);
     extern s32 FlushChannelInfo(void *);
     Slot801D1120 *base = lbl_801D1120;
