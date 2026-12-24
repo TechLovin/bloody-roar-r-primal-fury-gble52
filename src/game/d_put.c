@@ -87,6 +87,27 @@ static inline void *EffHeapAlloc(u32 size) {
     return EffHeapBump(sEffHeap.base, &sEffHeap.cur, size);
 }
 
+static inline void *EffHeapAllocA(EffHeap *heap, u32 size) {
+    u8 *cur = heap->cur;
+    u8 *end = cur + size;
+    if ((u32)(end - heap->base) > 0x40000) {
+        return NULL;
+    }
+    heap->cur = end;
+    heap->used = heap->cur - heap->base;
+    return cur;
+}
+
+static inline void *EffHeapAllocB(EffHeap *heap, u32 size) {
+    u8 *cur = heap->cur;
+    if ((u32)((heap->cur + size) - heap->base) > 0x40000) {
+        return NULL;
+    }
+    heap->cur += size;
+    heap->used = heap->cur - heap->base;
+    return cur;
+}
+
 typedef struct EffList { u32 flags; EffNode *head0; EffNode *tail0; EffNode *head1; EffNode *tail1; } EffList;
 typedef struct { s16 r, g, b, a; } T8_800A;
 typedef struct { u8 r, g, b, a; } T4_800A;
