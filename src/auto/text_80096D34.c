@@ -89,6 +89,14 @@ static VtxDescList98 sGridVtxDesc[4] = {
 static MaterialDesc98 sGridMaterial = { 0x808080FF, 0x808080FF, 0x808080FF, 0.5f, 50.0f };
 static PObjDesc98 sGridPObjDesc = { NULL, NULL, sGridVtxDesc, 0, 0, NULL, NULL };
 
+extern GridVtx *lbl_801FF6BC;
+
+static inline void setGridVertex(s32 index, f32 x, f32 y, f32 z) {
+    lbl_801FF6BC[index].x = x;
+    lbl_801FF6BC[index].y = y;
+    lbl_801FF6BC[index].z = z;
+}
+
 static inline void GXPosition3f32_(f32 x, f32 y, f32 z) {
     GXWGFifoF.f32 = x;
     GXWGFifoF.f32 = y;
@@ -839,7 +847,6 @@ void fn_800981B4(void) {
 }
 
 void fn_80098540(s32 arg0, s32 arg1) {
-    typedef struct { f32 x, y, z; } GridVtx;
     extern s32 __OSCurrHeap;
     extern s32 lbl_801FF6A8;
     extern s32 lbl_801FF6B4;
@@ -847,7 +854,6 @@ void fn_80098540(s32 arg0, s32 arg1) {
     extern GridVtx *lbl_801FF6BC;
     extern u8 *lbl_801FF6C0;
     extern s32 *lbl_801FF6C4;
-    extern char lbl_80189460[];
     s32 OSAllocFromHeap(s32, s32);
     void OSFreeToHeap(s32, s32);
     void GXBeginDisplayList(s32, s32);
@@ -855,9 +861,8 @@ void fn_80098540(s32 arg0, s32 arg1) {
     void GXCallDisplayList(s32, u32);
     void DCFlushRange(void *, s32);
     void DCInvalidateRange(void *, s32);
-    char *b = lbl_80189460;
     s32 j, i, k, n;
-    s32 pad[2];
+    f32 x, z;
 
     switch (arg0) {
     case 0: case 1: case 2: case 4: case 5:
@@ -872,20 +877,20 @@ void fn_80098540(s32 arg0, s32 arg1) {
         k = 0;
         for (i = 0; i < 0x65; i++) {
             for (j = 0; j < 0x65; j++) {
-                lbl_801FF6BC[k].x = 100.0f * j + -5000.0f;
+                z = -(100.0f * i - 5000.0f);
+                x = 100.0f * j + -5000.0f;
+                lbl_801FF6BC[k].x = x;
                 lbl_801FF6BC[k].y = 0.0f;
-                lbl_801FF6BC[k].z = -(100.0f * i - 5000.0f);
-                lbl_801FF6C0[n] = 0;
-                lbl_801FF6C0[n + 1] = 1;
-                lbl_801FF6C0[n + 2] = 0;
-                lbl_801FF6C4[k] = arg1;
-                n += 3;
-                k++;
+                lbl_801FF6BC[k].z = z;
+                lbl_801FF6C0[n++] = 0;
+                lbl_801FF6C0[n++] = 1;
+                lbl_801FF6C0[n++] = 0;
+                lbl_801FF6C4[k++] = arg1;
             }
         }
-        *(void **)(b + 0x240) = lbl_801FF6BC;
-        *(void **)(b + 0x258) = lbl_801FF6C0;
-        *(void **)(b + 0x270) = lbl_801FF6C4;
+        sGridVtxDesc[0].vertex = lbl_801FF6BC;
+        sGridVtxDesc[1].vertex = lbl_801FF6C0;
+        sGridVtxDesc[2].vertex = lbl_801FF6C4;
         DCFlushRange(lbl_801FF6BC, 0x1DE2C);
         DCFlushRange(lbl_801FF6C0, 0x778B);
         DCFlushRange(lbl_801FF6C4, 0x9F64);
@@ -895,8 +900,8 @@ void fn_80098540(s32 arg0, s32 arg1) {
         fn_800981B4();
         lbl_801FF6B8 = GXEndDisplayList();
         DCFlushRange((void *)lbl_801FF6B4, 0x4EEA0);
-        *(u16 *)(b + 0x2AE) = lbl_801FF6B8 >> 5;
-        *(s32 *)(b + 0x2B0) = lbl_801FF6B4;
+        sGridPObjDesc.n_display = lbl_801FF6B8 >> 5;
+        sGridPObjDesc.display = (void *)lbl_801FF6B4;
         break;
     case 6: case 7: case 8:
         GXCallDisplayList(lbl_801FF6B4, lbl_801FF6B8);
