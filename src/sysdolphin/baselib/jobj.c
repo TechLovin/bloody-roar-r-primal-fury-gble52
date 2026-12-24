@@ -704,7 +704,96 @@ void HSD_JObjAddAnimAll(N8014A620 *arg0, N8014A620 *arg1, N8014A620 *arg2, N8014
     }
 }
 
-void JObjUpdateFunc() {
+typedef union HSD_ObjData {
+    f32 fv;
+    s32 iv;
+    V80149F90 p;
+} HSD_ObjData;
+
+typedef struct HSD_JObj {
+    u8 pad0[0xC];
+    struct HSD_JObj *parent;
+    struct HSD_JObj *child;
+    u32 flags;
+    void *spline;
+    f32 rotate_x, rotate_y, rotate_z, rotate_w;
+    V80149F90 scale;
+    V80149F90 translate;
+    f32 mtx[3][4];
+    void *scl;
+    void *envelopemtx;
+    struct HSD_JObjAObj *aobj;
+    void *robj;
+} HSD_JObj;
+
+typedef struct HSD_JObjAObj {
+    u8 pad0[0x18];
+    HSD_JObj *hsd_obj;
+} HSD_JObjAObj;
+
+typedef struct HSD_IKHintRObj {
+    u8 pad0[0xC];
+    f32 rotate_x;
+} HSD_IKHintRObj;
+
+typedef struct JObjUserCallback {
+    struct JObjUserCallback *next;
+    void (*func)(HSD_JObj *, u32, f32);
+} JObjUserCallback;
+
+extern M2C_UNK lbl_801FF160;
+extern void splArcLengthPoint(void *, void *, f32);
+extern void HSD_MtxInverseConcat(void *, void *, void *);
+extern void PSMTXCopy(void *, void *);
+extern void HSD_MtxGetTranslate(void *, void *);
+extern void HSD_MtxGetRotation(void *, void *);
+extern void HSD_MtxGetScale(void *, void *);
+extern void HSD_JObjSetFlagsAll(N14C1B8 *, u32);
+extern void HSD_JObjClearFlagsAll(N14C1B8 *, u32);
+
+static inline void HSD_JObjSetMtxDirty(HSD_JObj *jobj) {
+    if (jobj != NULL && !chk14C1B8((N14C1B8 *)jobj)) {
+        HSD_JObjSetMtxDirtySub(jobj);
+    }
+}
+
+#define JOBJ_SETTER(name, field, line) \
+static inline void name(HSD_JObj *jobj, f32 value) { \
+    if (jobj == NULL) { \
+        __assert(&lbl_801FF148, line, &lbl_801FF150); \
+    } \
+    jobj->field = value; \
+    if (!(jobj->flags & 0x02000000)) { \
+        HSD_JObjSetMtxDirty(jobj); \
+    } \
+}
+
+/* Euler rotation setters also assert that the joint isn't using a quaternion. */
+#define JOBJ_ROT_SETTER(name, field, line) \
+static inline void name(HSD_JObj *jobj, f32 value, char *base) { \
+    if (jobj == NULL) { \
+        __assert(&lbl_801FF148, line, &lbl_801FF150); \
+    } \
+    if (jobj->flags & 0x20000) { \
+        __assert(&lbl_801FF148, line + 1, base + 0x80); \
+    } \
+    jobj->field = value; \
+    if (!(jobj->flags & 0x02000000)) { \
+        HSD_JObjSetMtxDirty(jobj); \
+    } \
+}
+
+JOBJ_ROT_SETTER(HSD_JObjSetRotationX, rotate_x, 0x27D)
+JOBJ_ROT_SETTER(HSD_JObjSetRotationY, rotate_y, 0x292)
+JOBJ_ROT_SETTER(HSD_JObjSetRotationZ, rotate_z, 0x2A7)
+JOBJ_SETTER(HSD_JObjSetScaleX, scale.x, 0x306)
+JOBJ_SETTER(HSD_JObjSetScaleY, scale.y, 0x315)
+JOBJ_SETTER(HSD_JObjSetScaleZ, scale.z, 0x324)
+JOBJ_SETTER(HSD_JObjSetTranslateX, translate.x, 0x3A2)
+JOBJ_SETTER(HSD_JObjSetTranslateY, translate.y, 0x3B1)
+JOBJ_SETTER(HSD_JObjSetTranslateZ, translate.z, 0x3C0)
+
+void JObjUpdateFunc(HSD_JObj *jobj, u32 type, HSD_ObjData *val) {
 }
 
 void JObjAnimAll(char *p) {
