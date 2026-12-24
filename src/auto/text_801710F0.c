@@ -1879,8 +1879,11 @@ static inline void initMCBproc(BitReader *r, s32 *proc, s32 *count) {
 
 static inline void initMCBtype(BitReader *r, s32 *type, s32 *count) {
     if (r->ptr != NULL) {
-        *type = BitReader_GetBit(r) << 1;
-        *type |= BitReader_GetBit(r);
+        s32 bit;
+        BITREADER_GETBIT(bit, r);
+        *type = bit << 1;
+        BITREADER_GETBIT(bit, r);
+        *type |= bit;
         *count = decodeUOvfSym(r, 0xFF);
     }
 }
