@@ -1478,11 +1478,11 @@ s32 fn_8004FA64(s32 *self, u32 ev) {
         void *r;
         fn_80092A88();
         fn_80092CBC(0, 0, 0);
-        *(s32 *)((u8 *)&lbl_801AAFF8 + 0x664) = fn_80007870(lbl_801A8760, 0x148);
-        memset(*(void **)((u8 *)&lbl_801AAFF8 + 0x664), 0, 0x148);
+        lbl_801AAFF8.f664 = (SelectWork *)fn_80007870(lbl_801A8760, sizeof(SelectWork));
+        memset(lbl_801AAFF8.f664, 0, sizeof(SelectWork));
         r = fn_8006C780((s32)lbl_8018031C, 0xC, 0);
         if (r != 0) {
-            *(s32 *)(*(s32 *)((u8 *)r + 0x18) + 0x68) = *(s32 *)((u8 *)&lbl_801AAFF8 + 0x664);
+            *(SelectWork **)(*(s32 *)((u8 *)r + 0x18) + 0x68) = lbl_801AAFF8.f664;
         }
         for (i = 0; i < lbl_801AAFF8.f54; i++) {
             loader->unk_14[i] = -1;
@@ -1498,9 +1498,8 @@ s32 fn_8004FA64(s32 *self, u32 ev) {
     case 0xF0:
         loader->flags |= 0x20;
         if (((s32 *)lbl_801A8D78)[0x54 / 4] == 0 && ((s32 *)lbl_801A8D78)[0x58 / 4] == 0) {
-            GSt *g = &lbl_801AAFF8;
             loader->flags &= ~0x20;
-            for (i = 0; i < g->f54; i++) {
+            for (i = 0; i < lbl_801AAFF8.f54; i++) {
                 s32 status = loader->source->unk_38[i];
                 s32 a;
                 s32 b;
@@ -1517,8 +1516,8 @@ s32 fn_8004FA64(s32 *self, u32 ev) {
                     loader->unk_44[i]++;
                     break;
                 case 1:
-                    *(s32 *)(*(s32 *)((u8 *)g + 0x664) + 0x34) = 0x17;
-                    *(s32 *)(*(s32 *)((u8 *)g + 0x664) + 0x38) = i;
+                    lbl_801AAFF8.f664->unk_34 = 0x17;
+                    lbl_801AAFF8.f664->unk_38 = i;
                     fn_800083E8(0x100);
                     loader->unk_44[i]++;
                     break;
@@ -1570,7 +1569,7 @@ s32 fn_8004FA64(s32 *self, u32 ev) {
     case 0xF1:
         fn_80092C8C();
         fn_80092D94();
-        fn_800077F8(lbl_801A8760, (u32)*(s32 *)((u8 *)&lbl_801AAFF8 + 0x664));
+        fn_800077F8(lbl_801A8760, (s32)lbl_801AAFF8.f664);
         fn_800085D0(self);
         break;
     }
