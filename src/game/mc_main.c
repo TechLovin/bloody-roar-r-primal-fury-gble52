@@ -1379,7 +1379,6 @@ int fn_800BF774(s32 arg0) {
     St *st;
     s32 spC;
     s32 r;
-    u8 *g;
 
     if (lbl_801FF804 != 0) {
         return 0;
@@ -1576,7 +1575,7 @@ int fn_800BF774(s32 arg0) {
                 fn_800077F8(lbl_801A8760, st);
                 st = NULL;
             }
-            *(u32 *)(g + 0x1370) &= ~4;
+            ((u32 *)lbl_801A8D78)[0x4DC] &= ~4;
             break;
         }
         fn_800072EC();
