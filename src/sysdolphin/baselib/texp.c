@@ -404,7 +404,6 @@ void HSD_TExpAlphaOp(s32 *arg0, u32 arg1, s8 arg2, s8 arg3, u8 arg4) {
 void HSD_TExpColorInSub(s32 *base, s32 type, s32 ptrv, s32 idx) {
     Owner5BDC *o = (Owner5BDC *)base;
     s32 *ptr = (s32 *)ptrv;
-    u8 *tab = (u8 *)lbl_801A77C8;
     Slot8015 *s = &o->slots[idx];
     Slot8015 old = *s;
     s32 k;
