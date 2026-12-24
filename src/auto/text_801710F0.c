@@ -2020,34 +2020,18 @@ void fn_80176BD4(Fn176Ctx **arg0, Fn176Plane *planes) {
     s32 y;
     s32 x;
 
-    if (state->procReader.ptr != NULL) {
-        proc = BitReader_GetBit(&state->procReader);
-        decodeRun(&state->procReader, &procCount);
-    }
-    if (state->typeReader.ptr != NULL) {
-        type = BitReader_GetBit(&state->typeReader) << 1;
-        type |= BitReader_GetBit(&state->typeReader);
-        decodeRun(&state->typeReader, &typeCount);
-    }
+    initMCBproc(&state->procReader, &proc, &procCount);
+    initMCBtype(&state->typeReader, &type, &typeCount);
     for (y = 0; y < ((Fn176Ctx *)arg0)->h; y += 8) {
         setMCTop(planes);
         for (x = 0; x < ((Fn176Ctx *)arg0)->w; x += 8) {
-            if (typeCount == 0) {
-                type = lbl_8017B3E8[BitReader_GetBit(&state->typeReader)][type];
-                decodeRun(&state->typeReader, &typeCount);
-            }
-            typeCount--;
+            getMCBtype(&state->typeReader, &type, &typeCount);
             if (type == 0) {
                 decodePBdc(state, planes);
                 fn_80174F20((u8 *)state, (u8 *)planes, 0, type);
             } else {
                 resetMCDC(planes);
-                if (procCount == 0) {
-                    proc ^= 1;
-                    decodeRun(&state->procReader, &procCount);
-                }
-                procCount--;
-                fn_80174F20((u8 *)state, (u8 *)planes, proc, type);
+                fn_80174F20((u8 *)state, (u8 *)planes, getMCBproc(&state->procReader, &proc, &procCount), type);
             }
             setMCNextBlk(planes);
         }
@@ -2265,7 +2249,8 @@ void fn_801774F8(Fn7F8Src *arg0, u8 *arg1) {
     }
 }
 
-static inline void BitReader_ReadTree(BitReader *r, s32 isSigned, s32 scale) {
+static inline void BitReader_ReadTree(void *reader, s32 isSigned, s32 scale) {
+    BitReader *r = reader;
     HuffTree *tree = (HuffTree *)r->tree;
     lbl_802000E8 = isSigned;
     lbl_802000EC = scale;
