@@ -16,7 +16,6 @@ static inline void V3_98_add(V3_98 *r, V3_98 *a) { r->x += a->x; r->y += a->y; r
 
 static inline void V3_98_copy(V3_98 *r, V3_98 *a) { r->x = a->x; r->y = a->y; r->z = a->z; }
 
-static inline f32 V3_98_dot(V3_98 *a, V3_98 *b) { return a->x * b->x + a->y * b->y + a->z * b->z; }
 
 extern void PSMTXMultVec(void *, f32 *, f32 *);
 static inline void V3_98_transform(V3_98 *r, void *mtx, V3_98 *a) { PSMTXMultVec(mtx, (f32 *)a, (f32 *)r); }
