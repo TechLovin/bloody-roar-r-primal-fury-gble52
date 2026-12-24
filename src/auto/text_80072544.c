@@ -752,19 +752,250 @@ typedef struct Model {
 static inline s32 getJointIndex(Model *model, s32 index) {
     s16 *table = model->jointTable;
     if (table == NULL) {
-        return -1;
+        index = -1;
+    } else if (*table <= 0) {
+        index = -1;
+    } else if (index >= *table) {
+        index = -1;
     }
-    if (*table <= 0) {
-        return -1;
-    }
-    if (index < *table) {
-        return index;
-    }
-    return -1;
+    return index;
 }
 
-unsigned int *fn_8007372C(void *a, void *b, unsigned int *c) {
-    return c;
+u32 *fn_8007372C(void *a0, u8 *a1, u32 *p) {
+    extern u32 *fn_8006CC18(void *, void *, s32 **, u32 *);
+    extern u32 *fn_8006CDC0(void *, void *, s32 **, s32 **, u32 *);
+    extern s32 fn_80010210(void *, s32, s32);
+    extern s32 fn_8000EEAC(s32);
+    extern s32 fn_8000EDFC(s32, s32);
+    extern void fn_80010494(u32);
+    extern void fn_80011750(s32);
+    extern void fn_80011974(s32, s32);
+    extern void fn_80012B20(s32);
+    extern void fn_8001295C(s32, s32, s32);
+    extern void fn_800123B8(s32, s32 *);
+    extern void fn_80011B38(s32, s32);
+    extern void fn_80012874(s32, s32 *);
+    extern s32 fn_800127A4(s32);
+    extern void fn_800125D4(s32, s32 *);
+    extern void fn_80011F5C(s32, s32);
+    extern void HSD_JObjSetFlagsAll(void *, u32);
+    extern void HSD_JObjClearFlagsAll(void *, u32);
+    extern s32 fn_80013358(s32, s32, s32);
+    extern s32 fn_80097E1C(s32);
+    extern s32 fn_800139F8(s32, s32);
+    extern s32 fn_80013174(s32, s32);
+    extern void fn_80012F8C(s32, s32);
+    extern void fn_800114F0(s32, s32);
+    extern s32 fn_8001066C(s32, s32, s32);
+    extern s32 fn_80010BAC(s32, s32);
+    s32 *a;
+    s32 *b;
+    s32 pad[8];
+    s32 *q;
+    s32 r;
+    s32 i;
+    Model *model;
+    u32 w = *p;
+    switch ((w >> 16) & 0xFF) {
+    case 0:
+        p = fn_8006CDC0(a0, a1, &a, &b, p);
+        r = fn_80010210(p, *a, *b | 1);
+        *(s32 *)(a1 + 0x4C) = r;
+        *(s32 *)(a1 + 0x54) = r;
+        for (;;) {
+            if ((*p & 0xFF000000) && (*p & 0xFF0000) && (*p & 0xFF00) && (*p & 0xFF)) {
+                p++;
+                continue;
+            }
+            p++;
+            break;
+        }
+        break;
+    case 1:
+        p = fn_8006CDC0(a0, a1, &a, &b, p);
+        q = *(s32 **)(a1 + 0x5C);
+        r = fn_80010210((void *)*a, *b, *q | 1);
+        *(s32 *)(a1 + 0x4C) = r;
+        *(s32 *)(a1 + 0x54) = r;
+        *(s32 *)(a1 + 0x5C) += 4;
+        break;
+    case 2:
+        p = fn_8006CC18(a0, a1, &a, p);
+        r = fn_8000EEAC((s32)((Model *)*a)->archive);
+        *(s32 *)(a1 + 0x4C) = r;
+        *(s32 *)(a1 + 0x54) = r;
+        break;
+    case 3:
+        p = fn_8006CDC0(a0, a1, &a, &b, p);
+        r = fn_8000EDFC(*a | 1, *b);
+        *(s32 *)(a1 + 0x4C) = r;
+        *(s32 *)(a1 + 0x54) = r;
+        break;
+    case 4:
+        p = fn_8006CC18(a0, a1, &a, p);
+        if ((u32)*a != 0) {
+            fn_80010494(*a);
+        }
+        break;
+    case 5:
+        p = fn_8006CC18(a0, a1, &a, p);
+        switch ((s8)(w >> 8)) {
+        case 0:
+            fn_80011750(*a);
+            break;
+        case 1:
+            fn_80011974(*a, 0);
+            break;
+        case 2:
+            fn_80012B20(*a);
+            break;
+        }
+        break;
+    case 6:
+        p = fn_8006CC18(a0, a1, &a, p);
+        break;
+    case 7:
+        p = fn_8006CC18(a0, a1, &a, p);
+        break;
+    case 8:
+        p = fn_8006CDC0(a0, a1, &a, &b, p);
+        fn_8001295C(*a, *b, (s16)(*p >> 16));
+        p++;
+        break;
+    case 9:
+        p = fn_8006CDC0(a0, a1, &a, &b, p);
+        fn_800123B8(*a, b);
+        break;
+    case 10:
+        p = fn_8006CDC0(a0, a1, &a, &b, p);
+        fn_80011B38(*a, *b);
+        break;
+    case 11:
+        p = fn_8006CDC0(a0, a1, &a, &b, p);
+        fn_80012874(*a, b);
+        break;
+    case 12:
+        p = fn_8006CDC0(a0, a1, &a, &b, p);
+        *b = fn_800127A4(*a);
+        break;
+    case 13:
+        p = fn_8006CDC0(a0, a1, &a, &b, p);
+        fn_800125D4(*a, b);
+        break;
+    case 14:
+        p = fn_8006CDC0(a0, a1, &a, &b, p);
+        fn_80011F5C(*a, *b);
+        break;
+    case 15:
+        p = fn_8006CDC0(a0, a1, &a, &b, p);
+        model = (Model *)*a;
+        i = getJointIndex(model, *b);
+        if (i >= 0) {
+            r = (s32)&model->joints[i];
+            *(s32 *)(a1 + 0x4C) = r;
+            *(s32 *)(a1 + 0x54) = r;
+        } else {
+            *(s32 *)(a1 + 0x4C) = 0;
+            *(s32 *)(a1 + 0x54) = 0;
+        }
+        break;
+    case 16:
+        p = fn_8006CDC0(a0, a1, &a, &b, p);
+        model = (Model *)*a;
+        i = getJointIndex(model, *b);
+        if (i >= 0) {
+            r = (s32)(model->joints[i].jobj + 0x44);
+            *(s32 *)(a1 + 0x4C) = r;
+            *(s32 *)(a1 + 0x54) = r;
+        } else {
+            *(s32 *)(a1 + 0x4C) = 0;
+            *(s32 *)(a1 + 0x54) = 0;
+        }
+        break;
+    case 17:
+        p = fn_8006CDC0(a0, a1, &a, &b, p);
+        model = (Model *)*a;
+        i = getJointIndex(model, *b);
+        if (i >= 0) {
+            r = (s32)model->joints[i].jobj;
+            *(s32 *)(a1 + 0x4C) = r;
+            *(s32 *)(a1 + 0x54) = r;
+        } else {
+            *(s32 *)(a1 + 0x4C) = 0;
+            *(s32 *)(a1 + 0x54) = 0;
+        }
+        break;
+    case 18:
+        p = fn_8006CDC0(a0, a1, &a, &b, p);
+        model = (Model *)*a;
+        i = getJointIndex(model, *b);
+        if (i >= 0) {
+            r = model->joints[i].unkB0;
+            *(s32 *)(a1 + 0x4C) = r;
+            *(s32 *)(a1 + 0x54) = r;
+        } else {
+            *(s32 *)(a1 + 0x4C) = 0;
+            *(s32 *)(a1 + 0x54) = 0;
+        }
+        break;
+    case 19:
+        p = fn_8006CDC0(a0, a1, &a, &b, p);
+        HSD_JObjSetFlagsAll(((Model *)*a)->root, *b);
+        break;
+    case 20:
+        p = fn_8006CDC0(a0, a1, &a, &b, p);
+        HSD_JObjClearFlagsAll(((Model *)*a)->root, *b);
+        break;
+    case 21:
+        p = fn_8006CDC0(a0, a1, &a, &b, p);
+        q = *(s32 **)(a1 + 0x5C);
+        r = fn_80013358(*a, *b, *q);
+        *(s32 *)(a1 + 0x4C) = r;
+        *(s32 *)(a1 + 0x54) = r;
+        *(s32 *)(a1 + 0x5C) += 4;
+        break;
+    case 22:
+        p = fn_8006CC18(a0, a1, &a, p);
+        r = fn_80097E1C(*(s32 *)(((Model *)*a)->archive + 0x28));
+        *(s32 *)(a1 + 0x4C) = r;
+        *(s32 *)(a1 + 0x54) = r;
+        break;
+    case 23:
+        p = fn_8006CDC0(a0, a1, &a, &b, p);
+        r = fn_800139F8(*a, *b);
+        *(s32 *)(a1 + 0x4C) = r;
+        *(s32 *)(a1 + 0x54) = r;
+        break;
+    case 24:
+        p = fn_8006CDC0(a0, a1, &a, &b, p);
+        r = fn_80013174(*a, *b);
+        *(s32 *)(a1 + 0x4C) = r;
+        *(s32 *)(a1 + 0x54) = r;
+        break;
+    case 25:
+        p = fn_8006CDC0(a0, a1, &a, &b, p);
+        fn_80012F8C(*a, *b);
+        break;
+    case 26:
+        p = fn_8006CDC0(a0, a1, &a, &b, p);
+        fn_800114F0(*a, *b);
+        break;
+    case 27:
+        p = fn_8006CDC0(a0, a1, &a, &b, p);
+        q = *(s32 **)(a1 + 0x5C);
+        r = fn_8001066C(*a, *b, *q);
+        *(s32 *)(a1 + 0x4C) = r;
+        *(s32 *)(a1 + 0x54) = r;
+        *(s32 *)(a1 + 0x5C) += 4;
+        break;
+    case 28:
+        p = fn_8006CDC0(a0, a1, &a, &b, p);
+        r = fn_80010BAC(*a, *b);
+        *(s32 *)(a1 + 0x4C) = r;
+        *(s32 *)(a1 + 0x54) = r;
+        break;
+    }
+    return p;
 }
 
 u32 *fn_80073F58(void *a, void *b, u32 *p) {
