@@ -63,136 +63,6 @@ f32 PSVECMag(void *);
 void fn_80047078(s32 arg0);
 void fn_80047678(void *arg0, s32 arg1);
 extern s32 fn_800492D4();
-s32 fn_80048C78(void *a0, void *a1, s32 arg2) {
-    u8 *arg0 = a0;
-    u8 *arg1 = a1;
-    u8 *o;
-    u8 *h;
-    u8 *owner;
-    u8 *obj;
-    u8 *e;
-    u8 *t;
-    s32 i;
-    s32 idx;
-    f32 len;
-    f32 v[3];
-    f32 b[3];
-    u8 *tmp;
-    u8 *p28;
-    u8 *p26;
-    u8 *sl;
-    s32 off;
-
-    tmp = P48C78(arg0, 0x28 + *(s16 *)(arg1 + 0x16) * 4);
-    if (tmp == NULL) {
-        return 0;
-    }
-    o = (u8 *)fn_80010700((s32 *)tmp, -1);
-    if (o == NULL) {
-        return 0;
-    }
-    W48C78(arg0, 0x60) = W48C78(arg0, 0x60) + 1;
-    h = (u8 *)fn_80007F88(6, fn_800492D4, 0xD68);
-    if (h == NULL) {
-        return 0;
-    }
-    W48C78(o, 0) |= 0x20000;
-    W48C78(o, 0) |= 0x20;
-    if (W48C78(o, 0x2C) == 0) {
-        W48C78(o, 0x2C) = GObj_Create(0x8000, 0x1E, 0x80);
-        fn_801631CC(W48C78(o, 0x2C), lbl_80200009, W48C78(o, 0x30));
-        GObj_SetupGXLink(W48C78(o, 0x2C), (void *)fn_80012E54, 0x14, 0x80);
-        fn_80012F8C((void *)W48C78(o, 0x2C), o);
-    }
-    W48C78(h, 0) = 0;
-    W48C78(h, 4) = 0;
-    W48C78(h, 0x14) = 0;
-    W48C78(h, 0x10) = 0x258;
-    P48C78(h, 0x18) = arg0;
-    P48C78(h, 0x1c) = o;
-    W48C78(h, 8) = W48C78(arg1, 0);
-    P48C78(h, 0x20) = arg1;
-    owner = P48C78(arg0, 0x18);
-    if (W48C78(arg1, 0) & 0x10) {
-        owner = P48C78(arg0, 0x20);
-    }
-    idx = *(s16 *)(arg1 + 0xC);
-    HSD_JObjClearFlagsAll(P48C78(P48C78(h, 0x1c), 0x30), 0x10);
-    W48C78(h, 0xC) = W48C78(P48C78(h, 0x1c), 0x34);
-    fn_8001729C((void *)(h + 0x24), (void *)(lbl_801AA480 + 0x18));
-    fn_800172F4((void *)(h + 0x24), (void *)(lbl_801AA480 + 0x18));
-    W48C78(h, 0x54) = 0x2004;
-    W48C78(h, 0x58) = 0x20;
-    P48C78(h, 0x60) = h + 0x64;
-    fn_8001708C((s32)(h + 0x24), 2);
-    t = P48C78(P48C78(owner, 0x38) + idx * 0xB4, 0xA8) + 0x44;
-    b[0] = F48C78(t, 0xC);
-    b[1] = F48C78(t, 0x1C);
-    b[2] = F48C78(t, 0x2C);
-    PSMTXCopy(P48C78(P48C78(owner, 0x38) + idx * 0xB4, 0xA8) + 0x44, P48C78(P48C78(h, 0x1c), 0x38) + 0x74);
-    W48C78(P48C78(P48C78(h, 0x1c), 0x38), 0) |= 0x1e0;
-    fn_80011750((void *)P48C78(h, 0x1c));
-    p28 = h;
-    p26 = h;
-    sl = P48C78(h, 0x60);
-    off = 0xB4;
-    for (i = 1; i < W48C78(h, 0xC); i++, p26 += 0xC, p28 += 4, sl += 0x40, off += 0xB4) {
-        e = P48C78(P48C78(h, 0x1c), 0x38) + off;
-        obj = P48C78(e, 0xA8);
-        if (obj != NULL) {
-            HSD_JObjClearFlags(obj, 0x10);
-            W48C78(e, 0) |= 4;
-            F48C78(e, 4) = 0.0f;
-            F48C78(e, 8) = 0.0f;
-            F48C78(e, 0xC) = 0.0f;
-            F48C78(e, 0x34) = 0.0f;
-            F48C78(e, 0x38) = 0.0f;
-            F48C78(e, 0x3C) = 0.0f;
-            W48C78(p28, 0x868) = 0;
-            W48C78(sl, 0) = 4;
-            W48C78(sl, 0) |= 0x800;
-            if (obj + 0x44 != NULL) {
-                P48C78(sl, 4) = obj + 0x44;
-                F48C78(sl, 0x20) = 0.0f;
-                F48C78(sl, 0x24) = 0.0f;
-                F48C78(sl, 0x28) = 0.0f;
-                F48C78(sl, 0x2C) = 1.0f;
-            }
-            v[0] = F48C78(obj, 0x50) - b[0];
-            v[1] = F48C78(obj, 0x60) - b[1];
-            v[2] = F48C78(obj, 0x70) - b[2];
-            len = PSVECMag(v);
-            F48C78(p26, 0xbe8) = 0.0f;
-            F48C78(p26, 0xbec) = 0.0f;
-            F48C78(p26, 0xbf0) = 0.0f;
-            if (len > 1.0) {
-                len = 1.0f;
-            }
-            if (arg2 == 3) {
-                F48C78(p26, 0xbe8) = -(f32)(0.1 + (s32)HSD_Rand() / 32767.0);
-                F48C78(p26, 0xbec) = -(0.2 * len + (f32)(0.3 + (0.4 * (s32)HSD_Rand()) / 32767.0));
-                F48C78(p26, 0xbf0) = -(0.5 * len + (f32)(0.6 + (0.7 * (s32)HSD_Rand()) / 32767.0));
-            } else if (arg2 < 3 && arg2 >= 0) {
-                F48C78(p26, 0xbe8) = -(f32)(0.8 + (0.9 * (s32)HSD_Rand()) / 32767.0);
-                F48C78(p26, 0xbec) = -(1.1 * len + (f32)(1.2 + (1.3 * (s32)HSD_Rand()) / 32767.0));
-                F48C78(p26, 0xbf0) = -(1.4 * len + (f32)(1.5 + (1.6 * (s32)HSD_Rand()) / 32767.0));
-            }
-            F48C78(p28, 0x8e8) = -(1.7 * (1.8 - len) + 1.9);
-            F48C78(p28, 0x968) = 0.5f + (0.25f * (s32)HSD_Rand()) / 32767.0f;
-            F48C78(p28, 0x9e8) = 0.5f + (0.25f * (s32)HSD_Rand()) / 32767.0f;
-            if (HSD_Rand() & 1) {
-                F48C78(p28, 0x968) = -F48C78(p28, 0x968);
-            }
-            if (HSD_Rand() & 1) {
-                F48C78(p28, 0x9e8) = -F48C78(p28, 0x9e8);
-            }
-            W48C78(e, 0) |= 0x1c0;
-        }
-    }
-    fn_80011750((void *)P48C78(h, 0x1c));
-    return 0;
-}
-
 typedef struct {
     f32 x, y, z;
 } ShardVec;
@@ -225,13 +95,16 @@ typedef struct {
     ShardVec pos;
     u8 pad10[0x24];
     ShardVec rot;
-    u8 pad40[0x68];
+    u8 pad40[0x34];
+    f32 mtx[3][4];
+    u8 padA4[4];
     u8 *bone;
     u8 padAC[8];
 } ShardPart;
 typedef struct {
     u32 flags;
-    u8 pad4[0x2C];
+    u8 pad4[0x28];
+    s32 gobj;
     void *root;
     s32 num;
     ShardPart *parts;
@@ -260,6 +133,155 @@ typedef struct {
     ShardVec unkA68[32];
     ShardVec vel[32];
 } ShardWork;
+typedef struct {
+    u8 pad0[0x18];
+    ShardModel *model;
+    u8 pad1C[4];
+    ShardModel *altModel;
+    u8 pad24[4];
+    s32 *shardModels[14];
+    s32 shardCount;
+} ShardOwner;
+typedef struct {
+    s32 flags;
+    u8 pad4[8];
+    s16 partNo;
+    u8 padE[8];
+    s16 modelNo;
+} ShardParam;
+
+s32 fn_80048C78(ShardOwner *owner, ShardParam *param, s32 type) {
+    ShardWork *work;
+    ShardModel *model;
+    ShardPart *part;
+    u8 *bone;
+    s32 i;
+    s32 n;
+    s32 partNo;
+    f32 len;
+    ShardVec v;
+    ShardVec base;
+
+    if (owner->shardModels[param->modelNo] == NULL) {
+        return 0;
+    }
+    model = (ShardModel *)fn_80010700(owner->shardModels[param->modelNo], -1);
+    if (model == NULL) {
+        return 0;
+    }
+    owner->shardCount++;
+    work = (ShardWork *)fn_80007F88(6, fn_800492D4, 0xD68);
+    if (work == NULL) {
+        return 0;
+    }
+    model->flags |= 0x20000;
+    model->flags |= 0x20;
+    if (model->gobj == 0) {
+        model->gobj = GObj_Create(0x8000, 0x1E, 0x80);
+        fn_801631CC(model->gobj, lbl_80200009, (s32)model->root);
+        GObj_SetupGXLink(model->gobj, (void *)fn_80012E54, 0x14, 0x80);
+        fn_80012F8C((void *)model->gobj, model);
+    }
+    work->state = 0;
+    work->unk4 = 0;
+    work->frame = 0;
+    work->timer = 0x258;
+    work->owner = (char *)owner;
+    work->model = model;
+    work->unk8 = param->flags;
+    work->unk20 = (s32)param;
+    model = owner->model;
+    if (param->flags & 0x10) {
+        model = owner->altModel;
+    }
+    partNo = param->partNo;
+    HSD_JObjClearFlagsAll(work->model->root, 0x10);
+    work->num = work->model->num;
+    fn_8001729C((F7NodeA *)work->node, (F7ListA *)(lbl_801AA480 + 0x18));
+    fn_800172F4((F7NodeA *)work->node, (F7ListA *)(lbl_801AA480 + 0x18));
+    work->unk54 = 0x2004;
+    work->unk58 = 0x20;
+    work->entries = work->entryBuf;
+    fn_8001708C((s32)work->node, 2);
+    {
+        f32 *mtx = (f32 *)(model->parts[partNo].bone + 0x44);
+        base.x = mtx[3];
+        base.y = mtx[7];
+        base.z = mtx[11];
+    }
+    PSMTXCopy(model->parts[partNo].bone + 0x44, work->model->parts[0].mtx);
+    work->model->parts[0].flags |= 0x1E0;
+    fn_80011750((void *)work->model);
+    n = 0;
+    for (i = 1; i < work->num; i++) {
+        part = &work->model->parts[i];
+        bone = part->bone;
+        if (bone != NULL) {
+            ShardEntry *entry;
+
+            HSD_JObjClearFlags(bone, 0x10);
+            part->flags |= 4;
+            part->pos.x = 0.0f;
+            part->pos.y = 0.0f;
+            part->pos.z = 0.0f;
+            part->rot.x = 0.0f;
+            part->rot.y = 0.0f;
+            part->rot.z = 0.0f;
+            work->bounces[n] = 0;
+            entry = &work->entries[n];
+            entry->flags = 4;
+            entry->flags |= 0x800;
+            if (bone + 0x44 != 0) {
+                entry->mtx = bone + 0x44;
+            }
+            entry->x = 0.0f;
+            entry->y = 0.0f;
+            entry->z = 0.0f;
+            entry->w = 4.0f;
+            v.x = *(f32 *)(bone + 0x50);
+            v.y = *(f32 *)(bone + 0x60);
+            v.z = *(f32 *)(bone + 0x70);
+            v.x -= base.x;
+            v.y -= base.y;
+            v.z -= base.z;
+            len = PSVECMag(&v);
+            work->vel[n].x = 0.0f;
+            work->vel[n].y = 0.0f;
+            work->vel[n].z = 0.0f;
+            if (len > 40.0) {
+                len = 30.0f;
+            }
+            switch (type) {
+            case 0:
+            case 1:
+            case 2:
+                work->vel[n].x = -(f32)(-0.2 + (0.4 * (s32)HSD_Rand()) / 65536.0);
+                work->vel[n].y = -((-0.1 / 30.0) * len + (f32)(-0.7000000000000001 + ((-0.5 - -0.7000000000000001) * (s32)HSD_Rand()) / 65536.0));
+                work->vel[n].z = -((0.2 / 30.0) * len + (f32)(0.4 + (0.6 * (s32)HSD_Rand()) / 65536.0));
+                break;
+            case 3:
+                work->vel[n].x = -(f32)(-0.5 + (s32)HSD_Rand() / 65536.0);
+                work->vel[n].y = -((-0.5 / 30.0) * len + (f32)(-1.0 + (0.5 * (s32)HSD_Rand()) / 65536.0));
+                work->vel[n].z = -((0.5 / 30.0) * len + (f32)(0.5 + (4.5 * (s32)HSD_Rand()) / 65536.0));
+                break;
+            }
+            work->gravity[n] = -(0.05 + (0.5 / 30.0) * (30.0 - len));
+            work->rotX[n] = 2.0f + (3.0f * (f32)(s32)HSD_Rand()) / 65536.0f;
+            work->rotZ[n] = 2.0f + (3.0f * (f32)(s32)HSD_Rand()) / 65536.0f;
+            if (HSD_Rand() & 1) {
+                work->rotX[n] = -work->rotX[n];
+            }
+            if (HSD_Rand() & 1) {
+                work->rotZ[n] = -work->rotZ[n];
+            }
+            part->flags |= 0x1C0;
+            n++;
+        }
+    }
+    fn_80011750((void *)work->model);
+    return 0;
+}
+
 typedef struct {
     u8 pad0[0x54];
     s32 unk54;
