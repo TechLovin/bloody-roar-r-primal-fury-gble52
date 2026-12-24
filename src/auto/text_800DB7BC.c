@@ -285,6 +285,13 @@ typedef struct { f32 x, y, z; } V3_DE148;
 typedef struct { u8 pad[0x2c]; V3_DE148 *v; u8 r, g, b, a; } S_DE148;
 typedef struct { u8 pad[0x14]; S_DE148 *e; s16 cnt; s16 mod; s16 n; s16 cur; u8 pad2[2]; s16 sel; u8 pad3[8]; f32 t; f32 alpha; } O_DE148;
 typedef struct V3 { f32 x, y, z; } V3;
+
+static inline void trail_vtx(V3 *p, u8 alpha, f32 s, f32 t) {
+    GXPosition3f32(p->x, p->y, p->z);
+    GXColor4u8(0, 0, 0, alpha);
+    GXTexCoord2f32(s, t);
+}
+
 typedef struct Spline800E { u8 pad0[0x2C]; s16 max; s16 steps; } Spline800E;
 typedef struct Trail800D { u32 flags; u8 pad4[0x10]; f32 cur[3]; f32 prev[3]; s32 id; s32 id2; void *obj; f32 pos[3]; V3 *buf; s32 *ids; u8 pad4C[8]; s16 max; s16 count; s16 head; s16 steps; } Trail800D;
 typedef struct Trail800E { u8 pad0[0x10]; void *obj; f32 pos[3]; f32 cur[3]; f32 prev[3]; V3 *buf; s16 count; s16 head; } Trail800E;
