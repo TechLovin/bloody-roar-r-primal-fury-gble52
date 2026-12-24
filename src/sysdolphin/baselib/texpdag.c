@@ -1234,6 +1234,8 @@ s32 HSD_TExpSimplify(s32 arg0) {
 }
 #pragma pop
 
+typedef union TExp5 { s32 type; Hold5 tev; } TExp5;
+
 static inline s32 IsThroughColor(Slot5 *s) {
     return s->f0D == 0 && s->f25 == 7 && s->f2D == 7 && s->f0F == 0 && s->f10 == 0;
 }
@@ -1242,61 +1244,50 @@ static inline s32 IsThroughAlpha(Slot5 *s) {
     return s->f19 == 0 && s->f45 == 7 && s->f4D == 7 && s->f1B == 0 && s->f1C == 0;
 }
 
-s32 HSD_TExpSimplify2(Hold3 *self) {
-    Hold3 *h = self;
-    Hold3 *p;
+s32 HSD_TExpSimplify2(Hold5 *self) {
     s32 i;
-    i = 0;
-    for (p = h; i < 4; i++, p = (Hold3 *)((u8 *)p + 8)) {
-        SlotA2 *s = p->a.ptr;
-        u8 v = p->a.b;
-        if (p->a.st == 1 && v == 1) {
-            s32 r3 = 0, r4 = r3, r5 = r3, r6 = r3;
-            if (s->f0D == 0 && s->f25 == 7) r6 = 1;
-            if (r6 && s->f2D == 7) r5 = 1;
-            if (r5 && s->f0F == 0) r4 = 1;
-            if (r4 && s->f10 == 0) r3 = 1;
-            if (r3) {
-                switch (s->t.st) {
-                case 6:
-                    if (h->g20 == 0xFF) {
-                        h->g20 = s->f20;
-                    } else if (h->g20 != s->f20) {
-                        break;
-                    }
-                case 5:
-                    p->a = s->t;
-                    HSD_TExpRef(p->a.ptr, p->a.b);
-                    HSD_TExpUnref((s32 *)s, v);
+
+    for (i = 0; i < 4; i++) {
+        u8 v;
+        Slot5 *s;
+        s = self->a[i].ptr;
+        v = self->a[i].b;
+        if (self->a[i].st == 1 && v == 1 && IsThroughColor(s)) {
+            switch (s->tA.st) {
+            case 6:
+                if (self->f20 == 0xFF) {
+                    self->f20 = s->f20;
+                } else if (self->f20 != s->f20) {
                     break;
                 }
+                /* fallthrough */
+            case 5:
+                self->a[i] = s->tA;
+                HSD_TExpRef(self->a[i].ptr, self->a[i].b);
+                HSD_TExpUnref((s32 *)s, v);
+                break;
             }
         }
     }
-    i = 0;
-    for (p = h; i < 4; i++, p = (Hold3 *)((u8 *)p + 8)) {
-        SlotB2 *s = p->b.ptr;
-        u8 v = p->b.b;
-        if (p->b.st == 1) {
-            s32 r3 = 0, r4 = r3, r5 = r3, r6 = r3;
-            if (s->f19 == 0 && s->f45 == 7) r6 = 1;
-            if (r6 && s->f4D == 7) r5 = 1;
-            if (r5 && s->f1B == 0) r4 = 1;
-            if (r4 && s->f1C == 0) r3 = 1;
-            if (r3) {
-                switch (s->t.st) {
-                case 6:
-                    if (h->g21 == 0xFF) {
-                        h->g21 = s->f21;
-                    } else if (h->g21 != s->f21) {
-                        break;
-                    }
-                case 5:
-                    p->b = s->t;
-                    HSD_TExpRef(p->b.ptr, p->b.b);
-                    HSD_TExpUnref((s32 *)s, v);
+    for (i = 0; i < 4; i++) {
+        u8 v;
+        Slot5 *s;
+        s = self->b[i].ptr;
+        v = self->b[i].b;
+        if (self->b[i].st == 1 && IsThroughAlpha(s)) {
+            switch (s->tB.st) {
+            case 6:
+                if (self->f21 == 0xFF) {
+                    self->f21 = s->f21;
+                } else if (self->f21 != s->f21) {
                     break;
                 }
+                /* fallthrough */
+            case 5:
+                self->b[i] = s->tB;
+                HSD_TExpRef(self->b[i].ptr, self->b[i].b);
+                HSD_TExpUnref((s32 *)s, v);
+                break;
             }
         }
     }
