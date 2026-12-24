@@ -69,7 +69,7 @@ extern f32 lbl_80201508;
 
 #define W8_(v) (*(volatile u8 *)0xCC008000 = (v))
 
-void fn_800E4C50(s32 *);
+void fn_800E4C50();
 void *fn_800E4768(void *, void *, void *);
 extern f32 PSVECMag(void *);
 typedef struct E5Node {
@@ -599,16 +599,18 @@ void fn_800E4C50(s32 *arg0) {
     int i, n;
     BoltVec dir;
     BoltVec v;
-    f32 a, len, s;
+    f32 a, len;
 
     switch (bolt->state) {
     case 0:
         bolt->state = 1;
     case 1:
+        i = param->count;
         pt = bolt->points;
-        for (i = param->count; i > 0; i--) {
+        while (i > 0) {
             prev = pt;
             pt = pt->next;
+            i--;
         }
         n = (param->step - 1) * (u16)HSD_Rand() / 65536 + 1;
         for (i = 0; i < n; i++) {
@@ -618,19 +620,11 @@ void fn_800E4C50(s32 *arg0) {
             PSMTXMultVecSR(bolt->mtx, &dir, &v);
             len = PSVECMag(&v);
             if (0.0f != len) {
-                s = 1.0f / len;
-                dir.x = v.x * s;
-                dir.y = v.y * s;
-                dir.z = v.z * s;
+                vecScale_E4C50(&v, &dir, 1.0f / len);
             }
             a = param->length;
-            s = randRange_E4C50(a * 0.5f, a);
-            v.x = dir.x * s;
-            v.y = dir.y * s;
-            v.z = dir.z * s;
-            pt->self->pos.x = prev->self->pos.x + v.x;
-            pt->self->pos.y = prev->self->pos.y + v.y;
-            pt->self->pos.z = prev->self->pos.z + v.z;
+            vecScale_E4C50(&dir, &v, randRange_E4C50(a * 0.5f, a));
+            vecAdd_E4C50(&prev->self->pos, &v, &pt->self->pos);
             if ((f32)(s32)HSD_Rand() / 65536.0f < param->branchRate) {
                 fn_800E4768(owner, bolt, param);
             }
