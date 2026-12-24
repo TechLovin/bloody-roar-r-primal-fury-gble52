@@ -68,6 +68,12 @@ static inline void Trail_VecCopy(Vec_E1D48 *a, Vec_E1D48 *o) {
     o->z = a->z;
 }
 
+static inline void Trail_MtxGetTranslate(f32 (*mtx)[4], Vec_E1D48 *o) {
+    o->x = mtx[0][3];
+    o->y = mtx[1][3];
+    o->z = mtx[2][3];
+}
+
 static inline void Trail_VecNormalize(Vec_E1D48 *v, Vec_E1D48 *o) {
     f32 l = PSVECMag(v);
     if (0.0f != l) {
@@ -1669,16 +1675,14 @@ s32 fn_800DEB04(u8 *p, u32 flags) {
             o->e[0].head++;
         }
         pbase = &base;
-        pbase->x = o->mtx[0][3];
-        pbase->y = o->mtx[1][3];
-        pbase->z = o->mtx[2][3];
+        Trail_MtxGetTranslate(o->mtx, pbase);
         for (i = 0; i < o->cnt; i++) {
             PSMTXMultVec(o->mtx, &o->e[i].pos, &cur);
             Trail_VecSub(&cur, pbase, &dir);
             dir.x += 0.00001f;
             punit = &unit;
             Trail_VecNormalize(&dir, punit);
-            Trail_VecScale(punit, &dir, o->e[i].scale);
+            Trail_VecScale(&unit, &dir, o->e[i].scale);
             Trail_VecCopy(&o->e[i].a, &o->e[i].c);
             Trail_VecCopy(&o->e[i].b, &o->e[i].d);
             Trail_VecCopy(&cur, &o->e[i].a);
@@ -1692,16 +1696,14 @@ s32 fn_800DEB04(u8 *p, u32 flags) {
     case 1:
         fn_800DF0C0(o);
         pbase = &base;
-        pbase->x = o->mtx[0][3];
-        pbase->y = o->mtx[1][3];
-        pbase->z = o->mtx[2][3];
+        Trail_MtxGetTranslate(o->mtx, pbase);
         for (i = 0; i < o->cnt; i++) {
             PSMTXMultVec(o->mtx, &o->e[i].pos, &cur);
             Trail_VecSub(&cur, pbase, &dir);
             dir.x += 0.00001f;
             punit = &unit;
             Trail_VecNormalize(&dir, punit);
-            Trail_VecScale(punit, &dir, o->e[i].scale);
+            Trail_VecScale(&unit, &dir, o->e[i].scale);
             Trail_VecCopy(&o->e[i].a, &o->e[i].c);
             Trail_VecCopy(&o->e[i].b, &o->e[i].d);
             Trail_VecCopy(&cur, &o->e[i].a);
@@ -2777,16 +2779,15 @@ void fn_800E1D48(RibbonObj *obj, RibbonTrail *trail, Vec_E1D48 *dir) {
     s32 cur;
     s32 next;
     s32 n;
-    s32 count = trail->count;
 
-    if (count == obj->max) {
-        n = count - 1;
+    if (trail->count == obj->max) {
         cur = (trail->head + 1) % obj->max;
-        GXBegin(0x98, 0, count * 2);
+        n = trail->count - 1;
+        GXBegin(0x98, 0, trail->count * 2);
     } else {
-        n = count;
         cur = 0;
-        GXBegin(0x98, 0, (count + 1) * 2);
+        n = trail->count;
+        GXBegin(0x98, 0, (trail->count + 1) * 2);
     }
     width = 2.0f * obj->width;
     side = 0;
@@ -2818,10 +2819,10 @@ void fn_800E1D48(RibbonObj *obj, RibbonTrail *trail, Vec_E1D48 *dir) {
         s1 = s1 - s0;
         s0 = s0 + s1;
     }
-    Trail_VecScale(pn, pl, obj->width);
-    Trail_VecScale(pn, pr, -obj->width);
-    Trail_VecAdd(pl, &trail->points[next], pl);
-    Trail_VecAdd(pr, &trail->points[next], pr);
+    Trail_VecScale(&normal, &left, obj->width);
+    Trail_VecScale(&normal, &right, -obj->width);
+    Trail_VecAdd(&left, &trail->points[next], &left);
+    Trail_VecAdd(&right, &trail->points[next], &right);
     GXPosition3s16(16.0f * left.x, 16.0f * left.y, 16.0f * left.z);
     GXColor4u8(0, 0, 0, 0);
     GXTexCoord2f32(s0, 0.0f);
