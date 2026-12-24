@@ -13199,6 +13199,7 @@ s32 fn_80108EA4(void) {
 
 #pragma peephole reset
 #pragma always_inline on
+#pragma dont_inline off
 static inline void padDoReset801090B4(void) {
     extern s32 fn_80101218(s32, void *);
     extern void *memset(void *, s32, u32);
