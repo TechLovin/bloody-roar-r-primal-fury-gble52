@@ -912,7 +912,6 @@ s32 SimplifyByMerge(s32 param_1)
         }
     skip_color:
         {
-            void *exp;
             u8 sel;
             HSD_TETev *src;
             src = tev->c_in[3].exp;
