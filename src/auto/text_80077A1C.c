@@ -246,6 +246,13 @@ typedef struct Operand77E88 {
     u32 lo : 16;
 } Operand77E88;
 
+typedef struct Obj77E88 {
+    u32 flags;
+    u8 pad4[0x28];
+    void *gobj;
+    s32 id;
+} Obj77E88;
+
 typedef struct ModelSet77E88 {
     u8 pad0[0x10];
     u32 *tables[9];
@@ -279,17 +286,14 @@ u32 *fn_80077E88(void *a, u8 *b, u32 *c) {
     extern s32 fn_8001A3C4(s32, s32);
     s32 *p58;
     s32 *p54;
-    s32 pad[14];
+    s32 pad[15];
     s32 r;
 
     switch ((*c >> 16) & 0xFF) {
-    case 0: {
-        u32 w;
+    case 0:
         c = fn_8006CDC0(a, b, &p58, &p54, c);
-        w = *c++;
-        c = fn_800D8B2C(a, w >> 16, w & 0xFFFF, *p58, *p54, c);
+        c = fn_800D8B2C(a, ((Operand77E88 *)c)->hi, ((Operand77E88 *)c)->lo, *p58, *p54, c + 1);
         break;
-    }
     case 1:
         c = fn_8006CC18(a, b, &p58, c);
         *(s32 *)(lbl_801A8D78 + 0x868) = *p58;
