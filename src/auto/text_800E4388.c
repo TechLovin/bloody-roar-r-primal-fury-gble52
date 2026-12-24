@@ -247,7 +247,7 @@ static inline void poolFree_E4C50(void **pool, void *obj) {
 }
 
 /* Random integer from lo up to hi. */
-static inline s32 randInt_E4768(s32 lo, s32 hi) {
+static inline s32 randInt_E4768(s32 hi, s32 lo) {
     return lo + ((hi - lo) * (u16)HSD_Rand()) / 65536;
 }
 
@@ -450,164 +450,80 @@ s32 fn_800E44B4(u8 *p, u32 flags) {
 }
 
 void *fn_800E4768(void *p0, void *p1, void *p2) {
-    extern s32 HSD_Rand();
-    extern void fn_800C540C(f32 *, s32, s32);
-    extern void PSMTXMultVecSR(void *, f32 *, f32 *);
-    extern void fn_800C56D0();
+    extern void PSMTXMultVecSR(void *, void *, void *);
     extern void fn_800E4BEC(void *);
-    extern s32 **lbl_801FF850;
-    extern s32 **lbl_801FF854;
-    extern f32 lbl_80201508;
-    extern f32 lbl_8020150C;
-    extern f32 lbl_80201510;
-    extern f32 lbl_80201514;
-    u8 *arg0 = p0;
-    u8 *arg1 = p1;
-    u8 *arg2 = p2;
-    s32 *a;
-    u8 *obj;
-    s32 *ent;
-    s32 i;
-    s32 *c30;
-    s32 *c5;
-    f32 v[4];
-    s32 t;
-    s32 *a3;
+    extern void **lbl_801FF850;
+    u8 *owner = p0;
+    Bolt *parent = p1;
+    BoltParam *param = p2;
+    Bolt *bolt;
+    BoltPoint *pt;
+    BoltPoint *prev;
+    BoltPoint *first;
+    BoltVec dir;
+    s32 max;
 
-    a = *lbl_801FF850;
-    if (a == 0) {
-        obj = 0;
+    bolt = poolAlloc_E4768(lbl_801FF850);
+    if (bolt == NULL) {
+        return NULL;
+    }
+    memset(bolt, 0, 0x70);
+    (*(Bolt ***)(owner + 0xC))[1] = (Bolt *)&bolt->self;
+    bolt->self = bolt;
+    bolt->prev = (Bolt *)(owner + 4);
+    bolt->next = *(Bolt **)(owner + 0xC);
+    *(void **)(owner + 0xC) = &bolt->self;
+    bolt->state = 0;
+    bolt->owner = owner;
+    bolt->parent = parent;
+    bolt->alpha = 1.0f;
+    bolt->list = (BoltPoint *)1;
+    bolt->listPrev = (BoltPoint *)&bolt->list;
+    bolt->points = (BoltPoint *)&bolt->list;
+    if (parent == NULL) {
+        max = randInt_E4768(param->max / 2, param->max);
+        if (max < 2) {
+            max = 2;
+        }
+        bolt->param.max = max;
+        bolt->param.step = param->step;
+        bolt->param.unk8 = param->unk8;
+        bolt->param.length = param->length;
+        bolt->param.branchRate = param->branchRate;
+        if (!allocPoints_E4768(bolt)) {
+            fn_800E4BEC(bolt);
+            return NULL;
+        }
+        first = bolt->points->self;
+        vecCopy_E4768((BoltVec *)(owner + 0x60), &first->pos);
+        bolt->param.count = 1;
+        fn_800C56D0((f32 *)bolt->mtx, (f32 *)(owner + 0x6C));
+        fn_800C540C((f32 *)&dir, randInt_E4768(*(s32 *)(owner + 0x78), *(s32 *)(owner + 0x7C)), randInt_E4768(0, 0x10000));
+        PSMTXMultVecSR(bolt->mtx, &dir, &dir);
+        fn_800C56D0((f32 *)bolt->mtx, (f32 *)&dir);
     } else {
-        *lbl_801FF850 = (s32 *)*a;
-        obj = (u8 *)(a + 1);
+        max = randInt_E4768(param->max / 4, param->max / 2);
+        if (max < 2) {
+            max = 2;
+        }
+        bolt->param.max = max;
+        bolt->param.step = param->step;
+        bolt->param.unk8 = randRange_E4C50(param->unk8, param->unk8 * 0.25f);
+        bolt->param.length = randRange_E4C50(param->length, param->length * 0.25f);
+        bolt->param.branchRate = 0.6f * param->branchRate;
+        if (!allocPoints_E4768(bolt)) {
+            fn_800E4BEC(bolt);
+            return NULL;
+        }
+        pt = parent->points;
+        advancePoints_E4C50(&pt, &prev, param->count - 1);
+        first = bolt->points->self;
+        vecCopy_E4768(&pt->self->pos, &first->pos);
+        bolt->param.count = 1;
+        vecSub_E4768(&first->pos, &prev->pos, &dir);
+        fn_800C56D0((f32 *)bolt->mtx, (f32 *)&dir);
     }
-    if (obj == 0) {
-        return 0;
-    }
-    memset(obj, 0, 0x70);
-    (*(s32 ***)(arg0 + 0xC))[1] = (s32 *)(obj + 4);
-    *(void **)(obj + 4) = obj;
-    *(void **)(obj + 8) = arg0 + 4;
-    *(void **)(obj + 0xC) = *(void **)(arg0 + 0xC);
-    *(void **)(arg0 + 0xC) = obj + 4;
-    *(s32 *)obj = 0;
-    *(void **)(obj + 0x10) = arg0;
-    *(void **)(obj + 0x14) = arg1;
-    *(f32 *)(obj + 0x68) = lbl_80201508;
-    *(s32 *)(obj + 0x18) = 1;
-    *(void **)(obj + 0x1C) = obj + 0x18;
-    *(void **)(obj + 0x20) = obj + 0x18;
-    if (arg1 == 0) {
-        s32 h = *(s16 *)arg2;
-        s32 lo = h / 2;
-        t = lo + ((h - lo) * (u16)HSD_Rand()) / 65536;
-        if (t < 2) {
-            t = 2;
-        }
-        *(s16 *)(obj + 0x54) = t;
-        *(s32 *)(obj + 0x58) = *(s32 *)(arg2 + 4);
-        *(f32 *)(obj + 0x5C) = *(f32 *)(arg2 + 8);
-        *(f32 *)(obj + 0x60) = *(f32 *)(arg2 + 0xC);
-        *(f32 *)(obj + 0x64) = *(f32 *)(arg2 + 0x10);
-        i = 0;
-        while (i < *(s16 *)(obj + 0x54)) {
-            s32 **hd = (s32 **)lbl_801FF854;
-            s32 *x = *hd;
-            if (x == 0) {
-                ent = 0;
-            } else {
-                *hd = (s32 *)*x;
-                ent = x + 1;
-            }
-            if (ent == 0) {
-                *(s16 *)(obj + 0x54) = i;
-                break;
-            }
-            i++;
-            (*(s32 ***)(obj + 0x20))[1] = ent;
-            ent[0] = (s32)ent;
-            ent[1] = (s32)(obj + 0x18);
-            ent[2] = *(s32 *)(obj + 0x20);
-            *(s32 **)(obj + 0x20) = ent;
-        }
-        if (i < 2) {
-            fn_800E4BEC(obj);
-            return 0;
-        }
-        c5 = **(s32 ***)(obj + 0x20);
-        ((f32 *)c5)[3] = *(f32 *)(arg0 + 0x60);
-        ((f32 *)c5)[4] = *(f32 *)(arg0 + 0x64);
-        ((f32 *)c5)[5] = *(f32 *)(arg0 + 0x68);
-        *(s16 *)(obj + 0x56) = 1;
-        fn_800C56D0(obj + 0x24, arg0 + 0x6C, c5);
-        {
-            s32 ang = (HSD_Rand() << 16) / 65536;
-            s32 lo = *(s32 *)(arg0 + 0x78);
-            fn_800C540C(v, lo + ((*(s32 *)(arg0 + 0x7C) - lo) * (u16)HSD_Rand()) / 65536, ang);
-        }
-        PSMTXMultVecSR(obj + 0x24, v, v);
-        fn_800C56D0(obj + 0x24, v);
-    } else {
-        s32 h = *(s16 *)arg2;
-        s32 lo = h / 4;
-        f32 f30, f31;
-        t = lo + ((h / 2 - lo) * (u16)HSD_Rand()) / 65536;
-        if (t < 2) {
-            t = 2;
-        }
-        *(s16 *)(obj + 0x54) = t;
-        *(s32 *)(obj + 0x58) = *(s32 *)(arg2 + 4);
-        f31 = *(f32 *)(arg2 + 8);
-        f30 = f31 * lbl_8020150C;
-        *(f32 *)(obj + 0x5C) = f30 + ((f31 - f30) * (f32)HSD_Rand()) / lbl_80201510;
-        f30 = *(f32 *)(arg2 + 0xC);
-        f31 = f30 * lbl_8020150C;
-        *(f32 *)(obj + 0x60) = f31 + ((f30 - f31) * (f32)HSD_Rand()) / lbl_80201510;
-        *(f32 *)(obj + 0x64) = lbl_80201514 * *(f32 *)(arg2 + 0x10);
-        i = 0;
-        while (i < *(s16 *)(obj + 0x54)) {
-            s32 **hd = (s32 **)lbl_801FF854;
-            s32 *x = *hd;
-            if (x == 0) {
-                ent = 0;
-            } else {
-                *hd = (s32 *)*x;
-                ent = x + 1;
-            }
-            if (ent == 0) {
-                *(s16 *)(obj + 0x54) = i;
-                break;
-            }
-            i++;
-            (*(s32 ***)(obj + 0x20))[1] = ent;
-            ent[0] = (s32)ent;
-            ent[1] = (s32)(obj + 0x18);
-            ent[2] = *(s32 *)(obj + 0x20);
-            *(s32 **)(obj + 0x20) = ent;
-        }
-        if (i < 2) {
-            fn_800E4BEC(obj);
-            return 0;
-        }
-        a3 = *(s32 **)(arg1 + 0x20);
-        for (t = *(s16 *)(arg2 + 2) - 1; t > 0; t--) {
-            c30 = a3;
-            a3 = (s32 *)a3[2];
-        }
-        {
-            s32 *src = (s32 *)*a3;
-            s32 *dst = **(s32 ***)(obj + 0x20);
-            ((f32 *)dst)[3] = ((f32 *)src)[3];
-            ((f32 *)dst)[4] = ((f32 *)src)[4];
-            ((f32 *)dst)[5] = ((f32 *)src)[5];
-            *(s16 *)(obj + 0x56) = 1;
-            v[0] = ((f32 *)dst)[3] - ((f32 *)c30)[3];
-            v[1] = ((f32 *)dst)[4] - ((f32 *)c30)[4];
-            v[2] = ((f32 *)dst)[5] - ((f32 *)c30)[5];
-            fn_800C56D0(obj + 0x24, v);
-        }
-    }
-    return obj;
+    return bolt;
 }
 
 void fn_800E4BEC(void *arg0) {
