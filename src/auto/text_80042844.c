@@ -922,7 +922,7 @@ void fn_800449CC(Camera430E8 *cam) {
     void PSMTXMultVec(void *, void *, void *);
     CamVec a;
     CamVec b;
-    f32 mid[3];
+    CamVec mid;
     CamVec d;
     f32 up[3];
     CamVec dir;
@@ -956,19 +956,17 @@ void fn_800449CC(Camera430E8 *cam) {
         }
     }
     if (cam->flags & 0x200) {
-        camVecLerp((CamVec *)mid, &a, &b, 0.7f);
+        camVecLerp(&mid, &a, &b, 0.7f);
     } else if (cam->flags & 0x20000) {
-        camVecLerp((CamVec *)mid, &a, &b, 0.95f);
+        camVecLerp(&mid, &a, &b, 0.95f);
     } else if (cam->flags & 0x400) {
-        camVecLerp((CamVec *)mid, &a, &b, 0.3f);
+        camVecLerp(&mid, &a, &b, 0.3f);
     } else if (cam->flags & 0x40000) {
-        camVecLerp((CamVec *)mid, &a, &b, 0.05f);
+        camVecLerp(&mid, &a, &b, 0.05f);
     } else {
-        camVecLerp((CamVec *)mid, &a, &b, 0.5f);
+        camVecLerp(&mid, &a, &b, 0.5f);
     }
-    cam->at.x = mid[0];
-    cam->at.y = mid[1];
-    cam->at.z = mid[2];
+    camVecCopy((f32 *)&cam->at, (f32 *)&mid);
     up[0] = 0.0f;
     up[1] = 1.0f;
     up[2] = 0.0f;
@@ -1053,7 +1051,7 @@ void fn_800449CC(Camera430E8 *cam) {
         len *= cam->unk34;
     }
     camVecScale(&dir, &dir, len);
-    camVecAdd(&cam->eye, &dir, (CamVec *)mid);
+    camVecAdd(&cam->eye, &dir, &mid);
     if (cam->flags & 0x60000) {
         len0 *= 0.6;
     }
@@ -1436,6 +1434,66 @@ void fn_80045DDC(s32 arg0, s32 arg1) {
         M2C_FIELD(lbl_801A8D78, f32 *, 0xF68) = z;
     }
     fn_800083E8(0x400);
+}
+
+typedef struct CamJObj {
+    u8 pad0[0x44];
+    f32 mtx[12];
+} CamJObj;
+typedef struct CamJoint {
+    u8 pad0[0xA8];
+    CamJObj *jobj;
+    u8 padAC[8];
+} CamJoint;
+typedef struct CamModel {
+    u8 pad0[0x24];
+    s16 *count;
+    u8 pad28[0x10];
+    CamJoint *joints;
+} CamModel;
+typedef struct CamTarget {
+    u8 pad0[0x38];
+    struct CamTarget *other;
+    u8 pad3C[0xCC];
+    CamModel *model;
+    u32 *flags;
+} CamTarget;
+
+/* Joint index, or -1 when the model doesn't have that joint. */
+static inline s32 camCheckJoint(CamModel *model, s32 idx) {
+    if (model->count == NULL) {
+        return -1;
+    }
+    if (*model->count <= 0) {
+        return -1;
+    }
+    if (idx >= *model->count) {
+        return -1;
+    }
+    return idx;
+}
+
+static inline f32 *camJointMtx(CamJoint *joint) {
+    return joint->jobj->mtx;
+}
+
+/* Joint axes are stored y, z, x. */
+static inline void camCopyJointMtx(f32 *out, f32 *m, f32 *pos) {
+    out[0] = m[2]; out[1] = m[0]; out[2] = m[1]; out[3] = pos[3];
+    out[4] = m[6]; out[5] = m[4]; out[6] = m[5]; out[7] = pos[7];
+    out[8] = m[10]; out[9] = m[8]; out[10] = m[9]; out[11] = pos[11];
+}
+
+static inline void camFlipMtx(f32 *m) {
+    m[0] *= -1.0f;
+    m[4] *= -1.0f;
+    m[8] *= -1.0f;
+}
+
+static inline void camSetMtxAxes(f32 *m, CamVec *x, CamVec *y, CamVec *z) {
+    m[0] = x->x; m[1] = y->x; m[2] = z->x;
+    m[4] = x->y; m[5] = y->y; m[6] = z->y;
+    m[8] = x->z; m[9] = y->z; m[10] = z->z;
 }
 
 void fn_80045ED8(void *out, char *a, s32 ia, s32 ib, s32 flag) {
