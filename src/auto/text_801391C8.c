@@ -21036,16 +21036,15 @@ void fn_80163B40(u8 *arg0, f32 x, f32 y, f32 w, f32 h) {
 }
 
 f32 fn_80163C24(int ch, u8 *col, f32 px, f32 py) {
-    u8 *g;
     int i;
-    int idx;
+    u8 *g;
     s32 pad[4];
     if (ch >= '0' && ch <= '9') {
-        idx = ch - '0';
+        i = ch - '0';
     } else if (ch >= 'A' && ch <= 'Z') {
-        idx = ch - 55;
+        i = ch - 55;
     } else if (ch >= 'a' && ch <= 'z') {
-        idx = ch - 87;
+        i = ch - 87;
     } else {
         switch (ch) {
         case '.':
@@ -21060,22 +21059,22 @@ f32 fn_80163C24(int ch, u8 *col, f32 px, f32 py) {
             GXPos163_(0.3 * lbl_801FF3D8 + px, 0.7 * lbl_801FF3DC + py);
             GXCol163_(col[0], col[1], col[2], col[3]);
             return lbl_801FF3D8;
-        case '-': idx = 36; break;
-        case '_': idx = 37; break;
-        case '~': idx = 38; break;
-        case '>': idx = 39; break;
-        case '/': idx = 40; break;
-        case '(': idx = 41; break;
-        case ')': idx = 42; break;
-        case ',': idx = 43; break;
-        case '<': idx = 44; break;
-        case '+': idx = 45; break;
-        case '$': idx = 46; break;
+        case '-': i = 36; break;
+        case '_': i = 37; break;
+        case '~': i = 38; break;
+        case '>': i = 39; break;
+        case '/': i = 40; break;
+        case '(': i = 41; break;
+        case ')': i = 42; break;
+        case ',': i = 43; break;
+        case '<': i = 44; break;
+        case '+': i = 45; break;
+        case '$': i = 46; break;
         default:
             return lbl_801FF3D8;
         }
     }
-    g = lbl_801A7DD0[idx];
+    g = lbl_801A7DD0[i];
     i = 0;
     while (i < 41 && g[i] != 0xFF) {
         u8 a = g[i++];
@@ -21397,6 +21396,9 @@ static inline s32 TextLength801648A8(s8 *str) {
     return n;
 }
 
+#pragma push
+#pragma dont_inline off
+#pragma always_inline on
 void fn_801648A8(void) {
     Col801643D8 sp28 = {255, 255, 255, 255};
     Col801643D8 sp24, sp20;
@@ -21422,22 +21424,7 @@ void fn_801648A8(void) {
             }
             switch (t->type) {
             case 0: {
-                s8 *b = (s8 *)t;
-                s32 n = 0;
-                if ((s8 *)&t->p != NULL) {
-                    s32 i = n;
-                    s32 len = strlen((char *)&t->p);
-                    for (; i < len; i++) {
-                        if (b[i + 8] != '\\') {
-                            n++;
-                        } else {
-                            s8 c = b[++i + 8];
-                            if (c == 'c' || c == 'C') {
-                                i += 6;
-                            }
-                        }
-                    }
-                }
+                s32 n = TextLength801648A8((s8 *)t->p);
                 if (col + n > 0x3C) {
                     y -= step;
                     col = 0;
@@ -21448,7 +21435,7 @@ void fn_801648A8(void) {
                 }
                 fn_80163FC4(6, 10.0f, 10.0f);
                 sp14 = sp28;
-                fn_80164088((s8 *)&t->p, (u8 *)q14, (f32)(col * 10), 10.0f * y);
+                fn_80164088((s8 *)t->p, (u8 *)q14, (f32)(col * 10), 10.0f * y);
                 col = n + col + 2;
                 break;
             }
@@ -21468,11 +21455,10 @@ void fn_801648A8(void) {
                 break;
             }
             case 1: {
-                Pair801648A8 *p = t->p;
                 s32 sum = 0;
-                while (p->cnt > 0) {
-                    sum += p->cnt;
-                    p++;
+                s32 i;
+                for (i = 0; t->p[i].cnt > 0; i++) {
+                    sum += t->p[i].cnt;
                 }
                 if (sum > 0) {
                     f32 yy, x;
@@ -21486,11 +21472,11 @@ void fn_801648A8(void) {
                     fn_80163FC4(0xC, 10.0f, 10.0f);
                     yy = 10.0f * y + 2.0f;
                     x = 0.0f;
-                    for (p = t->p; p->cnt > 0; p++) {
+                    for (i = 0; t->p[i].cnt > 0; i++) {
                         f32 x0 = x;
-                        sp8 = *(Col801643D8 *)&p->val;
-                        x += (600.0f / (f32)sum) * (f32)p->cnt;
-                        fn_801644E8((u8 *)q8, x0, yy, x, yy, (f32)p->cnt);
+                        sp8 = *(Col801643D8 *)&t->p[i].val;
+                        x += (600.0f / (f32)sum) * (f32)t->p[i].cnt;
+                        fn_801644E8((u8 *)q8, x0, yy, x, yy, (f32)t->p[i].cnt);
                     }
                     col = 0x3C;
                 }
@@ -21500,7 +21486,7 @@ void fn_801648A8(void) {
         }
     }
 }
-
+#pragma pop
 void fn_80164C90(void) {
     lbl_80200018 = lbl_801A7090[0];
     lbl_8020001C = lbl_801A7090[1];
@@ -24504,6 +24490,10 @@ void fn_80174008(s32* out, s32* avg, s32* range, u8* src, s32 stride) {
     v = src[3]; out[15] = v; sum += v; if (v < mn) { mn = v; } else if (v > mx) { mx = v; }
     *avg = (sum + 8) >> 4;
     *range = mx - mn;
+}
+
+static inline s32 Avg2(s32 a, s32 b) {
+    return (a + b) >> 1;
 }
 
 void fn_80174290(s32* out, s32* avg, s32* range, u8* src, s32 stride) {
