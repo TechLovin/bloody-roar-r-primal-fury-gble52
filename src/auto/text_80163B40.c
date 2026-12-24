@@ -28,11 +28,16 @@ static inline void GXPosition2f32_163(f32 x, f32 y) {
 
 extern void GXBegin(int, int, int);
 
+/* glyph points are packed as x << 4 | y on a grid of 0.11 character cells */
+static inline f32 GlyphCoord163(int n) {
+    return 0.11f * n;
+}
+
 static inline void DrawGlyphLine163(u8 a, u8 b, u8 *col, f32 px, f32 py) {
     GXBegin(0xA8, 0, 2);
-    GXPosition2f32_163(lbl_801FF3D8 * (0.11f * (f32)(a >> 4)) + px, lbl_801FF3DC * (0.11f * (f32)(a & 15)) + py);
+    GXPosition2f32_163(lbl_801FF3D8 * GlyphCoord163(a >> 4) + px, lbl_801FF3DC * GlyphCoord163(a & 15) + py);
     GXColor4u8_163(col[0], col[1], col[2], col[3]);
-    GXPosition2f32_163(lbl_801FF3D8 * (0.11f * (f32)(b >> 4)) + px, lbl_801FF3DC * (0.11f * (f32)(b & 15)) + py);
+    GXPosition2f32_163(lbl_801FF3D8 * GlyphCoord163(b >> 4) + px, lbl_801FF3DC * GlyphCoord163(b & 15) + py);
     GXColor4u8_163(col[0], col[1], col[2], col[3]);
 }
 
@@ -119,15 +124,15 @@ f32 DrawASCII(int ch, u8 *col, f32 px, f32 py) {
         switch (ch) {
         case '.':
             GXBegin(0xB8, 0, 1);
-            GXPos163_(0.3 * lbl_801FF3D8 + px, 0.9 * lbl_801FF3DC + py);
-            GXCol163_(col[0], col[1], col[2], col[3]);
+            GXPosition2f32_163(0.3 * lbl_801FF3D8 + px, 0.9 * lbl_801FF3DC + py);
+            GXColor4u8_163(col[0], col[1], col[2], col[3]);
             return lbl_801FF3D8;
         case ':':
             GXBegin(0xB8, 0, 2);
-            GXPos163_(0.3 * lbl_801FF3D8 + px, 0.3 * lbl_801FF3DC + py);
-            GXCol163_(col[0], col[1], col[2], col[3]);
-            GXPos163_(0.3 * lbl_801FF3D8 + px, 0.7 * lbl_801FF3DC + py);
-            GXCol163_(col[0], col[1], col[2], col[3]);
+            GXPosition2f32_163(0.3 * lbl_801FF3D8 + px, 0.3 * lbl_801FF3DC + py);
+            GXColor4u8_163(col[0], col[1], col[2], col[3]);
+            GXPosition2f32_163(0.3 * lbl_801FF3D8 + px, 0.7 * lbl_801FF3DC + py);
+            GXColor4u8_163(col[0], col[1], col[2], col[3]);
             return lbl_801FF3D8;
         case '-': idx = 36; break;
         case '_': idx = 37; break;
@@ -147,9 +152,7 @@ f32 DrawASCII(int ch, u8 *col, f32 px, f32 py) {
     g = lbl_801A7DD0[idx];
     i = 0;
     while (i < 41 && g[i] != 0xFF) {
-        u8 a = g[i++];
-        u8 b = g[i++];
-        DrawGlyphLine163(a, b, col, px, py);
+        DrawGlyphLine163(g[i++], g[i++], col, px, py);
     }
     return lbl_801FF3D8;
 }
