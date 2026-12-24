@@ -436,19 +436,20 @@ void HSD_ShadowAddObject(void **head, void *item) {
     extern char lbl_801A7344[];
     extern char lbl_801A7350[];
     void **p;
-    if (head != NULL && item != NULL) {
-        for (p = *head; p != NULL; p = (void **)*p) {
-            if (p[1] == item) {
-                return;
-            }
+    if (head == NULL || item == NULL) {
+        return;
+    }
+    for (p = *head; p != NULL; p = (void **)*p) {
+        if (p[1] == item) {
+            return;
         }
-        *head = HSD_SListAllocAndPrepend(*head, item);
-        if (item != NULL) {
-            u16 *cnt = (u16 *)((char *)item + 4);
-            *cnt = *cnt + 1;
-            if (*cnt == 0xFFFF) {
-                __assert(lbl_801A7344, 0x5d, lbl_801A7350);
-            }
+    }
+    *head = HSD_SListAllocAndPrepend(*head, item);
+    if (item != NULL) {
+        u16 *cnt = (u16 *)((char *)item + 4);
+        *cnt = *cnt + 1;
+        if (*cnt == 0xFFFF) {
+            __assert(lbl_801A7344, 0x5d, lbl_801A7350);
         }
     }
 }
