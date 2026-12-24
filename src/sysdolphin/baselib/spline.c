@@ -9,11 +9,17 @@ extern f32 lbl_80201CC8;
 extern f32 lbl_80201CCC;
 extern f32 lbl_80201CD0;
 f32 fn_8014E7E8(f32 d);
+typedef struct SplineVec {
+    f32 x;
+    f32 y;
+    f32 z;
+} SplineVec;
 typedef struct SplineData {
     u8 type;
     u8 pad1;
     s16 count;
-    s32 pad4[2];
+    f32 tension;
+    SplineVec *cv;
     f32 scale;
     f32 *knots;
     f32 (*coef)[5];
