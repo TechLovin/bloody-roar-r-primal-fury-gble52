@@ -223,9 +223,10 @@ s16 fn_8004A748(void *arg0, B4C328 *b) {
             lbl_801AA1F8[0] = lbl_801AA1F8[1] ^ lbl_801AA1F8[2];
         } else if (lbl_801AA1F8[1] > 0) {
             if (a->f24 >= 0) {
-                b->f28 = ((B4C328 *)lbl_801A8C74)[a->f24].f28;
-                b->f20 = ((B4C328 *)lbl_801A8C74)[a->f24].f20;
-                b->f24 = ((B4C328 *)lbl_801A8C74)[a->f24].f24;
+                B4C328 *pads = (B4C328 *)lbl_801A8C74;
+                b->f28 = pads[a->f24].f28;
+                b->f20 = pads[a->f24].f20;
+                b->f24 = pads[a->f24].f24;
             }
             lbl_801AA1F8[2] = 0;
             if (a->f2 != 0xF8) {
