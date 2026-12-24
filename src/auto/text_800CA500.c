@@ -1701,7 +1701,9 @@ typedef struct D4Joint {
     D4Vec scale; f32 pad40;
     u8 pad44[0x30];
     f32 mtx[3][4];
-    u8 padA4[0x10];
+    u8 padA4[4];
+    u8 *jobj;
+    u8 padAC[8];
 } D4Joint;
 typedef struct D4Model { u8 pad0[0x34]; s32 count; D4Joint *joints; } D4Model;
 typedef struct D4Slot { s32 used; D4Model *model; D4Model *src; } D4Slot;
