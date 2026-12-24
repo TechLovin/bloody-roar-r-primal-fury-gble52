@@ -73307,6 +73307,10 @@ u8 *fn_800DA080(u8 *arg0, u8 *arg1, s32 *arg2) {
     return (u8 *)arg2;
 }
 
+static inline s32 angleSum800DA230(s32 a, s32 b, s32 c) {
+    return c + (b + a);
+}
+
 u8 *fn_800DA230(s32 a, s32 b, u8 *arg2) {
     extern u8 lbl_801A8D78[];
     extern s16 lbl_801AA12C[];
