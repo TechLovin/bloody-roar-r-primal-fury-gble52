@@ -331,7 +331,6 @@ void HSD_LObjSetupSpecularInit(s32 arg) {
     extern void PSVECSubtract(void *, void *, void *);
     extern void PSVECAdd(void *, void *, void *);
     extern void GXInitLightDir(void *, f32, f32, f32);
-    extern s32 lbl_801F99D0[];
     extern s32 lbl_801FFEE8;
     f32 *arg0 = (f32 *)arg;
     f32 sp30[3];
