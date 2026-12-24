@@ -513,10 +513,8 @@ void fn_8003C42C(s32 arg0, s32 arg1) {
     }
 }
 
-typedef struct PadEntry8003B800 { u8 pad0[0x28]; u32 f28; u8 pad2C[0x14]; } PadEntry8003B800;
-
 static inline u32 padTrigger8003B800(s32 idx) {
-    return ((PadEntry8003B800 *)lbl_801A8C74)[idx].f28;
+    return lbl_801A8C74[idx].f28;
 }
 
 static inline void resetEntry8003B800(Unk8003C55C *p, s32 flag) {
