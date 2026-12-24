@@ -295,14 +295,15 @@ static inline void mtxGetPos_E61FC(f32 *m, BoltVec *out) {
 /* Length of segment i, measured the first time it is needed. */
 static inline f32 segLength_E61FC(FxSegA *a, s32 i) {
     BoltVec pos[2];
+    BoltVec *dir = &pos[0];
     f32 len = a->lens[i];
     if (0.0f != len) {
         return len;
     }
     mtxGetPos_E61FC(a->nodes[i], &pos[0]);
     mtxGetPos_E61FC(a->nodes[i + 1], &pos[1]);
-    vecSub_E4768(&pos[1], &pos[0], &pos[0]);
-    len = PSVECMag(&pos[0]);
+    vecSub_E4768(&pos[1], &pos[0], dir);
+    len = PSVECMag(dir);
     a->lens[i] = len;
     return len;
 }
