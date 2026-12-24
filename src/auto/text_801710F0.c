@@ -2004,19 +2004,19 @@ void fn_80176BD4(Fn176Ctx **arg0, Fn176Plane *planes) {
 
     if (state->procReader.ptr != NULL) {
         proc = BitReader_GetBit(&state->procReader);
-        procCount = decodeUOvfSym(&state->procReader, 0xFF);
+        decodeRun(&state->procReader, &procCount);
     }
     if (state->typeReader.ptr != NULL) {
         type = BitReader_GetBit(&state->typeReader) << 1;
         type |= BitReader_GetBit(&state->typeReader);
-        typeCount = decodeUOvfSym(&state->typeReader, 0xFF);
+        decodeRun(&state->typeReader, &typeCount);
     }
     for (y = 0; y < ((Fn176Ctx *)arg0)->h; y += 8) {
         setMCTop(planes);
         for (x = 0; x < ((Fn176Ctx *)arg0)->w; x += 8) {
             if (typeCount == 0) {
                 type = lbl_8017B3E8[BitReader_GetBit(&state->typeReader)][type];
-                typeCount = decodeUOvfSym(&state->typeReader, 0xFF);
+                decodeRun(&state->typeReader, &typeCount);
             }
             typeCount--;
             if (type == 0) {
@@ -2026,7 +2026,7 @@ void fn_80176BD4(Fn176Ctx **arg0, Fn176Plane *planes) {
                 resetMCDC(planes);
                 if (procCount == 0) {
                     proc ^= 1;
-                    procCount = decodeUOvfSym(&state->procReader, 0xFF);
+                    decodeRun(&state->procReader, &procCount);
                 }
                 procCount--;
                 fn_80174F20((u8 *)state, (u8 *)planes, proc, type);
@@ -2091,7 +2091,9 @@ static inline s32 BitReader_AddMotion(s32 mv, BitReader *r, s32 bits) {
     s32 delta = BitReader_DecodeCall(r) << bits;
     s32 i;
     for (i = bits - 1; i >= 0; i--) {
-        delta += BitReader_GetBit(r) << i;
+        s32 bit;
+        BITREADER_GETBIT(bit, r);
+        delta += bit << i;
     }
     mv += delta;
     if (mv >= limit) {
