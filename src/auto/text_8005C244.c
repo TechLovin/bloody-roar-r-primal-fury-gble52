@@ -1598,6 +1598,7 @@ s32 fn_80062E38(void *arg0, s32 arg1) {
     Lbl80178CE8 *tbl = &lbl_80178CE8;
     SelA *p = (SelA *)((u8 *)arg0 + 0xAC);
     u8 *rt = (u8 *)&lbl_801AC6B0;
+    s32 sel;
     extern s32 fn_800621B4(void *, s32);
     extern s32 fn_80068AD4(void *, s32);
     extern s32 fn_80060B00(void *, s32, s32);
@@ -1678,7 +1679,8 @@ s32 fn_80062E38(void *arg0, s32 arg1) {
         p->f130 |= 2;
         p->f140 = 0x18;
     } else if (lbl_801A8C34[10] & 0x100) {
-        switch (p->f134) {
+        sel = p->f134;
+        switch (sel) {
         case 8: {
             SelB *q;
             fn_8008F00C();
@@ -1710,12 +1712,13 @@ s32 fn_80062E38(void *arg0, s32 arg1) {
         }
         }
     } else if (lbl_801A8C34[10] & 0x400) {
-        switch (p->f134) {
+        sel = p->f134;
+        switch (sel) {
         case 4: {
             SelB *q;
             fn_8008F00C();
-            playCharSound(0x203, tbl->charOrder[FLD(rt, 0x16, s16)]);
-            playCharSound(0x200, tbl->charOrder[FLD(rt, 0x16, s16)]);
+            fn_8008F5E8(0x203, tbl->charOrder[FLD(rt, 0x16, s16)], 0, 0);
+            fn_8008F5E8(0x200, tbl->charOrder[FLD(rt, 0x16, s16)], 0, 0);
             q = p->f38;
             q->f4 &= 0xFFFF7FFF;
             q->f10 = q->f14 = p->f128;
@@ -1736,7 +1739,8 @@ s32 fn_80062E38(void *arg0, s32 arg1) {
         }
         }
     } else if (lbl_801A8C34[10] & 0x800) {
-        switch (p->f134) {
+        sel = p->f134;
+        switch (sel) {
         case 8:
             break;
         case 4:
