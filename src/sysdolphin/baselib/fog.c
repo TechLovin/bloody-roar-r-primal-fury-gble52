@@ -147,7 +147,7 @@ void HSD_FogInit(void *a, void *b) {
             *(f32 *)(d + 0x14) = *(f32 *)(s + 0xC);
             *(u32 *)(d + 0x18) = *(u32 *)(s + 0x10);
         } else {
-            GXGetViewportv(tmp);
+            GXGetViewportv((f32 *)tmp);
             *(u32 *)(d + 8) = 2;
             *(f32 *)(d + 0x10) = *(f32 *)(tmp + 0x10);
             *(f32 *)(d + 0x14) = *(f32 *)(tmp + 0x14);
