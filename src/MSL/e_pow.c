@@ -52,7 +52,7 @@ f64 __ieee754_pow(f64 x, f64 y) {
     extern f32 __float_nan[];
     f64 z, ax, z_h, z_l, p_h, p_l;
     f64 y1, t1, t2, r, s, t, u, v, w;
-    s32 k, i, j, yisint, n;
+    s32 i, j, k, yisint, n;
     s32 hx, hy, ix, iy;
     u32 lx, ly;
 
@@ -65,7 +65,7 @@ f64 __ieee754_pow(f64 x, f64 y) {
 
     /* y == 0: x**0 = 1 */
     if ((iy | ly) == 0) {
-        return 1.0;
+        return one;
     }
 
     /* +-NaN: return x + y */
@@ -100,14 +100,14 @@ f64 __ieee754_pow(f64 x, f64 y) {
             if (((ix - 0x3FF00000) | lx) == 0) {
                 return y - y;
             } else if (ix >= 0x3FF00000) {
-                return (hy >= 0) ? y : 0.0;
+                return (hy >= 0) ? y : zero;
             } else {
-                return (hy < 0) ? -y : 0.0;
+                return (hy < 0) ? -y : zero;
             }
         }
         if (iy == 0x3FF00000) {
             if (hy < 0) {
-                return 1.0 / x;
+                return one / x;
             }
             return x;
         }
@@ -128,7 +128,7 @@ f64 __ieee754_pow(f64 x, f64 y) {
         if (ix == 0x7FF00000 || ix == 0 || ix == 0x3FF00000) {
             z = ax;
             if (hy < 0) {
-                z = 1.0 / z;
+                z = one / z;
             }
             if (hx < 0) {
                 if (((ix - 0x3FF00000) | yisint) == 0) {
@@ -157,16 +157,18 @@ f64 __ieee754_pow(f64 x, f64 y) {
                 return (hy > 0) ? huge * huge : tiny * tiny;
             }
         }
+        /* over/underflow if x is not close to one */
         if (ix < 0x3FEFFFFF) {
             return (hy < 0) ? huge * huge : tiny * tiny;
         }
         if (ix > 0x3FF00000) {
             return (hy > 0) ? huge * huge : tiny * tiny;
         }
-        t = x - 1.0;
+        /* now |1-x| is tiny: log(x) by x-x^2/2+x^3/3-x^4/4 */
+        t = x - 1;
         w = (t * t) * (0.5 - t * (0.3333333333333333333333 - t * 0.25));
-        u = 1.44269502162933349609e+00 * t;
-        v = t * 1.92596299112661746887e-08 - w * 1.44269504088896338700e+00;
+        u = ivln2_h * t;
+        v = t * ivln2_l - w * ivln2;
         t1 = u + v;
         __LO(t1) = 0;
         t2 = v - (t1 - u);
@@ -175,12 +177,13 @@ f64 __ieee754_pow(f64 x, f64 y) {
 
         n = 0;
         if (ix < 0x00100000) {
-            ax *= 9007199254740992.0;
+            ax *= two53;
             n -= 53;
             ix = __HI(ax);
         }
         n += ((ix) >> 20) - 0x3FF;
         j = ix & 0x000FFFFF;
+        /* determine interval */
         ix = j | 0x3FF00000;
         if (j <= 0x3988E) {
             k = 0;
@@ -193,29 +196,35 @@ f64 __ieee754_pow(f64 x, f64 y) {
         }
         __HI(ax) = ix;
 
+        /* s = s_h+s_l = (x-1)/(x+1) or (x-1.5)/(x+1.5) */
         u = ax - bp[k];
-        v = 1.0 / (ax + bp[k]);
+        v = one / (ax + bp[k]);
         s = u * v;
         s_h = s;
         __LO(s_h) = 0;
-        t_h = 0.0;
+        /* t_h = ax+bp[k] high */
+        t_h = zero;
         __HI(t_h) = ((ix >> 1) | 0x20000000) + 0x00080000 + (k << 18);
         t_l = ax - (t_h - bp[k]);
         s_l = v * ((u - s_h * t_h) - s_h * t_l);
+        /* log(ax) */
         s2 = s * s;
-        r = s2 * s2 * (5.99999999999994648725e-01 + s2 * (4.28571428578550184252e-01 + s2 * (3.33333329818377432918e-01 + s2 * (2.72728123808534006489e-01 + s2 * (2.30660745775561754067e-01 + s2 * 2.06975017800338417784e-01)))));
+        r = s2 * s2 * (L1 + s2 * (L2 + s2 * (L3 + s2 * (L4 + s2 * (L5 + s2 * L6)))));
         r += s_l * (s_h + s);
         s2 = s_h * s_h;
         t_h = 3.0 + s2 + r;
         __LO(t_h) = 0;
         t_l = r - ((t_h - 3.0) - s2);
+        /* u+v = s*(1+...) */
         u = s_h * t_h;
         v = s_l * t_h + t_l * s;
+        /* 2/(3log2)*(s+...) */
         p_h = u + v;
         __LO(p_h) = 0;
         p_l = v - (p_h - u);
-        z_h = 9.61796700954437255859e-01 * p_h;
-        z_l = dp_l[k] + (-7.02846165095275826516e-09 * p_h + p_l * 9.61796693925975554329e-01);
+        z_h = cp_h * p_h;
+        z_l = cp_l * p_h + p_l * cp + dp_l[k];
+        /* log2(ax) = (s+..)*2/(3*log2) = n + dp_h + z_h + z_l */
         t = (f64)n;
         t1 = (((z_h + z_l) + dp_h[k]) + t);
         __LO(t1) = 0;
@@ -223,43 +232,45 @@ f64 __ieee754_pow(f64 x, f64 y) {
     }
 
     /* sign of the result: -1 for (negative)**(odd integer) */
-    s = 1.0;
+    s = one;
     if ((((hx >> 31) + 1) | (yisint - 1)) == 0) {
-        s = -1.0;
+        s = -one;
     }
 
-    /* split y into y1 + y2 and compute (y1 + y2) * (t1 + t2) */
+    /* split y into y1+y2 and compute (y1+y2)*(t1+t2) */
     y1 = y;
     __LO(y1) = 0;
     p_l = (y - y1) * t1 + y * t2;
     p_h = y1 * t1;
     z = p_l + p_h;
-    j = __HI(z);
     i = __LO(z);
+    j = __HI(z);
     if (j >= 0x40900000) {
         if (((j - 0x40900000) | i) != 0) {
             return s * huge * huge;
-        }
-        if (p_l + 8.0085662595372944372e-17 > z - p_h) {
-            return s * huge * huge;
+        } else {
+            if (p_l + ovt > z - p_h) {
+                return s * huge * huge;
+            }
         }
     } else if ((j & 0x7FFFFFFF) >= 0x4090CC00) {
         if (((j - 0xC090CC00) | i) != 0) {
             return s * tiny * tiny;
-        }
-        if (p_l <= z - p_h) {
-            return s * tiny * tiny;
+        } else {
+            if (p_l <= z - p_h) {
+                return s * tiny * tiny;
+            }
         }
     }
 
-    /* 2**(p_h + p_l) */
+    /* 2**(p_h+p_l) */
     i = j & 0x7FFFFFFF;
     k = (i >> 20) - 0x3FF;
     n = 0;
     if (i > 0x3FE00000) {
         n = j + (0x00100000 >> (k + 1));
         k = ((n & 0x7FFFFFFF) >> 20) - 0x3FF;
-        t = 0.0;
+        t = zero;
         __HI(t) = n & ~(0x000FFFFF >> k);
         n = ((n & 0x000FFFFF) | 0x00100000) >> (20 - k);
         if (j < 0) {
@@ -274,9 +285,9 @@ f64 __ieee754_pow(f64 x, f64 y) {
     z = u + v;
     w = v - (z - u);
     t = z * z;
-    t1 = z - t * (1.66666666666666019037e-01 + t * (-2.77777777770155933842e-03 + t * (6.61375632143793436117e-05 + t * (-1.65339022054652515390e-06 + t * 4.13813679705723846039e-08))));
-    r = (z * t1) / (t1 - 2.0) - (w + z * w);
-    z = 1.0 - (r - z);
+    t1 = z - t * (P1 + t * (P2 + t * (P3 + t * (P4 + t * P5))));
+    r = (z * t1) / (t1 - two) - (w + z * w);
+    z = one - (r - z);
     j = __HI(z);
     j += (n << 20);
     if ((j >> 20) <= 0) {
