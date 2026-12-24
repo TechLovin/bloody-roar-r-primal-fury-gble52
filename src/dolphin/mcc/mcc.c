@@ -262,45 +262,34 @@ s32 MCCStreamRead(s32 arg0, u8 *arg1) {
 #pragma inline_depth(2)
 #pragma dont_inline on
 s32 LoadChannelInfo(void *arg0) {
-    extern s32 lbl_801FEFA8;
+    extern volatile s32 lbl_801FEFA8;
     extern s32 HIORead(s32, void *, s32);
     extern void DCInvalidateRange(void *, u32);
-    struct { s32 a, b; s32 ret; } st;
+    volatile s32 ret;
+    Slot801D1120 *info = arg0;
     u8 *base = (u8 *)lbl_801D1120;
     u8 tries;
+    u8 i;
 
-    st.ret = 0;
+    ret = 0;
     if (lbl_801FEFA8 == 0) {
-        st.ret = 1;
+        ret = 1;
     } else {
         tries = 0;
-        while ((st.ret = HIORead(0x700, base + 0x1E0, 0x40)) != 1) {
-            if ((u8)--tries == 0) break;
+        while ((ret = HIORead(0x700, base + 0x1E0, 0x40)) != 1) {
+            if (--tries == 0) {
+                break;
+            }
         }
-        if (st.ret != 0) {
-            s32 *src;
-            s32 *dst;
-            u8 i;
+        if (ret != 0) {
             DCInvalidateRange(base + 0x1E0, 0x40);
-            dst = arg0;
-            src = (s32 *)(base + 0x1E0);
-            for (i = 0; i < 0x10; i += 8) {
-                dst[0] = src[0];
-                dst[6] = src[1];
-                dst[12] = src[2];
-                dst[18] = src[3];
-                dst[24] = src[4];
-                dst[30] = src[5];
-                dst[36] = src[6];
-                dst[42] = src[7];
-                src += 8;
-                dst += 48;
+            for (i = 0; i < 0x10; i++) {
+                *(s32 *)&info[i] = ((s32 *)(base + 0x1E0))[i];
             }
             SetChannelInfoDirty(0);
-            return st.ret;
         }
     }
-    return st.ret;
+    return ret;
 }
 #pragma pop
 s32 FlushChannelInfo(u32 *arg0) {
