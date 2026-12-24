@@ -1766,10 +1766,10 @@ static inline void RawBlock(BasisCtx *ctx, u8 *dst, s32 stride, s32 plane) {
 }
 
 #define PUT_BASIS_ROW(n) \
-    dst[0] = lbl_801FCE08[((sum[n] + dc) >> shift) + 0x80]; \
-    dst[1] = lbl_801FCE08[((sum[n + 1] + dc) >> shift) + 0x80]; \
-    dst[2] = lbl_801FCE08[((sum[n + 2] + dc) >> shift) + 0x80]; \
-    dst[3] = lbl_801FCE08[((sum[n + 3] + dc) >> shift) + 0x80];
+    dst[0] = table[((sum[n] + dc) >> shift) + 0x80]; \
+    dst[1] = table[((sum[n + 1] + dc) >> shift) + 0x80]; \
+    dst[2] = table[((sum[n + 2] + dc) >> shift) + 0x80]; \
+    dst[3] = table[((sum[n + 3] + dc) >> shift) + 0x80];
 
 /* 4x4 block made of one basis from the nest */
 static inline void SingleBasisBlock(BasisCtx *ctx, u8 *dst, s32 stride, u8 value, s32 plane) {
