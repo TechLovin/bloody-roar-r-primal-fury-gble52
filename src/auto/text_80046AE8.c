@@ -167,9 +167,11 @@ static inline void set80046D0C(f32 *v, f32 x, f32 y, f32 z) {
 }
 
 static inline void release80046D0C(char *p, Entry46D0C *e) {
-    if (e->idC >= 0) fn_8001B594(p, e->idC);
-    if (e->idE >= 0) fn_8001B594(p, e->idE);
-    if (e->id10 >= 0) fn_8001B594(p, e->id10);
+    if (e->flags & 0x20) {
+        if (e->idC >= 0) fn_8001B594(p, e->idC);
+        if (e->idE >= 0) fn_8001B594(p, e->idE);
+        if (e->id10 >= 0) fn_8001B594(p, e->id10);
+    }
 }
 
 void fn_80046D0C(u8 *obj, s32 mode) {
