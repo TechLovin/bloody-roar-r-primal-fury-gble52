@@ -1480,8 +1480,8 @@ void fn_8017533C(void *ctx, s32 dstAddr, s32 arg2, s32 stride, s32 unused1, u16 
 /* Weighted sum of `count` 4x4 nest blocks; returns the average of the result */
 static inline s32 sumNestBlocks(u8 *ctx, s32 *out, u8 count, u8 *nest, s32 stride, s32 plane) {
     if (count == 1) {
-        u8 buf[16];
         s32 acc = 0;
+        u8 buf[16];
         s32 r = fn_80175DD8(ctx, buf, &acc, nest, stride, plane);
         out[0] = r * buf[0];
         out[1] = r * buf[1];
@@ -1548,12 +1548,11 @@ static inline s32 sumNestBlocks(u8 *ctx, s32 *out, u8 count, u8 *nest, s32 strid
 void fn_8017564C(void *ctx, s32 dstAddr, s32 src, s32 stride, s32 cnt, s32 nest, s32 nestStride, s32 plane, s32 sel) {
     u8 *arg0 = ctx;
     u8 *dst = (u8 *)dstAddr;
+    s32 w[16];
     s32 q[16];
     s32 b;
     s32 c;
-    s32 w0, w1, w2, w3, w4, w5, w6, w7, w8, w9, w10, w11, w12, w13, w14, w15;
     s32 avg;
-    s32 r;
     u8 *ent;
     void *rd;
     HuffTree *tree;
@@ -1561,70 +1560,8 @@ void fn_8017564C(void *ctx, s32 dstAddr, s32 src, s32 stride, s32 cnt, s32 nest,
     u8 shift;
     s32 k, m;
     u8 *t;
-    u8 left = cnt - 1;
 
-    if (left == 1) {
-        u8 buf[16];
-        s32 acc = 0;
-        r = fn_80175DD8(arg0, buf, &acc, (u8 *)nest, nestStride, plane);
-        w0 = r * buf[0];
-        w1 = r * buf[1];
-        w2 = r * buf[2];
-        w3 = r * buf[3];
-        w4 = r * buf[4];
-        w5 = r * buf[5];
-        w6 = r * buf[6];
-        w7 = r * buf[7];
-        w8 = r * buf[8];
-        w9 = r * buf[9];
-        w10 = r * buf[10];
-        w11 = r * buf[11];
-        w12 = r * buf[12];
-        w13 = r * buf[13];
-        w14 = r * buf[14];
-        w15 = r * buf[15];
-        avg = (w0 + w1 + w2 + w3 + w4 + w5 + w6 + w7 + w8 + w9 + w10 + w11 + w12 + w13 + w14 + w15) >> 4;
-    } else {
-        u8 buf[16];
-        s32 acc = 0;
-        r = fn_80175DD8(arg0, buf, &acc, (u8 *)nest, nestStride, plane);
-        w0 = r * buf[0];
-        w1 = r * buf[1];
-        w2 = r * buf[2];
-        w3 = r * buf[3];
-        w4 = r * buf[4];
-        w5 = r * buf[5];
-        w6 = r * buf[6];
-        w7 = r * buf[7];
-        w8 = r * buf[8];
-        w9 = r * buf[9];
-        w10 = r * buf[10];
-        w11 = r * buf[11];
-        w12 = r * buf[12];
-        w13 = r * buf[13];
-        w14 = r * buf[14];
-        w15 = r * buf[15];
-        while (--left != 0) {
-            r = fn_80175DD8(arg0, buf, &acc, (u8 *)nest, nestStride, plane);
-            w0 += r * buf[0];
-            w1 += r * buf[1];
-            w2 += r * buf[2];
-            w3 += r * buf[3];
-            w4 += r * buf[4];
-            w5 += r * buf[5];
-            w6 += r * buf[6];
-            w7 += r * buf[7];
-            w8 += r * buf[8];
-            w9 += r * buf[9];
-            w10 += r * buf[10];
-            w11 += r * buf[11];
-            w12 += r * buf[12];
-            w13 += r * buf[13];
-            w14 += r * buf[14];
-            w15 += r * buf[15];
-        }
-        avg = (w0 + (w1 + w2 + w3 + w4 + w5 + w6 + w7 + w8 + w9 + w10 + w11 + w12 + w13 + w14 + w15)) >> 4;
-    }
+    avg = sumNestBlocks(arg0, w, cnt - 1, (u8 *)nest, nestStride, plane);
     lbl_801A85A8[sel](q, &b, &c, src, stride);
     shift = arg0[0x6CD0];
     lo = *(s32 *)(arg0 + 0x6CCC);
@@ -1658,25 +1595,25 @@ void fn_8017564C(void *ctx, s32 dstAddr, s32 src, s32 stride, s32 cnt, s32 nest,
     m = k + (1 << shift);
     sum -= k * b;
     t = lbl_801FCE08 + 0x80;
-    dst[0] = t[(w0 + (sum + m * q[0])) >> shift];
-    dst[1] = t[(w1 + (sum + m * q[1])) >> shift];
-    dst[2] = t[(w2 + (sum + m * q[2])) >> shift];
-    dst[3] = t[(w3 + (sum + m * q[3])) >> shift];
+    dst[0] = t[(w[0] + (sum + m * q[0])) >> shift];
+    dst[1] = t[(w[1] + (sum + m * q[1])) >> shift];
+    dst[2] = t[(w[2] + (sum + m * q[2])) >> shift];
+    dst[3] = t[(w[3] + (sum + m * q[3])) >> shift];
     dst += stride;
-    dst[0] = t[(w4 + (sum + m * q[4])) >> shift];
-    dst[1] = t[(w5 + (sum + m * q[5])) >> shift];
-    dst[2] = t[(w6 + (sum + m * q[6])) >> shift];
-    dst[3] = t[(w7 + (sum + m * q[7])) >> shift];
+    dst[0] = t[(w[4] + (sum + m * q[4])) >> shift];
+    dst[1] = t[(w[5] + (sum + m * q[5])) >> shift];
+    dst[2] = t[(w[6] + (sum + m * q[6])) >> shift];
+    dst[3] = t[(w[7] + (sum + m * q[7])) >> shift];
     dst += stride;
-    dst[0] = t[(w8 + (sum + m * q[8])) >> shift];
-    dst[1] = t[(w9 + (sum + m * q[9])) >> shift];
-    dst[2] = t[(w10 + (sum + m * q[10])) >> shift];
-    dst[3] = t[(w11 + (sum + m * q[11])) >> shift];
+    dst[0] = t[(w[8] + (sum + m * q[8])) >> shift];
+    dst[1] = t[(w[9] + (sum + m * q[9])) >> shift];
+    dst[2] = t[(w[10] + (sum + m * q[10])) >> shift];
+    dst[3] = t[(w[11] + (sum + m * q[11])) >> shift];
     dst += stride;
-    dst[0] = t[(w12 + (sum + m * q[12])) >> shift];
-    dst[1] = t[(w13 + (sum + m * q[13])) >> shift];
-    dst[2] = t[(w14 + (sum + m * q[14])) >> shift];
-    dst[3] = t[(w15 + (sum + m * q[15])) >> shift];
+    dst[0] = t[(w[12] + (sum + m * q[12])) >> shift];
+    dst[1] = t[(w[13] + (sum + m * q[13])) >> shift];
+    dst[2] = t[(w[14] + (sum + m * q[14])) >> shift];
+    dst[3] = t[(w[15] + (sum + m * q[15])) >> shift];
 }
 #pragma pop
 
