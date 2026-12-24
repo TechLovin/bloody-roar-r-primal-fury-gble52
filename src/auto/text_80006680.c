@@ -22039,29 +22039,33 @@ typedef struct EE2CTbl {
 
 #pragma push
 #pragma dont_inline on
-s32 fn_8002EE2C(char *arg0, s32 arg1) {
+s32 fn_8002EE2C(EE2CCtx *arg0, s32 arg1) {
     EE2CTbl *t = (EE2CTbl *)lbl_801788C8;
     char *tbl = lbl_8017E350;
-    EE2CCtx *c = (EE2CCtx *)arg0;
     EE2CEnt *o;
     s32 i;
     s32 v;
+    s32 *x;
+    f32 *y;
 
-    c->a->fDC = ((s32 *)(tbl + 0x4C))[arg1];
-    c->b->fDC = ((s32 *)(tbl + 0x98))[c->fF4];
-    c->c->fDC = ((s32 *)(tbl + 0x88))[arg1];
-    c->d->fDC = (s32)fn_8002EA9C(arg0, arg1);
+    arg0->a->fDC = ((s32 *)(tbl + 0x4C))[arg1];
+    arg0->b->fDC = ((s32 *)(tbl + 0x98))[arg0->fF4];
+    arg0->c->fDC = ((s32 *)(tbl + 0x88))[arg1];
+    o = arg0->d;
+    o->fDC = (s32)fn_8002EA9C(arg0, arg1);
+    x = t->x;
+    y = t->y;
     for (i = 0; i < 0x17; i++) {
-        s32 idx = c->start + i;
+        s32 idx = arg0->start + i;
         if (idx > 0x2C) {
             idx -= 0x2D;
         }
-        o = c->list[i];
+        o = arg0->list[i];
         o->f4C = (o->f64 * i - o->f64) << 16;
         o->f5C = 0;
-        o->f60 = t->x[i];
+        o->f60 = x[i];
         o->fF0 = 1.0f;
-        o->fF4 = t->y[i];
+        o->fF4 = y[i];
         o->fE0 = t->col[idx].r;
         o->fE8 = t->col[idx].g;
         o->fE9 = t->col[idx].b;
@@ -22076,17 +22080,17 @@ s32 fn_8002EE2C(char *arg0, s32 arg1) {
             o->flags4 &= ~0x10000;
         }
     }
-    o = c->g;
+    o = arg0->g;
     o->f4C = (o->f64 + 0x20) << 16;
-    o = c->h;
+    o = arg0->h;
     o->f4C = (o->f64 + o->f64 / 2 + o->f64 + 0x20) << 16;
-    o = c->i;
+    o = arg0->i;
     v = o->f64 * 2;
     o->f4C = (v + v / 2 + o->f64 + 0x20) << 16;
     for (i = 0; i < 3; i++) {
         s32 w;
-        o = c->j[i];
-        w = (i == c->fF8) ? -1 : -0xE0;
+        o = arg0->j[i];
+        w = (i == arg0->fF8) ? -1 : -0xE0;
         v = o->f64 * i;
         o->f4C = (v + v / 2 + o->f64 + 0x20) << 16;
         o->f60 = w;
@@ -22095,7 +22099,7 @@ s32 fn_8002EE2C(char *arg0, s32 arg1) {
         o->f1C = 0x32;
     }
     fn_8002EBCC((UnkD *)arg0, arg1);
-    c->fE0 = 0x64;
+    arg0->fE0 = 0x64;
     *(s32 *)(lbl_801A8D78 + 0x60) = 0;
     fn_800083E8(0x10000);
     return 0;
@@ -30325,7 +30329,6 @@ void fn_80042DA8(s32 arg0, f32 farg0, f32 farg1) {
     }
 }
 
-#pragma opt_common_subs off
 void fn_800430E8(s32 arg0) {
     extern u8 lbl_801A8C74[];
     extern f32 lbl_80200708, lbl_8020070C, lbl_8020074C, lbl_80200750, lbl_80200754, lbl_80200758, lbl_8020075C, lbl_80200760, lbl_80200764;
@@ -52254,28 +52257,6 @@ s32 fn_80095BF8(s32 arg0) {
 }
 
 s32 fn_80095E40(u32 arg0) {
-    typedef struct {
-        s16 unk_00[6];
-        s16 unk_0C;
-        s16 unk_0E;
-        s16 unk_10[17];
-        s16 unk_32;
-        s16 unk_34;
-        s16 unk_36;
-        s16 unk_38;
-        s16 unk_3A;
-        s16 unk_3C;
-        s16 unk_3E;
-        s16 unk_40;
-        s16 unk_42;
-        s16 unk_44;
-        s16 unk_46;
-        s16 unk_48;
-        s16 unk_4A;
-        s16 unk_4C;
-        s16 unk_4E;
-        s16 unk_50;
-    } Tbl80095E40;
     extern s32 lbl_801FF680;
     extern s16 lbl_801AA188[];
     extern s16 lbl_801AA12C[];
@@ -52310,7 +52291,6 @@ s32 fn_80095E40(u32 arg0) {
     extern void fn_8000AD30(void);
     extern void fn_800A3EA8(void);
     extern void fn_800C9A6C(void);
-    Tbl80095E40 *tbl = (Tbl80095E40 *)lbl_801AA188;
     lbl_801FF680 = -1;
     fn_800C9A68();
     fn_800A3C58(0x100, 0);
@@ -52321,11 +52301,11 @@ s32 fn_80095E40(u32 arg0) {
     }
     fn_80007420(0);
     fn_8000709C();
-    fn_8002354C(tbl->unk_32, tbl->unk_36, tbl->unk_3E, tbl->unk_38, tbl->unk_40, 2);
-    *(s32 *)((u8 *)&lbl_801AAFF8 + 0x44) = tbl->unk_32;
+    fn_8002354C(*&lbl_801AA188[0x32 / 2], lbl_801AA188[0x36 / 2], lbl_801AA188[0x3E / 2], lbl_801AA188[0x38 / 2], lbl_801AA188[0x40 / 2], 2);
+    *(s32 *)((u8 *)&lbl_801AAFF8 + 0x44) = *(s16 *)((u8 *)lbl_801AA188 + 0x32);
     fn_8002FBC8(0);
-    fn_8003CE54(0, tbl->unk_4E, tbl->unk_36, tbl->unk_3E, tbl->unk_0C, tbl->unk_46, 0);
-    fn_8003CE54(1, tbl->unk_50, tbl->unk_38, tbl->unk_40, tbl->unk_0E, tbl->unk_48, 0);
+    fn_8003CE54(0, lbl_801AA188[0x4E / 2], lbl_801AA188[0x36 / 2], lbl_801AA188[0x3E / 2], lbl_801AA188[0xC / 2], lbl_801AA188[0x46 / 2], 0);
+    fn_8003CE54(1, lbl_801AA188[0x50 / 2], lbl_801AA188[0x38 / 2], lbl_801AA188[0x40 / 2], lbl_801AA188[0xE / 2], lbl_801AA188[0x48 / 2], 0);
     fn_8002306C(lbl_801AA12C);
     fn_80023140(lbl_801AA188);
     if (!(arg0 & 0x10)) {
@@ -59393,13 +59373,11 @@ static inline u32 fn_800ABDBC_alloc(Pool800AB8D0 *pool, u32 size) {
 void fn_800ABDBC(u16 arg0, f32 *p, f32 *q, s32 arg3, u32 arg4, s32 arg5, f32 *arg6, u16 arg7, f32 scale) {
     extern Pool800AB8D0 lbl_801AEEC0;
     extern u32 *lbl_801FF70C;
-    Pool800AB8D0 *pool = &lbl_801AEEC0;
+    s32 pad[2];
     u8 *r;
-    u32 *curp;
-    u32 cur, end;
     u32 n;
     u32 i;
-    s32 pad[2];
+    Pool800AB8D0 *pool = &lbl_801AEEC0;
     r = (u8 *)fn_800AB49C(3);
     if (r != 0) {
         *(f32 *)(r + 8) = p[0];
@@ -59410,16 +59388,7 @@ void fn_800ABDBC(u16 arg0, f32 *p, f32 *q, s32 arg3, u32 arg4, s32 arg5, f32 *ar
         *(s32 *)(r + 0x1C) = arg3;
         if ((arg7 & 0x200) && arg6 != 0) {
             n = (arg7 & 0x400) ? 1 : 4;
-            curp = &pool->cur;
-            cur = pool->cur;
-            end = cur + n * 8;
-            if (end - pool->start > 0x40000) {
-                cur = 0;
-            } else {
-                *curp = end;
-                pool->used = *curp - pool->start;
-            }
-            *(u32 *)(r + 0x20) = cur;
+            *(u32 *)(r + 0x20) = fn_800ABDBC_alloc(pool, n * 8);
             if (*(u32 *)(r + 0x20) == 0) {
                 r[6] = 0;
                 return;
