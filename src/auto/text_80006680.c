@@ -30282,6 +30282,7 @@ void fn_80042DA8(s32 arg0, f32 farg0, f32 farg1) {
     }
 }
 
+#pragma opt_common_subs off
 void fn_800430E8(s32 arg0) {
     extern u8 lbl_801A8C74[];
     extern f32 lbl_80200708, lbl_8020070C, lbl_8020074C, lbl_80200750, lbl_80200754, lbl_80200758, lbl_8020075C, lbl_80200760, lbl_80200764;
@@ -30296,7 +30297,7 @@ void fn_800430E8(s32 arg0) {
     f32 fn_80103BF4(void *);
     void fn_80103C50(void *, void *, void *);
     f32 spC4[3], spB4[4], spA8[3], sp9C[3], sp8C[4], sp80[3], sp74[3], sp68[3], sp5C[3], sp50[3], sp44[3], sp38[3], sp2C[3], sp20[3];
-    f32 pad[4];
+    f32 pad[5];
     f32 a, b, d, e, f;
     if (!(*(u32 *)arg0 & 0x20)) {
         if (lbl_8020070C != CG(0x50)) {
@@ -30354,8 +30355,8 @@ void fn_800430E8(s32 arg0) {
         fn_80103B7C(sp9C, sp9C, e * (lbl_80200708 - (lbl_80200750 * a)));
         fn_80103B58(arg0 + 0xB0, sp9C, (void *)(arg0 + 0xA4));
     }
-    b = d;
     d = lbl_8020070C;
+    b = d;
     if (CGI(0x24) & 8) b = (f32)((f64)b + lbl_80200728);
     if (CGI(0x24) & 4) b = (f32)((f64)b - lbl_80200728);
     if (CGI(0x24) & 1) d = (f32)((f64)d - lbl_80200728);
@@ -30379,7 +30380,7 @@ void fn_800430E8(s32 arg0) {
         fn_80103B34((void *)(arg0 + 0xA4), sp8C, (void *)(arg0 + 0xA4));
     }
 }
-
+#pragma opt_common_subs reset
 void fn_80043614(f32 *out, f32 *a, f32 *b, s32 t0, s32 t1, s32 mode, s32 t)
 {
     f32 u;
@@ -48017,6 +48018,7 @@ void fn_8008B22C(void) {
 
 s32 fn_8008B284(s32 *arg0, u32 arg1) {
     extern s32 lbl_801FF608;
+    extern u8 lbl_80188450[];
     extern void fn_80008924(const char *, ...);
     extern void fn_800085D0(void);
     extern void fn_8008C63C(void);
@@ -48033,6 +48035,7 @@ s32 fn_8008B284(s32 *arg0, u32 arg1) {
     extern void fn_8008DA5C(s32);
     extern void fn_8008DB0C(void);
     extern void fn_8008DBD8(s32);
+    char *s = (char *)lbl_80188450;
 
     if (arg1 != 0) {
         if (arg1 & 1) {
@@ -48050,16 +48053,16 @@ s32 fn_8008B284(s32 *arg0, u32 arg1) {
             lbl_801FF608 = (lbl_801FF608 >= 10) ? 0 : lbl_801FF608 + 1;
         }
         switch (lbl_801FF608) {
-        case 0: fn_80008924("mode : CHR1P\n\n"); break;
-        case 2: fn_80008924("mode : CHR1_2P\n\n"); break;
-        case 3: fn_80008924("mode : NAME1P\n\n"); break;
-        case 4: fn_80008924("mode : NAME2P\n\n"); break;
-        case 5: fn_80008924("mode : NAME1_2P\n\n"); break;
-        case 6: fn_80008924("mode : PLATE1P\n\n"); break;
-        case 7: fn_80008924("mode : PLATE2P\n\n"); break;
-        case 8: fn_80008924("mode : PLATE1_2P\n\n"); break;
-        case 9: fn_80008924("mode : STAGE\n\n"); break;
-        case 10: fn_80008924("mode : CAMERA\n\n"); break;
+        case 0: fn_80008924(s + 0x30); break;
+        case 2: fn_80008924(s + 0x40); break;
+        case 3: fn_80008924(s + 0x54); break;
+        case 4: fn_80008924(s + 0x64); break;
+        case 5: fn_80008924(s + 0x74); break;
+        case 6: fn_80008924(s + 0x88); break;
+        case 7: fn_80008924(s + 0x9C); break;
+        case 8: fn_80008924(s + 0xB0); break;
+        case 9: fn_80008924(s + 0xC4); break;
+        case 10: fn_80008924(s + 0xD4); break;
         }
         switch (lbl_801FF608) {
         case 0: fn_8008C63C(); break;
