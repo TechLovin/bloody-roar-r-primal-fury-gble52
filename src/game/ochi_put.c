@@ -770,7 +770,7 @@ void fn_800915B8(F915Obj *obj) {
     GXSetTevAlphaOp(0, 0, 0, 0, 0, 0);
     GXSetTevColorIn(0, 0xF, 2, 8, 0xF);
     GXSetTevAlphaIn(0, 7, 6, 4, 7);
-    GXSetTevColor(1, *(TevColor915 *)&lbl_801FEAF0);
+    GXSetTevColor(1, lbl_801FEAF0);
     GXSetZMode(1, 7, 0);
     PSMTXIdentity(tmtx);
     GXLoadTexMtxImm(tmtx, 0x1E, 1);
