@@ -208,9 +208,9 @@ static inline f32 randRange_E4C50(f32 hi, f32 lo) {
 }
 
 /* Random value between hi * ratio and hi. */
-static inline f32 randScaled_E4C50(f32 hi, f32 ratio) {
+static inline f32 randScaled_E4C50(f32 ratio, f32 hi) {
     f32 lo = hi * ratio;
-    return randRange_E4C50(hi, lo);
+    return lo + ((hi - lo) * (f32)(s32)HSD_Rand()) / 65536.0f;
 }
 
 /* Random value from 0 up to 1. */
@@ -582,8 +582,9 @@ void *fn_800E4768(void *p0, void *p1, void *p2) {
         pt = parent->points;
         advancePoints_E4C50(&pt, &prev, param->count - 1);
         {
-            BoltPoint *src = pt->self;
+            BoltPoint *src;
             first = bolt->points->self;
+            src = pt->self;
             first->pos.x = src->pos.x;
             first->pos.y = src->pos.y;
             first->pos.z = src->pos.z;
