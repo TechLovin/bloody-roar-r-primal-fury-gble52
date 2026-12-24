@@ -461,45 +461,49 @@ static inline void getTranslate(f32 (*m)[4], F2V *v) {
     v->z = m[2][3];
 }
 
+static inline void sendEvent(char *p, s32 arg) {
+    *(s32 *)(lbl_801A8D78 + 0x60) = 12;
+    *(s32 *)(lbl_801A8D78 + 0x64) = arg;
+    *(s32 *)(lbl_801A8D78 + 0x68) = *(s32 *)(p + 4);
+    fn_800083E8(0x200);
+}
+
 s32 fn_8001B978(void *arg0) {
-    s32 fn_800474AC(f32 *, f32 *, s32);
+    s32 fn_800474AC(F2V *, f32 *, s32);
     f32 fn_80047458(M2C_UNK);
+    char *p = arg0;
     s32 res;
     s32 ret = 0;
     s32 was;
     s32 ok = 3;
     u32 old0;
-    char *p = arg0;
-    s32 extra;
-    f32 out;
-    f32 v[3];
-    s32 pad[10];
     f32 best;
-    u32 old124 = *(u32 *)(p + 0x124);
-    f32 *m;
-    was = old124 & 0x80000;
-    *(u32 *)(p + 0x124) = old124 & ~0x80000;
-    m = (f32 *)(*(char **)(*(char **)(*(char **)(p + 0x108) + 0x38) + 0x42C) + 0x44);
-    v[0] = m[3]; v[1] = m[7]; v[2] = m[11];
-    v[1] = v[1] + 10.0;
-    if (fn_800474AC(v, &out, 0) == 0) {
+    f32 out;
+    F2V v;
+
+    was = *(u32 *)(p + 0x124) & 0x80000;
+    *(u32 *)(p + 0x124) &= ~0x80000;
+    getTranslate((f32 (*)[4])(*(char **)(*(char **)(*(char **)(p + 0x108) + 0x38) + 0x42C) + 0x44), &v);
+    v.y += 10.0;
+    if (fn_800474AC(&v, &out, 0) == 0) {
         ok = 0;
         *(f32 *)(p + 0x154) = out;
     } else {
         best = out;
     }
-    m = (f32 *)(*(char **)(*(char **)(*(char **)(p + 0x108) + 0x38) + 0x2C4) + 0x44);
-    v[0] = m[3]; v[1] = m[7]; v[2] = m[11];
-    v[1] = v[1] + 10.0;
-    if (fn_800474AC(v, &out, 0) == 0) {
+    getTranslate((f32 (*)[4])(*(char **)(*(char **)(*(char **)(p + 0x108) + 0x38) + 0x2C4) + 0x44), &v);
+    v.y += 10.0;
+    if (fn_800474AC(&v, &out, 0) == 0) {
         ok = 0;
         *(f32 *)(p + 0x154) = out;
     } else {
         best = out;
     }
-    v[0] = *(f32 *)(p + 0x17C); v[1] = *(f32 *)(p + 0x180); v[2] = *(f32 *)(p + 0x184);
-    v[1] = v[1] + 10.0;
-    res = fn_800474AC(v, &out, 1);
+    v.x = *(f32 *)(p + 0x17C);
+    v.y = *(f32 *)(p + 0x180);
+    v.z = *(f32 *)(p + 0x184);
+    v.y += 10.0;
+    res = fn_800474AC(&v, &out, 1);
     if (!(res & 1)) {
         ok = 0;
         *(f32 *)(p + 0x154) = out;
@@ -507,7 +511,7 @@ s32 fn_8001B978(void *arg0) {
         best = out;
     }
     old0 = *(u32 *)p;
-    *(u32 *)p = old0 & ~0x1F8000;
+    *(u32 *)p &= ~0x1F8000;
     if (res & 0x1000) {
         if (!(old0 & 0x8000)) {
             *(s32 *)(lbl_801A8D78 + 0x60) = 12;
