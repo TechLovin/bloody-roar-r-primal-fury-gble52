@@ -1528,6 +1528,49 @@ u32 *fn_800CD738(void *unused, s32 *ctx, u32 *ip) {
     return ip;
 }
 
+static inline void fx_vec_copy(FxVec *dst, FxVec *src) {
+    dst->x = src->x;
+    dst->y = src->y;
+    dst->z = src->z;
+}
+
+static inline void fx_vec_sum(FxVec *a, FxVec *b, FxVec *out) {
+    out->x = a->x + b->x;
+    out->y = a->y + b->y;
+    out->z = a->z + b->z;
+}
+
+static inline void fx_vec_sub(FxVec *a, FxVec *b, FxVec *out) {
+    out->x = a->x - b->x;
+    out->y = a->y - b->y;
+    out->z = a->z - b->z;
+}
+
+static inline void fx_vec_mul(FxVec *a, FxVec *b, FxVec *out) {
+    out->x = a->x * b->x;
+    out->y = a->y * b->y;
+    out->z = a->z * b->z;
+}
+
+static inline void fx_vec_scale(FxVec *in, FxVec *out, f32 s) {
+    out->x = in->x * s;
+    out->y = in->y * s;
+    out->z = in->z * s;
+}
+
+static inline void fx_vec_normalize(FxVec *in, FxVec *out) {
+    f32 len = PSVECMag(in);
+    if (0.0f != len) {
+        fx_vec_scale(in, out, 1.0f / len);
+    }
+}
+
+static inline void fx_vec_lerp(FxVec *a, FxVec *b, FxVec *out, f32 t) {
+    out->x = t * (b->x - a->x) + a->x;
+    out->y = t * (b->y - a->y) + a->y;
+    out->z = t * (b->z - a->z) + a->z;
+}
+
 u32 *fn_800CBBE4();
 u32 *fn_800CBD24(void *, u32 ***, u32 **, u32 *);
 u32 *fn_800CDC48(void *unused, void *ctx, u32 *p) {
