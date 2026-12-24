@@ -1215,7 +1215,6 @@ fail:
 #pragma dont_inline off
 s32 MCCCheckAsyncDone(void) {
     extern s32 lbl_801FFC0C;
-    extern u16 lbl_801FFC18;
     extern s32 LoadChannelInfo(void *);
     Slot801D1120 *base = lbl_801D1120;
     u32 st;
