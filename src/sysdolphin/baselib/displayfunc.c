@@ -118,32 +118,6 @@ static inline f32 sqrt_inl(f32 d) {
     return d;
 }
 
-static inline f32 sqrt_inl_c(f32 d) {
-    volatile f32 y;
-    if (d > lbl_80201C20) {
-        f64 r = __frsqrte(d);
-        r = lbl_80201C28 * r * (lbl_80201C30 - ((f64) d * (r * r)));
-        r = lbl_80201C28 * r * (lbl_80201C30 - ((f64) d * (r * r)));
-        r = lbl_80201C28 * r * (lbl_80201C30 - ((f64) d * (r * r)));
-        y = (f32) ((f64) d * r);
-        return y;
-    }
-    return d;
-}
-
-static inline f32 sqrt_inl_b(f32 d) {
-    volatile f32 y;
-    if (d > lbl_80201C20) {
-        f64 r = __frsqrte(d);
-        r = lbl_80201C28 * r * (lbl_80201C30 - ((f64) d * (r * r)));
-        r = lbl_80201C28 * r * (lbl_80201C30 - ((f64) d * (r * r)));
-        r = lbl_80201C28 * r * (lbl_80201C30 - ((f64) d * (r * r)));
-        y = (f32) ((f64) d * r);
-        return y;
-    }
-    return d;
-}
-
 static inline f32 mtx_col_len(f32 *m, s32 col) {
     return sqrt_inl(m[col + 8] * m[col + 8] + (m[col + 4] * m[col + 4] + m[col] * m[col]));
 }
