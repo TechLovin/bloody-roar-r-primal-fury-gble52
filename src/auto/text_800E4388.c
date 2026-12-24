@@ -5,7 +5,7 @@ typedef struct FxSegA {
     u32 flags; u8 pad4[0x34]; f32 **nodes; f32 *unk3C; f32 *lens; s16 count; u8 pad46[4]; s16 unk4A; u8 pad4C[0xC]; f32 unk58; f32 unk5C;
 } FxSegA;
 typedef struct FxSegB {
-    s16 unk0; s16 unk2; u8 pad4[0x10]; f32 unk14; f32 unk18; s32 unk1C; f32 *unk20; f32 *unk24; f32 *unk28; f32 unk2C; f32 unk30; f32 unk34; s16 *unk38; s16 unk3C; s16 unk3E; s16 unk40;
+    s16 unk0; s16 unk2; u8 pad4[0x10]; f32 unk14; f32 unk18; u32 unk1C; f32 *unk20; f32 *unk24; f32 *unk28; f32 unk2C; f32 unk30; f32 unk34; s16 *unk38; s16 unk3C; s16 unk3E; s16 unk40;
 } FxSegB;
 extern f32 PSVECMag(void *);
 extern f32 lbl_80201504;
