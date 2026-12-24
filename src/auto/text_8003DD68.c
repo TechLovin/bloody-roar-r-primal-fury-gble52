@@ -504,13 +504,13 @@ void fn_8003E984(FnObjA *a, FnObjA *b, FnObjB *c) {
 }
 
 s32 fn_8003EAFC(s32 idx, s32 unused) {
-    extern u8 lbl_801ABBE8[];
-    u8 *t = lbl_801ABBE8;
-    FnObj *a = ((FnA *)&lbl_801AAFF8)->unk668;
+    extern FnEnt lbl_801ABBE8[];
+    FnEnt *e = &lbl_801ABBE8[idx];
+    FnEnt *tbl = lbl_801ABBE8;
     FnObj *b = ((FnA *)&lbl_801AAFF8)->unk66C;
-    FnSub2C *c = ((FnD *)t)->unk440->unk2C;
-    FnEnt *e = (FnEnt *)(t + idx * 0xd0);
-    FnC *p = (FnC *)(t + 0x410);
+    FnObj *a = ((FnA *)&lbl_801AAFF8)->unk668;
+    FnSub2C *c = ((FnD *)lbl_801ABBE8)->unk440->unk2C;
+    FnC *p = (FnC *)((char *)lbl_801ABBE8 + 0x410);
 
     if (a->unk14C) fn_8001708C((s32)a->unk14C, 0);
     if (a->unk150) fn_8001708C((s32)a->unk150, 0);
@@ -518,31 +518,31 @@ s32 fn_8003EAFC(s32 idx, s32 unused) {
     if ((a->unk20 & 0xF) == 0) {
         CPR(e->unk1C, e->unk10, a->unk48);
         CPR(e->unk34, e->unk28, a->unk50);
-        CPR(e->unk20, *(void **)(t + 0x284), a->unk78);
-        CPR(e->unk38, *(void **)(t + 0x29c), a->unk80);
+        CPR(e->unk20, tbl[3].unk14, a->unk78);
+        CPR(e->unk38, tbl[3].unk2C, a->unk80);
         if (a->unkD8 && a->unk48 != a->unkD8) {
-            CPR(e->unk24, *(void **)(t + 0x288), a->unkD8);
-            CPR(e->unk3C, *(void **)(t + 0x2a0), a->unkE0);
+            CPR(e->unk24, tbl[3].unk18, a->unkD8);
+            CPR(e->unk3C, tbl[3].unk30, a->unkE0);
         }
     } else if (a->unk108 == a->unk48) {
-        CPR(e->unk1C, e->unk10, a->unk108);
+        CPR(e->unk1C, e->unk10, a->unk48);
         CPR(e->unk34, e->unk28, a->unk50);
-        CPR(e->unk20, *(void **)(t + 0x284), a->unk78);
-        CPR(e->unk38, *(void **)(t + 0x29c), a->unk80);
+        CPR(e->unk20, tbl[3].unk14, a->unk78);
+        CPR(e->unk38, tbl[3].unk2C, a->unk80);
     } else if (a->unk108 == a->unk78) {
-        CPR(e->unk1C, *(void **)(t + 0x280), a->unk108);
-        CPR(e->unk34, *(void **)(t + 0x298), a->unk50);
+        CPR(e->unk1C, tbl[3].unk10, a->unk48);
+        CPR(e->unk34, tbl[3].unk28, a->unk50);
         CPR(e->unk20, e->unk14, a->unk78);
         CPR(e->unk38, e->unk2C, a->unk80);
         if (a->unkD8 && a->unk48 != a->unkD8) {
-            CPR(e->unk24, *(void **)(t + 0x288), a->unkD8);
-            CPR(e->unk3C, *(void **)(t + 0x2a0), a->unkE0);
+            CPR(e->unk24, tbl[3].unk18, a->unkD8);
+            CPR(e->unk3C, tbl[3].unk30, a->unkE0);
         }
     } else {
-        CPR(e->unk1C, *(void **)(t + 0x280), a->unk108);
-        CPR(e->unk34, *(void **)(t + 0x298), a->unk50);
-        CPR(e->unk20, *(void **)(t + 0x284), a->unk78);
-        CPR(e->unk38, *(void **)(t + 0x29c), a->unk80);
+        CPR(e->unk1C, tbl[3].unk10, a->unk48);
+        CPR(e->unk34, tbl[3].unk28, a->unk50);
+        CPR(e->unk20, tbl[3].unk14, a->unk78);
+        CPR(e->unk38, tbl[3].unk2C, a->unk80);
         CPR(e->unk24, e->unk18, a->unkD8);
         CPR(e->unk3C, e->unk30, a->unkE0);
     }
@@ -555,31 +555,31 @@ s32 fn_8003EAFC(s32 idx, s32 unused) {
     if ((b->unk20 & 0xF) == 0) {
         CPR(e->unk6C, e->unk60, b->unk48);
         CPR(e->unk84, e->unk78, b->unk50);
-        CPR(e->unk70, *(void **)(t + 0x2d4), b->unk78);
-        CPR(e->unk88, *(void **)(t + 0x2ec), b->unk80);
+        CPR(e->unk70, tbl[3].unk64, b->unk78);
+        CPR(e->unk88, tbl[3].unk7C, b->unk80);
         if (b->unkD8 && b->unk48 != b->unkD8) {
-            CPR(e->unk74, *(void **)(t + 0x2d8), b->unkD8);
-            CPR(e->unk8C, *(void **)(t + 0x2f0), b->unkE0);
+            CPR(e->unk74, tbl[3].unk68, b->unkD8);
+            CPR(e->unk8C, tbl[3].unk80, b->unkE0);
         }
     } else if (b->unk108 == b->unk48) {
-        CPR(e->unk6C, e->unk60, b->unk108);
+        CPR(e->unk6C, e->unk60, b->unk48);
         CPR(e->unk84, e->unk78, b->unk50);
-        CPR(e->unk70, *(void **)(t + 0x2d4), b->unk78);
-        CPR(e->unk88, *(void **)(t + 0x2ec), b->unk80);
+        CPR(e->unk70, tbl[3].unk64, b->unk78);
+        CPR(e->unk88, tbl[3].unk7C, b->unk80);
     } else if (b->unk108 == b->unk78) {
-        CPR(e->unk6C, *(void **)(t + 0x2d0), b->unk108);
-        CPR(e->unk84, *(void **)(t + 0x2e8), b->unk50);
+        CPR(e->unk6C, tbl[3].unk60, b->unk48);
+        CPR(e->unk84, tbl[3].unk78, b->unk50);
         CPR(e->unk70, e->unk64, b->unk78);
         CPR(e->unk88, e->unk7C, b->unk80);
         if (b->unkD8 && b->unk48 != b->unkD8) {
-            CPR(e->unk74, *(void **)(t + 0x2d8), b->unkD8);
-            CPR(e->unk8C, *(void **)(t + 0x2f0), b->unkE0);
+            CPR(e->unk74, tbl[3].unk68, b->unkD8);
+            CPR(e->unk8C, tbl[3].unk80, b->unkE0);
         }
     } else {
-        CPR(e->unk6C, *(void **)(t + 0x2d0), b->unk108);
-        CPR(e->unk84, *(void **)(t + 0x2e8), b->unk50);
-        CPR(e->unk70, *(void **)(t + 0x2d4), b->unk78);
-        CPR(e->unk88, *(void **)(t + 0x2ec), b->unk80);
+        CPR(e->unk6C, tbl[3].unk60, b->unk48);
+        CPR(e->unk84, tbl[3].unk78, b->unk50);
+        CPR(e->unk70, tbl[3].unk64, b->unk78);
+        CPR(e->unk88, tbl[3].unk7C, b->unk80);
         CPR(e->unk74, e->unk68, b->unkD8);
         CPR(e->unk8C, e->unk80, b->unkE0);
     }
