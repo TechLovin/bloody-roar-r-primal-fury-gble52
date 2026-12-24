@@ -460,9 +460,6 @@ void fn_8001CAB4(u8 *a, s32 b, s32 c) {
     else z = (F5A4(s32, 0x800) << 8) / F5A4(s32, 0x218);
     switch (F5A4(s32, 0x7F4)) {
     case -1:
-        switch (b) {
-        case 10: break;
-        }
         break;
     case 6:
         switch (b) {
