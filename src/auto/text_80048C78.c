@@ -12,7 +12,6 @@ extern u8 lbl_80200009;
 extern f32 PSVECMag(void *);
 extern u32 HSD_Rand();
 extern f32 PSVECMag(void *);
-extern s32 fn_80048C78(void *, void *, s32);
 extern f32 PSVECMag(void *);
 extern f32 PSVECMag(void *);
 typedef struct LstHead { s32 pad0; s32 pad4; struct LstNode *list; struct LstEnt *res; s32 cnt; } LstHead;
