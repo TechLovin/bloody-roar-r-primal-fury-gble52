@@ -80,11 +80,11 @@ typedef struct FxOwner {
 } FxOwner;
 typedef u32 *(*FxOp)(FxOwner *, FxScript *, u32 *);
 
-/* GUESS: inlined in fn_800CBF98; index of the first script that isn't running */
-static inline s32 fxFirstIdle(FxOwner *owner) {
-    s32 i;
-    for (i = 0; i < owner->scriptCount; i++) {
+/* GUESS: inlined in fn_800CBF98; index of the first script from i on that isn't running */
+static inline s32 fxNextIdle(FxOwner *owner, s32 i) {
+    while (i < owner->scriptCount) {
         if (owner->scripts[i]->pc == NULL) break;
+        i++;
     }
     return i;
 }
@@ -527,52 +527,38 @@ void fn_800CB28C(void *arg0)
 {
     s32 *e;
     s32 *node;
-    f32 zero = 0.0f;
     for (node = *(s32 **)((char *)arg0 + 8); (e = (s32 *)node[0]) != (s32 *)1; node = (s32 *)node[2]) {
         switch (*(s16 *)e) {
-        case 0: {
-            f32 *p = (f32 *)EP(0x1C);
-            p[0] += EF(0x10); p[1] += EF(0x14); p[2] += EF(0x18);
+        case 0:
+            fx_vec_add(EP(0x1C), (FxVec *)&EF(0x10));
             if ((EI(0x20) -= 1) == 0) release_entry_l(e);
             break;
-        }
-        case 1: {
-            s32 *p = (s32 *)EP(0x14);
-            *p += EI(0x10);
+        case 1:
+            *(s32 *)EP(0x14) += EI(0x10);
             if ((EI(0x18) -= 1) == 0) release_entry_l(e);
             break;
-        }
-        case 2: {
-            f32 *p = (f32 *)EP(0x14);
-            *p += EF(0x10);
+        case 2:
+            *(f32 *)EP(0x14) += EF(0x10);
             if ((EI(0x18) -= 1) == 0) release_entry_l(e);
             break;
-        }
-        case 3: {
-            s32 *p = (s32 *)EP(0x18);
-            *p += EI(0x10);
+        case 3:
+            *(s32 *)EP(0x18) += EI(0x10);
             EI(0x10) += EI(0x14);
             if ((EI(0x1C) -= 1) == 0) release_entry_l(e);
             break;
-        }
-        case 4: {
-            f32 *p = (f32 *)EP(0x18);
-            *p += EF(0x10);
+        case 4:
+            *(f32 *)EP(0x18) += EF(0x10);
             EF(0x10) += EF(0x14);
             if ((EI(0x1C) -= 1) == 0) release_entry_l(e);
             break;
-        }
-        case 5: {
-            f32 *p = (f32 *)EP(0x28);
-            p[0] += EF(0x10); p[1] += EF(0x14); p[2] += EF(0x18);
-            EF(0x10) += EF(0x1C); EF(0x14) += EF(0x20); EF(0x18) += EF(0x24);
+        case 5:
+            fx_vec_add(EP(0x28), (FxVec *)&EF(0x10));
+            fx_vec_add((FxVec *)&EF(0x10), (FxVec *)&EF(0x1C));
             if ((EI(0x2C) -= 1) == 0) release_entry_l(e);
             break;
-        }
         case 6: {
             u8 *q;
-            EF(0x10) += EF(0x20); EF(0x14) += EF(0x24);
-            EF(0x18) += EF(0x28); EF(0x1C) += EF(0x2C);
+            fx_color_add((FxColor *)&EF(0x10), (FxColor *)&EF(0x20));
             q = (u8 *)EP(0x30);
             q[0] = (s32)EF(0x10); q[1] = (s32)EF(0x14);
             q[2] = (s32)EF(0x18); q[3] = (s32)EF(0x1C);
@@ -586,26 +572,26 @@ void fn_800CB28C(void *arg0)
             ((f32 *)EP(0x2C))[11] = EF(0x1C) * *(f32 *)((char *)lbl_801FF46C + ((EI(0x20) + 2) & 0xFFFC)) + EF(0x18);
             if ((EI(0x30) -= 1) == 0) release_entry_l(e);
             break;
-        case 8: {
-            f32 *p = (f32 *)EP(0x28);
-            p[3] += EF(0x10); p[7] += EF(0x14); p[11] += EF(0x18);
-            EF(0x10) += EF(0x1C); EF(0x14) += EF(0x20); EF(0x18) += EF(0x24);
+        case 8:
+            fx_mtx_add_pos(EP(0x28), (FxVec *)&EF(0x10));
+            fx_vec_add((FxVec *)&EF(0x10), (FxVec *)&EF(0x1C));
             if ((EI(0x2C) -= 1) == 0) release_entry_l(e);
             break;
-        }
         case 9: {
-            f32 *p = (f32 *)EP(0x40);
-            p[3] += EF(0x28); p[7] += EF(0x2C); p[11] += EF(0x30);
-            EF(0x28) += EF(0x34); EF(0x2C) += EF(0x38); EF(0x30) += EF(0x3C);
+            f32 *y;
+            fx_mtx_add_pos(EP(0x40), (FxVec *)&EF(0x28));
+            fx_vec_add((FxVec *)&EF(0x28), (FxVec *)&EF(0x34));
             EF(0x2C) -= EF(0x20);
-            p = (f32 *)EP(0x40) + 7;
-            if (*p - EF(0x18) < EF(0x1C)) {
-                void *ptr;
-                *p = EF(0x1C) + EF(0x18);
-                if (EF(0x2C) < zero) {
-                    EF(0x2C) = EF(0x2C) * -EF(0x24);
-                    for (ptr = EP(0x14); ptr != 0;
-                         ptr = (*(void *(**)(void *, void *, void *))(lbl_8019A980 + ((*(u32 *)ptr >> 22 & 0xFF) << 2)))(((void **)EP(0x10))[0x54 / 4], EP(0x10), ptr)) {
+            y = (f32 *)EP(0x40) + 7;
+            if (*y - EF(0x18) < EF(0x1C)) {
+                *y = EF(0x1C) + EF(0x18);
+                if (EF(0x2C) < 0.0f) {
+                    u32 *pc;
+                    EF(0x2C) *= -EF(0x24);
+                    pc = EP(0x14);
+                    while (pc != NULL) {
+                        FxScript *script = EP(0x10);
+                        pc = (*(FxOp *)(lbl_8019A980 + (*pc >> 22 & 0x3FC)))(*(FxOwner **)script->pad54, script, pc);
                     }
                 }
             }
@@ -840,14 +826,10 @@ u32 *fn_800CBF98(FxOwner *a, FxScript *b, u32 *p) {
         p = NULL;
         break;
     case 1:
-        i = 0;
         b->pc = NULL;
         b->handler = NULL;
         b->loopStart = NULL;
-        for (; i < a->scriptCount; i++) {
-            if (a->scripts[i]->pc == NULL) break;
-        }
-        if (i == 0) {
+        if (fxFirstIdle(a) == 0) {
             a->state = 0xF0;
         }
         p = NULL;
@@ -915,9 +897,9 @@ u32 *fn_800CBF98(FxOwner *a, FxScript *b, u32 *p) {
         a->scripts[*x]->pc = (u32 *)((u8 *)r + *r);
         break;
     case 9:
-        q = (u32 *)((u8 *)p + p[1]);
-        b->handler = q + 1;
-        p += 2;
+        p++;
+        b->handler = (u32 *)((u8 *)p + *p);
+        p++;
         break;
     case 10:
         b->handler = NULL;
@@ -997,9 +979,8 @@ u32 *fn_800CBF98(FxOwner *a, FxScript *b, u32 *p) {
         r = fn_800CBBE4((s32 *)b, &x, p);
         hi = (*r >> 16) & 0xFF;
         lo = *r & 0xFF;
-        v = *x;
-        i = v;
-        if (v < 0) {
+        i = *x;
+        if (*x < 0) {
             n = a->modelCount;
             i = 0;
         } else {
@@ -2120,30 +2101,18 @@ u32 *fn_800D80D4(u8 *arg0, u8 *arg1, u32 *arg2) {
         }
         for (; i < end; i++) {
             if (obj->slots[i]->hit == NULL) {
-                f32 (*mtx)[4];
-                hit = (D8Hit *)fl_pop(lbl_801FF834);
+                hit = (D8Hit *)*lbl_801FF834;
+                if (hit == NULL) {
+                    hit = NULL;
+                } else {
+                    *lbl_801FF834 = *(s32 **)hit;
+                    hit = (D8Hit *)((s32 *)hit + 1);
+                }
                 if (hit == NULL) {
                     return r + 2;
                 }
-                hit->unk8 = 0;
-                hit->mtx = NULL;
-                hit->unkC = 0;
-                hit->unk10.x = 0.0f;
-                hit->unk10.y = 0.0f;
-                hit->unk10.z = 0.0f;
-                mtx = obj->slots[i]->model->joints[joint].mtx;
-                hit->flags = 4;
-                if (0.0f == (f32)size) {
-                    hit->flags |= 0x400;
-                }
-                hit->flags |= 0x800;
-                if (mtx != NULL) {
-                    hit->mtx = mtx;
-                }
-                hit->unk20.x = 0.0f;
-                hit->unk20.y = 0.0f;
-                hit->unk20.z = 0.0f;
-                hit->unk2C = (f32)size;
+                d8_hit_clear(hit);
+                d8_hit_set(hit, obj->slots[i]->model->joints[joint].mtx, size);
                 obj->slots[i]->hit = hit;
             }
         }
@@ -2188,7 +2157,6 @@ u32 *fn_800D80D4(u8 *arg0, u8 *arg1, u32 *arg2) {
         s32 *d;
         D8Fighter *atk;
         D8Fighter *def;
-        u32 hittable;
         u32 guard;
         s32 i;
         arg2 = fn_800CBD24(arg1, (u32 ***)&a, (u32 **)&b, arg2);
@@ -2196,9 +2164,7 @@ u32 *fn_800D80D4(u8 *arg0, u8 *arg1, u32 *arg2) {
         arg2 = fn_800CBBE4((s32 *)arg1, &d, arg2);
         def = (D8Fighter *)*c;
         atk = (D8Fighter *)*d;
-        hittable = d8_is_hittable(atk);
-        guard = def->flags12C & 0x1000;
-        if (hittable && !guard) {
+        if (d8_is_hittable(atk) && !(def->flags12C & 0x1000)) {
             return arg2;
         }
         *(s32 *)(arg1 + 0x58) = 0;
