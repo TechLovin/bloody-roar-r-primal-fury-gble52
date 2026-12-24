@@ -839,8 +839,7 @@ void expEvaluate(void *arg0, s32 arg1, s32 arg2, Cb801551AC arg3) {
 }
 
 f32 dummy_func(void) {
-    extern f32 lbl_80201D4C;
-    return lbl_80201D4C;
+    return 0.0f;
 }
 
 void HSD_RvalueRemoveAll(void **arg0) {
