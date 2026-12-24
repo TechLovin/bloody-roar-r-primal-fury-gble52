@@ -503,6 +503,7 @@ static inline BOOL spawnEffectByType(u8 *a, s32 b, s32 x, s32 y, s32 z, s32 c) {
         }
         break;
     }
+    return TRUE;
 }
 
 void fn_8001CAB4(u8 *a, s32 b, s32 c) {
