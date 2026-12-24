@@ -3832,8 +3832,10 @@ s32 fn_800F6188(void *p, s32 len, u32 type) {
 
     if (type != 0) {
         data = 0;
-        for (i = 0; i < len; i++) {
+        i = 0;
+        while (i < len) {
             data |= buf[i] << ((3 - i) * 8);
+            i++;
         }
         __EXIRegs68[0x38 / 4] = data;
     }
@@ -8218,10 +8220,10 @@ u32 fn_800FFCD0(void) {
     volatile u32 *hw = __SIRegs64;
     volatile u32 *csr = &__SIRegs64[13];
     u32 sr;
+    u32 *lp;
     u32 i;
     u32 rLen;
     u8 *in;
-    u32 *lp;
     sr = hw[14];
     *csr = (*csr | 0x80000000) & ~1;
     if ((s32)si->pad != -1) {
@@ -9133,6 +9135,7 @@ void fn_80101E60(void *a0, void *a1, void *a2, void *a3, void *a4) {
     u32 *arg2 = a2;
     u32 *arg3 = a3;
     u32 *arg4 = a4;
+    u8 *regs = (u8 *)&lbl_801D0B00;
     s32 temp_r31;
     u32 var_r10;
     u32 tmp;
@@ -9193,29 +9196,29 @@ void fn_80101E60(void *a0, void *a1, void *a2, void *a3, void *a4) {
         *arg3 = (u32) *arg3 >> 5U;
         *arg4 = (u32) *arg4 >> 5U;
     }
-    M2C_FIELD(&lbl_801D0B00, s16 *, 0x1E) = (s16) *arg1;
+    *(s16 *)(regs + 0x1E) = (s16) *arg1;
     lbl_801FFA34 = lbl_801FFA34;
     lbl_801FFA30 |= 0x10000;
-    M2C_FIELD(&lbl_801D0B00, s16 *, 0x1C) = (s16) ((var_r10 << 0xC) | (((u32) *arg1 >> 0x10U) | (arg0->unk3C << 8)));
+    *(s16 *)(regs + 0x1C) = (s16) ((var_r10 << 0xC) | (((u32) *arg1 >> 0x10U) | (arg0->unk3C << 8)));
     lbl_801FFA34 = lbl_801FFA34;
     lbl_801FFA30 |= 0x20000;
-    M2C_FIELD(&lbl_801D0B00, s16 *, 0x26) = (s16) *arg2;
+    *(s16 *)(regs + 0x26) = (s16) *arg2;
     lbl_801FFA34 = lbl_801FFA34;
     lbl_801FFA30 |= 0x1000;
-    M2C_FIELD(&lbl_801D0B00, s16 *, 0x24) = (s16) ((u32) *arg2 >> 0x10U);
+    *(s16 *)(regs + 0x24) = (s16) ((u32) *arg2 >> 0x10U);
     lbl_801FFA34 = lbl_801FFA34;
     lbl_801FFA30 |= 0x2000;
     if (arg0->unk44 != 0) {
-        M2C_FIELD(&lbl_801D0B00, s16 *, 0x22) = (s16) *arg3;
+        *(s16 *)(regs + 0x22) = (s16) *arg3;
         lbl_801FFA34 = lbl_801FFA34;
         lbl_801FFA30 |= 0x4000;
-        M2C_FIELD(&lbl_801D0B00, s16 *, 0x20) = (s16) ((u32) *arg3 >> 0x10U);
+        *(s16 *)(regs + 0x20) = (s16) ((u32) *arg3 >> 0x10U);
         lbl_801FFA34 = lbl_801FFA34;
         lbl_801FFA30 |= 0x8000;
-        M2C_FIELD(&lbl_801D0B00, s16 *, 0x2A) = (s16) *arg4;
+        *(s16 *)(regs + 0x2A) = (s16) *arg4;
         lbl_801FFA34 = lbl_801FFA34;
         lbl_801FFA30 |= 0x400;
-        M2C_FIELD(&lbl_801D0B00, s16 *, 0x28) = (s16) ((u32) *arg4 >> 0x10U);
+        *(s16 *)(regs + 0x28) = (s16) ((u32) *arg4 >> 0x10U);
         lbl_801FFA34 = lbl_801FFA34;
         lbl_801FFA30 |= 0x800;
     }
@@ -10062,7 +10065,7 @@ void fn_80104238(s32 arg0, s32 arg1, u32 arg2, s32 arg3) {
 extern volatile u32 DIRegs104[] : 0xCC006000;
 s32 fn_801042B8(s32 arg0, s32 arg1, u32 arg2, void (*arg3)(u32)) {
     extern s32 lbl_801D0C48[];
-    extern u32 lbl_801FFA84;
+    extern volatile u32 lbl_801FFA84;
     extern s32 lbl_801FEF50;
     extern s32 lbl_801FFAA4;
     extern s64 lbl_801FFA90;
@@ -12641,7 +12644,7 @@ extern u32 lbl_801FFB28;
     lbl_801FEF78 = __cntlzw(lbl_801FFB28); \
     if (lbl_801FEF78 != 0x20) { \
         lbl_801FFB28 &= ~(0x80000000U >> lbl_801FEF78); \
-        memset(&((b) + lbl_801FEF78 * 0xC)[0x10], 0, 0xC); \
+        memset((b) + lbl_801FEF78 * 0xC + 0x10, 0, 0xC); \
         fn_80101218(lbl_801FEF78, fn_80108944); \
     } \
 } while (0)
@@ -15610,12 +15613,12 @@ s32 fn_8010F6F8(u8 *arg0, s32 *arg1) {
     s32 bad = 0;
     s32 idx = 0;
     for (i = 0; i < 2; i++) {
-        s32 length = 0x1FFC;
         u8 *p = *(u8 **)(arg0 + 0x80) + ((i + 3) << 13);
-        u16 *f;
+        u16 *f = (u16 *)(p + 4);
         u16 sum, inv;
+        s32 length;
         bufs[i] = p;
-        f = (u16 *)p + 2;
+        length = 0x1FFC;
         length /= 2;
         inv = 0;
         sum = 0;
