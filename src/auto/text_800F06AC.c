@@ -13499,11 +13499,6 @@ void fn_8010984C(s32 idx, PadCmdOut *d, u32 *src) {
     extern u8 lbl_801D0E98[];
     extern u32 lbl_801FEF80;
     u8 *tbl;
-    s8 t;
-    u8 a;
-    u8 b;
-    u8 uv;
-    u8 ut;
     s32 q;
     d->a = (src[0] >> 16) & 0x3FFF;
     d->s2 = src[0] >> 8;
@@ -13558,22 +13553,16 @@ void fn_8010984C(s32 idx, PadCmdOut *d, u32 *src) {
         break;
     }
     d->s2 -= 0x80;
-    tbl = lbl_801D0E98 + idx * 12;
     d->s3 -= 0x80;
     d->s4 -= 0x80;
     d->s5 -= 0x80;
-    CLAMP2(s2, 2)
-    CLAMP2(s3, 3)
-    CLAMP2(s4, 4)
-    CLAMP2(s5, 5)
-    uv = tbl[6];
-    ut = d->u6;
-    if (ut < uv) ut = uv;
-    d->u6 = ut - uv;
-    uv = tbl[7];
-    ut = d->u7;
-    if (ut < uv) ut = uv;
-    d->u7 = ut - uv;
+    tbl = lbl_801D0E98 + idx * 12;
+    d->s2 = PadClampS8(d->s2, tbl[2]);
+    d->s3 = PadClampS8(d->s3, tbl[3]);
+    d->s4 = PadClampS8(d->s4, tbl[4]);
+    d->s5 = PadClampS8(d->s5, tbl[5]);
+    d->u6 = PadClampU8(d->u6, tbl[6]);
+    d->u7 = PadClampU8(d->u7, tbl[7]);
 }
 
 #pragma scheduling off
