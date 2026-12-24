@@ -1210,11 +1210,11 @@ s32 fn_80060C48(u8 *arg0, s32 arg1) {
 #pragma push
 #pragma opt_common_subs off
 s32 fn_80061018(u8 *arg0, void *arg1) {
+    s32 ret = 1;
     u8 *p = arg0 + 0xac;
     u8 *q;
     s32 v;
     if (*(u32 *)(arg0 + 0x1dc) & 2) {
-        s32 ret = 1;
         switch (*(u32 *)(p + 0x134)) {
         case 0:
             break;
@@ -1226,7 +1226,7 @@ s32 fn_80061018(u8 *arg0, void *arg1) {
         case 2:
             fn_8005E2F4(arg0, 0, 0, 0);
             *(s32 *)(p + 0x13c) = 2;
-            *(s32 *)(p + 0x134) = 1;
+            *(s32 *)(p + 0x134) = 2;
             fn_80068A00(arg0, 1);
             break;
         case 3:
@@ -1250,9 +1250,9 @@ s32 fn_80061018(u8 *arg0, void *arg1) {
                 if (fn_8005E130() != 0) {
                     fn_8005D224(5);
                     *(s32 *)((u8 *)lbl_801AA6A0 + 0x20) = 1;
-                    if (*(s32 *)((u8 *)lbl_801AA6A0 + 0x20) != 0) {
-                        fn_8008F00C();
-                    }
+                }
+                if (*(s32 *)((u8 *)lbl_801AA6A0 + 0x20) != 0) {
+                    fn_8008F00C();
                     *(u32 *)(p + 0x130) |= 8;
                     fn_800C045C(1);
                     fn_8008F5E8(0x203, 10, 0, 0);
@@ -1703,15 +1703,18 @@ s32 fn_8006342C(s32 arg0, s32 arg1) {
 
 s32 fn_80063D64(u8 *arg0, s32 arg1) {
     typedef struct H24 { u8 pad[0x24]; u32 f24; } H24;
-    typedef struct T63D64 { u8 pad0[0xD84]; s32 fD84[18]; s32 fDCC[18]; u8 fE14[18]; } T63D64;
 #define FLAGS (((H24 *)lbl_801AA12C)->f24)
-#define SKIP(i) (((i) == 4 && !(FLAGS & 8)) || (i) == 5 || ((i) == 7 && !(FLAGS & 4)) || ((i) == 9 && !(FLAGS & 1)) || ((i) == 14 && !(FLAGS & 2)))
+#define SKIP(i, f) (((i) == 4 && !((f) & 8)) || (i) == 5 || ((i) == 7 && !((f) & 4)) || ((i) == 9 && !((f) & 1)) || ((i) == 14 && !((f) & 2)))
+    Lbl80178CE8 *tbl = &lbl_80178CE8;
     B65 *b = (B65 *)(arg0 + 0xAC);
-    T63D64 *tbl = (T63D64 *)&lbl_80178CE8;
     O65 *o;
     s32 i, j, k;
+    u32 flags;
+    s32 *pos;
+    s32 *alpha;
+    u8 *show;
     for (i = 1; i < 18; i++) {
-        if (SKIP(i)) continue;
+        if (SKIP(i, FLAGS)) continue;
         o = b->a28[i + 4];
         if (i == arg1) {
             o->f5C = 0xFF8020FF;
@@ -1719,27 +1722,31 @@ s32 fn_80063D64(u8 *arg0, s32 arg1) {
             o->f5C = -1;
         }
     }
+    flags = FLAGS;
     do {
         arg1--;
         if (arg1 < 0) {
             arg1 = 17;
         }
-    } while (arg1 <= 0 || SKIP(arg1));
+    } while (arg1 <= 0 || SKIP(arg1, flags));
     for (i = 1; i < 18; i++) {
-        if (SKIP(i)) continue;
+        if (SKIP(i, FLAGS)) continue;
         j = arg1;
-        for (k = 0; k < 18; k++, j++) {
+        pos = tbl->unkD84;
+        alpha = tbl->unkDCC;
+        show = tbl->unkE14;
+        for (k = 0; k < 18; k++, pos++, alpha++, show++, j++) {
             if (j >= 18) {
                 j = 0;
             }
-            if (j == 0 || SKIP(j)) continue;
+            if (j == 0 || SKIP(j, FLAGS)) continue;
             o = b->a148[i][j];
-            o->f50 = tbl->fD84[k];
+            o->f50 = *pos;
             o->f58 = o->f54;
-            o->f60 = (o->f5C & ~0xFF) + tbl->fDCC[k];
+            o->f60 = (o->f5C & ~0xFF) + *alpha;
             o->f24 = o->f28 = 4;
             o->f8 |= 6;
-            if (tbl->fE14[k] != 0) {
+            if (*show != 0) {
                 o->f4 &= ~0x10000;
             } else {
                 o->f4 |= 0x10000;
@@ -1747,18 +1754,21 @@ s32 fn_80063D64(u8 *arg0, s32 arg1) {
         }
     }
     j = arg1;
-    for (k = 0; k < 18; k++, j++) {
+    pos = tbl->unkD84;
+    alpha = tbl->unkDCC;
+    show = tbl->unkE14;
+    for (k = 0; k < 18; k++, pos++, alpha++, show++, j++) {
         if (j >= 18) {
             j = 0;
         }
-        if (j == 0 || SKIP(j)) continue;
+        if (j == 0 || SKIP(j, FLAGS)) continue;
         o = b->aD4[j];
-        o->f50 = tbl->fD84[k];
+        o->f50 = *pos;
         o->f58 = o->f54;
-        o->f60 = (o->f5C & ~0xFF) + tbl->fDCC[k];
+        o->f60 = (o->f5C & ~0xFF) + *alpha;
         o->f24 = o->f28 = 4;
         o->f8 |= 6;
-        if (tbl->fE14[k] != 0) {
+        if (*show != 0) {
             o->f4 &= ~0x10000;
         } else {
             o->f4 |= 0x10000;
