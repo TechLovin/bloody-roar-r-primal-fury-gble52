@@ -710,9 +710,9 @@ static inline void dispFormAppSRT(HSD_Particle *p, u32 *form) {
     if ((p->kind & 0x100000) || (p->kind & 0x200000)) {
         f32 dx, dy;
         if (0.0f == projection[0]) {
+            Mtx pm;
             f32 lx, ly, lz;
             f32 w, lw;
-            f32 m00, m01, m02, m03, m10, m11, m12, m13;
             if (p->kind & 4) {
                 calcTornadoLastPos((u8 *) p, &lx, &ly, &lz);
             } else {
@@ -722,16 +722,16 @@ static inline void dispFormAppSRT(HSD_Particle *p, u32 *form) {
             }
             lw = -1.0f / (p->appsrt->mmtx[2][0] * lx + p->appsrt->mmtx[2][1] * ly + p->appsrt->mmtx[2][2] * lz + p->appsrt->mmtx[2][3]);
             w = -1.0f / (p->appsrt->mmtx[2][0] * p->pos.x + p->appsrt->mmtx[2][1] * p->pos.y + p->appsrt->mmtx[2][2] * p->pos.z + p->appsrt->mmtx[2][3]);
-            m00 = projection[1] * p->appsrt->mmtx[0][0] + projection[2] * p->appsrt->mmtx[2][0];
-            m01 = projection[1] * p->appsrt->mmtx[0][1] + projection[2] * p->appsrt->mmtx[2][1];
-            m02 = projection[1] * p->appsrt->mmtx[0][2] + projection[2] * p->appsrt->mmtx[2][2];
-            m03 = projection[1] * p->appsrt->mmtx[0][3] + projection[2] * p->appsrt->mmtx[2][3];
-            m10 = projection[3] * p->appsrt->mmtx[1][0] + projection[4] * p->appsrt->mmtx[2][0];
-            m11 = projection[3] * p->appsrt->mmtx[1][1] + projection[4] * p->appsrt->mmtx[2][1];
-            m12 = projection[3] * p->appsrt->mmtx[1][2] + projection[4] * p->appsrt->mmtx[2][2];
-            m13 = projection[3] * p->appsrt->mmtx[1][3] + projection[4] * p->appsrt->mmtx[2][3];
-            dx = w * (m00 * p->pos.x + m01 * p->pos.y + m02 * p->pos.z + m03) - lw * (m00 * lx + m01 * ly + m02 * lz + m03);
-            dy = w * (m10 * p->pos.x + m11 * p->pos.y + m12 * p->pos.z + m13) - lw * (m10 * lx + m11 * ly + m12 * lz + m13);
+            pm[0][0] = projection[1] * p->appsrt->mmtx[0][0] + projection[2] * p->appsrt->mmtx[2][0];
+            pm[0][1] = projection[1] * p->appsrt->mmtx[0][1] + projection[2] * p->appsrt->mmtx[2][1];
+            pm[0][2] = projection[1] * p->appsrt->mmtx[0][2] + projection[2] * p->appsrt->mmtx[2][2];
+            pm[0][3] = projection[1] * p->appsrt->mmtx[0][3] + projection[2] * p->appsrt->mmtx[2][3];
+            pm[1][0] = projection[3] * p->appsrt->mmtx[1][0] + projection[4] * p->appsrt->mmtx[2][0];
+            pm[1][1] = projection[3] * p->appsrt->mmtx[1][1] + projection[4] * p->appsrt->mmtx[2][1];
+            pm[1][2] = projection[3] * p->appsrt->mmtx[1][2] + projection[4] * p->appsrt->mmtx[2][2];
+            pm[1][3] = projection[3] * p->appsrt->mmtx[1][3] + projection[4] * p->appsrt->mmtx[2][3];
+            dx = w * (pm[0][0] * p->pos.x + pm[0][1] * p->pos.y + pm[0][2] * p->pos.z + pm[0][3]) - lw * (pm[0][0] * lx + pm[0][1] * ly + pm[0][2] * lz + pm[0][3]);
+            dy = w * (pm[1][0] * p->pos.x + pm[1][1] * p->pos.y + pm[1][2] * p->pos.z + pm[1][3]) - lw * (pm[1][0] * lx + pm[1][1] * ly + pm[1][2] * lz + pm[1][3]);
         } else {
             f32 lx, ly, lz;
             f32 m00, m01, m02, m10, m11, m12;
