@@ -454,6 +454,13 @@ void fn_8001B954(void *arg0, s32 arg1) {
 }
 
 void fn_8001C1B8(void *, s32, s32);
+
+static inline void getTranslate(f32 (*m)[4], F2V *v) {
+    v->x = m[0][3];
+    v->y = m[1][3];
+    v->z = m[2][3];
+}
+
 s32 fn_8001B978(void *arg0) {
     s32 fn_800474AC(f32 *, f32 *, s32);
     f32 fn_80047458(M2C_UNK);
