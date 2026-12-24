@@ -503,11 +503,9 @@ u8 *fn_800E97DC(u8 *p, u32 n) {
 }
 
 void fn_800E9CDC(void) {
-    extern u8 lbl_801CA390[];
     void OSInitMessageQueue(void *, void *, int);
-    u8 *b = lbl_801CA390;
-    OSInitMessageQueue(b + 0x2310, b + 0x2330, 0x10);
-    OSInitMessageQueue(b + 0x2370, b + 0x2390, 0x10);
+    OSInitMessageQueue(lbl_801CC6A0, lbl_801CC6C0, 0x10);
+    OSInitMessageQueue(lbl_801CC700, lbl_801CC720, 0x10);
 }
 
 s32 fn_800E9D28(RingBuf *arg0, u32 arg1) {
