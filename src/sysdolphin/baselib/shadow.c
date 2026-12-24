@@ -417,7 +417,6 @@ void fn_80158390(s32 *arg0, void *arg1, f32 farg0) {
     M2C_UNK HSD_LObjGetPosition(void *, void *);
     M2C_UNK HSD_CObjGetInterest(s32, void *);
     M2C_UNK HSD_CObjSetEyePosition(s32, void *);
-    extern f32 lbl_80201DB8;
     f32 sp2C[3];
     f32 sp20[3];
     f32 sp14[3];
