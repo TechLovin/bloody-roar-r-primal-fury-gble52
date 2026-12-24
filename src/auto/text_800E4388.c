@@ -246,6 +246,53 @@ static inline void poolFree_E4C50(void **pool, void *obj) {
     *pool = ent;
 }
 
+/* Random integer from lo up to hi. */
+static inline s32 randInt_E4768(s32 lo, s32 hi) {
+    return lo + ((hi - lo) * (u16)HSD_Rand()) / 65536;
+}
+
+/* Take an object (its pool link sits just before it) from its pool. */
+static inline void *poolAlloc_E4768(void **pool) {
+    void **ent = *pool;
+    if (ent == NULL) {
+        return NULL;
+    }
+    *pool = *ent;
+    return ent + 1;
+}
+
+static inline void vecSub_E4768(BoltVec *a, BoltVec *b, BoltVec *out) {
+    out->x = a->x - b->x;
+    out->y = a->y - b->y;
+    out->z = a->z - b->z;
+}
+
+static inline void vecCopy_E4768(BoltVec *in, BoltVec *out) {
+    out->x = in->x;
+    out->y = in->y;
+    out->z = in->z;
+}
+
+/* Allocate the points of a bolt; a bolt needs at least two. */
+static inline BOOL allocPoints_E4768(Bolt *bolt) {
+    extern void **lbl_801FF854;
+    s32 i;
+    BoltPoint *pt;
+    for (i = 0; i < bolt->param.max; i++) {
+        pt = poolAlloc_E4768(lbl_801FF854);
+        if (pt == NULL) {
+            bolt->param.max = i;
+            break;
+        }
+        bolt->points->prev = pt;
+        pt->self = pt;
+        pt->prev = (BoltPoint *)&bolt->list;
+        pt->next = bolt->points;
+        bolt->points = pt;
+    }
+    return i >= 2;
+}
+
 /* Unlink a bolt and all of its points and free them. */
 static inline void releaseBolt_E4C50(void **bolt) {
     extern void **lbl_801FF850;
