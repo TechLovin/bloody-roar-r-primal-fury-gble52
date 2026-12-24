@@ -33154,31 +33154,6 @@ typedef struct {
     s32 unk5C;
     Entry498EC *entries;
     Entry498EC entryBuf[32];
-    s32 pad864;
-    f32 unk864[32];
-    f32 unk8E4[32];
-    f32 unk964[32];
-    f32 unk9E4[32];
-    Vec498EC unkA68[32];
-    Vec498EC unkBDC[32];
-} Work498EC;
-
-typedef struct {
-    s32 unk0;
-    s32 unk4;
-    s32 unk8;
-    s32 num;
-    s32 unk10;
-    s32 unk14;
-    char *unk18;
-    s32 *model;
-    s32 unk20;
-    u8 node[0x30];
-    s32 unk54;
-    s32 unk58;
-    s32 unk5C;
-    Entry498EC *entries;
-    Entry498EC entryBuf[32];
     s32 unk864;
     s32 unk868[32];
     f32 unk8E8[32];
