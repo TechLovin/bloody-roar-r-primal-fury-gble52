@@ -234,6 +234,20 @@ u32 *fn_80077A1C(void *a, State77A1C *b, u32 *c) {
     return c;
 }
 
+extern u8 lbl_801A8D78[];
+extern s16 lbl_801AA188[];
+extern u32 *(*lbl_8019AF10[])(void *, s32, u32 *);
+extern u8 lbl_80200009;
+
+#define VM_BASE (*(s32 *)(*(u8 **)((u8 *)a + 0x10) + 0x5C))
+
+typedef struct ModelSet77E88 {
+    u8 pad0[0x10];
+    u32 *tables[9];
+    u8 *parts34[8];
+    s32 count;
+} ModelSet77E88;
+
 u32 *fn_80077E88(void *a, void *b, u32 *c)
 {
     return c;
