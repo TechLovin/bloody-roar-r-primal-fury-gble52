@@ -1078,12 +1078,16 @@ static inline void dispForm(HSD_Particle *p, u32 *form) {
             f32 fade = 255.0f * (1.0f - p->trail);
             f32 len = sqrtf(bx * bx + by * by + bz * bz);
             f32 stretch;
+            f32 xx, yy, zz;
             f32 *vtx;
             u32 n;
             if (fabsf(len) < 1.17549435e-38f) {
                 return;
             }
-            stretch = vecLength(x - lx, y - ly, z - lz) / len;
+            xx = (x - lx) * (x - lx);
+            yy = (y - ly) * (y - ly);
+            zz = (z - lz) * (z - lz);
+            stretch = sqrtf(xx + yy + zz) / len;
             if (stretch < 1.0f) {
                 stretch = 1.0f;
             }
