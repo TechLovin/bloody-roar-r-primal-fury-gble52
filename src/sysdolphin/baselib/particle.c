@@ -489,16 +489,19 @@ void fn_80165D98(void) {
 }
 
 void psSetPointJObj(s32 idx, RefObj *obj) {
+    RefObj **slot;
     s32 i;
     if (idx < 0 || idx > 8) {
         return;
     }
     if (idx != 0) {
-        if (lbl_801FCC78[idx - 1] != obj) {
-            if (lbl_801FCC78[idx - 1] != NULL) {
+        slot = lbl_801FCC78;
+        slot += idx;
+        if (*--slot != obj) {
+            if (*slot != NULL) {
                 HSD_JObjUnref(obj);
             }
-            lbl_801FCC78[idx - 1] = obj;
+            *slot = obj;
             if (obj != NULL) {
                 obj->refs++;
                 if (obj->refs == 0xFFFF) {
