@@ -467,9 +467,8 @@ void fn_80154D3C(void *robj, s32 obj, Cb801551AC cb) {
     extern s32 lbl_801A6D74[];
     extern void PSMTXCopy(void *, void *);
     extern f32 PSVECMag(void *);
-    N7BC *ref;
     f32 mtx[3][4];
-    f32 scale;
+    N7BC *ref;
     V154BD4 v;
     f32 len;
     s32 i;
@@ -488,10 +487,9 @@ void fn_80154D3C(void *robj, s32 obj, Cb801551AC cb) {
             if (len > 1e-10f) {
                 len = 1.0f / len;
             }
-            scale = sqrt_154(((RObjJObj *)obj)->mtx[1][i] * ((RObjJObj *)obj)->mtx[1][i] +
-                             ((RObjJObj *)obj)->mtx[0][i] * ((RObjJObj *)obj)->mtx[0][i] +
-                             ((RObjJObj *)obj)->mtx[2][i] * ((RObjJObj *)obj)->mtx[2][i]);
-            len *= scale;
+            len *= sqrt_154(((RObjJObj *)obj)->mtx[1][i] * ((RObjJObj *)obj)->mtx[1][i] +
+                            ((RObjJObj *)obj)->mtx[0][i] * ((RObjJObj *)obj)->mtx[0][i] +
+                            ((RObjJObj *)obj)->mtx[2][i] * ((RObjJObj *)obj)->mtx[2][i]);
             v.x *= len;
             v.y *= len;
             v.z *= len;
