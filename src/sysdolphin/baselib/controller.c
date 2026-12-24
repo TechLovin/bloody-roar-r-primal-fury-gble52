@@ -19,7 +19,11 @@ typedef struct PadHist150 {
     u8 mode;
     u8 pad5[3];
     PadSet150 *buf;
-    u8 pad0c[0x1e];
+    u8 pad0c[0x1a];
+    s8 scaleStick;
+    u8 scaleTrigger;
+    u8 scaleAnalog;
+    u8 crossDir;
     u8 flag;
     u8 flag2;
 } PadHist150;
