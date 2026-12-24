@@ -151,22 +151,6 @@ s32 fn_80008924(const char *fmt, ...);
 void fn_80009DF8(void);
 s32 fn_8001D3D4(s32 arg0);
 typedef struct { s32 pad[6]; s32 n; s32 pad2; u32 a[1]; } Set80026;
-
-static inline s32 findSetEntry(St80026 *s, u32 *arg0) {
-    extern s32 lbl_801FDE9C;
-    s32 i;
-    if (lbl_801FDE9C >= 0 && (s->fC & 2)) {
-        s->fC |= 4;
-        for (i = 0; i < s->f18; i++) {
-            if ((u32)s->w[0][i] == (u32)arg0) {
-                return i + 1;
-            }
-        }
-        return -1;
-    }
-    return 0;
-}
-
 void fn_80026218(u32 arg0) {
     extern Set80026 lbl_801AB6B0;
     extern void fn_80026454();
