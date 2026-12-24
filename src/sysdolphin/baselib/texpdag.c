@@ -941,13 +941,7 @@ s32 SimplifyByMerge(s32 param_1)
                             tev->c_clamp = src->c_clamp;
                         }
                         MergeTexChan(tev, src);
-                        for (i = 0; i < 4; i++) {
-                            HSD_TETev *old = tev->c_in[i].exp;
-                            sel = tev->c_in[i].sel;
-                            tev->c_in[i] = src->c_in[i];
-                            HSD_TExpRef(tev->c_in[i].exp, tev->c_in[i].sel);
-                            HSD_TExpUnref((s32 *)old, sel);
-                        }
+                        ReplaceColorIn(tev, src);
                     }
                 } else if (tev->a_op == 0xFF || tev->a_op == 14 || tev->a_op == 15 || tev->a_op == 0 || tev->a_op == 1
                            || (src->c_in[0].sel == 7 && src->c_in[1].sel == 7 && src->c_in[2].sel == 7)) {
