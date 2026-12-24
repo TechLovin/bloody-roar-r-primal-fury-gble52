@@ -871,12 +871,11 @@ u32 *fn_800702D0(void *a0, u8 *a1, u32 *p) {
     extern s32 HSD_Rand();
     extern char lbl_801FE6A8;
     extern f32 *lbl_801FF46C;
-    extern f32 lbl_80200B88, lbl_80200BA0, lbl_80200BA4;
     f32 *a;
     f32 *b;
     char buf[0x100];
-    s32 *c;
-    switch ((*p >> 16) & 0xFF) {
+    u32 op = (*p >> 16) & 0xFF;
+    switch (op) {
     case 0:
         p = fn_8006CC18(a0, a1, &a, p);
         sprintf(buf, &lbl_801FE6A8, *a);
@@ -910,21 +909,16 @@ u32 *fn_800702D0(void *a0, u8 *a1, u32 *p) {
         p = fn_8006CDC0(a0, a1, &a, &b, p);
         *a = *a / *b;
         break;
-    case 7: {
-        f32 x, y, e;
+    case 7:
         p = fn_8006CDC0(a0, a1, &a, &b, p);
-        x = *a;
-        y = *b;
-        e = lbl_80200B88;
-        if (x - y > e) {
+        if (*a - *b > 0.0001f) {
             *(s32 *)(a1 + 0x54) = 1;
-        } else if (y - x > e) {
+        } else if (*b - *a > 0.0001f) {
             *(s32 *)(a1 + 0x54) = -1;
         } else {
             *(s32 *)(a1 + 0x54) = 0;
         }
         break;
-    }
     case 8:
         p = fn_8006CDC0(a0, a1, &a, &b, p);
         *a = -*b;
@@ -935,12 +929,15 @@ u32 *fn_800702D0(void *a0, u8 *a1, u32 *p) {
         break;
     case 10:
         p = fn_8006CDC0(a0, a1, &a, &b, p);
-        *a = fsqrt_80200B8C(lbl_80200BA0 / *b);
+        *a = fsqrt_80200B8C(1.0f / *b);
         break;
-    case 11:
+    case 11: {
+        s32 t;
         p = fn_8006CDC0(a0, a1, &a, &b, p);
-        *a = *(f32 *)((char *)lbl_801FF46C + ((*(s32 *)b + 2) & 0xFFFC));
+        t = (*(s32 *)b + 2) >> 2;
+        *a = lbl_801FF46C[t & 0x3FFF];
         break;
+    }
     case 12: {
         s32 t;
         p = fn_8006CDC0(a0, a1, &a, &b, p);
@@ -957,30 +954,27 @@ u32 *fn_800702D0(void *a0, u8 *a1, u32 *p) {
     }
     case 14: {
         f32 *q = *(f32 **)(a1 + 0x5c);
+        s32 *c;
         p = fn_8006CDC0(a0, a1, &c, &b, p);
-        *c = fn_80006854(*q, *b);
+        *c = fn_80006854(*b, *q);
         *(u8 **)(a1 + 0x5c) += 4;
         break;
     }
     case 15: {
-        f32 v;
+        f32 *max;
         p = fn_8006CDC0(a0, a1, &a, &b, p);
-        v = *a;
-        if (v < *b) {
-            v = *b;
-        } else if (v > **(f32 **)(a1 + 0x5c)) {
-            v = **(f32 **)(a1 + 0x5c);
-        }
-        *a = v;
+        max = *(f32 **)(a1 + 0x5c);
+        *a = *a < *b ? *b : (*a > *max ? *max : *a);
         *(u8 **)(a1 + 0x5c) += 4;
         break;
     }
     case 16: {
-        f32 *q = *(f32 **)(a1 + 0x5c);
+        f32 *q;
         f32 lo;
         p = fn_8006CDC0(a0, a1, &a, &b, p);
+        q = *(f32 **)(a1 + 0x5c);
         lo = *b;
-        *a = lo + ((*q - lo) * (f32)HSD_Rand()) / lbl_80200BA4;
+        *a = lo + ((*q - lo) * (f32)HSD_Rand()) / 65536.0f;
         *(u8 **)(a1 + 0x5c) += 4;
         break;
     }
