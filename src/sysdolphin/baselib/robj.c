@@ -443,15 +443,8 @@ static inline N7BC *robj_getByType(N7BC *list, u32 type, u32 id) {
         return NULL;
     }
     for (robj = list; robj != NULL; robj = robj->next) {
-        u32 flags = robj->f4;
-        s32 active;
-        if (flags & 0x80000000) {
-            active = 1;
-        } else {
-            active = 0;
-        }
-        if (active != 0 && (flags & 0x70000000) == type) {
-            if (id == 0 || id == (flags & 0x0FFFFFFF)) {
+        if (n7bcIsActive(robj) && (robj->f4 & 0x70000000) == type) {
+            if (id == 0 || id == (robj->f4 & 0x0FFFFFFF)) {
                 return robj;
             }
         }
@@ -466,8 +459,9 @@ void fn_80154D3C(void *robj, s32 obj, Cb801551AC cb) {
     extern f32 PSVECMag(void *);
     N7BC *ref;
     f32 mtx[3][4];
-    V154BD4 v;
     f32 len;
+    V154BD4 v;
+    f32 scale;
     s32 i;
 
     if (obj == 0) {
@@ -484,9 +478,10 @@ void fn_80154D3C(void *robj, s32 obj, Cb801551AC cb) {
             if (len > 1e-10f) {
                 len = 1.0f / len;
             }
-            len *= sqrt_154(((RObjJObj *)obj)->mtx[1][i] * ((RObjJObj *)obj)->mtx[1][i] +
-                            ((RObjJObj *)obj)->mtx[0][i] * ((RObjJObj *)obj)->mtx[0][i] +
-                            ((RObjJObj *)obj)->mtx[2][i] * ((RObjJObj *)obj)->mtx[2][i]);
+            scale = sqrt_154(((RObjJObj *)obj)->mtx[1][i] * ((RObjJObj *)obj)->mtx[1][i] +
+                             ((RObjJObj *)obj)->mtx[0][i] * ((RObjJObj *)obj)->mtx[0][i] +
+                             ((RObjJObj *)obj)->mtx[2][i] * ((RObjJObj *)obj)->mtx[2][i]);
+            len *= scale;
             v.x *= len;
             v.y *= len;
             v.z *= len;
