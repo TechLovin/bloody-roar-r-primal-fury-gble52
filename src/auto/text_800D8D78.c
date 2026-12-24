@@ -978,6 +978,44 @@ s32 *fn_800DAB18(s32 a, u8 *arg1, s32 *arg2) {
     return arg2 + 2;
 }
 
+/* Skips the arguments of an effect generator command. */
+static inline u32 *skipGeneratorArgs(u32 *p, s32 type) {
+    switch (type) {
+    case 0:
+    case 2:
+    case 3:
+    case 5:
+    case 6:
+    case 8:
+        p += 7;
+        break;
+    case 1:
+    case 4:
+    case 7:
+        p += 10;
+        break;
+    case 9:
+        p += 8;
+        break;
+    case 10:
+        p += 11;
+        break;
+    case 11:
+        p += 8;
+        break;
+    case 12:
+        p += 8;
+        break;
+    case 13:
+        p += 11;
+        break;
+    case 14:
+        p += 8;
+        break;
+    }
+    return p;
+}
+
 u32 *fn_800DABA8(int unused, u8 *obj, u32 *args) {
     u32 type = args[0];
     u32 *p = args + 1;
