@@ -178,6 +178,24 @@ f32 fn_8013F760(f32 farg0, f32 farg1) {
 
 extern f32 lbl_80201AF0;
 extern u8 lbl_801A5EF0[], lbl_801A5EFC[];
+
+static inline void HSD_AObjSetFlags(D13F7BC *aobj, u32 flags) {
+    if (aobj != NULL) {
+        flags &= 0x30000000;
+        aobj->flags |= flags;
+    }
+}
+
+static inline void HSD_AObjSetFObj(D13F7BC *aobj, void *fobj) {
+    extern void HSD_FObjRemoveAll(void *);
+    if (aobj != NULL) {
+        if (aobj->p14 != NULL) {
+            HSD_FObjRemoveAll(aobj->p14);
+        }
+        aobj->p14 = fobj;
+    }
+}
+
 s32 HSD_AObjLoadDesc(s32 a0) {
     extern void *HSD_AObjAlloc(void);
     extern void HSD_AObjSetRewindFrame(void *, f32);
@@ -189,8 +207,8 @@ s32 HSD_AObjLoadDesc(s32 a0) {
     extern void *HSD_IDGetDataFromTable(int, void *, int);
     extern void __assert(void *, int, void *);
     S13F7BC *arg0 = (S13F7BC *)a0;
-    D13F7BC *d;
     void *r;
+    D13F7BC *d;
     Obj14167C *res;
     u16 *p;
     u32 fl;
@@ -198,7 +216,8 @@ s32 HSD_AObjLoadDesc(s32 a0) {
         d = HSD_AObjAlloc();
         fl = arg0->flags;
         if (d != 0) {
-            d->flags = (fl & 0x30000000) | d->flags;
+            fl &= 0x30000000;
+            d->flags |= fl;
         }
         HSD_AObjSetRewindFrame(d, lbl_80201AF0);
         HSD_AObjSetEndFrame(d, arg0->f4);
