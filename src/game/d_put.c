@@ -315,35 +315,6 @@ static inline void effLineBegin(u8 *node, void *mtx, u8 prev) {
 
 typedef struct EffMesh { struct EffMesh *next; u16 flags; u8 active; u8 hi; f32 *pos; u32 *colors; f32 *uv; u16 count; u16 h16; s32 w18; f32 *rot; f32 *scale; } EffMesh;
 
-static inline void effBlendBegin(u16 *tex, u8 *hi) {
-    void fn_80013BC4(void);
-    if (*tex == 0 && (*hi & 0xF0)) {
-        fn_80013BC4();
-    }
-}
-
-static inline void effBlendEnd(u16 *tex, u8 *hi) {
-    void fn_80013B80(void);
-    if (*tex == 0 && (*hi & 0xF0)) {
-        fn_80013B80();
-    }
-}
-
-typedef struct EffTex { u16 id; } EffTex;
-
-static inline void effXluBegin(EffTex *tex, u8 *node) {
-    void fn_80013BC4(void);
-    if (tex->id == 0 && (node[7] & 0xF0)) {
-        fn_80013BC4();
-    }
-}
-
-static inline void effXluEnd(EffTex *tex, u8 *node) {
-    void fn_80013B80(void);
-    if (tex->id == 0 && (node[7] & 0xF0)) {
-        fn_80013B80();
-    }
-}
 
 typedef struct Unk911F8 { struct Unk911F8 *prev; struct Unk911F8 *next; s32 a; u32 flags; s32 (*cb)(void); } Unk911F8;
 typedef struct UnkObj800A6 { u8 pad[0x14]; u32 color; } UnkObj800A6;
