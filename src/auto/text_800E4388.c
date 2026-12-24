@@ -262,23 +262,32 @@ static inline void poolFree_E4C50(void **pool, void *obj) {
 static inline void releaseBolt_E4C50(void **bolt) {
     extern void **lbl_801FF850;
     extern void **lbl_801FF854;
-    void **node = (void **)bolt[8];
     void **e;
     void **prev;
+    void **ent;
     void **next;
-    while ((e = (void **)node[0]) != (void **)1) {
+    void **h;
+    void **n;
+    n = (void **)bolt[8];
+    while ((e = (void **)n[0]) != (void **)1) {
         prev = (void **)e[1];
         next = (void **)e[2];
+        ent = e - 1;
         prev[2] = next;
         next[1] = prev;
-        poolFree_E4C50(lbl_801FF854, e);
-        node = (void **)node[2];
+        h = lbl_801FF854;
+        ent[0] = *h;
+        *h = ent;
+        n = (void **)n[2];
     }
     prev = (void **)bolt[2];
     next = (void **)bolt[3];
+    ent = bolt - 1;
     prev[2] = next;
     next[1] = prev;
-    poolFree_E4C50(lbl_801FF850, bolt);
+    h = lbl_801FF850;
+    ent[0] = *h;
+    *h = ent;
 }
 
 E4388 *fn_800E4388(s32 arg0, s32 *arg1, s32 arg2, u32 arg3, u32 arg4) {
@@ -616,13 +625,14 @@ void fn_800E4C50(void *arg0) {
     int i, n;
     BoltVec dir;
     BoltVec v;
-    f32 max, val, len;
+    f32 val, max, len;
 
     switch (bolt->state) {
     case 0:
         bolt->state = 1;
     case 1:
-        pt = walkPoints_E4C50(bolt->points, param->count, &prev);
+        pt = bolt->points;
+        advancePoints_E4C50(&pt, &prev, param->count);
         n = (param->step - 1) * (u16)HSD_Rand() / 65536 + 1;
         for (i = 0; i < n; i++) {
             max = *(f32 *)(owner + 0x80);
@@ -644,7 +654,7 @@ void fn_800E4C50(void *arg0) {
             if (param->count >= param->max) {
                 bolt->state = 0xF0;
                 bolt->fade = bolt->alpha / (f32)*(s16 *)(owner + 0x8A);
-                return;
+                break;
             }
             prev = pt;
             pt = pt->next;
