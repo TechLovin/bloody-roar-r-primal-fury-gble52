@@ -343,7 +343,9 @@ static inline void strip_vtx(V3 *p, u8 r, u8 g, u8 b, u8 a) {
 
 typedef struct Strip800D { u32 flags; u8 pad4[0x40]; Vec_E1D48 *points; s32 *breaks; u8 r, g, b, a; Col800DD07C tipColor; s16 max; s16 count; s16 head; s16 steps; u8 pad5C[0xC]; f32 width; f32 taper; f32 alpha; } Strip800D;
 static inline void Trail_StripVtx(Vec_E1D48 *p, Col800DD07C *c, u8 a) {
-    GXPosition3f32(p->x, p->y, p->z);
+    GXWGFifoF.f32 = p->x;
+    GXWGFifoF.f32 = p->y;
+    GXWGFifoF.f32 = p->z;
     GXColor4u8(c->r, c->g, c->b, a);
 }
 
@@ -866,13 +868,13 @@ void fn_800DCA44(char *arg0, TrailStrip *strip) {
     Vec_E1D48 right;
     Vec_E1D48 left;
     f32 t;
-    u8 alpha;
     s32 cur;
     s32 next;
     s32 i;
+    u8 alpha;
+    u8 tipAlpha;
     Vec_E1D48 *pup = &up;
     Vec_E1D48 *pside = &side;
-    Vec_E1D48 *pright = &right;
     Vec_E1D48 *pleft = &left;
 
     if (strip->flags & 0x80000) {
@@ -910,15 +912,15 @@ void fn_800DCA44(char *arg0, TrailStrip *strip) {
         trail_strip_vtx((V3 *)&right, &strip->color, alpha);
         trail_strip_vtx((V3 *)&left, &strip->color, alpha);
     }
-    Trail_VecScale(pside, pright, strip->width * (1.0f - strip->taper));
+    Trail_VecScale(pside, &right, strip->width * (1.0f - strip->taper));
     Trail_VecScale(pside, pleft, -strip->width * (1.0f - strip->taper));
-    Trail_VecAdd(pright, &strip->points[cur], pright);
+    Trail_VecAdd(&right, &strip->points[cur], &right);
     Trail_VecAdd(pleft, &strip->points[cur], pleft);
-    alpha = strip->color.a * strip->alpha;
-    trail_strip_vtx((V3 *)&right, &strip->color, alpha);
-    trail_strip_vtx((V3 *)&left, &strip->color, alpha);
+    tipAlpha = strip->color.a * strip->alpha;
+    trail_strip_vtx((V3 *)&right, &strip->color, tipAlpha);
+    trail_strip_vtx((V3 *)&left, &strip->color, tipAlpha);
     if (strip->breaks[strip->head] == 0) {
-        fn_800DD07C(arg0, (char *)strip, alpha, alpha);
+        fn_800DD07C(arg0, (char *)strip, tipAlpha, tipAlpha);
     }
 }
 
