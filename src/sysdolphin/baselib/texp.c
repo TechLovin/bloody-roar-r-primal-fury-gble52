@@ -885,6 +885,44 @@ s32 AssignAlphaKonst(E98Obj *p, s32 idx, E98Q *q) {
     return -1;
 }
 
+typedef struct HSD_TEArg {
+    u8 type;
+    u8 sel;
+    u8 arg;
+    void *exp;
+} HSD_TEArg;
+typedef struct HSD_TETev {
+    s32 type;
+    struct HSD_TETev *next;
+    s32 c_ref;
+    u8 c_dst;
+    u8 c_op;
+    u8 c_clamp;
+    u8 c_bias;
+    u8 c_scale;
+    s32 a_ref;
+    u8 a_dst;
+    u8 a_op;
+    u8 a_clamp;
+    u8 a_bias;
+    u8 a_scale;
+    u8 c_range;
+    u8 tex_swap;
+    u8 ras_swap;
+    u8 kcsel;
+    u8 kasel;
+    HSD_TEArg c_in[4];
+    HSD_TEArg a_in[4];
+} HSD_TETev;
+
+static inline s32 IsThroughColor(HSD_TETev *tev) {
+    return tev->c_op == 0 && tev->c_in[0].sel == 7 && tev->c_in[1].sel == 7 && tev->c_bias == 0 && tev->c_scale == 0;
+}
+
+static inline s32 IsThroughAlpha(HSD_TETev *tev) {
+    return tev->a_op == 0 && tev->a_in[0].sel == 7 && tev->a_in[1].sel == 7 && tev->a_bias == 0 && tev->a_scale == 0;
+}
+
 s32 TExpAssignReg(void *arg0, void *arg1) {
     u8 *tab = (u8 *)lbl_801A77C8;
     u8 *p = arg0;
