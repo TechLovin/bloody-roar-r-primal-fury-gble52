@@ -327,14 +327,18 @@ static inline void HSD_PadADConvert(PadSlot *mp) {
 }
 
 static inline void HSD_PadScale(PadSlot *mp) {
-    mp->f20[0] = (f32)(s8)mp->b18[0] / ((PadHist150 *)lbl_801FB098)->scaleStick;
-    mp->f20[1] = (f32)(s8)mp->b18[1] / ((PadHist150 *)lbl_801FB098)->scaleStick;
-    mp->f20[2] = (f32)(s8)mp->b18[2] / ((PadHist150 *)lbl_801FB098)->scaleStick;
-    mp->f20[3] = (f32)(s8)mp->b18[3] / ((PadHist150 *)lbl_801FB098)->scaleStick;
-    mp->f20[4] = (f32)mp->b18[4] / ((PadHist150 *)lbl_801FB098)->scaleTrigger;
-    mp->f20[5] = (f32)mp->b18[5] / ((PadHist150 *)lbl_801FB098)->scaleTrigger;
-    mp->f20[6] = (f32)mp->b18[6] / ((PadHist150 *)lbl_801FB098)->scaleAnalog;
-    mp->f20[7] = (f32)mp->b18[7] / ((PadHist150 *)lbl_801FB098)->scaleAnalog;
+    PadHist150 *p = (PadHist150 *)lbl_801FB098;
+    s8 *stick = &p->scaleStick;
+    u8 *trigger = &p->scaleTrigger;
+    u8 *analog = &p->scaleAnalog;
+    mp->f20[0] = (f32)(s8)mp->b18[0] / *stick;
+    mp->f20[1] = (f32)(s8)mp->b18[1] / *stick;
+    mp->f20[2] = (f32)(s8)mp->b18[2] / *stick;
+    mp->f20[3] = (f32)(s8)mp->b18[3] / *stick;
+    mp->f20[4] = (f32)mp->b18[4] / *trigger;
+    mp->f20[5] = (f32)mp->b18[5] / *trigger;
+    mp->f20[6] = (f32)mp->b18[6] / *analog;
+    mp->f20[7] = (f32)mp->b18[7] / *analog;
 }
 
 #pragma push
@@ -387,12 +391,12 @@ void HSD_PadRenewMasterStatus(void) {
             slot->released = slot->prev & (slot->prev ^ slot->cur);
             if ((slot->prev ^ slot->cur) != 0) {
                 slot->repeat = slot->pressed;
-                slot->timer = *(s32 *)((u8 *)h + 0xC);
+                slot->timer = h->repeatStart;
             } else if (--slot->timer != 0) {
                 slot->repeat = 0;
             } else {
                 slot->repeat = slot->cur;
-                slot->timer = *(s32 *)((u8 *)h + 0x10);
+                slot->timer = h->repeatInterval;
             }
         }
     }
