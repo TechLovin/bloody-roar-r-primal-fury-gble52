@@ -1809,7 +1809,7 @@ static inline s32 decodeSOvfSym(BitReader *r, s32 min, s32 max) {
     do {
         value = fn_80171C90(r);
         sum += value;
-    } while (value <= min || value >= max);
+    } while (min >= value || value >= max);
     return sum;
 }
 
