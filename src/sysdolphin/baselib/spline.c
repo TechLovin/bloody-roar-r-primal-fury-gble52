@@ -55,14 +55,14 @@ static inline void splGetBezierPoint(SplineVec *out, SplineVec *cv, f32 u) {
     f32 c2 = 3.0f * u2 * v;
     f32 c3 = u2 * u;
 
-    out->x = c3 * cv[3].x + (c2 * cv[2].x + (c0 * cv[0].x + c1 * cv[1].x));
-    out->y = c3 * cv[3].y + (c2 * cv[2].y + (c0 * cv[0].y + c1 * cv[1].y));
-    out->z = c3 * cv[3].z + (c2 * cv[2].z + (c0 * cv[0].z + c1 * cv[1].z));
+    out->x = cv[3].x * c3 + (cv[2].x * c2 + (cv[0].x * c0 + cv[1].x * c1));
+    out->y = cv[3].y * c3 + (cv[2].y * c2 + (cv[0].y * c0 + cv[1].y * c1));
+    out->z = cv[3].z * c3 + (cv[2].z * c2 + (cv[0].z * c0 + cv[1].z * c1));
 }
 
 static inline void splGetBSplinePoint(SplineVec *out, SplineVec *cv, f32 u) {
-    f32 v = 1.0f - u;
     f32 u2 = u * u;
+    f32 v = 1.0f - u;
     f32 u3 = u2 * u;
     f32 c0 = v * (v * ((1.0f / 6.0f) * v));
     f32 c1 = (1.0f / 6.0f) * (4.0f + (3.0f * u3 - 6.0f * u2));
@@ -87,95 +87,45 @@ static inline void splGetCardinalPoint(SplineVec *out, SplineVec *cv, f32 u, f32
     out->z = c3 * cv[3].z + (c2 * cv[2].z + (c0 * cv[0].z + c1 * cv[1].z));
 }
 
-void splGetSplinePoint(f32 *out, u8 *arg1, f32 t) {
-    if (!(t < lbl_80201CD0)) {
-        if (t > lbl_80201CC0) {
-        } else if (t < lbl_80201CC0) {
-            u8 type = arg1[0];
-            f32 x = t * (f32)(*(s16 *)(arg1 + 2) - 1);
-            s16 i = (s16)x;
-            f32 f = x - (f32)(s16)x;
-            f32 *p;
-            switch (type) {
-            case 0:
-                p = (f32 *)(*(u8 **)(arg1 + 8) + i * 0xC);
-                out[0] = f * (p[3] - p[0]) + p[0];
-                out[1] = f * (p[4] - p[1]) + p[1];
-                out[2] = f * (p[5] - p[2]) + p[2];
-                break;
-            case 1: {
-                f32 a = lbl_80201CC0 - f;
-                f32 f2 = f * f;
-                f32 a2 = a * a;
-                f32 c0, c1, c2, c3;
-                p = (f32 *)(*(u8 **)(arg1 + 8) + i * 0x24);
-                c1 = lbl_80201CBC * f * a2;
-                c0 = a2 * a;
-                c2 = lbl_80201CBC * f2 * a;
-                c3 = f2 * f;
-                out[0] = p[9] * c3 + (p[6] * c2 + (p[0] * c0 + p[3] * c1));
-                out[1] = p[10] * c3 + (p[7] * c2 + (p[1] * c0 + p[4] * c1));
-                out[2] = p[11] * c3 + (p[8] * c2 + (p[2] * c0 + p[5] * c1));
-                break;
-            }
-            case 2: {
-                f32 f2 = f * f;
-                f32 a = lbl_80201CC0 - f;
-                f32 f3 = f2 * f;
-                f32 c0, c1, c2, c3;
-                p = (f32 *)(*(u8 **)(arg1 + 8) + i * 0xC);
-                c0 = a * (a * (lbl_80201CC4 * a));
-                c1 = lbl_80201CC4 * (lbl_80201CC8 + (lbl_80201CBC * f3 - lbl_80201CCC * f2));
-                c3 = lbl_80201CC4 * f3;
-                c2 = lbl_80201CC4 * (lbl_80201CBC * (f + (-f3 + f2)) + lbl_80201CC0);
-                out[0] = p[9] * c3 + (p[6] * c2 + (p[0] * c0 + p[3] * c1));
-                out[1] = p[10] * c3 + (p[7] * c2 + (p[1] * c0 + p[4] * c1));
-                out[2] = p[11] * c3 + (p[8] * c2 + (p[2] * c0 + p[5] * c1));
-                break;
-            }
-            case 3: {
-                f32 s = *(f32 *)(arg1 + 4);
-                f32 f2 = f * f;
-                f32 f3 = f2 * f;
-                f32 c0, c1, c2, c3;
-                p = (f32 *)(*(u8 **)(arg1 + 8) + i * 0xC);
-                c1 = lbl_80201CC0 + ((lbl_80201CB8 - s) * f3 + (s - lbl_80201CBC) * f2);
-                c0 = s * ((lbl_80201CB8 * f2 + -f3) - f);
-                c2 = s * f + ((s - lbl_80201CB8) * f3 + -(lbl_80201CB8 * s - lbl_80201CBC) * f2);
-                c3 = s * (f3 - f2);
-                out[0] = p[9] * c3 + (p[6] * c2 + (p[0] * c0 + p[3] * c1));
-                out[1] = p[10] * c3 + (p[7] * c2 + (p[1] * c0 + p[4] * c1));
-                out[2] = p[11] * c3 + (p[8] * c2 + (p[2] * c0 + p[5] * c1));
-                break;
-            }
-            }
-        } else {
-            u8 type = arg1[0];
-            s16 n = *(s16 *)(arg1 + 2) - 1;
-            f32 *p;
-            switch (type) {
-            case 0:
-                p = (f32 *)(*(u8 **)(arg1 + 8) + n * 0xC);
-                out[0] = p[0]; out[1] = p[1]; out[2] = p[2];
-                break;
-            case 1:
-                p = (f32 *)(*(u8 **)(arg1 + 8) + n * 0x24);
-                out[0] = p[0]; out[1] = p[1]; out[2] = p[2];
-                break;
-            case 2: {
-                f32 c2;
-                p = (f32 *)(*(u8 **)(arg1 + 8) + (n * 0xC - 0xC));
-                c2 = lbl_80201CC4 * (lbl_80201CBC * (lbl_80201CC0 + (-lbl_80201CC0 + lbl_80201CC0)) + lbl_80201CC0);
-                out[0] = p[9] * lbl_80201CC4 + (p[6] * c2 + (p[0] * lbl_80201CD0 + p[3] * lbl_80201CC4));
-                out[1] = p[10] * lbl_80201CC4 + (p[7] * c2 + (p[1] * lbl_80201CD0 + p[4] * lbl_80201CC4));
-                out[2] = p[11] * lbl_80201CC4 + (p[8] * c2 + (p[2] * lbl_80201CD0 + p[5] * lbl_80201CC4));
-                break;
-            }
-            case 3:
-                p = (f32 *)(*(u8 **)(arg1 + 8) + (n * 0xC + 0xC));
-                out[0] = p[0]; out[1] = p[1]; out[2] = p[2];
-                break;
-            }
+void splGetSplinePoint(SplineVec *out, SplineData *spline, f32 t) {
+    s16 n;
+
+    if (t < 0.0f || t > 1.0f) {
+        return;
+    }
+    if (t < 1.0f) {
+        f32 u = t * (spline->count - 1);
+        n = u;
+        u -= (s16)u;
+        switch (spline->type) {
+        case 0:
+            splGetLinearPoint(out, &spline->cv[n], u);
+            break;
+        case 1:
+            splGetBezierPoint(out, &spline->cv[n * 3], u);
+            break;
+        case 2:
+            splGetBSplinePoint(out, &spline->cv[n], u);
+            break;
+        case 3:
+            splGetCardinalPoint(out, &spline->cv[n], u, spline->tension);
+            break;
+        }
+    } else {
+        n = spline->count - 1;
+        switch (spline->type) {
+        case 0:
+            *out = spline->cv[n];
+            break;
+        case 1:
+            *out = spline->cv[n * 3];
+            break;
+        case 2:
+            splGetBSplinePoint(out, &spline->cv[n - 1], 1.0f);
+            break;
+        case 3:
+            *out = spline->cv[n + 1];
+            break;
         }
     }
 }
