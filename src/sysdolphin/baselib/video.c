@@ -354,10 +354,11 @@ mid:
 static inline void HSD_VIDrawDoneXFB(s32 idx) {
     s32 intr = OSDisableInterrupts();
     HSD_VIInfo *info = (HSD_VIInfo *)((u8 *)&HSD_VIData + idx * sizeof(HSD_VIData.xfb[0]));
-    if (HSD_VIData.xfb[idx].status != 3) {
+    s32 *status = &info->xfb[0].status;
+    if (*status != 3) {
         __assert("video.c", 0x250, "_p->xfb[idx].status == HSD_VI_XFB_DRAWING");
     }
-    HSD_VIData.xfb[idx].status = 4;
+    *status = 4;
     info->xfb[0].vi_all = HSD_VIData.current;
     HSD_VIData.current.chg_flag = 0;
     OSRestoreInterrupts(intr);
@@ -378,7 +379,7 @@ void fn_801502DC(void) {
 
     if (HSD_VIData.nb_xfb >= 2) {
         intr = OSDisableInterrupts();
-        idx = HSD_VISearchXFBByStatus(&HSD_VIData, 3);
+        idx = HSD_VIGetXFBIndex(&HSD_VIData, 3);
         if (idx == -1) {
             __assert("video.c", 0x2FD, "idx != -1");
         }
