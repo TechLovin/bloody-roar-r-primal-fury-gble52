@@ -116,30 +116,24 @@ s32 DObjLoad(u8 *arg0, u8 *arg1) {
     extern char lbl_801A53E8[];
     extern M2C_UNK lbl_801FF030;
     extern M2C_UNK lbl_801FF038;
-    u32 *obj;
-    *(void ***)(arg0 + 4) = HSD_DObjLoadDesc(*(void ***)(arg1 + 4));
-    *(void ***)(arg0 + 8) = HSD_MObjLoadDesc(*(void ***)(arg1 + 8));
-    *(void ***)(arg0 + 0xC) = HSD_PObjLoadDesc(*(void ***)(arg1 + 0xC));
-    obj = *(u32 **)(arg0 + 8);
-    if (obj != NULL) {
-        switch (obj[1] & 0x60000000) {
+    DObj *dobj = (DObj *)arg0;
+
+    dobj->next = (DObj *)HSD_DObjLoadDesc(*(void ***)(arg1 + 4));
+    dobj->mobj = (DObjMObj *)HSD_MObjLoadDesc(*(void ***)(arg1 + 8));
+    dobj->pobj = HSD_PObjLoadDesc(*(void ***)(arg1 + 0xC));
+    if (dobj->mobj != NULL) {
+        switch (dobj->mobj->rendermode & 0x60000000) {
         case 0:
-            if (arg0 != NULL) {
-                *(u32 *)(arg0 + 0x14) = (*(u32 *)(arg0 + 0x14) & 0xFFFFFFF1) | 2;
-            }
+            DObjModifyFlags(dobj, 2, 0xE);
             break;
         case 0x40000000:
-            if (arg0 != NULL) {
-                *(u32 *)(arg0 + 0x14) = (*(u32 *)(arg0 + 0x14) & 0xFFFFFFF1) | 8;
-            }
+            DObjModifyFlags(dobj, 8, 0xE);
             break;
         case 0x60000000:
-            if (arg0 != NULL) {
-                *(u32 *)(arg0 + 0x14) = (*(u32 *)(arg0 + 0x14) & 0xFFFFFFF1) | 4;
-            }
+            DObjModifyFlags(dobj, 4, 0xE);
             break;
         default:
-            OSReport(lbl_801A53E8);
+            OSReport(lbl_801A53E8, dobj->mobj->rendermode);
             HSD_Panic(&lbl_801FF030, 0x13F, &lbl_801FF038);
             break;
         }
