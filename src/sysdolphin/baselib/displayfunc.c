@@ -191,12 +191,12 @@ void mkHBillBoardMtx(void *arg0, f32 *arg1, f32 *arg2) {
     extern f32 lbl_801A69EC[];
     extern f32 PSVECMag(void *);
     extern void PSVECCrossProduct(void *, void *, void *);
-    f32 a, b, n;
     Vec pos;
     Vec ax;
     Vec ay;
     Vec az;
     Vec up;
+    f32 a, b;
     pos.x = arg1[3];
     pos.y = arg1[7];
     pos.z = arg1[11];
@@ -206,8 +206,7 @@ void mkHBillBoardMtx(void *arg0, f32 *arg1, f32 *arg2) {
     a = mtx_col_len(arg1, 1);
     b = mtx_col_len(arg1, 2);
     if (*(u32 *)((u8 *)arg0 + 0x14) & 0x2000) {
-        n = sqrt_inl(pos.x * pos.x + pos.z * pos.z);
-        up.y = n;
+        up.y = sqrt_inl(pos.x * pos.x + pos.z * pos.z);
         up.x = pos.x * (-pos.y / up.y);
         up.z = pos.z * (-pos.y / up.y);
         PSVECCrossProduct(&ax, &up, &az);
