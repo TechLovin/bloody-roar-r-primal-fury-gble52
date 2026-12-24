@@ -350,9 +350,9 @@ static inline void copyValues5(s32 *dst, s32 *src) {
 }
 
 static inline void packValues5(u32 *entry, s32 *v) {
-    entry[1] = (v[0] << 16) | (u16)(v[1] * 256 / 100);
-    entry[2] = ((v[2] * 256 / 100) << 16) | (u16)(v[3] * 256 / 100);
-    entry[3] = (v[4] * 256 / 100) << 16;
+    entry[1] = (v[0] << 16) | (((v[1] << 8) / 100) & 0xFFFF);
+    entry[2] = (((v[2] << 8) / 100) << 16) | (((v[3] << 8) / 100) & 0xFFFF);
+    entry[3] = ((v[4] << 8) / 100) << 16;
 }
 
 
