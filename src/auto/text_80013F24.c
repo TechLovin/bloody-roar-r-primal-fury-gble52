@@ -81,6 +81,14 @@ static inline void V4Lerp_800160D4(V4_80015F44 *out, V4_80015F44 *a, V4_80015F44
     out->w = r * (b->w - a->w) + a->w;
 }
 
+static inline void V4Blend_800160D4(V4_80015F44 *out, V4_80015F44 *a, V4_80015F44 *b, f32 t, f32 t0, f32 t1) {
+    f32 r = (t - t0) / (t1 - t0);
+    out->x = r * (b->x - a->x) + a->x;
+    out->y = r * (b->y - a->y) + a->y;
+    out->z = r * (b->z - a->z) + a->z;
+    out->w = r * (b->w - a->w) + a->w;
+}
+
 typedef struct { u8 pad0[6]; s16 count; u8 pad8[8]; f32 *times; u16 *data; } Trk_800160D4;
 typedef struct { u32 flags; s32 idx; f32 time; Trk_800160D4 *trk; V4_80015F44 cur; void (*cb)(V4_80015F44 *, Trk_800160D4 *, s32, f32); s32 stride; V4_80015F44 *out; } Anim_800160D4;
 typedef struct { f32 x, y, z; } V3_8001295C;
@@ -965,6 +973,7 @@ void fn_800160D0(void) {
 void fn_800160D4(void *arg0, f32 t, f32 t1, f32 t0) {
     Anim_800160D4 *a = arg0;
     Trk_800160D4 *trk = a->trk;
+    s32 pad[2];
     V4_80015F44 v;
     s32 i;
     s32 n;
