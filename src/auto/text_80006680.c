@@ -4348,7 +4348,7 @@ void fn_80008EC4(void) {
             switch (p->unk4) {
             case 0:
                 if (k != (f32)p->unk8) {
-                    lbl_801A8958.g = lbl_801A8958.k = (f32)p->unk8;
+                    lbl_801A8958.k = lbl_801A8958.g = (f32)p->unk8;
                 }
                 if (k != (f32)p->unkC) {
                     lbl_801A8958.l = (f32)p->unkC;
@@ -9234,20 +9234,22 @@ void fn_80011750(EOwner *p) {
 }
 
 void fn_80011864(EOwner *p) {
-    s32 off, i;
     EObj *o;
+    s32 off, i;
     if (p->flags & 0x40) {
         fn_8014B2F0(p->f30);
     } else {
         fn_80149CB0(p->f30);
     }
     i = 0;
-    off = 0;
+    off = i;
     for (; i < p->count; i++) {
         o = *(EObj **)((char *)p->slots + off + 0xA8);
         if (o != NULL) {
-            if (!eobj_check(o)) {
-                fn_8014D808(o);
+            if (o != NULL) {
+                if (!eobj_check(o)) {
+                    fn_8014D808(o);
+                }
             }
         }
         off += 0xB4;
@@ -11521,8 +11523,7 @@ G16 *fn_80016F08(s32 arg0, L16 *arg1) {
     s32 zero;
     p = fn_80007870(lbl_801A8760, (arg0 << 6) + 0x40, arg0 << 6);
     if (p == NULL) return NULL;
-    zero = 0;
-    p->unk20 = zero;
+    p->unk20 = zero = 0;
     p->unk28 = zero;
     h = arg1->head;
     h->next->owner = p;
@@ -11541,8 +11542,9 @@ G16 *fn_80016F08(s32 arg0, L16 *arg1) {
     p->unk30 = zero;
     p->count = arg0;
     p->ents = (u8 *)p + 0x40;
+    i = 0;
     off = zero;
-    for (i = 0; i < p->count; i++) {
+    for (; i < p->count; i++) {
         *(s32 *)(p->ents + off) = 3;
         *(s32 *)(p->ents + off + 4) = zero;
         *(s32 *)(p->ents + off + 8) = zero;
@@ -17914,15 +17916,14 @@ void fn_800260CC(s32 arg0) {
     s->f14 = -1;
     s->f18 = 0;
     s->f1C = 0;
-    for (i = 0; i < 256; i += 16) {
-        u32 *w = (u32 *)((u8 *)s + 0x20) + i;
+    for (i = 0; i < 16; i++) {
         for (j = 0; j < 8; j++) {
-            w[j] = 0;
-            *((u8 *)s + 0x420 + i + j) = 0;
+            s->w[i][j] = 0;
+            s->b[i][j] = 0;
         }
         for (j = 8; j < 16; j++) {
-            w[j] = 0;
-            *((u8 *)s + 0x420 + i + j) = 0;
+            s->w[i][j] = 0;
+            s->b[i][j] = 0;
         }
     }
     s->f520 = 0;
@@ -38455,38 +38456,37 @@ s32 fn_80068578(void *, s32);
 s32 fn_80068A00(void *, s32);
 #pragma scheduling off
 s32 fn_8005CB24(u8 *arg0) {
-    u8 *self = arg0;
-    u8 *p = self + 0xac;
     s32 ret = 1;
+    u8 *p = arg0 + 0xac;
     if (*(s32 *)(arg0 + 0x1ec) != 0) {
         *(s32 *)(p + 0x140) -= 1;
         return 1;
     }
     switch (*(u32 *)(p + 0x13c)) {
     case 0:
-        ret = fn_80061018(self);
+        ret = fn_80061018(arg0);
         break;
     case 1:
-        ret = fn_80061890(self);
+        ret = fn_80061890(arg0);
         break;
     case 2:
         if (*(s32 *)(lbl_801A8D78 + 0x5c) == 1) {
             *(s32 *)(p + 0x13c) = 0;
             *(s32 *)(p + 0x134) = 2;
-            fn_80068A00(self, 0);
+            fn_80068A00(arg0, 0);
         }
         break;
     case 3:
-        ret = fn_80062E38(self);
+        ret = fn_80062E38(arg0);
         break;
     case 4:
-        ret = fn_8006685C(self);
+        ret = fn_8006685C(arg0);
         break;
     case 5:
-        ret = fn_80067020(self);
+        ret = fn_80067020(arg0);
     case 6:
         if (ret == 0) {
-            fn_80068578(self, 0);
+            fn_80068578(arg0, 0);
         }
         break;
     }
@@ -58147,12 +58147,11 @@ void fn_800A804C(s32 arg0, s32 arg1, s32 arg2, s32 arg3) {
     u8 *q;
     if (*(u32 *)(lbl_801A8D78 + 0x3C) == 0 && lbl_801FF710 != NULL) {
         if (lbl_801FF710->cur != NULL) {
-            s16 a = arg0, b = arg1, c = arg2, d = arg3;
             *lbl_801FF710->cur++ = 0x98;
-            SndBuf711_put16w(&lbl_801FF710, a);
-            SndBuf711_put16w(&lbl_801FF710, b);
-            SndBuf711_put16w(&lbl_801FF710, c);
-            SndBuf711_put16w(&lbl_801FF710, d);
+            SndBuf711_put16w(&lbl_801FF710, arg0);
+            SndBuf711_put16w(&lbl_801FF710, arg1);
+            SndBuf711_put16w(&lbl_801FF710, arg2);
+            SndBuf711_put16w(&lbl_801FF710, arg3);
             if (*(u32 *)(lbl_801A8D78 + 0x3C) == 0 && lbl_801FF710 != NULL) {
                 q = lbl_801FF710->cur;
                 if (q != NULL) {
@@ -58167,26 +58166,28 @@ void fn_800A8158(s16 arg0, s16 arg1, s16 arg2, s16 arg3) {
     extern u8 lbl_801A8D78[];
     extern SndBuf711 *lbl_801FF710;
     u8 *q;
+    u32 a, b, c, d;
     if (*(u32 *)(lbl_801A8D78 + 0x3C) == 0 && lbl_801FF710 != NULL) {
         if (lbl_801FF710->cur != NULL) {
             *lbl_801FF710->cur++ = 0x99;
             if (arg0 < 0) arg0 = 0;
             if (arg2 < 0) arg2 = 0;
+            a = arg0; b = arg1; c = arg2; d = arg3;
             q = lbl_801FF710->cur;
-            q[1] = arg0;
-            q[0] = arg0 >> 8;
+            q[1] = a & 0xFF;
+            q[0] = a >> 8;
             lbl_801FF710->cur = q + 2;
             q = lbl_801FF710->cur;
-            q[1] = arg1 & 0xFF;
-            q[0] = arg1 >> 8;
+            q[1] = b & 0xFF;
+            q[0] = b >> 8;
             lbl_801FF710->cur = q + 2;
             q = lbl_801FF710->cur;
-            q[1] = arg2 & 0xFF;
-            q[0] = arg2 >> 8;
+            q[1] = c & 0xFF;
+            q[0] = c >> 8;
             lbl_801FF710->cur = q + 2;
             q = lbl_801FF710->cur;
-            q[1] = arg3 & 0xFF;
-            q[0] = arg3 >> 8;
+            q[1] = d & 0xFF;
+            q[0] = d >> 8;
             lbl_801FF710->cur = q + 2;
             if (*(u32 *)(lbl_801A8D78 + 0x3C) == 0 && lbl_801FF710 != NULL) {
                 q = lbl_801FF710->cur;
@@ -65335,10 +65336,10 @@ void fn_800BE454(s32 arg0, s32 arg1) {
     s32 fn_8010D258(s32, u32 *, s32 *);
     u32 sp14;
     s32 sp10;
+    s32 var_r28 = 0x7FFFFFFF;
     s32 *temp_r31 = &lbl_801FF7C8[arg0];
     s32 *temp_r30 = &lbl_801FF7F8[arg0];
     u32 lim = arg1 << 13;
-    s32 var_r28 = 0x7FFFFFFF;
 
     do {
         var_r28 -= 1;
@@ -76953,28 +76954,13 @@ static inline void fn_800E39F4_vtx(f32 x, f32 y, s16 h, s32 sx, s32 sy, f32 u, f
 
 void fn_800E39F4(s16 *arg0, f32 *arg1) {
     s16 h;
-    f32 x, y;
     fn_80145108();
     h = arg0[0x32 / 2] / 2;
     fn_80119668(0x98, 0, 4);
-    x = arg1[0];
-    y = arg1[1];
-    GXWGFifoF.u16 = (s32)x - h;
-    GXWGFifoF.u16 = (s32)y - h;
-    GXWGFifoF.f32 = lbl_8020147C;
-    GXWGFifoF.f32 = lbl_8020147C;
-    GXWGFifoF.u16 = (s32)x + h;
-    GXWGFifoF.u16 = (s32)y - h;
-    GXWGFifoF.f32 = lbl_80201478;
-    GXWGFifoF.f32 = lbl_8020147C;
-    GXWGFifoF.u16 = (s32)x - h;
-    GXWGFifoF.u16 = (s32)y + h;
-    GXWGFifoF.f32 = lbl_8020147C;
-    GXWGFifoF.f32 = lbl_80201478;
-    GXWGFifoF.u16 = (s32)x + h;
-    GXWGFifoF.u16 = (s32)y + h;
-    GXWGFifoF.f32 = lbl_80201478;
-    GXWGFifoF.f32 = lbl_80201478;
+    fn_800E39F4_vtx(arg1[0], arg1[1], h, -1, -1, lbl_8020147C, lbl_8020147C);
+    fn_800E39F4_vtx(arg1[0], arg1[1], h, 1, -1, lbl_80201478, lbl_8020147C);
+    fn_800E39F4_vtx(arg1[0], arg1[1], h, -1, 1, lbl_8020147C, lbl_80201478);
+    fn_800E39F4_vtx(arg1[0], arg1[1], h, 1, 1, lbl_80201478, lbl_80201478);
 }
 
 static inline void pv_vtx_800E3B08(f32 x, f32 y, f32 s, s32 a, f32 u, f32 v) {
@@ -79361,14 +79347,16 @@ s32 fn_800E9068(u8 *a, u8 *b, u32 n) {
     e = (u8 **)(b + 8);
     ret = -1;
     for (i = 2; i < cnt; i++, e++) {
-        u16 *q = (u16 *)(*e + 0xC);
+        u8 *p = *e;
+        u16 *q = (u16 *)(p + 0xC);
         u16 x = *(u16 *)(a + 0x15C);
-        if (x == *q) {
-            if (n > *(u32 *)(*e + 4)) {
+        u16 y = *q;
+        if (x == y) {
+            if (n > *(u32 *)(p + 4)) {
                 *q = *(u16 *)(a + 0x15A);
                 *(u32 *)(*e + 8) = 0;
             }
-        } else if ((s32)(*q - x) != 1) {
+        } else if ((s32)(y - x) != 1) {
             *q = *(u16 *)(a + 0x15A);
             *(u32 *)(*e + 8) = 0;
         }
@@ -80839,4 +80827,3 @@ static inline void put32_7DD0(u32 v) {
 }
 typedef struct Fn8000Tab { s16 cur; s16 max; u32 pos; char pad[0x14]; char req[1]; } Fn8000Tab;
 typedef struct { s32 a, b, c; } V800DB5F0;
-typedef struct { f32 x, y, z; } V3z;
