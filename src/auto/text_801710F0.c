@@ -1791,8 +1791,7 @@ static inline u32 getBit(BitReader *r) {
     }
     result = value >> bit;
     r->bits = bit - 1;
-    result &= 1;
-    return result;
+    return result & 1;
 }
 
 static inline void decodeRun(BitReader *r, s32 *count) {
