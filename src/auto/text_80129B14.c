@@ -5,6 +5,9 @@
 #define RD32(p, o) ((p)[o] | ((p)[(o) + 1] << 8) | ((p)[(o) + 2] << 16) | ((p)[(o) + 3] << 24))
 #define RD16(p, o) ((u16)((p)[o] | ((p)[(o) + 1] << 8)))
 
+typedef struct { u8 a[4]; u8 b[4]; u8 e[2]; u8 f[2]; u8 c[4]; u8 d[4]; } Tbl80129;
+#define RDB(p) ((p)[0] | ((p)[1] << 8) | ((p)[2] << 16) | ((p)[3] << 24))
+
 extern u8 *fn_80128AE4(u16);
 extern s32 fn_8012E324(s32);
 extern void fn_8012E5EC(void *);
