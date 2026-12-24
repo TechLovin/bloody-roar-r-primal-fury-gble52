@@ -48209,7 +48209,6 @@ void fn_8008C63C(void) {
         }
     }
     if (lbl_801A8C34[10] & 0x1000) {
-        lbl_801FE9C4 = lbl_80200DC0;
         lbl_801FE9AC = lbl_80200DC0;
         lbl_801FE9A8 = lbl_80200E38;
         lbl_801FE9B0 = lbl_80200E3C;
@@ -48217,6 +48216,7 @@ void fn_8008C63C(void) {
         lbl_801FE9B8 = lbl_80200DE0;
         lbl_801FE9BC = lbl_80200E44;
         lbl_801FE9C0 = lbl_80200E24;
+        lbl_801FE9C4 = lbl_80200DC0;
         lbl_801FE9C8 = lbl_80200DE8;
     }
     fn_80008924(s + 0x190, lbl_801FE9A8, lbl_801FE9AC, lbl_801FE9B0);
@@ -48512,7 +48512,6 @@ void fn_8008D2C4(s32 arg0) {
         fn_800ABDBC(0x61, b, a, i == 0 ? -1 : 0x808080FF, 0x6A, 0, 0, 0x214, lbl_80200DB4);
     }
 }
-#pragma opt_common_subs reset
 void fn_8008D594(s32 arg0) {
     f32 pos[18][3];
     f32 dy[18];
@@ -65201,8 +65200,9 @@ void fn_800BEDA4(u8 *p, u8 *b, u32 flags, u8 *dst) {
             SetField2((u16 *)(p + 0x36), sh, 2);
             break;
         case 3: {
+            u32 x = *(u16 *)(p + 0x36);
             u32 m = 3 << sh;
-            *(u16 *)(p + 0x36) = (*(u16 *)(p + 0x36) & ~m) | m;
+            *(u16 *)(p + 0x36) = (x & ~m) | m;
             break;
         }
         }
