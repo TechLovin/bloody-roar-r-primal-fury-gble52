@@ -11,7 +11,12 @@ typedef struct B87130_O {
 typedef struct B87130_A { u8 p0[0x10]; struct { u8 p[0x38]; B87130_O *o; } *f10; B87130_E *f14; } B87130_A;
 typedef struct GSt { s32 pad0[4]; s32 f10; u8 pad14[0x40]; s32 f54; } GSt;
 extern GSt lbl_801AAFF8;
-typedef struct S836 { u32 f0; u8 pad4[0x20]; u16 f24; u8 pad26[0x12]; u8 *f38; u8 *f3c; u8 *f40; u8 *f44; u8 *f48; u8 *f4c; u8 *f50; u8 *f54; u8 *f58; } S836;
+/* Debug menu state, set up by fn_800B16DC and drawn by its callback. */
+typedef struct DbgMenu {
+    u8 p0[8]; s16 x; s16 y; s32 fC; u32 page; u32 flags; s32 value; s32 col; s32 row; u8 p24[0x60];
+    f32 *f84; u8 p88[0xC]; u8 *bytes; s16 *shorts; void *params; f32 *floats; void (*draw)(int);
+} DbgMenu;
+typedef struct S836 { u32 f0; u8 pad4[0x20]; u16 f24; u8 pad26[0xA]; f32 *f30; s16 *f34; u8 *f38; u8 *f3c; u8 *f40; u8 *f44; u8 *f48; u8 *f4c; u8 *f50; u8 *f54; u8 *f58; } S836;
 typedef struct LcgObj { s32 pad0[4]; s32 seed; } LcgObj;
 extern s16 lbl_801AA1F8[];
 void fn_8000885C(s32 arg0, s32 arg1, s32 arg2);
