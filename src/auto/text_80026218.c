@@ -939,7 +939,7 @@ void fn_80027FCC(void *arg0, void *arg1, f32 *arg2) {
     f32 *cv;
     f32 step;
     s32 sel, i, found, ok, go;
-    u8 *s = lbl_801AB6B0;
+    u8 *s = (u8 *)&lbl_801AB6B0;
     u8 *d = lbl_8017D658;
     u32 *in;
     u32 *kp;
