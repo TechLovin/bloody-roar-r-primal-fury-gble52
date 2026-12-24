@@ -353,11 +353,12 @@ mid:
 
 static inline void HSD_VIDrawDoneXFB(s32 idx) {
     s32 intr = OSDisableInterrupts();
+    HSD_VIInfo *info = (HSD_VIInfo *)((u8 *)&HSD_VIData + idx * sizeof(HSD_VIData.xfb[0]));
     if (HSD_VIData.xfb[idx].status != 3) {
         __assert("video.c", 0x250, "_p->xfb[idx].status == HSD_VI_XFB_DRAWING");
     }
     HSD_VIData.xfb[idx].status = 4;
-    HSD_VIData.xfb[idx].vi_all = HSD_VIData.current;
+    info->xfb[0].vi_all = HSD_VIData.current;
     HSD_VIData.current.chg_flag = 0;
     OSRestoreInterrupts(intr);
 }
@@ -372,41 +373,18 @@ static inline void HSD_VIWaitDoneXFB(s32 idx) {
 }
 
 void fn_801502DC(void) {
-    typedef struct { s32 w[22]; } S58;
-    u8 *p = lbl_801F9AA0;
-    u8 *s = lbl_801A6BE0;
-    s32 *st;
-    Ent5C *x;
-    s32 en2;
-    s32 r;
-    Ent5C *e;
-    s32 en;
-    s32 pad[2];
-    if (*(s32 *)(p + 0x15D4) >= 2) {
-        en = OSDisableInterrupts();
-        e = (Ent5C *)(p + 0x1400);
-        r = find5CE(e, 3);
-        if (r == -1) {
-            __assert(&lbl_801FF228, 0x2FD, s);
+    s32 idx;
+    s32 intr;
+
+    if (HSD_VIData.nb_xfb >= 2) {
+        intr = OSDisableInterrupts();
+        idx = HSD_VISearchXFBByStatus(&HSD_VIData, 3);
+        if (idx == -1) {
+            __assert("video.c", 0x2FD, "idx != -1");
         }
-        en2 = OSDisableInterrupts();
-        x = (Ent5C *)(p + r * 0x60);
-        st = (s32 *)((u8 *)x + 0x145C);
-        x = (Ent5C *)((u8 *)x + 0x1400);
-        if (*st != 3) {
-            __assert(&lbl_801FF228, 0x250, s + 0x30);
-        }
-        *st = 4;
-        *(S58 *)((u8 *)x + 0x60) = *(S58 *)(p + 0x1400);
-        p[0x1454] = 0;
-        OSRestoreInterrupts(en2);
-        en2 = OSDisableInterrupts();
-        if (*st != 4) {
-            __assert(&lbl_801FF228, 0x2D4, s + 0x5C);
-        }
-        *st = (find5CE(e, 6) != -1) ? 5 : 6;
-        OSRestoreInterrupts(en2);
-        OSRestoreInterrupts(en);
+        HSD_VIDrawDoneXFB(idx);
+        HSD_VIWaitDoneXFB(idx);
+        OSRestoreInterrupts(intr);
     }
 }
 
