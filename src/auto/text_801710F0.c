@@ -132,6 +132,40 @@ static inline void AdpcmDecodeNibble(AdpcmState *st, AdpcmTables *tables, s32 co
     st->index = index;
 }
 
+static s32 sAdpcmIndexTable[16] = {
+    -1, -1, -1, -1, 2, 4, 6, 8, -1, -1, -1, -1, 2, 4, 6, 8,
+};
+static s32 sAdpcmStepTable[89] = {
+    7, 8, 9, 10, 11, 12, 13, 14, 16, 17, 19, 21, 23, 25, 28, 31, 34, 37, 41, 45,
+    50, 55, 60, 66, 73, 80, 88, 97, 107, 118, 130, 143, 157, 173, 190, 209, 230, 253, 279, 307,
+    337, 371, 408, 449, 494, 544, 598, 658, 724, 796, 876, 963, 1060, 1166, 1282, 1411, 1552, 1707, 1878, 2066,
+    2272, 2499, 2749, 3024, 3327, 3660, 4026, 4428, 4871, 5358, 5894, 6484, 7132, 7845, 8630, 9493, 10442, 11487, 12635, 13899,
+    15289, 16818, 18500, 20350, 22385, 24623, 27086, 29794, 32767,
+};
+
+#define ADPCM_DECODE(ST, NIB) \
+    do { \
+        s32 index_ = (ST)->index; \
+        s32 pred_ = (ST)->pred; \
+        s32 step_ = sAdpcmStepTable[index_]; \
+        s32 diff_ = step_ >> 3; \
+        if ((NIB) & 1) diff_ += step_ >> 2; \
+        if ((NIB) & 2) diff_ += step_ >> 1; \
+        if ((NIB) & 4) diff_ += step_; \
+        if ((NIB) & 8) { \
+            pred_ -= diff_; \
+            if (pred_ < -0x8000) pred_ = -0x8000; \
+        } else { \
+            pred_ += diff_; \
+            if (pred_ > 0x7FFF) pred_ = 0x7FFF; \
+        } \
+        index_ += sAdpcmIndexTable[NIB]; \
+        if (index_ < 0) index_ = 0; \
+        else if (index_ > 88) index_ = 88; \
+        (ST)->pred = pred_; \
+        (ST)->index = index_; \
+    } while (0)
+
 extern u8 lbl_801FCE08[];
 typedef struct { u8 pad0[4]; u16 w; u16 h; } Fn171450Src;
 typedef struct {
@@ -2152,75 +2186,76 @@ void fn_80177E80(u8 **arg0, u8 *arg1, s32 arg2, s32 arg3, s32 arg4) {
     fn_80177004(arg0, arg2, arg3, arg4);
 }
 
-void fn_80178410(u8 *src, s16 *dst, s32 channels, u32 first, u32 count, u8 *st) {
-    s32 *tbl = lbl_801A85B8;
+void fn_80178410(u8 *src, s16 *dst, s32 channels, u32 first, u32 count, u8 *state) {
+    AdpcmState *st = (AdpcmState *)state;
     s16 *buf;
     s16 *end;
-    s32 pad[4];
+    u8 code;
+
     if (src == NULL) return;
-    buf = *(s16 **)(st + 0x10);
-    end = *(s16 **)(st + 0x14);
+    buf = st->buf;
+    end = st->end;
     if (channels == 2) {
         if (first == 1) {
             u8 a = src[0];
             u8 b = src[1];
-            *(s16 *)(st + 8) = (a << 8) | (b & 0x80);
-            st[0xB] = b & 0x7F;
+            st[0].pred = (a << 8) | (b & 0x80);
+            st[0].index = b & 0x7F;
             a = src[2];
             b = src[3];
             src += 4;
-            *(s16 *)(st + 0x20) = (a << 8) | (b & 0x80);
-            st[0x23] = b & 0x7F;
-            dst[1] = *(s16 *)(st + 8);
-            dst[0] = *(s16 *)(st + 0x20);
+            st[1].pred = (a << 8) | (b & 0x80);
+            st[1].index = b & 0x7F;
+            dst[1] = st[0].pred;
+            dst[0] = st[1].pred;
             dst += 2;
             if (dst >= end) dst = buf;
             count--;
         }
         while (count != 0) {
-            u32 b = *src;
-            ADPCM_STEP(*(s16 *)(st + 8), st[0xB], ((s32)b >> 4));
-            dst[1] = *(s16 *)(st + 8);
-            ADPCM_STEP(*(s16 *)(st + 0x20), st[0x23], b);
+            code = *src;
+            ADPCM_DECODE(&st[0], code >> 4);
+            dst[1] = st[0].pred;
+            ADPCM_DECODE(&st[1], code & 0xF);
             src++;
-            dst[0] = *(s16 *)(st + 0x20);
+            dst[0] = st[1].pred;
             dst += 2;
             if (dst >= end) dst = buf;
             count--;
         }
-        *(u8 **)(st + 0) = src;
-        *(u8 **)(st + 0x18) = src;
-        *(s16 **)(st + 4) = dst;
-        *(s16 **)(st + 0x1C) = dst;
+        st[0].src = src;
+        st[1].src = src;
+        st[0].dst = dst;
+        st[1].dst = dst;
         return;
     }
     if (first == 1) {
         u8 a = src[0];
         u8 b = src[1];
         src += 2;
-        *(s16 *)(st + 8) = (a << 8) | (b & 0x80);
-        st[0xB] = b & 0x7F;
-        dst[1] = *(s16 *)(st + 8);
-        dst[0] = *(s16 *)(st + 8);
+        st->pred = (a << 8) | (b & 0x80);
+        st->index = b & 0x7F;
+        dst[1] = st->pred;
+        dst[0] = st->pred;
         dst += 2;
         if (dst >= end) dst = buf;
         count--;
     }
     while (count != 0) {
-        u32 m = (u32)st;
-        ADPCM_STEP(*(s16 *)(st + 8), st[0xB], (m >> 4));
-        dst[1] = *(s16 *)(st + 8);
-        dst[0] = *(s16 *)(st + 8);
+        code = (u8)(u32)st;
+        ADPCM_DECODE(st, code >> 4);
+        dst[1] = st->pred;
+        dst[0] = st->pred;
         dst += 2;
         if (dst >= end) dst = buf;
-        ADPCM_STEP(*(s16 *)(st + 8), st[0xB], m);
+        ADPCM_DECODE(st, code & 0xF);
         src++;
-        dst[3] = *(s16 *)(st + 8);
-        dst[2] = *(s16 *)(st + 8);
+        dst[3] = st->pred;
+        dst[2] = st->pred;
         dst += 2;
         if (dst >= end) dst = buf;
         count -= 2;
     }
-    *(u8 **)(st + 0) = src;
-    *(s16 **)(st + 4) = dst;
+    st->src = src;
+    st->dst = dst;
 }
