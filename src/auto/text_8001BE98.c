@@ -449,10 +449,21 @@ extern void fn_8002B90C();
 extern void fn_8002B7C0();
 extern s32 fn_800321F8();
 extern void fn_8002AFE4();
-static inline BOOL spawnEffectByType(u8 *a, s32 b, s32 x, s32 y, s32 z, s32 c) {
+void fn_8001CAB4(u8 *a, s32 b, s32 c) {
+    s32 x, y, z;
+    if (!(*(u32 *)((u8 *)lbl_801AA188 + 4) & 8)) return;
+    if (F5A4(s32, 0x7F8) < 0) x = F5A4(s32, 0x270) / F5A4(s32, 0x218) - 4;
+    else x = (F5A4(s32, 0x7F8) << 8) / F5A4(s32, 0x218);
+    if (F5A4(s32, 0x7FC) < 0) y = F5A4(s32, 0x26C) / F5A4(s32, 0x218);
+    else y = (F5A4(s32, 0x7FC) << 8) / F5A4(s32, 0x218);
+    if (F5A4(s32, 0x800) < 0) z = 4;
+    else z = (F5A4(s32, 0x800) << 8) / F5A4(s32, 0x218);
     switch (F5A4(s32, 0x7F4)) {
     case -1:
-        return FALSE;
+        switch (b) {
+        case 10: break;
+        }
+        break;
     case 6:
         switch (b) {
         case 10: fn_8002B07C(a, 10, x, y, z, c); break;
@@ -503,19 +514,6 @@ static inline BOOL spawnEffectByType(u8 *a, s32 b, s32 x, s32 y, s32 z, s32 c) {
         }
         break;
     }
-    return TRUE;
-}
-
-void fn_8001CAB4(u8 *a, s32 b, s32 c) {
-    s32 x, y, z;
-    if (!(*(u32 *)((u8 *)lbl_801AA188 + 4) & 8)) return;
-    if (F5A4(s32, 0x7F8) < 0) x = F5A4(s32, 0x270) / F5A4(s32, 0x218) - 4;
-    else x = (F5A4(s32, 0x7F8) << 8) / F5A4(s32, 0x218);
-    if (F5A4(s32, 0x7FC) < 0) y = F5A4(s32, 0x26C) / F5A4(s32, 0x218);
-    else y = (F5A4(s32, 0x7FC) << 8) / F5A4(s32, 0x218);
-    if (F5A4(s32, 0x800) < 0) z = 4;
-    else z = (F5A4(s32, 0x800) << 8) / F5A4(s32, 0x218);
-    spawnEffectByType(a, b, x, y, z, c);
     if (F5A4(u32, 0x818) & 0x40000) F5A4(u32, 0x12C) |= 0x20000;
     if (F5A4(u32, 0x818) & 0x400000) {
         if (fn_800321F8(a, 16) || fn_800321F8(a, 17) || fn_800321F8(a, 19) || fn_800321F8(a, 20))
