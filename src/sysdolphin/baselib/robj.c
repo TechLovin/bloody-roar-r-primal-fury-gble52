@@ -826,26 +826,29 @@ void HSD_RvalueRemoveAll(void **arg0) {
     }
 }
 
-static inline void *loadRvalue(u32 *desc) {
+static inline void *HSD_RvalueAlloc(void) {
     extern void *HSD_ObjAlloc(void *);
     extern void __assert(void *, int, void *);
     extern char lbl_801FB3A4[];
     extern char lbl_801FF258;
     extern char lbl_801FF27C;
+    void *n = HSD_ObjAlloc(lbl_801FB3A4);
+    if (n == NULL) {
+        __assert(&lbl_801FF258, 0x485, &lbl_801FF27C);
+    }
+    memset(n, 0, 0xC);
+    return n;
+}
+
+static inline void *loadRvalue(u32 *desc) {
     void *list = NULL;
     void **p = &list;
-    void *n;
 
     if (desc == NULL) {
         return NULL;
     }
     for (; desc[1] != 0; desc += 2) {
-        n = HSD_ObjAlloc(lbl_801FB3A4);
-        if (n == NULL) {
-            __assert(&lbl_801FF258, 0x485, &lbl_801FF27C);
-        }
-        memset(n, 0, 0xC);
-        *p = n;
+        *p = HSD_RvalueAlloc();
         ((u32 *)*p)[1] = desc[0];
         p = (void **)*p;
     }
@@ -853,17 +856,6 @@ static inline void *loadRvalue(u32 *desc) {
 }
 
 void expLoadDesc(void **arg0, void **arg1) {
-    extern void *HSD_ObjAlloc(void *);
-    extern void __assert(void *, int, void *);
-    extern char lbl_801FB3A4[];
-    extern char lbl_801FF258;
-    extern char lbl_801FF27C;
-    void *list;
-    void *result;
-    void **p;
-    u32 *src;
-    void *n;
-    f32 pad[2];
     memset(arg0, 0, 0x10);
     if (arg1 != NULL) {
         if (arg1[0] != NULL) {
@@ -871,24 +863,7 @@ void expLoadDesc(void **arg0, void **arg1) {
         } else {
             arg0[0] = (void *)dummy_func;
         }
-        src = (u32 *)arg1[1];
-        result = NULL;
-        list = NULL;
-        p = &list;
-        if (src != NULL) {
-            for (; src[1] != 0; src += 2) {
-                n = HSD_ObjAlloc(lbl_801FB3A4);
-                if (n == NULL) {
-                    __assert(&lbl_801FF258, 0x485, &lbl_801FF27C);
-                }
-                memset(n, 0, 0xC);
-                *p = n;
-                ((u32 *)*p)[1] = src[0];
-                p = (void **)*p;
-            }
-            result = list;
-        }
-        arg0[1] = result;
+        arg0[1] = loadRvalue((u32 *)arg1[1]);
         arg0[2] = (void *)-1;
     }
 }
