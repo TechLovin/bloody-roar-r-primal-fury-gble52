@@ -138,7 +138,8 @@ u32 HSD_FObjSetState(HSD_FObj *fobj, u32 state) {
     }
     return state;
 }
-u32 HSD_FObjGetState(HSD_FObj *fobj) {
+u32 HSD_FObjGetState(void *arg0) {
+    HSD_FObj *fobj = arg0;
     if (fobj == NULL) {
         return 0;
     }
