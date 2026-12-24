@@ -1234,6 +1234,14 @@ s32 HSD_TExpSimplify(s32 arg0) {
 }
 #pragma pop
 
+static inline s32 IsThroughColor(Slot5 *s) {
+    return s->f0D == 0 && s->f25 == 7 && s->f2D == 7 && s->f0F == 0 && s->f10 == 0;
+}
+
+static inline s32 IsThroughAlpha(Slot5 *s) {
+    return s->f19 == 0 && s->f45 == 7 && s->f4D == 7 && s->f1B == 0 && s->f1C == 0;
+}
+
 s32 HSD_TExpSimplify2(Hold3 *self) {
     Hold3 *h = self;
     Hold3 *p;
