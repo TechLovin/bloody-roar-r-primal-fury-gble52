@@ -95,17 +95,12 @@ static inline void vecAdd(Vec77A1C *v, Vec77A1C *a) {
     v->z += a->z;
 }
 
-static inline void vecScaleTo(Vec77A1C *src, Vec77A1C *dst, f32 s) {
-    dst->x = src->x * s;
-    dst->y = src->y * s;
-    dst->z = src->z * s;
-}
-
-static inline void vecAddTo(Vec77A1C *a, Vec77A1C *b, Vec77A1C *dst) {
-    dst->x = a->x + b->x;
-    dst->y = a->y + b->y;
-    dst->z = a->z + b->z;
-}
+typedef struct State77A1C {
+    u8 pad0[0x4C];
+    void *unk4C;
+    s32 unk50;
+    void *unk54;
+} State77A1C;
 
 static inline void vecSet(Vec77A1C *v, f32 x, f32 y, f32 z) {
     v->x = x;
@@ -212,6 +207,7 @@ u32 *fn_80077A1C(void *a, void *b, u32 *c) {
         break;
     }
     case 6: {
+        s32 pad[2];
         Model77A1C *model;
         c = fn_8006CC18(a, b, &p54, c);
         model = ((Model77A1C *)*p54)->unk78;
