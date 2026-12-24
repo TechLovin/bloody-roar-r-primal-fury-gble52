@@ -461,6 +461,16 @@ static inline void getTranslate(f32 (*m)[4], F2V *v) {
     v->z = m[2][3];
 }
 
+typedef struct Joint { char pad[0xA8]; char *jobj; char padAC[8]; } Joint;
+
+static inline void getJointPos(char *obj, s32 idx, F2V *v) {
+    Joint *joints = *(Joint **)(obj + 0x38);
+    f32 (*m)[4] = (f32 (*)[4])(joints[idx].jobj + 0x44);
+    v->x = m[0][3];
+    v->y = m[1][3];
+    v->z = m[2][3];
+}
+
 static inline void sendEvent(char *p, s32 arg) {
     *(s32 *)(lbl_801A8D78 + 0x60) = 12;
     *(s32 *)(lbl_801A8D78 + 0x64) = arg;
@@ -471,12 +481,12 @@ static inline void sendEvent(char *p, s32 arg) {
 s32 fn_8001B978(void *arg0) {
     s32 fn_800474AC(F2V *, f32 *, s32);
     f32 fn_80047458(M2C_UNK);
-    char *p = arg0;
     s32 res;
     s32 ret = 0;
     s32 was;
     s32 ok = 3;
     u32 old0;
+    char *p = arg0;
     f32 best;
     f32 out;
     F2V v;
@@ -514,36 +524,24 @@ s32 fn_8001B978(void *arg0) {
     *(u32 *)p &= ~0x1F8000;
     if (res & 0x1000) {
         if (!(old0 & 0x8000)) {
-            *(s32 *)(lbl_801A8D78 + 0x60) = 12;
-            *(s32 *)(lbl_801A8D78 + 0x64) = 0x8000;
-            *(s32 *)(lbl_801A8D78 + 0x68) = *(s32 *)(p + 4);
-            fn_800083E8(0x200);
+            sendEvent(p, 0x8000);
         }
         *(u32 *)p |= 0x8000;
     } else if (res & 0x2000) {
         if (!(old0 & 0x10000)) {
-            *(s32 *)(lbl_801A8D78 + 0x60) = 12;
-            *(s32 *)(lbl_801A8D78 + 0x64) = 0x10000;
-            *(s32 *)(lbl_801A8D78 + 0x68) = *(s32 *)(p + 4);
-            fn_800083E8(0x200);
+            sendEvent(p, 0x10000);
         }
         *(u32 *)p |= 0x10000;
     }
     if (res & 0x4000) {
         if (!(old0 & 0x20000)) {
-            *(s32 *)(lbl_801A8D78 + 0x60) = 12;
-            *(s32 *)(lbl_801A8D78 + 0x64) = 0x20000;
-            *(s32 *)(lbl_801A8D78 + 0x68) = *(s32 *)(p + 4);
-            fn_800083E8(0x200);
+            sendEvent(p, 0x20000);
         }
         *(u32 *)p |= 0x20000;
     }
     if (res & 0x8000) {
         if (!(old0 & 0x40000)) {
-            *(s32 *)(lbl_801A8D78 + 0x60) = 12;
-            *(s32 *)(lbl_801A8D78 + 0x64) = 0x40000;
-            *(s32 *)(lbl_801A8D78 + 0x68) = *(s32 *)(p + 4);
-            fn_800083E8(0x200);
+            sendEvent(p, 0x40000);
         }
         *(u32 *)p |= 0x40000;
     }
@@ -555,10 +553,7 @@ s32 fn_8001B978(void *arg0) {
         if (was == 0) {
             *(u32 *)(p + 0x124) &= ~0x1000000;
             *(u32 *)(p + 0x134) &= ~7;
-            *(s32 *)(lbl_801A8D78 + 0x60) = 12;
-            *(s32 *)(lbl_801A8D78 + 0x64) = 0;
-            *(s32 *)(lbl_801A8D78 + 0x68) = *(s32 *)(p + 4);
-            fn_800083E8(0x200);
+            sendEvent(p, 0);
             ret = 1;
         }
         *(u32 *)(p + 0x124) |= 0x80000;
