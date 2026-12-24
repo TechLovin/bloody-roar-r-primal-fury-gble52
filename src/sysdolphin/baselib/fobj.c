@@ -263,7 +263,7 @@ void FObjUpdateAnim(Fn145DDC *p, s32 arg1, void (*cb)(s32, u8, f32 *)) {
             if (p->count != 0) {
                 p->d = (p->c - p->b) / (f32)p->count;
             } else {
-                p->d = lbl_80201B78;
+                p->d = 0.0f;
                 p->b = p->c;
             }
         }
