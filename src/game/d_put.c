@@ -191,25 +191,13 @@ typedef struct V3 { f32 x, y, z; } V3;
 typedef struct S800A58DC { u16 unk0; s16 unk2; void *unk4; void *unk8; f32 unkC; f32 unk10; s32 unk14; s32 unk18; s32 unk1C; s32 unk20; s32 unk24; s32 unk28; s32 unk2C; s32 unk30; s32 unk34; s32 unk38; s32 unk3C; s32 unk40; s32 unk44; s32 unk48; } S800A58DC;
 typedef struct IdTable800A { u16 cap; u16 count; u32 *vals; u16 *ids; } IdTable800A;
 
-static inline u32 IdTable800A_find(IdTable800A *t, u16 id) {
-    u32 i;
-    if (id != 0) {
-        for (i = 0; i < t->count; i++) {
-            if (id == t->ids[i]) {
-                return t->vals[i];
-            }
-        }
-    }
-    return 0;
-}
+extern f32 *lbl_801FF46C;
 
 static inline f32 sinDeg(s32 deg) {
-    extern f32 *lbl_801FF46C;
     return lbl_801FF46C[(((s32)(182.04445f * deg) + 2) >> 2) & 0x3FFF];
 }
 
 static inline f32 cosDeg(s32 deg) {
-    extern f32 *lbl_801FF46C;
     return lbl_801FF46C[((((s32)(182.04445f * deg) + 2) >> 2) + 0x1000) & 0x3FFF];
 }
 
@@ -4427,21 +4415,15 @@ void fn_800AE160(u8 *arg0, void *arg1, u8 arg2) {
 
 extern f32 lbl_8020118C, lbl_8020119C;
 void fn_800AE328(u8 *arg0, void *arg1) {
-    extern u8 lbl_801AEEC0[];
     void fn_800A497C(s32, s32, s32, s32, s32);
     void PSMTXIdentity(void *);
     void fn_800B0AD8(void *, f32, f32, f32);
     void PSMTXConcat(void *, void *, void *);
     void GXLoadPosMtxImm(void *, s32);
     void GXBegin(s32, s32, s32);
-    void GXGetProjectionv(void *);
-    void GXGetViewportv(void *);
-    void GXProject(f32, f32, f32, void *, void *, void *, f32 *, f32 *, f32 *);
     f32 spE0[3][4];
     f32 spB0[3][4];
     f32 sx, sy, sz;
-    f32 vp[6];
-    f32 pm[7];
     u32 *c = *(u32 **)(arg0 + 0x14);
     f32 *uv = *(f32 **)(arg0 + 0x18);
     f32 a = 0.0f;
@@ -4449,7 +4431,7 @@ void fn_800AE328(u8 *arg0, void *arg1) {
     f32 f, g, step;
     f32 u, v;
     s32 i;
-    fn_800A497C(IdTable800A_find((IdTable800A *)lbl_801AEEC0, *(u16 *)(arg0 + 0x26)), arg0[7], arg0[0x29], arg0[0x2A], arg0[0x2B]);
+    fn_800A497C(fn_800A5B60(*(u16 *)(arg0 + 0x26)), arg0[7], arg0[0x29], arg0[0x2A], arg0[0x2B]);
     PSMTXIdentity(spB0);
     fn_800B0AD8(spB0, *(f32 *)(arg0 + 8), *(f32 *)(arg0 + 0xC), *(f32 *)(arg0 + 0x10));
     PSMTXConcat(arg1, spB0, spB0);
@@ -4496,13 +4478,9 @@ void fn_800AE328(u8 *arg0, void *arg1) {
             } else {
                 u = v = 0.0f;
             }
-            GXGetProjectionv(pm);
-            GXGetViewportv(vp);
-            GXProject(u, v, 0.0f, spE0, pm, vp, &sx, &sy, &sz);
-            sx /= 640.0f;
-            sy /= 480.0f;
-            GXWGFifoF.f32 = sx;
-            GXWGFifoF.f32 = sy;
+            projectPoint(spE0, u, v, 0.0f, &sx, &sy, &sz);
+            GXWGFifoF.f32 = sx / 640.0f;
+            GXWGFifoF.f32 = sy / 480.0f;
         } else if (uv != NULL) {
             f32 y = uv[1];
             f32 x = uv[0];
