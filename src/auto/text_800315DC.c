@@ -746,13 +746,6 @@ static inline void vec_scale(f32 *dst, f32 *src, f32 scale) {
     dst[2] = src[2] * scale;
 }
 
-static inline void vec_scale_d(f32 *dst, f32 *src, f64 scale) {
-    f32 s = scale;
-    dst[0] = src[0] * s;
-    dst[1] = src[1] * s;
-    dst[2] = src[2] * s;
-}
-
 typedef struct BtlVec {
     f32 x, y, z;
 } BtlVec;
