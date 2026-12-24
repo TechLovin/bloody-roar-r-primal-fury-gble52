@@ -598,18 +598,21 @@ void HSD_LObjSetupInit(u8 *cobj) {
     extern void setup_point_lightobj(void *, void *);
     extern void setup_spot_lightobj(void *, void *);
     extern s32 HSD_Index2LightID(u32);
+    HSD_LObj **active_lights = (HSD_LObj **)lbl_801F99D0;
     void *vmtx = cobj + 0x54;
-    s32 num = 0;
+    int num = 0;
     LightList *list;
     HSD_LObj *lobj;
-    s32 nb_active;
-    s32 i;
+    int nb_active;
+    int i;
 
     lbl_801FFEEC = 0;
     lbl_801FFEF0 = 0;
     lbl_801FFEF4 = 0;
     lbl_801FFEF8 = 0;
-    clear_active_lights();
+    for (i = 0; i < 9; i++) {
+        active_lights[i] = NULL;
+    }
     lbl_801FFEE8 = 0;
     for (list = lbl_801FFEE4; num < 8 && list != NULL; list = list->next) {
         lobj = list->data;
@@ -619,7 +622,7 @@ void HSD_LObjSetupInit(u8 *cobj) {
             if (diff_spec == 0) {
                 continue;
             }
-            add_active_light(lobj);
+            activate_light(active_lights, lobj);
             num = lbl_801FFEE8;
             lobj->spec_id = 0;
             switch (type) {
@@ -646,7 +649,7 @@ void HSD_LObjSetupInit(u8 *cobj) {
         for (; list != NULL; list = list->next) {
             lobj = list->data;
             if (lobj != NULL && !(lobj->flags & 0x20) && (lobj->flags & 3) == 0 && (lobj->flags & 0x14)) {
-                add_active_light(lobj);
+                activate_light(active_lights, lobj);
                 break;
             }
         }
@@ -1038,14 +1041,16 @@ s32 HSD_LObjGetInterestWObj(void *arg0) {
     }
     return 0;
 }
-static inline s32 ref_DEC(u16 *ref_count) {
-    u16 count = *ref_count;
+static inline s32 ref_DEC(RcObj142200 *obj) {
     s32 ret;
+    u16 count;
+    u16 *ref_count = &obj->cnt;
+    count = *ref_count;
     return (ret = ((u16)0xFFFF == count)) ? ret : (*ref_count = count - 1, count == 0);
 }
 static inline void HSD_WObjUnref(RcObj142200 *wobj) {
     if (wobj != NULL) {
-        if (ref_DEC(&wobj->cnt) && wobj != NULL) {
+        if (ref_DEC(wobj) && wobj != NULL) {
             (*(void (**)(void *))((u8 *)wobj->vt + 0x30))(wobj);
             (*(void (**)(void *))((u8 *)wobj->vt + 0x34))(wobj);
         }
