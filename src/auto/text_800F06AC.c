@@ -3485,7 +3485,7 @@ void TRKEXICallBack(s32 arg0, s32 arg1) {
     TRKLoadContext((void *)arg1, 0x500);
 }
 #pragma peephole off
-#pragma scheduling on
+#pragma scheduling off
 void InitMetroTRKCommTable(s32 arg0) {
     if (arg0 == 1) {
         Hu_IsStub();
@@ -3507,8 +3507,8 @@ void InitMetroTRKCommTable(s32 arg0) {
         gDBCommTable[6] = EXI2_Unreserve;
     }
 }
-#pragma peephole reset
 #pragma scheduling reset
+#pragma peephole reset
 void TRKUARTInterruptHandler(void) {
 
 }
@@ -4117,11 +4117,10 @@ void OSExceptionVector(void) {
 #pragma peephole reset
 extern void __sync(void);
 void __OSPSInit(void) {
-    u32 v = 0;
     PPCMthid2(PPCMfhid2() | 0xA0000000);
     ICFlashInvalidate();
     __sync();
-    __mtspr(912, v);
+    __mtspr(912, 0);
 }
 
 extern volatile u32 __DIRegs60[] : 0xCC006000;
@@ -6230,8 +6229,8 @@ u32 OSGetResetCode(void) {
 extern u32 lbl_801FF9CC;
 void __OSResetSWInterruptHandler(void) {
     s32 pad[2];
-    u32 wait;
     s64 t;
+    u32 wait;
     lbl_801FF9C8 = __OSGetSystemTime();
     wait = ((*(u32 *)0x800000F8 >> 2) / 125000) * 100 / 8;
     for (;;) {
@@ -8079,6 +8078,16 @@ typedef struct EXIEcbS {
     s32 count;
     struct { u32 dev; u32 cb; } q[1];
 } EXIEcbS;
+typedef struct EXIEcbT {
+    u32 pad[3];
+    u32 state;
+    u32 pad2[2];
+    u32 dev;
+    u32 pad3[2];
+    s32 count;
+    struct { u32 dev; u32 cb; } q[3];
+    u32 pad4[2];
+} EXIEcbT;
 #pragma scheduling off
 s32 EXILock(s32 chan, u32 dev, u32 cb) {
     EXIEcbS *ecb = (EXIEcbS *)(Ecb_801D0840 + chan * 0x40);
@@ -14481,7 +14490,7 @@ s32 fn_8010C518(s32 chan, s32 flag) {
     }
     return 0;
 }
-#pragma scheduling reset
+#pragma peephole off
 s32 fn_8010C5D8(s32 arg0, s32 *arg1) {
     s32 EXISelect(s32, s32, s32);
     s32 EXISync(s32);
@@ -14503,8 +14512,7 @@ s32 fn_8010C5D8(s32 arg0, s32 *arg1) {
     }
     return 0;
 }
-#pragma scheduling on
-#pragma peephole on
+#pragma peephole reset
 s32 fn_8010C6C8(s32 arg0) {
     s32 EXISelect(s32, s32, s32);
     s32 EXISync(s32);
