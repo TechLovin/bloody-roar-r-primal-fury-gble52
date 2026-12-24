@@ -1039,40 +1039,15 @@ static inline s32 hasNextScene55BD0(void) {
 }
 
 #pragma push
-#pragma inline_depth(0)
 s32 fn_80055BD0(s32 *a, u8 *b, s32 c) {
-    s32 r;
-    s32 ret;
     s32 *p;
     s32 **pp;
     s32 n;
     s32 j;
-    s32 i;
-    if (a[0] & 0x20) {
-        ret = 0;
-    } else if (lbl_801AAFF8.f10 == 2 && *(s32 *)(b + 0x150) != 0) {
-        ret = 0;
-    } else if (lbl_801A8C34[10] & 0x200) {
-        fn_8008F5E8(0x300, 5, 0x7F00, 0);
-        ret = -1;
-        *(u32 *)(lbl_801A8D78 + 0x1370) |= 0x20;
-        a[0] |= 2;
-    } else {
-        ret = 0;
-    }
-    if (ret != 0) {
+    if (checkAbort55BD0(a, b) != 0) {
         return -1;
     }
-    for (i = 0; i < lbl_801AAFF8.f54; i++) {
-        u8 *s = (u8 *)&lbl_801AAFF8 + i * 0x170;
-        if ((*(u16 *)(s + 0xA4) & 1) && a[0xE + i] == 2 && *(s16 *)(s + 0xAA) == 2) {
-            a[0xE + i] = 1;
-            a[0x12 + i] = 0;
-            a[0x16 + i] = fn_80052580((void *)a, lbl_801AC170[i]);
-            a[0x1A + i] = lbl_801AC180[i];
-            fn_80058130(a, b, i);
-        }
-    }
+    updateEntries55BD0(a, b);
     switch (a[2]) {
     case 0:
         a[4] = 0;
@@ -1106,45 +1081,11 @@ s32 fn_80055BD0(s32 *a, u8 *b, s32 c) {
             if (*(u32 *)(b + 0x148) & 1) {
                 *(s32 *)(b + 0x164) = 30;
                 a[2] = 3;
+            } else if (hasNextScene55BD0()) {
+                ((Fn55BD0)fn_80059DF4)(a, b, c);
+                a[2] = 5;
             } else {
-                switch (lbl_801AAFF8.f10) {
-                case 5:
-                case 6:
-                    fn_800249A8(0);
-                    r = 0;
-                    break;
-                case 2:
-                    fn_800249A8(0);
-                    r = 1;
-                    break;
-                case 9:
-                    fn_800249A8(0);
-                    r = 1;
-                    break;
-                case 0:
-                case 1:
-                case 10:
-                case 11:
-                case 12:
-                case 13:
-                    r = 0;
-                    break;
-                case 3:
-                case 4:
-                case 7:
-                case 8:
-                    r = 1;
-                    break;
-                default:
-                    r = 0;
-                    break;
-                }
-                if (r) {
-                    ((Fn55BD0)fn_80059DF4)(a, b, c);
-                    a[2] = 5;
-                } else {
-                    a[2] = 0xF0;
-                }
+                a[2] = 0xF0;
             }
         }
         break;
@@ -1169,39 +1110,7 @@ s32 fn_80055BD0(s32 *a, u8 *b, s32 c) {
                 fn_800083E8(0x100);
                 p++;
             }
-            switch (lbl_801AAFF8.f10) {
-            case 5:
-            case 6:
-                fn_800249A8(0);
-                r = 0;
-                break;
-            case 2:
-                fn_800249A8(0);
-                r = 1;
-                break;
-            case 9:
-                fn_800249A8(0);
-                r = 1;
-                break;
-            case 0:
-            case 1:
-            case 10:
-            case 11:
-            case 12:
-            case 13:
-                r = 0;
-                break;
-            case 3:
-            case 4:
-            case 7:
-            case 8:
-                r = 1;
-                break;
-            default:
-                r = 0;
-                break;
-            }
-            if (r) {
+            if (hasNextScene55BD0()) {
                 ((Fn55BD0)fn_80059DF4)(a, b, c);
                 a[2] = 5;
             } else {
