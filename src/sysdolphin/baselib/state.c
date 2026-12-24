@@ -244,11 +244,10 @@ void HSD_SetupRenderMode(s32 arg0) {
 
 void HSD_SetMaterialColor(s32 *arg0, s32 *arg1, s32 *arg2, f32 farg0) {
     extern struct { s32 a; s32 b; s32 c; u8 d; } lbl_801F9900;
-    extern f64 lbl_80201AD0;
     lbl_801F9900.a = *arg0;
     lbl_801F9900.b = *arg1;
     lbl_801F9900.c = *arg2;
-    lbl_801F9900.d = lbl_80201AD0 * farg0;
+    lbl_801F9900.d = 255.0 * farg0;
 }
 
 void HSD_SetMaterialShininess(f32 farg0) {
