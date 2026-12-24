@@ -1069,10 +1069,15 @@ static inline void debugCam_zoom(DebugCam *cam, f32 amount) {
     }
 }
 
+/* Height of the view at the given distance. */
+static inline f32 debugCam_viewHeight(f32 dist, f32 fov) {
+    f32 tanf(f32);
+    return 2.0f * (dist * tanf(0.01745329238474369f * fov * 0.5f));
+}
+
 /* Move the eye and the interest parallel to the screen. */
 static inline void debugCam_pan(DebugCam *cam, f32 dx, f32 dy) {
     void PSVECAdd(void *, void *, void *);
-    f32 tanf(f32);
     V3_92294 right;
     V3_92294 up;
     f32 dist;
@@ -1184,7 +1189,7 @@ void fn_80092444(s32 arg0) {
         fov = HSD_CObjGetFov(cobj);
         fn_80008924(strs + 0xF8, fov, 57.295780181884766f * fn_801446C4(cobj));
         mtx = HSD_CObjGetInvViewingMtxPtr(cobj);
-        fn_80008924(strs + 0x10C, angle, 0.0054931640625f * -fn_80006854(mtx[8], mtx[10]));
+        fn_80008924(strs + 0x10C, angle, 0.0054931640625f * (f32)-fn_80006854(mtx[8], mtx[10]));
     }
 }
 
