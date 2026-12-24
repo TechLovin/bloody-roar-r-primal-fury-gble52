@@ -150,17 +150,31 @@ typedef struct {
     s16 modelNo;
 } ShardParam;
 
+static inline void getMtxPos(f32 *mtx, ShardVec *pos) {
+    pos->x = mtx[3];
+    pos->y = mtx[7];
+    pos->z = mtx[11];
+}
+
+static inline void subVec(ShardVec *dst, ShardVec *src) {
+    dst->x -= src->x;
+    dst->y -= src->y;
+    dst->z -= src->z;
+}
+
 s32 fn_80048C78(ShardOwner *owner, ShardParam *param, s32 type) {
-    ShardWork *work;
-    ShardModel *model;
-    ShardPart *part;
-    u8 *bone;
-    s32 i;
-    s32 n;
-    s32 partNo;
-    f32 len;
     ShardVec v;
-    ShardVec base;
+    f32 base[3];
+    ShardPart *part;
+    ShardModel *model;
+    ShardWork *work;
+    s32 i;
+    s32 partNo;
+    u8 *bone;
+    s32 n;
+    ShardEntry *entry;
+    f32 *mtx;
+    f32 len;
 
     if (owner->shardModels[param->modelNo] == NULL) {
         return 0;
@@ -203,12 +217,10 @@ s32 fn_80048C78(ShardOwner *owner, ShardParam *param, s32 type) {
     work->unk58 = 0x20;
     work->entries = work->entryBuf;
     fn_8001708C((s32)work->node, 2);
-    {
-        f32 *mtx = (f32 *)(model->parts[partNo].bone + 0x44);
-        base.x = mtx[3];
-        base.y = mtx[7];
-        base.z = mtx[11];
-    }
+    mtx = (f32 *)(model->parts[partNo].bone + 0x44);
+    base[0] = mtx[3];
+    base[1] = mtx[7];
+    base[2] = mtx[11];
     PSMTXCopy(model->parts[partNo].bone + 0x44, work->model->parts[0].mtx);
     work->model->parts[0].flags |= 0x1E0;
     fn_80011750((void *)work->model);
@@ -217,8 +229,6 @@ s32 fn_80048C78(ShardOwner *owner, ShardParam *param, s32 type) {
         part = &work->model->parts[i];
         bone = part->bone;
         if (bone != NULL) {
-            ShardEntry *entry;
-
             HSD_JObjClearFlags(bone, 0x10);
             part->flags |= 4;
             part->pos.x = 0.0f;
@@ -241,9 +251,9 @@ s32 fn_80048C78(ShardOwner *owner, ShardParam *param, s32 type) {
             v.x = *(f32 *)(bone + 0x50);
             v.y = *(f32 *)(bone + 0x60);
             v.z = *(f32 *)(bone + 0x70);
-            v.x -= base.x;
-            v.y -= base.y;
-            v.z -= base.z;
+            v.x -= base[0];
+            v.y -= base[1];
+            v.z -= base[2];
             len = PSVECMag(&v);
             work->vel[n].x = 0.0f;
             work->vel[n].y = 0.0f;
