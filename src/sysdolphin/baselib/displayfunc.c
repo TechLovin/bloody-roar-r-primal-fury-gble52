@@ -388,13 +388,11 @@ void HSD_JObjDispSub(Obj58 *arg0, s32 arg1, s32 arg2, s32 arg3, u32 arg4) {
     s32 mask;
     HSD_JObjSetCurrent(arg0);
     mask = arg3 << 1;
-    p = arg0;
     if (!(arg4 & 0x4000000) && (arg0->flags & 0x10000)) {
         HSD_LObjSetupSpecularInit(arg2);
-        HSD_PObjClearMtxMark(0, 0);
-        p = arg0->child;
     }
-    for (; p != 0; p = p->next) {
+    HSD_PObjClearMtxMark(0, 0);
+    for (p = arg0->child; p != 0; p = p->next) {
         if (!(p->flags & 1) && (p->flags & mask)) {
             HSD_DObjSetCurrent((s32)p);
             (*(void (**)(Obj58 *, s32, s32, u32))((u8 *)p->vt + 0x3C))(p, arg1, arg2, arg4);
