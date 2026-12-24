@@ -26,6 +26,22 @@ extern void fn_800130F8(void *, s32, s32);
 void fn_80012FBC(void *arg0, s32 idx, s32 mode);
 void fn_800130F8(void *arg0, s32 idx, s32 mode);
 void fn_8001B2A8();
+
+/* shadow.h accessors */
+static inline void HSD_ShadowSetIntensity(F2A8 *shadow, u8 intensity) {
+    if (shadow == NULL) {
+        __assert("shadow.h", 0x63, "shadow");
+    }
+    shadow->unk20 = intensity;
+}
+
+static inline F2AC *HSD_ShadowGetUserData(F2A8 *shadow) {
+    if (shadow == NULL) {
+        __assert("shadow.h", 0x7F, "shadow");
+    }
+    return shadow->unk24;
+}
+
 void fn_8001AD70(u8 *arg0, s32 arg1, s32 arg2, s32 arg3) {
     if (arg0 != NULL) {
         ((s32 *)(arg0 + 0x110))[arg2] = fn_8001AF94(arg1, arg3);
