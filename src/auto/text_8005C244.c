@@ -2196,16 +2196,16 @@ static inline void saveButtonConfig(s32 player) {
 }
 
 static inline void loadOptions(void) {
+    s32 i;
     fn_8005CD64(1);
     fn_8005CD64(2);
     fn_8005CD64(3);
     fn_8005CD64(4);
     fn_8005CD64(5);
     memcpy(lbl_801AC724, lbl_801AC6B0, 0x2C);
-    saveButtonConfig(0);
-    saveButtonConfig(1);
-    saveButtonConfig(2);
-    saveButtonConfig(3);
+    for (i = 0; i < 4; i++) {
+        saveButtonConfig(i);
+    }
 }
 
 #pragma push
@@ -2581,17 +2581,16 @@ s32 fn_8006811C(u8 *arg0) {
 s32 fn_80068388(u8 *arg0) {
     O65 **items = (O65 **)arg0;
     SelA *menu = (SelA *)(arg0 + 0xAC);
+    s32 i;
     menu->f130 = 0;
     menu->f13C = 0;
     menu->f134 = 1;
-    fadeItemColor(items[11], 0x3500A0FF, 0x14);
-    fadeItemColor(items[12], 0x3500A0FF, 0x14);
-    fadeItemColor(items[13], 0x3500A0FF, 0x14);
-    fadeItemColor(items[14], 0x3500A0FF, 0x14);
-    fadeItemColor(items[15], 0x5944FF, 0x14);
-    fadeItemColor(items[16], 0x5944FF, 0x14);
-    fadeItemColor(items[17], 0x5944FF, 0x14);
-    fadeItemColor(items[18], 0x5944FF, 0x14);
+    for (i = 0; i < 4; i++) {
+        fadeItemColor(items[11 + i], 0x3500A0FF, 0x14);
+    }
+    for (i = 0; i < 4; i++) {
+        fadeItemColor(items[15 + i], 0x5944FF, 0x14);
+    }
     loadOptions();
     fn_80060C48(arg0, 1);
     fn_8005EAA8(arg0, 0, 0, 0, 0);
