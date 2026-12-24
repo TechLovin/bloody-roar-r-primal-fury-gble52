@@ -143,6 +143,7 @@ void fn_80087130(B87130_A *arg0, s32 arg1, s32 arg2) {
     B87130_E *e = arg0->f14;
     s32 var;
     s32 cnt;
+    s32 cond;
     if (lbl_801AA1F8[0] == 0) {
         if (arg2 != 0) {
             var = e->f14;
@@ -172,7 +173,6 @@ void fn_80087130(B87130_A *arg0, s32 arg1, s32 arg2) {
                 } else if (e->f4 & 0x3800) {
                     cnt = (e->f4 >> 11) & 7;
                     if (!(c->f120 & 0x20000000) && p->f2B0 == 0x800) {
-                        s32 cond;
                         e->fB++;
                         if (cnt == 5) {
                             cond = ((fn_80022EF0((LcgObj *)e) & 0xFF) < 0x40) ? 1 : 0;
@@ -189,7 +189,6 @@ void fn_80087130(B87130_A *arg0, s32 arg1, s32 arg2) {
                     if (p->f120 & 0x100000) {
                         if (p->f134 & 0x10) {
                             if (!(e->f4 & 0x40000000)) {
-                                s32 cond;
                                 e->fB++;
                                 e->f4 |= 0x40000000;
                                 if (cnt == 5) {
@@ -261,14 +260,13 @@ void fn_80087130(B87130_A *arg0, s32 arg1, s32 arg2) {
         }
         if (e->f4 & 0x380) {
             s32 lvl = (e->f4 >> 7) & 7;
-            u32 mask = 0x80000400;
             if ((p->f124 & 0x40000) && c->f144 >= lvl) {
                 if ((p->f120 & 0x02000000) && (p->f120 & 0x8000) && p->f2A0 <= 0) {
                     e->f4 |= 0x80000000;
                     var |= 0x30;
                 }
             }
-            if ((e->f4 & mask) == mask) {
+            if ((e->f4 & ((1 << 31) | (1 << 10))) == ((1 << 31) | (1 << 10))) {
                 if (p->f1A8 > lbl_80200D38) {
                     if (p->f1A8 < lbl_80200D50 && (p->f124 & 0x4000)) {
                         if (p->f20 != 0) {
