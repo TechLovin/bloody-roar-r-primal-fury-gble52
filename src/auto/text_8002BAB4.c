@@ -381,14 +381,18 @@ static inline void hudGaugeLeft(HudSrc *A, HudSrc *B, HudGauge *p)
 
 static inline void hudGaugeRight(HudSrc *A, HudSrc *B, HudGauge *p)
 {
-    s32 v = A->unk240;
-    s32 hp = B->unk144 + B->unk146;
-    HudBar *a = p->a;
-    HudBar *b = p->b;
-    HudBar *c = p->c;
+    s32 hp;
+    HudBar *c;
+    HudBar *b;
+    HudBar *a;
+    s32 v;
     f32 t;
     f32 x;
-    s32 d;
+    v = A->unk240;
+    hp = B->unk144 + B->unk146;
+    a = p->a;
+    b = p->b;
+    c = p->c;
     if (v != -1) {
         if (p->unkC != v) {
             t = BE_SC(v, A->unk250);
