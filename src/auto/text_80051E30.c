@@ -84,35 +84,6 @@ typedef struct MenuSprites {
         (p)->y = (y + (p)->h * (row) - 12 + gap * (row)) << 16;       \
     }
 
-#define MENU_SPRITE_ROW_(p, row, Y)      \
-    if (menu->flags & 1) {               \
-        (p)->h = 0x14;                   \
-        (p)->y = Y(p, (row) + 1, (row)); \
-    } else {                             \
-        (p)->h = 0x18;                   \
-        (p)->y = Y(p, (row), (row));     \
-    }
-#define ROW_YA(p, n, m) ((y + ((p)->h * (n) - 12 + gap * (m))) * 0x10000)
-#define ROW_YB(p, n, m) ((y + (u32)((p)->h * (n) - 12 + gap * (m))) << 16)
-#define ROW_YC(p, n, m) ((y + ((u32)((p)->h * (n) - 12) + gap * (m))) << 16)
-#define ROW_YD(p, n, m) ((s16)(y + ((p)->h * (n) - 12 + gap * (m))) << 16)
-#define ROW_YE(p, n, m) ((y + ((u32)(p)->h * (n) - 12 + gap * (m))) << 16)
-#define ROW_YF(p, n, m) ((y + ((p)->h * (n) - 12u + gap * (m))) << 16)
-#define MENU_SPRITE_ROW2(p, row, Y1, Y2)  \
-    if (menu->flags & 1) {                \
-        (p)->h = 0x14;                    \
-        (p)->y = Y1(p, (row) + 1, (row)); \
-    } else {                              \
-        (p)->h = 0x18;                    \
-        (p)->y = Y2(p, (row), (row));     \
-    }
-#define ROW_T1(p, n, m) ((y + (p)->h * (n) - 12 + gap * (m)) << 16)
-#define ROW_T2(p, n, m) ((y - 12 + (p)->h * (n) + gap * (m)) << 16)
-#define ROW_T3(p, n, m) ((y + ((p)->h * (n) + gap * (m) - 12)) << 16)
-#define ROW_T4(p, n, m) ((y + gap * (m) + (p)->h * (n) - 12) << 16)
-#define ROW_T5(p, n, m) (((p)->h * (n) - 12 + gap * (m) + y) << 16)
-#define ROW_T6(p, n, m) ((y + (gap * (m) + ((p)->h * (n) - 12))) << 16)
-#define ROW_T7(p, n, m) ((y + (-12 + (p)->h * (n) + gap * (m))) << 16)
 
 struct G801A8D78 { char pad[0x60]; int unk60; };
 extern s32 lbl_80180CA8[];
