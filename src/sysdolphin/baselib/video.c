@@ -174,12 +174,8 @@ s32 HSD_VIGetDrawDoneWaitingFlag(void) {
 }
 #pragma pop
 
-static inline s32 searchXFBByStatus(s32 status) {
-    return find5CE(((G5C *)lbl_801F9AA0)->ent, status);
-}
-
-static inline void setXFBStatus(s32 idx, s32 status) {
-    ((G5C *)lbl_801F9AA0)->ent[idx].state = status;
+static inline s32 searchXFBByStatus(Ent5C *xfb, s32 status) {
+    return find5CE(xfb, status);
 }
 
 s32 HSD_VIGetXFBDrawEnable(void) {
@@ -190,9 +186,9 @@ s32 HSD_VIGetXFBDrawEnable(void) {
     if (*(s32 *)(lbl_801F9AA0 + 0x15D4) >= 2) {
         en = OSDisableInterrupts();
         e = g->ent;
-        idx = find5CE(e, 3);
+        idx = searchXFBByStatus(e, 3);
         if (idx == -1) {
-            idx = find5CE(e, 2);
+            idx = searchXFBByStatus(e, 2);
             if (idx != -1) {
                 g->ent[idx].state = 3;
             }
