@@ -10,6 +10,15 @@ s32 fn_8005B840(s32 arg0);
 s32 fn_8005BEE8(s32 arg0);
 s32 fn_8005C084(s32 arg0);
 s32 fn_800E8ADC(void);
+typedef struct DebugMenu {
+    u8 pad0[0x24];
+    s16 sysMode;
+    s16 subMode;
+    s16 country;
+    s16 language;
+    s16 fileMode;
+    s16 debug;
+} DebugMenu;
 typedef struct GSt { s32 pad0[4]; s32 f10; u8 pad14[0x40]; s32 f54; } GSt;
 extern GSt lbl_801AAFF8;
 extern s32 fn_8001A3C4(s32, s32);
