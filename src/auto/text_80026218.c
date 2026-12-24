@@ -90,25 +90,6 @@ static inline s32 searchEntry80026(St80026 *s, u32 *arg0) {
     return 0;
 }
 
-static inline u32 getEntry80026(St80026 *s, s32 i) {
-    return s->w[0][i];
-}
-
-static inline s32 findEntry80029284(St80026 *s, u32 *arg0) {
-    extern s32 lbl_801FDE9C;
-    s32 i;
-    if (lbl_801FDE9C >= 0 && (s->fC & 2)) {
-        s->fC |= 4;
-        for (i = 0; i < s->f18; i++) {
-            if (getEntry80026(s, i) == (u32)arg0) {
-                return i + 1;
-            }
-        }
-        return -1;
-    }
-    return 0;
-}
-
 static inline void appendText80026(St80026 *s, char *buf) {
     extern void strcat(u8 *, char *);
     extern void strcpy(u8 *, char *);
@@ -1517,6 +1498,7 @@ void fn_80029284(u8 *arg0, void *arg1, u32 *arg2) {
     char buf[0x80];
     s32 pad[8];
     s32 r;
+    s32 *fl;
     u8 *e;
     u32 *in10;
     s32 *vp;
@@ -1524,19 +1506,19 @@ void fn_80029284(u8 *arg0, void *arg1, u32 *arg2) {
     s32 i;
 
     s = &lbl_801AB6B0;
-    e = (u8 *)&s->fC;
+    fl = &s->fC;
     f = lbl_8017D658;
     if (isSelected80026(s, arg0)) {
         arg2 = fn_8006CC18(arg0, arg1, &tmp, arg2);
         v[0] = (s16)(*arg2 >> 16);
         v[1] = (s16)*arg2;
         fn_800263C0();
-        if (*(s32 *)e & 0x30) {
+        if (*fl & 0x30) {
             sprintf(buf, f + 0x5F0, v[0], v[1]);
             appendText80026(s, buf);
             return;
         }
-        r = findEntry80029284(s, arg2);
+        r = searchEntry80026(s, arg2);
         if (r != 0) {
             if (r > 0) {
                 sprintf(buf, f + 0x60C, v[0], v[1]);
