@@ -1414,8 +1414,8 @@ void fn_80174E4C(PlaneA *arg0, PlaneB *arg1, s32 arg2, s32 arg3) {
 }
 
 void fn_80174F20(u8* src, u8* dst, s32 a, s32 b) {
-    u16* ip;
     u8* buf;
+    u16* ip;
     u8 v = (b << 5) | (a << 4);
     u16* p;
     s32 i;
@@ -2021,18 +2021,34 @@ void fn_80176BD4(Fn176Ctx **arg0, Fn176Plane *planes) {
     s32 y;
     s32 x;
 
-    initMCBproc(&state->procReader, &proc, &procCount);
-    initMCBtype(&state->typeReader, &type, &typeCount);
+    if (state->procReader.ptr != NULL) {
+        proc = BitReader_GetBit(&state->procReader);
+        decodeRun(&state->procReader, &procCount);
+    }
+    if (state->typeReader.ptr != NULL) {
+        type = BitReader_GetBit(&state->typeReader) << 1;
+        type |= BitReader_GetBit(&state->typeReader);
+        decodeRun(&state->typeReader, &typeCount);
+    }
     for (y = 0; y < ((Fn176Ctx *)arg0)->h; y += 8) {
         setMCTop(planes);
         for (x = 0; x < ((Fn176Ctx *)arg0)->w; x += 8) {
-            getMCBtype(&state->typeReader, &type, &typeCount);
+            if (typeCount == 0) {
+                type = lbl_8017B3E8[BitReader_GetBit(&state->typeReader)][type];
+                decodeRun(&state->typeReader, &typeCount);
+            }
+            typeCount--;
             if (type == 0) {
                 decodePBdc(state, planes);
                 fn_80174F20((u8 *)state, (u8 *)planes, 0, type);
             } else {
                 resetMCDC(planes);
-                fn_80174F20((u8 *)state, (u8 *)planes, getMCBproc(&state->procReader, &proc, &procCount), type);
+                if (procCount == 0) {
+                    proc ^= 1;
+                    decodeRun(&state->procReader, &procCount);
+                }
+                procCount--;
+                fn_80174F20((u8 *)state, (u8 *)planes, proc, type);
             }
             setMCNextBlk(planes);
         }
@@ -2107,16 +2123,33 @@ static inline s32 BitReader_AddMotion(s32 mv, BitReader *r, s32 bits) {
     return mv;
 }
 
+static inline void BitReader_UpdateMotion(s32 *mv, BitReader *r, s32 bits) {
+    s32 limit = 1 << (bits + 5);
+    s32 delta = BitReader_DecodeCall(r) << bits;
+    s32 i;
+    for (i = bits - 1; i >= 0; i--) {
+        s32 bit;
+        BITREADER_GETBIT(bit, r);
+        delta += bit << i;
+    }
+    *mv += delta;
+    if (*mv >= limit) {
+        *mv -= limit * 2;
+    } else if (*mv < -limit) {
+        *mv += limit * 2;
+    }
+}
+
 #pragma push
 #pragma auto_inline off
 void fn_80177004(void *arg0, s32 arg1, s32 arg2, s32 arg3) {
-    u8 *ctx = *(u8 **)arg0;
+    Ctx *ctx = *(Ctx **)arg0;
     s32 mvx, mvy;
     s32 ref;
     s32 x, y;
     Fn176Plane planes[3];
 
-    fn_8017399C(ctx, (void *)planes, arg1, arg2, arg3);
+    fn_8017399C((void *)ctx, (void *)planes, arg1, arg2, arg3);
     fn_80176BD4(arg0, planes);
     MCPlanes_Reset((Fn171450Ent *)ctx, planes, arg1);
     ref = -1;
@@ -2126,7 +2159,7 @@ void fn_80177004(void *arg0, s32 arg1, s32 arg2, s32 arg3) {
             u8 type = planes[0].buf[1];
             s32 refType = (type >> 5) & 3;
             if (refType == 0) {
-                fn_80176504(ctx, (void *)planes);
+                fn_80176504((void *)ctx, (void *)planes);
             } else {
                 s32 newRef = refType - 1;
                 if (newRef != ref) {
@@ -2139,8 +2172,8 @@ void fn_80177004(void *arg0, s32 arg1, s32 arg2, s32 arg3) {
                     mvy = 0;
                     mvx = 0;
                 }
-                mvx = BitReader_AddMotion(mvx, (BitReader *)(ctx + 0x620C), (ctx + ref)[0x6CD2]);
-                mvy = BitReader_AddMotion(mvy, (BitReader *)(ctx + 0x6220), (ctx + ref)[0x6CD4]);
+                mvx = BitReader_AddMotion(mvx, &ctx->mvReaderX, ctx->mvBitsX[ref]);
+                mvy = BitReader_AddMotion(mvy, &ctx->mvReaderY, ctx->mvBitsY[ref]);
                 if (!((type >> 4) & 1)) {
                     fn_8017630C((void *)ctx, (void *)planes, x * 2 + mvx, y * 2 + mvy);
                 } else {
