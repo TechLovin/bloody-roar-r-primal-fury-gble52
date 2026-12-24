@@ -579,8 +579,8 @@ void HSD_JObjReqAnimAll(Obj8014A404 *p, f32 farg0) {
 #pragma pop
 
 void JObjSortAnim(Hd4D4 *aobj) {
-    LNode4D4 **pp;
     LNode4D4 *n;
+    LNode4D4 **pp;
 
     if (aobj == NULL || aobj->f14 == NULL) {
         return;
