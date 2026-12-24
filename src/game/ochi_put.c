@@ -1070,14 +1070,10 @@ static inline void debugCam_dolly(DebugCam *cam, f32 amount) {
 }
 
 /* Widen the field of view by deg degrees, within limits. */
-static inline void debugCam_setFov(DebugCam *cam, f32 fov) {
-    cam->fov = fov;
+static inline void debugCam_addFov(DebugCam *cam, f32 deg) {
+    cam->fov += deg;
     if (cam->fov < 3.0f) cam->fov = 3.0f;
     if (cam->fov > 160.0f) cam->fov = 160.0f;
-}
-
-static inline void debugCam_addFov(DebugCam *cam, f32 deg) {
-    debugCam_setFov(cam, cam->fov + deg);
 }
 
 static inline void debugCam_zoom(DebugCam *cam, f32 amount) {
