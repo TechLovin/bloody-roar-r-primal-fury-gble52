@@ -443,7 +443,8 @@ typedef struct HSD_psTexGroup {
     s32 tlutfmt;
     u32 width;
     u32 height;
-    u32 palnum;
+    u16 unk14;
+    u16 palnum;
     void *texTable[1];
 } HSD_psTexGroup;
 
@@ -529,195 +530,147 @@ static inline f32 gen_fabsf(f32 v) {
     return v;
 }
 
-void *fn_8016BC70(s32 a, s32 b, s32 c) {
+void *fn_8016BC70(s32 linkNo, s32 bank, s32 id) {
     extern s32 lbl_801FCA78[];
-    extern u8 **lbl_801FCB78[];
-    extern u8 **lbl_801FC878[];
-    extern f32 lbl_80201F48;
-    extern f32 lbl_80201F4C;
-    extern f64 lbl_80201F50;
-    extern f64 lbl_80201F58;
-    extern f32 lbl_80201F60;
-    extern f32 lbl_80201F64;
-    extern f32 lbl_80201F68;
-    extern f32 lbl_80201F6C;
-    extern f32 lbl_80201FA0;
-    extern f32 lbl_80201FA4;
-    extern f32 atan2(f32, f32);
-    extern f32 HSD_Randf(void);
+    extern HSD_psCmdList **lbl_801FCB78[];
+    extern HSD_psTexGroup **lbl_801FC878[];
     extern void psAddGeneratorAppSRT_begin(void *, s32);
-    s32 pad[4];
-    u8 *o;
-    u8 ***pp;
-    f32 sp;
-    f32 z;
-    if (b >= 0x40) return 0;
-    if (a >= 8) return 0;
-    if (c >= lbl_801FCA78[b]) return 0;
-    pp = &lbl_801FCB78[b];
-    if (pp[0][c] == 0) return 0;
-    o = fn_8016A554();
-    if (o != 0) {
-        *(u16 *)(o + 0x16) = *(u16 *)pp[0][c];
-        o[0x18] = b;
-        o[0x19] = a;
-        *(u32 *)(o + 4) = *(u32 *)(pp[0][c] + 8);
-        o[0x1a] = *(u16 *)(pp[0][c] + 2);
-        *(u16 *)(o + 0x1e) = *(u16 *)(pp[0][c] + 6);
-        *(u16 *)(o + 0x14) = *(u16 *)(pp[0][c] + 4);
-        z = lbl_80201F48;
-        *(f32 *)(o + 0x2c) = z;
-        *(f32 *)(o + 0x28) = z;
-        *(f32 *)(o + 0x24) = z;
-        *(f32 *)(o + 0x30) = *(f32 *)(pp[0][c] + 0x14);
-        *(f32 *)(o + 0x34) = *(f32 *)(pp[0][c] + 0x18);
-        *(f32 *)(o + 0x38) = *(f32 *)(pp[0][c] + 0x1c);
-        *(f32 *)(o + 0x3c) = *(f32 *)(pp[0][c] + 0xc);
-        *(f32 *)(o + 0x40) = *(f32 *)(pp[0][c] + 0x10);
-        *(f32 *)(o + 0x44) = *(f32 *)(pp[0][c] + 0x2c);
-        *(u8 **)(o + 0x20) = pp[0][c] + 0x3c;
-        *(f32 *)(o + 0x48) = *(f32 *)(pp[0][c] + 0x20);
-        *(f32 *)(o + 0x4c) = *(f32 *)(pp[0][c] + 0x24);
-        *(f32 *)(o + 8) = *(f32 *)(pp[0][c] + 0x28);
-        if (*(u32 *)(o + 4) & 0x100) {
-            if (*(f32 *)(o + 8) < z) {
-                f32 t = lbl_80201F4C;
-                if (t + *(f32 *)(o + 8) > lbl_80201F60) {
-                } else {
-                    t = z;
-                }
-                *(f32 *)(o + 0xc) = t;
+    HSD_Generator *gp;
+    HSD_psTexGroup *group;
+    f32 len;
+
+    if (bank >= 0x40) return NULL;
+    if (linkNo >= 8) return NULL;
+    if (id >= lbl_801FCA78[bank]) return NULL;
+    if (lbl_801FCB78[bank][id] == NULL) return NULL;
+    gp = fn_8016A554();
+    if (gp != NULL) {
+        gp->type = lbl_801FCB78[bank][id]->type;
+        gp->bank = bank;
+        gp->linkNo = linkNo;
+        gp->kind = lbl_801FCB78[bank][id]->kind;
+        gp->texGroup = lbl_801FCB78[bank][id]->texGroup;
+        gp->life = lbl_801FCB78[bank][id]->life;
+        gp->genLife = lbl_801FCB78[bank][id]->genLife;
+        gp->x = gp->y = gp->z = 0.0f;
+        gp->vx = lbl_801FCB78[bank][id]->vx;
+        gp->vy = lbl_801FCB78[bank][id]->vy;
+        gp->vz = lbl_801FCB78[bank][id]->vz;
+        gp->grav = lbl_801FCB78[bank][id]->grav;
+        gp->fric = lbl_801FCB78[bank][id]->fric;
+        gp->size = lbl_801FCB78[bank][id]->size;
+        gp->cmdList = lbl_801FCB78[bank][id]->cmdList;
+        gp->radius = lbl_801FCB78[bank][id]->radius;
+        gp->angle = lbl_801FCB78[bank][id]->angle;
+        gp->random = lbl_801FCB78[bank][id]->random;
+        if (gp->kind & 0x100) {
+            if (gp->random < 0.0f) {
+                gp->count = (1.0f + gp->random > 1.1920929e-07f) ? 1.0f : 0.0f;
             } else {
-                *(f32 *)(o + 0xc) = lbl_80201FA0;
+                gp->count = 1.0f - 1.1920929e-07f;
             }
         } else {
-            if (*(f32 *)(o + 8) < z) {
-                *(f32 *)(o + 0xc) = z;
+            if (gp->random < 0.0f) {
+                gp->count = 0.0f;
             } else {
-                *(f32 *)(o + 0xc) = HSD_Randf();
+                gp->count = HSD_Randf();
             }
         }
-        {
-            u8 *p = lbl_801FC878[b][o[0x1a]];
-            if (p != 0 && *(u16 *)(p + 0x16) != 0) {
-                *(u32 *)(o + 4) |= 0x10;
-            }
+        group = lbl_801FC878[bank][gp->texGroup];
+        if (group != NULL && (u16)group->palnum != 0) {
+            gp->kind |= 0x10;
         }
-        *(u32 *)(o + 0x10) = 0;
-        *(u32 *)(o + 0x50) = 0;
-        switch (*(u16 *)(o + 0x16) & 0xF) {
+        gp->jobj = NULL;
+        gp->numChild = 0;
+        switch (gp->type & 0xF) {
         case 0:
         case 3:
-        case 4: {
-            u8 *t = pp[0][c];
-            if (lbl_80201F48 == *(f32 *)(t + 0x30) && lbl_80201F48 == *(f32 *)(t + 0x34)) {
-                *(f32 *)(o + 0x60) = lbl_80201F48;
-                *(f32 *)(o + 0x64) = lbl_80201FA4;
+        case 4:
+            if (0.0f == lbl_801FCB78[bank][id]->param1 && 0.0f == lbl_801FCB78[bank][id]->param2) {
+                gp->aux.cone.minAngle = 0.0f;
+                gp->aux.cone.maxAngle = 6.2831855f;
             } else {
-                *(f32 *)(o + 0x60) = *(f32 *)(t + 0x30);
-                *(f32 *)(o + 0x64) = *(f32 *)(pp[0][c] + 0x34);
+                gp->aux.cone.minAngle = lbl_801FCB78[bank][id]->param1;
+                gp->aux.cone.maxAngle = lbl_801FCB78[bank][id]->param2;
             }
             break;
-        }
         case 1:
-            *(f32 *)(o + 0x60) = *(f32 *)(pp[0][c] + 0x30);
-            *(f32 *)(o + 0x64) = *(f32 *)(pp[0][c] + 0x34);
-            *(f32 *)(o + 0x68) = *(f32 *)(pp[0][c] + 0x38);
+            gp->aux.line.x2 = lbl_801FCB78[bank][id]->param1;
+            gp->aux.line.y2 = lbl_801FCB78[bank][id]->param2;
+            gp->aux.line.z2 = lbl_801FCB78[bank][id]->param3;
             break;
         case 6:
-        case 7: {
-            u8 *t = pp[0][c];
-            if (lbl_80201F48 == *(f32 *)(t + 0x30) && lbl_80201F48 == *(f32 *)(t + 0x34)) {
-                *(f32 *)(o + 0x60) = lbl_80201F48;
-                *(f32 *)(o + 0x64) = lbl_80201FA4;
+        case 7:
+            if (0.0f == lbl_801FCB78[bank][id]->param1 && 0.0f == lbl_801FCB78[bank][id]->param2) {
+                gp->aux.cone.minAngle = 0.0f;
+                gp->aux.cone.maxAngle = 6.2831855f;
             } else {
-                *(f32 *)(o + 0x60) = *(f32 *)(t + 0x30);
-                *(f32 *)(o + 0x64) = *(f32 *)(pp[0][c] + 0x34);
+                gp->aux.cone.minAngle = lbl_801FCB78[bank][id]->param1;
+                gp->aux.cone.maxAngle = lbl_801FCB78[bank][id]->param2;
             }
-            *(f32 *)(o + 0x68) = *(f32 *)(pp[0][c] + 0x38);
+            gp->aux.cone.height = lbl_801FCB78[bank][id]->param3;
             break;
-        }
         case 5:
-            *(f32 *)(o + 0x60) = *(f32 *)(o + 0x6c) = *(f32 *)(pp[0][c] + 0x30);
-            *(f32 *)(o + 0x64) = *(f32 *)(o + 0x7c) = *(f32 *)(pp[0][c] + 0x34);
-            *(f32 *)(o + 0x68) = *(f32 *)(o + 0x8c) = *(f32 *)(pp[0][c] + 0x38);
-            *(f32 *)(o + 0x88) = lbl_80201F48;
-            *(f32 *)(o + 0x84) = lbl_80201F48;
-            *(f32 *)(o + 0x80) = lbl_80201F48;
-            *(f32 *)(o + 0x78) = lbl_80201F48;
-            *(f32 *)(o + 0x74) = lbl_80201F48;
-            *(f32 *)(o + 0x70) = lbl_80201F48;
-            *(u16 *)(o + 0x90) = 0;
-            if (*(f32 *)(pp[0][c] + 0x30) < lbl_80201F48) *(u16 *)(o + 0x90) |= 1;
-            if (*(f32 *)(pp[0][c] + 0x34) < lbl_80201F48) *(u16 *)(o + 0x90) |= 2;
-            if (*(f32 *)(pp[0][c] + 0x38) < lbl_80201F48) *(u16 *)(o + 0x90) |= 4;
+            gp->aux.rect.mtx[0][0] = gp->aux.rect.x = lbl_801FCB78[bank][id]->param1;
+            gp->aux.rect.mtx[1][1] = gp->aux.rect.y = lbl_801FCB78[bank][id]->param2;
+            gp->aux.rect.mtx[2][2] = gp->aux.rect.z = lbl_801FCB78[bank][id]->param3;
+            gp->aux.rect.mtx[0][1] = gp->aux.rect.mtx[0][2] = gp->aux.rect.mtx[1][0] =
+                gp->aux.rect.mtx[1][2] = gp->aux.rect.mtx[2][0] = gp->aux.rect.mtx[2][1] = 0.0f;
+            gp->aux.rect.flag = 0;
+            if (lbl_801FCB78[bank][id]->param1 < 0.0f) {
+                gp->aux.rect.flag |= 1;
+            }
+            if (lbl_801FCB78[bank][id]->param2 < 0.0f) {
+                gp->aux.rect.flag |= 2;
+            }
+            if (lbl_801FCB78[bank][id]->param3 < 0.0f) {
+                gp->aux.rect.flag |= 4;
+            }
             break;
-        case 8: {
-            f32 len;
-            f32 x = *(f32 *)(o + 0x30) * *(f32 *)(o + 0x30) + *(f32 *)(o + 0x34) * *(f32 *)(o + 0x34) + *(f32 *)(o + 0x38) * *(f32 *)(o + 0x38);
-            if (x > lbl_80201F48) {
-                f64 r0 = __frsqrte(x);
-                r0 = lbl_80201F50 * r0 * (lbl_80201F58 - ((f64) x * (r0 * r0)));
-                r0 = lbl_80201F50 * r0 * (lbl_80201F58 - ((f64) x * (r0 * r0)));
-                r0 = lbl_80201F50 * r0 * (lbl_80201F58 - ((f64) x * (r0 * r0)));
-                sp = (f32) ((f64) x * r0);
-                x = sp;
-            }
-            *(f32 *)(o + 0x60) = x;
-            len = *(f32 *)(o + 0x30) * *(f32 *)(o + 0x30) + *(f32 *)(o + 0x38) * *(f32 *)(o + 0x38);
-            if (len > lbl_80201F48) {
-                f64 r0 = __frsqrte(len);
-                r0 = lbl_80201F50 * r0 * (lbl_80201F58 - ((f64) len * (r0 * r0)));
-                r0 = lbl_80201F50 * r0 * (lbl_80201F58 - ((f64) len * (r0 * r0)));
-                r0 = lbl_80201F50 * r0 * (lbl_80201F58 - ((f64) len * (r0 * r0)));
-                sp = (f32) ((f64) len * r0);
-                len = sp;
-            }
-            if (len < lbl_80201F64) {
-                if (*(f32 *)(o + 0x34) >= lbl_80201F48) {
-                    *(f32 *)(o + 0x64) = lbl_80201F68;
+        case 8:
+            gp->aux.sphere.speed = sqrtf(gp->vx * gp->vx + gp->vy * gp->vy + gp->vz * gp->vz);
+            len = sqrtf(gp->vx * gp->vx + gp->vz * gp->vz);
+            if (len < 1.17549435e-38f) {
+                if (gp->vy >= 0.0f) {
+                    gp->aux.sphere.latMid = 1.5707964f;
                 } else {
-                    *(f32 *)(o + 0x64) = lbl_80201F6C;
+                    gp->aux.sphere.latMid = -1.5707964f;
                 }
             } else {
-                *(f32 *)(o + 0x64) = atan2(*(f32 *)(o + 0x34), len);
+                gp->aux.sphere.latMid = atan2(gp->vy, len);
             }
-            sp = *(f32 *)(o + 0x30);
-            *(u32 *)&sp &= 0x7FFFFFFF;
-            if (sp < lbl_80201F64) {
-                if (*(f32 *)(o + 0x38) >= lbl_80201F48) {
-                    *(f32 *)(o + 0x6c) = lbl_80201F68;
+            if (gen_fabsf(gp->vx) < 1.17549435e-38f) {
+                if (gp->vz >= 0.0f) {
+                    gp->aux.sphere.lonMid = 1.5707964f;
                 } else {
-                    *(f32 *)(o + 0x6c) = lbl_80201F6C;
+                    gp->aux.sphere.lonMid = -1.5707964f;
                 }
             } else {
-                *(f32 *)(o + 0x6c) = atan2(*(f32 *)(o + 0x38), *(f32 *)(o + 0x30));
+                gp->aux.sphere.lonMid = atan2(gp->vz, gp->vx);
             }
-            *(f32 *)(o + 0x68) = *(f32 *)(pp[0][c] + 0x30);
-            if (*(f32 *)(o + 0x68) < lbl_80201F48) {
-                *(f32 *)(o + 0x68) = -*(f32 *)(o + 0x68);
-                *(f32 *)(o + 0x60) = -*(f32 *)(o + 0x60);
+            gp->aux.sphere.latRange = lbl_801FCB78[bank][id]->param1;
+            if (gp->aux.sphere.latRange < 0.0f) {
+                gp->aux.sphere.latRange = -gp->aux.sphere.latRange;
+                gp->aux.sphere.speed = -gp->aux.sphere.speed;
             }
-            *(f32 *)(o + 0x70) = *(f32 *)(pp[0][c] + 0x34);
+            gp->aux.sphere.lonRange = lbl_801FCB78[bank][id]->param2;
             break;
-        }
         default: {
-            extern s32 lbl_8020006C;
             void (*cb)(void *) = (void (*)(void *))lbl_8020006C;
-            if (cb != 0) cb(o);
+            if (cb != NULL) cb(gp);
             break;
         }
         }
-        if (*(u32 *)(o + 4) & 0x20000) {
-            *(u16 *)(o + 0x16) |= 0x100;
-            psAddGeneratorAppSRT_begin(o, 0);
-            if (*(u8 **)(o + 0x54) != 0) {
-                (*(u8 **)(o + 0x54))[0xa2] = 1;
-                *(u8 **)((*(u8 **)(o + 0x54)) + 4) = o;
+        if (gp->kind & 0x20000) {
+            gp->type |= 0x100;
+            psAddGeneratorAppSRT_begin(gp, 0);
+            if (gp->appsrt != NULL) {
+                gp->appsrt->billboard = 1;
+                gp->appsrt->gp = gp;
             }
         }
     }
-    return o;
+    return gp;
 }
 
 extern void *fn_8016BC70();
