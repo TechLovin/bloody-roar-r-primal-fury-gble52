@@ -2172,8 +2172,8 @@ void fn_80177004(void *arg0, s32 arg1, s32 arg2, s32 arg3) {
                     mvy = 0;
                     mvx = 0;
                 }
-                mvx = BitReader_AddMotion(mvx, &ctx->mvReaderX, ctx->mvBitsX[ref]);
-                mvy = BitReader_AddMotion(mvy, &ctx->mvReaderY, ctx->mvBitsY[ref]);
+                BitReader_UpdateMotion(&mvx, &ctx->mvReaderX, ctx->mvBitsX[ref]);
+                BitReader_UpdateMotion(&mvy, &ctx->mvReaderY, ctx->mvBitsY[ref]);
                 if (!((type >> 4) & 1)) {
                     fn_8017630C((void *)ctx, (void *)planes, x * 2 + mvx, y * 2 + mvy);
                 } else {
