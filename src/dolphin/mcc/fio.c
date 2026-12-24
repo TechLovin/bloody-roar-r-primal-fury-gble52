@@ -10,8 +10,8 @@ extern s32 EXILock(s32, u32, u32);
 extern s32 EXIUnlock(s32);
 extern u32 __OSUnmaskInterrupts(u32);
 typedef struct OSCtx { u32 gpr[32]; u32 cr, lr, ctr, xer; double fpr[32]; u32 fpscr_pad, fpscr; u32 srr0, srr1; u16 mode, state; u32 gqr[8]; } OSCtx;
-#define FIO_SWAP16(n) ((u16) ((((u16) (n) & 0xFF00) >> 8) | (((u16) (n) & 0xFF) << 8)))
-#define FIO_SWAP32(n) ((FIO_SWAP16(n) << 16) | FIO_SWAP16((n) >> 16))
+#define FIO_SWAP16(n) ((u16) ((((u16) (n) & 0xFF) << 8) | (((u16) (n) & 0xFF00) >> 8)))
+#define FIO_SWAP32(n) (FIO_SWAP16((n) >> 16) | (FIO_SWAP16(n) << 16))
 typedef struct FIOPacketHeader {
     u32 length;
     u16 result;
@@ -559,25 +559,23 @@ s32 FIOCheckAsyncDone(s32 *arg0) {
 char *fioPacketMakeHeader(s32 arg0, s32 arg1, s32 arg2) {
     extern char lbl_801D1340[];
     extern s32 lbl_801FFC48;
-    u32 *p;
-    u32 v;
-    lbl_801FFC48 += 1;
-    p = (u32 *)(lbl_801D1340 + 8);
-    *(s32 *)(lbl_801D1340 + 8) = arg0;
-    *(s32 *)(lbl_801D1340 + 0xC) = lbl_801FFC48;
-    *(s32 *)(lbl_801D1340 + 0) = arg1 + 0x10;
-    *(s16 *)(lbl_801D1340 + 4) = 0;
-    *(s16 *)(lbl_801D1340 + 6) = 0x120;
+    FIOPacketHeader *packet = (FIOPacketHeader *)lbl_801D1340;
+    FIOCommandHeader *command = (FIOCommandHeader *)(packet + 1);
+    char *data = (char *)(command + 1);
+
+    lbl_801FFC48++;
+    command->code = arg0;
+    command->serial = lbl_801FFC48;
+    packet->length = arg1 + 0x10;
+    packet->result = 0;
+    packet->protocol = 0x120;
     if (arg2 != 0) {
-        v = p[0];
-        p[0] = (((((v & 0xFFFF) << 8) & 0xFF00) | ((v & 0xFFFF) >> 8)) << 16) | ((((v >> 16) & 0xFF) << 8) | ((v >> 24) & 0xFF));
-        v = p[1];
-        p[1] = (((((v & 0xFFFF) << 8) & 0xFF00) | ((v & 0xFFFF) >> 8)) << 16) | ((((v >> 16) & 0xFF) << 8) | ((v >> 24) & 0xFF));
-        v = *(u32 *)lbl_801D1340;
-        *(u32 *)lbl_801D1340 = (((((v & 0xFFFF) << 8) & 0xFF00) | ((v & 0xFFFF) >> 8)) << 16) | ((((v >> 16) & 0xFF) << 8) | ((v >> 24) & 0xFF));
-        __sthbrx(*(u16 *)(lbl_801D1340 + 6), lbl_801D1340 + 6, 0);
+        command->code = FIO_SWAP32(command->code);
+        command->serial = FIO_SWAP32(command->serial);
+        packet->length = FIO_SWAP32(packet->length);
+        packet->protocol = FIO_SWAP16(packet->protocol);
     }
-    return (char *)(p + 2);
+    return data;
 }
 s32 fioPacketSendPacket(u8 arg0, char* arg1) {
     extern char lbl_801A1560[];
