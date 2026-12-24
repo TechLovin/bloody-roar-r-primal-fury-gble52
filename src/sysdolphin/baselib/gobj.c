@@ -295,21 +295,19 @@ void HSD_GObjInit(L163Cfg *cfg) {
     extern s32 lbl_801FFFD8, lbl_801FFFDC, lbl_801FFFFC;
     extern s32 *lbl_801FFFE0, *lbl_801FFFE8, *lbl_80200000, *lbl_80200004;
     extern u8 lbl_801FC2E0[], lbl_801FC30C[];
-    s32 i, j, n, k;
+    s32 i, n;
     L163Node *p;
     fn_8016383C((s32)cfg);
     lbl_801FFFC8 = *(L163Pair *)cfg;
     lbl_801FFFEC = (N163 **)HSD_MemAlloc((cfg->a + 1) * 4);
     lbl_801FFFE8 = (s32 *)HSD_MemAlloc((cfg->a + 1) * 4);
     for (i = 0; i < cfg->a + 1; i++) {
-        lbl_801FFFE8[i] = 0;
-        lbl_801FFFEC[i] = 0;
+        lbl_801FFFEC[i] = (N163 *)(lbl_801FFFE8[i] = 0);
     }
     lbl_801FFFE4 = (u8 *)HSD_MemAlloc((cfg->b + 2) * 4);
     lbl_801FFFE0 = (s32 *)HSD_MemAlloc((cfg->b + 2) * 4);
     for (i = 0; i < cfg->b + 2; i++) {
-        lbl_801FFFE0[i] = 0;
-        ((s32 *)lbl_801FFFE4)[i] = 0;
+        ((s32 *)lbl_801FFFE4)[i] = lbl_801FFFE0[i] = 0;
     }
     lbl_80200000 = (s32 *)HSD_MemAlloc((cfg->c + 1) * 4);
     for (i = 0; i < cfg->c + 1; i++) {
@@ -327,11 +325,10 @@ void HSD_GObjInit(L163Cfg *cfg) {
     }
     if (n != 0) {
         lbl_801FFFD0 = (u32 *)HSD_MemAlloc(n * 4);
-        k = 0;
+        n = 0;
         for (p = cfg->list; p != NULL; p = p->next) {
-            for (j = 0; j < p->cnt; j++) {
-                lbl_801FFFD0[k] = p->vals[j];
-                k++;
+            for (i = 0; i < p->cnt; i++, n++) {
+                lbl_801FFFD0[n] = p->vals[i];
             }
         }
     } else {
