@@ -2700,6 +2700,7 @@ c2:
 s32 fn_800C2104(SaveCtx *arg0, s32 arg1, s32 *arg2, u8 *arg3) {
     extern s32 lbl_801FF810;
     s32 r;
+    int i;
     switch (arg1) {
     case 0:
         *(u32 *)(lbl_801A8D78 + 0x1370) |= 4;
@@ -2713,19 +2714,18 @@ s32 fn_800C2104(SaveCtx *arg0, s32 arg1, s32 *arg2, u8 *arg3) {
         if ((u32)lbl_801FF810 != 0) {
             memset((void *)lbl_801FF810, 0, fn_800BDB44(0) * 3);
             if (*(s32 *)(lbl_801A8D78 + 0x1364) == 0) {
-                r = fn_800BF5A8((u8 *)&cardHeaders[0]);
-                *arg2 = fn_800BF068(0, &cardHeaders[0], r, lbl_801FF810, fn_800BDB44(0) * 2);
-                for (r = 2; r < 4; r++) {
-                    fn_800C52D8(&cardTextures[(u32)r], r);
+                r = fn_800BF5A8(lbl_80197A98.p + 0x20);
+                *arg2 = fn_800BF068(0, lbl_80197A98.p + 0x20, r, lbl_801FF810, fn_800BDB44(0) * 2);
+                for (i = 2; i < 4; i++) {
+                    s32 id = i;
+                    fn_800C52D8(&cardTextures[id], id);
                 }
             } else {
-                r = fn_800BF5A8((u8 *)&cardHeaders[1]);
-                *arg2 = fn_800BF068(0, &cardHeaders[1], r, lbl_801FF810, fn_800BDB44(0) * 2);
-                r = 2;
-            loop:
-                fn_800C52D8(&cardTextures[r], r);
-                r++;
-                if (r < 4) goto loop;
+                r = fn_800BF5A8(lbl_80197A98.p + 0x190);
+                *arg2 = fn_800BF068(0, lbl_80197A98.p + 0x190, r, lbl_801FF810, fn_800BDB44(0) * 2);
+                for (r = 2; r < 4; r += 1) {
+                    fn_800C52D8((s32 *)((u8 *)cardTextures + (u32)r * 4), r);
+                }
             }
             if (*arg2 != 0) {
                 fn_800077F8(lbl_801A8760, lbl_801FF810);
