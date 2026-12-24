@@ -455,10 +455,11 @@ void fn_8001B954(void *arg0, s32 arg1) {
 
 void fn_8001C1B8(void *, s32, s32);
 
-static inline void getTranslate(f32 (*m)[4], F2V *v) {
-    v->x = m[0][3];
-    v->y = m[1][3];
-    v->z = m[2][3];
+static inline void getObjPos(char *obj, F2V *v) {
+    F2V *pos = (F2V *)(obj + 0x17C);
+    v->x = pos->x;
+    v->y = pos->y;
+    v->z = pos->z;
 }
 
 typedef struct Joint { char pad[0xA8]; char *jobj; char padAC[8]; } Joint;
@@ -487,6 +488,7 @@ s32 fn_8001B978(char *p) {
     s32 was;
     s32 ok = 3;
     u32 old0;
+    F2V *pos;
     f32 best;
     f32 out;
     F2V v;
@@ -509,9 +511,10 @@ s32 fn_8001B978(char *p) {
     } else {
         best = out;
     }
-    v.x = *(f32 *)(p + 0x17C);
-    v.y = *(f32 *)(p + 0x180);
-    v.z = *(f32 *)(p + 0x184);
+    pos = (F2V *)(p + 0x17C);
+    v.x = pos->x;
+    v.y = pos->y;
+    v.z = pos->z;
     v.y += 10.0;
     res = fn_800474AC(&v, &out, 1);
     if (!(res & 1)) {
