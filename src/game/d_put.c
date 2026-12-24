@@ -3746,14 +3746,10 @@ void fn_800AC820(void *verts, void *colors, void *uv, void *rot, void *scale, u1
                     o->active = 0;
                     return;
                 }
-                o->uv[0] = ((f32 *)uv)[0];
-                o->uv[1] = ((f32 *)uv)[1];
-                o->uv[2] = ((f32 *)uv)[2];
-                o->uv[3] = ((f32 *)uv)[3];
-                o->uv[4] = ((f32 *)uv)[4];
-                o->uv[5] = ((f32 *)uv)[5];
-                o->uv[6] = ((f32 *)uv)[6];
-                o->uv[7] = ((f32 *)uv)[7];
+                for (i = 0; i < 4; i++) {
+                    o->uv[i * 2] = ((f32 *)uv)[i * 2];
+                    o->uv[i * 2 + 1] = ((f32 *)uv)[i * 2 + 1];
+                }
             } else {
                 o->uv = NULL;
             }
@@ -3763,10 +3759,7 @@ void fn_800AC820(void *verts, void *colors, void *uv, void *rot, void *scale, u1
                     o->active = 0;
                     return;
                 }
-                o->rot[0] = ((f32 *)rot)[0];
-                o->rot[1] = ((f32 *)rot)[1];
-                o->rot[2] = ((f32 *)rot)[2];
-                o->rot[3] = ((f32 *)rot)[3];
+                EffQuatCopy(o->rot, rot);
             } else {
                 o->rot = NULL;
             }
@@ -3776,9 +3769,7 @@ void fn_800AC820(void *verts, void *colors, void *uv, void *rot, void *scale, u1
                     o->active = 0;
                     return;
                 }
-                o->scale[0] = ((f32 *)scale)[0];
-                o->scale[1] = ((f32 *)scale)[1];
-                o->scale[2] = ((f32 *)scale)[2];
+                EffVecCopy(o->scale, scale);
             } else {
                 o->scale = NULL;
             }
@@ -5095,21 +5086,9 @@ f32 fn_800B0598(u8 *arg0, s8 arg1, s8 arg2, u32 arg3, f32 *arg4) {
     }
     more = 1;
     maxW = maxH = z = 0.0f;
-    s.a = 0;
-    s.b = 0;
-    s.flags = arg3;
-    s.w = s.y = s.f30 = s.f34 = z;
-    s.i38 = 0;
-    s.i3C = 0;
-    s.i40 = 0;
-    s.i44 = 0;
-    s.i48 = 0;
+    initTextCtx(&s, arg1, arg2, arg3);
     saved = lbl_801FF710;
     lbl_801FF710 = &s;
-    s.c4C = arg1;
-    s.c4D = arg2;
-    s.c4E = 0;
-    s.c4F = 0;
     ratio = (f32) s.c4C / (f32) *(u16 *)(lbl_801FF718 + 0xC);
     while (*arg0 != 0 && more != 0) {
         if (maxW < s.w) {
