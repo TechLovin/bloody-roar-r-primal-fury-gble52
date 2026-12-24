@@ -193,6 +193,10 @@ typedef struct IdTable800A { u16 cap; u16 count; u32 *vals; u16 *ids; } IdTable8
 
 extern f32 *lbl_801FF46C;
 
+static inline s32 degToIndex(s32 deg) {
+    return ((s32)(182.04445f * deg) + 2) >> 2;
+}
+
 static inline f32 sinDeg(s32 deg) {
     return lbl_801FF46C[(((s32)(182.04445f * deg) + 2) >> 2) & 0x3FFF];
 }
@@ -4485,17 +4489,12 @@ void fn_800AE328(u8 *arg0, void *arg1) {
                 u = v = 0.0f;
             }
             projectPoint(spE0, u, v, 0.0f, &sx, &sy, &sz);
-            GXWGFifoF.f32 = sx / 640.0f;
-            GXWGFifoF.f32 = sy / 480.0f;
+            GXTexCoord2f32_(sx / 640.0f, sy / 480.0f);
         } else if (uv != NULL) {
-            f32 y = uv[1];
-            f32 x = uv[0];
+            GXTexCoord2f32_(uv[0], uv[1]);
             uv += 2;
-            GXWGFifoF.f32 = x;
-            GXWGFifoF.f32 = y;
         } else {
-            GXWGFifoF.f32 = 0.0f;
-            GXWGFifoF.f32 = 0.0f;
+            GXTexCoord2f32_(0.0f, 0.0f);
         }
     }
 }
