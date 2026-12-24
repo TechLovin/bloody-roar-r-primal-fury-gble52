@@ -75,8 +75,6 @@ void GObj_PReorder(N163 *n, N163 *p) {
     lbl_801FFFE8[i] = n;
 }
 
-#pragma push
-#pragma dont_inline on
 Q170 *CreateGObj(s32 arg0, s32 id, s32 idx, s32 pri, Q170 *ref) {
     extern char lbl_801A7C68[];
     extern char lbl_801A7C74[];
