@@ -101,7 +101,6 @@ s32 fn_8006BEF8(void)
 {
     extern u8 fn_800B1C88(void);
     extern void fn_800B1ACC(s32);
-    extern u8 lbl_80185160[];
     u8 *gp = (u8 *)&lbl_801AAFF8;
     char *str = 0;
     s32 cnt = 0;
@@ -112,9 +111,7 @@ s32 fn_8006BEF8(void)
     u32 f;
     s32 *state;
     u8 *d;
-    char *base;
 
-    base = (char *)lbl_80185160;
     if (in == 0) {
         return 0;
     }
@@ -148,10 +145,9 @@ s32 fn_8006BEF8(void)
     }
     if (in & 1) {
         s16 *cp = (s16 *)((u8 *)lbl_801AA12C + 0x58);
-        s32 t = *cp;
-        b = t;
-        if (t >= 0) {
-            *cp = t + 1;
+        b = *cp;
+        if (*cp >= 0) {
+            (*cp)++;
             switch (b) {
             case 0: *(u32 *)((u8 *)lbl_801AA12C + 0x2c) |= 1; break;
             case 1: *(u32 *)((u8 *)lbl_801AA12C + 0x2c) |= 2; break;
@@ -182,8 +178,8 @@ s32 fn_8006BEF8(void)
     {
         s32 ioff;
         fn_8000CAD4(0x2000);
-        ioff = fn_8000E06C(base, 0);
-        fn_800A5AC4(fn_8001A3C4((s32)(base + 0x14), 0x800), 0x69);
+        ioff = fn_8000E06C("fpack/game0003.fpk", 0);
+        fn_800A5AC4(fn_8001A3C4((s32)"game/0160.txg", 0x800), 0x69);
         fn_8000E338(ioff);
     }
     fn_8000CAD4(0);
@@ -205,16 +201,16 @@ s32 fn_8006BEF8(void)
                 *state = 0xb;
             } else {
                 switch (a) {
-                case 0: str = base + 0x24; break;
-                case 1: str = base + 0x5c; break;
-                case 2: str = base + 0x94; break;
-                case 3: str = base + 0xb0; break;
+                case 0: str = "You've unlocked GANESHA and\nthe INDIAN PALACE stage!\n"; break;
+                case 1: str = "You've unlocked CRONOS and\nthe EVIL LABORATORY stage!\n"; break;
+                case 2: str = "You've unlocked KOHRYU!\n"; break;
+                case 3: str = "You've unlocked URANUS and\nthe CHAOS LABORATORY stage!\n"; break;
                 default: a = 0; break;
                 }
                 if (cnt == 0) {
                     fn_8008F5E8(0x300, 1, 0x7f00, 0);
-                    fn_800B1B6C(0, 0.0f, 1.0f, 2.0f);
-                    fn_800B1B6C(1, 1.0f, 1.0f, 1.0f);
+                    fn_800B1B6C(0, 255.0f, 0.0f, 12.0f);
+                    fn_800B1B6C(1, 0.0f, 0.0f, 0.0f);
                     fn_800B1A68(0, 4);
                 }
                 if ((fn_800B1C88() & 1) && (lbl_801A8C34[10] & 0x100)) {
@@ -228,8 +224,8 @@ s32 fn_8006BEF8(void)
             break;
         case 2:
             if (cnt == 0) {
-                fn_800B1B6C(0, 1.0f, 0.0f, 2.0f);
-                fn_800B1B6C(1, 1.0f, 1.0f, 1.0f);
+                fn_800B1B6C(0, 0.0f, 255.0f, 12.0f);
+                fn_800B1B6C(1, 0.0f, 0.0f, 0.0f);
                 fn_800B1ACC(0);
                 fn_800B1A68(0, 0);
             }
@@ -244,28 +240,28 @@ s32 fn_8006BEF8(void)
                 *state = 0xf0;
             } else {
                 switch (b) {
-                case 0: str = base + 0xe8; break;
-                case 1: str = base + 0x10c; break;
-                case 2: str = base + 0x130; break;
-                case 3: str = base + 0x168; break;
-                case 4: str = base + 0x1a0; break;
-                case 5: str = base + 0x1d8; break;
-                case 6: str = base + 0x21c; break;
-                case 7: str = base + 0x25c; break;
-                case 8: str = base + 0x29c; break;
-                case 9: str = base + 0x2e0; break;
-                case 10: str = base + 0x320; break;
-                case 11: str = base + 0x360; break;
-                case 12: str = base + 0x3a4; break;
-                case 13: str = base + 0x3f8; break;
-                case 14: str = base + 0x434; break;
-                case 15: str = base + 0x474; break;
+                case 0: str = "You've unlocked the MOVIE PLAYER!\n"; break;
+                case 1: str = "You've unlocked COM BATTLE mode!\n"; break;
+                case 2: str = "You've unlocked a CHEAT!\nPlay as a kid in KIDS MODE!\n"; break;
+                case 3: str = "You've unlocked a CHEAT!\nGet a big head in KIDS MODE!\n"; break;
+                case 4: str = "You've unlocked a CHEAT!\nGet super buff in KIDS MODE!\n"; break;
+                case 5: str = "You've unlocked a CHEAT!\nEliminate all walls on the CHEATS menu!\n"; break;
+                case 6: str = "You've unlocked a CHEAT!\nWeaken all walls on the CHEATS menu!\n"; break;
+                case 7: str = "You've unlocked a CHEAT!\nBreak walls only in the FINAL ROUND!\n"; break;
+                case 8: str = "You've unlocked a CHEAT!\nSlow down the action on the CHEATS menu!\n"; break;
+                case 9: str = "You've unlocked a CHEAT!\nSpeed things up on the CHEATS menu!\n"; break;
+                case 10: str = "You've unlocked a CHEAT!\nBetter play fast in NO BLOCKING MODE!\n"; break;
+                case 11: str = "You've unlocked a CHEAT!\nAre you ready to play at MAX DIFFICULTY!?\n"; break;
+                case 12: str = "You've unlocked a CHEAT!\nOne hit will knock you down\nin KNOCK DOWN BATTLE MODE!\n"; break;
+                case 13: str = "You've unlocked a CHEAT!\nPlay as a human in HUMAN MODE!\n"; break;
+                case 14: str = "You've unlocked a CHEAT!\nFight like an animal in BEAST MODE!\n"; break;
+                case 15: str = "You've unlocked a CHEAT!\nGo wild and fight in HYPER MODE!\n"; break;
                 default: b = 0; break;
                 }
                 if (cnt == 0) {
                     fn_8008F5E8(0x300, 1, 0x7f00, 0);
-                    fn_800B1B6C(0, 0.0f, 1.0f, 2.0f);
-                    fn_800B1B6C(1, 1.0f, 1.0f, 1.0f);
+                    fn_800B1B6C(0, 255.0f, 0.0f, 12.0f);
+                    fn_800B1B6C(1, 0.0f, 0.0f, 0.0f);
                     fn_800B1A68(0, 4);
                 }
                 if ((fn_800B1C88() & 1) && (lbl_801A8C34[10] & 0x100)) {
@@ -279,8 +275,8 @@ s32 fn_8006BEF8(void)
             break;
         case 0xc:
             if (cnt == 0) {
-                fn_800B1B6C(0, 1.0f, 0.0f, 2.0f);
-                fn_800B1B6C(1, 1.0f, 1.0f, 1.0f);
+                fn_800B1B6C(0, 0.0f, 255.0f, 12.0f);
+                fn_800B1B6C(1, 0.0f, 0.0f, 0.0f);
                 fn_800B1ACC(0);
                 fn_800B1A68(0, 0);
             }
@@ -305,7 +301,7 @@ s32 fn_8006BEF8(void)
             }
             fn_800A71CC(0x16, 0x16);
             fn_800A76F0(0x10, 0x12c);
-            fn_800A6BB0(base + 0x4b0);
+            fn_800A6BB0("Press the A Button.\n");
             fn_800A7A8C(-4);
             fn_800A7A8C(-0x31);
             fn_800A5F34(0x69, 4);
