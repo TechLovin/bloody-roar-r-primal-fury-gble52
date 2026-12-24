@@ -567,13 +567,12 @@ void fn_800B78F8(f32 *arg0, f32 *arg1) {
 
 extern f32 lbl_8020128C;
 void fn_800B7A10(f32 *out, f32 *in) {
-    f32 *tbl = lbl_801FF46C;
     s32 a = ((s32)(lbl_8020128C * in[0]) + 2) >> 2;
     s32 b = ((s32)(lbl_8020128C * in[1]) + 2) >> 2;
-    f32 c = tbl[a & 0x3FFF];
-    f32 d = tbl[(a + 0x1000) & 0x3FFF];
-    f32 e = tbl[(b + 0x1000) & 0x3FFF];
-    f32 f = tbl[b & 0x3FFF];
+    f32 c = lbl_801FF46C[a & 0x3FFF];
+    f32 d = lbl_801FF46C[(a + 0x1000) & 0x3FFF];
+    f32 e = lbl_801FF46C[(b + 0x1000) & 0x3FFF];
+    f32 f = lbl_801FF46C[b & 0x3FFF];
     out[0] = d;
     out[1] = c * e;
     out[2] = c * f;
@@ -1123,34 +1122,34 @@ void fn_800B8CBC(B8CBC_Bone *bones, B8CBC_Ent *ents, s32 idx, f32 *in) {
     B8CBC_Ent *q = &ents[idx];
     f32 *out = in + 4;
     B8CBC_Cfg *cfg = p->cfg;
-    f32 d[3];
+    f32 d[4];
 
     p->state |= 0x80000000;
     if ((cfg->flags & 0xF) == 1) {
         fn_800B7A10(p->pos, p->rot);
-        p->pos[3] = lbl_802011F8;
+        p->pos[3] = 0.0f;
     }
-    vecAdd_B8CBC(out, in, p->pos);
-    vecMul_B8CBC(out, lbl_80201204);
-    vecSub_B8CBC(out, out, p->pos);
+    V3_B8CBC_add((V3_B8CBC *)out, (V3_B8CBC *)in, (V3_B8CBC *)p->pos);
+    V3_B8CBC_scale((V3_B8CBC *)out, 0.5f);
+    V3_B8CBC_sub((V3_B8CBC *)out, (V3_B8CBC *)out, (V3_B8CBC *)p->pos);
     if (cfg->flags & 0x20) {
-        vecMul_B8CBC(out, cfg->scale);
+        V3_B8CBC_scale((V3_B8CBC *)out, cfg->scale);
         if (p->flags & 0x20) {
-            fn_800B0974(out, out, lbl_802012C4, lbl_802012C8);
+            fn_800B0974(out, out, -0.0625f, 0.0625f);
         }
-        vecAdd_B8CBC(p->vel, p->vel, out);
-        vecMul_B8CBC(p->vel, lbl_802012CC);
-        vecAdd_B8CBC(p->pos, p->pos, p->vel);
+        V3_B8CBC_add((V3_B8CBC *)p->vel, (V3_B8CBC *)p->vel, (V3_B8CBC *)out);
+        V3_B8CBC_scale((V3_B8CBC *)p->vel, 0.9f);
+        V3_B8CBC_add((V3_B8CBC *)p->pos, (V3_B8CBC *)p->pos, (V3_B8CBC *)p->vel);
     } else {
-        vecMul_B8CBC(out, lbl_8020123C);
+        V3_B8CBC_scale((V3_B8CBC *)out, 0.125f);
         if (p->flags & 0x20) {
-            fn_800B0974(out, out, lbl_802012C4, lbl_802012C8);
+            fn_800B0974(out, out, -0.0625f, 0.0625f);
         }
-        vecAdd_B8CBC(p->pos, p->pos, out);
+        V3_B8CBC_add((V3_B8CBC *)p->pos, (V3_B8CBC *)p->pos, (V3_B8CBC *)out);
         if (p->flags & 0x10) {
-            vecSub_B8CBC(d, q->pos, bones[p->target].pos);
-            vecMul_B8CBC(d, lbl_802012C8);
-            vecAdd_B8CBC(bones[p->target].pos, bones[p->target].pos, d);
+            V3_B8CBC_sub((V3_B8CBC *)d, (V3_B8CBC *)q->pos, (V3_B8CBC *)bones[p->target].pos);
+            V3_B8CBC_scale((V3_B8CBC *)d, 0.0625f);
+            V3_B8CBC_add((V3_B8CBC *)bones[p->target].pos, (V3_B8CBC *)bones[p->target].pos, (V3_B8CBC *)d);
         }
     }
 }
