@@ -5189,7 +5189,7 @@ void fn_800AFFC8(u8 *a0, u8 *s, s32 arg2) {
     }
 }
 
-u8 *OSGetFontWidth(s32 *);
+u8 *OSGetFontWidth();
 f32 fn_800B0598(u8 *arg0, s8 arg1, s8 arg2, u32 arg3, f32 *arg4) {
     extern S800B0598 *lbl_801FF710;
     extern u8 *lbl_801FF718;
