@@ -1273,6 +1273,85 @@ void HSD_PObjDisp(F980Obj *obj, s32 a, s32 b, s32 c) {
 }
 
 #pragma pop
+
+typedef struct ShapeSet {
+    u16 flags;
+    u16 nb_shape;
+    u8 pad4[0x18];
+    union {
+        f32 *bp;
+        f32 bl;
+    } blend;
+} ShapeSet;
+
+typedef struct Envelope {
+    struct Envelope *next;
+    void *jobj;
+    f32 weight;
+} Envelope;
+
+typedef struct EnvelopeList {
+    struct EnvelopeList *next;
+    Envelope *data;
+} EnvelopeList;
+
+typedef struct PObj {
+    void *info;
+    struct PObj *next;
+    void *verts;
+    u16 flags;
+    u16 n_display;
+    u8 *display;
+    union {
+        void *jobj;
+        ShapeSet *shape_set;
+        EnvelopeList *envelope_list;
+    } u;
+    void *aobj;
+} PObj;
+
+static inline void freeShapeSet(ShapeSet *shape_set) {
+    if (shape_set != NULL) {
+        hsdFreeMemPiece(shape_set, sizeof(ShapeSet));
+    }
+}
+
+static inline void freeEnvelope(Envelope *env) {
+    if (env != NULL) {
+        hsdFreeMemPiece(env, sizeof(Envelope));
+    }
+}
+
+static inline void removeShapeSet(ShapeSet *shape_set) {
+    if (shape_set != NULL) {
+        if (shape_set->flags & 2) {
+            HSD_Free(shape_set->blend.bp);
+        }
+        freeShapeSet(shape_set);
+    }
+}
+
+static inline void removeEnvelopeAll(Envelope *env) {
+    extern void HSD_JObjUnrefThis(void *);
+    Envelope *next;
+
+    while (env != NULL) {
+        next = env->next;
+        HSD_JObjUnrefThis(env->jobj);
+        freeEnvelope(env);
+        env = next;
+    }
+}
+
+static inline void removeEnvelopeList(EnvelopeList *list) {
+    extern void *HSD_SListRemove(void *);
+
+    while (list != NULL) {
+        removeEnvelopeAll(list->data);
+        list = HSD_SListRemove(list);
+    }
+}
+
 void PObjRelease(void *arg0) {
     void HSD_AObjRemove();
     void HSD_JObjUnrefThis(void *);
