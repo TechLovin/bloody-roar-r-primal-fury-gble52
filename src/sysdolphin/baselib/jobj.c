@@ -1783,20 +1783,19 @@ static inline f32 ik_rsqrtf(f32 x) {
     return x;
 }
 
-/* len = 1 / sqrt(sq); same steps as ik_rsqrtf, working on len in place */
-#define IK_RSQRTF(len, sq)                                                        \
-    {                                                                             \
-        len = lbl_80201BE8 / (lbl_80201C04 + (sq));                               \
-        if (len > lbl_80201BD8) {                                                 \
-            volatile f32 y;                                                       \
-            f64 guess = __frsqrte((f64) len);                                     \
-            guess = lbl_80201BF0 * guess * (lbl_80201C08 - guess * guess * len); \
-            guess = lbl_80201BF0 * guess * (lbl_80201C08 - guess * guess * len); \
-            guess = lbl_80201BF0 * guess * (lbl_80201C08 - guess * guess * len); \
-            y = (f32) (len * guess);                                              \
-            len = y;                                                              \
-        }                                                                         \
+static inline f32 ik_sqrtf(f32 x) {
+    volatile f32 y;
+    f32 rsqrt = lbl_80201BE8 / (lbl_80201C04 + x);
+    if (rsqrt > lbl_80201BD8) {
+        f64 guess = __frsqrte((f64) rsqrt);
+        guess = lbl_80201BF0 * guess * (lbl_80201C08 - guess * guess * rsqrt);
+        guess = lbl_80201BF0 * guess * (lbl_80201C08 - guess * guess * rsqrt);
+        guess = lbl_80201BF0 * guess * (lbl_80201C08 - guess * guess * rsqrt);
+        y = (f32) (rsqrt * guess);
+        rsqrt = y;
     }
+    return x * rsqrt;
+}
 
 void resolveIKJoint1(IKJObj *jobj) {
     extern void PSMTXMultVec(void *, void *, void *);
@@ -1823,9 +1822,6 @@ void resolveIKJoint1(IKJObj *jobj) {
     V3_8014D028 up;
     V3_8014D028 side;
     f32 rot[3][4];
-    volatile f32 tmp;
-    f64 guess;
-    f32 d;
     f32 len0;
     f32 len1 = 0.0f;
     f32 rotate;
@@ -1837,6 +1833,8 @@ void resolveIKJoint1(IKJObj *jobj) {
     f32 x;
     f32 zLen;
     f32 yLen;
+    f32 xRoot;
+    f32 yRoot;
     f32 xLen;
     s32 flip = 0;
     IKJObj *joint2;
@@ -1904,9 +1902,9 @@ void resolveIKJoint1(IKJObj *jobj) {
             PSVECCrossProduct(&side, &axis, &up);
             PSVECCrossProduct(&axis, &up, &side);
         }
-        zLen = ik_rsqrtf(PSVECDotProduct(&side, &side));
+        IK_RSQRTF(zLen, PSVECDotProduct(&side, &side));
         PSVECScale(&side, &zAxis, zLen);
-        yLen = ik_rsqrtf(PSVECDotProduct(&up, &up));
+        IK_RSQRTF(yLen, PSVECDotProduct(&up, &up));
         PSVECScale(&up, &yAxis, yLen);
         sq0 = len0 * len0;
         sq1 = len1 * len1;
@@ -1915,17 +1913,10 @@ void resolveIKJoint1(IKJObj *jobj) {
             ySq = 0.0f;
         }
         xSq = (sq0 - ySq) / distSq;
-        x = ik_sqrtf(xSq);
-        d = lbl_80201BE8 / (lbl_80201C04 + ySq);
-        if (d > lbl_80201BD8) {
-            guess = __frsqrte((f64) d);
-            guess = lbl_80201BF0 * guess * (lbl_80201C08 - guess * guess * d);
-            guess = lbl_80201BF0 * guess * (lbl_80201C08 - guess * guess * d);
-            guess = lbl_80201BF0 * guess * (lbl_80201C08 - guess * guess * d);
-            tmp = (f32) (d * guess);
-            d = tmp;
-        }
-        len1 = ySq * d;
+        IK_RSQRTF(xRoot, xSq);
+        x = xSq * xRoot;
+        IK_RSQRTF(yRoot, ySq);
+        len1 = ySq * yRoot;
     } else {
         x = 0.0f;
         len1 = len0;
@@ -1940,7 +1931,7 @@ void resolveIKJoint1(IKJObj *jobj) {
     }
     PSVECScale(&yAxis, &up, len1);
     PSVECAdd(&xAxis, &up, &xAxis);
-    xLen = ik_rsqrtf(PSVECDotProduct(&xAxis, &xAxis));
+    IK_RSQRTF(xLen, PSVECDotProduct(&xAxis, &xAxis));
     PSVECScale(&xAxis, &xAxis, xLen);
     jobj->mtx[0][0] = xAxis.x * scale.x;
     jobj->mtx[1][0] = xAxis.y * scale.x;
