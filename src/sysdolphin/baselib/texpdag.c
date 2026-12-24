@@ -860,7 +860,7 @@ second:
 }
 
 s32 HSD_TExpGetType();
-s32 SimplifySrc();
+s32 SimplifySrc(Hold5 *);
 s32 SimplifyThis(s32);
 s32 SimplifyByMerge(s32);
 
