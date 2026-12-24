@@ -110,6 +110,18 @@ static inline s32 __fpclass_inl(f64 x) {
     }
 }
 
+static inline f64 __pow10_inl(f64 *p, int i) {
+    f64 f = 1.0;
+    while (i != 0) {
+        if (i & 1) {
+            f *= *p;
+        }
+        i >>= 1;
+        p++;
+    }
+    return f;
+}
+
 static inline s32 __init_check(void) {
     s32 r = 0;
     if (lbl_801FF910 == 0) {
@@ -188,6 +200,7 @@ void exit(void) {
 #pragma ppc_unroll_speculative off
 void fn_800EC888(s16 *form, Fn800EE3A0Dec *d, f64 x) {
     s32 n;
+    f64 f;
     s32 exp10;
     s32 digits;
     f64 *p;
@@ -207,7 +220,7 @@ void fn_800EC888(s16 *form, Fn800EE3A0Dec *d, f64 x) {
         return;
     }
     if (__fpclass_inl(x) <= 2) {
-        d->sig.text[0] = __isnan_inl(x) ? 'N' : 'I';
+        d->sig.text[0] = (__fpclass_inl(x) == 1) ? 'N' : 'I';
         return;
     }
     d->sig.length = 0;
@@ -229,7 +242,7 @@ void fn_800EC888(s16 *form, Fn800EE3A0Dec *d, f64 x) {
             p++;
         }
     } else if (i > 0) {
-        f64 f = 1.0;
+        f = 1.0;
         while (i != 0) {
             if (i & 1) {
                 f *= *p;
