@@ -317,63 +317,41 @@ static inline void make_dependency_mtx(s32 num, O8015 *list, u32 *mtx) {
 
 void order_dag(s32, u32 *, u32 *, void *, s32, s32, s32, s32, u32 *, s32 *, s32 *);
 void HSD_TExpSchedule(s32 n, u8 *grps, u8 **out, u8 *outb) {
-    s32 sp28 = 5;
-    u32 sp1AC[32];
-    u32 sp12C[32];
-    u32 spAC[32];
-    s32 sp2C[32];
-    s32 i, j, k;
-    u32 *m;
-    u8 *g;
-    s32 *ord;
-    u8 **po;
-    u8 *tbl = (u8 *)lbl_801A7B30;
-    memset(sp2C, 0, 0x80);
-    g = grps;
-    m = sp1AC;
+    s32 i, j;
+    u32 dep_mtx[32];
+    u32 full_dep_mtx[32];
+    u32 path[32];
+    s32 order[32];
+    s32 min = 5;
+    Tev8015E0D0 **result = (Tev8015E0D0 **)out;
+    u8 *tbl = lbl_801A7B30;
+
+    memset(order, 0, sizeof(order));
+    make_dependency_mtx(n, (O8015 *)grps, dep_mtx);
+    fn_8015EA38(n, dep_mtx, full_dep_mtx);
+    order_dag(n, dep_mtx, full_dep_mtx, grps, 0, 0, 0, 0, path, &min, order);
     for (i = 0; i < n; i++) {
-        *m = 0;
-        for (j = 0; j < g[5]; j++) {
-            *m |= 1 << (*(u8 **)(g + 8 + j * 4))[4];
-        }
-        m++;
-        g += 0x28;
-    }
-    fn_8015EA38(n, sp1AC, sp12C);
-    ord = sp2C;
-    order_dag(n, sp1AC, sp12C, grps, 0, 0, 0, 0, spAC, &sp28, sp2C);
-    po = out;
-    for (i = 0; i < n; i++) {
-        u8 *e;
-        u8 c;
-        *po = *(u8 **)(grps + *ord * 0x28);
-        e = *po;
-        c = e[0xC];
-        if (c != 0xFF) {
-            outb[0x14 + c * 2] = 3;
-            for (k = 0; k < 4; k++) {
-                if (HSD_TExpGetType(*(s32 **)(*po + 0x28 + k * 8)) == 1) {
-                    u8 *q = *po + k * 8;
-                    if (q[0x25] == 1) {
-                        q[0x26] = ((s32 *)(tbl + (*(u8 **)(q + 0x28))[0xC] * 4))[0x44 / 4];
+        result[i] = ((Dag8015E0D0 *)grps)[order[i]].tev;
+        if (result[i]->c_dst != 0xFF) {
+            ((TExpRes8015 *)outb)->reg[result[i]->c_dst].color = 3;
+            for (j = 0; j < 4; j++) {
+                if (HSD_TExpGetType((s32 *)result[i]->c_in[j].exp) == 1) {
+                    if (result[i]->c_in[j].sel == 1) {
+                        result[i]->c_in[j].arg = ((s32 *)(tbl + 0x44))[result[i]->c_in[j].exp->c_dst];
                     } else {
-                        q[0x26] = ((s32 *)(tbl + (*(u8 **)(q + 0x28))[0xC] * 4))[0x54 / 4];
+                        result[i]->c_in[j].arg = ((s32 *)(tbl + 0x54))[result[i]->c_in[j].exp->c_dst];
                     }
                 }
             }
         }
-        c = (*po)[0x18];
-        if (c != 0xFF) {
-            outb[0x15 + c * 2] = 1;
-            for (k = 0; k < 4; k++) {
-                if (HSD_TExpGetType(*(s32 **)(*po + 0x48 + k * 8)) == 1) {
-                    u8 *q = *po + k * 8;
-                    q[0x46] = ((s32 *)(tbl + (*(u8 **)(q + 0x48))[0x18] * 4))[0x64 / 4];
+        if (result[i]->a_dst != 0xFF) {
+            ((TExpRes8015 *)outb)->reg[result[i]->a_dst].alpha = 1;
+            for (j = 0; j < 4; j++) {
+                if (HSD_TExpGetType((s32 *)result[i]->a_in[j].exp) == 1) {
+                    result[i]->a_in[j].arg = ((s32 *)(tbl + 0x64))[result[i]->a_in[j].exp->a_dst];
                 }
             }
         }
-        ord++;
-        po++;
     }
 }
 
