@@ -263,7 +263,7 @@ typedef struct E0F10_Node { struct E0F10_Node *unk0; s32 unk4; struct E0F10_Node
 typedef struct E0F10 {
     u32 unk0; s32 unk4; s32 unk8; s32 *unkC; E0F10_Node *unk10; s32 unk14; u8 pad18[0xC];
     u8 *unk24; s32 unk28; s32 unk2C; s32 unk30; E0F10_Node *unk34; s16 unk38; s16 unk3A; u8 pad3C[8];
-    s32 unk44; f32 unk48; u8 pad4C[0xC];
+    s32 unk44; f32 unk48; u8 pad4C[4]; f32 unk50; f32 unk54;
 } E0F10;
 extern f32 PSVECMag(void *);
 typedef struct S9E4C {
