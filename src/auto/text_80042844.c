@@ -1466,16 +1466,17 @@ typedef struct CamTarget {
 
 /* Joint index, or -1 when the model doesn't have that joint. */
 static inline s32 camCheckJoint(CamModel *model, s32 idx) {
-    if (model->count == NULL) {
+    s16 *count = model->count;
+    if (count == NULL) {
         return -1;
     }
-    if (*model->count <= 0) {
+    if (*count <= 0) {
         return -1;
     }
-    if (idx >= *model->count) {
-        return -1;
+    if (idx < *count) {
+        return idx;
     }
-    return idx;
+    return -1;
 }
 
 static inline f32 *camJointMtx(CamJoint *joint) {
