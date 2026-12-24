@@ -294,16 +294,15 @@ static inline void mtxGetPos_E61FC(f32 *m, BoltVec *out) {
 
 /* Length of segment i, measured the first time it is needed. */
 static inline f32 segLength_E61FC(FxSegA *a, s32 i) {
-    BoltVec end;
-    BoltVec dir;
+    BoltVec pos[2];
     f32 len = a->lens[i];
     if (0.0f != len) {
         return len;
     }
-    mtxGetPos_E61FC(a->nodes[i], &dir);
-    mtxGetPos_E61FC(a->nodes[i + 1], &end);
-    vecSub_E4768(&end, &dir, &dir);
-    len = PSVECMag(&dir);
+    mtxGetPos_E61FC(a->nodes[i], &pos[0]);
+    mtxGetPos_E61FC(a->nodes[i + 1], &pos[1]);
+    vecSub_E4768(&pos[1], &pos[0], &pos[0]);
+    len = PSVECMag(&pos[0]);
     a->lens[i] = len;
     return len;
 }
@@ -1233,7 +1232,7 @@ void fn_800E61FC(FxSegA *a, FxSegB *b) {
         f32 len, rest, step, total, moved, acc, lim, rem, max, min;
         s32 n, idx, prev;
 
-        len = segLen_E61FC(a, b->unk1C);
+        len = segLength_E61FC(a, b->unk1C);
         rest = (len > b->unk18) ? len - b->unk18 : 0.0f;
         if (a->flags & 0x40000) {
             step = b->unk14;
@@ -1247,14 +1246,14 @@ void fn_800E61FC(FxSegA *a, FxSegB *b) {
         while (step > rest) {
             if (b->unk1C == a->count - 2) {
                 b->unk2 = 2;
-                b->unk18 = segLen_E61FC(a, b->unk1C);
+                b->unk18 = segLength_E61FC(a, b->unk1C);
                 break;
             }
             b->unk18 = 0.0f;
             step -= rest;
             moved += rest;
             b->unk1C++;
-            rest = segLen_E61FC(a, b->unk1C);
+            rest = segLength_E61FC(a, b->unk1C);
         }
         if (b->unk2 == 1) {
             b->unk18 += step;
@@ -1275,7 +1274,7 @@ void fn_800E61FC(FxSegA *a, FxSegB *b) {
 
             n = b->unk38[idx];
             pos = b->unk20[idx];
-            seg = segLen_E61FC(a, n);
+            seg = segLength_E61FC(a, n);
             dist = pos + lim;
             if (dist > seg) {
                 while (dist > seg) {
@@ -1287,7 +1286,7 @@ void fn_800E61FC(FxSegA *a, FxSegB *b) {
                         rem = dist - seg;
                         break;
                     }
-                    seg += segLen_E61FC(a, n);
+                    seg += segLength_E61FC(a, n);
                 }
                 rem = dist - rem;
             } else {
@@ -1301,7 +1300,7 @@ void fn_800E61FC(FxSegA *a, FxSegB *b) {
             b->unk40 = (b->unk40 + 1) % b->unk3C;
             b->unk38[b->unk40] = (s16)n;
             idx = b->unk40;
-            len = segLen_E61FC(a, n);
+            len = segLength_E61FC(a, n);
             if (len < 0.01f) {
                 b->unk20[idx] = 0.01f;
                 b->unk28[idx] = a->unk3C[n];
