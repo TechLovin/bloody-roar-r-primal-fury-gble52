@@ -1741,8 +1741,19 @@ void fn_8002A064(u8 *arg0, void *arg1, u32 *arg2) {
     }
 }
 
-static inline s32 isEdited(u8 *entry) {
-    return entry[0x420] & 1;
+/* move a cursor back or forward, wrapping around at max */
+static inline void cursorBack(s32 *cursor, s32 step, s32 max) {
+    *cursor -= step;
+    if (*cursor < 0) {
+        *cursor += max;
+    }
+}
+
+static inline void cursorForward(s32 *cursor, s32 step, s32 max) {
+    *cursor += step;
+    if (*cursor >= max) {
+        *cursor -= max;
+    }
 }
 
 void fn_8002A130(s32 *arg0, u32 mask, u32 op, u32 *arg3) {
