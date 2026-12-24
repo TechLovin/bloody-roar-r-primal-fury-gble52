@@ -2141,8 +2141,33 @@ s32 JObjInit(void *arg0) {
     return r;
 }
 
+static inline void JObjReparent(Nd *jobj, Nd *parent) {
+    extern M2C_UNK lbl_801FF16C;
+    Nd *next;
+    Nd *prev;
+    if (jobj == NULL) {
+        return;
+    }
+    next = jobj->next;
+    if (jobj->parent != NULL) {
+        if (M2C_FIELD(jobj->parent, Nd **, 0x10) == jobj) {
+            M2C_FIELD(jobj->parent, Nd **, 0x10) = next;
+        } else {
+            prev = HSD_JObjGetPrev(jobj);
+            if (prev == NULL) {
+                __assert(&lbl_801FF158, 0x553, &lbl_801FF16C);
+            }
+            prev->next = next;
+        }
+        RecalcParentTrspBits(jobj->parent);
+        jobj->parent = NULL;
+    }
+    jobj->next = NULL;
+    HSD_JObjAddChild((BENode *)parent, (BENode *)jobj);
+}
+
 #pragma push
-#pragma inline_depth(0)
+#pragma inline_depth(1)
 void JObjReleaseChild(void *arg0) {
     extern char lbl_801A67E8[];
     extern char lbl_801A681C[];
