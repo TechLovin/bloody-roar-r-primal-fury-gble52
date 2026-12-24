@@ -855,11 +855,13 @@ s32 fn_800BE8A4(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4) {
             break;
         case -5:
             *temp_r26 |= 0x10;
+        case -4:
+        case -3:
         default:
-        case -9:
+        case -10:
+        case -11:
         case -14:
         case -128:
-        case 1:
             *temp_r27 = 1;
             var_r24 = 0;
             break;
