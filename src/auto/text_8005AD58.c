@@ -1,5 +1,6 @@
 /* 0x8005AD58-0x8005C244. Original file name unknown; boundaries from constant pools. */
 #include "common.h"
+#include "dolphin/os.h"
 
 extern s32 fn_800C045C(s32);
 extern u32 HSD_Rand();
@@ -77,12 +78,156 @@ void *fn_8003CE54(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5, s3
 extern u32 HSD_Rand();
 extern u32 HSD_Rand();
 extern s32 fn_8000E06C(void *, s32);
+extern char lbl_801A8760[];
+extern u8 lbl_801A8C74[][0x40];
+extern s16 lbl_801AA188[];
+extern char lbl_801FE488, lbl_801FE490, lbl_801FE498, lbl_801FE4A0, lbl_801FE4A8, lbl_801FE4B0;
+extern char lbl_801FE4B8, lbl_801FE4C0, lbl_801FE4C8, lbl_801FE4D0, lbl_801FE4D8, lbl_801FE4E0;
+extern char lbl_801FE4E8, lbl_801FE4F0, lbl_801FE4F8, lbl_801FE500, lbl_801FE508, lbl_801FE510;
+extern char lbl_801FE518, lbl_801FE520, lbl_801FE528, lbl_801FE534, lbl_801FE53C;
+extern char lbl_801FE544, lbl_801FE54C;
+s32 fn_80008924(const char *fmt, ...);
+s32 fn_8000A720(s16 *arg0, s16 arg1, s16 arg2, s32 arg3);
+void fn_8005AB14();
+void fn_8005AC58();
+void fn_8000C424(void);
+void fn_8000B88C(s32 arg0);
+void fn_8000B5C8(void);
+s32 fn_80007B18(void *arg0);
+s32 fn_80007B64(s32 arg0);
+int fn_8000865C(void);
+s32 fn_8000C738(void);
+void fn_8000A130(char *arg0);
+static inline void getCalendarTime(OSCalendarTime *td) {
+    OSTime now = OSGetTime();
+    OSTicksToCalendarTime(now, td);
+}
+
 s32 fn_8005AD58(u8 *arg0, u16 arg1) {
+    DebugMenu *menu = (DebugMenu *)arg0;
+    OSCalendarTime td;
+    s32 i;
+
     switch (arg1) {
-    case 0x1ff:
-        return 0;
+    case 0x100:
+        fn_80008924("    START MENU\n\n");
+        break;
+    case 1:
+        fn_8000A720(&menu->sysMode, 0, 10, 1);
+        *(s32 *)(lbl_801A8D78 + 0x44) = menu->sysMode;
+        break;
+    case 0x101:
+        fn_80008924("SYS MODE  ");
+        switch (menu->sysMode) {
+        case 0: fn_80008924(&lbl_801FE488); break;
+        case 1: fn_80008924(&lbl_801FE490); break;
+        case 2: fn_80008924("OPENING\n"); break;
+        case 3: fn_80008924(&lbl_801FE498); break;
+        case 4: fn_80008924(&lbl_801FE4A0); break;
+        case 5: fn_80008924(&lbl_801FE4A8); break;
+        case 6: fn_80008924(&lbl_801FE4B0); break;
+        case 7: fn_80008924(&lbl_801FE4B8); break;
+        case 8: fn_80008924(&lbl_801FE4C0); break;
+        case 9: fn_80008924(&lbl_801FE4C8); break;
+        case 10: fn_80008924(&lbl_801FE4D0); break;
+        }
+        break;
+    case 2:
+        switch (menu->sysMode) {
+        case 9:
+            fn_8000A720(&menu->subMode, 0, 10, 1);
+            break;
+        }
+        break;
+    case 0x102:
+        fn_80008924("SUB MODE  ");
+        switch (menu->sysMode) {
+        case 9:
+            switch (menu->subMode) {
+            case 0: fn_80008924(&lbl_801FE4D8); break;
+            case 1: fn_80008924(&lbl_801FE4E0); break;
+            case 2: fn_80008924(&lbl_801FE4E8); break;
+            case 3: fn_80008924(&lbl_801FE4F0); break;
+            case 4: fn_80008924(&lbl_801FE4F8); break;
+            case 5: fn_80008924(&lbl_801FE500); break;
+            case 6: fn_80008924(&lbl_801FE508); break;
+            case 7: fn_80008924(&lbl_801FE510); break;
+            case 8: fn_80008924(&lbl_801FE518); break;
+            case 9: fn_80008924(&lbl_801FE520); break;
+            case 10: fn_80008924(&lbl_801FE528); break;
+            }
+            break;
+        default:
+            fn_80008924("--------\n");
+            break;
+        }
+        fn_80008924(&lbl_801FE530);
+        break;
+    case 3:
+        if (fn_8000A720(&menu->country, 0, 3, 1)) {
+            *(s32 *)(lbl_801A8D78 + 0x1364) = menu->country;
+            fn_8005AB14(lbl_801AA12C);
+            fn_8005AC58(lbl_801AA12C);
+        }
+        break;
+    case 0x103:
+        fn_80008924("COUNTRY   ");
+        switch (menu->country) {
+        case 0: fn_80008924(&lbl_801FE534); break;
+        case 1: fn_80008924(&lbl_801FE53C); break;
+        case 2: fn_80008924(&lbl_801FE544); break;
+        case 3: fn_80008924(&lbl_801FE54C); break;
+        }
+        break;
+    case 4:
+        if (fn_8000A720(&menu->language, 0, 1, 1)) {
+            *(s32 *)(lbl_801A8D78 + 0x1368) = menu->language;
+        }
+        break;
+    case 0x104:
+        fn_80008924("LANGUAGE  ");
+        switch (menu->language) {
+        case 0: fn_80008924("JAPANESE\n"); break;
+        case 1: fn_80008924("ENGLISH\n"); break;
+        }
+        break;
+    case 5:
+        if (fn_8000A720(&menu->fileMode, 0, 2, 1)) {
+            fn_8000C424();
+            fn_8000B88C(menu->fileMode);
+        }
+        break;
+    case 0x105:
+        fn_80008924("FILEMODE  ");
+        switch (menu->fileMode) {
+        case 0: fn_80008924("PC READ\n"); break;
+        case 1: fn_80008924("DVD READ\n"); break;
+        case 2: fn_80008924("ROM READ\n"); break;
+        }
+        break;
+    case 6:
+        fn_8000A720(&menu->debug, 0, 99, 1);
+        lbl_801AA188[0] = menu->debug;
+        break;
+    case 0x106:
+        fn_80008924("DEBUG     %d\n", menu->debug);
+        break;
+    case 0x1FF:
+        fn_80008924(&lbl_801FE530);
+        fn_8000B5C8();
+        fn_80008924("MEMORY : %d %d\n", fn_80007B64((s32)lbl_801A8760), fn_80007B18(lbl_801A8760));
+        fn_80008924("TASK   : %d\n", fn_8000865C());
+        fn_80008924("FCACHE : %d\n", fn_8000C738());
+        for (i = 0; i < 4; i++) {
+            fn_8000A130((char *)lbl_801A8C74[i]);
+        }
+        OSTicksToCalendarTime(OSGetTime(), &td);
+        fn_80008924("%4d/%2d/%2d(%d) %2d:%2d:%2d %3d%3d\n", td.year, td.mon + 1, td.mday, td.wday, td.hour, td.min, td.sec, td.msec, td.usec);
+        break;
+    default:
+        return 1;
     }
-    return 1;
+    return 0;
 }
 
 extern u8 lbl_80180DC8[];
