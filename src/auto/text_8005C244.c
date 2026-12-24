@@ -186,10 +186,18 @@ static inline void swapRecords(CharRecord *rec, int a, int b) {
     }
 }
 
+static inline void showItem(O65 *o, int visible) {
+    if (visible) {
+        o->f4 &= ~0x10000;
+    } else {
+        o->f4 |= 0x10000;
+    }
+}
+
 /* set an item's text and show it */
 static inline void setItemText(O65 *o, char *str) {
     o->fDC = str;
-    o->f4 &= ~0x10000;
+    showItem(o, 1);
 }
 
 static inline s32 wrapSlot(s32 sel) {
@@ -941,20 +949,23 @@ typedef struct LabelMenuB { O65 *items[58]; O65 *label[2][2]; u8 padF8[0x14]; s3
 s32 fn_8005E2F4(void *a, s32 b0, s32 c, s32 d)
 {
     O65 *o;
-    LabelMenuA *p = (LabelMenuA *)a;
+    s32 i;
+    SelMenuA *menu = (SelMenuA *)a;
     LabelMenuB *b = (LabelMenuB *)b0;
+    LabelMenuA *p;
     u8 *rt = (u8 *)RT;
     MenuLabels *text = (MenuLabels *)lbl_80181170;
     s32 page;
     s32 v;
-    s32 i;
+    u32 sel;
 
-    if (p != 0) {
-        page = ((SelMenuA *)p)->page;
-        p = (LabelMenuA *)((u8 *)p + 0xAC);
+    if (menu != 0) {
+        page = menu->page;
+        p = (LabelMenuA *)menu->items;
     } else if (b != 0) {
         page = b->page;
-        switch (b->sel[d]) {
+        sel = b->sel[d];
+        switch (sel) {
         case 2: v = ((s16 *)(rt + 0x2C))[d * 9 + 0]; break;
         case 3: v = ((s16 *)(rt + 0x2C))[d * 9 + 1]; break;
         case 4: v = ((s16 *)(rt + 0x2C))[d * 9 + 2]; break;
@@ -980,7 +991,7 @@ s32 fn_8005E2F4(void *a, s32 b0, s32 c, s32 d)
             break;
         case 2:
             for (i = 0; i < 2; i++) {
-                O65 *o = b->label[d][i];
+                o = b->label[d][i];
                 if (d == 0) {
                     o->f4C = 0x120000;
                 } else if (d == 1) {
@@ -1031,6 +1042,8 @@ s32 fn_8005E2F4(void *a, s32 b0, s32 c, s32 d)
         case 7:
         case 8:
         case 9:
+            break;
+        case 10:
             break;
         }
     }
@@ -1877,9 +1890,9 @@ s32 fn_80064AA4(u8 *arg0, s32 arg1) {
     RecordText *text = (RecordText *)lbl_80181170;
     B65 *b = (B65 *)(arg0 + 0xAC);
     O65 *o;
-    int i;
-    int row;
-    int wins, losses, total, rate, q, r;
+    s32 i;
+    s32 row;
+    s32 wins, losses, total, rate, q, r;
     f32 w;
 
     for (i = 0; i < 18; i++) {
@@ -1902,10 +1915,10 @@ s32 fn_80064AA4(u8 *arg0, s32 arg1) {
         wins = rec[arg1].wins[i];
         losses = rec[i].wins[arg1];
         rate = wins * 1000 / (wins + losses == 0 ? 1 : wins + losses);
-        total = wins + losses;
-        w = rate / 1000.0f;
         q = rate / 10;
         r = rate % 10;
+        w = rate / 1000.0f;
+        total = wins + losses;
         if (wins > 9999) wins = 9999;
         if (losses > 9999) losses = 9999;
         sprintf(text->lines[0][i], text->rowFmt, text->names[i], q, r, wins, losses);
