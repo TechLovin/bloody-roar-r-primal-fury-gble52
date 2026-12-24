@@ -903,10 +903,15 @@ s32 fn_80044850(s32 *arg0, void *arg1, f32 *arg2) {
     return 1;
 }
 
-static inline void camVecCopy(f32 *out, f32 *v) {
-    out[0] = v[0];
-    out[1] = v[1];
-    out[2] = v[2];
+static inline void camVecSet(f32 *out, f32 x, f32 y, f32 z) {
+    out[0] = x;
+    out[1] = y;
+    out[2] = z;
+}
+
+/* The point between b (t = 0) and a (t = 1). */
+static inline void camVecMix(CamVec *out, CamVec *a, CamVec *b, f32 t) {
+    camVecSet((f32 *)out, t * (a->x - b->x) + b->x, t * (a->y - b->y) + b->y, t * (a->z - b->z) + b->z);
 }
 
 static inline f32 camVecDot(CamVec *a, CamVec *b) {
@@ -1496,134 +1501,94 @@ static inline void camSetMtxAxes(f32 *m, CamVec *x, CamVec *y, CamVec *z) {
     m[8] = x->z; m[9] = y->z; m[10] = z->z;
 }
 
-void fn_80045ED8(void *out, char *a, s32 ia, s32 ib, s32 flag) {
-    extern f32 lbl_80200758;
-    extern f32 lbl_802007A4;
-    extern f32 lbl_80200840;
-    extern void PSMTXIdentity(void *);
-    extern f32 fn_80047458(s32);
-    typedef struct { u8 pad[0xa8]; char *p; u8 pad2[8]; } E45;
-    f32 *o = out;
-    char *b;
+void fn_80045ED8(f32 *out, CamTarget *a, s32 ia, s32 ib, s32 flag) {
+    CamTarget *b;
     f32 *ma;
     f32 *mb;
     s32 ra = -1;
     s32 rb = -1;
-    s32 scale = 0;
-    Vec_E1D48 s;
-    Vec_E1D48 t;
-    Vec_E1D48 u;
+    s32 flip = 0;
+    CamVec x;
+    CamVec y;
+    CamVec z;
+
     if (ia < 0 && ib < 0) {
-        PSMTXIdentity(o);
-        o[7] = fn_80047458(0);
+        PSMTXIdentity(out);
+        out[7] = fn_80047458(0);
         return;
     }
-    b = *(char **)(a + 0x38);
-    if (a != 0 && ia >= 0) {
-        char *h = *(char **)(a + 0x108);
-        s16 *cnt = *(s16 **)(h + 0x24);
-        if (cnt == 0) {
-            ia = -1;
-        } else if (*cnt <= 0) {
-            ia = -1;
-        } else if (ia >= *cnt) {
-            ia = -1;
-        }
-        ma = (f32 *)(((E45 *)*(char **)(h + 0x38))[ia].p + 0x44);
+    b = a->other;
+    if (a != NULL && ia >= 0) {
+        CamModel *model = a->model;
+        ia = camCheckJoint(model, ia);
+        ma = camJointMtx(&model->joints[ia]);
         ra = ia;
     }
-    if (b != 0 && ib >= 0) {
-        char *h = *(char **)(b + 0x108);
-        s16 *cnt = *(s16 **)(h + 0x24);
-        if (cnt == 0) {
-            ib = -1;
-        } else if (*cnt <= 0) {
-            ib = -1;
-        } else if (ib >= *cnt) {
-            ib = -1;
-        }
-        mb = (f32 *)(((E45 *)*(char **)(h + 0x38))[ib].p + 0x44);
+    if (b != NULL && ib >= 0) {
+        CamModel *model = b->model;
+        ib = camCheckJoint(model, ib);
+        mb = camJointMtx(&model->joints[ib]);
         rb = ib;
     }
     if (ra >= 0 && rb >= 0) {
-        o[3] = lbl_80200758 * (ma[3] - mb[3]) + mb[3];
-        o[7] = lbl_80200758 * (ma[7] - mb[7]) + mb[7];
-        o[11] = lbl_80200758 * (ma[11] - mb[11]) + mb[11];
-        s.x = mb[3] - ma[3];
-        s.y = mb[7] - ma[7];
-        s.z = mb[11] - ma[11];
-        fn_80045ED8_norm(&s);
-        u.x = 0.0f; u.y = 1.0f; u.z = 0.0f;
-        fn_80045ED8_cross(&s, &u, &t);
-        fn_80045ED8_norm(&t);
-        fn_80045ED8_cross(&u, &t, &s);
-        fn_80045ED8_norm(&s);
-        o[0] = s.x; o[1] = u.x; o[2] = t.x;
-        o[4] = s.y; o[5] = u.y; o[6] = t.y;
-        o[8] = s.z; o[9] = u.z; o[10] = t.z;
+        out[3] = 0.5f * (ma[3] - mb[3]) + mb[3];
+        out[7] = 0.5f * (ma[7] - mb[7]) + mb[7];
+        out[11] = 0.5f * (ma[11] - mb[11]) + mb[11];
+        x.x = mb[3] - ma[3];
+        x.y = mb[7] - ma[7];
+        x.z = mb[11] - ma[11];
+        fn_80045ED8_norm(&x);
+        y.x = 0.0f; y.y = 1.0f; y.z = 0.0f;
+        fn_80045ED8_cross(&x, &y, &z);
+        fn_80045ED8_norm(&z);
+        fn_80045ED8_cross(&y, &z, &x);
+        fn_80045ED8_norm(&x);
+        camSetMtxAxes(out, &x, &y, &z);
         return;
     }
     if (ra >= 0) {
         if (flag == 0) {
-            f32 *m = (f32 *)(*(char **)(*(char **)(*(char **)(a + 0x108) + 0x38) + 0xa8) + 0x44);
-            o[0] = m[2]; o[1] = m[0]; o[2] = m[1]; o[3] = ma[3];
-            o[4] = m[6]; o[5] = m[4]; o[6] = m[5]; o[7] = ma[7];
-            o[8] = m[10]; o[9] = m[8]; o[10] = m[9]; o[11] = ma[11];
-            if (**(u32 **)(a + 0x10c) & 4) {
-                o[0] = o[0] * lbl_802007A4;
-                o[4] = o[4] * lbl_802007A4;
-                o[8] = o[8] * lbl_802007A4;
+            camCopyJointMtx(out, camJointMtx(&a->model->joints[0]), ma);
+            if (*a->flags & 4) {
+                camFlipMtx(out);
             }
             return;
         }
-        o[0] = ma[2]; o[1] = ma[0]; o[2] = ma[1]; o[3] = ma[3];
-        o[4] = ma[6]; o[5] = ma[4]; o[6] = ma[5]; o[7] = ma[7];
-        o[8] = ma[10]; o[9] = ma[8]; o[10] = ma[9]; o[11] = ma[11];
-        if (**(u32 **)(a + 0x10c) & 4) {
-            scale = 1;
+        camCopyJointMtx(out, ma, ma);
+        if (*a->flags & 4) {
+            flip = 1;
         }
     } else {
         if (flag == 0) {
-            f32 *m = (f32 *)(*(char **)(*(char **)(*(char **)(b + 0x108) + 0x38) + 0xa8) + 0x44);
-            o[0] = m[2]; o[1] = m[0]; o[2] = m[1]; o[3] = mb[3];
-            o[4] = m[6]; o[5] = m[4]; o[6] = m[5]; o[7] = mb[7];
-            o[8] = m[10]; o[9] = m[8]; o[10] = m[9]; o[11] = mb[11];
-            if (**(u32 **)(b + 0x10c) & 4) {
-                o[0] = o[0] * lbl_802007A4;
-                o[4] = o[4] * lbl_802007A4;
-                o[8] = o[8] * lbl_802007A4;
+            camCopyJointMtx(out, camJointMtx(&b->model->joints[0]), mb);
+            if (*b->flags & 4) {
+                camFlipMtx(out);
             }
             return;
         }
-        o[0] = mb[2]; o[1] = mb[0]; o[2] = mb[1]; o[3] = mb[3];
-        o[4] = mb[6]; o[5] = mb[4]; o[6] = mb[5]; o[7] = mb[7];
-        o[8] = mb[10]; o[9] = mb[8]; o[10] = mb[9]; o[11] = mb[11];
-        if (**(u32 **)(b + 0x10c) & 4) {
-            scale = 1;
+        camCopyJointMtx(out, mb, mb);
+        if (*b->flags & 4) {
+            flip = 1;
         }
     }
     if (flag != 0) {
-        u.x = 0.0f; u.y = 1.0f; u.z = 0.0f;
-        if (__fabs(o[4]) > lbl_80200840) {
-            t.x = o[2]; t.y = o[6]; t.z = o[10];
-            fn_80045ED8_cross(&u, &t, &s);
-            fn_80045ED8_norm(&s);
-            fn_80045ED8_cross(&s, &u, &t);
-            fn_80045ED8_norm(&t);
+        y.x = 0.0f; y.y = 1.0f; y.z = 0.0f;
+        if (__fabs(out[4]) > 0.9f) {
+            z.x = out[2]; z.y = out[6]; z.z = out[10];
+            fn_80045ED8_cross(&y, &z, &x);
+            fn_80045ED8_norm(&x);
+            fn_80045ED8_cross(&x, &y, &z);
+            fn_80045ED8_norm(&z);
         } else {
-            s.x = o[0]; s.y = o[4]; s.z = o[8];
-            fn_80045ED8_cross(&s, &u, &t);
-            fn_80045ED8_norm(&t);
-            fn_80045ED8_cross(&u, &t, &s);
-            fn_80045ED8_norm(&s);
+            x.x = out[0]; x.y = out[4]; x.z = out[8];
+            fn_80045ED8_cross(&x, &y, &z);
+            fn_80045ED8_norm(&z);
+            fn_80045ED8_cross(&y, &z, &x);
+            fn_80045ED8_norm(&x);
         }
-        o[0] = s.x; o[1] = u.x; o[2] = t.x;
-        o[4] = s.y; o[5] = u.y; o[6] = t.y;
-        o[8] = s.z; o[9] = u.z; o[10] = t.z;
-        if (scale != 0) {
-            o[0] = o[0] * lbl_802007A4;
-            o[4] = o[4] * lbl_802007A4;
-            o[8] = o[8] * lbl_802007A4;
+        camSetMtxAxes(out, &x, &y, &z);
+        if (flip) {
+            camFlipMtx(out);
         }
     }
 }
