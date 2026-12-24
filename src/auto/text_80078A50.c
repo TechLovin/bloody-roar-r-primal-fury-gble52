@@ -295,6 +295,36 @@ u32 *fn_80078A50(void *a0, u8 *a1, u32 *p) {
     return p;
 }
 
+static inline void applyTexState(u32 *d, u32 alt) {
+    extern void fn_800A5ED8(s32, s32);
+    extern void fn_800A5F34(s32, s32);
+    extern void fn_800A5F90(s32, s32, s32);
+    extern void fn_800A5FAC(s32);
+    extern void fn_800A600C(s32, s32);
+    extern void fn_800A6038(s32, s32);
+    extern void fn_800A6050(s32);
+    extern void fn_800A60AC(f32);
+    extern void fn_800A60C0(f32);
+    extern void fn_800A6150(void *);
+    extern void fn_800A6218(void);
+    if (alt != 0) {
+        fn_800A5F34((u16)d[0], d[1]);
+    } else {
+        fn_800A5ED8((u16)d[0], d[1]);
+    }
+    fn_800A5F90((u8)d[2], (u8)d[3], (u8)d[4]);
+    fn_800A600C((s16)d[5], (s16)d[6]);
+    fn_800A6038((s16)d[7], (s16)d[8]);
+    fn_800A6050(d[9]);
+    fn_800A60AC(((f32 *)d)[10]);
+    fn_800A60C0(((f32 *)d)[11]);
+    fn_800A5FAC(d[12]);
+    if (d[12] & 0x1000) {
+        fn_800A6150(d + 13);
+    }
+    fn_800A6218();
+}
+
 u32 *fn_80079284(void *a0, u8 *a1, u32 *p) {
     extern u32 *fn_8006CC18(void *, void *, u32 **, u32 *);
     extern u32 *fn_8006CDC0(void *, void *, u32 **, u32 **, u32 *);
