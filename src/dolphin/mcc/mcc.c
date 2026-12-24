@@ -95,6 +95,9 @@ static inline u32 GetChannelLength(s32 chID) {
 static inline u32 GetChannelEventMask(s32 chID) {
     return lbl_801D1120[chID].pad8;
 }
+static inline u32 IsChannelEventEnabled(s32 chID, u32 event) {
+    return ~GetChannelEventMask(chID) & event;
+}
 static inline MCCCallback GetChannelCallback(s32 chID) {
     return (MCCCallback)lbl_801D1120[chID].pad4;
 }
@@ -877,7 +880,7 @@ s32 MCCSetChannelEventMask(s32 arg0, u16 arg1) {
     return ret;
 }
 s32 MCCOpen(s32 arg0, u8 arg1, void *arg2) {
-    s8 sp34;
+    u8 firstBlock;
 
     if (lbl_801FFC0C == 0) {
         lbl_801FFC08 = 1;
@@ -900,10 +903,10 @@ s32 MCCOpen(s32 arg0, u8 arg1, void *arg2) {
     } else if (LoadChannelInfo(lbl_801D1120) == 0) {
         lbl_801FFC08 = 0xB;
     } else if (GetChannelStatus(arg0) == 0) {
-        if (arg1 > SearchFreeBlocks(1, &sp34)) {
+        if (arg1 > SearchFreeBlocks(1, (s8 *)&firstBlock)) {
             lbl_801FFC08 = 0xC;
         } else {
-            SetChannelInfo(arg0, sp34, arg1, 2, (MCCCallback)arg2);
+            SetChannelInfo(arg0, firstBlock, arg1, 2, (MCCCallback)arg2);
             if (FlushChannelInfo((u32 *)lbl_801D1120) == 0) {
                 lbl_801FFC08 = 0xA;
             } else {
