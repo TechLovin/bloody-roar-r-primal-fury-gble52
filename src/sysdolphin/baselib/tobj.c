@@ -332,7 +332,7 @@ u32 *_HSD_TObjGetCurrentByType(u32 *arg0, u32 arg1) {
     return NULL;
 }
 
-s32 HSD_TexMapID2PTTexMtx(u32 arg0) {
+s32 HSD_TexMapID2PTTexMtx(s32 arg0) {
     extern M2C_UNK lbl_801FF048;
     switch (arg0) {
     case 0: return 0x40;
@@ -841,11 +841,11 @@ s32 HSD_TObjAssignResources(void *arg0) {
     extern s32 HSD_Index2TexCoord(u32);
     N8013B9C0 *head = arg0;
     N8013B9C0 *p;
+    u32 texmap = 0;
+    u32 texcoord = 0;
+    u32 limit = 8;
     N8013B9C0 *bump = NULL;
     N8013B9C0 *toon = NULL;
-    u32 limit = 8;
-    u32 texcoord = 0;
-    u32 texmap = 0;
 
     if (head == NULL) {
         return 0;
@@ -902,7 +902,7 @@ s32 HSD_TObjAssignResources(void *arg0) {
         texcoord += 2;
     }
     if (toon != NULL) {
-        toon->fC = HSD_Index2TexMap(texmap++);
+        toon->fC = HSD_Index2TexMap(texmap);
         toon->fA4 = HSD_Index2TexCoord(texcoord++);
     }
     return texcoord;
