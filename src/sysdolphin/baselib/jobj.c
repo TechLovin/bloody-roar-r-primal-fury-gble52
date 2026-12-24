@@ -612,20 +612,20 @@ void HSD_JObjAddAnim(Obj4D4 *arg0, Src4D4 *arg1, Arg4D4 *arg2, Arg4D4 *arg3) {
     }
 }
 
-void HSD_JObjAddAnimAll(N8014A620 *arg0, N8014A620 *arg1, N8014A620 *arg2, N8014A620 *arg3) {
-    N8014A620 *c;
-    N8014A620 *a;
-    N8014A620 *b;
-    N8014A620 *e;
+void HSD_JObjAddAnimAll(Obj4D4 *jobj, Src4D4 *an_joint, Arg4D4 *mat_joint, Arg4D4 *sh_joint) {
+    Obj4D4 *child;
+    Src4D4 *an;
+    Arg4D4 *mat;
+    Arg4D4 *sh;
 
-    if (arg0 != NULL) {
-        HSD_JObjAddAnim((Obj4D4 *)arg0, (Src4D4 *)arg1, (Arg4D4 *)arg2, (Arg4D4 *)arg3);
-        if (!(arg0->f14 & 0x1000)) {
-            for (c = arg0->f10, a = arg1 != NULL ? arg1->f0 : NULL, b = arg2 != NULL ? arg2->f0 : NULL,
-                e = arg3 != NULL ? arg3->f0 : NULL;
-                 c != NULL; c = c->f8, a = a != NULL ? a->f4 : NULL, b = b != NULL ? b->f4 : NULL,
-                e = e != NULL ? e->f4 : NULL) {
-                HSD_JObjAddAnimAll(c, a, b, e);
+    if (jobj != NULL) {
+        HSD_JObjAddAnim(jobj, an_joint, mat_joint, sh_joint);
+        if (!(jobj->f14 & 0x1000)) {
+            for (child = jobj->child, an = an_joint != NULL ? an_joint->child : NULL,
+                mat = mat_joint != NULL ? mat_joint->child : NULL, sh = sh_joint != NULL ? sh_joint->child : NULL;
+                 child != NULL; child = child->next, an = an != NULL ? an->next : NULL,
+                mat = mat != NULL ? mat->next : NULL, sh = sh != NULL ? sh->next : NULL) {
+                HSD_JObjAddAnimAll(child, an, mat, sh);
             }
         }
     }
