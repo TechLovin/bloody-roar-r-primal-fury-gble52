@@ -145,7 +145,7 @@ u32 *fn_80077A1C(void *a, State77A1C *b, u32 *c) {
             dobj = dobj->next;
         }
         if (dobj->mobj->mat != NULL) {
-            b->unk54 = b->unk4C = dobj->mobj->mat;
+            b->unk54 = b->unk4C = dobjGetMaterial(dobj);
         } else {
             b->unk54 = b->unk4C = NULL;
         }
