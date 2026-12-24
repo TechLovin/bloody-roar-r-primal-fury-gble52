@@ -1911,6 +1911,20 @@ static inline s32 decodeUOvfSym(BitReader *r, s32 overflow) {
     return sum;
 }
 
+static inline s32 getBit(BitReader *r) {
+    u32 value;
+    s32 bit = r->bits;
+    if (bit < 0) {
+        value = *r->ptr++;
+        bit = 31;
+        r->cache = value;
+    } else {
+        value = r->cache;
+    }
+    r->bits = bit - 1;
+    return (value >> bit) & 1;
+}
+
 static inline void decodeRun(BitReader *r, s32 *count) {
     s32 value;
     *count = 0;
