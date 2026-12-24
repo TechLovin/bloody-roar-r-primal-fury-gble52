@@ -211,7 +211,7 @@ static inline s32 stateFindEntry(EditState *s, u32 *arg0) {
     if (lbl_801FDE9C >= 0 && (s->fC & 2)) {
         s->fC |= 4;
         for (i = 0; i < s->f18; i++) {
-            if (editEntries[i] == (u32)arg0) {
+            if ((u32)editState.w[0][i] == (u32)arg0) {
                 return i + 1;
             }
         }
@@ -669,12 +669,13 @@ void fn_8002735C(u8 *arg0, void *arg1, u32 *arg2) {
     extern s32 fn_80026218(u32);
     extern int sprintf(char *, char *, ...);
     char *f;
-    EditState *s;
+    St80026 *s;
     char buf[0x80];
     s32 pad[4];
     s32 kind;
     u8 *e;
-    u32 orig;
+    s32 *fl;
+    s32 orig;
     u32 *in10;
     s32 sel;
     s32 a;
@@ -682,12 +683,11 @@ void fn_8002735C(u8 *arg0, void *arg1, u32 *arg2) {
     s32 a0;
     s32 b0;
     s32 r;
-    s32 *fl;
 
-    s = &editState;
+    s = (St80026 *)&editState;
     fl = &s->fC;
     f = lbl_8017D658;
-    if (stateIsSelected(s, arg0)) {
+    if (isSelected80026(s, arg0)) {
         kind = (s8)(arg2[0] >> 8);
         a = (s16)(arg2[1] >> 16) + 1;
         b = (s16)arg2[1] + 1;
@@ -701,10 +701,10 @@ void fn_8002735C(u8 *arg0, void *arg1, u32 *arg2) {
                 sprintf(buf, f + 0x194, a, b);
                 break;
             }
-            editAppendText(buf);
+            appendText80026(s, buf);
             return;
         }
-        r = stateFindEntry(s, arg2);
+        r = searchEntry80026(s, arg2);
         if (r != 0) {
             if (r > 0) {
                 switch (kind) {
@@ -720,11 +720,10 @@ void fn_8002735C(u8 *arg0, void *arg1, u32 *arg2) {
             a0 = a;
             b0 = b;
             sel = 0;
-            e = &editOutput.edited[fn_80026218((u32)arg2)];
-            orig = (u16)(b - 1);
-            orig |= (a - 1) << 16;
+            e = (u8 *)s + fn_80026218((u32)arg2);
+            orig = ((a - 1) << 16) | (u16)(b - 1);
             in10 = &lbl_801A8C34[10];
-            while (editIsOpen(in10)) {
+            while (chk80029284(s, in10)) {
                 fn_8000885C(0x10, 0x60, 0);
                 fn_80008910(lbl_80200420, lbl_80200424);
                 fn_800088F4(0xFF, 0xFF, 0xFF, 0xFF);
@@ -744,7 +743,7 @@ void fn_8002735C(u8 *arg0, void *arg1, u32 *arg2) {
                             }
                         }
                         arg2[1] = ((a - 1) << 16) | (u16)(b - 1);
-                        *e |= 1;
+                        e[0x420] |= 1;
                     }
                 } else if (*in10 & 3) {
                     sel ^= 1;
@@ -752,9 +751,9 @@ void fn_8002735C(u8 *arg0, void *arg1, u32 *arg2) {
                     arg2[1] = orig;
                     a = a0;
                     b = b0;
-                    *e &= ~1;
+                    e[0x420] &= ~1;
                 }
-                if (*e & 1) {
+                if (e[0x420] & 1) {
                     fn_80008924(f + 0x1E0, a0, b0);
                 } else {
                     fn_80008924(f + 0x1F8, a0, b0);
@@ -1272,6 +1271,7 @@ void fn_800288C4(u8 *arg0, void *arg1, u32 *arg2) {
     extern s32 fn_80026218(u32);
     extern int sprintf(char *, char *, ...);
     char *f;
+    St80026 *s;
     s32 *tmp;
     s32 gap;
     s32 orig[4];
@@ -1286,9 +1286,10 @@ void fn_800288C4(u8 *arg0, void *arg1, u32 *arg2) {
     s32 sel;
     s32 i;
 
-    fl = &lbl_801AB6B0.fC;
+    s = &editState;
+    fl = &s->fC;
     f = lbl_8017D658;
-    if (isCurrent80026(&lbl_801AB6B0, arg0)) {
+    if (isCurrent80026(s, arg0)) {
         arg2 = fn_8006CC18(arg0, arg1, &tmp, arg2);
         v[0] = (s16)(arg2[0] >> 16);
         v[1] = (s16)arg2[0];
@@ -1297,10 +1298,10 @@ void fn_800288C4(u8 *arg0, void *arg1, u32 *arg2) {
         fn_800263C0();
         if (*fl & 0x30) {
             sprintf(buf, f + 0x500, v[0], v[1], v[2], v[3]);
-            appendText80026(&lbl_801AB6B0, buf);
+            appendText80026(s, buf);
             return;
         }
-        r = searchEntry80026(&lbl_801AB6B0, arg2);
+        r = searchEntry80026(s, arg2);
         if (r != 0) {
             if (r > 0) {
                 sprintf(buf, f + 0x524, v[0], v[1], v[2], v[3]);
@@ -1312,9 +1313,9 @@ void fn_800288C4(u8 *arg0, void *arg1, u32 *arg2) {
             orig[2] = v[2];
             orig[3] = v[3];
             sel = 0;
-            e = (u8 *)&lbl_801AB6B0 + fn_80026218((u32)arg2);
+            e = (u8 *)s + fn_80026218((u32)arg2);
             in10 = &lbl_801A8C34[10];
-            while (chk80029284(&lbl_801AB6B0, in10)) {
+            while (chk80029284(s, in10)) {
                 fn_8000885C(0x10, 0x60, 0);
                 fn_80008910(lbl_80200420, lbl_80200424);
                 fn_800088F4(0xFF, 0xFF, 0xFF, 0xFF);
