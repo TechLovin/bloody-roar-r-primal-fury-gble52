@@ -1903,8 +1903,8 @@ static inline void decodePBdc(Fn176State *state, Fn176Plane *planes) {
 
 void fn_80176BD4(Fn176Ctx **arg0, Fn176Plane *planes) {
     Fn176State *state = (Fn176State *)*arg0;
-    u32 type;
-    u32 proc;
+    s32 type;
+    s32 proc;
     s32 procCount;
     s32 typeCount;
     s32 x;
@@ -1912,19 +1912,19 @@ void fn_80176BD4(Fn176Ctx **arg0, Fn176Plane *planes) {
 
     if (state->procReader.ptr != NULL) {
         proc = getBit(&state->procReader);
-        procCount = decodeUOvfSym(&state->procReader, 0xFF);
+        decodeRun(&state->procReader, &procCount);
     }
     if (state->typeReader.ptr != NULL) {
         type = getBit(&state->typeReader) << 1;
         type |= getBit(&state->typeReader);
-        typeCount = decodeUOvfSym(&state->typeReader, 0xFF);
+        decodeRun(&state->typeReader, &typeCount);
     }
     for (y = 0; y < ((Fn176Ctx *)arg0)->h; y += 8) {
         setMCTop(planes);
         for (x = 0; x < ((Fn176Ctx *)arg0)->w; x += 8) {
             if (typeCount == 0) {
                 type = lbl_8017B3E8[getBit(&state->typeReader)][type];
-                typeCount = decodeUOvfSym(&state->typeReader, 0xFF);
+                decodeRun(&state->typeReader, &typeCount);
             }
             typeCount--;
             if (type == 0) {
@@ -1932,12 +1932,7 @@ void fn_80176BD4(Fn176Ctx **arg0, Fn176Plane *planes) {
                 fn_80174F20((u8 *)state, (u8 *)planes, 0, type);
             } else {
                 resetMCDC(planes);
-                if (procCount == 0) {
-                    proc ^= 1;
-                    procCount = decodeUOvfSym(&state->procReader, 0xFF);
-                }
-                procCount--;
-                fn_80174F20((u8 *)state, (u8 *)planes, proc, type);
+                fn_80174F20((u8 *)state, (u8 *)planes, getMCBproc(&state->procReader, &proc, &procCount), type);
             }
             setMCNextBlk(planes);
         }
@@ -1946,50 +1941,49 @@ void fn_80176BD4(Fn176Ctx **arg0, Fn176Plane *planes) {
 }
 
 static inline void MCPlanes_Reset(Fn171450Ent *ent, Fn176Plane *planes, s32 present) {
-    planes[0].rowPos = present;
-    planes[0].rowBuf = planes[0].buf = ent[0].buf;
-    present += ent[0].u2C;
-    planes[1].rowPos = present;
-    planes[1].rowBuf = planes[1].buf = ent[1].buf;
-    present += ent[1].u2C;
-    planes[2].rowPos = present;
-    planes[2].rowBuf = planes[2].buf = ent[2].buf;
+    s32 i;
+    for (i = 0; i < 3; i++) {
+        planes[i].rowPos = present;
+        planes[i].rowBuf = planes[i].buf = ent[i].buf;
+        present += ent[i].u2C;
+    }
 }
 
 static inline void MCPlanes_SetTop(Fn176Plane *planes) {
-    planes[0].pos = planes[0].rowPos;
-    planes[1].pos = planes[1].rowPos;
-    planes[2].pos = planes[2].rowPos;
+    s32 i;
+    for (i = 0; i < 3; i++) {
+        planes[i].pos = planes[i].rowPos;
+    }
 }
 
 static inline void MCPlanes_SetRef(Fn176Plane *planes, s32 ref) {
     if (ref == 0) {
-        planes[0].ref = planes[0].refs[0];
-        planes[1].ref = planes[1].refs[0];
-        planes[2].ref = planes[2].refs[0];
+        s32 i;
+        for (i = 0; i < 3; i++) {
+            planes[i].ref = planes[i].refs[0];
+        }
     } else {
-        planes[0].ref = planes[0].refs[1];
-        planes[1].ref = planes[1].refs[1];
-        planes[2].ref = planes[2].refs[1];
+        s32 i;
+        for (i = 0; i < 3; i++) {
+            planes[i].ref = planes[i].refs[1];
+        }
     }
 }
 
 static inline void MCPlanes_NextBlock(Fn176Plane *planes) {
-    planes[0].pos += planes[0].colPosStep;
-    planes[0].buf += planes[0].colBufStep * 2;
-    planes[1].pos += planes[1].colPosStep;
-    planes[1].buf += planes[1].colBufStep * 2;
-    planes[2].pos += planes[2].colPosStep;
-    planes[2].buf += planes[2].colBufStep * 2;
+    s32 i;
+    for (i = 0; i < 3; i++) {
+        planes[i].pos += planes[i].colPosStep;
+        planes[i].buf += planes[i].colBufStep * 2;
+    }
 }
 
 static inline void MCPlanes_NextRow(Fn176Plane *planes) {
-    planes[0].rowPos += planes[0].rowPosStep;
-    planes[0].buf = planes[0].rowBuf += planes[0].rowBufStep * 2;
-    planes[1].rowPos += planes[1].rowPosStep;
-    planes[1].buf = planes[1].rowBuf += planes[1].rowBufStep * 2;
-    planes[2].rowPos += planes[2].rowPosStep;
-    planes[2].buf = planes[2].rowBuf += planes[2].rowBufStep * 2;
+    s32 i;
+    for (i = 0; i < 3; i++) {
+        planes[i].rowPos += planes[i].rowPosStep;
+        planes[i].buf = planes[i].rowBuf += planes[i].rowBufStep * 2;
+    }
 }
 
 static inline s32 BitReader_DecodeCall(BitReader *r) {
