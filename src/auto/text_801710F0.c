@@ -1741,7 +1741,7 @@ void fn_8017630C(Ctx *arg0, In34 *arg1, s32 arg2, s32 arg3) {
                 *pp = s + 4;
             } else {
                 s32 o = *off++;
-                fn_8017564C(c, in->f14 + o, x + o, pl->f28, t, base, arg0->pl[0].f28, plane, sel);
+                fn_8017564C((u8 *)c, (u8 *)(in->f14 + o), x + o, pl->f28, t, (u8 *)base, arg0->pl[0].f28, plane, sel);
             }
         }
         plane++;
