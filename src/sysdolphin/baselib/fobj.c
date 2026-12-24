@@ -241,7 +241,6 @@ void FObjLaunchKeyData(void *arg0) {
     *(f32 *)(p + 0x20) = *(f32 *)(p + 0x24);
 }
 extern f32 splGetHelmite(f32, f32, f32, f32, f32, f32);
-extern f32 lbl_80201B78;
 void FObjUpdateAnim(Fn145DDC *p, s32 arg1, void (*cb)(s32, u8, f32 *)) {
     f32 w[2];
     f32 v;
