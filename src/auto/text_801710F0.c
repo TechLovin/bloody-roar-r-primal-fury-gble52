@@ -1890,8 +1890,8 @@ static inline void decodePBdc(Fn176State *state, Fn176Plane *planes) {
     int i;
     int j;
     for (i = 0; i < 3; i++) {
-        Pl38 *plane = &state->planes[i];
         Fn176Plane *mcplane = &planes[i];
+        Pl38 *plane = &state->planes[i];
         BitReader *reader = &state->dcReaders[i];
         u16 *offsets = plane->f10;
         int n = plane->f34;
