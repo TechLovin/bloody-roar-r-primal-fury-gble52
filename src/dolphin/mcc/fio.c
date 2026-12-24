@@ -149,11 +149,11 @@ s32 FIOInit(s32 arg0, s32 arg1, s32 arg2) {
     extern void fioMccChannelEvent(void);
     extern u8 lbl_801FEFB0;
     extern u8 lbl_801FEFB1;
-    extern s32 lbl_801FEFB4;
+    extern volatile s32 lbl_801FEFB4;
     extern s32 lbl_801FFC20;
     extern s32 lbl_801FFC24;
     extern s32 lbl_801FFC28;
-    extern s32 lbl_801FFC2C;
+    extern volatile s32 lbl_801FFC2C;
     extern u8 lbl_801FFC34;
     extern s32 lbl_801FFC38;
     extern s32 lbl_801FFC3C;
@@ -164,11 +164,11 @@ s32 FIOInit(s32 arg0, s32 arg1, s32 arg2) {
         lbl_801FFC34 = 0x87;
     } else {
         lbl_801FFC24 = arg1;
-        lbl_801FEFB4 = 1;
         lbl_801FFC20 = arg1;
         lbl_801FEFB1 = arg2;
         lbl_801FEFB0 = arg2;
         lbl_801FFC28 = 0;
+        lbl_801FEFB4 = 1;
         lbl_801FFC2C = 0;
         lbl_801FFC34 = 0;
         lbl_801FFC3C = 0;
