@@ -75,6 +75,8 @@ typedef struct ScrPlayer {
 typedef struct ScrOwner {
     u8 pad0[0x38];
     ScrPlayer *player;
+    u8 pad3C[0x20];
+    s32 data;
 } ScrOwner;
 
 typedef struct ScrVm {
