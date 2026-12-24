@@ -80,7 +80,6 @@ s32 HSD_TExpGetType(s32 *arg0);
 void HSD_TExpRef(s32 *arg0, u8 arg1);
 void HSD_TExpUnref(s32 *arg0, u8 arg1);
 extern s32 HSD_TExpSimplify(s32);
-extern s32 HSD_TExpSimplify2(Hold3 *);
 extern s32 HSD_TExpMakeDag(void *, void *);
 extern void HSD_TExpSchedule(s32, u8 *, u8 **, u8 *);
 s32 assign_reg(s32 n, s32 *unused, Grp8015E0D0 *grps, s32 *idx) {
