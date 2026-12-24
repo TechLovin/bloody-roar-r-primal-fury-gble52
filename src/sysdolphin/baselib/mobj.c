@@ -378,43 +378,38 @@ s32 MObjMakeTExp(char *a, char *list, s32 *err) {
     return sp24;
 }
 
-void HSD_MObjCompileTev(void *self) {
+void HSD_MObjCompileTev(MObj8013EE44 *mobj) {
     extern s32 lbl_801FFEC8;
     extern N8013EE44 *lbl_801FFECC;
-    N8013EE44 **link = 0;
-    char *p = self;
+    N8013EE44 **link = NULL;
     N8013EE44 *head;
-    void *r;
-    if (p != 0) {
-        void *tevdesc;
-        void *texp;
-        tevdesc = *(void **)(p + 0x18);
-        if (tevdesc != 0) {
-            HSD_TExpFreeTevDesc(tevdesc);
-            *(u32 *)(p + 0x18) = 0;
+    void *texp;
+    if (mobj != NULL) {
+        if (mobj->tevdesc != NULL) {
+            HSD_TExpFreeTevDesc(mobj->tevdesc);
+            mobj->tevdesc = NULL;
         }
-        texp = *(void **)(p + 0x1C);
-        if (texp != 0) {
-            HSD_TExpFreeList(texp, 7, 1);
-            *(u32 *)(p + 0x1C) = 0;
+        if (mobj->texp != NULL) {
+            HSD_TExpFreeList(mobj->texp, 7, 1);
+            mobj->texp = NULL;
         }
-        head = *(N8013EE44 **)(p + 8);
-        if ((*(u32 *)(p + 4) & 0x4000000) && lbl_801FFECC != 0) {
+        head = mobj->tobj;
+        if ((mobj->rendermode & 0x4000000) && lbl_801FFECC != NULL) {
             link = &head;
-            while (*link != 0) {
+            while (*link != NULL) {
                 link = &(*link)->next;
             }
             *link = lbl_801FFECC;
         }
-        if ((*(u32 *)(p + 4) & 0x1000) && *(N8013EE44 **)&lbl_801FFEC8 != 0 && (*(N8013EE44 **)&lbl_801FFEC8)->unk58 != 0) {
-            (*(N8013EE44 **)&lbl_801FFEC8)->next = head;
-            head = *(N8013EE44 **)&lbl_801FFEC8;
+        if ((mobj->rendermode & 0x1000) && (N8013EE44 *)lbl_801FFEC8 != NULL && ((N8013EE44 *)lbl_801FFEC8)->unk58 != 0) {
+            ((N8013EE44 *)lbl_801FFEC8)->next = head;
+            head = (N8013EE44 *)lbl_801FFEC8;
         }
         HSD_TObjAssignResources(head);
-        r = (*(void *(**)(void *, void *, void *))(*(char **)p + 0x44))(p, head, p + 0x1C);
-        HSD_TExpCompile(r, p + 0x18, p + 0x1C);
-        if (link != 0) {
-            *link = 0;
+        texp = ((void *(*)(void *, void *, void *))mobj->vt[0x44 / 4])(mobj, head, &mobj->texp);
+        HSD_TExpCompile(texp, &mobj->tevdesc, &mobj->texp);
+        if (link != NULL) {
+            *link = NULL;
         }
     }
 }
