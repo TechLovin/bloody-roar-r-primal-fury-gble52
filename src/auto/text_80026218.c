@@ -161,6 +161,7 @@ s32 fn_80008924(const char *fmt, ...);
 void fn_80009DF8(void);
 s32 fn_8001D3D4(s32 arg0);
 typedef EntryList80026 Set80026;
+St80026 lbl_801AB6B0;
 void fn_80026218(u32 arg0) {
     extern St80026 lbl_801AB6B0;
     extern void fn_80026454();
@@ -314,7 +315,6 @@ static inline u32 packAtkTouch(s32 a, s32 b) {
 
 
 void fn_80026758(u8 *arg0, s32 arg1, u32 *arg2) {
-    extern St80026 lbl_801AB6B0;
     extern int sprintf(char *, char *, ...);
     char buf[0x80];
     St80026 *s;
@@ -327,9 +327,10 @@ void fn_80026758(u8 *arg0, s32 arg1, u32 *arg2) {
     s32 b0;
     s32 a;
     s32 b;
+    s32 r;
 
-    fl = &lbl_801AB6B0.fC;
-    s = &lbl_801AB6B0;
+    s = getEditState();
+    fl = &s->fC;
     if (isEditTarget(s, arg0)) {
         a = (s16)(arg2[1] >> 16);
         b = fixedToPercent(arg2[1]);
@@ -337,14 +338,14 @@ void fn_80026758(u8 *arg0, s32 arg1, u32 *arg2) {
         if (*fl & 0x30) {
             sprintf(buf, "anm_atktouch(%d,LCM(%d))\n", a, b);
             appendText80026(s, buf);
-        } else {
-            s32 r = searchEntry80026(s, arg2);
-            if (r != 0) {
-                if (r > 0) {
-                    sprintf(buf, "\tanm_atktouch(%d,LCM(%d));", a, b);
-                }
-                return;
+            return;
+        }
+        r = searchEntry80026(s, arg2);
+        if (r != 0) {
+            if (r > 0) {
+                sprintf(buf, "\tanm_atktouch(%d,LCM(%d));", a, b);
             }
+        } else {
             a0 = a;
             b0 = b;
             sel = 0;
@@ -558,7 +559,7 @@ found:;
 }
 
 void fn_8002735C(u8 *arg0, void *arg1, u32 *arg2) {
-    extern St80026 lbl_801AB6B0[];
+    extern St80026 lbl_801AB6B0;
     extern char lbl_8017D658[];
     extern char lbl_801FDEA8;
     extern char lbl_801FDEC0;
@@ -584,7 +585,7 @@ void fn_8002735C(u8 *arg0, void *arg1, u32 *arg2) {
     s32 r;
     s32 *fl;
 
-    s = lbl_801AB6B0;
+    s = &lbl_801AB6B0;
     fl = &s->fC;
     f = lbl_8017D658;
     if (isSelected80026(s, arg0)) {
@@ -620,8 +621,8 @@ void fn_8002735C(u8 *arg0, void *arg1, u32 *arg2) {
             a0 = a;
             b0 = b;
             sel = 0;
-            orig = ((u16)(b - 1)) | ((a - 1) << 16);
             e = (u8 *)s + fn_80026218((u32)arg2);
+            orig = ((a - 1) << 16) | (u16)(b - 1);
             in10 = &lbl_801A8C34[10];
             while (chk80029284(s, in10)) {
                 fn_8000885C(0x10, 0x60, 0);
@@ -642,7 +643,7 @@ void fn_8002735C(u8 *arg0, void *arg1, u32 *arg2) {
                                 a++;
                             }
                         }
-                        arg2[1] = ((u16)(b - 1)) | ((a - 1) << 16);
+                        arg2[1] = ((a - 1) << 16) | (u16)(b - 1);
                         e[0x420] |= 1;
                     }
                 } else if (*in10 & 3) {
