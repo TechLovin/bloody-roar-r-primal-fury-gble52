@@ -979,6 +979,65 @@ s32 fn_80059DF4(void *, void *);
 s32 fn_8005A23C(A23CSel *, A23CObj *);
 typedef void (*Fn55BD0)(void *, void *, s32);
 
+static inline s32 checkAbort55BD0(s32 *a, u8 *b) {
+    if (a[0] & 0x20) {
+        return 0;
+    }
+    if (lbl_801AAFF8.f10 == 2 && *(s32 *)(b + 0x150) != 0) {
+        return 0;
+    }
+    if (lbl_801A8C34[10] & 0x200) {
+        fn_8008F5E8(0x300, 5, 0x7F00, 0);
+        *(u32 *)(lbl_801A8D78 + 0x1370) |= 0x20;
+        a[0] |= 2;
+        return -1;
+    }
+    return 0;
+}
+
+static inline void updateEntries55BD0(s32 *a, u8 *b) {
+    s32 i;
+    for (i = 0; i < lbl_801AAFF8.f54; i++) {
+        u8 *s = (u8 *)&lbl_801AAFF8 + i * 0x170;
+        if ((*(u16 *)(s + 0xA4) & 1) && a[0xE + i] == 2 && *(s16 *)(s + 0xAA) == 2) {
+            a[0xE + i] = 1;
+            a[0x12 + i] = 0;
+            a[0x16 + i] = fn_80052580((void *)a, lbl_801AC170[i]);
+            a[0x1A + i] = lbl_801AC180[i];
+            fn_80058130(a, b, i);
+        }
+    }
+}
+
+static inline s32 hasNextScene55BD0(void) {
+    switch (lbl_801AAFF8.f10) {
+    case 5:
+    case 6:
+        fn_800249A8(0);
+        return 0;
+    case 2:
+        fn_800249A8(0);
+        return 1;
+    case 9:
+        fn_800249A8(0);
+        return 1;
+    case 0:
+    case 1:
+    case 10:
+    case 11:
+    case 12:
+    case 13:
+        return 0;
+    case 3:
+    case 4:
+    case 7:
+    case 8:
+        return 1;
+    default:
+        return 0;
+    }
+}
+
 #pragma push
 #pragma inline_depth(0)
 s32 fn_80055BD0(s32 *a, u8 *b, s32 c) {
