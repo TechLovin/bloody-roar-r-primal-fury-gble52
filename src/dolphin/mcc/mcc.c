@@ -79,8 +79,12 @@ static inline s32 IsChannelOpened(s32 chID) {
     return 0;
 }
 typedef void (*MCCCallback)(s32 chID, s32 event, s32 value);
-static inline Slot801D1120 *GetChannel(s32 chID) {
-    return &lbl_801D1120[chID];
+static inline u32 SetChannelStatus(s32 chID, u32 status) {
+    return lbl_801D1120[chID].unk2 = status;
+}
+static inline MCCCallback SetChannelCallback(s32 chID, MCCCallback callback) {
+    lbl_801D1120[chID].pad4 = (s32)callback;
+    return callback;
 }
 static inline u32 GetChannelStatus(s32 chID) {
     return lbl_801D1120[chID].unk2;
@@ -895,7 +899,7 @@ s32 MCCOpen(s32 arg0, u8 arg1, void *arg2) {
         lbl_801FFC08 = 0xE;
     } else if (LoadChannelInfo(lbl_801D1120) == 0) {
         lbl_801FFC08 = 0xB;
-    } else if (GetChannel(arg0)->unk2 == 0) {
+    } else if (GetChannelStatus(arg0) == 0) {
         if (arg1 > SearchFreeBlocks(1, &sp34)) {
             lbl_801FFC08 = 0xC;
         } else {
@@ -907,20 +911,20 @@ s32 MCCOpen(s32 arg0, u8 arg1, void *arg2) {
                 return 1;
             }
         }
-    } else if (GetChannel(arg0)->unk2 & 2) {
+    } else if (GetChannelStatus(arg0) & 2) {
         lbl_801FFC08 = 0x11;
-    } else if (arg1 != GetChannel(arg0)->unk1) {
+    } else if (arg1 != GetChannelLength(arg0)) {
         lbl_801FFC08 = 0xD;
     } else {
-        GetChannel(arg0)->unk2 = 3;
-        GetChannel(arg0)->pad4 = (s32)arg2;
+        lbl_801D1120[arg0].unk2 = 3;
+        lbl_801D1120[arg0].pad4 = (s32)arg2;
         if (FlushChannelInfo((u32 *)lbl_801D1120) == 0) {
             lbl_801FFC08 = 0xA;
         } else {
-            if (~GetChannel(arg0)->pad8 & 1) {
+            if (~GetChannelEventMask(arg0) & 1) {
                 NotifyCompulsorily(arg0, 1, 0xA);
-                if ((MCCCallback)GetChannel(arg0)->pad4 != NULL) {
-                    ((MCCCallback)GetChannel(arg0)->pad4)(arg0, 1, 0);
+                if (GetChannelCallback(arg0) != NULL) {
+                    GetChannelCallback(arg0)(arg0, 1, 0);
                 }
             }
             lbl_801FFC08 = 0;
