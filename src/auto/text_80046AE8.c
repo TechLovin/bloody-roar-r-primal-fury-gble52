@@ -161,7 +161,9 @@ typedef struct Entry46D0C {
     s16 id10;
     u8 pad12[0xE];
     s16 unk20;
-    u8 pad22[0x12];
+    u8 pad22[2];
+    f32 vel[3];
+    u8 pad30[4];
 } Entry46D0C;
 
 static inline void set80046D0C(f32 *v, f32 x, f32 y, f32 z) {
