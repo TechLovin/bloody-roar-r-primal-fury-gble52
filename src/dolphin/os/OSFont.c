@@ -7,25 +7,27 @@ extern u16 lbl_8019F420[];
 extern u16 lbl_8019F5A0[];
 u16 OSGetFontEncode(void);
 s32 GetFontCode(u16 c) {
-    s32 row, hi, lo;
+    s32 row, lo;
     if (OSGetFontEncode() == 1) {
         if (c >= 0x20 && c <= 0xDF) {
             return lbl_8019F420[c - 0x20];
         }
         if (c > 0x889E && c <= 0x9872) {
             lo = c & 0xFF;
-            hi = c >> 8;
+            row = c >> 8;
             lo -= 0x40;
-            row = (hi - 0x88) * 0xBC;
+            row -= 0x88;
+            row *= 0xBC;
             if (lo >= 0x40) lo--;
             if (lo >= 0xBC) return 0;
             return row + lo + 0x2BE;
         }
         if (c >= 0x8140 && c < 0x879E) {
             lo = c & 0xFF;
-            hi = c >> 8;
+            row = c >> 8;
             lo -= 0x40;
-            row = (hi - 0x81) * 0xBC;
+            row -= 0x81;
+            row *= 0xBC;
             if (lo >= 0x40) lo--;
             if (lo >= 0xBC) return 0;
             return lbl_8019F5A0[row + lo];
