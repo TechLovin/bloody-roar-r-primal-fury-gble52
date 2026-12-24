@@ -1234,11 +1234,6 @@ s32 HSD_TExpSimplify(s32 arg0) {
 }
 #pragma pop
 
-typedef union HSD_TExp {
-    s32 type;
-    HSD_TETev tev;
-} HSD_TExp;
-
 static inline s32 IsThroughColor(HSD_TETev *tev) {
     return tev->c_op == 0 && tev->c_in[0].sel == 7 && tev->c_in[1].sel == 7 && tev->c_bias == 0 && tev->c_scale == 0;
 }
