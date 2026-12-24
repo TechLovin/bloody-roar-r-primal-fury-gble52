@@ -174,39 +174,36 @@ void CalcDistance(u8 **a, s32 *b, u8 *node, s32 n, s32 depth) {
 
 s32 HSD_TExpMakeDag(void *arg0, void *arg1) {
     O8015 *out = (O8015 *)arg1;
-    u8 *f = lbl_801A7B30;
     void *nodes[32];
     s32 keys[32];
-    void **p;
-    s32 n, i, j, k, m;
-    if (HSD_TExpGetType((s32 *)f) != 1) {
-        __assert(f, 0xEE, f + 0xC);
+    s32 i, j, k, l, num;
+    if (HSD_TExpGetType(arg0) != 1) {
+        __assert("texpdag.c", 0xEE, "HSD_TExpGetType(root) == HSD_TE_TEV");
     }
-    n = 0;
-    nodes[n++] = arg0;
-    p = nodes;
-    for (i = 0; i < n; i++, p++) {
+    i = 0;
+    nodes[i++] = arg0;
+    for (j = 0; j < i; j++) {
         E8015 *e;
-        if (i >= 0x20) __assert(f, 0xF6, f + 0x30);
-        e = (E8015 *)*p;
-        for (j = 0; j < 4; j++) {
-            if (e->a[j].flag == 1) {
-                for (k = 0; k < n; k++) if (nodes[k] == e->a[j].ptr) break;
-                if (k >= n) nodes[n++] = e->a[j].ptr;
+        if (j >= 0x20) __assert("texpdag.c", 0xF6, "j<HSD_TEXP_MAX_NUM");
+        e = nodes[j];
+        for (k = 0; k < 4; k++) {
+            if (e->a[k].flag == 1) {
+                for (l = 0; l < i; l++) if (nodes[l] == e->a[k].ptr) break;
+                if (l >= i) nodes[i++] = e->a[k].ptr;
             }
         }
-        for (j = 0; j < 4; j++) {
-            if (e->b[j].flag == 1) {
-                for (k = 0; k < n; k++) if (nodes[k] == e->b[j].ptr) break;
-                if (k >= n) nodes[n++] = e->b[j].ptr;
+        for (k = 0; k < 4; k++) {
+            if (e->b[k].flag == 1) {
+                for (l = 0; l < i; l++) if (nodes[l] == e->b[k].ptr) break;
+                if (l >= i) nodes[i++] = e->b[k].ptr;
             }
         }
     }
-    m = n;
-    for (i = 0; i < m; i++) keys[i] = -1;
-    CalcDistance((u8 **)nodes, keys, nodes[0], m, 0);
-    for (i = 0; i < m; i++) {
-        for (j = i + 1; j < m; j++) {
+    num = i;
+    for (i = 0; i < num; i++) keys[i] = -1;
+    CalcDistance((u8 **)nodes, keys, nodes[0], num, 0);
+    for (i = 0; i < num; i++) {
+        for (j = i + 1; j < num; j++) {
             if (keys[j - 1] > keys[j]) {
                 void *t = nodes[j - 1];
                 s32 u;
@@ -218,41 +215,48 @@ s32 HSD_TExpMakeDag(void *arg0, void *arg1) {
             }
         }
     }
-    for (i = m - 1; i >= 0; i--) {
+    for (i = num - 1; i >= 0; i--) {
         O8015 *o = &out[i];
-        E8015 *e = (E8015 *)nodes[i];
+        E8015 *e = nodes[i];
         o->idx = i;
         o->ref = 0;
         o->cnt = 0;
         o->src = e;
         for (j = 0; j < 4; j++) {
             if (e->a[j].flag == 1) {
-                for (k = i; k < m; k++) {
-                    if (e->a[j].ptr == nodes[k]) {
-                        O8015 *t = &out[k];
-                        for (n = 0; n < o->cnt; n++) if (o->list[n] == t) break;
-                        if (n >= o->cnt) { o->list[o->cnt++] = t; t->ref++; }
+                for (l = i; l < num; l++) {
+                    if (e->a[j].ptr == nodes[l]) {
+                        O8015 *t = &out[l];
+                        /* reuses l, so the assert below checks the list index here */
+                        for (l = 0; l < o->cnt; l++) if (o->list[l] == t) break;
+                        if (l >= o->cnt) {
+                            o->list[o->cnt++] = t;
+                            t->ref++;
+                        }
                         break;
                     }
                 }
-                if (k >= m) __assert(f, 0x145, lbl_801FF398);
+                if (l >= num) __assert("texpdag.c", 0x145, "l < num");
             }
         }
         for (j = 0; j < 4; j++) {
             if (e->b[j].flag == 1) {
-                for (k = i; k < m; k++) {
-                    if (e->b[j].ptr == nodes[k]) {
-                        O8015 *t = &out[k];
-                        for (n = 0; n < o->cnt; n++) if (o->list[n] == t) break;
-                        if (n >= o->cnt) { o->list[o->cnt++] = t; t->ref++; }
+                for (l = i; l < num; l++) {
+                    if (e->b[j].ptr == nodes[l]) {
+                        O8015 *t = &out[l];
+                        for (l = 0; l < o->cnt; l++) if (o->list[l] == t) break;
+                        if (l >= o->cnt) {
+                            o->list[o->cnt++] = t;
+                            t->ref++;
+                        }
                         break;
                     }
                 }
-                if (k >= m) __assert(f, 0x15B, lbl_801FF398);
+                if (l >= num) __assert("texpdag.c", 0x15B, "l < num");
             }
         }
     }
-    return m;
+    return num;
 }
 
 void fn_8015EA38(s32 n, u32 *src, u32 *dst) {
