@@ -77,6 +77,14 @@ typedef struct FxOwner {
 /* model record of a joint tree, 0xB4 bytes; the tree has them at 0x38, count at 0x34 */
 typedef struct FxPart { u32 unk0; u8 mtx04[0x40]; u8 pad44[0x30]; u8 mtx74[0x40]; } FxPart;
 typedef struct FxTree { u32 flags; u8 pad04[0x30]; s32 partCount; FxPart *parts; } FxTree;
+
+static inline void fx_release_trees(FxTree **trees, s32 count) {
+    s32 i;
+    for (i = 0; i < count; i++) {
+        trees[i]->flags &= 0xFFFDFFFF;
+        trees[i]->flags |= 1;
+    }
+}
 typedef u32 *(*FxOp)(FxOwner *, FxScript *, u32 *);
 
 
@@ -159,7 +167,7 @@ void fn_800C9510(u32 lo, u32 hi);
 u8 *fn_800CA500(s32 arg0, void *arg1, s32 arg2, s32 arg3, s32 arg4) {
     extern void *fn_80008064(s32, void *, s32);
     extern void fn_800085D0(void *);
-    extern u32 *fn_80010700(s32, s32);
+    extern FxTree *fn_80010700(s32, s32);
     extern void PSMTXIdentity();
     extern void *memset(void *, int, u32);
     extern void *memcpy(void *, const void *, u32);
@@ -168,73 +176,73 @@ u8 *fn_800CA500(s32 arg0, void *arg1, s32 arg2, s32 arg3, s32 arg4) {
     extern s32 **lbl_801FF844;
     extern s32 **lbl_801FF848;
     extern s32 lbl_801FF874;
-    u32 *sp[8];
-    s32 i;
+    FxTree *trees[8];
     s32 j;
-    s32 *obj;
+    s32 i;
+    FxOwner *obj;
+    FxTree *tree;
 
     if (arg2 > 8) return 0;
     if (arg3 > 8) return 0;
     for (i = 0; i < arg3; i++) {
-        sp[i] = fn_80010700(arg0, -1);
-        if (sp[i] == 0) {
+        tree = fn_80010700(arg0, -1);
+        trees[i] = tree;
+        if (tree == 0) {
             for (i--; i >= 0; i--) {
-                *sp[i] &= 0xFFFDFFFF;
-                *sp[i] |= 1;
+                trees[i]->flags &= 0xFFFDFFFF;
+                trees[i]->flags |= 1;
             }
             return 0;
         }
-        *sp[i] &= 0x10001;
-        *sp[i] |= 0x20000;
-        *sp[i] &= ~1;
+        trees[i]->flags &= 0x10001;
+        trees[i]->flags |= 0x20000;
+        trees[i]->flags &= ~1;
     }
     obj = fn_80008064(arg4, fn_800CB8A4, lbl_801FF874);
     if (obj == 0) {
         for (i = 0; i < arg3; i++) {
-            *sp[i] &= 0xFFFDFFFF;
-            *sp[i] |= 1;
+            trees[i]->flags &= 0xFFFDFFFF;
+            trees[i]->flags |= 1;
         }
         return 0;
     }
     memset(obj, 0, 0x70);
     for (i = 0; i < arg2 + 1; i++) {
-        if ((((s32 **)obj)[4 + i] = fl_pop(lbl_801FF848)) == 0) goto fail;
-        memset(((s32 **)obj)[4 + i], 0, 0x70);
-        ((s32 **)obj)[4 + i][0x54 / 4] = (s32)obj;
-        obj[0x30 / 4]++;
+        if ((obj->scripts[i] = (FxScript *)fl_pop(lbl_801FF848)) == 0) goto fail;
+        memset(obj->scripts[i], 0, 0x70);
+        *(FxOwner **)obj->scripts[i]->pad54 = obj;
+        obj->scriptCount++;
     }
-    ((s32 **)obj)[4][0x50 / 4] = (s32)arg1;
+    obj->scripts[0]->pc = arg1;
     for (i = 0; i < arg3; i++) {
-        if ((((s32 **)obj)[0x34 / 4 + i] = fl_pop(lbl_801FF844)) == 0) goto fail;
-        obj[0x54 / 4]++;
-        ((s32 **)obj)[0x34 / 4 + i][0] = 1;
-        ((s32 **)obj)[0x34 / 4 + i][1] = (s32)sp[i];
-        ((s32 **)obj)[0x34 / 4 + i][2] = arg0;
-        ((s32 **)obj)[0x34 / 4 + i][3] = 0;
-        for (j = 0; j < ((s32 *)sp[0])[0x34 / 4]; j++) {
-            memcpy((u8 *)sp[i][0x38 / 4] + j * 0xb4 + 4, lbl_8019A940, 0x40);
-            PSMTXIdentity((u8 *)sp[i][0x38 / 4] + j * 0xb4 + 0x74);
+        if ((obj->models[i] = (FxModel *)fl_pop(lbl_801FF844)) == 0) goto fail;
+        obj->modelCount++;
+        obj->models[i]->unk0 = 1;
+        obj->models[i]->link = (FxLink *)trees[i];
+        obj->models[i]->unk8 = arg0;
+        obj->models[i]->unkC = 0;
+        for (j = 0; j < trees[0]->partCount; j++) {
+            memcpy(trees[i]->parts[j].mtx04, lbl_8019A940, 0x40);
+            PSMTXIdentity(trees[i]->parts[j].mtx74);
         }
     }
-    obj[0] = 0;
-    obj[1] = 0;
-    obj[0x58 / 4] = 1;
-    obj[0x5c / 4] = (s32)(obj + 0x58 / 4);
-    obj[0x60 / 4] = (s32)(obj + 0x58 / 4);
-    obj[0x64 / 4] = 1;
-    obj[0x68 / 4] = (s32)(obj + 0x64 / 4);
-    obj[0x6c / 4] = (s32)(obj + 0x64 / 4);
+    obj->unk0 = 0;
+    obj->state = 0;
+    obj->list58.unk0 = 1;
+    obj->list58.next = obj->list58.prev = &obj->list58;
+    obj->list64.unk0 = 1;
+    obj->list64.next = obj->list64.prev = &obj->list64;
     return (u8 *)obj;
 fail:
-    for (i = 0; i < obj[0x30 / 4]; i++) {
-        fl_push(lbl_801FF848, ((s32 **)obj)[4 + i]);
+    for (i = 0; i < obj->scriptCount; i++) {
+        fl_push(lbl_801FF848, (s32 *)obj->scripts[i]);
     }
-    for (i = 0; i < obj[0x54 / 4]; i++) {
-        fl_push(lbl_801FF844, ((s32 **)obj)[0x34 / 4 + i]);
+    for (i = 0; i < obj->modelCount; i++) {
+        fl_push(lbl_801FF844, (s32 *)obj->models[i]);
     }
     for (i = 0; i < arg3; i++) {
-        *sp[i] &= 0xFFFDFFFF;
-        *sp[i] |= 1;
+        trees[i]->flags &= 0xFFFDFFFF;
+        trees[i]->flags |= 1;
     }
     fn_800085D0(obj);
     return 0;
