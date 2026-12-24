@@ -999,9 +999,10 @@ s32 fn_8005EAA8(u8 *a, u8 *b, s32 mode, s32 val, s32 idx) {
     } else if (b != 0) {
         type = *(s32 *)(b + 0x10c);
         a = *(u8 **)(b + idx * 8 + 0xd8);
-        out1 = (s32 *)(b + idx * 4 + 0x120);
-        out2 = (s32 *)(b + idx * 4 + 0x130);
+        s = b + idx * 4;
         b = *(u8 **)(b + idx * 8 + 0xdc);
+        out1 = (s32 *)(s + 0x120);
+        out2 = (s32 *)(s + 0x130);
     }
     switch (mode) {
     case 0:
