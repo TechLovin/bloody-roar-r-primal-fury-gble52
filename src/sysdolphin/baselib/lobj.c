@@ -562,7 +562,7 @@ static inline void setup_diffuse_lightobj(HSD_LObj *lobj) {
     GXInitLightColor(lobj->lightobj, lobj->color);
     lobj->hw_color = lobj->color;
     lobj->flags |= 0x80;
-    switch (lobj->flags & 3) {
+    switch (get_light_type(lobj)) {
     case 1:
         break;
     case 2:
@@ -589,6 +589,7 @@ void HSD_LObjSetupInit(u8 *cobj) {
     extern void setup_point_lightobj(void *, void *);
     extern void setup_spot_lightobj(void *, void *);
     extern s32 HSD_Index2LightID(u32);
+    HSD_LObj **active_lights = lbl_801F99D0;
     void *vmtx = cobj + 0x54;
     int num = 0;
     LightList *list;
@@ -600,18 +601,18 @@ void HSD_LObjSetupInit(u8 *cobj) {
     lbl_801FFEF4 = 0;
     lbl_801FFEF8 = 0;
     for (i = 0; i < 9; i++) {
-        lbl_801F99D0[i] = NULL;
+        active_lights[i] = NULL;
     }
     lbl_801FFEE8 = 0;
     for (list = lbl_801FFEE4; num < 8 && list != NULL; list = list->next) {
         HSD_LObj *lobj = list->data;
         if (lobj != NULL && !(lobj->flags & 0x20)) {
             u32 diff_spec = lobj->flags & 0x1C;
-            u32 type = lobj->flags & 3;
+            u32 type = get_light_type(lobj);
             if (diff_spec == 0) {
                 continue;
             }
-            activate_light(lbl_801F99D0, lobj);
+            activate_light(active_lights, lobj);
             num = lbl_801FFEE8;
             lobj->spec_id = 0;
             switch (type) {
@@ -634,24 +635,24 @@ void HSD_LObjSetupInit(u8 *cobj) {
             }
         }
     }
-    if (get_active_by_id(lbl_801F99D0, 0x100) == NULL) {
+    if (get_active_by_id(active_lights, 0x100) == NULL) {
         for (; list != NULL; list = list->next) {
             HSD_LObj *lobj = list->data;
-            if (lobj != NULL && !(lobj->flags & 0x20) && (lobj->flags & 3) == 0 && (lobj->flags & 0x14)) {
-                activate_light(lbl_801F99D0, lobj);
+            if (lobj != NULL && !(lobj->flags & 0x20) && get_light_type(lobj) == 0 && (lobj->flags & 0x14)) {
+                activate_light(active_lights, lobj);
                 break;
             }
         }
     }
     nb_active = lbl_801FFEE8;
     for (i = 0; num < 8 && i < nb_active; i++) {
-        HSD_LObj *lobj = get_active_by_index(lbl_801F99D0, i);
+        HSD_LObj *lobj = get_active_by_index(active_lights, i);
         if (lobj != NULL && (lobj->flags & 8) && (lobj->flags & 0x14)) {
             setup_spec_lightobj(lobj, vmtx, HSD_Index2LightID(num++));
         }
     }
     for (i = 0; i < nb_active; i++) {
-        HSD_LObj *lobj = get_active_by_index(lbl_801F99D0, i);
+        HSD_LObj *lobj = get_active_by_index(active_lights, i);
         if (lobj != NULL) {
             HSD_LObjSetup(lobj, lobj->color, lobj->shininess);
         }
