@@ -1741,7 +1741,8 @@ static inline void WeightedBlock(u8 *dst, s32 stride, u8 value, u8 top, u8 botto
 
 /* 4x4 block stored as is */
 static inline void RawBlock(BasisCtx *ctx, u8 *dst, s32 stride, s32 plane) {
-    u32 *src = (u32 *)ctx->fixed[plane].ptr;
+    u32 **stream = (u32 **)&ctx->fixed[plane].ptr;
+    u32 *src = *stream;
     u32 row0 = src[0];
     u32 row1 = src[1];
     u32 row2 = src[2];
@@ -1753,7 +1754,7 @@ static inline void RawBlock(BasisCtx *ctx, u8 *dst, s32 stride, s32 plane) {
     *(u32 *)dst = row2;
     dst += stride;
     *(u32 *)dst = row3;
-    ctx->fixed[plane].ptr = (u8 *)(src + 4);
+    *stream = src + 4;
 }
 
 /* Add the block's average to its basis sum */
