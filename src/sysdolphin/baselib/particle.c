@@ -103,10 +103,9 @@ extern char lbl_801A80C0[];
 extern void OSPanic(void *, int, void *, ...);
 void psInitDataBankLoad(s32 arg0, u16 *arg1, s32 *arg2, s32 arg3, s32 *arg4) {
     extern u8 lbl_801FC678[];
-    char *str = lbl_801A80C0;
     Tbl80165028 *t = (Tbl80165028 *)lbl_801FC678;
     if (arg4 != NULL && *arg4 != *arg2) {
-        OSPanic(str, 0x56, str + 0xC);
+        OSPanic("particle.c", 0x56, "illigal form data (strange number of group)\n");
     }
     t->a[arg0] = arg3;
     t->b[arg0] = *arg2;
@@ -128,7 +127,7 @@ void psInitDataBankLoad(s32 arg0, u16 *arg1, s32 *arg2, s32 arg3, s32 *arg4) {
         break;
     }
     default:
-        OSPanic(str, 0x74, str + 0x3C);
+        OSPanic("particle.c", 0x74, "psInitDataBanks: unknown version\n");
         break;
     }
 }
