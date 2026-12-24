@@ -1332,6 +1332,10 @@ extern void *memcpy(void *, const void *, u32);
 static inline void cp8003F018(u32 n, void *src, void *dst) {
     memcpy(dst, src, n);
 }
+static inline void cp8003F018r(void *dst, void *src, u32 n) {
+    memcpy(dst, src, n);
+}
+#define CPR(n, s, d) cp8003F018r(d, s, n)
 static inline void cp8003E6FCHalf(S8003F018Src *p, u8 *d) {
     memcpy(*(void **)(d + 8), p->f30->f18, *(u32 *)(d + 0xc));
     if ((*(u32 *)((u8 *)p + 0x20) & 0xF) == 0) {
@@ -18390,8 +18394,8 @@ void fn_8002735C(u8 *arg0, void *arg1, u32 *arg2) {
     u8 *p;
     u8 *e;
     u32 orig;
+    fl = &lbl_801AB6B0.fC;
     s = &lbl_801AB6B0;
-    fl = &s->fC;
     f = lbl_8017D658;
     p = *(u8 **)(*(u8 **)(arg0 + 0x10) + 0x38);
     if ((s->fC & 1) && p != 0 && s->f8 == *(s32 *)(p + 4)
@@ -28503,6 +28507,7 @@ void fn_8003E984(FnObjA *a, FnObjA *b, FnObjB *c) {
     fn_8008E238(0);
 }
 
+#pragma scheduling off
 s32 fn_8003EAFC(s32 idx, s32 unused) {
     extern u8 lbl_801ABBE8[];
     u8 *t = lbl_801ABBE8;
@@ -28597,7 +28602,7 @@ s32 fn_8003EAFC(s32 idx, s32 unused) {
     p->unk30->unk10 = e->unk6;
     return e->unk4;
 }
-
+#pragma scheduling reset
 void fn_8003F018(s32 idx, s32 a, s32 unused, s32 b) {
     extern S8003F018Dst lbl_801ABBE8[];
     extern u8 lbl_801ABFF8[];
@@ -40310,6 +40315,7 @@ s32 fn_80067554(void *p) {
 
 #pragma scheduling off
 s32 fn_80067748(void) {
+    s32 pad[14];
     s32 *p110 = &RT[0x110/4];
     s32 *p1cc;
     s32 flags;
@@ -41718,25 +41724,21 @@ s32 fn_8006B8DC(u8 *arg0, void *arg1) {
     }
     if (*(s32 *)(p + 0x144) == 0) {
         if (lbl_801A8C34[8] & 0x10008) {
-            u32 *g = (u32 *)lbl_801AA12C;
-            u32 m;
+            u8 *g = (u8 *)lbl_801AA12C;
             do {
                 *(s32 *)(p + 0x134) -= 1;
                 if (*(s32 *)(p + 0x134) < 1) {
                     *(s32 *)(p + 0x134) = 9;
                 }
                 s = *(s32 *)(p + 0x134);
-                m = 0;
-                if (s != 1 && s != 9 && b[0xEA / 2] == 0) continue;
-                if (s == 2 && !(g[10] & 7)) continue;
-                if (s == 3 && !(g[10] & 0x38)) continue;
-                if (s == 4 && !(g[10] & 0xC0)) continue;
-                if (s == 5 && !(g[10] & 0x100)) continue;
-                if (s == 6 && !(g[10] & 0x200)) continue;
-                if (s == 7 && !(g[10] & 0x400)) continue;
-                if (s == 8 && !(g[10] & 0x3800)) continue;
-                m = 1;
-            } while (!m);
+            } while ((s != 1 && s != 9 && b[0xEA / 2] == 0)
+                  || (s == 2 && !(*(u32 *)(g + 0x28) & 7))
+                  || (s == 3 && !(*(u32 *)(g + 0x28) & 0x38))
+                  || (s == 4 && !(*(u32 *)(g + 0x28) & 0xC0))
+                  || (s == 5 && !(*(u32 *)(g + 0x28) & 0x100))
+                  || (s == 6 && !(*(u32 *)(g + 0x28) & 0x200))
+                  || (s == 7 && !(*(u32 *)(g + 0x28) & 0x400))
+                  || (s == 8 && !(*(u32 *)(g + 0x28) & 0x3800)));
             fn_80060B00((SelMenuA *)arg0, 0, arg1);
             fn_8005EF58(arg0, 0, 2, 0);
             fn_8005E2F4(arg0, 0, 1, 0);
@@ -57211,7 +57213,8 @@ void fn_800A6224(void *arg0, u32 arg1) {
     u32 color;
     int i;
 
-    if (obj != NULL && arg1 != 0 && obj->unk6 == 0) {
+    if (obj != NULL && arg1 != 0) {
+        if (obj->unk6 == 0) {
             grp = NULL;
             if (obj->id != 0) {
                 u16 *p = *(u16 **)(tbl + 8);
@@ -57312,6 +57315,7 @@ void fn_800A6224(void *arg0, u32 arg1) {
                 FIFO_F32 = u3;
                 FIFO_F32 = v3;
             }
+        }
     }
 }
 
@@ -59186,7 +59190,7 @@ void fn_800AB8D0(void *a0, void *a1, s32 a2, s32 a3, s32 a4) {
     a.flags = a4;
     o = fn_800AB49C(2);
     if (o != NULL) {
-        u32 flags = a.flags;
+        a.fl = a.flags;
         if (a.flags & 0x200) {
             o->v8 = (f32 *)fn_800AB8D0_alloc(a.count * 12);
             if (o->v8 == NULL) {
@@ -59198,7 +59202,7 @@ void fn_800AB8D0(void *a0, void *a1, s32 a2, s32 a3, s32 a4) {
                 o->v8[i * 3 + 1] = a.v8[i * 3 + 1];
                 o->v8[i * 3 + 2] = a.v8[i * 3 + 2];
             }
-            if (!(flags & 0x100)) {
+            if (!(a.fl & 0x100)) {
                 o->vC = fn_800AB8D0_alloc(a.count * 4);
                 if (o->vC == NULL) {
                     o->active = 0;
@@ -79563,7 +79567,7 @@ u8 *fn_800E97DC(u8 *p, u32 n) {
     extern void fn_801774F8(void *, s32, s32);
     extern void *memset(void *, int, u32);
     u8 sp10[4];
-    register u8 *g = lbl_801CA390;
+    u8 *g = lbl_801CA390;
     u32 c, a, b, total, d, size;
     s32 cur;
     u32 i;
