@@ -502,8 +502,12 @@ void fn_800A3F68(s32 *p) {
     }
 }
 
+static inline void GXSetTexCoordGen_(int dst, int func, int src, u32 mtx) {
+    void GXSetTexCoordGen2(int, int, int, int, int, int);
+    GXSetTexCoordGen2(dst, func, src, mtx, 0, 0x7D);
+}
+
 #pragma push
-#pragma opt_propagation off
 void fn_800A3FF8(void) {
     void GXSetTexCoordGen2(int, int, int, int, int, int);
     void GXSetNumTexGens(int);
@@ -519,11 +523,7 @@ void fn_800A3FF8(void) {
     void GXSetTevOrder(int, int, int, int);
     void GXSetNumTevStages(int);
     extern s32 lbl_801FF700;
-    extern T8_800A lbl_80201128;
-    extern T4_800A lbl_80201130;
-    extern T4_800A lbl_80201134;
-    extern T4_800A lbl_80201138;
-    extern T4_800A lbl_8020113C;
+    s32 unused[5]; /* 20 bytes of the original's frame are never accessed */
 
     GXSetTexCoordGen2(0, 1, 4, 0x3C, 0, 0x7D);
     GXSetTexCoordGen2(1, 1, 4, 0x3C, 0, 0x7D);
@@ -567,11 +567,11 @@ void fn_800A3FF8(void) {
     GXSetTevAlphaIn(4, 7, 5, 6, 7);
     GXSetTevAlphaOp(4, 0, 0, 0, 1, 0);
     GXSetTevSwapMode(4, 0, 0);
-    SetTevColorS10(1, lbl_80201128);
-    SetTevKColor(0, lbl_80201130);
-    SetTevKColor(1, lbl_80201134);
-    SetTevKColor(2, lbl_80201138);
-    SetTevKColor(3, lbl_8020113C);
+    GXSetTevColorS10(1, (T8_800A){ -111, 0, -138, 68 });
+    GXSetTevKColor(0, (T4_800A){ 0x66, 0, 0xFF, 0x32 });
+    GXSetTevKColor(1, (T4_800A){ 0x94, 0, 0x94, 0x94 });
+    GXSetTevKColor(2, (T4_800A){ 0xCB, 0, 0x05, 0xCF });
+    GXSetTevKColor(3, (T4_800A){ 0, 0xFF, 0, 0 });
     GXSetTevSwapModeTable(0, 0, 1, 2, 3);
     GXSetTevSwapModeTable(1, 0, 3, 3, 3);
     GXSetTevSwapModeTable(2, 0, 0, 3, 0);
