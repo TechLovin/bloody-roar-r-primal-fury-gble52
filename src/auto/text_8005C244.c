@@ -142,6 +142,18 @@ typedef struct Unlocks12C { u8 pad0[0x24]; u32 f24; } Unlocks12C;
 /* slot 5 is never listed; 4, 7, 9 and 14 only once their bit is set */
 #define SLOT_HIDDEN(i, f) (((i) == 4 && !((f) & 8)) || (i) == 5 || ((i) == 7 && !((f) & 4)) || ((i) == 9 && !((f) & 1)) || ((i) == 14 && !((f) & 2)))
 
+/* GUESS: inlined in fn_80063D64 */
+static inline s32 prevSlot(s32 sel) {
+    u32 flags = UNLOCKS;
+    do {
+        sel--;
+        if (sel < 0) {
+            sel = 17;
+        }
+    } while (sel <= 0 || SLOT_HIDDEN(sel, flags));
+    return sel;
+}
+
 /* GUESS: inlined twice in fn_80063D64 */
 static inline s32 placeSlots(O65 **items, s32 sel, Lbl80178CE8 *tbl) {
     s32 k;
@@ -668,7 +680,8 @@ s32 fn_8005CD64(u32 arg0) {
     return 0;
 }
 
-#pragma opt_propagation on
+#pragma push
+#pragma opt_propagation off
 s32 fn_8005D224(s32 arg0) {
     extern s16 lbl_801AC6B0[];
     extern s16 lbl_801AA12C[];
@@ -677,8 +690,8 @@ s32 fn_8005D224(s32 arg0) {
     typedef struct PadCfg { s16 f0[0x16]; PadRow rows[4]; } PadCfg;
     typedef struct PadMap { s16 v[8]; } PadMap;
     typedef struct PadSave { u8 pad0[0x914]; PadMap maps[4]; } PadSave;
-#define PAD_ROW(i) ((PadRow *)((s32)((PadCfg *)rt)->rows + (i) * sizeof(PadRow)))
     s16 *rt = lbl_801AC6B0;
+    PadRow *s;
     u32 *f;
     s32 i;
     switch (arg0) {
@@ -693,15 +706,16 @@ s32 fn_8005D224(s32 arg0) {
         break;
     case 2:
         for (i = 0; i < 4; i++) {
-            ((PadSave *)lbl_801AA6A0)->maps[i].v[0] = fn_8005CC60(1, PAD_ROW(i)->v[1]);
-            ((PadSave *)lbl_801AA6A0)->maps[i].v[1] = fn_8005CC60(1, PAD_ROW(i)->v[0]);
-            ((PadSave *)lbl_801AA6A0)->maps[i].v[2] = fn_8005CC60(1, PAD_ROW(i)->v[2]);
-            ((PadSave *)lbl_801AA6A0)->maps[i].v[3] = fn_8005CC60(1, PAD_ROW(i)->v[3]);
-            ((PadSave *)lbl_801AA6A0)->maps[i].v[4] = fn_8005CC60(1, PAD_ROW(i)->v[4]);
-            ((PadSave *)lbl_801AA6A0)->maps[i].v[5] = fn_8005CC60(1, PAD_ROW(i)->v[5]);
-            ((PadSave *)lbl_801AA6A0)->maps[i].v[6] = fn_8005CC60(1, PAD_ROW(i)->v[6]);
-            ((PadSave *)lbl_801AA6A0)->maps[i].v[7] = fn_8005CC60(1, PAD_ROW(i)->v[7]);
-            lbl_801AA12C[0x24 + i] = PAD_ROW(i)->v[8];
+            s = &((PadCfg *)rt)->rows[i];
+            ((PadSave *)lbl_801AA6A0)->maps[i].v[0] = fn_8005CC60(1, s->v[1]);
+            ((PadSave *)lbl_801AA6A0)->maps[i].v[1] = fn_8005CC60(1, s->v[0]);
+            ((PadSave *)lbl_801AA6A0)->maps[i].v[2] = fn_8005CC60(1, s->v[2]);
+            ((PadSave *)lbl_801AA6A0)->maps[i].v[3] = fn_8005CC60(1, s->v[3]);
+            ((PadSave *)lbl_801AA6A0)->maps[i].v[4] = fn_8005CC60(1, s->v[4]);
+            ((PadSave *)lbl_801AA6A0)->maps[i].v[5] = fn_8005CC60(1, s->v[5]);
+            ((PadSave *)lbl_801AA6A0)->maps[i].v[6] = fn_8005CC60(1, s->v[6]);
+            ((PadSave *)lbl_801AA6A0)->maps[i].v[7] = fn_8005CC60(1, s->v[7]);
+            lbl_801AA12C[0x24 + i] = s->v[8];
         }
         break;
     case 3:
@@ -761,6 +775,7 @@ s32 fn_8005D224(s32 arg0) {
     }
     return 0;
 }
+#pragma pop
 extern s16 lbl_801AC6B0[];
 int fn_8008E740(int v);
 int fn_8008E7AC(int v);
@@ -1728,8 +1743,10 @@ s32 fn_80063D64(u8 *arg0, s32 arg1) {
     Lbl80178CE8 *tbl = &lbl_80178CE8;
     O65 *o;
     u32 flags;
+    u32 *pflags;
     s32 i;
     B65 *b;
+    s32 j;
     b = (B65 *)(arg0 + 0xAC);
     for (i = 1; i < 18; i++) {
         if (SLOT_HIDDEN(i, UNLOCKS)) continue;
@@ -1741,6 +1758,7 @@ s32 fn_80063D64(u8 *arg0, s32 arg1) {
         }
     }
     flags = UNLOCKS;
+    pflags = &UNLOCKS;
     do {
         arg1--;
         if (arg1 < 0) {
@@ -1748,10 +1766,12 @@ s32 fn_80063D64(u8 *arg0, s32 arg1) {
         }
     } while (arg1 <= 0 || SLOT_HIDDEN(arg1, flags));
     for (i = 1; i < 18; i++) {
-        if (SLOT_HIDDEN(i, UNLOCKS)) continue;
-        placeSlots(b->a148[i], arg1, tbl);
+        if (SLOT_HIDDEN(i, *pflags)) continue;
+        j = arg1;
+        placeSlots(b->a148[i], j, tbl);
     }
-    placeSlots(b->aD4, arg1, tbl);
+    j = arg1;
+    placeSlots(b->aD4, j, tbl);
     return 0;
 }
 
