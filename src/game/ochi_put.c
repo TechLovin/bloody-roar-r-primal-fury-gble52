@@ -1069,7 +1069,7 @@ static inline void debugCam_dolly(DebugCam *cam, f32 amount) {
     }
 }
 
-static inline void debugCam_addFov(DebugCam *cam, f32 amount) {
+static inline void debugCam_zoom(DebugCam *cam, f32 amount) {
     if (0.0f != amount) {
         cam->fov += 0.5f * -amount;
         if (cam->fov < 3.0f) cam->fov = 3.0f;
