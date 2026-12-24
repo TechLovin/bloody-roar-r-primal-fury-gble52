@@ -543,7 +543,6 @@ static inline void GXSetTexCoordGen_(int dst, int func, int src, u32 mtx) {
 
 #pragma push
 void fn_800A3FF8(void) {
-    void GXSetTexCoordGen2(int, int, int, int, int, int);
     void GXSetNumTexGens(int);
     void GXInvalidateTexAll(void);
     void GXSetTevColorIn(int, int, int, int, int);
@@ -557,10 +556,9 @@ void fn_800A3FF8(void) {
     void GXSetTevOrder(int, int, int, int);
     void GXSetNumTevStages(int);
     extern s32 lbl_801FF700;
-    s32 unused[5]; /* 20 bytes of the original's frame are never accessed */
 
-    GXSetTexCoordGen2(0, 1, 4, 0x3C, 0, 0x7D);
-    GXSetTexCoordGen2(1, 1, 4, 0x3C, 0, 0x7D);
+    GXSetTexCoordGen_(0, 1, 4, 0x3C);
+    GXSetTexCoordGen_(1, 1, 4, 0x3C);
     GXSetNumTexGens(2);
     GXInvalidateTexAll();
     GXSetNumTevStages(5);
