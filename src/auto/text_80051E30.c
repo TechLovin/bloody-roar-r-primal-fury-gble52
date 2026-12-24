@@ -505,9 +505,10 @@ typedef struct S540F4 {
 } S540F4;
 
 static inline s32 isTeamPick(F5470Obj *obj, s32 slot, s32 idx) {
+    s32 *picks = obj->unk88[slot];
     s32 j;
     for (j = 0; j < obj->unk78[slot]; j++) {
-        if (obj->unk88[slot][j] == idx) {
+        if (picks[j] == idx) {
             return 1;
         }
     }
