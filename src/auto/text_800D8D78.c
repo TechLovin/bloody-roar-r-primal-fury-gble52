@@ -1068,8 +1068,9 @@ u32 *fn_800DABA8(int unused, u8 *obj, u32 *args) {
     u8 *gen;
     u8 *srt;
     u32 *p = args + 1;
+    s32 event;
     if ((*(u32 *)((u8 *)lbl_801AA188 + 4) & 0x18) != 0x18) {
-        p = skipGeneratorArgs(p, type);
+        SKIP_GENERATOR_ARGS(p, type);
         return p;
     }
     mtx = (u8 *)fn_800C5B7C(*(void **)(obj + 0x10C), *(void **)(obj + 0x108), p[0]);
@@ -1162,10 +1163,12 @@ u32 *fn_800DABA8(int unused, u8 *obj, u32 *args) {
             n = 4;
         case 3:
         case 4:
+            event = n;
+            event += sub;
             *(u16 *)(gen + 0x14) = 0;
             *(u8 **)(lbl_801A8D78 + 0x864) = gen;
             *(s32 *)(lbl_801A8D78 + 0x60) = p[0];
-            *(s32 *)(lbl_801A8D78 + 0x64) = n + sub + 4;
+            *(s32 *)(lbl_801A8D78 + 0x64) = event + 4;
             *(s32 *)(lbl_801A8D78 + 0x68) = p[4];
             fn_80008544(0x10, 0x800, 1);
             break;
@@ -1204,9 +1207,10 @@ u32 *fn_800DABA8(int unused, u8 *obj, u32 *args) {
             *(f32 *)(appGen + 8) = *(f32 *)&p[5];
         }
         if (0.0f != *(f32 *)&p[6]) {
-            *(f32 *)(srt + 0x24) *= *(f32 *)&p[6];
-            *(f32 *)(srt + 0x28) *= *(f32 *)&p[6];
-            *(f32 *)(srt + 0x2C) *= *(f32 *)&p[6];
+            f32 scale = *(f32 *)&p[6];
+            *(f32 *)(srt + 0x24) *= scale;
+            *(f32 *)(srt + 0x28) *= scale;
+            *(f32 *)(srt + 0x2C) *= scale;
         }
         n = 0;
         switch (type) {
@@ -1225,19 +1229,21 @@ u32 *fn_800DABA8(int unused, u8 *obj, u32 *args) {
         case 8:
             n = 4;
         case 5:
+            event = n;
+            event += sub;
             *(u16 *)(appGen + 0x14) = 0;
             *(u8 **)(lbl_801A8D78 + 0x864) = appGen;
             *(u8 **)(lbl_801A8D78 + 0x868) = srt;
             *(u8 **)(lbl_801A8D78 + 0x86C) = mtx;
             *(s32 *)(lbl_801A8D78 + 0x60) = p[0];
-            *(s32 *)(lbl_801A8D78 + 0x64) = n + sub + 4;
+            *(s32 *)(lbl_801A8D78 + 0x64) = event + 4;
             *(s32 *)(lbl_801A8D78 + 0x68) = p[4];
             fn_80008544(0x10, 0x800, 1);
             break;
         }
         break;
     }
-    p = skipGeneratorArgs(p, type);
+    SKIP_GENERATOR_ARGS(p, type);
     return p;
 }
 
