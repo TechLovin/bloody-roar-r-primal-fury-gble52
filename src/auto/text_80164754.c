@@ -29,11 +29,8 @@ ListNode80164 *HSD_SListAllocAndPrepend(ListNode80164 *arg0, void *arg1);
 s32 HSD_SListRemove(s32 *arg0);
 void HSD_Free(void *arg0);
 s32 HSD_MemAlloc(s32 arg0);
-void DrawRectangle(u8 *arg0, f32 x, f32 y, f32 w, f32 h);
 void fn_80163FC4(u8 arg0, f32 farg0, f32 farg1);
-s32 fn_80164088(s8 *str, u8 *col, f32 x, f32 y);
 void fn_801643D8(Key801643D8 *p, f32 x0, f32 y0, f32 x1, f32 y1);
-void fn_801644E8(u8 *arg0, f32 x0, f32 y0, f32 x1, f32 y1, f32 n);
 void fn_80164754(u32 arg0, s32 arg1) {
     ListNode80164 *prev = NULL;
     ListNode80164 *n = lbl_80200010;
