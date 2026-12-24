@@ -318,7 +318,6 @@ u32 *fn_80076B40(u8 *a0, void *a1, u32 *p) {
 }
 
 u32 *fn_800773BC(ScrVm *vm, ScrThread *thread, u32 *p) {
-    extern void fn_8001C7F0(ScrPlayer *, s32, s32, s32);
     extern f32 fn_800B0ED0(s32);
     extern u8 *fn_800B10FC(s32);
     extern void fn_800B1A68(s16, s16);
@@ -332,7 +331,7 @@ u32 *fn_800773BC(ScrVm *vm, ScrThread *thread, u32 *p) {
     extern s32 fn_800B1C64(s16);
     extern u8 fn_800B1C88(void);
     extern void fn_800B1CC0(void);
-    extern s32 lbl_801FF5A0[];
+    extern s32 lbl_801FF5A0[2];
     extern u32 *lbl_801FF5A8;
     ScrPlayer *self;
     ScrPlayer *other;
@@ -474,8 +473,8 @@ u32 *fn_800773BC(ScrVm *vm, ScrThread *thread, u32 *p) {
         break;
     }
     case 0xE0: {
-        ScrPlayer *target;
         s32 rate = (s8)w;
+        ScrPlayer *target;
         if (F8) {
             target = other;
         } else {
@@ -501,13 +500,14 @@ u32 *fn_800773BC(ScrVm *vm, ScrThread *thread, u32 *p) {
         } else {
             dmg = self->unk25C;
         }
-        n = dmg * 1.3f;
+        dmg *= 1.3f;
+        n = dmg;
         if (other->unk144 + other->unk146 < 2) {
             lbl_801FF5A0[self->index] = n;
         } else {
             lbl_801FF5A0[self->index] += n;
         }
-        fn_8001C7F0(self, (s8)*p, lbl_801FF5A0[self->index], lbl_801FF5A0[self->index]);
+        fn_8001C7F0((u8 *)self, (s8)*p, lbl_801FF5A0[self->index], lbl_801FF5A0[self->index]);
         p += 1;
         break;
     }
