@@ -211,9 +211,9 @@ static inline s16 AdpcmDecodeHigh(AdpcmState *st, u8 code) {
 
 static inline s16 AdpcmDecodeLow(AdpcmState *st, u8 code) {
     s32 step;
-    s32 diff;
-    s32 index;
     s32 pred;
+    s32 index;
+    s32 diff;
     s16 sample;
 
     ADPCM_DECODE_NIBBLE(st, code & 0xF);
