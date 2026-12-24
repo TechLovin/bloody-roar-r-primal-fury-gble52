@@ -291,10 +291,6 @@ static inline f32 sqrt_80006BC8(f32 d) {
     }
     return d;
 }
-static inline f32 sq2_80006BC8(f32 a, f32 b) {
-    f32 d = a + b;
-    return sqrt_80006BC8(d);
-}
 static inline f32 len_800B7AA0(f32 d) {
     extern f32 lbl_802011F8;
     extern f64 lbl_80201290;
@@ -3065,7 +3061,7 @@ void fn_80006BC8(void *arg0) {
     f32 z = M2C_FIELD(arg0, f32 *, 8);
     f32 a = x * x;
     f32 b = z * z;
-    fn_80006854(M2C_FIELD(arg0, f32 *, 4), sqrt_80006BC8(a + b));
+    fn_80006854(M2C_FIELD(arg0, f32 *, 4), sq2_80006BC8(a, b));
 }
 
 void fn_80006C5C(f32 *out, s32 x, s32 y) {
@@ -6599,11 +6595,8 @@ s32 fn_8000CD90(s32 arg) {
             s = len + s;
             s -= 0xF;
         }
-        switch (fn_800EEF54((s32)n, s)) {
-        case 0:
+        if (fn_800EEF54((s32)n, s) == 0) {
             goto done;
-        default:
-            break;
         }
     }
     e = 0;
@@ -7235,18 +7228,16 @@ void fn_8000DBCC(void) {
     u32 *n;
     u32 *next;
     u32 *item;
-    u32 *link;
     u32 *prev;
     u32 *nx;
     u32 *q;
     if (*fl == 0) {
         return;
     }
-    n = *(u32 **)(p + 0x10);
-    while ((item = (u32 *)*n) != (u32 *)1) {
+    for (n = *(u32 **)(p + 0x10); (item = (u32 *)*n) != (u32 *)1; n = next) {
         next = (u32 *)n[2];
         if (item != NULL) {
-            link = item - 1;
+            u32 *link = item - 1;
             *(s16 *)p = *(s16 *)p - 1;
             item[0] = 0;
             item[5] = 0;
@@ -7257,10 +7248,9 @@ void fn_8000DBCC(void) {
             prev[2] = (u32)nx;
             nx[1] = (u32)prev;
             q = *fl;
-            *link = *q;
+            item[-1] = *q;
             *q = (u32)link;
         }
-        n = next;
     }
     if (*(s16 *)p != 0) {
         *(s32 *)1 = 0;
@@ -61608,14 +61598,16 @@ void fn_800B1AE0(u32 arg0, f32 farg0, f32 farg1) {
 void fn_800B1B6C(u32 arg0, f32 farg0, f32 farg1, f32 farg2) {
     extern LblObj *lbl_801FF76C;
     LblEnt *q;
+    u32 m;
     if (lbl_801FF76C != NULL && arg0 < 4U && !(lbl_801FF76C->flags & 0x800)) {
-        lbl_801FF76C->unk4 &= ~(1 << arg0);
+        m = ~(1 << arg0);
+        lbl_801FF76C->unk4 &= m;
         lbl_801FF76C->e[arg0].v3 = farg0;
         lbl_801FF76C->e[arg0].v2 = farg1;
         lbl_801FF76C->e[arg0].v0 = farg2;
         q = &lbl_801FF76C->e[arg0];
         q->v1 = (q->v2 - q->v3) / q->v0;
-        lbl_801FF76C->unkA &= ~(1 << arg0);
+        lbl_801FF76C->unkA &= m;
     }
 }
 
