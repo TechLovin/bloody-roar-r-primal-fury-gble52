@@ -1517,7 +1517,10 @@ typedef struct CmdObj {
 } CmdObj;
 
 static inline void *CmdVm_Resolve(CmdVm *vm, u32 offset) {
-    return offset == 0 ? NULL : (void *)(vm->data->base + offset);
+    if (offset == 0) {
+        return NULL;
+    }
+    return (void *)(vm->data->base + offset);
 }
 
 void fn_8002277C(CmdObj *obj, int arg1) {
@@ -1533,7 +1536,6 @@ void fn_8002277C(CmdObj *obj, int arg1) {
     u16 *p;
     s32 n;
     s32 k;
-    u16 v;
 
     if (script != NULL && !(obj->unk128 & 0x40000)) {
         if (!(obj->unk124 & 0x40) && obj->unk7D6 < 0) {
@@ -1568,10 +1570,10 @@ void fn_8002277C(CmdObj *obj, int arg1) {
                         n = 1;
                     }
                     for (; k < n; k++) {
-                        v = p[st->pos + 1 + k];
-                        if ((!(v & 0x1000) || (obj->unk7D2 == obj->unk7D4 && !(obj->unk124 & 0x40))) &&
-                            cur == (v & 0xFFF)) {
-                            st->input = v;
+                        if ((!(p[st->pos + 1 + k] & 0x1000) ||
+                             (obj->unk7D2 == obj->unk7D4 && !(obj->unk124 & 0x40))) &&
+                            cur == (p[st->pos + 1 + k] & 0xFFF)) {
+                            st->input = p[st->pos + 1 + k];
                             st->limit = -1;
                             st->value = 0;
                             st->pos += n + 1;
@@ -1652,12 +1654,12 @@ void fn_8002277C(CmdObj *obj, int arg1) {
                 st->pos += 5;
                 st->count = 0;
                 goto again;
-            case 3:
-                v = p[st->pos + 1];
+            case 3: {
+                s16 v = p[st->pos + 1];
                 clear = 0;
-                if ((s16)v & 0x2000) {
+                if (v & 0x2000) {
                     for (k = 0; k < obj->unk7D4; k++) {
-                        if (obj->history[k] == ((s16)v & 0xFFF)) {
+                        if (obj->history[k] == (v & 0xFFF)) {
                             st->pos = 0;
                             goto next;
                         }
@@ -1674,6 +1676,7 @@ void fn_8002277C(CmdObj *obj, int arg1) {
                     continue;
                 }
                 break;
+            }
             case 4:
                 st->limit = p[st->pos + 1] << 8;
                 st->value = p[st->pos + 2] << 8;
