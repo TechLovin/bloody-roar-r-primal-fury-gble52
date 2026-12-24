@@ -927,17 +927,6 @@ static inline void slot_setup(EOwner *o, int i) {
     fn_80010A64(o->slots[i].obj, &o->slots[i], *(char **)((char *)&o->slots[i] + 0xA4) + 0xCC);
 }
 
-/* Mark the root slot out of date and rebuild its matrices. */
-static inline void slot_refresh(char *o) {
-    char *s;
-    char *m;
-    **(u32 **)(o + 0x38) &= ~0x1D0;
-    s = *(char **)(o + 0x38);
-    m = *(char **)(s + 0xA8);
-    fn_80010A64(m, s, *(char **)(s + 0xA4) + 0xCC);
-    fn_80011B38_upd(o, s, m);
-}
-
 static inline f32 tbl_sin(s32 angle) {
     return lbl_801FF46C[((angle + 2) >> 2) & 0x3FFF];
 }
