@@ -82,13 +82,14 @@ void fn_80164820(u32 arg0) {
 
 static inline s32 TextLength801648A8(void *t) {
     s8 *b = t;
-    s32 n = 0;
+    s32 n;
     s32 i;
     s32 len;
 
     if (b + 8 == NULL) {
         return 0;
     }
+    n = 0;
     len = strlen((char *)b + 8);
     for (i = n; i < len; i++) {
         if (b[i + 8] != '\\') {
@@ -105,13 +106,13 @@ static inline s32 TextLength801648A8(void *t) {
     return n;
 }
 
+void DrawRectangle(Col801643D8 col, f32 x, f32 y, f32 w, f32 h);
+s32 fn_80164088(s8 *str, Col801643D8 col, f32 x, f32 y);
+void fn_801644E8(Col801643D8 col, f32 x0, f32 y0, f32 x1, f32 y1, f32 n);
 void fn_801648A8(void) {
-    Col801643D8 sp28 = {255, 255, 255, 255};
-    Col801643D8 sp24;
-    Col801643D8 sp1C, sp18, sp14, sp10, spC, sp8;
-    Col801643D8 *q1C = &sp1C, *q18 = &sp18, *q14 = &sp14, *q10 = &sp10, *qC = &spC, *q8 = &sp8;
-    f32 y;
+    Col801643D8 white = {255, 255, 255, 255};
     f32 step;
+    f32 y;
     s32 col = 0x3C;
     s32 first = 1;
     Lst801648A8 *l;
@@ -123,8 +124,7 @@ void fn_801648A8(void) {
             if (first != 0) {
                 if (lbl_801FF3E8[3] != 0) {
                     fn_80163FC4(6, 10.0f, 10.0f);
-                    sp1C = *(Col801643D8 *)lbl_801FF3E8;
-                    DrawRectangle((u8 *)q1C, -10.0f, 5.0f, 620.0f, 10.0f);
+                    DrawRectangle(*(Col801643D8 *)lbl_801FF3E8, -10.0f, 5.0f, 620.0f, 10.0f);
                 }
                 first = 0;
             }
@@ -135,14 +135,13 @@ void fn_801648A8(void) {
                     y -= step;
                     col = 0;
                     if (lbl_801FF3E8[3] != 0) {
-                        sp18 = *(Col801643D8 *)lbl_801FF3E8;
-                        DrawRectangle((u8 *)q18, -10.0f, 10.0f * y - 5.0f, 620.0f, 10.0f);
+                        DrawRectangle(*(Col801643D8 *)lbl_801FF3E8, -10.0f, 10.0f * y - 5.0f, 620.0f, 10.0f);
                     }
                 }
                 fn_80163FC4(6, 10.0f, 10.0f);
-                sp14 = sp28;
-                fn_80164088((s8 *)t->p, (u8 *)q14, (f32)(col * 10), 10.0f * y);
-                col = n + col + 2;
+                fn_80164088((s8 *)t->p, white, (f32)(col * 10), 10.0f * y);
+                col += n;
+                col += 2;
                 break;
             }
             case 2: {
@@ -150,8 +149,7 @@ void fn_801648A8(void) {
                 if (col != 0) {
                     y = y - 0.5;
                     if (lbl_801FF3E8[3] != 0) {
-                        sp10 = *(Col801643D8 *)lbl_801FF3E8;
-                        DrawRectangle((u8 *)q10, -10.0f, 10.0f * y - 5.0f, 620.0f, 5.0f);
+                        DrawRectangle(*(Col801643D8 *)lbl_801FF3E8, -10.0f, 10.0f * y - 5.0f, 620.0f, 5.0f);
                     }
                 }
                 fn_80163FC4(0x18, 10.0f, 10.0f);
@@ -171,8 +169,7 @@ void fn_801648A8(void) {
                     if (col != 0) {
                         y = y - 0.5;
                         if (lbl_801FF3E8[3] != 0) {
-                            spC = *(Col801643D8 *)lbl_801FF3E8;
-                            DrawRectangle((u8 *)qC, -10.0f, 10.0f * y - 5.0f, 620.0f, 5.0f);
+                            DrawRectangle(*(Col801643D8 *)lbl_801FF3E8, -10.0f, 10.0f * y - 5.0f, 620.0f, 5.0f);
                         }
                     }
                     fn_80163FC4(0xC, 10.0f, 10.0f);
@@ -180,9 +177,8 @@ void fn_801648A8(void) {
                     x = 0.0f;
                     for (i = 0; t->p[i].cnt > 0; i++) {
                         f32 x0 = x;
-                        sp8 = *(Col801643D8 *)&t->p[i].val;
                         x += (600.0f / (f32)sum) * (f32)t->p[i].cnt;
-                        fn_801644E8((u8 *)q8, x0, yy, x, yy, (f32)t->p[i].cnt);
+                        fn_801644E8(*(Col801643D8 *)&t->p[i].val, x0, yy, x, yy, (f32)t->p[i].cnt);
                     }
                     col = 0x3C;
                 }
