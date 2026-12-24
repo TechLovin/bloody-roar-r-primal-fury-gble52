@@ -307,13 +307,23 @@ typedef struct { Pl38 pl[3]; u8 pad[0x61DC - 3 * 0x38]; s32 *f61DC; u8 pad61E0[0
 /* Decoder state, seen from the basis readers */
 typedef struct BasisStream { u8 *ptr; u8 pad4[0xC]; } BasisStream;
 typedef struct BasisCtx {
-    u8 pad0[0x6150];
+    Pl38 pl[3];
+    u8 padA8[0x6150 - 3 * 0x38];
     BitReader dc[3];
     u8 pad618C[0x61DC - 0x618C];
     BasisStream fixed[3];
-    u8 pad620C[0x6260 - 0x620C];
+    u8 pad620C[0x625C - 0x620C];
+    u16 nestStride;
+    u16 nestHeight;
     u8 landscape;
+    u8 nest[0x6CD0 - 0x6261];
+    u8 dcShift;
 } BasisCtx;
+
+typedef struct BlockData {
+    u8 value;
+    u8 type;
+} BlockData;
 
 struct PoolNode *next;
 
