@@ -101,6 +101,15 @@ typedef struct StageTbl { s16 a[8]; s16 b[8]; s16 c[12]; s16 d[14]; s16 e[16]; s
 typedef struct PadSys { u8 pad0[0x28]; u32 f28; } PadSys;
 void fn_80041014();
 extern StageTbl lbl_8017F0A0;
+static s16 sTbl_8017F0A0[7] = { 1, 2, 3, 4, 5, 6, 7 };
+static s16 sTbl_8017F0B0[8] = { 1, 2, 3, 4, 5, 6, 7, 8 };
+static s16 sTbl_8017F0C0[12] = { 17, 13, 16, 11, 10, 12, 3, 6, 1, 2, 8, 14 };
+static s16 sTbl_8017F0D8[14] = { 17, 13, 16, 11, 10, 12, 3, 6, 1, 2, 8, 14, 7, 9 };
+static s16 sTbl_8017F0F4[16] = { 17, 13, 16, 11, 10, 12, 3, 6, 1, 2, 8, 14, 7, 9, 15, 4 };
+static s16 sTbl_8017F114[11] = { 17, 13, 16, 11, 12, 3, 6, 1, 2, 8, 14 };
+static s16 sTbl_8017F12C[11] = { 13, 16, 11, 10, 12, 3, 6, 1, 2, 8, 14 };
+static s16 sTbl_8017F144[11] = { 17, 16, 11, 10, 12, 3, 6, 1, 2, 8, 14 };
+static s16 sTbl_8017F15C[11] = { 17, 13, 16, 11, 10, 12, 3, 1, 2, 8, 14 };
 extern void fn_800239C4();
 extern void strcpy(void *, u32 *);
 extern char lbl_801A8760[];
@@ -1055,8 +1064,9 @@ s32 fn_8003FFD4(void) {
 
 void fn_80040014(PlSt *a, s32 arg1) {
     GMode *g = (GMode *)&lbl_801AAFF8;
-    StageTbl *t = (StageTbl *)&lbl_8017F0A0;
+    StageTbl *t = &lbl_8017F0A0;
     PadSt *pad;
+    s16 *p;
     s32 i;
     if (g->f10 != 4 && g->f10 != 7 && g->f68C != 0) {
         if (((PadSys *)lbl_801AA12C)->f28 & 1) {
@@ -1086,43 +1096,47 @@ void fn_80040014(PlSt *a, s32 arg1) {
         fn_80040E70(t->b, 8, 0);
         switch (a->fA) {
         case 1: case 2: case 12:
+            p = t->a;
             for (i = 0; i < g->f40; i++) {
                 if (i == g->f40 - 1) {
                     a->ent[i].f4 = 8;
                 } else {
-                    a->ent[i].f4 = t->a[i];
+                    a->ent[i].f4 = p[i];
                 }
             }
             break;
         case 7:
+            p = t->b;
             for (i = 0; i < g->f40; i++) {
                 if (i == g->f40 - 1) {
                     a->ent[i].f4 = 9;
                 } else {
-                    a->ent[i].f4 = t->b[i];
+                    a->ent[i].f4 = p[i];
                 }
             }
             break;
         case 4: case 13: case 15:
+            p = t->a;
             for (i = 0; i < g->f40; i++) {
                 if (i == g->f40 - 1) {
                     a->ent[i].f4 = 10;
                 } else if (i == g->f40 - 2) {
                     a->ent[i].f4 = 8;
                 } else {
-                    a->ent[i].f4 = t->a[i];
+                    a->ent[i].f4 = p[i];
                 }
             }
             break;
         case 0: case 3: case 5: case 6: case 8: case 9: case 10: case 11: case 14: case 16: case 17:
         default:
+            p = t->a;
             for (i = 0; i < g->f40; i++) {
                 if (i == g->f40 - 1) {
                     a->ent[i].f4 = 9;
                 } else if (i == g->f40 - 2) {
                     a->ent[i].f4 = 8;
                 } else {
-                    a->ent[i].f4 = t->a[i];
+                    a->ent[i].f4 = p[i];
                 }
             }
             break;
@@ -1136,8 +1150,9 @@ void fn_80040014(PlSt *a, s32 arg1) {
         case 1:
             fn_80040E70(t->f, 11, 0);
             a->f16C = t->f[10];
+            p = t->f;
             for (i = 0; i < g->f40; i++) {
-                a->ent[i].f6 = t->f[i];
+                a->ent[i].f6 = p[i];
             }
             a->ent[g->f40 - 2].f6 = 7;
             a->ent[g->f40 - 1].f6 = 10;
@@ -1145,8 +1160,9 @@ void fn_80040014(PlSt *a, s32 arg1) {
         case 2:
             fn_80040E70(t->g, 11, 0);
             a->f16C = t->g[10];
+            p = t->g;
             for (i = 0; i < g->f40; i++) {
-                a->ent[i].f6 = t->g[i];
+                a->ent[i].f6 = p[i];
             }
             a->ent[g->f40 - 2].f6 = 7;
             a->ent[g->f40 - 1].f6 = 17;
@@ -1154,8 +1170,9 @@ void fn_80040014(PlSt *a, s32 arg1) {
         case 3:
             fn_80040E70(t->h, 11, 0);
             a->f16C = t->h[10];
+            p = t->h;
             for (i = 0; i < g->f40; i++) {
-                a->ent[i].f6 = t->h[i];
+                a->ent[i].f6 = p[i];
             }
             a->ent[g->f40 - 2].f6 = 7;
             a->ent[g->f40 - 1].f6 = 13;
@@ -1163,37 +1180,42 @@ void fn_80040014(PlSt *a, s32 arg1) {
         case 8:
             fn_80040E70(t->i, 11, 0);
             a->f16C = t->i[10];
+            p = t->i;
             for (i = 0; i < g->f40; i++) {
-                a->ent[i].f6 = t->i[i];
+                a->ent[i].f6 = p[i];
             }
             a->ent[g->f40 - 2].f6 = 7;
             a->ent[g->f40 - 1].f6 = 6;
             break;
         case 7:
+            p = t->c;
             for (i = 0; i < g->f40; i++) {
-                a->ent[i].f6 = t->c[i];
+                a->ent[i].f6 = p[i];
             }
             a->ent[g->f40 - 1].f6 = 4;
             a->ent[g->f40 - 2].flags &= ~2;
             break;
         case 4: case 13: case 15:
+            p = t->c;
             for (i = 0; i < g->f40; i++) {
-                a->ent[i].f6 = t->c[i];
+                a->ent[i].f6 = p[i];
             }
             a->ent[g->f40 - 2].f6 = 7;
             a->ent[g->f40 - 1].f6 = 15;
             break;
         case 9:
+            p = t->c;
             for (i = 0; i < g->f40; i++) {
-                a->ent[i].f6 = t->c[i];
+                a->ent[i].f6 = p[i];
             }
             a->ent[g->f40 - 2].f6 = 7;
             a->ent[g->f40 - 1].f6 = 15;
             break;
         case 0: case 5: case 6: case 10: case 11: case 12: case 14: case 16: case 17:
         default:
+            p = t->c;
             for (i = 0; i < g->f40; i++) {
-                a->ent[i].f6 = t->c[i];
+                a->ent[i].f6 = p[i];
             }
             a->ent[g->f40 - 2].f6 = 7;
             a->ent[g->f40 - 1].f6 = 4;
