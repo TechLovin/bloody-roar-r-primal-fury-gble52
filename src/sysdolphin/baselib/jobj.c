@@ -1821,6 +1821,7 @@ void resolveIKJoint1(IKJObj *jobj) {
     V3_8014D028 up;
     V3_8014D028 side;
     f32 rot[3][4];
+    f32 len;
     f32 len0;
     f32 len1 = 0.0f;
     f32 rotate;
@@ -1829,7 +1830,6 @@ void resolveIKJoint1(IKJObj *jobj) {
     f32 sq1;
     f32 ySq;
     f32 x;
-    f32 zLen;
     f32 yLen;
     f32 xLen;
     s32 flip = 0;
@@ -1898,8 +1898,8 @@ void resolveIKJoint1(IKJObj *jobj) {
             PSVECCrossProduct(&side, &axis, &up);
             PSVECCrossProduct(&axis, &up, &side);
         }
-        zLen = ik_rsqrtf(PSVECDotProduct(&side, &side));
-        PSVECScale(&side, &zAxis, zLen);
+        len = ik_rsqrtf(PSVECDotProduct(&side, &side));
+        PSVECScale(&side, &zAxis, len);
         yLen = ik_rsqrtf(PSVECDotProduct(&up, &up));
         PSVECScale(&up, &yAxis, yLen);
         sq0 = len0 * len0;
@@ -1908,8 +1908,11 @@ void resolveIKJoint1(IKJObj *jobj) {
         if (ySq < 0.0f) {
             ySq = 0.0f;
         }
-        x = ik_sqrtf((sq0 - ySq) / distSq);
-        len1 = ik_sqrtf(ySq);
+        sq0 = (sq0 - ySq) / distSq;
+        ik_rsqrtf_to(sq0, &len);
+        x = sq0 * len;
+        ik_rsqrtf_to(ySq, &len);
+        len1 = ySq * len;
     } else {
         x = 0.0f;
         len1 = len0;
