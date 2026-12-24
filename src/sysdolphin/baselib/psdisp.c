@@ -236,13 +236,6 @@ typedef struct HSD_psFormGroup {
     u32 *formTable[1];
 } HSD_psFormGroup;
 
-typedef struct PSCamera {
-    Mtx view;
-    Mtx inv;
-    f32 proj[7];
-    f32 projview[2][4];
-} PSCamera;
-
 typedef union {
     u8 u8;
     u16 u16;
