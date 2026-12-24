@@ -255,24 +255,27 @@ void HSD_PadRumbleInterpret(void) {
         }
     }
 }
+static inline void initRumbleLists(QInit *dst) {
+    QInit tmp = lbl_801A6CE0;
+    int i;
+    for (i = 0; i < 4; i++) {
+        dst[i] = tmp;
+    }
+}
 void HSD_PadRumbleInit(u16 arg0, s32 arg1) {
     QPool *pool = (QPool *)(lbl_801FB098 + 0x2C);
-    QInit tmp;
     QInit *dst = (QInit *)lbl_801FB2F0;
-    s32 i;
-    s32 n = arg0;
-    s32 pad[2];
+    int i;
     pool->max = arg0;
     pool->free = (QNode *)arg1;
-    if (n != 0) {
-        s32 last = n - 1;
-        for (i = 0; i < last; i++) {
+    if (arg0 != 0) {
+        for (i = 0; i < arg0 - 1; i++) {
             pool->free[i].next = &pool->free[i + 1];
         }
         pool->free[i].next = NULL;
     }
-    tmp = lbl_801A6CE0; dst[0] = tmp;
-    tmp = lbl_801A6CE0; dst[1] = tmp;
-    tmp = lbl_801A6CE0; dst[2] = tmp;
-    tmp = lbl_801A6CE0; dst[3] = tmp;
+    for (i = 0; i < 4; i++) {
+        QInit tmp = lbl_801A6CE0;
+        dst[i] = tmp;
+    }
 }
