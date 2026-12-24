@@ -108,18 +108,9 @@ static inline void setLanguage(s32 language) {
     *(s32 *)(lbl_801A8D78 + 0x1368) = language;
 }
 
-static inline void dispSystemInfo(void) {
-    s32 i;
+static inline void dispCalendarTime(void) {
     OSCalendarTime td;
 
-    fn_80008924(&lbl_801FE530);
-    fn_8000B5C8();
-    fn_80008924("MEMORY : %d %d\n", fn_80007B64((s32)lbl_801A8760), fn_80007B18(lbl_801A8760));
-    fn_80008924("TASK   : %d\n", fn_8000865C());
-    fn_80008924("FCACHE : %d\n", fn_8000C738());
-    for (i = 0; i < 4; i++) {
-        fn_8000A130((char *)lbl_801A8C74[i]);
-    }
     OSTicksToCalendarTime(OSGetTime(), &td);
     fn_80008924("%4d/%2d/%2d(%d) %2d:%2d:%2d %3d%3d\n", td.year, td.mon + 1, td.mday, td.wday, td.hour, td.min, td.sec, td.msec, td.usec);
 }
