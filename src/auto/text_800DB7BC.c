@@ -1614,10 +1614,10 @@ s32 fn_800DEB04(u8 *p, u32 flags) {
             dir.x += 0.00001f;
             Trail_VecNormalize(&dir, punit);
             Trail_VecScale(&unit, &dir, o->e[i].scale);
-            Trail_VecCopy(&o->e[i].a, &o->e[i].c);
-            Trail_VecCopy(&o->e[i].b, &o->e[i].d);
-            Trail_VecCopy(&cur, &o->e[i].a);
-            Trail_VecAdd(&dir, &cur, &o->e[i].b);
+            Trail_VecCopy((Vec_E1D48 *)&o->e[i].a, (Vec_E1D48 *)&o->e[i].c);
+            Trail_VecCopy((Vec_E1D48 *)&o->e[i].b, (Vec_E1D48 *)&o->e[i].d);
+            Trail_VecCopy(&cur, (Vec_E1D48 *)&o->e[i].a);
+            Trail_VecAdd(&dir, &cur, (Vec_E1D48 *)&o->e[i].b);
         }
         if (--o->s106 <= 0) {
             o->e[0].head = 0;
