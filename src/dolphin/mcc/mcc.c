@@ -76,6 +76,14 @@ static inline s32 IsChannelOpened(s32 chID) {
     }
     return 0;
 }
+static inline u32 GetElapsedTicks(u32 start) {
+    u32 elapsed = OSGetTick() - start;
+
+    if (elapsed & 0x80000000) {
+        return (0x80000000 - start) + OSGetTick();
+    }
+    return elapsed;
+}
 void callbackEventStream(s32 arg0, u32 arg1) {
     Slot801D1120 *s = lbl_801D1120;
     if (arg1 == 0x10) {
@@ -434,32 +442,17 @@ s32 NotifyCompulsorily(s32 arg0, s32 arg1, s32 arg2) {
 }
 #pragma pop
 s32 WaitAMinute(u32 arg0, s32 *arg1, s32 arg2) {
-    s32 OSGetTick();
-    u32 var_r0;
-    u32 temp_r3;
-    u32 temp_r31;
-    s32 temp_r30;
-    s32 temp_r29;
+    u32 start = OSGetTick();
+    u32 elapsed;
 
-    temp_r30 = OSGetTick();
-    temp_r29 = 0x80000000 - temp_r30;
-    goto init;
-loop:
-    temp_r3 = OSGetTick() - temp_r30;
-    if (temp_r3 & 0x80000000) {
-        var_r0 = temp_r29 + OSGetTick();
-    } else {
-        var_r0 = temp_r3;
-    }
-    if (var_r0 / temp_r31 >= arg0) {
-        return 0;
-    }
-    goto check;
-init:
-    temp_r31 = *(u32 *)0x800000F8 >> 2;
-check:
-    if (*arg1 != arg2) {
-        goto loop;
+    while (*arg1 != arg2) {
+        elapsed = OSGetTick() - start;
+        if (elapsed & 0x80000000) {
+            elapsed = (0x80000000 - start) + OSGetTick();
+        }
+        if (elapsed / (*(u32 *)0x800000F8 / 4) >= arg0) {
+            return 0;
+        }
     }
     return 1;
 }
@@ -767,23 +760,12 @@ void MCCExit(void) {
     extern s32 lbl_801FFC0C;
     extern s32 lbl_801FFC10;
     u8 i;
-    s32 pad[2];
     if (lbl_801FFC0C == 0) {
         lbl_801FFC08 = 1;
     } else {
         for (i = 1; i < 0x10; i++) {
-            s32 ok;
-            s32 n = i;
-            if (n <= 0 || n >= 0x10) {
-                lbl_801FFC08 = 0xE;
-                ok = 0;
-            } else if (*(u8 *)((u8 *)lbl_801D1120 + n * 0x18 + 2) & 2) {
-                ok = 1;
-            } else {
-                ok = 0;
-            }
-            if (ok != 0) {
-                MCCClose(n);
+            if (IsChannelOpened(i)) {
+                MCCClose(i);
             }
         }
         lbl_801FFC08 = 0;
