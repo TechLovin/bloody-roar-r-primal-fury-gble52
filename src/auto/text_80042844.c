@@ -940,8 +940,7 @@ static inline f32 camVecDot(CamVec *a, CamVec *b) {
 }
 
 static inline f32 camAbs(f32 x) {
-    f32 result = __fabsf(x);
-    return result;
+    return __fabsf(x);
 }
 
 void fn_800449CC(Camera430E8 *cam) {
@@ -1574,12 +1573,12 @@ void fn_80045ED8(f32 *out, CamTarget *a, s32 ia, s32 ib, s32 flag) {
         x[0] = mb[3] - ma[3];
         x[1] = mb[7] - ma[7];
         x[2] = mb[11] - ma[11];
-        fn_80045ED8_norm((CamVec *)x);
+        camVecNormalize((CamVec *)x);
         camVecSet((CamVec *)y, 0.0f, 1.0f, 0.0f);
-        camCrossProduct((CamVec *)z, (CamVec *)x, (CamVec *)y);
-        fn_80045ED8_norm((CamVec *)z);
-        camCrossProduct((CamVec *)x, (CamVec *)y, (CamVec *)z);
-        fn_80045ED8_norm((CamVec *)x);
+        camVecCross((CamVec *)z, (CamVec *)x, (CamVec *)y);
+        camVecNormalize((CamVec *)z);
+        camVecCross((CamVec *)x, (CamVec *)y, (CamVec *)z);
+        camVecNormalize((CamVec *)x);
         camSetMtxAxes(out, (CamVec *)x, (CamVec *)y, (CamVec *)z);
         return;
     }
@@ -1612,16 +1611,16 @@ void fn_80045ED8(f32 *out, CamTarget *a, s32 ia, s32 ib, s32 flag) {
         camVecSet((CamVec *)y, 0.0f, 1.0f, 0.0f);
         if (__fabs(out[4]) > 0.9f) {
             z[0] = out[2]; z[1] = out[6]; z[2] = out[10];
-            camCrossProduct((CamVec *)x, (CamVec *)y, (CamVec *)z);
-            fn_80045ED8_norm((CamVec *)x);
-            camCrossProduct((CamVec *)z, (CamVec *)x, (CamVec *)y);
-            fn_80045ED8_norm((CamVec *)z);
+            camVecCross((CamVec *)x, (CamVec *)y, (CamVec *)z);
+            camVecNormalize((CamVec *)x);
+            camVecCross((CamVec *)z, (CamVec *)x, (CamVec *)y);
+            camVecNormalize((CamVec *)z);
         } else {
             x[0] = out[0]; x[1] = out[4]; x[2] = out[8];
-            camCrossProduct((CamVec *)z, (CamVec *)x, (CamVec *)y);
-            fn_80045ED8_norm((CamVec *)z);
-            camCrossProduct((CamVec *)x, (CamVec *)y, (CamVec *)z);
-            fn_80045ED8_norm((CamVec *)x);
+            camVecCross((CamVec *)z, (CamVec *)x, (CamVec *)y);
+            camVecNormalize((CamVec *)z);
+            camVecCross((CamVec *)x, (CamVec *)y, (CamVec *)z);
+            camVecNormalize((CamVec *)x);
         }
         camSetMtxAxes(out, (CamVec *)x, (CamVec *)y, (CamVec *)z);
         if (flip) {
