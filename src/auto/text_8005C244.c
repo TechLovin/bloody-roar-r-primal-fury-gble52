@@ -184,9 +184,7 @@ static inline s32 placeSlots(O65 **items, s32 first, Lbl80178CE8 *tbl) {
     show = tbl->unkE14;
     for (k = 0; k < 18; k++, pos++, alpha++, show++, sel++) {
         O65 *o;
-        if (sel >= 18) {
-            sel = 0;
-        }
+        sel = wrapSlot(sel);
         if (sel == 0 || SLOT_HIDDEN(sel, UNLOCKS)) continue;
         o = items[sel];
         o->f50 = *pos;
