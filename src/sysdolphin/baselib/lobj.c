@@ -506,6 +506,9 @@ void setup_spot_lightobj(u8 *arg0, void *arg1) {
         GXInitLightSpot(arg0 + 0x50, e, d);
     }
 }
+static inline u32 get_light_type(HSD_LObj *lobj) {
+    return lobj->flags & 3;
+}
 static inline HSD_LObj *get_active_by_id(HSD_LObj **active_lights, s32 id) {
     s32 i = HSD_LightID2Index(id);
     if (i >= 0 && i < 9) {
