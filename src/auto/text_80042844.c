@@ -903,6 +903,12 @@ s32 fn_80044850(s32 *arg0, void *arg1, f32 *arg2) {
     return 1;
 }
 
+static inline void camVecCopy(f32 *out, f32 *v) {
+    out[0] = v[0];
+    out[1] = v[1];
+    out[2] = v[2];
+}
+
 static inline f32 camVecDot(CamVec *a, CamVec *b) {
     return a->x * b->x + a->y * b->y + a->z * b->z;
 }
@@ -911,227 +917,163 @@ static inline f32 camAbs(f32 x) {
     return __fabsf(x);
 }
 
-void fn_800449CC(char *p) {
-    extern f32 fn_80047458(s32);
-    extern void PSMTXRotTrig(void *, s32, f32, f32);
-    extern void PSMTXMultVec(void *, void *, void *);
-    extern f32 PSVECMag(void *);
-    extern s32 fn_8004463C(void *, void *, void *);
-    extern s32 fn_80044850(void *, void *, f32 *);
-    extern s16 lbl_801AA1F8[];
-    extern f32 *lbl_801FF46C;
-    extern f32 lbl_80200708, lbl_8020070C, lbl_80200714, lbl_80200758, lbl_80200780, lbl_80200784;
-    extern f32 lbl_80200788, lbl_8020078C, lbl_802007A0, lbl_802007A4, lbl_802007B0, lbl_802007D0;
-    extern f64 lbl_80200728, lbl_80200790, lbl_80200798, lbl_802007A8, lbl_802007B8, lbl_802007C0;
-    extern f64 lbl_802007C8, lbl_802007D8, lbl_802007E0, lbl_802007E8, lbl_802007F0, lbl_802007F8, lbl_80200800;
-    f32 mtx[12];
-    f32 dir[3];
-    f32 up[3];
-    f32 d[3];
+void fn_800449CC(Camera430E8 *cam) {
+    void PSMTXRotTrig(void *, s32, f32, f32);
+    void PSMTXMultVec(void *, void *, void *);
+    CamVec a;
+    CamVec b;
     f32 mid[3];
-    f32 b[3];
-    f32 a[3];
-    char *o1 = *(char **)(p + 0x84);
-    char *o2 = *(char **)(p + 0x88);
+    CamVec d;
+    f32 up[3];
+    CamVec dir;
+    f32 mtx[12];
+    char *o1 = cam->target1;
+    char *o2 = cam->target2;
     f32 base = fn_80047458(0);
     s32 r1, r2;
-    f32 len, ang, dy, ady, k, t, e1, e2;
-    s32 idx;
-    f32 *vp[2];
-    vp[0] = mid;
-    vp[1] = up;
+    f32 dist, low, height;
+    f32 len, len0, k;
+    s32 angle;
+
     if (o1 != NULL && base < *(f32 *)(o1 + 0x154)) {
         base = *(f32 *)(o1 + 0x154);
     }
     if (o2 != NULL && base < *(f32 *)(o2 + 0x154)) {
         base = *(f32 *)(o2 + 0x154);
     }
-    fn_8004463C(p, o1, o2);
-    r1 = fn_80044850(p, o1, a);
-    r2 = fn_80044850(p, o2, b);
+    fn_8004463C((Fn4463C *)cam, o1, o2);
+    r1 = fn_80044850((s32 *)cam, o1, (f32 *)&a);
+    r2 = fn_80044850((s32 *)cam, o2, (f32 *)&b);
     if (r1 == 0 && r2 == 0) {
         return;
     }
-    if (a[1] >= base && b[1] >= base) {
+    if (a.y >= base || b.y >= base) {
+        if (a.y < base) {
+            a.y = base;
+        }
+        if (b.y < base) {
+            b.y = base;
+        }
+    }
+    if (cam->flags & 0x200) {
+        camVecLerp((CamVec *)mid, &a, &b, 0.7f);
+    } else if (cam->flags & 0x20000) {
+        camVecLerp((CamVec *)mid, &a, &b, 0.95f);
+    } else if (cam->flags & 0x400) {
+        camVecLerp((CamVec *)mid, &a, &b, 0.3f);
+    } else if (cam->flags & 0x40000) {
+        camVecLerp((CamVec *)mid, &a, &b, 0.05f);
     } else {
-        if (a[1] < base) {
-            a[1] = base;
+        camVecLerp((CamVec *)mid, &a, &b, 0.5f);
+    }
+    cam->at.x = mid[0];
+    cam->at.y = mid[1];
+    cam->at.z = mid[2];
+    up[0] = 0.0f;
+    up[1] = 1.0f;
+    up[2] = 0.0f;
+    camVecSub(&d, &a, &b);
+    d.y = 0.0f;
+    dist = PSVECMag(&d);
+    low = a.y < b.y ? a.y - base : b.y - base;
+    height = camAbs(a.y - b.y);
+    if (cam->flags & 0x60000) {
+        if (dist > 50.0) {
+            dist = 50.0f;
         }
-        if (b[1] < base) {
-            b[1] = base;
+        if (height > 50.0) {
+            height = 50.0f;
         }
     }
-    if (*(u32 *)p & 0x200) {
-        mid[0] = lbl_80200780 * (a[0] - b[0]) + b[0];
-        mid[1] = lbl_80200780 * (a[1] - b[1]) + b[1];
-        mid[2] = lbl_80200780 * (a[2] - b[2]) + b[2];
-    } else if (*(u32 *)p & 0x20000) {
-        mid[0] = lbl_80200784 * (a[0] - b[0]) + b[0];
-        mid[1] = lbl_80200784 * (a[1] - b[1]) + b[1];
-        mid[2] = lbl_80200784 * (a[2] - b[2]) + b[2];
-    } else if (*(u32 *)p & 0x400) {
-        mid[0] = lbl_80200788 * (a[0] - b[0]) + b[0];
-        mid[1] = lbl_80200788 * (a[1] - b[1]) + b[1];
-        mid[2] = lbl_80200788 * (a[2] - b[2]) + b[2];
-    } else if (*(u32 *)p & 0x40000) {
-        mid[0] = lbl_8020078C * (a[0] - b[0]) + b[0];
-        mid[1] = lbl_8020078C * (a[1] - b[1]) + b[1];
-        mid[2] = lbl_8020078C * (a[2] - b[2]) + b[2];
+    if (low > 50.0) {
+        low = 50.0f;
+    }
+    if (dist < 5.0 || (cam->flags & 0x100)) {
+        camVecSub(&d, &a, &b);
+        fn_80045ED8_norm(&d);
+        dir.x = cam->side.x;
+        dir.y = cam->side.y;
+        dir.z = cam->side.z;
     } else {
-        mid[0] = lbl_80200758 * (a[0] - b[0]) + b[0];
-        mid[1] = lbl_80200758 * (a[1] - b[1]) + b[1];
-        mid[2] = lbl_80200758 * (a[2] - b[2]) + b[2];
-    }
-    *(f32 *)(p + 0xB0) = mid[0];
-    *(f32 *)(p + 0xB4) = mid[1];
-    *(f32 *)(p + 0xB8) = mid[2];
-    up[0] = lbl_8020070C;
-    up[1] = lbl_80200708;
-    up[2] = lbl_8020070C;
-    d[0] = a[0] - b[0];
-    d[1] = a[1] - b[1];
-    d[2] = a[2] - b[2];
-    d[1] = lbl_8020070C;
-    ang = PSVECMag(d);
-    if (a[1] < b[1]) {
-        dy = a[1] - base;
-    } else {
-        dy = b[1] - base;
-    }
-    ady = a[1] - b[1];
-    if (ady < 0) {
-        ady = -ady;
-    }
-    t = ady;
-    k = dy;
-    if (*(u32 *)p & 0x60000) {
-        if (ang > lbl_80200790) {
-            ang = lbl_80200714;
-        }
-        if (t > lbl_80200790) {
-            t = lbl_80200714;
+        camVecSub(&d, &a, &b);
+        fn_80045ED8_norm(&d);
+        fn_80045ED8_cross((CamVec *)up, &d, &dir);
+        fn_80045ED8_norm(&dir);
+        if (camVecDot(&cam->side, &dir) < 0.2f) {
+            cam->flags ^= 0x40;
         }
     }
-    if (k > lbl_80200790) {
-        k = lbl_80200714;
+    cam->side.x = dir.x;
+    cam->side.y = dir.y;
+    cam->side.z = dir.z;
+    if (cam->flags & 0x40) {
+        camVecScale(&dir, &dir, -1.0f);
     }
-    if (ang < lbl_80200798 || (*(u32 *)p & 0x100)) {
-        d[0] = a[0] - b[0];
-        d[1] = a[1] - b[1];
-        d[2] = a[2] - b[2];
-        len = PSVECMag(d);
-        if (lbl_8020070C != len) {
-            len = lbl_80200708 / len;
-            d[0] *= len;
-            d[1] *= len;
-            d[2] *= len;
-        }
-        dir[0] = *(f32 *)(p + 0x98);
-        dir[1] = *(f32 *)(p + 0x9C);
-        dir[2] = *(f32 *)(p + 0xA0);
-    } else {
-        d[0] = a[0] - b[0];
-        d[1] = a[1] - b[1];
-        d[2] = a[2] - b[2];
-        len = PSVECMag(d);
-        if (lbl_8020070C != len) {
-            len = lbl_80200708 / len;
-            d[0] *= len;
-            d[1] *= len;
-            d[2] *= len;
-        }
-        dir[0] = up[1] * d[2] - up[2] * d[1];
-        dir[1] = up[2] * d[0] - up[0] * d[2];
-        dir[2] = up[0] * d[1] - up[1] * d[0];
-        len = PSVECMag(dir);
-        if (lbl_8020070C != len) {
-            len = lbl_80200708 / len;
-            dir[0] *= len;
-            dir[1] *= len;
-            dir[2] *= len;
-        }
-        if (*(f32 *)(p + 0x98) * dir[0] + *(f32 *)(p + 0x9C) * dir[1] + *(f32 *)(p + 0xA0) * dir[2] < lbl_802007A0) {
-            *(u32 *)p ^= 0x40;
-        }
-    }
-    *(f32 *)(p + 0x98) = dir[0];
-    *(f32 *)(p + 0x9C) = dir[1];
-    *(f32 *)(p + 0xA0) = dir[2];
-    if (*(u32 *)p & 0x40) {
-        dir[0] *= lbl_802007A4;
-        dir[1] *= lbl_802007A4;
-        dir[2] *= lbl_802007A4;
-    }
-    idx = *(s32 *)(p + 0x48);
-    if (*(u32 *)p & 0x40200) {
-        if (!(*(u32 *)p & 0x800)) {
-            idx = 0x2AAA;
+    angle = cam->angle;
+    if (cam->flags & 0x40200) {
+        if (!(cam->flags & 0x800)) {
+            angle = 0x2AAA;
         } else {
-            idx = 0x5555;
+            angle = 0x5555;
         }
     }
-    if (*(u32 *)p & 0x20400) {
-        if (!(*(u32 *)p & 0x800)) {
-            idx = -0x2AAA;
+    if (cam->flags & 0x20400) {
+        if (!(cam->flags & 0x800)) {
+            angle = -0x2AAA;
         } else {
-            idx = -0x5555;
+            angle = -0x5555;
         }
     }
-    if (idx != 0) {
-        s32 i = (idx + 2) >> 2;
-        PSMTXRotTrig(mtx, 0x59, *(f32 *)((char *)lbl_801FF46C + ((i * 4) & 0xFFFC)),
-                    *(f32 *)((char *)lbl_801FF46C + (((i + 0x1000) * 4) & 0xFFFC)));
-        PSMTXMultVec(mtx, dir, dir);
+    if (angle != 0) {
+        s32 i = (angle + 2) >> 2;
+        PSMTXRotTrig(mtx, 'Y', lbl_801FF46C[i & 0x3FFF], lbl_801FF46C[(i + 0x1000) & 0x3FFF]);
+        PSMTXMultVec(mtx, &dir, &dir);
     }
-    if (lbl_801AA1F8[0] == 0) {
-        if (*(s32 *)(p + 0x4C) != 0) {
-            *(s32 *)(p + 0x48) += *(s32 *)(p + 0x4C);
+    if (lbl_801AA1F8[0] == 0 && cam->angleSpeed != 0) {
+        cam->angle += cam->angleSpeed;
+    }
+    len = dist;
+    if (dist < 17.0) {
+        len = 17.0f;
+    }
+    if (len < 8.0 + height) {
+        len = 8.0 + height;
+    }
+    if (low > 15.0 && dist < 40.0) {
+        len = 1.1f * len;
+    }
+    len0 = len;
+    k = 1.6f / (120.0 - 17.0) * (120.0 - len);
+    if (k < 1.0f) {
+        k = 1.0f;
+    }
+    len *= k;
+    len *= cam->unk30;
+    if (cam->flags & 0x600) {
+        len *= cam->unk34;
+    }
+    camVecScale(&dir, &dir, len);
+    camVecAdd(&cam->eye, &dir, (CamVec *)mid);
+    if (cam->flags & 0x60000) {
+        len0 *= 0.6;
+    }
+    if (len0 > 17.0) {
+        f64 over = len0 - 17.0;
+        f32 eyeUp = 0.65f * over;
+        f32 atUp = 0.15f * over;
+        if (cam->flags & 0x600) {
+            eyeUp *= 0.5;
+            atUp *= 0.5;
         }
+        cam->eye.y += eyeUp;
+        cam->at.y += atUp;
     }
-    len = ang;
-    if (ang < lbl_802007A8) {
-        len = lbl_802007B0;
+    if ((cam->flags & 0x100000) && !(cam->flags & 0x60000) && height > 5.0) {
+        f32 eyeUp = 2.0 * (height - 5.0);
+        cam->eye.y += eyeUp;
     }
-    if (len < lbl_802007B8 + t) {
-        len = lbl_802007B8 + t;
-    }
-    if (k > lbl_802007C0 && ang < lbl_802007C8) {
-        len = lbl_802007D0 * len;
-    }
-    e1 = len;
-    ang = lbl_802007D8 * (lbl_802007E0 - len);
-    if (ang < lbl_80200708) {
-        ang = lbl_80200708;
-    }
-    len = len * ang * *(f32 *)(p + 0x30);
-    if (*(u32 *)p & 0x600) {
-        len *= *(f32 *)(p + 0x34);
-    }
-    dir[0] *= len;
-    dir[1] *= len;
-    dir[2] *= len;
-    *(f32 *)(p + 0xA4) = dir[0] + mid[0];
-    *(f32 *)(p + 0xA8) = dir[1] + mid[1];
-    *(f32 *)(p + 0xAC) = dir[2] + mid[2];
-    if (*(u32 *)p & 0x60000) {
-        e1 = e1 * lbl_802007E8;
-    }
-    if (e1 > lbl_802007A8) {
-        e2 = e1 - lbl_802007A8;
-        e1 = lbl_802007F0 * e2;
-        e2 = lbl_802007F8 * e2;
-        if (*(u32 *)p & 0x600) {
-            e1 = e1 * lbl_80200728;
-            e2 = e2 * lbl_80200728;
-        }
-        *(f32 *)(p + 0xA8) += e1;
-        *(f32 *)(p + 0xB4) += e2;
-    }
-    if ((*(u32 *)p & 0x100000) && !(*(u32 *)p & 0x60000) && t > lbl_80200798) {
-        *(f32 *)(p + 0xA8) += lbl_80200800 * (t - lbl_80200798);
-    }
-    *(f32 *)(p + 0xA8) = *(f32 *)(p + 0x38) * (*(f32 *)(p + 0xA8) - base) + base;
-    *(f32 *)(p + 0xB4) = *(f32 *)(p + 0x3C) * (*(f32 *)(p + 0xB4) - base) + base;
+    cam->eye.y = cam->unk38 * (cam->eye.y - base) + base;
+    cam->at.y = cam->unk3C * (cam->at.y - base) + base;
 }
 
 void fn_800451C0(s32 *arg0, s32 arg1) {
