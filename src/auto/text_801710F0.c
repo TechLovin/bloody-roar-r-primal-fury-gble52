@@ -1479,65 +1479,100 @@ void fn_8017533C(void *ctx, s32 dstAddr, s32 arg2, s32 stride, s32 unused1, u16 
 
 #pragma push
 #pragma dont_inline on
-void fn_8017564C(void *ctx, s32 dstAddr, s32 arg2, u16 stride, s32 cnt, s32 baseArg, u16 stride0, s32 plane, s32 sel) {
+void fn_8017564C(void *ctx, s32 dstAddr, s32 src, s32 stride, s32 cnt, s32 nest, s32 nestStride, s32 plane, s32 sel) {
     u8 *arg0 = ctx;
-    s32 c;
-    s32 b;
-    s32 q[16];
     u8 *dst = (u8 *)dstAddr;
-    u8 *ent;
-    void *tab;
-    u8 *tree;
-    s32 lo, hi, n, v, sum, sum2;
-    u8 shift;
-    s32 k, m, base;
-    u8 *t;
-    u8 buf[16];
-    u8 buf2[16];
-    s32 acc;
-    s32 acc2;
+    s32 q[16];
+    s32 b;
+    s32 c;
     s32 w0, w1, w2, w3, w4, w5, w6, w7, w8, w9, w10, w11, w12, w13, w14, w15;
     s32 avg;
     s32 r;
+    u8 *ent;
+    void *rd;
+    HuffTree *tree;
+    s32 lo, hi, n, v, sum, sum2;
+    u8 shift;
+    s32 k, m;
+    u8 *t;
     u8 left = cnt - 1;
 
     if (left == 1) {
-        acc = 0;
-        r = fn_80175DD8(arg0, buf, &acc, (u8 *)baseArg, stride0, plane);
-        w0 = r * buf[0]; w1 = r * buf[1]; w2 = r * buf[2]; w3 = r * buf[3];
-        w4 = r * buf[4]; w5 = r * buf[5]; w6 = r * buf[6]; w7 = r * buf[7];
-        w8 = r * buf[8]; w9 = r * buf[9]; w10 = r * buf[10]; w11 = r * buf[11];
-        w12 = r * buf[12]; w13 = r * buf[13]; w14 = r * buf[14]; w15 = r * buf[15];
+        u8 buf[16];
+        s32 acc = 0;
+        r = fn_80175DD8(arg0, buf, &acc, (u8 *)nest, nestStride, plane);
+        w0 = r * buf[0];
+        w1 = r * buf[1];
+        w2 = r * buf[2];
+        w3 = r * buf[3];
+        w4 = r * buf[4];
+        w5 = r * buf[5];
+        w6 = r * buf[6];
+        w7 = r * buf[7];
+        w8 = r * buf[8];
+        w9 = r * buf[9];
+        w10 = r * buf[10];
+        w11 = r * buf[11];
+        w12 = r * buf[12];
+        w13 = r * buf[13];
+        w14 = r * buf[14];
+        w15 = r * buf[15];
+        avg = (w0 + w1 + w2 + w3 + w4 + w5 + w6 + w7 + w8 + w9 + w10 + w11 + w12 + w13 + w14 + w15) >> 4;
     } else {
-        acc2 = 0;
-        r = fn_80175DD8(arg0, buf2, &acc2, (u8 *)baseArg, stride0, plane);
-        w0 = r * buf2[0]; w1 = r * buf2[1]; w2 = r * buf2[2]; w3 = r * buf2[3];
-        w4 = r * buf2[4]; w5 = r * buf2[5]; w6 = r * buf2[6]; w7 = r * buf2[7];
-        w8 = r * buf2[8]; w9 = r * buf2[9]; w10 = r * buf2[10]; w11 = r * buf2[11];
-        w12 = r * buf2[12]; w13 = r * buf2[13]; w14 = r * buf2[14]; w15 = r * buf2[15];
+        u8 buf[16];
+        s32 acc = 0;
+        r = fn_80175DD8(arg0, buf, &acc, (u8 *)nest, nestStride, plane);
+        w0 = r * buf[0];
+        w1 = r * buf[1];
+        w2 = r * buf[2];
+        w3 = r * buf[3];
+        w4 = r * buf[4];
+        w5 = r * buf[5];
+        w6 = r * buf[6];
+        w7 = r * buf[7];
+        w8 = r * buf[8];
+        w9 = r * buf[9];
+        w10 = r * buf[10];
+        w11 = r * buf[11];
+        w12 = r * buf[12];
+        w13 = r * buf[13];
+        w14 = r * buf[14];
+        w15 = r * buf[15];
         while (--left != 0) {
-            r = fn_80175DD8(arg0, buf2, &acc2, (u8 *)baseArg, stride0, plane);
-            w0 += r * buf2[0]; w1 += r * buf2[1]; w2 += r * buf2[2]; w3 += r * buf2[3];
-            w4 += r * buf2[4]; w5 += r * buf2[5]; w6 += r * buf2[6]; w7 += r * buf2[7];
-            w8 += r * buf2[8]; w9 += r * buf2[9]; w10 += r * buf2[10]; w11 += r * buf2[11];
-            w12 += r * buf2[12]; w13 += r * buf2[13]; w14 += r * buf2[14]; w15 += r * buf2[15];
+            r = fn_80175DD8(arg0, buf, &acc, (u8 *)nest, nestStride, plane);
+            w0 += r * buf[0];
+            w1 += r * buf[1];
+            w2 += r * buf[2];
+            w3 += r * buf[3];
+            w4 += r * buf[4];
+            w5 += r * buf[5];
+            w6 += r * buf[6];
+            w7 += r * buf[7];
+            w8 += r * buf[8];
+            w9 += r * buf[9];
+            w10 += r * buf[10];
+            w11 += r * buf[11];
+            w12 += r * buf[12];
+            w13 += r * buf[13];
+            w14 += r * buf[14];
+            w15 += r * buf[15];
         }
+        avg = (w0 + (w1 + w2 + w3 + w4 + w5 + w6 + w7 + w8 + w9 + w10 + w11 + w12 + w13 + w14 + w15)) >> 4;
     }
-    avg = (w0 + w1 + w2 + w3 + w4 + w5 + w6 + w7 + w8 + w9 + w10 + w11 + w12 + w13 + w14 + w15) >> 4;
-    lbl_801A85A8[sel](&q[0], &b, &c, arg2, stride);
+    lbl_801A85A8[sel](q, &b, &c, src, stride);
     shift = arg0[0x6CD0];
-    hi = *(s32 *)(arg0 + 0x6CC8);
     lo = *(s32 *)(arg0 + 0x6CCC);
+    hi = *(s32 *)(arg0 + 0x6CC8);
     ent = arg0 + plane * 0x14;
-    tab = ent + 0x60D8;
+    rd = ent + 0x60D8;
     sum = 0;
     do {
-        tree = *(u8 **)(ent + 0x60E8);
-        n = *(s32 *)(tree + 4);
+        tree = *(HuffTree **)(ent + 0x60E8);
+        n = tree->root;
         while (n >= 0x100) {
-            n = *(s32 *)(tree + 8 + n * 4 + (fn_80171C50(tab) << 11));
+            n = tree->child[fn_80171C50(rd)][n];
         }
-        v = *(s32 *)(tree + 8 + n * 4);
+        v = tree->child[0][n];
         sum += v;
     } while (lo >= v || v >= hi);
     sum2 = 0;
@@ -1545,37 +1580,37 @@ void fn_8017564C(void *ctx, s32 dstAddr, s32 arg2, u16 stride, s32 cnt, s32 base
     lo = *(s32 *)(arg0 + 0x6CCC);
     sum = ((sum >> arg0[0x6CD1]) << shift) - avg;
     do {
-        tree = *(u8 **)(ent + 0x60E8);
-        n = *(s32 *)(tree + 4);
+        tree = *(HuffTree **)(ent + 0x60E8);
+        n = tree->root;
         while (n >= 0x100) {
-            n = *(s32 *)(tree + 8 + n * 4 + (fn_80171C50(tab) << 11));
+            n = tree->child[fn_80171C50(rd)][n];
         }
-        v = *(s32 *)(tree + 8 + n * 4);
+        v = tree->child[0][n];
         sum2 += v;
     } while (lo >= v || v >= hi);
     k = lbl_801FD048[c] * (sum2 >> arg0[0x6CD1]);
     m = k + (1 << shift);
-    base = sum - k * b;
+    sum -= k * b;
     t = lbl_801FCE08 + 0x80;
-    dst[0] = t[(base + w0 + m * q[0]) >> shift];
-    dst[1] = t[(base + w1 + m * q[1]) >> shift];
-    dst[2] = t[(base + w2 + m * q[2]) >> shift];
-    dst[3] = t[(base + w3 + m * q[3]) >> shift];
+    dst[0] = t[(w0 + (sum + m * q[0])) >> shift];
+    dst[1] = t[(w1 + (sum + m * q[1])) >> shift];
+    dst[2] = t[(w2 + (sum + m * q[2])) >> shift];
+    dst[3] = t[(w3 + (sum + m * q[3])) >> shift];
     dst += stride;
-    dst[0] = t[(base + w4 + m * q[4]) >> shift];
-    dst[1] = t[(base + w5 + m * q[5]) >> shift];
-    dst[2] = t[(base + w6 + m * q[6]) >> shift];
-    dst[3] = t[(base + w7 + m * q[7]) >> shift];
+    dst[0] = t[(w4 + (sum + m * q[4])) >> shift];
+    dst[1] = t[(w5 + (sum + m * q[5])) >> shift];
+    dst[2] = t[(w6 + (sum + m * q[6])) >> shift];
+    dst[3] = t[(w7 + (sum + m * q[7])) >> shift];
     dst += stride;
-    dst[0] = t[(base + w8 + m * q[8]) >> shift];
-    dst[1] = t[(base + w9 + m * q[9]) >> shift];
-    dst[2] = t[(base + w10 + m * q[10]) >> shift];
-    dst[3] = t[(base + w11 + m * q[11]) >> shift];
+    dst[0] = t[(w8 + (sum + m * q[8])) >> shift];
+    dst[1] = t[(w9 + (sum + m * q[9])) >> shift];
+    dst[2] = t[(w10 + (sum + m * q[10])) >> shift];
+    dst[3] = t[(w11 + (sum + m * q[11])) >> shift];
     dst += stride;
-    dst[0] = t[(base + w12 + m * q[12]) >> shift];
-    dst[1] = t[(base + w13 + m * q[13]) >> shift];
-    dst[2] = t[(base + w14 + m * q[14]) >> shift];
-    dst[3] = t[(base + w15 + m * q[15]) >> shift];
+    dst[0] = t[(w12 + (sum + m * q[12])) >> shift];
+    dst[1] = t[(w13 + (sum + m * q[13])) >> shift];
+    dst[2] = t[(w14 + (sum + m * q[14])) >> shift];
+    dst[3] = t[(w15 + (sum + m * q[15])) >> shift];
 }
 #pragma pop
 
@@ -1702,47 +1737,40 @@ void fn_8017630C(Ctx *arg0, In34 *arg1, s32 arg2, s32 arg3) {
 
 /* 4x4 block interpolated from its own value and its four neighbours */
 static inline void InterpolatedBlock(u8 *table, u8 *dst, s32 stride, u8 value, u8 top, u8 bottom, u8 left, u8 right) {
-    s32 vph, vmh;
-    s32 tpl, tpr;
-    s32 c8, c2;
-    s32 tml, tmr;
-    s32 bpr, bpl;
-    s32 sumTop, difTop;
-    s32 sumBottom, difBottom;
+    s32 tmb = top - bottom;
+    s32 lmr = left - right;
+    s32 vph = tmb + lmr;
+    s32 vmh = tmb - lmr;
+    s32 c2 = value * 2;
+    s32 c8 = value * 8 + 4;
+    s32 tpl = (top + left) - c2;
+    s32 tpr = (top + right) - c2;
+    s32 bpr = (bottom + right) - c2;
+    s32 bpl = (left + bottom) - c2;
+    s32 tml = top - left;
+    s32 tmr = top - right;
+    s32 bml = bottom - left;
+    s32 bmr = bottom - right;
 
-    vph = (top - bottom) + (left - right);
-    vmh = (top - bottom) - (left - right);
-    c8 = value * 8 + 4;
-    c2 = value * 2;
-    tpl = (top + left) - c2;
-    tml = top - left;
-    tpr = (top + right) - c2;
-    tmr = top - right;
-    sumTop = c8 + vph;
-    difTop = c8 + vmh;
-    bpr = (bottom + right) - c2;
-    bpl = (left + bottom) - c2;
-    dst[0] = table[((sumTop + tpl) >> 3) + 0x80];
-    dst[1] = table[((sumTop + tml) >> 3) + 0x80];
-    dst[2] = table[((difTop + tmr) >> 3) + 0x80];
-    dst[3] = table[((difTop + tpr) >> 3) + 0x80];
+    dst[0] = table[((c8 + vph + tpl) >> 3) + 0x80];
+    dst[1] = table[((c8 + vph + tml) >> 3) + 0x80];
+    dst[2] = table[((c8 + vmh + tmr) >> 3) + 0x80];
+    dst[3] = table[((c8 + vmh + tpr) >> 3) + 0x80];
     dst += stride;
-    dst[0] = table[((sumTop - tml) >> 3) + 0x80];
+    dst[0] = table[((c8 + vph - tml) >> 3) + 0x80];
     dst[1] = table[((c8 - bpr) >> 3) + 0x80];
     dst[2] = table[((c8 - bpl) >> 3) + 0x80];
-    dst[3] = table[((difTop - tmr) >> 3) + 0x80];
+    dst[3] = table[((c8 + vmh - tmr) >> 3) + 0x80];
     dst += stride;
-    difBottom = c8 - vmh;
-    sumBottom = c8 - vph;
-    dst[0] = table[((difBottom - (bottom - left)) >> 3) + 0x80];
+    dst[0] = table[((c8 - vmh - bml) >> 3) + 0x80];
     dst[1] = table[((c8 - tpr) >> 3) + 0x80];
     dst[2] = table[((c8 - tpl) >> 3) + 0x80];
-    dst[3] = table[((sumBottom - (bottom - right)) >> 3) + 0x80];
+    dst[3] = table[((c8 - vph - bmr) >> 3) + 0x80];
     dst += stride;
-    dst[0] = table[((difBottom + bpl) >> 3) + 0x80];
-    dst[1] = table[((difBottom + (bottom - left)) >> 3) + 0x80];
-    dst[2] = table[((sumBottom + (bottom - right)) >> 3) + 0x80];
-    dst[3] = table[((sumBottom + bpr) >> 3) + 0x80];
+    dst[0] = table[((c8 - vmh + bpl) >> 3) + 0x80];
+    dst[1] = table[((c8 - vmh + bml) >> 3) + 0x80];
+    dst[2] = table[((c8 - vph + bmr) >> 3) + 0x80];
+    dst[3] = table[((c8 - vph + bpr) >> 3) + 0x80];
 }
 
 /* 4x4 block stored as is */
@@ -1848,33 +1876,13 @@ void fn_80176504(BasisCtx *ctx, In34 *mcplanes) {
                 u8 left = block[-1].type & 0x77 ? value : block[-1].value;
                 u8 right = block[1].type & 0x77 ? value : block[1].value;
                 u8 bottom = blocks[idx + line].type & 0x77 ? value : blocks[idx + line].value;
-                WeightedBlock(dst, stride, value, top, bottom, left, right);
+                InterpolatedBlock(table, dst, stride, value, top, bottom, left, right);
             } else if (type == 1) {
-                s32 sum[16];
-                u8 value = block->value;
-                u8 shift = ctx->dcShift;
-                s32 dc = (value << shift) - fn_80172448(ctx, sum, ctx->nest, ctx->nestStride, plane);
-                PUT_BASIS_ROW(0)
-                dst += stride;
-                PUT_BASIS_ROW(4)
-                dst += stride;
-                PUT_BASIS_ROW(8)
-                dst += stride;
-                PUT_BASIS_ROW(12)
+                SingleBasisBlock(ctx, table, dst, stride, block->value, plane);
             } else if (type == 6) {
                 RawBlock(ctx, dst, stride, plane);
             } else {
-                s32 sum[16];
-                u8 value = block->value;
-                u8 shift = ctx->dcShift;
-                s32 dc = (value << shift) - fn_80172B8C((u8 *)ctx, sum, type, ctx->nest, ctx->nestStride, plane);
-                PUT_BASIS_ROW(0)
-                dst += stride;
-                PUT_BASIS_ROW(4)
-                dst += stride;
-                PUT_BASIS_ROW(8)
-                dst += stride;
-                PUT_BASIS_ROW(12)
+                MultiBasisBlock(ctx, table, dst, stride, block->value, type, plane);
             }
         }
     }
