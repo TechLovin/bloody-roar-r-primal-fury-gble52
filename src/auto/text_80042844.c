@@ -431,11 +431,13 @@ static inline void camPan(Camera430E8 *cam, f32 x, f32 y) {
     void PSVECAdd(void *, void *, void *);
     CamVec right;
     CamVec up;
+    f32 height;
     f32 scale;
     if (0.0f != x || 0.0f != y) {
         camGetRight(cam, &right);
         fn_80042988((s32)cam, &up);
-        scale = 0.03f * camGetViewHeight(cam);
+        height = camGetViewHeight(cam);
+        scale = 0.03f * height;
         PSVECScale(&right, &right, scale * -x);
         PSVECScale(&up, &up, scale * y);
         PSVECAdd(&cam->at, &right, &cam->at);
