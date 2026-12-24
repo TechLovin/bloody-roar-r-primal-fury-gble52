@@ -266,15 +266,15 @@ static inline void vtx_dfacc(u8 *p, s32 c, f32 u, f32 v) {
 }
 
 static inline void GXPosition3f32(f32 x, f32 y, f32 z) {
-    W32_(x); W32_(y); W32_(z);
+    GXWGFifoF.f32 = x; GXWGFifoF.f32 = y; GXWGFifoF.f32 = z;
 }
 
 static inline void GXColor4u8(u8 r, u8 g, u8 b, u8 a) {
-    W8_(r); W8_(g); W8_(b); W8_(a);
+    GXWGFifoF.u8 = r; GXWGFifoF.u8 = g; GXWGFifoF.u8 = b; GXWGFifoF.u8 = a;
 }
 
 static inline void GXTexCoord2f32(f32 s, f32 t) {
-    W32_(s); W32_(t);
+    GXWGFifoF.f32 = s; GXWGFifoF.f32 = t;
 }
 
 #define PV_80091CEC(x, y, z, r, g, b, a) \
@@ -1487,12 +1487,8 @@ void fn_800DE42C(O_DE148 *o) {
         GXBegin(0x98, 0, o->n * 2);
         for (j = 0; j < o->n; j++) {
             t = (f32)(1.0 - (f32)j / (f32)(o->n - 1)) * (1.0f - o->t);
-            p0.x = t * (base->v[idx].x - n0->v[idx].x) + n0->v[idx].x;
-            p0.y = t * (base->v[idx].y - n0->v[idx].y) + n0->v[idx].y;
-            p0.z = t * (base->v[idx].z - n0->v[idx].z) + n0->v[idx].z;
-            p1.x = t * (base->v[idx].x - n1->v[idx].x) + n1->v[idx].x;
-            p1.y = t * (base->v[idx].y - n1->v[idx].y) + n1->v[idx].y;
-            p1.z = t * (base->v[idx].z - n1->v[idx].z) + n1->v[idx].z;
+            lerpV3(&p0, &n0->v[idx], &base->v[idx], t);
+            lerpV3(&p1, &n1->v[idx], &base->v[idx], t);
             if (*(u32 *)o & 0x20000) {
                 f32 r = (f32)j / (f32)(o->n - 1);
                 a0 = o->alpha * (n0->a * r);
@@ -3416,20 +3412,17 @@ extern f32 lbl_802014F8;
 f32 fn_800E3468(char *arg0, f32 *arg1, char *arg2) {
     f32 m[3][4];
     f32 v[3];
-    u32 z;
-    s16 sy;
     s16 sx;
-    s16 px;
-    s16 py;
+    s16 sy;
+    u32 z;
     f32 len;
     f32 res = 1.0f;
     f32 r;
     s32 x = *(f32 *)(arg0 + 0x30);
     s32 y = *(f32 *)(arg0 + 0x34);
-    s32 i;
-    s32 k;
-    s32 ang;
     u32 ref = 16777215.0f * *(f32 *)(arg0 + 0x38);
+    s32 ang;
+    s32 i;
 
     HSD_CObjGetViewingMtx(arg2, m);
     v[0] = v[2] = 0.0f;
@@ -3443,18 +3436,17 @@ f32 fn_800E3468(char *arg0, f32 *arg1, char *arg2) {
     v[1] -= *(f32 *)(arg0 + 0x34);
     v[2] = 0.0f;
     len = PSVECMag(v);
+    sx = x;
+    sy = y;
     GXPeekZ(x, y, &z);
     if (z < ref && __abs((s32)(z - ref)) > 1000) {
         res -= 0.1f;
     }
     r = len / 2.0f;
-    sx = x;
-    sy = y;
-    for (i = 0; i < 4; i++) {
-        ang = i * 0x4000 + 0x2000;
-        k = (ang + 2) >> 2;
-        px = sx + (s16)(r * lbl_801FF46C[(k + 0x1000) & 0x3FFF]);
-        py = sy + (s16)(r * lbl_801FF46C[k & 0x3FFF]);
+    for (i = 0, ang = 0x2000; i < 4; i++, ang += 0x4000) {
+        s32 k = (ang + 2) >> 2;
+        s16 px = sx + (s16)(r * lbl_801FF46C[(k + 0x1000) & 0x3FFF]);
+        s16 py = sy + (s16)(r * lbl_801FF46C[k & 0x3FFF]);
         if (px < *(f32 *)(arg2 + 0xC) || px > *(f32 *)(arg2 + 0x10) || py < *(f32 *)(arg2 + 0x14) || py > *(f32 *)(arg2 + 0x18)) {
             res -= 0.075f;
         } else {
@@ -3464,11 +3456,10 @@ f32 fn_800E3468(char *arg0, f32 *arg1, char *arg2) {
             }
         }
     }
-    for (i = 0; i < 8; i++) {
-        ang = i * 0x2000;
-        k = (ang + 2) >> 2;
-        px = sx + (s16)(len * lbl_801FF46C[(k + 0x1000) & 0x3FFF]);
-        py = sy + (s16)(len * lbl_801FF46C[k & 0x3FFF]);
+    for (i = 0, ang = 0; i < 8; i++, ang += 0x2000) {
+        s32 k = (ang + 2) >> 2;
+        s16 px = sx + (s16)(len * lbl_801FF46C[(k + 0x1000) & 0x3FFF]);
+        s16 py = sy + (s16)(len * lbl_801FF46C[k & 0x3FFF]);
         if (px < *(f32 *)(arg2 + 0xC) || px > *(f32 *)(arg2 + 0x10) || py < *(f32 *)(arg2 + 0x14) || py > *(f32 *)(arg2 + 0x18)) {
             res -= 0.075f;
         } else {
