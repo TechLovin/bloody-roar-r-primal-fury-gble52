@@ -41,6 +41,18 @@ typedef struct L568 {
     u8 pad4[9];
     u8 f;
 } L568;
+typedef struct GObjProc568 {
+    struct GObjProc568 *next0;
+    u8 pad4[9];
+    u8 flag0:1;
+    u8 flag1:1;
+    u8 slot:2;
+    u8 rest:4;
+} GObjProc568;
+
+static inline s32 GObj_PrevProcSlot(s32 slot) {
+    return (slot == 0) ? 2 : slot - 1;
+}
 void __assert(void *, int, void *);
 typedef struct Q170 {
     u16 id; u8 idx; u8 b3; u8 pri; u8 b5; u8 b6; u8 b7;
@@ -124,7 +136,9 @@ Q170 *CreateGObj(s32 arg0, s32 id, s32 idx, s32 pri, Q170 *ref) {
     if ((u8)idx > lbl_801FFFC8) {
         __assert(lbl_801A7C68, 0xA8, lbl_801A7C74);
     }
-    t = n = HSD_ObjAlloc(lbl_801FC2E0);
+    t = HSD_ObjAlloc(lbl_801FC2E0);
+    n = t;
+    t = n;
     if (t == NULL) {
         return NULL;
     }
@@ -146,10 +160,10 @@ Q170 *CreateGObj(s32 arg0, s32 id, s32 idx, s32 pri, Q170 *ref) {
     n->x30 = 0;
     switch (arg0) {
     case 0:
-        GObj_PReorder((N163 *)t, (N163 *)GObj_FindPLinkLast(n));
+        GObj_PLinkLast(n);
         break;
     case 1:
-        GObj_PReorder((N163 *)t, (N163 *)GObj_FindPLinkFirst(n));
+        GObj_PLinkFirst(n);
         break;
     case 2:
         GObj_PReorder((N163 *)n, (N163 *)ref);
@@ -219,9 +233,7 @@ void fn_80162568(s32 arg0, Q568 *n, u8 idx, u8 pri, Q568 *ref) {
     extern s32 lbl_801FFFFC;
     extern void HSD_GObjProc_QueueProc(void *);
     extern void HSD_GObjProc_UnqueueProc(void *);
-    extern void GObj_PReorder(void *, void *);
 #define FL ((Fl388 *)lbl_801FC338)
-    s32 pad[2];
     L568 *head;
     L568 *p;
     L568 *nx;
@@ -263,62 +275,18 @@ void fn_80162568(s32 arg0, Q568 *n, u8 idx, u8 pri, Q568 *ref) {
     n->idx = idx;
     n->pri = pri;
     switch (arg0) {
-    case 0: {
-        Q568 *q = lbl_801FFFE8[n->idx];
-        while (q != NULL && q->pri > n->pri) {
-            q = q->prev;
-        }
-        GObj_PReorder(n, q);
+    case 0:
+        GObj_PLinkLast((Q170 *)n);
         break;
-    }
-    case 1: {
-        Q568 *q = lbl_801FFFEC[n->idx];
-        while (q != NULL && q->pri < n->pri) {
-            q = q->next;
-        }
-        if (q != NULL) {
-            q = q->prev;
-        } else {
-            q = lbl_801FFFE8[n->idx];
-        }
-        GObj_PReorder(n, q);
+    case 1:
+        GObj_PLinkFirst((Q170 *)n);
         break;
-    }
-    case 2: {
-        u8 i = n->idx;
-        n->prev = ref;
-        if (ref != NULL) {
-            n->next = ref->next;
-            ref->next = n;
-        } else {
-            n->next = lbl_801FFFEC[i];
-            lbl_801FFFEC[i] = n;
-        }
-        if (n->next != NULL) {
-            n->next->prev = n;
-        } else {
-            lbl_801FFFE8[i] = n;
-        }
+    case 2:
+        GObj_PReorder((N163 *)n, (N163 *)ref);
         break;
-    }
-    case 3: {
-        Q568 *r = ref->prev;
-        u8 i = n->idx;
-        n->prev = r;
-        if (r != NULL) {
-            n->next = r->next;
-            r->next = n;
-        } else {
-            n->next = lbl_801FFFEC[i];
-            lbl_801FFFEC[i] = n;
-        }
-        if (n->next != NULL) {
-            n->next->prev = n;
-        } else {
-            lbl_801FFFE8[i] = n;
-        }
+    case 3:
+        GObj_PReorder((N163 *)n, (N163 *)ref->prev);
         break;
-    }
     }
     s = lbl_801FFFFC;
     new_ = (s == 0) ? 2 : s - 1;
