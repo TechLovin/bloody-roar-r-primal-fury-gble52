@@ -102,6 +102,15 @@ typedef struct {
     u8 f58; u8 pad59[3];
     s32 f5C, pad60, f64, f68, f6C, f70;
 } S_8013D7D8;
+typedef struct TObjTev {
+    u8 color_op, alpha_op, color_bias, alpha_bias, color_scale, alpha_scale, color_clamp, alpha_clamp;
+    u8 color_in[4];
+    u8 alpha_in[4];
+    u8 konst[4];
+    u8 tev0[4];
+    u8 tev1[4];
+    u32 active;
+} TObjTev;
 s32 HSD_StateAssignTev(void);
 void HSD_SetupTevStage(S_8013D7D8 *);
 void hsdInitClassInfo(void *, void *, void *, void *, int, int);
