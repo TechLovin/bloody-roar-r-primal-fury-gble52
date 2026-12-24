@@ -154,6 +154,16 @@ static inline s32 prevSlot(s32 sel) {
     return sel;
 }
 
+static inline s32 prevVisibleSlot(s32 sel, u32 flags) {
+    do {
+        sel--;
+        if (sel < 0) {
+            sel = 17;
+        }
+    } while (sel <= 0 || SLOT_HIDDEN(sel, flags));
+    return sel;
+}
+
 /* GUESS: inlined twice in fn_80063D64 */
 static inline s32 placeSlots(O65 **items, s32 sel, Lbl80178CE8 *tbl) {
     s32 k;
@@ -690,7 +700,7 @@ s32 fn_8005CD64(u32 arg0) {
 }
 
 #pragma push
-#pragma opt_propagation off
+#pragma opt_propagation on
 s32 fn_8005D224(s32 arg0) {
     extern s16 lbl_801AC6B0[];
     extern s16 lbl_801AA12C[];
