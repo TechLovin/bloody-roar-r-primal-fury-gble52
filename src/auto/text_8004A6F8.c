@@ -94,7 +94,29 @@ typedef struct {
 #define va_start_(ap, fmt) __builtin_va_info(&ap)
 
 typedef struct SelectWork { u8 pad0[0x34]; s32 unk_34; s32 unk_38; u8 pad3C[0x10C]; } SelectWork;
-typedef struct GSt { s32 pad0[4]; s32 f10; u8 pad14[0x40]; s32 f54; u8 pad58[0x60C]; SelectWork *f664; } GSt;
+typedef struct GStPlayer {
+    u16 flags;
+    u8 pad2[8];
+    s16 fA;
+    s16 fC;
+    u8 padE[0x56];
+    s32 f64[9];
+    s32 f88[9];
+    u8 padAC[0xC4];
+} GStPlayer;
+typedef struct GSt {
+    s32 pad0[4];
+    s32 f10;
+    u8 pad14[0x1C];
+    s32 f30;
+    s32 f34;
+    u8 pad38[0x1C];
+    s32 f54;
+    s32 f58;
+    u8 pad5C[0x48];
+    GStPlayer players[4];
+    SelectWork *f664;
+} GSt;
 extern GSt lbl_801AAFF8;
 extern u32 lbl_801A8C34[];
 void *fn_8006C780(s32 arg0, s32 arg1, s32 arg2);
