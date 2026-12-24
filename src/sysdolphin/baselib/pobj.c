@@ -1135,6 +1135,24 @@ void SetupRigidModelMtx(s32 arg0, s32 arg1, s32 arg2) {
     }
 }
 
+static inline BOOL HSD_JObjMtxIsDirty(O91E0b *jobj) {
+    BOOL result;
+    if (jobj == NULL) {
+        __assert(&lbl_801FF130, 0x232, &lbl_801FF138);
+    }
+    result = FALSE;
+    if (!(jobj->flags & 0x800000) && (jobj->flags & 0x40)) {
+        result = TRUE;
+    }
+    return result;
+}
+
+static inline void HSD_JObjSetupMatrix(O91E0b *jobj) {
+    if (jobj != NULL && HSD_JObjMtxIsDirty(jobj)) {
+        HSD_JObjSetupMatrixSub(jobj);
+    }
+}
+
 void SetupSharedVtxModelMtx(O91E0 *arg0, void *arg1, s32 arg2) {
     extern G9A28 lbl_801F9A28;
     extern s32 lbl_801A7120[];
