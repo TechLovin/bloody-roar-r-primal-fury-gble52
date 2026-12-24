@@ -35,6 +35,60 @@ void fn_800B7A10(f32 *out, f32 *in);
 typedef union { u8 u8; u16 u16; u32 u32; f32 f32; } GXWGPipeF;
 extern volatile GXWGPipeF GXWGFifoF : 0xCC008000;
 
+/* Descriptors for the debug cube (0x80189460) and the ground grid (0x8018968C). */
+typedef struct { s8 x, y, z; } S8Vtx;
+typedef struct { f32 x, y, z; } GridVtx;
+typedef struct { s32 attr; s32 attr_type; s32 comp_cnt; s32 comp_type; u8 frac; u16 stride; void *vertex; } VtxDescList98;
+typedef struct { u32 ambient; u32 diffuse; u32 specular; f32 alpha; f32 shininess; } MaterialDesc98;
+typedef struct { char *class_name; void *next; VtxDescList98 *verts; u16 flags; u16 n_display; void *display; void *u; } PObjDesc98;
+typedef struct { char *class_name; u32 rendermode; void *texdesc; MaterialDesc98 *mat; void *renderdesc; void *pedesc; } MObjDesc98;
+typedef struct { char *class_name; void *next; MObjDesc98 *mobjdesc; PObjDesc98 *pobjdesc; } DObjDesc98;
+typedef struct { char *class_name; u32 flags; void *child; void *next; DObjDesc98 *dobjdesc; f32 rotation[3]; f32 scale[3]; f32 position[3]; void *mtx; void *robjdesc; } JObjDesc98;
+
+static S8Vtx sCubePos[14] __attribute__((aligned(32))) = {
+    { -100, 100, 100 }, { 100, 100, 100 }, { -100, -100, 100 }, { 100, -100, 100 }, { 100, -100, -100 },
+    { 100, 100, 100 }, { 100, 100, -100 }, { -100, 100, 100 }, { -100, 100, -100 }, { -100, -100, 100 },
+    { -100, -100, -100 }, { 100, -100, -100 }, { -100, 100, -100 }, { 100, 100, -100 }
+};
+static S8Vtx sCubeNrm[14] __attribute__((aligned(32))) = {
+    { 1, 0, 0 }, { -1, 0, 0 }, { 0, 1, 0 }, { 0, -1, 0 }, { 0, 0, 1 }, { 0, 0, -1 }, { 1, 0, 0 },
+    { -1, 0, 0 }, { 0, 1, 0 }, { 0, -1, 0 }, { 0, 0, 1 }, { 0, 0, -1 }, { 1, 0, 0 }, { -1, 0, 0 }
+};
+static u32 sCubeClr[14] __attribute__((aligned(32))) = {
+    0xFF000080, 0xFF000080, 0xFF000080, 0xFF000080, 0x80000080, 0xFF000080, 0x80000080,
+    0xFF000080, 0x80000080, 0xFF000080, 0x80000080, 0x80000080, 0x80000080, 0x80000080
+};
+static S8Vtx sSmallCubePos[14] __attribute__((aligned(32))) = {
+    { -50, 50, 50 }, { 50, 50, 50 }, { -50, -50, 50 }, { 50, -50, 50 }, { 50, -50, -50 },
+    { 50, 50, 50 }, { 50, 50, -50 }, { -50, 50, 50 }, { -50, 50, -50 }, { -50, -50, 50 },
+    { -50, -50, -50 }, { 50, -50, -50 }, { -50, 50, -50 }, { 50, 50, -50 }
+};
+static u32 sSmallCubeClr[14] __attribute__((aligned(32))) = {
+    0x00FF0080, 0x00FF0080, 0x00FF0080, 0x00FF0080, 0x00800080, 0x00FF0080, 0x00800080,
+    0x00FF0080, 0x00800080, 0x00FF0080, 0x00800080, 0x00800080, 0x00800080, 0x00800080
+};
+static VtxDescList98 sCubeVtxDesc[4] = {
+    { 9, 2, 1, 1, 0, 3, sCubePos },
+    { 10, 2, 0, 1, 0, 3, sCubeNrm },
+    { 11, 2, 1, 5, 0, 4, sCubeClr },
+    { 0xFF, 2, 0, 4, 0, 0, NULL }
+};
+static MaterialDesc98 sCubeMaterial = { 0x808080FF, 0x808080FF, 0x808080FF, 1.0f, 100.0f };
+static PObjDesc98 sCubePObjDesc = { NULL, NULL, sCubeVtxDesc, 0x8000, 0, NULL, NULL };
+static MObjDesc98 sCubeMObjDesc = { NULL, 2, NULL, &sCubeMaterial, NULL, NULL };
+static DObjDesc98 sCubeDObjDesc = { NULL, NULL, &sCubeMObjDesc, &sCubePObjDesc };
+static JObjDesc98 sCubeJObjDesc = {
+    NULL, 0x40000, NULL, NULL, &sCubeDObjDesc, { 0.0f, 0.0f, 0.0f }, { 1.0f, 1.0f, 1.0f }, { 0.0f, 0.0f, 0.0f }, NULL, NULL
+};
+static VtxDescList98 sGridVtxDesc[4] = {
+    { 9, 3, 1, 4, 0, 12, NULL },
+    { 10, 3, 0, 1, 0, 3, NULL },
+    { 11, 3, 1, 5, 0, 4, NULL },
+    { 0xFF, 2, 0, 4, 0, 0, NULL }
+};
+static MaterialDesc98 sGridMaterial = { 0x808080FF, 0x808080FF, 0x808080FF, 0.5f, 50.0f };
+static PObjDesc98 sGridPObjDesc = { NULL, NULL, sGridVtxDesc, 0, 0, NULL, NULL };
+
 static inline void GXPosition3f32_(f32 x, f32 y, f32 z) {
     GXWGFifoF.f32 = x;
     GXWGFifoF.f32 = y;
@@ -785,18 +839,15 @@ void fn_800981B4(void) {
 }
 
 void fn_80098540(s32 arg0, s32 arg1) {
+    typedef struct { f32 x, y, z; } GridVtx;
     extern s32 __OSCurrHeap;
     extern s32 lbl_801FF6A8;
     extern s32 lbl_801FF6B4;
     extern u32 lbl_801FF6B8;
-    extern f32 *lbl_801FF6BC;
+    extern GridVtx *lbl_801FF6BC;
     extern u8 *lbl_801FF6C0;
     extern s32 *lbl_801FF6C4;
-    extern f32 lbl_80200FA8;
-    extern f32 lbl_80201068;
-    extern f32 lbl_8020106C;
-    extern f32 lbl_80201070;
-    extern u8 lbl_80189460[];
+    extern char lbl_80189460[];
     s32 OSAllocFromHeap(s32, s32);
     void OSFreeToHeap(s32, s32);
     void GXBeginDisplayList(s32, s32);
@@ -804,34 +855,37 @@ void fn_80098540(s32 arg0, s32 arg1) {
     void GXCallDisplayList(s32, u32);
     void DCFlushRange(void *, s32);
     void DCInvalidateRange(void *, s32);
-    s32 i, j, k;
-    f32 z;
+    char *b = lbl_80189460;
+    s32 j, i, k, n;
+    s32 pad[2];
 
     switch (arg0) {
     case 0: case 1: case 2: case 4: case 5:
-        lbl_801FF6BC = (f32 *)OSAllocFromHeap(__OSCurrHeap, 0x1DE2C);
+        lbl_801FF6BC = (GridVtx *)OSAllocFromHeap(__OSCurrHeap, 0x1DE2C);
         lbl_801FF6C0 = (u8 *)OSAllocFromHeap(__OSCurrHeap, 0x778B);
         lbl_801FF6C4 = (s32 *)OSAllocFromHeap(__OSCurrHeap, 0x9F64);
         DCInvalidateRange(lbl_801FF6BC, 0x1DE2C);
         DCInvalidateRange(lbl_801FF6C0, 0x778B);
         DCInvalidateRange(lbl_801FF6C4, 0x9F64);
         lbl_801FF6A8 = (s32)lbl_801FF6BC + 0x40000000;
+        n = 0;
         k = 0;
         for (i = 0; i < 0x65; i++) {
-            z = -(lbl_80201068 * (f32)i - lbl_8020106C);
-            for (j = 0; j < 0x65; j++, k++) {
-                lbl_801FF6BC[k * 3] = lbl_80201068 * (f32)j + lbl_80201070;
-                lbl_801FF6BC[k * 3 + 1] = lbl_80200FA8;
-                lbl_801FF6BC[k * 3 + 2] = z;
-                lbl_801FF6C0[k * 3] = 0;
-                lbl_801FF6C0[k * 3 + 1] = 1;
-                lbl_801FF6C0[k * 3 + 2] = 0;
+            for (j = 0; j < 0x65; j++) {
+                lbl_801FF6BC[k].x = 100.0f * j + -5000.0f;
+                lbl_801FF6BC[k].y = 0.0f;
+                lbl_801FF6BC[k].z = -(100.0f * i - 5000.0f);
+                lbl_801FF6C0[n] = 0;
+                lbl_801FF6C0[n + 1] = 1;
+                lbl_801FF6C0[n + 2] = 0;
                 lbl_801FF6C4[k] = arg1;
+                n += 3;
+                k++;
             }
         }
-        *(void **)(lbl_80189460 + 0x240) = lbl_801FF6BC;
-        *(void **)(lbl_80189460 + 0x258) = lbl_801FF6C0;
-        *(void **)(lbl_80189460 + 0x270) = lbl_801FF6C4;
+        *(void **)(b + 0x240) = lbl_801FF6BC;
+        *(void **)(b + 0x258) = lbl_801FF6C0;
+        *(void **)(b + 0x270) = lbl_801FF6C4;
         DCFlushRange(lbl_801FF6BC, 0x1DE2C);
         DCFlushRange(lbl_801FF6C0, 0x778B);
         DCFlushRange(lbl_801FF6C4, 0x9F64);
@@ -841,8 +895,8 @@ void fn_80098540(s32 arg0, s32 arg1) {
         fn_800981B4();
         lbl_801FF6B8 = GXEndDisplayList();
         DCFlushRange((void *)lbl_801FF6B4, 0x4EEA0);
-        *(u16 *)(lbl_80189460 + 0x2AE) = lbl_801FF6B8 >> 5;
-        *(s32 *)(lbl_80189460 + 0x2B0) = lbl_801FF6B4;
+        *(u16 *)(b + 0x2AE) = lbl_801FF6B8 >> 5;
+        *(s32 *)(b + 0x2B0) = lbl_801FF6B4;
         break;
     case 6: case 7: case 8:
         GXCallDisplayList(lbl_801FF6B4, lbl_801FF6B8);
