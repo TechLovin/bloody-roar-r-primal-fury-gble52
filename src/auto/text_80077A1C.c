@@ -29,6 +29,72 @@ u32 *fn_8006CDC0(void *arg0, void *arg1, s32 **arg2, s32 **arg3, u32 *arg4);
 extern u32 *fn_8006CC18(void *, void *, s32 **, u32 *);
 extern u32 *fn_8006CDC0(void *, void *, s32 **, s32 **, u32 *);
 extern void fn_800C56D0(f32 *, f32 *);
+
+typedef struct Vec77A1C {
+    f32 x, y, z;
+} Vec77A1C;
+
+typedef struct JObj77A1C {
+    u8 pad0[0x44];
+    f32 mtx[3][4];
+} JObj77A1C;
+
+typedef struct MObj77A1C {
+    u8 pad0[0xC];
+    void *mat;
+} MObj77A1C;
+
+typedef struct DObj77A1C {
+    s32 unk0;
+    struct DObj77A1C *next;
+    MObj77A1C *mobj;
+} DObj77A1C;
+
+typedef struct Part77A1C {
+    u32 flags;
+    Vec77A1C unk4;
+    f32 unk10;
+    Vec77A1C unk14;
+    u8 pad20[0x14];
+    Vec77A1C unk34;
+    u8 pad40[0x68];
+    JObj77A1C *jobj;
+    s32 unkAC;
+    DObj77A1C *dobj;
+} Part77A1C;
+
+typedef struct Model77A1C {
+    u8 pad0[0x38];
+    Part77A1C *parts;
+    void *unk3C;
+    u8 pad40[0x38];
+    struct Model77A1C *unk78;
+} Model77A1C;
+
+static inline void mtxGetColumn(f32 (*mtx)[4], int col, Vec77A1C *v) {
+    v->x = mtx[0][col];
+    v->y = mtx[1][col];
+    v->z = mtx[2][col];
+}
+
+static inline void vecScale(Vec77A1C *v, f32 s) {
+    v->x *= s;
+    v->y *= s;
+    v->z *= s;
+}
+
+static inline void vecAdd(Vec77A1C *v, Vec77A1C *a) {
+    v->x += a->x;
+    v->y += a->y;
+    v->z += a->z;
+}
+
+static inline void vecSet(Vec77A1C *v, f32 x, f32 y, f32 z) {
+    v->x = x;
+    v->y = y;
+    v->z = z;
+}
+
 u32 *fn_80077A1C(void *a, void *b, u32 *c) {
     f32 *p54;
     f32 *p50;
