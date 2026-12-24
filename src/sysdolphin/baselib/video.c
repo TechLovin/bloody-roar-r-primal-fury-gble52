@@ -351,8 +351,26 @@ mid:
 }
 #pragma pop
 
-extern u8 lbl_801FF228;
-extern u8 lbl_801A6BE0[];
+static inline void HSD_VIDrawDoneXFB(s32 idx) {
+    s32 intr = OSDisableInterrupts();
+    if (HSD_VIData.xfb[idx].status != 3) {
+        __assert("video.c", 0x250, "_p->xfb[idx].status == HSD_VI_XFB_DRAWING");
+    }
+    HSD_VIData.xfb[idx].status = 4;
+    HSD_VIData.xfb[idx].vi_all = HSD_VIData.current;
+    HSD_VIData.current.chg_flag = 0;
+    OSRestoreInterrupts(intr);
+}
+
+static inline void HSD_VIWaitDoneXFB(s32 idx) {
+    s32 intr = OSDisableInterrupts();
+    if (HSD_VIData.xfb[idx].status != 4) {
+        __assert("video.c", 0x2D4, "_p->xfb[idx].status == HSD_VI_XFB_WAITDONE");
+    }
+    HSD_VIData.xfb[idx].status = (HSD_VISearchXFBByStatus(&HSD_VIData, 6) != -1) ? 5 : 6;
+    OSRestoreInterrupts(intr);
+}
+
 void fn_801502DC(void) {
     typedef struct { s32 w[22]; } S58;
     u8 *p = lbl_801F9AA0;
