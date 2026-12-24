@@ -1778,10 +1778,10 @@ static inline s32 decodeUOvfSym(BitReader *r, s32 overflow) {
     return sum;
 }
 
-static inline u32 getBit(BitReader *r) {
-    u32 value;
-    u32 result;
+static inline s32 getBit(BitReader *r) {
     s32 next;
+    u32 result;
+    u32 value;
     s32 bit = r->bits;
     if (bit < 0) {
         value = *r->ptr++;
@@ -1916,8 +1916,8 @@ void fn_80176BD4(Fn176Ctx **arg0, Fn176Plane *planes) {
         decodeRun(&state->procReader, &procCount);
     }
     if (state->typeReader.ptr != NULL) {
-        type = getBit(&state->typeReader) << 1;
-        type |= (s32)getBit(&state->typeReader);
+        s32 hi = getBit(&state->typeReader) << 1;
+        type = hi | getBit(&state->typeReader);
         decodeRun(&state->typeReader, &typeCount);
     }
     for (y = 0; y < ((Fn176Ctx *)arg0)->h; y += 8) {
