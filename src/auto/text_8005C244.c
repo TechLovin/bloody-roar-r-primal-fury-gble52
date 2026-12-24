@@ -3520,7 +3520,6 @@ s32 fn_8006AC4C(u8 *arg0, s32 arg1) {
     extern s32 fn_8006B6AC(u8 *, s32);
     extern s16 lbl_801AC798[];
     Menu69DF4 *m = (Menu69DF4 *)(arg0 + 0xAC);
-    u32 *g;
     Item60 *it;
     int n;
     int i;
@@ -3542,16 +3541,14 @@ s32 fn_8006AC4C(u8 *arg0, s32 arg1) {
         it->f24 = 0x14;
         it->f8 |= 0x02000000;
         it->f4 &= 0xFFFEFFFF;
-        g = (u32 *)lbl_801AA12C;
-        n = 1;
-        for (i = 1; i < 10; i++) {
-            if (i == 2 && !(g[10] & 7)) continue;
-            if (i == 3 && !(g[10] & 0x38)) continue;
-            if (i == 4 && !(g[10] & 0xC0)) continue;
-            if (i == 5 && !(g[10] & 0x100)) continue;
-            if (i == 6 && !(g[10] & 0x200)) continue;
-            if (i == 8 && !(g[10] & 0x3800)) continue;
-            if (i == 7 && !(g[10] & 0x400)) continue;
+        for (i = n = 1; i < 10; i++) {
+            if (i == 2 && !(((u32 *)lbl_801AA12C)[0x28 / 4] & 7)) continue;
+            if (i == 3 && !(((u32 *)lbl_801AA12C)[0x28 / 4] & 0x38)) continue;
+            if (i == 4 && !(((u32 *)lbl_801AA12C)[0x28 / 4] & 0xC0)) continue;
+            if (i == 5 && !(((u32 *)lbl_801AA12C)[0x28 / 4] & 0x100)) continue;
+            if (i == 6 && !(((u32 *)lbl_801AA12C)[0x28 / 4] & 0x200)) continue;
+            if (i == 8 && !(((u32 *)lbl_801AA12C)[0x28 / 4] & 0x3800)) continue;
+            if (i == 7 && !(((u32 *)lbl_801AA12C)[0x28 / 4] & 0x400)) continue;
             it = m->items[i];
             it->f64 = 0x12;
             it->f6C = 0x12;
