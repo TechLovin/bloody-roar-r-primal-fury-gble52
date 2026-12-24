@@ -98,16 +98,12 @@ s32 fn_80007B64(s32 arg0);
 int fn_8000865C(void);
 s32 fn_8000C738(void);
 void fn_8000A130(char *arg0);
+static inline void timeToCalendar(OSTime time, OSCalendarTime *td) {
+    OSTicksToCalendarTime(time, td);
+}
+
 static inline void getCalendarTime(OSCalendarTime *td) {
-    OSTicksToCalendarTime(OSGetTime(), td);
-}
-
-static inline char *getPad(s32 no) {
-    return (char *)lbl_801A8C74[no];
-}
-
-static inline void dispPad(s32 no) {
-    fn_8000A130(getPad(no));
+    timeToCalendar(OSGetTime(), td);
 }
 
 s32 fn_8005AD58(u8 *arg0, u16 arg1) {
