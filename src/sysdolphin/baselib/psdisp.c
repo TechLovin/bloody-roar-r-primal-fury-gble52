@@ -445,8 +445,18 @@ static inline void getVtxColor(HSD_Particle *p, GXColor *color) {
             (p)->appsrt->status = 2;                                                                        \
         }                                                                                                   \
         PSMTXConcat(viewMtx, (p)->appsrt->mtx, (p)->appsrt->mmtx);                                          \
-        (p)->appsrt->size_x = vecLength((p)->appsrt->mmtx[0][0], (p)->appsrt->mmtx[1][0], (p)->appsrt->mmtx[2][0]); \
-        (p)->appsrt->size_y = vecLength((p)->appsrt->mmtx[0][1], (p)->appsrt->mmtx[1][1], (p)->appsrt->mmtx[2][1]); \
+        {                                                                                                   \
+            f32 xx = (p)->appsrt->mmtx[0][0] * (p)->appsrt->mmtx[0][0];                                     \
+            f32 yy = (p)->appsrt->mmtx[1][0] * (p)->appsrt->mmtx[1][0];                                     \
+            f32 zz = (p)->appsrt->mmtx[2][0] * (p)->appsrt->mmtx[2][0];                                     \
+            (p)->appsrt->size_x = sqrtf(xx + yy + zz);                                                      \
+        }                                                                                                   \
+        {                                                                                                   \
+            f32 xx = (p)->appsrt->mmtx[0][1] * (p)->appsrt->mmtx[0][1];                                     \
+            f32 yy = (p)->appsrt->mmtx[1][1] * (p)->appsrt->mmtx[1][1];                                     \
+            f32 zz = (p)->appsrt->mmtx[2][1] * (p)->appsrt->mmtx[2][1];                                     \
+            (p)->appsrt->size_y = sqrtf(xx + yy + zz);                                                      \
+        }                                                                                                   \
         if ((p)->appsrt->billboard) {                                                                       \
             PSMTXIdentity(tmp);                                                                             \
             (tmp)[0][3] = (p)->appsrt->translate.x;                                                         \
