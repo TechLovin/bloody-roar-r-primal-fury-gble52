@@ -328,7 +328,7 @@ static u32 FObjLoadWait(HSD_FObj *fobj) {
     HSD_FObjSetState(fobj, 2);
     return 2;
 }
-static u32 FObjAnimSPL0(HSD_FObj *fobj) {
+static inline u32 FObjAnimSPL0(HSD_FObj *fobj) {
     u32 st = HSD_FObjGetState(fobj);
 
     HSD_ASSERT(0x1A7, st == FOBJ_LOAD_DATA0 || st == FOBJ_LOAD_DATA);
@@ -444,7 +444,7 @@ void HSD_FObjInterpretAnim(void *arg0, s32 arg1, s32 arg2, f32 rate) {
         case 4:
             if (fobj->fterm <= fobj->time) {
                 fterm = fobj->fterm;
-                fobj->time -= fobj->fterm;
+                fobj->time -= fterm;
                 state = HSD_FObjSetState(fobj, 3);
                 break;
             }
