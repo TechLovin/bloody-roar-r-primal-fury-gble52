@@ -61,7 +61,7 @@ static inline void splGetBezierPoint(SplineVec *out, SplineVec *cv, f32 u) {
     out->z = cv[3].z * c3 + (cv[2].z * c2 + (cv[0].z * c0 + cv[1].z * c1));
 }
 
-static inline void splGetBSplinePoint(SplineVec *out, SplineVec *cv, f32 u) {
+static void splGetBSplinePoint(SplineVec *out, SplineVec *cv, f32 u) {
     f32 u2 = u * u;
     f32 v = 1.0f - u;
     f32 u3 = u2 * u;
