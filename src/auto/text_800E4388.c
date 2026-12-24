@@ -18,21 +18,23 @@ extern f64 lbl_80201550;
 extern f64 lbl_80201558;
 extern u32 HSD_Rand();
 
+/* Length of segment i, measured the first time it is needed. */
 static inline f32 segLen_E61FC(FxSegA *a, s32 i) {
     f32 v[6];
+    f32 *p;
     f32 l = a->lens[i];
-    if (lbl_80201504 == l) {
-        f32 *p = a->nodes[i];
-        f32 *q;
-        v[0] = p[3]; v[1] = p[7]; v[2] = p[11];
-        q = a->nodes[i + 1];
-        v[3] = q[3]; v[4] = q[7]; v[5] = q[11];
-        v[0] = v[3] - v[0];
-        v[1] = v[4] - v[1];
-        v[2] = v[5] - v[2];
-        l = PSVECMag(v);
-        a->lens[i] = l;
+    if (0.0f != l) {
+        return l;
     }
+    p = a->nodes[i];
+    v[0] = p[3]; v[1] = p[7]; v[2] = p[11];
+    p = a->nodes[i + 1];
+    v[3] = p[3]; v[4] = p[7]; v[5] = p[11];
+    v[0] = v[3] - v[0];
+    v[1] = v[4] - v[1];
+    v[2] = v[5] - v[2];
+    l = PSVECMag(v);
+    a->lens[i] = l;
     return l;
 }
 
