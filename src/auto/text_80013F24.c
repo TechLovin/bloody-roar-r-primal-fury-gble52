@@ -82,7 +82,7 @@ static inline void V4Lerp_800160D4(V4_80015F44 *out, V4_80015F44 *a, V4_80015F44
 }
 
 typedef struct { u8 pad0[6]; s16 count; u8 pad8[8]; f32 *times; u16 *data; } Trk_800160D4;
-typedef struct { u32 flags; s32 idx; f32 time; Trk_800160D4 *trk; V4_80015F44 cur; void (*cb)(V4_80015F44 *, f32); s32 stride; V4_80015F44 *out; } Anim_800160D4;
+typedef struct { u32 flags; s32 idx; f32 time; Trk_800160D4 *trk; V4_80015F44 cur; void (*cb)(); s32 stride; V4_80015F44 *out; } Anim_800160D4;
 typedef struct { f32 x, y, z; } V3_8001295C;
 
 static inline void V3Cross_80015538(V3_8001295C *a, V3_8001295C *b, V3_8001295C *out) {
@@ -964,29 +964,26 @@ void fn_800160D0(void) {
 
 void fn_800160D4(void *arg0, f32 t, f32 t1, f32 t0) {
     Anim_800160D4 *a = arg0;
-    u32 fl;
+    V4_80015F44 v;
+    s32 i;
+    s32 n;
+    f32 r;
     Trk_800160D4 *trk;
-    s32 pad[2];
-    fl = a->flags;
+    u32 flags;
+
+    flags = a->flags;
     trk = a->trk;
-    if (fl & 2) {
-        V4_80015F44 v;
-        f32 r;
+    if (flags & 2) {
         if (lbl_802002A0 == t1) {
-            V4_80015F44 *o = a->out;
-            a->flags = fl & ~2;
-            a->cur.x = o->x;
-            a->cur.y = o->y;
-            a->cur.z = o->z;
-            a->cur.w = o->w;
+            a->flags = flags & ~2;
+            V4Copy_800160D4(&a->cur, a->out);
         } else {
-            s32 n = trk->count;
+            n = trk->count;
             if (trk->times[n - 1] <= t1) {
                 ldp_80015F44(&v, (u16 *)((u8 *)trk->data + (n - 1) * a->stride));
             } else if (trk->times[0] >= t1) {
                 ldp_80015F44(&v, trk->data);
             } else {
-                s32 i;
                 for (i = 0; i < n - 1; i++) {
                     if (t1 == trk->times[i]) {
                         ldp_80015F44(&v, (u16 *)((u8 *)trk->data + i * a->stride));
@@ -1003,78 +1000,61 @@ void fn_800160D4(void *arg0, f32 t, f32 t1, f32 t0) {
                 }
             }
             r = (t - t0) / (t1 - t0);
-            a->out->x = r * (v.x - a->cur.x) + a->cur.x;
-            a->out->y = r * (v.y - a->cur.y) + a->cur.y;
-            a->out->z = r * (v.z - a->cur.z) + a->cur.z;
-            a->out->w = r * (v.w - a->cur.w) + a->cur.w;
+            V4Lerp_800160D4(a->out, &a->cur, &v, r);
             return;
         }
     }
-    {
-        s32 n = trk->count;
-        if (trk->times[n - 1] <= t) {
-            ldp_80015F44(a->out, (u16 *)((u8 *)trk->data + (n - 1) * a->stride));
-            a->cur.x = a->out->x;
-            a->cur.y = a->out->y;
-            a->cur.z = a->out->z;
-            a->cur.w = a->out->w;
-            return;
-        }
-        if (trk->times[0] >= t) {
-            ldp_80015F44(a->out, trk->data);
-            a->cur.x = a->out->x;
-            a->cur.y = a->out->y;
-            a->cur.z = a->out->z;
-            a->cur.w = a->out->w;
-            return;
-        }
-        {
-            s32 i = a->idx;
-            if (trk->times[i] <= t) {
-                for (; i < n - 1; i++) {
-                    if (t == trk->times[i]) {
-                        a->idx = i;
-                        ldp_80015F44(&a->cur, (u16 *)((u8 *)trk->data + i * a->stride));
-                        break;
-                    }
-                    if (t == trk->times[i + 1]) {
-                        a->idx = i;
-                        ldp_80015F44(&a->cur, (u16 *)((u8 *)trk->data + (i + 1) * a->stride));
-                        break;
-                    }
-                    if (trk->times[i + 1] > t) {
-                        a->idx = i;
-                        a->cb(&a->cur, t);
-                        break;
-                    }
-                }
-            } else {
-                i--;
-                for (; i >= 0; i--) {
-                    if (t == trk->times[i]) {
-                        a->idx = i;
-                        ldp_80015F44(&a->cur, (u16 *)((u8 *)trk->data + i * a->stride));
-                        break;
-                    }
-                    if (t == trk->times[i + 1]) {
-                        a->idx = i;
-                        ldp_80015F44(&a->cur, (u16 *)((u8 *)trk->data + (i + 1) * a->stride));
-                        break;
-                    }
-                    if (trk->times[i] < t) {
-                        a->idx = i;
-                        a->cb(&a->cur, t);
-                        break;
-                    }
-                }
+    n = trk->count;
+    if (trk->times[n - 1] <= t) {
+        ldp_80015F44(a->out, (u16 *)((u8 *)trk->data + (n - 1) * a->stride));
+        V4Copy_800160D4(&a->cur, a->out);
+        return;
+    }
+    if (trk->times[0] >= t) {
+        ldp_80015F44(a->out, trk->data);
+        V4Copy_800160D4(&a->cur, a->out);
+        return;
+    }
+    i = a->idx;
+    if (trk->times[i] <= t) {
+        for (; i < n - 1; i++) {
+            if (t == trk->times[i]) {
+                a->idx = i;
+                ldp_80015F44(&a->cur, (u16 *)((u8 *)trk->data + i * a->stride));
+                break;
+            }
+            if (t == trk->times[i + 1]) {
+                a->idx = i;
+                ldp_80015F44(&a->cur, (u16 *)((u8 *)trk->data + (i + 1) * a->stride));
+                break;
+            }
+            if (trk->times[i + 1] > t) {
+                a->idx = i;
+                a->cb(&a->cur, t);
+                break;
             }
         }
-        a->time = t;
-        a->out->x = a->cur.x;
-        a->out->y = a->cur.y;
-        a->out->z = a->cur.z;
-        a->out->w = a->cur.w;
+    } else {
+        for (i--; i >= 0; i--) {
+            if (t == trk->times[i]) {
+                a->idx = i;
+                ldp_80015F44(&a->cur, (u16 *)((u8 *)trk->data + i * a->stride));
+                break;
+            }
+            if (t == trk->times[i + 1]) {
+                a->idx = i;
+                ldp_80015F44(&a->cur, (u16 *)((u8 *)trk->data + (i + 1) * a->stride));
+                break;
+            }
+            if (trk->times[i] < t) {
+                a->idx = i;
+                a->cb(&a->cur, t);
+                break;
+            }
+        }
     }
+    a->time = t;
+    V4Copy_800160D4(a->out, &a->cur);
 }
 
 void fn_800167D4(BlendObj *o, s32 idx, f32 a, f32 b, f32 c) {
