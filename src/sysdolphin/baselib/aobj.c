@@ -418,19 +418,6 @@ typedef struct AnimCObj {
 } AnimCObj;
 typedef struct AnimFog { char pad0[0x1C]; void *aobj; } AnimFog;
 
-static inline void MObjForeachAnim(FBNode *mobj, s32 mask, s32 func, s32 type, s32 arg) {
-    if (mobj != NULL) {
-        if ((mask & 0x80) && mobj->f14 != NULL) callbackForeachFunc(mobj->f14, mobj, 8, func, type, arg);
-        TObjForeachAnim(mobj->child, mask, func, type, arg);
-    }
-}
-
-static inline void PObjForeachAnim(FBNode *pobj, s32 mask, s32 func, s32 type, s32 arg) {
-    for (; pobj != NULL; pobj = pobj->next) {
-        if ((mask & 0x100) && pobj->f18 != NULL) callbackForeachFunc(pobj->f18, pobj, 9, func, type, arg);
-    }
-}
-
 static inline void WObjForeachAnim(AnimWObj *wobj, s32 mask, s32 func, s32 type, s32 arg) {
     if (wobj != NULL) {
         if ((mask & 0x800) && wobj->aobj != NULL) callbackForeachFunc(wobj->aobj, wobj, 12, func, type, arg);
