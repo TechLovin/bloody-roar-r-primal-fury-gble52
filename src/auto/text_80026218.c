@@ -106,13 +106,15 @@ static inline s32 isSelected80026(St80026 *s, u8 *arg0) {
     return 0;
 }
 
-static inline s32 searchEntry80026(St80026 *s, u32 *arg0) {
+static inline s32 searchEntry80026(u32 *s, u32 *arg0) {
     extern s32 lbl_801FDE9C;
     s32 i;
-    if (lbl_801FDE9C >= 0 && (s->fC & 2)) {
-        s->fC |= 4;
-        for (i = 0; i < s->f18; i++) {
-            if (((u32 *)s->w)[i] == (u32)arg0) {
+    s32 n;
+    if (lbl_801FDE9C >= 0 && (s[3] & 2)) {
+        s[3] |= 4;
+        n = s[6];
+        for (i = 0; i < n; i++, s++) {
+            if (s[8] == (u32)arg0) {
                 return i + 1;
             }
         }
@@ -1724,6 +1726,7 @@ void fn_8002970C(u8 *arg0, void *arg1, u32 *arg2) {
     char nameB[16];
     u8 *p = *(u8 **)(*(u8 **)(arg0 + 0x10) + 0x38);
     s32 a, b;
+    s32 r;
     s32 t;
     char *f = lbl_8017D658;
 
@@ -1774,37 +1777,37 @@ void fn_8002970C(u8 *arg0, void *arg1, u32 *arg2) {
                 break;
             }
             appendText80026(s, buf);
-        } else {
-            s32 r = searchEntry80026(s, arg2);
-            if (r != 0) {
-                if (r > 0) {
-                    switch (t) {
-                    case 0:
-                        sprintf(buf, f + 0x720, nameA);
-                        break;
-                    case 1:
-                        sprintf(buf, f + 0x730, nameA);
-                        break;
-                    case 2:
-                        sprintf(buf, f + 0x740, nameB);
-                        break;
-                    case 3:
-                        sprintf(buf, f + 0x750, nameB);
-                        break;
-                    case 4:
-                        sprintf(buf, f + 0x760);
-                        break;
-                    case 5:
-                        sprintf(buf, f + 0x76C);
-                        break;
-                    case 6:
-                        sprintf(buf, f + 0x77C);
-                        break;
-                    }
+            return;
+        }
+        r = findEntry80026(arg2);
+        if (r != 0) {
+            if (r > 0) {
+                switch (t) {
+                case 0:
+                    sprintf(buf, f + 0x720, nameA);
+                    break;
+                case 1:
+                    sprintf(buf, f + 0x730, nameA);
+                    break;
+                case 2:
+                    sprintf(buf, f + 0x740, nameB);
+                    break;
+                case 3:
+                    sprintf(buf, f + 0x750, nameB);
+                    break;
+                case 4:
+                    sprintf(buf, f + 0x760);
+                    break;
+                case 5:
+                    sprintf(buf, f + 0x76C);
+                    break;
+                case 6:
+                    sprintf(buf, f + 0x77C);
+                    break;
                 }
-            } else {
-                fn_80026218((u32)arg2);
             }
+        } else {
+            fn_80026218((u32)arg2);
         }
     }
 }
@@ -1814,8 +1817,8 @@ void fn_80029AC0(u8 *arg0, void *arg1, u32 *arg2) {
     extern char lbl_8017D658[];
     extern int sprintf(char *, char *, ...);
     St80026 *s = &lbl_801AB6B0;
-    s32 *fl = &s->fC;
     char *f = lbl_8017D658;
+    s32 *fl = &lbl_801AB6B0.fC;
     char buf[0x80];
     s32 x, y;
     s32 t;
