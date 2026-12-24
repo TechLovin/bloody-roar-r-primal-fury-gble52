@@ -869,9 +869,9 @@ void fn_80098540(s32 arg0, s32 arg1) {
         k = 0;
         for (i = 0; i < 0x65; i++) {
             for (j = 0; j < 0x65; j++) {
-                lbl_801FF6BC[k].x = gridOffset(j) + -5000.0f;
+                lbl_801FF6BC[k].x = 100.0f * j + -5000.0f;
                 lbl_801FF6BC[k].y = 0.0f;
-                lbl_801FF6BC[k].z = -(gridOffset(i) - 5000.0f);
+                lbl_801FF6BC[k].z = -(100.0f * i - 5000.0f);
                 lbl_801FF6C0[n] = 0;
                 lbl_801FF6C0[n + 1] = 1;
                 lbl_801FF6C0[n + 2] = 0;
@@ -1008,6 +1008,27 @@ void fn_80098D20(u8 *arg0, Out98 *arg1) {
         arg1->arr = 0;
     }
 }
+
+/* initial values of the locals in fn_80098E58, one group per debug primitive (part of lbl_80179DA8) */
+typedef struct { GridVtx v[5]; } Fan98E58;
+typedef struct { u32 c[5]; } FanColors98E58;
+typedef struct { f32 st[4][2]; } SpriteUV98E58;
+typedef struct { GridVtx v[10]; } Strip98E58;
+typedef struct { u32 c[10]; } StripColors98E58;
+typedef struct {
+    u8 pad0[0x1AC];
+    GridVtx lineStart;
+    GridVtx lineEnd;
+    Fan98E58 fan;
+    FanColors98E58 fanColors;
+    GridVtx spritePos;
+    SpriteUV98E58 spriteUV;
+    Strip98E58 strip;
+    StripColors98E58 stripColors;
+    GridVtx boxMin;
+    GridVtx boxMax;
+    GridVtx centre;
+} PrimTable98E58;
 
 extern void fn_800085D0();
 s32 fn_80098E58(s32 *arg0, u32 arg1) {
