@@ -237,7 +237,6 @@ void drawBackgroundRect(void *arg0) {
     extern char lbl_801A6CF0[];
     struct S7120 { s32 a; s32 b; s32 c; s32 d; };
     extern struct S7120 lbl_801A7120;
-    extern f32 lbl_80201DC8, lbl_80201DCC;
     extern void HSD_ClearVtxDesc(void);
     extern void GXSetVtxDesc(s32, s32);
     extern void GXSetVtxAttrFmt(s32, s32, s32, s32, s32);
@@ -261,11 +260,11 @@ void drawBackgroundRect(void *arg0) {
     c = HSD_CObjGetLeft(obj);
     d = HSD_CObjGetRight(obj);
     e = HSD_CObjGetNear(obj);
-    a = a * lbl_80201DC8;
-    b = b * lbl_80201DC8;
-    c = c * lbl_80201DC8;
-    d = d * lbl_80201DC8;
-    e = e * lbl_80201DCC;
+    a *= 1.2f;
+    b *= 1.2f;
+    c *= 1.2f;
+    d *= 1.2f;
+    e *= -1.1f;
     GXBegin(0x80, 0, 4);
     *(volatile f32 *)0xCC008000 = c;
     *(volatile f32 *)0xCC008000 = a;
