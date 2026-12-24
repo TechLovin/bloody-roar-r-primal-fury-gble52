@@ -120,6 +120,29 @@ static inline s32 __init_check(void) {
     return r;
 }
 
+typedef struct {
+    s32 handle;
+    u32 pad3 : 3;
+    u32 flagw : 1;
+    u32 pad1 : 1;
+    u32 io : 2;
+    u32 kind : 3;
+    u32 orient : 2;
+    u32 pad2 : 1;
+    u32 flagb : 1;
+    u32 rest : 19;
+    u8 state : 3;
+    u8 pad5 : 5;
+    u8 pad9;
+    u8 error;
+    u8 padB;
+    s32 pos;
+    u8 *buf;
+    u32 bufsize;
+    u8 *ptr;
+    u32 cnt;
+} FwFile;
+
 void __prep_buffer(void *arg0);
 extern int __aborting;
 extern int atexit_curr_func_801FF8F4;
@@ -261,9 +284,6 @@ s32 __flush_buffer(FlushFile *f, s32 *arg1) {
     s32 n = f->unk20 - f->unk18;
     if (n != 0) {
         f->unk24 = n;
-        if (((f->flags5 >> 3) & 1) != 0) {
-            n = 0;
-        }
         r = f->unk3C(f->unk0, f->unk18, &f->unk24, f->unk44);
         if (arg1 != NULL) {
             *arg1 = f->unk24;
@@ -437,7 +457,7 @@ void fn_800ED27C(void *dst0, const void *src0, unsigned long n) {
     left_shift = src_offset << 3;
     right_shift = 32 - left_shift;
     ws = (unsigned long *)((unsigned char *)src0 + 1 - src_offset) - 1;
-    wd = (unsigned long *)((unsigned char *)dst0 - 3);
+    wd = (unsigned long *)((unsigned char *)dst0 + 1) - 1;
     v1 = *++ws;
     i = n >> 3;
     do {
@@ -623,8 +643,8 @@ s32 __pformatter(void *WriteProcP, void *WriteProcArgP, const char *format_str, 
     int chars_written;
     __va_list_struct *arg = argP;
     long long_num;
-    void *WriteProcArg = WriteProcArgP;
     void *WriteProc = WriteProcP;
+    void *WriteProcArg = WriteProcArgP;
     long long long_long_num;
     int num_chars;
     char *buff_ptr;
@@ -997,8 +1017,7 @@ zero:
     }
     while (digits != 0) {
         t = *(unsigned char *)--p + carry;
-        t -= '0';
-        c = t;
+        c = t - '0';
         if ((carry = (c > 9)) || c == 0) {
             digits--;
             continue;
@@ -1769,9 +1788,9 @@ f64 fn_800EF3C4(f64 x, f64 y) {
     p_h = y1 * t1;
     z = p_l + p_h;
     {
-    s32 e, m, zl, zh;
-    zh = __HI(z);
+    s32 zl, zh, m, e;
     zl = __LO(z);
+    zh = __HI(z);
     if (zh >= 0x40900000) {
         if (((zh - 0x40900000) | zl) != 0) {
             return sgn * 1.0e300 * 1.0e300;
