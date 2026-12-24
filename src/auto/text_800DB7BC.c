@@ -265,7 +265,7 @@ static inline void vtx_dfacc(u8 *p, s32 c, f32 u, f32 v) {
     W8_(0); W8_(0); W8_(0); W8_(c); W32_(u); W32_(v);
 }
 
-static inline void trail_vtx(f32 x, f32 y, f32 z, s32 a, f32 u, f32 v) {
+static inline void trail_vtx(f32 x, f32 y, f32 z, u8 a, f32 u, f32 v) {
     GXWGFifoF.f32 = x; GXWGFifoF.f32 = y; GXWGFifoF.f32 = z;
     GXWGFifoF.u8 = 0; GXWGFifoF.u8 = 0; GXWGFifoF.u8 = 0; GXWGFifoF.u8 = a;
     GXWGFifoF.f32 = u; GXWGFifoF.f32 = v;
