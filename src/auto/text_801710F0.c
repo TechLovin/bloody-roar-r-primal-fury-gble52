@@ -1825,7 +1825,7 @@ static inline void RawBlock(BasisCtx *ctx, u8 *dst, s32 stride, s32 plane) {
     dst[3] = table[((sum[n + 3] + dc) >> shift) + 0x80];
 
 /* 4x4 block made of one basis from the nest */
-static inline void SingleBasisBlock(BasisCtx *ctx, u8 *table, u8 *dst, s32 stride, u8 value, s32 plane) {
+static inline void SingleBasisBlock(BasisCtx *ctx, u8 *table, u8 *dst, s32 stride, s32 value, s32 plane) {
     s32 sum[16];
     s32 dc;
     u8 shift = ctx->dcShift;
