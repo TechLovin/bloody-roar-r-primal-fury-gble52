@@ -13285,7 +13285,6 @@ s32 fn_801090B4(u8 *status) {
     extern void *memset(void *, s32, u32);
     extern void fn_80108C70(void);
     extern void fn_801087AC(void);
-    extern u8 lbl_801D0E98[];
     extern u8 lbl_801FEF8C;
     extern s32 lbl_801FEF78;
     extern void (*lbl_801FEF88)(s32, void *, u32 *);
@@ -13296,9 +13295,11 @@ s32 fn_801090B4(u8 *status) {
     extern u32 lbl_801FFB38;
     s32 ints;
     s32 chan;
+    u32 pad;
     u32 data[2];
     u32 chanBit;
     u32 sr;
+    s32 chanShift;
     u32 motor;
 
     ints = OSDisableInterrupts();
