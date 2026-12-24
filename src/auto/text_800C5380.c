@@ -228,10 +228,6 @@ typedef struct PadEntry {
     u8 pad24[0x1C];
 } PadEntry;
 
-static inline u32 pad_trigger(s32 port) {
-    return ((PadEntry *)lbl_801A8C74)[port].unk20;
-}
-
 typedef struct FileMenu {
     char names[24][24];
     s32 depth;
@@ -1091,7 +1087,6 @@ void fn_800C6E84(void) {
 
 void fn_800C6F04(void *arg0) {
     extern char lbl_80198EC0[];
-    extern u8 lbl_801A8C74[];
     extern s32 lbl_801FEE3C;
     extern s32 lbl_801FEE40;
     extern char lbl_801FEE44[4];
@@ -1105,14 +1100,13 @@ void fn_800C6F04(void *arg0) {
     extern void DVDCloseDir(void *);
     extern void strcpy(void *, void *);
     char *data = lbl_80198EC0;
-    s32 n;
     FileMenu *menu = arg0;
     DVDDir dir;
     DVDDirEntry entry;
     char path[0x78];
     s32 color;
+    s32 n;
     s32 i;
-    C91Glob *pad;
 
     if (menu->selected != 0) {
         ((void (**)(FileMenu *))(data + 0x9B8))[menu->mode](menu);
@@ -1120,11 +1114,11 @@ void fn_800C6F04(void *arg0) {
     }
     fn_800087DC(0x140, 0x30);
     fn_80008AA0(0xFFFF00FF, data + 0x9C4, ((char (*)[12])(data + 0x994))[menu->mode]);
-    if (*(f32 *)(lbl_801A8C74 + 0x14) > 0.0f) {
-        menu->y += 10.0 * pow(*(f32 *)(lbl_801A8C74 + 0x14), lbl_801FEE3C);
+    if (((PadEntry *)lbl_801A8C74)->unk14 > 0.0f) {
+        menu->y += 10.0 * pow(((PadEntry *)lbl_801A8C74)->unk14, lbl_801FEE3C);
     }
-    if (*(f32 *)(lbl_801A8C74 + 0x18) > 0.0f) {
-        menu->y -= 10.0 * pow(*(f32 *)(lbl_801A8C74 + 0x18), lbl_801FEE40);
+    if (((PadEntry *)lbl_801A8C74)->unk18 > 0.0f) {
+        menu->y -= 10.0 * pow(((PadEntry *)lbl_801A8C74)->unk18, lbl_801FEE40);
     }
     fn_800087DC(0x1E, (s32)menu->y);
     memset(path, 0, 0x78);
@@ -1133,47 +1127,44 @@ void fn_800C6F04(void *arg0) {
         str_join(path, path, lbl_801FEE44);
     }
     fn_80008924(data + 0x9D4, path);
-    if (DVDOpenDir(path, &dir)) {
-        n = 0;
-    } else {
+    if (!DVDOpenDir(path, &dir)) {
         return;
     }
-    color = menu->cursor == n ? 0xFF4040FF : -1;
+    color = menu->cursor == 0 ? 0xFF4040FF : -1;
     if (menu->depth != 0) {
         fn_80008AA0(color, lbl_801FEE48);
-        if (menu->cursor == n && (((C91Glob *)lbl_801A8C74)->unk20 & 0x100)) {
+        if (menu->cursor == 0 && (((PadEntry *)lbl_801A8C74)->unk20 & 0x100)) {
             menu->depth--;
         }
-        if (((C91Glob *)lbl_801A8C74)->unk20 & 0x200) {
+        if (((PadEntry *)lbl_801A8C74)->unk20 & 0x200) {
             menu->depth--;
             menu->cursor = 0;
         }
     } else {
         fn_80008AA0(color, lbl_801FEE50);
     }
-    pad = (C91Glob *)lbl_801A8C74;
     for (n = 1; DVDReadDir(&dir, &entry); n++) {
         color = n == menu->cursor ? 0xFF4040FF : -1;
         if (entry.isDir == 1) {
             fn_80008AA0(color, lbl_801FEE58, entry.name);
-            if (n == menu->cursor && (pad->unk20 & 0x100)) {
+            if (n == menu->cursor && (((PadEntry *)lbl_801A8C74)->unk20 & 0x100)) {
                 menu->cursor = 0;
                 menu->depth++;
                 strcpy(menu->names[menu->depth], entry.name);
             }
         } else {
             fn_80008AA0(color, lbl_801FEE60, entry.name);
-            if (n == menu->cursor && (pad->unk20 & 0x100)) {
+            if (n == menu->cursor && (((PadEntry *)lbl_801A8C74)->unk20 & 0x100)) {
                 menu->selected = 1;
                 str_join(menu->path, path, entry.name);
             }
         }
     }
     menu->count = n - 1;
-    if (((C91Glob *)lbl_801A8C74)->unk20 & 8) {
+    if (((PadEntry *)lbl_801A8C74)->unk20 & 8) {
         menu->cursor--;
     }
-    if (((C91Glob *)lbl_801A8C74)->unk20 & 4) {
+    if (((PadEntry *)lbl_801A8C74)->unk20 & 4) {
         menu->cursor++;
     }
     if (menu->cursor < 0) {
@@ -1182,10 +1173,10 @@ void fn_800C6F04(void *arg0) {
     if (menu->cursor > menu->count) {
         menu->cursor = 0;
     }
-    if (((C91Glob *)lbl_801A8C74)->unk20 & 1) {
+    if (((PadEntry *)lbl_801A8C74)->unk20 & 1) {
         menu->mode--;
     }
-    if (((C91Glob *)lbl_801A8C74)->unk20 & 2) {
+    if (((PadEntry *)lbl_801A8C74)->unk20 & 2) {
         menu->mode++;
     }
     if (menu->mode < 0) {
