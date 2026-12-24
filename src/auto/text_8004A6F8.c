@@ -2011,13 +2011,20 @@ static inline void joinPlayers_800512BC(s32 *arg0) {
 typedef struct PadEnt_800512BC { u32 unk0; u32 unk4; u32 unk8; u8 padC[0x34]; } PadEnt_800512BC;
 typedef struct PadTable_800512BC { u8 pad0[0x20]; PadEnt_800512BC pads[4]; } PadTable_800512BC;
 
+static inline u32 getPadRepeat_800512BC(PadEnt_800512BC *pads, s32 no) {
+    return pads[no].unk0;
+}
+
+static inline u32 getPadTrigger_800512BC(Fn50F90Ent *ents, s32 no) {
+    return ents[no].unk28;
+}
+
 static inline s32 selectStage_800512BC(s32 *arg0) {
-    PadEnt_800512BC *pads = ((PadTable_800512BC *)lbl_801A8C74)->pads;
-    if (pads[arg0[13]].unk0 & 0x10008) {
+    if (getPadRepeat_800512BC(((PadTable_800512BC *)lbl_801A8C74)->pads, arg0[13]) & 0x10008) {
         fn_8008F5E8(0x300, 0, 0x7F00, 0);
         arg0[9]--;
     }
-    if (pads[arg0[13]].unk0 & 0x20004) {
+    if (getPadRepeat_800512BC(((PadTable_800512BC *)lbl_801A8C74)->pads, arg0[13]) & 0x20004) {
         fn_8008F5E8(0x300, 0, 0x7F00, 0);
         arg0[9]++;
     }
