@@ -808,7 +808,7 @@ static inline s32 HasAlphaKonst(HSD_TETev *tev)
 
 static inline s32 MergeScale(s32 scale0, s32 scale1, s32 *scale)
 {
-    switch (fn_8015FBA4(scale0) * fn_8015FBA4(scale1) / 2) {
+    switch (fn_8015FBA4(scale1) * fn_8015FBA4(scale0) / 2) {
     case 1:
         *scale = 3;
         break;
@@ -845,7 +845,221 @@ static inline void MergeTexChan(HSD_TETev *tev, HSD_TETev *src)
 
 s32 SimplifyByMerge(s32 param_1)
 {
-    return 0;
+    HSD_TETev *tev = (HSD_TETev *)param_1;
+    s32 scale;
+    s32 merged;
+    s32 ret = 0;
+    s32 i;
+    s32 bias;
+
+    do {
+        merged = 0;
+        if ((tev->c_op == 0 || tev->c_op == 1) && tev->c_in[2].sel == 7) {
+            u8 sel;
+            HSD_TETev *src;
+            src = tev->c_in[0].exp;
+            sel = tev->c_in[0].sel;
+            if (tev->c_in[0].type == 1 && tev->c_in[0].sel == 1 && src->c_range == 0 && src->c_in[3].sel == 7
+                && !IsTexChanConflict(tev, src) && (!HasColorKonst(tev) || !HasColorKonst(src))) {
+                goto merge_color;
+            }
+            src = tev->c_in[3].exp;
+            sel = tev->c_in[3].sel;
+            if (tev->c_op == 0 && tev->c_in[3].type == 1 && tev->c_in[3].sel == 1 && src->c_range == 0 && src->c_in[3].sel == 7
+                && !IsTexChanConflict(tev, src) && (!HasColorKonst(tev) || !HasColorKonst(src))) {
+                HSD_TEArg tmp;
+                if (tev->c_in[0].type == 1) {
+                    if (tev->c_in[0].sel == 1) {
+                        if (((HSD_TETev *)tev->c_in[0].exp)->c_range != 0 && ((HSD_TETev *)tev->c_in[0].exp)->c_clamp != 1) {
+                            goto skip_color;
+                        }
+                    } else {
+                        if (((HSD_TETev *)tev->c_in[0].exp)->a_range != 0 && ((HSD_TETev *)tev->c_in[0].exp)->a_clamp != 1) {
+                            goto skip_color;
+                        }
+                    }
+                }
+                tmp = tev->c_in[0];
+                tev->c_in[0] = tev->c_in[3];
+                tev->c_in[3] = tmp;
+            merge_color:
+                if (src->c_scale == 0) {
+                    if (!fn_8015FAEC(tev->c_op, tev->c_bias, src->c_bias, &bias)) {
+                        goto skip_color;
+                    }
+                    scale = tev->c_scale;
+                } else {
+                    if (tev->c_in[3].sel != 7 || tev->c_bias != 0 || !MergeScale(src->c_scale, tev->c_scale, &scale)) {
+                        goto skip_color;
+                    }
+                    bias = src->c_bias;
+                }
+                if (tev->c_op == 1) {
+                    tev->c_op = (src->c_op == 0) ? 1 : 0;
+                } else {
+                    tev->c_op = src->c_op;
+                }
+                for (i = 0; i < 3; i++) {
+                    tev->c_in[i] = src->c_in[i];
+                    HSD_TExpRef(tev->c_in[i].exp, tev->c_in[i].sel);
+                }
+                tev->c_bias = bias;
+                tev->c_scale = scale;
+                HSD_TExpUnref((s32 *)src, sel);
+                MergeTexChan(tev, src);
+                merged = 1;
+            }
+        }
+    skip_color:
+        {
+            HSD_TETev *src;
+            u8 sel;
+            src = tev->c_in[3].exp;
+            sel = tev->c_in[3].sel;
+            if (tev->c_in[3].type == 1 && sel == 1 && !IsTexChanConflict(tev, src)
+                && (!HasColorKonst(tev) || !HasColorKonst(src))) {
+                if (src->c_range != 0 && src->c_clamp == 1) {
+                    if (tev->c_in[0].sel == 7 && tev->c_in[2].sel == 7 && tev->c_bias == 0 && tev->c_scale != 3
+                        && MergeScale(src->c_scale, tev->c_scale, &scale)) {
+                        merged = 1;
+                        tev->c_bias = src->c_bias;
+                        tev->c_scale = scale;
+                        if (tev->c_clamp != 1) {
+                            tev->c_clamp = src->c_clamp;
+                        }
+                        MergeTexChan(tev, src);
+                        for (i = 0; i < 4; i++) {
+                            void *exp = tev->c_in[i].exp;
+                            sel = tev->c_in[i].sel;
+                            tev->c_in[i] = src->c_in[i];
+                            HSD_TExpRef(tev->c_in[i].exp, tev->c_in[i].sel);
+                            HSD_TExpUnref(exp, sel);
+                        }
+                    }
+                } else if (tev->a_op == 0xFF || tev->a_op == 14 || tev->a_op == 15 || tev->a_op == 0 || tev->a_op == 1
+                           || src->c_op == 0 || src->c_op == 1) {
+                    if (tev->c_in[0].sel == 7 && tev->c_in[2].sel == 7 && tev->c_bias == 0
+                        && MergeScale(src->c_scale, tev->c_scale, &scale)) {
+                        merged = 1;
+                        tev->c_op = src->c_op;
+                        tev->c_bias = src->c_bias;
+                        tev->c_scale = scale;
+                        if (tev->c_clamp != 1) {
+                            tev->c_clamp = src->c_clamp;
+                        }
+                        MergeTexChan(tev, src);
+                        for (i = 0; i < 4; i++) {
+                            void *exp = tev->c_in[i].exp;
+                            sel = tev->c_in[i].sel;
+                            tev->c_in[i] = src->c_in[i];
+                            HSD_TExpRef(tev->c_in[i].exp, tev->c_in[i].sel);
+                            HSD_TExpUnref(exp, sel);
+                        }
+                    }
+                }
+            }
+        }
+        if ((tev->a_op == 0 || tev->a_op == 1) && tev->a_in[2].sel == 7) {
+            u8 sel;
+            HSD_TETev *src;
+            src = tev->a_in[0].exp;
+            sel = tev->a_in[0].sel;
+            if (tev->a_in[0].type == 1 && src->a_range == 0 && src->a_in[3].sel == 7
+                && !IsTexChanConflict(tev, src) && (!HasAlphaKonst(tev) || !HasAlphaKonst(src))) {
+                goto merge_alpha;
+            }
+            src = tev->a_in[3].exp;
+            sel = tev->a_in[3].sel;
+            if (tev->a_op == 0 && tev->a_in[3].type == 1 && src->a_range == 0 && src->a_in[3].sel == 7
+                && !IsTexChanConflict(tev, src) && (!HasAlphaKonst(tev) || !HasAlphaKonst(src))) {
+                HSD_TEArg tmp;
+                if (tev->a_in[0].type == 1) {
+                    if (((HSD_TETev *)tev->a_in[0].exp)->a_range != 0 && ((HSD_TETev *)tev->a_in[0].exp)->a_clamp != 1) {
+                        goto skip_alpha;
+                    }
+                }
+                tmp = tev->a_in[0];
+                tev->a_in[0] = tev->a_in[3];
+                tev->a_in[3] = tmp;
+            merge_alpha:
+                if (src->a_scale == 0) {
+                    if (!fn_8015FAEC(tev->a_op, tev->a_bias, src->a_bias, &bias)) {
+                        goto skip_alpha;
+                    }
+                    scale = tev->a_scale;
+                } else {
+                    if (tev->a_in[3].sel != 7 || tev->a_bias != 0 || !MergeScale(src->a_scale, tev->a_scale, &scale)) {
+                        goto skip_alpha;
+                    }
+                    bias = src->a_bias;
+                }
+                if (tev->a_op == 1) {
+                    tev->a_op = (src->a_op == 0) ? 1 : 0;
+                } else {
+                    tev->a_op = src->a_op;
+                }
+                for (i = 0; i < 3; i++) {
+                    tev->a_in[i] = src->a_in[i];
+                    HSD_TExpRef(tev->a_in[i].exp, tev->a_in[i].sel);
+                }
+                tev->a_bias = bias;
+                tev->a_scale = scale;
+                HSD_TExpUnref((s32 *)src, sel);
+                MergeTexChan(tev, src);
+                merged = 1;
+            }
+        }
+    skip_alpha:
+        {
+            HSD_TETev *src;
+            u8 sel;
+            src = tev->a_in[3].exp;
+            sel = tev->a_in[3].sel;
+            if (tev->a_in[3].type == 1 && !IsTexChanConflict(tev, src)
+                && (!HasAlphaKonst(tev) || !HasAlphaKonst(src))) {
+                if (src->a_range != 0 && src->a_clamp == 1) {
+                    if (tev->a_in[0].sel == 7 && tev->a_in[2].sel == 7 && tev->a_bias == 0 && tev->a_scale != 3
+                        && MergeScale(src->a_scale, tev->a_scale, &scale)) {
+                        merged = 1;
+                        tev->a_bias = src->a_bias;
+                        tev->a_scale = scale;
+                        if (tev->a_clamp != 1) {
+                            tev->a_clamp = src->a_clamp;
+                        }
+                        MergeTexChan(tev, src);
+                        for (i = 0; i < 4; i++) {
+                            void *exp = tev->a_in[i].exp;
+                            sel = tev->a_in[i].sel;
+                            tev->a_in[i] = src->a_in[i];
+                            HSD_TExpRef(tev->a_in[i].exp, tev->a_in[i].sel);
+                            HSD_TExpUnref(exp, sel);
+                        }
+                    }
+                } else if (tev->a_in[0].sel == 7 && tev->a_in[2].sel == 7 && tev->a_bias == 0
+                           && MergeScale(src->a_scale, tev->a_scale, &scale)) {
+                    merged = 1;
+                    tev->a_op = src->a_op;
+                    tev->a_bias = src->a_bias;
+                    tev->a_scale = scale;
+                    if (tev->a_clamp != 1) {
+                        tev->a_clamp = src->a_clamp;
+                    }
+                    MergeTexChan(tev, src);
+                    for (i = 0; i < 4; i++) {
+                        void *exp = tev->a_in[i].exp;
+                        sel = tev->a_in[i].sel;
+                        tev->a_in[i] = src->a_in[i];
+                        HSD_TExpRef(tev->a_in[i].exp, tev->a_in[i].sel);
+                        HSD_TExpUnref(exp, sel);
+                    }
+                }
+            }
+        }
+        if (merged) {
+            ret = 1;
+        }
+    } while (merged);
+    return ret;
 }
 
 void fn_80160FD4(u8 *arg0) {
