@@ -20216,7 +20216,6 @@ void fn_8002AAB8(u8 *arg0, f32 *arg1, s32 arg2, s32 arg3, s32 arg4) {
         *(f32 *)(t + 0x30) = lbl_80200464;
     }
 }
-#pragma opt_propagation reset
 void fn_8002AE2C(u8 *arg0, f32 *arg1, s32 arg2, s32 arg3) {
     extern f32 lbl_8020044C;
     extern f32 lbl_80200450;
