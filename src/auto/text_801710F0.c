@@ -38,6 +38,10 @@ extern u32 lbl_801FD008[];
 
 #define ROW2(r) NIB(r, 0) NIB(r + 1, 2) NIB(r + 2, 4) NIB(r + 3, 6) src += step;
 
+/* Reads one row of four basis pixels, `s` apart, tracking the lowest and highest value seen. */
+#define BASIS_PX(o, off) t = src[off]; buf[o] = t; lo |= 1 << t; hi |= 0x80000000U >> t;
+#define BASIS_ROW(r, s) BASIS_PX(r, 0) BASIS_PX(r + 1, s) BASIS_PX(r + 2, 2 * s) BASIS_PX(r + 3, 3 * s)
+
 #define F(p, o) (*(u32 *)((p) + (o)))
 
 #define SETUP(hoff, a) \
