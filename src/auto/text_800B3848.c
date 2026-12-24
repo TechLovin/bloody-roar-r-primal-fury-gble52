@@ -893,12 +893,12 @@ static inline f32 sqrtf_800B86AC(f32 x) {
     extern f64 lbl_80201298;
     if (x > lbl_802011F8) {
         f64 r = __frsqrte(x);
-        volatile f32 y[2];
+        volatile f32 y;
         r = lbl_80201290 * r * -(((f64)x * (r * r)) - lbl_80201298);
         r = lbl_80201290 * r * -(((f64)x * (r * r)) - lbl_80201298);
         r = lbl_80201290 * r * -(((f64)x * (r * r)) - lbl_80201298);
-        y[0] = (f32)((f64)x * r);
-        return y[0];
+        y = (f32)((f64)x * r);
+        return y;
     }
     return x;
 }
