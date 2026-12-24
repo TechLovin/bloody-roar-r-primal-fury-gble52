@@ -208,9 +208,10 @@ static inline f32 randRange_E4C50(f32 hi, f32 lo) {
 }
 
 /* Random value between hi * ratio and hi. */
-static inline f32 randScaled_E4C50(f32 ratio, f32 hi) {
+static inline f32 randScaled_E4C50(f32 hi, f32 ratio) {
     f32 lo = hi * ratio;
-    return lo + ((hi - lo) * (f32)(s32)HSD_Rand()) / 65536.0f;
+    s32 r = HSD_Rand();
+    return lo + ((hi - lo) * r) / 65536.0f;
 }
 
 /* Random value from 0 up to 1. */
@@ -463,7 +464,6 @@ void *fn_800E4768(void *p0, void *p1, void *p2) {
     u8 *owner = p0;
     Bolt *parent = p1;
     BoltParam *param = p2;
-    void **ent;
     Bolt *bolt;
     BoltPoint *point;
     s32 i;
@@ -473,13 +473,7 @@ void *fn_800E4768(void *p0, void *p1, void *p2) {
     s32 max;
     BoltPoint *pt;
 
-    ent = *lbl_801FF850;
-    if (ent == NULL) {
-        bolt = NULL;
-    } else {
-        *lbl_801FF850 = *ent;
-        bolt = (Bolt *)(ent + 1);
-    }
+    bolt = poolAlloc_E4768(lbl_801FF850);
     if (bolt == NULL) {
         return NULL;
     }
@@ -553,8 +547,8 @@ void *fn_800E4768(void *p0, void *p1, void *p2) {
         }
         bolt->param.max = max;
         bolt->param.step = param->step;
-        bolt->param.unk8 = randScaled_E4C50(param->unk8, 0.25f);
-        bolt->param.length = randScaled_E4C50(param->length, 0.25f);
+        bolt->param.unk8 = randScaled_E4C50(0.25f, param->unk8);
+        bolt->param.length = randScaled_E4C50(0.25f, param->length);
         bolt->param.branchRate = 0.6f * param->branchRate;
         for (i = 0; i < bolt->param.max; i++) {
             void **pool = lbl_801FF854;
