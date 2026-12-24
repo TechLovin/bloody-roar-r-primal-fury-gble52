@@ -205,14 +205,23 @@ static inline u32 IdTable800A_find(IdTable800A *t, u16 id) {
 
 static inline f32 sinDeg(s32 deg) {
     extern f32 *lbl_801FF46C;
-    s32 a = 182.04445f * deg;
-    return lbl_801FF46C[((a + 2) >> 2) & 0x3FFF];
+    return lbl_801FF46C[(((s32)(182.04445f * deg) + 2) >> 2) & 0x3FFF];
 }
 
 static inline f32 cosDeg(s32 deg) {
     extern f32 *lbl_801FF46C;
-    s32 a = 182.04445f * deg;
-    return lbl_801FF46C[(((a + 2) >> 2) + 0x1000) & 0x3FFF];
+    return lbl_801FF46C[((((s32)(182.04445f * deg) + 2) >> 2) + 0x1000) & 0x3FFF];
+}
+
+static inline void projectPoint(void *mtx, f32 x, f32 y, f32 z, f32 *sx, f32 *sy, f32 *sz) {
+    void GXGetProjectionv(void *);
+    void GXGetViewportv(void *);
+    void GXProject(f32, f32, f32, void *, void *, void *, f32 *, f32 *, f32 *);
+    f32 vp[16];
+    f32 pm[16];
+    GXGetProjectionv(pm);
+    GXGetViewportv(vp);
+    GXProject(x, y, z, mtx, pm, vp, sx, sy, sz);
 }
 
 typedef struct Unk911F8 { struct Unk911F8 *prev; struct Unk911F8 *next; s32 a; u32 flags; s32 (*cb)(void); } Unk911F8;
@@ -4427,98 +4436,73 @@ void fn_800AE328(u8 *arg0, void *arg1) {
     void GXBegin(s32, s32, s32);
     void GXGetProjectionv(void *);
     void GXGetViewportv(void *);
-    void GXProject(void *, void *, void *, f32 *, f32 *, f32 *, f32, f32, f32);
-    f32 spE0[12];
-    f32 spB0[12];
-    f32 spA4, spA8, spAC;
-    f32 sp5C[16];
-    f32 sp1C[16];
-    f32 pad[2];
-    u16 key = *(u16 *)(arg0 + 0x26);
-    u8 *t = lbl_801AEEC0;
-    f32 *c = *(f32 **)(arg0 + 0x14);
+    void GXProject(f32, f32, f32, void *, void *, void *, f32 *, f32 *, f32 *);
+    f32 spE0[3][4];
+    f32 spB0[3][4];
+    f32 sx, sy, sz;
+    f32 vp[6];
+    f32 pm[7];
+    u32 *c = *(u32 **)(arg0 + 0x14);
     f32 *uv = *(f32 **)(arg0 + 0x18);
-    u32 r3 = 0;
-    f32 a = lbl_8020114C, b = a;
+    f32 a = 0.0f;
+    f32 b = 0.0f;
     f32 f, g, step;
     f32 u, v;
-    f32 d1, d2;
     s32 i;
-    if (key != 0) {
-        u16 *k = *(u16 **)(t + 8);
-        u32 j;
-        for (j = 0; j < *(u16 *)(t + 2); j++, k++) {
-            if (key == *k) {
-                r3 = (*(u32 **)(t + 4))[j];
-                break;
-            }
-        }
-    }
-    fn_800A497C(r3, arg0[7], arg0[0x29], arg0[0x2A], arg0[0x2B]);
+    fn_800A497C(IdTable800A_find((IdTable800A *)lbl_801AEEC0, *(u16 *)(arg0 + 0x26)), arg0[7], arg0[0x29], arg0[0x2A], arg0[0x2B]);
     PSMTXIdentity(spB0);
     fn_800B0AD8(spB0, *(f32 *)(arg0 + 8), *(f32 *)(arg0 + 0xC), *(f32 *)(arg0 + 0x10));
     PSMTXConcat(arg1, spB0, spB0);
     PSMTXIdentity(spE0);
-    spE0[3] = spB0[3];
-    spE0[7] = spB0[7];
-    spE0[11] = spB0[11];
+    spE0[0][3] = spB0[0][3];
+    spE0[1][3] = spB0[1][3];
+    spE0[2][3] = spB0[2][3];
     GXLoadPosMtxImm(spE0, 0);
     f = *(f32 *)(arg0 + 0x20);
-    step = lbl_802011A0 / (f32)arg0[0x24];
+    step = 360.0f / arg0[0x24];
     if (*(u16 *)(arg0 + 4) & 0x400) {
-        g = lbl_8020114C;
+        g = 0.0f;
         if (uv != NULL) {
             a = *(f32 *)(arg0 + 0x1C) * uv[0];
             b = *(f32 *)(arg0 + 0x1C) * uv[1];
         } else {
-            a = *(f32 *)(arg0 + 0x1C);
-            b = a;
+            a = b = *(f32 *)(arg0 + 0x1C);
         }
     }
     GXBegin(0xA0, 0, arg0[0x24] + 2);
-    d1 = lbl_8020118C;
-    d2 = lbl_8020119C;
     for (i = 0; i < arg0[0x24] + 2; i++) {
         if (i != 0) {
-            f32 r = *(f32 *)(arg0 + 0x1C);
-            s32 j = (s32)f;
-            s32 k = ((s32)(lbl_802011A4 * (f32)j) + 2) >> 2;
+            GXPosition3f32_(*(f32 *)(arg0 + 0x1C) * sinDeg(f), *(f32 *)(arg0 + 0x1C) * cosDeg(f), 0.0f);
             f += step;
-            GXWGFifoF.f32 = r * lbl_801FF46C[k & 0x3FFF];
-            GXWGFifoF.f32 = r * lbl_801FF46C[(k + 0x1000) & 0x3FFF];
-            GXWGFifoF.f32 = lbl_8020114C;
-            if (f >= lbl_802011A0) {
-                f -= lbl_802011A0;
+            if (f >= 360.0f) {
+                f -= 360.0f;
             }
         } else {
-            GXWGFifoF.f32 = lbl_8020114C;
-            GXWGFifoF.f32 = lbl_8020114C;
-            GXWGFifoF.f32 = lbl_8020114C;
+            GXPosition3f32_(0.0f, 0.0f, 0.0f);
         }
         if (!(*(u16 *)(arg0 + 4) & 0x100)) {
-            GXWGFifoF.u32 = *(u32 *)c++;
+            GXWGFifoF.u32 = *c++;
         } else {
             GXWGFifoF.u32 = (u32)c;
         }
         if (*(u16 *)(arg0 + 4) & 0x400) {
             if (i != 0) {
-                s32 j = (s32)g;
-                s32 k = ((s32)(lbl_802011A4 * (f32)j) + 2) >> 2;
+                u = a * sinDeg(g);
+                v = b * cosDeg(g);
                 g += step;
-                u = a * lbl_801FF46C[k & 0x3FFF];
-                v = b * lbl_801FF46C[(k + 0x1000) & 0x3FFF];
-                if (g >= lbl_802011A0) {
-                    g -= lbl_802011A0;
+                if (g >= 360.0f) {
+                    g -= 360.0f;
                 }
             } else {
-                v = lbl_8020114C;
-                u = v;
+                u = v = 0.0f;
             }
-            GXGetProjectionv(sp1C);
-            GXGetViewportv(sp5C);
-            GXProject(spE0, sp1C, sp5C, &spAC, &spA8, &spA4, u, v, lbl_8020114C);
-            GXWGFifoF.f32 = spAC / d1;
-            GXWGFifoF.f32 = spA8 / d2;
+            GXGetProjectionv(pm);
+            GXGetViewportv(vp);
+            GXProject(u, v, 0.0f, spE0, pm, vp, &sx, &sy, &sz);
+            sx /= 640.0f;
+            sy /= 480.0f;
+            GXWGFifoF.f32 = sx;
+            GXWGFifoF.f32 = sy;
         } else if (uv != NULL) {
             f32 y = uv[1];
             f32 x = uv[0];
@@ -4526,8 +4510,8 @@ void fn_800AE328(u8 *arg0, void *arg1) {
             GXWGFifoF.f32 = x;
             GXWGFifoF.f32 = y;
         } else {
-            GXWGFifoF.f32 = lbl_8020114C;
-            GXWGFifoF.f32 = lbl_8020114C;
+            GXWGFifoF.f32 = 0.0f;
+            GXWGFifoF.f32 = 0.0f;
         }
     }
 }
