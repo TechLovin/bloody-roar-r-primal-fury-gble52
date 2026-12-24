@@ -490,39 +490,6 @@ static inline s32 isTeamPick(F5470Obj *obj, s32 slot, s32 idx) {
     return 0;
 }
 
-static inline s32 pickRandom(F5470Obj *obj, s32 slot) {
-    extern u16 HSD_Rand();
-    s32 idx, v;
-    do {
-        do {
-            idx = ((obj->unk20 - 2) * HSD_Rand()) / 65536 + 1;
-            v = obj->unk18[idx];
-        } while ((v & 0xFF) == 0 || (v & 0xFF) == 0x12 || (v & 0x1000));
-    } while (isTeamPick(obj, slot, idx));
-    return idx;
-}
-
-#define G540 ((G540F4 *)&lbl_801AAFF8)
-
-/* per-player block, 0x170 bytes apart from the start of lbl_801AAFF8 */
-typedef struct PlayerSel {
-    u8 pad0[0xA4];
-    u16 unkA4;
-    u8 padA6[8];
-    s16 unkAE;
-    s16 unkB0;
-    u8 padB2[0x56];
-    s32 unk108[9];
-    s32 unk12C[9];
-    u8 pad150[0x20];
-} PlayerSel;
-
-#define PLAYER_SEL ((PlayerSel *)&lbl_801AAFF8)
-
-static inline void applyPlayerSel(PlayerSel *sel) {
-    fn_80040014(&sel->unkA4, 0);
-}
-
 s32 fn_800540F4(F5470Obj *obj, F5470Par *par, s32 slot, s32 color) {
     extern u16 HSD_Rand();
     extern s32 lbl_802009E0;
