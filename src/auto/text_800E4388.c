@@ -323,22 +323,29 @@ static inline f32 clampf_E53D0(f32 v, f32 lo, f32 hi) {
     return v;
 }
 
+typedef union GXWGPipeF {
+    u8 u8;
+    s16 s16;
+    f32 f32;
+} GXWGPipeF;
+extern volatile GXWGPipeF GXWGFifoF : 0xCC008000;
+
 static inline void GXPosition3s16_E53D0(s16 x, s16 y, s16 z) {
-    FIFO_S16 = x;
-    FIFO_S16 = y;
-    FIFO_S16 = z;
+    GXWGFifoF.s16 = x;
+    GXWGFifoF.s16 = y;
+    GXWGFifoF.s16 = z;
 }
 
 static inline void GXColor4u8_E53D0(u8 r, u8 g, u8 b, u8 a) {
-    W8_(r);
-    W8_(g);
-    W8_(b);
-    W8_(a);
+    GXWGFifoF.u8 = r;
+    GXWGFifoF.u8 = g;
+    GXWGFifoF.u8 = b;
+    GXWGFifoF.u8 = a;
 }
 
 static inline void GXTexCoord2f32_E53D0(f32 s, f32 t) {
-    W32_(s);
-    W32_(t);
+    GXWGFifoF.f32 = s;
+    GXWGFifoF.f32 = t;
 }
 
 /* Unlink a bolt and all of its points and free them. */
@@ -836,14 +843,14 @@ extern f32 lbl_80201534;
 extern f32 lbl_80201538;
 extern f32 lbl_8020153C;
 void fn_800E53D0(Bolt *bolt, BoltVec *dir) {
-    BoltParam *param = &bolt->param;
     u8 *owner = bolt->owner;
+    BoltParam *param = &bolt->param;
     BoltPoint *prev;
     BoltPoint *cur;
-    BoltPoint *pt;
-    BoltPoint *next;
     f32 *py;
     f32 *pz;
+    BoltPoint *pt;
+    BoltPoint *next;
     BoltVec normal;
     BoltVec left;
     BoltVec right;
@@ -852,9 +859,9 @@ void fn_800E53D0(Bolt *bolt, BoltVec *dir) {
     BoltVec *pl;
     BoltVec *pr;
     BoltVec *pd;
+    f32 width;
     f32 s0;
     f32 s1;
-    f32 width;
     u8 alpha;
     s32 i;
     s32 side;
@@ -892,14 +899,14 @@ void fn_800E53D0(Bolt *bolt, BoltVec *dir) {
         pr->y += *py;
         pr->z += *pz;
         if (!(side++ & 1)) {
-            f32 len = PSVECMag(&delta) / width;
+            s1 = 0.4f * (0.4f * (PSVECMag(&delta) / width));
             s0 = *(f32 *)(owner + 0x18);
-            s1 = s0 + clampf_E53D0(0.4f * (0.4f * len), 0.0f, 0.4f);
+            s1 = s0 + clampf_E53D0(s1, 0.0f, 0.4f);
         }
-        GXPosition3s16_E53D0(16.0f * pl->x, 16.0f * pl->y, 16.0f * pl->z);
+        GXPosition3s16_E53D0(16.0f * left.x, 16.0f * left.y, 16.0f * left.z);
         GXColor4u8_E53D0(0, 0, 0, alpha);
         GXTexCoord2f32_E53D0(s0, 0.0f);
-        GXPosition3s16_E53D0(16.0f * pr->x, 16.0f * pr->y, 16.0f * pr->z);
+        GXPosition3s16_E53D0(16.0f * right.x, 16.0f * right.y, 16.0f * right.z);
         GXColor4u8_E53D0(0, 0, 0, alpha);
         GXTexCoord2f32_E53D0(s0, 1.0f);
         s0 = s1 - s0;
@@ -916,10 +923,10 @@ void fn_800E53D0(Bolt *bolt, BoltVec *dir) {
     vecScale_E4C50(pn, pr, -param->unk8);
     vecAdd_E4C50(pl, &pt->pos, pl);
     vecAdd_E4C50(pr, &pt->pos, pr);
-    GXPosition3s16_E53D0(16.0f * pl->x, 16.0f * pl->y, 16.0f * pl->z);
+    GXPosition3s16_E53D0(16.0f * left.x, 16.0f * left.y, 16.0f * left.z);
     GXColor4u8_E53D0(0, 0, 0, 0);
     GXTexCoord2f32_E53D0(s0, 0.0f);
-    GXPosition3s16_E53D0(16.0f * pr->x, 16.0f * pr->y, 16.0f * pr->z);
+    GXPosition3s16_E53D0(16.0f * right.x, 16.0f * right.y, 16.0f * right.z);
     GXColor4u8_E53D0(0, 0, 0, 0);
     GXTexCoord2f32_E53D0(s0, 1.0f);
 }
