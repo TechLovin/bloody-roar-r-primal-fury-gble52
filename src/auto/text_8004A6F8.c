@@ -1972,10 +1972,11 @@ static inline s32 checkCancel_800512BC(s32 *arg0) {
     return 0;
 }
 
-static inline s32 findChara_800512BC(s32 *table, s32 chara) {
+static inline s32 findChara_800512BC(s32 *arg0, s32 no) {
+    extern s32 lbl_801AC030[];
     s32 i;
     for (i = 0; i < 18; i++) {
-        if (chara != (u8)table[i]) continue;
+        if (lbl_801AC030[no] != (u8)((s32 *)arg0[6])[i]) continue;
         return i;
     }
     return 0;
