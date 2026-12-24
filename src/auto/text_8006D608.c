@@ -849,20 +849,17 @@ u32 *fn_8006FBD8(void *a0, u8 *a1, u32 *a2) {
     return p;
 }
 
-extern f32 lbl_80200B8C;
-extern f64 lbl_80200B90, lbl_80200B98;
-
-static inline f32 fsqrt_80200B8C(f32 d) {
-    if (d > lbl_80200B8C) {
-        volatile f32 s;
-        f64 r = __frsqrte(d);
-        r = lbl_80200B90 * r * -(((f64) d * (r * r)) - lbl_80200B98);
-        r = lbl_80200B90 * r * -(((f64) d * (r * r)) - lbl_80200B98);
-        r = lbl_80200B90 * r * -(((f64) d * (r * r)) - lbl_80200B98);
-        s = (f32) ((f64) d * r);
-        d = s;
+static inline f32 fsqrt_80200B8C(f32 x) {
+    volatile f32 y;
+    if (x > 0.0f) {
+        f64 guess = __frsqrte((f64)x);
+        guess = 0.5 * guess * (3.0 - guess * guess * x);
+        guess = 0.5 * guess * (3.0 - guess * guess * x);
+        guess = 0.5 * guess * (3.0 - guess * guess * x);
+        y = (f32)(x * guess);
+        return y;
     }
-    return d;
+    return x;
 }
 
 u32 *fn_800702D0(void *a0, u8 *a1, u32 *p) {
