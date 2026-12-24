@@ -161,14 +161,6 @@ s32 HSD_ArchiveGetExtern(PoolA *arg0, s32 arg1) {
     return arg0->f30 + arg0->f2C[arg1].off;
 }
 
-static inline u32 *pool_data(PoolA *p, u32 offset) {
-    return (u32 *)(p->f20 + offset);
-}
-
-static inline u32 pool_extern_id(PoolA *p, u32 i) {
-    return p->f2C[i].id;
-}
-
 void HSD_ArchiveLocateExtern(PoolA *arg0, s32 arg1, u32 arg2) {
     s32 strcmp(s32, s32);
     u32 offset = -1;
