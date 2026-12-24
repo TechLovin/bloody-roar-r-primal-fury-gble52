@@ -81,12 +81,8 @@ static inline void V4Lerp_800160D4(V4_80015F44 *out, V4_80015F44 *a, V4_80015F44
     out->w = r * (b->w - a->w) + a->w;
 }
 
-static inline void V4Blend_800160D4(V4_80015F44 *out, V4_80015F44 *a, V4_80015F44 *b, f32 t, f32 t0, f32 t1) {
-    f32 r = (t - t0) / (t1 - t0);
-    out->x = r * (b->x - a->x) + a->x;
-    out->y = r * (b->y - a->y) + a->y;
-    out->z = r * (b->z - a->z) + a->z;
-    out->w = r * (b->w - a->w) + a->w;
+static inline f32 GetDuration_800160D4(f32 start, f32 end) {
+    return end - start;
 }
 
 typedef struct { u8 pad0[6]; s16 count; u8 pad8[8]; f32 *times; u16 *data; } Trk_800160D4;
@@ -973,8 +969,9 @@ void fn_800160D0(void) {
 void fn_800160D4(void *arg0, f32 t, f32 t1, f32 t0) {
     Anim_800160D4 *a = arg0;
     Trk_800160D4 *trk = a->trk;
-    s32 pad[2];
     V4_80015F44 v;
+    V4_80015F44 *out;
+    f32 r;
     s32 i;
     s32 n;
 
@@ -1004,7 +1001,12 @@ void fn_800160D4(void *arg0, f32 t, f32 t1, f32 t0) {
                     }
                 }
             }
-            V4Lerp_800160D4(a->out, &a->cur, &v, (t - t0) / (t1 - t0));
+            r = (t - t0) / (t1 - t0);
+            out = a->out;
+            out->x = r * (v.x - a->cur.x) + a->cur.x;
+            out->y = r * (v.y - a->cur.y) + a->cur.y;
+            out->z = r * (v.z - a->cur.z) + a->cur.z;
+            out->w = r * (v.w - a->cur.w) + a->cur.w;
             return;
         }
     }
