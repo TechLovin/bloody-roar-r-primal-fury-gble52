@@ -1056,7 +1056,7 @@ static inline void debugCam_getRight(DebugCam *cam, V3_92294 *right) {
 }
 
 /* Move the eye towards or away from the interest. */
-static inline void debugCam_zoom(DebugCam *cam, f32 amount) {
+static inline void debugCam_dolly(DebugCam *cam, f32 amount) {
     void PSVECSubtract(void *, void *, void *);
     V3_92294 dir;
     f32 dist;
@@ -1122,6 +1122,7 @@ void fn_80092444(s32 arg0) {
     V3_92294 axisX;
     f32 angle;
     f32 fov;
+    f32 roll;
     f32 *mtx;
 #define STICK_X (*(f32 *)(lbl_801A8C74 + 0xC))
 #define STICK_Y (*(f32 *)(lbl_801A8C74 + 0x10))
@@ -1147,16 +1148,10 @@ void fn_80092444(s32 arg0) {
         debugCam_zoom(st, STICK_Y);
         break;
     case 4:
-        if (0.0f != STICK_Y) {
-            st->fov = 0.5f * -STICK_Y + st->fov;
-            if (st->fov < 3.0f) st->fov = 3.0f;
-            if (st->fov > 160.0f) st->fov = 160.0f;
-        }
+        debugCam_addFov(st, STICK_Y);
         break;
     case 5:
-        if (0.0f != STICK_X) {
-            st->roll = 0.02617993950843811f * -STICK_X + st->roll;
-        }
+        debugCam_addRoll(st, STICK_X);
         break;
     case 6:
         if (0.0f != STICK_X || 0.0f != STICK_Y) {
@@ -1196,7 +1191,8 @@ void fn_80092444(s32 arg0) {
         fn_80008924(lbl_801FEB0C);
         fn_80008924(strs + 0xE0, w.x, w.y, w.z);
         fov = HSD_CObjGetFov(cobj);
-        fn_80008924(strs + 0xF8, fov, 57.295780181884766f * fn_801446C4(cobj));
+        roll = fn_801446C4(cobj);
+        fn_80008924(strs + 0xF8, fov, 57.295780181884766f * roll);
         mtx = HSD_CObjGetInvViewingMtxPtr(cobj);
         fn_80008924(strs + 0x10C, angle, 0.0054931640625f * (f32)-fn_80006854(mtx[8], mtx[10]));
     }
