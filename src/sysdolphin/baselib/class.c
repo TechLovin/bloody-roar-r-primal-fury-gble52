@@ -88,9 +88,11 @@ void hsdInitClassInfo(void *arg0, void *arg1, void *a, void *b, int w, int h) {
 }
 
 void OSReport_PrintSpaces(s32 n) {
-    s32 i;
-    for (i = 0; i < n; i++) {
+    s32 i = 0;
+
+    while (i < n) {
         OSReport(" ");
+        i++;
     }
 }
 
@@ -352,21 +354,23 @@ s32 hsdSearchClassInfo(s32 arg0) {
     return 0;
 }
 
+#pragma push
+#pragma inline_depth(1)
 void hsdDumpClassStat(F8015 *n, s32 rec, s32 ind) {
+    s32 level = ind;
+
     if (n == NULL) {
-        hsdDumpClassStat(&hsdClass.head, 1, ind);
-        return;
-    }
-    if (n->flags & 1) {
-        OSReport_PrintSpaces(ind);
+        hsdDumpClassStat(&hsdClass.head, 1, level);
+    } else if (n->flags & 1) {
+        OSReport_PrintSpaces(level);
         OSReport("<class %s>\n", n->pC);
-        OSReport_PrintSpaces(ind);
+        OSReport_PrintSpaces(level);
         OSReport("    info %d object %d nb_exist %d nb_peak %d\n", n->s12, n->s10, n->i20, n->i24);
         if (rec) {
-            for (n = n->c1C, ind += 2; n != NULL; n = n->next) {
-                hsdDumpClassStat(n, 1, ind);
+            for (n = n->c1C, level += 2; n != NULL; n = n->next) {
+                hsdDumpClassStat(n, 1, level);
             }
         }
     }
 }
-
+#pragma pop
