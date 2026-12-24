@@ -293,6 +293,12 @@ static inline void lerpV3(V3_DE148 *r, V3_DE148 *a, V3_DE148 *b, f32 t) {
 
 typedef struct V3 { f32 x, y, z; } V3;
 
+static inline void trail_buf_vtx(V3 *buf, s32 idx, u8 alpha, f32 s, f32 t) {
+    GXPosition3f32(buf[idx].x, buf[idx].y, buf[idx].z);
+    GXColor4u8(0, 0, 0, alpha);
+    GXTexCoord2f32(s, t);
+}
+
 static inline void trail_vtx(V3 *p, u8 alpha, f32 s, f32 t) {
     GXPosition3f32(p->x, p->y, p->z);
     GXColor4u8(0, 0, 0, alpha);
@@ -3412,8 +3418,6 @@ extern f32 lbl_802014F8;
 f32 fn_800E3468(char *arg0, f32 *arg1, char *arg2) {
     f32 m[3][4];
     f32 v[3];
-    s16 sx;
-    s16 sy;
     u32 z;
     f32 len;
     f32 res = 1.0f;
@@ -3422,6 +3426,8 @@ f32 fn_800E3468(char *arg0, f32 *arg1, char *arg2) {
     s32 y = *(f32 *)(arg0 + 0x34);
     u32 ref = 16777215.0f * *(f32 *)(arg0 + 0x38);
     s32 ang;
+    s16 sx;
+    s16 sy;
     s32 i;
 
     HSD_CObjGetViewingMtx(arg2, m);
@@ -3436,13 +3442,13 @@ f32 fn_800E3468(char *arg0, f32 *arg1, char *arg2) {
     v[1] -= *(f32 *)(arg0 + 0x34);
     v[2] = 0.0f;
     len = PSVECMag(v);
-    sx = x;
-    sy = y;
     GXPeekZ(x, y, &z);
     if (z < ref && __abs((s32)(z - ref)) > 1000) {
         res -= 0.1f;
     }
     r = len / 2.0f;
+    sx = x;
+    sy = y;
     for (i = 0, ang = 0x2000; i < 4; i++, ang += 0x4000) {
         s32 k = (ang + 2) >> 2;
         s16 px = sx + (s16)(r * lbl_801FF46C[(k + 0x1000) & 0x3FFF]);
