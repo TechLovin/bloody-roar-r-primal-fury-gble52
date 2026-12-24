@@ -1,6 +1,7 @@
 // Code of main that had no source file yet: decomp.wtf gave it this one.
 // split_file divides it into the game's real files (file_status shows its range).
 #include "common.h"
+#pragma exceptions on
 typedef struct Fn8012F1E4Ent {
     u8 *p0;
     u32 w4, w8, wC, w10, w14, w18, w1C, w20, w24;
