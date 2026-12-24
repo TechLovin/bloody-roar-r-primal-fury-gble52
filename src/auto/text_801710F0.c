@@ -234,7 +234,8 @@ typedef struct Fn176Plane {
     u8* rowBuf;
     s32 rowPos;
     s32 pos;
-    u8 pad18[0xC];
+    s32 ref;
+    s32 refs[2]; /* past, future */
     u16 colPosStep;
     u8 pad26[2];
     s32 rowPosStep;
