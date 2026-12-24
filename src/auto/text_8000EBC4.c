@@ -315,7 +315,7 @@ static inline PNode *getFirstNode(void) {
 }
 
 static inline PEnt *findEntry(const char *name) {
-    PNode *n = getFirstNode();
+    PNode *n = lbl_801AA428.unk14;
     PEnt *e;
     while ((u32)(e = (PEnt *)n->item) != 1) {
         if (fn_8000F288(e->name, (s32)name) == 0) {
