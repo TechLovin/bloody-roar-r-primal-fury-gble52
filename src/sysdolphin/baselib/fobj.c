@@ -465,14 +465,10 @@ HSD_FObj *HSD_FObjLoadDesc(HSD_FObjDesc *desc) {
 }
 void *HSD_FObjAlloc(void) {
     extern char lbl_801F99F8[];
-    extern char lbl_801FF110;
-    extern char lbl_801FF118;
-    void *p = (void *)HSD_ObjAlloc(lbl_801F99F8);
-    if (p == 0) {
-        __assert(&lbl_801FF110, 0x2F3, &lbl_801FF118);
-    }
-    memset(p, 0, 0x30);
-    return p;
+    void *new = HSD_ObjAlloc(lbl_801F99F8);
+    HSD_ASSERT(0x2F3, new);
+    memset(new, 0, sizeof(HSD_FObj));
+    return new;
 }
 extern char lbl_801F99F8[];
 void HSD_ObjFree(void *, s32);
