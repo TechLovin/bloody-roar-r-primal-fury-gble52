@@ -409,6 +409,17 @@ static inline f32 camGetFovRad(Camera430E8 *cam) {
     return 0.017453292f * (0.0054931640625f * (f32)(cam->fov / 2));
 }
 
+/* Widen the field of view by deg degrees, within limits. */
+static inline void camAddFov(Camera430E8 *cam, f32 deg) {
+    cam->fov += (s32)(182.04444885253906f * deg) * 2;
+    if (cam->fov < 0x444) {
+        cam->fov = 0x444;
+    }
+    if (cam->fov > 0xE38E) {
+        cam->fov = 0xE38E;
+    }
+}
+
 /* Move the eye towards the point looked at. */
 static inline void camDolly(Camera430E8 *cam, f32 amount) {
     CamVec dir;
