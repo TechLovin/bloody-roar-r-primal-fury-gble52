@@ -471,7 +471,7 @@ void HSD_TExpColorInSub(s32 *base, s32 type, s32 ptrv, s32 idx) {
             if (idx != 3 && type == 1) c = 0;
             if (c == 0 && ((u8 *)ptr)[0xE] == 0) ok = 0;
             if (ok == 0) {
-                __assert(&lbl_801FF370, 0x20B, tab + 0x9C);
+                __assert(&lbl_801FF370, 0x20B, "idx == 3 || sel != HSD_TE_RGB || exp->tev.c_clamp");
             }
             ok = 1;
             c = 1;
