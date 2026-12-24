@@ -44,8 +44,8 @@ extern u32 lbl_801FD008[];
 #define BASIS_ROW(r, s) BASIS_PX(r, 0) BASIS_PX(r + 1, s) BASIS_PX(r + 2, 2 * s) BASIS_PX(r + 3, 3 * s)
 
 /* The same, for basis pixels stored in the high nibble. */
-#define NEST_PX(o, off) t = (src[off] >> 4) & 0xF; out[o] = t; lo |= 1 << t; hi |= 0x80000000U >> t;
-#define NEST_ROW0(s) t = (src[0] >> 4) & 0xF; out[0] = t; lo = 1 << t; hi = 0x80000000U >> t; NEST_PX(1, s) NEST_PX(2, 2 * s) NEST_PX(3, 3 * s)
+#define NEST_PX(o, off) t = (src[off] & 0xF0) >> 4; out[o] = t; lo |= 1 << t; hi |= 0x80000000U >> t;
+#define NEST_ROW0(s) t = (src[0] & 0xF0) >> 4; out[0] = t; lo = 1 << t; hi = 0x80000000U >> t; NEST_PX(1, s) NEST_PX(2, 2 * s) NEST_PX(3, 3 * s)
 #define NEST_ROW(r, s) NEST_PX(r, 0) NEST_PX(r + 1, s) NEST_PX(r + 2, 2 * s) NEST_PX(r + 3, 3 * s)
 
 #define F(p, o) (*(u32 *)((p) + (o)))
