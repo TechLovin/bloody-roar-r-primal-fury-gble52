@@ -42,21 +42,6 @@ typedef struct E5B4C_Obj0 { u8 p[0x108]; u32 v108; } E5B4C_Obj0;
 typedef struct E5B4C_Obj { u32 flags; s32 state; u8 p0[8]; E5B4C_Node *list; s32 i14; E5B4C_Obj0 *o18; s32 i1C; u32 u20; u8 p1[0x1C]; f32 *buf; s16 n44; u8 p2[10]; f32 f50; u8 p3[0x10]; s16 s64; s16 s66; u32 u68; u32 u6c; } E5B4C_Obj;
 typedef struct E5B4C_G { u8 p[0x54]; s32 i54; u32 u58; } E5B4C_G;
 
-static inline s32 E5B4C_UpdateAll(E5B4C_Obj *o) {
-    extern void fn_800E61FC(void *, void *);
-    E5B4C_Node *n = o->list;
-    E5B4C_It *it;
-    s32 cnt = 0;
-    while ((it = n->it) != (E5B4C_It *)1) {
-        if (it->a != 0) {
-            fn_800E61FC(o, it);
-            cnt++;
-        }
-        n = n->next;
-    }
-    return cnt;
-}
-
 #define FIFO_S16 (*(volatile s16 *)0xCC008000)
 
 typedef struct Pt_E53D0 { u8 pad[0xC]; f32 x, y, z; } Pt_E53D0;
