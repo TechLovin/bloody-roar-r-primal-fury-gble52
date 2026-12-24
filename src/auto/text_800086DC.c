@@ -1,5 +1,6 @@
 /* 0x800086DC-0x8000984C. Original file name unknown; boundaries from constant pools. */
 #include "common.h"
+#include <dolphin/gx/GXVert.h>
 
 typedef union { u8 u8; u16 u16; u32 u32; f32 f32; } GXWGPipeF;
 extern volatile GXWGPipeF GXWGFifoF : 0xCC008000;
@@ -296,62 +297,59 @@ extern u8 lbl_8017B400[];
 #define GXColor4u8_(R, G, B, A) do { u8 _r, _g, _b, _a; _a = (A); _b = (B); _g = (G); _r = (R); \
     GXWGFifoF.u8 = _r; GXWGFifoF.u8 = _g; GXWGFifoF.u8 = _b; GXWGFifoF.u8 = _a; } while (0)
 
-f32 fn_800090CC(int c, int *col, void *o, f32 x, f32 y) {
+f32 fn_800090CC(int c, u8 *col, Ent8D70 *o, f32 x, f32 y) {
     u8 *g;
     int i;
-    u8 *cp = (u8 *)col;
-    f32 *of = (f32 *)o;
-    int idx;
     s32 pad[4];
     if (c >= '0' && c <= '9') {
-        idx = c - '0';
+        i = c - '0';
     } else if (c >= 'A' && c <= 'Z') {
-        idx = c - 'A' + 10;
+        i = c - 'A' + 10;
     } else if (c >= 'a' && c <= 'z') {
-        idx = c - 'a' + 10;
+        i = c - 'a' + 10;
     } else {
         switch (c) {
         case '.':
             GXBegin(0xB8, 0, 1);
-            GXPosition2f32_(0.3 * of[5] + x, 0.7 * of[6] + y);
-            GXColor4u8_(cp[0], cp[1], cp[2], cp[3]);
-            return of[5];
+            GXPosition2f32_(0.3 * o->x + x, 0.7 * o->y + y);
+            GXColor4u8_(col[0], col[1], col[2], col[3]);
+            return o->x;
         case ':':
             GXBegin(0xB8, 0, 2);
-            GXPosition2f32_(0.45 * of[5] + x, 0.2 * of[6] + y);
-            GXColor4u8_(cp[0], cp[1], cp[2], cp[3]);
-            GXPosition2f32_(0.45 * of[5] + x, 0.6 * of[6] + y);
-            GXColor4u8_(cp[0], cp[1], cp[2], cp[3]);
-            return of[5];
-        case '-': idx = 0x24; break;
-        case '_': idx = 0x25; break;
-        case '~': idx = 0x26; break;
-        case '>': idx = 0x27; break;
-        case '/': idx = 0x28; break;
-        case '(': idx = 0x29; break;
-        case ')': idx = 0x2A; break;
-        case ',': idx = 0x2B; break;
-        case '<': idx = 0x2C; break;
-        case '+': idx = 0x2D; break;
-        case '$': idx = 0x2E; break;
-        case '*': idx = 0x2F; break;
-        case '[': idx = 0x30; break;
-        case ']': idx = 0x31; break;
-        default: return of[5];
+            GXPosition2f32_(0.45 * o->x + x, 0.2 * o->y + y);
+            GXColor4u8_(col[0], col[1], col[2], col[3]);
+            GXPosition2f32_(0.45 * o->x + x, 0.6 * o->y + y);
+            GXColor4u8_(col[0], col[1], col[2], col[3]);
+            return o->x;
+        case '-': i = 0x24; break;
+        case '_': i = 0x25; break;
+        case '~': i = 0x26; break;
+        case '>': i = 0x27; break;
+        case '/': i = 0x28; break;
+        case '(': i = 0x29; break;
+        case ')': i = 0x2A; break;
+        case ',': i = 0x2B; break;
+        case '<': i = 0x2C; break;
+        case '+': i = 0x2D; break;
+        case '$': i = 0x2E; break;
+        case '*': i = 0x2F; break;
+        case '[': i = 0x30; break;
+        case ']': i = 0x31; break;
+        default: return o->x;
         }
     }
-    g = lbl_8017B400 + idx * 13;
+    g = lbl_8017B400 + i * 13;
     i = 0;
     while (i < 0x29 && g[i] != 0xFF) {
         u8 a = g[i++];
         u8 b = g[i++];
         GXBegin(0xA8, 0, 2);
-        GXPosition2f32_(of[5] * (0.11f * (f32)(a >> 4)) + x, of[6] * (0.11f * (f32)(a & 15)) + y);
-        GXColor4u8_(cp[0], cp[1], cp[2], cp[3]);
-        GXPosition2f32_(of[5] * (0.11f * (f32)(b >> 4)) + x, of[6] * (0.11f * (f32)(b & 15)) + y);
-        GXColor4u8_(cp[0], cp[1], cp[2], cp[3]);
+        GXPosition2f32_(o->x * (0.11f * (f32)(a >> 4)) + x, o->y * (0.11f * (f32)(a & 15)) + y);
+        GXColor4u8_(col[0], col[1], col[2], col[3]);
+        GXPosition2f32_(o->x * (0.11f * (f32)(b >> 4)) + x, o->y * (0.11f * (f32)(b & 15)) + y);
+        GXColor4u8_(col[0], col[1], col[2], col[3]);
     }
-    return of[5];
+    return o->x;
 }
 
 s32 fn_80009420(void *s, int *colp, void *a2) {
