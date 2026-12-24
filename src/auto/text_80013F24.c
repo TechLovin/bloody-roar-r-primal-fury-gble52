@@ -80,8 +80,8 @@ static inline void V3Cross_80015538(V3_8001295C *a, V3_8001295C *b, V3_8001295C 
     out->z = z;
 }
 
-static inline f32 scaleAbout_80015AD8(f32 v, f32 base, f32 k) {
-    return k * (v - base) + base;
+static inline void clearFlags_80015AD8(ArObj *o, u32 flags) {
+    o->flags &= ~flags;
 }
 
 extern f32 PSVECMag(void *);
@@ -269,7 +269,7 @@ s32 fn_800145E8(Obj14 *arg0, Obj14 *arg1, s32 arg2, f32 farg0) {
 s32 fn_8001469C(ArObj *a, ArObj *b, s32 n) {
     ArEnt *e, *se;
     ArNode *node;
-    s32 i, j;
+    s32 i, j, k;
     s16 *map;
     ArSub *ds, *ss;
     u8 *t;
@@ -312,9 +312,9 @@ s32 fn_8001469C(ArObj *a, ArObj *b, s32 n) {
         map = a->map24;
     }
     node = a->hdr->nodes;
-    for (j = 0; j < a->hdr->count; j++, node++) {
-        if (node->idx < 0) continue;
+    for (k = 0; k < a->hdr->count; k++, node++) {
         idx = node->idx;
+        if (node->idx < 0) continue;
         if (map != 0 && idx < map[0]) {
             idx = map[idx + 1];
             if (idx < 0) continue;
@@ -801,7 +801,6 @@ s32 fn_80015AD8(ArObj *o) {
     typedef struct { u32 flags; f32 trans[4]; f32 rot[4]; f32 scale[4]; } Xf;
     f32 *s = lbl_8017C1A8;
     f32 limit = 0.0f;
-    f32 k;
     s32 fl;
     f32 *q1;
     f32 *q2;
@@ -809,6 +808,8 @@ s32 fn_80015AD8(ArObj *o) {
     s32 i;
     ArEnt *e;
     Xf *c;
+    f32 t;
+    f32 mx;
     fl = o->flags;
     if (o->hdr == 0) {
         return 0;
@@ -820,8 +821,8 @@ s32 fn_80015AD8(ArObj *o) {
     if (o->flags & 2) {
         o->flags &= ~2;
         if (fl & 8) {
-            f32 t = o->f0C;
-            f32 mx = *(f32 *)((u8 *)o->hdr + 0xC);
+            t = o->f0C;
+            mx = *(f32 *)((u8 *)o->hdr + 0xC);
             if (t >= mx) {
                 o->f0C = t - mx;
             } else if (t <= limit) {
@@ -834,7 +835,7 @@ s32 fn_80015AD8(ArObj *o) {
     }
     if ((fl = o->flags) & 0x40) {
         if (o->f0C >= o->f14) {
-            o->flags &= ~0x40;
+            o->flags = o->flags & ~0x40;
         } else {
             limit = o->f14;
         }
@@ -874,12 +875,16 @@ s32 fn_80015AD8(ArObj *o) {
                     }
                 }
                 if ((e->flags & 0x1000) && (tf & 0x1C)) {
-                    k = *(f32 *)&e->pad4[0];
+                    f32 base;
+                    f32 k = *(f32 *)&e->pad4[0];
                     q1 = &c->scale[1];
                     q2 = &c->scale[2];
-                    c->scale[0] = s[0] + k * (c->scale[0] - s[0]);
-                    *q1 = s[1] + k * (*q1 - s[1]);
-                    *q2 = s[2] + k * (*q2 - s[2]);
+                    base = s[0];
+                    c->scale[0] = k * (c->scale[0] - base) + base;
+                    base = s[1];
+                    *q1 = k * (*q1 - base) + base;
+                    base = s[2];
+                    *q2 = k * (*q2 - base) + base;
                     c->scale[3] *= *(f32 *)&e->pad4[0];
                 }
                 if ((e->flags & 0x22000) && (tf & 1)) {
