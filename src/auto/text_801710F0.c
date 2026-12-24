@@ -1886,15 +1886,17 @@ static inline void setMCDownBlk(Fn176Plane *planes) {
 }
 
 static inline void decodePBdc(Fn176State *state, Fn176Plane *planes) {
-    s32 i;
-    s32 j;
+    int i;
+    int j;
     for (i = 0; i < 3; i++) {
         Pl38 *plane = &state->planes[i];
         Fn176Plane *mcplane = &planes[i];
-        s32 n = plane->f34;
+        BitReader *reader = &state->dcReaders[i];
+        u16 *offsets = plane->f10;
+        int n = plane->f34;
         for (j = 0; j < n; j++) {
-            s32 offset = plane->f10[j];
-            mcplane->val += decodeSOvfSym(&state->dcReaders[i], state->dcMin, state->dcMax);
+            s32 offset = *offsets++;
+            mcplane->val += decodeSOvfSym(reader, state->dcMin, state->dcMax);
             mcplane->buf[offset * 2] = mcplane->val;
         }
     }
@@ -1914,8 +1916,10 @@ void fn_80176BD4(Fn176Ctx **arg0, Fn176Plane *planes) {
         decodeRun(&state->procReader, &procCount);
     }
     if (state->typeReader.ptr != NULL) {
+        s32 bit;
         type = getBit(&state->typeReader) << 1;
-        type |= getBit(&state->typeReader);
+        bit = getBit(&state->typeReader);
+        type |= bit;
         decodeRun(&state->typeReader, &typeCount);
     }
     for (y = 0; y < ((Fn176Ctx *)arg0)->h; y += 8) {
