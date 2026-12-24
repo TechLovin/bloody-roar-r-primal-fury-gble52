@@ -78,6 +78,22 @@ void Decode(u8 *s, u8 *d) {
     } while (q < os);
 }
 
+void ReadROM(s32, s32, s32);
+static inline u32 GetFontSize(u8 *buf) {
+    if (buf[0] == 'Y' && buf[1] == 'a' && buf[2] == 'y') {
+        return *(u32 *)(buf + 0x4);
+    }
+    return 0;
+}
+
+static inline void ReadFont(u8 *temp) {
+    if (OSGetFontEncode() == 1) {
+        ReadROM((s32)temp, 0x4D000, 0x1AFF00);
+    } else {
+        ReadROM((s32)temp, 0x3000, 0x1FCF00);
+    }
+}
+
 /* dolphin/os/OSFont.c: 0x800F919C-0x800F91F4. Imported from Gauntlet Dark Legacy, source by sabishii-bit's decomp (dolphin/os/OSFont.c), names as in this project. */
 u16 FontEncode = 0xFFFF;
 u16 OSGetFontEncode(void) {
@@ -148,56 +164,60 @@ static inline u16 *fn_tile(s32 page, s32 cx, s32 cy, s32 i) {
 
 #pragma pop
 #pragma push
-u32 OSLoadFont(u8 *arg0, u8 *arg1) {
-    extern u16 FontEncode;
+u32 OSLoadFont(u8 *fontData, u8 *temp) {
     extern FontHdr2 *lbl_801FF970;
     extern s32 lbl_801FF974;
     extern u8 *lbl_801FF978;
     extern s32 lbl_801FF97C;
-    extern u16 lbl_802017B8[4];
-    u16 buf[4];
-    u32 ret;
-    s32 i;
+    u32 size;
+    s32 idx;
+    s32 sheet;
+    s32 num;
+    s32 row;
+    s32 column;
+    s32 y;
+    u8 *imageSrc;
+    u8 *src;
+
     lbl_801FF974 = 0;
-    if ((u16)OSGetFontEncode() == 1) {
-        ReadROM((s32)arg1, 0x4D000, 0x1AFF00);
+    if (OSGetFontEncode() == 1) {
+        ReadROM((s32)temp, 0x4D000, 0x1AFF00);
     } else {
-        ReadROM((s32)arg1, 0x3000, 0x1FCF00);
+        ReadROM((s32)temp, 0x3000, 0x1FCF00);
     }
-    if (arg1[0] == 0x59 && arg1[1] == 0x61 && arg1[2] == 0x79) {
-        ret = *(u32 *)(arg1 + 4);
+    if (temp[0] == 'Y' && temp[1] == 'a' && temp[2] == 'y') {
+        size = *(u32 *)(temp + 4);
     } else {
-        ret = 0;
+        size = 0;
     }
-    if (ret != 0) {
-        Decode(arg1, arg0);
-        lbl_801FF970 = (FontHdr2 *)arg0;
-        lbl_801FF978 = arg0 + ((FontHdr2 *)arg0)->w22;
-        lbl_801FF97C = ((FontHdr2 *)arg0)->w1A * ((FontHdr2 *)arg0)->w1C;
-        if (FontEncode > 1) {
-            if (*(s32 *)0x800000CC == 0) {
-                FontEncode = (*(u16 *)0xCC00206E & 2) ? 1 : 0;
-            } else {
-                FontEncode = 0;
-            }
-        }
-        if (FontEncode == 1) {
-            s32 idx, page, m, cy, cx;
-            *(u32 *)&buf[0] = *(u32 *)&lbl_802017B8[0];
-            *(u32 *)&buf[2] = *(u32 *)&lbl_802017B8[2];
+    if (size != 0) {
+        Decode(temp, fontData);
+        lbl_801FF970 = (FontHdr2 *)fontData;
+        lbl_801FF978 = (u8 *)lbl_801FF970 + lbl_801FF970->w22;
+        lbl_801FF97C = lbl_801FF970->w1A * lbl_801FF970->w1C;
+        if (OSGetFontEncode() == 1) {
+            u16 image[4] = { 0x2ABE, 0x003D, 0x003D, 0x003D };
+
             idx = GetFontCode(0x54);
-            page = idx / lbl_801FF97C;
-            m = idx - page * lbl_801FF97C;
-            cy = m / lbl_801FF970->w1A;
-            cx = m - cy * lbl_801FF970->w1A;
-            for (i = 4; i < 8; i++) {
-                u16 *p = fn_tile(page, cx, cy, i);
-                *p = buf[i - 4];
-                DCStoreRange(p, 2);
+            sheet = idx / lbl_801FF97C;
+            num = idx - sheet * lbl_801FF97C;
+            row = num / lbl_801FF970->w1A;
+            column = num - row * lbl_801FF970->w1A;
+            row *= lbl_801FF970->h12;
+            column *= lbl_801FF970->w10;
+            imageSrc = (u8 *)lbl_801FF970 + lbl_801FF970->w24;
+            imageSrc += (sheet * lbl_801FF970->w14) >> 1;
+            for (y = 4; y < 8; y++) {
+                src = imageSrc + (((lbl_801FF970->w1E / 8) * 32) / 2) * ((row + y) / 8);
+                src += (column / 8) * 16;
+                src += ((row + y) % 8) * 2;
+                src += (column % 8) / 4;
+                *(u16 *)src = image[y - 4];
+                DCStoreRange(src, 2);
             }
         }
     }
-    return ret;
+    return size;
 }
 
 #pragma pop
