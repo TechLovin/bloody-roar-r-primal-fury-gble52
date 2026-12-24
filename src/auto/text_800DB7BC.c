@@ -2774,8 +2774,34 @@ void fn_800E1BA8(u8 *arg0, u32 arg1) {
     }
 }
 
-extern f32 lbl_802014DC;
-extern f32 lbl_802014E0;
+typedef struct RibbonObj {
+    u8 pad0[0x1C];
+    f32 texStart;
+    u8 pad20[0x18];
+    s16 max;
+    u8 pad3A[0xE];
+    f32 alpha;
+    f32 width;
+} RibbonObj;
+
+typedef struct RibbonTrail {
+    u8 pad0[0x38];
+    Vec_E1D48 *points;
+    s16 count;
+    s16 head;
+} RibbonTrail;
+
+static inline void GXPosition3s16(s16 x, s16 y, s16 z) {
+    GXWGFifoF.s16 = x;
+    GXWGFifoF.s16 = y;
+    GXWGFifoF.s16 = z;
+}
+
+/* Texture length covered by a segment len widths long. */
+static inline f32 Ribbon_TexLength(f32 len) {
+    return 0.4f * len;
+}
+
 void fn_800E1D48(u8 *arg0, u8 *arg1, f32 *arg2) {
     f32 d[3];
     f32 a[3];
