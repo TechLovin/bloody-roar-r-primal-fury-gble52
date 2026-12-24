@@ -1720,90 +1720,84 @@ static inline void d4_vec_scale(D4Vec *d, D4Vec *s, f32 k) {
 }
 
 u32 *fn_800D4BCC(u8 *arg0, u8 *arg1, u32 *arg2) {
+    D4Obj *obj = (D4Obj *)arg0;
     s32 *sp1C;
     s32 *sp18;
-    f32 *sp14;
+    D4Vec *sp14;
     u32 *q;
     u32 kind;
-    s32 i, end, j, jend;
-    f32 k;
 
     kind = (arg2[0] >> 16) & 0xFF;
     switch (kind) {
     case 0:
     case 1:
-    case 2:
+    case 2: {
+        s32 i, end;
         q = fn_800CBD24(arg1, (u32 ***)&sp1C, (u32 **)&sp18, arg2);
         i = *sp1C;
         arg2 = fn_800CBBE4((s32 *)arg1, (s32 **)&sp14, q);
         if (i < 0) {
-            end = *(s32 *)(arg0 + 0x54);
+            end = obj->count;
             i = 0;
         } else {
             end = i + 1;
         }
-        k = lbl_80201408;
         for (; i < end; i++) {
-            f32 *d;
             if (kind == 0) {
-                d = (f32 *)(*(u8 **)(*(u8 **)(*(u8 **)(arg0 + i * 4 + 0x34) + 4) + 0x38) + (*sp18 * 0xB4 + 4));
-                d[0] = sp14[0];
-                d[1] = sp14[1];
-                d[2] = sp14[2];
+                d4_vec_copy(&obj->slots[i]->model->joints[*sp18].rot, sp14);
             } else if (kind == 1) {
-                d = (f32 *)(*(u8 **)(*(u8 **)(*(u8 **)(arg0 + i * 4 + 0x34) + 4) + 0x38) + (*sp18 * 0xB4 + 0x14));
-                d[0] = sp14[0];
-                d[1] = sp14[1];
-                d[2] = sp14[2];
+                d4_vec_copy(&obj->slots[i]->model->joints[*sp18].trans, sp14);
             } else if (kind == 2) {
-                d = (f32 *)(*(u8 **)(*(u8 **)(*(u8 **)(arg0 + i * 4 + 0x34) + 4) + 0x38) + (*sp18 * 0xB4 + 0x34));
-                d[0] = k * sp14[0];
-                d[1] = k * sp14[1];
-                d[2] = k * sp14[2];
+                d4_vec_scale(&obj->slots[i]->model->joints[*sp18].scale, sp14, 0.017453292f);
             }
         }
         break;
-    case 3:
+    }
+    case 3: {
+        s32 i, end, j, jend;
+        s32 n;
         q = fn_800CBD24(arg1, (u32 ***)&sp1C, (u32 **)&sp18, arg2);
-        i = *sp1C;
-        if (i < 0) {
-            end = *(s32 *)(arg0 + 0x54);
+        i = n = *sp1C;
+        if (n < 0) {
+            end = obj->count;
             i = 0;
         } else {
             end = i + 1;
         }
         for (; i < end; i++) {
-            u8 *ent = arg0 + i * 4;
-            j = *sp18;
-            if (j < 0) {
+            if (*sp18 < 0) {
                 j = 0;
-                jend = *(s32 *)(*(u8 **)(*(u8 **)(ent + 0x34) + 8) + 0x34);
+                jend = obj->slots[i]->src->count;
             } else {
+                j = *sp18;
                 jend = j + 1;
             }
             for (; j < jend; j++) {
-                u8 *b = *(u8 **)(*(u8 **)(*(u8 **)(ent + 0x34) + 4) + 0x38);
-                *(u32 *)(b + j * 0xB4) |= q[0];
-                b = *(u8 **)(*(u8 **)(*(u8 **)(ent + 0x34) + 4) + 0x38);
-                *(u32 *)(b + j * 0xB4) &= ~q[1];
+                obj->slots[i]->model->joints[j].flags |= q[0];
+                obj->slots[i]->model->joints[j].flags &= ~q[1];
             }
         }
         arg2 = q + 2;
         break;
-    case 4:
+    }
+    case 4: {
+        s32 i, end;
+        u32 n;
         q = fn_800CBD24(arg1, (u32 ***)&sp1C, (u32 **)&sp18, arg2);
-        i = *sp1C;
-        if (i < 0) {
-            end = *(s32 *)(arg0 + 0x54);
+        n = *sp1C;
+        i = n;
+        if ((s32)n < 0) {
+            end = obj->count;
             i = 0;
         } else {
             end = i + 1;
         }
         for (; i < end; i++) {
-            fn_800C58D4((f32 *)(*(u8 **)(*(u8 **)(*(u8 **)(arg0 + i * 4 + 0x34) + 4) + 0x38) + q[0] * 0xB4 + 0x74), q[1], (f32 *)sp18);
+            fn_800C58D4((f32 *)obj->slots[i]->model->joints[q[0]].mtx, q[1], (f32 *)sp18);
         }
         arg2 = q + 2;
         break;
+    }
     }
     return arg2;
 }
