@@ -93,7 +93,7 @@ typedef struct {
 
 #define va_start_(ap, fmt) __builtin_va_info(&ap)
 
-typedef struct SelectWork { u8 pad0[0x34]; s32 unk_34; s32 unk_38; u8 pad3C[0x10C]; } SelectWork;
+typedef struct SelectWork { u32 flags; u8 pad4[0x30]; s32 unk_34; s32 unk_38; u8 pad3C[0x10C]; } SelectWork;
 typedef struct GStPlayer {
     u16 flags;
     u8 pad2[8];
