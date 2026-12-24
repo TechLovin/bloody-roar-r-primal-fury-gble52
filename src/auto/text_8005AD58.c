@@ -215,10 +215,16 @@ s32 fn_8005AD58(u8 *arg0, u16 arg1) {
     case 0x106:
         fn_80008924("DEBUG     %d\n", menu->debug);
         break;
-    case 0x1FF:
+    case 0x1FF: {
+        s32 largest;
+        s32 total;
+
         fn_80008924(&lbl_801FE530);
         fn_8000B5C8();
-        fn_80008924("MEMORY : %d %d\n", fn_80007B64((s32)lbl_801A8760), fn_80007B18(lbl_801A8760));
+        largest = fn_80007B18(lbl_801A8760);
+        total = fn_80007B64((s32)lbl_801A8760);
+        fn_80008924("MEMORY : %d %d\n", total, largest);
+    }
         fn_80008924("TASK   : %d\n", fn_8000865C());
         fn_80008924("FCACHE : %d\n", fn_8000C738());
         for (i = 0; i < 4; i++) {
