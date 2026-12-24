@@ -1,5 +1,6 @@
 /* 0x800086DC-0x8000984C. Original file name unknown; boundaries from constant pools. */
 #include "common.h"
+#include <dolphin/gx/GXStruct.h>
 #include <dolphin/gx/GXVert.h>
 
 void GXBegin(u32, u32, u16);
