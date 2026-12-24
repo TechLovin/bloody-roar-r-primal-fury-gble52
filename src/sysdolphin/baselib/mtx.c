@@ -219,7 +219,7 @@ void HSD_MtxGetScale(f32 *arg0, f32 *arg1) {
 
 f32 cos(f32);
 f32 sin(f32);
-extern f32 lbl_80201CF0;
+
 void HSD_MkRotationMtx(f32 *dst, f32 *ang) {
     f32 sx = sin(ang[0]);
     f32 cx = cos(ang[0]);
