@@ -14019,12 +14019,12 @@ static inline f32 splineLength80152800(f32 *p, f32 a, f32 b) {
     fb = splineSpeed80152800(p, b);
     return (step * (sum + fa + fb)) / 3.0f;
 }
-#pragma inline_depth(2)
+#pragma inline_depth(1)
 f32 fn_80152800(SplineData *s, f32 x) {
+    s32 i = 0;
     f32 lo = 0.0f;
     f32 hi = 1.0f;
     f32 t;
-    s32 i = 0;
     f32 *k;
 
     if (x <= lo) {
@@ -14046,10 +14046,28 @@ f32 fn_80152800(SplineData *s, f32 x) {
     case 2:
     case 3: {
         f32 rem = s->scale * (x - s->knots[i]);
-        while (fabs_80152800(lo - hi) >= 0.0001f) {
+        f32 d;
+        while (d = lo - hi, (d < 0.0f ? -d : d) >= 0.0001f) {
+            f32 *p;
+            f32 step;
+            f32 sum;
+            f32 u;
             f32 len;
+            s32 j;
             t = (lo + hi) * 0.5f;
-            len = splineLength80152800(s->coef[i], lo, t);
+            p = s->coef[i];
+            step = (t - lo) * 0.125f;
+            u = lo + step;
+            sum = 0.0f;
+            for (j = 2; j <= 8; j++) {
+                if ((j & 1) == 0) {
+                    sum += 4.0f * splineSpeed80152800(p, u);
+                } else {
+                    sum += 2.0f * splineSpeed80152800(p, u);
+                }
+                u += step;
+            }
+            len = (step * (sum + splineSpeed80152800(p, lo) + splineSpeed80152800(p, t))) / 3.0f;
             if (rem < 0.0001f + len) {
                 hi = t;
             } else {
