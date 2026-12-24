@@ -1729,8 +1729,7 @@ static inline void bitsToText(char *buf, u32 mask, char *newline) {
     s32 i;
     s32 n;
     buf[0] = 0;
-    n = 0;
-    for (i = 0; i < 32; i++) {
+    for (i = 0, n = 0; i < 32; i++) {
         if ((mask >> i) & 1) {
             if (n != 0) {
                 strcat((u8 *)buf, &lbl_801FDEE8);
