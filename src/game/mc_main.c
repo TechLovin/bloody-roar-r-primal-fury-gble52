@@ -1321,6 +1321,10 @@ void fn_800BF6CC(s32 arg0, s32 arg1) {
 
 extern s32 lbl_80197DB8[];
 void fn_800C52D8(s32 *, s32);
+static inline void releaseCardTexture(u32 id) {
+    fn_800C52D8(&cardTextures[id], id);
+}
+
 #pragma auto_inline on
 void fn_800BF718(void) {
     s32 i;
@@ -2692,7 +2696,7 @@ c2:
 #pragma pop
 
 #pragma push
-#pragma inline_depth(0)
+#pragma auto_inline off
 s32 fn_800C2104(SaveCtx *arg0, s32 arg1, s32 *arg2, u8 *arg3) {
     extern s32 lbl_801FF810;
     s32 r;
@@ -2712,14 +2716,16 @@ s32 fn_800C2104(SaveCtx *arg0, s32 arg1, s32 *arg2, u8 *arg3) {
                 r = fn_800BF5A8((u8 *)&cardHeaders[0]);
                 *arg2 = fn_800BF068(0, &cardHeaders[0], r, lbl_801FF810, fn_800BDB44(0) * 2);
                 for (r = 2; r < 4; r++) {
-                    fn_800C52D8(&cardTextures[r], r);
+                    fn_800C52D8(&cardTextures[(u32)r], r);
                 }
             } else {
                 r = fn_800BF5A8((u8 *)&cardHeaders[1]);
                 *arg2 = fn_800BF068(0, &cardHeaders[1], r, lbl_801FF810, fn_800BDB44(0) * 2);
-                for (r = 2; r < 4; r++) {
-                    fn_800C52D8(&cardTextures[r], r);
-                }
+                r = 2;
+            loop:
+                fn_800C52D8(&cardTextures[r], r);
+                r++;
+                if (r < 4) goto loop;
             }
             if (*arg2 != 0) {
                 fn_800077F8(lbl_801A8760, lbl_801FF810);
