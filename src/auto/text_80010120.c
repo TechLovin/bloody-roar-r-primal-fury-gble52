@@ -132,11 +132,7 @@ static inline void jobjSetupMatrix(B10BAC *jobj) {
 }
 
 static inline int jobjHasScale(B10BAC *jobj) {
-    int has = 0;
-    if (jobj != NULL && jobj->m74 != NULL) {
-        has = 1;
-    }
-    return has;
+    return jobj != NULL && jobj->m74 != NULL;
 }
 
 static inline V10BAC *jobjGetScale(B10BAC *jobj) {
@@ -603,8 +599,8 @@ void fn_80010BAC(O10BAC *self) {
     extern void HSD_MtxSRTQuat(void *, void *, void *, void *, void *);
     extern void *HSD_VecAlloc(void);
     extern void HSD_VecFree(s32);
-    S10BAC2 *s;
     B10BAC *target;
+    S10BAC2 *s;
     jobjSetupMatrix(self->parent);
     if (self->flags & 0x8000) {
         s = self->m84;
@@ -631,9 +627,9 @@ void fn_80010BAC(O10BAC *self) {
                 self->m38.z = s->m4.z;
             }
             if (!(s->flags & 6)) {
-                fn_80010778(dst, s->m24, &self->m2C, &self->m38, jobjHasScale(self->parent) ? self->parent->m74 : NULL);
+                fn_80010778(dst, s->m24, &self->m2C, &self->m38, jobjGetScale(self->parent));
             } else {
-                HSD_MtxSRT(dst, &self->m2C, &self->m1C, &self->m38, jobjHasScale(self->parent) ? self->parent->m74 : NULL);
+                HSD_MtxSRT(dst, &self->m2C, &self->m1C, &self->m38, jobjGetScale(self->parent));
             }
             PSMTXConcat(s->mA4->m9C, s->mA4->mCC, self->m44);
         } else {
@@ -650,9 +646,9 @@ void fn_80010BAC(O10BAC *self) {
                 self->m38.z = s->m4.z;
             }
             if (!(s->flags & 6)) {
-                fn_80010778(self->m44, s->m24, &self->m2C, &self->m38, jobjHasScale(self->parent) ? self->parent->m74 : NULL);
+                fn_80010778(self->m44, s->m24, &self->m2C, &self->m38, jobjGetScale(self->parent));
             } else {
-                HSD_MtxSRT(self->m44, &self->m2C, &self->m1C, &self->m38, jobjHasScale(self->parent) ? self->parent->m74 : NULL);
+                HSD_MtxSRT(self->m44, &self->m2C, &self->m1C, &self->m38, jobjGetScale(self->parent));
             }
         }
         if (!(s->flags & 2) && (s->flags & 0x20)) {
@@ -691,9 +687,9 @@ void fn_80010BAC(O10BAC *self) {
             }
         }
         if (self->flags & 0x20000) {
-            HSD_MtxSRTQuat(self->m44, &self->m2C, &self->m1C, &self->m38, jobjHasScale(self->parent) ? self->parent->m74 : NULL);
+            HSD_MtxSRTQuat(self->m44, &self->m2C, &self->m1C, &self->m38, jobjGetScale(self->parent));
         } else {
-            HSD_MtxSRT(self->m44, &self->m2C, &self->m1C, &self->m38, jobjHasScale(self->parent) ? self->parent->m74 : NULL);
+            HSD_MtxSRT(self->m44, &self->m2C, &self->m1C, &self->m38, jobjGetScale(self->parent));
         }
         if (self->parent != NULL) {
             PSMTXConcat(self->parent->m44, self->m44, self->m44);
