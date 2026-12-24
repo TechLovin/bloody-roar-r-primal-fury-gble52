@@ -234,15 +234,6 @@ static inline void vecScale_E4C50(BoltVec *in, BoltVec *out, f32 s) {
     out->z = in->z * s;
 }
 
-/* Walk count points down the list; prev gets the one before the result. */
-static inline BoltPoint *walkPoints_E4C50(BoltPoint *pt, int count, BoltPoint **prev) {
-    for (; count > 0; count--) {
-        *prev = pt;
-        pt = pt->next;
-    }
-    return pt;
-}
-
 /* Move pt count points down the list; prev follows one behind. */
 static inline void advancePoints_E4C50(BoltPoint **pt, BoltPoint **prev, int count) {
     for (; count > 0; count--) {
