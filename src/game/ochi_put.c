@@ -1091,13 +1091,13 @@ static inline void debugCam_roll(DebugCam *cam, f32 amount) {
     }
 }
 
-static inline f32 debugCam_degToRad(f32 deg) {
-    return 0.01745329238474369f * deg;
+static inline f32 debugCam_radToDeg(f32 rad) {
+    return 57.295780181884766f * rad;
 }
 
 /* Field of view in radians. */
 static inline f32 debugCam_getFovRad(DebugCam *cam) {
-    return debugCam_degToRad(cam->fov);
+    return 0.01745329238474369f * cam->fov;
 }
 
 /* Move the eye and the interest parallel to the screen. */
