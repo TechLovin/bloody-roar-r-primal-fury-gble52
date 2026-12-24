@@ -244,7 +244,7 @@ void fn_80008EC4(void) {
             switch (p->unk4) {
             case 0:
                 if (k != (f32)p->unk8) {
-                    lbl_801A8958.g = lbl_801A8958.k = (f32)p->unk8;
+                    lbl_801A8958.k = lbl_801A8958.g = (f32)p->unk8;
                 }
                 if (k != (f32)p->unkC) {
                     lbl_801A8958.l = (f32)p->unkC;
