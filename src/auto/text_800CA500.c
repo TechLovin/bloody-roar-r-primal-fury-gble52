@@ -1812,10 +1812,10 @@ static inline u32 d8_is_hittable(D8Fighter *p) {
     s32 ret = 1;
     u32 f = p->flags120;
     if (!(f & 0x40000)) {
-        s32 a = 0;
         s32 b = 0;
+        s32 a = 0;
         if ((f & 0x30000) && !(f & 0x08000000)) {
-            a = ret;
+            a = 1;
         }
         if (a != 0) {
             u32 h = p->flags124;
@@ -2020,14 +2020,18 @@ u32 *fn_800D80D4(u8 *arg0, u8 *arg1, u32 *arg2) {
     D8HitObj *obj = (D8HitObj *)arg0;
     s32 *a;
     s32 *b;
+    u32 *r;
+    D8Hit *hit;
 
     switch ((arg2[0] >> 16) & 0xFF) {
     case 0: {
         s32 i, end;
         s32 n;
-        u32 *r = fn_800CBBE4((s32 *)arg1, &a, arg2);
-        s32 size = (s32)((f32 *)r)[1];
-        s32 joint = r[0];
+        s32 joint;
+        s32 size;
+        r = fn_800CBBE4((s32 *)arg1, &a, arg2);
+        size = (s32)((f32 *)r)[1];
+        joint = r[0];
         i = n = *a;
         if (n < 0) {
             end = obj->count;
@@ -2037,7 +2041,7 @@ u32 *fn_800D80D4(u8 *arg0, u8 *arg1, u32 *arg2) {
         }
         for (; i < end; i++) {
             if (obj->slots[i]->hit == NULL) {
-                D8Hit *hit = (D8Hit *)fl_pop(lbl_801FF834);
+                hit = (D8Hit *)fl_pop(lbl_801FF834);
                 if (hit == NULL) {
                     return r + 2;
                 }
@@ -2049,9 +2053,8 @@ u32 *fn_800D80D4(u8 *arg0, u8 *arg1, u32 *arg2) {
         arg2 = r + 2;
         break;
     }
-    case 1: {
-        D8Hit *hit;
-        u32 *r = fn_800CBD24(arg1, (u32 ***)&a, (u32 **)&b, arg2);
+    case 1:
+        r = fn_800CBD24(arg1, (u32 ***)&a, (u32 **)&b, arg2);
         *(s32 *)(arg1 + 0x58) = 0;
         *(s32 *)(arg1 + 0x5C) = 0;
         hit = obj->slots[*b]->hit;
@@ -2061,28 +2064,30 @@ u32 *fn_800D80D4(u8 *arg0, u8 *arg1, u32 *arg2) {
         if (fn_80017D7C((s32 *)hit, r[1], r[2], (LstHead *)(lbl_801AA480 + r[3] * 0x18)) != NULL) {
             f32 dist = fn_800176BC((LstHead *)(lbl_801AA480 + r[3] * 0x18));
             u8 *o = *(u8 **)(lbl_801A8D78 + 0x864);
+            D4Vec *v;
+            D4Vec *w;
             D4Vec dir;
             D4Vec pos;
             if (r[4] != 0 && !(*(u32 *)o & r[4])) {
                 return r + 5;
             }
+            v = &dir;
+            w = &pos;
             d4_vec_normalize((D4Vec *)(o + 0x10), (D4Vec *)a);
-            d4_vec_mul((D4Vec *)a, &dir, dist);
-            d4_mtx_get_pos(hit->mtx, &pos);
-            d4_vec_add(&pos, &dir, (D4Vec *)(lbl_801A8D78 + 0xF60));
+            d4_vec_mul((D4Vec *)a, v, dist);
+            d4_mtx_get_pos(hit->mtx, w);
+            d4_vec_add(w, v, (D4Vec *)(lbl_801A8D78 + 0xF60));
             *(s32 *)(arg1 + 0x58) = 1;
             *(f32 *)(arg1 + 0x5C) = dist;
         }
         arg2 = r + 5;
         break;
-    }
-    case 2: {
-        u32 *r = fn_800CBBE4((s32 *)arg1, &a, arg2);
+    case 2:
+        r = fn_800CBBE4((s32 *)arg1, &a, arg2);
         fn_800345F8((u8 *)*a, r[0]);
         fn_800358AC((void *)*a, r[0]);
         arg2 = r + 1;
         break;
-    }
     case 3: {
         s32 *c;
         s32 *d;
@@ -2101,11 +2106,13 @@ u32 *fn_800D80D4(u8 *arg0, u8 *arg1, u32 *arg2) {
         for (i = 0; i < def->unk148->count; i++) {
             D8Face *face = &def->unk148->faces[i];
             if (!(face->flags & 3) && fn_80017E34(atk->unk14C, (s32)def->unk148, (s32 *)face)) {
+                D4Vec *v;
                 D4Vec mid;
                 D4Vec pos;
-                d4_vec_middle(&face->min, &face->max, &mid);
+                v = &mid;
+                d4_vec_middle(&face->min, &face->max, v);
                 fn_800324E0(atk->unk14C, (f32 *)&pos);
-                d4_vec_middle(&pos, &mid, (D4Vec *)a);
+                d4_vec_middle(&pos, v, (D4Vec *)a);
                 fn_80006C5C((f32 *)b, -(def->other->unk1D0 + 0x4000), -(def->unk280 + 0x4000));
                 *(s32 *)(arg1 + 0x58) = 1;
                 break;
