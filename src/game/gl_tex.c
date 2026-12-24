@@ -41,29 +41,104 @@ typedef struct GlTexData {
 } GlTexData;
 
 s32 fn_8001A544(u32 fmt, s32 w, s32 h) {
+    s32 size;
+
     switch (fmt) {
     case 0:
     case 8:
     case 14:
-        return (((w + 7) & ~7) / 2) * ((h + 7) & ~7);
+        size = (((w + 7) & ~7) / 2) * ((h + 7) & ~7);
+        break;
     case 1:
     case 2:
     case 9:
-        return ((w + 7) & ~7) * ((h + 3) & ~3);
+        size = ((w + 7) & ~7) * ((h + 3) & ~3);
+        break;
     case 3:
     case 4:
     case 5:
     case 10:
-        return (((w + 3) & ~3) * ((h + 3) & ~3)) << 1;
+        size = (((w + 3) & ~3) * ((h + 3) & ~3)) * 2;
+        break;
     case 6:
-        return (((w + 3) & ~3) * ((h + 3) & ~3)) << 2;
+        size = (((w + 3) & ~3) * ((h + 3) & ~3)) * 4;
+        break;
     default:
-        return 0;
+        size = 0;
+        break;
     }
+    return size;
 }
 
-void fn_8001A5DC(s32 *a, s16 b, s16 c, s16 d, s32 e) {
-    fn_80008924((char *)0, a, *a);
+void fn_8001A5DC(GlTexTable *table, s32 no, s32 img, s32 pal, s32 arg4) {
+    u32 fmt = table->image[no]->fmt;
+    s32 width = table->image[no]->width;
+    s32 height = table->image[no]->height;
+    s32 size = fn_8001A544(fmt, width, height);
+
+    fn_80008924("tex %x numTexGroup %d\n", table, table->num);
+    fn_80008924("GroupNo %3d %x\n", no, table->image[no]);
+    fn_80008924("Size    %3dKB(%d)\n", (size * table->image[no]->num + 1) / 1024, size * table->image[no]->num);
+    fn_80008924("num     %3d\n", table->image[no]->num);
+    fn_80008924("fmt     ");
+    switch (table->image[no]->fmt) {
+    case 8:
+        fn_80008924("GX_TF_C4    \n");
+        break;
+    case 9:
+        fn_80008924("GX_TF_C8    \n");
+        break;
+    case 10:
+        fn_80008924("GX_TF_C14X2 \n");
+        break;
+    case 0:
+        fn_80008924("GX_TF_I4    \n");
+        break;
+    case 1:
+        fn_80008924("GX_TF_I8    \n");
+        break;
+    case 2:
+        fn_80008924("GX_TF_IA4   \n");
+        break;
+    case 3:
+        fn_80008924("GX_TF_IA8   \n");
+        break;
+    case 4:
+        fn_80008924("GX_TF_RGB565\n");
+        break;
+    case 5:
+        fn_80008924("GX_TF_RGB5A3\n");
+        break;
+    case 6:
+        fn_80008924("GX_TF_RGBA8 \n");
+        break;
+    case 14:
+        fn_80008924("GX_TF_CMPR  \n");
+        break;
+    default:
+        fn_80008924("%x\n", table->image[no]->fmt);
+        break;
+    }
+    fn_80008924("tlutfmt ");
+    switch (table->image[no]->tlut_fmt) {
+    case 0:
+        fn_80008924("GX_TL_IA8   \n");
+        break;
+    case 1:
+        fn_80008924("GX_TL_RGB565\n");
+        break;
+    case 2:
+        fn_80008924("GX_TL_RGB5A3\n");
+        break;
+    default:
+        fn_80008924("%x\n", table->image[no]->tlut_fmt);
+        break;
+    }
+    fn_80008924("width   %3d\nheight  %3d\npalnum  %3d\npalflag %08x\n", table->image[no]->width,
+                table->image[no]->height, table->image[no]->palnum, table->image[no]->palflag);
+    fn_80008924("TexNo   %3d %x\n", img, table->image[no]->data[img]);
+    fn_80008924("TexSize %3dKB(%d)\n", (size + 1) / 1024, size);
+    fn_80008924("TlutNo  %3d %x\n", pal, table->image[no]->data[table->image[no]->num + pal]);
 }
 
 void fn_8001A908(GlTexTable *table, s32 no, s32 img, s32 pal, s32 arg4) {
@@ -76,8 +151,8 @@ void fn_8001A908(GlTexTable *table, s32 no, s32 img, s32 pal, s32 arg4) {
     extern void GXSetTexCoordGen2();
     extern void GXSetNumTexGens();
     extern void GXSetCullMode();
-    extern void GXInitTexObj();
-    extern void GXInitTexObjCI();
+    extern void GXInitTexObj(void *, void *, u16, u16, u32, u32, u32, u8);
+    extern void GXInitTexObjCI(void *, void *, u16, u16, u32, u32, u32, u8, u32);
     extern void GXLoadTexObj();
     extern void GXInitTlutObj(void *, void *, u32, u16);
     extern void GXLoadTlut();
@@ -85,7 +160,7 @@ void fn_8001A908(GlTexTable *table, s32 no, s32 img, s32 pal, s32 arg4) {
     extern void GXSetTevAlphaIn();
     extern void GXSetTevColorOp();
     extern void GXSetTevAlphaOp();
-    extern void GXSetTevColor();
+    extern void GXSetTevColor(s32, GlTexColor);
     extern void GXSetTevOrder();
     extern void GXSetNumTevStages();
     extern void GXSetColorUpdate();
@@ -98,34 +173,30 @@ void fn_8001A908(GlTexTable *table, s32 no, s32 img, s32 pal, s32 arg4) {
     extern void HSD_StateInvalidate();
     extern void HSD_CObjGetViewingMtx();
     extern void *HSD_CObjGetCurrent();
-    extern GlTexData lbl_8017C480;
-    extern s32 lbl_801FD9E0;
-    extern char lbl_801FD9E8[];
     f32 vmtx[3][4];
     char tlut[12];
     char tex[0x20];
     f32 tmtx[3][4];
-    s32 color;
-    GlTexData *data = &lbl_8017C480;
     GlTexImage *image = table->image[no];
+    void **palette;
 
-    data->vtx[1][0] = 0.1 * (f32)image->width / 4.0;
-    data->vtx[0][1] = 0.1 * (f32)image->height / 2.0;
-    data->vtx[0][0] = -(0.1 * (f32)image->width) / 4.0;
-    data->vtx[1][1] = 0.1 * (f32)image->height / 2.0;
-    data->vtx[3][0] = -(0.1 * (f32)image->width) / 4.0;
-    data->vtx[2][1] = 0.0f;
-    data->vtx[2][0] = 0.1 * (f32)image->width / 4.0;
-    data->vtx[3][1] = 0.0f;
-    DCFlushRange(data->vtx, 0x20);
+    tex_vtx[1][0] = 0.1 * (f32)image->width / 4.0;
+    tex_vtx[0][1] = 0.1 * (f32)image->height / 2.0;
+    tex_vtx[0][0] = -(0.1 * (f32)image->width) / 4.0;
+    tex_vtx[1][1] = 0.1 * (f32)image->height / 2.0;
+    tex_vtx[3][0] = -(0.1 * (f32)image->width) / 4.0;
+    tex_vtx[2][1] = 0.0f;
+    tex_vtx[2][0] = 0.1 * (f32)image->width / 4.0;
+    tex_vtx[3][1] = 0.0f;
+    DCFlushRange(tex_vtx, 0x20);
     GXInvalidateVtxCache();
     HSD_CObjGetViewingMtx(HSD_CObjGetCurrent(), vmtx);
     GXLoadPosMtxImm(vmtx, 0);
     GXSetCurrentMtx(0);
     GXSetCullMode(0);
     GXClearVtxDesc();
-    GXSetArray(9, data->vtx, 8);
-    GXSetArray(0xD, data->tex, 8);
+    GXSetArray(9, tex_vtx, 8);
+    GXSetArray(0xD, tex_st, 8);
     GXSetVtxDesc(9, 2);
     GXSetVtxDesc(0xD, 2);
     GXSetVtxAttrFmt(0, 9, 0, 4, 0);
@@ -139,8 +210,7 @@ void fn_8001A908(GlTexTable *table, s32 no, s32 img, s32 pal, s32 arg4) {
     GXSetTevAlphaOp(0, 0, 0, 0, 0, 0);
     GXSetTevColorIn(0, 0xF, 2, 8, 0xF);
     GXSetTevAlphaIn(0, 7, 6, 4, 7);
-    color = lbl_801FD9E0;
-    GXSetTevColor(1, &color);
+    GXSetTevColor(1, tex_color);
     GXSetZMode(1, 7, 0);
     PSMTXIdentity(tmtx);
     GXLoadTexMtxImm(tmtx, 0x1E, 1);
@@ -148,9 +218,10 @@ void fn_8001A908(GlTexTable *table, s32 no, s32 img, s32 pal, s32 arg4) {
     switch (image->fmt) {
     case 8:
     case 9:
-        GXInitTlutObj(tlut, (&image->data[image->num])[pal], image->tlut_fmt, image->fmt == 8 ? 0x10 : 0x100);
+        palette = &image->data[image->num];
+        GXInitTlutObj(tlut, palette[pal], image->tlut_fmt, image->fmt == 8 ? 0x10 : 0x100);
         GXLoadTlut(tlut, 0);
-        GXInitTexObjCI(tex, image->data[img], (u16)image->width, (u16)image->height, image->fmt, 0, 0, 0, 0);
+        GXInitTexObjCI(tex, image->data[img], image->width, image->height, image->fmt, 0, 0, 0, 0);
         break;
     case 0:
     case 1:
@@ -160,14 +231,14 @@ void fn_8001A908(GlTexTable *table, s32 no, s32 img, s32 pal, s32 arg4) {
     case 5:
     case 6:
     case 14:
-        GXInitTexObj(tex, image->data[img], (u16)image->width, (u16)image->height, image->fmt, 0, 0, 0);
+        GXInitTexObj(tex, image->data[img], image->width, image->height, image->fmt, 0, 0, 0);
         break;
     default:
-        __assert(data->file, 0x14A, lbl_801FD9E8);
+        __assert("gl_tex.c", 0x14A, "0");
         break;
     }
     GXLoadTexObj(tex, 0);
-    GXCallDisplayList(data->dlist, 0x20);
+    GXCallDisplayList(tex_dlist, 0x20);
     HSD_StateInvalidate(-1);
 }
 
