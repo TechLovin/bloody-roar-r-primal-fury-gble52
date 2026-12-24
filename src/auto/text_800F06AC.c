@@ -172,8 +172,8 @@ typedef struct PadCmdOut {
     }
 
 #define CLAMP2(F, I) \
-    a = tbl[I]; \
     b = d->F; \
+    a = tbl[I]; \
     if ((s8)a > 0) { \
         t = (s8)a - 0x80; \
         if ((s8)b < t) b = t; \
@@ -4489,10 +4489,13 @@ s32 fn_800F76DC(s32 heap) {
     extern u32 lbl_801FF964;
     FHeap *hd;
     FreeCell *cell;
-    s32 total = 0;
-    s32 free = 0;
-    char *s = lbl_8019E8E0;
+    s32 total;
+    s32 free;
+    char *s;
 
+    s = lbl_8019E8E0;
+    total = 0;
+    free = 0;
     if (lbl_801FF958 == 0) {
         OSReport(s, 0x37D);
         return -1;
@@ -12836,8 +12839,8 @@ void fn_80108944(s32 arg0, u32 arg1) {
     extern u32 lbl_801FFB38;
     u32 sp[3];
     u32 pad[5];
-    s32 c = lbl_801FEF78;
     u8 *b = lbl_801D0E88;
+    s32 c = lbl_801FEF78;
     u32 mask = 0x80000000U >> c;
     u32 pend = lbl_801FFB2C;
     u32 type;
@@ -13292,11 +13295,9 @@ void fn_8010984C(s32 idx, PadCmdOut *d, u32 *src) {
     extern u32 lbl_801FEF80;
     u8 *tbl;
     s8 t;
-    u8 b;
-    u8 a;
     u8 uv;
     u8 ut;
-    u8 q;
+    s32 q;
     d->a = (src[0] >> 16) & 0x3FFF;
     d->s2 = src[0] >> 8;
     d->s3 = src[0];
@@ -13354,10 +13355,10 @@ void fn_8010984C(s32 idx, PadCmdOut *d, u32 *src) {
     d->s3 -= 0x80;
     d->s4 -= 0x80;
     d->s5 -= 0x80;
-    CLAMP2(s2, 2)
-    CLAMP2(s3, 3)
-    CLAMP2(s4, 4)
-    CLAMP2(s5, 5)
+    CLAMP_S8(s2, 2)
+    CLAMP_S8(s3, 3)
+    CLAMP_S8(s4, 4)
+    CLAMP_S8(s5, 5)
     uv = tbl[6];
     ut = d->u6;
     if (ut < uv) ut = uv;
@@ -15300,8 +15301,8 @@ void fn_8010E478(char *arg0) {
     u8 buf[0x44];
     u8 st[0x24];
     if (p + 0x30 != arg0) {
-        p = p + 0x110;
         chan = 1;
+        p = lbl_801D0ED8 + 0x110;
         if (lbl_801D0ED8 + 0x140 != arg0) {
             chan = 2;
         }
@@ -15314,8 +15315,7 @@ void fn_8010E478(char *arg0) {
         return;
     }
     r = *(u32 *)(p + 0x28);
-    n = len + *(s32 *)(p + 0x14);
-    n = (n + 4) * 8 + 1;
+    n = (len + *(s32 *)(p + 0x14) + 4) * 8 + 1;
     for (i = 0; i < n; i++) {
         r = (r << 1) | ((~(r ^ (r << 7) ^ (r << 15) ^ (r << 23)) >> 30) & 2);
     }
@@ -18423,11 +18423,12 @@ fail:
 
 s32 fn_80115518(void);
 s32 fn_80114E68(s32 arg0, s32 off, void *buf, s32 len, s32 mode) {
+    s32 pad[12];
+    Slot801D1120 *base = lbl_801D1120;
+    s32 o;
     s32 ok;
     u32 lim;
-    s32 o;
     Slot801D1120 *e;
-    Slot801D1120 *base = lbl_801D1120;
     if (lbl_801FFC0C == 0) {
         lbl_801FFC08 = 1;
         return 0;
@@ -18533,11 +18534,11 @@ fail:
 #pragma dont_inline off
 s32 fn_801151B4(s32 arg0, u32 arg1, s32 arg2, s32 arg3, u32 arg4) {
     s32 pad[12];
-    Slot801D1120 *slot;
-    s32 off;
-    Slot801D1120 *base = lbl_801D1120;
     s32 ok;
     u32 limit;
+    s32 off;
+    Slot801D1120 *base = lbl_801D1120;
+    Slot801D1120 *slot;
     s32 *flags;
     if (lbl_801FFC0C == 0) {
         lbl_801FFC08 = 1;
