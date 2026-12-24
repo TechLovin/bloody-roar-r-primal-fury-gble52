@@ -76116,10 +76116,12 @@ u8 *fn_800E0F10(s32 arg0, s32 arg1, u8 *arg2, s32 arg3, s32 arg4, s32 arg5) {
 
 static inline void updE10D8(E10D8Item *it) {
     extern void fn_80103888(s32, void *, void *);
-    f32 *py = &it->f24;
-    f32 *pz = &it->f28;
+    f32 *pz;
+    f32 *py;
     f32 *dst;
 
+    py = &it->f24;
+    pz = &it->f28;
     it->f2C = it->f20;
     it->f30 = *py;
     it->f34 = *pz;
