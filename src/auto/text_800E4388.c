@@ -621,13 +621,12 @@ void fn_800E4BEC(void *arg0) {
     *h = ent;
 }
 
-void fn_800E4C50(void *arg0) {
+void fn_800E4C50(Bolt *bolt) {
     extern void PSMTXMultVecSR(void *, void *, void *);
     BoltPoint *pt;
     BoltPoint *prev;
-    u8 *owner = ((Bolt *)arg0)->owner;
-    BoltParam *param = &((Bolt *)arg0)->param;
-    Bolt *bolt = arg0;
+    u8 *owner = bolt->owner;
+    BoltParam *param = &bolt->param;
     int i, n;
     BoltVec dir;
     BoltVec v;
@@ -638,17 +637,17 @@ void fn_800E4C50(void *arg0) {
         bolt->state = 1;
     case 1:
         pt = bolt->points;
-        advancePoints_E4C50(&pt, &prev, param->count);
+        i = param->count;
+        advancePoints_E4C50(&pt, &prev, i);
         n = (param->step - 1) * (u16)HSD_Rand() / 65536;
         n++;
         for (i = 0; i < n; i++) {
             range = *(f32 *)(owner + 0x80);
             ang = randRange_E4C50(range, -range);
-            fn_800C540C(&dir.x, (s32)(182.04444f * ang), (s32)(182.04444f * randRange_E4C50(180.0f, -180.0f)));
+            fn_800C540C(&dir.x, (s32)(182.04445f * ang), (s32)(182.04445f * randRange_E4C50(180.0f, -180.0f)));
             PSMTXMultVecSR(bolt->mtx, &dir, &v);
             vecNormalize_E4C50(&v, &dir);
-            range = randScaled_E4C50(param->length, 0.5f);
-            vecScale_E4C50(&dir, &v, range);
+            vecScale_E4C50(&dir, &v, randScaled_E4C50(param->length, 0.5f));
             vecAdd_E4C50(&prev->self->pos, &v, &pt->self->pos);
             if (randf_E4C50() < param->branchRate) {
                 fn_800E4768(owner, bolt, param);
