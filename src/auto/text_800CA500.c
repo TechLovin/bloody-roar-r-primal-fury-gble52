@@ -1898,6 +1898,10 @@ static inline void d8_hit_set(D8Hit *hit, f32 (*mtx)[4], s32 size) {
     hit->unk2C = (f32)size;
 }
 
+static inline D8Hit *d8_get_hit(D8HitObj *obj, s32 slot) {
+    return obj->slots[slot]->hit;
+}
+
 static inline s32 d8_flags120_active(D8Fighter *p) {
     s32 ret = 0;
     if ((p->flags120 & 0x30000) && !(p->flags120 & 0x08000000)) {
@@ -2120,8 +2124,6 @@ u32 *fn_800D80D4(u8 *arg0, u8 *arg1, u32 *arg2) {
     u32 *r;
     u32 flags;
     D8Hit *hit;
-    D8Face *face;
-    s32 n;
     D4Vec *v;
     D4Vec *w;
 
@@ -2129,6 +2131,7 @@ u32 *fn_800D80D4(u8 *arg0, u8 *arg1, u32 *arg2) {
     switch (kind) {
     case 0: {
         s32 i, end;
+        s32 n;
         s32 joint;
         s32 size;
         r = fn_800CBBE4((s32 *)arg1, &a, arg2);
@@ -2143,7 +2146,7 @@ u32 *fn_800D80D4(u8 *arg0, u8 *arg1, u32 *arg2) {
         }
         for (; i < end; i++) {
             if (obj->slots[i]->hit == NULL) {
-                hit = (D8Hit *)fl_pop(lbl_801FF834);
+                hit = d8_hit_alloc(lbl_801FF834);
                 if (hit == NULL) {
                     return r + 2;
                 }
@@ -2195,6 +2198,8 @@ u32 *fn_800D80D4(u8 *arg0, u8 *arg1, u32 *arg2) {
         D8Fighter *atk;
         D8Fighter *def;
         u32 guard;
+        D8Face *face;
+        s32 i;
         arg2 = fn_800CBD24(arg1, (u32 ***)&a, (u32 **)&b, arg2);
         arg2 = fn_800CBBE4((s32 *)arg1, &c, arg2);
         arg2 = fn_800CBBE4((s32 *)arg1, &d, arg2);
@@ -2206,8 +2211,8 @@ u32 *fn_800D80D4(u8 *arg0, u8 *arg1, u32 *arg2) {
             return arg2;
         }
         *(s32 *)(arg1 + 0x58) = 0;
-        for (n = 0; n < def->unk148->count; n++) {
-            face = &def->unk148->faces[n];
+        for (i = 0; i < def->unk148->count; i++) {
+            face = &def->unk148->faces[i];
             if (!(face->flags & 3) && fn_80017E34(atk->unk14C, (s32)def->unk148, (s32 *)face)) {
                 D4Vec mid;
                 D4Vec pos;
