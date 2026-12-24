@@ -273,6 +273,40 @@ static inline void vecCopy_E4768(BoltVec *in, BoltVec *out) {
     out->z = in->z;
 }
 
+static inline void vecCross_E53D0(BoltVec *a, BoltVec *b, BoltVec *out) {
+    out->x = a->y * b->z - a->z * b->y;
+    out->y = a->z * b->x - a->x * b->z;
+    out->z = a->x * b->y - a->y * b->x;
+}
+
+static inline f32 clampf_E53D0(f32 v, f32 lo, f32 hi) {
+    if (v < lo) {
+        return lo;
+    }
+    if (v > hi) {
+        return hi;
+    }
+    return v;
+}
+
+static inline void GXPosition3s16_E53D0(s16 x, s16 y, s16 z) {
+    FIFO_S16 = x;
+    FIFO_S16 = y;
+    FIFO_S16 = z;
+}
+
+static inline void GXColor4u8_E53D0(u8 r, u8 g, u8 b, u8 a) {
+    W8_(r);
+    W8_(g);
+    W8_(b);
+    W8_(a);
+}
+
+static inline void GXTexCoord2f32_E53D0(f32 s, f32 t) {
+    W32_(s);
+    W32_(t);
+}
+
 /* Unlink a bolt and all of its points and free them. */
 static inline void releaseBolt_E4C50(void **bolt) {
     extern void **lbl_801FF850;
