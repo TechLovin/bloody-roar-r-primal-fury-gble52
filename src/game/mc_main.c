@@ -1159,6 +1159,26 @@ s32 fn_800BF1FC(s32 arg0) {
     return lbl_801FED98 & arg0;
 }
 
+typedef struct CardHeader {
+    char title[0x20];
+    char subtitle[0x20];
+    char comment[0x100];
+    s32 iconCount;
+    s32 banner;
+    s32 bannerTlut;
+    s32 icons[8];
+    s32 iconTlut;
+} CardHeader;
+
+static char cardFileName[0x20] = "BLOODY_ROAR_EXTREME";
+static CardHeader cardHeaders[2] = {
+    { "BLOODY ROAR extreme", "\x8f\x62\x90\x6c\x8a\x69\x93\xac\x83\x51\x81\x5b\x83\x80",
+      "BLOODY ROAR for GameCube Ver. 0.0  (C)2002 Hudson/8ing" },
+    { "BLOODY ROAR: PF", "Hyper-beast fighting",
+      "BLOODY ROAR for GameCube Ver. 0.0  (C)2002 Hudson/8ing" },
+};
+static s32 cardTextures[4] = { 0, 0, 0, 0 };
+
 typedef struct { u8 p[0x320]; u32 h[4]; u8 q[0x6C]; } Tbl80197A98;
 extern Tbl80197A98 lbl_80197A98;
 void fn_800BF6CC(s32 arg0, s32 arg1);
@@ -2669,6 +2689,7 @@ c2:
 
 #pragma push
 #pragma inline_depth(0)
+#pragma opt_strength_reduction off
 s32 fn_800C2104(SaveCtx *arg0, s32 arg1, s32 *arg2, u8 *arg3) {
     extern s32 lbl_801FF810;
     Tbl80197A98 *tbl = &lbl_80197A98;
@@ -2689,12 +2710,14 @@ s32 fn_800C2104(SaveCtx *arg0, s32 arg1, s32 *arg2, u8 *arg3) {
                 r = fn_800BF5A8(tbl->p + 0x20);
                 *arg2 = fn_800BF068(0, tbl->p + 0x20, r, lbl_801FF810, fn_800BDB44(0) * 2);
                 for (r = 2; r < 4; r++) {
-                    releaseTex(tbl, r);
+                    fn_800C52D8((s32 *)&tbl->h[r], r);
                 }
             } else {
                 r = fn_800BF5A8(tbl->p + 0x190);
                 *arg2 = fn_800BF068(0, tbl->p + 0x190, r, lbl_801FF810, fn_800BDB44(0) * 2);
-                releaseTexAll(tbl);
+                for (r = 2; r < 4; r++) {
+                    fn_800C52D8((s32 *)&tbl->h[r], r);
+                }
             }
             if (*arg2 != 0) {
                 fn_800077F8(lbl_801A8760, lbl_801FF810);
