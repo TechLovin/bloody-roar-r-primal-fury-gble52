@@ -1,5 +1,6 @@
 /* 0x80169FBC-0x8016C470. File name from an assert. */
 #include "common.h"
+#include <math.h>
 
 extern f32 atan2(f32, f32);
 extern void HSD_JObjSetupMatrixSub(void *);
