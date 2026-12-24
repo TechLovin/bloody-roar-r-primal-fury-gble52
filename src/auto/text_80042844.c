@@ -424,14 +424,17 @@ static inline void camDolly(Camera430E8 *cam, f32 amount) {
 /* Move the eye and the point looked at sideways and up. */
 static inline void camPan(Camera430E8 *cam, f32 x, f32 y) {
     void PSVECAdd(void *, void *, void *);
+    f32 tanf(f32);
     CamVec right;
     CamVec up;
-    f32 height;
+    f32 height; /* of the view at the point looked at */
+    f32 dist;
     f32 scale;
     if (0.0f != x || 0.0f != y) {
         camGetRight(cam, &right);
         fn_80042988((s32)cam, &up);
-        height = camGetViewHeight(cam);
+        dist = camGetDistance(cam);
+        height = 2.0f * (dist * tanf(0.017453292f * camGetFov(cam) * 0.5f));
         scale = 0.03f * height;
         PSVECScale(&right, &right, scale * -x);
         PSVECScale(&up, &up, scale * y);
