@@ -559,7 +559,7 @@ void HSD_TExpColorInSub(s32 *base, s32 type, s32 ptrv, s32 idx) {
                 s32 ok = 1;
                 if (w != 0xFF && cur != w) ok = 0;
                 if (ok == 0) {
-                    __assert(&lbl_801FF370, 0x264, tab + 0x130);
+                    __assert(&lbl_801FF370, 0x264, "swap == HSD_TE_UNDEF || tev->ras_swap == swap");
                 }
             }
             break;
