@@ -603,12 +603,9 @@ s32 fn_800384B0(s32 arg0) {
     return *(s32 *)(lbl_801A8D78 + 0x4C);
 }
 
+s32 fn_80038740(char *p, u16 cmd);
 s32 fn_80038584(u8 *arg0, u32 arg1) {
-    extern void fn_80038740();
-    extern u32 lbl_801A8C34[];
-    extern u8 lbl_801A8D78[];
-    extern s16 lbl_801AA188[];
-    extern void fn_8000A33C();
+    void *p = arg0;
     if (arg1 != 0) {
         return 0;
     }
@@ -617,13 +614,13 @@ s32 fn_80038584(u8 *arg0, u32 arg1) {
         *(s32 *)(arg0 + 0x24) = 0;
         switch (*(s32 *)(arg0 + 0x20)) {
         case 0:
-            fn_8000A300(arg0, (s32)fn_80038740, 4);
+            fn_8000A300(p, (s32)fn_80038740, 4);
             break;
         case 1:
-            fn_8000A300(arg0, (s32)fn_80038740, 5);
+            fn_8000A300(p, (s32)fn_80038740, 5);
             break;
         case 2:
-            fn_8000A300(arg0, (s32)fn_80038740, 4);
+            fn_8000A300(p, (s32)fn_80038740, 4);
             break;
         }
         *(s16 *)(arg0 + 0x28) = lbl_801AA188[0x2B];
@@ -634,7 +631,7 @@ s32 fn_80038584(u8 *arg0, u32 arg1) {
         *(s32 *)(arg0 + 0x1C) = *(s32 *)(arg0 + 0x1C) + 1;
         break;
     case 1:
-        fn_8000A33C();
+        fn_8000A33C(p);
         if (lbl_801A8C34[10] & 0x1000) {
             fn_8008F5E8(0x300, 6, 0x7F00, 0);
             *(s32 *)(arg0 + 0x1C) = 0xF0;
