@@ -970,23 +970,19 @@ void fn_800160D4(void *arg0, f32 t, f32 t1, f32 t0) {
     Anim_800160D4 *a = arg0;
     Trk_800160D4 *trk = a->trk;
     V4_80015F44 v;
-    V4_80015F44 *out;
-    f32 r;
     s32 i;
-    s32 n;
 
     if (a->flags & 2) {
         if (lbl_802002A0 == t1) {
             a->flags &= ~2;
             V4Copy_800160D4(&a->cur, a->out);
         } else {
-            n = trk->count;
-            if (trk->times[n - 1] <= t1) {
-                ldp_80015F44(&v, (u16 *)((u8 *)trk->data + (n - 1) * a->stride));
+            if (trk->times[trk->count - 1] <= t1) {
+                ldp_80015F44(&v, (u16 *)((u8 *)trk->data + (trk->count - 1) * a->stride));
             } else if (trk->times[0] >= t1) {
                 ldp_80015F44(&v, trk->data);
             } else {
-                for (i = 0; i < n - 1; i++) {
+                for (i = 0; i < trk->count - 1; i++) {
                     if (t1 == trk->times[i]) {
                         ldp_80015F44(&v, (u16 *)((u8 *)trk->data + i * a->stride));
                         break;
@@ -1001,18 +997,12 @@ void fn_800160D4(void *arg0, f32 t, f32 t1, f32 t0) {
                     }
                 }
             }
-            r = (t - t0) / (t1 - t0);
-            out = a->out;
-            out->x = r * (v.x - a->cur.x) + a->cur.x;
-            out->y = r * (v.y - a->cur.y) + a->cur.y;
-            out->z = r * (v.z - a->cur.z) + a->cur.z;
-            out->w = r * (v.w - a->cur.w) + a->cur.w;
+            V4Lerp_800160D4(a->out, &a->cur, &v, GetDuration_800160D4(t0, t) / GetDuration_800160D4(t0, t1));
             return;
         }
     }
-    n = trk->count;
-    if (trk->times[n - 1] <= t) {
-        ldp_80015F44(a->out, (u16 *)((u8 *)trk->data + (n - 1) * a->stride));
+    if (trk->times[trk->count - 1] <= t) {
+        ldp_80015F44(a->out, (u16 *)((u8 *)trk->data + (trk->count - 1) * a->stride));
         V4Copy_800160D4(&a->cur, a->out);
         return;
     }
@@ -1021,9 +1011,8 @@ void fn_800160D4(void *arg0, f32 t, f32 t1, f32 t0) {
         V4Copy_800160D4(&a->cur, a->out);
         return;
     }
-    i = a->idx;
-    if (trk->times[i] <= t) {
-        for (; i < n - 1; i++) {
+    if (trk->times[a->idx] <= t) {
+        for (i = a->idx; i < trk->count - 1; i++) {
             if (t == trk->times[i]) {
                 a->idx = i;
                 ldp_80015F44(&a->cur, (u16 *)((u8 *)trk->data + i * a->stride));
@@ -1041,7 +1030,7 @@ void fn_800160D4(void *arg0, f32 t, f32 t1, f32 t0) {
             }
         }
     } else {
-        for (i--; i >= 0; i--) {
+        for (i = a->idx - 1; i >= 0; i--) {
             if (t == trk->times[i]) {
                 a->idx = i;
                 ldp_80015F44(&a->cur, (u16 *)((u8 *)trk->data + i * a->stride));
