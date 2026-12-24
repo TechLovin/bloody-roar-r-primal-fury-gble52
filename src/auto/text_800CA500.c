@@ -80,14 +80,6 @@ typedef struct FxOwner {
 } FxOwner;
 typedef u32 *(*FxOp)(FxOwner *, FxScript *, u32 *);
 
-/* GUESS: inlined in fn_800CBF98; index of the first script from i on that isn't running */
-static inline s32 fxNextIdle(FxOwner *owner, s32 i) {
-    while (i < owner->scriptCount) {
-        if (owner->scripts[i]->pc == NULL) break;
-        i++;
-    }
-    return i;
-}
 
 extern s32 fn_80017E34(void *, s32, s32 *);
 typedef struct LstHead { s32 pad0; s32 pad4; struct LstNode *list; struct LstEnt *res; s32 cnt; } LstHead;
