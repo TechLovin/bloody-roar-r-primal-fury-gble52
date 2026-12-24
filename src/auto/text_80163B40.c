@@ -36,8 +36,8 @@ static inline void DrawGlyph163(int idx, u8 *col, f32 px, f32 py) {
     g = lbl_801A7DD0[idx];
     i = 0;
     while (i < 41 && g[i] != 0xFF) {
-        a = GetGlyphPoint163(g, i++);
-        b = GetGlyphPoint163(g, i++);
+        a = g[i++];
+        b = g[i++];
         GXBegin(0xA8, 0, 2);
         GXPos163_(lbl_801FF3D8 * (0.11f * (f32)(a >> 4)) + px, lbl_801FF3DC * (0.11f * (f32)(a & 15)) + py);
         GXColInl163_(col[0], col[1], col[2], col[3]);
