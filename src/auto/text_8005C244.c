@@ -165,11 +165,13 @@ static inline s32 prevVisibleSlot(s32 sel, u32 flags) {
 }
 
 /* GUESS: inlined twice in fn_80063D64 */
-static inline s32 placeSlots(O65 **items, s32 sel, Lbl80178CE8 *tbl) {
+static inline s32 placeSlots(O65 **items, s32 first, Lbl80178CE8 *tbl) {
+    s32 sel;
     s32 k;
     u8 *show;
     s32 *alpha;
     s32 *pos;
+    sel = first;
     pos = tbl->unkD84;
     alpha = tbl->unkDCC;
     show = tbl->unkE14;
@@ -701,12 +703,12 @@ s32 fn_8005CD64(u32 arg0) {
 
 #pragma push
 #pragma opt_propagation on
+#pragma opt_strength_reduction on
 s32 fn_8005D224(s32 arg0) {
     extern s16 lbl_801AC6B0[];
     extern s16 lbl_801AA12C[];
     extern u8 lbl_801AA6A0[];
     s16 *rt = lbl_801AC6B0;
-    PadRow *s;
     u32 *f;
     s32 i;
     switch (arg0) {
@@ -721,16 +723,15 @@ s32 fn_8005D224(s32 arg0) {
         break;
     case 2:
         for (i = 0; i < 4; i++) {
-            s = getPadRow((PadCfg *)rt, i);
-            ((PadSave *)lbl_801AA6A0)->maps[i].v[0] = fn_8005CC60(1, s->v[1]);
-            ((PadSave *)lbl_801AA6A0)->maps[i].v[1] = fn_8005CC60(1, s->v[0]);
-            ((PadSave *)lbl_801AA6A0)->maps[i].v[2] = fn_8005CC60(1, s->v[2]);
-            ((PadSave *)lbl_801AA6A0)->maps[i].v[3] = fn_8005CC60(1, s->v[3]);
-            ((PadSave *)lbl_801AA6A0)->maps[i].v[4] = fn_8005CC60(1, s->v[4]);
-            ((PadSave *)lbl_801AA6A0)->maps[i].v[5] = fn_8005CC60(1, s->v[5]);
-            ((PadSave *)lbl_801AA6A0)->maps[i].v[6] = fn_8005CC60(1, s->v[6]);
-            ((PadSave *)lbl_801AA6A0)->maps[i].v[7] = fn_8005CC60(1, s->v[7]);
-            lbl_801AA12C[0x24 + i] = s->v[8];
+            ((PadSave *)lbl_801AA6A0)->maps[i].v[0] = fn_8005CC60(1, getPadRow((PadCfg *)rt, i)->v[1]);
+            ((PadSave *)lbl_801AA6A0)->maps[i].v[1] = fn_8005CC60(1, getPadRow((PadCfg *)rt, i)->v[0]);
+            ((PadSave *)lbl_801AA6A0)->maps[i].v[2] = fn_8005CC60(1, getPadRow((PadCfg *)rt, i)->v[2]);
+            ((PadSave *)lbl_801AA6A0)->maps[i].v[3] = fn_8005CC60(1, getPadRow((PadCfg *)rt, i)->v[3]);
+            ((PadSave *)lbl_801AA6A0)->maps[i].v[4] = fn_8005CC60(1, getPadRow((PadCfg *)rt, i)->v[4]);
+            ((PadSave *)lbl_801AA6A0)->maps[i].v[5] = fn_8005CC60(1, getPadRow((PadCfg *)rt, i)->v[5]);
+            ((PadSave *)lbl_801AA6A0)->maps[i].v[6] = fn_8005CC60(1, getPadRow((PadCfg *)rt, i)->v[6]);
+            ((PadSave *)lbl_801AA6A0)->maps[i].v[7] = fn_8005CC60(1, getPadRow((PadCfg *)rt, i)->v[7]);
+            lbl_801AA12C[0x24 + i] = getPadRow((PadCfg *)rt, i)->v[8];
         }
         break;
     case 3:
@@ -1757,6 +1758,7 @@ s32 fn_8006342C(s32 arg0, s32 arg1) {
 s32 fn_80063D64(u8 *arg0, s32 arg1) {
     Lbl80178CE8 *tbl = &lbl_80178CE8;
     O65 *o;
+    u32 flags;
     s32 i;
     B65 *b;
     s32 j;
@@ -1770,7 +1772,8 @@ s32 fn_80063D64(u8 *arg0, s32 arg1) {
             o->f5C = -1;
         }
     }
-    arg1 = prevSlot(arg1);
+    flags = UNLOCKS;
+    arg1 = prevVisibleSlot(arg1, flags);
     for (i = 1; i < 18; i++) {
         if (SLOT_HIDDEN(i, UNLOCKS)) continue;
         j = arg1;
