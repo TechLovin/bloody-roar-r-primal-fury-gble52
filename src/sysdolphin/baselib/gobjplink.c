@@ -75,26 +75,19 @@ void GObj_PReorder(N163 *n, N163 *p) {
     lbl_801FFFE8[i] = n;
 }
 
-static inline Q170 *GObj_FindPLinkLast(Q170 *n) {
-    extern Q170 **lbl_801FFFE8;
-    Q170 *p = lbl_801FFFE8[n->idx];
+static inline void GObj_PLinkBefore(Q170 *n, Q170 *p) {
     while (p != NULL && p->pri > n->pri) {
         p = p->prev;
     }
-    return p;
+    GObj_PReorder((N163 *)n, (N163 *)p);
 }
 
-static inline Q170 *GObj_FindPLinkFirst(Q170 *n) {
+static inline void GObj_PLinkAfter(Q170 *n, Q170 *p) {
     extern Q170 **lbl_801FFFE8;
-    extern Q170 **lbl_801FFFEC;
-    Q170 *p = lbl_801FFFEC[n->idx];
     while (p != NULL && p->pri < n->pri) {
         p = p->next;
     }
-    if (p != NULL) {
-        return p->prev;
-    }
-    return lbl_801FFFE8[n->idx];
+    GObj_PReorder((N163 *)n, (N163 *)(p != NULL ? p->prev : lbl_801FFFE8[n->idx]));
 }
 
 static inline void GObj_PLinkLast(Q170 *n) {
@@ -126,11 +119,8 @@ Q170 *CreateGObj(s32 arg0, s32 id, s32 idx, s32 pri, Q170 *ref) {
     extern char lbl_801A7C74[];
     extern u8 lbl_801FC2E0[];
     extern u8 lbl_801FFFC8;
-    extern Q170 **lbl_801FFFE8;
-    extern Q170 **lbl_801FFFEC;
     Q170 *n;
     Q170 *t;
-    Q170 *p;
     if ((u8)idx > lbl_801FFFC8) {
         __assert(lbl_801A7C68, 0xA8, lbl_801A7C74);
     }
@@ -156,14 +146,10 @@ Q170 *CreateGObj(s32 arg0, s32 id, s32 idx, s32 pri, Q170 *ref) {
     n->x30 = 0;
     switch (arg0) {
     case 0:
-        for (p = lbl_801FFFE8[n->idx]; p != NULL && p->pri > n->pri; p = p->prev) {
-        }
-#pragma dont_inline on
-        GObj_PReorder((N163 *)t, (N163 *)p);
-#pragma dont_inline reset
+        GObj_PReorder((N163 *)t, (N163 *)GObj_FindPLinkLast(n));
         break;
     case 1:
-        GObj_PLinkFirst(t);
+        GObj_PReorder((N163 *)t, (N163 *)GObj_FindPLinkFirst(n));
         break;
     case 2:
         GObj_PReorder((N163 *)n, (N163 *)ref);
