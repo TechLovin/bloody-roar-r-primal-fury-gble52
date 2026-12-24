@@ -171,6 +171,36 @@ static s32 sAdpcmStepTable[89] = {
         (ST)->index = index; \
     } while (0)
 
+typedef struct AdpcmWork {
+    s32 diff;
+    s32 index;
+    s32 pred;
+    s32 step;
+} AdpcmWork;
+
+#define ADPCM_DECODE_WORK(ST, NIB) \
+    do { \
+        w.index = (ST)->index; \
+        w.pred = (ST)->pred; \
+        w.step = sAdpcmStepTable[w.index]; \
+        w.diff = w.step >> 3; \
+        if ((NIB) & 1) w.diff += w.step >> 2; \
+        if ((NIB) & 2) w.diff += w.step >> 1; \
+        if ((NIB) & 4) w.diff += w.step; \
+        if ((NIB) & 8) { \
+            w.pred -= w.diff; \
+            if (w.pred < -0x8000) w.pred = -0x8000; \
+        } else { \
+            w.pred += w.diff; \
+            if (w.pred > 0x7FFF) w.pred = 0x7FFF; \
+        } \
+        w.index += sAdpcmIndexTable[NIB]; \
+        if (w.index < 0) w.index = 0; \
+        else if (w.index > 88) w.index = 88; \
+        (ST)->pred = w.pred; \
+        (ST)->index = w.index; \
+    } while (0)
+
 #define ADPCM_DECODE(ST, NIB) \
     do { \
         s32 index_ = (ST)->index; \
@@ -1341,14 +1371,14 @@ void fn_80174E4C(PlaneA *arg0, PlaneB *arg1, s32 arg2, s32 arg3) {
 }
 
 void fn_80174F20(u8* src, u8* dst, s32 a, s32 b) {
-    u8 v = (b << 5) | (a * 16);
+    s32 v = (b << 5) | (a << 4);
+    s32 i;
+    s32 j;
     if (a == 1) {
-        s32 i;
         for (i = 0; i < 3; i++) {
             u8 n = src[0x34];
             u16* ip = (u16*)(src + 0x10);
             u8* buf = *(u8**)(dst + 8);
-            s32 j;
             for (j = 0; j < n; j++) {
                 buf[*ip++ * 2 + 1] = v;
             }
@@ -1362,7 +1392,6 @@ void fn_80174F20(u8* src, u8* dst, s32 a, s32 b) {
             u16* ip = (u16*)(src + 0x10);
             u8* buf = *(u8**)(dst + 8);
             u8 n = src[0x34];
-            s32 j;
             for (j = 0; j < n; j++) {
                 u16 idx = *ip++;
                 if (*(s32*)dst == 0) {
@@ -1372,7 +1401,7 @@ void fn_80174F20(u8* src, u8* dst, s32 a, s32 b) {
                         buf[idx * 2 + 1] = v;
                         BITREADER_DECODE_TREE(*(s32*)dst, r1);
                     } else {
-                        buf[idx * 2 + 1] = v | s;
+                        buf[idx * 2 + 1] = (u8)v | s;
                     }
                 } else {
                     buf[idx * 2 + 1] = v;
@@ -1387,7 +1416,6 @@ void fn_80174F20(u8* src, u8* dst, s32 a, s32 b) {
             u8* bu = *(u8**)(dst + 0x3C);
             u8* bv = *(u8**)(dst + 0x70);
             u8 n = src[0x6C];
-            s32 j;
             for (j = 0; j < n; j++) {
                 u16 idx = *ip++;
                 if (*(s32*)(dst + 0x34) == 0) {
@@ -1398,8 +1426,8 @@ void fn_80174F20(u8* src, u8* dst, s32 a, s32 b) {
                         bv[idx * 2 + 1] = v;
                         BITREADER_DECODE_TREE(*(s32*)(dst + 0x34), r3);
                     } else {
-                        bu[idx * 2 + 1] = v | (s & 0xF);
-                        bv[idx * 2 + 1] = v | ((s >> 4) & 0xF);
+                        bu[idx * 2 + 1] = (u8)v | (s & 0xF);
+                        bv[idx * 2 + 1] = (u8)v | ((s >> 4) & 0xF);
                     }
                 } else {
                     bu[idx * 2 + 1] = v;
@@ -1923,114 +1951,31 @@ static inline void decodePBdc(Fn176State *state, Fn176Plane *planes) {
     }
 }
 
-void fn_80176BD4(Fn176Ctx** arg0, Fn176Plane* d0) {
-    u8* ctx = (u8*)*arg0;
-    BitReader* ra = (BitReader*)(ctx + 0x6234);
-    BitReader* rb = (BitReader*)(ctx + 0x6248);
-    Fn176Plane* d1 = d0 + 1;
-    Fn176Plane* d2 = d0 + 2;
-    s32 run1 = 0;
-    s32 run2 = 0;
-    s32 flip = 0;
-    s32 q = 0;
+void fn_80176BD4(Fn176Ctx **arg0, Fn176Plane *planes) {
+    Fn176State *state = (Fn176State *)*arg0;
+    s32 procCount;
+    s32 typeCount;
+    s32 proc;
+    s32 type;
     s32 y;
     s32 x;
-    s32 t;
-    s32 bit;
-    if (ra->ptr != NULL) {
-        BITREADER_GETBIT(bit, ra);
-        flip = bit;
-        run1 = 0;
-        do {
-            t = fn_80171C90(ra);
-            run1 += t;
-        } while (t >= 0xFF);
-    }
-    if (rb->ptr != NULL) {
-        BITREADER_GETBIT(bit, rb);
-        q = bit << 1;
-        BITREADER_GETBIT(bit, rb);
-        q |= bit;
-        run2 = 0;
-        do {
-            t = fn_80171C90(rb);
-            run2 += t;
-        } while (t >= 0xFF);
-    }
-    for (y = 0; y < (*arg0)->h; y += 8) {
-        d0->pos = d0->rowPos;
-        d1->pos = d1->rowPos;
-        d2->pos = d2->rowPos;
-        for (x = 0; x < (*arg0)->w; x += 8) {
-            if (run2 == 0) {
-                BITREADER_GETBIT(bit, rb);
-                q = lbl_8017B3E8[bit][q];
-                run2 = 0;
-                do {
-                    t = fn_80171C90(rb);
-                    run2 += t;
-                } while (t >= 0xFF);
-            }
-            run2--;
-            if (q == 0) {
-                Fn176Plane* p = d0;
-                u8* s = ctx;
-                u8* rd = ctx;
-                s32 c = 0;
-                do {
-                    u8 n = s[0x34];
-                    u16* ip = (u16*)(s + 0x10);
-                    s32 k = 0;
-                    while (k < n) {
-                        u16 idx = *ip++;
-                        s32 sum = 0;
-                        s32 hi = *(s32*)(ctx + 0x6CCC);
-                        s32 lo = *(s32*)(ctx + 0x6CC8);
-                        do {
-                            t = fn_80171C90((BitReader*)(rd + 0x60D8));
-                            sum += t;
-                        } while (hi >= t || t >= lo);
-                        k++;
-                        p->val += sum;
-                        p->buf[idx * 2] = p->val;
-                    }
-                    c++;
-                    p++;
-                    s += 0x38;
-                    rd += 0x14;
-                } while (c < 3);
-                fn_80174F20(ctx, (u8*)d0, 0, q);
+
+    initMCBproc(&state->procReader, &proc, &procCount);
+    initMCBtype(&state->typeReader, &type, &typeCount);
+    for (y = 0; y < ((Fn176Ctx *)arg0)->h; y += 8) {
+        setMCTop(planes);
+        for (x = 0; x < ((Fn176Ctx *)arg0)->w; x += 8) {
+            getMCBtype(&state->typeReader, &type, &typeCount);
+            if (type == 0) {
+                decodePBdc(state, planes);
+                fn_80174F20((u8 *)state, (u8 *)planes, 0, type);
             } else {
-                d0->val = 0x7F;
-                d1->val = 0x7F;
-                d2->val = 0x7F;
-                if (run1 == 0) {
-                    run1 = 0;
-                    flip ^= 1;
-                    do {
-                        t = fn_80171C90(ra);
-                        run1 += t;
-                    } while (t >= 0xFF);
-                }
-                run1--;
-                fn_80174F20(ctx, (u8*)d0, flip, q);
+                resetMCDC(planes);
+                fn_80174F20((u8 *)state, (u8 *)planes, getMCBproc(&state->procReader, &proc, &procCount), type);
             }
-            d0->pos += d0->colPosStep;
-            d0->buf += d0->colBufStep * 2;
-            d1->pos += d1->colPosStep;
-            d1->buf += d1->colBufStep * 2;
-            d2->pos += d2->colPosStep;
-            d2->buf += d2->colBufStep * 2;
+            setMCNextBlk(planes);
         }
-        d0->rowPos += d0->rowPosStep;
-        d0->rowBuf += d0->rowBufStep * 2;
-        d0->buf = d0->rowBuf;
-        d1->rowPos += d1->rowPosStep;
-        d1->rowBuf += d1->rowBufStep * 2;
-        d1->buf = d1->rowBuf;
-        d2->rowPos += d2->rowPosStep;
-        d2->rowBuf += d2->rowBufStep * 2;
-        d2->buf = d2->rowBuf;
+        setMCDownBlk(planes);
     }
 }
 
