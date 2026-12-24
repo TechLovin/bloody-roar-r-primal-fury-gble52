@@ -164,18 +164,6 @@ void fn_800C58D4(f32 *arg0, s32 arg1, f32 *arg2);
 s32 fn_800C5B7C(void *arg0, F7Src *arg1, s32 arg2);
 extern void fn_80165BC8(s32, s32, s32);
 void fn_800C9510(u32 lo, u32 hi);
-static inline void fx_free_nodes(FxOwner *owner) {
-    extern s32 **lbl_801FF844;
-    extern s32 **lbl_801FF848;
-    s32 i;
-    for (i = 0; i < owner->scriptCount; i++) {
-        fl_push(lbl_801FF848, (s32 *)owner->scripts[i]);
-    }
-    for (i = 0; i < owner->modelCount; i++) {
-        fl_push(lbl_801FF844, (s32 *)owner->models[i]);
-    }
-}
-
 u8 *fn_800CA500(s32 arg0, void *arg1, s32 arg2, s32 arg3, s32 arg4) {
     extern void *fn_80008064(s32, void *, s32);
     extern void fn_800085D0(void *);
@@ -189,8 +177,8 @@ u8 *fn_800CA500(s32 arg0, void *arg1, s32 arg2, s32 arg3, s32 arg4) {
     extern s32 **lbl_801FF848;
     extern s32 lbl_801FF874;
     FxTree *trees[8];
-    s32 j;
     s32 i;
+    s32 j;
     FxOwner *obj;
 
     if (arg2 > 8) return 0;
@@ -228,8 +216,8 @@ u8 *fn_800CA500(s32 arg0, void *arg1, s32 arg2, s32 arg3, s32 arg4) {
         obj->models[i]->unk8 = arg0;
         obj->models[i]->unkC = 0;
         for (j = 0; j < trees[0]->partCount; j++) {
-            memcpy((u8 *)trees[i]->parts + j * 0xB4 + 4, lbl_8019A940, 0x40);
-            PSMTXIdentity((u8 *)trees[i]->parts + j * 0xB4 + 0x74);
+            memcpy(trees[i]->parts[j].mtx04, lbl_8019A940, 0x40);
+            PSMTXIdentity(trees[i]->parts[j].mtx74);
         }
     }
     obj->unk0 = 0;
