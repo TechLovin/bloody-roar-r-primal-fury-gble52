@@ -144,7 +144,7 @@ extern void __assert(void *, int, void *);
 extern void HSD_JObjSetupMatrixSub(void *);
 extern void HSD_JObjSetMtxDirtySub(void *);
 typedef struct EVt { u8 pad[0x40]; void *f40; } EVt;
-typedef struct EObj { EVt *vt; u8 pad4[0x10]; u32 f14; void *f18; u8 pad1C[0x68]; void *f84; } EObj;
+typedef struct EObj { EVt *vt; u8 pad4[0x10]; u32 f14; void *f18; u8 pad1C[0x1C]; V3_92294 translate; u8 pad44[0x40]; void *f84; } EObj;
 typedef struct ESlot { u32 flags; u8 pad4[0xA4]; EObj *obj; void *link; } ESlot;
 typedef struct EOwner { u32 flags; u8 pad4[0x2C]; void *f30; s32 count; ESlot *slots; } EOwner;
 extern char lbl_801FEAF8, lbl_801FEB00;
