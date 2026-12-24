@@ -1313,10 +1313,10 @@ void fn_80174F20(u8* src, u8* dst, s32 a, s32 b) {
             src += 0x38;
         }
     } else {
-        u16 idx;
+        HuffTree* tree;
         s16 s;
         s32 node;
-        HuffTree* tree;
+        u16 idx;
         {
             BitReader* r0 = (BitReader*)(src + 0x618C);
             BitReader* r1 = (BitReader*)(src + 0x61B4);
@@ -1914,26 +1914,30 @@ static inline void decodePBdc(Fn176State *state, Fn176Plane *planes) {
 
 void fn_80176BD4(Fn176Ctx **arg0, Fn176Plane *planes) {
     Fn176State *state = (Fn176State *)*arg0;
+    s32 type;
+    s32 proc;
     s32 procCount;
     s32 typeCount;
-    s32 proc;
-    s32 type;
-    s32 y;
     s32 x;
+    s32 y;
 
     if (state->procReader.ptr != NULL) {
-        proc = getBit(&state->procReader);
+        proc = BitReader_GetBit(&state->procReader);
         decodeRun(&state->procReader, &procCount);
     }
     if (state->typeReader.ptr != NULL) {
-        type = getBit(&state->typeReader) << 1;
-        type |= getBit(&state->typeReader);
+        type = BitReader_GetBit(&state->typeReader) << 1;
+        type |= BitReader_GetBit(&state->typeReader);
         decodeRun(&state->typeReader, &typeCount);
     }
     for (y = 0; y < ((Fn176Ctx *)arg0)->h; y += 8) {
         setMCTop(planes);
         for (x = 0; x < ((Fn176Ctx *)arg0)->w; x += 8) {
-            getMCBtype(&state->typeReader, &type, &typeCount);
+            if (typeCount == 0) {
+                type = lbl_8017B3E8[BitReader_GetBit(&state->typeReader)][type];
+                decodeRun(&state->typeReader, &typeCount);
+            }
+            typeCount--;
             if (type == 0) {
                 decodePBdc(state, planes);
                 fn_80174F20((u8 *)state, (u8 *)planes, 0, type);
@@ -2019,7 +2023,7 @@ static inline s32 BitReader_AddMotion(s32 mv, BitReader *r, s32 bits) {
     return mv;
 }
 
-static inline void BitReader_UpdateMotion(s32 *mv, BitReader *r, s32 bits) {
+static inline void BitReader_UpdateMotion(s32 *mv, BitReader *r, u8 bits) {
     HuffTree *tree = (HuffTree *)r->tree;
     s32 limit = 1 << (bits + 5);
     s32 idx = tree->root;
