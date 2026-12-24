@@ -82,11 +82,7 @@ static inline void drainGauge(u8 *arg0, s32 arg1) {
 }
 
 static inline s32 clampMax(s32 value, s32 max) {
-    s32 result = value;
-    if (value > max) {
-        result = max;
-    }
-    return result;
+    return value > max ? max : value;
 }
 
 static inline s32 hasGauge(u8 *arg0) {
