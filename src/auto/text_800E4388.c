@@ -278,26 +278,6 @@ static inline void vecCopy_E4768(BoltVec *in, BoltVec *out) {
     out->z = in->z;
 }
 
-/* Allocate the points of a bolt; a bolt needs at least two. */
-static inline BOOL allocPoints_E4768(Bolt *bolt) {
-    extern void **lbl_801FF854;
-    BoltPoint *pt;
-    s32 i;
-    for (i = 0; i < bolt->param.max; i++) {
-        pt = poolAlloc_E4768(lbl_801FF854);
-        if (pt == NULL) {
-            bolt->param.max = i;
-            break;
-        }
-        bolt->points->prev = pt;
-        pt->self = pt;
-        pt->prev = (BoltPoint *)&bolt->list;
-        pt->next = bolt->points;
-        bolt->points = pt;
-    }
-    return i >= 2;
-}
-
 /* Unlink a bolt and all of its points and free them. */
 static inline void releaseBolt_E4C50(void **bolt) {
     extern void **lbl_801FF850;
