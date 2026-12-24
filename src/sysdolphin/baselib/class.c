@@ -175,8 +175,9 @@ char *GetMemoryEntry(s32 arg0) {
 void *hsdAllocMemPiece(int arg0) {
     int idx = (arg0 + 31) / 32 - 1;
     PoolHdr *a = (PoolHdr *)GetMemoryEntry(idx);
-    PoolHdr *b;
     PoolHdr *c;
+    int rest;
+    PoolHdr *b;
     void **q;
     if (a == 0) {
         return 0;
@@ -208,8 +209,10 @@ void *hsdAllocMemPiece(int arg0) {
             return blk;
         }
     }
-    if ((idx = lbl_801FFFAC - idx - 2) >= 0) {
-        c = (PoolHdr *)GetMemoryEntry(idx);
+    rest = lbl_801FFFAC - idx;
+    rest -= 2;
+    if (rest >= 0) {
+        c = (PoolHdr *)GetMemoryEntry(rest);
         if (c == 0) {
             return 0;
         }
@@ -218,7 +221,7 @@ void *hsdAllocMemPiece(int arg0) {
     if (q == 0) {
         return 0;
     }
-    if (idx >= 0) {
+    if (rest >= 0) {
         void **e = (void **)((char *)q + a->size);
         *e = c->head;
         c->head = e;
@@ -340,39 +343,18 @@ s32 hsdSearchClassInfo(s32 arg0) {
 
 void hsdDumpClassStat(F8015 *n, s32 rec, s32 ind);
 
-static inline void hsdDumpClassStat_a(F8015 *n, s32 rec, s32 ind) {
-    extern void OSReport(const char *, ...);
-    extern char lbl_801A7620[];
-    F8015 *c;
-    if (n == NULL) {
-        hsdDumpClassStat((F8015 *)lbl_801A7620, 1, ind);
-        return;
-    }
-    if (n->flags & 1) {
-        OSReport_PrintSpaces(ind);
-        OSReport(lbl_801A7620 + 0x150, n->pC);
-        OSReport_PrintSpaces(ind);
-        OSReport(lbl_801A7620 + 0x15C, n->s12, n->s10, n->i20, n->i24);
-        if (rec) {
-            for (c = n->c1C; c != NULL; c = c->next) {
-                hsdDumpClassStat(c, 1, ind + 2);
-            }
-        }
-    }
-}
-
 void hsdDumpClassStat(F8015 *n, s32 rec, s32 ind) {
     F8015 *c;
 
     if (n == NULL) {
-        hsdDumpClassStat((F8015 *)lbl_801A7620, 1, ind);
+        hsdDumpClassStat(&hsdClass.head, 1, ind);
         return;
     }
     if (n->flags & 1) {
         OSReport_PrintSpaces(ind);
-        OSReport(lbl_801A7620 + 0x150, n->pC);
+        OSReport("<class %s>\n", n->pC);
         OSReport_PrintSpaces(ind);
-        OSReport(lbl_801A7620 + 0x15C, n->s12, n->s10, n->i20, n->i24);
+        OSReport("    info %d object %d nb_exist %d nb_peak %d\n", n->s12, n->s10, n->i20, n->i24);
         if (rec) {
             for (c = n->c1C; c != NULL; c = c->next) {
                 hsdDumpClassStat(c, 1, ind + 2);
