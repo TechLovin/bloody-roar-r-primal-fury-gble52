@@ -303,7 +303,7 @@ void HSD_VICopyEFB2XFBPtr(void *arg, s32 b, s32 mode) {
         return;
     case 2:
         GXSetDispCopySrc(0, 0, *(u16 *)(a + 4), *(u16 *)(a + 6) - 4);
-        v = GXSetDispCopyYScale(lbl_80201C48);
+        v = GXSetDispCopyYScale(1.0f);
         GXSetDispCopyDst(*(u16 *)(a + 4), v);
         GXSetCopyClamp(2);
         t = *(u16 *)(a + 6) - 4;
