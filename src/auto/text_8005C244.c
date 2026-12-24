@@ -991,11 +991,11 @@ s32 fn_8005EAA8(u8 *a, u8 *b, s32 mode, s32 val, s32 idx) {
 
     if (a != 0) {
         s = a + 0xac;
+        a = *(u8 **)(s + 0x84);
+        b = *(u8 **)(s + 0x88);
         out1 = (s32 *)(s + 0x140);
         out2 = (s32 *)(s + 0x144);
         type = *(s32 *)(s + 0x13c);
-        b = *(u8 **)(s + 0x88);
-        a = *(u8 **)(a + 0x130);
     } else if (b != 0) {
         type = *(s32 *)(b + 0x10c);
         a = *(u8 **)(b + idx * 8 + 0xd8);
