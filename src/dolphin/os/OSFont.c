@@ -272,27 +272,20 @@ u8 *OSGetFontTexel(u8 *s, u8 *image, s32 pos, s32 stride, u32 *out) {
 
 void ExpandFontSheet(u8 *src, u8 *dst) {
     extern u8 *lbl_801FF970;
-        u8 *pal = lbl_801FF970 + 0x2C;
-    u16 mode = *(u16 *)(lbl_801FF970 + 0x18);
-    u8 *o;
+    u8 *pal = lbl_801FF970 + 0x2C;
     s32 i;
-    if (mode == 0) {
-        i = *(s32 *)(lbl_801FF970 + 0x28) / 2 - 1;
-        o = dst + i * 2;
-        for (; i >= 0; i--) {
-            o[0] = (pal[(src[i] >> 6) & 3] & 0xF0) | (pal[(src[i] >> 4) & 3] & 0xF);
-            o[1] = (pal[(src[i] >> 2) & 3] & 0xF0) | (pal[src[i] & 3] & 0xF);
-            o -= 2;
+
+    if (*(u16 *)(lbl_801FF970 + 0x18) == 0) {
+        for (i = *(s32 *)(lbl_801FF970 + 0x28) / 2 - 1; i >= 0; i--) {
+            dst[i * 2 + 0] = (pal[(src[i] >> 6) & 3] & 0xF0) | (pal[(src[i] >> 4) & 3] & 0xF);
+            dst[i * 2 + 1] = (pal[(src[i] >> 2) & 3] & 0xF0) | (pal[src[i] & 3] & 0xF);
         }
-    } else if (mode == 2) {
-        i = *(s32 *)(lbl_801FF970 + 0x28) / 4 - 1;
-        o = dst + i * 4;
-        for (; i >= 0; i--) {
-            o[0] = pal[(src[i] >> 6) & 3];
-            o[1] = pal[(src[i] >> 4) & 3];
-            o[2] = pal[(src[i] >> 2) & 3];
-            o[3] = pal[src[i] & 3];
-            o -= 4;
+    } else if (*(u16 *)(lbl_801FF970 + 0x18) == 2) {
+        for (i = *(s32 *)(lbl_801FF970 + 0x28) / 4 - 1; i >= 0; i--) {
+            dst[i * 4 + 0] = pal[(src[i] >> 6) & 3];
+            dst[i * 4 + 1] = pal[(src[i] >> 4) & 3];
+            dst[i * 4 + 2] = pal[(src[i] >> 2) & 3];
+            dst[i * 4 + 3] = pal[src[i] & 3];
         }
     }
     DCStoreRange(dst, *(s32 *)(lbl_801FF970 + 0x28));
