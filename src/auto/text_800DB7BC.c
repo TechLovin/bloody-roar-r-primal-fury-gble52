@@ -260,11 +260,6 @@ extern f32 lbl_802014C4;
 
 #define W8_(v) (*(volatile u8 *)0xCC008000 = (v))
 
-static inline void vtx_dfacc(u8 *p, s32 c, f32 u, f32 v) {
-    W32_(F_(p, 0)); W32_(F_(p, 4)); W32_(F_(p, 8));
-    W8_(0); W8_(0); W8_(0); W8_(c); W32_(u); W32_(v);
-}
-
 static inline void GXPosition3f32(f32 x, f32 y, f32 z) {
     GXWGFifoF.f32 = x; GXWGFifoF.f32 = y; GXWGFifoF.f32 = z;
 }
