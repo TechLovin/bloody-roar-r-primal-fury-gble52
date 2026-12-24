@@ -451,7 +451,7 @@ static inline void camPan(Camera430E8 *cam, f32 x, f32 y) {
         camGetRight(cam, &right);
         fn_80042988((s32)cam, &up);
         dist = camGetDistance(cam);
-        height = 2.0f * (dist * tanf(0.017453292f * camGetFov(cam) * 0.5f));
+        height = 2.0f * (dist * tanf(camDegToRad(camGetFov(cam)) * 0.5f));
         scale = 0.03f * height;
         PSVECScale(&right, &right, scale * -x);
         PSVECScale(&up, &up, scale * y);
