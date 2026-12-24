@@ -147,7 +147,7 @@ void fn_80046BA8(u32 *p) {
     p[20] = 0;
 }
 
-static inline f64 fabs80047BEC(f64 x) {
+static inline f64 fabs80047BEC(f32 x) {
     return __fabs(x);
 }
 
@@ -616,9 +616,9 @@ void fn_80047BEC(u8 *o, s32 arg1) {
     extern s32 fn_800498EC(s32, s32 *, f32 *);
     extern s32 fn_800474AC(f32 *, f32 *, s32);
     ArO *ar = (ArO *)o;
-    s32 i;
     f32 pos[3];
     f32 a, b;
+    s32 i;
     if (ar->flags & 0x4000) {
         return;
     }
@@ -634,13 +634,16 @@ void fn_80047BEC(u8 *o, s32 arg1) {
             for (i = 0; i < ar->count; i++) {
                 ArE *e = &ar->ents[i];
                 if (e->flags & 1) {
-                    f32 *v = &e->f24;
-                    v[0] *= -0.8f;
-                    v[1] *= -0.8f;
-                    v[2] *= -0.8f;
-                    if (__fabs(e->f24) < 0.01f && __fabs(e->f28) < 0.01f && __fabs(e->f2C) < 0.01f) {
+                    f32 *py = &e->f28;
+                    f32 *pz = &e->f2C;
+                    e->f24 *= -0.8f;
+                    *py *= -0.8f;
+                    *pz *= -0.8f;
+                    if (fabs80047BEC(e->f24) < 0.01f && fabs80047BEC(e->f28) < 0.01f && fabs80047BEC(e->f2C) < 0.01f) {
                         e->flags &= ~1;
-                        set80046D0C(v, 0.0f, 0.0f, 0.0f);
+                        e->f24 = 0.0f;
+                        *py = 0.0f;
+                        *pz = 0.0f;
                     }
                 }
             }
