@@ -147,8 +147,8 @@ u8 *arg0;
         break;
     }
     HSD_ShadowSetSize(p, 0x200, 0x200);
-    HSD_CObjSetNear(*(void **)(p + 4), lbl_80200330);
-    HSD_CObjSetFar(*(void **)(p + 4), lbl_80200334);
+    HSD_CObjSetNear(*(void **)(p + 4), 0.1f);
+    HSD_CObjSetFar(*(void **)(p + 4), 1000.0f);
     return (int)p;
 }
 
