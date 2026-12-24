@@ -1534,7 +1534,10 @@ void HSD_JObjClearFlagsAll(N14C1B8 *arg0, u32 arg1) {
         clr14C1B8(arg0, arg1);
         if (!(arg0->flags & 0x1000)) {
             for (child = arg0->child; child != NULL; child = child->next) {
-                clrAll14C1B8(child, arg1);
+                if (child != NULL) {
+                    clr14C1B8(child, arg1);
+                    clrChildren14C1B8(child, arg1);
+                }
             }
         }
     }
