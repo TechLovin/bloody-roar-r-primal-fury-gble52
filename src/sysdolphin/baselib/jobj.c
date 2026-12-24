@@ -996,23 +996,9 @@ void JObjAnimAll(char *p) {
 }
 
 void HSD_JObjAnimAll(void *arg0) {
-    extern void HSD_RObjAnimAll(void *);
-    char *p = arg0;
-    if (p != NULL) {
+    if (arg0 != NULL) {
         HSD_AObjInitEndCallBack();
-        if (p != NULL) {
-            HSD_JObjCheckDepend(p);
-            HSD_AObjInterpretAnim(*(s32 *)(p + 0x7C), p, *(s32 *)(*(char **)p + 0x50));
-            HSD_RObjAnimAll(*(void **)(p + 0x80));
-            if (!(*(u32 *)(p + 0x14) & 0x4020)) {
-                HSD_DObjAnimAll(*(void **)(p + 0x18));
-            }
-        }
-        if (!(*(u32 *)(p + 0x14) & 0x1000)) {
-            for (p = *(char **)(p + 0x10); p != NULL; p = *(char **)(p + 8)) {
-                JObjAnimAll(p);
-            }
-        }
+        JObjAnimAll(arg0);
         HSD_AObjInvokeCallBacks();
     }
 }
