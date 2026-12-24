@@ -1331,18 +1331,6 @@ static inline void removeShapeSet(ShapeSet *shape_set) {
     }
 }
 
-static inline void removeEnvelopeAll(Envelope *env) {
-    extern void HSD_JObjUnrefThis(void *);
-    Envelope *next;
-
-    while (env != NULL) {
-        next = env->next;
-        HSD_JObjUnrefThis(env->jobj);
-        freeEnvelope(env);
-        env = next;
-    }
-}
-
 static inline void removeEnvelopeList(EnvelopeList *list) {
     extern void HSD_JObjUnrefThis(void *);
     extern void *HSD_SListRemove(void *);
