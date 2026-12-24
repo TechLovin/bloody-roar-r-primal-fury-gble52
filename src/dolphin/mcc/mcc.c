@@ -443,21 +443,16 @@ s32 NotifyCompulsorily(s32 arg0, s32 arg1, s32 arg2) {
     return 0;
 }
 #pragma pop
+extern u32 __OSBusClock : 0x800000F8;
 s32 WaitAMinute(u32 arg0, s32 *arg1, s32 arg2) {
-    u32 ticksPerSec;
     u32 start = OSGetTick();
+    u32 elapsed;
 
-    goto init;
-loop:
-    if (GetElapsedTicks(start) / ticksPerSec >= arg0) {
-        return 0;
-    }
-    goto check;
-init:
-    ticksPerSec = *(u32 *)0x800000F8 / 4;
-check:
-    if (*arg1 != arg2) {
-        goto loop;
+    while (*arg1 != arg2) {
+        elapsed = OSGetTick() - start;
+        if (((elapsed & 0x80000000) ? (0x80000000 - start) + OSGetTick() : elapsed) / (__OSBusClock / 4) >= arg0) {
+            return 0;
+        }
     }
     return 1;
 }
@@ -765,11 +760,12 @@ void MCCExit(void) {
     extern s32 lbl_801FFC0C;
     extern s32 lbl_801FFC10;
     u8 i;
+    u32 chID;
     if (lbl_801FFC0C == 0) {
         lbl_801FFC08 = 1;
     } else {
         for (i = 1; i < 0x10; i++) {
-            s32 chID = i;
+            chID = i;
             if (IsChannelOpened(chID)) {
                 MCCClose(chID);
             }
