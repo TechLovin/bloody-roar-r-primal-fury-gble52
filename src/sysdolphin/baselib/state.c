@@ -26,6 +26,29 @@ typedef struct {
     u8 f58; u8 pad59[3];
     s32 f5C, pad60, f64, f68, f6C, f70;
 } S_8013D7D8;
+typedef struct {
+    u8 r, g, b, a;
+} GXColor;
+typedef struct _HSD_Chan {
+    struct _HSD_Chan *next;
+    s32 chan;
+    u32 flags;
+    GXColor amb_color;
+    GXColor mat_color;
+    u8 enable;
+    s32 amb_src;
+    s32 mat_src;
+    s32 light_mask;
+    s32 diff_fn;
+    s32 attn_fn;
+    void *aobj;
+} HSD_Chan;
+typedef struct {
+    u8 pad0[8];
+    u16 flags;
+    u8 padA[6];
+    GXColor color;
+} HSD_LObj;
 void HSD_StateSetNumTexGens(void);
 s32 HSD_StateGetNumTevStages(void);
 s32 HSD_StateAssignTev(void);
