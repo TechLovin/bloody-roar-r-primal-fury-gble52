@@ -1083,10 +1083,11 @@ static inline void debugCam_roll(DebugCam *cam, f32 amount) {
     }
 }
 
-/* Tangent of half the field of view. */
-static inline f32 debugCam_getTanHalfFov(DebugCam *cam) {
+/* Height of the view at the interest. */
+static inline f32 debugCam_getViewHeight(DebugCam *cam) {
     f32 tanf(f32);
-    return tanf(0.01745329238474369f * cam->fov / 2.0f);
+    f32 dist = debugCam_getDistance(cam);
+    return 2.0f * (dist * tanf(0.01745329238474369f * cam->fov / 2.0f));
 }
 
 /* Move the eye and the interest parallel to the screen. */
@@ -1094,15 +1095,11 @@ static inline void debugCam_track(DebugCam *cam, f32 dx, f32 dy) {
     void PSVECAdd(void *, void *, void *);
     V3_92294 right;
     V3_92294 up;
-    f32 dist;
-    f32 tangent;
     f32 scale;
     if (0.0f != dx || 0.0f != dy) {
         debugCam_getRight(cam, &right);
         fn_80091F30((s32)cam, &up);
-        dist = debugCam_getDistance(cam);
-        tangent = debugCam_getTanHalfFov(cam);
-        scale = 0.03f * (2.0f * (dist * tangent));
+        scale = 0.03f * debugCam_getViewHeight(cam);
         PSVECScale(&right, &right, scale * -dx);
         PSVECScale(&up, &up, scale * dy);
         PSVECAdd(&cam->interest, &right, &cam->interest);
