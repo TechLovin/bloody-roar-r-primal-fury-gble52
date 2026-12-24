@@ -69,9 +69,9 @@ static inline void splGetBSplinePoint(SplineVec *out, SplineVec *cv, f32 u) {
     f32 c2 = (1.0f / 6.0f) * (3.0f * (u + (-u3 + u2)) + 1.0f);
     f32 c3 = (1.0f / 6.0f) * u3;
 
-    out->x = c3 * cv[3].x + (c2 * cv[2].x + (c0 * cv[0].x + c1 * cv[1].x));
-    out->y = c3 * cv[3].y + (c2 * cv[2].y + (c0 * cv[0].y + c1 * cv[1].y));
-    out->z = c3 * cv[3].z + (c2 * cv[2].z + (c0 * cv[0].z + c1 * cv[1].z));
+    out->x = cv[3].x * c3 + (cv[2].x * c2 + (cv[0].x * c0 + cv[1].x * c1));
+    out->y = cv[3].y * c3 + (cv[2].y * c2 + (cv[0].y * c0 + cv[1].y * c1));
+    out->z = cv[3].z * c3 + (cv[2].z * c2 + (cv[0].z * c0 + cv[1].z * c1));
 }
 
 static inline void splGetCardinalPoint(SplineVec *out, SplineVec *cv, f32 u, f32 s) {
