@@ -186,40 +186,13 @@ void exit(void) {
 }
 
 #pragma ppc_unroll_speculative off
-static inline f64 __scale_pow10(f64 x, s32 i) {
-    f64 *p = lbl_8017A320;
-
-    if (i < 0) {
-        i = -i;
-        while (i != 0) {
-            if (i & 1) {
-                x *= *p;
-            }
-            i >>= 1;
-            p++;
-        }
-    } else if (i > 0) {
-        f64 f = 1.0;
-        while (i != 0) {
-            if (i & 1) {
-                f *= *p;
-            }
-            i >>= 1;
-            p++;
-        }
-        x /= f;
-    }
-    return x;
-}
-
+#pragma ppc_unroll_speculative off
 void fn_800EC888(s16 *form, Fn800EE3A0Dec *d, f64 x) {
     s32 n;
     s32 exp10;
     s32 digits;
-    f64 *p;
-    s32 i;
     u8 *s;
-    u8 diagnostic[8];
+    s32 i;
     s32 precision = form[1];
 
     digits = precision;
@@ -244,28 +217,7 @@ void fn_800EC888(s16 *form, Fn800EE3A0Dec *d, f64 x) {
     }
     fn_800EFCA8(x, &n);
     exp10 = (n * 0x497E5) / 1000000;
-    i = exp10;
-    p = lbl_8017A320;
-    if (i < 0) {
-        i = -i;
-        while (i != 0) {
-            if (i & 1) {
-                x *= *p;
-            }
-            i >>= 1;
-            p++;
-        }
-    } else if (i > 0) {
-        f64 f = 1.0;
-        while (i != 0) {
-            if (i & 1) {
-                f *= *p;
-            }
-            i >>= 1;
-            p++;
-        }
-        x /= f;
-    }
+    x = __scale_pow10(x, exp10);
     while (x >= 1.0) {
         x *= 0.1;
         exp10++;
