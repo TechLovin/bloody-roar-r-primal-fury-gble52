@@ -274,7 +274,6 @@ typedef struct {
     u8 *unk864;
     u8 pad868[0x6F8];
     ShardVec hitDir;
-    f32 unkF60[3];
 } ShardGame;
 
 static inline u32 isLandingHit(u32 flags) {
