@@ -79,10 +79,9 @@ static inline s32 searchEntry80026(St80026 *s, u32 *arg0) {
     extern s32 lbl_801FDE9C;
     s32 i;
     if (lbl_801FDE9C >= 0 && (s->fC & 2)) {
-        EntryList80026 *list = (EntryList80026 *)s;
         s->fC |= 4;
-        for (i = 0; i < list->n; i++) {
-            if (list->a[i] == (u32)arg0) {
+        for (i = 0; i < s->f18; i++) {
+            if (*(u32 *)&s->w[0][i] == (u32)arg0) {
                 return i + 1;
             }
         }
@@ -1067,7 +1066,6 @@ void fn_80028448(u8 *arg0, void *arg1, f32 *arg2) {
     extern char lbl_801FDED4;
     extern f32 lbl_80200420;
     extern f32 lbl_80200424;
-    extern f32 lbl_80200440;
     extern s32 fn_80026218(u32);
     extern int sprintf(char *, char *, ...);
     char *f;
@@ -1085,7 +1083,6 @@ void fn_80028448(u8 *arg0, void *arg1, f32 *arg2) {
     s32 sel;
     s32 i;
     s32 *fl;
-    f32 step;
 
     s = &lbl_801AB6B0;
     fl = &s->fC;
@@ -1110,7 +1107,6 @@ void fn_80028448(u8 *arg0, void *arg1, f32 *arg2) {
             orig[2] = v[2] = arg2[2];
             sel = 0;
             e = (u8 *)s + fn_80026218((u32)arg2);
-            step = lbl_80200440;
             in10 = &lbl_801A8C34[10];
             while (chk80029284(s, in10)) {
                 fn_8000885C(0x10, 0x60, 0);
@@ -1119,9 +1115,9 @@ void fn_80028448(u8 *arg0, void *arg1, f32 *arg2) {
                 if (lbl_801A8C34[9] & 0x100) {
                     if (lbl_801A8C34[8] & 3) {
                         if (lbl_801A8C34[8] & 1) {
-                            vp[sel] -= step;
+                            vp[sel] -= 0.0078125f;
                         } else {
-                            vp[sel] += step;
+                            vp[sel] += 0.0078125f;
                         }
                         arg2[0] = v[0];
                         arg2[1] = v[1];
