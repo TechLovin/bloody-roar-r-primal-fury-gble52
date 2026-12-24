@@ -287,16 +287,6 @@ static inline f32 texLength_E53D0(f32 len) {
     return 0.4f * len;
 }
 
-static inline f32 clampf_E53D0(f32 v, f32 lo, f32 hi) {
-    if (v < lo) {
-        return lo;
-    }
-    if (v > hi) {
-        return hi;
-    }
-    return v;
-}
-
 typedef union GXWGPipeF {
     u8 u8;
     s16 s16;
