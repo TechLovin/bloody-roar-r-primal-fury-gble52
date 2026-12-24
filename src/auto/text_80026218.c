@@ -220,6 +220,10 @@ static inline s32 stateFindEntry(EditState *s, u32 *arg0) {
     return 0;
 }
 
+static inline u32 packHalves(s32 hi, s32 lo) {
+    return (hi << 16) | (u16)lo;
+}
+
 static inline s32 editIsSelected(u8 *arg0) {
     u8 *p = *(u8 **)(*(u8 **)(arg0 + 0x10) + 0x38);
     if ((editState.fC & 1) && p != 0 && editState.f8 == *(s32 *)(p + 4)
