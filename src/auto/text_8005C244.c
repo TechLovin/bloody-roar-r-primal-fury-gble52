@@ -7,6 +7,7 @@ typedef struct O65 { u8 pad0[4]; u32 f4; u32 f8; u8 pad0C[0x18]; s32 f24; s32 f2
 typedef struct CharRecord { u16 unk0[7]; u16 wins[18]; } CharRecord;
 /* text at lbl_80181170: line buffers, then the character names */
 typedef struct MenuText { u8 pad0[0x3260]; char *lines[57]; char *names[18]; } MenuText;
+typedef struct RecordText { u8 pad0[0x3260]; char *lines[3][19]; char *names[18]; } RecordText;
 typedef struct B65 { u8 pad0[0x28]; O65 *a28[23]; u8 pad84[8]; O65 *a8C[18]; O65 *aD4[18]; u8 pad11C[8]; O65 *a124; u8 pad128[0xC]; s32 f134; u8 pad138[8]; s32 f140; u8 pad144[4]; O65 *a148[18][18]; } B65;
 extern s32 fn_800C045C(s32);
 
@@ -1829,6 +1830,7 @@ s32 fn_80064AA4(u8 *arg0, s32 arg1) {
     extern s16 lbl_801AC6B0[];
     extern int sprintf(char *, const char *, ...);
     CharRecord rec[18];
+    s32 pad[4];
     MenuText *text = (MenuText *)lbl_80181170;
     B65 *b = (B65 *)(arg0 + 0xAC);
     O65 *o;
@@ -1836,27 +1838,12 @@ s32 fn_80064AA4(u8 *arg0, s32 arg1) {
     int row;
     int wins, losses, total, rate, q, r;
     f32 w;
-    u16 t;
 
     for (i = 0; i < 18; i++) {
         memcpy(&rec[i], lbl_801AA6A0 + 0x54C + i * 0x32, 0x32);
     }
-    memcpy(&rec[0], &rec[11], 0x32);
-    memcpy(&rec[11], &rec[12], 0x32);
-    memcpy(&rec[12], &rec[0], 0x32);
-    for (i = 0; i < 18; i++) {
-        t = rec[i].wins[11];
-        rec[i].wins[11] = rec[i].wins[12];
-        rec[i].wins[12] = t;
-    }
-    memcpy(&rec[0], &rec[14], 0x32);
-    memcpy(&rec[14], &rec[15], 0x32);
-    memcpy(&rec[15], &rec[0], 0x32);
-    for (i = 0; i < 18; i++) {
-        t = rec[i].wins[14];
-        rec[i].wins[14] = rec[i].wins[15];
-        rec[i].wins[15] = t;
-    }
+    swapRecords(rec, 11, 12);
+    swapRecords(rec, 14, 15);
     sprintf(text->lines[0], (char *)text + 0x3E2C);
     o = b->a28[4];
     o->f64 = 0x10;
