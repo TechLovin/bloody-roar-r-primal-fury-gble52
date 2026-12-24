@@ -364,7 +364,12 @@ static inline void packValues5(u32 *entry, s32 *v) {
 
 
 void fn_80026758(u8 *arg0, s32 arg1, u32 *arg2) {
+    extern char lbl_8017D658[];
+    extern char lbl_801FDEA0;
+    extern char lbl_801FDEA8;
+    extern char lbl_801FDEAC;
     extern int sprintf(char *, char *, ...);
+    char *f;
     EditState *s;
     char buf[0x80];
     u8 *e;
@@ -378,19 +383,20 @@ void fn_80026758(u8 *arg0, s32 arg1, u32 *arg2) {
     s32 r;
 
     s = &editState;
+    f = lbl_8017D658;
     if (stateIsSelected(s, arg0)) {
         a = (s16)(arg2[1] >> 16);
         b = fixedToPercent(arg2[1]);
         fn_800263C0();
         if (editState.fC & 0x30) {
-            sprintf(buf, "anm_atktouch(%d,LCM(%d))\n", a, b);
+            sprintf(buf, f, a, b);
             appendText80026(s, buf);
             return;
         }
         r = stateFindEntry(s, arg2);
         if (r != 0) {
             if (r > 0) {
-                sprintf(buf, "\tanm_atktouch(%d,LCM(%d));", a, b);
+                sprintf(buf, f + 0x1C, a, b);
             }
         } else {
             a0 = a;
@@ -430,23 +436,23 @@ void fn_80026758(u8 *arg0, s32 arg1, u32 *arg2) {
                     e[0x420] &= ~1;
                 }
                 if (e[0x420] & 1) {
-                    fn_80008924(" *          (%d,LCM(%d))\n", a0, b0);
+                    fn_80008924(f + 0x38, a0, b0);
                 } else {
-                    fn_80008924("            (%d,LCM(%d))\n", a0, b0);
+                    fn_80008924(f + 0x54, a0, b0);
                 }
-                fn_80008924("anm_atktouch(");
+                fn_80008924(f + 0x70);
                 if (sel) {
                     fn_800088F4(0xFF, 0xFF, 0xFF, 0xFF);
-                    fn_80008924("%d,LCM(", a);
+                    fn_80008924(&lbl_801FDEA0, a);
                     fn_800088F4(0xFF, 0xFF, 0, 0xFF);
-                    fn_80008924("%d", b);
+                    fn_80008924(&lbl_801FDEA8, b);
                     fn_800088F4(0xFF, 0xFF, 0xFF, 0xFF);
-                    fn_80008924("))\n");
+                    fn_80008924(&lbl_801FDEAC);
                 } else {
                     fn_800088F4(0xFF, 0xFF, 0, 0xFF);
-                    fn_80008924("%d", a);
+                    fn_80008924(&lbl_801FDEA8, a);
                     fn_800088F4(0xFF, 0xFF, 0xFF, 0xFF);
-                    fn_80008924(",LCM(%d))\n", b);
+                    fn_80008924(f + 0x80, b);
                 }
                 fn_8000885C(0, 0, 1);
                 fn_80008910(12.0f, 12.0f);
@@ -1738,25 +1744,8 @@ void fn_8002A064(u8 *arg0, void *arg1, u32 *arg2) {
     }
 }
 
-/* names of the set bits, eight to a line */
-static inline void bitsToText(char *buf, u32 mask, char *newline) {
-    extern char lbl_801FDEE8;
-    extern void strcat(u8 *, char *);
-    s32 i;
-    s32 n;
-    buf[0] = 0;
-    for (i = 0, n = 0; i < 32; i++) {
-        if ((mask >> i) & 1) {
-            if (n != 0) {
-                strcat((u8 *)buf, &lbl_801FDEE8);
-            }
-            if (n != 0 && n % 8 == 0) {
-                strcat((u8 *)buf, newline);
-            }
-            strcat((u8 *)buf, (char *)fn_8001D3D4(i));
-            n++;
-        }
-    }
+static inline s32 isEdited(u8 *entry) {
+    return entry[0x420] & 1;
 }
 
 void fn_8002A130(s32 *arg0, u32 mask, u32 op, u32 *arg3) {
