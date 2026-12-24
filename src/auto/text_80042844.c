@@ -940,7 +940,8 @@ static inline f32 camVecDot(CamVec *a, CamVec *b) {
 }
 
 static inline f32 camAbs(f32 x) {
-    return __fabsf(x);
+    f32 result = __fabsf(x);
+    return result;
 }
 
 void fn_800449CC(Camera430E8 *cam) {
