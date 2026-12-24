@@ -1756,10 +1756,78 @@ static inline s32 ringPrev(s32 sel, s32 i) {
     return idx;
 }
 
+/* Lays the left ring out from entry sel upwards; hidden entries take no position. */
+static inline void turnLeftNext(A53DAC *obj, Par57A80 *par, Vec5664C *ring, s32 sel) {
+    s32 i, n, idx;
+
+    for (i = 0, n = 0; i < 19; i++, n++) {
+        idx = sel + i;
+        if (idx >= 19) {
+            idx -= 19;
+        }
+        if (obj->tbl[idx] & 0x1000) {
+            n--;
+        } else {
+            moveLeftIcon(par, ring, idx, n);
+        }
+    }
+}
+
+/* Lays the left ring out from entry sel downwards. */
+static inline void turnLeftPrev(A53DAC *obj, Par57A80 *par, Vec5664C *ring, s32 sel) {
+    s32 i, n, idx;
+
+    for (i = 0, n = 0; i < 19; i++, n++) {
+        idx = sel - i;
+        if (idx < 0) {
+            idx += 19;
+        }
+        if (obj->tbl[idx] & 0x1000) {
+            n--;
+        } else {
+            moveLeftIcon(par, ring, idx, n);
+        }
+    }
+}
+
+/* Lays the right ring out from entry sel upwards. */
+static inline void turnRightNext(A53DAC *obj, Par57A80 *par, Vec5664C *ring, s32 sel) {
+    s32 i, n, idx;
+
+    for (i = 0, n = 0; i < 19; i++, n++) {
+        idx = sel + i;
+        if (idx >= 19) {
+            idx -= 19;
+        }
+        if (obj->tbl[idx] & 0x1000) {
+            n--;
+        } else {
+            moveRightIcon(par, ring, idx, n);
+        }
+    }
+}
+
+/* Lays the right ring out from entry sel downwards. */
+static inline void turnRightPrev(A53DAC *obj, Par57A80 *par, Vec5664C *ring, s32 sel) {
+    s32 i, n, idx;
+
+    for (i = 0, n = 0; i < 19; i++, n++) {
+        idx = sel - i;
+        if (idx < 0) {
+            idx += 19;
+        }
+        if (obj->tbl[idx] & 0x1000) {
+            n--;
+        } else {
+            moveRightIcon(par, ring, idx, n);
+        }
+    }
+}
+
 s32 fn_80057A80(void *a0, void *a1, s32 slot, s32 pad) {
     A53DAC *obj = a0;
     Par57A80 *par = a1;
-    int i, n;
+    s32 i, n;
     Vec5664C *ring;
     u8 *chars = (u8 *)lbl_80178B48;
     s32 sel, idx;
@@ -1788,10 +1856,7 @@ s32 fn_80057A80(void *a0, void *a1, s32 slot, s32 pad) {
         }
         if (par->unk148 & 1) {
             for (i = 0, n = 0; i < 19; i++, n++) {
-                idx = sel + i;
-                if (idx >= 19) {
-                    idx -= 19;
-                }
+                idx = ringNext(sel, i);
                 if (obj->tbl[idx] & 0x1000) {
                     n--;
                 } else {
@@ -1800,10 +1865,7 @@ s32 fn_80057A80(void *a0, void *a1, s32 slot, s32 pad) {
             }
         } else {
             for (i = 0, n = 0; i < 19; i++, n++) {
-                idx = sel - i;
-                if (idx < 0) {
-                    idx += 19;
-                }
+                idx = ringPrev(sel, i);
                 if (obj->tbl[idx] & 0x1000) {
                     n--;
                 } else {
@@ -1851,10 +1913,7 @@ s32 fn_80057A80(void *a0, void *a1, s32 slot, s32 pad) {
         }
         if (par->unk148 & 1) {
             for (i = 0, n = 0; i < 19; i++, n++) {
-                idx = sel + i;
-                if (idx >= 19) {
-                    idx -= 19;
-                }
+                idx = ringNext(sel, i);
                 if (obj->tbl[idx] & 0x1000) {
                     n--;
                 } else {
@@ -1863,10 +1922,7 @@ s32 fn_80057A80(void *a0, void *a1, s32 slot, s32 pad) {
             }
         } else {
             for (i = 0, n = 0; i < 19; i++, n++) {
-                idx = sel - i;
-                if (idx < 0) {
-                    idx += 19;
-                }
+                idx = ringPrev(sel, i);
                 if (obj->tbl[idx] & 0x1000) {
                     n--;
                 } else {
