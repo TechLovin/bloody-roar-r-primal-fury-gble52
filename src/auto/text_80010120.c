@@ -139,6 +139,10 @@ static inline int jobjHasScale(B10BAC *jobj) {
     return has;
 }
 
+static inline V10BAC *jobjGetScale(B10BAC *jobj) {
+    return jobjHasScale(jobj) ? jobj->m74 : NULL;
+}
+
 extern s32 lbl_801FF4D0, lbl_801FF4D4, lbl_801FF4DC, lbl_801FF4E0;
 extern void *lbl_801FF4D8;
 extern void *lbl_801FF4E4;
@@ -599,13 +603,9 @@ void fn_80010BAC(O10BAC *self) {
     extern void HSD_MtxSRTQuat(void *, void *, void *, void *, void *);
     extern void *HSD_VecAlloc(void);
     extern void HSD_VecFree(s32);
-    int r;
-    B10BAC *par;
     S10BAC2 *s;
-    void *dst;
-    f32 sp[3];
-    par = self->parent;
-    CHK10BAC(par, r);
+    B10BAC *target;
+    jobjSetupMatrix(self->parent);
     if (self->flags & 0x8000) {
         s = self->m84;
         if (!(self->flags & 0x1000000) && self->parent != NULL && self->parent->m74 != NULL) {
@@ -617,30 +617,42 @@ void fn_80010BAC(O10BAC *self) {
         }
         s->flags &= ~0x10;
         if (s->flags & 8) {
-            dst = (u8 *)s->mA4 + 0xCC;
+            void *dst = s->mA4->mCC;
             if (!(s->flags & 2)) {
                 if (!(s->flags & 4)) fn_80006DDC(&s->m34, s->m24);
-                self->m1C = s->m34;
-                self->m2C = s->m14;
-                self->m38 = s->m4;
+                self->m1C.x = s->m34.x;
+                self->m1C.y = s->m34.y;
+                self->m1C.z = s->m34.z;
+                self->m2C.x = s->m14.x;
+                self->m2C.y = s->m14.y;
+                self->m2C.z = s->m14.z;
+                self->m38.x = s->m4.x;
+                self->m38.y = s->m4.y;
+                self->m38.z = s->m4.z;
             }
             if (!(s->flags & 6)) {
-                fn_80010778(dst, s->m24, &self->m2C, &self->m38, HAS10BAC(r, self->parent));
+                fn_80010778(dst, s->m24, &self->m2C, &self->m38, jobjHasScale(self->parent) ? self->parent->m74 : NULL);
             } else {
-                HSD_MtxSRT(dst, &self->m2C, &self->m1C, &self->m38, HAS10BAC(r, self->parent));
+                HSD_MtxSRT(dst, &self->m2C, &self->m1C, &self->m38, jobjHasScale(self->parent) ? self->parent->m74 : NULL);
             }
             PSMTXConcat(s->mA4->m9C, s->mA4->mCC, self->m44);
         } else {
             if (!(s->flags & 2)) {
                 if (!(s->flags & 4)) fn_80006DDC(&s->m34, s->m24);
-                self->m1C = s->m34;
-                self->m2C = s->m14;
-                self->m38 = s->m4;
+                self->m1C.x = s->m34.x;
+                self->m1C.y = s->m34.y;
+                self->m1C.z = s->m34.z;
+                self->m2C.x = s->m14.x;
+                self->m2C.y = s->m14.y;
+                self->m2C.z = s->m14.z;
+                self->m38.x = s->m4.x;
+                self->m38.y = s->m4.y;
+                self->m38.z = s->m4.z;
             }
             if (!(s->flags & 6)) {
-                fn_80010778(self->m44, s->m24, &self->m2C, &self->m38, HAS10BAC(r, self->parent));
+                fn_80010778(self->m44, s->m24, &self->m2C, &self->m38, jobjHasScale(self->parent) ? self->parent->m74 : NULL);
             } else {
-                HSD_MtxSRT(self->m44, &self->m2C, &self->m1C, &self->m38, HAS10BAC(r, self->parent));
+                HSD_MtxSRT(self->m44, &self->m2C, &self->m1C, &self->m38, jobjHasScale(self->parent) ? self->parent->m74 : NULL);
             }
         }
         if (!(s->flags & 2) && (s->flags & 0x20)) {
@@ -651,12 +663,13 @@ void fn_80010BAC(O10BAC *self) {
         } else if (s->mA4->mFC != 0) {
             PSMTXConcat((void *)s->mA4->mFC, self->m44, self->m44);
         }
-        if ((s->flags & 2) && self->m7C != NULL && (par = self->m7C->f18) != NULL) {
-            CHK10BAC(par, r);
-            PSMTXMultVec(par->m44, &self->m38, sp);
-            *(f32 *)((u8 *)self + 0x50) = sp[0];
-            *(f32 *)((u8 *)self + 0x60) = sp[1];
-            *(f32 *)((u8 *)self + 0x70) = sp[2];
+        if ((s->flags & 2) && self->m7C != NULL && (target = self->m7C->f18) != NULL) {
+            V10BAC pos;
+            jobjSetupMatrix(target);
+            PSMTXMultVec(target->m44, &self->m38, &pos);
+            *(f32 *)((u8 *)self + 0x50) = pos.x;
+            *(f32 *)((u8 *)self + 0x60) = pos.y;
+            *(f32 *)((u8 *)self + 0x70) = pos.z;
         }
     } else {
         if (self->flags & 8) {
@@ -678,19 +691,20 @@ void fn_80010BAC(O10BAC *self) {
             }
         }
         if (self->flags & 0x20000) {
-            HSD_MtxSRTQuat(self->m44, &self->m2C, &self->m1C, &self->m38, HAS10BAC(r, self->parent));
+            HSD_MtxSRTQuat(self->m44, &self->m2C, &self->m1C, &self->m38, jobjHasScale(self->parent) ? self->parent->m74 : NULL);
         } else {
-            HSD_MtxSRT(self->m44, &self->m2C, &self->m1C, &self->m38, HAS10BAC(r, self->parent));
+            HSD_MtxSRT(self->m44, &self->m2C, &self->m1C, &self->m38, jobjHasScale(self->parent) ? self->parent->m74 : NULL);
         }
         if (self->parent != NULL) {
             PSMTXConcat(self->parent->m44, self->m44, self->m44);
         }
-        if (self->m7C != NULL && (par = self->m7C->f18) != NULL) {
-            CHK10BAC(par, r);
-            PSMTXMultVec(par->m44, &self->m38, sp);
-            *(f32 *)((u8 *)self + 0x50) = sp[0];
-            *(f32 *)((u8 *)self + 0x60) = sp[1];
-            *(f32 *)((u8 *)self + 0x70) = sp[2];
+        if (self->m7C != NULL && (target = self->m7C->f18) != NULL) {
+            V10BAC pos;
+            jobjSetupMatrix(target);
+            PSMTXMultVec(target->m44, &self->m38, &pos);
+            *(f32 *)((u8 *)self + 0x50) = pos.x;
+            *(f32 *)((u8 *)self + 0x60) = pos.y;
+            *(f32 *)((u8 *)self + 0x70) = pos.z;
         }
     }
 }
