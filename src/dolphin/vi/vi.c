@@ -253,14 +253,14 @@ static VITiming *getTiming(VITVMode mode)
     case VI_TVMODE_NTSC_DS:   return &timing[1];
     case VI_TVMODE_PAL_INT:   return &timing[2];
     case VI_TVMODE_PAL_DS:    return &timing[3];
-    case 20:  return &timing[0];
-    case 21:  return &timing[1];
+    case VI_TVMODE_EURGB60_INT: return &timing[0];
+    case VI_TVMODE_EURGB60_DS:  return &timing[1];
     case VI_TVMODE_MPAL_INT:  return &timing[4];
     case VI_TVMODE_MPAL_DS:   return &timing[5];
     case VI_TVMODE_NTSC_PROG: return &timing[6];
-    case 3:  return &timing[7];
-    case 16: return &timing[2];
-    case 17: return &timing[3];
+    case VI_TVMODE_3:         return &timing[7];
+    case VI_TVMODE_DEBUG_PAL_INT: return &timing[2];
+    case VI_TVMODE_DEBUG_PAL_DS:  return &timing[3];
 
     default: return NULL;
     }
