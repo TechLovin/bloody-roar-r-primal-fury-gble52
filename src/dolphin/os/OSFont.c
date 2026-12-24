@@ -369,36 +369,14 @@ u8 *OSGetFontTexture(u8 *s, s32 *x, s32 *y, s32 *z, u32 *out) {
 }
 
 u8 *OSGetFontWidth(u8 *s, u32 *out) {
-    extern u16 FontEncode;
     extern u8 *lbl_801FF978;
     u16 c = *s;
-    s32 temp_r0;
-    u16 var_r0;
-    u16 enc;
     u8 d;
     if (c == 0) {
         return s;
     }
     s++;
-    if (FontEncode > 1U) {
-        temp_r0 = *(s32 *)0x800000CC;
-        if (temp_r0 == 0) {
-            if (*(u16 *)0xCC00206E & 2) {
-                var_r0 = 1;
-            } else {
-                var_r0 = 0;
-            }
-            FontEncode = var_r0;
-        } else {
-            if (temp_r0 >= 0) {
-            }
-            FontEncode = 0;
-        }
-        enc = FontEncode;
-    } else {
-        enc = FontEncode;
-    }
-    if (enc == 1) {
+    if (OSGetFontEncode() == 1) {
         if ((c >= 0x80 && c <= 0x9F) || (c >= 0xE0 && c <= 0xFF)) {
             d = *s;
             if ((s8)d != 0) {
