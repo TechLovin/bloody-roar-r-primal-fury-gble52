@@ -2168,8 +2168,13 @@ s32 fn_80066B70(u8 *arg0, s32 arg1) {
 s32 fn_800BF1FC(s32);
 void fn_800C0414(s32);
 void fn_800C1678(s32);
+#pragma push
+#pragma opt_propagation off
+s16 lbl_801AC6DC[4][9];
+s16 lbl_801AC6B0[0x3A];
+s16 lbl_801AC724[0x3A];
+s16 lbl_801AC750[4][9];
 s32 fn_80067020(u8 *arg0, void *arg1) {
-    s16 *tbl = lbl_801AC6B0;
     u8 *p = arg0 + 0xac;
     u8 *q;
     s32 v;
@@ -2246,11 +2251,11 @@ s32 fn_80067020(u8 *arg0, void *arg1) {
             fn_8005CD64(3);
             fn_8005CD64(4);
             fn_8005CD64(5);
-            memcpy(&tbl[0x3A], &tbl[0], 0x2C);
-            memcpy(&tbl[0x50], &tbl[0x16], 0x12);
-            memcpy(&tbl[0x59], &tbl[0x1F], 0x12);
-            memcpy(&tbl[0x62], &tbl[0x28], 0x12);
-            memcpy(&tbl[0x6B], &tbl[0x31], 0x12);
+            memcpy(lbl_801AC724, lbl_801AC6B0, sizeof(lbl_801AC6B0));
+            memcpy(lbl_801AC750[0], lbl_801AC6DC[0], sizeof(lbl_801AC6DC[0]));
+            memcpy(lbl_801AC750[1], lbl_801AC6DC[1], sizeof(lbl_801AC6DC[1]));
+            memcpy(lbl_801AC750[2], lbl_801AC6DC[2], sizeof(lbl_801AC6DC[2]));
+            memcpy(lbl_801AC750[3], lbl_801AC6DC[3], sizeof(lbl_801AC6DC[3]));
             break;
         case 2:
             fn_8005D224(5);
@@ -2271,7 +2276,7 @@ s32 fn_80067020(u8 *arg0, void *arg1) {
     }
     return 1;
 }
-
+#pragma pop
 s32 fn_80067460(void) {
     if (fn_800E8ADC() == 0) {
         fn_800A5ED8(0x69, 5);
