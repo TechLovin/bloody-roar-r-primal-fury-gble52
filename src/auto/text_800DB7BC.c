@@ -1533,10 +1533,10 @@ typedef struct TrailPoint {
     f32 scale;
     s16 count;
     s16 head;
-    Vec_E1D48 a;
-    Vec_E1D48 b;
-    Vec_E1D48 c;
-    Vec_E1D48 d;
+    f32 a[3];
+    f32 b[3];
+    f32 c[3];
+    f32 d[3];
     Vec_E1D48 *buf0;
     Vec_E1D48 *buf1;
 } TrailPoint;
