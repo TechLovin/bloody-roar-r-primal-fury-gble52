@@ -847,7 +847,6 @@ s32 fn_80038B48(Obj38B48 *arg0, u32 arg1) {
 }
 
 s32 fn_80038D50(u8 *arg0, u16 arg1) {
-    extern f32 lbl_80200654;
     extern u8 lbl_801FB1DC[];
     u8 *p;
     char *s = lbl_8017E538;
