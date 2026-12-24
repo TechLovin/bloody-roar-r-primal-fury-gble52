@@ -232,16 +232,13 @@ s32 fn_80008D70(s32 arg0, const char *fmt, f32 x, f32 y, ...) {
 }
 
 void fn_80008EC4(void) {
-    int sp8;
-    int *sp;
     EN8EC4 *p;
     f32 k;
     lbl_801A8958.g = lbl_80200188;
-    lbl_801A8958.l = lbl_80200188;
     lbl_801A8958.k = lbl_80200188;
+    lbl_801A8958.l = lbl_80200188;
     if (lbl_801A8958.c != 0) {
         p = (EN8EC4 *)lbl_801A8958.e;
-        sp = &sp8;
         k = lbl_80200194;
         for (; p != 0; p = p->next) {
             switch (p->unk4) {
