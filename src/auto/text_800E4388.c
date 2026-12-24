@@ -279,6 +279,37 @@ static inline void vecCross_E53D0(BoltVec *a, BoltVec *b, BoltVec *out) {
     out->z = a->x * b->y - a->y * b->x;
 }
 
+static inline void vec3Sub_E53D0(f32 *a, f32 *b, f32 *out) {
+    out[0] = a[0] - b[0];
+    out[1] = a[1] - b[1];
+    out[2] = a[2] - b[2];
+}
+
+static inline void vec3Add_E53D0(f32 *a, f32 *b, f32 *out) {
+    out[0] = a[0] + b[0];
+    out[1] = a[1] + b[1];
+    out[2] = a[2] + b[2];
+}
+
+static inline void vec3Scale_E53D0(f32 *in, f32 *out, f32 s) {
+    out[0] = in[0] * s;
+    out[1] = in[1] * s;
+    out[2] = in[2] * s;
+}
+
+static inline void vec3Normalize_E53D0(f32 *in, f32 *out) {
+    f32 len = PSVECMag(in);
+    if (0.0f != len) {
+        vec3Scale_E53D0(in, out, 1.0f / len);
+    }
+}
+
+static inline void vec3Cross_E53D0(f32 *a, f32 *b, f32 *out) {
+    out[0] = a[1] * b[2] - a[2] * b[1];
+    out[1] = a[2] * b[0] - a[0] * b[2];
+    out[2] = a[0] * b[1] - a[1] * b[0];
+}
+
 static inline f32 clampf_E53D0(f32 v, f32 lo, f32 hi) {
     if (v < lo) {
         return lo;
@@ -801,123 +832,70 @@ extern f32 lbl_80201530;
 extern f32 lbl_80201534;
 extern f32 lbl_80201538;
 extern f32 lbl_8020153C;
-void fn_800E53D0(u8 *self, f32 *dir) {
-    struct { f32 d[3], n[3], c[3], a[3]; } v;
-    f32 pad[4];
-    f32 t0, tex, w, t1;
-    f32 zero, one, half, scale;
-    s32 k, i;
-    s8 alpha;
-    Node_E53D0 *prev, *cur;
-    Pt_E53D0 *p, *p2;
-    f32 *py, *pz;
-    u8 *obj = *(u8 **)(self + 0x10);
-    u8 *info = self + 0x54;
+void fn_800E53D0(Bolt *bolt, BoltVec *dir) {
+    BoltParam *param = &bolt->param;
+    u8 *owner = bolt->owner;
+    BoltPoint *prev;
+    BoltPoint *cur;
+    BoltPoint *pt;
+    BoltVec normal;
+    BoltVec left;
+    BoltVec right;
+    BoltVec delta;
+    f32 s0;
+    f32 s1;
+    f32 width;
+    u8 alpha;
+    s32 side;
+    s32 i;
 
-    if (*(s16 *)(self + 0x56) < 2) return;
-    w = lbl_80201530 * *(f32 *)(info + 8);
-    alpha = (s8)(lbl_80201534 * *(f32 *)(self + 0x68));
-    GXBegin(0x98, 0, (u16)(*(s16 *)(info + 2) * 2));
-    prev = *(Node_E53D0 **)(self + 0x20);
-    k = 0;
-    i = 0;
-    cur = prev->next;
-    half = lbl_80201538;
-    zero = lbl_80201504;
-    one = lbl_80201508;
-    scale = lbl_8020153C;
-    while (i < *(s16 *)(info + 2) - 1) {
-        f32 q;
-        p = prev->p;
-        py = &p->y;
-        pz = &p->z;
-        p2 = cur->p;
-        v.d[0] = p2->x - p->x;
-        v.d[1] = p2->y - *py;
-        v.d[2] = p2->z - *pz;
-        q = PSVECMag(v.d);
-        if (q != zero) {
-            q = one / q;
-            v.n[0] = v.d[0] * q;
-            v.n[1] = v.d[1] * q;
-            v.n[2] = v.d[2] * q;
-        }
-        v.c[0] = v.n[1] * dir[2] - v.n[2] * dir[1];
-        v.c[1] = v.n[2] * dir[0] - v.n[0] * dir[2];
-        v.c[2] = v.n[0] * dir[1] - v.n[1] * dir[0];
-        q = PSVECMag(v.c);
-        if (q != zero) {
-            q = one / q;
-            v.a[0] = v.c[0] * q;
-            v.a[1] = v.c[1] * q;
-            v.a[2] = v.c[2] * q;
-        }
-        t1 = *(f32 *)(info + 8);
-        v.c[0] = v.a[0] * t1;
-        v.c[1] = v.a[1] * t1;
-        v.c[2] = v.a[2] * t1;
-        t1 = -*(f32 *)(info + 8);
-        v.n[0] = v.a[0] * t1;
-        v.n[1] = v.a[1] * t1;
-        v.n[2] = v.a[2] * t1;
-        v.c[0] += p->x;
-        v.c[1] += *py;
-        v.c[2] += *pz;
-        v.n[0] += p->x;
-        v.n[1] += *py;
-        v.n[2] += *pz;
-        if ((k++ & 1) == 0) {
-            t0 = *(f32 *)(obj + 0x18);
-            tex = half * (half * (PSVECMag(v.d) / w));
-            if (tex < zero) tex = zero;
-            else if (tex > half) tex = half;
-            tex = t0 + tex;
-        }
-        prev = cur;
-        i++;
-        FIFO_S16 = (s16)(scale * v.c[0]);
-        FIFO_S16 = (s16)(scale * v.c[1]);
-        FIFO_S16 = (s16)(scale * v.c[2]);
-        W8_(0); W8_(0); W8_(0); W8_(alpha);
-        W32_(t0);
-        W32_(zero);
-        FIFO_S16 = (s16)(scale * v.n[0]);
-        FIFO_S16 = (s16)(scale * v.n[1]);
-        FIFO_S16 = (s16)(scale * v.n[2]);
-        W8_(0); W8_(0); W8_(0); W8_(alpha);
-        W32_(t0);
-        t0 = tex - t0;
-        W32_(one);
-        tex = tex - t0;
-        cur = cur->next;
-        t0 = t0 + tex;
+    if (param->count < 2) {
+        return;
     }
-    p = prev->p;
-    v.c[0] = v.a[0] * *(f32 *)(info + 8);
-    v.c[1] = v.a[1] * *(f32 *)(info + 8);
-    v.c[2] = v.a[2] * *(f32 *)(info + 8);
-    t1 = -*(f32 *)(info + 8);
-    v.n[0] = v.a[0] * t1;
-    v.n[1] = v.a[1] * t1;
-    v.n[2] = v.a[2] * t1;
-    v.c[0] += p->x;
-    v.c[1] += p->y;
-    v.c[2] += p->z;
-    v.n[0] += p->x;
-    v.n[1] += p->y;
-    v.n[2] += p->z;
-    FIFO_S16 = (s16)(lbl_8020153C * v.c[0]);
-    FIFO_S16 = (s16)(lbl_8020153C * v.c[1]);
-    FIFO_S16 = (s16)(lbl_8020153C * v.c[2]);
-    W8_(0); W8_(0); W8_(0); W8_(0);
-    W32_(t0);
-    W32_(lbl_80201504);
-    FIFO_S16 = (s16)(lbl_8020153C * v.n[0]);
-    FIFO_S16 = (s16)(lbl_8020153C * v.n[1]);
-    FIFO_S16 = (s16)(lbl_8020153C * v.n[2]);
-    W8_(0); W8_(0); W8_(0); W8_(0);
-    W32_(t0);
-    W32_(lbl_80201508);
+    width = 2.0f * param->unk8;
+    alpha = 255.0f * bolt->alpha;
+    GXBegin(0x98, 0, param->count * 2);
+    prev = bolt->points;
+    cur = prev->next;
+    side = 0;
+    for (i = 0; i < param->count - 1; i++) {
+        pt = prev->self;
+        vecSub_E4768(&cur->self->pos, &pt->pos, &delta);
+        vecNormalize_E4C50(&delta, &right);
+        vecCross_E53D0(&right, dir, &left);
+        vecNormalize_E4C50(&left, &normal);
+        vecScale_E4C50(&normal, &left, param->unk8);
+        vecScale_E4C50(&normal, &right, -param->unk8);
+        vecAdd_E4C50(&left, &pt->pos, &left);
+        vecAdd_E4C50(&right, &pt->pos, &right);
+        if (!(side++ & 1)) {
+            f32 len = PSVECMag(&delta) / width;
+            s0 = *(f32 *)(owner + 0x18);
+            s1 = s0 + clampf_E53D0(0.4f * (0.4f * len), 0.0f, 0.4f);
+        }
+        GXPosition3s16_E53D0(16.0f * left.x, 16.0f * left.y, 16.0f * left.z);
+        GXColor4u8_E53D0(0, 0, 0, alpha);
+        GXTexCoord2f32_E53D0(s0, 0.0f);
+        GXPosition3s16_E53D0(16.0f * right.x, 16.0f * right.y, 16.0f * right.z);
+        GXColor4u8_E53D0(0, 0, 0, alpha);
+        GXTexCoord2f32_E53D0(s0, 1.0f);
+        s0 = s1 - s0;
+        s1 = s1 - s0;
+        s0 = s0 + s1;
+        prev = cur;
+        cur = cur->next;
+    }
+    pt = prev->self;
+    vecScale_E4C50(&normal, &left, param->unk8);
+    vecScale_E4C50(&normal, &right, -param->unk8);
+    vecAdd_E4C50(&left, &pt->pos, &left);
+    vecAdd_E4C50(&right, &pt->pos, &right);
+    GXPosition3s16_E53D0(16.0f * left.x, 16.0f * left.y, 16.0f * left.z);
+    GXColor4u8_E53D0(0, 0, 0, 0);
+    GXTexCoord2f32_E53D0(s0, 0.0f);
+    GXPosition3s16_E53D0(16.0f * right.x, 16.0f * right.y, 16.0f * right.z);
+    GXColor4u8_E53D0(0, 0, 0, 0);
+    GXTexCoord2f32_E53D0(s0, 1.0f);
 }
 
 void fn_800E5914(void **arg0) {
