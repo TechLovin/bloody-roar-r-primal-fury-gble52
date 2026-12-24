@@ -101,17 +101,6 @@ static inline void appendText80026(St80026 *s, char *buf) {
     }
 }
 
-static inline s32 dbgIsSelected(u8 *arg0) {
-    extern St80026 lbl_801AB6B0;
-    St80026 *s = &lbl_801AB6B0;
-    u8 *p = *(u8 **)(*(u8 **)(arg0 + 0x10) + 0x38);
-    if ((s->fC & 1) && p != 0 && s->f8 == *(s32 *)(p + 4)
-        && ((s->fC & 0x20) || *(s32 *)(p + 0x230) == s->f10)) {
-        return 1;
-    }
-    return 0;
-}
-
 static inline s32 dbgIsCurrent(u8 *arg0) {
     extern St80026 lbl_801AB6B0;
     u8 *p = *(u8 **)(*(u8 **)(arg0 + 0x10) + 0x38);
@@ -1278,6 +1267,7 @@ void fn_800288C4(u8 *arg0, void *arg1, u32 *arg2) {
     extern int sprintf(char *, char *, ...);
     char *f;
     St80026 *s;
+    s32 *fl;
     s32 *tmp;
     s32 gap;
     s32 orig[4];
@@ -1286,7 +1276,6 @@ void fn_800288C4(u8 *arg0, void *arg1, u32 *arg2) {
     s32 pad[8];
     s32 r;
     u8 *e;
-    s32 *fl;
     u32 *in10;
     s32 *vp;
     s32 sel;
@@ -1304,7 +1293,7 @@ void fn_800288C4(u8 *arg0, void *arg1, u32 *arg2) {
         fn_800263C0();
         if (*fl & 0x30) {
             sprintf(buf, f + 0x500, v[0], v[1], v[2], v[3]);
-            appendText80026(s, buf);
+            appendText80026(&editState, buf);
             return;
         }
         r = searchEntry80026(s, arg2);
