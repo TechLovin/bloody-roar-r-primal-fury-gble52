@@ -428,14 +428,12 @@ static inline void camPan(Camera430E8 *cam, f32 x, f32 y) {
     CamVec right;
     CamVec up;
     f32 dist;
-    f32 fov;
     f32 scale;
     if (0.0f != x || 0.0f != y) {
         camGetRight(cam, &right);
         fn_80042988((s32)cam, &up);
         dist = camGetDistance(cam);
-        fov = 0.0054931640625f * (f32)(cam->fov / 2);
-        scale = 0.03f * (2.0f * (dist * tanf(0.017453292f * fov * 0.5f)));
+        scale = 0.03f * (2.0f * (dist * tanf(camGetFovRad(cam) * 0.5f)));
         PSVECScale(&right, &right, scale * -x);
         PSVECScale(&up, &up, scale * y);
         PSVECAdd(&cam->at, &right, &cam->at);
