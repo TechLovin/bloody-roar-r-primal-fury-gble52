@@ -218,15 +218,17 @@ static inline void GXTexCoord2f32_(f32 s, f32 t) {
     GXWGFifoF.f32 = t;
 }
 
-static inline void setVtxDescList(s32 *desc) {
+static inline void setVtxDescList(s32 *list) {
     void GXSetCullMode(s32);
     void GXClearVtxDesc(void);
     void GXSetVtxDesc(s32, s32);
     void GXSetVtxAttrFmt(s32, s32, s32, s32, u8);
     void GXSetArray(s32, s32, u8);
-    if (desc != NULL) {
+    s32 *desc;
+    if (list != NULL) {
         GXSetCullMode(0);
         GXClearVtxDesc();
+        desc = list;
         while (desc[0] != 0xFF) {
             GXSetVtxDesc(desc[0], desc[1]);
             GXSetVtxAttrFmt(0, desc[0], desc[2], desc[3], *(u8 *)(desc + 4));
@@ -4509,11 +4511,6 @@ void fn_800AE6FC(u8 *arg0, u32 arg1) {
     extern u8 lbl_80196940[];
     extern u32 *lbl_801FF70C;
     extern u32 lbl_801FF700;
-    void GXSetCullMode(s32);
-    void GXClearVtxDesc(void);
-    void GXSetVtxDesc(s32, s32);
-    void GXSetVtxAttrFmt(s32, s32, s32, s32, u8);
-    void GXSetArray(s32, s32, u8);
     void GXSetCurrentMtx(s32);
     void *HSD_CObjGetViewingMtxPtr();
     void *HSD_CObjGetCurrent();
@@ -4523,8 +4520,6 @@ void fn_800AE6FC(u8 *arg0, u32 arg1) {
     void GXSetLineWidth(u32, u32);
     void GXBegin(s32, s32, s32);
     void HSD_StateInvalidate(s32);
-    void fn_80013B80(void);
-    void fn_80013BC4(void);
     void GXSetTevSwapModeTable(s32, s32, s32, s32, s32);
     void GXSetTevSwapMode(s32, s32, s32);
     void GXSetTevDirect(s32);
@@ -4537,25 +4532,10 @@ void fn_800AE6FC(u8 *arg0, u32 arg1) {
     u8 *node;
     u8 prev;
     void *p;
-    f32 zero;
-    u16 *k;
-    s32 *q;
     u8 *base = lbl_80196940;
     if (arg1 == 2) {
         node = *(u8 **)(arg0 + 0x2c);
-        if (base + 0x294 != NULL) {
-            GXSetCullMode(0);
-            GXClearVtxDesc();
-            q = (s32 *)(base + 0x294);
-            while (q[0] != 0xFF) {
-                GXSetVtxDesc(q[0], q[1]);
-                GXSetVtxAttrFmt(0, q[0], q[2], q[3], *(u8 *)(q + 4));
-                if (q[1] != 1) {
-                    GXSetArray(q[0], q[5], (u8)*(u16 *)((u8 *)q + 0x12));
-                }
-                q += 6;
-            }
-        }
+        setVtxDescList((s32 *)(base + 0x294));
         GXSetCurrentMtx(0);
         if ((s32)(lbl_801FF70C != NULL ? (*lbl_801FF70C & 1) : 0) != 0) {
             p = HSD_CObjGetViewingMtxPtr(*(s32 *)(base + 0x1c0));
@@ -4565,7 +4545,6 @@ void fn_800AE6FC(u8 *arg0, u32 arg1) {
             p = HSD_CObjGetViewingMtxPtr();
             node = *(u8 **)(node + 4);
         }
-        zero = lbl_8020114C;
         prev = 0;
         for (; node != NULL; node = *(u8 **)node) {
             if (node[6] != 0) {
@@ -4575,63 +4554,45 @@ void fn_800AE6FC(u8 *arg0, u32 arg1) {
                     fn_800A561C(0x14, 1);
                 }
                 switch (node[6]) {
-                case 1: {
-                    f32 a, b, c;
+                case 1:
                     if (prev != 1 && prev != 2 && prev != 6) {
                         fn_800A497C(0, 0, 0, 0, 0);
                         GXLoadPosMtxImm(p, 0);
                         GXSetLineWidth(node[7], 5);
                         GXBegin(0xA8, 0, 2);
                     }
-                    c = *(f32 *)(node + 0x10);
-                    b = *(f32 *)(node + 0xc);
-                    a = *(f32 *)(node + 8);
-                    *(volatile f32 *)0xCC008000 = a;
-                    *(volatile f32 *)0xCC008000 = b;
-                    *(volatile f32 *)0xCC008000 = c;
-                    *(volatile u32 *)0xCC008000 = *(u32 *)(node + 0x20);
-                    *(volatile f32 *)0xCC008000 = zero;
-                    *(volatile f32 *)0xCC008000 = zero;
-                    c = *(f32 *)(node + 0x1c);
-                    b = *(f32 *)(node + 0x18);
-                    a = *(f32 *)(node + 0x14);
-                    *(volatile f32 *)0xCC008000 = a;
-                    *(volatile f32 *)0xCC008000 = b;
-                    *(volatile f32 *)0xCC008000 = c;
-                    *(volatile u32 *)0xCC008000 = *(u32 *)(node + 0x24);
-                    *(volatile f32 *)0xCC008000 = zero;
-                    *(volatile f32 *)0xCC008000 = zero;
+                    GXPosition3f32_(*(f32 *)(node + 8), *(f32 *)(node + 0xC), *(f32 *)(node + 0x10));
+                    GXWGFifoF.u32 = *(u32 *)(node + 0x20);
+                    GXTexCoord2f32_(0.0f, 0.0f);
+                    GXPosition3f32_(*(f32 *)(node + 0x14), *(f32 *)(node + 0x18), *(f32 *)(node + 0x1C));
+                    GXWGFifoF.u32 = *(u32 *)(node + 0x24);
+                    GXTexCoord2f32_(0.0f, 0.0f);
                     break;
-                }
                 case 2:
                     fn_800AD4FC(node, p, prev);
                     break;
                 case 3:
-                    k = (u16 *)(node + 0x26);
-                    if (*k == 0 && (node[7] & 0xF0)) fn_80013BC4();
+                    effXluBegin((u16 *)(node + 0x26), node);
                     fn_800AD608(node, p, prev);
-                    if (*k == 0 && (node[7] & 0xF0)) fn_80013B80();
+                    effXluEnd((u16 *)(node + 0x26), node);
                     break;
                 case 4:
-                    k = (u16 *)(node + 0x16);
-                    if (*k == 0 && (node[7] & 0xF0)) fn_80013BC4();
+                    effXluBegin((u16 *)(node + 0x16), node);
                     fn_800ADC38(node, p, prev);
-                    if (*k == 0 && (node[7] & 0xF0)) fn_80013B80();
+                    effXluEnd((u16 *)(node + 0x16), node);
                     break;
                 case 5:
-                    k = (u16 *)(node + 0x16);
-                    if (*k == 0 && (node[7] & 0xF0)) fn_80013BC4();
+                    effXluBegin((u16 *)(node + 0x16), node);
                     fn_800ADECC(node, p, prev);
-                    if (*k == 0 && (node[7] & 0xF0)) fn_80013B80();
+                    effXluEnd((u16 *)(node + 0x16), node);
                     break;
                 case 6:
                     fn_800AE160(node, p, prev);
                     break;
                 case 7:
-                    k = (u16 *)(node + 0x26);
-                    if (*k == 0 && (node[7] & 0xF0)) fn_80013BC4();
+                    effXluBegin((u16 *)(node + 0x26), node);
                     fn_800AE328(node, p, prev);
-                    if (*k == 0 && (node[7] & 0xF0)) fn_80013B80();
+                    effXluEnd((u16 *)(node + 0x26), node);
                     break;
                 }
             }
