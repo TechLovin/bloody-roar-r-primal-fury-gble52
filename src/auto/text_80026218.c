@@ -159,14 +159,11 @@ static inline u32 packHalves(s32 hi, s32 lo) {
     return (hi << 16) | (u16)lo;
 }
 
-/* a from/to frame range; both halves are the same for a single frame */
-static inline void setFrameRange(u32 *entry, s32 from, s32 to, s32 isSingle) {
-    if (isSingle) {
-        entry[1] = (u16)from | (from << 16);
-    } else {
-        entry[1] = packHalves(from, to);
-    }
-}
+/* a command word and its from/to frame range; both halves are the same for a single frame */
+typedef struct FrameCmd {
+    u32 cmd;
+    u32 range;
+} FrameCmd;
 
 /* four signed halfwords, edited as s32 values */
 static inline void unpackHalves4(s32 *v, u32 *entry) {
@@ -790,11 +787,7 @@ void fn_80027820(u8 *arg0, void *arg1, u32 *arg2) {
                             a++;
                         }
                     }
-                    if (a0 == b0) {
-                        arg2[1] = packHalves(a, a);
-                    } else {
-                        arg2[1] = packHalves(a, b);
-                    }
+                    setFrameRange(arg2, a, b, a0 == b0);
                     e[0x420] |= 1;
                 }
                 switch (kind) {
@@ -1780,19 +1773,7 @@ void fn_8002A130(s32 *arg0, u32 mask, u32 op, u32 *arg3) {
     f = lbl_8017D658;
     fn_800263C0();
     if (editState.fC & 0x30) {
-        buf[0] = 0;
-        for (i = 0, n = 0; i < 32; i++) {
-            if ((mask >> i) & 1) {
-                if (n != 0) {
-                    strcat((u8 *)buf, &lbl_801FDEE8);
-                }
-                if (n != 0 && n % 8 == 0) {
-                    strcat((u8 *)buf, f + 0xA10);
-                }
-                strcat((u8 *)buf, (char *)fn_8001D3D4(i));
-                n++;
-            }
-        }
+        bitsToText(buf, mask, f + 0xA10);
         switch (op) {
         case 2:
             sprintf(out, f + 0xA1C, buf);
@@ -1816,7 +1797,8 @@ void fn_8002A130(s32 *arg0, u32 mask, u32 op, u32 *arg3) {
     r = stateFindEntry(s, arg3);
     if (r != 0) {
         buf[0] = 0;
-        for (i = 0, n = 0; i < 32; i++) {
+        n = 0;
+        for (i = 0; i < 32; i++) {
             if ((mask >> i) & 1) {
                 if (n != 0) {
                     strcat((u8 *)buf, &lbl_801FDEE8);
@@ -1876,32 +1858,8 @@ void fn_8002A130(s32 *arg0, u32 mask, u32 op, u32 *arg3) {
                 mask = orig;
                 e[0x420] &= ~1;
             }
-            buf[0] = 0;
-            for (i = 0, n = 0; i < 32; i++) {
-                if ((mask >> i) & 1) {
-                    if (n != 0) {
-                        strcat((u8 *)buf, &lbl_801FDEE8);
-                    }
-                    if (n != 0 && n % 8 == 0) {
-                        strcat((u8 *)buf, f + 0xA10);
-                    }
-                    strcat((u8 *)buf, (char *)fn_8001D3D4(i));
-                    n++;
-                }
-            }
-            origBuf[0] = 0;
-            for (i = 0, n = 0; i < 32; i++) {
-                if ((orig >> i) & 1) {
-                    if (n != 0) {
-                        strcat((u8 *)origBuf, &lbl_801FDEE8);
-                    }
-                    if (n != 0 && n % 8 == 0) {
-                        strcat((u8 *)origBuf, f + 0xA10);
-                    }
-                    strcat((u8 *)origBuf, (char *)fn_8001D3D4(i));
-                    n++;
-                }
-            }
+            bitsToText(buf, mask, f + 0xA10);
+            bitsToText(origBuf, orig, f + 0xA10);
             switch (op) {
             case 2:
                 if (e[0x420] & 1) {
