@@ -94,8 +94,6 @@ static inline s32 hasGauge(u8 *arg0) {
 }
 
 s32 fn_80036564(u8 *arg0, s32 arg1) {
-    extern f32 lbl_80200640;
-    extern f32 lbl_80200644;
     s32 ret = 0;
 
     if (*(s32 *)(arg0 + 0x240) >= 0 && !(*(u32 *)(arg0 + 0x128) & 0x810000)) {
