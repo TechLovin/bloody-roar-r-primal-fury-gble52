@@ -336,6 +336,12 @@ static inline void trail_vtx(V3 *p, u8 alpha, f32 s, f32 t) {
     GXTexCoord2f32(s, t);
 }
 
+static inline void strip_vtx(V3 *p, u8 r, u8 g, u8 b, u8 a) {
+    GXPosition3f32(p->x, p->y, p->z);
+    GXColor4u8(r, g, b, a);
+}
+
+typedef struct Strip800D { u32 flags; u8 pad4[0x40]; Vec_E1D48 *points; s32 *breaks; u8 r, g, b, a; Col800DD07C tipColor; s16 max; s16 count; s16 head; s16 steps; u8 pad5C[0xC]; f32 width; f32 taper; f32 alpha; } Strip800D;
 typedef struct Spline800E { u8 pad0[0x2C]; s16 max; s16 steps; u8 pad30[0xC]; f32 alpha; f32 width; f32 taper; } Spline800E;
 typedef struct Trail800D { u32 flags; u8 pad4[0x10]; f32 cur[3]; f32 prev[3]; s32 id; s32 id2; void *obj; f32 pos[3]; V3 *buf; s32 *ids; u8 pad4C[8]; s16 max; s16 count; s16 head; s16 steps; } Trail800D;
 typedef struct Trail800E { u8 pad0[0x10]; void *obj; f32 pos[3]; f32 cur[3]; f32 prev[3]; V3 *buf; s16 count; s16 head; } Trail800E;
