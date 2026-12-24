@@ -567,13 +567,17 @@ void fn_800B78F8(f32 *arg0, f32 *arg1) {
 
 extern f32 lbl_8020128C;
 void fn_800B7A10(f32 *out, f32 *in) {
-    s32 a = ((s32)(lbl_8020128C * in[0]) + 2) >> 2;
-    s32 b = ((s32)(lbl_8020128C * in[1]) + 2) >> 2;
-    f32 *tbl = lbl_801FF46C;
-    f32 c = tbl[a & 0x3FFF];
-    f32 d = tbl[(a + 0x1000) & 0x3FFF];
-    f32 e = tbl[(b + 0x1000) & 0x3FFF];
-    f32 f = tbl[b & 0x3FFF];
+    s32 b;
+    s32 a;
+    f32 *tbl;
+    f32 c, d, e, f;
+    a = ((s32)(lbl_8020128C * in[0]) + 2) >> 2;
+    b = ((s32)(lbl_8020128C * in[1]) + 2) >> 2;
+    tbl = lbl_801FF46C;
+    c = tbl[a & 0x3FFF];
+    d = tbl[(a + 0x1000) & 0x3FFF];
+    e = tbl[(b + 0x1000) & 0x3FFF];
+    f = tbl[b & 0x3FFF];
     out[0] = d;
     out[1] = c * e;
     out[2] = c * f;
