@@ -2225,4 +2225,3 @@ f32 fn_800F04D8(f32 x) {
     }
     return r * (r2 * (r2 * (r2 * (lbl_8017ADA0[1] * r2 + lbl_8017ADA0[3]) + lbl_8017ADA0[5]) + lbl_8017ADA0[7]) + lbl_8017ADA0[9]) * lbl_8017AD80[(q << 1) + 1];
 }
-typedef struct { char *buf; u32 size; u32 pos; } Buf800ED;
