@@ -1,0 +1,175 @@
+# Bloody Roar: Primal Fury (GameCube) Decompilation: Project Handbook
+
+This handbook is for people working on the project: how to make changes safely, what the game's binary is made
+of, and what to do next. [`AGENTS.md`](../AGENTS.md) has the same plan for AI coding agents, as rules and
+checklists.
+
+Much of it comes from the finished Gauntlet Dark Legacy decompilation, a sibling checkout at
+`../gauntlet-dark-legacy-gune5d`. That project reached 100% first and then spent a long time undoing the
+shortcuts it had taken to get there. This one can avoid many of them.
+
+Facts were measured on 24 December 2026 unless a date is given.
+
+## Contents
+
+1. [Where the project stands](#1-where-the-project-stands)
+2. [Working on the project](#2-working-on-the-project)
+3. [What the binary is made of](#3-what-the-binary-is-made-of)
+4. [The plan](#4-the-plan)
+5. [Matching without making a mess](#5-matching-without-making-a-mess)
+6. [What is known about the game](#6-what-is-known-about-the-game)
+7. [What did not carry over from Gauntlet](#7-what-did-not-carry-over-from-gauntlet)
+
+---
+
+## 1. Where the project stands
+
+2985 of 3938 functions match, 41.1% of the bytes. 289 of 438 files are linked from source. The functions left are
+mostly the larger ones, and two thirds of them are in the game itself.
+
+The Dolphin SDK, C library, runtime and debugger stub have their own folders. Everything else sits in 288 files in
+`src/auto/`, cut where the tools could see a boundary, not where the original files
+began and ended. One file, `text_80006680.c`, holds nearly the whole game: about 1800 functions in 81,000 lines.
+
+## 2. Working on the project
+
+### 2.1 The one rule, and its blind spot
+
+**Every change must keep `main.dol` byte-identical.** The build ends with
+
+```
+build/GBLE52/main.dol: OK
+```
+
+If it prints `FAILED`, undo or rework the change.
+
+In Gauntlet that check is enough, because all of its source is linked. Here it is not. A unit marked
+`NonMatching` in `configure.py` is linked from the *original* object, so the build says `OK` whatever its source
+contains. For those units, look at `objdiff` too and make sure no function got worse.
+
+`objdiff` has a blind spot as well: it does not compare the values of constants or the contents of jump tables. Two
+light functions showed 100% with wrong numbers in them, and only linking them exposed it. A file is proven when it is
+marked `Matching` and the build still says `OK`.
+
+### 2.2 The decomp.wtf agents
+
+decomp.wtf can run a dozen helper agents that edit `src/` and commit to `main` several times a minute. While
+they run, do not build, reconfigure or edit files by hand; you would overwrite each other's work. Stop them
+before any structural change: splitting files, changing compiler versions, importing libraries. decomp.wtf also
+keeps its own copy of each function, so resync it after direct edits.
+
+### 2.3 Names
+
+Names live in `config/GBLE52/symbols.txt` and in the source, and both must change together. A name needs
+evidence: a debug string, a library whose source is known, or behaviour that leaves no doubt. Say which in the
+commit message. If nothing tells you what something is, leave it `fn_...` or `unkXX`. A wrong name is worse than
+an honest unknown: Gauntlet had to correct about 60 functions that carried a neighbour's name.
+
+Mark anything that matches but is not proven with `GUESS`, so it can be found later.
+
+### 2.4 Commits
+
+One logical change per commit, with the build checked. Never commit anything from `orig/` or `build/`.
+
+## 3. What the binary is made of
+
+| Addresses | What | Share of code |
+|---|---|---|
+| `0x80006680–0x800EBEF4` | the game, by Eighting and Hudson | 62% |
+| `0x800EBEF4–0x800F06AC` | Metrowerks runtime and C library | 1% |
+| `0x800F06AC–0x800F5998` | MetroTRK, the debugger stub | 1% |
+| `0x800F5998–0x8011E9C0` | Nintendo's Dolphin SDK | 11% |
+| `0x8011E9C0–0x801391C8` | a sound driver, probably MusyX | 7% |
+| `0x801391C8–0x80178840` | HAL's sysdolphin library, then some unidentified code | 17% |
+
+So more than a third of the "game" is libraries, and most of that exists as source elsewhere.
+
+**The SDK, C library and debugger stub are the ones Gauntlet uses**, linked in the same order. Their source was
+imported from there on 24 December 2026, together with the right compiler settings: a variant called 1.2.5n for the
+SDK and GC/1.1p1 for MetroTRK. That raised the matched functions from 2456 to 2985.
+
+**The sound driver was built with C++ exceptions switched on.** Its files matched before, but could not be linked,
+because the exception tables were missing. One compiler flag fixed that.
+
+**sysdolphin** is the graphics library HAL wrote for Super Smash Bros. Melee. It handles models (`jobj`, `dobj`,
+`mobj`, `tobj`), cameras, lights, animation and particles. The game's error checks still contain its file names,
+and long runs of functions have the same sizes in the same order as Melee's. The public Melee decompilation has
+source for it, but no licence was found there, so treat it as a reference and decide before copying anything.
+
+[`library_functions.tsv`](library_functions.tsv) lists 1152 identified functions. Rows marked `code` were compared
+instruction by instruction. Rows marked `size-run` are only candidates.
+
+## 4. The plan
+
+1. **Give the libraries their own compiler settings.** Done, except sysdolphin.
+2. **Import the shared libraries from Gauntlet.** Done. 47 functions in that range are left; `AGENTS.md` lists them.
+3. **Split sysdolphin and the game into original files.** Error checks give file names and approximate positions.
+   Each original file also has its own pool of constants, so a repeated constant marks a boundary.
+4. **Keep matching the game code,** now in files of sensible size with shared headers.
+5. **Clean up,** as Gauntlet did, once everything matches.
+
+Step 3 needs the agents stopped. Doing it early matters: every function matched under a wrong compiler or in
+a merged file brings pragmas and pasted declarations that have to be removed later.
+
+The target tree:
+
+```
+src/game/                    the game, under original file names where known
+src/sysdolphin/baselib/      HAL's library
+src/dolphin/  src/MSL/  src/Runtime*/  src/TRK_MINNOW_DOLPHIN/
+include/                     one header per source file at the same path, plus SDK headers
+src/auto/                    whatever is not identified yet
+```
+
+## 5. Matching without making a mess
+
+"Matching" only means the bytes are right. The goal is source that the original programmers might have written.
+
+| Leftover | Gauntlet at 100% | Here, before the import |
+|---|---|---|
+| `extern` lines pasted into source files | 4987 | 10,691 |
+| Pragma lines | 3829 | 1253 |
+| `M2C_*` decompiler macros | 147 | 2116 |
+
+What Gauntlet learned while removing them:
+
+- **Pragmas usually hide something real:** a wrong compiler, a missing inline function, or a library call written
+  out by hand. It got from 3829 lines to 102.
+- **Padding variables stand for real ones.** Mostly three separate variables that were an array, the locals of an
+  inlined helper, or a parameter the callers pass but the function had lost.
+- **Write constants as constants.** `0.5f` and `extern f32 lbl_80200450` compile differently.
+- **Fix the type before fighting the registers.** Signedness and field width explain many last differences.
+- **Declare things once, in a header.** When files disagree about a function, the compiler cannot warn you.
+- **Doubt old notes.** Many "the compiler needs this" comments turned out to be wrong when tested.
+
+If a trick is the only way to a match, use it, and leave a comment on what changes without it.
+
+## 6. What is known about the game
+
+Read from the disc and from strings in `main.dol`. How the code uses it is mostly still open.
+
+| Path on disc | Content |
+|---|---|
+| `fpack/chr/<code><nnnn>.fpk` | character data; 17 three-letter codes (`ali`, `bak`, `bus`, ...) and `cmn` for shared data |
+| `fpack/stg/<nnn>0000.fpk` | ten stages |
+| `fpack/game*.fpk`, `cmn0000.fpk`, `seq0000.fpk` | menus and shared data; textures inside are addressed by names such as `game/0140.txg` |
+| `audio/bgm/m01.trk`–`m24.trk` | music |
+| `movie/*.h4m` | movies in Hudson's HVQM4 format; the reader comes from a file called `exhvqm4read.c` |
+
+The debug displays still in the binary name many fields, and are the best naming evidence so far. Examples:
+
+- `flag%x id%d step%d mode%d cpu%x`, `plr_id%d type%d body%d beast%x lose%d` (player)
+- `flag%x mode%d step%d result%x time%d(%d:%02d)`, `stage%d round%d diffic%x wall%x` (match)
+- `anm_atkpow(%d)`, `anm_atktime(%d,%d)`, `cam_moveCAMI( cam_p,...)`, `act_reversal( plr_p,...)` (what look like the
+  original macro or function names of the move scripts)
+
+Add to this section when a subsystem becomes clear. Gauntlet's handbook, section 6, shows what a finished one
+looks like: start-up, main loop, game modes, memory, loading and file formats.
+
+## 7. What did not carry over from Gauntlet
+
+- **Its engine description, file formats and names.** The game code is unrelated.
+- **Its Xbox and PS2 symbol sources.** Those named most of Gauntlet. No symbol file is known for this game. Other
+  releases, such as Bloody Roar Extreme on Xbox, are worth checking from your own copy for leftover symbols.
+- **Its progress upload script.** There is no ByteMatch project for this game.
+- **Its cleanup tasks,** for now. They assume everything is linked and the build check proves every edit.
