@@ -240,6 +240,22 @@ static inline void setVtxDescList(s32 *list) {
     }
 }
 
+typedef struct EffMesh { struct EffMesh *next; u16 flags; u8 active; u8 hi; f32 *pos; u32 *colors; f32 *uv; u16 count; u16 h16; s32 w18; f32 *rot; f32 *scale; } EffMesh;
+
+static inline void effBlendBegin(u16 *tex, u8 *hi) {
+    void fn_80013BC4(void);
+    if (*tex == 0 && (*hi & 0xF0)) {
+        fn_80013BC4();
+    }
+}
+
+static inline void effBlendEnd(u16 *tex, u8 *hi) {
+    void fn_80013B80(void);
+    if (*tex == 0 && (*hi & 0xF0)) {
+        fn_80013B80();
+    }
+}
+
 typedef struct EffTex { u16 id; } EffTex;
 
 static inline void effXluBegin(EffTex *tex, u8 *node) {
@@ -4539,8 +4555,6 @@ void fn_800AE6FC(u8 *arg0, u32 arg1) {
     void *HSD_CObjGetCurrent();
     void fn_800A561C(s32, s32);
     void HSD_StateInvalidate(s32);
-    void fn_80013B80(void);
-    void fn_80013BC4(void);
     void GXSetTevSwapModeTable(s32, s32, s32, s32, s32);
     void GXSetTevSwapMode(s32, s32, s32);
     void GXSetTevDirect(s32);
@@ -4582,27 +4596,27 @@ void fn_800AE6FC(u8 *arg0, u32 arg1) {
                     fn_800AD4FC(node, p, prev);
                     break;
                 case 3:
-                    if (effIsUntexturedXlu((u16 *)(node + 0x26), node)) fn_80013BC4();
+                    effXluBegin((EffTex *)(node + 0x26), node);
                     fn_800AD608(node, p, prev);
-                    if (effIsUntexturedXlu((u16 *)(node + 0x26), node)) fn_80013B80();
+                    effXluEnd((EffTex *)(node + 0x26), node);
                     break;
                 case 4:
-                    if (effIsUntexturedXlu((u16 *)(node + 0x16), node)) fn_80013BC4();
+                    effXluBegin((EffTex *)(node + 0x16), node);
                     fn_800ADC38(node, p, prev);
-                    if (effIsUntexturedXlu((u16 *)(node + 0x16), node)) fn_80013B80();
+                    effXluEnd((EffTex *)(node + 0x16), node);
                     break;
                 case 5:
-                    if (effIsUntexturedXlu((u16 *)(node + 0x16), node)) fn_80013BC4();
+                    effXluBegin((EffTex *)(node + 0x16), node);
                     fn_800ADECC(node, p, prev);
-                    if (effIsUntexturedXlu((u16 *)(node + 0x16), node)) fn_80013B80();
+                    effXluEnd((EffTex *)(node + 0x16), node);
                     break;
                 case 6:
                     fn_800AE160(node, p, prev);
                     break;
                 case 7:
-                    if (effIsUntexturedXlu((u16 *)(node + 0x26), node)) fn_80013BC4();
+                    effXluBegin((EffTex *)(node + 0x26), node);
                     fn_800AE328(node, p, prev);
-                    if (effIsUntexturedXlu((u16 *)(node + 0x26), node)) fn_80013B80();
+                    effXluEnd((EffTex *)(node + 0x26), node);
                     break;
                 }
             }
