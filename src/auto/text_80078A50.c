@@ -156,7 +156,7 @@ u32 *fn_80078A50(void *a0, u8 *a1, u32 *p) {
     case 5:
         p = fn_8006CDC0(a0, a1, &a, &b, p);
         t = *(s32 **)(a1 + 0x5C);
-        fn_800A72F0(t[1], a, t[0], b);
+        fn_800A72F0((s8)t[1], (u32)a, t[0], (u32)b);
         *(s32 **)(a1 + 0x5C) += 2;
         break;
     case 6:
