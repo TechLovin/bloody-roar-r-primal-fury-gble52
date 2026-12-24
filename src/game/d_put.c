@@ -225,8 +225,8 @@ typedef struct S800A58DC { u16 unk0; s16 unk2; void *unk4; void *unk8; f32 unkC;
 typedef struct IdTable800A { u16 cap; u16 count; u32 *vals; u16 *ids; } IdTable800A;
 
 static inline u32 IdTable800A_find(IdTable800A *t, u16 id) {
-    u32 ret = 0;
     u16 *p;
+    u32 ret = 0;
     u32 i;
     if (id != 0) {
         p = t->ids;
