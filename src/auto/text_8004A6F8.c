@@ -2179,8 +2179,8 @@ static inline void fn_80051A00_stages(int *p, char *b) {
         }
     }
     fn_800A76F0(0x1F4, 0x96);
-    for (i = 0; i < p[7]; i++) {
-        if (i == p[9]) {
+    for (j = 0; j < p[7]; j++) {
+        if (j == p[9]) {
             if (p[10] == 0) {
                 fn_8005172C(12, 12, -1, (s32)&lbl_801FE410, p[13] + 1);
             } else {
