@@ -22,8 +22,6 @@ extern void GObj_SetupGXLink(s32, void *, s32, s32);
 s32 *fn_80007F88(s32, void *, s32);
 extern u8 lbl_801A8D78[];
 extern s16 lbl_801AA1F8[];
-extern f32 lbl_802008A0;
-typedef struct { s32 pad[3]; s32 n; s32 pad2[3]; struct { u8 pad[0x38]; char *objs; } *g; } St49834;
 extern void HSD_JObjSetFlags(void *, int);
 extern void HSD_JObjClearFlags(void *, int);
 extern void PSMTXCopy(void *, void *);
