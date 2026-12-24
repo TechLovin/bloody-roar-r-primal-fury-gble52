@@ -120,13 +120,22 @@ void HSD_PadRumbleRemoveAll(void) {
     }
 }
 #pragma pop
+static inline void insertNode(QList *q, QNode *n) {
+    QNode **pp = &q->head;
+    while (*pp != NULL && (*pp)->unk9 <= n->unk9) {
+        pp = &(*pp)->next;
+    }
+    n->next = *pp;
+    *pp = n;
+    q->count++;
+}
 s32 HSD_PadRumbleAdd(u8 arg0, s32 arg1, s32 arg2, u8 arg3, s32 arg4) {
     QPool *pool = (QPool *)(lbl_801FB098 + 0x2C);
     QList *q = (QList *)(lbl_801FB2F0 + arg0 * 0xC);
     s32 ret = 0;
-    QNode *n;
     QNode **pp;
-    OSDisableInterrupts();
+    QNode *n;
+    BOOL en = OSDisableInterrupts();
     n = pool->free;
     if (n != NULL && q->count < pool->max) {
         pool->free = n->next;
@@ -149,7 +158,7 @@ s32 HSD_PadRumbleAdd(u8 arg0, s32 arg1, s32 arg2, u8 arg3, s32 arg4) {
         *pp = n;
         q->count++;
     }
-    OSRestoreInterrupts();
+    OSRestoreInterrupts(en);
     return ret;
 }
 void fn_80151E08(s16 arg0) {
