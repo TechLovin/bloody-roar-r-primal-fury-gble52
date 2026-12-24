@@ -620,9 +620,9 @@ s32 fn_8005CD64(u32 arg0) {
     case 2:
         i = 0;
         a = lbl_801AA12C;
+        d = (s16 *)(lbl_801AA6A0 + i * 16);
         s = rt + 0x16;
         do {
-            d = (s16 *)(lbl_801AA6A0 + i * 16);
             s[1] = fn_8005CC60(0, d[0x914 / 2]);
             s[0] = fn_8005CC60(0, d[0x916 / 2]);
             s[2] = fn_8005CC60(0, d[0x918 / 2]);
@@ -631,10 +631,11 @@ s32 fn_8005CD64(u32 arg0) {
             s[5] = fn_8005CC60(0, d[0x91E / 2]);
             s[6] = fn_8005CC60(0, d[0x920 / 2]);
             s[7] = fn_8005CC60(0, d[0x922 / 2]);
-            i++;
             s[8] = a[0x24];
-            s = (s16 *)((u8 *)s + 0x12);
+            i++;
+            d += 8;
             a++;
+            s += 9;
         } while (i < 4);
         break;
     case 3:
@@ -650,9 +651,8 @@ s32 fn_8005CD64(u32 arg0) {
         rt[17] = 0;
         break;
     case 4:
+        rt[0x13] = rt[0x12] = 1;
         p = rt + 0x15;
-        rt[0x12] = 1;
-        rt[0x13] = 1;
         *p = 0xd;
         f = *(u32 *)((u8 *)lbl_801AA12C + 0x24);
         if (f & 1) *p += 1;
@@ -2358,43 +2358,103 @@ s32 fn_80067554(void *p) {
     return 0;
 }
 
+/* Option menu data; the tables describe its rows from top to bottom. */
+typedef struct OptionMenuData {
+    s16 values[0x3A];
+    s16 saved[0x3A];
+    s16 unkE8[10];
+    s32 textAlpha[11];
+    s32 height[11];
+    s32 textY[11];
+    s32 barY[11];
+    s32 barAlpha[11];
+} OptionMenuData;
+
+#define OPTION_MENU ((OptionMenuData *)lbl_801AC6B0)
+
 /* Drops one row: everything below the middle moves up. */
 static inline void removeMenuRow(void) {
     s32 i;
 
     for (i = 5; i < 10; i++) {
-        lbl_801AC7AC[i] = lbl_801AC7AC[i + 1];
-        lbl_801AC7D8[i] = lbl_801AC7D8[i + 1];
-        lbl_801AC804[i] = lbl_801AC804[i + 1];
-        lbl_801AC830[i] = lbl_801AC830[i + 1];
-        lbl_801AC85C[i] = lbl_801AC7AC[i + 1];
+        OPTION_MENU->textAlpha[i] = OPTION_MENU->textAlpha[i + 1];
+        OPTION_MENU->height[i] = OPTION_MENU->height[i + 1];
+        OPTION_MENU->textY[i] = OPTION_MENU->textY[i + 1];
+        OPTION_MENU->barY[i] = OPTION_MENU->barY[i + 1];
+        OPTION_MENU->barAlpha[i] = OPTION_MENU->textAlpha[i + 1];
     }
     lbl_801FF58C--;
 }
 
 s32 fn_80067748(void) {
-    s32 *p110 = &RT[0x110/4];
-    s32 *p1cc;
-    s32 flags;
-    RT[0xfc/4] = 0xff; RT[0x100/4] = 0x80; RT[0x104/4] = 0x40; RT[0x108/4] = 0; RT[0x10c/4] = 0;
-    *p110 = 0; RT[0x114/4] = 0; RT[0x118/4] = 0; RT[0x11c/4] = 0; RT[0x120/4] = 0x40; RT[0x124/4] = 0x80;
-    RT[0x1ac/4] = 0xff; RT[0x1b0/4] = 0x80; RT[0x1b4/4] = 0x40; RT[0x1b8/4] = 0; RT[0x1bc/4] = 0; RT[0x1c0/4] = 0;
-    p1cc = &RT[0x1cc/4];
-    RT[0x1c4/4] = 0; RT[0x1c8/4] = 0; *p1cc = 0; RT[0x1d0/4] = 0x40; RT[0x1d4/4] = 0x80;
-    RT[0x128/4] = 0x14; RT[0x12c/4] = 0xf;
-    RT[0x130/4] = 7; RT[0x134/4] = 7; RT[0x138/4] = 7; RT[0x13c/4] = 7; RT[0x140/4] = 7; RT[0x144/4] = 7; RT[0x148/4] = 7; RT[0x14c/4] = 7;
-    RT[0x150/4] = 0xf;
-    RT[0x154/4] = 0x14a0000; RT[0x158/4] = 0x1600000; RT[0x15c/4] = 0x1710000; RT[0x160/4] = 0x17a0000;
-    RT[0x164/4] = 0x14a0000; RT[0x168/4] = 0x14a0000; RT[0x16c/4] = 0x14a0000; RT[0x170/4] = 0x14a0000;
-    RT[0x174/4] = 0x1270000; RT[0x178/4] = 0x1300000; RT[0x17c/4] = 0x1390000; RT[0x180/4] = 0x1540000;
-    RT[0x184/4] = 0x1680000; RT[0x188/4] = 0x1750000; RT[0x18c/4] = 0x17e0000; RT[0x190/4] = 0x14a0000;
-    RT[0x194/4] = 0x14a0000; RT[0x198/4] = 0x14a0000; RT[0x19c/4] = 0x14a0000;
-    RT[0x1a0/4] = 0x12a0000; RT[0x1a4/4] = 0x1330000; RT[0x1a8/4] = 0x1400000;
-    lbl_801FF58C = 0xb;
-    flags = *(s32 *)(0x801B0000 - 0x5ed4 + 0x2c);
-    if (!(flags & 1)) { ROT_TBL(); lbl_801FF58C = lbl_801FF58C - 1; }
-    if (!(flags & 2)) { ROT_TBL(); lbl_801FF58C = lbl_801FF58C - 1; }
-    if (*(u32 *)(0x801B0000 - 0x5ed4 + 0x28) == 0) { ROT_TBL(); lbl_801FF58C -= 1; }
+    u32 flags;
+
+    lbl_801AC7AC[0] = 0xff;
+    lbl_801AC7AC[1] = 0x80;
+    lbl_801AC7AC[2] = 0x40;
+    lbl_801AC7AC[3] = 0;
+    lbl_801AC7AC[4] = 0;
+    lbl_801AC7AC[5] = 0;
+    lbl_801AC7AC[6] = 0;
+    lbl_801AC7AC[7] = 0;
+    lbl_801AC7AC[8] = 0;
+    lbl_801AC7AC[9] = 0x40;
+    lbl_801AC7AC[10] = 0x80;
+    lbl_801AC85C[0] = 0xff;
+    lbl_801AC85C[1] = 0x80;
+    lbl_801AC85C[2] = 0x40;
+    lbl_801AC85C[3] = 0;
+    lbl_801AC85C[4] = 0;
+    lbl_801AC85C[5] = 0;
+    lbl_801AC85C[6] = 0;
+    lbl_801AC85C[7] = 0;
+    lbl_801AC85C[8] = 0;
+    lbl_801AC85C[9] = 0x40;
+    lbl_801AC85C[10] = 0x80;
+    lbl_801AC7D8[0] = 0x14;
+    lbl_801AC7D8[1] = 0xf;
+    lbl_801AC7D8[2] = 7;
+    lbl_801AC7D8[3] = 7;
+    lbl_801AC7D8[4] = 7;
+    lbl_801AC7D8[5] = 7;
+    lbl_801AC7D8[6] = 7;
+    lbl_801AC7D8[7] = 7;
+    lbl_801AC7D8[8] = 7;
+    lbl_801AC7D8[9] = 7;
+    lbl_801AC7D8[10] = 0xf;
+    lbl_801AC804[0] = 0x14a0000;
+    lbl_801AC804[1] = 0x1600000;
+    lbl_801AC804[2] = 0x1710000;
+    lbl_801AC804[3] = 0x17a0000;
+    lbl_801AC804[4] = 0x14a0000;
+    lbl_801AC804[5] = 0x14a0000;
+    lbl_801AC804[6] = 0x14a0000;
+    lbl_801AC804[7] = 0x14a0000;
+    lbl_801AC804[8] = 0x1270000;
+    lbl_801AC804[9] = 0x1300000;
+    lbl_801AC804[10] = 0x1390000;
+    lbl_801AC830[0] = 0x1540000;
+    lbl_801AC830[1] = 0x1680000;
+    lbl_801AC830[2] = 0x1750000;
+    lbl_801AC830[3] = 0x17e0000;
+    lbl_801AC830[4] = 0x14a0000;
+    lbl_801AC830[5] = 0x14a0000;
+    lbl_801AC830[6] = 0x14a0000;
+    lbl_801AC830[7] = 0x14a0000;
+    lbl_801AC830[8] = 0x12a0000;
+    lbl_801AC830[9] = 0x1330000;
+    lbl_801AC830[10] = 0x1400000;
+    lbl_801FF58C = 11;
+    flags = *(u32 *)((u8 *)lbl_801AA12C + 0x2c);
+    if (!(flags & 1)) {
+        removeMenuRow();
+    }
+    if (!(flags & 2)) {
+        removeMenuRow();
+    }
+    if (*(u32 *)((u8 *)lbl_801AA12C + 0x28) == 0) {
+        removeMenuRow();
+    }
     return 0;
 }
 
