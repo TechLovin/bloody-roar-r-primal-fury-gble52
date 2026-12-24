@@ -1988,8 +1988,7 @@ static inline void MCPlanes_NextRow(Fn176Plane *planes) {
     s32 i;
     for (i = 0; i < 3; i++) {
         planes[i].rowPos += planes[i].rowPosStep;
-        planes[i].rowBuf += planes[i].rowBufStep * 2;
-        planes[i].buf = planes[i].rowBuf;
+        planes[i].buf = planes[i].rowBuf += planes[i].rowBufStep * 2;
     }
 }
 
