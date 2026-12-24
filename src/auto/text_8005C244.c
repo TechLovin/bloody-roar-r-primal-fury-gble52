@@ -192,26 +192,7 @@ static inline void setItemText(O65 *o, char *str) {
     o->f4 &= ~0x10000;
 }
 
-/* show the win rate w (0 to 1) as a bar */
-static inline void setItemBar(O65 *o, s32 y, s32 width, f32 w) {
-    o->f4C = 0x900000;
-    o->f54 = y;
-    o->f68 = width;
-    o->f70 = o->f6C;
-    o->fB4 = 0.0f;
-    o->fB8 = 0.0f;
-    o->fBC = w;
-    o->fC0 = 0.0f;
-    o->fC4 = w;
-    o->fC8 = 1.0f;
-    o->fCC = 0.0f;
-    o->fD0 = 1.0f;
-    o->f5C = -1;
-    o->f3C = 4;
-    o->f40 = 4;
-    o->f8 |= 0x60;
-    o->f4 &= ~0x10000;
-}
+
 
 static inline s32 wrapSlot(s32 sel) {
     if (sel >= 18) {
@@ -1899,7 +1880,6 @@ s32 fn_80064AA4(u8 *arg0, s32 arg1) {
     extern u8 lbl_801AA6A0[];
     extern int sprintf(char *, const char *, ...);
     CharRecord rec[18];
-    s32 pad[2];
     RecordText *text = (RecordText *)lbl_80181170;
     B65 *b = (B65 *)(arg0 + 0xAC);
     O65 *o;
@@ -1949,24 +1929,7 @@ s32 fn_80064AA4(u8 *arg0, s32 arg1) {
             o->f5C = -1;
         }
         setItemText(o, text->lines[0][i]);
-        o = b->a8C[i];
-        o->f4C = 0x900000;
-        o->f54 = (0x119 / lbl_801AC6B0[0x15] * row + 0x89) << 16;
-        o->f68 = (r > 4 ? q + 1 : q) * 2;
-        o->f70 = o->f6C;
-        o->fB4 = 0.0f;
-        o->fB8 = 0.0f;
-        o->fBC = w;
-        o->fC0 = 0.0f;
-        o->fC4 = w;
-        o->fC8 = 1.0f;
-        o->fCC = 0.0f;
-        o->fD0 = 1.0f;
-        o->f5C = -1;
-        o->f3C = 4;
-        o->f40 = 4;
-        o->f8 |= 0x60;
-        showItem(o, 1);
+        setItemBar(b->a8C[i], (0x119 / lbl_801AC6B0[0x15] * row + 0x89) << 16, (r > 4 ? q + 1 : q) * 2, w);
         row++;
     }
     return 0;
