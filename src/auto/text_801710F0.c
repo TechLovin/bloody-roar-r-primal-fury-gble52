@@ -1544,6 +1544,14 @@ static inline s32 sumNestBlocks(u8 *ctx, s32 *out, u8 count, u8 *nest, s32 strid
     return (out[0] + (out[1] + out[2] + out[3] + out[4] + out[5] + out[6] + out[7] + out[8] + out[9] + out[10] + out[11] + out[12] + out[13] + out[14] + out[15])) >> 4;
 }
 
+static inline s32 getNestAverage(u8 *ctx, s32 *out, u8 count, u8 *nest, s32 stride, s32 plane) {
+    if (count == 1) {
+        return getNestBlock(ctx, out, nest, stride, plane);
+    } else {
+        return sumNestBlocks(ctx, out, count, nest, stride, plane);
+    }
+}
+
 #pragma push
 #pragma auto_inline off
 void fn_8017564C(ctx, dst, src, stride, cnt, nest, nestStride, plane, sel)
