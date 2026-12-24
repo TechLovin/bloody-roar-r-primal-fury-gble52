@@ -70,20 +70,20 @@ static inline int p_class(float x) {
 #pragma push
 #pragma always_inline on
 static inline float log2_inline(float x, const float *tbl) {
-    union Log2Bits { float f; unsigned u; int s; } a, b;
+    union Log2Bits { float f; int s; } b;
     struct Log2Coef { float a, b; } t;
+    int pad;
     union Log2Bits c;
     int e, i, m;
     float d;
-    a.f = x;
     t = *(struct Log2Coef *)&lbl_80201758;
-    e = (a.u >> 23) - 0x80;
-    i = (a.u >> 16) & 0x7F;
-    m = a.s & 0x7FFFFF;
-    if ((a.u & 0xFFFF) != 0) {
-        b.s = (a.s & 0x7F0000) | 0x3F800000;
+    m = *(int *)&x & 0x7FFFFF;
+    e = (*(unsigned *)&x >> 23) - 0x80;
+    i = (*(unsigned *)&x >> 16) & 0x7F;
+    if ((*(int *)&x & 0xFFFF) != 0) {
+        b.s = (*(int *)&x & 0x7F0000) | 0x3F800000;
         c.s = m | 0x3F800000;
-        if (a.s & 0x8000) {
+        if (*(int *)&x & 0x8000) {
             i += 1;
             b.s += 0x10000;
         }
@@ -143,11 +143,12 @@ f64 fn_800F06AC(f64 x) {
 
 float powf(float x, float y) {
     const float *tbl = lbl_8017ADC8;
-    if (x > lbl_80201768) {
+    float zero = lbl_80201768;
+    if (x > zero) {
         return exp2_inline(y * log2_inline(x, tbl), tbl);
     }
-    if (x < lbl_80201768) {
-        if (y - (float)(int)y != lbl_80201768) return lbl_80201764;
+    if (x < zero) {
+        if (y - (float)(int)y != zero) return lbl_80201764;
         if (((int)y % 2) != 0) {
             return -exp2_inline(y * log2_inline(-x, tbl), tbl);
         }
