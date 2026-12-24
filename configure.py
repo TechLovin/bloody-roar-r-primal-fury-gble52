@@ -581,7 +581,7 @@ config.libs = [
     DolphinLib(
         "dolphin_unknown",
         [
-            Object(NonMatching, "dolphin/os/OSMessage.c"),
+            Object(Matching, "dolphin/os/OSMessage.c"),
             Object(Matching, "dolphin/dsp/dsp_debug.c"),
             Object(Matching, "dolphin/hio/hio.c"),
             Object(NonMatching, "dolphin/mcc/mcc.c"),
