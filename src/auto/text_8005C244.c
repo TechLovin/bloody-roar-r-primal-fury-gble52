@@ -2192,7 +2192,8 @@ static inline void closeMenu(SelA *menu) {
 }
 
 static inline void saveButtonConfig(s32 player) {
-    memcpy(&lbl_801AC724[0x16 + player * 9], &lbl_801AC6B0[0x16 + player * 9], 0x12);
+    s32 first = 0x16 + player * 9;
+    memcpy(&lbl_801AC724[first], &lbl_801AC6B0[first], 0x12);
 }
 
 static inline void loadOptions(void) {
@@ -2579,42 +2580,23 @@ s32 fn_8006811C(u8 *arg0) {
 }
 
 s32 fn_80068388(u8 *arg0) {
-    u8 *s = (u8 *)lbl_801AC6B0;
-    s32 *q = (s32 *)(arg0 + 0xAC);
-    u8 *p;
-    s32 v = 0x14;
-    q[0x4C] = 0;
-    q[0x4F] = 0;
-    q[0x4D] = 1;
-    p = *(u8 **)(arg0 + 0x2C);
-    *(s32 *)(p + 0x60) = 0x3500A0FF; *(s32 *)(p + 0x28) = v; *(s32 *)(p + 8) |= 4;
-    p = *(u8 **)(arg0 + 0x30);
-    *(s32 *)(p + 0x60) = 0x3500A0FF; *(s32 *)(p + 0x28) = v; *(s32 *)(p + 8) |= 4;
-    p = *(u8 **)(arg0 + 0x34);
-    *(s32 *)(p + 0x60) = 0x3500A0FF; *(s32 *)(p + 0x28) = v; *(s32 *)(p + 8) |= 4;
-    p = *(u8 **)(arg0 + 0x38);
-    *(s32 *)(p + 0x60) = 0x3500A0FF; *(s32 *)(p + 0x28) = v; *(s32 *)(p + 8) |= 4;
-    p = *(u8 **)(arg0 + 0x3C);
-    *(s32 *)(p + 0x60) = 0x5944FF; *(s32 *)(p + 0x28) = v; *(s32 *)(p + 8) |= 4;
-    p = *(u8 **)(arg0 + 0x40);
-    *(s32 *)(p + 0x60) = 0x5944FF; *(s32 *)(p + 0x28) = v; *(s32 *)(p + 8) |= 4;
-    p = *(u8 **)(arg0 + 0x44);
-    *(s32 *)(p + 0x60) = 0x5944FF; *(s32 *)(p + 0x28) = v; *(s32 *)(p + 8) |= 4;
-    p = *(u8 **)(arg0 + 0x48);
-    *(s32 *)(p + 0x60) = 0x5944FF; *(s32 *)(p + 0x28) = v; *(s32 *)(p + 8) |= 4;
-    fn_8005CD64(1);
-    fn_8005CD64(2);
-    fn_8005CD64(3);
-    fn_8005CD64(4);
-    fn_8005CD64(5);
-    memcpy(s + 0x74, s, 0x2C);
-    memcpy(s + 0xA0, s + 0x2C, 0x12);
-    memcpy(s + 0xB2, s + 0x3E, 0x12);
-    memcpy(s + 0xC4, s + 0x50, 0x12);
-    memcpy(s + 0xD6, s + 0x62, 0x12);
+    O65 **items = (O65 **)arg0;
+    SelA *menu = (SelA *)(arg0 + 0xAC);
+    menu->f130 = 0;
+    menu->f13C = 0;
+    menu->f134 = 1;
+    fadeItemColor(items[11], 0x3500A0FF, 0x14);
+    fadeItemColor(items[12], 0x3500A0FF, 0x14);
+    fadeItemColor(items[13], 0x3500A0FF, 0x14);
+    fadeItemColor(items[14], 0x3500A0FF, 0x14);
+    fadeItemColor(items[15], 0x5944FF, 0x14);
+    fadeItemColor(items[16], 0x5944FF, 0x14);
+    fadeItemColor(items[17], 0x5944FF, 0x14);
+    fadeItemColor(items[18], 0x5944FF, 0x14);
+    loadOptions();
     fn_80060C48(arg0, 1);
     fn_8005EAA8(arg0, 0, 0, 0, 0);
-    q[0x50] = v;
+    menu->f140 = 0x14;
     *(s32 *)(lbl_801A8D78 + 0x60) = 4;
     fn_800083E8(0x100000);
     return 0;
