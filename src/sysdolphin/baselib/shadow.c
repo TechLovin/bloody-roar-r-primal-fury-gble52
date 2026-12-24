@@ -581,7 +581,7 @@ void HSD_ViewingRectInit(S801587CC *arg0, S801587CC *arg1, s32 arg2, void *arg3,
     PSVECCrossProduct(&arg0->v30, &sp1C, &arg0->v18);
     PSVECCrossProduct(&arg0->v18, &arg0->v30, &arg0->v0C);
     arg0->f3C = PSVECMag(&arg0->v24);
-    arg0->f40 = arg0->f4C = lbl_80201DD0;
-    arg0->f44 = arg0->f48 = lbl_80201DD4;
+    arg0->f40 = arg0->f4C = -3.4028235e38f;
+    arg0->f44 = arg0->f48 = 3.4028235e38f;
     arg0->f50 = arg4;
 }
