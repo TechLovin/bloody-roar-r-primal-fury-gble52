@@ -570,7 +570,6 @@ void MCCExiCallback(void) {
     MailboxCheck();
 }
 void MCCTxCallback(void) {
-    extern u16 lbl_801FFC18;
     lbl_801FFC18 &= 0xFFFF0FFF;
     lbl_801FFC18 |= 0x2000;
 }
