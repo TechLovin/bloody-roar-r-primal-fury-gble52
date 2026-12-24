@@ -156,10 +156,9 @@ static inline s32 findSetEntry(St80026 *s, u32 *arg0) {
     extern s32 lbl_801FDE9C;
     s32 i;
     if (lbl_801FDE9C >= 0 && (s->fC & 2)) {
-        u32 addr = (u32)arg0;
         s->fC |= 4;
         for (i = 0; i < s->f18; i++) {
-            if (((Set80026 *)s)->a[i] == addr) {
+            if ((u32)s->w[0][i] == (u32)arg0) {
                 return i + 1;
             }
         }
@@ -1821,7 +1820,8 @@ void fn_80029AC0(u8 *arg0, void *arg1, u32 *arg2) {
     s32 x, y;
     s32 t;
     s32 r;
-    if (isTarget80026(arg0)) {
+    u8 *e;
+    if (isEditTarget(s, arg0)) {
         t = (s8)(arg2[0] >> 8);
         x = (s16)(arg2[1] >> 16);
         y = (s16)arg2[1];
@@ -1863,7 +1863,7 @@ void fn_80029AC0(u8 *arg0, void *arg1, u32 *arg2) {
                 }
             }
         } else {
-            fn_80026218((u32)arg2);
+            e = (u8 *)s + ((s32 (*)(u32 *))fn_80026218)(arg2);
         }
     }
 }
