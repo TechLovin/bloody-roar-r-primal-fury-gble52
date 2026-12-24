@@ -325,20 +325,29 @@ u32 fwrite(const void *src, u32 size, u32 count, FwFile *file) {
     u32 bytes_written;
     u8 *p;
     s32 buffered;
-    s32 n;
+    s32 a, b;
+    u32 n;
 
     if (fwide((FileFlags *)file, 0) == 0) {
         fwide((FileFlags *)file, -1);
     }
     bytes_to_go = size * count;
-    if (bytes_to_go == 0 || file->error != 0 || file->kind == 0) {
+    if (bytes_to_go == 0 || file->error != 0 || (s32)file->kind == 0) {
         return 0;
     }
-    if (file->kind == 2) {
+    if ((s32)file->kind == 2) {
         __stdio_atexit();
     }
     buffered = 1;
-    if (!(!file->flagb || file->kind == 3 || file->io == 2 || file->io == 1)) {
+    a = buffered;
+    b = buffered;
+    if (file->flagb && (s32)file->kind != 3) {
+        b = 0;
+    }
+    if (b == 0 && file->io != 2) {
+        a = 0;
+    }
+    if (a == 0 && file->io != 1) {
         buffered = 0;
     }
     if (file->state == 0 && (file->flagw << 1)) {
@@ -367,7 +376,7 @@ u32 fwrite(const void *src, u32 size, u32 count, FwFile *file) {
                 bytes_to_go -= n;
                 file->cnt -= n;
             }
-            if (file->cnt == 0 && file->kind == 3) {
+            if (file->cnt == 0 && (s32)file->kind == 3) {
                 bytes_written += bytes_to_go;
                 break;
             } else if ((file->cnt == 0 || file->io == 0) && __flush_buffer((FlushFile *)file, 0) != 0) {
@@ -381,18 +390,18 @@ u32 fwrite(const void *src, u32 size, u32 count, FwFile *file) {
         }
     }
     if (bytes_to_go != 0 && !buffered) {
-        u8 *sb = file->buf;
-        u32 ss = file->bufsize;
+        buffered = (s32)file->buf;
+        count = file->bufsize;
         file->buf = p;
         file->bufsize = bytes_to_go;
         file->ptr = p + bytes_to_go;
-        if (__flush_buffer((FlushFile *)file, &n) != 0) {
+        if (__flush_buffer((FlushFile *)file, (s32 *)&n) != 0) {
             file->error = 1;
             file->cnt = 0;
         }
-        file->buf = sb;
+        file->buf = (u8 *)buffered;
         bytes_written += n;
-        file->bufsize = ss;
+        file->bufsize = count;
         __prep_buffer(file);
         file->cnt = 0;
     }
@@ -693,13 +702,13 @@ s32 vprintf(const char *fmt, va_list args) {
 #pragma peephole off
 void fn_800ED674(s32 *p, void *src, u32 n) {
     u32 len;
-    s32 pos = p[2];
+    s32 pos = *(s32 *)((char *)p + 8);
     if (pos + n <= (u32)p[1]) {
         len = n;
     } else {
         len = p[1] - pos;
     }
-    memcpy(p[0] + pos, src, len);
+    memcpy((void *)(p[0] + pos), src, len);
     p[2] += len;
 }
 #pragma peephole reset
@@ -710,7 +719,7 @@ s32 __FileWrite(s32 file, void *buf, u32 n) {
     return 0;
 }
 
-s32 __pformatter(void *WriteProcP, void *WriteProcArgP, const char *format_str, va_list argP) {
+s32 __pformatter(void *WriteProc, void *WriteProcArgP, const char *format_str, va_list argP) {
     extern u16 lbl_801FEF00[3];
     extern char lbl_8017A5A8[];
     extern void *__va_arg(__va_list_struct *ap, unsigned char type);
@@ -726,7 +735,6 @@ s32 __pformatter(void *WriteProcP, void *WriteProcArgP, const char *format_str, 
     int chars_written;
     __va_list_struct *arg = argP;
     long long_num;
-    void *WriteProc = WriteProcP;
     void *WriteProcArg = WriteProcArgP;
     long long long_long_num;
     int num_chars;
@@ -957,7 +965,7 @@ char *float2str(__va_list_struct *arg, char *buff, print_format *format, int unu
         if (dec.sig.length > format->precision) {
             fn_800EE3A0(&dec, format->precision);
         }
-        if (dec.exp < -4 || dec.exp >= format->precision) {
+        if (dec.exp < -4 || format->precision <= dec.exp) {
             if (format->alternate_form) {
                 --format->precision;
             } else {
@@ -1022,39 +1030,39 @@ char *float2str(__va_list_struct *arg, char *buff, print_format *format, int unu
         break;
     case 'f':
     f_format:
-        if ((n = dec.sig.length - dec.exp - 1) < 0) {
-            n = 0;
-        }
-        if (n > format->precision) {
-            fn_800EE3A0(&dec, dec.sig.length - (n - format->precision));
-            if ((n = dec.sig.length - dec.exp - 1) < 0) {
-                n = 0;
-            }
-        }
-        if ((m = dec.exp + 1) < 0) {
+        if ((m = dec.sig.length - dec.exp - 1) < 0) {
             m = 0;
         }
-        if (m + n > 509) {
+        if (m > format->precision) {
+            fn_800EE3A0(&dec, dec.sig.length - (m - format->precision));
+            if ((m = dec.sig.length - dec.exp - 1) < 0) {
+                m = 0;
+            }
+        }
+        if ((n = dec.exp + 1) < 0) {
+            n = 0;
+        }
+        if (n + m > 509) {
             return 0;
         }
         q = (char *)dec.sig.text + dec.sig.length;
-        for (i = 0; i < format->precision - n; i++) {
+        for (i = 0; i < format->precision - m; i++) {
             *--p = '0';
         }
-        for (i = 0; i < n && i < dec.sig.length; i++) {
+        for (i = 0; i < m && i < dec.sig.length; i++) {
             *--p = *--q;
         }
-        for (; i < n; i++) {
+        for (; i < m; i++) {
             *--p = '0';
         }
         if (format->precision != 0 || format->alternate_form) {
             *--p = '.';
         }
-        if (m != 0) {
-            for (i = 0; i < m - dec.sig.length; i++) {
+        if (n != 0) {
+            for (i = 0; i < n - dec.sig.length; i++) {
                 *--p = '0';
             }
-            for (; i < m; i++) {
+            for (; i < n; i++) {
                 *--p = *--q;
             }
         } else {
@@ -1073,10 +1081,10 @@ char *float2str(__va_list_struct *arg, char *buff, print_format *format, int unu
 }
 
 void fn_800EE3A0(Fn800EE3A0Dec *d, int digits) {
-    char c;
-    char *p;
-    int carry;
     int t;
+    int carry;
+    char *p;
+    char c;
     if (digits < 0) {
 zero:
         d->sign = 0;
@@ -1871,9 +1879,9 @@ f64 fn_800EF3C4(f64 x, f64 y) {
     p_h = y1 * t1;
     z = p_l + p_h;
     {
-    s32 zl, zh, m, e;
-    zl = __LO(z);
+    s32 zh, zl, m, e;
     zh = __HI(z);
+    zl = __LO(z);
     if (zh >= 0x40900000) {
         if (((zh - 0x40900000) | zl) != 0) {
             return sgn * 1.0e300 * 1.0e300;
@@ -2217,4 +2225,4 @@ f32 fn_800F04D8(f32 x) {
     }
     return r * (r2 * (r2 * (r2 * (lbl_8017ADA0[1] * r2 + lbl_8017ADA0[3]) + lbl_8017ADA0[5]) + lbl_8017ADA0[7]) + lbl_8017ADA0[9]) * lbl_8017AD80[(q << 1) + 1];
 }
-
+typedef struct { char *buf; u32 size; u32 pos; } Buf800ED;
