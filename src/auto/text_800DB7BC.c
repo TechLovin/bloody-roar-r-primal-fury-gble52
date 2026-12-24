@@ -327,6 +327,11 @@ static inline void GXColor4u8(u8 r, u8 g, u8 b, u8 a) {
     GXWGFifoF.u8 = r; GXWGFifoF.u8 = g; GXWGFifoF.u8 = b; GXWGFifoF.u8 = a;
 }
 
+static inline void Trail_Vertex(Vec_E1D48 *p, Col800DD07C *c, u8 alpha) {
+    GXPosition3f32(p->x, p->y, p->z);
+    GXColor4u8(c->r, c->g, c->b, alpha);
+}
+
 static inline void GXTexCoord2f32(f32 s, f32 t) {
     GXWGFifoF.f32 = s; GXWGFifoF.f32 = t;
 }
@@ -1024,7 +1029,8 @@ void fn_800DD07C(char *arg0, char *arg1, f32 farg0, f32 farg1) {
         colA = *(Col800DD07C *)(arg1 + 0x4C);
         colB = *(Col800DD07C *)(arg1 + 0x50);
     } else {
-        colB = colA = Trail_GetColor(arg1);
+        colA = *(Col800DD07C *)(arg1 + 0x4C);
+        colB = *(Col800DD07C *)(arg1 + 0x4C);
     }
     if (*(u32 *)arg1 & 0x80000) {
         up.x = 0.0f;
@@ -1051,15 +1057,15 @@ void fn_800DD07C(char *arg0, char *arg1, f32 farg0, f32 farg1) {
     m[0][1] = v.x;
     m[1][1] = v.y;
     m[2][1] = v.z;
-    m[0][2] = pup->x;
+    m[0][2] = up.x;
     m[1][2] = pup->y;
     m[2][2] = pup->z;
     step = 180.0f / n;
     ang = -90.0f;
     GXBegin(0xA0, 0, n + 2);
-    GXWGFifoF.f32 = p.x;
-    GXWGFifoF.f32 = p.y;
-    GXWGFifoF.f32 = p.z;
+    W32_(p.x);
+    W32_(p.y);
+    W32_(p.z);
     GXColor4u8(colA.r, colA.g, colA.b, farg0);
     for (i = 0; i <= n; i++) {
         idx = ((s32)(182.04444885253906f * ang) + 2) >> 2;
