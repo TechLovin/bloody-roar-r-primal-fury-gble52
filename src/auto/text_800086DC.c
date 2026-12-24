@@ -2,8 +2,6 @@
 #include "common.h"
 #include <dolphin/gx/GXVert.h>
 
-typedef union { u8 u8; u16 u16; u32 u32; f32 f32; } GXWGPipeF;
-extern volatile GXWGPipeF GXWGFifoF : 0xCC008000;
 void GXBegin(u32, u32, u16);
 typedef struct {
     char gpr;
