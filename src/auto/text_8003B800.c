@@ -515,7 +515,8 @@ void fn_8003C42C(s32 arg0, s32 arg1) {
 }
 
 static inline u32 padTrigger8003B800(s32 idx) {
-    return lbl_801A8C74[idx].f28;
+    PadInput8003B800 *pad = &lbl_801A8C74[idx];
+    return pad->f28;
 }
 
 static inline void resetEntry8003B800(void *arg0, s32 flag) {
@@ -667,11 +668,11 @@ void fn_8003C6A4(Player8003B800 *p) {
         break;
     case 3:
         if (g->f10 != 2 && g->f10 != 6 && g->f10 != 9) {
-            resetEntry8003B800((Unk8003C55C *)p, 1);
+            resetEntry8003B800(p, 1);
             break;
         }
         if (fn_800248F0() != 0) {
-            resetEntry8003B800((Unk8003C55C *)p, 1);
+            resetEntry8003B800(p, 1);
             break;
         }
         if (p->f18 < 0) {
@@ -698,13 +699,13 @@ void fn_8003C6A4(Player8003B800 *p) {
             fn_8008F5E8(0x300, 4, 0x7F00, 0);
         }
         if (p->f18 == 0) {
-            resetEntry8003B800((Unk8003C55C *)p, 1);
+            resetEntry8003B800(p, 1);
         }
         break;
     case 4:
         p->f18--;
         if (p->f18 == 0) {
-            resetEntry8003B800((Unk8003C55C *)p, 0);
+            resetEntry8003B800(p, 0);
         }
         break;
     }
