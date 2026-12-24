@@ -268,17 +268,19 @@ extern u32 lbl_801FD008[];
 #define ROW1(r) NIB(r, 0) NIB(r + 1, 1) NIB(r + 2, 2) NIB(r + 3, 3) src += step;
 #define ROW2(r) NIB(r, 0) NIB(r + 1, 2) NIB(r + 2, 4) NIB(r + 3, 6) src += step;
 #define F(p, o) (*(u32 *)((p) + (o)))
-static inline void setup80177E80(u8 *ctx, u32 *qq, u32 a) {
-    u32 vv = *qq;
-    F(ctx, a + 4) = vv;
-    if (vv == 0) {
-        F(ctx, a) = 0;
-    } else {
-        F(ctx, a) = (u32)(qq + 1);
-    }
-    F(ctx, a + 0xC) = -1;
-}
-#define SETUP(hoff, a) setup80177E80(ctx, (u32 *)(hdr + *(u32 *)(arg1 + (hoff))), (a))
+#define SETUP(hoff, a) \
+    do { \
+        u32 vv; \
+        u32 *qq; \
+        qq = (u32 *)(hdr + *(u32 *)(arg1 + (hoff))); \
+        F(ctx, (a) + 4) = vv = *qq; \
+        if (vv == 0) { \
+            F(ctx, (a)) = 0; \
+        } else { \
+            F(ctx, (a)) = (u32)(qq + 1); \
+        } \
+        F(ctx, (a) + 0xC) = -1; \
+    } while (0)
 extern f32 lbl_80201CB8;
 extern f32 lbl_80201CBC;
 extern f32 lbl_80201CC0;
