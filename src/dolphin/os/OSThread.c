@@ -523,9 +523,7 @@ static BOOL CheckThreadQueue(OSThreadQueue* queue) {
     return TRUE;
 }
 
-static inline BOOL IsSuspended(s32 suspend) {
-    return 0 < suspend;
-}
+#define IsSuspended(suspend) (0 < (suspend))
 
 static inline BOOL IsMember(OSThreadQueue* queue, OSThread* thread) {
     OSThread* member;
