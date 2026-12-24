@@ -581,24 +581,28 @@ void HSD_JObjReqAnimAll(Obj8014A404 *p, f32 farg0) {
 }
 #pragma pop
 
-void JObjSortAnim(void *arg0) {
-    char *p = arg0;
-    char *cur;
-    char *prev;
-    if (p != NULL) {
-        if (*(char **)(p + 0x14) == NULL) {
-            return;
+void JObjSortAnim(Hd4D4 *aobj) {
+    LNode4D4 **pp;
+    LNode4D4 *n;
+
+    if (aobj == NULL || aobj->f14 == NULL) {
+        return;
+    }
+    for (pp = &aobj->f14; (n = *pp) != NULL; pp = &n->next) {
+        if (n->f13 == 0xC) {
+            *pp = n->next;
+            n->next = aobj->f14;
+            aobj->f14 = n;
+            break;
         }
-        prev = p + 0x14;
-        while ((cur = *(char **)prev) != NULL) {
-            if (*(u8 *)(cur + 0x13) == 0xC) {
-                *(char **)prev = *(char **)cur;
-                *(char **)cur = *(char **)(p + 0x14);
-                *(char **)(p + 0x14) = cur;
-                return;
-            }
-            prev = cur;
-        }
+    }
+}
+
+static inline BOOL union_type_dobj(Obj4D4 *jobj) {
+    if (jobj->f14 & 0x4020) {
+        return FALSE;
+    } else {
+        return TRUE;
     }
 }
 
@@ -608,29 +612,13 @@ void HSD_JObjAddAnim(Obj4D4 *arg0, Src4D4 *arg1, Arg4D4 *arg2, Arg4D4 *arg3) {
     void HSD_AObjRemove();
     void HSD_RObjAddAnimAll(s32, s32);
     void HSD_DObjAddAnimAll(s32, s32, s32);
-    s32 pad[2];
     if (arg0 != NULL) {
         if (arg1 != NULL) {
-            Hd4D4 *hd;
-            LNode4D4 **pp;
-            LNode4D4 *n;
             if (arg0->f7C != NULL) {
                 HSD_AObjRemove(arg0->f7C);
             }
             arg0->f7C = (Hd4D4 *)HSD_AObjLoadDesc(arg1->f8);
-            hd = arg0->f7C;
-            if (hd != NULL && hd->f14 != NULL) {
-                pp = &hd->f14;
-                while ((n = *pp) != NULL) {
-                    if (n->f13 == 0xC) {
-                        *pp = n->next;
-                        n->next = hd->f14;
-                        hd->f14 = n;
-                        break;
-                    }
-                    pp = &n->next;
-                }
-            }
+            JObjSortAnim(arg0->f7C);
             HSD_RObjAddAnimAll(arg0->f80, arg1->fC);
             if (arg1->f10 & 1) {
                 HSD_JObjSetFlags((struct Nd *)arg0, 8);
@@ -1546,10 +1534,10 @@ void HSD_JObjClearFlags(Nd *o, u32 bits) {
 void HSD_JObjClearFlagsAll(N14C1B8 *arg0, u32 arg1) {
     N14C1B8 *child;
     if (arg0 != NULL) {
-        HSD_JObjClearFlags((Nd *)arg0, arg1);
+        clr14C1B8(arg0, arg1);
         if (!(arg0->flags & 0x1000)) {
             for (child = arg0->child; child != NULL; child = child->next) {
-                HSD_JObjClearFlagsAll(child, arg1);
+                clrAll14C1B8(child, arg1);
             }
         }
     }
