@@ -266,9 +266,9 @@ static inline void vtx_dfacc(u8 *p, s32 c, f32 u, f32 v) {
 }
 
 static inline void trail_vtx(f32 x, f32 y, f32 z, u8 a, f32 u, f32 v) {
-    GXWGFifoF.f32 = x; GXWGFifoF.f32 = y; GXWGFifoF.f32 = z;
-    GXWGFifoF.u8 = 0; GXWGFifoF.u8 = 0; GXWGFifoF.u8 = 0; GXWGFifoF.u8 = a;
-    GXWGFifoF.f32 = u; GXWGFifoF.f32 = v;
+    W32_(x); W32_(y); W32_(z);
+    W8_(0); W8_(0); W8_(0); W8_(a);
+    W32_(u); W32_(v);
 }
 
 #define PV_80091CEC(x, y, z, r, g, b, a) \
@@ -1988,7 +1988,7 @@ void fn_800DF9A4(F9A4_Arg *arg0, u32 arg1) {
 }
 
 void fn_800DFACC(F9A4_Ctx *ctx) {
-    s32 c0, c1;
+    u8 c0, c1;
     s32 i, j, idx, next;
 
     for (i = 0; i < ctx->unk100; i++) {
