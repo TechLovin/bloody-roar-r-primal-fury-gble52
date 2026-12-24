@@ -178,8 +178,8 @@ void fn_8001B068(void *arg0, f32 farg0, f32 farg1, f32 farg2, f32 farg3) {
     }
     obj = ((s32 *)arg0)[1];
     var_f31 = HSD_CObjGetEyeDistance(obj);
-    if (!(var_f31 > lbl_80200338)) {
-        var_f31 = lbl_8020033C;
+    if (!(var_f31 > 0.0f)) {
+        var_f31 = 0.01f;
     }
     if (!(var_f31 > 0.0f)) {
         __assert(file + 0xC, 0x14E, file + 0x18);
