@@ -634,18 +634,15 @@ extern s32 fn_800540F4(void *, void *, s32, s32);
 extern void fn_80058DC4(void *, void *, s32);
 /* Input words of one entry in the pad table. */
 static inline u32 padEntry_unk20(s32 i) {
-    Fn50F90Ent *table = (Fn50F90Ent *)lbl_801A8C74;
-    return table[i].unk20;
+    return lbl_801A8C74[i].unk20;
 }
 
 static inline u32 padEntry_unk24(s32 i) {
-    Fn50F90Ent *table = (Fn50F90Ent *)lbl_801A8C74;
-    return table[i].unk24;
+    return lbl_801A8C74[i].unk24;
 }
 
 static inline u32 padEntry_unk28(s32 i) {
-    Fn50F90Ent *table = (Fn50F90Ent *)lbl_801A8C74;
-    return table[i].unk28;
+    return lbl_801A8C74[i].unk28;
 }
 
 /* Moves unk58[idx] to the previous or next usable entry; the buttons depend on the side. */
