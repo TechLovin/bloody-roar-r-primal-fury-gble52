@@ -305,7 +305,7 @@ void HSD_MtxSRTQuat(f32 *dst, f32 *scale, void *quat, f32 *trans, f32 *div) {
     PSMTXQuat(m, quat);
     PSMTXConcat(m, dst, dst);
     if (div != 0) {
-        PSMTXScale(m, lbl_80201D28 / div[0], lbl_80201D28 / div[1], lbl_80201D28 / div[2]);
+        PSMTXScale(m, 1.0 / div[0], 1.0 / div[1], 1.0 / div[2]);
         PSMTXConcat(m, dst, dst);
     }
     PSMTXTrans(m, trans[0], trans[1], trans[2]);
