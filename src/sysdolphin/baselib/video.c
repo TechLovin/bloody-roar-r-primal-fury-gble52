@@ -174,37 +174,22 @@ s32 HSD_VIGetDrawDoneWaitingFlag(void) {
 }
 #pragma pop
 
-#pragma push
-#pragma dont_inline on
 s32 HSD_VIGetXFBDrawEnable(void) {
-    s32 pad[2];
-    s32 idx;
-    s32 r;
-    Ent5C *e;
-    idx = -1;
+    G5C *g = (G5C *)lbl_801F9AA0;
+    s32 idx = -1;
     if (*(s32 *)(lbl_801F9AA0 + 0x15D4) >= 2) {
         OSDisableInterrupts();
-        e = (Ent5C *)(lbl_801F9AA0 + 0x1400);
-        if (*(s32 *)(lbl_801F9AA0 + 0x145C) == 3) r = 0;
-        else if (e[1].state == 3) r = 1;
-        else if (e[2].state == 3) r = 2;
-        else r = -1;
-        idx = r;
+        idx = find5CE(g->ent, 3);
         if (idx == -1) {
-            if (e[0].state == 2) r = 0;
-            else if (e[1].state == 2) r = 1;
-            else if (e[2].state == 2) r = 2;
-            else r = -1;
-            idx = r;
+            idx = find5CE(g->ent, 2);
             if (idx != -1) {
-                *(s32 *)(lbl_801F9AA0 + r * 0x60 + 0x145C) = 3;
+                g->ent[idx].state = 3;
             }
         }
         OSRestoreInterrupts();
     }
     return idx;
 }
-#pragma pop
 
 extern void GXSetDispCopySrc(s32, s32, u16, u16);
 extern void GXSetDispCopyDst(u16, u16);
