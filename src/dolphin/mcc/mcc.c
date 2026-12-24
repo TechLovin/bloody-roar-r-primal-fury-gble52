@@ -193,10 +193,10 @@ s32 MCCStreamRead(s32 arg0, u8 *arg1) {
     extern s32 MCCNotify(s32, s32);
     extern s32 MCCGetChannelInfo(s32, u8 *);
     extern s32 MCCRead(s32, s32, void *, s32, s32);
-    u32 total;
-    u32 n;
-    u8 sp10[4];
     u8 *p;
+    u32 total;
+    u8 sp10[4];
+    u32 n;
     s32 size;
 
     if (lbl_801FFC0C == 0) {
@@ -221,8 +221,8 @@ s32 MCCStreamRead(s32 arg0, u8 *arg1) {
                 } else {
                     lbl_801D1120[arg0].unkC = 0;
                     if (MCCRead(arg0, 0, lbl_801D12A0, 0x20, 0) != 0) {
-                        total = n = lbl_801D12A0[0];
                         p = arg1;
+                        total = n = lbl_801D12A0[0];
                         while (n != 0) {
                             if (WaitAMinute(5, &lbl_801D1120[arg0].unkC, 1) == 0) {
                                 lbl_801FFC08 = 2;
