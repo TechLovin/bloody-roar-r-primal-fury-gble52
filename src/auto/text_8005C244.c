@@ -137,7 +137,36 @@ void *fn_8006C780(s32 arg0, s32 arg1, s32 arg2);
 extern u8 lbl_801A8D78[];
 extern s16 lbl_801AA12C[];
 
-#define SKIP_80063D64(i) (((i) == 4 && !(*(u32 *)((u8 *)lbl_801AA12C + 0x24) & 8)) || (i) == 5 || ((i) == 7 && !(*(u32 *)((u8 *)lbl_801AA12C + 0x24) & 4)) || ((i) == 9 && !(*(u32 *)((u8 *)lbl_801AA12C + 0x24) & 1)) || ((i) == 14 && !(*(u32 *)((u8 *)lbl_801AA12C + 0x24) & 2)))
+typedef struct Unlocks12C { u8 pad0[0x24]; u32 f24; } Unlocks12C;
+#define UNLOCKS (((Unlocks12C *)lbl_801AA12C)->f24)
+/* slot 5 is never listed; 4, 7, 9 and 14 only once their bit is set */
+#define SLOT_HIDDEN(i, f) (((i) == 4 && !((f) & 8)) || (i) == 5 || ((i) == 7 && !((f) & 4)) || ((i) == 9 && !((f) & 1)) || ((i) == 14 && !((f) & 2)))
+
+/* GUESS: inlined twice in fn_80063D64 */
+static inline void placeSlots(O65 **items, s32 sel, Lbl80178CE8 *tbl) {
+    s32 k;
+    s32 *pos = tbl->unkD84;
+    s32 *alpha = tbl->unkDCC;
+    u8 *show = tbl->unkE14;
+    for (k = 0; k < 18; k++, pos++, alpha++, show++, sel++) {
+        O65 *o;
+        if (sel >= 18) {
+            sel = 0;
+        }
+        if (sel == 0 || SLOT_HIDDEN(sel, UNLOCKS)) continue;
+        o = items[sel];
+        o->f50 = *pos;
+        o->f58 = o->f54;
+        o->f60 = (o->f5C & ~0xFF) + *alpha;
+        o->f24 = o->f28 = 4;
+        o->f8 |= 6;
+        if (*show != 0) {
+            o->f4 &= ~0x10000;
+        } else {
+            o->f4 |= 0x10000;
+        }
+    }
+}
 
 extern s16 lbl_801AA188[];
 s32 fn_800083E8(s32 arg0);
@@ -635,16 +664,17 @@ s32 fn_8005CD64(u32 arg0) {
     return 0;
 }
 
-#pragma push
-#pragma opt_propagation off
+#pragma opt_propagation on
 s32 fn_8005D224(s32 arg0) {
     extern s16 lbl_801AC6B0[];
     extern s16 lbl_801AA12C[];
     extern u8 lbl_801AA6A0[];
+    typedef struct PadRow { s16 v[9]; } PadRow;
+    typedef struct PadCfg { s16 f0[0x16]; PadRow rows[4]; } PadCfg;
+    typedef struct PadMap { s16 v[8]; } PadMap;
+    typedef struct PadSave { u8 pad0[0x914]; PadMap maps[4]; } PadSave;
+#define PAD_ROW(i) ((PadRow *)((s32)((PadCfg *)rt)->rows + (i) * sizeof(PadRow)))
     s16 *rt = lbl_801AC6B0;
-    s16 *s;
-    s16 *d;
-    s16 *a;
     u32 *f;
     s32 i;
     switch (arg0) {
@@ -658,26 +688,17 @@ s32 fn_8005D224(s32 arg0) {
         lbl_801AA12C[0x1E] = (rt[6] == 1) ? 0x80 : 0;
         break;
     case 2:
-        i = 0;
-        d = (s16 *)lbl_801AA6A0;
-        a = lbl_801AA12C;
-        s = (s16 *)((u8 *)rt + i * 0x12);
-        s = (s16 *)((u8 *)s + 0x2C);
-        do {
-            d[0x914 / 2] = fn_8005CC60(1, s[1]);
-            d[0x916 / 2] = fn_8005CC60(1, s[0]);
-            d[0x918 / 2] = fn_8005CC60(1, s[2]);
-            d[0x91A / 2] = fn_8005CC60(1, s[3]);
-            d[0x91C / 2] = fn_8005CC60(1, s[4]);
-            d[0x91E / 2] = fn_8005CC60(1, s[5]);
-            d[0x920 / 2] = fn_8005CC60(1, s[6]);
-            d[0x922 / 2] = fn_8005CC60(1, s[7]);
-            i++;
-            a[0x24] = s[8];
-            s = (s16 *)((u8 *)s + 0x12);
-            d += 8;
-            a++;
-        } while (i < 4);
+        for (i = 0; i < 4; i++) {
+            ((PadSave *)lbl_801AA6A0)->maps[i].v[0] = fn_8005CC60(1, PAD_ROW(i)->v[1]);
+            ((PadSave *)lbl_801AA6A0)->maps[i].v[1] = fn_8005CC60(1, PAD_ROW(i)->v[0]);
+            ((PadSave *)lbl_801AA6A0)->maps[i].v[2] = fn_8005CC60(1, PAD_ROW(i)->v[2]);
+            ((PadSave *)lbl_801AA6A0)->maps[i].v[3] = fn_8005CC60(1, PAD_ROW(i)->v[3]);
+            ((PadSave *)lbl_801AA6A0)->maps[i].v[4] = fn_8005CC60(1, PAD_ROW(i)->v[4]);
+            ((PadSave *)lbl_801AA6A0)->maps[i].v[5] = fn_8005CC60(1, PAD_ROW(i)->v[5]);
+            ((PadSave *)lbl_801AA6A0)->maps[i].v[6] = fn_8005CC60(1, PAD_ROW(i)->v[6]);
+            ((PadSave *)lbl_801AA6A0)->maps[i].v[7] = fn_8005CC60(1, PAD_ROW(i)->v[7]);
+            lbl_801AA12C[0x24 + i] = PAD_ROW(i)->v[8];
+        }
         break;
     case 3:
         lbl_801AA12C[3] = rt[8];
@@ -736,8 +757,6 @@ s32 fn_8005D224(s32 arg0) {
     }
     return 0;
 }
-#pragma pop
-
 extern s16 lbl_801AC6B0[];
 int fn_8008E740(int v);
 int fn_8008E7AC(int v);
@@ -1706,13 +1725,16 @@ s32 fn_80063D64(u8 *arg0, s32 arg1) {
 #define FLAGS (((H24 *)lbl_801AA12C)->f24)
 #define SKIP(i, f) (((i) == 4 && !((f) & 8)) || (i) == 5 || ((i) == 7 && !((f) & 4)) || ((i) == 9 && !((f) & 1)) || ((i) == 14 && !((f) & 2)))
     Lbl80178CE8 *tbl = &lbl_80178CE8;
-    B65 *b = (B65 *)(arg0 + 0xAC);
     O65 *o;
-    s32 i, j, k;
-    u32 flags;
     s32 *pos;
     s32 *alpha;
     u8 *show;
+    u32 flags;
+    u32 *pflags;
+    s32 i;
+    B65 *b;
+    s32 j, k;
+    b = (B65 *)(arg0 + 0xAC);
     for (i = 1; i < 18; i++) {
         if (SKIP(i, FLAGS)) continue;
         o = b->a28[i + 4];
@@ -1722,7 +1744,8 @@ s32 fn_80063D64(u8 *arg0, s32 arg1) {
             o->f5C = -1;
         }
     }
-    flags = FLAGS;
+    pflags = &FLAGS;
+    flags = *pflags;
     do {
         arg1--;
         if (arg1 < 0) {
@@ -1730,7 +1753,7 @@ s32 fn_80063D64(u8 *arg0, s32 arg1) {
         }
     } while (arg1 <= 0 || SKIP(arg1, flags));
     for (i = 1; i < 18; i++) {
-        if (SKIP(i, FLAGS)) continue;
+        if (SKIP(i, *pflags)) continue;
         j = arg1;
         pos = tbl->unkD84;
         alpha = tbl->unkDCC;
@@ -1739,7 +1762,7 @@ s32 fn_80063D64(u8 *arg0, s32 arg1) {
             if (j >= 18) {
                 j = 0;
             }
-            if (j == 0 || SKIP(j, FLAGS)) continue;
+            if (j == 0 || SKIP(j, *pflags)) continue;
             o = b->a148[i][j];
             o->f50 = *pos;
             o->f58 = o->f54;
@@ -1761,7 +1784,7 @@ s32 fn_80063D64(u8 *arg0, s32 arg1) {
         if (j >= 18) {
             j = 0;
         }
-        if (j == 0 || SKIP(j, FLAGS)) continue;
+        if (j == 0 || SKIP(j, *pflags)) continue;
         o = b->aD4[j];
         o->f50 = *pos;
         o->f58 = o->f54;
