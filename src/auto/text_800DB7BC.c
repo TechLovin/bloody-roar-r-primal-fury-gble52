@@ -64,13 +64,12 @@ static inline void Trail_VecAdd(Vec_E1D48 *a, Vec_E1D48 *b, Vec_E1D48 *o) {
 }
 
 static inline void Trail_VecCross(Vec_E1D48 *a, Vec_E1D48 *b, Vec_E1D48 *o) {
-    Vec_E1D48 t;
-    t.x = a->y * b->z - a->z * b->y;
-    t.y = a->z * b->x - a->x * b->z;
-    t.z = a->x * b->y - a->y * b->x;
-    o->x = t.x;
-    o->y = t.y;
-    o->z = t.z;
+    f32 x = a->y * b->z - a->z * b->y;
+    f32 y = a->z * b->x - a->x * b->z;
+    f32 z = a->x * b->y - a->y * b->x;
+    o->x = x;
+    o->y = y;
+    o->z = z;
 }
 
 static inline void Trail_VecCopy(Vec_E1D48 *a, Vec_E1D48 *o) {
@@ -1008,7 +1007,6 @@ void fn_800DD07C(char *arg0, char *arg1, f32 farg0, f32 farg1) {
     f32 ang;
     Vec_E1D48 *pup;
     Vec_E1D48 *pp;
-    s32 pad[1];
 
     if (!(*(u32 *)arg1 & 0x20000)) {
         colA = *(Col800DD07C *)(arg1 + 0x4C);
@@ -1034,12 +1032,7 @@ void fn_800DD07C(char *arg0, char *arg1, f32 farg0, f32 farg1) {
         prev = *(s16 *)(arg1 + 0x54) - 1;
     }
     pp = &p;
-    {
-        Vec_E1D48 *a = &(*(Vec_E1D48 **)(arg1 + 0x44))[*(s16 *)(arg1 + 0x58)];
-        pp->x = a->x;
-        pp->y = a->y;
-        pp->z = a->z;
-    }
+    Trail_VecCopy(&(*(Vec_E1D48 **)(arg1 + 0x44))[*(s16 *)(arg1 + 0x58)], pp);
     Trail_VecSub(pp, &(*(Vec_E1D48 **)(arg1 + 0x44))[prev], &v);
     Trail_VecNormalize(&v, &out);
     Trail_VecCross(&out, pup, &v);
