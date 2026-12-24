@@ -33,7 +33,7 @@ extern u32 lbl_801FFDC0;
 extern u8 *lbl_801FFDC4;
 extern s32 fn_801375C0(void);
 extern void *fn_80137DF8(u32);
-extern void fn_800F7DF8(void *);
+extern void fn_800F7DF8();
 extern void fn_8012F56C(void);
 extern void fn_8012F5A4(s32, s32, s32);
 extern void DCFlushRange(void *, u32);
@@ -41,9 +41,8 @@ extern void DCFlushRangeNoSync(void *, u32);
 extern void DCInvalidateRange(void *, u32);
 extern void *memset(void *, int, u32);
 s32 fn_8012F1E4(u8 arg0, u8 arg1, u32 arg2) {
-    u32 i;
+    s32 i;
     u32 addr;
-    u32 n;
     u32 t;
     Fn8012F1E4Ent *e;
     lbl_801FFDFD = arg0;
@@ -65,36 +64,36 @@ s32 fn_8012F1E4(u8 arg0, u8 arg1, u32 arg2) {
                 if (t != 0) {
                     DCInvalidateRange((void *)lbl_801FFDC0, lbl_801FFDFD << 6);
                     addr = lbl_801FFDC0;
-                    for (i = 0; i < lbl_801FFDFD; i++) {
-#define O (i * 0xF0)
-                        lbl_801FFDC4[O + 0xE8] = 0;
-                        lbl_801FFDC4[O + 0xE9] = 0;
-                        lbl_801FFDC4[O + 0xE4] = 0xFF;
-                        lbl_801FFDC4[O + 0xE5] = 0xFF;
-                        lbl_801FFDC4[O + 0xE6] = 0xFF;
-                        lbl_801FFDC4[O + 0xE7] = 0xFF;
-                        *(void **)(lbl_801FFDC4 + O) = fn_80137DF8(0xBA);
-                        memset(*(void **)(lbl_801FFDC4 + O), 0, 0xBA);
-                        *(void **)(lbl_801FFDC4 + (O + 4)) = fn_80137DF8(0x80);
-                        *(u16 *)(*(u32 *)(lbl_801FFDC4 + O) + 4) = *(u32 *)(lbl_801FFDC4 + O) >> 16;
-                        *(u16 *)(*(u32 *)(lbl_801FFDC4 + O) + 6) = *(u32 *)(lbl_801FFDC4 + O);
-                        *(u16 *)(*(u32 *)(lbl_801FFDC4 + O) + 0x4E) = *(u32 *)(lbl_801FFDC4 + O + 4) >> 16;
-                        *(u16 *)(*(u32 *)(lbl_801FFDC4 + O) + 0x50) = *(u32 *)(lbl_801FFDC4 + O + 4);
-                        *(u16 *)(*(u32 *)(lbl_801FFDC4 + O) + 0x38) = addr >> 16;
-                        *(u16 *)(*(u32 *)(lbl_801FFDC4 + O) + 0x3A) = addr;
-                        *(u32 *)(lbl_801FFDC4 + (O + 8)) = addr;
+                    for (i = 0; (u32)i < lbl_801FFDFD; i++) {
+#define V (((Fn8012F1E4Voice *)lbl_801FFDC4)[i])
+                        V.bE8 = 0;
+                        V.bE9 = 0;
+                        V.bE4 = 0xFF;
+                        V.bE5 = 0xFF;
+                        V.bE6 = 0xFF;
+                        V.bE7 = 0xFF;
+                        V.p0 = fn_80137DF8(0xBA);
+                        memset(V.p0, 0, 0xBA);
+                        V.p4 = fn_80137DF8(0x80);
+                        V.p0[2] = (u32)V.p0 >> 16;
+                        V.p0[3] = (u32)V.p0;
+                        V.p0[0x27] = (u32)V.p4 >> 16;
+                        V.p0[0x28] = (u32)V.p4;
+                        V.p0[0x1C] = addr >> 16;
+                        V.p0[0x1D] = addr;
+                        V.addr = addr;
                         addr += 0x40;
-                        fn_800F7DF8(*(void **)(lbl_801FFDC4 + O));
-                        *(u32 *)(lbl_801FFDC4 + (O + 0x24)) = 0;
-                        *(u32 *)(lbl_801FFDC4 + (O + 0x28)) = 0;
-                        *(u32 *)(lbl_801FFDC4 + (O + 0x2C)) = 0;
-                        *(u32 *)(lbl_801FFDC4 + (O + 0x30)) = 0;
-                        *(u32 *)(lbl_801FFDC4 + (O + 0x34)) = 0;
+                        fn_800F7DF8(V.p0);
+                        V.w24 = 0;
+                        V.w28 = 0;
+                        V.w2C = 0;
+                        V.w30 = 0;
+                        V.w34 = 0;
+#undef V
                     }
                     e = lbl_801EFB48;
-                    for (n = 0; n < lbl_801FFDFC; n++, e++) {
-                        u32 z = 0;
-                        e->b50 = z;
+                    for (i = 0; (u32)i < lbl_801FFDFC; i++, e++) {
+                        e->b50 = 0;
                         t = (u32)fn_80137DF8(0x36);
                         e->p0 = (u8 *)t;
                         if (t == 0) return 0;
@@ -111,15 +110,9 @@ s32 fn_8012F1E4(u8 arg0, u8 arg1, u32 arg2) {
                         e->p40 = e->p3C + 0x780;
                         e->p44 = e->p40 + 0x780;
                         memset(e->p0, 0, 0x36);
-                        e->wC = z;
-                        e->w8 = z;
-                        e->w4 = z;
-                        e->w18 = z;
-                        e->w14 = z;
-                        e->w10 = z;
-                        e->w24 = z;
-                        e->w20 = z;
-                        e->w1C = z;
+                        e->w4 = e->w8 = e->wC = 0;
+                        e->w10 = e->w14 = e->w18 = 0;
+                        e->w1C = e->w20 = e->w24 = 0;
                         DCFlushRangeNoSync(e->p0, 0x36);
                     }
                     fn_8012F5A4(0, 1, arg2 != 0);
