@@ -19,8 +19,8 @@ void OSInitMessageQueue(MQ *mq, void *msgArray, s32 msgCount) {
     OSInitThreadQueue(&mq->q0);
     OSInitThreadQueue(&mq->q1);
     mq->msgArray = msgArray;
-    mq->firstIndex = 0;
     mq->msgCount = msgCount;
+    mq->firstIndex = 0;
     mq->usedCount = 0;
 }
 
