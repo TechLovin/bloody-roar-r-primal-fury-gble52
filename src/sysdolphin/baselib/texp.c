@@ -348,7 +348,7 @@ void HSD_TExpColorOp(s32 *arg0, u32 arg1, s8 arg2, s8 arg3, u8 arg4) {
         kind = *arg0;
     }
     if (kind != 1) {
-        __assert(&lbl_801FF370, 0x19B, lbl_801A77F0);
+        __assert(&lbl_801FF370, 0x19B, "HSD_TExpGetType(texp) == HSD_TE_TEV");
     }
     ((u8 *)arg0)[0xD] = arg1;
     if (arg4 != 0) {
