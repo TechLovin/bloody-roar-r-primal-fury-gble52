@@ -436,50 +436,62 @@ static inline f32 (*robj_getJObjMtx(RObjJObj *jobj))[4] {
     return jobj->mtx;
 }
 
-void fn_80154D3C(void *node0, s32 arg1, Cb801551AC cb) {
-    extern char lbl_801FF258, lbl_801FF260, lbl_801FF268, lbl_801FF270;
+/* inlined copy of HSD_RObjGetByType */
+static inline N7BC *robj_getByType(N7BC *robj, u32 type, u32 id) {
+    if (robj == NULL) {
+        return NULL;
+    }
+    while (robj != NULL) {
+        u32 flags = robj->f4;
+        s32 active;
+        if (flags & 0x80000000) {
+            active = 1;
+        } else {
+            active = 0;
+        }
+        if (active != 0 && (flags & 0x70000000) == type) {
+            if (id == 0 || id == (flags & 0x0FFFFFFF)) {
+                return robj;
+            }
+        }
+        robj = robj->next;
+    }
+    return NULL;
+}
+
+void fn_80154D3C(void *robj, s32 obj, Cb801551AC cb) {
+    extern char lbl_801FF258, lbl_801FF270;
     extern s32 lbl_801A6D74[];
-    extern void fn_80094694(u8 *);
-    extern void PSMTXCopy(u8 *, f32 *);
-    extern f32 PSVECMag(f32 *);
-    u8 *obj;
-    f32 m[12];
-    f32 v[4];
+    extern void PSMTXCopy(void *, void *);
+    extern f32 PSVECMag(void *);
+    RObjJObj *jobj = (RObjJObj *)obj;
+    N7BC *ref;
+    f32 mtx[3][4];
+    V154BD4 v;
+    f32 len;
     s32 i;
-    Nd154 *p;
-    Nd154 *node = (Nd154 *)node0;
-    if (arg1 == 0) {
+
+    if (jobj == NULL) {
         __assert(&lbl_801FF258, 0x276, &lbl_801FF270);
     }
-    p = NULL;
-    if (node != NULL) {
-        p = find154(node);
-    }
-    if (p != NULL) {
-        obj = p->obj;
-        if (obj == NULL) {
-            __assert(&lbl_801FF260, 0x476, &lbl_801FF268);
-        }
-        fn_80094694(obj);
-        PSMTXCopy(obj + 0x44, m);
+    ref = HSD_RObjGetByType(robj, 0x10000000, 4);
+    if (ref != NULL) {
+        PSMTXCopy(robj_getJObjMtx((RObjJObj *)ref->obj), mtx);
         for (i = 0; i < 3; i++) {
-            f32 len, s;
-            f32 *a = (f32 *)(arg1 + i * 4);
-            v[0] = m[i];
-            v[1] = m[i + 4];
-            v[2] = m[i + 8];
-            len = PSVECMag(v);
-            if (len > 1.0E-10f) {
+            v.x = mtx[0][i];
+            v.y = mtx[1][i];
+            v.z = mtx[2][i];
+            len = PSVECMag(&v);
+            if (len > 1e-10f) {
                 len = 1.0f / len;
             }
-            s = sqrt_154(a[0x54 / 4] * a[0x54 / 4] + a[0x44 / 4] * a[0x44 / 4] + a[0x64 / 4] * a[0x64 / 4]);
-            len = len * s;
-            v[0] *= len;
-            v[1] *= len;
-            v[2] *= len;
-            cb(arg1, lbl_801A6D74[i], v);
+            len *= sqrt_154(jobj->mtx[1][i] * jobj->mtx[1][i] + jobj->mtx[0][i] * jobj->mtx[0][i] + jobj->mtx[2][i] * jobj->mtx[2][i]);
+            v.x *= len;
+            v.y *= len;
+            v.z *= len;
+            cb(obj, lbl_801A6D74[i], &v);
         }
-        cb(arg1, 0x37, NULL);
+        cb(obj, 0x37, NULL);
     }
 }
 
