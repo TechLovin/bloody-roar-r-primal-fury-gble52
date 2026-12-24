@@ -564,7 +564,7 @@ void HSD_TObjSetupVolatileTev(Node8013A978 *node) {
     }
 }
 
-void MakeColorGenTExp(int a1, char *obj, int *out1, int *out2, int a5) {
+void MakeColorGenTExp(int a1, char *obj, int *out1, int *out2, int a5, int flag) {
     extern int HSD_TExpTev(int);
     extern void HSD_TExpOrder(int, void *, int);
     extern int HSD_TExpCnst(void *, int, int, int);
@@ -605,14 +605,14 @@ void MakeColorGenTExp(int a1, char *obj, int *out1, int *out2, int a5) {
         case 0x45: has88 = 1; break;
         }
     }
-    if (has80) v80 = HSD_TExpCnst(tev->konst, 1, 0, a5);
+    if (has80) v80 = HSD_TExpCnst(&(*(TObjTev **)(obj + 0xA8))->konst[0], 1, 0, a5);
     if (has81) v81 = HSD_TExpCnst(&(*(TObjTev **)(obj + 0xA8))->konst[0], 6, 0, a5);
     if (has82) v82 = HSD_TExpCnst(&(*(TObjTev **)(obj + 0xA8))->konst[1], 6, 0, a5);
     if (has83) v83 = HSD_TExpCnst(&(*(TObjTev **)(obj + 0xA8))->konst[2], 6, 0, a5);
     if (has84) v84 = HSD_TExpCnst(&(*(TObjTev **)(obj + 0xA8))->konst[3], 6, 0, a5);
-    if (has85) v85 = HSD_TExpCnst((*(TObjTev **)(obj + 0xA8))->tev0, 1, 0, a5);
+    if (has85) v85 = HSD_TExpCnst(&(*(TObjTev **)(obj + 0xA8))->tev0[0], 1, 0, a5);
     if (has86) v86 = HSD_TExpCnst(&(*(TObjTev **)(obj + 0xA8))->tev0[3], 6, 0, a5);
-    if (has87) v87 = HSD_TExpCnst((*(TObjTev **)(obj + 0xA8))->tev1, 1, 0, a5);
+    if (has87) v87 = HSD_TExpCnst(&(*(TObjTev **)(obj + 0xA8))->tev1[0], 1, 0, a5);
     if (has88) v88 = HSD_TExpCnst(&(*(TObjTev **)(obj + 0xA8))->tev1[3], 6, 0, a5);
     h = HSD_TExpTev(a5);
     HSD_TExpOrder(h, obj, 0xFF);
@@ -672,7 +672,7 @@ void MakeColorGenTExp(int a1, char *obj, int *out1, int *out2, int a5) {
     if (tev->active & 0x80000000) {
         int types[4];
         int vals[4];
-        u8 *in = tev->alpha_in;
+        in = tev->alpha_in;
         for (i = 0; i < 4; i++) {
             switch (in[i]) {
             case 7: types[i] = 7; vals[i] = 0; break;
