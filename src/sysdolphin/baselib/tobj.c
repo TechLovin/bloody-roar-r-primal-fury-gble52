@@ -344,7 +344,7 @@ s32 HSD_TexMapID2PTTexMtx(u32 arg0) {
     case 6: return 0x52;
     case 7: return 0x55;
     }
-    HSD_Panic(&lbl_801FF048, 0x249, lbl_801A5580);
+    HSD_Panic(&lbl_801FF048, 0x249, "unexpected texmap id.\n");
     return 0;
 }
 
