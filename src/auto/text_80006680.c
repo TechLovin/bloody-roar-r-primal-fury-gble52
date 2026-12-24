@@ -50820,6 +50820,7 @@ void fn_800915B8(F915Obj *obj) {
     fn_8011D8A4(d->str40, 0x20);
     fn_8013D240(-1);
 }
+#pragma opt_propagation reset
 
 void fn_80091948(void *arg0) {
     extern void fn_80102FE4(void *, void *, void *);
