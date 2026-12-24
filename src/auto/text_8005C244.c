@@ -2372,27 +2372,7 @@ s32 fn_80067554(void *p) {
     return 0;
 }
 
-/* Option menu data; the tables describe its rows from top to bottom. */
-typedef struct OptionMenuData {
-    s16 values[0x3A];
-    s16 saved[0x3A];
-    s16 unkE8[10];
-    s32 textAlpha[11];
-    s32 height[11];
-    s32 textY[11];
-    s32 barY[11];
-    s32 barAlpha[11];
-} OptionMenuData;
-
-#define OPTION_MENU ((OptionMenuData *)lbl_801AC6B0)
-
 /* Option menu rows from top to bottom, 11 entries each. */
-#define ROW_TEXT_ALPHA ((s32 *)((u8 *)lbl_801AC6B0 + 0xFC))
-#define ROW_HEIGHT ((s32 *)((u8 *)lbl_801AC6B0 + 0x128))
-#define ROW_TEXT_Y ((s32 *)((u8 *)lbl_801AC6B0 + 0x154))
-#define ROW_BAR_Y ((s32 *)((u8 *)lbl_801AC6B0 + 0x180))
-#define ROW_BAR_ALPHA ((s32 *)((u8 *)lbl_801AC6B0 + 0x1AC))
-
 #define TEXT_ALPHA(i) RT[0xFC / 4 + (i)]
 #define ROW_H(i) RT[0x128 / 4 + (i)]
 #define TEXT_Y(i) RT[0x154 / 4 + (i)]
