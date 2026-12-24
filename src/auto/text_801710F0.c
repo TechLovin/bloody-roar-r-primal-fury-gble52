@@ -1984,8 +1984,73 @@ void fn_80176BD4(Fn176Ctx **arg0, Fn176Plane *planes) {
     }
 }
 
+static inline void MCPlanes_Reset(Fn171450Ent *ent, Fn176Plane *planes, s32 present) {
+    s32 i;
+    for (i = 0; i < 3; i++) {
+        planes[i].rowPos = present;
+        planes[i].buf = planes[i].rowBuf = ent[i].buf;
+        present += ent[i].u2C;
+    }
+}
+
+static inline void MCPlanes_SetTop(Fn176Plane *planes) {
+    s32 i;
+    for (i = 0; i < 3; i++) {
+        planes[i].pos = planes[i].rowPos;
+    }
+}
+
+static inline void MCPlanes_SetRef(Fn176Plane *planes, s32 ref) {
+    s32 i;
+    for (i = 0; i < 3; i++) {
+        planes[i].ref = planes[i].refs[ref];
+    }
+}
+
+static inline void MCPlanes_NextBlock(Fn176Plane *planes) {
+    s32 i;
+    for (i = 0; i < 3; i++) {
+        planes[i].pos += planes[i].colPosStep;
+        planes[i].buf += planes[i].colBufStep * 2;
+    }
+}
+
+static inline void MCPlanes_NextRow(Fn176Plane *planes) {
+    s32 i;
+    for (i = 0; i < 3; i++) {
+        planes[i].rowPos += planes[i].rowPosStep;
+        planes[i].rowBuf += planes[i].rowBufStep * 2;
+        planes[i].buf = planes[i].rowBuf;
+    }
+}
+
+static inline s32 BitReader_DecodeCall(BitReader *r) {
+    HuffTree *tree = (HuffTree *)r->tree;
+    s32 idx = tree->root;
+    while (idx >= 0x100) {
+        idx = tree->child[fn_80171C50(r)][idx];
+    }
+    return tree->child[0][idx];
+}
+
+static inline s32 BitReader_AddMotion(s32 mv, BitReader *r, s32 bits) {
+    s32 limit = 1 << (bits + 5);
+    s32 delta = BitReader_DecodeCall(r) << bits;
+    s32 i;
+    for (i = bits - 1; i >= 0; i--) {
+        delta += BitReader_GetBit(r) << i;
+    }
+    mv += delta;
+    if (mv >= limit) {
+        mv -= limit * 2;
+    } else if (mv < -limit) {
+        mv += limit * 2;
+    }
+    return mv;
+}
+
 #pragma push
-#pragma dont_inline on
+#pragma auto_inline off
 void fn_80177004(void *arg0, s32 arg1, s32 arg2, s32 arg3) {
     u8 *c = *(u8 **)arg0;
     struct { u8 pre[0x50]; S8 s; } T;
