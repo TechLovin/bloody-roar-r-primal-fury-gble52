@@ -112,17 +112,39 @@ void HSD_FObjRemoveAll(void **arg0) {
         }
     }
 }
-int HSD_FObjSetState(unsigned char *arg0, int arg1) {
-    if (arg0 != NULL) {
-        arg0[0x10] = (arg0[0x10] & 0xF0) | (arg1 & 0xF);
+typedef struct HSD_FObj {
+    struct HSD_FObj *next;
+    u8 *ad;
+    u8 *ad_head;
+    u32 length;
+    u8 flags;
+    u8 op;
+    u8 op_intrp;
+    u8 obj_type;
+    u8 frac_value;
+    u8 frac_slope;
+    u16 nb_pack;
+    s16 startframe;
+    u16 fterm;
+    f32 time;
+    f32 p0;
+    f32 p1;
+    f32 d0;
+    f32 d1;
+} HSD_FObj;
+u32 HSD_FObjSetState(void *arg0, u32 state) {
+    HSD_FObj *fobj = arg0;
+    if (fobj != NULL) {
+        fobj->flags = (fobj->flags & 0xF0) | (state & 0xF);
     }
-    return arg1;
+    return state;
 }
-s32 HSD_FObjGetState(void *arg0) {
-    if (arg0 == NULL) {
+u32 HSD_FObjGetState(void *arg0) {
+    HSD_FObj *fobj = arg0;
+    if (fobj == NULL) {
         return 0;
     }
-    return M2C_FIELD(arg0, u8 *, 0x10) & 0xF;
+    return fobj->flags & 0xF;
 }
 void HSD_FObjReqAnimAll(Node145A40 *p, f32 arg) {
     if (p != NULL) {
