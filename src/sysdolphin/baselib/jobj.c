@@ -1583,23 +1583,21 @@ struct HSD_Obj {
     /* 0x06 */ u16 ref_count_individual;
 };
 
-static inline BOOL ref_DEC(u16 *count) {
-    u16 cur = *count;
+static inline BOOL ref_DEC(void *o) {
     BOOL ret;
-    if ((ret = (cur == 0xFFFF))) {
+    if ((ret = (M2C_FIELD(o, u16 *, 4) == 0xFFFF))) {
         return ret;
     }
-    *count = cur - 1;
-    return cur == 0;
+    return M2C_FIELD(o, u16 *, 4)-- == 0;
 }
 
-static inline BOOL iref_DEC(u16 *count) {
+static inline BOOL iref_DEC(void *o) {
     BOOL ret;
-    if ((ret = (*count == 0))) {
+    if ((ret = (M2C_FIELD(o, u16 *, 6) == 0))) {
         return ret;
     }
-    *count -= 1;
-    return *count == 0;
+    M2C_FIELD(o, u16 *, 6) -= 1;
+    return M2C_FIELD(o, u16 *, 6) == 0;
 }
 
 static inline void hsdDelete(HSD_Obj *o) {
@@ -1616,6 +1614,7 @@ void HSD_JObjSetCurrent(void *arg0) {
     HSD_Obj *jobj = arg0;
     HSD_Obj *o;
     u16 *iref;
+    u16 count;
 
     if (jobj != NULL) {
         jobj->ref_count++;
@@ -1626,10 +1625,11 @@ void HSD_JObjSetCurrent(void *arg0) {
     if ((o = lbl_801FFF3C) != NULL) {
         if (ref_DEC(&o->ref_count)) {
             iref = &o->ref_count_individual;
-            if (*iref - 1 < 0) {
+            count = *iref;
+            if (count - 1 < 0) {
                 hsdDelete(o);
             } else {
-                *iref += 1;
+                *iref = count + 1;
                 if (*iref == 0) {
                     __assert(base + 0x1E0, 0x9E, base + 0x214);
                 }
