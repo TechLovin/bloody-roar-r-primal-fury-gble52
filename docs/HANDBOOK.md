@@ -24,7 +24,7 @@ Facts were measured on 24 December 2026 unless a date is given.
 
 ## 1. Where the project stands
 
-2987 of 3938 functions match, 41.1% of the bytes. 290 of 509 files are linked from source. The functions left are
+2987 of 3938 functions match, 41.1% of the bytes. 299 of 564 files are linked from source. The functions left are
 mostly the larger ones, and two thirds of them are in the game itself.
 
 The Dolphin SDK, C library, runtime and debugger stub have their own folders. The game was one file of 81,000 lines until
@@ -33,8 +33,9 @@ The Dolphin SDK, C library, runtime and debugger stub have their own folders. Th
 
 The cuts come from the constants each file keeps for itself: when the same constant is stored twice, a new file has
 begun. That proves there are at least 72 files, but it usually narrows a boundary to a few functions rather than one
-exact spot, and it cannot rule out more files. The table says how certain each boundary is. sysdolphin is still one
-file, `src/auto/text_801391C8.c`.
+exact spot, and it cannot rule out more files. The table says how certain each boundary is. sysdolphin was
+split the same way into 55 files, listed in [`sysdolphin_files.tsv`](sysdolphin_files.tsv). There the error checks name
+39 of them, so its boundaries are much more certain. Its last file is not HAL's: it is a video decoder.
 
 ## 2. Working on the project
 
@@ -85,7 +86,8 @@ One logical change per commit, with the build checked. Never commit anything fro
 | `0x800F06AC–0x800F5998` | MetroTRK, the debugger stub | 1% |
 | `0x800F5998–0x8011E9C0` | Nintendo's Dolphin SDK | 11% |
 | `0x8011E9C0–0x801391C8` | a sound driver, probably MusyX | 7% |
-| `0x801391C8–0x80178840` | HAL's sysdolphin library, then some unidentified code | 17% |
+| `0x801391C8–0x801710F0` | HAL's sysdolphin library | 15% |
+| `0x801710F0–0x80178840` | a video decoder, probably HVQM4 | 2% |
 
 So more than a third of the "game" is libraries, and most of that exists as source elsewhere.
 
@@ -110,9 +112,9 @@ instruction by instruction. Rows marked `size-run` are only candidates.
 
 ## 4. The plan
 
-1. **Give the libraries their own compiler settings.** Done, except sysdolphin.
+1. **Give the libraries their own compiler settings.** Done; the video decoder's are not proven.
 2. **Import the shared libraries from Gauntlet.** Done. 46 functions in that range are left; `AGENTS.md` lists them.
-3. **Split the game and sysdolphin into original files.** The game is done; sysdolphin is next. Error checks give file names and approximate positions.
+3. **Split the game and sysdolphin into original files.** Done. Error checks give file names and approximate positions.
    Each original file also has its own pool of constants, so a repeated constant marks a boundary.
 4. **Keep matching the game code,** now in files of sensible size with shared headers.
 5. **Clean up,** as Gauntlet did, once everything matches.

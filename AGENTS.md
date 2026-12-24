@@ -50,8 +50,8 @@ decomp.wtf helper agents edit `src/` and commit straight to `main`, often severa
 | `0x800F5998–0x8011E9C0` | Dolphin SDK: `src/dolphin`. No AX found | GC/1.2.5n, `cflags_dolphin` (`-fp_contract off`); SI/EXI `cflags_inline1` | functions identical to GDL's; `GXPixel.c` and `mtx.c` need `-fp_contract off`, nothing needs it on |
 | `0x801125C4–0x80116B30` | 66 functions inside the SDK range, not identified: `src/auto/text_801125C4.c` | GC/1.2.5n | most improved or matched with this version |
 | `0x8011EB90–0x801391C8` | sound driver, probably MusyX (`GUESS`) | GC/1.2.5, `cflags_sound` (`-Cpp_exceptions on`) | every framed function has an `extab` entry; with the flag 130+ units link byte for byte, without it none that has `extab` does |
-| `0x801391C8–0x80170798` | HAL sysdolphin (`HSD_*`), as in Super Smash Bros. Melee | GC/1.2.5 likely | assert file names (`jobj.c`, `gobjproc.c`, ...); mixed epilogues rule out 1.2.5n |
-| `0x80170798–0x80178840` | rest of sysdolphin (`pslist.c` at `0x80170B7C`), then unidentified code | open | assert string |
+| `0x801391C8–0x801710F0` | HAL sysdolphin (`HSD_*`), as in Super Smash Bros. Melee: 54 units listed in `docs/sysdolphin_files.tsv` | GC/1.2.5 | assert file names (`jobj.c`, `gobjproc.c`, ...); nine units link byte for byte with it, mixed epilogues rule out 1.2.5n |
+| `0x801710F0–0x8017882C` | video decoder, probably HVQM4 (`GUESS`): `src/auto/text_801710F0.c` | GC/1.2.5 likely | bit readers, own `.bss`, no sysdolphin calls; only `exhvqm4read.c` calls it |
 
 `configure.py` has one library per row above; the game and sysdolphin units share the `game` library (GC/1.2.5, `cflags_base`).
 
@@ -100,9 +100,9 @@ After about four compiles without improvement, release the function with a note:
 
 | ID | Task | Done when |
 |---|---|---|
-| S1 | Library compilers | done 2026-12-24 for runtime, MSL, MetroTRK, SDK and sound driver; open: sysdolphin and the code after it |
+| S1 | Library compilers | done 2026-12-24 for runtime, MSL, MetroTRK, SDK, sound driver and sysdolphin; open: the video decoder |
 | S2 | Import libraries | done 2026-12-24 for all `code` rows. Open: the units in `src/auto/` between `0x800EBEF4` and `0x8011EB90` (below) |
-| S3 | Split the game and sysdolphin | game done 2026-12-24 as far as the evidence goes (below); open: sysdolphin, `src/auto/text_801391C8.c` |
+| S3 | Split the game and sysdolphin | done 2026-12-24 as far as the evidence goes (below) |
 | S4 | Leave `src/auto/` | every unit has a path from §6 |
 
 **S1/S2 result.** 2,456 → 2,985 functions and 491,884 → 626,212 bytes matched; 289 of 438 units linked from source. 1.2.5n was chosen because all 451 framed SDK functions checked have its `mtlr`/`addi r1` order.
@@ -129,6 +129,9 @@ To link a finished unit: `Matching` in `configure.py`, then `ninja` must print `
 - `#pragma X reset` undoes only the last setting of X, not all of them. Settings leaked through the old file this way; removing them raised 91 functions.
 - `fn_80023E8C` is inlined into another unit (`text_8003D61C.c` has a copy, marked `GUESS`), so it probably came from a header.
 
+**S3 result, sysdolphin.** `text_801391C8.c` became 55 units (`docs/sysdolphin_files.tsv`): 39 named by asserts, 10 by function sizes that match Melee's (marked `GUESS` in the file), 6 unnamed. The names and the constant pools are independent and never contradict each other. Of the 54 starts, 26 are exact and the rest have 2 to 9 choices, except three with `content` evidence only, placed by what the code does: `0x8016155C` (assert and panic code), `0x801616E4` and `0x801710F0`.
+- Library names in `library_functions.tsv` are not applied to the functions yet. Renaming them needs P14.
+
 **S3 evidence for boundaries**, strongest first:
 1. Assert file names (`__FILE__`) and the functions using them. Game: `gl_tex.c`, `gl_shad.c` (`0x8001AF94`), `ochi_put.c`, `d_put.c` (`0x800A497C`), `mc_main.c` (`0x800C5158`), `saho_par.c`, `eft_main.c` (`0x800C9E4C`), `exhvqm4read.c` (`0x800EB2C0`). sysdolphin has 40.
 2. Header assert strings (`jobj.h`, `objalloc.h`, `shadow.h`): each file that inlines from the header gets its own copy, so each copy is a different file.
@@ -136,7 +139,7 @@ To link a finished unit: `Matching` in `configure.py`, then `ninja` must print `
 4. `.data`, `.sdata`, `.bss` and `extab` run in the same file order as `.text`.
 End each section where its data ends, not at the next unit's alignment.
 
-sysdolphin: doldecomp/melee publishes matching source for this library, but no licence was found in it. Use it as a reference for names and boundaries; ask the user before copying source. It builds sysdolphin with 1.2.5n; this game's copy does not look like that, and it may be another library version.
+sysdolphin source: doldecomp/melee publishes matching source for this library, but no licence was found in it. Use it as a reference for names and boundaries; ask the user before copying source. It builds sysdolphin with 1.2.5n; this game's copy does not look like that, and it may be another library version.
 
 ## 6. Target layout
 
@@ -182,7 +185,7 @@ grep -rhoE '\blbl_[0-9A-F]{8}\b' src | sort -u | wc -l
 grep -rn GUESS src | wc -l
 ls src/auto | wc -l
 ```
-After the game split, 2026-12-24: 10,151 externs (each new unit repeats the ones it needs), 1,717 pragma lines by the command above (1,214 of them came with the MetroTRK source), 1,724 `M2C_*` uses, 1 `GUESS`, 351 units in `src/auto`; 2,987 of 3,938 functions and 41.1% of code matched, 12.5% linked (290 of 509 units). Left: 609 game functions, 195 sysdolphin and later, 101 sound driver, 46 in the library range.
+After both splits, 2026-12-24: 10,405 externs (each new unit repeats the ones it needs), 1,709 pragma lines by the command above (1,214 of them came with the MetroTRK source), 1,734 `M2C_*` uses, 17 `GUESS`, 358 units in `src/auto`; 2,987 of 3,938 functions and 41.1% of code matched, 12.9% linked (299 of 564 units). Left: 609 game functions, 195 sysdolphin and later, 101 sound driver, 46 in the library range.
 
 ## 9. After 100%
 
