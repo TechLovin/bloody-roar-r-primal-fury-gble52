@@ -74,14 +74,19 @@ typedef struct MenuSprites {
     u32 flags;
 } MenuSprites;
 
+static inline s32 MenuSprite_RowOffset(s32 height, s32 line, s32 space) {
+    s32 offset = height * line - 12;
+    return offset + space;
+}
+
 /* row placement: the wide layout starts one line lower than the others */
-#define MENU_SPRITE_ROW(p, row)                                         \
-    if (menu->flags & 1) {                                              \
-        (p)->h = 0x14;                                                  \
-        (p)->y = (y + ((p)->h * ((row) + 1) - 12 + gap * (row))) << 16; \
-    } else {                                                            \
-        (p)->h = 0x18;                                                  \
-        (p)->y = (y + ((p)->h * (row) - 12 + gap * (row))) << 16;       \
+#define MENU_SPRITE_ROW(p, row)                                                       \
+    if (menu->flags & 1) {                                                            \
+        (p)->h = 0x14;                                                                \
+        (p)->y = (y + MenuSprite_RowOffset((p)->h, (row) + 1, gap * (row))) << 16;    \
+    } else {                                                                          \
+        (p)->h = 0x18;                                                                \
+        (p)->y = (y + MenuSprite_RowOffset((p)->h, (row), gap * (row))) << 16;        \
     }
 
 struct G801A8D78 { char pad[0x60]; int unk60; };
