@@ -1059,10 +1059,12 @@ static inline void debugCam_getRight(DebugCam *cam, V3_92294 *right) {
 static inline void debugCam_zoom(DebugCam *cam, f32 amount) {
     void PSVECSubtract(void *, void *, void *);
     V3_92294 dir;
+    f32 dist;
     if (0.0f != amount) {
         PSVECSubtract(&cam->interest, &cam->eye, &dir);
         PSVECNormalize(&dir, &dir);
-        PSVECScale(&dir, &dir, debugCam_getDistance(cam) * (1.0f - 0.1f * amount));
+        dist = debugCam_getDistance(cam);
+        PSVECScale(&dir, &dir, dist * (1.0f - 0.1f * amount));
         PSVECSubtract(&cam->interest, &dir, &cam->eye);
     }
 }
