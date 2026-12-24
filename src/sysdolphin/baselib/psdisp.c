@@ -48,7 +48,7 @@ void calcTornadoLastPos(u8 *arg0, f32 *arg1, f32 *arg2, f32 *arg3) {
     f32 tanf(f32);
     f32 cos(f32);
     f32 sin(f32);
-    f32 sx, dy, dz, mag, c0, c1, s0, s1, a, b, t5, t6;
+    f32 dz, mag, sx, dy, c0, c1, s0, s1, b, t5, t6;
     u8 *p;
 
     p = *(u8 **)(arg0 + 0x88);
@@ -64,16 +64,8 @@ void calcTornadoLastPos(u8 *arg0, f32 *arg1, f32 *arg2, f32 *arg3) {
     s1 = cos(*(f32 *)(arg0 + 0x3C));
     dz = *(f32 *)(arg0 + 0x34) - *(f32 *)(p + 0x60);
     dy = *(f32 *)(arg0 + 0x2C) - *(f32 *)(p + 0x3C);
-    if (*(f32 *)(p + 0x48) < 0.0f) {
-        mag = -*(f32 *)(p + 0x48);
-    } else {
-        mag = *(f32 *)(p + 0x48);
-    }
-    a = *(f32 *)(p + 0x4C);
-    if (a < 0.0f) {
-        a = -a;
-    }
-    mag += dz * tanf(a);
+    mag = absf(*(f32 *)(p + 0x48));
+    mag += dz * tanf(absf(*(f32 *)(p + 0x4C)));
     mag *= *(f32 *)(arg0 + 0x30);
     sx = mag * cos(dy);
     t6 = mag * sin(dy);
