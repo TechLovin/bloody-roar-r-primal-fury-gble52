@@ -96,6 +96,11 @@ static inline f32 scrAbs(f32 v) {
     return v;
 }
 
+/* 8-bit argument of a script command word. */
+static inline s16 scrGetArg(u32 cmd) {
+    return (u8)(cmd >> 8);
+}
+
 /* Address of script data at an offset. */
 static inline s32 scrGetData(ScrVm *vm, u32 offset) {
     return vm->owner->data + offset;
@@ -135,51 +140,45 @@ u32 *fn_80076B40(ScrVm *vm, ScrThread *thread, u32 *p) {
     s32 *a;
     s32 *b;
     s32 *c;
+    u32 w;
+    s32 arg;
+    u32 flags;
+    u32 *cur;
+    ScrModel *model;
+    ScrMat *mat;
+    ScrMat *mats;
+    f32 *key;
+    s32 n;
 
-    switch ((u8)(*p >> 16)) {
-    case 0: {
-        ScrModel *model;
+    w = *p;
+    switch ((u8)(w >> 16)) {
+    case 0:
         p = fn_8006CC18(vm, thread, &a, p);
-        model = (ScrModel *)*a;
-        fn_800BB9A0(model);
+        fn_800BB9A0((ScrModel *)*a);
         break;
-    }
-    case 1: {
-        ScrModel *model;
+    case 1:
         p = fn_8006CC18(vm, thread, &a, p);
-        model = (ScrModel *)*a;
-        fn_800BBA1C(model);
+        fn_800BBA1C((ScrModel *)*a);
         break;
-    }
-    case 2: {
-        ScrModel *model;
+    case 2:
         p = fn_8006CC18(vm, thread, &a, p);
-        model = (ScrModel *)*a;
-        fn_800B7428(model, vm->owner->data + p[1], p[0], 1);
+        fn_800B7428((ScrModel *)*a, scrGetData(vm, p[1]), p[0], 1);
         p += 2;
         break;
-    }
-    case 3: {
-        ScrModel *model;
+    case 3:
         p = fn_8006CDC0(vm, thread, &a, &b, p);
-        model = (ScrModel *)*a;
-        fn_800BB1A8(model, *b);
+        fn_800BB1A8((ScrModel *)*a, *b);
         break;
-    }
-    case 4: {
-        ScrModel *model;
+    case 4:
         p = fn_8006CC18(vm, thread, &a, p);
-        model = (ScrModel *)*a;
-        if (model != NULL) {
-            fn_800B764C(model);
+        if ((ScrModel *)*a != NULL) {
+            fn_800B764C((ScrModel *)*a);
         }
         break;
-    }
-    case 8: {
-        ScrModel *model;
-        u32 flags;
-        s32 arg = (u8)(*p >> 8);
-        p = fn_8006CC18(vm, thread, &a, p);
+    case 8:
+        cur = p;
+        arg = (u8)(w >> 8);
+        p = fn_8006CC18(vm, thread, &a, cur);
         model = (ScrModel *)*a;
         flags = 0;
         if (arg & 1) {
@@ -188,15 +187,13 @@ u32 *fn_80076B40(ScrVm *vm, ScrThread *thread, u32 *p) {
         if (arg & 8) {
             flags |= 0x80000;
         }
-        fn_800BB47C(model, &model->unk104, vm->owner->data + p[0], flags | 0x4000);
+        fn_800BB47C(model, &model->unk104, scrGetData(vm, p[0]), flags | 0x4000);
         p += 1;
         break;
-    }
-    case 9: {
-        ScrModel *model;
-        u32 flags;
-        s32 arg = (u8)(*p >> 8);
-        p = fn_8006CC18(vm, thread, &a, p);
+    case 9:
+        cur = p;
+        arg = (u8)(w >> 8);
+        p = fn_8006CC18(vm, thread, &a, cur);
         model = (ScrModel *)*a;
         flags = 0x80000;
         if (arg & 1) {
@@ -205,13 +202,11 @@ u32 *fn_80076B40(ScrVm *vm, ScrThread *thread, u32 *p) {
         if (arg & 8) {
             flags |= 0x80000;
         }
-        fn_800BB47C(model, &model->unk108, vm->owner->data + p[0], flags | 0x4000);
+        fn_800BB47C(model, &model->unk108, scrGetData(vm, p[0]), flags | 0x4000);
         p += 1;
         break;
-    }
-    case 10: {
-        ScrModel *model;
-        s32 arg = (u8)(*p >> 8);
+    case 10:
+        arg = (u8)(w >> 8);
         if (arg > 2) {
             p = fn_8006CC18(vm, thread, &a, p);
             model = (ScrModel *)*a;
@@ -241,58 +236,38 @@ u32 *fn_80076B40(ScrVm *vm, ScrThread *thread, u32 *p) {
         }
         p += 2;
         break;
-    }
-    case 11: {
-        ScrModel *model;
-        ScrMat *mat;
+    case 11:
         p = fn_8006CC18(vm, thread, &a, p);
-        model = (ScrModel *)*a;
-        mat = &model->mats[p[0]];
-        mat->unk10 = vm->owner->data + p[1];
+        mat = &((ScrModel *)*a)->mats[p[0]];
+        mat->unk10 = scrGetData(vm, p[1]);
         mat->unk68 = 0;
         mat->unk34 = -1.0f;
         mat->unk38 = 30.0f;
         mat->unk3C = 1.0f;
         p += 2;
         break;
-    }
-    case 12: {
-        ScrModel *model;
+    case 12:
         p = fn_8006CDC0(vm, thread, &a, &c, p);
-        model = (ScrModel *)*a;
-        model->mats[p[0]].unk38 = *(f32 *)c;
+        ((ScrModel *)*a)->mats[p[0]].unk38 = *(f32 *)c;
         p += 1;
         break;
-    }
-    case 13: {
-        ScrModel *model;
+    case 13:
         p = fn_8006CDC0(vm, thread, &a, &c, p);
-        model = (ScrModel *)*a;
-        model->mats[p[0]].unk3C = *(f32 *)c;
+        ((ScrModel *)*a)->mats[p[0]].unk3C = *(f32 *)c;
         p += 1;
         break;
-    }
-    case 14: {
-        ScrModel *model;
-        ScrMat *mat;
-        s16 arg = (u8)(*p >> 8);
+    case 14:
         p = fn_8006CC18(vm, thread, &a, p);
-        model = (ScrModel *)*a;
-        mat = &model->mats[p[0]];
-        mat->unk66 = arg;
+        mat = &((ScrModel *)*a)->mats[p[0]];
+        mat->unk66 = (u8)(w >> 8);
         mat->unk34 = 0.0f;
         p += 1;
         break;
-    }
-    case 18: {
-        ScrModel *model;
-        ScrMat *mat;
-        s16 arg = (u8)(*p >> 8);
+    case 18:
         p = fn_8006CC18(vm, thread, &a, p);
-        model = (ScrModel *)*a;
-        mat = &model->mats[(s16)(p[0] >> 16)];
+        mat = &((ScrModel *)*a)->mats[(s16)(p[0] >> 16)];
         mat->unk5A = 0;
-        mat->unk5C = arg;
+        mat->unk5C = (u8)(w >> 8);
         mat->unk5E = p[0];
         mat->unk60 = p[1] >> 16;
         mat->unk62 = p[1];
@@ -300,17 +275,11 @@ u32 *fn_80076B40(ScrVm *vm, ScrThread *thread, u32 *p) {
         mat->flags |= 0x400;
         p += 3;
         break;
-    }
-    case 19: {
-        ScrModel *model;
-        ScrMat *mat;
-        f32 *key;
-        s32 n;
-        s16 arg = (u8)(*p >> 8);
+    case 19:
         p = fn_8006CC18(vm, thread, &a, p);
-        model = (ScrModel *)*a;
-        mat = &model->mats[p[0]];
-        mat->unk7C = (f32 *)(vm->owner->data + p[1]);
+        arg = (s16)(u8)(w >> 8);
+        mat = &((ScrModel *)*a)->mats[p[0]];
+        mat->unk7C = (f32 *)scrGetData(vm, p[1]);
         mat->unk4 &= ~0x08000000;
         if (arg & 0x10) {
             mat->unk4 |= 0x1080000;
@@ -333,93 +302,63 @@ u32 *fn_80076B40(ScrVm *vm, ScrThread *thread, u32 *p) {
         mat->unk6A = n;
         p += 2;
         break;
-    }
-    case 20: {
-        ScrModel *model;
-        s32 arg = (u8)(*p >> 8);
+    case 20:
+        arg = (u8)(w >> 8);
         p = fn_8006CC18(vm, thread, &a, p);
-        model = (ScrModel *)*a;
-        fn_800B70B4(model, p[0], vm->owner->data + p[1], arg);
+        fn_800B70B4((ScrModel *)*a, p[0], scrGetData(vm, p[1]), arg);
         p += 2;
         break;
-    }
-    case 21: {
-        ScrModel *model;
-        ScrMat *mats;
+    case 21:
         p = fn_8006CC18(vm, thread, &a, p);
-        model = (ScrModel *)*a;
-        mats = model->mats;
+        mats = ((ScrModel *)*a)->mats;
         mats[(s16)(p[0] >> 16)].flags |= 0x40;
         mats[(s16)(p[0] >> 16)].unk5A = p[0];
         p += 1;
         break;
-    }
-    case 22: {
-        ScrModel *model;
+    case 22:
         p = fn_8006CC18(vm, thread, &a, p);
-        model = (ScrModel *)*a;
         if ((u8)(p[0] >> 8)) {
-            fn_800BBAFC(model);
+            fn_800BBAFC((ScrModel *)*a);
         } else {
-            fn_800BBAB0(model);
+            fn_800BBAB0((ScrModel *)*a);
         }
         break;
-    }
-    case 23: {
-        ScrModel *model;
-        ScrMat *mats;
+    case 23:
         p = fn_8006CC18(vm, thread, &a, p);
-        model = (ScrModel *)*a;
-        mats = model->mats;
+        mats = ((ScrModel *)*a)->mats;
         mats[(s16)(p[0] >> 16)].flags |= 0x10;
         mats[(s16)(p[0] >> 16)].unk60 = p[0];
         p += 1;
         break;
-    }
-    case 40: {
-        ScrModel *model;
-        s32 arg = (u8)(*p >> 8);
+    case 40:
+        arg = (u8)(w >> 8);
         p = fn_8006CC18(vm, thread, &a, p);
-        model = (ScrModel *)*a;
-        fn_800B6E70(model, p[0], arg, *(f32 *)&p[1]);
+        fn_800B6E70((ScrModel *)*a, p[0], arg, *(f32 *)&p[1]);
         p += 2;
         break;
-    }
-    case 41: {
-        ScrModel *model;
-        s32 arg = (u8)(*p >> 8);
+    case 41:
+        arg = (u8)(w >> 8);
         p = fn_8006CC18(vm, thread, &a, p);
-        model = (ScrModel *)*a;
-        fn_800B6CD4(model, p[0], arg, vm->owner->data + p[1]);
+        fn_800B6CD4((ScrModel *)*a, p[0], arg, scrGetData(vm, p[1]));
         p += 2;
         break;
-    }
-    case 42: {
-        ScrModel *model;
-        s32 arg = (u8)(*p >> 8);
+    case 42:
+        arg = (u8)(w >> 8);
         p = fn_8006CC18(vm, thread, &a, p);
-        model = (ScrModel *)*a;
-        fn_800B6EA8(model, (s16)(p[0] >> 16), arg, (s16)p[0]);
+        fn_800B6EA8((ScrModel *)*a, (s16)(p[0] >> 16), arg, (s16)p[0]);
         p += 1;
         break;
-    }
-    case 43: {
-        ScrModel *model;
-        s32 arg = (u8)(*p >> 8);
+    case 43:
+        arg = (u8)(w >> 8);
         p = fn_8006CC18(vm, thread, &a, p);
-        model = (ScrModel *)*a;
-        fn_800B6DFC(model, p[0], arg, vm->owner->data + p[1]);
+        fn_800B6DFC((ScrModel *)*a, p[0], arg, scrGetData(vm, p[1]));
         p += 2;
         break;
-    }
-    case 128: {
-        ScrModel *model;
+    case 128:
         p = fn_8006CC18(vm, thread, &a, p);
-        model = (ScrModel *)*a;
-        fn_800B6F9C(model, (s16)(p[0] >> 16), (u16)p[0]);
+        fn_800B6F9C((ScrModel *)*a, (s16)(p[0] >> 16), (u16)p[0]);
         p += 1;
         break;
-    }
     }
     return p;
 }
