@@ -108,12 +108,10 @@ static inline void Locate(RelocFile *f) {
 
 s32 HSD_ArchiveParse(RelocFile *f, u8 *data, u32 size) {
     u32 off;
-    u32 i;
-    u32 idx;
     if (f == NULL) {
         return -1;
     }
-    memset(f, 0, 0x44);
+    memset(f, 0, sizeof(RelocFile));
     f->flags |= 1;
     memcpy(f, data, 0x20);
     if (f->size != size) {
@@ -122,8 +120,8 @@ s32 HSD_ArchiveParse(RelocFile *f, u8 *data, u32 size) {
     }
     off = 0x20;
     if (f->n4 != 0) {
-        f->p20 = (u32)(data + 0x20);
-        off = f->n4 + 0x20;
+        f->p20 = (u32)(data + off);
+        off = f->n4 + off;
     }
     if (f->n8 != 0) {
         f->p24 = (u32 *)(data + off);
@@ -141,12 +139,7 @@ s32 HSD_ArchiveParse(RelocFile *f, u8 *data, u32 size) {
         f->p30 = (u32)(data + off);
     }
     f->base = data;
-    for (i = idx = 0; i < f->n8; i++, idx += 4) {
-        u32 b = f->p20;
-        unsigned short e = *(u32 *)((u8 *)f->p24 + idx);
-        u32 *p = (u32 *)(b + e);
-        *p += b;
-    }
+    Locate(f);
     return 0;
 }
 
