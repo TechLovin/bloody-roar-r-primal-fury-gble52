@@ -1692,7 +1692,7 @@ s32 fn_8005082C(void) {
 }
 
 s32 fn_80050834(void) {
-    s32 r;
+    s32 r = 1;
     switch (lbl_801AAFF8.f10) {
     case 2:
     case 5:
@@ -1703,21 +1703,9 @@ s32 fn_80050834(void) {
             r = 1;
         }
         break;
-    case 0:
-    case 1:
-        r = 1;
-    case 3:
-    case 4:
-        r = 1;
-    case 7:
-    case 8:
-        r = 1;
-    case 9:
-        r = 1;
-    case 10:
-    case 11:
-    case 12:
-    case 13:
+    case 0: case 1: case 3: case 4: case 7: case 8: case 9:
+    case 10: case 11: case 12: case 13:
+        break;
     default:
         r = 1;
         break;
@@ -2011,38 +1999,12 @@ static inline void joinPlayers_800512BC(s32 *arg0) {
 typedef struct PadEnt_800512BC { u32 unk0; u32 unk4; u32 unk8; u8 padC[0x34]; } PadEnt_800512BC;
 typedef struct PadTable_800512BC { u8 pad0[0x20]; PadEnt_800512BC pads[4]; } PadTable_800512BC;
 
-static inline u32 getPadRepeat_800512BC(PadEnt_800512BC *pads, s32 no) {
-    return pads[no].unk0;
-}
-
-static inline u32 getPadTrigger_800512BC(Fn50F90Ent *ents, s32 no) {
-    return ents[no].unk28;
-}
-
-static inline s32 selectStage_800512BC(s32 *arg0) {
-    if (getPadRepeat_800512BC(((PadTable_800512BC *)lbl_801A8C74)->pads, arg0[13]) & 0x10008) {
-        fn_8008F5E8(0x300, 0, 0x7F00, 0);
-        arg0[9]--;
-    }
-    if (getPadRepeat_800512BC(((PadTable_800512BC *)lbl_801A8C74)->pads, arg0[13]) & 0x20004) {
-        fn_8008F5E8(0x300, 0, 0x7F00, 0);
-        arg0[9]++;
-    }
-    if (arg0[9] < 0) {
-        arg0[9] = arg0[7] - 1;
-    }
-    if (arg0[9] >= arg0[7]) {
-        arg0[9] = 0;
-    }
-    if ((getPadTrigger_800512BC((Fn50F90Ent *)lbl_801A8C74, arg0[13]) & 0x300) && fn_80051174(arg0) != 0) {
-        return 1;
-    }
-    return 0;
-}
-
 s32 fn_800512BC(s32 *arg0, s32 arg1) {
+    PadEnt_800512BC *pads;
+    Fn50F90Ent *ents;
     s32 i;
     s32 cnt;
+    s32 done;
     if (checkCancel_800512BC(arg0) != 0) {
         return -1;
     }
@@ -2069,7 +2031,28 @@ s32 fn_800512BC(s32 *arg0, s32 arg1) {
         }
         break;
     case 1:
-        if (selectStage_800512BC(arg0) > 0) {
+        pads = ((PadTable_800512BC *)lbl_801A8C74)->pads;
+        if (pads[arg0[13]].unk0 & 0x10008) {
+            fn_8008F5E8(0x300, 0, 0x7F00, 0);
+            arg0[9]--;
+        }
+        if (pads[arg0[13]].unk0 & 0x20004) {
+            fn_8008F5E8(0x300, 0, 0x7F00, 0);
+            arg0[9]++;
+        }
+        if (arg0[9] < 0) {
+            arg0[9] = arg0[7] - 1;
+        }
+        if (arg0[9] >= arg0[7]) {
+            arg0[9] = 0;
+        }
+        ents = (Fn50F90Ent *)lbl_801A8C74;
+        if ((ents[arg0[13]].unk28 & 0x300) && fn_80051174(arg0) != 0) {
+            done = 1;
+        } else {
+            done = 0;
+        }
+        if (done > 0) {
             arg0[2] = 0xF0;
         }
         break;
