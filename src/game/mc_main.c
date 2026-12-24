@@ -203,7 +203,6 @@ s32 fn_800BDB24(s32 arg0) {
     extern M2C_UNK lbl_801FF7F8;
     return *(s32 *)(&lbl_801FF7F8 + arg0);
 }
-#pragma pop
 
 u16 fn_800BDB34(s32 arg0) {
     extern M2C_UNK lbl_801FF7D0;
@@ -2700,14 +2699,12 @@ s32 fn_800C2104(SaveCtx *arg0, s32 arg1, s32 *arg2, u8 *arg3) {
                 r = fn_800BF5A8(tbl->p + 0x20);
                 *arg2 = fn_800BF068(0, tbl->p + 0x20, r, lbl_801FF810, fn_800BDB44(0) * 2);
                 for (r = 2; r < 4; r++) {
-                    fn_800C52D8((s32 *)((u32 (*)[1])tbl->h)[r], r);
+                    releaseTex(tbl, r);
                 }
             } else {
                 r = fn_800BF5A8(tbl->p + 0x190);
                 *arg2 = fn_800BF068(0, tbl->p + 0x190, r, lbl_801FF810, fn_800BDB44(0) * 2);
-                for (r = 2; r < 4; r++) {
-                    fn_800C52D8((s32 *)((u32 (*)[1])tbl->h)[r], r);
-                }
+                releaseTexAll(tbl);
             }
             if (*arg2 != 0) {
                 fn_800077F8(lbl_801A8760, lbl_801FF810);
