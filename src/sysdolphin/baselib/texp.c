@@ -405,30 +405,30 @@ void HSD_TExpAlphaOp(s32 *arg0, u32 arg1, s8 arg2, s8 arg3, u8 arg4) {
 void HSD_TExpColorInSub(s32 *base, s32 type, s32 ptrv, s32 idx) {
     Owner5BDC *o = (Owner5BDC *)base;
     s32 *ptr = (s32 *)ptrv;
-    Slot8015 *s = &o->slots[idx];
-    Slot8015 old = *s;
-    s32 k;
-    s32 v;
+    Slot8015 old = o->slots[idx];
+    u8 swap;
+    u8 v;
 
-    KIND8015(k, ptr);
-    s->kind = k;
+    o->slots[idx].kind = (ptr == 0) ? 0
+        : ((u32)ptr + 0x10000 == 0xFFFF) ? 2
+        : ((u32)ptr + 0x10000 == 0xFFFE) ? 3 : *ptr;
     o->slots[idx].type = type;
     o->slots[idx].ptr = ptr;
     o->slots[idx].state = 0xFF;
     switch (type) {
     case 7:
         o->slots[idx].state = 0xF;
-        s->kind = 0;
+        o->slots[idx].kind = 0;
         o->slots[idx].ptr = 0;
         break;
     case 8:
         o->slots[idx].state = 0xC;
-        s->kind = 5;
+        o->slots[idx].kind = 5;
         o->slots[idx].ptr = 0;
         break;
     case 12:
         o->slots[idx].state = 0xD;
-        s->kind = 5;
+        o->slots[idx].kind = 5;
         o->slots[idx].ptr = 0;
         break;
     case 9: case 10: case 11: case 13: case 14: case 15:
@@ -446,124 +446,64 @@ void HSD_TExpColorInSub(s32 *base, s32 type, s32 ptrv, s32 idx) {
         }
         if (o->sel20 == 0xFF) {
             o->sel20 = v;
-        } else if (o->sel20 == (u8)v) {
+        } else if (o->sel20 == v) {
             HSD_Panic(&lbl_801FF370, 0x1F9, "tev can't select multiple konst input.\n");
         }
-        s->kind = 6;
+        o->slots[idx].kind = 6;
         break;
     default:
-        switch (s->kind) {
+        switch (o->slots[idx].kind) {
         case 0:
-            s->kind = 0;
+            o->slots[idx].kind = 0;
             o->slots[idx].type = 7;
             o->slots[idx].state = 0xF;
             break;
-        case 1: {
-            s32 ok;
-            s32 c;
-            ok = 1;
-            if (type != 1 && type != 5) ok = 0;
-            if (ok == 0) {
-                __assert(&lbl_801FF370, 0x209, "sel == HSD_TE_RGB || sel == HSD_TE_A");
-            }
-            ok = 1;
-            c = 1;
-            if (idx != 3 && type == 1) c = 0;
-            if (c == 0 && ((u8 *)ptr)[0xE] == 0) ok = 0;
-            if (ok == 0) {
-                __assert(&lbl_801FF370, 0x20B, "idx == 3 || sel != HSD_TE_RGB || exp->tev.c_clamp");
-            }
-            ok = 1;
-            c = 1;
-            if (idx != 3 && type == 5) c = 0;
-            if (c == 0 && ((u8 *)ptr)[0x1A] == 0) ok = 0;
-            if (ok == 0) {
-                __assert(&lbl_801FF370, 0x20C, "idx == 3 || sel != HSD_TE_A || exp->tev.a_clamp");
-            }
-            {
-                s32 *q = o->slots[idx].ptr;
-                u8 t = o->slots[idx].type;
-                s32 kk;
-                KIND8015(kk, q);
-                switch (kk) {
-                case 1:
-                    if (t == 1) { q[2]++; } else { q[5]++; }
-                    break;
-                case 4:
-                    ((u8 *)q)[0x10]++;
-                    break;
-                }
-            }
+        case 1:
+            (type == 1 || type == 5) ? ((void)0) : __assert(&lbl_801FF370, 0x209, "sel == HSD_TE_RGB || sel == HSD_TE_A");
+            (idx == 3 || type != 1 || ((u8 *)ptr)[0xE]) ? ((void)0) : __assert(&lbl_801FF370, 0x20B, "idx == 3 || sel != HSD_TE_RGB || exp->tev.c_clamp");
+            (idx == 3 || type != 5 || ((u8 *)ptr)[0x1A]) ? ((void)0) : __assert(&lbl_801FF370, 0x20C, "idx == 3 || sel != HSD_TE_A || exp->tev.a_clamp");
+            REF8015(&o->slots[idx]);
             break;
-        }
-        case 4: {
-            s32 *q;
-            u8 t;
-            s32 kk;
+        case 4:
             o->slots[idx].type = ((u8 *)ptr)[0xC];
-            q = o->slots[idx].ptr;
-            t = o->slots[idx].type;
-            KIND8015(kk, q);
-            switch (kk) {
-            case 1:
-                if (t == 1) { q[2]++; } else { q[5]++; }
-                break;
-            case 4:
-                ((u8 *)q)[0x10]++;
-                break;
-            }
+            REF8015(&o->slots[idx]);
             break;
-        }
-        case 2: {
-            u8 w = 0xFF;
-            u8 cur;
+        case 2:
+            swap = 0xFF;
             switch (type) {
-            case 1: o->slots[idx].state = 8; w = 0; break;
-            case 2: o->slots[idx].state = 8; w = 1; break;
-            case 3: o->slots[idx].state = 8; w = 2; break;
-            case 4: o->slots[idx].state = 8; w = 3; break;
+            case 1: o->slots[idx].state = 8; swap = 0; break;
+            case 2: o->slots[idx].state = 8; swap = 1; break;
+            case 3: o->slots[idx].state = 8; swap = 2; break;
+            case 4: o->slots[idx].state = 8; swap = 3; break;
             case 5: o->slots[idx].state = 9; break;
             default:
                 __assert(&lbl_801FF370, 0x22F, &lbl_801FF380);
                 break;
             }
-            cur = o->sel1E;
-            if (cur == 0xFF) {
-                o->sel1E = w;
+            if (o->sel1E == 0xFF) {
+                o->sel1E = swap;
             } else {
-                s32 ok = 1;
-                if (w != 0xFF && cur != w) ok = 0;
-                if (ok == 0) {
-                    __assert(&lbl_801FF370, 0x234, "swap == HSD_TE_UNDEF || tev->tex_swap == swap");
-                }
+                (swap == 0xFF || o->sel1E == swap) ? ((void)0) : __assert(&lbl_801FF370, 0x234, "swap == HSD_TE_UNDEF || tev->tex_swap == swap");
             }
             break;
-        }
-        case 3: {
-            u8 w = 0xFF;
-            u8 cur;
+        case 3:
+            swap = 0xFF;
             switch (type) {
-            case 1: o->slots[idx].state = 10; w = 0; break;
-            case 2: o->slots[idx].state = 10; w = 1; break;
-            case 3: o->slots[idx].state = 10; w = 2; break;
-            case 4: o->slots[idx].state = 10; w = 3; break;
+            case 1: o->slots[idx].state = 10; swap = 0; break;
+            case 2: o->slots[idx].state = 10; swap = 1; break;
+            case 3: o->slots[idx].state = 10; swap = 2; break;
+            case 4: o->slots[idx].state = 10; swap = 3; break;
             case 5: o->slots[idx].state = 11; break;
             default:
                 __assert(&lbl_801FF370, 0x25F, &lbl_801FF380);
                 break;
             }
-            cur = o->sel1F;
-            if (cur == 0xFF) {
-                o->sel1F = w;
+            if (o->sel1F == 0xFF) {
+                o->sel1F = swap;
             } else {
-                s32 ok = 1;
-                if (w != 0xFF && cur != w) ok = 0;
-                if (ok == 0) {
-                    __assert(&lbl_801FF370, 0x264, "swap == HSD_TE_UNDEF || tev->ras_swap == swap");
-                }
+                (swap == 0xFF || o->sel1F == swap) ? ((void)0) : __assert(&lbl_801FF370, 0x264, "swap == HSD_TE_UNDEF || tev->ras_swap == swap");
             }
             break;
-        }
         default:
             __assert(&lbl_801FF370, 0x276, &lbl_801FF380);
             break;
@@ -591,10 +531,10 @@ void HSD_TExpColorIn(s32 *arg0, s32 a1, s32 a2, s32 a3, s32 a4, s32 a5, s32 a6, 
     if (kind != 1) {
         __assert(&lbl_801FF370, 0x2B6, lbl_801A77F0);
     }
-    HSD_TExpColorInSub(p, a1, a2, 0);
-    HSD_TExpColorInSub(p, a3, a4, 1);
-    HSD_TExpColorInSub(p, a5, a6, 2);
-    HSD_TExpColorInSub(p, a7, a8, 3);
+    HSD_TExpColorInSub((void *)p, a1, a2, 0);
+    HSD_TExpColorInSub((void *)p, a3, a4, 1);
+    HSD_TExpColorInSub((void *)p, a5, a6, 2);
+    HSD_TExpColorInSub((void *)p, a7, a8, 3);
 }
 
 void HSD_TExpAlphaInSub(s32 *base, s32 type, s32 ptrv, s32 idx) {
@@ -928,17 +868,18 @@ static inline s32 IsThroughAlpha(HSD_TETev *tev) {
     return tev->a_op == 0 && tev->a_in[0].sel == 7 && tev->a_in[1].sel == 7 && tev->a_bias == 0 && tev->a_scale == 0;
 }
 
-s32 TExpAssignReg(void *texp, void *res) {
-    HSD_TETev *tev = texp;
+s32 TExpAssignReg(HSD_TExp *texp, void *res) {
+    HSD_TETev *tev = &texp->tev;
     s32 i;
     s32 val;
+    char *base = (char *)lbl_801A77C8;
     if (tev->c_ref > 0) {
         if (tev->kcsel != 0xFF) {
             for (i = 0; i < 4; i++) {
                 if (tev->c_in[i].type == 4) {
                     val = AssignColorReg((u8 *)tev, i, res);
                     if (val < 0) {
-                        (val >= 0) ? ((void)0) : __assert(&lbl_801FF370, 0x47D, (char *)lbl_801A77C8 + 0x2DC);
+                        (val >= 0) ? ((void)0) : __assert(&lbl_801FF370, 0x47D, base + 0x2DC);
                         return val;
                     }
                 }
@@ -947,7 +888,7 @@ s32 TExpAssignReg(void *texp, void *res) {
             if (AssignColorReg((u8 *)tev, 3, res) < 0) {
                 val = AssignColorKonst((CC78Obj *)tev, 3, res);
                 if (val < 0) {
-                    (val >= 0) ? ((void)0) : __assert(&lbl_801FF370, 0x489, (char *)lbl_801A77C8 + 0x2DC);
+                    (val >= 0) ? ((void)0) : __assert(&lbl_801FF370, 0x489, base + 0x2DC);
                     return val;
                 }
             }
@@ -956,7 +897,7 @@ s32 TExpAssignReg(void *texp, void *res) {
                 if (tev->c_in[i].type == 4 && AssignColorKonst((CC78Obj *)tev, i, res) < 0) {
                     val = AssignColorReg((u8 *)tev, i, res);
                     if (val < 0) {
-                        (val >= 0) ? ((void)0) : __assert(&lbl_801FF370, 0x496, (char *)lbl_801A77C8 + 0x2DC);
+                        (val >= 0) ? ((void)0) : __assert(&lbl_801FF370, 0x496, base + 0x2DC);
                         return val;
                     }
                 }
@@ -965,7 +906,7 @@ s32 TExpAssignReg(void *texp, void *res) {
                 if (tev->c_in[i].type == 4) {
                     val = AssignColorReg((u8 *)tev, i, res);
                     if (val < 0) {
-                        (val >= 0) ? ((void)0) : __assert(&lbl_801FF370, 0x49F, (char *)lbl_801A77C8 + 0x2DC);
+                        (val >= 0) ? ((void)0) : __assert(&lbl_801FF370, 0x49F, base + 0x2DC);
                         return val;
                     }
                 }
@@ -978,7 +919,7 @@ s32 TExpAssignReg(void *texp, void *res) {
                 if (tev->a_in[i].type == 4) {
                     val = AssignAlphaReg((u8 *)tev, i, res);
                     if (val < 0) {
-                        (val >= 0) ? ((void)0) : __assert(&lbl_801FF370, 0x4AF, (char *)lbl_801A77C8 + 0x2DC);
+                        (val >= 0) ? ((void)0) : __assert(&lbl_801FF370, 0x4AF, base + 0x2DC);
                         return val;
                     }
                 }
@@ -987,7 +928,7 @@ s32 TExpAssignReg(void *texp, void *res) {
             if (AssignAlphaReg((u8 *)tev, 3, res) < 0) {
                 val = AssignAlphaKonst((E98Obj *)tev, 3, res);
                 if (val < 0) {
-                    (val >= 0) ? ((void)0) : __assert(&lbl_801FF370, 0x4BB, (char *)lbl_801A77C8 + 0x2DC);
+                    (val >= 0) ? ((void)0) : __assert(&lbl_801FF370, 0x4BB, base + 0x2DC);
                     return val;
                 }
             }
@@ -996,7 +937,7 @@ s32 TExpAssignReg(void *texp, void *res) {
                 if (tev->a_in[i].type == 4 && AssignAlphaKonst((E98Obj *)tev, i, res) < 0) {
                     val = AssignAlphaReg((u8 *)tev, i, res);
                     if (val < 0) {
-                        (val >= 0) ? ((void)0) : __assert(&lbl_801FF370, 0x4C8, (char *)lbl_801A77C8 + 0x2DC);
+                        (val >= 0) ? ((void)0) : __assert(&lbl_801FF370, 0x4C8, base + 0x2DC);
                         return val;
                     }
                 }
@@ -1005,7 +946,7 @@ s32 TExpAssignReg(void *texp, void *res) {
                 if (tev->a_in[i].type == 4) {
                     val = AssignAlphaReg((u8 *)tev, i, res);
                     if (val < 0) {
-                        (val >= 0) ? ((void)0) : __assert(&lbl_801FF370, 0x4D1, (char *)lbl_801A77C8 + 0x2DC);
+                        (val >= 0) ? ((void)0) : __assert(&lbl_801FF370, 0x4D1, base + 0x2DC);
                         return val;
                     }
                 }
