@@ -275,24 +275,14 @@ void HSD_RObjAnimAll(void *arg0) {
 
 void HSD_RObjReqAnimAllByFlags(N801546C0 *p, u32 arg1, f32 farg0) {
     extern void HSD_AObjReqAnim(void *, f32);
-    u32 f;
     if (p == NULL) {
-        goto end;
-    } else {
-        goto setup;
+        return;
     }
-loop:
-    if (p != NULL && p->unk18 != NULL && f != 0) {
-        HSD_AObjReqAnim(p->unk18, farg0);
+    for (; p != NULL; p = p->next) {
+        if (p != NULL && p->unk18 != NULL && (arg1 & 0x80)) {
+            HSD_AObjReqAnim(p->unk18, farg0);
+        }
     }
-    p = p->next;
-    if (p != NULL) goto loop;
-    goto end;
-setup:
-    f = arg1 & 0x80;
-    goto loop;
-end:
-    return;
 }
 
 void HSD_RObjReqAnimAll(void *arg0, f32 farg0) {
