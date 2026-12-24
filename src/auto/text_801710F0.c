@@ -1701,6 +1701,84 @@ void fn_8017630C(Ctx *arg0, In34 *arg1, s32 arg2, s32 arg3) {
     } while (plane < 3);
 }
 
+/* 4x4 block interpolated from its own value and its four neighbours */
+static inline void WeightedBlock(u8 *dst, s32 stride, u8 value, u8 top, u8 bottom, u8 left, u8 right) {
+    s32 tmb = top - bottom;
+    s32 lmr = left - right;
+    s32 vph = tmb + lmr;
+    s32 vmh = tmb - lmr;
+    s32 c2 = value * 2;
+    s32 c8 = value * 8 + 4;
+    s32 tpl = (top + left) - c2;
+    s32 tpr = (top + right) - c2;
+    s32 bpr = (bottom + right) - c2;
+    s32 bpl = (bottom + left) - c2;
+    s32 tml = top - left;
+    s32 tmr = top - right;
+    s32 bml = bottom - left;
+    s32 bmr = bottom - right;
+
+    dst[0] = lbl_801FCE08[((c8 + vph + tpl) >> 3) + 0x80];
+    dst[1] = lbl_801FCE08[((c8 + vph + tml) >> 3) + 0x80];
+    dst[2] = lbl_801FCE08[((c8 + vmh + tmr) >> 3) + 0x80];
+    dst[3] = lbl_801FCE08[((c8 + vmh + tpr) >> 3) + 0x80];
+    dst += stride;
+    dst[0] = lbl_801FCE08[((c8 + vph - tml) >> 3) + 0x80];
+    dst[1] = lbl_801FCE08[((c8 - bpr) >> 3) + 0x80];
+    dst[2] = lbl_801FCE08[((c8 - bpl) >> 3) + 0x80];
+    dst[3] = lbl_801FCE08[((c8 + vmh - tmr) >> 3) + 0x80];
+    dst += stride;
+    dst[0] = lbl_801FCE08[((c8 - vmh - bml) >> 3) + 0x80];
+    dst[1] = lbl_801FCE08[((c8 - tpr) >> 3) + 0x80];
+    dst[2] = lbl_801FCE08[((c8 - tpl) >> 3) + 0x80];
+    dst[3] = lbl_801FCE08[((c8 - vph - bmr) >> 3) + 0x80];
+    dst += stride;
+    dst[0] = lbl_801FCE08[((c8 - vmh + bpl) >> 3) + 0x80];
+    dst[1] = lbl_801FCE08[((c8 - vmh + bml) >> 3) + 0x80];
+    dst[2] = lbl_801FCE08[((c8 - vph + bmr) >> 3) + 0x80];
+    dst[3] = lbl_801FCE08[((c8 - vph + bpr) >> 3) + 0x80];
+}
+
+/* 4x4 block stored as is */
+static inline void RawBlock(BasisCtx *ctx, u8 *dst, s32 stride, s32 plane) {
+    u32 *src = (u32 *)ctx->fixed[plane].ptr;
+    u32 row0 = src[0];
+    u32 row1 = src[1];
+    u32 row2 = src[2];
+    u32 row3 = src[3];
+    *(u32 *)dst = row0;
+    dst += stride;
+    *(u32 *)dst = row1;
+    dst += stride;
+    *(u32 *)dst = row2;
+    dst += stride;
+    *(u32 *)dst = row3;
+    ctx->fixed[plane].ptr = (u8 *)(src + 4);
+}
+
+/* Add the block's average to its basis sum */
+static inline void PutBasisBlock(u8 *dst, s32 stride, s32 *sum, s32 dc, s32 shift) {
+    dst[0] = lbl_801FCE08[((sum[0] + dc) >> shift) + 0x80];
+    dst[1] = lbl_801FCE08[((sum[1] + dc) >> shift) + 0x80];
+    dst[2] = lbl_801FCE08[((sum[2] + dc) >> shift) + 0x80];
+    dst[3] = lbl_801FCE08[((sum[3] + dc) >> shift) + 0x80];
+    dst += stride;
+    dst[0] = lbl_801FCE08[((sum[4] + dc) >> shift) + 0x80];
+    dst[1] = lbl_801FCE08[((sum[5] + dc) >> shift) + 0x80];
+    dst[2] = lbl_801FCE08[((sum[6] + dc) >> shift) + 0x80];
+    dst[3] = lbl_801FCE08[((sum[7] + dc) >> shift) + 0x80];
+    dst += stride;
+    dst[0] = lbl_801FCE08[((sum[8] + dc) >> shift) + 0x80];
+    dst[1] = lbl_801FCE08[((sum[9] + dc) >> shift) + 0x80];
+    dst[2] = lbl_801FCE08[((sum[10] + dc) >> shift) + 0x80];
+    dst[3] = lbl_801FCE08[((sum[11] + dc) >> shift) + 0x80];
+    dst += stride;
+    dst[0] = lbl_801FCE08[((sum[12] + dc) >> shift) + 0x80];
+    dst[1] = lbl_801FCE08[((sum[13] + dc) >> shift) + 0x80];
+    dst[2] = lbl_801FCE08[((sum[14] + dc) >> shift) + 0x80];
+    dst[3] = lbl_801FCE08[((sum[15] + dc) >> shift) + 0x80];
+}
+
 void fn_80176504(u8 *arg0, u8 *arg1) {
     u8 *q[2];
     u8 *in = arg1;
