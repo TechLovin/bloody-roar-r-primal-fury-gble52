@@ -185,6 +185,33 @@ void exit(void) {
     _ExitProcess();
 }
 
+#pragma ppc_unroll_speculative off
+static inline f64 __scale_pow10(f64 x, s32 i) {
+    f64 *p = lbl_8017A320;
+
+    if (i < 0) {
+        i = -i;
+        while (i != 0) {
+            if (i & 1) {
+                x *= *p;
+            }
+            i >>= 1;
+            p++;
+        }
+    } else if (i > 0) {
+        f64 f = 1.0;
+        while (i != 0) {
+            if (i & 1) {
+                f *= *p;
+            }
+            i >>= 1;
+            p++;
+        }
+        x /= f;
+    }
+    return x;
+}
+
 void fn_800EC888(s16 *form, Fn800EE3A0Dec *d, f64 x) {
     s32 n;
     s32 exp10;
@@ -192,9 +219,11 @@ void fn_800EC888(s16 *form, Fn800EE3A0Dec *d, f64 x) {
     f64 *p;
     s32 i;
     u8 *s;
+    u8 diagnostic[8];
+    s32 precision = form[1];
 
-    digits = form[1];
-    if (digits > 16) {
+    digits = precision;
+    if (precision > 16) {
         digits = 16;
     }
     d->sign = 0;
@@ -249,7 +278,8 @@ void fn_800EC888(s16 *form, Fn800EE3A0Dec *d, f64 x) {
     while (digits != 0) {
         s32 chunk = digits;
         s32 v;
-        if (chunk > 8) {
+        s32 j;
+        if (digits > 8) {
             chunk = 8;
         }
         d->sig.length += chunk;
@@ -257,8 +287,9 @@ void fn_800EC888(s16 *form, Fn800EE3A0Dec *d, f64 x) {
         exp10 -= chunk;
         x *= lbl_8017A368[chunk - 1];
         v = (s32)x;
-        x -= v;
-        for (i = chunk; i > 0; i--) {
+        x -= (f64)(s32)x;
+        s += chunk;
+        for (j = chunk + 1; --j;) {
             *--s = v % 10 + '0';
             v /= 10;
         }
@@ -271,7 +302,7 @@ void fn_800EC888(s16 *form, Fn800EE3A0Dec *d, f64 x) {
     i -= d->sig.length;
     if (i > 0) {
         s32 k;
-        for (k = i; k > 0; k--) {
+        for (k = i + 1; --k;) {
             *s++ = '0';
         }
         exp10 -= i;
@@ -279,7 +310,7 @@ void fn_800EC888(s16 *form, Fn800EE3A0Dec *d, f64 x) {
     }
     d->exp = exp10;
 }
-
+#pragma ppc_unroll_speculative on
 s32 __flush_buffer(FlushFile *f, s32 *arg1) {
     s32 r;
     s32 n = f->unk20 - f->unk18;
@@ -391,8 +422,8 @@ u32 fwrite(const void *src, u32 size, u32 count, FwFile *file) {
         }
     }
     if (bytes_to_go != 0 && !buffered) {
-        buffered = (s32)file->buf;
-        count = file->bufsize;
+        u8 *sb = file->buf;
+        u32 ss = file->bufsize;
         file->buf = p;
         file->bufsize = bytes_to_go;
         file->ptr = p + bytes_to_go;
@@ -400,9 +431,9 @@ u32 fwrite(const void *src, u32 size, u32 count, FwFile *file) {
             file->error = 1;
             file->cnt = 0;
         }
-        file->buf = (u8 *)buffered;
+        file->buf = sb;
         bytes_written += n;
-        file->bufsize = count;
+        file->bufsize = ss;
         __prep_buffer(file);
         file->cnt = 0;
     }
@@ -701,16 +732,16 @@ s32 vprintf(const char *fmt, va_list args) {
 }
 
 #pragma peephole off
-void fn_800ED674(s32 *p, void *src, u32 n) {
+void fn_800ED674(s32 *q, void *src, u32 n) {
+    Buf800ED *p = (Buf800ED *)q;
     u32 len;
-    s32 pos = *(s32 *)((char *)p + 8);
-    if (pos + n <= (u32)p[1]) {
+    if (p->pos + n <= p->size) {
         len = n;
     } else {
-        len = p[1] - pos;
+        len = p->size - p->pos;
     }
-    memcpy((void *)(p[0] + pos), src, len);
-    p[2] += len;
+    memcpy(p->buf + p->pos, src, len);
+    p->pos += len;
 }
 #pragma peephole reset
 s32 __FileWrite(s32 file, void *buf, u32 n) {
@@ -1082,10 +1113,10 @@ char *float2str(__va_list_struct *arg, char *buff, print_format *format, int unu
 }
 
 void fn_800EE3A0(Fn800EE3A0Dec *d, int digits) {
-    int t;
-    int carry;
-    char *p;
     char c;
+    char *p;
+    int carry;
+    int t;
     if (digits < 0) {
 zero:
         d->sign = 0;
