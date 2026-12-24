@@ -64,6 +64,10 @@ typedef struct ScrThread {
     s32 result;
 } ScrThread;
 
+static inline ScrPlayer *scrGetPlayer(ScrVm *vm) {
+    return vm->owner->player;
+}
+
 static inline f32 scrAbs(f32 v) {
     *(u32 *)&v &= 0x7FFFFFFF;
     return v;
@@ -313,12 +317,10 @@ u32 *fn_80076B40(u8 *a0, void *a1, u32 *p) {
     return p;
 }
 
-u32 *fn_800773BC(u8 *arg0, u8 *arg1, u32 *arg2) {
-    extern void fn_8001C7F0(void *, s8, s32, s32);
-    extern u32 *fn_8006CC18(void *, f32 **, void *);
-    extern u32 *fn_8006CDC0(void *, f32 **, s32 **, void *);
-    extern f32 fn_800B0ED0(s32, s32 *);
-    extern u8 *fn_800B10FC(s32, void *);
+u32 *fn_800773BC(ScrVm *vm, ScrThread *thread, u32 *p) {
+    extern void fn_8001C7F0(ScrPlayer *, s32, s32, s32);
+    extern f32 fn_800B0ED0(s32);
+    extern u8 *fn_800B10FC(s32);
     extern void fn_800B1A68(s16, s16);
     extern void fn_800B1ACC(s16);
     extern void fn_800B1AE0(u8, f32, f32);
@@ -332,146 +334,197 @@ u32 *fn_800773BC(u8 *arg0, u8 *arg1, u32 *arg2) {
     extern void fn_800B1CC0(void);
     extern s32 lbl_801FF5A0[];
     extern u32 *lbl_801FF5A8;
-    extern f32 lbl_80200BF0, lbl_80200BF4, lbl_80200C08;
-    extern f64 lbl_80200BF8, lbl_80200C00;
+    ScrPlayer *self;
+    ScrPlayer *other;
     u32 w;
-    u8 *a;
-    u8 *b;
-    u32 *r = arg2;
-    s32 pad[2];
-    w = arg2[0];
-    a = *(u8 **)(*(u8 **)(arg0 + 0x10) + 0x38);
-    b = *(u8 **)(a + 0x38);
-    switch ((w >> 16) & 0xFF) {
-    case 0x0: r = arg2 + 3; break;
-    case 0x1: r = arg2 + 2; break;
+    s32 *b;
+    s32 *a;
+
+    w = *p;
+    self = vm->owner->player;
+    other = self->opponent;
+    switch ((u8)(w >> 16)) {
+    case 0x00:
+        p += 3;
+        break;
+    case 0x01:
+        p += 2;
+        break;
     case 0x20:
-        if (a != NULL && b != NULL) {
-            u8 *p = *(u8 **)(*(u8 **)(a + 0x108) + 0x100);
-            u8 *q = *(u8 **)(*(u8 **)(b + 0x108) + 0x38);
-            if (p != NULL && q != NULL) {
-                u32 v = arg2[1];
-                u8 *dst = p + (v >> 16) * 0x80;
-                u8 *src = q + (v & 0xFFFF) * 0xB4;
-                *(s32 *)(dst + 0x10) = *(s32 *)(src + 0xA8);
+        if (self != NULL && other != NULL) {
+            ScrMat *mats = self->model->mats;
+            ScrJoint *joints = other->model->joints;
+            if (mats != NULL && joints != NULL) {
+                mats[(u16)(p[1] >> 16)].unk10 = joints[(u16)p[1]].unkA8;
             }
         }
-        r = arg2 + 2;
+        p += 2;
         break;
     case 0x40:
-        r = arg2 + 1;
-        *(s16 *)(b + 0x146) += (u16)w;
+        other->unk146 += (u16)w;
+        p += 1;
         break;
-    case 0x80: {
-        f32 *sp2C;
-        s32 *sp30;
-        r = fn_8006CDC0(arg1, &sp2C, &sp30, arg2);
-        *sp2C = fn_800B0ED0(*sp30, sp30);
-        *(s32 *)(arg1 + 0x54) = (s32)*sp2C;
+    case 0x80:
+        p = fn_8006CDC0(vm, thread, &a, &b, p);
+        *(f32 *)a = fn_800B0ED0(*b);
+        thread->result = *(f32 *)a;
         break;
-    }
     case 0x81:
-        if ((u8)w != 0) {
-            *(s32 *)(arg1 + 0x54) = (**(u32 **)(b + 0x10C) & 4) ? 1 : 0;
+        if ((u8)w) {
+            if (*other->unk10C & 4) {
+                thread->result = 1;
+            } else {
+                thread->result = 0;
+            }
         } else {
-            *(s32 *)(arg1 + 0x54) = (**(u32 **)(a + 0x10C) & 4) ? 1 : 0;
+            if (*self->unk10C & 4) {
+                thread->result = 1;
+            } else {
+                thread->result = 0;
+            }
         }
-        r = arg2 + 1;
+        p += 1;
         break;
     case 0xA0:
-        fn_800B1A68((s16)(arg2[1] >> 16), (s16)arg2[1]);
-        r = arg2 + 2;
+        fn_800B1A68(p[1] >> 16, p[1]);
+        p += 2;
         break;
     case 0xA1:
-        fn_800B1AE0((u8)w, *(f32 *)&arg2[1], *(f32 *)&arg2[2]);
-        r = arg2 + 3;
+        fn_800B1AE0(w, *(f32 *)&p[1], *(f32 *)&p[2]);
+        p += 3;
         break;
     case 0xA2:
-        fn_800B1B6C((u8)w, *(f32 *)&arg2[1], *(f32 *)&arg2[2], *(f32 *)&arg2[3]);
-        r = arg2 + 4;
+        fn_800B1B6C(w, *(f32 *)&p[1], *(f32 *)&p[2], *(f32 *)&p[3]);
+        p += 4;
         break;
-    case 0xA3: fn_800B1C04((u8)w); r = arg2 + 1; break;
-    case 0xA4: fn_800B1C18((s16)w); r = arg2 + 1; break;
-    case 0xA5: fn_800B1C2C((s16)w); r = arg2 + 1; break;
-    case 0xA6: fn_800B1C48((s16)w); r = arg2 + 1; break;
-    case 0xA7: fn_800B1CC0(); r = arg2 + 1; break;
-    case 0xA8: fn_800B1ACC((s16)w); r = arg2 + 1; break;
-    case 0xA9: {
-        u8 t = fn_800B1C88();
-        *(s32 *)(arg1 + 0x4C) = t;
-        r = arg2 + 1;
-        *(s32 *)(arg1 + 0x54) = t;
+    case 0xA3:
+        fn_800B1C04(w);
+        p += 1;
         break;
-    }
-    case 0xAA: fn_800B1C48(~(s16)w); r = arg2 + 1; break;
+    case 0xA4:
+        fn_800B1C18(w);
+        p += 1;
+        break;
+    case 0xA5:
+        fn_800B1C2C(w);
+        p += 1;
+        break;
+    case 0xA6:
+        fn_800B1C48(w);
+        p += 1;
+        break;
+    case 0xA7:
+        fn_800B1CC0();
+        p += 1;
+        break;
+    case 0xA8:
+        fn_800B1ACC(w);
+        p += 1;
+        break;
+    case 0xA9:
+        thread->result = thread->unk4C = fn_800B1C88();
+        p += 1;
+        break;
+    case 0xAA:
+        fn_800B1C48(~(s16)w);
+        p += 1;
+        break;
     case 0xAB:
-        *(s32 *)(arg1 + 0x54) = fn_800B1C64((s16)w);
-        r = arg2 + 1;
+        thread->result = fn_800B1C64(w);
+        p += 1;
         break;
     case 0xC0:
-        if ((u8)w != 0) {
-            f32 f = lbl_80200BF0 * (f32) * (s32 *)(b + 0x19C);
-            *(s32 *)(arg1 + 0x54) = (__fabs(f) > lbl_80200BF4) ? 1 : 0;
+        if ((u8)w) {
+            if (scrAbs(0.0054931640625f * other->unk19C) > 90.0f) {
+                thread->result = 1;
+            } else {
+                thread->result = 0;
+            }
         } else {
-            f32 f = lbl_80200BF0 * (f32) * (s32 *)(a + 0x19C);
-            *(s32 *)(arg1 + 0x54) = (__fabs(f) > lbl_80200BF4) ? 1 : 0;
+            if (scrAbs(0.0054931640625f * self->unk19C) > 90.0f) {
+                thread->result = 1;
+            } else {
+                thread->result = 0;
+            }
         }
-        r = arg2 + 1;
+        p += 1;
         break;
     case 0xC1: {
-        u8 *o;
-        f32 f31;
-        f32 *sp2C;
-        f32 d3, d2;
-        if (((w >> 8) & 0xFF) != 0) {
-            o = *(u8 **)(b + 0x108);
-            f31 = *(f32 *)(b + 0x154);
+        ScrModel *model;
+        f32 base;
+        f32 diff;
+        f64 range;
+        if (F8) {
+            model = other->model;
+            base = other->unk154;
         } else {
-            o = *(u8 **)(a + 0x108);
-            f31 = *(f32 *)(a + 0x154);
+            model = self->model;
+            base = self->unk154;
         }
-        r = fn_8006CC18(arg1, &sp2C, arg2);
-        d3 = *(f32 *)(fn_800B10FC(*(s32 *)(*(u8 **)(o + 0x38) + 0x2C4), 0) + 0x1C) - f31;
-        d2 = lbl_80200BF8 * *sp2C;
-        if (d3 - d2 > lbl_80200C00) {
-            *(s32 *)(arg1 + 0x54) = 1;
-        } else if (d2 - d3 > lbl_80200C00) {
-            *(s32 *)(arg1 + 0x54) = -1;
+        p = fn_8006CC18(vm, thread, &a, p);
+        diff = *(f32 *)(fn_800B10FC(model->joints[3].unkA8) + 0x1C) - base;
+        range = 0.1 * *(f32 *)a;
+        if (diff - range > 0.0001f) {
+            thread->result = 1;
+        } else if (range - diff > 0.0001f) {
+            thread->result = -1;
         } else {
-            *(s32 *)(arg1 + 0x54) = 0;
+            thread->result = 0;
         }
         break;
     }
     case 0xE0: {
-        s8 v = (s8)w;
-        u8 *o = (((w >> 8) & 0xFF) != 0) ? b : a;
-        if (*(s32 *)(o + 0x244) < *(s32 *)(o + 0x240)) {
-            if (v == 0) v = (((*(s32 *)(o + 0x260) * 4) + 0x3BFF) * 100) / 153590;
-            *(s32 *)(o + 0x240) -= (*(s32 *)(o + 0x250) * v) / 100;
-            if (*(s32 *)(o + 0x244) > *(s32 *)(o + 0x240)) *(s32 *)(o + 0x240) = *(s32 *)(o + 0x244);
+        ScrPlayer *target;
+        s32 rate = (s8)w;
+        if (F8) {
+            target = other;
+        } else {
+            target = self;
         }
-        r = arg2 + 1;
+        if (target->unk244 < target->unk240) {
+            if (rate == 0) {
+                rate = (target->unk260 * 4 + 0x3BFF) * 100 / 153590;
+            }
+            target->unk240 -= target->unk250 * rate / 100;
+            if (target->unk244 > target->unk240) {
+                target->unk240 = target->unk244;
+            }
+        }
+        p += 1;
         break;
     }
     case 0xE1: {
-        f32 f;
-        s32 t;
-        if ((s8)(w >> 8) != 0) f = (f32) * (s32 *)(b + 0x25C);
-        else f = (f32) * (s32 *)(a + 0x25C);
-        t = (s32)(f * lbl_80200C08);
-        if (*(s16 *)(b + 0x144) + *(s16 *)(b + 0x146) < 2) {
-            lbl_801FF5A0[*(s32 *)(a + 4)] = t;
+        f32 dmg;
+        s32 n;
+        if ((s8)(s8)(w >> 8)) {
+            dmg = other->unk25C;
         } else {
-            lbl_801FF5A0[*(s32 *)(a + 4)] += t;
+            dmg = self->unk25C;
         }
-        fn_8001C7F0(a, (s8)arg2[0], lbl_801FF5A0[*(s32 *)(a + 4)], lbl_801FF5A0[*(s32 *)(a + 4)]);
-        r = arg2 + 1;
+        n = dmg * 1.3f;
+        if (other->unk144 + other->unk146 < 2) {
+            lbl_801FF5A0[self->index] = n;
+        } else {
+            lbl_801FF5A0[self->index] += n;
+        }
+        fn_8001C7F0(self, (s8)*p, lbl_801FF5A0[self->index], lbl_801FF5A0[self->index]);
+        p += 1;
         break;
     }
-    case 0xF0: r = arg2 + 1; break;
-    case 0xF1: r = arg2 + 1; lbl_801FF5A8 = r; break;
-    case 0xF2: lbl_801FF5A8 = NULL; r = arg2 + 1; break;
-    default: r = arg2 + 1; break;
+    case 0xF0:
+        p += 1;
+        break;
+    case 0xF1:
+        p += 1;
+        lbl_801FF5A8 = p;
+        break;
+    case 0xF2:
+        lbl_801FF5A8 = NULL;
+        p += 1;
+        break;
+    default:
+        p += 1;
+        break;
     }
-    return r;
+    return p;
 }
