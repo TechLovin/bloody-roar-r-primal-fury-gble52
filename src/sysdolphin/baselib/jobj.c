@@ -1783,6 +1783,11 @@ static inline f32 ik_rsqrtf(f32 x) {
     return x;
 }
 
+static inline f32 ik_sqrtf(f32 sq) {
+    f32 len = ik_rsqrtf(sq);
+    return sq * len;
+}
+
 void resolveIKJoint1(IKJObj *jobj) {
     extern void PSMTXMultVec(void *, void *, void *);
     extern void PSVECAdd(void *, void *, void *);
@@ -1814,14 +1819,13 @@ void resolveIKJoint1(IKJObj *jobj) {
     f32 distSq;
     f32 sq0;
     f32 sq1;
+    f32 xSq;
     f32 ySq;
     f32 x;
     f32 y;
     f32 zLen;
     f32 yLen;
     f32 xLen;
-    f32 xRoot;
-    f32 yRoot;
     s32 flip = 0;
     IKJObj *joint2;
     IKJObj *eff;
@@ -1898,11 +1902,11 @@ void resolveIKJoint1(IKJObj *jobj) {
         if (ySq < 0.0f) {
             ySq = 0.0f;
         }
-        x = (sq0 - ySq) / distSq;
-        xRoot = ik_rsqrtf(x);
-        x = x * xRoot;
-        yRoot = ik_rsqrtf(ySq);
-        y = ySq * yRoot;
+        xSq = (sq0 - ySq) / distSq;
+        x = ik_rsqrtf(xSq);
+        x = xSq * x;
+        y = ySq;
+        y *= ik_rsqrtf(ySq);
     } else {
         x = 0.0f;
         y = len0;
