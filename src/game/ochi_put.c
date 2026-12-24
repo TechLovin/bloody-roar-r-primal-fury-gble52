@@ -161,6 +161,20 @@ static inline s32 eobj_check4(EObj *o) {
     return r;
 }
 
+static inline void eobj_setTranslate(EObj *o, V3_92294 *translate) {
+    if (o == NULL) {
+        __assert(&lbl_801FEAF8, 0x392, &lbl_801FEB00);
+    }
+    o->translate = *translate;
+    if (!(o->f14 & 0x2000000)) {
+        if (o != NULL) {
+            if (!eobj_check4(o)) {
+                HSD_JObjSetMtxDirtySub(o);
+            }
+        }
+    }
+}
+
 typedef struct F92E04Sub { u32 flags; u8 pad4[0x3C]; } F92E04Sub;
 typedef struct F92E04B { u8 pad0[0x1C]; f32 f1C; u8 pad20[8]; f32 f28; u8 pad2C[4]; void *f30; F92E04Sub *f34; } F92E04B;
 typedef struct F92E04A { u8 pad0[0x14]; u32 f14; u8 pad18[8]; f32 f20; u8 pad24[0x18]; f32 f3C; } F92E04A;
