@@ -84,8 +84,17 @@ static inline void Trail_VecScale(Vec_E1D48 *v, Vec_E1D48 *o, f32 s) {
     o->z = v->z * s;
 }
 
-static inline f32 Trail_RandRange(f32 min, f32 max) {
-    return min + (max - min) * (s32)HSD_Rand() / 65536.0f;
+/* Quadratic B-spline basis. */
+static inline f32 Trail_Spline0(f32 t) {
+    return (1.0f - t) * (1.0f - t) / 2;
+}
+
+static inline f32 Trail_Spline1(f32 t) {
+    return (1.0f - t) * t + 0.5f;
+}
+
+static inline f32 Trail_Spline2(f32 t) {
+    return t * t / 2;
 }
 
 static inline void fn_800DD07C_norm(f32 *v, f32 *o) {
@@ -1596,20 +1605,19 @@ s32 *fn_800DE850(s32 arg0, s32 *arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5) {
 
 s32 fn_800DEB04(u8 *p, u32 flags) {
     extern void PSMTXMultVec(void *, void *, void *);
-    extern f32 PSVECMag(void *);
     extern void fn_800DF0C0(void *);
     extern void HSD_GObjFree(s32);
     typedef struct TrailPoint {
-        V3F pos;
+        Vec_E1D48 pos;
         f32 scale;
         s16 count;
         s16 head;
-        V3F a;
-        V3F b;
-        V3F c;
-        V3F d;
-        V3F *buf0;
-        V3F *buf1;
+        Vec_E1D48 a;
+        Vec_E1D48 b;
+        Vec_E1D48 c;
+        Vec_E1D48 d;
+        Vec_E1D48 *buf0;
+        Vec_E1D48 *buf1;
     } TrailPoint;
     typedef struct TrailObj {
         u32 flags;
@@ -1630,13 +1638,13 @@ s32 fn_800DEB04(u8 *p, u32 flags) {
         f32 f118;
     } TrailObj;
     TrailObj *o = (TrailObj *)p;
-    f32 dir[3];
-    f32 unit[3];
-    f32 cur[3];
-    f32 base[3];
-    V3F *buf;
+    Vec_E1D48 dir;
+    Vec_E1D48 unit;
+    Vec_E1D48 cur;
+    Vec_E1D48 base;
+    Vec_E1D48 *pbase;
+    Vec_E1D48 *punit;
     s32 i;
-    f32 len;
 
     if (flags != 0) {
         if (flags & 1) {
@@ -1668,48 +1676,26 @@ s32 fn_800DEB04(u8 *p, u32 flags) {
             for (i = 0; i < o->cnt; i++) {
                 PSMTXMultVec(o->mtx, &o->e[i].pos, &o->e[i].a);
                 PSMTXMultVec(o->mtx, &o->e[i].pos, &o->e[i].b);
-                buf = o->e[i].buf0;
-                buf->x = o->e[i].a.x;
-                buf->y = o->e[i].a.y;
-                buf->z = o->e[i].a.z;
-                buf = o->e[i].buf1;
-                buf->x = o->e[i].b.x;
-                buf->y = o->e[i].b.y;
-                buf->z = o->e[i].b.z;
+                Trail_VecCopy(&o->e[i].a, o->e[i].buf0);
+                Trail_VecCopy(&o->e[i].b, o->e[i].buf1);
             }
             o->e[0].head++;
         }
-        base[0] = o->mtx[0][3];
-        base[1] = o->mtx[1][3];
-        base[2] = o->mtx[2][3];
+        pbase = &base;
+        pbase->x = o->mtx[0][3];
+        pbase->y = o->mtx[1][3];
+        pbase->z = o->mtx[2][3];
         for (i = 0; i < o->cnt; i++) {
-            PSMTXMultVec(o->mtx, &o->e[i].pos, cur);
-            dir[0] = cur[0] - base[0];
-            dir[1] = cur[1] - base[1];
-            dir[2] = cur[2] - base[2];
-            dir[0] += 0.00001f;
-            len = PSVECMag(dir);
-            if (0.0f != len) {
-                len = 1.0f / len;
-                unit[0] = dir[0] * len;
-                unit[1] = dir[1] * len;
-                unit[2] = dir[2] * len;
-            }
-            dir[0] = unit[0] * o->e[i].scale;
-            dir[1] = unit[1] * o->e[i].scale;
-            dir[2] = unit[2] * o->e[i].scale;
-            o->e[i].c.x = o->e[i].a.x;
-            o->e[i].c.y = o->e[i].a.y;
-            o->e[i].c.z = o->e[i].a.z;
-            o->e[i].d.x = o->e[i].b.x;
-            o->e[i].d.y = o->e[i].b.y;
-            o->e[i].d.z = o->e[i].b.z;
-            o->e[i].a.x = cur[0];
-            o->e[i].a.y = cur[1];
-            o->e[i].a.z = cur[2];
-            o->e[i].b.x = dir[0] + cur[0];
-            o->e[i].b.y = dir[1] + cur[1];
-            o->e[i].b.z = dir[2] + cur[2];
+            PSMTXMultVec(o->mtx, &o->e[i].pos, &cur);
+            Trail_VecSub(&cur, pbase, &dir);
+            dir.x += 0.00001f;
+            punit = &unit;
+            Trail_VecNormalize(&dir, punit);
+            Trail_VecScale(punit, &dir, o->e[i].scale);
+            Trail_VecCopy(&o->e[i].a, &o->e[i].c);
+            Trail_VecCopy(&o->e[i].b, &o->e[i].d);
+            Trail_VecCopy(&cur, &o->e[i].a);
+            Trail_VecAdd(&dir, &cur, &o->e[i].b);
         }
         if (--o->s106 <= 0) {
             o->e[0].head = 0;
@@ -1718,37 +1704,21 @@ s32 fn_800DEB04(u8 *p, u32 flags) {
         break;
     case 1:
         fn_800DF0C0(o);
-        base[0] = o->mtx[0][3];
-        base[1] = o->mtx[1][3];
-        base[2] = o->mtx[2][3];
+        pbase = &base;
+        pbase->x = o->mtx[0][3];
+        pbase->y = o->mtx[1][3];
+        pbase->z = o->mtx[2][3];
         for (i = 0; i < o->cnt; i++) {
-            PSMTXMultVec(o->mtx, &o->e[i].pos, cur);
-            dir[0] = cur[0] - base[0];
-            dir[1] = cur[1] - base[1];
-            dir[2] = cur[2] - base[2];
-            dir[0] += 0.00001f;
-            len = PSVECMag(dir);
-            if (0.0f != len) {
-                len = 1.0f / len;
-                unit[0] = dir[0] * len;
-                unit[1] = dir[1] * len;
-                unit[2] = dir[2] * len;
-            }
-            dir[0] = unit[0] * o->e[i].scale;
-            dir[1] = unit[1] * o->e[i].scale;
-            dir[2] = unit[2] * o->e[i].scale;
-            o->e[i].c.x = o->e[i].a.x;
-            o->e[i].c.y = o->e[i].a.y;
-            o->e[i].c.z = o->e[i].a.z;
-            o->e[i].d.x = o->e[i].b.x;
-            o->e[i].d.y = o->e[i].b.y;
-            o->e[i].d.z = o->e[i].b.z;
-            o->e[i].a.x = cur[0];
-            o->e[i].a.y = cur[1];
-            o->e[i].a.z = cur[2];
-            o->e[i].b.x = dir[0] + cur[0];
-            o->e[i].b.y = dir[1] + cur[1];
-            o->e[i].b.z = dir[2] + cur[2];
+            PSMTXMultVec(o->mtx, &o->e[i].pos, &cur);
+            Trail_VecSub(&cur, pbase, &dir);
+            dir.x += 0.00001f;
+            punit = &unit;
+            Trail_VecNormalize(&dir, punit);
+            Trail_VecScale(punit, &dir, o->e[i].scale);
+            Trail_VecCopy(&o->e[i].a, &o->e[i].c);
+            Trail_VecCopy(&o->e[i].b, &o->e[i].d);
+            Trail_VecCopy(&cur, &o->e[i].a);
+            Trail_VecAdd(&dir, &cur, &o->e[i].b);
         }
         if (o->s108 > -1) {
             o->s108--;
@@ -2397,10 +2367,11 @@ void fn_800E0958(Spline800E *a, Trail800E *b, Vec_E1D48 *up) {
         Trail_VecScale(pside, pleft, -a->width * ((1.0f - a->taper) * t + a->taper));
         Trail_VecAdd(&right, (Vec_E1D48 *)&b->buf[cur], &right);
         Trail_VecAdd(pleft, (Vec_E1D48 *)&b->buf[cur], pleft);
-        cur = next;
-        alpha = (s32)(a->alpha * (255.0f * ((f32)i / (b->count - 1))));
+        t = 255.0f * ((f32)i / (b->count - 1));
+        alpha = a->alpha * t;
         trail_vtx((V3 *)&right, alpha, s0, 0.0f);
         trail_vtx((V3 *)&left, alpha, s0, 1.0f);
+        cur = next;
         s0 = s1 - s0;
         s1 = s1 - s0;
         s0 = s0 + s1;
@@ -2611,7 +2582,7 @@ void fn_800E1428(E0F10 *a, Trail800E *b) {
     f32 d[3];
     f32 w[3];
     f32 m[12];
-    f32 seg, step, t, len, r;
+    f32 half, seg, step, t, len, r;
 
     mtx = b->obj;
     step = 1.0f / a->unk3A;
@@ -2629,9 +2600,10 @@ void fn_800E1428(E0F10 *a, Trail800E *b) {
     }
     for (i = 0; i < a->unk3A; i++) {
         t += step;
-        Trail_VecScale((Vec_E1D48 *)b->prev, (Vec_E1D48 *)&v, (1.0f - t) * (1.0f - t) / 2);
-        Trail_VecScale((Vec_E1D48 *)b->cur, (Vec_E1D48 *)&d, (1.0f - t) * t + 0.5f);
-        Trail_VecScale((Vec_E1D48 *)&pos, (Vec_E1D48 *)&w, t * t / 2);
+        half = 0.5f;
+        Trail_VecScale((Vec_E1D48 *)b->prev, (Vec_E1D48 *)&v, (1.0f - t) * (1.0f - t) * half);
+        Trail_VecScale((Vec_E1D48 *)b->cur, (Vec_E1D48 *)&d, (1.0f - t) * t + half);
+        Trail_VecScale((Vec_E1D48 *)&pos, (Vec_E1D48 *)&w, t * t * half);
         Trail_VecAdd((Vec_E1D48 *)&v, (Vec_E1D48 *)&d, (Vec_E1D48 *)&d);
         Trail_VecAdd((Vec_E1D48 *)&d, (Vec_E1D48 *)&w, (Vec_E1D48 *)&v);
         Trail_VecSub((Vec_E1D48 *)&v, (Vec_E1D48 *)&last, (Vec_E1D48 *)&d);
@@ -2802,118 +2774,74 @@ static inline f32 Ribbon_TexLength(f32 len) {
     return 0.4f * len;
 }
 
-void fn_800E1D48(u8 *arg0, u8 *arg1, f32 *arg2) {
-    f32 d[3];
-    f32 a[3];
-    f32 b[3];
-    f32 r[3];
-    f32 len, w, f24, f23, c;
-    s32 i, cnt, cur, next, parity, al;
-    f32 *p, *q;
-    cnt = *(s16 *)(arg1 + 0x3c);
-    if (cnt == *(s16 *)(arg0 + 0x38)) {
-        cur = (*(s16 *)(arg1 + 0x3e) + 1) % *(s16 *)(arg0 + 0x38);
-        cnt = cnt - 1;
-        GXBegin(0x98, 0, (*(s16 *)(arg1 + 0x3c) * 2) & 0xFFFE);
+void fn_800E1D48(RibbonObj *obj, RibbonTrail *trail, Vec_E1D48 *dir) {
+    Vec_E1D48 normal;
+    Vec_E1D48 left;
+    Vec_E1D48 right;
+    Vec_E1D48 delta;
+    Vec_E1D48 *pn = &normal;
+    Vec_E1D48 *pl = &left;
+    Vec_E1D48 *pr = &right;
+    Vec_E1D48 *pd = &delta;
+    f32 width;
+    f32 s0;
+    f32 s1;
+    u8 alpha;
+    s32 i;
+    s32 side;
+    s32 cur;
+    s32 next;
+    s32 n;
+
+    if (trail->count == obj->max) {
+        n = trail->count - 1;
+        cur = (trail->head + 1) % obj->max;
+        GXBegin(0x98, 0, trail->count * 2);
     } else {
+        n = trail->count;
         cur = 0;
-        GXBegin(0x98, 0, ((cnt + 1) * 2) & 0xFFFE);
+        GXBegin(0x98, 0, (trail->count + 1) * 2);
     }
-    parity = 0;
-    i = 0;
-    while (i < cnt) {
-        next = (cur + 1) % *(s16 *)(arg0 + 0x38);
-        p = (f32 *)(*(u8 **)(arg1 + 0x38) + cur * 12);
-        q = (f32 *)(*(u8 **)(arg1 + 0x38) + next * 12);
-        d[0] = p[0] - q[0];
-        d[1] = p[1] - q[1];
-        d[2] = p[2] - q[2];
-        len = PSVECMag(d);
-        if (len != 0.0f) {
-            len = 1.0f / len;
-            a[0] = d[0] * len;
-            a[1] = d[1] * len;
-            a[2] = d[2] * len;
-        }
-        b[0] = a[1] * arg2[2] - a[2] * arg2[1];
-        b[1] = a[2] * arg2[0] - a[0] * arg2[2];
-        b[2] = a[0] * arg2[1] - a[1] * arg2[0];
-        len = PSVECMag(b);
-        if (len != 0.0f) {
-            len = 1.0f / len;
-            r[0] = b[0] * len;
-            r[1] = b[1] * len;
-            r[2] = b[2] * len;
-        }
+    width = 2.0f * obj->width;
+    side = 0;
+    for (i = 0; i < n; i++) {
+        next = (cur + 1) % obj->max;
+        Trail_VecSub(&trail->points[cur], &trail->points[next], pd);
+        Trail_VecNormalize(&delta, pr);
+        Trail_VecCross(pr, dir, pl);
+        Trail_VecNormalize(&left, pn);
+        Trail_VecScale(pn, pl, obj->width);
+        Trail_VecScale(pn, pr, -obj->width);
+        Trail_VecAdd(pl, &trail->points[cur], pl);
+        Trail_VecAdd(pr, &trail->points[cur], pr);
         cur = next;
-        w = *(f32 *)(arg0 + 0x4c);
-        b[0] = r[0] * w;
-        b[1] = r[1] * w;
-        b[2] = r[2] * w;
-        w = -*(f32 *)(arg0 + 0x4c);
-        a[0] = r[0] * w;
-        a[1] = r[1] * w;
-        a[2] = r[2] * w;
-        p = (f32 *)(*(u8 **)(arg1 + 0x38) + cur * 12);
-        b[0] += p[0];
-        b[1] += p[1];
-        b[2] += p[2];
-        p = (f32 *)(*(u8 **)(arg1 + 0x38) + cur * 12);
-        a[0] += p[0];
-        a[1] += p[1];
-        a[2] += p[2];
-        if ((parity++ & 1) == 0) {
-            f24 = *(f32 *)(arg0 + 0x1c);
-            c = 2.0f * (2.0f * (PSVECMag(d) / (0.5f * *(f32 *)(arg0 + 0x4c))));
-            if (c < 0.0f) c = 0.0f;
-            else if (c > 2.0f) c = 2.0f;
-            f23 = f24 + c;
+        if (!(side++ & 1)) {
+            f32 len = PSVECMag(&delta) / width;
+            s0 = obj->texStart;
+            s1 = 0.4f * Ribbon_TexLength(len);
+            s1 = s0 + (s1 < 0.0f ? 0.0f : s1 > 0.4f ? 0.4f : s1);
         }
-        al = (s32)(*(f32 *)(arg0 + 0x48) * (1.0f * ((f32)i / (f32)(*(s16 *)(arg1 + 0x3c) - 1))));
-        i++;
-        *(volatile s16 *)0xCC008000 = (s32)(1.0f * b[0]);
-        *(volatile s16 *)0xCC008000 = (s32)(1.0f * b[1]);
-        *(volatile s16 *)0xCC008000 = (s32)(1.0f * b[2]);
-        *(volatile u8 *)0xCC008000 = 0; *(volatile u8 *)0xCC008000 = 0; *(volatile u8 *)0xCC008000 = 0; *(volatile u8 *)0xCC008000 = al;
-        *(volatile f32 *)0xCC008000 = f24;
-        *(volatile f32 *)0xCC008000 = 0.0f;
-        *(volatile s16 *)0xCC008000 = (s32)(1.0f * a[0]);
-        *(volatile s16 *)0xCC008000 = (s32)(1.0f * a[1]);
-        *(volatile s16 *)0xCC008000 = (s32)(1.0f * a[2]);
-        *(volatile u8 *)0xCC008000 = 0; *(volatile u8 *)0xCC008000 = 0; *(volatile u8 *)0xCC008000 = 0; *(volatile u8 *)0xCC008000 = al;
-        *(volatile f32 *)0xCC008000 = f24;
-        f24 = f23 - f24;
-        *(volatile f32 *)0xCC008000 = 1.0f;
-        f23 = f23 - f24;
-        f24 = f24 + f23;
+        alpha = obj->alpha * (255.0f * ((f32)i / (f32)(trail->count - 1)));
+        GXPosition3s16(16.0f * left.x, 16.0f * left.y, 16.0f * left.z);
+        GXColor4u8(0, 0, 0, alpha);
+        GXTexCoord2f32(s0, 0.0f);
+        GXPosition3s16(16.0f * right.x, 16.0f * right.y, 16.0f * right.z);
+        GXColor4u8(0, 0, 0, alpha);
+        GXTexCoord2f32(s0, 1.0f);
+        s0 = s1 - s0;
+        s1 = s1 - s0;
+        s0 = s0 + s1;
     }
-    p = (f32 *)(*(u8 **)(arg1 + 0x38) + cur * 12);
-    b[0] = r[0] * *(f32 *)(arg0 + 0x4c);
-    b[1] = r[1] * *(f32 *)(arg0 + 0x4c);
-    b[2] = r[2] * *(f32 *)(arg0 + 0x4c);
-    w = -*(f32 *)(arg0 + 0x4c);
-    a[0] = r[0] * w;
-    a[1] = r[1] * w;
-    a[2] = r[2] * w;
-    b[0] += p[0];
-    b[1] += p[1];
-    b[2] += p[2];
-    p = (f32 *)(*(u8 **)(arg1 + 0x38) + cur * 12);
-    a[0] += p[0];
-    a[1] += p[1];
-    a[2] += p[2];
-    *(volatile s16 *)0xCC008000 = (s32)(1.0f * b[0]);
-    *(volatile s16 *)0xCC008000 = (s32)(1.0f * b[1]);
-    *(volatile s16 *)0xCC008000 = (s32)(1.0f * b[2]);
-    *(volatile u8 *)0xCC008000 = 0; *(volatile u8 *)0xCC008000 = 0; *(volatile u8 *)0xCC008000 = 0; *(volatile u8 *)0xCC008000 = 0;
-    *(volatile f32 *)0xCC008000 = f24;
-    *(volatile f32 *)0xCC008000 = 0.0f;
-    *(volatile s16 *)0xCC008000 = (s32)(1.0f * a[0]);
-    *(volatile s16 *)0xCC008000 = (s32)(1.0f * a[1]);
-    *(volatile s16 *)0xCC008000 = (s32)(1.0f * a[2]);
-    *(volatile u8 *)0xCC008000 = 0; *(volatile u8 *)0xCC008000 = 0; *(volatile u8 *)0xCC008000 = 0; *(volatile u8 *)0xCC008000 = 0;
-    *(volatile f32 *)0xCC008000 = f24;
-    *(volatile f32 *)0xCC008000 = 1.0f;
+    Trail_VecScale(pn, pl, obj->width);
+    Trail_VecScale(pn, pr, -obj->width);
+    Trail_VecAdd(pl, &trail->points[next], pl);
+    Trail_VecAdd(pr, &trail->points[next], pr);
+    GXPosition3s16(16.0f * pl->x, 16.0f * pl->y, 16.0f * pl->z);
+    GXColor4u8(0, 0, 0, 0);
+    GXTexCoord2f32(s0, 0.0f);
+    GXPosition3s16(16.0f * pr->x, 16.0f * pr->y, 16.0f * right.z);
+    GXColor4u8(0, 0, 0, 0);
+    GXTexCoord2f32(s0, 1.0f);
 }
 
 void fn_800E2334(char *arg0) {
@@ -3263,9 +3191,9 @@ void fn_800E2E90(void *arg0, u32 arg1) {
     E *e = *(E **)((u8 *)arg0 + 0x2C);
     E *e2 = e;
     B *b;
-    f32 cx, cy, ax, ay, d, len, v28, v27, t, f31;
-    N *n;
+    f32 cx, cy, ax, ay, d, v28, v27, t, f31;
     O *o;
+    N *n;
 
     if (arg1 == 2 && e->f4 != 0 && !(e->flags & 0x10000)) {
         if (e->flags & 0x20000) {
@@ -3306,19 +3234,18 @@ void fn_800E2E90(void *arg0, u32 arg1) {
         ax = __abs((s32)(e2->px - cx));
         ay = __abs((s32)(e2->py - cy));
         if (0.75f * ax > ay) {
-            len = ax;
             d = cx - (30.0f + b->x0);
         } else {
-            len = ay;
             d = cy - (30.0f + b->y0);
+            ax = ay;
         }
         if (e->px < 30.0f + b->x0 || e->px > b->x1 - 30.0f ||
             e->py < 30.0f + b->y0 || e->py > b->y1 - 30.0f) {
-            v28 = 1.0f - (len - d) / 30.0f;
+            v28 = 1.0f - (ax - d) / 30.0f;
         } else {
-            v28 = len / d;
+            v28 = ax / d;
         }
-        t = 1.0f - len / (30.0f + d);
+        t = 1.0f - ax / (30.0f + d);
         v27 = t < 0.4f ? 0.4f : t;
         sp2C.x = cx;
         sp2C.y = cy;
