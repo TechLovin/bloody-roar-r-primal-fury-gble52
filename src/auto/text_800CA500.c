@@ -2068,17 +2068,6 @@ static inline void d8_vec_normalize(D4Vec *in, D4Vec *out) {
     }
 }
 
-static inline void d8_unpack_color(u8 *out, u32 color) {
-    u8 r = color >> 24;
-    u8 g = color >> 16;
-    u8 b = color >> 8;
-    u8 a = color;
-    out[0] = r;
-    out[1] = g;
-    out[2] = b;
-    out[3] = a;
-}
-
 u32 *fn_800D8660(u8 *arg0, u8 *arg1, u32 *arg2) {
     extern u8 lbl_8019A940[];
     extern void PSMTXTranspose(void *, void *);
@@ -2093,9 +2082,10 @@ u32 *fn_800D8660(u8 *arg0, u8 *arg1, u32 *arg2) {
     D8Camera *cam;
     u32 *r;
     u32 kind;
-    u8 *tbl = lbl_8019A940;
+    u8 *tbl;
 
     kind = (arg2[0] >> 16) & 0xFF;
+    tbl = lbl_8019A940;
     switch (kind) {
     case 0:
         arg2 = fn_800CBD24(arg1, (u32 ***)&a, (u32 **)&b, arg2);
