@@ -276,11 +276,12 @@ void fn_8000F230(void *dst, const char *s) {
 
 s32 fn_8000F288(void *dst, s32 s) {
     const char *name = (const char *)s;
+    const char *entryName = (const char *)dst;
     s32 len = strlen(name);
     if (len > 15) {
         name = &name[len - 15];
     }
-    return strcmp((const char *)dst, (void *)name);
+    return strcmp(entryName, (void *)name);
 }
 
 s32 fn_8000F2E0(u8 *name) {
@@ -384,7 +385,7 @@ void *fn_8000F478(s32 arg0, s32 flags) {
         strcpy(path, (u32 *)arg0);
     }
     if (!(flags & 0x2000)) {
-        ent = findEntryByName((s32)path);
+        ent = findEntry(path);
         if (ent != NULL) {
             return ent;
         }
