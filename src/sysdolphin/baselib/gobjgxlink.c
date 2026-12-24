@@ -49,6 +49,17 @@ void GObj_GXReorder(void *arg0, s32 arg1) {
     }
     *(N162 **)(lbl_801FFFE0 + n->idx * 4) = n;
 }
+/* Last object of the link whose priority is at or above arg0's, searched from the low end. */
+static inline N8016 *GObj_FindGXLinkSorted(N8016 *arg0) {
+    extern u8 *lbl_801FFFE0;
+    N8016 *n;
+    for (n = ((N8016 **)lbl_801FFFE4)[arg0->b3]; n != NULL && n->b5 < arg0->b5; n = n->prev) {
+    }
+    if (n != NULL) {
+        return n->next;
+    }
+    return ((N8016 **)lbl_801FFFE0)[arg0->b3];
+}
 void GObj_SetupGXLink(N164 *n, s32 val, u8 idx, u8 prio) {
     extern struct { u8 a; u8 b; } lbl_801FFFC8;
     extern N164 **lbl_801FFFE0;
@@ -131,20 +142,19 @@ void GObj_SetupGXLinkMaxSorted(N8016 *arg0, s32 arg1, u8 arg2) {
     extern u8 lbl_801FFFC8;
     extern u8 *lbl_801FFFE0;
     N8016 *n;
-    s32 off;
+    N8016 *pos;
     u8 lvl = (&lbl_801FFFC8)[1];
     arg0->x1C = arg1;
     arg0->b3 = lvl + 1;
     arg0->b5 = arg2;
-    off = arg0->b3 * 4;
-    for (n = *(N8016 **)(lbl_801FFFE4 + off); n != NULL && n->b5 < arg0->b5; n = n->prev) {
+    for (n = ((N8016 **)lbl_801FFFE4)[arg0->b3]; n != NULL && n->b5 < arg0->b5; n = n->prev) {
     }
     if (n != NULL) {
-        n = n->next;
+        pos = n->next;
     } else {
-        n = *(N8016 **)(lbl_801FFFE0 + off);
+        pos = ((N8016 **)lbl_801FFFE0)[arg0->b3];
     }
-    GObj_GXReorder(arg0, (s32)n);
+    GObj_GXReorder(arg0, (s32)pos);
 }
 void fn_80162BBC(N8016 *arg0, s32 arg1, N8016 *arg2) {
     extern void GObj_GXReorder(void *, s32);
