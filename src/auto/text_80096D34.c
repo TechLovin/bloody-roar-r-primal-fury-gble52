@@ -91,6 +91,11 @@ static PObjDesc98 sGridPObjDesc = { NULL, NULL, sGridVtxDesc, 0, 0, NULL, NULL }
 
 extern GridVtx *lbl_801FF6BC;
 
+/* Distance of the n-th grid line from the edge of the ground grid. */
+static inline f32 gridOffset(s32 n) {
+    return 100.0f * n;
+}
+
 static inline void GXPosition3f32_(f32 x, f32 y, f32 z) {
     GXWGFifoF.f32 = x;
     GXWGFifoF.f32 = y;
