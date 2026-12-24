@@ -945,6 +945,7 @@ static inline f32 camAbs(f32 x) {
 
 void fn_800449CC(Camera430E8 *cam) {
     void PSMTXMultVec(void *, void *, void *);
+    f64 eyeY;
     f32 a[3];
     f32 b[3];
     f32 mid[3];
@@ -958,7 +959,6 @@ void fn_800449CC(Camera430E8 *cam) {
     s32 r1, r2;
     f32 dist, low, height;
     f32 len, len0, k;
-    f64 eyeY;
     s32 angle;
 
     if (o1 != NULL && base < *(f32 *)(o1 + 0x154)) {
@@ -1513,6 +1513,13 @@ static inline void camCrossProduct(CamVec *out, CamVec *a, CamVec *b) {
     camVecSet(out, a->y * b->z - a->z * b->y, a->z * b->x - a->x * b->z, a->x * b->y - a->y * b->x);
 }
 
+static inline void camVecNormalize(CamVec *v) {
+    f32 len = PSVECMag(v);
+    if (0.0f != len) {
+        camVecScale(v, v, 1.0f / len);
+    }
+}
+
 /* Joint axes are stored y, z, x. */
 static inline void camCopyJointMtx(f32 *out, f32 *m, f32 *pos) {
     out[0] = m[2]; out[1] = m[0]; out[2] = m[1]; out[3] = pos[3];
@@ -1551,12 +1558,12 @@ void fn_80045ED8(f32 *out, CamTarget *a, s32 ia, s32 ib, s32 flag) {
     b = a->other;
     if (a != NULL && ia >= 0) {
         ia = camCheckJoint(a->model, ia);
-        ma = camJointMtx(camGetJoint(a->model, ia));
+        ma = camJointMtx(camJointAt(a->model->joints, ia));
         ra = ia;
     }
     if (b != NULL && ib >= 0) {
         ib = camCheckJoint(b->model, ib);
-        mb = camJointMtx(camGetJoint(b->model, ib));
+        mb = camJointMtx(camJointAt(b->model->joints, ib));
         rb = ib;
     }
     if (ra >= 0 && rb >= 0) {
@@ -1568,9 +1575,9 @@ void fn_80045ED8(f32 *out, CamTarget *a, s32 ia, s32 ib, s32 flag) {
         x[2] = mb[11] - ma[11];
         fn_80045ED8_norm((CamVec *)x);
         camVecSet((CamVec *)y, 0.0f, 1.0f, 0.0f);
-        camVecCross((CamVec *)z, (CamVec *)x, (CamVec *)y);
+        camCrossProduct((CamVec *)z, (CamVec *)x, (CamVec *)y);
         fn_80045ED8_norm((CamVec *)z);
-        camVecCross((CamVec *)x, (CamVec *)y, (CamVec *)z);
+        camCrossProduct((CamVec *)x, (CamVec *)y, (CamVec *)z);
         fn_80045ED8_norm((CamVec *)x);
         camSetMtxAxes(out, (CamVec *)x, (CamVec *)y, (CamVec *)z);
         return;
@@ -1604,15 +1611,15 @@ void fn_80045ED8(f32 *out, CamTarget *a, s32 ia, s32 ib, s32 flag) {
         camVecSet((CamVec *)y, 0.0f, 1.0f, 0.0f);
         if (__fabs(out[4]) > 0.9f) {
             z[0] = out[2]; z[1] = out[6]; z[2] = out[10];
-            camVecCross((CamVec *)x, (CamVec *)y, (CamVec *)z);
+            camCrossProduct((CamVec *)x, (CamVec *)y, (CamVec *)z);
             fn_80045ED8_norm((CamVec *)x);
-            camVecCross((CamVec *)z, (CamVec *)x, (CamVec *)y);
+            camCrossProduct((CamVec *)z, (CamVec *)x, (CamVec *)y);
             fn_80045ED8_norm((CamVec *)z);
         } else {
             x[0] = out[0]; x[1] = out[4]; x[2] = out[8];
-            camVecCross((CamVec *)z, (CamVec *)x, (CamVec *)y);
+            camCrossProduct((CamVec *)z, (CamVec *)x, (CamVec *)y);
             fn_80045ED8_norm((CamVec *)z);
-            camVecCross((CamVec *)x, (CamVec *)y, (CamVec *)z);
+            camCrossProduct((CamVec *)x, (CamVec *)y, (CamVec *)z);
             fn_80045ED8_norm((CamVec *)x);
         }
         camSetMtxAxes(out, (CamVec *)x, (CamVec *)y, (CamVec *)z);
