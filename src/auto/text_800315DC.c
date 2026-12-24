@@ -781,10 +781,6 @@ static inline void pushVec(BtlVec *dst, BtlVec *dir, f64 dist, f32 weight, f32 t
     dst->z = dir->z * pushShare(dist, weight, total);
 }
 
-static inline f32 pushAxis(f32 dir, f64 dist, f32 weight, f32 total) {
-    return dir * (f32)(dist * (weight / total));
-}
-
 static inline s32 fn_isPaired(BtlObjC *x, BtlObjC *y) {
     s32 paired = 1;
     if (!fn_pairTest(x, y)) {
