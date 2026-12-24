@@ -337,22 +337,17 @@ typedef struct HSD_Obj {
 #define HSD_OBJ(o) ((HSD_Obj *) (o))
 #define HSD_OBJ_NOREF ((u16) -1)
 
-static inline void ref_INC(void *o) {
-    if (o != NULL) {
-        HSD_OBJ(o)->ref_count++;
-        if (!(HSD_OBJ(o)->ref_count != HSD_OBJ_NOREF)) {
-            __assert("object.h", 0x5D, "HSD_OBJ(o)->ref_count != HSD_OBJ_NOREF");
-        }
-    }
-}
+static Mtx viewMtx;
+static Mtx viewInv;
+static f32 projection[7];
+static f32 projView[2][4];  /* projection * viewMtx */
 
-Mtx viewMtx;
-Mtx viewInv;
-f32 projection[7];
-f32 projView[2][4];     /* projection * viewMtx */
+/* object.h's strings: only its unused inlines refer to them. */
+char objectFile[] = "object.h";
+char objectNoRef[] = "HSD_OBJ(o)->ref_count != HSD_OBJ_NOREF";
 
 /* Corners of a quad, one row for each flip and rotation. */
-u8 texCoords[16][2] __attribute__((aligned(32))) = {
+static u8 texCoords[16][2] __attribute__((aligned(32))) = {
     { 0, 1 }, { 0, 0 }, { 1, 0 }, { 1, 1 },
     { 1, 1 }, { 1, 0 }, { 0, 0 }, { 0, 1 },
     { 0, 0 }, { 0, 1 }, { 1, 1 }, { 1, 0 },
@@ -1205,8 +1200,8 @@ void psDispParticles(int arg0, unsigned int arg1) {
     u32 lastKind;
     u32 lastFlip;
     u32 lastZMode;
-    u32 interp = 0;
     s32 aCmpMode = 0;
+    u32 interp = 0;
     u8 aCmpParam1 = 0;
     u8 aCmpParam2 = 0xFF;
     s32 first = 1;
