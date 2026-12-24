@@ -44,7 +44,7 @@ typedef struct Fn50F90Obj {
     s32 unk20;
     u8 pad24[0x10];
     s32 unk34;
-    u32 flags[4];
+    s32 flags[4];
     s32 unk48[4];
     s32 unk58[4];
     s32 unk68[4];
@@ -1891,9 +1891,10 @@ s32 fn_80050A3C(Fn50F90Obj *obj, s32 idx, s32 color) {
     }
     if (obj->flags[idx] & 0x10) {
         save->unk20[idx][obj->unk78[idx]] = id;
-        obj->unk88[idx][obj->unk78[idx]] = obj->unk18[obj->unk58[idx]] & 0xFF;
+        chr = obj->unk18[obj->unk58[idx]] & 0xFF;
+        obj->unk88[idx][obj->unk78[idx]] = chr;
         obj->unk118[idx][obj->unk78[idx]] = color;
-        lbl_801AAFF8.players[idx].f64[obj->unk78[idx]] = obj->unk18[obj->unk58[idx]] & 0xFF;
+        lbl_801AAFF8.players[idx].f64[obj->unk78[idx]] = chr;
         lbl_801AAFF8.players[idx].f88[obj->unk78[idx]] = color;
         obj->unk78[idx]++;
         if (obj->unk78[idx] >= lbl_801AAFF8.f58) {
