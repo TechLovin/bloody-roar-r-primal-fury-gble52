@@ -1085,13 +1085,9 @@ static inline void debugCam_zoom(DebugCam *cam, f32 amount) {
     }
 }
 
-static inline f32 debugCam_degToRad(f32 deg) {
-    return 0.01745329238474369f * deg;
-}
-
 static inline void debugCam_roll(DebugCam *cam, f32 amount) {
     if (0.0f != amount) {
-        cam->roll += debugCam_degToRad(1.5f) * -amount;
+        cam->roll += 0.02617993950843811f * -amount;
     }
 }
 
@@ -1205,7 +1201,7 @@ void fn_80092444(s32 arg0) {
         fn_80008924("(%4.2f,%4.2f,%4.2f)\n", v.x, v.y, v.z);
         fov = HSD_CObjGetFov(cobj);
         roll = fn_801446C4(cobj);
-        fn_80008924("fov%4.2f roll%4.2f\n", fov, debugCam_radToDeg(roll));
+        fn_80008924("fov%4.2f roll%4.2f\n", fov, 57.295780181884766f * roll);
         mtx = HSD_CObjGetInvViewingMtxPtr(cobj);
         angX = 0.0054931640625f * -fn_80006854(mtx[8], mtx[10]);
         fn_80008924("Ang(Y%4.2f,X%4.2f)\n", angY, angX);
