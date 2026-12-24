@@ -69,8 +69,8 @@ void HSD_MtxInverseConcat(f32 *m, f32 *b, f32 *o) {
 
     det = m[10] * (m[0] * m[5]) + m[8] * (m[1] * m[6]) + m[9] * (m[2] * m[4])
         - m[2] * (m[8] * m[5]) - m[10] * (m[4] * m[1]) - m[6] * (m[0] * m[9]);
-    if (lbl_80201CF0 != det) {
-        det = lbl_80201CF4 / det;
+    if (0.0f != det) {
+        det = 1.0f / det;
         m00 = det * (m[5] * m[10] - m[9] * m[6]);
         m01 = det * -(m[1] * m[10] - m[9] * m[2]);
         m02 = det * (m[1] * m[6] - m[5] * m[2]);
