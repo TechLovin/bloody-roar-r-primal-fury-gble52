@@ -841,7 +841,7 @@ static inline void delete_current_all(HSD_LObj *lobj) {
     }
 }
 void HSD_LObjSetCurrentAll(void *arg0) {
-    HSD_LObjDeleteCurrentAll(NULL);
+    delete_current_all(NULL);
     HSD_LObjAddCurrent(arg0);
 }
 void fn_80141BF4(void *arg0) {
