@@ -104,9 +104,8 @@ static inline void *EffHeapAllocB(EffHeap *heap, u32 size) {
     u8 **curp;
     u8 *cur;
     u8 *end;
-    u8 *base = sEffHeap.base;
     end = (cur = *(curp = &sEffHeap.cur)) + size;
-    if ((u32)(end - base) > 0x40000) {
+    if ((u32)(end - sEffHeap.base) > 0x40000) {
         return NULL;
     }
     sEffHeap.cur = end;
@@ -3979,8 +3978,8 @@ void fn_800ACF38(f32 *p, s32 arg1, s8 arg2, s8 arg3, s16 arg4, f32 a) {
 void fn_800AD040(f32 *pos, u32 *dataA, f32 *dataB, u8 count, u32 arg4, s32 arg5, u16 flags, f32 f1, f32 f2) {
     extern EffList *lbl_801FF70C;
     EffNode *node;
-    u32 i;
     u32 n;
+    u32 i;
     node = (EffNode *)fn_800AB49C(7);
     if (node == NULL) {
         return;
