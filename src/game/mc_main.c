@@ -2667,7 +2667,7 @@ c2:
 #pragma pop
 
 #pragma push
-#pragma auto_inline off
+#pragma dont_inline off
 static inline void releaseTex(Tbl80197A98 *tbl, s32 i) {
     fn_800C52D8((s32 *)&tbl->h[i], i);
 }
