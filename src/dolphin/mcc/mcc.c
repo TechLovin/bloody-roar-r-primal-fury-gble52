@@ -65,19 +65,6 @@ extern void cb(s32, s32);
 extern void* __OSSetInterruptHandler(s16, void*);
 extern s32 strlen(char *);
 extern volatile u32 __PIRegs[] : 0xCC003000;
-static inline s32 IsChannelOpened(s32 chID) {
-    Slot801D1120 *info;
-    if (chID <= 0 || chID >= 0x10) {
-        lbl_801FFC08 = 0xE;
-    } else {
-        info = &lbl_801D1120[chID];
-        if (info->unk2 & 2) {
-            return 1;
-        }
-        return 0;
-    }
-    return 0;
-}
 typedef void (*MCCCallback)(s32 chID, s32 event, s32 value);
 static inline u32 SetChannelStatus(s32 chID, u32 status) {
     return lbl_801D1120[chID].unk2 = status;
@@ -88,6 +75,14 @@ static inline MCCCallback SetChannelCallback(s32 chID, MCCCallback callback) {
 }
 static inline u32 GetChannelStatus(s32 chID) {
     return lbl_801D1120[chID].unk2;
+}
+static inline s32 IsChannelOpened(s32 chID) {
+    if (chID <= 0 || chID >= 0x10) {
+        lbl_801FFC08 = 0xE;
+    } else {
+        return (GetChannelStatus(chID) & 2) ? 1 : 0;
+    }
+    return 0;
 }
 static inline u32 GetChannelLength(s32 chID) {
     return lbl_801D1120[chID].unk1;
@@ -1214,11 +1209,11 @@ fail:
 #pragma inline_depth(2)
 #pragma dont_inline off
 s32 MCCCheckAsyncDone(void) {
-    extern s32 lbl_801FFC0C;
-    extern s32 LoadChannelInfo(void *);
-    Slot801D1120 *base = lbl_801D1120;
     u32 st;
-    s32 pad[6];
+    u32 dir;
+    s32 chID;
+    MCCCallback callback;
+
     if (lbl_801FFC0C == 0) {
         lbl_801FFC08 = 1;
         return 0;
@@ -1228,66 +1223,39 @@ s32 MCCCheckAsyncDone(void) {
         return 0;
     }
     if (st != 0 && st == 0x2000) {
-        Slot801D1120 *s;
-        s32 idx;
-        u32 hi;
-        u16 v;
-        s32 ok;
-        ok = 0;
-        v = lbl_801FFC18;
-        hi = lbl_801FFC18 & 0xF00;
-        lbl_801FFC18 = ok;
-        idx = (u8)v;
-        if (hi == 0) {
-            s = &base[idx];
-            if (~s->pad8 & 0x10) {
-                if (LoadChannelInfo(base) == 0) {
+        dir = lbl_801FFC18 & 0xF00;
+        chID = lbl_801FFC18 & 0xFF;
+        lbl_801FFC18 = 0;
+        if (dir == 0) {
+            if (IsEventEnabled(GetChannelEventMask(chID), 0x10)) {
+                if (LoadChannelInfo(lbl_801D1120) == 0) {
                     lbl_801FFC08 = 0xB;
+                } else if (!IsChannelOpened(chID)) {
+                    lbl_801FFC08 = 0x12;
                 } else {
-                    if (idx <= 0 || idx >= 0x10) {
-                        lbl_801FFC08 = 0xE;
-                    } else if (base[idx].unk2 & 2) {
-                        ok = 1;
-                    } else {
-                        ok = 0;
-                    }
-                    if (ok == 0) {
-                        lbl_801FFC08 = 0x12;
-                    } else {
-                        NotifyCompulsorily(idx, 0x10, 0xA);
-                    }
+                    NotifyCompulsorily(chID, 0x10, 0xA);
                 }
             }
-            if (~s->pad8 & 0x40) {
-                void (*cb)(s32, s32, s32) = (void (*)(s32, s32, s32))base[idx].pad4;
-                if (cb != 0) {
-                    cb(idx, 0x40, 0);
+            if (IsEventEnabled(GetChannelEventMask(chID), 0x40)) {
+                callback = GetChannelCallback(chID);
+                if (callback != NULL) {
+                    callback(chID, 0x40, 0);
                 }
             }
         } else {
-            s = &base[idx];
-            if (~s->pad8 & 0x20) {
-                if (LoadChannelInfo(base) == 0) {
+            if (IsEventEnabled(GetChannelEventMask(chID), 0x20)) {
+                if (LoadChannelInfo(lbl_801D1120) == 0) {
                     lbl_801FFC08 = 0xB;
+                } else if (!IsChannelOpened(chID)) {
+                    lbl_801FFC08 = 0x12;
                 } else {
-                    if (idx <= 0 || idx >= 0x10) {
-                        lbl_801FFC08 = 0xE;
-                    } else if (base[idx].unk2 & 2) {
-                        ok = 1;
-                    } else {
-                        ok = 0;
-                    }
-                    if (ok == 0) {
-                        lbl_801FFC08 = 0x12;
-                    } else {
-                        NotifyCompulsorily(idx, 0x20, 0xA);
-                    }
+                    NotifyCompulsorily(chID, 0x20, 0xA);
                 }
             }
-            if (~s->pad8 & 0x80) {
-                void (*cb)(s32, s32, s32) = (void (*)(s32, s32, s32))base[idx].pad4;
-                if (cb != 0) {
-                    cb(idx, 0x80, 0);
+            if (IsEventEnabled(GetChannelEventMask(chID), 0x80)) {
+                callback = GetChannelCallback(chID);
+                if (callback != NULL) {
+                    callback(chID, 0x80, 0);
                 }
             }
         }
