@@ -329,14 +329,6 @@ extern void GXSetLineWidth(u8, s32);
 extern void GXSetPointSize(u8, s32);
 extern void GXBegin(s32, s32, u16);
 
-typedef struct HSD_Obj {
-    void *parent;
-    u16 ref_count;
-    u16 ref_count_individual;
-} HSD_Obj;
-#define HSD_OBJ(o) ((HSD_Obj *) (o))
-#define HSD_OBJ_NOREF ((u16) -1)
-
 static Mtx viewMtx;
 static Mtx viewInv;
 static f32 projection[7];
@@ -1194,14 +1186,14 @@ void psDispParticles(int arg0, unsigned int arg1) {
     GXTexObj texobj;
     HSD_Tlut tlut;
     HSD_Particle *p;
+    s32 aCmpMode = 0;
+    u32 interp = 0;
     u32 *form;
     void *lastImage;
     void *lastTlut;
     u32 lastKind;
     u32 lastFlip;
     u32 lastZMode;
-    s32 aCmpMode = 0;
-    u32 interp = 0;
     u8 aCmpParam1 = 0;
     u8 aCmpParam2 = 0xFF;
     s32 first = 1;
