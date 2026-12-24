@@ -1545,9 +1545,17 @@ static inline s32 sumNestBlocks(u8 *ctx, s32 *out, u8 count, u8 *nest, s32 strid
 
 #pragma push
 #pragma auto_inline off
-void fn_8017564C(void *ctx, s32 dstAddr, s32 src, s32 stride, s32 cnt, s32 nest, s32 nestStride, s32 plane, s32 sel) {
-    u8 *arg0 = ctx;
-    u8 *dst = (u8 *)dstAddr;
+void fn_8017564C(ctx, dst, src, stride, cnt, nest, nestStride, plane, sel)
+u8 *ctx;
+u8 *dst;
+s32 src;
+s32 stride;
+s32 cnt;
+u8 *nest;
+s32 nestStride;
+s32 plane;
+s32 sel;
+{
     s32 w[16];
     s32 q[16];
     s32 b;
@@ -1561,12 +1569,12 @@ void fn_8017564C(void *ctx, s32 dstAddr, s32 src, s32 stride, s32 cnt, s32 nest,
     s32 k, m;
     u8 *t;
 
-    avg = sumNestBlocks(arg0, w, cnt - 1, (u8 *)nest, nestStride, plane);
+    avg = sumNestBlocks(ctx, w, cnt - 1, nest, nestStride, plane);
     lbl_801A85A8[sel](q, &b, &c, src, stride);
-    shift = arg0[0x6CD0];
-    lo = *(s32 *)(arg0 + 0x6CCC);
-    hi = *(s32 *)(arg0 + 0x6CC8);
-    ent = arg0 + plane * 0x14;
+    shift = ctx[0x6CD0];
+    lo = *(s32 *)(ctx + 0x6CCC);
+    hi = *(s32 *)(ctx + 0x6CC8);
+    ent = ctx + plane * 0x14;
     rd = ent + 0x60D8;
     sum = 0;
     do {
@@ -1579,9 +1587,9 @@ void fn_8017564C(void *ctx, s32 dstAddr, s32 src, s32 stride, s32 cnt, s32 nest,
         sum += v;
     } while (lo >= v || v >= hi);
     sum2 = 0;
-    hi = *(s32 *)(arg0 + 0x6CC8);
-    lo = *(s32 *)(arg0 + 0x6CCC);
-    sum = ((sum >> arg0[0x6CD1]) << shift) - avg;
+    hi = *(s32 *)(ctx + 0x6CC8);
+    lo = *(s32 *)(ctx + 0x6CCC);
+    sum = ((sum >> ctx[0x6CD1]) << shift) - avg;
     do {
         tree = *(HuffTree **)(ent + 0x60E8);
         n = tree->root;
@@ -1591,7 +1599,7 @@ void fn_8017564C(void *ctx, s32 dstAddr, s32 src, s32 stride, s32 cnt, s32 nest,
         v = tree->child[0][n];
         sum2 += v;
     } while (lo >= v || v >= hi);
-    k = lbl_801FD048[c] * (sum2 >> arg0[0x6CD1]);
+    k = lbl_801FD048[c] * (sum2 >> ctx[0x6CD1]);
     m = k + (1 << shift);
     sum -= k * b;
     t = lbl_801FCE08 + 0x80;
@@ -1740,29 +1748,46 @@ void fn_8017630C(Ctx *arg0, In34 *arg1, s32 arg2, s32 arg3) {
 
 /* 4x4 block interpolated from its own value and its four neighbours */
 static inline void InterpolatedBlock(u8 *table, u8 *dst, s32 stride, u8 value, u8 top, u8 bottom, u8 left, u8 right) {
-    s32 vph = (top - bottom) + (left - right);
-    s32 vmh = (top - bottom) - (left - right);
+    s32 tmb = top - bottom;
+    s32 lmr = left - right;
+    s32 vph = tmb + lmr;
+    s32 vmh = tmb - lmr;
+    s32 c2 = value * 2;
     s32 c8 = value * 8 + 4;
+    s32 tpl = (top + left) - c2;
+    s32 tpr = (top + right) - c2;
+    s32 bpr = (bottom + right) - c2;
+    s32 bpl = (left + bottom) - c2;
+    s32 tml = top - left;
+    s32 tmr = top - right;
+    s32 bml = bottom - left;
+    s32 bmr = bottom - right;
+    s32 sum;
+    s32 dif;
 
-    dst[0] = table[((c8 + vph + (top + left - value * 2)) >> 3) + 0x80];
-    dst[1] = table[((c8 + vph + (top - left)) >> 3) + 0x80];
-    dst[2] = table[((c8 + vmh + (top - right)) >> 3) + 0x80];
-    dst[3] = table[((c8 + vmh + (top + right - value * 2)) >> 3) + 0x80];
+    sum = c8 + vph;
+    dif = c8 + vmh;
+    dst[0] = table[((sum + tpl) >> 3) + 0x80];
+    dst[1] = table[((sum + tml) >> 3) + 0x80];
+    dst[2] = table[((dif + tmr) >> 3) + 0x80];
+    dst[3] = table[((dif + tpr) >> 3) + 0x80];
     dst += stride;
-    dst[0] = table[((c8 + vph - (top - left)) >> 3) + 0x80];
-    dst[1] = table[((c8 - (bottom + right - value * 2)) >> 3) + 0x80];
-    dst[2] = table[((c8 - (left + bottom - value * 2)) >> 3) + 0x80];
-    dst[3] = table[((c8 + vmh - (top - right)) >> 3) + 0x80];
+    dst[0] = table[((sum - tml) >> 3) + 0x80];
+    dst[1] = table[((c8 - bpr) >> 3) + 0x80];
+    dst[2] = table[((c8 - bpl) >> 3) + 0x80];
+    dst[3] = table[((dif - tmr) >> 3) + 0x80];
     dst += stride;
-    dst[0] = table[((c8 - vmh - (bottom - left)) >> 3) + 0x80];
-    dst[1] = table[((c8 - (top + right - value * 2)) >> 3) + 0x80];
-    dst[2] = table[((c8 - (top + left - value * 2)) >> 3) + 0x80];
-    dst[3] = table[((c8 - vph - (bottom - right)) >> 3) + 0x80];
+    sum = c8 - vph;
+    dif = c8 - vmh;
+    dst[0] = table[((dif - bml) >> 3) + 0x80];
+    dst[1] = table[((c8 - tpr) >> 3) + 0x80];
+    dst[2] = table[((c8 - tpl) >> 3) + 0x80];
+    dst[3] = table[((sum - bmr) >> 3) + 0x80];
     dst += stride;
-    dst[0] = table[((c8 - vmh + (left + bottom - value * 2)) >> 3) + 0x80];
-    dst[1] = table[((c8 - vmh + (bottom - left)) >> 3) + 0x80];
-    dst[2] = table[((c8 - vph + (bottom - right)) >> 3) + 0x80];
-    dst[3] = table[((c8 - vph + (bottom + right - value * 2)) >> 3) + 0x80];
+    dst[0] = table[((dif + bpl) >> 3) + 0x80];
+    dst[1] = table[((dif + bml) >> 3) + 0x80];
+    dst[2] = table[((sum + bmr) >> 3) + 0x80];
+    dst[3] = table[((sum + bpr) >> 3) + 0x80];
 }
 
 /* 4x4 block stored as is */
