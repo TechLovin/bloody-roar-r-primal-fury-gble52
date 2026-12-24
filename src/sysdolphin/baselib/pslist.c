@@ -176,18 +176,17 @@ s32 fn_80170C50(s32 arg0) {
 #pragma push
 #pragma dont_inline on
 SortNode *particleSort(s32 arg0, SortNode **arg1, SortNode **arg2) {
-    s32 *t = (s32 *)lbl_801FCD48;
-    SortNode **list = (SortNode **)&t[32 + arg0];
+    SortLists *t = (SortLists *)lbl_801FCD48;
     SortBucket b[16];
     SortNode *cur;
     SortNode *nxt;
     SortNode *h0, *h1;
     SortNode **t0, **t1;
     SortNode *r;
-    s32 i, k, key;
+    s32 i, k;
     SortBucket *p;
-    cur = *list;
-    if (t[arg0] == 0) {
+    cur = t->head[arg0];
+    if (t->dirty[arg0] == 0) {
         if (cur == NULL) {
             *arg1 = NULL;
             *arg2 = NULL;
@@ -198,24 +197,19 @@ SortNode *particleSort(s32 arg0, SortNode **arg1, SortNode **arg2) {
         } else {
             *arg1 = NULL;
         }
-        *arg2 = (SortNode *)t[16 + arg0];
+        *arg2 = t->tail[arg0];
         return cur;
     }
-    key = 0;
-    t[arg0] = key;
+    k = 0;
+    t->dirty[arg0] = 0;
     if (cur == NULL) {
-        t[16 + arg0] = key;
+        t->tail[arg0] = NULL;
         *arg1 = NULL;
         *arg2 = NULL;
         return NULL;
     }
     memset(b, 0, sizeof(b));
-    if (cur->flags & 8) {
-        key = 0;
-    } else {
-        key = 1;
-    }
-    k = ((cur->flags >> 25) & 7) + key * 8;
+    k = ((cur->flags >> 25) & 7) + ((cur->flags & 8) ? k : 1) * 8;
     b[k].head = cur;
     nxt = cur->next;
     while (nxt != NULL) {
@@ -256,8 +250,8 @@ SortNode *particleSort(s32 arg0, SortNode **arg1, SortNode **arg2) {
         if (r == NULL) r = h1;
         *t1 = NULL;
     }
-    *list = r;
-    t[16 + arg0] = (s32)h1;
+    t->head[arg0] = r;
+    t->tail[arg0] = h1;
     *arg1 = h0;
     *arg2 = h1;
     return r;
