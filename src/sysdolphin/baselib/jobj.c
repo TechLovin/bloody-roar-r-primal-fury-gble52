@@ -1584,11 +1584,13 @@ struct HSD_Obj {
 };
 
 static inline BOOL ref_DEC(u16 *count) {
+    u16 cur = *count;
     BOOL ret;
-    if ((ret = (*count == 0xFFFF))) {
+    if ((ret = (cur == 0xFFFF))) {
         return ret;
     }
-    return (*count)-- == 0;
+    *count = cur - 1;
+    return cur == 0;
 }
 
 static inline BOOL iref_DEC(u16 *count) {
