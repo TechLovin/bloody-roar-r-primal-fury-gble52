@@ -175,24 +175,21 @@ static inline void release80046D0C(char *p, Entry46D0C *e) {
 }
 
 void fn_80046D0C(u8 *obj, s32 mode) {
-    extern f32 lbl_8020085C;
     extern void fn_800474AC(f32 *, void *, s32);
     extern s16 lbl_801AA12C[];
     s32 i;
     if (*(u32 *)(obj + 0x44) != 0) {
         f32 v[3];
-        s32 k;
-        set80046D0C(v, *(f32 *)(obj + 0x88), lbl_8020085C, *(f32 *)(obj + 0xA8));
+        set80046D0C(v, *(f32 *)(obj + 0x88), 1000.0f, *(f32 *)(obj + 0xA8));
         fn_800474AC(v, obj + 0x68, 0);
         *(u32 *)obj &= ~3;
-        k = *(s32 *)((u8 *)&lbl_801AAFF8 + 0x68C);
-        if (k != 0 && (*(u32 *)((u8 *)lbl_801AA12C + 0x54) & 8)) {
+        if (*(s32 *)((u8 *)&lbl_801AAFF8 + 0x68C) != 0 && (*(u32 *)((u8 *)lbl_801AA12C + 0x54) & 8)) {
             mode = 3;
         }
-        if (k != 0 && (*(u32 *)((u8 *)lbl_801AA12C + 0x54) & 0x10)) {
+        if (*(s32 *)((u8 *)&lbl_801AAFF8 + 0x68C) != 0 && (*(u32 *)((u8 *)lbl_801AA12C + 0x54) & 0x10)) {
             mode = 0;
         }
-        if (k != 0 && (*(u32 *)((u8 *)lbl_801AA12C + 0x54) & 0x20)) {
+        if (*(s32 *)((u8 *)&lbl_801AAFF8 + 0x68C) != 0 && (*(u32 *)((u8 *)lbl_801AA12C + 0x54) & 0x20)) {
             mode = 2;
         }
         switch (mode) {
@@ -215,28 +212,25 @@ void fn_80046D0C(u8 *obj, s32 mode) {
             *(u32 *)obj |= 0x1000;
             break;
         }
-        {
-            s32 *m = (s32 *)((u8 *)&lbl_801AAFF8 + 0x10);
-            if (*m == 4) {
-                *(u32 *)obj = 0x1000;
-                mode = 1;
+        if (lbl_801AAFF8.f10 == 4) {
+            *(u32 *)obj = 0x1000;
+            mode = 1;
+        }
+        if (lbl_801AAFF8.f10 == 1) {
+            *(u32 *)obj = 0x1000;
+            mode = 1;
+        }
+        if (lbl_801AAFF8.f10 == 8 || lbl_801AAFF8.f10 == 9) {
+            if (**(u32 **)((u8 *)&lbl_801AAFF8 + 0x664) & 0x100000) {
+                *(u32 *)obj = 3;
+            } else {
+                *(u32 *)obj = 0x2000;
             }
-            if (*m == 1) {
-                *(u32 *)obj = 0x1000;
-                mode = 1;
-            }
-            if (*m == 8 || *m == 9) {
-                if (**(u32 **)((u8 *)&lbl_801AAFF8 + 0x664) & 0x100000) {
-                    *(u32 *)obj = 3;
-                } else {
-                    *(u32 *)obj = 0x2000;
-                }
-                mode = 1;
-            }
+            mode = 1;
         }
         for (i = 0; i < *(s32 *)(obj + 0x40); i++) {
             Entry46D0C *e = &(*(Entry46D0C **)(obj + 0x44))[i];
-            switch ((u32)mode) {
+            switch (mode) {
             case 0:
             case 4:
             case 5:
@@ -265,10 +259,10 @@ void fn_80046D0C(u8 *obj, s32 mode) {
                 e->pos = 0;
                 break;
             }
-            if (!(e->flags & 0x10) && (e->flags & 0x20)) {
+            if (!(e->flags & 0x10)) {
                 release80046D0C(*(char **)(obj + 0x18), e);
             }
-            if ((e->flags & 0x10) && (e->flags & 0x20)) {
+            if (e->flags & 0x10) {
                 release80046D0C(*(char **)(obj + 0x20), e);
             }
         }
