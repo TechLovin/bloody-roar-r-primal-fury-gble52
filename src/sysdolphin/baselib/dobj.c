@@ -87,6 +87,26 @@ void HSD_DObjAnimAll(void *arg0) {
     }
 }
 
+typedef struct DObjMObj {
+    void *class_info;
+    u32 rendermode;
+} DObjMObj;
+
+typedef struct DObj {
+    void *class_info;
+    struct DObj *next;
+    DObjMObj *mobj;
+    void *pobj;
+    void *aobj;
+    u32 flags;
+} DObj;
+
+static inline void DObjModifyFlags(DObj *dobj, u32 flags, u32 mask) {
+    if (dobj != NULL) {
+        dobj->flags = (dobj->flags & ~mask) | (flags & mask);
+    }
+}
+
 s32 DObjLoad(u8 *arg0, u8 *arg1) {
     extern void OSReport(const char *, ...);
     extern void HSD_Panic(void *, s32, void *);
