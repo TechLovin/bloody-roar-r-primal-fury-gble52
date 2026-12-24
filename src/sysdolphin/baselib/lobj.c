@@ -919,7 +919,7 @@ void HSD_LObjRemoveAll(void **arg0) {
 void HSD_LObjSetColor(void *arg0, s32 *arg1) {
     M2C_FIELD(arg0, s32 *, 0x10) = (s32) *arg1;
 }
-void HSD_LObjSetSpot(void *arg0, s32 arg1, f32 farg0) {
+void HSD_LObjSetSpot(void *arg0, f32 farg0, s32 arg1) {
     if (arg0 != NULL) {
         M2C_FIELD(arg0, f32 *, 0x20) = farg0;
         M2C_FIELD(arg0, s32 *, 0x24) = arg1;
@@ -1034,18 +1034,11 @@ s32 LObjLoad(Dst142200 *self, Src142200 *src) {
     extern void *HSD_WObjLoadDesc(s32);
     extern void HSD_Panic(void *, s32, void *);
     extern void OSReport(const char *, ...);
-    register f32 *s;
     RcObj142200 *n;
-    f32 a, b, c, d, e, f;
-    s32 w;
-    u16 fl, fm;
-    self->i10 = src->i0C;
-    fl = src->flags;
-    if (self != NULL) {
-        self->flags |= fl;
-    }
-    fm = src->flags;
-    switch (fm & 3) {
+
+    HSD_LObjSetColor(self, &src->i0C);
+    HSD_LObjSetFlags(self, src->flags);
+    switch (src->flags & 3) {
     case 0:
         break;
     case 1:
@@ -1056,24 +1049,10 @@ s32 LObjLoad(Dst142200 *self, Src142200 *src) {
         n = HSD_WObjLoadDesc(src->i10);
         REL_SET2(self, objA, n);
         if (src->flagsA & 1) {
-            if (self != NULL) {
-                self->flags |= 0x40;
-            }
-            s = src->vals;
-            f = s[5]; e = s[4]; d = s[3];
-            if (self != NULL) {
-                self->f2C = d;
-                self->f30 = e;
-                self->f34 = f;
-            }
+            HSD_LObjSetFlags(self, 0x40);
+            HSD_LObjSetAttnK(self, src->vals[3], src->vals[4], src->vals[5]);
         } else {
-            s = src->vals;
-            w = ((s32 *)s)[2]; b = s[1]; a = s[0];
-            if (self != NULL) {
-                self->f28 = a;
-                self->f2C = b;
-                *(s32 *)&self->f30 = w;
-            }
+            HSD_LObjSetDistAttn(self, ((s32 *)src->vals)[2], src->vals[1], src->vals[0]);
         }
         break;
     case 3:
@@ -1082,35 +1061,14 @@ s32 LObjLoad(Dst142200 *self, Src142200 *src) {
         n = HSD_WObjLoadDesc(src->i14);
         REL_SET2(self, objB, n);
         if (src->flagsA != 0) {
-            if (self != NULL) {
-                self->flags |= 0x40;
-            }
+            f32 *s;
+            HSD_LObjSetFlags(self, 0x40);
             s = src->vals;
-            f = s[5]; e = s[4]; d = s[3]; c = s[2]; b = s[1]; a = s[0];
-            if (self != NULL) {
-                self->f20 = a;
-                self->f24 = b;
-                self->f28 = c;
-            }
-            if (self != NULL) {
-                self->f2C = d;
-                self->f30 = e;
-                self->f34 = f;
-            }
+            HSD_LObjSetAttnA(self, s[0], s[1], s[2]);
+            HSD_LObjSetAttnK(self, s[3], s[4], s[5]);
         } else {
-            s = src->vals;
-            w = ((s32 *)s)[4]; a = s[2]; b = s[3];
-            if (self != NULL) {
-                self->f28 = a;
-                self->f2C = b;
-                *(s32 *)&self->f30 = w;
-            }
-            s = src->vals;
-            w = ((s32 *)s)[1]; a = s[0];
-            if (self != NULL) {
-                self->f20 = a;
-                *(s32 *)&self->f24 = w;
-            }
+            HSD_LObjSetDistAttn(self, ((s32 *)src->vals)[4], src->vals[3], src->vals[2]);
+            HSD_LObjSetSpot(self, ((s32 *)src->vals)[1], src->vals[0]);
         }
         break;
     default:
