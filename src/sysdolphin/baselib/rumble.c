@@ -255,24 +255,6 @@ void HSD_PadRumbleInterpret(void) {
         }
     }
 }
-static inline void initRumblePool(QPool *pool, u16 max, QNode *nodes) {
-    int i;
-    pool->max = max;
-    pool->free = nodes;
-    if (max != 0) {
-        for (i = 0; i < max - 1; i++) {
-            pool->free[i].next = &pool->free[i + 1];
-        }
-        pool->free[i].next = NULL;
-    }
-}
-static inline void initRumbleLists(QInit *dst) {
-    QInit tmp = lbl_801A6CE0;
-    int i;
-    for (i = 0; i < 4; i++, dst++) {
-        *dst = tmp;
-    }
-}
 void HSD_PadRumbleInit(u16 arg0, s32 arg1) {
     QPool *pool = (QPool *)(lbl_801FB098 + 0x2C);
     QInit *dst = (QInit *)lbl_801FB2F0;
@@ -287,8 +269,8 @@ void HSD_PadRumbleInit(u16 arg0, s32 arg1) {
         pool->free[i].next = NULL;
     }
     tmp = lbl_801A6CE0;
-    dst[0] = tmp;
-    dst[1] = tmp;
-    dst[2] = tmp;
-    dst[3] = tmp;
+    *dst++ = tmp;
+    *dst++ = tmp;
+    *dst++ = tmp;
+    *dst++ = tmp;
 }
