@@ -295,6 +295,17 @@ static inline s32 BitReader_Decode(BitReader *r) {
     return tree->child[0][idx];
 }
 
+#define BITREADER_DECODE_TREE(out, r) \
+    do { \
+        HuffTree *tree_ = (HuffTree *)(r)->tree; \
+        s32 idx_ = tree_->root; \
+        while (idx_ >= 0x100) { \
+            s32 bit_ = BitReader_GetBit(r); \
+            idx_ = tree_->child[bit_][idx_]; \
+        } \
+        (out) = tree_->child[0][idx_]; \
+    } while (0)
+
 typedef struct E801738C0 {
     u8 pad0[4];
     s32 p;
@@ -2222,13 +2233,12 @@ void fn_80177E80(u8 **arg0, u8 *arg1, s32 arg2, s32 arg3, s32 arg4) {
 
 void fn_80178410(u8 *src, s16 *dst, s32 channels, u32 first, u32 count, u8 *state) {
     AdpcmState *st = (AdpcmState *)state;
-    s16 *buf;
-    s16 *end;
+    AdpcmRing ring;
     u8 code;
 
     if (src == NULL) return;
-    buf = st->buf;
-    end = st->end;
+    ring.start = st->buf;
+    ring.end = st->end;
     if (channels == 2) {
         if (first == 1) {
             u8 a = src[0];
@@ -2243,7 +2253,7 @@ void fn_80178410(u8 *src, s16 *dst, s32 channels, u32 first, u32 count, u8 *stat
             dst[1] = st[0].pred;
             dst[0] = st[1].pred;
             dst += 2;
-            if (dst >= end) dst = buf;
+            if (dst >= ring.end) dst = ring.start;
             count--;
         }
         while (count != 0) {
@@ -2254,7 +2264,7 @@ void fn_80178410(u8 *src, s16 *dst, s32 channels, u32 first, u32 count, u8 *stat
             src++;
             dst[0] = st[1].pred;
             dst += 2;
-            if (dst >= end) dst = buf;
+            if (dst >= ring.end) dst = ring.start;
             count--;
         }
         st[0].src = src;
@@ -2272,7 +2282,7 @@ void fn_80178410(u8 *src, s16 *dst, s32 channels, u32 first, u32 count, u8 *stat
         dst[1] = st->pred;
         dst[0] = st->pred;
         dst += 2;
-        if (dst >= end) dst = buf;
+        if (dst >= ring.end) dst = ring.start;
         count--;
     }
     while (count != 0) {
@@ -2281,13 +2291,13 @@ void fn_80178410(u8 *src, s16 *dst, s32 channels, u32 first, u32 count, u8 *stat
         dst[1] = st->pred;
         dst[0] = st->pred;
         dst += 2;
-        if (dst >= end) dst = buf;
+        if (dst >= ring.end) dst = ring.start;
         ADPCM_DECODE(st, code & 0xF);
         src++;
         dst[3] = st->pred;
         dst[2] = st->pred;
         dst += 2;
-        if (dst >= end) dst = buf;
+        if (dst >= ring.end) dst = ring.start;
         count -= 2;
     }
     st->src = src;
