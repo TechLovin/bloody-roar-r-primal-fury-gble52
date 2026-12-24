@@ -587,25 +587,12 @@ static inline void HSD_JObjDispPtcl(O8014EF5C *o) {
     }
 }
 
-void HSD_JObjDisp(O8014EF5C *o) {
-    extern void HSD_JObjDispDObj(void *);
-    extern void (*lbl_801FFF40)(s32, s32, s32, void *);
-    N8014EF5C *n;
-
+void HSD_JObjDisp(O8014EF5C *o, char *vmtx, int mask, int rendermode) {
     if (o != NULL) {
         if (HSD_JObjHasDObj(o)) {
-            HSD_JObjDispDObj(o);
+            HSD_JObjDispDObj((EA20Obj *)o, vmtx, mask, rendermode);
         } else if (HSD_JObjHasPtcl(o)) {
-            if (lbl_801FFF40 != NULL) {
-                for (n = o->list; n != NULL; n = n->next) {
-                    if (n->w & 0x80000000) {
-                        s32 bank = n->w & 0x3F;
-                        s32 offset = (n->w & 0x3FFFFFC0) >> 6;
-                        lbl_801FFF40(0, bank, offset, o);
-                    }
-                    n->w &= 0x7FFFFFFF;
-                }
-            }
+            HSD_JObjDispPtcl(o);
         }
     }
 }
