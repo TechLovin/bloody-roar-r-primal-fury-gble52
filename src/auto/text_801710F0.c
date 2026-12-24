@@ -301,7 +301,7 @@ extern s32 lbl_801FD048[];
 extern void fn_8017564C(void *, s32, s32, u16, s32, s32, u16, s32, s32);
 extern s32 fn_80175DD8(u8 *ctx, u8 *out, s32 *acc, u8 *base, s32 stride, s32 idx);
 typedef struct { u8 pad0[0x8]; u8 *f8; u8 pad1[0x8]; s32 f14; s32 f18; u8 pad2[0x18]; } In34;
-typedef struct { u8 pad0[0x10]; u16 f10[4]; s32 f18[4]; u16 f28; u8 pad2[6]; u8 f30; u8 f31; u8 pad3[2]; u8 f34; u8 pad4[3]; } Pl38;
+typedef struct { u8 pad0[0xC]; u16 fC; u16 fE; u16 f10[4]; s32 f18[4]; u16 f28; u8 pad2[6]; u8 f30; u8 f31; u8 pad3[2]; u8 f34; u8 pad4[3]; } Pl38;
 typedef struct { Pl38 pl[3]; u8 pad[0x61DC - 3 * 0x38]; s32 *f61DC; u8 pad61E0[0x620C - 0x61E0]; BitReader mvReaderX; BitReader mvReaderY; u8 pad6234[0x6CD2 - 0x6234]; u8 mvBitsX[2]; u8 mvBitsY[2]; } Ctx;
 
 /* Decoder state, seen from the basis readers */
@@ -1571,65 +1571,72 @@ void fn_8017564C(void *ctx, s32 dstAddr, s32 arg2, u16 stride, s32 cnt, s32 base
 #pragma pop
 
 extern u32 lbl_801FD008[];
+#pragma push
+#pragma global_optimizer off
 s32 fn_80175DD8(u8 *ctx, u8 *out, s32 *acc, u8 *base, s32 stride, s32 idx) {
     u8 *c16 = ctx + idx * 16;
-    u8 *p = *(u8 **)(c16 + 0x61dc);
-    u8 *q;
-    u32 v;
-    u32 lo = 0, hi = 0;
-    u8 *src;
     s32 step;
-    u32 flag;
-    s32 *st;
-    u8 *node;
+    u32 v;
+    u32 t;
+    u32 hi, lo;
+    u8 *src;
+    u16 flag;
+    u16 code;
+    s32 row, x;
+    s32 b, a;
     s32 n;
-    s32 a, b;
+    BitReader *rd;
+    u8 *tree;
+    u8 *tab;
+    u8 *node;
 
-    *(u8 **)(c16 + 0x61dc) = p + 1;
-    q = *(u8 **)(c16 + 0x61dc);
-    *(u8 **)(c16 + 0x61dc) = q + 1;
-    v = (*p << 8) | *q;
-    if (ctx[0x6260] != 0) {
+    t = *(*(u8 **)(c16 + 0x61DC))++;
+    v = (t << 8) | *(*(u8 **)(c16 + 0x61DC))++;
+    if (((BasisCtx *)ctx)->landscape != 0) {
+        row = ((v >> 6) & 0x1F) * stride;
         step = stride << ((v >> 12) & 1);
-        src = base + ((v >> 6) & 0x1F) * stride + (v & 0x3F);
+        x = v & 0x3F;
+        src = base + (x + row);
         flag = 0x800;
     } else {
+        row = (v & 0x3F) * stride;
         step = stride << ((v >> 11) & 1);
-        src = base + (v & 0x3F) * stride + ((v >> 6) & 0x1F);
+        x = (v >> 6) & 0x1F;
+        src = base + (x + row);
         flag = 0x1000;
     }
-    if (!((u16)v & (u16)flag)) {
-        ROW1(0) ROW1(4) ROW1(8) ROW1(12)
+    if (!((u16)v & flag)) {
+        NEST_ROW0(1) src += step;
+        NEST_ROW(4, 1) src += step;
+        NEST_ROW(8, 1) src += step;
+        NEST_ROW(12, 1)
     } else {
-        ROW2(0) ROW2(4) ROW2(8) ROW2(12)
+        NEST_ROW0(2) src += step;
+        NEST_ROW(4, 2) src += step;
+        NEST_ROW(8, 2) src += step;
+        NEST_ROW(12, 2)
     }
     a = __cntlzw(hi);
     b = 31 - __cntlzw(lo);
-    st = (s32 *)(ctx + idx * 0x14 + 0x6150);
-    node = (u8 *)st[4];
-    n = *(s32 *)(node + 4);
+    tab = ctx + idx * 0x14;
+    tree = *(u8 **)(tab + 0x6160);
+    rd = &((BasisCtx *)ctx)->dc[idx];
+    n = *(s32 *)(tree + 4);
     while (n >= 0x100) {
-        s32 bit = st[3];
-        u32 w;
-        if (bit < 0) {
-            u32 *r = (u32 *)st[0];
-            bit = 31;
-            st[0] = (s32)(r + 1);
-            w = *r;
-            st[2] = w;
-        } else {
-            w = st[2];
-        }
-        st[3] = bit - 1;
-        n = *(s32 *)(node + (((w >> bit) & 1) << 11) + n * 4 + 8);
+        node = tree + (BitReader_GetBit(rd) << 11);
+        node += n * 4;
+        n = *(s32 *)(node + 8);
     }
-    *acc += *(s32 *)(node + n * 4 + 8);
+    node = tree + n * 4;
+    *acc += *(s32 *)(node + 8);
+    code = v;
     if (v & 0x8000) {
-        return (*acc + ((v >> 13) & 3)) * -(s32)lbl_801FD008[b - a];
+        return (*acc + ((code >> 13) & 3)) * -(s32)lbl_801FD008[b - a];
+    } else {
+        return (*acc + ((code >> 13) & 3)) * (s32)lbl_801FD008[b - a];
     }
-    return (*acc + ((v >> 13) & 3)) * (s32)lbl_801FD008[b - a];
 }
-
+#pragma pop
 void fn_8017630C(Ctx *arg0, In34 *arg1, s32 arg2, s32 arg3) {
     Ctx *c = arg0;
     Pl38 *pl = (Pl38 *)arg0;
