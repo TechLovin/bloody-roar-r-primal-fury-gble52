@@ -118,28 +118,19 @@ static inline void *shadowTObjAlloc(void) {
 
 void *HSD_ShadowAlloc(void) {
     extern char lbl_801FB5E8[];
-    extern f32 lbl_80201DB0;
-    extern f32 lbl_80201DB4;
-    extern f32 lbl_80201DB8;
-    extern f32 lbl_80201DBC;
     char *p = HSD_ObjAlloc(lbl_801FB5E8);
-    f32 z;
-    f32 a, b;
     memset(p, 0, 0x28);
     *(void **)(p + 4) = HSD_CObjAlloc();
     *(void **)(p + 8) = shadowTObjAlloc();
-    z = lbl_80201DB0;
-    *(f32 *)(p + 0xC) = z;
-    *(f32 *)(p + 0x10) = lbl_80201DB4;
-    *(f32 *)(p + 0x14) = z;
-    *(f32 *)(p + 0x18) = z;
+    *(f32 *)(p + 0xC) = 0.5f;
+    *(f32 *)(p + 0x10) = -0.5f;
+    *(f32 *)(p + 0x14) = 0.5f;
+    *(f32 *)(p + 0x18) = 0.5f;
     *(u8 *)(p + 0x20) = 0;
     *(int *)(*(char **)(*(char **)(p + 8) + 0x58) + 8) = 0;
     *(s16 *)(*(char **)(*(char **)(p + 8) + 0x58) + 4) = 0x100;
     *(s16 *)(*(char **)(*(char **)(p + 8) + 0x58) + 6) = 0x100;
-    a = 0.0f;
-    b = 256.0f;
-    HSD_CObjSetViewportfx4(*(void **)(p + 4), a, b, a, b);
+    HSD_CObjSetViewportfx4(*(void **)(p + 4), 0.0f, 256.0f, 0.0f, 256.0f);
     HSD_CObjSetScissorx4(*(void **)(p + 4), 0, 0x100, 0, 0x100);
     return p;
 }
