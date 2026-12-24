@@ -73,15 +73,6 @@ static inline int n7bcIsActive(N7BC *n) {
     return 0;
 }
 
-static inline N14C1B8 *n7bcObj(N7BC *n) {
-    extern M2C_UNK lbl_801FF258;
-    extern char lbl_801A6D68[];
-    if (n->obj == NULL) {
-        __assert(&lbl_801FF258, 0x1F2, lbl_801A6D68);
-    }
-    return n->obj;
-}
-
 static inline int n7bcChk(N14C1B8 *o) {
     extern M2C_UNK lbl_801FF260;
     extern M2C_UNK lbl_801FF268;
