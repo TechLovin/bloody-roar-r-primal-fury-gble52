@@ -13274,121 +13274,98 @@ s32 fn_801090B4(u8 *status) {
     extern void OSRestoreInterrupts(s32);
     extern u32 SIGetType(s32);
     extern s32 SITransfer(s32, void *, u32, void *, u32, void *, s64);
-    extern void fn_800FC33C(s32, s32);
     extern s32 fn_800FFC94(s32);
     extern u32 fn_80100818(s32);
     extern s32 fn_80100B00(s32, u32 *);
     extern s32 fn_80101218(s32, void *);
     extern void *memset(void *, s32, u32);
-    extern void fn_80108944(void);
     extern void fn_80108C70(void);
     extern void fn_801087AC(void);
     extern u8 lbl_801D0E98[];
     extern u8 lbl_801FEF8C;
     extern s32 lbl_801FEF78;
-    extern u32 lbl_801FEF84;
     extern void (*lbl_801FEF88)(s32, void *, u32 *);
     extern u32 lbl_801FFB24;
     extern u32 lbl_801FFB28;
-    extern u32 lbl_801FFB2C;
     extern u32 lbl_801FFB30;
     extern u32 lbl_801FFB34;
     extern u32 lbl_801FFB38;
-    u8 *p = status;
-    s32 ints2;
-    u32 mask;
     s32 ints;
     s32 chan;
-    u32 resetting;
+    u32 data[2];
+    u32 chanBit;
     u32 sr;
-    u32 pad[2];
-    u32 m;
-    u32 t;
-    u32 type;
-    u32 top = 0x80000000U;
+    u32 motor;
+
     ints = OSDisableInterrupts();
-    resetting = 0;
-    for (chan = 0; chan < 4; chan++, p += 0xC) {
-        mask = top >> chan;
-        if (lbl_801FFB38 & mask) {
-            ints2 = OSDisableInterrupts();
-            m = lbl_801FFB38 & ~(lbl_801FFB30 | lbl_801FFB34);
-            lbl_801FFB28 |= m;
-            t = lbl_801FFB28 & lbl_801FFB24;
-            lbl_801FFB38 = 0;
-            lbl_801FFB24 &= ~m;
-            if (lbl_801FEF84 == 4) {
-                lbl_801FFB2C |= m;
-            }
-            fn_801009C0(t);
-            if (lbl_801FEF78 == 0x20) {
-                lbl_801FEF78 = __cntlzw(lbl_801FFB28);
-                if (lbl_801FEF78 != 0x20) {
-                    lbl_801FFB28 &= ~(top >> lbl_801FEF78);
-                    memset(lbl_801D0E98 + lbl_801FEF78 * 0xC, 0, 0xC);
-                    fn_80101218(lbl_801FEF78, fn_80108944);
-                }
-            }
-            OSRestoreInterrupts(ints2);
-            p[10] = -2;
-            memset(p, 0, 10);
-        } else if ((lbl_801FFB28 & mask) || lbl_801FEF78 == chan) {
-            p[10] = -2;
-            memset(p, 0, 10);
-        } else if (!(lbl_801FFB24 & mask)) {
-            p[10] = -1;
-            memset(p, 0, 10);
-        } else if (fn_800FFC94(chan)) {
-            p[10] = -3;
-            memset(p, 0, 10);
-        } else if (fn_80100818(chan) & 8) {
-            fn_80100B00(chan, &sr);
-            if (lbl_801FFB30 & mask) {
-                p[10] = 0;
-                memset(p, 0, 10);
-                if (!(lbl_801FFB34 & mask)) {
-                    lbl_801FFB34 |= mask;
+    motor = 0;
+    for (chan = 0; chan < 4; chan++, status += 0xC) {
+        chanBit = 0x80000000U >> chan;
+        if (lbl_801FFB38 & chanBit) {
+            padReset801090B4(0);
+            status[10] = -2;
+            memset(status, 0, 10);
+            continue;
+        }
+        if ((lbl_801FFB28 & chanBit) || lbl_801FEF78 == chan) {
+            status[10] = -2;
+            memset(status, 0, 10);
+            continue;
+        }
+        if (!(lbl_801FFB24 & chanBit)) {
+            status[10] = -1;
+            memset(status, 0, 10);
+            continue;
+        }
+        if (fn_800FFC94(chan)) {
+            status[10] = -3;
+            memset(status, 0, 10);
+            continue;
+        }
+        sr = fn_80100818(chan);
+        if (sr & 8) {
+            fn_80100B00(chan, data);
+            if (lbl_801FFB30 & chanBit) {
+                status[10] = 0;
+                memset(status, 0, 10);
+                if (!(lbl_801FFB34 & chanBit)) {
+                    lbl_801FFB34 |= chanBit;
                     fn_80101218(chan, fn_80108C70);
                 }
-            } else {
-                ints2 = OSDisableInterrupts();
-                fn_801009C0(mask);
-                lbl_801FFB24 &= ~mask;
-                lbl_801FFB30 &= ~mask;
-                lbl_801FFB34 &= ~mask;
-                lbl_801FFB38 &= ~mask;
-                fn_800FC33C(chan, 0);
-                OSRestoreInterrupts(ints2);
-                p[10] = -1;
-                memset(p, 0, 10);
+                continue;
             }
-        } else {
-            type = SIGetType(chan);
-            if (!(type & 0x20000000)) {
-                resetting |= mask;
-            }
-            if (!fn_80100B00(chan, &sr)) {
-                p[10] = -3;
-                memset(p, 0, 10);
-            } else if (sr & 0x80000000) {
-                p[10] = -3;
-                memset(p, 0, 10);
-            } else {
-                lbl_801FEF88(chan, p, &sr);
-                if (*(u16 *)p & 0x2000) {
-                    p[10] = -3;
-                    memset(p, 0, 10);
-                    SITransfer(chan, &lbl_801FEF8C, 1, lbl_801D0E98 + chan * 0xC, 10, fn_801087AC, 0);
-                } else {
-                    p[10] = 0;
-                    *(u16 *)p &= ~0x80;
-                }
-            }
+            padDisable801090B4(chan);
+            status[10] = -1;
+            memset(status, 0, 10);
+            continue;
         }
+        if (!(SIGetType(chan) & 0x20000000)) {
+            motor |= chanBit;
+        }
+        if (!fn_80100B00(chan, data)) {
+            status[10] = -3;
+            memset(status, 0, 10);
+            continue;
+        }
+        if (data[0] & 0x80000000) {
+            status[10] = -3;
+            memset(status, 0, 10);
+            continue;
+        }
+        lbl_801FEF88(chan, status, data);
+        if (*(u16 *)status & 0x2000) {
+            status[10] = -3;
+            memset(status, 0, 10);
+            SITransfer(chan, &lbl_801FEF8C, 1, lbl_801D0E98 + chan * 0xC, 10, fn_801087AC, 0);
+            continue;
+        }
+        status[10] = 0;
+        *(u16 *)status &= ~0x80;
     }
     OSRestoreInterrupts(ints);
-    return resetting;
+    return motor;
 }
+#pragma pop
 
 #pragma peephole reset
 void fn_80109460(s32 arg0, u32 arg1) {
