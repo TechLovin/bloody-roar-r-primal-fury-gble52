@@ -1577,13 +1577,8 @@ s32 sel;
     u8 shift;
     s32 k, m;
     u8 *t;
-    u8 count = cnt - 1;
 
-    if (count == 1) {
-        avg = getNestBlock(ctx, w, nest, nestStride, plane);
-    } else {
-        avg = sumNestBlocks(ctx, w, count, nest, nestStride, plane);
-    }
+    avg = getNestAverage(ctx, w, cnt - 1, nest, nestStride, plane);
     lbl_801A85A8[sel](q, &b, &c, src, stride);
     shift = ctx[0x6CD0];
     lo = *(s32 *)(ctx + 0x6CCC);
@@ -1810,7 +1805,8 @@ static inline void InterpolatedBlock(u8 *table, u8 *dst, s32 stride, u8 value, u
 
 /* 4x4 block stored as is */
 static inline void RawBlock(BasisCtx *ctx, u8 *dst, s32 stride, s32 plane) {
-    u32 **stream = (u32 **)&ctx->fixed[plane].ptr;
+    BasisStream *fixed = &ctx->fixed[plane];
+    u32 **stream = (u32 **)&fixed->ptr;
     u32 *src = *stream;
     u32 row0 = src[0];
     u32 row1 = src[1];
@@ -1913,7 +1909,7 @@ void fn_80176504(BasisCtx *ctx, In34 *mcplanes) {
                 u8 bottom = blocks[idx + line].type & 0x77 ? value : blocks[idx + line].value;
                 InterpolatedBlock(table, dst, stride, value, top, bottom, left, right);
             } else if (type == 1) {
-                SingleBasisBlock(ctx, table, dst, stride, block->value, plane);
+                OneBasisBlock(ctx, table, dst, stride, block->value, type, plane);
             } else if (type == 6) {
                 RawBlock(ctx, dst, stride, plane);
             } else {
