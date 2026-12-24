@@ -505,7 +505,7 @@ void HSD_ShadowAddObject(void **head, void *item) {
         u16 *cnt = (u16 *)((char *)item + 4);
         *cnt = *cnt + 1;
         if (*cnt == 0xFFFF) {
-            __assert(lbl_801A7344, 0x5d, lbl_801A7350);
+            __assert("object.h", 0x5d, "HSD_OBJ(o)->ref_count != HSD_OBJ_NOREF");
         }
     }
 }
