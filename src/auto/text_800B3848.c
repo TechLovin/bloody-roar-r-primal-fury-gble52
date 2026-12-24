@@ -47,7 +47,8 @@ typedef struct LstHead { s32 pad0; s32 pad4; struct LstNode *list; struct LstEnt
 typedef struct LstNode { struct LstEnt *ent; s32 pad4; struct LstNode *next; } LstNode;
 typedef struct LstEnt { s32 pad0[3]; struct LstEnt *chain; s32 pad10[8]; s32 flags; } LstEnt;
 typedef struct BoneSlot {
-    u8 pad0[8];
+    u32 f0;
+    u32 flags;
     s32 f8;
     s32 fC;
     s32 f10;
