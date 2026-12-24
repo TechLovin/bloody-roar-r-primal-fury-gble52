@@ -2174,6 +2174,13 @@ void fn_800C0414(s32);
 void fn_800C1678(s32);
 
 /* Read the current options into the menu tables and keep a copy to detect changes. */
+/* Restart a menu item's animation at the given frame. */
+static inline void restartItemAnim(SelB *item, s32 frame) {
+    item->f4 &= ~0x8000;
+    item->f10 = item->f14 = frame;
+    item->f18 = 0;
+}
+
 static inline void saveButtonConfig(s32 player) {
     memcpy(&lbl_801AC724[0x16 + player * 9], &lbl_801AC6B0[0x16 + player * 9], 0x12);
 }
@@ -2195,8 +2202,6 @@ static inline void loadOptions(void) {
 #pragma opt_propagation off
 s32 fn_80067020(u8 *arg0, void *arg1) {
     u8 *p = arg0 + 0xac;
-    u8 *q;
-    s32 v;
     s32 sel;
     if (fn_800BF1FC(2) != 0) {
         return 1;
@@ -2243,6 +2248,8 @@ s32 fn_80067020(u8 *arg0, void *arg1) {
         *(s32 *)(p + 0x144) -= 1;
     }
     if (lbl_801A8C34[10] & 0x200) {
+        u8 *q;
+        s32 v;
         fn_8008F5E8(0x300, 5, 0x7F00, 0);
         *(s32 *)(p + 0x134) = 4;
         fn_80060B00((SelMenuA *)arg0, 0, arg1);
@@ -2271,7 +2278,9 @@ s32 fn_80067020(u8 *arg0, void *arg1) {
             fn_8005D224(5);
             fn_800C0414(0);
             break;
-        case 4:
+        case 4: {
+            u8 *q;
+            s32 v;
             fn_8008F5E8(0x300, 6, 0x7F00, 0);
             q = *(u8 **)(p + 0x38);
             *(u32 *)(q + 4) &= 0xFFFF7FFF;
@@ -2282,6 +2291,7 @@ s32 fn_80067020(u8 *arg0, void *arg1) {
             *(u32 *)(p + 0x130) |= 2;
             *(s32 *)(p + 0x140) = 0x18;
             break;
+        }
         }
     }
     return 1;
