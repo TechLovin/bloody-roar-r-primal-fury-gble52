@@ -437,7 +437,7 @@ config.libs = [
             Object(Matching, "sysdolphin/baselib/gobjuserdata.c"),
             Object(NonMatching, "sysdolphin/baselib/gobj.c"),
             Object(NonMatching, "auto/text_80163B40.c"),
-            Object(NonMatching, "auto/text_80164754.c"),
+            Object(Matching, "auto/text_80164754.c"),
             Object(NonMatching, "auto/text_80164C90.c"),
             Object(NonMatching, "sysdolphin/baselib/particle.c"),
             Object(NonMatching, "sysdolphin/baselib/psinterpret.c"),
