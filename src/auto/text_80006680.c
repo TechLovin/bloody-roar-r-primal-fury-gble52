@@ -24571,6 +24571,12 @@ void fn_80035CB0(char *arg0, s32 unused) {
     fn_80008924(lbl_8017E4D8, *(s32 *)(arg0 + 0x13C), *(s32 *)(arg0 + 0x140), *(s16 *)(arg0 + 0x144), *(s16 *)(arg0 + 0x146));
 }
 
+static inline f32 rotRad80035CF0(f32 a) {
+    extern f32 fn_800B0B30(u32, f32);
+    extern f32 lbl_8020060C;
+    return lbl_8020060C * fn_800B0B30(2, a);
+}
+
 void fn_80035CF0(u8 *arg0) {
     extern void fn_801031F8(void *, s32, f32);
     extern void fn_80102FE4(void *, void *, void *);
