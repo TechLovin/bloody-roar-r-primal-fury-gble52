@@ -327,18 +327,15 @@ static inline void HSD_PadADConvert(PadSlot *mp) {
 }
 
 static inline void HSD_PadScale(PadSlot *mp) {
-    PadHist150 *p = (PadHist150 *)lbl_801FB098;
-    s8 *stick = &p->scaleStick;
-    u8 *trigger = &p->scaleTrigger;
-    u8 *analog = &p->scaleAnalog;
-    mp->f20[0] = (f32)(s8)mp->b18[0] / *stick;
-    mp->f20[1] = (f32)(s8)mp->b18[1] / *stick;
-    mp->f20[2] = (f32)(s8)mp->b18[2] / *stick;
-    mp->f20[3] = (f32)(s8)mp->b18[3] / *stick;
-    mp->f20[4] = (f32)mp->b18[4] / *trigger;
-    mp->f20[5] = (f32)mp->b18[5] / *trigger;
-    mp->f20[6] = (f32)mp->b18[6] / *analog;
-    mp->f20[7] = (f32)mp->b18[7] / *analog;
+    u8 *p = lbl_801FB098;
+    mp->f20[0] = (f32)(s8)mp->b18[0] / *(s8 *)(p + 0x26);
+    mp->f20[1] = (f32)(s8)mp->b18[1] / *(s8 *)(p + 0x26);
+    mp->f20[2] = (f32)(s8)mp->b18[2] / *(s8 *)(p + 0x26);
+    mp->f20[3] = (f32)(s8)mp->b18[3] / *(s8 *)(p + 0x26);
+    mp->f20[4] = (f32)mp->b18[4] / *(u8 *)(p + 0x27);
+    mp->f20[5] = (f32)mp->b18[5] / *(u8 *)(p + 0x27);
+    mp->f20[6] = (f32)mp->b18[6] / *(u8 *)(p + 0x28);
+    mp->f20[7] = (f32)mp->b18[7] / *(u8 *)(p + 0x28);
 }
 
 #pragma push
@@ -346,16 +343,14 @@ static inline void HSD_PadScale(PadSlot *mp) {
 void HSD_PadRenewMasterStatus(void) {
     PadHist150 *h = (PadHist150 *)lbl_801FB098;
     PadSlot *slot = (PadSlot *)((u8 *)h + 0x34);
-    PadSet150 *q;
     PadEnt150 *src;
     s32 flags;
     int i;
     s32 en;
     en = OSDisableInterrupts();
     if (h->filled != 0) {
-        q = h->buf;
-        src = q[h->head].e;
-        flags = q[h->head].extra;
+        src = h->buf[h->head].e;
+        flags = h->buf[h->head].extra;
         h->head = (h->head + 1) % h->count;
         h->filled--;
         for (i = 0; i < 4; i++, slot = (PadSlot *)((u8 *)slot + 0x44), src++) {
