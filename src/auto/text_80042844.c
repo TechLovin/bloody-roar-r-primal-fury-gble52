@@ -549,7 +549,6 @@ void fn_80043614(f32 *out, f32 *a, f32 *b, s32 t0, s32 t1, s32 mode, s32 t)
     f32 v[3];
     f32 tmp[3];
     s32 half;
-    s32 s;
 
     if (t < t0) {
         out[0] = a[0];
@@ -566,104 +565,61 @@ void fn_80043614(f32 *out, f32 *a, f32 *b, s32 t0, s32 t1, s32 mode, s32 t)
     switch (mode) {
     case -6:
         u = (f32)(t1 - t) / (f32)(t1 - t0);
-        out[0] = u * (a[0] - b[0]) + b[0];
-        out[1] = u * (a[1] - b[1]) + b[1];
-        out[2] = u * (a[2] - b[2]) + b[2];
+        camVecLerp((CamVec *)out, (CamVec *)a, (CamVec *)b, u);
         return;
     case -5:
         u = (f32)(t1 - t) / (f32)(t1 - t0);
         u = u * u;
-        out[0] = u * (a[0] - b[0]) + b[0];
-        out[1] = u * (a[1] - b[1]) + b[1];
-        out[2] = u * (a[2] - b[2]) + b[2];
+        camVecLerp((CamVec *)out, (CamVec *)a, (CamVec *)b, u);
         return;
     case -4:
         u = (f32)(t1 - t) / (f32)(t1 - t0);
         u = u * u;
         u = u * u;
-        out[0] = u * (a[0] - b[0]) + b[0];
-        out[1] = u * (a[1] - b[1]) + b[1];
-        out[2] = u * (a[2] - b[2]) + b[2];
+        camVecLerp((CamVec *)out, (CamVec *)a, (CamVec *)b, u);
         return;
     case -3:
         u = (f32)(t1 - t) / (f32)(t1 - t0);
         u = u * u;
         u = u * u;
         u = u * u;
-        out[0] = u * (a[0] - b[0]) + b[0];
-        out[1] = u * (a[1] - b[1]) + b[1];
-        out[2] = u * (a[2] - b[2]) + b[2];
+        camVecLerp((CamVec *)out, (CamVec *)a, (CamVec *)b, u);
         return;
     case -2:
         u = 1.0 - (f32)(t1 - t) / (f32)(t1 - t0);
         u = u * u;
-        out[0] = u * (a[0] - b[0]) + b[0];
-        out[1] = u * (a[1] - b[1]) + b[1];
-        out[2] = u * (a[2] - b[2]) + b[2];
+        camVecLerp((CamVec *)out, (CamVec *)a, (CamVec *)b, u);
         return;
     case -1:
         u = 1.0 - (f32)(t1 - t) / (f32)(t1 - t0);
         u = u * u;
         u = u * u;
-        out[0] = u * (a[0] - b[0]) + b[0];
-        out[1] = u * (a[1] - b[1]) + b[1];
-        out[2] = u * (a[2] - b[2]) + b[2];
+        camVecLerp((CamVec *)out, (CamVec *)a, (CamVec *)b, u);
         return;
     case 0:
         u = 1.0 - (f32)(t1 - t) / (f32)(t1 - t0);
         u = u * u;
         u = u * u;
         u = u * u;
-        out[0] = u * (a[0] - b[0]) + b[0];
-        out[1] = u * (a[1] - b[1]) + b[1];
-        out[2] = u * (a[2] - b[2]) + b[2];
+        camVecLerp((CamVec *)out, (CamVec *)a, (CamVec *)b, u);
         return;
-    default:
-        break;
     }
     half = (t1 + t0) / 2;
-    delta[0] = b[0] - a[0];
-    delta[1] = b[1] - a[1];
-    delta[2] = b[2] - a[2];
-    delta[0] *= 0.5f;
-    delta[1] *= 0.5f;
-    delta[2] *= 0.5f;
-    mid[0] = b[0] + a[0];
-    mid[1] = b[1] + a[1];
-    mid[2] = b[2] + a[2];
-    mid[0] *= 0.5f;
-    mid[1] *= 0.5f;
-    mid[2] *= 0.5f;
-    u = 1.0f / (f32)(mode * (((t1 - t0) / 2) * 2 - mode));
-    v[0] = delta[0] * u;
-    v[1] = delta[1] * u;
-    v[2] = delta[2] * u;
-    if (t < half) {
-        s = (t - t0) * (t - t0);
-        out[0] = v[0] * s;
-        out[1] = v[1] * s;
-        out[2] = v[2] * s;
-        out[0] += a[0];
-        out[1] += a[1];
-        out[2] += a[2];
+    camVecSub((CamVec *)delta, (CamVec *)b, (CamVec *)a);
+    camVecScale((CamVec *)delta, (CamVec *)delta, 0.5f);
+    camVecAdd((CamVec *)mid, (CamVec *)b, (CamVec *)a);
+    camVecScale((CamVec *)mid, (CamVec *)mid, 0.5f);
+    camVecScale((CamVec *)v, (CamVec *)delta, 1.0f / (f32)(mode * ((t1 - t0) / 2 * 2 - mode)));
+    if (t < t0 + mode) {
+        camVecScaleInt((CamVec *)out, (CamVec *)v, (t - t0) * (t - t0));
+        camVecAdd((CamVec *)out, (CamVec *)out, (CamVec *)a);
     } else if (t < t1 - mode) {
-        tmp[0] = v[0] * (mode * 2);
-        tmp[1] = v[1] * (mode * 2);
-        tmp[2] = v[2] * (mode * 2);
-        out[0] = tmp[0] * (t - half);
-        out[1] = tmp[1] * (t - half);
-        out[2] = tmp[2] * (t - half);
-        out[0] += mid[0];
-        out[1] += mid[1];
-        out[2] += mid[2];
+        camVecScaleInt((CamVec *)tmp, (CamVec *)v, mode * 2);
+        camVecScaleInt((CamVec *)out, (CamVec *)tmp, t - half);
+        camVecAdd((CamVec *)out, (CamVec *)out, (CamVec *)mid);
     } else if (t < t1) {
-        s = -((t - t1) * (t - t1));
-        out[0] = v[0] * s;
-        out[1] = v[1] * s;
-        out[2] = v[2] * s;
-        out[0] += b[0];
-        out[1] += b[1];
-        out[2] += b[2];
+        camVecScaleInt((CamVec *)out, (CamVec *)v, -((t - t1) * (t - t1)));
+        camVecAdd((CamVec *)out, (CamVec *)out, (CamVec *)b);
     }
 }
 
