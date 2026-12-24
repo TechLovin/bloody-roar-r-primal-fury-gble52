@@ -37598,6 +37598,7 @@ static inline void mainResume(u8 *g, s32 *state) {
     }
 }
 #pragma inline_depth(1)
+#pragma auto_inline off
 void main(void) {
     s32 *state;
     u8 *g;
