@@ -3159,7 +3159,7 @@ u32 fn_800F4B40(void) {
     return gTRKCPUState[0x80 / 4];
 }
 
-#pragma peephole reset
+#pragma scheduling off
 int fn_800F4B50(void) {
     u8 spC[8];
     u8 sp8;
@@ -3184,7 +3184,7 @@ int fn_800F4B50(void) {
     gTRKCPUState[0x80 / 4] += 4;
     return r29;
 }
-#pragma peephole off
+#pragma scheduling reset
 int fn_800F4B50_tmp(void) {
     u8 sp8;
     u8 spC[4];
@@ -4116,7 +4116,6 @@ void OSExceptionVector(void) {
 
 #pragma peephole reset
 extern void __sync(void);
-extern void __mtspr(int spr, unsigned int val);
 void __OSPSInit(void) {
     u32 v = 0;
     PPCMthid2(PPCMfhid2() | 0xA0000000);
@@ -7285,7 +7284,7 @@ s32 fn_800FD15C(char *thread) {
     OSRestoreInterrupts(enabled);
     return old;
 }
-#pragma scheduling reset
+#pragma scheduling off
 void fn_800FD2CC(void *arg) {
     WThreadQ *q = arg;
     s32 en = OSDisableInterrupts();
@@ -7323,6 +7322,7 @@ void fn_800FD2CC(void *arg) {
     }
     OSRestoreInterrupts(en);
 }
+#pragma scheduling reset
 void fn_800FD3B8(void *arg) {
     RQ_800FD3B8 *queue = arg;
     RT_800FD3B8 *t;
@@ -11397,7 +11397,7 @@ void fn_801066C4(void) {
     fn_801045E4(&fn_801066EC);
 }
 
-#pragma scheduling off
+#pragma peephole off
 void fn_801066EC(void) {
     extern void fn_80107F74(void);
     extern void fn_800F6FCC(void *, u32, u32, u32, void *);
@@ -11433,7 +11433,7 @@ void fn_801066EC(void) {
         break;
     }
 }
-#pragma scheduling reset
+#pragma peephole reset
 void fn_801067D0(void) {
     extern s32 fn_801080B4(void);
     extern void *fn_80108014(void);
