@@ -1174,6 +1174,23 @@ typedef struct Q800AB8D0 {
     Obj800AB8D0 *shead;
     Obj800AB8D0 *stail;
 } Q800AB8D0;
+typedef struct Args800AB8D0 {
+    f32 *v8;
+    u16 count;
+    u8 unk7;
+    u16 flags;
+} Args800AB8D0;
+static inline u32 *fn_800AB8D0_alloc(u32 size) {
+    extern Pool800AB8D0 lbl_801AEEC0;
+    u32 cur = lbl_801AEEC0.cur;
+    u32 end = cur + size;
+    if (end - lbl_801AEEC0.start > 0x40000) {
+        return 0;
+    }
+    lbl_801AEEC0.cur = end;
+    lbl_801AEEC0.used = lbl_801AEEC0.cur - lbl_801AEEC0.start;
+    return (u32 *)cur;
+}
 typedef struct Fn6D1D8Slot {
     s32 unk0;
     u32 *unk4;
@@ -27091,10 +27108,10 @@ void fn_8003BD6C(void *arg0, int arg1, int arg2) {
     char buf2[0x100];
     char buf[0x100];
     s32 x, y;
-    s32 t;
-    s32 n;
-    s32 late;
     s32 mode;
+    s32 t;
+    s32 late;
+    s32 n;
     if (g[5] != 0 && lbl_801AA1F8[0] != 0xF) {
     if (*(s16 *)((char *)arg0 + 4) == 0) { x = 0x18; y = 0x1c; } else { x = 0x178; y = 0x1c; }
     mode = *(s16 *)((char *)arg0 + 6);
@@ -27112,7 +27129,7 @@ void fn_8003BD6C(void *arg0, int arg1, int arg2) {
     }
     n = ((T18 *)arg0)->f18;
     t = n % 60;
-    late = (u8)(t > 30);
+    late = t > 30;
     if (t <= 30) {
         switch (g[5]) {
         case 0: case 1: case 2: case 3:
@@ -29794,59 +29811,8 @@ s32 fn_80041DB0(void *self, void *other) {
     u8 *a = self;
     u8 *b = other;
     f32 d, e;
-    V3_39694 p0, p1, p2, p3, p4, p5;
     if (*(s16 *)(a + 0x7DC) < 0) return 0;
     if (*(u32 *)(a + 0x7D8) == 0) return 0;
-    if (*(s32 *)(a + 0x2A4) > 0) return 0;
-    if (!(*(u16 *)(a + 0x370) & 0x200) && (*(u16 *)(a + 0x36E) & 0x200)) return 0;
-    if (!(*(u32 *)(a + 0x124) & 0x80000) && (*(u32 *)(b + 0x124) & 0x80000)) return 0;
-    if ((*(u32 *)(b + 0x120) & 0x10000000) && !(*(u32 *)(b + 0x124) & 0x40000) && !(*(u32 *)(b + 0x12C) & 0x8000)) return 0;
-    if (*(u32 *)(a + 0x120) & 0x1040000) return 0;
-    if (*(u32 *)(a + 0x120) & 0x400) return 0;
-    if (*(u32 *)(a + 0x124) & 0x40) return 0;
-    if (*(u32 *)(a + 0x7D8) & 0x100) {
-        f64 t = lbl_802006F8 + *(f32 *)(a + 0x154);
-        if (*(f32 *)(*(u8 **)(*(u8 **)(*(u8 **)(a + 0x108) + 0x38) + 0x2C4) + 0x60) < t) return 0;
-        if (*(f32 *)(*(u8 **)(*(u8 **)(*(u8 **)(b + 0x108) + 0x38) + 0x2C4) + 0x60) < t) return 0;
-        if (*(u32 *)(b + 0x818) & 0x2000000) d = lbl_802006EC;
-        else if (*(u32 *)(b + 0x818) & 0x4000000) d = lbl_802006F0;
-        else if (*(u32 *)(b + 0x818) & 0x8000000) d = lbl_802006F4;
-        else d = lbl_802006E8;
-        if (__fabs(*(f32 *)(a + 0x1A8)) > *(f32 *)(a + 0x7E0) + d) return 0;
-        if (!(*(u32 *)(a + 0x124) & 0x80)) return 0;
-        if (!(*(u32 *)(a + 0x120) & 0x1000)) return 0;
-        if (*(u32 *)(a + 0x120) & 0x4000) return 0;
-    }
-    if (*(u32 *)(a + 0x7D8) & 0x80) {
-        if (__fabs(*(f32 *)(a + 0x1A8)) > lbl_80200700) return 0;
-        if (*(u32 *)(a + 0x120) & 0x1000) {
-            if (*(u32 *)(a + 0x120) & 0x2800) return 0;
-        } else if (*(u32 *)(a + 0x120) & 0x800) return 0;
-    }
-    if ((*(u32 *)(a + 0x120) & 0x80000000) && (*(u32 *)(a + 0x120) & 0x20000000)) return 0;
-    if (!(*(u32 *)(a + 0x124) & 0x4000)) return 0;
-    if (*(s32 *)(b + 0x2A8) != 0) return -1;
-    if (*(u32 *)(b + 0x128) & 0x40000000) return -1;
-    if ((!(*(u32 *)(b + 0x124) & 0x400000) || ((*(u32 *)(b + 0x120) & 0x80000000) && (*(u32 *)(b + 0x120) & 0x80000)))
-        && (!(*(u32 *)(b + 0x120) & 0x80000000) || !(*(u32 *)(b + 0x12C) & 0x8000))
-        && (*(u32 *)(b + 0x120) & 0x80000000) && *(s32 *)(b + 0x274) <= 0) return -1;
-    d = fn_80041CD8((char *)a, (char *)b);
-    if (*(u32 *)(b + 0x818) & 0x2000000) e = lbl_802006EC;
-    else if (*(u32 *)(b + 0x818) & 0x4000000) e = lbl_802006F0;
-    else if (*(u32 *)(b + 0x818) & 0x8000000) e = lbl_802006F4;
-    else e = lbl_802006E8;
-    if (d > *(f32 *)(a + 0x7E0) + e) return -1;
-    if (*(s32 *)(a + 0x19C) < -0xAAA || *(s32 *)(a + 0x19C) > 0xAAA) return -1;
-    if ((!(*(u32 *)(a + 0x7D8) & 0x1000) || (*(u32 *)(b + 0x124) & 0x400000)) && (!(*(u32 *)(a + 0x7D8) & 0x2000) || !(*(u32 *)(b + 0x124) & 0x400000))) return -1;
-    if (*(u32 *)(a + 0x7D8) & 0x200) {
-        if (*(u32 *)(b + 0x124) & 0x40000) return -1;
-        if (*(u32 *)(b + 0x120) & 1) return 1;
-    }
-    if (*(u32 *)(a + 0x7D8) & 0x400) {
-        if (*(u32 *)(b + 0x124) & 0x40000) return -1;
-        if (*(u32 *)(b + 0x120) & 0x30) return 1;
-    }
-    if ((*(u32 *)(a + 0x7D8) & 0x800) && (*(u32 *)(b + 0x124) & 0x40000)) return 1;
     return -1;
 }
 #pragma opt_common_subs reset
@@ -55505,11 +55471,6 @@ s32 fn_800A2D60(void *arg0, u32 arg1) {
     s32 *w = arg0;
     u32 *wu = arg0;
     f32 *fw = arg0;
-    u8 *obj26;
-    u8 *obj30;
-    u8 *obj27;
-    s32 j, i;
-    s32 sp10[2];
     extern s32 fn_800083E8();
     if (arg1 != 0) {
         if (arg1 & 1) {
@@ -55520,6 +55481,8 @@ s32 fn_800A2D60(void *arg0, u32 arg1) {
     }
     switch (w[0]) {
     case 0: {
+        s32 i;
+        u8 *obj26;
         if ((obj26 = *(u8 **)(*(u8 **)((u8 *)&lbl_801AAFF8 + 0x668) + 0x108)) != NULL) {
             w[0x88 / 4] = fn_80007870(lbl_801A8760, 0x270);
             w[0x64 / 4] = 0xF;
@@ -55535,6 +55498,10 @@ s32 fn_800A2D60(void *arg0, u32 arg1) {
         break;
     }
     case 1: {
+        u8 *obj30;
+        u8 *obj27;
+        s32 j, i;
+        s32 sp10[2];
         if ((obj30 = *(u8 **)(*(u8 **)((u8 *)&lbl_801AAFF8 + 0x668) + 0x108)) != NULL) {
             fn_800B7188(1);
             if (w[0x14 / 4] & 0x100) {
