@@ -696,13 +696,15 @@ s32 fn_8005CD64(u32 arg0) {
 }
 
 #pragma push
-#pragma opt_common_subs off
+#pragma opt_propagation off
 s32 fn_8005D224(s32 arg0) {
     extern s16 lbl_801AC6B0[];
     extern s16 lbl_801AA12C[];
     extern u8 lbl_801AA6A0[];
     s16 *rt = lbl_801AC6B0;
     s16 *s;
+    s16 *d;
+    s16 *a;
     u32 *f;
     s32 i;
     switch (arg0) {
@@ -716,19 +718,26 @@ s32 fn_8005D224(s32 arg0) {
         lbl_801AA12C[0x1E] = (rt[6] == 1) ? 0x80 : 0;
         break;
     case 2:
-        for (i = 0; i < 4; i++) {
-            s = rt + i * 9;
-            s += 0x16;
-            ((PadSave *)lbl_801AA6A0)->maps[i].v[0] = fn_8005CC60(1, s[1]);
-            ((PadSave *)lbl_801AA6A0)->maps[i].v[1] = fn_8005CC60(1, s[0]);
-            ((PadSave *)lbl_801AA6A0)->maps[i].v[2] = fn_8005CC60(1, s[2]);
-            ((PadSave *)lbl_801AA6A0)->maps[i].v[3] = fn_8005CC60(1, s[3]);
-            ((PadSave *)lbl_801AA6A0)->maps[i].v[4] = fn_8005CC60(1, s[4]);
-            ((PadSave *)lbl_801AA6A0)->maps[i].v[5] = fn_8005CC60(1, s[5]);
-            ((PadSave *)lbl_801AA6A0)->maps[i].v[6] = fn_8005CC60(1, s[6]);
-            ((PadSave *)lbl_801AA6A0)->maps[i].v[7] = fn_8005CC60(1, s[7]);
-            lbl_801AA12C[0x24 + i] = s[8];
-        }
+        i = 0;
+        d = (s16 *)lbl_801AA6A0;
+        a = lbl_801AA12C;
+        s = (s16 *)((u8 *)rt + i * 0x12);
+        s = (s16 *)((u8 *)s + 0x2C);
+        do {
+            d[0x914 / 2] = fn_8005CC60(1, s[1]);
+            d[0x916 / 2] = fn_8005CC60(1, s[0]);
+            d[0x918 / 2] = fn_8005CC60(1, s[2]);
+            d[0x91A / 2] = fn_8005CC60(1, s[3]);
+            d[0x91C / 2] = fn_8005CC60(1, s[4]);
+            d[0x91E / 2] = fn_8005CC60(1, s[5]);
+            d[0x920 / 2] = fn_8005CC60(1, s[6]);
+            d[0x922 / 2] = fn_8005CC60(1, s[7]);
+            i++;
+            a[0x24] = s[8];
+            s = (s16 *)((u8 *)s + 0x12);
+            d += 8;
+            a++;
+        } while (i < 4);
         break;
     case 3:
         lbl_801AA12C[3] = rt[8];
