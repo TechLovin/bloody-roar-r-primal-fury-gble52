@@ -136,7 +136,8 @@ void splGetSplinePoint(SplineVec *out, SplineData *spline, f32 t) {
 static f32 splineSpeed80152800(f32 *p, f32 t) {
     f32 t2 = t * t;
     f32 t3 = t2 * t;
-    f32 v = p[4] + ((p[3] * t) + ((p[2] * t2) + ((p[0] * (t3 * t)) + (p[1] * t3))));
+    f32 t4 = t3 * t;
+    f32 v = p[4] + ((p[3] * t) + ((p[2] * t2) + ((p[0] * t4) + (p[1] * t3))));
     if (v < 0.0f && v > -0.001f) {
         v = 0.0f;
     }
