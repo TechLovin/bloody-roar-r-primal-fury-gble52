@@ -760,8 +760,43 @@ static inline f64 Btl_Abs(f64 x) {
     return __fabs(x);
 }
 
-static inline s32 Btl_IsNearZero(f64 x) {
-    return Btl_Abs(x) < 0.001f;
+/* lbl_801AA480 */
+typedef struct BtlHitWork {
+    u8 pad0[0x18];
+    LstHead hits;
+} BtlHitWork;
+
+/* lbl_801A8D78 */
+typedef struct BtlHitInfo {
+    u8 pad0[0x864];
+    u32 *hitFlags;
+    u8 pad868[0xF60 - 0x868];
+    BtlVec hitDir;
+} BtlHitInfo;
+
+/* Quarter-wave table lookups; the angle is in table steps. */
+static inline f32 Btl_Sin(s32 angle) {
+    return lbl_801FF46C[angle & 0x3FFF];
+}
+
+static inline f32 Btl_Cos(s32 angle) {
+    return lbl_801FF46C[(angle + 0x1000) & 0x3FFF];
+}
+
+static inline f32 *Btl_GetRootMtx(u8 *obj) {
+    return *(f32 **)(*(u8 **)(obj + 0x38) + 0x2C4);
+}
+
+static inline f32 Btl_GetRootX(u8 *obj) {
+    return Btl_GetRootMtx(obj)[0x14];
+}
+
+static inline f32 Btl_GetRootY(u8 *obj) {
+    return Btl_GetRootMtx(obj)[0x18];
+}
+
+static inline f32 Btl_GetRootZ(u8 *obj) {
+    return Btl_GetRootMtx(obj)[0x1C];
 }
 
 static inline void BtlVec_Add(BtlVec *a, BtlVec *b, BtlVec *dst) {
@@ -1276,6 +1311,7 @@ s32 fn_8003534C(void *arg) {
     extern void fn_80012B20(void *);
     u8 *p = arg;
     u8 *g;
+    char *list;
     u8 *q;
     u32 *state;
     BtlVec *hit;
@@ -1299,9 +1335,10 @@ s32 fn_8003534C(void *arg) {
     v[0].z = 0.0f;
     hit = (BtlVec *)(g + 0xF60);
     for (i = 0; i < 1; i++) {
+        list = lbl_801AA480 + 0x18;
         *(u32 *)(*(u8 **)(*(u8 **)(p + 0x150) + 0x3C) + (i << 6)) &= ~1;
-        if (fn_80017C74(*(void **)(p + 0x150), i, 4, 0, &((LstHead *)(lbl_801AA480 + 4))[1]) != 0) {
-            fn_80017730(&((LstHead *)(lbl_801AA480 + 4))[1]);
+        if (fn_80017C74(*(void **)(p + 0x150), i, 4, 0, list) != 0) {
+            fn_80017730(list);
             state = *(u32 **)(g + 0x864);
             if (!(*(u32 *)p & 0x400000)) {
                 if (*state & 4) {
@@ -1334,7 +1371,7 @@ s32 fn_8003534C(void *arg) {
             } else if (!(*(u32 *)(p + 0x124) & 0x40000)) {
                 *(u32 *)p &= ~0x400000;
             }
-            if (!(__fabs(hit->x) < 0.001f) || !(__fabs(*(f32 *)(g + 0xF68)) < 0.001f)) {
+            if (!(Btl_Abs(hit->x) < 0.001f) || !(Btl_Abs(*(f32 *)(g + 0xF68)) < 0.001f)) {
                 *(f32 *)(g + 0xF64) = 0.0f;
                 len = PSVECMag(hit);
                 if (best < len) {
@@ -1361,7 +1398,7 @@ s32 fn_8003534C(void *arg) {
         *(f32 *)(p + 0x158) += *(f32 *)(*(u8 **)(*(u8 **)(*(u8 **)(p + 0x108) + 0x38) + 0x2C4) + 0x50);
         *(f32 *)(p + 0x15C) += *(f32 *)(*(u8 **)(*(u8 **)(*(u8 **)(p + 0x108) + 0x38) + 0x2C4) + 0x60);
         *(f32 *)(p + 0x160) += *(f32 *)(*(u8 **)(*(u8 **)(*(u8 **)(p + 0x108) + 0x38) + 0x2C4) + 0x70);
-        if (!(__fabs(*(f32 *)(p + 0x1FC)) < 0.001f) || !(__fabs(*(f32 *)(p + 0x204)) < 0.001f)) {
+        if (!(Btl_Abs(*(f32 *)(p + 0x1FC)) < 0.001f) || !(Btl_Abs(*(f32 *)(p + 0x204)) < 0.001f)) {
             v[1].x = *(f32 *)(p + 0x1FC);
             v[1].y = 0.0f;
             v[1].z = *(f32 *)(p + 0x204);
