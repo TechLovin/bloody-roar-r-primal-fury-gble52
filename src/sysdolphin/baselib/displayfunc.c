@@ -107,11 +107,11 @@ extern f64 lbl_80201C30;
 
 static inline f32 sqrt_inl(f32 d) {
     volatile f32 y;
-    if (d > lbl_80201C20) {
+    if (d > 0.0f) {
         f64 r = __frsqrte(d);
-        r = lbl_80201C28 * r * (lbl_80201C30 - ((f64) d * (r * r)));
-        r = lbl_80201C28 * r * (lbl_80201C30 - ((f64) d * (r * r)));
-        r = lbl_80201C28 * r * (lbl_80201C30 - ((f64) d * (r * r)));
+        r = 0.5 * r * (3.0 - ((f64) d * (r * r)));
+        r = 0.5 * r * (3.0 - ((f64) d * (r * r)));
+        r = 0.5 * r * (3.0 - ((f64) d * (r * r)));
         y = (f32) ((f64) d * r);
         return y;
     }
@@ -191,46 +191,44 @@ void mkHBillBoardMtx(void *arg0, f32 *arg1, f32 *arg2) {
     extern f32 lbl_801A69EC[];
     extern f32 PSVECMag(void *);
     extern void PSVECCrossProduct(void *, void *, void *);
-    f32 n;
-    f32 pos[3];
-    f32 sp4C[3];
-    f32 sp40[3];
-    f32 sp34[3];
-    f32 sp28[3];
-    f32 a, b;
-    pos[0] = arg1[3];
-    pos[1] = arg1[7];
-    pos[2] = arg1[11];
-    sp4C[0] = arg1[0];
-    sp4C[1] = arg1[4];
-    sp4C[2] = arg1[8];
+    f32 a, b, n;
+    Vec pos;
+    Vec ax;
+    Vec ay;
+    Vec az;
+    Vec up;
+    pos.x = arg1[3];
+    pos.y = arg1[7];
+    pos.z = arg1[11];
+    ax.x = arg1[0];
+    ax.y = arg1[4];
+    ax.z = arg1[8];
     a = mtx_col_len(arg1, 1);
     b = mtx_col_len(arg1, 2);
     if (*(u32 *)((u8 *)arg0 + 0x14) & 0x2000) {
-        n = pos[0] * pos[0] + pos[2] * pos[2];
-        n = sqrt_inl(n);
-        sp28[1] = n;
-        sp28[0] = pos[0] * (-pos[1] / sp28[1]);
-        sp28[2] = pos[2] * (-pos[1] / sp28[1]);
-        PSVECCrossProduct(sp4C, sp28, sp34);
+        n = sqrt_inl(pos.x * pos.x + pos.z * pos.z);
+        up.y = n;
+        up.x = pos.x * (-pos.y / up.y);
+        up.z = pos.z * (-pos.y / up.y);
+        PSVECCrossProduct(&ax, &up, &az);
     } else {
-        PSVECCrossProduct(sp4C, lbl_801A69EC, sp34);
+        PSVECCrossProduct(&ax, lbl_801A69EC, &az);
     }
-    PSVECCrossProduct(sp34, sp4C, sp40);
-    a /= PSVECMag(sp40);
-    b /= PSVECMag(sp34);
-    arg2[0] = sp4C[0];
-    arg2[4] = sp4C[1];
-    arg2[8] = sp4C[2];
-    arg2[1] = a * sp40[0];
-    arg2[5] = a * sp40[1];
-    arg2[9] = a * sp40[2];
-    arg2[2] = b * sp34[0];
-    arg2[6] = b * sp34[1];
-    arg2[10] = b * sp34[2];
-    arg2[3] = pos[0];
-    arg2[7] = pos[1];
-    arg2[11] = pos[2];
+    PSVECCrossProduct(&az, &ax, &ay);
+    a /= PSVECMag(&ay);
+    b /= PSVECMag(&az);
+    arg2[0] = ax.x;
+    arg2[4] = ax.y;
+    arg2[8] = ax.z;
+    arg2[1] = a * ay.x;
+    arg2[5] = a * ay.y;
+    arg2[9] = a * ay.z;
+    arg2[2] = b * az.x;
+    arg2[6] = b * az.y;
+    arg2[10] = b * az.z;
+    arg2[3] = pos.x;
+    arg2[7] = pos.y;
+    arg2[11] = pos.z;
 }
 
 void mkBillBoardMtx(void *arg0, f32 *arg1, f32 *arg2) {
