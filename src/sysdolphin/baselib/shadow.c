@@ -553,7 +553,7 @@ void makeMatrix(u8 *arg0) {
         C_MTXLightOrtho((void *)mtx, *(f32 *)(p + 0x40), *(f32 *)(p + 0x44), *(f32 *)(p + 0x48), *(f32 *)(p + 0x4C), *(f32 *)(arg0 + 0xC), *(f32 *)(arg0 + 0x10), *(f32 *)(arg0 + 0x14), *(f32 *)(arg0 + 0x18));
         break;
     default:
-        __assert(lbl_801A7218, 0x2BA, &lbl_801FF328);
+        __assert("shadow.c", 0x2BA, "0");
         break;
     }
     PSMTXConcat(mtx, *(u8 **)(arg0 + 4) + 0x54, *(u8 **)(arg0 + 8) + 0x74);
