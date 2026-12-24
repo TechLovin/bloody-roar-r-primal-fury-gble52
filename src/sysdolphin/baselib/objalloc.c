@@ -108,21 +108,21 @@ u32 HSD_ObjAllocAddFree(void *p, u32 count) {
     u32 bytes;
     char *blk;
     s32 i;
-    u32 end;
+    u32 end, avail;
     if (pool == NULL) {
         __assert(&g[4], 0xED, &lbl_801FF250);
     }
     bytes = pool->size * count;
     if (g[0] != 0) {
         u32 *cur = &g[1];
-        u32 *size = &g[2];
-        end = g[0] + *size;
+        end = g[0] + g[2];
         blk = (char *)((*cur + pool->align) & ~pool->align);
         if ((u32)blk > end) {
             return 0;
         }
-        if (end - (u32)blk < bytes) {
-            bytes = end - (u32)blk - (end - (u32)blk) % pool->size;
+        avail = end - (u32)blk;
+        if (avail < bytes) {
+            bytes = avail - (avail % pool->size);
         }
         count = bytes / pool->size;
         if (count == 0) {
