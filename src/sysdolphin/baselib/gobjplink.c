@@ -234,12 +234,11 @@ void fn_80162568(s32 arg0, Q568 *n, u8 idx, u8 pri, Q568 *ref) {
     extern void HSD_GObjProc_QueueProc(void *);
     extern void HSD_GObjProc_UnqueueProc(void *);
 #define FL ((Fl388 *)lbl_801FC338)
-    L568 *head;
-    L568 *p;
-    L568 *nx;
+    GObjProc568 *head;
+    GObjProc568 *p;
+    GObjProc568 *nx;
     s32 old;
     s32 new_;
-    s32 s;
 
     if (idx > lbl_801FFFC8) {
         __assert(lbl_801A7C68, 0x19F, lbl_801A7C74);
@@ -252,7 +251,7 @@ void fn_80162568(s32 arg0, Q568 *n, u8 idx, u8 pri, Q568 *ref) {
         FL->xC = (s32)ref;
         return;
     }
-    p = (L568 *)n->list;
+    p = (GObjProc568 *)n->list;
     head = NULL;
     while (p != NULL) {
         HSD_GObjProc_UnqueueProc(p);
@@ -288,15 +287,14 @@ void fn_80162568(s32 arg0, Q568 *n, u8 idx, u8 pri, Q568 *ref) {
         GObj_PReorder((N163 *)n, (N163 *)ref->prev);
         break;
     }
-    s = lbl_801FFFFC;
-    new_ = (s == 0) ? 2 : s - 1;
-    old = (new_ == 0) ? 2 : new_ - 1;
+    new_ = GObj_PrevProcSlot(lbl_801FFFFC);
+    old = GObj_PrevProcSlot(new_);
     p = head;
     while (p != NULL) {
         nx = p->next0;
         HSD_GObjProc_QueueProc(p);
-        if (((p->f >> 4) & 3) == old) {
-            p->f = (p->f & ~0x30) | ((new_ << 4) & 0x30);
+        if (p->slot == old) {
+            p->slot = new_;
         }
         p = nx;
     }
