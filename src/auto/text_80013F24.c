@@ -567,8 +567,8 @@ s32 fn_80014F68(void *arg) {
         if (nf & 0x1C) {
             ds->p28 = t + 0x24;
             if (ds->w0 & 2) {
-                f32 *q1 = &ds->f10[1];
-                f32 *q2 = &ds->f10[2];
+                f32 *y = &ds->f10[1];
+                f32 *z = &ds->f10[2];
                 setSubValue(ds, ds->p28);
                 if (a->flags & 4) {
                     if (e->flags & 0x10) {
@@ -583,14 +583,7 @@ s32 fn_80014F68(void *arg) {
                     }
                 }
                 if (e->flags & 0x1000) {
-                    f32 b;
-                    f32 s = 1.0f / *(f32 *)&e->pad4[0];
-                    b = c[0];
-                    ds->f10[0] = s * (ds->f10[0] - b) + b;
-                    b = c[1];
-                    *q1 = s * (*q1 - b) + b;
-                    b = c[2];
-                    *q2 = s * (*q2 - b) + b;
+                    scaleAbout(ds, y, z, c, 1.0f / *(f32 *)&e->pad4[0]);
                     ds->f10[3] *= 1.0f / *(f32 *)&e->pad4[0];
                 }
                 v = 182.04445f * ds->f10[3];
