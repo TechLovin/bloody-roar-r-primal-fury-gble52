@@ -1791,10 +1791,10 @@ static inline void d8_hit_clear(D8Hit *hit) {
     hit->unk10.x = 0.0f;
     hit->unk10.y = 0.0f;
     hit->unk10.z = 0.0f;
-    hit->flags = 4;
 }
 
 static inline void d8_hit_set(D8Hit *hit, f32 (*mtx)[4], s32 size) {
+    hit->flags = 4;
     if (0.0f == (f32)size) {
         hit->flags |= 0x400;
     }
@@ -2041,7 +2041,8 @@ u32 *fn_800D80D4(u8 *arg0, u8 *arg1, u32 *arg2) {
                 if (hit == NULL) {
                     return r + 2;
                 }
-                d8_hit_init(hit, obj->slots[i]->model->joints[joint].mtx, size);
+                d8_hit_clear(hit);
+                d8_hit_set(hit, obj->slots[i]->model->joints[joint].mtx, size);
                 obj->slots[i]->hit = hit;
             }
         }
@@ -2102,9 +2103,9 @@ u32 *fn_800D80D4(u8 *arg0, u8 *arg1, u32 *arg2) {
             if (!(face->flags & 3) && fn_80017E34(atk->unk14C, (s32)def->unk148, (s32 *)face)) {
                 D4Vec mid;
                 D4Vec pos;
-                d4_vec_lerp(&face->min, &face->max, &mid, 0.5f);
+                d4_vec_middle(&face->min, &face->max, &mid);
                 fn_800324E0(atk->unk14C, (f32 *)&pos);
-                d4_vec_lerp(&pos, &mid, (D4Vec *)a, 0.5f);
+                d4_vec_middle(&pos, &mid, (D4Vec *)a);
                 fn_80006C5C((f32 *)b, -(def->other->unk1D0 + 0x4000), -(def->unk280 + 0x4000));
                 *(s32 *)(arg1 + 0x58) = 1;
                 break;
