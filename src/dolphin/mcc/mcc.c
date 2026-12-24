@@ -79,6 +79,9 @@ static inline s32 IsChannelOpened(s32 chID) {
     return 0;
 }
 typedef void (*MCCCallback)(s32 chID, s32 event, s32 value);
+static inline Slot801D1120 *GetChannel(s32 chID) {
+    return &lbl_801D1120[chID];
+}
 static inline void SetChannelInfo(s32 chID, u8 firstBlock, u8 blockLength, u8 status, MCCCallback callback) {
     lbl_801D1120[chID].unk0 = firstBlock;
     lbl_801D1120[chID].unk1 = blockLength;
