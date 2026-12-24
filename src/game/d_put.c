@@ -90,9 +90,9 @@ static inline void *EffHeapAlloc(u32 size) {
 static inline void *EffHeapAllocA(EffHeap *heap, u32 size) {
     u8 *base = sEffHeap.base;
     u8 **curp;
-    u8 *cur = *(curp = &sEffHeap.cur);
+    u8 *cur;
     u8 *end;
-    if ((u32)((end = cur + size) - base) > 0x40000) {
+    if ((u32)((end = (cur = *(curp = &sEffHeap.cur)) + size) - base) > 0x40000) {
         return NULL;
     }
     sEffHeap.cur = end;
