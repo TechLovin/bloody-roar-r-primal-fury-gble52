@@ -366,10 +366,12 @@ static inline void HSD_VIDrawDoneXFB(s32 idx) {
 
 static inline void HSD_VIWaitDoneXFB(s32 idx) {
     s32 intr = OSDisableInterrupts();
-    if (HSD_VIData.xfb[idx].status != 4) {
+    HSD_VIInfo *info = (HSD_VIInfo *)((u8 *)&HSD_VIData + idx * sizeof(HSD_VIData.xfb[0]));
+    s32 *status = &info->xfb[0].status;
+    if (*status != 4) {
         __assert("video.c", 0x2D4, "_p->xfb[idx].status == HSD_VI_XFB_WAITDONE");
     }
-    HSD_VIData.xfb[idx].status = (HSD_VISearchXFBByStatus(&HSD_VIData, 6) != -1) ? 5 : 6;
+    *status = (HSD_VISearchXFBByStatus(&HSD_VIData, 6) != -1) ? 5 : 6;
     OSRestoreInterrupts(intr);
 }
 
