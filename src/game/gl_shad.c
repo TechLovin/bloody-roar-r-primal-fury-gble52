@@ -131,7 +131,7 @@ u8 *arg0;
     extern void HSD_CObjSetFar(void *, f32);
     u8 *p = HSD_ShadowAlloc();
     if (p == NULL) {
-        __assert(lbl_8017C760, 0x73, &lbl_801FD9F0);
+        __assert("shadow.h", 0x73, "shadow");
     }
     *(u8 **)(p + 0x24) = arg0;
     switch (*(u16 *)(arg0 + 8) & 3) {
