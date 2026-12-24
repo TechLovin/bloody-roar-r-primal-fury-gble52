@@ -409,12 +409,6 @@ static inline f32 camGetFov(Camera430E8 *cam) {
     return 0.0054931640625f * (f32)(cam->fov / 2);
 }
 
-/* Height of the view at the point looked at. */
-static inline f32 camGetViewHeight(Camera430E8 *cam) {
-    f32 tanf(f32);
-    return 2.0f * (camGetDistance(cam) * tanf(0.017453292f * camGetFov(cam) * 0.5f));
-}
-
 /* Move the eye towards the point looked at. */
 static inline void camDolly(Camera430E8 *cam, f32 amount) {
     CamVec dir;
