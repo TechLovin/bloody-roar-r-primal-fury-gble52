@@ -99,10 +99,10 @@ static inline float exp2_inline(float x, const float *tbl) {
     u.s = (int)x;
     f = x - (float)u.s;
     if (u.s > 0x80) return lbl_80201760;
-    if (u.s < -0x7F) return lbl_80201768;
+    if (u.s < -0x7F) return 0.0f;
     u.s += 0x7F;
     u.s <<= 23;
-    return u.f * (lbl_80201770 + (lbl_80201774 + f * (f * (f * (f * (f * (f * (f * (f * (f * tbl[0x224 / 4] + tbl[0x220 / 4]) + tbl[0x21C / 4]) + tbl[0x218 / 4]) + tbl[0x214 / 4]) + tbl[0x210 / 4]) + tbl[0x20C / 4]) + tbl[0x208 / 4]) + tbl[0x204 / 4])));
+    return u.f * (0.75f + (0.25f + f * (f * (f * (f * (f * (f * (f * (f * (f * tbl[0x224 / 4] + tbl[0x220 / 4]) + tbl[0x21C / 4]) + tbl[0x218 / 4]) + tbl[0x214 / 4]) + tbl[0x210 / 4]) + tbl[0x20C / 4]) + tbl[0x208 / 4]) + tbl[0x204 / 4])));
 }
 #pragma pop
 
@@ -143,12 +143,11 @@ f64 fn_800F06AC(f64 x) {
 
 float powf(float x, float y) {
     const float *tbl = lbl_8017ADC8;
-    float zero = lbl_80201768;
-    if (x > zero) {
+    if (x > lbl_80201768) {
         return exp2_inline(y * log2_inline(x, tbl), tbl);
     }
-    if (x < zero) {
-        if (y - (float)(int)y != zero) return lbl_80201764;
+    if (x < lbl_80201768) {
+        if (y - (float)(int)y != lbl_80201768) return lbl_80201764;
         if (((int)y % 2) != 0) {
             return -exp2_inline(y * log2_inline(-x, tbl), tbl);
         }
