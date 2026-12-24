@@ -256,7 +256,7 @@ void fn_800265E4(s32 arg0) {
 /* 8.8 fixed point to hundredths, rounded */
 static inline s32 fixedToPercent(s32 v) {
     f32 x = 100.0f * (f32)(s16)v;
-    x = x * 0.00390625f;
+    x = x / 256.0f;
     if (x > 0.0f) {
         return (s32)(0.5f + x);
     }
