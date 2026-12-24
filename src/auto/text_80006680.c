@@ -30289,6 +30289,7 @@ void fn_800430E8(s32 arg0) {
     f32 fn_80103BF4(void *);
     void fn_80103C50(void *, void *, void *);
     f32 spC4[3], spB4[4], spA8[3], sp9C[3], sp8C[4], sp80[3], sp74[3], sp68[3], sp5C[3], sp50[3], sp44[3], sp38[3], sp2C[3], sp20[3];
+    f32 pad[4];
     f32 a, b, d, e, f;
     if (!(*(u32 *)arg0 & 0x20)) {
         if (lbl_8020070C != CG(0x50)) {
@@ -35100,10 +35101,11 @@ void fn_800508A0(s32 *arg0) {
 
 static inline s32 fn_80050A3C_has(s32 *o, s32 idx, s32 v) {
     s32 *p = (s32 *)((u8 *)o + idx * 0x24);
-    s32 n = o[0x1E + idx];
+    s32 n = *(s32 *)((u8 *)o + idx * 4 + 0x78);
     s32 i;
     for (i = 0; i < n; i++) {
-        if (p[0x22 + i] == v) return 1;
+        if (v != p[0x22 + i]) continue;
+        return 1;
     }
     return 0;
 }
@@ -63697,6 +63699,7 @@ s32 fn_800BB47C(void *arg0, void **arg1, SrcEnt *src, u32 arg3) {
     extern f32 lbl_80201200;
     extern f64 lbl_80201228;
     extern f64 lbl_80201268;
+    s32 pad[12];
     f32 z;
     f64 k2;
     f64 k1;
@@ -63704,14 +63707,13 @@ s32 fn_800BB47C(void *arg0, void **arg1, SrcEnt *src, u32 arg3) {
     DstEnt *dst;
     u32 nomask;
     u8 *base = *(u8 **)((u8 *)arg0 + 0x100);
+    s32 i;
     u8 *tbl = *(u8 **)((u8 *)arg0 + 0x38);
     s32 count;
     s32 idx;
     u8 *obj;
-    void **out = arg1;
-    s32 i;
 
-    if (base != NULL && *out == NULL) {
+    if (base != NULL && *arg1 == NULL) {
         count = 0;
         idx = 0;
         for (;;) {
@@ -63729,7 +63731,7 @@ s32 fn_800BB47C(void *arg0, void **arg1, SrcEnt *src, u32 arg3) {
         if (arg3 & 0x10000) *(u32 *)(obj + 0x2C) |= 0x40000000;
         *(u32 *)(obj + 0x30) |= arg3 & 0xFFFF;
         nomask = arg3 & 0x80000;
-        *out = obj;
+        *arg1 = obj;
         dst = *(DstEnt **)(obj + 0x3C);
         k1 = lbl_80201268;
         k2 = lbl_80201228;
@@ -76003,10 +76005,10 @@ void fn_800E1428(u8 *a, u8 *b) {
     f32 v64[3];
     f32 v70[3];
     f32 v7C[3];
-    f32 *p70 = v70;
     f32 step, t, len, lim, s, k, r;
     s32 i, j, idx;
     f32 *pt;
+    f32 *p70 = (f32 *)&v70;
 
     step = lbl_80201478 / (f32)*(s16 *)(a + 0x3A);
     fn_80103888(*(s32 *)(b + 0x10), b + 0x14, v7C);
@@ -76015,15 +76017,15 @@ void fn_800E1428(u8 *a, u8 *b) {
     if (*(s16 *)(b + 0x3C) != 0) {
         if (idx != 0) {
             pt = (f32 *)(*(u8 **)(b + 0x38) + (idx - 1) * 12);
+            v70[0] = pt[0]; v70[1] = pt[1]; v70[2] = pt[2];
         } else {
             pt = (f32 *)(*(u8 **)(b + 0x38) + (*(s16 *)(a + 0x38) - 1) * 12);
+            v70[0] = pt[0]; v70[1] = pt[1]; v70[2] = pt[2];
         }
     } else {
         pt = *(f32 **)(b + 0x38);
+        v70[0] = pt[0]; v70[1] = pt[1]; v70[2] = pt[2];
     }
-    p70[0] = pt[0];
-    p70[1] = pt[1];
-    p70[2] = pt[2];
     for (i = 0; i < *(s16 *)(a + 0x3A); i++) {
         t += step;
         {
@@ -77652,7 +77654,7 @@ void fn_800E53D0(u8 *self, f32 *dir) {
     f32 pad[4];
     f32 t0, tex, w, t1;
     f32 zero, one, half, scale;
-    s32 i, k;
+    s32 k, i;
     s8 alpha;
     Node_E53D0 *prev, *cur;
     Pt_E53D0 *p, *p2;
@@ -78402,7 +78404,7 @@ s32 fn_800E7D4C(s32 arg0, s32 arg1, s32 arg2) {
     extern void OSRestoreInterrupts(s32);
     s32 r31;
     s32 stk[2];
-    s32 pad[2];
+    s32 pad[3];
     u32 *in;
     u8 *g;
     s32 sw;
