@@ -1,6 +1,7 @@
 /* Functions from 0x800EC77C to 0x800F067C, found by decomp-toolkit. */
 #include "common.h"
 
+typedef struct { char *buf; u32 size; u32 pos; } Buf800ED;
 extern unsigned int lbl_801FEF10;
 extern unsigned int lbl_801FEF14;
 
