@@ -219,6 +219,19 @@ static inline u32 packHalves(s32 hi, s32 lo) {
     return (hi << 16) | (u16)lo;
 }
 
+/* four signed halfwords, edited as s32 values */
+static inline void unpackHalves4(s32 *v, u32 *entry) {
+    v[0] = (s16)(entry[0] >> 16);
+    v[1] = (s16)entry[0];
+    v[2] = (s16)(entry[1] >> 16);
+    v[3] = (s16)entry[1];
+}
+
+static inline void packHalves4(u32 *entry, s32 *v) {
+    entry[0] = (v[0] << 16) | (u16)v[1];
+    entry[1] = (v[2] << 16) | (u16)v[3];
+}
+
 static inline s32 editIsSelected(u8 *arg0) {
     u8 *p = *(u8 **)(*(u8 **)(arg0 + 0x10) + 0x38);
     if ((editState.fC & 1) && p != 0 && editState.f8 == *(s32 *)(p + 4)
@@ -1263,17 +1276,14 @@ void fn_800288C4(u8 *arg0, void *arg1, u32 *arg2) {
     extern char lbl_801FDED4;
     extern f32 lbl_80200420;
     extern f32 lbl_80200424;
-    extern s32 fn_80026218(u32);
     extern int sprintf(char *, char *, ...);
     char *f;
-    St80026 *s;
-    s32 *fl;
+    EditState *s;
     s32 *tmp;
     s32 gap;
     s32 orig[4];
     s32 v[4];
     char buf[0x80];
-    s32 pad[8];
     s32 r;
     u8 *e;
     u32 *in10;
@@ -1282,7 +1292,6 @@ void fn_800288C4(u8 *arg0, void *arg1, u32 *arg2) {
     s32 i;
 
     s = &editState;
-    fl = &s->fC;
     f = lbl_8017D658;
     if (isCurrent80026(s, arg0)) {
         arg2 = fn_8006CC18(arg0, arg1, &tmp, arg2);
@@ -1291,12 +1300,12 @@ void fn_800288C4(u8 *arg0, void *arg1, u32 *arg2) {
         v[2] = (s16)(arg2[1] >> 16);
         v[3] = (s16)arg2[1];
         fn_800263C0();
-        if (*fl & 0x30) {
+        if (editState.fC & 0x30) {
             sprintf(buf, f + 0x500, v[0], v[1], v[2], v[3]);
-            appendText80026(&editState, buf);
+            appendText80026(s, buf);
             return;
         }
-        r = searchEntry80026(s, arg2);
+        r = stateFindEntry(s, arg2);
         if (r != 0) {
             if (r > 0) {
                 sprintf(buf, f + 0x524, v[0], v[1], v[2], v[3]);
@@ -1308,7 +1317,7 @@ void fn_800288C4(u8 *arg0, void *arg1, u32 *arg2) {
             orig[2] = v[2];
             orig[3] = v[3];
             sel = 0;
-            e = (u8 *)&editState + fn_80026218((u32)arg2);
+            e = editAddEntry(arg2);
             in10 = &lbl_801A8C34[10];
             while (chk80029284(s, in10)) {
                 fn_8000885C(0x10, 0x60, 0);
