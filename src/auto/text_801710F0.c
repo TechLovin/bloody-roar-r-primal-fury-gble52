@@ -295,28 +295,16 @@ typedef struct HuffTree {
 
 static inline s32 BitReader_GetBit(BitReader *r) {
     s32 n = r->bits;
-    u32 v;
+    u32 bit;
     if (n < 0) {
         u32 *p = r->ptr;
         n = 31;
         r->ptr = p + 1;
-        v = *p;
-        r->cache = v;
-    } else {
-        v = r->cache;
+        r->cache = *p;
     }
+    bit = r->cache >> n;
     r->bits = n - 1;
-    return (v >> n) & 1;
-}
-
-static inline s32 BitReader_Decode(BitReader *r) {
-    HuffTree *tree = (HuffTree *)r->tree;
-    s32 idx = tree->root;
-    while (idx >= 0x100) {
-        s32 bit = BitReader_GetBit(r);
-        idx = tree->child[bit][idx];
-    }
-    return tree->child[0][idx];
+    return bit & 1;
 }
 
 #define BITREADER_DECODE_TREE(out, r) \
@@ -2257,12 +2245,17 @@ void fn_80177E80(u8 **arg0, u8 *arg1, s32 arg2, s32 arg3, s32 arg4) {
 
 void fn_80178410(u8 *src, s16 *dst, s32 channels, u32 first, u32 count, u8 *state) {
     AdpcmState *st = (AdpcmState *)state;
-    AdpcmRing ring;
+    s16 *buf;
+    s16 *end;
+    s32 index;
+    s32 pred;
+    s32 step;
+    s32 diff;
     u8 code;
 
     if (src == NULL) return;
-    ring.start = st->buf;
-    ring.end = st->end;
+    buf = st->buf;
+    end = st->end;
     if (channels == 2) {
         if (first == 1) {
             u8 a = src[0];
@@ -2277,18 +2270,18 @@ void fn_80178410(u8 *src, s16 *dst, s32 channels, u32 first, u32 count, u8 *stat
             dst[1] = st[0].pred;
             dst[0] = st[1].pred;
             dst += 2;
-            if (dst >= ring.end) dst = ring.start;
+            if (dst >= end) dst = buf;
             count--;
         }
         while (count != 0) {
             code = *src;
-            ADPCM_DECODE(&st[0], code >> 4);
+            ADPCM_DECODE_NIBBLE(&st[0], code >> 4);
             dst[1] = st[0].pred;
-            ADPCM_DECODE(&st[1], code & 0xF);
+            ADPCM_DECODE_NIBBLE(&st[1], code & 0xF);
             src++;
             dst[0] = st[1].pred;
             dst += 2;
-            if (dst >= ring.end) dst = ring.start;
+            if (dst >= end) dst = buf;
             count--;
         }
         st[0].src = src;
@@ -2306,22 +2299,21 @@ void fn_80178410(u8 *src, s16 *dst, s32 channels, u32 first, u32 count, u8 *stat
         dst[1] = st->pred;
         dst[0] = st->pred;
         dst += 2;
-        if (dst >= ring.end) dst = ring.start;
+        if (dst >= end) dst = buf;
         count--;
     }
     while (count != 0) {
-        code = (u8)(u32)st;
-        ADPCM_DECODE(st, code >> 4);
+        ADPCM_DECODE_NIBBLE(st, ((u32)st >> 4) & 0xF);
         dst[1] = st->pred;
         dst[0] = st->pred;
         dst += 2;
-        if (dst >= ring.end) dst = ring.start;
-        ADPCM_DECODE(st, code & 0xF);
+        if (dst >= end) dst = buf;
+        ADPCM_DECODE_NIBBLE(st, (u32)st & 0xF);
         src++;
         dst[3] = st->pred;
         dst[2] = st->pred;
         dst += 2;
-        if (dst >= ring.end) dst = ring.start;
+        if (dst >= end) dst = buf;
         count -= 2;
     }
     st->src = src;
