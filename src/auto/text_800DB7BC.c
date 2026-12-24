@@ -78,6 +78,16 @@ static inline void Trail_VecNormalize(Vec_E1D48 *v, Vec_E1D48 *o) {
     }
 }
 
+static inline void Trail_VecScale(Vec_E1D48 *v, Vec_E1D48 *o, f32 s) {
+    o->x = v->x * s;
+    o->y = v->y * s;
+    o->z = v->z * s;
+}
+
+static inline f32 Trail_RandRange(f32 min, f32 max) {
+    return min + (max - min) * (s32)HSD_Rand() / 65536.0f;
+}
+
 static inline void fn_800DD07C_norm(f32 *v, f32 *o) {
     f32 l = PSVECMag(v);
     if (0.0f != l) {
