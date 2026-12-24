@@ -549,7 +549,7 @@ typedef struct PadMap { s16 v[8]; } PadMap;
 typedef struct PadSave { u8 pad0[0x914]; PadMap maps[4]; } PadSave;
 
 static inline PadRow *getPadRow(PadCfg *cfg, s32 i) {
-    return &cfg->rows[i];
+    return (PadRow *)((s32)cfg->rows + i * 0x12);
 }
 
 short fn_8005CC60(int a, short b) {
@@ -695,10 +695,6 @@ s32 fn_8005D224(s32 arg0) {
     extern s16 lbl_801AC6B0[];
     extern s16 lbl_801AA12C[];
     extern u8 lbl_801AA6A0[];
-    typedef struct PadRow { s16 v[9]; } PadRow;
-    typedef struct PadCfg { s16 f0[0x16]; PadRow rows[4]; } PadCfg;
-    typedef struct PadMap { s16 v[8]; } PadMap;
-    typedef struct PadSave { u8 pad0[0x914]; PadMap maps[4]; } PadSave;
     s16 *rt = lbl_801AC6B0;
     PadRow *s;
     u32 *f;
@@ -715,7 +711,7 @@ s32 fn_8005D224(s32 arg0) {
         break;
     case 2:
         for (i = 0; i < 4; i++) {
-            s = &((PadCfg *)rt)->rows[i];
+            s = getPadRow((PadCfg *)rt, i);
             ((PadSave *)lbl_801AA6A0)->maps[i].v[0] = fn_8005CC60(1, s->v[1]);
             ((PadSave *)lbl_801AA6A0)->maps[i].v[1] = fn_8005CC60(1, s->v[0]);
             ((PadSave *)lbl_801AA6A0)->maps[i].v[2] = fn_8005CC60(1, s->v[2]);
@@ -1751,8 +1747,6 @@ s32 fn_8006342C(s32 arg0, s32 arg1) {
 s32 fn_80063D64(u8 *arg0, s32 arg1) {
     Lbl80178CE8 *tbl = &lbl_80178CE8;
     O65 *o;
-    u32 flags;
-    u32 *pflags;
     s32 i;
     B65 *b;
     s32 j;
@@ -1766,16 +1760,9 @@ s32 fn_80063D64(u8 *arg0, s32 arg1) {
             o->f5C = -1;
         }
     }
-    flags = UNLOCKS;
-    pflags = &UNLOCKS;
-    do {
-        arg1--;
-        if (arg1 < 0) {
-            arg1 = 17;
-        }
-    } while (arg1 <= 0 || SLOT_HIDDEN(arg1, flags));
+    arg1 = prevSlot(arg1);
     for (i = 1; i < 18; i++) {
-        if (SLOT_HIDDEN(i, *pflags)) continue;
+        if (SLOT_HIDDEN(i, UNLOCKS)) continue;
         j = arg1;
         placeSlots(b->a148[i], j, tbl);
     }
