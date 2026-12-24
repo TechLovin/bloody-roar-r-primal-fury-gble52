@@ -978,6 +978,42 @@ s32 *fn_800DAB18(s32 a, u8 *arg1, s32 *arg2) {
     return arg2 + 2;
 }
 
+/* Moves p past the arguments of an effect generator command. */
+#define SKIP_GENERATOR_ARGS(p, type) \
+    switch (type) { \
+    case 0: \
+    case 2: \
+    case 3: \
+    case 5: \
+    case 6: \
+    case 8: \
+        p += 7; \
+        break; \
+    case 1: \
+    case 4: \
+    case 7: \
+        p += 10; \
+        break; \
+    case 9: \
+        p += 8; \
+        break; \
+    case 10: \
+        p += 11; \
+        break; \
+    case 11: \
+        p += 8; \
+        break; \
+    case 12: \
+        p += 8; \
+        break; \
+    case 13: \
+        p += 11; \
+        break; \
+    case 14: \
+        p += 8; \
+        break; \
+    }
+
 /* Skips the arguments of an effect generator command. */
 static inline u32 *skipGeneratorArgs(u32 *p, s32 type) {
     switch (type) {
@@ -1017,16 +1053,191 @@ static inline u32 *skipGeneratorArgs(u32 *p, s32 type) {
 }
 
 u32 *fn_800DABA8(int unused, u8 *obj, u32 *args) {
-    u32 type = args[0];
+    extern s32 fn_800C5BC4(void *, void *, s32);
+    extern u8 *fn_8016BC70(s32, s32, s32);
+    extern u8 *fn_8016BBD8(s32, s32, s32, s32);
+    extern u8 *psAddGeneratorAppSRT_begin(u8 *, s32);
+    extern void psSetUserFunc(u8 *, u32);
+    extern void PSMTXMultVecSR(u8 *, f32 *, f32 *);
+    extern u32 lbl_8019A858[];
+    u8 *mtx;
+    s32 n;
+    u8 *appGen;
+    s32 type = args[0];
+    s32 sub = args[2];
+    u8 *gen;
+    u8 *srt;
     u32 *p = args + 1;
-    if ((*(u32 *)((u8 *)&lbl_801AA188 + 4) & 0x18) != 0x18) {
-        switch (type) {
-        case 0: p = (u32 *)((u8 *)p + 0x1c); break;
-        case 1: p = (u32 *)((u8 *)p + 0x28); break;
-        case 2: p = (u32 *)((u8 *)p + 0x20); break;
-        case 3: p = (u32 *)((u8 *)p + 0x2c); break;
-        }
+    if ((*(u32 *)((u8 *)lbl_801AA188 + 4) & 0x18) != 0x18) {
+        p = skipGeneratorArgs(p, type);
+        return p;
     }
+    mtx = (u8 *)fn_800C5B7C(*(void **)(obj + 0x10C), *(void **)(obj + 0x108), p[0]);
+    switch (type) {
+    case 0:
+    case 1:
+    case 3:
+    case 4:
+    case 6:
+    case 7:
+    case 9:
+    case 10:
+    case 12:
+    case 13:
+        if (sub == 1) {
+            gen = fn_8016BBD8(0, p[2], p[3], fn_800C5BC4(*(void **)(obj + 0x10C), *(void **)(obj + 0x108), p[0]));
+        } else {
+            gen = fn_8016BC70(0, p[2], p[3]);
+            *(f32 *)(gen + 0x24) = *(f32 *)(mtx + 0xC);
+            *(f32 *)(gen + 0x28) = *(f32 *)(mtx + 0x1C);
+            *(f32 *)(gen + 0x2C) = *(f32 *)(mtx + 0x2C);
+        }
+        if (sub == 3) {
+            *(f32 *)(gen + 0x28) = *(f32 *)(obj + 0x154);
+        }
+        if (p[4] != 0) {
+            *(u16 *)(gen + 0x14) = p[4];
+        }
+        if (0.0f != *(f32 *)&p[5]) {
+            *(f32 *)(gen + 8) = *(f32 *)&p[5];
+        }
+        if (0.0f != *(f32 *)&p[6]) {
+            *(f32 *)(gen + 0x44) = *(f32 *)&p[6];
+        }
+        if (type % 3 == 1) {
+            f32 dir[3];
+            u8 *m = (u8 *)fn_800C5B7C(*(void **)(obj + 0x10C), *(void **)(obj + 0x108), p[7]);
+            fn_800C546C(dir, -((s32)p[8] * 16 - 0x8000), (s32)p[9] * 16 + 0x4000);
+            PSMTXMultVecSR(m, dir, (f32 *)(gen + 0x30));
+        }
+        if (type >= 9) {
+            if (type < 12) {
+                u8 *cmd;
+                switch (type) {
+                case 9:
+                    n = 7;
+                    break;
+                case 10:
+                    n = 10;
+                    break;
+                case 11:
+                    n = 7;
+                    break;
+                }
+                cmd = *(u8 **)(gen + 0x20);
+                cmd[0] = 0xE1;
+                cmd[1] = p[n];
+            } else {
+                switch (type) {
+                case 12:
+                    n = 7;
+                    break;
+                case 13:
+                    n = 10;
+                    break;
+                case 14:
+                    n = 7;
+                    break;
+                }
+                psSetUserFunc(gen, lbl_8019A858[p[n]]);
+            }
+        }
+        n = 0;
+        switch (type) {
+        case 0:
+        case 1:
+        case 9:
+        case 10:
+        case 12:
+        case 13:
+            if (sub == 2) {
+                *(u8 **)(lbl_801A8D78 + 0x864) = gen;
+                *(s32 *)(lbl_801A8D78 + 0x60) = p[0];
+                *(s32 *)(lbl_801A8D78 + 0x64) = sub;
+                fn_80008544(0x10, 0x800, 1);
+            }
+            break;
+        case 6:
+        case 7:
+            n = 4;
+        case 3:
+        case 4:
+            *(u16 *)(gen + 0x14) = 0;
+            *(u8 **)(lbl_801A8D78 + 0x864) = gen;
+            *(s32 *)(lbl_801A8D78 + 0x60) = p[0];
+            *(s32 *)(lbl_801A8D78 + 0x64) = n + sub + 4;
+            *(s32 *)(lbl_801A8D78 + 0x68) = p[4];
+            fn_80008544(0x10, 0x800, 1);
+            break;
+        }
+        break;
+    case 2:
+    case 5:
+    case 8:
+    case 11:
+    case 14:
+        appGen = fn_8016BC70(0, p[2], p[3]);
+        switch (sub) {
+        case 0:
+            srt = psAddGeneratorAppSRT_begin(appGen, 1);
+            break;
+        case 1:
+            srt = psAddGeneratorAppSRT_begin(appGen, 0);
+            break;
+        case 2:
+            srt = psAddGeneratorAppSRT_begin(appGen, 0);
+            break;
+        case 3:
+            srt = psAddGeneratorAppSRT_begin(appGen, 1);
+            break;
+        }
+        *(f32 *)(srt + 8) = *(f32 *)(mtx + 0xC);
+        *(f32 *)(srt + 0xC) = *(f32 *)(mtx + 0x1C);
+        *(f32 *)(srt + 0x10) = *(f32 *)(mtx + 0x2C);
+        if (sub == 3) {
+            *(f32 *)(srt + 0xC) = *(f32 *)(obj + 0x154);
+        }
+        if (p[4] != 0) {
+            *(u16 *)(appGen + 0x14) = p[4];
+        }
+        if (0.0f != *(f32 *)&p[5]) {
+            *(f32 *)(appGen + 8) = *(f32 *)&p[5];
+        }
+        if (0.0f != *(f32 *)&p[6]) {
+            *(f32 *)(srt + 0x24) *= *(f32 *)&p[6];
+            *(f32 *)(srt + 0x28) *= *(f32 *)&p[6];
+            *(f32 *)(srt + 0x2C) *= *(f32 *)&p[6];
+        }
+        n = 0;
+        switch (type) {
+        case 2:
+        case 11:
+        case 14:
+            if (sub == 1 || sub == 2) {
+                *(u8 **)(lbl_801A8D78 + 0x864) = appGen;
+                *(u8 **)(lbl_801A8D78 + 0x868) = srt;
+                *(u8 **)(lbl_801A8D78 + 0x86C) = mtx;
+                *(s32 *)(lbl_801A8D78 + 0x60) = p[0];
+                *(s32 *)(lbl_801A8D78 + 0x64) = sub;
+                fn_80008544(0x10, 0x800, 1);
+            }
+            break;
+        case 8:
+            n = 4;
+        case 5:
+            *(u16 *)(appGen + 0x14) = 0;
+            *(u8 **)(lbl_801A8D78 + 0x864) = appGen;
+            *(u8 **)(lbl_801A8D78 + 0x868) = srt;
+            *(u8 **)(lbl_801A8D78 + 0x86C) = mtx;
+            *(s32 *)(lbl_801A8D78 + 0x60) = p[0];
+            *(s32 *)(lbl_801A8D78 + 0x64) = n + sub + 4;
+            *(s32 *)(lbl_801A8D78 + 0x68) = p[4];
+            fn_80008544(0x10, 0x800, 1);
+            break;
+        }
+        break;
+    }
+    p = skipGeneratorArgs(p, type);
     return p;
 }
 
