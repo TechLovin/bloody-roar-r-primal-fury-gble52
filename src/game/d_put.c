@@ -268,6 +268,13 @@ static inline void effLineSetup(u8 prev) {
     }
 }
 
+static inline void effLineBegin(u8 *node, void *mtx, u8 prev) {
+    void GXLoadPosMtxImm(void *, s32);
+    effLineSetup(prev);
+    GXLoadPosMtxImm(mtx, 0);
+    GXSetLineWidth(node[7], 5);
+}
+
 typedef struct EffMesh { struct EffMesh *next; u16 flags; u8 active; u8 hi; f32 *pos; u32 *colors; f32 *uv; u16 count; u16 h16; s32 w18; f32 *rot; f32 *scale; } EffMesh;
 
 static inline void effBlendBegin(u16 *tex, u8 *hi) {
