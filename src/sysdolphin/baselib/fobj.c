@@ -312,9 +312,7 @@ static inline u32 FObjLoadWait(HSD_FObj *fobj) {
     s32 shift;
     u8 data;
 
-    if (!(st == 3)) {
-        __assert("fobj.c", 0x16C, "st == FOBJ_LOAD_WAIT");
-    }
+    HSD_ASSERT(0x16C, st == FOBJ_LOAD_WAIT);
     if ((u32)(fobj->ad - fobj->ad_head) >= fobj->length) {
         return 6;
     }
