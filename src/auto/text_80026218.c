@@ -159,6 +159,15 @@ static inline u32 packHalves(s32 hi, s32 lo) {
     return (hi << 16) | (u16)lo;
 }
 
+/* a from/to frame range; both halves are the same for a single frame */
+static inline void setFrameRange(u32 *entry, s32 from, s32 to, s32 isSingle) {
+    if (isSingle) {
+        entry[1] = (u16)from | (from << 16);
+    } else {
+        entry[1] = packHalves(from, to);
+    }
+}
+
 /* four signed halfwords, edited as s32 values */
 static inline void unpackHalves4(s32 *v, u32 *entry) {
     v[0] = (s16)(entry[0] >> 16);
