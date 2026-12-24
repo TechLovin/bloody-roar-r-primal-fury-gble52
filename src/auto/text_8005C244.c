@@ -7,7 +7,10 @@ typedef struct O65 { u8 pad0[4]; u32 f4; u32 f8; u8 pad0C[0x18]; s32 f24; s32 f2
 typedef struct CharRecord { u16 unk0[7]; u16 wins[18]; } CharRecord;
 /* text at lbl_80181170: line buffers, then the character names */
 typedef struct MenuText { u8 pad0[0x3260]; char *lines[57]; char *names[18]; } MenuText;
-typedef struct RecordText { u8 pad0[0x3260]; char *lines[3][19]; char *names[18]; } RecordText;
+typedef struct RecordText {
+    u8 pad0[0x3260]; char *lines[3][19]; char *names[18]; u8 pad338C[0x3E2C - 0x338C];
+    char titleFmt[0x28]; char rowFmt[0x28];
+} RecordText;
 typedef struct B65 { u8 pad0[0x28]; O65 *a28[23]; u8 pad84[8]; O65 *a8C[18]; O65 *aD4[18]; u8 pad11C[8]; O65 *a124; u8 pad128[0xC]; s32 f134; u8 pad138[8]; s32 f140; u8 pad144[4]; O65 *a148[18][18]; } B65;
 extern s32 fn_800C045C(s32);
 
@@ -1827,13 +1830,12 @@ s32 fn_80064130(s32 arg0) {
 
 s32 fn_80064AA4(u8 *arg0, s32 arg1) {
     extern u8 lbl_801AA6A0[];
-    extern s16 lbl_801AC6B0[];
     extern int sprintf(char *, const char *, ...);
     CharRecord rec[18];
     s32 pad[4];
-    MenuText *text = (MenuText *)lbl_80181170;
     B65 *b = (B65 *)(arg0 + 0xAC);
     O65 *o;
+    s16 *rows;
     int i;
     int row;
     int wins, losses, total, rate, q, r;
@@ -1844,7 +1846,7 @@ s32 fn_80064AA4(u8 *arg0, s32 arg1) {
     }
     swapRecords(rec, 11, 12);
     swapRecords(rec, 14, 15);
-    sprintf(text->lines[0], (char *)text + 0x3E2C);
+    sprintf(((RecordText *)lbl_80181170)->lines[0][0], (char *)&lbl_80181170[0x3E2C]);
     o = b->a28[4];
     o->f64 = 0x10;
     o->f6C = 0x10;
@@ -1852,27 +1854,28 @@ s32 fn_80064AA4(u8 *arg0, s32 arg1) {
     o->f50 = o->f4C;
     o->f54 = 0x870000;
     o->f5C = 0x40FF40FF;
-    o->fDC = text->lines[0];
+    o->fDC = ((RecordText *)lbl_80181170)->lines[0][0];
     o->f4 &= ~0x10000;
     row = 1;
+    rows = &lbl_801AC6B0[0x15];
     for (i = 1; i < 18; i++) {
         if (SLOT_HIDDEN(i, UNLOCKS)) continue;
         wins = rec[arg1].wins[i];
         losses = rec[i].wins[arg1];
+        rate = wins * 1000 / (wins + losses == 0 ? 1 : wins + losses);
         total = wins + losses;
-        rate = wins * 1000 / (total == 0 ? 1 : total);
         w = rate / 1000.0f;
         q = rate / 10;
         r = rate % 10;
         if (wins > 9999) wins = 9999;
         if (losses > 9999) losses = 9999;
-        sprintf(text->lines[i], (char *)text + 0x3E54, text->names[i], q, r, wins, losses);
+        sprintf(((RecordText *)lbl_80181170)->lines[0][i], (char *)&lbl_80181170[0x3E54], ((RecordText *)lbl_80181170)->names[i], q, r, wins, losses);
         o = b->a28[i + 4];
         o->f64 = 0x10;
         o->f6C = 0x10;
         o->f4C = 0x100000;
         o->f50 = o->f4C;
-        o->f54 = (0x119 / lbl_801AC6B0[0x15] * row + 0x87) << 16;
+        o->f54 = (0x119 / *rows * row + 0x87) << 16;
         if (i == arg1) {
             o->f5C = 0xFF8020FF;
         } else if (total == 0) {
@@ -1880,11 +1883,11 @@ s32 fn_80064AA4(u8 *arg0, s32 arg1) {
         } else {
             o->f5C = -1;
         }
-        o->fDC = text->lines[i];
+        o->fDC = ((RecordText *)lbl_80181170)->lines[0][i];
         o->f4 &= ~0x10000;
         o = b->a8C[i];
         o->f4C = 0x900000;
-        o->f54 = (0x119 / lbl_801AC6B0[0x15] * row + 0x89) << 16;
+        o->f54 = (0x119 / *rows * row + 0x89) << 16;
         o->f68 = (r > 4 ? q + 1 : q) * 2;
         o->f70 = o->f6C;
         o->fB4 = 0.0f;
