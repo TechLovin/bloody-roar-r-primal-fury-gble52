@@ -190,14 +190,15 @@ void GXSaveCPUFifo(GXFifoObj* fifo)
 void __GXSaveCPUFifoAux(struct __GXFifoObj* realFifo)
 {
     BOOL enabled = OSDisableInterrupts();
+    u32 reg;
 
     GXFlush();
     realFifo->base = OSPhysicalToCached(__piReg[3]);
     realFifo->top = OSPhysicalToCached(__piReg[4]);
     realFifo->wrPtr = OSPhysicalToCached(__piReg[5] & 0xFBFFFFFF);
     if (CPGPLinked) {
-        realFifo->rdPtr = OSPhysicalToCached(__GXReadCPRegPair(28, 29));
-        realFifo->count = __GXReadCPRegPair(24, 25);
+        realFifo->rdPtr = OSPhysicalToCached((__cpReg[29] << 16) | __cpReg[28]);
+        realFifo->count = (__cpReg[25] << 16) | __cpReg[24];
     } else {
         realFifo->count = (u8*)realFifo->wrPtr - (u8*)realFifo->rdPtr;
         if (realFifo->count < 0) {
