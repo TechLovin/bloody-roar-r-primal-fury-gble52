@@ -2192,8 +2192,7 @@ static inline void closeMenu(SelA *menu) {
 }
 
 static inline void saveButtonConfig(s32 player) {
-    s32 first = 0x16 + player * 9;
-    memcpy(&lbl_801AC724[first], &lbl_801AC6B0[first], 0x12);
+    memcpy(&lbl_801AC724[0x16 + player * 9], &lbl_801AC6B0[0x16 + player * 9], 0x12);
 }
 
 static inline void loadOptions(void) {
