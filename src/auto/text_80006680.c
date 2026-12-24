@@ -1,5 +1,6 @@
 /* Functions from 0x80006680 to 0x800EBFE8, found by decomp-toolkit. */
 #include "common.h"
+typedef struct { f32 x, y, z; } V3z;
 
 typedef struct E800410A0 { s16 w[6]; } E800410A0;
 typedef struct C800410A0 { u8 pad0[0x10]; s16 f10; u8 pad1[0x22]; s16 idx; u8 pad2[0x18]; s32 f50; u8 pad3[0x58]; E800410A0 e[1]; } C800410A0;
@@ -65286,19 +65287,11 @@ void fn_800BE328(s32 arg0, s32 arg1) {
     extern s32 lbl_801FF7C8[2];
     extern s32 lbl_801FF7E8[2];
     extern s32 lbl_801FF7F8[2];
-    s32 var_r25;
-    s32 *temp_r29;
-    s32 *temp_r28;
-    s32 *temp_r27;
-    s32 *temp_r26;
-    s32 pad;
-
-    var_r25 = 0x7FFFFFFF;
-    temp_r29 = (s32 *)(lbl_801C62B8 + arg0 * 0x14);
-    temp_r28 = &lbl_801FF7F8[arg0];
-    temp_r27 = &lbl_801FF7E8[arg0];
-    temp_r26 = &lbl_801FF7C8[arg0];
-    pad = 0;
+    s32 *temp_r29 = (s32 *)(lbl_801C62B8 + arg0 * 0x14);
+    s32 *temp_r28 = &lbl_801FF7F8[arg0];
+    s32 *temp_r27 = &lbl_801FF7E8[arg0];
+    s32 *temp_r26 = &lbl_801FF7C8[arg0];
+    s32 var_r25 = 0x7FFFFFFF;
     do {
         var_r25 -= 1;
         switch (fn_801112F0(arg0, arg1, temp_r29)) {
