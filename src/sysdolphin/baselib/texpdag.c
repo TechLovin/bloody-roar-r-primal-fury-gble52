@@ -931,11 +931,11 @@ s32 SimplifyByMerge(s32 param_1)
                         }
                         MergeTexChan(tev, src);
                         for (i = 0; i < 4; i++) {
-                            void *old = tev->c_in[i].exp;
+                            exp = tev->c_in[i].exp;
                             sel = tev->c_in[i].sel;
                             tev->c_in[i] = src->c_in[i];
                             HSD_TExpRef(tev->c_in[i].exp, tev->c_in[i].sel);
-                            HSD_TExpUnref(old, sel);
+                            HSD_TExpUnref(exp, sel);
                         }
                     }
                 } else if (tev->a_op == 0xFF || tev->a_op == 14 || tev->a_op == 15 || tev->a_op == 0 || tev->a_op == 1
