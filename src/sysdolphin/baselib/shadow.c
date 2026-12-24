@@ -17,10 +17,6 @@ typedef struct N14C1B8 { u8 pad0[8]; struct N14C1B8 *next; u32 padC; struct N14C
 void *HSD_ObjAlloc(void *);
 extern s32 HSD_MemAlloc(s32);
 void __assert(void *, int, void *);
-extern u8 lbl_801A7218[];
-extern u8 lbl_801FF32C;
-extern f32 lbl_80201DD0;
-extern f32 lbl_80201DD4;
 typedef struct V3 { f32 x, y, z; } V3;
 typedef struct S801587CC {
     s32 a, b, c;
