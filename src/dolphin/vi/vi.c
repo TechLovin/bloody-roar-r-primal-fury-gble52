@@ -841,11 +841,13 @@ static u32 getCurrentFieldEvenOdd(void)
 
 u32 VIGetNextField(void)
 {
+    u32 field;
     s32 nextField;
     BOOL enabled;
 
     enabled = OSDisableInterrupts();
-    nextField = getCurrentFieldEvenOdd() ^ 1;
+    field = getCurrentFieldEvenOdd();
+    nextField = field ^ 1;
     OSRestoreInterrupts(enabled);
     return nextField ^ (HorVer.AdjustedDispPosY & 1);
 }
