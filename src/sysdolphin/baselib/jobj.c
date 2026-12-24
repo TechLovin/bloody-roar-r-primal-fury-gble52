@@ -1493,10 +1493,22 @@ static inline f32 ik_sqrtf(f32 x) {
     return x;
 }
 
-static inline f32 vec_normalize(V3_8014D028 *src, V3_8014D028 *dst) {
-    f32 mag = ik_sqrtf(lbl_80201BE8 / (lbl_80201C04 + PSVECDotProduct(src, src)));
-    PSVECScale(src, dst, mag);
-    return mag;
+static inline f32 ik_rsqrtf(f32 x) {
+    volatile f32 y;
+    x = lbl_80201BE8 / (lbl_80201C04 + x);
+    if (x > lbl_80201BD8) {
+        f64 guess = __frsqrte((f64) x);
+        guess = lbl_80201BF0 * guess * (lbl_80201C08 - guess * guess * x);
+        guess = lbl_80201BF0 * guess * (lbl_80201C08 - guess * guess * x);
+        guess = lbl_80201BF0 * guess * (lbl_80201C08 - guess * guess * x);
+        y = (f32) (x * guess);
+        x = y;
+    }
+    return x;
+}
+
+static inline void vec_normalize(V3_8014D028 *src, V3_8014D028 *dst) {
+    PSVECScale(src, dst, ik_rsqrtf(PSVECDotProduct(src, src)));
 }
 
 void resolveIKJoint1(void *arg0) {
@@ -1728,10 +1740,7 @@ void resolveIKJoint2(void *arg0) {
 
     scale = *(V3_8014D028 *) lbl_8017B300;
     eff = jobj_get_effector_checked(jobj);
-    if (eff == NULL) {
-        return;
-    }
-    if (jobj->parent == NULL) {
+    if (eff == NULL || jobj->parent == NULL) {
         return;
     }
     if (jobj->scl != NULL) {
