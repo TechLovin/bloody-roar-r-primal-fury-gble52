@@ -326,6 +326,28 @@ static inline u32 packAtkTouch(s32 a, s32 b) {
     return (u16)((b << 8) / 100) | (a << 16);
 }
 
+/* an integer and four 8.8 fixed point halfwords, edited as hundredths */
+static inline void unpackValues5(s32 *v, u32 *entry) {
+    v[0] = (s16)(entry[1] >> 16);
+    v[1] = fixedToPercent(entry[1]);
+    v[2] = fixedToPercent(entry[2] >> 16);
+    v[3] = fixedToPercent(entry[2]);
+    v[4] = fixedToPercent(entry[3] >> 16);
+}
+
+static inline void copyValues5(s32 *dst, s32 *src) {
+    s32 i;
+    for (i = 0; i < 5; i++) {
+        dst[i] = src[i];
+    }
+}
+
+static inline void packValues5(u32 *entry, s32 *v) {
+    entry[1] = (v[0] << 16) | (u16)((v[1] << 8) / 100);
+    entry[2] = (((v[2] << 8) / 100) << 16) | (u16)((v[3] << 8) / 100);
+    entry[3] = ((v[4] << 8) / 100) << 16;
+}
+
 
 void fn_80026758(u8 *arg0, s32 arg1, u32 *arg2) {
     extern St80026 lbl_801AB6B0;
