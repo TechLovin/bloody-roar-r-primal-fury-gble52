@@ -749,8 +749,7 @@ typedef struct Model {
     ModelJoint *joints;
 } Model;
 
-static inline s32 getJointIndex(Model *model, s32 index) {
-    s16 *table = model->jointTable;
+static inline s32 checkJointIndex(s16 *table, s32 index) {
     s32 result = index;
     if (table == NULL) {
         result = -1;
@@ -759,6 +758,11 @@ static inline s32 getJointIndex(Model *model, s32 index) {
     } else if (result >= *table) {
         result = -1;
     }
+    return result;
+}
+
+static inline s32 getJointIndex(Model *model, s32 index) {
+    s32 result = checkJointIndex(model->jointTable, index);
     return result;
 }
 
