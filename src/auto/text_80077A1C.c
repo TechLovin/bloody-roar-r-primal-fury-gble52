@@ -75,6 +75,10 @@ static inline f32 (*modelGetRootMtx(Model77A1C *model))[4] {
     return model->parts->jobj->mtx;
 }
 
+static inline void *dobjGetMaterial(DObj77A1C *dobj) {
+    return dobj->mobj->mat;
+}
+
 static inline void mtxGetColumn(f32 (*mtx)[4], int col, Vec77A1C *v) {
     v->x = mtx[0][col];
     v->y = mtx[1][col];
@@ -134,16 +138,14 @@ u32 *fn_80077A1C(void *a, State77A1C *b, u32 *c) {
         break;
     case 3: {
         DObj77A1C *dobj;
-        void *mat;
         u32 i;
         c = fn_8006CC18(a, b, &p54, c);
         dobj = ((Part77A1C *)*p54)[c[0]].dobj;
         for (i = 0; i < c[1] && dobj != NULL; i++) {
             dobj = dobj->next;
         }
-        mat = dobj->mobj->mat;
-        if (mat != NULL) {
-            b->unk54 = b->unk4C = mat;
+        if (dobj->mobj->mat != NULL) {
+            b->unk54 = b->unk4C = dobj->mobj->mat;
         } else {
             b->unk54 = b->unk4C = NULL;
         }
@@ -187,19 +189,26 @@ u32 *fn_80077A1C(void *a, State77A1C *b, u32 *c) {
         Vec77A1C dir;
         Vec77A1C base;
         Vec77A1C *w;
-        Model77A1C *src;
+        f32 (*mtx)[4];
         Model77A1C *model;
+        Model77A1C *src;
         f32 s;
         c = fn_8006CDC0(a, b, &p54, &p50, c);
         c = fn_8006CC18(a, b, &p3C, c);
         model = (Model77A1C *)*p50;
-        s = -*(f32 *)p3C;
         src = (Model77A1C *)*p54;
+        s = -*(f32 *)p3C;
         v = &dir;
         w = &base;
-        mtxGetColumn(model->parts->jobj->mtx, 1, v);
+        mtx = modelGetRootMtx(model);
+        v->x = mtx[0][1];
+        v->y = mtx[1][1];
+        v->z = mtx[2][1];
         vecScale(&dir, s);
-        mtxGetColumn(src->parts->jobj->mtx, 3, w);
+        mtx = modelGetRootMtx(src);
+        w->x = mtx[0][3];
+        w->y = mtx[1][3];
+        w->z = mtx[2][3];
         vecAdd(&dir, &base);
         fn_800123B8(model, &dir.x);
         fn_80011750(model);
