@@ -2196,16 +2196,16 @@ static inline void saveButtonConfig(s32 player) {
 }
 
 static inline void loadOptions(void) {
-    s32 i;
     fn_8005CD64(1);
     fn_8005CD64(2);
     fn_8005CD64(3);
     fn_8005CD64(4);
     fn_8005CD64(5);
-    memcpy(lbl_801AC724, lbl_801AC6B0, 0x2C);
-    for (i = 0; i < 4; i++) {
-        saveButtonConfig(i);
-    }
+    cp8003F018(0x2C, lbl_801AC6B0, lbl_801AC724);
+    cp8003F018(0x12, &lbl_801AC6B0[0x16], &lbl_801AC724[0x16]);
+    cp8003F018(0x12, &lbl_801AC6B0[0x1F], &lbl_801AC724[0x1F]);
+    cp8003F018(0x12, &lbl_801AC6B0[0x28], &lbl_801AC724[0x28]);
+    cp8003F018(0x12, &lbl_801AC6B0[0x31], &lbl_801AC724[0x31]);
 }
 
 #pragma push
