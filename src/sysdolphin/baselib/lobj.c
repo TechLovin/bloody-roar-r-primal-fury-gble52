@@ -1034,11 +1034,8 @@ s32 HSD_LObjGetInterestWObj(void *arg0) {
     return 0;
 }
 static inline s32 ref_DEC(u16 *ref_count) {
-    s32 ret = (u16)0xFFFF == *ref_count;
-    if (ret) {
-        return ret;
-    }
-    return (*ref_count)-- == 0;
+    s32 ret;
+    return (ret = ((u16)0xFFFF == *ref_count)) ? ret : (*ref_count)-- == 0;
 }
 static inline void HSD_WObjUnref(RcObj142200 *wobj) {
     if (wobj != NULL) {
