@@ -98,6 +98,14 @@ void HSD_Free(void *);
 void HSD_Free(void *);
 void HSD_Free(void *arg0);
 s32 HSD_MemAlloc(s32 arg0);
+
+static inline void Locate(RelocFile *f) {
+    u32 i;
+    for (i = 0; i < f->n8; i++) {
+        *(u32 *)((u8 *)f->p20 + f->p24[i]) += f->p20;
+    }
+}
+
 s32 HSD_ArchiveParse(RelocFile *f, u8 *data, u32 size) {
     u32 off;
     u32 i;
