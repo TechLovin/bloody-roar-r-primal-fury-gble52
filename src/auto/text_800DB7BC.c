@@ -906,16 +906,16 @@ void fn_800DCA44(char *arg0, TrailStrip *strip) {
             alpha = 0;
         }
         cur = next;
-        Trail_StripVtx(&right, &strip->color, alpha);
-        Trail_StripVtx(&left, &strip->color, alpha);
+        trail_strip_vtx((V3 *)&right, &strip->color, alpha);
+        trail_strip_vtx((V3 *)&left, &strip->color, alpha);
     }
     Trail_VecScale(pside, &right, strip->width * (1.0f - strip->taper));
     Trail_VecScale(pside, pleft, -strip->width * (1.0f - strip->taper));
     Trail_VecAdd(&right, &strip->points[cur], &right);
     Trail_VecAdd(pleft, &strip->points[cur], pleft);
     alpha = strip->color.a * strip->alpha;
-    Trail_StripVtx(&right, &strip->color, alpha);
-    Trail_StripVtx(&left, &strip->color, alpha);
+    trail_strip_vtx((V3 *)&right, &strip->color, alpha);
+    trail_strip_vtx((V3 *)pleft, &strip->color, alpha);
     if (strip->breaks[strip->head] == 0) {
         fn_800DD07C(arg0, (char *)strip, alpha, alpha);
     }
