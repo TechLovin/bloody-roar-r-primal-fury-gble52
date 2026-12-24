@@ -240,6 +240,13 @@ static inline void setVtxDescList(s32 *list) {
     }
 }
 
+static inline void effLineSetup(u8 prev) {
+    void fn_800A497C(s32, s32, s32, s32, s32);
+    if (prev != 1 && prev != 2 && prev != 6) {
+        fn_800A497C(0, 0, 0, 0, 0);
+    }
+}
+
 typedef struct EffMesh { struct EffMesh *next; u16 flags; u8 active; u8 hi; f32 *pos; u32 *colors; f32 *uv; u16 count; u16 h16; s32 w18; f32 *rot; f32 *scale; } EffMesh;
 
 static inline void effBlendBegin(u16 *tex, u8 *hi) {
