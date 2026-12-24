@@ -1602,8 +1602,8 @@ s32 fn_800DEB04(u8 *p, u32 flags) {
             for (i = 0; i < o->cnt; i++) {
                 PSMTXMultVec(o->mtx, &o->e[i].pos, &o->e[i].a);
                 PSMTXMultVec(o->mtx, &o->e[i].pos, &o->e[i].b);
-                Trail_VecCopy(&o->e[i].a, o->e[i].buf0);
-                Trail_VecCopy(&o->e[i].b, o->e[i].buf1);
+                Trail_VecCopy((Vec_E1D48 *)&o->e[i].a, o->e[i].buf0);
+                Trail_VecCopy((Vec_E1D48 *)&o->e[i].b, o->e[i].buf1);
             }
             o->e[0].head++;
         }
