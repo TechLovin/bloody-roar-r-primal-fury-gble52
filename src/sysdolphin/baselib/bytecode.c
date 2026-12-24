@@ -36,36 +36,6 @@ extern f32 atan(f32);
 extern f32 atan2(f32, f32);
 extern f32 expf(f32);
 
-extern f64 __frsqrte(f64);
-
-static inline f32 sqrtf_a(f32 x) {
-    volatile f32 y;
-    if (x > 0.0f) {
-        f64 guess = __frsqrte((f64) x);
-        guess = 0.5 * guess * (3.0 - guess * guess * x);
-        guess = 0.5 * guess * (3.0 - guess * guess * x);
-        guess = 0.5 * guess * (3.0 - guess * guess * x);
-        y = (f32) (x * guess);
-        return y;
-    }
-    return x;
-}
-
-static inline f32 sqrtf_b(f32 x) {
-    f64 half = 0.5;
-    f64 three = 3.0;
-    volatile f32 y;
-    if (x > 0.0f) {
-        f64 guess = __frsqrte((f64) x);
-        guess = half * guess * (three - guess * guess * x);
-        guess = half * guess * (three - guess * guess * x);
-        guess = half * guess * (three - guess * guess * x);
-        y = (f32) (x * guess);
-        return y;
-    }
-    return x;
-}
-
 static inline f32 atan2f(f32 y, f32 x) {
     if (x == 0.0f) {
         return y >= 0.0f ? M_PI_2_F : -M_PI_2_F;
@@ -84,54 +54,38 @@ f32 HSD_ByteCodeEval(u8 *bytecode, f32 *args, u32 nb_args) {
     while (TRUE) {
         switch (*bytecode++) {
         case 0x08:
-            val = stack->data.d;
-            stack->data.d = FLOAT_BITS(val);
+            stack->data.f = stack->data.d;
             break;
         case 0x0D:
-            val = sin(DEG_TO_RAD * stack->data.f);
-            stack->data.d = FLOAT_BITS(val);
+            stack->data.f = sin(DEG_TO_RAD * stack->data.f);
             break;
         case 0x0E:
-            val = cos(DEG_TO_RAD * stack->data.f);
-            stack->data.d = FLOAT_BITS(val);
+            stack->data.f = cos(DEG_TO_RAD * stack->data.f);
             break;
         case 0x0F:
-            val = tanf(DEG_TO_RAD * stack->data.f);
-            stack->data.d = FLOAT_BITS(val);
+            stack->data.f = tanf(DEG_TO_RAD * stack->data.f);
             break;
         case 0x10:
-            val = RAD_TO_DEG * asinf(stack->data.f);
-            stack->data.d = FLOAT_BITS(val);
+            stack->data.f = RAD_TO_DEG * asinf(stack->data.f);
             break;
         case 0x11:
-            val = RAD_TO_DEG * acosf(stack->data.f);
-            stack->data.d = FLOAT_BITS(val);
+            stack->data.f = RAD_TO_DEG * acosf(stack->data.f);
             break;
         case 0x12:
-            val = RAD_TO_DEG * atan(stack->data.f);
-            stack->data.d = FLOAT_BITS(val);
+            stack->data.f = RAD_TO_DEG * atan(stack->data.f);
             break;
         case 0x15:
             if (stack->data.f < 0.0f) {
-                val = -stack->data.f;
-                stack->data.d = FLOAT_BITS(val);
+                stack->data.f = -stack->data.f;
             }
             break;
         case 0x16:
-            val = sqrtf_a(stack->data.f);
-            stack->data.d = FLOAT_BITS(val);
-            break;
-        case 0x1B:
-            top = stack->data.f;
-            stack = HSD_SListRemove(stack);
-            val = fmodf(stack->data.f, top);
-            stack->data.d = FLOAT_BITS(val);
+            stack->data.f = sqrtf(stack->data.f);
             break;
         case 0x26:
             top = stack->data.f;
             stack = HSD_SListRemove(stack);
-            val = RAD_TO_DEG * atan2f(stack->data.f, top);
-            stack->data.d = FLOAT_BITS(val);
+            stack->data.f = RAD_TO_DEG * atan2f(stack->data.f, top);
             break;
         }
     }
