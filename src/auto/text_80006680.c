@@ -66125,10 +66125,13 @@ s32 fn_800BF280(u8 *arg0, s32 arg1) {
         fn_800BF6CC((s32)b + 0x37C, 3);
         if (b->h[3] == 0) return 0;
         *(s32 *)(arg0 + 0x140) = 8;
-        for (i = 0; i < *(u32 *)(arg0 + 0x140); i++) {
-            r = (s32 **)fn_800C52C8((void *)b->h[arg1], i);
-            if (r == 0) return 0;
-            *(s32 *)(arg0 + 0x14C + i * 4) = (*r)[2];
+        {
+            u32 *h = &b->h[arg1];
+            for (i = 0; i < *(u32 *)(arg0 + 0x140); i++) {
+                r = (s32 **)fn_800C52C8((void *)*h, i);
+                if (r == 0) return 0;
+                *(s32 *)(arg0 + 0x14C + i * 4) = (*r)[2];
+            }
         }
         *(s32 *)(arg0 + 0x16C) = r[1][2];
         return 0xAAAA;
@@ -66136,11 +66139,7 @@ s32 fn_800BF280(u8 *arg0, s32 arg1) {
         fn_800BF6CC((s32)b + 0x38C, 3);
         if (b->h[3] == 0) return 0;
         *(s32 *)(arg0 + 0x140) = 4;
-        for (i = 0; i < *(u32 *)(arg0 + 0x140); i++) {
-            r = (s32 **)fn_800C52C8((void *)b->h[arg1], i);
-            if (r == 0) return 0;
-            *(s32 *)(arg0 + 0x14C + i * 4) = (*r)[2];
-        }
+        if (!load800BF280(arg0, &b->h[arg1])) return 0;
         *(s32 *)(arg0 + 0x16C) = 0;
         return 0x100AA;
     }
@@ -73441,10 +73440,6 @@ u8 *fn_800DA080(u8 *arg0, u8 *arg1, s32 *arg2) {
         }
     }
     return (u8 *)arg2;
-}
-
-static inline s32 angleSum800DA230(s32 a, s32 b, s32 c) {
-    return c + (b + a);
 }
 
 u8 *fn_800DA230(s32 a, s32 b, u8 *arg2) {
