@@ -305,11 +305,6 @@ static inline void GXColor4u8(u8 r, u8 g, u8 b, u8 a) {
     GXWGFifoF.u8 = r; GXWGFifoF.u8 = g; GXWGFifoF.u8 = b; GXWGFifoF.u8 = a;
 }
 
-static inline void Trail_Vertex(Vec_E1D48 *p, Col800DD07C *c, u8 alpha) {
-    GXPosition3f32(p->x, p->y, p->z);
-    GXColor4u8(c->r, c->g, c->b, alpha);
-}
-
 static inline void GXTexCoord2f32(f32 s, f32 t) {
     GXWGFifoF.f32 = s; GXWGFifoF.f32 = t;
 }
