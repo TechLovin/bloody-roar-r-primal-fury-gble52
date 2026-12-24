@@ -291,12 +291,6 @@ void fn_8000900C(void) {
 
 extern u8 lbl_8017B400[];
 
-#define GXPosition2f32_(X, Y) do { f32 _px = (X); f32 _py = (Y); \
-    GXWGFifoF.f32 = _px; GXWGFifoF.f32 = _py; } while (0)
-
-#define GXColor4u8_(R, G, B, A) do { u8 _r, _g, _b, _a; _a = (A); _b = (B); _g = (G); _r = (R); \
-    GXWGFifoF.u8 = _r; GXWGFifoF.u8 = _g; GXWGFifoF.u8 = _b; GXWGFifoF.u8 = _a; } while (0)
-
 f32 fn_800090CC(int c, u8 *col, Ent8D70 *o, f32 x, f32 y) {
     u8 *g;
     int i;
