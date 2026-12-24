@@ -658,14 +658,12 @@ static inline void norm_E53D0(f32 *src, f32 *dst) {
 typedef struct EffPool { u8 pad0[0x64]; u8 *base; u8 *cur; s32 used; } EffPool;
 typedef struct EffNode { struct EffNode *next; u16 flags; u8 active; u8 hi; f32 pos[3]; u32 *dataA; f32 *dataB; f32 f1C; f32 f20; u8 b24; u16 h26; s32 w28; } EffNode;
 static inline void *EffAlloc(EffPool *pool, u32 size) {
-    u8 **pc = &pool->cur;
-    u8 *p = *pc;
-    u8 *end = p + size;
-    if ((u32)(end - pool->base) > 0x40000) {
+    u8 *p = pool->cur;
+    if ((u32)(pool->cur + size - pool->base) > 0x40000) {
         return NULL;
     }
-    *pc = end;
-    pool->used = *pc - pool->base;
+    pool->cur += size;
+    pool->used = pool->cur - pool->base;
     return p;
 }
 typedef struct EffList { u32 flags; EffNode *head0; EffNode *tail0; EffNode *head1; EffNode *tail1; } EffList;
@@ -27093,10 +27091,10 @@ void fn_8003BD6C(void *arg0, int arg1, int arg2) {
     char buf2[0x100];
     char buf[0x100];
     s32 x, y;
-    s32 mode;
     s32 t;
-    s32 late;
     s32 n;
+    s32 late;
+    s32 mode;
     if (g[5] != 0 && lbl_801AA1F8[0] != 0xF) {
     if (*(s16 *)((char *)arg0 + 4) == 0) { x = 0x18; y = 0x1c; } else { x = 0x178; y = 0x1c; }
     mode = *(s16 *)((char *)arg0 + 6);
@@ -27114,7 +27112,7 @@ void fn_8003BD6C(void *arg0, int arg1, int arg2) {
     }
     n = ((T18 *)arg0)->f18;
     t = n % 60;
-    late = t > 30;
+    late = (u8)(t > 30);
     if (t <= 30) {
         switch (g[5]) {
         case 0: case 1: case 2: case 3:
@@ -55507,6 +55505,11 @@ s32 fn_800A2D60(void *arg0, u32 arg1) {
     s32 *w = arg0;
     u32 *wu = arg0;
     f32 *fw = arg0;
+    u8 *obj26;
+    u8 *obj30;
+    u8 *obj27;
+    s32 j, i;
+    s32 sp10[2];
     extern s32 fn_800083E8();
     if (arg1 != 0) {
         if (arg1 & 1) {
@@ -55517,8 +55520,6 @@ s32 fn_800A2D60(void *arg0, u32 arg1) {
     }
     switch (w[0]) {
     case 0: {
-        s32 i;
-        u8 *obj26;
         if ((obj26 = *(u8 **)(*(u8 **)((u8 *)&lbl_801AAFF8 + 0x668) + 0x108)) != NULL) {
             w[0x88 / 4] = fn_80007870(lbl_801A8760, 0x270);
             w[0x64 / 4] = 0xF;
@@ -55534,10 +55535,6 @@ s32 fn_800A2D60(void *arg0, u32 arg1) {
         break;
     }
     case 1: {
-        u8 *obj30;
-        u8 *obj27;
-        s32 j, i;
-        s32 sp10[2];
         if ((obj30 = *(u8 **)(*(u8 **)((u8 *)&lbl_801AAFF8 + 0x668) + 0x108)) != NULL) {
             fn_800B7188(1);
             if (w[0x14 / 4] & 0x100) {
