@@ -184,9 +184,9 @@ typedef EntryList80026 Set80026;
 /* debug parameter editor state, as the separate objects it consists of */
 typedef struct EditState { s32 f0; s32 f4; s32 f8; s32 fC; s32 f10; s32 f14; s32 f18; s32 f1C; } EditState;
 typedef struct EditOutput { u8 edited[256]; s32 wait; u8 *text; } EditOutput;
-EditState editState;
-u32 editEntries[256];
-EditOutput editOutput;
+static EditState editState;
+static u32 editEntries[256];
+static EditOutput editOutput;
 
 static inline s32 editIsCurrent(u8 *arg0) {
     u8 *p = *(u8 **)(*(u8 **)(arg0 + 0x10) + 0x38);
