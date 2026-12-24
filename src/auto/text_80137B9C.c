@@ -25,8 +25,8 @@ extern u16 lbl_801FF028;
 extern u32 lbl_801FFE38;
 extern u8 fn_80137A0C[];
 extern u8 fn_80137A1C[];
-void fn_8010B7FC(void *, void *, int, int, int);
-void fn_8010B8B4(void *);
+void DSPInit(void *, void *, int, int, int);
+void DSPAddTask(void *);
 void fn_80137D48(void);
 void fn_80137D80(void);
 #pragma scheduling off
@@ -50,8 +50,8 @@ s32 fn_80137B9C(void) {
     lbl_801F78A0.f30 = 0;
     lbl_801F78A0.f34 = 0;
     lbl_801F78A0.f4 = 0;
-    fn_8010B7FC(unused, cb, h, w, size);
-    fn_8010B8B4(&lbl_801F78A0);
+    DSPInit(unused, cb, h, w, size);
+    DSPAddTask(&lbl_801F78A0);
     lbl_801FFE38 = 0;
     fn_80137D48();
     while (lbl_801FFE38 == 0) {

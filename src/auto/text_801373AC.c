@@ -3,8 +3,8 @@
 #include "common.h"
 
 extern void DCFlushRange(void *, u32);
-extern s32 fn_8010AA80(void);
-extern u32 fn_8010AA88(void);
+extern s32 ARGetBaseAddress(void);
+extern u32 ARGetSize(void);
 extern u16 *fn_80137DF8(s32);
 extern void fn_80137E20(void *);
 extern void fn_80137204(void *, s32, s32, s32, s32, s32);
@@ -17,7 +17,7 @@ void fn_801373AC(s32 arg0) {
     u16 *buf;
     s32 base;
     int i;
-    base = fn_8010AA80();
+    base = ARGetBaseAddress();
     buf = fn_80137DF8(0x500);
     for (i = 0; i < 0x280; i++) {
         buf[i] = 0;
@@ -30,8 +30,8 @@ void fn_801373AC(s32 arg0) {
     }
     fn_80137E20(buf);
     lbl_801FFE00 = base + arg0;
-    if (lbl_801FFE00 > fn_8010AA88()) {
-        lbl_801FFE00 = fn_8010AA88();
+    if (lbl_801FFE00 > ARGetSize()) {
+        lbl_801FFE00 = ARGetSize();
     }
     lbl_801FFE04 = base + 0x500;
     fn_80137660();

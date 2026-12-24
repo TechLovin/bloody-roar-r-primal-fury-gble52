@@ -6,8 +6,8 @@ s32 fn_80137A84(s32 arg0, s32 arg1, s32 *arg2) {
     u32 fn_80137DF8(s32);
     void *memset(void *, int, u32);
     void DCFlushRange(void *, u32);
-    void fn_80109F08(void *, s32);
-    void fn_80109F4C(u32, s32);
+    void AIRegisterDMACallback(void *, s32);
+    void AIInitDMA(u32, s32);
     extern char fn_80137968[];
     extern s32 lbl_801E19D8[];
     extern s32 lbl_801FFE20;
@@ -28,8 +28,8 @@ s32 fn_80137A84(s32 arg0, s32 arg1, s32 *arg2) {
         lbl_801FFE28 = 1;
         lbl_801FFE44 = 1;
         lbl_801FFE30 = 0;
-        fn_80109F08(fn_80137968, lbl_801FFE28);
-        fn_80109F4C(lbl_801FFE24 + 0x80000000 + (lbl_801FFE44 * 0x280), 0x280);
+        AIRegisterDMACallback(fn_80137968, lbl_801FFE28);
+        AIInitDMA(lbl_801FFE24 + 0x80000000 + (lbl_801FFE44 * 0x280), 0x280);
         lbl_801E19D8[1] = 0x20;
         *arg2 = 0x7D00;
         return 1;

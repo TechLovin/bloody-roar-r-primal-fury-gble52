@@ -8,3 +8,6 @@ mw_comment_version: 8
 detect_objects: true
 detect_strings: true
 write_asm: true
+block_relocations:
+# the constant 0x80100080 in sysdolphin, not an address
+- source: .text:0x8016FECC

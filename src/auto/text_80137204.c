@@ -17,7 +17,7 @@ extern Ent80137204 lbl_801F7208[16];
 extern volatile u8 lbl_801FFE0C;
 extern volatile u8 lbl_801FFE0D;
 extern void fn_80137184(void *);
-extern void fn_8010B654(void *, u32, u32, u32, u32, u32, u32, void *);
+extern void ARQPostRequest(void *, u32, u32, u32, u32, u32, u32, void *);
 typedef struct B28 { u8 b[0x28]; } B28;
 #define F(o) (*(u32 *)(((B28 *)((char *)lbl_801F7208 + (o)))[lbl_801FFE0C].b))
 #define H(o) (*(u32 *)(((B28 *)((char *)base + (o)))[lbl_801FFE0C].b))
@@ -40,7 +40,7 @@ void fn_80137204(u32 a0, u32 a1, u32 a2, u32 a3, u32 a4, u32 a5) {
     H(0x1C) = (u32)fn_80137184;
     base[lbl_801FFE0C].f20 = a4;
     base[lbl_801FFE0C].f24 = a5;
-    fn_8010B654(&base[lbl_801FFE0C], H(4), H(8), H(0xC), H(0x10), H(0x14), H(0x18), (void *)H(0x1C));
+    ARQPostRequest(&base[lbl_801FFE0C], H(4), H(8), H(0xC), H(0x10), H(0x14), H(0x18), (void *)H(0x1C));
     lbl_801FFE0D++;
     lbl_801FFE0C = (lbl_801FFE0C + 1) % 16;
     OSRestoreInterrupts(en);

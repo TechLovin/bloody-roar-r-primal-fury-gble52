@@ -3,6 +3,6 @@
 #include "common.h"
 
 void fn_80137B50(void) {
-    M2C_UNK fn_80109FD4();
-    fn_80109FD4();
+    M2C_UNK AIStartDMA();
+    AIStartDMA();
 }

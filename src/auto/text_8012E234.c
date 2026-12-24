@@ -7,7 +7,7 @@ extern f32 lbl_801A2578[];
 typedef struct { u32 cnt; char pad[0x400]; } H8012E234;
 extern H8012E234 lbl_801E19D8;
 extern f32 lbl_80201988;
-void fn_800EC0A0(u32, f32, f32);
+void __cvt_fp2unsigned(u32, f32, f32);
 void fn_8012E234(u8 arg0, u32 arg1) {
     u8 hi;
     f32 f;
@@ -28,5 +28,5 @@ void fn_8012E234(u8 arg0, u32 arg1) {
         f = (f32)(arg1 & 0xFFFFFF);
     }
     t = lbl_80201988 * f;
-    fn_800EC0A0(lbl_801E19D8.cnt, t / (f32)lbl_801E19D8.cnt, t);
+    __cvt_fp2unsigned(lbl_801E19D8.cnt, t / (f32)lbl_801E19D8.cnt, t);
 }

@@ -5,7 +5,7 @@ typedef struct { u8 type; u8 flags; u8 pad2[2]; s32 amt; } Ev801352FC;
 typedef struct { u8 pad[0x20]; s16 out; u8 count; } Hd801352FC;
 
 extern s64 lbl_801FFCF8;
-extern s64 fn_800EC534(s64, s32);
+extern s64 __shr2u(s64, s32);
 extern s16 fn_8012A434(void *, s32, u8);
 extern u16 fn_80134D28();
 u16 fn_801352FC(u8 *arg0, Hd801352FC *arg1, s32 arg2, s32 arg3) {
@@ -89,7 +89,7 @@ scale:
                 break;
             case 0xA4:
                 if (arg0 != 0) {
-                    w = fn_800EC534(lbl_801FFCF8 - *(s64 *)(arg0 + 0x90), 8);
+                    w = __shr2u(lbl_801FFCF8 - *(s64 *)(arg0 + 0x90), 8);
                     if ((s32)w > 0x3FFF) w = 0x3FFF;
                     arg0[0xA8] = 1;
                 } else {

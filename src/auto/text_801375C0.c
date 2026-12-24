@@ -3,6 +3,6 @@
 #include "common.h"
 
 void fn_801375C0(void) {
-    M2C_UNK fn_8010AA80();
-    fn_8010AA80();
+    M2C_UNK ARGetBaseAddress();
+    ARGetBaseAddress();
 }

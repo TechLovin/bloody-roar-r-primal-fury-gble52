@@ -4,7 +4,7 @@
 
 extern u8 lbl_801A28FC[];
 extern f32 lbl_802019A8;
-extern u32 fn_800EC0A0(f32, f32, f32);
+extern u32 __cvt_fp2unsigned(f32, f32, f32);
 s32 fn_8012E614(u8 *p, u32 arg1) {
     f32 f;
     switch (p[0]) {
@@ -23,7 +23,7 @@ s32 fn_8012E614(u8 *p, u32 arg1) {
             *(s32 *)(p + 0xC) = (0xC1 - lbl_801A28FC[*(s32 *)(p + 8) >> 0x15]) << 0x10;
         }
         f = lbl_802019A8 * (f32)*(s32 *)(p + 0xC);
-        *(u32 *)(p + 4) = fn_800EC0A0(f * (f32)arg1, f, lbl_802019A8) >> 0xC;
+        *(u32 *)(p + 4) = __cvt_fp2unsigned(f * (f32)arg1, f, lbl_802019A8) >> 0xC;
         p[1] = 4;
         if (*(u32 *)(p + 4) == 0) {
             *(u32 *)(p + 4) = 1;

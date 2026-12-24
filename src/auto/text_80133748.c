@@ -8,7 +8,7 @@ extern f32 lbl_80201A00;
 extern f32 lbl_80201A04;
 extern f32 lbl_80201A14;
 extern f32 lbl_80201A18;
-u32 fn_800EC0A0(f32);
+u32 __cvt_fp2unsigned(f32);
 void fn_801240B4(s32, u8, s32);
 void fn_8012419C(s32, u8, u16);
 void fn_80133748(SndObj *obj, f32 a, f32 b, f32 c, f32 d, f32 e) {
@@ -32,10 +32,10 @@ void fn_80133748(SndObj *obj, f32 a, f32 b, f32 c, f32 d, f32 e) {
     t = lbl_80201A14 * (lbl_80201A04 - d);
     fn_801240B4(h, 0x83, ((u8)(s32)t > 0x7F) ? 0x7F : (s32)t);
     t = lbl_80201A18 * e;
-    if (fn_800EC0A0(t) > 0x3FFF) {
+    if (__cvt_fp2unsigned(t) > 0x3FFF) {
         w = 0x3FFF;
     } else {
-        w = fn_800EC0A0(t);
+        w = __cvt_fp2unsigned(t);
     }
     fn_8012419C(h, 0x84, w);
     if (obj->list != 0) {

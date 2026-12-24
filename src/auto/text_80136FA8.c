@@ -3,8 +3,8 @@
 #include "common.h"
 
 void fn_80136FA8(u32 arg0) {
-    M2C_UNK fn_800EC0A0(f32);
+    M2C_UNK __cvt_fp2unsigned(f32);
     extern u32 lbl_801E19D8[];
     extern f32 lbl_80201A48;
-    fn_800EC0A0((lbl_80201A48 * (f32) arg0) / (f32) lbl_801E19D8[0]);
+    __cvt_fp2unsigned((lbl_80201A48 * (f32) arg0) / (f32) lbl_801E19D8[0]);
 }

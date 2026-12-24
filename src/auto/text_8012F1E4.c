@@ -34,7 +34,7 @@ extern u32 lbl_801FFDC0;
 extern u8 *lbl_801FFDC4;
 extern s32 fn_801375C0(void);
 extern void *fn_80137DF8(u32);
-extern void fn_800F7DF8();
+extern void DCStoreRangeNoSync();
 extern void fn_8012F56C(void);
 extern void fn_8012F5A4(s32, s32, s32);
 extern void DCFlushRange(void *, u32);
@@ -85,7 +85,7 @@ s32 fn_8012F1E4(u8 arg0, u8 arg1, u32 arg2) {
                         V.p0[0x1D] = addr;
                         V.addr = addr;
                         addr += 0x40;
-                        fn_800F7DF8(V.p0, 0xBA);
+                        DCStoreRangeNoSync(V.p0, 0xBA);
                         V.w24 = 0;
                         V.w28 = 0;
                         V.w2C = 0;
