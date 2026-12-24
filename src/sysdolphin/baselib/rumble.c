@@ -100,6 +100,17 @@ void HSD_PadRumbleRemove(u8 arg0) {
     }
     OSRestoreInterrupts(en);
 }
+static inline void removeAllNodes(u8 no) {
+    QList *q = (QList *)(lbl_801FB2F0 + no * 0xC);
+    QNode *next;
+    QNode *n;
+    BOOL en = OSDisableInterrupts();
+    for (n = q->head; n != NULL; n = next) {
+        next = n->next;
+        HSD_PadRumbleFree(q, n);
+    }
+    OSRestoreInterrupts(en);
+}
 #pragma push
 #pragma dont_inline off
 void HSD_PadRumbleRemoveAll(void) {
