@@ -205,7 +205,7 @@ void fn_8001B068(void *arg0, f32 farg0, f32 farg1, f32 farg2, f32 farg3) {
         return;
     case 2:
         var_f29 = HSD_CObjGetNear(obj) / var_f31;
-        if (!(var_f29 > lbl_80200338)) {
+        if (!(var_f29 > 0.0f)) {
             __assert(file + 0xC, 0x16B, file + 0x28);
         }
         HSD_CObjSetFrustum(obj, var_f29 * farg0, var_f29 * farg1, var_f29 * farg2, var_f29 * farg3);
