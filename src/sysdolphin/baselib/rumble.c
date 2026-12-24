@@ -269,8 +269,7 @@ void HSD_PadRumbleInit(u16 arg0, s32 arg1) {
         pool->free[i].next = NULL;
     }
     tmp = lbl_801A6CE0;
-    *dst++ = tmp;
-    *dst++ = tmp;
-    *dst++ = tmp;
-    *dst++ = tmp;
+    for (i = 0; i < 4; i++) {
+        dst[i] = tmp;
+    }
 }
