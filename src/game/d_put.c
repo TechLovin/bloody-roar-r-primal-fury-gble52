@@ -276,13 +276,13 @@ typedef struct GlyphQuad {
 } GlyphQuad;
 
 static inline void GXPosition2s8_(s8 x, s8 y) {
-    GXWGFifoF.u8 = x;
-    GXWGFifoF.u8 = y;
+    GXWGFifoF.s8 = x;
+    GXWGFifoF.s8 = y;
 }
 
 static inline void GXTexCoord2s8_(s8 s, s8 t) {
-    GXWGFifoF.u8 = s;
-    GXWGFifoF.u8 = t;
+    GXWGFifoF.s8 = s;
+    GXWGFifoF.s8 = t;
 }
 
 static inline void GXTexCoord2f32_(f32 s, f32 t) {
