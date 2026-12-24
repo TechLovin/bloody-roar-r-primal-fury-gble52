@@ -22,8 +22,10 @@ s32 fn_8012739C(u16 arg0, s32 arg1, s16 arg2) {
     if (i < lbl_801FFD0E) {
         if (arg0 != t->ent[i].id) {
             if (0x100 > lbl_801FFD0E) {
-                for (j = lbl_801FFD0E - 1; j >= (short)i; j--) {
-                    t->ent[j + 1] = t->ent[j];
+                j = lbl_801FFD0E - 1;
+                p = (Ent *)((char *)t + j * 12);
+                for (p = p + 1664; j >= i; j--, p--) {
+                    p[1] = p[0];
                 }
                 lbl_801FFD0E++;
             } else {
