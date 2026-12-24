@@ -17,10 +17,15 @@ extern volatile GXWGPipeF GXWGFifoF : 0xCC008000;
 extern void GXBegin(int, int, int);
 
 static inline void DrawGlyph163(int idx, u8 *col, f32 px, f32 py) {
-    int i = 0;
-    while (i < 41 && lbl_801A7DD0[idx][i] != 0xFF) {
-        u8 a = lbl_801A7DD0[idx][i++];
-        u8 b = lbl_801A7DD0[idx][i++];
+    int i;
+    u8 *g;
+    u8 b, a;
+
+    g = lbl_801A7DD0[idx];
+    i = 0;
+    while (i < 41 && g[i] != 0xFF) {
+        a = g[i++];
+        b = g[i++];
         GXBegin(0xA8, 0, 2);
         GXPos163_(lbl_801FF3D8 * (0.11f * (f32)(a >> 4)) + px, lbl_801FF3DC * (0.11f * (f32)(a & 15)) + py);
         GXCol163_(col[0], col[1], col[2], col[3]);
@@ -81,8 +86,9 @@ void DrawRectangle(u8 *arg0, f32 x, f32 y, f32 w, f32 h) {
 }
 
 f32 DrawASCII(int ch, u8 *col, f32 px, f32 py) {
-    int idx;
+    u8 *g;
     int i;
+    int idx;
     s32 pad[4];
     if (ch >= '0' && ch <= '9') {
         idx = ch - '0';
@@ -119,10 +125,11 @@ f32 DrawASCII(int ch, u8 *col, f32 px, f32 py) {
             return lbl_801FF3D8;
         }
     }
+    g = lbl_801A7DD0[idx];
     i = 0;
-    while (i < 41 && lbl_801A7DD0[idx][i] != 0xFF) {
-        u8 a = lbl_801A7DD0[idx][i++];
-        u8 b = lbl_801A7DD0[idx][i++];
+    while (i < 41 && g[i] != 0xFF) {
+        u8 a = g[i++];
+        u8 b = g[i++];
         GXBegin(0xA8, 0, 2);
         GXPos163_(lbl_801FF3D8 * (0.11f * (f32)(a >> 4)) + px, lbl_801FF3DC * (0.11f * (f32)(a & 15)) + py);
         GXCol163_(col[0], col[1], col[2], col[3]);
