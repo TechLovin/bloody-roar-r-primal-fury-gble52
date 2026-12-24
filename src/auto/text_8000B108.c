@@ -511,6 +511,11 @@ static inline s32 loadFileTo(s32 name, s32 buf) {
     return buf;
 }
 
+static inline s32 loadFileInto(s32 name, s32 buf) {
+    fn_8000B8F8(name, buf);
+    return buf;
+}
+
 s32 fn_8000BB98(s32 arg0) {
     extern s32 fn_80007870(void *, s32);
     extern void fn_8000B310(const char *, ...);
@@ -612,18 +617,16 @@ s32 fn_8000BC78(s32 arg0) {
 s32 fn_8000BD58(s32 arg0) {
     extern s32 fn_8000C010();
     extern s32 fn_8000C13C();
-    s32 size;
     s32 buf;
 
-    size = fn_8000C010();
-    if (size == 0) {
+    if (fn_8000C010() == 0) {
         return 0;
     }
     buf = fn_8000C13C();
     if (buf == 0) {
         return 0;
     }
-    size = fn_8000B8F8(arg0, buf);
+    buf = loadFileTo(arg0, buf);
     return buf;
 }
 
