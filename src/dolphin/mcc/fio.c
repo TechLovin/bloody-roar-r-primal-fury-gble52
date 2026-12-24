@@ -635,64 +635,41 @@ void fioPacketReceiveDone(void);
 #pragma inline_depth(2)
 #pragma dont_inline off
 void *fioPacketReceiveResult(u32 arg0, s32 arg1) {
-    extern char lbl_801A1560[];
     extern char lbl_801D1340[];
-    extern s32 lbl_801FEFB4;
     extern s32 lbl_801FFC24;
     extern u8 lbl_801FFC34;
     extern s32 lbl_801FFC48;
     extern s32 MCCSetChannelEventMask();
-    s32 tick;
-    s32 rem;
-    s32 saved;
-    u32 div;
-    u32 *p;
-    u32 *ret;
-    s32 ok;
-    u32 elapsed;
+    s32 mask;
+    FIOPacketHeader *packet;
+    FIOCommandHeader *command;
+    char *data;
 
-    tick = OSGetTick();
-    rem = 0x80000000 - tick;
-    while (div = *(u32 *)0x800000F8 >> 2, lbl_801FEFB4 != 1) {
-        elapsed = OSGetTick() - tick;
-        if (elapsed & 0x80000000) {
-            elapsed = rem + OSGetTick();
-        }
-        if (elapsed / div >= 10) {
-            OSReport(lbl_801A1560);
-            ok = 0;
-            goto done;
-        }
-    }
-    ok = 1;
-done:
-    if (ok == 0) {
+    if (fioWaitPacketReady(10) == 0) {
         lbl_801FFC34 = 0x88;
-        goto fail;
+    } else {
+        mask = MCCSetChannelEventMask(lbl_801FFC24, 0x50);
+        if (MCCRead(lbl_801FFC24, 0, lbl_801D1340, 0x2000, 0) == 0) {
+            lbl_801FFC34 = 0x84;
+            MCCSetChannelEventMask(lbl_801FFC24, mask);
+        } else {
+            packet = (FIOPacketHeader *)lbl_801D1340;
+            command = (FIOCommandHeader *)(packet + 1);
+            data = (char *)(command + 1);
+            MCCSetChannelEventMask(lbl_801FFC24, mask);
+            if (command->code != arg0) {
+                lbl_801FFC34 = 0x81;
+            } else if (command->serial != lbl_801FFC48) {
+                lbl_801FFC34 = 0x82;
+            } else {
+                if (arg1 != 0) {
+                    fioPacketReceiveDone();
+                }
+                lbl_801FFC34 = 0;
+                return data;
+            }
+        }
     }
-    saved = MCCSetChannelEventMask(lbl_801FFC24, 0x50);
-    if (MCCRead(lbl_801FFC24, 0, lbl_801D1340, 0x2000, 0) == 0) {
-        lbl_801FFC34 = 0x84;
-        MCCSetChannelEventMask(lbl_801FFC24, saved);
-        goto fail;
-    }
-    p = (u32 *)(lbl_801D1340 + 8);
-    ret = p + 2;
-    MCCSetChannelEventMask(lbl_801FFC24, saved);
-    if (p[0] != arg0) {
-        lbl_801FFC34 = 0x81;
-        goto fail;
-    }
-    if (p[1] != lbl_801FFC48) {
-        lbl_801FFC34 = 0x82;
-        goto fail;
-    }
-    if (arg1 != 0) {
-        fioPacketReceiveDone();
-    }
-    lbl_801FFC34 = 0;
-    return ret;
-fail:
     fioPacketReceiveDone();
     return 0;
 }
