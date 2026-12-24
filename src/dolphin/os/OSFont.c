@@ -299,26 +299,18 @@ typedef struct FontHdr {
     u8 pad18[2];
     u16 colCount;
 } FontHdr;
-s32 OSInitFont(s32 arg0) {
-    extern u16 FontEncode;
+s32 OSInitFont(u8 *arg0) {
     extern u8 *lbl_801FF970;
     extern u8 *lbl_801FF974;
-    extern u32 OSLoadFont(u32);
-    extern void ExpandFontSheet(u8 *, u8 *);
-    u32 a;
+    u8 *tmp;
     u8 *p;
-    if (FontEncode <= 1) {
-    } else if (*(s32 *)0x800000CC <= 0 && *(s32 *)0x800000CC >= 0) {
-        FontEncode = (*(u16 *)0xCC00206E & 2) ? 1 : 0;
+    if (OSGetFontEncode() == 1) {
+        tmp = arg0 + 0xD3F00;
     } else {
-        FontEncode = 0;
+        tmp = arg0 + 0x1D120;
     }
-    if ((u16)FontEncode == 1) {
-        a = arg0 + 0xD3F00;
-    } else {
-        a = arg0 + 0x1D120;
-    }
-    if (OSLoadFont(a & ~31) == 0) {
+    tmp = (u8 *)((u32)tmp & ~31);
+    if (OSLoadFont(arg0, tmp) == 0) {
         return 0;
     }
     p = lbl_801FF970;
