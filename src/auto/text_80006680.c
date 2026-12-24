@@ -1,6 +1,20 @@
 /* Functions from 0x80006680 to 0x800EBFE8, found by decomp-toolkit. */
 #include "common.h"
 
+typedef struct Slot8004 {
+    u32 flags;
+    s16 a;
+    s16 b;
+    f32 f[5];
+    u8 pad[0x14];
+    s32 h;
+    u32 cb;
+} Slot8004;
+typedef struct Base8004 {
+    u8 pad[0x58];
+    Slot8004 slots[1];
+} Base8004;
+
 extern u8 lbl_80200009;
 #define F48C78(p, o) (*(f32 *)((u8 *)(p) + (o)))
 #define W48C78(p, o) (*(s32 *)((u8 *)(p) + (o)))
@@ -5890,6 +5904,7 @@ s32 fn_8000BB98(s32 arg0) {
     extern s16 lbl_801FF4A0;
     s32 temp_r3;
     s32 t;
+    u32 r;
 
     t = fn_8000C010();
     if (t == 0) {
@@ -5899,21 +5914,25 @@ s32 fn_8000BB98(s32 arg0) {
     if (temp_r3 == 0) {
         return 0;
     }
-    if (fn_8000E5AC(arg0, temp_r3) != 0U) {
-        return temp_r3;
-    }
-    if (fn_8000CEC0(arg0, temp_r3) != 0U) {
-        return temp_r3;
-    }
-    switch (lbl_801FF4A0) {
-    case 0:
-        fn_8000B9A4(arg0, temp_r3);
-        break;
-    case 1:
-        fn_8000C844(arg0, temp_r3);
+    r = fn_8000E5AC(arg0, temp_r3);
+    switch (r) {
+    case 0U:
+        r = fn_8000CEC0(arg0, temp_r3);
+        if (r == 0U) {
+            switch (lbl_801FF4A0) {
+            case 0:
+                fn_8000B9A4(arg0, temp_r3);
+                break;
+            case 1:
+                fn_8000C844(arg0, temp_r3);
+                break;
+            default:
+                fn_8000B310(lbl_8017BA34);
+                break;
+            }
+        }
         break;
     default:
-        fn_8000B310(lbl_8017BA34);
         break;
     }
     return temp_r3;
@@ -5922,13 +5941,14 @@ s32 fn_8000BB98(s32 arg0) {
 s32 fn_8000BC78(s32 arg0) {
     extern s32 fn_8000790C(void *, s32);
     extern void fn_8000B310(const char *, ...);
-    extern void fn_8000B9A4(s32, s32);
+    extern void fn_8000B9A4(s32 *, s32);
     extern s32 fn_8000C010();
-    extern void fn_8000C844(s32, s32);
-    extern u32 fn_8000CEC0(s32, s32);
-    extern u32 fn_8000E5AC(s32, s32);
+    extern void fn_8000C844(s32 *, s32);
+    extern u32 fn_8000CEC0(s32 *, s32);
+    extern u32 fn_8000E5AC(s32 *, s32);
     extern char lbl_8017BA34[], lbl_801A8760[];
     extern s16 lbl_801FF4A0;
+    struct { s32 a; } *p = (void *)arg0;
     s32 temp_r3;
     s32 t;
 
@@ -5940,22 +5960,20 @@ s32 fn_8000BC78(s32 arg0) {
     if (temp_r3 == 0) {
         return 0;
     }
-    if (fn_8000E5AC(arg0, temp_r3) != 0U) {
-        return temp_r3;
-    }
-    if (fn_8000CEC0(arg0, temp_r3) != 0U) {
-        return temp_r3;
-    }
-    switch (lbl_801FF4A0) {
-    case 0:
-        fn_8000B9A4(arg0, temp_r3);
-        break;
-    case 1:
-        fn_8000C844(arg0, temp_r3);
-        break;
-    default:
-        fn_8000B310(lbl_8017BA34);
-        break;
+    if (fn_8000E5AC(&p->a, temp_r3) != 0U) {
+    } else if (fn_8000CEC0(&p->a, temp_r3) != 0U) {
+    } else {
+        switch (lbl_801FF4A0) {
+        case 0:
+            fn_8000B9A4(&p->a, temp_r3);
+            break;
+        case 1:
+            fn_8000C844(&p->a, temp_r3);
+            break;
+        default:
+            fn_8000B310(lbl_8017BA34);
+            break;
+        }
     }
     return temp_r3;
 }
@@ -7503,7 +7521,7 @@ s32 fn_8000E25C(s32 arg0) {
     }
     lbl_801FF4C8[arg0].f4 = NULL;
     lbl_801FF4C8[arg0].f0 = 0;
-    *((u8 *)lbl_801FF4C8 + off + 8) = 0;
+    ((u8 *)lbl_801FF4C8 + off)[8] = 0;
     return 0;
 }
 
@@ -8667,12 +8685,14 @@ void fn_800105A8(void) {
             n = lbl_801AA440.fC;
             i = 0;
             while ((v = (u32 *)*n) != (u32 *)1) {
-                if (i != 0) {
-                    n = *(u32 **)(n + 2);
-                    i++;
-                    continue;
+                switch (i) {
+                case 0:
+                    goto found;
+                default:
+                    break;
                 }
-                goto found;
+                n = *(u32 **)(n + 2);
+                i++;
             }
             v = NULL;
         }
@@ -29653,9 +29673,8 @@ void fn_80041C98(char *arg0) {
 }
 
 f32 fn_80041CD8(char *arg0, char *arg1) {
-    f32 zero = lbl_802006E8;
     f32 a[3], b[3], c[3];
-    f32 pad[10];
+    f32 pad[9];
     f32 *p;
     f32 d1, d2;
     p = (f32 *)(*(char **)(*(char **)(*(char **)(arg0 + 0x108) + 0x38) + 0x4E0) + 0x44);
@@ -29664,9 +29683,9 @@ f32 fn_80041CD8(char *arg0, char *arg1) {
     b[0] = p[3]; b[1] = p[7]; b[2] = p[11];
     p = (f32 *)(*(char **)(*(char **)(*(char **)(arg1 + 0x108) + 0x38) + 0x2C4) + 0x44);
     c[0] = p[3]; c[1] = p[7]; c[2] = p[11];
-    a[1] = zero;
-    b[1] = zero;
-    c[1] = zero;
+    a[1] = lbl_802006E8;
+    b[1] = lbl_802006E8;
+    c[1] = lbl_802006E8;
     d1 = fn_80103CB4(a, b);
     d2 = fn_80103CB4(a, c);
     if (d1 > d2) {
@@ -29851,7 +29870,7 @@ void fn_80042280(void *self, s32 unused) {
 
 void fn_80042844(s32 *p) {
     f32 *f = (f32 *)p;
-    f32 f0, f1, f2, f3;
+    f32 f3, f2, f1, f0;
     p[0] = 0;
     p[1] = 0;
     p[2] = 0;
@@ -57865,8 +57884,7 @@ void fn_800A7DD0(u32 arg0, u32 arg1) {
     typedef struct { u8 pad[0x2C]; u8 *cur; } Fn7DD0Buf;
     extern u8 lbl_801A8D78[];
     extern Fn7DD0Buf *lbl_801FF710;
-    #define PUT(v) { u8 *p; u8 b2 = (v) >> 8; u8 b1 = (v) >> 16; u8 b0 = (v) >> 24; p = lbl_801FF710->cur; p[3] = (v); p[2] = b2; p[1] = b1; p[0] = b0; lbl_801FF710->cur = p + 4; }
-    #pragma scheduling off
+    #define PUT(v) { u8 b2 = (v) >> 8; u8 *p; p = lbl_801FF710->cur; p[3] = (v); p[2] = b2; p[1] = (v) >> 16; p[0] = (v) >> 24; lbl_801FF710->cur = p + 4; }
     if (*(u32 *)(lbl_801A8D78 + 0x3C) == 0 && lbl_801FF710 != NULL && lbl_801FF710->cur != NULL) {
         u8 *q = lbl_801FF710->cur;
         lbl_801FF710->cur = q + 1;
@@ -57877,7 +57895,6 @@ void fn_800A7DD0(u32 arg0, u32 arg1) {
             *lbl_801FF710->cur = 0;
         }
     }
-    #pragma scheduling reset
     #undef PUT
 }
 #pragma scheduling off
@@ -57885,18 +57902,30 @@ void fn_800A7EA4(u32 arg0, u32 arg1) {
     typedef struct { u8 pad[0x2C]; u8 *cur; } Fn7DD0Buf;
     extern u8 lbl_801A8D78[];
     extern Fn7DD0Buf *lbl_801FF710;
-    #define PUT(v) { u8 b2 = (v) >> 8; Fn7DD0Buf *g = lbl_801FF710; u8 *p = g->cur; p[3] = (v); p[2] = b2; p[1] = (v) >> 16; p[0] = (v) >> 24; lbl_801FF710->cur = p + 4; }
+    u32 v;
+    u8 *p;
     if (*(u32 *)(lbl_801A8D78 + 0x3C) == 0 && lbl_801FF710 != NULL && lbl_801FF710->cur != NULL) {
         u8 *q = lbl_801FF710->cur;
         lbl_801FF710->cur = q + 1;
         *q = 0x96;
-        PUT(arg0);
-        PUT(arg1);
+        v = arg0;
+        {
+            u32 m = (v >> 8) & 0xFF;
+            p = lbl_801FF710->cur;
+            p[3] = v; p[2] = m; p[1] = v >> 16; p[0] = v >> 24;
+            lbl_801FF710->cur = p + 4;
+        }
+        v = arg1;
+        {
+            u32 m = (v >> 8) & 0xFF;
+            p = lbl_801FF710->cur;
+            p[3] = v; p[2] = m; p[1] = v >> 16; p[0] = v >> 24;
+            lbl_801FF710->cur = p + 4;
+        }
         if (*(u32 *)(lbl_801A8D78 + 0x3C) == 0 && lbl_801FF710 != NULL && lbl_801FF710->cur != NULL) {
             *lbl_801FF710->cur = 0;
         }
     }
-    #undef PUT
 }
 #pragma scheduling reset
 void fn_800A7F78(u32 arg0, u32 arg1) {
@@ -58816,15 +58845,14 @@ void fn_800AB298(s32 arg0, s32 arg1, u32 arg2, s32 arg3) {
     if (lbl_801FF708 == NULL && (h = fn_801623A4(0xB000, 0x28, 0xFF)) != 0) {
         p = (u32 *)fn_80007870(lbl_801A8760, 0x14);
         if (p != NULL) {
-            p[0] = arg3;
-            p[1] = 0;
-            if (arg2 != 0U) {
-                p[2] = arg2;
-            } else {
-                p[2] = 0;
-            }
-            p[4] = 0;
-            p[3] = 0;
+            u32 *r = p;
+            r[0] = arg3;
+            r[1] = 0;
+            r[2] = (arg2 != 0U) ? arg2 : 0;
+            r[4] = 0;
+            r[3] = 0;
+        }
+        if (p != NULL) {
             lbl_801FF708 = p;
             fn_80163294(h, 0xE0, fn_800AABE0);
             fn_801628D4(h, fn_800AB0BC, arg0, arg1);
@@ -61962,7 +61990,7 @@ s32 fn_800B313C(BufState *s) {
         if (s->flags & 0x40000000) {
             s->rem -= (s->data[s->pos] >> 16) + 1;
         }
-        s->data[s->pos] = ((u32)s->hi << 16) ^ s->lo;
+        s->data[s->pos] = (s->hi << 16) + s->lo;
         s->pos++;
         if (s->flags & 0x40000000) {
             s->rem -= (s->data[s->pos] >> 16) + 1;
@@ -73456,8 +73484,6 @@ static inline E7BC *E7BC_alloc(E7BC *p) {
 
 char *fn_800DB5F0(s32 a0, s32 a1, s32 *arg2) {
     typedef struct { char pad[0xA8]; char *f; char pad2[0x8]; } Ent;
-    s32 pad[2];
-    s32 *start = arg2;
     char *p = (char *)lbl_801A8D78;
     char *g = *(char **)(p + 0x870);
     char *r6 = *(char **)(p + 0x868);
@@ -73478,10 +73504,10 @@ char *fn_800DB5F0(s32 a0, s32 a1, s32 *arg2) {
     } else {
         *(s32 *)(p + 0x54) = *(s32 *)(r6 + 0x14) + 1;
     }
-    *(u32 *)((char *)lbl_801A8D78 + 0x58) = (u32)start[-1] >> 16;
+    *(u32 *)((char *)lbl_801A8D78 + 0x58) = (u32)arg2[-1] >> 16;
     *(char **)((char *)lbl_801A8D78 + 0x860) = r7;
     fn_80008544(0x10, 0x800, 1);
-    return (char *)(start + 3);
+    return (char *)arg2 + 0xC;
 }
 
 char *fn_800DB6D4(s32 a0, s32 a1, char *arg2) {
