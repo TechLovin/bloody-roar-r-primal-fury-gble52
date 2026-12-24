@@ -37690,6 +37690,7 @@ void main(void) {
     fn_800066A8();
     exit(0);
 }
+#pragma auto_inline reset
 #pragma inline_depth(0)
 #pragma inline_depth(smart)
 void fn_8005AB14(Fn8005AB14Obj *arg0) {
