@@ -488,7 +488,7 @@ u32 *fn_80077E88(void *a, u8 *b, u32 *c) {
         break;
     case 15:
         c = fn_8006CC18(a, b, &p58, c);
-        r = fn_800CA500(*p58, (void *)(VM_BASE + c[0]), c[1], c[2], c[3]);
+        r = fn_800CA500(*p58, scriptPtr(a, c[0]), c[1], c[2], c[3]);
         *(s32 *)(b + 0x4C) = r;
         *(s32 *)(b + 0x54) = r;
         c += 4;
@@ -507,32 +507,40 @@ u32 *fn_80077E88(void *a, u8 *b, u32 *c) {
     case 17:
         c = fn_8006CC18(a, b, &p58, c);
         if (*(s32 *)(lbl_801A8D78 + 0x58) > 1000) {
-            return (u32 *)(VM_BASE + c[0]);
+            return scriptPtr(a, c[0]);
         }
         if (*(u32 *)(lbl_801A8D78 + 0x54) != *p58) {
-            return (u32 *)(VM_BASE + c[0]);
+            return scriptPtr(a, c[0]);
         }
         if (*(u8 **)(lbl_801A8D78 + 0x860) != NULL && (*(u32 *)(*(u8 **)(lbl_801A8D78 + 0x860) + 0x128) & 2)) {
-            return (u32 *)(VM_BASE + c[0]);
+            return scriptPtr(a, c[0]);
         }
         c++;
         break;
-    case 18:
+    case 18: {
+        s32 table;
+        s32 entry;
         c = fn_8006CDC0(a, b, &p58, &p54, c);
-        (*(ModelSet77E88 **)p58)->tables[c[0]][c[1]] = *p54;
+        table = c[0];
+        entry = c[1];
+        (*(ModelSet77E88 **)p58)->tables[table][entry] = *p54;
         c += 2;
         break;
+    }
     case 19:
-        r = fn_800CAC80((void *)(VM_BASE + c[1]), c[2], c[3], c[4]);
+        r = fn_800CAC80(scriptPtr(a, c[1]), c[2], c[3], c[4]);
         *(s32 *)(b + 0x4C) = r;
         *(s32 *)(b + 0x54) = r;
         c += 5;
         break;
-    case 20:
+    case 20: {
+        u32 index;
         c = fn_8006CDC0(a, b, &p58, &p54, c);
-        *(s32 *)(b + 0x54) = fn_800CAE94((void *)*p58, *p54, c[0]);
+        index = c[0];
+        *(s32 *)(b + 0x54) = fn_800CAE94((void *)*p58, *p54, index);
         c++;
         break;
+    }
     case 21:
         c = fn_8006CC18(a, b, &p58, c);
         r = fn_8001A3C4((s32)c, *p58);
@@ -548,9 +556,11 @@ u32 *fn_80077E88(void *a, u8 *b, u32 *c) {
         }
         c++;
         break;
-    case 22:
+    case 22: {
+        s32 slot;
         c = fn_8006CDC0(a, b, &p58, &p54, c);
-        switch (*p54) {
+        slot = *p54;
+        switch (slot) {
         case 0:
             lbl_801FF5B0 = *p58;
             break;
@@ -562,9 +572,12 @@ u32 *fn_80077E88(void *a, u8 *b, u32 *c) {
             break;
         }
         break;
-    case 23:
+    }
+    case 23: {
+        s32 slot;
         c = fn_8006CDC0(a, b, &p58, &p54, c);
-        switch (*p54) {
+        slot = *p54;
+        switch (slot) {
         case 0:
             *p58 = lbl_801FF5B0;
             break;
@@ -576,13 +589,18 @@ u32 *fn_80077E88(void *a, u8 *b, u32 *c) {
             break;
         }
         break;
-    case 24:
+    }
+    case 24: {
+        s32 part;
         c = fn_8006CDC0(a, b, &p58, &p54, c);
-        *(s32 *)((*(ModelSet77E88 **)p58)->parts34[c[0]] + 4) = *p54;
+        part = c[0];
+        *(s32 *)((*(ModelSet77E88 **)p58)->parts34[part] + 4) = *p54;
         c++;
         break;
+    }
     case 25: {
         u8 *obj;
+        s32 time;
         c = fn_8006CC18(a, b, &p58, c);
         obj = *(u8 **)p58;
         if (obj != NULL) {
@@ -591,26 +609,31 @@ u32 *fn_80077E88(void *a, u8 *b, u32 *c) {
             *(s32 *)(lbl_801A8D78 + 0x54) = 0;
         }
         *(s32 *)(lbl_801A8D78 + 0x58) = c[0];
-        if ((s32)c[1] <= 0) {
+        time = c[1];
+        if (time <= 0) {
             fn_800083E8(0x800);
         } else {
-            fn_80008468(0x800, c[1]);
+            fn_80008468(0x800, time);
         }
         c += 2;
         break;
     }
-    case 26:
+    case 26: {
+        s32 kind;
         c = fn_8006CC18(a, b, &p58, c);
-        switch ((s32)c[0]) {
+        kind = c[0];
+        switch (kind) {
         case 0:
             fn_80045DDC(*p58, -1);
             fn_800470B0(*p58, -1);
             break;
         case 1:
+        case 2:
             break;
         }
         c++;
         break;
+    }
     case 27:
         break;
     }
