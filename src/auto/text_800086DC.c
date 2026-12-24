@@ -387,8 +387,7 @@ s32 fn_80009420(char *str, GXColor col, Ent8D70 *e) {
             o->l += e->y;
             continue;
         case '\\':
-            i++;
-            switch (str[i]) {
+            switch (str[++i]) {
             case 'c':
             case 'C':
                 col.r = hexnib(str[i + 2]) + hexnib(str[i + 1]) * 16;
@@ -403,7 +402,7 @@ s32 fn_80009420(char *str, GXColor col, Ent8D70 *e) {
                 break;
             }
         default:
-            o->k += ((f32 (*)(int, GXColor, Ent8D70 *, f32, f32))fn_800090CC)(str[i], col, e, o->k, o->l + o->h);
+            lbl_801A8958.k += fn_800090CC(str[i], col, e, lbl_801A8958.k, lbl_801A8958.l + lbl_801A8958.h);
             break;
         }
     }
