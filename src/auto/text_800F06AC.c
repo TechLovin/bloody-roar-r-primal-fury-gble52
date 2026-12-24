@@ -13200,11 +13200,12 @@ s32 fn_80108EA4(void) {
 #pragma peephole reset
 #pragma always_inline on
 #pragma dont_inline off
+extern u8 lbl_801D0E98[];
+
 static inline void padDoReset801090B4(void) {
     extern s32 fn_80101218(s32, void *);
     extern void *memset(void *, s32, u32);
     extern void fn_80108944(void);
-    extern u8 lbl_801D0E98[];
     extern s32 lbl_801FEF78;
     extern u32 lbl_801FFB28;
     u32 chanBit;
@@ -13306,22 +13307,22 @@ s32 fn_801090B4(u8 *status) {
         chanBit = 0x80000000U >> chan;
         if (lbl_801FFB38 & chanBit) {
             padReset801090B4(0);
-            status[10] = -2;
+            ((s8 *)status)[10] = -2;
             memset(status, 0, 10);
             continue;
         }
         if ((lbl_801FFB28 & chanBit) || lbl_801FEF78 == chan) {
-            status[10] = -2;
+            ((s8 *)status)[10] = -2;
             memset(status, 0, 10);
             continue;
         }
         if (!(lbl_801FFB24 & chanBit)) {
-            status[10] = -1;
+            ((s8 *)status)[10] = -1;
             memset(status, 0, 10);
             continue;
         }
         if (fn_800FFC94(chan)) {
-            status[10] = -3;
+            ((s8 *)status)[10] = -3;
             memset(status, 0, 10);
             continue;
         }
@@ -13329,7 +13330,7 @@ s32 fn_801090B4(u8 *status) {
         if (sr & 8) {
             fn_80100B00(chan, data);
             if (lbl_801FFB30 & chanBit) {
-                status[10] = 0;
+                ((s8 *)status)[10] = 0;
                 memset(status, 0, 10);
                 if (!(lbl_801FFB34 & chanBit)) {
                     lbl_801FFB34 |= chanBit;
@@ -13338,7 +13339,7 @@ s32 fn_801090B4(u8 *status) {
                 continue;
             }
             padDisable801090B4(chan);
-            status[10] = -1;
+            ((s8 *)status)[10] = -1;
             memset(status, 0, 10);
             continue;
         }
@@ -13346,23 +13347,23 @@ s32 fn_801090B4(u8 *status) {
             motor |= chanBit;
         }
         if (!fn_80100B00(chan, data)) {
-            status[10] = -3;
+            ((s8 *)status)[10] = -3;
             memset(status, 0, 10);
             continue;
         }
         if (data[0] & 0x80000000) {
-            status[10] = -3;
+            ((s8 *)status)[10] = -3;
             memset(status, 0, 10);
             continue;
         }
         lbl_801FEF88(chan, status, data);
         if (*(u16 *)status & 0x2000) {
-            status[10] = -3;
+            ((s8 *)status)[10] = -3;
             memset(status, 0, 10);
             SITransfer(chan, &lbl_801FEF8C, 1, lbl_801D0E98 + chan * 0xC, 10, fn_801087AC, 0);
             continue;
         }
-        status[10] = 0;
+        ((s8 *)status)[10] = 0;
         *(u16 *)status &= ~0x80;
     }
     OSRestoreInterrupts(ints);
