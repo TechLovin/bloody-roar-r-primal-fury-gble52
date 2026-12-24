@@ -2269,39 +2269,42 @@ void fn_800F2D74(s32 arg0) {
 extern s32 fn_800F4C40();
 #pragma peephole reset
 void fn_800F2F7C(s32 arg0) {
-    u8 a;
-    u8 b;
-    u32 c;
-    u32 d;
+    struct { u8 a; u8 b; u32 c; u32 d; } s;
     s32 r;
+    s32 r5;
 
     if (*(u32 *)(arg0 + 8) != 0xA) {
         fn_800F21E4(arg0, 0x80, 2);
         return;
     }
     fn_800F1840((u32 *)arg0, 0);
-    r = fn_800F1BC4((void *)arg0, &a);
+    r = fn_800F1BC4((void *)arg0, &s.a);
     if (r == 0) {
-        r = fn_800F1BC4((void *)arg0, &b);
+        r = fn_800F1BC4((void *)arg0, &s.b);
     }
     if (r == 0) {
-        r = fn_800F1C68((void *)arg0, (u8 *)&c);
+        r = fn_800F1C68((void *)arg0, (u8 *)&s.c);
     }
     if (r == 0) {
-        r = fn_800F1C68((void *)arg0, (u8 *)&d);
+        r = fn_800F1C68((void *)arg0, (u8 *)&s.d);
     }
-    if (c > d) {
+    if (s.c > s.d) {
         fn_800F21E4(arg0, 0x80, 0x13);
         return;
     }
     if (r == 0) {
-        r = fn_800F4C40(b);
+        r = fn_800F4C40(s.b);
     }
     if (r == 0) {
         fn_800F20FC(arg0, 0x80, 0);
     }
     if (r != 0) {
-        fn_800F21E4(arg0, 0x80, r == 0x703 ? 0x12 : 3);
+        if (r == 0x703) {
+            r5 = 0x12;
+        } else {
+            r5 = 3;
+        }
+        fn_800F21E4(arg0, 0x80, r5);
     } else {
         fn_800F2194(arg0);
     }
@@ -2820,8 +2823,8 @@ s32 fn_800F3D3C(s32 first, u32 last, void *buf, s32 *size, s32 write) {
 s32 fn_800F4DEC(void *, u32, s32);
 #pragma optimization_level 1
 s32 fn_800F3E38(u32 first, u32 last, Buf800F *buf, s32 *size, s32 write) {
-    u64 val;
     TRKExcStatus_t saved;
+    u64 val;
     s32 err;
     u32 i;
     u8 *flag;
@@ -2834,10 +2837,8 @@ s32 fn_800F3E38(u32 first, u32 last, Buf800F *buf, s32 *size, s32 write) {
     *flag = 0;
     fn_800F3A10(fn_800F3A08() | 0x2000);
     *size = 0;
-    i = first;
     err = 0;
-    while (i <= last) {
-        if (err != 0) break;
+    for (i = first; i <= last && err == 0; i++) {
         if (write != 0) {
             fn_800F4DEC(&val, i, write);
             err = fn_800F1A58(buf, val);
@@ -2845,7 +2846,6 @@ s32 fn_800F3E38(u32 first, u32 last, Buf800F *buf, s32 *size, s32 write) {
             fn_800F1CF8((Buf800F2 *)buf, (u8 *)&val);
             err = fn_800F4DEC(&val, i, write);
         }
-        i++;
         *size += 8;
     }
     if (*flag != 0) {
@@ -4795,7 +4795,7 @@ extern u32 PPCMfhid2(void);
 extern void PPCMthid2(u32);
 extern void PPCHalt(void);
 extern void OSDumpContext(void *);
-#pragma peephole reset
+#pragma peephole off
 void DMAErrorHandler(s16 error, u8 *context, ...)
 {
     u32 hid2 = PPCMfhid2();
@@ -4822,7 +4822,7 @@ void DMAErrorHandler(s16 error, u8 *context, ...)
     }
     PPCMthid2(hid2);
 }
-#pragma peephole off
+#pragma peephole reset
 extern u32 PPCMfhid0(void);
 extern u32 PPCMfmsr(void);
 extern void PPCMtmsr(u32);
@@ -10699,9 +10699,9 @@ s32 fn_80105140(s32 arg0, void *buf0, s32 size0) {
         len = fn_80104FE0(lbl_801FFAAC[arg0].unk4, (s32)buf0, size0);
         if (len != size) {
             buf[len++] = '/';
-            dst = buf + len;
             t = size - len;
             rem = t;
+            dst = buf + len;
             while (rem != 0 && *(s8 *)src != 0) {
                 *dst++ = *src++;
                 rem--;
@@ -11268,8 +11268,15 @@ void fn_80105FB8(u32 arg0) {
         return;
     }
     lbl_801FFAFC = 0;
-    if (lbl_801FFAE4 == 4U || lbl_801FFAE4 == 5U || lbl_801FFAE4 == 0xDU || lbl_801FFAE4 == 0xFU) {
+    switch (lbl_801FFAE4) {
+    case 4:
+    case 5:
+    case 0xD:
+    case 0xF:
         lbl_801FFB00 = 1;
+        break;
+    default:
+        break;
     }
     if (lbl_801FFAE8 != 0U) {
         temp_r31 = lbl_801FFAC8;
@@ -13666,6 +13673,7 @@ u32 fn_8010A36C(void) {
 
 void fn_8010A55C(s32, void *);
 void fn_8010A4E0(u32, void *);
+extern volatile u32 __AIRegs8010A37C[] : 0xCC006C00;
 #pragma peephole off
 #pragma scheduling on
 void fn_8010A37C(s32 arg0) {
@@ -13680,15 +13688,15 @@ void fn_8010A37C(s32 arg0) {
         lbl_801FFB74 = (t * (0x10000 - 0x5BF0)) / 8000;
         lbl_801FFB7C = (t * (0x10000 - 0x9E8)) / 8000;
         lbl_801FFB84 = (t * 0xBB8) / 8000;
-        SIREG6C00 = (SIREG6C00 & ~0x20) | 0x20;
+        __AIRegs8010A37C[0] = (__AIRegs8010A37C[0] & ~0x20) | 0x20;
         lbl_801FFB60 = 0;
         lbl_801FFB68 = 0;
         lbl_801FFB70 = 0;
         lbl_801FFB78 = 0;
         lbl_801FFB80 = 0;
-        *(u32 *)0xCC006C04 &= 0xFFFF00FF;
-        *(u32 *)0xCC006C04 &= 0xFFFFFF00;
-        *(u32 *)0xCC006C0C = 0;
+        __AIRegs8010A37C[1] = (__AIRegs8010A37C[1] & 0xFFFF00FF);
+        __AIRegs8010A37C[1] = (__AIRegs8010A37C[1] & 0xFFFFFF00);
+        __AIRegs8010A37C[3] = 0;
         fn_8010A240(1);
         fn_8010A14C(0);
         lbl_801FFB48 = 0;
@@ -14976,12 +14984,11 @@ s32 fn_8010D258(s32 arg0, s32 *arg1, s32 *arg2) {
     s32 pad1[1];
     s32 *cb;
     s32 pad[1];
-    u8 *dir;
     u8 *ent;
+    u8 *dir;
     u16 i;
     s32 en;
     s32 r;
-    s32 *c;
 
     r = fn_8010D10C(arg0, (void **)&cb);
     if (r < 0) {
@@ -14990,7 +14997,7 @@ s32 fn_8010D258(s32 arg0, s32 *arg1, s32 *arg2) {
     dir = (u8 *)fn_8010EA1C(cb);
     ent = (u8 *)fn_8010EE20(cb);
     if (dir == 0 || ent == 0) {
-        c = cb;
+        s32 *c = cb;
         en = OSDisableInterrupts();
         if (c[0] != 0) {
             c[1] = -6;
@@ -15012,14 +15019,16 @@ s32 fn_8010D258(s32 arg0, s32 *arg1, s32 *arg2) {
             ent += 0x40;
         }
     }
-    c = cb;
-    en = OSDisableInterrupts();
-    if (c[0] != 0) {
-        c[1] = 0;
-    } else if (c[1] == -1) {
-        c[1] = 0;
+    {
+        s32 *c = cb;
+        en = OSDisableInterrupts();
+        if (c[0] != 0) {
+            c[1] = 0;
+        } else if (c[1] == -1) {
+            c[1] = 0;
+        }
+        OSRestoreInterrupts(en);
     }
-    OSRestoreInterrupts(en);
     return 0;
 }
 
@@ -16269,7 +16278,7 @@ s32 fn_801107E0(s32 arg0) {
     OSRestoreInterrupts(en);
     return 0;
 }
-#pragma peephole reset
+#pragma peephole off
 void fn_8011088C(s32 id, s32 r) {
     char *p = lbl_801D0ED8 + id * 0x110;
     void (*cb)(s32, s32);
@@ -16300,7 +16309,6 @@ void fn_8011088C(s32 id, s32 r) {
     fn_8010D1C4((s32 *)p, r);
     cb(id, r);
 }
-#pragma peephole off
 s32 fn_801109D0(s32 chan, s16 arg1, void *cb) {
     extern s32 fn_8010D10C(void *);
     extern void fn_8010D1C4(void *, s32);
@@ -16462,7 +16470,7 @@ s32 fn_801111A0(void *a0, s32 a1, s32 *arg2) {
     for (i = 0; i < 0x7F; i++, p += 0x40) {
         if (*p == 0xFF) {
             r = -4;
-        } else if (*(u8 **)(arg0 + 0x10C) == (u8 *)lbl_801D10F8
+        } else if (*(char **)(arg0 + 0x10C) == lbl_801D10F8
                    || (fn_800ED080(p, *(u8 **)(arg0 + 0x10C), 4) == 0
                        && fn_800ED080(p + 4, *(u8 **)(arg0 + 0x10C) + 4, 2) == 0)) {
             r = 0;
@@ -17234,7 +17242,7 @@ s32 fn_801127E4(s32 arg0, u32 arg1) {
     }
     return 1;
 }
-#pragma peephole reset
+#pragma peephole on
 s32 fn_80112A78(s32 *arg0) {
     extern s32 lbl_801FEFA0;
     extern s32 lbl_801FFBF0;
@@ -17327,8 +17335,8 @@ s32 fn_80112C9C(u32 arg0, s32 arg1, s32 arg2) {
 s32 fn_80112DE0(s32 arg0, void *arg1, s32 arg2) {
     extern s32 lbl_801FEFA0;
     extern s32 lbl_801FFBF0;
-    s32 err;
     s32 cmd;
+    s32 err;
     s32 EXIDeselect(s32);
     s32 EXIImm(s32, s32 *, s32, s32, s32);
     s32 EXIDma(s32, void *, s32, s32, s32);
@@ -19956,8 +19964,9 @@ extern s32 lbl_801FFC78;
 extern s32 lbl_801FFC68, lbl_801FFC70;
 void fn_80117C1C(s16 arg0, OSCtx *arg1) {
     FullCtx ctx;
-    u32 v;
     u32 *p;
+    u32 v;
+    u8 *g;
     *(u32 *)((u8 *)gx + 0xC) = *(u16 *)__cpReg;
     if (((*(u32 *)((u8 *)gx + 8) >> 3) & 1) && ((*(u32 *)((u8 *)gx + 0xC) >> 1) & 1)) {
         fn_800FCED4(lbl_801FFC68);
@@ -19972,9 +19981,10 @@ void fn_80117C1C(s16 arg0, OSCtx *arg1) {
         lbl_801FFC70 = 1;
         fn_800FD15C((char *)lbl_801FFC68);
     }
-    v = *(u32 *)((u8 *)gx + 8);
-    p = (u32 *)((u8 *)gx + 8);
-    if (((v >> 5) & 1) && ((*(u32 *)((u8 *)gx + 0xC) >> 4) & 1)) {
+    g = gx;
+    v = *(u32 *)(g + 8);
+    p = (u32 *)(g + 8);
+    if (((v >> 5) & 1) && ((*(u32 *)(g + 0xC) >> 4) & 1)) {
         *p = v & ~0x20;
         *(u16 *)((u8 *)__cpReg + 2) = *(u32 *)((u8 *)gx + 8);
         if (lbl_801FFC74 != 0) {
