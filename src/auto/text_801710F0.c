@@ -1569,8 +1569,13 @@ s32 sel;
     u8 shift;
     s32 k, m;
     u8 *t;
+    u8 count = cnt - 1;
 
-    avg = sumNestBlocks(ctx, w, cnt - 1, nest, nestStride, plane);
+    if (count == 1) {
+        avg = getNestBlock(ctx, w, nest, nestStride, plane);
+    } else {
+        avg = sumNestBlocks(ctx, w, count, nest, nestStride, plane);
+    }
     lbl_801A85A8[sel](q, &b, &c, src, stride);
     shift = ctx[0x6CD0];
     lo = *(s32 *)(ctx + 0x6CCC);
@@ -1836,7 +1841,7 @@ static inline void SingleBasisBlock(BasisCtx *ctx, u8 *table, u8 *dst, s32 strid
 }
 
 /* 4x4 block made of several bases from the nest */
-static inline void MultiBasisBlock(BasisCtx *ctx, u8 *table, u8 *dst, s32 stride, u8 value, u8 count, s32 plane) {
+static inline void MultiBasisBlock(BasisCtx *ctx, u8 *table, u8 *dst, s32 stride, s32 value, u8 count, s32 plane) {
     s32 sum[16];
     s32 dc;
     u8 shift = ctx->dcShift;
@@ -1891,7 +1896,7 @@ void fn_80176504(BasisCtx *ctx, In34 *mcplanes) {
             u16 idx = *blockIdx++;
             BlockData *block = &blocks[idx];
             u8 *dst = (u8 *)mcplanes[plane].f14 + *offsets++;
-            u8 type = block->type & 0xF;
+            u8 type = BlockData_GetType(block);
             if (type == 0) {
                 u8 value = block->value;
                 u8 top = blocks[idx - line].type & 0x77 ? value : blocks[idx - line].value;
@@ -1899,15 +1904,12 @@ void fn_80176504(BasisCtx *ctx, In34 *mcplanes) {
                 u8 right = block[1].type & 0x77 ? value : block[1].value;
                 u8 bottom = blocks[idx + line].type & 0x77 ? value : blocks[idx + line].value;
                 InterpolatedBlock(table, dst, stride, value, top, bottom, left, right);
+            } else if (type == 1) {
+                SingleBasisBlock(ctx, table, dst, stride, block->value, plane);
+            } else if (type == 6) {
+                RawBlock(ctx, dst, stride, plane);
             } else {
-                u8 value = block->value;
-                if (type == 1) {
-                    SingleBasisBlock(ctx, table, dst, stride, value, plane);
-                } else if (type == 6) {
-                    RawBlock(ctx, dst, stride, plane);
-                } else {
-                    MultiBasisBlock(ctx, table, dst, stride, value, type, plane);
-                }
+                MultiBasisBlock(ctx, table, dst, stride, block->value, type, plane);
             }
         }
     }
