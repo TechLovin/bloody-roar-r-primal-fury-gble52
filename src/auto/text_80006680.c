@@ -24666,16 +24666,19 @@ void fn_80035CF0(u8 *arg0) {
             }
             fn_800B0B04(*(u8 **)(*(u8 **)(*(u8 **)(arg0 + 0x108) + 0x38) + 0xA8) + 0x44, sp70);
             fn_800AF7A8(0, sp70, (void *)0xFF0000C8, lbl_80200604, lbl_80200584);
-            a = (f32)(*(s32 *)(arg0 + 0x190) + *(s32 *)(arg0 + 0x278)) / lbl_80200608;
-            fn_801031F8(sp40, 0x79, lbl_8020060C * fn_800B0B30(2, a = -a));
+            a = (f32)(*(s32 *)(arg0 + 0x190) + *(s32 *)(arg0 + 0x278));
+            a /= lbl_80200608;
+            fn_801031F8(sp40, 0x79, lbl_8020060C * fn_800B0B30(2, -a));
             fn_801031F8(sp10, 0x78, lbl_8020060C * fn_800B0B30(2, (f32)(0x4000 - *(s32 *)(arg0 + 0x280)) / lbl_80200608));
             fn_80102FE4(sp40, sp10, sp10);
             fn_800B0AE8(sp70, sp40);
             fn_800B0AE8(sp70, sp10);
             fn_800AF6D4(0, sp40, (void *)0xFF00C8, lbl_80200610, lbl_802005E8);
             {
-                f32 x = (f32)(lbl_80200618 + lbl_802005A0 * (f32)*(s32 *)(arg0 + 0x27C));
-                f32 y = (f32)(lbl_80200618 + lbl_802005A0 * (f32)*(s32 *)(arg0 + 0x284));
+                f32 x = (f32)*(s32 *)(arg0 + 0x27C);
+                f32 y = (f32)*(s32 *)(arg0 + 0x284);
+                x = (f32)(lbl_802005A0 * x + lbl_80200618);
+                y = (f32)(lbl_802005A0 * y + lbl_80200618);
                 fn_800AF7A8(0, sp10, (void *)0xFF00C8, x, lbl_80200584);
                 fn_800AF7A8(0, sp10, (void *)0xFFC8, y, lbl_80200588);
             }
@@ -33082,6 +33085,52 @@ s32 fn_80049834(St49834 *arg0, s32 arg1) {
     }
     return 0;
 }
+
+typedef struct {
+    f32 x, y, z;
+} Vec498EC;
+
+typedef struct {
+    u32 flags;
+    u8 *mtx;
+    u8 pad8[0x18];
+    f32 x, y, z, w;
+    u8 pad30[0x10];
+} Entry498EC;
+
+typedef struct {
+    u32 flags;
+    Vec498EC pos;
+    u8 pad10[0x24];
+    Vec498EC rot;
+    u8 pad40[0x68];
+    u8 *bone;
+    u8 padAC[8];
+} Part498EC;
+
+typedef struct {
+    s32 unk0;
+    s32 unk4;
+    s32 unk8;
+    s32 num;
+    s32 unk10;
+    s32 unk14;
+    char *unk18;
+    s32 *model;
+    s32 unk20;
+    u8 node[0x30];
+    s32 unk54;
+    s32 unk58;
+    s32 unk5C;
+    Entry498EC *entries;
+    Entry498EC entryBuf[32];
+    f32 unk864[32];
+    f32 unk8E4[32];
+    f32 unk964[32];
+    f32 unk9E4[32];
+    u8 padA64[0x178];
+    Vec498EC unkBDC[33];
+} Work498EC;
 
 extern f32 lbl_80200938;
 extern f32 lbl_8020096C;
