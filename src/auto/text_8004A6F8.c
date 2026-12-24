@@ -1925,7 +1925,6 @@ s32 fn_80050A3C(void *a0, s32 arg1, s32 arg2) {
     return 1;
 }
 
-s32 fn_80050A3C(void *, s32, s32);
 s32 fn_80050F90(Fn50F90Obj *obj, s32 idx, s32 unused) {
     s32 i = idx;
     s32 off;
