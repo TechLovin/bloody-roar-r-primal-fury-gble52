@@ -501,13 +501,12 @@ void *HSD_MaterialAlloc(void) {
     void *hsdAllocMemPiece(s32);
     extern M2C_UNK lbl_801FF098;
     extern M2C_UNK lbl_801FF0B0;
-    extern f32 lbl_80201AE8;
     void *p = hsdAllocMemPiece(0x14);
     if (p == NULL) {
         __assert(&lbl_801FF098, 0x44E, &lbl_801FF0B0);
     }
     memset(p, 0, 0x14);
-    *(f32 *)((char *)p + 0xC) = lbl_80201AE8;
+    *(f32 *)((char *)p + 0xC) = 1.0f;
     return p;
 }
 
