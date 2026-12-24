@@ -169,46 +169,33 @@ typedef struct TevRefs8015 {
 }
 
 void HSD_TExpUnref(s32 *arg0, u8 arg1) {
-    s32 kind;
+    TevRefs8015 *tev = (TevRefs8015 *)arg0;
+    N15B *cnst = (N15B *)arg0;
     s32 i;
-    u8 *p;
-    if (arg0 == 0) {
-        kind = 0;
-    } else if ((u32)arg0 + 0x10000 == 0xFFFF) {
-        kind = 2;
-    } else if ((u32)arg0 + 0x10000 == 0xFFFE) {
-        kind = 3;
-    } else {
-        kind = *arg0;
-    }
-    switch (kind) {
+
+    switch (HSD_TExpGetType(arg0)) {
     case 1:
         if (arg1 == 1) {
-            if (arg0[2] != 0) {
-                arg0[2] = arg0[2] - 1;
+            if (tev->c_ref != 0) {
+                tev->c_ref--;
             }
         } else {
-            if (arg0[5] != 0) {
-                arg0[5] = arg0[5] - 1;
+            if (tev->a_ref != 0) {
+                tev->a_ref--;
             }
         }
-        if (arg0[2] == 0 && arg0[5] == 0) {
-            i = 0;
-            for (; i < 4; i++) {
-                p = (u8 *)arg0 + i * 8;
-                HSD_TExpUnref(*(s32 **)(p + 0x28), *(u8 *)(p + 0x25));
-                HSD_TExpUnref(*(s32 **)(p + 0x48), *(u8 *)(p + 0x45));
-                p += 8;
+        if (tev->c_ref == 0 && tev->a_ref == 0) {
+            for (i = 0; i < 4; i++) {
+                HSD_TExpUnref(tev->c_in[i].ptr, tev->c_in[i].type);
+                HSD_TExpUnref(tev->a_in[i].ptr, tev->a_in[i].type);
             }
         }
         break;
-    case 4: {
-        u8 v = *(u8 *)(arg0 + 4);
-        if (v != 0) {
-            *(u8 *)(arg0 + 4) = v - 1;
+    case 4:
+        if (cnst->e != 0) {
+            cnst->e = cnst->e - 1;
         }
         break;
-    }
     }
 }
 
