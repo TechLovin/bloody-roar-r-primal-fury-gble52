@@ -143,11 +143,14 @@ typedef struct Unlocks12C { u8 pad0[0x24]; u32 f24; } Unlocks12C;
 #define SLOT_HIDDEN(i, f) (((i) == 4 && !((f) & 8)) || (i) == 5 || ((i) == 7 && !((f) & 4)) || ((i) == 9 && !((f) & 1)) || ((i) == 14 && !((f) & 2)))
 
 /* GUESS: inlined twice in fn_80063D64 */
-static inline void placeSlots(O65 **items, s32 sel, Lbl80178CE8 *tbl) {
+static inline s32 placeSlots(O65 **items, s32 sel, Lbl80178CE8 *tbl) {
     s32 k;
-    s32 *pos = tbl->unkD84;
-    s32 *alpha = tbl->unkDCC;
-    u8 *show = tbl->unkE14;
+    u8 *show;
+    s32 *alpha;
+    s32 *pos;
+    pos = tbl->unkD84;
+    alpha = tbl->unkDCC;
+    show = tbl->unkE14;
     for (k = 0; k < 18; k++, pos++, alpha++, show++, sel++) {
         O65 *o;
         if (sel >= 18) {
@@ -1721,22 +1724,14 @@ s32 fn_8006342C(s32 arg0, s32 arg1) {
 }
 
 s32 fn_80063D64(u8 *arg0, s32 arg1) {
-    typedef struct H24 { u8 pad[0x24]; u32 f24; } H24;
-#define FLAGS (((H24 *)lbl_801AA12C)->f24)
-#define SKIP(i, f) (((i) == 4 && !((f) & 8)) || (i) == 5 || ((i) == 7 && !((f) & 4)) || ((i) == 9 && !((f) & 1)) || ((i) == 14 && !((f) & 2)))
     Lbl80178CE8 *tbl = &lbl_80178CE8;
     O65 *o;
-    s32 *pos;
-    s32 *alpha;
-    u8 *show;
     u32 flags;
-    u32 *pflags;
     s32 i;
     B65 *b;
-    s32 j, k;
     b = (B65 *)(arg0 + 0xAC);
     for (i = 1; i < 18; i++) {
-        if (SKIP(i, FLAGS)) continue;
+        if (SLOT_HIDDEN(i, UNLOCKS)) continue;
         o = b->a28[i + 4];
         if (i == arg1) {
             o->f5C = 0xFF8020FF;
@@ -1744,62 +1739,19 @@ s32 fn_80063D64(u8 *arg0, s32 arg1) {
             o->f5C = -1;
         }
     }
-    pflags = &FLAGS;
-    flags = *pflags;
+    flags = UNLOCKS;
     do {
         arg1--;
         if (arg1 < 0) {
             arg1 = 17;
         }
-    } while (arg1 <= 0 || SKIP(arg1, flags));
+    } while (arg1 <= 0 || SLOT_HIDDEN(arg1, flags));
     for (i = 1; i < 18; i++) {
-        if (SKIP(i, *pflags)) continue;
-        j = arg1;
-        pos = tbl->unkD84;
-        alpha = tbl->unkDCC;
-        show = tbl->unkE14;
-        for (k = 0; k < 18; k++, pos++, alpha++, show++, j++) {
-            if (j >= 18) {
-                j = 0;
-            }
-            if (j == 0 || SKIP(j, *pflags)) continue;
-            o = b->a148[i][j];
-            o->f50 = *pos;
-            o->f58 = o->f54;
-            o->f60 = (o->f5C & ~0xFF) + *alpha;
-            o->f24 = o->f28 = 4;
-            o->f8 |= 6;
-            if (*show != 0) {
-                o->f4 &= ~0x10000;
-            } else {
-                o->f4 |= 0x10000;
-            }
-        }
+        if (SLOT_HIDDEN(i, UNLOCKS)) continue;
+        placeSlots(b->a148[i], arg1, tbl);
     }
-    j = arg1;
-    pos = tbl->unkD84;
-    alpha = tbl->unkDCC;
-    show = tbl->unkE14;
-    for (k = 0; k < 18; k++, pos++, alpha++, show++, j++) {
-        if (j >= 18) {
-            j = 0;
-        }
-        if (j == 0 || SKIP(j, *pflags)) continue;
-        o = b->aD4[j];
-        o->f50 = *pos;
-        o->f58 = o->f54;
-        o->f60 = (o->f5C & ~0xFF) + *alpha;
-        o->f24 = o->f28 = 4;
-        o->f8 |= 6;
-        if (*show != 0) {
-            o->f4 &= ~0x10000;
-        } else {
-            o->f4 |= 0x10000;
-        }
-    }
+    placeSlots(b->aD4, arg1, tbl);
     return 0;
-#undef SKIP
-#undef FLAGS
 }
 
 s32 fn_80064130(s32 arg0) {
