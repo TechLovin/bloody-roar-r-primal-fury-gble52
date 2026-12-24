@@ -1773,6 +1773,7 @@ static inline void RawBlock(BasisCtx *ctx, u8 *dst, s32 stride, s32 plane) {
 
 /* 4x4 block made of one basis from the nest */
 static inline void SingleBasisBlock(BasisCtx *ctx, u8 *dst, s32 stride, u8 value, s32 plane) {
+    u8 *table = lbl_801FCE08;
     s32 sum[16];
     s32 dc;
     u8 shift = ctx->dcShift;
