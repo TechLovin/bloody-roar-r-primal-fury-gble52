@@ -79,9 +79,11 @@ void Decode(u8 *s, u8 *d) {
 }
 
 void ReadROM(s32, s32, s32);
-static inline u32 GetFontSize(u8 *buf) {
-    if (buf[0] == 'Y' && buf[1] == 'a' && buf[2] == 'y') {
-        return *(u32 *)(buf + 0x4);
+static inline u32 GetFontSize(void *buf) {
+    u8 *p = buf;
+
+    if (p[0] == 'Y' && p[1] == 'a' && p[2] == 'y') {
+        return *(u32 *)(p + 0x4);
     }
     return 0;
 }
@@ -169,32 +171,26 @@ u32 OSLoadFont(u8 *fontData, u8 *temp) {
     extern s32 lbl_801FF974;
     extern u8 *lbl_801FF978;
     extern s32 lbl_801FF97C;
+    FontHdr2 *font;
     u32 size;
     s32 idx;
+    u8 *imageSrc;
     s32 sheet;
     s32 num;
     s32 row;
     s32 column;
     s32 y;
-    u8 *imageSrc;
     u8 *src;
 
     lbl_801FF974 = 0;
-    if (OSGetFontEncode() == 1) {
-        ReadROM((s32)temp, 0x4D000, 0x1AFF00);
-    } else {
-        ReadROM((s32)temp, 0x3000, 0x1FCF00);
-    }
-    if (temp[0] == 'Y' && temp[1] == 'a' && temp[2] == 'y') {
-        size = *(u32 *)(temp + 4);
-    } else {
-        size = 0;
-    }
+    ReadFont(temp);
+    size = GetFontSize(temp);
     if (size != 0) {
         Decode(temp, fontData);
-        lbl_801FF970 = (FontHdr2 *)fontData;
-        lbl_801FF978 = (u8 *)lbl_801FF970 + lbl_801FF970->w22;
-        lbl_801FF97C = lbl_801FF970->w1A * lbl_801FF970->w1C;
+        font = (FontHdr2 *)fontData;
+        lbl_801FF970 = font;
+        lbl_801FF978 = (u8 *)font + font->w22;
+        lbl_801FF97C = font->w1A * font->w1C;
         if (OSGetFontEncode() == 1) {
             u16 image[4] = { 0x2ABE, 0x003D, 0x003D, 0x003D };
 
