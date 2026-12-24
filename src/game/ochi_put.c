@@ -1046,8 +1046,8 @@ static inline f32 debugCam_getDistance(DebugCam *cam) {
 static inline void debugCam_getRight(DebugCam *cam, V3_92294 *right) {
     void PSVECSubtract(void *, void *, void *);
     void PSVECCrossProduct(void *, void *, void *);
-    V3_92294 dir;
     V3_92294 up;
+    V3_92294 dir;
     PSVECSubtract(&cam->interest, &cam->eye, &dir);
     PSVECNormalize(&dir, &dir);
     fn_80091F30((s32)cam, &up);
@@ -1089,118 +1089,73 @@ static inline void debugCam_pan(DebugCam *cam, f32 dx, f32 dy) {
 }
 
 void fn_80092444(s32 arg0) {
-    typedef struct { f32 x, y, z; } V3f;
     extern s32 lbl_801FF680;
-    extern u8 lbl_801A8C74[];
-    extern V3f lbl_80179D7C, lbl_80179D88;
-    extern char lbl_80188DE0[];
+    extern V3_92294 lbl_80179D7C, lbl_80179D88;
     extern char lbl_801FEB08[], lbl_801FEB0C[];
-    extern f32 lbl_80200EB4, lbl_80200EB8, lbl_80200ECC, lbl_80200F08, lbl_80200F14, lbl_80200F18, lbl_80200F1C, lbl_80200F20, lbl_80200F24, lbl_80200F28, lbl_80200F2C, lbl_80200F30, lbl_80200F34, lbl_80200F38, lbl_80200F3C;
-    f32 acosf(void);
-    f32 tanf(f32);
-    void PSVECAdd(void *, void *, void *);
-    void PSVECSubtract(void *, void *, void *);
-    void PSVECScale(void *, void *, f32);
-    void PSVECNormalize(void *, void *);
-    f32 PSVECMag(void *);
-    void PSVECDotProduct(void *, void *);
+    f32 acosf(f32);
+    f32 PSVECDotProduct(void *, void *);
     void PSVECCrossProduct(void *, void *, void *);
     void HSD_CObjGetEyeVector(s32, void *);
-    void HSD_CObjGetEyePosition(s32, void *);
-    void HSD_CObjGetInterest(s32, void *);
-    f32 HSD_CObjGetFov(s32);
-    f32 fn_801446C4(s32);
-    f32 *HSD_CObjGetInvViewingMtxPtr(s32);
     char *strs = lbl_80188DE0;
-    u8 *st;
-    s32 cam;
-    V3f v1, v2, v3, v4, v5, v6, v7, v8, v9, v10, v11, v12, v13;
-    f32 f29, f30, f31;
-#define SX (*(f32 *)(lbl_801A8C74 + 0xC))
-#define SY (*(f32 *)(lbl_801A8C74 + 0x10))
-    st = *(u8 **)(arg0 + 0x2C);
-    cam = *(s32 *)(arg0 + 0x28);
+    DebugCam *st;
+    s32 cobj;
+    V3_92294 v;
+    V3_92294 axisY;
+    V3_92294 w;
+    V3_92294 axisX;
+    f32 angle;
+    f32 fov;
+    f32 *mtx;
+#define STICK_X (*(f32 *)(lbl_801A8C74 + 0xC))
+#define STICK_Y (*(f32 *)(lbl_801A8C74 + 0x10))
+    st = *(DebugCam **)(arg0 + 0x2C);
+    cobj = *(s32 *)(arg0 + 0x28);
     if (lbl_801FF680 != -1 && lbl_801FF680 >= -1 && lbl_801FF680 < 4) {
-        if (*(u32 *)(lbl_801A8C74 + 0x28) & 1) (*(s16 *)(st + 4))--;
-        if (*(u32 *)(lbl_801A8C74 + 0x28) & 2) (*(s16 *)(st + 4))++;
-        if (*(s16 *)(st + 4) < 0) *(s16 *)(st + 4) = 6;
-        if (*(s16 *)(st + 4) > 6) *(s16 *)(st + 4) = 0;
+        if (*(u32 *)(lbl_801A8C74 + 0x28) & 1) st->mode--;
+        if (*(u32 *)(lbl_801A8C74 + 0x28) & 2) st->mode++;
+        if (st->mode < 0) st->mode = 6;
+        if (st->mode > 6) st->mode = 0;
     }
-    switch (*(s16 *)(st + 4)) {
+    switch (st->mode) {
     case 0:
         break;
     case 1:
-        fn_8009210C((s32)st, SX, SY);
-        f30 = *(f32 *)(lbl_801A8C74 + 0x18) - *(f32 *)(lbl_801A8C74 + 0x14);
-        if (lbl_80200EB8 != f30) {
-            PSVECSubtract(st + 0x14, st + 8, &v1);
-            PSVECNormalize(&v1, &v1);
-            PSVECSubtract(st + 0x14, st + 8, &v2);
-            f31 = PSVECMag(&v2);
-            PSVECScale(&v1, &v1, f31 * (lbl_80200ECC - lbl_80200F18 * f30));
-            PSVECSubtract(st + 0x14, &v1, st + 8);
-        }
+        fn_8009210C((s32)st, STICK_X, STICK_Y);
+        debugCam_zoom(st, *(f32 *)(lbl_801A8C74 + 0x18) - *(f32 *)(lbl_801A8C74 + 0x14));
         break;
     case 2:
-        f29 = SX;
-        f30 = SY;
-        if (lbl_80200EB8 != f29 || lbl_80200EB8 != f30) {
-            PSVECSubtract(st + 0x14, st + 8, &v3);
-            PSVECNormalize(&v3, &v3);
-            fn_80091F30((s32)st, &v4);
-            PSVECCrossProduct(&v4, &v3, &v5);
-            PSVECNormalize(&v5, &v5);
-            fn_80091F30((s32)st, &v6);
-            PSVECSubtract(st + 0x14, st + 8, &v7);
-            f31 = PSVECMag(&v7);
-            f31 = f31 * tanf(lbl_80200F14 * *(f32 *)(st + 0x24) * lbl_80200F1C);
-            f31 = lbl_80200F28 * (lbl_80200F2C * f31);
-            PSVECScale(&v5, &v5, f31 * -f29);
-            PSVECScale(&v6, &v6, f31 * f30);
-            PSVECAdd(st + 0x14, &v5, st + 0x14);
-            PSVECAdd(st + 0x14, &v6, st + 0x14);
-            PSVECAdd(st + 8, &v5, st + 8);
-            PSVECAdd(st + 8, &v6, st + 8);
-        }
+        debugCam_pan(st, STICK_X, STICK_Y);
         break;
     case 3:
-        f29 = SY;
-        if (lbl_80200EB8 != f29) {
-            PSVECSubtract(st + 0x14, st + 8, &v8);
-            PSVECNormalize(&v8, &v8);
-            PSVECSubtract(st + 0x14, st + 8, &v9);
-            f31 = PSVECMag(&v9);
-            PSVECScale(&v8, &v8, f31 * (lbl_80200ECC - lbl_80200F18 * f29));
-            PSVECSubtract(st + 0x14, &v8, st + 8);
-        }
+        debugCam_zoom(st, STICK_Y);
         break;
     case 4:
-        if (lbl_80200EB8 != SY) {
-            *(f32 *)(st + 0x24) = lbl_80200F1C * -SY + *(f32 *)(st + 0x24);
-            if (*(f32 *)(st + 0x24) < lbl_80200F20) *(f32 *)(st + 0x24) = lbl_80200F20;
-            if (*(f32 *)(st + 0x24) > lbl_80200F24) *(f32 *)(st + 0x24) = lbl_80200F24;
+        if (0.0f != STICK_Y) {
+            st->fov = 0.5f * -STICK_Y + st->fov;
+            if (st->fov < 3.0f) st->fov = 3.0f;
+            if (st->fov > 160.0f) st->fov = 160.0f;
         }
         break;
     case 5:
-        if (lbl_80200EB8 != SX) {
-            *(f32 *)(st + 0x28) = lbl_80200F30 * -SX + *(f32 *)(st + 0x28);
+        if (0.0f != STICK_X) {
+            st->roll = 0.02617993950843811f * -STICK_X + st->roll;
         }
         break;
     case 6:
-        if (lbl_80200EB8 != SX || lbl_80200EB8 != SY) {
-            *(f32 *)(st + 8) = lbl_80200EB8;
-            *(f32 *)(st + 0xC) = lbl_80200EB4;
-            *(f32 *)(st + 0x10) = lbl_80200F34;
-            *(f32 *)(st + 0x14) = lbl_80200EB8;
-            *(f32 *)(st + 0x18) = lbl_80200EB4;
-            *(f32 *)(st + 0x1C) = lbl_80200EB8;
-            *(f32 *)(st + 0x24) = lbl_80200F34;
-            *(f32 *)(st + 0x28) = lbl_80200EB8;
+        if (0.0f != STICK_X || 0.0f != STICK_Y) {
+            st->eye.x = 0.0f;
+            st->eye.y = 10.0f;
+            st->eye.z = 40.0f;
+            st->interest.x = 0.0f;
+            st->interest.y = 10.0f;
+            st->interest.z = 0.0f;
+            st->fov = 40.0f;
+            st->roll = 0.0f;
         }
         break;
     }
-    fn_80092294(cam, (f32 *)st);
-    switch (*(s16 *)(st + 4)) {
+    fn_80092294(cobj, (f32 *)st);
+    switch (st->mode) {
     case 0: break;
     case 1: fn_80008924(strs + 0x7C); break;
     case 2: fn_80008924(strs + 0x8C); break;
@@ -1209,28 +1164,24 @@ void fn_80092444(s32 arg0) {
     case 5: fn_80008924(strs + 0xC0); break;
     case 6: fn_80008924(strs + 0xD0); break;
     }
-    if (*(s16 *)(st + 4) != 0) {
-        v10 = lbl_80179D7C;
-        v11 = lbl_80179D88;
-        HSD_CObjGetEyeVector(cam, &v12);
-        PSVECDotProduct(&v12, &v10);
-        f30 = lbl_80200F08 * acosf() - lbl_80200F38;
-        PSVECCrossProduct(&v10, &v12, &v13);
-        PSVECNormalize(&v13, &v13);
-        PSVECDotProduct(&v13, &v11);
-        acosf();
-        HSD_CObjGetEyePosition(cam, &v13);
+    if (st->mode != 0) {
+        axisY = lbl_80179D7C;
+        axisX = lbl_80179D88;
+        HSD_CObjGetEyeVector(cobj, &v);
+        angle = 57.295780181884766f * acosf(PSVECDotProduct(&v, &axisY)) - 90.0f;
+        PSVECCrossProduct(&axisY, &v, &w);
+        PSVECNormalize(&w, &w);
+        acosf(PSVECDotProduct(&w, &axisX));
+        HSD_CObjGetEyePosition(cobj, &w.x);
         fn_80008924(lbl_801FEB08);
-        fn_80008924(strs + 0xE0, v13.x, v13.y, v13.z);
-        HSD_CObjGetInterest(cam, &v13);
+        fn_80008924(strs + 0xE0, w.x, w.y, w.z);
+        HSD_CObjGetInterest(cobj, &w.x);
         fn_80008924(lbl_801FEB0C);
-        fn_80008924(strs + 0xE0, v13.x, v13.y, v13.z);
-        f29 = HSD_CObjGetFov(cam);
-        fn_80008924(strs + 0xF8, f29, lbl_80200F08 * fn_801446C4(cam));
-        {
-            f32 *q = HSD_CObjGetInvViewingMtxPtr(cam);
-            fn_80008924(strs + 0x10C, f30, lbl_80200F3C * (f32)(-fn_80006854(q[8], q[10])));
-        }
+        fn_80008924(strs + 0xE0, w.x, w.y, w.z);
+        fov = HSD_CObjGetFov(cobj);
+        fn_80008924(strs + 0xF8, fov, 57.295780181884766f * fn_801446C4(cobj));
+        mtx = HSD_CObjGetInvViewingMtxPtr(cobj);
+        fn_80008924(strs + 0x10C, angle, 0.0054931640625f * -fn_80006854(mtx[8], mtx[10]));
     }
 }
 
