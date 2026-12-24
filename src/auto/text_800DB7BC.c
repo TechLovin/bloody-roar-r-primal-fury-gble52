@@ -3420,21 +3420,16 @@ extern f32 lbl_802014F8;
 f32 fn_800E3468(char *arg0, f32 *arg1, char *arg2) {
     f32 m[3][4];
     f32 v[3];
-    u32 z;
-    s16 x;
-    s16 y;
-    s16 px;
-    s16 py;
-    s32 i;
-    u32 ref;
+    f32 res = 1.0f;
+    s16 x = *(f32 *)(arg0 + 0x30);
+    s16 y = *(f32 *)(arg0 + 0x34);
+    u32 ref = 16777215.0f * *(f32 *)(arg0 + 0x38);
     f32 len;
-    f32 res;
     f32 r;
+    s32 i;
+    s32 ang;
+    u32 z;
 
-    res = 1.0f;
-    x = *(f32 *)(arg0 + 0x30);
-    y = *(f32 *)(arg0 + 0x34);
-    ref = 16777215.0f * *(f32 *)(arg0 + 0x38);
     HSD_CObjGetViewingMtx(arg2, m);
     v[0] = v[2] = 0.0f;
     v[1] = *(f32 *)(arg0 + 0x3C);
@@ -3453,8 +3448,11 @@ f32 fn_800E3468(char *arg0, f32 *arg1, char *arg2) {
     }
     r = len / 2.0f;
     for (i = 0; i < 4; i++) {
-        px = x + (s16)(r * tblCos(i * 0x4000 + 0x2000));
-        py = y + (s16)(r * tblSin(i * 0x4000 + 0x2000));
+        s16 px;
+        s16 py;
+        ang = i * 0x4000 + 0x2000;
+        px = x + (s16)(r * lbl_801FF46C[(((ang + 2) >> 2) + 0x1000) & 0x3FFF]);
+        py = y + (s16)(r * lbl_801FF46C[((ang + 2) >> 2) & 0x3FFF]);
         if (px < *(f32 *)(arg2 + 0xC) || px > *(f32 *)(arg2 + 0x10) || py < *(f32 *)(arg2 + 0x14) || py > *(f32 *)(arg2 + 0x18)) {
             res -= 0.075f;
         } else {
@@ -3465,8 +3463,11 @@ f32 fn_800E3468(char *arg0, f32 *arg1, char *arg2) {
         }
     }
     for (i = 0; i < 8; i++) {
-        px = x + (s16)(len * tblCos(i * 0x2000));
-        py = y + (s16)(len * tblSin(i * 0x2000));
+        s16 px;
+        s16 py;
+        ang = i * 0x2000;
+        px = x + (s16)(len * lbl_801FF46C[(((ang + 2) >> 2) + 0x1000) & 0x3FFF]);
+        py = y + (s16)(len * lbl_801FF46C[((ang + 2) >> 2) & 0x3FFF]);
         if (px < *(f32 *)(arg2 + 0xC) || px > *(f32 *)(arg2 + 0x10) || py < *(f32 *)(arg2 + 0x14) || py > *(f32 *)(arg2 + 0x18)) {
             res -= 0.075f;
         } else {
