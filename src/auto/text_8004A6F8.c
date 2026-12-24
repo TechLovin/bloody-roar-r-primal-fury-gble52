@@ -2164,7 +2164,7 @@ static inline void fn_80051A00_chars(int *p, s32 arg1, char *b) {
 
 static inline void fn_80051A00_stages(int *p, char *b) {
     extern void fn_800A76F0(s32, s32);
-    int i;
+    int j, i;
     fn_800A76F0(0x190, 0x64);
     fn_8005172C(12, 12, -1, (s32)(b + 0x1E8));
     fn_800A76F0(0x190, 0x96);
