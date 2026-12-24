@@ -229,9 +229,14 @@ static inline u8 *Pool800A5C_alloc(Pool800A5C *p) {
 }
 
 void fn_800B7A10(f32 *out, f32 *in);
-typedef union { u8 u8; u16 u16; u32 u32; f32 f32; } GXWGPipeF;
+typedef union { u8 u8; u16 u16; s16 s16; u32 u32; f32 f32; } GXWGPipeF;
 extern volatile GXWGPipeF GXWGFifoF : 0xCC008000;
 extern f32 lbl_8020114C;
+
+static inline void GXPosition2s16_(s16 x, s16 y) {
+    GXWGFifoF.s16 = x;
+    GXWGFifoF.s16 = y;
+}
 
 static inline void GXPosition3f32_(f32 x, f32 y, f32 z) {
     GXWGFifoF.f32 = x;
@@ -1593,10 +1598,8 @@ void fn_800A6224(void *arg0, u32 arg1) {
     f32 sp24[3][4];
     SprGroup *grp;
     SprFrame *frm;
-    SprUV *uv;
     s16 x, y;
     s16 w, h;
-    s16 fw, fh;
     f32 u0, v0, u1, v1, u2, v2, u3, v3;
     u32 color;
 
@@ -1614,14 +1617,12 @@ void fn_800A6224(void *arg0, u32 arg1) {
         frm = *(SprFrame **)((u8 *)grp + x * 4 + 4);
     }
     if (obj->w == 0 && grp != NULL) {
-        fw = frm->w;
-        w = fw << 5;
+        w = (s16)frm->w << 5;
     } else {
         w = obj->w << 5;
     }
     if (obj->h == 0 && grp != NULL) {
-        fh = frm->h;
-        h = fh << 5;
+        h = (s16)frm->h << 5;
     } else {
         h = obj->h << 5;
     }
@@ -1667,14 +1668,14 @@ void fn_800A6224(void *arg0, u32 arg1) {
             w = x + w;
             h = y + h;
         } else {
-            x = y = 0;
+            y = 0;
+            x = 0;
         }
-        uv = obj->uv;
-        if ((obj->flags & 0x1000) && uv != NULL) {
-            u0 = uv->u0; v0 = uv->v0;
-            u1 = uv->u1; v1 = uv->v1;
-            u2 = uv->u2; v2 = uv->v2;
-            u3 = uv->u3; v3 = uv->v3;
+        if ((obj->flags & 0x1000) && obj->uv != NULL) {
+            u0 = obj->uv->u0; v0 = obj->uv->v0;
+            u1 = obj->uv->u1; v1 = obj->uv->v1;
+            u2 = obj->uv->u2; v2 = obj->uv->v2;
+            u3 = obj->uv->u3; v3 = obj->uv->v3;
         } else {
             u0 = lbl_8020114C;
             u1 = lbl_80201160;
@@ -1686,27 +1687,19 @@ void fn_800A6224(void *arg0, u32 arg1) {
             v3 = u1;
         }
         GXBegin(0x80, 0, 4);
-        FIFO_S16 = x;
-        FIFO_S16 = y;
+        GXPosition2s16_(x, y);
         color = obj->color;
-        FIFO_U32 = color;
-        FIFO_F32 = u0;
-        FIFO_F32 = v0;
-        FIFO_S16 = w;
-        FIFO_S16 = y;
-        FIFO_U32 = color;
-        FIFO_F32 = u1;
-        FIFO_F32 = v1;
-        FIFO_S16 = w;
-        FIFO_S16 = h;
-        FIFO_U32 = color;
-        FIFO_F32 = u2;
-        FIFO_F32 = v2;
-        FIFO_S16 = x;
-        FIFO_S16 = h;
-        FIFO_U32 = color;
-        FIFO_F32 = u3;
-        FIFO_F32 = v3;
+        GXColor1u32_(color);
+        GXTexCoord2f32_(u0, v0);
+        GXPosition2s16_(w, y);
+        GXColor1u32_(color);
+        GXTexCoord2f32_(u1, v1);
+        GXPosition2s16_(w, h);
+        GXColor1u32_(color);
+        GXTexCoord2f32_(u2, v2);
+        GXPosition2s16_(x, h);
+        GXColor1u32_(color);
+        GXTexCoord2f32_(u3, v3);
     }
 }
 
@@ -3532,16 +3525,14 @@ void fn_800AB7C4(f32 *p, f32 *q, s32 arg2, s32 arg3, s8 arg4, s32 arg5) {
 void fn_800AB8D0(f32 *verts, u32 *colors, u16 count, u8 type, u16 flags) {
     extern Pool800AB8D0 lbl_801AEEC0;
     extern Obj800AB8D0 *fn_800AB49C();
+    u32 *curp = &lbl_801AEEC0.cur;
     Pool800AB8D0 *pool = &lbl_801AEEC0;
-    u32 *curp;
     Obj800AB8D0 *o;
-    u32 n;
     u32 i;
     o = fn_800AB49C(2);
     if (o != NULL) {
         if (flags & 0x200) {
-            n = count;
-            curp = &pool->cur;
+            u32 n = count;
             o->v8 = Pool800AB8D0_alloc(pool, curp, n * 12);
             if (o->v8 == NULL) {
                 o->active = 0;
