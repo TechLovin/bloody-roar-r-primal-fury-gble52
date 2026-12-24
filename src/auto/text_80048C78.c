@@ -280,17 +280,17 @@ static inline u32 isLandingHit(u32 flags) {
     return !(flags & 0x4000) && (flags & 0x8000);
 }
 
-static inline void normalizeVec(f32 *dst, f32 *src) {
+static inline void normalizeVec(ShardVec *dst, ShardVec *src) {
     f32 len = PSVECMag(src);
     if (0.0f != len) {
         f32 scale = 1.0f / len;
-        dst[0] = src[0] * scale;
-        dst[1] = src[1] * scale;
-        dst[2] = src[2] * scale;
+        dst->x = src->x * scale;
+        dst->y = src->y * scale;
+        dst->z = src->z * scale;
     }
 }
 
-s32 fn_800492D4(char *arg0, u32 arg1) {
+s32 fn_800492D4(ShardWork *work, u32 arg1) {
     extern u32 lbl_8019A858[];
     extern void HSD_JObjClearFlags(void *, s32);
     extern void HSD_JObjSetFlags(void *, s32);
@@ -307,7 +307,6 @@ s32 fn_800492D4(char *arg0, u32 arg1) {
     extern void fn_80008544(s32, s32, s32);
     extern void fn_800085D0(void *);
     extern void fn_80011750(void *);
-    ShardWork *work = (ShardWork *)arg0;
     f32 mtx[3][4];
     f32 w[3];
     f32 v[3];
@@ -317,6 +316,7 @@ s32 fn_800492D4(char *arg0, u32 arg1) {
     s32 n;
     u8 *bone;
     u32 flags;
+    s32 state;
 
     if (arg1 != 0) {
         if (arg1 & 1) {
@@ -329,7 +329,8 @@ s32 fn_800492D4(char *arg0, u32 arg1) {
         }
         return 0;
     }
-    switch (work->state) {
+    state = work->state;
+    switch (state) {
     case 0:
         work->state++;
     case 1:
@@ -362,9 +363,16 @@ s32 fn_800492D4(char *arg0, u32 arg1) {
                             }
                         }
                         if (!isLandingHit(flags)) {
+                            f32 len;
                             fn_80017730((LstHead *)&((ShardHitWork *)lbl_801AA480)->unk18);
                             PSMTXInverse(first + 0x44, mtx);
-                            normalizeVec(v, ((ShardGame *)lbl_801A8D78)->unkF60);
+                            len = PSVECMag(((ShardGame *)lbl_801A8D78)->unkF60);
+                            if (0.0f != len) {
+                                len = 1.0f / len;
+                                v[0] = ((ShardGame *)lbl_801A8D78)->unkF60[0] * len;
+                                v[1] = ((ShardGame *)lbl_801A8D78)->unkF60[1] * len;
+                                v[2] = ((ShardGame *)lbl_801A8D78)->unkF60[2] * len;
+                            }
                             PSMTXMultVecSR(mtx, ((ShardGame *)lbl_801A8D78)->unkF60, w);
                             PSMTXMultVecSR(mtx, v, v);
                             fn_80006D40(&work->vel[n].x, v, 0.2f);
