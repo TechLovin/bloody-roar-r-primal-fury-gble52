@@ -72,7 +72,7 @@ static inline int p_class(float x) {
 static inline float log2_inline(float x, const float *tbl) {
     union Log2Bits { float f; int s; } b;
     struct Log2Coef { float a, b; } t;
-    int pad;
+    int pad[1];
     union Log2Bits c;
     int e, i, m;
     float d;
@@ -143,11 +143,11 @@ f64 fn_800F06AC(f64 x) {
 
 float powf(float x, float y) {
     const float *tbl = lbl_8017ADC8;
-    if (x > lbl_80201768) {
+    if (x > 0.0f) {
         return exp2_inline(y * log2_inline(x, tbl), tbl);
     }
-    if (x < lbl_80201768) {
-        if (y - (float)(int)y != lbl_80201768) return lbl_80201764;
+    if (x < 0.0f) {
+        if (y - (float)(int)y != 0.0f) return lbl_80201764;
         if (((int)y % 2) != 0) {
             return -exp2_inline(y * log2_inline(-x, tbl), tbl);
         }
@@ -156,18 +156,18 @@ float powf(float x, float y) {
     if (p_class(x) == 1) return x;
     switch (p_class(y)) {
     case 3:
-        return lbl_80201778;
+        return 1.0f;
     case 1:
     case 2:
         return lbl_80201764;
     case 4:
     case 5:
-        if (y < lbl_80201768) {
-            if (lbl_8020177C == x) return -lbl_80201760;
+        if (y < 0.0f) {
+            if (-0.0f == x) return -lbl_80201760;
             return lbl_80201760;
         }
     }
-    return lbl_80201768;
+    return 0.0f;
 }
 
 f32 expf(f32 x) {
