@@ -62,6 +62,32 @@ typedef struct BoneSlot {
     s32 w7C[1];
     u8 pad80[0x80 - 0x80];
 } BoneSlot;
+typedef struct Vec4F { f32 x, y, z, w; } Vec4F;
+typedef struct HitEnt {
+    u32 type;
+    s32 mtx;
+    s32 bone;
+    s32 mtx2;
+    Vec4F f10;
+    Vec4F f20;
+    Vec4F f30;
+} HitEnt;
+typedef struct BoneModel {
+    u8 pad0[0x34];
+    s32 count;
+    B8288Ent *ents;
+    u8 pad3C[0xC4];
+    BoneSlot *slots;
+    G16 *hits[2];
+} BoneModel;
+
+static inline void Vec4Set(Vec4F *v, f32 x, f32 y, f32 z, f32 w) {
+    v->x = x;
+    v->y = y;
+    v->z = z;
+    v->w = w;
+}
+
 typedef struct Unk911F8 { struct Unk911F8 *prev; struct Unk911F8 *next; s32 a; u32 flags; s32 (*cb)(void); } Unk911F8;
 extern char lbl_801AA480[];
 void fn_800B7170(s32 *arg0);
