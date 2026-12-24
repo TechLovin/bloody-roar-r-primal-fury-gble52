@@ -872,7 +872,7 @@ s32 HSD_TExpSimplify(s32 arg0) {
     if (HSD_TExpGetType() != 1) {
         return 0;
     }
-    if (SimplifySrc(self) != 0) {
+    if (SimplifySrc((Hold5 *)self) != 0) {
         var_r30 = 1;
     }
     if (SimplifyThis(self) != 0) {
