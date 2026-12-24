@@ -544,7 +544,7 @@ static inline void dispPointAppSRT(HSD_Particle *p) {
     u8 size;
 
     setCurrentMtx(3);
-    updateAppSRT(p, m, &scale);
+    UPDATE_APPSRT(p, m, scale);
     x = p->appsrt->mmtx[0][0] * p->pos.x + p->appsrt->mmtx[0][1] * p->pos.y + p->appsrt->mmtx[0][2] * p->pos.z + p->appsrt->mmtx[0][3];
     y = p->appsrt->mmtx[1][0] * p->pos.x + p->appsrt->mmtx[1][1] * p->pos.y + p->appsrt->mmtx[1][2] * p->pos.z + p->appsrt->mmtx[1][3];
     z = p->appsrt->mmtx[2][0] * p->pos.x + p->appsrt->mmtx[2][1] * p->pos.y + p->appsrt->mmtx[2][2] * p->pos.z + p->appsrt->mmtx[2][3];
