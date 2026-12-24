@@ -74,10 +74,10 @@ static inline s32 findEditEntry(St80026 *s, u32 *arg0) {
     extern s32 lbl_801FDE9C;
     s32 i;
     if (lbl_801FDE9C >= 0 && (s->fC & 2)) {
-        u32 *q = (u32 *)s;
+        u32 *list = (u32 *)s->w;
         s->fC |= 4;
-        for (i = 0; i < s->f18; i++, q++) {
-            if (q[8] == (u32)arg0) {
+        for (i = 0; i < s->f18; i++) {
+            if (list[i] == (u32)arg0) {
                 return i + 1;
             }
         }
