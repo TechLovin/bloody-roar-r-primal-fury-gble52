@@ -286,7 +286,7 @@ s32 fn_80048C78(ShardOwner *owner, ShardParam *param, s32 type) {
             work->vel[n].x = 0.0f;
             work->vel[n].y = 0.0f;
             work->vel[n].z = 0.0f;
-            len = limitShardDist(len);
+            len = limitDist(len, 30.0f);
             initShardVel(work, n, type, len);
             work->gravity[n] = -(0.05 + (0.5 / 30.0) * (30.0 - len));
             work->rotX[n] = 2.0f + (3.0f * (f32)(s32)HSD_Rand()) / 65536.0f;
