@@ -136,6 +136,11 @@ void **fn_80170A94(void **arg0, s32 arg1) {
 extern u32 lbl_801FCD48[];
 typedef struct SortNode { struct SortNode *next; u32 flags; } SortNode;
 typedef struct SortBucket { SortNode *head; SortNode **tail; } SortBucket;
+typedef struct SortLists {
+    s32 dirty[16];
+    SortNode *tail[16];
+    SortNode *head[16];
+} SortLists;
 void fn_80170B7C(u32 *arg0, u32 *arg1) {
     u32 *t = lbl_801FCD48;
     char *s = lbl_801A84F0;
