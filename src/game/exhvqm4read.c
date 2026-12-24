@@ -9,6 +9,8 @@ static inline void cp8003F018(u32 n, void *src, void *dst) {
     memcpy(dst, src, n);
 }
 
+#define ROUND_UP_32(x) (((x) + 0x1F) & ~0x1F)
+
 /* Read thread, its stack and its two message queues with their buffers. */
 static u8 lbl_801CA390[0x310];
 static u8 lbl_801CA6A0[0x2000];
@@ -415,7 +417,7 @@ u8 *fn_800E97DC(u8 *p, u32 n) {
     extern void fn_801774F8(void *, s32, s32);
     extern void *memset(void *, int, u32);
     u8 sp10[4];
-    u32 c, a, b, total, d, size;
+    u32 a, b, c, total, d, size;
     s32 cur;
     u32 i;
 
@@ -449,10 +451,10 @@ u8 *fn_800E97DC(u8 *p, u32 n) {
     if (*(u8 *)(p + 0x3C) != 0) {
         *(u16 *)(p + 0x162) |= 8;
     }
-    c = ((((s32)(*(u16 *)(p + 0x150) * *(u16 *)(p + 0x152)) / 2) * 3) + 0x1F) & ~0x1F;
     a = (n * 0x10 + 0x1F) & ~0x1F;
     b = (n * 4 + 0x1F) & ~0x1F;
-    total = a + b + c * n;
+    c = ((((s32)(*(u16 *)(p + 0x150) * *(u16 *)(p + 0x152)) / 2) * 3) + 0x1F) & ~0x1F;
+    total = c * n + (a + b);
     if (*(u32 *)(p + 0x28) > *(u32 *)(p + 0x30)) {
         d = (*(u32 *)(p + 0x28) + 0x1F) & ~0x1F;
     } else {
@@ -484,10 +486,8 @@ u8 *fn_800E97DC(u8 *p, u32 n) {
     *(u32 *)(p + 0x108) = *(u32 *)(p + 0x104);
     *(u32 *)(p + 0x10C) = *(u32 *)(p + 0x110) - 0x780;
     memset(*(void **)(p + 0x104), 0, size);
-    *(u32 *)(p + 0xE8) = *(u32 *)(p + 0x104);
-    *(u32 *)(p + 0xD0) = *(u32 *)(p + 0x104);
-    *(u32 *)(p + 0xEC) = *(u32 *)(p + 0x110);
-    *(u32 *)(p + 0xD4) = *(u32 *)(p + 0x110);
+    *(u32 *)(p + 0xD0) = *(u32 *)(p + 0xE8) = *(u32 *)(p + 0x104);
+    *(u32 *)(p + 0xD4) = *(u32 *)(p + 0xEC) = *(u32 *)(p + 0x110);
     *(u32 *)(p + 0xF8) = *(u32 *)(p + 0x110);
     *(u16 *)(p + 0x15E) = 0;
     *(u16 *)(p + 0x160) = 0;
