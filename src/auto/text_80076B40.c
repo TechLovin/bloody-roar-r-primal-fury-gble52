@@ -4,9 +4,32 @@
 #define F8 ((w >> 8) & 0xFF)
 
 typedef struct ScrMat {
-    u8 pad0[0x10];
+    u32 flags;
+    u32 unk4;
+    u8 pad8[8];
     s32 unk10;
-    u8 pad14[0x6C];
+    u8 pad14[0x10];
+    f32 unk24;
+    f32 unk28;
+    f32 unk2C;
+    f32 unk30;
+    f32 unk34;
+    f32 unk38;
+    f32 unk3C;
+    u8 pad40[0x1A];
+    s16 unk5A;
+    s16 unk5C;
+    s16 unk5E;
+    s16 unk60;
+    s16 unk62;
+    s16 unk64;
+    s16 unk66;
+    s16 unk68;
+    s16 unk6A;
+    u8 pad6C[4];
+    f32 unk70;
+    u8 pad74[8];
+    f32 *unk7C;
 } ScrMat;
 
 typedef struct ScrJoint {
