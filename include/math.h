@@ -103,5 +103,43 @@ float cosf(float x);
 float sinf(float x);
 void __sinit_trigf_c(void);
 float logf(float);
+float powf(float, float);
+
+extern float __fabsf(float);
+
+static inline float fabsf(float x)
+{
+    return __fabsf(x);
+}
+
+static inline float fmodf(float x, float m)
+{
+    long long i;
+    if (fabsf(m) > fabsf(x)) {
+        return x;
+    }
+    i = x / m;
+    return x - m * (float) i;
+}
+
+#ifdef __MWERKS__
+extern double __frsqrte(double);
+
+static inline float sqrtf(float x)
+{
+    static const double _half = .5;
+    static const double _three = 3.0;
+    volatile float y;
+    if (x > 0.0f) {
+        double guess = __frsqrte((double) x);
+        guess = _half * guess * (_three - guess * guess * x);
+        guess = _half * guess * (_three - guess * guess * x);
+        guess = _half * guess * (_three - guess * guess * x);
+        y = (float) (x * guess);
+        return y;
+    }
+    return x;
+}
+#endif
 
 #endif

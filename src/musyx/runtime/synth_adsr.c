@@ -1,239 +1,219 @@
-/* musyx/runtime/synth_adsr.c: 0x8012E324-0x8012E9D0. MusyX, the sound library; file and function names from the public MusyX source (AxioDL/musyx), whose compiled code matches (docs/library_functions.tsv). */
-#include "common.h"
+#include "musyx/adsr.h"
+#include "musyx/synth_dbtab.h"
 
-void adsrConvertTimeCents(s32 arg0) {
-    M2C_UNK __cvt_fp2unsigned(f32);
-    f32 powf(f32, f32, f32);
-    __cvt_fp2unsigned(1000.0f * powf(2.0f, 1.2715658e-8f * (f32) arg0, 1.2715658e-8f));
+#include <float.h>
+
+extern float powf(float, float);
+
+static u32 adsrGetIndex(ADSR_VARS *adsr) {
+  s32 i = 193 - ((adsr->currentIndex + 0x8000) >> 16);
+  return i < 0 ? 0 : i;
 }
 
-typedef struct EnvState {
-    u8 type;
-    u8 state;
-    u8 pad2[2];
-    u32 cnt;
-    s32 val;
-    s32 val2;
-    u32 step;
-    u32 a;
-    u32 b;
-    u16 c;
-    u8 pad1e[8];
-    u8 flag;
-} EnvState;
-extern u16 lbl_801A2778[];
-s32 salChangeADSRState(EnvState *p) {
-    s32 ret = 0;
-    s32 i;
-    u32 t;
-    switch (p->type) {
-    case 0:
-        switch (p->state) {
-        case 0:
-            t = p->a;
-            p->cnt = t;
-            if (t != 0) {
-                p->state = 1;
-                p->val = 0;
-                p->step = 0x7FFF0000 / p->a;
-                break;
-            }
-        case 1:
-            t = p->b;
-            p->cnt = t;
-            if (t != 0) {
-                p->state = 2;
-                p->val = 0x7FFF0000;
-                p->step = -((0x7FFF0000 - (p->c << 16)) / p->b);
-                break;
-            }
-        case 2:
-            if (p->c != 0) {
-                p->state = 3;
-                p->val = p->c << 16;
-                p->step = 0;
-                break;
-            }
-        case 4:
-            p->val = 0;
-            ret = 1;
-            break;
-        }
-        break;
-    case 1:
-        switch (p->state) {
-        case 0:
-            t = p->a;
-            p->cnt = t;
-            if (t != 0) {
-                p->state = 1;
-                if (p->flag == 0) {
-                    p->val = 0;
-                    p->step = 0x7FFF0000 / p->cnt;
-                } else {
-                    p->val2 = 0;
-                    p->val = 0;
-                    p->step = 0xC10000 / p->cnt;
-                }
-                break;
-            }
-        case 1:
-            p->cnt = (p->b * ((u32)((0xC1 - p->c) << 16) / 193)) >> 16;
-            if (p->cnt != 0) {
-                p->state = 2;
-                p->val = 0x7FFF0000;
-                p->val2 = 0xC10000;
-                p->step = -((u32)((0xC1 - p->c) << 16) / p->cnt);
-                break;
-            }
-        case 2:
-            if (p->c != 0) {
-                p->state = 3;
-                p->val2 = p->c << 16;
-                i = 0xC1 - ((p->val2 + 0x8000) >> 16);
-                if (i < 0) i = 0;
-                p->val = lbl_801A2778[i] << 16;
-                p->step = 0;
-                break;
-            }
-        case 4:
-            p->val = 0;
-            ret = 1;
-            break;
-        }
-        break;
+u32 adsrConvertTimeCents(s32 tc) { return 1000.f * powf(2.f, 1.2715658e-08f * tc); }
+
+static u32 salChangeADSRState(ADSR_VARS *adsr) {
+  u32 VoiceDone; // r30
+  VoiceDone = FALSE;
+
+  switch (adsr->mode) {
+  case ADSR_MODE_LINEAR:
+    switch (adsr->state) {
+    case ADSR_STATE_START: {
+      if ((adsr->cnt = adsr->data.dls.aTime)) {
+        adsr->state = ADSR_STATE_ATTACK;
+        adsr->currentVolume = 0;
+        adsr->currentDelta = 0x7fff0000 / (adsr->data).dls.aTime;
+        goto done;
+      }
     }
-    return ret;
-}
-
-void adsrSetup(void *arg0) {
-    M2C_UNK salChangeADSRState();
-    M2C_FIELD(arg0, s8 *, 1) = 0;
-    salChangeADSRState();
-}
-
-extern u8 lbl_801A28FC[];
-extern u32 __cvt_fp2unsigned(f32, f32, f32);
-s32 adsrStartRelease(u8 *p, u32 arg1) {
-    f32 f;
-    switch (p[0]) {
-    case 0:
-        p[1] = 4;
-        *(u32 *)(p + 4) = arg1;
-        if (arg1 == 0) {
-            *(u32 *)(p + 4) = 1;
-            *(s32 *)(p + 0x10) = 0;
-            return 1;
-        }
-        *(s32 *)(p + 0x10) = -(*(u32 *)(p + 8) / arg1);
-        break;
-    case 1:
-        if (p[0x26] == 0 && p[1] == 1) {
-            *(s32 *)(p + 0xC) = (0xC1 - lbl_801A28FC[*(s32 *)(p + 8) >> 0x15]) << 0x10;
-        }
-        f = 0.0003238342f * (f32)*(s32 *)(p + 0xC);
-        *(u32 *)(p + 4) = __cvt_fp2unsigned(f * (f32)arg1, f, 0.0003238342f) >> 0xC;
-        p[1] = 4;
-        if (*(u32 *)(p + 4) == 0) {
-            *(u32 *)(p + 4) = 1;
-            *(u32 *)(p + 8) = 0;
-            *(s32 *)(p + 0xC) = 0;
-            *(s32 *)(p + 0x10) = 0;
-            return 1;
-        }
-        *(s32 *)(p + 0x10) = -(*(u32 *)(p + 0xC) / *(u32 *)(p + 4));
-        break;
+    case ADSR_STATE_ATTACK: {
+      if ((adsr->cnt = adsr->data.dls.dTime)) {
+        adsr->state = ADSR_STATE_DECAY;
+        adsr->currentVolume = 0x7fff0000;
+        adsr->currentDelta =
+            -((0x7fff0000 - (adsr->data.dls.sLevel * 0x10000)) / adsr->data.dls.dTime);
+        goto done;
+      }
     }
-    return 0;
-}
-
-s32 adsrRelease(u8 *arg0) {
-    extern s32 adsrStartRelease(u8 *, s32);
-    switch (arg0[0]) {
-    case 0:
-    case 1:
-        return adsrStartRelease(arg0, *(s32 *)(arg0 + 0x20));
+    case ADSR_STATE_DECAY: {
+      if (adsr->data.dls.sLevel != 0) {
+        adsr->state = ADSR_STATE_SUSTAIN;
+        adsr->currentVolume = adsr->data.dls.sLevel << 0x10;
+        adsr->currentDelta = 0;
+        goto done;
+      }
+    }
+    case ADSR_STATE_RELEASE: {
+      break;
+    }
     default:
-        return 0;
+      goto done;
     }
+    adsr->currentVolume = 0;
+    VoiceDone = TRUE;
+    break;
+  case ADSR_MODE_DLS:
+    switch (adsr->state) {
+    case ADSR_STATE_START: {
+      if ((adsr->cnt = adsr->data.dls.aTime)) {
+        adsr->state = ADSR_STATE_ATTACK;
+        if (adsr->data.dls.aMode == 0) {
+          adsr->currentVolume = 0;
+          adsr->currentDelta = 0x7fff0000 / adsr->cnt;
+        } else {
+          adsr->currentVolume = adsr->currentIndex = 0;
+          adsr->currentDelta = 0xc10000 / adsr->cnt;
+        }
+        goto done;
+      }
+    }
+    case ADSR_STATE_ATTACK: {
+      adsr->cnt = adsr->data.dls.dTime * (((0xc1u - adsr->data.dls.sLevel) * 0x10000) / 0xc1) >> 16;
+      if (adsr->cnt) {
+        adsr->state = ADSR_STATE_DECAY;
+        adsr->currentVolume = 0x7fff0000;
+        adsr->currentIndex = 0xc10000;
+        adsr->currentDelta = -(((0xc1 - (u32)(adsr->data).dls.sLevel) * 0x10000) / adsr->cnt);
+        goto done;
+      }
+    }
+    case ADSR_STATE_DECAY: {
+      if (adsr->data.dls.sLevel) {
+        adsr->state = ADSR_STATE_SUSTAIN;
+        adsr->currentIndex = adsr->data.dls.sLevel << 16;
+        adsr->currentVolume = dspAttenuationTab[adsrGetIndex(adsr)] << 16;
+        // Unmapped: the sustain level is held instead of continuing the decay
+        adsr->currentDelta = 0;
+        goto done;
+      }
+      break;
+    }
+    case ADSR_STATE_RELEASE: {
+      break;
+    }
+    default:
+      goto done;
+    }
+    adsr->currentVolume = 0;
+    VoiceDone = TRUE;
+    break;
+  }
+done:
+  return VoiceDone;
 }
 
-typedef struct EnvState_E7AC {
-    u8 mode;
-    u8 type;
-    u8 pad2[2];
-    s32 count;
-    s32 pos;
-    s32 pos2;
-    s32 step;
-    u8 pad14[0x12];
-    u8 flag;
-} EnvState_E7AC;
-s32 adsrHandle(EnvState_E7AC *s, u16 *out1, u16 *out2) {
-    extern s32 salChangeADSRState();
-    s32 ret = 0;
-    s32 old;
-    s32 d;
-    s32 i;
-    switch (s->mode) {
-    case 0:
-        if (s->type != 3) {
-            old = s->pos;
-            s->pos = old + s->step;
-            *out1 = old >> 16;
-            d = s->step;
-            if (d >= 0) {
-                *out2 = d >> 21;
-            } else {
-                *out2 = -(-d >> 21);
-            }
-            if (--s->count == 0) {
-                ret = salChangeADSRState();
-            }
-        } else {
-            *out1 = s->pos >> 16;
-            *out2 = 0;
-        }
-        break;
-    case 1:
-        if (s->type != 3) {
-            old = s->pos;
-            if (s->flag == 0 && s->type == 1) {
-                s->pos = old + s->step;
-            } else {
-                s->pos2 = s->pos2 + s->step;
-                i = 0xC1 - ((s->pos2 + 0x8000) >> 16);
-                if (i < 0) {
-                    i = 0;
-                }
-                s->pos = lbl_801A2778[i] << 16;
-            }
-            *out1 = old >> 16;
-            d = s->pos - old;
-            if (d >= 0) {
-                *out2 = d >> 21;
-            } else {
-                *out2 = -(-d >> 21);
-            }
-            if (--s->count == 0) {
-                ret = salChangeADSRState();
-            }
-        } else {
-            *out1 = s->pos >> 16;
-            *out2 = 0;
-        }
-        break;
-    }
-    return ret;
+u32 adsrSetup(ADSR_VARS *adsr) {
+  adsr->state = ADSR_STATE_START;
+  return salChangeADSRState(adsr);
 }
 
-s32 adsrHandleLowPrecision(s32 arg0, s32 arg1, s32 arg2) {
-    extern u32 adsrHandle(s32, s32, s32);
-    u8 i;
-    for (i = 0; i < 0xF; i++) {
-        if (adsrHandle(arg0, arg1, arg2) != 0) {
-            return 1;
-        }
+u32 adsrStartRelease(ADSR_VARS *adsr, u32 rtime) {
+  switch (adsr->mode) {
+  case ADSR_MODE_LINEAR:
+    adsr->state = ADSR_STATE_RELEASE;
+    adsr->cnt = rtime;
+    if (rtime == 0) {
+      adsr->cnt = 1;
+      adsr->currentDelta = 0;
+      return 1;
     }
-    return 0;
+    adsr->currentDelta = -(adsr->currentVolume / rtime);
+    break;
+  case ADSR_MODE_DLS:
+    if (adsr->data.dls.aMode == 0 && adsr->state == ADSR_STATE_ATTACK) {
+      adsr->currentIndex = (193 - dspScale2IndexTab[adsr->currentVolume >> 21]) * 0x10000;
+    }
+
+    adsr->cnt = (u32)(3.238342E-4f * (float)adsr->currentIndex * (float)rtime) >> 12;
+    adsr->state = ADSR_STATE_RELEASE;
+    if (adsr->cnt == 0) {
+      adsr->cnt = 1;
+      adsr->currentDelta = adsr->currentIndex = adsr->currentVolume = 0;
+      return 1;
+    }
+
+    adsr->currentDelta = -(adsr->currentIndex / adsr->cnt);
+    break;
+  }
+
+  return 0;
+}
+
+bool adsrRelease(ADSR_VARS *adsr) {
+  switch (adsr->mode) {
+  case ADSR_MODE_LINEAR:
+  case ADSR_MODE_DLS:
+    return adsrStartRelease(adsr, adsr->data.dls.rTime);
+  }
+
+  return FALSE;
+}
+
+u32 adsrHandle(ADSR_VARS *adsr, u16 *adsr_start, u16 *adsr_delta) {
+  s32 old_volume; // r29
+  bool VoiceDone; // r28
+  s32 vDelta;     // r27
+
+  VoiceDone = FALSE;
+
+  switch (adsr->mode) {
+  case ADSR_MODE_LINEAR:
+    if (adsr->state != ADSR_STATE_SUSTAIN) {
+      old_volume = adsr->currentVolume;
+      adsr->currentVolume += adsr->currentDelta;
+      *adsr_start = old_volume >> 16;
+      if (adsr->currentDelta >= 0) {
+        *adsr_delta = adsr->currentDelta >> 21;
+      } else {
+        *adsr_delta = -(-adsr->currentDelta >> 21);
+      }
+
+      if (--adsr->cnt == 0) {
+        VoiceDone = salChangeADSRState(adsr);
+      }
+    } else {
+      *adsr_start = adsr->currentVolume >> 16;
+      *adsr_delta = 0;
+    }
+    break;
+  case ADSR_MODE_DLS:
+    if (adsr->state != ADSR_STATE_SUSTAIN) {
+      old_volume = adsr->currentVolume;
+      if (adsr->data.dls.aMode == 0 && adsr->state == ADSR_STATE_ATTACK) {
+        adsr->currentVolume += adsr->currentDelta;
+      } else {
+        adsr->currentIndex += adsr->currentDelta;
+        adsr->currentVolume = dspAttenuationTab[adsrGetIndex(adsr)] << 16;
+      }
+      *adsr_start = old_volume >> 16;
+      vDelta = adsr->currentVolume - old_volume;
+      if (vDelta >= 0) {
+        *adsr_delta = vDelta >> 21;
+      } else {
+        *adsr_delta = -(-vDelta >> 21);
+      }
+
+      if (--adsr->cnt == 0) {
+        VoiceDone = salChangeADSRState(adsr);
+      }
+    } else {
+      *adsr_start = adsr->currentVolume >> 16;
+      *adsr_delta = 0;
+    }
+    break;
+  }
+
+  return VoiceDone;
+}
+u32 adsrHandleLowPrecision(ADSR_VARS *adsr, u16 *adsr_start, u16 *adsr_delta) {
+  u8 i; // r31
+
+  for (i = 0; i < 15; ++i) {
+    if (adsrHandle(adsr, adsr_start, adsr_delta)) {
+      return 1;
+    }
+  }
+
+  return 0;
 }

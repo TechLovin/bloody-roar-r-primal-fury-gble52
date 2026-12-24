@@ -846,11 +846,17 @@ musyx/runtime/seq.c:
 	extab       start:0x80005520 end:0x80005590
 	extabindex  start:0x80005C00 end:0x80005CA8
 	.text       start:0x8011E9C0 end:0x80121D68
+	.data       start:0x801A1EE0 end:0x801A1F30
+	.bss        start:0x801D3DD8 end:0x801E1618
+	.sbss       start:0x801FFCA0 end:0x801FFCC0
 
 musyx/runtime/synth.c:
 	extab       start:0x80005590 end:0x80005640
 	extabindex  start:0x80005CA8 end:0x80005DB0
 	.text       start:0x80121D68 end:0x80124D70
+	.bss        start:0x801E1618 end:0x801E272C
+	.sbss       start:0x801FFCC0 end:0x801FFD00
+	.sdata2     start:0x80201900 end:0x80201940
 
 musyx/runtime/seq_api.c:
 	extab       start:0x80005640 end:0x80005660
@@ -866,27 +872,42 @@ musyx/runtime/stream.c:
 	extab       start:0x800056B8 end:0x800056F8
 	extabindex  start:0x80005E64 end:0x80005EC4
 	.text       start:0x80125560 end:0x80127028
+	.bss        start:0x801E2730 end:0x801E3F30
+	.sbss       start:0x801FFD00 end:0x801FFD08
+	.sdata2     start:0x80201940 end:0x80201950
 
 musyx/runtime/synthdata.c:
 	extab       start:0x800056F8 end:0x800057A0
 	extabindex  start:0x80005EC4 end:0x80005FC0
 	.text       start:0x80127028 end:0x80128DD0
+	.bss        start:0x801E3F30 end:0x801EE566
+	.sbss       start:0x801FFD08 end:0x801FFD4C
 
 musyx/runtime/synthmacros.c:
 	extab       start:0x800057A0 end:0x80005878
 	extabindex  start:0x80005FC0 end:0x80006104
 	.text       start:0x80128DD0 end:0x8012C8E0
+	.data       start:0x801A1F30 end:0x801A2378
+	.bss        start:0x801EE568 end:0x801EE588
+	.sbss       start:0x801FFD50 end:0x801FFD70
+	.sdata2     start:0x80201950 end:0x80201978
 
 musyx/runtime/synthvoice.c:
 	extab       start:0x80005878 end:0x800058B8
 	extabindex  start:0x80006104 end:0x80006164
 	.text       start:0x8012C8E0 end:0x8012E1F8
+	.bss        start:0x801EE588 end:0x801EF548
+	.sbss       start:0x801FFD70 end:0x801FFD82
 
 musyx/runtime/synth_ac.c:
 	extab       start:0x800058B8 end:0x800058C0
 	extabindex  start:0x80006164 end:0x80006170
 	.text       start:0x8012E1F8 end:0x8012E324
-	.sdata2     start:0x80201978 end:0x80201990
+	.data       start:0x801A2378 end:0x801A2778
+	.sdata2     start:0x80201978 end:0x8020198C
+
+musyx/runtime/synth_dbtab.c:
+	.data       start:0x801A2778 end:0x801A2F00
 
 musyx/runtime/synth_adsr.c:
 	extab       start:0x800058C0 end:0x800058F0
@@ -898,21 +919,32 @@ musyx/runtime/s_data.c:
 	extab       start:0x800058F0 end:0x80005928
 	extabindex  start:0x800061B8 end:0x8000620C
 	.text       start:0x8012E9D0 end:0x8012F1E4
+	.bss        start:0x801EF548 end:0x801EFB48
+	.sbss       start:0x801FFD88 end:0x801FFD8A
 
 musyx/runtime/hw_dspctrl.c:
 	extab       start:0x80005928 end:0x80005968
 	extabindex  start:0x8000620C end:0x8000626C
 	.text       start:0x8012F1E4 end:0x80132478
+	.rodata     start:0x8017B080 end:0x8017B0C0
+	.data       start:0x801A2F00 end:0x801A2F12
+	.bss        start:0x801EFB48 end:0x801F0228
+	.sbss       start:0x801FFD90 end:0x801FFDCC
 
 musyx/runtime/hw_volconv.c:
 	extab       start:0x80005968 end:0x80005970
 	extabindex  start:0x8000626C end:0x80006278
 	.text       start:0x80132478 end:0x80132C10
+	.data       start:0x801A2F18 end:0x801A313C
+	.sdata2     start:0x802019B8 end:0x802019E0
 
 musyx/runtime/snd3d.c:
 	extab       start:0x80005970 end:0x800059B0
 	extabindex  start:0x80006278 end:0x800062D8
 	.text       start:0x80132C10 end:0x8013429C
+	.bss        start:0x801F0228 end:0x801F0948
+	.sbss       start:0x801FFDD0 end:0x801FFDED
+	.sdata2     start:0x802019E0 end:0x80201A28
 
 musyx/runtime/snd_init.c:
 	extab       start:0x800059B0 end:0x800059B8
@@ -921,31 +953,49 @@ musyx/runtime/snd_init.c:
 
 musyx/runtime/snd_math.c:
 	.text       start:0x801343A4 end:0x80134504
+	.sdata2     start:0x80201A28 end:0x80201A40
 
 musyx/runtime/snd_midictrl.c:
 	extab       start:0x800059B8 end:0x80005A68
 	extabindex  start:0x800062E4 end:0x800063EC
 	.text       start:0x80134504 end:0x801360B0
+	.rodata     start:0x8017B0C0 end:0x8017B1CE
+	.data       start:0x801A3140 end:0x801A3184
+	.bss        start:0x801F0948 end:0x801F7208
 
 musyx/runtime/snd_service.c:
 	extab       start:0x80005A68 end:0x80005A78
 	extabindex  start:0x800063EC end:0x80006404
 	.text       start:0x801360B0 end:0x80136234
+	.data       start:0x801A3188 end:0x801A3988
+	.sdata      start:0x801FF010 end:0x801FF014
 
 musyx/runtime/hardware.c:
 	extab       start:0x80005A78 end:0x80005B18
 	extabindex  start:0x80006404 end:0x800064F4
 	.text       start:0x80136234 end:0x80137184
+	.rodata     start:0x8017B1D0 end:0x8017B2D0
+	.sdata      start:0x801FF018 end:0x801FF026
+	.sbss       start:0x801FFDF0 end:0x801FFE00
+	.sdata2     start:0x80201A40 end:0x80201A58
+
+musyx/runtime/dsp_import.c:
+	.data       start:0x801A39A0 end:0x801A5380
+	.sdata      start:0x801FF028 end:0x801FF030
 
 musyx/runtime/hw_aramdma.c:
 	extab       start:0x80005B18 end:0x80005B40
 	extabindex  start:0x800064F4 end:0x80006530
 	.text       start:0x80137184 end:0x80137968
+	.bss        start:0x801F7208 end:0x801F7888
+	.sbss       start:0x801FFE00 end:0x801FFE1C
 
 musyx/runtime/hw_dolphin.c:
 	extab       start:0x80005B40 end:0x80005BA0
 	extabindex  start:0x80006530 end:0x800065C0
 	.text       start:0x80137968 end:0x80137DF8
+	.bss        start:0x801F78A0 end:0x801F9900
+	.sbss       start:0x801FFE20 end:0x801FFE48
 
 musyx/runtime/hw_memory.c:
 	extab       start:0x80005BA0 end:0x80005BB0
@@ -961,6 +1011,8 @@ musyx/runtime/StdReverb/reverb.c:
 	extab       start:0x80005BC8 end:0x80005BE0
 	extabindex  start:0x800065FC end:0x80006620
 	.text       start:0x80137F40 end:0x80138D94
+	.data       start:0x801A5380 end:0x801A53A0
+	.sdata2     start:0x80201A58 end:0x80201A9C
 
 musyx/runtime/Delay/delay_fx.c:
 	extab       start:0x80005BE0 end:0x80005BF8

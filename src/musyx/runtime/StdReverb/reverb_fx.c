@@ -1,32 +1,51 @@
-/* musyx/runtime/StdReverb/reverb_fx.c: 0x80137E4C-0x80137F40. MusyX, the sound library; file and function names from the public MusyX source (AxioDL/musyx), whose compiled code matches (docs/library_functions.tsv). */
-#include "common.h"
+/* ---------------------------------------
 
-void sndAuxCallbackReverbHI(u8 arg0, void *arg1, void *arg2) {
-    M2C_UNK ReverbHICallback(s32, s32, s32, void *);
-    switch ((s32) arg0) {                           /* irregular */
-    case 0:
-        if ((u8) M2C_FIELD(arg2, u8 *, 0x1C4) == 0) {
-            ReverbHICallback(M2C_FIELD(arg1, s32 *, 0), M2C_FIELD(arg1, s32 *, 4), M2C_FIELD(arg1, s32 *, 8), arg2);
-        }
-        /* fallthrough */
-    case 1:
-        return;
+   ---------------------------------------
+*/
+
+#include "musyx/musyx.h"
+
+#include "musyx/assert.h"
+
+extern bool ReverbHICreate(_SND_REVHI_WORK *rev, f32 coloration, f32 time, f32 mix, f32 damping,
+                           f32 preDelay, f32 crosstalk);
+extern void ReverbHIFree(_SND_REVHI_WORK *rev);
+extern void ReverbHIModify(_SND_REVHI_WORK *rev, f32 coloration, f32 time, f32 mix, f32 damping,
+                           f32 preDelay, f32 crosstalk);
+extern void ReverbHICallback(s32 *left, s32 *right, s32 *surround, SND_AUX_REVERBHI *rev);
+
+void sndAuxCallbackReverbHI(u8 reason, SND_AUX_INFO *info, void *user) {
+  switch (reason) {
+  case SND_AUX_REASON_BUFFERUPDATE:
+    if (((SND_AUX_REVERBHI *)user)->tempDisableFX == 0) {
+      ReverbHICallback(info->data.bufferUpdate.left, info->data.bufferUpdate.right,
+                       info->data.bufferUpdate.surround, (SND_AUX_REVERBHI *)user);
     }
+
+    break;
+  case SND_AUX_REASON_PARAMETERUPDATE:
+    break;
+  default:
+    MUSY_ASSERT(FALSE);
+    break;
+  }
 }
 
-typedef struct { u8 pad[0x1C4]; u8 flag; u8 pad2[3]; f32 a, b, c, d, e, f; } Obj80137EA8;
-extern void ReverbHIModify(f32, f32, f32, f32, f32, f32);
-s32 sndAuxCallbackUpdateSettingsReverbHI(u8 *p) {
-    f32 *q;
-    p[0x1C4] = 1;
-    q = (f32 *)(p + 0x1C8);
-    ReverbHIModify(q[0], q[2], q[1], q[3], q[4], q[5]);
-    p[0x1C4] = 0;
-    return 1;
+bool sndAuxCallbackUpdateSettingsReverbHI(SND_AUX_REVERBHI *rev) {
+  rev->tempDisableFX = TRUE;
+  ReverbHIModify(&rev->rv, rev->coloration, rev->time, rev->mix, rev->damping, rev->preDelay,
+                 rev->crosstalk);
+  rev->tempDisableFX = FALSE;
+  return TRUE;
 }
 
-void sndAuxCallbackPrepareReverbHI(void *arg0) {
-    M2C_UNK ReverbHICreate(f32, f32, f32, f32, f32, f32);
-    M2C_FIELD(arg0, s8 *, 0x1C4) = 0;
-    ReverbHICreate(M2C_FIELD(arg0, f32 *, 0x1C8), M2C_FIELD(arg0, f32 *, 0x1D0), M2C_FIELD(arg0, f32 *, 0x1CC), M2C_FIELD(arg0, f32 *, 0x1D4), M2C_FIELD(arg0, f32 *, 0x1D8), M2C_FIELD(arg0, f32 *, 0x1DC));
+bool sndAuxCallbackPrepareReverbHI(SND_AUX_REVERBHI *rev) {
+  rev->tempDisableFX = FALSE;
+  return ReverbHICreate(&rev->rv, rev->coloration, rev->time, rev->mix, rev->damping, rev->preDelay,
+                        rev->crosstalk);
+}
+
+bool sndAuxCallbackShutdownReverbHI(SND_AUX_REVERBHI *rev) {
+  ReverbHIFree(&rev->rv);
+  return TRUE;
 }

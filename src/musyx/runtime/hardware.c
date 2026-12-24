@@ -1,580 +1,544 @@
-/* musyx/runtime/hardware.c: 0x80136234-0x80137184. MusyX, the sound library; file and function names from the public MusyX source (AxioDL/musyx), whose compiled code matches (docs/library_functions.tsv). */
-#include "common.h"
+#include "musyx/platform.h"
 
-extern u8 lbl_801FFCC0;
-extern u8 lbl_801FFDFD;
-void streamCorrectLoops(void);
-void hwIRQEnterCritical(void);
-void salAiGetDest(void);
-void salCtrlDsp(void);
-void hwIRQLeaveCritical(void);
-void salHandleAuxProcessing(void);
-void seqHandle(s32);
-void synthHandle(s32);
-void s3dHandle(void);
-void streamHandle(void);
-void snd_handle_irq(void) {
-    extern u8 *lbl_801FFDC4;
-    extern u8 lbl_801FFDFE;
-    extern u8 lbl_801FFDFF;
-    extern void hwSetTimeOffset(u8);
-    s32 d, c, b, a;
-    s32 off;
-    u8 j;
-    u8 i;
-    s32 pad[2];
-    if (lbl_801FFCC0 != 0) {
-        streamCorrectLoops();
-        hwIRQEnterCritical();
-        salAiGetDest();
-        salCtrlDsp();
-        hwIRQLeaveCritical();
-        hwIRQEnterCritical();
-        salHandleAuxProcessing();
-        hwIRQLeaveCritical();
-        hwIRQEnterCritical();
-        off = 0;
-        lbl_801FFDFE = (lbl_801FFDFE + 1) % 3;
-        lbl_801FFDFF ^= 1;
-        j = off;
-        a = off;
-        b = off;
-        c = off;
-        d = off;
-        for (i = 0; i < lbl_801FFDFD; i++) {
-            *(s32 *)(lbl_801FFDC4 + off + 0x24) = j;
-            *(s32 *)(lbl_801FFDC4 + off + 0x28) = a;
-            *(s32 *)(lbl_801FFDC4 + off + 0x2C) = b;
-            *(s32 *)(lbl_801FFDC4 + off + 0x30) = c;
-            *(s32 *)(lbl_801FFDC4 + off + 0x34) = d;
-            off += 0xF0;
-        }
-        hwIRQLeaveCritical();
-        for (j = 0; j < 5; j++) {
-            hwIRQEnterCritical();
-            hwSetTimeOffset(j);
-            seqHandle(0x100);
-            synthHandle(0x100);
-            hwIRQLeaveCritical();
-        }
-        hwIRQEnterCritical();
-        hwSetTimeOffset(0);
-        s3dHandle();
-        hwIRQLeaveCritical();
-        hwIRQEnterCritical();
-        streamHandle();
-        hwIRQLeaveCritical();
+#include "dolphin/os/OSCache.h"
+
+#include "float.h"
+#include "math.h"
+#include "musyx/aramdma.h"
+#include "musyx/hardware.h"
+#include "musyx/musyx.h"
+#include "musyx/synth_dbtab.h"
+#include "musyx/assert.h"
+#include "musyx/s3d.h"
+#include "musyx/sal.h"
+#include "musyx/seq.h"
+#include "musyx/snd.h"
+#include "musyx/stream.h"
+#include "musyx/synth.h"
+
+#ifndef M_PI
+#define M_PI 3.14159265358979323846
+#endif
+
+static volatile const u16 itdOffTab[128] = {
+    0,  0,  0,  0,  0,  0,  0,  0,  0,  0,  0,  1,  1,  1,  1,  1,  1,  1,  2,  2,  2,  2,
+    2,  3,  3,  3,  3,  3,  4,  4,  4,  4,  5,  5,  5,  6,  6,  6,  7,  7,  7,  8,  8,  8,
+    9,  9,  9,  10, 10, 10, 11, 11, 12, 12, 12, 13, 13, 13, 14, 14, 15, 15, 15, 16, 16, 17,
+    17, 17, 18, 18, 19, 19, 19, 20, 20, 20, 21, 21, 22, 22, 22, 23, 23, 23, 24, 24, 24, 25,
+    25, 25, 26, 26, 26, 27, 27, 27, 28, 28, 28, 28, 29, 29, 29, 29, 29, 30, 30, 30, 30, 30,
+    31, 31, 31, 31, 31, 31, 31, 32, 32, 32, 32, 32, 32, 32, 32, 32, 32, 32,
+};
+
+#define PROF_START(d)
+#define PROF_PAUSE(d)
+#define PROF_STOP(d)
+
+u8 salFrame;
+u8 salAuxFrame;
+u8 salNumVoices;
+u8 salMaxStudioNum;
+SND_HOOKS salHooks;
+static u8 salTimeOffset;
+void hwSetTimeOffset(u8 offset);
+
+static void snd_handle_irq() {
+  u8 r; // r31
+  u8 i; // r30
+  u8 v; // r29
+  if (sndActive == 0) {
+    return;
+  }
+
+  streamCorrectLoops();
+  hwIRQEnterCritical();
+  PROF_START(dspCtrl);
+  salCtrlDsp((s16 *)salAiGetDest());
+  PROF_STOP(dspCtrl);
+  hwIRQLeaveCritical();
+  hwIRQEnterCritical();
+  PROF_START(auxProcessing);
+  salHandleAuxProcessing();
+  PROF_STOP(auxProcessing);
+  hwIRQLeaveCritical();
+  hwIRQEnterCritical();
+  salFrame ^= 1;
+  salAuxFrame = (salAuxFrame + 1) % 3;
+
+  for (v = 0; v < salNumVoices; ++v) {
+    for (i = 0; i < 5; ++i) {
+      dspVoice[v].changed[i] = 0;
     }
+  }
+
+  PROF_START(sequencer);
+  PROF_PAUSE(sequencer);
+  PROF_START(synthesizer);
+  PROF_PAUSE(synthesizer);
+  hwIRQLeaveCritical();
+  for (r = 0; r < 5; ++r) {
+    hwIRQEnterCritical();
+    hwSetTimeOffset(r);
+    PROF_START(sequencer);
+    seqHandle(256);
+    PROF_PAUSE(sequencer);
+    PROF_START(synthesizer);
+    synthHandle(256);
+    PROF_PAUSE(synthesizer);
+    hwIRQLeaveCritical();
+  }
+
+  PROF_STOP(sequencer);
+  PROF_STOP(synthesizer);
+  hwIRQEnterCritical();
+  hwSetTimeOffset(0);
+  PROF_START(emitters);
+  s3dHandle();
+  PROF_STOP(emitters);
+  hwIRQLeaveCritical();
+  hwIRQEnterCritical();
+  PROF_START(streaming);
+  streamHandle();
+  PROF_STOP(streaming);
+  hwIRQLeaveCritical();
 }
 
-s32 hwInit(s32 arg0, s32 arg1, s32 arg2, s32 arg3) {
-    u32 salInitDspCtrl(u8, u8, s32);
-    u32 salInitAi(void *, s32, s32);
-    void salStartAi(void);
-    u32 salInitDsp(s32);
-    void hwInitIrq(void);
-    void hwEnableIrq(void);
-    extern s32 lbl_801FFDC8;
-    extern s8 lbl_801FFDFE;
-    extern s8 lbl_801FFDFF;
-    hwInitIrq();
-    lbl_801FFDFF = 0;
-    lbl_801FFDFE = 0;
-    lbl_801FFDC8 = 0;
-    if ((salInitAi(snd_handle_irq, arg3, arg0) != 0U) && (salInitDspCtrl(arg1, arg2, (arg3 & 1) != 0) != 0U) && (salInitDsp(arg3) != 0U)) {
+s32 hwInit(u32 *frq, u16 numVoices, u16 numStudios, u32 flags) {
+  MUSY_DEBUG("Entering hwInit()\n\n");
+  hwInitIrq();
+  salFrame = 0;
+  salAuxFrame = 0;
+  salMessageCallback = NULL;
+  if (salInitAi(snd_handle_irq, flags, frq) != 0) {
+    MUSY_DEBUG("salInitAi() is done.\n\n");
+    if (salInitDspCtrl(numVoices, numStudios, (flags & 1) != 0) != 0) {
+      MUSY_DEBUG("salInitDspCtrl() is done.\n\n");
+      if (salInitDsp(flags)) {
+        MUSY_DEBUG("salInitDsp() is done.\n\n");
         hwEnableIrq();
+        MUSY_DEBUG("Starting AI DMA...\n\n");
         salStartAi();
+        MUSY_DEBUG("hwInit() done.\n\n");
         return 0;
+      }
+      MUSY_DEBUG("Could not initialize DSP.\n");
+    } else {
+      MUSY_DEBUG("Could not initialize DSP control logic.\n");
     }
-    return -1;
+  } else {
+    MUSY_DEBUG("Could not initialize AI.\n");
+  }
+  return -1;
 }
 
-typedef struct {
-    u8 pad[0x1C];
-    s32 f1C;
-    u8 pad2[0xF0 - 0x20];
-} Ent80136490;
-void hwSetTimeOffset(s8 arg0) {
-    extern s8 lbl_801FFDF0;
-    lbl_801FFDF0 = arg0;
+void hwExit() {
+  hwDisableIrq();
+  salExitDsp();
+  salExitDspCtrl();
+  salExitAi();
+  hwEnableIrq();
+  hwExitIrq();
 }
 
-u8 hwGetTimeOffset(void) {
-    extern u8 lbl_801FFDF0;
-    return lbl_801FFDF0;
+void hwSetTimeOffset(u8 offset) { salTimeOffset = offset; }
+
+u8 hwGetTimeOffset() { return salTimeOffset; }
+
+u32 hwIsActive(u32 v) { return dspVoice[v].state != DSP_VOICE_STATE_INACTIVE; }
+u32 hwGlobalActivity() { return 0; }
+
+void hwSetMesgCallback(SND_MESSAGE_CALLBACK callback) { salMessageCallback = callback; }
+
+void hwSetPriority(u32 v, u32 prio) { dspVoice[v].prio = prio; }
+
+void hwInitSamplePlayback(u32 v, u16 smpID, void *newsmp, u32 set_defadsr, u32 prio,
+                          u32 callbackUserValue, u32 setSRC, u8 itdMode) {
+  unsigned char i;  // r30
+  unsigned long bf; // r29
+  bf = 0;
+  for (i = 0; i <= salTimeOffset; ++i) {
+    bf |= dspVoice[v].changed[i] & 0x20;
+    dspVoice[v].changed[i] = 0;
+  }
+
+  dspVoice[v].changed[0] = bf;
+  dspVoice[v].prio = prio;
+  dspVoice[v].mesgCallBackUserValue = callbackUserValue;
+  dspVoice[v].flags = 0;
+  dspVoice[v].smp_id = smpID;
+  dspVoice[v].smp_info = *(SAMPLE_INFO *)newsmp;
+
+  if (set_defadsr != 0) {
+    dspVoice[v].adsr.mode = ADSR_MODE_LINEAR;
+    dspVoice[v].adsr.data.dls.aTime = 0;
+    dspVoice[v].adsr.data.dls.dTime = 0;
+    dspVoice[v].adsr.data.dls.sLevel = 0x7FFF;
+    dspVoice[v].adsr.data.dls.rTime = 0;
+  }
+
+  dspVoice[v].lastUpdate.pitch = 0xff;
+  dspVoice[v].lastUpdate.vol = 0xff;
+  dspVoice[v].lastUpdate.volA = 0xff;
+  dspVoice[v].lastUpdate.volB = 0xff;
+
+  if (setSRC != 0) {
+    hwSetSRCType(v, 0);
+    hwSetPolyPhaseFilter(v, 1);
+  }
+
+  hwSetITDMode(v, itdMode);
 }
 
-s32 hwIsActive(s32 arg0) {
-    extern u8 *lbl_801FFDC4;
-    return (lbl_801FFDC4 + arg0 * 0xF0)[0xE8] != 0;
+// Fast release, replaced by hwBreak in 1.5 Patch 2 (note 48)
+void hwRelease(u32 v) {
+  switch (dspVoice[v].adsr.mode) {
+  case ADSR_MODE_LINEAR:
+    dspVoice[v].adsr.data.linear.rTime = 10;
+    dspVoice[v].changed[salTimeOffset] |= 0x40;
+    break;
+  case ADSR_MODE_DLS:
+    dspVoice[v].adsr.data.dls.rTime = 10;
+    dspVoice[v].changed[salTimeOffset] |= 0x40;
+    break;
+  }
 }
 
-void hwSetMesgCallback(s32 arg0) {
-    extern s32 lbl_801FFDC8;
-    lbl_801FFDC8 = arg0;
+void hwBreak(s32 vid) {
+
+  dspVoice[vid].changed[salTimeOffset] |= 0x20;
 }
 
-void hwSetPriority(s32 arg0, s32 arg1) {
-    extern Ent80136490 *lbl_801FFDC4;
-    lbl_801FFDC4[arg0].f1C = arg1;
-}
+void hwSetADSR(u32 v, void *_adsr, u8 mode) {
+  u32 sl;                               // r29
+  ADSR_INFO *adsr = (ADSR_INFO *)_adsr; // r30
 
-typedef struct V8 { s32 a[8]; } V8;
-typedef struct Ent801364A4 {
-    u8 pad0[0x18];
-    s32 f18;
-    s32 f1C;
-    u8 pad20[4];
-    u32 flags[1];
-    u8 pad28[0x48];
-    s16 f70;
-    u8 pad72[2];
-    V8 v;
-    u8 pad94[0x10];
-    u8 fA4;
-    u8 padA5[0x13];
-    s32 fB8;
-    s32 fBC;
-    s16 fC0;
-    u8 padC2[2];
-    s32 fC4;
-    u8 padC8[0x1C];
-    u8 fE4, fE5, fE6, fE7;
-    u8 padE8[4];
-    s32 fEC;
-} Ent801364A4;
-void hwSetSRCType(s32, u8);
-void hwSetPolyPhaseFilter(s32, u8);
-void hwInitSamplePlayback(s32 arg0, s16 arg1, V8 *arg2, u32 arg3, s32 arg4, s32 arg5, u32 arg6, s32 arg7) {
-    extern Ent801364A4 *lbl_801FFDC4;
-    extern u8 lbl_801FFDF0;
-    extern void hwSetITDMode(s32, s32);
-    u8 i;
-    u32 acc = 0;
-    for (i = 0; i <= lbl_801FFDF0; i++) {
-        acc |= lbl_801FFDC4[arg0].flags[i] & 0x20;
-        lbl_801FFDC4[arg0].flags[i] = 0;
+  switch (mode) {
+  case 0: {
+    dspVoice[v].adsr.mode = ADSR_MODE_LINEAR;
+    dspVoice[v].adsr.data.linear.aTime = adsr->data.linear.atime;
+    dspVoice[v].adsr.data.linear.dTime = adsr->data.linear.dtime;
+    if ((sl = adsr->data.linear.slevel << 3) > 0x7fff) {
+      sl = 0x7fff;
     }
-    lbl_801FFDC4[arg0].flags[0] = acc;
-    lbl_801FFDC4[arg0].f1C = arg4;
-    lbl_801FFDC4[arg0].f18 = arg5;
-    lbl_801FFDC4[arg0].fEC = 0;
-    lbl_801FFDC4[arg0].f70 = arg1;
-    lbl_801FFDC4[arg0].v = *arg2;
-    if (arg3 != 0) {
-        lbl_801FFDC4[arg0].fA4 = 0;
-        lbl_801FFDC4[arg0].fB8 = 0;
-        lbl_801FFDC4[arg0].fBC = 0;
-        lbl_801FFDC4[arg0].fC0 = 0x7FFF;
-        lbl_801FFDC4[arg0].fC4 = 0;
+
+    dspVoice[v].adsr.data.linear.sLevel = sl;
+    dspVoice[v].adsr.data.linear.rTime = adsr->data.linear.rtime;
+    break;
+  }
+  case 1:
+  case 2:
+    dspVoice[v].adsr.mode = ADSR_MODE_DLS;
+    dspVoice[v].adsr.data.dls.aMode = 0;
+    if (mode == 1) {
+      dspVoice[v].adsr.data.dls.aTime = adsrConvertTimeCents(adsr->data.dls.atime) & 0xFFFF;
+      dspVoice[v].adsr.data.dls.dTime = adsrConvertTimeCents(adsr->data.dls.dtime) & 0xFFFF;
+
+      sl = adsr->data.dls.slevel >> 2;
+      if (sl > 0x3ff) {
+        sl = 0x3ff;
+      }
+
+      dspVoice[v].adsr.data.dls.sLevel = 193 - dspScale2IndexTab[sl];
+    } else {
+      dspVoice[v].adsr.data.dls.aTime = adsr->data.dls.atime & 0xFFFF;
+      dspVoice[v].adsr.data.dls.dTime = adsr->data.dls.dtime & 0xFFFF;
+      dspVoice[v].adsr.data.dls.sLevel = adsr->data.dls.slevel;
     }
-    lbl_801FFDC4[arg0].fE4 = 0xFF;
-    lbl_801FFDC4[arg0].fE5 = 0xFF;
-    lbl_801FFDC4[arg0].fE6 = 0xFF;
-    lbl_801FFDC4[arg0].fE7 = 0xFF;
-    if (arg6 != 0) {
-        hwSetSRCType(arg0, 0);
-        hwSetPolyPhaseFilter(arg0, 1);
+
+    dspVoice[v].adsr.data.dls.rTime = adsr->data.dls.rtime;
+  }
+
+  dspVoice[v].changed[0] |= 0x10;
+}
+
+// Virtual samples, first in 1.5 Patch 3; they need the per-transfer ARAM callbacks (note 52)
+
+void hwSetStreamLoopPS(u32 voice, u8 ps) { dspVoice[voice].streamLoopPS = ps; }
+
+void hwStart(u32 v, u8 studio) {
+  dspVoice[v].singleOffset = salTimeOffset;
+  salActivateVoice(&dspVoice[v], studio);
+}
+
+void hwKeyOff(u32 v) { dspVoice[v].changed[salTimeOffset] |= 0x40; }
+
+void hwSetPitch(u32 v, u16 speed) {
+  DSPvoice *dsp_vptr = &dspVoice[v];
+
+  if (speed >= 0x4000) {
+    speed = 0x3fff;
+  }
+
+  if (dsp_vptr->lastUpdate.pitch != 0xff &&
+      speed * 16 == dsp_vptr->pitch[dsp_vptr->lastUpdate.pitch]) {
+    return;
+  }
+
+  dsp_vptr->pitch[salTimeOffset] = speed * 16;
+  dsp_vptr->changed[salTimeOffset] |= 8;
+  dsp_vptr->lastUpdate.pitch = salTimeOffset;
+}
+
+void hwSetSRCType(u32 v, u8 salSRCType) {
+  static u16 dspSRCType[3] = {SAL_SRC_POLYPHASE, SAL_SRC_LINEAR, SAL_SRC_NONE};
+  struct DSPvoice *dsp_vptr = &dspVoice[v];
+  dsp_vptr->srcTypeSelect = dspSRCType[salSRCType];
+  dsp_vptr->changed[0] |= 0x100;
+}
+
+void hwSetPolyPhaseFilter(u32 v, u8 salCoefSel) {
+  static u16 dspCoefSel[3] = {0, 1, 2};
+  DSPvoice *dsp_vptr = &dspVoice[v];
+  dsp_vptr->srcCoefSelect = dspCoefSel[salCoefSel];
+  dsp_vptr->changed[0] |= 0x80;
+}
+
+static void SetupITD(DSPvoice *dsp_vptr, u8 pan) {
+  dsp_vptr->itdShiftL = ((u16 *)itdOffTab)[pan];
+  dsp_vptr->itdShiftR = 32 - itdOffTab[pan];
+  dsp_vptr->changed[0] |= 0x200;
+}
+
+void hwSetITDMode(u32 v, u8 mode) {
+  if (!mode) {
+    dspVoice[v].flags |= 0x80000000;
+    dspVoice[v].itdShiftL = 16;
+    dspVoice[v].itdShiftR = 16;
+    return;
+  }
+  dspVoice[v].flags &= ~0x80000000;
+}
+
+#define hwGetITDMode(dsp_vptr) (dsp_vptr->flags & 0x80000000)
+
+void hwSetVolume(u32 v, u8 table, float vol, u32 pan, u32 span, float auxa, float auxb) {
+  SAL_VOLINFO vi;                    // r1+0x24
+  u16 il;                            // r30
+  u16 ir;                            // r29
+  u16 is;                            // r28
+  DSPvoice *dsp_vptr = &dspVoice[v]; // r31
+  if (vol >= 1.f) {
+    vol = 1.f;
+  }
+
+  if (auxa >= 1.f) {
+    auxa = 1.f;
+  }
+
+  if (auxb >= 1.f) {
+    auxb = 1.f;
+  }
+
+  salCalcVolume(table, &vi, vol, pan, span, auxa, auxb, hwGetITDMode(dsp_vptr) != 0,
+                dspStudio[dsp_vptr->studio].type == SND_STUDIO_TYPE_DPL2);
+
+  il = 32767.f * vi.volL;
+  ir = 32767.f * vi.volR;
+  is = 32767.f * vi.volS;
+
+  if (dsp_vptr->lastUpdate.vol == 0xff || dsp_vptr->volL != il || dsp_vptr->volR != ir ||
+      dsp_vptr->volS != is) {
+    dsp_vptr->volL = il;
+    dsp_vptr->volR = ir;
+    dsp_vptr->volS = is;
+    dsp_vptr->changed[0] |= 1;
+    dsp_vptr->lastUpdate.vol = 0;
+  }
+
+  il = 32767.f * vi.volAuxAL;
+  ir = 32767.f * vi.volAuxAR;
+  is = 32767.f * vi.volAuxAS;
+
+  if (dsp_vptr->lastUpdate.volA == 0xff || dsp_vptr->volLa != il || dsp_vptr->volRa != ir ||
+      dsp_vptr->volSa != is) {
+    dsp_vptr->volLa = il;
+    dsp_vptr->volRa = ir;
+    dsp_vptr->volSa = is;
+    dsp_vptr->changed[0] |= 2;
+    dsp_vptr->lastUpdate.volA = 0;
+  }
+
+  il = 32767.f * vi.volAuxBL;
+  ir = 32767.f * vi.volAuxBR;
+  is = 32767.f * vi.volAuxBS;
+
+  if (dsp_vptr->lastUpdate.volB == 0xff || dsp_vptr->volLb != il || dsp_vptr->volRb != ir ||
+      dsp_vptr->volSb != is) {
+    dsp_vptr->volLb = il;
+    dsp_vptr->volRb = ir;
+    dsp_vptr->volSb = is;
+    dsp_vptr->changed[0] |= 4;
+    dsp_vptr->lastUpdate.volB = 0;
+  }
+
+  if (hwGetITDMode(dsp_vptr)) {
+    SetupITD(dsp_vptr, (pan >> 16));
+  }
+}
+
+void hwOff(s32 vid) { salDeactivateVoice(&dspVoice[vid]); }
+
+void hwSetAUXProcessingCallbacks(u8 studio, SND_AUX_CALLBACK auxA, void *userA,
+                                 SND_AUX_CALLBACK auxB, void *userB) {
+  dspStudio[studio].auxAHandler = auxA;
+  dspStudio[studio].auxAUser = userA;
+  dspStudio[studio].auxBHandler = auxB;
+  dspStudio[studio].auxBUser = userB;
+}
+
+void hwActivateStudio(u8 studio, bool isMaster, SND_STUDIO_TYPE type) {
+  salActivateStudio(studio, isMaster, type);
+}
+
+void hwDeactivateStudio(u8 studio) { salDeactivateStudio(studio); }
+
+void hwChangeStudioMix(u8 studio, u32 isMaster) { dspStudio[studio].isMaster = isMaster; }
+
+bool hwIsStudioActive(u8 studio) { return dspStudio[studio].state == DSP_STUDIO_STATE_ACTIVE; }
+
+bool hwAddInput(u8 studio, SND_STUDIO_INPUT *in_desc) {
+  return salAddStudioInput(&dspStudio[studio], in_desc);
+}
+
+bool hwRemoveInput(u8 studio, SND_STUDIO_INPUT *in_desc) {
+  return salRemoveStudioInput(&dspStudio[studio], in_desc);
+}
+
+void hwChangeStudio(u32 v, u8 studio) { salReconnectVoice(&dspVoice[v], studio); }
+
+u32 hwGetPos(u32 v) {
+  unsigned long pos; // r31
+  unsigned long off; // r30
+  if (dspVoice[v].state != DSP_VOICE_STATE_PLAYING) {
+    return 0;
+  }
+
+  switch (dspVoice[v].smp_info.compType) {
+  case SAMPLE_TYPE_ADPCM:
+  case SAMPLE_TYPE_ADPCM_PLUS:
+  case SAMPLE_TYPE_ADPCM_STREAM:
+  case SAMPLE_TYPE_ADPCM_VIRTUAL:
+    pos = ((dspVoice[v].currentAddr - (u32)dspVoice[v].smp_info.addr * 2) / 16) *
+          SND_STREAM_ADPCM_BLKSIZE;
+    off = dspVoice[v].currentAddr & 0xf;
+    if (off >= 2) {
+      pos += off - 2;
     }
-    hwSetITDMode(arg0, arg7);
+    break;
+  case SAMPLE_TYPE_PCM8:
+    pos = dspVoice[v].currentAddr - (u32)dspVoice[v].smp_info.addr;
+    break;
+  case SAMPLE_TYPE_PCM16:
+    pos = dspVoice[v].currentAddr - ((u32)dspVoice[v].smp_info.addr / 2);
+    break;
+  }
+
+  return pos;
 }
 
-typedef struct {
-    char pad0[0x24];
-    u32 flags[0x80 / 4];
-    u8 stateA4;
-    char padA5[0xC4 - 0xA5];
-    s32 unkC4;
-    char padC8[0xF0 - 0xC8];
-} Ent_80136650;
-void hwRelease(s32 arg0) {
-    extern Ent_80136650 *lbl_801FFDC4;
-    extern u8 lbl_801FFDF0;
-    Ent_80136650 *e = &lbl_801FFDC4[arg0];
-    switch (e->stateA4) {
-    case 0:
-        e->unkC4 = 10;
-        lbl_801FFDC4[arg0].flags[lbl_801FFDF0] |= 0x40;
-        break;
-    case 1:
-        e->unkC4 = 10;
-        lbl_801FFDC4[arg0].flags[lbl_801FFDF0] |= 0x40;
-        break;
-    }
+// 1.5 Patch 3 (note 52): transfers report completion through a per-transfer callback
+void hwFlushStream(void *base, u32 offset, u32 bytes, u8 hwStreamHandle, void (*callback)(size_t),
+                   MUSY_HOST_USER user) {
+  size_t aram; // r28
+  size_t mram; // r29
+  size_t len;
+  aram = aramGetStreamBufferAddress(hwStreamHandle, &len);
+  bytes += (offset & 31);
+  offset &= ~31;
+  bytes = (bytes + 31) & ~31;
+  mram = (u32)base + offset;
+  DCStoreRange((void *)mram, bytes);
+  // TODO: Platform specific audio memory handling
+  aramUploadData((void *)mram, aram + offset, bytes, 1, callback, user);
 }
 
-void hwBreak(s32 arg0) {
-    extern Ent_80136650 *lbl_801FFDC4;
-    extern u8 lbl_801FFDF0;
-    lbl_801FFDC4[arg0].flags[lbl_801FFDF0] |= 0x20;
+void hwPrepareStreamBuffer() {}
+u8 hwInitStream(u32 len) {
+  // TODO: Platform specific audio memory handling
+  return aramAllocateStreamBuffer(len);
 }
 
-typedef struct Ent801366F4 {
-    u8 pad0[0x24];
-    u32 flags;
-    u8 pad28[0xA4 - 0x28];
-    u8 fA4;
-    u8 padA5[0xB8 - 0xA5];
-    s32 fB8;
-    s32 fBC;
-    u16 fC0;
-    s16 padC2;
-    s32 fC4;
-    u8 padC8[2];
-    u8 fCA;
-    u8 padCB[0xF0 - 0xCB];
-} Ent801366F4;
-extern u8 lbl_801A28FC[];
-u16 adsrConvertTimeCents(s32 arg0);
-void hwSetADSR(s32 arg0, u16 *arg1, u8 arg2) {
-    extern Ent801366F4 *lbl_801FFDC4;
-    switch (arg2) {
-    case 0:
-        lbl_801FFDC4[arg0].fA4 = 0;
-        lbl_801FFDC4[arg0].fB8 = arg1[0];
-        lbl_801FFDC4[arg0].fBC = arg1[1];
-        lbl_801FFDC4[arg0].fC0 = ((u32)(arg1[2] << 3) > 0x7FFF) ? 0x7FFF : (arg1[2] << 3);
-        lbl_801FFDC4[arg0].fC4 = arg1[3];
-        break;
-    case 1:
-    case 2:
-        lbl_801FFDC4[arg0].fA4 = 1;
-        lbl_801FFDC4[arg0].fCA = 0;
-        if (arg2 == 1) {
-            lbl_801FFDC4[arg0].fB8 = adsrConvertTimeCents(*(s32 *)&arg1[0]);
-            lbl_801FFDC4[arg0].fBC = adsrConvertTimeCents(*(s32 *)&arg1[2]);
-            lbl_801FFDC4[arg0].fC0 = 0xC1 - lbl_801A28FC[((u32)((s32)arg1[4] >> 2) > 0x3FF) ? 0x3FF : ((s32)arg1[4] >> 2)];
-        } else {
-            lbl_801FFDC4[arg0].fB8 = (u16)*(s32 *)&arg1[0];
-            lbl_801FFDC4[arg0].fBC = (u16)*(s32 *)&arg1[2];
-            lbl_801FFDC4[arg0].fC0 = arg1[4];
-        }
-        lbl_801FFDC4[arg0].fC4 = arg1[5];
-        break;
-    }
-    lbl_801FFDC4[arg0].flags |= 0x10;
+void hwExitStream(u8 id) {
+  // TODO: Platform specific audio memory handling
+  aramFreeStreamBuffer(id);
 }
 
-void hwSetStreamLoopPS(s32 arg0, s8 arg1) {
-    extern u8 *lbl_801FFDC4;
-    (lbl_801FFDC4 + arg0 * 0xF0)[0xA0] = arg1;
+void *hwGetStreamPlayBuffer(u8 hwStreamHandle) {
+  // TODO: Platform specific audio memory handling
+  return (void *)aramGetStreamBufferAddress(hwStreamHandle, NULL);
 }
 
-typedef struct { u8 pad[0xD4]; u8 unk_D4; u8 pad2[0x1B]; } Ent801368B8;
-void salActivateVoice(u8*);
-void hwStart(s32 arg0) {
-    extern u8* lbl_801FFDC4;
-    extern u8 lbl_801FFDF0;
-    s32 off = arg0 * 0xF0;
-    (lbl_801FFDC4 + off)[0xD4] = lbl_801FFDF0;
-    salActivateVoice(lbl_801FFDC4 + off);
+void *hwTransAddr(void *samples) { return samples; }
+
+u32 hwFrq2Pitch(u32 frq) { return (frq * 4096.f) / synthInfo.mixFrq; }
+
+void hwInitSampleMem(u32 baseAddr, u32 length) {
+#line 940
+  // clang-format off
+  MUSY_ASSERT(baseAddr==0x00000000);
+  // clang-format on
+  // TODO: Platform specific audio memory handling
+  aramInit(length);
 }
 
-typedef struct Ent801369EC {
-    u8 pad0[0x24];
-    u32 flags0[5];
-    u32 unk38[(0xCC - 0x38) / 4];
-    u16 unkCC;
-    u16 unkCE;
-    s16 f0;
-    s16 f2;
-    u8 pad2[0xE4 - 0xD4];
-    u8 unkE4;
-    u8 padE5[7];
-    u32 flags;
-} Ent801369EC;
-extern u16 lbl_801FF018[4];
-extern u16 lbl_801FF020[4];
-void hwKeyOff(s32 arg0) {
-    extern Ent801369EC *lbl_801FFDC4;
-    extern u8 lbl_801FFDF0;
-    lbl_801FFDC4[arg0].flags0[lbl_801FFDF0] |= 0x40;
+void hwExitSampleMem() { aramExit(); }
+
+static u32 convert_length(u32 len, u8 type) {
+  switch (type) {
+  case SAMPLE_TYPE_ADPCM:
+  case SAMPLE_TYPE_ADPCM_PLUS:
+  case SAMPLE_TYPE_ADPCM_STREAM:
+  case SAMPLE_TYPE_ADPCM_VIRTUAL:
+    len = (((u32)((len + 13) / SND_STREAM_ADPCM_BLKSIZE))) * SND_STREAM_ADPCM_BLKBYTES;
+    break;
+  case SAMPLE_TYPE_PCM16:
+    len *= 2;
+    break;
+  }
+  return len;
 }
 
-void hwSetPitch(s32 arg0, u16 arg1) {
-    extern Ent801369EC *lbl_801FFDC4;
-    extern u8 lbl_801FFDF0;
-    Ent801369EC *e = &lbl_801FFDC4[arg0];
-    if (arg1 >= 0x4000) {
-        arg1 = 0x3FFF;
-    }
-    if (e->unkE4 == 0xFF || e->unk38[e->unkE4] != ((arg1 << 4) & 0xFFFF0)) {
-        e->unk38[lbl_801FFDF0] = (arg1 << 4) & 0xFFFF0;
-        e->flags0[lbl_801FFDF0] |= 8;
-        e->unkE4 = lbl_801FFDF0;
-    }
+// TODO: Platform specific audio memory handling
+void hwSaveSample(void *header, void *data
+) {
+  u32 len = ((u32 *)*((u32 *)header))[1] & 0xFFFFFF;
+  u8 type = ((u32 *)*((u32 *)header))[1] >> 0x18;
+  len = convert_length(len, type);
+  *((u32 *)data) = (u32)aramStoreData((void *)*((u32 *)data), len
+  );
 }
 
-void hwSetSRCType(s32 arg0, u8 arg1) {
-    extern Ent801369EC *lbl_801FFDC4;
-    Ent801369EC *e = &lbl_801FFDC4[arg0];
-    e->unkCC = lbl_801FF018[arg1];
-    e->flags0[0] |= 0x100;
+// TODO: Platform specific audio memory handling
+
+// TODO: Platform specific audio memory handling
+
+// TODO: Platform specific audio memory handling
+void hwRemoveSample(void *header, void *data
+) {
+  u32 len = (((u32 *)header))[1] & 0xFFFFFF;
+  u8 type = (((u32 *)header))[1] >> 0x18;
+  len = convert_length(len, type);
+  aramRemoveData(data, len);
 }
 
-void hwSetPolyPhaseFilter(s32 arg0, u8 arg1) {
-    extern Ent801369EC *lbl_801FFDC4;
-    Ent801369EC *e = &lbl_801FFDC4[arg0];
-    e->unkCE = lbl_801FF020[arg1];
-    e->flags0[0] |= 0x80;
+// TODO: Platform specific audio memory handling
+void hwSyncSampleMem() {
+  aramSyncTransferQueue();
 }
 
-void hwSetITDMode(s32 arg0, u8 arg1) {
-    extern Ent801369EC *lbl_801FFDC4;
-    if (arg1 == 0) {
-        lbl_801FFDC4[arg0].flags |= 0x80000000;
-        lbl_801FFDC4[arg0].f0 = 0x10;
-        lbl_801FFDC4[arg0].f2 = 0x10;
-        return;
-    }
-    lbl_801FFDC4[arg0].flags &= 0x7FFFFFFF;
+void hwFrameDone() {}
+
+void sndSetHooks(SND_HOOKS *hooks) {
+  salHooks = *hooks;
 }
 
-#pragma push
-typedef struct { u8 pad[0x54]; s32 f54; u8 pad2[0xBC - 0x58]; } Ent80136A48;
-extern u16 lbl_8017B1D0[];
-extern f32 lbl_80201A40;
-extern f32 lbl_80201A44;
-void salCalcVolume(s32, f32 *, u32, s32, s32, s32, f32, f32, f32);
-static inline f32 clamp80136A48(f32 x) {
-    if (x >= lbl_80201A40) x = lbl_80201A40;
-    return x;
+void hwEnableHRTF() {
+  if (dspHRTFOn != FALSE) {
+    return;
+  }
+  dspHRTFOn = TRUE;
+  salInitHRTFBuffer();
 }
+void hwDisableHRTF() { dspHRTFOn = FALSE; }
 
-#pragma opt_common_subs off
-void hwSetVolume(s32 arg0, s32 arg1, u32 arg2, s32 un, f32 f1, f32 f2, f32 f3) {
-    extern u8 *lbl_801FFDC4;
-    extern Ent80136A48 lbl_801EFB48[];
-    f32 v[9];
-    u8 *e = lbl_801FFDC4 + arg0 * 0xF0;
-    if (f1 >= lbl_80201A40) f1 = lbl_80201A40;
-    if (f2 >= lbl_80201A40) f2 = lbl_80201A40;
-    if (f3 >= lbl_80201A40) f3 = lbl_80201A40;
-    salCalcVolume(arg1, v, arg2, un, (*(u32 *)(e + 0xEC) & 0x80000000) != 0,
-                lbl_801EFB48[e[0xEA]].f54 == 1, f1, f2, f3);
-    {
-        s32 a = lbl_80201A44 * v[0], b = lbl_80201A44 * v[1], c = lbl_80201A44 * v[2];
-        if (e[0xE5] == 0xFF || *(u16 *)(e + 0x4C) != (u16)a || *(u16 *)(e + 0x4E) != (u16)b || *(u16 *)(e + 0x50) != (u16)c) {
-            *(u16 *)(e + 0x4C) = a; *(u16 *)(e + 0x4E) = b; *(u16 *)(e + 0x50) = c;
-            *(u32 *)(e + 0x24) |= 1;
-            e[0xE5] = 0;
-        }
-    }
-    {
-        s32 a = lbl_80201A44 * v[3], b = lbl_80201A44 * v[4], c = lbl_80201A44 * v[5];
-        if (e[0xE6] == 0xFF || *(u16 *)(e + 0x52) != (u16)a || *(u16 *)(e + 0x54) != (u16)b || *(u16 *)(e + 0x56) != (u16)c) {
-            *(u16 *)(e + 0x52) = a; *(u16 *)(e + 0x54) = b; *(u16 *)(e + 0x56) = c;
-            *(u32 *)(e + 0x24) |= 2;
-            e[0xE6] = 0;
-        }
-    }
-    {
-        s32 a = lbl_80201A44 * v[6], b = lbl_80201A44 * v[7], c = lbl_80201A44 * v[8];
-        if (e[0xE7] == 0xFF || *(u16 *)(e + 0x58) != (u16)a || *(u16 *)(e + 0x5A) != (u16)b || *(u16 *)(e + 0x5C) != (u16)c) {
-            *(u16 *)(e + 0x58) = a; *(u16 *)(e + 0x5A) = b; *(u16 *)(e + 0x5C) = c;
-            *(u32 *)(e + 0x24) |= 4;
-            e[0xE7] = 0;
-        }
-    }
-    if (*(u32 *)(e + 0xEC) & 0x80000000) {
-        u16 *p = lbl_8017B1D0 + ((arg2 >> 16) & 0xFF);
-        *(u16 *)(e + 0xD0) = *p;
-        *(u16 *)(e + 0xD2) = 0x20 - *p;
-        *(u32 *)(e + 0x24) |= 0x200;
-    }
-}
+// 2.0 Patch 2: DSP compressor (sndCompressorEnable/sndCompressorDisable)
 
-#pragma opt_common_subs reset
-#pragma pop
-
-void hwOff(s32 arg0) {
-    M2C_UNK salDeactivateVoice(s32);
-    extern s32 lbl_801FFDC4;
-    salDeactivateVoice(lbl_801FFDC4 + (arg0 * 0xF0));
-}
-
-typedef struct { char pad[0xAC]; s32 a; s32 c; s32 b; s32 d; } Ent_80136D44;
-void hwSetAUXProcessingCallbacks(u8 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4) {
-    extern Ent_80136D44 lbl_801EFB48[];
-    Ent_80136D44 *e = &lbl_801EFB48[arg0];
-    e->a = arg1;
-    e->b = arg2;
-    e->c = arg3;
-    e->d = arg4;
-}
-
-void hwActivateStudio(void) {
-    M2C_UNK salActivateStudio();
-    salActivateStudio();
-}
-
-void hwDeactivateStudio(void) {
-    M2C_UNK salDeactivateStudio();
-    salDeactivateStudio();
-}
-
-#pragma push
-typedef struct { char b[0xBC]; } S_BC;
-#pragma scheduling off
-void hwAddInput(u8 arg0) {
-    void salAddStudioInput(void *);
-    extern char lbl_801EFB48[];
-    salAddStudioInput(lbl_801EFB48 + arg0 * 0xBC);
-}
-
-#pragma scheduling reset
-typedef struct { char d[0xBC]; } E80136DAC;
-#pragma pop
-
-void hwRemoveInput(u8 arg0) {
-    extern void salRemoveStudioInput(void *);
-    extern char lbl_801EFB48[];
-    salRemoveStudioInput(lbl_801EFB48 + arg0 * 0xBC);
-}
-
-typedef struct Ent80136E14 {
-    u8 pad0[0x20];
-    u32 f20;
-    u8 pad24[0x78 - 0x24];
-    u32 f78;
-    u8 pad7C[0x90 - 0x7C];
-    u8 f90;
-    u8 pad91[0xE8 - 0x91];
-    u8 fE8;
-    u8 padE9[0xF0 - 0xE9];
-} Ent80136E14;
-s32 hwGetPos(s32 arg0) {
-    extern Ent80136E14 *lbl_801FFDC4;
-    Ent80136E14 *e = &lbl_801FFDC4[arg0];
-    if (e->fE8 != 2) {
-        return 0;
-    }
-    switch (e->f90) {
-    case 0:
-    case 1:
-    case 4:
-    case 5: {
-        u32 v = lbl_801FFDC4[arg0].f20;
-        s32 base = ((v - lbl_801FFDC4[arg0].f78 * 2) >> 4) * 0xE;
-        u32 r = v & 0xF;
-        if (r >= 2) {
-            base = r + base;
-            base -= 2;
-        }
-        return base;
-    }
-    case 3:
-        return e->f20 - e->f78;
-    case 2:
-        return e->f20 - (e->f78 >> 1);
-    }
-    return arg0;
-}
-
-extern void DCStoreRange(s32, s32);
-extern void aramUploadData(s32, s32, s32, s32, s32, s32);
-extern s32 aramGetStreamBufferAddress(s32, void *);
-void hwFlushStream(s32 arg0, u32 arg1, u32 arg2, s32 arg3, s32 arg4, s32 arg5) {
-    u8 sp20[8];
-    s32 d;
-    s32 p;
-    d = aramGetStreamBufferAddress(arg3, sp20);
-    arg2 += arg1 & 0x1F;
-    arg1 &= ~0x1F;
-    arg2 = (arg2 + 0x1F) & ~0x1F;
-    p = arg0 + arg1;
-    DCStoreRange(p, arg2);
-    aramUploadData(p, d + arg1, arg2, 1, arg4, arg5);
-}
-
-void hwInitStream(void) {
-    M2C_UNK aramAllocateStreamBuffer();
-    aramAllocateStreamBuffer();
-}
-
-void hwExitStream(void) {
-    M2C_UNK aramFreeStreamBuffer();
-    aramFreeStreamBuffer();
-}
-
-void hwGetStreamPlayBuffer(s32 commit) {
-    extern void aramGetStreamBufferAddress(s32, s32);
-    aramGetStreamBufferAddress(commit, 0);
-}
-
-void hwTransAddr(void) {
-
-}
-
-void hwFrq2Pitch(u32 arg0) {
-    M2C_UNK __cvt_fp2unsigned(f32);
-    extern u32 lbl_801E19D8[];
-    extern f32 lbl_80201A48;
-    __cvt_fp2unsigned((lbl_80201A48 * (f32) arg0) / (f32) lbl_801E19D8[0]);
-}
-
-void hwInitSampleMem(s32 arg0, s32 arg1) {
-    M2C_UNK aramInit(s32);
-    aramInit(arg1);
-}
-
-s32 aramStoreData(s32, s32);
-void hwSaveSample(void **arg0, s32 *arg1) {
-    u32 v = ((u32 *)*arg0)[1];
-    s32 t = v >> 24;
-    u32 n = v & 0xFFFFFF;
-    switch (t) {
-    case 0:
-    case 1:
-    case 4:
-    case 5:
-        n = (n + 13) / 7 * 4;
-        n = n & ~7;
-        break;
-    case 2:
-        n = n * 2;
-        break;
-    }
-    *arg1 = aramStoreData(*arg1, n);
-}
-
-extern void aramRemoveData(s32, s32);
-void hwRemoveSample(void *arg0, s32 arg1) {
-    u32 v = ((u32 *)arg0)[1];
-    s32 t = v >> 24;
-    u32 n = v & 0xFFFFFF;
-    switch (t) {
-    case 0:
-    case 1:
-    case 4:
-    case 5:
-        n = (n + 13) / 7 * 4;
-        n = n & ~7;
-        break;
-    case 2:
-        n = n * 2;
-        break;
-    }
-    aramRemoveData(arg1, n);
-}
-
-void hwSyncSampleMem(void) {
-    M2C_UNK aramSyncTransferQueue();
-    aramSyncTransferQueue();
-}
-
-void hwFrameDone(void) {
-
-}
-
-extern s32 lbl_801FFDF4;
-extern s32 lbl_801FFDF8;
-void sndSetHooks(void *arg0) {
-    typedef struct { s32 a; s32 b; } P8;
-    *(P8 *)&lbl_801FFDF4 = *(P8 *)arg0;
-}
-
-void hwDisableHRTF(void) {
-    extern s32 lbl_801FFDB4;
-    lbl_801FFDB4 = 0;
-}

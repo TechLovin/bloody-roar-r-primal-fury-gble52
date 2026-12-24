@@ -7,13 +7,14 @@ for byte.
 
 ## Status
 
-In progress: 2987 of 3938 functions and 41.1% of the code matched on 2026-12-24. Units that do not fully match yet
+In progress: 3087 of 3936 functions and 45.8% of the code matched on 2026-12-24. Units that do not fully match yet
 are linked from the original object, so the rebuilt `main.dol` is identical even though the source is incomplete.
 
 ## Working on it
 
 - [`docs/HANDBOOK.md`](docs/HANDBOOK.md): how to make changes safely, what the binary is made of, and the plan.
 - [`AGENTS.md`](AGENTS.md): the same for AI coding agents, as rules, tasks and commands.
+- [`docs/musyx.md`](docs/musyx.md): the sound library, its version and where its source comes from.
 - [`docs/library_functions.tsv`](docs/library_functions.tsv): functions identified as Dolphin SDK, C library,
   MetroTRK, MusyX or HAL sysdolphin code.
 

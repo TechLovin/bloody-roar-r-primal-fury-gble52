@@ -26,6 +26,7 @@ typedef u32 OSTick;
 #define OSRoundDown32B(x) ((u32) (x) & ~31)
 #define OSPhysicalToCached(paddr) ((void*) ((u32) (paddr) + OS_BASE_CACHED))
 #define OSPhysicalToUncached(paddr) ((void*) ((u32) (paddr) + OS_BASE_UNCACHED))
+#define OSCachedToUncached(caddr) ((void*) ((u8*) (caddr) + (OS_BASE_UNCACHED - OS_BASE_CACHED)))
 #define OSCachedToPhysical(caddr) ((u32) (caddr) - OS_BASE_CACHED)
 #define OSUncachedToPhysical(ucaddr) ((u32) (ucaddr) - OS_BASE_UNCACHED)
 

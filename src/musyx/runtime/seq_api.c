@@ -1,43 +1,235 @@
-/* musyx/runtime/seq_api.c: 0x80124D70-0x80124ED0. MusyX, the sound library; file and function names from the public MusyX source (AxioDL/musyx), whose compiled code matches (docs/library_functions.tsv). */
-#include "common.h"
+#include "musyx/assert.h"
+#include "musyx/hardware.h"
+#include "musyx/seq.h"
+#include "musyx/midictrl.h"
 
-void sndSeqSpeed(s32 arg0, s32 arg1) {
-    M2C_UNK seqSpeed(s32, s32);
-    M2C_UNK hwEnableIrq();
-    M2C_UNK hwDisableIrq();
-    hwDisableIrq();
-    seqSpeed(arg0, arg1);
-    hwEnableIrq();
+extern SEQ_INSTANCE *seqActiveRoot;
+
+void sndSeqCrossFade(struct SND_CROSSFADE *ci, u32 *new_seqId) {
+  MUSY_ASSERT_MSG(sndActive, "Sound system is not initialized.");
+
+  MUSY_ASSERT_MSG(ci != NULL, "Crossfade information pointer is NULL.");
+  MUSY_ASSERT_MSG(ci->studio2 < SND_STUDIO_MAXNUM, "Studio index is illegal.");
+  MUSY_ASSERT_MSG(hwIsStudioActive(ci->studio2), "Selected studio is inactive.");
+
+  hwDisableIrq();
+
+  seqCrossFade(ci, new_seqId, 0);
+
+  hwEnableIrq();
 }
 
-void sndSeqContinue(s32 arg0) {
-    M2C_UNK seqContinue(s32);
-    M2C_UNK hwEnableIrq();
-    M2C_UNK hwDisableIrq();
-    hwDisableIrq();
-    seqContinue(arg0);
-    hwEnableIrq();
+bool sndSeqCrossFadeDone(SND_SEQID *new_seqId) {
+  if (*new_seqId != -1) {
+    return (*new_seqId & 0x80000000) == 0;
+  }
+
+  return TRUE;
 }
 
-void sndSeqMute(s32 arg0, s32 arg1, s32 arg2) {
-    M2C_UNK seqMute(s32, s32, s32);
-    M2C_UNK hwEnableIrq();
-    M2C_UNK hwDisableIrq();
-    hwDisableIrq();
-    seqMute(arg0, arg1, arg2);
-    hwEnableIrq();
+u16 sndSeqGetLoopCnt(SND_SEQID seqId) {
+  MUSY_ASSERT_MSG(sndActive, "Sound system is not initialized.");
+
+  seqId = seqGetPrivateId(seqId);
+  if (seqId != -1 && (seqId & 0x80000000) == 0) {
+    return seqInstance[seqId].section[0].loopCnt;
+  }
+
+  return 0;
 }
 
-void sndSeqVolume(s32 arg0, s32 arg1, s32 arg2, s32 arg3) {
-    M2C_UNK seqVolume(s32, s32, s32, s32);
-    M2C_UNK hwEnableIrq();
-    M2C_UNK hwDisableIrq();
-    hwDisableIrq();
-    seqVolume(arg0, arg1, arg2, arg3);
-    hwEnableIrq();
+u16 sndSeqGetLoopCntEx(u32 seqId, u8 track) {
+  MUSY_ASSERT_MSG(sndActive, "Sound system is not initialized.");
+
+  seqId = seqGetPrivateId(seqId);
+  if (seqId != -1 && (seqId & 0x80000000) == 0) {
+    if (seqInstance[seqId].trackSectionTab == NULL) {
+      return seqInstance[seqId].section[0].loopCnt;
+    } else {
+      return seqInstance[seqId].section[seqInstance[seqId].trackSectionTab[track]].loopCnt;
+    }
+  }
+
+  return 0;
 }
 
-extern u16 lbl_801E1518[][16];
-u16 seqGetMIDIPriority(u8 a, u8 b) {
-    return lbl_801E1518[a][b];
+bool sndSeqGetValid(SND_SEQID seqId) {
+  MUSY_ASSERT_MSG(sndActive, "Sound system is not initialized.");
+
+  return seqGetPrivateId(seqId) != -1;
 }
+
+void sndSeqPause(SND_SEQID seqId) {
+  MUSY_ASSERT_MSG(sndActive, "Sound system is not initialized.");
+  hwDisableIrq();
+  seqPause(seqId);
+  hwEnableIrq();
+}
+
+void sndSeqStop(SND_SEQID seqid) {
+  MUSY_ASSERT_MSG(sndActive, "Sound system is not initialized.");
+  hwDisableIrq();
+  seqStop(seqid);
+  hwEnableIrq();
+}
+
+bool sndSeqLoop(SND_SEQID seqId, bool on) {
+  unsigned long i; // r30
+  MUSY_ASSERT_MSG(sndActive, "Sound system is not initialized.");
+
+  if ((seqId = seqGetPrivateId(seqId)) != -1) {
+    if ((seqId & 0x80000000) == 0) {
+      for (i = 0; i < 16; ++i) {
+        seqInstance[seqId].section[i].loopDisable = !on;
+      }
+
+      return TRUE;
+    }
+
+    MUSY_DEBUG("Sequencer ID is temporary.\n");
+  } else {
+    MUSY_DEBUG("Sequencer ID is not valid.\n");
+  }
+
+  return FALSE;
+}
+
+bool sndSeqLoopEx(SND_SEQID seqId, u8 track, bool on) {
+  u32 i; // r29
+  MUSY_ASSERT_MSG(sndActive, "Sound system is not initialized.");
+
+  if ((seqId = seqGetPrivateId(seqId)) != -1) {
+    if ((seqId & 0x80000000) == 0) {
+      if (seqInstance[seqId].trackSectionTab == NULL) {
+        for (i = 0; i < 16; ++i) {
+          seqInstance[seqId].section[i].loopDisable = !on;
+        }
+        return TRUE;
+      }
+
+      seqInstance[seqId].section[seqInstance[seqId].trackSectionTab[track]].loopDisable = !on;
+
+      return TRUE;
+    }
+
+    MUSY_DEBUG("Sequencer ID is temporary.\n");
+  } else {
+    MUSY_DEBUG("Sequencer ID is not valid.\n");
+  }
+
+  return FALSE;
+}
+
+void sndSeqSpeed(u32 seqId, u16 speed) {
+  MUSY_ASSERT_MSG(sndActive, "Sound system is not initialized.");
+  hwDisableIrq();
+  seqSpeed(seqId, speed);
+  hwEnableIrq();
+}
+
+void sndSeqContinue(SND_SEQID seqId) {
+  MUSY_ASSERT_MSG(sndActive, "Sound system is not initialized.");
+  hwDisableIrq();
+  seqContinue(seqId);
+  hwEnableIrq();
+}
+
+void sndSeqMute(SND_SEQID seqId, u32 mask1, u32 mask2) {
+  MUSY_ASSERT_MSG(sndActive, "Sound system is not initialized.");
+  hwDisableIrq();
+  seqMute(seqId, mask1, mask2);
+  hwEnableIrq();
+}
+
+void sndSeqVolume(u8 volume, u16 time, u32 seqId, u8 mode) {
+  MUSY_ASSERT_MSG(sndActive, "Sound system is not initialized.");
+  hwDisableIrq();
+  seqVolume(volume, time, seqId, mode);
+  hwEnableIrq();
+}
+
+u8 sndSeqGetVolGroup(SND_SEQID seqId) {
+  MUSY_ASSERT_MSG(sndActive, "Sound system is not initialized.");
+  if ((seqId = seqGetPrivateId(seqId)) != -1) {
+    return seqInstance[seqId].defVGroup;
+  }
+
+  MUSY_DEBUG("Volume group could not be received from sequencer.\n");
+  return 0;
+}
+
+bool sndSeqAssignVolGroup2Track(SND_SEQID seqId, u8 track, u8 vGroup) {
+  MUSY_ASSERT_MSG(sndActive, "Sound system is not initialized.");
+
+  if ((seqId = seqGetPrivateId(seqId)) != -1) {
+    seqInstance[seqId].trackVolGroup[track] = vGroup;
+    synthSetMusicVolumeType(vGroup, 2);
+    return TRUE;
+  }
+
+  MUSY_DEBUG("Volume group could not be assigned to track.\n");
+  return FALSE;
+}
+
+u8 sndSeqGetMidiCtrl(SND_SEQID seqId, u8 channel, u8 ctrl) {
+  u8 value; // r31
+  MUSY_ASSERT_MSG(sndActive, "Sound system is not initialized.");
+
+  value = 0;
+  hwDisableIrq();
+
+  if ((seqId = seqGetPrivateId(seqId)) != -1) {
+    value = inpGetMidiCtrl(ctrl, channel, seqId) >> 7;
+  }
+
+  hwEnableIrq();
+  return value;
+}
+
+u16 sndSeqGetMidiCtrl14(SND_SEQID seqId, u8 channel, u8 ctrl) {
+  u16 value; // r31
+  MUSY_ASSERT_MSG(sndActive, "Sound system is not initialized.");
+
+  value = 0;
+  hwDisableIrq();
+
+  if ((seqId = seqGetPrivateId(seqId)) != -1) {
+    value = inpGetMidiCtrl(ctrl, channel, seqId);
+  }
+
+  hwEnableIrq();
+  return value;
+}
+
+bool sndSeqSetMidiCtrl(SND_SEQID seqId, u8 channel, u8 ctrl, u8 value) {
+  unsigned long ret = FALSE; // r30
+  MUSY_ASSERT_MSG(sndActive, "Sound system is not initialized.");
+  hwDisableIrq();
+  if ((seqId = seqGetPrivateId(seqId)) != -1) {
+    inpSetMidiCtrl(ctrl, channel, seqId, value);
+    ret = TRUE;
+  } else {
+    MUSY_DEBUG("Sequenzer ID is not valid.\n\n");
+  }
+  hwEnableIrq();
+
+  return ret;
+}
+
+bool sndSeqSetMidiCtrl14(SND_SEQID seqId, u8 channel, u8 ctrl, u16 value) {
+  bool ret = FALSE; // r30
+  MUSY_ASSERT_MSG(sndActive, "Sound system is not initialized.");
+  hwDisableIrq();
+  if ((seqId = seqGetPrivateId(seqId)) != -1) {
+    inpSetMidiCtrl14(ctrl, channel, seqId, value);
+    ret = TRUE;
+  } else {
+    MUSY_DEBUG("Sequenzer ID is not valid.\n\n");
+  }
+  hwEnableIrq();
+
+  return ret;
+}
+
+u16 seqGetMIDIPriority(u8 set, u8 channel) { return seqMIDIPriority[set][channel]; }
+

@@ -1,216 +1,469 @@
-/* musyx/runtime/snd_synthapi.c: 0x80124ED0-0x80125560. MusyX, the sound library; file and function names from the public MusyX source (AxioDL/musyx), whose compiled code matches (docs/library_functions.tsv). */
-#include "common.h"
+/* ---------------------------------------
 
-s32 sndFXKeyOff(s32 arg0) {
-    s32 synthSendKeyOff(s32);
-    M2C_UNK hwEnableIrq();
-    M2C_UNK hwDisableIrq();
-    s32 temp_r31;
+   ---------------------------------------
+*/
 
-    hwDisableIrq();
-    temp_r31 = synthSendKeyOff(arg0);
-    hwEnableIrq();
-    return temp_r31;
+#include "musyx/assert.h"
+#include "musyx/hardware.h"
+#include "musyx/macros.h"
+#include "musyx/musyx.h"
+#include "musyx/s3d.h"
+#include "musyx/sal.h"
+#include "musyx/seq.h"
+#include "musyx/voice.h"
+#include "musyx/stream.h"
+#include "musyx/synth.h"
+
+#include <stdarg.h>
+
+bool sndFXCtrl(SND_VOICEID vid, u8 ctrl, u8 value) {
+  bool ret;
+  MUSY_ASSERT_MSG(sndActive != 0, "Sound system is not initialized.");
+  hwDisableIrq();
+  ret = synthFXSetCtrl(vid, ctrl, value);
+  hwEnableIrq();
+  return ret;
 }
 
-typedef struct {
-    char gpr;
-    char fpr;
-    char reserved[2];
-    char *input_arg_area;
-    char *reg_save_area;
-} __va_list_struct;
-typedef __va_list_struct va_list[1];
-#define va_start(ap, fmt) ((void)fmt, __builtin_va_info(&ap))
-#define va_arg(ap, t) (*(t *)__va_arg(ap, 1))
-#define va_end(ap) ((void)0)
-extern void *__va_arg(__va_list_struct *ap, unsigned char type);
-extern s32 synthFXStart(s32, s32, s32, s32, u8);
-extern void synthFXSetCtrl(s32, u8, u8);
-extern void synthFXSetCtrl14(s32, u8, u16);
-s32 sndFXStartPara(s32 a, s32 b, s32 c, s32 d, u8 count, ...) {
-    extern void hwDisableIrq(void);
-    extern void hwEnableIrq(void);
-    extern u8 lbl_801FFCC4[8];
-    s32 h;
-    u8 i;
-    __va_list_struct ap;
-    hwDisableIrq();
-    h = synthFXStart(a, b, c, d, lbl_801FFCC4[(u8)d * 2 + 1]);
-    if ((u32)(h + 0x10000) != 0xFFFF && count != 0) {
-        __builtin_va_info(&ap);
-        for (i = 0; i < count; i++) {
-            u8 type = *(u32 *)__va_arg(&ap, 1);
-            u32 val = *(u32 *)__va_arg(&ap, 1);
-            if (type < 0x40 || type == 0x80 || type == 0x84) {
-                synthFXSetCtrl14(h, type, (u16)val);
-            } else {
-                synthFXSetCtrl(h, type, (u8)val);
-            }
-        }
+bool sndFXCtrl14(SND_VOICEID vid, u8 ctrl, u16 value) {
+  bool ret;
+  MUSY_ASSERT_MSG(sndActive != 0, "Sound system is not initialized.");
+  hwDisableIrq();
+  ret = synthFXSetCtrl14(vid, ctrl, value);
+  hwEnableIrq();
+  return ret;
+}
+
+bool sndFXKeyOff(SND_VOICEID vid) {
+  bool ret;
+  MUSY_ASSERT_MSG(sndActive != 0, "Sound system is not initialized.");
+  hwDisableIrq();
+  ret = synthSendKeyOff(vid);
+  hwEnableIrq();
+  return ret;
+}
+
+SND_VOICEID sndFXStartEx(SND_FXID fid, u8 vol, u8 pan, u8 studio) {
+  SND_VOICEID v;
+  MUSY_ASSERT_MSG(sndActive != 0, "Sound system is not initialized.");
+  hwDisableIrq();
+  v = synthFXStart(fid,
+                   vol, pan, studio, synthITDDefault[studio].sfx);
+  hwEnableIrq();
+  return v;
+}
+
+SND_VOICEID sndFXStartPara(SND_FXID fid, u8 vol, u8 pan, u8 studio, u8 numPara, ...) {
+  u32 vid;
+  u8 i;
+  va_list args;
+  u32 value;
+  u8 ctrl;
+
+  MUSY_ASSERT_MSG(sndActive != 0, "Sound system is not initialized.");
+
+  hwDisableIrq();
+
+  if ((vid = synthFXStart(fid,
+                          vol, pan, studio, synthITDDefault[studio].sfx)) != -1 &&
+      numPara != 0) {
+
+    va_start(args, numPara);
+
+    for (i = 0; i < numPara; ++i) {
+
+      ctrl = va_arg(args, u32);
+      value = va_arg(args, u32);
+      if (ctrl < 0x40 || ctrl == 0x80 || ctrl == 0x84) {
+        MUSY_ASSERT_MSG(value <= 0x3fff, "Hires MIDI controller value out of range.");
+
+        synthFXSetCtrl14(vid, ctrl, (u16)value);
+      } else {
+
+        MUSY_ASSERT_MSG(value <= 0x7f, "Lores MIDI controller value out of range.");
+        synthFXSetCtrl(vid, ctrl, (u8)value);
+      }
     }
-    hwEnableIrq();
-    return h;
+  }
+  hwEnableIrq();
+  return vid;
 }
 
-s32 sndFXCheck(s32 arg0) {
-    s32 vidGetInternalId();
-    if ((u32) (vidGetInternalId() + 0x10000) != 0xFFFF) {
-        return arg0;
+SND_VOICEID sndFXStartParaInfo(SND_FXID fid, u8 vol, u8 pan, u8 studio,
+                               SND_PARAMETER_INFO *paraInfo) {
+  unsigned long vid; // r29
+  unsigned char i;   // r28
+  SND_PARAMETER *pPtr; // r31
+
+  MUSY_ASSERT_MSG(sndActive != 0, "Sound system is not initialized.");
+
+  hwDisableIrq();
+
+  if ((vid = synthFXStart(fid,
+                          vol, pan, studio, synthITDDefault[studio].sfx)) != 0xFFFFFFFF) {
+    MUSY_ASSERT_MSG(paraInfo != NULL, "Parameter pointer must not be NULL.");
+    pPtr = paraInfo->paraArray;
+    for (i = 0; i < paraInfo->numPara; ++i) {
+      if (pPtr->ctrl < 0x40 || pPtr->ctrl == 0x80 || pPtr->ctrl == 0x84) {
+        MUSY_ASSERT_MSG(pPtr->paraData.value14 <= 0x3fff,
+                        "Hires MIDI controller value out of range.");
+
+        synthFXSetCtrl14(vid, pPtr->ctrl, pPtr->paraData.value14);
+      } else {
+        MUSY_ASSERT_MSG(pPtr->paraData.value7 <= 0x7f,
+                        "Lores MIDI controller value out of range.");
+        synthFXSetCtrl(vid, pPtr->ctrl, pPtr->paraData.value7);
+      }
+      ++pPtr;
     }
-    return -1;
+  }
+
+  hwEnableIrq();
+  return vid;
 }
 
-void sndVolume(s32 arg0, s32 arg1, s32 arg2) {
-    extern void hwEnableIrq(void);
-    extern void hwDisableIrq(void);
-    extern void synthVolume(s32, s32, s32, s32, s32);
-    hwDisableIrq();
-    synthVolume(arg0, arg1, arg2, 0, -1);
-    hwEnableIrq();
-    return;
+SND_VOICEID sndFXCheck(SND_VOICEID vid) {
+  MUSY_ASSERT_MSG(sndActive != FALSE, "Sound system is not initialized.");
+  if (vidGetInternalId(vid) != -1) {
+    return vid;
+  }
+  return -1;
 }
 
-void sndMasterVolume(u8 arg0, u16 arg1, u8 arg2, u8 arg3) {
-    extern void synthVolume(u8, u16, u8, s8, s32);
-    extern void hwEnableIrq(void);
-    extern void hwDisableIrq(void);
-    hwDisableIrq();
-    if (arg2) {
-        synthVolume(arg0, arg1, 0x15, 0, -1);
+s32 sndReadFlag(unsigned char num) {
+
+  MUSY_ASSERT_MSG(sndActive != FALSE, "Sound system is not initialized.");
+  return synthGlobalVariable[num & 0xf];
+}
+
+s32 sndWriteFlag(u8 num, s32 value) {
+  s32 old; // r30
+  MUSY_ASSERT_MSG(sndActive != FALSE, "Sound system is not initialized.");
+
+  num &= 0xf;
+
+  hwDisableIrq();
+  old = synthGlobalVariable[num];
+  synthGlobalVariable[num] = value;
+  hwEnableIrq();
+
+  return old;
+}
+bool sndSendMessage(SND_VOICEID vid, s32 mesg) {
+  bool ret; // r31
+  MUSY_ASSERT_MSG(sndActive != FALSE, "Sound system is not initialized.");
+
+  hwDisableIrq();
+  ret = macPostMessage(vid, mesg);
+  hwEnableIrq();
+  return ret;
+}
+
+void sndSetReceiveMessageCallback(void (*callback)(u32, s32)) {
+  MUSY_ASSERT_MSG(sndActive != FALSE, "Sound system is not initialized.");
+  synthMessageCallback = callback;
+}
+
+void sndSilence() {
+  MUSY_ASSERT_MSG(sndActive != FALSE, "Sound system is not initialized.");
+
+  hwDisableIrq();
+  seqKillAllInstances();
+  s3dKillAllEmitter();
+  synthKillAllVoices(0);
+  hwEnableIrq();
+}
+
+bool sndIsIdle() {
+  u32 i;   // r31
+  u8 flag; // r30
+
+  MUSY_ASSERT_MSG(sndActive != FALSE, "Sound system is not initialized.");
+
+  flag = 0;
+
+  synthIdleWaitActive = TRUE;
+  if (!hwGlobalActivity()) {
+    for (i = 0; i < synthInfo.voiceNum; ++i) {
+      flag |= hwIsActive(i);
     }
-    if (arg3) {
-        synthVolume(arg0, arg1, 0x16, 0, -1);
-    }
-    hwEnableIrq();
+  } else {
+
+    flag = 1;
+  }
+  synthIdleWaitActive = FALSE;
+  return flag == 0;
 }
 
-extern s8 lbl_801FFCE4;
-extern s8 lbl_801FFCE5;
-void hwDisableHRTF(void);
-void sndOutputMode(s32 arg0) {
-    switch (arg0) {
-    case 0:
-        lbl_801FFCE5 = 1;
-        lbl_801FFCE4 = 0;
-        hwDisableHRTF();
-        return;
-    case 1:
-        lbl_801FFCE5 = 0;
-        lbl_801FFCE4 = 0;
-        hwDisableHRTF();
-        return;
-    case 2:
-        lbl_801FFCE5 = 0;
-        lbl_801FFCE4 = 1;
-        hwDisableHRTF();
-        return;
-    }
-}
+bool sndFXAssignVolGroup2FXId(SND_FXID fid, u8 vGroup) {
+  FX_TAB *fx; // r30
+  u32 ret;    // r29
 
-extern s32 seqGetPrivateId(u32 arg0);
-extern void hwSetAUXProcessingCallbacks(u8, u32, s32, u32, s32);
-extern s32 lbl_801E222C[];
-extern s32 lbl_801E224C[];
-extern u8 lbl_801FFCCC[8];
-extern u8 lbl_801FFCD0[8];
-extern u8 lbl_801FFCD4[8];
-extern u8 lbl_801FFCD8[8];
-void sndSetAuxProcessingCallbacks(u8 arg0, u32 arg1, s32 arg2, u8 arg3, s32 arg4, u32 arg5, s32 arg6, u8 arg7, s32 arg8) {
-    extern void hwEnableIrq(void);
-    extern void hwDisableIrq(void);
-    extern u32 lbl_801E223C[];
-    extern u32 lbl_801E225C[];
-    hwDisableIrq();
-    if (arg1 != 0U) {
-        lbl_801FFCD8[arg0] = arg3;
-        if (arg3 != 0xFF) {
-            lbl_801FFCD4[arg0] = seqGetPrivateId(arg4);
-            lbl_801E223C[arg0] = arg1;
-            lbl_801E222C[arg0] = arg2;
-        }
+  MUSY_ASSERT_MSG(sndActive != FALSE, "Sound system is not initialized.");
+
+  ret = 0;
+
+  hwDisableIrq();
+  //
+  //
+  //
+  if ((fx = dataGetFX(fid)) != NULL) {
+    if ((u8)vGroup != 0xFE) {
+      //
+      //
+      fx->vGroup = vGroup;
+      synthSetMusicVolumeType(vGroup, 3);
     } else {
-        lbl_801E223C[arg0] = 0;
-        lbl_801FFCD8[arg0] = 0xFF;
+      fx->vGroup = 0x1f;
     }
-    if (arg5 != 0U) {
-        lbl_801FFCD0[arg0] = arg7;
-        if (arg7 != 0xFF) {
-            lbl_801FFCCC[arg0] = seqGetPrivateId(arg8);
-            lbl_801E225C[arg0] = arg5;
-            lbl_801E224C[arg0] = arg6;
-        }
-    } else {
-        lbl_801E225C[arg0] = 0;
-        lbl_801FFCD0[arg0] = 0xFF;
-    }
-    hwSetAUXProcessingCallbacks(arg0, arg1, arg2, arg5, arg6);
-    hwEnableIrq();
+    ret = 1;
+  } else {
+
+    MUSY_DEBUG("FX ID=%d could not be found in FX table.", fid);
+  }
+
+  hwEnableIrq();
+
+  return ret;
 }
 
-void hwActivateStudio(u8, s32, s32);
-void synthActivateStudio(u8 arg0, s32 arg1, s32 arg2) {
-    extern s32 lbl_801E223C[];
-    extern s32 lbl_801E225C[];
-    extern u8 lbl_801FFCC4[4][2];
-    extern void hwDisableIrq(void);
-    extern void hwEnableIrq(void);
+void sndPauseVolume(u8 volume, u16 time, u8 vGroup) {
+  MUSY_ASSERT_MSG(sndActive != FALSE, "Sound system is not initialized.");
+
+  hwDisableIrq();
+  synthPauseVolume(volume, time, vGroup);
+  hwEnableIrq();
+}
+
+void sndVolume(u8 volume, u16 time, u8 volgroup) {
+  MUSY_ASSERT_MSG(sndActive != FALSE, "Sound system is not initialized.");
+
+  hwDisableIrq();
+  synthVolume(volume, time, volgroup, 0, -1);
+  hwEnableIrq();
+}
+
+void sndMasterVolume(u8 volume, u16 time, u8 music, u8 fx) {
+  MUSY_ASSERT_MSG(sndActive != FALSE, "Sound system is not initialized.");
+  hwDisableIrq();
+  if (music != 0)
+    synthVolume(volume, time, 0x15, 0, -1);
+
+  if (fx != 0)
+    synthVolume(volume, time, 0x16, 0, -1);
+  hwEnableIrq();
+}
+
+void sndOutputMode(SND_OUTPUTMODE output) {
+  MUSY_ASSERT_MSG(sndActive != FALSE, "Sound system is not initialized.");
+
+  switch (output) {
+  case SND_OUTPUTMODE_MONO:
+    synthIsMono = TRUE;
+    synthHasSurround = FALSE;
+    hwDisableHRTF();
+    break;
+  case SND_OUTPUTMODE_STEREO:
+    synthIsMono = FALSE;
+    synthHasSurround = FALSE;
+    hwDisableHRTF();
+    break;
+  case SND_OUTPUTMODE_SURROUND:
+    synthIsMono = FALSE;
+    synthHasSurround = TRUE;
+    hwDisableHRTF();
+    break;
+  default:
+    MUSY_ASSERT_MSG(FALSE, "Unsupported outputmode selected.");
+    break;
+  }
+
+}
+
+// clang-format off
+void sndSetAuxProcessingCallbacks(u8 studio,
+                                  SND_AUX_CALLBACK auxA, void* userA, u8 midiA, SND_SEQID seqIDA,
+                                  SND_AUX_CALLBACK auxB, void* userB, u8 midiB, SND_SEQID seqIDB) {
+  // clang-format on
+  MUSY_ASSERT_MSG(sndActive != FALSE, "Sound system is not initialized.");
+
+  hwDisableIrq();
+  if (auxA != NULL) {
+
+    if ((synthAuxAMIDI[studio] = midiA) != 0xFF) {
+      synthAuxAMIDISet[studio] = seqGetPrivateId(seqIDA);
+      synthAuxACallback[studio] = auxA;
+      synthAuxAUser[studio] = userA;
+    }
+  } else {
+    synthAuxACallback[studio] = NULL;
+    synthAuxAMIDI[studio] = 0xff;
+  }
+
+  if (auxB != NULL) {
+
+    if ((synthAuxBMIDI[studio] = midiB) != 0xFF) {
+      synthAuxBMIDISet[studio] = seqGetPrivateId(seqIDB);
+      synthAuxBCallback[studio] = auxB;
+      synthAuxBUser[studio] = userB;
+    }
+  } else {
+    synthAuxBCallback[studio] = NULL;
+    synthAuxBMIDI[studio] = 0xff;
+  }
+
+  hwSetAUXProcessingCallbacks(studio, auxA, userA, auxB, userB);
+  hwEnableIrq();
+}
+
+void sndUpdateAuxParameter(u8 studio, u16 para[SND_AUX_NUMPARAMETERS], u8 auxBus) {
+  struct SND_AUX_INFO info; // r1+0x14
+  unsigned long i;          // r30
+
+  MUSY_ASSERT_MSG(sndActive != FALSE, "Sound system is not initialized.");
+
+  for (i = 0; i < 4; ++i) {
+    info.data.parameterUpdate.para[i] = para[i];
+  }
+
+  if (auxBus == 0) {
+    MUSY_ASSERT_MSG(synthAuxACallback[studio] != NULL, "No FX is defined for AuxA.");
+
+    synthAuxACallback[studio](1, &info, synthAuxAUser);
+  } else {
+
+    MUSY_ASSERT_MSG(synthAuxBCallback[studio] != NULL, "No FX is defined for AuxB.");
+    synthAuxBCallback[studio](1, &info, synthAuxBUser);
+  }
+}
+
+void sndSetITDDefault(u8 studio, bool musicITD, bool sfxITD) {
+  synthITDDefault[studio].music = musicITD;
+  synthITDDefault[studio].sfx = sfxITD;
+}
+
+void synthActivateStudio(u8 studio, bool isMaster, SND_STUDIO_TYPE type) {
+  MUSY_ASSERT_MSG(sndActive != FALSE, "Sound system is not initialized.");
+  hwDisableIrq();
+  synthAuxACallback[studio] = NULL;
+  synthAuxBCallback[studio] = NULL;
+  synthAuxAMIDI[studio] = 0xFF;
+  synthAuxBMIDI[studio] = 0xFF;
+  synthITDDefault[studio].sfx = 0;
+  synthITDDefault[studio].music = 0;
+  // Unmapped; grouped with the 1.5 Patch 1 studio changes (note 39)
+  hwEnableIrq();
+  hwActivateStudio(studio, isMaster, type);
+}
+
+void sndActivateStudioEx(u8 studio, bool isMaster, SND_STUDIO_TYPE type) {
+  MUSY_ASSERT_MSG(sndActive != FALSE, "Sound system is not initialized.");
+  MUSY_ASSERT_MSG(studio < synthInfo.studioNum, "Illegal studio index.");
+  if (studio != 0) {
     hwDisableIrq();
-    lbl_801E223C[arg0] = 0;
-    lbl_801E225C[arg0] = 0;
-    lbl_801FFCD8[arg0] = 0xFF;
-    lbl_801FFCD0[arg0] = 0xFF;
-    lbl_801FFCC4[arg0][1] = 0;
-    lbl_801FFCC4[arg0][0] = 0;
+    synthActivateStudio(studio, isMaster, type);
     hwEnableIrq();
-    hwActivateStudio(arg0, arg1, arg2);
+  } else {
+    MUSY_DEBUG("The default studio cannot be activated or deactivated.\n");
+  }
 }
 
-typedef struct {
-    u8 pad[0x210];
-    u8 cnt;
-} T801E19D8;
-extern T801E19D8 lbl_801E19D8;
-extern char *lbl_801FFCE8;
-void voiceKillSound(s32);
-u32 hwIsActive(s32);
-void hwOff(s32);
-void hwDeactivateStudio(u8);
-void synthDeactivateStudio(u8 arg0) {
-    extern u32 lbl_801E223C[];
-    extern u32 lbl_801E225C[];
-    extern void hwDisableIrq(void);
-    extern void hwEnableIrq(void);
-    s32 off;
-    u32 i;
-    i = 0;
-    off = 0;
-    for (; i < lbl_801E19D8.cnt; i++) {
-        char *p = lbl_801FFCE8 + off;
-        if (arg0 == (u8)p[0x11F]) {
-            if (*(u32 *)(p + 0xF4) + 0x10000 != 0xFFFF) {
-                voiceKillSound(*(s32 *)(*(char **)(p + 0xF8) + 8));
-            } else if (hwIsActive(i) != 0) {
-                hwOff(i);
-            }
-        }
-        off += 0x408;
+void synthDeactivateStudio(u8 studio) {
+  u32 i;
+  MUSY_ASSERT_MSG(sndActive != FALSE, "Sound system is not initialized.");
+
+  for (i = 0; i < synthInfo.voiceNum; ++i) {
+
+    if (studio == synthVoice[i].studio) {
+      if (synthVoice[i].id != 0xFFFFFFFF) {
+        voiceKillSound(synthVoice[i].vidList->vid);
+      } else if (hwIsActive(i)) {
+        hwOff(i);
+      }
     }
+  }
+
+  hwDisableIrq();
+
+  synthAuxACallback[studio] = 0;
+  synthAuxBCallback[studio] = 0;
+  synthAuxAMIDI[studio] = 0xFF;
+  synthAuxBMIDI[studio] = 0xFF;
+
+  hwEnableIrq();
+
+  hwDeactivateStudio(studio);
+}
+
+void sndDeactivateStudio(u8 studio) {
+  MUSY_ASSERT_MSG(sndActive != FALSE, "Sound system is not initialized.");
+  MUSY_ASSERT_MSG(studio < synthInfo.studioNum, "Illegal studio index.");
+  if (studio != 0) {
     hwDisableIrq();
-    lbl_801E223C[arg0] = 0;
-    lbl_801E225C[arg0] = 0;
-    lbl_801FFCD8[arg0] = 0xFF;
-    lbl_801FFCD0[arg0] = 0xFF;
+    synthDeactivateStudio(studio);
     hwEnableIrq();
-    hwDeactivateStudio(arg0);
+  } else {
+    MUSY_DEBUG("The default studio cannot be activated or deactivated.\n");
+  }
 }
 
-void synthAddStudioInput(void) {
-    M2C_UNK hwAddInput();
-    hwAddInput();
+void synthChangeStudioMasterMix(u8 studio, u32 isMaster) {
+  MUSY_ASSERT_MSG(sndActive != FALSE, "Sound system is not initialized.");
+  hwChangeStudioMix(studio, isMaster);
 }
 
-void synthRemoveStudioInput(void) {
-    M2C_UNK hwRemoveInput();
-    hwRemoveInput();
+//
+
+void sndChangeStudioMasterMix(u8 studio, bool isMaster) {
+  MUSY_ASSERT_MSG(sndActive != FALSE, "Sound system is not initialized.");
+  if (studio != 0) {
+    hwDisableIrq();
+    synthChangeStudioMasterMix(studio, isMaster);
+    hwEnableIrq();
+  } else {
+    MUSY_DEBUG("Default studio's master mix cannot be changed.\n");
+  }
 }
+
+bool synthAddStudioInput(u8 studio, SND_STUDIO_INPUT *in_desc) {
+
+  MUSY_ASSERT_MSG(sndActive != FALSE, "Sound system is not initialized.");
+
+  return hwAddInput(studio, in_desc);
+}
+
+//
+
+bool sndAddStudioInput(u8 studio, SND_STUDIO_INPUT *in_desc) {
+  bool ret;
+  MUSY_ASSERT_MSG(sndActive != FALSE, "Sound system is not initialized.");
+  hwDisableIrq();
+  ret = synthAddStudioInput(studio, in_desc);
+  hwEnableIrq();
+  return ret;
+}
+
+bool synthRemoveStudioInput(u8 studio, SND_STUDIO_INPUT *in_desc) {
+  MUSY_ASSERT_MSG(sndActive != FALSE, "Sound system is not initialized.");
+  return hwRemoveInput(studio, in_desc);
+}
+
+bool sndRemoveStudioInput(u8 studio, SND_STUDIO_INPUT *in_desc) {
+  bool ret;
+  MUSY_ASSERT_MSG(sndActive != FALSE, "Sound system is not initialized.");
+  hwDisableIrq();
+  ret = synthRemoveStudioInput(studio, in_desc);
+  hwEnableIrq();
+  return ret;
+}
+
+// 1.5 Patch 2 (note 42): only available in the debug library
+#ifdef MUSY_BUILD_DEBUG
+u8 sndDbgGetActiveVoices() {
+  u8 n; // r31
+  hwDisableIrq();
+  n = voiceFxRunning + voiceMusicRunning;
+  hwEnableIrq();
+  return n;
+}
+#endif

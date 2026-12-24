@@ -24,7 +24,7 @@ Facts were measured on 24 December 2026 unless a date is given.
 
 ## 1. Where the project stands
 
-2987 of 3938 functions match, 41.1% of the bytes. 299 of 564 files are linked from source. The functions left are
+3087 of 3936 functions match, 45.8% of the bytes. 156 of 319 files are linked from source. The functions left are
 mostly the larger ones, and two thirds of them are in the game itself.
 
 The Dolphin SDK, C library, runtime and debugger stub have their own folders. The game was one file of 81,000 lines until
@@ -102,12 +102,9 @@ SDK and GC/1.1p1 for MetroTRK. That raised the matched functions from 2456 to 29
 labels. A check of every matched function on 24 December 2026 found 23 with such mistakes, all fixed. Run
 `python tools/check_matches.py` after a build to find new ones. Only linking a file from source proves it right.
 
-**The sound driver is MusyX,** Factor 5's library. Its source is public (AxioDL/musyx, CC0 licence). Compiled as version
-1.5.0 with this project's compiler, 254 of the 324 functions come out identical, which gave every file and nearly every
-function its name.
-
-**The sound driver was built with C++ exceptions switched on.** Its files matched before, but could not be linked,
-because the exception tables were missing. One compiler flag fixed that.
+**The sound driver is MusyX,** Factor 5's library, version 1.5 Patch 1 with some later fixes. Its source is public
+(AxioDL/musyx, CC0 licence) and was imported on 24 December 2026. Every file with source is linked, so this part is
+finished. [`musyx.md`](musyx.md) lists the version differences and the few places written for this game.
 
 **sysdolphin** is the graphics library HAL wrote for Super Smash Bros. Melee. It handles models (`jobj`, `dobj`,
 `mobj`, `tobj`), cameras, lights, animation and particles. The game's error checks still contain its file names,

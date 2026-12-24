@@ -1,48 +1,103 @@
-/* musyx/runtime/snd_init.c: 0x8013429C-0x801343A4. MusyX, the sound library; file and function names from the public MusyX source (AxioDL/musyx), whose compiled code matches (docs/library_functions.tsv). */
-#include "common.h"
+#include "musyx/aramdma.h"
+#include "musyx/assert.h"
+#include "musyx/hardware.h"
+#include "musyx/midictrl.h"
+#include "musyx/s3d.h"
+#include "musyx/seq.h"
+#include "musyx/stream.h"
+#include "musyx/synth.h"
+#include "musyx/synthdata.h"
 
-extern u8 lbl_801E19D8[];
-extern u8 lbl_801FFCC0;
-extern u8 lbl_801FFCF0;
-void seqInit(void);
-void synthInit(s32, u8);
-void streamInit(void);
-void dataInit(s32, s32);
-void dataInitStack(void);
-void s3dInit(void);
-s32 hwInit();
-s32 sndInit(u8 arg0, s8 arg1, s8 arg2, u8 arg3, s32 arg4, s32 arg5) {
-    s32 sp20;
-    s32 r;
-    u8 t;
-    s32 pad[3];
+// #define _DEBUG
 
-    lbl_801FFCC0 = 0;
-    if (arg0 <= 0x40) {
-        lbl_801E19D8[0x210] = arg0;
-    } else {
-        lbl_801E19D8[0x210] = 0x40;
-    }
-    if (arg3 <= 8) {
-        lbl_801E19D8[0x213] = arg3;
-    } else {
-        lbl_801E19D8[0x213] = 8;
-    }
-    lbl_801E19D8[0x211] = arg1;
-    lbl_801E19D8[0x212] = arg2;
-    sp20 = 0x7D00;
-    r = hwInit(&sp20, lbl_801E19D8[0x210], lbl_801E19D8[0x213], arg4);
-    if (r == 0) {
-        t = lbl_801E19D8[0x210];
-        dataInitStack();
-        dataInit(0, arg5);
-        seqInit();
-        lbl_801FFCF0 = 0;
-        synthInit(0x7D00, t);
-        streamInit();
-        s3dInit();
-        lbl_801FFCC0 = 1;
-        r = 0;
-    }
-    return r;
+// TODO: Platform specific audio memory handling
+static s32 DoInit(u32 mixFrq, u32 aramSize, u32 numVoices)
+{
+  bool ret;
+
+#ifdef MUSY_BUILD_DEBUG
+  // Only in debug builds: the empty release MUSY_DEBUG would leave the __DATE__/__TIME__
+  // expression behind and change sndInit's stack layout once DoInit is inlined
+  MUSY_DEBUG("\nMusyX software initialization...\nBuild Date: %s %s\n\n", __DATE__, __TIME__);
+#endif
+  ret = FALSE;
+
+  dataInitStack();
+  dataInit(0, aramSize);
+
+  seqInit();
+
+  synthIdleWaitActive = 0;
+
+  synthInit(mixFrq, numVoices);
+
+  streamInit();
+
+  s3dInit();
+
+  sndActive = 1;
+
+  MUSY_DEBUG("MusyX logic is initialized.\n\n");
+
+  return ret;
 }
+
+s32 sndInit(u8 voices, u8 music, u8 sfx, u8 studios, u32 flags, u32 aramSize) {
+  s32 ret; // r31
+  u32 frq; // r1+0x14
+
+  MUSY_DEBUG("Entering sndInit()\n\n");
+  ret = 0;
+  sndActive = 0;
+  if (voices <= 64) {
+    synthInfo.voiceNum = voices;
+  } else {
+    synthInfo.voiceNum = 64;
+  }
+  if (studios <= 8) {
+    synthInfo.studioNum = studios;
+  } else {
+    synthInfo.studioNum = 8;
+  }
+
+  synthInfo.maxMusic = music;
+  synthInfo.maxSFX = sfx;
+  frq = 32000;
+#define FRQ 32000
+  if ((ret = hwInit(&frq, synthInfo.voiceNum, synthInfo.studioNum, flags)) == 0) {
+    ret = DoInit(FRQ, aramSize, synthInfo.voiceNum);
+  }
+#undef FRQ
+
+  MUSY_DEBUG("Leaving sndInit().\n\n");
+  return ret;
+}
+
+void sndQuit() {
+  MUSY_ASSERT_MSG(sndActive, "Sound system is not initialized.");
+
+  hwExit();
+  dataExit();
+  s3dExit();
+  synthExit();
+  sndActive = 0;
+}
+
+void sndSetMaxVoices(u8 music, u8 sfx) {
+  MUSY_ASSERT_MSG(music <= synthInfo.voiceNum, "Music voices are above maximum voice number.");
+  MUSY_ASSERT_MSG(sfx <= synthInfo.voiceNum, "Sfx voices are above maximum voice number.");
+
+  synthInfo.maxMusic = music;
+  synthInfo.maxSFX = sfx;
+}
+
+bool sndIsInstalled() { return sndActive; }
+
+SND_PLAYBACKINFO *sndGetPlayBackInfo() {
+  if (sndActive) {
+    return &synthInfo.pbInfo;
+  }
+
+  return NULL;
+}
+

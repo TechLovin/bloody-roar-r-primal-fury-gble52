@@ -1,726 +1,637 @@
-/* musyx/runtime/stream.c: 0x80125560-0x80127028. MusyX, the sound library; file and function names from the public MusyX source (AxioDL/musyx), whose compiled code matches (docs/library_functions.tsv). */
-#include "common.h"
+#include "musyx/musyx.h"
 
-#pragma push
-typedef struct { char pad[0x210]; u8 count; } Hdr;
-typedef struct { char pad[8]; u8 flag; char pad2[0x57]; } Ent;
-extern Ent lbl_801E2730[];
-extern u8 lbl_801FFD00;
-extern u8 lbl_801FFD01;
-#pragma peephole off
-void streamInit(void) {
-    extern Hdr lbl_801E19D8;
-    extern s32 lbl_801FFD04;
-    int i;
-    lbl_801FFD00 = 0;
-    lbl_801FFD01 = 3;
-    for (i = 0; i < lbl_801E19D8.count; i++) {
-        lbl_801E2730[i].flag = 0;
-    }
-    lbl_801FFD04 = 0;
+#include "musyx/assert.h"
+#include "musyx/hardware.h"
+#include "musyx/snd.h"
+#include "musyx/stream.h"
+#include "musyx/synth.h"
+#include "musyx/synthdata.h"
+#include "musyx/voice.h"
+
+#include "musyx/sal.h"
+
+#if !defined(_DEBUG)
+#include "dolphin/os.h"
+#endif
+
+// The Trilogy version also passes the voice
+#define hwFlushStream(base, offset, bytes, handle, callback, user, voice)   hwFlushStream(base, offset, bytes, handle, callback, user)
+
+static STREAM_INFO streamInfo[STREAM_MAX_SLOTS];
+
+static u8 streamCallCnt = 0;
+static u8 streamCallDelay = 0;
+static u32 nextPublicID = 0;
+
+void streamInit() {
+  s32 i;
+  streamCallCnt = 0;
+  streamCallDelay = STREAM_UPDATE_DELAY;
+  for (i = 0; i < synthInfo.voiceNum; ++i) {
+    streamInfo[i].state = STREAM_STATE_FREE;
+  }
+  nextPublicID = 0;
 }
 
-#pragma peephole reset
-void fn_80125628(void) {
+void streamHandle() {
+  u32 i;              // r25
+  u32 cpos;           // r30
+  u32 len;            // r29
+  SAMPLE_INFO newsmp; // r1+0x8
+  STREAM_INFO *si;    // r31
+  float f;            // f31
 
-}
+  if (streamCallCnt != 0) {
+    --streamCallCnt;
+    return;
+  }
+  streamCallCnt = streamCallDelay;
+  si = &streamInfo[0];
+  for (i = 0; i < synthInfo.voiceNum; ++i, si++) {
+    switch (si->state) {
+    case STREAM_STATE_STARTING:
+      newsmp.info = si->frq | 0x40000000;
+      newsmp.addr = hwGetStreamPlayBuffer(si->hwStreamHandle);
+      newsmp.offset = 0;
+      newsmp.length = si->size;
+      newsmp.loop = 0;
+      newsmp.loopLength = si->size;
 
-#pragma pop
+      si->adpcmInfo.loopPS = si->adpcmInfo.initialPS = *(u8 *)si->buffer;
 
-typedef struct StreamEntry {
-    u32 unk0;
-    u32 flags;
-    u8 state;
-    u8 type;
-    u8 pad_A[2];
-    u32 (*readCb)(void *, u32, u32, u32, u32);
-    u8 *buf;
-    u32 size;
-    u32 size2;
-    u32 pos;
-    u8 pad_20[2];
-    u8 unk22;
-    u8 unk23;
-    u8 pad_24[0x24];
-    s32 handle;
-    u32 user;
-    u32 unk50;
-    u8 pad_54;
-    u8 unk55;
-    u8 unk56;
-    u8 unk57;
-    u8 unk58;
-    u8 unk59;
-    u8 unk5A;
-    u8 unk5B;
-} StreamEntry;
-typedef struct StreamHdr {
-    u32 unk0;
-    u8 pad_4[0x20C];
-    u8 count;
-} StreamHdr;
-typedef struct StreamParams {
-    u32 unk0;
-    u32 unk4;
-    u32 unk8;
-    u32 unkC;
-    u32 unk10;
-    u8 unk14;
-} StreamParams;
-extern f32 lbl_80201940;
-extern f32 lbl_80201944;
-void DCInvalidateRange(void *, u32);
-void hwInitSamplePlayback(s32, u32, void *, u32, s32, s32, u32, u32);
-void hwStart(s32, u8);
-void hwSetPitch(s32, s32, f32);
-u32 hwGetPos(s32);
-s32 hwGetStreamPlayBuffer(u8);
-void streamHandle(void) {
-    extern StreamHdr lbl_801E19D8;
-    extern void hwSetStreamLoopPS(s32, u32);
-    extern void hwSetVolume(s32, u32, s32, s32, f32, f32, f32);
-    extern void hwFlushStream(void *, u32, u32, u8, u32, u32);
-    StreamEntry *e;
-    u32 newPos;
-    u32 i;
-    u32 total;
-    u32 n;
-    u32 start;
-    u32 end;
-    f32 f30;
-    f32 f31;
+      DCInvalidateRange(si->buffer, 1);
 
-    if (lbl_801FFD00 != 0) {
-        lbl_801FFD00--;
-        return;
-    }
-    lbl_801FFD00 = lbl_801FFD01;
-    f30 = lbl_80201940;
-    f31 = lbl_80201944;
-    e = ((StreamEntry *)lbl_801E2730);
-    for (i = 0; i < lbl_801E19D8.count; i++, e++) {
-        switch (e->state) {
-        case 1: {
-            struct {
-                u32 a;
-                s32 b;
-                void *c;
-                u32 d;
-                u32 f;
-                u32 g;
-                u32 h;
-                s8 k;
-            } p;
-            f32 v;
-            p.a = e->unk50 | 0x40000000;
-            p.b = hwGetStreamPlayBuffer(e->unk5B);
-            p.d = 0;
-            p.f = e->size;
-            p.g = 0;
-            p.h = e->size;
-            e->unk23 = e->unk22 = *e->buf;
-            DCInvalidateRange(e->buf, 1);
-            switch (e->type) {
-            case 0:
-                p.k = 2;
-                break;
-            case 1:
-                p.c = (u8 *)e + 0x20;
-                p.k = 4;
-                break;
-            }
-            hwInitSamplePlayback(e->handle, 0xFFFF, &p, 1, -1, -1, 1, 1);
-            v = (f32)e->unk50;
-            hwSetPitch(e->handle, (s32)(f30 * (v / (f32)lbl_801E19D8.unk0)), v);
-            hwSetVolume(e->handle, 0, e->unk56 << 16, e->unk57 << 16, f31 * (f32)e->unk55, f31 * (f32)e->unk58, f31 * (f32)e->unk59);
-            hwStart(e->handle, e->unk5A);
-            e->state = 2;
-            if (!(e->flags & 0x20000)) {
-                hwFlushStream(e->buf, 0, e->size2, e->unk5B, 0, 0);
-            }
-            break;
-        }
-        case 2:
-            total = hwGetPos(e->handle);
-            if (e->type == 1) {
-                total = total / 14 * 14;
-            }
-            if (e->pos != total) {
-                if (e->pos < total) {
-                    switch (e->type) {
-                    case 0:
-                        n = e->readCb(e->buf + e->pos * 2, total - e->pos, 0, 0, e->user);
-                        if (n != 0 && e->state == 2) {
-                            start = e->pos;
-                            newPos = (start + n) % e->size;
-                            if (!(e->flags & 0x20000)) {
-                                if (newPos != 0) {
-                                    hwFlushStream(e->buf, start * 2, (newPos - start) * 2, e->unk5B, 0, 0);
-                                } else {
-                                    hwFlushStream(e->buf, start * 2, (e->size - start) * 2, e->unk5B, 0, 0);
-                                }
-                            }
-                            e->pos = newPos;
-                        }
-                        break;
-                    case 1:
-                        start = e->pos / 14 * 8;
-                        n = e->readCb(e->buf + start, total - e->pos, 0, 0, e->user);
-                        if (n != 0 && e->state == 2) {
-                            newPos = (e->pos + n) % e->size;
-                            if (!(e->flags & 0x20000)) {
-                                if (newPos != 0) {
-                                    hwFlushStream(e->buf, start, (newPos + 13) / 14 * 8 - start, e->unk5B, 0, 0);
-                                } else {
-                                    hwFlushStream(e->buf, start, e->size2 - start, e->unk5B, 0, 0);
-                                }
-                            }
-                            e->pos = newPos;
-                        }
-                        break;
-                    }
-                } else if (total == 0) {
-                    switch (e->type) {
-                    case 0:
-                        n = e->readCb(e->buf + e->pos * 2, e->size - e->pos, 0, 0, e->user);
-                        if (n != 0 && e->state == 2) {
-                            start = e->pos;
-                            newPos = (start + n) % e->size;
-                            if (!(e->flags & 0x20000)) {
-                                if (newPos == 0) {
-                                    hwFlushStream(e->buf, start * 2, e->size2 - start * 2, e->unk5B, 0, 0);
-                                } else {
-                                    hwFlushStream(e->buf, start * 2, (newPos - start) * 2, e->unk5B, 0, 0);
-                                }
-                            }
-                            e->pos = newPos;
-                        }
-                        break;
-                    case 1:
-                        start = e->pos / 14 * 8;
-                        n = e->readCb(e->buf + start, e->size - e->pos, 0, 0, e->user);
-                        if (n != 0 && e->state == 2) {
-                            newPos = (e->pos + n) % e->size;
-                            if (!(e->flags & 0x20000)) {
-                                if (newPos == 0) {
-                                    hwFlushStream(e->buf, start, e->size2 - start, e->unk5B, 0, 0);
-                                } else {
-                                    hwFlushStream(e->buf, start, (newPos + 13) / 14 * 8 - start, e->unk5B, 0, 0);
-                                }
-                            }
-                            e->pos = newPos;
-                        }
-                        break;
-                    }
-                } else {
-                    switch (e->type) {
-                    case 0:
-                        n = e->readCb(e->buf + e->pos * 2, e->size - e->pos, 0, 0, e->user);
-                        if (n != 0 && e->state == 2) {
-                            start = e->pos;
-                            newPos = (start + n) % e->size;
-                            if (!(e->flags & 0x20000)) {
-                                if (n > e->size - start) {
-                                    hwFlushStream(e->buf, start * 2, e->size2 - start * 2, e->unk5B, 0, 0);
-                                    hwFlushStream(e->buf, 0, newPos * 2, e->unk5B, 0, 0);
-                                } else if (newPos == 0) {
-                                    hwFlushStream(e->buf, start * 2, e->size2 - start * 2, e->unk5B, 0, 0);
-                                } else {
-                                    hwFlushStream(e->buf, start * 2, (newPos - start) * 2, e->unk5B, 0, 0);
-                                }
-                            }
-                            e->pos = newPos;
-                        }
-                        break;
-                    case 1:
-                        start = e->pos / 14 * 8;
-                        n = e->readCb(e->buf + start, e->size - e->pos, 0, 0, e->user);
-                        if (n != 0 && e->state == 2) {
-                            end = e->pos;
-                            newPos = (end + n) % e->size;
-                            if (!(e->flags & 0x20000)) {
-                                if (n > e->size - end) {
-                                    hwFlushStream(e->buf, start, e->size2 - start, e->unk5B, 0, 0);
-                                    hwFlushStream(e->buf, 0, newPos / 14 * 8, e->unk5B, 0, 0);
-                                } else if (newPos == 0) {
-                                    hwFlushStream(e->buf, start, e->size2 - start, e->unk5B, 0, 0);
-                                } else {
-                                    hwFlushStream(e->buf, start, (newPos + 13) / 14 * 8 - start, e->unk5B, 0, 0);
-                                }
-                            }
-                            e->pos = newPos;
-                        }
-                        break;
-                    }
-                }
-                if (e->state == 2 && !(e->flags & 0x20000) && e->type == 1) {
-                    hwSetStreamLoopPS(e->handle, *(u32 *)((u32)e->buf + 0x40000000) >> 24);
-                }
-            }
-            break;
-        }
-    }
-}
-
-void streamCorrectLoops(void) {
-
-}
-
-typedef struct Slot {
-    u8 pad0[8];
-    u8 state;
-    u8 pad9[3];
-    void (*cb)(int, int, int, int, int);
-    u8 pad10[0x38];
-    int arg48;
-    int arg4C;
-    u8 pad50[0x10];
-} Slot;
-void streamKill(s32 arg0) {
-    extern void voiceUnblock(int);
-    Slot *s = &((Slot *)lbl_801E2730)[arg0];
-    switch (s->state) {
-    case 1:
-    case 2:
-        if (s->state == 2) {
-            voiceUnblock(s->arg48);
-        }
-        s->state = 3;
-        s->cb(0, 0, 0, 0, s->arg4C);
+      switch (si->type) {
+      case STREAM_TYPE_PCM16:
+        newsmp.compType = SAMPLE_TYPE_PCM16;
         break;
-    }
-}
+      case STREAM_TYPE_ADPCM:
+        newsmp.extraData = &si->adpcmInfo;
+        newsmp.compType = SAMPLE_TYPE_ADPCM_STREAM;
 
-typedef struct Slot125F20 {
-    u32 id;
-    u8 pad4[4];
-    u8 used;
-    u8 pad9[0x60 - 9];
-} Slot125F20;
-#pragma push
-#pragma auto_inline off /* needs no auto-inlining: sndStreamFree and sndStreamDeactivate call it, and inline it without this */
-s32 GetPrivateIndex(u32 arg0) {
-    s32 i;
-    for (i = 0; i < 64; i++) {
-        if (((Slot125F20 *)lbl_801E2730)[i].used != 0 && ((Slot125F20 *)lbl_801E2730)[i].id == arg0) {
-            return i;
-        }
-    }
-    return -1;
-}
-#pragma pop
+        break;
+      }
+      // 1.5 Patch 2 (note 45): the stream voice is started with its synth voice ID
+      hwInitSamplePlayback(si->voice, -1, &newsmp, 1, -1, -1, 1, 1 HW_INIT_SAMPLE_UNUSED_ARG(1));
+      f = (si->frq / (float)synthInfo.mixFrq);
+      hwSetPitch(si->voice, f * 4096.f);
+      hwSetVolume(si->voice, 0, si->vol * (1 / 127.f), (si->pan << 16), (si->span << 16),
+                  si->auxa * (1 / 127.f), si->auxb * (1 / 127.f));
 
-typedef struct Slot6080 {
-    u32 id;
-    u8 pad4[4];
-    u8 used;
-    u8 mode;
-    u8 padA[6];
-    u32 f10;
-    u8 pad14[0x34];
-    u32 f48;
-    u8 pad4C[0xF];
-    u8 f5B;
-    s32 next;
-} Slot6080;
-void hwDisableIrq(void);
-void hwEnableIrq(void);
-static inline s32 find6080(u32 arg0) {
-    s32 i;
-    for (i = 0; i < 64; i++) {
-        if (((Slot6080 *)lbl_801E2730)[i].used != 0 && ((Slot6080 *)lbl_801E2730)[i].id == arg0) {
-            return i;
-        }
-    }
-    return -1;
-}
+      hwStart(si->voice, si->studio);
+      si->state = STREAM_STATE_PLAYING;
+      if (!(si->flags & SND_STREAM_MANUALARAMUPD)) {
+        hwFlushStream(si->buffer, 0, si->bytes, si->hwStreamHandle, NULL, 0, si->voice);
+      }
+      break;
+    case STREAM_STATE_PLAYING: {
+      cpos = hwGetPos(si->voice);
 
-void sndStreamARAMUpdate(u32 arg0, u32 a, u32 b, u32 c, u32 d) {
-    extern void hwFlushStream(u32, u32, u32, u8, s32, s32);
-    extern void hwSetStreamLoopPS(u32, u32);
-    s32 idx;
-    Slot6080 *s = ((Slot6080 *)lbl_801E2730);
-    Slot6080 *p;
-    u8 *m;
-    hwDisableIrq();
-    idx = find6080(arg0);
-    if ((u32)(idx + 0x10000) != 0xFFFF) {
-        p = &s[idx];
-        m = &p->mode;
-        switch (p->mode) {
-        case 0:
-            a <<= 1;
-            b <<= 1;
-            c <<= 1;
-            d <<= 1;
-            break;
-        case 1:
-            a = ((a / 7) << 2) & ~7;
-            b = (((b + 13) / 7) << 2) & ~7;
-            c = ((c / 7) << 2) & ~7;
-            d = (((d + 13) / 7) << 2) & ~7;
-            break;
-        }
-        if (b != 0) {
-            hwFlushStream(s[idx].f10, a, b, s[idx].f5B, 0, 0);
-        }
-        if (d != 0) {
-            hwFlushStream(s[idx].f10, c, d, s[idx].f5B, 0, 0);
-        }
-        if (*m == 1) {
-            hwSetStreamLoopPS(s[idx].f48, *(u32 *)(s[idx].f10 + 0x40000000) >> 24);
-        }
-    }
-    hwEnableIrq();
-}
+      if (si->type == STREAM_TYPE_ADPCM) {
+        cpos = (cpos / SND_STREAM_ADPCM_BLKSIZE) * SND_STREAM_ADPCM_BLKSIZE;
+      }
 
-typedef struct Slot632C {
-    u32 id;
-    u32 flags;
-    u8 used;
-    u8 state;
-    u8 pad_a[2];
-    s32 f0C;
-    s32 f10;
-    s32 f14;
-    s32 f18;
-    u8 pad1C[4];
-    s16 f20;
-    u8 pad22[6];
-    s16 f28[16];
-    s32 f48;
-    s32 f4C;
-    s32 f50;
-    u8 f54;
-    u8 f55;
-    u8 f56;
-    u8 f57;
-    u8 f58;
-    u8 f59;
-    u8 f5A;
-    u8 f5B;
-    s32 f5C;
-} Slot632C;
-extern u8 lbl_801FFCE4;
-extern u8 lbl_801FFCE5;
-s32 sndStreamActivate(u32);
-u8 hwInitStream(s32);
-u32 sndStreamAllocEx(u8 a0, s32 a1, s32 a2, s32 a3, u8 a4, s8 a5, s8 a6, u8 a7, u8 a8, u8 a9, u32 flags, s32 a11, s32 a12, s16 *a13) {
-    extern u32 lbl_801FFD04;
-    extern s32 sndStreamAllocLength(s32, s32);
-    Slot632C *s = ((Slot632C *)lbl_801E2730);
-    Slot632C *p;
-    Slot632C *e;
-    u32 id;
-    u32 i;
-    u32 j;
-    u32 ret;
-    hwDisableIrq();
-    for (i = 0, p = s; i < 64; p++, i++) {
-        if (p->used == 0) break;
-    }
-    if (i != 64) {
-        do {
-            id = lbl_801FFD04++;
-            if ((u32)(id + 0x10000) == 0xFFFF) {
-                id = lbl_801FFD04;
-                lbl_801FFD04 = id + 1;
-            }
-            for (j = 0, p = s; j < 64; p++, j++) {
-                if (p->used != 0 && id == p->id) break;
-            }
-        } while (j != 64);
-        s[i].id = id;
-        e = &s[i];
-        ret = id;
-        e->f10 = a1;
-        e->f18 = sndStreamAllocLength(a2, flags);
-        e->flags = flags;
-        e->f14 = a2;
-        e->f0C = a11;
-        e->f48 = -1;
-        if (flags & 1) {
-            if (a13 != NULL) {
-                s32 k;
-                for (k = 0; k < 16; k++) {
-                    e->f28[k] = a13[k];
+      if (si->last != cpos) {
+        if (si->last < cpos) {
+          switch (si->type) {
+          case STREAM_TYPE_PCM16: {
+            if ((len = si->updateFunction(si->buffer + si->last, cpos - si->last, NULL, 0,
+                                          si->user)) != 0 &&
+                si->state == STREAM_STATE_PLAYING) {
+              cpos = (si->last + len) % si->size;
+              if (!(si->flags & SND_STREAM_MANUALARAMUPD)) {
+                if (cpos != 0) {
+                  hwFlushStream(si->buffer, si->last * 2, (cpos - si->last) * 2, si->hwStreamHandle,
+                                NULL, 0, si->voice);
+                } else {
+                  hwFlushStream(si->buffer, si->last * 2, (si->size - si->last) * 2,
+                                si->hwStreamHandle, NULL, 0, si->voice);
                 }
-                e->f20 = 8;
+              }
+
+              si->last = cpos;
             }
-            s[i].state = 1;
-        } else {
-            e->state = 0;
-        }
-        s[i].f50 = a3;
-        s[i].f5A = a9;
-        s[i].f54 = a0;
-        if (lbl_801FFCE5 != 0) {
-            a5 = 0x40;
-            a6 = 0;
-        } else if (lbl_801FFCE4 == 0) {
-            a6 = 0;
-        }
-        e = &s[i];
-        e->f55 = a4;
-        e->f56 = a5;
-        e->f57 = a6;
-        e->f58 = a7;
-        e->f59 = a8;
-        e->f4C = a12;
-        e->f5C = -1;
-        e->used = 3;
-        e->f5B = hwInitStream(-1);
-        if (e->f5B != 0xFF) {
-            if (!(flags & 0x10000) && sndStreamActivate(ret) == 0) {
-                ret = -1;
+          } break;
+          case STREAM_TYPE_ADPCM: {
+            u32 off = (si->last / SND_STREAM_ADPCM_BLKSIZE) * SND_STREAM_ADPCM_BLKBYTES;
+            if ((len = si->updateFunction((void *)((size_t)si->buffer + off), cpos - si->last, NULL,
+                                          0, si->user)) != 0 &&
+                si->state == STREAM_STATE_PLAYING) {
+              cpos = (si->last + len) % si->size;
+
+              if (!(si->flags & SND_STREAM_MANUALARAMUPD)) {
+                if (cpos != 0) {
+                  hwFlushStream(
+                      si->buffer, off,
+                      ((cpos + 13) / SND_STREAM_ADPCM_BLKSIZE) * SND_STREAM_ADPCM_BLKBYTES - off,
+                      si->hwStreamHandle, NULL, 0, si->voice);
+                } else {
+                  hwFlushStream(si->buffer, off, (si->bytes) - off, si->hwStreamHandle, NULL, 0,
+                                si->voice);
+                }
+              }
+              si->last = cpos;
             }
+          } break;
+          }
+        } else if (cpos == 0) {
+          // 1.5 Patch 2 (note 45): flush only the part of the buffer that was written
+          switch (si->type) {
+          case STREAM_TYPE_PCM16:
+            if ((len = si->updateFunction(si->buffer + si->last, si->size - si->last, NULL, 0,
+                                          si->user)) &&
+                si->state == STREAM_STATE_PLAYING) {
+              cpos = (si->last + len) % si->size;
+              if (!(si->flags & SND_STREAM_MANUALARAMUPD)) {
+                if (cpos == 0) {
+                  hwFlushStream(si->buffer, si->last * 2, si->bytes - (si->last * 2),
+                                si->hwStreamHandle, NULL, 0, si->voice);
+                } else {
+                  hwFlushStream(si->buffer, si->last * 2, (cpos - si->last) * 2, si->hwStreamHandle,
+                                NULL, 0, si->voice);
+                }
+              }
+              si->last = cpos;
+            }
+            break;
+          case STREAM_TYPE_ADPCM: {
+            u32 off = ((si->last / SND_STREAM_ADPCM_BLKSIZE) * SND_STREAM_ADPCM_BLKBYTES);
+            if ((len = si->updateFunction((void *)((size_t)si->buffer + off), si->size - si->last,
+                                          NULL, 0, si->user)) &&
+                si->state == STREAM_STATE_PLAYING) {
+              cpos = (si->last + len) % si->size;
+              if (!(si->flags & SND_STREAM_MANUALARAMUPD)) {
+                if (cpos == 0) {
+                  hwFlushStream(si->buffer, off, si->bytes - off, si->hwStreamHandle, NULL, 0,
+                                si->voice);
+                } else {
+                  hwFlushStream(
+                      si->buffer, off,
+                      ((cpos + 13) / SND_STREAM_ADPCM_BLKSIZE) * SND_STREAM_ADPCM_BLKBYTES - off,
+                      si->hwStreamHandle, NULL, 0, si->voice);
+                }
+              }
+
+              si->last = cpos;
+            }
+          } break;
+          }
         } else {
-            ret = -1;
+          switch (si->type) {
+          case STREAM_TYPE_PCM16:
+            if ((len = si->updateFunction(si->buffer + si->last, si->size - si->last, si->buffer,
+                                          cpos, si->user)) &&
+                si->state == STREAM_STATE_PLAYING) {
+              cpos = (si->last + len) % si->size;
+
+              if (!(si->flags & SND_STREAM_MANUALARAMUPD)) {
+                if (len > si->size - si->last) {
+                  hwFlushStream(si->buffer, si->last * 2, (si->bytes - si->last * 2),
+                                si->hwStreamHandle, NULL, 0, si->voice);
+                  hwFlushStream(si->buffer, 0, cpos * 2, si->hwStreamHandle, NULL, 0, si->voice);
+
+                } else if (cpos == 0) {
+                  hwFlushStream(si->buffer, si->last * 2, (si->bytes - si->last * 2),
+                                si->hwStreamHandle, NULL, 0, si->voice);
+                } else {
+                  hwFlushStream(si->buffer, si->last * 2, (cpos - si->last) * 2, si->hwStreamHandle,
+                                NULL, 0, si->voice);
+                }
+              }
+              si->last = cpos;
+            }
+            break;
+          case STREAM_TYPE_ADPCM: {
+            u32 off = (si->last / SND_STREAM_ADPCM_BLKSIZE) * SND_STREAM_ADPCM_BLKBYTES;
+            if ((len = si->updateFunction((void *)((size_t)si->buffer + off), si->size - si->last,
+                                          si->buffer, cpos, si->user)) &&
+                si->state == STREAM_STATE_PLAYING) {
+              cpos = (si->last + len) % si->size;
+
+              if (!(si->flags & SND_STREAM_MANUALARAMUPD)) {
+                if (len > si->size - si->last) {
+                  hwFlushStream(si->buffer, off, si->bytes - off, si->hwStreamHandle, NULL, 0,
+                                si->voice);
+                  hwFlushStream(si->buffer, 0, (cpos / SND_STREAM_ADPCM_BLKSIZE) << 3,
+                                si->hwStreamHandle, NULL, 0, si->voice);
+                } else if (cpos == 0) {
+                  hwFlushStream(si->buffer, off, si->bytes - off, si->hwStreamHandle, NULL, 0,
+                                si->voice);
+                } else {
+                  hwFlushStream(
+                      si->buffer, off,
+                      ((cpos + 13) / SND_STREAM_ADPCM_BLKSIZE) * SND_STREAM_ADPCM_BLKBYTES - off,
+                      si->hwStreamHandle, NULL, 0, si->voice);
+                }
+              }
+              si->last = cpos;
+            }
+
+          } break;
+          }
         }
-        if ((u32)(ret + 0x10000) == 0xFFFF) {
-            e->used = 0;
+
+        if (si->state == STREAM_STATE_PLAYING && !(si->flags & SND_STREAM_MANUALARAMUPD) &&
+            si->type == STREAM_TYPE_ADPCM) {
+
+          hwSetStreamLoopPS(si->voice, *(u32 *)OSCachedToUncached(si->buffer) >> 24);
         }
+      }
+    } break;
+    }
+  }
+}
+
+void streamCorrectLoops() {}
+
+void streamKill(u32 voice) {
+  STREAM_INFO *si;
+  si = &streamInfo[voice];
+  switch (si->state) {
+  case STREAM_STATE_STARTING:
+  case STREAM_STATE_PLAYING:
+    if (si->state == STREAM_STATE_PLAYING) {
+      voiceUnblock(si->voice);
+    }
+    si->state = STREAM_STATE_INACTIVE;
+    si->updateFunction(NULL, 0, NULL, 0, si->user);
+    break;
+  default:
+    break;
+  }
+}
+
+static u32 GetPrivateIndex(u32 publicID) {
+  u32 i; // r31
+  for (i = 0; i < STREAM_MAX_SLOTS; ++i) {
+    if (streamInfo[i].state != STREAM_STATE_FREE && publicID == streamInfo[i].stid) {
+      return i;
+    }
+  }
+
+  return -1;
+}
+
+static u32 GeneratePublicID() {
+  u32 id; // r30
+  u32 i;  // r31
+
+  do {
+    if ((id = nextPublicID++) == -1) {
+      id = nextPublicID++;
+    }
+    for (i = 0; i < STREAM_MAX_SLOTS; ++i) {
+      if (streamInfo[i].state != STREAM_STATE_FREE && id == streamInfo[i].stid) {
+        break;
+      }
+    }
+  } while (i != STREAM_MAX_SLOTS);
+
+  return id;
+}
+
+u32 sndStreamCallbackFrq(u32 msTime) {
+  s32 time; // r31
+  time = ((msTime * 2 + 5) / 10) - 1;
+  streamCallDelay = time < 0 ? 0 : time;
+  return (streamCallDelay + 1) * 5;
+}
+
+void sndStreamARAMUpdate(u32 stid, u32 off1, u32 len1, u32 off2, u32 len2) {
+  u32 i; // r30
+
+  MUSY_ASSERT_MSG(sndActive, "Sound system is not initialized.");
+  hwDisableIrq();
+  i = GetPrivateIndex(stid);
+  if (i != -1) {
+    switch (streamInfo[i].type) {
+    case STREAM_TYPE_PCM16:
+      off1 *= 2;
+      len1 *= 2;
+      off2 *= 2;
+      len2 *= 2;
+      break;
+    case STREAM_TYPE_ADPCM:
+      off1 = (off1 / SND_STREAM_ADPCM_BLKSIZE) * SND_STREAM_ADPCM_BLKBYTES;
+      len1 = ((len1 + 13) / SND_STREAM_ADPCM_BLKSIZE) * SND_STREAM_ADPCM_BLKBYTES;
+      off2 = (off2 / SND_STREAM_ADPCM_BLKSIZE) * SND_STREAM_ADPCM_BLKBYTES;
+      len2 = ((len2 + 13) / SND_STREAM_ADPCM_BLKSIZE) * SND_STREAM_ADPCM_BLKBYTES;
+      break;
+    }
+
+    if (len1 != 0) {
+      hwFlushStream(streamInfo[i].buffer, off1, len1, streamInfo[i].hwStreamHandle, 0, 0, -1);
+    }
+
+    if (len2 != 0) {
+      hwFlushStream(streamInfo[i].buffer, off2, len2, streamInfo[i].hwStreamHandle, 0, 0, -1);
+    }
+
+    if (streamInfo[i].type == STREAM_TYPE_ADPCM) {
+      hwSetStreamLoopPS(streamInfo[i].voice,
+                        *(u32 *)MUSY_CACHED_TO_UNCACHED_ADDR(streamInfo[i].buffer) >> 24);
+    }
+  } else {
+    MUSY_DEBUG("ID is invalid.\n");
+  }
+  hwEnableIrq();
+}
+
+static void CheckOutputMode(u8 *pan, u8 *span) {
+  if (synthIsMono) {
+    *pan = 64;
+    *span = 0;
+  } else if (!synthHasSurround) {
+    *span = 0;
+  }
+}
+
+SND_STREAMID sndStreamAllocEx(u8 prio, void *buffer, u32 samples, u32 frq, u8 vol, u8 pan, u8 span,
+                              u8 auxa, u8 auxb, u8 studio, u32 flags,
+                              u32 (*updateFunction)(void *buffer1, u32 len1, void *buffer2,
+                                                    u32 len2, u32 user),
+                              u32 user, SND_ADPCMSTREAM_INFO *adpcmInfo) {
+  u32 stid;  // r29
+  u32 i;     // r31
+  u32 bytes; // r25
+  u32 j;     // r28
+  MUSY_ASSERT_MSG(sndActive, "Sound system is not initialized.");
+  hwDisableIrq();
+
+  for (i = 0; i < STREAM_MAX_SLOTS; ++i) {
+    if (streamInfo[i].state == STREAM_STATE_FREE) {
+      break;
+    }
+  }
+
+  if (i != STREAM_MAX_SLOTS) {
+    stid = GeneratePublicID();
+    streamInfo[i].stid = stid;
+    streamInfo[i].flags = flags;
+    bytes = sndStreamAllocLength(samples, flags);
+    streamInfo[i].buffer = (s16 *)buffer;
+    streamInfo[i].size = samples;
+    streamInfo[i].bytes = bytes;
+    streamInfo[i].updateFunction = updateFunction;
+    streamInfo[i].voice = -1;
+    if (flags & SND_STREAM_ADPCM) {
+      if (adpcmInfo != NULL) {
+        for (j = 0; j < 8; j++) {
+          streamInfo[i].adpcmInfo.coefTab[j][0] = adpcmInfo->coefTab[j][0];
+          streamInfo[i].adpcmInfo.coefTab[j][1] = adpcmInfo->coefTab[j][1];
+        }
+        streamInfo[i].adpcmInfo.numCoef = 8;
+      }
+      streamInfo[i].type = STREAM_TYPE_ADPCM;
     } else {
-        ret = -1;
+      streamInfo[i].type = STREAM_TYPE_PCM16;
     }
-    hwEnableIrq();
-    return ret;
+
+    streamInfo[i].frq = frq;
+    streamInfo[i].studio = studio;
+    streamInfo[i].prio = prio;
+    CheckOutputMode(&pan, &span);
+    streamInfo[i].vol = vol;
+    streamInfo[i].pan = pan;
+    streamInfo[i].span = span;
+    streamInfo[i].auxa = auxa;
+    streamInfo[i].auxb = auxb;
+    streamInfo[i].user = user;
+    streamInfo[i].nextStreamHandle = -1;
+    streamInfo[i].state = STREAM_STATE_INACTIVE;
+    if ((streamInfo[i].hwStreamHandle = hwInitStream(bytes)) != HW_STREAM_BUFFER_INVALID) {
+      if (!(flags & SND_STREAM_INACTIVE) && !sndStreamActivate(stid)) {
+        MUSY_DEBUG("No voice could be allocated for streaming.\n");
+        stid = -1;
+      }
+    } else {
+      MUSY_DEBUG("No ARAM memory could be allocated for streaming.\n");
+      stid = -1;
+    }
+    if (stid == -1) {
+      streamInfo[i].state = STREAM_STATE_FREE;
+    }
+  } else {
+    stid = -1;
+  }
+
+  hwEnableIrq();
+
+  return stid;
 }
 
-u32 sndStreamAllocLength(u32 arg0, u32 arg1) {
-    if (arg1 & 1) {
-        return (((((arg0 + 0xD) / 7) * 4) & ~7) + 0x1F) & ~0x1F;
+u32 sndStreamAllocStereo(u8 prio, void *lBuffer, void *rBuffer, u32 samples, u32 frq, u8 vol,
+                         u8 pan, u8 span, u8 auxa, u8 auxb, u8 studio, u32 flags,
+                         SND_STREAM_UPDATE_CALLBACK updateFunction, u32 lUser, u32 rUser,
+                         SND_ADPCMSTREAM_INFO *adpcmInfoL, SND_ADPCMSTREAM_INFO *adpcmInfoR) {
+  u32 stid[2]; // r1+0x38
+  s16 rPan;    // r31
+  s16 lPan;    // r30
+
+  lPan = pan - 64;
+  lPan = lPan < 0 ? 0 : lPan > 127 ? 127 : lPan;
+  rPan = pan + 64;
+  rPan = rPan < 0 ? 0 : rPan > 127 ? 127 : rPan;
+
+  hwDisableIrq();
+
+  if ((stid[0] = sndStreamAllocEx(prio, lBuffer, samples, frq, vol, lPan, span, auxa, auxb, studio,
+                                  flags, updateFunction, lUser, adpcmInfoL)) != 0xFFFFFFFF) {
+    if ((stid[1] = sndStreamAllocEx(prio, rBuffer, samples, frq, vol, rPan, span, auxa, auxb,
+                                    studio, flags, updateFunction, rUser, adpcmInfoR)) ==
+        0xFFFFFFFF) {
+      sndStreamFree(stid[0]);
+      hwEnableIrq();
+      return 0xFFFFFFFF;
     }
-    return ((arg0 * 2) + 0x1F) & ~0x1F;
+
+    streamInfo[GetPrivateIndex(stid[0])].nextStreamHandle = stid[1];
+  }
+
+  hwEnableIrq();
+  return stid[0];
 }
 
-typedef struct Slot6784 {
-    u32 id;
-    u8 pad4[4];
-    u8 used;
-    u8 pad9[0x3F];
-    s32 p48;
-    u8 pad4C[9];
-    u8 f55;
-    u8 f56;
-    u8 f57;
-    u8 f58;
-    u8 f59;
-    u8 pad5A[2];
-    s32 next;
-} Slot6784;
-static inline s32 find6784(u32 arg0) {
-    s32 i;
-    for (i = 0; i < 64; i++) {
-        if (((Slot6784 *)lbl_801E2730)[i].used != 0 && ((Slot6784 *)lbl_801E2730)[i].id == arg0) {
-            return i;
-        }
-    }
-    return -1;
+u32 sndStreamAllocLength(u32 num, u32 flags) {
+  if (flags & SND_STREAM_ADPCM) {
+    return (((num + 13) / SND_STREAM_ADPCM_BLKSIZE) * SND_STREAM_ADPCM_BLKBYTES + 31) & ~31;
+  }
+
+  return (num * 2 + 31) & ~31;
 }
 
-void sndStreamMixParameterEx(u32 arg0, u8 arg1, u8 arg2, u8 arg3, u8 arg4, u8 arg5) {
-    extern void hwSetVolume(s32, s32, s32, s32, f32, f32, f32, f32);
-    s32 idx;
-    Slot6784 *s = ((Slot6784 *)lbl_801E2730);
-    hwDisableIrq();
-    idx = find6784(arg0);
-    if ((u32)(idx + 0x10000) != 0xFFFF) {
-        u8 *base = (u8 *)s;
-        Slot6784 *e = (Slot6784 *)(base + idx * 0x60);
-        e->f55 = arg1;
-        e->f56 = arg2;
-        e->f57 = arg3;
-        e->f58 = arg4;
-        e->f59 = arg5;
-        if (e->used == 2) {
-            hwSetVolume(e->p48, 0, arg2 << 16, arg3 << 16, lbl_80201944 * arg1, lbl_80201944 * arg4, lbl_80201944 * arg5, lbl_80201944);
-        }
-        {
-            u8 *q = base + 0x5C;
-            s32 nx = *(s32 *)(q + (u32)(idx * 0x60));
-            if ((u32)(nx + 0x10000) != 0xFFFF) {
-                sndStreamMixParameterEx(*(u32 *)(q + idx * 0x60), arg1, arg2, arg3, arg4, arg5);
-            }
-        }
+void sndStreamADPCMParameter(u32 stid, SND_ADPCMSTREAM_INFO *adpcmInfo) {
+  u32 j; // r31
+  u32 i; // r30
+  MUSY_ASSERT_MSG(sndActive, "Sound system is not initialized.");
+  hwDisableIrq();
+  i = GetPrivateIndex(stid);
+  if (i != -1) {
+    for (j = 0; j < 8; ++j) {
+      streamInfo[i].adpcmInfo.coefTab[j][0] = adpcmInfo->coefTab[j][0];
+      streamInfo[i].adpcmInfo.coefTab[j][1] = adpcmInfo->coefTab[j][1];
     }
-    hwEnableIrq();
+    streamInfo[i].adpcmInfo.numCoef = 8;
+    if (streamInfo[i].nextStreamHandle != 0xffffffff) {
+      sndStreamADPCMParameter(streamInfo[i].nextStreamHandle, adpcmInfo);
+    }
+  } else {
+    MUSY_DEBUG("ID is invalid.\n");
+  }
+  hwEnableIrq();
 }
 
-typedef struct Slot2730 {
-    u32 id;
-    u8 pad4[4];
-    u8 used;
-    u8 pad9[0x52];
-    u8 f5B;
-    s32 next;
-} Slot2730;
-void sndStreamDeactivate(u32);
-void hwExitStream(u8);
-static inline s32 find2730(u32 arg0) {
-    s32 i;
-    for (i = 0; i < 64; i++) {
-        if (((Slot2730 *)lbl_801E2730)[i].used != 0 && ((Slot2730 *)lbl_801E2730)[i].id == arg0) {
-            return i;
-        }
+void sndStreamMixParameter(u32 stid, u8 vol, u8 pan, u8 span, u8 fxvol) {
+  u32 i; // r31
+  MUSY_ASSERT_MSG(sndActive, "Sound system is not initialized.");
+  hwDisableIrq();
+  i = GetPrivateIndex(stid);
+
+  if (i != -1) {
+    CheckOutputMode(&pan, &span);
+    streamInfo[i].vol = vol;
+    streamInfo[i].pan = pan;
+    streamInfo[i].span = span;
+    streamInfo[i].auxa = fxvol;
+    streamInfo[i].auxb = 0;
+    hwSetVolume(streamInfo[i].voice, 0, vol * (1 / 127.f), (pan << 16), (span << 16),
+                fxvol * (1 / 127.f), 0.f);
+
+    if (streamInfo[i].nextStreamHandle != -1) {
+      sndStreamMixParameter(streamInfo[i].nextStreamHandle, vol, pan, span, fxvol);
     }
-    return -1;
+  } else {
+    MUSY_DEBUG("ID is invalid.\n");
+  }
+  hwEnableIrq();
 }
 
-void sndStreamFree(u32 arg0) {
-    s32 i;
-    s32 j;
-    u32 n;
-    u8 *p;
-    u8 *q;
-    Slot2730 *s = ((Slot2730 *)lbl_801E2730);
-    hwDisableIrq();
-    i = find2730(arg0);
-    if ((u32)(i + 0x10000) != 0xFFFF) {
-        s32 *np;
-        sndStreamDeactivate(arg0);
-        p = (u8 *)s + 0x5B;
-        hwExitStream(p[i * 0x60]);
-        q = (u8 *)s + 0x5C;
-        np = (s32 *)(q + i * 0x60);
-        n = *np;
-        if ((u32)(n + 0x10000) != 0xFFFF) {
-            hwDisableIrq();
-            j = GetPrivateIndex(n);
-            if ((u32)(j + 0x10000) != 0xFFFF) {
-                sndStreamDeactivate(n);
-                hwExitStream(p[j * 0x60]);
-                np = (s32 *)(q + j * 0x60);
-                if ((u32)(*np + 0x10000) != 0xFFFF) {
-                    sndStreamFree(*np);
-                }
-                s[j].used = 0;
-            }
-            hwEnableIrq();
-        }
-        s[i].used = 0;
+void sndStreamMixParameterEx(u32 stid, u8 vol, u8 pan, u8 span, u8 auxa, u8 auxb) {
+  u32 i; // r31
+  MUSY_ASSERT_MSG(sndActive, "Sound system is not initialized.");
+  hwDisableIrq();
+  i = GetPrivateIndex(stid);
+  if (i != -1) {
+    streamInfo[i].vol = vol;
+    streamInfo[i].pan = pan;
+    streamInfo[i].span = span;
+    streamInfo[i].auxa = auxa;
+    streamInfo[i].auxb = auxb;
+    if (streamInfo[i].state == STREAM_STATE_PLAYING) {
+      hwSetVolume(streamInfo[i].voice, 0, vol * (1 / 127.f), (pan << 16), (span << 16),
+                  auxa * (1 / 127.f), auxb * (1 / 127.f));
     }
-    hwEnableIrq();
+
+    if (streamInfo[i].nextStreamHandle != -1) {
+      sndStreamMixParameterEx(streamInfo[i].nextStreamHandle, vol, pan, span, auxa, auxb);
+    }
+
+  } else {
+    MUSY_DEBUG("ID is invalid.\n");
+  }
+
+  hwEnableIrq();
 }
 
-#pragma push
-typedef struct Slot126BE8 {
-    u32 id;
-    u8 pad4[4];
-    u8 used;
-    u8 pad9[0x13];
-    s32 f1C;
-    u8 pad20[0x28];
-    s32 f48;
-    u8 pad4C[8];
-    u8 f54;
-    u8 pad55[7];
-    s32 next;
-} Slot126BE8;
-s32 voiceBlock(u8);
-static inline s32 find126(u32 arg0) {
-    s32 i;
-    for (i = 0; i < 64; i++) {
-        if (((Slot126BE8 *)lbl_801E2730)[i].used != 0 && ((Slot126BE8 *)lbl_801E2730)[i].id == arg0) {
-            return i;
-        }
+void sndStreamFrq(u32 stid, u32 frq) {
+  u32 i;     // r31
+  u16 pitch; // r27
+
+  MUSY_ASSERT_MSG(sndActive, "Sound system is not initialized.");
+  hwDisableIrq();
+  i = GetPrivateIndex(stid);
+  if (i != -1) {
+    streamInfo[i].frq = frq;
+    if (streamInfo[i].state == STREAM_STATE_PLAYING) {
+      pitch = (4096.f * frq) / synthInfo.mixFrq;
+      hwSetPitch(streamInfo[i].voice, pitch);
     }
-    return -1;
+
+    if (streamInfo[i].nextStreamHandle != 0xffffffff) {
+      sndStreamFrq(streamInfo[i].nextStreamHandle, frq);
+    }
+  } else {
+    MUSY_DEBUG("ID is invalid.\n");
+  }
+
+  hwEnableIrq();
 }
 
-s32 sndStreamActivate(u32 arg0) {
-    s32 ret = 0;
-    s32 i;
-    s32 t;
-    Slot126BE8 *s = ((Slot126BE8 *)lbl_801E2730);
-    hwDisableIrq();
-    i = find126(arg0);
-    if ((u32)(i + 0x10000) != 0xFFFF) {
-        u8 *p;
-        if (s[i].used == 3) {
-            t = voiceBlock(s[i].f54);
-            s[i].f48 = t;
-            if ((u32)(t + 0x10000) == 0xFFFF) {
-                hwEnableIrq();
-                return 0;
-            }
-            s[i].f1C = 0;
-            s[i].used = 1;
-        }
-        p = (u8 *)s + 0x5C;
-        if ((u32)(*(s32 *)(p + i * 0x60) + 0x10000) != 0xFFFF) {
-            ret = sndStreamActivate(*(s32 *)(p + i * 0x60));
-        } else {
-            ret = 1;
-        }
+void sndStreamFree(SND_STREAMID stid) {
+  u32 i; // r31
+  MUSY_ASSERT_MSG(sndActive, "Sound system is not initialized.");
+  hwDisableIrq();
+  i = GetPrivateIndex(stid);
+  if (i != -1) {
+    sndStreamDeactivate(stid);
+    hwExitStream(streamInfo[i].hwStreamHandle);
+    if (streamInfo[i].nextStreamHandle != 0xffffffff) {
+      sndStreamFree(streamInfo[i].nextStreamHandle);
     }
-    hwEnableIrq();
-    return ret;
+
+    streamInfo[i].state = STREAM_STATE_FREE;
+  } else {
+    MUSY_DEBUG("ID is invalid.\n");
+  }
+
+  hwEnableIrq();
 }
 
-#pragma scheduling reset
-#pragma pop
+bool sndStreamActivate(SND_STREAMID stid) {
+  u32 i;            // r31
+  bool ret = FALSE; // r28
 
-typedef struct Slot126DE8 {
-    u32 id;
-    u8 pad4[4];
-    u8 used;
-    u8 pad9[0x3f];
-    s32 f48;
-    u8 pad4C[0x10];
-    s32 next;
-} Slot126DE8;
-static inline s32 find126DE8(u32 arg0) {
-    s32 i;
-    for (i = 0; i < 64; i++) {
-        if (((Slot126DE8 *)lbl_801E2730)[i].used != 0 && ((Slot126DE8 *)lbl_801E2730)[i].id == arg0) {
-            return i;
-        }
+  MUSY_ASSERT_MSG(sndActive, "Sound system is not initialized.");
+  hwDisableIrq();
+  i = GetPrivateIndex(stid);
+  if (i != -1) {
+    if (streamInfo[i].state == STREAM_STATE_INACTIVE) {
+      if ((streamInfo[i].voice = voiceBlock(streamInfo[i].prio)) == -1) {
+        MUSY_DEBUG("No voice could be allocated for streaming.\n");
+        hwEnableIrq();
+        return 0;
+      }
+
+      streamInfo[i].last = 0;
+      streamInfo[i].state = STREAM_STATE_STARTING;
+    } else {
+      MUSY_DEBUG("Stream is already active.\n");
     }
-    return -1;
+
+    if (streamInfo[i].nextStreamHandle != 0xffffffff) {
+      ret = sndStreamActivate(streamInfo[i].nextStreamHandle);
+    } else {
+      ret = TRUE;
+    }
+  } else {
+    MUSY_DEBUG("ID is invalid.\n");
+  }
+  hwEnableIrq();
+  return ret;
 }
 
-void sndStreamDeactivate(u32 arg0) {
-    extern void voiceUnblock(s32);
-    s32 i;
-    s32 j;
-    s32 n;
-    Slot126DE8 *s = ((Slot126DE8 *)lbl_801E2730);
-    hwDisableIrq();
-    i = find126DE8(arg0);
-    if ((u32)(i + 0x10000) != 0xFFFF) {
-        u8 *u = &s[0].used;
-        u8 *e = u + i * 0x60;
-        u8 t = *e;
-        if (t == 1 || t == 2) {
-            if (t == 2) {
-                voiceUnblock(s[i].f48);
-            }
-            *e = 3;
-        }
-        {
-            s32 *q = &s[0].next;
-            n = *(s32 *)((u8 *)q + i * 0x60);
-            if ((u32)(n + 0x10000) != 0xFFFF) {
-                hwDisableIrq();
-                j = GetPrivateIndex(n);
-                if ((u32)(j + 0x10000) != 0xFFFF) {
-                    u8 *f = u + j * 0x60;
-                    u8 t2 = *f;
-                    if (t2 == 1 || t2 == 2) {
-                        if (t2 == 2) {
-                            voiceUnblock(s[j].f48);
-                        }
-                        *f = 3;
-                    }
-                    n = *(s32 *)((u8 *)q + j * 0x60);
-                    if ((u32)(n + 0x10000) != 0xFFFF) {
-                        sndStreamDeactivate(n);
-                    }
-                }
-                hwEnableIrq();
-            }
-        }
+void sndStreamDeactivate(u32 stid) {
+  u32 i; // r31
+  MUSY_ASSERT_MSG(sndActive, "Sound system is not initialized.");
+  hwDisableIrq();
+  i = GetPrivateIndex(stid);
+  if (i != -1) {
+    if (streamInfo[i].state == STREAM_STATE_STARTING ||
+        streamInfo[i].state == STREAM_STATE_PLAYING) {
+      // 1.5 Patch 2 (note 46): a starting stream's voice stayed blocked until the next frame
+      if (streamInfo[i].state == STREAM_STATE_PLAYING) {
+        voiceUnblock(streamInfo[i].voice);
+      }
+      streamInfo[i].state = STREAM_STATE_INACTIVE;
     }
-    hwEnableIrq();
+
+    if (streamInfo[i].nextStreamHandle != 0xffffffff) {
+      sndStreamDeactivate(streamInfo[i].nextStreamHandle);
+    }
+  } else {
+    MUSY_DEBUG("ID is invalid.\n");
+  }
+
+  hwEnableIrq();
 }
+

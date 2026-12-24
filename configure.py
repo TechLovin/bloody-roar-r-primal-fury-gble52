@@ -259,11 +259,11 @@ cflags_trk = [
     "-sdata2 0",
 ]
 
-# Sound driver: C with exception tables
-cflags_sound = ["-Cpp_exceptions on" if f == "-Cpp_exceptions off" else f for f in cflags_base]
-
 # Dolphin SDK. No fused multiply-add: GXPixel.c and mtx.c need it off, no file needs it on.
 cflags_dolphin = ["-fp_contract off" if f == "-fp_contract on" else f for f in cflags_base]
+
+# MusyX 1.5 Patch 1; like the SDK, no fused multiply-add
+cflags_sound = ["-Cpp_exceptions on" if f == "-Cpp_exceptions off" else f for f in cflags_dolphin]
 
 # SDK files built with only one level of inlining (SI, EXI)
 cflags_inline1 = ["-inline auto,level=1" if f == "-inline auto" else f for f in cflags_dolphin]
@@ -705,31 +705,34 @@ config.libs = [
         "cflags": cflags_sound,
         "progress_category": "sdk",
         "objects": [
-            Object(NonMatching, "musyx/runtime/seq.c"),
-            Object(NonMatching, "musyx/runtime/synth.c"),
+            Object(Matching, "musyx/runtime/seq.c"),
+            Object(Matching, "musyx/runtime/synth.c"),
             Object(Matching, "musyx/runtime/seq_api.c"),
-            Object(NonMatching, "musyx/runtime/snd_synthapi.c"),
-            Object(NonMatching, "musyx/runtime/stream.c"),
-            Object(NonMatching, "musyx/runtime/synthdata.c"),
-            Object(NonMatching, "musyx/runtime/synthmacros.c"),
-            Object(NonMatching, "musyx/runtime/synthvoice.c"),
+            Object(Matching, "musyx/runtime/snd_synthapi.c"),
+            Object(Matching, "musyx/runtime/stream.c"),
+            Object(Matching, "musyx/runtime/synthdata.c"),
+            Object(Matching, "musyx/runtime/synthmacros.c"),
+            Object(Matching, "musyx/runtime/synthvoice.c"),
             Object(Matching, "musyx/runtime/synth_ac.c"),
             Object(Matching, "musyx/runtime/synth_adsr.c"),
-            Object(NonMatching, "musyx/runtime/s_data.c"),
-            Object(NonMatching, "musyx/runtime/hw_dspctrl.c"),
-            Object(NonMatching, "musyx/runtime/hw_volconv.c"),
-            Object(NonMatching, "musyx/runtime/snd3d.c"),
+            Object(Matching, "musyx/runtime/synth_dbtab.c"),
+            Object(Matching, "musyx/runtime/s_data.c"),
+            Object(Matching, "musyx/runtime/hw_dspctrl.c"),
+            Object(Matching, "musyx/runtime/hw_volconv.c"),
+            Object(Matching, "musyx/runtime/snd3d.c"),
             Object(Matching, "musyx/runtime/snd_init.c"),
-            Object(NonMatching, "musyx/runtime/snd_math.c"),
-            Object(NonMatching, "musyx/runtime/snd_midictrl.c"),
-            Object(NonMatching, "musyx/runtime/snd_service.c"),
-            Object(NonMatching, "musyx/runtime/hardware.c"),
-            Object(NonMatching, "musyx/runtime/hw_aramdma.c"),
-            Object(NonMatching, "musyx/runtime/hw_dolphin.c"),
+            Object(Matching, "musyx/runtime/snd_math.c"),
+            Object(Matching, "musyx/runtime/snd_midictrl.c"),
+            Object(Matching, "musyx/runtime/snd_service.c"),
+            Object(Matching, "musyx/runtime/hardware.c"),
+            Object(Matching, "musyx/runtime/hw_aramdma.c"),
+            Object(Matching, "musyx/runtime/hw_dolphin.c"),
+            # The DSP microcode; binary data, linked from the DOL, so there is no source file
+            Object(NonMatching, "musyx/runtime/dsp_import.c"),
             Object(Matching, "musyx/runtime/hw_memory.c"),
-            Object(NonMatching, "musyx/runtime/StdReverb/reverb_fx.c"),
-            Object(NonMatching, "musyx/runtime/StdReverb/reverb.c"),
-            Object(NonMatching, "musyx/runtime/Delay/delay_fx.c"),
+            Object(Matching, "musyx/runtime/StdReverb/reverb_fx.c"),
+            Object(Matching, "musyx/runtime/StdReverb/reverb.c"),
+            Object(Matching, "musyx/runtime/Delay/delay_fx.c"),
         ],
     },
 ]

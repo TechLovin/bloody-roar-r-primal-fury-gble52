@@ -50,7 +50,7 @@ decomp.wtf helper agents edit `src/` and commit straight to `main`, often severa
 | `0x800F10D0–0x800F5998` | MetroTRK: `src/TRK_MINNOW_DOLPHIN` | GC/1.1p1, `cflags_trk` | functions identical to GDL's |
 | `0x800F5998–0x8011E9C0` | Dolphin SDK: `src/dolphin`. No AX found | GC/1.2.5n, `cflags_dolphin` (`-fp_contract off`); SI/EXI `cflags_inline1` | functions identical to GDL's or to the SDK source in doldecomp/melee; `GXPixel.c` and `mtx.c` need `-fp_contract off`, nothing needs it on |
 | `0x801125C4–0x80116B30` | SDK host I/O: `dolphin/hio/hio.c`, `dolphin/mcc/mcc.c`, `dolphin/mcc/fio.c` | GC/1.2.5n | 65 of 66 functions identical to the source in doldecomp/melee |
-| `0x8011E9C0–0x801391C8` | MusyX sound library, version 1.5.0 or a little older: 25 files in `src/musyx/runtime` | GC/1.2.5, `cflags_sound` (`-Cpp_exceptions on`) | 254 of 324 functions identical to the public source (github.com/AxioDL/musyx, CC0) compiled as 1.5.0; newer versions match far fewer |
+| `0x8011E9C0–0x801391C8` | MusyX sound library, 1.5 Patch 1 with some later fixes: `src/musyx/runtime`, 26 files, all linked (`docs/musyx.md`) | GC/1.2.5, `cflags_sound` (`-Cpp_exceptions on`, `-fp_contract off`) | links byte for byte from the public source (github.com/AxioDL/musyx, CC0) |
 | `0x801391C8–0x801710F0` | HAL sysdolphin (`HSD_*`), as in Super Smash Bros. Melee: 54 units listed in `docs/sysdolphin_files.tsv` | GC/1.2.5 | assert file names (`jobj.c`, `gobjproc.c`, ...); nine units link byte for byte with it, mixed epilogues rule out 1.2.5n |
 | `0x801710F0–0x8017882C` | video decoder, probably HVQM4 (`GUESS`): `src/auto/text_801710F0.c` | GC/1.2.5 likely | bit readers, own `.bss`, no sysdolphin calls; only `exhvqm4read.c` calls it |
 
@@ -60,14 +60,14 @@ decomp.wtf helper agents edit `src/` and commit straight to `main`, often severa
 - `code`: same instructions as the library's source compiled with this project's compiler, relocations ignored (GDL, doldecomp/melee or MusyX). Where several functions share the same instructions, the position in the file or the callees decided.
 - `near`: at least 90% the same instructions, at the same position in the same file.
 - `context`: less alike, or no compiled source to compare; named by callers, callees, assert lines or position. Check these first if something looks wrong.
-All are applied in `symbols.txt` and the source. Functions the libraries' public sources know only by address keep `fn_`. The code itself comes from GDL (SDK, MSL, runtime, MetroTRK) or was written here; none was copied from Melee or MusyX.
+All are applied in `symbols.txt` and the source. Functions the libraries' public sources know only by address keep `fn_`. The code itself comes from GDL (SDK, MSL, runtime, MetroTRK) or was written here; MusyX is the public CC0 source; none was copied from Melee.
 
 Where an assert string names a function's file, it agrees with the table in 113 of 114 cases. The exception: `0x800C5158` is GDL's `UnpackTexPalette` (`gc/texPalette.c`), but here it was compiled as part of `mc_main.c`.
 
 ## 4. Matching
 
 ### 4.1 Before writing C
-1. Look the address up in `docs/library_functions.tsv`. For the SDK, MSL and runtime it is already imported at `src/<library_file>`. For MusyX, read the public source of that function first; it is CC0. For sysdolphin, use Melee's as a reference only (§5).
+1. Look the address up in `docs/library_functions.tsv`. For the SDK, MSL and runtime it is already imported at `src/<library_file>`. MusyX is finished. For sysdolphin, use Melee's as a reference only (§5).
 2. Compilers and flags are set per range (§3). Do not add `scheduling` or `peephole` pragmas to imitate another compiler: on SDK functions they now make matches worse. Delete old ones first when you take a function.
 3. Read the notes on the function and its callers (decomp MCP `search_notes`). The same finding often applies to neighbours.
 
@@ -104,7 +104,7 @@ After about four compiles without improvement, release the function with a note:
 | ID | Task | Done when |
 |---|---|---|
 | S1 | Library compilers | done 2026-12-24 for runtime, MSL, MetroTRK, SDK, sound driver and sysdolphin; open: the video decoder |
-| S2 | Import libraries | done 2026-12-24 for GDL's functions; every library file has its name. Open: the leftovers below, and replacing unmatched MusyX functions with the public source |
+| S2 | Import libraries | done 2026-12-24 for GDL's functions; every library file has its name. MusyX done the same day. Open: the leftovers below |
 | S3 | Split the game and sysdolphin | done 2026-12-24 as far as the evidence goes (below) |
 | S4 | Leave `src/auto/` | every unit has a path from §6 |
 
@@ -122,7 +122,7 @@ After about four compiles without improvement, release the function with a note:
 
 To link a finished unit: `Matching` in `configure.py`, then `ninja` must print `OK`. An imported file may hold functions this game lacks; the linker drops them.
 
-**Sound library.** The ~150 pieces are merged into MusyX's 25 files (`synth_ac.c`, `synth_adsr.c`, `seq_api.c`, `snd_init.c` and `hw_memory.c` link). A linked piece inside a file that is not finished counts as unlinked now, so linked code went from 12.9% to 11.2%; no function got worse. To link a file, write its constants as literals and give it its `.sdata2` range (`synth_adsr.c` shows how). Conflicting `extern` types were moved into the functions; one shared struct per object should replace them. Five functions carry `#pragma auto_inline off`, with the reason.
+**Sound library.** Finished: MusyX's public source (CC0) replaced the decompiled functions, all 322 match and all 26 files with source link, with their `.data`, `.bss`, `.sdata*` and `.sbss` ranges and original variable names. Version, differences and the parts written here: `docs/musyx.md`. Two "functions" of the old count (`0x80125628`, `0x80137724`) were the last `blr` of `streamInit` and `InitStreamBuffers`. Lessons: pairing the relocations of a matched function with the original's gives the address of every variable, and so the file's data ranges; `.sbss` and `.bss` follow the definitions in reverse, initialised ones first; a data section may be shorter in the DOL than in our object, because the linker drops unused constants.
 
 **S3 result, game.** `text_80006680.c` became 72 units. The constant pools require at least 71 boundaries and nothing contradicts them. `docs/game_files.tsv` has one row per unit; `start_choices` is how many start positions the evidence allows (1 = exact, `earliest_start`/`latest_start` give the range). Only 7 of the 71 starts are exact; the others were placed where the fewest shared variables and local calls cross.
 - Move a boundary, or split further, when new evidence says so: change `splits.txt` (with its `.sdata2` range), the source and the table together. A unit may still hold more than one original file.
@@ -189,7 +189,7 @@ grep -rhoE '\blbl_[0-9A-F]{8}\b' src | sort -u | wc -l
 grep -rn GUESS src | wc -l
 ls src/auto | wc -l
 ```
-After the renames, 2026-12-24: 10,528 externs, 1,871 pragma lines by the command above (1,214 of them came with the MetroTRK source), 1,717 `M2C_*` uses, 68 units in `src/auto`; 2,987 of 3,938 functions and 41.1% of code matched, 11.2% linked (135 of 315 units). Left: 609 game functions, 195 sysdolphin and later, 102 sound, 45 in the library range.
+After the MusyX import, 2026-12-24: 9,644 externs, 1,755 pragma lines by the command above (1,214 of them came with the MetroTRK source), 1,622 `M2C_*` uses, 68 units in `src/auto`; 3,087 of 3,936 functions and 45.8% of code matched, 18.1% linked (156 of 319 units). Left: 609 game functions, 195 sysdolphin and later, 45 in the library range.
 
 ## 9. After 100%
 

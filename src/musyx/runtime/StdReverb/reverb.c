@@ -1,284 +1,622 @@
-/* musyx/runtime/StdReverb/reverb.c: 0x80137F40-0x80138D94. MusyX, the sound library; file and function names from the public MusyX source (AxioDL/musyx), whose compiled code matches (docs/library_functions.tsv). */
-#include "common.h"
+#include <math.h>
+#include <string.h>
 
-typedef struct Delay {
-    s32 r;
-    s32 w;
-    s32 len;
-    s32 *buf;
-    f32 val;
-} Delay;
-typedef struct Reverb {
-    Delay a[9];
-    Delay b[9];
-    f32 f168;
-    f32 g[9];
-    f32 h[3];
-    f32 f19c;
-    f32 f1a0;
-    s32 f1a4;
-    f32 f1a8;
-    s32 *bufs[3];
-    s32 *bufs2[3];
-} Reverb;
-extern s32 lbl_801A5380[];
-extern f32 powf(f32, f32);
-extern void *salMalloc(s32);
-static inline void DelayInit(Delay *d, s32 n) {
-    s32 m = n + 2;
-    d->len = m * 4;
-    d->buf = salMalloc(m * 4);
-    memset(d->buf, 0, m * 4);
-    d->val = 0.0f;
-    d->w = d->r - (m >> 1) * 4;
-    while (d->w < 0) {
-        d->w += d->len;
-    }
-    d->r = 0;
-    d->w = 0;
-    d->w = d->r - n * 4;
-    while (d->w < 0) {
-        d->w += d->len;
-    }
+#include "musyx/musyx.h"
+
+#include "musyx/sal.h"
+
+static void DLsetdelay(_SND_REVHI_DELAYLINE *delayline, s32 len) {
+  delayline->outPoint = delayline->inPoint - (len * sizeof(f32));
+  while (delayline->outPoint < 0) {
+    delayline->outPoint += delayline->length;
+  }
 }
 
-s32 ReverbHICreate(Reverb *rv, f32 f0, f32 f1, f32 f2, f32 f3, f32 f4, f32 f5) {
-    u8 i;
-    u8 j;
-    u8 k;
-    s32 pad[2];
-    f32 z;
-    f32 s;
-    if (f0 < 0.0f || f0 > 1.0f || f1 < 0.01f || f1 > 10.0f || f2 < 0.0f || f2 > 1.0f ||
-        f5 < 0.0f || f5 > 1.0f || f3 < 0.0f || f3 > 1.0f || f4 < 0.0f || f4 > 0.1f) {
-        return 0;
-    }
-    memset(rv, 0, 0x1C4);
-    z = 0.0f;
-    s = 32000.0f * f1;
-    for (i = 0; i < 3; i++) {
-        for (j = 0; j < 3; j++) {
-            DelayInit(&rv->b[i * 3 + j], lbl_801A5380[j]);
-            rv->g[i * 3 + j] = powf(10.0f, (f32)(lbl_801A5380[j] * -3) / s);
-        }
-        for (j = 0; j < 2; j++) {
-            DelayInit(&rv->a[i * 3 + j], lbl_801A5380[j + 3]);
-        }
-        DelayInit(&rv->a[i * 3 + 2], lbl_801A5380[i + 5]);
-        rv->h[i] = z;
-    }
-    rv->f168 = f0;
-    rv->f19c = f2;
-    rv->f1a8 = f5;
-    rv->f1a0 = f3;
-    if (rv->f1a0 < 0.05f) {
-        rv->f1a0 = 0.05f;
-    }
-    rv->f1a0 = 1.0f - (0.05f + 0.8f * rv->f1a0);
-    if (z != f4) {
-        rv->f1a4 = (s32)(32000.0f * f4);
-        for (k = 0; k < 3; k++) {
-            rv->bufs[k] = salMalloc(rv->f1a4 * 4);
-            memset(rv->bufs[k], 0, rv->f1a4 * 4);
-            rv->bufs2[k] = rv->bufs[k];
-        }
-    } else {
-        rv->f1a4 = 0;
-        rv->bufs2[0] = 0;
-        rv->bufs[0] = 0;
-        rv->bufs2[1] = 0;
-        rv->bufs2[2] = 0;
-        rv->bufs[1] = 0;
-        rv->bufs[2] = 0;
-    }
-    return 1;
+static void DLcreate(_SND_REVHI_DELAYLINE *delayline, s32 length) {
+  delayline->length = (s32)length * sizeof(f32);
+  delayline->inputs = (f32 *)salMalloc(length * sizeof(f32));
+  memset(delayline->inputs, 0, length * sizeof(length));
+  delayline->lastOutput = 0.f;
+  DLsetdelay(delayline, length >> 1);
+  delayline->inPoint = 0;
+  delayline->outPoint = 0;
 }
 
-extern f32 lbl_80201A58;
-extern f32 lbl_80201A5C;
-extern f32 lbl_80201A60;
-extern f32 lbl_80201A64;
-extern f32 lbl_80201A70;
-extern f32 lbl_80201A74;
-extern f32 lbl_80201A80;
-extern void salFree(s32);
-s32 ReverbHIModify(u8 *p, f32 a, f32 b, f32 c, f32 d, f32 e, f32 f) {
-    extern s32 ReverbHICreate(void *, f32, f32, f32, f32, f32, f32);
-    u8 i;
-    f32 t;
-    if (a < lbl_80201A58 || a > lbl_80201A5C || b < lbl_80201A60 || b > lbl_80201A64
-        || c < lbl_80201A58 || c > lbl_80201A5C || f < lbl_80201A58 || f > lbl_80201A5C
-        || d < lbl_80201A58 || d > lbl_80201A5C || e < lbl_80201A58 || e > lbl_80201A80) {
-        return 0;
+static void DLdelete(_SND_REVHI_DELAYLINE *delayline) { salFree(delayline->inputs); }
+bool ReverbHICreate(_SND_REVHI_WORK *rev, f32 coloration, f32 time, f32 mix, f32 damping,
+                    f32 preDelay, f32 crosstalk) {
+  static int lens[] = {1789, 1999, 2333, 433, 149, 47, 73, 67};
+  unsigned char i; // r31
+  unsigned char k; // r29
+  if (coloration < 0.f || coloration > 1.f || time < 0.01f || time > 10.f || mix < 0.f ||
+      mix > 1.f || crosstalk < 0.f || crosstalk > 1.f || damping < 0.f || damping > 1.f ||
+      preDelay < 0.f || preDelay > 0.1f) {
+    return FALSE;
+  }
+
+  memset(rev, 0, sizeof(_SND_REVHI_WORK));
+
+  for (k = 0; k < 3; ++k) {
+    for (i = 0; i < 3; ++i) {
+      DLcreate(&rev->C[i + k * 3], lens[i] + 2);
+      DLsetdelay(&rev->C[i + k * 3], lens[i]);
+      rev->combCoef[i + k * 3] = powf(10.f, (lens[i] * -3) / (32000.f * time));
     }
-    *(f32 *)(p + 0x168) = a;
-    *(f32 *)(p + 0x19C) = c;
-    *(f32 *)(p + 0x1A8) = f;
-    *(f32 *)(p + 0x1A0) = d;
-    if (*(f32 *)(p + 0x1A0) < lbl_80201A70) {
-        *(f32 *)(p + 0x1A0) = lbl_80201A70;
+
+    for (i = 0; i < 2; ++i) {
+      DLcreate(&rev->AP[i + k * 3], lens[i + 3] + 2);
+      DLsetdelay(&rev->AP[i + k * 3], lens[i + 3]);
     }
-    t = lbl_80201A74 * *(f32 *)(p + 0x1A0);
-    *(f32 *)(p + 0x1A0) = lbl_80201A5C - (lbl_80201A70 + t);
-    for (i = 0; i < 9; i++) {
-        salFree(*(s32 *)(p + i * 0x14 + 0xC));
+    DLcreate(&rev->AP[k * 3 + 2], lens[k + 5] + 2);
+    DLsetdelay(&rev->AP[k * 3 + 2], lens[k + 5]);
+    rev->lpLastout[k] = 0.f;
+  }
+
+  rev->allPassCoeff = coloration;
+  rev->level = mix;
+  rev->crosstalk = crosstalk;
+  rev->damping = damping;
+  if (rev->damping < 0.05f) {
+    rev->damping = 0.05f;
+  }
+
+  rev->damping = 1.f - (rev->damping * 0.8f + 0.05f);
+  if (preDelay != 0.f) {
+    rev->preDelayTime = preDelay * 32000.f;
+    for (i = 0; i < 3; ++i) {
+      rev->preDelayLine[i] = (f32 *)salMalloc(rev->preDelayTime * sizeof(f32));
+      memset(rev->preDelayLine[i], 0, rev->preDelayTime * sizeof(f32));
+      rev->preDelayPtr[i] = rev->preDelayLine[i];
     }
-    for (i = 0; i < 9; i++) {
-        salFree(*(s32 *)(p + i * 0x14 + 0xC0));
+  } else {
+    rev->preDelayTime = 0;
+    for (i = 0; i < 3; ++i) {
+      rev->preDelayPtr[i] = NULL;
+      rev->preDelayLine[i] = NULL;
     }
-    if (*(s32 *)(p + 0x1A4) != 0) {
-        for (i = 0; i < 3; i++) {
-            salFree(*(s32 *)(p + i * 4 + 0x1AC));
-        }
-    }
-    return ReverbHICreate(p, a, b, c, d, e, f);
+  }
+
+  return TRUE;
 }
 
-typedef struct Rev80138790 {
-    s32 i0, i1, lim0;
-    u8 *buf0;
-    f32 last0;
-    s32 j0, j1, lim1;
-    u8 *buf1;
-    f32 last1;
-    s32 k0, k1, lim2;
-    u8 *buf2;
-    f32 last2;
-} Rev80138790;
-typedef struct Obj80138790 {
-    Rev80138790 b[3];
-    u8 pad0xB4[0xB4];
-    f32 unk168;
-    f32 coef[3][3];
-    f32 st[3];
-    f32 unk19C;
-    f32 unk1A0;
-    s32 unk1A4;
-    u8 pad1A8[4];
-    f32 *start[3];
-    f32 *cur[3];
-} Obj80138790;
-extern f32 lbl_80201A90;
-extern f32 lbl_80201A94;
-void HandleReverb(s32 *buf, Obj80138790 *o, s32 idx) {
-    f32 k = o->unk168;
-    f32 g = o->unk1A0;
-    f32 mix = o->unk19C * lbl_80201A90;
-    f32 inv = lbl_80201A90 - mix;
-    Rev80138790 *a = (Rev80138790 *)((u8 *)o + 0xB4) + idx;
-    Rev80138790 *b = &o->b[0] + idx;
-    f32 c0 = o->coef[idx][0];
-    f32 c1 = o->coef[idx][1];
-    f32 c2 = o->coef[idx][2];
-    f32 s = o->st[idx];
-    s32 n = o->unk1A4;
-    s32 ai0 = a->i0, ai1 = a->i1, aj0 = a->j0, aj1 = a->j1, ak0 = a->k0, ak1 = a->k1;
-    f32 al0 = a->last0, al1 = a->last1, al2 = a->last2;
-    s32 bi0 = b->i0, bi1 = b->i1, bj0 = b->j0, bj1 = b->j1, bk0 = b->k0, bk1 = b->k1;
-    f32 bl0 = b->last0, bl1 = b->last1, bl2 = b->last2;
-    s32 i;
-    for (i = 0; i < 160; i++) {
-        f32 in = (f32)buf[i];
-        f32 x = in;
-        f32 r, t, v, sum, y;
-        if (n != 0) {
-            f32 *p = o->cur[idx];
-            x = *p;
-            *p = in;
-            p++;
-            if (p == o->start[idx] + (n - 1)) {
-                p = o->start[idx];
-            }
-            o->cur[idx] = p;
-        }
-        *(f32 *)(a->buf0 + ai0) = c0 * al0 + x;
-        ai0 += 4;
-        *(f32 *)(a->buf1 + aj0) = c1 * al1 + x;
-        al0 = *(f32 *)(a->buf0 + ai1);
-        ai1 += 4;
-        al1 = *(f32 *)(a->buf1 + aj1);
-        aj0 += 4;
-        aj1 += 4;
-        if (ai0 == a->lim0) ai0 = 0;
-        if (ai1 == a->lim0) ai1 = 0;
-        if (aj0 == a->lim1) aj0 = 0;
-        if (aj1 == a->lim1) aj1 = 0;
-        sum = al0 + al1;
-        *(f32 *)(a->buf2 + ak0) = c2 * al2 + x;
-        ak0 += 4;
-        al2 = *(f32 *)(a->buf2 + ak1);
-        ak1 += 4;
-        sum += al2;
-        if (ak0 == a->lim2) ak0 = 0;
-        if (ak1 == a->lim2) ak1 = 0;
+bool ReverbHIModify(struct _SND_REVHI_WORK *rv, float coloration, float time, float mix,
+                    float damping, float preDelay, float crosstalk) {
+  u8 i; // r30
 
-        v = k * bl0 + sum;
-        *(f32 *)(b->buf0 + bi0) = v;
-        bi0 += 4;
-        t = bl0 - k * v;
-        bl0 = *(f32 *)(b->buf0 + bi1);
-        bi1 += 4;
-        if (bi0 == b->lim0) bi0 = 0;
-        if (bi1 == b->lim0) bi1 = 0;
-        v = k * bl1 + t;
-        *(f32 *)(b->buf1 + bj0) = v;
-        bj0 += 4;
-        t = bl1 - k * v;
-        bl1 = *(f32 *)(b->buf1 + bj1);
-        bj1 += 4;
-        if (bj0 == b->lim1) bj0 = 0;
-        if (bj1 == b->lim1) bj1 = 0;
-        r = g * s + t * lbl_80201A94;
-        v = k * bl2 + r;
-        s = r;
-        *(f32 *)(b->buf2 + bk0) = v;
-        bk0 += 4;
-        y = bl2 - k * v;
-        bl2 = *(f32 *)(b->buf2 + bk1);
-        bk1 += 4;
-        if (bk0 == b->lim2) bk0 = 0;
-        if (bk1 == b->lim2) bk1 = 0;
-        buf[i] = (s32)(mix * y + inv * in);
+  if (coloration < 0.f || coloration > 1.f || time < 0.01f || time > 10.f || mix < 0.f ||
+      mix > 1.f || crosstalk < 0.f || crosstalk > 1.f || damping < 0.f || damping > 1.f ||
+      preDelay < 0.f || preDelay > 100.f) {
+    return FALSE;
+  }
+
+  rv->allPassCoeff = coloration;
+  rv->level = mix;
+  rv->crosstalk = crosstalk;
+  rv->damping = damping;
+  if (rv->damping < 0.05f) {
+    rv->damping = 0.05f;
+  }
+
+  rv->damping = 1.f - (rv->damping * 0.8f + 0.05f);
+
+  for (i = 0; i < 9; ++i) {
+    DLdelete(&rv->AP[i]);
+  }
+
+  for (i = 0; i < 9; ++i) {
+    DLdelete(&rv->C[i]);
+  }
+
+  if (rv->preDelayTime != 0) {
+    for (i = 0; i < 3; ++i) {
+      salFree(rv->preDelayLine[i]);
     }
-    a->i0 = ai0; a->i1 = ai1; a->j0 = aj0; a->j1 = aj1; a->k0 = ak0; a->k1 = ak1;
-    a->last0 = al0; a->last1 = al1; a->last2 = al2;
-    b->i0 = bi0; b->i1 = bi1; b->j0 = bj0; b->j1 = bj1; b->k0 = bk0; b->k1 = bk1;
-    b->last0 = bl0; b->last1 = bl1; b->last2 = bl2;
-    o->st[idx] = s;
+  }
+
+  return ReverbHICreate(rv, coloration, time, mix, damping, preDelay, crosstalk);
 }
 
-#pragma push
-typedef struct Obj80138C9C {
-    u8 pad0[0x1A8];
-    f32 unk1A8;
-} Obj80138C9C;
-extern f32 lbl_80201A98;
-void DoCrossTalk(void *, void *, f32, f32);
-#pragma optimization_level 1
-void ReverbHICallback(void *arg0, void *arg1, void *arg2, Obj80138C9C *arg3) {
-    extern void HandleReverb(void *, Obj80138C9C *, s32);
-    u8 i;
-    f32 k5C = lbl_80201A5C;
-    f32 k98 = lbl_80201A98;
-    f32 k58 = lbl_80201A58;
-    for (i = 0; i < 3; i++) {
-        switch (i) {
-        case 0:
-            if (k58 != arg3->unk1A8) {
-                f32 t = k98 * arg3->unk1A8;
-                DoCrossTalk(arg0, arg1, t, k5C - t);
-            }
-            HandleReverb(arg0, arg3, 0);
-            break;
-        case 1:
-            HandleReverb(arg1, arg3, 1);
-            break;
-        case 2:
-            HandleReverb(arg2, arg3, 2);
-            break;
-        }
+static const float value0_3 = 0.3f;
+static const float value0_6 = 0.6f;
+static const double i2fMagic = 4.503601774854144E15;
+
+/* clang-format off */
+/* TODO: Properly rework these to use input arguments and cleanup ASM */
+static asm void DoCrossTalk(s32* a, s32* b, f32 start, f32 end) {
+  nofralloc
+  stwu r1, -0x30(r1)
+  stfd f14, 0x28(r1)
+  lis r5, i2fMagic@ha
+  lfd f0, i2fMagic@l(r5)
+  lis r5, 0x4330
+  stw r5, 0x8(r1)
+  stw r5, 0x10(r1)
+  stw r5, 0x18(r1)
+  stw r5, 0x20(r1)
+  ps_merge00 f3, f2, f1
+  ps_merge00 f4, f1, f2
+  lis r5, value0_6@ha
+  lfs f5, value0_6@l(r5)
+  li r5, 0x4f
+  mtctr r5
+  li r10, -0x8
+  li r11, -0x4
+  ps_muls0 f4, f4, f5
+  lwz r6, 0x0(r3)
+  lwz r7, 0x0(r4)
+  xoris r6, r6, 0x8000
+  lwz r8, 0x4(r3)
+  xoris r7, r7, 0x8000
+  lwz r9, 0x4(r4)
+  xoris r8, r8, 0x8000
+  stw r6, 0xc(r1)
+  xoris r9, r9, 0x8000
+  stw r7, 0x14(r1)
+  stw r8, 0x1c(r1)
+  stw r9, 0x24(r1)
+  lfd f5, 0x8(r1)
+  lfd f6, 0x10(r1)
+  fsubs f5, f5, f0
+  lfd f7, 0x18(r1)
+  fsubs f6, f6, f0
+  lfd f8, 0x20(r1)
+  fsubs f7, f7, f0
+  fsubs f8, f8, f0
+L_00000710:
+  ps_merge00 f9, f5, f6
+  lwzu r6, 0x8(r3)
+  ps_merge00 f10, f7, f8
+  lwzu r7, 0x8(r4)
+  xoris r6, r6, 0x8000
+  lwz r8, 0x4(r3)
+  ps_mul f11, f9, f3
+  xoris r7, r7, 0x8000
+  ps_mul f12, f9, f4
+  lwz r9, 0x4(r4)
+  ps_mul f13, f10, f3
+  xoris r8, r8, 0x8000
+  ps_mul f14, f10, f4
+  stw r6, 0xc(r1)
+  ps_sum0 f11, f11, f11, f11
+  xoris r9, r9, 0x8000
+  ps_sum0 f12, f12, f12, f12
+  stw r7, 0x14(r1)
+  ps_sum0 f13, f13, f13, f13
+  stw r8, 0x1c(r1)
+  ps_sum0 f14, f14, f14, f14
+  stw r9, 0x24(r1)
+  fctiw f11, f11
+  lfd f5, 0x8(r1)
+  fctiw f12, f12
+  lfd f6, 0x10(r1)
+  fctiw f13, f13
+  fsubs f5, f5, f0
+  fctiw f14, f14
+  lfd f7, 0x18(r1)
+  stfiwx f11, r10, r3
+  fsubs f6, f6, f0
+  stfiwx f12, r10, r4
+  lfd f8, 0x20(r1)
+  stfiwx f13, r11, r3
+  fsubs f7, f7, f0
+  stfiwx f14, r11, r4
+  fsubs f8, f8, f0
+  bdnz L_00000710
+  ps_merge00 f9, f5, f6
+  addi r3, r3, 0x8
+  ps_merge00 f10, f7, f8
+  addi r4, r4, 0x8
+  ps_mul f11, f9, f3
+  ps_mul f12, f9, f4
+  ps_mul f13, f10, f3
+  ps_mul f14, f10, f4
+  ps_sum0 f11, f11, f11, f11
+  ps_sum0 f12, f12, f12, f12
+  ps_sum0 f13, f13, f13, f13
+  ps_sum0 f14, f14, f14, f14
+  fctiw f11, f11
+  fctiw f12, f12
+  fctiw f13, f13
+  fctiw f14, f14
+  stfiwx f11, r10, r3
+  stfiwx f12, r10, r4
+  stfiwx f13, r11, r3
+  stfiwx f14, r11, r4
+  lfd f14, 0x28(r1)
+  addi r1, r1, 0x30
+  blr
+}
+/* clang-format on */
+
+/* clang-format off */
+static asm void HandleReverb(s32* sptr, SND_AUX_REVERBHI* rv, s32 k) {
+  nofralloc
+  stwu r1, -0xc0(r1)
+  stmw r14, 0x8(r1)
+  stfd f14, 0x60(r1)
+  stfd f15, 0x68(r1)
+  stfd f16, 0x70(r1)
+  stfd f17, 0x78(r1)
+  stfd f18, 0x80(r1)
+  stfd f19, 0x88(r1)
+  stfd f20, 0x90(r1)
+  stfd f21, 0x98(r1)
+  stfd f22, 0xa0(r1)
+  stfd f23, 0xa8(r1)
+  stfd f24, 0xb0(r1)
+  stfd f25, 0xb8(r1)
+  stw r5, 0x50(r1)
+  stw r4, 0x54(r1)
+  lis r31, value0_3@ha
+  lfs f6, value0_3@l(r31)
+  lis r31, value0_6@ha
+  lfs f9, value0_6@l(r31)
+  lis r31, i2fMagic@ha
+  lfd f5, i2fMagic@l(r31)
+  lfs f2, 0x168(r4)
+  lfs f15, 0x1a0(r4)
+  lfs f8, 0x19c(r4)
+  fmuls f3, f8, f9
+  fsubs f4, f9, f3
+  slwi r30, r5, 1
+  add r30, r30, r5
+  mulli r31, r30, 0x14
+  addi r29, r4, 0xb4
+  add r29, r29, r31
+  addi r27, r4, 0x0
+  add r27, r27, r31
+  slwi r31, r30, 2
+  add r31, r31, r4
+  lfs f22, 0x16c(r31)
+  lfs f23, 0x170(r31)
+  lfs f24, 0x174(r31)
+  slwi r31, r5, 2
+  add r31, r31, r4
+  lfs f25, 0x190(r31)
+  lwz r31, 0x1a4(r4)
+  lis r30, 0x4330
+  stw r30, 0x58(r1)
+  addi r22, r31, -0x1
+  slwi r22, r22, 2
+  slwi r28, r5, 2
+  add r28, r28, r4
+  cmpwi cr7, r31, 0x0
+  lwz r21, 0x0(r29)
+  lwz r20, 0x4(r29)
+  lwz r19, 0x14(r29)
+  lwz r18, 0x18(r29)
+  lwz r17, 0x28(r29)
+  lwz r16, 0x2c(r29)
+  lfs f16, 0x10(r29)
+  lfs f17, 0x24(r29)
+  lfs f18, 0x38(r29)
+  lwz r25, 0x8(r29)
+  lwz r24, 0x1c(r29)
+  lwz r23, 0x30(r29)
+  lwz r4, 0xc(r29)
+  lwz r5, 0x20(r29)
+  lwz r6, 0x34(r29)
+  lwz r12, 0x0(r27)
+  lwz r11, 0x4(r27)
+  lwz r10, 0x14(r27)
+  lwz r9, 0x18(r27)
+  lwz r8, 0x28(r27)
+  lwz r7, 0x2c(r27)
+  lfs f19, 0x10(r27)
+  lfs f20, 0x24(r27)
+  lfs f21, 0x38(r27)
+  lwz r15, 0x8(r27)
+  lwz r14, 0x1c(r27)
+  lwz r30, 0x0(r3)
+  xoris r30, r30, 0x8000
+  stw r30, 0x5c(r1)
+  lfd f12, 0x58(r1)
+  fsubs f12, f12, f5
+  li r31, 0x9f
+  mtctr r31
+L_00000954:
+  fmr f13, f12
+  beq cr7, L_00000984
+  lwz r30, 0x1ac(r28)
+  lwz r29, 0x1b8(r28)
+  add r31, r22, r30
+  addi r29, r29, 0x4
+  lfs f13, -0x4(r29)
+  cmpw r29, r31
+  stfs f12, -0x4(r29)
+  bne+ L_00000980
+  mr r29, r30
+L_00000980:
+  stw r29, 0x1b8(r30)
+L_00000984:
+  fmadds f8, f22, f16, f13
+  lwzu r29, 0x4(r3)
+  fmadds f9, f23, f17, f13
+  stfsx f8, r4, r21
+  addi r21, r21, 0x4
+  stfsx f9, r5, r19
+  lfsx f14, r4, r20
+  addi r20, r20, 0x4
+  lfsx f17, r5, r18
+  cmpw r21, r25
+  cmpw cr1, r20, r25
+  addi r19, r19, 0x4
+  addi r18, r18, 0x4
+  fmr f16, f14
+  cmpw cr5, r19, r24
+  fadds f14, f14, f17
+  cmpw cr6, r18, r24
+  bne+ L_000009D0
+  li r21, 0x0
+L_000009D0:
+  fmadds f8, f24, f18, f13
+  bne+ cr1, L_000009DC
+  li r20, 0x0
+L_000009DC:
+  stfsx f8, r6, r17
+  addi r17, r17, 0x4
+  bne+ cr5, L_000009EC
+  li r19, 0x0
+L_000009EC:
+  lfsx f18, r6, r16
+  addi r16, r16, 0x4
+  cmpw r17, r23
+  bne+ cr6, L_00000A00
+  li r18, 0x0
+L_00000A00:
+  fadds f14, f14, f18
+  cmpw cr1, r16, r23
+  lwz r26, 0xc(r27)
+  fmadds f9, f2, f19, f14
+  bne+ L_00000A18
+  li r17, 0x0
+L_00000A18:
+  bne+ cr1, L_00000A20
+  li r16, 0x0
+L_00000A20:
+  xoris r29, r29, 0x8000
+  stfsx f9, r26, r12
+  fnmsubs f14, f2, f9, f19
+  addi r12, r12, 0x4
+  lfsx f19, r26, r11
+  cmpw cr5, r12, r15
+  addi r11, r11, 0x4
+  lwz r26, 0x20(r27)
+  cmpw cr6, r11, r15
+  fmadds f8, f2, f20, f14
+  bne+ cr5, L_00000A50
+  li r12, 0x0
+L_00000A50:
+  stw r29, 0x5c(r1)
+  stfsx f8, r26, r10
+  fnmsubs f14, f2, f8, f20
+  addi r10, r10, 0x4
+  bne+ cr6, L_00000A68
+  li r11, 0x0
+L_00000A68:
+  lfsx f20, r26, r9
+  cmpw r10, r14
+  fmuls f14, f14, f6
+  addi r9, r9, 0x4
+  cmpw cr1, r9, r14
+  lfd f10, 0x58(r1)
+  fmadds f14, f15, f25, f14
+  bne+ L_00000A8C
+  li r10, 0x0
+L_00000A8C:
+  lwz r26, 0x34(r27)
+  fmadds f9, f2, f21, f14
+  fmr f25, f14
+  bne+ cr1, L_00000AA0
+  li r9, 0x0
+L_00000AA0:
+  stfsx f9, r26, r8
+  fnmsubs f14, f2, f9, f21
+  lwz r31, 0x30(r27)
+  fmuls f8, f4, f12
+  lfsx f21, r26, r7
+  addi r8, r8, 0x4
+  addi r7, r7, 0x4
+  fmadds f14, f3, f14, f8
+  cmpw cr5, r8, r31
+  cmpw cr6, r7, r31
+  fctiwz f14, f14
+  bne+ cr5, L_00000AD4
+  li r8, 0x0
+L_00000AD4:
+  bne+ cr6, L_00000ADC
+  li r7, 0x0
+L_00000ADC:
+  li r31, -0x4
+  fsubs f12, f10, f5
+  stfiwx f14, r3, r31
+  bdnz L_00000954
+  fmr f13, f12
+  beq cr7, L_00000B1C
+  lwz r30, 0x1ac(r28)
+  lwz r29, 0x1b8(r28)
+  add r31, r22, r30
+  addi r29, r29, 0x4
+  lfs f13, -0x4(r29)
+  cmpw r29, r31
+  stfs f12, -0x4(r29)
+  bne+ L_00000B18
+  mr r29, r30
+L_00000B18:
+  stw r29, 0x1b8(r30)
+L_00000B1C:
+  fmadds f8, f22, f16, f13
+  fmadds f9, f23, f17, f13
+  stfsx f8, r4, r21
+  addi r21, r21, 0x4
+  stfsx f9, r5, r19
+  lfsx f14, r4, r20
+  addi r20, r20, 0x4
+  lfsx f17, r5, r18
+  cmpw r21, r25
+  cmpw cr1, r20, r25
+  addi r19, r19, 0x4
+  addi r18, r18, 0x4
+  fmr f16, f14
+  cmpw cr5, r19, r24
+  fadds f14, f14, f17
+  cmpw cr6, r18, r24
+  bne+ L_00000B64
+  li r21, 0x0
+L_00000B64:
+  fmadds f8, f24, f18, f13
+  bne+ cr1, L_00000B70
+  li r20, 0x0
+L_00000B70:
+  stfsx f8, r6, r17
+  addi r17, r17, 0x4
+  bne+ cr5, L_00000B80
+  li r19, 0x0
+L_00000B80:
+  lfsx f18, r6, r16
+  addi r16, r16, 0x4
+  cmpw r17, r23
+  bne+ cr6, L_00000B94
+  li r18, 0x0
+L_00000B94:
+  fadds f14, f14, f18
+  cmpw cr1, r16, r23
+  lwz r26, 0xc(r27)
+  fmadds f9, f2, f19, f14
+  bne+ L_00000BAC
+  li r17, 0x0
+L_00000BAC:
+  bne+ cr1, L_00000BB4
+  li r16, 0x0
+L_00000BB4:
+  stfsx f9, r26, r12
+  fnmsubs f14, f2, f9, f19
+  addi r12, r12, 0x4
+  lfsx f19, r26, r11
+  cmpw cr5, r12, r15
+  addi r11, r11, 0x4
+  lwz r26, 0x20(r27)
+  cmpw cr6, r11, r15
+  fmadds f8, f2, f20, f14
+  bne+ cr5, L_00000BE0
+  li r12, 0x0
+L_00000BE0:
+  stfsx f8, r26, r10
+  fnmsubs f14, f2, f8, f20
+  addi r10, r10, 0x4
+  bne+ cr6, L_00000BF4
+  li r11, 0x0
+L_00000BF4:
+  lfsx f20, r26, r9
+  cmpw r10, r14
+  fmuls f14, f14, f6
+  addi r9, r9, 0x4
+  cmpw cr1, r9, r14
+  fmadds f14, f15, f25, f14
+  bne+ L_00000C14
+  li r10, 0x0
+L_00000C14:
+  lwz r26, 0x34(r27)
+  lwz r5, 0x50(r1)
+  lwz r4, 0x54(r1)
+  fmadds f9, f2, f21, f14
+  fmr f25, f14
+  bne+ cr1, L_00000C30
+  li r9, 0x0
+L_00000C30:
+  stfsx f9, r26, r8
+  fnmsubs f14, f2, f9, f21
+  lwz r29, 0x30(r27)
+  fmuls f8, f4, f12
+  lfsx f21, r26, r7
+  addi r8, r8, 0x4
+  addi r7, r7, 0x4
+  fmadds f14, f3, f14, f8
+  cmpw cr5, r8, r29
+  cmpw cr6, r7, r29
+  fctiwz f14, f14
+  bne+ cr5, L_00000C64
+  li r8, 0x0
+L_00000C64:
+  bne+ cr6, L_00000C6C
+  li r7, 0x0
+L_00000C6C:
+  slwi r30, r5, 1
+  add r30, r30, r5
+  mulli r31, r30, 0x14
+  stfiwx f14, r0, r3
+  addi r29, r4, 0xb4
+  add r29, r29, r31
+  stw r21, 0x0(r29)
+  stw r20, 0x4(r29)
+  stw r19, 0x14(r29)
+  stw r18, 0x18(r29)
+  stw r17, 0x28(r29)
+  stw r16, 0x2c(r29)
+  stfs f16, 0x10(r29)
+  stfs f17, 0x24(r29)
+  stfs f18, 0x38(r29)
+  stw r12, 0x0(r27)
+  stw r11, 0x4(r27)
+  stw r10, 0x14(r27)
+  stw r9, 0x18(r27)
+  stw r8, 0x28(r27)
+  stw r7, 0x2c(r27)
+  stfs f19, 0x10(r27)
+  stfs f20, 0x24(r27)
+  stfs f21, 0x38(r27)
+  slwi r31, r5, 2
+  add r31, r31, r4
+  stfs f25, 0x190(r31)
+  lfd f14, 0x60(r1)
+  lfd f15, 0x68(r1)
+  lfd f16, 0x70(r1)
+  lfd f17, 0x78(r1)
+  lfd f18, 0x80(r1)
+  lfd f19, 0x88(r1)
+  lfd f20, 0x90(r1)
+  lfd f21, 0x98(r1)
+  lfd f22, 0xa0(r1)
+  lfd f23, 0xa8(r1)
+  lfd f24, 0xb0(r1)
+  lfd f25, 0xb8(r1)
+  lmw r14, 0x8(r1)
+  addi r1, r1, 0xc0
+  blr
+}
+/* clang-format on */
+
+void ReverbHICallback(s32 *left, s32 *right, s32 *surround, SND_AUX_REVERBHI *rev) {
+  u8 i;
+  for (i = 0; i < 3; ++i) {
+    switch (i) {
+    case 0:
+      if (rev->rv.crosstalk != 0.f) {
+        DoCrossTalk(left, right, rev->rv.crosstalk * 0.5f, 1.f - (rev->rv.crosstalk * 0.5f));
+      }
+      HandleReverb(left, rev, 0);
+      break;
+    case 1:
+      HandleReverb(right, rev, 1);
+      break;
+    case 2:
+      HandleReverb(surround, rev, 2);
+      break;
     }
+  }
 }
 
-#pragma optimization_level reset
-#pragma pop
+void ReverbHIFree(_SND_REVHI_WORK *rv) {
+  u8 i;
+  for (i = 0; i < 9; ++i) {
+    DLdelete(&rv->AP[i]);
+  }
+  for (i = 0; i < 9; ++i) {
+    DLdelete(&rv->C[i]);
+  }
+  if (rv->preDelayTime != 0) {
+    for (i = 0; i < 3; ++i) {
+      salFree(rv->preDelayLine[i]);
+    }
+  }
+}

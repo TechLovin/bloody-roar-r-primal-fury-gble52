@@ -1,248 +1,326 @@
-/* musyx/runtime/s_data.c: 0x8012E9D0-0x8012F1E4. MusyX, the sound library; file and function names from the public MusyX source (AxioDL/musyx), whose compiled code matches (docs/library_functions.tsv). */
-#include "common.h"
+#include "musyx/assert.h"
+#include "musyx/hardware.h"
+#include "musyx/aramdma.h"
+#include "musyx/s3d.h"
+#include "musyx/seq.h"
+#include "musyx/voice.h"
+#include "musyx/synth.h"
+#include "musyx/synthdata.h"
 
-void dataInitStack(void) {
-    extern s16 lbl_801FFD88;
-    lbl_801FFD88 = 0;
+static GSTACK gs[128];
+#define GS_CURRENT gs
+#define GS_GSI gs
+static s16 sp;
+#define SP_CURRENT sp
+#define SP_GSI sp
+
+void dataInitStack(
+) {
+  sp = 0;
 }
 
-typedef struct Chunk { s32 size; u16 id; u16 pad; } Chunk;
-static inline Chunk *findChunk(s32 *hdr, s32 off, u16 id) {
-    Chunk *r;
-    Chunk *p;
-    if (hdr == NULL) return NULL;
-    p = (Chunk *)((char *)hdr + *(s32 *)((char *)hdr + off));
-    for (;;) {
-        s32 w;
-        if (p->id == id) { r = p; break; }
-        p = (Chunk *)((char *)p + p->size);
-        w = p->size;
-        if ((u32)(w + 0x10000) == 0xffff) { r = NULL; break; }
+static MEM_DATA* GetPoolAddr(u16 id, MEM_DATA* m) {
+  while (m->nextOff != 0xFFFFFFFF) {
+    if (m->id == id) {
+      return m;
     }
-    return r;
+
+    m = (MEM_DATA*)((u8*)m + m->nextOff);
+  }
+  return NULL;
 }
 
-extern void dataInsertMacro(void *);
-extern void dataRemoveMacro();
-extern void dataInsertKeymap(void *);
-extern void dataRemoveKeymap();
-extern void dataInsertLayer(void *, u16);
-extern void dataRemoveLayer();
-extern void dataInsertCurve(void *);
-extern void dataRemoveCurve();
-extern void dataAddSampleReference();
-extern void dataRemoveSampleReference();
-void InsertData(u16 id, s32 *hdr, u8 type, u32 flag) {
-    Chunk *c;
-    switch (type) {
-    case 0:
-        if (flag == 0) {
-            c = findChunk(hdr, 0, id);
-            if (c != NULL) dataInsertMacro((char *)c + 8); else dataInsertMacro(NULL);
-        } else dataRemoveMacro();
-        break;
-    case 2:
-        id |= 0x4000;
-        if (flag == 0) {
-            c = findChunk(hdr, 8, id);
-            if (c != NULL) dataInsertKeymap((char *)c + 8); else dataInsertKeymap(NULL);
-        } else dataRemoveKeymap();
-        break;
-    case 3:
-        id |= 0x8000;
-        if (flag == 0) {
-            c = findChunk(hdr, 12, id);
-            if (c != NULL) dataInsertLayer((char *)c + 12, (u16)*(s32 *)((char *)c + 8)); else dataInsertLayer(NULL, 0);
-        } else dataRemoveLayer();
-        break;
-    case 4:
-        if (flag == 0) {
-            c = findChunk(hdr, 4, id);
-            if (c != NULL) dataInsertCurve((char *)c + 8); else dataInsertCurve(NULL);
-        } else dataRemoveCurve();
-        break;
-    case 1:
-        if (flag == 0) dataAddSampleReference(); else dataRemoveSampleReference();
-        break;
-    }
+static MEM_DATA* GetMacroAddr(u16 id, POOL_DATA* pool) {
+  if (pool == NULL) {
+    return NULL;
+  }
+  return GetPoolAddr(id, (MEM_DATA*)((u8*)pool + pool->macroOff));
+}
+static MEM_DATA* GetCurveAddr(u16 id, POOL_DATA* pool) {
+  if (pool == NULL) {
+    return NULL;
+  }
+  return GetPoolAddr(id, (MEM_DATA*)((u8*)pool + pool->curveOff));
+}
+static MEM_DATA* GetKeymapAddr(u16 id, POOL_DATA* pool) {
+  if (pool == NULL) {
+    return NULL;
+  }
+  return GetPoolAddr(id, (MEM_DATA*)((u8*)pool + pool->keymapOff));
+}
+static MEM_DATA* GetLayerAddr(u16 id, POOL_DATA* pool) {
+  if (pool == NULL) {
+    return NULL;
+  }
+  return GetPoolAddr(id, (MEM_DATA*)((u8*)pool + pool->layerOff));
 }
 
-void ScanIDList(u16 *arg0, s32 arg1, s32 arg2, s32 arg3) {
-    extern void InsertData(u16, s32, s32, s32);
-    u16 i;
-    while (arg0[0] != 0xFFFF) {
-        if (arg0[0] & 0x8000) {
-            for (i = arg0[0] & 0x3FFF; i <= arg0[1]; i++) {
-                InsertData(i, arg1, arg2, arg3);
-            }
-            arg0 += 2;
-        } else {
-            InsertData(*arg0++, arg1, arg2, arg3);
-        }
-    }
-}
+static void InsertData(u16 id, void* data, u8 dataType, u32 remove) {
+  MEM_DATA* m; // r30
 
-void ScanIDListReverse(u16 *arg0, s32 arg1, s32 arg2, s32 arg3) {
-    extern s32 InsertData();
-    s32 i;
-    u16 *p;
-
-    if (arg0[0] != 0xFFFF) {
-        p = arg0;
-        while (p[0] != 0xFFFF) {
-            p++;
-        }
-        p--;
-        while (p >= arg0) {
-            if (p != arg0) {
-                if (p[-1] & 0x8000) {
-                    for (i = (s16)p[0]; (s16)i >= (s16)(p[-1] & 0x3FFF); i--) {
-                        InsertData(i, arg1, arg2, arg3);
-                    }
-                    p -= 2;
-                } else {
-                    InsertData(p[0], arg1, arg2, arg3);
-                    p--;
-                }
-            } else {
-                InsertData(p[0], arg1, arg2, arg3);
-                p--;
-            }
-        }
-    }
-}
-
-typedef struct { s32 next; u16 id; u16 kind; s32 o8; s32 oC; s32 o10; s32 o14; s32 o18; s32 o1C; } Fn8012EDCCInfo;
-typedef struct { Fn8012EDCCInfo *info; s32 unk4; u8 *unk8; } Fn8012EDCCEntry;
-extern s16 lbl_801FFD88;
-extern u8 lbl_801FFCC0;
-extern s32 hwTransAddr(s32);
-extern u32 dataInsertSDir(s32, s32);
-extern s32 dataInsertFX(u16, u8 *, u16);
-extern void hwSyncSampleMem(void);
-s32 sndPushGroup(u8 *a0, u16 a1, s32 arg2, s32 a3, s32 a4) {
-    extern Fn8012EDCCEntry lbl_801EF548[];
-    extern void ScanIDList(void *, s32, s32, s32);
-    Fn8012EDCCInfo *p;
-    u8 *arg0 = a0;
-    u16 arg1 = a1;
-    s32 arg3 = a3;
-    s32 arg4 = a4;
-    Fn8012EDCCEntry *tbl = lbl_801EF548;
-    if (lbl_801FFCC0 != 0 && lbl_801FFD88 < 0x80) {
-        p = (Fn8012EDCCInfo *)arg0;
-        while ((u32)p->next != 0xFFFFFFFF) {
-            if (p->id == arg1) {
-                u8 *q;
-                u16 *t;
-                s32 n = lbl_801FFD88;
-                tbl[n].info = p;
-                tbl[n].unk8 = arg0;
-                tbl[n].unk4 = arg3;
-                q = arg0 + p->oC;
-                if (dataInsertSDir(arg3, hwTransAddr(arg2)) != 0) {
-                    ScanIDList(q, arg3, 1, 0);
-                }
-                ScanIDList(arg0 + p->o8, arg4, 0, 0);
-                ScanIDList(arg0 + p->o10, arg4, 4, 0);
-                ScanIDList(arg0 + p->o14, arg4, 2, 0);
-                ScanIDList(arg0 + p->o18, arg4, 3, 0);
-                if (p->kind == 1) {
-                    t = (u16 *)(arg0 + p->o1C);
-                    dataInsertFX(arg1, (u8 *)(t + 2), t[0]);
-                }
-                hwSyncSampleMem();
-                ++lbl_801FFD88;
-                return 1;
-            }
-            p = (Fn8012EDCCInfo *)(arg0 + p->next);
-        }
-    }
-    return 0;
-}
-
-typedef struct { u32 pad0; u16 unk4; u16 unk6; s32 unk8; s32 unkC; s32 unk10; s32 unk14; s32 unk18; s32 unk1C; } Fn8012EF3CInfo;
-typedef struct { Fn8012EF3CInfo *info; s32 unk4; u8 *unk8; } Fn8012EF3CEntry;
-extern void s3dKillEmitterByFXID(void *, u16);
-extern void seqKillInstancesByGroupID(u16);
-extern void synthKillVoicesByMacroReferences(void *);
-extern void hwEnableIrq(void);
-extern void dataRemoveSDir(s32);
-extern void dataRemoveFX(u16);
-s32 sndPopGroup(void) {
-    extern Fn8012EF3CEntry lbl_801EF548[];
-    extern void hwDisableIrq(void *, void *);
-    extern void ScanIDListReverse(void *, int, int, int);
-    extern void ScanIDList(void *, int, int, int);
-    Fn8012EF3CInfo *info;
-    s32 v;
-    u8 *base;
-    u16 *p;
-    info = lbl_801EF548[--lbl_801FFD88].info;
-    base = lbl_801EF548[lbl_801FFD88].unk8;
-    v = lbl_801EF548[lbl_801FFD88].unk4;
-    hwDisableIrq(&lbl_801EF548[lbl_801FFD88], lbl_801EF548);
-    if (info->unk6 == 1) {
-        p = (u16 *)(base + info->unk1C);
-        s3dKillEmitterByFXID(p + 2, *p);
+  switch (dataType) {
+  case 0:
+    if (!remove) {
+      if ((m = GetMacroAddr(id, (POOL_DATA*)data)) != NULL) {
+        dataInsertMacro(id, &m->data.cmd);
+      }
+      else {
+        dataInsertMacro(id, NULL);
+      }
     } else {
-        seqKillInstancesByGroupID(info->unk4);
+      dataRemoveMacro(id);
     }
-    synthKillVoicesByMacroReferences(base + info->unk8);
-    hwEnableIrq();
-    ScanIDListReverse(base + info->unkC, 0, 1, 1);
-    dataRemoveSDir(v);
-    ScanIDList(base + info->unk8, 0, 0, 1);
-    ScanIDList(base + info->unk10, 0, 4, 1);
-    ScanIDList(base + info->unk14, 0, 2, 1);
-    ScanIDList(base + info->unk18, 0, 3, 1);
-    if (info->unk6 == 1) {
-        dataRemoveFX(info->unk4);
+    break;
+  case 2: {
+    id |= 0x4000;
+    if (!remove) {
+      if ((m = GetKeymapAddr(id, (POOL_DATA*)data)) != NULL) {
+        dataInsertKeymap(id, &m->data.map);
+      }
+      else {
+        dataInsertKeymap(id, NULL);
+      }
+    } else {
+      dataRemoveKeymap(id);
     }
-    return 1;
+  } break;
+  case 3: {
+    id |= 0x8000;
+    if (!remove) {
+      if ((m = GetLayerAddr(id, (POOL_DATA*)data)) != NULL) {
+        dataInsertLayer(id, &m->data.layer.entry, m->data.layer.num);
+      }
+      else {
+        dataInsertLayer(id, NULL, 0);
+      }
+    } else {
+      dataRemoveLayer(id);
+    }
+  } break;
+  case 4:
+    if (!remove) {
+      if ((m = GetCurveAddr(id, (POOL_DATA*)data)) != NULL) {
+        dataInsertCurve(id, &m->data.tab
+        );
+      }
+      else {
+        dataInsertCurve(id, NULL
+        );
+      }
+    } else {
+      dataRemoveCurve(id);
+    }
+    break;
+  case 1:
+    if (!remove) {
+      dataAddSampleReference(id);
+    } else {
+      dataRemoveSampleReference(id);
+    }
+    break;
+  }
 }
 
-typedef struct { u8 pad0[4]; u16 id; u16 unk6; u8 pad1[0x1C - 8]; s32 unk1C; s32 unk20; s32 unk24; } E12F;
-typedef struct { E12F* e; s32 unk4; s32 unk8; } T12F;
-typedef struct { u16 id; u8 pad[0x54 - 2]; } R12F;
-extern s32 seqStartPlay(s32, s32, R12F*, s32, s32, s32, u16);
-s32 seqPlaySong(u16 arg0, u16 arg1, s32 arg2, s32 arg3, u8 arg4, s32 arg5) {
-    extern T12F lbl_801EF548[];
-    extern void hwDisableIrq(void);
-    T12F* tbl = lbl_801EF548;
-    T12F* p = tbl;
-    s32 i;
-    for (i = 0; i < lbl_801FFD88; p++, i++) {
-        if (arg0 == p->e->id) {
-            E12F* e = tbl[i].e;
-            if (e->unk6 == 0) {
-                s32 base = tbl[i].unk8;
-                s32 a = base + e->unk1C;
-                s32 b = base + e->unk20;
-                R12F* r = (R12F*)(base + e->unk24);
-                s32 ret;
-                while (r->id != 0xFFFF) {
-                    if (r->id == arg1) {
-                        if (arg4 != 0) {
-                            ret = seqStartPlay(a, b, r, arg2, arg3, arg5, arg0);
-                        } else {
-                            hwDisableIrq();
-                            ret = seqStartPlay(a, b, r, arg2, arg3, arg5, arg0);
-                            hwEnableIrq();
-                        }
-                        return ret;
-                    }
-                    r++;
-                }
-                return -1;
-            }
-            return -1;
+static void ScanIDList(u16* ref, void* data, u8 dataType, u32 remove) {
+  u16 id; // r30
+
+  while (*ref != 0xFFFF) {
+    if ((*ref & 0x8000)) {
+      id = *ref & 0x3fff;
+      while (id <= ref[1]) {
+        InsertData(id, data, dataType, remove);
+        ++id;
+      }
+      ref += 2;
+
+    } else {
+      InsertData(*ref++, data, dataType, remove);
+    }
+  }
+}
+
+static void ScanIDListReverse(u16* refBase, void* data, u8 dataType, u32 remove) {
+  s16 id;
+  u16* ref;
+
+  if (*refBase != 0xffff) {
+    ref = refBase;
+    while (*ref != 0xffff) {
+      ref++;
+    }
+    ref--;
+
+    while (ref >= refBase) {
+      if (ref != refBase) {
+        if ((ref[-1] & 0x8000) != 0) {
+          id = *ref;
+          while (id >= (s16)(ref[-1] & 0x3fff)) {
+            InsertData(id, data, dataType, remove);
+            id--;
+          }
+          ref -= 2;
+        } else {
+          InsertData(*ref, data, dataType, remove);
+          ref--;
         }
+      } else {
+        InsertData(*ref, data, dataType, remove);
+        ref--;
+      }
     }
-    return -1;
+  }
 }
 
-void sndSeqPlayEx(s32 a, s32 b, s32 c, s32 d, s32 e) {
-    void seqPlaySong(s32, s32, s32, s32, s32, s32);
-    seqPlaySong(a, b, c, d, 0, e);
+static void InsertMacros(unsigned short* ref, void* pool) { ScanIDList(ref, pool, 0, 0); }
+
+static void InsertCurves(unsigned short* ref, void* pool) { ScanIDList(ref, pool, 4, 0); }
+
+static void InsertKeymaps(unsigned short* ref, void* pool) { ScanIDList(ref, pool, 2, 0); }
+
+static void InsertLayers(unsigned short* ref, void* pool) { ScanIDList(ref, pool, 3, 0); }
+
+static void RemoveMacros(unsigned short* ref) { ScanIDList(ref, NULL, 0, 1); }
+
+static void RemoveCurves(unsigned short* ref) { ScanIDList(ref, NULL, 4, 1); }
+
+static void RemoveKeymaps(unsigned short* ref) { ScanIDList(ref, NULL, 2, 1); }
+
+static void RemoveLayers(unsigned short* ref) { ScanIDList(ref, NULL, 3, 1); }
+
+static void InsertSamples(u16* ref, void* samples, void* sdir) {
+  samples = hwTransAddr(samples);
+  if (dataInsertSDir((SDIR_DATA*)sdir, samples)) {
+    ScanIDList(ref, sdir, 1, 0);
+  }
+}
+
+static void RemoveSamples(unsigned short* ref, void* sdir) {
+  ScanIDListReverse(ref, NULL, 1, 1);
+  dataRemoveSDir((SDIR_DATA*)sdir);
+}
+
+static void InsertFXTab(unsigned short gid, FX_DATA* fd) { dataInsertFX(gid, fd->fx, fd->num); }
+
+static void RemoveFXTab(unsigned short gid) { dataRemoveFX(gid); }
+
+bool sndPushGroup(void* prj_data, u16 gid, void* samples, void* sdir, void* pool) {
+  GROUP_DATA* g; // r31
+  MUSY_ASSERT_MSG(prj_data != NULL, "Project data pointer is NULL");
+  MUSY_ASSERT_MSG(sdir != NULL, "Sample directory pointer is NULL");
+
+  if (sndActive && SP_CURRENT < 128) {
+    g = (GROUP_DATA*)prj_data;
+
+    while (g->nextOff != 0xFFFFFFFF) {
+      if (g->id == gid) {
+        GS_CURRENT[SP_CURRENT].gAddr = g;
+        GS_CURRENT[SP_CURRENT].prjAddr = prj_data;
+        GS_CURRENT[SP_CURRENT].sdirAddr = (SDIR_DATA*)sdir;
+        InsertSamples((u16*)((u8*)prj_data + g->sampleOff), samples, sdir);
+        InsertMacros((u16*)((u8*)prj_data + g->macroOff), pool);
+        InsertCurves((u16*)((u8*)prj_data + g->curveOff), pool);
+        InsertKeymaps((u16*)((u8*)prj_data + g->keymapOff), pool);
+        InsertLayers((u16*)((u8*)prj_data + g->layerOff), pool);
+        if (g->type == 1) {
+          InsertFXTab(gid, (FX_DATA*)((u8*)prj_data + g->data.song.normpageOff));
+        }
+        hwSyncSampleMem();
+        ++SP_CURRENT;
+        return TRUE;
+      }
+
+      g = (GROUP_DATA*)((u8*)prj_data + g->nextOff);
+    }
+  }
+
+  MUSY_DEBUG("Group ID=%d could not be pushed.\n", gid);
+  return FALSE;
+}
+
+bool sndPopGroup() {
+  GROUP_DATA* g;
+  SDIR_DATA* sdir;
+  void* prj;
+  FX_DATA* fd;
+
+  MUSY_ASSERT_MSG(sndActive != FALSE, "Sound system is not initialized.");
+  MUSY_ASSERT_MSG(SP_CURRENT != 0, "Soundstack is empty.");
+  g = GS_CURRENT[--SP_CURRENT].gAddr;
+  prj = GS_CURRENT[SP_CURRENT].prjAddr;
+  sdir = GS_CURRENT[SP_CURRENT].sdirAddr;
+  hwDisableIrq();
+
+  if (g->type == 1) {
+    fd = (FX_DATA*)((u8*)prj + g->data.song.normpageOff);
+    s3dKillEmitterByFXID(fd->fx, fd->num);
+  } else {
+    seqKillInstancesByGroupID(g->id);
+  }
+
+  synthKillVoicesByMacroReferences((u16*)((u8*)prj + g->macroOff));
+  hwEnableIrq();
+  RemoveSamples((u16*)((u8*)prj + g->sampleOff), sdir);
+  RemoveMacros((u16*)((u8*)prj + g->macroOff));
+  RemoveCurves((u16*)((u8*)prj + g->curveOff));
+  RemoveKeymaps((u16*)((u8*)prj + g->keymapOff));
+  RemoveLayers((u16*)((u8*)prj + g->layerOff));
+  if (g->type == 1) {
+    RemoveFXTab(g->id);
+  }
+  return TRUE;
+}
+
+u32 seqPlaySong(u16 sgid, u16 sid, void* arrfile, SND_PLAYPARA* para, u8 irq_call, u8 studio) {
+  int i;
+  GROUP_DATA* g;
+  PAGE* norm;
+  PAGE* drum;
+  MIDISETUP* midiSetup;
+  u32 seqId;
+  void* prj;
+  MUSY_ASSERT_MSG(sndActive != FALSE, "Sound system is not initialized.");
+
+    for (i = 0; i < SP_GSI; ++i) {
+      if (GS_GSI[i].gAddr->id != sgid) {
+        continue;
+      }
+
+      if (GS_GSI[i].gAddr->type == 0) {
+        g = GS_GSI[i].gAddr;
+        prj = GS_GSI[i].prjAddr;
+        norm = (PAGE*)((size_t)prj + g->data.song.normpageOff);
+        drum = (PAGE*)((size_t)prj + g->data.song.drumpageOff);
+        midiSetup = (MIDISETUP*)((size_t)prj + g->data.song.midiSetupOff);
+        while (
+            midiSetup->songId != 0xFFFF) {
+          if (midiSetup->songId == sid) {
+            if (irq_call != 0) {
+              seqId = seqStartPlay(norm, drum, midiSetup, (u32*)arrfile, para, studio, sgid);
+            } else {
+              hwDisableIrq();
+              seqId = seqStartPlay(norm, drum, midiSetup, (u32*)arrfile, para, studio, sgid);
+              hwEnableIrq();
+            }
+            return seqId;
+          }
+
+          ++midiSetup;
+        }
+
+        MUSY_DEBUG("Song ID=%d is not in group ID=%d.", sid, sgid);
+        return 0xffffffff;
+      } else {
+        MUSY_DEBUG("Group ID=%d is no songgroup.", sgid);
+        return 0xffffffff;
+      }
+    }
+
+  MUSY_DEBUG("Group ID=%d is not on soundstack.", sgid);
+  return 0xffffffff;
+}
+
+// The 2.0.2+ GC release library inlines seqPlaySong into sndSeqPlayEx; the debug and Wii libraries call it
+
+u32 sndSeqPlayEx(u16 sgid, u16 sid, void* arrfile, SND_PLAYPARA* para, u8 studio) {
+  return seqPlaySong(sgid, sid, arrfile, para, 0, studio);
 }

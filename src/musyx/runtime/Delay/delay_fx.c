@@ -1,103 +1,111 @@
-/* musyx/runtime/Delay/delay_fx.c: 0x80138D94-0x801391C8. MusyX, the sound library; file and function names from the public MusyX source (AxioDL/musyx), whose compiled code matches (docs/library_functions.tsv). */
-#include "common.h"
+/* ---------------------------------------
 
-typedef struct {
-    u32 mod[3];
-    u32 idx[3];
-    s32 a[3];
-    s32 b[3];
-    s32 *buf[3];
-} Fn80138D94Ctx;
-void sndAuxCallbackDelay(u8 type, s32 **src, Fn80138D94Ctx *ctx) {
-    s32 *d0, *d1, *d2;
-    s32 *s0, *s1, *s2;
-    s32 i;
-    switch (type) {
-    case 0:
-        s0 = src[0];
-        s1 = src[1];
-        s2 = src[2];
-        d0 = ctx->buf[0] + ctx->idx[0] * 160;
-        d1 = ctx->buf[1] + ctx->idx[1] * 160;
-        d2 = ctx->buf[2] + ctx->idx[2] * 160;
-        for (i = 0; i < 160; i++) {
-            s32 x = *d0;
-            s32 y = *d1;
-            s32 z = *d2;
-            *d0 = *s0 + ((x * ctx->a[0]) >> 7);
-            *d1 = *s1 + ((y * ctx->a[1]) >> 7);
-            *d2 = *s2 + ((z * ctx->a[2]) >> 7);
-            *s0 = (x * ctx->b[0]) >> 7;
-            *s1 = (y * ctx->b[1]) >> 7;
-            *s2 = (z * ctx->b[2]) >> 7;
-            d0++; d1++; d2++;
-            s0++; s1++; s2++;
-        }
-        ctx->idx[0] = (ctx->idx[0] + 1) % ctx->mod[0];
-        ctx->idx[1] = (ctx->idx[1] + 1) % ctx->mod[1];
-        ctx->idx[2] = (ctx->idx[2] + 1) % ctx->mod[2];
-        break;
-    case 1:
-        break;
+   ---------------------------------------
+*/
+#include "musyx/musyx.h"
+
+#include "musyx/assert.h"
+#include "musyx/sal.h"
+
+void sndAuxCallbackDelay(u8 reason, SND_AUX_INFO *info, void *user) {
+  s32 l;            // r30
+  s32 r;            // r29
+  s32 s;            // r28
+  s32 *lBuf;        // r27
+  s32 *rBuf;        // r26
+  s32 *sBuf;        // r25
+  u32 i;            // r24
+  SND_AUX_DELAY *c; // r31
+  s32 *left;        // r23
+  s32 *right;       // r22
+  s32 *sur;         // r21
+
+  switch (reason) {
+  case SND_AUX_REASON_BUFFERUPDATE:
+    c = (SND_AUX_DELAY *)user;
+    left = info->data.bufferUpdate.left;
+    right = info->data.bufferUpdate.right;
+    sur = info->data.bufferUpdate.surround;
+    lBuf = c->left + (c->currentPos[0] * 160);
+    rBuf = c->right + (c->currentPos[1] * 160);
+    sBuf = c->sur + (c->currentPos[2] * 160);
+    for (i = 0; i < 160; ++i) {
+
+      l = *lBuf;
+      r = *rBuf;
+      s = *sBuf;
+
+      *lBuf++ = *left + ((s32)(l * c->currentFeedback[0]) >> 7);
+      *rBuf++ = *right + ((s32)(r * c->currentFeedback[1]) >> 7);
+      *sBuf++ = *sur + ((s32)(s * c->currentFeedback[2]) >> 7);
+
+      *left++ = (s32)(l * c->currentOutput[0]) >> 7;
+      *right++ = (s32)(r * c->currentOutput[1]) >> 7;
+      *sur++ = (s32)(s * c->currentOutput[2]) >> 7;
     }
+
+    c->currentPos[0] = (c->currentPos[0] + 1) % c->currentSize[0];
+    c->currentPos[1] = (c->currentPos[1] + 1) % c->currentSize[1];
+    c->currentPos[2] = (c->currentPos[2] + 1) % c->currentSize[2];
+    break;
+  case SND_AUX_REASON_PARAMETERUPDATE:
+    break;
+  default:
+    MUSY_ASSERT(FALSE);
+    break;
+  }
 }
 
-typedef struct T {
-    u32 w[3];
-    u32 z[3];
-    u32 x[3];
-    u32 y[3];
-    u32* buf[3];
-    u32 h[3];
-    u32 p[3];
-    u32 q[3];
-} T;
-extern u32* salMalloc(u32);
-int sndAuxCallbackUpdateSettingsDelay(T* t) {
-    extern void sndAuxCallbackShutdownDelay(void*);
-    u32 a, b;
-    u32 i, j, k;
-    u32 *p0, *p1, *p2;
-    s32 pad[2];
-    sndAuxCallbackShutdownDelay(t);
-    t->w[0] = ((t->h[0] - 5) * 32 + 0x9F) / 160;
-    t->z[0] = 0;
-    t->x[0] = (t->p[0] << 7) / 100;
-    t->y[0] = (t->q[0] << 7) / 100;
-    t->w[1] = ((t->h[1] - 5) * 32 + 0x9F) / 160;
-    t->z[1] = 0;
-    t->x[1] = (t->p[1] << 7) / 100;
-    t->y[1] = (t->q[1] << 7) / 100;
-    t->w[2] = ((t->h[2] - 5) * 32 + 0x9F) / 160;
-    t->z[2] = 0;
-    t->x[2] = (t->p[2] << 7) / 100;
-    t->y[2] = (t->q[2] << 7) / 100;
-    t->buf[0] = salMalloc(t->w[0] * 0x280);
-    t->buf[1] = salMalloc(t->w[1] * 0x280);
-    t->buf[2] = salMalloc(t->w[2] * 0x280);
-    p0 = t->buf[0]; p1 = t->buf[1]; p2 = t->buf[2];
-    for (i = 0; i < t->w[0] * 0xA0; i++) *p0++ = 0;
-    j = 0;
-    a = j;
-    for (; j < t->w[1] * 0xA0; j++) *p1++ = a;
-    k = 0;
-    b = k;
-    for (; k < t->w[2] * 0xA0; k++) *p2++ = b;
-    return 1;
+bool sndAuxCallbackUpdateSettingsDelay(SND_AUX_DELAY *delay) {
+  u32 i;
+  s32 *left;
+  s32 *right;
+  s32 *sur;
+  sndAuxCallbackShutdownDelay(delay);
+
+  for (i = 0; i < 3; ++i) {
+    delay->currentSize[i] = ((delay->delay[i] - 5) * 32 + 159) / 160;
+    delay->currentPos[i] = 0;
+    delay->currentFeedback[i] = (delay->feedback[i] << 7) / 100;
+    delay->currentOutput[i] = (delay->output[i] << 7) / 100;
+  }
+
+  delay->left = (s32 *)salMalloc(delay->currentSize[0] * 160 * 4);
+  delay->right = (s32 *)salMalloc(delay->currentSize[1] * 160 * 4);
+  delay->sur = (s32 *)salMalloc(delay->currentSize[2] * 160 * 4);
+
+  /* clang-format off */
+  MUSY_ASSERT(delay->left!=NULL);
+  MUSY_ASSERT(delay->right!=NULL);
+  MUSY_ASSERT(delay->sur!=NULL);
+  /* clang-format on */
+  left = delay->left;
+  right = delay->right;
+  sur = delay->sur;
+
+  for (i = 0; i < delay->currentSize[0] * 160; ++i) {
+    *left++ = 0;
+  }
+
+  for (i = 0; i < delay->currentSize[1] * 160; ++i) {
+    *right++ = 0;
+  }
+  for (i = 0; i < delay->currentSize[2] * 160; ++i) {
+    *sur++ = 0;
+  }
+  return TRUE;
 }
 
-void sndAuxCallbackPrepareDelay(void *arg0) {
-    M2C_UNK sndAuxCallbackUpdateSettingsDelay();
-    M2C_FIELD(arg0, s32 *, 0x30) = 0;
-    sndAuxCallbackUpdateSettingsDelay();
+bool sndAuxCallbackPrepareDelay(SND_AUX_DELAY *delay) {
+  delay->left = NULL;
+  return sndAuxCallbackUpdateSettingsDelay(delay);
 }
 
-extern void salFree(void *);
-int sndAuxCallbackShutdownDelay(void **p) {
-    if (p[0x30 / 4] != 0) {
-        salFree(p[0x30 / 4]);
-        salFree(p[0x34 / 4]);
-        salFree(p[0x38 / 4]);
-    }
-    return 1;
+bool sndAuxCallbackShutdownDelay(SND_AUX_DELAY *delay) {
+  if (delay->left != NULL) {
+    salFree(delay->left);
+    salFree(delay->right);
+    salFree(delay->sur);
+  }
+  return TRUE;
 }
