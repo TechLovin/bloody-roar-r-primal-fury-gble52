@@ -602,7 +602,10 @@ void fn_80010BAC(O10BAC *self) {
     S10BAC2 *s;
     void *dst;
     V10BAC *scale;
-    jobjSetupMatrix(self->parent);
+    B10BAC *parent;
+    if ((parent = self->parent) != NULL && jobjMtxIsDirty(parent)) {
+        HSD_JObjSetupMatrixSub(parent);
+    }
     if (self->flags & 0x8000) {
         s = self->m84;
         if (!(self->flags & 0x1000000) && self->parent != NULL && self->parent->m74 != NULL) {
