@@ -209,7 +209,8 @@ static inline f32 randRange_E4C50(f32 hi, f32 lo) {
 
 /* Random value between hi * ratio and hi. */
 static inline f32 randScaled_E4C50(f32 hi, f32 ratio) {
-    return randRange_E4C50(hi, hi * ratio);
+    f32 lo = hi * ratio;
+    return randRange_E4C50(hi, lo);
 }
 
 /* Random value from 0 up to 1. */
@@ -580,12 +581,15 @@ void *fn_800E4768(void *p0, void *p1, void *p2) {
         }
         pt = parent->points;
         advancePoints_E4C50(&pt, &prev, param->count - 1);
-        first = bolt->points->self;
-        vecCopy_E4768(&pt->self->pos, &first->pos);
+        {
+            BoltPoint *src = pt->self;
+            first = bolt->points->self;
+            first->pos.x = src->pos.x;
+            first->pos.y = src->pos.y;
+            first->pos.z = src->pos.z;
+        }
         bolt->param.count = 1;
-        dir.x = first->pos.x - prev->pos.x;
-        dir.y = first->pos.y - prev->pos.y;
-        dir.z = first->pos.z - prev->pos.z;
+        vecSub_E4768(&first->pos, &prev->pos, &dir);
         fn_800C56D0((f32 *)bolt->mtx, &dir.x);
     }
     return bolt;
