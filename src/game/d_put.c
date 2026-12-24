@@ -534,7 +534,6 @@ static inline void GXSetTexCoordGen_(int dst, int func, int src, u32 mtx) {
     GXSetTexCoordGen2(dst, func, src, mtx, 0, 0x7D);
 }
 
-#pragma push /* nothing changed here; removed with its pop below */
 void fn_800A3FF8(void) {
     void GXSetNumTexGens(int);
     void GXInvalidateTexAll(void);
