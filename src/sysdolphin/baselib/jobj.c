@@ -793,13 +793,14 @@ JOBJ_SETTER(HSD_JObjSetTranslateX, translate.x, 0x3A2)
 JOBJ_SETTER(HSD_JObjSetTranslateY, translate.y, 0x3B1)
 JOBJ_SETTER(HSD_JObjSetTranslateZ, translate.z, 0x3C0)
 
-void JObjUpdateFunc(HSD_JObj *jobj, u32 type, HSD_ObjData *val) {
+void JObjUpdateFunc(void *obj, u32 type, HSD_ObjData *val) {
     extern char lbl_801A6608[];
     extern JObjUserCallback *lbl_801FFF2C;
     extern void (*lbl_801FFF30)(s32, u32, u32, HSD_JObj *);
     extern void (*lbl_801FFF34)(s32);
     extern void (*lbl_801FFF38)(HSD_JObj *, s32);
     char *base = lbl_801A6608;
+    HSD_JObj *jobj = obj;
 
     if (jobj == NULL) {
         return;
@@ -1819,10 +1820,13 @@ void resolveIKJoint1(IKJObj *jobj) {
     f32 zLen;
     f32 yLen;
     f32 xLen;
+    f32 xRoot;
+    f32 yRoot;
     s32 flip = 0;
     IKJObj *joint2;
     IKJObj *eff;
     IKRObj *robj;
+    IKHint *ik;
 
     scale = *(V3_8014D028 *) lbl_8017B2E8;
     joint2 = jobj_get_joint2(jobj);
@@ -1834,9 +1838,9 @@ void resolveIKJoint1(IKJObj *jobj) {
     if (robj == NULL) {
         __assert(&lbl_801FF158, 0x834, &lbl_801FF178);
     }
-    x = scale.x;
-    rotate = robj->rotate_x;
-    len0 = robj->value * x;
+    ik = (IKHint *) &robj->value;
+    len0 = ik->bone_length * scale.x;
+    rotate = ik->rotate_x;
     if (joint2 != NULL) {
         IKRObj *hint = HSD_RObjGetByType(joint2->robj, 0x40000000, 0);
         if (hint == NULL) {
@@ -1895,8 +1899,10 @@ void resolveIKJoint1(IKJObj *jobj) {
             ySq = 0.0f;
         }
         x = (sq0 - ySq) / distSq;
-        x = x * ik_rsqrtf(x);
-        y = ySq * ik_rsqrtf(ySq);
+        xRoot = ik_rsqrtf(x);
+        x = x * xRoot;
+        yRoot = ik_rsqrtf(ySq);
+        y = ySq * yRoot;
     } else {
         x = 0.0f;
         y = len0;
