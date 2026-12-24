@@ -112,6 +112,7 @@ void fn_800A5F34(s16 arg0, s32 arg1);
 void fn_800A600C(s16 arg0, s16 arg1);
 void fn_800A6038(s16 arg0, s16 arg1);
 void fn_800A6218(void);
+typedef struct CardFileEntry { char name[0x20]; u32 size; u8 unk24[0x48]; } CardFileEntry;
 typedef struct GSt { s32 pad0[4]; s32 f10; u8 pad14[0x40]; s32 f54; } GSt;
 extern GSt lbl_801AAFF8;
 extern u8 lbl_8020000A;
@@ -1032,6 +1033,27 @@ typedef struct {
 
 extern void fn_800085D0();
 s32 fn_80098E58(s32 *arg0, u32 arg1) {
+    extern void fn_800085D0(void);
+    extern void fn_800AB7C4(GridVtx *, GridVtx *, s32, s32, s8, s32);
+    extern void fn_800AB8D0(GridVtx *, u32 *, u16, u8, u16);
+    extern void fn_800ABDBC(u16, GridVtx *, f32 *, s32, u32, s32, void *, u16, f32);
+    extern void fn_800AC820(void *, s32, void *, void *, void *, u16, u32, s32, u16);
+    extern void fn_800AEDB8(void *, void *, f32);
+    extern void fn_800AF0DC(s32, void *, GridVtx *, GridVtx *, u32, u32);
+    extern void fn_800AEFC4(void *, GridVtx *, s32, f32);
+    extern void fn_800AF63C(s32, GridVtx *, s32, f32);
+    extern void PSMTXRotRad(void *, s32, f32);
+    extern char lbl_80189460[];
+    extern u8 lbl_80179DA8[];
+    extern u32 lbl_801FF6C8;
+    extern f32 lbl_801FF6CC;
+    extern u8 lbl_801FF6D0;
+    extern s32 lbl_801FF698;
+    extern f32 lbl_801FEBA0, lbl_801FEBA4;
+    extern u16 lbl_801FEBA8;
+    char *b = lbl_80189460;
+    PrimTable98E58 *t = (PrimTable98E58 *)lbl_80179DA8;
+
     if (arg1 != 0) {
         if (arg1 & 1) {
             *arg0 = 0xF0;
@@ -1040,8 +1062,106 @@ s32 fn_80098E58(s32 *arg0, u32 arg1) {
         return 0;
     }
     switch (*arg0) {
-    case 0x0:
-        *arg0 = *arg0 + 1;
+    case 0:
+        *arg0 += 1;
+        break;
+    case 1:
+        if (lbl_801AA1F8[0] == 0) {
+            lbl_801FF6C8 += 1;
+        }
+        {
+            GridVtx start = t->lineStart;
+            GridVtx end = t->lineEnd;
+            fn_800AB7C4(&start, &end, 0xFF000040, 0xFFFF, 6, 0);
+        }
+        {
+            Fan98E58 fan = t->fan;
+            FanColors98E58 colors = t->fanColors;
+            fn_800AB8D0(fan.v, colors.c, 5, 6, 0x200);
+        }
+        {
+            GridVtx pos = t->spritePos;
+            f32 size[2] = { 32.0f, 32.0f };
+            SpriteUV98E58 uv = t->spriteUV;
+            fn_800ABDBC(1, &pos, size, -0x40, 0x10000000, lbl_801FF6D0 << 8, NULL, 0x636, 0.0f);
+            uv.st[0][1] += lbl_801FF6CC;
+            uv.st[1][1] += lbl_801FF6CC;
+            uv.st[2][1] += lbl_801FF6CC;
+            uv.st[3][1] += lbl_801FF6CC;
+            fn_800ABDBC(0x71, &pos, size, -0xC0, 0x9010, (lbl_801FF6D0 << 8) | 0x10000, &uv, 0x236, 0.0f);
+            pos.x = 64.0f;
+            uv.st[0][0] += lbl_801FF6CC;
+            uv.st[1][0] += lbl_801FF6CC;
+            uv.st[2][0] += lbl_801FF6CC;
+            uv.st[3][0] += lbl_801FF6CC;
+            fn_800ABDBC(0x31, &pos, size, -0xC0, 0x9010, (lbl_801FF6D0 << 8) | 0x20000, &uv, 0x236, 0.0f);
+            pos.x = -64.0f;
+            fn_800ABDBC(9, &pos, size, -0xC0, 0x4000, 0, NULL, 0x236, (f32)(lbl_801FF6C8 * 8 % 360));
+            pos.z += 64.0f;
+            fn_800ABDBC(9, &pos, size, -0xC0, 0x4000, 0, NULL, 0x236, (f32)(lbl_801FF6C8 * 8 % 360));
+            pos.z += 64.0f;
+            fn_800ABDBC(9, &pos, size, -0xC0, 0x4000, 0, NULL, 0x236, (f32)(lbl_801FF6C8 * 8 % 360));
+            pos.z += 64.0f;
+            fn_800ABDBC(9, &pos, size, -0xC0, 0x4000, 0, NULL, 0x236, (f32)(lbl_801FF6C8 * 8 % 360));
+            pos.x = 128.0f;
+            pos.z = 0.0f;
+            fn_800ABDBC(0x29, &pos, size, -0xC0, 0x9010, (lbl_801FF6D0 << 8) | 0x50000, NULL, 0x236, (f32)(lbl_801FF6C8 * 8 % 360));
+        }
+        if (lbl_801AA1F8[0] == 0) {
+            lbl_801FF6CC += 0.01f;
+            if (lbl_801FF6CC > 1.0f) {
+                lbl_801FF6CC = 0.0f;
+            }
+            if (lbl_801FF698 % 60 == 0) {
+                lbl_801FF6D0++;
+            }
+        }
+        {
+            Strip98E58 strip = t->strip;
+            StripColors98E58 colors = t->stripColors;
+            f32 rot[4];
+            f32 pos[3];
+            f32 scale[2];
+            rot[0] = rot[1] = 0.0f;
+            rot[2] = 0.0f;
+            rot[3] = (f32)(lbl_801FF6C8 % 360);
+            pos[0] = pos[1] = 0.0f;
+            pos[2] = -64.0f;
+            scale[0] = 0.9f;
+            scale[1] = 0.9f;
+            fn_800AC820(&strip, -0x80, scale, rot, pos, 10, 0x10000000, 0, 0x716);
+        }
+        {
+            GridVtx boxMin = t->boxMin;
+            GridVtx boxMax = t->boxMax;
+            f32 mtx[3][4];
+            PSMTXRotRad(mtx, 'y', 0.017453292f * (f32)(lbl_801FF6C8 * 8 % 360));
+            mtx[0][3] = 0.0f;
+            mtx[1][3] = -32.0f;
+            mtx[2][3] = 32.0f;
+            fn_800AEDB8(NULL, mtx, 1.0f);
+            fn_800AF0DC(0, mtx, &boxMin, &boxMax, -1, 0x1C0000);
+        }
+        {
+            GridVtx centre = t->centre;
+            fn_800AEFC4(NULL, &centre, -0x80, 1.0f);
+            fn_800AF63C(0, &centre, -1, 16.0f);
+        }
+        {
+            GridVtx *quad = (GridVtx *)(b + 0xC600);
+            f32 x = lbl_801FEBA0 / 640.0f;
+            f32 y = lbl_801FEBA4 / 480.0f;
+            f32 w = (f32)lbl_801FEBA8 / 640.0f;
+            f32 h = (f32)lbl_801FEBA8 / 480.0f;
+            quad[0].x = x - w * 0.5f;
+            quad[0].y = y - h * 0.5f;
+            quad[1].x = x + w * 0.5f;
+            quad[1].y = y - h * 0.5f;
+            quad[2].x = x - w * 0.5f;
+            quad[2].y = y + h * 0.5f;
+            quad[3].x = x + w * 0.5f;
+            quad[3].y = y + h * 0.5f;
+        }
         break;
     case 0xF0:
         *arg0 = 0xF1;
