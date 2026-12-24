@@ -65,7 +65,7 @@ f32 HSD_ByteCodeEval(u8 *bytecode, f32 *args, u32 nb_args) {
                     stack = HSD_SListAllocAndPrepend(stack, ((s32 *)args)[operand]);
                     break;
                 case 0x05:
-                    for (i = 0; i < operand; i++) {
+                    for (d = 0; d < operand; d++) {
                         stack = HSD_SListRemove(stack);
                     }
                     break;
