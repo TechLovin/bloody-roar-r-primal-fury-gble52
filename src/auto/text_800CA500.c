@@ -494,6 +494,23 @@ void fn_800CB1BC(s32 *arg0) {
 typedef struct FxVec { f32 x, y, z; } FxVec;
 typedef struct FxColor { f32 r, g, b, a; } FxColor;
 
+/* per-frame animations of an effect, one struct per entry type */
+typedef struct FxAnimVec { s32 head[4]; FxVec vel; FxVec *target; s32 time; } FxAnimVec;
+typedef struct FxAnimInt { s32 head[4]; s32 vel; s32 *target; s32 time; } FxAnimInt;
+typedef struct FxAnimFloat { s32 head[4]; f32 vel; f32 *target; s32 time; } FxAnimFloat;
+typedef struct FxAnimIntAccel { s32 head[4]; s32 vel; s32 accel; s32 *target; s32 time; } FxAnimIntAccel;
+typedef struct FxAnimFloatAccel { s32 head[4]; f32 vel; f32 accel; f32 *target; s32 time; } FxAnimFloatAccel;
+typedef struct FxAnimVecAccel { s32 head[4]; FxVec vel; FxVec accel; FxVec *target; s32 time; } FxAnimVecAccel;
+typedef struct FxAnimColor { s32 head[4]; FxColor cur; FxColor vel; u8 *target; s32 time; } FxAnimColor;
+typedef struct FxAnimCircle {
+    s32 head[4]; FxVec center; f32 radius; s32 angle; s32 speed; s32 accel; f32 (*target)[4]; s32 time;
+} FxAnimCircle;
+typedef struct FxAnimPos { s32 head[4]; FxVec vel; FxVec accel; f32 (*target)[4]; s32 time; } FxAnimPos;
+typedef struct FxAnimBounce {
+    s32 head[4]; FxScript *script; u32 *pc; f32 offset; f32 floor; f32 gravity; f32 bounce;
+    FxVec vel; FxVec accel; f32 (*target)[4]; s32 time;
+} FxAnimBounce;
+
 static inline void fx_vec_add(FxVec *dst, FxVec *src) {
     dst->x += src->x;
     dst->y += src->y;
