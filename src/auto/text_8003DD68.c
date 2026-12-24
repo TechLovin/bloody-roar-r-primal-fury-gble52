@@ -1408,7 +1408,7 @@ void fn_80040D18(void *arg) {
     s32 i;
     s32 *d;
     sel = lbl_801AA12C[2];
-    p = lbl_8017F0A0;
+    p = (s16 *)&lbl_8017F0A0;
     if (*(s32 *)(g + 0x40) == 0) {
         *(s32 *)(g + 0x40) = 2;
     } else {
