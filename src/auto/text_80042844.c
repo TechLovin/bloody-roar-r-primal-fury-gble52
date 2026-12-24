@@ -469,9 +469,7 @@ void fn_800430E8(Camera430E8 *cam) {
     void fn_80042B80(s32, f32, f32);
 
     if (!(cam->flags & 0x20)) {
-        if (0.0f != CAM_PADS[1].stickY) {
-            camAddFov(cam, 0.5f * -CAM_PADS[1].stickY);
-        }
+        camZoom(cam, CAM_PADS[1].stickY);
     } else {
         f32 x, y;
         u32 buttons;
