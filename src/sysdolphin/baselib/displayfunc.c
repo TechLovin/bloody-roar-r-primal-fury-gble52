@@ -571,35 +571,40 @@ static inline BOOL HSD_JObjHasPtcl(O8014EF5C *o) {
     return FALSE;
 }
 
+static inline void HSD_JObjDispPtcl(O8014EF5C *o) {
+    extern void (*lbl_801FFF40)(s32, s32, s32, void *);
+    N8014EF5C *n;
+
+    if (lbl_801FFF40 != NULL) {
+        for (n = o->list; n != NULL; n = n->next) {
+            if (n->w & 0x80000000) {
+                s32 bank = n->w & 0x3F;
+                s32 offset = (n->w & 0x3FFFFFC0) >> 6;
+                lbl_801FFF40(0, bank, offset, o);
+            }
+            n->w &= 0x7FFFFFFF;
+        }
+    }
+}
+
 void HSD_JObjDisp(O8014EF5C *o) {
     extern void HSD_JObjDispDObj(void *);
-    extern void (*lbl_801FFF40)(s32, u32, u32, void *);
+    extern void (*lbl_801FFF40)(s32, s32, s32, void *);
     N8014EF5C *n;
-    s32 ok;
-    s32 pad[2];
+
     if (o != NULL) {
-        if (o->flags & 0x4020) {
-            ok = 0;
-        } else {
-            ok = 1;
-        }
-        if (ok != 0) {
+        if (HSD_JObjHasDObj(o)) {
             HSD_JObjDispDObj(o);
-            return;
-        }
-        if (o->flags & 0x20) {
-            ok = 1;
-        } else {
-            ok = 0;
-        }
-        if (ok != 0 && lbl_801FFF40 != NULL) {
-            n = o->list;
-            while (n != NULL) {
-                if (n->w & 0x80000000) {
-                    lbl_801FFF40(0, n->w & 0x3F, (n->w >> 6) & 0xFFFFFF, o);
+        } else if (HSD_JObjHasPtcl(o)) {
+            if (lbl_801FFF40 != NULL) {
+                for (n = o->list; n != NULL; n = n->next) {
+                    if (n->w & 0x80000000) {
+                        s32 bank = n->w & 0x3F;
+                        s32 offset = (n->w & 0x3FFFFFC0) >> 6;
+                        lbl_801FFF40(0, bank, offset, o);
+                    }
+                    n->w &= 0x7FFFFFFF;
                 }
-                n->w &= 0x7FFFFFFF;
-                n = n->next;
             }
         }
     }
