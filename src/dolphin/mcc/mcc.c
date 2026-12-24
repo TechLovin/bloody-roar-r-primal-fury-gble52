@@ -80,7 +80,10 @@ static inline s32 IsChannelOpened(s32 chID) {
     if (chID <= 0 || chID >= 0x10) {
         lbl_801FFC08 = 0xE;
     } else {
-        return (GetChannelStatus(chID) & 2) ? 1 : 0;
+        if (GetChannelStatus(chID) & 2) {
+            return 1;
+        }
+        return 0;
     }
     return 0;
 }
@@ -1227,7 +1230,7 @@ s32 MCCCheckAsyncDone(void) {
         chID = lbl_801FFC18 & 0xFF;
         lbl_801FFC18 = 0;
         if (dir == 0) {
-            if (IsEventEnabled(GetChannelEventMask(chID), 0x10)) {
+            if (~GetChannelEventMask(chID) & 0x10) {
                 if (LoadChannelInfo(lbl_801D1120) == 0) {
                     lbl_801FFC08 = 0xB;
                 } else if (!IsChannelOpened(chID)) {
@@ -1236,14 +1239,14 @@ s32 MCCCheckAsyncDone(void) {
                     NotifyCompulsorily(chID, 0x10, 0xA);
                 }
             }
-            if (IsEventEnabled(GetChannelEventMask(chID), 0x40)) {
+            if (~GetChannelEventMask(chID) & 0x40) {
                 callback = GetChannelCallback(chID);
                 if (callback != NULL) {
                     callback(chID, 0x40, 0);
                 }
             }
         } else {
-            if (IsEventEnabled(GetChannelEventMask(chID), 0x20)) {
+            if (~GetChannelEventMask(chID) & 0x20) {
                 if (LoadChannelInfo(lbl_801D1120) == 0) {
                     lbl_801FFC08 = 0xB;
                 } else if (!IsChannelOpened(chID)) {
@@ -1252,7 +1255,7 @@ s32 MCCCheckAsyncDone(void) {
                     NotifyCompulsorily(chID, 0x20, 0xA);
                 }
             }
-            if (IsEventEnabled(GetChannelEventMask(chID), 0x80)) {
+            if (~GetChannelEventMask(chID) & 0x80) {
                 callback = GetChannelCallback(chID);
                 if (callback != NULL) {
                     callback(chID, 0x80, 0);
