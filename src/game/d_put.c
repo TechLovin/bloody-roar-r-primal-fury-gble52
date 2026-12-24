@@ -63,8 +63,8 @@ static inline void *EffAlloc(EffPool *pool, u32 size) {
 }
 
 typedef struct EffList { u32 flags; EffNode *head0; EffNode *tail0; EffNode *head1; EffNode *tail1; } EffList;
-typedef struct { s32 a, b; } T8_800A;
-typedef struct { s32 a; } T4_800A;
+typedef struct { s16 r, g, b, a; } T8_800A;
+typedef struct { u8 r, g, b, a; } T4_800A;
 void GXSetTevColorS10(int, T8_800A);
 void GXSetTevKColor(int, T4_800A);
 
@@ -524,7 +524,6 @@ void fn_800A3FF8(void) {
     extern T4_800A lbl_80201134;
     extern T4_800A lbl_80201138;
     extern T4_800A lbl_8020113C;
-    s32 pad[6];
 
     GXSetTexCoordGen2(0, 1, 4, 0x3C, 0, 0x7D);
     GXSetTexCoordGen2(1, 1, 4, 0x3C, 0, 0x7D);
@@ -568,26 +567,11 @@ void fn_800A3FF8(void) {
     GXSetTevAlphaIn(4, 7, 5, 6, 7);
     GXSetTevAlphaOp(4, 0, 0, 0, 1, 0);
     GXSetTevSwapMode(4, 0, 0);
-    {
-        T8_800A a0 = lbl_80201128;
-        GXSetTevColorS10(1, a0);
-    }
-    {
-        T4_800A b0 = lbl_80201130;
-        GXSetTevKColor(0, b0);
-    }
-    {
-        T4_800A c0 = lbl_80201134;
-        GXSetTevKColor(1, c0);
-    }
-    {
-        T4_800A d0 = lbl_80201138;
-        GXSetTevKColor(2, d0);
-    }
-    {
-        T4_800A e0 = lbl_8020113C;
-        GXSetTevKColor(3, e0);
-    }
+    SetTevColorS10(1, lbl_80201128);
+    SetTevKColor(0, lbl_80201130);
+    SetTevKColor(1, lbl_80201134);
+    SetTevKColor(2, lbl_80201138);
+    SetTevKColor(3, lbl_8020113C);
     GXSetTevSwapModeTable(0, 0, 1, 2, 3);
     GXSetTevSwapModeTable(1, 0, 3, 3, 3);
     GXSetTevSwapModeTable(2, 0, 0, 3, 0);
