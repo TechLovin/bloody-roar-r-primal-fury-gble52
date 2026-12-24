@@ -465,8 +465,7 @@ typedef struct Joint { char pad[0xA8]; char *jobj; char padAC[8]; } Joint;
 
 static inline void getJointPos(char *obj, s32 idx, F2V *v) {
     Joint *joints = *(Joint **)(obj + 0x38);
-    char *jobj = joints[idx].jobj;
-    f32 (*m)[4] = (f32 (*)[4])(jobj + 0x44);
+    f32 (*m)[4] = (f32 (*)[4])(joints[idx].jobj + 0x44);
     v->x = m[0][3];
     v->y = m[1][3];
     v->z = m[2][3];
@@ -480,28 +479,23 @@ static inline void sendEvent(char *p, s32 arg) {
     fn_800083E8(0x200);
 }
 
-s32 fn_8001B978(void *arg0) {
+s32 fn_8001B978(char *p) {
     s32 fn_800474AC(F2V *, f32 *, s32);
     f32 fn_80047458(M2C_UNK);
-    u32 old;
     s32 res;
-    s32 ret;
+    s32 ret = 0;
     s32 was;
-    s32 ok;
+    s32 ok = 3;
     u32 old0;
-    char *p = arg0;
     f32 best;
     f32 out;
     F2V v;
 
-    ret = 0;
-    ok = 3;
-    old = *(u32 *)(p + 0x124);
-    *(u32 *)(p + 0x124) = old & ~0x80000;
-    was = old & 0x80000;
+    was = *(u32 *)(p + 0x124) & 0x80000;
+    *(u32 *)(p + 0x124) &= ~0x80000;
     getJointPos(*(char **)(p + 0x108), 5, &v);
     v.y += 10.0;
-    if (fn_800474AC(&v, &out, 0) == 0) {
+    if (!fn_800474AC(&v, &out, 0)) {
         ok = 0;
         *(f32 *)(p + 0x154) = out;
     } else {
@@ -509,7 +503,7 @@ s32 fn_8001B978(void *arg0) {
     }
     getJointPos(*(char **)(p + 0x108), 3, &v);
     v.y += 10.0;
-    if (fn_800474AC(&v, &out, 0) == 0) {
+    if (!fn_800474AC(&v, &out, 0)) {
         ok = 0;
         *(f32 *)(p + 0x154) = out;
     } else {
