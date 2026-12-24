@@ -433,7 +433,7 @@ config.libs = [
             Object(NonMatching, "sysdolphin/baselib/debug.c"),
             Object(NonMatching, "sysdolphin/baselib/audio.c"),
             Object(NonMatching, "sysdolphin/baselib/gobjproc.c"),
-            Object(NonMatching, "sysdolphin/baselib/gobjplink.c"),
+            Object(Matching, "sysdolphin/baselib/gobjplink.c"),
             Object(NonMatching, "sysdolphin/baselib/gobjgxlink.c"),
             Object(NonMatching, "sysdolphin/baselib/gobjobject.c"),
             Object(Matching, "sysdolphin/baselib/gobjuserdata.c"),
