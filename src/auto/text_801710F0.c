@@ -1419,19 +1419,17 @@ void fn_80174E4C(PlaneA *arg0, PlaneB *arg1, s32 arg2, s32 arg3) {
 }
 
 void fn_80174F20(u8* src, u8* dst, s32 a, s32 b) {
-    u16* ip;
-    u8* buf;
     u8 v = (b << 5) | (a << 4);
-    u16* p;
+    u16* ip;
     s32 i;
     s32 j;
     if (a == 1) {
         for (i = 0; i < 3; i++) {
             s32 n = src[0x34];
-            p = (u16*)(src + 0x10);
-            buf = *(u8**)(dst + 8);
+            u8* buf = *(u8**)(dst + 8);
+            ip = (u16*)(src + 0x10);
             for (j = 0; j < n; j++) {
-                buf[*p++ * 2 + 1] = v;
+                buf[*ip++ * 2 + 1] = v;
             }
             dst += 0x34;
             src += 0x38;
@@ -1441,10 +1439,9 @@ void fn_80174F20(u8* src, u8* dst, s32 a, s32 b) {
             BitReader* r0 = (BitReader*)(src + 0x618C);
             BitReader* r1 = (BitReader*)(src + 0x61B4);
             s32 n = src[0x34];
-            buf = *(u8**)(dst + 8);
-            ip = (u16*)(src + 0x10);
+            u8* buf = *(u8**)(dst + 8);
             for (j = 0; j < n; j++) {
-                u16 idx = *ip++;
+                u16 idx = ((u16*)(src + 0x10))[j];
                 if (*(s32*)dst == 0) {
                     s16 s;
                     BITREADER_DECODE_TREE(s, r0);
@@ -1463,12 +1460,12 @@ void fn_80174F20(u8* src, u8* dst, s32 a, s32 b) {
         {
             BitReader* r2 = (BitReader*)(src + 0x61A0);
             BitReader* r3 = (BitReader*)(src + 0x61C8);
-            u16* ip2 = (u16*)(src + 0x38 + 0x10);
             u8* bu = *(u8**)(dst + 0x3C);
             u8* bv = *(u8**)(dst + 0x70);
-            s32 n = src[0x6C];
+            u8* pl = src + 0x38;
+            s32 n = pl[0x34];
             for (j = 0; j < n; j++) {
-                u16 idx = *ip2++;
+                u16 idx = ((u16*)(pl + 0x10))[j];
                 if (*(s32*)(dst + 0x34) == 0) {
                     s16 s;
                     BITREADER_DECODE_TREE(s, r2);
@@ -1932,19 +1929,18 @@ static inline s32 decodeSOvfSym(BitReader *r, s32 min, s32 max) {
 
 static inline void initMCBproc(BitReader *r, s32 *proc, s32 *count) {
     if (r->ptr != NULL) {
-        s32 bit = BitReader_GetBit(r);
-        *proc = bit;
+        BITREADER_GETBIT(*proc, r);
         decodeRun(r, count);
     }
 }
 
 static inline void initMCBtype(BitReader *r, s32 *type, s32 *count) {
     if (r->ptr != NULL) {
-        s32 hi = BitReader_GetBit(r);
-        s32 lo;
-        *type = hi << 1;
-        lo = BitReader_GetBit(r);
-        *type |= lo;
+        s32 bit;
+        BITREADER_GETBIT(*type, r);
+        *type <<= 1;
+        BITREADER_GETBIT(bit, r);
+        *type |= bit;
         decodeRun(r, count);
     }
 }
