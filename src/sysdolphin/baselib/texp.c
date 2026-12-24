@@ -35,7 +35,7 @@ typedef struct { u8 pad[0x20]; u8 v; u8 pad2[3]; CC78Ent e[1]; } CC78Obj;
 extern void HSD_Panic(void *, s32, void *);
 extern void __assert(void *, int, void *);
 typedef struct { u8 pad[0xE]; u8 a; u8 b; } E98Ent;
-typedef struct { u8 pad0[0x44]; u8 a; u8 pad; u8 b; u8 pad2; E98Ent *e; } E98Slot;
+typedef struct { u8 a; u8 pad; u8 b; u8 pad2; E98Ent *e; } E98Slot;
 typedef struct { u8 pad[0x21]; u8 v; u8 pad2[0x22]; E98Slot s[1]; } E98Obj;
 typedef struct { u8 pad[0xC]; u8 c[4][2]; } E98Q;
 typedef struct { u8 pad[0x29C]; u32 t[4][4]; } E98T;
