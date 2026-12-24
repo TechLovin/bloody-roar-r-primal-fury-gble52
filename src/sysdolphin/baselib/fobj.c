@@ -496,8 +496,6 @@ void *HSD_FObjAlloc(void) {
 }
 extern char lbl_801F99F8[];
 void HSD_ObjFree(void *, s32);
-void HSD_FObjFree(s32 arg0) {
-    extern char lbl_801F99F8[];
-    void HSD_ObjFree(void *, s32);
-    HSD_ObjFree(lbl_801F99F8, arg0);
+void HSD_FObjFree(HSD_FObj *fobj) {
+    HSD_ObjFree(lbl_801F99F8, (s32)fobj);
 }
