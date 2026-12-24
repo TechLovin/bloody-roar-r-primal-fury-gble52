@@ -8537,17 +8537,15 @@ u32 fn_80010160(s32 arg0) {
 
 #pragma scheduling off
 void *fn_800101C0(s32 arg0) {
-    u32 *base = (u32 *)&lbl_801AA440;
-    u32 *n = base;
-    if (arg0 == 0) {
-        n = *(u32 **)(base + 3);
-        do {
-            if (*n == 1) break;
-            n = *(u32 **)(n + 2);
-        } while (1);
-        return n;
+    u32 *n;
+    if (arg0 != 0) {
+        return &lbl_801AA440;
     }
-    return base;
+    n = lbl_801AA440.fC;
+    while (*n != 1) {
+        n = *(u32 **)(n + 2);
+    }
+    return n;
 }
 #pragma scheduling reset
 s32 fn_800101EC(u32 **arg0) {
@@ -39537,7 +39535,9 @@ s32 fn_80061C10(u8 *arg0, s32 arg1) {
 int fn_800621B4(int param_1)
 {
     int st = *(int *)(param_1 + 0x1e4);
-    if (st == 1) {
+    if (st == 0) {
+        *(int *)(param_1 + 0xac + 0x138) = 1;
+    } else if (st == 1) {
         *(int *)(param_1 + 0xac + 0x138) = 0xf0;
     }
     return 0;
@@ -39928,8 +39928,8 @@ s32 fn_80065BAC(void *arg0, s32 arg1) {
     B65 *b = (B65 *)((u8 *)arg0 + 0xAC);
     O65 *o;
     u32 i;
-    s32 j;
     s32 k;
+    s32 j;
     switch (arg1) {
     case 1:
         for (i = 0; i < 23; i++) {
@@ -63452,6 +63452,12 @@ void fn_800B8CBC(char *base, char *base2, s32 idx, f32 *in) {
     }
 }
 
+extern float lbl_80201288;
+void fn_800B9048(void *a0, char *a1, int a2, char *a3) {
+    float f = *(float *)((char *)a0 + 0x18);
+    *(float *)(a3 + 0x14) = lbl_80201288 * (float)fn_80006854(*(float *)((char *)a0 + 0x1c), f);
+}
+
 void fn_800BA0AC(s32 a, s32 b, s32 c, s32 d) {
     fn_800B80A0((void *)(b + (d << 7)), (void *)(c + d * 0xB4));
 }
@@ -67076,8 +67082,7 @@ c4:
         *(u32 *)(lbl_801A8D78 + 0x1370) &= ~4;
         lbl_801FED98.a &= ~3;
         lbl_801FED98.a |= 4;
-        r29 = (s32 *)lbl_801FF800;
-        if (r29 != NULL) {
+        if (lbl_801FF800 != NULL) {
             fn_800077F8(lbl_801A8760);
             lbl_801FF800 = NULL;
         }
