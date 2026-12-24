@@ -794,6 +794,181 @@ JOBJ_SETTER(HSD_JObjSetTranslateY, translate.y, 0x3B1)
 JOBJ_SETTER(HSD_JObjSetTranslateZ, translate.z, 0x3C0)
 
 void JObjUpdateFunc(HSD_JObj *jobj, u32 type, HSD_ObjData *val) {
+    extern char lbl_801A6608[];
+    extern JObjUserCallback *lbl_801FFF2C;
+    extern void (*lbl_801FFF30)(s32, u32, u32, HSD_JObj *);
+    extern void (*lbl_801FFF34)(s32);
+    extern void (*lbl_801FFF38)(HSD_JObj *, s32);
+    char *base = lbl_801A6608;
+
+    if (jobj == NULL) {
+        return;
+    }
+    switch (type) {
+    case 4: {
+        V80149F90 p;
+        HSD_JObj *jp;
+        if (val->fv < 0.0) {
+            val->fv = 0.0f;
+        }
+        if (1.0 < val->fv) {
+            val->fv = 1.0f;
+        }
+        if (jobj->aobj == NULL) {
+            __assert(&lbl_801FF158, 0x24E, base + 0x64);
+        }
+        jp = jobj->aobj->hsd_obj;
+        if (jp == NULL) {
+            __assert(&lbl_801FF158, 0x250, &lbl_801FF160);
+        }
+        if (jp->spline == NULL) {
+            __assert(&lbl_801FF158, 0x251, base + 0x70);
+        }
+        splArcLengthPoint(&p, jp->spline, val->fv);
+        HSD_JObjSetTranslateX(jobj, p.x);
+        HSD_JObjSetTranslateY(jobj, p.y);
+        HSD_JObjSetTranslateZ(jobj, p.z);
+        break;
+    }
+    case 1:
+        if (jobj->flags & 0x200000) {
+            HSD_IKHintRObj *robj = HSD_RObjGetByType(jobj->robj, 0x40000000, 0);
+            if (robj != NULL) {
+                robj->rotate_x = val->fv;
+            }
+        }
+        HSD_JObjSetRotationX(jobj, val->fv, base);
+        break;
+    case 2:
+        HSD_JObjSetRotationY(jobj, val->fv, base);
+        break;
+    case 3:
+        HSD_JObjSetRotationZ(jobj, val->fv, base);
+        break;
+    case 5:
+        HSD_JObjSetTranslateX(jobj, val->fv);
+        break;
+    case 6:
+        HSD_JObjSetTranslateY(jobj, val->fv);
+        break;
+    case 7:
+        HSD_JObjSetTranslateZ(jobj, val->fv);
+        break;
+    case 8:
+        HSD_JObjSetScaleX(jobj, val->fv);
+        break;
+    case 9:
+        HSD_JObjSetScaleY(jobj, val->fv);
+        break;
+    case 10:
+        HSD_JObjSetScaleZ(jobj, val->fv);
+        break;
+    case 12:
+        if (val->fv > 0.5) {
+            HSD_JObjClearFlagsAll((N14C1B8 *)jobj, 0x10);
+        } else {
+            HSD_JObjSetFlagsAll((N14C1B8 *)jobj, 0x10);
+        }
+        break;
+    case 11:
+        if (val->fv > 0.5) {
+            HSD_JObjClearFlags((struct Nd *)jobj, 0x10);
+        } else {
+            HSD_JObjSetFlags((struct Nd *)jobj, 0x10);
+        }
+        break;
+    case 20:
+    case 21:
+    case 22:
+    case 23:
+    case 24:
+    case 25:
+    case 26:
+    case 27:
+    case 28:
+    case 29: {
+        JObjUserCallback *cb;
+        for (cb = lbl_801FFF2C; cb != NULL; cb = cb->next) {
+            cb->func(jobj, type, val->iv);
+        }
+        break;
+    }
+    case 30:
+    case 31:
+    case 32:
+    case 33:
+    case 34:
+    case 35:
+    case 36:
+    case 37:
+    case 38:
+    case 39: {
+        JObjUserCallback *cb;
+        for (cb = lbl_801FFF2C; cb != NULL; cb = cb->next) {
+            cb->func(jobj, type, val->fv);
+        }
+        break;
+    }
+    case 40: {
+        u32 bank = val->iv & 0x3F;
+        u32 id = (val->iv >> 6) & 0xFFFFFF;
+        if (lbl_801FFF30 != NULL) {
+            lbl_801FFF30(0, bank, id, jobj);
+        }
+        break;
+    }
+    case 41:
+        if (lbl_801FFF34 != NULL) {
+            lbl_801FFF34(val->iv);
+        }
+        break;
+    case 42:
+        if (lbl_801FFF38 != NULL) {
+            lbl_801FFF38(jobj, val->iv);
+        }
+        break;
+    case 50:
+        jobj->mtx[0][0] = val->p.x;
+        jobj->mtx[1][0] = val->p.y;
+        jobj->mtx[2][0] = val->p.z;
+        break;
+    case 51:
+        jobj->mtx[0][1] = val->p.x;
+        jobj->mtx[1][1] = val->p.y;
+        jobj->mtx[2][1] = val->p.z;
+        break;
+    case 52:
+        jobj->mtx[0][2] = val->p.x;
+        jobj->mtx[1][2] = val->p.y;
+        jobj->mtx[2][2] = val->p.z;
+        break;
+    case 53:
+        jobj->mtx[0][3] = val->p.x;
+        jobj->mtx[1][3] = val->p.y;
+        jobj->mtx[2][3] = val->p.z;
+        break;
+    case 54:
+    case 55:
+    case 56:
+    case 57: {
+        f32 mtx[3][4];
+        if (jobj->parent != NULL) {
+            HSD_MtxInverseConcat(jobj->parent->mtx, jobj->mtx, mtx);
+        } else {
+            PSMTXCopy(jobj->mtx, mtx);
+        }
+        if (type == 54 || type == 56) {
+            HSD_MtxGetTranslate(mtx, &jobj->translate);
+        }
+        if (type == 54 || type == 55) {
+            HSD_MtxGetRotation(mtx, &jobj->rotate_x);
+        }
+        if (type == 54 || type == 57) {
+            HSD_MtxGetScale(mtx, &jobj->scale);
+        }
+        break;
+    }
+    }
 }
 
 void JObjAnimAll(char *p) {
@@ -1543,6 +1718,11 @@ typedef struct IKRObj {
     f32 value;
     f32 rotate_x;
 } IKRObj;
+
+typedef struct IKHint {
+    f32 bone_length;
+    f32 rotate_x;
+} IKHint;
 
 static inline IKJObj *jobj_get_joint2(IKJObj *jobj) {
     IKJObj *child;
