@@ -189,9 +189,9 @@ void main(void) {
             case 10:
                 fn_8008FAE8(0);
                 fn_800E8D34(0);
-                *state = 0;
                 break;
             }
+            *state = 0;
             break;
         }
     }
