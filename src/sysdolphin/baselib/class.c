@@ -354,5 +354,27 @@ s32 hsdSearchClassInfo(s32 arg0) {
     return 0;
 }
 
+static inline void dumpClassInfo(F8015 *info, s32 level) {
+    OSReport_PrintSpaces(level);
+    OSReport("<class %s>\n", info->pC);
+    OSReport_PrintSpaces(level);
+    OSReport("    info %d object %d nb_exist %d nb_peak %d\n", info->s12, info->s10, info->i20, info->i24);
+}
+
 void hsdDumpClassStat(F8015 *n, s32 rec, s32 ind) {
+    if (n == NULL) {
+        hsdDumpClassStat(&hsdClass.head, 1, ind);
+        return;
+    }
+    if (n->flags & 1) {
+        OSReport_PrintSpaces(ind);
+        OSReport("<class %s>\n", n->pC);
+        OSReport_PrintSpaces(ind);
+        OSReport("    info %d object %d nb_exist %d nb_peak %d\n", n->s12, n->s10, n->i20, n->i24);
+        if (rec) {
+            for (n = n->c1C, ind += 2; n != NULL; n = n->next) {
+                hsdDumpClassStat(n, 1, ind);
+            }
+        }
+    }
 }
