@@ -4509,15 +4509,19 @@ void fn_800AE328(u8 *arg0, void *arg1) {
     }
 }
 
-static inline void effDrawLine(u8 *node, void *mtx, u8 prev) {
+static inline void effLineBegin(u8 *node, void *mtx, u8 prev) {
     void fn_800A497C(s32, s32, s32, s32, s32);
     void GXLoadPosMtxImm(void *, s32);
-    if (!effIsLine(prev)) {
+    if (prev != 1 && prev != 2 && prev != 6) {
         fn_800A497C(0, 0, 0, 0, 0);
         GXLoadPosMtxImm(mtx, 0);
         GXSetLineWidth(node[7], 5);
         GXBegin(0xA8, 0, 2);
     }
+}
+
+static inline void effDrawLine(u8 *node, void *mtx, u8 prev) {
+    effLineBegin(node, mtx, prev);
     GXPosition3f32_(*(f32 *)(node + 8), *(f32 *)(node + 0xC), *(f32 *)(node + 0x10));
     GXWGFifoF.u32 = *(u32 *)(node + 0x20);
     GXTexCoord2f32_(0.0f, 0.0f);
