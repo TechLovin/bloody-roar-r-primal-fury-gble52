@@ -611,8 +611,8 @@ void HSD_LObjSetupInit(u8 *cobj) {
     extern void setup_point_lightobj(void *, void *);
     extern void setup_spot_lightobj(void *, void *);
     extern s32 HSD_Index2LightID(u32);
-    void *vmtx = cobj + 0x54;
     HSD_LObj **active_lights = (HSD_LObj **)lbl_801F99D0;
+    void *vmtx = cobj + 0x54;
     int num = 0;
     LightList *list;
     int nb_active;
@@ -660,9 +660,13 @@ void HSD_LObjSetupInit(u8 *cobj) {
     if (get_active_by_id(active_lights, 0x100) == NULL) {
         for (; list != NULL; list = list->next) {
             HSD_LObj *lobj = list->data;
-            if (lobj != NULL && !(lobj->flags & 0x20) && (lobj->flags & 3) == 0 && (lobj->flags & 0x14)) {
-                activate_light(active_lights, lobj);
-                break;
+            if (lobj != NULL && !(lobj->flags & 0x20)) {
+                u32 diff_spec = lobj->flags & 0x14;
+                u32 type = lobj->flags & 3;
+                if (type == 0 && diff_spec != 0) {
+                    activate_light(active_lights, lobj);
+                    break;
+                }
             }
         }
     }
@@ -670,7 +674,8 @@ void HSD_LObjSetupInit(u8 *cobj) {
     for (i = 0; num < 8 && i < nb_active; i++) {
         HSD_LObj *lobj = get_active_by_index(active_lights, i);
         if (lobj != NULL && (lobj->flags & 8) && (lobj->flags & 0x14)) {
-            setup_spec_lightobj(lobj, vmtx, HSD_Index2LightID(num++));
+            s32 spec_id = HSD_Index2LightID(num++);
+            setup_spec_lightobj(lobj, vmtx, spec_id);
         }
     }
     for (i = 0; i < nb_active; i++) {
@@ -1053,9 +1058,11 @@ s32 HSD_LObjGetInterestWObj(void *arg0) {
     }
     return 0;
 }
-static inline s32 ref_DEC(RcObj142200 *obj) {
+static inline s32 ref_DEC(void *o) {
+    u16 *ref_count = &((RcObj142200 *)o)->cnt;
+    u32 count = *ref_count;
     s32 ret;
-    return (ret = (obj->cnt == (u16)0xFFFF)) ? ret : obj->cnt-- == 0;
+    return (ret = ((u16)0xFFFF == count)) ? ret : (*ref_count = count - 1, count == 0);
 }
 static inline void HSD_WObjUnref(RcObj142200 *wobj) {
     if (wobj != NULL) {
