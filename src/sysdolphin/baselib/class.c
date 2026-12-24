@@ -76,10 +76,10 @@ void hsdInitClassInfo(void *arg0, void *arg1, void *a, void *b, int w, int h) {
             ((void (*)(void))parent->vt)();
         }
         if (self->s10 < parent->s10) {
-            __assert(&lbl_801FF358, 0x5D, lbl_801A765C);
+            __assert("class.c", 0x5D, "class_info->head.obj_size >= parent_info->head.obj_size");
         }
         if (self->s12 < parent->s12) {
-            __assert(&lbl_801FF358, 0x5E, lbl_801A7694);
+            __assert("class.c", 0x5E, "class_info->head.info_size >= parent_info->head.info_size");
         }
         memcpy((char *)self + 0x28, (char *)parent + 0x28, parent->s12 - 0x28);
         self->next = parent->c1C;
@@ -344,6 +344,8 @@ s32 hsdSearchClassInfo(s32 arg0) {
 
 void hsdDumpClassStat(F8015 *n, s32 rec, s32 ind);
 
+#pragma push
+#pragma inline_depth(1)
 void hsdDumpClassStat(F8015 *n, s32 rec, s32 ind) {
     if (n == NULL) {
         hsdDumpClassStat(&hsdClass.head, 1, ind);
@@ -355,9 +357,10 @@ void hsdDumpClassStat(F8015 *n, s32 rec, s32 ind) {
         OSReport_PrintSpaces(ind);
         OSReport("    info %d object %d nb_exist %d nb_peak %d\n", n->s12, n->s10, n->i20, n->i24);
         if (rec) {
-            for (n = n->c1C; n != NULL; n = n->next) {
-                hsdDumpClassStat(n, 1, ind + 2);
+            for (n = n->c1C, ind += 2; n != NULL; n = n->next) {
+                hsdDumpClassStat(n, 1, ind);
             }
         }
     }
 }
+#pragma pop
