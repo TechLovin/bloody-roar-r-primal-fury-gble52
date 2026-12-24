@@ -42,6 +42,10 @@ static inline F2AC *HSD_ShadowGetUserData(F2A8 *shadow) {
     return shadow->unk24;
 }
 
+static inline u32 getLightType(F2AC *light) {
+    return light->unk8 & 3;
+}
+
 static inline s32 getLuminance(F2AC *light) {
     f32 t = 0.114f * (f32)light->unk12 + (0.299f * (f32)light->unk10 + 0.587f * (f32)light->unk11);
     s32 v = (s32)t;
@@ -235,7 +239,6 @@ s32 arg2;
     F2V sp20;
     F2AC *p;
     s32 v;
-    f32 t;
 
     p = HSD_ShadowGetUserData(arg0);
     if (!(p->unk8 & 0x20)) {
@@ -250,11 +253,7 @@ s32 arg2;
         HSD_ViewingRectInit(sp38, &sp2C, &sp8C, &sp20, (u32)(p->unk8 & 3) == 1 ? 0 : 1);
         fn_8001B068(arg0, 15.0f, -12.0f, -10.0f, 10.0f);
         if (arg2 < 0) {
-            t = 0.114f * (f32)p->unk12 + (0.299f * (f32)p->unk10 + 0.587f * (f32)p->unk11);
-            v = (s32)t;
-            if ((s32)t > 0xFF) {
-                v = 0xFF;
-            }
+            v = getLuminance(p);
             HSD_ShadowSetIntensity(arg0, 0xFF - v);
         } else {
             HSD_ShadowSetIntensity(arg0, arg2);
