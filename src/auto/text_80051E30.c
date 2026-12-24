@@ -545,6 +545,10 @@ typedef struct PlayerSel {
 
 #define PLAYER_SEL ((PlayerSel *)&lbl_801AAFF8)
 
+static inline void applyPlayerSel(PlayerSel *sel) {
+    fn_80040014(&sel->unkA4, 0);
+}
+
 s32 fn_800540F4(F5470Obj *obj, F5470Par *par, s32 slot, s32 color) {
     extern u16 HSD_Rand();
     extern s32 lbl_802009E0;
@@ -555,7 +559,6 @@ s32 fn_800540F4(F5470Obj *obj, F5470Par *par, s32 slot, s32 color) {
     S540F4 *s = (S540F4 *)lbl_801AC170;
     char *b = lbl_80180428;
     s32 sp[2];
-    G540F4 *g;
     u32 random = 0;
 
     sp[0] = lbl_802009E0;
@@ -621,17 +624,16 @@ s32 fn_800540F4(F5470Obj *obj, F5470Par *par, s32 slot, s32 color) {
             s->f20[slot][obj->unk78[slot]] = v;
         }
         s->fB0[slot][obj->unk78[slot]] = color;
-        g = G540;
-        g->pl[slot].f64[obj->unk78[slot]] = v;
-        g->pl[slot].f88[obj->unk78[slot]] = color;
+        *(s32 *)((u8 *)&lbl_801AAFF8 + slot * 0x170 + obj->unk78[slot] * 4 + 0x108) = v;
+        *(s32 *)((u8 *)&lbl_801AAFF8 + slot * 0x170 + obj->unk78[slot] * 4 + 0x12C) = color;
         obj->unk88[slot][obj->unk78[slot]] = obj->unk58[slot];
         obj->unk118[slot][obj->unk78[slot]] = color;
         obj->unk78[slot]++;
-        g->pl[slot].fA = v;
-        fn_80040014(&g->pl[slot], 0);
-        if (obj->unk78[slot] >= g->f58) {
+        PLAYER_SEL[slot].unkAE = v;
+        fn_80040014(&PLAYER_SEL[slot].unkA4, 0);
+        if (obj->unk78[slot] >= G540->f58) {
             if (obj->flags[slot] & 0x10) {
-                g->pl[slot].f0 |= 0x40;
+                PLAYER_SEL[slot].unkA4 |= 0x40;
             }
             if (obj->unk34 < 0) {
                 obj->unk34 = slot;
@@ -673,16 +675,16 @@ s32 fn_800540F4(F5470Obj *obj, F5470Par *par, s32 slot, s32 color) {
         if (obj->flags[slot] & 4) {
             G540->f30 = v;
             G540->f34 = color;
-            fn_80040014(&G540->pl[slot], 0);
+            fn_80040014(&PLAYER_SEL[slot].unkA4, 0);
         } else if (obj->flags[slot] & 8) {
-            G540->pl[slot].fA = v;
-            G540->pl[slot].fC = color;
-            fn_80040014(&G540->pl[slot], 0);
+            PLAYER_SEL[slot].unkAE = v;
+            PLAYER_SEL[slot].unkB0 = color;
+            fn_80040014(&PLAYER_SEL[slot].unkA4, 0);
         } else {
-            G540->pl[slot].f0 |= 0x40;
-            G540->pl[slot].fA = v;
-            G540->pl[slot].fC = color;
-            fn_80040014(&G540->pl[slot], 0);
+            PLAYER_SEL[slot].unkA4 |= 0x40;
+            PLAYER_SEL[slot].unkAE = v;
+            PLAYER_SEL[slot].unkB0 = color;
+            fn_80040014(&PLAYER_SEL[slot].unkA4, 0);
         }
     }
     return 1;
@@ -1385,10 +1387,8 @@ void fn_8005664C(u8 *arg0) {
     s32 k;
     s32 inc;
     f32 step;
-    f32 t;
     s32 i;
     s32 n = 0;
-    s32 pad[4];
 
     for (i = 0; i < 18; i++) {
         u32 *p = (u32 *)(*(u8 **)(arg0 + 0x18) + i * 4);
@@ -1443,31 +1443,30 @@ void fn_8005664C(u8 *arg0) {
 
     step = 360.0f / n;
     for (i = 0; i < n; i++) {
-        t = step * i;
-        lbl_801AC2D0[i].x = 6.0f * SIN_DEG(45.0f + t);
-        lbl_801AC2D0[i].y = 5.5f * SIN_DEG(225.0f + t);
-        lbl_801AC2D0[i].z = 7.0f * SIN_DEG(90.0f + t);
-        lbl_801AC2D0[i].x += -8.5f - -1.5f * COS_DEG(180.0f + (45.0f + t));
-        lbl_801AC2D0[i].y += 8.5f - 0.5f * COS_DEG(180.0f + (225.0f + t));
-        lbl_801AC2D0[i].z += -19.0f;
-        lbl_801AC3B4[i].x = 7.5f * SIN_DEG(45.0f + t);
-        lbl_801AC3B4[i].y = 0.0f;
-        lbl_801AC3B4[i].z = 13.0f * SIN_DEG(90.0f + t);
-        lbl_801AC3B4[i].x += -9.5f;
-        lbl_801AC3B4[i].y += 4.5f - COS_DEG(t);
-        lbl_801AC3B4[i].z += -22.0f - 0.5f * COS_DEG(180.0f + (90.0f + t));
-        lbl_801AC498[i].x = 36.0f * SIN_DEG(45.0f + t);
-        lbl_801AC498[i].y = 35.5f * SIN_DEG(225.0f + t);
-        lbl_801AC498[i].z = 37.0f * SIN_DEG(90.0f + t);
-        lbl_801AC498[i].x += -8.5f - 28.5f * COS_DEG(180.0f + (45.0f + t));
-        lbl_801AC498[i].y += 8.5f - 30.5f * COS_DEG(180.0f + (225.0f + t));
-        lbl_801AC498[i].z += -19.0f - 30.0f * COS_DEG(180.0f + (90.0f + t));
-        lbl_801AC57C[i].x = 27.5f * SIN_DEG(45.0f + t);
-        lbl_801AC57C[i].y = 20.0f * SIN_DEG(t);
-        lbl_801AC57C[i].z = 33.0f * SIN_DEG(90.0f + t);
-        lbl_801AC57C[i].x += -9.5f - 20.0f * COS_DEG(180.0f + (45.0f + t));
-        lbl_801AC57C[i].y += 4.5f - 21.0f * COS_DEG(t);
-        lbl_801AC57C[i].z += -22.0f - 20.5f * COS_DEG(180.0f + (90.0f + t));
+        lbl_801AC2D0[i].x = 6.0f * SIN_DEG(45.0f + step * i);
+        lbl_801AC2D0[i].y = 5.5f * SIN_DEG(225.0f + step * i);
+        lbl_801AC2D0[i].z = 7.0f * SIN_DEG(90.0f + step * i);
+        lbl_801AC2D0[i].x += -8.5f - -1.5f * COS_DEG(180.0f + (45.0f + step * i));
+        lbl_801AC2D0[i].y += 8.5f - 0.5f * COS_DEG(180.0f + (225.0f + step * i));
+        lbl_801AC2D0[i].z += -19.0f - 0.0f * COS_DEG(180.0f + (90.0f + step * i));
+        lbl_801AC3B4[i].x = 7.5f * SIN_DEG(45.0f + step * i);
+        lbl_801AC3B4[i].y = 0.0f * SIN_DEG(step * i);
+        lbl_801AC3B4[i].z = 13.0f * SIN_DEG(90.0f + step * i);
+        lbl_801AC3B4[i].x += -9.5f - 0.0f * COS_DEG(180.0f + (45.0f + step * i));
+        lbl_801AC3B4[i].y += 4.5f - 1.0f * COS_DEG(step * i);
+        lbl_801AC3B4[i].z += -22.0f - 0.5f * COS_DEG(180.0f + (90.0f + step * i));
+        lbl_801AC498[i].x = 36.0f * SIN_DEG(45.0f + step * i);
+        lbl_801AC498[i].y = 35.5f * SIN_DEG(225.0f + step * i);
+        lbl_801AC498[i].z = 37.0f * SIN_DEG(90.0f + step * i);
+        lbl_801AC498[i].x += -8.5f - 28.5f * COS_DEG(180.0f + (45.0f + step * i));
+        lbl_801AC498[i].y += 8.5f - 30.5f * COS_DEG(180.0f + (225.0f + step * i));
+        lbl_801AC498[i].z += -19.0f - 30.0f * COS_DEG(180.0f + (90.0f + step * i));
+        lbl_801AC57C[i].x = 27.5f * SIN_DEG(45.0f + step * i);
+        lbl_801AC57C[i].y = 20.0f * SIN_DEG(step * i);
+        lbl_801AC57C[i].z = 33.0f * SIN_DEG(90.0f + step * i);
+        lbl_801AC57C[i].x += -9.5f - 20.0f * COS_DEG(180.0f + (45.0f + step * i));
+        lbl_801AC57C[i].y += 4.5f - 21.0f * COS_DEG(step * i);
+        lbl_801AC57C[i].z += -22.0f - 20.5f * COS_DEG(180.0f + (90.0f + step * i));
     }
 
     half = n / 2;
@@ -1628,12 +1627,11 @@ static inline void turnRightRing(A53DAC *obj, Par57A80 *par, Vec5664C *ring, s32
 s32 fn_80057A80(void *a0, void *a1, s32 slot, s32 pad) {
     A53DAC *obj = a0;
     Par57A80 *par = a1;
-    s32 i, n;
-    Vec5664C *ring;
-    s32 idx, sel;
-    u8 *chars = (u8 *)lbl_80178B48;
-    Icon57A80 *icon;
     Ring5664C *w = (Ring5664C *)lbl_801AC170;
+    u8 *chars = (u8 *)lbl_80178B48;
+    Vec5664C *ring;
+    Icon57A80 *icon;
+    s32 sel, idx;
 
     if (par->unk148 & 1) {
         ring = w->rings[1];
@@ -1657,6 +1655,7 @@ s32 fn_80057A80(void *a0, void *a1, s32 slot, s32 pad) {
             par->unk148 &= ~0x4000000;
         }
         if (par->unk148 & 1) {
+            s32 i, n;
             for (i = 0, n = 0; i < 19; i++, n++) {
                 idx = sel + i;
                 if (idx >= 19) {
@@ -1669,6 +1668,7 @@ s32 fn_80057A80(void *a0, void *a1, s32 slot, s32 pad) {
                 }
             }
         } else {
+            s32 i, n;
             for (i = 0, n = 0; i < 19; i++, n++) {
                 idx = sel - i;
                 if (idx < 0) {
@@ -1720,6 +1720,7 @@ s32 fn_80057A80(void *a0, void *a1, s32 slot, s32 pad) {
             par->unk148 &= ~0x8000000;
         }
         if (par->unk148 & 1) {
+            s32 i, n;
             for (i = 0, n = 0; i < 19; i++, n++) {
                 idx = sel + i;
                 if (idx >= 19) {
@@ -1732,6 +1733,7 @@ s32 fn_80057A80(void *a0, void *a1, s32 slot, s32 pad) {
                 }
             }
         } else {
+            s32 i, n;
             for (i = 0, n = 0; i < 19; i++, n++) {
                 idx = sel - i;
                 if (idx < 0) {
