@@ -691,7 +691,8 @@ typedef union HSD_ObjData {
 } HSD_ObjData;
 
 typedef struct HSD_JObj {
-    u8 pad0[0xC];
+    u8 pad0[8];
+    struct HSD_JObj *next;
     struct HSD_JObj *parent;
     struct HSD_JObj *child;
     u32 flags;
@@ -2178,7 +2179,7 @@ void JObjReleaseChild(void *arg0) {
     extern void HSD_AObjRemove(void *);
     extern void HSD_RObjRemoveAll(void *);
     HSD_Obj *child;
-    Nd *jobj = arg0;
+    HSD_JObj *jobj = arg0;
 
     if ((child = (HSD_Obj *)jobj->child) != NULL) {
         if (jobj->flags & 0x1000) {
@@ -2199,25 +2200,25 @@ void JObjReleaseChild(void *arg0) {
                 }
             }
         } else {
-            ((Nd *)child)->parent = NULL;
+            ((HSD_JObj *)child)->parent = NULL;
             HSD_JObjRemoveAll((Obj8014BCDC *)jobj->child);
         }
         jobj->child = NULL;
     }
     if (jobj->parent != NULL) {
-        JObjReparent(jobj, NULL);
+        JObjReparent((Nd *)jobj, NULL);
     }
-    if (chk8014C0CC(jobj) && M2C_FIELD(jobj, void **, 0x18) != NULL) {
-        HSD_DObjRemoveAll(M2C_FIELD(jobj, void **, 0x18));
-        M2C_FIELD(jobj, void **, 0x18) = NULL;
+    if (chk8014C0CC(jobj) && jobj->dobj != NULL) {
+        HSD_DObjRemoveAll(jobj->dobj);
+        jobj->dobj = NULL;
     }
-    if (M2C_FIELD(jobj, void **, 0x80) != NULL) {
-        HSD_RObjRemoveAll(M2C_FIELD(jobj, void **, 0x80));
-        M2C_FIELD(jobj, void **, 0x80) = NULL;
+    if (jobj->robj != NULL) {
+        HSD_RObjRemoveAll(jobj->robj);
+        jobj->robj = NULL;
     }
-    if (M2C_FIELD(jobj, void **, 0x7C) != NULL) {
-        HSD_AObjRemove(M2C_FIELD(jobj, void **, 0x7C));
-        M2C_FIELD(jobj, void **, 0x7C) = NULL;
+    if (jobj->aobj != NULL) {
+        HSD_AObjRemove(jobj->aobj);
+        jobj->aobj = NULL;
     }
 }
 #pragma pop
