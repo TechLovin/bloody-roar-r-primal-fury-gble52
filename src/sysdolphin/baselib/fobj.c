@@ -407,9 +407,25 @@ static inline u32 FObjLoadData(HSD_FObj *fobj) {
     fobj->nb_pack--;
     switch (fobj->op) {
     case 1:
-        return FObjAnimCON(fobj);
+        st = HSD_FObjGetState(fobj);
+        HSD_ASSERT(0x17F, st == FOBJ_LOAD_DATA0 || st == FOBJ_LOAD_DATA);
+        fobj->p0 = fobj->p1;
+        fobj->p1 = parseFloat(&fobj->ad, fobj->frac_value);
+        if (fobj->op_intrp != 5) {
+            fobj->d0 = fobj->d1;
+            fobj->d1 = 0.0f;
+        }
+        return HSD_FObjSetState(fobj, st == FOBJ_LOAD_DATA0 ? 3 : 4);
     case 2:
-        return FObjAnimLIN(fobj);
+        st = HSD_FObjGetState(fobj);
+        HSD_ASSERT(0x193, st == FOBJ_LOAD_DATA0 || st == FOBJ_LOAD_DATA);
+        fobj->p0 = fobj->p1;
+        fobj->p1 = parseFloat(&fobj->ad, fobj->frac_value);
+        if (fobj->op_intrp != 5) {
+            fobj->d0 = fobj->d1;
+            fobj->d1 = 0.0f;
+        }
+        return HSD_FObjSetState(fobj, st == FOBJ_LOAD_DATA0 ? 3 : 4);
     case 3:
         return FObjAnimSPL0(fobj);
     case 4:
