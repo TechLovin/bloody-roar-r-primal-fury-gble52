@@ -1241,10 +1241,6 @@ typedef struct Work80188450 {
     f32 unk214[4];
 } Work80188450;
 
-typedef struct TitleWork {
-    u8 pad0[0x204];
-    f32 rot[2][4];
-} TitleWork;
 
 void fn_8008DBD8(s32 arg0) {
     extern f32 lbl_80200DB4, lbl_80200DE8, lbl_80200E68;
