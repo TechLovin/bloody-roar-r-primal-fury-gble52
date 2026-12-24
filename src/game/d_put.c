@@ -244,6 +244,11 @@ static inline void setVtxDescList(s32 *list) {
     }
 }
 
+static inline s32 effUsesSecondList(void) {
+    extern EffList *lbl_801FF70C;
+    return lbl_801FF70C != NULL ? (lbl_801FF70C->flags & 1) : 0;
+}
+
 static inline void effLineSetup(u8 prev) {
     void fn_800A497C(s32, s32, s32, s32, s32);
     if (prev != 1 && prev != 2 && prev != 6) {
@@ -1521,7 +1526,7 @@ void fn_800A6218(void) {
 }
 
 void fn_800A6224(void *arg0, u32 arg1) {
-    extern char lbl_801AEEC0[];
+    extern IdTable800A lbl_801AEEC0;
     extern u32 lbl_801FF700;
     extern f32 lbl_80201160;
     extern f32 lbl_80201168;
@@ -1530,125 +1535,141 @@ void fn_800A6224(void *arg0, u32 arg1) {
     extern void fn_800B0AD8(void *, f32, f32, f32);
     extern void fn_800B0AE8(void *, void *);
     extern void PSMTXRotRad(void *, s32, f32);
-    extern void PSMTXScale(void *, f32, f32);
+    extern void PSMTXScale(void *, f32, f32, f32);
     extern f32 HSD_CObjGetFar(u32);
     SprObj *obj = (SprObj *)arg0;
-    char *tbl = lbl_801AEEC0;
-    u8 sp24[0x30];
-    u8 sp54[0x30];
-    s32 pad[6];
+    IdTable800A *t = &lbl_801AEEC0;
+    f32 sp24[3][4];
+    f32 sp54[3][4];
     SprGroup *grp;
     SprFrame *frm;
-    s16 idx;
     s16 w, h;
-    s16 ox, oy;
+    s16 idx;
+    s16 x0, y0, x1, y1;
     f32 u0, v0, u1, v1, u2, v2, u3, v3;
     u32 color;
-    int i;
+    u32 ret;
+    u32 i;
+    u16 *p;
+    u16 id;
 
-    if (obj != NULL && arg1 != 0) {
-        if (obj->unk6 == 0) {
-            grp = NULL;
-            if (obj->id != 0) {
-                u16 *p = *(u16 **)(tbl + 8);
-                for (i = 0; i < *(u16 *)(tbl + 2); i++, p++) {
-                    if (obj->id == *p) {
-                        grp = (*(SprGroup ***)(tbl + 4))[i];
-                        break;
-                    }
-                }
-            }
-            if (grp != NULL) {
-                u8 k = obj->idx;
-                if (grp->count <= k) idx = 0; else idx = k;
-                frm = (SprFrame *)grp->ent[idx];
-            }
-            if (obj->w == 0 && grp != NULL) w = (s16)frm->w << 5; else w = obj->w << 5;
-            if (obj->h == 0 && grp != NULL) h = (s16)frm->h << 5; else h = obj->h << 5;
-            if (obj->scale != lbl_8020114C && w != 0 && h != 0) {
-                fn_800A497C((u32)grp, obj->unk7, idx, obj->unk1E, obj->unk1F);
-                if ((u8)obj->flags != 0) {
-                    fn_800A561C((u8)obj->flags, -1);
-                } else if (!(lbl_801FF700 & 0x80)) {
-                    fn_800A561C(0x16, 1);
-                }
-                PSMTXIdentity(sp24);
-                PSMTXIdentity(sp54);
-                if (obj->flags & 0xE00) {
-                    if ((obj->flags & 0x200) && obj->rx != lbl_8020114C) {
-                        PSMTXRotRad(sp24, 0x78, lbl_80201188 * obj->rx);
-                        PSMTXConcat(sp54, sp24, sp54);
-                    }
-                    if ((obj->flags & 0x400) && obj->ry != lbl_8020114C) {
-                        PSMTXRotRad(sp24, 0x79, lbl_80201188 * obj->ry);
-                        PSMTXConcat(sp54, sp24, sp54);
-                    }
-                    if ((obj->flags & 0x800) && obj->rz != lbl_8020114C) {
-                        PSMTXRotRad(sp24, 0x7A, lbl_80201188 * obj->rz);
-                        PSMTXConcat(sp54, sp24, sp54);
-                    }
-                }
-                if (lbl_80201160 != obj->scale) {
-                    PSMTXScale(sp24, obj->scale, obj->scale);
-                    PSMTXConcat(sp54, sp24, sp54);
-                }
-                HSD_CObjGetViewingMtx(arg1, sp24);
-                if (obj->flags & 0x4000) {
-                    fn_800B0AD8(sp54, (f32)obj->x, (f32)obj->y, -(HSD_CObjGetFar(arg1) - lbl_80201168) + (f32)obj->z);
-                } else {
-                    fn_800B0AD8(sp54, (f32)obj->x, (f32)obj->y, (f32)obj->z);
-                }
-                PSMTXConcat(sp24, sp54, sp24);
-                fn_800B0AE8(sp24, sp54);
-                GXLoadPosMtxImm(sp54, 0);
-                if (obj->flags & 0x100) {
-                    ox = -(w / 2);
-                    oy = -(h / 2);
-                    w = ox + w;
-                    h = oy + h;
-                } else {
-                    oy = 0;
-                    ox = 0;
-                }
-                if ((obj->flags & 0x1000) && obj->uv != NULL) {
-                    u0 = obj->uv->u0; v0 = obj->uv->v0;
-                    u1 = obj->uv->u1; v1 = obj->uv->v1;
-                    u2 = obj->uv->u2; v2 = obj->uv->v2;
-                    u3 = obj->uv->u3; v3 = obj->uv->v3;
-                } else {
-                    u0 = lbl_8020114C;
-                    u1 = lbl_80201160;
-                    v0 = u0;
-                    v1 = u0;
-                    u2 = u1;
-                    v2 = u1;
-                    u3 = u0;
-                    v3 = u1;
-                }
-                GXBegin(0x80, 0, 4);
-                FIFO_S16 = ox;
-                FIFO_S16 = oy;
-                color = obj->color;
-                FIFO_U32 = color;
-                FIFO_F32 = u0;
-                FIFO_F32 = v0;
-                FIFO_S16 = w;
-                FIFO_S16 = oy;
-                FIFO_U32 = color;
-                FIFO_F32 = u1;
-                FIFO_F32 = v1;
-                FIFO_S16 = w;
-                FIFO_S16 = h;
-                FIFO_U32 = color;
-                FIFO_F32 = u2;
-                FIFO_F32 = v2;
-                FIFO_S16 = ox;
-                FIFO_S16 = h;
-                FIFO_U32 = color;
-                FIFO_F32 = u3;
-                FIFO_F32 = v3;
+    if (obj == NULL || arg1 == 0 || obj->unk6 != 0) {
+        return;
+    }
+    id = obj->id;
+    ret = 0;
+    if (id != 0) {
+        p = t->ids;
+        for (i = 0; i < t->count; p++, i++) {
+            if (id == *p) {
+                ret = t->vals[i];
+                break;
             }
         }
+    }
+    grp = (SprGroup *)ret;
+    if (grp != NULL) {
+        u8 k = obj->idx;
+        if (grp->count <= k) {
+            idx = 0;
+        } else {
+            idx = k;
+        }
+        frm = *(SprFrame **)((u8 *)grp + idx * 4 + 4);
+    }
+    if (obj->w == 0 && grp != NULL) {
+        w = (s16)frm->w << 5;
+    } else {
+        w = obj->w << 5;
+    }
+    if (obj->h == 0 && grp != NULL) {
+        h = (s16)frm->h << 5;
+    } else {
+        h = obj->h << 5;
+    }
+    if (obj->scale != lbl_8020114C && w != 0 && h != 0) {
+        fn_800A497C((u32)grp, obj->unk7, idx, obj->unk1E, obj->unk1F);
+        if ((u8)obj->flags != 0) {
+            fn_800A561C((u8)obj->flags, -1);
+        } else if (!(lbl_801FF700 & 0x80)) {
+            fn_800A561C(0x16, 1);
+        }
+        PSMTXIdentity(sp24);
+        PSMTXIdentity(sp54);
+        if (obj->flags & 0xE00) {
+            if ((obj->flags & 0x200) && obj->rx != lbl_8020114C) {
+                PSMTXRotRad(sp24, 0x78, lbl_80201188 * obj->rx);
+                PSMTXConcat(sp54, sp24, sp54);
+            }
+            if ((obj->flags & 0x400) && obj->ry != lbl_8020114C) {
+                PSMTXRotRad(sp24, 0x79, lbl_80201188 * obj->ry);
+                PSMTXConcat(sp54, sp24, sp54);
+            }
+            if ((obj->flags & 0x800) && obj->rz != lbl_8020114C) {
+                PSMTXRotRad(sp24, 0x7A, lbl_80201188 * obj->rz);
+                PSMTXConcat(sp54, sp24, sp54);
+            }
+        }
+        if (lbl_80201160 != obj->scale) {
+            PSMTXScale(sp24, obj->scale, obj->scale, obj->scale);
+            PSMTXConcat(sp54, sp24, sp54);
+        }
+        HSD_CObjGetViewingMtx(arg1, sp24);
+        if (obj->flags & 0x4000) {
+            fn_800B0AD8(sp54, (f32)obj->x, (f32)obj->y, -(HSD_CObjGetFar(arg1) - lbl_80201168) + (f32)obj->z);
+        } else {
+            fn_800B0AD8(sp54, (f32)obj->x, (f32)obj->y, (f32)obj->z);
+        }
+        PSMTXConcat(sp24, sp54, sp24);
+        fn_800B0AE8(sp24, sp54);
+        GXLoadPosMtxImm(sp54, 0);
+        if (obj->flags & 0x100) {
+            x0 = -(w / 2);
+            y0 = -(h / 2);
+            x1 = x0 + w;
+            y1 = y0 + h;
+        } else {
+            x0 = y0 = 0;
+            x1 = w;
+            y1 = h;
+        }
+        if ((obj->flags & 0x1000) && obj->uv != NULL) {
+            u0 = obj->uv->u0; v0 = obj->uv->v0;
+            u1 = obj->uv->u1; v1 = obj->uv->v1;
+            u2 = obj->uv->u2; v2 = obj->uv->v2;
+            u3 = obj->uv->u3; v3 = obj->uv->v3;
+        } else {
+            u0 = lbl_8020114C;
+            u1 = lbl_80201160;
+            v0 = u0;
+            v1 = u0;
+            u2 = u1;
+            v2 = u1;
+            u3 = u0;
+            v3 = u1;
+        }
+        GXBegin(0x80, 0, 4);
+        FIFO_S16 = x0;
+        FIFO_S16 = y0;
+        color = obj->color;
+        FIFO_U32 = color;
+        FIFO_F32 = u0;
+        FIFO_F32 = v0;
+        FIFO_S16 = x1;
+        FIFO_S16 = y0;
+        FIFO_U32 = color;
+        FIFO_F32 = u1;
+        FIFO_F32 = v1;
+        FIFO_S16 = x1;
+        FIFO_S16 = y1;
+        FIFO_U32 = color;
+        FIFO_F32 = u2;
+        FIFO_F32 = v2;
+        FIFO_S16 = x0;
+        FIFO_S16 = y1;
+        FIFO_U32 = color;
+        FIFO_F32 = u3;
+        FIFO_F32 = v3;
     }
 }
 
