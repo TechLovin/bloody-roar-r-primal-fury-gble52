@@ -100,7 +100,7 @@ typedef struct PadTbl { PadSt pads[4]; } PadTbl;
 typedef struct StageTbl { s16 a[8]; s16 b[8]; s16 c[12]; s16 d[14]; s16 e[16]; s16 f[12]; s16 g[12]; s16 h[12]; s16 i[12]; } StageTbl;
 typedef struct PadSys { u8 pad0[0x28]; u32 f28; } PadSys;
 void fn_80041014();
-extern s16 lbl_8017F0A0[];
+extern StageTbl lbl_8017F0A0;
 extern void fn_800239C4();
 extern void strcpy(void *, u32 *);
 extern char lbl_801A8760[];
