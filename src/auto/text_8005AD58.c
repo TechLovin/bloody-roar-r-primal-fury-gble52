@@ -117,6 +117,7 @@ static inline void dispCalendarTime(void) {
 
 s32 fn_8005AD58(u8 *arg0, u16 arg1) {
     DebugMenu *menu = (DebugMenu *)arg0;
+    s32 i;
 
     switch (arg1) {
     case 0x100:
@@ -221,7 +222,15 @@ s32 fn_8005AD58(u8 *arg0, u16 arg1) {
         fn_80008924("DEBUG     %d\n", menu->debug);
         break;
     case 0x1FF:
-        dispSystemInfo();
+        fn_80008924(&lbl_801FE530);
+        fn_8000B5C8();
+        fn_80008924("MEMORY : %d %d\n", fn_80007B64((s32)lbl_801A8760), fn_80007B18(lbl_801A8760));
+        fn_80008924("TASK   : %d\n", fn_8000865C());
+        fn_80008924("FCACHE : %d\n", fn_8000C738());
+        for (i = 0; i < 4; i++) {
+            fn_8000A130((char *)lbl_801A8C74[i]);
+        }
+        dispCalendarTime();
         break;
     default:
         return 1;
