@@ -928,6 +928,15 @@ static inline f32 sqrtf_800B86AC(f32 x) {
     return x;
 }
 
+static inline void dirToAngle(f32 *out, f32 *in) {
+    extern f32 lbl_802011F8;
+    extern f32 lbl_80201288;
+    f32 y = in[1];
+    out[1] = lbl_80201288 * (f32)fn_80006854(in[2], y);
+    out[0] = lbl_80201288 * (f32)fn_80006854(sqrtf_800B86AC(y * y + in[2] * in[2]), in[0]);
+    out[2] = lbl_802011F8;
+}
+
 void fn_800B86AC(char *arg0, char *arg1, s32 arg2, f32 *arg3) {
     extern void *fn_80017C74(char *, s32, s32, s32, LstHead *);
     extern f32 fn_80017730(LstHead *);
@@ -957,6 +966,7 @@ void fn_800B86AC(char *arg0, char *arg1, s32 arg2, f32 *arg3) {
     u32 flags;
     s32 a;
     s32 b;
+    f32 *tbl;
 
     if (*(u32 *)(arg0 + 0x104) != 0 && (*(u32 *)(arg1 + 4) & 0x40000000)) {
         flags = *(u32 *)(lbl_801FF778 + 0x120);
@@ -996,7 +1006,8 @@ void fn_800B86AC(char *arg0, char *arg1, s32 arg2, f32 *arg3) {
                     yi = (s32)(lbl_8020128C * v[1]);
                     a = (xi + 2) >> 2;
                     b = (yi + 2) >> 2;
-                    angleToDir(w, a, b);
+                    tbl = lbl_801FF46C;
+                    angleToDirTbl(w, tbl, a, b);
                     w[3] = v[3];
                     fn_800B0BC8(w, m, w);
                     w[0] *= k;
