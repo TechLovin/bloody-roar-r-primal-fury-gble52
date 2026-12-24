@@ -6,7 +6,6 @@ typedef struct O65 { u8 pad0[4]; u32 f4; u32 f8; u8 pad0C[0x18]; s32 f24; s32 f2
 /* per-character record: wins[n] counts the wins against character n */
 typedef struct CharRecord { u16 unk0[7]; u16 wins[18]; } CharRecord;
 /* text at lbl_80181170: line buffers, then the character names */
-typedef struct MenuText { u8 pad0[0x3260]; char *lines[57]; char *names[18]; } MenuText;
 typedef struct RecordText {
     u8 pad0[0x3260]; char *lines[3][19]; char *names[18]; u8 pad338C[0x3E2C - 0x338C];
     char titleFmt[0x28]; char rowFmt[0x28];
