@@ -147,8 +147,6 @@ static f32 splineLength80152800(f32 *p, f32 a, f32 b) {
     f32 step;
     f32 sum;
     f32 u;
-    f32 fa;
-    f32 fb;
     s32 j;
     step = (b - a) * 0.125f;
     u = a + step;
