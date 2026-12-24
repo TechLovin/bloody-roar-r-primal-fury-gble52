@@ -44,7 +44,8 @@ s32 fn_8012F1E4(u8 arg0, u8 arg1, u32 arg2) {
     s32 i;
     u32 addr;
     u32 t;
-    Fn8012F1E4Ent *e;
+    s32 flag;
+    s32 pad[3];
     lbl_801FFDFD = arg0;
     lbl_801FFDFC = arg1;
     lbl_801FFD90 = fn_801375C0();
@@ -83,7 +84,7 @@ s32 fn_8012F1E4(u8 arg0, u8 arg1, u32 arg2) {
                         V.p0[0x1D] = addr;
                         V.addr = addr;
                         addr += 0x40;
-                        fn_800F7DF8(V.p0);
+                        fn_800F7DF8(V.p0, 0xBA);
                         V.w24 = 0;
                         V.w28 = 0;
                         V.w2C = 0;
@@ -91,8 +92,8 @@ s32 fn_8012F1E4(u8 arg0, u8 arg1, u32 arg2) {
                         V.w34 = 0;
 #undef V
                     }
-                    e = lbl_801EFB48;
-                    for (i = 0; (u32)i < lbl_801FFDFC; i++, e++) {
+                    for (i = 0; (u32)i < lbl_801FFDFC; i++) {
+#define e (&lbl_801EFB48[i])
                         e->b50 = 0;
                         t = (u32)fn_80137DF8(0x36);
                         e->p0 = (u8 *)t;
@@ -114,8 +115,14 @@ s32 fn_8012F1E4(u8 arg0, u8 arg1, u32 arg2) {
                         e->w10 = e->w14 = e->w18 = 0;
                         e->w1C = e->w20 = e->w24 = 0;
                         DCFlushRangeNoSync(e->p0, 0x36);
+#undef e
                     }
-                    fn_8012F5A4(0, 1, arg2 != 0);
+                    if (arg2 != 0) {
+                        flag = 1;
+                    } else {
+                        flag = 0;
+                    }
+                    fn_8012F5A4(0, 1, flag);
                     t = (u32)fn_80137DF8(0x100);
                     lbl_801FFDB8 = t;
                     if (t == 0) return 0;
