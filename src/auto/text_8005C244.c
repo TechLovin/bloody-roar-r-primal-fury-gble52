@@ -2400,16 +2400,20 @@ typedef struct OptionMenuData {
 #define BAR_ALPHA(i) RT[0x1AC / 4 + (i)]
 
 /* Drops one row: everything below the middle moves up. */
-#define removeMenuRow() { \
-    s32 i; \
-    for (i = 5; i < 10; i++) { \
-        lbl_801AC7AC[i] = lbl_801AC7AC[i + 1]; \
-        lbl_801AC7D8[i] = lbl_801AC7D8[i + 1]; \
-        lbl_801AC804[i] = lbl_801AC804[i + 1]; \
-        lbl_801AC830[i] = lbl_801AC830[i + 1]; \
-        lbl_801AC85C[i] = lbl_801AC7AC[i + 1]; \
-    } \
-    lbl_801FF58C--; \
+#define MOVE_MENU_ROW_UP(i) \
+    lbl_801AC7AC[i] = lbl_801AC7AC[i + 1]; \
+    lbl_801AC7D8[i] = lbl_801AC7D8[i + 1]; \
+    lbl_801AC804[i] = lbl_801AC804[i + 1]; \
+    lbl_801AC830[i] = lbl_801AC830[i + 1]; \
+    lbl_801AC85C[i] = lbl_801AC7AC[i + 1]
+
+static inline void removeMenuRow(void) {
+    MOVE_MENU_ROW_UP(5);
+    MOVE_MENU_ROW_UP(6);
+    MOVE_MENU_ROW_UP(7);
+    MOVE_MENU_ROW_UP(8);
+    MOVE_MENU_ROW_UP(9);
+    lbl_801FF58C--;
 }
 
 s32 fn_80067748(void) {
