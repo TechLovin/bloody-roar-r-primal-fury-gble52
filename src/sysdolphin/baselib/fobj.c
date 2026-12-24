@@ -300,6 +300,12 @@ void FObjUpdateAnim(Fn145DDC *p, s32 arg1, void (*cb)(s32, u8, f32 *)) {
     }
     cb(arg1, p->id, &v);
 }
+#define HSD_ASSERT(line, cond) ((cond) ? ((void)0) : __assert("fobj.c", line, #cond))
+enum {
+    FOBJ_LOAD_DATA0 = 1,
+    FOBJ_LOAD_DATA = 2,
+    FOBJ_LOAD_WAIT = 3
+};
 static inline u32 FObjLoadWait(HSD_FObj *fobj) {
     u32 st = HSD_FObjGetState(fobj);
     u32 wait;
@@ -424,167 +430,49 @@ static inline u32 FObjLoadData(HSD_FObj *fobj) {
     return 0;
 }
 #pragma push
-void HSD_FObjInterpretAnim(void *arg0, s32 arg1, s32 arg2, f32 farg0) {
-    extern char lbl_801A6280[];
-    extern char lbl_801FF110;
-    extern f64 lbl_80201B98;
-    typedef struct {
-        u8 pad0[4];
-        u8 *cur;
-        u8 *base;
-        u32 size;
-        u8 flags;
-        u8 cmd;
-        u8 prev;
-        u8 pad13;
-        u8 m0;
-        u8 m1;
-        u16 cnt;
-        u8 pad18[2];
-        u16 dur;
-        f32 time;
-        f32 f20;
-        f32 f24;
-        f32 f28;
-        f32 f2C;
-    } N;
-    typedef void (*CB)(s32, u8, f32 *);
-    N *p = arg0;
-    char *str = lbl_801A6280;
-    f32 zero = lbl_80201B78;
-    f32 carry = lbl_80201B78;
-    u32 s;
-    s32 st;
-    s32 k;
-    u32 v;
-    s32 sh;
-    u8 b;
+void HSD_FObjInterpretAnim(void *arg0, s32 arg1, s32 arg2, f32 rate) {
+    typedef void (*UpdateFunc)(s32, u8, f32 *);
+    HSD_FObj *fobj = arg0;
+    f32 fterm = 0.0f;
+    u32 state;
 
-    if (p != NULL) {
-        s = HSD_FObjGetState(p);
-    } else {
-        s = 0;
+    state = fobj != NULL ? HSD_FObjGetState(fobj) : 0;
+    if (state == 0) {
+        return;
     }
-    if (s == 0) return;
-    p->time = p->time + farg0;
-    if (p->time < lbl_80201B98) return;
-    while (1) {
-        switch (s) {
+    fobj->time += rate;
+    if (fobj->time < 0.0) {
+        return;
+    }
+    for (;;) {
+        switch (state) {
         case 6:
-            p->time = p->time + carry;
-            if (p->flags & 0x40) {
-                p->prev = p->cmd;
-                p->flags &= ~0x40;
-                p->flags |= 0x80;
-                p->f20 = p->f24;
-            }
-            FObjUpdateAnim((void *)p, arg1, (CB)arg2);
+            fobj->time += fterm;
+            FObjLaunchKeyData(fobj);
+            FObjUpdateAnim((void *)fobj, arg1, (UpdateFunc)arg2);
             return;
-        default:
-            if ((u32)(p->cur - p->base) >= p->size) {
-                s = 6;
-                break;
-            }
-            p->prev = p->cmd;
-            if (p->cnt == 0) {
-                p->cmd = *p->cur & 0xF;
-                p->cnt = parsePackInfo(&p->cur);
-            }
-            p->cnt = p->cnt - 1;
-            switch (p->cmd) {
-            case 1:
-            case 2:
-                st = (p != NULL) ? (p->flags & 0xF) : 0;
-                k = ((u32)(st - 1) <= 1) ? 1 : 0;
-                if (k == 0) __assert(&lbl_801FF110, p->cmd == 1 ? 0x17F : 0x193, str + 0x18);
-                p->f20 = p->f24;
-                p->f24 = parseFloat(&p->cur, p->m0);
-                if (p->prev != 5) {
-                    p->f28 = p->f2C;
-                    p->f2C = zero;
-                }
-                s = (st == 1) ? 3 : 4;
-                if (p != NULL) p->flags = (p->flags & 0xF0) | (s & 0xF);
-                break;
-            case 3:
-                st = (p != NULL) ? (p->flags & 0xF) : 0;
-                k = ((u32)(st - 1) <= 1) ? 1 : 0;
-                if (k == 0) __assert(&lbl_801FF110, 0x1A7, str + 0x18);
-                p->f20 = p->f24;
-                p->f28 = p->f2C;
-                p->f24 = parseFloat(&p->cur, p->m0);
-                p->f2C = zero;
-                s = HSD_FObjSetState((u8 *)p, (st == 1) ? 3 : 4);
-                break;
-            case 4:
-                st = (p != NULL) ? (p->flags & 0xF) : 0;
-                k = ((u32)(st - 1) <= 1) ? 1 : 0;
-                if (k == 0) __assert(&lbl_801FF110, 0x1B9, str + 0x18);
-                p->f20 = p->f24;
-                p->f24 = parseFloat(&p->cur, p->m0);
-                p->f28 = p->f2C;
-                p->f2C = parseFloat(&p->cur, p->m1);
-                s = HSD_FObjSetState((u8 *)p, (st == 1) ? 3 : 4);
-                break;
-            case 5:
-                st = (p != NULL) ? (p->flags & 0xF) : 0;
-                k = ((u32)(st - 1) <= 1) ? 1 : 0;
-                if (k == 0) __assert(&lbl_801FF110, 0x1CC, str + 0x18);
-                p->f28 = p->f2C;
-                p->f2C = parseFloat(&p->cur, p->m1);
-                s = HSD_FObjGetState(p);
-                break;
-            case 6:
-                st = (p != NULL) ? (p->flags & 0xF) : 0;
-                k = ((u32)(st - 1) <= 1) ? 1 : 0;
-                if (k == 0) __assert(&lbl_801FF110, 0x1E9, str + 0x18);
-                FObjLaunchKeyData(p);
-                p->f24 = parseFloat(&p->cur, p->m0);
-                p->flags |= 0x40;
-                s = HSD_FObjSetState((u8 *)p, (st == 1) ? 3 : 4);
-                break;
-            default:
-                s = 0;
-                break;
-            }
+        case 1:
+        case 2:
+            state = FObjLoadData(fobj);
             break;
         case 3:
-            if (p->flags & 0x80) FObjUpdateAnim((void *)p, arg1, (CB)arg2);
-            st = (p != NULL) ? (p->flags & 0xF) : 0;
-            if (st != 3) __assert(&lbl_801FF110, 0x16C, str);
-            if ((u32)(p->cur - p->base) >= p->size) {
-                s = 6;
-                break;
+            if (fobj->flags & 0x80) {
+                FObjUpdateAnim((void *)fobj, arg1, (UpdateFunc)arg2);
             }
-            v = 0;
-            sh = 0;
-            do {
-                b = *p->cur++;
-                v |= (b & 0x7F) << sh;
-                sh += 7;
-            } while (b & 0x80);
-            p->dur = v;
-            p->flags |= 0x20;
-            if (p != NULL) p->flags = (p->flags & 0xF0) | 2;
-            s = 2;
+            state = FObjLoadWait(fobj);
             break;
         case 4:
-            if ((f32)p->dur <= p->time) {
-                s = 3;
-                carry = (f32)p->dur;
-                p->time = p->time - (f32)p->dur;
-                if (p != NULL) p->flags = (p->flags & 0xF0) | 3;
+            if (fobj->fterm <= fobj->time) {
+                fobj->time -= fobj->fterm;
+                fterm = fobj->fterm;
+                state = HSD_FObjSetState(fobj, 3);
                 break;
             }
-            FObjUpdateAnim((void *)p, arg1, (CB)arg2);
-            if (p != NULL) {
-                p->flags = (p->flags & 0xF0) | 5;
-                return;
-            }
+            FObjUpdateAnim((void *)fobj, arg1, (UpdateFunc)arg2);
+            HSD_FObjSetState(fobj, 5);
             return;
         case 5:
-            s = 4;
-            if (p != NULL) p->flags = (p->flags & 0xF0) | 4;
+            state = HSD_FObjSetState(fobj, 4);
             break;
         case 0:
             return;
