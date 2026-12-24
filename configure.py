@@ -394,7 +394,7 @@ config.libs = [
             Object(NonMatching, "auto/text_800E4388.c"),
             Object(NonMatching, "auto/text_800E7A18.c"),
             Object(NonMatching, "game/exhvqm4read.c"),
-            Object(NonMatching, "sysdolphin/baselib/dobj.c"),
+            Object(Matching, "sysdolphin/baselib/dobj.c"),
             Object(NonMatching, "sysdolphin/baselib/tobj.c"),
             Object(NonMatching, "sysdolphin/baselib/state.c"),
             Object(NonMatching, "sysdolphin/baselib/tev.c"),
