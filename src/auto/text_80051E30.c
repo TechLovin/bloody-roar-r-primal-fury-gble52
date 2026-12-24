@@ -916,7 +916,7 @@ s32 fn_80054CF8(void *arg0, MenuSprites *menu, s32 arg2) {
     case 10:
         p = menu->label[0];
         p->x = (x - p->w * 9) << 16;
-        MENU_SPRITE_ROW_(p, 0, ROW_T1);
+        MENU_SPRITE_ROW(p, 0);
         p->color0 = 0xFF802000;
         p->color1 = 0xFF8020FF;
         p->unk28 = 0x28;
@@ -961,7 +961,7 @@ s32 fn_80054CF8(void *arg0, MenuSprites *menu, s32 arg2) {
         }
         p = menu->label[1];
         p->x = (x - p->w * 9) << 16;
-        MENU_SPRITE_ROW_(p, 1, ROW_T1);
+        MENU_SPRITE_ROW(p, 1);
         p->color0 = color - 0xFF;
         p->color1 = color;
         p->unk28 = 0x28;
@@ -994,7 +994,7 @@ s32 fn_80054CF8(void *arg0, MenuSprites *menu, s32 arg2) {
         }
         p = menu->label[2];
         p->x = (x - p->w * 9) << 16;
-        MENU_SPRITE_ROW_(p, 2, ROW_T1);
+        MENU_SPRITE_ROW(p, 2);
         p->color0 = color - 0xFF;
         p->color1 = color;
         p->unk28 = 0x28;
@@ -1005,7 +1005,7 @@ s32 fn_80054CF8(void *arg0, MenuSprites *menu, s32 arg2) {
         right = 8 - left;
         p = menu->gauge[0];
         p->x = (x + p->w) << 16;
-        MENU_SPRITE_ROW_(p, 2, ROW_T1);
+        MENU_SPRITE_ROW(p, 2);
         p->color0 = color1 - 0xFF;
         p->color1 = color1;
         p->unk28 = 0x28;
@@ -1013,8 +1013,8 @@ s32 fn_80054CF8(void *arg0, MenuSprites *menu, s32 arg2) {
         p->text = ((s32 *)(b + 0x3C4))[left];
 
         p = menu->gauge[1];
-        p->x = (x + (p->w * left + p->w)) << 16;
-        MENU_SPRITE_ROW_(p, 2, ROW_T1);
+        p->x = (x + p->w * left + p->w) << 16;
+        MENU_SPRITE_ROW(p, 2);
         p->color0 = color2 - 0xFF;
         p->color1 = color2;
         p->unk28 = 0x28;
@@ -1027,7 +1027,7 @@ s32 fn_80054CF8(void *arg0, MenuSprites *menu, s32 arg2) {
         p = menu->gauge[0];
         p->text = ((s32 *)(b + 0x3C4))[left];
         p = menu->gauge[1];
-        p->x = (x + (p->w * left + p->w)) << 16;
+        p->x = (x + p->w * left + p->w) << 16;
         p->text = ((s32 *)(b + 0x3C4))[right];
         break;
     case 13:
@@ -1038,7 +1038,7 @@ s32 fn_80054CF8(void *arg0, MenuSprites *menu, s32 arg2) {
         }
         p = menu->label[3];
         p->x = (x - p->w * 9) << 16;
-        MENU_SPRITE_ROW_(p, 3, ROW_T1);
+        MENU_SPRITE_ROW(p, 3);
         p->color0 = color - 0xFF;
         p->color1 = color;
         p->unk28 = 0x28;
@@ -1057,16 +1057,16 @@ s32 fn_80054CF8(void *arg0, MenuSprites *menu, s32 arg2) {
         }
         p = menu->label[4];
         p->x = (x - p->w * 9) << 16;
-        MENU_SPRITE_ROW_(p, 4, ROW_T1);
+        MENU_SPRITE_ROW(p, 4);
         p->color0 = color - 0xFF;
         p->color1 = color;
         p->unk28 = 0x28;
         p->unk8 |= 4;
-        p->text = ((s32 *)(b + 0x334))[lbl_801AAFF8.f58];
+        p->text = ((s32 *)(b + 0x394))[lbl_801AAFF8.f58];
         break;
     case 4:
         p = menu->label[4];
-        p->text = ((s32 *)(b + 0x334))[lbl_801AAFF8.f58];
+        p->text = ((s32 *)(b + 0x394))[lbl_801AAFF8.f58];
         break;
     }
     return 0;
@@ -1782,6 +1782,8 @@ s32 fn_80057A80(A53DAC *obj, Par57A80 *par, s32 slot, s32 pad) {
     u8 *chars = (u8 *)lbl_80178B48;
     s32 sel, idx;
     Icon57A80 *icon;
+    Icon57A80 *name;
+    Icon57A80 *pick;
 
     if (par->unk148 & 1) {
         ring = lbl_801AC3B4;
@@ -1814,16 +1816,17 @@ s32 fn_80057A80(A53DAC *obj, Par57A80 *par, s32 slot, s32 pad) {
                     n--;
                     continue;
                 }
+                icon = par->left[idx];
                 if (par->unk148 & 1) {
-                    par->left[idx]->unk108.x = ring[n].x;
+                    icon->unk108.x = ring[n].x;
                 } else {
-                    par->left[idx]->unk108.x = -ring[n].x;
+                    icon->unk108.x = -ring[n].x;
                 }
-                par->left[idx]->unk108.y = ring[n].y;
-                par->left[idx]->unk108.z = ring[n].z;
-                par->left[idx]->unk60 = lbl_801AC660[n];
-                par->left[idx]->unk24 = par->left[idx]->unk28 = 10;
-                par->left[idx]->unk8 |= 0x1004;
+                icon->unk108.y = ring[n].y;
+                icon->unk108.z = ring[n].z;
+                icon->unk60 = lbl_801AC660[n];
+                icon->unk24 = icon->unk28 = 10;
+                icon->unk8 |= 0x1004;
             }
         } else {
             for (i = 0, n = 0; i < 19; i++, n++) {
@@ -1848,17 +1851,17 @@ s32 fn_80057A80(A53DAC *obj, Par57A80 *par, s32 slot, s32 pad) {
                 icon->unk8 |= 0x1004;
             }
         }
-        icon = par->name[0];
-        icon->unkE9 = chars[sel + 0x28];
-        icon->unkEA = chars[sel + 0x28];
+        name = par->name[0];
+        name->unkE9 = chars[sel + 0x28];
+        name->unkEA = chars[sel + 0x28];
         if (sel == 0x12) {
-            icon->unk4 |= 0x10000;
+            name->unk4 |= 0x10000;
         } else {
-            icon->unk4 &= ~0x10000;
+            name->unk4 &= ~0x10000;
         }
-        icon = par->leftPick[obj->f78[slot]];
+        pick = par->leftPick[obj->f78[slot]];
         if (!(par->unk148 & 0x10)) {
-            icon->unkE9 = chars[sel + 0x14];
+            pick->unkE9 = chars[sel + 0x14];
         }
         if (lbl_801AAFF8.f668[slot] != 0) {
             lbl_801AAFF8.f668[slot]->f128 |= 2;
@@ -1931,25 +1934,25 @@ s32 fn_80057A80(A53DAC *obj, Par57A80 *par, s32 slot, s32 pad) {
                 icon->unk8 |= 0x1004;
             }
         }
-        icon = par->name[1];
+        name = par->name[1];
         if (par->unk148 & 0x20) {
-            icon->unkE9 = icon->unkEA = 0x11;
-            icon->unk64 = 0x100;
-            icon->unk4C = 0x1800000;
+            name->unkE9 = name->unkEA = 0x11;
+            name->unk64 = 0x100;
+            name->unk4C = 0x1800000;
         } else {
-            icon->unkE9 = chars[sel];
-            icon->unkEA = chars[sel];
-            icon->unk64 = -0x100;
-            icon->unk4C = 0x2800000;
+            name->unkE9 = chars[sel];
+            name->unkEA = chars[sel];
+            name->unk64 = -0x100;
+            name->unk4C = 0x2800000;
         }
         if (sel == 0x12) {
-            icon->unk4 |= 0x10000;
+            name->unk4 |= 0x10000;
         } else {
-            icon->unk4 &= ~0x10000;
+            name->unk4 &= ~0x10000;
         }
-        icon = par->rightPick[obj->f78[slot]];
+        pick = par->rightPick[obj->f78[slot]];
         if (!(par->unk148 & 0x20)) {
-            icon->unkE9 = chars[sel + 0x14];
+            pick->unkE9 = chars[sel + 0x14];
         }
         if (lbl_801AAFF8.f668[slot] != 0) {
             lbl_801AAFF8.f668[slot]->f128 |= 2;
