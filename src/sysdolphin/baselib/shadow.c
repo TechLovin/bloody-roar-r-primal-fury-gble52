@@ -470,8 +470,6 @@ void HSD_ShadowSetActive(char *obj, s32 val) {
 }
 
 void HSD_ShadowAddObject(void **head, void *item) {
-    extern char lbl_801A7344[];
-    extern char lbl_801A7350[];
     void **p;
     if (head == NULL || item == NULL) {
         return;
