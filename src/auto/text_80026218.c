@@ -101,55 +101,6 @@ static inline void appendText80026(St80026 *s, char *buf) {
     }
 }
 
-static inline s32 dbgIsCurrent(u8 *arg0) {
-    extern St80026 lbl_801AB6B0;
-    u8 *p = *(u8 **)(*(u8 **)(arg0 + 0x10) + 0x38);
-    if ((lbl_801AB6B0.fC & 0x80) && p != 0 && lbl_801AB6B0.f8 == *(s32 *)(p + 4)) {
-        return 1;
-    }
-    return 0;
-}
-
-static inline s32 dbgFindEntry(u32 *arg0) {
-    extern St80026 lbl_801AB6B0;
-    extern s32 lbl_801FDE9C;
-    s32 i;
-    if (lbl_801FDE9C >= 0 && (lbl_801AB6B0.fC & 2)) {
-        lbl_801AB6B0.fC |= 4;
-        for (i = 0; i < lbl_801AB6B0.f18; i++) {
-            if ((u32)lbl_801AB6B0.w[0][i] == (u32)arg0) {
-                return i + 1;
-            }
-        }
-        return -1;
-    }
-    return 0;
-}
-
-static inline void dbgAppendText(char *buf) {
-    extern St80026 lbl_801AB6B0;
-    extern void strcat(u8 *, char *);
-    extern void strcpy(u8 *, char *);
-    if (lbl_801AB6B0.f520 < 0) {
-        lbl_801AB6B0.f520 = 0;
-        strcpy(lbl_801AB6B0.f524, buf);
-    } else {
-        strcat(lbl_801AB6B0.f524, buf);
-    }
-}
-
-static inline s32 dbgIsOpen(u32 *in10) {
-    extern St80026 lbl_801AB6B0;
-    if (!(*in10 & 0x200) || lbl_801AB6B0.f520 != 0) {
-        if (lbl_801AB6B0.f520 != 0) {
-            lbl_801AB6B0.f520--;
-        }
-        return 1;
-    }
-    lbl_801AB6B0.f520 = 10;
-    return 0;
-}
-
 s32 fn_800083E8(s32 n);
 typedef struct GSt { s32 pad0[4]; s32 f10; u8 pad14[0x40]; s32 f54; } GSt;
 extern GSt lbl_801AAFF8;
