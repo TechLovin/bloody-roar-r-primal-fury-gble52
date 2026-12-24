@@ -107,6 +107,23 @@ typedef struct S800B0598 {
     u8 c52;
     u8 c53;
 } S800B0598;
+
+static inline void initTextCtx(S800B0598 *ctx, s8 sx, s8 sy, u32 flags) {
+    ctx->a = 0;
+    ctx->b = 0;
+    ctx->flags = flags;
+    ctx->w = ctx->y = ctx->f30 = ctx->f34 = 0.0f;
+    ctx->i38 = 0;
+    ctx->i3C = 0;
+    ctx->i40 = 0;
+    ctx->i44 = 0;
+    ctx->i48 = 0;
+    ctx->c4C = sx;
+    ctx->c4D = sy;
+    ctx->c4E = 0;
+    ctx->c4F = 0;
+}
+
 extern f32 cos(f32);
 extern f32 sin(f32);
 
