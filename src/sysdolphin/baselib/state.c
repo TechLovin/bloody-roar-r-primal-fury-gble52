@@ -476,8 +476,23 @@ void _HSD_StateInvalidateRenderMode(void) {
     lbl_801FFE9E = 0xFF;
 }
 
+extern void _HSD_StateInvalidateColorChannel(void);
+extern void _HSD_StateInvalidateTevStage(void);
+extern void _HSD_StateInvalidateTevRegister(void);
+extern void _HSD_StateInvalidateTexCoordGen(void);
+
+struct { s32 mask; void (*fn)(void); } lbl_801A5AB0[] = {
+    { 0x01, _HSD_StateInvalidatePrimitive },
+    { 0x02, _HSD_StateInvalidateVtxAttr },
+    { 0x04, _HSD_StateInvalidateColorChannel },
+    { 0x08, _HSD_StateInvalidateTevStage },
+    { 0x10, _HSD_StateInvalidateTevRegister },
+    { 0x20, _HSD_StateInvalidateTexCoordGen },
+    { 0x40, _HSD_StateInvalidateRenderMode },
+    { 0, NULL },
+};
+
 void HSD_StateInvalidate(s32 arg0) {
-    extern struct { s32 mask; void (*fn)(void); } lbl_801A5AB0[];
     int i = 0;
     s32 m;
     while ((m = lbl_801A5AB0[i].mask) != 0) {
