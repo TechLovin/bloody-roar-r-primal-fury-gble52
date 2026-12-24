@@ -1529,18 +1529,9 @@ static inline f32 vec_normalize_len(V3_8014D028 *src, V3_8014D028 *dst) {
     return mag;
 }
 
-static inline f32 vec_rlength(V3_8014D028 *v) {
-    volatile f32 y;
-    f32 mag = lbl_80201BE8 / (lbl_80201C04 + PSVECDotProduct(v, v));
-    if (mag > lbl_80201BD8) {
-        f64 guess = __frsqrte((f64) mag);
-        guess = lbl_80201BF0 * guess * (lbl_80201C08 - guess * guess * mag);
-        guess = lbl_80201BF0 * guess * (lbl_80201C08 - guess * guess * mag);
-        guess = lbl_80201BF0 * guess * (lbl_80201C08 - guess * guess * mag);
-        y = (f32) (mag * guess);
-        mag = y;
-    }
-    return mag;
+static inline void vec_normalize_to(V3_8014D028 *src, V3_8014D028 *dst) {
+    f32 len = ik_rsqrtf(PSVECDotProduct(src, src));
+    PSVECScale(src, dst, len);
 }
 
 void resolveIKJoint1(void *arg0) {
@@ -1838,7 +1829,7 @@ void resolveIKJoint2(void *arg0) {
     }
     mtx_get_column(jobj->parent->mtx, 2, &zAxis);
     PSVECCrossProduct(&zAxis, &xAxis, &yAxis);
-    yLen = ik_rsqrtf(PSVECDotProduct(&yAxis, &yAxis));
+    yLen = vec_rlength(&yAxis);
     PSVECScale(&yAxis, &yAxis, yLen);
     PSVECCrossProduct(&xAxis, &yAxis, &zAxis);
     jobj->mtx[0][0] = xAxis.x * scale.x;
