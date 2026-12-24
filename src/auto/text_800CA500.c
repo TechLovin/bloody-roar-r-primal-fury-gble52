@@ -73,22 +73,6 @@ typedef struct FxOwner {
 } FxOwner;
 typedef u32 *(*FxOp)(FxOwner *, FxScript *, u32 *);
 
-extern void GObj_SetupGXLink(s32, void *, s32, s32);
-extern void fn_80012E54(void *, u32);
-/* GUESS: inlined in fn_800CBF98; index < 0 means every model */
-static inline void fxSetupGXLink(FxOwner *owner, s32 index, s32 link, s32 prio) {
-    s32 i = index;
-    s32 end;
-    if (index < 0) {
-        end = owner->modelCount;
-        i = 0;
-    } else {
-        end = i + 1;
-    }
-    for (; i < end; i++) {
-        GObj_SetupGXLink(owner->models[i]->link->gobj, (void *)fn_80012E54, link, prio);
-    }
-}
 
 
 extern s32 fn_80017E34(void *, s32, s32 *);
@@ -846,14 +830,11 @@ u32 *fn_800CBF98(FxOwner *a, FxScript *b, u32 *p) {
     extern u32 *fn_800CBD24(void *, u32 ***, u32 **, u32 *);
     extern s16 lbl_801AA1F8[];
     extern u32 HSD_Rand();
-    extern void GObj_SetupGXLink(s32, void *, s32, s32);
-    extern void fn_80012E54(void *, u32);
     s32 *x;
     s32 *y;
     u32 *r;
     u32 *q;
     s32 i, n, cnt, v, k;
-    u32 hi, lo;
 
     switch ((*p >> 16) & 0xFF) {
     case 0:
@@ -1022,18 +1003,7 @@ u32 *fn_800CBF98(FxOwner *a, FxScript *b, u32 *p) {
         break;
     case 24:
         r = fn_800CBBE4((s32 *)b, &x, p);
-        hi = (*r >> 16) & 0xFF;
-        lo = *r & 0xFF;
-        i = n = *x;
-        if (n < 0) {
-            n = a->modelCount;
-            i = 0;
-        } else {
-            n = i + 1;
-        }
-        for (; i < n; i++) {
-            GObj_SetupGXLink(a->models[i]->link->gobj, (void *)fn_80012E54, hi, lo);
-        }
+        fxSetupGXLink(a, *x, (*r >> 16) & 0xFF, *r & 0xFF);
         p = r + 1;
         break;
     case 25:
@@ -2132,6 +2102,7 @@ u32 *fn_800D80D4(u8 *arg0, u8 *arg1, u32 *arg2) {
     D8HitObj *obj = (D8HitObj *)arg0;
     s32 *a;
     s32 *b;
+    u32 kind;
     s32 n;
     u32 *r;
     u32 flags;
@@ -2139,7 +2110,8 @@ u32 *fn_800D80D4(u8 *arg0, u8 *arg1, u32 *arg2) {
     D4Vec *v;
     D4Vec *w;
 
-    switch ((arg2[0] >> 16) & 0xFF) {
+    kind = (arg2[0] >> 16) & 0xFF;
+    switch (kind) {
     case 0: {
         s32 i, end;
         s32 joint;
@@ -2156,7 +2128,7 @@ u32 *fn_800D80D4(u8 *arg0, u8 *arg1, u32 *arg2) {
         }
         for (; i < end; i++) {
             if (obj->slots[i]->hit == NULL) {
-                hit = (D8Hit *)fl_pop(lbl_801FF834);
+                hit = (D8Hit *)d8_hit_alloc(lbl_801FF834);
                 if (hit == NULL) {
                     return r + 2;
                 }
@@ -2208,6 +2180,7 @@ u32 *fn_800D80D4(u8 *arg0, u8 *arg1, u32 *arg2) {
         D8Fighter *atk;
         D8Fighter *def;
         u32 guard;
+        D8Face *face;
         s32 i;
         arg2 = fn_800CBD24(arg1, (u32 ***)&a, (u32 **)&b, arg2);
         arg2 = fn_800CBBE4((s32 *)arg1, &c, arg2);
@@ -2221,7 +2194,7 @@ u32 *fn_800D80D4(u8 *arg0, u8 *arg1, u32 *arg2) {
         }
         *(s32 *)(arg1 + 0x58) = 0;
         for (i = 0; i < def->unk148->count; i++) {
-            D8Face *face = &def->unk148->faces[i];
+            face = &def->unk148->faces[i];
             if (!(face->flags & 3) && fn_80017E34(atk->unk14C, (s32)def->unk148, (s32 *)face)) {
                 D4Vec mid;
                 D4Vec pos;
