@@ -115,6 +115,16 @@ s32 HSD_StateAssignTev(void);
 void HSD_SetupTevStage(S_8013D7D8 *);
 void hsdInitClassInfo(void *, void *, void *, void *, int, int);
 void HSD_AObjRemove(void *);
+static inline S9E0Src *lookupTextureAnim(s32 id, S9E0Src *texanim) {
+    S9E0Src *ta;
+    for (ta = texanim; ta != NULL; ta = ta->next) {
+        if (ta->f4 == id) {
+            return ta;
+        }
+    }
+    return NULL;
+}
+
 void HSD_TObjAddAnim(S9E0 *obj, S9E0Src *list) {
     S9E0Src *src;
     s32 i;
@@ -529,34 +539,32 @@ void HSD_TObjSetupTextureCoordGen(N8013A6DC *p) {
 }
 
 void HSD_TObjSetupVolatileTev(Node8013A978 *node) {
-    extern char lbl_801A54C0[];
-    Glob8013A978 *g = (Glob8013A978 *)lbl_801A54C0;
     for (; node != NULL; node = node->next) {
         if (node->fC == 0xFF) {
             continue;
         }
         if (node->f4C & 0x01000000) {
-            *(s32 *)(lbl_801A54C0 + 0x1E8) = HSD_StateAssignTev();
-            *(s32 *)(lbl_801A54C0 + 0x1EC) = node->fA4;
-            g->f1F0 = node->fC;
-            *(s32 *)(lbl_801A54C0 + 0x1F8) = 0;
-            *(s32 *)(lbl_801A54C0 + 0x21C) = 0;
-            *(u8 *)(lbl_801A54C0 + 0x214) = 0;
-            HSD_SetupTevStage((S_8013D7D8 *)&g->f1E0);
-            *(s32 *)(lbl_801A54C0 + 0x1E8) = HSD_StateAssignTev();
-            *(s32 *)(lbl_801A54C0 + 0x1EC) = node->fA4 + 1;
-            *(s32 *)(lbl_801A54C0 + 0x1F8) = 1;
-            *(s32 *)(lbl_801A54C0 + 0x21C) = 1;
-            *(u8 *)(lbl_801A54C0 + 0x214) = 1;
-            HSD_SetupTevStage((S_8013D7D8 *)&g->f1E0);
+            ((Glob8013A978 *)lbl_801A54C0)->f1E8 = HSD_StateAssignTev();
+            ((Glob8013A978 *)lbl_801A54C0)->f1EC = node->fA4;
+            ((Glob8013A978 *)lbl_801A54C0)->f1F0 = node->fC;
+            ((Glob8013A978 *)lbl_801A54C0)->f1F8 = 0;
+            ((Glob8013A978 *)lbl_801A54C0)->f21C = 0;
+            ((Glob8013A978 *)lbl_801A54C0)->f214 = 0;
+            HSD_SetupTevStage((S_8013D7D8 *)&((Glob8013A978 *)lbl_801A54C0)->f1E0);
+            ((Glob8013A978 *)lbl_801A54C0)->f1E8 = HSD_StateAssignTev();
+            ((Glob8013A978 *)lbl_801A54C0)->f1EC = node->fA4 + 1;
+            ((Glob8013A978 *)lbl_801A54C0)->f1F8 = 1;
+            ((Glob8013A978 *)lbl_801A54C0)->f21C = 1;
+            ((Glob8013A978 *)lbl_801A54C0)->f214 = 1;
+            HSD_SetupTevStage((S_8013D7D8 *)&((Glob8013A978 *)lbl_801A54C0)->f1E0);
         }
         if (node->f4C & 0x100) {
             Node8013A978 *n = node;
             while (n != NULL && (n->f4C & 0xF) == 3) {
-                g->f174 = HSD_StateAssignTev();
-                g->f178 = n->fA4;
-                g->f17C = n->fC;
-                HSD_SetupTevStage((S_8013D7D8 *)&g->f16C);
+                ((Glob8013A978 *)lbl_801A54C0)->f174 = HSD_StateAssignTev();
+                ((Glob8013A978 *)lbl_801A54C0)->f178 = n->fA4;
+                ((Glob8013A978 *)lbl_801A54C0)->f17C = n->fC;
+                HSD_SetupTevStage((S_8013D7D8 *)&((Glob8013A978 *)lbl_801A54C0)->f16C);
                 n = n->next;
             }
             return;
