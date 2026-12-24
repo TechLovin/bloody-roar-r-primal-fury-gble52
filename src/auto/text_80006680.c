@@ -33195,7 +33195,7 @@ extern f64 lbl_80200978;
 extern f64 lbl_802008A8;
 extern s32 fn_80049C80(u8 *arg0, u32 arg1);
 s32 fn_800498EC(char *arg0, s32 *arg1, f32 *arg2) {
-    Work498EC *work;
+    Fx498EC *work;
     s32 i;
     s32 n;
     void *t = fn_80008628((u32)fn_80049C80);
@@ -33205,7 +33205,7 @@ s32 fn_800498EC(char *arg0, s32 *arg1, f32 *arg2) {
         *(s32 *)((char *)t + 0x10) = 0x1E0;
         return -1;
     }
-    work = (Work498EC *)fn_80007F88(6, (void *)fn_80049C80, 0xD68);
+    work = (Fx498EC *)fn_80007F88(6, (void *)fn_80049C80, 0xD68);
     if (work == NULL) {
         return 0;
     }
@@ -33235,7 +33235,7 @@ s32 fn_800498EC(char *arg0, s32 *arg1, f32 *arg2) {
             f32 len;
 
             part->flags |= 4;
-            *(s32 *)&work->unk864[n] = 0;
+            work->unk868[n] = 0;
             entry = &work->entries[n];
             entry->flags = 4;
             entry->flags |= 0x800;
@@ -33257,27 +33257,27 @@ s32 fn_800498EC(char *arg0, s32 *arg1, f32 *arg2) {
             v.x *= 0.01f;
             v.y *= 0.01f;
             v.z *= 0.01f;
-            work->unkBDC[n].x = v.x;
-            work->unkBDC[n].y = v.y;
-            work->unkBDC[n].z = v.z;
+            work->unkBE8[n].x = v.x;
+            work->unkBE8[n].y = v.y;
+            work->unkBE8[n].z = v.z;
             if (len > 40.0) {
                 len = 40.0f;
             }
-            work->unkBDC[n].y = 0.0125 * len;
-            work->unk8E4[n] = -0.1f;
+            work->unkBE8[n].y = 0.0125 * len;
+            work->unk8E8[n] = -0.1f;
             part->pos.x = 0.0f;
             part->pos.y = 0.0f;
             part->pos.z = 0.0f;
             part->rot.x = 0.0f;
             part->rot.y = 0.0f;
             part->rot.z = 0.0f;
-            work->unk964[n] = 0.1f + (1.9f * (f32)(s32)fn_80159278()) / 65536.0f;
-            work->unk9E4[n] = 0.1f + (1.9f * (f32)(s32)fn_80159278()) / 65536.0f;
+            work->unk968[n] = 0.1f + (1.9f * (f32)(s32)fn_80159278()) / 65536.0f;
+            work->unk9E8[n] = 0.1f + (1.9f * (f32)(s32)fn_80159278()) / 65536.0f;
             if (fn_80159278() & 1) {
-                work->unk964[n] = -work->unk964[n];
+                work->unk968[n] = -work->unk968[n];
             }
             if (fn_80159278() & 1) {
-                work->unk9E4[n] = -work->unk9E4[n];
+                work->unk9E8[n] = -work->unk9E8[n];
             }
             part->flags |= 0x1C0;
             n++;
