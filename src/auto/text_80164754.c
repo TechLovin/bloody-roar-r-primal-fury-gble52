@@ -170,14 +170,11 @@ void fn_801648A8(void) {
                 break;
             }
             case 1: {
-                s32 sum = 0;
-                s32 i;
-                s32 cnt;
-                for (i = 0; (cnt = t->p[i].cnt) > 0; i++) {
-                    sum += cnt;
-                }
+                s32 sum = TotalCount801648A8(t);
                 if (sum > 0) {
                     f32 yy, x, x0;
+                    s32 i;
+                    s32 cnt;
                     if (col != 0) {
                         y = y - 0.5;
                         if (lbl_801FF3E8[3] != 0) {
@@ -188,9 +185,10 @@ void fn_801648A8(void) {
                     yy = 10.0f * y + 2.0f;
                     x = 0.0f;
                     for (i = 0; (cnt = t->p[i].cnt) > 0; i++) {
+                        f32 scale = 600.0f / (f32)sum;
                         x0 = x;
-                        fn_801644E8(*(Col801643D8 *)&t->p[i].val, x0, yy,
-                                    x += (600.0f / (f32)sum) * (f32)t->p[i].cnt, yy, (f32)cnt);
+                        x += scale * (f32)cnt;
+                        fn_801644E8(*(Col801643D8 *)&t->p[i].val, x0, yy, x, yy, (f32)t->p[i].cnt);
                     }
                     col = 0x3C;
                 }
