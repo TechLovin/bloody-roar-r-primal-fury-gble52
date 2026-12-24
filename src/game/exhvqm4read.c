@@ -9,7 +9,13 @@ static inline void cp8003F018(u32 n, void *src, void *dst) {
     memcpy(dst, src, n);
 }
 
-extern char lbl_801CC700[];
+/* Read thread, its stack and its two message queues with their buffers. */
+u8 lbl_801CA390[0x310];
+u8 lbl_801CA6A0[0x2000];
+char lbl_801CC6A0[0x20];
+void *lbl_801CC6C0[0x10];
+char lbl_801CC700[0x20];
+void *lbl_801CC720[0x10];
 s32 fn_800EB5F4(u8 *arg0, s32 arg1);
 void fn_8017795C(void *, s32 *, s32);
 void fn_80177E5C(void *, s32 *, s32, s32);
