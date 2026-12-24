@@ -100,18 +100,17 @@ s32 HSD_TExpGetType(s32 *arg0) {
 }
 
 void HSD_TExpRef(s32 *arg0, u8 arg1) {
-    s32 kind = HSD_TExpGetType(arg0);
-    switch (kind) {
+    switch (HSD_TExpGetType(arg0)) {
     case 1:
         if (arg1 == 1) {
-            arg0[2] = arg0[2] + 1;
+            arg0[2]++;
         } else {
-            arg0[5] = arg0[5] + 1;
+            arg0[5]++;
         }
-        break;
+        return;
     case 4:
         ((u8 *)arg0)[0x10]++;
-        break;
+        return;
     }
 }
 
