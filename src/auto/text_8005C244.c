@@ -3184,7 +3184,7 @@ s32 fn_80069984(S69984Obj *o) {
 s32 fn_80069DF4(u8 *arg0, s32 arg1) {
     Menu69DF4 *b = (Menu69DF4 *)(arg0 + 0xAC);
     Item60 *f;
-    s32 i;
+    int i;
     switch (arg1) {
     case 1:
         for (i = 0; i < 23; i++) {
@@ -3203,55 +3203,34 @@ s32 fn_80069DF4(u8 *arg0, s32 arg1) {
         f->f24 = 0x14;
         f->f8 |= 0x2000000;
         f->f4 &= 0xFFFEFFFF;
-        f = b->items[1];
-        f->f64 = 0x12;
-        f->f6C = 0x12;
-        f->f4C = 0x200000;
-        f->f54 = (-(f->f6C * 4)) << 16;
-        f->f50 = f->f4C;
-        f->f58 = 0x980000;
-        f->f24 = 0x14;
-        f->f8 |= 0x2000000;
-        f->f4 &= 0xFFFEFFFF;
-        if (b->sel134 == 1) {
-            f->f5C = 0xFF8020FF;
-        } else {
-            f->f5C = 0x808080FF;
-        }
-        f = b->items[2];
-        f->f64 = 0x12;
-        f->f6C = 0x12;
-        f->f4C = 0x200000;
-        f->f54 = (-(f->f6C * 4)) << 16;
-        f->f50 = f->f4C;
-        f->f58 = 0x1000000;
-        f->f24 = 0x14;
-        f->f8 |= 0x2000000;
-        f->f4 &= 0xFFFEFFFF;
-        if (b->sel134 == 2) {
-            f->f5C = 0xFF8020FF;
-        } else {
-            f->f5C = 0x808080FF;
+        for (i = 1; i < 3; i++) {
+            f = b->items[i];
+            f->f64 = 0x12;
+            f->f6C = 0x12;
+            f->f4C = 0x200000;
+            f->f54 = (-(f->f6C * 4)) << 16;
+            f->f50 = f->f4C;
+            f->f58 = (i * 0x68 + 0x30) << 16;
+            f->f24 = 0x14;
+            f->f8 |= 0x2000000;
+            f->f4 &= 0xFFFEFFFF;
+            if (i == b->sel134) {
+                f->f5C = 0xFF8020FF;
+            } else {
+                f->f5C = 0x808080FF;
+            }
         }
         fn_8005D61C(arg0, 0, 8, 0);
         fn_8005E2F4(arg0, 0, 1, 0);
         break;
     case 0:
-        f = b->items[0];
-        f->f50 = f->f4C;
-        f->f58 = (-(f->f6C * 4)) << 16;
-        f->f24 = 0x14;
-        f->f8 |= 0x2000000;
-        f = b->items[1];
-        f->f50 = f->f4C;
-        f->f58 = (-(f->f6C * 4)) << 16;
-        f->f24 = 0x14;
-        f->f8 |= 0x2000000;
-        f = b->items[2];
-        f->f50 = f->f4C;
-        f->f58 = (-(f->f6C * 4)) << 16;
-        f->f24 = 0x14;
-        f->f8 |= 0x2000000;
+        for (i = 0; i < 3; i++) {
+            f = b->items[i];
+            f->f50 = f->f4C;
+            f->f58 = (-(f->f6C * 4)) << 16;
+            f->f24 = 0x14;
+            f->f8 |= 0x2000000;
+        }
         break;
     }
     *(s32 *)(arg0 + 0xA0) = 0x14;
