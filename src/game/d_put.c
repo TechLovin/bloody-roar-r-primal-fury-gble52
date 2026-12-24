@@ -4501,36 +4501,21 @@ void fn_800AE328(u8 *arg0, void *arg1) {
     }
 }
 
-static inline void effDraw3(u8 *node, void *mtx, u8 prev) {
-    void fn_800AD608(void *, void *, u8);
-    u16 *tex = (u16 *)(node + 0x26);
-    effXluBegin(tex, node);
-    fn_800AD608(node, mtx, prev);
-    effXluEnd(tex, node);
-}
-
-static inline void effDraw4(u8 *node, void *mtx, u8 prev) {
-    void fn_800ADC38(void *, void *, u8);
-    u16 *tex = (u16 *)(node + 0x16);
-    effXluBegin(tex, node);
-    fn_800ADC38(node, mtx, prev);
-    effXluEnd(tex, node);
-}
-
-static inline void effDraw5(u8 *node, void *mtx, u8 prev) {
-    void fn_800ADECC(void *, void *, u8);
-    u16 *tex = (u16 *)(node + 0x16);
-    effXluBegin(tex, node);
-    fn_800ADECC(node, mtx, prev);
-    effXluEnd(tex, node);
-}
-
-static inline void effDraw7(u8 *node, void *mtx, u8 prev) {
-    void fn_800AE328(void *, void *, u8);
-    u16 *tex = (u16 *)(node + 0x26);
-    effXluBegin(tex, node);
-    fn_800AE328(node, mtx, prev);
-    effXluEnd(tex, node);
+static inline void effDrawLine(u8 *node, void *mtx, u8 prev) {
+    void fn_800A497C(s32, s32, s32, s32, s32);
+    void GXLoadPosMtxImm(void *, s32);
+    if (!effIsLine(prev)) {
+        fn_800A497C(0, 0, 0, 0, 0);
+        GXLoadPosMtxImm(mtx, 0);
+        GXSetLineWidth(node[7], 5);
+        GXBegin(0xA8, 0, 2);
+    }
+    GXPosition3f32_(*(f32 *)(node + 8), *(f32 *)(node + 0xC), *(f32 *)(node + 0x10));
+    GXWGFifoF.u32 = *(u32 *)(node + 0x20);
+    GXTexCoord2f32_(0.0f, 0.0f);
+    GXPosition3f32_(*(f32 *)(node + 0x14), *(f32 *)(node + 0x18), *(f32 *)(node + 0x1C));
+    GXWGFifoF.u32 = *(u32 *)(node + 0x24);
+    GXTexCoord2f32_(0.0f, 0.0f);
 }
 
 void fn_800AE6FC(u8 *arg0, u32 arg1) {
