@@ -361,6 +361,90 @@ void fn_80042DA8(s32 arg0, f32 farg0, f32 farg1) {
     }
 }
 
+typedef struct CamVec { f32 x, y, z; } CamVec;
+typedef struct Camera430E8 {
+    u32 flags;
+    u8 pad4[0x3C];
+    s32 roll;
+    u8 pad44[0x50];
+    s32 fov;
+    u8 pad98[0xC];
+    CamVec eye;
+    CamVec at;
+} Camera430E8;
+typedef struct CamPad {
+    u8 pad0[0xC];
+    f32 stickX; f32 stickY;
+    f32 triggerL; f32 triggerR;
+    u8 pad1C[8];
+    u32 buttons;
+    u8 pad28[0x18];
+} CamPad;
+
+#define CAM_PADS ((CamPad *)lbl_801A8C74)
+
+static inline void camGetDir(Camera430E8 *cam, CamVec *dir) {
+    PSVECSubtract((s32)&cam->at, &cam->eye, dir);
+    PSVECNormalize(dir, dir);
+}
+
+static inline f32 camGetDistance(Camera430E8 *cam) {
+    CamVec d;
+    PSVECSubtract((s32)&cam->at, &cam->eye, &d);
+    return PSVECMag(&d);
+}
+
+static inline void camGetRight(Camera430E8 *cam, CamVec *right) {
+    void PSVECCrossProduct(void *, void *, void *);
+    CamVec up;
+    CamVec dir;
+    camGetDir(cam, &dir);
+    fn_80042988((s32)cam, &up);
+    PSVECCrossProduct(&up, &dir, right);
+    PSVECNormalize(right, right);
+}
+
+/* Field of view in degrees. */
+static inline f32 camGetFov(Camera430E8 *cam) {
+    return 0.0054931640625f * (f32)(cam->fov / 2);
+}
+
+/* Height of the view at the point looked at. */
+static inline f32 camGetViewHeight(Camera430E8 *cam) {
+    f32 tanf(f32);
+    f32 dist = camGetDistance(cam);
+    return 2.0f * (dist * tanf(0.017453292f * camGetFov(cam) * 0.5f));
+}
+
+/* Move the eye towards the point looked at. */
+static inline void camDolly(Camera430E8 *cam, f32 amount) {
+    CamVec dir;
+    if (0.0f != amount) {
+        camGetDir(cam, &dir);
+        PSVECScale(&dir, &dir, camGetDistance(cam) * (1.0f - 0.1f * amount));
+        PSVECSubtract((s32)&cam->at, &dir, &cam->eye);
+    }
+}
+
+/* Move the eye and the point looked at sideways and up. */
+static inline void camPan(Camera430E8 *cam, f32 x, f32 y) {
+    void PSVECAdd(void *, void *, void *);
+    CamVec right;
+    CamVec up;
+    f32 scale;
+    if (0.0f != x || 0.0f != y) {
+        camGetRight(cam, &right);
+        fn_80042988((s32)cam, &up);
+        scale = 0.03f * camGetViewHeight(cam);
+        PSVECScale(&right, &right, scale * -x);
+        PSVECScale(&up, &up, scale * y);
+        PSVECAdd(&cam->at, &right, &cam->at);
+        PSVECAdd(&cam->at, &up, &cam->at);
+        PSVECAdd(&cam->eye, &right, &cam->eye);
+        PSVECAdd(&cam->eye, &up, &cam->eye);
+    }
+}
+
 #pragma push
 #pragma opt_common_subs off
 void fn_800430E8(s32 arg0) {
