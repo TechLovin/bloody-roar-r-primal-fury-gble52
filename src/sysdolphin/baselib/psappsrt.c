@@ -96,7 +96,7 @@ PoolObj *psAddGeneratorAppSRT(s8 arg0, s16 arg1) {
         v = 0.0f;
         p->unk8 = p->unkC = p->unk10 = v;
         p->unk14 = p->unk18 = p->unk1C = v;
-        p->unk24 = p->unk28 = p->unk2C = lbl_80202004;
+        p->unk24 = p->unk28 = p->unk2C = 1.0f;
         p->unk9C = 0;
         p->unkA2 = 0;
         p->unk4 = 0;
