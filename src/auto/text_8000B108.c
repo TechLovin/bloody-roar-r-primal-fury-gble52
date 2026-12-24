@@ -383,23 +383,23 @@ s32 fn_8000B8F0(void) {
     return lbl_801FF4A0;
 }
 
-u32 fn_8000B8F8(s32 arg0, s32 arg1) {
+s32 fn_8000B8F8(s32 arg0, s32 arg1) {
     extern void fn_8000B310(const char *, ...);
-    extern u32 fn_8000B9A4(s32, s32);
-    extern u32 fn_8000C844(s32, s32);
-    extern u32 fn_8000CEC0(s32, s32);
-    extern u32 fn_8000E5AC(s32, s32);
+    extern s32 fn_8000B9A4(s32, s32);
+    extern s32 fn_8000C844(s32, s32);
+    extern void *fn_8000CEC0(s32, s32);
+    extern void *fn_8000E5AC(s32, s32);
     extern char lbl_8017BA34[];
     extern s16 lbl_801FF4A0;
-    u32 r;
+    void *entry;
 
-    r = fn_8000E5AC(arg0, arg1);
-    if (r != 0) {
-        return r;
+    entry = fn_8000E5AC(arg0, arg1);
+    if (entry != NULL) {
+        return (s32)entry;
     }
-    r = fn_8000CEC0(arg0, arg1);
-    if (r != 0) {
-        return r;
+    entry = fn_8000CEC0(arg0, arg1);
+    if (entry != NULL) {
+        return (s32)entry;
     }
     switch (lbl_801FF4A0) {
     case 0:
@@ -626,8 +626,7 @@ s32 fn_8000BD58(s32 arg0) {
     if (buf == 0) {
         return 0;
     }
-    buf = loadFileTo(arg0, buf);
-    return buf;
+    return fn_8000B8F8(arg0, buf), buf;
 }
 
 s32 fn_8000BE30(char *arg0) {
