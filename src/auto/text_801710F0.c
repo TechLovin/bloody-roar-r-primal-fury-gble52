@@ -1795,15 +1795,17 @@ static inline s32 getBit(BitReader *r) {
     u32 result;
     s32 bit = r->bits;
     if (bit < 0) {
-        value = *r->ptr++;
+        u32 *ptr = r->ptr;
         bit = 31;
+        r->ptr = ptr + 1;
+        value = *ptr;
         r->cache = value;
     } else {
         value = r->cache;
     }
-    result = value >> bit;
+    result = (value >> bit) & 1;
     r->bits = bit - 1;
-    return result & 1;
+    return result;
 }
 
 static inline void decodeRun(BitReader *r, s32 *count) {
