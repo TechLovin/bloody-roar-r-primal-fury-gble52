@@ -63372,6 +63372,22 @@ void fn_800B848C(u8 *arg0, B8288Ent *arg1, s32 arg2) {
     }
 }
 
+static inline f32 sqrtf_800B86AC(f32 x) {
+    extern f32 lbl_802011F8;
+    extern f64 lbl_80201290;
+    extern f64 lbl_80201298;
+    volatile f32 y;
+    f64 r;
+    if (!(x > lbl_802011F8)) {
+        return x;
+    }
+    r = __frsqrte(x);
+    r = lbl_80201290 * r * -(((f64)x * (r * r)) - lbl_80201298);
+    r = lbl_80201290 * r * -(((f64)x * (r * r)) - lbl_80201298);
+    r = lbl_80201290 * r * -(((f64)x * (r * r)) - lbl_80201298);
+    y = (f32)((f64)x * r);
+    return y;
+}
 void fn_800B86AC(char *arg0, char *arg1, s32 arg2, f32 *arg3) {
     extern void *fn_80017C74(char *, s32, s32, s32, LstHead *);
     extern f32 fn_80017730(LstHead *);
