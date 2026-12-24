@@ -737,27 +737,26 @@ void fn_800915B8(F915Obj *obj) {
     extern void HSD_StateInvalidate();
     extern void *HSD_CObjGetCurrent();
     extern void HSD_CObjGetViewingMtx();
-    f32 sp74[3][4];
-    char sp68[12];
-    char sp48[0x20];
-    f32 sp18[3][4];
-    s32 sp14;
-    char *base = lbl_80188DE0;
-    ((f32 *)base)[0] = (f32)obj->a->f4 / 20.0f;
-    ((f32 *)base)[1] = (f32)obj->a->f6 / 10.0f;
-    ((f32 *)base)[2] = -((f32)obj->a->f4 / 20.0f);
-    ((f32 *)base)[3] = (f32)obj->a->f6 / 10.0f;
-    ((f32 *)base)[4] = -((f32)obj->a->f4 / 20.0f);
-    ((f32 *)base)[5] = 0.0f;
-    ((f32 *)base)[6] = (f32)obj->a->f4 / 20.0f;
-    ((f32 *)base)[7] = 0.0f;
-    HSD_CObjGetViewingMtx(HSD_CObjGetCurrent(), sp74);
-    GXLoadPosMtxImm(sp74, 0);
+    f32 vmtx[3][4];
+    char tlut[12];
+    char tex[0x20];
+    f32 tmtx[3][4];
+
+    put_vtx[0][0] = (f32)obj->a->f4 / 20.0f;
+    put_vtx[0][1] = (f32)obj->a->f6 / 10.0f;
+    put_vtx[1][0] = -((f32)obj->a->f4 / 20.0f);
+    put_vtx[1][1] = (f32)obj->a->f6 / 10.0f;
+    put_vtx[2][0] = -((f32)obj->a->f4 / 20.0f);
+    put_vtx[2][1] = 0.0f;
+    put_vtx[3][0] = (f32)obj->a->f4 / 20.0f;
+    put_vtx[3][1] = 0.0f;
+    HSD_CObjGetViewingMtx(HSD_CObjGetCurrent(), vmtx);
+    GXLoadPosMtxImm(vmtx, 0);
     GXSetCurrentMtx(0);
     GXSetCullMode(0);
     GXClearVtxDesc();
-    GXSetArray(9, (f32 *)base, 8);
-    GXSetArray(0xD, (f32 *)base + 8, 8);
+    GXSetArray(9, put_vtx, 8);
+    GXSetArray(0xD, put_tex, 8);
     GXSetVtxDesc(9, 2);
     GXSetVtxDesc(0xD, 2);
     GXSetVtxAttrFmt(0, 9, 0, 4, 0);
@@ -771,27 +770,26 @@ void fn_800915B8(F915Obj *obj) {
     GXSetTevAlphaOp(0, 0, 0, 0, 0, 0);
     GXSetTevColorIn(0, 0xF, 2, 8, 0xF);
     GXSetTevAlphaIn(0, 7, 6, 4, 7);
-    sp14 = lbl_801FEAF0;
-    GXSetTevColor(1, &sp14);
+    GXSetTevColor(1, *(TevColor915 *)&lbl_801FEAF0);
     GXSetZMode(1, 7, 0);
-    PSMTXIdentity(sp18);
-    GXLoadTexMtxImm(sp18, 0x1E, 1);
+    PSMTXIdentity(tmtx);
+    GXLoadTexMtxImm(tmtx, 0x1E, 1);
     GXSetTexCoordGen2(0, 1, 4, 0x1E, 0, 0x7D);
     switch (obj->a->f8) {
     case 8: case 9:
-        GXInitTlutObj(sp68, obj->b->f0, obj->b->f4, obj->b->fC);
-        GXLoadTlut(sp68, obj->b->f8);
-        GXInitTexObjCI(sp48, obj->a->f0, obj->a->f4, obj->a->f6, obj->a->f8, 0, 0, 0, 0);
+        GXInitTlutObj(tlut, obj->b->f0, obj->b->f4, obj->b->fC);
+        GXLoadTlut(tlut, obj->b->f8);
+        GXInitTexObjCI(tex, obj->a->f0, obj->a->f4, obj->a->f6, obj->a->f8, 0, 0, 0, 0);
         break;
     case 0: case 1: case 2: case 3: case 4: case 5: case 6: case 14:
-        GXInitTexObj(sp48, obj->a->f0, obj->a->f4, obj->a->f6, obj->a->f8, 0, 0, 0);
+        GXInitTexObj(tex, obj->a->f0, obj->a->f4, obj->a->f6, *(u32 *)&obj->a->f8, 0, 0, 0);
         break;
     default:
-        __assert(base + 0x70, 0x77, &lbl_801FEAF4);
+        __assert("ochi_put.c", 0x77, &lbl_801FEAF4);
         break;
     }
-    GXLoadTexObj(sp48, 0);
-    GXCallDisplayList(base + 0x40, 0x20);
+    GXLoadTexObj(tex, 0);
+    GXCallDisplayList(put_dlist, 0x20);
     HSD_StateInvalidate(-1);
 }
 
