@@ -587,7 +587,6 @@ void HSD_LObjSetupInit(u8 *cobj) {
     extern void setup_point_lightobj(void *, void *);
     extern void setup_spot_lightobj(void *, void *);
     extern s32 HSD_Index2LightID(u32);
-    HSD_LObj **active_lights = (HSD_LObj **)lbl_801F99D0;
     void *vmtx = cobj + 0x54;
     int num = 0;
     LightList *list;
@@ -599,7 +598,7 @@ void HSD_LObjSetupInit(u8 *cobj) {
     lbl_801FFEF4 = 0;
     lbl_801FFEF8 = 0;
     for (i = 0; i < 9; i++) {
-        active_lights[i] = NULL;
+        lbl_801F99D0[i] = NULL;
     }
     lbl_801FFEE8 = 0;
     for (list = lbl_801FFEE4; num < 8 && list != NULL; list = list->next) {
@@ -610,7 +609,7 @@ void HSD_LObjSetupInit(u8 *cobj) {
             if (diff_spec == 0) {
                 continue;
             }
-            activate_light(active_lights, lobj);
+            activate_light(lbl_801F99D0, lobj);
             num = lbl_801FFEE8;
             lobj->spec_id = 0;
             switch (type) {
@@ -633,29 +632,24 @@ void HSD_LObjSetupInit(u8 *cobj) {
             }
         }
     }
-    if (get_active_by_id(active_lights, 0x100) == NULL) {
+    if (get_active_by_id(lbl_801F99D0, 0x100) == NULL) {
         for (; list != NULL; list = list->next) {
             HSD_LObj *lobj = list->data;
-            if (lobj != NULL && !(lobj->flags & 0x20)) {
-                u32 diff_spec = lobj->flags & 0x14;
-                u32 type = lobj->flags & 3;
-                if (type == 0 && diff_spec != 0) {
-                    activate_light(active_lights, lobj);
-                    break;
-                }
+            if (lobj != NULL && !(lobj->flags & 0x20) && (lobj->flags & 3) == 0 && (lobj->flags & 0x14)) {
+                activate_light(lbl_801F99D0, lobj);
+                break;
             }
         }
     }
     nb_active = lbl_801FFEE8;
     for (i = 0; num < 8 && i < nb_active; i++) {
-        HSD_LObj *lobj = get_active_by_index(active_lights, i);
+        HSD_LObj *lobj = get_active_by_index(lbl_801F99D0, i);
         if (lobj != NULL && (lobj->flags & 8) && (lobj->flags & 0x14)) {
-            s32 spec_id = HSD_Index2LightID(num++);
-            setup_spec_lightobj(lobj, vmtx, spec_id);
+            setup_spec_lightobj(lobj, vmtx, HSD_Index2LightID(num++));
         }
     }
     for (i = 0; i < nb_active; i++) {
-        HSD_LObj *lobj = get_active_by_index(active_lights, i);
+        HSD_LObj *lobj = get_active_by_index(lbl_801F99D0, i);
         if (lobj != NULL) {
             HSD_LObjSetup(lobj, lobj->color, lobj->shininess);
         }
@@ -1034,12 +1028,6 @@ s32 HSD_LObjGetInterestWObj(void *arg0) {
     }
     return 0;
 }
-static inline void HSD_LObjSetPositionWObj(Dst142200 *lobj, RcObj142200 *wobj) {
-    REL_SET2(lobj, objA, wobj);
-}
-static inline void HSD_LObjSetInterestWObj(Dst142200 *lobj, RcObj142200 *wobj) {
-    REL_SET2(lobj, objB, wobj);
-}
 static inline void HSD_LObjSetAttnA(Dst142200 *lobj, f32 a0, f32 a1, f32 a2) {
     if (lobj != NULL) {
         lobj->f20 = a0;
@@ -1065,6 +1053,8 @@ s32 LObjLoad(Dst142200 *self, Src142200 *src) {
     extern void *HSD_WObjLoadDesc(s32);
     extern void HSD_Panic(void *, s32, void *);
     extern void OSReport(const char *, ...);
+    RcObj142200 *n;
+    f32 *s;
 
     HSD_LObjSetColor(self, &src->i0C);
     HSD_LObjSetFlags(self, src->flags);
@@ -1072,26 +1062,35 @@ s32 LObjLoad(Dst142200 *self, Src142200 *src) {
     case 0:
         break;
     case 1:
-        HSD_LObjSetPositionWObj(self, HSD_WObjLoadDesc(src->i10));
+        n = HSD_WObjLoadDesc(src->i10);
+        REL_SET2(self, objA, n);
         break;
     case 2:
-        HSD_LObjSetPositionWObj(self, HSD_WObjLoadDesc(src->i10));
+        n = HSD_WObjLoadDesc(src->i10);
+        REL_SET2(self, objA, n);
         if (src->flagsA & 1) {
             HSD_LObjSetFlags(self, 0x40);
-            HSD_LObjSetAttnK(self, src->vals[3], src->vals[4], src->vals[5]);
+            s = src->vals;
+            HSD_LObjSetAttnK(self, s[3], s[4], s[5]);
         } else {
-            HSD_LObjSetDistAttn(self, src->vals[1], src->vals[0], ((s32 *)src->vals)[2]);
+            s = src->vals;
+            HSD_LObjSetDistAttn(self, s[1], s[0], ((s32 *)s)[2]);
         }
         break;
     case 3:
-        HSD_LObjSetPositionWObj(self, HSD_WObjLoadDesc(src->i10));
-        HSD_LObjSetInterestWObj(self, HSD_WObjLoadDesc(src->i14));
+        n = HSD_WObjLoadDesc(src->i10);
+        REL_SET2(self, objA, n);
+        n = HSD_WObjLoadDesc(src->i14);
+        REL_SET2(self, objB, n);
         if (src->flagsA != 0) {
             HSD_LObjSetFlags(self, 0x40);
-            HSD_LObjSetAttn(self, src->vals[0], src->vals[1], src->vals[2], src->vals[3], src->vals[4], src->vals[5]);
+            s = src->vals;
+            HSD_LObjSetAttn(self, s[0], s[1], s[2], s[3], s[4], s[5]);
         } else {
-            HSD_LObjSetDistAttn(self, src->vals[3], src->vals[2], ((s32 *)src->vals)[4]);
-            HSD_LObjSetSpot(self, src->vals[0], ((s32 *)src->vals)[1]);
+            s = src->vals;
+            HSD_LObjSetDistAttn(self, s[3], s[2], ((s32 *)s)[4]);
+            s = src->vals;
+            HSD_LObjSetSpot(self, s[0], ((s32 *)s)[1]);
         }
         break;
     default:
