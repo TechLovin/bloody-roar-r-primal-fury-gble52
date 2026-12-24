@@ -66,10 +66,12 @@ extern void* __OSSetInterruptHandler(s16, void*);
 extern s32 strlen(char *);
 extern volatile u32 __PIRegs[] : 0xCC003000;
 static inline s32 IsChannelOpened(s32 chID) {
+    Slot801D1120 *info;
     if (chID <= 0 || chID >= 0x10) {
         lbl_801FFC08 = 0xE;
     } else {
-        if (lbl_801D1120[chID].unk2 & 2) {
+        info = &lbl_801D1120[chID];
+        if (info->unk2 & 2) {
             return 1;
         }
         return 0;
@@ -442,17 +444,20 @@ s32 NotifyCompulsorily(s32 arg0, s32 arg1, s32 arg2) {
 }
 #pragma pop
 s32 WaitAMinute(u32 arg0, s32 *arg1, s32 arg2) {
+    u32 ticksPerSec;
     u32 start = OSGetTick();
-    u32 elapsed;
 
-    while (*arg1 != arg2) {
-        elapsed = OSGetTick() - start;
-        if (elapsed & 0x80000000) {
-            elapsed = (0x80000000 - start) + OSGetTick();
-        }
-        if (elapsed / (*(u32 *)0x800000F8 / 4) >= arg0) {
-            return 0;
-        }
+    goto init;
+loop:
+    if (GetElapsedTicks(start) / ticksPerSec >= arg0) {
+        return 0;
+    }
+    goto check;
+init:
+    ticksPerSec = *(u32 *)0x800000F8 / 4;
+check:
+    if (*arg1 != arg2) {
+        goto loop;
     }
     return 1;
 }
@@ -764,8 +769,9 @@ void MCCExit(void) {
         lbl_801FFC08 = 1;
     } else {
         for (i = 1; i < 0x10; i++) {
-            if (IsChannelOpened(i)) {
-                MCCClose(i);
+            s32 chID = i;
+            if (IsChannelOpened(chID)) {
+                MCCClose(chID);
             }
         }
         lbl_801FFC08 = 0;
