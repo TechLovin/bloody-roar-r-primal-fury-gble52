@@ -630,43 +630,20 @@ s32 fn_8000BD58(s32 arg0) {
     return buf;
 }
 
-s32 fn_8000BE30(char *arg0) {
-    extern void fn_8000B310(const char *, ...);
-    extern u32 fn_8000B9A4(char *, s32);
-    extern u32 fn_8000C844(char *, s32);
-    extern u32 fn_8000CEC0(char *, s32);
-    extern u32 fn_8000E5AC(char *, s32);
+s32 fn_8000BE30(s32 arg0) {
     extern s32 fn_8000C010();
     extern s32 HSD_AudioMalloc();
-    extern char lbl_8017BA34[];
-    extern s16 lbl_801FF4A0;
-    s32 r;
+    s32 buf;
 
     if (fn_8000C010() == 0) {
         return 0;
     }
-    r = HSD_AudioMalloc();
-    if (r == 0) {
+    buf = HSD_AudioMalloc();
+    if (buf == 0) {
         return 0;
     }
-    if (fn_8000E5AC(arg0, r) != 0) {
-        return r;
-    }
-    if (fn_8000CEC0(arg0, r) != 0) {
-        return r;
-    }
-    switch (lbl_801FF4A0) {
-    case 0:
-        fn_8000B9A4(arg0, r);
-        break;
-    case 1:
-        fn_8000C844(arg0, r);
-        break;
-    default:
-        fn_8000B310(lbl_8017BA34);
-        break;
-    }
-    return r;
+    fn_8000B8F8(arg0, buf);
+    return buf;
 }
 
 s32 fn_8000BF08(s32 arg0) {
