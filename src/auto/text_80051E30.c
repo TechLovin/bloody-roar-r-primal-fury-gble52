@@ -1757,7 +1757,7 @@ s32 fn_80057A80(void *a0, void *a1, s32 slot, s32 pad) {
     fn_800083E8(0x40000);
     return 0;
 }
-#pragma pop
+
 void fn_80058130(void *arg0, void *arg1, s32 arg2) {
 }
 
