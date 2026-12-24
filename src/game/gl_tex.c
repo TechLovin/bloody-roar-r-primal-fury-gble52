@@ -71,10 +71,7 @@ s32 fn_8001A544(u32 fmt, s32 w, s32 h) {
 }
 
 void fn_8001A5DC(GlTexTable *table, s32 no, s32 img, s32 pal, s32 arg4) {
-    u32 fmt = table->image[no]->fmt;
-    s32 width = table->image[no]->width;
-    s32 height = table->image[no]->height;
-    s32 size = fn_8001A544(fmt, width, height);
+    s32 size = fn_8001A544(table->image[no]->fmt, table->image[no]->width, table->image[no]->height);
 
     fn_80008924("tex %x numTexGroup %d\n", table, table->num);
     fn_80008924("GroupNo %3d %x\n", no, table->image[no]);
