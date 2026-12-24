@@ -557,6 +557,20 @@ void fn_8014EF50(s32 arg0, s32 arg1) {
     lbl_801FFF48 = arg1;
 }
 
+static inline BOOL HSD_JObjHasDObj(O8014EF5C *o) {
+    if (o->flags & 0x4020) {
+        return FALSE;
+    }
+    return TRUE;
+}
+
+static inline BOOL HSD_JObjHasPtcl(O8014EF5C *o) {
+    if (o->flags & 0x20) {
+        return TRUE;
+    }
+    return FALSE;
+}
+
 void HSD_JObjDisp(O8014EF5C *o) {
     extern void HSD_JObjDispDObj(void *);
     extern void (*lbl_801FFF40)(s32, u32, u32, void *);
