@@ -286,11 +286,11 @@ s32 fn_80048C78(ShardOwner *owner, ShardParam *param, s32 type) {
             entry->w = 4.0f;
             getMtxPos((f32 *)(bone + 0x44), &v);
             subVec(&v, (ShardVec *)&base);
-            len = PSVECMag(&v);
+            len = getVecLength(&v);
             work->vel[n].x = 0.0f;
             work->vel[n].y = 0.0f;
             work->vel[n].z = 0.0f;
-            len = limitDist(len, 30.0f);
+            len = limitShardDist(len);
             initShardVel(work, n, type, len);
             work->gravity[n] = -(0.05 + (0.5 / 30.0) * (30.0 - len));
             work->rotX[n] = 2.0f + (3.0f * (f32)(s32)HSD_Rand()) / 65536.0f;
