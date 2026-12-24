@@ -227,6 +227,13 @@ static inline void unpackHalves4(s32 *v, u32 *entry) {
     v[3] = (s16)entry[1];
 }
 
+static inline void copyValues4(s32 *dst, s32 *src) {
+    s32 i;
+    for (i = 0; i < 4; i++) {
+        dst[i] = src[i];
+    }
+}
+
 static inline void packHalves4(u32 *entry, s32 *v) {
     entry[0] = (v[0] << 16) | (u16)v[1];
     entry[1] = (v[2] << 16) | (u16)v[3];
@@ -1295,10 +1302,7 @@ void fn_800288C4(u8 *arg0, void *arg1, u32 *arg2) {
     f = lbl_8017D658;
     if (isCurrent80026(s, arg0)) {
         arg2 = fn_8006CC18(arg0, arg1, &tmp, arg2);
-        v[0] = (s16)(arg2[0] >> 16);
-        v[1] = (s16)arg2[0];
-        v[2] = (s16)(arg2[1] >> 16);
-        v[3] = (s16)arg2[1];
+        unpackHalves4(v, arg2);
         fn_800263C0();
         if (editState.fC & 0x30) {
             sprintf(buf, f + 0x500, v[0], v[1], v[2], v[3]);
@@ -1312,10 +1316,9 @@ void fn_800288C4(u8 *arg0, void *arg1, u32 *arg2) {
             }
         } else {
             vp = v;
-            orig[0] = v[0];
-            orig[1] = v[1];
-            orig[2] = v[2];
-            orig[3] = v[3];
+            for (i = 0; i < 4; i++) {
+                orig[i] = v[i];
+            }
             sel = 0;
             e = editAddEntry(arg2);
             in10 = &lbl_801A8C34[10];
@@ -1330,8 +1333,7 @@ void fn_800288C4(u8 *arg0, void *arg1, u32 *arg2) {
                         } else {
                             vp[sel]++;
                         }
-                        arg2[0] = (v[0] << 16) | (u16)v[1];
-                        arg2[1] = (v[2] << 16) | (u16)v[3];
+                        packHalves4(arg2, v);
                         e[0x420] |= 1;
                     }
                 } else if (*in10 & 1) {
@@ -1345,12 +1347,10 @@ void fn_800288C4(u8 *arg0, void *arg1, u32 *arg2) {
                         sel = 0;
                     }
                 } else if (*in10 & 0x800) {
-                    v[0] = orig[0];
-                    v[1] = orig[1];
-                    v[2] = orig[2];
-                    v[3] = orig[3];
-                    arg2[0] = (v[0] << 16) | (u16)v[1];
-                    arg2[1] = (v[2] << 16) | (u16)v[3];
+                    for (i = 0; i < 4; i++) {
+                        v[i] = orig[i];
+                    }
+                    packHalves4(arg2, v);
                     e[0x420] &= ~1;
                 }
                 if (e[0x420] & 1) {
