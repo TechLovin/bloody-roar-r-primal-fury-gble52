@@ -153,11 +153,17 @@ u32 *fn_80078A50(void *a0, u8 *a1, u32 *p) {
         p = fn_8006CC18(a0, a1, &a, p);
         fn_800A7268((s8)*a);
         break;
-    case 5:
+    case 5: {
+        s32 *dst;
+        s32 *src;
         p = fn_8006CDC0(a0, a1, &a, &b, p);
-        fn_800A72F0((*(s32 **)(a1 + 0x5C))[1], (u32)a, (*(s32 **)(a1 + 0x5C))[0], (u32)b);
+        t = *(s32 **)(a1 + 0x5C);
+        dst = a;
+        src = b;
+        fn_800A72F0(t[1], (u32)dst, t[0], (u32)src);
         *(s32 **)(a1 + 0x5C) += 2;
         break;
+    }
     case 6:
         p = fn_8006CC18(a0, a1, &a, p);
         fn_800A73DC(*a);
