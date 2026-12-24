@@ -207,6 +207,12 @@ static inline f32 randRange_E4C50(f32 hi, f32 lo) {
     return lo + ((hi - lo) * (f32)(s32)HSD_Rand()) / 65536.0f;
 }
 
+/* Random value between hi * ratio and hi. */
+static inline f32 randScaled_E4C50(f32 hi, f32 ratio) {
+    f32 lo = hi * ratio;
+    return lo + ((hi - lo) * (f32)(s32)HSD_Rand()) / 65536.0f;
+}
+
 /* Random value from 0 up to 1. */
 static inline f32 randf_E4C50(void) {
     return (f32)(s32)HSD_Rand() / 65536.0f;
@@ -453,17 +459,27 @@ void *fn_800E4768(void *p0, void *p1, void *p2) {
     extern void PSMTXMultVecSR(void *, void *, void *);
     extern void fn_800E4BEC(void *);
     extern void **lbl_801FF850;
+    extern void **lbl_801FF854;
     u8 *owner = p0;
     Bolt *parent = p1;
     BoltParam *param = p2;
+    void **ent;
     Bolt *bolt;
-    BoltPoint *pt;
+    BoltPoint *point;
+    s32 i;
     BoltPoint *prev;
     BoltPoint *first;
     BoltVec dir;
     s32 max;
+    BoltPoint *pt;
 
-    bolt = poolAlloc_E4768(lbl_801FF850);
+    ent = *lbl_801FF850;
+    if (ent == NULL) {
+        bolt = NULL;
+    } else {
+        *lbl_801FF850 = *ent;
+        bolt = (Bolt *)(ent + 1);
+    }
     if (bolt == NULL) {
         return NULL;
     }
@@ -481,7 +497,9 @@ void *fn_800E4768(void *p0, void *p1, void *p2) {
     bolt->listPrev = (BoltPoint *)&bolt->list;
     bolt->points = (BoltPoint *)&bolt->list;
     if (parent == NULL) {
-        max = randInt_E4768(param->max / 2, param->max);
+        s32 hi = param->max;
+        s32 lo = hi / 2;
+        max = lo + ((hi - lo) * (u16)HSD_Rand()) / 65536;
         if (max < 2) {
             max = 2;
         }
@@ -490,38 +508,93 @@ void *fn_800E4768(void *p0, void *p1, void *p2) {
         bolt->param.unk8 = param->unk8;
         bolt->param.length = param->length;
         bolt->param.branchRate = param->branchRate;
-        if (!allocPoints_E4768(bolt)) {
+        for (i = 0; i < bolt->param.max; i++) {
+            void **pool = lbl_801FF854;
+            void **e = *pool;
+            if (e == NULL) {
+                point = NULL;
+            } else {
+                *pool = *e;
+                point = (BoltPoint *)(e + 1);
+            }
+            if (point == NULL) {
+                bolt->param.max = i;
+                break;
+            }
+            bolt->points->prev = point;
+            point->self = point;
+            point->prev = (BoltPoint *)&bolt->list;
+            point->next = bolt->points;
+            bolt->points = point;
+        }
+        if (i < 2) {
             fn_800E4BEC(bolt);
             return NULL;
         }
         first = bolt->points->self;
-        vecCopy_E4768((BoltVec *)(owner + 0x60), &first->pos);
+        first->pos.x = *(f32 *)(owner + 0x60);
+        first->pos.y = *(f32 *)(owner + 0x64);
+        first->pos.z = *(f32 *)(owner + 0x68);
         bolt->param.count = 1;
         fn_800C56D0((f32 *)bolt->mtx, (f32 *)(owner + 0x6C));
-        fn_800C540C((f32 *)&dir, randInt_E4768(*(s32 *)(owner + 0x78), *(s32 *)(owner + 0x7C)), randInt_E4768(0, 0x10000));
+        {
+            s32 ang = (s32)(HSD_Rand() << 16) / 65536;
+            s32 min = *(s32 *)(owner + 0x78);
+            fn_800C540C(&dir.x, min + ((*(s32 *)(owner + 0x7C) - min) * (u16)HSD_Rand()) / 65536, ang);
+        }
         PSMTXMultVecSR(bolt->mtx, &dir, &dir);
-        fn_800C56D0((f32 *)bolt->mtx, (f32 *)&dir);
+        fn_800C56D0((f32 *)bolt->mtx, &dir.x);
     } else {
-        max = randInt_E4768(param->max / 4, param->max / 2);
+        s32 hi = param->max;
+        s32 lo = hi / 4;
+        f32 range, length, rangeLo, lengthLo;
+        max = lo + ((hi / 2 - lo) * (u16)HSD_Rand()) / 65536;
         if (max < 2) {
             max = 2;
         }
         bolt->param.max = max;
         bolt->param.step = param->step;
-        bolt->param.unk8 = randRange_E4C50(param->unk8, param->unk8 * 0.25f);
-        bolt->param.length = randRange_E4C50(param->length, param->length * 0.25f);
+        range = param->unk8;
+        rangeLo = range * 0.25f;
+        bolt->param.unk8 = randRange_E4C50(range, rangeLo);
+        length = param->length;
+        lengthLo = length * 0.25f;
+        bolt->param.length = randRange_E4C50(length, lengthLo);
         bolt->param.branchRate = 0.6f * param->branchRate;
-        if (!allocPoints_E4768(bolt)) {
+        for (i = 0; i < bolt->param.max; i++) {
+            void **pool = lbl_801FF854;
+            void **e = *pool;
+            if (e == NULL) {
+                point = NULL;
+            } else {
+                *pool = *e;
+                point = (BoltPoint *)(e + 1);
+            }
+            if (point == NULL) {
+                bolt->param.max = i;
+                break;
+            }
+            bolt->points->prev = point;
+            point->self = point;
+            point->prev = (BoltPoint *)&bolt->list;
+            point->next = bolt->points;
+            bolt->points = point;
+        }
+        if (i < 2) {
             fn_800E4BEC(bolt);
             return NULL;
         }
         pt = parent->points;
         advancePoints_E4C50(&pt, &prev, param->count - 1);
         first = bolt->points->self;
-        vecCopy_E4768(&pt->self->pos, &first->pos);
+        first->pos.x = pt->self->pos.x;
+        first->pos.y = pt->self->pos.y;
+        first->pos.z = pt->self->pos.z;
         bolt->param.count = 1;
-        vecSub_E4768(&first->pos, &prev->pos, &dir);
-        fn_800C56D0((f32 *)bolt->mtx, (f32 *)&dir);
+        dir.x = first->pos.x - prev->pos.x;
+        dir.y = first->pos.y - prev->pos.y;
+        dir.z = first->pos.z - prev->pos.z;
+        fn_800C56D0((f32 *)bolt->mtx, &dir.x);
     }
     return bolt;
 }
