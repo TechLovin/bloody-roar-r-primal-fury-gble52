@@ -840,17 +840,16 @@ static inline void *HSD_RvalueAlloc(void) {
     return n;
 }
 
-static inline O155 *loadRvalue(void *arg0) {
-    E155 *desc = arg0;
+static inline O155 *loadRvalue(u32 *desc) {
     O155 *list = NULL;
     O155 **p = &list;
 
     if (desc == NULL) {
         return NULL;
     }
-    for (; desc->id != 0; desc++) {
+    for (; desc[1] != 0; desc += 2) {
         *p = HSD_RvalueAlloc();
-        (*p)->a = desc->a;
+        (*p)->a = desc[0];
         p = &(*p)->next;
     }
     return list;
@@ -864,22 +863,25 @@ void expLoadDesc(void **arg0, void **arg1) {
         } else {
             arg0[0] = (void *)dummy_func;
         }
-        arg0[1] = loadRvalue((u32 *)arg1[1]);
+        arg0[1] = loadRvalue(arg1[1]);
         arg0[2] = (void *)-1;
     }
 }
 
 void bcexpLoadDesc(void *arg0, void *arg1) {
-    memset(arg0, 0, 0x10);
-    if (arg1 != NULL) {
-        if (*(u32 *)arg1 != 0) {
-            *(u32 *)arg0 = *(u32 *)arg1;
+    u32 *exp = arg0;
+    u32 *desc = arg1;
+
+    memset(exp, 0, 0x10);
+    if (desc != NULL) {
+        if (desc[0] != 0) {
+            exp[0] = desc[0];
         } else {
-            *(u32 *)arg0 = 0;
+            exp[0] = 0;
         }
-        *(void **)((char *)arg0 + 4) = loadRvalue(*(u32 **)((char *)arg1 + 4));
-        *(s32 *)((char *)arg0 + 8) = -1;
-        *(u8 *)((char *)arg0 + 0xC) = 1;
+        exp[1] = (u32)loadRvalue((u32 *)desc[1]);
+        exp[2] = -1;
+        *(u8 *)&exp[3] = 1;
     }
 }
 
