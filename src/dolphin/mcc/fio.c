@@ -324,6 +324,13 @@ s32 FIOFclose(s32 arg0) {
     }
     return 0;
 }
+s32 fioPacketRead(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
+static inline s32 fioReadRemain(s32 handle, u32 buffer, u32 *remain) {
+    s32 result = fioPacketRead(handle, buffer, *remain, 0);
+
+    *remain -= result;
+    return result;
+}
 s32 FIOFread(s32 arg0, void *arg1, u32 arg2) {
     extern u8 lbl_801FFC34;
     extern s32 lbl_801FFC3C;
