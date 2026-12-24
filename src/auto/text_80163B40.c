@@ -8,12 +8,6 @@ extern u8 lbl_801A7DD0[][13];
 typedef union { u8 u8; u16 u16; u32 u32; f32 f32; } GXWGPipeF;
 extern volatile GXWGPipeF GXWGFifoF : 0xCC008000;
 
-#define GXPos163_(X, Y) do { f32 _px = (X); f32 _py = (Y); \
-    GXWGFifoF.f32 = _px; GXWGFifoF.f32 = _py; } while (0)
-
-#define GXCol163_(R, G, B, A) do { u8 _r, _g, _b, _a; _a = (A); _b = (B); _g = (G); _r = (R); \
-    GXWGFifoF.u8 = _r; GXWGFifoF.u8 = _g; GXWGFifoF.u8 = _b; GXWGFifoF.u8 = _a; } while (0)
-
 static inline void GXColor4u8_163(u8 r, u8 g, u8 b, u8 a) {
     GXWGFifoF.u8 = r;
     GXWGFifoF.u8 = g;
