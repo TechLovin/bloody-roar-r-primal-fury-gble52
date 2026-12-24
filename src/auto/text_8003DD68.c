@@ -1064,9 +1064,7 @@ s32 fn_8003FFD4(void) {
 
 void fn_80040014(PlSt *a, s32 arg1) {
     GMode *g = (GMode *)&lbl_801AAFF8;
-    StageTbl *t = &lbl_8017F0A0;
     PadSt *pad;
-    s16 *p;
     s32 i;
     if (g->f10 != 4 && g->f10 != 7 && g->f68C != 0) {
         if (((PadSys *)lbl_801AA12C)->f28 & 1) {
@@ -1092,130 +1090,118 @@ void fn_80040014(PlSt *a, s32 arg1) {
         }
     }
     if (g->f10 == 2) {
-        fn_80040E70(t->a, 7, 0);
-        fn_80040E70(t->b, 8, 0);
+        fn_80040E70(sTbl_8017F0A0, 7, 0);
+        fn_80040E70(sTbl_8017F0B0, 8, 0);
         switch (a->fA) {
         case 1: case 2: case 12:
-            p = t->a;
             for (i = 0; i < g->f40; i++) {
                 if (i == g->f40 - 1) {
                     a->ent[i].f4 = 8;
                 } else {
-                    a->ent[i].f4 = p[i];
+                    a->ent[i].f4 = sTbl_8017F0A0[i];
                 }
             }
             break;
         case 7:
-            p = t->b;
             for (i = 0; i < g->f40; i++) {
                 if (i == g->f40 - 1) {
                     a->ent[i].f4 = 9;
                 } else {
-                    a->ent[i].f4 = p[i];
+                    a->ent[i].f4 = sTbl_8017F0B0[i];
                 }
             }
             break;
         case 4: case 13: case 15:
-            p = t->a;
             for (i = 0; i < g->f40; i++) {
                 if (i == g->f40 - 1) {
                     a->ent[i].f4 = 10;
                 } else if (i == g->f40 - 2) {
                     a->ent[i].f4 = 8;
                 } else {
-                    a->ent[i].f4 = p[i];
+                    a->ent[i].f4 = sTbl_8017F0A0[i];
                 }
             }
             break;
         case 0: case 3: case 5: case 6: case 8: case 9: case 10: case 11: case 14: case 16: case 17:
         default:
-            p = t->a;
             for (i = 0; i < g->f40; i++) {
                 if (i == g->f40 - 1) {
                     a->ent[i].f4 = 9;
                 } else if (i == g->f40 - 2) {
                     a->ent[i].f4 = 8;
                 } else {
-                    a->ent[i].f4 = p[i];
+                    a->ent[i].f4 = sTbl_8017F0A0[i];
                 }
             }
             break;
         }
-        fn_80040E70(t->c, 12, 0);
-        a->f16C = t->c[11];
+        fn_80040E70(sTbl_8017F0C0, 12, 0);
+        a->f16C = sTbl_8017F0C0[11];
         a->ent[0].flags |= 1;
         a->ent[g->f40 - 2].flags |= 2;
         a->ent[g->f40 - 1].flags |= 6;
         switch (a->fA) {
         case 1:
-            fn_80040E70(t->f, 11, 0);
-            a->f16C = t->f[10];
-            p = t->f;
+            fn_80040E70(sTbl_8017F114, 11, 0);
+            a->f16C = sTbl_8017F114[10];
             for (i = 0; i < g->f40; i++) {
-                a->ent[i].f6 = p[i];
+                a->ent[i].f6 = sTbl_8017F114[i];
             }
             a->ent[g->f40 - 2].f6 = 7;
             a->ent[g->f40 - 1].f6 = 10;
             break;
         case 2:
-            fn_80040E70(t->g, 11, 0);
-            a->f16C = t->g[10];
-            p = t->g;
+            fn_80040E70(sTbl_8017F12C, 11, 0);
+            a->f16C = sTbl_8017F12C[10];
             for (i = 0; i < g->f40; i++) {
-                a->ent[i].f6 = p[i];
+                a->ent[i].f6 = sTbl_8017F12C[i];
             }
             a->ent[g->f40 - 2].f6 = 7;
             a->ent[g->f40 - 1].f6 = 17;
             break;
         case 3:
-            fn_80040E70(t->h, 11, 0);
-            a->f16C = t->h[10];
-            p = t->h;
+            fn_80040E70(sTbl_8017F144, 11, 0);
+            a->f16C = sTbl_8017F144[10];
             for (i = 0; i < g->f40; i++) {
-                a->ent[i].f6 = p[i];
+                a->ent[i].f6 = sTbl_8017F144[i];
             }
             a->ent[g->f40 - 2].f6 = 7;
             a->ent[g->f40 - 1].f6 = 13;
             break;
         case 8:
-            fn_80040E70(t->i, 11, 0);
-            a->f16C = t->i[10];
-            p = t->i;
+            fn_80040E70(sTbl_8017F15C, 11, 0);
+            a->f16C = sTbl_8017F15C[10];
             for (i = 0; i < g->f40; i++) {
-                a->ent[i].f6 = p[i];
+                a->ent[i].f6 = sTbl_8017F15C[i];
             }
             a->ent[g->f40 - 2].f6 = 7;
             a->ent[g->f40 - 1].f6 = 6;
             break;
         case 7:
-            p = t->c;
             for (i = 0; i < g->f40; i++) {
-                a->ent[i].f6 = p[i];
+                a->ent[i].f6 = sTbl_8017F0C0[i];
             }
             a->ent[g->f40 - 1].f6 = 4;
             a->ent[g->f40 - 2].flags &= ~2;
             break;
         case 4: case 13: case 15:
-            p = t->c;
             for (i = 0; i < g->f40; i++) {
-                a->ent[i].f6 = p[i];
+                a->ent[i].f6 = sTbl_8017F0C0[i];
             }
             a->ent[g->f40 - 2].f6 = 7;
             a->ent[g->f40 - 1].f6 = 15;
             break;
         case 9:
-            p = t->c;
             for (i = 0; i < g->f40; i++) {
-                a->ent[i].f6 = p[i];
+                a->ent[i].f6 = sTbl_8017F0C0[i];
             }
             a->ent[g->f40 - 2].f6 = 7;
             a->ent[g->f40 - 1].f6 = 15;
             break;
         case 0: case 5: case 6: case 10: case 11: case 12: case 14: case 16: case 17:
         default:
-            p = t->c;
             for (i = 0; i < g->f40; i++) {
-                a->ent[i].f6 = p[i];
+                a->ent[i].f6 = sTbl_8017F0C0[i];
             }
             a->ent[g->f40 - 2].f6 = 7;
             a->ent[g->f40 - 1].f6 = 4;
