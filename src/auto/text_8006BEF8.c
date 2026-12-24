@@ -145,10 +145,10 @@ s32 fn_8006BEF8(void)
     }
     if (in & 1) {
         s16 *cp = (s16 *)((u8 *)lbl_801AA12C + 0x58);
-        s32 next = *cp;
-        b = *cp;
+        s32 next;
+        b = next = *cp;
         if (next >= 0) {
-            *cp = next + 1;
+            (*cp)++;
             switch (b) {
             case 0: *(u32 *)((u8 *)lbl_801AA12C + 0x2c) |= 1; break;
             case 1: *(u32 *)((u8 *)lbl_801AA12C + 0x2c) |= 2; break;
