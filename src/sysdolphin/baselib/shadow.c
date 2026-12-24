@@ -192,7 +192,7 @@ void HSD_ShadowInit(void *arg0) {
     extern char lbl_801FF318;
     u8 *t;
     if (arg0 == NULL) {
-        __assert(lbl_801A7218, 0xF5, &lbl_801FF318);
+        __assert("shadow.c", 0xF5, "shadow");
     }
     t = *(u8 **)(*(u8 **)((u8 *)arg0 + 8) + 0x58);
     GXSetTexCopySrc(0, 0, *(u16 *)(t + 4), *(u16 *)(t + 6));
