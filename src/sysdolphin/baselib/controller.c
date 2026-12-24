@@ -347,6 +347,7 @@ void HSD_PadRenewMasterStatus(void) {
     s32 flags;
     int i;
     s32 en;
+    s32 pad[2];
     en = OSDisableInterrupts();
     if (h->filled != 0) {
         src = h->buf[h->head].e;
