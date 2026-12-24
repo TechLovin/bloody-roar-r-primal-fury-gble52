@@ -1176,6 +1176,8 @@ typedef struct {
     u8 data[0x880];
 } Buf800F;
 extern s32 lbl_801CDDF8[];
+typedef struct EvQ8 { s32 a; s32 b; s32 c; } EvQ8;
+typedef struct EvQ { s32 lock; s32 count; s32 head; EvQ8 ev[2]; s32 next; } EvQ;
 #pragma peephole reset
 s32 TRKInitializeEventQueue(void) {
     fn_800F381C(lbl_801CDDF8);
@@ -1889,7 +1891,6 @@ void fn_800F22E8(Buf800F *arg0) {
 }
 
 #pragma peephole off
-#pragma scheduling on
 void fn_800F246C(Buf800F *arg0) {
     s32 r;
     u8 sp8[32];
@@ -1921,7 +1922,6 @@ void fn_800F246C(Buf800F *arg0) {
     }
     fn_800F2194((s32)arg0);
 }
-#pragma scheduling reset
 #pragma peephole reset
 extern s32 fn_800F4340(u8 *arg0);
 #pragma push
@@ -12666,10 +12666,11 @@ void fn_8010886C(s32 arg0, u32 arg1) {
     extern u32 lbl_801FFB24;
     extern u32 lbl_801FFB28;
     extern u32 lbl_801FFB30;
-    u32 pad[2];
-    u32 sp[3];
+    u32 sp[4];
+    u32 pad[1];
+    s32 c;
     if ((arg1 & 0xF) == 0) {
-        s32 c = lbl_801FEF78;
+        c = lbl_801FEF78;
         lbl_801FFB24 |= 0x80000000U >> c;
         fn_80100B00(c, sp);
         fn_80100894(c, lbl_801FEF80 | 0x400000);
@@ -18057,7 +18058,7 @@ u8 fn_801146EC(void) {
     return lbl_801FFC08;
 }
 
-#pragma scheduling on
+#pragma scheduling off
 s32 fn_801146F4(s32 arg0, u32 arg1) {
     extern s32 lbl_801FFC0C;
     extern s32 fn_801137A0(void *);
@@ -18109,8 +18110,7 @@ extern s32 fn_801137A0(void *);
 extern s32 fn_80113B80(s32, s32, s32);
 extern s32 fn_801147C4(s32, s32 *);
 extern s32 lbl_801FFC0C;
-#pragma push
-#pragma peephole on
+#pragma scheduling on
 s32 fn_80114884(s32 arg0, s32 arg1) {
     s32 sp1C;
     s32 pad[3];
@@ -18131,7 +18131,7 @@ s32 fn_80114884(s32 arg0, s32 arg1) {
     }
     return 0;
 }
-#pragma pop
+#pragma scheduling reset
 s32 fn_80114960(s32 arg0, u16 arg1) {
     extern s32 lbl_801FFC0C;
     extern s32 fn_801137A0(void *);
