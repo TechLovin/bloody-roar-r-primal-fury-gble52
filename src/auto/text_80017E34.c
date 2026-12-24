@@ -54,9 +54,9 @@ typedef struct ColObj {
     void *endMtx;
     f32 vec[3];
     f32 w;
-    f32 pos[3];
+    V3_98 pos;
     f32 radius;
-    f32 end[3];
+    V3_98 end;
     u8 pad3C[4];
 } ColObj;
 extern f32 lbl_802002F8;
@@ -621,17 +621,11 @@ s32 fn_80018E34(u8 *a, u8 *b, f32 *out) {
         fn_800B0C64(u, cb->mtx, u, x);
         r += PSVECMag(u);
     }
-    pa[0] = ca->pos[0];
-    pa[1] = ca->pos[1];
-    pa[2] = ca->pos[2];
-    d[0] = ca->end[0];
-    d[1] = ca->end[1];
-    d[2] = ca->end[2];
+    V3_98_copy((V3_98 *)pa, (V3_98 *)&ca->pos);
+    V3_98_copy((V3_98 *)d, (V3_98 *)&ca->end);
     PSMTXMultVec(ca->mtx, pa, pa);
     if (ca->flags & 0x10000000) {
-        ca->end[0] = pa[0];
-        ca->end[1] = pa[1];
-        ca->end[2] = pa[2];
+        V3_98_copy((V3_98 *)&ca->end, (V3_98 *)pa);
     } else if (ca->endMtx != NULL && !(ca->flags & 0x20000000)) {
         PSMTXMultVec(ca->endMtx, d, d);
     } else {
@@ -643,9 +637,7 @@ s32 fn_80018E34(u8 *a, u8 *b, f32 *out) {
         pb[1] = *(f32 *)(p + 0x1C);
         pb[2] = *(f32 *)(p + 0x2C);
     } else {
-        pb[0] = cb->pos[0];
-        pb[1] = cb->pos[1];
-        pb[2] = cb->pos[2];
+        V3_98_copy((V3_98 *)pb, (V3_98 *)&cb->pos);
         PSMTXMultVec(cb->mtx, pb, pb);
     }
     V3_98_sub((V3_98 *)e, (V3_98 *)pb, (V3_98 *)d);
