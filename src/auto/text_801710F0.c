@@ -1824,8 +1824,8 @@ static inline void RawBlock(BasisCtx *ctx, u8 *dst, s32 stride, s32 plane) {
     dst[2] = table[((sum[n + 2] + dc) >> shift) + 0x80]; \
     dst[3] = table[((sum[n + 3] + dc) >> shift) + 0x80];
 
-/* 4x4 block made of one basis from the nest */
-static inline void SingleBasisBlock(BasisCtx *ctx, u8 *table, u8 *dst, s32 stride, s32 value, s32 plane) {
+/* 4x4 block made of one basis from the nest (same parameters as MultiBasisBlock, count is always 1) */
+static inline void OneBasisBlock(BasisCtx *ctx, u8 *table, u8 *dst, s32 stride, u8 value, u8 count, s32 plane) {
     s32 sum[16];
     s32 dc;
     u8 shift = ctx->dcShift;
@@ -1896,7 +1896,7 @@ void fn_80176504(BasisCtx *ctx, In34 *mcplanes) {
             u16 idx = *blockIdx++;
             BlockData *block = &blocks[idx];
             u8 *dst = (u8 *)mcplanes[plane].f14 + *offsets++;
-            u8 type = BlockData_GetType(block);
+            u8 type = block->type & 0xF;
             if (type == 0) {
                 u8 value = block->value;
                 u8 top = blocks[idx - line].type & 0x77 ? value : blocks[idx - line].value;
