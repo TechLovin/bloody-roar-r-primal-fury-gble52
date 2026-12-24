@@ -1,9 +1,9 @@
 /* MSL/e_pow.c: 0x800EF3C4-0x800EFBDC. Metrowerks C library. */
 #include "common.h"
 
-#define __HI(x) *(s32 *)&x
+#define __HI(x) *(int *)&x
 
-#define __LO(x) *(1 + (s32 *)&x)
+#define __LO(x) *(1 + (int *)&x)
 
 f32 fabs(f32 x);
 
