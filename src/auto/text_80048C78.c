@@ -162,8 +162,12 @@ static inline void subVec(ShardVec *dst, ShardVec *src) {
     dst->z -= src->z;
 }
 
-static inline s32 randBit(void) {
-    return HSD_Rand() & 1;
+static inline f32 limitShardDist(f32 dist) {
+    f32 result = dist;
+    if (dist > 40.0) {
+        result = 30.0f;
+    }
+    return result;
 }
 
 static inline void initShardVel(ShardWork *work, s32 n, s32 type, f32 len) {
@@ -183,13 +187,12 @@ static inline void initShardVel(ShardWork *work, s32 n, s32 type, f32 len) {
     }
 }
 
-s32 fn_80048C78(void *arg0, void *arg1, s32 type) {
-    ShardOwner *owner = arg0;
-    ShardParam *param = arg1;
+s32 fn_80048C78(ShardOwner *owner, ShardParam *param, s32 type) {
     ShardVec v;
     f32 base[3];
     ShardPart *part;
     ShardModel *model;
+    ShardModel *src;
     ShardWork *work;
     s32 i;
     s32 partNo;
@@ -197,6 +200,7 @@ s32 fn_80048C78(void *arg0, void *arg1, s32 type) {
     s32 n;
     ShardEntry *entry;
     f32 len;
+    u8 link;
 
     if (owner->shardModels[param->modelNo] == NULL) {
         return 0;
@@ -214,7 +218,8 @@ s32 fn_80048C78(void *arg0, void *arg1, s32 type) {
     model->flags |= 0x20;
     if (model->gobj == 0) {
         model->gobj = GObj_Create(0x8000, 0x1E, 0x80);
-        fn_801631CC(model->gobj, lbl_80200009, (s32)model->root);
+        link = lbl_80200009;
+        fn_801631CC(model->gobj, link, (s32)model->root);
         GObj_SetupGXLink(model->gobj, (void *)fn_80012E54, 0x14, 0x80);
         fn_80012F8C((void *)model->gobj, model);
     }
@@ -226,9 +231,9 @@ s32 fn_80048C78(void *arg0, void *arg1, s32 type) {
     work->model = model;
     work->unk8 = param->flags;
     work->unk20 = (s32)param;
-    model = owner->model;
+    src = owner->model;
     if (param->flags & 0x10) {
-        model = owner->altModel;
+        src = owner->altModel;
     }
     partNo = param->partNo;
     HSD_JObjClearFlagsAll(work->model->root, 0x10);
@@ -239,8 +244,8 @@ s32 fn_80048C78(void *arg0, void *arg1, s32 type) {
     work->unk58 = 0x20;
     work->entries = work->entryBuf;
     fn_8001708C((s32)work->node, 2);
-    getMtxPos((f32 *)(model->parts[partNo].bone + 0x44), (ShardVec *)&base);
-    PSMTXCopy(model->parts[partNo].bone + 0x44, work->model->parts[0].mtx);
+    getMtxPos((f32 *)(src->parts[partNo].bone + 0x44), (ShardVec *)&base);
+    PSMTXCopy(src->parts[partNo].bone + 0x44, work->model->parts[0].mtx);
     work->model->parts[0].flags |= 0x1E0;
     fn_80011750((void *)work->model);
     n = 0;
