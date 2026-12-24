@@ -115,6 +115,14 @@ s32 HSD_StateAssignTev(void);
 void HSD_SetupTevStage(S_8013D7D8 *);
 void hsdInitClassInfo(void *, void *, void *, void *, int, int);
 void HSD_AObjRemove(void *);
+void TObjInfoInit(void);
+
+typedef struct HSD_TObjInfo {
+    void (*info_init)(void);
+    void *info[18];
+} HSD_TObjInfo;
+HSD_TObjInfo hsdTObj = { TObjInfoInit };
+
 static inline S9E0Src *lookupTextureAnim(s32 id, S9E0Src *texanim) {
     S9E0Src *ta;
     for (ta = texanim; ta != NULL; ta = ta->next) {
@@ -538,7 +546,6 @@ static inline void setup_toon_tev(Node8013A978 *tobj) {
 }
 
 void HSD_TObjSetupVolatileTev(Node8013A978 *node) {
-    static S_8013D7D8 toon_tevdesc = { 0, 1 };
     static S_8013D7D8 bump_tevdesc = { 0, 1 };
 
     for (; node != NULL; node = node->next) {
@@ -561,13 +568,7 @@ void HSD_TObjSetupVolatileTev(Node8013A978 *node) {
             HSD_SetupTevStage(&bump_tevdesc);
         }
         if (node->f4C & 0x100) {
-            Node8013A978 *toon;
-            for (toon = node; toon != NULL && (toon->f4C & 0xF) == 3; toon = toon->next) {
-                toon_tevdesc.f8 = HSD_StateAssignTev();
-                toon_tevdesc.fC = toon->fA4;
-                toon_tevdesc.f10 = toon->fC;
-                HSD_SetupTevStage(&toon_tevdesc);
-            }
+            setup_toon_tev(node);
             break;
         }
     }
