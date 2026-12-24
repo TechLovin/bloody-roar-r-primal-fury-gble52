@@ -80,6 +80,15 @@ typedef struct FxOwner {
 } FxOwner;
 typedef u32 *(*FxOp)(FxOwner *, FxScript *, u32 *);
 
+/* GUESS: inlined in fn_800CBF98; index of the first script that isn't running */
+static inline s32 fxFirstIdle(FxOwner *owner) {
+    s32 i;
+    for (i = 0; i < owner->scriptCount; i++) {
+        if (owner->scripts[i]->pc == NULL) break;
+    }
+    return i;
+}
+
 extern s32 fn_80017E34(void *, s32, s32 *);
 typedef struct LstHead { s32 pad0; s32 pad4; struct LstNode *list; struct LstEnt *res; s32 cnt; } LstHead;
 typedef struct LstNode { struct LstEnt *ent; s32 pad4; struct LstNode *next; } LstNode;
@@ -508,40 +517,40 @@ void fn_800CB28C(void *arg0)
         case 0: {
             f32 *p = (f32 *)EP(0x1C);
             p[0] += EF(0x10); p[1] += EF(0x14); p[2] += EF(0x18);
-            if ((EI(0x20) -= 1) == 0) REMOVE();
+            if ((EI(0x20) -= 1) == 0) release_entry_l(e);
             break;
         }
         case 1: {
             s32 *p = (s32 *)EP(0x14);
             *p += EI(0x10);
-            if ((EI(0x18) -= 1) == 0) REMOVE();
+            if ((EI(0x18) -= 1) == 0) release_entry_l(e);
             break;
         }
         case 2: {
             f32 *p = (f32 *)EP(0x14);
             *p += EF(0x10);
-            if ((EI(0x18) -= 1) == 0) REMOVE();
+            if ((EI(0x18) -= 1) == 0) release_entry_l(e);
             break;
         }
         case 3: {
             s32 *p = (s32 *)EP(0x18);
             *p += EI(0x10);
             EI(0x10) += EI(0x14);
-            if ((EI(0x1C) -= 1) == 0) REMOVE();
+            if ((EI(0x1C) -= 1) == 0) release_entry_l(e);
             break;
         }
         case 4: {
             f32 *p = (f32 *)EP(0x18);
             *p += EF(0x10);
             EF(0x10) += EF(0x14);
-            if ((EI(0x1C) -= 1) == 0) REMOVE();
+            if ((EI(0x1C) -= 1) == 0) release_entry_l(e);
             break;
         }
         case 5: {
             f32 *p = (f32 *)EP(0x28);
             p[0] += EF(0x10); p[1] += EF(0x14); p[2] += EF(0x18);
             EF(0x10) += EF(0x1C); EF(0x14) += EF(0x20); EF(0x18) += EF(0x24);
-            if ((EI(0x2C) -= 1) == 0) REMOVE();
+            if ((EI(0x2C) -= 1) == 0) release_entry_l(e);
             break;
         }
         case 6: {
@@ -551,7 +560,7 @@ void fn_800CB28C(void *arg0)
             q = (u8 *)EP(0x30);
             q[0] = (s32)EF(0x10); q[1] = (s32)EF(0x14);
             q[2] = (s32)EF(0x18); q[3] = (s32)EF(0x1C);
-            if ((EI(0x34) -= 1) == 0) REMOVE();
+            if ((EI(0x34) -= 1) == 0) release_entry_l(e);
             break;
         }
         case 7:
@@ -559,13 +568,13 @@ void fn_800CB28C(void *arg0)
             EI(0x24) += EI(0x28);
             ((f32 *)EP(0x2C))[3] = EF(0x1C) * lbl_801FF46C[(((EI(0x20) + 2) >> 2) + 0x1000) & 0x3FFF] + EF(0x10);
             ((f32 *)EP(0x2C))[11] = EF(0x1C) * *(f32 *)((char *)lbl_801FF46C + ((EI(0x20) + 2) & 0xFFFC)) + EF(0x18);
-            if ((EI(0x30) -= 1) == 0) REMOVE();
+            if ((EI(0x30) -= 1) == 0) release_entry_l(e);
             break;
         case 8: {
             f32 *p = (f32 *)EP(0x28);
             p[3] += EF(0x10); p[7] += EF(0x14); p[11] += EF(0x18);
             EF(0x10) += EF(0x1C); EF(0x14) += EF(0x20); EF(0x18) += EF(0x24);
-            if ((EI(0x2C) -= 1) == 0) REMOVE();
+            if ((EI(0x2C) -= 1) == 0) release_entry_l(e);
             break;
         }
         case 9: {
@@ -573,9 +582,10 @@ void fn_800CB28C(void *arg0)
             p[3] += EF(0x28); p[7] += EF(0x2C); p[11] += EF(0x30);
             EF(0x28) += EF(0x34); EF(0x2C) += EF(0x38); EF(0x30) += EF(0x3C);
             EF(0x2C) -= EF(0x20);
-            if (p[7] - EF(0x18) < EF(0x1C)) {
+            p = (f32 *)EP(0x40) + 7;
+            if (*p - EF(0x18) < EF(0x1C)) {
                 void *ptr;
-                p[7] = EF(0x1C) + EF(0x18);
+                *p = EF(0x1C) + EF(0x18);
                 if (EF(0x2C) < zero) {
                     EF(0x2C) = EF(0x2C) * -EF(0x24);
                     for (ptr = EP(0x14); ptr != 0;
@@ -583,7 +593,7 @@ void fn_800CB28C(void *arg0)
                     }
                 }
             }
-            if ((EI(0x44) -= 1) == 0) REMOVE();
+            if ((EI(0x44) -= 1) == 0) release_entry_l(e);
             break;
         }
         }
@@ -814,10 +824,11 @@ u32 *fn_800CBF98(FxOwner *a, FxScript *b, u32 *p) {
         p = NULL;
         break;
     case 1:
+        i = 0;
         b->pc = NULL;
         b->handler = NULL;
         b->loopStart = NULL;
-        for (i = 0; i < a->scriptCount; i++) {
+        for (; i < a->scriptCount; i++) {
             if (a->scripts[i]->pc == NULL) break;
         }
         if (i == 0) {
@@ -888,7 +899,8 @@ u32 *fn_800CBF98(FxOwner *a, FxScript *b, u32 *p) {
         a->scripts[*x]->pc = (u32 *)((u8 *)r + *r);
         break;
     case 9:
-        b->handler = (u32 *)((u8 *)p + p[1]) + 1;
+        q = (u32 *)((u8 *)p + p[1]);
+        b->handler = q + 1;
         p += 2;
         break;
     case 10:
@@ -969,17 +981,17 @@ u32 *fn_800CBF98(FxOwner *a, FxScript *b, u32 *p) {
         r = fn_800CBBE4((s32 *)b, &x, p);
         hi = (*r >> 16) & 0xFF;
         lo = *r & 0xFF;
-        i = *x;
-        if (i < 0) {
+        v = *x;
+        i = v;
+        if (v < 0) {
             n = a->modelCount;
             i = 0;
         } else {
             n = i + 1;
         }
-        do {
+        for (; i < n; i++) {
             GObj_SetupGXLink(a->models[i]->link->gobj, (void *)fn_80012E54, hi, lo);
-            i++;
-        } while (i < n);
+        }
         p = r + 1;
         break;
     case 25:
@@ -2092,12 +2104,30 @@ u32 *fn_800D80D4(u8 *arg0, u8 *arg1, u32 *arg2) {
         }
         for (; i < end; i++) {
             if (obj->slots[i]->hit == NULL) {
+                f32 (*mtx)[4];
                 hit = (D8Hit *)fl_pop(lbl_801FF834);
                 if (hit == NULL) {
                     return r + 2;
                 }
-                d8_hit_clear(hit);
-                d8_hit_set(hit, obj->slots[i]->model->joints[joint].mtx, size);
+                hit->unk8 = 0;
+                hit->mtx = NULL;
+                hit->unkC = 0;
+                hit->unk10.x = 0.0f;
+                hit->unk10.y = 0.0f;
+                hit->unk10.z = 0.0f;
+                mtx = obj->slots[i]->model->joints[joint].mtx;
+                hit->flags = 4;
+                if (0.0f == (f32)size) {
+                    hit->flags |= 0x400;
+                }
+                hit->flags |= 0x800;
+                if (mtx != NULL) {
+                    hit->mtx = mtx;
+                }
+                hit->unk20.x = 0.0f;
+                hit->unk20.y = 0.0f;
+                hit->unk20.z = 0.0f;
+                hit->unk2C = (f32)size;
                 obj->slots[i]->hit = hit;
             }
         }
