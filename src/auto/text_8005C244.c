@@ -925,7 +925,7 @@ typedef struct LabelMenuB { O65 *items[58]; O65 *label[2][2]; u8 padF8[0x14]; s3
 
 #define SET_LABELS(table) \
     for (i = 0; i < 2; i++) { \
-        O65 *o = p->label[i]; \
+        o = p->label[i]; \
         o->f64 = 0x14; \
         o->f6C = 0x18; \
         o->f4C = 0x120000; \
@@ -940,6 +940,7 @@ typedef struct LabelMenuB { O65 *items[58]; O65 *label[2][2]; u8 padF8[0x14]; s3
 
 s32 fn_8005E2F4(void *a, s32 b0, s32 c, s32 d)
 {
+    O65 *o;
     LabelMenuA *p = (LabelMenuA *)a;
     LabelMenuB *b = (LabelMenuB *)b0;
     u8 *rt = (u8 *)RT;
@@ -1872,11 +1873,10 @@ s32 fn_80064AA4(u8 *arg0, s32 arg1) {
     extern u8 lbl_801AA6A0[];
     extern int sprintf(char *, const char *, ...);
     CharRecord rec[18];
-    s32 pad[4];
+    s32 pad[2];
     RecordText *text = (RecordText *)lbl_80181170;
     B65 *b = (B65 *)(arg0 + 0xAC);
     O65 *o;
-    s16 *rows;
     int i;
     int row;
     int wins, losses, total, rate, q, r;
@@ -1888,7 +1888,6 @@ s32 fn_80064AA4(u8 *arg0, s32 arg1) {
     swapRecords(rec, 11, 12);
     swapRecords(rec, 14, 15);
     sprintf(text->lines[0][0], text->titleFmt);
-    rows = &lbl_801AC6B0[0x15];
     o = b->a28[4];
     o->f64 = 0x10;
     o->f6C = 0x10;
@@ -1896,8 +1895,7 @@ s32 fn_80064AA4(u8 *arg0, s32 arg1) {
     o->f50 = o->f4C;
     o->f54 = 0x870000;
     o->f5C = 0x40FF40FF;
-    o->fDC = text->lines[0][0];
-    o->f4 &= ~0x10000;
+    setItemText(o, text->lines[0][0]);
     row = 1;
     for (i = 1; i < 18; i++) {
         if (SLOT_HIDDEN(i, UNLOCKS)) continue;
@@ -1916,7 +1914,7 @@ s32 fn_80064AA4(u8 *arg0, s32 arg1) {
         o->f6C = 0x10;
         o->f4C = 0x100000;
         o->f50 = o->f4C;
-        o->f54 = (0x119 / *rows * row + 0x87) << 16;
+        o->f54 = (0x119 / lbl_801AC6B0[0x15] * row + 0x87) << 16;
         if (i == arg1) {
             o->f5C = 0xFF8020FF;
         } else if (total == 0) {
@@ -1924,11 +1922,10 @@ s32 fn_80064AA4(u8 *arg0, s32 arg1) {
         } else {
             o->f5C = -1;
         }
-        o->fDC = text->lines[0][i];
-        o->f4 &= ~0x10000;
+        setItemText(o, text->lines[0][i]);
         o = b->a8C[i];
         o->f4C = 0x900000;
-        o->f54 = (0x119 / *rows * row + 0x89) << 16;
+        o->f54 = (0x119 / lbl_801AC6B0[0x15] * row + 0x89) << 16;
         o->f68 = (r > 4 ? q + 1 : q) * 2;
         o->f70 = o->f6C;
         o->fB4 = 0.0f;
