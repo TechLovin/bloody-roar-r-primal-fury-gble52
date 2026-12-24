@@ -132,8 +132,7 @@ typedef struct HSD_FObj {
     f32 d0;
     f32 d1;
 } HSD_FObj;
-u32 HSD_FObjSetState(void *arg0, u32 state) {
-    HSD_FObj *fobj = arg0;
+u32 HSD_FObjSetState(HSD_FObj *fobj, u32 state) {
     if (fobj != NULL) {
         fobj->flags = (fobj->flags & 0xF0) | (state & 0xF);
     }
@@ -443,8 +442,8 @@ void HSD_FObjInterpretAnim(void *arg0, s32 arg1, s32 arg2, f32 rate) {
             break;
         case 4:
             if (fobj->fterm <= fobj->time) {
+                fobj->time -= fobj->fterm;
                 fterm = fobj->fterm;
-                fobj->time -= fterm;
                 state = HSD_FObjSetState(fobj, 3);
                 break;
             }
