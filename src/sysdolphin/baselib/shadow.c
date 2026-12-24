@@ -176,7 +176,6 @@ void HSD_ShadowRemove(void *arg0) {
 }
 
 void HSD_ShadowInit(void *arg0) {
-    extern char lbl_801FF318;
     u8 *t;
     if (arg0 == NULL) {
         __assert("shadow.c", 0xF5, "shadow");
