@@ -35,7 +35,7 @@ static f32 put_vtx[4][2] = { { -5.0f, 10.0f }, { 5.0f, 10.0f }, { 5.0f, 0.0f }, 
 static f32 put_tex[4][2] = { { 0.0f, 0.0f }, { 1.0f, 0.0f }, { 1.0f, 1.0f }, { 0.0f, 1.0f } };
 static u8 put_dlist[0x30] = { 0x80, 0x00, 0x04, 0x00, 0x00, 0x01, 0x01, 0x02, 0x02, 0x03, 0x03 };
 extern char lbl_80188DE0[];
-extern s32 lbl_801FEAF0;
+extern TevColor915 lbl_801FEAF0;
 extern char lbl_801FEAF4;
 extern f32 lbl_80200EB0, lbl_80200EB4, lbl_80200EB8;
 typedef struct Fn14010Elem {
