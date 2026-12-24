@@ -1083,6 +1083,11 @@ static inline void debugCam_roll(DebugCam *cam, f32 amount) {
     }
 }
 
+static inline f32 debugCam_getRollDeg(s32 cobj) {
+    f32 roll = fn_801446C4(cobj);
+    return 57.295780181884766f * roll;
+}
+
 /* Move the eye and the interest parallel to the screen. */
 static inline void debugCam_track(DebugCam *cam, f32 dx, f32 dy) {
     void PSVECAdd(void *, void *, void *);
