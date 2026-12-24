@@ -203,6 +203,41 @@ extern void fn_800C9F8C(s32, s32, s32, s32);
 extern void *memset(void *, int, unsigned long);
 extern f32 PSVECMag(void *);
 
+/* Random value between lo and hi. */
+static inline f32 randRange_E4C50(f32 lo, f32 hi) {
+    return lo + ((hi - lo) * (f32)(s32)HSD_Rand()) / 65536.0f;
+}
+
+/* Give an object (its pool link sits just before it) back to its pool. */
+static inline void poolFree_E4C50(void **pool, void *obj) {
+    void **ent = (void **)obj - 1;
+    *ent = *pool;
+    *pool = ent;
+}
+
+/* Unlink a bolt and all of its points and free them. */
+static inline void releaseBolt_E4C50(void **bolt) {
+    extern void **lbl_801FF850;
+    extern void **lbl_801FF854;
+    void **node = (void **)bolt[8];
+    void **e;
+    void **prev;
+    void **next;
+    while ((e = (void **)node[0]) != (void **)1) {
+        prev = (void **)e[1];
+        next = (void **)e[2];
+        prev[2] = next;
+        next[1] = prev;
+        poolFree_E4C50(lbl_801FF854, e);
+        node = (void **)node[2];
+    }
+    prev = (void **)bolt[2];
+    next = (void **)bolt[3];
+    prev[2] = next;
+    next[1] = prev;
+    poolFree_E4C50(lbl_801FF850, bolt);
+}
+
 E4388 *fn_800E4388(s32 arg0, s32 *arg1, s32 arg2, u32 arg3, u32 arg4) {
     extern void fn_800E44B4(void);
     extern void fn_800E5254(void);
@@ -533,24 +568,21 @@ void fn_800E4C50(s32 *p) {
     extern void fn_800C540C(f32 *, s32, s32);
     extern void PSMTXMultVecSR(void *, f32 *, f32 *);
     extern f32 PSVECMag(f32 *);
-    extern void fn_800E4768(void *, void *, void *);
-    extern s32 *lbl_801FF850;
-    extern s32 *lbl_801FF854;
-    s32 n, i;
+    s16 *q = (s16 *)((u8 *)p + 0x54);
+    u8 *d = (u8 *)p[4];
+    s32 **n31;
+    s32 **n30;
+    s32 i, n, k;
     f32 v24[3];
     f32 v18[3];
     f32 a, b, len, s, sc;
-    s16 *q = (s16 *)((u8 *)p + 0x54);
-    u8 *d = (u8 *)p[4];
-    s32 **n30;
-    s32 **n31;
 
     switch (p[0]) {
     case 0:
         p[0] = 1;
     case 1:
         n31 = (s32 **)p[8];
-        for (i = q[1]; i > 0; i--) {
+        for (k = q[1]; k > 0; k--) {
             n30 = n31;
             n31 = (s32 **)n31[2];
         }
@@ -592,26 +624,7 @@ void fn_800E4C50(s32 *p) {
     case 0xF0:
         ((f32 *)p)[0x68 / 4] = ((f32 *)p)[0x68 / 4] - ((f32 *)p)[0x6C / 4];
         if (((f32 *)p)[0x68 / 4] <= 0.0f) {
-            s32 **r3 = (s32 **)p[8];
-            s32 *r4;
-            while ((u32)(r4 = *r3) != 1) {
-                s32 *prev = (s32 *)r4[1];
-                s32 *next = (s32 *)r4[2];
-                s32 *r6 = r4 - 1;
-                prev[2] = (s32)next;
-                next[1] = (s32)prev;
-                *r6 = *lbl_801FF854;
-                *lbl_801FF854 = (s32)r6;
-                r3 = (s32 **)r3[2];
-            }
-            {
-                s32 *x = (s32 *)p[2];
-                s32 *y = (s32 *)p[3];
-                x[2] = (s32)y;
-                y[1] = (s32)x;
-                p[-1] = *lbl_801FF850;
-                *lbl_801FF850 = (s32)(p - 1);
-            }
+            fn_800E4BEC(p);
         }
         break;
     }
