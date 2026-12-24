@@ -2420,7 +2420,7 @@ static inline void removeMenuRow(void) {
 }
 
 s32 fn_80067748(void) {
-    u32 flags;
+    s32 flags;
 
     TEXT_ALPHA(0) = 0xff;
     TEXT_ALPHA(1) = 0x80;
