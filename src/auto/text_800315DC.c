@@ -746,6 +746,13 @@ static inline void vec_scale(f32 *dst, f32 *src, f32 scale) {
     dst[2] = src[2] * scale;
 }
 
+static inline void vec_scale_d(f32 *dst, f32 *src, f64 scale) {
+    f32 s = scale;
+    dst[0] = src[0] * s;
+    dst[1] = src[1] * s;
+    dst[2] = src[2] * s;
+}
+
 static inline s32 fn_isPaired(BtlObjC *x, BtlObjC *y) {
     s32 paired = 1;
     if (!fn_pairTest(x, y)) {
@@ -946,102 +953,89 @@ void fn_80034770(void *a_, s32 arg1) {
     extern f32 PSVECMag(void *);
     extern void fn_800125D4(void *, f32 *);
     extern void fn_80012B20(char *);
-    extern f32 lbl_80200534;
-    extern f32 lbl_80200580;
-    extern f32 lbl_80200584;
-    BtlObjD *a = a_;
     BtlObjD *o;
-    f32 f31, f30, f29, f28;
+    BtlObjD *a = a_;
+    f64 dist;
+    f32 total;
+    f32 wo;
+    f32 wa;
     f32 v[3];
     f32 u[3];
     f32 w[3];
-    f32 pad[12];
     s32 i;
 
     o = a->other;
-    if (o != 0) {
-        a->flags124 &= 0xFF7FFFFF;
-        o->flags124 &= 0xFF7FFFFF;
-        if (!(a->flags128 & 0x200000) && !(o->flags128 & 0x200000) && !(a->flags128 & 2) && !(o->flags128 & 2)) {
-                if (((a->flags120 & 0x30000) && !(a->flags120 & 0x8000000))
-                    || ((o->flags120 & 0x30000) && !(o->flags120 & 0x8000000))) {
-                    for (i = 6; i < *(s32 *)(a->unk150 + 0x34); i++) {
-                        U32_(*(u8 **)(a->unk150 + 0x3C), i * 0x40) &= ~1;
-                    }
-                    for (i = 6; i < *(s32 *)(o->unk150 + 0x34); i++) {
-                        U32_(*(u8 **)(o->unk150 + 0x3C), i * 0x40) &= ~1;
-                    }
-                } else {
-                    U32_(*(u8 **)(a->unk150 + 0x3C), 0x140) |= 1;
-                    U32_(*(u8 **)(o->unk150 + 0x3C), 0x140) |= 1;
-                }
-                f28 = lbl_80200534;
-                f29 = f28;
-                if ((a->flags124 & 0x8000) || (o->flags124 & 0x8000)) {
-                    if (a->flags124 & 0x8000) {
-                        f28 = lbl_80200584;
-                    }
-                    if (o->flags124 & 0x8000) {
-                        f29 = lbl_80200584;
-                    }
-                } else {
-                    f28 = (f32)a->unk81C;
-                    f29 = (f32)o->unk81C;
-                }
-                f30 = f29 + f28;
-                f31 = fn_80034690(a, 0);
-                if (f31 > lbl_80200534) {
-                    f32 t;
-                    v[0] = a->pos[0] - o->pos[0];
-                    v[1] = a->pos[1] - o->pos[1];
-                    v[2] = a->pos[2] - o->pos[2];
-                    if (((a->flags120 & 0x80000) || (o->flags120 & 0x80000))
-                        && (lbl_80200534 != v[0] || lbl_80200534 != v[2])) {
-                        f32 s, c;
-                        v[1] = lbl_80200534;
-                        t = PSVECMag(v);
-                        if (lbl_80200534 != t) {
-                            t = lbl_80200584 / t;
-                            v[0] *= t;
-                            v[1] *= t;
-                            v[2] *= t;
-                        }
-                        s = (f32)((f64)f31 * (f64)(f29 / f30));
-                        c = (f32)(-(f64)f31 * (f64)(f28 / f30));
-                        u[0] = v[0] * s;
-                        u[1] = v[1] * s;
-                        u[2] = v[2] * s;
-                        w[0] = v[0] * c;
-                        w[1] = v[1] * c;
-                        w[2] = v[2] * c;
-                    } else {
-                        v[0] = F32_(*(u8 **)(*(u8 **)(a->unk108 + 0x38) + 0xA8), 0x6C);
-                        v[1] = lbl_80200534;
-                        v[2] = -F32_(*(u8 **)(*(u8 **)(a->unk108 + 0x38) + 0xA8), 0x4C);
-                        if (a->flags124 & 0x400000) {
-                            f29 *= lbl_80200580;
-                        }
-                        t = (f32)((f64)f31 * (f64)(f29 / f30));
-                        u[0] = v[0] * t;
-                        u[1] = v[1] * t;
-                        u[2] = v[2] * t;
-                        v[0] = F32_(*(u8 **)(*(u8 **)(o->unk108 + 0x38) + 0xA8), 0x6C);
-                        v[1] = lbl_80200534;
-                        v[2] = -F32_(*(u8 **)(*(u8 **)(o->unk108 + 0x38) + 0xA8), 0x4C);
-                        if (o->flags124 & 0x400000) {
-                            f28 *= lbl_80200580;
-                        }
-                        t = (f32)((f64)f31 * (f64)(f28 / f30));
-                        w[0] = v[0] * t;
-                        w[1] = v[1] * t;
-                        w[2] = v[2] * t;
-                    }
-                    fn_800125D4(a->unk108, u);
-                    fn_800125D4(o->unk108, w);
-                    fn_80012B20((char *)a->unk108);
-                    fn_80012B20((char *)o->unk108);
-                }
+    if (o == 0) {
+        return;
+    }
+    a->flags124 &= 0xFF7FFFFF;
+    o->flags124 &= 0xFF7FFFFF;
+    if ((a->flags128 & 0x200000) || (o->flags128 & 0x200000)) {
+        return;
+    }
+    if ((a->flags128 & 2) || (o->flags128 & 2)) {
+        return;
+    }
+    if (((a->flags120 & 0x30000) && !(a->flags120 & 0x8000000))
+        || ((o->flags120 & 0x30000) && !(o->flags120 & 0x8000000))) {
+        for (i = 6; i < *(s32 *)(a->unk150 + 0x34); i++) {
+            U32_(*(u8 **)(a->unk150 + 0x3C), i * 0x40) &= ~1;
         }
+        for (i = 6; i < *(s32 *)(o->unk150 + 0x34); i++) {
+            U32_(*(u8 **)(o->unk150 + 0x3C), i * 0x40) &= ~1;
+        }
+    } else {
+        U32_(*(u8 **)(a->unk150 + 0x3C), 0x140) |= 1;
+        U32_(*(u8 **)(o->unk150 + 0x3C), 0x140) |= 1;
+    }
+    wo = wa = 0.0f;
+    if ((a->flags124 & 0x8000) || (o->flags124 & 0x8000)) {
+        if (a->flags124 & 0x8000) {
+            wa = 1.0f;
+        }
+        if (o->flags124 & 0x8000) {
+            wo = 1.0f;
+        }
+    } else {
+        wa = a->unk81C;
+        wo = o->unk81C;
+    }
+    total = wo + wa;
+    dist = fn_80034690(a, 0);
+    if (dist > 0.0f) {
+        v[0] = a->pos[0] - o->pos[0];
+        v[1] = a->pos[1] - o->pos[1];
+        v[2] = a->pos[2] - o->pos[2];
+        if (((a->flags120 & 0x80000) || (o->flags120 & 0x80000))
+            && (0.0f != v[0] || 0.0f != v[2])) {
+            f32 len;
+            v[1] = 0.0f;
+            len = PSVECMag(v);
+            if (0.0f != len) {
+                vec_scale(v, v, 1.0f / len);
+            }
+            vec_scale(u, v, dist * (wo / total));
+            vec_scale(w, v, -dist * (wa / total));
+        } else {
+            v[0] = F32_(*(u8 **)(*(u8 **)(a->unk108 + 0x38) + 0xA8), 0x6C);
+            v[1] = 0.0f;
+            v[2] = -F32_(*(u8 **)(*(u8 **)(a->unk108 + 0x38) + 0xA8), 0x4C);
+            if (a->flags124 & 0x400000) {
+                wo *= -1.0f;
+            }
+            vec_scale(u, v, dist * (wo / total));
+            v[0] = F32_(*(u8 **)(*(u8 **)(o->unk108 + 0x38) + 0xA8), 0x6C);
+            v[1] = 0.0f;
+            v[2] = -F32_(*(u8 **)(*(u8 **)(o->unk108 + 0x38) + 0xA8), 0x4C);
+            if (o->flags124 & 0x400000) {
+                wa *= -1.0f;
+            }
+            vec_scale(w, v, dist * (wa / total));
+        }
+        fn_800125D4(a->unk108, u);
+        fn_800125D4(o->unk108, w);
+        fn_80012B20((char *)a->unk108);
+        fn_80012B20((char *)o->unk108);
     }
 }
 
