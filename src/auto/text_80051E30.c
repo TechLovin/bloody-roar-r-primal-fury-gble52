@@ -727,25 +727,32 @@ s32 fn_8005470C(F5470Obj *obj, F5470Par *par, s32 idx, s32 unused) {
     } else {
         moveCursor(obj, par, idx, i);
     }
-    if ((idx == par->unk154 && (par->unk148 & 0x400)) || (idx == par->unk158 && (par->unk148 & 0x800))) {
-    } else {
-        if (padEntry_unk28(i) & 0x100) {
-            if (fn_800540F4(obj, par, idx, obj->unk68[idx]) != 0) {
-                fn_80058DC4(obj, par, idx);
-                fn_80053DAC((A53DAC *)obj, (B53DAC *)par, idx);
-                return 1;
-            }
-            fn_80053DAC((A53DAC *)obj, (B53DAC *)par, idx);
+    if (idx == par->unk154) {
+        if (par->unk148 & 0x400) {
+            goto end;
         }
-        if (padEntry_unk28(i) & 0x800) {
-            if (obj->unk68[idx] == 0) {
-                obj->unk68[idx] = 1;
-            } else if (obj->unk68[idx] == 1) {
-                obj->unk68[idx] = 0;
-            }
-            fn_80053DAC((A53DAC *)obj, (B53DAC *)par, idx);
+    } else if (idx == par->unk158) {
+        if (par->unk148 & 0x800) {
+            goto end;
         }
     }
+    if (padEntry_unk28(i) & 0x100) {
+        if (fn_800540F4(obj, par, idx, obj->unk68[idx]) != 0) {
+            fn_80058DC4(obj, par, idx);
+            fn_80053DAC((A53DAC *)obj, (B53DAC *)par, idx);
+            return 1;
+        }
+        fn_80053DAC((A53DAC *)obj, (B53DAC *)par, idx);
+    }
+    if (padEntry_unk28(i) & 0x800) {
+        if (obj->unk68[idx] == 0) {
+            obj->unk68[idx] = 1;
+        } else if (obj->unk68[idx] == 1) {
+            obj->unk68[idx] = 0;
+        }
+        fn_80053DAC((A53DAC *)obj, (B53DAC *)par, idx);
+    }
+end:
     if (padEntry_unk24(i) & 0xF000F) {
         obj->flags[idx] |= 0x20;
     }
@@ -904,7 +911,7 @@ s32 fn_80055558(S55558 *arg0, void *arg1, s32 arg2) {
 
 extern s32 fn_80059F38();
 s32 fn_80055908(u8 *arg0, u8 *arg1, s32 arg2) {
-    u8 *tab = lbl_801A8C74 + 0x20;
+    u8 *tab = (u8 *)lbl_801A8C74 + 0x20;
     u32 a = *(u32 *)(tab + (*(s32 *)(arg0 + 0x34) << 6));
     u32 b;
     if ((a & 0x10008) && !(a & 0xC0003)) {
