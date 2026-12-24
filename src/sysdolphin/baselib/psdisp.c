@@ -435,42 +435,34 @@ static inline void getVtxColor(HSD_Particle *p, GXColor *color) {
     }
 }
 
-static inline void updateAppSRT(HSD_Particle *p, Mtx m, Vec *scale) {
-    if (p->appsrt != NULL && p->appsrt->frame != lbl_801FF440) {
-        if (p->appsrt->status != 2) {
-            HSD_MtxSRT(p->appsrt->mtx, &p->appsrt->scale, p->appsrt->rot, &p->appsrt->translate, NULL);
-        }
-        if (p->appsrt->status == 1) {
-            p->appsrt->status = 2;
-        }
-        PSMTXConcat(viewMtx, p->appsrt->mtx, p->appsrt->mmtx);
-        {
-            f32 xx = p->appsrt->mmtx[0][0] * p->appsrt->mmtx[0][0];
-            f32 yy = p->appsrt->mmtx[1][0] * p->appsrt->mmtx[1][0];
-            f32 zz = p->appsrt->mmtx[2][0] * p->appsrt->mmtx[2][0];
-            p->appsrt->size_x = sqrtf(xx + yy + zz);
-        }
-        {
-            f32 xx = p->appsrt->mmtx[0][1] * p->appsrt->mmtx[0][1];
-            f32 yy = p->appsrt->mmtx[1][1] * p->appsrt->mmtx[1][1];
-            f32 zz = p->appsrt->mmtx[2][1] * p->appsrt->mmtx[2][1];
-            p->appsrt->size_y = sqrtf(xx + yy + zz);
-        }
-        if (p->appsrt->billboard) {
-            PSMTXIdentity(m);
-            m[0][3] = p->appsrt->translate.x;
-            m[1][3] = p->appsrt->translate.y;
-            m[2][3] = p->appsrt->translate.z;
-            PSMTXConcat(viewMtx, m, m);
-            HSD_MtxGetScale(m, scale);
-            PSMTXScale(p->appsrt->mmtx, scale->x, scale->y, scale->z);
-            p->appsrt->mmtx[0][3] = m[0][3];
-            p->appsrt->mmtx[1][3] = m[1][3];
-            p->appsrt->mmtx[2][3] = m[2][3];
-        }
-        p->appsrt->frame = lbl_801FF440;
+/* Rebuilds the joint's matrix once a frame; tmp and scl are work space. */
+#define UPDATE_APPSRT(p, tmp, scl)                                                                          \
+    if ((p)->appsrt != NULL && (p)->appsrt->frame != lbl_801FF440) {                                        \
+        if ((p)->appsrt->status != 2) {                                                                     \
+            HSD_MtxSRT((p)->appsrt->mtx, &(p)->appsrt->scale, (p)->appsrt->rot, &(p)->appsrt->translate, NULL); \
+        }                                                                                                   \
+        if ((p)->appsrt->status == 1) {                                                                     \
+            (p)->appsrt->status = 2;                                                                        \
+        }                                                                                                   \
+        PSMTXConcat(viewMtx, (p)->appsrt->mtx, (p)->appsrt->mmtx);                                          \
+        (p)->appsrt->size_x = vecLength((p)->appsrt->mmtx[0][0], (p)->appsrt->mmtx[1][0], (p)->appsrt->mmtx[2][0]); \
+        (p)->appsrt->size_y = vecLength((p)->appsrt->mmtx[0][1], (p)->appsrt->mmtx[1][1], (p)->appsrt->mmtx[2][1]); \
+        if ((p)->appsrt->billboard) {                                                                       \
+            PSMTXIdentity(tmp);                                                                             \
+            (tmp)[0][3] = (p)->appsrt->translate.x;                                                         \
+            (tmp)[1][3] = (p)->appsrt->translate.y;                                                         \
+            (tmp)[2][3] = (p)->appsrt->translate.z;                                                         \
+            PSMTXConcat(viewMtx, tmp, tmp);                                                                 \
+            HSD_MtxGetScale(tmp, &(scl));                                                                   \
+            PSMTXScale((p)->appsrt->mmtx, (scl).x, (scl).y, (scl).z);                                       \
+            (p)->appsrt->mmtx[0][3] = (tmp)[0][3];                                                          \
+            (p)->appsrt->mmtx[1][3] = (tmp)[1][3];                                                          \
+            (p)->appsrt->mmtx[2][3] = (tmp)[2][3];                                                          \
+        }                                                                                                   \
+        (p)->appsrt->frame = lbl_801FF440;                                                                  \
     }
-}
+
+#define updateAppSRT(p, tmp, scl) UPDATE_APPSRT(p, tmp, *(scl))
 
 #define COLOR_RGB_NE(c0, c1) ((c0).r != (c1).r || (c0).g != (c1).g || (c0).b != (c1).b)
 #define COLOR_NE(c0, c1) (COLOR_RGB_NE(c0, c1) || (c0).a != (c1).a)
