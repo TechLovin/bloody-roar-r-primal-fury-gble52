@@ -2026,9 +2026,15 @@ static inline s32 BitReader_AddMotion(s32 mv, BitReader *r, s32 bits) {
 }
 
 static inline void BitReader_UpdateMotion(s32 *mv, BitReader *r, s32 bits) {
+    HuffTree *tree = (HuffTree *)r->tree;
     s32 limit = 1 << (bits + 5);
-    s32 delta = BitReader_DecodeCall(r) << bits;
+    s32 idx = tree->root;
+    s32 delta;
     s32 i;
+    while (idx >= 0x100) {
+        idx = tree->child[fn_80171C50(r)][idx];
+    }
+    delta = tree->child[0][idx] << bits;
     for (i = bits - 1; i >= 0; i--) {
         s32 bit;
         BITREADER_GETBIT(bit, r);
