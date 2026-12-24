@@ -285,6 +285,11 @@ static inline void GXTexCoord2s8_(const s8 s, const s8 t) {
     GXWGFifoF.s8 = t;
 }
 
+static inline void GXTexCoord2u8_(const u8 s, const u8 t) {
+    GXWGFifoF.u8 = s;
+    GXWGFifoF.u8 = t;
+}
+
 static inline void GXTexCoord2f32_(f32 s, f32 t) {
     GXWGFifoF.f32 = s;
     GXWGFifoF.f32 = t;
@@ -5107,7 +5112,7 @@ void fn_800AFFC8(u8 *a0, u8 *s, s32 arg2) {
     extern u8 *lbl_801FF71C;
     extern s32 lbl_801FF724;
     extern s32 lbl_801FF750;
-    extern u8 lbl_801FECEC[8];
+    extern s8 lbl_801FECEC[8];
     extern void GXSetCurrentMtx(s32);
     extern void HSD_CObjGetViewingMtx(s32, void *);
     extern f32 fn_800B0598(u8 *, s8, s8, u32, f32 *);
@@ -5120,24 +5125,27 @@ void fn_800AFFC8(u8 *a0, u8 *s, s32 arg2) {
     extern void DCFlushRange(void *, u32);
     extern void *memset(void *, s32, u32);
     u8 first;
-    u8 *tex;
+    s8 *tex;
     s32 width;
     f32 m[3][4];
     f32 size[2];
     s32 image;
     s32 x;
     s32 y;
-    u8 uv[8];
+    s8 uv[8];
     f32 ratio;
     s16 adv;
+    s32 i;
+    GlyphQuad *quad;
+    s8 *fullUv;
+    u8 ch;
 
     if (lbl_801FF718 != NULL) {
         GXSetCurrentMtx(0);
         HSD_CObjGetViewingMtx(arg2, m);
         first = 1;
         ratio = (f32)*(s8 *)(a0 + 0x30) / (f32)*(u16 *)(lbl_801FF718 + 0xC);
-        while (*s != 0) {
-            u8 ch = *s;
+        while ((ch = *s) != 0) {
             if ((*(u32 *)(a0 + 8) & 2) && first) {
                 *(f32 *)(a0 + 0xC) = fn_800B0598(s, a0[0x30], a0[0x31], *(u32 *)(a0 + 8), size);
                 first = 0;
@@ -5182,37 +5190,20 @@ void fn_800AFFC8(u8 *a0, u8 *s, s32 arg2) {
                     fn_800AFE8C(image, 0);
                     tex = uv;
                 }
-                {
-                    GlyphQuad *quad = *(GlyphQuad **)(a0 + 0x20);
-                    u8 *fullUv;
-                    GXBegin(0x80, 0, 4);
-                    fullUv = lbl_801FECEC;
-                    if (lbl_801FF714 & 0xF) {
-                        GXPosition2u8_(quad->pos[0], quad->pos[1]);
-                        GXColor1u32_(quad->color);
-                        GXTexCoord2u8_(fullUv[0], fullUv[1]);
-                        GXPosition2u8_(quad->pos[2], quad->pos[3]);
-                        GXColor1u32_(quad->color);
-                        GXTexCoord2u8_(fullUv[2], fullUv[3]);
-                        GXPosition2u8_(quad->pos[4], quad->pos[5]);
-                        GXColor1u32_(quad->color);
-                        GXTexCoord2u8_(fullUv[4], fullUv[5]);
-                        GXPosition2u8_(quad->pos[6], quad->pos[7]);
-                        GXColor1u32_(quad->color);
-                        GXTexCoord2u8_(fullUv[6], fullUv[7]);
-                    } else {
-                        GXPosition2u8_(quad->pos[0], quad->pos[1]);
-                        GXColor1u32_(quad->color);
-                        GXTexCoord2u8_(tex[0], tex[1]);
-                        GXPosition2u8_(quad->pos[2], quad->pos[3]);
-                        GXColor1u32_(quad->color);
-                        GXTexCoord2u8_(tex[2], tex[3]);
-                        GXPosition2u8_(quad->pos[4], quad->pos[5]);
-                        GXColor1u32_(quad->color);
-                        GXTexCoord2u8_(tex[4], tex[5]);
-                        GXPosition2u8_(quad->pos[6], quad->pos[7]);
-                        GXColor1u32_(quad->color);
-                        GXTexCoord2u8_(tex[6], tex[7]);
+                quad = *(GlyphQuad **)(a0 + 0x20);
+                GXBegin(0x80, 0, 4);
+                fullUv = lbl_801FECEC;
+                if (lbl_801FF714 & 0xF) {
+                    for (i = 0; i < 4; i++) {
+                        GXPosition2s8_(quad->pos[i * 2], quad->pos[i * 2 + 1]);
+                        FIFO_U32 = quad->color;
+                        GXTexCoord2s8_(fullUv[i * 2], fullUv[i * 2 + 1]);
+                    }
+                } else {
+                    for (i = 0; i < 4; i++) {
+                        GXPosition2s8_(quad->pos[i * 2], quad->pos[i * 2 + 1]);
+                        FIFO_U32 = quad->color;
+                        GXTexCoord2s8_(tex[i * 2], tex[i * 2 + 1]);
                     }
                 }
                 if (*(u32 *)(a0 + 8) & 1) {
@@ -5240,10 +5231,6 @@ u8 *OSGetFontWidth(s32 *);
 f32 fn_800B0598(u8 *arg0, s8 arg1, s8 arg2, u32 arg3, f32 *arg4) {
     extern S800B0598 *lbl_801FF710;
     extern u8 *lbl_801FF718;
-    extern f32 lbl_80201144;
-    extern f32 lbl_8020114C;
-    extern f32 lbl_8020118C;
-    extern f32 lbl_802011B4;
     S800B0598 s;
     S800B0598 *saved;
     f32 maxW;
@@ -5251,21 +5238,16 @@ f32 fn_800B0598(u8 *arg0, s8 arg1, s8 arg2, u32 arg3, f32 *arg4) {
     f32 ratio;
     s32 more;
     s32 tmp;
-    s8 adv;
+    s16 adv;
 
     if (lbl_801FF718 == NULL) {
-        return lbl_8020114C;
+        return 0.0f;
     }
-    s.a = 0;
-    maxH = lbl_8020114C;
-    s.b = 0;
     more = 1;
+    s.a = 0;
+    s.b = 0;
     s.flags = arg3;
-    maxW = maxH;
-    s.f34 = lbl_8020114C;
-    s.f30 = lbl_8020114C;
-    s.y = lbl_8020114C;
-    s.w = lbl_8020114C;
+    maxW = maxH = s.w = s.y = s.f30 = s.f34 = 0.0f;
     s.i38 = 0;
     s.i3C = 0;
     s.i40 = 0;
@@ -5273,9 +5255,9 @@ f32 fn_800B0598(u8 *arg0, s8 arg1, s8 arg2, u32 arg3, f32 *arg4) {
     s.i48 = 0;
     s.c4C = arg1;
     s.c4D = arg2;
-    saved = lbl_801FF710;
     s.c4E = 0;
     s.c4F = 0;
+    saved = lbl_801FF710;
     lbl_801FF710 = &s;
     ratio = (f32) s.c4C / (f32) *(u16 *)(lbl_801FF718 + 0xC);
     while (*arg0 != 0 && more != 0) {
@@ -5286,7 +5268,7 @@ f32 fn_800B0598(u8 *arg0, s8 arg1, s8 arg2, u32 arg3, f32 *arg4) {
         case 13:
         case 10:
             s.w = s.f30;
-            s.y = s.y + (f32) s.c4D;
+            s.y += (f32) s.c4D;
             if (maxH < s.y) {
                 maxH = s.y;
             }
@@ -5296,20 +5278,20 @@ f32 fn_800B0598(u8 *arg0, s8 arg1, s8 arg2, u32 arg3, f32 *arg4) {
         default:
             arg0 = OSGetFontWidth(&tmp);
             if (s.flags & 1) {
-                adv = (s8) ((f32) tmp * ratio);
+                adv = (f32) tmp * ratio;
             } else {
                 adv = s.c4C;
             }
-            s.w += (f32) (s16) adv;
+            s.w += (f32) adv;
             break;
         case 32:
             if (s.flags & 1) {
-                adv = (s8) (lbl_802011B4 * ratio);
+                adv = 10.0f * ratio;
             } else {
                 adv = s.c4C;
             }
             arg0++;
-            s.w += (f32) (s16) adv;
+            s.w += (f32) adv;
             break;
         }
     }
@@ -5319,5 +5301,5 @@ f32 fn_800B0598(u8 *arg0, s8 arg1, s8 arg2, u32 arg3, f32 *arg4) {
     lbl_801FF710 = saved;
     arg4[0] = maxW;
     arg4[1] = maxH;
-    return (lbl_8020118C - maxW) * lbl_80201144;
+    return (640.0f - maxW) * 0.5f;
 }
