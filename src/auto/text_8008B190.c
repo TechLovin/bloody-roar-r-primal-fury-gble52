@@ -1235,6 +1235,12 @@ void fn_8008DB0C(void) {
     fn_800A6218();
 }
 
+typedef struct Work80188450 {
+    u8 pad0[0x204];
+    f32 unk204[4];
+    f32 unk214[4];
+} Work80188450;
+
 void fn_8008DBD8(s32 arg0) {
     extern f32 lbl_80200DB4, lbl_80200DE8, lbl_80200E68;
     void fn_800A5ED8(s32, s32);
