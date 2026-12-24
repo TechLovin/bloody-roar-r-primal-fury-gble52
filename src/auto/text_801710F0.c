@@ -750,12 +750,11 @@ void fn_80172294(u8 *arg0, u8 *dst, s32 stride, u8 *arg3) {
 }
 
 #pragma push
-#pragma opt_lifetimes off
-#pragma opt_common_subs off
+#pragma optimization_level 2
 #pragma dont_inline on
-s32 fn_80172448(u8 *ctx, s32 *out, u8 *base, s32 stride, s32 idx) {
+s32 fn_80172448(u8 *arg0, s32 *out, u8 *base, s32 stride, s32 idx) {
     u8 pix[16];
-    u8 *c16 = ctx + idx * 16;
+    BasisCtx *ctx = (BasisCtx *)arg0;
     u8 *buf = pix;
     u32 hi, lo;
     u8 t;
@@ -763,23 +762,20 @@ s32 fn_80172448(u8 *ctx, s32 *out, u8 *base, s32 stride, s32 idx) {
     u8 *src;
     u16 v;
     u16 flag;
-    s32 a, b;
-    BitReader *rd;
+    s32 b, a;
     HuffTree *tree;
     s32 n;
-    s32 m, s;
+    s32 dc, m, s;
 
-    t = *(*(u8 **)(c16 + 0x61dc))++;
-    v = (t << 8) | *(*(u8 **)(c16 + 0x61dc))++;
-    if (ctx[0x6260] != 0) {
+    t = *ctx->fixed[idx].ptr++;
+    v = (t << 8) | *ctx->fixed[idx].ptr++;
+    if (ctx->landscape != 0) {
         step = stride << ((v >> 12) & 1);
-        src = base + (v & 0x3F);
-        src += ((v >> 6) & 0x1F) * stride;
+        src = base + ((v >> 6) & 0x1F) * stride + (v & 0x3F);
         flag = 0x800;
     } else {
         step = stride << ((v >> 11) & 1);
-        src = base + ((v >> 6) & 0x1F);
-        src += (v & 0x3F) * stride;
+        src = base + (v & 0x3F) * stride + ((v >> 6) & 0x1F);
         flag = 0x1000;
     }
     if (!(v & flag)) {
@@ -795,17 +791,16 @@ s32 fn_80172448(u8 *ctx, s32 *out, u8 *base, s32 stride, s32 idx) {
     }
     a = __cntlzw(hi);
     b = 31 - __cntlzw(lo);
-    rd = (BitReader *)(ctx + 0x6150) + idx;
-    tree = (HuffTree *)rd->tree;
+    tree = (HuffTree *)ctx->dc[idx].tree;
     n = tree->root;
     while (n >= 0x100) {
-        n = tree->child[fn_80171C50(rd)][n];
+        n = tree->child[fn_80171C50(&ctx->dc[idx])][n];
     }
-    m = tree->child[0][n];
+    dc = tree->child[0][n];
     if (v & 0x8000) {
-        m = (m + ((v >> 13) & 3)) * -(s32)lbl_801FD008[b - a];
+        m = (dc + ((v >> 13) & 3)) * -(s32)lbl_801FD008[b - a];
     } else {
-        m = (m + ((v >> 13) & 3)) * (s32)lbl_801FD008[b - a];
+        m = (dc + ((v >> 13) & 3)) * (s32)lbl_801FD008[b - a];
     }
     s = out[0] = m * pix[0];
     s += out[1] = m * pix[1];
@@ -1735,7 +1730,7 @@ void fn_80176504(u8 *arg0, u8 *arg1) {
                 s32 sp[16];
                 u8 b = e[0];
                 u8 shift = arg0[0x6CD0];
-                s32 a = (b << shift) - fn_80172448(arg0, sp, arg0 + 0x6261, *(u16 *)(arg0 + 0x625C), plane);
+                s32 a = (b << shift) - fn_80172448((void *)arg0, sp, arg0 + 0x6261, *(u16 *)(arg0 + 0x625C), plane);
                 d[0] = t[((sp[0] + a) >> shift) + 0x80]; d[1] = t[((sp[1] + a) >> shift) + 0x80]; d[2] = t[((sp[2] + a) >> shift) + 0x80]; d[3] = t[((sp[3] + a) >> shift) + 0x80];
                 d += stride;
                 d[0] = t[((sp[4] + a) >> shift) + 0x80]; d[1] = t[((sp[5] + a) >> shift) + 0x80]; d[2] = t[((sp[6] + a) >> shift) + 0x80]; d[3] = t[((sp[7] + a) >> shift) + 0x80];
