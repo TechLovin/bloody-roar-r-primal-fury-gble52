@@ -1975,18 +1975,15 @@ s32 fn_80094DF4(u8 *arg0, u16 arg1) {
     return 0;
 }
 
-static inline s32 countTree_800953E4(void *jobj) {
+static inline s32 countJObj_800953E4(char *obj) {
     extern s32 lbl_801FF684;
+    void *jobj = *(void **)(obj + 0x30);
     if (jobj == 0) {
         return 0;
     }
     lbl_801FF684 = 0;
     HSD_JObjWalkTree(jobj, fn_80094704, 0);
     return lbl_801FF684;
-}
-
-static inline s32 countJObj_800953E4(char *obj) {
-    return countTree_800953E4(*(void **)(obj + 0x30));
 }
 
 static inline s32 findJObj_800953E4(char *obj, s32 index) {
@@ -2014,6 +2011,7 @@ s32 fn_800953E4(char *arg0, u16 arg1) {
     char *s = lbl_80188DE0;
     char *p;
     s32 n;
+    s32 sz;
     s32 tmp[2];
     if (fn_80010144() == 0) {
         *(s16 *)(arg0 + 0xBE) = 0;
@@ -2047,7 +2045,7 @@ s32 fn_800953E4(char *arg0, u16 arg1) {
         if (DO == 0) {
             break;
         }
-        n = fn_8001A544(*(u32 *)(DQ + 8), *(u16 *)(DQ + 4), *(u16 *)(DQ + 6));
+        sz = fn_8001A544(*(u32 *)(DQ + 8), *(u16 *)(DQ + 4), *(u16 *)(DQ + 6));
         fn_80008924(lbl_801FEB54);
         tmp[0] = *(s32 *)(DO + 0);
         tmp[1] = *(s32 *)(DO + 4);
@@ -2061,7 +2059,7 @@ s32 fn_800953E4(char *arg0, u16 arg1) {
         fn_80008924(s + 0x424, DQ);
         if (DQ != 0) {
             fn_80008924(s + 0x434, *(s32 *)DQ);
-            fn_80008924(s + 0x444, (n + 1) / 1024, n);
+            fn_80008924(s + 0x444, (sz + 1) / 1024, sz);
             fn_80008924(s + 0x45C, *(u16 *)(DQ + 4));
             fn_80008924(s + 0x46C, *(u16 *)(DQ + 6));
             fn_80008924(s + 0x47C);
