@@ -1267,7 +1267,6 @@ s32 fn_80060C48(u8 *arg0, s32 arg1) {
 #pragma pop
 
 #pragma push
-#pragma opt_common_subs off
 s32 fn_80061018(u8 *arg0, void *arg1) {
     s32 ret = 1;
     u8 *p = arg0 + 0xac;
