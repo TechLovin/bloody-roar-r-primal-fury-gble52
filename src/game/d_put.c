@@ -175,11 +175,10 @@ static inline u32 *fn_800AB8D0_alloc(u32 size) {
 
 static inline void *Pool800AB8D0_alloc(Pool800AB8D0 *p, u32 *curp, u32 size) {
     u32 cur = *curp;
-    u32 end = cur + size;
-    if (end - p->start > 0x40000) {
+    if (cur + size - p->start > 0x40000) {
         return NULL;
     }
-    *curp = end;
+    *curp = cur + size;
     p->used = *curp - p->start;
     return (void *)cur;
 }
@@ -1594,6 +1593,7 @@ void fn_800A6224(void *arg0, u32 arg1) {
     f32 sp24[3][4];
     SprGroup *grp;
     SprFrame *frm;
+    SprUV *uv;
     s16 x, y;
     s16 w, h;
     s16 fw, fh;
@@ -1613,19 +1613,17 @@ void fn_800A6224(void *arg0, u32 arg1) {
         }
         frm = *(SprFrame **)((u8 *)grp + x * 4 + 4);
     }
-    w = obj->w;
-    if (w == 0 && grp != NULL) {
+    if (obj->w == 0 && grp != NULL) {
         fw = frm->w;
         w = fw << 5;
     } else {
-        w = w << 5;
+        w = obj->w << 5;
     }
-    h = obj->h;
-    if (h == 0 && grp != NULL) {
+    if (obj->h == 0 && grp != NULL) {
         fh = frm->h;
         h = fh << 5;
     } else {
-        h = h << 5;
+        h = obj->h << 5;
     }
     if (obj->scale != lbl_8020114C && w != 0 && h != 0) {
         fn_800A497C((u32)grp, obj->unk7, x, obj->unk1E, obj->unk1F);
@@ -1671,11 +1669,12 @@ void fn_800A6224(void *arg0, u32 arg1) {
         } else {
             x = y = 0;
         }
-        if ((obj->flags & 0x1000) && obj->uv != NULL) {
-            u0 = obj->uv->u0; v0 = obj->uv->v0;
-            u1 = obj->uv->u1; v1 = obj->uv->v1;
-            u2 = obj->uv->u2; v2 = obj->uv->v2;
-            u3 = obj->uv->u3; v3 = obj->uv->v3;
+        uv = obj->uv;
+        if ((obj->flags & 0x1000) && uv != NULL) {
+            u0 = uv->u0; v0 = uv->v0;
+            u1 = uv->u1; v1 = uv->v1;
+            u2 = uv->u2; v2 = uv->v2;
+            u3 = uv->u3; v3 = uv->v3;
         } else {
             u0 = lbl_8020114C;
             u1 = lbl_80201160;
@@ -3534,6 +3533,7 @@ void fn_800AB8D0(f32 *verts, u32 *colors, u16 count, u8 type, u16 flags) {
     extern Pool800AB8D0 lbl_801AEEC0;
     extern Obj800AB8D0 *fn_800AB49C();
     Pool800AB8D0 *pool = &lbl_801AEEC0;
+    u32 *curp;
     Obj800AB8D0 *o;
     u32 n;
     u32 i;
@@ -3541,7 +3541,8 @@ void fn_800AB8D0(f32 *verts, u32 *colors, u16 count, u8 type, u16 flags) {
     if (o != NULL) {
         if (flags & 0x200) {
             n = count;
-            o->v8 = Pool800AB8D0_alloc(pool, &pool->cur, n * 12);
+            curp = &pool->cur;
+            o->v8 = Pool800AB8D0_alloc(pool, curp, n * 12);
             if (o->v8 == NULL) {
                 o->active = 0;
                 return;
@@ -3552,7 +3553,7 @@ void fn_800AB8D0(f32 *verts, u32 *colors, u16 count, u8 type, u16 flags) {
                 o->v8[i * 3 + 2] = verts[i * 3 + 2];
             }
             if (!(flags & 0x100)) {
-                o->vC = Pool800AB8D0_alloc(pool, &pool->cur, n * 4);
+                o->vC = Pool800AB8D0_alloc(pool, curp, n * 4);
                 if (o->vC == NULL) {
                     o->active = 0;
                     return;
