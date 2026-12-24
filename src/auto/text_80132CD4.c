@@ -45,6 +45,7 @@ extern void fn_80125384(u8, s32, s32);
 extern void fn_80125430(u8);
 extern void fn_80132C10(void);
 
+extern f64 lbl_802019E8;
 void fn_80132CD4(void) {
     NodeA *a;
     f32 max;
@@ -54,17 +55,15 @@ void fn_80132CD4(void) {
     u32 count;
     u8 found;
     f32 sum;
-    f64 thr;
     NodeB *c;
-    f32 k;
 
     fn_80132C10();
     count = 0;
     for (a = lbl_801FFDD8; a != 0; a = a->next) count++;
     if (count == 0) return;
-    for (b = lbl_801FFDDC, k = lbl_802019F4, thr = lbl_802019F8; b != 0; b = b->next) {
+    for (b = lbl_801FFDDC; b != 0; b = b->next) {
         if (b->id == 0xFF) {
-            sum = lbl_802019E0;
+            sum = 0.0f;
             for (a = lbl_801FFDD8; a != 0; a = a->next) {
                 f32 dx = b->x - a->x;
                 f32 dy = b->y - a->y;
@@ -94,7 +93,7 @@ void fn_80132CD4(void) {
                     goto setup;
                 }
             }
-            max = lbl_802019F0;
+            max = -1.0f;
             for (c = lbl_801FFDDC; c != 0; c = c->next) {
                 if (c->id != 0xFF && max < c->avg) {
                     max = c->avg;
@@ -117,7 +116,7 @@ void fn_80132CD4(void) {
 setup:
                 b->avg = sum;
                 b->vol = found ? 0x7F0000 : 0;
-                if (k * (f32)b->vol >= thr) fn_80125384(b->id, 1, 0);
+                if ((1.0f / 0x7F0000) * (f32)b->vol >= 0.5) fn_80125384(b->id, 1, 0);
                 else fn_80125384(b->id, 0, 0);
                 if (b->cbA != 0) b->cbA(b->id, b->arg);
             }
@@ -128,7 +127,7 @@ setup:
                     b->vol = 0x7F0000;
                     b->flags &= 0x7FFFFFFF;
                 }
-                if (k * (f32)b->vol >= thr) fn_80125384(b->id, 1, 0);
+                if ((1.0f / 0x7F0000) * (f32)b->vol >= 0.5) fn_80125384(b->id, 1, 0);
                 else fn_80125384(b->id, 0, 0);
             }
             if (b->flags & 0x40000000) {
@@ -137,7 +136,7 @@ setup:
                     b->vol = 0;
                     b->flags &= 0xBFFFFFFF;
                 }
-                if (k * (f32)b->vol >= thr) fn_80125384(b->id, 1, 0);
+                if ((1.0f / 0x7F0000) * (f32)b->vol >= 0.5) fn_80125384(b->id, 1, 0);
                 else fn_80125384(b->id, 0, 0);
             }
         }
