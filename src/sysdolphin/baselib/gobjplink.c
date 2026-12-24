@@ -75,6 +75,30 @@ void GObj_PReorder(N163 *n, N163 *p) {
     lbl_801FFFE8[i] = n;
 }
 
+static inline void GObj_PLinkLast(Q170 *n) {
+    extern Q170 **lbl_801FFFE8;
+    Q170 *p = lbl_801FFFE8[n->idx];
+    while (p != NULL && p->pri > n->pri) {
+        p = p->prev;
+    }
+    GObj_PReorder((N163 *)n, (N163 *)p);
+}
+
+static inline void GObj_PLinkFirst(Q170 *n) {
+    extern Q170 **lbl_801FFFE8;
+    extern Q170 **lbl_801FFFEC;
+    Q170 *p = lbl_801FFFEC[n->idx];
+    while (p != NULL && p->pri < n->pri) {
+        p = p->next;
+    }
+    if (p != NULL) {
+        p = p->prev;
+    } else {
+        p = lbl_801FFFE8[n->idx];
+    }
+    GObj_PReorder((N163 *)n, (N163 *)p);
+}
+
 Q170 *CreateGObj(s32 arg0, s32 id, s32 idx, s32 pri, Q170 *ref) {
     extern char lbl_801A7C68[];
     extern char lbl_801A7C74[];
@@ -84,13 +108,11 @@ Q170 *CreateGObj(s32 arg0, s32 id, s32 idx, s32 pri, Q170 *ref) {
     extern Q170 **lbl_801FFFEC;
     Q170 *n;
     Q170 *p;
-    Q170 *t;
     if ((u8)idx > lbl_801FFFC8) {
         __assert(lbl_801A7C68, 0xA8, lbl_801A7C74);
     }
-    t = (Q170 *)HSD_ObjAlloc(lbl_801FC2E0);
-    n = t;
-    if (t == NULL) {
+    n = HSD_ObjAlloc(lbl_801FC2E0);
+    if (n == NULL) {
         return NULL;
     }
     n->id = id;
@@ -115,7 +137,7 @@ Q170 *CreateGObj(s32 arg0, s32 id, s32 idx, s32 pri, Q170 *ref) {
         while (p != NULL && p->pri > n->pri) {
             p = p->prev;
         }
-        GObj_PReorder((void *)n, (void *)p);
+        GObj_PReorder((N163 *)n, (N163 *)p);
         break;
     case 1:
         p = lbl_801FFFEC[n->idx];
@@ -127,43 +149,14 @@ Q170 *CreateGObj(s32 arg0, s32 id, s32 idx, s32 pri, Q170 *ref) {
         } else {
             p = lbl_801FFFE8[n->idx];
         }
-        GObj_PReorder((void *)n, (void *)p);
+        GObj_PReorder((N163 *)n, (N163 *)p);
         break;
-    case 2: {
-        u8 i = n->idx;
-        n->prev = ref;
-        if (ref != NULL) {
-            n->next = ref->next;
-            ref->next = n;
-        } else {
-            n->next = lbl_801FFFEC[i];
-            lbl_801FFFEC[i] = n;
-        }
-        if (n->next != NULL) {
-            n->next->prev = n;
-        } else {
-            lbl_801FFFE8[i] = n;
-        }
+    case 2:
+        GObj_PReorder((N163 *)n, (N163 *)ref);
         break;
-    }
-    case 3: {
-        Q170 *q = ref->prev;
-        u8 i = n->idx;
-        n->prev = q;
-        if (q != NULL) {
-            n->next = q->next;
-            q->next = n;
-        } else {
-            n->next = lbl_801FFFEC[i];
-            lbl_801FFFEC[i] = n;
-        }
-        if (n->next != NULL) {
-            n->next->prev = n;
-        } else {
-            lbl_801FFFE8[i] = n;
-        }
+    case 3:
+        GObj_PReorder((N163 *)n, (N163 *)ref->prev);
         break;
-    }
     }
     return n;
 }
