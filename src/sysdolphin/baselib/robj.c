@@ -406,12 +406,12 @@ void resolveCnsDirUp(void *arg0, s32 arg1, Cb801551AC arg2) {
         if (HSD_RObjGetGlobalPosition(arg0, 3, &sp38) != 0) {
             PSVECSubtract(&sp38, &sp20, &sp38);
         } else {
-            d = lbl_80201D38 - PSVECDotProduct(&sp2C, &sp38);
+            d = 1.0f - PSVECDotProduct(&sp2C, &sp38);
             *(u32 *)&d &= 0x7FFFFFFF;
-            if (d < lbl_80201D48) {
-                sp38.x = lbl_80201D4C;
-                sp38.y = lbl_80201D4C;
-                sp38.z = lbl_80201D38;
+            if (d < 1e-10f) {
+                sp38.x = 0.0f;
+                sp38.y = 0.0f;
+                sp38.z = 1.0f;
             }
         }
         if (((O154BD4 *)arg1)->p != NULL) {
