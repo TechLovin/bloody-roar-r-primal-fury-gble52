@@ -1315,6 +1315,8 @@ void fn_80174F20(u8* src, u8* dst, s32 a, s32 b) {
     } else {
         u16 idx;
         s16 s;
+        s32 node;
+        HuffTree* tree;
         {
             BitReader* r0 = (BitReader*)(src + 0x618C);
             BitReader* r1 = (BitReader*)(src + 0x61B4);
@@ -1324,10 +1326,10 @@ void fn_80174F20(u8* src, u8* dst, s32 a, s32 b) {
             for (j = 0; j < n; j++) {
                 idx = *ip++;
                 if (*(s32*)dst == 0) {
-                    BITREADER_DECODE_TREE(s, r0);
+                    BITREADER_DECODE_NODE(s, r0, tree, node);
                     if (s == 0) {
                         buf[idx * 2 + 1] = v;
-                        BITREADER_DECODE_TREE(*(s32*)dst, r1);
+                        BITREADER_DECODE_NODE(*(s32*)dst, r1, tree, node);
                     } else {
                         buf[idx * 2 + 1] = v | s;
                     }
@@ -1348,11 +1350,11 @@ void fn_80174F20(u8* src, u8* dst, s32 a, s32 b) {
             for (j = 0; j < n; j++) {
                 idx = *ip++;
                 if (*(s32*)(dst + 0x34) == 0) {
-                    BITREADER_DECODE_TREE(s, r2);
+                    BITREADER_DECODE_NODE(s, r2, tree, node);
                     if (s == 0) {
                         bu[idx * 2 + 1] = v;
                         bv[idx * 2 + 1] = v;
-                        BITREADER_DECODE_TREE(*(s32*)(dst + 0x34), r3);
+                        BITREADER_DECODE_NODE(*(s32*)(dst + 0x34), r3, tree, node);
                     } else {
                         bu[idx * 2 + 1] = v | (s & 0xF);
                         bv[idx * 2 + 1] = v | ((s >> 4) & 0xF);
@@ -1790,6 +1792,7 @@ static inline s32 decodeUOvfSym(BitReader *r, s32 overflow) {
 
 static inline s32 getBit(BitReader *r) {
     u32 value;
+    u32 result;
     s32 bit = r->bits;
     if (bit < 0) {
         value = *r->ptr++;
