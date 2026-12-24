@@ -346,6 +346,11 @@ static inline void ref_INC(void *o) {
     }
 }
 
+Mtx viewMtx;
+Mtx viewInv;
+f32 projection[7];
+f32 projView[2][4];     /* projection * viewMtx */
+
 /* Corners of a quad, one row for each flip and rotation. */
 u8 texCoords[16][2] __attribute__((aligned(32))) = {
     { 0, 1 }, { 0, 0 }, { 1, 0 }, { 1, 1 },
@@ -353,11 +358,6 @@ u8 texCoords[16][2] __attribute__((aligned(32))) = {
     { 0, 0 }, { 0, 1 }, { 1, 1 }, { 1, 0 },
     { 1, 0 }, { 1, 1 }, { 0, 1 }, { 0, 0 },
 };
-
-Mtx viewMtx;
-Mtx viewInv;
-f32 projection[7];
-f32 projView[2][4];     /* projection * viewMtx */
 
 static inline void GXPosition3f32(f32 x, f32 y, f32 z) {
     GXWGFifoF.f32 = x;
