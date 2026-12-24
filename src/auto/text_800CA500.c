@@ -1572,6 +1572,12 @@ static inline void fx_vec_random_dir(FxVec *out) {
     fx_vec_normalize(out, out);
 }
 
+static inline f32 fx_vec_distance(FxVec *a, FxVec *b) {
+    FxVec diff;
+    fx_vec_sub(a, b, &diff);
+    return PSVECMag(&diff);
+}
+
 static inline void fx_vec_lerp(FxVec *a, FxVec *b, FxVec *out, f32 t) {
     out->x = t * (b->x - a->x) + a->x;
     out->y = t * (b->y - a->y) + a->y;
@@ -1616,6 +1622,7 @@ u32 *fn_800CDD30(void *unused, void *ctx, u32 *p) {
     extern void fn_800C546C(FxVec *, s32, s32);
     extern void fn_80006DDC(FxVec *, FxVec *);
     extern void fn_80006EF4(FxVec *, FxVec *);
+    extern void fn_8000700C(FxVec *, FxVec *);
     extern void fn_80006D40(FxVec *, FxVec *, f32);
     FxVec *a;
     FxVec *b;
@@ -1700,16 +1707,10 @@ u32 *fn_800CDD30(void *unused, void *ctx, u32 *p) {
         p = fn_800CBD24(ctx, &a, &b, p);
         fn_80006DDC(a, b);
         break;
-    case 14: {
-        FxVec *v;
+    case 14:
         p = fn_800CBBE4(ctx, &a, p);
-        v = a;
-        v->x = -1.0f + (2.0f * (f32)(s32)HSD_Rand()) / 65536.0f;
-        v->y = -1.0f + (2.0f * (f32)(s32)HSD_Rand()) / 65536.0f;
-        v->z = -1.0f + (2.0f * (f32)(s32)HSD_Rand()) / 65536.0f;
-        fx_vec_normalize(v, v);
+        fx_vec_random_dir(a);
         break;
-    }
     case 15:
         p = fn_800CBD24(ctx, &a, &b, p);
         p = fn_800CBBE4(ctx, &c15, p);
@@ -1746,11 +1747,11 @@ u32 *fn_800CDD30(void *unused, void *ctx, u32 *p) {
     }
     case 19:
         p = fn_800CBD24(ctx, &a, &b, p);
-        fn_80006DDC(a, b);
+        fn_80006EF4(a, b);
         break;
     case 20:
         p = fn_800CBD24(ctx, &a, &b, p);
-        fn_80006EF4(a, b);
+        fn_8000700C(a, b);
         break;
     }
     return p;
