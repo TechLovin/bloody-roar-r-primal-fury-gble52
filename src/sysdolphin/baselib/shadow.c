@@ -451,7 +451,6 @@ void fn_80158390(s32 *arg0, void *arg1, f32 farg0) {
 
 void HSD_ShadowSetActive(char *obj, s32 val) {
     extern void HSD_ShadowSetSize(void *, u16, u16);
-    extern char lbl_801FF318;
     if (obj == NULL) {
         __assert("shadow.c", 0x244, "shadow");
     }
