@@ -822,38 +822,26 @@ void HSD_LObjDeleteCurrentAll(void *arg0) {
         }
     }
 }
-void HSD_LObjSetCurrentAll(void *arg0) {
+static inline void delete_current_all(HSD_LObj *lobj) {
     extern LNode14167C *lbl_801FFEE4;
     extern LNode14167C *HSD_SListRemove(LNode14167C *);
     extern s32 lbl_801FFEE8;
-    s32 r;
-    register u16 v;
-    Obj14167C *obj;
-    u16 *cp;
-    clear_active_lights(lbl_801F99D0);
-    lbl_801FFEE8 = 0;
-    while (lbl_801FFEE4) {
-        if ((obj = (Obj14167C *)lbl_801FFEE4->data) != NULL) {
-            cp = &obj->cnt;
-            v = *cp;
-            r = (v == 0xFFFF);
-            switch (r) {
-            case 0:
-                *cp = v - 1;
-                r = (v == 0);
-                break;
-            default:
-                break;
-            }
-            if (r != 0) {
-                if (obj != NULL) {
-                    (*(void (**)(void *))((u8 *)obj->vt + 0x30))(obj);
-                    (*(void (**)(void *))((u8 *)obj->vt + 0x34))(obj);
-                }
-            }
+    extern void HSD_LObjDeleteCurrent(void *);
+    if (lobj != NULL) {
+        for (; lobj != NULL; lobj = lobj->next) {
+            HSD_LObjDeleteCurrent(lobj);
         }
-        lbl_801FFEE4 = HSD_SListRemove(lbl_801FFEE4);
+    } else {
+        clear_active_lights(lbl_801F99D0);
+        lbl_801FFEE8 = 0;
+        while (lbl_801FFEE4) {
+            HSD_LObjUnref((HSD_LObj *)lbl_801FFEE4->data);
+            lbl_801FFEE4 = HSD_SListRemove(lbl_801FFEE4);
+        }
     }
+}
+void HSD_LObjSetCurrentAll(void *arg0) {
+    HSD_LObjDeleteCurrentAll(NULL);
     HSD_LObjAddCurrent(arg0);
 }
 void fn_80141BF4(void *arg0) {
