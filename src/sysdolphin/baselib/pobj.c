@@ -1344,61 +1344,64 @@ static inline void removeEnvelopeAll(Envelope *env) {
 }
 
 static inline void removeEnvelopeList(EnvelopeList *list) {
+    extern void HSD_JObjUnrefThis(void *);
     extern void *HSD_SListRemove(void *);
+    Envelope *next;
+    Envelope *env;
 
     while (list != NULL) {
-        removeEnvelopeAll(list->data);
+        env = list->data;
+        while (env != NULL) {
+            next = env->next;
+            HSD_JObjUnrefThis(env->jobj);
+            freeEnvelope(env);
+            env = next;
+        }
         list = HSD_SListRemove(list);
     }
 }
 
-void PObjRelease(void *arg0) {
-    void HSD_AObjRemove();
-    void HSD_JObjUnrefThis(void *);
-    void *HSD_SListRemove(void *);
-    void HSD_Free(s32);
-    void hsdFreeMemPiece(void *, s32);
+void PObjRelease(PObj *pobj) {
+    extern void HSD_AObjRemove(void *);
+    extern void HSD_JObjUnrefThis(void *);
+    extern void *HSD_SListRemove(void *);
     extern char lbl_801A62C8[];
-    void *temp_r31;
-    void *var_r30;
-    void *var_r29;
-    void *temp_r29;
+    Envelope *next;
+    EnvelopeList *list;
+    Envelope *env;
+    ShapeSet *shape_set;
 
-    if (*(u32 *)((char *)arg0 + 0x18) != 0U) {
-        HSD_AObjRemove();
+    if (pobj->aobj != NULL) {
+        HSD_AObjRemove(pobj->aobj);
     }
-    switch (*(u16 *)((char *)arg0 + 0xC) & 0x3000) {
+    switch (pobj->flags & 0x3000) {
     case 0x1000:
-        temp_r29 = *(void **)((char *)arg0 + 0x14);
-        if (temp_r29 != NULL) {
-            if (*(u16 *)temp_r29 & 2) {
-                HSD_Free(*(s32 *)((char *)temp_r29 + 0x1C));
+        shape_set = pobj->u.shape_set;
+        if (shape_set != NULL) {
+            if (shape_set->flags & 2) {
+                HSD_Free(shape_set->blend.bp);
             }
-            if (temp_r29 != NULL) {
-                hsdFreeMemPiece(temp_r29, 0x20);
-            }
+            freeShapeSet(shape_set);
         }
         break;
     case 0x2000:
-        var_r30 = *(void **)((char *)arg0 + 0x14);
-        while (var_r30 != NULL) {
-            var_r29 = *(void **)((char *)var_r30 + 4);
-            while (var_r29 != NULL) {
-                temp_r31 = *(void **)var_r29;
-                HSD_JObjUnrefThis(*(void **)((char *)var_r29 + 4));
-                if (var_r29 != NULL) {
-                    hsdFreeMemPiece(var_r29, 0xC);
-                }
-                var_r29 = temp_r31;
+        list = pobj->u.envelope_list;
+        while (list != NULL) {
+            env = list->data;
+            while (env != NULL) {
+                next = env->next;
+                HSD_JObjUnrefThis(env->jobj);
+                freeEnvelope(env);
+                env = next;
             }
-            var_r30 = HSD_SListRemove(var_r30);
+            list = HSD_SListRemove(list);
         }
         break;
-    case 0x0:
-        HSD_JObjUnrefThis(*(void **)((char *)arg0 + 0x14));
+    case 0:
+        HSD_JObjUnrefThis(pobj->u.jobj);
         break;
     }
-    (*(void (**)(void *))(*(char **)(lbl_801A62C8 + 0x14) + 0x30))(arg0);
+    (*(void (**)(void *))(*(char **)(lbl_801A62C8 + 0x14) + 0x30))(pobj);
 }
 
 void PObjAmnesia(void *self) {
