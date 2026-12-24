@@ -70,7 +70,8 @@ typedef struct {
 
 #define va_start_(ap, fmt) __builtin_va_info(&ap)
 
-typedef struct GSt { s32 pad0[4]; s32 f10; u8 pad14[0x40]; s32 f54; } GSt;
+typedef struct SelectWork { u8 pad0[0x34]; s32 unk_34; s32 unk_38; u8 pad3C[0x10C]; } SelectWork;
+typedef struct GSt { s32 pad0[4]; s32 f10; u8 pad14[0x40]; s32 f54; u8 pad58[0x60C]; SelectWork *f664; } GSt;
 extern GSt lbl_801AAFF8;
 extern u32 lbl_801A8C34[];
 void *fn_8006C780(s32 arg0, s32 arg1, s32 arg2);
@@ -1460,73 +1461,69 @@ s32 fn_8004FA64(s32 *self, u32 ev) {
     extern s32 fn_8003CE54();
     extern void *memset();
     extern u8 lbl_8018031C[];
+    SelectLoader *loader = (SelectLoader *)self;
+    s32 i;
+
     if (ev != 0) {
         if (ev & 1) {
-            self[2] = 0xF0;
+            loader->state = 0xF0;
             return 1;
         }
         return 0;
     }
-    switch (self[2]) {
+    switch (loader->state) {
+    case 0xF1:
+        break;
     case 0: {
-        s32 *s;
-        s32 i;
+        void *r;
         fn_80092A88();
         fn_80092CBC(0, 0, 0);
-        ((s32 *)((u8 *)&lbl_801AAFF8 + 0x664))[0] = fn_80007870(lbl_801A8760, 0x148);
+        *(s32 *)((u8 *)&lbl_801AAFF8 + 0x664) = fn_80007870(lbl_801A8760, 0x148);
         memset(*(void **)((u8 *)&lbl_801AAFF8 + 0x664), 0, 0x148);
-        {
-            void *r = fn_8006C780((s32)lbl_8018031C, 0xC, 0);
-            if (r != 0) {
-                *(s32 *)(*(s32 *)((u8 *)r + 0x18) + 0x68) = *(s32 *)((u8 *)&lbl_801AAFF8 + 0x664);
-            }
+        r = fn_8006C780((s32)lbl_8018031C, 0xC, 0);
+        if (r != 0) {
+            *(s32 *)(*(s32 *)((u8 *)r + 0x18) + 0x68) = *(s32 *)((u8 *)&lbl_801AAFF8 + 0x664);
         }
-        s = self;
-        for (i = 0; i < ((s32 *)&lbl_801AAFF8)[0x54 / 4]; i++) {
-            s[0x14 / 4] = -1;
-            s[0x24 / 4] = -1;
-            s[0x34 / 4] = 0;
-            s[0x44 / 4] = 0;
-            s[0x64 / 4] = 0;
-            s++;
+        for (i = 0; i < lbl_801AAFF8.f54; i++) {
+            loader->unk_14[i] = -1;
+            loader->unk_24[i] = -1;
+            loader->unk_34[i] = 0;
+            loader->unk_44[i] = 0;
+            loader->unk_64[i] = 0;
         }
-        self[2]++;
+        loader->state++;
         break;
     }
     case 1:
     case 0xF0:
-        self[0] |= 0x20;
+        loader->flags |= 0x20;
         if (((s32 *)lbl_801A8D78)[0x54 / 4] == 0 && ((s32 *)lbl_801A8D78)[0x58 / 4] == 0) {
-            s32 *s;
-            s32 off;
-            s32 i;
-            self[0] &= ~0x20;
-            i = 0;
-            off = 0;
-            s = self;
-            for (; i < ((s32 *)&lbl_801AAFF8)[0x54 / 4]; i++, s++, off += 4) {
-                s32 *e = (s32 *)((u8 *)self[3] + off);
-                if (e[0x38 / 4] == 0 || e[0x48 / 4] < 0) continue;
-                switch (s[0x44 / 4]) {
-                case 0: {
-                    s32 a = *(u8 *)(*(s32 *)((u8 *)self[3] + 0x18) + e[0x58 / 4] * 4);
-                    s32 b = e[0x68 / 4];
-                    if (e[0x38 / 4] & 0x20) break;
-                    if (s[0x14 / 4] == a && s[0x24 / 4] == b) break;
-                    s[0x34 / 4] = 0;
-                    s[0x14 / 4] = a;
-                    s[0x24 / 4] = b;
-                    s[0x44 / 4]++;
+            GSt *g = &lbl_801AAFF8;
+            loader->flags &= ~0x20;
+            for (i = 0; i < g->f54; i++) {
+                s32 status = loader->source->unk_38[i];
+                s32 a;
+                s32 b;
+                if (status == 0 || loader->source->unk_48[i] < 0) continue;
+                switch (loader->unk_44[i]) {
+                case 0:
+                    a = loader->source->unk_18[loader->source->unk_58[i]] & 0xFF;
+                    b = loader->source->unk_68[i];
+                    if (status & 0x20) break;
+                    if (loader->unk_14[i] == a && loader->unk_24[i] == b) break;
+                    loader->unk_34[i] = 0;
+                    loader->unk_14[i] = a;
+                    loader->unk_24[i] = b;
+                    loader->unk_44[i]++;
                     break;
-                }
                 case 1:
-                    *(s32 *)(*(s32 *)((u8 *)&lbl_801AAFF8 + 0x664) + 0x34) = 0x17;
-                    *(s32 *)(*(s32 *)((u8 *)&lbl_801AAFF8 + 0x664) + 0x38) = i;
+                    *(s32 *)(*(s32 *)((u8 *)g + 0x664) + 0x34) = 0x17;
+                    *(s32 *)(*(s32 *)((u8 *)g + 0x664) + 0x38) = i;
                     fn_800083E8(0x100);
-                    s[0x44 / 4]++;
+                    loader->unk_44[i]++;
                     break;
                 case 2:
-                    s[0x44 / 4]++;
+                    loader->unk_44[i]++;
                     break;
                 case 3:
                     switch (i) {
@@ -1535,39 +1532,47 @@ s32 fn_8004FA64(s32 *self, u32 ev) {
                     case 2: fn_8000EDFC(0x10000000, 0x30000); break;
                     case 3: fn_8000EDFC(0x20000000, 0x30000); break;
                     }
-                    s[0x64 / 4] = 0;
-                    s[0x44 / 4]++;
-                    if (s[0x14 / 4] == 0) s[0x44 / 4] = 0;
+                    loader->unk_64[i] = 0;
+                    loader->unk_44[i]++;
+                    if (loader->unk_14[i] == 0) loader->unk_44[i] = 0;
                     break;
                 case 4:
                     switch (i) {
-                    case 0: fn_8002354C(-1, s[0x14 / 4], s[0x24 / 4], -1, -1, 1); break;
-                    case 1: fn_8002354C(-1, -1, -1, s[0x14 / 4], s[0x24 / 4], 1); break;
+                    case 2:
+                        break;
+                    case 0: fn_8002354C(-1, loader->unk_14[i], loader->unk_24[i], -1, -1, 1); break;
+                    case 1: fn_8002354C(-1, -1, -1, loader->unk_14[i], loader->unk_24[i], 1); break;
                     }
-                    s[0x44 / 4]++;
+                    loader->unk_44[i]++;
                     break;
                 case 5:
-                    s[0x64 / 4] = fn_8003CE54(i, 0, s[0x14 / 4], s[0x24 / 4], 0, 0x64, 2);
-                    s[0x44 / 4]++;
+                    loader->unk_64[i] = fn_8003CE54(i, 0, loader->unk_14[i], loader->unk_24[i], 0, 0x64, 2);
+                    loader->unk_44[i]++;
                     break;
                 case 6:
-                    s[0x44 / 4]++;
+                    loader->unk_44[i]++;
                     break;
                 case 7:
-                    s[0x44 / 4] = 0;
+                    loader->unk_44[i] = 0;
                     break;
                 }
-                if (s[0x44 / 4] != 0) self[0] |= 0x20;
+                if (loader->unk_44[i] != 0) loader->flags |= 0x20;
             }
         }
         break;
     }
-    if (self[2] == 0xF0 || self[2] == 0xF1) {
-        if (self[2] == 0xF0 && !(self[0] & 0x20)) self[2] = 0xF1;
+    switch (loader->state) {
+    case 0:
+    case 1:
+        break;
+    case 0xF0:
+        if (!(loader->flags & 0x20)) loader->state = 0xF1;
+    case 0xF1:
         fn_80092C8C();
         fn_80092D94();
         fn_800077F8(lbl_801A8760, (u32)*(s32 *)((u8 *)&lbl_801AAFF8 + 0x664));
         fn_800085D0(self);
+        break;
     }
     return 0;
 }
@@ -1688,25 +1693,38 @@ s32 fn_8005082C(void) {
 }
 
 s32 fn_80050834(void) {
-    s32 r = 1;
     switch (lbl_801AAFF8.f10) {
+    case 0:
+        break;
+    case 1:
+        break;
+    case 3:
+        break;
+    case 4:
+        break;
     case 2:
     case 5:
     case 6:
         if (fn_800249A8(0)) {
-            r = 0;
-        } else {
-            r = 1;
+            return 0;
         }
+        return 1;
+    case 7:
         break;
-    case 0: case 1: case 3: case 4: case 7: case 8: case 9:
-    case 10: case 11: case 12: case 13:
+    case 8:
         break;
-    default:
-        r = 1;
+    case 9:
+        break;
+    case 10:
+        break;
+    case 11:
+        break;
+    case 12:
+        break;
+    case 13:
         break;
     }
-    return r;
+    return 1;
 }
 
 extern s16 lbl_8018025C[];
@@ -2128,8 +2146,7 @@ extern char lbl_801FE3D4, lbl_801FE3D8, lbl_801FE3E0, lbl_801FE410;
 s32 fn_80051A00(int *p, s32 arg1) {
     extern void fn_800A76F0(s32, s32);
     char *b = lbl_801801E8;
-    int k, o, i;
-    s32 ok;
+    int i;
     if (p[0] & 1) {
         fn_800A76F0(0x190, 0x190);
         fn_8005172C(12, 12, -1, (s32)(b + 0x1F8));
@@ -2139,8 +2156,8 @@ s32 fn_80051A00(int *p, s32 arg1) {
         fn_800A76F0(0x32, 0x64);
         fn_8005172C(12, 12, -1, (s32)(b + 0x1D4));
         fn_800A76F0(0x32, 0x96);
-        for (i = 0, o = 0; i < p[8]; o += 4, i++) {
-            u32 f = *(u32 *)((char *)p[6] + o);
+        for (i = 0; i < p[8]; i++) {
+            u32 f = ((u32 *)p[6])[i];
             if (f & 0x1000) {
                 fn_8005172C(12, 12, -1, (s32)&lbl_801FE3D4, i);
             } else if ((f & 0xFF) == 0) {
@@ -2149,16 +2166,16 @@ s32 fn_80051A00(int *p, s32 arg1) {
                 fn_8005172C(12, 12, -1, (s32)&lbl_801FE3E0, ((s32 *)(b + 0xB0))[f & 0xFF]);
             }
         }
-        for (k = 0; k < ((s32 *)&lbl_801AAFF8)[0x15]; k++) {
-            fn_80051808(p, k, arg1);
+        for (i = 0; i < ((s32 *)&lbl_801AAFF8)[0x15]; i++) {
+            fn_80051808(p, i, arg1);
         }
         break;
     default:
         fn_800A76F0(0x32, 0x64);
         fn_8005172C(12, 12, -1, (s32)(b + 0x1D4));
         fn_800A76F0(0x32, 0x96);
-        for (i = 0, o = 0; i < p[8]; o += 4, i++) {
-            u32 f = *(u32 *)((char *)p[6] + o);
+        for (i = 0; i < p[8]; i++) {
+            u32 f = ((u32 *)p[6])[i];
             if (f & 0x1000) {
                 fn_8005172C(12, 12, -1, (s32)&lbl_801FE3D4, i);
             } else if ((f & 0xFF) == 0) {
@@ -2167,25 +2184,15 @@ s32 fn_80051A00(int *p, s32 arg1) {
                 fn_8005172C(12, 12, -1, (s32)&lbl_801FE3E0, ((s32 *)(b + 0xB0))[f & 0xFF]);
             }
         }
-        for (k = 0; k < ((s32 *)&lbl_801AAFF8)[0x15]; k++) {
-            fn_80051808(p, k, arg1);
+        for (i = 0; i < ((s32 *)&lbl_801AAFF8)[0x15]; i++) {
+            fn_80051808(p, i, arg1);
         }
-        switch (((u32 *)&lbl_801AAFF8)[4]) {
-        case 2:
-        case 5:
-        case 6:
-            ok = fn_800249A8(0) == 0;
-            break;
-        default:
-            ok = 1;
-            break;
-        }
-        if (ok) {
+        if (fn_80050834()) {
             fn_800A76F0(0x190, 0x64);
             fn_8005172C(12, 12, -1, (s32)(b + 0x1E8));
             fn_800A76F0(0x190, 0x96);
-            for (i = 0, o = 0; i < p[7]; o += 4, i++) {
-                u32 f = *(u32 *)((char *)p[5] + o);
+            for (i = 0; i < p[7]; i++) {
+                u32 f = ((u32 *)p[5])[i];
                 if (f & 0x1000) {
                     fn_8005172C(12, 12, -1, (s32)&lbl_801FE3D4, i);
                 } else if ((f & 0xFF) == 0) {
