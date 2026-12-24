@@ -826,6 +826,32 @@ void HSD_RvalueRemoveAll(void **arg0) {
     }
 }
 
+static inline void *loadRvalue(u32 *desc) {
+    extern void *HSD_ObjAlloc(void *);
+    extern void __assert(void *, int, void *);
+    extern char lbl_801FB3A4[];
+    extern char lbl_801FF258;
+    extern char lbl_801FF27C;
+    void *list = NULL;
+    void **p = &list;
+    void *n;
+
+    if (desc == NULL) {
+        return NULL;
+    }
+    for (; desc[1] != 0; desc += 2) {
+        n = HSD_ObjAlloc(lbl_801FB3A4);
+        if (n == NULL) {
+            __assert(&lbl_801FF258, 0x485, &lbl_801FF27C);
+        }
+        memset(n, 0, 0xC);
+        *p = n;
+        ((u32 *)*p)[1] = desc[0];
+        p = (void **)*p;
+    }
+    return list;
+}
+
 void expLoadDesc(void **arg0, void **arg1) {
     extern void *HSD_ObjAlloc(void *);
     extern void __assert(void *, int, void *);
