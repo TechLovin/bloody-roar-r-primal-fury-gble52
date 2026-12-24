@@ -273,6 +273,7 @@ typedef struct {
     u8 pad46C[0x3F8];
     u8 *unk864;
     u8 pad868[0x6F8];
+    ShardVec hitDir;
     f32 unkF60[3];
 } ShardGame;
 
