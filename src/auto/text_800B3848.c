@@ -1079,6 +1079,21 @@ extern f32 lbl_802012C4;
 extern f32 lbl_802012C8;
 extern f32 lbl_802012CC;
 void fn_800B0974(f32 *arg0, f32 *arg1, f32 lo, f32 hi);
+typedef struct B8CBC_Cfg { u32 flags; u8 pad4[0x10]; f32 scale; } B8CBC_Cfg;
+typedef struct B8CBC_Bone {
+    u32 flags;
+    u32 state;
+    s32 unk8;
+    B8CBC_Cfg *cfg;
+    u8 pad10[4];
+    f32 pos[4];
+    f32 vel[4];
+    f32 rot[4];
+    f32 unk44[7];
+    s16 target;
+    u8 pad62[0x1E];
+} B8CBC_Bone;
+typedef struct B8CBC_Ent { u8 pad0[0x24]; f32 pos[3]; u8 pad30[0x84]; } B8CBC_Ent;
 void fn_800B8CBC(char *base, char *base2, s32 idx, f32 *in) {
     char *p = base + (idx << 7);
     char *q = base2 + idx * 0xB4;
