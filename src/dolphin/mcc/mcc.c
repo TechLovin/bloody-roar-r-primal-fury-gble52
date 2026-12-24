@@ -98,13 +98,13 @@ static inline u32 GetChannelEventMask(s32 chID) {
 static inline MCCCallback GetChannelCallback(s32 chID) {
     return (MCCCallback)lbl_801D1120[chID].pad4;
 }
-static inline void SetChannelInfo(s32 chID, u8 firstBlock, u8 blockLength, u8 status, MCCCallback callback) {
+static inline void SetChannelInfo(s32 chID, s8 firstBlock, u8 blockLength, u8 status, MCCCallback callback) {
     lbl_801D1120[chID].unk0 = firstBlock;
     lbl_801D1120[chID].unk1 = blockLength;
-    lbl_801D1120[chID].unk2 = status;
+    SetChannelStatus(chID, status);
     lbl_801D1120[chID].pad3 = 0;
     lbl_801D1120[chID].pad8 = 0;
-    lbl_801D1120[chID].pad4 = (s32)callback;
+    SetChannelCallback(chID, callback);
     lbl_801D1120[chID].unkC = 0;
 }
 void callbackEventStream(s32 arg0, u32 arg1) {
@@ -916,8 +916,8 @@ s32 MCCOpen(s32 arg0, u8 arg1, void *arg2) {
     } else if (arg1 != GetChannelLength(arg0)) {
         lbl_801FFC08 = 0xD;
     } else {
-        lbl_801D1120[arg0].unk2 = 3;
-        lbl_801D1120[arg0].pad4 = (s32)arg2;
+        SetChannelStatus(arg0, 3);
+        SetChannelCallback(arg0, (MCCCallback)arg2);
         if (FlushChannelInfo((u32 *)lbl_801D1120) == 0) {
             lbl_801FFC08 = 0xA;
         } else {
