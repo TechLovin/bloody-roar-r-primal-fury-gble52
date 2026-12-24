@@ -132,6 +132,11 @@ static inline void AdpcmDecodeNibble(AdpcmState *st, AdpcmTables *tables, s32 co
     st->index = index;
 }
 
+typedef struct AdpcmRing {
+    s16 *start;
+    s16 *end;
+} AdpcmRing;
+
 static s32 sAdpcmIndexTable[16] = {
     -1, -1, -1, -1, 2, 4, 6, 8, -1, -1, -1, -1, 2, 4, 6, 8,
 };
@@ -1333,11 +1338,10 @@ void fn_80174F20(u8* src, u8* dst, s32 a, s32 b) {
         for (j = 0; j < n; j++) {
             u16 idx = *ip++;
             if (*(s32*)dst == 0) {
-                s16 s;
-                BITREADER_DECODE(s, r0);
+                s16 s = BitReader_Decode(r0);
                 if (s == 0) {
                     buf[idx * 2 + 1] = v;
-                    BITREADER_DECODE(*(s32*)dst, r1);
+                    *(s32*)dst = BitReader_Decode(r1);
                 } else {
                     buf[idx * 2 + 1] = v | s;
                 }
@@ -1359,12 +1363,11 @@ void fn_80174F20(u8* src, u8* dst, s32 a, s32 b) {
             u16 idx = *ip++;
             s32* cnt = (s32*)(dst + 0x34);
             if (*cnt == 0) {
-                s16 s;
-                BITREADER_DECODE(s, r2);
+                s16 s = BitReader_Decode(r2);
                 if (s == 0) {
                     bu[idx * 2 + 1] = v;
                     bv[idx * 2 + 1] = v;
-                    BITREADER_DECODE(*cnt, r3);
+                    *cnt = BitReader_Decode(r3);
                 } else {
                     bu[idx * 2 + 1] = v | (s & 0xF);
                     bv[idx * 2 + 1] = v | ((s >> 4) & 0xF);
