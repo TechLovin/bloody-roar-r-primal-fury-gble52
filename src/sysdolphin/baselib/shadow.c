@@ -228,7 +228,7 @@ void HSD_ShadowSetSize(void *arg0, u16 w, u16 h) {
         t->f0 = HSD_MemAlloc(size);
         t->w = w;
         t->h = h;
-        HSD_CObjSetViewportfx4((void *)shadow->f4, lbl_80201DB8, (f32)w, lbl_80201DB8, (f32)h);
+        HSD_CObjSetViewportfx4((void *)shadow->f4, 0.0f, (f32)w, 0.0f, (f32)h);
         HSD_CObjSetScissorx4((void *)shadow->f4, 0, w, 0, h);
     }
 }
