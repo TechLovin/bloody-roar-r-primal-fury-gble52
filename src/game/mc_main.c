@@ -1596,7 +1596,7 @@ s32 fn_800BFDD4(s32 *arg0, u32 arg1) {
     extern u32 lbl_801A8C34[];
     extern u8 lbl_801A8D78[];
     extern void *fn_80007870(void *, s32);
-    extern void fn_800077F8(void *);
+    extern void fn_800077F8(void *, void *);
     extern void fn_800085D0(void *);
     extern void fn_800BD87C(s32);
     extern s32 fn_800BDA5C(s32);
@@ -1801,7 +1801,7 @@ s32 fn_800BFDD4(s32 *arg0, u32 arg1) {
         lbl_801FED98 &= ~3;
         lbl_801FED98 |= 4;
         if (lbl_801FF800 != 0) {
-            fn_800077F8(lbl_801A8760);
+            fn_800077F8(lbl_801A8760, lbl_801FF800);
             lbl_801FF800 = 0;
         }
         arg0[0] = 0xF1;
