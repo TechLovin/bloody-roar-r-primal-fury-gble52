@@ -14029,17 +14029,12 @@ static inline f32 splineLength80152800(f32 *p, f32 a, f32 b) {
 }
 #pragma inline_depth(smart)
 f32 fn_80152800(SplineData *s, f32 x) {
-    s32 i;
-    f32 *k;
-    f32 lo;
-    f32 hi;
+    s32 i = 0;
+    f32 lo = 0.0f;
+    f32 hi = 1.0f;
     f32 t;
-    f32 rem;
-    f32 d;
+    f32 *k;
 
-    i = 0;
-    lo = 0.0f;
-    hi = 1.0f;
     if (x <= lo) {
         return lo;
     }
@@ -14057,8 +14052,9 @@ f32 fn_80152800(SplineData *s, f32 x) {
         break;
     case 1:
     case 2:
-    case 3:
-        rem = s->scale * (x - s->knots[i]);
+    case 3: {
+        f32 rem = s->scale * (x - s->knots[i]);
+        f32 d;
         while (d = lo - hi, (d < 0.0f ? -d : d) >= 0.0001f) {
             f32 len;
             t = (lo + hi) * 0.5f;
@@ -14071,6 +14067,7 @@ f32 fn_80152800(SplineData *s, f32 x) {
             }
         }
         break;
+    }
     }
     return (t + (f32)i) / ((f32)s->count - 1.0f);
 }
@@ -21039,11 +21036,12 @@ void fn_80163B40(u8 *arg0, f32 x, f32 y, f32 w, f32 h) {
 }
 
 f32 fn_80163C24(int ch, s32 *col, f32 px, f32 py) {
+    int idx;
     u8 *g;
     int i;
-    u8 *cp = (u8 *)col;
-    int idx;
+    u8 *cp;
     s32 pad[4];
+    cp = (u8 *)col;
     if (ch >= '0' && ch <= '9') {
         idx = ch - '0';
     } else if (ch >= 'A' && ch <= 'Z') {
@@ -21052,24 +21050,18 @@ f32 fn_80163C24(int ch, s32 *col, f32 px, f32 py) {
         idx = ch - 87;
     } else {
         switch (ch) {
-        case '.': {
-            f32 sx;
+        case '.':
             fn_80119668(0xB8, 0, 1);
-            sx = lbl_801FF3D8;
-            GXPos163_(0.3 * sx + px, 0.9 * lbl_801FF3DC + py);
+            GXPos163_(0.3 * lbl_801FF3D8 + px, 0.9 * lbl_801FF3DC + py);
             GXCol163_(cp[0], cp[1], cp[2], cp[3]);
-            return sx;
-        }
-        case ':': {
-            f32 sx;
+            return lbl_801FF3D8;
+        case ':':
             fn_80119668(0xB8, 0, 2);
-            sx = lbl_801FF3D8;
-            GXPos163_(0.3 * sx + px, 0.3 * lbl_801FF3DC + py);
+            GXPos163_(0.3 * lbl_801FF3D8 + px, 0.3 * lbl_801FF3DC + py);
             GXCol163_(cp[0], cp[1], cp[2], cp[3]);
-            GXPos163_(0.3 * sx + px, 0.7 * lbl_801FF3DC + py);
+            GXPos163_(0.3 * lbl_801FF3D8 + px, 0.7 * lbl_801FF3DC + py);
             GXCol163_(cp[0], cp[1], cp[2], cp[3]);
-            return sx;
-        }
+            return lbl_801FF3D8;
         case '-': idx = 36; break;
         case '_': idx = 37; break;
         case '~': idx = 38; break;
@@ -21085,8 +21077,8 @@ f32 fn_80163C24(int ch, s32 *col, f32 px, f32 py) {
             return lbl_801FF3D8;
         }
     }
-    g = lbl_801A7DD0[idx];
     i = 0;
+    g = lbl_801A7DD0[idx];
     while (i < 41 && g[i] != 0xFF) {
         u8 a = g[i++];
         u8 b = g[i++];
@@ -23818,6 +23810,21 @@ s32 fn_80171C90(BitReader *r) {
         idx = *(s32 *)((char *)tree + (v << 11) + idx * 4 + 8);
     }
     return tree->a[idx];
+}
+
+static inline void fn_80171D00_split(s32 len, s32 size, s32 *cnt, s32 *mirror, s32 *pad) {
+    if (len < size) {
+        *cnt = len;
+        *mirror = size - len;
+        if (*mirror > len) {
+            *mirror = len;
+        }
+        *pad = size - (len + *mirror);
+    } else {
+        *cnt = size;
+        *pad = 0;
+        *mirror = 0;
+    }
 }
 
 void fn_80171D00(u8 *ctx, s32 x, s32 y) {
