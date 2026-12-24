@@ -1899,8 +1899,7 @@ static inline s32 getMCBproc(BitReader *r, s32 *proc, s32 *count) {
 
 static inline s32 getMCBtype(BitReader *r, s32 *type, s32 *count) {
     if (*count == 0) {
-        s32 bit;
-        BITREADER_GETBIT(bit, r);
+        s32 bit = BitReader_GetBit(r);
         *type = lbl_8017B3E8[bit][*type];
         *count = decodeUOvfSym(r, 0xFF);
     }
@@ -2052,53 +2051,46 @@ static inline s32 BitReader_AddMotion(s32 mv, BitReader *r, s32 bits) {
 #pragma push
 #pragma auto_inline off
 void fn_80177004(void *arg0, s32 arg1, s32 arg2, s32 arg3) {
-    u8 *c = *(u8 **)arg0;
-    struct { u8 pre[0x50]; S8 s; } T;
-    s32 i, j, sel = -1;
-    s32 v0, v1;
-    u8 *ent;
-    fn_8017399C(c, SP, arg1, arg2, arg3);
-    fn_80176BD4(arg0, SP);
-    T.s.p[0].c = arg1;
-    T.s.p[0].b = T.s.p[0].a = *(u8 **)(c + 4);
-    T.s.p[1].c = arg1 + *(s32 *)(c + 0x2c);
-    T.s.p[1].b = T.s.p[1].a = *(u8 **)(c + 0x3c);
-    T.s.p[2].c = T.s.p[1].c + *(s32 *)(c + 0x64);
-    T.s.p[2].b = T.s.p[2].a = *(u8 **)(c + 0x74);
-    for (i = 0; i < *(u16 *)((u8 *)arg0 + 6); i += 8) {
-        T.s.p[0].d = T.s.p[0].c;
-        T.s.p[1].d = T.s.p[1].c;
-        T.s.p[2].d = T.s.p[2].c;
-        for (j = 0; j < *(u16 *)((u8 *)arg0 + 4); j += 8) {
-            u8 m = T.s.p[0].a[1];
-            s32 t = (m >> 5) & 3;
-            if (t == 0) {
-                fn_80176504(c, SP);
+    u8 *ctx = *(u8 **)arg0;
+    s32 mvx, mvy;
+    s32 ref;
+    s32 x, y;
+    Fn176Plane planes[3];
+
+    fn_8017399C(ctx, (void *)planes, arg1, arg2, arg3);
+    fn_80176BD4(arg0, planes);
+    MCPlanes_Reset((Fn171450Ent *)ctx, planes, arg1);
+    ref = -1;
+    for (y = 0; y < ((Fn176Ctx *)arg0)->h; y += 8) {
+        MCPlanes_SetTop(planes);
+        for (x = 0; x < ((Fn176Ctx *)arg0)->w; x += 8) {
+            u8 type = planes[0].buf[1];
+            s32 newRef = (type >> 5) & 3;
+            if (newRef == 0) {
+                fn_80176504(ctx, (void *)planes);
             } else {
-                s32 q = t - 1;
-                if (q != sel) {
-                    sel = q;
-                    if (q == 0) {
-                        T.s.p[0].e = T.s.p[0].f; T.s.p[1].e = T.s.p[1].f; T.s.p[2].e = T.s.p[2].f;
+                newRef--;
+                if (newRef != ref) {
+                    ref = newRef;
+                    if (newRef == 0) {
+                        MCPlanes_SetRef(planes, 0);
                     } else {
-                        T.s.p[0].e = T.s.p[0].g; T.s.p[1].e = T.s.p[1].g; T.s.p[2].e = T.s.p[2].g;
+                        MCPlanes_SetRef(planes, 1);
                     }
-                    v1 = 0;
-                    v0 = 0;
+                    mvy = 0;
+                    mvx = 0;
                 }
-                ent = c + sel;
-                DEC(c, 0x621c, 0x620c, v0, ent[0x6cd2])
-                DEC(c, 0x6230, 0x6220, v1, ent[0x6cd4])
-                if (!((m >> 4) & 1)) fn_8017630C((void *)c, SP, j * 2 + v0, i * 2 + v1);
-                else fn_80174E4C((void *)c, SP, j * 2 + v0, i * 2 + v1);
+                mvx = BitReader_AddMotion(mvx, (BitReader *)(ctx + 0x620C), (ctx + ref)[0x6CD2]);
+                mvy = BitReader_AddMotion(mvy, (BitReader *)(ctx + 0x6220), (ctx + ref)[0x6CD4]);
+                if (!((type >> 4) & 1)) {
+                    fn_8017630C((void *)ctx, (void *)planes, x * 2 + mvx, y * 2 + mvy);
+                } else {
+                    fn_80174E4C((void *)ctx, (void *)planes, x * 2 + mvx, y * 2 + mvy);
+                }
             }
-            T.s.p[0].d += T.s.p[0].h; T.s.p[0].a += T.s.p[0].j * 2;
-            T.s.p[1].d += T.s.p[1].h; T.s.p[1].a += T.s.p[1].j * 2;
-            T.s.p[2].d += T.s.p[2].h; T.s.p[2].a += T.s.p[2].j * 2;
+            MCPlanes_NextBlock(planes);
         }
-        T.s.p[0].c += T.s.p[0].i; T.s.p[0].b += T.s.p[0].k * 2; T.s.p[0].a = T.s.p[0].b;
-        T.s.p[1].c += T.s.p[1].i; T.s.p[1].b += T.s.p[1].k * 2; T.s.p[1].a = T.s.p[1].b;
-        T.s.p[2].c += T.s.p[2].i; T.s.p[2].b += T.s.p[2].k * 2; T.s.p[2].a = T.s.p[2].b;
+        MCPlanes_NextRow(planes);
     }
 }
 #pragma pop
