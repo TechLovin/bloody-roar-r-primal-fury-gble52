@@ -135,4 +135,4 @@ s32 fn_8012F1E4(u8 arg0, u8 arg1, u32 arg2) {
     }
     return 0;
 }
-typedef struct E8012F1E4 { u32 p0; u32 p4; u32 p8; u8 pad[0x18]; u32 w24; u32 w28; u32 w2C; u32 w30; u32 w34; u8 pad2[0xAC]; u8 bE4, bE5, bE6, bE7, bE8, bE9; u8 pad3[6]; } E8012F1E4;
+
