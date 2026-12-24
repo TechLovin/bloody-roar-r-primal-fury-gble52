@@ -21376,22 +21376,25 @@ void fn_80164820(u32 arg0) {
     }
 }
 
-static inline s32 TextLength801648A8(s8 *str) {
+static inline s32 TextLength801648A8(void *t) {
+    s8 *b = t;
     s32 n = 0;
     s32 i;
     s32 len;
 
-    if (str == NULL) {
+    if (b + 8 == NULL) {
         return 0;
     }
-    len = strlen((char *)str);
+    len = strlen((char *)b + 8);
     for (i = n; i < len; i++) {
-        if (str[i] != '\\') {
+        if (b[i + 8] != '\\') {
             n++;
         } else {
-            s8 c = str[++i];
-            if (c == 'c' || c == 'C') {
+            switch (b[++i + 8]) {
+            case 'c':
+            case 'C':
                 i += 6;
+                break;
             }
         }
     }
@@ -24494,33 +24497,32 @@ void fn_80174008(s32* out, s32* avg, s32* range, u8* src, s32 stride) {
     *range = mx - mn;
 }
 
-void fn_80174290(s32* out, s32* avg, s32* range, u8* src, s32 stride) {
+void fn_80174290(s32* out, s32* avg, s32* range, u8* a, s32 stride) {
     s32 sum;
     s32 mn;
     s32 mx;
     s32 v;
-    u8* b;
-    sum = mn = mx = v = Avg2(src[0], src[1] + 1);
+    u8* b = a + 1;
+    sum = mn = mx = v = (a[0] + b[0] + 1) >> 1;
     out[0] = v;
-    b = src + 1;
-    v = (src[1] + b[1] + 1) >> 1; out[1] = v; sum += v; if (v < mn) { mn = v; } else if (v > mx) { mx = v; }
-    v = src[3]; v += 1; v += src[2]; v >>= 1; out[2] = v; sum += v; if (v < mn) { mn = v; } else if (v > mx) { mx = v; }
-    v = src[4] + 1; v = (src[3] + v) >> 1; out[3] = v; sum += v; if (v < mn) { mn = v; } else if (v > mx) { mx = v; }
-    src += stride;
-    v = Avg2(src[0], src[1] + 1); out[4] = v; sum += v; if (v < mn) { mn = v; } else if (v > mx) { mx = v; }
-    v = ((src[2] + 1) + src[1]) >> 1; out[5] = v; sum += v; if (v < mn) { mn = v; } else if (v > mx) { mx = v; }
-    v = ((src[3] + 1) + src[2]) >> 1; out[6] = v; sum += v; if (v < mn) { mn = v; } else if (v > mx) { mx = v; }
-    v = ((src[4] + 1) + src[3]) >> 1; out[7] = v; sum += v; if (v < mn) { mn = v; } else if (v > mx) { mx = v; }
-    src += stride;
-    v = ((src[1] + 1) + src[0]) >> 1; out[8] = v; sum += v; if (v < mn) { mn = v; } else if (v > mx) { mx = v; }
-    v = ((src[2] + 1) + src[1]) >> 1; out[9] = v; sum += v; if (v < mn) { mn = v; } else if (v > mx) { mx = v; }
-    v = ((src[3] + 1) + src[2]) >> 1; out[10] = v; sum += v; if (v < mn) { mn = v; } else if (v > mx) { mx = v; }
-    v = ((src[4] + 1) + src[3]) >> 1; out[11] = v; sum += v; if (v < mn) { mn = v; } else if (v > mx) { mx = v; }
-    src += stride;
-    v = ((src[1] + 1) + src[0]) >> 1; out[12] = v; sum += v; if (v < mn) { mn = v; } else if (v > mx) { mx = v; }
-    v = ((src[2] + 1) + src[1]) >> 1; out[13] = v; sum += v; if (v < mn) { mn = v; } else if (v > mx) { mx = v; }
-    v = ((src[3] + 1) + src[2]) >> 1; out[14] = v; sum += v; if (v < mn) { mn = v; } else if (v > mx) { mx = v; }
-    v = ((src[4] + 1) + src[3]) >> 1; out[15] = v; sum += v; if (v < mn) { mn = v; } else if (v > mx) { mx = v; }
+    v = (a[1] + b[1] + 1) >> 1; out[1] = v; sum += v; if (v < mn) { mn = v; } else if (v > mx) { mx = v; }
+    v = (a[2] + b[2] + 1) >> 1; out[2] = v; sum += v; if (v < mn) { mn = v; } else if (v > mx) { mx = v; }
+    v = (a[3] + b[3] + 1) >> 1; out[3] = v; sum += v; if (v < mn) { mn = v; } else if (v > mx) { mx = v; }
+    b += stride; a += stride;
+    v = (a[0] + b[0] + 1) >> 1; out[4] = v; sum += v; if (v < mn) { mn = v; } else if (v > mx) { mx = v; }
+    v = (a[1] + b[1] + 1) >> 1; out[5] = v; sum += v; if (v < mn) { mn = v; } else if (v > mx) { mx = v; }
+    v = (a[2] + b[2] + 1) >> 1; out[6] = v; sum += v; if (v < mn) { mn = v; } else if (v > mx) { mx = v; }
+    v = (a[3] + b[3] + 1) >> 1; out[7] = v; sum += v; if (v < mn) { mn = v; } else if (v > mx) { mx = v; }
+    b += stride; a += stride;
+    v = (a[0] + b[0] + 1) >> 1; out[8] = v; sum += v; if (v < mn) { mn = v; } else if (v > mx) { mx = v; }
+    v = (a[1] + b[1] + 1) >> 1; out[9] = v; sum += v; if (v < mn) { mn = v; } else if (v > mx) { mx = v; }
+    v = (a[2] + b[2] + 1) >> 1; out[10] = v; sum += v; if (v < mn) { mn = v; } else if (v > mx) { mx = v; }
+    v = (a[3] + b[3] + 1) >> 1; out[11] = v; sum += v; if (v < mn) { mn = v; } else if (v > mx) { mx = v; }
+    b += stride; a += stride;
+    v = (a[0] + b[0] + 1) >> 1; out[12] = v; sum += v; if (v < mn) { mn = v; } else if (v > mx) { mx = v; }
+    v = (a[1] + b[1] + 1) >> 1; out[13] = v; sum += v; if (v < mn) { mn = v; } else if (v > mx) { mx = v; }
+    v = (a[2] + b[2] + 1) >> 1; out[14] = v; sum += v; if (v < mn) { mn = v; } else if (v > mx) { mx = v; }
+    v = (a[3] + b[3] + 1) >> 1; out[15] = v; sum += v; if (v < mn) { mn = v; } else if (v > mx) { mx = v; }
     *avg = (sum + 8) >> 4;
     *range = mx - mn;
 }
