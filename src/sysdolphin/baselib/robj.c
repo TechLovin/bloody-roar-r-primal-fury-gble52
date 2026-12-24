@@ -739,8 +739,6 @@ void HSD_RObjFree(s32 arg0) {
 void expEvaluate(void *arg0, s32 arg1, s32 arg2, Cb801551AC arg3) {
     extern f32 *lbl_801FFF90;
     extern u32 lbl_801FFF94;
-    extern f32 lbl_80201D58;
-    extern f32 lbl_80201D5C;
     extern char lbl_801A6E2C[];
     extern M2C_UNK lbl_801FF258;
     extern M2C_UNK lbl_801FF278;
@@ -754,7 +752,6 @@ void expEvaluate(void *arg0, s32 arg1, s32 arg2, Cb801551AC arg3) {
     u32 cnt;
     N655 *q;
     u8 *p;
-    f32 sc;
     N655 *n;
     f32 *dst;
     if ((u32)h->count == 0xFFFFFFFF) {
@@ -777,7 +774,6 @@ void expEvaluate(void *arg0, s32 arg1, s32 arg2, Cb801551AC arg3) {
     }
     dst = lbl_801FFF90;
     n = h->head;
-    sc = lbl_80201D5C;
     for (; n != NULL; n = n->next) {
         p = n->obj;
         if (p == NULL) {
@@ -786,9 +782,9 @@ void expEvaluate(void *arg0, s32 arg1, s32 arg2, Cb801551AC arg3) {
         chk655((O655 *)n->obj);
         for (bit = 1; bit != 0 && (u32)bit <= n->flags; bit <<= 1) {
             switch (n->flags & bit) {
-            case 0x1: *dst = sc * *(f32 *)(p + 0x1C); dst++; break;
-            case 0x2: *dst = sc * *(f32 *)(p + 0x20); dst++; break;
-            case 0x4: *dst = sc * *(f32 *)(p + 0x24); dst++; break;
+            case 0x1: *dst = 57.29578f * *(f32 *)(p + 0x1C); dst++; break;
+            case 0x2: *dst = 57.29578f * *(f32 *)(p + 0x20); dst++; break;
+            case 0x4: *dst = 57.29578f * *(f32 *)(p + 0x24); dst++; break;
             case 0x8: break;
             case 0x10: *dst = *(f32 *)(p + 0x38); dst++; break;
             case 0x20: *dst = *(f32 *)(p + 0x3C); dst++; break;
@@ -798,9 +794,9 @@ void expEvaluate(void *arg0, s32 arg1, s32 arg2, Cb801551AC arg3) {
             case 0x200: *dst = *(f32 *)(p + 0x34); dst++; break;
             case 0x400: break;
             case 0x800: break;
-            case 0x10000: HSD_MtxGetRotation((f32 *)(p + 0x44), sp2C); *dst = sc * sp2C[0]; dst++; break;
-            case 0x20000: HSD_MtxGetRotation((f32 *)(p + 0x44), sp2C); *dst = sc * sp2C[1]; dst++; break;
-            case 0x40000: HSD_MtxGetRotation((f32 *)(p + 0x44), sp2C); *dst = sc * sp2C[2]; dst++; break;
+            case 0x10000: HSD_MtxGetRotation((f32 *)(p + 0x44), sp2C); *dst = 57.29578f * sp2C[0]; dst++; break;
+            case 0x20000: HSD_MtxGetRotation((f32 *)(p + 0x44), sp2C); *dst = 57.29578f * sp2C[1]; dst++; break;
+            case 0x40000: HSD_MtxGetRotation((f32 *)(p + 0x44), sp2C); *dst = 57.29578f * sp2C[2]; dst++; break;
             case 0x100000: *dst = *(f32 *)(p + 0x50); dst++; break;
             case 0x200000: *dst = *(f32 *)(p + 0x60); dst++; break;
             case 0x400000: *dst = *(f32 *)(p + 0x70); dst++; break;
