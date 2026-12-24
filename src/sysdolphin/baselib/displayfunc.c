@@ -141,6 +141,10 @@ static inline f32 sqrt_inl_b(f32 d) {
     return d;
 }
 
+static inline f32 mtx_col_len(f32 *m, s32 col) {
+    return sqrt_inl(m[col + 8] * m[col + 8] + (m[col + 4] * m[col + 4] + m[col] * m[col]));
+}
+
 void mkVBillBoardMtx(void *arg0, f32 *arg1, f32 *arg2) {
     extern f32 lbl_801A69E0[];
     extern f32 PSVECMag(void *);
@@ -149,7 +153,7 @@ void mkVBillBoardMtx(void *arg0, f32 *arg1, f32 *arg2) {
     f32 sp3C[3];
     f32 sp30[3];
     f32 sp24[3];
-    f32 a, b, c, d;
+    f32 a, b;
     sp48[0] = arg1[3];
     sp48[1] = arg1[7];
     sp48[2] = arg1[11];
@@ -164,17 +168,17 @@ void mkVBillBoardMtx(void *arg0, f32 *arg1, f32 *arg2) {
         PSVECCrossProduct(sp30, lbl_801A69E0, sp3C);
     }
     PSVECCrossProduct(sp3C, sp30, sp24);
-    c = a / PSVECMag(sp3C);
-    d = b / PSVECMag(sp24);
-    arg2[0] = c * sp3C[0];
-    arg2[4] = c * sp3C[1];
-    arg2[8] = c * sp3C[2];
+    a /= PSVECMag(sp3C);
+    b /= PSVECMag(sp24);
+    arg2[0] = a * sp3C[0];
+    arg2[4] = a * sp3C[1];
+    arg2[8] = a * sp3C[2];
     arg2[1] = sp30[0];
     arg2[5] = sp30[1];
     arg2[9] = sp30[2];
-    arg2[2] = d * sp24[0];
-    arg2[6] = d * sp24[1];
-    arg2[10] = d * sp24[2];
+    arg2[2] = b * sp24[0];
+    arg2[6] = b * sp24[1];
+    arg2[10] = b * sp24[2];
     arg2[3] = sp48[0];
     arg2[7] = sp48[1];
     arg2[11] = sp48[2];
