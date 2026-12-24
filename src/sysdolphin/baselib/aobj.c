@@ -120,45 +120,47 @@ void HSD_AObjReqAnim(void *arg0, f32 farg0) {
 
 void HSD_AObjInterpretAnim(s32 arg0, void *arg1, s32 arg2) {
     extern void HSD_FObjReqAnimAll(void *, f32);
-    extern void HSD_FObjStopAnimAll();
-    extern void HSD_FObjInterpretAnimAll();
     AnimCtl *p = (AnimCtl *)arg0;
-    f32 delta;
-    if (p != NULL && (p->flags & 0x40000000) == 0) {
-        if (p->flags & 0x08000000) {
-            p->flags &= ~0x08000000;
-            delta = 0.0f;
+    f32 rate;
+
+    if (p == NULL || (p->flags & 0x40000000)) {
+        return;
+    }
+    if (p->flags & 0x08000000) {
+        p->flags &= ~0x08000000;
+        rate = 0.0f;
+    } else {
+        rate = p->speed;
+        p->cur += rate;
+    }
+    if ((p->flags & 0x20000000) && p->end <= p->cur) {
+        if (p->start < p->end) {
+            f32 length;
+            HSD_FObjStopAnimAll(p->handle, (s32)arg1, arg2, rate);
+            length = p->end - p->start;
+            p->cur = p->start + fn_8013F760(p->cur - p->start, length);
+            HSD_FObjReqAnimAll(p->handle, p->cur);
         } else {
-            delta = p->speed;
-            p->cur = delta + p->cur;
+            p->cur = p->end;
         }
-        if ((p->flags & 0x20000000) && p->end <= p->cur) {
-            if (p->start < p->end) {
-                HSD_FObjStopAnimAll(p->handle, arg1, arg2);
-                p->cur = p->start + fn_8013F760(p->cur - p->start, p->end - p->start);
-                HSD_FObjReqAnimAll(p->handle, p->cur);
-            } else {
-                p->cur = p->end;
-                delta = 0.0f;
-                p->flags |= 0x04000000;
-            }
-        } else {
-            p->flags &= ~0x04000000;
-        }
-        if (p->flags & 0x10000000) {
-            HSD_FObjInterpretAnimAll(p->handle, arg1, 0);
-        } else {
-            HSD_FObjInterpretAnimAll(p->handle, arg1, arg2);
-        }
-        if (!(p->flags & 0x20000000) && p->end <= p->cur && p != NULL) {
-            HSD_FObjStopAnimAll(p->handle, arg1, arg2, p->speed);
-            p->flags |= 0x40000000;
-        }
-        if (p->flags & 0x40000000) {
-            lbl_801FFED4++;
-        } else {
-            lbl_801FFED8++;
-        }
+        rate = 0.0f;
+        p->flags |= 0x04000000;
+    } else {
+        p->flags &= ~0x04000000;
+    }
+    if (p->flags & 0x10000000) {
+        HSD_FObjInterpretAnimAll(p->handle, (s32)arg1, 0, rate);
+    } else {
+        HSD_FObjInterpretAnimAll(p->handle, (s32)arg1, arg2, rate);
+    }
+    if (!(p->flags & 0x20000000) && p->end <= p->cur && p != NULL) {
+        HSD_FObjStopAnimAll(p->handle, (s32)arg1, arg2, p->speed);
+        p->flags |= 0x40000000;
+    }
+    if (p->flags & 0x40000000) {
+        lbl_801FFED4++;
+    } else {
+        lbl_801FFED8++;
     }
 }
 
