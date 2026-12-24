@@ -217,15 +217,14 @@ static inline void *Pool800AB8D0_alloc(Pool800AB8D0 *p, u32 *curp, u32 size) {
 }
 
 static inline void *EffHeapTake(u32 size) {
-    u8 **curp = &sEffHeap.cur;
     u8 *base = sEffHeap.base;
-    u8 *cur = *curp;
+    u8 *cur = sEffHeap.cur;
     u8 *end = cur + size;
     if ((u32)(end - base) > 0x40000) {
         return NULL;
     }
-    *curp = end;
-    sEffHeap.used = *curp - sEffHeap.base;
+    sEffHeap.cur = end;
+    sEffHeap.used = sEffHeap.cur - sEffHeap.base;
     return cur;
 }
 
@@ -1629,9 +1628,6 @@ void fn_800A6218(void) {
 void fn_800A6224(void *arg0, u32 arg1) {
     extern IdTable800A lbl_801AEEC0;
     extern u32 lbl_801FF700;
-    extern f32 lbl_80201160;
-    extern f32 lbl_80201168;
-    extern f32 lbl_80201188;
     extern void fn_800A561C(u8, s32);
     extern void fn_800B0AD8(void *, f32, f32, f32);
     extern void fn_800B0AE8(void *, void *);
@@ -1671,7 +1667,7 @@ void fn_800A6224(void *arg0, u32 arg1) {
     } else {
         h = obj->h << 5;
     }
-    if (obj->scale != lbl_8020114C && w != 0 && h != 0) {
+    if (obj->scale != 0.0f && w != 0 && h != 0) {
         fn_800A497C((u32)grp, obj->unk7, x, obj->unk1E, obj->unk1F);
         if ((u8)obj->flags != 0) {
             fn_800A561C((u8)obj->flags, -1);
@@ -1681,28 +1677,30 @@ void fn_800A6224(void *arg0, u32 arg1) {
         PSMTXIdentity(sp24);
         PSMTXIdentity(sp54);
         if (obj->flags & 0xE00) {
-            if ((obj->flags & 0x200) && obj->rx != lbl_8020114C) {
-                PSMTXRotRad(sp24, 0x78, lbl_80201188 * obj->rx);
+            if ((obj->flags & 0x200) && obj->rx != 0.0f) {
+                PSMTXRotRad(sp24, 'x', 0.017453292f * obj->rx);
                 PSMTXConcat(sp54, sp24, sp54);
             }
-            if ((obj->flags & 0x400) && obj->ry != lbl_8020114C) {
-                PSMTXRotRad(sp24, 0x79, lbl_80201188 * obj->ry);
+            if ((obj->flags & 0x400) && obj->ry != 0.0f) {
+                PSMTXRotRad(sp24, 'y', 0.017453292f * obj->ry);
                 PSMTXConcat(sp54, sp24, sp54);
             }
-            if ((obj->flags & 0x800) && obj->rz != lbl_8020114C) {
-                PSMTXRotRad(sp24, 0x7A, lbl_80201188 * obj->rz);
+            if ((obj->flags & 0x800) && obj->rz != 0.0f) {
+                PSMTXRotRad(sp24, 'z', 0.017453292f * obj->rz);
                 PSMTXConcat(sp54, sp24, sp54);
             }
         }
-        if (lbl_80201160 != obj->scale) {
+        if (1.0f != obj->scale) {
             PSMTXScale(sp24, obj->scale, obj->scale, obj->scale);
             PSMTXConcat(sp54, sp24, sp54);
         }
         HSD_CObjGetViewingMtx(arg1, sp24);
         if (obj->flags & 0x4000) {
-            fn_800B0AD8(sp54, (f32)obj->x, (f32)obj->y, -(HSD_CObjGetFar(arg1) - lbl_80201168) + (f32)obj->z);
+            f32 z = -(HSD_CObjGetFar(arg1) - 128.0f);
+            z += obj->z;
+            fn_800B0AD8(sp54, obj->x, obj->y, z);
         } else {
-            fn_800B0AD8(sp54, (f32)obj->x, (f32)obj->y, (f32)obj->z);
+            fn_800B0AD8(sp54, obj->x, obj->y, obj->z);
         }
         PSMTXConcat(sp24, sp54, sp24);
         fn_800B0AE8(sp24, sp54);
@@ -1722,14 +1720,10 @@ void fn_800A6224(void *arg0, u32 arg1) {
             u2 = obj->uv->u2; v2 = obj->uv->v2;
             u3 = obj->uv->u3; v3 = obj->uv->v3;
         } else {
-            u0 = lbl_8020114C;
-            u1 = lbl_80201160;
-            v0 = u0;
-            v1 = u0;
-            u2 = u1;
-            v2 = u1;
-            u3 = u0;
-            v3 = u1;
+            u0 = 0.0f; v0 = 0.0f;
+            u1 = 1.0f; v1 = 0.0f;
+            u2 = 1.0f; v2 = 1.0f;
+            u3 = 0.0f; v3 = 1.0f;
         }
         GXBegin(0x80, 0, 4);
         GXPosition2s16_(x, y);
@@ -4029,7 +4023,7 @@ void fn_800AD040(f32 *pos, u32 *dataA, f32 *dataB, u8 count, u32 arg4, s32 arg5,
     if (flags & 0x200) {
         if (!(flags & 0x100)) {
             n = count + 2;
-            node->dataA = (u32 *)EffHeapAllocA(&sEffHeap, n * 4);
+            node->dataA = (u32 *)EffHeapAllocB(&sEffHeap, n * 4);
             if (node->dataA == NULL) {
                 node->active = 0;
                 return;
