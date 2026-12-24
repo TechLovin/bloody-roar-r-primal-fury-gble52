@@ -89,10 +89,21 @@ typedef struct MenuSprites {
 #define ROW_YD(p, n, m) ((s16)(y + ((p)->h * (n) - 12 + gap * (m))) << 16)
 #define ROW_YE(p, n, m) ((y + ((u32)(p)->h * (n) - 12 + gap * (m))) << 16)
 #define ROW_YF(p, n, m) ((y + ((p)->h * (n) - 12u + gap * (m))) << 16)
-#define ROW_V1(p, n, m) ((y + ((p)->h * (n) - margin + gap * (m))) << 16)
-#define ROW_V2(p, n, m) (offset = (p)->h * (n) - 12, offset += gap * (m), (y + offset) << 16)
-#define ROW_V3(p, n, m) (offset = (p)->h * (n) - 12 + gap * (m), offset += y, offset << 16)
-#define ROW_V4(p, n, m) (line = (m), (y + ((p)->h * (line + (n) - (m)) - 12 + gap * line)) << 16)
+#define MENU_SPRITE_ROW2(p, row, Y1, Y2)  \
+    if (menu->flags & 1) {                \
+        (p)->h = 0x14;                    \
+        (p)->y = Y1(p, (row) + 1, (row)); \
+    } else {                              \
+        (p)->h = 0x18;                    \
+        (p)->y = Y2(p, (row), (row));     \
+    }
+#define ROW_T1(p, n, m) ((y + (p)->h * (n) - 12 + gap * (m)) << 16)
+#define ROW_T2(p, n, m) ((y - 12 + (p)->h * (n) + gap * (m)) << 16)
+#define ROW_T3(p, n, m) ((y + ((p)->h * (n) + gap * (m) - 12)) << 16)
+#define ROW_T4(p, n, m) ((y + gap * (m) + (p)->h * (n) - 12) << 16)
+#define ROW_T5(p, n, m) (((p)->h * (n) - 12 + gap * (m) + y) << 16)
+#define ROW_T6(p, n, m) ((y + (gap * (m) + ((p)->h * (n) - 12))) << 16)
+#define ROW_T7(p, n, m) ((y + (-12 + (p)->h * (n) + gap * (m))) << 16)
 
 struct G801A8D78 { char pad[0x60]; int unk60; };
 extern s32 lbl_80180CA8[];
@@ -899,7 +910,7 @@ s32 fn_80054CF8(void *arg0, MenuSprites *menu, s32 arg2) {
     case 10:
         p = menu->label[0];
         p->x = (x - p->w * 9) << 16;
-        MENU_SPRITE_ROW_(p, 0, ROW_YA);
+        MENU_SPRITE_ROW_(p, 0, ROW_V1);
         p->color0 = 0xFF802000;
         p->color1 = 0xFF8020FF;
         p->unk28 = 0x28;
@@ -944,7 +955,7 @@ s32 fn_80054CF8(void *arg0, MenuSprites *menu, s32 arg2) {
         }
         p = menu->label[1];
         p->x = (x - p->w * 9) << 16;
-        MENU_SPRITE_ROW_(p, 1, ROW_YB);
+        MENU_SPRITE_ROW_(p, 1, ROW_V2);
         p->color0 = color - 0xFF;
         p->color1 = color;
         p->unk28 = 0x28;
@@ -977,7 +988,7 @@ s32 fn_80054CF8(void *arg0, MenuSprites *menu, s32 arg2) {
         }
         p = menu->label[2];
         p->x = (x - p->w * 9) << 16;
-        MENU_SPRITE_ROW_(p, 2, ROW_YC);
+        MENU_SPRITE_ROW_(p, 2, ROW_V3);
         p->color0 = color - 0xFF;
         p->color1 = color;
         p->unk28 = 0x28;
@@ -988,7 +999,7 @@ s32 fn_80054CF8(void *arg0, MenuSprites *menu, s32 arg2) {
         right = 8 - left;
         p = menu->gauge[0];
         p->x = (x + p->w) << 16;
-        MENU_SPRITE_ROW_(p, 2, ROW_YD);
+        MENU_SPRITE_ROW_(p, 2, ROW_V4);
         p->color0 = color1 - 0xFF;
         p->color1 = color1;
         p->unk28 = 0x28;
@@ -997,7 +1008,7 @@ s32 fn_80054CF8(void *arg0, MenuSprites *menu, s32 arg2) {
 
         p = menu->gauge[1];
         p->x = (x + (p->w * left + p->w)) << 16;
-        MENU_SPRITE_ROW_(p, 2, ROW_YA);
+        MENU_SPRITE_ROW_(p, 2, ROW_V1);
         p->color0 = color2 - 0xFF;
         p->color1 = color2;
         p->unk28 = 0x28;
@@ -1021,7 +1032,7 @@ s32 fn_80054CF8(void *arg0, MenuSprites *menu, s32 arg2) {
         }
         p = menu->label[3];
         p->x = (x - p->w * 9) << 16;
-        MENU_SPRITE_ROW_(p, 3, ROW_YB);
+        MENU_SPRITE_ROW_(p, 3, ROW_V2);
         p->color0 = color - 0xFF;
         p->color1 = color;
         p->unk28 = 0x28;
@@ -1040,7 +1051,7 @@ s32 fn_80054CF8(void *arg0, MenuSprites *menu, s32 arg2) {
         }
         p = menu->label[4];
         p->x = (x - p->w * 9) << 16;
-        MENU_SPRITE_ROW_(p, 4, ROW_YA);
+        MENU_SPRITE_ROW_(p, 4, ROW_V1);
         p->color0 = color - 0xFF;
         p->color1 = color;
         p->unk28 = 0x28;
@@ -1791,20 +1802,46 @@ s32 fn_80057A80(void *a0, void *a1, s32 slot, s32 pad) {
         }
         if (par->unk148 & 1) {
             for (i = 0, n = 0; i < 19; i++, n++) {
-                idx = ringNext(sel + i);
+                idx = sel + i;
+                if (idx >= 19) {
+                    idx -= 19;
+                }
                 if (obj->tbl[idx] & 0x1000) {
                     n--;
                 } else {
-                    moveLeftIcon(par, ring, idx, n);
+                    icon = par->left[idx];
+                    if (par->unk148 & 1) {
+                        icon->unk108.x = ring[n].x;
+                    } else {
+                        icon->unk108.x = -ring[n].x;
+                    }
+                    icon->unk108.y = ring[n].y;
+                    icon->unk108.z = ring[n].z;
+                    icon->unk60 = lbl_801AC660[n];
+                    icon->unk24 = icon->unk28 = 10;
+                    icon->unk8 |= 0x1004;
                 }
             }
         } else {
             for (i = 0, n = 0; i < 19; i++, n++) {
-                idx = ringPrev(sel - i);
+                idx = sel - i;
+                if (idx < 0) {
+                    idx += 19;
+                }
                 if (obj->tbl[idx] & 0x1000) {
                     n--;
                 } else {
-                    moveLeftIcon(par, ring, idx, n);
+                    icon = par->left[idx];
+                    if (par->unk148 & 1) {
+                        icon->unk108.x = ring[n].x;
+                    } else {
+                        icon->unk108.x = -ring[n].x;
+                    }
+                    icon->unk108.y = ring[n].y;
+                    icon->unk108.z = ring[n].z;
+                    icon->unk60 = lbl_801AC660[n];
+                    icon->unk24 = icon->unk28 = 10;
+                    icon->unk8 |= 0x1004;
                 }
             }
         }
@@ -1848,20 +1885,46 @@ s32 fn_80057A80(void *a0, void *a1, s32 slot, s32 pad) {
         }
         if (par->unk148 & 1) {
             for (i = 0, n = 0; i < 19; i++, n++) {
-                idx = ringNext(sel + i);
+                idx = sel + i;
+                if (idx >= 19) {
+                    idx -= 19;
+                }
                 if (obj->tbl[idx] & 0x1000) {
                     n--;
                 } else {
-                    moveRightIcon(par, ring, idx, n);
+                    icon = par->right[idx];
+                    if (par->unk148 & 1) {
+                        icon->unk108.x = -ring[n].x;
+                    } else {
+                        icon->unk108.x = ring[n].x;
+                    }
+                    icon->unk108.y = ring[n].y;
+                    icon->unk108.z = ring[n].z;
+                    icon->unk60 = lbl_801AC660[n];
+                    icon->unk24 = icon->unk28 = 10;
+                    icon->unk8 |= 0x1004;
                 }
             }
         } else {
             for (i = 0, n = 0; i < 19; i++, n++) {
-                idx = ringPrev(sel - i);
+                idx = sel - i;
+                if (idx < 0) {
+                    idx += 19;
+                }
                 if (obj->tbl[idx] & 0x1000) {
                     n--;
                 } else {
-                    moveRightIcon(par, ring, idx, n);
+                    icon = par->right[idx];
+                    if (par->unk148 & 1) {
+                        icon->unk108.x = -ring[n].x;
+                    } else {
+                        icon->unk108.x = ring[n].x;
+                    }
+                    icon->unk108.y = ring[n].y;
+                    icon->unk108.z = ring[n].z;
+                    icon->unk60 = lbl_801AC660[n];
+                    icon->unk24 = icon->unk28 = 10;
+                    icon->unk8 |= 0x1004;
                 }
             }
         }
