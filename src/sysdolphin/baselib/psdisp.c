@@ -432,8 +432,8 @@ static inline void updateAppSRT(HSD_Particle *p, Mtx m, Vec *scale) {
     }
 }
 
-#define COLOR_RGB_NE(a, b) ((a).r != (b).r || (a).g != (b).g || (a).b != (b).b)
-#define COLOR_NE(a, b) (COLOR_RGB_NE(a, b) || (a).a != (b).a)
+#define COLOR_RGB_NE(c0, c1) ((c0).r != (c1).r || (c0).g != (c1).g || (c0).b != (c1).b)
+#define COLOR_NE(c0, c1) (COLOR_RGB_NE(c0, c1) || (c0).a != (c1).a)
 
 void psDispParticles(int arg0, unsigned int arg1) {
     if (arg1 == 0) {
