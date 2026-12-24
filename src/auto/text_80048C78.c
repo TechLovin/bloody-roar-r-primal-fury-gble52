@@ -556,7 +556,7 @@ typedef struct {
     Vec498EC unkA68[32];
     Vec498EC unkBE8[32];
 } Fx498EC;
-extern s32 fn_80049C80(u8 *arg0, u32 arg1);
+extern s32 fn_80049C80();
 s32 fn_800498EC(char *arg0, s32 *arg1, f32 *arg2) {
     Fx498EC *work;
     s32 i;
