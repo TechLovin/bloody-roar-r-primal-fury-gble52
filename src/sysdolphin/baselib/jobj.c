@@ -1937,9 +1937,9 @@ void resolveIKJoint2(void *arg0) {
 
 static inline void resolveIKEffector(IKJObj *jobj) {
     extern void PSVECAdd(void *, void *, void *);
-    V3_8014D028 pos;
-    V3_8014D028 parentPos;
     V3_8014D028 xAxis;
+    V3_8014D028 parentPos;
+    V3_8014D028 pos;
     IKJObj *parent = jobj->parent;
     f32 xScale = lbl_80201BE8;
     IKRObj *robj;
