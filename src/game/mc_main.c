@@ -174,6 +174,7 @@ s32 fn_800BDA5C(s32 arg0) {
 }
 
 s32 fn_800BDB24(s32 arg0);
+#pragma auto_inline off
 s32 fn_800BDA80(s32 arg0) {
     if (fn_800BDA5C(arg0) != 0) {
         switch (fn_800BDB24(arg0)) {
@@ -2689,10 +2690,8 @@ c2:
 
 #pragma push
 #pragma inline_depth(0)
-#pragma opt_strength_reduction off
 s32 fn_800C2104(SaveCtx *arg0, s32 arg1, s32 *arg2, u8 *arg3) {
     extern s32 lbl_801FF810;
-    Tbl80197A98 *tbl = &lbl_80197A98;
     s32 r;
     switch (arg1) {
     case 0:
@@ -2707,16 +2706,16 @@ s32 fn_800C2104(SaveCtx *arg0, s32 arg1, s32 *arg2, u8 *arg3) {
         if ((u32)lbl_801FF810 != 0) {
             memset((void *)lbl_801FF810, 0, fn_800BDB44(0) * 3);
             if (*(s32 *)(lbl_801A8D78 + 0x1364) == 0) {
-                r = fn_800BF5A8(tbl->p + 0x20);
-                *arg2 = fn_800BF068(0, tbl->p + 0x20, r, lbl_801FF810, fn_800BDB44(0) * 2);
+                r = fn_800BF5A8((u8 *)&cardHeaders[0]);
+                *arg2 = fn_800BF068(0, &cardHeaders[0], r, lbl_801FF810, fn_800BDB44(0) * 2);
                 for (r = 2; r < 4; r++) {
-                    fn_800C52D8((s32 *)&tbl->h[r], r);
+                    fn_800C52D8(&cardTextures[r], r);
                 }
             } else {
-                r = fn_800BF5A8(tbl->p + 0x190);
-                *arg2 = fn_800BF068(0, tbl->p + 0x190, r, lbl_801FF810, fn_800BDB44(0) * 2);
+                r = fn_800BF5A8((u8 *)&cardHeaders[1]);
+                *arg2 = fn_800BF068(0, &cardHeaders[1], r, lbl_801FF810, fn_800BDB44(0) * 2);
                 for (r = 2; r < 4; r++) {
-                    fn_800C52D8((s32 *)&tbl->h[r], r);
+                    fn_800C52D8(&cardTextures[r], r);
                 }
             }
             if (*arg2 != 0) {
