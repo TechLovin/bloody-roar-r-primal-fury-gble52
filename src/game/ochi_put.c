@@ -1083,6 +1083,11 @@ static inline void debugCam_roll(DebugCam *cam, f32 amount) {
     }
 }
 
+/* Half the field of view, in radians. */
+static inline f32 debugCam_getHalfFov(DebugCam *cam) {
+    return 0.01745329238474369f * cam->fov * 0.5f;
+}
+
 /* Move the eye and the interest parallel to the screen. */
 static inline void debugCam_track(DebugCam *cam, f32 dx, f32 dy) {
     void PSVECAdd(void *, void *, void *);
@@ -1107,94 +1112,91 @@ static inline void debugCam_track(DebugCam *cam, f32 dx, f32 dy) {
 
 void fn_80092444(s32 arg0) {
     extern s32 lbl_801FF680;
-    extern V3_92294 lbl_80179D7C, lbl_80179D88;
-    extern char lbl_801FEB08[], lbl_801FEB0C[];
     f32 acosf(f32);
     f32 PSVECDotProduct(void *, void *);
     void PSVECCrossProduct(void *, void *, void *);
     void HSD_CObjGetEyeVector(s32, void *);
-    char *strs = lbl_80188DE0;
-    DebugCam *st;
+    DebugCam *cam;
     s32 cobj;
-    V3_92294 v;
-    V3_92294 axisY;
-    V3_92294 w;
-    V3_92294 axisX;
-    f32 angle;
-    f32 fov;
-    f32 roll;
-    f32 *mtx;
 #define STICK_X (*(f32 *)(lbl_801A8C74 + 0xC))
 #define STICK_Y (*(f32 *)(lbl_801A8C74 + 0x10))
-    st = *(DebugCam **)(arg0 + 0x2C);
+    cam = *(DebugCam **)(arg0 + 0x2C);
     cobj = *(s32 *)(arg0 + 0x28);
     if (lbl_801FF680 != -1 && lbl_801FF680 >= -1 && lbl_801FF680 < 4) {
-        if (*(u32 *)(lbl_801A8C74 + 0x28) & 1) st->mode--;
-        if (*(u32 *)(lbl_801A8C74 + 0x28) & 2) st->mode++;
-        if (st->mode < 0) st->mode = 6;
-        if (st->mode > 6) st->mode = 0;
+        if (*(u32 *)(lbl_801A8C74 + 0x28) & 1) cam->mode--;
+        if (*(u32 *)(lbl_801A8C74 + 0x28) & 2) cam->mode++;
+        if (cam->mode < 0) cam->mode = 6;
+        if (cam->mode > 6) cam->mode = 0;
     }
-    switch (st->mode) {
+    switch (cam->mode) {
     case 0:
         break;
     case 1:
-        fn_8009210C((s32)st, STICK_X, STICK_Y);
-        debugCam_zoom(st, *(f32 *)(lbl_801A8C74 + 0x18) - *(f32 *)(lbl_801A8C74 + 0x14));
+        fn_8009210C((s32)cam, STICK_X, STICK_Y);
+        debugCam_dolly(cam, *(f32 *)(lbl_801A8C74 + 0x18) - *(f32 *)(lbl_801A8C74 + 0x14));
         break;
     case 2:
-        debugCam_pan(st, STICK_X, STICK_Y);
+        debugCam_track(cam, STICK_X, STICK_Y);
         break;
     case 3:
-        debugCam_zoom(st, STICK_Y);
+        debugCam_dolly(cam, STICK_Y);
         break;
     case 4:
-        debugCam_addFov(st, STICK_Y);
+        debugCam_zoom(cam, STICK_Y);
         break;
     case 5:
-        debugCam_addRoll(st, STICK_X);
+        debugCam_roll(cam, STICK_X);
         break;
     case 6:
         if (0.0f != STICK_X || 0.0f != STICK_Y) {
-            st->eye.x = 0.0f;
-            st->eye.y = 10.0f;
-            st->eye.z = 40.0f;
-            st->interest.x = 0.0f;
-            st->interest.y = 10.0f;
-            st->interest.z = 0.0f;
-            st->fov = 40.0f;
-            st->roll = 0.0f;
+            cam->eye.x = 0.0f;
+            cam->eye.y = 10.0f;
+            cam->eye.z = 40.0f;
+            cam->interest.x = 0.0f;
+            cam->interest.y = 10.0f;
+            cam->interest.z = 0.0f;
+            cam->fov = 40.0f;
+            cam->roll = 0.0f;
         }
         break;
     }
-    fn_80092294(cobj, (f32 *)st);
-    switch (st->mode) {
+    fn_80092294(cobj, (f32 *)cam);
+    switch (cam->mode) {
     case 0: break;
-    case 1: fn_80008924(strs + 0x7C); break;
-    case 2: fn_80008924(strs + 0x8C); break;
-    case 3: fn_80008924(strs + 0xA0); break;
-    case 4: fn_80008924(strs + 0xB0); break;
-    case 5: fn_80008924(strs + 0xC0); break;
-    case 6: fn_80008924(strs + 0xD0); break;
+    case 1: fn_80008924("<CAMERA> Orbit\n"); break;
+    case 2: fn_80008924("<CAMERA> Tracking\n"); break;
+    case 3: fn_80008924("<CAMERA> Dolly\n"); break;
+    case 4: fn_80008924("<CAMERA> Zoom\n"); break;
+    case 5: fn_80008924("<CAMERA> Roll\n"); break;
+    case 6: fn_80008924("<CAMERA> Reset\n"); break;
     }
-    if (st->mode != 0) {
-        axisY = lbl_80179D7C;
-        axisX = lbl_80179D88;
-        HSD_CObjGetEyeVector(cobj, &v);
-        angle = 57.295780181884766f * acosf(PSVECDotProduct(&v, &axisY)) - 90.0f;
-        PSVECCrossProduct(&axisY, &v, &w);
-        PSVECNormalize(&w, &w);
-        acosf(PSVECDotProduct(&w, &axisX));
-        HSD_CObjGetEyePosition(cobj, &w.x);
-        fn_80008924(lbl_801FEB08);
-        fn_80008924(strs + 0xE0, w.x, w.y, w.z);
-        HSD_CObjGetInterest(cobj, &w.x);
-        fn_80008924(lbl_801FEB0C);
-        fn_80008924(strs + 0xE0, w.x, w.y, w.z);
+    if (cam->mode != 0) {
+        V3_92294 eyeVec;
+        V3_92294 axisY = { 0.0f, 1.0f, 0.0f };
+        V3_92294 v;
+        V3_92294 axisX = { -1.0f, 0.0f, 0.0f };
+        f32 angY;
+        f32 angX;
+        f32 fov;
+        f32 roll;
+        f32 *mtx;
+        HSD_CObjGetEyeVector(cobj, &eyeVec);
+        angY = 57.295780181884766f * acosf(PSVECDotProduct(&eyeVec, &axisY)) - 90.0f;
+        PSVECCrossProduct(&axisY, &eyeVec, &v);
+        PSVECNormalize(&v, &v);
+        angX = acosf(PSVECDotProduct(&v, &axisX));
+        HSD_CObjGetEyePosition(cobj, &v.x);
+        fn_80008924("Eye");
+        fn_80008924("(%4.2f,%4.2f,%4.2f)\n", v.x, v.y, v.z);
+        HSD_CObjGetInterest(cobj, &v.x);
+        fn_80008924("Int");
+        fn_80008924("(%4.2f,%4.2f,%4.2f)\n", v.x, v.y, v.z);
         fov = HSD_CObjGetFov(cobj);
         roll = fn_801446C4(cobj);
-        fn_80008924(strs + 0xF8, fov, 57.295780181884766f * roll);
+        fn_80008924("fov%4.2f roll%4.2f\n", fov, 57.295780181884766f * roll);
         mtx = HSD_CObjGetInvViewingMtxPtr(cobj);
-        fn_80008924(strs + 0x10C, angle, 0.0054931640625f * (f32)-fn_80006854(mtx[8], mtx[10]));
+        angX = 0.0054931640625f * -fn_80006854(mtx[8], mtx[10]);
+        fn_80008924("Ang(Y%4.2f,X%4.2f)\n", angY, angX);
     }
 }
 
