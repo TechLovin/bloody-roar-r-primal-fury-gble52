@@ -505,10 +505,9 @@ typedef struct S540F4 {
 } S540F4;
 
 static inline s32 isTeamPick(F5470Obj *obj, s32 slot, s32 idx) {
-    s32 *picks = obj->unk88[slot];
     s32 j;
     for (j = 0; j < obj->unk78[slot]; j++) {
-        if (picks[j] == idx) {
+        if (obj->unk88[slot][j] == idx) {
             return 1;
         }
     }
@@ -525,6 +524,7 @@ s32 fn_800540F4(F5470Obj *obj, F5470Par *par, s32 slot, s32 color) {
     extern char lbl_80180428[];
     S540F4 *s = (S540F4 *)lbl_801AC170;
     char *b = lbl_80180428;
+    Pl540F4 *pl;
     u32 random = 0;
     s32 sp[2];
     s32 idx, i, j, v;
@@ -592,16 +592,17 @@ s32 fn_800540F4(F5470Obj *obj, F5470Par *par, s32 slot, s32 color) {
             s->f20[slot][obj->unk78[slot]] = v;
         }
         s->fB0[slot][obj->unk78[slot]] = color;
-        G540->pl[slot].f64[obj->unk78[slot]] = v;
-        G540->pl[slot].f88[obj->unk78[slot]] = color;
+        pl = &G540->pl[slot];
+        pl->f64[obj->unk78[slot]] = v;
+        pl->f88[obj->unk78[slot]] = color;
         obj->unk88[slot][obj->unk78[slot]] = obj->unk58[slot];
         obj->unk118[slot][obj->unk78[slot]] = color;
         obj->unk78[slot]++;
-        G540->pl[slot].fA = v;
-        fn_80040014(&G540->pl[slot], 0);
+        pl->fA = v;
+        fn_80040014(pl, 0);
         if (obj->unk78[slot] >= G540->f58) {
             if (obj->flags[slot] & 0x10) {
-                G540->pl[slot].f0 |= 0x40;
+                pl->f0 |= 0x40;
             }
             if (obj->unk34 < 0) {
                 obj->unk34 = slot;
@@ -1419,34 +1420,30 @@ void fn_8005664C(u8 *arg0) {
     d = w->rings[3];
     for (i = 0; i < n; i++) {
         t = step * i;
-        a->x = 6.0f * SIN_DEG(45.0f + t);
-        a->y = 5.5f * SIN_DEG(225.0f + t);
-        a->z = 7.0f * SIN_DEG(90.0f + t);
-        a->x += -8.5f - -1.5f * COS_DEG(180.0f + (45.0f + t));
-        a->y += 8.5f - 0.5f * COS_DEG(180.0f + (225.0f + t));
-        a->z += -19.0f;
-        a++;
-        b->x = 7.5f * SIN_DEG(45.0f + t);
-        b->y = 0.0f;
-        b->z = 13.0f * SIN_DEG(90.0f + t);
-        b->x += -9.5f;
-        b->y += 4.5f - COS_DEG(t);
-        b->z += -22.0f - 0.5f * COS_DEG(180.0f + (90.0f + t));
-        b++;
-        c->x = 36.0f * SIN_DEG(45.0f + t);
-        c->y = 35.5f * SIN_DEG(225.0f + t);
-        c->z = 37.0f * SIN_DEG(90.0f + t);
-        c->x += -8.5f - 28.5f * COS_DEG(180.0f + (45.0f + t));
-        c->y += 8.5f - 30.5f * COS_DEG(180.0f + (225.0f + t));
-        c->z += -19.0f - 30.0f * COS_DEG(180.0f + (90.0f + t));
-        c++;
-        d->x = 27.5f * SIN_DEG(45.0f + t);
-        d->y = 20.0f * SIN_DEG(t);
-        d->z = 33.0f * SIN_DEG(90.0f + t);
-        d->x += -9.5f - 20.0f * COS_DEG(180.0f + (45.0f + t));
-        d->y += 4.5f - 21.0f * COS_DEG(t);
-        d->z += -22.0f - 20.5f * COS_DEG(180.0f + (90.0f + t));
-        d++;
+        a[i].x = 6.0f * SIN_DEG(45.0f + t);
+        a[i].y = 5.5f * SIN_DEG(225.0f + t);
+        a[i].z = 7.0f * SIN_DEG(90.0f + t);
+        a[i].x += -8.5f - -1.5f * COS_DEG(180.0f + (45.0f + t));
+        a[i].y += 8.5f - 0.5f * COS_DEG(180.0f + (225.0f + t));
+        a[i].z += -19.0f;
+        b[i].x = 7.5f * SIN_DEG(45.0f + t);
+        b[i].y = 0.0f;
+        b[i].z = 13.0f * SIN_DEG(90.0f + t);
+        b[i].x += -9.5f;
+        b[i].y += 4.5f - COS_DEG(t);
+        b[i].z += -22.0f - 0.5f * COS_DEG(180.0f + (90.0f + t));
+        c[i].x = 36.0f * SIN_DEG(45.0f + t);
+        c[i].y = 35.5f * SIN_DEG(225.0f + t);
+        c[i].z = 37.0f * SIN_DEG(90.0f + t);
+        c[i].x += -8.5f - 28.5f * COS_DEG(180.0f + (45.0f + t));
+        c[i].y += 8.5f - 30.5f * COS_DEG(180.0f + (225.0f + t));
+        c[i].z += -19.0f - 30.0f * COS_DEG(180.0f + (90.0f + t));
+        d[i].x = 27.5f * SIN_DEG(45.0f + t);
+        d[i].y = 20.0f * SIN_DEG(t);
+        d[i].z = 33.0f * SIN_DEG(90.0f + t);
+        d[i].x += -9.5f - 20.0f * COS_DEG(180.0f + (45.0f + t));
+        d[i].y += 4.5f - 21.0f * COS_DEG(t);
+        d[i].z += -22.0f - 20.5f * COS_DEG(180.0f + (90.0f + t));
     }
 
     half = n / 2;
@@ -1455,13 +1452,12 @@ void fn_8005664C(u8 *arg0) {
     k = 0;
     for (j = 0; j < n; j++) {
         s32 m = inc * k;
-        *col = 0xFFFFFFFF - ((m << 24) | ((m << 8) | (m << 16)));
+        col[j] = 0xFFFFFFFF - ((m << 24) | ((m << 8) | (m << 16)));
         if (j < half) {
             k++;
         } else {
             k--;
         }
-        col++;
     }
 }
 
