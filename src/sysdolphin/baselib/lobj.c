@@ -947,37 +947,15 @@ static inline void HSD_LObjUnref(HSD_LObj *lobj) {
     }
 }
 
-void HSD_LObjRemoveAll(void **arg0) {
+void HSD_LObjRemoveAll(HSD_LObj *lobj) {
     void HSD_LObjDeleteCurrent(void *);
-    u16 lim = 0xFFFF;
-    void **next;
-    void **p = arg0;
-    while (p != NULL) {
-        u16 *cp;
-        u16 v;
-        s32 r;
-        next = (void **)p[3];
-        HSD_LObjDeleteCurrent(p);
-        if (p != NULL) {
-            cp = (u16 *)((char *)p + 4);
-            v = *cp;
-            r = (lim == v);
-            switch (r) {
-            case 0:
-                *cp = v - 1;
-                r = (v == 0);
-                break;
-            default:
-                break;
-            }
-            if (r != 0 && p != NULL) {
-                void **vt = (void **)p[0];
-                ((void (*)(void *, void *))vt[0x30 / 4])(p, vt);
-                vt = (void **)p[0];
-                ((void (*)(void *, void *))vt[0x34 / 4])(p, vt);
-            }
-        }
-        p = next;
+    HSD_LObj *next;
+
+    while (lobj != NULL) {
+        next = lobj->next;
+        HSD_LObjDeleteCurrent(lobj);
+        HSD_LObjUnref(lobj);
+        lobj = next;
     }
 }
 void HSD_LObjSetColor(void *arg0, s32 *arg1) {
