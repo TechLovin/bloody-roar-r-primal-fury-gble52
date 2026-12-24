@@ -80,12 +80,8 @@ static inline void V3Cross_80015538(V3_8001295C *a, V3_8001295C *b, V3_8001295C 
     out->z = z;
 }
 
-static inline void scaleAbout_80015AD8(f32 *v, f32 *base, f32 k) {
-    f32 *y = &v[1];
-    f32 *z = &v[2];
-    v[0] = k * (v[0] - base[0]) + base[0];
-    *y = k * (*y - base[1]) + base[1];
-    *z = k * (*z - base[2]) + base[2];
+static inline f32 scaleAbout_80015AD8(f32 v, f32 base, f32 k) {
+    return k * (v - base) + base;
 }
 
 extern f32 PSVECMag(void *);
@@ -271,14 +267,14 @@ s32 fn_800145E8(Obj14 *arg0, Obj14 *arg1, s32 arg2, f32 farg0) {
 }
 
 s32 fn_8001469C(ArObj *a, ArObj *b, s32 n) {
-    s32 idx;
-    ArSub *ss, *ds;
-    s16 *map;
-    s32 i, j;
+    ArEnt *e, *se;
     ArNode *node;
-    ArEnt *se, *e;
-    u32 nf;
+    s32 i, j;
+    s16 *map;
+    ArSub *ds, *ss;
     u8 *t;
+    u32 nf;
+    s32 idx;
     a->flags = b->flags;
     a->f0C = b->f0C;
     a->f18 = b->f18;
@@ -294,30 +290,20 @@ s32 fn_8001469C(ArObj *a, ArObj *b, s32 n) {
         se = &b->ents[i];
         if ((a->flags & 0x100) && !(e->flags & (a->flags & 0xFF000000))) continue;
         if (e->pC == 0) continue;
-        if (i < n) {
-            for (j = 0; j < 3; j++) {
-                ds = &e->s[j];
-                ss = &se->s[j];
+        for (j = 0; j < 3; j++) {
+            ds = &e->s[j];
+            ss = &se->s[j];
+            if (i < n) {
                 AN_COPY(ds, ss);
-                ds->w0 = 0;
-                ds->w4 = 0;
-                ds->f8 = 0.0f;
-                ds->pC = 0;
-                ds->fn20 = 0;
-                ds->n24 = 0;
-            }
-        } else {
-            for (j = 0; j < 3; j++) {
-                ds = &e->s[j];
-                ss = &se->s[j];
+            } else {
                 ds->w0 |= 2;
-                ds->w0 = 0;
-                ds->w4 = 0;
-                ds->f8 = 0.0f;
-                ds->pC = 0;
-                ds->fn20 = 0;
-                ds->n24 = 0;
             }
+            ds->w0 = 0;
+            ds->w4 = 0;
+            ds->f8 = 0.0f;
+            ds->pC = 0;
+            ds->fn20 = 0;
+            ds->n24 = 0;
         }
     }
     if (a->flags & 4) {
@@ -326,9 +312,9 @@ s32 fn_8001469C(ArObj *a, ArObj *b, s32 n) {
         map = a->map24;
     }
     node = a->hdr->nodes;
-    for (i = 0; i < a->hdr->count; i++, node++) {
+    for (j = 0; j < a->hdr->count; j++, node++) {
+        if (node->idx < 0) continue;
         idx = node->idx;
-        if (idx < 0) continue;
         if (map != 0 && idx < map[0]) {
             idx = map[idx + 1];
             if (idx < 0) continue;
@@ -338,7 +324,7 @@ s32 fn_8001469C(ArObj *a, ArObj *b, s32 n) {
         se = &b->ents[idx];
         if ((a->flags & 0x100) && !(e->flags & (a->flags & 0xFF000000))) continue;
         t = a->tbl + idx * 0xB4;
-        if (*(s32 *)(t + 0xA8) == 0) continue;
+        if (*(void **)(t + 0xA8) == 0) continue;
         e->pC = t;
         nf = node->flags;
         if (nf & 0x02000000) {
@@ -808,17 +794,22 @@ void fn_80015998(EntList *arg0) {
 
 extern void fn_800160D4(void *, f32, f32, f32);
 extern void fn_800167D4(BlendObj *, s32, f32, f32, f32);
+#pragma push
+#pragma opt_lifetimes off
 s32 fn_80015AD8(ArObj *o) {
     extern void fn_800156A8(void *, s32);
     typedef struct { u32 flags; f32 trans[4]; f32 rot[4]; f32 scale[4]; } Xf;
     f32 *s = lbl_8017C1A8;
     f32 limit = 0.0f;
-    s32 fl = o->flags;
+    f32 k;
+    s32 fl;
+    f32 *q1;
+    f32 *q2;
     s32 j;
     s32 i;
     ArEnt *e;
     Xf *c;
-    u32 tf;
+    fl = o->flags;
     if (o->hdr == 0) {
         return 0;
     }
@@ -851,14 +842,13 @@ s32 fn_80015AD8(ArObj *o) {
     o->flags &= ~0x80;
     for (i = 0; i < o->count; i++) {
         e = &o->ents[i];
-        c = (Xf *)e->pC;
-        if (c == 0) continue;
+        if ((c = e->pC) == 0) continue;
         if (c->flags & 1) continue;
         if (e->flags & 0x800) continue;
         if ((fl & 0x100) && !(e->flags & (fl & 0xFF000000))) continue;
         for (j = 0; j < 3; j++) {
             if (e->s[j].pC != 0) {
-                tf = *(u32 *)e->s[j].pC;
+                u32 tf = *(u32 *)e->s[j].pC;
                 fn_800160D4(&e->s[j], o->f0C, limit, o->f18);
                 if (fl & 4) {
                     if (tf & 1) {
@@ -884,11 +874,12 @@ s32 fn_80015AD8(ArObj *o) {
                     }
                 }
                 if ((e->flags & 0x1000) && (tf & 0x1C)) {
-                    f32 k = *(f32 *)&e->pad4[0];
-                    s32 n;
-                    for (n = 0; n < 3; n++) {
-                        c->scale[n] = k * (c->scale[n] - s[n]) + s[n];
-                    }
+                    k = *(f32 *)&e->pad4[0];
+                    q1 = &c->scale[1];
+                    q2 = &c->scale[2];
+                    c->scale[0] = s[0] + k * (c->scale[0] - s[0]);
+                    *q1 = s[1] + k * (*q1 - s[1]);
+                    *q2 = s[2] + k * (*q2 - s[2]);
                     c->scale[3] *= *(f32 *)&e->pad4[0];
                 }
                 if ((e->flags & 0x22000) && (tf & 1)) {
@@ -924,7 +915,7 @@ s32 fn_80015AD8(ArObj *o) {
     }
     return 1;
 }
-
+#pragma pop
 extern f32 lbl_802002C0;
 void fn_80015F44(f32 *out, void *arg1, s32 idx, f32 t) {
     f32 *times = *(f32 **)((u8 *)arg1 + 0x10);
