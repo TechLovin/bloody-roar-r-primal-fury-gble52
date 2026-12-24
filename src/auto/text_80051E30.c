@@ -1499,6 +1499,80 @@ int fn_80056C90(int param_1, int *param_2)
     return 0;
 }
 
+typedef struct Icon57A80 {
+    s32 unk0;
+    u32 unk4;
+    u32 unk8;
+    u8 padC[0x18];
+    s32 unk24;
+    s32 unk28;
+    u8 pad2C[0x20];
+    s32 unk4C;
+    u8 pad50[0xC];
+    s32 unk5C;
+    u32 unk60;
+    s32 unk64;
+    u8 pad68[0x81];
+    u8 unkE9;
+    u8 unkEA;
+    u8 padEB[0x1D];
+    Vec5664C unk108;
+    u8 pad114[0x14];
+    s32 unk128;
+} Icon57A80;
+
+typedef struct Par57A80 {
+    Icon57A80 *left[19];
+    Icon57A80 *right[19];
+    u8 pad98[0x24];
+    Icon57A80 *name[2];
+    Icon57A80 *leftPick[5];
+    Icon57A80 *rightPick[5];
+    u8 padEC[0x5C];
+    u32 unk148;
+    u8 pad14C[8];
+    s32 unk154;
+    s32 unk158;
+    s32 unk15C;
+    s32 unk160;
+    s32 unk164;
+    s32 unk168;
+    s32 unk16C;
+    s32 unk170;
+} Par57A80;
+
+/* Sends an icon of the left ring to position n. */
+static inline void moveLeftIcon(Par57A80 *par, Vec5664C *ring, s32 idx, s32 n) {
+    Icon57A80 *icon = par->left[idx];
+
+    if (par->unk148 & 1) {
+        icon->unk108.x = ring[n].x;
+    } else {
+        icon->unk108.x = -ring[n].x;
+    }
+    icon->unk108.y = ring[n].y;
+    icon->unk108.z = ring[n].z;
+    icon->unk60 = ((Ring5664C *)lbl_801AC170)->colors[n];
+    icon->unk24 = icon->unk28 = 10;
+    icon->unk8 |= 0x1004;
+}
+
+/* Sends an icon of the right ring to position n. */
+static inline void moveRightIcon(Par57A80 *par, Vec5664C *ring, s32 idx, s32 n) {
+    Icon57A80 *icon = par->right[idx];
+
+    if (par->unk148 & 1) {
+        icon->unk108.x = -ring[n].x;
+    } else {
+        icon->unk108.x = ring[n].x;
+    }
+    icon->unk108.y = ring[n].y;
+    icon->unk108.z = ring[n].z;
+    icon->unk60 = ((Ring5664C *)lbl_801AC170)->colors[n];
+    icon->unk24 = icon->unk28 = 10;
+    icon->unk8 |= 0x1004;
+}
+
 s32 fn_80057A80(void *a0, void *a1, s32 arg2, s32 arg3) {
     typedef struct O {
         u8 p0[4];
