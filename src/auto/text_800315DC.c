@@ -1429,7 +1429,7 @@ void fn_800358AC(void *a_, s32 arg1) {
                 return;
             }
             r3 = 0;
-            if (a->unk1A4 < 0.0) {
+            if (a->unk1A4 < 20.0) {
                 if (r31 != 0) {
                     r3 = 1;
                     if (!(a->flags120 & 0x8000) && !(a->flags124 & 0x800000)) {
@@ -1464,9 +1464,7 @@ void fn_800358AC(void *a_, s32 arg1) {
                     fn_800125D4(a->unk108, v1);
                     fn_80012B20((char *)a->unk108);
                 } else {
-                    tmp[0] = v2[0] / 2.0f;
-                    tmp[1] = v2[1] / 2.0f;
-                    tmp[2] = v2[2] / 2.0f;
+                    vec_scale(tmp, v2, 0.75f);
                     tmp[0] += v1[0];
                     tmp[1] += v1[1];
                     tmp[2] += v1[2];
@@ -1477,9 +1475,7 @@ void fn_800358AC(void *a_, s32 arg1) {
                     fn_800125D4(b->unk108, v2);
                     fn_80012B20((char *)b->unk108);
                 } else {
-                    tmp[0] = v1[0] / 2.0f;
-                    tmp[1] = v1[1] / 2.0f;
-                    tmp[2] = v1[2] / 2.0f;
+                    vec_scale(tmp, v1, 0.75f);
                     tmp[0] += v2[0];
                     tmp[1] += v2[1];
                     tmp[2] += v2[2];
