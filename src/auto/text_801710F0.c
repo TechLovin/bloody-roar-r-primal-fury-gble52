@@ -1371,7 +1371,7 @@ void fn_80174E4C(PlaneA *arg0, PlaneB *arg1, s32 arg2, s32 arg3) {
 }
 
 void fn_80174F20(u8* src, u8* dst, s32 a, s32 b) {
-    s32 v = (b << 5) | (a << 4);
+    u8 v = (b << 5) | (a << 4);
     s32 i;
     s32 j;
     if (a == 1) {
@@ -1401,7 +1401,7 @@ void fn_80174F20(u8* src, u8* dst, s32 a, s32 b) {
                         buf[idx * 2 + 1] = v;
                         BITREADER_DECODE_TREE(*(s32*)dst, r1);
                     } else {
-                        buf[idx * 2 + 1] = (u8)v | s;
+                        buf[idx * 2 + 1] = v | s;
                     }
                 } else {
                     buf[idx * 2 + 1] = v;
@@ -1426,8 +1426,8 @@ void fn_80174F20(u8* src, u8* dst, s32 a, s32 b) {
                         bv[idx * 2 + 1] = v;
                         BITREADER_DECODE_TREE(*(s32*)(dst + 0x34), r3);
                     } else {
-                        bu[idx * 2 + 1] = (u8)v | (s & 0xF);
-                        bv[idx * 2 + 1] = (u8)v | ((s >> 4) & 0xF);
+                        bu[idx * 2 + 1] = v | (s & 0xF);
+                        bv[idx * 2 + 1] = v | ((s >> 4) & 0xF);
                     }
                 } else {
                     bu[idx * 2 + 1] = v;
@@ -1899,7 +1899,9 @@ static inline s32 getMCBproc(BitReader *r, s32 *proc, s32 *count) {
 
 static inline s32 getMCBtype(BitReader *r, s32 *type, s32 *count) {
     if (*count == 0) {
-        *type = lbl_8017B3E8[BitReader_GetBit(r)][*type];
+        s32 bit;
+        BITREADER_GETBIT(bit, r);
+        *type = lbl_8017B3E8[bit][*type];
         *count = decodeUOvfSym(r, 0xFF);
     }
     (*count)--;
@@ -2314,10 +2316,7 @@ void fn_80178410(u8 *src, s16 *dst, s32 channels, u32 first, u32 count, u8 *stat
     AdpcmState *st = (AdpcmState *)state;
     s16 *buf;
     s16 *end;
-    s32 diff;
-    s32 pred;
-    s32 index;
-    s32 step;
+    AdpcmWork w;
     u8 code;
 
     if (src == NULL) return;
@@ -2342,11 +2341,11 @@ void fn_80178410(u8 *src, s16 *dst, s32 channels, u32 first, u32 count, u8 *stat
         }
         while (count != 0) {
             code = *src;
-            ADPCM_DECODE_NIBBLE(&st[0], code >> 4);
-            dst[1] = (s16)pred;
-            ADPCM_DECODE_NIBBLE(&st[1], code & 0xF);
+            ADPCM_DECODE_WORK(&st[0], code >> 4);
+            dst[1] = (s16)w.pred;
+            ADPCM_DECODE_WORK(&st[1], code & 0xF);
             src++;
-            dst[0] = (s16)pred;
+            dst[0] = (s16)w.pred;
             dst += 2;
             if (dst >= end) dst = buf;
             count--;
@@ -2370,15 +2369,15 @@ void fn_80178410(u8 *src, s16 *dst, s32 channels, u32 first, u32 count, u8 *stat
         count--;
     }
     while (count != 0) {
-        ADPCM_DECODE_NIBBLE(st, ((u32)st >> 4) & 0xF);
-        dst[1] = (s16)pred;
-        dst[0] = (s16)pred;
+        ADPCM_DECODE_WORK(st, ((u32)st >> 4) & 0xF);
+        dst[1] = (s16)w.pred;
+        dst[0] = (s16)w.pred;
         dst += 2;
         if (dst >= end) dst = buf;
-        ADPCM_DECODE_NIBBLE(st, (u32)st & 0xF);
+        ADPCM_DECODE_WORK(st, (u32)st & 0xF);
         src++;
-        dst[3] = (s16)pred;
-        dst[2] = (s16)pred;
+        dst[3] = (s16)w.pred;
+        dst[2] = (s16)w.pred;
         dst += 2;
         if (dst >= end) dst = buf;
         count -= 2;
