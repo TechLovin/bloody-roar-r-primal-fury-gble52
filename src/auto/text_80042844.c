@@ -446,7 +446,6 @@ static inline void camPan(Camera430E8 *cam, f32 x, f32 y) {
 }
 
 #pragma push
-#pragma opt_common_subs off
 void fn_800430E8(s32 arg0) {
     extern u8 lbl_801A8C74[];
     extern f32 lbl_80200708, lbl_8020070C, lbl_8020074C, lbl_80200750, lbl_80200754, lbl_80200758, lbl_8020075C, lbl_80200760, lbl_80200764;
