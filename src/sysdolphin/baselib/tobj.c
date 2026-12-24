@@ -194,7 +194,7 @@ void TObjUpdateFunc(Obj139AF4 *obj, int idx, f32 *val) {
     switch (idx) {
     case 1: {
         void **t;
-        if (obj->f68 == 0) __assert(&lbl_801FF048, 0x115, lbl_801A550C);
+        if (obj->f68 == 0) __assert(&lbl_801FF048, 0x115, "tobj->imagetbl");
         t = (void **)obj->f68;
         if (t[(s32)*val] != 0) {
             obj->f58 = (void **)t[(u32)*val];
