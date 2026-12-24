@@ -21035,10 +21035,9 @@ void fn_80163B40(u8 *arg0, f32 x, f32 y, f32 w, f32 h) {
     *(volatile u8 *)0xCC008000 = r6;
 }
 
-f32 fn_80163C24(int ch, s32 *col, f32 px, f32 py) {
+f32 fn_80163C24(int ch, u8 *col, f32 px, f32 py) {
     u8 *g;
-    int i = 0;
-    u8 *cp = (u8 *)col;
+    int i;
     int idx;
     s32 pad[4];
     if (ch >= '0' && ch <= '9') {
@@ -21052,14 +21051,14 @@ f32 fn_80163C24(int ch, s32 *col, f32 px, f32 py) {
         case '.':
             fn_80119668(0xB8, 0, 1);
             GXPos163_(0.3 * lbl_801FF3D8 + px, 0.9 * lbl_801FF3DC + py);
-            GXCol163_(cp[0], cp[1], cp[2], cp[3]);
+            GXCol163_(col[0], col[1], col[2], col[3]);
             return lbl_801FF3D8;
         case ':':
             fn_80119668(0xB8, 0, 2);
             GXPos163_(0.3 * lbl_801FF3D8 + px, 0.3 * lbl_801FF3DC + py);
-            GXCol163_(cp[0], cp[1], cp[2], cp[3]);
+            GXCol163_(col[0], col[1], col[2], col[3]);
             GXPos163_(0.3 * lbl_801FF3D8 + px, 0.7 * lbl_801FF3DC + py);
-            GXCol163_(cp[0], cp[1], cp[2], cp[3]);
+            GXCol163_(col[0], col[1], col[2], col[3]);
             return lbl_801FF3D8;
         case '-': idx = 36; break;
         case '_': idx = 37; break;
@@ -21077,14 +21076,15 @@ f32 fn_80163C24(int ch, s32 *col, f32 px, f32 py) {
         }
     }
     g = lbl_801A7DD0[idx];
-    for (i = 0; i < 41 && g[i] != 0xFF;) {
+    i = 0;
+    while (i < 41 && g[i] != 0xFF) {
         u8 a = g[i++];
         u8 b = g[i++];
         fn_80119668(0xA8, 0, 2);
         GXPos163_(lbl_801FF3D8 * (0.11f * (f32)(a >> 4)) + px, lbl_801FF3DC * (0.11f * (f32)(a & 15)) + py);
-        GXCol163_(cp[0], cp[1], cp[2], cp[3]);
+        GXCol163_(col[0], col[1], col[2], col[3]);
         GXPos163_(lbl_801FF3D8 * (0.11f * (f32)(b >> 4)) + px, lbl_801FF3DC * (0.11f * (f32)(b & 15)) + py);
-        GXCol163_(cp[0], cp[1], cp[2], cp[3]);
+        GXCol163_(col[0], col[1], col[2], col[3]);
     }
     return lbl_801FF3D8;
 }
@@ -21373,6 +21373,28 @@ void fn_80164820(u32 arg0) {
         prev = n;
         n = n->next;
     }
+}
+
+static inline s32 TextLength801648A8(s8 *str) {
+    s32 n = 0;
+    s32 i;
+    s32 len;
+
+    if (str == NULL) {
+        return 0;
+    }
+    len = strlen((char *)str);
+    for (i = n; i < len; i++) {
+        if (str[i] != '\\') {
+            n++;
+        } else {
+            s8 c = str[++i];
+            if (c == 'c' || c == 'C') {
+                i += 6;
+            }
+        }
+    }
+    return n;
 }
 
 void fn_801648A8(void) {
