@@ -37,6 +37,13 @@ void setVtxDesc(s32 arg0) {
     }
 }
 
+static inline f32 absf(f32 x) {
+    if (x < 0.0f) {
+        x = -x;
+    }
+    return x;
+}
+
 void calcTornadoLastPos(u8 *arg0, f32 *arg1, f32 *arg2, f32 *arg3) {
     f32 tanf(f32);
     f32 cos(f32);
@@ -57,9 +64,10 @@ void calcTornadoLastPos(u8 *arg0, f32 *arg1, f32 *arg2, f32 *arg3) {
     s1 = cos(*(f32 *)(arg0 + 0x3C));
     dz = *(f32 *)(arg0 + 0x34) - *(f32 *)(p + 0x60);
     dy = *(f32 *)(arg0 + 0x2C) - *(f32 *)(p + 0x3C);
-    mag = *(f32 *)(p + 0x48);
-    if (mag < 0.0f) {
-        mag = -mag;
+    if (*(f32 *)(p + 0x48) < 0.0f) {
+        mag = -*(f32 *)(p + 0x48);
+    } else {
+        mag = *(f32 *)(p + 0x48);
     }
     a = *(f32 *)(p + 0x4C);
     if (a < 0.0f) {
