@@ -482,6 +482,21 @@ void fn_800CB1BC(s32 *arg0) {
     fn_800085D0();
 }
 
+/* unlink a finished entry from its list and give it back to the free list */
+static inline void release_entry(s32 *e) {
+    ((s32 **) e[2])[2] = (s32 *) e[3];
+    ((s32 **) e[3])[1] = (s32 *) e[2];
+    push_free(lbl_801FF83C, e);
+}
+
+static inline void release_entry_l(s32 *e) {
+    s32 **prev = (s32 **) e[2];
+    s32 **next = (s32 **) e[3];
+    prev[2] = (s32 *) next;
+    next[1] = (s32 *) prev;
+    push_free(lbl_801FF83C, e);
+}
+
 extern char lbl_8019A980[];
 void fn_800CB28C(void *arg0)
 {
@@ -774,15 +789,15 @@ u32 *fn_800CBD24(void *arg0, u32 ***o1, u32 **o2, u32 *p) {
     return p;
 }
 
-u32 *fn_800CBF98(s32 *a, s32 *b, u32 *p) {
-    extern u32 *fn_800CBBE4(s32 *, u32 **, u32 *);
-    extern u32 *fn_800CBD24(s32 *, u32 **, u32 **, u32 *);
+u32 *fn_800CBF98(FxOwner *a, FxScript *b, u32 *p) {
+    extern u32 *fn_800CBBE4(s32 *, s32 **, u32 *);
+    extern u32 *fn_800CBD24(void *, u32 ***, u32 **, u32 *);
     extern s16 lbl_801AA1F8[];
     extern u32 HSD_Rand();
     extern void GObj_SetupGXLink(s32, void *, s32, s32);
     extern void fn_80012E54(void *, u32);
-    u32 *x;
-    u32 *y;
+    s32 *x;
+    s32 *y;
     u32 *r;
     u32 *q;
     s32 i, n, cnt, v, k;
@@ -790,139 +805,139 @@ u32 *fn_800CBF98(s32 *a, s32 *b, u32 *p) {
 
     switch ((*p >> 16) & 0xFF) {
     case 0:
-        a[1] = 0xF0;
-        for (i = 0; i < a[12]; i++) {
-            ((u32 **)a)[4 + i][20] = 0;
-            ((u32 **)a)[4 + i][25] = 0;
-            ((u32 **)a)[4 + i][16] = 0;
+        a->state = 0xF0;
+        for (i = 0; i < a->scriptCount; i++) {
+            a->scripts[i]->pc = NULL;
+            a->scripts[i]->handler = NULL;
+            a->scripts[i]->loopStart = NULL;
         }
-        p = 0;
+        p = NULL;
         break;
     case 1:
-        b[20] = 0;
-        b[25] = 0;
-        b[16] = 0;
-        for (i = 0; i < a[12]; i++) {
-            if (((u32 **)a)[4 + i][20] == 0) break;
+        b->pc = NULL;
+        b->handler = NULL;
+        b->loopStart = NULL;
+        for (i = 0; i < a->scriptCount; i++) {
+            if (a->scripts[i]->pc == NULL) break;
         }
         if (i == 0) {
-            a[1] = 0xF0;
+            a->state = 0xF0;
         }
-        p = 0;
+        p = NULL;
         break;
     case 2:
-        p = 0;
+        p = NULL;
         break;
     case 3:
-        b[20] = (s32)(p + 1);
-        p = 0;
+        b->pc = p + 1;
+        p = NULL;
         break;
     case 4:
-        b[20] = (s32)fn_800CBBE4(b, &x, p);
-        p = 0;
-        b[24] = *x;
+        b->pc = fn_800CBBE4((s32 *)b, &x, p);
+        p = NULL;
+        b->wait = *x;
         break;
     case 5:
-        b[20] = (s32)(p + 2);
-        b[24] = p[1];
-        p = 0;
+        b->pc = p + 2;
+        b->wait = p[1];
+        p = NULL;
         break;
     case 6:
-        b[16] = (s32)p;
-        r = fn_800CBD24(b, &x, &y, p);
+        b->loopStart = p;
+        r = fn_800CBD24(b, (u32 ***)&x, (u32 **)&y, p);
         n = *r;
         p = r + 1;
-        if (b[17] == 0) {
-            b[17] = *x;
+        if (b->loopCount == 0) {
+            b->loopCount = *x;
         }
         cnt = *y;
         if (cnt != 0) {
             for (i = n; i > 0; i--) {
-                p = (*(u32 *(**)(s32 *, s32 *, u32 *))(lbl_8019A980 + (*p >> 22 & 0x3FC)))(a, b, p);
-                if ((u32)b[16] == 0) {
-                    b[17] = 0;
+                p = (*(FxOp *)(lbl_8019A980 + (*p >> 22 & 0x3FC)))(a, b, p);
+                if (b->loopStart == NULL) {
+                    b->loopCount = 0;
                     return p;
                 }
             }
-            if (--b[17] != 0) {
-                b[20] = b[16];
+            if (--b->loopCount != 0) {
+                b->pc = b->loopStart;
             } else {
-                b[20] = (s32)p;
+                b->pc = p;
             }
-            b[24] = cnt;
-            p = 0;
+            b->wait = cnt;
+            p = NULL;
         } else {
             r = p;
-            while (b[17] > 0) {
+            while (b->loopCount > 0) {
                 p = r;
                 for (i = n; i > 0; i--) {
-                    p = (*(u32 *(**)(s32 *, s32 *, u32 *))(lbl_8019A980 + (*p >> 22 & 0x3FC)))(a, b, p);
+                    p = (*(FxOp *)(lbl_8019A980 + (*p >> 22 & 0x3FC)))(a, b, p);
                 }
-                b[17] = b[17] - 1;
+                b->loopCount = b->loopCount - 1;
             }
         }
         break;
     case 7:
-        b[16] = 0;
+        b->loopStart = NULL;
         p += 1;
-        b[17] = 0;
+        b->loopCount = 0;
         break;
     case 8:
-        r = fn_800CBBE4(b, &x, p);
+        r = fn_800CBBE4((s32 *)b, &x, p);
         p = r + 1;
-        ((u32 **)(a + 4))[*x][20] = (u32)((u8 *)r + *r);
+        a->scripts[*x]->pc = (u32 *)((u8 *)r + *r);
         break;
     case 9:
-        b[25] = (s32)((u8 *)p + p[1] + 4);
+        b->handler = (u32 *)((u8 *)p + p[1]) + 1;
         p += 2;
         break;
     case 10:
-        b[25] = 0;
+        b->handler = NULL;
         p += 1;
         break;
     case 11:
         v = lbl_801AA1F8[0];
         p += 1;
-        b[23] = v;
-        b[22] = v;
+        b->value = v;
+        b->cmp = v;
         break;
     case 12:
         p = (u32 *)((u8 *)p + p[1]);
-        b[16] = 0;
+        b->loopStart = NULL;
         p += 1;
         break;
     case 13:
-        if (b[22] == 0) { p = (u32 *)((u8 *)p + p[1]); b[16] = 0; p += 1; } else p += 2;
+        if (b->cmp == 0) { p = (u32 *)((u8 *)p + p[1]); b->loopStart = NULL; p += 1; } else p += 2;
         break;
     case 14:
-        if (b[22] != 0) { p = (u32 *)((u8 *)p + p[1]); b[16] = 0; p += 1; } else p += 2;
+        if (b->cmp != 0) { p = (u32 *)((u8 *)p + p[1]); b->loopStart = NULL; p += 1; } else p += 2;
         break;
     case 15:
-        if (b[22] > 0) { p = (u32 *)((u8 *)p + p[1]); b[16] = 0; p += 1; } else p += 2;
+        if (b->cmp > 0) { p = (u32 *)((u8 *)p + p[1]); b->loopStart = NULL; p += 1; } else p += 2;
         break;
     case 16:
-        if (b[22] >= 0) { p = (u32 *)((u8 *)p + p[1]); b[16] = 0; p += 1; } else p += 2;
+        if (b->cmp >= 0) { p = (u32 *)((u8 *)p + p[1]); b->loopStart = NULL; p += 1; } else p += 2;
         break;
     case 17:
-        if (b[22] < 0) { p = (u32 *)((u8 *)p + p[1]); b[16] = 0; p += 1; } else p += 2;
+        if (b->cmp < 0) { p = (u32 *)((u8 *)p + p[1]); b->loopStart = NULL; p += 1; } else p += 2;
         break;
     case 18:
-        if (b[22] <= 0) { p = (u32 *)((u8 *)p + p[1]); b[16] = 0; p += 1; } else p += 2;
+        if (b->cmp <= 0) { p = (u32 *)((u8 *)p + p[1]); b->loopStart = NULL; p += 1; } else p += 2;
         break;
     case 19:
-        if (b[22] < 0) { p = (u32 *)((u8 *)p + p[1]); b[16] = 0; p += 1; } else p += 2;
+        if (b->cmp < 0) { p = (u32 *)((u8 *)p + p[1]); b->loopStart = NULL; p += 1; } else p += 2;
         break;
     case 20:
-        if (b[22] >= 0) { p = (u32 *)((u8 *)p + p[1]); b[16] = 0; p += 1; } else p += 2;
+        if (b->cmp >= 0) { p = (u32 *)((u8 *)p + p[1]); b->loopStart = NULL; p += 1; } else p += 2;
         break;
     case 21:
-        v = b[18];
+        v = b->repeat;
         if (v < 0) {
             p = (u32 *)((u8 *)p + p[1]);
             p += 1;
         } else {
-            b[18] = v - 1;
-            if (b[18] != 0) {
+            b->repeat = v - 1;
+            if (b->repeat != 0) {
                 p = (u32 *)((u8 *)p + p[1]);
                 p += 1;
             } else {
@@ -931,13 +946,13 @@ u32 *fn_800CBF98(s32 *a, s32 *b, u32 *p) {
         }
         break;
     case 22:
-        r = fn_800CBBE4(b, &x, p);
+        r = fn_800CBBE4((s32 *)b, &x, p);
         p = r + 1;
         n = *r;
-        if ((s32)*x < 0 || (s32)*x >= n || *(q = p + (s32)*x) == 0) {
+        if (*x < 0 || *x >= n || p[*x] == 0) {
             p += n;
         } else {
-            p = (u32 *)((u8 *)q + *q);
+            p = (u32 *)((u8 *)&p[*x] + p[*x]);
         }
         break;
     case 23:
@@ -951,27 +966,26 @@ u32 *fn_800CBF98(s32 *a, s32 *b, u32 *p) {
         }
         break;
     case 24:
-        r = fn_800CBBE4(b, &x, p);
+        r = fn_800CBBE4((s32 *)b, &x, p);
         hi = (*r >> 16) & 0xFF;
         lo = *r & 0xFF;
-        v = *x;
-        i = v;
-        if (v < 0) {
-            n = a[21];
+        i = *x;
+        if (i < 0) {
+            n = a->modelCount;
             i = 0;
         } else {
-            n = v + 1;
+            n = i + 1;
         }
         do {
-            GObj_SetupGXLink(((s32 *)((u32 **)a)[13 + i][1])[11], (void *)fn_80012E54, hi, lo);
+            GObj_SetupGXLink(a->models[i]->link->gobj, (void *)fn_80012E54, hi, lo);
             i++;
         } while (i < n);
         p = r + 1;
         break;
     case 25:
-        r = fn_800CBBE4(b, &x, p);
+        r = fn_800CBBE4((s32 *)b, &x, p);
         p = (u32 *)*x;
-        b[16] = 0;
+        b->loopStart = NULL;
         break;
     case 26:
     case 27:
@@ -2132,10 +2146,7 @@ u32 *fn_800D80D4(u8 *arg0, u8 *arg1, u32 *arg2) {
         arg2 = fn_800CBBE4((s32 *)arg1, &d, arg2);
         def = (D8Fighter *)*c;
         atk = (D8Fighter *)*d;
-        hittable = 1;
-        if (!(atk->flags120 & 0x40000) && !d8_is_active(atk)) {
-            hittable = 0;
-        }
+        hittable = d8_is_hittable(atk);
         guard = def->flags12C & 0x1000;
         if (hittable && !guard) {
             return arg2;
