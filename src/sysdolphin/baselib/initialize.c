@@ -125,7 +125,7 @@ u32 *HSD_AllocateXFB(s32 arg0, void *arg1) {
             lo = (lo + size + 0x1F) & ~0x1F;
         }
         if (lo > hi) {
-            HSD_Panic(lbl_801A6AC0, 0x10A, lbl_801A6AD0);
+            HSD_Panic("initialize.c", 0x10A, "No memory space remains for XFB.\n");
         }
         OSSetArenaLo(lo);
     }
