@@ -2113,7 +2113,7 @@ static inline s32 BitReader_DecodeCall(BitReader *r) {
     HuffTree *tree = (HuffTree *)r->tree;
     s32 idx = tree->root;
     while (idx >= 0x100) {
-        idx = tree->child[fn_80171C50(r)][idx];
+        idx = tree->child[fn_80171C50(&r->ptr)][idx];
     }
     return tree->child[0][idx];
 }
