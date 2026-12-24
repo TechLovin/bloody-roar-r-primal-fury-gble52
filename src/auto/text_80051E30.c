@@ -552,10 +552,10 @@ s32 fn_800540F4(F5470Obj *obj, F5470Par *par, s32 slot, s32 color) {
     extern s32 lbl_801AC170[];
     extern char lbl_80180428[];
     s32 idx, i, j, v;
-    PlayerSel *sel;
     S540F4 *s = (S540F4 *)lbl_801AC170;
     char *b = lbl_80180428;
     s32 sp[2];
+    G540F4 *g;
     u32 random = 0;
 
     sp[0] = lbl_802009E0;
@@ -621,17 +621,17 @@ s32 fn_800540F4(F5470Obj *obj, F5470Par *par, s32 slot, s32 color) {
             s->f20[slot][obj->unk78[slot]] = v;
         }
         s->fB0[slot][obj->unk78[slot]] = color;
-        sel = &PLAYER_SEL[slot];
-        sel->unk108[obj->unk78[slot]] = v;
-        sel->unk12C[obj->unk78[slot]] = color;
+        g = G540;
+        g->pl[slot].f64[obj->unk78[slot]] = v;
+        g->pl[slot].f88[obj->unk78[slot]] = color;
         obj->unk88[slot][obj->unk78[slot]] = obj->unk58[slot];
         obj->unk118[slot][obj->unk78[slot]] = color;
         obj->unk78[slot]++;
-        sel->unkAE = v;
-        fn_80040014(&sel->unkA4, 0);
-        if (obj->unk78[slot] >= G540->f58) {
+        g->pl[slot].fA = v;
+        fn_80040014(&g->pl[slot], 0);
+        if (obj->unk78[slot] >= g->f58) {
             if (obj->flags[slot] & 0x10) {
-                sel->unkA4 |= 0x40;
+                g->pl[slot].f0 |= 0x40;
             }
             if (obj->unk34 < 0) {
                 obj->unk34 = slot;
@@ -673,16 +673,16 @@ s32 fn_800540F4(F5470Obj *obj, F5470Par *par, s32 slot, s32 color) {
         if (obj->flags[slot] & 4) {
             G540->f30 = v;
             G540->f34 = color;
-            fn_80040014(&PLAYER_SEL[slot].unkA4, 0);
+            fn_80040014(&G540->pl[slot], 0);
         } else if (obj->flags[slot] & 8) {
-            PLAYER_SEL[slot].unkAE = v;
-            PLAYER_SEL[slot].unkB0 = color;
-            fn_80040014(&PLAYER_SEL[slot].unkA4, 0);
+            G540->pl[slot].fA = v;
+            G540->pl[slot].fC = color;
+            fn_80040014(&G540->pl[slot], 0);
         } else {
-            PLAYER_SEL[slot].unkA4 |= 0x40;
-            PLAYER_SEL[slot].unkAE = v;
-            PLAYER_SEL[slot].unkB0 = color;
-            fn_80040014(&PLAYER_SEL[slot].unkA4, 0);
+            G540->pl[slot].f0 |= 0x40;
+            G540->pl[slot].fA = v;
+            G540->pl[slot].fC = color;
+            fn_80040014(&G540->pl[slot], 0);
         }
     }
     return 1;
@@ -1388,6 +1388,7 @@ void fn_8005664C(u8 *arg0) {
     f32 t;
     s32 i;
     s32 n = 0;
+    s32 pad[4];
 
     for (i = 0; i < 18; i++) {
         u32 *p = (u32 *)(*(u8 **)(arg0 + 0x18) + i * 4);
@@ -1562,27 +1563,91 @@ static inline void moveRightIcon(Par57A80 *par, Vec5664C *ring, s32 idx, s32 n) 
     icon->unk8 |= 0x1004;
 }
 
-s32 fn_80057A80(void *a0, void *a1, s32 slot, s32 pad) {
-    F5470Obj *obj = a0;
-    Par57A80 *par = a1;
-    Vec5664C *ring;
-    u8 *chars = (u8 *)lbl_80178B48;
-    Icon57A80 *icon;
-    s32 sel, idx, i, n;
+/* Turns the left ring so that entry sel is in front; hidden entries take no position. */
+static inline void turnLeftRing(A53DAC *obj, Par57A80 *par, Vec5664C *ring, s32 sel) {
+    s32 idx, i, n;
 
     if (par->unk148 & 1) {
-        ring = ((Ring5664C *)lbl_801AC170)->rings[1];
+        for (i = 0, n = 0; i < 19; i++, n++) {
+            idx = sel + i;
+            if (idx >= 19) {
+                idx -= 19;
+            }
+            if (obj->tbl[idx] & 0x1000) {
+                n--;
+            } else {
+                moveLeftIcon(par, ring, idx, n);
+            }
+        }
     } else {
-        ring = ((Ring5664C *)lbl_801AC170)->rings[0];
+        for (i = 0, n = 0; i < 19; i++, n++) {
+            idx = sel - i;
+            if (idx < 0) {
+                idx += 19;
+            }
+            if (obj->tbl[idx] & 0x1000) {
+                n--;
+            } else {
+                moveLeftIcon(par, ring, idx, n);
+            }
+        }
+    }
+}
+
+/* Turns the right ring so that entry sel is in front; hidden entries take no position. */
+static inline void turnRightRing(A53DAC *obj, Par57A80 *par, Vec5664C *ring, s32 sel) {
+    s32 idx, i, n;
+
+    if (par->unk148 & 1) {
+        for (i = 0, n = 0; i < 19; i++, n++) {
+            idx = sel + i;
+            if (idx >= 19) {
+                idx -= 19;
+            }
+            if (obj->tbl[idx] & 0x1000) {
+                n--;
+            } else {
+                moveRightIcon(par, ring, idx, n);
+            }
+        }
+    } else {
+        for (i = 0, n = 0; i < 19; i++, n++) {
+            idx = sel - i;
+            if (idx < 0) {
+                idx += 19;
+            }
+            if (obj->tbl[idx] & 0x1000) {
+                n--;
+            } else {
+                moveRightIcon(par, ring, idx, n);
+            }
+        }
+    }
+}
+
+s32 fn_80057A80(void *a0, void *a1, s32 slot, s32 pad) {
+    A53DAC *obj = a0;
+    Par57A80 *par = a1;
+    s32 i, n;
+    Vec5664C *ring;
+    s32 idx, sel;
+    u8 *chars = (u8 *)lbl_80178B48;
+    Icon57A80 *icon;
+    Ring5664C *w = (Ring5664C *)lbl_801AC170;
+
+    if (par->unk148 & 1) {
+        ring = w->rings[1];
+    } else {
+        ring = w->rings[0];
     }
     if (slot == par->unk154) {
-        sel = obj->unk58[slot];
-        if (obj->unk18[sel] == 0) {
+        sel = obj->f58[slot];
+        if (obj->tbl[sel] == 0) {
             par->unk148 |= 0x10;
         } else {
             par->unk148 &= ~0x10;
         }
-        if (obj->unk18[sel] == 0x12) {
+        if (obj->tbl[sel] == 0x12) {
             par->unk148 |= 0x4000000;
         } else if (par->unk148 & 0x4000000) {
             icon = par->left[18];
@@ -1597,7 +1662,7 @@ s32 fn_80057A80(void *a0, void *a1, s32 slot, s32 pad) {
                 if (idx >= 19) {
                     idx -= 19;
                 }
-                if (obj->unk18[idx] & 0x1000) {
+                if (obj->tbl[idx] & 0x1000) {
                     n--;
                 } else {
                     moveLeftIcon(par, ring, idx, n);
@@ -1609,7 +1674,7 @@ s32 fn_80057A80(void *a0, void *a1, s32 slot, s32 pad) {
                 if (idx < 0) {
                     idx += 19;
                 }
-                if (obj->unk18[idx] & 0x1000) {
+                if (obj->tbl[idx] & 0x1000) {
                     n--;
                 } else {
                     moveLeftIcon(par, ring, idx, n);
@@ -1624,7 +1689,7 @@ s32 fn_80057A80(void *a0, void *a1, s32 slot, s32 pad) {
         } else {
             icon->unk4 &= ~0x10000;
         }
-        icon = par->leftPick[obj->unk78[slot]];
+        icon = par->leftPick[obj->f78[slot]];
         if (!(par->unk148 & 0x10)) {
             icon->unkE9 = chars[sel + 0x14];
         }
@@ -1639,13 +1704,13 @@ s32 fn_80057A80(void *a0, void *a1, s32 slot, s32 pad) {
         par->unk15C = 0x32;
         par->unk16C = 10;
     } else if (slot == par->unk158) {
-        sel = obj->unk58[slot];
-        if (obj->unk18[sel] == 0) {
+        sel = obj->f58[slot];
+        if (obj->tbl[sel] == 0) {
             par->unk148 |= 0x20;
         } else {
             par->unk148 &= ~0x20;
         }
-        if (obj->unk18[sel] == 0x12) {
+        if (obj->tbl[sel] == 0x12) {
             par->unk148 |= 0x8000000;
         } else if (par->unk148 & 0x8000000) {
             icon = par->right[18];
@@ -1660,7 +1725,7 @@ s32 fn_80057A80(void *a0, void *a1, s32 slot, s32 pad) {
                 if (idx >= 19) {
                     idx -= 19;
                 }
-                if (obj->unk18[idx] & 0x1000) {
+                if (obj->tbl[idx] & 0x1000) {
                     n--;
                 } else {
                     moveRightIcon(par, ring, idx, n);
@@ -1672,7 +1737,7 @@ s32 fn_80057A80(void *a0, void *a1, s32 slot, s32 pad) {
                 if (idx < 0) {
                     idx += 19;
                 }
-                if (obj->unk18[idx] & 0x1000) {
+                if (obj->tbl[idx] & 0x1000) {
                     n--;
                 } else {
                     moveRightIcon(par, ring, idx, n);
@@ -1695,7 +1760,7 @@ s32 fn_80057A80(void *a0, void *a1, s32 slot, s32 pad) {
         } else {
             icon->unk4 &= ~0x10000;
         }
-        icon = par->rightPick[obj->unk78[slot]];
+        icon = par->rightPick[obj->f78[slot]];
         if (!(par->unk148 & 0x20)) {
             icon->unkE9 = chars[sel + 0x14];
         }
