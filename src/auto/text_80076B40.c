@@ -43,6 +43,8 @@ typedef struct ScrModel {
     ScrJoint *joints;
     u8 pad3C[0xC4];
     ScrMat *mats;
+    s32 unk104;
+    s32 unk108;
 } ScrModel;
 
 typedef struct ScrPlayer {
