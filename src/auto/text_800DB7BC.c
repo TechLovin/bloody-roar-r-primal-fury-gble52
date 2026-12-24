@@ -64,9 +64,19 @@ static inline void Trail_VecAdd(Vec_E1D48 *a, Vec_E1D48 *b, Vec_E1D48 *o) {
 }
 
 static inline void Trail_VecCross(Vec_E1D48 *a, Vec_E1D48 *b, Vec_E1D48 *o) {
-    o->x = a->y * b->z - a->z * b->y;
-    o->y = a->z * b->x - a->x * b->z;
-    o->z = a->x * b->y - a->y * b->x;
+    Vec_E1D48 t;
+    t.x = a->y * b->z - a->z * b->y;
+    t.y = a->z * b->x - a->x * b->z;
+    t.z = a->x * b->y - a->y * b->x;
+    o->x = t.x;
+    o->y = t.y;
+    o->z = t.z;
+}
+
+static inline void Trail_VecCopy(Vec_E1D48 *a, Vec_E1D48 *o) {
+    o->x = a->x;
+    o->y = a->y;
+    o->z = a->z;
 }
 
 static inline void Trail_VecNormalize(Vec_E1D48 *v, Vec_E1D48 *o) {
@@ -990,21 +1000,25 @@ void fn_800DD07C(char *arg0, char *arg1, f32 farg0, f32 farg1) {
     Vec_E1D48 p;
     Vec_E1D48 v;
     Vec_E1D48 out;
-    Vec_E1D48 *pup = &up;
-    Vec_E1D48 *pp = &p;
     s32 i;
     s32 n;
     s32 prev;
     s32 idx;
     f32 step;
     f32 ang;
+    Vec_E1D48 *pup;
+    Vec_E1D48 *pp;
+    s32 pad[1];
 
     if (!(*(u32 *)arg1 & 0x20000)) {
         colA = *(Col800DD07C *)(arg1 + 0x4C);
         colB = *(Col800DD07C *)(arg1 + 0x50);
     } else {
-        Trail_SetColors(&colA, &colB, *(Col800DD07C *)(arg1 + 0x4C));
+        Col800DD07C both = *(Col800DD07C *)(arg1 + 0x4C);
+        colA = both;
+        colB = both;
     }
+    pup = &up;
     if (*(u32 *)arg1 & 0x80000) {
         up.x = 0.0f;
         up.y = 1.0f;
@@ -1019,6 +1033,7 @@ void fn_800DD07C(char *arg0, char *arg1, f32 farg0, f32 farg1) {
     } else {
         prev = *(s16 *)(arg1 + 0x54) - 1;
     }
+    pp = &p;
     {
         Vec_E1D48 *a = &(*(Vec_E1D48 **)(arg1 + 0x44))[*(s16 *)(arg1 + 0x58)];
         pp->x = a->x;
@@ -1035,13 +1050,13 @@ void fn_800DD07C(char *arg0, char *arg1, f32 farg0, f32 farg1) {
     m[0][1] = v.x;
     m[1][1] = v.y;
     m[2][1] = v.z;
-    m[0][2] = up.x;
-    m[1][2] = up.y;
-    m[2][2] = up.z;
+    m[0][2] = pup->x;
+    m[1][2] = pup->y;
+    m[2][2] = pup->z;
     ang = -90.0f;
     step = 180.0f / n;
     GXBegin(0xA0, 0, n + 2);
-    GXPosition3f32(p.x, p.y, p.z);
+    GXPosition3f32(pp->x, pp->y, pp->z);
     GXColor4u8(colA.r, colA.g, colA.b, farg0);
     for (i = 0; i <= n; i++) {
         idx = ((s32)(182.04444885253906f * ang) + 2) >> 2;
