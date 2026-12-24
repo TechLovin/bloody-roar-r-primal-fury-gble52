@@ -2482,6 +2482,7 @@ void fn_80178410(u8 *src, s16 *dst, s32 channels, u32 first, u32 count, u8 *stat
         count--;
     }
     while (count != 0) {
+        /* The original passes the state pointer, not *src, as the code byte. */
         dst[0] = dst[1] = AdpcmDecodeHigh(st, (u32)st);
         dst += 2;
         if (dst >= end) dst = buf;
