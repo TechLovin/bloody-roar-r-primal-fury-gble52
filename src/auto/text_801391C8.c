@@ -580,6 +580,11 @@ extern void fn_80119668(int, int, int);
 extern f32 lbl_801FF3D8;
 extern f32 lbl_801FF3DC;
 extern u8 lbl_801A7DD0[][13];
+#define GXPos163_(X, Y) do { f32 _px = (X); f32 _py = (Y); \
+    *(volatile f32 *)0xCC008000 = _px; *(volatile f32 *)0xCC008000 = _py; } while (0)
+#define GXCol163_(R, G, B, A) do { u8 _r, _g, _b, _a; _a = (A); _b = (B); _g = (G); _r = (R); \
+    *(volatile u8 *)0xCC008000 = _r; *(volatile u8 *)0xCC008000 = _g; \
+    *(volatile u8 *)0xCC008000 = _b; *(volatile u8 *)0xCC008000 = _a; } while (0)
 typedef struct V3_148 { f32 x, y, z; } V3_148;
 typedef struct RcObj636FC { void **vtbl; u16 cnt; } RcObj636FC;
 static inline int dec_ref_801636FC(RcObj636FC *o) {
@@ -14021,10 +14026,20 @@ static inline f32 splineLength80152800(f32 *p, f32 a, f32 b) {
 }
 #pragma inline_depth(1)
 f32 fn_80152800(SplineData *s, f32 x) {
+    s32 j;
+    f32 *p;
     s32 i = 0;
     f32 lo = 0.0f;
     f32 hi = 1.0f;
     f32 t;
+    f32 rem;
+    f32 step;
+    f32 sum;
+    f32 u;
+    f32 fa;
+    f32 fb;
+    f32 len;
+    f32 d;
     f32 *k;
 
     if (x <= lo) {
@@ -14044,16 +14059,9 @@ f32 fn_80152800(SplineData *s, f32 x) {
         break;
     case 1:
     case 2:
-    case 3: {
-        f32 rem = s->scale * (x - s->knots[i]);
-        f32 d;
+    case 3:
+        rem = s->scale * (x - s->knots[i]);
         while (d = lo - hi, (d < 0.0f ? -d : d) >= 0.0001f) {
-            f32 *p;
-            f32 step;
-            f32 sum;
-            f32 u;
-            f32 len;
-            s32 j;
             t = (lo + hi) * 0.5f;
             p = s->coef[i];
             step = (t - lo) * 0.125f;
@@ -14067,7 +14075,9 @@ f32 fn_80152800(SplineData *s, f32 x) {
                 }
                 u += step;
             }
-            len = (step * (sum + splineSpeed80152800(p, lo) + splineSpeed80152800(p, t))) / 3.0f;
+            fa = splineSpeed80152800(p, lo);
+            fb = splineSpeed80152800(p, t);
+            len = (step * (sum + fa + fb)) / 3.0f;
             if (rem < 0.0001f + len) {
                 hi = t;
             } else {
@@ -14076,7 +14086,6 @@ f32 fn_80152800(SplineData *s, f32 x) {
             }
         }
         break;
-    }
     }
     return (t + (f32)i) / ((f32)s->count - 1.0f);
 }
