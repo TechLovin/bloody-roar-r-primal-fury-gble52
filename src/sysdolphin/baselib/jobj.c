@@ -579,14 +579,15 @@ void HSD_JObjReqAnimAll(Obj8014A404 *p, f32 farg0) {
 #pragma pop
 
 void JObjSortAnim(Hd4D4 *aobj) {
-    LNode4D4 *n;
     LNode4D4 **pp;
+    LNode4D4 *n;
 
     if (aobj == NULL || aobj->f14 == NULL) {
         return;
     }
-    for (pp = &aobj->f14; (n = *pp) != NULL; pp = &n->next) {
-        if (n->f13 == 0xC) {
+    for (pp = &aobj->f14; *pp != NULL; pp = &(*pp)->next) {
+        if ((*pp)->f13 == 0xC) {
+            n = *pp;
             *pp = n->next;
             n->next = aobj->f14;
             aobj->f14 = n;
@@ -623,28 +624,8 @@ void HSD_JObjAddAnim(Obj4D4 *arg0, Src4D4 *arg1, Arg4D4 *arg2, Arg4D4 *arg3) {
                 HSD_JObjClearFlags((struct Nd *)arg0, 8);
             }
         }
-        {
-            int ok;
-            s32 a;
-            s32 b;
-            if (arg0->f14 & 0x4020) {
-                ok = 0;
-            } else {
-                ok = 1;
-            }
-            if (ok != 0) {
-                if (arg3 != NULL) {
-                    b = arg3->f8;
-                } else {
-                    b = 0;
-                }
-                if (arg2 != NULL) {
-                    a = arg2->f8;
-                } else {
-                    a = 0;
-                }
-                HSD_DObjAddAnimAll(arg0->f18, a, b);
-            }
+        if (union_type_dobj(arg0)) {
+            HSD_DObjAddAnimAll(arg0->f18, arg2 != NULL ? arg2->f8 : 0, arg3 != NULL ? arg3->f8 : 0);
         }
     }
 }
