@@ -843,18 +843,6 @@ static inline void MergeTexChan(HSD_TETev *tev, HSD_TETev *src)
     }
 }
 
-static inline void ReplaceColorIn(HSD_TETev *tev, HSD_TETev *src)
-{
-    s32 i;
-    for (i = 0; i < 4; i++) {
-        void *exp = tev->c_in[i].exp;
-        u8 sel = tev->c_in[i].sel;
-        tev->c_in[i] = src->c_in[i];
-        HSD_TExpRef(tev->c_in[i].exp, tev->c_in[i].sel);
-        HSD_TExpUnref(exp, sel);
-    }
-}
-
 s32 SimplifyByMerge(s32 param_1)
 {
     HSD_TETev *tev = (HSD_TETev *)param_1;
