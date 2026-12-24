@@ -903,6 +903,18 @@ static inline f32 sqrtf_800B86AC(f32 x) {
     return x;
 }
 
+/* Unit direction from the pitch and yaw in ang; w is passed through. */
+static inline void angleToDir(f32 *out, f32 *ang) {
+    extern f32 lbl_8020128C;
+    s32 a = ((s32)(lbl_8020128C * ang[0]) + 2) >> 2;
+    s32 b = ((s32)(lbl_8020128C * ang[1]) + 2) >> 2;
+    f32 s = lbl_801FF46C[a & 0x3FFF];
+    out[0] = lbl_801FF46C[(a + 0x1000) & 0x3FFF];
+    out[1] = s * lbl_801FF46C[(b + 0x1000) & 0x3FFF];
+    out[2] = s * lbl_801FF46C[b & 0x3FFF];
+    out[3] = ang[3];
+}
+
 void fn_800B86AC(char *arg0, char *arg1, s32 arg2, f32 *arg3) {
     extern void *fn_80017C74(char *, s32, s32, s32, LstHead *);
     extern f32 fn_80017730(LstHead *);
@@ -923,7 +935,6 @@ void fn_800B86AC(char *arg0, char *arg1, s32 arg2, f32 *arg3) {
     char *m;
     s32 i;
     s32 found;
-    f32 pad[2];
     f32 v[4];
     f32 w[4];
     f32 k;
@@ -968,12 +979,13 @@ void fn_800B86AC(char *arg0, char *arg1, s32 arg2, f32 *arg3) {
                         a = ((s32)(lbl_8020128C * v[0]) + 2) >> 2;
                         b = ((s32)(lbl_8020128C * v[1]) + 2) >> 2;
                         {
-                            f32 cy = lbl_801FF46C[a & 0x3FFF] * lbl_801FF46C[(b + 0x1000) & 0x3FFF];
-                            f32 cx = lbl_801FF46C[(a + 0x1000) & 0x3FFF];
-                            f32 cz = lbl_801FF46C[a & 0x3FFF] * lbl_801FF46C[b & 0x3FFF];
-                            w[0] = cx;
-                            w[1] = cy;
-                            w[2] = cz;
+                            f32 sa = lbl_801FF46C[a & 0x3FFF];
+                            f32 cb = lbl_801FF46C[(b + 0x1000) & 0x3FFF];
+                            f32 ca = lbl_801FF46C[(a + 0x1000) & 0x3FFF];
+                            f32 sb = lbl_801FF46C[b & 0x3FFF];
+                            w[0] = ca;
+                            w[1] = sa * cb;
+                            w[2] = sa * sb;
                         }
                         w[3] = v[3];
                         fn_800B0BC8(w, m, w);
