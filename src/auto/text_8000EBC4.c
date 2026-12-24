@@ -309,8 +309,12 @@ s32 fn_8000F2E0(u8 *name) {
     return 0;
 }
 
+static inline PNode *getFirstNode(void) {
+    return lbl_801AA428.unk14;
+}
+
 static inline PEnt *findEntry(const char *name) {
-    PNode *n = lbl_801AA428.unk14;
+    PNode *n = getFirstNode();
     PEnt *e;
     while ((u32)(e = (PEnt *)n->item) != 1) {
         if (fn_8000F288(e->name, (s32)name) == 0) {
@@ -351,7 +355,8 @@ void *fn_8000F478(s32 arg0, s32 flags) {
     extern void fn_800077F8(void *, void *);
     char path[0x100];
     PEnt *ent = NULL;
-    u32 bits;
+    void *data;
+    u32 types;
 
     flags |= lbl_801AA428.unk0;
     if (flags & 1) {
@@ -369,8 +374,8 @@ void *fn_8000F478(s32 arg0, s32 flags) {
     if (flags & 0x10) {
         setExtension(path, (const char *)arg0, ".seq");
     }
-    bits = flags & 0x1F;
-    if (bits == 0) {
+    types = getFileTypes(flags);
+    if (types == 0) {
         strcpy(path, (u32 *)arg0);
     }
     if (!(flags & 0x2000)) {
@@ -379,24 +384,22 @@ void *fn_8000F478(s32 arg0, s32 flags) {
             return ent;
         }
     }
-    if (bits == 0) {
+    if (types == 0) {
         flags |= fn_8000F2E0((u8 *)arg0);
     }
     if (flags & 1) {
-        void *archive;
         void *scene;
-        bits = flags & 0x800;
-        archive = fn_8000FCBC(path, bits);
-        if (archive == NULL) {
+        data = fn_8000FCBC(path, flags & 0x800);
+        if (data == NULL) {
             return NULL;
         }
-        scene = HSD_ArchiveGetPublicAddress(archive, "scene_data");
+        scene = HSD_ArchiveGetPublicAddress(data, "scene_data");
         if (scene == NULL) {
-            fn_8000FF1C(archive);
+            fn_8000FF1C(data);
             return NULL;
         }
         ent = fn_8000F0A8(path);
-        ent->unk24 = (u32)archive;
+        ent->unk24 = (u32)data;
         ent->unk28 = (u32)scene;
         ent->unk0 = flags;
         ent->unk2C = 0;
@@ -404,7 +407,7 @@ void *fn_8000F478(s32 arg0, s32 flags) {
         if (fn_8000BF08(path) == 0) {
             s32 cnt = 0;
             s32 i;
-            ent->unk2C = (u32)fn_8000FEEC(path, bits);
+            ent->unk2C = (u32)fn_8000FEEC(path, flags & 0x800);
             while (((u32 *)ent->unk2C)[cnt] != 0) {
                 ((u32 *)ent->unk2C)[cnt] += ent->unk2C;
                 cnt++;
@@ -418,36 +421,35 @@ void *fn_8000F478(s32 arg0, s32 flags) {
         GXInvalidateTexAll();
     }
     if (flags & 2) {
-        void *mot = fn_8000FEEC(path, flags & 0x800);
-        if (mot == NULL) {
+        data = fn_8000FEEC(path, flags & 0x800);
+        if (data == NULL) {
             return NULL;
         }
-        fn_80016C24(mot);
+        fn_80016C24(data);
         ent = fn_8000F0A8(path);
-        ent->unk30 = (u32)mot;
+        ent->unk30 = (u32)data;
         ent->unk0 = flags;
     }
     if (flags & 4) {
-        u32 heap = flags & 0x800;
-        u32 *ptl = fn_8000FEA8(0x10, heap);
+        u32 *ptl = fn_8000FEA8(0x10, flags & 0x800);
         if (ptl == NULL) {
             return NULL;
         }
         setExtension(path, (const char *)arg0, ".ptl");
-        ptl[0] = (u32)fn_8000FEEC(path, heap);
+        ptl[0] = (u32)fn_8000FEEC(path, flags & 0x800);
         if (ptl[0] == 0) {
             fn_800077F8(lbl_801A8760, ptl);
             return NULL;
         }
         setExtension(path, (const char *)arg0, ".txg");
-        ptl[1] = (u32)fn_8000FEEC(path, heap);
+        ptl[1] = (u32)fn_8000FEEC(path, flags & 0x800);
         if (ptl[1] == 0) {
             fn_800077F8(lbl_801A8760, (void *)ptl[0]);
             fn_800077F8(lbl_801A8760, ptl);
             return NULL;
         }
         setExtension(path, (const char *)arg0, ".ref");
-        ptl[2] = (u32)fn_8000FEEC(path, heap);
+        ptl[2] = (u32)fn_8000FEEC(path, flags & 0x800);
         if (ptl[2] == 0) {
             fn_800077F8(lbl_801A8760, (void *)ptl[0]);
             fn_800077F8(lbl_801A8760, (void *)ptl[1]);
@@ -455,29 +457,29 @@ void *fn_8000F478(s32 arg0, s32 flags) {
             return NULL;
         }
         setExtension(path, (const char *)arg0, ".txf");
-        ptl[3] = (u32)fn_8000FEEC(path, heap);
+        ptl[3] = (u32)fn_8000FEEC(path, flags & 0x800);
         setExtension(path, (const char *)arg0, ".ptl");
         ent = fn_8000F0A8(path);
         ent->unk34 = (u32)ptl;
         ent->unk0 = flags;
     }
     if (flags & 8) {
-        void *txg = fn_8000FEEC(path, flags & 0x800);
-        if (txg == NULL) {
+        data = fn_8000FEEC(path, flags & 0x800);
+        if (data == NULL) {
             return NULL;
         }
         ent = fn_8000F0A8(path);
-        ent->unk38 = (u32)txg;
+        ent->unk38 = (u32)data;
         fn_8001A3FC((void *)ent->unk38, 0);
         ent->unk0 = flags;
     }
     if (flags & 0x10) {
-        void *seq = fn_8000FEEC(path, flags & 0x800);
-        if (seq == NULL) {
+        data = fn_8000FEEC(path, flags & 0x800);
+        if (data == NULL) {
             return NULL;
         }
         ent = fn_8000F0A8(path);
-        ent->unk3C = (u32)seq;
+        ent->unk3C = (u32)data;
         ent->unk0 = flags;
     }
     return ent;
