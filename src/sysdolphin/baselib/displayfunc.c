@@ -5,6 +5,9 @@ extern void HSD_JObjSetupMatrixSub(void *);
 extern void __assert(void *, int, void *);
 extern void __assert(void *, int, void *);
 extern void PSVECCrossProduct(void *, void *, void *);
+typedef struct Vec {
+    f32 x, y, z;
+} Vec;
 typedef struct EA20Obj EA20Obj;
 
 struct EA20Vt {
@@ -188,33 +191,34 @@ void mkHBillBoardMtx(void *arg0, f32 *arg1, f32 *arg2) {
     extern f32 lbl_801A69EC[];
     extern f32 PSVECMag(void *);
     extern void PSVECCrossProduct(void *, void *, void *);
-    f32 pad[4];
+    f32 n;
+    f32 pos[3];
     f32 sp4C[3];
     f32 sp40[3];
     f32 sp34[3];
     f32 sp28[3];
-    s32 pad2[1];
-    f32 b, a, z, y, x;
-    x = arg1[3];
-    y = arg1[7];
-    z = arg1[11];
+    f32 a, b;
+    pos[0] = arg1[3];
+    pos[1] = arg1[7];
+    pos[2] = arg1[11];
     sp4C[0] = arg1[0];
     sp4C[1] = arg1[4];
     sp4C[2] = arg1[8];
-    a = sqrt_inl(arg1[9] * arg1[9] + (arg1[5] * arg1[5] + arg1[1] * arg1[1]));
-    b = sqrt_inl_b(arg1[10] * arg1[10] + (arg1[6] * arg1[6] + arg1[2] * arg1[2]));
+    a = mtx_col_len(arg1, 1);
+    b = mtx_col_len(arg1, 2);
     if (*(u32 *)((u8 *)arg0 + 0x14) & 0x2000) {
-        f32 n = sqrt_inl_c(x * x + z * z);
+        n = pos[0] * pos[0] + pos[2] * pos[2];
+        n = sqrt_inl(n);
         sp28[1] = n;
-        sp28[0] = x * (-y / sp28[1]);
-        sp28[2] = z * (-y / sp28[1]);
+        sp28[0] = pos[0] * (-pos[1] / sp28[1]);
+        sp28[2] = pos[2] * (-pos[1] / sp28[1]);
         PSVECCrossProduct(sp4C, sp28, sp34);
     } else {
         PSVECCrossProduct(sp4C, lbl_801A69EC, sp34);
     }
     PSVECCrossProduct(sp34, sp4C, sp40);
-    a = a / PSVECMag(sp40);
-    b = b / PSVECMag(sp34);
+    a /= PSVECMag(sp40);
+    b /= PSVECMag(sp34);
     arg2[0] = sp4C[0];
     arg2[4] = sp4C[1];
     arg2[8] = sp4C[2];
@@ -224,9 +228,9 @@ void mkHBillBoardMtx(void *arg0, f32 *arg1, f32 *arg2) {
     arg2[2] = b * sp34[0];
     arg2[6] = b * sp34[1];
     arg2[10] = b * sp34[2];
-    arg2[3] = x;
-    arg2[7] = y;
-    arg2[11] = z;
+    arg2[3] = pos[0];
+    arg2[7] = pos[1];
+    arg2[11] = pos[2];
 }
 
 void mkBillBoardMtx(void *arg0, f32 *arg1, f32 *arg2) {
