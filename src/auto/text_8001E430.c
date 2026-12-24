@@ -1517,141 +1517,189 @@ typedef struct CmdObj {
 } CmdObj;
 
 static inline void *CmdVm_Resolve(CmdVm *vm, u32 offset) {
-    if (offset == 0) {
-        return NULL;
-    }
-    return (void *)(vm->data->base + offset);
+    return offset == 0 ? NULL : (void *)(vm->data->base + offset);
 }
 
-void fn_8002277C(void *arg0, int arg1) {
-    extern s32 fn_8003625C();
-    u8 *obj = arg0;
-    s16 *st = (s16 *)(obj + 0x508);
-    s16 best = -1;
-    s16 best2 = 0;
-    s32 clear = 0;
-    u32 *script = *(u32 **)(obj + 0x788);
-    u16 mask;
-    s16 cur;
+void fn_8002277C(CmdObj *obj, int arg1) {
+    extern s32 fn_8003625C(void *, s32);
     s32 i;
-    if (script != 0 && !(*(u32 *)(obj + 0x128) & 0x40000)) {
-    if (!(*(u32 *)(obj + 0x124) & 0x40) && *(s16 *)(obj + 0x7d6) < 0) {
-        *(s16 *)(obj + 0x790) = 0;
-        *(s16 *)(obj + 0x7d2) = 0;
-        *(s16 *)(obj + 0x7d4) = 0;
-    }
-    *(u32 *)(obj + 0x134) &= 0xfcffffff;
-    cur = *(s32 *)(obj + 0x230);
-    if (*(s16 *)(obj + 0x7d6) >= 0) {
-        *(u32 *)(obj + 0x134) |= 0x1000000;
-        cur = *(s16 *)(obj + 0x792 + *(s16 *)(obj + 0x7d6) * 2);
-    }
-    for (i = 0; i < 0x40; i++, script++, st += 5) {
-        u16 *p;
-        if (*script == 0) break;
-        p = (u16 *)(*(s32 *)(*(s32 *)(*(s32 *)(obj + 0x30) + 0x18) + 0x5c) + *script);
-        for (;;) {
-            switch (p[st[0]]) {
+    u16 mask;
+    CmdState *st = obj->cmd;
+    s16 best = -1;
+    s16 value = 0;
+    u32 *script = obj->script;
+    s32 clear = 0;
+    s16 cur;
+    u16 *p;
+    s32 n;
+    s32 k;
+    u16 v;
+
+    if (script != NULL && !(obj->unk128 & 0x40000)) {
+        if (!(obj->unk124 & 0x40) && obj->unk7D6 < 0) {
+            obj->unk790 = 0;
+            obj->unk7D2 = 0;
+            obj->unk7D4 = 0;
+        }
+        obj->unk134 &= ~0x03000000;
+        cur = obj->unk230;
+        if (obj->unk7D6 >= 0) {
+            obj->unk134 |= 0x01000000;
+            cur = obj->history[obj->unk7D6];
+        }
+        for (i = 0; i < 64; i++) {
+            if (*script == 0) {
+                break;
+            }
+            p = CmdVm_Resolve(&obj->unk30->vm, *script);
+        again:
+            switch (p[st->pos]) {
             case 0:
-                st[0] = 0;
+                st->pos = 0;
                 clear = 1;
-                goto next;
-            case 1: {
-                if (*(u32 *)(obj + 0x120) & 0x80000000) {
-                    u16 v = p[st[0] + 1];
-                    s32 a, b, k;
-                    if (v & 0x4000) { b = (v & 0xfff) + 1; a = 1; } else { b = 1; a = 0; }
-                    for (k = a; k < b; k++) {
-                        u16 w = p[st[0] + k + 1];
-                        if ((!(w & 0x1000) || (*(s16 *)(obj + 0x7d2) == *(s16 *)(obj + 0x7d4) && !(*(u32 *)(obj + 0x124) & 0x40))) && cur == (w & 0xfff)) {
-                            st[2] = w;
-                            st[3] = -1;
-                            st[4] = 0;
-                            st[0] = st[0] + b + 1;
-                            st[1] = 0;
+                break;
+            case 1:
+                if (obj->unk120 & 0x80000000) {
+                    if (p[st->pos + 1] & 0x4000) {
+                        n = (p[st->pos + 1] & 0xFFF) + 1;
+                        k = 1;
+                    } else {
+                        k = 0;
+                        n = 1;
+                    }
+                    for (; k < n; k++) {
+                        v = p[st->pos + 1 + k];
+                        if ((!(v & 0x1000) || (obj->unk7D2 == obj->unk7D4 && !(obj->unk124 & 0x40))) &&
+                            cur == (v & 0xFFF)) {
+                            st->input = v;
+                            st->limit = -1;
+                            st->value = 0;
+                            st->pos += n + 1;
+                            st->count = 0;
                             goto next;
                         }
                     }
                 }
-                st[0] = 0;
-                goto next;
-            }
+                st->pos = 0;
+                break;
             case 2:
-                if (!(*(u32 *)(obj + 0x120) & 0x80000000)) { st[0] = 0; goto next; }
-                if ((st[2] & 0xfff) != cur) { st[0] = 0; goto next; }
-                if (st[2] & 0x1000) {
-                    if (*(s16 *)(obj + 0x7d2) != *(s16 *)(obj + 0x7d4)) { st[0] = 0; goto next; }
-                    if (*(u32 *)(obj + 0x124) & 0x40) { st[0] = 0; goto next; }
-                }
-                if (st[3] >= 0 && *(s16 *)(obj + 0x7d6) < 0 && st[3] < *(s32 *)(obj + 0x274)) goto next;
-                *(u32 *)(obj + 0x134) |= 0x2000000;
-                switch (p[st[0] + 2]) {
-                case 0: mask = *(u16 *)(obj + 0x36e); break;
-                case 1: mask = *(u16 *)(obj + 0x370); break;
-                case 2: mask = *(u16 *)(obj + 0x376); break;
-                case 3: mask = *(u16 *)(obj + 0x37a); break;
-                case 4: mask = *(u16 *)(obj + 0x378); break;
-                case 5: mask = (*(u16 *)(obj + 0x370) & 0x270) | (*(u16 *)(obj + 0x36e) & 0xf); break;
-                case 6: mask = (*(u16 *)(obj + 0x370) & 0x270) | (*(u16 *)(obj + 0x36e) & 0xf);
-                    if (!(mask & 0x400)) goto next;
+                if (obj->unk120 & 0x80000000) {
+                    if ((st->input & 0xFFF) != cur) {
+                        st->pos = 0;
+                        break;
+                    }
+                    if (st->input & 0x1000) {
+                        if (obj->unk7D2 != obj->unk7D4) {
+                            st->pos = 0;
+                            break;
+                        }
+                        if (obj->unk124 & 0x40) {
+                            st->pos = 0;
+                            break;
+                        }
+                    }
+                } else {
+                    st->pos = 0;
                     break;
-                case 7: mask = (*(u16 *)(obj + 0x376) & 0x270) | (*(u16 *)(obj + 0x36e) & 0xf); break;
-                case 8: mask = (*(u16 *)(obj + 0x36e) & 0x4f) | (*(u16 *)(obj + 0x370) & 0x230); break;
                 }
-                if (!(*(u32 *)(obj + 0x20) & 0xf0) && fn_8003625C(obj, 0) == 0) mask &= 0xffbf;
-                if ((mask & p[st[0] + 3]) != p[st[0] + 4]) goto next;
-                st[1]++;
-                if (st[1] < p[st[0] + 1]) goto next;
-                st[0] += 5;
-                st[1] = 0;
-                continue;
-            case 3: {
-                u16 v = p[st[0] + 1];
+                if (st->limit >= 0 && obj->unk7D6 < 0 && st->limit < obj->unk274) {
+                    break;
+                }
+                obj->unk134 |= 0x02000000;
+                switch (p[st->pos + 2]) {
+                case 0:
+                case 1:
+                    mask = obj->unk36E;
+                    break;
+                case 2:
+                    mask = obj->unk370;
+                    break;
+                case 3:
+                    mask = obj->unk376;
+                    break;
+                case 4:
+                    mask = obj->unk37A;
+                    break;
+                case 5:
+                    mask = obj->unk378;
+                    break;
+                case 6:
+                    mask = (obj->unk36E & 0xF) | (obj->unk370 & 0x270);
+                    break;
+                case 7:
+                    mask = (obj->unk36E & 0xF) | (obj->unk370 & 0x270);
+                    if (!(mask & 0x200)) {
+                        goto next;
+                    }
+                    break;
+                case 8:
+                    mask = (obj->unk36E & 0xF) | (obj->unk376 & 0x270);
+                    break;
+                case 9:
+                    mask = (obj->unk36E & 0x4F) | (obj->unk370 & 0x230);
+                    break;
+                }
+                if (!(obj->unk20 & 0xF0) && fn_8003625C(obj, 0) == 0) {
+                    mask &= ~0x40;
+                }
+                if ((mask & p[st->pos + 3]) != p[st->pos + 4]) {
+                    break;
+                }
+                st->count++;
+                if (st->count < p[st->pos + 1]) {
+                    break;
+                }
+                st->pos += 5;
+                st->count = 0;
+                goto again;
+            case 3:
+                v = p[st->pos + 1];
                 clear = 0;
-                if (v & 0x2000) {
-                    s16 k;
-                    for (k = 0; k < *(s16 *)(obj + 0x7d4); k++) {
-                        if ((v & 0xfff) == *(s16 *)(obj + 0x792 + k * 2)) { st[0] = 0; goto next; }
+                if ((s16)v & 0x2000) {
+                    for (k = 0; k < obj->unk7D4; k++) {
+                        if (obj->history[k] == ((s16)v & 0xFFF)) {
+                            st->pos = 0;
+                            goto next;
+                        }
                     }
                 }
-                best2 = st[4];
-                best = v & 0xfff;
-                st[2] = best;
-                st[3] = -1;
-                st[4] = 0;
-                st[0] += 2;
-                st[1] = 0;
-                if (p[st[0]] != 0) goto next;
+                value = st->value;
+                best = v & 0xFFF;
+                st->input = best;
+                st->limit = -1;
+                st->value = 0;
+                st->pos += 2;
+                st->count = 0;
+                if (p[st->pos] == 0) {
+                    continue;
+                }
+                break;
+            case 4:
+                st->limit = p[st->pos + 1] << 8;
+                st->value = p[st->pos + 2] << 8;
+                st->pos += 3;
+                st->count = 0;
                 break;
             }
-            case 4:
-                st[3] = p[st[0] + 1] << 8;
-                st[4] = p[st[0] + 2] << 8;
-                st[0] += 3;
-                st[1] = 0;
-                goto next;
-            default:
-                goto next;
+        next:
+            script++;
+            st++;
+        }
+        if (clear) {
+            st = obj->cmd;
+            for (i = 0; i < 64; i++, st++) {
+                st->pos = 0;
             }
-            break;
         }
-    next:;
-    }
-    if (clear) {
-        s32 k;
-        for (k = 0; k < 8; k++) {
-            s16 *q = (s16 *)(obj + 0x508) + k * 0x28;
-            q[0] = 0; q[5] = 0; q[10] = 0; q[15] = 0; q[20] = 0; q[25] = 0; q[30] = 0; q[35] = 0;
+        if (best >= 0) {
+            if (!(obj->unk124 & 0x40) && obj->unk7D6 < 0) {
+                obj->unk790 = (s16)obj->unk27C;
+            }
+            obj->history[obj->unk7D4] = best;
+            obj->values[obj->unk7D4] = value;
+            obj->unk7D6 = obj->unk7D4;
+            obj->unk7D4 = (obj->unk7D4 + 1) % 16;
         }
-    }
-    if (best >= 0) {
-        if (!(*(u32 *)(obj + 0x124) & 0x40) && *(s16 *)(obj + 0x7d6) < 0)
-            *(s16 *)(obj + 0x790) = *(s32 *)(obj + 0x27c);
-        *(s16 *)(obj + 0x792 + *(s16 *)(obj + 0x7d4) * 2) = best;
-        *(s16 *)(obj + 0x7b2 + *(s16 *)(obj + 0x7d4) * 2) = best2;
-        *(s16 *)(obj + 0x7d6) = *(s16 *)(obj + 0x7d4);
-        *(s16 *)(obj + 0x7d4) = (*(s16 *)(obj + 0x7d4) + 1) % 16;
-    }
     }
 }
 
