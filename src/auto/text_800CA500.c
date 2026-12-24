@@ -836,7 +836,7 @@ u32 *fn_800CBF98(FxOwner *a, FxScript *b, u32 *p) {
     s32 *y;
     u32 *r;
     u32 *q;
-    int i, n, cnt, v, k;
+    s32 i, n, cnt, v, k;
     u32 hi, lo;
 
     switch ((*p >> 16) & 0xFF) {
@@ -1008,15 +1008,15 @@ u32 *fn_800CBF98(FxOwner *a, FxScript *b, u32 *p) {
         r = fn_800CBBE4((s32 *)b, &x, p);
         hi = (*r >> 16) & 0xFF;
         lo = *r & 0xFF;
-        i = *x;
-        if (*x < 0) {
+        k = v = *x;
+        if (v < 0) {
             n = a->modelCount;
-            i = 0;
+            k = 0;
         } else {
-            n = i + 1;
+            n = k + 1;
         }
-        for (; i < n; i++) {
-            GObj_SetupGXLink(a->models[i]->link->gobj, (void *)fn_80012E54, hi, lo);
+        for (; k < n; k++) {
+            GObj_SetupGXLink(a->models[k]->link->gobj, (void *)fn_80012E54, hi, lo);
         }
         p = r + 1;
         break;
@@ -1915,7 +1915,11 @@ static inline s32 d8_flags124_active(D8Fighter *p) {
 }
 
 static inline s32 d8_is_active(D8Fighter *p) {
-    return d8_flags120_active(p) && d8_flags124_active(p);
+    s32 ret = 0;
+    if (d8_flags120_active(p) && d8_flags124_active(p)) {
+        ret = 1;
+    }
+    return ret;
 }
 
 static inline u32 d8_is_hittable(D8Fighter *p) {
@@ -2112,19 +2116,20 @@ u32 *fn_800D80D4(u8 *arg0, u8 *arg1, u32 *arg2) {
     D8HitObj *obj = (D8HitObj *)arg0;
     s32 *a;
     s32 *b;
+    u32 kind;
     s32 n;
-    s32 joint;
-    s32 size;
     u32 *r;
     u32 flags;
-    u32 guard;
     D8Hit *hit;
     D4Vec *v;
     D4Vec *w;
 
-    switch ((arg2[0] >> 16) & 0xFF) {
+    kind = (arg2[0] >> 16) & 0xFF;
+    switch (kind) {
     case 0: {
         s32 i, end;
+        s32 joint;
+        s32 size;
         r = fn_800CBBE4((s32 *)arg1, &a, arg2);
         size = (s32)((f32 *)r)[1];
         joint = r[0];
@@ -2188,6 +2193,7 @@ u32 *fn_800D80D4(u8 *arg0, u8 *arg1, u32 *arg2) {
         s32 *d;
         D8Fighter *atk;
         D8Fighter *def;
+        u32 guard;
         D8Face *face;
         s32 i;
         arg2 = fn_800CBD24(arg1, (u32 ***)&a, (u32 **)&b, arg2);
