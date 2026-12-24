@@ -40,6 +40,10 @@ f32 splGetHelmite(f32 farg0, f32 farg1, f32 farg2, f32 farg3, f32 farg4, f32 far
     return (farg5 * f) + ((farg4 * (farg1 + (f - c))) + ((farg2 * (lbl_80201CC0 + (g - e))) + (farg3 * (-g + e))));
 }
 
+static inline void splGetControlPoint(SplineVec *out, SplineVec *cv) {
+    *out = *cv;
+}
+
 static inline void splGetLinearPoint(SplineVec *out, SplineVec *cv, f32 u) {
     out->x = u * (cv[1].x - cv[0].x) + cv[0].x;
     out->y = u * (cv[1].y - cv[0].y) + cv[0].y;
@@ -89,42 +93,53 @@ static inline void splGetCardinalPoint(SplineVec *out, SplineVec *cv, f32 u, f32
 
 void splGetSplinePoint(SplineVec *out, SplineData *spline, f32 t) {
     s16 n;
+    f32 u;
+    f32 x;
+    SplineVec *cv;
 
     if (t < 0.0f || t > 1.0f) {
         return;
     }
     if (t < 1.0f) {
-        f32 u = t * (spline->count - 1);
-        n = u;
-        u -= (s16)u;
+        x = t * (spline->count - 1);
+        n = x;
+        u = x - (s16)x;
         switch (spline->type) {
         case 0:
-            splGetLinearPoint(out, &spline->cv[n], u);
+            cv = &spline->cv[n];
+            splGetLinearPoint(out, cv, u);
             break;
         case 1:
-            splGetBezierPoint(out, &spline->cv[n * 3], u);
+            cv = &spline->cv[n * 3];
+            splGetBezierPoint(out, cv, u);
             break;
         case 2:
-            splGetBSplinePoint(out, &spline->cv[n], u);
+            cv = &spline->cv[n];
+            splGetBSplinePoint(out, cv, u);
             break;
         case 3:
-            splGetCardinalPoint(out, &spline->cv[n], u, spline->tension);
+            cv = &spline->cv[n];
+            splGetCardinalPoint(out, cv, u, spline->tension);
             break;
         }
     } else {
         n = spline->count - 1;
         switch (spline->type) {
         case 0:
-            *out = spline->cv[n];
+            cv = &spline->cv[n];
+            *out = *cv;
             break;
         case 1:
-            *out = spline->cv[n * 3];
+            cv = &spline->cv[n * 3];
+            *out = *cv;
             break;
         case 2:
-            splGetBSplinePoint(out, &spline->cv[n - 1], 1.0f);
+            cv = &spline->cv[n] - 1;
+            splGetBSplinePoint(out, cv, 1.0f);
             break;
         case 3:
-            *out = spline->cv[n + 1];
+            cv = &spline->cv[n] + 1;
+            *out = *cv;
             break;
         }
     }
