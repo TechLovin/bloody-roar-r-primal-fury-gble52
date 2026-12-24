@@ -472,9 +472,10 @@ static inline void getJointPos(char *obj, s32 idx, F2V *v) {
 }
 
 static inline void sendEvent(char *p, s32 arg) {
-    *(s32 *)(lbl_801A8D78 + 0x60) = 12;
-    *(s32 *)(lbl_801A8D78 + 0x64) = arg;
-    *(s32 *)(lbl_801A8D78 + 0x68) = *(s32 *)(p + 4);
+    s32 *event = (s32 *)(lbl_801A8D78 + 0x60);
+    event[0] = 12;
+    event[1] = arg;
+    event[2] = *(s32 *)(p + 4);
     fn_800083E8(0x200);
 }
 
@@ -493,7 +494,7 @@ s32 fn_8001B978(void *arg0) {
 
     was = *(u32 *)(p + 0x124) & 0x80000;
     *(u32 *)(p + 0x124) &= ~0x80000;
-    getTranslate((f32 (*)[4])(*(char **)(*(char **)(*(char **)(p + 0x108) + 0x38) + 0x42C) + 0x44), &v);
+    getJointPos(*(char **)(p + 0x108), 5, &v);
     v.y += 10.0;
     if (fn_800474AC(&v, &out, 0) == 0) {
         ok = 0;
@@ -501,7 +502,7 @@ s32 fn_8001B978(void *arg0) {
     } else {
         best = out;
     }
-    getTranslate((f32 (*)[4])(*(char **)(*(char **)(*(char **)(p + 0x108) + 0x38) + 0x2C4) + 0x44), &v);
+    getJointPos(*(char **)(p + 0x108), 3, &v);
     v.y += 10.0;
     if (fn_800474AC(&v, &out, 0) == 0) {
         ok = 0;
