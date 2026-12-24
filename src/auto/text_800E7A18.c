@@ -174,8 +174,24 @@ void fn_800E7D18(s32 arg0) {
     fn_800098EC(arg0);
 }
 
+typedef struct MovieInfo {
+    char name[0x64];
+    s32 unk64;
+    s32 unk68;
+    s32 unk6C;
+    s32 unk70;
+    s32 unk74;
+    s32 unk78;
+    s32 unk7C;
+} MovieInfo;
+
+static inline s32 getMovieFlip(MovieInfo *table, s32 id) {
+    return table[id].unk78;
+}
+
 s32 fn_800E7D4C(s32 arg0, s32 arg1, s32 arg2) {
-    extern char lbl_8019C438[];
+    typedef struct E { s32 w[32]; } E;
+    extern E lbl_8019C438[];
     extern char lbl_801C6390[];
     extern u8 lbl_801FAEA0[];
     extern s32 lbl_801FEEE0;
@@ -199,177 +215,174 @@ s32 fn_800E7D4C(s32 arg0, s32 arg1, s32 arg2) {
     extern void *fn_800EAEB4();
     extern s32 OSDisableInterrupts(void);
     extern void OSRestoreInterrupts(s32);
-    s32 r31;
-    s32 stk[2];
-    s32 pad[3];
-    u32 *in;
-    u8 *g;
-    s32 sw;
-    s32 *stkp;
-    u32 *gf;
-    s32 ints;
-    s32 flag;
-    u32 *btn;
-    s32 cnt;
-    char *ent;
-    s32 off;
-    s32 two;
     s32 i;
-    char *base;
-    s32 noInit;
-    noInit = arg2 & 1;
-    base = lbl_8019C438;
-    i = 0;
-    r31 = 0;
+    s32 frame = 0;
+    s32 started;
+    s32 drops;
+    s32 flip;
+    E *base = lbl_8019C438;
+    s32 noInit = arg2 & 1;
+    s32 result;
+    s32 ints;
+    s32 fb[2];
+    s32 skipped = 0;
+
     if (!noInit) {
         fn_800A3C58(0x100, 1);
         fn_80007420(0);
         fn_8000709C();
     }
     HSD_VISetBlack(1);
-    off = arg0 << 7;
-    ent = base + off;
     for (;;) {
         fn_8008F00C();
         fn_80007108();
         fn_80009DF8();
         fn_8000D294(0);
-        if (fn_8000D770(ent, lbl_801C6390, 0, 0x4000) >= 0) {
+        if (fn_8000D770(&base[arg0], lbl_801C6390, 0, 0x4000) >= 0) {
             break;
         }
         fn_800072EC();
     }
     HSD_VISetBlack(0);
     HSD_VISetUserPostRetraceCallback(fn_800E7D18);
-    stk[0] = *(s32 *)(lbl_801FAEA0 + 0x58);
-    stk[1] = *(s32 *)(lbl_801FAEA0 + 0xB8);
+    fb[0] = *(s32 *)(lbl_801FAEA0 + 0x58);
+    fb[1] = *(s32 *)(lbl_801FAEA0 + 0xB8);
     fn_800EB07C();
-    two = 0;
-    if (fn_800EAEB4(ent, *(s32 *)(base + off + 0x64), *(s32 *)(base + off + 0x68), *(s32 *)(base + off + 0x6C), *(s32 *)(base + off + 0x70), *(s32 *)(base + off + 0x74))) {
-        flag = *(s32 *)(base + (arg0 << 7) + 0x78);
-        fn_800E7B40();
-        cnt = 0;
-        lbl_801FEEE4[1] = 0;
-        lbl_801FEEE4[0] = 0;
-        fn_800EAD6C(lbl_801FEEE4);
-        fn_800EAD30();
-        {
-            f32 t = (((f32)lbl_801FEEE0 / 1.0f) * (f32)lbl_801AA12C[6]) / 1.0f;
-            fn_800EADC0(lbl_801AA12C, t, t);
-        }
-        lbl_801FF894 = 0;
-        g = lbl_801A8D78;
-        in = lbl_801A8C34;
-        gf = (u32 *)(g + 0x1370);
-        btn = in + 10;
-        stkp = stk;
-        for (;;) {
-            fn_8008F00C();
-            sw = fn_800EAA88(stkp[lbl_801FF894]);
-            fn_800EB5AC();
-            if (fn_8000E92C() != 0) {
-                for (;;) {
-                    HSD_VISetBlack(0);
-                    VISetBlack(0);
-                    *(s32 *)(g + 0x3C) = 0;
-                    fn_8000EA50(*(s32 *)(g + 0x136C), 0);
-                    fn_800072EC();
-                    fn_80007108();
-                    fn_80009DF8();
-                    if (!(*gf & 2)) {
-                        fn_800EB5AC();
-                        fn_8000E92C();
-                        *gf |= 4;
-                        if (*gf & 0x10) {
-                            if (fn_800EACF0() == 0) {
-                                fn_800EAD50();
-                                goto done;
-                            } else if (fn_800EACF0() == 1 || fn_800EACF0() == 2) {
-                                *gf &= ~4;
-                                goto done;
-                            }
-                        }
-                        fn_8000B278();
-                    }
-                    if (!(*gf & 3)) {
-                        fn_8000EBA0();
-                        break;
-                    }
-                }
-            }
-done:
-            switch (sw) {
-            case 1:
-                VISetNextFrameBuffer(stkp[lbl_801FF894]);
-                VIFlush();
-                if (flag != 0) {
-                    lbl_801FF894 ^= 1;
-                }
-                cnt = 0;
-                if (two != 0) {
-                    two = 2;
-                }
-                break;
-            case 0:
+    started = 0;
+    if (fn_800EAEB4(&base[arg0], base[arg0].w[0x19], base[arg0].w[0x1A], base[arg0].w[0x1B], base[arg0].w[0x1C], base[arg0].w[0x1D]) == 0) {
+        skipped = 0;
+        goto end;
+    }
+    flip = base[arg0].w[0x1E];
+    fn_800E7B40();
+    drops = 0;
+    lbl_801FEEE4[1] = 0;
+    lbl_801FEEE4[0] = 0;
+    fn_800EAD6C();
+    fn_800EAD30();
+    {
+        f32 t = (((f32)lbl_801FEEE0 / 100.0f) * (f32)lbl_801AA12C[6]) / 100.0f;
+        fn_800EADC0(t, t);
+    }
+    lbl_801FF894 = 0;
+    for (;;) {
+        fn_8008F00C();
+        result = fn_800EAA88(fb[lbl_801FF894]);
+        fn_800EB5AC();
+        if (fn_8000E92C() != 0) {
+            do {
+                HSD_VISetBlack(0);
                 VISetBlack(0);
-                cnt++;
-                break;
-            case 2:
-                cnt++;
-                break;
-            }
-            VIWaitForRetrace();
-            fn_80007108();
-            *gf |= 4;
-            if (*gf & 0x10) {
-                if (fn_800EACF0() == 0) {
-                    fn_800EAD50();
-                } else if (fn_800EACF0() == 1 || fn_800EACF0() == 2) {
-                    *gf &= ~4;
-                }
-            }
-            fn_8000B278();
-            *(s32 *)(g + 0x3C) = 1;
-            fn_80009DF8();
-            fn_80008310(0, 5);
-            HSD_GObj_RunProcs();
-            fn_80008310(5, 0x19);
-            if (fn_800EACF0() == 2) {
-                fn_800EAE44();
-                break;
-            }
-            if (i > 10 && arg1 != 1) {
-                if (arg1 == 0) {
-                    if (*btn & 0x100) {
+                *(s32 *)(lbl_801A8D78 + 0x3C) = 0;
+                fn_8000EA50(*(s32 *)(lbl_801A8D78 + 0x136C), 0);
+                fn_800072EC();
+                fn_80007108();
+                fn_80009DF8();
+                if (!(*(u32 *)(lbl_801A8D78 + 0x1370) & 2)) {
+                    fn_800EB5AC();
+                    fn_8000E92C();
+                    *(u32 *)(lbl_801A8D78 + 0x1370) |= 4;
+                    if (*(u32 *)(lbl_801A8D78 + 0x1370) & 0x10) {
                         if (fn_800EACF0() == 0) {
                             fn_800EAD50();
-                        } else if (fn_800EACF0() == 1) {
-                            fn_800EAD30();
-                            two = 0;
+                            goto resume;
+                        } else if (fn_800EACF0() == 1 || fn_800EACF0() == 2) {
+                            *(u32 *)(lbl_801A8D78 + 0x1370) &= ~4;
+                            goto resume;
                         }
                     }
+                    fn_8000B278();
                 }
-                if (arg1 >= 0 && arg1 < 3) {
-                    if (in[10] & 0x1000) {
-                        fn_8008F5E8(0x300, 6, 0x7F00, 0);
-                        fn_800EAE44();
-                        r31 = 1;
-                        break;
+            } while (*(u32 *)(lbl_801A8D78 + 0x1370) & 3);
+            fn_8000EBA0();
+        }
+    resume:
+        switch (result) {
+        case 1:
+            VISetNextFrameBuffer(fb[lbl_801FF894]);
+            VIFlush();
+            if (flip != 0) {
+                lbl_801FF894 ^= 1;
+            }
+            drops = 0;
+            if (started != 0) {
+                started = 2;
+            }
+            break;
+        case 0:
+            VISetBlack(0);
+            drops++;
+            break;
+        case 2:
+            drops++;
+            break;
+        default:
+            drops++;
+            break;
+        }
+        VIWaitForRetrace();
+        fn_80007108();
+        *(u32 *)(lbl_801A8D78 + 0x1370) |= 4;
+        if (*(u32 *)(lbl_801A8D78 + 0x1370) & 0x10) {
+            if (fn_800EACF0() == 0) {
+                fn_800EAD50();
+            } else if (fn_800EACF0() == 1 || fn_800EACF0() == 2) {
+                *(u32 *)(lbl_801A8D78 + 0x1370) &= ~4;
+            }
+        }
+        fn_8000B278();
+        *(s32 *)(lbl_801A8D78 + 0x3C) = 1;
+        fn_80009DF8();
+        fn_80008310(0, 5);
+        HSD_GObj_RunProcs();
+        fn_80008310(5, 0x19);
+        if (fn_800EACF0() == 2) {
+            fn_800EAE44();
+            break;
+        }
+        if (frame > 10) {
+            switch (arg1) {
+            case 0:
+                if (lbl_801A8C34[10] & 0x100) {
+                    if (fn_800EACF0() == 0) {
+                        fn_800EAD50();
+                    } else if (fn_800EACF0() == 1) {
+                        fn_800EAD30();
+                        started = 0;
                     }
                 }
+                if (lbl_801A8C34[10] & 0x1000) {
+                    fn_8008F5E8(0x300, 6, 0x7F00, 0);
+                    fn_800EAE44();
+                    skipped = 1;
+                    goto stop;
+                }
+                break;
+            case 1:
+                break;
+            case 2:
+                if (lbl_801A8C34[10] & 0x1000) {
+                    fn_8008F5E8(0x300, 6, 0x7F00, 0);
+                    fn_800EAE44();
+                    skipped = 1;
+                    goto stop;
+                }
+                break;
             }
-            i++;
         }
-        sndStreamFree(lbl_801FF87C);
-        sndStreamFree(lbl_801FF880);
-        fn_800077F8(lbl_801A8760, lbl_801FF884);
-        fn_800077F8(lbl_801A8760, lbl_801FF888);
-        ints = OSDisableInterrupts();
-        AIRegisterDMACallback(lbl_801FF88C);
-        OSRestoreInterrupts(ints);
-        fn_8008E740(-1);
-        fn_8008E7AC(-1);
+        frame++;
     }
+stop:
+    sndStreamFree(lbl_801FF87C);
+    sndStreamFree(lbl_801FF880);
+    fn_800077F8(lbl_801A8760, lbl_801FF884);
+    fn_800077F8(lbl_801A8760, lbl_801FF888);
+    ints = OSDisableInterrupts();
+    AIRegisterDMACallback(lbl_801FF88C);
+    OSRestoreInterrupts(ints);
+    fn_8008E740(-1);
+    fn_8008E7AC(-1);
+end:
     HSD_VISetUserPostRetraceCallback(fn_800098EC);
     VIWaitForRetrace();
     fn_80007108();
@@ -390,7 +403,7 @@ done:
         fn_800A3EA8();
     }
     *(u32 *)(lbl_801A8D78 + 0x1370) &= ~4;
-    return r31;
+    return skipped;
 }
 
 void *fn_800E828C(void) {
