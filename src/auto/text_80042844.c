@@ -412,8 +412,7 @@ static inline f32 camGetFov(Camera430E8 *cam) {
 /* Height of the view at the point looked at. */
 static inline f32 camGetViewHeight(Camera430E8 *cam) {
     f32 tanf(f32);
-    f32 dist = camGetDistance(cam);
-    return 2.0f * (dist * tanf(0.017453292f * camGetFov(cam) * 0.5f));
+    return 2.0f * (camGetDistance(cam) * tanf(0.017453292f * camGetFov(cam) * 0.5f));
 }
 
 /* Move the eye towards the point looked at. */
