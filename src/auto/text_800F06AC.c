@@ -3846,7 +3846,11 @@ s32 fn_800F6188(void *p, s32 len, u32 type) {
     u32 data;
 
     if (type != 0) {
-        __EXIRegs68[0x38 / 4] = exi_pack_800F6188(buf, len);
+        data = 0;
+        for (i = 0; i < len; i++) {
+            data |= buf[i] << ((3 - i) * 8);
+        }
+        __EXIRegs68[0x38 / 4] = data;
     }
     __EXIRegs68[0x34 / 4] = (type * 4) | 1 | ((len - 1) * 16);
     while (__EXIRegs68[0x34 / 4] & 1) {
@@ -8716,11 +8720,12 @@ s32 SITransfer(s32 chan, u32 output, u32 outputBytes, u32 input, u32 inputBytes,
 }
 
 void GetTypeCallback(s32 chan, u32 type) {
-    s32 off = chan * 4;
-    u32 *ty = (u32 *)((u8 *)Type_801A07F4 + off);
+    u32 *ty = &Type_801A07F4[chan];
     u8 *base = PKT;
     u32 sr, id, bit, poll;
     s32 i;
+    void (**cb)(s32, u32);
+    u32 *cmd;
 
     *ty &= ~0x80;
     *ty |= type;
@@ -8733,23 +8738,23 @@ void GetTypeCallback(s32 chan, u32 type) {
     if ((type & 0xF) || (sr & 0x18000000) != 0x08000000 || !(sr & 0x80000000) || (sr & 0x04000000)) {
         fn_800FC33C(chan, 0);
         sr = *ty;
-        base += chan * 16 + 0x160;
-        for (off = 0; off < 4; off++) {
-            void (*f)(s32, u32) = *(void (**)(s32, u32))base;
+        cb = (void (**)(s32, u32))(base + chan * 16 + 0x160);
+        for (i = 0; i < 4; i++, cb++) {
+            void (*f)(s32, u32) = *cb;
             if (f) {
-                *(void (**)(s32, u32))base = 0;
+                *cb = 0;
                 f(chan, sr);
             }
-            base += 4;
         }
         return;
     }
     id = (u32)fn_800FC2B8(chan) << 8;
     id &= 0xFFFF00;
+    cmd = (u32 *)(base + 0x1F0) + chan;
     if (poll && (id & 0x100000)) {
-        *(u32 *)(base + off + 0x1F0) = (id & 0xCFFF00) | 0x4E100000;
+        *cmd = (id & 0xCFFF00) | 0x4E100000;
         *ty = 0x80;
-        SITransfer(chan, (u32)(base + off + 0x1F0), 3, (u32)ty, 3, (u32)GetTypeCallback, 0);
+        SITransfer(chan, (u32)cmd, 3, (u32)ty, 3, (u32)GetTypeCallback, 0);
         return;
     }
     if (sr & 0x100000) {
@@ -8758,30 +8763,29 @@ void GetTypeCallback(s32 chan, u32 type) {
                 id = (sr & 0xCFFF00) | 0x100000;
                 fn_800FC33C(chan, id >> 8);
             }
-            *(u32 *)(base + off + 0x1F0) = id | 0x4E000000;
+            *cmd = id | 0x4E000000;
             *ty = 0x80;
-            SITransfer(chan, (u32)(base + off + 0x1F0), 3, (u32)ty, 3, (u32)GetTypeCallback, 0);
+            SITransfer(chan, (u32)cmd, 3, (u32)ty, 3, (u32)GetTypeCallback, 0);
             return;
         }
     } else if (sr & 0x40000000) {
         sr = (sr & 0xCFFF00) | 0x100000;
         fn_800FC33C(chan, sr >> 8);
-        *(u32 *)(base + off + 0x1F0) = sr | 0x4E000000;
+        *cmd = sr | 0x4E000000;
         *ty = 0x80;
-        SITransfer(chan, (u32)(base + off + 0x1F0), 3, (u32)ty, 3, (u32)GetTypeCallback, 0);
+        SITransfer(chan, (u32)cmd, 3, (u32)ty, 3, (u32)GetTypeCallback, 0);
         return;
     } else {
         fn_800FC33C(chan, 0);
     }
     sr = *ty;
-    base += chan * 16 + 0x160;
-    for (off = 0; off < 4; off++) {
-        void (*f)(s32, u32) = *(void (**)(s32, u32))base;
+    cb = (void (**)(s32, u32))(base + chan * 16 + 0x160);
+    for (i = 0; i < 4; i++, cb++) {
+        void (*f)(s32, u32) = *cb;
         if (f) {
-            *(void (**)(s32, u32))base = 0;
+            *cb = 0;
             f(chan, sr);
         }
-        base += 4;
     }
 }
 
@@ -9200,6 +9204,28 @@ void fn_80101E0C(void) {
     OSRestoreInterrupts(en);
 }
 #pragma scheduling reset
+static inline void vifCalc(VIFbInfo *i, u32 *a, u32 *b, u32 base) {
+    s32 stride = i->unk2C << 5;
+    u32 f16 = i->unk16;
+    s32 f20 = i->unk20;
+    u16 fA = i->unkA;
+    u32 tmp;
+    *a = base + (((f16 << 1) & 0xFFFFFFE0) + (stride * i->unkE));
+    if (f20 == 0) {
+        tmp = *a;
+    } else {
+        tmp = *a + stride;
+    }
+    *b = tmp;
+    if ((s32)(fA % 2) == 1) {
+        tmp = *a;
+        *a = *b;
+        *b = tmp;
+    }
+    *a &= 0x3FFFFFFF;
+    *b &= 0x3FFFFFFF;
+}
+
 void fn_80101E60(void *a0, void *a1, void *a2, void *a3, void *a4) {
     extern M2C_UNK lbl_801D0B00;
     extern s32 lbl_801FFA30;
