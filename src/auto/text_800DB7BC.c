@@ -84,19 +84,6 @@ static inline void Trail_VecScale(Vec_E1D48 *v, Vec_E1D48 *o, f32 s) {
     o->z = v->z * s;
 }
 
-/* Quadratic B-spline basis. */
-static inline f32 Trail_Spline0(f32 t) {
-    return (1.0f - t) * (1.0f - t) / 2;
-}
-
-static inline f32 Trail_Spline1(f32 t) {
-    return (1.0f - t) * t + 0.5f;
-}
-
-static inline f32 Trail_Spline2(f32 t) {
-    return t * t / 2;
-}
-
 static inline void fn_800DD07C_norm(f32 *v, f32 *o) {
     f32 l = PSVECMag(v);
     if (0.0f != l) {
@@ -2367,11 +2354,10 @@ void fn_800E0958(Spline800E *a, Trail800E *b, Vec_E1D48 *up) {
         Trail_VecScale(pside, pleft, -a->width * ((1.0f - a->taper) * t + a->taper));
         Trail_VecAdd(&right, (Vec_E1D48 *)&b->buf[cur], &right);
         Trail_VecAdd(pleft, (Vec_E1D48 *)&b->buf[cur], pleft);
-        t = 255.0f * ((f32)i / (b->count - 1));
-        alpha = a->alpha * t;
+        cur = next;
+        alpha = (s32)(a->alpha * (255.0f * ((f32)i / (b->count - 1))));
         trail_vtx((V3 *)&right, alpha, s0, 0.0f);
         trail_vtx((V3 *)&left, alpha, s0, 1.0f);
-        cur = next;
         s0 = s1 - s0;
         s1 = s1 - s0;
         s0 = s0 + s1;
@@ -2582,7 +2568,7 @@ void fn_800E1428(E0F10 *a, Trail800E *b) {
     f32 d[3];
     f32 w[3];
     f32 m[12];
-    f32 half, seg, step, t, len, r;
+    f32 seg, step, t, len, r;
 
     mtx = b->obj;
     step = 1.0f / a->unk3A;
@@ -2600,17 +2586,16 @@ void fn_800E1428(E0F10 *a, Trail800E *b) {
     }
     for (i = 0; i < a->unk3A; i++) {
         t += step;
-        half = 0.5f;
-        Trail_VecScale((Vec_E1D48 *)b->prev, (Vec_E1D48 *)&v, (1.0f - t) * (1.0f - t) * half);
-        Trail_VecScale((Vec_E1D48 *)b->cur, (Vec_E1D48 *)&d, (1.0f - t) * t + half);
-        Trail_VecScale((Vec_E1D48 *)&pos, (Vec_E1D48 *)&w, t * t * half);
+        Trail_VecScale((Vec_E1D48 *)b->prev, (Vec_E1D48 *)&v, (1.0f - t) * (1.0f - t) / 2);
+        Trail_VecScale((Vec_E1D48 *)b->cur, (Vec_E1D48 *)&d, (1.0f - t) * t + 0.5f);
+        Trail_VecScale((Vec_E1D48 *)&pos, (Vec_E1D48 *)&w, t * t / 2);
         Trail_VecAdd((Vec_E1D48 *)&v, (Vec_E1D48 *)&d, (Vec_E1D48 *)&d);
         Trail_VecAdd((Vec_E1D48 *)&d, (Vec_E1D48 *)&w, (Vec_E1D48 *)&v);
         Trail_VecSub((Vec_E1D48 *)&v, (Vec_E1D48 *)&last, (Vec_E1D48 *)&d);
         len = PSVECMag(d);
         r = a->unk50;
         seg = r / 2;
-        seg += (r - seg) * HSD_Rand() / 65536.0f;
+        seg = seg + (r - seg) * HSD_Rand() / 65536.0f;
         for (j = 0; len > seg; j++) {
             if (j == 0) {
                 Trail_VecNormalize((Vec_E1D48 *)&d, (Vec_E1D48 *)&dir);
@@ -2628,7 +2613,7 @@ void fn_800E1428(E0F10 *a, Trail800E *b) {
             Trail_VecCopy((Vec_E1D48 *)&b->buf[idx], (Vec_E1D48 *)&last);
             r = a->unk50;
             seg = r / 2;
-            seg += (r - seg) * HSD_Rand() / 65536.0f;
+            seg = seg + (r - seg) * HSD_Rand() / 65536.0f;
             idx = (idx + 1) % a->unk38;
             if (b->count < a->unk38) {
                 b->count++;
@@ -2792,15 +2777,16 @@ void fn_800E1D48(RibbonObj *obj, RibbonTrail *trail, Vec_E1D48 *dir) {
     s32 cur;
     s32 next;
     s32 n;
+    s32 count = trail->count;
 
-    if (trail->count == obj->max) {
-        n = trail->count - 1;
+    if (count == obj->max) {
+        n = count - 1;
         cur = (trail->head + 1) % obj->max;
-        GXBegin(0x98, 0, trail->count * 2);
+        GXBegin(0x98, 0, count * 2);
     } else {
-        n = trail->count;
+        n = count;
         cur = 0;
-        GXBegin(0x98, 0, (trail->count + 1) * 2);
+        GXBegin(0x98, 0, (count + 1) * 2);
     }
     width = 2.0f * obj->width;
     side = 0;
@@ -2836,10 +2822,10 @@ void fn_800E1D48(RibbonObj *obj, RibbonTrail *trail, Vec_E1D48 *dir) {
     Trail_VecScale(pn, pr, -obj->width);
     Trail_VecAdd(pl, &trail->points[next], pl);
     Trail_VecAdd(pr, &trail->points[next], pr);
-    GXPosition3s16(16.0f * pl->x, 16.0f * pl->y, 16.0f * pl->z);
+    GXPosition3s16(16.0f * left.x, 16.0f * left.y, 16.0f * left.z);
     GXColor4u8(0, 0, 0, 0);
     GXTexCoord2f32(s0, 0.0f);
-    GXPosition3s16(16.0f * pr->x, 16.0f * pr->y, 16.0f * right.z);
+    GXPosition3s16(16.0f * right.x, 16.0f * right.y, 16.0f * right.z);
     GXColor4u8(0, 0, 0, 0);
     GXTexCoord2f32(s0, 1.0f);
 }
@@ -3191,7 +3177,7 @@ void fn_800E2E90(void *arg0, u32 arg1) {
     E *e = *(E **)((u8 *)arg0 + 0x2C);
     E *e2 = e;
     B *b;
-    f32 cx, cy, ax, ay, d, v28, v27, t, f31;
+    f32 cx, cy, len, d, ax, ay, v28, v27, t, f31;
     O *o;
     N *n;
 
@@ -3235,17 +3221,18 @@ void fn_800E2E90(void *arg0, u32 arg1) {
         ay = __abs((s32)(e2->py - cy));
         if (0.75f * ax > ay) {
             d = cx - (30.0f + b->x0);
+            len = ax;
         } else {
             d = cy - (30.0f + b->y0);
-            ax = ay;
+            len = ay;
         }
         if (e->px < 30.0f + b->x0 || e->px > b->x1 - 30.0f ||
             e->py < 30.0f + b->y0 || e->py > b->y1 - 30.0f) {
-            v28 = 1.0f - (ax - d) / 30.0f;
+            v28 = 1.0f - (len - d) / 30.0f;
         } else {
-            v28 = ax / d;
+            v28 = len / d;
         }
-        t = 1.0f - ax / (30.0f + d);
+        t = 1.0f - len / (30.0f + d);
         v27 = t < 0.4f ? 0.4f : t;
         sp2C.x = cx;
         sp2C.y = cy;
