@@ -110,10 +110,6 @@ static inline s32 __fpclass_inl(f64 x) {
     }
 }
 
-static inline s32 __isnan_inl(f64 x) {
-    return __fpclass_inl(x) == 1;
-}
-
 static inline s32 __init_check(void) {
     s32 r = 0;
     if (lbl_801FF910 == 0) {
@@ -197,7 +193,6 @@ void fn_800EC888(s16 *form, Fn800EE3A0Dec *d, f64 x) {
     f64 *p;
     int i;
     u8 *s;
-    u8 diagnostic[8];
     s32 precision = form[1];
 
     digits = precision;
@@ -212,7 +207,7 @@ void fn_800EC888(s16 *form, Fn800EE3A0Dec *d, f64 x) {
         return;
     }
     if (__fpclass_inl(x) <= 2) {
-        d->sig.text[0] = (__fpclass_inl(x) == 1) ? 'N' : 'I';
+        d->sig.text[0] = __isnan_inl(x) ? 'N' : 'I';
         return;
     }
     d->sig.length = 0;
