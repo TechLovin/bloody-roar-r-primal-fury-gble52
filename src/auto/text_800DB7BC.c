@@ -266,15 +266,15 @@ static inline void vtx_dfacc(u8 *p, s32 c, f32 u, f32 v) {
 }
 
 static inline void GXPosition3f32(f32 x, f32 y, f32 z) {
-    GXWGFifoF.f32 = x; GXWGFifoF.f32 = y; GXWGFifoF.f32 = z;
+    W32_(x); W32_(y); W32_(z);
 }
 
 static inline void GXColor4u8(u8 r, u8 g, u8 b, u8 a) {
-    GXWGFifoF.u8 = r; GXWGFifoF.u8 = g; GXWGFifoF.u8 = b; GXWGFifoF.u8 = a;
+    W8_(r); W8_(g); W8_(b); W8_(a);
 }
 
 static inline void GXTexCoord2f32(f32 s, f32 t) {
-    GXWGFifoF.f32 = s; GXWGFifoF.f32 = t;
+    W32_(s); W32_(t);
 }
 
 #define PV_80091CEC(x, y, z, r, g, b, a) \
@@ -1442,81 +1442,67 @@ void fn_800DE148(O_DE148 *o) {
     }
 }
 
-void fn_800DE42C(u8 *arg0) {
-    extern f32 lbl_80201478;
-    extern f32 lbl_802014B8, lbl_802014BC;
-    extern void *HSD_CObjGetCurrent(s32);
+void fn_800DE42C(O_DE148 *o) {
+    extern void *HSD_CObjGetCurrent(void);
     extern void HSD_CObjGetViewingMtx(void *, void *);
     extern void GXGetProjectionv(void *);
     extern void GXGetViewportv(void *);
-    extern void GXBegin(u32, u32, u16);
-    extern void GXProject(void *, void *, void *, f32 *, f32 *, s32 *, f32, f32, f32);
-    f32 m0[16];
-    f32 m1[16];
-    f32 m2[16];
-    f32 p0[3];
-    f32 p1[3];
-    f32 u, v;
-    s32 w;
-    s32 pad[4];
-    u8 *base = *(u8 **)(arg0 + 0x14) + *(s16 *)(arg0 + 0x22) * 0x34;
-    s32 i, j, k, idx;
-    s32 c0, c1;
+    V3_DE148 p0;
+    V3_DE148 p1;
+    f32 view[3][4];
+    f32 proj[16];
+    f32 vp[16];
+    f32 sx, sy, sz;
+    S_DE148 *n0;
+    S_DE148 *n1;
+    S_DE148 *base;
+    s32 a1;
+    s32 a0;
+    s32 start;
+    s32 idx;
+    s32 i;
+    s32 j;
     f32 t;
-    HSD_CObjGetViewingMtx(HSD_CObjGetCurrent(*(s32 *)(arg0 + 0x14)), m0);
-    GXGetProjectionv(m1);
-    GXGetViewportv(m2);
-    if (*(s16 *)(arg0 + 0x1C) == *(s16 *)(arg0 + 0x1A)) {
-        k = (*(s16 *)(arg0 + 0x1E) + 1) % *(s16 *)(arg0 + 0x1A);
+
+    base = &o->e[o->sel];
+    HSD_CObjGetViewingMtx(HSD_CObjGetCurrent(), view);
+    GXGetProjectionv(proj);
+    GXGetViewportv(vp);
+    if (o->n == o->mod) {
+        start = (o->cur + 1) % o->mod;
     } else {
-        k = 1;
+        start = 1;
     }
-    for (i = 0; i < *(s16 *)(arg0 + 0x18) - 1; i++) {
-        u8 *n0 = *(u8 **)(arg0 + 0x14) + i * 0x34;
-        u8 *n1 = *(u8 **)(arg0 + 0x14) + (i + 1) * 0x34;
-        idx = k;
-        GXBegin(0x98, 0, (u16)(*(s16 *)(arg0 + 0x1C) * 2));
-        for (j = 0; j < *(s16 *)(arg0 + 0x1C); j++) {
-            f32 *a = (f32 *)(*(u8 **)(n0 + 0x2C) + idx * 12);
-            f32 *b = (f32 *)(*(u8 **)(base + 0x2C) + idx * 12);
-            f32 *c = (f32 *)(*(u8 **)(n1 + 0x2C) + idx * 12);
-            f32 *d = (f32 *)(*(u8 **)(base + 0x2C) + idx * 12);
-            t = (f32)(1.0 - (f64)((f32)j / (f32)(*(s16 *)(arg0 + 0x1C) - 1))) * (lbl_80201478 - *(f32 *)(arg0 + 0x2C));
-            p0[0] = t * (b[0] - a[0]) + a[0];
-            p0[1] = t * (b[1] - a[1]) + a[1];
-            p0[2] = t * (b[2] - a[2]) + a[2];
-            p1[0] = t * (d[0] - c[0]) + c[0];
-            p1[1] = t * (d[1] - c[1]) + c[1];
-            p1[2] = t * (d[2] - c[2]) + c[2];
-            if (*(u32 *)arg0 & 0x20000) {
-                f32 r = (f32)j / (f32)(*(s16 *)(arg0 + 0x1C) - 1);
-                c0 = (s32)(*(f32 *)(arg0 + 0x30) * ((f32)n0[0x33] * r));
-                c1 = (s32)(*(f32 *)(arg0 + 0x30) * ((f32)n1[0x33] * r));
+    for (i = 0; i < o->cnt - 1; i++) {
+        n0 = &o->e[i];
+        n1 = &o->e[i + 1];
+        idx = start;
+        GXBegin(0x98, 0, o->n * 2);
+        for (j = 0; j < o->n; j++) {
+            t = (f32)(1.0 - (f32)j / (f32)(o->n - 1)) * (1.0f - o->t);
+            p0.x = t * (base->v[idx].x - n0->v[idx].x) + n0->v[idx].x;
+            p0.y = t * (base->v[idx].y - n0->v[idx].y) + n0->v[idx].y;
+            p0.z = t * (base->v[idx].z - n0->v[idx].z) + n0->v[idx].z;
+            p1.x = t * (base->v[idx].x - n1->v[idx].x) + n1->v[idx].x;
+            p1.y = t * (base->v[idx].y - n1->v[idx].y) + n1->v[idx].y;
+            p1.z = t * (base->v[idx].z - n1->v[idx].z) + n1->v[idx].z;
+            if (*(u32 *)o & 0x20000) {
+                f32 r = (f32)j / (f32)(o->n - 1);
+                a0 = o->alpha * (n0->a * r);
+                a1 = o->alpha * (n1->a * r);
             } else {
-                c0 = (s32)((f32)n0[0x33] * *(f32 *)(arg0 + 0x30));
-                c1 = (s32)((f32)n1[0x33] * *(f32 *)(arg0 + 0x30));
+                a0 = n0->a * o->alpha;
+                a1 = n1->a * o->alpha;
             }
-            *(volatile f32 *)0xCC008000 = p0[0];
-            *(volatile f32 *)0xCC008000 = p0[1];
-            *(volatile f32 *)0xCC008000 = p0[2];
-            *(volatile u8 *)0xCC008000 = n0[0x30];
-            *(volatile u8 *)0xCC008000 = n0[0x31];
-            *(volatile u8 *)0xCC008000 = n0[0x32];
-            *(volatile u8 *)0xCC008000 = c0;
-            GXProject(m0, m1, m2, &u, &v, &w, p0[0], p0[1], p0[2]);
-            *(volatile f32 *)0xCC008000 = u / lbl_802014BC;
-            *(volatile f32 *)0xCC008000 = v / lbl_802014B8;
-            *(volatile f32 *)0xCC008000 = p1[0];
-            *(volatile f32 *)0xCC008000 = p1[1];
-            *(volatile f32 *)0xCC008000 = p1[2];
-            *(volatile u8 *)0xCC008000 = n1[0x30];
-            *(volatile u8 *)0xCC008000 = n1[0x31];
-            *(volatile u8 *)0xCC008000 = n1[0x32];
-            *(volatile u8 *)0xCC008000 = c1;
-            GXProject(m0, m1, m2, &u, &v, &w, p1[0], p1[1], p1[2]);
-            *(volatile f32 *)0xCC008000 = u / lbl_802014BC;
-            *(volatile f32 *)0xCC008000 = v / lbl_802014B8;
-            idx = (idx + 1) % *(s16 *)(arg0 + 0x1A);
+            GXPosition3f32(p0.x, p0.y, p0.z);
+            GXColor4u8(n0->r, n0->g, n0->b, a0);
+            GXProject(view, proj, vp, &sx, &sy, &sz, p0.x, p0.y, p0.z);
+            GXTexCoord2f32(sx / 640.0f, sy / 480.0f);
+            GXPosition3f32(p1.x, p1.y, p1.z);
+            GXColor4u8(n1->r, n1->g, n1->b, a1);
+            GXProject(view, proj, vp, &sx, &sy, &sz, p1.x, p1.y, p1.z);
+            GXTexCoord2f32(sx / 640.0f, sy / 480.0f);
+            idx = (idx + 1) % o->mod;
         }
     }
 }
@@ -2002,7 +1988,7 @@ void fn_800DF9A4(F9A4_Arg *arg0, u32 arg1) {
 
 void fn_800DFACC(F9A4_Ctx *ctx) {
     u8 c0, c1;
-    s32 i, j, idx;
+    s32 i, j, idx, next;
 
     for (i = 0; i < ctx->unk100; i++) {
         idx = ctx->seg[i].count == ctx->unk102 ? (ctx->seg[i].head + 1) % ctx->unk102 : 1;
@@ -2010,38 +1996,22 @@ void fn_800DFACC(F9A4_Ctx *ctx) {
             c0 = ctx->unk118 * (200.0f * ((f32)j / (f32)(ctx->seg[i].count - 2)));
             c1 = ctx->unk118 * (200.0f * ((f32)(j + 1) / (f32)(ctx->seg[i].count - 2)));
             GXBegin(0x98, 0, 4);
-            GXPosition3f32(ctx->seg[i].buf0[idx].x, ctx->seg[i].buf0[idx].y, ctx->seg[i].buf0[idx].z);
-            GXColor4u8(0, 0, 0, c0);
-            GXTexCoord2f32(1.0f, 1.0f);
-            GXPosition3f32(ctx->seg[i].buf1[idx].x, ctx->seg[i].buf1[idx].y, ctx->seg[i].buf1[idx].z);
-            GXColor4u8(0, 0, 0, c0);
-            GXTexCoord2f32(1.0f, 0.0f);
-            idx = (idx + 1) % ctx->unk102;
-            GXPosition3f32(ctx->seg[i].buf0[idx].x, ctx->seg[i].buf0[idx].y, ctx->seg[i].buf0[idx].z);
-            GXColor4u8(0, 0, 0, c1);
-            GXTexCoord2f32(0.0f, 1.0f);
-            GXPosition3f32(ctx->seg[i].buf1[idx].x, ctx->seg[i].buf1[idx].y, ctx->seg[i].buf1[idx].z);
-            GXColor4u8(0, 0, 0, c1);
-            GXTexCoord2f32(0.0f, 0.0f);
+            trail_vtx(&ctx->seg[i].buf0[idx], c0, 1.0f, 1.0f);
+            trail_vtx(&ctx->seg[i].buf1[idx], c0, 1.0f, 0.0f);
+            next = (idx + 1) % ctx->unk102;
+            trail_vtx(&ctx->seg[i].buf0[next], c1, 0.0f, 1.0f);
+            trail_vtx(&ctx->seg[i].buf1[next], c1, 0.0f, 0.0f);
+            idx = next;
         }
     }
     GXSetTevOrder(0, 0, 0, 4);
     for (i = 0; i < ctx->unk100; i++) {
-        s32 next;
         GXBegin(0x98, 0, 4);
-        GXPosition3f32(ctx->seg[i].buf0[idx].x, ctx->seg[i].buf0[idx].y, ctx->seg[i].buf0[idx].z);
-        GXColor4u8(0, 0, 0, c0);
-        GXTexCoord2f32(1.0f, 1.0f);
-        GXPosition3f32(ctx->seg[i].buf1[idx].x, ctx->seg[i].buf1[idx].y, ctx->seg[i].buf1[idx].z);
-        GXColor4u8(0, 0, 0, 0);
-        GXTexCoord2f32(1.0f, 0.0f);
+        trail_vtx(&ctx->seg[i].buf0[idx], c0, 1.0f, 1.0f);
+        trail_vtx(&ctx->seg[i].buf1[idx], 0, 1.0f, 0.0f);
         next = (idx + 1) % ctx->unk102;
-        GXPosition3f32(ctx->seg[i].buf0[next].x, ctx->seg[i].buf0[next].y, ctx->seg[i].buf0[next].z);
-        GXColor4u8(0, 0, 0, c1);
-        GXTexCoord2f32(0.0f, 1.0f);
-        GXPosition3f32(ctx->seg[i].buf1[next].x, ctx->seg[i].buf1[next].y, ctx->seg[i].buf1[next].z);
-        GXColor4u8(0, 0, 0, 0);
-        GXTexCoord2f32(0.0f, 0.0f);
+        trail_vtx(&ctx->seg[i].buf0[next], c1, 0.0f, 1.0f);
+        trail_vtx(&ctx->seg[i].buf1[next], 0, 0.0f, 0.0f);
     }
 }
 
