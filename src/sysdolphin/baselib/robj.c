@@ -95,6 +95,12 @@ static inline int n7bcChk(N14C1B8 *o) {
     }
 }
 
+static inline void n7bcSetupMatrix(N14C1B8 *o) {
+    if (o != NULL && n7bcChk(o)) {
+        HSD_JObjSetupMatrixSub(o);
+    }
+}
+
 static inline u32 n7bcId(N7BC *n) {
     if (n == NULL) {
         return 0;
