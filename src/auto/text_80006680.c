@@ -31826,6 +31826,28 @@ void fn_80046BA8(u32 *p) {
 }
 
 #pragma opt_common_subs off
+typedef struct Entry46D0C {
+    u32 flags;
+    u8 pad4[4];
+    s16 count;
+    s16 pos;
+    s16 idC;
+    s16 idE;
+    s16 id10;
+    u8 pad12[0xE];
+    s16 unk20;
+    u8 pad22[0x12];
+} Entry46D0C;
+static inline void set80046D0C(f32 *v, f32 x, f32 y, f32 z) {
+    v[0] = x;
+    v[1] = y;
+    v[2] = z;
+}
+static inline void release80046D0C(char *p, Entry46D0C *e) {
+    if (e->idC >= 0) fn_8001B594(p, e->idC);
+    if (e->idE >= 0) fn_8001B594(p, e->idE);
+    if (e->id10 >= 0) fn_8001B594(p, e->id10);
+}
 void fn_80046D0C(u8 *obj, s32 mode) {
     extern f32 lbl_8020085C;
     extern void fn_800474AC(f32 *, void *, s32);
