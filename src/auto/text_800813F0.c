@@ -122,13 +122,12 @@ int fn_80086AC4(int *obj) {
 
 static inline s32 B87130_getInputBits(B87130_O *p) {
     s32 bits = 0;
-    u32 fl = p->f130;
-    if (fl & 0x400000) {
+    if (p->f130 & 0x400000) {
         bits = 0x200;
-        if (fl & 1) bits |= 1;
-        if (fl & 2) bits |= 2;
-        if (fl & 4) bits |= 4;
-        if (fl & 8) bits |= 8;
+        if (p->f130 & 1) bits |= 1;
+        if (p->f130 & 2) bits |= 2;
+        if (p->f130 & 4) bits |= 4;
+        if (p->f130 & 8) bits |= 8;
     }
     return bits;
 }
@@ -143,7 +142,7 @@ void fn_80087130(B87130_A *arg0, s32 arg1, s32 arg2) {
     B87130_O *c = p->f38;
     B87130_E *e = arg0->f14;
     s32 var;
-    s32 r27;
+    s32 cnt;
     if (lbl_801AA1F8[0] == 0) {
         if (arg2 != 0) {
             var = e->f14;
@@ -171,29 +170,18 @@ void fn_80087130(B87130_A *arg0, s32 arg1, s32 arg2) {
                     e->f4 |= 0x20000000;
                     goto end;
                 } else if (e->f4 & 0x3800) {
-                    r27 = (e->f4 >> 11) & 7;
+                    cnt = (e->f4 >> 11) & 7;
                     if (!(c->f120 & 0x20000000) && p->f2B0 == 0x800) {
                         s32 cond;
                         e->fB++;
-                        if (r27 == 5) {
+                        if (cnt == 5) {
                             cond = ((fn_80022EF0((LcgObj *)e) & 0xFF) < 0x40) ? 1 : 0;
                         } else {
-                            cond = (r27 <= e->fB) ? 1 : 0;
+                            cond = (cnt <= e->fB) ? 1 : 0;
                         }
                         if (cond != 0) {
-                            u32 fl;
-                            s32 v;
                             e->fB = 0;
-                            v = 0;
-                            fl = p->f130;
-                            if (fl & 0x400000) {
-                                v = 0x200;
-                                if (fl & 1) v |= 1;
-                                if (fl & 2) v |= 2;
-                                if (fl & 4) v |= 4;
-                                if (fl & 8) v |= 8;
-                            }
-                            var = v;
+                            var = B87130_getInputBits(p);
                             e->f4 |= 0x20000000;
                             goto end;
                         }
@@ -204,10 +192,10 @@ void fn_80087130(B87130_A *arg0, s32 arg1, s32 arg2) {
                                 s32 cond;
                                 e->fB++;
                                 e->f4 |= 0x40000000;
-                                if (r27 == 5) {
+                                if (cnt == 5) {
                                     cond = ((fn_80022EF0((LcgObj *)e) & 0xFF) < 0x80) ? 1 : 0;
                                 } else {
-                                    cond = (r27 <= e->fB) ? 1 : 0;
+                                    cond = (cnt <= e->fB) ? 1 : 0;
                                 }
                                 if (cond != 0) {
                                     e->fB = 0;
@@ -232,21 +220,18 @@ void fn_80087130(B87130_A *arg0, s32 arg1, s32 arg2) {
                 }
             }
         }
-        {
-            s32 sw = e->f4 & 0xC000;
-            if (sw != 0) {
-                switch (sw) {
-                case 0x4000:
-                    if (c->f20 == 0) fn_80036294((u8 *)c, 0x1E0);
-                    break;
-                case 0x8000:
-                    if (p->f20 == 0) fn_80036294((u8 *)p, 0x1E0);
-                    break;
-                case 0xC000:
-                    if (p->f20 == 0) fn_80036294((u8 *)p, 0x1E0);
-                    if (c->f20 == 0) fn_80036294((u8 *)c, 0x1E0);
-                    break;
-                }
+        if (e->f4 & 0xC000) {
+            switch (e->f4 & 0xC000) {
+            case 0x4000:
+                if (c->f20 == 0) fn_80036294((u8 *)c, 0x1E0);
+                break;
+            case 0x8000:
+                if (p->f20 == 0) fn_80036294((u8 *)p, 0x1E0);
+                break;
+            case 0xC000:
+                if (p->f20 == 0) fn_80036294((u8 *)p, 0x1E0);
+                if (c->f20 == 0) fn_80036294((u8 *)c, 0x1E0);
+                break;
             }
         }
         if (e->f4 & 8) {
@@ -276,16 +261,16 @@ void fn_80087130(B87130_A *arg0, s32 arg1, s32 arg2) {
         }
         if (e->f4 & 0x380) {
             s32 lvl = (e->f4 >> 7) & 7;
+            u32 mask = 0x80000400;
             if ((p->f124 & 0x40000) && c->f144 >= lvl) {
                 if ((p->f120 & 0x02000000) && (p->f120 & 0x8000) && p->f2A0 <= 0) {
                     e->f4 |= 0x80000000;
                     var |= 0x30;
                 }
             }
-            if ((0x80000400 & e->f4) == 0x80000400) {
-                f32 f = p->f1A8;
-                if (f > lbl_80200D38) {
-                    if (f < lbl_80200D50 && (p->f124 & 0x4000)) {
+            if ((e->f4 & mask) == mask) {
+                if (p->f1A8 > lbl_80200D38) {
+                    if (p->f1A8 < lbl_80200D50 && (p->f124 & 0x4000)) {
                         if (p->f20 != 0) {
                             var = lbl_80186FFC[fn_80022EF0((LcgObj *)e) & 7];
                         } else {
