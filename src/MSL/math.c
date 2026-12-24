@@ -67,6 +67,43 @@ static inline int p_class(float x) {
 }
 #pragma pop
 
+#pragma push
+#pragma always_inline on
+static inline float log2_inline(float x, const float *tbl) {
+    union { float f; unsigned u; int s; } c, b, a;
+    struct Log2Coef { float a, b; } t;
+    int e, i;
+    float d;
+    a.f = x;
+    t = *(struct Log2Coef *)&lbl_80201758;
+    e = (a.u >> 23) - 0x80;
+    i = (a.u >> 16) & 0x7F;
+    if ((a.u & 0xFFFF) != 0) {
+        c.s = (a.s & 0x7FFFFF) | 0x3F800000;
+        b.s = (a.s & 0x7F0000) | 0x3F800000;
+        if (a.s & 0x8000) {
+            i += 1;
+            b.s += 0x10000;
+        }
+        d = (c.f - b.f) * lbl_8017AB7C[i];
+        return lbl_8020176C + (float)e + (tbl[i] + (d + (lbl_80201750[0] * d + (lbl_80201750[1] * d + (d * d * (d * t.b + t.a))))));
+    }
+    return lbl_8020176C + (float)e + tbl[i];
+}
+
+static inline float exp2_inline(float x, const float *tbl) {
+    union { float f; int s; } u;
+    float f;
+    u.s = (int)x;
+    f = x - (float)u.s;
+    if (u.s > 0x80) return lbl_80201760;
+    if (u.s < -0x7F) return lbl_80201768;
+    u.s += 0x7F;
+    u.s <<= 23;
+    return u.f * (lbl_80201770 + (lbl_80201774 + f * (f * (f * (f * (f * (f * (f * (f * (f * tbl[0x224 / 4] + tbl[0x220 / 4]) + tbl[0x21C / 4]) + tbl[0x218 / 4]) + tbl[0x214 / 4]) + tbl[0x210 / 4]) + tbl[0x20C / 4]) + tbl[0x208 / 4]) + tbl[0x204 / 4])));
+}
+#pragma pop
+
 extern f32 lbl_8017A8B4[];
 extern f32 lbl_8017ADC8[];
 extern f32 lbl_80201760;
