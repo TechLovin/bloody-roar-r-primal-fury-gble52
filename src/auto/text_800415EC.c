@@ -98,6 +98,9 @@ void fn_800415EC(CmdPlayer *p, int arg1) {
     u16 inp;
     CmdState *s = p->cmdStates;
     CmdEntry *e = p->cmds;
+    CmdVm *vm;
+    int idx;
+    s32 offset;
 
     if (e == NULL) return;
     if (p->unk38 == NULL) return;
@@ -107,19 +110,27 @@ void fn_800415EC(CmdPlayer *p, int arg1) {
         if (e->flags == 0) break;
         if ((e->flags & 0x100000) && ((CmdGame *)lbl_801A8D78)->unk1364 == 0) continue;
     retry:
-        n = cmdPtr(&p->unk30->vm, e->steps + (s->step - 1 < 0 ? 0 : s->step - 1) * sizeof(CmdStep));
+        idx = s->step - 1;
+        if (idx < 0) idx = 0;
+        offset = e->steps + idx * sizeof(CmdStep);
+        vm = &p->unk30->vm;
+        if (offset == 0) {
+            n = NULL;
+        } else {
+            n = (CmdStep *)(vm->data->base + offset);
+        }
         switch (n->type) {
         case 9:
             s->step = 0;
             if (e->flags & 0x80000) {
-                if (p->unk20 & 0xF0) goto check;
+                if (p->unk20 & 0xF0) goto accept;
                 continue;
             }
-            if (e->flags & 0x40) {
-                if (!(p->unk20 & 0xF0) && (e->flags & 0x80)) continue;
+            if ((e->flags & 0x40) && !(p->unk20 & 0xF0)) {
+                if (e->flags & 0x80) continue;
+                if (fn_8003625C(p, 0) == 0) continue;
             }
-        check:
-            if (fn_8003625C(p, 0) == 0) continue;
+        accept:
             if (e->flags & 0x80) {
                 if ((e->flags & 0x3000) != 0x3000) {
                     if (e->flags & 0x1000) {
