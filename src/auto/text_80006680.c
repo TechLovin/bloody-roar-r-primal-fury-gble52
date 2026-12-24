@@ -4903,16 +4903,17 @@ void fn_80009DF8(void) {
     PadSrc *s;
     f32 z;
     u8 *g = lbl_801A8D78;
+    PadIn *in = (PadIn *)lbl_801A8990;
     fn_8008F900((*(s32 *)(g + 0x34))++);
     fn_80008FE4();
     fn_801512F8();
     fn_801517D8();
-    ((PadIn *)lbl_801A8990)->d0 = 0;
-    ((PadIn *)lbl_801A8990)->c8 = 0;
-    ((PadIn *)lbl_801A8990)->cc = 0;
-    ((PadIn *)lbl_801A8990)->c4 = 0;
-    ((PadIn *)lbl_801A8990)->dc = 0;
-    e = ((PadIn *)lbl_801A8990)->e;
+    in->d0 = 0;
+    in->c8 = 0;
+    in->cc = 0;
+    in->c4 = 0;
+    in->dc = 0;
+    e = in->e;
     z = lbl_802001D0;
     for (i = 0; i < 2; i++, e++) {
         e->f38 = lbl_801FB0CC[(u8)i].flag;
@@ -24618,12 +24619,6 @@ void fn_800358AC(void *a_, s32 arg1) {
 extern char lbl_8017E4D8[];
 void fn_80035CB0(char *arg0, s32 unused) {
     fn_80008924(lbl_8017E4D8, *(s32 *)(arg0 + 0x13C), *(s32 *)(arg0 + 0x140), *(s16 *)(arg0 + 0x144), *(s16 *)(arg0 + 0x146));
-}
-
-static inline f32 rotRad80035CF0(f32 a) {
-    extern f32 fn_800B0B30(u32, f32);
-    extern f32 lbl_8020060C;
-    return lbl_8020060C * fn_800B0B30(2, a);
 }
 
 void fn_80035CF0(u8 *arg0) {
