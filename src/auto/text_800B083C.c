@@ -901,8 +901,6 @@ void fn_800B1CC0(void) {
 
 s32 fn_800B1CEC(LblObjB *obj, u32 arg1) {
     int i, done;
-    f32 z;
-    f32 dec;
     if (arg1 != 0) {
         return 0;
     }
@@ -910,34 +908,20 @@ s32 fn_800B1CEC(LblObjB *obj, u32 arg1) {
     case 0:
         if (lbl_801FF76C != 0) {
             fn_800085D0(obj);
-        } else {
-            lbl_801FF76C = (u8 *)obj;
-            obj->unk4 = 0;
-            obj->flags = 1;
-            obj->unk8 = 0;
-            obj->unkA = 0;
-            obj->unkB = 7;
-            obj->unkC = 0;
-            obj->unkE = 0;
-            z = lbl_802011B8;
-            obj->e[0].v3 = z;
-            obj->e[0].v2 = z;
-            obj->e[0].v1 = z;
-            obj->e[0].v0 = z;
-            obj->e[1].v3 = z;
-            obj->e[1].v2 = z;
-            obj->e[1].v1 = z;
-            obj->e[1].v0 = z;
-            obj->e[2].v3 = z;
-            obj->e[2].v2 = z;
-            obj->e[2].v1 = z;
-            obj->e[2].v0 = z;
-            obj->e[3].v3 = z;
-            obj->e[3].v2 = z;
-            obj->e[3].v1 = z;
-            obj->e[3].v0 = z;
-            obj->state = obj->state + 1;
+            break;
         }
+        lbl_801FF76C = (u8 *)obj;
+        obj->unk4 = 0;
+        obj->flags = 1;
+        obj->unk8 = 0;
+        obj->unkA = 0;
+        obj->unkB = 7;
+        obj->unkC = 0;
+        obj->unkE = 0;
+        for (i = 0; i < 4; i++) {
+            obj->e[i].v0 = obj->e[i].v1 = obj->e[i].v2 = obj->e[i].v3 = 0.0f;
+        }
+        obj->state++;
         break;
     case 1:
         if (obj->flags & 2) {
@@ -955,15 +939,11 @@ s32 fn_800B1CEC(LblObjB *obj, u32 arg1) {
             if (obj->unkC != 0) {
                 obj->unkC--;
             } else {
-                done = 0;
-                i = 0;
-                z = lbl_802011B8;
-                dec = lbl_802011BC;
-                for (; i < 4; i++) {
-                    if (obj->e[i].v0 > z) {
+                for (i = done = 0; i < 4; i++) {
+                    if (obj->e[i].v0 > 0.0f) {
                         obj->e[i].v3 += obj->e[i].v1;
-                        obj->e[i].v0 -= dec;
-                        if (obj->e[i].v0 <= z) {
+                        obj->e[i].v0 -= 1.0f;
+                        if (obj->e[i].v0 <= 0.0f) {
                             obj->e[i].v3 = obj->e[i].v2;
                             done++;
                             obj->unkA |= 1 << i;
@@ -1013,8 +993,8 @@ s32 fn_800B1CEC(LblObjB *obj, u32 arg1) {
                 fn_800A60AC(obj->e[3].v3);
             }
         }
-        fn_800A608C((s32)obj->e[0].v3);
-        fn_800A6064((s32)obj->e[1].v3, (s32)obj->e[1].v3, (s32)obj->e[1].v3);
+        fn_800A608C(obj->e[0].v3);
+        fn_800A6064(obj->e[1].v3, obj->e[1].v3, obj->e[1].v3);
         fn_800A6218();
         break;
     case 0xF0:
@@ -1023,8 +1003,6 @@ s32 fn_800B1CEC(LblObjB *obj, u32 arg1) {
     case 0xF1:
         lbl_801FF76C = 0;
         fn_800085D0(obj);
-        break;
-    default:
         break;
     }
     return 0;
