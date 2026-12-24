@@ -156,10 +156,10 @@ static inline s32 findSetEntry(St80026 *s, u32 *arg0) {
     extern s32 lbl_801FDE9C;
     s32 i;
     if (lbl_801FDE9C >= 0 && (s->fC & 2)) {
-        Set80026 *set = (Set80026 *)s;
+        u32 addr = (u32)arg0;
         s->fC |= 4;
-        for (i = 0; i < set->n; i++) {
-            if (set->a[i] == (u32)arg0) {
+        for (i = 0; i < s->f18; i++) {
+            if (((Set80026 *)s)->a[i] == addr) {
                 return i + 1;
             }
         }
