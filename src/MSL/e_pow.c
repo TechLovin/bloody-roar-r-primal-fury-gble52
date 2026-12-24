@@ -81,14 +81,14 @@ f64 __ieee754_pow(f64 x, f64 y) {
         } else if (iy >= 0x3FF00000) {
             k = (iy >> 20) - 0x3FF;
             if (k > 20) {
-                j = ly >> (52 - k);
-                if ((j << (52 - k)) == ly) {
-                    yisint = 2 - (j & 1);
+                i = ly >> (52 - k);
+                if ((i << (52 - k)) == ly) {
+                    yisint = 2 - (i & 1);
                 }
             } else if (ly == 0) {
-                i = iy >> (20 - k);
-                if ((i << (20 - k)) == iy) {
-                    yisint = 2 - (i & 1);
+                j = iy >> (20 - k);
+                if ((j << (20 - k)) == iy) {
+                    yisint = 2 - (j & 1);
                 }
             }
         }
