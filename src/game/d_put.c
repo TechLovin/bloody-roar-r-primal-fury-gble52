@@ -190,6 +190,31 @@ typedef struct Unk800A5 { u8 pad0[4]; u16 flags; u8 pad6[0x17]; s8 unk1D; s8 unk
 typedef struct V3 { f32 x, y, z; } V3;
 typedef struct S800A58DC { u16 unk0; s16 unk2; void *unk4; void *unk8; f32 unkC; f32 unk10; s32 unk14; s32 unk18; s32 unk1C; s32 unk20; s32 unk24; s32 unk28; s32 unk2C; s32 unk30; s32 unk34; s32 unk38; s32 unk3C; s32 unk40; s32 unk44; s32 unk48; } S800A58DC;
 typedef struct IdTable800A { u16 cap; u16 count; u32 *vals; u16 *ids; } IdTable800A;
+
+static inline u32 IdTable800A_find(IdTable800A *t, u16 id) {
+    u32 i;
+    if (id != 0) {
+        for (i = 0; i < t->count; i++) {
+            if (id == t->ids[i]) {
+                return t->vals[i];
+            }
+        }
+    }
+    return 0;
+}
+
+static inline f32 sinDeg(s32 deg) {
+    extern f32 *lbl_801FF46C;
+    s32 a = 182.04445f * deg;
+    return lbl_801FF46C[((a + 2) >> 2) & 0x3FFF];
+}
+
+static inline f32 cosDeg(s32 deg) {
+    extern f32 *lbl_801FF46C;
+    s32 a = 182.04445f * deg;
+    return lbl_801FF46C[(((a + 2) >> 2) + 0x1000) & 0x3FFF];
+}
+
 typedef struct Unk911F8 { struct Unk911F8 *prev; struct Unk911F8 *next; s32 a; u32 flags; s32 (*cb)(void); } Unk911F8;
 typedef struct UnkObj800A6 { u8 pad[0x14]; u32 color; } UnkObj800A6;
 typedef struct SndBuf711 { u8 pad[0x2C]; u8 *cur; } SndBuf711;
