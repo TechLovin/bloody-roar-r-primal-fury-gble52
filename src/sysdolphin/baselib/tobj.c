@@ -937,7 +937,7 @@ void HSD_TObjSetup(DrawNode *node) {
     s32 i;
     lbl_801FFE54 = (u32)node;
     if (node != 0) {
-        s32 n = HSD_TObjAssignResources(node);
+        s32 n = HSD_TObjAssignResources((N8013B9C0 *)node);
         if (n > 0) {
             HSD_Index2TexCoord(n - 1);
             HSD_StateRegisterTexGen();
