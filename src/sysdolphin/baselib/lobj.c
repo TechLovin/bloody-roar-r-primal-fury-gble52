@@ -530,6 +530,22 @@ static inline void add_active_light(HSD_LObj *lobj) {
     lbl_801F99D0[idx] = (s32)lobj;
     lobj->id = HSD_Index2LightID(idx);
 }
+static inline void activate_light(HSD_LObj **active_lights, HSD_LObj *lobj) {
+    extern s32 lbl_801FFEE8;
+    extern s32 HSD_Index2LightID(u32);
+    u32 type = lobj->flags & 3;
+    s32 idx;
+    if (type == 0) {
+        idx = 8;
+        if (active_lights[8] != NULL) {
+            return;
+        }
+    } else {
+        idx = lbl_801FFEE8++;
+    }
+    active_lights[idx] = lobj;
+    lobj->id = HSD_Index2LightID(idx);
+}
 static inline void setup_infinite_lightobj(HSD_LObj *lobj, void *vmtx) {
     extern void HSD_LObjGetPosition(void *, void *);
     extern void PSMTXMultVec(void *, f32 *, f32 *);
