@@ -4425,18 +4425,17 @@ extern u8 lbl_8017B400[];
 #define GXColor4u8_(R, G, B, A) do { u8 _r, _g, _b, _a; _a = (A); _b = (B); _g = (G); _r = (R); \
     GXWGFifoF.u8 = _r; GXWGFifoF.u8 = _g; GXWGFifoF.u8 = _b; GXWGFifoF.u8 = _a; } while (0)
 f32 fn_800090CC(int c, int *col, void *o, f32 x, f32 y) {
-    u8 *g;
-    int i = 0;
     u8 *cp = (u8 *)col;
     f32 *of = (f32 *)o;
-    int idx;
+    int i;
+    u8 *g;
     s32 pad[4];
     if (c >= '0' && c <= '9') {
-        idx = c - '0';
+        i = c - '0';
     } else if (c >= 'A' && c <= 'Z') {
-        idx = c - 'A' + 10;
+        i = c - 'A' + 10;
     } else if (c >= 'a' && c <= 'z') {
-        idx = c - 'a' + 10;
+        i = c - 'a' + 10;
     } else {
         switch (c) {
         case '.':
@@ -4451,20 +4450,20 @@ f32 fn_800090CC(int c, int *col, void *o, f32 x, f32 y) {
             GXPosition2f32_(0.45 * of[5] + x, 0.6 * of[6] + y);
             GXColor4u8_(cp[0], cp[1], cp[2], cp[3]);
             return of[5];
-        case '-': idx = 0x24; break;
-        case '<': idx = 0x25; break;
-        case '=': idx = 0x26; break;
-        case '>': idx = 0x27; break;
-        case '/': idx = 0x28; break;
-        case '(': idx = 0x29; break;
-        case ')': idx = 0x2A; break;
-        case ',': idx = 0x2B; break;
-        case '?': idx = 0x2C; break;
-        case '+': idx = 0x2D; break;
-        case '$': idx = 0x2E; break;
-        case '*': idx = 0x2F; break;
-        case '[': idx = 0x30; break;
-        case '~': idx = 0x31; break;
+        case '-': i = 0x24; break;
+        case '<': i = 0x25; break;
+        case '=': i = 0x26; break;
+        case '>': i = 0x27; break;
+        case '/': i = 0x28; break;
+        case '(': i = 0x29; break;
+        case ')': i = 0x2A; break;
+        case ',': i = 0x2B; break;
+        case '?': i = 0x2C; break;
+        case '+': i = 0x2D; break;
+        case '$': i = 0x2E; break;
+        case '*': i = 0x2F; break;
+        case '[': i = 0x30; break;
+        case '~': i = 0x31; break;
         case '%': case '&': case '\'':
         case ';': case '@': case '\\': case ']': case '^': case '_': case '`':
         case '{': case '|': case '}':
@@ -4473,8 +4472,9 @@ f32 fn_800090CC(int c, int *col, void *o, f32 x, f32 y) {
         default: return of[5];
         }
     }
-    g = lbl_8017B400 + idx * 13;
-    for (i = 0; i < 0x29 && g[i] != 0xFF;) {
+    g = lbl_8017B400 + i * 13;
+    i = 0;
+    while (i < 0x29 && g[i] != 0xFF) {
         u8 a = g[i++];
         u8 b = g[i++];
         fn_80119668(0xA8, 0, 2);
@@ -36196,7 +36196,9 @@ static inline Fn50F90Ent *fn_8005470C_ent(s32 i) {
 }
 s32 fn_8005470C(F5470Obj *obj, F5470Par *par, s32 idx, s32 unused) {
     s32 pad2[4];
+    register s32 r31, r30;
     s32 i = idx;
+    u32 pad;
     Fn50F90Ent *e;
     if (obj->flags[idx] == 0) {
         return -1;
@@ -36227,27 +36229,25 @@ s32 fn_8005470C(F5470Obj *obj, F5470Par *par, s32 idx, s32 unused) {
     } else if (idx == par->unk158 && par->unk170 != 0) {
         par->unk170--;
     } else {
-        s32 dec, inc;
-        u32 pad;
         if (idx == par->unk154) {
             if (par->unk148 & 1) {
-                dec = 0x50009;
-                inc = 0xA0006;
+                r31 = 0x50009;
+                r30 = 0xA0006;
             } else {
-                dec = 0x60005;
-                inc = 0x9000A;
+                r31 = 0x60005;
+                r30 = 0x9000A;
             }
         } else if (idx == par->unk158) {
             if (par->unk148 & 1) {
-                dec = 0x9000A;
-                inc = 0x60005;
+                r31 = 0x9000A;
+                r30 = 0x60005;
             } else {
-                dec = 0xA0006;
-                inc = 0x50009;
+                r31 = 0xA0006;
+                r30 = 0x50009;
             }
         }
-        pad = fn_8005470C_ent(i)->unk20;
-        if (dec & pad) {
+        pad = (((Fn50F90Ent *)lbl_801A8C74) + i)->unk20;
+        if (r31 & pad) {
             fn_8008F5E8(0x300, 0, 0x7F00, 0);
             do {
                 obj->unk58[idx]--;
@@ -36255,9 +36255,9 @@ s32 fn_8005470C(F5470Obj *obj, F5470Par *par, s32 idx, s32 unused) {
                     obj->unk58[idx] = obj->unk20 - 1;
                 }
             } while (obj->unk18[obj->unk58[idx]] & 0x1000);
-            fn_80057A80(obj, par, idx, dec);
+            fn_80057A80(obj, par, idx, r31);
             fn_80053DAC((A53DAC *)obj, (B53DAC *)par, idx);
-        } else if (inc & pad) {
+        } else if (r30 & pad) {
             fn_8008F5E8(0x300, 0, 0x7F00, 0);
             do {
                 obj->unk58[idx]++;
@@ -36265,13 +36265,13 @@ s32 fn_8005470C(F5470Obj *obj, F5470Par *par, s32 idx, s32 unused) {
                     obj->unk58[idx] = 0;
                 }
             } while (obj->unk18[obj->unk58[idx]] & 0x1000);
-            fn_80057A80(obj, par, idx, inc);
+            fn_80057A80(obj, par, idx, r30);
             fn_80053DAC((A53DAC *)obj, (B53DAC *)par, idx);
         }
     }
     if ((idx == par->unk154 && (par->unk148 & 0x400)) || (idx == par->unk158 && (par->unk148 & 0x800))) {
     } else {
-        e = fn_8005470C_ent(i);
+        e = &((Fn50F90Ent *)lbl_801A8C74)[i];
         if (e->unk28 & 0x100) {
             if (fn_800540F4(obj, par, idx, obj->unk68[idx]) != 0) {
                 fn_80058DC4(obj, par, idx);
@@ -36289,7 +36289,7 @@ s32 fn_8005470C(F5470Obj *obj, F5470Par *par, s32 idx, s32 unused) {
             fn_80053DAC((A53DAC *)obj, (B53DAC *)par, idx);
         }
     }
-    if (fn_8005470C_ent(i)->unk24 & 0xF000F) {
+    if (((Fn50F90Ent *)lbl_801A8C74)[i].unk24 & 0xF000F) {
         obj->flags[idx] |= 0x20;
     }
     obj->unk10++;
@@ -37683,7 +37683,46 @@ void main(void) {
             break;
         case 9:
             fn_80022F58(1);
-            mainResume(g, state);
+            switch (*(u32 *)(g + 0x48)) {
+            case 0:
+                fn_80037284(0);
+                fn_80037284(1);
+                fn_80095E40(0);
+                fn_80009974(0);
+                break;
+            case 1:
+                fn_8009E680(0);
+                break;
+            case 2:
+                fn_800C5ED8(0);
+                break;
+            case 4:
+                fn_800876F8(0);
+                break;
+            case 6:
+                fn_800384B0(0);
+                fn_80095BF8(0);
+                break;
+            case 7:
+                fn_800384B0(1);
+                fn_80095BF8(1);
+                break;
+            case 8:
+                fn_800384B0(2);
+                fn_80095BF8(3);
+                break;
+            case 9:
+                fn_80037284(0);
+                fn_80037284(1);
+                fn_80095E40(0x10);
+                fn_80009974(0);
+                break;
+            case 10:
+                fn_8008FAE8(0);
+                fn_800E8D34(0);
+                *state = 0;
+                break;
+            }
             break;
         }
     }
@@ -63353,12 +63392,12 @@ static inline f32 sqrtf_800B86AC(f32 x) {
     extern f64 lbl_80201298;
     if (x > lbl_802011F8) {
         f64 r = __frsqrte(x);
-        volatile f32 y;
+        volatile f32 y[2];
         r = lbl_80201290 * r * -(((f64)x * (r * r)) - lbl_80201298);
         r = lbl_80201290 * r * -(((f64)x * (r * r)) - lbl_80201298);
         r = lbl_80201290 * r * -(((f64)x * (r * r)) - lbl_80201298);
-        y = (f32)((f64)x * r);
-        return y;
+        y[0] = (f32)((f64)x * r);
+        return y[0];
     }
     return x;
 }
