@@ -265,6 +265,11 @@ typedef struct V3 { f32 x, y, z; } V3;
 typedef struct S800A58DC { u16 unk0; s16 unk2; void *unk4; void *unk8; f32 unkC; f32 unk10; s32 unk14; s32 unk18; s32 unk1C; s32 unk20; s32 unk24; s32 unk28; s32 unk2C; s32 unk30; s32 unk34; s32 unk38; s32 unk3C; s32 unk40; s32 unk44; s32 unk48; } S800A58DC;
 typedef struct IdTable800A { u16 cap; u16 count; u32 *vals; u16 *ids; } IdTable800A;
 
+static inline f32 getFarPlaneZ(u32 cobj) {
+    extern f32 HSD_CObjGetFar(u32);
+    return -(HSD_CObjGetFar(cobj) - 128.0f);
+}
+
 static inline u32 IdTable800A_find(IdTable800A *t, u16 id) {
     u16 *p;
     u32 ret = 0;
@@ -1664,9 +1669,8 @@ void fn_800A6224(void *arg0, u32 arg1) {
         }
         HSD_CObjGetViewingMtx(arg1, sp24);
         if (obj->flags & 0x4000) {
-            z = HSD_CObjGetFar(arg1);
-            z = -(z - 128.0f);
-            fn_800B0AD8(sp54, obj->x, obj->y, z + obj->z);
+            z = -(HSD_CObjGetFar(arg1) - 128.0f);
+            fn_800B0AD8(sp54, obj->x, obj->y, obj->z + z);
         } else {
             fn_800B0AD8(sp54, obj->x, obj->y, obj->z);
         }
