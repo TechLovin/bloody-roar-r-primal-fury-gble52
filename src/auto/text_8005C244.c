@@ -989,10 +989,10 @@ s32 fn_8005EAA8(u8 *arg0, u8 *arg1, s32 mode, s32 val, s32 idx) {
     s32 *out1;
     s32 *out2;
     s32 type;
-    u8 *s;
 
     if (arg0 != 0) {
-        s = arg0 + 0xac;
+        u8 *s = arg0 + 0xac;
+
         a = *(u8 **)(s + 0x84);
         b = *(u8 **)(s + 0x88);
         out1 = (s32 *)(s + 0x140);
