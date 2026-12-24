@@ -418,12 +418,10 @@ static inline f32 camGetViewHeight(Camera430E8 *cam) {
 
 /* Move the eye towards the point looked at. */
 static inline void camDolly(Camera430E8 *cam, f32 amount) {
-    f32 dist;
     CamVec dir;
     if (0.0f != amount) {
         camGetDir(cam, &dir);
-        dist = camGetDistance(cam);
-        PSVECScale(&dir, &dir, dist * (1.0f - 0.1f * amount));
+        PSVECScale(&dir, &dir, (1.0f - 0.1f * amount) * camGetDistance(cam));
         PSVECSubtract((s32)&cam->at, &dir, &cam->eye);
     }
 }
@@ -451,8 +449,6 @@ static inline void camPan(Camera430E8 *cam, f32 x, f32 y) {
 void fn_800430E8(s32 arg0) {
     void fn_80042B80(s32, f32, f32);
     Camera430E8 *cam = (Camera430E8 *)arg0;
-    f32 x, y;
-    u32 buttons;
 
     if (!(cam->flags & 0x20)) {
         if (0.0f != CAM_PADS[1].stickY) {
@@ -465,9 +461,11 @@ void fn_800430E8(s32 arg0) {
             }
         }
     } else {
+        f32 x, y;
+        u32 buttons;
         fn_80042B80(arg0, CAM_PADS[1].stickX, CAM_PADS[1].stickY);
         camDolly(cam, CAM_PADS[1].triggerR - CAM_PADS[1].triggerL);
-        x = y = 0.0f;
+        y = x = 0.0f;
         buttons = CAM_PADS[1].buttons;
         if (buttons & 8) y += 0.5;
         if (buttons & 4) y -= 0.5;
@@ -475,15 +473,19 @@ void fn_800430E8(s32 arg0) {
         if (buttons & 2) x += 0.5;
         camPan(cam, x, y);
     }
-    fn_80042B80(arg0, CAM_PADS[0].stickX, CAM_PADS[0].stickY);
-    camDolly(cam, CAM_PADS[0].triggerR - CAM_PADS[0].triggerL);
-    x = y = 0.0f;
-    buttons = CAM_PADS[0].buttons;
-    if (buttons & 8) y += 0.5;
-    if (buttons & 4) y -= 0.5;
-    if (buttons & 1) x -= 0.5;
-    if (buttons & 2) x += 0.5;
-    camPan(cam, x, y);
+    {
+        f32 x, y;
+        u32 buttons;
+        fn_80042B80(arg0, CAM_PADS[0].stickX, CAM_PADS[0].stickY);
+        camDolly(cam, CAM_PADS[0].triggerR - CAM_PADS[0].triggerL);
+        y = x = 0.0f;
+        buttons = CAM_PADS[0].buttons;
+        if (buttons & 8) y += 0.5;
+        if (buttons & 4) y -= 0.5;
+        if (buttons & 1) x -= 0.5;
+        if (buttons & 2) x += 0.5;
+        camPan(cam, x, y);
+    }
 }
 #pragma pop
 
