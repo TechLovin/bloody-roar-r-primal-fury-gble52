@@ -836,10 +836,9 @@ void TObjMakeTExp(char *obj, int a1, int mask, int *out1, int *out2, int a5) {
     }
 }
 
-s32 HSD_TObjAssignResources(void *arg0) {
+s32 HSD_TObjAssignResources(N8013B9C0 *head) {
     extern s32 HSD_Index2TexMap(u32);
     extern s32 HSD_Index2TexCoord(u32);
-    N8013B9C0 *head = arg0;
     N8013B9C0 *p;
     u32 texmap = 0;
     u32 texcoord = 0;
@@ -902,7 +901,7 @@ s32 HSD_TObjAssignResources(void *arg0) {
         texcoord += 2;
     }
     if (toon != NULL) {
-        toon->fC = HSD_Index2TexMap(texmap);
+        toon->fC = HSD_Index2TexMap(texmap++);
         toon->fA4 = HSD_Index2TexCoord(texcoord++);
     }
     return texcoord;
