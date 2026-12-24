@@ -2180,7 +2180,7 @@ void fn_800E0348(Spline800E *a, Trail800E *b) {
     f32 v[3];
     f32 d[3];
     f32 w[3];
-    f32 step, t;
+    f32 step, t, u;
     f32 one = 1.0f;
 
     mtx = b->obj;
@@ -2189,8 +2189,9 @@ void fn_800E0348(Spline800E *a, Trail800E *b) {
     idx = b->head;
     PSMTXMultVec(mtx, b->pos, pos);
     for (i = 0; i < a->steps; i++) {
-        Trail_VecScale((Vec_E1D48 *)b->prev, (Vec_E1D48 *)&v, (one - t) * (one - t) / 2);
-        Trail_VecScale((Vec_E1D48 *)b->cur, (Vec_E1D48 *)&d, t * (one - t) + 0.5f);
+        u = one - t;
+        Trail_VecScale((Vec_E1D48 *)b->prev, (Vec_E1D48 *)&v, u * u / 2);
+        Trail_VecScale((Vec_E1D48 *)b->cur, (Vec_E1D48 *)&d, u * t + 0.5f);
         Trail_VecScale((Vec_E1D48 *)&pos, (Vec_E1D48 *)&w, t * t / 2);
         Trail_VecAdd((Vec_E1D48 *)&v, (Vec_E1D48 *)&d, (Vec_E1D48 *)&v);
         Trail_VecAdd((Vec_E1D48 *)&v, (Vec_E1D48 *)&w, (Vec_E1D48 *)&b->buf[idx]);
@@ -2807,11 +2808,11 @@ void fn_800E1D48(RibbonObj *obj, RibbonTrail *trail, Vec_E1D48 *dir) {
         s1 = s1 - s0;
         s0 = s0 + s1;
     }
-    Trail_VecScale(pn, pl, obj->width);
-    Trail_VecScale(pn, pr, -obj->width);
-    Trail_VecAdd(&left, &trail->points[next], &left);
-    Trail_VecAdd(&right, &trail->points[next], &right);
-    GXPosition3s16(16.0f * pl->x, 16.0f * pl->y, 16.0f * pl->z);
+    Trail_VecScale(&normal, pl, obj->width);
+    Trail_VecScale(&normal, pr, -obj->width);
+    Trail_VecAdd(pl, &trail->points[next], pl);
+    Trail_VecAdd(pr, &trail->points[next], pr);
+    GXPosition3s16(16.0f * left.x, 16.0f * left.y, 16.0f * left.z);
     GXColor4u8(0, 0, 0, 0);
     GXTexCoord2f32(s0, 0.0f);
     GXPosition3s16(16.0f * right.x, 16.0f * right.y, 16.0f * right.z);
