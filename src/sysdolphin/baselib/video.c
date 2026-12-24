@@ -97,12 +97,12 @@ static inline s32 HSD_VIGetXFBIndex(HSD_VIInfo *info, s32 status) {
     return HSD_VISearchXFBByStatus(info, status);
 }
 
-static inline void HSD_VISetXFBConfigure(HSD_VIInfo *info, s32 idx) {
-    VISetNextFrameBuffer((s32)info->xfb[idx].buffer);
+static inline void HSD_VISetXFBConfigure(s32 idx) {
+    HSD_VIInfo *info = (HSD_VIInfo *)((u8 *)&HSD_VIData + idx * sizeof(HSD_VIData.xfb[0]));
+    VISetNextFrameBuffer((s32)info->xfb[0].buffer);
     if (HSD_VIData.xfb[idx].vi_all.chg_flag) {
-        HSD_VIStatus *vi = &info->xfb[idx].vi_all.vi;
-        VIConfigure(&vi->rmode);
-        VISetBlack(vi->black);
+        VIConfigure(&info->xfb[0].vi_all.vi.rmode);
+        VISetBlack(info->xfb[0].vi_all.vi.black);
     }
 }
 
@@ -136,17 +136,19 @@ s32 HSD_VISetUserPostRetraceCallback(s32 arg0) {
 }
 
 void HSD_VIPreRetraceCB(void *arg0) {
+    HSD_VIInfo *info;
+    s32 next;
     s32 idx;
     s32 flush = 0;
     s32 renew = 0;
 
-    idx = HSD_VISearchXFBByStatus(&HSD_VIData, 6);
-    if (idx != -1) {
-        HSD_VIInfo *info = &HSD_VIData;
-        VISetNextFrameBuffer((s32)info->xfb[idx].buffer);
-        if (HSD_VIData.xfb[idx].vi_all.chg_flag) {
-            VIConfigure(&info->xfb[idx].vi_all.vi.rmode);
-            VISetBlack(info->xfb[idx].vi_all.vi.black);
+    next = HSD_VISearchXFBByStatus(&HSD_VIData, 6);
+    if (next != -1) {
+        info = (HSD_VIInfo *)((u8 *)&HSD_VIData + next * 0x60);
+        VISetNextFrameBuffer((s32)info->xfb[0].buffer);
+        if (HSD_VIData.xfb[next].vi_all.chg_flag) {
+            VIConfigure(&info->xfb[0].vi_all.vi.rmode);
+            VISetBlack(info->xfb[0].vi_all.vi.black);
         }
         flush = 1;
         renew = 1;
@@ -174,8 +176,7 @@ void HSD_VIPreRetraceCB(void *arg0) {
     if (renew) {
         lbl_801FFF84++;
     }
-    lbl_801FFF80++;
-    if (lbl_801FFF80 >= HSD_VIData.perf.frame_period) {
+    if (++lbl_801FFF80 >= HSD_VIData.perf.frame_period) {
         HSD_VIData.perf.frame_renew = lbl_801FFF84;
         lbl_801FFF84 = 0;
         lbl_801FFF80 = 0;
