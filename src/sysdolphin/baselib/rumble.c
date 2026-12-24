@@ -120,6 +120,16 @@ void HSD_PadRumbleRemoveAll(void) {
     }
 }
 #pragma pop
+static inline void insertNode(QList *q, QNode *n) {
+    QNode *cur;
+    QNode **pp = &q->head;
+    while ((cur = *pp) != NULL && cur->unk9 <= n->unk9) {
+        pp = &cur->next;
+    }
+    n->next = cur;
+    *pp = n;
+    q->count++;
+}
 s32 HSD_PadRumbleAdd(u8 arg0, s32 arg1, s32 arg2, u8 arg3, s32 arg4) {
     QPool *pool = (QPool *)(lbl_801FB098 + 0x2C);
     QList *q = (QList *)(lbl_801FB2F0 + arg0 * 0xC);
