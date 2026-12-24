@@ -197,7 +197,8 @@ static s32 sAdpcmStepTable[89] = {
 extern u8 lbl_801FCE08[];
 typedef struct { u8 pad0[4]; u16 w; u16 h; } Fn171450Src;
 typedef struct {
-    u8 pad0[8];
+    u8 pad0[4];
+    u8 *buf;
     u16 u8_, uA, uC, uE, u10, u12, u14, u16_;
     s32 u18, u1C, u20, u24;
     u16 u28, u2A;
