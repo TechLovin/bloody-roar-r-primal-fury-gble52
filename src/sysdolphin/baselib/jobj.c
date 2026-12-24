@@ -1502,7 +1502,7 @@ static inline f32 ik_rsqrtf(f32 x) {
         guess = lbl_80201BF0 * guess * (lbl_80201C08 - guess * guess * x);
         guess = lbl_80201BF0 * guess * (lbl_80201C08 - guess * guess * x);
         y = (f32) (x * guess);
-        x = y;
+        return y;
     }
     return x;
 }
@@ -1787,7 +1787,7 @@ void resolveIKJoint2(void *arg0) {
     PSVECScale(&xAxis, &xAxis, robj->value * xScale);
     PSVECAdd(&parentPos, &xAxis, &pos);
     PSVECSubtract(&eff->position, &pos, &xAxis);
-    vec_normalize(&xAxis, &xAxis);
+    PSVECScale(&xAxis, &xAxis, ik_rsqrtf(PSVECDotProduct(&xAxis, &xAxis)));
     {
         IKRObj *lower = HSD_RObjGetByType(jobj->robj, 0x20000000, 5);
         IKRObj *upper = HSD_RObjGetByType(jobj->robj, 0x20000000, 6);
