@@ -76,7 +76,6 @@ static inline float log2_inline(float x, const float *tbl) {
     float c;
     int e, i, m;
     float d;
-    r = 0.0f;
     t = *(struct Log2Coef *)&lbl_80201758;
     m = *(int *)&x & 0x7FFFFF;
     e = (*(unsigned *)&x >> 23) - 0x80;
