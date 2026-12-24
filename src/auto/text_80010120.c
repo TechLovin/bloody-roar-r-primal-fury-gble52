@@ -952,8 +952,10 @@ static inline f32 tbl_cos(s32 angle) {
 }
 
 static inline void mtx_rot_y(f32 *mtx, s32 angle) {
-    f32 sn = tbl_sin(angle);
-    f32 cs = tbl_cos(angle);
+    f32 sn, cs;
+    angle = -angle;
+    sn = tbl_sin(angle);
+    cs = tbl_cos(angle);
     mtx[0] = cs;
     mtx[1] = 0.0f;
     mtx[2] = sn;
@@ -987,8 +989,6 @@ static inline void mtx_rot_x(f32 *mtx, s32 angle) {
 
 void fn_80011B38(char *o, s32 angle) {
     f32 x, y, z;
-    s32 rot;
-    s32 i = 0;
     char *s = *(char **)(o + 0x38);
     char *m = *(char **)(s + 0xA8);
 
@@ -1000,8 +1000,9 @@ void fn_80011B38(char *o, s32 angle) {
     y = *(f32 *)(m + 0x60);
     z = *(f32 *)(m + 0x70);
     if (*(u32 *)o & 0x400) {
+        s32 rot = angle;
         f32 sn, cs;
-        rot = -angle;
+        rot = -rot;
         sn = tbl_sin(rot);
         cs = tbl_cos(rot);
         *(f32 *)(o + 0x9C) = cs;
@@ -1028,12 +1029,13 @@ void fn_80011B38(char *o, s32 angle) {
             **(u32 **)(o + 0x38) &= ~0x1D0;
             s2 = *(char **)(o + 0x38);
             m2 = *(char **)(s2 + 0xA8);
-            fn_80010A64(m2, &((ESlot *)s2)[i], *(char **)(s2 + 0xA4) + 0xCC);
+            slot_setup(s2, m2);
             fn_80011B38_upd(o, s2, m2);
         }
     } else {
+        s32 rot = angle;
         f32 sn, cs;
-        rot = -angle;
+        rot = -rot;
         sn = tbl_sin(rot);
         cs = tbl_cos(rot);
         *(f32 *)(o + 0x9C) = 1.0f;
@@ -1054,7 +1056,15 @@ void fn_80011B38(char *o, s32 angle) {
         *(f32 *)(o + 0xC8) += x - *(f32 *)(m + 0x50);
         *(f32 *)(o + 0xA8) += y - *(f32 *)(m + 0x60);
         *(f32 *)(o + 0xB8) += z - *(f32 *)(m + 0x70);
-        F123_tail2(o);
+        {
+            char *m2;
+            char *s2;
+            **(u32 **)(o + 0x38) &= ~0x1D0;
+            s2 = *(char **)(o + 0x38);
+            m2 = *(char **)(s2 + 0xA8);
+            slot_setup(s2, m2);
+            fn_80011B38_upd(o, s2, m2);
+        }
     }
 }
 
