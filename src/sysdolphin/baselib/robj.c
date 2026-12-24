@@ -33,6 +33,21 @@ static inline f32 rsqrt_inl4(f32 d) {
     return out;
 }
 
+/* 1 / sqrt(x), guarded against x == 0 */
+static inline f32 robj_rsqrtf(f32 x) {
+    volatile f32 y;
+    x = 1.0f / (1e-10f + x);
+    if (x > 0.0f) {
+        f64 guess = __frsqrte((f64) x);
+        guess = 0.5 * guess * (3.0 - guess * guess * x);
+        guess = 0.5 * guess * (3.0 - guess * guess * x);
+        guess = 0.5 * guess * (3.0 - guess * guess * x);
+        y = (f32) (x * guess);
+        return y;
+    }
+    return x;
+}
+
 typedef struct Node154 {
     struct Node154 *next;
     u32 flags;
