@@ -193,10 +193,6 @@ typedef struct IdTable800A { u16 cap; u16 count; u32 *vals; u16 *ids; } IdTable8
 
 extern f32 *lbl_801FF46C;
 
-static inline s32 degToIndex(s32 deg) {
-    return ((s32)(182.04445f * deg) + 2) >> 2;
-}
-
 static inline f32 sinDeg(s32 deg) {
     return lbl_801FF46C[(((s32)(182.04445f * deg) + 2) >> 2) & 0x3FFF];
 }
