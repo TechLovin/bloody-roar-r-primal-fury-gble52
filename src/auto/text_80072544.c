@@ -453,30 +453,36 @@ void *fn_80072DE0(u8 *arg0) {
     return 0;
 }
 
+static inline void setupGXLink(s32 gobj, s32 render, s32 link, s32 pri) {
+    extern void GObj_SetupGXLink(s32, s32, u8, u8);
+
+    GObj_SetupGXLink(gobj, render, link, pri);
+}
+
 u32 *fn_80072E4C(void *a0, u8 *a1, u32 *p) {
     extern u32 *fn_8006CC18(void *, void *, s32 **, u32 *);
     extern u32 *fn_8006CDC0(void *, void *, s32 **, s32 **, u32 *);
-    extern s32 GObj_Create(u16, s32, s32);
-    extern s32 fn_801623DC(u16, s32, s32);
+    extern s32 GObj_Create(u16, u8, u8);
+    extern s32 fn_801623DC(u16, u8, u8);
     extern s32 fn_80162448(u16, s32);
     extern s32 fn_80162414(u16, s32);
     extern void HSD_GObjFree(s32);
     extern void fn_801631CC(s32, u8, s32);
     extern s32 fn_80072DE0(s32, s32);
-    extern void GObj_SetupGXLinkMax(s32, s32, s32);
-    extern void GObj_SetupGXLinkMaxSorted(s32, s32, s32);
+    extern void GObj_SetupGXLinkMax(s32, s32, u8);
+    extern void GObj_SetupGXLinkMaxSorted(s32, s32, u8);
     extern void fn_80162BFC(s32, s32, s32);
     extern void fn_80162BBC(s32, s32, s32);
-    extern void GObj_SetupGXLink(s32, s32, s32, s32);
-    extern void fn_80162990(s32, s32, s32, s32);
+    extern void GObj_SetupGXLink(s32, s32, u8, u8);
+    extern void fn_80162990(s32, s32, u8, u8);
     extern void fn_80162A9C(s32, s32, s32);
     extern void fn_80162A64(s32, s32, s32);
     extern void fn_80162F40(s32, u8);
     extern void fn_80162FCC(s32, u8);
     extern void fn_801630DC(s32, s32);
     extern void fn_80163070(s32, s32);
-    extern void fn_80162CF8(s32, s32, s32);
-    extern void fn_80162DAC(s32, s32, s32);
+    extern void fn_80162CF8(s32, u8, u8);
+    extern void fn_80162DAC(s32, u8, u8);
     extern void fn_80162EDC(s32, s32);
     extern void fn_80162E78(s32, s32);
     extern void fn_80162C3C(s32);
@@ -492,7 +498,7 @@ u32 *fn_80072E4C(void *a0, u8 *a1, u32 *p) {
     case 0:
         p = fn_8006CC18(a0, a1, &a, p);
         w = *p;
-        r = GObj_Create(*a, (w >> 16) & 0xFF, w & 0xFF);
+        r = GObj_Create(*a, (s16)(w >> 16), (s16)w);
         *(s32 *)(a1 + 0x4C) = r;
         *(s32 *)(a1 + 0x54) = r;
         p++;
@@ -500,7 +506,7 @@ u32 *fn_80072E4C(void *a0, u8 *a1, u32 *p) {
     case 1:
         p = fn_8006CC18(a0, a1, &a, p);
         w = *p;
-        r = fn_801623DC(*a, (w >> 16) & 0xFF, w & 0xFF);
+        r = fn_801623DC(*a, (s16)(w >> 16), (s16)w);
         *(s32 *)(a1 + 0x4C) = r;
         *(s32 *)(a1 + 0x54) = r;
         p++;
@@ -541,14 +547,14 @@ u32 *fn_80072E4C(void *a0, u8 *a1, u32 *p) {
         p = fn_8006CC18(a0, a1, &a, p);
         w = *p;
         t = fn_80072DE0(*a, (s16)(w >> 16));
-        GObj_SetupGXLinkMax(*a, t, w & 0xFF);
+        GObj_SetupGXLinkMax(*a, t, w);
         p++;
         break;
     case 10:
         p = fn_8006CC18(a0, a1, &a, p);
         w = *p;
         t = fn_80072DE0(*a, (s16)(w >> 16));
-        GObj_SetupGXLinkMaxSorted(*a, t, w & 0xFF);
+        GObj_SetupGXLinkMaxSorted(*a, t, w);
         p++;
         break;
     case 11:
@@ -563,22 +569,28 @@ u32 *fn_80072E4C(void *a0, u8 *a1, u32 *p) {
         fn_80162BBC(*a, t, *b);
         p++;
         break;
-    case 13:
+    case 13: {
+        s32 link;
         c = (s8)(*p >> 8);
         p = fn_8006CC18(a0, a1, &a, p);
         w = *p;
         t = fn_80072DE0(*a, c);
-        GObj_SetupGXLink(*a, t, (w >> 16) & 0xFF, w & 0xFF);
+        link = w >> 16;
+        GObj_SetupGXLink(*a, t, link, w);
         p++;
         break;
-    case 14:
+    }
+    case 14: {
+        s16 link;
         c = (s8)(*p >> 8);
         p = fn_8006CC18(a0, a1, &a, p);
         w = *p;
         t = fn_80072DE0(*a, c);
-        fn_80162990(*a, t, (w >> 16) & 0xFF, w & 0xFF);
+        link = w >> 16;
+        fn_80162990(*a, t, link, w);
         p++;
         break;
+    }
     case 15:
         p = fn_8006CDC0(a0, a1, &a, &b, p);
         t = fn_80072DE0(*a, (s16)(*p >> 16));
@@ -610,13 +622,13 @@ u32 *fn_80072E4C(void *a0, u8 *a1, u32 *p) {
     case 21:
         p = fn_8006CC18(a0, a1, &a, p);
         w = *p;
-        fn_80162CF8(*a, (w >> 16) & 0xFF, w & 0xFF);
+        fn_80162CF8(*a, (s16)(w >> 16), (s16)w);
         p++;
         break;
     case 22:
         p = fn_8006CC18(a0, a1, &a, p);
         w = *p;
-        fn_80162DAC(*a, (w >> 16) & 0xFF, w & 0xFF);
+        fn_80162DAC(*a, (s16)(w >> 16), (s16)w);
         p++;
         break;
     case 23:
@@ -633,8 +645,7 @@ u32 *fn_80072E4C(void *a0, u8 *a1, u32 *p) {
         break;
     case 26:
         p = fn_8006CC18(a0, a1, &a, p);
-        ((u32 *)*a)[8] = p[0];
-        ((u32 *)*a)[9] = p[1];
+        *(u64 *)(*a + 0x20) = *(u64 *)p;
         p += 2;
         break;
     case 30:
