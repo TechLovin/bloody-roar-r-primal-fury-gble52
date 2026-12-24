@@ -144,30 +144,6 @@ void fioMccChannelEvent(s32 arg0, s32 arg1, u32 arg2) {
         break;
     }
 }
-static inline void fioResetState(s32 channel, u8 blocks) {
-    extern u8 lbl_801FEFB0;
-    extern u8 lbl_801FEFB1;
-    extern volatile s32 lbl_801FEFB4;
-    extern s32 lbl_801FFC20;
-    extern s32 lbl_801FFC24;
-    extern s32 lbl_801FFC28;
-    extern volatile s32 lbl_801FFC2C;
-    extern u8 lbl_801FFC34;
-    extern s32 lbl_801FFC38;
-    extern s32 lbl_801FFC3C;
-    extern s32 lbl_801FFC40;
-    lbl_801FEFB4 = 1;
-    lbl_801FFC24 = channel;
-    lbl_801FFC20 = channel;
-    lbl_801FEFB1 = blocks;
-    lbl_801FEFB0 = blocks;
-    lbl_801FFC28 = 0;
-    lbl_801FFC2C = 0;
-    lbl_801FFC34 = 0;
-    lbl_801FFC3C = 0;
-    lbl_801FFC40 = 0;
-    lbl_801FFC38 = 0;
-}
 s32 FIOInit(s32 arg0, s32 arg1, s32 arg2) {
     extern s32 MCCInit(s32, s32, s32);
     extern void fioMccChannelEvent(void);
