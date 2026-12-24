@@ -1437,9 +1437,7 @@ s32 CObjLoad(S4516C *o, D4516C *d) {
     extern char lbl_801A6158[];
     extern M2C_UNK lbl_801FF0F8, lbl_801FF108;
     char *base = lbl_801A6158;
-    char spA0[12];
-    char padB[36];
-    char padA[36];
+    f32 up[3];
     o->f8 = d->f4;
     setflags_4516C(o, d->f4);
     if (o != NULL) {
@@ -1466,8 +1464,8 @@ s32 CObjLoad(S4516C *o, D4516C *d) {
         if (o != NULL) {
             u32 fl = o->f8;
             if (fl & 1) {
-                roll2upvec(o, spA0);
-                HSD_CObjSetUpVector(o, spA0);
+                roll2upvec(o, up);
+                HSD_CObjSetUpVector(o, up);
             } else {
                 if (o->f2C != t) {
                     o->f8 = fl | 0xC0000000;
