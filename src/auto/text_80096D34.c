@@ -91,12 +91,6 @@ static PObjDesc98 sGridPObjDesc = { NULL, NULL, sGridVtxDesc, 0, 0, NULL, NULL }
 
 extern GridVtx *lbl_801FF6BC;
 
-static inline void setGridVertex(s32 index, f32 x, f32 y, f32 z) {
-    lbl_801FF6BC[index].x = x;
-    lbl_801FF6BC[index].y = y;
-    lbl_801FF6BC[index].z = z;
-}
-
 static inline void GXPosition3f32_(f32 x, f32 y, f32 z) {
     GXWGFifoF.f32 = x;
     GXWGFifoF.f32 = y;
@@ -851,7 +845,6 @@ void fn_80098540(s32 arg0, s32 arg1) {
     extern s32 lbl_801FF6A8;
     extern s32 lbl_801FF6B4;
     extern u32 lbl_801FF6B8;
-    extern GridVtx *lbl_801FF6BC;
     extern u8 *lbl_801FF6C0;
     extern s32 *lbl_801FF6C4;
     s32 OSAllocFromHeap(s32, s32);
@@ -876,16 +869,16 @@ void fn_80098540(s32 arg0, s32 arg1) {
         n = 0;
         k = 0;
         for (i = 0; i < 0x65; i++) {
-            for (j = 0; j < 0x65; j++) {
+            for (j = 0; j < 0x65; j++, k++, n += 3) {
                 z = -(100.0f * i - 5000.0f);
                 x = 100.0f * j + -5000.0f;
                 lbl_801FF6BC[k].x = x;
                 lbl_801FF6BC[k].y = 0.0f;
                 lbl_801FF6BC[k].z = z;
-                lbl_801FF6C0[n++] = 0;
-                lbl_801FF6C0[n++] = 1;
-                lbl_801FF6C0[n++] = 0;
-                lbl_801FF6C4[k++] = arg1;
+                lbl_801FF6C0[n] = 0;
+                lbl_801FF6C0[n + 1] = 1;
+                lbl_801FF6C0[n + 2] = 0;
+                lbl_801FF6C4[k] = arg1;
             }
         }
         sGridVtxDesc[0].vertex = lbl_801FF6BC;
