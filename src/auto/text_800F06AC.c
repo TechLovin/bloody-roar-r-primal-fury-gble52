@@ -13473,6 +13473,28 @@ void fn_801096D8(void *unused, u8 *out, u32 *in) {
     out[5] = out[5] - 0x80;
 }
 
+static inline s8 PadClampS8(s8 var, s8 org) {
+    if (0 < org) {
+        s8 min = (s8)(-128 + org);
+        if (var < min) {
+            var = min;
+        }
+    } else if (org < 0) {
+        s8 max = (s8)(127 + org);
+        if (max < var) {
+            var = max;
+        }
+    }
+    return var -= org;
+}
+
+static inline u8 PadClampU8(u8 var, u8 org) {
+    if (var < org) {
+        var = org;
+    }
+    return var -= org;
+}
+
 void fn_8010984C(s32 idx, PadCmdOut *d, u32 *src) {
     extern u8 lbl_801D0E98[];
     extern u32 lbl_801FEF80;
