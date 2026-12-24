@@ -475,6 +475,68 @@ void fn_80054064(char *a) {
     }
 }
 
+typedef struct O540F4 {
+    u32 f0;
+    u8 pad4[0xC];
+    s32 f10;
+    u8 pad14[4];
+    s32 *tbl;
+    u8 pad1C[4];
+    s32 f20;
+    u8 pad24[0x10];
+    s32 f34;
+    s32 f38[4];
+    s32 f48[4];
+    s32 f58[4];
+    s32 f68[4];
+    s32 f78[4];
+    s32 f88[4][9];
+    s32 f118[4][9];
+} O540F4;
+
+typedef struct Pl540F4 {
+    u16 f0;
+    u8 pad2[8];
+    s16 fA;
+    s16 fC;
+    u8 padE[0x56];
+    s32 f64[9];
+    s32 f88[9];
+    u8 padAC[0xC4];
+} Pl540F4;
+
+typedef struct G540F4 {
+    u8 pad0[0x30];
+    s32 f30;
+    s32 f34;
+    u8 pad38[0x1C];
+    s32 f54;
+    s32 f58;
+    u8 pad5C[0x48];
+    Pl540F4 pl[4];
+} G540F4;
+
+typedef struct S540F4 {
+    s32 f0[4];
+    s32 f10[4];
+    s32 f20[4][9];
+    s32 fB0[4][9];
+    s32 f140[4];
+    s32 f150[4];
+} S540F4;
+
+static inline s32 isPicked(O540F4 *o, s32 slot, s32 idx) {
+    s32 j;
+    for (j = 0; j < o->f78[slot]; j++) {
+        if (o->f88[slot][j] == idx) {
+            return 1;
+        }
+    }
+    return 0;
+}
+
+#define G540 ((G540F4 *)&lbl_801AAFF8)
+
 s32 fn_800540F4(void *arg0, void *arg1, s32 arg2, s32 arg3) {
     extern u16 HSD_Rand();
     extern void fn_80040014(void *, s32);
