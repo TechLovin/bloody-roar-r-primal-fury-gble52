@@ -506,6 +506,41 @@ void fn_800430E8(Camera430E8 *cam) {
         camPan(cam, x, y);
     }
 }
+static inline void camVecSub(CamVec *out, CamVec *a, CamVec *b)
+{
+    out->x = a->x - b->x;
+    out->y = a->y - b->y;
+    out->z = a->z - b->z;
+}
+
+static inline void camVecAdd(CamVec *out, CamVec *a, CamVec *b)
+{
+    out->x = a->x + b->x;
+    out->y = a->y + b->y;
+    out->z = a->z + b->z;
+}
+
+static inline void camVecScale(CamVec *out, CamVec *a, f32 s)
+{
+    out->x = a->x * s;
+    out->y = a->y * s;
+    out->z = a->z * s;
+}
+
+static inline void camVecScaleInt(CamVec *out, CamVec *a, s32 s)
+{
+    out->x = a->x * s;
+    out->y = a->y * s;
+    out->z = a->z * s;
+}
+
+static inline void camVecLerp(CamVec *out, CamVec *a, CamVec *b, f32 u)
+{
+    out->x = u * (a->x - b->x) + b->x;
+    out->y = u * (a->y - b->y) + b->y;
+    out->z = u * (a->z - b->z) + b->z;
+}
+
 void fn_80043614(f32 *out, f32 *a, f32 *b, s32 t0, s32 t1, s32 mode, s32 t)
 {
     f32 u;
