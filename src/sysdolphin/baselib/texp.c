@@ -644,13 +644,13 @@ void HSD_TExpAlphaInSub(s32 *base, s32 type, s32 ptrv, s32 idx) {
         case 1:
             (type == 5) ? ((void)0) : __assert(&lbl_801FF370, 0x305, "sel == HSD_TE_A");
             (idx == 3 || ((u8 *)ptr)[0x1A]) ? ((void)0) : __assert(&lbl_801FF370, 0x306, "idx == 3 || exp->tev.a_clamp");
-            HSD_TExpRef(o->slots[idx].ptr, o->slots[idx].type);
+            REF8015(&o->slots[idx]);
             break;
         case 4:
             (type == 5 || type == 6) ? ((void)0) : __assert(&lbl_801FF370, 0x30A, "sel == HSD_TE_A || sel == HSD_TE_X");
             (((u8 *)ptr)[0xC] == 6) ? ((void)0) : __assert(&lbl_801FF370, 0x30B, "exp->cnst.comp == HSD_TE_X");
             o->slots[idx].type = 6;
-            HSD_TExpRef(o->slots[idx].ptr, o->slots[idx].type);
+            REF8015(&o->slots[idx]);
             break;
         case 2:
             (type == 5) ? ((void)0) : __assert(&lbl_801FF370, 0x310, "sel == HSD_TE_A");
