@@ -686,18 +686,18 @@ s32 fn_8003F258(s32 arg0, s32 arg1) {
 }
 
 s32 fn_8003F524(void) {
-    extern u8 lbl_801ABBE8[];
+    extern FnEnt lbl_801ABBE8[];
     extern u8 lbl_801ABFF8[];
+    FnEnt *tbl = lbl_801ABBE8;
+    FnEnt *e;
     s32 i;
     u8 *p = *(u8 **)(lbl_801ABFF8 + 0x30);
-    FnA *g = (FnA *)&lbl_801AAFF8;
-    FnObj *a = g->unk668;
-    FnObj *b = g->unk66C;
+    FnObj *a = ((FnA *)&lbl_801AAFF8)->unk668;
+    FnObj *b = ((FnA *)&lbl_801AAFF8)->unk66C;
     FnSub2C *c = *(FnSub2C **)(p + 0x2C);
 
     for (i = 0; i < 5; i++) {
-        FnEnt *e = &((FnEnt *)lbl_801ABBE8)[i];
-
+        e = &tbl[i];
         e->unk4 = -1;
         if (e->unk8 == NULL) {
             e->unkC = fn_80007DA8(lbl_801A8760, (s32)a->unk30->unk18);
