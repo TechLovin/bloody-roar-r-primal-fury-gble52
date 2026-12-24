@@ -298,32 +298,33 @@ void HSD_LObjSetup(u8* self, u8* col, f32 val) {
     s32 tmp;
     s32 pad;
     u16 fl = *(u16*)(self + 8);
-    if (!(fl & 0x20) && ((fl & 3) != 0)) {
-        if (fl & 0x14) {
-            if (self[0x14] != col[0] || self[0x15] != col[1] || self[0x16] != col[2] || self[0x17] != col[3]) {
-                s32 *p = &tmp;
-                tmp = *(s32*)col;
-                GXInitLightColor(self + 0x50, p);
-                *(s32*)(self + 0x14) = *(s32*)col;
-                *(u16*)(self + 8) |= 0x80;
-            }
-            if (*(u16*)(self + 8) & 0x80) {
-                GXLoadLightObjImm(self + 0x50, *(s32*)(self + 0x4c));
-                *(u16*)(self + 8) &= ~0x80;
-            }
+    if ((fl & 0x20) || (fl & 3) == 0) {
+        return;
+    }
+    if (fl & 0x14) {
+        if (self[0x14] != col[0] || self[0x15] != col[1] || self[0x16] != col[2] || self[0x17] != col[3]) {
+            s32 *p = &tmp;
+            tmp = *(s32*)col;
+            GXInitLightColor(self + 0x50, p);
+            *(s32*)(self + 0x14) = *(s32*)col;
+            *(u16*)(self + 8) |= 0x80;
         }
-        if (*(s32*)(self + 0x90) != 0) {
-            if (*(f32*)(self + 0x38) != val) {
-                f32 t;
-                *(f32*)(self + 0x38) = val;
-                t = val * lbl_80201B08;
-                GXInitLightAttn(self + 0x94, lbl_80201B0C, lbl_80201B0C, lbl_80201B10, t, lbl_80201B0C, lbl_80201B10 - t);
-                *(u16*)(self + 8) |= 0x100;
-            }
-            if (*(u16*)(self + 8) & 0x100) {
-                GXLoadLightObjImm(self + 0x94, *(s32*)(self + 0x90));
-                *(u16*)(self + 8) &= ~0x100;
-            }
+        if (*(u16*)(self + 8) & 0x80) {
+            GXLoadLightObjImm(self + 0x50, *(s32*)(self + 0x4c));
+            *(u16*)(self + 8) &= ~0x80;
+        }
+    }
+    if (*(s32*)(self + 0x90) != 0) {
+        if (*(f32*)(self + 0x38) != val) {
+            f32 t;
+            *(f32*)(self + 0x38) = val;
+            t = val * lbl_80201B08;
+            GXInitLightAttn(self + 0x94, lbl_80201B0C, lbl_80201B0C, lbl_80201B10, t, lbl_80201B0C, lbl_80201B10 - t);
+            *(u16*)(self + 8) |= 0x100;
+        }
+        if (*(u16*)(self + 8) & 0x100) {
+            GXLoadLightObjImm(self + 0x94, *(s32*)(self + 0x90));
+            *(u16*)(self + 8) &= ~0x100;
         }
     }
 }
