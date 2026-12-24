@@ -110,8 +110,9 @@ static inline s32 __fpclass_inl(f64 x) {
     }
 }
 
-static inline f64 __frexp_inl(f64 x, s32 *eptr) {
-    return fn_800EFCA8(x, eptr);
+static inline f64 __trunc_inl(f64 x) {
+    f64 t = (f64)(s32)x;
+    return t;
 }
 
 static inline s32 __init_check(void) {
@@ -219,7 +220,7 @@ void fn_800EC888(s16 *form, Fn800EE3A0Dec *d, f64 x) {
         x = -x;
         d->sign = 1;
     }
-    fn_800EFCA8(x, &n);
+    __frexp_inl(x, &n);
     exp10 = (n * 0x497E5) / 1000000;
     p = lbl_8017A320;
     i = exp10;
@@ -233,7 +234,15 @@ void fn_800EC888(s16 *form, Fn800EE3A0Dec *d, f64 x) {
             p++;
         }
     } else if (i > 0) {
-        x /= __pow10_inl(p, i);
+        f64 f = 1.0;
+        while (i != 0) {
+            if (i & 1) {
+                f *= *p;
+            }
+            i >>= 1;
+            p++;
+        }
+        x /= f;
     }
     while (x >= 1.0) {
         x *= 0.1;
