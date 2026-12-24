@@ -355,10 +355,11 @@ u32 *fn_80079284(void *a0, u8 *a1, u32 *p) {
     extern void fn_800AAD70(s32);
     extern void fn_800AADC8(s32);
     extern void *memcpy(void *, const void *, u32);
+    u32 *d;
+    u32 *q;
+    u32 *t;
     u32 *a;
     u32 *b;
-    u32 *t;
-    u32 *q;
     f32 pad[3];
     switch ((u8)(*p >> 16)) {
     case 0:
@@ -457,13 +458,15 @@ u32 *fn_80079284(void *a0, u8 *a1, u32 *p) {
         p += 1;
         break;
     case 21: {
+        u16 size;
         u32 count;
-        u32 fmt;
+        u32 vtxFmt;
         p = fn_8006CDC0(a0, a1, &a, &b, p);
         t = *(u32 **)(a1 + 0x5C);
-        count = t[0];
-        fmt = a[0];
-        fn_800AB298((u8)fmt, (u8)b[0], t[1], (u16)count);
+        size = t[0];
+        vtxFmt = a[0];
+        count = b[0];
+        fn_800AB298((u8)vtxFmt, (u8)count, t[1], size);
         *(u32 **)(a1 + 0x5C) += 2;
         break;
     }
@@ -480,23 +483,23 @@ u32 *fn_80079284(void *a0, u8 *a1, u32 *p) {
         fn_800AADC8((u16)a[0]);
         break;
     case 25:
-        q = fn_8006CC18(a0, a1, &a, p);
-        t = *(u32 **)((u8 *)a0 + 0x10);
-        t = (u32 *)(*(u8 **)((u8 *)t + 0x5C) + *q);
+        p = fn_8006CC18(a0, a1, &a, p);
+        q = p;
+        d = (u32 *)(*(u8 **)(*(u8 **)((u8 *)a0 + 0x10) + 0x5C) + *q);
         if (a[0] != 0) {
-            fn_800A5F34((u16)t[0], t[1]);
+            fn_800A5F34((u16)d[0], d[1]);
         } else {
-            fn_800A5ED8((u16)t[0], t[1]);
+            fn_800A5ED8((u16)d[0], d[1]);
         }
-        fn_800A5F90((u8)t[2], (u8)t[3], (u8)t[4]);
-        fn_800A600C((s16)t[5], (s16)t[6]);
-        fn_800A6038((s16)t[7], (s16)t[8]);
-        fn_800A6050(t[9]);
-        fn_800A60AC(((f32 *)t)[10]);
-        fn_800A60C0(((f32 *)t)[11]);
-        fn_800A5FAC(t[12]);
-        if (t[12] & 0x1000) {
-            fn_800A6150(t + 13);
+        fn_800A5F90((u8)d[2], (u8)d[3], (u8)d[4]);
+        fn_800A600C((s16)d[5], (s16)d[6]);
+        fn_800A6038((s16)d[7], (s16)d[8]);
+        fn_800A6050(d[9]);
+        fn_800A60AC(((f32 *)d)[10]);
+        fn_800A60C0(((f32 *)d)[11]);
+        fn_800A5FAC(d[12]);
+        if (d[12] & 0x1000) {
+            fn_800A6150(d + 13);
         }
         fn_800A6218();
         p = q + 1;
