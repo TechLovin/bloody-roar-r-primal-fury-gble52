@@ -1118,6 +1118,16 @@ static inline void vecMul_B8CBC(f32 *v, f32 s) {
     *v++ *= s;
     *v *= s;
 }
+static inline void angleToDir_B8CBC(f32 *out, s32 a, s32 b) {
+    f32 *tbl = lbl_801FF46C;
+    f32 sa = tbl[a & 0x3FFF];
+    f32 ca = tbl[(a + 0x1000) & 0x3FFF];
+    f32 cb = tbl[(b + 0x1000) & 0x3FFF];
+    f32 sb = tbl[b & 0x3FFF];
+    out[0] = ca;
+    out[1] = sa * cb;
+    out[2] = sa * sb;
+}
 typedef struct { f32 x, y, z; } V3_B8CBC;
 static inline void V3_B8CBC_add(V3_B8CBC *r, V3_B8CBC *a, V3_B8CBC *b) { r->x = a->x + b->x; r->y = a->y + b->y; r->z = a->z + b->z; }
 static inline void V3_B8CBC_sub(V3_B8CBC *r, V3_B8CBC *a, V3_B8CBC *b) { r->x = a->x - b->x; r->y = a->y - b->y; r->z = a->z - b->z; }
@@ -1131,7 +1141,21 @@ void fn_800B8CBC(B8CBC_Bone *bones, B8CBC_Ent *ents, s32 idx, f32 *in) {
 
     p->state |= 0x80000000;
     if ((cfg->flags & 0xF) == 1) {
-        fn_800B7A10(p->pos, p->rot);
+        s32 a = ((s32)(lbl_8020128C * p->rot[0]) + 2) >> 2;
+        s32 b = ((s32)(lbl_8020128C * p->rot[1]) + 2) >> 2;
+        f32 *tbl = lbl_801FF46C;
+        f32 y;
+        f32 sb;
+        f32 ca;
+        f32 sa;
+        sa = tbl[a & 0x3FFF];
+        ca = tbl[(a + 0x1000) & 0x3FFF];
+        y = sa * tbl[(b + 0x1000) & 0x3FFF];
+        sb = tbl[b & 0x3FFF];
+        p->pos[0] = ca;
+        p->pos[1] = y;
+        p->pos[2] = sa * sb;
+        p->pos[3] = p->rot[3];
         p->pos[3] = 0.0f;
     }
     V3_B8CBC_add((V3_B8CBC *)out, (V3_B8CBC *)in, (V3_B8CBC *)p->pos);
