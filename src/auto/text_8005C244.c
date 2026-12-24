@@ -2174,7 +2174,7 @@ void fn_800C0414(s32);
 void fn_800C1678(s32);
 
 /* Read the current options into the menu tables and keep a copy to detect changes. */
-static inline void saveButtonConfig(s32 player) {
+static inline void saveButtonConfig(s16 player) {
     memcpy(&lbl_801AC724[0x16 + player * 9], &lbl_801AC6B0[0x16 + player * 9], 0x12);
 }
 
