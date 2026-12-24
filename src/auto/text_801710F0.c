@@ -167,8 +167,8 @@ static s32 sAdpcmStepTable[89] = {
         index += sAdpcmIndexTable[NIB]; \
         if (index < 0) index = 0; \
         else if (index > 88) index = 88; \
-        (ST)->index = index; \
         (ST)->pred = pred; \
+        (ST)->index = index; \
     } while (0)
 
 #define ADPCM_DECODE(ST, NIB) \
