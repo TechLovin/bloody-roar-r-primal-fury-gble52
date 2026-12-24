@@ -1826,7 +1826,7 @@ void resolveIKJoint2(void *arg0) {
     }
     mtx_get_column(jobj->parent->mtx, 2, &zAxis);
     PSVECCrossProduct(&zAxis, &xAxis, &yAxis);
-    yLen = ik_sqrtf(lbl_80201BE8 / (lbl_80201C04 + PSVECDotProduct(&yAxis, &yAxis)));
+    yLen = ik_rsqrtf(PSVECDotProduct(&yAxis, &yAxis));
     PSVECScale(&yAxis, &yAxis, yLen);
     PSVECCrossProduct(&xAxis, &yAxis, &zAxis);
     jobj->mtx[0][0] = xAxis.x * scale.x;
