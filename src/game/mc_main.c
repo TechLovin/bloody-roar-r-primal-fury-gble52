@@ -871,14 +871,8 @@ s32 fn_800BE8A4(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4) {
 }
 
 s32 fn_800BEA24(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4) {
-    extern s32 CARDGetResultCode(s32);
-    extern s32 CARDWriteAsync(void *, s32, s32, s32, s32);
-    extern char lbl_801C62B8[];
-    extern s32 lbl_801FF7C8;
-    extern s32 lbl_801FF7D4;
-    extern s32 lbl_801FF7F8;
     s32 temp_r30;
-    char *addr;
+    char *ptr;
     s32 temp_r28;
     s32 *temp_r27;
     s32 *temp_r26;
@@ -891,21 +885,21 @@ s32 fn_800BEA24(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4) {
     var_r24 = 0x7FFFFFFF;
     var_r25 = 1;
     if (arg1 & 0x1F) {
-        *(&lbl_801FF7F8 + arg0) = 0x14;
+        *(s32 *)(&lbl_801FF7F8 + arg0) = 0x14;
         return 0;
     }
-    temp_r22 = arg2 * *(&lbl_801FF7D4 + arg0);
-    temp_r23 = arg3 * *(&lbl_801FF7D4 + arg0);
-    addr = lbl_801C62B8 + (arg0 * 0x14);
+    temp_r22 = arg2 * *(s32 *)(&lbl_801FF7D4 + arg0);
+    temp_r23 = arg3 * *(s32 *)(&lbl_801FF7D4 + arg0);
+    ptr = lbl_801C62B8 + arg0 * 0x14;
     temp_r30 = arg4 & 1;
     temp_r28 = arg4 & 2;
-    temp_r27 = &lbl_801FF7F8 + arg0;
-    temp_r26 = &lbl_801FF7C8 + arg0;
+    temp_r27 = (s32 *)(&lbl_801FF7F8 + arg0);
+    temp_r26 = (s32 *)(&lbl_801FF7C8 + arg0);
     do {
         if ((temp_r30 != 0) || (var_r25 == 0)) {
             var_r3 = CARDGetResultCode(arg0);
         } else {
-            var_r3 = CARDWriteAsync(addr, arg1, temp_r22, temp_r23, 0);
+            var_r3 = CARDWriteAsync(ptr, arg1, temp_r22, temp_r23, 0);
         }
         var_r24 -= 1;
         switch (var_r3) {
@@ -926,9 +920,11 @@ s32 fn_800BEA24(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4) {
             break;
         case -5:
             *temp_r26 |= 0x10;
+        case -4:
+        case -3:
         default:
-        case 1:
-        case -9:
+        case -10:
+        case -11:
         case -14:
         case -128:
             *temp_r27 = 1;
