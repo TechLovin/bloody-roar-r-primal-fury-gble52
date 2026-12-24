@@ -437,11 +437,12 @@ static inline f32 (*robj_getJObjMtx(RObjJObj *jobj))[4] {
 }
 
 /* inlined copy of HSD_RObjGetByType */
-static inline N7BC *robj_getByType(N7BC *robj, u32 type, u32 id) {
-    if (robj == NULL) {
+static inline N7BC *robj_getByType(N7BC *list, u32 type, u32 id) {
+    N7BC *robj;
+    if (list == NULL) {
         return NULL;
     }
-    while (robj != NULL) {
+    for (robj = list; robj != NULL; robj = robj->next) {
         u32 flags = robj->f4;
         s32 active;
         if (flags & 0x80000000) {
@@ -454,7 +455,6 @@ static inline N7BC *robj_getByType(N7BC *robj, u32 type, u32 id) {
                 return robj;
             }
         }
-        robj = robj->next;
     }
     return NULL;
 }
@@ -464,17 +464,16 @@ void fn_80154D3C(void *robj, s32 obj, Cb801551AC cb) {
     extern s32 lbl_801A6D74[];
     extern void PSMTXCopy(void *, void *);
     extern f32 PSVECMag(void *);
-    RObjJObj *jobj = (RObjJObj *)obj;
     N7BC *ref;
     f32 mtx[3][4];
     V154BD4 v;
     f32 len;
     s32 i;
 
-    if (jobj == NULL) {
+    if (obj == 0) {
         __assert(&lbl_801FF258, 0x276, &lbl_801FF270);
     }
-    ref = HSD_RObjGetByType(robj, 0x10000000, 4);
+    ref = robj_getByType(robj, 0x10000000, 4);
     if (ref != NULL) {
         PSMTXCopy(robj_getJObjMtx((RObjJObj *)ref->obj), mtx);
         for (i = 0; i < 3; i++) {
@@ -485,7 +484,9 @@ void fn_80154D3C(void *robj, s32 obj, Cb801551AC cb) {
             if (len > 1e-10f) {
                 len = 1.0f / len;
             }
-            len *= sqrt_154(jobj->mtx[1][i] * jobj->mtx[1][i] + jobj->mtx[0][i] * jobj->mtx[0][i] + jobj->mtx[2][i] * jobj->mtx[2][i]);
+            len *= sqrt_154(((RObjJObj *)obj)->mtx[1][i] * ((RObjJObj *)obj)->mtx[1][i] +
+                            ((RObjJObj *)obj)->mtx[0][i] * ((RObjJObj *)obj)->mtx[0][i] +
+                            ((RObjJObj *)obj)->mtx[2][i] * ((RObjJObj *)obj)->mtx[2][i]);
             v.x *= len;
             v.y *= len;
             v.z *= len;
