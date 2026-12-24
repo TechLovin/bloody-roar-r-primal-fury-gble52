@@ -631,54 +631,19 @@ void HSD_JObjAddAnim(Obj4D4 *arg0, Src4D4 *arg1, Arg4D4 *arg2, Arg4D4 *arg3) {
 }
 
 void HSD_JObjAddAnimAll(N8014A620 *arg0, N8014A620 *arg1, N8014A620 *arg2, N8014A620 *arg3) {
-    extern M2C_UNK HSD_DObjAddAnimAll();
-    extern M2C_UNK HSD_AObjLoadDesc();
-    extern M2C_UNK HSD_AObjRemove();
-    extern M2C_UNK JObjSortAnim();
-    extern M2C_UNK HSD_JObjAddAnim();
-    extern M2C_UNK HSD_JObjSetFlags();
-    extern M2C_UNK HSD_JObjClearFlags();
-    extern M2C_UNK HSD_RObjAddAnimAll();
     N8014A620 *c;
-    s32 ok;
+    N8014A620 *a;
+    N8014A620 *b;
+    N8014A620 *e;
 
     if (arg0 != NULL) {
-        if (arg0 != NULL) {
-            if (arg1 != NULL) {
-                if (arg0->f7C != 0) {
-                    HSD_AObjRemove(arg0->f7C);
-                }
-                arg0->f7C = HSD_AObjLoadDesc(*(s32 *)((char *)arg1 + 8));
-                JObjSortAnim(arg0->f7C);
-                HSD_RObjAddAnimAll(arg0->f80, *(s32 *)((char *)arg1 + 0xC));
-                if (*(s32 *)((char *)arg1 + 0x10) & 1) {
-                    HSD_JObjSetFlags(arg0, 8);
-                } else {
-                    HSD_JObjClearFlags(arg0, 8);
-                }
-            }
-            if (arg0->f14 & 0x4020) {
-                ok = 0;
-            } else {
-                ok = 1;
-            }
-            if (ok != 0) {
-                HSD_DObjAddAnimAll(arg0->f18, arg2 != NULL ? *(s32 *)((char *)arg2 + 8) : 0,
-                            arg3 != NULL ? *(s32 *)((char *)arg3 + 8) : 0);
-            }
-        }
+        HSD_JObjAddAnim((Obj4D4 *)arg0, (Src4D4 *)arg1, (Arg4D4 *)arg2, (Arg4D4 *)arg3);
         if (!(arg0->f14 & 0x1000)) {
-            c = arg0->f10;
-            arg1 = arg1 != NULL ? arg1->f0 : NULL;
-            arg2 = arg2 != NULL ? arg2->f0 : NULL;
-            arg3 = arg3 != NULL ? arg3->f0 : NULL;
-            while (c != NULL) {
-                HSD_JObjAddAnim(c, arg1, arg2, arg3);
-                walk8014A620(c, arg1, arg2, arg3);
-                c = c->f8;
-                arg1 = arg1 != NULL ? arg1->f4 : NULL;
-                arg2 = arg2 != NULL ? arg2->f4 : NULL;
-                arg3 = arg3 != NULL ? arg3->f4 : NULL;
+            for (c = arg0->f10, a = arg1 != NULL ? arg1->f0 : NULL, b = arg2 != NULL ? arg2->f0 : NULL,
+                e = arg3 != NULL ? arg3->f0 : NULL;
+                 c != NULL; c = c->f8, a = a != NULL ? a->f4 : NULL, b = b != NULL ? b->f4 : NULL,
+                e = e != NULL ? e->f4 : NULL) {
+                HSD_JObjAddAnimAll(c, a, b, e);
             }
         }
     }
@@ -1999,6 +1964,35 @@ void resolveIKJoint2(void *arg0) {
     jobj->mtx[2][3] = pos.z;
 }
 
+
+static inline void resolveIKEffector(IKJObj *jobj) {
+    extern void PSVECAdd(void *, void *, void *);
+    V3_8014D028 pos;
+    V3_8014D028 parentPos;
+    V3_8014D028 xAxis;
+    IKJObj *parent = jobj->parent;
+    f32 xScale = lbl_80201BE8;
+    IKRObj *robj;
+
+    if (parent == NULL) {
+        return;
+    }
+    robj = HSD_RObjGetByType(parent->robj, 0x40000000, 0);
+    if (robj == NULL) {
+        return;
+    }
+    mtx_get_column(parent->mtx, 3, &parentPos);
+    mtx_get_column(parent->mtx, 0, &xAxis);
+    PSVECScale(&xAxis, &xAxis, ik_rsqrtf(PSVECDotProduct(&xAxis, &xAxis)));
+    if (parent->scl != NULL) {
+        xScale = parent->scl->x;
+    }
+    PSVECScale(&xAxis, &xAxis, robj->value * xScale);
+    PSVECAdd(&parentPos, &xAxis, &pos);
+    jobj->mtx[0][3] = pos.x;
+    jobj->mtx[1][3] = pos.y;
+    jobj->mtx[2][3] = pos.z;
+}
 
 extern void resolveIKJoint2(void *);
 extern void *HSD_RObjGetByType(void *, u32, u32);
