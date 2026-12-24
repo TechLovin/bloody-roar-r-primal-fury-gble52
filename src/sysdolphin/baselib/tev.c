@@ -388,22 +388,14 @@ s32 HSD_TevStage2Num(u32 arg0) {
 
 void HSD_SetTevRegAll(void) {
     extern s32 lbl_801A5AF0[];
-    extern void GXSetTevColorS10(s32, Pair8 *);
-    Pair8 tmp;
-    Pair8 *q = &tmp;
-    Ent12 *p = (Ent12 *)lbl_801A5AF0;
-    u32 i = 0;
-    do {
-        if (p->flag != 0) {
-            s32 r = HSD_SetTevRegAll_map(i);
-            q->a = p->a;
-            q->b = p->b;
-            GXSetTevColorS10(r, q);
-            p->flag = 0;
+    extern void GXSetTevColorS10(s32, Pair8);
+    u32 i;
+    for (i = 0; i < 4; i++) {
+        if (((Ent12 *)lbl_801A5AF0)[i].flag != 0) {
+            GXSetTevColorS10(HSD_SetTevRegAll_map(i), *(Pair8 *)&((Ent12 *)lbl_801A5AF0)[i]);
+            ((Ent12 *)lbl_801A5AF0)[i].flag = 0;
         }
-        i++;
-        p++;
-    } while (i < 4);
+    }
 }
 
 s32 HSD_TexCoordID2Num(s32 arg0) {
