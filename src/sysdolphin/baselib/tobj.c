@@ -390,7 +390,6 @@ void TObjSetupMtx(u8 *arg0) {
     extern void *HSD_CObjGetInvViewingMtxPtrDirect();
     extern s32 HSD_CObjGetCurrent(void);
     extern void __assert();
-    extern f32 lbl_801A55DC;
     static f32 no_highlight_mtx[3][4] = {
         { 0.0f, 0.0f, 0.0f, 1.0f },
         { 0.0f, 0.0f, 0.0f, 1.0f },
