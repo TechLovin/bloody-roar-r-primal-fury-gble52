@@ -11,6 +11,16 @@ extern s32 fn_80122474();
 extern s32 fn_8012C568(u16, u8, s32, s32, s32, s32, u8, s32, u8, u8, u16, u16, u8, u8, u8, s32);
 extern s32 fn_8012CD60(void *);
 extern u8 *lbl_801FFCE8;
+static inline u32 chk80122088(s32 nt, s32 a7, u8 p8) {
+    u32 r;
+    if (fn_801352B8(a7, p8) != 0) {
+        r = fn_80121E90(nt & 0x7F, a7, p8);
+        if (r != 0xFFFFFFFF) {
+            return r;
+        }
+    }
+    return 0xFFFFFFFF;
+}
 s32 fn_80122088(u16 a0, s16 a1, s32 a2, s32 a3, u32 a4, u8 a5, u8 a6, s32 a7, u8 p8, u8 pC, u16 p10, u16 p14, u8 p18, u8 p1C, s32 p20) {
     u16 cnt;
     Ent80122088 *e;
