@@ -416,8 +416,7 @@ static inline void hudGaugeRight(HudSrc *A, HudSrc *B, HudGauge *p)
                 b->unk70 = 0x10;
                 b->unk50 = (0x179 - (s32)x) << 16;
                 b->unk58 = 0x320000;
-                d = -(b->unk64 - (s32)x) >> 1;
-                b->unk40 = b->unk3C = b->unk24 = d;
+                b->unk40 = b->unk3C = b->unk24 = -(b->unk64 - (s32)x) >> 1;
                 b->unk8 |= 0x62;
             }
         }
