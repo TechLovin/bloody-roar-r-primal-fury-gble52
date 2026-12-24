@@ -152,7 +152,9 @@ f32 DrawASCII(int ch, u8 *col, f32 px, f32 py) {
     g = lbl_801A7DD0[idx];
     i = 0;
     while (i < 41 && g[i] != 0xFF) {
-        DrawGlyphLine163(g[i++], g[i++], col, px, py);
+        u8 a = g[i++];
+        u8 b = g[i++];
+        DrawGlyphLine163(a, b, col, px, py);
     }
     return lbl_801FF3D8;
 }
