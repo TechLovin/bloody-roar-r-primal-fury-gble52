@@ -1188,7 +1188,7 @@ s32 fn_80055908(u8 *arg0, u8 *arg1, s32 arg2) {
                 fn_8008F5E8(0x300, 1, 0x7F00, 0);
                 *(s32 *)(arg1 + 0x14C) = 0;
                 fn_80059F38(arg0, arg1, arg2);
-                fn_80054CF8(arg0, arg1, 0x14);
+                fn_80054CF8(arg0, (MenuSprites *)arg1, 0x14);
                 return 1;
             }
             fn_8008F5E8(0x300, 3, 0x7F00, 0);
@@ -1801,7 +1801,7 @@ static inline void turnRightRing(A53DAC *obj, Par57A80 *par, Vec5664C *ring, s32
 s32 fn_80057A80(void *a0, void *a1, s32 slot, s32 pad) {
     A53DAC *obj = a0;
     Par57A80 *par = a1;
-    s32 i, n;
+    int i, n;
     Vec5664C *ring;
     u8 *chars = (u8 *)lbl_80178B48;
     s32 sel, idx;
