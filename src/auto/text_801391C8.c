@@ -13988,7 +13988,31 @@ void fn_8015235C(f32 *out, u8 *arg1, f32 t) {
     }
 }
 
-#pragma inline_depth(0)
+static inline f32 splineSpeed80152800(f32 *p, f32 t) {
+    f32 t2 = t * t;
+    f32 t3 = t2 * t;
+    f32 v = p[4] + ((p[3] * t) + ((p[2] * t2) + ((p[0] * (t3 * t)) + (p[1] * t3))));
+    if (v < 0.0f && v > -0.001f) {
+        v = 0.0f;
+    }
+    return fn_8014E7E8(v);
+}
+static inline f32 splineLength80152800(f32 *p, f32 a, f32 b) {
+    f32 step = (b - a) * 0.125f;
+    f32 u = a + step;
+    f32 sum = 0.0f;
+    s32 j;
+    for (j = 2; j <= 8; j++) {
+        if ((j & 1) == 0) {
+            sum += 4.0f * splineSpeed80152800(p, u);
+        } else {
+            sum += 2.0f * splineSpeed80152800(p, u);
+        }
+        u += step;
+    }
+    return (step * (sum + splineSpeed80152800(p, a) + splineSpeed80152800(p, b))) / 3.0f;
+}
+#pragma inline_depth(2)
 f32 fn_80152800(SplineData *s, f32 x) {
     extern f32 lbl_80201CB8;
     extern f32 lbl_80201CBC;
