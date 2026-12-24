@@ -126,7 +126,7 @@ void HSD_AObjInterpretAnim(s32 arg0, void *arg1, s32 arg2);
 s32 HSD_AObjLoadDesc(s32 a0);
 void HSD_AObjRemove(Obj8013F8EC *arg0);
 extern s32 HSD_LightID2Index();
-extern s32 lbl_801F99D0[];
+extern HSD_LObj *lbl_801F99D0[9];
 void HSD_LObjSetFlags(void *arg0, s32 arg1) {
     if (arg0 != NULL) {
         *(u16 *)((u8 *)arg0 + 8) |= arg1;
