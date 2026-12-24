@@ -20110,7 +20110,6 @@ void fn_8002A980(void *arg0, f32 *arg1, s32 arg2, s32 arg3) {
     }
 }
 
-#pragma opt_propagation off
 void fn_8002AAB8(u8 *arg0, f32 *arg1, s32 arg2, s32 arg3, s32 arg4) {
     extern u8 lbl_801A8D78[];
     extern s16 lbl_801AA12C[];
@@ -31851,21 +31850,20 @@ void fn_80046D0C(u8 *obj, s32 mode) {
     extern void fn_800474AC(f32 *, void *, s32);
     extern s16 lbl_801AA12C[];
     s32 i;
-    s32 off;
     if (*(u32 *)(obj + 0x44) != 0) {
         f32 v[3];
-        v[0] = *(f32 *)(obj + 0x88);
-        v[1] = lbl_8020085C;
-        v[2] = *(f32 *)(obj + 0xA8);
+        s32 k;
+        set80046D0C(v, *(f32 *)(obj + 0x88), lbl_8020085C, *(f32 *)(obj + 0xA8));
         fn_800474AC(v, obj + 0x68, 0);
         *(u32 *)obj &= ~3;
-        if (*(s32 *)((u8 *)&lbl_801AAFF8 + 0x68C) != 0 && (*(u32 *)((u8 *)lbl_801AA12C + 0x54) & 8)) {
+        k = *(s32 *)((u8 *)&lbl_801AAFF8 + 0x68C);
+        if (k != 0 && (*(u32 *)((u8 *)lbl_801AA12C + 0x54) & 8)) {
             mode = 3;
         }
-        if (*(s32 *)((u8 *)&lbl_801AAFF8 + 0x68C) != 0 && (*(u32 *)((u8 *)lbl_801AA12C + 0x54) & 0x10)) {
+        if (k != 0 && (*(u32 *)((u8 *)lbl_801AA12C + 0x54) & 0x10)) {
             mode = 0;
         }
-        if (*(s32 *)((u8 *)&lbl_801AAFF8 + 0x68C) != 0 && (*(u32 *)((u8 *)lbl_801AA12C + 0x54) & 0x20)) {
+        if (k != 0 && (*(u32 *)((u8 *)lbl_801AA12C + 0x54) & 0x20)) {
             mode = 2;
         }
         switch (mode) {
@@ -31881,8 +31879,7 @@ void fn_80046D0C(u8 *obj, s32 mode) {
         case 6:
             fn_8001708C(*(s32 *)(obj + 0x48), 0);
             for (i = 0; i < *(s32 *)(*(u8 **)(obj + 0x48) + 0x34); i++) {
-                u8 *t = *(u8 **)(*(u8 **)(obj + 0x48) + 0x3C);
-                *(u32 *)(t + i * 0x40) |= 3;
+                *(u32 *)(*(u8 **)(*(u8 **)(obj + 0x48) + 0x3C) + i * 0x40) |= 3;
             }
             break;
         case 7:
@@ -31908,49 +31905,42 @@ void fn_80046D0C(u8 *obj, s32 mode) {
                 mode = 1;
             }
         }
-        off = 0;
-        for (i = 0; i < *(s32 *)(obj + 0x40); i++, off += 0x34) {
-            u8 *e = *(u8 **)(obj + 0x44) + off;
+        for (i = 0; i < *(s32 *)(obj + 0x40); i++) {
+            Entry46D0C *e = &(*(Entry46D0C **)(obj + 0x44))[i];
             switch ((u32)mode) {
             case 0:
             case 4:
             case 5:
-                *(s16 *)(e + 0xA) = 0;
+                e->pos = 0;
                 break;
             case 1:
-                *(s16 *)(e + 0xA) = 0;
+                e->pos = 0;
                 break;
             case 2:
-                if (!(*(u32 *)e & 8)) {
-                    *(s16 *)(e + 0xA) = *(s16 *)(e + 8) - 1;
+                if (!(e->flags & 8)) {
+                    e->pos = e->count - 1;
                 }
                 break;
             case 3:
-                if (!(*(u32 *)e & 8)) {
-                    *(s16 *)(e + 0xA) = -1;
-                    *(s16 *)(e + 0x20) = 0;
+                if (!(e->flags & 8)) {
+                    e->pos = -1;
+                    e->unk20 = 0;
                 }
                 break;
             case 6:
-                if (!(*(u32 *)e & 8)) {
-                    *(s16 *)(e + 0xA) = -1;
+                if (!(e->flags & 8)) {
+                    e->pos = -1;
                 }
                 break;
             case 7:
-                *(s16 *)(e + 0xA) = 0;
+                e->pos = 0;
                 break;
             }
-            if (!(*(u32 *)e & 0x10) && (*(u32 *)e & 0x20)) {
-                char *p = *(char **)(obj + 0x18);
-                if (*(s16 *)(e + 0xC) >= 0) fn_8001B594(p, *(s16 *)(e + 0xC));
-                if (*(s16 *)(e + 0xE) >= 0) fn_8001B594(p, *(s16 *)(e + 0xE));
-                if (*(s16 *)(e + 0x10) >= 0) fn_8001B594(p, *(s16 *)(e + 0x10));
+            if (!(e->flags & 0x10) && (e->flags & 0x20)) {
+                release80046D0C(*(char **)(obj + 0x18), e);
             }
-            if ((*(u32 *)e & 0x10) && (*(u32 *)e & 0x20)) {
-                char *p = *(char **)(obj + 0x20);
-                if (*(s16 *)(e + 0xC) >= 0) fn_8001B594(p, *(s16 *)(e + 0xC));
-                if (*(s16 *)(e + 0xE) >= 0) fn_8001B594(p, *(s16 *)(e + 0xE));
-                if (*(s16 *)(e + 0x10) >= 0) fn_8001B594(p, *(s16 *)(e + 0x10));
+            if ((e->flags & 0x10) && (e->flags & 0x20)) {
+                release80046D0C(*(char **)(obj + 0x20), e);
             }
         }
     }
