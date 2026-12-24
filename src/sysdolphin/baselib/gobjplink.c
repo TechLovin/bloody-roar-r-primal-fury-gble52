@@ -169,7 +169,6 @@ Q170 *CreateGObj(s32 arg0, s32 id, s32 idx, s32 pri, Q170 *ref) {
     }
     return n;
 }
-#pragma pop
 
 void GObj_Create(s32 arg0, s32 arg1, s32 arg2) {
     CreateGObj(0, arg0, arg1, arg2, 0);
