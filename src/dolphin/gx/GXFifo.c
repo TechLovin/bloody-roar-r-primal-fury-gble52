@@ -190,7 +190,6 @@ void GXSaveCPUFifo(GXFifoObj* fifo)
 void __GXSaveCPUFifoAux(struct __GXFifoObj* realFifo)
 {
     BOOL enabled = OSDisableInterrupts();
-    u32 reg;
 
     GXFlush();
     realFifo->base = OSPhysicalToCached(__piReg[3]);
