@@ -625,7 +625,7 @@ s32 fn_80018E34(u8 *a, u8 *b, f32 *out) {
     V3_98_copy((V3_98 *)d, (V3_98 *)&ca->end);
     PSMTXMultVec(ca->mtx, pa, pa);
     if (ca->flags & 0x10000000) {
-        V3_98_copy(&ca->end, (V3_98 *)pa);
+        V3_98_copy((V3_98 *)&ca->end, (V3_98 *)pa);
     } else if (ca->endMtx != NULL && !(ca->flags & 0x20000000)) {
         PSMTXMultVec(ca->endMtx, d, d);
     } else {
