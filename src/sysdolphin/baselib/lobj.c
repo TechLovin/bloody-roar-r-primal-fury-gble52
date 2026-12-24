@@ -159,18 +159,18 @@ s32 HSD_LObjGetNbActive(void) {
 }
 extern s32 HSD_LightID2Index();
 extern s32 lbl_801F99D0[];
-s32 HSD_LObjGetActiveByID(void) {
-    s32 i = HSD_LightID2Index();
+HSD_LObj *HSD_LObjGetActiveByID(s32 id) {
+    s32 i = HSD_LightID2Index(id);
     if (i >= 0 && i < 9) {
-        return lbl_801F99D0[i];
+        return (HSD_LObj *)lbl_801F99D0[i];
     }
-    return 0;
+    return NULL;
 }
-s32 HSD_LObjGetActiveByIndex(s32 i) {
+HSD_LObj *HSD_LObjGetActiveByIndex(s32 i) {
     if (i >= 0 && i < 8) {
-        return lbl_801F99D0[i];
+        return (HSD_LObj *)lbl_801F99D0[i];
     }
-    return 0;
+    return NULL;
 }
 void LObjUpdateFunc(void *obj, u32 cmd, f32 *val) {
     u8 *o = obj;
