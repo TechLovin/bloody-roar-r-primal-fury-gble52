@@ -2172,6 +2172,23 @@ s32 fn_80066B70(u8 *arg0, s32 arg1) {
 s32 fn_800BF1FC(s32);
 void fn_800C0414(s32);
 void fn_800C1678(s32);
+
+/* Read the current options into the menu tables and keep a copy to detect changes. */
+static inline void loadOptions(void) {
+    s16 *cur = lbl_801AC6B0;
+    s16 *saved = lbl_801AC724;
+    fn_8005CD64(1);
+    fn_8005CD64(2);
+    fn_8005CD64(3);
+    fn_8005CD64(4);
+    fn_8005CD64(5);
+    memcpy(saved, cur, 0x2C);
+    memcpy(saved + 0x16, cur + 0x16, 0x12);
+    memcpy(saved + 0x1F, cur + 0x1F, 0x12);
+    memcpy(saved + 0x28, cur + 0x28, 0x12);
+    memcpy(saved + 0x31, cur + 0x31, 0x12);
+}
+
 #pragma push
 #pragma opt_propagation off
 s16 lbl_801AC6DC[4][9];
@@ -2183,6 +2200,7 @@ s32 fn_80067020(u8 *arg0, void *arg1) {
     u8 *q;
     s32 v;
     s32 sel;
+    s32 i;
     if (fn_800BF1FC(2) != 0) {
         return 1;
     }
@@ -2255,11 +2273,10 @@ s32 fn_80067020(u8 *arg0, void *arg1) {
             fn_8005CD64(3);
             fn_8005CD64(4);
             fn_8005CD64(5);
-            memcpy(lbl_801AC724, lbl_801AC6B0, sizeof(lbl_801AC6B0));
-            memcpy(lbl_801AC750[0], lbl_801AC6DC[0], sizeof(lbl_801AC6DC[0]));
-            memcpy(lbl_801AC750[1], lbl_801AC6DC[1], sizeof(lbl_801AC6DC[1]));
-            memcpy(lbl_801AC750[2], lbl_801AC6DC[2], sizeof(lbl_801AC6DC[2]));
-            memcpy(lbl_801AC750[3], lbl_801AC6DC[3], sizeof(lbl_801AC6DC[3]));
+            memcpy(lbl_801AC724, lbl_801AC6B0, 0x2C);
+            for (i = 0; i < 4; i++) {
+                memcpy(&lbl_801AC724[0x16 + i * 9], &lbl_801AC6B0[0x16 + i * 9], 0x12);
+            }
             break;
         case 2:
             fn_8005D224(5);
