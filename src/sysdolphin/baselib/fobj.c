@@ -333,37 +333,35 @@ static inline u32 FObjLoadWait(HSD_FObj *fobj) {
 static inline u32 FObjAnimCON(HSD_FObj *fobj) {
     u32 st = HSD_FObjGetState(fobj);
 
-    if (!(st == 1 || st == 2)) {
-        __assert("fobj.c", 0x17F, "st == FOBJ_LOAD_DATA0 || st == FOBJ_LOAD_DATA");
-    }
+    HSD_ASSERT(0x17F, st == FOBJ_LOAD_DATA0 || st == FOBJ_LOAD_DATA);
     fobj->p0 = fobj->p1;
     fobj->p1 = parseFloat(&fobj->ad, fobj->frac_value);
     if (fobj->op_intrp != 5) {
         fobj->d0 = fobj->d1;
         fobj->d1 = 0.0f;
     }
-    return HSD_FObjSetState(fobj, st == 1 ? 3 : 4);
+    st = st == FOBJ_LOAD_DATA0 ? 3 : 4;
+    HSD_FObjSetState(fobj, st);
+    return st;
 }
 static inline u32 FObjAnimLIN(HSD_FObj *fobj) {
     u32 st = HSD_FObjGetState(fobj);
 
-    if (!(st == 1 || st == 2)) {
-        __assert("fobj.c", 0x193, "st == FOBJ_LOAD_DATA0 || st == FOBJ_LOAD_DATA");
-    }
+    HSD_ASSERT(0x193, st == FOBJ_LOAD_DATA0 || st == FOBJ_LOAD_DATA);
     fobj->p0 = fobj->p1;
     fobj->p1 = parseFloat(&fobj->ad, fobj->frac_value);
     if (fobj->op_intrp != 5) {
         fobj->d0 = fobj->d1;
         fobj->d1 = 0.0f;
     }
-    return HSD_FObjSetState(fobj, st == 1 ? 3 : 4);
+    st = st == FOBJ_LOAD_DATA0 ? 3 : 4;
+    HSD_FObjSetState(fobj, st);
+    return st;
 }
 static inline u32 FObjAnimSPL0(HSD_FObj *fobj) {
     u32 st = HSD_FObjGetState(fobj);
 
-    if (!(st == 1 || st == 2)) {
-        __assert("fobj.c", 0x1A7, "st == FOBJ_LOAD_DATA0 || st == FOBJ_LOAD_DATA");
-    }
+    HSD_ASSERT(0x1A7, st == FOBJ_LOAD_DATA0 || st == FOBJ_LOAD_DATA);
     fobj->p0 = fobj->p1;
     fobj->d0 = fobj->d1;
     fobj->p1 = parseFloat(&fobj->ad, fobj->frac_value);
