@@ -604,6 +604,7 @@ s32 fn_800540F4(F5470Obj *obj, F5470Par *par, s32 slot, s32 color) {
     }
     v = obj->unk18[obj->unk58[slot]] & 0xFF;
     if (obj->flags[slot] & 0x50) {
+        PlayerSel *sel;
         fn_8008F5E8(0x300, 1, 0x7F00, 0);
         if (!(obj->unk0 & 8)) {
             if (slot == 0) {
@@ -618,16 +619,17 @@ s32 fn_800540F4(F5470Obj *obj, F5470Par *par, s32 slot, s32 color) {
             s->f20[slot][obj->unk78[slot]] = v;
         }
         s->fB0[slot][obj->unk78[slot]] = color;
-        PLAYER_SEL[slot].unk108[obj->unk78[slot]] = v;
-        PLAYER_SEL[slot].unk12C[obj->unk78[slot]] = color;
+        sel = &PLAYER_SEL[slot];
+        sel->unk108[obj->unk78[slot]] = v;
+        sel->unk12C[obj->unk78[slot]] = color;
         obj->unk88[slot][obj->unk78[slot]] = obj->unk58[slot];
         obj->unk118[slot][obj->unk78[slot]] = color;
         obj->unk78[slot]++;
-        PLAYER_SEL[slot].unkAE = v;
-        fn_80040014(&PLAYER_SEL[slot].unkA4, 0);
+        sel->unkAE = v;
+        fn_80040014(&sel->unkA4, 0);
         if (obj->unk78[slot] >= G540->f58) {
             if (obj->flags[slot] & 0x10) {
-                PLAYER_SEL[slot].unkA4 |= 0x40;
+                sel->unkA4 |= 0x40;
             }
             if (obj->unk34 < 0) {
                 obj->unk34 = slot;
@@ -1366,52 +1368,129 @@ typedef struct Ring5664C {
     u32 colors[19];
 } Ring5664C;
 
+s32 lbl_801AC170[0x58];
+static Vec5664C lbl_801AC2D0[19];
+static Vec5664C lbl_801AC3B4[19];
+static Vec5664C lbl_801AC498[19];
+static Vec5664C lbl_801AC57C[19];
+static u32 lbl_801AC660[19];
+
 #define SIN_DEG(deg) (lbl_801FF46C[(((s32)(182.04445f * (deg)) + 2) >> 2) & 0x3FFF])
 #define COS_DEG(deg) (lbl_801FF46C[((((s32)(182.04445f * (deg)) + 2) >> 2) + 0x1000) & 0x3FFF])
 
 void fn_8005664C(u8 *arg0) {
     extern s32 lbl_801AC170[];
     Ring5664C *w = (Ring5664C *)lbl_801AC170;
-    Vec5664C *a;
-    Vec5664C *b;
-    Vec5664C *c;
-    Vec5664C *d;
+    f32 (*a)[3];
+    f32 (*b)[3];
+    f32 (*c)[3];
+    f32 (*d)[3];
+    u32 *col;
+    s32 half;
+    s32 j;
+    s32 k;
+    s32 inc;
     f32 step;
     f32 t;
     s32 i;
-    s32 n = *(s32 *)arg0;
+    s32 n = 0;
+
+    for (i = 0; i < 18; i++) {
+        u32 *p = (u32 *)(*(u8 **)(arg0 + 0x18) + i * 4);
+        u32 v = *p;
+        s32 id = v & 0xFF;
+        if (id == 4) {
+            if (((u32 *)lbl_801AA12C)[9] & 8) {
+                *p = v & ~0x1000;
+                n++;
+                *(u32 *)(*(u8 **)(arg0 + 0x14) + 0x24) &= ~0x1000;
+            } else {
+                *p = v | 0x1000;
+                *(u32 *)(*(u8 **)(arg0 + 0x14) + 0x24) |= 0x1000;
+            }
+        } else if (id == 7) {
+            if (((u32 *)lbl_801AA12C)[9] & 4) {
+                *p = v & ~0x1000;
+                n++;
+                *(u32 *)(*(u8 **)(arg0 + 0x14) + 0x20) &= ~0x1000;
+            } else {
+                *p = v | 0x1000;
+                *(u32 *)(*(u8 **)(arg0 + 0x14) + 0x20) |= 0x1000;
+            }
+        } else if (id == 15) {
+            if (((u32 *)lbl_801AA12C)[9] & 2) {
+                *p = v & ~0x1000;
+                n++;
+                *(u32 *)(*(u8 **)(arg0 + 0x14) + 0x28) &= ~0x1000;
+            } else {
+                *p = v | 0x1000;
+                *(u32 *)(*(u8 **)(arg0 + 0x14) + 0x28) |= 0x1000;
+            }
+        } else if (id == 9) {
+            if (((u32 *)lbl_801AA12C)[9] & 1) {
+                *p = v & ~0x1000;
+                n++;
+            } else {
+                *p = v | 0x1000;
+            }
+        } else if (id != 5) {
+            if (!(v & 0x1000)) {
+                n++;
+            }
+        }
+    }
+    if (n < 0x11) {
+        n++;
+        *(u32 *)(*(u8 **)(arg0 + 0x18) + 0x48) &= ~0x1000;
+    } else {
+        *(u32 *)(*(u8 **)(arg0 + 0x18) + 0x48) |= 0x1000;
+    }
 
     step = 360.0f / n;
-    a = w->rings[0];
-    b = w->rings[1];
-    c = w->rings[2];
-    d = w->rings[3];
+    a = (f32 (*)[3])w->rings[0];
+    b = (f32 (*)[3])w->rings[1];
+    c = (f32 (*)[3])w->rings[2];
+    d = (f32 (*)[3])w->rings[3];
     for (i = 0; i < n; i++) {
         t = step * i;
-        a[i].x = 6.0f * SIN_DEG(45.0f + t);
-        a[i].y = 5.5f * SIN_DEG(225.0f + t);
-        a[i].z = 7.0f * SIN_DEG(90.0f + t);
-        a[i].x += -8.5f - -1.5f * COS_DEG(180.0f + (45.0f + t));
-        a[i].y += 8.5f - 0.5f * COS_DEG(180.0f + (225.0f + t));
-        a[i].z += -19.0f;
-        b[i].x = 7.5f * SIN_DEG(45.0f + t);
-        b[i].y = 0.0f;
-        b[i].z = 13.0f * SIN_DEG(90.0f + t);
-        b[i].x += -9.5f;
-        b[i].y += 4.5f - COS_DEG(t);
-        b[i].z += -22.0f - 0.5f * COS_DEG(180.0f + (90.0f + t));
-        c[i].x = 36.0f * SIN_DEG(45.0f + t);
-        c[i].y = 35.5f * SIN_DEG(225.0f + t);
-        c[i].z = 37.0f * SIN_DEG(90.0f + t);
-        c[i].x += -8.5f - 28.5f * COS_DEG(180.0f + (45.0f + t));
-        c[i].y += 8.5f - 30.5f * COS_DEG(180.0f + (225.0f + t));
-        c[i].z += -19.0f - 30.0f * COS_DEG(180.0f + (90.0f + t));
-        d[i].x = 27.5f * SIN_DEG(45.0f + t);
-        d[i].y = 20.0f * SIN_DEG(t);
-        d[i].z = 33.0f * SIN_DEG(90.0f + t);
-        d[i].x += -9.5f - 20.0f * COS_DEG(180.0f + (45.0f + t));
-        d[i].y += 4.5f - 21.0f * COS_DEG(t);
-        d[i].z += -22.0f - 20.5f * COS_DEG(180.0f + (90.0f + t));
+        a[i][0] = 6.0f * SIN_DEG(45.0f + t);
+        a[i][1] = 5.5f * SIN_DEG(225.0f + t);
+        a[i][2] = 7.0f * SIN_DEG(90.0f + t);
+        a[i][0] += -8.5f - -1.5f * COS_DEG(180.0f + (45.0f + t));
+        a[i][1] += 8.5f - 0.5f * COS_DEG(180.0f + (225.0f + t));
+        a[i][2] += -19.0f;
+        b[i][0] = 7.5f * SIN_DEG(45.0f + t);
+        b[i][1] = 0.0f;
+        b[i][2] = 13.0f * SIN_DEG(90.0f + t);
+        b[i][0] += -9.5f;
+        b[i][1] += 4.5f - COS_DEG(t);
+        b[i][2] += -22.0f - 0.5f * COS_DEG(180.0f + (90.0f + t));
+        c[i][0] = 36.0f * SIN_DEG(45.0f + t);
+        c[i][1] = 35.5f * SIN_DEG(225.0f + t);
+        c[i][2] = 37.0f * SIN_DEG(90.0f + t);
+        c[i][0] += -8.5f - 28.5f * COS_DEG(180.0f + (45.0f + t));
+        c[i][1] += 8.5f - 30.5f * COS_DEG(180.0f + (225.0f + t));
+        c[i][2] += -19.0f - 30.0f * COS_DEG(180.0f + (90.0f + t));
+        d[i][0] = 27.5f * SIN_DEG(45.0f + t);
+        d[i][1] = 20.0f * SIN_DEG(t);
+        d[i][2] = 33.0f * SIN_DEG(90.0f + t);
+        d[i][0] += -9.5f - 20.0f * COS_DEG(180.0f + (45.0f + t));
+        d[i][1] += 4.5f - 21.0f * COS_DEG(t);
+        d[i][2] += -22.0f - 20.5f * COS_DEG(180.0f + (90.0f + t));
+    }
+
+    half = n / 2;
+    inc = 200 / half;
+    col = w->colors;
+    k = 0;
+    for (j = 0; j < n; j++) {
+        s32 m = inc * k;
+        col[j] = 0xFFFFFFFF - ((m << 24) | ((m << 8) | (m << 16)));
+        if (j < half) {
+            k++;
+        } else {
+            k--;
+        }
     }
 }
 
