@@ -533,14 +533,6 @@ static inline void release_entry(s32 *e) {
     push_free(head, e);
 }
 
-static inline void release_entry_l(s32 *e) {
-    s32 **prev = (s32 **) e[2];
-    s32 **next = (s32 **) e[3];
-    prev[2] = (s32 *) next;
-    next[1] = (s32 *) prev;
-    push_free(lbl_801FF83C, e);
-}
-
 extern char lbl_8019A980[];
 void fn_800CB28C(void *arg0)
 {
