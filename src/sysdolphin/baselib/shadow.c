@@ -447,7 +447,7 @@ void fn_80158390(s32 *arg0, void *arg1, f32 farg0) {
     }
     switch (M2C_FIELD(arg1, u16 *, 8) & 3) {
     case 1:
-        if (!(farg0 > lbl_80201DB8)) {
+        if (!(farg0 > 0.0f)) {
             __assert("shadow.c", 0x21E, "distance > 0.0F");
         }
         HSD_CObjGetInterest(arg0[1], sp20);
