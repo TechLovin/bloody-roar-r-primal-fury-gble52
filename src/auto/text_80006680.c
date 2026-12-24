@@ -4424,7 +4424,10 @@ extern u8 lbl_8017B400[];
     GXWGFifoF.f32 = _px; GXWGFifoF.f32 = _py; } while (0)
 #define GXColor4u8_(R, G, B, A) do { u8 _r, _g, _b, _a; _a = (A); _b = (B); _g = (G); _r = (R); \
     GXWGFifoF.u8 = _r; GXWGFifoF.u8 = _g; GXWGFifoF.u8 = _b; GXWGFifoF.u8 = _a; } while (0)
+#pragma opt_propagation off
 f32 fn_800090CC(int c, int *col, void *o, f32 x, f32 y) {
+    u8 *g;
+    int i;
     u8 *cp = (u8 *)col;
     f32 *of = (f32 *)o;
     int idx;
@@ -4471,22 +4474,20 @@ f32 fn_800090CC(int c, int *col, void *o, f32 x, f32 y) {
         default: return of[5];
         }
     }
-    {
-        u8 *g = lbl_8017B400 + idx * 13;
-        int i = 0;
-        while (i < 0x29 && g[i] != 0xFF) {
-            u8 a = g[i++];
-            u8 b = g[i++];
-            fn_80119668(0xA8, 0, 2);
-            GXPosition2f32_(of[5] * (0.11f * (f32)(a >> 4)) + x, of[6] * (0.11f * (f32)(a & 15)) + y);
-            GXColor4u8_(cp[0], cp[1], cp[2], cp[3]);
-            GXPosition2f32_(of[5] * (0.11f * (f32)(b >> 4)) + x, of[6] * (0.11f * (f32)(b & 15)) + y);
-            GXColor4u8_(cp[0], cp[1], cp[2], cp[3]);
-        }
+    g = lbl_8017B400 + idx * 13;
+    i = 0;
+    while (i < 0x29 && g[i] != 0xFF) {
+        u8 a = g[i++];
+        u8 b = g[i++];
+        fn_80119668(0xA8, 0, 2);
+        GXPosition2f32_(of[5] * (0.11f * (f32)(a >> 4)) + x, of[6] * (0.11f * (f32)(a & 15)) + y);
+        GXColor4u8_(cp[0], cp[1], cp[2], cp[3]);
+        GXPosition2f32_(of[5] * (0.11f * (f32)(b >> 4)) + x, of[6] * (0.11f * (f32)(b & 15)) + y);
+        GXColor4u8_(cp[0], cp[1], cp[2], cp[3]);
     }
     return of[5];
 }
-
+#pragma opt_propagation reset
 s32 fn_80009420(void *s, int *colp, void *a2) {
     char *str = (char *)s;
     u8 *col = (u8 *)colp;
@@ -37596,7 +37597,7 @@ static inline void mainResume(u8 *g, s32 *state) {
         break;
     }
 }
-#pragma inline_depth(0)
+#pragma inline_depth(1)
 void main(void) {
     s32 *state;
     u8 *g;
@@ -63418,7 +63419,6 @@ void fn_800B86AC(char *arg0, char *arg1, s32 arg2, f32 *arg3) {
     char *m;
     s32 i;
     s32 found;
-    f32 pad[2];
     f32 v[4];
     f32 w[4];
     f32 k;
