@@ -41,7 +41,6 @@ void HSD_Free(void *);
 void HSD_Free(void *arg0);
 s32 HSD_MemAlloc(s32 arg0);
 
-struct PoolNode *next;
 extern void HSD_Free(void *);
 s32 psRemoveGeneratorSRT(struct RcObj *);
 extern u16 lbl_80200054;
