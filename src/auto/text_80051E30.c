@@ -61,7 +61,7 @@ void fn_800A6218(void);
 typedef struct SelectLoader { s32 flags; s32 unk_4; s32 state; F5470Obj *source; F5470Par *parent; s32 unk_14[4]; s32 unk_24[4]; s32 unk_34[4]; s32 unk_44[4]; s32 unk_54[4]; s32 unk_64[4]; } SelectLoader;
 typedef struct GStPlayer { u16 f0; u8 pad2[8]; s16 fA; s16 fC; u8 padE[0xE]; s32 f1C; u8 pad20[0x44]; s32 f64[9]; s32 f88[9]; u8 padAC[0xC4]; } GStPlayer;
 typedef struct GStChar { u8 pad0[0x128]; u32 f128; } GStChar;
-typedef struct GSt { s32 pad0[4]; s32 f10; u8 pad14[0x40]; s32 f54; u8 pad58[0x4C]; GStPlayer players[4]; s32 *f664; GStChar *f668[4]; } GSt;
+typedef struct GSt { s32 pad0[4]; s32 f10; u8 pad14[0x1C]; s32 f30; s32 f34; u8 pad38[0x1C]; s32 f54; s32 f58; u8 pad5C[0x48]; GStPlayer players[4]; s32 *f664; GStChar *f668[4]; } GSt;
 extern GSt lbl_801AAFF8;
 typedef struct A53DAC { u8 pad0[0x18]; s32 *tbl; u8 pad1C[0x1C]; s32 f38[8]; s32 f58[4]; s32 f68[4]; s32 f78[4]; s32 f88[4][9]; s32 f118[4][9]; } A53DAC;
 typedef struct P53DAC { s32 f0; u32 f4; } P53DAC;
