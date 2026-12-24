@@ -2069,10 +2069,14 @@ static inline void d8_vec_normalize(D4Vec *in, D4Vec *out) {
 }
 
 static inline void d8_unpack_color(u8 *out, u32 color) {
-    out[0] = color >> 24;
-    out[1] = color >> 16;
-    out[2] = color >> 8;
-    out[3] = color;
+    u8 r = color >> 24;
+    u8 g = color >> 16;
+    u8 b = color >> 8;
+    u8 a = color;
+    out[0] = r;
+    out[1] = g;
+    out[2] = b;
+    out[3] = a;
 }
 
 u32 *fn_800D8660(u8 *arg0, u8 *arg1, u32 *arg2) {
@@ -2084,12 +2088,12 @@ u32 *fn_800D8660(u8 *arg0, u8 *arg1, u32 *arg2) {
     extern void *fn_800E3D80(s32, s32, s32);
     extern void HSD_GObjFree(void *);
     D4Obj *obj = (D4Obj *)arg0;
-    u8 *tbl = lbl_8019A940;
     s32 *a;
     s32 *b;
     D8Camera *cam;
     u32 *r;
     u32 kind;
+    u8 *tbl = lbl_8019A940;
 
     kind = (arg2[0] >> 16) & 0xFF;
     switch (kind) {
@@ -2142,14 +2146,8 @@ u32 *fn_800D8660(u8 *arg0, u8 *arg1, u32 *arg2) {
         for (; i < end; i++) {
             e = fn_800DB7BC(NULL, obj->slots[i]->model->joints[r[0]].jobj + 0x44, r[1], r[2], r[3]);
             if (e != NULL) {
-                e->color0[0] = r[4] >> 24;
-                e->color0[1] = r[4] >> 16;
-                e->color0[2] = r[4] >> 8;
-                e->color0[3] = r[4];
-                e->color1[0] = r[5] >> 24;
-                e->color1[1] = r[5] >> 16;
-                e->color1[2] = r[5] >> 8;
-                e->color1[3] = r[5];
+                d8_unpack_color(e->color0, r[4]);
+                d8_unpack_color(e->color1, r[5]);
                 e->unk68 = ((f32 *)r)[6];
                 e->unk6C = ((f32 *)r)[7];
                 e->unk74 = r[8];
