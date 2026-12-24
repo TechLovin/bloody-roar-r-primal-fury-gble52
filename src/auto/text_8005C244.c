@@ -2175,13 +2175,13 @@ void fn_800C1678(s32);
 
 /* Read the current options into the menu tables and keep a copy to detect changes. */
 /* Restart the exit item's animation and start closing the menu. */
-static inline s32 closeMenu(SelA *menu) {
+static inline void closeMenu(SelA *menu) {
     SelB *item = menu->f38;
     item->f4 &= ~0x8000;
     item->f10 = item->f14 = menu->f12C;
     item->f18 = 0;
     menu->f130 |= 2;
-    return menu->f140 = 0x18;
+    menu->f140 = 0x18;
 }
 
 static inline void saveButtonConfig(s32 player) {
