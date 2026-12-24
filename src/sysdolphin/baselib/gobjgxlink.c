@@ -140,21 +140,11 @@ void GObj_SetupGXLinkMax(N8016 *arg0, s32 arg1, u8 arg2) {
 void GObj_SetupGXLinkMaxSorted(N8016 *arg0, s32 arg1, u8 arg2) {
     extern void GObj_GXReorder(void *, s32);
     extern u8 lbl_801FFFC8;
-    extern u8 *lbl_801FFFE0;
-    N8016 *n;
-    N8016 *pos;
     u8 lvl = (&lbl_801FFFC8)[1];
     arg0->x1C = arg1;
     arg0->b3 = lvl + 1;
     arg0->b5 = arg2;
-    for (n = ((N8016 **)lbl_801FFFE4)[arg0->b3]; n != NULL && n->b5 < arg0->b5; n = n->prev) {
-    }
-    if (n != NULL) {
-        pos = n->next;
-    } else {
-        pos = ((N8016 **)lbl_801FFFE0)[arg0->b3];
-    }
-    GObj_GXReorder(arg0, (s32)pos);
+    GObj_GXReorder(arg0, (s32)GObj_FindGXLinkSorted(arg0));
 }
 void fn_80162BBC(N8016 *arg0, s32 arg1, N8016 *arg2) {
     extern void GObj_GXReorder(void *, s32);
