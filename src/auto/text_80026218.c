@@ -112,6 +112,16 @@ static inline s32 dbgIsSelected(u8 *arg0) {
     return 0;
 }
 
+static inline s32 dbgIsCurrent(u8 *arg0) {
+    extern St80026 lbl_801AB6B0;
+    St80026 *s = &lbl_801AB6B0;
+    u8 *p = *(u8 **)(*(u8 **)(arg0 + 0x10) + 0x38);
+    if ((s->fC & 0x80) && p != 0 && s->f8 == *(s32 *)(p + 4)) {
+        return 1;
+    }
+    return 0;
+}
+
 static inline s32 dbgFindEntry(u32 *arg0) {
     extern St80026 lbl_801AB6B0;
     extern s32 lbl_801FDE9C;
@@ -315,6 +325,7 @@ static inline u32 packAtkTouch(s32 a, s32 b) {
 
 
 void fn_80026758(u8 *arg0, s32 arg1, u32 *arg2) {
+    extern St80026 lbl_801AB6B0;
     extern int sprintf(char *, char *, ...);
     char buf[0x80];
     St80026 *s;
@@ -329,7 +340,7 @@ void fn_80026758(u8 *arg0, s32 arg1, u32 *arg2) {
     s32 b;
     s32 r;
 
-    s = getEditState();
+    s = &lbl_801AB6B0;
     fl = &s->fC;
     if (isEditTarget(s, arg0)) {
         a = (s16)(arg2[1] >> 16);
@@ -340,7 +351,7 @@ void fn_80026758(u8 *arg0, s32 arg1, u32 *arg2) {
             appendText80026(s, buf);
             return;
         }
-        r = searchEntry80026(s, arg2);
+        r = findListEntry(s, arg2);
         if (r != 0) {
             if (r > 0) {
                 sprintf(buf, "\tanm_atktouch(%d,LCM(%d));", a, b);
