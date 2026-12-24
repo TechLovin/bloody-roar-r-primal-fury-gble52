@@ -756,6 +756,14 @@ static inline void BtlVec_Scale(BtlVec *src, BtlVec *dst, f32 scale) {
     dst->z = src->z * scale;
 }
 
+static inline f64 Btl_Abs(f64 x) {
+    return __fabs(x);
+}
+
+static inline s32 Btl_IsNearZero(f64 x) {
+    return Btl_Abs(x) < 0.001f;
+}
+
 static inline void BtlVec_Add(BtlVec *a, BtlVec *b, BtlVec *dst) {
     dst->x = a->x + b->x;
     dst->y = a->y + b->y;
@@ -1268,8 +1276,6 @@ s32 fn_8003534C(void *arg) {
     extern void fn_80012B20(void *);
     u8 *p = arg;
     u8 *g;
-    char *lists;
-    char *list;
     u8 *q;
     u32 *state;
     BtlVec *hit;
@@ -1284,7 +1290,6 @@ s32 fn_8003534C(void *arg) {
         return 0;
     }
     g = lbl_801A8D78;
-    lists = lbl_801AA480;
     best = 0.0f;
     dir.x = 0.0f;
     dir.y = 0.0f;
@@ -1292,12 +1297,11 @@ s32 fn_8003534C(void *arg) {
     v[0].x = 0.0f;
     v[0].y = 0.0f;
     v[0].z = 0.0f;
-    list = lists + 0x18;
     hit = (BtlVec *)(g + 0xF60);
     for (i = 0; i < 1; i++) {
         *(u32 *)(*(u8 **)(*(u8 **)(p + 0x150) + 0x3C) + (i << 6)) &= ~1;
-        if (fn_80017C74(*(void **)(p + 0x150), i, 4, 0, list) != 0) {
-            fn_80017730(list);
+        if (fn_80017C74(*(void **)(p + 0x150), i, 4, 0, &((LstHead *)(lbl_801AA480 + 4))[1]) != 0) {
+            fn_80017730(&((LstHead *)(lbl_801AA480 + 4))[1]);
             state = *(u32 **)(g + 0x864);
             if (!(*(u32 *)p & 0x400000)) {
                 if (*state & 4) {
@@ -1344,9 +1348,7 @@ s32 fn_8003534C(void *arg) {
     }
     if (0.0f != best) {
         *(u32 *)(p + 0x134) |= 1;
-        dir.x += v[0].x;
-        dir.y += v[0].y;
-        dir.z += v[0].z;
+        BtlVec_Add(&dir, &v[0], &dir);
         len = PSVECMag(&dir);
         if (0.0f != len) {
             BtlVec_Scale(&dir, (BtlVec *)(p + 0x168), 1.0f / len);
@@ -1355,9 +1357,7 @@ s32 fn_8003534C(void *arg) {
         *(f32 *)(p + 0x15C) = dir.y;
         *(f32 *)(p + 0x160) = dir.z;
         BtlVec_Scale((BtlVec *)(p + 0x168), &v[0], -2.0f);
-        *(f32 *)(p + 0x158) += v[0].x;
-        *(f32 *)(p + 0x15C) += v[0].y;
-        *(f32 *)(p + 0x160) += v[0].z;
+        BtlVec_Add((BtlVec *)(p + 0x158), &v[0], (BtlVec *)(p + 0x158));
         *(f32 *)(p + 0x158) += *(f32 *)(*(u8 **)(*(u8 **)(*(u8 **)(p + 0x108) + 0x38) + 0x2C4) + 0x50);
         *(f32 *)(p + 0x15C) += *(f32 *)(*(u8 **)(*(u8 **)(*(u8 **)(p + 0x108) + 0x38) + 0x2C4) + 0x60);
         *(f32 *)(p + 0x160) += *(f32 *)(*(u8 **)(*(u8 **)(*(u8 **)(p + 0x108) + 0x38) + 0x2C4) + 0x70);
@@ -1366,7 +1366,7 @@ s32 fn_8003534C(void *arg) {
             v[1].y = 0.0f;
             v[1].z = *(f32 *)(p + 0x204);
             BtlVec_Normalize(&v[1]);
-            if (v[1].x * *(f32 *)(p + 0x168) + v[1].y * *(f32 *)(p + 0x16C) + v[1].z * *(f32 *)(p + 0x170) < -0.2f) {
+            if (BtlVec_Dot(&v[1], (BtlVec *)(p + 0x168)) < -0.2f) {
                 *(u32 *)(p + 0x124) |= 0x1000000;
             }
             *(s32 *)(p + 0x178) = (s16)(fn_80006BA0(p + 0x168) + 0x8000 - fn_80006BA0(&v[1]));
