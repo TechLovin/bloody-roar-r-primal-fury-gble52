@@ -1810,6 +1810,119 @@ void fn_80176504(u8 *arg0, u8 *arg1) {
     } while (plane < 3);
 }
 
+typedef struct Fn176State {
+    Pl38 planes[3];
+    u8 padA8[0x60D8 - 3 * 0x38];
+    BitReader dcReaders[3];
+    u8 pad6114[0x6234 - 0x6114];
+    BitReader procReader;
+    BitReader typeReader;
+    u8 pad625C[0x6CC8 - 0x625C];
+    s32 dcMax;
+    s32 dcMin;
+} Fn176State;
+
+static inline s32 decodeUOvfSym(BitReader *r, s32 overflow) {
+    s32 sum = 0;
+    s32 value;
+    do {
+        value = fn_80171C90(r);
+        sum += value;
+    } while (value >= overflow);
+    return sum;
+}
+
+static inline s32 decodeSOvfSym(BitReader *r, s32 min, s32 max) {
+    s32 sum = 0;
+    s32 value;
+    do {
+        value = fn_80171C90(r);
+        sum += value;
+    } while (value <= min || value >= max);
+    return sum;
+}
+
+static inline void initMCBproc(BitReader *r, s32 *proc, s32 *count) {
+    if (r->ptr != NULL) {
+        *proc = BitReader_GetBit(r);
+        *count = decodeUOvfSym(r, 0xFF);
+    }
+}
+
+static inline void initMCBtype(BitReader *r, s32 *type, s32 *count) {
+    if (r->ptr != NULL) {
+        *type = BitReader_GetBit(r) << 1;
+        *type |= BitReader_GetBit(r);
+        *count = decodeUOvfSym(r, 0xFF);
+    }
+}
+
+static inline s32 getMCBproc(BitReader *r, s32 *proc, s32 *count) {
+    if (*count == 0) {
+        *proc ^= 1;
+        *count = decodeUOvfSym(r, 0xFF);
+    }
+    (*count)--;
+    return *proc;
+}
+
+static inline s32 getMCBtype(BitReader *r, s32 *type, s32 *count) {
+    if (*count == 0) {
+        *type = lbl_8017B3E8[BitReader_GetBit(r)][*type];
+        *count = decodeUOvfSym(r, 0xFF);
+    }
+    (*count)--;
+    return *type;
+}
+
+static inline void setMCTop(Fn176Plane *planes) {
+    planes[0].pos = planes[0].rowPos;
+    planes[1].pos = planes[1].rowPos;
+    planes[2].pos = planes[2].rowPos;
+}
+
+static inline void resetMCDC(Fn176Plane *planes) {
+    planes[0].val = 0x7F;
+    planes[1].val = 0x7F;
+    planes[2].val = 0x7F;
+}
+
+static inline void setMCNextBlk(Fn176Plane *planes) {
+    planes[0].pos += planes[0].colPosStep;
+    planes[0].buf += planes[0].colBufStep * 2;
+    planes[1].pos += planes[1].colPosStep;
+    planes[1].buf += planes[1].colBufStep * 2;
+    planes[2].pos += planes[2].colPosStep;
+    planes[2].buf += planes[2].colBufStep * 2;
+}
+
+static inline void setMCDownBlk(Fn176Plane *planes) {
+    planes[0].rowPos += planes[0].rowPosStep;
+    planes[0].rowBuf += planes[0].rowBufStep * 2;
+    planes[0].buf = planes[0].rowBuf;
+    planes[1].rowPos += planes[1].rowPosStep;
+    planes[1].rowBuf += planes[1].rowBufStep * 2;
+    planes[1].buf = planes[1].rowBuf;
+    planes[2].rowPos += planes[2].rowPosStep;
+    planes[2].rowBuf += planes[2].rowBufStep * 2;
+    planes[2].buf = planes[2].rowBuf;
+}
+
+static inline void decodePBdc(Fn176State *state, Fn176Plane *planes) {
+    s32 i;
+    s32 j;
+    for (i = 0; i < 3; i++) {
+        Pl38 *plane = &state->planes[i];
+        Fn176Plane *mcplane = &planes[i];
+        s32 n = plane->f34;
+        for (j = 0; j < n; j++) {
+            s32 offset = plane->f10[j];
+            mcplane->val += decodeSOvfSym(&state->dcReaders[i], state->dcMin, state->dcMax);
+            mcplane->buf[offset * 2] = mcplane->val;
+        }
+    }
+}
+
 void fn_80176BD4(Fn176Ctx** arg0, Fn176Plane* d0) {
     u8* ctx = (u8*)*arg0;
     BitReader* ra = (BitReader*)(ctx + 0x6234);
