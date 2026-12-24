@@ -67,11 +67,13 @@ extern s32 strlen(char *);
 extern volatile u32 __PIRegs[] : 0xCC003000;
 static inline s32 IsChannelOpened(s32 chID) {
     Slot801D1120 *info;
+    u8 connect;
     if (chID <= 0 || chID >= 0x10) {
         lbl_801FFC08 = 0xE;
     } else {
         info = &lbl_801D1120[chID];
-        if (info->unk2 & 2) {
+        connect = info->unk2;
+        if (connect & 2) {
             return 1;
         }
         return 0;
@@ -857,8 +859,8 @@ s32 MCCSetChannelEventMask(s32 arg0, u16 arg1) {
     extern s32 LoadChannelInfo(void *);
     Slot801D1120 *base = lbl_801D1120;
     s32 ret = -1;
-    s32 ok;
-    s32 pad[4];
+    s32 opened;
+    Slot801D1120 *info;
     if (lbl_801FFC0C == 0) {
         lbl_801FFC08 = 1;
     } else if (arg0 <= 0 || arg0 >= 0x10) {
@@ -866,22 +868,13 @@ s32 MCCSetChannelEventMask(s32 arg0, u16 arg1) {
     } else if (LoadChannelInfo(base) == 0) {
         lbl_801FFC08 = 0xB;
     } else {
-        if (arg0 <= 0 || arg0 >= 0x10) {
-            lbl_801FFC08 = 0xE;
-            goto fail;
-        }
-        if (base[arg0].unk2 & 2) {
-            ok = 1;
-        } else {
-fail:
-            ok = 0;
-        }
-        if (ok == 0) {
+        opened = IsChannelOpened(arg0);
+        if (opened == 0) {
             lbl_801FFC08 = 0x12;
         } else {
-            Slot801D1120 *s = &base[arg0];
-            ret = s->pad8;
-            s->pad8 = arg1;
+            info = &base[arg0];
+            ret = info->pad8;
+            info->pad8 = arg1;
         }
     }
     return ret;
