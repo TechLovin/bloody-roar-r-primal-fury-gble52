@@ -97,41 +97,6 @@ typedef struct AdpcmState {
     s16 *buf;
     s16 *end;
 } AdpcmState;
-typedef struct AdpcmTables {
-    s32 indexTable[16];
-    s32 stepTable[89];
-} AdpcmTables;
-
-static inline void AdpcmDecodeNibble(AdpcmState *st, AdpcmTables *tables, s32 code) {
-    s32 index = st->index;
-    s32 pred = st->pred;
-    s32 step = tables->stepTable[index];
-    s32 diff = step >> 3;
-
-    if (code & 1) diff += step >> 2;
-    if (code & 2) diff += step >> 1;
-    if (code & 4) diff += step;
-    if (code & 8) {
-        pred -= diff;
-        if (pred < -0x8000) pred = -0x8000;
-    } else {
-        pred += diff;
-        if (pred > 0x7FFF) pred = 0x7FFF;
-    }
-    index += tables->indexTable[code];
-    if (index < 0) {
-        index = 0;
-    } else if (index > 88) {
-        index = 88;
-    }
-    st->pred = pred;
-    st->index = index;
-}
-
-typedef struct AdpcmRing {
-    s16 *start;
-    s16 *end;
-} AdpcmRing;
 
 static s32 sAdpcmIndexTable[16] = {
     -1, -1, -1, -1, 2, 4, 6, 8, -1, -1, -1, -1, 2, 4, 6, 8,
