@@ -88,11 +88,9 @@ void hsdInitClassInfo(void *arg0, void *arg1, void *a, void *b, int w, int h) {
 }
 
 void OSReport_PrintSpaces(s32 n) {
-    extern void OSReport(const char *, ...);
-    extern char lbl_801FF360;
     s32 i;
     for (i = 0; i < n; i++) {
-        OSReport(&lbl_801FF360);
+        OSReport(" ");
     }
 }
 
