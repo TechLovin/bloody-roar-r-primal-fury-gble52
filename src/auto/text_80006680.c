@@ -30341,16 +30341,11 @@ void fn_80042DA8(s32 arg0, f32 farg0, f32 farg1) {
     }
 }
 
-static inline f32 sin800430E8(f32 x) {
-    extern f32 lbl_8020074C, lbl_80200758, lbl_80200764;
-    f32 fn_800F02C0(f32);
-    return fn_800F02C0(lbl_8020074C * (lbl_80200764 * x) * lbl_80200758);
-}
-
 #pragma opt_common_subs off
 void fn_800430E8(s32 arg0) {
     extern u8 lbl_801A8C74[];
-    extern f32 lbl_80200708, lbl_8020070C, lbl_80200750, lbl_80200754, lbl_80200758, lbl_8020075C, lbl_80200760;
+    extern f32 lbl_80200708, lbl_8020070C, lbl_8020074C, lbl_80200750, lbl_80200754, lbl_80200758, lbl_8020075C, lbl_80200760, lbl_80200764;
+    f32 fn_800F02C0(f32);
     extern f64 lbl_80200728;
     void fn_80042988(s32, void *);
     void fn_80042B80(s32, f32, f32);
