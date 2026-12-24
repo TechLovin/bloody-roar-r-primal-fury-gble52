@@ -1783,18 +1783,17 @@ static inline f32 ik_rsqrtf(f32 x) {
     return x;
 }
 
-static inline f32 ik_sqrtf(f32 x) {
+static inline void ik_rsqrtf_to(f32 x, f32 *out) {
     volatile f32 y;
-    f32 rsqrt = lbl_80201BE8 / (lbl_80201C04 + x);
-    if (rsqrt > lbl_80201BD8) {
-        f64 guess = __frsqrte((f64) rsqrt);
-        guess = lbl_80201BF0 * guess * (lbl_80201C08 - guess * guess * rsqrt);
-        guess = lbl_80201BF0 * guess * (lbl_80201C08 - guess * guess * rsqrt);
-        guess = lbl_80201BF0 * guess * (lbl_80201C08 - guess * guess * rsqrt);
-        y = (f32) (rsqrt * guess);
-        rsqrt = y;
+    *out = lbl_80201BE8 / (lbl_80201C04 + x);
+    if (*out > lbl_80201BD8) {
+        f64 guess = __frsqrte((f64) *out);
+        guess = lbl_80201BF0 * guess * (lbl_80201C08 - guess * guess * *out);
+        guess = lbl_80201BF0 * guess * (lbl_80201C08 - guess * guess * *out);
+        guess = lbl_80201BF0 * guess * (lbl_80201C08 - guess * guess * *out);
+        y = (f32) (*out * guess);
+        *out = y;
     }
-    return x * rsqrt;
 }
 
 void resolveIKJoint1(IKJObj *jobj) {
@@ -1828,13 +1827,10 @@ void resolveIKJoint1(IKJObj *jobj) {
     f32 distSq;
     f32 sq0;
     f32 sq1;
-    f32 xSq;
     f32 ySq;
     f32 x;
     f32 zLen;
     f32 yLen;
-    f32 xRoot;
-    f32 yRoot;
     f32 xLen;
     s32 flip = 0;
     IKJObj *joint2;
@@ -1902,9 +1898,9 @@ void resolveIKJoint1(IKJObj *jobj) {
             PSVECCrossProduct(&side, &axis, &up);
             PSVECCrossProduct(&axis, &up, &side);
         }
-        IK_RSQRTF(zLen, PSVECDotProduct(&side, &side));
+        zLen = ik_rsqrtf(PSVECDotProduct(&side, &side));
         PSVECScale(&side, &zAxis, zLen);
-        IK_RSQRTF(yLen, PSVECDotProduct(&up, &up));
+        yLen = ik_rsqrtf(PSVECDotProduct(&up, &up));
         PSVECScale(&up, &yAxis, yLen);
         sq0 = len0 * len0;
         sq1 = len1 * len1;
@@ -1912,11 +1908,8 @@ void resolveIKJoint1(IKJObj *jobj) {
         if (ySq < 0.0f) {
             ySq = 0.0f;
         }
-        xSq = (sq0 - ySq) / distSq;
-        IK_RSQRTF(xRoot, xSq);
-        x = xSq * xRoot;
-        IK_RSQRTF(yRoot, ySq);
-        len1 = ySq * yRoot;
+        x = ik_sqrtf((sq0 - ySq) / distSq);
+        len1 = ik_sqrtf(ySq);
     } else {
         x = 0.0f;
         len1 = len0;
@@ -1931,7 +1924,7 @@ void resolveIKJoint1(IKJObj *jobj) {
     }
     PSVECScale(&yAxis, &up, len1);
     PSVECAdd(&xAxis, &up, &xAxis);
-    IK_RSQRTF(xLen, PSVECDotProduct(&xAxis, &xAxis));
+    xLen = ik_rsqrtf(PSVECDotProduct(&xAxis, &xAxis));
     PSVECScale(&xAxis, &xAxis, xLen);
     jobj->mtx[0][0] = xAxis.x * scale.x;
     jobj->mtx[1][0] = xAxis.y * scale.x;
