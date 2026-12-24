@@ -12,6 +12,17 @@ typedef struct Fn8012F1E4Ent {
 } Fn8012F1E4Ent;
 extern Fn8012F1E4Ent lbl_801EFB48[];
 
+typedef struct Fn8012F1E4Voice {
+    u16 *p0;
+    void *p4;
+    u32 addr;
+    u8 pad0C[0x18];
+    u32 w24, w28, w2C, w30, w34;
+    u8 pad38[0xAC];
+    u8 bE4, bE5, bE6, bE7, bE8, bE9;
+    u8 padEA[6];
+} Fn8012F1E4Voice;
+
 extern u8 lbl_801FFDFD;
 extern u8 lbl_801FFDFC;
 extern s32 lbl_801FFD90;
