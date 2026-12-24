@@ -415,7 +415,7 @@ void HSD_ShadowEndRender(void *arg0) {
     extern void makeMatrix(void *);
     u32 *p;
     if (arg0 == NULL) {
-        __assert(lbl_801A7218, 0x1F5, &lbl_801FF318);
+        __assert("shadow.c", 0x1F5, "shadow");
     }
     p = *(u32 **)(*(u8 **)((u8 *)arg0 + 8) + 0x58);
     if (p[0] == 0) {
