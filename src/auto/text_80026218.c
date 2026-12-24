@@ -239,51 +239,6 @@ static inline void packHalves4(u32 *entry, s32 *v) {
     entry[1] = (v[2] << 16) | (u16)v[3];
 }
 
-static inline s32 editIsSelected(u8 *arg0) {
-    u8 *p = *(u8 **)(*(u8 **)(arg0 + 0x10) + 0x38);
-    if ((editState.fC & 1) && p != 0 && editState.f8 == *(s32 *)(p + 4)
-        && ((editState.fC & 0x20) || *(s32 *)(p + 0x230) == editState.f10)) {
-        return 1;
-    }
-    return 0;
-}
-
-static inline s32 editFindEntry(u32 *arg0) {
-    extern s32 lbl_801FDE9C;
-    s32 i;
-    if (lbl_801FDE9C >= 0 && (editState.fC & 2)) {
-        editState.fC |= 4;
-        for (i = 0; i < editState.f18; i++) {
-            if (editEntries[i] == (u32)arg0) {
-                return i + 1;
-            }
-        }
-        return -1;
-    }
-    return 0;
-}
-
-static inline void editAppendText(char *buf) {
-    extern void strcat(u8 *, char *);
-    extern void strcpy(u8 *, char *);
-    if (editOutput.wait < 0) {
-        editOutput.wait = 0;
-        strcpy(editOutput.text, buf);
-    } else {
-        strcat(editOutput.text, buf);
-    }
-}
-
-static inline s32 editIsOpen(u32 *in10) {
-    if (!(*in10 & 0x200) || editOutput.wait != 0) {
-        if (editOutput.wait != 0) {
-            editOutput.wait--;
-        }
-        return 1;
-    }
-    editOutput.wait = 10;
-    return 0;
-}
 extern St80026 lbl_801AB6B0;
 void fn_80026218(u32 arg0) {
     extern St80026 lbl_801AB6B0;
