@@ -67,6 +67,12 @@ typedef struct DebugCam {
     f32 interest[3];
 } DebugCam;
 
+#define PAD0 (((PadState *)lbl_801A8C74)[0])
+
+static inline void *gobj_get_user_data(u8 *gobj) {
+    return *(void **)(gobj + 0x2C);
+}
+
 typedef union { u8 u8; u16 u16; u32 u32; f32 f32; } GXWGPipeF;
 extern volatile GXWGPipeF GXWGFifoF : 0xCC008000;
 
@@ -792,27 +798,25 @@ void fn_800C631C(u8 *arg0) {
     extern void HSD_CObjSetEyePosition(s32, void *);
     extern void HSD_CObjSetInterest(s32, void *);
     extern void fn_800087DC(s32, s32);
-    extern f32 __fabs(f32);
     f32 pad[6];
     f32 v[3];
     f32 tmp;
     f32 speed;
-    DebugCam *cam;
-    s32 cobj;
-    cobj = *(s32 *)(arg0 + 0x28);
-    cam = *(DebugCam **)(arg0 + 0x2C);
+    DebugCam *cam = *(DebugCam **)(arg0 + 0x2C);
+    PadState *in = (PadState *)lbl_801A8C74;
+    s32 cobj = *(s32 *)(arg0 + 0x28);
     speed = lbl_80201318;
-    if (((PadState *)lbl_801A8C74)[0].held & 0x100) {
+    if (in->held & 0x100) {
         speed = lbl_80201328;
     }
-    if (((PadState *)lbl_801A8C74)[0].held & 0x200) {
+    if (in->held & 0x200) {
         speed *= lbl_8020132C;
     }
-    if (((PadState *)lbl_801A8C74)[0].trigL > lbl_80201304) {
-        cam->dist += lbl_80201330 * speed * pow(((PadState *)lbl_801A8C74)[0].trigL, (f64)lbl_801FEE18);
+    if (in->trigL > lbl_80201304) {
+        cam->dist += lbl_80201330 * speed * pow(in->trigL, (f64)lbl_801FEE18);
     }
-    if (((PadState *)lbl_801A8C74)[0].trigR > lbl_80201304) {
-        cam->dist -= lbl_80201330 * speed * pow(((PadState *)lbl_801A8C74)[0].trigR, (f64)lbl_801FEE1C);
+    if (in->trigR > lbl_80201304) {
+        cam->dist -= lbl_80201330 * speed * pow(in->trigR, (f64)lbl_801FEE1C);
     }
     if (cam->dist > lbl_80201338) {
         cam->dist = lbl_80201340;
@@ -820,17 +824,17 @@ void fn_800C631C(u8 *arg0) {
     if (cam->dist < lbl_80201348) {
         cam->dist = lbl_80201350;
     }
-    if (((PadState *)lbl_801A8C74)[0].stickX > lbl_80201354) {
-        cam->yaw -= speed * __fabs(lbl_80201358 * pow(((PadState *)lbl_801A8C74)[0].stickX, (f64)lbl_801FEE20));
+    if (in->stickX > lbl_80201354) {
+        cam->yaw -= speed * __fabsf((f32)(lbl_80201358 * pow(in->stickX, (f64)lbl_801FEE20)));
     }
-    if (((PadState *)lbl_801A8C74)[0].stickX < lbl_80201360) {
-        cam->yaw += speed * __fabs(lbl_80201358 * pow(((PadState *)lbl_801A8C74)[0].stickX, (f64)lbl_801FEE24));
+    if (in->stickX < lbl_80201360) {
+        cam->yaw += speed * __fabsf((f32)(lbl_80201358 * pow(in->stickX, (f64)lbl_801FEE24)));
     }
-    if (((PadState *)lbl_801A8C74)[0].stickY > lbl_80201354) {
-        cam->pitch += speed * __fabs(lbl_80201358 * pow(((PadState *)lbl_801A8C74)[0].stickY, (f64)lbl_801FEE28));
+    if (in->stickY > lbl_80201354) {
+        cam->pitch += speed * __fabsf((f32)(lbl_80201358 * pow(in->stickY, (f64)lbl_801FEE28)));
     }
-    if (((PadState *)lbl_801A8C74)[0].stickY < lbl_80201360) {
-        cam->pitch -= speed * __fabs(lbl_80201358 * pow(((PadState *)lbl_801A8C74)[0].stickY, (f64)lbl_801FEE2C));
+    if (in->stickY < lbl_80201360) {
+        cam->pitch -= speed * __fabsf((f32)(lbl_80201358 * pow(in->stickY, (f64)lbl_801FEE2C)));
     }
     if (cam->pitch < lbl_80201364) {
         cam->pitch += lbl_80201368;
@@ -844,7 +848,7 @@ void fn_800C631C(u8 *arg0) {
     if (cam->yaw > lbl_8020136C) {
         cam->yaw -= lbl_80201368;
     }
-    if (((PadState *)lbl_801A8C74)[0].held & 0x100) {
+    if (in->held & 0x100) {
         tmp = cos(lbl_80201308 * (lbl_8020136C + cam->yaw));
         v[0] = cos(lbl_80201308 * cam->pitch) * tmp;
         v[1] = sin(lbl_80201308 * (lbl_8020136C + cam->pitch));
@@ -1098,13 +1102,13 @@ void fn_800C6F04(FileMenu *menu) {
     DVDDirEntry entry;
     char path[0x78];
     s32 color;
-    s32 n;
     s32 i;
 
     if (menu->selected != 0) {
         ((void (**)(FileMenu *))(data + 0x9B8))[menu->mode](menu);
         return;
     }
+    i = 0;
     fn_800087DC(0x140, 0x30);
     fn_80008AA0(0xFFFF00FF, data + 0x9C4, ((char (*)[12])(data + 0x994))[menu->mode]);
     if (*(f32 *)(lbl_801A8C74 + 0x14) > 0.0f) {
@@ -1115,19 +1119,21 @@ void fn_800C6F04(FileMenu *menu) {
     }
     fn_800087DC(0x1E, (s32)menu->y);
     memset(path, 0, 0x78);
-    for (i = 1; i <= menu->depth; i++) {
-        str_join(path, path, menu->names[i]);
-        str_join(path, path, lbl_801FEE44);
+    {
+        s32 j;
+        for (j = 1; j <= menu->depth; j++) {
+            str_join(path, path, menu->names[j]);
+            str_join(path, path, lbl_801FEE44);
+        }
     }
     fn_80008924(data + 0x9D4, path);
     if (!DVDOpenDir(path, &dir)) {
         return;
     }
-    n = 0;
-    color = menu->cursor == n ? 0xFF4040FF : -1;
+    color = menu->cursor == i ? 0xFF4040FF : -1;
     if (menu->depth != 0) {
         fn_80008AA0(color, lbl_801FEE48);
-        if (menu->cursor == n && (*(u32 *)(lbl_801A8C74 + 0x20) & 0x100)) {
+        if (menu->cursor == i && (*(u32 *)(lbl_801A8C74 + 0x20) & 0x100)) {
             menu->depth--;
         }
         if (*(u32 *)(lbl_801A8C74 + 0x20) & 0x200) {
@@ -1137,26 +1143,26 @@ void fn_800C6F04(FileMenu *menu) {
     } else {
         fn_80008AA0(color, lbl_801FEE50);
     }
-    n++;
+    i++;
     while (DVDReadDir(&dir, &entry)) {
-        color = n == menu->cursor ? 0xFF4040FF : -1;
+        color = i == menu->cursor ? 0xFF4040FF : -1;
         if (entry.isDir == 1) {
             fn_80008AA0(color, lbl_801FEE58, entry.name);
-            if (n == menu->cursor && (*(u32 *)(lbl_801A8C74 + 0x20) & 0x100)) {
+            if (i == menu->cursor && (*(u32 *)(lbl_801A8C74 + 0x20) & 0x100)) {
                 menu->cursor = 0;
                 menu->depth++;
                 strcpy(menu->names[menu->depth], entry.name);
             }
         } else {
             fn_80008AA0(color, lbl_801FEE60, entry.name);
-            if (n == menu->cursor && (*(u32 *)(lbl_801A8C74 + 0x20) & 0x100)) {
+            if (i == menu->cursor && (*(u32 *)(lbl_801A8C74 + 0x20) & 0x100)) {
                 menu->selected = 1;
                 str_join(menu->path, path, entry.name);
             }
         }
-        n++;
+        i++;
     }
-    menu->count = n - 1;
+    menu->count = i - 1;
     if (*(u32 *)(lbl_801A8C74 + 0x20) & 8) {
         menu->cursor--;
     }
