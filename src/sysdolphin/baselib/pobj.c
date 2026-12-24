@@ -1164,7 +1164,6 @@ void SetupSharedVtxModelMtx(O91E0 *arg0, void *arg1, s32 arg2) {
     s32 var_r26;
     s32 var_r30 = 0;
     u32 *p = (u32 *)HSD_JObjGetCurrent();
-    O91E0b *q;
     u32 gb;
     u32 gd;
     gb = g->b;
@@ -1198,19 +1197,7 @@ void SetupSharedVtxModelMtx(O91E0 *arg0, void *arg1, s32 arg2) {
             }
         }
         if ((var_r30 | 2) != 0) {
-            s32 r;
-            if ((q = (O91E0b *)arg0->f14) != 0) {
-                if (q == 0) {
-                    __assert(&lbl_801FF130, 0x232, &lbl_801FF138);
-                }
-                r = 0;
-                if (!(q->flags & 0x800000) && (q->flags & 0x40)) {
-                    r = 1;
-                }
-                if (r) {
-                    HSD_JObjSetupMatrixSub(q);
-                }
-            }
+            HSD_JObjSetupMatrix((O91E0b *)arg0->f14);
             PSMTXConcat(arg1, (char *)arg0->f14 + 0x44, sp24);
             GXLoadPosMtxImm((s32)sp24, 3);
             lbl_801A7120[3] = lbl_801A7120[3] + 1;
