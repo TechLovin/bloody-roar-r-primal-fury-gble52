@@ -205,63 +205,60 @@ u32 OSLoadFont(u8 *arg0, u8 *arg1) {
 
 #pragma pop
 u8 *OSGetFontTexel(u8 *s, u8 *image, s32 pos, s32 stride, u32 *out) {
-    extern u16 FontEncode;
     extern FontHdr2 *lbl_801FF970;
     extern u8 *lbl_801FF978;
     extern s32 lbl_801FF97C;
     u16 c = *s;
-    u8 *pal;
-    u8 *base;
-    s32 idx, page, m, cy, cx;
-    s32 oy, ox, y, x;
-    s32 temp_r0;
-    u16 var_r0;
-    if (*s == 0) {
+    u8 d;
+    u8 *src;
+    u8 *dst;
+    s32 idx;
+    s32 sheet;
+    s32 num;
+    s32 row;
+    s32 column;
+    s32 x;
+    s32 y;
+    s32 offsetSrc;
+    s32 offsetDst;
+    u8 *colorIndex;
+    u8 *imageSrc;
+    if (c == 0) {
         return s;
     }
     s++;
-    if (FontEncode > 1U) {
-        temp_r0 = *(s32 *)0x800000CC;
-        if (temp_r0 != 0) {
-            if (temp_r0 >= 0) {
-            }
-            FontEncode = 0;
-        } else {
-            if (*(u16 *)0xCC00206E & 2) {
-                var_r0 = 1;
-            } else {
-                var_r0 = 0;
-            }
-            FontEncode = var_r0;
-        }
-    }
-    if (FontEncode == 1) {
+    if (OSGetFontEncode() == 1) {
         if ((c >= 0x80 && c <= 0x9F) || (c >= 0xE0 && c <= 0xFF)) {
-            u8 d = *s;
+            d = *s;
             if ((s8)d != 0) {
                 c = (c << 8) | d;
                 s++;
             }
         }
     }
-    pal = (u8 *)lbl_801FF970 + 0x2C;
+    colorIndex = (u8 *)lbl_801FF970 + 0x2C;
     idx = GetFontCode(c);
-    page = idx / lbl_801FF97C;
-    m = idx - page * lbl_801FF97C;
-    cy = m / lbl_801FF970->w1A;
-    cx = m - cy * lbl_801FF970->w1A;
-    oy = cy * lbl_801FF970->h12;
-    ox = cx * lbl_801FF970->w10;
-    base = (u8 *)lbl_801FF970 + lbl_801FF970->w24 + ((u32)(page * lbl_801FF970->w14) >> 1);
+    sheet = idx / lbl_801FF97C;
+    num = idx - sheet * lbl_801FF97C;
+    row = num / lbl_801FF970->w1A;
+    column = num - row * lbl_801FF970->w1A;
+    row *= lbl_801FF970->h12;
+    column *= lbl_801FF970->w10;
+    imageSrc = (u8 *)lbl_801FF970 + lbl_801FF970->w24;
+    imageSrc += (sheet * lbl_801FF970->w14) >> 1;
     for (y = 0; y < lbl_801FF970->h12; y++) {
         for (x = 0; x < lbl_801FF970->w10; x++) {
-            s32 tx = ox + x;
-            s32 ty = oy + y;
-            s32 px = pos + x;
-            u8 *d = image + (y / 8) * ((stride * 4 / 8) << 5) + ((px / 8) << 5) + (y % 8) * 4 + (px % 8) / 2;
-            u8 *src = base + (((lbl_801FF970->w1E / 8) << 5) / 2) * (ty / 8) + (tx / 8) * 16 + (ty % 8) * 2 + (tx % 8) / 4;
-            u8 mask = (px % 2) ? 0x0F : 0xF0;
-            *d = *d | (pal[(*src >> (6 - (tx % 4) * 2)) & 3] & mask);
+            src = imageSrc + (((lbl_801FF970->w1E / 8) * 32) / 2) * ((row + y) / 8);
+            src += ((column + x) / 8) * 16;
+            src += ((row + y) % 8) * 2;
+            src += ((column + x) % 8) / 4;
+            offsetSrc = (column + x) % 4;
+            dst = image + (y / 8) * (((stride * 4) / 8) * 32);
+            dst += ((pos + x) / 8) * 32;
+            dst += (y % 8) * 4;
+            dst += ((pos + x) % 8) / 2;
+            offsetDst = (pos + x) % 2;
+            *dst |= colorIndex[(*src >> (6 - offsetSrc * 2)) & 3] & (offsetDst ? 0x0F : 0xF0);
         }
     }
     if (out != 0) {
