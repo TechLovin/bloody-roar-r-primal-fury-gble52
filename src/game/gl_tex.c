@@ -14,7 +14,8 @@ typedef struct GlTexImage {
     u32 tlut_fmt;
     u32 width;
     u32 height;
-    u32 unk_0x14;
+    u16 palnum;
+    u16 palflag;
     void *data[1];
 } GlTexImage;
 
@@ -56,9 +57,8 @@ void fn_8001A5DC(s32 *a, s16 b, s16 c, s16 d, s32 e) {
     fn_80008924((char *)0, a, *a);
 }
 
-void fn_8001A908(u32 **arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4) {
+void fn_8001A908(GlTexTable *table, s32 no, s32 img, s32 pal, s32 arg4) {
     extern void DCFlushRange();
-    extern void PSMTXIdentity();
     extern void GXSetVtxDesc();
     extern void GXClearVtxDesc();
     extern void GXSetVtxAttrFmt();
@@ -70,7 +70,7 @@ void fn_8001A908(u32 **arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4) {
     extern void GXInitTexObj();
     extern void GXInitTexObjCI();
     extern void GXLoadTexObj();
-    extern void GXInitTlutObj();
+    extern void GXInitTlutObj(void *, void *, u32, u16);
     extern void GXLoadTlut();
     extern void GXSetTevColorIn();
     extern void GXSetTevAlphaIn();
@@ -89,36 +89,34 @@ void fn_8001A908(u32 **arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4) {
     extern void HSD_StateInvalidate();
     extern void HSD_CObjGetViewingMtx();
     extern void *HSD_CObjGetCurrent();
-    extern void __assert();
-    extern f32 lbl_8017C480[];
+    extern GlTexData lbl_8017C480;
     extern s32 lbl_801FD9E0;
     extern char lbl_801FD9E8[];
-    extern f64 lbl_80200308, lbl_80200310, lbl_80200318;
-    extern f32 lbl_80200320;
-    char sp84[0x30];
-    char sp78[12];
-    char sp58[0x20];
-    char sp28[0x30];
-    s32 sp24;
-    f32 *t = lbl_8017C480;
-    u32 *o = arg0[arg1 + 1];
-    t[2] = lbl_80200308 * (f32)o[3] * lbl_80200310;
-    t[1] = lbl_80200308 * (f32)o[4] * lbl_80200318;
-    t[0] = -(lbl_80200308 * (f32)o[3]) * lbl_80200310;
-    t[3] = lbl_80200308 * (f32)o[4] * lbl_80200318;
-    t[6] = -(lbl_80200308 * (f32)o[3]) * lbl_80200310;
-    t[5] = lbl_80200320;
-    t[4] = lbl_80200308 * (f32)o[3] * lbl_80200310;
-    t[7] = lbl_80200320;
-    DCFlushRange(t, 0x20);
+    f32 vmtx[3][4];
+    char tlut[12];
+    char tex[0x20];
+    f32 tmtx[3][4];
+    s32 color;
+    GlTexData *data = &lbl_8017C480;
+    GlTexImage *image = table->image[no];
+
+    data->vtx[1][0] = 0.1 * (f32)image->width / 4.0;
+    data->vtx[0][1] = 0.1 * (f32)image->height / 2.0;
+    data->vtx[0][0] = -(0.1 * (f32)image->width) / 4.0;
+    data->vtx[1][1] = 0.1 * (f32)image->height / 2.0;
+    data->vtx[3][0] = -(0.1 * (f32)image->width) / 4.0;
+    data->vtx[2][1] = 0.0f;
+    data->vtx[2][0] = 0.1 * (f32)image->width / 4.0;
+    data->vtx[3][1] = 0.0f;
+    DCFlushRange(data->vtx, 0x20);
     GXInvalidateVtxCache();
-    HSD_CObjGetViewingMtx(HSD_CObjGetCurrent(), sp84);
-    GXLoadPosMtxImm(sp84, 0);
+    HSD_CObjGetViewingMtx(HSD_CObjGetCurrent(), vmtx);
+    GXLoadPosMtxImm(vmtx, 0);
     GXSetCurrentMtx(0);
     GXSetCullMode(0);
     GXClearVtxDesc();
-    GXSetArray(9, t, 8);
-    GXSetArray(0xD, t + 8, 8);
+    GXSetArray(9, data->vtx, 8);
+    GXSetArray(0xD, data->tex, 8);
     GXSetVtxDesc(9, 2);
     GXSetVtxDesc(0xD, 2);
     GXSetVtxAttrFmt(0, 9, 0, 4, 0);
@@ -132,30 +130,35 @@ void fn_8001A908(u32 **arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4) {
     GXSetTevAlphaOp(0, 0, 0, 0, 0, 0);
     GXSetTevColorIn(0, 0xF, 2, 8, 0xF);
     GXSetTevAlphaIn(0, 7, 6, 4, 7);
-    sp24 = lbl_801FD9E0;
-    GXSetTevColor(1, &sp24);
+    color = lbl_801FD9E0;
+    GXSetTevColor(1, &color);
     GXSetZMode(1, 7, 0);
-    PSMTXIdentity(sp28);
-    GXLoadTexMtxImm(sp28, 0x1E, 1);
+    PSMTXIdentity(tmtx);
+    GXLoadTexMtxImm(tmtx, 0x1E, 1);
     GXSetTexCoordGen2(0, 1, 4, 0x1E, 0, 0x7D);
-    if (o[1] < 10) {
-        if (o[1] == 7) goto bad;
-        if (o[1] < 7) {
-            if ((s32)o[1] < 0) goto bad;
-            goto small;
-        }
-        GXInitTlutObj(sp78, o[6 + o[0] + arg3], o[2], o[1] == 8 ? 0x10 : 0x100);
-        GXLoadTlut(sp78, 0);
-        GXInitTexObjCI(sp58, o[6 + arg2], (u16)o[3], (u16)o[4], o[1], 0, 0, 0, 0);
-    } else if (o[1] != 14) {
-bad:
-        __assert((char *)t + 0x2D0, 0x14A, lbl_801FD9E8);
-    } else {
-small:
-        GXInitTexObj(sp58, o[6 + arg2], (u16)o[3], (u16)o[4], 0, 0, 0);
+    switch (image->fmt) {
+    case 8:
+    case 9:
+        GXInitTlutObj(tlut, (&image->data[image->num])[pal], image->tlut_fmt, image->fmt == 8 ? 0x10 : 0x100);
+        GXLoadTlut(tlut, 0);
+        GXInitTexObjCI(tex, image->data[img], (u16)image->width, (u16)image->height, image->fmt, 0, 0, 0, 0);
+        break;
+    case 0:
+    case 1:
+    case 2:
+    case 3:
+    case 4:
+    case 5:
+    case 6:
+    case 14:
+        GXInitTexObj(tex, image->data[img], (u16)image->width, (u16)image->height, image->fmt, 0, 0, 0);
+        break;
+    default:
+        __assert(data->file, 0x14A, lbl_801FD9E8);
+        break;
     }
-    GXLoadTexObj(sp58, 0);
-    GXCallDisplayList((char *)t + 0x40, 0x20);
+    GXLoadTexObj(tex, 0);
+    GXCallDisplayList(data->dlist, 0x20);
     HSD_StateInvalidate(-1);
 }
 
