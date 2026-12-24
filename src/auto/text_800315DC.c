@@ -775,6 +775,12 @@ static inline f32 pushShare(f64 dist, f32 weight, f32 total) {
     return dist * (weight / total);
 }
 
+static inline void pushVec(BtlVec *dst, BtlVec *dir, f64 dist, f32 weight, f32 total) {
+    dst->x = dir->x * pushShare(dist, weight, total);
+    dst->y = dir->y * pushShare(dist, weight, total);
+    dst->z = dir->z * pushShare(dist, weight, total);
+}
+
 static inline s32 fn_isPaired(BtlObjC *x, BtlObjC *y) {
     s32 paired = 1;
     if (!fn_pairTest(x, y)) {
@@ -980,9 +986,9 @@ void fn_80034770(void *a_, s32 arg1) {
     f32 total;
     f32 wo;
     f32 wa;
-    BtlVec v;
-    BtlVec u;
-    BtlVec w;
+    f32 v[3];
+    f32 u[3];
+    f32 w[3];
     s32 i;
 
     o = a->other;
@@ -1024,41 +1030,41 @@ void fn_80034770(void *a_, s32 arg1) {
     total = wo + wa;
     dist = fn_80034690(a, 0);
     if (dist > 0.0f) {
-        v.x = a->pos[0] - o->pos[0];
-        v.y = a->pos[1] - o->pos[1];
-        v.z = a->pos[2] - o->pos[2];
+        v[0] = a->pos[0] - o->pos[0];
+        v[1] = a->pos[1] - o->pos[1];
+        v[2] = a->pos[2] - o->pos[2];
         if (((a->flags120 & 0x80000) || (o->flags120 & 0x80000))
-            && (0.0f != v.x || 0.0f != v.z)) {
-            v.y = 0.0f;
-            BtlVec_Normalize(&v);
-            u.x = v.x * (f32)((f64)dist * (wo / total));
-            u.y = v.y * (f32)((f64)dist * (wo / total));
-            u.z = v.z * (f32)((f64)dist * (wo / total));
-            w.x = v.x * (f32)(-(f64)dist * (wa / total));
-            w.y = v.y * (f32)(-(f64)dist * (wa / total));
-            w.z = v.z * (f32)(-(f64)dist * (wa / total));
+            && (0.0f != v[0] || 0.0f != v[2])) {
+            v[1] = 0.0f;
+            BtlVec_Normalize((BtlVec *)v);
+            u[0] = v[0] * pushShare(dist, wo, total);
+            u[1] = v[1] * pushShare(dist, wo, total);
+            u[2] = v[2] * pushShare(dist, wo, total);
+            w[0] = v[0] * pushShare(-dist, wa, total);
+            w[1] = v[1] * pushShare(-dist, wa, total);
+            w[2] = v[2] * pushShare(-dist, wa, total);
         } else {
-            v.x = F32_(*(u8 **)(*(u8 **)(a->unk108 + 0x38) + 0xA8), 0x6C);
-            v.y = 0.0f;
-            v.z = -F32_(*(u8 **)(*(u8 **)(a->unk108 + 0x38) + 0xA8), 0x4C);
+            v[0] = F32_(*(u8 **)(*(u8 **)(a->unk108 + 0x38) + 0xA8), 0x6C);
+            v[1] = 0.0f;
+            v[2] = -F32_(*(u8 **)(*(u8 **)(a->unk108 + 0x38) + 0xA8), 0x4C);
             if (a->flags124 & 0x400000) {
                 wo *= -1.0f;
             }
-            u.x = v.x * (f32)((f64)dist * (wo / total));
-            u.y = v.y * (f32)((f64)dist * (wo / total));
-            u.z = v.z * (f32)((f64)dist * (wo / total));
-            v.x = F32_(*(u8 **)(*(u8 **)(o->unk108 + 0x38) + 0xA8), 0x6C);
-            v.y = 0.0f;
-            v.z = -F32_(*(u8 **)(*(u8 **)(o->unk108 + 0x38) + 0xA8), 0x4C);
+            u[0] = v[0] * pushShare(dist, wo, total);
+            u[1] = v[1] * pushShare(dist, wo, total);
+            u[2] = v[2] * pushShare(dist, wo, total);
+            v[0] = F32_(*(u8 **)(*(u8 **)(o->unk108 + 0x38) + 0xA8), 0x6C);
+            v[1] = 0.0f;
+            v[2] = -F32_(*(u8 **)(*(u8 **)(o->unk108 + 0x38) + 0xA8), 0x4C);
             if (o->flags124 & 0x400000) {
                 wa *= -1.0f;
             }
-            w.x = v.x * (f32)((f64)dist * (wa / total));
-            w.y = v.y * (f32)((f64)dist * (wa / total));
-            w.z = v.z * (f32)((f64)dist * (wa / total));
+            w[0] = v[0] * pushShare(dist, wa, total);
+            w[1] = v[1] * pushShare(dist, wa, total);
+            w[2] = v[2] * pushShare(dist, wa, total);
         }
-        fn_800125D4(a->unk108, &u.x);
-        fn_800125D4(o->unk108, &w.x);
+        fn_800125D4(a->unk108, u);
+        fn_800125D4(o->unk108, w);
         fn_80012B20((char *)a->unk108);
         fn_80012B20((char *)o->unk108);
     }
