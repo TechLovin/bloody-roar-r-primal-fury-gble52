@@ -14,9 +14,14 @@ extern volatile GXWGPipeF GXWGFifoF : 0xCC008000;
 #define GXCol163_(R, G, B, A) do { u8 _r, _g, _b, _a; _a = (A); _b = (B); _g = (G); _r = (R); \
     GXWGFifoF.u8 = _r; GXWGFifoF.u8 = _g; GXWGFifoF.u8 = _b; GXWGFifoF.u8 = _a; } while (0)
 
-/* same as GXCol163_, locals declared in the order the inlined copy needs */
-#define GXColInl163_(R, G, B, A) do { u8 _a, _b, _g, _r; _a = (A); _b = (B); _g = (G); _r = (R); \
-    GXWGFifoF.u8 = _r; GXWGFifoF.u8 = _g; GXWGFifoF.u8 = _b; GXWGFifoF.u8 = _a; } while (0)
+static inline void GXColor4u8_163(u8 r, u8 g, u8 b, u8 a) {
+    GXWGFifoF.u8 = r;
+    GXWGFifoF.u8 = g;
+    GXWGFifoF.u8 = b;
+    GXWGFifoF.u8 = a;
+}
+
+#define GXColInl163_(R, G, B, A) GXColor4u8_163(R, G, B, A)
 
 extern void GXBegin(int, int, int);
 
@@ -98,8 +103,9 @@ void DrawRectangle(u8 *arg0, f32 x, f32 y, f32 w, f32 h) {
 }
 
 f32 DrawASCII(int ch, u8 *col, f32 px, f32 py) {
+    u8 *g;
+    int i;
     int idx;
-    s32 pad[4];
     if (ch >= '0' && ch <= '9') {
         idx = ch - '0';
     } else if (ch >= 'A' && ch <= 'Z') {
@@ -135,7 +141,13 @@ f32 DrawASCII(int ch, u8 *col, f32 px, f32 py) {
             return lbl_801FF3D8;
         }
     }
-    DrawGlyph163(idx, col, px, py);
+    g = lbl_801A7DD0[idx];
+    i = 0;
+    while (i < 41 && g[i] != 0xFF) {
+        u8 a = g[i++];
+        u8 b = g[i++];
+        DrawGlyphLine163(a, b, col, px, py);
+    }
     return lbl_801FF3D8;
 }
 
