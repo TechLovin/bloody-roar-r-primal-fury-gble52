@@ -155,6 +155,7 @@ void GXSetTexCopyDst(u16 wd, u16 ht, GXTexFmt fmt, GXBool mipmap)
     u32 cmpTiles;
     u32 peTexFmt;
     u32 peTexFmtH;
+    u32 stride;
 
     gx->cpTexZ = 0;
     peTexFmt = fmt & 0xF;
@@ -174,13 +175,15 @@ void GXSetTexCopyDst(u16 wd, u16 ht, GXTexFmt fmt, GXBool mipmap)
         break;
     }
     gx->cpTexZ = (fmt & 0x10) == 0x10;
-    peTexFmtH = (peTexFmt >> 3) & 1;
+    peTexFmtH = peTexFmt >> 3;
+    peTexFmtH &= 1;
     SET_REG_FIELD(0, gx->cpTex, 1, 3, peTexFmtH);
     peTexFmt &= 7;
     __GetImageTileCount(fmt, wd, ht, &rowTiles, &colTiles, &cmpTiles);
 
     gx->cpTexStride = 0;
-    SET_REG_FIELD(0, gx->cpTexStride, 10, 0, rowTiles * cmpTiles);
+    stride = rowTiles * cmpTiles;
+    SET_REG_FIELD(0, gx->cpTexStride, 10, 0, stride);
     SET_REG_FIELD(0, gx->cpTexStride, 8, 24, 0x4D);
     SET_REG_FIELD(0, gx->cpTex, 1, 9, mipmap);
     SET_REG_FIELD(0, gx->cpTex, 3, 4, peTexFmt);
