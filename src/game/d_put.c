@@ -104,8 +104,10 @@ static inline void *EffHeapAllocB(EffHeap *heap, u32 size) {
     u8 **curp;
     u8 *cur;
     u8 *end;
-    end = (cur = *(curp = &sEffHeap.cur)) + size;
-    if ((u32)(end - sEffHeap.base) > 0x40000) {
+    u8 *base = sEffHeap.base;
+    cur = *(curp = &sEffHeap.cur);
+    end = cur + size;
+    if ((u32)(end - base) > 0x40000) {
         return NULL;
     }
     sEffHeap.cur = end;
@@ -3976,10 +3978,11 @@ void fn_800ACF38(f32 *p, s32 arg1, s8 arg2, s8 arg3, s16 arg4, f32 a) {
 }
 
 void fn_800AD040(f32 *pos, u32 *dataA, f32 *dataB, u8 count, u32 arg4, s32 arg5, u16 flags, f32 f1, f32 f2) {
+    typedef struct { f32 u, v; } EffUV;
     extern EffList *lbl_801FF70C;
     EffNode *node;
-    u32 n;
     u32 i;
+    u32 n;
     node = (EffNode *)fn_800AB49C(7);
     if (node == NULL) {
         return;
@@ -3989,7 +3992,7 @@ void fn_800AD040(f32 *pos, u32 *dataA, f32 *dataB, u8 count, u32 arg4, s32 arg5,
     node->pos[2] = pos[2];
     if (flags & 0x200) {
         if (!(flags & 0x100)) {
-            node->dataA = (u32 *)EffHeapAllocB(&sEffHeap, (count + 2) * 4);
+            node->dataA = (u32 *)EffHeapAllocA(&sEffHeap, (count + 2) * 4);
             if (node->dataA == NULL) {
                 node->active = 0;
                 return;
@@ -4006,14 +4009,14 @@ void fn_800AD040(f32 *pos, u32 *dataA, f32 *dataB, u8 count, u32 arg4, s32 arg5,
             } else {
                 n = count + 2;
             }
-            node->dataB = (f32 *)EffHeapAllocB(&sEffHeap, n * 8);
+            node->dataB = (f32 *)EffHeapAllocA(&sEffHeap, n * sizeof(EffUV));
             if (node->dataB == NULL) {
                 node->active = 0;
                 return;
             }
             for (i = 0; i < n; i++) {
-                node->dataB[i * 2] = dataB[i * 2];
-                node->dataB[i * 2 + 1] = dataB[i * 2 + 1];
+                ((EffUV *)node->dataB)[i].u = ((EffUV *)dataB)[i].u;
+                ((EffUV *)node->dataB)[i].v = ((EffUV *)dataB)[i].v;
             }
         } else {
             node->dataB = NULL;
