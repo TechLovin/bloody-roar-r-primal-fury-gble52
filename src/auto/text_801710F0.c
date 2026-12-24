@@ -1302,6 +1302,8 @@ void fn_80174F20(u8* src, u8* dst, s32 a, s32 b) {
     s32 i;
     s32 j;
     s32 n;
+    u16 idx;
+    s16 s;
     if (a == 1) {
         for (i = 0; i < 3; i++) {
             n = src[0x34];
@@ -1314,10 +1316,6 @@ void fn_80174F20(u8* src, u8* dst, s32 a, s32 b) {
             src += 0x38;
         }
     } else {
-        HuffTree* tree;
-        s16 s;
-        s32 node;
-        u16 idx;
         {
             BitReader* r0 = (BitReader*)(src + 0x618C);
             BitReader* r1 = (BitReader*)(src + 0x61B4);
@@ -1327,43 +1325,16 @@ void fn_80174F20(u8* src, u8* dst, s32 a, s32 b) {
             for (j = 0; j < n; j++) {
                 idx = *ip++;
                 if (*(s32*)dst == 0) {
-                    BITREADER_DECODE_NODE(s, r0, tree, node);
+                    s = BitReader_Decode(r0);
                     if (s == 0) {
                         buf[idx * 2 + 1] = v;
-                        BITREADER_DECODE_NODE(*(s32*)dst, r1, tree, node);
+                        *(s32*)dst = BitReader_Decode(r1);
                     } else {
                         buf[idx * 2 + 1] = v | s;
                     }
                 } else {
                     buf[idx * 2 + 1] = v;
                     *(s32*)dst -= 1;
-                }
-            }
-        }
-        {
-            BitReader* r2 = (BitReader*)(src + 0x61A0);
-            BitReader* r3 = (BitReader*)(src + 0x61C8);
-            u8* bu = *(u8**)(dst + 0x3C);
-            u8* bv = *(u8**)(dst + 0x70);
-            u8* pl = src + 0x38;
-            n = pl[0x34];
-            ip = (u16*)(pl + 0x10);
-            for (j = 0; j < n; j++) {
-                idx = *ip++;
-                if (*(s32*)(dst + 0x34) == 0) {
-                    BITREADER_DECODE_NODE(s, r2, tree, node);
-                    if (s == 0) {
-                        bu[idx * 2 + 1] = v;
-                        bv[idx * 2 + 1] = v;
-                        BITREADER_DECODE_NODE(*(s32*)(dst + 0x34), r3, tree, node);
-                    } else {
-                        bu[idx * 2 + 1] = v | (s & 0xF);
-                        bv[idx * 2 + 1] = v | ((s >> 4) & 0xF);
-                    }
-                } else {
-                    bu[idx * 2 + 1] = v;
-                    bv[idx * 2 + 1] = v;
-                    *(s32*)(dst + 0x34) -= 1;
                 }
             }
         }
@@ -1791,15 +1762,13 @@ static inline s32 decodeUOvfSym(BitReader *r, s32 overflow) {
     return sum;
 }
 
-static inline s32 getBit(BitReader *r) {
+static inline u32 getBit(BitReader *r) {
     u32 value;
     u32 result;
     s32 bit = r->bits;
     if (bit < 0) {
-        u32 *ptr = r->ptr;
+        value = *r->ptr++;
         bit = 31;
-        r->ptr = ptr + 1;
-        value = *ptr;
         r->cache = value;
     } else {
         value = r->cache;
