@@ -624,6 +624,7 @@ s32 fn_8005CD64(u32 arg0) {
     s16 *rt = lbl_801AC6B0;
     s32 *g = (s32 *)&lbl_801AAFF8;
     PadRow *rows;
+    Unlocks12C *unlocks;
     s16 *p;
     u32 f;
     s32 i;
@@ -664,11 +665,12 @@ s32 fn_8005CD64(u32 arg0) {
         rt[17] = 0;
         break;
     case 4:
+        unlocks = (Unlocks12C *)lbl_801AA12C;
         rt[0x12] = 1;
         rt[0x13] = 1;
-        f = UNLOCKS;
         p = &rt[0x15];
         *p = 0xd;
+        f = unlocks->f24;
         if (f & 1) (*p)++;
         if (f & 2) (*p)++;
         if (f & 4) (*p)++;
@@ -2476,7 +2478,7 @@ s32 fn_80067748(void) {
     BAR_Y(9) = 0x1330000;
     BAR_Y(10) = 0x1400000;
     lbl_801FF58C = 11;
-    flags = *(u32 *)((u8 *)lbl_801AA12C + 0x2c);
+    flags = *(s32 *)((u8 *)lbl_801AA12C + 0x2c);
     if (!(flags & 1)) {
         removeMenuRow();
     }
