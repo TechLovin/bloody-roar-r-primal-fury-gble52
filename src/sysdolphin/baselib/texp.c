@@ -100,17 +100,7 @@ s32 HSD_TExpGetType(s32 *arg0) {
 }
 
 void HSD_TExpRef(s32 *arg0, u8 arg1) {
-    s32 kind;
-    if (arg0 == 0) {
-        kind = 0;
-    } else if ((u32)arg0 + 0x10000 == 0xFFFF) {
-        kind = 2;
-    } else if ((u32)arg0 + 0x10000 == 0xFFFE) {
-        kind = 3;
-    } else {
-        kind = *arg0;
-    }
-    switch (kind) {
+    switch (HSD_TExpGetType(arg0)) {
     case 1:
         if (arg1 == 1) {
             arg0[2] = arg0[2] + 1;
@@ -610,14 +600,13 @@ void HSD_TExpColorIn(s32 *arg0, s32 a1, s32 a2, s32 a3, s32 a4, s32 a5, s32 a6, 
 void HSD_TExpAlphaInSub(s32 *base, s32 type, s32 ptrv, s32 idx) {
     Owner8015 *o = (Owner8015 *)base;
     s32 *ptr = (s32 *)ptrv;
-    Slot8015 old = o->slots[idx];
     u8 *tab = (u8 *)lbl_801A77C8;
-    s32 k;
+    Slot8015 old = o->slots[idx];
+    s32 v;
 
     o->slots[idx].type = type;
     o->slots[idx].ptr = ptr;
-    KIND8015(k, ptr);
-    o->slots[idx].kind = k;
+    o->slots[idx].kind = HSD_TExpGetType(ptr);
     o->slots[idx].state = 0xFF;
     switch (type) {
     case 7:
@@ -625,8 +614,7 @@ void HSD_TExpAlphaInSub(s32 *base, s32 type, s32 ptrv, s32 idx) {
         o->slots[idx].state = 7;
         o->slots[idx].ptr = 0;
         break;
-    case 8: case 9: case 10: case 11: case 12: case 13: case 14: case 15: {
-        s32 v;
+    case 8: case 9: case 10: case 11: case 12: case 13: case 14: case 15:
         o->slots[idx].ptr = 0;
         o->slots[idx].state = 6;
         switch (type) {
@@ -646,7 +634,6 @@ void HSD_TExpAlphaInSub(s32 *base, s32 type, s32 ptrv, s32 idx) {
         }
         o->slots[idx].kind = 6;
         break;
-    }
     default:
         switch (o->slots[idx].kind) {
         case 0:
@@ -667,7 +654,19 @@ void HSD_TExpAlphaInSub(s32 *base, s32 type, s32 ptrv, s32 idx) {
             if (ok == 0) {
                 __assert(&lbl_801FF370, 0x306, tab + 0x1A0);
             }
-            REF8015(&o->slots[idx]);
+            HSD_TExpRef(o->slots[idx].ptr, o->slots[idx].type);
+            break;
+        }
+        case 4: {
+            s32 ok = ((u32)(type - 5) <= 1) ? 1 : 0;
+            if (ok == 0) {
+                __assert(&lbl_801FF370, 0x30A, tab + 0x1C0);
+            }
+            if (((u8 *)ptr)[0xC] != 6) {
+                __assert(&lbl_801FF370, 0x30B, tab + 0x1E4);
+            }
+            o->slots[idx].type = 6;
+            HSD_TExpRef(o->slots[idx].ptr, o->slots[idx].type);
             break;
         }
         case 2:
@@ -682,18 +681,6 @@ void HSD_TExpAlphaInSub(s32 *base, s32 type, s32 ptrv, s32 idx) {
             }
             o->slots[idx].state = 5;
             break;
-        case 4: {
-            s32 ok = ((u32)(type - 5) <= 1) ? 1 : 0;
-            if (ok == 0) {
-                __assert(&lbl_801FF370, 0x30A, tab + 0x1C0);
-            }
-            if (((u8 *)ptr)[0xC] != 6) {
-                __assert(&lbl_801FF370, 0x30B, tab + 0x1E4);
-            }
-            o->slots[idx].type = 6;
-            REF8015(&o->slots[idx]);
-            break;
-        }
         default:
             __assert(&lbl_801FF370, 0x318, &lbl_801FF380);
             break;
