@@ -325,14 +325,14 @@ static inline void HSD_PadADConvert(PadSlot *mp) {
 }
 
 static inline void HSD_PadScale(PadSlot *mp) {
-    mp->f20[0] = (f32)(s8)mp->b18[0] / (s8)lbl_801FB098[0x26];
-    mp->f20[1] = (f32)(s8)mp->b18[1] / (s8)lbl_801FB098[0x26];
-    mp->f20[2] = (f32)(s8)mp->b18[2] / (s8)lbl_801FB098[0x26];
-    mp->f20[3] = (f32)(s8)mp->b18[3] / (s8)lbl_801FB098[0x26];
-    mp->f20[4] = (f32)mp->b18[4] / lbl_801FB098[0x27];
-    mp->f20[5] = (f32)mp->b18[5] / lbl_801FB098[0x27];
-    mp->f20[6] = (f32)mp->b18[6] / lbl_801FB098[0x28];
-    mp->f20[7] = (f32)mp->b18[7] / lbl_801FB098[0x28];
+    mp->f20[0] = (f32)(s8)mp->b18[0] / ((PadHist150 *)lbl_801FB098)->scaleStick;
+    mp->f20[1] = (f32)(s8)mp->b18[1] / ((PadHist150 *)lbl_801FB098)->scaleStick;
+    mp->f20[2] = (f32)(s8)mp->b18[2] / ((PadHist150 *)lbl_801FB098)->scaleStick;
+    mp->f20[3] = (f32)(s8)mp->b18[3] / ((PadHist150 *)lbl_801FB098)->scaleStick;
+    mp->f20[4] = (f32)mp->b18[4] / ((PadHist150 *)lbl_801FB098)->scaleTrigger;
+    mp->f20[5] = (f32)mp->b18[5] / ((PadHist150 *)lbl_801FB098)->scaleTrigger;
+    mp->f20[6] = (f32)mp->b18[6] / ((PadHist150 *)lbl_801FB098)->scaleAnalog;
+    mp->f20[7] = (f32)mp->b18[7] / ((PadHist150 *)lbl_801FB098)->scaleAnalog;
 }
 
 #pragma push
