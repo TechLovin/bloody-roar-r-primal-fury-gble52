@@ -195,6 +195,20 @@ s32 fn_80048C78(void *a0, void *a1, s32 arg2) {
     return 0;
 }
 
+static inline u32 isLandingHit(u32 flags) {
+    return !(flags & 0x4000) && (flags & 0x8000);
+}
+
+static inline void normalizeVec(f32 *dst, f32 *src) {
+    f32 len = PSVECMag(src);
+    if (0.0f != len) {
+        f32 scale = 1.0f / len;
+        dst[0] = src[0] * scale;
+        dst[1] = src[1] * scale;
+        dst[2] = src[2] * scale;
+    }
+}
+
 s32 fn_800492D4(char *arg0, u32 arg1) {
     extern f32 lbl_80200950, lbl_80200954, lbl_80200958, lbl_8020095C, lbl_80200960, lbl_80200964, lbl_80200968;
     extern u32 lbl_8019A858[];
