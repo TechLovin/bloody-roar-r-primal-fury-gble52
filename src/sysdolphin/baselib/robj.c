@@ -843,13 +843,14 @@ static inline void *HSD_RvalueAlloc(void) {
 static inline void *loadRvalue(u32 *desc) {
     void *list = NULL;
     void **p = &list;
+    u32 *src;
 
     if (desc == NULL) {
         return NULL;
     }
-    for (; desc[1] != 0; desc += 2) {
+    for (src = desc; src[1] != 0; src += 2) {
         *p = HSD_RvalueAlloc();
-        ((u32 *)*p)[1] = desc[0];
+        ((u32 *)*p)[1] = src[0];
         p = (void **)*p;
     }
     return list;
@@ -869,17 +870,6 @@ void expLoadDesc(void **arg0, void **arg1) {
 }
 
 void bcexpLoadDesc(void *arg0, void *arg1) {
-    extern M2C_UNK __assert(M2C_UNK *, M2C_UNK, M2C_UNK *);
-    extern M2C_UNK lbl_801FF258;
-    extern M2C_UNK lbl_801FF27C;
-    extern char lbl_801FB3A4[];
-    extern void *HSD_ObjAlloc(void *);
-    void *list;
-    void **p;
-    u32 *src;
-    void *res;
-    void *n;
-    s32 pad[2];
     memset(arg0, 0, 0x10);
     if (arg1 != NULL) {
         if (*(u32 *)arg1 != 0) {
@@ -887,25 +877,7 @@ void bcexpLoadDesc(void *arg0, void *arg1) {
         } else {
             *(u32 *)arg0 = 0;
         }
-        src = *(u32 **)((char *)arg1 + 4);
-        res = NULL;
-        p = &list;
-        list = NULL;
-        if (src != NULL) {
-            while (src[1] != 0) {
-                n = HSD_ObjAlloc(lbl_801FB3A4);
-                if (n == NULL) {
-                    __assert(&lbl_801FF258, 0x485, &lbl_801FF27C);
-                }
-                memset(n, 0, 0xC);
-                *p = n;
-                ((u32 *)*p)[1] = src[0];
-                p = (void **)*p;
-                src += 2;
-            }
-            res = list;
-        }
-        *(void **)((char *)arg0 + 4) = res;
+        *(void **)((char *)arg0 + 4) = loadRvalue(*(u32 **)((char *)arg1 + 4));
         *(s32 *)((char *)arg0 + 8) = -1;
         *(u8 *)((char *)arg0 + 0xC) = 1;
     }
