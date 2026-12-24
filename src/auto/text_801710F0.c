@@ -2123,11 +2123,11 @@ static inline s32 BitReader_AddMotion(s32 mv, BitReader *r, s32 bits) {
 #pragma push
 #pragma auto_inline off
 void fn_80177004(void *arg0, s32 arg1, s32 arg2, s32 arg3) {
-    Fn176Plane planes[3];
     u8 *ctx = *(u8 **)arg0;
     s32 mvx, mvy;
     s32 ref;
     s32 x, y;
+    Fn176Plane planes[3];
 
     fn_8017399C(ctx, (void *)planes, arg1, arg2, arg3);
     fn_80176BD4(arg0, planes);
@@ -2144,7 +2144,7 @@ void fn_80177004(void *arg0, s32 arg1, s32 arg2, s32 arg3) {
                 s32 newRef = refType - 1;
                 if (newRef != ref) {
                     ref = newRef;
-                    if (ref == 0) {
+                    if (newRef == 0) {
                         MCPlanes_SetRef(planes, 0);
                     } else {
                         MCPlanes_SetRef(planes, 1);
@@ -2152,8 +2152,8 @@ void fn_80177004(void *arg0, s32 arg1, s32 arg2, s32 arg3) {
                     mvy = 0;
                     mvx = 0;
                 }
-                mvx = BitReader_AddMotion(mvx, (BitReader *)(ctx + 0x620C), ctx[ref + 0x6CD2]);
-                mvy = BitReader_AddMotion(mvy, (BitReader *)(ctx + 0x6220), ctx[ref + 0x6CD4]);
+                mvx = BitReader_AddMotion(mvx, (BitReader *)(ctx + 0x620C), (ctx + ref)[0x6CD2]);
+                mvy = BitReader_AddMotion(mvy, (BitReader *)(ctx + 0x6220), (ctx + ref)[0x6CD4]);
                 if (!((type >> 4) & 1)) {
                     fn_8017630C((void *)ctx, (void *)planes, x * 2 + mvx, y * 2 + mvy);
                 } else {
@@ -2260,6 +2260,18 @@ void fn_801774F8(Fn7F8Src *arg0, u8 *arg1) {
             p[1] = 0xFF;
             p += e->uC * 2;
         }
+    }
+}
+
+static inline void BitReader_ReadTree(BitReader *r, s32 isSigned, s32 scale) {
+    HuffTree *tree = (HuffTree *)r->tree;
+    lbl_802000E8 = isSigned;
+    lbl_802000EC = scale;
+    tree->count = 0x100;
+    if (r->unk4 != 0) {
+        tree->root = fn_801715D0((s32 *)tree, r);
+    } else {
+        tree->root = 0;
     }
 }
 
@@ -2460,8 +2472,8 @@ void fn_80178410(u8 *src, s16 *dst, s32 channels, u32 first, u32 count, u8 *stat
         }
         while (count != 0) {
             code = *src;
-            dst[1] = AdpcmDecodeSample(&st[0], code >> 4);
-            dst[0] = AdpcmDecodeSample(&st[1], code & 0xF);
+            dst[1] = AdpcmDecodeHigh(&st[0], code);
+            dst[0] = AdpcmDecodeLow(&st[1], code);
             src++;
             dst += 2;
             if (dst >= end) dst = buf;
@@ -2486,12 +2498,12 @@ void fn_80178410(u8 *src, s16 *dst, s32 channels, u32 first, u32 count, u8 *stat
         count--;
     }
     while (count != 0) {
-        sample = AdpcmDecodeSample(st, ((u32)st >> 4) & 0xF);
+        sample = AdpcmDecodeHigh(st, (u32)st);
         dst[1] = sample;
         dst[0] = sample;
         dst += 2;
         if (dst >= end) dst = buf;
-        sample = AdpcmDecodeSample(st, (u32)st & 0xF);
+        sample = AdpcmDecodeLow(st, (u32)st);
         src++;
         dst[3] = sample;
         dst[2] = sample;
