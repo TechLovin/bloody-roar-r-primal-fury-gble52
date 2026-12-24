@@ -187,6 +187,15 @@ static inline s32 editIsCurrent(u8 *arg0) {
     return 0;
 }
 
+static inline s32 editIsSelected(u8 *arg0) {
+    u8 *p = *(u8 **)(*(u8 **)(arg0 + 0x10) + 0x38);
+    if ((editState.fC & 1) && p != 0 && editState.f8 == *(s32 *)(p + 4)
+        && ((editState.fC & 0x20) || *(s32 *)(p + 0x230) == editState.f10)) {
+        return 1;
+    }
+    return 0;
+}
+
 static inline s32 editFindEntry(u32 *arg0) {
     extern s32 lbl_801FDE9C;
     s32 i;
@@ -1221,7 +1230,6 @@ void fn_80028448(u8 *arg0, void *arg1, f32 *arg2) {
 }
 
 void fn_800288C4(u8 *arg0, void *arg1, u32 *arg2) {
-    extern St80026 lbl_801AB6B0;
     extern char lbl_8017D658[];
     extern char lbl_801FDEA8;
     extern char lbl_801FDEC4;
@@ -1231,7 +1239,6 @@ void fn_800288C4(u8 *arg0, void *arg1, u32 *arg2) {
     extern s32 fn_80026218(u32);
     extern int sprintf(char *, char *, ...);
     char *f;
-    St80026 *s;
     s32 *tmp;
     s32 gap;
     s32 orig[4];
@@ -1239,17 +1246,16 @@ void fn_800288C4(u8 *arg0, void *arg1, u32 *arg2) {
     char buf[0x80];
     s32 pad[8];
     s32 r;
-    s32 *fl;
     u8 *e;
     u32 *in10;
     s32 *vp;
     s32 sel;
     s32 i;
+    s32 *fl;
 
-    s = &lbl_801AB6B0;
-    fl = &s->fC;
+    fl = &lbl_801AB6B0.fC;
     f = lbl_8017D658;
-    if (isCurrent80026(s, arg0)) {
+    if (editIsCurrent(arg0)) {
         arg2 = fn_8006CC18(arg0, arg1, &tmp, arg2);
         v[0] = (s16)(arg2[0] >> 16);
         v[1] = (s16)arg2[0];
@@ -1258,10 +1264,10 @@ void fn_800288C4(u8 *arg0, void *arg1, u32 *arg2) {
         fn_800263C0();
         if (*fl & 0x30) {
             sprintf(buf, f + 0x500, v[0], v[1], v[2], v[3]);
-            appendText80026(s, buf);
+            editAppendText(buf);
             return;
         }
-        r = searchEntry80026(s, arg2);
+        r = editFindEntry(arg2);
         if (r != 0) {
             if (r > 0) {
                 sprintf(buf, f + 0x524, v[0], v[1], v[2], v[3]);
@@ -1273,9 +1279,9 @@ void fn_800288C4(u8 *arg0, void *arg1, u32 *arg2) {
             orig[2] = v[2];
             orig[3] = v[3];
             sel = 0;
-            e = (u8 *)s + fn_80026218((u32)arg2);
+            e = (u8 *)&lbl_801AB6B0 + fn_80026218((u32)arg2);
             in10 = &lbl_801A8C34[10];
-            while (chk80029284(s, in10)) {
+            while (editIsOpen(in10)) {
                 fn_8000885C(0x10, 0x60, 0);
                 fn_80008910(lbl_80200420, lbl_80200424);
                 fn_800088F4(0xFF, 0xFF, 0xFF, 0xFF);
