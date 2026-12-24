@@ -34,7 +34,30 @@ extern void fn_800A76F0(s16, s16);
 extern void fn_800A73DC(u32);
 extern void fn_800A6B0C(u32);
 typedef struct Fn50F90Ent { u8 pad0[0x20]; u32 unk20; u32 unk24; u32 unk28; u8 pad2C[0x14]; } Fn50F90Ent;
-typedef struct Fn50F90Obj { u8 pad0[0x10]; s32 unk10; u8 pad14[0xC]; s32 unk20; u8 pad24[0x10]; s32 unk34; u32 flags[4]; s32 unk48[4]; s32 unk58[4]; } Fn50F90Obj;
+typedef struct Fn50F90Obj {
+    u32 unk0;
+    u8 pad4[0xC];
+    s32 unk10;
+    u8 pad14[4];
+    u32 *unk18;
+    u8 pad1C[4];
+    s32 unk20;
+    u8 pad24[0x10];
+    s32 unk34;
+    u32 flags[4];
+    s32 unk48[4];
+    s32 unk58[4];
+    s32 unk68[4];
+    s32 unk78[4];
+    s32 unk88[4][9];
+    s32 unk118[4][9];
+} Fn50F90Obj;
+typedef struct SelectSave {
+    s32 unk0[4];
+    s32 unk10[4];
+    s32 unk20[4][9];
+    s32 unkB0[4][9];
+} SelectSave;
 typedef struct SelectSource {
     u8 pad_0[0x18];
     u32 *unk_18;
