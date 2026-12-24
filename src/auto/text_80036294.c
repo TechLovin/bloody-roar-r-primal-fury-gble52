@@ -81,11 +81,8 @@ static inline void drainGauge(u8 *arg0, s32 arg1) {
     }
 }
 
-static inline s32 clampPower(s32 power) {
-    if (power > 0xFF) {
-        power = 0xFF;
-    }
-    return power;
+static inline s32 clampMax(s32 value, s32 max) {
+    return value > max ? max : value;
 }
 
 static inline s32 hasGauge(u8 *arg0) {
@@ -165,7 +162,7 @@ s32 fn_80036564(u8 *arg0, s32 arg1) {
                 *(s32 *)(arg0 + 0x25C) = -*(s32 *)(arg0 + 0x254);
                 *(s32 *)(arg0 + 0x254) = 0;
             } else if (*(s32 *)(arg0 + 0x254) != 0) {
-                fn_8001B7A0(arg0, 0, healPower(*(s32 *)(arg0 + 0x254)) / 10 + 10);
+                fn_8001B7A0(arg0, 0, clampPower(*(s32 *)(arg0 + 0x254) * 4 + 0x40) / 10 + 10);
                 *(s32 *)(arg0 + 0x240) = *(s32 *)(arg0 + 0x240) + *(s32 *)(arg0 + 0x254);
                 *(s32 *)(arg0 + 0x244) = *(s32 *)(arg0 + 0x244) + (*(s32 *)(arg0 + 0x254) * 0x3C) / 100;
                 if (*(s32 *)(arg0 + 0x244) > *(s32 *)(arg0 + 0x250)) {
