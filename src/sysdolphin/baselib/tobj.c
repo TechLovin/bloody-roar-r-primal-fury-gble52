@@ -481,8 +481,8 @@ void HSD_TObjSetupTextureCoordGen(N8013A6DC *p) {
     extern void GXSetTexCoordGen2(s32, s32, s32, s32, s32, s32);
     extern s32 HSD_TexCoordID2TexGenSrc(u32);
     extern s32 HSD_LObjGetLightMaskDiffuse(void);
-    extern s32 lbl_801A560C[];
-    s32 *tbl = lbl_801A560C;
+    static s32 bump_func[8] = { 2, 3, 4, 5, 6, 7, 8, 9 };
+    s32 *tbl = bump_func;
     N8013A6DC *cur = p;
     s32 i;
     for (; cur != 0; cur = cur->next) {
