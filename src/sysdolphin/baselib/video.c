@@ -314,7 +314,7 @@ void HSD_VICopyEFB2XFBPtr(void *arg, s32 b, s32 mode) {
         GXCopyDisp((s32)lbl_801F9AA0, 1);
         break;
     default:
-        HSD_Panic(&lbl_801FF228, 0x209, lbl_801A6BEC);
+        HSD_Panic("video.c", 0x209, "unexpected type of render pass.\n");
         break;
     }
     GXPixModeSync();
