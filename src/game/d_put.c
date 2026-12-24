@@ -4464,7 +4464,8 @@ void fn_800AE328(u8 *arg0, void *arg1) {
     GXBegin(0xA0, 0, arg0[0x24] + 2);
     for (i = 0; i < arg0[0x24] + 2; i++) {
         if (i != 0) {
-            GXPosition3f32_(*(f32 *)(arg0 + 0x1C) * sinDeg(f), *(f32 *)(arg0 + 0x1C) * cosDeg(f), 0.0f);
+            f32 y = cosDeg(f);
+            GXPosition3f32_(*(f32 *)(arg0 + 0x1C) * sinDeg(f), *(f32 *)(arg0 + 0x1C) * y, 0.0f);
             f += step;
             if (f >= 360.0f) {
                 f -= 360.0f;
@@ -4479,8 +4480,9 @@ void fn_800AE328(u8 *arg0, void *arg1) {
         }
         if (*(u16 *)(arg0 + 4) & 0x400) {
             if (i != 0) {
-                u = a * sinDeg(g);
-                v = b * cosDeg(g);
+                s32 k = ((s32)(182.04445f * (s32)g) + 2) >> 2;
+                u = a * lbl_801FF46C[k & 0x3FFF];
+                v = b * lbl_801FF46C[(k + 0x1000) & 0x3FFF];
                 g += step;
                 if (g >= 360.0f) {
                     g -= 360.0f;
