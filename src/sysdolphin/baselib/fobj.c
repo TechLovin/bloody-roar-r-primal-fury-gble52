@@ -39,8 +39,6 @@ extern void HSD_FObjInterpretAnimAll(void *, s32, s32, f32);
 extern void __assert(void *, int, void *);
 void *HSD_ObjAlloc(void *);
 extern s32 HSD_AObjLoadDesc(s32);
-typedef struct CpySrc { struct CpySrc *child; s32 f4; f32 f8; u8 c, d, e, padF; s32 f10; } CpySrc;
-typedef struct CpyDst { struct CpyDst *child; s32 pad4; s32 f8; s32 fC; u8 f10; u8 pad11[2]; u8 f13, f14, f15; u8 pad16[2]; s16 f18; } CpyDst;
 extern void *HSD_FObjAlloc(void);
 void __assert(void *, int, void *);
 void HSD_AObjRemove(void *);
