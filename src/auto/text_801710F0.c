@@ -1771,8 +1771,7 @@ static inline void RawBlock(BasisCtx *ctx, u8 *dst, s32 stride, s32 plane) {
     dst[3] = table[((sum[n + 3] + dc) >> shift) + 0x80];
 
 /* 4x4 block made of one basis from the nest */
-static inline void SingleBasisBlock(BasisCtx *ctx, u8 *dst, s32 stride, u8 value, s32 plane) {
-    u8 *table = lbl_801FCE08;
+static inline void SingleBasisBlock(BasisCtx *ctx, u8 *table, u8 *dst, s32 stride, u8 value, s32 plane) {
     s32 sum[16];
     s32 dc;
     u8 shift = ctx->dcShift;
@@ -1828,6 +1827,7 @@ static inline void PutBasisBlock(u8 *dst, s32 stride, s32 *sum, s32 dc, s32 shif
 }
 
 void fn_80176504(BasisCtx *ctx, In34 *mcplanes) {
+    u8 *table = lbl_801FCE08;
     s32 plane;
 
     for (plane = 0; plane < 3; plane++) {
@@ -1852,11 +1852,31 @@ void fn_80176504(BasisCtx *ctx, In34 *mcplanes) {
                 u8 bottom = blocks[idx + line].type & 0x77 ? value : blocks[idx + line].value;
                 WeightedBlock(dst, stride, value, top, bottom, left, right);
             } else if (type == 1) {
-                SingleBasisBlock(ctx, dst, stride, block->value, plane);
+                s32 sum[16];
+                u8 value = block->value;
+                u8 shift = ctx->dcShift;
+                s32 dc = (value << shift) - fn_80172448(ctx, sum, ctx->nest, ctx->nestStride, plane);
+                PUT_BASIS_ROW(0)
+                dst += stride;
+                PUT_BASIS_ROW(4)
+                dst += stride;
+                PUT_BASIS_ROW(8)
+                dst += stride;
+                PUT_BASIS_ROW(12)
             } else if (type == 6) {
                 RawBlock(ctx, dst, stride, plane);
             } else {
-                MultiBasisBlock(ctx, dst, stride, block->value, type, plane);
+                s32 sum[16];
+                u8 value = block->value;
+                u8 shift = ctx->dcShift;
+                s32 dc = (value << shift) - fn_80172B8C((u8 *)ctx, sum, type, ctx->nest, ctx->nestStride, plane);
+                PUT_BASIS_ROW(0)
+                dst += stride;
+                PUT_BASIS_ROW(4)
+                dst += stride;
+                PUT_BASIS_ROW(8)
+                dst += stride;
+                PUT_BASIS_ROW(12)
             }
         }
     }
