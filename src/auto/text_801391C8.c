@@ -513,12 +513,6 @@ typedef struct RelocEnt {
     u16 unk16;
     u32 slots[1];
 } RelocEnt;
-static inline void relocWords80165148(u8 *base, s32 count) {
-    s32 i;
-    for (i = 0; i < count; i++) {
-        ((u32 *)base)[i + 2] += (u32)base;
-    }
-}
 typedef struct VtxFmt478C4 {
     int pad0;
     int idxType;
@@ -21712,9 +21706,7 @@ void fn_80165148(u8 *arg0, s32 *arg1, s32 *arg2) {
         tbl = (u32 *)(arg0 + 8);
         end = *(s32 *)(arg0 + 4);
         start = 0;
-        for (i = 0; i < end; i++) {
-            ((u32 *)arg0)[i + 2] += (u32)arg0;
-        }
+        relocWords80165148(arg0, end);
         break;
     case 0x40:
     case 0x41:
