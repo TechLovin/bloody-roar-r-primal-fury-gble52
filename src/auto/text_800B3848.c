@@ -902,6 +902,16 @@ static inline void angleToDir(f32 *out, s32 a, s32 b) {
     out[2] = sa * sb;
 }
 
+static inline void angleToDirTbl(f32 *out, f32 *tbl, s32 a, s32 b) {
+    f32 sa = tbl[a & 0x3FFF];
+    f32 ca = tbl[(a + 0x1000) & 0x3FFF];
+    f32 cb = tbl[(b + 0x1000) & 0x3FFF];
+    f32 sb = tbl[b & 0x3FFF];
+    out[0] = ca;
+    out[1] = sa * cb;
+    out[2] = sa * sb;
+}
+
 static inline f32 sqrtf_800B86AC(f32 x) {
     extern f32 lbl_802011F8;
     extern f64 lbl_80201290;
@@ -947,10 +957,6 @@ void fn_800B86AC(char *arg0, char *arg1, s32 arg2, f32 *arg3) {
     u32 flags;
     s32 a;
     s32 b;
-    f32 dy;
-    f32 sb;
-    f32 ca;
-    f32 sa;
 
     if (*(u32 *)(arg0 + 0x104) != 0 && (*(u32 *)(arg1 + 4) & 0x40000000)) {
         flags = *(u32 *)(lbl_801FF778 + 0x120);
@@ -990,13 +996,7 @@ void fn_800B86AC(char *arg0, char *arg1, s32 arg2, f32 *arg3) {
                     yi = (s32)(lbl_8020128C * v[1]);
                     a = (xi + 2) >> 2;
                     b = (yi + 2) >> 2;
-                    sa = lbl_801FF46C[a & 0x3FFF];
-                    ca = lbl_801FF46C[(a + 0x1000) & 0x3FFF];
-                    dy = sa * lbl_801FF46C[(b + 0x1000) & 0x3FFF];
-                    sb = lbl_801FF46C[b & 0x3FFF];
-                    w[0] = ca;
-                    w[1] = dy;
-                    w[2] = sa * sb;
+                    angleToDir(w, a, b);
                     w[3] = v[3];
                     fn_800B0BC8(w, m, w);
                     w[0] *= k;
