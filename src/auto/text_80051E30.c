@@ -1546,7 +1546,7 @@ static inline void moveLeftIcon(Par57A80 *par, Vec5664C *ring, s32 idx, s32 n) {
     }
     icon->unk108.y = ring[n].y;
     icon->unk108.z = ring[n].z;
-    icon->unk60 = ((Ring5664C *)lbl_801AC170)->colors[n];
+    icon->unk60 = lbl_801AC660[n];
     icon->unk24 = icon->unk28 = 10;
     icon->unk8 |= 0x1004;
 }
