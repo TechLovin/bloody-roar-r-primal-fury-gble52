@@ -777,43 +777,35 @@ s32 AssignColorKonst(CC78Obj *obj, s32 idx, CC78Pairs *pairs) {
     return -1;
 }
 
-s32 AssignAlphaKonst(E98Obj *p, s32 idx, E98Q *q) {
+s32 AssignAlphaKonst(E98Obj *p, s32 idx, CC78Pairs *pairs) {
     E98T *t = (E98T *)lbl_801A77C8;
-    s32 off = idx * 8;
-    E98Slot *s = (E98Slot *)((u8 *)p + off);
-    E98Ent *e = s->e;
-    u8 a = e->a;
+    E98Ent *e = p->s[idx].e;
     s32 i;
-    if (a != 0xFF) {
-        if (a >= 4) {
-            return -1;
-        }
-        p->v = t->t[a][e->b];
-        s->a = 6;
-        s->b = 6;
+    if (e->a != 0xFF) {
+        if (e->a >= 4) return -1;
+        p->v = t->t[e->a][e->b];
+        p->s[idx].a = 6;
+        p->s[idx].b = 6;
         return 0;
     }
     for (i = 1; i < 4; i++) {
-        if (q->c[i][1] == 0) {
-            q->c[i][1] = 1;
+        if (pairs->p[i].flag == 0) {
+            pairs->p[i].flag = 1;
             e->a = i;
             e->b = 3;
             p->v = t->t[e->a][e->b];
-            ((E98Slot *)((u8 *)p + off))->a = 6;
-            ((E98Slot *)((u8 *)p + off))->b = 6;
+            p->s[idx].a = 6;
+            p->s[idx].b = 6;
             return 0;
         }
     }
     for (i = 0; i < 4; i++) {
-        if (q->c[i][0] < 3) {
-            u8 n;
+        if (pairs->p[i].cnt < 3) {
             e->a = i;
-            n = q->c[i][0];
-            q->c[i][0] = n + 1;
-            e->b = n;
+            e->b = pairs->p[i].cnt++;
             p->v = t->t[e->a][e->b];
-            ((E98Slot *)((u8 *)p + off))->a = 6;
-            ((E98Slot *)((u8 *)p + off))->b = 6;
+            p->s[idx].a = 6;
+            p->s[idx].b = 6;
             return 0;
         }
     }
