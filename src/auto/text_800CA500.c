@@ -1784,7 +1784,7 @@ typedef struct D8Fighter {
     s32 unk280;
 } D8Fighter;
 
-static inline void d8_hit_init(D8Hit *hit, f32 (*mtx)[4], s32 size) {
+static inline void d8_hit_clear(D8Hit *hit) {
     hit->unk8 = 0;
     hit->mtx = NULL;
     hit->unkC = 0;
@@ -1792,6 +1792,9 @@ static inline void d8_hit_init(D8Hit *hit, f32 (*mtx)[4], s32 size) {
     hit->unk10.y = 0.0f;
     hit->unk10.z = 0.0f;
     hit->flags = 4;
+}
+
+static inline void d8_hit_set(D8Hit *hit, f32 (*mtx)[4], s32 size) {
     if (0.0f == (f32)size) {
         hit->flags |= 0x400;
     }
