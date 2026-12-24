@@ -73,8 +73,8 @@ void fn_80036294(u8 *arg0, s32 arg1) {
 static inline void drainGauge(u8 *arg0, s32 arg1) {
     s32 cur = *(s32 *)(arg0 + 0x260);
     if (cur >= 0 && (*(s32 *)((u8 *)&lbl_801AAFF8 + 0x68C) == 0 || !(*(u32 *)((u8 *)lbl_801AA12C + 0x54) & 0x3000))) {
-        s32 v;
-        if ((v = (s32)((f32)cur + (f32)arg1)) < 0) {
+        s32 v = (s32)((f32)cur + (f32)arg1);
+        if ((s32)((f32)cur + (f32)arg1) < 0) {
             v = -1;
         }
         *(s32 *)(arg0 + 0x260) = v;
@@ -166,7 +166,11 @@ s32 fn_80036564(u8 *arg0, s32 arg1) {
                 *(s32 *)(arg0 + 0x25C) = -*(s32 *)(arg0 + 0x254);
                 *(s32 *)(arg0 + 0x254) = 0;
             } else if (*(s32 *)(arg0 + 0x254) != 0) {
-                fn_8001B7A0(arg0, 0, clampMax(*(s32 *)(arg0 + 0x254) * 4 + 0x40, 0xFF) / 10 + 10);
+                s32 w;
+                if ((w = *(s32 *)(arg0 + 0x254) * 4 + 0x40) > 0xFF) {
+                    w = 0xFF;
+                }
+                fn_8001B7A0(arg0, 0, w / 10 + 10);
                 *(s32 *)(arg0 + 0x240) = *(s32 *)(arg0 + 0x240) + *(s32 *)(arg0 + 0x254);
                 *(s32 *)(arg0 + 0x244) = *(s32 *)(arg0 + 0x244) + (*(s32 *)(arg0 + 0x254) * 0x3C) / 100;
                 if (*(s32 *)(arg0 + 0x244) > *(s32 *)(arg0 + 0x250)) {
