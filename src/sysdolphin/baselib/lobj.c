@@ -845,45 +845,8 @@ void HSD_LObjSetCurrentAll(void *arg0) {
     HSD_LObjAddCurrent(arg0);
 }
 void fn_80141BF4(void *arg0) {
-    extern LNode14167C *lbl_801FFEE4;
-    extern LNode14167C *HSD_SListRemove(LNode14167C *);
-    extern s32 lbl_801FFEE8;
-    LNode14179C *q;
-    s32 pad[2];
-    s32 r;
-    register u16 v;
-    Obj14167C *obj;
-    u16 *cp;
-    int i;
-    for (i = 0; i < 9; i++) {
-        lbl_801F99D0[i] = 0;
-    }
-    lbl_801FFEE8 = 0;
-    while (lbl_801FFEE4) {
-        if ((obj = (Obj14167C *)lbl_801FFEE4->data) != NULL) {
-            cp = &obj->cnt;
-            v = *cp;
-            r = (v == 0xFFFF);
-            switch (r) {
-            case 0:
-                *cp = v - 1;
-                r = (v == 0);
-                break;
-            default:
-                break;
-            }
-            if (r != 0) {
-                if (obj != NULL) {
-                    (*(void (**)(void *))((u8 *)obj->vt + 0x30))(obj);
-                    (*(void (**)(void *))((u8 *)obj->vt + 0x34))(obj);
-                }
-            }
-        }
-        lbl_801FFEE4 = HSD_SListRemove(lbl_801FFEE4);
-    }
-    for (q = arg0; q != 0; q = q->next) {
-        HSD_LObjAddCurrent(q);
-    }
+    delete_current_all(NULL);
+    fn_8014179C(arg0);
 }
 void *HSD_LObjGetCurrentByType(u32 arg0) {
     extern LNode141D4C *lbl_801FFEE4;
