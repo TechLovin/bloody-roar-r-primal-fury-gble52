@@ -37,7 +37,6 @@ extern void __assert(void *, int, void *);
 typedef struct { u8 pad[0xE]; u8 a; u8 b; } E98Ent;
 typedef struct { u8 a; u8 pad; u8 b; u8 pad2; E98Ent *e; } E98Slot;
 typedef struct { u8 pad[0x21]; u8 v; u8 pad2[0x22]; E98Slot s[1]; } E98Obj;
-typedef struct { u8 pad[0xC]; u8 c[4][2]; } E98Q;
 typedef struct { u8 pad[0x29C]; u32 t[4][4]; } E98T;
 typedef struct Pair5CA4C { u8 pad0[0xC]; struct { u8 a; u8 b; } e[8]; } Pair5CA4C;
 void __assert(void *, int, void *);
