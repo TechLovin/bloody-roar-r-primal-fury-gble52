@@ -1084,7 +1084,7 @@ static inline void debugCam_roll(DebugCam *cam, f32 amount) {
 }
 
 /* Move the eye and the interest parallel to the screen. */
-static inline void debugCam_pan(DebugCam *cam, f32 dx, f32 dy) {
+static inline void debugCam_track(DebugCam *cam, f32 dx, f32 dy) {
     void PSVECAdd(void *, void *, void *);
     f32 tanf(f32);
     V3_92294 right;
