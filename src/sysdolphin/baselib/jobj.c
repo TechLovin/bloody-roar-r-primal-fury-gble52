@@ -1433,6 +1433,71 @@ s32 HSD_JObjGetCurrent(void) {
     return lbl_801FFF3C;
 }
 
+typedef struct IKJObj {
+    u8 pad0[8];
+    struct IKJObj *next;
+    struct IKJObj *parent;
+    struct IKJObj *child;
+    u32 flags;
+    u8 pad18[0x20];
+    V3_8014D028 position;
+    f32 mtx[3][4];
+    V3_8014D028 *scl;
+    u8 pad78[8];
+    void *robj;
+} IKJObj;
+
+typedef struct IKRObj {
+    void *next;
+    u32 flags;
+    f32 value;
+} IKRObj;
+
+static inline IKJObj *jobj_get_effector(IKJObj *jobj) {
+    IKJObj *child;
+    for (child = jobj->child; child != NULL; child = child->next) {
+        if ((child->flags & 0x600000) == 0x600000) {
+            return child;
+        }
+    }
+    return NULL;
+}
+
+static inline IKJObj *jobj_get_effector_checked(IKJObj *jobj) {
+    IKJObj *eff = jobj_get_effector(jobj);
+    if (eff == NULL) {
+        __assert(&lbl_801FF158, 0x805, &lbl_801FF174);
+    }
+    if (HSD_RObjGetByType(eff->robj, 0x10000000, 1) != NULL) {
+        return eff;
+    }
+    return NULL;
+}
+
+static inline void mtx_get_column(f32 (*mtx)[4], int col, V3_8014D028 *v) {
+    v->x = mtx[0][col];
+    v->y = mtx[1][col];
+    v->z = mtx[2][col];
+}
+
+static inline f32 ik_sqrtf(f32 x) {
+    volatile f32 y;
+    if (x > lbl_80201BD8) {
+        f64 guess = __frsqrte((f64) x);
+        guess = lbl_80201BF0 * guess * (lbl_80201C08 - guess * guess * x);
+        guess = lbl_80201BF0 * guess * (lbl_80201C08 - guess * guess * x);
+        guess = lbl_80201BF0 * guess * (lbl_80201C08 - guess * guess * x);
+        y = (f32) (x * guess);
+        return y;
+    }
+    return x;
+}
+
+static inline void vec_normalize(V3_8014D028 *src, V3_8014D028 *dst) {
+    f32 mag = ik_sqrtf(lbl_80201BE8 / (lbl_80201C04 + PSVECDotProduct(src, src)));
+    PSVECScale(src, dst, mag);
+}
+
 void resolveIKJoint1(void *arg0) {
     extern void PSMTXMultVec(void *, void *, void *);
     extern void PSVECAdd(void *, void *, void *);
