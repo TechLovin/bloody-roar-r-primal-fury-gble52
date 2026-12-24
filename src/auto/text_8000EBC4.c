@@ -309,6 +309,30 @@ s32 fn_8000F2E0(u8 *name) {
     return 0;
 }
 
+static inline PEnt *findEntry(const char *name) {
+    PNode *n = lbl_801AA428.unk14;
+    PEnt *e;
+    while ((u32)(e = (PEnt *)n->item) != 1) {
+        if (fn_8000F288(e->name, (s32)name) == 0) {
+            return e;
+        }
+        n = n->next;
+    }
+    return NULL;
+}
+
+static inline void setExtension(char *path, const char *name, char *newExt) {
+    extern char *strchr(const char *, int);
+    extern void strcat(void *, void *);
+    char *ext;
+    strcpy(path, (u32 *)name);
+    ext = strchr(path, '.');
+    if (ext != NULL && *ext == '.') {
+        *ext = 0;
+    }
+    strcat(path, newExt);
+}
+
 void *fn_8000F478(s32 arg0, s32 flags) {
     extern char *strchr(const char *, int);
     extern void strcat(void *, void *);
