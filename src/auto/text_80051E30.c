@@ -1197,7 +1197,7 @@ s32 fn_80055908(u8 *arg0, u8 *arg1, s32 arg2) {
         fn_8008F5E8(0x300, 1, 0x7F00, 0);
         *(s32 *)(arg1 + 0x14C) = 0;
         fn_80059F38(arg0, arg1, arg2);
-        fn_80054CF8(arg0, arg1, 0x14);
+        fn_80054CF8(arg0, (MenuSprites *)arg1, 0x14);
         return 1;
     }
 end:
