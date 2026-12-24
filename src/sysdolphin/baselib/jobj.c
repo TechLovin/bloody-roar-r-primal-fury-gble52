@@ -1477,19 +1477,6 @@ static inline void mtx_get_column(f32 (*mtx)[4], int col, V3_8014D028 *v) {
     v->z = mtx[2][col];
 }
 
-static inline f32 ik_sqrtf(f32 x) {
-    volatile f32 y;
-    if (x > lbl_80201BD8) {
-        f64 guess = __frsqrte((f64) x);
-        guess = lbl_80201BF0 * guess * (lbl_80201C08 - guess * guess * x);
-        guess = lbl_80201BF0 * guess * (lbl_80201C08 - guess * guess * x);
-        guess = lbl_80201BF0 * guess * (lbl_80201C08 - guess * guess * x);
-        y = (f32) (x * guess);
-        x = y;
-    }
-    return x;
-}
-
 static inline f32 ik_rsqrtf(f32 x) {
     volatile f32 y;
     x = lbl_80201BE8 / (lbl_80201C04 + x);
