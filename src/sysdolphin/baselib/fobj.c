@@ -451,35 +451,20 @@ void HSD_FObjInterpretAnimAll(void *arg0, s32 arg1, s32 arg2, f32 farg0) {
         HSD_FObjInterpretAnim(p, arg1, arg2, farg0);
     }
 }
-CpyDst *HSD_FObjLoadDesc(CpySrc *src) {
-    CpyDst *dst;
-    CpyDst *child;
-    CpySrc *sc;
-    if (src != NULL) {
-        dst = HSD_FObjAlloc();
-        sc = src->child;
-        if (sc != NULL) {
-            child = HSD_FObjAlloc();
-            child->child = HSD_FObjLoadDesc(sc->child);
-            child->f18 = (s16)sc->f8;
-            child->f13 = sc->c;
-            child->f14 = sc->d;
-            child->f15 = sc->e;
-            child->f8 = sc->f10;
-            child->fC = sc->f4;
-            child->f10 = 0;
-        } else {
-            child = NULL;
-        }
-        dst->child = child;
-        dst->f18 = (s16)src->f8;
-        dst->f13 = src->c;
-        dst->f14 = src->d;
-        dst->f15 = src->e;
-        dst->f8 = src->f10;
-        dst->fC = src->f4;
-        dst->f10 = 0;
-        return dst;
+HSD_FObj *HSD_FObjLoadDesc(HSD_FObjDesc *desc) {
+    HSD_FObj *fobj;
+
+    if (desc != NULL) {
+        fobj = HSD_FObjAlloc();
+        fobj->next = HSD_FObjLoadDesc(desc->next);
+        fobj->startframe = (s16)desc->startframe;
+        fobj->obj_type = desc->obj_type;
+        fobj->frac_value = desc->frac_value;
+        fobj->frac_slope = desc->frac_slope;
+        fobj->ad_head = desc->ad;
+        fobj->length = desc->length;
+        fobj->flags = 0;
+        return fobj;
     }
     return NULL;
 }
