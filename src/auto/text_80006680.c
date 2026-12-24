@@ -24640,13 +24640,11 @@ void fn_80035CF0(u8 *arg0) {
     extern f32 fn_800B0B30(u32, f32);
     extern f32 lbl_80200584;
     extern f32 lbl_80200588;
-    extern f64 lbl_802005A0;
     extern f32 lbl_802005E8;
     extern f32 lbl_80200604;
     extern f32 lbl_80200608;
     extern f32 lbl_8020060C;
     extern f32 lbl_80200610;
-    extern f64 lbl_80200618;
     extern f32 lbl_80200620;
     u8 sp70[0x30];
     u8 sp40[0x30];
@@ -24687,8 +24685,8 @@ void fn_80035CF0(u8 *arg0) {
             fn_800B0AE8(sp70, sp10);
             fn_800AF6D4(0, sp40, (void *)0xFF00C8, lbl_80200610, lbl_802005E8);
             {
-                f32 x = (f32)(lbl_802005A0 * (f32)*(s32 *)(arg0 + 0x27C) + lbl_80200618);
-                f32 y = (f32)(lbl_802005A0 * (f32)*(s32 *)(arg0 + 0x284) + lbl_80200618);
+                f32 x = (f32)(0.1 * (f32)*(s32 *)(arg0 + 0x27C) + 5.0);
+                f32 y = (f32)(0.1 * (f32)*(s32 *)(arg0 + 0x284) + 5.0);
                 fn_800AF7A8(0, sp10, (void *)0xFF00C8, x, lbl_80200584);
                 fn_800AF7A8(0, sp10, (void *)0xFFC8, y, lbl_80200588);
             }
