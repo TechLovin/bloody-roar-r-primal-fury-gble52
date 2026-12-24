@@ -371,7 +371,6 @@ typedef struct HuffTree {
 static inline s32 BitReader_GetBit(BitReader *r) {
     s32 n = r->bits;
     u32 v;
-    u32 bit;
     if (n < 0) {
         u32 *p = r->ptr;
         n = 31;
@@ -381,9 +380,9 @@ static inline s32 BitReader_GetBit(BitReader *r) {
     } else {
         v = r->cache;
     }
-    bit = v >> n;
+    v = (v >> n) & 1;
     r->bits = n - 1;
-    return bit & 1;
+    return v;
 }
 
 #define BITREADER_DECODE_TREE(out, r) \
