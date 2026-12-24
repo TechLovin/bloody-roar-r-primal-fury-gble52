@@ -62,7 +62,8 @@ s32 fn_80024950(s32 arg0);
 s32 fn_800249F4(s32 unused);
 typedef struct PadInput8003B800 { u8 pad0[0x28]; u32 f28; u8 pad2C[0x14]; } PadInput8003B800;
 extern PadInput8003B800 lbl_801A8C74[];
-typedef struct Player8003B800 { u16 f0; s16 f2; s16 f4; s16 f6; s32 f8; s32 fc; s32 f10; s32 f14; s32 f18; } Player8003B800;
+typedef struct Player8003B800 { u16 f0; s16 f2; s16 f4; s16 f6; s32 f8; s32 fc; s32 f10; s32 f14; s32 f18; u8 pad1C[0x154]; } Player8003B800;
+typedef struct Game8003B800 { s32 f0; u8 pad4[8]; s32 fC; s32 f10; u8 pad14[0x90]; Player8003B800 players[4]; } Game8003B800;
 s32 fn_80024BA8(s32 arg0);
 void fn_80024BF0(u16 *arg0, s32 arg1);
 void fn_8003C5F8(void *arg0, int arg1);
@@ -564,9 +565,7 @@ void fn_8003C5F8(void *arg0, int arg1) {
     }
 }
 
-void fn_8003C6A4(u16 *arg) {
-    typedef struct { u16 f0; s16 f2; s16 f4; s16 f6; s32 f8; s32 fc; s32 f10; s32 f14; s32 f18; } T;
-    T *p = (T *)arg;
+void fn_8003C6A4(Player8003B800 *p) {
     s32 *g = (s32 *)&lbl_801AAFF8;
     s32 idx = p->f4;
     u16 fl;
