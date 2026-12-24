@@ -1282,7 +1282,7 @@ void fn_8004097C(void *arg) {
     typedef struct { u8 pad[0x94]; struct { u32 v; s16 x, y, z, w; } ent[1]; } R;
     R *a = arg;
     s32 *g = (s32 *)&lbl_801AAFF8;
-    s16 *base = lbl_8017F0A0;
+    s16 *base = (s16 *)&lbl_8017F0A0;
     s16 *q;
     s16 *r;
     s16 *r6;
