@@ -291,10 +291,11 @@ typedef struct Glyph {
 } Glyph;
 
 static inline void drawGlyph(Glyph *glyph, S8Vec2 *uv) {
+    u32 color = glyph->color;
     int i;
     for (i = 0; i < 4; i++) {
         GXPosition2s8_(glyph->pos[i].x, glyph->pos[i].y);
-        GXWGFifoF.u32 = glyph->color;
+        GXColor1u32_(color);
         GXTexCoord2s8_(uv[i].x, uv[i].y);
     }
 }
