@@ -268,19 +268,17 @@ extern u32 lbl_801FD008[];
 #define ROW1(r) NIB(r, 0) NIB(r + 1, 1) NIB(r + 2, 2) NIB(r + 3, 3) src += step;
 #define ROW2(r) NIB(r, 0) NIB(r + 1, 2) NIB(r + 2, 4) NIB(r + 3, 6) src += step;
 #define F(p, o) (*(u32 *)((p) + (o)))
-#define SETUP(hoff, a) \
-    do { \
-        u32 vv; \
-        u32 *qq; \
-        qq = (u32 *)(hdr + *(u32 *)(arg1 + (hoff))); \
-        F(ctx, (a) + 4) = vv = *qq; \
-        if (vv == 0) { \
-            F(ctx, (a)) = 0; \
-        } else { \
-            F(ctx, (a)) = (u32)(qq + 1); \
-        } \
-        F(ctx, (a) + 0xC) = -1; \
-    } while (0)
+static inline void setup80177E80(u8 *ctx, u32 *qq, u32 a) {
+    u32 vv = *qq;
+    F(ctx, a + 4) = vv;
+    if (vv == 0) {
+        F(ctx, a) = 0;
+    } else {
+        F(ctx, a) = (u32)(qq + 1);
+    }
+    F(ctx, a + 0xC) = -1;
+}
+#define SETUP(hoff, a) setup80177E80(ctx, (u32 *)(hdr + *(u32 *)(arg1 + (hoff))), (a))
 extern f32 lbl_80201CB8;
 extern f32 lbl_80201CBC;
 extern f32 lbl_80201CC0;
@@ -11380,6 +11378,7 @@ void fn_8014D028(void *arg0) {
     s32 hit;
     long dir;
     f32 *pos;
+    s32 pad[1];
 
     s = lbl_80201BE8;
     sc = *(V3_8014D028 *) lbl_8017B300;
@@ -11405,10 +11404,10 @@ found:
         if (*(V3_8014D028 **) (self + 0x74) != NULL) {
             sc = **(V3_8014D028 **) (self + 0x74);
         }
+        q = m + 0x44;
         sp88[0] = ((f32 *) m)[3];
-        m += 0x44;
-        sp88[1] = ((f32 *) m)[7];
-        sp88[2] = ((f32 *) m)[11];
+        sp88[1] = ((f32 *) q)[7];
+        sp88[2] = ((f32 *) q)[11];
         m = *(u8 **) (self + 0xC);
         m += 0x44;
         sp7C[0] = ((f32 *) m)[0];
@@ -11459,11 +11458,11 @@ found:
             } else {
                 dir = 0;
             }
-            m += 0x44;
             m = *(u8 **) (self + 0xC);
-            sp28[1] = ((f32 *) m)[4];
-            sp28[0] = ((f32 *) m)[0];
-            sp28[2] = ((f32 *) m)[8];
+            q = m + 0x44;
+            sp28[0] = ((f32 *) q)[0];
+            sp28[1] = ((f32 *) q)[4];
+            sp28[2] = ((f32 *) q)[8];
             fn_80103B98(sp28, sp28);
             d = fn_80103C30(sp28, sp7C);
             if (d >= lbl_80201BE8) {
@@ -25422,6 +25421,8 @@ void fn_8017795C(u8 **arg0, u8 *arg1, u8 *arg2) {
     s32 i;
     u8 *p;
     s32 *s;
+    u32 v;
+    u32 *q;
 
     ctx[0x6CD0] = arg1[1];
     SETUP(0x8, 0x618C);
