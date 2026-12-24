@@ -225,6 +225,40 @@ static inline void GXTexCoord2f32_(f32 s, f32 t) {
     GXWGFifoF.f32 = t;
 }
 
+static inline void setVtxDescList(s32 *desc) {
+    void GXSetCullMode(s32);
+    void GXClearVtxDesc(void);
+    void GXSetVtxDesc(s32, s32);
+    void GXSetVtxAttrFmt(s32, s32, s32, s32, u8);
+    void GXSetArray(s32, s32, u8);
+    if (desc != NULL) {
+        GXSetCullMode(0);
+        GXClearVtxDesc();
+        while (desc[0] != 0xFF) {
+            GXSetVtxDesc(desc[0], desc[1]);
+            GXSetVtxAttrFmt(0, desc[0], desc[2], desc[3], *(u8 *)(desc + 4));
+            if (desc[1] != 1) {
+                GXSetArray(desc[0], desc[5], *(u16 *)((u8 *)desc + 0x12));
+            }
+            desc += 6;
+        }
+    }
+}
+
+static inline void effXluBegin(u16 *tex, u8 *node) {
+    void fn_80013BC4(void);
+    if (*tex == 0 && (node[7] & 0xF0)) {
+        fn_80013BC4();
+    }
+}
+
+static inline void effXluEnd(u16 *tex, u8 *node) {
+    void fn_80013B80(void);
+    if (*tex == 0 && (node[7] & 0xF0)) {
+        fn_80013B80();
+    }
+}
+
 typedef struct Unk911F8 { struct Unk911F8 *prev; struct Unk911F8 *next; s32 a; u32 flags; s32 (*cb)(void); } Unk911F8;
 typedef struct UnkObj800A6 { u8 pad[0x14]; u32 color; } UnkObj800A6;
 typedef struct SndBuf711 { u8 pad[0x2C]; u8 *cur; } SndBuf711;
