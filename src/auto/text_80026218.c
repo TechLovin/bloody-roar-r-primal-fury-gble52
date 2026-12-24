@@ -220,11 +220,6 @@ static inline s32 stateFindEntry(EditState *s, u32 *arg0) {
     return 0;
 }
 
-static inline u8 *addEntry80026(St80026 *s, u32 *entry) {
-    extern s32 fn_80026218(u32);
-    return (u8 *)s + fn_80026218((u32)entry);
-}
-
 static inline u8 *editAddEntry(u32 *entry) {
     extern s32 fn_80026218(u32);
     s32 i = fn_80026218((u32)entry);
