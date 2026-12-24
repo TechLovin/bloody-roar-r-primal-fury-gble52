@@ -1095,23 +1095,31 @@ typedef struct B8CBC_Bone {
 } B8CBC_Bone;
 typedef struct B8CBC_Ent { u8 pad0[0x24]; f32 pos[3]; u8 pad30[0x84]; } B8CBC_Ent;
 static inline void vecAdd_B8CBC(f32 *out, f32 *a, f32 *b) {
-    s32 i;
-    for (i = 0; i < 3; i++) out[i] = a[i] + b[i];
+    *out++ = *a++ + *b++;
+    *out++ = *a++ + *b++;
+    *out = *a + *b;
 }
 static inline void vecSub_B8CBC(f32 *out, f32 *a, f32 *b) {
-    s32 i;
-    for (i = 0; i < 3; i++) out[i] = a[i] - b[i];
+    *out++ = *a++ - *b++;
+    *out++ = *a++ - *b++;
+    *out = *a - *b;
 }
 static inline void vecScale_B8CBC(f32 *out, f32 *a, f32 s) {
-    s32 i;
-    for (i = 0; i < 3; i++) out[i] = a[i] * s;
+    *out++ = *a++ * s;
+    *out++ = *a++ * s;
+    *out = *a * s;
+}
+static inline void vecMul_B8CBC(f32 *v, f32 s) {
+    *v++ *= s;
+    *v++ *= s;
+    *v *= s;
 }
 void fn_800B8CBC(B8CBC_Bone *bones, B8CBC_Ent *ents, s32 idx, f32 *in) {
     B8CBC_Bone *p = &bones[idx];
     B8CBC_Ent *q = &ents[idx];
     f32 *out = in + 4;
     B8CBC_Cfg *cfg = p->cfg;
-    f32 d[4];
+    f32 d[3];
 
     p->state |= 0x80000000;
     if ((cfg->flags & 0xF) == 1) {
