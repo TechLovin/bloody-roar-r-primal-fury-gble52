@@ -466,7 +466,8 @@ u32 *fn_80079284(void *a0, u8 *a1, u32 *p) {
             fn_800A6150(d + 13);
         }
         fn_800A6218();
-        p = q + 1;
+        p = q;
+        p++;
         break;
     }
     return p;
