@@ -83,35 +83,6 @@ void HSD_FObjRemove(u32 arg0) {
         HSD_FObjFree();
     }
 }
-void HSD_FObjRemoveAll(void **arg0) {
-    void HSD_FObjRemove(u32);
-    void HSD_FObjFree(s32);
-    u32 *a;
-    u32 *b;
-    u32 *c;
-    if (arg0 != NULL) {
-        a = *(u32 **)arg0;
-        if (a != NULL) {
-            b = (u32 *)*a;
-            if (b != NULL) {
-                c = (u32 *)*b;
-                if (c != NULL) {
-                    HSD_FObjRemoveAll((void **)*c);
-                    HSD_FObjRemove((u32)c);
-                }
-                if (b != NULL) {
-                    HSD_FObjFree((s32)b);
-                }
-            }
-            if (a != NULL) {
-                HSD_FObjFree((s32)a);
-            }
-        }
-        if (arg0 != NULL) {
-            HSD_FObjFree((s32)arg0);
-        }
-    }
-}
 typedef struct HSD_FObj {
     struct HSD_FObj *next;
     u8 *ad;
@@ -132,6 +103,21 @@ typedef struct HSD_FObj {
     f32 d0;
     f32 d1;
 } HSD_FObj;
+typedef struct HSD_FObjDesc {
+    struct HSD_FObjDesc *next;
+    u32 length;
+    f32 startframe;
+    u8 obj_type;
+    u8 frac_value;
+    u8 frac_slope;
+    u8 *ad;
+} HSD_FObjDesc;
+void HSD_FObjRemoveAll(HSD_FObj *fobj) {
+    if (fobj != NULL) {
+        HSD_FObjRemoveAll(fobj->next);
+        HSD_FObjRemove((u32)fobj);
+    }
+}
 u32 HSD_FObjSetState(HSD_FObj *fobj, u32 state) {
     if (fobj != NULL) {
         fobj->flags = (fobj->flags & 0xF0) | (state & 0xF);
