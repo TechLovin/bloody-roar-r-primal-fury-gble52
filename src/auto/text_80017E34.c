@@ -18,6 +18,11 @@ static inline void V3_98_copy(V3_98 *r, V3_98 *a) { r->x = a->x; r->y = a->y; r-
 
 static inline f32 V3_98_dot(V3_98 *a, V3_98 *b) { return a->x * b->x + a->y * b->y + a->z * b->z; }
 
+extern void PSMTXMultVec(void *, f32 *, f32 *);
+static inline void V3_98_transform(V3_98 *r, void *mtx, V3_98 *a) { PSMTXMultVec(mtx, (f32 *)a, (f32 *)r); }
+
+static inline void Vec4_set(f32 *v, f32 x, f32 y, f32 z, f32 w) { v[0] = x; v[1] = y; v[2] = z; v[3] = w; }
+
 extern f32 PSVECSquareMag(f32 *);
 static inline f32 V3_98_sqmag(V3_98 *a) { return PSVECSquareMag((f32 *)a); }
 
@@ -587,7 +592,6 @@ s32 fn_80018AB0(u8 *a, u8 *b, f32 *out) {
 s32 fn_80018E34(u8 *a, u8 *b, f32 *out) {
     extern void fn_800B0C64(f32 *, void *, f32 *, f32);
     extern void PSMTXMultVec(void *, f32 *, f32 *);
-    extern f32 PSVECSquareMag(f32 *);
     extern f32 PSVECMag(void *);
     ColObj *ca = (ColObj *)a;
     ColObj *cb = (ColObj *)b;
@@ -598,7 +602,8 @@ s32 fn_80018E34(u8 *a, u8 *b, f32 *out) {
     f32 hit[4];
     f32 t[4];
     f32 u[4];
-    f32 r, dot, len, k;
+    f32 diag[1];
+    f32 r, dot, len;
 
     if (!(ca->flags & 0x10000)) {
         r = ca->radius;
@@ -656,12 +661,11 @@ s32 fn_80018E34(u8 *a, u8 *b, f32 *out) {
                 return 0;
             }
             dot = V3_98_dot((V3_98 *)e, (V3_98 *)d);
-            len = PSVECSquareMag(d);
+            len = V3_98_sqmag((V3_98 *)d);
             if (!(0.0f < dot) || !(dot < len)) {
                 return 0;
             }
-            k = dot / len;
-            V3_98_scale_to((V3_98 *)hit, (V3_98 *)d, k);
+            V3_98_scale_to((V3_98 *)hit, (V3_98 *)d, dot / len);
             V3_98_add((V3_98 *)hit, (V3_98 *)pa);
             V3_98_sub((V3_98 *)out, (V3_98 *)hit, (V3_98 *)pb);
             len = PSVECMag(out);
