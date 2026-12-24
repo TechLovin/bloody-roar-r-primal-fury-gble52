@@ -150,7 +150,7 @@ void HSD_VIPreRetraceCB(void *arg0) {
         if (idx == -1) {
             idx = HSD_VISearchXFBByStatus(&HSD_VIData, 2);
             if (idx == -1) {
-                __assert(&lbl_801FF228, 0xFC, lbl_801A6BE0);
+                __assert("video.c", 0xFC, "idx != -1");
             }
             VISetNextFrameBuffer((s32)HSD_VIData.xfb[idx].buffer);
             flush = 1;
