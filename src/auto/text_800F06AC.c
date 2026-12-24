@@ -3,15 +3,6 @@
 
 typedef struct Blk8010 { u32 pad0[2]; u32 f8; u32 fC; u32 f10; u32 f14; u32 f18; u32 pad1c; u32 f20; u32 pad24; u32 f28; } Blk8010;
 
-static inline u32 exi_pack_800F6188(u8 *src, s32 len) {
-    s32 i;
-    u32 data = 0;
-    for (i = 0; i < len; i++) {
-        data |= *src++ << ((3 - i) * 8);
-    }
-    return data;
-}
-
 #define SRF(reg, size, shift, val) ((reg) = (((u32)(reg) & ~(((1 << (size)) - 1) << (shift))) | ((u32)(val) << (shift))))
 
 static inline u32 bswap32_80116200(u32 v) {
@@ -3855,11 +3846,7 @@ s32 fn_800F6188(void *p, s32 len, u32 type) {
     u32 data;
 
     if (type != 0) {
-        data = 0;
-        for (i = 0; i < len; i++) {
-            data |= buf[i] << ((3 - i) * 8);
-        }
-        __EXIRegs68[0x38 / 4] = data;
+        __EXIRegs68[0x38 / 4] = exi_pack_800F6188(buf, len);
     }
     __EXIRegs68[0x34 / 4] = (type * 4) | 1 | ((len - 1) * 16);
     while (__EXIRegs68[0x34 / 4] & 1) {
@@ -5266,7 +5253,7 @@ u32 fn_800F9280(u8 *arg0, u8 *arg1) {
     return ret;
 }
 
-#pragma optimization_level 2
+#pragma optimization_level 1
 u8 *fn_800F94C0(u8 *s, u8 *image, s32 pos, s32 stride, u32 *out) {
     extern u16 lbl_801FEF38;
     extern FontHdr2 *lbl_801FF970;
