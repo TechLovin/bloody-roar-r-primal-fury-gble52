@@ -1452,7 +1452,18 @@ typedef struct IKRObj {
     void *next;
     u32 flags;
     f32 value;
+    f32 rotate_x;
 } IKRObj;
+
+static inline IKJObj *jobj_get_joint2(IKJObj *jobj) {
+    IKJObj *child;
+    for (child = jobj->child; child != NULL; child = child->next) {
+        if ((child->flags & 0x600000) == 0x400000) {
+            return child;
+        }
+    }
+    return NULL;
+}
 
 static inline IKJObj *jobj_get_effector(IKJObj *jobj) {
     IKJObj *child;
