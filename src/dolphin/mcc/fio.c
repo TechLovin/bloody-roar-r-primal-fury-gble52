@@ -325,40 +325,36 @@ s32 FIOFclose(s32 arg0) {
     return 0;
 }
 s32 fioPacketRead(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
-static inline s32 fioReadRemain(s32 handle, u32 buffer, u32 *remain) {
+static inline s32 fioReadRemain(s32 handle, u32 buffer, volatile u32 *remain) {
     s32 result = fioPacketRead(handle, buffer, *remain, 0);
 
     *remain -= result;
     return result;
 }
-s32 FIOFread(s32 arg0, void *arg1, u32 arg2) {
+s32 FIOFread(s32 arg0, u32 arg1, u32 arg2) {
     extern u8 lbl_801FFC34;
     extern s32 lbl_801FFC3C;
-    extern s32 fioPacketRead(s32, s32, s32, s32);
-    volatile u32 remain;
-    u32 size;
+    u32 remain = arg2;
     s32 result;
 
-    remain = size = arg2;
     if (arg0 == 0) {
         lbl_801FFC34 = 0xB0;
     } else if (arg0 == -1) {
         lbl_801FFC34 = 0xB0;
-    } else if (arg1 == NULL) {
+    } else if (arg1 == 0) {
         lbl_801FFC34 = 0xB0;
-    } else if (size == 0) {
+    } else if (arg2 == 0) {
         return 0;
     } else if (lbl_801FFC3C != 0) {
         lbl_801FFC34 = 0xA1;
     } else {
-        result = fioPacketRead(arg0, (s32)arg1, remain, 0);
-        remain -= result;
+        result = fioReadRemain(arg0, arg1, &remain);
         if (result < 0) {
             lbl_801FFC34 = 0x84;
             return -1;
         }
         lbl_801FFC34 = 0;
-        return size - remain;
+        return arg2 - remain;
     }
     return -1;
 }
