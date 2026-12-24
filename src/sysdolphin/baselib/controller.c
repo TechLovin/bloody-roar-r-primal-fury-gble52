@@ -19,7 +19,9 @@ typedef struct PadHist150 {
     u8 mode;
     u8 pad5[3];
     PadSet150 *buf;
-    u8 pad0c[0x1a];
+    s32 repeatStart;
+    s32 repeatInterval;
+    u8 pad14[0x12];
     s8 scaleStick;
     u8 scaleTrigger;
     u8 scaleAnalog;
@@ -338,17 +340,18 @@ static inline void HSD_PadScale(PadSlot *mp) {
 #pragma push
 #pragma inline_depth(1)
 void HSD_PadRenewMasterStatus(void) {
-    u8 *g = lbl_801FB098;
-    PadHist150 *h = (PadHist150 *)g;
-    PadSlot *slot = (PadSlot *)(g + 0x34);
+    PadHist150 *h = (PadHist150 *)lbl_801FB098;
+    PadSlot *slot = (PadSlot *)((u8 *)h + 0x34);
+    PadSet150 *q;
     PadEnt150 *src;
     s32 flags;
     int i;
     s32 en;
     en = OSDisableInterrupts();
     if (h->filled != 0) {
-        src = h->buf[h->head].e;
-        flags = h->buf[h->head].extra;
+        q = h->buf;
+        src = q[h->head].e;
+        flags = q[h->head].extra;
         h->head = (h->head + 1) % h->count;
         h->filled--;
         for (i = 0; i < 4; i++, slot = (PadSlot *)((u8 *)slot + 0x44), src++) {
@@ -384,12 +387,12 @@ void HSD_PadRenewMasterStatus(void) {
             slot->released = slot->prev & (slot->prev ^ slot->cur);
             if ((slot->prev ^ slot->cur) != 0) {
                 slot->repeat = slot->pressed;
-                slot->timer = *(s32 *)(g + 0xC);
+                slot->timer = *(s32 *)((u8 *)h + 0xC);
             } else if (--slot->timer != 0) {
                 slot->repeat = 0;
             } else {
                 slot->repeat = slot->cur;
-                slot->timer = *(s32 *)(g + 0x10);
+                slot->timer = *(s32 *)((u8 *)h + 0x10);
             }
         }
     }
