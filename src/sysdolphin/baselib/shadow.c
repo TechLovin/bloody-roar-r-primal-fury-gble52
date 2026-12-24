@@ -106,28 +106,31 @@ void HSD_ShadowInitAllocData(void) {
     HSD_ObjAllocInit(lbl_801FB5E8, 0x28, 4);
 }
 
+static inline void shadowInitViewport(char *shadow, f32 min, f32 max, s16 size) {
+    HSD_CObjSetViewportfx4(*(void **)(shadow + 4), min, max, min, max);
+    HSD_CObjSetScissorx4(*(void **)(shadow + 4), 0, size, 0, size);
+}
+
 void *HSD_ShadowAlloc(void) {
     extern char lbl_801FB5E8[];
     extern f32 lbl_80201DB0;
     extern f32 lbl_80201DB4;
     extern f32 lbl_80201DB8;
     extern f32 lbl_80201DBC;
-    void *HSD_ObjAlloc(void *);
-    void *HSD_TObjAlloc(void);
-    void *HSD_ImageDescAlloc(int);
     char *p = HSD_ObjAlloc(lbl_801FB5E8);
     char *q;
     f32 z;
     f32 a, b;
-    s32 pad[2];
+    u16 width = 0x100;
+    u16 height = 0x100;
     memset(p, 0, 0x28);
-    *(void **)(p + 4) = (void *)HSD_CObjAlloc();
+    *(void **)(p + 4) = HSD_CObjAlloc();
     q = HSD_TObjAlloc();
     *(int *)(q + 0x10) = 0;
     *(int *)(q + 0x40) = 0;
     *(int *)(q + 0x44) = 0;
-    *(int *)(q + 0x4C) = (0x540000 + 0x103);
-    *(void **)(q + 0x58) = HSD_ImageDescAlloc((0x540000 + 0x103) - 0x103);
+    *(int *)(q + 0x4C) = 0x540103;
+    *(s32 *)(q + 0x58) = HSD_ImageDescAlloc();
     *(void **)(p + 8) = q;
     z = lbl_80201DB0;
     *(f32 *)(p + 0xC) = z;
@@ -136,12 +139,12 @@ void *HSD_ShadowAlloc(void) {
     *(f32 *)(p + 0x18) = z;
     *(u8 *)(p + 0x20) = 0;
     *(int *)(*(char **)(*(char **)(p + 8) + 0x58) + 8) = 0;
-    *(s16 *)(*(char **)(*(char **)(p + 8) + 0x58) + 4) = 0x100;
-    *(s16 *)(*(char **)(*(char **)(p + 8) + 0x58) + 6) = 0x100;
+    *(u16 *)(*(char **)(*(char **)(p + 8) + 0x58) + 4) = width;
+    *(u16 *)(*(char **)(*(char **)(p + 8) + 0x58) + 6) = height;
     a = lbl_80201DB8;
     b = lbl_80201DBC;
     HSD_CObjSetViewportfx4(*(void **)(p + 4), a, b, a, b);
-    HSD_CObjSetScissorx4(*(void **)(p + 4), 0, 0x100, 0, 0x100);
+    HSD_CObjSetScissorx4(*(void **)(p + 4), 0, width, 0, height);
     return p;
 }
 
