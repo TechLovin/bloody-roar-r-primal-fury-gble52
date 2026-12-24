@@ -218,8 +218,8 @@ void FIOExit(void) {
         lbl_801FFC34 = 0x87;
         return;
     }
-    lbl_801FEFB4 = 1;
     lbl_801FFC24 = 0;
+    lbl_801FEFB4 = 1;
     lbl_801FFC20 = 0;
     lbl_801FEFB1 = 1;
     lbl_801FEFB0 = 1;
