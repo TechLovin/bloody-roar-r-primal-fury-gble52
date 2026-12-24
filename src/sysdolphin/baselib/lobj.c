@@ -157,8 +157,6 @@ s32 HSD_LObjGetNbActive(void) {
     extern s32 lbl_801FFEE8;
     return lbl_801FFEE8;
 }
-extern s32 HSD_LightID2Index();
-extern s32 lbl_801F99D0[];
 HSD_LObj *HSD_LObjGetActiveByID(s32 id) {
     s32 i = HSD_LightID2Index(id);
     if (i >= 0 && i < 9) {
