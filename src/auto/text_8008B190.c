@@ -865,46 +865,45 @@ void fn_8008C918(void) {
 }
 
 void fn_8008CBF4(void) {
-    extern void fn_80008924(const char *, ...);
     extern u32 lbl_801A8C34[];
     extern char lbl_801885FC[], lbl_8018863C[];
     extern f32 lbl_801FE9F0, lbl_801FE9F4, lbl_801FE9F8, lbl_801FE9FC, lbl_801FEA00;
-    extern f32 lbl_80200DB0, lbl_80200DF4, lbl_80200E20, lbl_80200E44, lbl_80200E50;
     if (!(lbl_801A8C34[9] & 0x40)) {
         if (lbl_801A8C34[9] & 0x20) {
             if (lbl_801A8C34[10] & 0x80000) {
-                lbl_801FE9FC += lbl_80200DB0;
+                lbl_801FE9FC += 0.1f;
             } else if (lbl_801A8C34[10] & 0x40000) {
-                lbl_801FE9FC -= lbl_80200DB0;
+                lbl_801FE9FC -= 0.1f;
             }
             if (lbl_801A8C34[10] & 0x10000) {
-                lbl_801FEA00 += lbl_80200DB0;
+                lbl_801FEA00 += 0.1f;
             } else if (lbl_801A8C34[10] & 0x20000) {
-                lbl_801FEA00 -= lbl_80200DB0;
+                lbl_801FEA00 -= 0.1f;
             }
         } else {
             if (lbl_801A8C34[10] & 0x80000) {
-                lbl_801FE9F0 += lbl_80200DB0;
+                lbl_801FE9F0 += 0.1f;
             } else if (lbl_801A8C34[10] & 0x40000) {
-                lbl_801FE9F0 -= lbl_80200DB0;
+                lbl_801FE9F0 -= 0.1f;
             }
             if (lbl_801A8C34[10] & 0x10000) {
-                lbl_801FE9F4 += lbl_80200DB0;
+                lbl_801FE9F4 += 0.1f;
             } else if (lbl_801A8C34[10] & 0x20000) {
-                lbl_801FE9F4 -= lbl_80200DB0;
+                lbl_801FE9F4 -= 0.1f;
             }
             if (lbl_801A8C34[10] & 0x100) {
-                lbl_801FE9F8 += lbl_80200DB0;
+                lbl_801FE9F8 += 0.1f;
             } else if (lbl_801A8C34[10] & 0x200) {
-                lbl_801FE9F8 -= lbl_80200DB0;
+                lbl_801FE9F8 -= 0.1f;
             }
         }
     }
     if (lbl_801A8C34[10] & 0x1000) {
-        lbl_801FE9F0 = lbl_80200E20;
-        lbl_801FE9F4 = lbl_801FE9FC = lbl_80200E44;
-        lbl_801FE9F8 = lbl_80200E50;
-        lbl_801FEA00 = lbl_80200DF4;
+        lbl_801FE9F0 = -5.0f;
+        lbl_801FE9F4 = 6.0f;
+        lbl_801FE9F8 = 9.0f;
+        lbl_801FE9FC = 6.0f;
+        lbl_801FEA00 = 2.0f;
     }
     fn_80008924(lbl_8018863C, lbl_801FE9F0, lbl_801FE9F4, lbl_801FE9F8);
     fn_80008924(lbl_801885FC, lbl_801FE9FC, lbl_801FEA00);
