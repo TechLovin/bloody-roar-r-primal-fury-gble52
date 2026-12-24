@@ -572,7 +572,7 @@ void HSD_ViewingRectInit(S801587CC *arg0, S801587CC *arg1, s32 arg2, void *arg3,
     void PSVECCrossProduct(void *, void *, void *);
 
     if (arg0 == NULL) {
-        __assert(lbl_801A7218, 0x31B, &lbl_801FF32C);
+        __assert("shadow.c", 0x31B, "rect");
     }
     *(V3 *)arg0 = *(V3 *)arg1;
     PSVECSubtract(arg2, arg1, &arg0->v24);
