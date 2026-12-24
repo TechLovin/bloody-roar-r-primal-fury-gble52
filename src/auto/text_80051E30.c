@@ -1133,7 +1133,6 @@ s32 fn_80055BD0(s32 *a, u8 *b, s32 c) {
     }
     return 1;
 }
-#pragma pop
 
 s32 fn_80056110(s32 *arg0) {
     s32 pad[2];
