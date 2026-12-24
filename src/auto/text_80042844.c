@@ -419,9 +419,11 @@ static inline f32 camGetViewHeight(Camera430E8 *cam) {
 /* Move the eye towards the point looked at. */
 static inline void camDolly(Camera430E8 *cam, f32 amount) {
     CamVec dir;
+    f32 dist;
     if (0.0f != amount) {
         camGetDir(cam, &dir);
-        PSVECScale(&dir, &dir, (1.0f - 0.1f * amount) * camGetDistance(cam));
+        dist = camGetDistance(cam);
+        PSVECScale(&dir, &dir, dist * (1.0f - 0.1f * amount));
         PSVECSubtract((s32)&cam->at, &dir, &cam->eye);
     }
 }
@@ -448,9 +450,8 @@ static inline void camPan(Camera430E8 *cam, f32 x, f32 y) {
 }
 
 #pragma push
-void fn_800430E8(s32 arg0) {
+void fn_800430E8(Camera430E8 *cam) {
     void fn_80042B80(s32, f32, f32);
-    Camera430E8 *cam = (Camera430E8 *)arg0;
 
     if (!(cam->flags & 0x20)) {
         if (0.0f != CAM_PADS[1].stickY) {
@@ -465,7 +466,7 @@ void fn_800430E8(s32 arg0) {
     } else {
         f32 x, y;
         u32 buttons;
-        fn_80042B80(arg0, CAM_PADS[1].stickX, CAM_PADS[1].stickY);
+        fn_80042B80((s32)cam, CAM_PADS[1].stickX, CAM_PADS[1].stickY);
         camDolly(cam, CAM_PADS[1].triggerR - CAM_PADS[1].triggerL);
         y = x = 0.0f;
         buttons = CAM_PADS[1].buttons;
@@ -478,7 +479,7 @@ void fn_800430E8(s32 arg0) {
     {
         f32 x, y;
         u32 buttons;
-        fn_80042B80(arg0, CAM_PADS[0].stickX, CAM_PADS[0].stickY);
+        fn_80042B80((s32)cam, CAM_PADS[0].stickX, CAM_PADS[0].stickY);
         camDolly(cam, CAM_PADS[0].triggerR - CAM_PADS[0].triggerL);
         y = x = 0.0f;
         buttons = CAM_PADS[0].buttons;
