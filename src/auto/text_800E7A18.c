@@ -185,10 +185,6 @@ typedef struct MovieInfo {
     s32 unk7C;
 } MovieInfo;
 
-static inline s32 getMovieFlip(MovieInfo *table, s32 id) {
-    return table[id].unk78;
-}
-
 s32 fn_800E7D4C(s32 arg0, s32 arg1, s32 arg2) {
     typedef struct E { s32 w[32]; } E;
     extern E lbl_8019C438[];
@@ -215,17 +211,17 @@ s32 fn_800E7D4C(s32 arg0, s32 arg1, s32 arg2) {
     extern void *fn_800EAEB4();
     extern s32 OSDisableInterrupts(void);
     extern void OSRestoreInterrupts(s32);
-    s32 i;
+    E *base = lbl_8019C438;
+    s32 noInit = arg2 & 1;
     s32 frame = 0;
+    s32 skipped = 0;
     s32 started;
     s32 drops;
     s32 flip;
-    E *base = lbl_8019C438;
-    s32 noInit = arg2 & 1;
     s32 result;
     s32 ints;
+    s32 i;
     s32 fb[2];
-    s32 skipped = 0;
 
     if (!noInit) {
         fn_800A3C58(0x100, 1);
@@ -250,7 +246,6 @@ s32 fn_800E7D4C(s32 arg0, s32 arg1, s32 arg2) {
     fn_800EB07C();
     started = 0;
     if (fn_800EAEB4(&base[arg0], base[arg0].w[0x19], base[arg0].w[0x1A], base[arg0].w[0x1B], base[arg0].w[0x1C], base[arg0].w[0x1D]) == 0) {
-        skipped = 0;
         goto end;
     }
     flip = base[arg0].w[0x1E];
