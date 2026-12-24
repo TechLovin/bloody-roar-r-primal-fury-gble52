@@ -497,6 +497,21 @@ void HSD_CObjSetupViewingMtx(void *arg0) {
     }
 }
 
+static inline s32 setupOffscreenCamera(char *p) {
+    extern void GXSetViewport(f32, f32, f32, f32, f32, f32);
+    extern void GXSetScissor(u16, u16, s32, s32);
+    extern void GXSetProjection(void *, s32);
+    extern f32 lbl_80201B30;
+    extern f32 lbl_80201B34;
+    f32 mtx[4][4];
+    s32 type;
+    GXSetViewport(*(f32 *)(p + 0xC), *(f32 *)(p + 0x14), *(f32 *)(p + 0x10) - *(f32 *)(p + 0xC), *(f32 *)(p + 0x18) - *(f32 *)(p + 0x14), lbl_80201B30, lbl_80201B34);
+    GXSetScissor(*(u16 *)(p + 0x1C), *(u16 *)(p + 0x20), *(u16 *)(p + 0x1E) - *(u16 *)(p + 0x1C), *(u16 *)(p + 0x22) - *(u16 *)(p + 0x20));
+    type = makeProjectionMtx(p, (s32)mtx);
+    GXSetProjection(mtx, type);
+    return 1;
+}
+
 #pragma push
 #pragma dont_inline off
 s32 HSD_CObjSetCurrent(char *p) {
