@@ -1529,8 +1529,14 @@ static inline f32 vec_normalize_len(V3_8014D028 *src, V3_8014D028 *dst) {
     return mag;
 }
 
-static inline void vec_scale(V3_8014D028 *src, V3_8014D028 *dst, f32 scale) {
-    PSVECScale(src, dst, scale);
+static inline f32 ik_sqrtf_positive(f32 x) {
+    volatile f32 y;
+    f64 guess = __frsqrte((f64) x);
+    guess = lbl_80201BF0 * guess * (lbl_80201C08 - guess * guess * x);
+    guess = lbl_80201BF0 * guess * (lbl_80201C08 - guess * guess * x);
+    guess = lbl_80201BF0 * guess * (lbl_80201C08 - guess * guess * x);
+    y = (f32) (x * guess);
+    return y;
 }
 
 void resolveIKJoint1(void *arg0) {
@@ -1757,7 +1763,9 @@ void resolveIKJoint2(void *arg0) {
     V3_8014D028 parentX;
     V3_8014D028 parentZ;
     f32 xScale = lbl_80201BE8;
+    f32 len;
     IKJObj *eff;
+    IKJObj *parent;
     IKRObj *robj;
 
     scale = *(V3_8014D028 *) lbl_8017B300;
@@ -1770,11 +1778,14 @@ void resolveIKJoint2(void *arg0) {
     }
     mtx_get_column(jobj->parent->mtx, 3, &parentPos);
     mtx_get_column(jobj->parent->mtx, 0, &xAxis);
-    vec_normalize(&xAxis, &xAxis);
-    if (jobj->parent->scl != NULL) {
-        xScale = jobj->parent->scl->x;
+    len = lbl_80201BE8 / (lbl_80201C04 + PSVECDotProduct(&xAxis, &xAxis));
+    len = ik_sqrtf(len);
+    PSVECScale(&xAxis, &xAxis, len);
+    parent = jobj->parent;
+    if (parent->scl != NULL) {
+        xScale = parent->scl->x;
     }
-    robj = HSD_RObjGetByType(jobj->parent->robj, 0x40000000, 0);
+    robj = HSD_RObjGetByType(parent->robj, 0x40000000, 0);
     if (robj == NULL) {
         __assert(&lbl_801FF158, 0x8DD, &lbl_801FF178);
     }
@@ -1810,7 +1821,7 @@ void resolveIKJoint2(void *arg0) {
             if (lower != NULL && angle < lower->value) {
                 angle = lower->value;
                 limited = 1;
-            } else if (upper != NULL && angle > upper->value) {
+            } else if (upper != NULL && upper->value < angle) {
                 angle = upper->value;
                 limited = 1;
             }
@@ -1823,7 +1834,7 @@ void resolveIKJoint2(void *arg0) {
     }
     mtx_get_column(jobj->parent->mtx, 2, &zAxis);
     PSVECCrossProduct(&zAxis, &xAxis, &yAxis);
-    vec_normalize(&yAxis, &yAxis);
+    vec_normalize_len(&yAxis, &yAxis);
     PSVECCrossProduct(&xAxis, &yAxis, &zAxis);
     jobj->mtx[0][0] = xAxis.x * scale.x;
     jobj->mtx[1][0] = xAxis.y * scale.x;
