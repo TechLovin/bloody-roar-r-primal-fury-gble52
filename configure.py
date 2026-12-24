@@ -413,7 +413,7 @@ config.libs = [
             Object(Matching, "sysdolphin/baselib/util.c"),
             Object(NonMatching, "sysdolphin/baselib/objalloc.c"),
             Object(NonMatching, "sysdolphin/baselib/robj.c"),
-            Object(NonMatching, "sysdolphin/baselib/id.c"),
+            Object(Matching, "sysdolphin/baselib/id.c"),
             Object(Matching, "sysdolphin/baselib/wobj.c"),
             Object(NonMatching, "sysdolphin/baselib/fog.c"),
             Object(Matching, "sysdolphin/baselib/perf.c"),
