@@ -440,11 +440,117 @@ static inline void hudGaugeRight(HudSrc *A, HudSrc *B, HudGauge *p)
 
 void fn_8002BEEC(void *arg) {
     HudSelf *self = arg;
-    HudGauge *p = &self->g0;
 
-    hudGaugeLeft(self->x, self->y, p);
-    p = &self->g1;
-    hudGaugeRight(self->y, self->x, p);
+    {
+        HudGauge *p = &self->g0;
+        HudSrc *A = self->x;
+        HudSrc *B = self->y;
+        HudBar *a = p->a;
+        HudBar *b = p->b;
+        HudBar *c = p->c;
+        s32 hp = B->unk144 + B->unk146;
+        f32 t;
+        f32 x;
+
+        if (A->unk240 != -1) {
+            if (p->unkC != A->unk240) {
+                t = BE_SC(A->unk240, A->unk250);
+                x = 240.0f - 2.4f * (100.0f * t);
+                a->unk94 = a->unkAC = t;
+                a->unk64 = x;
+                a->unk4C = (0x107 - (s32)x) << 16;
+                p->unkC = A->unk240;
+            }
+            t = BE_SC(A->unk244, A->unk250);
+            x = 240.0f - 2.4f * (100.0f * t);
+            c->unk94 = c->unkAC = t;
+            c->unk64 = x;
+            c->unk4C = (0x107 - (s32)x) << 16;
+            if (hp == 0) {
+                if (*(s32 *)(*(u8 **)((u8 *)&lbl_801AAFF8 + 0x664) + 8) == 1) {
+                    t = BE_SC(A->unk240, A->unk250);
+                    x = 240.0f - 2.4f * (100.0f * t);
+                    b->unk94 = b->unkAC = t;
+                    b->unk64 = x;
+                    b->unk4C = (0x107 - (s32)x) << 16;
+                } else {
+                    t = BE_SC(A->unk240, A->unk250);
+                    x = 240.0f - 2.4f * (100.0f * t);
+                    b->unkB4 = b->unkCC = t;
+                    b->unkBC = b->unkC4 = b->unkC8 = b->unkD0 = 1.0f;
+                    b->unkB8 = b->unkC0 = 0.0f;
+                    b->unk68 = x;
+                    b->unk70 = 0x10;
+                    b->unk50 = (0x107 - (s32)x) << 16;
+                    b->unk58 = 0x320000;
+                    b->unk40 = b->unk3C = b->unk24 = (b->unk64 - (s32)x) >> 1;
+                    b->unk8 |= 0x62;
+                }
+            }
+        } else {
+            a->unk64 = 0;
+            b->unk64 = 0;
+            c->unk64 = 0;
+            a->unk8 = 0;
+            b->unk8 = 0;
+            c->unk8 = 0;
+        }
+    }
+    {
+        HudGauge *p = &self->g1;
+        HudSrc *A = self->y;
+        HudSrc *B = self->x;
+        HudBar *a = p->a;
+        HudBar *b = p->b;
+        HudBar *c = p->c;
+        s32 hp = B->unk144 + B->unk146;
+        f32 t;
+        f32 x;
+
+        if (A->unk240 != -1) {
+            if (p->unkC != A->unk240) {
+                t = BE_SC(A->unk240, A->unk250);
+                x = 2.4f * (100.0f * t) + -240.0f;
+                a->unk94 = a->unkAC = t;
+                a->unk64 = x;
+                a->unk4C = (0x179 - (s32)x) << 16;
+                p->unkC = A->unk240;
+            }
+            t = BE_SC(A->unk244, A->unk250);
+            x = 2.4f * (100.0f * t) + -240.0f;
+            c->unk94 = c->unkAC = t;
+            c->unk64 = x;
+            c->unk4C = (0x179 - (s32)x) << 16;
+            if (hp == 0) {
+                if (*(s32 *)(*(u8 **)((u8 *)&lbl_801AAFF8 + 0x664) + 8) == 1) {
+                    t = BE_SC(A->unk240, A->unk250);
+                    x = 2.4f * (100.0f * t) + -240.0f;
+                    b->unk94 = b->unkAC = t;
+                    b->unk64 = x;
+                    b->unk4C = (0x179 - (s32)x) << 16;
+                } else {
+                    t = BE_SC(A->unk240, A->unk250);
+                    x = 2.4f * (100.0f * t) + -240.0f;
+                    b->unkB4 = b->unkCC = t;
+                    b->unkBC = b->unkC4 = b->unkC8 = b->unkD0 = 1.0f;
+                    b->unkB8 = b->unkC0 = 0.0f;
+                    b->unk68 = x;
+                    b->unk70 = 0x10;
+                    b->unk50 = (0x179 - (s32)x) << 16;
+                    b->unk58 = 0x320000;
+                    b->unk40 = b->unk3C = b->unk24 = -(b->unk64 - (s32)x) >> 1;
+                    b->unk8 |= 0x62;
+                }
+            }
+        } else {
+            a->unk64 = 0;
+            b->unk64 = 0;
+            c->unk64 = 0;
+            a->unk8 = 0;
+            b->unk8 = 0;
+            c->unk8 = 0;
+        }
+    }
 }
 
 void fn_8002C48C(void *this) {
