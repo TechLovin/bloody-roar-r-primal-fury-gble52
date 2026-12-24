@@ -1364,38 +1364,17 @@ static inline void removeEnvelopeList(EnvelopeList *list) {
 void PObjRelease(PObj *pobj) {
     extern void HSD_AObjRemove(void *);
     extern void HSD_JObjUnrefThis(void *);
-    extern void *HSD_SListRemove(void *);
     extern char lbl_801A62C8[];
-    Envelope *next;
-    EnvelopeList *list;
-    Envelope *env;
-    ShapeSet *shape_set;
 
     if (pobj->aobj != NULL) {
         HSD_AObjRemove(pobj->aobj);
     }
     switch (pobj->flags & 0x3000) {
     case 0x1000:
-        shape_set = pobj->u.shape_set;
-        if (shape_set != NULL) {
-            if (shape_set->flags & 2) {
-                HSD_Free(shape_set->blend.bp);
-            }
-            freeShapeSet(shape_set);
-        }
+        removeShapeSet(pobj->u.shape_set);
         break;
     case 0x2000:
-        list = pobj->u.envelope_list;
-        while (list != NULL) {
-            env = list->data;
-            while (env != NULL) {
-                next = env->next;
-                HSD_JObjUnrefThis(env->jobj);
-                freeEnvelope(env);
-                env = next;
-            }
-            list = HSD_SListRemove(list);
-        }
+        removeEnvelopeList(pobj->u.envelope_list);
         break;
     case 0:
         HSD_JObjUnrefThis(pobj->u.jobj);
