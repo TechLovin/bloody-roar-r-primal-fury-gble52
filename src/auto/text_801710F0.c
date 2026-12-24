@@ -1768,16 +1768,6 @@ typedef struct Fn176State {
     s32 dcMin;
 } Fn176State;
 
-static inline s32 decodeUOvfSym(BitReader *r, s32 overflow) {
-    s32 sum = 0;
-    s32 value;
-    do {
-        value = fn_80171C90(r);
-        sum += value;
-    } while (value >= overflow);
-    return sum;
-}
-
 static inline s32 getBit(BitReader *r) {
     s32 next;
     u32 result;
