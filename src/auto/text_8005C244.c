@@ -66,7 +66,9 @@ typedef struct PageRange {
     s16 start, end;
 } PageRange;
 typedef struct Lbl80178CE8 {
-    u8 pad[0xD34];
+    s16 charOrder[24];
+    s16 voices[33][50];
+    u8 padD14[0x20];
     PageRange ranges[20];
     s32 unkD84[18];
     s32 unkDCC[18];
@@ -3517,31 +3519,29 @@ s32 fn_8006A7F4(u8 *arg0, void *arg1) {
 s32 fn_8006AC4C(u8 *arg0, s32 arg1) {
     extern s32 fn_8006B6AC(u8 *, s32);
     extern s16 lbl_801AC798[];
-    u8 *p = arg0 + 0xac;
+    Menu69DF4 *m = (Menu69DF4 *)(arg0 + 0xAC);
     u32 *g;
-    u8 *e;
-    s32 i;
-    s32 n;
+    Item60 *it;
+    int n;
+    int i;
     switch (arg1) {
     case 1:
-        i = 0;
-        while (i < 0x17) {
-            e = *(u8 **)(p + 0x28 + i * 4);
-            *(s32 *)(e + 0x5c) = 0;
-            *(u32 *)(e + 4) |= 0x10000;
-            i++;
+        for (i = 0; i < 23; i++) {
+            it = m->items[i];
+            it->f5C = 0;
+            it->f4 |= 0x10000;
         }
-        e = *(u8 **)(p + 0x28);
-        *(s32 *)(e + 0x64) = 0x16;
-        *(s32 *)(e + 0x6c) = 0x16;
-        *(s32 *)(e + 0x4c) = 0x200000;
-        *(s32 *)(e + 0x54) = -(*(s32 *)(e + 0x6c) << 2) << 16;
-        *(s32 *)(e + 0x50) = *(s32 *)(e + 0x4c);
-        *(s32 *)(e + 0x58) = 0x200000;
-        *(s32 *)(e + 0x5c) = 0x40A0FFFF;
-        *(s32 *)(e + 0x24) = 0x14;
-        *(u32 *)(e + 8) |= 0x2000000;
-        *(u32 *)(e + 4) &= 0xFFFEFFFF;
+        it = m->items[0];
+        it->f64 = 0x16;
+        it->f6C = 0x16;
+        it->f4C = 0x200000;
+        it->f54 = -(it->f6C * 4) << 16;
+        it->f50 = it->f4C;
+        it->f58 = 0x200000;
+        it->f5C = 0x40A0FFFF;
+        it->f24 = 0x14;
+        it->f8 |= 0x02000000;
+        it->f4 &= 0xFFFEFFFF;
         g = (u32 *)lbl_801AA12C;
         n = 1;
         for (i = 1; i < 10; i++) {
@@ -3552,20 +3552,20 @@ s32 fn_8006AC4C(u8 *arg0, s32 arg1) {
             if (i == 6 && !(g[10] & 0x200)) continue;
             if (i == 8 && !(g[10] & 0x3800)) continue;
             if (i == 7 && !(g[10] & 0x400)) continue;
-            e = *(u8 **)(p + 0x28 + i * 4);
-            *(s32 *)(e + 0x64) = 0x12;
-            *(s32 *)(e + 0x6c) = 0x12;
-            *(s32 *)(e + 0x4c) = 0x200000;
-            *(s32 *)(e + 0x54) = -(*(s32 *)(e + 0x6c) << 2) << 16;
-            *(s32 *)(e + 0x50) = *(s32 *)(e + 0x4c);
-            *(s32 *)(e + 0x58) = ((0x138 / lbl_801AC798[0]) * n + 0x30) << 16;
-            *(s32 *)(e + 0x24) = 0x14;
-            *(u32 *)(e + 8) |= 0x2000000;
-            *(u32 *)(e + 4) &= 0xFFFEFFFF;
-            if (i == *(s32 *)(p + 0x134)) {
-                *(u32 *)(e + 0x5c) = 0xFF8020FF;
+            it = m->items[i];
+            it->f64 = 0x12;
+            it->f6C = 0x12;
+            it->f4C = 0x200000;
+            it->f54 = -(it->f6C * 4) << 16;
+            it->f50 = it->f4C;
+            it->f58 = ((0x138 / lbl_801AC798[0]) * n + 0x30) << 16;
+            it->f24 = 0x14;
+            it->f8 |= 0x02000000;
+            it->f4 &= 0xFFFEFFFF;
+            if (i == m->sel134) {
+                it->f5C = 0xFF8020FF;
             } else {
-                *(u32 *)(e + 0x5c) = 0x808080FF;
+                it->f5C = 0x808080FF;
             }
             n++;
         }
@@ -3576,11 +3576,11 @@ s32 fn_8006AC4C(u8 *arg0, s32 arg1) {
     case 0:
         fn_8005D224(9);
         for (i = 0; i < 10; i++) {
-            e = *(u8 **)(p + 0x28 + i * 4);
-            *(s32 *)(e + 0x50) = *(s32 *)(e + 0x4c);
-            *(s32 *)(e + 0x58) = -(*(s32 *)(e + 0x6c) << 2) << 16;
-            *(s32 *)(e + 0x24) = 0x14;
-            *(u32 *)(e + 8) |= 0x2000000;
+            it = m->items[i];
+            it->f50 = it->f4C;
+            it->f58 = -(it->f6C * 4) << 16;
+            it->f24 = 0x14;
+            it->f8 |= 0x02000000;
         }
         break;
     }
