@@ -138,29 +138,19 @@ void HSD_GObjProc_UnlinkProcFromGObj(Nd161 *n) {
     }
 }
 
-void *HSD_GObj_SetupProc(s32 arg0, s32 arg1, u8 arg2) {
-    extern char lbl_801A7C30[];
-    extern char lbl_801FC30C[];
-    extern u8 lbl_801FF3C8;
+void *HSD_GObj_SetupProc(s32 arg0, s32 arg1, u8 pri) {
     extern u8 lbl_801FFFC8;
-    extern void HSD_GObjProc_QueueProc(void *, int);
-    s32 pad[2];
-    char *file = lbl_801A7C30;
-    Obj161F10 *p = (Obj161F10 *)HSD_ObjAlloc(lbl_801FC30C);
-    if (p == NULL) {
-        __assert(file, 0x1F, &lbl_801FF3C8);
+    Obj161F10 *gproc = GObjProcAlloc();
+    if (pri > (&lbl_801FFFC8)[2]) {
+        __assert("gobjproc.c", 0xD8, "pri <= HSD_GObjLibInitData.gproc_pri_max");
     }
-    if (arg2 > (&lbl_801FFFC8)[2]) {
-        __assert(file, 0xD8, file + 0xC);
-    }
-    p->unkC = arg2;
-    p->b = 0;
-    p->a = p->b;
-    p->c = 3;
-    p->x10 = arg0;
-    p->x14 = arg1;
-    HSD_GObjProc_QueueProc(p, 3);
-    return p;
+    gproc->unkC = pri;
+    gproc->a = gproc->b = 0;
+    gproc->c = 3;
+    gproc->x10 = arg0;
+    gproc->x14 = arg1;
+    HSD_GObjProc_QueueProc((Nd161 *)gproc);
+    return gproc;
 }
 
 extern Fl161 lbl_801FC338[];
