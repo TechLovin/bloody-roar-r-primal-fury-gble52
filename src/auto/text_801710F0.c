@@ -1820,22 +1820,6 @@ static inline void RawBlock(BasisCtx *ctx, u8 *dst, s32 stride, s32 plane) {
     dst[2] = table[((sum[n + 2] + dc) >> shift) + 0x80]; \
     dst[3] = table[((sum[n + 3] + dc) >> shift) + 0x80];
 
-/* 4x4 block made of one basis from the nest (same parameters as MultiBasisBlock, count is always 1) */
-static inline void OneBasisBlock(BasisCtx *ctx, u8 *table, u8 *dst, s32 stride, u8 value, u8 count, s32 plane) {
-    s32 sum[16];
-    s32 dc;
-    u8 shift = ctx->dcShift;
-
-    dc = (value << shift) - fn_80172448(ctx, sum, ctx->nest, ctx->nestStride, plane);
-    PUT_BASIS_ROW(0)
-    dst += stride;
-    PUT_BASIS_ROW(4)
-    dst += stride;
-    PUT_BASIS_ROW(8)
-    dst += stride;
-    PUT_BASIS_ROW(12)
-}
-
 /* 4x4 block made of several bases from the nest */
 static inline void MultiBasisBlock(BasisCtx *ctx, u8 *table, u8 *dst, s32 stride, s32 value, u8 count, s32 plane) {
     s32 sum[16];
