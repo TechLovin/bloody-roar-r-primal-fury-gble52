@@ -40,6 +40,53 @@ f32 splGetHelmite(f32 farg0, f32 farg1, f32 farg2, f32 farg3, f32 farg4, f32 far
     return (farg5 * f) + ((farg4 * (farg1 + (f - c))) + ((farg2 * (lbl_80201CC0 + (g - e))) + (farg3 * (-g + e))));
 }
 
+static inline void splGetLinearPoint(SplineVec *out, SplineVec *cv, f32 u) {
+    out->x = u * (cv[1].x - cv[0].x) + cv[0].x;
+    out->y = u * (cv[1].y - cv[0].y) + cv[0].y;
+    out->z = u * (cv[1].z - cv[0].z) + cv[0].z;
+}
+
+static inline void splGetBezierPoint(SplineVec *out, SplineVec *cv, f32 u) {
+    f32 v = 1.0f - u;
+    f32 u2 = u * u;
+    f32 v2 = v * v;
+    f32 c0 = v2 * v;
+    f32 c1 = 3.0f * u * v2;
+    f32 c2 = 3.0f * u2 * v;
+    f32 c3 = u2 * u;
+
+    out->x = c3 * cv[3].x + (c2 * cv[2].x + (c0 * cv[0].x + c1 * cv[1].x));
+    out->y = c3 * cv[3].y + (c2 * cv[2].y + (c0 * cv[0].y + c1 * cv[1].y));
+    out->z = c3 * cv[3].z + (c2 * cv[2].z + (c0 * cv[0].z + c1 * cv[1].z));
+}
+
+static inline void splGetBSplinePoint(SplineVec *out, SplineVec *cv, f32 u) {
+    f32 v = 1.0f - u;
+    f32 u2 = u * u;
+    f32 u3 = u2 * u;
+    f32 c0 = v * (v * ((1.0f / 6.0f) * v));
+    f32 c1 = (1.0f / 6.0f) * (4.0f + (3.0f * u3 - 6.0f * u2));
+    f32 c2 = (1.0f / 6.0f) * (3.0f * (u + (-u3 + u2)) + 1.0f);
+    f32 c3 = (1.0f / 6.0f) * u3;
+
+    out->x = c3 * cv[3].x + (c2 * cv[2].x + (c0 * cv[0].x + c1 * cv[1].x));
+    out->y = c3 * cv[3].y + (c2 * cv[2].y + (c0 * cv[0].y + c1 * cv[1].y));
+    out->z = c3 * cv[3].z + (c2 * cv[2].z + (c0 * cv[0].z + c1 * cv[1].z));
+}
+
+static inline void splGetCardinalPoint(SplineVec *out, SplineVec *cv, f32 u, f32 s) {
+    f32 u2 = u * u;
+    f32 u3 = u2 * u;
+    f32 c0 = s * ((2.0f * u2 + -u3) - u);
+    f32 c1 = 1.0f + ((2.0f - s) * u3 + (s - 3.0f) * u2);
+    f32 c2 = s * u + ((s - 2.0f) * u3 + -(2.0f * s - 3.0f) * u2);
+    f32 c3 = s * (u3 - u2);
+
+    out->x = c3 * cv[3].x + (c2 * cv[2].x + (c0 * cv[0].x + c1 * cv[1].x));
+    out->y = c3 * cv[3].y + (c2 * cv[2].y + (c0 * cv[0].y + c1 * cv[1].y));
+    out->z = c3 * cv[3].z + (c2 * cv[2].z + (c0 * cv[0].z + c1 * cv[1].z));
+}
+
 void splGetSplinePoint(f32 *out, u8 *arg1, f32 t) {
     if (!(t < lbl_80201CD0)) {
         if (t > lbl_80201CC0) {
