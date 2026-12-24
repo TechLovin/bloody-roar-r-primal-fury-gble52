@@ -112,6 +112,33 @@ typedef struct S10BAC2 { u32 flags; V10BAC m4; u8 pad10[4]; V10BAC m14; u8 pad20
 #define HAS10BAC(r, p) (r = 0, ((p) != NULL && (p)->m74 != NULL) ? (r = 1) : 0, r ? (p)->m74 : NULL)
 
 typedef struct O10BAC { u8 pad0[0xC]; B10BAC *parent; u8 pad10[4]; u32 flags; u8 pad18[4]; V10BAC m1C; u8 pad28[4]; V10BAC m2C; V10BAC m38; u8 m44[0x30]; V10BAC *m74; u8 pad78[4]; struct { u8 pad[0x18]; B10BAC *f18; } *m7C; u8 pad80[4]; S10BAC2 *m84; } O10BAC;
+/* jobj.h inlines */
+static inline int jobjMtxIsDirty(B10BAC *jobj) {
+    int dirty;
+    if (jobj == NULL) {
+        __assert(&lbl_801FD918, 0x232, &lbl_801FD920);
+    }
+    dirty = 0;
+    if (!(jobj->flags & 0x800000) && (jobj->flags & 0x40)) {
+        dirty = 1;
+    }
+    return dirty;
+}
+
+static inline void jobjSetupMatrix(B10BAC *jobj) {
+    if (jobj != NULL && jobjMtxIsDirty(jobj)) {
+        HSD_JObjSetupMatrixSub(jobj);
+    }
+}
+
+static inline int jobjHasScale(B10BAC *jobj) {
+    int has = 0;
+    if (jobj != NULL && jobj->m74 != NULL) {
+        has = 1;
+    }
+    return has;
+}
+
 extern s32 lbl_801FF4D0, lbl_801FF4D4, lbl_801FF4DC, lbl_801FF4E0;
 extern void *lbl_801FF4D8;
 extern void *lbl_801FF4E4;
