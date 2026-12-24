@@ -162,6 +162,23 @@ static inline void subVec(ShardVec *dst, ShardVec *src) {
     dst->z -= src->z;
 }
 
+static inline void initShardVel(ShardWork *work, s32 n, s32 type, f32 len) {
+    switch (type) {
+    case 0:
+    case 1:
+    case 2:
+        work->vel[n].x = -(f32)(-0.2 + (0.4 * (s32)HSD_Rand()) / 65536.0);
+        work->vel[n].y = -((-0.1 / 30.0) * len + (f32)(-0.7000000000000001 + ((-0.5 - -0.7000000000000001) * (s32)HSD_Rand()) / 65536.0));
+        work->vel[n].z = -((0.2 / 30.0) * len + (f32)(0.4 + (0.6 * (s32)HSD_Rand()) / 65536.0));
+        break;
+    case 3:
+        work->vel[n].x = -(f32)(-0.5 + (s32)HSD_Rand() / 65536.0);
+        work->vel[n].y = -((-0.5 / 30.0) * len + (f32)(-1.0 + (0.5 * (s32)HSD_Rand()) / 65536.0));
+        work->vel[n].z = -((0.5 / 30.0) * len + (f32)(0.5 + (4.5 * (s32)HSD_Rand()) / 65536.0));
+        break;
+    }
+}
+
 s32 fn_80048C78(ShardOwner *owner, ShardParam *param, s32 type) {
     ShardVec v;
     f32 base[3];
@@ -173,7 +190,6 @@ s32 fn_80048C78(ShardOwner *owner, ShardParam *param, s32 type) {
     u8 *bone;
     s32 n;
     ShardEntry *entry;
-    f32 *mtx;
     f32 len;
 
     if (owner->shardModels[param->modelNo] == NULL) {
@@ -217,10 +233,7 @@ s32 fn_80048C78(ShardOwner *owner, ShardParam *param, s32 type) {
     work->unk58 = 0x20;
     work->entries = work->entryBuf;
     fn_8001708C((s32)work->node, 2);
-    mtx = (f32 *)(model->parts[partNo].bone + 0x44);
-    base[0] = mtx[3];
-    base[1] = mtx[7];
-    base[2] = mtx[11];
+    getMtxPos((f32 *)(model->parts[partNo].bone + 0x44), (ShardVec *)&base);
     PSMTXCopy(model->parts[partNo].bone + 0x44, work->model->parts[0].mtx);
     work->model->parts[0].flags |= 0x1E0;
     fn_80011750((void *)work->model);
@@ -251,9 +264,7 @@ s32 fn_80048C78(ShardOwner *owner, ShardParam *param, s32 type) {
             v.x = *(f32 *)(bone + 0x50);
             v.y = *(f32 *)(bone + 0x60);
             v.z = *(f32 *)(bone + 0x70);
-            v.x -= base[0];
-            v.y -= base[1];
-            v.z -= base[2];
+            subVec(&v, (ShardVec *)&base);
             len = PSVECMag(&v);
             work->vel[n].x = 0.0f;
             work->vel[n].y = 0.0f;
