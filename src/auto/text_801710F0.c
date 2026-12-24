@@ -255,6 +255,17 @@ static inline s32 BitReader_GetBit(void *arg0) {
     return v;
 }
 
+#define BITREADER_DECODE_NODE(out, r, tree, node) \
+    do { \
+        tree = (HuffTree *)(r)->tree_; \
+        node = tree->root; \
+        while (node >= 0x100) { \
+            s32 bit_ = BitReader_GetBit(r); \
+            node = tree->child[bit_][node]; \
+        } \
+        (out) = tree->child[0][node]; \
+    } while (0)
+
 #define BITREADER_DECODE_TREE(out, r) \
     do { \
         s32 idx_; \
