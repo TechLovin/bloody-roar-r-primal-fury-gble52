@@ -709,7 +709,6 @@ s32 fn_8005CD64(u32 arg0) {
 }
 
 #pragma push
-#pragma opt_propagation off
 s32 fn_8005D224(s32 arg0) {
     extern s16 lbl_801AC6B0[];
     extern s16 lbl_801AA12C[];
