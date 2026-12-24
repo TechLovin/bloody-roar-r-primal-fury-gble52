@@ -184,7 +184,7 @@ s32 fn_8005AD58(u8 *arg0, u16 arg1) {
         break;
     case 4:
         if (fn_8000A720(&menu->language, 0, 1, 1)) {
-            *(s32 *)(lbl_801A8D78 + 0x1368) = menu->language;
+            setLanguage(menu->language);
         }
         break;
     case 0x104:
