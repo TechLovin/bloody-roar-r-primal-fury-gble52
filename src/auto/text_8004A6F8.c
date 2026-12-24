@@ -2027,8 +2027,11 @@ static inline s32 selectStage_800512BC(s32 *arg0) {
     if (arg0[9] >= arg0[7]) {
         arg0[9] = 0;
     }
-    if ((((PadTable_800512BC *)lbl_801A8C74)->pads[arg0[13]].unk8 & 0x300) && fn_80051174(arg0) != 0) {
-        return 1;
+    {
+        Fn50F90Ent *ents = (Fn50F90Ent *)lbl_801A8C74;
+        if ((ents[arg0[13]].unk28 & 0x300) && fn_80051174(arg0) != 0) {
+            return 1;
+        }
     }
     return 0;
 }
