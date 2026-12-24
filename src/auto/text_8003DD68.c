@@ -92,6 +92,11 @@ typedef struct S8003E6FCSrc {
     u8 pad10C[0x3C];
     u32 f148;
 } S8003E6FCSrc;
+typedef struct PadSt { u8 pad0[0x24]; u32 f24; u8 pad28[0x18]; } PadSt;
+typedef struct PlEnt { u32 flags; s16 f4; s16 f6; s32 f8; } PlEnt;
+typedef struct PlSt { u8 pad0[4]; s16 f4; u8 pad6[4]; s16 fA; u8 padC[0x10]; u32 f1C; u8 pad20[0x8C]; PlEnt ent[16]; s32 f16C; } PlSt;
+typedef struct GMode { u8 pad0[0x10]; s32 f10; u8 pad14[0x2C]; s32 f40; u8 pad44[0x648]; s32 f68C; } GMode;
+typedef struct PadSys { u8 pad0[0x28]; u32 f28; } PadSys;
 void fn_80041014();
 extern s16 lbl_8017F0A0[];
 extern void fn_800239C4();
