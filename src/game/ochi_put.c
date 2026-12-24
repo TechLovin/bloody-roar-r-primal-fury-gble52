@@ -5,6 +5,12 @@ extern u8 lbl_80200009;
 extern f32 PSVECMag(void *);
 typedef struct { f32 x, y, z; } V3_92294;
 
+static inline void vecScale_80092294(f32 *v, f32 s) {
+    v[0] *= s;
+    v[1] *= s;
+    v[2] *= s;
+}
+
 static inline void v3_sub_92294(V3_92294 *o, f32 *a, V3_92294 *b) {
     o->x = a[0] - b->x;
     o->y = a[1] - b->y;
@@ -1009,20 +1015,22 @@ void fn_8009210C(s32 arg0, f32 farg0, f32 farg1) {
 #pragma push
 #pragma opt_common_subs off
 void fn_80092294(s32 arg0, f32 *arg1) {
+    f32 t;
+    V3_92294 *dp;
     V3_92294 b;
     V3_92294 a;
     V3_92294 d;
-    f32 t;
 
+    dp = &d;
     HSD_CObjGetEyePosition(arg0, (f32 *)&a);
-    v3_sub_92294(&d, arg1 + 2, &a);
-    v3_scale_92294(&d, arg1[8]);
-    v3_add_92294(&a, &d);
+    v3_sub_92294(dp, arg1 + 2, &a);
+    v3_scale_92294(dp, arg1[8]);
+    v3_add_92294(&a, dp);
     HSD_CObjSetEyePosition(arg0, (f32 *)&a);
     HSD_CObjGetInterest(arg0, (f32 *)&b);
-    v3_sub_92294(&d, arg1 + 5, &b);
-    v3_scale_92294(&d, arg1[8]);
-    v3_add_92294(&b, &d);
+    v3_sub_92294(dp, arg1 + 5, &b);
+    v3_scale_92294(dp, arg1[8]);
+    v3_add_92294(&b, dp);
     HSD_CObjSetInterest(arg0, (f32 *)&b);
     t = fn_801446C4(arg0);
     HSD_CObjSetRoll(arg0, arg1[8] * (arg1[10] - t) + t);
