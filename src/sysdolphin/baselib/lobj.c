@@ -506,27 +506,6 @@ void setup_spot_lightobj(u8 *arg0, void *arg1) {
         GXInitLightSpot(arg0 + 0x50, e, d);
     }
 }
-static inline void clear_active_lights(void) {
-    s32 i;
-    for (i = 0; i < 9; i++) {
-        lbl_801F99D0[i] = 0;
-    }
-}
-static inline void add_active_light(HSD_LObj *lobj) {
-    extern s32 lbl_801FFEE8;
-    extern s32 HSD_Index2LightID(u32);
-    s32 idx;
-    if ((lobj->flags & 3) == 0) {
-        idx = 8;
-        if (lbl_801F99D0[8] != 0) {
-            return;
-        }
-    } else {
-        idx = lbl_801FFEE8++;
-    }
-    lbl_801F99D0[idx] = (s32)lobj;
-    lobj->id = HSD_Index2LightID(idx);
-}
 static inline HSD_LObj *get_active_by_id(HSD_LObj **active_lights, s32 id) {
     s32 i = HSD_LightID2Index(id);
     if (i >= 0 && i < 9) {
