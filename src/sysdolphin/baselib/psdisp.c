@@ -251,12 +251,9 @@ typedef union {
 } GXWGPipeF;
 extern volatile GXWGPipeF GXWGFifoF : 0xCC008000;
 
-extern PSCamera lbl_801FCC98;
 extern HSD_psTexGroup **lbl_801FC878[];
 extern HSD_psFormGroup **lbl_801FC978[];
-extern char lbl_801A8460[];
 extern const MtxCopy lbl_8017B3B8;
-extern char lbl_801FF444;
 extern u8 lbl_801FF440;       /* frame count */
 extern void *lbl_80200088;    /* fog */
 extern s32 lbl_8020008C;      /* point size */
