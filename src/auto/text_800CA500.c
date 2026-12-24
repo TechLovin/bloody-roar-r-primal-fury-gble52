@@ -61,7 +61,8 @@ typedef struct FxScript {
     u32 *handler;
 } FxScript;
 typedef struct FxLink { u8 pad00[0x2C]; s32 gobj; } FxLink;
-typedef struct FxModel { s32 unk0; FxLink *link; } FxModel;
+typedef struct FxModel { s32 unk0; FxLink *link; s32 unk8; s32 unkC; } FxModel;
+typedef struct FxList { s32 unk0; struct FxList *next; struct FxList *prev; } FxList;
 typedef struct FxOwner {
     s32 unk0;
     s32 state;
@@ -70,7 +71,12 @@ typedef struct FxOwner {
     s32 scriptCount;
     FxModel *models[8];
     s32 modelCount;
+    FxList list58;
+    FxList list64;
 } FxOwner;
+/* model record of a joint tree, 0xB4 bytes; the tree has them at 0x38, count at 0x34 */
+typedef struct FxPart { u32 unk0; u8 mtx04[0x40]; u8 pad44[0x30]; u8 mtx74[0x40]; } FxPart;
+typedef struct FxTree { u32 flags; u8 pad04[0x30]; s32 partCount; FxPart *parts; } FxTree;
 typedef u32 *(*FxOp)(FxOwner *, FxScript *, u32 *);
 
 
@@ -159,24 +165,19 @@ u8 *fn_800CA500(s32 arg0, void *arg1, s32 arg2, s32 arg3, s32 arg4) {
     extern void *memcpy(void *, const void *, u32);
     extern char fn_800CB8A4[];
     extern char lbl_8019A940[];
-    extern u32 **lbl_801FF844;
-    extern u32 **lbl_801FF848;
+    extern s32 **lbl_801FF844;
+    extern s32 **lbl_801FF848;
     extern s32 lbl_801FF874;
-    u32 *sp[9];
-    s32 pad[2];
-    u32 *node;
-    u32 *t;
-    s32 i, j, n;
+    u32 *sp[8];
+    s32 i;
+    s32 j;
     s32 *obj;
-    s32 *p;
-    u32 **sq;
 
     if (arg2 > 8) return 0;
     if (arg3 > 8) return 0;
     for (i = 0; i < arg3; i++) {
-        t = fn_80010700(arg0, -1);
-        sp[i] = t;
-        if (t == 0) {
+        sp[i] = fn_80010700(arg0, -1);
+        if (sp[i] == 0) {
             for (i--; i >= 0; i--) {
                 *sp[i] &= 0xFFFDFFFF;
                 *sp[i] |= 1;
@@ -196,47 +197,24 @@ u8 *fn_800CA500(s32 arg0, void *arg1, s32 arg2, s32 arg3, s32 arg4) {
         return 0;
     }
     memset(obj, 0, 0x70);
-    p = obj;
     for (i = 0; i < arg2 + 1; i++) {
-        u32 *e = *lbl_801FF848;
-        if (e == 0) node = 0;
-        else {
-            node = e + 1;
-            *lbl_801FF848 = (u32 *)*e;
-        }
-        p[4] = (s32)node;
-        if (node == 0) goto fail;
-        memset((void *)p[4], 0, 0x70);
-        p++;
-        ((s32 *)(p[3]))[0x54 / 4] = (s32)obj;
+        if ((((s32 **)obj)[4 + i] = fl_pop(lbl_801FF848)) == 0) goto fail;
+        memset(((s32 **)obj)[4 + i], 0, 0x70);
+        ((s32 **)obj)[4 + i][0x54 / 4] = (s32)obj;
         obj[0x30 / 4]++;
     }
-    ((s32 *)((s32 *)obj[0x10 / 4]))[0x50 / 4] = (s32)arg1;
-    p = obj;
-    sq = sp;
+    ((s32 **)obj)[4][0x50 / 4] = (s32)arg1;
     for (i = 0; i < arg3; i++) {
-        u32 *e = *lbl_801FF844;
-        if (e == 0) node = 0;
-        else {
-            node = e + 1;
-            *lbl_801FF844 = (u32 *)*e;
-        }
-        p[0x34 / 4] = (s32)node;
-        if (node == 0) goto fail;
+        if ((((s32 **)obj)[0x34 / 4 + i] = fl_pop(lbl_801FF844)) == 0) goto fail;
         obj[0x54 / 4]++;
-        j = 0;
-        n = j * 0xb4;
-        ((u32 *)p[0x34 / 4])[0] = 1;
-        ((u32 *)p[0x34 / 4])[1] = (u32)*sq;
-        ((u32 *)p[0x34 / 4])[2] = arg0;
-        ((u32 *)p[0x34 / 4])[3] = 0;
-        for (; j < ((s32 *)sp[0])[0x34 / 4]; j++) {
-            memcpy((u8 *)((s32 *)*sq)[0x38 / 4] + n + 4, lbl_8019A940, 0x40);
-            PSMTXIdentity((u8 *)((s32 *)*sq)[0x38 / 4] + n + 0x74, *sq);
-            n += 0xb4;
+        ((s32 **)obj)[0x34 / 4 + i][0] = 1;
+        ((s32 **)obj)[0x34 / 4 + i][1] = (s32)sp[i];
+        ((s32 **)obj)[0x34 / 4 + i][2] = arg0;
+        ((s32 **)obj)[0x34 / 4 + i][3] = 0;
+        for (j = 0; j < ((s32 *)sp[0])[0x34 / 4]; j++) {
+            memcpy((u8 *)sp[i][0x38 / 4] + j * 0xb4 + 4, lbl_8019A940, 0x40);
+            PSMTXIdentity((u8 *)sp[i][0x38 / 4] + j * 0xb4 + 0x74);
         }
-        p++;
-        sq++;
     }
     obj[0] = 0;
     obj[1] = 0;
@@ -248,19 +226,11 @@ u8 *fn_800CA500(s32 arg0, void *arg1, s32 arg2, s32 arg3, s32 arg4) {
     obj[0x6c / 4] = (s32)(obj + 0x64 / 4);
     return (u8 *)obj;
 fail:
-    p = obj;
     for (i = 0; i < obj[0x30 / 4]; i++) {
-        u32 *r = (u32 *)p[4] - 1;
-        p++;
-        *r = (u32)*lbl_801FF848;
-        *lbl_801FF848 = r;
+        fl_push(lbl_801FF848, ((s32 **)obj)[4 + i]);
     }
-    p = obj;
     for (i = 0; i < obj[0x54 / 4]; i++) {
-        u32 *r = (u32 *)p[0x34 / 4] - 1;
-        p++;
-        *r = (u32)*lbl_801FF844;
-        *lbl_801FF844 = r;
+        fl_push(lbl_801FF844, ((s32 **)obj)[0x34 / 4 + i]);
     }
     for (i = 0; i < arg3; i++) {
         *sp[i] &= 0xFFFDFFFF;
@@ -2117,7 +2087,9 @@ u32 *fn_800D80D4(u8 *arg0, u8 *arg1, u32 *arg2) {
     s32 *a;
     s32 *b;
     u32 kind;
+    s32 n;
     u32 *r;
+    u32 flags;
     D8Hit *hit;
     D4Vec *v;
     D4Vec *w;
@@ -2126,7 +2098,6 @@ u32 *fn_800D80D4(u8 *arg0, u8 *arg1, u32 *arg2) {
     switch (kind) {
     case 0: {
         s32 i, end;
-        s32 n;
         s32 joint;
         s32 size;
         r = fn_800CBBE4((s32 *)arg1, &a, arg2);
@@ -2141,7 +2112,7 @@ u32 *fn_800D80D4(u8 *arg0, u8 *arg1, u32 *arg2) {
         }
         for (; i < end; i++) {
             if (obj->slots[i]->hit == NULL) {
-                hit = (D8Hit *)fl_pop(lbl_801FF834);
+                hit = (D8Hit *)d8_hit_alloc(lbl_801FF834);
                 if (hit == NULL) {
                     return r + 2;
                 }
@@ -2166,7 +2137,8 @@ u32 *fn_800D80D4(u8 *arg0, u8 *arg1, u32 *arg2) {
             u8 *o = *(u8 **)(lbl_801A8D78 + 0x864);
             D4Vec dir;
             D4Vec pos;
-            if (r[4] != 0 && !(*(u32 *)o & r[4])) {
+            flags = r[4];
+            if (flags != 0 && !(*(u32 *)o & flags)) {
                 return r + 5;
             }
             v = &dir;
@@ -2191,9 +2163,6 @@ u32 *fn_800D80D4(u8 *arg0, u8 *arg1, u32 *arg2) {
         s32 *d;
         D8Fighter *atk;
         D8Fighter *def;
-        s32 down;
-        s32 active;
-        u32 hittable;
         u32 guard;
         D8Face *face;
         s32 i;
@@ -2202,19 +2171,9 @@ u32 *fn_800D80D4(u8 *arg0, u8 *arg1, u32 *arg2) {
         arg2 = fn_800CBBE4((s32 *)arg1, &d, arg2);
         def = (D8Fighter *)*c;
         atk = (D8Fighter *)*d;
-        hittable = 1;
-        if (!(atk->flags120 & 0x40000)) {
-            active = 0;
-            down = d8_flags120_active(atk);
-            if (down && d8_flags124_active(atk)) {
-                active = 1;
-            }
-            if (!active) {
-                hittable = 0;
-            }
-        }
+        flags = d8_is_hittable(atk);
         guard = def->flags12C & 0x1000;
-        if (hittable && !guard) {
+        if (flags && !guard) {
             return arg2;
         }
         *(s32 *)(arg1 + 0x58) = 0;
