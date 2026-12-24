@@ -250,7 +250,7 @@ s32 arg2;
         HSD_CObjGetEyePosition(arg0->unk4, &sp2C);
         fn_80158390(arg0, p, 100.0f);
         HSD_CObjGetUpVector(arg0->unk4, &sp20);
-        HSD_ViewingRectInit(sp38, &sp2C, &sp8C, &sp20, (u32)(p->unk8 & 3) == 1 ? 0 : 1);
+        HSD_ViewingRectInit(sp38, &sp2C, &sp8C, &sp20, getLightType(p) == 1 ? 0 : 1);
         fn_8001B068(arg0, 15.0f, -12.0f, -10.0f, 10.0f);
         if (arg2 < 0) {
             v = getLuminance(p);
