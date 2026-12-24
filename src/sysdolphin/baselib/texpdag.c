@@ -1234,59 +1234,63 @@ s32 HSD_TExpSimplify(s32 arg0) {
 }
 #pragma pop
 
-typedef union TExp5 { s32 type; Hold5 tev; } TExp5;
+typedef union HSD_TExp {
+    s32 type;
+    HSD_TETev tev;
+} HSD_TExp;
 
-static inline s32 IsThroughColor(Slot5 *s) {
-    return s->f0D == 0 && s->f25 == 7 && s->f2D == 7 && s->f0F == 0 && s->f10 == 0;
+static inline s32 IsThroughColor(HSD_TETev *tev) {
+    return tev->c_op == 0 && tev->c_in[0].sel == 7 && tev->c_in[1].sel == 7 && tev->c_bias == 0 && tev->c_scale == 0;
 }
 
-static inline s32 IsThroughAlpha(Slot5 *s) {
-    return s->f19 == 0 && s->f45 == 7 && s->f4D == 7 && s->f1B == 0 && s->f1C == 0;
+static inline s32 IsThroughAlpha(HSD_TETev *tev) {
+    return tev->a_op == 0 && tev->a_in[0].sel == 7 && tev->a_in[1].sel == 7 && tev->a_bias == 0 && tev->a_scale == 0;
 }
 
-s32 HSD_TExpSimplify2(Hold5 *self) {
+s32 HSD_TExpSimplify2(HSD_TExp *texp) {
+    HSD_TETev *tev = &texp->tev;
     s32 i;
 
     for (i = 0; i < 4; i++) {
-        u8 v;
-        Slot5 *s;
-        s = self->a[i].ptr;
-        v = self->a[i].b;
-        if (self->a[i].st == 1 && v == 1 && IsThroughColor(s)) {
-            switch (s->tA.st) {
+        u8 sel;
+        HSD_TETev *src;
+        src = tev->c_in[i].exp;
+        sel = tev->c_in[i].sel;
+        if (tev->c_in[i].type == 1 && sel == 1 && IsThroughColor(src)) {
+            switch (src->c_in[3].type) {
             case 6:
-                if (self->f20 == 0xFF) {
-                    self->f20 = s->f20;
-                } else if (self->f20 != s->f20) {
+                if (tev->kcsel == 0xFF) {
+                    tev->kcsel = src->kcsel;
+                } else if (tev->kcsel != src->kcsel) {
                     break;
                 }
                 /* fallthrough */
             case 5:
-                self->a[i] = s->tA;
-                HSD_TExpRef(self->a[i].ptr, self->a[i].b);
-                HSD_TExpUnref((s32 *)s, v);
+                tev->c_in[i] = src->c_in[3];
+                HSD_TExpRef(tev->c_in[i].exp, tev->c_in[i].sel);
+                HSD_TExpUnref((s32 *)src, sel);
                 break;
             }
         }
     }
     for (i = 0; i < 4; i++) {
-        u8 v;
-        Slot5 *s;
-        s = self->b[i].ptr;
-        v = self->b[i].b;
-        if (self->b[i].st == 1 && IsThroughAlpha(s)) {
-            switch (s->tB.st) {
+        u8 sel;
+        HSD_TETev *src;
+        src = tev->a_in[i].exp;
+        sel = tev->a_in[i].sel;
+        if (tev->a_in[i].type == 1 && IsThroughAlpha(src)) {
+            switch (src->a_in[3].type) {
             case 6:
-                if (self->f21 == 0xFF) {
-                    self->f21 = s->f21;
-                } else if (self->f21 != s->f21) {
+                if (tev->kasel == 0xFF) {
+                    tev->kasel = src->kasel;
+                } else if (tev->kasel != src->kasel) {
                     break;
                 }
                 /* fallthrough */
             case 5:
-                self->b[i] = s->tB;
-                HSD_TExpRef(self->b[i].ptr, self->b[i].b);
-                HSD_TExpUnref((s32 *)s, v);
+                tev->a_in[i] = src->a_in[3];
+                HSD_TExpRef(tev->a_in[i].exp, tev->a_in[i].sel);
+                HSD_TExpUnref((s32 *)src, sel);
                 break;
             }
         }
