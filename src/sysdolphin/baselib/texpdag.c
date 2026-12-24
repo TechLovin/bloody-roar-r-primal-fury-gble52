@@ -83,8 +83,6 @@ extern s32 HSD_TExpSimplify(s32);
 extern s32 HSD_TExpSimplify2(Hold3 *);
 extern s32 HSD_TExpMakeDag(void *, void *);
 extern void HSD_TExpSchedule(s32, u8 *, u8 **, u8 *);
-extern s32 lbl_80201E30;
-extern s32 lbl_80201E34;
 s32 assign_reg(s32 n, s32 *unused, Grp8015E0D0 *grps, s32 *idx) {
     Dag8015E0D0 *list = (Dag8015E0D0 *)grps;
     u8 a[4] = { 0 };
