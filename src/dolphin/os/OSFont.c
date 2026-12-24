@@ -7,25 +7,25 @@ extern u16 lbl_8019F420[];
 extern u16 lbl_8019F5A0[];
 u16 OSGetFontEncode(void);
 s32 GetFontCode(u16 c) {
-    s32 row, lo;
+    s32 row, hi, lo;
     if (OSGetFontEncode() == 1) {
         if (c >= 0x20 && c <= 0xDF) {
             return lbl_8019F420[c - 0x20];
         }
         if (c > 0x889E && c <= 0x9872) {
             lo = c & 0xFF;
-            row = c >> 8;
+            hi = c >> 8;
             lo -= 0x40;
-            row = (row - 0x88) * 0xBC;
+            row = (hi - 0x88) * 0xBC;
             if (lo >= 0x40) lo--;
             if (lo >= 0xBC) return 0;
             return row + lo + 0x2BE;
         }
         if (c >= 0x8140 && c < 0x879E) {
             lo = c & 0xFF;
-            row = c >> 8;
+            hi = c >> 8;
             lo -= 0x40;
-            row = (row - 0x81) * 0xBC;
+            row = (hi - 0x81) * 0xBC;
             if (lo >= 0x40) lo--;
             if (lo >= 0xBC) return 0;
             return lbl_8019F5A0[row + lo];
@@ -319,47 +319,39 @@ s32 OSInitFont(u8 *arg0) {
 }
 
 u8 *OSGetFontTexture(u8 *s, s32 *x, s32 *y, s32 *z, u32 *out) {
-    extern u16 FontEncode;
     extern FontHdr *lbl_801FF970;
     extern s32 lbl_801FF974;
     extern u8 *lbl_801FF978;
     extern s32 lbl_801FF97C;
     u16 c = *s;
+    u8 d;
     s32 idx;
-    s32 r;
-    s32 m;
-    s32 q;
+    s32 sheet;
+    s32 num;
+    s32 row;
+    s32 column;
     if (c == 0) {
         *x = 0;
         return s;
     }
     s++;
-    if (FontEncode > 1) {
-        switch (*(s32 *)0x800000CC) {
-        case 0:
-            FontEncode = (*(u16 *)0xCC00206E & 2) ? 1 : 0;
-            break;
-        default:
-            FontEncode = 0;
-            break;
-        }
-    }
-    if ((u16)FontEncode == 1) {
+    if (OSGetFontEncode() == 1) {
         if ((c >= 0x80 && c <= 0x9F) || (c >= 0xE0 && c <= 0xFF)) {
-            s8 d = *s;
-            if (d != 0) {
-                c = (c << 8) | (u8)d;
+            d = *s;
+            if ((s8)d != 0) {
+                c = (c << 8) | d;
                 s++;
             }
         }
     }
     idx = GetFontCode(c);
-    r = idx / lbl_801FF97C;
-    *x = lbl_801FF974 + lbl_801FF970->sheetSize * r;
-    m = idx - r * lbl_801FF97C;
-    q = m / lbl_801FF970->colCount;
-    *y = (m - q * lbl_801FF970->colCount) * lbl_801FF970->cellW;
-    *z = q * lbl_801FF970->cellH;
+    sheet = idx / lbl_801FF97C;
+    *x = lbl_801FF974 + lbl_801FF970->sheetSize * sheet;
+    num = idx - sheet * lbl_801FF97C;
+    row = num / lbl_801FF970->colCount;
+    column = num - row * lbl_801FF970->colCount;
+    *y = column * lbl_801FF970->cellW;
+    *z = row * lbl_801FF970->cellH;
     if (out != 0) {
         *out = lbl_801FF978[idx];
     }
