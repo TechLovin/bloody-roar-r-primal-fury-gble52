@@ -683,7 +683,7 @@ void fn_8002735C(u8 *arg0, void *arg1, u32 *arg2) {
     extern f32 lbl_80200424;
     extern int sprintf(char *, char *, ...);
     char *f;
-    St80026 *s;
+    EditState *s;
     char buf[0x80];
     s32 kind;
     u8 *e;
@@ -698,7 +698,7 @@ void fn_8002735C(u8 *arg0, void *arg1, u32 *arg2) {
 
     s = &editState;
     f = lbl_8017D658;
-    if (isSelected80026(s, arg0)) {
+    if (stateIsSelected(s, arg0)) {
         kind = (s8)(arg2[0] >> 8);
         a = (s16)(arg2[1] >> 16) + 1;
         b = (s16)arg2[1] + 1;
@@ -715,7 +715,7 @@ void fn_8002735C(u8 *arg0, void *arg1, u32 *arg2) {
             appendText80026(s, buf);
             return;
         }
-        r = searchEntry80026(s, arg2);
+        r = stateFindEntry(s, arg2);
         if (r != 0) {
             if (r > 0) {
                 switch (kind) {
@@ -731,7 +731,7 @@ void fn_8002735C(u8 *arg0, void *arg1, u32 *arg2) {
             a0 = a;
             b0 = b;
             sel = 0;
-            e = addEntry80026(&editState, arg2);
+            e = editAddEntry(arg2);
             orig = packHalves(a - 1, b - 1);
             in10 = &lbl_801A8C34[10];
             while (chk80029284(s, in10)) {
