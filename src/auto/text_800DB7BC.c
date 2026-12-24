@@ -2810,7 +2810,7 @@ void fn_800E1D48(RibbonObj *obj, RibbonTrail *trail, Vec_E1D48 *dir) {
     }
     Trail_VecScale(&normal, pl, obj->width);
     Trail_VecScale(&normal, pr, -obj->width);
-    Trail_VecAdd(pl, &trail->points[next], pl);
+    Trail_VecAdd(&left, &trail->points[next], pl);
     Trail_VecAdd(pr, &trail->points[next], pr);
     GXPosition3s16(16.0f * left.x, 16.0f * left.y, 16.0f * left.z);
     GXColor4u8(0, 0, 0, 0);
