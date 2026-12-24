@@ -2068,7 +2068,6 @@ void JObjInfoInit(void) {
     void HSD_JObjMakePositionMtx(u8 *, f32 *, f32 *);
     s32 JObjLoad(Dst8014B558 *, Src8014B558 *, s32);
     void JObjReleaseChild(void *);
-    void JObjUpdateFunc(void);
     hsdInitClassInfo(lbl_801A6608, lbl_801A71B0, lbl_801A6608 + 0x39C, lbl_801A6608 + 0x3B4, 0x54, 0x88);
     *(void **)(lbl_801A6608 + 0x2C) = JObjInit;
     *(void **)(lbl_801A6608 + 0x30) = JObjRelease;
