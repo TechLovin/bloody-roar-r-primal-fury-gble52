@@ -903,6 +903,14 @@ s32 fn_80044850(s32 *arg0, void *arg1, f32 *arg2) {
     return 1;
 }
 
+static inline f32 camVecDot(CamVec *a, CamVec *b) {
+    return a->x * b->x + a->y * b->y + a->z * b->z;
+}
+
+static inline f32 camAbs(f32 x) {
+    return __fabsf(x);
+}
+
 void fn_800449CC(char *p) {
     extern f32 fn_80047458(s32);
     extern void PSMTXRotTrig(void *, s32, f32, f32);
