@@ -695,7 +695,10 @@ typedef struct HSD_JObj {
     struct HSD_JObj *parent;
     struct HSD_JObj *child;
     u32 flags;
-    void *spline;
+    union {
+        void *spline;
+        void *dobj;
+    };
     f32 rotate_x, rotate_y, rotate_z, rotate_w;
     V80149F90 scale;
     V80149F90 translate;
@@ -2171,96 +2174,50 @@ static inline void JObjReparent(Nd *jobj, Nd *parent) {
 void JObjReleaseChild(void *arg0) {
     extern char lbl_801A67E8[];
     extern char lbl_801A681C[];
-    extern M2C_UNK lbl_801FF16C;
-    extern void HSD_DObjRemoveAll();
-    extern void HSD_AObjRemove();
-    extern void HSD_RObjRemoveAll();
-    char *p;
-    char *o;
-    s32 z;
-    p = *(char **)((char *)arg0 + 0x10);
-    o = arg0;
-    if (p != NULL) {
-        if (*(u32 *)(o + 0x14) & 0x1000) {
-            if (p != NULL) {
-                u16 *c1 = (u16 *)(p + 4);
-                u16 *c2 = (u16 *)(p + 6);
-                u16 v = *c1;
-                z = ((u16)0xFFFF == v);
-                switch (z) {
-                case 0:
-                    *c1 = v - 1;
-                    z = (v == 0);
-                    break;
-                default:
-                    break;
-                }
-                if (z != 0) {
-                    if ((s32)(*c2 - 1) < 0) {
-                        if (p != NULL) {
-                            (*(void (**)(void *))(*(char **)p + 0x30))(p);
-                            (*(void (**)(void *))(*(char **)p + 0x34))(p);
-                        }
+    extern void HSD_DObjRemoveAll(void *);
+    extern void HSD_AObjRemove(void *);
+    extern void HSD_RObjRemoveAll(void *);
+    HSD_Obj *child;
+    Nd *jobj = arg0;
+
+    if ((child = (HSD_Obj *)jobj->child) != NULL) {
+        if (jobj->flags & 0x1000) {
+            if (child != NULL) {
+                if (ref_DEC(child)) {
+                    if (M2C_FIELD(child, u16 *, 6) - 1 < 0) {
+                        hsdDelete(child);
                     } else {
-                        *c2 = *c2 + 1;
-                        if (*c2 == 0) __assert(lbl_801A67E8, 0x9E, lbl_801A681C);
-                        (*(void (**)(void *))(*(char **)p + 0x4C))(p);
-                        z = (*c2 == 0);
-                        switch (z) {
-                        case 0:
-                            *c2 = *c2 - 1;
-                            z = (*c2 == 0);
-                            break;
-                        default:
-                            break;
+                        M2C_FIELD(child, u16 *, 6) += 1;
+                        if (M2C_FIELD(child, u16 *, 6) == 0) {
+                            __assert(lbl_801A67E8, 0x9E, lbl_801A681C);
                         }
-                        if (z != 0 && p != NULL) {
-                            (*(void (**)(void *))(*(char **)p + 0x30))(p);
-                            (*(void (**)(void *))(*(char **)p + 0x34))(p);
+                        child->class_info->release_child(child);
+                        if (iref_DEC(child)) {
+                            hsdDelete(child);
                         }
                     }
                 }
             }
         } else {
-            *(u32 *)(p + 0xC) = 0;
-            HSD_JObjRemoveAll(*(void **)(o + 0x10));
+            ((Nd *)child)->parent = NULL;
+            HSD_JObjRemoveAll((Obj8014BCDC *)jobj->child);
         }
-        *(u32 *)(o + 0x10) = 0;
+        jobj->child = NULL;
     }
-    {
-        Nd *par = *(Nd **)(o + 0xC);
-        if (par != NULL && o != NULL) {
-            u32 nx = *(u32 *)(o + 8);
-            if (par != NULL) {
-                if (par->child == (Nd *)o) {
-                    par->child = (Nd *)nx;
-                } else {
-                    Nd *r = HSD_JObjGetPrev((Nd *)o);
-                    if (r == NULL) __assert(&lbl_801FF158, 0x553, &lbl_801FF16C);
-                    r->next = (Nd *)nx;
-                }
-                RecalcParentTrspBits(*(Nd **)(o + 0xC));
-                *(u32 *)(o + 0xC) = 0;
-            }
-            *(u32 *)(o + 8) = 0;
-            HSD_JObjAddChild(0, (BENode *)o);
-        }
+    if (jobj->parent != NULL) {
+        JObjReparent(jobj, NULL);
     }
-    {
-        int v;
-        if (*(u32 *)(o + 0x14) & 0x4020) v = 0; else v = 1;
-        if (v != 0 && *(u32 *)(o + 0x18) != 0) {
-            HSD_DObjRemoveAll();
-            *(u32 *)(o + 0x18) = 0;
-        }
+    if (chk8014C0CC(jobj) && M2C_FIELD(jobj, void **, 0x18) != NULL) {
+        HSD_DObjRemoveAll(M2C_FIELD(jobj, void **, 0x18));
+        M2C_FIELD(jobj, void **, 0x18) = NULL;
     }
-    if (*(u32 *)(o + 0x80) != 0) {
-        HSD_RObjRemoveAll();
-        *(u32 *)(o + 0x80) = 0;
+    if (M2C_FIELD(jobj, void **, 0x80) != NULL) {
+        HSD_RObjRemoveAll(M2C_FIELD(jobj, void **, 0x80));
+        M2C_FIELD(jobj, void **, 0x80) = NULL;
     }
-    if (*(u32 *)(o + 0x7C) != 0) {
-        HSD_AObjRemove();
-        *(u32 *)(o + 0x7C) = 0;
+    if (M2C_FIELD(jobj, void **, 0x7C) != NULL) {
+        HSD_AObjRemove(M2C_FIELD(jobj, void **, 0x7C));
+        M2C_FIELD(jobj, void **, 0x7C) = NULL;
     }
 }
 #pragma pop
