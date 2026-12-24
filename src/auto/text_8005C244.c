@@ -2,7 +2,11 @@
 #include "common.h"
 
 typedef struct { u16 f[25]; } Rec64130;
-typedef struct O65 { u8 pad0[4]; u32 f4; u32 f8; u8 pad0C[0x18]; s32 f24; s32 f28; u8 pad2C[0x20]; s32 f4C; s32 f50; s32 f54; s32 f58; s32 f5C; s32 f60; s32 f64; u8 pad68[4]; s32 f6C; } O65;
+typedef struct O65 { u8 pad0[4]; u32 f4; u32 f8; u8 pad0C[0x18]; s32 f24; s32 f28; u8 pad2C[0x10]; s32 f3C; s32 f40; u8 pad44[8]; s32 f4C; s32 f50; s32 f54; s32 f58; s32 f5C; s32 f60; s32 f64; s32 f68; s32 f6C; s32 f70; u8 pad74[0x40]; f32 fB4; f32 fB8; f32 fBC; f32 fC0; f32 fC4; f32 fC8; f32 fCC; f32 fD0; u8 padD4[8]; char *fDC; } O65;
+/* per-character record: wins[n] counts the wins against character n */
+typedef struct CharRecord { u16 unk0[7]; u16 wins[18]; } CharRecord;
+/* text at lbl_80181170: line buffers, then the character names */
+typedef struct MenuText { u8 pad0[0x3260]; char *lines[57]; char *names[18]; } MenuText;
 typedef struct B65 { u8 pad0[0x28]; O65 *a28[23]; u8 pad84[8]; O65 *a8C[18]; O65 *aD4[18]; u8 pad11C[8]; O65 *a124; u8 pad128[0xC]; s32 f134; u8 pad138[8]; s32 f140; u8 pad144[4]; O65 *a148[18][18]; } B65;
 extern s32 fn_800C045C(s32);
 
