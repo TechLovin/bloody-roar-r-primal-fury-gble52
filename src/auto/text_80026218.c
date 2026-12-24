@@ -81,7 +81,7 @@ static inline s32 searchEntry80026(St80026 *s, u32 *arg0) {
     if (lbl_801FDE9C >= 0 && (s->fC & 2)) {
         s->fC |= 4;
         for (i = 0; i < s->f18; i++) {
-            if (*(u32 *)&s->w[0][i] == (u32)arg0) {
+            if (((u32 *)s)[i + 8] == (u32)arg0) {
                 return i + 1;
             }
         }
@@ -1084,8 +1084,7 @@ void fn_80028448(u8 *arg0, void *arg1, f32 *arg2) {
     s32 i;
     s32 *fl;
 
-    s = &lbl_801AB6B0;
-    fl = &s->fC;
+    fl = &(s = &lbl_801AB6B0)->fC;
     f = lbl_8017D658;
     if (isCurrent80026(s, arg0)) {
         arg2 = (f32 *)fn_8006CC18(arg0, arg1, &tmp, (u32 *)arg2);
