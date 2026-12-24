@@ -269,7 +269,7 @@ void HSD_VICopyEFB2XFBPtr(void *arg, s32 b, s32 mode) {
 #pragma pop
 
 #pragma push
-#pragma dont_inline off
+#pragma dont_inline on
 void fn_80150234(s32 arg0) {
     u8 *p = lbl_801F9AA0;
     s32 id;
