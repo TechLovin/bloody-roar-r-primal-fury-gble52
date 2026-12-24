@@ -420,20 +420,6 @@ static inline void V3_98_sub(V3_98 *r, V3_98 *a, V3_98 *b) { r->x = a->x - b->x;
 static inline void V3_98_scale(V3_98 *r, f32 k) { r->x *= k; r->y *= k; r->z *= k; }
 static inline void V3_98_scale_to(V3_98 *r, V3_98 *a, f32 k) { r->x = a->x * k; r->y = a->y * k; r->z = a->z * k; }
 static inline void V3_98_add(V3_98 *r, V3_98 *a) { r->x += a->x; r->y += a->y; r->z += a->z; }
-static inline u32 *fn_800AB298_mk(u32 *p, u32 a2, s32 a3) {
-    if (p != NULL) {
-        p[0] = a3;
-        p[1] = 0;
-        if (a2 != 0U) {
-            p[2] = a2;
-        } else {
-            p[2] = 0;
-        }
-        p[4] = 0;
-        p[3] = 0;
-    }
-    return p;
-}
 static inline void fn_800AB298_init(u32 *p, u32 arg2, s32 arg3) {
     p[0] = arg3;
     p[1] = 0;
@@ -17897,17 +17883,13 @@ void fn_80025FD0(u8 *arg0, s32 arg1) {
     w = (s32 *)s;
     k = 0;
     for (i = 0; i < 16; i++) {
-        u8 *p;
-        u8 *q;
         for (j = 0; j < 8; j++) {
             w[8 + j] = 0;
-            p = (u8 *)s + k + 0x420;
-            p[j] = 0;
+            s->b[0][k + j] = 0;
         }
         for (j = 0; j < 8; j++) {
             w[16 + j] = 0;
-            q = (u8 *)s + k + 0x428;
-            q[j] = 0;
+            s->b[0][k + 8 + j] = 0;
         }
         w += 16;
         k += 16;
@@ -65690,12 +65672,7 @@ s32 fn_800BEBA4(s32 arg0) {
     s32 var_r27;
 
     var_r27 = 0x7FFFFFFF;
-    if (!(*(s32 *)(&lbl_801FF7C8 + arg0) & 4)) {
-        *(s32 *)(&lbl_801FF7F8 + arg0) = 0x15;
-        return 0;
-    }
-    temp_r28 = (s32 *)(&lbl_801FF7E8 + arg0);
-    if (*temp_r28 == -1) {
+    if (!(*(s32 *)(&lbl_801FF7C8 + arg0) & 4) || (temp_r28 = (s32 *)(&lbl_801FF7E8 + arg0), *temp_r28 == -1)) {
         *(s32 *)(&lbl_801FF7F8 + arg0) = 0x15;
         return 0;
     }
