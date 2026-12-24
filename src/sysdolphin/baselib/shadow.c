@@ -353,7 +353,6 @@ static ShadowTevDesc shadow_tev = {
 static ShadowPEDesc shadow_pe = { 9, 0, 0, 0, 0, 4, 5, 15, 7, 7, 0, 7 };
 
 u32 HSD_ShadowStartRender(S8015818C *arg0) {
-    extern char lbl_801FF318;
     extern u32 HSD_CObjSetCurrent(u32);
     extern void HSD_StateInitTev(void);
     extern void HSD_SetupTevStageAll(void *);
@@ -363,44 +362,39 @@ u32 HSD_ShadowStartRender(S8015818C *arg0) {
     extern void GXSetScissor(int, int, int, int);
     extern void HSD_JObjDispAll(u32, int, int, int);
     extern u32 HSD_CObjEndCurrent(void);
-    u8 *file = lbl_801A7218;
-    u8 *r1, *r2, *r3;
     S8015818C_Rect *t;
     S8015818C_Node *n;
     u32 ret;
     if (arg0 == NULL) {
-        __assert(file, 0x167, &lbl_801FF318);
+        __assert("shadow.c", 0x167, "shadow");
     }
     if (arg0->f4 == 0) {
-        __assert(file, 0x168, file + 0xE0);
+        __assert("shadow.c", 0x168, "shadow->camera");
     }
     if (arg0->f8 == 0) {
-        __assert(file, 0x169, file + 0xF0);
+        __assert("shadow.c", 0x169, "shadow->texture");
     }
     if (arg0->f8->f58 == 0) {
-        __assert(file, 0x16A, file + 0x100);
+        __assert("shadow.c", 0x16A, "shadow->texture->imagedesc");
     }
     ret = arg0->f4;
     t = arg0->f8->f58;
     if (arg0->list != 0) {
         HSD_CObjSetCurrent(ret);
         HSD_StateInitTev();
-        HSD_SetupTevStageAll(file + 0x60);
+        HSD_SetupTevStageAll(&shadow_tev);
         HSD_StateSetNumTexGens();
-        HSD_SetupPEMode(0, file + 0xD4);
-        r1 = file + 0x40;
-        r2 = file + 0x41;
-        r3 = file + 0x42;
-        *r1 = 0xFF;
-        *r2 = 0xFF;
-        *r3 = 0xFF;
-        HSD_SetupChannelAll(file + 0x30);
+        HSD_SetupPEMode(0, &shadow_pe);
+        shadow_chan.mat_color.r = 0xFF;
+        shadow_chan.mat_color.g = 0xFF;
+        shadow_chan.mat_color.b = 0xFF;
+        HSD_SetupChannelAll(&shadow_chan);
         GXSetScissor(0, 0, t->w, t->h);
         drawBackgroundRect(arg0);
-        *r1 = arg0->f20;
-        *r2 = arg0->f20;
-        *r3 = arg0->f20;
-        HSD_SetupChannelAll(file + 0x30);
+        shadow_chan.mat_color.r = arg0->f20;
+        shadow_chan.mat_color.g = arg0->f20;
+        shadow_chan.mat_color.b = arg0->f20;
+        HSD_SetupChannelAll(&shadow_chan);
         GXSetScissor(2, 2, t->w - 4, t->h - 4);
         n = arg0->list;
         while (n != NULL) {
