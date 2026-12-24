@@ -356,6 +356,9 @@ typedef struct GXFifoObjTmp {
 void GXInitFifoBase(GXFifoObjTmp *fifo, void *base, u32 size);
 void GXSetGPFifo(GXFifoObjTmp *fifo);
 void GXSetCPUFifo(GXFifoObjTmp *fifo);
+static u32 cpuFifoMask(u32 v) {
+    return v & 0x3FFFFFE0;
+}
 void __GXFifoInit(void);
 void __GXPEInit(void);
 void GXInitTlutRegion(s32 *arg0, s32 arg1, s32 arg2);
@@ -4137,9 +4140,9 @@ extern void __OSReschedule(void);
 } while (0)
 
 void fn_800F7034(void *arg0) {
-    DAlarm *alarm = arg0;
-    DAlarm *next;
     s32 en;
+    DAlarm *next;
+    #define alarm ((DAlarm *)arg0)
     en = OSDisableInterrupts();
     if (alarm->handler == 0) {
         OSRestoreInterrupts(en);
@@ -4161,6 +4164,7 @@ void fn_800F7034(void *arg0) {
     }
     alarm->handler = 0;
     OSRestoreInterrupts(en);
+    #undef alarm
 }
 
 #pragma push
@@ -10503,7 +10507,7 @@ s32 fn_80105448(DvdCtx2 *a, s32 b, s32 c, s32 d, s32 e) {
     if (t < 0 || (u32)t >= a->unk34 + 0x20) {
         fn_800F8BAC(&lbl_801FEF58, 0x32F, lbl_801A0D5C);
     }
-    if (!fn_801072AC(a, b, c, d + a->unk30, fn_80105560, e)) {
+    if (fn_801072AC(a, b, c, a->unk30 + d, fn_80105560, e) == 0) {
         return -1;
     }
     ints = OSDisableInterrupts();
@@ -14222,6 +14226,7 @@ void fn_8010C1FC(s32 arg0) {
 extern s32 fn_8010C5D8(s32, s32 *);
 extern s32 fn_8010C6C8(s32);
 extern s32 fn_8010C818(s32);
+#pragma scheduling off
 void fn_8010C2D4(s32 arg0) {
     char *p = lbl_801D0ED8 + arg0 * 0x110;
     u8 st[8];
@@ -14261,7 +14266,7 @@ cbk:
         }
     }
 }
-
+#pragma scheduling reset
 void fn_8010C3EC(s32 arg0) {
     s32 ok;
     s32 r;
@@ -17332,19 +17337,20 @@ s32 fn_801137A0(void *arg0) {
     extern s32 lbl_801FEFA8;
     extern s32 fn_80112C9C(s32, void *, s32);
     extern void DCInvalidateRange(void *, u32);
-    struct { s32 a, b; s32 ret; } st;
+    s32 pad[2];
+    s32 ret;
     u8 *base = (u8 *)lbl_801D1120;
     u8 tries;
 
-    st.ret = 0;
+    ret = 0;
     if (lbl_801FEFA8 == 0) {
-        st.ret = 1;
+        ret = 1;
     } else {
         tries = 0;
-        while ((st.ret = fn_80112C9C(0x700, base + 0x1E0, 0x40)) != 1) {
+        while ((ret = fn_80112C9C(0x700, base + 0x1E0, 0x40)) != 1) {
             if ((u8)--tries == 0) break;
         }
-        if (st.ret != 0) {
+        if (ret != 0) {
             s32 *src;
             s32 *dst;
             u8 i;
@@ -17364,10 +17370,9 @@ s32 fn_801137A0(void *arg0) {
                 dst += 48;
             }
             fn_801139C0(0);
-            return st.ret;
         }
     }
-    return st.ret;
+    return ret;
 }
 #pragma scheduling reset
 s32 fn_801138BC(u32 *arg0) {
@@ -19716,6 +19721,32 @@ void fn_80117E34(void *arg0, s32 arg1, s32 arg2) {
     M2C_FIELD(arg0, s32 *, 0x10) = arg2;
 }
 
+#pragma peephole off
+void GXSetCPUFifo(GXFifoObjTmp *fifo) {
+    s32 en = OSDisableInterrupts();
+    lbl_801FFC60 = (s32)fifo;
+    if ((u32)fifo == (u32)lbl_801FFC64) {
+        *(u32 *)((u8 *)__piReg + 0xC) = *(u32 *)((u8 *)fifo + 0) & 0x3FFFFFFF;
+        *(u32 *)((u8 *)__piReg + 0x10) = *(u32 *)((u8 *)fifo + 4) & 0x3FFFFFFF;
+        *(u32 *)((u8 *)__piReg + 0x14) = (*(u32 *)((u8 *)fifo + 0x18) & 0x3FFFFFE0) & 0xFBFFFFFF;
+        lbl_801FFC6C = 1;
+        fn_801182EC(1, 1);
+        fn_801182A0(1, 0);
+        fn_8011825C(1);
+    } else {
+        if (lbl_801FFC6C != 0) {
+            fn_8011825C(0);
+            lbl_801FFC6C = 0;
+        }
+        fn_801182A0(0, 0);
+        *(u32 *)((u8 *)__piReg + 0xC) = *(u32 *)((u8 *)fifo + 0) & 0x3FFFFFFF;
+        *(u32 *)((u8 *)__piReg + 0x10) = *(u32 *)((u8 *)fifo + 4) & 0x3FFFFFFF;
+        *(u32 *)((u8 *)__piReg + 0x14) = (*(u32 *)((u8 *)fifo + 0x18) & 0x3FFFFFE0) & 0xFBFFFFFF;
+    }
+    __sync();
+    OSRestoreInterrupts(en);
+}
+#pragma peephole reset
 void GXSetGPFifo(GXFifoObjTmp *fifo) {
     s32 en = OSDisableInterrupts();
     fn_80118238();
@@ -22401,19 +22432,20 @@ void fn_8011DD18(void *p, u32 arg1, s32 arg2) {
     }
 }
 #pragma fp_contract off
-void fn_8011DD9C(s32 arg0, f32 arg1, f32 arg2, f32 arg3, f32 arg4, f32 arg5, f32 arg6) {
-    f32 a, b, c, d, e, f;
+void fn_8011DD9C(u32 arg0, f32 arg1, f32 arg2, f32 arg3, f32 arg4, f32 arg5, f32 arg6) {
+    f32 a, b, c, d, e, f, h;
     if (arg0 == 0) {
         arg2 -= 0.5f;
     }
     a = arg3 * 0.5f;
     M2C_FIELD(gx, f32 *, 0x43C) = arg1;
+    h = arg4 * 0.5f;
     f = 16777215.0f * arg6;
     M2C_FIELD(gx, f32 *, 0x440) = arg2;
     c = -arg4 * 0.5f;
     d = 342.0f + (arg1 + a);
     M2C_FIELD(gx, f32 *, 0x444) = arg3;
-    e = 342.0f + (arg2 + arg4 * 0.5f);
+    e = 342.0f + (arg2 + h);
     b = f - 16777215.0f * arg5;
     M2C_FIELD(gx, f32 *, 0x448) = arg4;
     M2C_FIELD(gx, f32 *, 0x44C) = arg5;
