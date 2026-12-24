@@ -218,7 +218,7 @@ typedef struct Bolt {
 } Bolt;
 
 /* Random value between lo and hi. */
-static inline f32 randRange_E4C50(f32 lo, f32 hi) {
+static inline f32 randRange_E4C50(f32 hi, f32 lo) {
     return lo + ((hi - lo) * (f32)(s32)HSD_Rand()) / 65536.0f;
 }
 
@@ -609,7 +609,7 @@ void fn_800E4C50(void *arg0) {
     int i, n;
     BoltVec dir;
     BoltVec v;
-    f32 val, max, len;
+    f32 max, val, len;
 
     switch (bolt->state) {
     case 0:
@@ -620,7 +620,7 @@ void fn_800E4C50(void *arg0) {
         n = (param->step - 1) * (u16)HSD_Rand() / 65536 + 1;
         for (i = 0; i < n; i++) {
             max = *(f32 *)(owner + 0x80);
-            val = randRange_E4C50(-max, max);
+            val = -max + ((max + max) * (f32)(s32)HSD_Rand()) / 65536.0f;
             fn_800C540C(&dir.x, (s32)(182.04444f * val), (s32)(182.04444f * randRange_E4C50(-180.0f, 180.0f)));
             PSMTXMultVecSR(bolt->mtx, &dir, &v);
             len = PSVECMag(&v);
@@ -629,7 +629,7 @@ void fn_800E4C50(void *arg0) {
             }
             max = param->length;
             val = max * 0.5f;
-            vecScale_E4C50(&dir, &v, randRange_E4C50(val, max));
+            vecScale_E4C50(&dir, &v, val + ((max - val) * (f32)(s32)HSD_Rand()) / 65536.0f);
             vecAdd_E4C50(&prev->self->pos, &v, &pt->self->pos);
             if ((f32)(s32)HSD_Rand() / 65536.0f < param->branchRate) {
                 fn_800E4768(owner, bolt, param);
@@ -638,10 +638,9 @@ void fn_800E4C50(void *arg0) {
             if (param->count >= param->max) {
                 bolt->state = 0xF0;
                 bolt->fade = bolt->alpha / (f32)*(s16 *)(owner + 0x8A);
-                break;
+                return;
             }
-            prev = pt;
-            pt = pt->next;
+            advancePoints_E4C50(&pt, &prev, 1);
         }
         break;
     case 0xF0:
