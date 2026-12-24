@@ -128,7 +128,6 @@ typedef struct {
     u32 io : 2;
     u32 kind : 3;
     u32 orient : 2;
-    u32 pad2 : 1;
     u32 flagb : 1;
     u32 rest : 19;
     u8 state : 3;
@@ -318,6 +317,89 @@ s32 fn_800ECD40(s32 arg0) {
         return -1;
     }
     return lbl_8017A4A8[(u8) arg0];
+}
+
+extern void __stdio_atexit(void);
+u32 fwrite(const void *src, u32 size, u32 count, FwFile *file) {
+    u32 bytes_to_go;
+    u32 bytes_written;
+    u8 *p;
+    s32 buffered;
+    s32 n;
+
+    if (fwide((FileFlags *)file, 0) == 0) {
+        fwide((FileFlags *)file, -1);
+    }
+    bytes_to_go = size * count;
+    if (bytes_to_go == 0 || file->error != 0 || file->kind == 0) {
+        return 0;
+    }
+    if (file->kind == 2) {
+        __stdio_atexit();
+    }
+    buffered = 1;
+    if (!(!file->flagb || file->kind == 3 || file->io == 2 || file->io == 1)) {
+        buffered = 0;
+    }
+    if (file->state == 0 && (file->flagw << 1)) {
+        file->state = 1;
+        __prep_buffer(file);
+    }
+    if (file->state != 1) {
+        file->error = 1;
+        file->cnt = 0;
+        return 0;
+    }
+    p = (u8 *)src;
+    bytes_written = 0;
+    if (bytes_to_go != 0 && (file->ptr != file->buf || buffered)) {
+        file->cnt = file->bufsize - (file->ptr - file->buf);
+        while (1) {
+            n = file->cnt;
+            if (n > bytes_to_go) {
+                n = bytes_to_go;
+            }
+            if (n != 0) {
+                memcpy(file->ptr, p, n);
+                p += n;
+                file->ptr += n;
+                bytes_written += n;
+                bytes_to_go -= n;
+                file->cnt -= n;
+            }
+            if (file->cnt == 0 && file->kind == 3) {
+                bytes_written += bytes_to_go;
+                break;
+            } else if ((file->cnt == 0 || file->io == 0) && __flush_buffer((FlushFile *)file, 0) != 0) {
+                file->error = 1;
+                bytes_to_go = 0;
+                file->cnt = 0;
+                break;
+            } else if (!(bytes_to_go != 0 && buffered)) {
+                break;
+            }
+        }
+    }
+    if (bytes_to_go != 0 && !buffered) {
+        u8 *sb = file->buf;
+        u32 ss = file->bufsize;
+        file->buf = p;
+        file->bufsize = bytes_to_go;
+        file->ptr = p + bytes_to_go;
+        if (__flush_buffer((FlushFile *)file, &n) != 0) {
+            file->error = 1;
+            file->cnt = 0;
+        }
+        file->buf = sb;
+        bytes_written += n;
+        file->bufsize = ss;
+        __prep_buffer(file);
+        file->cnt = 0;
+    }
+    if (file->io != 2) {
+        file->cnt = 0;
+    }
+    return (bytes_written + size - 1) / size;
 }
 
 s32 wcstombs(s8 *dst, u16 *src, u32 n) {
