@@ -447,7 +447,7 @@ void HSD_TExpColorInSub(s32 *base, s32 type, s32 ptrv, s32 idx) {
         if (o->sel20 == 0xFF) {
             o->sel20 = v;
         } else if (o->sel20 == (u8)v) {
-            HSD_Panic(&lbl_801FF370, 0x1F9, tab + 0x4C);
+            HSD_Panic(&lbl_801FF370, 0x1F9, "tev can't select multiple konst input.\n");
         }
         s->kind = 6;
         break;
