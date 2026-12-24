@@ -148,7 +148,7 @@ static f32 splineLength80152800(f32 *p, f32 a, f32 b) {
     f32 sum;
     f32 u;
     s32 j;
-    step = (b - a) * 0.125f;
+    step = (b - a) / 8.0f;
     u = a + step;
     sum = 0.0f;
     for (j = 2; j <= 8; j++) {
@@ -186,10 +186,9 @@ f32 splArcLengthGetParameter(SplineData *s, f32 x) {
         break;
     case 1:
     case 2:
-    case 3: {
-        f32 d;
+    case 3:
         x = s->scale * (x - s->knots[i]);
-        while (d = lo - hi, (d < 0.0f ? -d : d) >= 0.00001f) {
+        while (((lo - hi) < 0.0f ? -(lo - hi) : (lo - hi)) >= 0.00001f) {
             f32 len;
             t = (lo + hi) * 0.5f;
             len = splineLength80152800(s->coef[i], lo, t);
@@ -201,7 +200,6 @@ f32 splArcLengthGetParameter(SplineData *s, f32 x) {
             }
         }
         break;
-    }
     }
     return (t + (f32)i) / ((f32)s->count - 1.0f);
 }
