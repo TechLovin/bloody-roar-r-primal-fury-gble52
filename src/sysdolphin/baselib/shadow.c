@@ -189,7 +189,6 @@ extern s32 GXGetTexBufferSize(u16, u16, s32, s32, s32);
 extern void HSD_CObjSetScissorx4(void *, short, short, short, short);
 extern void HSD_CObjSetViewportfx4(void *, f32, f32, f32, f32);
 void HSD_ShadowSetSize(void *arg0, u16 w, u16 h) {
-    extern f32 lbl_80201DB8;
     S8015818C *shadow = arg0;
     S8015818C_Rect *t;
     s32 size;
