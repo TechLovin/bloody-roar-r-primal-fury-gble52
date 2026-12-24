@@ -203,34 +203,33 @@ extern s32 GXGetTexBufferSize(u16, u16, s32, s32, s32);
 extern void HSD_CObjSetScissorx4(void *, short, short, short, short);
 extern void HSD_CObjSetViewportfx4(void *, f32, f32, f32, f32);
 void HSD_ShadowSetSize(void *arg0, u16 w, u16 h) {
-    extern char lbl_801FF318;
     extern f32 lbl_80201DB8;
-    struct S157EEC { u32 f0; u16 w; u16 h; } *t;
-    u8 *file = lbl_801A7218;
-    s32 r;
-    if (arg0 == NULL) {
-        __assert(file, 0x115, &lbl_801FF318);
+    S8015818C *shadow = arg0;
+    S8015818C_Rect *t;
+    s32 size;
+    if (shadow == NULL) {
+        __assert("shadow.c", 0x115, "shadow");
     }
     if (w == 0) {
-        __assert(file, 0x116, file + 0xC);
+        __assert("shadow.c", 0x116, "width > 0");
     }
     if (h == 0) {
-        __assert(file, 0x117, file + 0x18);
+        __assert("shadow.c", 0x117, "height > 0");
     }
-    t = *(struct S157EEC **)(*(u8 **)((u8 *)arg0 + 8) + 0x58);
+    t = shadow->f8->f58;
     if (t->f0 == 0 || t->w != w || t->h != h) {
         if (t->f0 != 0) {
             HSD_Free((void *)t->f0);
         }
-        r = GXGetTexBufferSize(w, h, 0, 0, 0);
-        if (r == 0) {
-            __assert(file, 0x122, file + 0x24);
+        size = GXGetTexBufferSize(w, h, 0, 0, 0);
+        if (size == 0) {
+            __assert("shadow.c", 0x122, "size > 0");
         }
-        t->f0 = HSD_MemAlloc(r);
+        t->f0 = HSD_MemAlloc(size);
         t->w = w;
         t->h = h;
-        HSD_CObjSetViewportfx4(*(void **)((u8 *)arg0 + 4), lbl_80201DB8, (f32)w, lbl_80201DB8, (f32)h);
-        HSD_CObjSetScissorx4(*(void **)((u8 *)arg0 + 4), 0, w, 0, h);
+        HSD_CObjSetViewportfx4((void *)shadow->f4, lbl_80201DB8, (f32)w, lbl_80201DB8, (f32)h);
+        HSD_CObjSetScissorx4((void *)shadow->f4, 0, w, 0, h);
     }
 }
 
