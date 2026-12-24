@@ -549,11 +549,12 @@ s32 fn_800540F4(F5470Obj *obj, F5470Par *par, s32 slot, s32 color) {
     extern s32 lbl_802009E4;
     extern s32 lbl_801AC170[];
     extern char lbl_80180428[];
+    s32 idx, i, j, v;
+    PlayerSel *sel;
     S540F4 *s = (S540F4 *)lbl_801AC170;
     char *b = lbl_80180428;
-    u32 random = 0;
     s32 sp[2];
-    s32 idx, i, j, v;
+    u32 random = 0;
 
     sp[0] = lbl_802009E0;
     sp[1] = lbl_802009E4;
@@ -604,7 +605,6 @@ s32 fn_800540F4(F5470Obj *obj, F5470Par *par, s32 slot, s32 color) {
     }
     v = obj->unk18[obj->unk58[slot]] & 0xFF;
     if (obj->flags[slot] & 0x50) {
-        PlayerSel *sel;
         fn_8008F5E8(0x300, 1, 0x7F00, 0);
         if (!(obj->unk0 & 8)) {
             if (slot == 0) {
@@ -1368,7 +1368,6 @@ typedef struct Ring5664C {
     u32 colors[19];
 } Ring5664C;
 
-s32 lbl_801AC170[0x58];
 static Vec5664C lbl_801AC2D0[19];
 static Vec5664C lbl_801AC3B4[19];
 static Vec5664C lbl_801AC498[19];
@@ -1379,13 +1378,6 @@ static u32 lbl_801AC660[19];
 #define COS_DEG(deg) (lbl_801FF46C[((((s32)(182.04445f * (deg)) + 2) >> 2) + 0x1000) & 0x3FFF])
 
 void fn_8005664C(u8 *arg0) {
-    extern s32 lbl_801AC170[];
-    Ring5664C *w = (Ring5664C *)lbl_801AC170;
-    f32 (*a)[3];
-    f32 (*b)[3];
-    f32 (*c)[3];
-    f32 (*d)[3];
-    u32 *col;
     s32 half;
     s32 j;
     s32 k;
@@ -1447,45 +1439,40 @@ void fn_8005664C(u8 *arg0) {
     }
 
     step = 360.0f / n;
-    a = (f32 (*)[3])w->rings[0];
-    b = (f32 (*)[3])w->rings[1];
-    c = (f32 (*)[3])w->rings[2];
-    d = (f32 (*)[3])w->rings[3];
     for (i = 0; i < n; i++) {
         t = step * i;
-        a[i][0] = 6.0f * SIN_DEG(45.0f + t);
-        a[i][1] = 5.5f * SIN_DEG(225.0f + t);
-        a[i][2] = 7.0f * SIN_DEG(90.0f + t);
-        a[i][0] += -8.5f - -1.5f * COS_DEG(180.0f + (45.0f + t));
-        a[i][1] += 8.5f - 0.5f * COS_DEG(180.0f + (225.0f + t));
-        a[i][2] += -19.0f;
-        b[i][0] = 7.5f * SIN_DEG(45.0f + t);
-        b[i][1] = 0.0f;
-        b[i][2] = 13.0f * SIN_DEG(90.0f + t);
-        b[i][0] += -9.5f;
-        b[i][1] += 4.5f - COS_DEG(t);
-        b[i][2] += -22.0f - 0.5f * COS_DEG(180.0f + (90.0f + t));
-        c[i][0] = 36.0f * SIN_DEG(45.0f + t);
-        c[i][1] = 35.5f * SIN_DEG(225.0f + t);
-        c[i][2] = 37.0f * SIN_DEG(90.0f + t);
-        c[i][0] += -8.5f - 28.5f * COS_DEG(180.0f + (45.0f + t));
-        c[i][1] += 8.5f - 30.5f * COS_DEG(180.0f + (225.0f + t));
-        c[i][2] += -19.0f - 30.0f * COS_DEG(180.0f + (90.0f + t));
-        d[i][0] = 27.5f * SIN_DEG(45.0f + t);
-        d[i][1] = 20.0f * SIN_DEG(t);
-        d[i][2] = 33.0f * SIN_DEG(90.0f + t);
-        d[i][0] += -9.5f - 20.0f * COS_DEG(180.0f + (45.0f + t));
-        d[i][1] += 4.5f - 21.0f * COS_DEG(t);
-        d[i][2] += -22.0f - 20.5f * COS_DEG(180.0f + (90.0f + t));
+        lbl_801AC2D0[i].x = 6.0f * SIN_DEG(45.0f + t);
+        lbl_801AC2D0[i].y = 5.5f * SIN_DEG(225.0f + t);
+        lbl_801AC2D0[i].z = 7.0f * SIN_DEG(90.0f + t);
+        lbl_801AC2D0[i].x += -8.5f - -1.5f * COS_DEG(180.0f + (45.0f + t));
+        lbl_801AC2D0[i].y += 8.5f - 0.5f * COS_DEG(180.0f + (225.0f + t));
+        lbl_801AC2D0[i].z += -19.0f;
+        lbl_801AC3B4[i].x = 7.5f * SIN_DEG(45.0f + t);
+        lbl_801AC3B4[i].y = 0.0f;
+        lbl_801AC3B4[i].z = 13.0f * SIN_DEG(90.0f + t);
+        lbl_801AC3B4[i].x += -9.5f;
+        lbl_801AC3B4[i].y += 4.5f - COS_DEG(t);
+        lbl_801AC3B4[i].z += -22.0f - 0.5f * COS_DEG(180.0f + (90.0f + t));
+        lbl_801AC498[i].x = 36.0f * SIN_DEG(45.0f + t);
+        lbl_801AC498[i].y = 35.5f * SIN_DEG(225.0f + t);
+        lbl_801AC498[i].z = 37.0f * SIN_DEG(90.0f + t);
+        lbl_801AC498[i].x += -8.5f - 28.5f * COS_DEG(180.0f + (45.0f + t));
+        lbl_801AC498[i].y += 8.5f - 30.5f * COS_DEG(180.0f + (225.0f + t));
+        lbl_801AC498[i].z += -19.0f - 30.0f * COS_DEG(180.0f + (90.0f + t));
+        lbl_801AC57C[i].x = 27.5f * SIN_DEG(45.0f + t);
+        lbl_801AC57C[i].y = 20.0f * SIN_DEG(t);
+        lbl_801AC57C[i].z = 33.0f * SIN_DEG(90.0f + t);
+        lbl_801AC57C[i].x += -9.5f - 20.0f * COS_DEG(180.0f + (45.0f + t));
+        lbl_801AC57C[i].y += 4.5f - 21.0f * COS_DEG(t);
+        lbl_801AC57C[i].z += -22.0f - 20.5f * COS_DEG(180.0f + (90.0f + t));
     }
 
     half = n / 2;
     inc = 200 / half;
-    col = w->colors;
     k = 0;
     for (j = 0; j < n; j++) {
         s32 m = inc * k;
-        col[j] = 0xFFFFFFFF - ((m << 24) | ((m << 8) | (m << 16)));
+        lbl_801AC660[j] = 0xFFFFFFFF - ((m << 24) | ((m << 8) | (m << 16)));
         if (j < half) {
             k++;
         } else {
@@ -1573,253 +1560,155 @@ static inline void moveRightIcon(Par57A80 *par, Vec5664C *ring, s32 idx, s32 n) 
     icon->unk8 |= 0x1004;
 }
 
-s32 fn_80057A80(void *a0, void *a1, s32 arg2, s32 arg3) {
-    typedef struct O {
-        u8 p0[4];
-        u32 f4;
-        u32 f8;
-        u8 p1[0x24 - 0xC];
-        s32 f24;
-        s32 f28;
-        u8 p2[0x4C - 0x2C];
-        s32 f4C;
-        u8 p3[0x5C - 0x50];
-        s32 f5C;
-        s32 f60;
-        s32 f64;
-        u8 p4[0xE9 - 0x68];
-        u8 fE9;
-        u8 fEA;
-        u8 p5[0x108 - 0xEB];
-        f32 f108;
-        f32 f10C;
-        f32 f110;
-        u8 p6[0x128 - 0x114];
-        u32 f128;
-    } O;
-    typedef struct P {
-        O *a[19];
-        O *b[19];
-        u8 p0[0xBC - 0x98];
-        O *d[10];
-        u8 p1[0x148 - 0xE4];
-        u32 flags;
-        u8 p2[0x154 - 0x14C];
-        s32 s154;
-        s32 s158;
-        s32 s15C;
-        s32 s160;
-        u8 p3[0x16C - 0x164];
-        s32 s16C;
-        s32 s170;
-    } P;
-    typedef struct A {
-        u8 p0[0x18];
-        s32 *tbl;
-        u8 p1[0x58 - 0x1C];
-        s32 x58[8];
-        s32 x78[8];
-    } A;
-    typedef struct V {
-        f32 a, b, c;
-    } V;
-    A *arg0 = a0;
-    P *arg1 = a1;
-    extern s32 lbl_801AC170[];
-    s32 *g = lbl_801AC170;
-    u8 *gb = (u8 *)lbl_80178B48;
-    V *tab;
-    s32 r5, k, n, idx;
-    O *o, *pl;
-    u8 *e;
-    if (arg1->flags & 1) {
-        tab = (V *)((u8 *)g + 0x244);
+s32 fn_80057A80(void *a0, void *a1, s32 slot, s32 pad) {
+    F5470Obj *obj = a0;
+    Par57A80 *par = a1;
+    Vec5664C *ring;
+    u8 *chars = (u8 *)lbl_80178B48;
+    Icon57A80 *icon;
+    s32 sel, idx, i, n;
+
+    if (par->unk148 & 1) {
+        ring = ((Ring5664C *)lbl_801AC170)->rings[1];
     } else {
-        tab = (V *)((u8 *)g + 0x160);
+        ring = ((Ring5664C *)lbl_801AC170)->rings[0];
     }
-    if (arg2 == arg1->s154) {
-        r5 = arg0->x58[arg2];
-        if (arg0->tbl[r5] == 0) {
-            arg1->flags = arg1->flags | 0x10;
+    if (slot == par->unk154) {
+        sel = obj->unk58[slot];
+        if (obj->unk18[sel] == 0) {
+            par->unk148 |= 0x10;
         } else {
-            arg1->flags = arg1->flags & ~0x10;
+            par->unk148 &= ~0x10;
         }
-        if (arg0->tbl[r5] == 0x12) {
-            arg1->flags = arg1->flags | 0x04000000;
-        } else if (arg1->flags & 0x04000000) {
-            o = arg1->a[18];
-            o->f128 = 0x1111;
-            o->f5C = -1;
-            o->f8 = o->f8 & ~4;
-            arg1->flags = arg1->flags & ~0x04000000;
+        if (obj->unk18[sel] == 0x12) {
+            par->unk148 |= 0x4000000;
+        } else if (par->unk148 & 0x4000000) {
+            icon = par->left[18];
+            icon->unk128 = 0x1111;
+            icon->unk5C = -1;
+            icon->unk8 &= ~4;
+            par->unk148 &= ~0x4000000;
         }
-        if (arg1->flags & 1) {
-            n = 0;
-            for (k = 0; k < 0x13; k++) {
-                idx = r5 + k;
-                if (idx >= 0x13) idx -= 0x13;
-                if (arg0->tbl[idx] & 0x1000) {
+        if (par->unk148 & 1) {
+            for (i = 0, n = 0; i < 19; i++, n++) {
+                idx = sel + i;
+                if (idx >= 19) {
+                    idx -= 19;
+                }
+                if (obj->unk18[idx] & 0x1000) {
                     n--;
                 } else {
-                    pl = arg1->a[idx];
-                    if (arg1->flags & 1) {
-                        pl->f108 = tab[n].a;
-                    } else {
-                        pl->f108 = -tab[n].a;
-                    }
-                    pl->f10C = tab[n].b;
-                    pl->f110 = tab[n].c;
-                    pl->f60 = g[0x4F0 / 4 + n];
-                    pl->f28 = 10;
-                    pl->f24 = 10;
-                    pl->f8 = pl->f8 | 0x1004;
+                    moveLeftIcon(par, ring, idx, n);
                 }
-                n++;
             }
         } else {
-            n = 0;
-            for (k = 0; k < 0x13; k++) {
-                idx = r5 - k;
-                if (idx < 0) idx += 0x13;
-                if (arg0->tbl[idx] & 0x1000) {
+            for (i = 0, n = 0; i < 19; i++, n++) {
+                idx = sel - i;
+                if (idx < 0) {
+                    idx += 19;
+                }
+                if (obj->unk18[idx] & 0x1000) {
                     n--;
                 } else {
-                    pl = arg1->a[idx];
-                    if (arg1->flags & 1) {
-                        pl->f108 = tab[n].a;
-                    } else {
-                        pl->f108 = -tab[n].a;
-                    }
-                    pl->f10C = tab[n].b;
-                    pl->f110 = tab[n].c;
-                    pl->f60 = g[0x4F0 / 4 + n];
-                    pl->f28 = 10;
-                    pl->f24 = 10;
-                    pl->f8 = pl->f8 | 0x1004;
+                    moveLeftIcon(par, ring, idx, n);
                 }
-                n++;
             }
         }
-        e = gb + r5;
-        o = arg1->d[0];
-        o->fE9 = e[0x28];
-        o->fEA = e[0x28];
-        if (r5 == 0x12) {
-            o->f4 = o->f4 | 0x10000;
+        icon = par->name[0];
+        icon->unkE9 = chars[sel + 0x28];
+        icon->unkEA = chars[sel + 0x28];
+        if (sel == 0x12) {
+            icon->unk4 |= 0x10000;
         } else {
-            o->f4 = o->f4 & ~0x10000;
+            icon->unk4 &= ~0x10000;
         }
-        if (!(arg1->flags & 0x10)) {
-            (*(O **)((u8 *)arg1 + arg0->x78[arg2] * 4 + 0xC4))->fE9 = (gb + r5)[0x14];
+        icon = par->leftPick[obj->unk78[slot]];
+        if (!(par->unk148 & 0x10)) {
+            icon->unkE9 = chars[sel + 0x14];
         }
-        o = ((O **)((u8 *)&lbl_801AAFF8 + 0x668))[arg2];
-        if (o != 0) {
-            o->f128 = o->f128 | 2;
+        if (lbl_801AAFF8.f668[slot] != 0) {
+            lbl_801AAFF8.f668[slot]->f128 |= 2;
         }
-        if (arg3 & 0x40001) {
-            arg1->flags = arg1->flags | 0x40000;
-        } else if (arg3 & 0x80002) {
-            arg1->flags = arg1->flags | 0x80000;
+        if (pad & 0x40001) {
+            par->unk148 |= 0x40000;
+        } else if (pad & 0x80002) {
+            par->unk148 |= 0x80000;
         }
-        arg1->s15C = 0x32;
-        arg1->s16C = 10;
-    } else if (arg2 == arg1->s158) {
-        r5 = arg0->x58[arg2];
-        if (arg0->tbl[r5] == 0) {
-            arg1->flags = arg1->flags | 0x20;
+        par->unk15C = 0x32;
+        par->unk16C = 10;
+    } else if (slot == par->unk158) {
+        sel = obj->unk58[slot];
+        if (obj->unk18[sel] == 0) {
+            par->unk148 |= 0x20;
         } else {
-            arg1->flags = arg1->flags & ~0x20;
+            par->unk148 &= ~0x20;
         }
-        if (arg0->tbl[r5] == 0x12) {
-            arg1->flags = arg1->flags | 0x08000000;
-        } else if (arg1->flags & 0x08000000) {
-            o = arg1->b[18];
-            o->f128 = 0x1111;
-            o->f5C = -1;
-            o->f8 = o->f8 & ~4;
-            arg1->flags = arg1->flags & ~0x08000000;
+        if (obj->unk18[sel] == 0x12) {
+            par->unk148 |= 0x8000000;
+        } else if (par->unk148 & 0x8000000) {
+            icon = par->right[18];
+            icon->unk128 = 0x1111;
+            icon->unk5C = -1;
+            icon->unk8 &= ~4;
+            par->unk148 &= ~0x8000000;
         }
-        if (arg1->flags & 1) {
-            n = 0;
-            for (k = 0; k < 0x13; k++) {
-                idx = r5 + k;
-                if (idx >= 0x13) idx -= 0x13;
-                if (arg0->tbl[idx] & 0x1000) {
+        if (par->unk148 & 1) {
+            for (i = 0, n = 0; i < 19; i++, n++) {
+                idx = sel + i;
+                if (idx >= 19) {
+                    idx -= 19;
+                }
+                if (obj->unk18[idx] & 0x1000) {
                     n--;
                 } else {
-                    pl = arg1->b[idx];
-                    if (arg1->flags & 1) {
-                        pl->f108 = -tab[n].a;
-                    } else {
-                        pl->f108 = tab[n].a;
-                    }
-                    pl->f10C = tab[n].b;
-                    pl->f110 = tab[n].c;
-                    pl->f60 = g[0x4F0 / 4 + n];
-                    pl->f28 = 10;
-                    pl->f24 = 10;
-                    pl->f8 = pl->f8 | 0x1004;
+                    moveRightIcon(par, ring, idx, n);
                 }
-                n++;
             }
         } else {
-            n = 0;
-            for (k = 0; k < 0x13; k++) {
-                idx = r5 - k;
-                if (idx < 0) idx += 0x13;
-                if (arg0->tbl[idx] & 0x1000) {
+            for (i = 0, n = 0; i < 19; i++, n++) {
+                idx = sel - i;
+                if (idx < 0) {
+                    idx += 19;
+                }
+                if (obj->unk18[idx] & 0x1000) {
                     n--;
                 } else {
-                    pl = arg1->b[idx];
-                    if (arg1->flags & 1) {
-                        pl->f108 = -tab[n].a;
-                    } else {
-                        pl->f108 = tab[n].a;
-                    }
-                    pl->f10C = tab[n].b;
-                    pl->f110 = tab[n].c;
-                    pl->f60 = g[0x4F0 / 4 + n];
-                    pl->f28 = 10;
-                    pl->f24 = 10;
-                    pl->f8 = pl->f8 | 0x1004;
+                    moveRightIcon(par, ring, idx, n);
                 }
-                n++;
             }
         }
-        o = arg1->d[1];
-        if (arg1->flags & 0x20) {
-            o->fE9 = 0x11;
-            o->fEA = 0x11;
-            o->f64 = 0x100;
-            o->f4C = 0x01800000;
+        icon = par->name[1];
+        if (par->unk148 & 0x20) {
+            icon->unkE9 = icon->unkEA = 0x11;
+            icon->unk64 = 0x100;
+            icon->unk4C = 0x1800000;
         } else {
-            e = gb + r5;
-            o->fE9 = e[0];
-            o->fEA = e[0];
-            o->f64 = -0x100;
-            o->f4C = 0x02800000;
+            icon->unkE9 = chars[sel];
+            icon->unkEA = chars[sel];
+            icon->unk64 = -0x100;
+            icon->unk4C = 0x2800000;
         }
-        if (r5 == 0x12) {
-            o->f4 = o->f4 | 0x10000;
+        if (sel == 0x12) {
+            icon->unk4 |= 0x10000;
         } else {
-            o->f4 = o->f4 & ~0x10000;
+            icon->unk4 &= ~0x10000;
         }
-        if (!(arg1->flags & 0x20)) {
-            (*(O **)((u8 *)arg1 + arg0->x78[arg2] * 4 + 0xD8))->fE9 = (gb + r5)[0x14];
+        icon = par->rightPick[obj->unk78[slot]];
+        if (!(par->unk148 & 0x20)) {
+            icon->unkE9 = chars[sel + 0x14];
         }
-        o = ((O **)((u8 *)&lbl_801AAFF8 + 0x668))[arg2];
-        if (o != 0) {
-            o->f128 = o->f128 | 2;
+        if (lbl_801AAFF8.f668[slot] != 0) {
+            lbl_801AAFF8.f668[slot]->f128 |= 2;
         }
-        if (arg3 & 0x40001) {
-            arg1->flags = arg1->flags | 0x100000;
-        } else if (arg3 & 0x80002) {
-            arg1->flags = arg1->flags | 0x200000;
+        if (pad & 0x40001) {
+            par->unk148 |= 0x100000;
+        } else if (pad & 0x80002) {
+            par->unk148 |= 0x200000;
         }
-        arg1->s160 = 0x32;
-        arg1->s170 = 10;
+        par->unk160 = 0x32;
+        par->unk170 = 10;
     }
-    *(s32 *)(lbl_801A8D78 + 0x60) = 1;
+    ((struct G801A8D78 *)lbl_801A8D78)->unk60 = 1;
     fn_800083E8(0x40000);
     return 0;
 }
