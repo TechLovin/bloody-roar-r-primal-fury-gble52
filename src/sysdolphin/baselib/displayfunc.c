@@ -160,8 +160,8 @@ void mkVBillBoardMtx(void *arg0, f32 *arg1, f32 *arg2) {
     sp30[0] = arg1[1];
     sp30[1] = arg1[5];
     sp30[2] = arg1[9];
-    a = sqrt_inl(arg1[8] * arg1[8] + (arg1[4] * arg1[4] + arg1[0] * arg1[0]));
-    b = sqrt_inl(arg1[10] * arg1[10] + (arg1[6] * arg1[6] + arg1[2] * arg1[2]));
+    a = mtx_col_len(arg1, 0);
+    b = mtx_col_len(arg1, 2);
     if (*(u32 *)((u8 *)arg0 + 0x14) & 0x2000) {
         PSVECCrossProduct(sp48, sp30, sp3C);
     } else {
