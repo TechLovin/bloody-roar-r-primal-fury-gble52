@@ -182,7 +182,7 @@ s32 fn_8001D3D4(s32 arg0);
 typedef EntryList80026 Set80026;
 
 /* debug parameter editor state, as the separate objects it consists of */
-typedef struct EditState { s32 f0; s32 f4; s32 f8; s32 fC; s32 f10; s32 f14; s32 f18; s32 f1C; } EditState;
+typedef St80026 EditState;
 typedef struct EditOutput { u8 edited[256]; s32 wait; u8 *text; } EditOutput;
 static EditState editState;
 static u32 editEntries[256];
@@ -669,6 +669,7 @@ void fn_8002735C(u8 *arg0, void *arg1, u32 *arg2) {
     extern s32 fn_80026218(u32);
     extern int sprintf(char *, char *, ...);
     char *f;
+    EditState *s;
     char buf[0x80];
     s32 pad[4];
     s32 kind;
@@ -683,9 +684,10 @@ void fn_8002735C(u8 *arg0, void *arg1, u32 *arg2) {
     s32 r;
     s32 *fl;
 
-    fl = &editState.fC;
+    s = &editState;
+    fl = &s->fC;
     f = lbl_8017D658;
-    if (editIsSelected(arg0)) {
+    if (stateIsSelected(s, arg0)) {
         kind = (s8)(arg2[0] >> 8);
         a = (s16)(arg2[1] >> 16) + 1;
         b = (s16)arg2[1] + 1;
@@ -702,7 +704,7 @@ void fn_8002735C(u8 *arg0, void *arg1, u32 *arg2) {
             editAppendText(buf);
             return;
         }
-        r = editFindEntry(arg2);
+        r = stateFindEntry(s, arg2);
         if (r != 0) {
             if (r > 0) {
                 switch (kind) {
@@ -1277,16 +1279,16 @@ void fn_800288C4(u8 *arg0, void *arg1, u32 *arg2) {
     char buf[0x80];
     s32 pad[8];
     s32 r;
+    s32 *fl;
     u8 *e;
     u32 *in10;
     s32 *vp;
     s32 sel;
     s32 i;
-    s32 *fl;
 
     fl = &lbl_801AB6B0.fC;
     f = lbl_8017D658;
-    if (dbgIsCurrent(arg0)) {
+    if (isCurrent80026(&lbl_801AB6B0, arg0)) {
         arg2 = fn_8006CC18(arg0, arg1, &tmp, arg2);
         v[0] = (s16)(arg2[0] >> 16);
         v[1] = (s16)arg2[0];
@@ -1295,10 +1297,10 @@ void fn_800288C4(u8 *arg0, void *arg1, u32 *arg2) {
         fn_800263C0();
         if (*fl & 0x30) {
             sprintf(buf, f + 0x500, v[0], v[1], v[2], v[3]);
-            dbgAppendText(buf);
+            appendText80026(&lbl_801AB6B0, buf);
             return;
         }
-        r = dbgFindEntry(arg2);
+        r = searchEntry80026(&lbl_801AB6B0, arg2);
         if (r != 0) {
             if (r > 0) {
                 sprintf(buf, f + 0x524, v[0], v[1], v[2], v[3]);
@@ -1312,7 +1314,7 @@ void fn_800288C4(u8 *arg0, void *arg1, u32 *arg2) {
             sel = 0;
             e = (u8 *)&lbl_801AB6B0 + fn_80026218((u32)arg2);
             in10 = &lbl_801A8C34[10];
-            while (dbgIsOpen(in10)) {
+            while (chk80029284(&lbl_801AB6B0, in10)) {
                 fn_8000885C(0x10, 0x60, 0);
                 fn_80008910(lbl_80200420, lbl_80200424);
                 fn_800088F4(0xFF, 0xFF, 0xFF, 0xFF);
