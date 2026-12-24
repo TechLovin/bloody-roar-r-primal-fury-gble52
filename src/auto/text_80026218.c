@@ -338,10 +338,9 @@ void fn_80026758(u8 *arg0, s32 arg1, u32 *arg2) {
     s32 b0;
     s32 a;
     s32 b;
-    s32 r;
 
+    fl = &lbl_801AB6B0.fC;
     s = &lbl_801AB6B0;
-    fl = &s->fC;
     if (isEditTarget(s, arg0)) {
         a = (s16)(arg2[1] >> 16);
         b = fixedToPercent(arg2[1]);
@@ -349,14 +348,14 @@ void fn_80026758(u8 *arg0, s32 arg1, u32 *arg2) {
         if (*fl & 0x30) {
             sprintf(buf, "anm_atktouch(%d,LCM(%d))\n", a, b);
             appendText80026(s, buf);
-            return;
-        }
-        r = findListEntry(s, arg2);
-        if (r != 0) {
-            if (r > 0) {
-                sprintf(buf, "\tanm_atktouch(%d,LCM(%d));", a, b);
-            }
         } else {
+            s32 r = searchEntry80026(s, arg2);
+            if (r != 0) {
+                if (r > 0) {
+                    sprintf(buf, "\tanm_atktouch(%d,LCM(%d));", a, b);
+                }
+                return;
+            }
             a0 = a;
             b0 = b;
             sel = 0;
@@ -911,7 +910,7 @@ found:;
 }
 
 void fn_80027FCC(void *arg0, void *arg1, f32 *arg2) {
-    extern u8 lbl_801AB6B0[];
+    extern St80026 lbl_801AB6B0;
     extern u8 lbl_8017D658[];
     extern u32 lbl_801A8C34[];
     extern s32 lbl_801FDE9C;
