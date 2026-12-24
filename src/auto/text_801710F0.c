@@ -1760,8 +1760,8 @@ static inline void InterpolatedBlock(u8 *table, u8 *dst, s32 stride, u8 value, u
     s32 bpl = (left + bottom) - c2;
     s32 tml = top - left;
     s32 tmr = top - right;
-    s32 bml = bottom - left;
     s32 bmr = bottom - right;
+    s32 bml = bottom - left;
     s32 sum;
     s32 dif;
 
@@ -1894,12 +1894,15 @@ void fn_80176504(BasisCtx *ctx, In34 *mcplanes) {
                 u8 right = block[1].type & 0x77 ? value : block[1].value;
                 u8 bottom = blocks[idx + line].type & 0x77 ? value : blocks[idx + line].value;
                 InterpolatedBlock(table, dst, stride, value, top, bottom, left, right);
-            } else if (type == 1) {
-                SingleBasisBlock(ctx, table, dst, stride, block->value, plane);
-            } else if (type == 6) {
-                RawBlock(ctx, dst, stride, plane);
             } else {
-                MultiBasisBlock(ctx, table, dst, stride, block->value, type, plane);
+                u8 value = block->value;
+                if (type == 1) {
+                    SingleBasisBlock(ctx, table, dst, stride, value, plane);
+                } else if (type == 6) {
+                    RawBlock(ctx, dst, stride, plane);
+                } else {
+                    MultiBasisBlock(ctx, table, dst, stride, value, type, plane);
+                }
             }
         }
     }
