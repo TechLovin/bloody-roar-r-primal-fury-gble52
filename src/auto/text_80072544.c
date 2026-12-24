@@ -582,7 +582,7 @@ u32 *fn_80072E4C(void *a0, u8 *a1, u32 *p) {
         p = fn_8006CC18(a0, a1, &a, p);
         w = *p;
         t = fn_80072DE0(*a, c);
-        link = (s8)(w >> 16);
+        link = (w >> 16) & 0xFF;
         fn_80162990(*a, t, link, w);
         p++;
         break;
