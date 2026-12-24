@@ -86,9 +86,9 @@ f64 __ieee754_pow(f64 x, f64 y) {
                     yisint = 2 - (j & 1);
                 }
             } else if (ly == 0) {
-                j = iy >> (20 - k);
-                if ((j << (20 - k)) == iy) {
-                    yisint = 2 - (j & 1);
+                i = iy >> (20 - k);
+                if ((i << (20 - k)) == iy) {
+                    yisint = 2 - (i & 1);
                 }
             }
         }
@@ -182,12 +182,12 @@ f64 __ieee754_pow(f64 x, f64 y) {
             ix = __HI(ax);
         }
         n += ((ix) >> 20) - 0x3FF;
-        j = ix & 0x000FFFFF;
+        i = ix & 0x000FFFFF;
         /* determine interval */
-        ix = j | 0x3FF00000;
-        if (j <= 0x3988E) {
+        ix = i | 0x3FF00000;
+        if (i <= 0x3988E) {
             k = 0;
-        } else if (j < 0xBB67A) {
+        } else if (i < 0xBB67A) {
             k = 1;
         } else {
             k = 0;
@@ -243,8 +243,8 @@ f64 __ieee754_pow(f64 x, f64 y) {
     p_l = (y - y1) * t1 + y * t2;
     p_h = y1 * t1;
     z = p_l + p_h;
-    i = __LO(z);
     j = __HI(z);
+    i = __LO(z);
     if (j >= 0x40900000) {
         if (((j - 0x40900000) | i) != 0) {
             return s * huge * huge;
