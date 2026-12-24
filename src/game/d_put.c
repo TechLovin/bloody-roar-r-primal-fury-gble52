@@ -68,13 +68,6 @@ typedef struct { u8 r, g, b, a; } T4_800A;
 void GXSetTevColorS10(int, T8_800A);
 void GXSetTevKColor(int, T4_800A);
 
-static inline void SetTevColorS10(int id, T8_800A color) {
-    GXSetTevColorS10(id, color);
-}
-
-static inline void SetTevKColor(int id, T4_800A color) {
-    GXSetTevKColor(id, color);
-}
 extern void PSMTXConcat(void *, void *, void *);
 void fn_800ABDBC(u16, f32 *, f32 *, s32, u32, s32, f32 *, u16, f32);
 typedef struct { s32 a; s32 b; } fn_800A561C_S;
