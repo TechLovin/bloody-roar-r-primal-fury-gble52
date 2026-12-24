@@ -350,9 +350,9 @@ static inline void copyValues5(s32 *dst, s32 *src) {
 }
 
 static inline void packValues5(u32 *entry, s32 *v) {
-    entry[1] = (v[0] << 16) | (((v[1] << 8) / 100) & 0xFFFF);
-    entry[2] = (((v[2] << 8) / 100) << 16) | (((v[3] << 8) / 100) & 0xFFFF);
-    entry[3] = ((v[4] << 8) / 100) << 16;
+    entry[1] = ((u16)v[0] << 16) | (u16)((v[1] << 8) / 100);
+    entry[2] = ((u16)((v[2] << 8) / 100) << 16) | (u16)((v[3] << 8) / 100);
+    entry[3] = (u16)((v[4] << 8) / 100) << 16;
 }
 
 
@@ -463,7 +463,6 @@ void fn_80026C04(u8 *arg0, void *arg1, u32 *arg2) {
     char buf[0x80];
     s32 r;
     u8 *e;
-    u32 *in10;
     s32 *vp;
     s32 sel;
     s32 i;
@@ -488,8 +487,7 @@ void fn_80026C04(u8 *arg0, void *arg1, u32 *arg2) {
             copyValues5(orig, v);
             sel = 0;
             e = editAddEntry(arg2);
-            in10 = &lbl_801A8C34[10];
-            while (chk80029284(s, in10)) {
+            while (chk80029284(s, &lbl_801A8C34[10])) {
                 fn_8000885C(0x10, 0x60, 0);
                 fn_80008910(lbl_80200420, lbl_80200424);
                 fn_800088F4(0xFF, 0xFF, 0xFF, 0xFF);
@@ -503,17 +501,17 @@ void fn_80026C04(u8 *arg0, void *arg1, u32 *arg2) {
                         packValues5(arg2, v);
                         e[0x420] |= 1;
                     }
-                } else if (*in10 & 1) {
+                } else if (lbl_801A8C34[10] & 1) {
                     sel--;
                     if (sel < 0) {
                         sel = 4;
                     }
-                } else if (*in10 & 2) {
+                } else if (lbl_801A8C34[10] & 2) {
                     sel++;
                     if (sel >= 5) {
                         sel = 0;
                     }
-                } else if (*in10 & 0x800) {
+                } else if (lbl_801A8C34[10] & 0x800) {
                     copyValues5(v, orig);
                     packValues5(arg2, v);
                     e[0x420] &= ~1;
@@ -679,7 +677,8 @@ void fn_8002735C(u8 *arg0, void *arg1, u32 *arg2) {
     }
 }
 
-void fn_80027820(u8 *arg0, void *arg1, u32 *arg2) {
+void fn_80027820(u8 *arg0, void *arg1, FrameCmd *arg2) {
+    extern s32 fn_80026218(u32);
     extern char lbl_8017D658[];
     extern char lbl_801FDEA8;
     extern char lbl_801FDEC0;
@@ -692,8 +691,8 @@ void fn_80027820(u8 *arg0, void *arg1, u32 *arg2) {
     EditState *s;
     char buf[0x80];
     s32 kind;
-    u8 *e;
     u32 orig;
+    u8 *e;
     u32 *in10;
     s32 sel;
     s32 a;
@@ -705,9 +704,9 @@ void fn_80027820(u8 *arg0, void *arg1, u32 *arg2) {
     s = &editState;
     f = lbl_8017D658;
     if (stateIsSelected(s, arg0)) {
-        kind = (s8)(arg2[0] >> 8);
-        a = (s16)(arg2[1] >> 16);
-        b = (s16)arg2[1];
+        kind = (s8)(arg2->cmd >> 8);
+        a = (s16)(arg2->range >> 16);
+        b = (s16)arg2->range;
         fn_800263C0();
         if (editState.fC & 0x30) {
             switch (kind) {
@@ -731,7 +730,7 @@ void fn_80027820(u8 *arg0, void *arg1, u32 *arg2) {
             appendText80026(s, buf);
             return;
         }
-        r = stateFindEntry(s, arg2);
+        r = stateFindEntry(s, (u32 *)arg2);
         if (r != 0) {
             if (r > 0) {
                 switch (kind) {
@@ -757,7 +756,7 @@ void fn_80027820(u8 *arg0, void *arg1, u32 *arg2) {
             a0 = a;
             b0 = b;
             sel = 0;
-            e = editAddEntry(arg2);
+            e = (u8 *)&editState + fn_80026218((u32)arg2);
             orig = packHalves(a, b);
             in10 = &lbl_801A8C34[10];
             while (chk80029284(s, in10)) {
@@ -765,7 +764,7 @@ void fn_80027820(u8 *arg0, void *arg1, u32 *arg2) {
                 fn_80008910(lbl_80200420, lbl_80200424);
                 fn_800088F4(0xFF, 0xFF, 0xFF, 0xFF);
                 if (*in10 & 0x800) {
-                    arg2[1] = orig;
+                    arg2->range = orig;
                     a = a0;
                     b = b0;
                     e[0x420] &= ~1;
@@ -787,7 +786,11 @@ void fn_80027820(u8 *arg0, void *arg1, u32 *arg2) {
                             a++;
                         }
                     }
-                    setFrameRange(arg2, a, b, a0 == b0);
+                    if (a0 == b0) {
+                        arg2->range = (u16)a | (a << 16);
+                    } else {
+                        arg2->range = packHalves(a, b);
+                    }
                     e[0x420] |= 1;
                 }
                 switch (kind) {
