@@ -43,10 +43,15 @@ extern f32 PSVECMag(void *);
 extern f32 PSVECMag(void *);
 typedef struct ColObj {
     u32 flags;
-    u8 pad4[0xC];
+    void *mtx;
+    u8 pad8[4];
+    void *endMtx;
     f32 vec[3];
     f32 w;
-    u8 pad20[0x20];
+    f32 pos[3];
+    f32 radius;
+    f32 end[3];
+    u8 pad3C[4];
 } ColObj;
 extern f32 lbl_802002F8;
 extern f32 lbl_802002FC;
