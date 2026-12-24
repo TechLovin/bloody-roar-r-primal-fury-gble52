@@ -1247,13 +1247,13 @@ static inline s32 IsThroughAlpha(HSD_TETev *tev) {
     return tev->a_op == 0 && tev->a_in[0].sel == 7 && tev->a_in[1].sel == 7 && tev->a_bias == 0 && tev->a_scale == 0;
 }
 
-s32 HSD_TExpSimplify2(HSD_TExp *texp) {
-    HSD_TETev *tev = &texp->tev;
+s32 HSD_TExpSimplify2(s32 arg0) {
+    HSD_TETev *src;
+    u8 sel;
     s32 i;
+    HSD_TETev *tev = (HSD_TETev *)arg0;
 
     for (i = 0; i < 4; i++) {
-        u8 sel;
-        HSD_TETev *src;
         src = tev->c_in[i].exp;
         sel = tev->c_in[i].sel;
         if (tev->c_in[i].type == 1 && sel == 1 && IsThroughColor(src)) {
@@ -1274,8 +1274,6 @@ s32 HSD_TExpSimplify2(HSD_TExp *texp) {
         }
     }
     for (i = 0; i < 4; i++) {
-        u8 sel;
-        HSD_TETev *src;
         src = tev->a_in[i].exp;
         sel = tev->a_in[i].sel;
         if (tev->a_in[i].type == 1 && IsThroughAlpha(src)) {
