@@ -151,6 +151,23 @@ s32 fn_80008924(const char *fmt, ...);
 void fn_80009DF8(void);
 s32 fn_8001D3D4(s32 arg0);
 typedef struct { s32 pad[6]; s32 n; s32 pad2; u32 a[1]; } Set80026;
+
+static inline s32 findSetEntry(St80026 *s, u32 *arg0) {
+    extern s32 lbl_801FDE9C;
+    s32 i;
+    if (lbl_801FDE9C >= 0 && (s->fC & 2)) {
+        Set80026 *set = (Set80026 *)s;
+        s->fC |= 4;
+        for (i = 0; i < set->n; i++) {
+            if (set->a[i] == (u32)arg0) {
+                return i + 1;
+            }
+        }
+        return -1;
+    }
+    return 0;
+}
+
 void fn_80026218(u32 arg0) {
     extern Set80026 lbl_801AB6B0;
     extern void fn_80026454();
@@ -1705,15 +1722,14 @@ void fn_8002970C(u8 *arg0, void *arg1, u32 *arg2) {
     char buf[0x80];
     char nameA[16];
     char nameB[16];
-    u8 *p;
+    u8 *p = *(u8 **)(*(u8 **)(arg0 + 0x10) + 0x38);
     s32 a, b;
     s32 r;
-    s8 t;
+    s32 t;
     char *f = lbl_8017D658;
 
-    p = *(u8 **)(*(u8 **)(arg0 + 0x10) + 0x38);
-    if (isSelected80026(s, p)) {
-        t = arg2[0] >> 8;
+    if (isSelected80026(s, arg0)) {
+        t = (s8)(arg2[0] >> 8);
         if (*(u32 *)(p + 0x20) & 0xF) {
             a = 1;
             strcpy(nameA, &lbl_801FDED8);
@@ -1801,10 +1817,10 @@ void fn_80029AC0(u8 *arg0, void *arg1, u32 *arg2) {
     St80026 *s = &lbl_801AB6B0;
     s32 *fl = &s->fC;
     char *f = lbl_8017D658;
-    s32 r;
-    s32 t;
-    s32 x, y;
     char buf[0x80];
+    s32 x, y;
+    s32 t;
+    s32 r;
     if (isEditTarget(s, arg0)) {
         t = (s8)(arg2[0] >> 8);
         x = (s16)(arg2[1] >> 16);
