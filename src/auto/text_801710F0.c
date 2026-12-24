@@ -1501,8 +1501,8 @@ static inline s32 sumNestBlocks(u8 *ctx, s32 *out, u8 count, u8 *nest, s32 strid
         out[15] = r * buf[15];
         return (out[0] + out[1] + out[2] + out[3] + out[4] + out[5] + out[6] + out[7] + out[8] + out[9] + out[10] + out[11] + out[12] + out[13] + out[14] + out[15]) >> 4;
     } else {
-        u8 buf[16];
         s32 acc = 0;
+        u8 buf[16];
         s32 r = fn_80175DD8(ctx, buf, &acc, nest, stride, plane);
         out[0] = r * buf[0];
         out[1] = r * buf[1];
