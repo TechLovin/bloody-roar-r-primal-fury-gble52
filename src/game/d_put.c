@@ -271,18 +271,18 @@ static inline void GXColor1u32_(u32 clr) {
 }
 
 typedef struct GlyphQuad {
-    s8 pos[8];
+    u8 pos[8];
     u32 color;
 } GlyphQuad;
 
-static inline void GXPosition2s8_(s8 x, s8 y) {
-    GXWGFifoF.s8 = x;
-    GXWGFifoF.s8 = y;
+static inline void GXPosition2u8_(u32 x, u32 y) {
+    GXWGFifoF.u8 = x;
+    GXWGFifoF.u8 = y;
 }
 
-static inline void GXTexCoord2s8_(s8 s, s8 t) {
-    GXWGFifoF.s8 = s;
-    GXWGFifoF.s8 = t;
+static inline void GXTexCoord2u8_(u32 s, u32 t) {
+    GXWGFifoF.u8 = s;
+    GXWGFifoF.u8 = t;
 }
 
 static inline void GXTexCoord2f32_(f32 s, f32 t) {
@@ -5107,7 +5107,7 @@ void fn_800AFFC8(u8 *a0, u8 *s, s32 arg2) {
     extern u8 *lbl_801FF71C;
     extern s32 lbl_801FF724;
     extern s32 lbl_801FF750;
-    extern s8 lbl_801FECEC[8];
+    extern u8 lbl_801FECEC[8];
     extern void GXSetCurrentMtx(s32);
     extern void HSD_CObjGetViewingMtx(s32, void *);
     extern f32 fn_800B0598(u8 *, s8, s8, u32, f32 *);
@@ -5119,18 +5119,16 @@ void fn_800AFFC8(u8 *a0, u8 *s, s32 arg2) {
     extern void GXBegin(s32, s32, s32);
     extern void DCFlushRange(void *, u32);
     extern void *memset(void *, s32, u32);
+    u8 first;
+    u8 *tex;
     s32 width;
     f32 m[3][4];
     f32 size[2];
     s32 image;
     s32 x;
     s32 y;
-    s8 uv[8];
-    s8 *tex;
-    GlyphQuad *quad;
+    u8 uv[8];
     f32 ratio;
-    u8 first;
-    u8 ch;
     s16 adv;
 
     if (lbl_801FF718 != NULL) {
@@ -5138,7 +5136,8 @@ void fn_800AFFC8(u8 *a0, u8 *s, s32 arg2) {
         HSD_CObjGetViewingMtx(arg2, m);
         first = 1;
         ratio = (f32)*(s8 *)(a0 + 0x30) / (f32)*(u16 *)(lbl_801FF718 + 0xC);
-        while ((ch = *s) != 0) {
+        while (*s != 0) {
+            u8 ch = *s;
             if ((*(u32 *)(a0 + 8) & 2) && first) {
                 *(f32 *)(a0 + 0xC) = fn_800B0598(s, a0[0x30], a0[0x31], *(u32 *)(a0 + 8), size);
                 first = 0;
@@ -5183,34 +5182,38 @@ void fn_800AFFC8(u8 *a0, u8 *s, s32 arg2) {
                     fn_800AFE8C(image, 0);
                     tex = uv;
                 }
-                quad = *(GlyphQuad **)(a0 + 0x20);
-                GXBegin(0x80, 0, 4);
-                if (lbl_801FF714 & 0xF) {
-                    GXPosition2s8_(quad->pos[0], quad->pos[1]);
-                    GXColor1u32_(quad->color);
-                    GXTexCoord2s8_(lbl_801FECEC[0], lbl_801FECEC[1]);
-                    GXPosition2s8_(quad->pos[2], quad->pos[3]);
-                    GXColor1u32_(quad->color);
-                    GXTexCoord2s8_(lbl_801FECEC[2], lbl_801FECEC[3]);
-                    GXPosition2s8_(quad->pos[4], quad->pos[5]);
-                    GXColor1u32_(quad->color);
-                    GXTexCoord2s8_(lbl_801FECEC[4], lbl_801FECEC[5]);
-                    GXPosition2s8_(quad->pos[6], quad->pos[7]);
-                    GXColor1u32_(quad->color);
-                    GXTexCoord2s8_(lbl_801FECEC[6], lbl_801FECEC[7]);
-                } else {
-                    GXPosition2s8_(quad->pos[0], quad->pos[1]);
-                    GXColor1u32_(quad->color);
-                    GXTexCoord2s8_(tex[0], tex[1]);
-                    GXPosition2s8_(quad->pos[2], quad->pos[3]);
-                    GXColor1u32_(quad->color);
-                    GXTexCoord2s8_(tex[2], tex[3]);
-                    GXPosition2s8_(quad->pos[4], quad->pos[5]);
-                    GXColor1u32_(quad->color);
-                    GXTexCoord2s8_(tex[4], tex[5]);
-                    GXPosition2s8_(quad->pos[6], quad->pos[7]);
-                    GXColor1u32_(quad->color);
-                    GXTexCoord2s8_(tex[6], tex[7]);
+                {
+                    GlyphQuad *quad = *(GlyphQuad **)(a0 + 0x20);
+                    u8 *fullUv;
+                    GXBegin(0x80, 0, 4);
+                    fullUv = lbl_801FECEC;
+                    if (lbl_801FF714 & 0xF) {
+                        GXPosition2u8_(quad->pos[0], quad->pos[1]);
+                        GXColor1u32_(quad->color);
+                        GXTexCoord2u8_(fullUv[0], fullUv[1]);
+                        GXPosition2u8_(quad->pos[2], quad->pos[3]);
+                        GXColor1u32_(quad->color);
+                        GXTexCoord2u8_(fullUv[2], fullUv[3]);
+                        GXPosition2u8_(quad->pos[4], quad->pos[5]);
+                        GXColor1u32_(quad->color);
+                        GXTexCoord2u8_(fullUv[4], fullUv[5]);
+                        GXPosition2u8_(quad->pos[6], quad->pos[7]);
+                        GXColor1u32_(quad->color);
+                        GXTexCoord2u8_(fullUv[6], fullUv[7]);
+                    } else {
+                        GXPosition2u8_(quad->pos[0], quad->pos[1]);
+                        GXColor1u32_(quad->color);
+                        GXTexCoord2u8_(tex[0], tex[1]);
+                        GXPosition2u8_(quad->pos[2], quad->pos[3]);
+                        GXColor1u32_(quad->color);
+                        GXTexCoord2u8_(tex[2], tex[3]);
+                        GXPosition2u8_(quad->pos[4], quad->pos[5]);
+                        GXColor1u32_(quad->color);
+                        GXTexCoord2u8_(tex[4], tex[5]);
+                        GXPosition2u8_(quad->pos[6], quad->pos[7]);
+                        GXColor1u32_(quad->color);
+                        GXTexCoord2u8_(tex[6], tex[7]);
+                    }
                 }
                 if (*(u32 *)(a0 + 8) & 1) {
                     adv = (f32)width * ratio;
