@@ -509,7 +509,7 @@ s32 SimplifyThis(s32 arg0) {
             s->f1f = 0xff;
         }
         changed = 0;
-        if (s->f19 == 0xff || (u8)(s->f19 - 0xe) < 2 || s->f19 < 2) {
+        if (s->f19 == 0xff || s->f19 == 14 || s->f19 == 15 || s->f19 == 0 || s->f19 == 1) {
             if (s->fd != 0xff && s->f8 == 0) {
                 s->fd = 0xff;
                 for (i = 0; i < 4; i++) {
