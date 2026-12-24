@@ -3,6 +3,72 @@
 
 #define F8 ((w >> 8) & 0xFF)
 
+typedef struct ScrMat {
+    u8 pad0[0x10];
+    s32 unk10;
+    u8 pad14[0x6C];
+} ScrMat;
+
+typedef struct ScrJoint {
+    u8 pad0[0xA8];
+    s32 unkA8;
+    u8 padAC[8];
+} ScrJoint;
+
+typedef struct ScrModel {
+    u8 pad0[0x38];
+    ScrJoint *joints;
+    u8 pad3C[0xC4];
+    ScrMat *mats;
+} ScrModel;
+
+typedef struct ScrPlayer {
+    u8 pad0[4];
+    s32 index;
+    u8 pad8[0x30];
+    struct ScrPlayer *opponent;
+    u8 pad3C[0xCC];
+    ScrModel *model;
+    u32 *unk10C;
+    u8 pad110[0x34];
+    s16 unk144;
+    s16 unk146;
+    u8 pad148[0xC];
+    f32 unk154;
+    u8 pad158[0x44];
+    s32 unk19C;
+    u8 pad1A0[0xA0];
+    s32 unk240;
+    s32 unk244;
+    u8 pad248[8];
+    s32 unk250;
+    u8 pad254[8];
+    s32 unk25C;
+    s32 unk260;
+} ScrPlayer;
+
+typedef struct ScrOwner {
+    u8 pad0[0x38];
+    ScrPlayer *player;
+} ScrOwner;
+
+typedef struct ScrVm {
+    u8 pad0[0x10];
+    ScrOwner *owner;
+} ScrVm;
+
+typedef struct ScrThread {
+    u8 pad0[0x4C];
+    s32 unk4C;
+    u8 pad50[4];
+    s32 result;
+} ScrThread;
+
+static inline f32 scrAbs(f32 v) {
+    *(u32 *)&v &= 0x7FFFFFFF;
+    return v;
+}
+
 extern u32 *fn_8006CC18(void *, void *, s32 **, u32 *);
 void fn_8001C7F0(u8 *p, s32 mode, s32 a, s32 b);
 extern void fn_800B1C18(s16);
