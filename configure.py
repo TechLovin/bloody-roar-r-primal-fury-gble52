@@ -405,7 +405,7 @@ config.libs = [
             Object(NonMatching, "sysdolphin/baselib/fobj.c"),
             Object(NonMatching, "sysdolphin/baselib/pobj.c"),
             Object(NonMatching, "sysdolphin/baselib/jobj.c"),
-            Object(NonMatching, "sysdolphin/baselib/displayfunc.c"),
+            Object(Matching, "sysdolphin/baselib/displayfunc.c"),
             Object(NonMatching, "sysdolphin/baselib/initialize.c"),
             Object(NonMatching, "sysdolphin/baselib/video.c"),
             Object(NonMatching, "sysdolphin/baselib/controller.c"),
