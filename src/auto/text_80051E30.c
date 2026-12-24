@@ -1009,24 +1009,6 @@ static inline void updateEntries55BD0(s32 *a, u8 *b) {
     }
 }
 
-static inline void requestModels55BD0(u8 *b) {
-    s32 i;
-    for (i = 0; i < 2; i++) {
-        lbl_801AAFF8.f664[0xD] = 12;
-        lbl_801AAFF8.f664[0xE] = ((s32 *)(b + 0x154))[i];
-        lbl_801AAFF8.f664[0x11] = 0x10000000;
-        fn_800083E8(0x100);
-        lbl_801AAFF8.f664[0xD] = 11;
-        lbl_801AAFF8.f664[0xE] = ((s32 *)(b + 0x154))[i];
-        lbl_801AAFF8.f664[0x11] = 0x20000000;
-        fn_800083E8(0x100);
-        lbl_801AAFF8.f664[0xD] = 0x18;
-        lbl_801AAFF8.f664[0xE] = ((s32 *)(b + 0x154))[i];
-        lbl_801AAFF8.f664[0xF] = 0x26;
-        fn_800083E8(0x100);
-    }
-}
-
 static inline s32 hasNextScene55BD0(void) {
     switch (lbl_801AAFF8.f10) {
     case 5:
