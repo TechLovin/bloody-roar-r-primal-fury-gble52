@@ -709,7 +709,7 @@ void HSD_LObjDeleteCurrent(Obj141EDC *arg0) {
     if (arg0 != NULL) {
         for (pp = &lbl_801FFEE4; *pp != NULL; pp = (LNode14167C **)*pp) {
             if ((void *)(*pp)->data == (void *)arg0) {
-                p = lbl_801F99D0;
+                p = (s32 *)lbl_801F99D0;
                 for (i = 0; i < 9; i++) {
                     if ((void *)arg0 == (void *)p[i]) {
                         p[i] = 0;
