@@ -491,13 +491,29 @@ void fn_800CB1BC(s32 *arg0) {
     fn_800085D0();
 }
 
-/* unlink a finished entry from its list and give it back to the free list */
-static inline void release_entry(s32 *e) {
-    ((s32 **) e[2])[2] = (s32 *) e[3];
-    ((s32 **) e[3])[1] = (s32 *) e[2];
-    push_free(lbl_801FF83C, e);
+typedef struct FxVec { f32 x, y, z; } FxVec;
+typedef struct FxColor { f32 r, g, b, a; } FxColor;
+
+static inline void fx_vec_add(FxVec *dst, FxVec *src) {
+    dst->x += src->x;
+    dst->y += src->y;
+    dst->z += src->z;
 }
 
+static inline void fx_color_add(FxColor *dst, FxColor *src) {
+    dst->r += src->r;
+    dst->g += src->g;
+    dst->b += src->b;
+    dst->a += src->a;
+}
+
+static inline void fx_mtx_add_pos(f32 (*m)[4], FxVec *v) {
+    m[0][3] += v->x;
+    m[1][3] += v->y;
+    m[2][3] += v->z;
+}
+
+/* unlink a finished entry from its list and give it back to the free list */
 static inline void release_entry_l(s32 *e) {
     s32 **prev = (s32 **) e[2];
     s32 **next = (s32 **) e[3];
