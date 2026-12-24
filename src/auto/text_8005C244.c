@@ -616,15 +616,16 @@ s32 lbl_801AC830[11];
 s32 lbl_801AC85C[11];
 
 s32 fn_8005CD64(u32 arg0) {
+    typedef struct PadSave2D { u8 pad0[0x914]; s16 maps[4][8]; } PadSave2D;
     extern s16 lbl_801AC6B0[];
     extern s16 lbl_801AA12C[];
     extern u8 lbl_801AA6A0[];
     extern s16 lbl_801FF588;
     s16 *rt = lbl_801AC6B0;
     s32 *g = (s32 *)&lbl_801AAFF8;
-    PadMap *map;
+    s16 *map;
+    PadRow *row;
     u32 f;
-    s16 *p;
     s32 i;
     switch (arg0) {
     case 1:
@@ -638,16 +639,17 @@ s32 fn_8005CD64(u32 arg0) {
         break;
     case 2:
         for (i = 0; i < 4; i++) {
-            map = (PadMap *)((s32)lbl_801AA6A0 + i * 0x10);
-            ((PadCfg *)rt)->rows[i].v[1] = fn_8005CC60(0, map->v[0x914 / 2]);
-            ((PadCfg *)rt)->rows[i].v[0] = fn_8005CC60(0, map->v[0x916 / 2]);
-            ((PadCfg *)rt)->rows[i].v[2] = fn_8005CC60(0, map->v[0x918 / 2]);
-            ((PadCfg *)rt)->rows[i].v[3] = fn_8005CC60(0, map->v[0x91A / 2]);
-            ((PadCfg *)rt)->rows[i].v[4] = fn_8005CC60(0, map->v[0x91C / 2]);
-            ((PadCfg *)rt)->rows[i].v[5] = fn_8005CC60(0, map->v[0x91E / 2]);
-            ((PadCfg *)rt)->rows[i].v[6] = fn_8005CC60(0, map->v[0x920 / 2]);
-            ((PadCfg *)rt)->rows[i].v[7] = fn_8005CC60(0, map->v[0x922 / 2]);
-            ((PadCfg *)rt)->rows[i].v[8] = lbl_801AA12C[0x24 + i];
+            map = ((PadSave2D *)lbl_801AA6A0)->maps[i];
+            row = getPadRow((PadCfg *)rt, i);
+            row->v[1] = fn_8005CC60(0, map[0]);
+            row->v[0] = fn_8005CC60(0, map[1]);
+            row->v[2] = fn_8005CC60(0, map[2]);
+            row->v[3] = fn_8005CC60(0, map[3]);
+            row->v[4] = fn_8005CC60(0, map[4]);
+            row->v[5] = fn_8005CC60(0, map[5]);
+            row->v[6] = fn_8005CC60(0, map[6]);
+            row->v[7] = fn_8005CC60(0, map[7]);
+            row->v[8] = lbl_801AA12C[0x24 + i];
         }
         break;
     case 3:
@@ -663,15 +665,12 @@ s32 fn_8005CD64(u32 arg0) {
         rt[17] = 0;
         break;
     case 4:
-        rt[0x12] = rt[0x13] = 1;
-        p = &rt[0x15];
-        *p = 0xd;
-        f = UNLOCKS;
-        if (f & 1) *p += 1;
-        if (f & 2) *p += 1;
-        if (f & 4) *p += 1;
-        if (f & 8) *p += 1;
-        if (f & 0x10) *p += 1;
+        rt[0x12] = 1;
+        rt[0x13] = 1;
+        rt[0x15] = 0xd;
+        for (i = 0; i < 5; i++) {
+            if (UNLOCKS & (1 << i)) rt[0x15]++;
+        }
         break;
     case 5:
         rt[0x14] = lbl_801AA12C[0xE];
@@ -2391,16 +2390,22 @@ typedef struct OptionMenuData {
 #define ROW_BAR_Y ((s32 *)((u8 *)lbl_801AC6B0 + 0x180))
 #define ROW_BAR_ALPHA ((s32 *)((u8 *)lbl_801AC6B0 + 0x1AC))
 
+#define TEXT_ALPHA(i) RT[0xFC / 4 + (i)]
+#define ROW_H(i) RT[0x128 / 4 + (i)]
+#define TEXT_Y(i) RT[0x154 / 4 + (i)]
+#define BAR_Y(i) RT[0x180 / 4 + (i)]
+#define BAR_ALPHA(i) RT[0x1AC / 4 + (i)]
+
 /* Drops one row: everything below the middle moves up. */
 static inline void removeMenuRow(void) {
     s32 i;
 
     for (i = 5; i < 10; i++) {
-        ROW_TEXT_ALPHA[i] = ROW_TEXT_ALPHA[i + 1];
-        ROW_HEIGHT[i] = ROW_HEIGHT[i + 1];
-        ROW_TEXT_Y[i] = ROW_TEXT_Y[i + 1];
-        ROW_BAR_Y[i] = ROW_BAR_Y[i + 1];
-        ROW_BAR_ALPHA[i] = ROW_TEXT_ALPHA[i + 1];
+        TEXT_ALPHA(i) = TEXT_ALPHA(i + 1);
+        ROW_H(i) = ROW_H(i + 1);
+        TEXT_Y(i) = TEXT_Y(i + 1);
+        BAR_Y(i) = BAR_Y(i + 1);
+        BAR_ALPHA(i) = TEXT_ALPHA(i + 1);
     }
     lbl_801FF58C--;
 }
@@ -2408,61 +2413,61 @@ static inline void removeMenuRow(void) {
 s32 fn_80067748(void) {
     u32 flags;
 
-    OPTION_MENU->textAlpha[0] = 0xff;
-    OPTION_MENU->textAlpha[1] = 0x80;
-    OPTION_MENU->textAlpha[2] = 0x40;
-    OPTION_MENU->textAlpha[3] = 0;
-    OPTION_MENU->textAlpha[4] = 0;
-    OPTION_MENU->textAlpha[5] = 0;
-    OPTION_MENU->textAlpha[6] = 0;
-    OPTION_MENU->textAlpha[7] = 0;
-    OPTION_MENU->textAlpha[8] = 0;
-    OPTION_MENU->textAlpha[9] = 0x40;
-    OPTION_MENU->textAlpha[10] = 0x80;
-    OPTION_MENU->barAlpha[0] = 0xff;
-    OPTION_MENU->barAlpha[1] = 0x80;
-    OPTION_MENU->barAlpha[2] = 0x40;
-    OPTION_MENU->barAlpha[3] = 0;
-    OPTION_MENU->barAlpha[4] = 0;
-    OPTION_MENU->barAlpha[5] = 0;
-    OPTION_MENU->barAlpha[6] = 0;
-    OPTION_MENU->barAlpha[7] = 0;
-    OPTION_MENU->barAlpha[8] = 0;
-    OPTION_MENU->barAlpha[9] = 0x40;
-    OPTION_MENU->barAlpha[10] = 0x80;
-    OPTION_MENU->height[0] = 0x14;
-    OPTION_MENU->height[1] = 0xf;
-    OPTION_MENU->height[2] = 7;
-    OPTION_MENU->height[3] = 7;
-    OPTION_MENU->height[4] = 7;
-    OPTION_MENU->height[5] = 7;
-    OPTION_MENU->height[6] = 7;
-    OPTION_MENU->height[7] = 7;
-    OPTION_MENU->height[8] = 7;
-    OPTION_MENU->height[9] = 7;
-    OPTION_MENU->height[10] = 0xf;
-    OPTION_MENU->textY[0] = 0x14a0000;
-    OPTION_MENU->textY[1] = 0x1600000;
-    OPTION_MENU->textY[2] = 0x1710000;
-    OPTION_MENU->textY[3] = 0x17a0000;
-    OPTION_MENU->textY[4] = 0x14a0000;
-    OPTION_MENU->textY[5] = 0x14a0000;
-    OPTION_MENU->textY[6] = 0x14a0000;
-    OPTION_MENU->textY[7] = 0x14a0000;
-    OPTION_MENU->textY[8] = 0x1270000;
-    OPTION_MENU->textY[9] = 0x1300000;
-    OPTION_MENU->textY[10] = 0x1390000;
-    OPTION_MENU->barY[0] = 0x1540000;
-    OPTION_MENU->barY[1] = 0x1680000;
-    OPTION_MENU->barY[2] = 0x1750000;
-    OPTION_MENU->barY[3] = 0x17e0000;
-    OPTION_MENU->barY[4] = 0x14a0000;
-    OPTION_MENU->barY[5] = 0x14a0000;
-    OPTION_MENU->barY[6] = 0x14a0000;
-    OPTION_MENU->barY[7] = 0x14a0000;
-    OPTION_MENU->barY[8] = 0x12a0000;
-    OPTION_MENU->barY[9] = 0x1330000;
-    OPTION_MENU->barY[10] = 0x1400000;
+    ROW_TEXT_ALPHA[0] = 0xff;
+    ROW_TEXT_ALPHA[1] = 0x80;
+    ROW_TEXT_ALPHA[2] = 0x40;
+    ROW_TEXT_ALPHA[3] = 0;
+    ROW_TEXT_ALPHA[4] = 0;
+    ROW_TEXT_ALPHA[5] = 0;
+    ROW_TEXT_ALPHA[6] = 0;
+    ROW_TEXT_ALPHA[7] = 0;
+    ROW_TEXT_ALPHA[8] = 0;
+    ROW_TEXT_ALPHA[9] = 0x40;
+    ROW_TEXT_ALPHA[10] = 0x80;
+    ROW_BAR_ALPHA[0] = 0xff;
+    ROW_BAR_ALPHA[1] = 0x80;
+    ROW_BAR_ALPHA[2] = 0x40;
+    ROW_BAR_ALPHA[3] = 0;
+    ROW_BAR_ALPHA[4] = 0;
+    ROW_BAR_ALPHA[5] = 0;
+    ROW_BAR_ALPHA[6] = 0;
+    ROW_BAR_ALPHA[7] = 0;
+    ROW_BAR_ALPHA[8] = 0;
+    ROW_BAR_ALPHA[9] = 0x40;
+    ROW_BAR_ALPHA[10] = 0x80;
+    ROW_HEIGHT[0] = 0x14;
+    ROW_HEIGHT[1] = 0xf;
+    ROW_HEIGHT[2] = 7;
+    ROW_HEIGHT[3] = 7;
+    ROW_HEIGHT[4] = 7;
+    ROW_HEIGHT[5] = 7;
+    ROW_HEIGHT[6] = 7;
+    ROW_HEIGHT[7] = 7;
+    ROW_HEIGHT[8] = 7;
+    ROW_HEIGHT[9] = 7;
+    ROW_HEIGHT[10] = 0xf;
+    ROW_TEXT_Y[0] = 0x14a0000;
+    ROW_TEXT_Y[1] = 0x1600000;
+    ROW_TEXT_Y[2] = 0x1710000;
+    ROW_TEXT_Y[3] = 0x17a0000;
+    ROW_TEXT_Y[4] = 0x14a0000;
+    ROW_TEXT_Y[5] = 0x14a0000;
+    ROW_TEXT_Y[6] = 0x14a0000;
+    ROW_TEXT_Y[7] = 0x14a0000;
+    ROW_TEXT_Y[8] = 0x1270000;
+    ROW_TEXT_Y[9] = 0x1300000;
+    ROW_TEXT_Y[10] = 0x1390000;
+    ROW_BAR_Y[0] = 0x1540000;
+    ROW_BAR_Y[1] = 0x1680000;
+    ROW_BAR_Y[2] = 0x1750000;
+    ROW_BAR_Y[3] = 0x17e0000;
+    ROW_BAR_Y[4] = 0x14a0000;
+    ROW_BAR_Y[5] = 0x14a0000;
+    ROW_BAR_Y[6] = 0x14a0000;
+    ROW_BAR_Y[7] = 0x14a0000;
+    ROW_BAR_Y[8] = 0x12a0000;
+    ROW_BAR_Y[9] = 0x1330000;
+    ROW_BAR_Y[10] = 0x1400000;
     lbl_801FF58C = 11;
     flags = *(u32 *)((u8 *)lbl_801AA12C + 0x2c);
     if (!(flags & 1)) {
@@ -2969,11 +2974,13 @@ s32 fn_80068E2C(u8 *arg0, s32 arg1) {
     return 0;
 }
 
-s32 fn_80068E90(u8 *arg0, void *arg1) {
-    SelMenu2P *menu = (SelMenu2P *)arg0;
+s32 fn_80068E90(SelMenu2P *menu, void *arg1) {
     u32 masks[2] = { 4, 8 };
     s32 i;
     for (i = 0; i < 2; i++) {
+        u32 held;
+        u32 pressed;
+        s32 sel;
         if (lbl_801AAFF8.f10 != 0 && !(lbl_801AAFF8.players[i].f4C & 2) && lbl_801AAFF8.f668[i]->f10 != 0x1E) {
             if (menu->flags & masks[i]) {
                 menu->cursor[i]->fE4 = 5;
@@ -2997,83 +3004,95 @@ s32 fn_80068E90(u8 *arg0, void *arg1) {
             continue;
         }
         if (menu->flags & 2) {
-            fn_80069984(arg0, 0);
+            fn_80069984(menu, 0);
             menu->flags &= ~2;
             return 0;
         }
         if (menu->lock[i] == 0) {
-            if (PLAYER_INPUT[i].f20 & 0x10008) {
+            held = PLAYER_INPUT[i].f20;
+            if (held & 0x10008) {
                 do {
                     menu->sel[i]--;
                     if (menu->sel[i] < 2) {
                         menu->sel[i] = 12;
                     }
                 } while (menu->sel[i] == 9);
-                fn_80060B00(0, (SelMenuB *)arg0, arg1);
-                fn_8005EF58(0, (s32)arg0, 2, i);
-                fn_8005E2F4(0, (s32)arg0, 1, i);
-            } else if (PLAYER_INPUT[i].f20 & 0x20004) {
+                fn_80060B00(0, (SelMenuB *)menu, arg1);
+                fn_8005EF58(0, (s32)menu, 2, i);
+                fn_8005E2F4(0, (s32)menu, 1, i);
+            } else if (held & 0x20004) {
                 do {
                     menu->sel[i]++;
                     if (menu->sel[i] > 12) {
                         menu->sel[i] = 2;
                     }
                 } while (menu->sel[i] == 9);
-                fn_80060B00(0, (SelMenuB *)arg0, arg1);
-                fn_8005EF58(0, (s32)arg0, 2, i);
-                fn_8005E2F4(0, (s32)arg0, 1, i);
-            } else if (PLAYER_INPUT[i].f20 & 0x40001) {
-                if (fn_8005FA34(0, (s32)arg0, arg1, -1, i) != 0) {
-                    fn_8005EF58(0, (s32)arg0, 3, i);
+                fn_80060B00(0, (SelMenuB *)menu, arg1);
+                fn_8005EF58(0, (s32)menu, 2, i);
+                fn_8005E2F4(0, (s32)menu, 1, i);
+            } else if (held & 0x40001) {
+                if (fn_8005FA34(0, (s32)menu, arg1, -1, i) != 0) {
+                    fn_8005EF58(0, (s32)menu, 3, i);
                     if (menu->sel[i] != 10) {
-                        fn_8005E2F4(0, (s32)arg0, 1, i);
+                        fn_8005E2F4(0, (s32)menu, 1, i);
                     }
                 }
-            } else if (PLAYER_INPUT[i].f20 & 0x80002) {
-                if (fn_8005FA34(0, (s32)arg0, arg1, 1, i) != 0) {
-                    fn_8005EF58(0, (s32)arg0, 4, i);
+            } else if (held & 0x80002) {
+                if (fn_8005FA34(0, (s32)menu, arg1, 1, i) != 0) {
+                    fn_8005EF58(0, (s32)menu, 4, i);
                     if (menu->sel[i] != 10) {
-                        fn_8005E2F4(0, (s32)arg0, 1, i);
+                        fn_8005E2F4(0, (s32)menu, 1, i);
                     }
                 }
             }
         } else {
             menu->lock[i]--;
         }
-        if (PLAYER_INPUT[i].f28 & 0x200) {
+        pressed = PLAYER_INPUT[i].f28;
+        if (pressed & 0x200) {
             SelB *item;
+            s32 frame;
             fn_8008F5E8(0x300, 5, 0x7F00, 0);
             menu->sel[i] = 12;
-            fn_80060B00(0, (SelMenuB *)arg0, arg1);
-            fn_8005EF58(0, (s32)arg0, 2, i);
-            fn_8005E2F4(0, (s32)arg0, 1, i);
+            fn_80060B00(0, (SelMenuB *)menu, arg1);
+            fn_8005EF58(0, (s32)menu, 2, i);
+            fn_8005E2F4(0, (s32)menu, 1, i);
             item = menu->items[i][12];
             item->f4 &= ~0x8000;
-            item->f10 = item->f14 = menu->f104;
+            frame = menu->f104;
+            item->f14 = frame;
+            item->f10 = frame;
             item->f18 = 0;
             menu->flags |= 2;
             menu->wait[0] = 0x18;
             menu->wait[1] = 0x18;
-        } else if (PLAYER_INPUT[i].f28 & 0x500) {
-            switch (menu->sel[i]) {
+        } else if (pressed & 0x500) {
+            sel = menu->sel[i];
+            switch (sel) {
             case 11: {
                 SelB *item;
+                s32 frame;
                 fn_8008F5E8(0x300, 6, 0x7F00, 0);
                 fn_8005DF9C(2, i);
-                fn_8005D61C(0, (s32)arg0, 2, i);
+                fn_8005D61C(0, (s32)menu, 2, i);
                 item = menu->items[i][11];
                 item->f4 &= ~0x8000;
-                item->f10 = item->f14 = menu->f100;
+                frame = menu->f100;
+                item->f14 = frame;
+                item->f10 = frame;
                 item->f18 = 0;
                 menu->wait[i] = 6;
                 break;
             }
             case 12: {
                 SelB *item;
+                s32 frame;
                 fn_8008F5E8(0x300, 6, 0x7F00, 0);
                 item = menu->items[i][12];
                 item->f4 &= ~0x8000;
-                item->f10 = item->f14 = menu->f104;
+                frame = menu->f104;
+                item->f14 = frame;
+                item->f10 = frame;
                 item->f18 = 0;
                 menu->flags |= 2;
                 menu->wait[0] = 0x18;
