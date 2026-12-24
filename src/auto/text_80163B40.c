@@ -20,8 +20,12 @@ extern volatile GXWGPipeF GXWGFifoF : 0xCC008000;
 
 extern void GXBegin(int, int, int);
 
-static inline u8 GetGlyphPoint163(u8 *g, int i) {
-    return g[i];
+static inline void DrawGlyphLine163(u8 a, u8 b, u8 *col, f32 px, f32 py) {
+    GXBegin(0xA8, 0, 2);
+    GXPos163_(lbl_801FF3D8 * (0.11f * (f32)(a >> 4)) + px, lbl_801FF3DC * (0.11f * (f32)(a & 15)) + py);
+    GXColInl163_(col[0], col[1], col[2], col[3]);
+    GXPos163_(lbl_801FF3D8 * (0.11f * (f32)(b >> 4)) + px, lbl_801FF3DC * (0.11f * (f32)(b & 15)) + py);
+    GXColInl163_(col[0], col[1], col[2], col[3]);
 }
 
 static inline void DrawGlyph163(int idx, u8 *col, f32 px, f32 py) {
