@@ -308,7 +308,9 @@ typedef struct {
     s32 unk5C;
     s32 unk60;
     s32 unk64;
-    u8 pad68[0x400];
+    u8 pad68[0x3F8];
+    f32 unk460;
+    u8 pad464[4];
     f32 unk468;
     u8 pad46C[0x3F8];
     u8 *unk864;
