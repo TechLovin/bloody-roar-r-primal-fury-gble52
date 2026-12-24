@@ -299,6 +299,12 @@ static inline void trail_buf_vtx(V3 *buf, s32 idx, u8 alpha, f32 s, f32 t) {
     GXTexCoord2f32(s, t);
 }
 
+static inline void trail_vtx_s32(V3 *p, s32 alpha, f32 s, f32 t) {
+    GXPosition3f32(p->x, p->y, p->z);
+    GXColor4u8(0, 0, 0, alpha);
+    GXTexCoord2f32(s, t);
+}
+
 static inline void trail_vtx(V3 *p, u8 alpha, f32 s, f32 t) {
     GXPosition3f32(p->x, p->y, p->z);
     GXColor4u8(0, 0, 0, alpha);
@@ -1998,7 +2004,6 @@ void fn_800DF9A4(F9A4_Arg *arg0, u32 arg1) {
 void fn_800DFACC(F9A4_Ctx *ctx) {
     u8 c0, c1;
     s32 i, j, idx, next;
-    V3 *buf0, *buf1;
 
     for (i = 0; i < ctx->unk100; i++) {
         idx = ctx->seg[i].count == ctx->unk102 ? (ctx->seg[i].head + 1) % ctx->unk102 : 1;
@@ -2006,26 +2011,22 @@ void fn_800DFACC(F9A4_Ctx *ctx) {
             c0 = ctx->unk118 * (200.0f * ((f32)j / (f32)(ctx->seg[i].count - 2)));
             c1 = ctx->unk118 * (200.0f * ((f32)(j + 1) / (f32)(ctx->seg[i].count - 2)));
             GXBegin(0x98, 0, 4);
-            buf0 = ctx->seg[i].buf0;
-            trail_vtx(&buf0[idx], c0, 1.0f, 1.0f);
-            buf1 = ctx->seg[i].buf1;
-            trail_vtx(&buf1[idx], c0, 1.0f, 0.0f);
+            trail_buf_vtx(ctx->seg[i].buf0, idx, c0, 1.0f, 1.0f);
+            trail_buf_vtx(ctx->seg[i].buf1, idx, c0, 1.0f, 0.0f);
             next = (idx + 1) % ctx->unk102;
-            trail_vtx(&buf0[next], c1, 0.0f, 1.0f);
-            trail_vtx(&buf1[next], c1, 0.0f, 0.0f);
+            trail_buf_vtx(ctx->seg[i].buf0, next, c1, 0.0f, 1.0f);
+            trail_buf_vtx(ctx->seg[i].buf1, next, c1, 0.0f, 0.0f);
             idx = next;
         }
     }
     GXSetTevOrder(0, 0, 0, 4);
     for (i = 0; i < ctx->unk100; i++) {
         GXBegin(0x98, 0, 4);
-        buf0 = ctx->seg[i].buf0;
-        trail_vtx(&buf0[idx], c0, 1.0f, 1.0f);
-        buf1 = ctx->seg[i].buf1;
-        trail_vtx(&buf1[idx], 0, 1.0f, 0.0f);
+        trail_buf_vtx(ctx->seg[i].buf0, idx, c0, 1.0f, 1.0f);
+        trail_buf_vtx(ctx->seg[i].buf1, idx, 0, 1.0f, 0.0f);
         next = (idx + 1) % ctx->unk102;
-        trail_vtx(&buf0[next], c1, 0.0f, 1.0f);
-        trail_vtx(&buf1[next], 0, 0.0f, 0.0f);
+        trail_buf_vtx(ctx->seg[i].buf0, next, c1, 0.0f, 1.0f);
+        trail_buf_vtx(ctx->seg[i].buf1, next, 0, 0.0f, 0.0f);
     }
 }
 
@@ -3418,17 +3419,19 @@ extern f32 lbl_802014F8;
 f32 fn_800E3468(char *arg0, f32 *arg1, char *arg2) {
     f32 m[3][4];
     f32 v[3];
+    s16 sx;
+    s16 sy;
     u32 z;
+    s16 px;
+    s16 py;
     f32 len;
     f32 res = 1.0f;
     f32 r;
     s32 x = *(f32 *)(arg0 + 0x30);
     s32 y = *(f32 *)(arg0 + 0x34);
     u32 ref = 16777215.0f * *(f32 *)(arg0 + 0x38);
-    s32 ang;
-    s16 sx;
-    s16 sy;
     s32 i;
+    s32 ang;
 
     HSD_CObjGetViewingMtx(arg2, m);
     v[0] = v[2] = 0.0f;
@@ -3446,13 +3449,13 @@ f32 fn_800E3468(char *arg0, f32 *arg1, char *arg2) {
     if (z < ref && __abs((s32)(z - ref)) > 1000) {
         res -= 0.1f;
     }
-    r = len / 2.0f;
     sx = x;
     sy = y;
-    for (i = 0, ang = 0x2000; i < 4; i++, ang += 0x4000) {
-        s32 k = (ang + 2) >> 2;
-        s16 px = sx + (s16)(r * lbl_801FF46C[(k + 0x1000) & 0x3FFF]);
-        s16 py = sy + (s16)(r * lbl_801FF46C[k & 0x3FFF]);
+    r = len / 2.0f;
+    for (i = 0; i < 4; i++) {
+        ang = ((i << 14) + 0x2000 + 2) >> 2;
+        px = sx + (s16)(r * lbl_801FF46C[(ang + 0x1000) & 0x3FFF]);
+        py = sy + (s16)(r * lbl_801FF46C[ang & 0x3FFF]);
         if (px < *(f32 *)(arg2 + 0xC) || px > *(f32 *)(arg2 + 0x10) || py < *(f32 *)(arg2 + 0x14) || py > *(f32 *)(arg2 + 0x18)) {
             res -= 0.075f;
         } else {
@@ -3462,10 +3465,10 @@ f32 fn_800E3468(char *arg0, f32 *arg1, char *arg2) {
             }
         }
     }
-    for (i = 0, ang = 0; i < 8; i++, ang += 0x2000) {
-        s32 k = (ang + 2) >> 2;
-        s16 px = sx + (s16)(len * lbl_801FF46C[(k + 0x1000) & 0x3FFF]);
-        s16 py = sy + (s16)(len * lbl_801FF46C[k & 0x3FFF]);
+    for (i = 0; i < 8; i++) {
+        ang = ((i << 13) + 2) >> 2;
+        px = sx + (s16)(len * lbl_801FF46C[(ang + 0x1000) & 0x3FFF]);
+        py = sy + (s16)(len * lbl_801FF46C[ang & 0x3FFF]);
         if (px < *(f32 *)(arg2 + 0xC) || px > *(f32 *)(arg2 + 0x10) || py < *(f32 *)(arg2 + 0x14) || py > *(f32 *)(arg2 + 0x18)) {
             res -= 0.075f;
         } else {
