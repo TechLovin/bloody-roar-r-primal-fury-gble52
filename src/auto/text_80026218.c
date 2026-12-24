@@ -196,6 +196,30 @@ static inline s32 editIsCurrent(u8 *arg0) {
     return 0;
 }
 
+static inline s32 stateIsSelected(EditState *s, u8 *arg0) {
+    u8 *p = *(u8 **)(*(u8 **)(arg0 + 0x10) + 0x38);
+    if ((s->fC & 1) && p != 0 && s->f8 == *(s32 *)(p + 4)
+        && ((s->fC & 0x20) || *(s32 *)(p + 0x230) == s->f10)) {
+        return 1;
+    }
+    return 0;
+}
+
+static inline s32 stateFindEntry(EditState *s, u32 *arg0) {
+    extern s32 lbl_801FDE9C;
+    s32 i;
+    if (lbl_801FDE9C >= 0 && (s->fC & 2)) {
+        s->fC |= 4;
+        for (i = 0; i < s->f18; i++) {
+            if (editEntries[i] == (u32)arg0) {
+                return i + 1;
+            }
+        }
+        return -1;
+    }
+    return 0;
+}
+
 static inline s32 editIsSelected(u8 *arg0) {
     u8 *p = *(u8 **)(*(u8 **)(arg0 + 0x10) + 0x38);
     if ((editState.fC & 1) && p != 0 && editState.f8 == *(s32 *)(p + 4)
