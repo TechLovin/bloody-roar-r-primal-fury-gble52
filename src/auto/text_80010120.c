@@ -927,11 +927,15 @@ static inline void slot_setup(EOwner *o, int i) {
     fn_80010A64(o->slots[i].obj, &o->slots[i], *(char **)((char *)&o->slots[i] + 0xA4) + 0xCC);
 }
 
-/* Build the slot's local matrix if it's out of date, or always when force is set. */
-static inline void slot_update_local(char *s, char *m, int force) {
-    if (force || !(*(u32 *)s & 0x10)) {
-        fn_80010A64(m, s, *(char **)(s + 0xA4) + 0xCC);
-    }
+/* Mark the root slot out of date and rebuild its matrices. */
+static inline void slot_refresh(char *o) {
+    char *s;
+    char *m;
+    **(u32 **)(o + 0x38) &= ~0x1D0;
+    s = *(char **)(o + 0x38);
+    m = *(char **)(s + 0xA8);
+    fn_80010A64(m, s, *(char **)(s + 0xA4) + 0xCC);
+    fn_80011B38_upd(o, s, m);
 }
 
 static inline void slot_apply_root(char *o) {
@@ -1030,12 +1034,13 @@ void fn_80011B38(char *o, int angle) {
         *(f32 *)(o + 0xB8) += y - *(f32 *)(m + 0x60);
         *(f32 *)(o + 0xC8) += z - *(f32 *)(m + 0x70);
         {
+            int i = 0;
             char *s2;
             char *m2;
             **(u32 **)(o + 0x38) &= ~0x1D0;
             s2 = *(char **)(o + 0x38);
             m2 = *(char **)(s2 + 0xA8);
-            slot_setup((EOwner *)o, 0);
+            fn_80010A64(m2, &((ESlot *)s2)[i], *(char **)(s2 + 0xA4) + 0xCC);
             fn_80011B38_upd(o, s2, m2);
         }
     } else {
@@ -1058,7 +1063,18 @@ void fn_80011B38(char *o, int angle) {
         *(f32 *)(o + 0xC8) += x - *(f32 *)(m + 0x50);
         *(f32 *)(o + 0xA8) += y - *(f32 *)(m + 0x60);
         *(f32 *)(o + 0xB8) += z - *(f32 *)(m + 0x70);
-        F123_tail2(o);
+        {
+            int i;
+            char *s2;
+            char *m2;
+            **(u32 **)(o + 0x38) &= ~0x1D0;
+            for (i = 0; i < 1; i++) {
+                s2 = (char *)&(*(ESlot **)(o + 0x38))[i];
+                m2 = *(char **)(s2 + 0xA8);
+                fn_80010A64(m2, s2, *(char **)(s2 + 0xA4) + 0xCC);
+                fn_80011B38_upd(o, s2, m2);
+            }
+        }
     }
 }
 
@@ -1069,7 +1085,6 @@ void fn_80011F5C(char *o, s32 angle) {
     s32 idx;
     char *m;
     char *s;
-    char *m2;
 
     s = *(char **)(o + 0x38);
     m = *(char **)(s + 0xA8);
@@ -1082,6 +1097,8 @@ void fn_80011F5C(char *o, s32 angle) {
     pos.z = *(f32 *)(m + 0x70);
     if (*(u32 *)o & 0x400) {
         f32 rot[3][4];
+        char *root;
+        char *joint;
         idx = ((rev = -angle) + 2) >> 2;
         sn = lbl_801FF46C[idx & 0x3FFF];
         cs = lbl_801FF46C[(idx + 0x1000) & 0x3FFF];
@@ -1099,18 +1116,20 @@ void fn_80011F5C(char *o, s32 angle) {
         rot[2][3] = 0.0f;
         PSMTXConcat(o + 0x9C, rot, o + 0x9C);
         s = *(char **)(o + 0x38);
-        m2 = *(char **)(s + 0xA8);
-        slot_concat(o, s, m2);
+        root = *(char **)(s + 0xA8);
+        slot_concat(o, s, root);
         *(f32 *)(o + 0xA8) += pos.x - *(f32 *)(m + 0x50);
         *(f32 *)(o + 0xB8) += pos.y - *(f32 *)(m + 0x60);
         *(f32 *)(o + 0xC8) += pos.z - *(f32 *)(m + 0x70);
         **(u32 **)(o + 0x38) &= ~0x1D0;
         s = *(char **)(o + 0x38);
-        m2 = *(char **)(s + 0xA8);
-        fn_80010A64(m2, s, *(char **)(s + 0xA4) + 0xCC);
-        slot_concat(o, s, m2);
+        joint = *(char **)(s + 0xA8);
+        fn_80010A64(joint, s, *(char **)(s + 0xA4) + 0xCC);
+        slot_concat(o, s, joint);
     } else {
         f32 rot[3][4];
+        char *root;
+        char *joint;
         idx = ((rev = -angle) + 2) >> 2;
         sn = lbl_801FF46C[idx & 0x3FFF];
         cs = lbl_801FF46C[(idx + 0x1000) & 0x3FFF];
@@ -1128,16 +1147,16 @@ void fn_80011F5C(char *o, s32 angle) {
         rot[2][3] = 0.0f;
         PSMTXConcat(o + 0x9C, rot, o + 0x9C);
         s = *(char **)(o + 0x38);
-        m2 = *(char **)(s + 0xA8);
-        slot_concat(o, s, m2);
+        root = *(char **)(s + 0xA8);
+        slot_concat(o, s, root);
         *(f32 *)(o + 0xC8) += pos.x - *(f32 *)(m + 0x50);
         *(f32 *)(o + 0xA8) += pos.y - *(f32 *)(m + 0x60);
         *(f32 *)(o + 0xB8) += pos.z - *(f32 *)(m + 0x70);
         **(u32 **)(o + 0x38) &= ~0x1D0;
         s = *(char **)(o + 0x38);
-        m2 = *(char **)(s + 0xA8);
-        fn_80010A64(m2, s, *(char **)(s + 0xA4) + 0xCC);
-        slot_concat(o, s, m2);
+        joint = *(char **)(s + 0xA8);
+        fn_80010A64(joint, s, *(char **)(s + 0xA4) + 0xCC);
+        slot_concat(o, s, joint);
     }
 }
 
