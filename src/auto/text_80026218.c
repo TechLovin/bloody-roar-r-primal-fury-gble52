@@ -177,6 +177,12 @@ static inline s16 frameCmdTo(u32 *entry) {
     return entry[1];
 }
 
+static inline s32 editAddIndex(u32 *entry) {
+    extern s32 fn_80026218(u32);
+    s32 i = fn_80026218((u32)entry);
+    return i;
+}
+
 /* the same frame in both halves */
 static inline u32 packSingleFrame(s32 frame) {
     return (u16)frame | (frame << 16);
