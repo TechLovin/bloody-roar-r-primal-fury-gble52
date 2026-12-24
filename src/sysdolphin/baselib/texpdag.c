@@ -1051,12 +1051,12 @@ s32 SimplifyByMerge(s32 param_1)
                             tev->a_clamp = src->a_clamp;
                         }
                         MergeTexChan(tev, src);
-                        for (i = 0; i < 4; i++) {
-                            void *old = tev->a_in[i].exp;
-                            u8 old_sel = tev->a_in[i].sel;
-                            tev->a_in[i] = src->a_in[i];
+                        for (i = 0; i < 4; i++, src = (HSD_TETev *)((HSD_TEArg *)src + 1)) {
+                            exp = tev->a_in[i].exp;
+                            sel = tev->a_in[i].sel;
+                            tev->a_in[i] = src->a_in[0];
                             HSD_TExpRef(tev->a_in[i].exp, tev->a_in[i].sel);
-                            HSD_TExpUnref(old, old_sel);
+                            HSD_TExpUnref(exp, sel);
                         }
                     }
                 } else {
