@@ -24,6 +24,15 @@ typedef struct GlTexTable {
     GlTexImage *image[1];
 } GlTexTable;
 
+typedef struct GlTexColor {
+    u8 r, g, b, a;
+} GlTexColor;
+
+static f32 tex_vtx[4][2] = { { -5.0f, 10.0f }, { 5.0f, 10.0f }, { 5.0f, 0.0f }, { -5.0f, 0.0f } };
+static f32 tex_st[4][2] = { { 0.0f, 0.0f }, { 1.0f, 0.0f }, { 1.0f, 1.0f }, { 0.0f, 1.0f } };
+static u8 tex_dlist[0x30] = { 0x80, 0x00, 0x04, 0x00, 0x00, 0x01, 0x01, 0x02, 0x02, 0x03, 0x03 };
+static GlTexColor tex_color = { 0xFF, 0xFF, 0xFF, 0xFF };
+
 typedef struct GlTexData {
     f32 vtx[4][2];
     f32 tex[4][2];
