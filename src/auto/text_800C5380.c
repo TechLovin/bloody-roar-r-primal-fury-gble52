@@ -246,6 +246,55 @@ static inline void str_join(char *dst, char *a, char *b) {
     strcat(dst, b);
 }
 
+/* one joint of the model shown by the joint viewer */
+typedef struct JointSlot {
+    u32 flags;
+    f32 rot[4];
+    f32 trans[4];
+    f32 axis[4];
+    f32 quat[4];
+    u8 pad44[0x60];
+    s32 unkA4;
+    u32 *obj;
+    s32 unkAC;
+    u32 *link;
+} JointSlot;
+
+typedef struct JointModel {
+    u32 flags;
+    u8 pad4[0x30];
+    s32 count;
+    JointSlot *slots;
+} JointModel;
+
+typedef struct JointViewer {
+    JointModel *model;
+    s32 unk4;
+    s32 cursor;
+    s32 joint;
+    s32 kind;
+    s32 y;
+    f32 rot[4];
+    f32 axis[4];
+} JointViewer;
+
+typedef struct JointViewerText {
+    char pad0[0xA5C];
+    char kinds[4][12];
+} JointViewerText;
+
+static inline void sphere_to_axis(f32 *out, f32 x, f32 y) {
+    s32 a = ((s32)(182.04445f * x) + 2) >> 2;
+    s32 b = ((s32)(182.04445f * y) + 2) >> 2;
+    f32 s = lbl_801FF46C[a & 0x3FFF];
+    f32 ox = s * lbl_801FF46C[b & 0x3FFF];
+    f32 oy = lbl_801FF46C[(a + 0x1000) & 0x3FFF];
+    f32 oz = s * lbl_801FF46C[(b + 0x1000) & 0x3FFF];
+    out[0] = ox;
+    out[1] = oy;
+    out[2] = oz;
+}
+
 void fn_800C5380(f32 *out, f32 x, f32 y) {
     s32 xi = (s32)(lbl_80201300 * x);
     s32 yi = (s32)(lbl_80201300 * y);
