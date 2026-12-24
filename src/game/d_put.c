@@ -4002,11 +4002,9 @@ void fn_800ACF38(f32 *p, s32 arg1, s8 arg2, s8 arg3, s16 arg4, f32 a) {
 
 void fn_800AD040(f32 *pos, u32 *dataA, f32 *dataB, u8 count, u32 arg4, s32 arg5, u16 flags, f32 f1, f32 f2) {
     extern EffList *lbl_801FF70C;
-    extern char lbl_801AEEC0[];
     EffNode *node;
     u32 i;
     u32 n;
-    EffPool *pool = (EffPool *)lbl_801AEEC0;
     node = (EffNode *)fn_800AB49C(7);
     if (node == NULL) {
         return;
@@ -4017,7 +4015,7 @@ void fn_800AD040(f32 *pos, u32 *dataA, f32 *dataB, u8 count, u32 arg4, s32 arg5,
     if (flags & 0x200) {
         if (!(flags & 0x100)) {
             n = count + 2;
-            node->dataA = (u32 *)EffAlloc(pool, n * 4);
+            node->dataA = (u32 *)EffHeapAlloc(n * 4);
             if (node->dataA == NULL) {
                 node->active = 0;
                 return;
@@ -4034,7 +4032,7 @@ void fn_800AD040(f32 *pos, u32 *dataA, f32 *dataB, u8 count, u32 arg4, s32 arg5,
             } else {
                 n = count + 2;
             }
-            node->dataB = (f32 *)EffAlloc(pool, n * 8);
+            node->dataB = (f32 *)EffHeapAlloc(n * 8);
             if (node->dataB == NULL) {
                 node->active = 0;
                 return;
@@ -4627,6 +4625,7 @@ void fn_800AE6FC(u8 *arg0, u32 arg1) {
     EffNode *node;
     u8 prev;
     void *p;
+    u32 type;
     u8 *base = lbl_80196940;
     if (arg1 == 2) {
         list = *(EffList **)(arg0 + 0x2c);
@@ -4648,7 +4647,8 @@ void fn_800AE6FC(u8 *arg0, u32 arg1) {
                 } else if (!(lbl_801FF700 & 0x80)) {
                     fn_800A561C(0x14, 1);
                 }
-                switch (node->active) {
+                type = node->active;
+                switch (type) {
                 case 1:
                     effDrawLine((u8 *)node, p, prev);
                     break;
