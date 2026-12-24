@@ -10,10 +10,10 @@ extern s32 EXILock(s32, u32, u32);
 extern s32 EXIUnlock(s32);
 extern u32 __OSUnmaskInterrupts(u32);
 typedef struct OSCtx { u32 gpr[32]; u32 cr, lr, ctr, xer; double fpr[32]; u32 fpscr_pad, fpscr; u32 srr0, srr1; u16 mode, state; u32 gqr[8]; } OSCtx;
-static inline u16 fioSwap16(u16 n) {
+static inline u16 fioSwap16(s32 n) {
     return ((n & 0xFF) << 8) | ((n & 0xFF00) >> 8);
 }
-static inline u32 fioSwap32(s32 n) {
+static inline u32 fioSwap32(u32 n) {
     return fioSwap16(n >> 16) | (fioSwap16(n) << 16);
 }
 typedef struct FIOPacketHeader {
@@ -324,34 +324,34 @@ s32 FIOFclose(s32 arg0) {
     }
     return 0;
 }
-s32 FIOFread(s32 arg0, u32 arg1, u32 arg2) {
+s32 FIOFread(s32 arg0, void *arg1, u32 arg2) {
     extern u8 lbl_801FFC34;
     extern s32 lbl_801FFC3C;
-    extern s32 fioPacketRead();
-    volatile u32 sp18;
-    u32 pad;
-    s32 r;
+    extern s32 fioPacketRead(s32, s32, s32, s32);
+    volatile u32 remain;
+    u32 size;
+    s32 result;
 
-    sp18 = arg2;
+    remain = size = arg2;
     if (arg0 == 0) {
         lbl_801FFC34 = 0xB0;
     } else if (arg0 == -1) {
         lbl_801FFC34 = 0xB0;
-    } else if (arg1 == 0) {
+    } else if (arg1 == NULL) {
         lbl_801FFC34 = 0xB0;
-    } else if (arg2 == 0) {
+    } else if (size == 0) {
         return 0;
     } else if (lbl_801FFC3C != 0) {
         lbl_801FFC34 = 0xA1;
     } else {
-        r = fioPacketRead(arg0, arg1, sp18, 0);
-        sp18 -= r;
-        if (r < 0) {
+        result = fioPacketRead(arg0, (s32)arg1, remain, 0);
+        remain -= result;
+        if (result < 0) {
             lbl_801FFC34 = 0x84;
             return -1;
         }
         lbl_801FFC34 = 0;
-        return arg2 - sp18;
+        return size - remain;
     }
     return -1;
 }
