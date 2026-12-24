@@ -1316,9 +1316,7 @@ void fn_800288C4(u8 *arg0, void *arg1, u32 *arg2) {
             }
         } else {
             vp = v;
-            for (i = 0; i < 4; i++) {
-                orig[i] = v[i];
-            }
+            copyValues4(orig, v);
             sel = 0;
             e = editAddEntry(arg2);
             in10 = &lbl_801A8C34[10];
@@ -1347,9 +1345,7 @@ void fn_800288C4(u8 *arg0, void *arg1, u32 *arg2) {
                         sel = 0;
                     }
                 } else if (*in10 & 0x800) {
-                    for (i = 0; i < 4; i++) {
-                        v[i] = orig[i];
-                    }
+                    copyValues4(v, orig);
                     packHalves4(arg2, v);
                     e[0x420] &= ~1;
                 }
