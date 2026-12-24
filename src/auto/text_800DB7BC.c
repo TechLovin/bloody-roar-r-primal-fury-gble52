@@ -1063,10 +1063,8 @@ void fn_800DD07C(char *arg0, char *arg1, f32 farg0, f32 farg1) {
     step = 180.0f / n;
     ang = -90.0f;
     GXBegin(0xA0, 0, n + 2);
-    W32_(p.x);
-    W32_(p.y);
-    W32_(p.z);
-    GXColor4u8(colA.r, colA.g, colA.b, farg0);
+    GXPosition3f32(p.x, p.y, p.z);
+    GXColor4u8(colA.r, colA.g, colA.b, (s32)farg0);
     for (i = 0; i <= n; i++) {
         idx = ((s32)(182.04444885253906f * ang) + 2) >> 2;
         ang += step;
