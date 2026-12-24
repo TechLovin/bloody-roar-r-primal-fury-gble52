@@ -80,11 +80,7 @@ static inline s32 IsChannelOpened(s32 chID) {
     if (chID <= 0 || chID >= 0x10) {
         lbl_801FFC08 = 0xE;
     } else {
-        if (GetChannelStatus(chID) & 2) {
-            return 1;
-        } else {
-            return 0;
-        }
+        return (GetChannelStatus(chID) & 2) ? 1 : 0;
     }
     return 0;
 }
@@ -1213,9 +1209,9 @@ fail:
 #pragma inline_depth(2)
 #pragma dont_inline off
 s32 MCCCheckAsyncDone(void) {
-    s32 chID;
     u32 st;
     u32 dir;
+    s32 chID;
     MCCCallback callback;
 
     if (lbl_801FFC0C == 0) {
