@@ -14,6 +14,10 @@ static inline void V3_98_scale_to(V3_98 *r, V3_98 *a, f32 k) { r->x = a->x * k; 
 
 static inline void V3_98_add(V3_98 *r, V3_98 *a) { r->x += a->x; r->y += a->y; r->z += a->z; }
 
+static inline f32 V3_98_dot(V3_98 *a, V3_98 *b) { return a->x * b->x + a->y * b->y + a->z * b->z; }
+
+static inline s32 V3_98_is_zero(V3_98 *a) { return a->x == 0.0f && a->y == 0.0f && a->z == 0.0f; }
+
 #define SEG_FACE(flag, bit, A, B, C, plo, blo, bhi, clo, chi, CMP, OA, OB, OC) \
     if (flags & (flag)) { \
         do { \
