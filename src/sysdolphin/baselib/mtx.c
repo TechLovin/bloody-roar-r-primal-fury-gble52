@@ -245,16 +245,8 @@ void HSD_MkRotationMtx(f32 *dst, f32 *ang) {
     dst[11] = zero;
 }
 
-void HSD_MtxSRT(void *arg0, void *arg1, void *arg2, void *arg3, void *arg4) {
-    extern f32 cos(f32);
-    extern f32 sin(f32);
-    extern f64 lbl_80201D28;
-    f32 *m = arg0;
-    f32 *s = arg1;
-    f32 *rot = arg2;
-    f32 *t = arg3;
-    f32 *k = arg4;
-    f32 sx, sy, sz, ax, ay, az, bx, by, bz;
+void HSD_MtxSRT(f32 *m, f32 *s, f32 *rot, f32 *t, f32 *k) {
+    f32 bx, by, bz, ax, ay, az, sx, sy, sz;
     f32 c0, s0, c1, s1, c2, s2;
 
     c0 = sin(rot[0]);
@@ -263,13 +255,13 @@ void HSD_MtxSRT(void *arg0, void *arg1, void *arg2, void *arg3, void *arg4) {
     s1 = cos(rot[1]);
     c2 = sin(rot[2]);
     s2 = cos(rot[2]);
-    sx = s[0]; sy = s[1]; sz = s[2];
-    ax = sx; ay = sy; az = sz;
-    bx = ax; by = ay; bz = az;
+    bx = ax = sx = s[0];
+    by = ay = sy = s[1];
+    bz = az = sz = s[2];
     if (k != NULL) {
-        f32 ix = lbl_80201D28 / k[0];
-        f32 iy = lbl_80201D28 / k[1];
-        f32 iz = lbl_80201D28 / k[2];
+        f32 ix = 1.0 / k[0];
+        f32 iy = 1.0 / k[1];
+        f32 iz = 1.0 / k[2];
         by *= k[1] * ix;
         bz *= k[2] * ix;
         ax *= k[0] * iy;
