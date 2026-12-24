@@ -121,8 +121,6 @@ void fn_8001AF28(u8 *arg0, s32 arg1) {
 int fn_8001AF94(arg0)
 u8 *arg0;
 {
-    extern char lbl_8017C760[], lbl_8017C76C[], lbl_801FD9F0, lbl_801FD9F8;
-    extern f32 lbl_80200330, lbl_80200334;
     extern void *HSD_ShadowAlloc();
     extern void __assert(void *, int, void *);
     extern void HSD_CObjSetProjectionType(void *, s32);
