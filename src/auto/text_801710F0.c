@@ -1803,40 +1803,29 @@ void fn_8017630C(Ctx *arg0, In34 *arg1, s32 arg2, s32 arg3) {
 
 /* 4x4 block interpolated from its own value and its four neighbours */
 static inline void InterpolatedBlock(u8 *table, u8 *dst, s32 stride, u8 value, u8 top, u8 bottom, u8 left, u8 right) {
-    s32 tmb = top - bottom;
-    s32 lmr = left - right;
-    s32 vph = tmb + lmr;
-    s32 vmh = tmb - lmr;
-    s32 c2 = value * 2;
+    s32 vph = (top - bottom) + (left - right);
+    s32 vmh = (top - bottom) - (left - right);
     s32 c8 = value * 8 + 4;
-    s32 tpl = (top + left) - c2;
-    s32 tpr = (top + right) - c2;
-    s32 bpr = (bottom + right) - c2;
-    s32 bpl = (left + bottom) - c2;
-    s32 tml = top - left;
-    s32 tmr = top - right;
-    s32 bml = bottom - left;
-    s32 bmr = bottom - right;
 
-    dst[0] = table[((c8 + vph + tpl) >> 3) + 0x80];
-    dst[1] = table[((c8 + vph + tml) >> 3) + 0x80];
-    dst[2] = table[((c8 + vmh + tmr) >> 3) + 0x80];
-    dst[3] = table[((c8 + vmh + tpr) >> 3) + 0x80];
+    dst[0] = table[((c8 + vph + (top + left - value * 2)) >> 3) + 0x80];
+    dst[1] = table[((c8 + vph + (top - left)) >> 3) + 0x80];
+    dst[2] = table[((c8 + vmh + (top - right)) >> 3) + 0x80];
+    dst[3] = table[((c8 + vmh + (top + right - value * 2)) >> 3) + 0x80];
     dst += stride;
-    dst[0] = table[((c8 + vph - tml) >> 3) + 0x80];
-    dst[1] = table[((c8 - bpr) >> 3) + 0x80];
-    dst[2] = table[((c8 - bpl) >> 3) + 0x80];
-    dst[3] = table[((c8 + vmh - tmr) >> 3) + 0x80];
+    dst[0] = table[((c8 + vph - (top - left)) >> 3) + 0x80];
+    dst[1] = table[((c8 - (bottom + right - value * 2)) >> 3) + 0x80];
+    dst[2] = table[((c8 - (left + bottom - value * 2)) >> 3) + 0x80];
+    dst[3] = table[((c8 + vmh - (top - right)) >> 3) + 0x80];
     dst += stride;
-    dst[0] = table[((c8 - vmh - bml) >> 3) + 0x80];
-    dst[1] = table[((c8 - tpr) >> 3) + 0x80];
-    dst[2] = table[((c8 - tpl) >> 3) + 0x80];
-    dst[3] = table[((c8 - vph - bmr) >> 3) + 0x80];
+    dst[0] = table[((c8 - vmh - (bottom - left)) >> 3) + 0x80];
+    dst[1] = table[((c8 - (top + right - value * 2)) >> 3) + 0x80];
+    dst[2] = table[((c8 - (top + left - value * 2)) >> 3) + 0x80];
+    dst[3] = table[((c8 - vph - (bottom - right)) >> 3) + 0x80];
     dst += stride;
-    dst[0] = table[((c8 - vmh + bpl) >> 3) + 0x80];
-    dst[1] = table[((c8 - vmh + bml) >> 3) + 0x80];
-    dst[2] = table[((c8 - vph + bmr) >> 3) + 0x80];
-    dst[3] = table[((c8 - vph + bpr) >> 3) + 0x80];
+    dst[0] = table[((c8 - vmh + (left + bottom - value * 2)) >> 3) + 0x80];
+    dst[1] = table[((c8 - vmh + (bottom - left)) >> 3) + 0x80];
+    dst[2] = table[((c8 - vph + (bottom - right)) >> 3) + 0x80];
+    dst[3] = table[((c8 - vph + (bottom + right - value * 2)) >> 3) + 0x80];
 }
 
 /* 4x4 block stored as is */
