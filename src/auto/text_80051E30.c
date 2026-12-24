@@ -89,6 +89,10 @@ typedef struct MenuSprites {
 #define ROW_YD(p, n, m) ((s16)(y + ((p)->h * (n) - 12 + gap * (m))) << 16)
 #define ROW_YE(p, n, m) ((y + ((u32)(p)->h * (n) - 12 + gap * (m))) << 16)
 #define ROW_YF(p, n, m) ((y + ((p)->h * (n) - 12u + gap * (m))) << 16)
+#define ROW_V1(p, n, m) ((y + ((p)->h * (n) - margin + gap * (m))) << 16)
+#define ROW_V2(p, n, m) (offset = (p)->h * (n) - 12, offset += gap * (m), (y + offset) << 16)
+#define ROW_V3(p, n, m) (offset = (p)->h * (n) - 12 + gap * (m), offset += y, offset << 16)
+#define ROW_V4(p, n, m) (line = (m), (y + ((p)->h * (line + (n) - (m)) - 12 + gap * line)) << 16)
 
 struct G801A8D78 { char pad[0x60]; int unk60; };
 extern s32 lbl_80180CA8[];
@@ -874,6 +878,9 @@ s32 fn_80054CF8(void *arg0, MenuSprites *menu, s32 arg2) {
     u32 color2;
     s32 left;
     s32 right;
+    s32 margin = 12;
+    s32 offset;
+    s32 line;
 
     if (menu->flags & 1) {
         x = 0x140;
@@ -990,7 +997,7 @@ s32 fn_80054CF8(void *arg0, MenuSprites *menu, s32 arg2) {
 
         p = menu->gauge[1];
         p->x = (x + (p->w * left + p->w)) << 16;
-        MENU_SPRITE_ROW_(p, 2, ROW_YE);
+        MENU_SPRITE_ROW_(p, 2, ROW_YA);
         p->color0 = color2 - 0xFF;
         p->color1 = color2;
         p->unk28 = 0x28;
@@ -1014,7 +1021,7 @@ s32 fn_80054CF8(void *arg0, MenuSprites *menu, s32 arg2) {
         }
         p = menu->label[3];
         p->x = (x - p->w * 9) << 16;
-        MENU_SPRITE_ROW_(p, 3, ROW_YF);
+        MENU_SPRITE_ROW_(p, 3, ROW_YB);
         p->color0 = color - 0xFF;
         p->color1 = color;
         p->unk28 = 0x28;
@@ -1033,7 +1040,7 @@ s32 fn_80054CF8(void *arg0, MenuSprites *menu, s32 arg2) {
         }
         p = menu->label[4];
         p->x = (x - p->w * 9) << 16;
-        MENU_SPRITE_ROW_(p, 4, ROW_YB);
+        MENU_SPRITE_ROW_(p, 4, ROW_YA);
         p->color0 = color - 0xFF;
         p->color1 = color;
         p->unk28 = 0x28;
@@ -1755,9 +1762,10 @@ static inline s32 ringPrev(s32 idx) {
 s32 fn_80057A80(void *a0, void *a1, s32 slot, s32 pad) {
     A53DAC *obj = a0;
     Par57A80 *par = a1;
+    s32 i, n;
     Vec5664C *ring;
     u8 *chars = (u8 *)lbl_80178B48;
-    s32 sel;
+    s32 sel, idx;
     Icon57A80 *icon;
 
     if (par->unk148 & 1) {
@@ -1782,9 +1790,23 @@ s32 fn_80057A80(void *a0, void *a1, s32 slot, s32 pad) {
             par->unk148 &= ~0x4000000;
         }
         if (par->unk148 & 1) {
-            turnLeftNext(obj, par, ring, sel);
+            for (i = 0, n = 0; i < 19; i++, n++) {
+                idx = ringNext(sel + i);
+                if (obj->tbl[idx] & 0x1000) {
+                    n--;
+                } else {
+                    moveLeftIcon(par, ring, idx, n);
+                }
+            }
         } else {
-            turnLeftPrev(obj, par, ring, sel);
+            for (i = 0, n = 0; i < 19; i++, n++) {
+                idx = ringPrev(sel - i);
+                if (obj->tbl[idx] & 0x1000) {
+                    n--;
+                } else {
+                    moveLeftIcon(par, ring, idx, n);
+                }
+            }
         }
         icon = par->name[0];
         icon->unkE9 = chars[sel + 0x28];
@@ -1825,9 +1847,23 @@ s32 fn_80057A80(void *a0, void *a1, s32 slot, s32 pad) {
             par->unk148 &= ~0x8000000;
         }
         if (par->unk148 & 1) {
-            turnRightNext(obj, par, ring, sel);
+            for (i = 0, n = 0; i < 19; i++, n++) {
+                idx = ringNext(sel + i);
+                if (obj->tbl[idx] & 0x1000) {
+                    n--;
+                } else {
+                    moveRightIcon(par, ring, idx, n);
+                }
+            }
         } else {
-            turnRightPrev(obj, par, ring, sel);
+            for (i = 0, n = 0; i < 19; i++, n++) {
+                idx = ringPrev(sel - i);
+                if (obj->tbl[idx] & 0x1000) {
+                    n--;
+                } else {
+                    moveRightIcon(par, ring, idx, n);
+                }
+            }
         }
         icon = par->name[1];
         if (par->unk148 & 0x20) {
