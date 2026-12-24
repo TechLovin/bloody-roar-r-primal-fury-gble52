@@ -294,7 +294,6 @@ void HSD_MtxSRT(void *arg0, void *arg1, void *arg2, void *arg3, void *arg4) {
 extern void PSMTXTrans(f32 m[3][4], f32 x, f32 y, f32 z);
 extern void PSMTXScale(f32 m[3][4], f32 x, f32 y, f32 z);
 extern void PSMTXQuat(f32 m[3][4], void *q);
-extern f64 lbl_80201D28;
 void HSD_MtxSRTQuat(f32 *dst, f32 *scale, void *quat, f32 *trans, f32 *div) {
     f32 m[3][4];
     PSMTXScale((void *)dst, scale[0], scale[1], scale[2]);
