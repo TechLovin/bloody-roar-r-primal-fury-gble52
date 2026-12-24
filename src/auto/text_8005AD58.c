@@ -170,9 +170,7 @@ s32 fn_8005AD58(u8 *arg0, u16 arg1) {
         break;
     case 3:
         if (fn_8000A720(&menu->country, 0, 3, 1)) {
-            *(s32 *)(lbl_801A8D78 + 0x1364) = menu->country;
-            fn_8005AB14(lbl_801AA12C);
-            fn_8005AC58(lbl_801AA12C);
+            setCountry(menu->country);
         }
         break;
     case 0x103:
