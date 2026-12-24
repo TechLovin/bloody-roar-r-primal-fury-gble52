@@ -193,14 +193,11 @@ static inline void clr14C1B8(N14C1B8 *o, u32 fl) {
 
 void HSD_JObjClearFlagsAll(N14C1B8 *arg0, u32 arg1);
 
-static inline void clrAll14C1B8(N14C1B8 *o, u32 fl) {
+static inline void clrChildren14C1B8(N14C1B8 *o, u32 fl) {
     N14C1B8 *child;
-    if (o != NULL) {
-        clr14C1B8(o, fl);
-        if (!(o->flags & 0x1000)) {
-            for (child = o->child; child != NULL; child = child->next) {
-                HSD_JObjClearFlagsAll(child, fl);
-            }
+    if (!(o->flags & 0x1000)) {
+        for (child = o->child; child != NULL; child = child->next) {
+            HSD_JObjClearFlagsAll(child, fl);
         }
     }
 }
