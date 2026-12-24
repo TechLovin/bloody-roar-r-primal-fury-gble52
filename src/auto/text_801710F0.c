@@ -1790,6 +1790,7 @@ static inline void SingleBasisBlock(BasisCtx *ctx, u8 *dst, s32 stride, u8 value
 
 /* 4x4 block made of several bases from the nest */
 static inline void MultiBasisBlock(BasisCtx *ctx, u8 *dst, s32 stride, u8 value, u8 count, s32 plane) {
+    u8 *table = lbl_801FCE08;
     s32 sum[16];
     s32 dc;
     u8 shift = ctx->dcShift;
