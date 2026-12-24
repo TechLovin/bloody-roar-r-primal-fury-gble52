@@ -46,6 +46,44 @@ typedef struct Sub5A0A0 { char p0[8]; unsigned unk8; char p1[0x18]; int unk24; i
 typedef struct B5A0A0 { char pad0[0xF0]; Sub5A0A0 *unkF0[2]; char pad1[0x140 - 0xF8]; Sub5A0A0 *unk140; char pad2[4]; unsigned unk148; char pad3[0x164 - 0x14C]; int unk164; } B5A0A0;
 typedef struct A5A0A0 { char pad[0x24]; int unk24; } A5A0A0;
 
+typedef struct MenuSprite {
+    u32 unk0;
+    u32 unk4;
+    u32 unk8;
+    u8 padC[0x1C];
+    s32 unk28;
+    u8 pad2C[0x20];
+    s32 x;
+    s32 unk50;
+    s32 y;
+    s32 unk58;
+    u32 color0;
+    u32 color1;
+    s32 w;
+    s32 unk68;
+    s32 h;
+    u8 pad70[0x6C];
+    s32 text;
+} MenuSprite;
+typedef struct MenuSprites {
+    u8 pad0[0x110];
+    MenuSprite *label[6];
+    MenuSprite *gauge[2];
+    MenuSprite *arrow[2];
+    u8 pad138[0x10];
+    u32 flags;
+} MenuSprites;
+
+/* row placement: the wide layout starts one line lower than the others */
+#define MENU_SPRITE_ROW(p, row)                                         \
+    if (menu->flags & 1) {                                              \
+        (p)->h = 0x14;                                                  \
+        (p)->y = (y + ((p)->h * ((row) + 1) - 12 + gap * (row))) << 16; \
+    } else {                                                            \
+        (p)->h = 0x18;                                                  \
+        (p)->y = (y + ((p)->h * (row) - 12 + gap * (row))) << 16;       \
+    }
+
 struct G801A8D78 { char pad[0x60]; int unk60; };
 extern s32 lbl_80180CA8[];
 extern u8 lbl_80178CB4[];
@@ -1328,6 +1366,7 @@ void fn_8005664C(u8 *arg0) {
     f32 step;
     s32 i;
     s32 n = 0;
+    s32 pad[2];
 
     for (i = 0; i < 18; i++) {
         u32 *p = (u32 *)(*(u8 **)(arg0 + 0x18) + i * 4);
@@ -1387,11 +1426,11 @@ void fn_8005664C(u8 *arg0) {
         lbl_801AC2D0[i].z = 7.0f * SIN_DEG(90.0f + step * i);
         lbl_801AC2D0[i].x += -8.5f - -1.5f * COS_DEG(180.0f + (45.0f + step * i));
         lbl_801AC2D0[i].y += 8.5f - 0.5f * COS_DEG(180.0f + (225.0f + step * i));
-        lbl_801AC2D0[i].z += -19.0f - 0.0 * COS_DEG(180.0f + (90.0f + step * i));
+        lbl_801AC2D0[i].z += -19.0f - 0.0f * COS_DEG(180.0f + (90.0f + step * i));
         lbl_801AC3B4[i].x = 7.5f * SIN_DEG(45.0f + step * i);
-        lbl_801AC3B4[i].y = 0.0 * SIN_DEG(step * i);
+        lbl_801AC3B4[i].y = 0.0f * SIN_DEG(step * i);
         lbl_801AC3B4[i].z = 13.0f * SIN_DEG(90.0f + step * i);
-        lbl_801AC3B4[i].x += -9.5f - 0.0 * COS_DEG(180.0f + (45.0f + step * i));
+        lbl_801AC3B4[i].x += -9.5f - 0.0f * COS_DEG(180.0f + (45.0f + step * i));
         lbl_801AC3B4[i].y += 4.5f - 1.0f * COS_DEG(step * i);
         lbl_801AC3B4[i].z += -22.0f - 0.5f * COS_DEG(180.0f + (90.0f + step * i));
         lbl_801AC498[i].x = 36.0f * SIN_DEG(45.0f + step * i);
@@ -1568,11 +1607,11 @@ static inline void turnRightRing(A53DAC *obj, Par57A80 *par, Vec5664C *ring, s32
 s32 fn_80057A80(void *a0, void *a1, s32 slot, s32 pad) {
     A53DAC *obj = a0;
     Par57A80 *par = a1;
-    register s32 i;
-    register s32 n;
+    s32 i, n;
     Vec5664C *ring;
     u8 *chars = (u8 *)lbl_80178B48;
-    s32 sel;
+    s32 sel, idx;
+    Icon57A80 *icon;
 
     if (par->unk148 & 1) {
         ring = lbl_801AC3B4;
@@ -1580,9 +1619,6 @@ s32 fn_80057A80(void *a0, void *a1, s32 slot, s32 pad) {
         ring = lbl_801AC2D0;
     }
     if (slot == par->unk154) {
-        Icon57A80 *name;
-        Icon57A80 *pick;
-
         sel = obj->f58[slot];
         if (obj->tbl[sel] == 0) {
             par->unk148 |= 0x10;
@@ -1592,7 +1628,7 @@ s32 fn_80057A80(void *a0, void *a1, s32 slot, s32 pad) {
         if (obj->tbl[sel] == 0x12) {
             par->unk148 |= 0x4000000;
         } else if (par->unk148 & 0x4000000) {
-            Icon57A80 *icon = par->left[18];
+            icon = par->left[18];
             icon->unk128 = 0x1111;
             icon->unk5C = -1;
             icon->unk8 &= ~4;
@@ -1600,7 +1636,7 @@ s32 fn_80057A80(void *a0, void *a1, s32 slot, s32 pad) {
         }
         if (par->unk148 & 1) {
             for (i = 0, n = 0; i < 19; i++, n++) {
-                s32 idx = sel + i;
+                idx = sel + i;
                 if (idx >= 19) {
                     idx -= 19;
                 }
@@ -1612,7 +1648,7 @@ s32 fn_80057A80(void *a0, void *a1, s32 slot, s32 pad) {
             }
         } else {
             for (i = 0, n = 0; i < 19; i++, n++) {
-                s32 idx = sel - i;
+                idx = sel - i;
                 if (idx < 0) {
                     idx += 19;
                 }
@@ -1623,17 +1659,17 @@ s32 fn_80057A80(void *a0, void *a1, s32 slot, s32 pad) {
                 }
             }
         }
-        name = par->name[0];
-        name->unkE9 = chars[sel + 0x28];
-        name->unkEA = chars[sel + 0x28];
+        icon = par->name[0];
+        icon->unkE9 = chars[sel + 0x28];
+        icon->unkEA = chars[sel + 0x28];
         if (sel == 0x12) {
-            name->unk4 |= 0x10000;
+            icon->unk4 |= 0x10000;
         } else {
-            name->unk4 &= ~0x10000;
+            icon->unk4 &= ~0x10000;
         }
-        pick = par->leftPick[obj->f78[slot]];
+        icon = par->leftPick[obj->f78[slot]];
         if (!(par->unk148 & 0x10)) {
-            pick->unkE9 = chars[sel + 0x14];
+            icon->unkE9 = chars[sel + 0x14];
         }
         if (lbl_801AAFF8.f668[slot] != 0) {
             lbl_801AAFF8.f668[slot]->f128 |= 2;
@@ -1646,9 +1682,6 @@ s32 fn_80057A80(void *a0, void *a1, s32 slot, s32 pad) {
         par->unk15C = 0x32;
         par->unk16C = 10;
     } else if (slot == par->unk158) {
-        Icon57A80 *name;
-        Icon57A80 *pick;
-
         sel = obj->f58[slot];
         if (obj->tbl[sel] == 0) {
             par->unk148 |= 0x20;
@@ -1658,7 +1691,7 @@ s32 fn_80057A80(void *a0, void *a1, s32 slot, s32 pad) {
         if (obj->tbl[sel] == 0x12) {
             par->unk148 |= 0x8000000;
         } else if (par->unk148 & 0x8000000) {
-            Icon57A80 *icon = par->right[18];
+            icon = par->right[18];
             icon->unk128 = 0x1111;
             icon->unk5C = -1;
             icon->unk8 &= ~4;
@@ -1666,7 +1699,7 @@ s32 fn_80057A80(void *a0, void *a1, s32 slot, s32 pad) {
         }
         if (par->unk148 & 1) {
             for (i = 0, n = 0; i < 19; i++, n++) {
-                s32 idx = sel + i;
+                idx = sel + i;
                 if (idx >= 19) {
                     idx -= 19;
                 }
@@ -1678,7 +1711,7 @@ s32 fn_80057A80(void *a0, void *a1, s32 slot, s32 pad) {
             }
         } else {
             for (i = 0, n = 0; i < 19; i++, n++) {
-                s32 idx = sel - i;
+                idx = sel - i;
                 if (idx < 0) {
                     idx += 19;
                 }
@@ -1689,25 +1722,25 @@ s32 fn_80057A80(void *a0, void *a1, s32 slot, s32 pad) {
                 }
             }
         }
-        name = par->name[1];
+        icon = par->name[1];
         if (par->unk148 & 0x20) {
-            name->unkE9 = name->unkEA = 0x11;
-            name->unk64 = 0x100;
-            name->unk4C = 0x1800000;
+            icon->unkE9 = icon->unkEA = 0x11;
+            icon->unk64 = 0x100;
+            icon->unk4C = 0x1800000;
         } else {
-            name->unkE9 = chars[sel];
-            name->unkEA = chars[sel];
-            name->unk64 = -0x100;
-            name->unk4C = 0x2800000;
+            icon->unkE9 = chars[sel];
+            icon->unkEA = chars[sel];
+            icon->unk64 = -0x100;
+            icon->unk4C = 0x2800000;
         }
         if (sel == 0x12) {
-            name->unk4 |= 0x10000;
+            icon->unk4 |= 0x10000;
         } else {
-            name->unk4 &= ~0x10000;
+            icon->unk4 &= ~0x10000;
         }
-        pick = par->rightPick[obj->f78[slot]];
+        icon = par->rightPick[obj->f78[slot]];
         if (!(par->unk148 & 0x20)) {
-            pick->unkE9 = chars[sel + 0x14];
+            icon->unkE9 = chars[sel + 0x14];
         }
         if (lbl_801AAFF8.f668[slot] != 0) {
             lbl_801AAFF8.f668[slot]->f128 |= 2;
