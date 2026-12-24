@@ -40807,9 +40807,9 @@ static inline void Init80068578(Menu80068578 *arg0) {
 }
 
 s32 fn_80068578(void *a0, s32 arg1) {
-    Menu80068578 *arg0 = a0;
+    u8 *arg0 = a0;
     u8 *tbl = (u8 *)&lbl_80178CE8;
-    Tbl80068578 *s = (Tbl80068578 *)lbl_801AC6B0;
+    u8 *s = (u8 *)lbl_801AC6B0;
     s32 i, n, v;
     Spr80068578 *a, *b;
     u32 c;
@@ -40818,65 +40818,64 @@ s32 fn_80068578(void *a0, s32 arg1) {
     switch (arg1) {
     case 0:
         fn_80067748(a0);
-        n = 0;
-        for (i = 0; i < 11; i++) {
-            v = arg0->unk9C + i;
+        for (i = 0, n = 0; i < 11; i++) {
+            v = *(s32 *)(arg0 + 0x9C) + i;
             if (v > 10) v -= 11;
             if (v == 7 && !(((u32 *)lbl_801AA12C)[0x2C / 4] & 2)) continue;
             if (v == 8 && !(((u32 *)lbl_801AA12C)[0x2C / 4] & 1)) continue;
             if (v == 9 && ((u32 *)lbl_801AA12C)[0x28 / 4] == 0) continue;
-            a = arg0->unk0[v];
+            a = ((Menu80068578 *)arg0)->unk0[v];
             a->unk4C = 0;
-            a->unk54 = s->unk154[n];
+            a->unk54 = ((s32 *)(s + 0x154))[n];
             a->unk5C = -0x100;
-            a->unk60 = (a->unk5C & 0xFFFFFF00) + s->unkFC[n];
+            a->unk60 = (a->unk5C & 0xFFFFFF00) + ((s32 *)(s + 0xFC))[n];
             a->unk64 = 0x14;
-            a->unk6C = s->unk128[n];
+            a->unk6C = ((s32 *)(s + 0x128))[n];
             a->unkDC = ((s32 *)lbl_8018508C)[v];
             a->unk28 = 0x14;
             a->flags8 |= 4;
             a->flags4 &= 0xFFFEFFFF;
-            b = arg0->unk5C[v];
-            b->unk54 = s->unk180[n];
+            b = ((Menu80068578 *)arg0)->unk5C[v];
+            b->unk54 = ((s32 *)(s + 0x180))[n];
             if (n == 0) {
                 b->unk5C = *(u32 *)(tbl + v * 4 + 0xE28);
-                b->unk14 = arg0->unk8C;
-                b->unk10 = arg0->unk8C;
+                b->unk14 = *(s32 *)(arg0 + 0x8C);
+                b->unk10 = *(s32 *)(arg0 + 0x8C);
                 b->unk18 = 0;
             } else if (n == 1 || n == lbl_801FF58C - 1) {
                 c = *(u32 *)(tbl + v * 4 + 0xE28);
-                b->unk60 = (((((c >> 16) & 0xFF) >> 1) << 16) | ((((c >> 8) & 0xFF) >> 1) << 8) | (((c >> 24) >> 1) << 24)) + s->unk1AC[n];
-                b->unk14 = arg0->unk90;
-                b->unk10 = arg0->unk90;
+                b->unk60 = (((((c >> 16) & 0xFF) >> 1) << 16) | ((((c >> 8) & 0xFF) >> 1) << 8) | (((c >> 24) >> 1) << 24)) + ((s32 *)(s + 0x1AC))[n];
+                b->unk14 = *(s32 *)(arg0 + 0x90);
+                b->unk10 = *(s32 *)(arg0 + 0x90);
                 b->unk18 = 0;
             } else {
                 c = *(u32 *)(tbl + v * 4 + 0xE28);
-                b->unk60 = ((((c >> 24) / 3) << 24) | ((((c >> 16) & 0xFF) / 3) << 16) | ((((c >> 8) & 0xFF) / 3) << 8)) + s->unk1AC[n];
-                b->unk14 = arg0->unk90;
-                b->unk10 = arg0->unk90;
+                b->unk60 = ((((c >> 24) / 3) << 24) | ((((c >> 16) & 0xFF) / 3) << 16) | ((((c >> 8) & 0xFF) / 3) << 8)) + ((s32 *)(s + 0x1AC))[n];
+                b->unk14 = *(s32 *)(arg0 + 0x90);
+                b->unk10 = *(s32 *)(arg0 + 0x90);
                 b->unk18 = 0;
             }
-            b->unk6C = s->unk128[n];
+            b->unk6C = ((s32 *)(s + 0x128))[n];
             b->unk28 = 0x14;
             n++;
             b->flags8 |= 4;
             b->flags4 &= 0xFFFE7FFF;
         }
-        arg0->unkA0 = 0x14;
+        *(s32 *)(arg0 + 0xA0) = 0x14;
         *(s32 *)(lbl_801A8D78 + 0x60) = 5;
         fn_800083E8(0x100000);
         break;
     default:
         break;
     }
-    arg0->unk0[11]->unk60 = 0x960000FF; arg0->unk0[11]->unk28 = 0x14; arg0->unk0[11]->flags8 |= 4;
-    arg0->unk0[12]->unk60 = 0x960000FF; arg0->unk0[12]->unk28 = 0x14; arg0->unk0[12]->flags8 |= 4;
-    arg0->unk0[13]->unk60 = 0x960000FF; arg0->unk0[13]->unk28 = 0x14; arg0->unk0[13]->flags8 |= 4;
-    arg0->unk0[14]->unk60 = 0x960000FF; arg0->unk0[14]->unk28 = 0x14; arg0->unk0[14]->flags8 |= 4;
-    arg0->unk0[15]->unk60 = 0x4E4BFF; arg0->unk0[15]->unk28 = 0x14; arg0->unk0[15]->flags8 |= 4;
-    arg0->unk0[16]->unk60 = 0x4E4BFF; arg0->unk0[16]->unk28 = 0x14; arg0->unk0[16]->flags8 |= 4;
-    arg0->unk0[17]->unk60 = 0x4E4BFF; arg0->unk0[17]->unk28 = 0x14; arg0->unk0[17]->flags8 |= 4;
-    arg0->unk0[18]->unk60 = 0x4E4BFF; arg0->unk0[18]->unk28 = 0x14; arg0->unk0[18]->flags8 |= 4;
+    ((Menu80068578 *)arg0)->unk0[11]->unk60 = 0x960000FF; ((Menu80068578 *)arg0)->unk0[11]->unk28 = 0x14; ((Menu80068578 *)arg0)->unk0[11]->flags8 |= 4;
+    ((Menu80068578 *)arg0)->unk0[12]->unk60 = 0x960000FF; ((Menu80068578 *)arg0)->unk0[12]->unk28 = 0x14; ((Menu80068578 *)arg0)->unk0[12]->flags8 |= 4;
+    ((Menu80068578 *)arg0)->unk0[13]->unk60 = 0x960000FF; ((Menu80068578 *)arg0)->unk0[13]->unk28 = 0x14; ((Menu80068578 *)arg0)->unk0[13]->flags8 |= 4;
+    ((Menu80068578 *)arg0)->unk0[14]->unk60 = 0x960000FF; ((Menu80068578 *)arg0)->unk0[14]->unk28 = 0x14; ((Menu80068578 *)arg0)->unk0[14]->flags8 |= 4;
+    ((Menu80068578 *)arg0)->unk0[15]->unk60 = 0x4E4BFF; ((Menu80068578 *)arg0)->unk0[15]->unk28 = 0x14; ((Menu80068578 *)arg0)->unk0[15]->flags8 |= 4;
+    ((Menu80068578 *)arg0)->unk0[16]->unk60 = 0x4E4BFF; ((Menu80068578 *)arg0)->unk0[16]->unk28 = 0x14; ((Menu80068578 *)arg0)->unk0[16]->flags8 |= 4;
+    ((Menu80068578 *)arg0)->unk0[17]->unk60 = 0x4E4BFF; ((Menu80068578 *)arg0)->unk0[17]->unk28 = 0x14; ((Menu80068578 *)arg0)->unk0[17]->flags8 |= 4;
+    ((Menu80068578 *)arg0)->unk0[18]->unk60 = 0x4E4BFF; ((Menu80068578 *)arg0)->unk0[18]->unk28 = 0x14; ((Menu80068578 *)arg0)->unk0[18]->flags8 |= 4;
     return 0;
 }
 
@@ -51662,6 +51661,7 @@ void fn_80094810(s32 arg0) {
 }
 
 #pragma dont_inline on
+#pragma opt_propagation off
 void fn_8009483C(u8 *arg0) {
     extern s16 lbl_801AA188[];
     extern s32 lbl_801FF680;
@@ -51778,6 +51778,7 @@ void fn_8009483C(u8 *arg0) {
         *(f32 *)(r + 0x1C) = *(f32 *)((u8 *)q + 0x70);
     }
 }
+#pragma opt_propagation reset
 #pragma dont_inline reset
 void fn_80094B6C(void) {
     extern void *fn_801623A4(s32, s32, s32);
@@ -59463,12 +59464,11 @@ static inline u32 fn_800ABDBC_alloc(Pool800AB8D0 *pool, u32 size) {
 void fn_800ABDBC(u16 arg0, f32 *p, f32 *q, s32 arg3, u32 arg4, s32 arg5, f32 *arg6, u16 arg7, f32 scale) {
     extern Pool800AB8D0 lbl_801AEEC0;
     extern u32 *lbl_801FF70C;
-    s32 pad[2];
-    u8 *r;
+    Pool800AB8D0 *pool = &lbl_801AEEC0;
+    u8 *r = (u8 *)fn_800AB49C(3);
     u32 n;
     u32 i;
-    Pool800AB8D0 *pool = &lbl_801AEEC0;
-    r = (u8 *)fn_800AB49C(3);
+    s32 pad[2];
     if (r != 0) {
         *(f32 *)(r + 8) = p[0];
         *(f32 *)(r + 0xC) = p[1];
@@ -59484,8 +59484,8 @@ void fn_800ABDBC(u16 arg0, f32 *p, f32 *q, s32 arg3, u32 arg4, s32 arg5, f32 *ar
                 return;
             }
             for (i = 0; i < n; i++) {
-                *(f32 *)(*(u32 *)(r + 0x20) + i * 8) = arg6[i * 2];
-                *(f32 *)(*(u32 *)(r + 0x20) + i * 8 + 4) = arg6[i * 2 + 1];
+                (*(f32 **)(r + 0x20))[i * 2] = arg6[i * 2];
+                (*(f32 **)(r + 0x20))[i * 2 + 1] = arg6[i * 2 + 1];
             }
         } else {
             *(u32 *)(r + 0x20) = 0;
