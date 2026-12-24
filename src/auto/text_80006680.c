@@ -4424,7 +4424,6 @@ extern u8 lbl_8017B400[];
     GXWGFifoF.f32 = _px; GXWGFifoF.f32 = _py; } while (0)
 #define GXColor4u8_(R, G, B, A) do { u8 _r, _g, _b, _a; _a = (A); _b = (B); _g = (G); _r = (R); \
     GXWGFifoF.u8 = _r; GXWGFifoF.u8 = _g; GXWGFifoF.u8 = _b; GXWGFifoF.u8 = _a; } while (0)
-#pragma opt_propagation off
 f32 fn_800090CC(int c, int *col, void *o, f32 x, f32 y) {
     u8 *g;
     int i = 0;
