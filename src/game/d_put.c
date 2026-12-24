@@ -194,13 +194,18 @@ static inline u32 *fn_800AB8D0_alloc(u32 size) {
     return (u32 *)cur;
 }
 
+static inline u32 Pool800AB8D0_used(Pool800AB8D0 *p, u32 end) {
+    return end - p->start;
+}
+
 static inline void *Pool800AB8D0_alloc(Pool800AB8D0 *p, u32 *curp, u32 size) {
     u32 cur = *curp;
-    if (cur + size - p->start > 0x40000) {
+    u32 end = cur + size;
+    if (Pool800AB8D0_used(p, end) > 0x40000) {
         return NULL;
     }
-    *curp = cur + size;
-    p->used = *curp - p->start;
+    *curp = end;
+    p->used = Pool800AB8D0_used(p, *curp);
     return (void *)cur;
 }
 
@@ -1710,16 +1715,16 @@ void fn_800A6224(void *arg0, u32 arg1) {
         GXBegin(0x80, 0, 4);
         GXPosition2s16_(x, y);
         color = obj->color;
-        GXColor1u32_(color);
+        GXWGFifoF.u32 = color;
         GXTexCoord2f32_(u0, v0);
         GXPosition2s16_(w, y);
-        GXColor1u32_(color);
+        GXWGFifoF.u32 = color;
         GXTexCoord2f32_(u1, v1);
         GXPosition2s16_(w, h);
-        GXColor1u32_(color);
+        GXWGFifoF.u32 = color;
         GXTexCoord2f32_(u2, v2);
         GXPosition2s16_(x, h);
-        GXColor1u32_(color);
+        GXWGFifoF.u32 = color;
         GXTexCoord2f32_(u3, v3);
     }
 }
@@ -3546,31 +3551,30 @@ void fn_800AB7C4(f32 *p, f32 *q, s32 arg2, s32 arg3, s8 arg4, s32 arg5) {
 void fn_800AB8D0(f32 *verts, u32 *colors, u16 count, u8 type, u16 flags) {
     extern Pool800AB8D0 lbl_801AEEC0;
     extern Obj800AB8D0 *fn_800AB49C();
-    u32 *curp = &lbl_801AEEC0.cur;
     Pool800AB8D0 *pool = &lbl_801AEEC0;
     Obj800AB8D0 *o;
     u32 i;
     o = fn_800AB49C(2);
     if (o != NULL) {
         if (flags & 0x200) {
-            u32 n = count;
-            o->v8 = Pool800AB8D0_alloc(pool, curp, n * 12);
+            u32 *curp = &pool->cur;
+            o->v8 = Pool800AB8D0_alloc(pool, curp, count * 12);
             if (o->v8 == NULL) {
                 o->active = 0;
                 return;
             }
-            for (i = 0; i < n; i++) {
+            for (i = 0; i < count; i++) {
                 o->v8[i * 3] = verts[i * 3];
                 o->v8[i * 3 + 1] = verts[i * 3 + 1];
                 o->v8[i * 3 + 2] = verts[i * 3 + 2];
             }
             if (!(flags & 0x100)) {
-                o->vC = Pool800AB8D0_alloc(pool, curp, n * 4);
+                o->vC = Pool800AB8D0_alloc(pool, curp, count * 4);
                 if (o->vC == NULL) {
                     o->active = 0;
                     return;
                 }
-                for (i = 0; i < n; i++) {
+                for (i = 0; i < count; i++) {
                     o->vC[i] = colors[i];
                 }
             } else {
@@ -4010,7 +4014,7 @@ void fn_800AD040(f32 *pos, u32 *dataA, f32 *dataB, u8 count, u32 arg4, s32 arg5,
     if (flags & 0x200) {
         if (!(flags & 0x100)) {
             n = count + 2;
-            node->dataA = (u32 *)EffHeapAlloc(n * 4);
+            node->dataA = (u32 *)EffHeapAllocA(&sEffHeap, n * 4);
             if (node->dataA == NULL) {
                 node->active = 0;
                 return;
@@ -4027,7 +4031,7 @@ void fn_800AD040(f32 *pos, u32 *dataA, f32 *dataB, u8 count, u32 arg4, s32 arg5,
             } else {
                 n = count + 2;
             }
-            node->dataB = (f32 *)EffHeapAlloc(n * 8);
+            node->dataB = (f32 *)EffHeapAllocB(&sEffHeap, n * 8);
             if (node->dataB == NULL) {
                 node->active = 0;
                 return;
