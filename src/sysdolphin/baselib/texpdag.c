@@ -45,7 +45,7 @@ typedef struct Hold3 { u8 p0[0x20]; u8 g20; u8 g21; u8 p22[2]; Pair a; u8 p2C[0x
 typedef struct SlotA2 { u8 p0[0xD]; u8 f0D; u8 p0E; u8 f0F; u8 f10; u8 p11[0xF]; u8 f20; u8 p21[4]; u8 f25; u8 p26[7]; u8 f2D; u8 p2E[0xE]; Pair t; } SlotA2;
 typedef struct Slot5 {
     u8 p0[0xD]; u8 f0D; u8 f0E; u8 f0F; u8 f10; u8 f11; u8 p12[7];
-    u8 f19; u8 f1A; u8 f1B; u8 f1C; u8 f1D; u8 f1E; u8 f1F; u8 p20[5];
+    u8 f19; u8 f1A; u8 f1B; u8 f1C; u8 f1D; u8 f1E; u8 f1F; u8 f20; u8 f21; u8 p22[3];
     u8 f25; u8 p26[7]; u8 f2D; u8 p2E[0xE]; Pair tA; u8 f44; u8 f45; u8 p46[7];
     u8 f4D; u8 p4E[0xE]; Pair tB; u32 f64; u8 f68;
 } Slot5;
