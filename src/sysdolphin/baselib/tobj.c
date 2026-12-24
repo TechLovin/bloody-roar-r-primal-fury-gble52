@@ -1070,13 +1070,13 @@ s32 HSD_TexMtx2Index(s32 arg0) {
     return -1;
 }
 
-s32 HSD_Index2TexMtx(s32 arg0) {
+s32 HSD_Index2TexMtx(u32 arg0) {
     extern M2C_UNK lbl_801FF048;
     extern M2C_UNK lbl_801FF06C;
     extern char lbl_801A58AC[];
     extern void OSReport(char *, ...);
     extern void HSD_Panic(M2C_UNK *, M2C_UNK, M2C_UNK *);
-    switch ((u32)arg0) {
+    switch (arg0) {
     case 0: return 30;
     case 1: return 33;
     case 2: return 36;
@@ -1088,11 +1088,10 @@ s32 HSD_Index2TexMtx(s32 arg0) {
     case 8: return 54;
     case 9: return 57;
     case 10: return 60;
-    default:
-        OSReport(lbl_801A58AC);
-        HSD_Panic(&lbl_801FF048, 0x760, &lbl_801FF06C);
-        return 60;
     }
+    OSReport(lbl_801A58AC, arg0);
+    HSD_Panic(&lbl_801FF048, 0x760, &lbl_801FF06C);
+    return 60;
 }
 
 s32 HSD_Index2TexMap(u32 arg0) {
