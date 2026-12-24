@@ -299,6 +299,17 @@ typedef struct { u8 pad0[0x8]; u8 *f8; u8 pad1[0x8]; s32 f14; s32 f18; u8 pad2[0
 typedef struct { u8 pad0[0x10]; u16 f10[4]; s32 f18[4]; u16 f28; u8 pad2[6]; u8 f30; u8 f31; u8 pad3[2]; u8 f34; u8 pad4[3]; } Pl38;
 typedef struct { Pl38 pl[3]; u8 pad[0x61DC - 3 * 0x38]; s32 *f61DC; u8 pad61E0[0x620C - 0x61E0]; BitReader mvReaderX; BitReader mvReaderY; u8 pad6234[0x6CD2 - 0x6234]; u8 mvBitsX[2]; u8 mvBitsY[2]; } Ctx;
 
+/* Decoder state, seen from the basis readers */
+typedef struct BasisStream { u8 *ptr; u8 pad4[0xC]; } BasisStream;
+typedef struct BasisCtx {
+    u8 pad0[0x6150];
+    BitReader dc[3];
+    u8 pad618C[0x61DC - 0x618C];
+    BasisStream fixed[3];
+    u8 pad620C[0x6260 - 0x620C];
+    u8 landscape;
+} BasisCtx;
+
 struct PoolNode *next;
 
 u8 pad[0x19];
@@ -743,18 +754,18 @@ void fn_80172294(u8 *arg0, u8 *dst, s32 stride, u8 *arg3) {
 #pragma opt_common_subs off
 #pragma dont_inline on
 s32 fn_80172448(u8 *ctx, s32 *out, u8 *base, s32 stride, s32 idx) {
-    u8 buf[16];
-    s32 a, b;
+    u8 pix[16];
     u8 *c16 = ctx + idx * 16;
-    u8 *d = buf;
+    u8 *buf = pix;
     u32 hi, lo;
     u8 t;
     s32 step;
     u8 *src;
     u16 v;
     u16 flag;
-    u8 *tab;
-    u8 *node;
+    s32 a, b;
+    BitReader *rd;
+    HuffTree *tree;
     s32 n;
     s32 m, s;
 
@@ -762,11 +773,13 @@ s32 fn_80172448(u8 *ctx, s32 *out, u8 *base, s32 stride, s32 idx) {
     v = (t << 8) | *(*(u8 **)(c16 + 0x61dc))++;
     if (ctx[0x6260] != 0) {
         step = stride << ((v >> 12) & 1);
-        src = (u8 *)((v & 0x3F) + (((v >> 6) & 0x1F) * stride + (s32)base));
+        src = base + (v & 0x3F);
+        src += ((v >> 6) & 0x1F) * stride;
         flag = 0x800;
     } else {
         step = stride << ((v >> 11) & 1);
-        src = (u8 *)(((v >> 6) & 0x1F) + ((v & 0x3F) * stride + (s32)base));
+        src = base + ((v >> 6) & 0x1F);
+        src += (v & 0x3F) * stride;
         flag = 0x1000;
     }
     if (!(v & flag)) {
@@ -782,34 +795,34 @@ s32 fn_80172448(u8 *ctx, s32 *out, u8 *base, s32 stride, s32 idx) {
     }
     a = __cntlzw(hi);
     b = 31 - __cntlzw(lo);
-    tab = ctx + idx * 0x14;
-    node = *(u8 **)(tab + 0x6160);
-    n = *(s32 *)(node + 4);
+    rd = (BitReader *)(ctx + 0x6150) + idx;
+    tree = (HuffTree *)rd->tree;
+    n = tree->root;
     while (n >= 0x100) {
-        n = *(s32 *)(node + (fn_80171C50(tab + 0x6150) << 11) + n * 4 + 8);
+        n = tree->child[fn_80171C50(rd)][n];
     }
-    m = *(s32 *)(node + n * 4 + 8);
+    m = tree->child[0][n];
     if (v & 0x8000) {
         m = (m + ((v >> 13) & 3)) * -(s32)lbl_801FD008[b - a];
     } else {
         m = (m + ((v >> 13) & 3)) * (s32)lbl_801FD008[b - a];
     }
-    s = out[0] = m * buf[0];
-    s += out[1] = m * buf[1];
-    s += out[2] = m * buf[2];
-    s += out[3] = m * buf[3];
-    s += out[4] = m * buf[4];
-    s += out[5] = m * buf[5];
-    s += out[6] = m * buf[6];
-    s += out[7] = m * buf[7];
-    s += out[8] = m * buf[8];
-    s += out[9] = m * buf[9];
-    s += out[10] = m * buf[10];
-    s += out[11] = m * buf[11];
-    s += out[12] = m * buf[12];
-    s += out[13] = m * buf[13];
-    s += out[14] = m * buf[14];
-    s += out[15] = m * buf[15];
+    s = out[0] = m * pix[0];
+    s += out[1] = m * pix[1];
+    s += out[2] = m * pix[2];
+    s += out[3] = m * pix[3];
+    s += out[4] = m * pix[4];
+    s += out[5] = m * pix[5];
+    s += out[6] = m * pix[6];
+    s += out[7] = m * pix[7];
+    s += out[8] = m * pix[8];
+    s += out[9] = m * pix[9];
+    s += out[10] = m * pix[10];
+    s += out[11] = m * pix[11];
+    s += out[12] = m * pix[12];
+    s += out[13] = m * pix[13];
+    s += out[14] = m * pix[14];
+    s += out[15] = m * pix[15];
     return s >> 4;
 }
 #pragma pop
