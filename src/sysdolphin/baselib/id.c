@@ -47,16 +47,14 @@ static inline unsigned IDHash(unsigned key) {
 }
 
 void HSD_IDInsertToTable(N155 **tab, unsigned key, int val) {
-    extern char lbl_801FB3D0[];
     N155 *n;
-    N155 **slot;
-    N155 *nn;
-    s32 pad[4];
+    N155 *entry;
+    unsigned hash;
     if (tab == NULL) {
         tab = (N155 **)lbl_801FB3FC;
     }
-    slot = &tab[key % 0x65];
-    for (n = *slot; n != NULL; n = n->next) {
+    hash = IDHash(key);
+    for (n = tab[hash]; n != NULL; n = n->next) {
         if (n->key == key) break;
     }
     if (n != NULL) {
@@ -64,15 +62,11 @@ void HSD_IDInsertToTable(N155 **tab, unsigned key, int val) {
         n->val = val;
         return;
     }
-    nn = (N155 *)HSD_ObjAlloc(lbl_801FB3D0);
-    if (nn == NULL) {
-        __assert(&lbl_801FF288, 0x43, &lbl_801FF290);
-    }
-    memset(nn, 0, 0xC);
-    nn->key = key;
-    nn->val = val;
-    nn->next = *slot;
-    *slot = nn;
+    entry = IDEntryAlloc();
+    entry->key = key;
+    entry->val = val;
+    entry->next = tab[hash];
+    tab[hash] = entry;
 }
 
 void HSD_IDRemoveByIDFromTable(int tabi, void *keyp) {
