@@ -301,7 +301,7 @@ N15B *HSD_TExpCnst(u32 key, s32 a, s32 b, N15B **head) {
     N15B *p;
     s32 pad[2];
     if (head == 0) {
-        __assert(&lbl_801FF370, 0x16a, lbl_801A77C8);
+        __assert(&lbl_801FF370, 0x16a, "texp_list");
     }
     for (p = *head; p != 0; p = p->next) {
         if (p->type == 4 && p->key == key && p->a == a) {
