@@ -419,9 +419,7 @@ void fn_800C5500(f32 *out, f32 *in);
 extern void fn_80165BC8(s32, s32, s32);
 void fn_800C9E4C(void *arg0, S9E4C *arg1, s32 arg2, s32 arg3);
 void fn_800C9F8C(s32 a0, s32 arg1, s32 arg2, s32 arg3);
-extern void GXProject(void *, void *, void *, void *, void *, void *, f32, f32, f32);
 void fn_800CA0D8(char *a, char *b, f32 *c);
-extern void GXProject(void *, void *, void *, void *, void *, void *, f32, f32, f32);
 extern void GXPeekZ(u32, u32, u32 *);
 s32 fn_800CA2F4(char *p, f32 *c, u32 arg2);
 extern void *fn_800E2AB0();
@@ -1524,8 +1522,8 @@ void fn_800DE42C(O_DE148 *o) {
         idx = start;
         GXBegin(0x98, 0, o->n * 2);
         for (j = 0; j < o->n; j++) {
-            V3_DE148 *a;
             V3_DE148 *b;
+            V3_DE148 *a;
             t = 1.0 - (f32)j / (f32)(o->n - 1);
             t *= 1.0f - o->t;
             pp0 = &p0;
@@ -1541,9 +1539,8 @@ void fn_800DE42C(O_DE148 *o) {
             pp1->y = t * (b->y - a->y) + a->y;
             pp1->z = t * (b->z - a->z) + a->z;
             if (*(u32 *)o & 0x20000) {
-                f32 r = (f32)j / (f32)(o->n - 1);
-                a0 = o->alpha * (n0->a * r);
-                a1 = o->alpha * (n1->a * r);
+                a0 = o->alpha * (n0->a * ((f32)j / (f32)(o->n - 1)));
+                a1 = o->alpha * (n1->a * ((f32)j / (f32)(o->n - 1)));
             } else {
                 a0 = n0->a * o->alpha;
                 a1 = n1->a * o->alpha;
@@ -2041,6 +2038,7 @@ void fn_800DF9A4(F9A4_Arg *arg0, u32 arg1) {
 }
 
 void fn_800DFACC(F9A4_Ctx *ctx) {
+    s32 k;
     u8 c0, c1;
     s32 i, j, idx, next;
 
@@ -2050,22 +2048,22 @@ void fn_800DFACC(F9A4_Ctx *ctx) {
             c0 = ctx->unk118 * (200.0f * ((f32)j / (f32)(ctx->seg[i].count - 2)));
             c1 = ctx->unk118 * (200.0f * ((f32)(j + 1) / (f32)(ctx->seg[i].count - 2)));
             GXBegin(0x98, 0, 4);
-            trail_put_vtx(&ctx->seg[i].buf0[idx], c0, 1.0f, 1.0f);
-            trail_put_vtx(&ctx->seg[i].buf1[idx], c0, 1.0f, 0.0f);
+            trail_vtx(&ctx->seg[i].buf0[idx], c0, 1.0f, 1.0f);
+            trail_vtx(&ctx->seg[i].buf1[idx], c0, 1.0f, 0.0f);
             next = (idx + 1) % ctx->unk102;
-            trail_put_vtx(&ctx->seg[i].buf0[next], c1, 0.0f, 1.0f);
-            trail_put_vtx(&ctx->seg[i].buf1[next], c1, 0.0f, 0.0f);
+            trail_vtx(&ctx->seg[i].buf0[next], c1, 0.0f, 1.0f);
+            trail_vtx(&ctx->seg[i].buf1[next], c1, 0.0f, 0.0f);
             idx = next;
         }
     }
     GXSetTevOrder(0, 0, 0, 4);
-    for (i = 0; i < ctx->unk100; i++) {
+    for (k = 0; k < ctx->unk100; k++) {
         GXBegin(0x98, 0, 4);
-        trail_put_vtx(&ctx->seg[i].buf0[idx], c0, 1.0f, 1.0f);
-        trail_put_vtx(&ctx->seg[i].buf1[idx], 0, 1.0f, 0.0f);
+        trail_vtx(&ctx->seg[k].buf0[idx], c0, 1.0f, 1.0f);
+        trail_vtx(&ctx->seg[k].buf1[idx], 0, 1.0f, 0.0f);
         next = (idx + 1) % ctx->unk102;
-        trail_put_vtx(&ctx->seg[i].buf0[next], c1, 0.0f, 1.0f);
-        trail_put_vtx(&ctx->seg[i].buf1[next], 0, 0.0f, 0.0f);
+        trail_vtx(&ctx->seg[k].buf0[next], c1, 0.0f, 1.0f);
+        trail_vtx(&ctx->seg[k].buf1[next], 0, 0.0f, 0.0f);
     }
 }
 
@@ -3458,15 +3456,14 @@ extern f32 lbl_802014F8;
 f32 fn_800E3468(char *arg0, f32 *arg1, char *arg2) {
     f32 m[3][4];
     f32 v[3];
-    s16 sx;
-    s16 sy;
+    s16 px;
+    s16 py;
     u32 z;
     f32 res = 1.0f;
     s32 x = *(f32 *)(arg0 + 0x30);
     s32 y = *(f32 *)(arg0 + 0x34);
     u32 ref = 16777215.0f * *(f32 *)(arg0 + 0x38);
     f32 len;
-    f32 r;
     s32 ang;
 
     HSD_CObjGetViewingMtx(arg2, m);
@@ -3485,15 +3482,15 @@ f32 fn_800E3468(char *arg0, f32 *arg1, char *arg2) {
     if (z < ref && __abs((s32)(z - ref)) > 1000) {
         res -= 0.1f;
     }
-    sx = x;
-    sy = y;
-    r = len / 2.0f;
     {
+        f32 r = len / 2.0f;
+        s16 sx = x;
+        s16 sy = y;
         s32 i;
         for (i = 0, ang = 0x2000; i < 4; i++, ang += 0x4000) {
             s32 k = (ang + 2) >> 2;
-            s16 px = sx + (s16)(r * lbl_801FF46C[(k + 0x1000) & 0x3FFF]);
-            s16 py = sy + (s16)(r * lbl_801FF46C[k & 0x3FFF]);
+            px = sx + (s16)(r * lbl_801FF46C[(k + 0x1000) & 0x3FFF]);
+            py = sy + (s16)(r * lbl_801FF46C[k & 0x3FFF]);
             if (px < *(f32 *)(arg2 + 0xC) || px > *(f32 *)(arg2 + 0x10) || py < *(f32 *)(arg2 + 0x14) || py > *(f32 *)(arg2 + 0x18)) {
                 res -= 0.075f;
             } else {
@@ -3505,8 +3502,8 @@ f32 fn_800E3468(char *arg0, f32 *arg1, char *arg2) {
         }
         for (i = 0, ang = 0; i < 8; i++, ang += 0x2000) {
             s32 k = (ang + 2) >> 2;
-            s16 px = sx + (s16)(len * lbl_801FF46C[(k + 0x1000) & 0x3FFF]);
-            s16 py = sy + (s16)(len * lbl_801FF46C[k & 0x3FFF]);
+            px = sx + (s16)(len * lbl_801FF46C[(k + 0x1000) & 0x3FFF]);
+            py = sy + (s16)(len * lbl_801FF46C[k & 0x3FFF]);
             if (px < *(f32 *)(arg2 + 0xC) || px > *(f32 *)(arg2 + 0x10) || py < *(f32 *)(arg2 + 0x14) || py > *(f32 *)(arg2 + 0x18)) {
                 res -= 0.075f;
             } else {
