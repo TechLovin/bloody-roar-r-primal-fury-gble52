@@ -545,10 +545,6 @@ void makeMatrix(u8 *arg0) {
     PSMTXConcat(mtx, *(u8 **)(arg0 + 4) + 0x54, *(u8 **)(arg0 + 8) + 0x74);
 }
 
-extern u8 lbl_801A7218[];
-extern u8 lbl_801FF32C;
-extern f32 lbl_80201DD0;
-extern f32 lbl_80201DD4;
 void HSD_ViewingRectInit(S801587CC *arg0, S801587CC *arg1, s32 arg2, void *arg3, s32 arg4) {
     V3 sp1C;
     void __assert(void *, int, void *);
