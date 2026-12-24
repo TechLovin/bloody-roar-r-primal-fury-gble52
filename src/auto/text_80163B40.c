@@ -14,6 +14,10 @@ extern volatile GXWGPipeF GXWGFifoF : 0xCC008000;
 #define GXCol163_(R, G, B, A) do { u8 _r, _g, _b, _a; _a = (A); _b = (B); _g = (G); _r = (R); \
     GXWGFifoF.u8 = _r; GXWGFifoF.u8 = _g; GXWGFifoF.u8 = _b; GXWGFifoF.u8 = _a; } while (0)
 
+/* same as GXCol163_, locals declared in the order the inlined copy needs */
+#define GXColInl163_(R, G, B, A) do { u8 _a, _b, _g, _r; _a = (A); _b = (B); _g = (G); _r = (R); \
+    GXWGFifoF.u8 = _r; GXWGFifoF.u8 = _g; GXWGFifoF.u8 = _b; GXWGFifoF.u8 = _a; } while (0)
+
 extern void GXBegin(int, int, int);
 
 static inline void DrawGlyph163(int idx, u8 *col, f32 px, f32 py) {
