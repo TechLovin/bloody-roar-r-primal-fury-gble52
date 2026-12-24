@@ -2068,7 +2068,152 @@ static inline void d8_vec_normalize(D4Vec *in, D4Vec *out) {
     }
 }
 
+static inline void d8_unpack_color(u8 *out, u32 color) {
+    out[0] = color >> 24;
+    out[1] = color >> 16;
+    out[2] = color >> 8;
+    out[3] = color;
+}
+
 u32 *fn_800D8660(u8 *arg0, u8 *arg1, u32 *arg2) {
+    extern u8 lbl_8019A940[];
+    extern void PSMTXTranspose(void *, void *);
+    extern s32 fn_8001A3C4(void *, s32);
+    extern D8Trail *fn_800DB7BC(void *, u8 *, s32, s32, s32);
+    extern D8Bolt *fn_800E4388(s32, s32 *, s32, u8 *, u32);
+    extern void *fn_800E3D80(s32, s32, s32);
+    extern void HSD_GObjFree(void *);
+    D4Obj *obj = (D4Obj *)arg0;
+    u8 *tbl = lbl_8019A940;
+    s32 *a;
+    s32 *b;
+    D8Camera *cam;
+    u32 *r;
+    u32 kind;
+
+    kind = (arg2[0] >> 16) & 0xFF;
+    switch (kind) {
+    case 0:
+        arg2 = fn_800CBD24(arg1, (u32 ***)&a, (u32 **)&b, arg2);
+        cam = (D8Camera *)fn_80046868(0);
+        switch (*b) {
+        case 0:
+            PSMTXCopy(cam->mtx, *(void **)a);
+            break;
+        case 1:
+            PSMTXTranspose(cam->mtx, *(void **)a);
+            break;
+        case 2:
+            *a = (s32)cam->mtx;
+            break;
+        }
+        break;
+    case 1:
+        arg2 = fn_800CBD24(arg1, (u32 ***)&a, (u32 **)&b, arg2);
+        cam = (D8Camera *)fn_80046868(0);
+        switch (*b) {
+        case 0:
+            d4_vec_copy((D4Vec *)a, &cam->eye->pos);
+            break;
+        case 1:
+            d4_vec_copy((D4Vec *)a, &cam->interest->pos);
+            break;
+        case 2: {
+            D4Vec dir;
+            d8_vec_sub(&cam->eye->pos, &cam->interest->pos, &dir);
+            d8_vec_normalize(&dir, (D4Vec *)a);
+            break;
+        }
+        }
+        break;
+    case 2:
+    case 3: {
+        s32 i, end;
+        s32 n;
+        D8Trail *e;
+        r = fn_800CBD24(arg1, (u32 ***)&a, (u32 **)&b, arg2);
+        i = n = *a;
+        if (n < 0) {
+            end = obj->count;
+            i = 0;
+        } else {
+            end = i + 1;
+        }
+        for (; i < end; i++) {
+            e = fn_800DB7BC(NULL, obj->slots[i]->model->joints[r[0]].jobj + 0x44, r[1], r[2], r[3]);
+            if (e != NULL) {
+                e->color0[0] = r[4] >> 24;
+                e->color0[1] = r[4] >> 16;
+                e->color0[2] = r[4] >> 8;
+                e->color0[3] = r[4];
+                e->color1[0] = r[5] >> 24;
+                e->color1[1] = r[5] >> 16;
+                e->color1[2] = r[5] >> 8;
+                e->color1[3] = r[5];
+                e->unk68 = ((f32 *)r)[6];
+                e->unk6C = ((f32 *)r)[7];
+                e->unk74 = r[8];
+                e->unk60 = b;
+                if (kind == 3) {
+                    e->pos.x = ((f32 *)r)[9];
+                    e->pos.y = ((f32 *)r)[10];
+                    e->pos.z = ((f32 *)r)[11];
+                }
+            }
+        }
+        *(D8Trail **)(arg1 + 0x5C) = e;
+        arg2 = r + 9;
+        if (kind == 3) {
+            arg2 += 3;
+        }
+        break;
+    }
+    case 4: {
+        s32 h;
+        D8Bolt *e;
+        r = fn_800CBD24(arg1, (u32 ***)&a, (u32 **)&b, arg2);
+        h = fn_8001A3C4(tbl + 0x594, 0);
+        e = fn_800E4388(0x420001, NULL, h, obj->slots[*a]->model->joints[r[0]].jobj + 0x44, 0);
+        if (e != NULL) {
+            e->unk14 = ((f32 *)(tbl + 0x534))[r[1]];
+            e->unk18 = ((f32 *)(tbl + 0x554))[r[1]];
+            e->unk1C = ((f32 *)(tbl + 0x574))[r[1]];
+            e->unk84 = (s16)r[2];
+            e->unk8C = (s16)r[3];
+            e->unk2C = (s16)r[4];
+            e->unk30 = r[5];
+            e->unk86 = (s16)r[6];
+            e->unk8A = (s16)r[7];
+            e->unk34 = ((f32 *)r)[8];
+            e->unk38 = ((f32 *)r)[9];
+            e->unk80 = ((f32 *)r)[10];
+            e->unk3C = ((f32 *)r)[11];
+            *(D8Bolt **)(arg1 + 0x5C) = e;
+        }
+        arg2 = r + 12;
+        break;
+    }
+    case 5: {
+        void *e;
+        r = fn_800CBD24(arg1, (u32 ***)&a, (u32 **)&b, arg2);
+        e = fn_800E3D80(r[0], *a, *b);
+        if (e != NULL) {
+            *(void **)(arg1 + 0x5C) = e;
+        } else {
+            *(void **)(arg1 + 0x5C) = NULL;
+        }
+        arg2 = r + 1;
+        break;
+    }
+    case 6:
+        arg2 = fn_800CBBE4((s32 *)arg1, &a, arg2);
+        HSD_GObjFree(*(void **)a);
+        break;
+    case 7:
+    case 8:
+    case 9:
+        break;
+    }
     return arg2;
 }
 
