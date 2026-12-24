@@ -27,7 +27,7 @@ extern s32 MCCClose();
 void callbackEventStream(s32, u32);
 extern u8 lbl_801FFC08;
 extern s32 lbl_801FFC0C;
-extern u16 lbl_801FFC18;
+extern volatile u16 lbl_801FFC18;
 s32 LoadChannelInfo(void *);
 s32 FlushChannelInfo(u32 *);
 u8 SearchFreeBlocks(s32, s8 *);
