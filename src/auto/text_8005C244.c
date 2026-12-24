@@ -2174,6 +2174,13 @@ void fn_800C0414(s32);
 void fn_800C1678(s32);
 
 /* Read the current options into the menu tables and keep a copy to detect changes. */
+/* Fade a menu item to a colour over the given number of frames. */
+static inline void fadeItemColor(O65 *item, s32 color, s32 frames) {
+    item->f60 = color;
+    item->f28 = frames;
+    item->f8 |= 4;
+}
+
 /* Restart the exit item's animation and start closing the menu. */
 static inline void closeMenu(SelA *menu) {
     SelB *item = menu->f38;
@@ -2255,9 +2262,7 @@ s32 fn_80067020(u8 *arg0, void *arg1) {
         fn_80060B00((SelMenuA *)arg0, 0, arg1);
         fn_8005EF58(arg0, 0, 2, 0);
         fn_8005E2F4(arg0, 0, 1, 0);
-        restartItemAnim(p->f38, p->f12C);
-        p->f130 |= 2;
-        p->f140 = 0x18;
+        closeMenu(p);
     } else if (lbl_801A8C34[10] & 0x100) {
         switch (p->f134) {
         case 3:
@@ -2274,9 +2279,7 @@ s32 fn_80067020(u8 *arg0, void *arg1) {
             break;
         case 4:
             fn_8008F5E8(0x300, 6, 0x7F00, 0);
-            restartItemAnim(p->f38, p->f12C);
-            p->f130 |= 2;
-            p->f140 = 0x18;
+            closeMenu(p);
             break;
         }
     }
