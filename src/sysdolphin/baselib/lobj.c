@@ -1022,15 +1022,14 @@ s32 HSD_LObjGetInterestWObj(void *arg0) {
     }
     return 0;
 }
-static inline s32 ref_DEC(RcObj142200 *obj) {
-    u16 *ref_count = &obj->cnt;
+static inline s32 ref_DEC(u16 *ref_count) {
     u16 count = *ref_count;
     s32 ret;
     return (ret = ((u16)0xFFFF == count)) ? ret : (*ref_count = count - 1, count == 0);
 }
 static inline void HSD_WObjUnref(RcObj142200 *wobj) {
     if (wobj != NULL) {
-        if (ref_DEC(wobj) && wobj != NULL) {
+        if (ref_DEC(&wobj->cnt) && wobj != NULL) {
             (*(void (**)(void *))((u8 *)wobj->vt + 0x30))(wobj);
             (*(void (**)(void *))((u8 *)wobj->vt + 0x34))(wobj);
         }
