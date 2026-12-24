@@ -1069,8 +1069,18 @@ static inline void debugCam_zoom(DebugCam *cam, f32 amount) {
     }
 }
 
-static inline f32 degToRad(f32 deg) {
-    return 0.01745329238474369f * deg;
+static inline void debugCam_addFov(DebugCam *cam, f32 amount) {
+    if (0.0f != amount) {
+        cam->fov += 0.5f * -amount;
+        if (cam->fov < 3.0f) cam->fov = 3.0f;
+        if (cam->fov > 160.0f) cam->fov = 160.0f;
+    }
+}
+
+static inline void debugCam_addRoll(DebugCam *cam, f32 amount) {
+    if (0.0f != amount) {
+        cam->roll += 0.02617993950843811f * -amount;
+    }
 }
 
 /* Move the eye and the interest parallel to the screen. */
