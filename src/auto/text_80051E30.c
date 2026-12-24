@@ -33,7 +33,7 @@ static inline s32 A23C_has1(A23CSel *s, s32 i) {
 
 typedef struct A23CObj { u8 pad0[0xC4]; A23CSlot *s0[5]; A23CSlot *s1[1]; u8 pad_DC[0x6C]; u32 flags; } A23CObj;
 typedef struct F5470Obj { u32 unk0; u8 pad4[0xC]; s32 unk10; u8 pad14[4]; u32 *unk18; u8 pad1C[4]; s32 unk20; u8 pad24[0x10]; s32 unk34; s32 flags[4]; s32 unk48[4]; s32 unk58[4]; s32 unk68[4]; s32 unk78[4]; s32 unk88[4][9]; s32 unk118[4][9]; } F5470Obj;
-typedef struct F5470Par { u8 pad0[0x148]; u32 unk148; u8 pad14C[8]; s32 unk154; s32 unk158; u8 pad15C[8]; s32 unk164; s32 unk168; s32 unk16C; s32 unk170; } F5470Par;
+typedef struct F5470Par { u8 pad0[0x148]; u32 unk148; u8 pad14C[8]; s32 unk154; s32 unk158; s32 unk15C; s32 unk160; s32 unk164; s32 unk168; s32 unk16C; s32 unk170; } F5470Par;
 typedef struct Fn50F90Ent { u8 pad0[0x20]; u32 unk20; u32 unk24; u32 unk28; u8 pad2C[0x14]; } Fn50F90Ent;
 typedef struct Sub5A0A0 { char p0[8]; unsigned unk8; char p1[0x18]; int unk24; int unk28; char p2[0x20]; int unk4C; int unk50; int unk54; int unk58; int unk5C; int unk60; char p3[0x78]; int unkDC; char p4[8]; unsigned char unkE8, unkE9, unkEA; } Sub5A0A0;
 typedef struct B5A0A0 { char pad0[0xF0]; Sub5A0A0 *unkF0[2]; char pad1[0x140 - 0xF8]; Sub5A0A0 *unk140; char pad2[4]; unsigned unk148; char pad3[0x164 - 0x14C]; int unk164; } B5A0A0;
