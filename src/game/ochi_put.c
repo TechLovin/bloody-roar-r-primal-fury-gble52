@@ -1071,8 +1071,8 @@ static inline void debugCam_zoom(DebugCam *cam, f32 amount) {
 static inline void debugCam_pan(DebugCam *cam, f32 dx, f32 dy) {
     void PSVECAdd(void *, void *, void *);
     f32 tanf(f32);
-    V3_92294 up;
     V3_92294 right;
+    V3_92294 up;
     f32 scale;
     if (0.0f != dx || 0.0f != dy) {
         debugCam_getRight(cam, &right);
