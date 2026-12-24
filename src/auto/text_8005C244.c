@@ -2195,7 +2195,7 @@ static inline void saveButtonConfig(s32 player) {
     memcpy(&lbl_801AC724[0x16 + player * 9], &lbl_801AC6B0[0x16 + player * 9], 0x12);
 }
 
-static inline void loadOptions(void) {
+static inline s32 loadOptions(void) {
     fn_8005CD64(1);
     fn_8005CD64(2);
     fn_8005CD64(3);
