@@ -353,8 +353,8 @@ static inline void copyValues5(s32 *dst, s32 *src) {
 }
 
 static inline void packValues5(u32 *entry, s32 *v) {
-    entry[1] = (v[0] << 16) | (u16)((v[1] << 8) / 100);
-    entry[2] = (((v[2] << 8) / 100) << 16) | (u16)((v[3] << 8) / 100);
+    entry[1] = (u16)((v[1] << 8) / 100) | (v[0] << 16);
+    entry[2] = (u16)((v[3] << 8) / 100) | (((v[2] << 8) / 100) << 16);
     entry[3] = ((v[4] << 8) / 100) << 16;
 }
 
@@ -474,11 +474,7 @@ void fn_80026C04(u8 *arg0, void *arg1, u32 *arg2) {
     s = &editState;
     f = lbl_8017D658;
     if (stateIsSelected(s, arg0)) {
-        v[0] = (s16)(arg2[1] >> 16);
-        v[1] = fixedToPercent(arg2[1]);
-        v[2] = fixedToPercent(arg2[2] >> 16);
-        v[3] = fixedToPercent(arg2[2]);
-        v[4] = fixedToPercent(arg2[3] >> 16);
+        unpackValues5(v, arg2);
         fn_800263C0();
         if (editState.fC & 0x30) {
             sprintf(buf, f + 0x8C, v[0], v[1], v[2], v[3], v[4]);
