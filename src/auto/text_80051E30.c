@@ -147,186 +147,181 @@ void fn_80051E30(s32 arg0) {
     }
 }
 
-s32 fn_80051F1C(s32 *self, u32 flag) {
+s32 fn_80051F1C(SelectLoader *loader, u32 flag) {
     extern void fn_80056358(void);
     extern void fn_80056504(s32, s32, s32);
     extern void fn_800564D4(void);
     extern void fn_800565DC(void);
-    extern void fn_800085D0(void *);
-    extern void *memset(void *, int, u32);
     extern s32 lbl_80180530[];
     extern s32 lbl_801AC2B0[];
-    extern void fn_8002354C(s32, s32, s32, s32, s32, s32);
-    extern s32 fn_8003CE54(s32, s32, s32, s32, s32, s32);
-    s32 *ob = (s32 *)self[4];
-    s32 *fl = (s32 *)self[3];
+    F5470Par *parent = loader->parent;
+    F5470Obj *source = loader->source;
     s32 i;
 
     if (flag != 0) {
         if (flag & 1) {
-            self[2] = 0xF0;
+            loader->state = 0xF0;
             return 1;
         }
         return 0;
     }
-    switch (self[2]) {
+    switch (loader->state) {
+    case 0xF1:
+        break;
     case 0: {
-        s32 **pp;
-        s32 *r;
+        void *r;
         fn_80056358();
         fn_80056504(0, 0, 0);
-        pp = (s32 **)&G51F[0x664 / 4];
-        *pp = (s32 *)fn_80007870(lbl_801A8760, 0x148);
-        memset(*pp, 0, 0x148);
-        r = (s32 *)fn_8006C780((s32)lbl_80180530, 0xC, 0);
+        lbl_801AAFF8.f664 = (s32 *)fn_80007870(lbl_801A8760, 0x148);
+        memset(lbl_801AAFF8.f664, 0, 0x148);
+        r = fn_8006C780((s32)lbl_80180530, 0xC, 0);
         if (r != 0) {
-            *(s32 *)(r[6] + 0x68) = (s32)*pp;
+            *(s32 **)(*(s32 *)((u8 *)r + 0x18) + 0x68) = lbl_801AAFF8.f664;
         }
-        for (i = 0; i < G51F[0x54 / 4]; i++) {
-            self[5 + i] = -1;
-            self[9 + i] = -1;
-            self[0xD + i] = 0;
-            self[0x11 + i] = 0;
-            self[0x19 + i] = 0;
+        for (i = 0; i < lbl_801AAFF8.f54; i++) {
+            loader->unk_14[i] = -1;
+            loader->unk_24[i] = -1;
+            loader->unk_34[i] = 0;
+            loader->unk_44[i] = 0;
+            loader->unk_64[i] = 0;
         }
-        self[2]++;
+        loader->state++;
         break;
     }
     case 1:
     case 0xF0:
-        fl[0] |= 0x20;
+        source->unk0 |= 0x20;
         if (D51F[0x54 / 4] == 0 && D51F[0x58 / 4] == 0) {
-            fl[0] &= ~0x20;
-            for (i = 0; i < G51F[0x54 / 4]; i++) {
-                s32 t = fl[0xE + i];
-                if (t != 0 && fl[0x12 + i] >= 0) {
-                    s32 st = G51F[0x10 / 4];
-                    if ((st == 2 || st == 5 || st == 6 || st == 9) && (t & 2)) {
-                        continue;
-                    }
-                    switch (self[0x11 + i]) {
-                    case 0:
-                        if (i == ob[0x154 / 4]) {
-                            if (ob[0x15C / 4] != 0) {
-                                ob[0x15C / 4]--;
-                                break;
-                            }
-                            if (ob[0x148 / 4] & 0x1000000) {
-                                self[5 + i] = 0;
-                                self[0x11 + i]++;
-                                break;
-                            }
-                        } else if (i == ob[0x158 / 4]) {
-                            if (ob[0x160 / 4] != 0) {
-                                ob[0x160 / 4]--;
-                                break;
-                            }
-                            if (ob[0x148 / 4] & 0x2000000) {
-                                self[5 + i] = 0;
-                                self[0x11 + i]++;
-                                break;
-                            }
-                        }
-                        {
-                            s32 *tb = (s32 *)fl[6];
-                            s32 b = fl[0x1A + i];
-                            s32 a = tb[fl[0x16 + i]] & 0xFF;
-                            if (t & 0x20) break;
-                            if (self[5 + i] != a || self[9 + i] != b) {
-                                if (i == ob[0x154 / 4]) {
-                                    ob[0x148 / 4] |= 0x400;
-                                } else if (i == ob[0x158 / 4]) {
-                                    ob[0x148 / 4] |= 0x800;
-                                }
-                                self[0xD + i] = 0;
-                                self[5 + i] = a;
-                                self[9 + i] = b;
-                                self[0x11 + i]++;
-                                lbl_801AC2B0[i] = a;
-                            } else {
-                                s32 *p = (s32 *)G51F[0x668 / 4 + i];
-                                if (p != 0) {
-                                    p[0x128 / 4] &= ~2;
-                                }
-                            }
-                        }
-                        break;
-                    case 1:
-                        ((s32 *)G51F[0x664 / 4])[0x34 / 4] = 0x17;
-                        ((s32 *)G51F[0x664 / 4])[0x38 / 4] = i;
-                        fn_800083E8(0x100);
-                        self[0x11 + i]++;
-                        break;
-                    case 2:
-                        self[0x11 + i]++;
-                        break;
-                    case 3:
-                        switch (i) {
-                        case 0: fn_8000EDFC(0x4000000, 0x30000); break;
-                        case 1: fn_8000EDFC(0x8000000, 0x30000); break;
-                        case 2: fn_8000EDFC(0x10000000, 0x30000); break;
-                        case 3: fn_8000EDFC(0x20000000, 0x30000); break;
-                        }
-                        self[0x19 + i] = 0;
-                        self[0x11 + i]++;
-                        if (self[5 + i] == 0 || self[5 + i] == 0x12 ||
-                            (self[5 + i] != 5 && (((s32 *)fl[6])[fl[0x16 + i]] & 0x1000))) {
-                            self[0x11 + i] = 0;
-                            if (i == ob[0x154 / 4]) {
-                                ob[0x148 / 4] &= ~0x400;
-                                if (ob[0x148 / 4] & 0x1000000) self[0x11 + i] = -1;
-                            } else if (i == ob[0x158 / 4]) {
-                                ob[0x148 / 4] &= ~0x800;
-                                if (ob[0x148 / 4] & 0x2000000) self[0x11 + i] = -1;
-                            }
-                        }
-                        break;
-                    case 4:
-                        switch (i) {
-                        case 0: fn_8002354C(-1, self[5 + i], self[9 + i], -1, -1, 1); break;
-                        case 1: fn_8002354C(-1, -1, -1, self[5 + i], self[9 + i], 1); break;
-                        }
-                        self[0x11 + i]++;
-                        break;
-                    case 5:
-                        self[0x19 + i] = fn_8003CE54(i, 0, self[5 + i], self[9 + i],
-                                                     *(s32 *)((u8 *)G51F + i * 0x170 + 0xC0), ob[0x148 / 4]);
-                        self[0x11 + i]++;
-                        break;
-                    case 6:
-                        self[0x11 + i]++;
-                        break;
-                    case 7:
-                        if (self[5 + i] == (((s32 *)fl[6])[fl[0x16 + i]] & 0xFF)) {
-                            s32 *p = (s32 *)G51F[0x668 / 4 + i];
-                            p[0x128 / 4] &= ~2;
-                            if (i == ob[0x154 / 4]) {
-                                ob[0x148 / 4] &= ~0x400;
-                            } else if (i == ob[0x158 / 4]) {
-                                ob[0x148 / 4] &= ~0x800;
-                            }
-                        }
-                        self[0x11 + i] = 0;
-                        break;
-                    default:
-                        break;
-                    }
-                    if (self[0x11 + i] > 0) {
-                        fl[0] |= 0x20;
-                    }
+            source->unk0 &= ~0x20;
+            for (i = 0; i < lbl_801AAFF8.f54; i++) {
+                s32 status = source->flags[i];
+                s32 a;
+                s32 b;
+                if (status == 0 || source->unk48[i] < 0) continue;
+                switch (lbl_801AAFF8.f10) {
+                case 2:
+                case 5:
+                case 6:
+                case 9:
+                    if (status & 2) continue;
+                    break;
                 }
+                switch (loader->unk_44[i]) {
+                case 0:
+                    if (i == parent->unk154) {
+                        if (parent->unk15C != 0) {
+                            parent->unk15C--;
+                            break;
+                        }
+                        if (parent->unk148 & 0x1000000) {
+                            loader->unk_14[i] = 0;
+                            loader->unk_44[i]++;
+                            break;
+                        }
+                    } else if (i == parent->unk158) {
+                        if (parent->unk160 != 0) {
+                            parent->unk160--;
+                            break;
+                        }
+                        if (parent->unk148 & 0x2000000) {
+                            loader->unk_14[i] = 0;
+                            loader->unk_44[i]++;
+                            break;
+                        }
+                    }
+                    a = source->unk18[source->unk58[i]] & 0xFF;
+                    b = source->unk68[i];
+                    if (status & 0x20) break;
+                    if (loader->unk_14[i] != a || loader->unk_24[i] != b) {
+                        if (i == parent->unk154) {
+                            parent->unk148 |= 0x400;
+                        } else if (i == parent->unk158) {
+                            parent->unk148 |= 0x800;
+                        }
+                        loader->unk_34[i] = 0;
+                        loader->unk_14[i] = a;
+                        loader->unk_24[i] = b;
+                        loader->unk_44[i]++;
+                        lbl_801AC2B0[i] = a;
+                    } else if (lbl_801AAFF8.f668[i] != 0) {
+                        lbl_801AAFF8.f668[i]->f128 &= ~2;
+                    }
+                    break;
+                case 1:
+                    lbl_801AAFF8.f664[0x34 / 4] = 0x17;
+                    lbl_801AAFF8.f664[0x38 / 4] = i;
+                    fn_800083E8(0x100);
+                    loader->unk_44[i]++;
+                    break;
+                case 2:
+                    loader->unk_44[i]++;
+                    break;
+                case 3:
+                    switch (i) {
+                    case 0: fn_8000EDFC(0x4000000, 0x30000); break;
+                    case 1: fn_8000EDFC(0x8000000, 0x30000); break;
+                    case 2: fn_8000EDFC(0x10000000, 0x30000); break;
+                    case 3: fn_8000EDFC(0x20000000, 0x30000); break;
+                    }
+                    loader->unk_64[i] = 0;
+                    loader->unk_44[i]++;
+                    if (loader->unk_14[i] == 0 || loader->unk_14[i] == 0x12 ||
+                        (loader->unk_14[i] != 5 && (source->unk18[source->unk58[i]] & 0x1000))) {
+                        loader->unk_44[i] = 0;
+                        if (i == parent->unk154) {
+                            parent->unk148 &= ~0x400;
+                            if (parent->unk148 & 0x1000000) loader->unk_44[i] = -1;
+                        } else if (i == parent->unk158) {
+                            parent->unk148 &= ~0x800;
+                            if (parent->unk148 & 0x2000000) loader->unk_44[i] = -1;
+                        }
+                    }
+                    break;
+                case 4:
+                    switch (i) {
+                    case 2:
+                        break;
+                    case 0: fn_8002354C(-1, loader->unk_14[i], loader->unk_24[i], -1, -1, 1); break;
+                    case 1: fn_8002354C(-1, -1, -1, loader->unk_14[i], loader->unk_24[i], 1); break;
+                    }
+                    loader->unk_44[i]++;
+                    break;
+                case 5:
+                    loader->unk_64[i] = (s32)fn_8003CE54(i, 0, loader->unk_14[i], loader->unk_24[i],
+                                                         lbl_801AAFF8.players[i].f1C, parent->unk148, 2);
+                    loader->unk_44[i]++;
+                    break;
+                case 6:
+                    loader->unk_44[i]++;
+                    break;
+                case 7:
+                    if (loader->unk_14[i] == (s32)(source->unk18[source->unk58[i]] & 0xFF)) {
+                        lbl_801AAFF8.f668[i]->f128 &= ~2;
+                    }
+                    if (i == parent->unk154) {
+                        parent->unk148 &= ~0x400;
+                    } else if (i == parent->unk158) {
+                        parent->unk148 &= ~0x800;
+                    }
+                    loader->unk_44[i] = 0;
+                    break;
+                }
+                if (loader->unk_44[i] > 0) source->unk0 |= 0x20;
             }
         }
         break;
     }
-    switch (self[2]) {
+    switch (loader->state) {
+    case 0:
+    case 1:
+        break;
     case 0xF0:
-        if (!(self[0] & 0x20)) self[2] = 0xF1;
+        if (!(loader->flags & 0x20)) loader->state = 0xF1;
     case 0xF1:
         fn_800564D4();
         fn_800565DC();
-        fn_800077F8(lbl_801A8760, G51F[0x664 / 4]);
-        fn_800085D0(self);
+        fn_800077F8(lbl_801A8760, (s32)lbl_801AAFF8.f664);
+        fn_800085D0(loader);
         break;
     }
     return 0;
@@ -554,12 +549,14 @@ s32 fn_800540F4(F5470Obj *obj, F5470Par *par, s32 slot, s32 color) {
     extern u16 HSD_Rand();
     extern s32 lbl_802009E0;
     extern s32 lbl_802009E4;
-    extern S540F4 lbl_801AC170;
+    extern s32 lbl_801AC170[];
     extern char lbl_80180428[];
-    u32 random = 0;
+    s32 id;
+    S540F4 *s = (S540F4 *)lbl_801AC170;
+    char *b = lbl_80180428;
     s32 sp[2];
     s32 idx, i, j, v;
-    s32 id;
+    u32 random = 0;
 
     sp[0] = lbl_802009E0;
     sp[1] = lbl_802009E4;
@@ -613,17 +610,17 @@ s32 fn_800540F4(F5470Obj *obj, F5470Par *par, s32 slot, s32 color) {
         fn_8008F5E8(0x300, 1, 0x7F00, 0);
         if (!(obj->unk0 & 8)) {
             if (slot == 0) {
-                fn_8008F5E8(0x300, ((s16 *)(lbl_80180428 + 0x78))[obj->unk58[slot]], 0x7F00, 5);
+                fn_8008F5E8(0x300, ((s16 *)(b + 0x78))[obj->unk58[slot]], 0x7F00, 5);
             } else if (slot == 1) {
-                fn_8008F5E8(0x300, ((s16 *)(lbl_80180428 + 0x78))[obj->unk58[slot]] + 0x30, 0x7F00, 5);
+                fn_8008F5E8(0x300, ((s16 *)(b + 0x78))[obj->unk58[slot]] + 0x30, 0x7F00, 5);
             }
         }
         if (random) {
-            lbl_801AC170.f20[slot][obj->unk78[slot]] = 0;
+            s->f20[slot][obj->unk78[slot]] = 0;
         } else {
-            lbl_801AC170.f20[slot][obj->unk78[slot]] = id;
+            s->f20[slot][obj->unk78[slot]] = id;
         }
-        lbl_801AC170.fB0[slot][obj->unk78[slot]] = color;
+        s->fB0[slot][obj->unk78[slot]] = color;
         G540->pl[slot].f64[obj->unk78[slot]] = id;
         G540->pl[slot].f88[obj->unk78[slot]] = color;
         obj->unk88[slot][obj->unk78[slot]] = obj->unk58[slot];
@@ -644,27 +641,27 @@ s32 fn_800540F4(F5470Obj *obj, F5470Par *par, s32 slot, s32 color) {
         } else {
             if (random) {
                 obj->unk58[slot] = 0;
-                lbl_801AC170.f20[slot][obj->unk78[slot]] = 0;
+                s->f20[slot][obj->unk78[slot]] = 0;
             } else {
-                lbl_801AC170.f20[slot][obj->unk78[slot]] = id;
+                s->f20[slot][obj->unk78[slot]] = id;
             }
             obj->unk10++;
         }
     } else {
         if (random) {
-            lbl_801AC170.f0[slot] = 0;
-            lbl_801AC170.f150[slot] = id;
+            s->f0[slot] = 0;
+            s->f150[slot] = id;
         } else {
-            lbl_801AC170.f0[slot] = id;
-            lbl_801AC170.f150[slot] = 0;
+            s->f0[slot] = id;
+            s->f150[slot] = 0;
         }
-        lbl_801AC170.f10[slot] = color;
+        s->f10[slot] = color;
         fn_8008F5E8(0x300, 1, 0x7F00, 0);
         if (!(obj->unk0 & 8)) {
             if (slot == 0) {
-                fn_8008F5E8(0x300, ((s16 *)(lbl_80180428 + 0x78))[obj->unk58[slot]], 0x7F00, 5);
+                fn_8008F5E8(0x300, ((s16 *)(b + 0x78))[obj->unk58[slot]], 0x7F00, 5);
             } else if (slot == 1) {
-                fn_8008F5E8(0x300, ((s16 *)(lbl_80180428 + 0x78))[obj->unk58[slot]] + 0x30, 0x7F00, 5);
+                fn_8008F5E8(0x300, ((s16 *)(b + 0x78))[obj->unk58[slot]] + 0x30, 0x7F00, 5);
             }
         }
         if (obj->unk34 < 0) {
@@ -1378,23 +1375,22 @@ typedef struct Ring5664C {
 void fn_8005664C(u8 *arg0) {
     extern s32 lbl_801AC170[];
     Ring5664C *w = (Ring5664C *)lbl_801AC170;
-    s32 n = 0;
-    s32 i;
-    f32 step;
-    Vec5664C *a;
-    Vec5664C *b;
-    Vec5664C *c;
-    Vec5664C *d;
-    u32 *col;
-    s32 half;
     s32 inc;
     s32 k;
+    s32 j;
+    s32 half;
+    s32 n;
+    s32 i;
+    f32 step;
+    f32 t;
+    s32 pad[4];
 
+    n = 0;
     for (i = 0; i < 18; i++) {
         u32 *p = (u32 *)(*(u8 **)(arg0 + 0x18) + i * 4);
         u32 v = *p;
-        s32 t = v & 0xFF;
-        if (t == 4) {
+        s32 id = v & 0xFF;
+        if (id == 4) {
             if (((u32 *)lbl_801AA12C)[9] & 8) {
                 *p = v & ~0x1000;
                 n++;
@@ -1403,7 +1399,7 @@ void fn_8005664C(u8 *arg0) {
                 *p = v | 0x1000;
                 *(u32 *)(*(u8 **)(arg0 + 0x14) + 0x24) |= 0x1000;
             }
-        } else if (t == 7) {
+        } else if (id == 7) {
             if (((u32 *)lbl_801AA12C)[9] & 4) {
                 *p = v & ~0x1000;
                 n++;
@@ -1412,7 +1408,7 @@ void fn_8005664C(u8 *arg0) {
                 *p = v | 0x1000;
                 *(u32 *)(*(u8 **)(arg0 + 0x14) + 0x20) |= 0x1000;
             }
-        } else if (t == 15) {
+        } else if (id == 15) {
             if (((u32 *)lbl_801AA12C)[9] & 2) {
                 *p = v & ~0x1000;
                 n++;
@@ -1421,14 +1417,14 @@ void fn_8005664C(u8 *arg0) {
                 *p = v | 0x1000;
                 *(u32 *)(*(u8 **)(arg0 + 0x14) + 0x28) |= 0x1000;
             }
-        } else if (t == 9) {
+        } else if (id == 9) {
             if (((u32 *)lbl_801AA12C)[9] & 1) {
                 *p = v & ~0x1000;
                 n++;
             } else {
                 *p = v | 0x1000;
             }
-        } else if (t != 5) {
+        } else if (id != 5) {
             if (!(v & 0x1000)) {
                 n++;
             }
@@ -1442,58 +1438,45 @@ void fn_8005664C(u8 *arg0) {
     }
 
     step = 360.0f / n;
-    a = w->rings[0];
-    b = w->rings[1];
-    c = w->rings[2];
-    d = w->rings[3];
     for (i = 0; i < n; i++) {
-        f32 t = step * i;
-        f32 t1 = 45.0f + t;
-        f32 t2 = 225.0f + t;
-        f32 t3 = 90.0f + t;
-        a->x = 6.0f * sinDeg(t1);
-        a->y = 5.5f * sinDeg(t2);
-        a->z = 7.0f * sinDeg(t3);
-        a->x += -8.5f - -1.5f * cosDeg(180.0f + t1);
-        a->y += 8.5f - 0.5f * cosDeg(180.0f + t2);
-        a->z += -19.0f;
-        a++;
-        b->x = 7.5f * sinDeg(t1);
-        b->y = 0.0f;
-        b->z = 13.0f * sinDeg(t3);
-        b->x += -9.5f;
-        b->y += 4.5f - cosDeg(t);
-        b->z += -22.0f - 0.5f * cosDeg(180.0f + t3);
-        b++;
-        c->x = 36.0f * sinDeg(t1);
-        c->y = 35.5f * sinDeg(t2);
-        c->z = 37.0f * sinDeg(t3);
-        c->x += -8.5f - 28.5f * cosDeg(180.0f + t1);
-        c->y += 8.5f - 30.5f * cosDeg(180.0f + t2);
-        c->z += -19.0f - 30.0f * cosDeg(180.0f + t3);
-        c++;
-        d->x = 27.5f * sinDeg(t1);
-        d->y = 20.0f * sinDeg(t);
-        d->z = 33.0f * sinDeg(t3);
-        d->x += -9.5f - 20.0f * cosDeg(180.0f + t1);
-        d->y += 4.5f - 21.0f * cosDeg(t);
-        d->z += -22.0f - 20.5f * cosDeg(180.0f + t3);
-        d++;
+        t = step * i;
+        w->rings[0][i].x = 6.0f * SIN_DEG(45.0f + t);
+        w->rings[0][i].y = 5.5f * SIN_DEG(225.0f + t);
+        w->rings[0][i].z = 7.0f * SIN_DEG(90.0f + t);
+        w->rings[0][i].x += -8.5f - -1.5f * COS_DEG(180.0f + (45.0f + t));
+        w->rings[0][i].y += 8.5f - 0.5f * COS_DEG(180.0f + (225.0f + t));
+        w->rings[0][i].z += -19.0f;
+        w->rings[1][i].x = 7.5f * SIN_DEG(45.0f + t);
+        w->rings[1][i].y = 0.0f;
+        w->rings[1][i].z = 13.0f * SIN_DEG(90.0f + t);
+        w->rings[1][i].x += -9.5f;
+        w->rings[1][i].y += 4.5f - COS_DEG(t);
+        w->rings[1][i].z += -22.0f - 0.5f * COS_DEG(180.0f + (90.0f + t));
+        w->rings[2][i].x = 36.0f * SIN_DEG(45.0f + t);
+        w->rings[2][i].y = 35.5f * SIN_DEG(225.0f + t);
+        w->rings[2][i].z = 37.0f * SIN_DEG(90.0f + t);
+        w->rings[2][i].x += -8.5f - 28.5f * COS_DEG(180.0f + (45.0f + t));
+        w->rings[2][i].y += 8.5f - 30.5f * COS_DEG(180.0f + (225.0f + t));
+        w->rings[2][i].z += -19.0f - 30.0f * COS_DEG(180.0f + (90.0f + t));
+        w->rings[3][i].x = 27.5f * SIN_DEG(45.0f + t);
+        w->rings[3][i].y = 20.0f * SIN_DEG(t);
+        w->rings[3][i].z = 33.0f * SIN_DEG(90.0f + t);
+        w->rings[3][i].x += -9.5f - 20.0f * COS_DEG(180.0f + (45.0f + t));
+        w->rings[3][i].y += 4.5f - 21.0f * COS_DEG(t);
+        w->rings[3][i].z += -22.0f - 20.5f * COS_DEG(180.0f + (90.0f + t));
     }
 
     half = n / 2;
     inc = 200 / half;
-    col = w->colors;
     k = 0;
-    for (i = 0; i < n; i++) {
+    for (j = 0; j < n; j++) {
         s32 m = inc * k;
-        *col = 0xFFFFFFFF - ((m << 24) | ((m << 8) | (m << 16)));
-        if (i < half) {
+        w->colors[j] = 0xFFFFFFFF - ((m << 24) | ((m << 8) | (m << 16)));
+        if (j < half) {
             k++;
         } else {
             k--;
         }
-        col++;
     }
 }
 
