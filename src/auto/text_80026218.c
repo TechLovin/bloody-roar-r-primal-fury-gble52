@@ -1764,6 +1764,7 @@ void fn_8002A130(s32 *arg0, u32 mask, u32 op, u32 *arg3) {
     char buf[512];
     char origBuf[512];
     char out[512];
+    s32 pad[6];
     s32 r;
     u8 *e;
     s32 orig;
@@ -1799,8 +1800,7 @@ void fn_8002A130(s32 *arg0, u32 mask, u32 op, u32 *arg3) {
     r = stateFindEntry(s, arg3);
     if (r != 0) {
         buf[0] = 0;
-        n = 0;
-        for (i = 0; i < 32; i++) {
+        for (i = 0, n = 0; i < 32; i++) {
             if ((mask >> i) & 1) {
                 if (n != 0) {
                     strcat((u8 *)buf, &lbl_801FDEE8);
