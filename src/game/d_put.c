@@ -270,11 +270,6 @@ static inline void GXColor1u32_(const u32 clr) {
     GXWGFifoF.u32 = clr;
 }
 
-typedef struct GlyphQuad {
-    s8 pos[8];
-    u32 color;
-} GlyphQuad;
-
 static inline void GXPosition2s8_(const s8 x, const s8 y) {
     GXWGFifoF.s8 = x;
     GXWGFifoF.s8 = y;
