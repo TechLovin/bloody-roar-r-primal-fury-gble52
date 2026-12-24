@@ -4842,7 +4842,7 @@ extern f32 lbl_802011A0;
 extern f32 lbl_802011A4;
 extern f64 lbl_802011A8;
 extern f32 lbl_802011B0;
-extern void fn_800AC820(void *, void *, s32, s32, s32, s32, s32, s32, s32);
+extern void fn_800AC820();
 void fn_800AF878(s32 a0, void *a1, s32 a2, s32 a3, f32 off) {
     f32 mtx[14];
     V3 v[18];
@@ -5141,6 +5141,7 @@ f32 fn_800B0598(u8 *arg0, s8 arg1, s8 arg2, u32 arg3, f32 *arg4) {
     extern S800B0598 *lbl_801FF710;
     extern u8 *lbl_801FF718;
     S800B0598 s;
+    S800B0598 *ctx;
     s32 tmp;
     s32 more;
     S800B0598 *saved;
@@ -5155,7 +5156,7 @@ f32 fn_800B0598(u8 *arg0, s8 arg1, s8 arg2, u32 arg3, f32 *arg4) {
     }
     more = 1;
     maxW = maxH = z = 0.0f;
-    saved = lbl_801FF710;
+    ctx = &s;
     s.a = 0;
     s.b = 0;
     s.flags = arg3;
@@ -5167,9 +5168,10 @@ f32 fn_800B0598(u8 *arg0, s8 arg1, s8 arg2, u32 arg3, f32 *arg4) {
     s.i48 = 0;
     s.c4C = arg1;
     s.c4D = arg2;
+    saved = lbl_801FF710;
     s.c4E = 0;
     s.c4F = 0;
-    lbl_801FF710 = &s;
+    lbl_801FF710 = ctx;
     ratio = (f32) s.c4C / (f32) *(u16 *)(lbl_801FF718 + 0xC);
     while (*arg0 != 0 && more != 0) {
         if (maxW < s.w) {
