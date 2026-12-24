@@ -5309,7 +5309,7 @@ void fn_8013F5B0(s32 arg0, void *arg1, s32 arg2) {
     }
 }
 
-#pragma scheduling reset
+#pragma scheduling off
 f32 fn_8013F760(f32 farg0, f32 farg1) {
     f32 fn_800EC580();
     void fn_800EC634(f32);
@@ -5321,10 +5321,9 @@ f32 fn_8013F760(f32 farg0, f32 farg1) {
         x = farg0 / farg1;
     }
     fn_800EC634(x);
-    x = fn_800EC580();
-    x = farg0 - farg1 * x;
-    return x;
+    return farg0 - farg1 * fn_800EC580();
 }
+#pragma scheduling reset
 extern f32 lbl_80201AF0;
 extern u8 lbl_801A5EF0[], lbl_801A5EFC[];
 s32 fn_8013F7BC(s32 a0) {
@@ -20615,6 +20614,16 @@ N163 *fn_80163148(u16 id, u8 idx) {
     return n;
 }
 
+static inline N163 *fn_8016317C_find(N163 *n, u16 id) {
+    while (n != 0) {
+        if (n->id == id) {
+            break;
+        }
+        n = n->next;
+    }
+    return n;
+}
+
 void fn_8016317C(u16 id) {
     extern N163 **lbl_801FFFEC;
     extern u8 lbl_801FFFC8;
@@ -24045,11 +24054,10 @@ s32 fn_80172B8C(u8 *arg0, s32 *out, u8 count, u8 *base, s32 stride, s32 idx) {
     u8 *tbl;
     s32 e, sum, k, i, step;
     s32 hi, lo, mul;
-    u8 **pp = (u8 **)(arg0 + idx * 16 + 0x61dc);
     u8 v[16];
 
-    w = *(*pp)++ << 8;
-    w |= *(*pp)++;
+    w = (*(u8 **)(arg0 + idx * 16 + 0x61dc))++[0] << 8;
+    w |= (*(u8 **)(arg0 + idx * 16 + 0x61dc))++[0];
     if (arg0[0x6260] != 0) {
         step = stride << ((w >> 12) & 1);
         p = base + ((w >> 6) & 0x1F) * stride + (w & 0x3F);
@@ -24061,21 +24069,9 @@ s32 fn_80172B8C(u8 *arg0, s32 *out, u8 count, u8 *base, s32 stride, s32 idx) {
     }
     m1 = 0; m2 = 0;
     if (!(w & i)) {
-        for (k = 0; k < 4; k++) {
-            v[k * 4 + 0] = p[0]; m1 |= 1 << p[0]; m2 |= 0x80000000 >> p[0];
-            v[k * 4 + 1] = p[1]; m1 |= 1 << p[1]; m2 |= 0x80000000 >> p[1];
-            v[k * 4 + 2] = p[2]; m1 |= 1 << p[2]; m2 |= 0x80000000 >> p[2];
-            v[k * 4 + 3] = p[3]; m1 |= 1 << p[3]; m2 |= 0x80000000 >> p[3];
-            p += step;
-        }
+        GROWA(m1, m2, 0) p += step; GROWA(m1, m2, 1) p += step; GROWA(m1, m2, 2) p += step; GROWA(m1, m2, 3)
     } else {
-        for (k = 0; k < 4; k++) {
-            v[k * 4 + 0] = p[0]; m1 |= 1 << p[0]; m2 |= 0x80000000 >> p[0];
-            v[k * 4 + 1] = p[2]; m1 |= 1 << p[2]; m2 |= 0x80000000 >> p[2];
-            v[k * 4 + 2] = p[4]; m1 |= 1 << p[4]; m2 |= 0x80000000 >> p[4];
-            v[k * 4 + 3] = p[6]; m1 |= 1 << p[6]; m2 |= 0x80000000 >> p[6];
-            p += step;
-        }
+        GROWB(m1, m2, 0) p += step; GROWB(m1, m2, 1) p += step; GROWB(m1, m2, 2) p += step; GROWB(m1, m2, 3)
     }
     lo = __cntlzw(m2);
     hi = 31 - __cntlzw(m1);
@@ -24095,8 +24091,8 @@ s32 fn_80172B8C(u8 *arg0, s32 *out, u8 count, u8 *base, s32 stride, s32 idx) {
     while (--count != 0) {
         u32 n1 = 0, n2 = 0;
         u16 w2;
-        w2 = *(*pp)++ << 8;
-        w2 |= *(*pp)++;
+        w2 = (*(u8 **)(arg0 + idx * 16 + 0x61dc))++[0] << 8;
+        w2 |= (*(u8 **)(arg0 + idx * 16 + 0x61dc))++[0];
         if (arg0[0x6260] != 0) {
             step = stride << ((w2 >> 12) & 1);
             p = base + ((w2 >> 6) & 0x1F) * stride + (w2 & 0x3F);
@@ -24107,21 +24103,9 @@ s32 fn_80172B8C(u8 *arg0, s32 *out, u8 count, u8 *base, s32 stride, s32 idx) {
             i = 0x1000;
         }
         if (!(w2 & i)) {
-            for (k = 0; k < 4; k++) {
-                v[k * 4 + 0] = p[0]; n1 |= 1 << p[0]; n2 |= 0x80000000 >> p[0];
-                v[k * 4 + 1] = p[1]; n1 |= 1 << p[1]; n2 |= 0x80000000 >> p[1];
-                v[k * 4 + 2] = p[2]; n1 |= 1 << p[2]; n2 |= 0x80000000 >> p[2];
-                v[k * 4 + 3] = p[3]; n1 |= 1 << p[3]; n2 |= 0x80000000 >> p[3];
-                p += step;
-            }
+            GROWA(n1, n2, 0) p += step; GROWA(n1, n2, 1) p += step; GROWA(n1, n2, 2) p += step; GROWA(n1, n2, 3)
         } else {
-            for (k = 0; k < 4; k++) {
-                v[k * 4 + 0] = p[0]; n1 |= 1 << p[0]; n2 |= 0x80000000 >> p[0];
-                v[k * 4 + 1] = p[2]; n1 |= 1 << p[2]; n2 |= 0x80000000 >> p[2];
-                v[k * 4 + 2] = p[4]; n1 |= 1 << p[4]; n2 |= 0x80000000 >> p[4];
-                v[k * 4 + 3] = p[6]; n1 |= 1 << p[6]; n2 |= 0x80000000 >> p[6];
-                p += step;
-            }
+            GROWB(n1, n2, 0) p += step; GROWB(n1, n2, 1) p += step; GROWB(n1, n2, 2) p += step; GROWB(n1, n2, 3)
         }
         lo = __cntlzw(n2);
         tbl = *(u8 **)(arg0 + idx * 0x14 + 0x6160);
@@ -24250,7 +24234,7 @@ s32 fn_80172B8C_old(u8 *arg0, s32 *out, u8 count, u8 *base, u16 stride, s32 idx)
 void fn_801736F8(u8 *base, u8 *dst, s32 stride, u8 *st) {
     u32 **pp = (u32 **)(base + *(s32 *)st * 16 + 0x61DC);
     u32 *src = *pp;
-    u32 b = src[1], c = src[2], d = src[3], a = src[0];
+    u32 a = src[0], b = src[1], c = src[2], d = src[3];
     u8 *p = dst + stride;
     *(u32 *)dst = a;
     *(u32 *)p = b;
