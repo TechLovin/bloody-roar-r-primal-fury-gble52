@@ -796,7 +796,6 @@ s32 fn_8005D224(s32 arg0) {
     }
     return 0;
 }
-#pragma pop
 extern s16 lbl_801AC6B0[];
 int fn_8008E740(int v);
 int fn_8008E7AC(int v);
