@@ -833,7 +833,7 @@ void expEvaluate(void *arg0, s32 arg1, s32 arg2, Cb801551AC arg3) {
         sp1C[0] = h->fn(lbl_801FFF90);
     }
     if ((u32)(arg1 - 1) <= 2) {
-        sp1C[0] = lbl_80201D58 * sp1C[0];
+        sp1C[0] = 0.017453292f * sp1C[0];
     }
     arg3(arg2, arg1, sp1C);
 }
