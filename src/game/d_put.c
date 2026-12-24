@@ -218,9 +218,10 @@ static inline void *Pool800AB8D0_alloc(Pool800AB8D0 *p, u32 *curp, u32 size) {
 
 static inline void *EffHeapTake(u32 size) {
     u8 **curp = &sEffHeap.cur;
+    u8 *base = sEffHeap.base;
     u8 *cur = *curp;
     u8 *end = cur + size;
-    if ((u32)(end - sEffHeap.base) > 0x40000) {
+    if ((u32)(end - base) > 0x40000) {
         return NULL;
     }
     *curp = end;
