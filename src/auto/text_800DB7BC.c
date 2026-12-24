@@ -872,6 +872,7 @@ void fn_800DCA44(char *arg0, TrailStrip *strip) {
     s32 i;
     Vec_E1D48 *pup = &up;
     Vec_E1D48 *pside = &side;
+    Vec_E1D48 *pright = &right;
     Vec_E1D48 *pleft = &left;
 
     if (strip->flags & 0x80000) {
@@ -909,13 +910,13 @@ void fn_800DCA44(char *arg0, TrailStrip *strip) {
         trail_strip_vtx((V3 *)&right, &strip->color, alpha);
         trail_strip_vtx((V3 *)&left, &strip->color, alpha);
     }
-    Trail_VecScale(pside, &right, strip->width * (1.0f - strip->taper));
+    Trail_VecScale(pside, pright, strip->width * (1.0f - strip->taper));
     Trail_VecScale(pside, pleft, -strip->width * (1.0f - strip->taper));
-    Trail_VecAdd(&right, &strip->points[cur], &right);
+    Trail_VecAdd(pright, &strip->points[cur], pright);
     Trail_VecAdd(pleft, &strip->points[cur], pleft);
     alpha = strip->color.a * strip->alpha;
     trail_strip_vtx((V3 *)&right, &strip->color, alpha);
-    trail_strip_vtx((V3 *)pleft, &strip->color, alpha);
+    trail_strip_vtx((V3 *)&left, &strip->color, alpha);
     if (strip->breaks[strip->head] == 0) {
         fn_800DD07C(arg0, (char *)strip, alpha, alpha);
     }
@@ -1633,10 +1634,10 @@ s32 fn_800DEB04(u8 *p, u32 flags) {
             dir.x += 0.00001f;
             Trail_VecNormalize(&dir, punit);
             Trail_VecScale(&unit, &dir, o->e[i].scale);
-            Trail_VecCopy(&o->e[i].a, &o->e[i].c);
-            Trail_VecCopy(&o->e[i].b, &o->e[i].d);
-            Trail_VecCopy(&cur, &o->e[i].a);
-            Trail_VecAdd(&dir, &cur, &o->e[i].b);
+            Trail_VecCopy((Vec_E1D48 *)&o->e[i].a, (Vec_E1D48 *)&o->e[i].c);
+            Trail_VecCopy((Vec_E1D48 *)&o->e[i].b, (Vec_E1D48 *)&o->e[i].d);
+            Trail_VecCopy(&cur, (Vec_E1D48 *)&o->e[i].a);
+            Trail_VecAdd(&dir, &cur, (Vec_E1D48 *)&o->e[i].b);
         }
         if (o->s108 > -1) {
             o->s108--;
