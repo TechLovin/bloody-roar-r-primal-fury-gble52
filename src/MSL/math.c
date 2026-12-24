@@ -150,33 +150,37 @@ extern f32 lbl_80201798, lbl_8020179C, lbl_802017A0, lbl_802017A4, lbl_802017A8;
 extern f32 lbl_8017A6B0[], lbl_8017AB7C[];
 extern f32 lbl_802017A0, lbl_802017A4, lbl_802017A8;
 f32 logf(f32 x) {
-    union FBits { f32 f; s32 i; u32 u; };
-    struct C2 { f32 a, b; };
-    union FBits lo, hi;
-    struct C2 c;
-    union FBits v;
-    s32 e, idx;
+    struct LogCoef { f32 a, b; };
+    f32 lo, hi;
+    struct LogCoef c;
     f32 r;
-    v.f = x;
-    switch (v.i & 0x7F800000) {
+    s32 m;
+    u32 bits;
+    s32 e, idx;
+    f32 d;
+    switch (*(s32 *)&x & 0x7F800000) {
     default:
-        c = *(struct C2 *)&lbl_80201798;
-        e = (v.u >> 23) - 0x7F;
-        idx = (v.u >> 16) & 0x7F;
-        if ((v.u & 0xFFFF) != 0) {
-            hi.i = (v.i & 0x7FFFFF) | 0x3F800000;
-            lo.i = (v.i & 0x7F0000) | 0x3F800000;
-            if (v.i & 0x8000) {
+        c = *(struct LogCoef *)&lbl_80201798;
+        bits = *(u32 *)&x;
+        m = bits & 0x7FFFFF;
+        e = (bits >> 23) - 0x7F;
+        idx = (bits >> 16) & 0x7F;
+        if ((bits & 0xFFFF) != 0) {
+            *(u32 *)&lo = (bits & 0x7F0000) | 0x3F800000;
+            *(u32 *)&hi = m | 0x3F800000;
+            if (bits & 0x8000) {
                 idx += 1;
-                lo.i += 0x10000;
+                *(u32 *)&lo += 0x10000;
             }
-            r = (hi.f - lo.f) * lbl_8017AB7C[idx];
-            return lbl_802017A8 * (f32)e + lbl_8017A6B0[idx] + (r + r * r * (r * c.b + c.a));
+            d = hi - lo;
+            d *= lbl_8017AB7C[idx];
+            r = d * d * (d * c.b + c.a);
+            return 0.6931472f * (f32)e + lbl_8017A6B0[idx] + (d + r);
         }
-        return lbl_802017A8 * (f32)e + lbl_8017A6B0[idx];
+        return 0.6931472f * (f32)e + lbl_8017A6B0[idx];
     case 0x7F800000:
-        if (v.i & 0x7FFFFF) return v.f;
-        if (v.i & 0x80000000) return lbl_802017A0;
+        if (*(s32 *)&x & 0x7FFFFF) return x;
+        if (*(s32 *)&x & 0x80000000) return lbl_802017A0;
         return lbl_802017A4;
     case 0:
         return -lbl_802017A4;
