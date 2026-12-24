@@ -155,6 +155,11 @@ static inline u8 *editAddEntry(u32 *entry) {
     return (u8 *)&editState + i;
 }
 
+static inline u8 *stateAddEntry(EditState *s, u32 *entry) {
+    extern s32 fn_80026218(u32);
+    return (u8 *)s + fn_80026218((u32)entry);
+}
+
 static inline u32 packHalves(s32 hi, s32 lo) {
     return (hi << 16) | (u16)lo;
 }
@@ -695,8 +700,7 @@ void fn_8002735C(u8 *arg0, void *arg1, u32 *arg2) {
     }
 }
 
-void fn_80027820(u8 *arg0, void *arg1, void *arg2) {
-    extern s32 fn_80026218(u32);
+void fn_80027820(u8 *arg0, void *arg1, u32 *arg2) {
     extern char lbl_8017D658[];
     extern char lbl_801FDEA8;
     extern char lbl_801FDEC0;
@@ -705,13 +709,12 @@ void fn_80027820(u8 *arg0, void *arg1, void *arg2) {
     extern f32 lbl_80200420;
     extern f32 lbl_80200424;
     extern int sprintf(char *, char *, ...);
-    u32 *entry = arg2;
     char *f;
     EditState *s;
     char buf[0x80];
     s32 kind;
     u32 orig;
-    s32 idx;
+    u8 *e;
     u32 *in10;
     s32 sel;
     s32 a;
@@ -723,9 +726,9 @@ void fn_80027820(u8 *arg0, void *arg1, void *arg2) {
     s = &editState;
     f = lbl_8017D658;
     if (stateIsSelected(s, arg0)) {
-        kind = (s8)(entry[0] >> 8);
-        a = (s16)(entry[1] >> 16);
-        b = (s16)entry[1];
+        kind = frameCmdType(arg2);
+        a = frameCmdFrom(arg2);
+        b = frameCmdTo(arg2);
         fn_800263C0();
         if (editState.fC & 0x30) {
             switch (kind) {
@@ -749,7 +752,7 @@ void fn_80027820(u8 *arg0, void *arg1, void *arg2) {
             appendText80026(s, buf);
             return;
         }
-        r = stateFindEntry(s, entry);
+        r = stateFindEntry(s, arg2);
         if (r != 0) {
             if (r > 0) {
                 switch (kind) {
@@ -775,7 +778,7 @@ void fn_80027820(u8 *arg0, void *arg1, void *arg2) {
             a0 = a;
             b0 = b;
             sel = 0;
-            idx = fn_80026218((u32)entry);
+            e = editAddEntry(arg2);
             orig = packHalves(a, b);
             in10 = &lbl_801A8C34[10];
             while (chk80029284(s, in10)) {
@@ -783,10 +786,10 @@ void fn_80027820(u8 *arg0, void *arg1, void *arg2) {
                 fn_80008910(lbl_80200420, lbl_80200424);
                 fn_800088F4(0xFF, 0xFF, 0xFF, 0xFF);
                 if (*in10 & 0x800) {
-                    entry[1] = orig;
+                    arg2[1] = orig;
                     a = a0;
                     b = b0;
-                    editState.b[0][idx] &= ~1;
+                    e[0x420] &= ~1;
                 } else if (kind == 0 && a0 != b0 && !(lbl_801A8C34[9] & 0x100)) {
                     if (*in10 & 3) {
                         sel ^= 1;
@@ -806,16 +809,16 @@ void fn_80027820(u8 *arg0, void *arg1, void *arg2) {
                         }
                     }
                     if (a0 == b0) {
-                        entry[1] = (u16)a | (a << 16);
+                        arg2[1] = (u16)a | (a << 16);
                     } else {
-                        entry[1] = packHalves(a, b);
+                        arg2[1] = packHalves(a, b);
                     }
-                    editState.b[0][idx] |= 1;
+                    e[0x420] |= 1;
                 }
                 switch (kind) {
                 case 0:
                     if (a0 == b0) {
-                        if (editIsChanged(idx)) {
+                        if (e[0x420] & 1) {
                             fn_80008924(f + 0x304, a);
                         } else {
                             fn_80008924(f + 0x314, a);
@@ -826,7 +829,7 @@ void fn_80027820(u8 *arg0, void *arg1, void *arg2) {
                         fn_800088F4(0xFF, 0xFF, 0xFF, 0xFF);
                         fn_80008924(&lbl_801FDEC4);
                     } else {
-                        if (editIsChanged(idx)) {
+                        if (e[0x420] & 1) {
                             fn_80008924(f + 0x330, a, b);
                         } else {
                             fn_80008924(f + 0x344, a, b);
@@ -848,7 +851,7 @@ void fn_80027820(u8 *arg0, void *arg1, void *arg2) {
                     }
                     break;
                 case 1:
-                    if (editIsChanged(idx)) {
+                    if (e[0x420] & 1) {
                         fn_80008924(f + 0x368, a);
                     } else {
                         fn_80008924(f + 0x37C, a);
@@ -860,7 +863,7 @@ void fn_80027820(u8 *arg0, void *arg1, void *arg2) {
                     fn_80008924(&lbl_801FDEC4);
                     break;
                 case 2:
-                    if (editIsChanged(idx)) {
+                    if (e[0x420] & 1) {
                         fn_80008924(f + 0x3A0, a);
                     } else {
                         fn_80008924(f + 0x3B4, a);
@@ -872,7 +875,7 @@ void fn_80027820(u8 *arg0, void *arg1, void *arg2) {
                     fn_80008924(&lbl_801FDEC4);
                     break;
                 case 3:
-                    if (editIsChanged(idx)) {
+                    if (e[0x420] & 1) {
                         fn_80008924(f + 0x3D8, a);
                     } else {
                         fn_80008924(f + 0x3EC, a);
