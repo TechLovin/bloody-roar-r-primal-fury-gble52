@@ -381,7 +381,7 @@ void fn_801502DC(void) {
 
     if (HSD_VIData.nb_xfb >= 2) {
         intr = OSDisableInterrupts();
-        idx = HSD_VIGetXFBIndex(&HSD_VIData, 3);
+        idx = HSD_VISearchXFBByStatus(&HSD_VIData, 3);
         if (idx == -1) {
             __assert("video.c", 0x2FD, "idx != -1");
         }
