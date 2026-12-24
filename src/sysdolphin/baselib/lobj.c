@@ -1013,6 +1013,20 @@ s32 HSD_LObjGetInterestWObj(void *arg0) {
     }
     return 0;
 }
+static inline void HSD_LObjSetAttnA(Dst142200 *lobj, f32 a0, f32 a1, f32 a2) {
+    if (lobj != NULL) {
+        lobj->f20 = a0;
+        lobj->f24 = a1;
+        lobj->f28 = a2;
+    }
+}
+static inline void HSD_LObjSetAttnK(Dst142200 *lobj, f32 k0, f32 k1, f32 k2) {
+    if (lobj != NULL) {
+        lobj->f2C = k0;
+        lobj->f30 = k1;
+        lobj->f34 = k2;
+    }
+}
 s32 LObjLoad(Dst142200 *self, Src142200 *src) {
     extern char lbl_801A6110[];
     extern M2C_UNK lbl_801FF0D0;
