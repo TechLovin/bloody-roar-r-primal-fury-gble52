@@ -892,7 +892,7 @@ s32 fn_80054CF8(void *arg0, MenuSprites *menu, s32 arg2) {
     case 10:
         p = menu->label[0];
         p->x = (x - p->w * 9) << 16;
-        MENU_SPRITE_ROW(p, 0);
+        MENU_SPRITE_ROW_(p, 0, ROW_YA);
         p->color0 = 0xFF802000;
         p->color1 = 0xFF8020FF;
         p->unk28 = 0x28;
@@ -937,7 +937,7 @@ s32 fn_80054CF8(void *arg0, MenuSprites *menu, s32 arg2) {
         }
         p = menu->label[1];
         p->x = (x - p->w * 9) << 16;
-        MENU_SPRITE_ROW(p, 1);
+        MENU_SPRITE_ROW_(p, 1, ROW_YB);
         p->color0 = color - 0xFF;
         p->color1 = color;
         p->unk28 = 0x28;
@@ -970,7 +970,7 @@ s32 fn_80054CF8(void *arg0, MenuSprites *menu, s32 arg2) {
         }
         p = menu->label[2];
         p->x = (x - p->w * 9) << 16;
-        MENU_SPRITE_ROW(p, 2);
+        MENU_SPRITE_ROW_(p, 2, ROW_YC);
         p->color0 = color - 0xFF;
         p->color1 = color;
         p->unk28 = 0x28;
@@ -981,7 +981,7 @@ s32 fn_80054CF8(void *arg0, MenuSprites *menu, s32 arg2) {
         right = 8 - left;
         p = menu->gauge[0];
         p->x = (x + p->w) << 16;
-        MENU_SPRITE_ROW(p, 2);
+        MENU_SPRITE_ROW_(p, 2, ROW_YD);
         p->color0 = color1 - 0xFF;
         p->color1 = color1;
         p->unk28 = 0x28;
@@ -990,7 +990,7 @@ s32 fn_80054CF8(void *arg0, MenuSprites *menu, s32 arg2) {
 
         p = menu->gauge[1];
         p->x = (x + (p->w * left + p->w)) << 16;
-        MENU_SPRITE_ROW(p, 2);
+        MENU_SPRITE_ROW_(p, 2, ROW_YE);
         p->color0 = color2 - 0xFF;
         p->color1 = color2;
         p->unk28 = 0x28;
@@ -1014,7 +1014,7 @@ s32 fn_80054CF8(void *arg0, MenuSprites *menu, s32 arg2) {
         }
         p = menu->label[3];
         p->x = (x - p->w * 9) << 16;
-        MENU_SPRITE_ROW(p, 3);
+        MENU_SPRITE_ROW_(p, 3, ROW_YF);
         p->color0 = color - 0xFF;
         p->color1 = color;
         p->unk28 = 0x28;
@@ -1033,7 +1033,7 @@ s32 fn_80054CF8(void *arg0, MenuSprites *menu, s32 arg2) {
         }
         p = menu->label[4];
         p->x = (x - p->w * 9) << 16;
-        MENU_SPRITE_ROW(p, 4);
+        MENU_SPRITE_ROW_(p, 4, ROW_YB);
         p->color0 = color - 0xFF;
         p->color1 = color;
         p->unk28 = 0x28;
@@ -1736,101 +1736,28 @@ static inline void moveRightIcon(Par57A80 *par, Vec5664C *ring, s32 idx, s32 n) 
     icon->unk8 |= 0x1004;
 }
 
-/* Entry i places after sel on the ring. */
-static inline s32 ringNext(s32 sel, s32 i) {
-    s32 idx = sel + i;
-
+/* Wraps an index that ran past the end of the ring. */
+static inline s32 ringNext(s32 idx) {
     if (idx >= 19) {
         idx -= 19;
     }
     return idx;
 }
 
-/* Entry i places before sel on the ring. */
-static inline s32 ringPrev(s32 sel, s32 i) {
-    s32 idx = sel - i;
-
+/* Wraps an index that ran past the start of the ring. */
+static inline s32 ringPrev(s32 idx) {
     if (idx < 0) {
         idx += 19;
     }
     return idx;
 }
 
-/* Lays the left ring out from entry sel upwards; hidden entries take no position. */
-static inline void turnLeftNext(A53DAC *obj, Par57A80 *par, Vec5664C *ring, s32 sel) {
-    s32 i, n, idx;
-
-    for (i = 0, n = 0; i < 19; i++, n++) {
-        idx = sel + i;
-        if (idx >= 19) {
-            idx -= 19;
-        }
-        if (obj->tbl[idx] & 0x1000) {
-            n--;
-        } else {
-            moveLeftIcon(par, ring, idx, n);
-        }
-    }
-}
-
-/* Lays the left ring out from entry sel downwards. */
-static inline void turnLeftPrev(A53DAC *obj, Par57A80 *par, Vec5664C *ring, s32 sel) {
-    s32 i, n, idx;
-
-    for (i = 0, n = 0; i < 19; i++, n++) {
-        idx = sel - i;
-        if (idx < 0) {
-            idx += 19;
-        }
-        if (obj->tbl[idx] & 0x1000) {
-            n--;
-        } else {
-            moveLeftIcon(par, ring, idx, n);
-        }
-    }
-}
-
-/* Lays the right ring out from entry sel upwards. */
-static inline void turnRightNext(A53DAC *obj, Par57A80 *par, Vec5664C *ring, s32 sel) {
-    s32 i, n, idx;
-
-    for (i = 0, n = 0; i < 19; i++, n++) {
-        idx = sel + i;
-        if (idx >= 19) {
-            idx -= 19;
-        }
-        if (obj->tbl[idx] & 0x1000) {
-            n--;
-        } else {
-            moveRightIcon(par, ring, idx, n);
-        }
-    }
-}
-
-/* Lays the right ring out from entry sel downwards. */
-static inline void turnRightPrev(A53DAC *obj, Par57A80 *par, Vec5664C *ring, s32 sel) {
-    s32 i, n, idx;
-
-    for (i = 0, n = 0; i < 19; i++, n++) {
-        idx = sel - i;
-        if (idx < 0) {
-            idx += 19;
-        }
-        if (obj->tbl[idx] & 0x1000) {
-            n--;
-        } else {
-            moveRightIcon(par, ring, idx, n);
-        }
-    }
-}
-
 s32 fn_80057A80(void *a0, void *a1, s32 slot, s32 pad) {
     A53DAC *obj = a0;
     Par57A80 *par = a1;
-    s32 i, n;
     Vec5664C *ring;
     u8 *chars = (u8 *)lbl_80178B48;
-    s32 sel, idx;
+    s32 sel;
     Icon57A80 *icon;
 
     if (par->unk148 & 1) {
@@ -1855,23 +1782,9 @@ s32 fn_80057A80(void *a0, void *a1, s32 slot, s32 pad) {
             par->unk148 &= ~0x4000000;
         }
         if (par->unk148 & 1) {
-            for (i = 0, n = 0; i < 19; i++, n++) {
-                idx = ringNext(sel, i);
-                if (obj->tbl[idx] & 0x1000) {
-                    n--;
-                } else {
-                    moveLeftIcon(par, ring, idx, n);
-                }
-            }
+            turnLeftNext(obj, par, ring, sel);
         } else {
-            for (i = 0, n = 0; i < 19; i++, n++) {
-                idx = ringPrev(sel, i);
-                if (obj->tbl[idx] & 0x1000) {
-                    n--;
-                } else {
-                    moveLeftIcon(par, ring, idx, n);
-                }
-            }
+            turnLeftPrev(obj, par, ring, sel);
         }
         icon = par->name[0];
         icon->unkE9 = chars[sel + 0x28];
@@ -1912,23 +1825,9 @@ s32 fn_80057A80(void *a0, void *a1, s32 slot, s32 pad) {
             par->unk148 &= ~0x8000000;
         }
         if (par->unk148 & 1) {
-            for (i = 0, n = 0; i < 19; i++, n++) {
-                idx = ringNext(sel, i);
-                if (obj->tbl[idx] & 0x1000) {
-                    n--;
-                } else {
-                    moveRightIcon(par, ring, idx, n);
-                }
-            }
+            turnRightNext(obj, par, ring, sel);
         } else {
-            for (i = 0, n = 0; i < 19; i++, n++) {
-                idx = ringPrev(sel, i);
-                if (obj->tbl[idx] & 0x1000) {
-                    n--;
-                } else {
-                    moveRightIcon(par, ring, idx, n);
-                }
-            }
+            turnRightPrev(obj, par, ring, sel);
         }
         icon = par->name[1];
         if (par->unk148 & 0x20) {
