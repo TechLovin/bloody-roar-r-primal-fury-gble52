@@ -1724,27 +1724,27 @@ static inline void WeightedBlock(u8 *dst, s32 stride, u8 value, u8 top, u8 botto
     difTop = c8 + vmh;
     bpr = (bottom + right) - c2;
     bpl = (left + bottom) - c2;
-    dst[0] = lbl_801FCE08[((sumTop + tpl) >> 3) + 0x80];
-    dst[1] = lbl_801FCE08[((sumTop + tml) >> 3) + 0x80];
-    dst[2] = lbl_801FCE08[((difTop + tmr) >> 3) + 0x80];
-    dst[3] = lbl_801FCE08[((difTop + tpr) >> 3) + 0x80];
+    dst[0] = table[((sumTop + tpl) >> 3) + 0x80];
+    dst[1] = table[((sumTop + tml) >> 3) + 0x80];
+    dst[2] = table[((difTop + tmr) >> 3) + 0x80];
+    dst[3] = table[((difTop + tpr) >> 3) + 0x80];
     dst += stride;
-    dst[0] = lbl_801FCE08[((sumTop - tml) >> 3) + 0x80];
-    dst[1] = lbl_801FCE08[((c8 - bpr) >> 3) + 0x80];
-    dst[2] = lbl_801FCE08[((c8 - bpl) >> 3) + 0x80];
-    dst[3] = lbl_801FCE08[((difTop - tmr) >> 3) + 0x80];
+    dst[0] = table[((sumTop - tml) >> 3) + 0x80];
+    dst[1] = table[((c8 - bpr) >> 3) + 0x80];
+    dst[2] = table[((c8 - bpl) >> 3) + 0x80];
+    dst[3] = table[((difTop - tmr) >> 3) + 0x80];
     dst += stride;
     difBottom = c8 - vmh;
     sumBottom = c8 - vph;
-    dst[0] = lbl_801FCE08[((difBottom - (bottom - left)) >> 3) + 0x80];
-    dst[1] = lbl_801FCE08[((c8 - tpr) >> 3) + 0x80];
-    dst[2] = lbl_801FCE08[((c8 - tpl) >> 3) + 0x80];
-    dst[3] = lbl_801FCE08[((sumBottom - (bottom - right)) >> 3) + 0x80];
+    dst[0] = table[((difBottom - (bottom - left)) >> 3) + 0x80];
+    dst[1] = table[((c8 - tpr) >> 3) + 0x80];
+    dst[2] = table[((c8 - tpl) >> 3) + 0x80];
+    dst[3] = table[((sumBottom - (bottom - right)) >> 3) + 0x80];
     dst += stride;
-    dst[0] = lbl_801FCE08[((difBottom + bpl) >> 3) + 0x80];
-    dst[1] = lbl_801FCE08[((difBottom + (bottom - left)) >> 3) + 0x80];
-    dst[2] = lbl_801FCE08[((sumBottom + (bottom - right)) >> 3) + 0x80];
-    dst[3] = lbl_801FCE08[((sumBottom + bpr) >> 3) + 0x80];
+    dst[0] = table[((difBottom + bpl) >> 3) + 0x80];
+    dst[1] = table[((difBottom + (bottom - left)) >> 3) + 0x80];
+    dst[2] = table[((sumBottom + (bottom - right)) >> 3) + 0x80];
+    dst[3] = table[((sumBottom + bpr) >> 3) + 0x80];
 }
 
 /* 4x4 block stored as is */
