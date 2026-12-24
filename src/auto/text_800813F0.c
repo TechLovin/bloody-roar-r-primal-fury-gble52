@@ -9,7 +9,8 @@ typedef struct B87130_O {
     s32 f270; s32 f274; u8 p278[0x28]; s32 f2A0; u8 p2A4[8]; s32 f2AC; s32 f2B0; u8 p2B4[0xBA]; u16 f36E;
 } B87130_O;
 typedef struct B87130_A { u8 p0[0x10]; struct { u8 p[0x38]; B87130_O *o; } *f10; B87130_E *f14; } B87130_A;
-typedef struct GSt { s32 pad0[4]; s32 f10; u8 pad14[0x40]; s32 f54; } GSt;
+typedef struct GSt664 { u8 pad0[0x1C]; s32 f1C; } GSt664;
+typedef struct GSt { s32 pad0[4]; s32 f10; u8 pad14[0x40]; s32 f54; u8 pad58[0x60C]; GSt664 *f664; } GSt;
 extern GSt lbl_801AAFF8;
 /* Debug menu state, set up by fn_800B16DC and drawn by its callback. */
 typedef struct DbgMenu {
@@ -121,8 +122,181 @@ void fn_80085A34(int param_1)
     fn_8000885C(*(short *)(param_1 + 8), *(short *)(param_1 + 10), 0);
 }
 
-int fn_80086AC4(int *obj) {
-    return 0;
+s32 fn_80086AC4(B87130_A *arg0) {
+    extern void fn_800B16DC(void *, void (*)(int), s32, s32);
+    extern s32 fn_800B178C(void *, s32, s32);
+    extern s32 fn_800B1810(void *, s32, s32);
+    extern s32 fn_800B1894(void *, s32, s32);
+    extern s32 fn_800B199C(void *, u32, u32);
+    extern s32 fn_800B19CC(void *, u32, u32);
+    extern s32 fn_800B19FC(void *, u32, u32);
+    extern s32 fn_800B1A2C(void *);
+    extern void fn_800072EC(void);
+    extern u8 fn_80007108(void);
+    extern void fn_80009DF8(void);
+    extern u32 lbl_801A8C34[];
+    DbgMenu menu;
+    DbgMenu *m = &menu;
+    B87130_O *o = arg0->f10->o;
+    S836 *e = (S836 *)arg0->f14;
+
+    fn_800B16DC(m, fn_80085A34, o->f4 * 0x140 + 8, 0x3C);
+    m->f84 = e->f30;
+    while (1) {
+        if (!(m->flags & 1)) {
+            fn_800B1A2C(m);
+            if (fn_800B178C(&m->page, 1, 0x10) != 0) {
+                m->row = 0;
+                m->col = 0;
+                m->flags &= ~2;
+            }
+            if (fn_800B199C(&m->flags, 0x100, 1) != 0) {
+                m->value = 0;
+            }
+            if (fn_800B19CC(&m->flags, 0x200, 1) != 0) {
+                m->page = -1;
+            }
+        } else {
+            switch (m->page) {
+            case 0:
+                m->floats = e->f30;
+                fn_800B19FC(&m->flags, 0x100, 2);
+                if (m->flags & 2) {
+                    m->value = m->floats[m->col];
+                    fn_800B1810(&m->value, 1, 0);
+                    m->floats[m->col] = m->value;
+                    fn_800B19CC(&m->flags, 0x200, 2);
+                } else {
+                    fn_800B1894(&m->col, 1, 3);
+                    fn_800B19CC(&m->flags, 0x200, 1);
+                }
+                break;
+            case 1:
+                m->shorts = e->f34;
+                fn_800B19FC(&m->flags, 0x100, 2);
+                if (m->flags & 2) {
+                    m->value = ((s16 (*)[2])m->shorts)[m->row][m->col];
+                    fn_800B1810(&m->value, 1, 0);
+                    ((s16 (*)[2])m->shorts)[m->row][m->col] = m->value;
+                    fn_800B19CC(&m->flags, 0x200, 2);
+                } else {
+                    fn_800B178C(&m->row, 1, 0x10);
+                    fn_800B1894(&m->col, 1, 2);
+                    fn_800B19CC(&m->flags, 0x200, 1);
+                }
+                break;
+            case 2:
+                m->bytes = e->f38;
+                goto edit_bytes;
+            case 3:
+                m->bytes = e->f3c;
+                goto edit_bytes;
+            case 4:
+                m->bytes = e->f40;
+                goto edit_bytes;
+            case 5:
+                m->bytes = e->f44;
+                goto edit_bytes;
+            case 6:
+                m->bytes = e->f48;
+                goto edit_bytes;
+            case 7:
+                m->bytes = e->f4c;
+                goto edit_bytes;
+            case 8:
+                m->bytes = e->f50;
+                goto edit_bytes;
+            case 9:
+                m->bytes = e->f54;
+                goto edit_bytes;
+            case 10:
+                m->bytes = e->f58;
+            edit_bytes:
+                fn_800B19FC(&m->flags, 0x100, 2);
+                if (m->flags & 2) {
+                    m->value = m->bytes[m->col];
+                    fn_800B1894(&m->value, 1, 0x100);
+                    m->bytes[m->col] = m->value;
+                    fn_800B19CC(&m->flags, 0x200, 2);
+                } else {
+                    if (lbl_801A8C34[8] & 8) {
+                        if (m->col >= 8) {
+                            m->col -= 8;
+                        }
+                    } else if (lbl_801A8C34[8] & 4) {
+                        if (m->col <= 7) {
+                            m->col += 8;
+                        }
+                    }
+                    fn_800B1894(&m->col, 1, 0x10);
+                    fn_800B19CC(&m->flags, 0x200, 1);
+                }
+                break;
+            case 11:
+                m->params = e;
+                if (fn_800B199C(&m->flags, 0x100, 2) != 0) {
+                    switch (m->value) {
+                    case 0: e->f0 ^= 0x200; break;
+                    case 1: e->f0 ^= 0x20; break;
+                    case 2: e->f0 ^= 0x800; break;
+                    case 3: e->f0 ^= 0x1000; break;
+                    case 4: e->f0 ^= 0x2000; break;
+                    }
+                    m->flags &= ~2;
+                }
+                fn_800B1894(&m->value, 1, 5);
+                fn_800B19CC(&m->flags, 0x200, 1);
+                break;
+            case 12:
+                m->shorts = (s16 *)&e->f24;
+                if (fn_800B199C(&m->flags, 0x100, 2) != 0) {
+                    switch (m->value) {
+                    case 0: e->f24 ^= 1; break;
+                    case 1: e->f24 ^= 2; break;
+                    case 2: e->f24 ^= 4; break;
+                    case 3: e->f24 ^= 8; break;
+                    case 4: e->f24 ^= 0x10; break;
+                    case 5: e->f24 ^= 0x20; break;
+                    case 6: e->f24 ^= 0x40; break;
+                    case 7: e->f24 ^= 0x80; break;
+                    case 8: e->f24 ^= 0x100; break;
+                    }
+                    m->flags &= ~2;
+                }
+                fn_800B1894(&m->value, 1, 9);
+                fn_800B19CC(&m->flags, 0x200, 1);
+                break;
+            case 13:
+                m->value = *(s32 *)(*(u8 **)((u8 *)&lbl_801AAFF8 + 0x664) + 0x1c);
+                fn_800B1894(&m->value, 1, 0x100);
+                *(s32 *)(*(u8 **)((u8 *)&lbl_801AAFF8 + 0x664) + 0x1c) = m->value;
+                fn_800B19CC(&m->flags, 0x300, 1);
+                break;
+            case 14:
+                if (m->flags & 2) {
+                    if (m->col == 0) {
+                        m->flags &= ~1;
+                    }
+                    m->flags &= ~2;
+                } else {
+                    fn_800B1894(&m->col, 1, 2);
+                    fn_800B19FC(&m->flags, 0x100, 2);
+                    fn_800B19CC(&m->flags, 0x200, 1);
+                }
+                break;
+            default:
+                m->page = -1;
+                break;
+            }
+            fn_800B1A2C(m);
+        }
+        fn_800072EC();
+        if (m->page == -1) {
+            return 1;
+        }
+        fn_80007108();
+        fn_80009DF8();
+    }
 }
 
 static inline s32 B87130_getInputBits(B87130_O *p) {
