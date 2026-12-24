@@ -285,7 +285,7 @@ static inline void GXTexCoord2s8_(const s8 s, const s8 t) {
     GXWGFifoF.s8 = t;
 }
 
-static inline void GXTexCoord2u8_(const u8 s, const u8 t) {
+static inline void GXTexCoord2u8_(u32 s, u32 t) {
     GXWGFifoF.u8 = s;
     GXWGFifoF.u8 = t;
 }
@@ -5196,14 +5196,14 @@ void fn_800AFFC8(u8 *a0, u8 *s, s32 arg2) {
                 if (lbl_801FF714 & 0xF) {
                     for (i = 0; i < 4; i++) {
                         GXPosition2s8_(quad->pos[i * 2], quad->pos[i * 2 + 1]);
-                        FIFO_U32 = quad->color;
-                        GXTexCoord2s8_(fullUv[i * 2], fullUv[i * 2 + 1]);
+                        GXColor1u32_(quad->color);
+                        GXTexCoord2u8_(fullUv[i * 2], fullUv[i * 2 + 1]);
                     }
                 } else {
                     for (i = 0; i < 4; i++) {
                         GXPosition2s8_(quad->pos[i * 2], quad->pos[i * 2 + 1]);
-                        FIFO_U32 = quad->color;
-                        GXTexCoord2s8_(tex[i * 2], tex[i * 2 + 1]);
+                        GXColor1u32_(quad->color);
+                        GXTexCoord2u8_(tex[i * 2], tex[i * 2 + 1]);
                     }
                 }
                 if (*(u32 *)(a0 + 8) & 1) {
