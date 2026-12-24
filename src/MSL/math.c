@@ -95,16 +95,15 @@ static inline float log2_inline(float x, const float *tbl) {
 }
 
 static inline float exp2_inline(float x, const float *tbl) {
-    union { float f; int s; } u;
-    int pad[1];
+    float scale;
     float f;
-    u.s = (int)x;
-    f = x - (float)u.s;
-    if (u.s > 0x80) return lbl_80201760;
-    if (u.s < -0x7F) return 0.0f;
-    u.s += 0x7F;
-    u.s <<= 23;
-    return u.f * (0.75f + (0.25f + f * (f * (f * (f * (f * (f * (f * (f * (f * tbl[0x224 / 4] + tbl[0x220 / 4]) + tbl[0x21C / 4]) + tbl[0x218 / 4]) + tbl[0x214 / 4]) + tbl[0x210 / 4]) + tbl[0x20C / 4]) + tbl[0x208 / 4]) + tbl[0x204 / 4])));
+    *(int *)&scale = (int)x;
+    f = x - (float)*(int *)&scale;
+    if (*(int *)&scale > 0x80) return lbl_80201760;
+    if (*(int *)&scale < -0x7F) return 0.0f;
+    *(int *)&scale += 0x7F;
+    *(int *)&scale <<= 23;
+    return scale * (0.75f + (0.25f + f * (f * (f * (f * (f * (f * (f * (f * (f * tbl[0x224 / 4] + tbl[0x220 / 4]) + tbl[0x21C / 4]) + tbl[0x218 / 4]) + tbl[0x214 / 4]) + tbl[0x210 / 4]) + tbl[0x20C / 4]) + tbl[0x208 / 4]) + tbl[0x204 / 4])));
 }
 #pragma pop
 
