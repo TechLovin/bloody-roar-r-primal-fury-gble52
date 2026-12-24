@@ -58,85 +58,98 @@ void HSD_SetTevRegAll(void);
 void HSD_SetupPEMode(s32, s32);
 void HSD_SetupChannelMode(s32);
 extern void HSD_SetupChannel(void *);
-void HSD_SetupChannelMode(s32 arg0) {
-    extern u8 lbl_801A5990[];
-    extern f32 lbl_801F9900[];
-    extern s32 lbl_801FF080;
+void HSD_SetupChannelMode(s32 rendermode) {
+    static HSD_Chan specular_chan = { NULL, 1, 1, { 0, 0, 0, 0 }, { 255, 255, 255, 255 }, 1, 0, 0, 0, 2, 0, NULL };
+    static HSD_Chan diffuse_chan = { NULL, 0, 0, { 0, 0, 0, 0 }, { 255, 255, 255, 255 }, 1, 0, 0, 0, 2, 1, NULL };
+    static HSD_Chan alpha_chan = { NULL, 2, 0, { 0, 0, 0, 0 }, { 0, 0, 0, 0 }, 1, 0, 0, 0, 2, 1, NULL };
+    static HSD_Chan alpha_vtx_chan = { NULL, 2, 0, { 0, 0, 0, 0 }, { 0, 0, 0, 0 }, 0, 0, 1, 0, 2, 1, NULL };
+    static HSD_Chan color_const_chan = { NULL, 0, 0, { 0, 0, 0, 0 }, { 255, 255, 255, 255 }, 0, 0, 1, 0, 0, 2, NULL };
+    static HSD_Chan alpha_const_chan = { NULL, 2, 0, { 0, 0, 0, 0 }, { 0, 0, 0, 255 }, 0, 0, 1, 0, 0, 2, NULL };
+    extern struct { GXColor ambient; GXColor diffuse; GXColor specular; f32 alpha; f32 shininess; } lbl_801F9900;
+    extern GXColor lbl_801FF080;
     extern void HSD_StateSetNumChans(s32);
     extern s32 HSD_LObjGetLightMaskDiffuse(void);
     extern s32 HSD_LObjGetLightMaskAlpha(void);
     extern s32 HSD_LObjGetLightMaskSpecular(void);
     extern s32 HSD_LObjGetNbActive(void);
-    extern u8 *HSD_LObjGetActiveByIndex(s32);
-    extern u8 *HSD_LObjGetActiveByID(s32);
-    extern void HSD_LObjSetup(u8 *, s32 *, f32);
-    extern void HSD_MulColor(u8 *, u8 *, u8 *);
-    u8 *g = lbl_801A5990;
-    s32 spC;
-    s32 a, b, i, n;
-    u32 c;
-    u8 *p;
-    u8 *q;
-    u8 v;
-    a = arg0 & 3;
-    if (a == 0) a = 1;
-    b = arg0 & 0x6000;
-    if (b == 0) b = a << 13;
-    c = arg0 & 8;
-    if (c != 0 || ((arg0 & 4) && (b & 0x4000))) {
+    extern HSD_LObj *HSD_LObjGetActiveByIndex(s32);
+    extern HSD_LObj *HSD_LObjGetActiveByID(s32);
+    extern void HSD_LObjSetup(HSD_LObj *, GXColor, f32);
+    extern void HSD_MulColor(GXColor *, GXColor *, GXColor *);
+    HSD_LObj *lobj;
+    u32 color;
+    u32 alpha;
+    u32 diffuse_bits;
+    u32 alpha_bits;
+    u32 specular;
+    s32 i;
+    s32 num;
+    u8 a;
+
+    diffuse_bits = rendermode & 3;
+    color = diffuse_bits;
+    if (diffuse_bits == 0) {
+        color = 1;
+    }
+    alpha_bits = rendermode & 0x6000;
+    alpha = alpha_bits;
+    if (alpha_bits == 0) {
+        alpha = color << 13;
+    }
+    specular = rendermode & 8;
+    if (specular || ((rendermode & 4) && (alpha & 0x4000))) {
         HSD_StateSetNumChans(2);
     } else {
         HSD_StateSetNumChans(1);
     }
-    if (c != 0) {
-        *(s32 *)(g + 0x20) = HSD_LObjGetLightMaskSpecular();
-        HSD_SetupChannel(g);
-        n = HSD_LObjGetNbActive();
-        for (i = 0; i < n; i++) {
-            p = HSD_LObjGetActiveByIndex(i);
-            if (p != 0) {
-                spC = *(s32 *)(p + 0x10);
-                HSD_LObjSetup(p, &spC, lbl_801F9900[4]);
+    if (specular) {
+        specular_chan.light_mask = HSD_LObjGetLightMaskSpecular();
+        HSD_SetupChannel(&specular_chan);
+        num = HSD_LObjGetNbActive();
+        for (i = 0; i < num; i++) {
+            lobj = HSD_LObjGetActiveByIndex(i);
+            if (lobj != NULL) {
+                HSD_LObjSetup(lobj, lobj->color, lbl_801F9900.shininess);
             }
         }
     }
-    if (arg0 & 4) {
-        q = HSD_LObjGetActiveByID(0x100);
-        if (q != 0 && (*(u16 *)(q + 8) & 4)) {
-            HSD_MulColor((u8 *)lbl_801F9900, q + 0x10, g + 0x3c);
+    if (rendermode & 4) {
+        lobj = HSD_LObjGetActiveByID(0x100);
+        if (lobj != NULL && (lobj->flags & 4)) {
+            HSD_MulColor(&lbl_801F9900.ambient, &lobj->color, &diffuse_chan.amb_color);
         } else {
-            *(s32 *)(g + 0x3c) = lbl_801FF080;
+            diffuse_chan.amb_color = lbl_801FF080;
         }
-        *(s32 *)(g + 0x4c) = (a & 2) ? 1 : 0;
-        *(s32 *)(g + 0x50) = HSD_LObjGetLightMaskDiffuse();
-        HSD_SetupChannel(g + 0x30);
-        if (b & 0x4000) {
-            *(s32 *)(g + 0x64) = 3;
-            HSD_SetupChannel(g + 0x90);
+        diffuse_chan.mat_src = (color & 2) ? 1 : 0;
+        diffuse_chan.light_mask = HSD_LObjGetLightMaskDiffuse();
+        HSD_SetupChannel(&diffuse_chan);
+        if (alpha & 0x4000) {
+            alpha_chan.chan = 3;
+            HSD_SetupChannel(&alpha_vtx_chan);
         } else {
-            *(s32 *)(g + 0x64) = 2;
+            alpha_chan.chan = 2;
         }
-        *(s32 *)(g + 0x80) = HSD_LObjGetLightMaskAlpha();
-        if (q != 0 && (*(u16 *)(q + 8) & 0x10)) {
-            v = q[0x13];
+        alpha_chan.light_mask = HSD_LObjGetLightMaskAlpha();
+        if (lobj != NULL && (lobj->flags & 0x10)) {
+            a = lobj->color.a;
         } else {
-            v = 0;
+            a = 0;
         }
-        if (*(s32 *)(g + 0x80) != 0) {
-            g[0x74] = 1;
-            g[0x73] = 0xff;
-            g[0x6f] = v;
+        if (alpha_chan.light_mask != 0) {
+            alpha_chan.enable = 1;
+            alpha_chan.mat_color.a = 0xFF;
+            alpha_chan.amb_color.a = a;
         } else {
-            g[0x74] = 0;
-            g[0x73] = v;
+            alpha_chan.enable = 0;
+            alpha_chan.mat_color.a = a;
         }
-        HSD_SetupChannel(g + 0x60);
-        return;
+        HSD_SetupChannel(&alpha_chan);
+    } else {
+        color_const_chan.mat_src = (color & 2) ? 1 : 0;
+        HSD_SetupChannel(&color_const_chan);
+        alpha_const_chan.mat_src = (alpha & 0x4000) ? 1 : 0;
+        HSD_SetupChannel(&alpha_const_chan);
     }
-    *(s32 *)(g + 0xdc) = (a & 2) ? 1 : 0;
-    HSD_SetupChannel(g + 0xc0);
-    *(s32 *)(g + 0x10c) = (b & 0x4000) ? 1 : 0;
-    HSD_SetupChannel(g + 0xf0);
 }
 
 void HSD_StateSetBlendMode(s32, s32, s32, s32);
