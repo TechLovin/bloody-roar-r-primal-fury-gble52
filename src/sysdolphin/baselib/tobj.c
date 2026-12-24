@@ -555,7 +555,12 @@ static inline void setup_toon_tev(Node8013A978 *tobj) {
 }
 
 void HSD_TObjSetupVolatileTev(Node8013A978 *node) {
-    static S_8013D7D8 bump_tevdesc = { 0, 1 };
+    static S_8013D7D8 bump_tevdesc = {
+        0, 1, -1, 0xFF, 0xFF, 4, 1, 15, 8, 10, 0, 0, 0,
+        1, { 0 },
+        0, 1, 7, 7, 7, 0, 0, 0,
+        1,
+    };
 
     for (; node != NULL; node = node->next) {
         if (node->fC == 0xFF) {
