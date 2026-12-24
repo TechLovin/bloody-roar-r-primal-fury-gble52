@@ -402,16 +402,13 @@ void HSD_TExpAlphaOp(s32 *arg0, u32 arg1, s8 arg2, s8 arg3, u8 arg4) {
     }
 }
 
-void HSD_TExpColorInSub(s32 *base, s32 type, s32 ptrv, s32 idx) {
-    Owner5BDC *o = (Owner5BDC *)base;
+void HSD_TExpColorInSub(Owner5BDC *o, s32 type, s32 ptrv, s32 idx) {
     s32 *ptr = (s32 *)ptrv;
     Slot8015 old = o->slots[idx];
     u8 swap;
     u8 v;
 
-    o->slots[idx].kind = (ptr == 0) ? 0
-        : ((u32)ptr + 0x10000 == 0xFFFF) ? 2
-        : ((u32)ptr + 0x10000 == 0xFFFE) ? 3 : *ptr;
+    o->slots[idx].kind = HSD_TExpGetType(ptr);
     o->slots[idx].type = type;
     o->slots[idx].ptr = ptr;
     o->slots[idx].state = 0xFF;
