@@ -14,10 +14,10 @@ typedef struct SelA {
     u8 pad50[0xD8]; s32 f128; s32 f12C; u32 f130; s32 f134; s32 f138; s32 f13C; s32 f140; s32 f144;
 } SelA;
 
-/* GUESS: inlined five times in fn_80062E38 */
-static inline void setItemAnim(SelB *q, s32 frame) {
-    q->f10 = q->f14 = frame;
-    q->f18 = 0;
+/* GUESS: inlined twice in fn_80062E38 */
+static inline void requestReload(SelA *p) {
+    p->f138 = 0;
+    p->f130 |= 1;
 }
 
 #define GS ((s32 *)&lbl_801AAFF8)
@@ -1664,56 +1664,84 @@ s32 fn_80062E38(void *arg0, s32 arg1) {
         p->f144 = p->f144 - 1;
     }
     if (lbl_801A8C34[10] & 0x200) {
+        SelB *q;
         fn_8008F5E8(0x303, -1, 0x7F00, 0);
         fn_8008F5E8(0x300, 5, 0x7F00, 0);
         p->f134 = 9;
         fn_80060B00(arg0, 0, arg1);
         fn_8005EF58(arg0, 0, 2, 0);
         fn_8005E2F4(arg0, 0, 1, 0);
-        startItemAnim(p->f4C, p->f12C);
+        q = p->f4C;
+        q->f4 &= 0xFFFF7FFF;
+        q->f10 = q->f14 = p->f12C;
+        q->f18 = 0;
         p->f130 |= 2;
         p->f140 = 0x18;
     } else if (lbl_801A8C34[10] & 0x100) {
         switch (p->f134) {
-        case 8:
+        case 8: {
+            SelB *q;
             fn_8008F00C();
             fn_8008F5E8(0x303, -1, 0x7F00, 0);
             fn_8008F5E8(0x300, 6, 0x7F00, 0);
             fn_8005DF9C(3, 0);
             fn_8005D61C(arg0, 0, 3, 0);
-            startItemAnim(p->f48, p->f128);
+            q = p->f48;
+            q->f4 &= 0xFFFF7FFF;
+            q->f10 = q->f14 = p->f128;
+            q->f18 = 0;
             p->f140 = 6;
             break;
-        case 9:
+        }
+        case 9: {
+            SelB *q;
             fn_8008F5E8(0x300, 6, 0x7F00, 0);
             while (FLD(rt, 0x22, s16) != 0) {
                 fn_8008ED30();
                 FLD(rt, 0x22, s16) = FLD(rt, 0x22, s16) - 1;
             }
-            startItemAnim(p->f4C, p->f12C);
+            q = p->f4C;
+            q->f4 &= 0xFFFF7FFF;
+            q->f10 = q->f14 = p->f12C;
+            q->f18 = 0;
             p->f130 |= 2;
             p->f140 = 0x18;
             break;
         }
+        }
     } else if (lbl_801A8C34[10] & 0x400) {
         switch (p->f134) {
-        case 4:
+        case 4: {
+            SelB *q;
             fn_8008F00C();
             fn_8008F5E8(0x203, tbl->charOrder[FLD(rt, 0x16, s16)], 0, 0);
             fn_8008F5E8(0x200, tbl->charOrder[FLD(rt, 0x16, s16)], 0, 0);
-            startItemAnim(p->f38, p->f128);
-            p->f140 = 6;
-            break;
-        case 7:
-            fn_8008F5E8(0x303, -1, 0x7F00, 0);
-            fn_8008F5E8(0x300, tbl->voices[FLD(rt, 0x18, s16)][FLD(rt, 0x1A, s16)], 0x7F00, 0);
-            startItemAnim(p->f44, p->f128);
+            q = p->f38;
+            q->f4 &= 0xFFFF7FFF;
+            q->f10 = q->f14 = p->f128;
+            q->f18 = 0;
             p->f140 = 6;
             break;
         }
+        case 7: {
+            SelB *q;
+            s32 chara;
+            s32 voice;
+            fn_8008F5E8(0x303, -1, 0x7F00, 0);
+            chara = FLD(rt, 0x18, s16);
+            voice = FLD(rt, 0x1A, s16);
+            fn_8008F5E8(0x300, tbl->voices[chara][voice], 0x7F00, 0);
+            q = p->f44;
+            q->f4 &= 0xFFFF7FFF;
+            q->f10 = q->f14 = p->f128;
+            q->f18 = 0;
+            p->f140 = 6;
+            break;
+        }
+        }
     } else if (lbl_801A8C34[10] & 0x800) {
         switch (p->f134) {
-        default:
+        case 3:
             break;
         case 4:
             fn_8008F00C();
