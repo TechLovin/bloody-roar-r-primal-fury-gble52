@@ -445,13 +445,11 @@ static inline void camPan(Camera430E8 *cam, f32 x, f32 y) {
     CamVec right;
     CamVec up;
     f32 height; /* of the view at the point looked at */
-    f32 dist;
     f32 scale;
     if (0.0f != x || 0.0f != y) {
         camGetRight(cam, &right);
         fn_80042988((s32)cam, &up);
-        dist = camGetDistance(cam);
-        height = 2.0f * (dist * tanf(camDegToRad(0.0054931640625f * (f32)(cam->fov / 2)) * 0.5f));
+        height = 2.0f * (camGetDistance(cam) * tanf(camDegToRad(0.0054931640625f * (f32)(cam->fov / 2)) * 0.5f));
         scale = 0.03f * height;
         PSVECScale(&right, &right, scale * -x);
         PSVECScale(&up, &up, scale * y);
@@ -467,7 +465,15 @@ void fn_800430E8(Camera430E8 *cam) {
     void fn_80042B80(s32, f32, f32);
 
     if (!(cam->flags & 0x20)) {
-        camZoom(cam, CAM_PADS[1].stickY);
+        if (0.0f != CAM_PADS[1].stickY) {
+            cam->fov += (s32)(182.04444885253906f * (0.5f * -CAM_PADS[1].stickY)) * 2;
+            if (cam->fov < 0x444) {
+                cam->fov = 0x444;
+            }
+            if (cam->fov > 0xE38E) {
+                cam->fov = 0xE38E;
+            }
+        }
     } else {
         f32 x, y;
         u32 buttons;
