@@ -21,21 +21,21 @@ extern u32 HSD_Rand();
 /* Length of segment i, measured the first time it is needed. */
 static inline f32 segLen_E61FC(FxSegA *a, s32 i) {
     f32 v[6];
-    f32 *p;
-    f32 *q;
     f32 l = a->lens[i];
     if (0.0f != l) {
         return l;
+    } else {
+        f32 *p = a->nodes[i];
+        f32 *q;
+        v[0] = p[3]; v[1] = p[7]; v[2] = p[11];
+        q = a->nodes[i + 1];
+        v[3] = q[3]; v[4] = q[7]; v[5] = q[11];
+        v[0] = v[3] - v[0];
+        v[1] = v[4] - v[1];
+        v[2] = v[5] - v[2];
+        l = PSVECMag(v);
+        a->lens[i] = l;
     }
-    p = a->nodes[i];
-    v[0] = p[3]; v[1] = p[7]; v[2] = p[11];
-    q = a->nodes[i + 1];
-    v[3] = q[3]; v[4] = q[7]; v[5] = q[11];
-    v[0] = v[3] - v[0];
-    v[1] = v[4] - v[1];
-    v[2] = v[5] - v[2];
-    l = PSVECMag(v);
-    a->lens[i] = l;
     return l;
 }
 
@@ -1202,14 +1202,14 @@ void fn_800E5F70(E5Owner *arg0) {
 }
 
 void fn_800E61FC(FxSegA *a, FxSegB *b) {
+    f32 len, rest, step, total, moved, acc, lim, rem, max, min;
+    s32 idx, prev, n;
+
     switch (b->unk2) {
     case 0:
         b->unk2 = 1;
         /* fallthrough */
-    case 1: {
-        f32 len, rest, step, total, moved, acc, lim, rem, max, min;
-        s32 idx, prev, n;
-
+    case 1:
         len = segLen_E61FC(a, b->unk1C);
         rest = (len > b->unk18) ? len - b->unk18 : 0.0f;
         if (a->flags & 0x40000) {
@@ -1248,12 +1248,12 @@ void fn_800E61FC(FxSegA *a, FxSegB *b) {
         }
         rem = lim;
         while (acc > lim) {
-            f32 dist, pos, seg;
+            f32 dist, seg;
 
             n = b->unk38[idx];
-            pos = b->unk20[idx];
+            dist = b->unk20[idx];
             seg = segLen_E61FC(a, n);
-            dist = pos + lim;
+            dist += lim;
             if (dist > seg) {
                 while (dist > seg) {
                     n++;
@@ -1302,7 +1302,6 @@ void fn_800E61FC(FxSegA *a, FxSegB *b) {
         }
         b->unk2C = acc;
         break;
-    }
     case 2:
         b->unk2 = 0xF0;
         b->unk34 = b->unk30 / a->unk4A;
