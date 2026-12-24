@@ -1613,8 +1613,6 @@ void HSD_JObjSetCurrent(void *arg0) {
     char *base = lbl_801A6608;
     HSD_Obj *jobj = arg0;
     HSD_Obj *o;
-    u16 *iref;
-    u16 count;
 
     if (jobj != NULL) {
         jobj->ref_count++;
@@ -1623,18 +1621,16 @@ void HSD_JObjSetCurrent(void *arg0) {
         }
     }
     if ((o = lbl_801FFF3C) != NULL) {
-        if (ref_DEC(&o->ref_count)) {
-            iref = &o->ref_count_individual;
-            count = *iref;
-            if (count - 1 < 0) {
+        if (ref_DEC(o)) {
+            if (M2C_FIELD(o, u16 *, 6) - 1 < 0) {
                 hsdDelete(o);
             } else {
-                *iref = count + 1;
-                if (*iref == 0) {
+                M2C_FIELD(o, u16 *, 6) += 1;
+                if (M2C_FIELD(o, u16 *, 6) == 0) {
                     __assert(base + 0x1E0, 0x9E, base + 0x214);
                 }
                 o->class_info->release_child(o);
-                if (iref_DEC(iref)) {
+                if (iref_DEC(o)) {
                     hsdDelete(o);
                 }
             }
