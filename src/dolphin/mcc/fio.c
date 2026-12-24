@@ -724,7 +724,7 @@ s32 fioPacketResultRead(s32 arg0, u32 arg1) {
     extern s32 lbl_801FFC20;
     extern s32 lbl_801FFC24;
     extern s32 lbl_801FFC2C;
-    extern s32 lbl_801FFC30;
+    extern volatile u32 lbl_801FFC30;
     extern u8 lbl_801FFC34;
     extern void fioMccChannelEvent(void);
     extern s32 MCCRead(s32, s32, s32, s32, s32);
@@ -755,7 +755,7 @@ s32 fioPacketResultRead(s32 arg0, u32 arg1) {
     u8 e;
 
     if (rem != 0) {
-        while ((u32)lbl_801FFC30 != 0x20) {
+        while (lbl_801FFC30 != 0x20) {
         }
         MCCRead(q, 0, p, rem, 0);
         p += rem;
