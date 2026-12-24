@@ -1434,15 +1434,6 @@ typedef struct { void **vt; u32 flags; N8013EFDC *list; B8013EFDC *blk; s32 x10;
 typedef struct CpySrc { struct CpySrc *child; s32 f4; f32 f8; u8 c, d, e, padF; s32 f10; } CpySrc;
 typedef struct CpyDst { struct CpyDst *child; s32 pad4; s32 f8; s32 fC; u8 f10; u8 pad11[2]; u8 f13, f14, f15; u8 pad16[2]; s16 f18; } CpyDst;
 extern void *fn_801467B4(void);
-static inline void CpyFields(CpyDst *d, CpySrc *s) {
-    d->f18 = (s16)s->f8;
-    d->f13 = s->c;
-    d->f14 = s->d;
-    d->f15 = s->e;
-    d->f8 = s->f10;
-    d->fC = s->f4;
-    d->f10 = 0;
-}
 typedef struct { u8 pad0[4]; u16 w; u16 h; } Fn171450Src;
 typedef struct {
     u8 pad0[8];
@@ -8697,32 +8688,20 @@ void fn_80146638(void *arg0, s32 arg1, s32 arg2, f32 farg0) {
 #pragma dont_inline on
 CpyDst *fn_801466A8(CpySrc *src) {
     CpyDst *dst;
-    CpyDst *child;
-    CpySrc *sc;
     if (src != NULL) {
+        CpySrc *sc;
+        CpyDst *child;
         dst = fn_801467B4();
         sc = src->child;
         if (sc != NULL) {
             child = fn_801467B4();
             child->child = fn_801466A8(sc->child);
-            child->f18 = (s16)sc->f8;
-            child->f13 = sc->c;
-            child->f14 = sc->d;
-            child->f15 = sc->e;
-            child->f8 = sc->f10;
-            child->fC = sc->f4;
-            child->f10 = 0;
+            CpyFields(child, sc);
         } else {
             child = NULL;
         }
         dst->child = child;
-        dst->f18 = (s16)src->f8;
-        dst->f13 = src->c;
-        dst->f14 = src->d;
-        dst->f15 = src->e;
-        dst->f8 = src->f10;
-        dst->fC = src->f4;
-        dst->f10 = 0;
+        CpyFields(dst, src);
         return dst;
     }
     return NULL;
@@ -17712,7 +17691,7 @@ void fn_8015B5F8(s32 *arg0, u8 arg1) {
         if (arg0[2] == 0 && arg0[5] == 0) {
             s32 i;
             for (i = 0; i < 4; i++) {
-                s32 *p = arg0 + i * 2;
+                s32 *p = (s32 *)((u8 *)arg0 + (i << 3));
                 fn_8015B5F8((s32 *)p[10], *(u8 *)((u8 *)p + 0x25));
                 fn_8015B5F8((s32 *)p[18], *(u8 *)((u8 *)p + 0x45));
             }
@@ -21246,8 +21225,8 @@ void fn_801643D8(Key801643D8 *p, f32 x0, f32 y0, f32 x1, f32 y1) {
             *(volatile u8 *)0xCC008000 = c.g;
             *(volatile u8 *)0xCC008000 = c.b;
             *(volatile u8 *)0xCC008000 = c.a;
-            x = (f32)((f64)t * (f64)dx + (f64)x0);
-            y = (f32)((f64)t * (f64)dy + (f64)y0);
+            x = t * (f64)dx + x0;
+            y = t * (f64)dy + y0;
             *(volatile f32 *)0xCC008000 = x;
             *(volatile f32 *)0xCC008000 = y;
             *(volatile u8 *)0xCC008000 = c.r;
