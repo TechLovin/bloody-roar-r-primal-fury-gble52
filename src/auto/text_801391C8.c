@@ -580,11 +580,12 @@ extern void fn_80119668(int, int, int);
 extern f32 lbl_801FF3D8;
 extern f32 lbl_801FF3DC;
 extern u8 lbl_801A7DD0[][13];
+typedef union { u8 u8; u16 u16; u32 u32; f32 f32; } GXWGPipeF;
+extern volatile GXWGPipeF GXWGFifoF : 0xCC008000;
 #define GXPos163_(X, Y) do { f32 _px = (X); f32 _py = (Y); \
-    *(volatile f32 *)0xCC008000 = _px; *(volatile f32 *)0xCC008000 = _py; } while (0)
+    GXWGFifoF.f32 = _px; GXWGFifoF.f32 = _py; } while (0)
 #define GXCol163_(R, G, B, A) do { u8 _r, _g, _b, _a; _a = (A); _b = (B); _g = (G); _r = (R); \
-    *(volatile u8 *)0xCC008000 = _r; *(volatile u8 *)0xCC008000 = _g; \
-    *(volatile u8 *)0xCC008000 = _b; *(volatile u8 *)0xCC008000 = _a; } while (0)
+    GXWGFifoF.u8 = _r; GXWGFifoF.u8 = _g; GXWGFifoF.u8 = _b; GXWGFifoF.u8 = _a; } while (0)
 typedef struct V3_148 { f32 x, y, z; } V3_148;
 typedef struct RcObj636FC { void **vtbl; u16 cnt; } RcObj636FC;
 static inline int dec_ref_801636FC(RcObj636FC *o) {
