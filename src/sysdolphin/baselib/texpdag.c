@@ -347,20 +347,14 @@ void HSD_TExpSchedule(s32 n, u8 *grps, u8 **out, u8 *outb) {
     }
 }
 
-s32 SimplifySrc(s32 arg0) {
-    s32 ret;
-    Slot5 *s;
-    u8 v;
+s32 SimplifySrc(Hold5 *self) {
+    s32 ret = 0;
     s32 i;
-    Hold5 *p;
-    Hold5 *self = (Hold5 *)arg0;
-    ret = 0;
-    i = 0;
-    p = self;
-    for (; i < 4; i++, p = (Hold5 *)((u8 *)p + 8)) {
-        if (p->a[0].st == 1) {
-            s = p->a[0].ptr;
-            v = p->a[0].b;
+
+    for (i = 0; i < 4; i++) {
+        if (self->a[i].st == 1) {
+            Slot5 *s = self->a[i].ptr;
+            u8 v = self->a[i].b;
             if (HSD_TExpSimplify((s32)s) != 0) {
                 ret = 1;
             }
@@ -368,15 +362,15 @@ s32 SimplifySrc(s32 arg0) {
                 switch (s->f0D) {
                 case 0xFF:
                     HSD_TExpUnref((s32 *)s, v);
+                    self->a[i] = *(Pair *)&lbl_801FF3A0;
                     ret = 1;
-                    p->a[0] = *(Pair *)&lbl_801FF3A0;
                     break;
                 case 0:
                     if (s->f25 == 7 && s->f2D == 7 && s->f0F == 0 && s->f10 == 0) {
                         switch (s->tA.st) {
                         case 5:
-                            p->a[0] = s->tA;
-                            HSD_TExpRef(p->a[0].ptr, p->a[0].b);
+                            self->a[i] = s->tA;
+                            HSD_TExpRef(self->a[i].ptr, self->a[i].b);
                             HSD_TExpUnref((s32 *)s, v);
                             ret = 1;
                             break;
@@ -384,15 +378,15 @@ s32 SimplifySrc(s32 arg0) {
                             if (i == 3 && s->f0E != 0 && s->f11 == 1) {
                                 break;
                             }
-                            p->a[0] = s->tA;
-                            HSD_TExpRef(p->a[0].ptr, p->a[0].b);
+                            self->a[i] = s->tA;
+                            HSD_TExpRef(self->a[i].ptr, self->a[i].b);
                             HSD_TExpUnref((s32 *)s, v);
                             ret = 1;
                             break;
                         case 2:
                             if ((self->f64 == 0 || self->f64 == s->f64)
                                 && (self->f1E == 0xFF || s->f1E == 0xFF || self->f1E == s->f1E)) {
-                                p->a[0] = s->tA;
+                                self->a[i] = s->tA;
                                 self->f64 = s->f64;
                                 if (self->f1E == 0xFF) {
                                     self->f1E = s->f1E;
@@ -404,7 +398,7 @@ s32 SimplifySrc(s32 arg0) {
                         case 3:
                             if ((self->f68 == 0xFF || self->f68 == s->f68)
                                 && (self->f1F == 0xFF || s->f1F == 0xFF || self->f1F == s->f1F)) {
-                                p->a[0] = s->tA;
+                                self->a[i] = s->tA;
                                 self->f68 = s->f68;
                                 if (self->f1F == 0xFF) {
                                     self->f1F = s->f1F;
@@ -421,8 +415,8 @@ s32 SimplifySrc(s32 arg0) {
                 switch (s->f19) {
                 case 0xFF:
                     HSD_TExpUnref((s32 *)s, v);
+                    self->a[i] = *(Pair *)&lbl_801FF3A0;
                     ret = 1;
-                    p->a[0] = *(Pair *)&lbl_801FF3A0;
                     break;
                 case 0:
                     break;
@@ -430,40 +424,38 @@ s32 SimplifySrc(s32 arg0) {
             }
         }
     }
-    i = 0;
-    p = self;
-    for (; i < 4; i++, p = (Hold5 *)((u8 *)p + 8)) {
-        if (p->b[0].st == 1) {
-            s = p->b[0].ptr;
-            v = p->b[0].b;
+    for (i = 0; i < 4; i++) {
+        if (self->b[i].st == 1) {
+            Slot5 *s = self->b[i].ptr;
+            u8 v = self->b[i].b;
             HSD_TExpSimplify((s32)s);
             switch (s->f19) {
             case 0xFF:
                 HSD_TExpUnref((s32 *)s, v);
+                self->b[i] = *(Pair *)&lbl_801FF3A0;
                 ret = 1;
-                p->b[0] = *(Pair *)&lbl_801FF3A0;
                 break;
             case 0:
                 if (s->f45 == 7 && s->f4D == 7 && s->f1B == 0 && s->f1C == 0) {
                     switch (s->tB.st) {
                     case 5:
-                        p->b[0] = s->tB;
-                        HSD_TExpRef(p->b[0].ptr, p->b[0].b);
+                        self->b[i] = s->tB;
+                        HSD_TExpRef(self->b[i].ptr, self->b[i].b);
                         HSD_TExpUnref((s32 *)s, v);
                         ret = 1;
-                        break;
+                        /* fallthrough */
                     case 1:
                         if (i == 3 && s->f1A != 0 && s->f1D == 1) {
                             break;
                         }
-                        p->b[0] = s->tB;
-                        HSD_TExpRef(p->b[0].ptr, p->b[0].b);
+                        self->b[i] = s->tB;
+                        HSD_TExpRef(self->b[i].ptr, self->b[i].b);
                         HSD_TExpUnref((s32 *)s, v);
                         ret = 1;
                         break;
                     case 2:
                         if (self->f64 == 0 || self->f64 == s->f64) {
-                            p->b[0] = s->tB;
+                            self->b[i] = s->tB;
                             self->f64 = s->f64;
                             HSD_TExpUnref((s32 *)s, v);
                             ret = 1;
@@ -471,7 +463,7 @@ s32 SimplifySrc(s32 arg0) {
                         break;
                     case 3:
                         if (self->f68 == 0xFF || self->f68 == s->f68) {
-                            p->b[0] = s->tB;
+                            self->b[i] = s->tB;
                             self->f68 = s->f68;
                             HSD_TExpUnref((s32 *)s, v);
                             ret = 1;
