@@ -42,7 +42,7 @@ decomp.wtf helper agents edit `src/` and commit straight to `main`, often severa
 
 | .text range | Content | Compiler | Evidence |
 |---|---|---|---|
-| `0x80006680–0x800EBEF4` | game (Hudson/Eighting), one 1,800-function unit; `main` is at `0x8005A7A4` | GC/1.2.5 | same epilogue mix as GDL's 1.2.5 game code (80% / 20%); the only assert-carrying file names are in §5 S3 |
+| `0x80006680–0x800EBEF4` | game (Hudson/Eighting), 72 units listed in `docs/game_files.tsv`; `main` is at `0x8005A7A4` | GC/1.2.5 | same epilogue mix as GDL's 1.2.5 game code (80% / 20%); assert strings name eight of the files (§5 S3) |
 | `0x800EBEF4–0x800F06AC` | Metrowerks runtime and MSL: `src/Runtime*`, `src/MSL` | GC/1.2.5, `cflags_runtime` | functions identical to GDL's |
 | `0x800F06AC–0x800F10D0` | MSL float math: `powf` and tables (`GUESS`), `src/auto/text_800F06AC.c` | GC/1.2.5 | between `trigf.c` and MetroTRK |
 | `0x800F10D0–0x800F5998` | MetroTRK: `src/TRK_MINNOW_DOLPHIN` | GC/1.1p1, `cflags_trk` | functions identical to GDL's |
@@ -52,7 +52,7 @@ decomp.wtf helper agents edit `src/` and commit straight to `main`, often severa
 | `0x801391C8–0x80170798` | HAL sysdolphin (`HSD_*`), as in Super Smash Bros. Melee | GC/1.2.5 likely | assert file names (`jobj.c`, `gobjproc.c`, ...); mixed epilogues rule out 1.2.5n |
 | `0x80170798–0x80178840` | rest of sysdolphin (`pslist.c` at `0x80170B7C`), then unidentified code | open | assert string |
 
-`configure.py` has one library per row above; the game and sysdolphin still share the `game` library (GC/1.2.5, `cflags_base`).
+`configure.py` has one library per row above; the game and sysdolphin units share the `game` library (GC/1.2.5, `cflags_base`).
 
 `docs/library_functions.tsv` maps 1,152 functions to library names and files. Column `evidence`:
 - `code`: same instructions as a matched GDL function, relocations ignored. These are imported now.
@@ -101,7 +101,7 @@ After about four compiles without improvement, release the function with a note:
 |---|---|---|
 | S1 | Library compilers | done 2026-12-24 for runtime, MSL, MetroTRK, SDK and sound driver; open: sysdolphin and the code after it |
 | S2 | Import libraries | done 2026-12-24 for all `code` rows. Open: the units in `src/auto/` between `0x800EBEF4` and `0x8011EB90` (below) |
-| S3 | Split the game and sysdolphin | no unit spans several original files |
+| S3 | Split the game and sysdolphin | game done 2026-12-24 as far as the evidence goes (below); open: sysdolphin, `src/auto/text_801391C8.c` |
 | S4 | Leave `src/auto/` | every unit has a path from §6 |
 
 **S1/S2 result.** 2,456 → 2,985 functions and 491,884 → 626,212 bytes matched; 289 of 438 units linked from source. 1.2.5n was chosen because all 451 framed SDK functions checked have its `mtlr`/`addi r1` order.
@@ -120,6 +120,13 @@ After about four compiles without improvement, release the function with a note:
 To link a finished unit: `Matching` in `configure.py`, then `ninja` must print `OK`. An imported file may hold functions this game lacks; the linker drops them.
 
 **Sound driver boundaries.** Units that load the same `.sdata2` constant belong to one file, for example `text_8012DEF4`/`8012E234`, `8012E324`/`8012E614`, `80132C10`/`80132CD4`/`801330B0`. Those units match but cannot link until they are merged and given their `.sdata2` range.
+
+**S3 result, game.** `text_80006680.c` became 72 units. The constant pools require at least 71 boundaries and nothing contradicts them. `docs/game_files.tsv` has one row per unit; `start_choices` is how many start positions the evidence allows (1 = exact, `earliest_start`/`latest_start` give the range). Only 7 of the 71 starts are exact; the others were placed where the fewest shared variables and local calls cross.
+- Move a boundary, or split further, when new evidence says so: change `splits.txt` (with its `.sdata2` range), the source and the table together. A unit may still hold more than one original file.
+- Named by asserts: `src/game/` `gl_tex.c`, `gl_shad.c`, `ochi_put.c`, `d_put.c`, `mc_main.c`, `saho_par.c`, `eft_main.c`, `exhvqm4read.c`. The rest are `src/auto/text_<start>.c`.
+- Each unit has its `.sdata2` range. `.data`, `.sdata`, `.rodata` and `.bss` are not divided yet; a unit that emits its own jump table or strings needs its range before it can link.
+- `#pragma X reset` undoes only the last setting of X, not all of them. Settings leaked through the old file this way; removing them raised 91 functions.
+- `fn_80023E8C` is inlined into another unit (`text_8003D61C.c` has a copy, marked `GUESS`), so it probably came from a header.
 
 **S3 evidence for boundaries**, strongest first:
 1. Assert file names (`__FILE__`) and the functions using them. Game: `gl_tex.c`, `gl_shad.c` (`0x8001AF94`), `ochi_put.c`, `d_put.c` (`0x800A497C`), `mc_main.c` (`0x800C5158`), `saho_par.c`, `eft_main.c` (`0x800C9E4C`), `exhvqm4read.c` (`0x800EB2C0`). sysdolphin has 40.
@@ -173,7 +180,7 @@ grep -rhoE '\blbl_[0-9A-F]{8}\b' src | sort -u | wc -l
 grep -rn GUESS src | wc -l
 ls src/auto | wc -l
 ```
-After the library import, 2026-12-24: 9,129 externs, 1,971 pragma lines by the command above (1,214 of them came with the MetroTRK source; `src/auto` has 717), 1,716 `M2C_*` uses, 0 `GUESS`, 288 units in `src/auto`; 2,985 of 3,938 functions and 41.1% of code matched, 12.4% linked. Left: 610 game functions, 195 sysdolphin and later, 101 sound driver, 47 in the library range.
+After the game split, 2026-12-24: 10,151 externs (each new unit repeats the ones it needs), 1,717 pragma lines by the command above (1,214 of them came with the MetroTRK source), 1,724 `M2C_*` uses, 1 `GUESS`, 351 units in `src/auto`; 2,987 of 3,938 functions and 41.1% of code matched, 12.4% linked (289 of 508 units). Left: 609 game functions, 195 sysdolphin and later, 101 sound driver, 46 in the library range.
 
 ## 9. After 100%
 

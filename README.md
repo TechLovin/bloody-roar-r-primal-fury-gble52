@@ -7,7 +7,7 @@ for byte.
 
 ## Status
 
-In progress: 2985 of 3938 functions and 41.1% of the code matched on 2026-12-24. Units that do not fully match yet
+In progress: 2987 of 3938 functions and 41.1% of the code matched on 2026-12-24. Units that do not fully match yet
 are linked from the original object, so the rebuilt `main.dol` is identical even though the source is incomplete.
 
 ## Working on it

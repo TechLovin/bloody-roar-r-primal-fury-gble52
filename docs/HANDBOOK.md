@@ -24,12 +24,17 @@ Facts were measured on 24 December 2026 unless a date is given.
 
 ## 1. Where the project stands
 
-2985 of 3938 functions match, 41.1% of the bytes. 289 of 438 files are linked from source. The functions left are
+2987 of 3938 functions match, 41.1% of the bytes. 289 of 508 files are linked from source. The functions left are
 mostly the larger ones, and two thirds of them are in the game itself.
 
-The Dolphin SDK, C library, runtime and debugger stub have their own folders. Everything else sits in 288 files in
-`src/auto/`, cut where the tools could see a boundary, not where the original files
-began and ended. One file, `text_80006680.c`, holds nearly the whole game: about 1800 functions in 81,000 lines.
+The Dolphin SDK, C library, runtime and debugger stub have their own folders. The game was one file of 81,000 lines until
+24 December 2026; it is now 72 files. Eight have their original names and are in `src/game/`, the rest are in
+`src/auto/` under their start address. [`game_files.tsv`](game_files.tsv) lists them.
+
+The cuts come from the constants each file keeps for itself: when the same constant is stored twice, a new file has
+begun. That proves there are at least 72 files, but it usually narrows a boundary to a few functions rather than one
+exact spot, and it cannot rule out more files. The table says how certain each boundary is. sysdolphin is still one
+file, `src/auto/text_801391C8.c`.
 
 ## 2. Working on the project
 
@@ -102,8 +107,8 @@ instruction by instruction. Rows marked `size-run` are only candidates.
 ## 4. The plan
 
 1. **Give the libraries their own compiler settings.** Done, except sysdolphin.
-2. **Import the shared libraries from Gauntlet.** Done. 47 functions in that range are left; `AGENTS.md` lists them.
-3. **Split sysdolphin and the game into original files.** Error checks give file names and approximate positions.
+2. **Import the shared libraries from Gauntlet.** Done. 46 functions in that range are left; `AGENTS.md` lists them.
+3. **Split the game and sysdolphin into original files.** The game is done; sysdolphin is next. Error checks give file names and approximate positions.
    Each original file also has its own pool of constants, so a repeated constant marks a boundary.
 4. **Keep matching the game code,** now in files of sensible size with shared headers.
 5. **Clean up,** as Gauntlet did, once everything matches.
