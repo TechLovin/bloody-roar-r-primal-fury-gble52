@@ -305,7 +305,7 @@ typedef struct Glyph {
 } Glyph;
 
 static inline void drawGlyph(Glyph *glyph, S8Vec2 *uv) {
-    s32 i;
+    int i;
     for (i = 0; i < 4; i++) {
         GXPosition2s8_(glyph->pos[i].x, glyph->pos[i].y);
         GXColor1u32_(glyph->color);
@@ -4069,7 +4069,6 @@ void fn_800AD608(void *arg0, f32 *arg1) {
     f32 m[12];
     f32 trans[12];
     f32 sz;
-    s32 unused;
     f32 x0, y0, x1, y1;
 
     fn_800A497C(fn_800A5B60(obj->h26), obj->hi, ((u8 *)&obj->w28)[1], ((u8 *)&obj->w28)[2], ((u8 *)&obj->w28)[3]);
@@ -4104,20 +4103,18 @@ void fn_800AD608(void *arg0, f32 *arg1) {
             bill[9] = arg1[9];
         }
     }
-    if (0.0f != obj->scale) {
-        if (obj->h24 & 0xE) {
-            if (obj->h24 & 2) {
-                PSMTXRotRad(rot, 'x', 0.017453292f * -obj->scale);
-                PSMTXConcat(m, rot, m);
-            }
-            if (obj->h24 & 4) {
-                PSMTXRotRad(rot, 'y', 0.017453292f * -obj->scale);
-                PSMTXConcat(m, rot, m);
-            }
-            if (obj->h24 & 8) {
-                PSMTXRotRad(rot, 'z', 0.017453292f * -obj->scale);
-                PSMTXConcat(m, rot, m);
-            }
+    if (obj->scale && (obj->h24 & 0xE)) {
+        if (obj->h24 & 2) {
+            PSMTXRotRad(rot, 'x', 0.017453292f * -obj->scale);
+            PSMTXConcat(m, rot, m);
+        }
+        if (obj->h24 & 4) {
+            PSMTXRotRad(rot, 'y', 0.017453292f * -obj->scale);
+            PSMTXConcat(m, rot, m);
+        }
+        if (obj->h24 & 8) {
+            PSMTXRotRad(rot, 'z', 0.017453292f * -obj->scale);
+            PSMTXConcat(m, rot, m);
         }
     }
     PSMTXConcat(bill, m, m);
@@ -4158,7 +4155,7 @@ void fn_800AD608(void *arg0, f32 *arg1) {
             s3 *= obj->uv[0];
             t3 *= obj->uv[1];
         }
-    } else if ((obj->flags & 0x10) && obj->uv != NULL) {
+    } else if ((obj->h24 & 0x10) && obj->uv != NULL) {
         s0 = obj->uv[0];
         t0 = obj->uv[1];
         s1 = obj->uv[2];
@@ -5096,7 +5093,7 @@ void fn_800AFFC8(u8 *a0, u8 *s, s32 arg2) {
     extern u8 *lbl_801FF71C;
     extern s32 lbl_801FF724;
     extern s32 lbl_801FF750;
-    extern s8 lbl_801FECEC[8];
+    extern S8Vec2 lbl_801FECEC[4];
     extern void GXSetCurrentMtx(s32);
     extern void HSD_CObjGetViewingMtx(s32, void *);
     extern f32 fn_800B0598(u8 *, s8, s8, u32, f32 *);
@@ -5109,18 +5106,18 @@ void fn_800AFFC8(u8 *a0, u8 *s, s32 arg2) {
     extern void DCFlushRange(void *, u32);
     extern void *memset(void *, s32, u32);
     u8 first;
-    s8 *tex;
+    S8Vec2 *tex;
     s32 width;
     f32 m[3][4];
     f32 size[2];
     s32 image;
     s32 x;
     s32 y;
-    s8 uv[8];
+    S8Vec2 uv[4];
     f32 ratio;
     s16 adv;
-    GlyphQuad *quad;
-    s8 *fullUv;
+    Glyph *glyph;
+    S8Vec2 *fullUv;
     u8 ch;
 
     if (lbl_801FF718 != NULL) {
@@ -5162,24 +5159,24 @@ void fn_800AFFC8(u8 *a0, u8 *s, s32 arg2) {
                     v = 128.0f * ((f32)y / (f32)*(u16 *)(lbl_801FF718 + 0x20));
                     w = 128.0f * ((f32)*(u16 *)(lbl_801FF718 + 0x10) / (f32)*(u16 *)(lbl_801FF718 + 0x1E));
                     h = 128.0f * ((f32)*(u16 *)(lbl_801FF718 + 0x12) / (f32)*(u16 *)(lbl_801FF718 + 0x20));
-                    uv[0] = u;
-                    uv[1] = v;
-                    uv[2] = u + w;
-                    uv[3] = v;
-                    uv[4] = u + w;
-                    uv[5] = v + h;
-                    uv[6] = u;
-                    uv[7] = v + h;
+                    uv[0].x = u;
+                    uv[0].y = v;
+                    uv[1].x = u + w;
+                    uv[1].y = v;
+                    uv[2].x = u + w;
+                    uv[2].y = v + h;
+                    uv[3].x = u;
+                    uv[3].y = v + h;
                     fn_800AFE8C(image, 0);
                     tex = uv;
                 }
-                quad = *(GlyphQuad **)(a0 + 0x20);
+                glyph = *(Glyph **)(a0 + 0x20);
                 GXBegin(0x80, 0, 4);
                 fullUv = lbl_801FECEC;
                 if (lbl_801FF714 & 0xF) {
-                    drawGlyphQuad(quad, fullUv);
+                    drawGlyph(glyph, fullUv);
                 } else {
-                    drawGlyphQuad(quad, tex);
+                    drawGlyph(glyph, tex);
                 }
                 if (*(u32 *)(a0 + 8) & 1) {
                     adv = (f32)width * ratio;
