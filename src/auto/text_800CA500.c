@@ -53,6 +53,33 @@ static inline void push_free(s32 **head, s32 *n) {
     *head = n;
 }
 
+/* state of one effect script; names are a GUESS from fn_800CBF98 */
+typedef struct FxScript {
+    u8 pad00[0x40];
+    u32 *loopStart;
+    s32 loopCount;
+    s32 repeat;
+    u8 pad4C[4];
+    u32 *pc;
+    u8 pad54[4];
+    s32 cmp;
+    s32 value;
+    s32 wait;
+    u32 *handler;
+} FxScript;
+typedef struct FxLink { u8 pad00[0x2C]; s32 gobj; } FxLink;
+typedef struct FxModel { s32 unk0; FxLink *link; } FxModel;
+typedef struct FxOwner {
+    s32 unk0;
+    s32 state;
+    u8 pad08[8];
+    FxScript *scripts[8];
+    s32 scriptCount;
+    FxModel *models[8];
+    s32 modelCount;
+} FxOwner;
+typedef u32 *(*FxOp)(FxOwner *, FxScript *, u32 *);
+
 extern s32 fn_80017E34(void *, s32, s32 *);
 typedef struct LstHead { s32 pad0; s32 pad4; struct LstNode *list; struct LstEnt *res; s32 cnt; } LstHead;
 typedef struct LstNode { struct LstEnt *ent; s32 pad4; struct LstNode *next; } LstNode;
@@ -2027,10 +2054,13 @@ u32 *fn_800D80D4(u8 *arg0, u8 *arg1, u32 *arg2) {
     s32 *a;
     s32 *b;
     u32 *r;
+    u32 kind;
     D8Hit *hit;
     D4Vec *v;
+    D4Vec *w;
 
-    switch ((arg2[0] >> 16) & 0xFF) {
+    kind = (arg2[0] >> 16) & 0xFF;
+    switch (kind) {
     case 0: {
         s32 i, end;
         s32 n;
@@ -2071,7 +2101,6 @@ u32 *fn_800D80D4(u8 *arg0, u8 *arg1, u32 *arg2) {
         if (fn_80017D7C((s32 *)hit, r[1], r[2], (LstHead *)(lbl_801AA480 + r[3] * 0x18)) != NULL) {
             f32 dist = fn_800176BC((LstHead *)(lbl_801AA480 + r[3] * 0x18));
             u8 *o = *(u8 **)(lbl_801A8D78 + 0x864);
-            D4Vec *w;
             D4Vec dir;
             D4Vec pos;
             if (r[4] != 0 && !(*(u32 *)o & r[4])) {
@@ -2099,13 +2128,20 @@ u32 *fn_800D80D4(u8 *arg0, u8 *arg1, u32 *arg2) {
         s32 *d;
         D8Fighter *atk;
         D8Fighter *def;
+        u32 hittable;
+        u32 guard;
         s32 i;
         arg2 = fn_800CBD24(arg1, (u32 ***)&a, (u32 **)&b, arg2);
         arg2 = fn_800CBBE4((s32 *)arg1, &c, arg2);
         arg2 = fn_800CBBE4((s32 *)arg1, &d, arg2);
-        atk = (D8Fighter *)*d;
         def = (D8Fighter *)*c;
-        if (d8_is_hittable(atk) && !(def->flags12C & 0x1000)) {
+        atk = (D8Fighter *)*d;
+        hittable = 1;
+        if (!(atk->flags120 & 0x40000) && !d8_is_active(atk)) {
+            hittable = 0;
+        }
+        guard = def->flags12C & 0x1000;
+        if (hittable && !guard) {
             return arg2;
         }
         *(s32 *)(arg1 + 0x58) = 0;
@@ -2117,7 +2153,8 @@ u32 *fn_800D80D4(u8 *arg0, u8 *arg1, u32 *arg2) {
                 v = &mid;
                 d4_vec_middle(&face->min, &face->max, v);
                 fn_800324E0(atk->unk14C, (f32 *)&pos);
-                d4_vec_middle(&pos, v, (D4Vec *)a);
+                w = &pos;
+                d4_vec_middle(w, v, (D4Vec *)a);
                 fn_80006C5C((f32 *)b, -(def->other->unk1D0 + 0x4000), -(def->unk280 + 0x4000));
                 *(s32 *)(arg1 + 0x58) = 1;
                 break;
