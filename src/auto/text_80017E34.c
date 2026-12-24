@@ -597,7 +597,7 @@ s32 fn_80018E34(u8 *a, u8 *b, f32 *out) {
     f32 hit[4];
     f32 t[4];
     f32 u[4];
-    f32 r, dot, len;
+    f32 r, dot, len, k;
 
     if (!(ca->flags & 0x10000)) {
         r = ca->radius;
@@ -625,7 +625,7 @@ s32 fn_80018E34(u8 *a, u8 *b, f32 *out) {
     V3_98_copy((V3_98 *)d, (V3_98 *)&ca->end);
     PSMTXMultVec(ca->mtx, pa, pa);
     if (ca->flags & 0x10000000) {
-        V3_98_copy((V3_98 *)&ca->end, (V3_98 *)pa);
+        V3_98_copy(&ca->end, (V3_98 *)pa);
     } else if (ca->endMtx != NULL && !(ca->flags & 0x20000000)) {
         PSMTXMultVec(ca->endMtx, d, d);
     } else {
@@ -637,7 +637,7 @@ s32 fn_80018E34(u8 *a, u8 *b, f32 *out) {
         pb[1] = *(f32 *)(p + 0x1C);
         pb[2] = *(f32 *)(p + 0x2C);
     } else {
-        V3_98_copy((V3_98 *)pb, (V3_98 *)&cb->pos);
+        V3_98_copy((V3_98 *)pb, &cb->pos);
         PSMTXMultVec(cb->mtx, pb, pb);
     }
     V3_98_sub((V3_98 *)e, (V3_98 *)pb, (V3_98 *)d);
@@ -651,7 +651,7 @@ s32 fn_80018E34(u8 *a, u8 *b, f32 *out) {
         if (len <= r) {
             V3_98_scale_to((V3_98 *)out, (V3_98 *)e, -1.0f);
         } else {
-            if (V3_98_is_zero((V3_98 *)d)) {
+            if (d[0] == 0.0f && d[1] == 0.0f && d[2] == 0.0f) {
                 return 0;
             }
             dot = V3_98_dot((V3_98 *)e, (V3_98 *)d);
@@ -659,7 +659,8 @@ s32 fn_80018E34(u8 *a, u8 *b, f32 *out) {
             if (!(0.0f < dot) || !(dot < len)) {
                 return 0;
             }
-            V3_98_scale_to((V3_98 *)hit, (V3_98 *)d, dot / len);
+            k = dot / len;
+            V3_98_scale_to((V3_98 *)hit, (V3_98 *)d, k);
             V3_98_add((V3_98 *)hit, (V3_98 *)pa);
             V3_98_sub((V3_98 *)out, (V3_98 *)hit, (V3_98 *)pb);
             len = PSVECMag(out);
