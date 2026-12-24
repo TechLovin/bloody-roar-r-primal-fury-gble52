@@ -356,9 +356,6 @@ typedef struct GXFifoObjTmp {
 void GXInitFifoBase(GXFifoObjTmp *fifo, void *base, u32 size);
 void GXSetGPFifo(GXFifoObjTmp *fifo);
 void GXSetCPUFifo(GXFifoObjTmp *fifo);
-static u32 cpuFifoMask(u32 v) {
-    return v & 0x3FFFFFE0;
-}
 void __GXFifoInit(void);
 void __GXPEInit(void);
 void GXInitTlutRegion(s32 *arg0, s32 arg1, s32 arg2);
@@ -6388,7 +6385,7 @@ s32 __OSSyncSram(void) {
     return *(s32 *)(Scb_801CFE00 + 0x4C);
 }
 
-#pragma peephole reset
+#pragma peephole off
 s32 fn_800FC070(s32 arg0, s32 arg1, s32 arg2) {
     extern void DCInvalidateRange(void *, u32);
     extern s32 EXIDma(s32, u32, s32, s32, u32);
@@ -6414,7 +6411,6 @@ s32 fn_800FC070(s32 arg0, s32 arg1, s32 arg2) {
     EXIUnlock(0);
     return !err;
 }
-#pragma peephole reset
 s32 fn_800FC194(void) {
     extern s32 Scb_801CFE00[];
     extern s32 OSDisableInterrupts(void);
@@ -17337,20 +17333,19 @@ s32 fn_801137A0(void *arg0) {
     extern s32 lbl_801FEFA8;
     extern s32 fn_80112C9C(s32, void *, s32);
     extern void DCInvalidateRange(void *, u32);
-    s32 pad[2];
-    s32 ret;
+    struct { s32 a, b; s32 ret; } st;
     u8 *base = (u8 *)lbl_801D1120;
     u8 tries;
 
-    ret = 0;
+    st.ret = 0;
     if (lbl_801FEFA8 == 0) {
-        ret = 1;
+        st.ret = 1;
     } else {
         tries = 0;
-        while ((ret = fn_80112C9C(0x700, base + 0x1E0, 0x40)) != 1) {
+        while ((st.ret = fn_80112C9C(0x700, base + 0x1E0, 0x40)) != 1) {
             if ((u8)--tries == 0) break;
         }
-        if (ret != 0) {
+        if (st.ret != 0) {
             s32 *src;
             s32 *dst;
             u8 i;
@@ -17372,7 +17367,7 @@ s32 fn_801137A0(void *arg0) {
             fn_801139C0(0);
         }
     }
-    return ret;
+    return st.ret;
 }
 #pragma scheduling reset
 s32 fn_801138BC(u32 *arg0) {
@@ -19728,7 +19723,7 @@ void GXSetCPUFifo(GXFifoObjTmp *fifo) {
     if ((u32)fifo == (u32)lbl_801FFC64) {
         *(u32 *)((u8 *)__piReg + 0xC) = *(u32 *)((u8 *)fifo + 0) & 0x3FFFFFFF;
         *(u32 *)((u8 *)__piReg + 0x10) = *(u32 *)((u8 *)fifo + 4) & 0x3FFFFFFF;
-        *(u32 *)((u8 *)__piReg + 0x14) = (*(u32 *)((u8 *)fifo + 0x18) & 0x3FFFFFE0) & 0xFBFFFFFF;
+        *(u32 *)((u8 *)__piReg + 0x14) = cpuFifoMask(*(u32 *)((u8 *)fifo + 0x18)) & 0xFBFFFFFF;
         lbl_801FFC6C = 1;
         fn_801182EC(1, 1);
         fn_801182A0(1, 0);
@@ -19741,7 +19736,7 @@ void GXSetCPUFifo(GXFifoObjTmp *fifo) {
         fn_801182A0(0, 0);
         *(u32 *)((u8 *)__piReg + 0xC) = *(u32 *)((u8 *)fifo + 0) & 0x3FFFFFFF;
         *(u32 *)((u8 *)__piReg + 0x10) = *(u32 *)((u8 *)fifo + 4) & 0x3FFFFFFF;
-        *(u32 *)((u8 *)__piReg + 0x14) = (*(u32 *)((u8 *)fifo + 0x18) & 0x3FFFFFE0) & 0xFBFFFFFF;
+        *(u32 *)((u8 *)__piReg + 0x14) = cpuFifoMask(*(u32 *)((u8 *)fifo + 0x18)) & 0xFBFFFFFF;
     }
     __sync();
     OSRestoreInterrupts(en);
@@ -22432,20 +22427,19 @@ void fn_8011DD18(void *p, u32 arg1, s32 arg2) {
     }
 }
 #pragma fp_contract off
-void fn_8011DD9C(u32 arg0, f32 arg1, f32 arg2, f32 arg3, f32 arg4, f32 arg5, f32 arg6) {
-    f32 a, b, c, d, e, f, h;
+void fn_8011DD9C(s32 arg0, f32 arg1, f32 arg2, f32 arg3, f32 arg4, f32 arg5, f32 arg6) {
+    f32 a, b, c, d, e, f;
     if (arg0 == 0) {
         arg2 -= 0.5f;
     }
     a = arg3 * 0.5f;
     M2C_FIELD(gx, f32 *, 0x43C) = arg1;
-    h = arg4 * 0.5f;
     f = 16777215.0f * arg6;
     M2C_FIELD(gx, f32 *, 0x440) = arg2;
     c = -arg4 * 0.5f;
     d = 342.0f + (arg1 + a);
     M2C_FIELD(gx, f32 *, 0x444) = arg3;
-    e = 342.0f + (arg2 + h);
+    e = 342.0f + (arg2 + arg4 * 0.5f);
     b = f - 16777215.0f * arg5;
     M2C_FIELD(gx, f32 *, 0x448) = arg4;
     M2C_FIELD(gx, f32 *, 0x44C) = arg5;
