@@ -1012,32 +1012,37 @@ void fn_8009210C(s32 arg0, f32 farg0, f32 farg1) {
     }
 }
 
-#pragma push
-#pragma opt_common_subs off
 void fn_80092294(s32 arg0, f32 *arg1) {
     f32 t;
-    V3_92294 *dp;
-    V3_92294 b;
-    V3_92294 a;
-    V3_92294 d;
+    f32 *dp;
+    f32 b[3];
+    f32 a[3];
+    f32 d[3];
 
-    dp = &d;
-    HSD_CObjGetEyePosition(arg0, (f32 *)&a);
-    v3_sub_92294(dp, arg1 + 2, &a);
-    v3_scale_92294(dp, arg1[8]);
-    v3_add_92294(&a, dp);
-    HSD_CObjSetEyePosition(arg0, (f32 *)&a);
-    HSD_CObjGetInterest(arg0, (f32 *)&b);
-    v3_sub_92294(dp, arg1 + 5, &b);
-    v3_scale_92294(dp, arg1[8]);
-    v3_add_92294(&b, dp);
-    HSD_CObjSetInterest(arg0, (f32 *)&b);
+    dp = d;
+    HSD_CObjGetEyePosition(arg0, a);
+    dp[0] = arg1[2] - a[0];
+    dp[1] = arg1[3] - a[1];
+    dp[2] = arg1[4] - a[2];
+    vecScale_80092294(dp, arg1[8]);
+    a[0] += dp[0];
+    a[1] += dp[1];
+    a[2] += dp[2];
+    HSD_CObjSetEyePosition(arg0, a);
+    HSD_CObjGetInterest(arg0, b);
+    dp[0] = arg1[5] - b[0];
+    dp[1] = arg1[6] - b[1];
+    dp[2] = arg1[7] - b[2];
+    vecScale_80092294(dp, arg1[8]);
+    b[0] += dp[0];
+    b[1] += dp[1];
+    b[2] += dp[2];
+    HSD_CObjSetInterest(arg0, b);
     t = fn_801446C4(arg0);
     HSD_CObjSetRoll(arg0, arg1[8] * (arg1[10] - t) + t);
     t = HSD_CObjGetFov(arg0);
     HSD_CObjSetFov(arg0, arg1[8] * (arg1[9] - t) + t);
 }
-#pragma pop
 
 void fn_80092444(s32 arg0) {
     typedef struct { f32 x, y, z; } V3f;
