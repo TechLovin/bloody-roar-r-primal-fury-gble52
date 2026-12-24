@@ -346,6 +346,10 @@ static inline s32 roundToInt(f32 x) {
 
 #define fixedToPercent(v) roundToInt(100.0f * (f32)(s16)(v) / 256.0f)
 
+static inline s32 getAtkTouchLcm(u32 *entry) {
+    return fixedToPercent(entry[1]);
+}
+
 static inline u32 packAtkTouch(s32 a, s32 b) {
     return ((u16)a << 16) | (u16)((b << 8) / 100);
 }
@@ -377,6 +381,7 @@ void fn_80026758(u8 *arg0, s32 arg1, u32 *arg2) {
     extern int sprintf(char *, char *, ...);
     EditState *s;
     char buf[0x80];
+    s32 lcm;
     u8 *e;
     u32 orig;
     s32 sel;
@@ -389,7 +394,8 @@ void fn_80026758(u8 *arg0, s32 arg1, u32 *arg2) {
     s = &editState;
     if (stateIsSelected(s, arg0)) {
         a = (s16)(arg2[1] >> 16);
-        b = fixedToPercent(arg2[1]);
+        lcm = fixedToPercent(arg2[1]);
+        b = lcm;
         fn_800263C0();
         if (editState.fC & 0x30) {
             sprintf(buf, "anm_atktouch(%d,LCM(%d))\n", a, b);
@@ -403,10 +409,10 @@ void fn_80026758(u8 *arg0, s32 arg1, u32 *arg2) {
             }
         } else {
             a0 = a;
-            b0 = b;
+            b0 = lcm;
             sel = 0;
-            e = (u8 *)&editState + ((s32 (*)(u32 *))fn_80026218)(arg2);
-            orig = packAtkTouch(a, b);
+            e = editAddEntry(arg2);
+            orig = packAtkTouch(a, lcm);
             while (chk80029284(s, &lbl_801A8C34[10])) {
                 fn_8000885C(0x10, 0x60, 0);
                 fn_80008910(9.0f, 12.0f);
@@ -698,6 +704,7 @@ void fn_8002735C(u8 *arg0, void *arg1, u32 *arg2) {
 }
 
 void fn_80027820(u8 *arg0, void *arg1, u32 *arg2) {
+    extern s32 fn_80026218(u32);
     extern char lbl_8017D658[];
     extern char lbl_801FDEA8;
     extern char lbl_801FDEC0;
@@ -719,6 +726,7 @@ void fn_80027820(u8 *arg0, void *arg1, u32 *arg2) {
     s32 a0;
     s32 b0;
     s32 r;
+    s32 idx;
 
     s = &editState;
     f = lbl_8017D658;
@@ -775,8 +783,9 @@ void fn_80027820(u8 *arg0, void *arg1, u32 *arg2) {
             a0 = a;
             b0 = b;
             sel = 0;
-            e = editAddEntry(arg2);
+            idx = fn_80026218((u32)arg2);
             orig = packHalves(a, b);
+            e = (u8 *)&editState + idx;
             in10 = &lbl_801A8C34[10];
             while (chk80029284(s, in10)) {
                 fn_8000885C(0x10, 0x60, 0);
@@ -806,7 +815,7 @@ void fn_80027820(u8 *arg0, void *arg1, u32 *arg2) {
                         }
                     }
                     if (a0 == b0) {
-                        arg2[1] = (u16)a | (a << 16);
+                        arg2[1] = packSingleFrame(a);
                     } else {
                         arg2[1] = packHalves(a, b);
                     }
@@ -1756,12 +1765,14 @@ void fn_8002A130(s32 *arg0, u32 mask, u32 op, u32 *arg3) {
     extern void strcat(u8 *, char *);
     extern int sprintf(char *, char *, ...);
     extern void fn_800B1894(s32 *, s32, s32);
+    u32 *input;
     char *f;
     EditState *s;
     s32 sel;
     char buf[512];
     char origBuf[512];
     char out[512];
+    s32 pad[6];
     u8 *e;
     u32 *in10;
     s32 orig;
@@ -1842,15 +1853,22 @@ void fn_8002A130(s32 *arg0, u32 mask, u32 op, u32 *arg3) {
         sel = 0;
         orig = mask;
         e = editAddEntry(arg3);
-        in10 = &lbl_801A8C34[10];
+        input = lbl_801A8C34;
+        in10 = &input[10];
         while (chk80029284(s, in10)) {
             fn_8000885C(0x10, 0x60, 0);
             fn_80008910(lbl_80200420, lbl_80200424);
             fn_800088F4(0xFF, 0xFF, 0xFF, 0xFF);
-            if (lbl_801A8C34[8] & 8) {
-                cursorBack(&sel, 8, 32);
-            } else if (lbl_801A8C34[8] & 4) {
-                cursorForward(&sel, 8, 32);
+            if (input[8] & 8) {
+                sel -= 8;
+                if (sel < 0) {
+                    sel += 32;
+                }
+            } else if (input[8] & 4) {
+                sel += 8;
+                if (sel >= 32) {
+                    sel -= 32;
+                }
             } else {
                 fn_800B1894(&sel, 1, 32);
             }
