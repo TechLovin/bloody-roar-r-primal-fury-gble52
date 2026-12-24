@@ -1815,17 +1815,6 @@ static inline s32 getMCBproc(BitReader *r, s32 *proc, s32 *count) {
     return *proc;
 }
 
-static inline s32 getMCBtype(BitReader *r, s32 *type, s32 *count) {
-    if (*count == 0) {
-        s32 bit;
-        BITREADER_GETBIT(bit, r);
-        *type = lbl_8017B3E8[bit][*type];
-        decodeRun(r, count);
-    }
-    (*count)--;
-    return *type;
-}
-
 static inline void setMCTop(Fn176Plane *planes) {
     s32 i;
     for (i = 0; i < 3; i++) {
