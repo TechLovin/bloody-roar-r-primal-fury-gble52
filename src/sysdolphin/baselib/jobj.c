@@ -1407,20 +1407,16 @@ void HSD_JObjRemoveAll(Obj8014BCDC *p) {
 }
 
 void RecalcParentTrspBits(Nd *o) {
-    u32 t;
-    u32 f;
     while (o != NULL) {
         Nd *c;
         u32 m = 0x8FFFFFFF;
         for (c = o->child; c != NULL; c = c->next) {
-            t = c->flags;
-            m |= (t | (t << 10)) & 0x70000000;
+            m |= (c->flags | (c->flags << 10)) & 0x70000000;
         }
-        f = o->flags;
-        if ((f & ~m) == 0) {
+        if ((o->flags & ~m) == 0) {
             return;
         }
-        o->flags = f & m;
+        o->flags &= m;
         o = o->next;
     }
 }
