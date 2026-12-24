@@ -388,12 +388,12 @@ u32 fn_8000B8F8(s32 arg0, s32 arg1) {
     extern u32 fn_8000B9A4(s32, s32);
     extern u32 fn_8000C844(s32, s32);
     extern u32 fn_8000CEC0(s32, s32);
-    extern u32 fn_8000E5AC();
+    extern u32 fn_8000E5AC(s32, s32);
     extern char lbl_8017BA34[];
     extern s16 lbl_801FF4A0;
     u32 r;
 
-    r = fn_8000E5AC();
+    r = fn_8000E5AC(arg0, arg1);
     if (r != 0) {
         return r;
     }
