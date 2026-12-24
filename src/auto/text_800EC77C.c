@@ -110,6 +110,10 @@ static inline s32 __fpclass_inl(f64 x) {
     }
 }
 
+static inline s32 __isnan_inl(f64 x) {
+    return __fpclass_inl(x) == 1;
+}
+
 static inline s32 __init_check(void) {
     s32 r = 0;
     if (lbl_801FF910 == 0) {
@@ -186,13 +190,14 @@ void exit(void) {
 }
 
 #pragma ppc_unroll_speculative off
-#pragma ppc_unroll_speculative off
 void fn_800EC888(s16 *form, Fn800EE3A0Dec *d, f64 x) {
     s32 n;
     s32 exp10;
     s32 digits;
+    f64 *p;
+    int i;
     u8 *s;
-    s32 i;
+    u8 diagnostic[8];
     s32 precision = form[1];
 
     digits = precision;
@@ -217,7 +222,28 @@ void fn_800EC888(s16 *form, Fn800EE3A0Dec *d, f64 x) {
     }
     fn_800EFCA8(x, &n);
     exp10 = (n * 0x497E5) / 1000000;
-    x = __scale_pow10(x, exp10);
+    p = lbl_8017A320;
+    i = exp10;
+    if (i < 0) {
+        i = -i;
+        while (i != 0) {
+            if (i & 1) {
+                x *= *p;
+            }
+            i >>= 1;
+            p++;
+        }
+    } else if (i > 0) {
+        f64 f = 1.0;
+        while (i != 0) {
+            if (i & 1) {
+                f *= *p;
+            }
+            i >>= 1;
+            p++;
+        }
+        x /= f;
+    }
     while (x >= 1.0) {
         x *= 0.1;
         exp10++;
@@ -228,9 +254,9 @@ void fn_800EC888(s16 *form, Fn800EE3A0Dec *d, f64 x) {
     }
     s = d->sig.text;
     while (digits != 0) {
-        s32 chunk = digits;
         s32 v;
-        s32 j;
+        int j;
+        s32 chunk = digits;
         if (digits > 8) {
             chunk = 8;
         }
