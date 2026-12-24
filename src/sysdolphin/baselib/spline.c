@@ -1,4 +1,4 @@
-/* 0x801522FC-0x80152BD8. File name from function sizes that match Melee's sysdolphin. GUESS */
+/* 0x801522FC-0x80152BD8. File name as in Melee's sysdolphin, whose compiled functions are identical (docs/library_functions.tsv). */
 #include "common.h"
 
 extern f32 lbl_80201CB8;
@@ -18,9 +18,9 @@ typedef struct SplineData {
     f32 *knots;
     f32 (*coef)[5];
 } SplineData;
-extern f32 fn_801522FC(f32, f32, f32, f32, f32, f32);
+extern f32 splGetHelmite(f32, f32, f32, f32, f32, f32);
 f32 fn_8014E7E8(f32 d);
-f32 fn_801522FC(f32 farg0, f32 farg1, f32 farg2, f32 farg3, f32 farg4, f32 farg5) {
+f32 splGetHelmite(f32 farg0, f32 farg1, f32 farg2, f32 farg3, f32 farg4, f32 farg5) {
     extern f32 lbl_80201CB8;
     extern f32 lbl_80201CBC;
     extern f32 lbl_80201CC0;
@@ -34,7 +34,7 @@ f32 fn_801522FC(f32 farg0, f32 farg1, f32 farg2, f32 farg3, f32 farg4, f32 farg5
     return (farg5 * f) + ((farg4 * (farg1 + (f - c))) + ((farg2 * (lbl_80201CC0 + (g - e))) + (farg3 * (-g + e))));
 }
 
-void fn_8015235C(f32 *out, u8 *arg1, f32 t) {
+void splGetSplinePoint(f32 *out, u8 *arg1, f32 t) {
     if (!(t < lbl_80201CD0)) {
         if (t > lbl_80201CC0) {
         } else if (t < lbl_80201CC0) {
@@ -160,7 +160,7 @@ static inline f32 splineLength80152800(f32 *p, f32 a, f32 b) {
     return (step * (sum + fa + fb)) / 3.0f;
 }
 
-f32 fn_80152800(SplineData *s, f32 x) {
+f32 splArcLengthGetParameter(SplineData *s, f32 x) {
     s32 i = 0;
     f32 lo = 0.0f;
     f32 hi = 1.0f;
@@ -204,10 +204,10 @@ f32 fn_80152800(SplineData *s, f32 x) {
     return (t + (f32)i) / ((f32)s->count - 1.0f);
 }
 
-void fn_80152B90(s32 arg0, s32 arg1) {
-    void fn_8015235C(s32, s32);
-    void fn_80152800(s32);
+void splArcLengthPoint(s32 arg0, s32 arg1) {
+    void splGetSplinePoint(s32, s32);
+    void splArcLengthGetParameter(s32);
     s32 pad[2];
-    fn_80152800(arg1);
-    fn_8015235C(arg0, arg1);
+    splArcLengthGetParameter(arg1);
+    splGetSplinePoint(arg0, arg1);
 }

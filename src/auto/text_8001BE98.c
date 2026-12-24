@@ -1,7 +1,7 @@
 /* 0x8001BE98-0x8001E430. Original file name unknown; boundaries from constant pools. */
 #include "common.h"
 
-extern u32 fn_80159278();
+extern u32 HSD_Rand();
 
 #define F5A4(t, o) (*(t *)(a + (o)))
 
@@ -619,7 +619,7 @@ void fn_8001D0FC(Chr8001C *o) {
 }
 
 s32 fn_8001D1AC(u8 *p, s32 arg1) {
-    extern u32 fn_80159278();
+    extern u32 HSD_Rand();
 
     if (!(*(s32 *)(p + 0x20) & 0xF)) {
         switch (arg1) {
@@ -637,7 +637,7 @@ s32 fn_8001D1AC(u8 *p, s32 arg1) {
             break;
         case 0x21A:
         case 0x21B:
-            if ((fn_80159278() >> 8) & 1) {
+            if ((HSD_Rand() >> 8) & 1) {
                 arg1 = (*(s32 **)(p + 0x40))[0x2C / 4];
             } else {
                 arg1 = (*(s32 **)(p + 0x40))[0x30 / 4];

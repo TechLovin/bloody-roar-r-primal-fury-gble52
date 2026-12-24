@@ -16,9 +16,9 @@ typedef struct LObj { int unk0; u32 flags; } LObj;
 typedef struct LOwner { char pad[0x14]; u32 flags; LNode *list; } LOwner;
 typedef struct ZSub { u8 pad[8]; u16 flags; u8 padA[2]; struct ZSub *next; } ZSub;
 typedef struct ZNode { u16 id; u8 pad2[6]; struct ZNode *next; u8 padC[0x1C]; ZSub *sub; } ZNode;
-extern void fn_80149E88(void *, void *, int);
+extern void HSD_JObjWalkTree(void *, void *, int);
 extern u8 lbl_801A8D78[];
-extern void fn_801615F4(void *, int, void *);
+extern void __assert(void *, int, void *);
 s32 fn_800083E8(s32 arg0);
 void fn_8000A244(s32 a, s32 b);
 extern void fn_80012FBC(void *, s32, s32);
@@ -29,8 +29,8 @@ void fn_8001B2A8();
 void fn_8001AD70(u8 *arg0, s32 arg1, s32 arg2, s32 arg3) {
     if (arg0 != NULL) {
         ((s32 *)(arg0 + 0x110))[arg2] = fn_8001AF94(arg1, arg3);
-        fn_8015857C(((s32 *)(arg0 + 0x110))[arg2], *(s32 *)(arg0 + 0x30));
-        fn_801584C4(((s32 *)(arg0 + 0x110))[arg2], 1);
+        HSD_ShadowAddObject(((s32 *)(arg0 + 0x110))[arg2], *(s32 *)(arg0 + 0x30));
+        HSD_ShadowSetActive(((s32 *)(arg0 + 0x110))[arg2], 1);
     }
 }
 
@@ -83,7 +83,7 @@ void fn_8001AF28(u8 *arg0, s32 arg1) {
     if (arg0 != NULL) {
         for (i = 0; i < 2; i++) {
             if (*(u32 *)(arg0 + 0x110 + i * 4) != 0) {
-                fn_801584C4(*(u32 *)(arg0 + 0x110 + i * 4), arg1);
+                HSD_ShadowSetActive(*(u32 *)(arg0 + 0x110 + i * 4), arg1);
             }
         }
     }
@@ -94,45 +94,45 @@ u8 *arg0;
 {
     extern char lbl_8017C760[], lbl_8017C76C[], lbl_801FD9F0, lbl_801FD9F8;
     extern f32 lbl_80200330, lbl_80200334;
-    extern void *fn_80157C6C();
-    extern void fn_801615F4(void *, int, void *);
-    extern void fn_80145064(void *, s32);
-    extern void fn_80157EEC(void *, s32, s32);
-    extern void fn_80144EEC(void *, f32);
-    extern void fn_80144F14(void *, f32);
-    u8 *p = fn_80157C6C();
+    extern void *HSD_ShadowAlloc();
+    extern void __assert(void *, int, void *);
+    extern void HSD_CObjSetProjectionType(void *, s32);
+    extern void HSD_ShadowSetSize(void *, s32, s32);
+    extern void HSD_CObjSetNear(void *, f32);
+    extern void HSD_CObjSetFar(void *, f32);
+    u8 *p = HSD_ShadowAlloc();
     if (p == NULL) {
-        fn_801615F4(lbl_8017C760, 0x73, &lbl_801FD9F0);
+        __assert(lbl_8017C760, 0x73, &lbl_801FD9F0);
     }
     *(u8 **)(p + 0x24) = arg0;
     switch (*(u16 *)(arg0 + 8) & 3) {
     case 1:
-        fn_80145064(*(void **)(p + 4), 3);
+        HSD_CObjSetProjectionType(*(void **)(p + 4), 3);
         break;
     case 2:
     case 3:
-        fn_80145064(*(void **)(p + 4), 2);
+        HSD_CObjSetProjectionType(*(void **)(p + 4), 2);
         break;
     default:
-        fn_801615F4(lbl_8017C76C, 0x12D, &lbl_801FD9F8);
+        __assert(lbl_8017C76C, 0x12D, &lbl_801FD9F8);
         break;
     }
-    fn_80157EEC(p, 0x200, 0x200);
-    fn_80144EEC(*(void **)(p + 4), lbl_80200330);
-    fn_80144F14(*(void **)(p + 4), lbl_80200334);
+    HSD_ShadowSetSize(p, 0x200, 0x200);
+    HSD_CObjSetNear(*(void **)(p + 4), lbl_80200330);
+    HSD_CObjSetFar(*(void **)(p + 4), lbl_80200334);
     return (int)p;
 }
 
 void fn_8001B068(void *arg0, f32 farg0, f32 farg1, f32 farg2, f32 farg3) {
     extern void atan2(f32, f32);
-    extern f32 fn_8014398C(s32);
-    extern void fn_80144C2C(s32);
-    extern void fn_80144C4C(s32, f32);
-    extern f32 fn_80144ED4(s32);
-    extern s32 fn_8014504C(s32);
-    extern void fn_80145090(s32, f32, f32, f32, f32);
-    extern void fn_801450B4(s32, f32, f32, f32, f32);
-    extern void fn_801615F4(void *, s32, void *);
+    extern f32 HSD_CObjGetEyeDistance(s32);
+    extern void HSD_CObjSetFov(s32);
+    extern void HSD_CObjSetAspect(s32, f32);
+    extern f32 HSD_CObjGetNear(s32);
+    extern s32 HSD_CObjGetProjectionType(s32);
+    extern void HSD_CObjSetFrustum(s32, f32, f32, f32, f32);
+    extern void HSD_CObjSetOrtho(s32, f32, f32, f32, f32);
+    extern void __assert(void *, s32, void *);
     extern char lbl_8017C760[];
     extern char lbl_801FD9F0, lbl_801FD9F8;
     extern f32 lbl_80200338;
@@ -145,17 +145,17 @@ void fn_8001B068(void *arg0, f32 farg0, f32 farg1, f32 farg2, f32 farg3) {
     f32 var_f29;
 
     if (arg0 == NULL) {
-        fn_801615F4(file + 0xC, 0x13D, &lbl_801FD9F0);
+        __assert(file + 0xC, 0x13D, &lbl_801FD9F0);
     }
     obj = ((s32 *)arg0)[1];
-    var_f31 = fn_8014398C(obj);
+    var_f31 = HSD_CObjGetEyeDistance(obj);
     if (!(var_f31 > lbl_80200338)) {
         var_f31 = lbl_8020033C;
     }
     if (!(var_f31 > 0.0f)) {
-        fn_801615F4(file + 0xC, 0x14E, file + 0x18);
+        __assert(file + 0xC, 0x14E, file + 0x18);
     }
-    switch (fn_8014504C(obj)) {
+    switch (HSD_CObjGetProjectionType(obj)) {
     case 1:
         if (fabs_bits(farg0) > fabs_bits(farg1)) {
             var_f2 = fabs_bits(farg0);
@@ -167,22 +167,22 @@ void fn_8001B068(void *arg0, f32 farg0, f32 farg1, f32 farg2, f32 farg3) {
         } else {
             var_f30 = fabs_bits(farg3);
         }
-        fn_80144C4C(obj, var_f30 / var_f2);
+        HSD_CObjSetAspect(obj, var_f30 / var_f2);
         atan2(var_f30, var_f31);
-        fn_80144C2C(obj);
+        HSD_CObjSetFov(obj);
         return;
     case 3:
-        fn_801450B4(obj, farg0, farg1, farg2, farg3);
+        HSD_CObjSetOrtho(obj, farg0, farg1, farg2, farg3);
         return;
     case 2:
-        var_f29 = fn_80144ED4(obj) / var_f31;
+        var_f29 = HSD_CObjGetNear(obj) / var_f31;
         if (!(var_f29 > lbl_80200338)) {
-            fn_801615F4(file + 0xC, 0x16B, file + 0x28);
+            __assert(file + 0xC, 0x16B, file + 0x28);
         }
-        fn_80145090(obj, var_f29 * farg0, var_f29 * farg1, var_f29 * farg2, var_f29 * farg3);
+        HSD_CObjSetFrustum(obj, var_f29 * farg0, var_f29 * farg1, var_f29 * farg2, var_f29 * farg3);
         return;
     default:
-        fn_801615F4(file + 0xC, 0x173, &lbl_801FD9F8);
+        __assert(file + 0xC, 0x173, &lbl_801FD9F8);
         return;
     }
 }
@@ -192,19 +192,19 @@ F2A8 *arg0;
 u32 arg1;
 s32 arg2;
 {
-    extern void fn_801534EC(s32, void *);
-    extern void fn_8014373C(void *, void *);
-    extern void fn_801437A8(void *, void *);
+    extern void HSD_MtxGetTranslate(s32, void *);
+    extern void HSD_CObjSetInterest(void *, void *);
+    extern void HSD_CObjGetEyePosition(void *, void *);
     extern void fn_80158390(void *, void *, f32);
-    extern void fn_80143D30(void *, void *);
-    extern void fn_801587CC(void *, void *, void *, void *, s32);
+    extern void HSD_CObjGetUpVector(void *, void *);
+    extern void HSD_ViewingRectInit(void *, void *, void *, void *, s32);
     extern void fn_8001B068(void *, f32, f32, f32, f32);
-    extern void fn_8014F608(s32);
-    extern void fn_80157E7C(void *);
-    extern void fn_8015818C(void *);
-    extern void fn_80158308(void *);
+    extern void HSD_StartRender(s32);
+    extern void HSD_ShadowInit(void *);
+    extern void HSD_ShadowStartRender(void *);
+    extern void HSD_ShadowEndRender(void *);
     extern void fn_8014F6A8(void);
-    extern void fn_801615F4(void *, s32, void *);
+    extern void __assert(void *, s32, void *);
     extern char lbl_8017C760[];
     extern char lbl_801FD9F0;
     extern f32 lbl_80200340, lbl_80200344, lbl_80200348, lbl_8020034C, lbl_80200350;
@@ -219,19 +219,19 @@ s32 arg2;
     s32 v;
     f32 t;
     if (arg0 == NULL) {
-        fn_801615F4(file, 0x7F, &lbl_801FD9F0);
+        __assert(file, 0x7F, &lbl_801FD9F0);
     }
     p = *(F2AC **)((char *)arg0 + 0x24);
     if (!(p->unk8 & 0x20)) {
         if (arg1 == 0) {
             arg1 = arg0->unk0[1];
         }
-        fn_801534EC(arg1 + 0x44, &sp8C);
-        fn_8014373C(arg0->unk4, &sp8C);
-        fn_801437A8(arg0->unk4, &sp2C);
+        HSD_MtxGetTranslate(arg1 + 0x44, &sp8C);
+        HSD_CObjSetInterest(arg0->unk4, &sp8C);
+        HSD_CObjGetEyePosition(arg0->unk4, &sp2C);
         fn_80158390(arg0, p, lbl_80200340);
-        fn_80143D30(arg0->unk4, &sp20);
-        fn_801587CC(sp38, &sp2C, &sp8C, &sp20, (u32)(p->unk8 & 3) == 1 ? 0 : 1);
+        HSD_CObjGetUpVector(arg0->unk4, &sp20);
+        HSD_ViewingRectInit(sp38, &sp2C, &sp8C, &sp20, (u32)(p->unk8 & 3) == 1 ? 0 : 1);
         fn_8001B068(arg0, lbl_80200344, lbl_80200348, lbl_8020034C, lbl_80200350);
         if (arg2 < 0) {
             t = lbl_80200354 * (f32)p->unk12 + (lbl_80200358 * (f32)p->unk10 + lbl_8020035C * (f32)p->unk11);
@@ -240,19 +240,19 @@ s32 arg2;
                 v = 0xFF;
             }
             if (arg0 == NULL) {
-                fn_801615F4(file, 0x63, &lbl_801FD9F0);
+                __assert(file, 0x63, &lbl_801FD9F0);
             }
             arg0->unk20 = 0xFF - v;
         } else {
             if (arg0 == NULL) {
-                fn_801615F4(file, 0x63, &lbl_801FD9F0);
+                __assert(file, 0x63, &lbl_801FD9F0);
             }
             arg0->unk20 = arg2;
         }
-        fn_8014F608(3);
-        fn_80157E7C(arg0);
-        fn_8015818C(arg0);
-        fn_80158308(arg0);
+        HSD_StartRender(3);
+        HSD_ShadowInit(arg0);
+        HSD_ShadowStartRender(arg0);
+        HSD_ShadowEndRender(arg0);
         fn_8014F6A8();
     }
 }
@@ -293,27 +293,27 @@ void fn_8001B4D4(LOwner *arg0) {
 
 void fn_8001B524(char *arg0) {
     if (arg0 != 0) {
-        fn_80149E88(*(void **)(arg0 + 0x30), fn_8001B484, 0);
+        HSD_JObjWalkTree(*(void **)(arg0 + 0x30), fn_8001B484, 0);
     }
 }
 
 void fn_8001B55C(char *arg0) {
     if (arg0 != 0) {
-        fn_80149E88(*(void **)(arg0 + 0x30), fn_8001B4D4, 0);
+        HSD_JObjWalkTree(*(void **)(arg0 + 0x30), fn_8001B4D4, 0);
     }
 }
 
 void fn_8001B594(char *arg0, int arg1) {
     if (arg0 != 0) {
         char *p = *(char **)(arg0 + 0x38) + arg1 * 0xB4;
-        fn_80149E88(*(void **)(p + 0xA8), fn_8001B484, 0);
+        HSD_JObjWalkTree(*(void **)(p + 0xA8), fn_8001B484, 0);
     }
 }
 
 void fn_8001B5D8(char *arg0, int arg1) {
     if (arg0 != 0) {
         char *p = *(char **)(arg0 + 0x38) + arg1 * 0xB4;
-        fn_80149E88(*(void **)(p + 0xA8), fn_8001B4D4, 0);
+        HSD_JObjWalkTree(*(void **)(p + 0xA8), fn_8001B4D4, 0);
     }
 }
 

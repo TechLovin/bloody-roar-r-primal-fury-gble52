@@ -2,9 +2,9 @@
 #include "common.h"
 
 extern f32 atan2(f32, f32);
-extern void fn_8014D598(void *);
-extern void fn_801615F4(void *, int, void *);
-extern void fn_801615F4(void *, int, void *);
+extern void HSD_JObjSetupMatrixSub(void *);
+extern void __assert(void *, int, void *);
+extern void __assert(void *, int, void *);
 extern f32 lbl_80201EF0;
 extern f32 lbl_80201EF4;
 extern f32 lbl_80201EF8;
@@ -13,10 +13,10 @@ extern f64 lbl_80201F00;
 extern f64 lbl_80201F08;
 extern f64 lbl_80201F10;
 extern f64 lbl_80201F18;
-extern void fn_801615F4(void *, int, void *);
+extern void __assert(void *, int, void *);
 typedef struct RefObj { u8 pad[4]; u16 refs; } RefObj;
 extern RefObj *lbl_801FCC78[8];
-void fn_801615F4(void *, int, void *);
+void __assert(void *, int, void *);
 extern char lbl_801A838C[];
 extern char lbl_801FF420;
 s32 fn_80170C50(s32 arg0);
@@ -29,22 +29,22 @@ typedef struct PoolNode {
     int unk8;
     int unkC;
 } PoolNode;
-void fn_8014BAC8(void *arg0);
-void fn_8014D598(void *arg0);
-extern void fn_8014D598(void *);
+void HSD_JObjUnref(void *arg0);
+void HSD_JObjSetupMatrixSub(void *arg0);
+extern void HSD_JObjSetupMatrixSub(void *);
 f32 cos(f32);
 f32 sin(f32);
-extern void fn_8014D598(void *);
-f32 fn_801592A8(void);
-void fn_801615F4(void *a, int b, void *c);
+extern void HSD_JObjSetupMatrixSub(void *);
+f32 HSD_Randf(void);
+void __assert(void *a, int b, void *c);
 
 struct PoolNode *next;
 
 u8 pad[0x19];
 void fn_80166074(E2 *arg0) {
     extern E2 *fn_80170C50(u8);
-    extern void fn_8014BAC8(void *);
-    extern void fn_80170798(void *);
+    extern void HSD_JObjUnref(void *);
+    extern void psRemoveParticleAppSRT(void *);
     extern void fn_80170B7C(void *, void *);
     E2 *prev = NULL;
     E2 *cur;
@@ -59,12 +59,12 @@ void fn_80166074(E2 *arg0) {
                 cur->own->cnt--;
             }
             if (cur->x8c != NULL) {
-                fn_80170798(cur);
+                psRemoveParticleAppSRT(cur);
             }
             if (cur->flags & 0x8000) {
                 void **slot = (void **)((u8 *)lbl_801FCC78 + ((cur->flags >> 10) & 0x1C));
                 if (*slot != NULL) {
-                    fn_8014BAC8(*slot);
+                    HSD_JObjUnref(*slot);
                     *slot = NULL;
                 }
             }
@@ -84,13 +84,13 @@ void fn_80166184(s32 arg0) {
     lbl_80200050 = arg0;
 }
 
-void fn_8016618C(void *arg0, s32 arg1) {
+void psSetUserFunc(void *arg0, s32 arg1) {
     M2C_FIELD(arg0, s32 *, 0x58) = arg1;
 }
 
 extern char lbl_801FF410[8];
 extern char lbl_801FF418[8];
-void fn_8014D598(void *);
+void HSD_JObjSetupMatrixSub(void *);
 void fn_80166194(void *arg0) {
     char *p = arg0;
     char *o;
@@ -99,12 +99,12 @@ void fn_80166194(void *arg0) {
             u32 fl;
             s32 r;
             if (o == NULL) {
-                fn_801615F4(lbl_801FF410, 0x232, lbl_801FF418);
+                __assert(lbl_801FF410, 0x232, lbl_801FF418);
             }
             fl = *(u32 *)(o + 0x14);
             r = (!(fl & 0x800000) && (fl & 0x40));
             if (r != 0) {
-                fn_8014D598(o);
+                HSD_JObjSetupMatrixSub(o);
             }
         }
         if ((*(u16 *)(p + 0x16) & 0x100) && *(char **)(p + 0x54) != NULL) {
@@ -170,7 +170,7 @@ void fn_801662A8(void *arg0, f32 farg0) {
         x = sp20;
     }
     {
-        f64 d2 = lbl_80201F18 * fn_801592A8();
+        f64 d2 = lbl_80201F18 * HSD_Randf();
         f32 ang2;
         f32 g;
         w = farg0;
@@ -186,7 +186,7 @@ void fn_801662A8(void *arg0, f32 farg0) {
 }
 
 extern f32 lbl_80201EF4;
-s32 fn_801664F4(void *arg0, void *arg1, f32 farg0, f32 farg1) {
+s32 applyForceJObj(void *arg0, void *arg1, f32 farg0, f32 farg1) {
     f32 dx, dy, dz, d, t;
     s32 flags;
     s32 r;
@@ -195,12 +195,12 @@ s32 fn_801664F4(void *arg0, void *arg1, f32 farg0, f32 farg1) {
     }
     if (arg1 != NULL) {
         if (arg1 == NULL) {
-            fn_801615F4(lbl_801FF410, 0x232, lbl_801FF418);
+            __assert(lbl_801FF410, 0x232, lbl_801FF418);
         }
         flags = *(s32 *)((char *)arg1 + 0x14);
         r = (!(flags & 0x800000) && (flags & 0x40));
         if (r != 0) {
-            fn_8014D598(arg1);
+            HSD_JObjSetupMatrixSub(arg1);
         }
     }
     dx = *(f32 *)((char *)arg1 + 0x50) - *(f32 *)((char *)arg0 + 0x40);
@@ -241,7 +241,7 @@ void fn_80169EEC(u32 arg0) {
                         prev = r;
                         while (*prev != next) {
                             if (prev == NULL) {
-                                fn_801615F4(lbl_801A838C, 0x5A4, &lbl_801FF420);
+                                __assert(lbl_801A838C, 0x5A4, &lbl_801FF420);
                             }
                             prev = *prev;
                         }

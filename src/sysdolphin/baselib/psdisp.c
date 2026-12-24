@@ -1,11 +1,11 @@
-/* 0x8016C470-0x8016FCF4. File name from function sizes that match Melee's sysdolphin. GUESS */
+/* 0x8016C470-0x8016FCF4. File name as in Melee's sysdolphin, whose compiled functions are identical (docs/library_functions.tsv). */
 #include "common.h"
 
 extern void GXSetVtxDesc(s32, s32);
 extern void GXClearVtxDesc(void);
 f32 cos(f32);
 f32 sin(f32);
-void fn_8016C470(s32 arg0) {
+void setVtxDesc(s32 arg0) {
     M2C_UNK GXSetVtxDesc(M2C_UNK, M2C_UNK);
     GXClearVtxDesc();
     switch (arg0) {                                 /* irregular */
@@ -37,7 +37,7 @@ void fn_8016C470(s32 arg0) {
     }
 }
 
-void fn_8016C580(u8 *arg0, f32 *arg1, f32 *arg2, f32 *arg3) {
+void calcTornadoLastPos(u8 *arg0, f32 *arg1, f32 *arg2, f32 *arg3) {
     f32 tanf(f32);
     f32 cos(f32);
     f32 sin(f32);
@@ -76,7 +76,7 @@ void fn_8016C580(u8 *arg0, f32 *arg1, f32 *arg2, f32 *arg3) {
     *arg3 = *(f32 *)(p + 0x2C) + ((s1 * (dz * s0)) + ((c1 * (t5 * s0)) - (t6 * c0)));
 }
 
-void fn_8016C70C(u8 *arg0, u8 *arg1, u8 *arg2) {
+void getColorPrimEnv(u8 *arg0, u8 *arg1, u8 *arg2) {
     u16 d0 = *(u16 *)(arg0 + 0xE);
     if (d0 != 0) {
         u8 a;
@@ -103,7 +103,7 @@ void fn_8016C70C(u8 *arg0, u8 *arg1, u8 *arg2) {
     }
 }
 
-void fn_8016C858(void *arg0, void *arg1, void *arg2) {
+void getColorMatAmb(void *arg0, void *arg1, void *arg2) {
     s32 temp_r0;
     s32 temp_r0_3;
     s32 temp_r6_2;
@@ -153,7 +153,7 @@ void fn_8016C858(void *arg0, void *arg1, void *arg2) {
     M2C_FIELD(arg2, u8 *, 3) = (u8) M2C_FIELD(arg0, u8 *, 0x7F);
 }
 
-void fn_8016C954(int arg0, unsigned int arg1) {
+void psDispParticles(int arg0, unsigned int arg1) {
     if (arg1 == 0) {
         return;
     }

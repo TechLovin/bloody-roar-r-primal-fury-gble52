@@ -1,10 +1,9 @@
-/* 0x80162874-0x801631CC. File name from an assert. */
+/* 0x80162874-0x80163148. File name from an assert. */
 #include "common.h"
-
-extern void fn_801615F4(void *, int, void *);
-extern void fn_801615F4(void *, int, void *);
-extern void fn_801615F4(void *, int, void *);
-void fn_801615F4(void *, int, void *);
+extern void __assert(void *, int, void *);
+extern void __assert(void *, int, void *);
+extern void __assert(void *, int, void *);
+void __assert(void *, int, void *);
 typedef struct N8016 {
     u8 pad0[3];
     u8 b3;
@@ -29,8 +28,8 @@ typedef struct N162C {
     struct N162C *next;
     struct N162C *prev;
 } N162C;
-void fn_801615F4(void *a, int b, void *c);
-void fn_80162874(void *arg0, s32 arg1) {
+void __assert(void *a, int b, void *c);
+void GObj_GXReorder(void *arg0, s32 arg1) {
     extern u8 *lbl_801FFFE0;
     N162 *n = arg0;
     N162 *p = (N162 *)arg1;
@@ -50,18 +49,17 @@ void fn_80162874(void *arg0, s32 arg1) {
     }
     *(N162 **)(lbl_801FFFE0 + n->idx * 4) = n;
 }
-
-void fn_801628D4(N164 *n, s32 val, u8 idx, u8 prio) {
+void GObj_SetupGXLink(N164 *n, s32 val, u8 idx, u8 prio) {
     extern struct { u8 a; u8 b; } lbl_801FFFC8;
     extern N164 **lbl_801FFFE0;
     extern char lbl_801A7CA0[];
     extern char lbl_801A7CB0[];
-    extern void fn_801615F4(void *, int, void *);
-    extern void fn_80162874(N164 *);
+    extern void __assert(void *, int, void *);
+    extern void GObj_GXReorder(N164 *);
     N164 *p;
     s32 pad[2];
     if (idx > lbl_801FFFC8.b) {
-        fn_801615F4(lbl_801A7CA0, 0xA7, lbl_801A7CB0);
+        __assert(lbl_801A7CA0, 0xA7, lbl_801A7CB0);
     }
     n->val = val;
     n->idx = idx;
@@ -70,19 +68,18 @@ void fn_801628D4(N164 *n, s32 val, u8 idx, u8 prio) {
     while (p != NULL && p->prio > n->prio) {
         p = p->link;
     }
-    fn_80162874(n);
+    GObj_GXReorder(n);
 }
-
 void fn_80162990(N8016 *arg0, s32 arg1, u8 arg2, u8 arg3) {
-    extern void fn_80162874(void *, s32);
-    extern void fn_801615F4(void *, int, void *);
+    extern void GObj_GXReorder(void *, s32);
+    extern void __assert(void *, int, void *);
     extern u8 lbl_801FFFC8;
     extern u8 *lbl_801FFFE0;
     extern char lbl_801A7CA0[];
     extern char lbl_801A7CB0[];
     N8016 *n;
     if (arg2 > (&lbl_801FFFC8)[1]) {
-        fn_801615F4(lbl_801A7CA0, 0xCD, lbl_801A7CB0);
+        __assert(lbl_801A7CA0, 0xCD, lbl_801A7CB0);
     }
     arg0->x1C = arg1;
     arg0->b3 = arg2;
@@ -94,33 +91,30 @@ void fn_80162990(N8016 *arg0, s32 arg1, u8 arg2, u8 arg3) {
     } else {
         n = *(N8016 **)(lbl_801FFFE0 + arg0->b3 * 4);
     }
-    fn_80162874(arg0, (s32)n);
+    GObj_GXReorder(arg0, (s32)n);
 }
-
 void fn_80162A64(N8016 *arg0, s32 arg1, N8016 *arg2) {
-    extern void fn_80162874(void *, s32);
+    extern void GObj_GXReorder(void *, s32);
     u8 t3, t5;
     t5 = arg2->b5;
     t3 = arg2->b3;
     arg0->x1C = arg1;
     arg0->b3 = t3;
     arg0->b5 = t5;
-    fn_80162874(arg0, (s32)arg2);
+    GObj_GXReorder(arg0, (s32)arg2);
 }
-
 void fn_80162A9C(N8016 *arg0, s32 arg1, N8016 *arg2) {
-    extern void fn_80162874(void *, s32);
+    extern void GObj_GXReorder(void *, s32);
     u8 t3, t5;
     t5 = arg2->b5;
     t3 = arg2->b3;
     arg0->x1C = arg1;
     arg0->b3 = t3;
     arg0->b5 = t5;
-    fn_80162874(arg0, (s32)arg2->next);
+    GObj_GXReorder(arg0, (s32)arg2->next);
 }
-
-void fn_80162AD4(N8016 *arg0, s32 arg1, u8 arg2) {
-    extern void fn_80162874(void *, s32);
+void GObj_SetupGXLinkMax(N8016 *arg0, s32 arg1, u8 arg2) {
+    extern void GObj_GXReorder(void *, s32);
     extern u8 lbl_801FFFC8;
     extern u8 *lbl_801FFFE0;
     N8016 *n;
@@ -130,11 +124,10 @@ void fn_80162AD4(N8016 *arg0, s32 arg1, u8 arg2) {
     arg0->b5 = arg2;
     for (n = *(N8016 **)(lbl_801FFFE0 + arg0->b3 * 4); n != NULL && n->b5 > arg0->b5; n = n->next) {
     }
-    fn_80162874(arg0, (s32)n);
+    GObj_GXReorder(arg0, (s32)n);
 }
-
-void fn_80162B3C(N8016 *arg0, s32 arg1, u8 arg2) {
-    extern void fn_80162874(void *, s32);
+void GObj_SetupGXLinkMaxSorted(N8016 *arg0, s32 arg1, u8 arg2) {
+    extern void GObj_GXReorder(void *, s32);
     extern u8 lbl_801FFFC8;
     extern u8 *lbl_801FFFE0;
     N8016 *n;
@@ -151,38 +144,35 @@ void fn_80162B3C(N8016 *arg0, s32 arg1, u8 arg2) {
     } else {
         n = *(N8016 **)(lbl_801FFFE0 + off);
     }
-    fn_80162874(arg0, (s32)n);
+    GObj_GXReorder(arg0, (s32)n);
 }
-
 void fn_80162BBC(N8016 *arg0, s32 arg1, N8016 *arg2) {
-    extern void fn_80162874(void *, s32);
+    extern void GObj_GXReorder(void *, s32);
     extern u8 lbl_801FFFC8;
     u8 lvl = (&lbl_801FFFC8)[1];
     u8 t5 = arg2->b5;
     arg0->x1C = arg1;
     arg0->b3 = lvl + 1;
     arg0->b5 = t5;
-    fn_80162874(arg0, (s32)arg2);
+    GObj_GXReorder(arg0, (s32)arg2);
 }
-
 void fn_80162BFC(N8016 *arg0, s32 arg1, N8016 *arg2) {
-    extern void fn_80162874(void *, s32);
+    extern void GObj_GXReorder(void *, s32);
     extern u8 lbl_801FFFC8;
     u8 lvl = (&lbl_801FFFC8)[1];
     u8 t5 = arg2->b5;
     arg0->x1C = arg1;
     arg0->b3 = lvl + 1;
     arg0->b5 = t5;
-    fn_80162874(arg0, (s32)arg2->next);
+    GObj_GXReorder(arg0, (s32)arg2->next);
 }
-
 void fn_80162C3C(void *p, u8 unused) {
     N162C *n = p;
     extern u8 *lbl_801FFFE0;
     extern char lbl_801A7CA0[];
     extern char lbl_801A7CDC[];
     if (n->b3 == 0xFF) {
-        fn_801615F4(lbl_801A7CA0, 0x19F, lbl_801A7CDC);
+        __assert(lbl_801A7CA0, 0x19F, lbl_801A7CDC);
     }
     if (n->prev != NULL) {
         n->prev->next = n->next;
@@ -199,19 +189,18 @@ void fn_80162C3C(void *p, u8 unused) {
     n->prev = NULL;
     n->next = NULL;
 }
-
 void fn_80162CF8(N164 *n, u8 idx, u8 prio) {
     extern struct { u8 a; u8 b; } lbl_801FFFC8;
     extern N164 **lbl_801FFFE0;
     extern char lbl_801A7CA0[];
     extern char lbl_801A7CB0[];
-    extern void fn_801615F4(void *, int, void *);
-    extern void fn_80162874(N164 *);
+    extern void __assert(void *, int, void *);
+    extern void GObj_GXReorder(N164 *);
     extern void fn_80162C3C();
     N164 *p;
     s32 pad[2];
     if (idx > lbl_801FFFC8.b) {
-        fn_801615F4(lbl_801A7CA0, 0x1F7, lbl_801A7CB0);
+        __assert(lbl_801A7CA0, 0x1F7, lbl_801A7CB0);
     }
     fn_80162C3C(n);
     n->idx = idx;
@@ -220,13 +209,12 @@ void fn_80162CF8(N164 *n, u8 idx, u8 prio) {
     while (p != NULL && p->prio > n->prio) {
         p = p->link;
     }
-    fn_80162874(n);
+    GObj_GXReorder(n);
 }
-
 void fn_80162DAC(N8016 *arg0, u8 arg1, u8 arg2) {
-    extern void fn_80162874(void *, s32);
+    extern void GObj_GXReorder(void *, s32);
     extern void fn_80162C3C(void *);
-    extern void fn_801615F4(void *, int, void *);
+    extern void __assert(void *, int, void *);
     extern u8 lbl_801FFFC8;
     extern u8 *lbl_801FFFE0;
     extern char lbl_801A7CA0[];
@@ -234,7 +222,7 @@ void fn_80162DAC(N8016 *arg0, u8 arg1, u8 arg2) {
     N8016 *n;
     s32 pad[2];
     if (arg1 > (&lbl_801FFFC8)[1]) {
-        fn_801615F4(lbl_801A7CA0, 0x217, lbl_801A7CB0);
+        __assert(lbl_801A7CA0, 0x217, lbl_801A7CB0);
     }
     fn_80162C3C(arg0);
     arg0->b3 = arg1;
@@ -248,12 +236,11 @@ void fn_80162DAC(N8016 *arg0, u8 arg1, u8 arg2) {
     } else {
         n = *(N8016 **)(lbl_801FFFE0 + arg0->b3 * 4);
     }
-    fn_80162874(arg0, (s32)n);
+    GObj_GXReorder(arg0, (s32)n);
 }
-
 void fn_80162E78(u8 *arg0, u8 *arg1) {
     extern int fn_80162C3C();
-    extern int fn_80162874();
+    extern int GObj_GXReorder();
     u8 b;
     u8 a;
     u8 pad[16];
@@ -262,11 +249,10 @@ void fn_80162E78(u8 *arg0, u8 *arg1) {
     fn_80162C3C(arg0, arg1);
     arg0[3] = b;
     arg0[5] = a;
-    fn_80162874(arg0, arg1);
+    GObj_GXReorder(arg0, arg1);
 }
-
 void fn_80162EDC(N8016 *arg0, N8016 *arg1) {
-    extern void fn_80162874(void *, s32);
+    extern void GObj_GXReorder(void *, s32);
     extern void fn_80162C3C(void *);
     u8 b, a;
     s32 pad[4];
@@ -275,11 +261,10 @@ void fn_80162EDC(N8016 *arg0, N8016 *arg1) {
     fn_80162C3C(arg0);
     arg0->b3 = b;
     arg0->b5 = a;
-    fn_80162874(arg0, (s32)arg1->next);
+    GObj_GXReorder(arg0, (s32)arg1->next);
 }
-
 void fn_80162F40(N8016 *arg0, u8 arg1) {
-    extern void fn_80162874(void *, s32);
+    extern void GObj_GXReorder(void *, s32);
     extern void fn_80162C3C(void *, u8);
     extern u8 lbl_801FFFC8;
     extern u8 *lbl_801FFFE0;
@@ -291,11 +276,10 @@ void fn_80162F40(N8016 *arg0, u8 arg1) {
     arg0->b5 = arg1;
     for (n = *(N8016 **)(lbl_801FFFE0 + arg0->b3 * 4); n != NULL && n->b5 > arg0->b5; n = n->next) {
     }
-    fn_80162874(arg0, (s32)n);
+    GObj_GXReorder(arg0, (s32)n);
 }
-
 void fn_80162FCC(N8016 *arg0, u8 arg1) {
-    extern void fn_80162874(void *, s32);
+    extern void GObj_GXReorder(void *, s32);
     extern int fn_80162C3C();
     extern u8 lbl_801FFFC8;
     extern N8016 **lbl_801FFFE0;
@@ -315,13 +299,12 @@ void fn_80162FCC(N8016 *arg0, u8 arg1) {
     } else {
         n = lbl_801FFFE0[arg0->b3];
     }
-    fn_80162874(arg0, (s32)n);
+    GObj_GXReorder(arg0, (s32)n);
 }
-
 void fn_80163070(u8 *arg0, u8 *arg1) {
     extern M2C_UNK lbl_801FFFC8;
     extern int fn_80162C3C();
-    extern int fn_80162874();
+    extern int GObj_GXReorder();
     s8 b;
     u8 a;
     u8 pad[16];
@@ -330,13 +313,12 @@ void fn_80163070(u8 *arg0, u8 *arg1) {
     fn_80162C3C(arg0, M2C_FIELD(&lbl_801FFFC8, u8 *, 1));
     arg0[3] = b;
     arg0[5] = a;
-    fn_80162874(arg0, arg1);
+    GObj_GXReorder(arg0, arg1);
 }
-
 void fn_801630DC(u8 *arg0, u8 *arg1) {
     extern M2C_UNK lbl_801FFFC8;
     extern int fn_80162C3C();
-    extern int fn_80162874();
+    extern int GObj_GXReorder();
     s8 b;
     u8 a;
     u8 pad[16];
@@ -345,35 +327,6 @@ void fn_801630DC(u8 *arg0, u8 *arg1) {
     fn_80162C3C(arg0, M2C_FIELD(&lbl_801FFFC8, u8 *, 1));
     arg0[3] = b;
     arg0[5] = a;
-    fn_80162874(arg0, *(s32 *)(arg1 + 0x14));
+    GObj_GXReorder(arg0, *(s32 *)(arg1 + 0x14));
 }
-
 extern N163 **lbl_801FFFEC;
-
-N163 *fn_80163148(u16 id, u8 idx) {
-    extern N163 **lbl_801FFFEC;
-    N163 *n = lbl_801FFFEC[idx];
-    while (n != 0) {
-        if (n->id == id) {
-            break;
-        }
-        n = n->next;
-    }
-    return n;
-}
-
-void fn_8016317C(u16 id) {
-    extern N163 **lbl_801FFFEC;
-    extern u8 lbl_801FFFC8;
-    s32 i;
-    N163 *n;
-    for (i = 0; i <= (s32)lbl_801FFFC8; i++) {
-        n = lbl_801FFFEC[(u8)i];
-        while (n) {
-            if (n->id == (unsigned)id) {
-                return;
-            }
-            n = n->next;
-        }
-    }
-}

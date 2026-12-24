@@ -2,10 +2,10 @@
 #include "common.h"
 
 extern s32 *tbl;
-extern void fn_801615F4(void *, int, void *);
+extern void __assert(void *, int, void *);
 typedef struct Ent { u8 st; u8 b; u8 p[2]; void *ptr; } Ent;
-extern void fn_801615F4(void *, int, void *);
-extern void fn_8016164C(void *, s32, void *);
+extern void __assert(void *, int, void *);
+extern void HSD_Panic(void *, s32, void *);
 typedef struct __va_list_struct {
     char gpr;
     char fpr;
@@ -23,19 +23,19 @@ extern void *__va_arg(va_list, int);
 #define va_end(ap) ((void)0)
 
 extern void OSReport(const char *, ...);
-extern void fn_801615F4(void *, int, void *);
-void fn_801615F4(void *, int, void *);
+extern void __assert(void *, int, void *);
+void __assert(void *, int, void *);
 typedef struct { u8 p0[0xc]; s32 fC; s32 f10; s32 f14; s32 f18; s32 f1C; } St801F9A68;
 typedef struct { u8 p0[8]; u16 f8; u8 pA[6]; u16 f10; u8 p12[6]; u8 f18; u8 f19; } St801FAEA0;
-extern void fn_8016164C(void *, s32, void *);
+extern void HSD_Panic(void *, s32, void *);
 void fn_8014F6B4(s32 arg0);
-void fn_8013D240(s32 arg0);
-void fn_8013D2A0(void);
-void fn_8013F4C8(void);
-s32 fn_80141E6C(u32 arg0);
-void fn_80145904(void);
-void fn_8014DDDC(void);
-void fn_8014F034(void) {
+void HSD_StateInvalidate(s32 arg0);
+void HSD_RenderInitAllocData(void);
+void HSD_AObjInitAllocData(void);
+s32 HSD_Index2LightID(u32 arg0);
+void HSD_FObjInitAllocData(void);
+void HSD_ZListInitAllocData(void);
+void HSD_InitComponent(void) {
     struct Base { s32 w[15]; };
     struct Cfg {
         struct Base base;
@@ -51,16 +51,16 @@ void fn_8014F034(void) {
     extern struct Base *lbl_801FF1A4;
     extern s32 lbl_80201C38;
     extern s32 lbl_801FFF74;
-    void fn_8014F4EC();
-    void fn_80150614(void *, s32, s32, s32);
-    void fn_8014F440(void);
-    void fn_8014F160(void);
-    void fn_80155E54(void);
+    void HSD_OSInit();
+    void HSD_VIInit(void *, s32, s32, s32);
+    void HSD_GXInit(void);
+    void HSD_DVDInit(void);
+    void HSD_IDSetup(void);
     void VIWaitForRetrace(void);
-    void fn_8014F6C4(void);
+    void HSD_ObjInit(void);
     s32 *p = lbl_801F9A68;
 
-    fn_8014F4EC();
+    HSD_OSInit();
     cfg.base = *lbl_801FF1A4;
     cfg.a = 1;
     cfg.b = 1;
@@ -70,16 +70,16 @@ void fn_8014F034(void) {
     cfg.f = 1;
     cfg.g = 1;
     cfg.h = 1;
-    fn_80150614(&cfg, p[0], p[1], p[2]);
-    fn_8014F440();
-    fn_8014F160();
-    fn_80155E54();
+    HSD_VIInit(&cfg, p[0], p[1], p[2]);
+    HSD_GXInit();
+    HSD_DVDInit();
+    HSD_IDSetup();
     VIWaitForRetrace();
-    fn_8014F6C4();
+    HSD_ObjInit();
     lbl_801FFF74 = 1;
 }
 
-void fn_8014F148(s32 arg0) {
+void HSD_GXSetFifoObj(s32 arg0) {
     extern s32 lbl_801F9A74[];
     extern s32 lbl_801FF1AC;
     extern s32 lbl_801FFF6C;
@@ -87,16 +87,16 @@ void fn_8014F148(s32 arg0) {
     lbl_801FFF6C = arg0;
 }
 
-void fn_8014F160(void) {
+void HSD_DVDInit(void) {
 
 }
 
-u32 *fn_8014F164(s32 arg0, void *arg1) {
+u32 *HSD_AllocateXFB(s32 arg0, void *arg1) {
     extern s32 OSGetArenaLo(void);
     extern s32 OSGetArenaHi(void);
     extern void OSSetArenaLo(s32);
     extern u32 OSAllocFromHeap(s32, s32);
-    extern void fn_8016164C(void *, s32, void *);
+    extern void HSD_Panic(void *, s32, void *);
     extern u8 lbl_801A6AC0[];
     extern u8 lbl_801A6AD0[];
     extern u32 lbl_801F9A68[];
@@ -125,7 +125,7 @@ u32 *fn_8014F164(s32 arg0, void *arg1) {
             lo = (lo + size + 0x1F) & ~0x1F;
         }
         if (lo > hi) {
-            fn_8016164C(lbl_801A6AC0, 0x10A, lbl_801A6AD0);
+            HSD_Panic(lbl_801A6AC0, 0x10A, lbl_801A6AD0);
         }
         OSSetArenaLo(lo);
     }
@@ -135,12 +135,12 @@ u32 *fn_8014F164(s32 arg0, void *arg1) {
     return base;
 }
 
-u32 fn_8014F37C(s32 arg0) {
+u32 HSD_AllocateFifo(s32 arg0) {
     extern s32 OSGetArenaLo(void);
     extern s32 OSGetArenaHi(void);
     extern void OSSetArenaLo(s32);
     extern u32 OSAllocFromHeap(s32, s32);
-    extern void fn_8016164C(void *, s32, void *);
+    extern void HSD_Panic(void *, s32, void *);
     extern u8 lbl_801A6AC0[];
     extern s32 __OSCurrHeap;
     u8 *base = lbl_801A6AC0;
@@ -152,13 +152,13 @@ u32 fn_8014F37C(s32 arg0) {
     if (lo == 0 && hi == 0) {
         ret = OSAllocFromHeap(__OSCurrHeap, arg0);
         if (ret == 0) {
-            fn_8016164C(base, 0x128, base + 0x34);
+            HSD_Panic(base, 0x128, base + 0x34);
         }
     } else {
         ret = lo;
         lo += arg0;
         if (lo > OSGetArenaHi()) {
-            fn_8016164C(base, 0x12F, base + 0x5C);
+            HSD_Panic(base, 0x12F, base + 0x5C);
         }
         OSSetArenaLo(lo);
     }
@@ -174,8 +174,8 @@ void GXInitLightPos(void *, f32, f32, f32);
 void GXInitLightDir(void *, f32, f32, f32);
 void GXInitLightColor(void *, s32 *);
 void GXLoadLightObjImm(void *, s32);
-void fn_8013D240(s32);
-void fn_8014F440(void) {
+void HSD_StateInvalidate(s32);
+void HSD_GXInit(void) {
     u8 spC[0x40];
     s32 sp8;
     s32 *p;
@@ -188,10 +188,10 @@ void fn_8014F440(void) {
     GXInitLightColor(spC, p);
     i = 0;
     do {
-        GXLoadLightObjImm(spC, fn_80141E6C(i));
+        GXLoadLightObjImm(spC, HSD_Index2LightID(i));
         i++;
     } while (i < 8);
-    fn_8013D240(-1);
+    HSD_StateInvalidate(-1);
 }
 
 extern St801F9A68 lbl_801F9A68;
@@ -203,8 +203,8 @@ extern void OSSetCurrentHeap(s32);
 extern s32 OSInitAlloc(s32, s32, s32);
 extern s32 OSCreateHeap(s32, s32);
 extern s32 OSGetPhysicalMemSize(void);
-void fn_80153EAC(s32, s32);
-void fn_8014F4EC(void) {
+void HSD_ObjSetHeap(s32, s32);
+void HSD_OSInit(void) {
     s32 a, lo, b, hi;
     s32 *g = (s32 *)&lbl_801F9A68;
     lo = OSGetArenaLo();
@@ -222,11 +222,11 @@ void fn_8014F4EC(void) {
     lbl_801FF1A0 = OSCreateHeap(a, b);
     OSSetCurrentHeap(lbl_801FF1A0);
     g[7] = b - a;
-    fn_80153EAC(b - a, 0);
+    HSD_ObjSetHeap(b - a, 0);
     OSSetArenaLo(b);
 }
 
-s32 fn_8014F5EC(void) {
+s32 HSD_GetHeap(void) {
     extern s32 lbl_801FF1A0;
     return lbl_801FF1A0;
 }
@@ -238,7 +238,7 @@ void *fn_8014F5F4(void) {
 
 #pragma push
 #pragma dont_inline off
-s32 fn_8014F600(void) {
+s32 HSD_GetCurrentRenderPass(void) {
     extern s32 lbl_801FFF68;
     return lbl_801FFF68;
 }
@@ -253,7 +253,7 @@ extern void GXSetPixelFmt(s32, s32);
 extern void GXSetFieldMode(u8, u32);
 extern void GXInvalidateVtxCache(void);
 extern void GXInvalidateTexAll(void);
-void fn_8014F608(s32 arg0) {
+void HSD_StartRender(s32 arg0) {
     extern s32 lbl_801FFF68;
     St801FAEA0 *s = (St801FAEA0 *)lbl_801FAEA0;
     lbl_801FFF68 = arg0;
@@ -290,30 +290,30 @@ void fn_8014F6B4(s32 arg0) {
     lbl_801FFF7C |= arg0;
 }
 
-void fn_8014F6C4(void) {
-    M2C_UNK fn_8013D2A0();
-    M2C_UNK fn_8013F4C8();
-    M2C_UNK fn_80145904();
-    M2C_UNK fn_8014DDDC();
-    M2C_UNK fn_80153C74();
-    M2C_UNK fn_80153CB0();
-    M2C_UNK fn_80154480();
-    M2C_UNK fn_80155E24();
-    M2C_UNK fn_80157890();
-    M2C_UNK fn_80157C3C();
-    fn_80157890();
-    fn_8013F4C8();
-    fn_80145904();
-    fn_80155E24();
-    fn_80153C74();
-    fn_80153CB0();
-    fn_80154480();
-    fn_8013D2A0();
-    fn_80157C3C();
-    fn_8014DDDC();
+void HSD_ObjInit(void) {
+    M2C_UNK HSD_RenderInitAllocData();
+    M2C_UNK HSD_AObjInitAllocData();
+    M2C_UNK HSD_FObjInitAllocData();
+    M2C_UNK HSD_ZListInitAllocData();
+    M2C_UNK HSD_VecInitAllocData();
+    M2C_UNK HSD_MtxInitAllocData();
+    M2C_UNK HSD_RObjInitAllocData();
+    M2C_UNK HSD_IDInitAllocData();
+    M2C_UNK HSD_ListInitAllocData();
+    M2C_UNK HSD_ShadowInitAllocData();
+    HSD_ListInitAllocData();
+    HSD_AObjInitAllocData();
+    HSD_FObjInitAllocData();
+    HSD_IDInitAllocData();
+    HSD_VecInitAllocData();
+    HSD_MtxInitAllocData();
+    HSD_RObjInitAllocData();
+    HSD_RenderInitAllocData();
+    HSD_ShadowInitAllocData();
+    HSD_ZListInitAllocData();
 }
 
-void fn_8014F708(void) {
+void HSD_ObjDumpStat(void) {
     typedef struct { int (*fn)(void); u32 id; } Ent;
     typedef struct { Ent e[14]; } E14;
     extern E14 lbl_8017B310;
@@ -328,20 +328,20 @@ void fn_8014F708(void) {
     Ent *p = &tbl.e[0];
     while (p->id != 0) {
         o = (char *)p->fn();
-        if (o == NULL) fn_801615F4(g + 0xB0, 0xED, &lbl_801FF21C);
+        if (o == NULL) __assert(g + 0xB0, 0xED, &lbl_801FF21C);
         a = *(int *)(o + 0x10);
         o = (char *)p->fn();
-        if (o == NULL) fn_801615F4(g + 0xB0, 0xDD, &lbl_801FF21C);
+        if (o == NULL) __assert(g + 0xB0, 0xDD, &lbl_801FF21C);
         b = *(int *)(o + 0xC);
         o = (char *)p->fn();
-        if (o == NULL) fn_801615F4(g + 0xB0, 0xCD, &lbl_801FF21C);
+        if (o == NULL) __assert(g + 0xB0, 0xCD, &lbl_801FF21C);
         c = *(int *)(o + 8);
         OSReport(g + 0xBC, p->id, c, b, a);
         p++;
     }
 }
 
-s32 fn_8014F808(s32 kind, ...) {
+s32 HSD_SetInitParameter(s32 kind, ...) {
     extern void OSReport(const char *, ...);
     extern s32 lbl_801FFF74, lbl_801FFF78;
     extern char lbl_801A6BA4[];

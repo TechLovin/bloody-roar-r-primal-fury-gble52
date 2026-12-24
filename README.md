@@ -15,7 +15,7 @@ are linked from the original object, so the rebuilt `main.dol` is identical even
 - [`docs/HANDBOOK.md`](docs/HANDBOOK.md): how to make changes safely, what the binary is made of, and the plan.
 - [`AGENTS.md`](AGENTS.md): the same for AI coding agents, as rules, tasks and commands.
 - [`docs/library_functions.tsv`](docs/library_functions.tsv): functions identified as Dolphin SDK, C library,
-  MetroTRK or HAL sysdolphin code.
+  MetroTRK, MusyX or HAL sysdolphin code.
 
 ## Building
 
@@ -28,6 +28,8 @@ are linked from the original object, so the rebuilt `main.dol` is identical even
 
 - `src/dolphin/`, `src/MSL/`, `src/Runtime*/`, `src/TRK_MINNOW_DOLPHIN/`: Dolphin SDK, C library, runtime and
   debugger stub, imported from the Gauntlet Dark Legacy decompilation
+- `src/sysdolphin/baselib/`, `src/musyx/runtime/`: HAL's graphics library and the MusyX sound library, under their
+  original file names
 - `src/auto/`: units not yet split into original files; the name is the start address
 - `include/`: shared headers
 - `config/GBLE52/`: splits, symbols and build config for `dtk`

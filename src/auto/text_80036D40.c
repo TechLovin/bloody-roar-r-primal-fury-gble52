@@ -203,7 +203,7 @@ s32 fn_80037284(s32 arg0) {
     extern void fn_80008310(s32, s32);
     extern void fn_80009DF8(void);
     extern void fn_80037358(void *, s32);
-    extern void fn_80163388(void);
+    extern void HSD_GObj_RunProcs(void);
     struct { s32 w[7]; s32 a; s32 b; s32 tail[21]; } s;
 
     s.a = 0;
@@ -218,7 +218,7 @@ s32 fn_80037284(s32 arg0) {
             fn_80009DF8();
             fn_80037358(&s, 0);
             fn_80008310(0, 5);
-            fn_80163388();
+            HSD_GObj_RunProcs();
             fn_80008310(5, 0x19);
             *(u32 *)(lbl_801A8D78 + 0x3C) = *(u32 *)(lbl_801A8D78 + 0x3C) - 1;
         }
@@ -578,7 +578,7 @@ s32 fn_800384B0(s32 arg0) {
     extern void fn_80008310(s32, s32);
     extern void fn_80009DF8(void);
     extern void fn_80038584(void *, s32);
-    extern void fn_80163388(void);
+    extern void HSD_GObj_RunProcs(void);
     S384B0 s;
 
     s.a = 0;
@@ -593,7 +593,7 @@ s32 fn_800384B0(s32 arg0) {
             fn_80009DF8();
             fn_80038584(&s, 0);
             fn_80008310(0, 5);
-            fn_80163388();
+            HSD_GObj_RunProcs();
             fn_80008310(5, 0x19);
             *(u32 *)(lbl_801A8D78 + 0x3C) = *(u32 *)(lbl_801A8D78 + 0x3C) - 1;
         }
@@ -771,7 +771,7 @@ s32 fn_80038A74(s32 arg0) {
     extern void fn_80008310(s32, s32);
     extern void fn_80009DF8(void);
     extern void fn_80038B48(void *, s32);
-    extern void fn_80163388(void);
+    extern void HSD_GObj_RunProcs(void);
     S38A74 s;
 
     s.a = 0;
@@ -786,7 +786,7 @@ s32 fn_80038A74(s32 arg0) {
             fn_80009DF8();
             fn_80038B48(&s, 0);
             fn_80008310(0, 5);
-            fn_80163388();
+            HSD_GObj_RunProcs();
             fn_80008310(5, 0x19);
             *(u32 *)(lbl_801A8D78 + 0x3C) = *(u32 *)(lbl_801A8D78 + 0x3C) - 1;
         }

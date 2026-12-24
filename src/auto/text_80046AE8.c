@@ -33,8 +33,8 @@ extern u8 lbl_801A8D78[];
 extern s16 lbl_801AA12C[];
 extern s16 lbl_801AA1F8[];
 extern void PSMTXIdentity(void *);
-extern void fn_801615F4(void *, int, void *);
-extern void fn_8014D598(void *);
+extern void __assert(void *, int, void *);
+extern void HSD_JObjSetupMatrixSub(void *);
 typedef struct EVt { u8 pad[0x40]; void *f40; } EVt;
 typedef struct EObj { EVt *vt; u8 pad4[0x10]; u32 f14; void *f18; u8 pad1C[0x68]; void *f84; } EObj;
 extern char lbl_801FE128, lbl_801FE130;
@@ -42,7 +42,7 @@ extern char lbl_801FE128, lbl_801FE130;
 static inline s32 eobj_check2(EObj *o) {
     s32 r;
     if (o == NULL) {
-        fn_801615F4(&lbl_801FE128, 0x232, &lbl_801FE130);
+        __assert(&lbl_801FE128, 0x232, &lbl_801FE130);
     }
     r = 0;
     if (!(o->f14 & 0x800000) && (o->f14 & 0x40)) {
@@ -317,7 +317,7 @@ void fn_800470E8(OwnA *o, InA *in, OutA *out) {
         m->ents[in->hC].flags &= ~6;
         obj = m->ents[in->hC].obj;
         m->ents[in->hC].flags &= ~0x30000;
-        fn_8014C1B8(obj, 0x10);
+        HSD_JObjSetFlagsAll(obj, 0x10);
         if (idx != in->hC) {
             out->p4 = (char *)m->ents[in->hC].obj + 0x44;
         }
@@ -332,7 +332,7 @@ void fn_800470E8(OwnA *o, InA *in, OutA *out) {
         m->ents[in->hE].flags &= ~6;
         obj = m->ents[in->hE].obj;
         m->ents[in->hE].flags &= ~0x30000;
-        fn_8014C1B8(obj, 0x10);
+        HSD_JObjSetFlagsAll(obj, 0x10);
         if (idx != in->hE) {
             out->p4 = (char *)m->ents[in->hE].obj + 0x44;
         }
@@ -340,20 +340,20 @@ void fn_800470E8(OwnA *o, InA *in, OutA *out) {
     if (in->h10 >= 0) {
         obj = m->ents[in->h10].obj;
         m->ents[in->h10].flags &= ~0x30000;
-        fn_8014C1B8(obj, 0x10);
+        HSD_JObjSetFlagsAll(obj, 0x10);
     }
     if (in->h1C >= 0) {
         obj = m->ents[in->h1C].obj;
-        fn_8014C3B8(obj, 0x10);
+        HSD_JObjClearFlagsAll(obj, 0x10);
         if (((o->flags & 0x10) && !(in->flags & 0x10)) || st == 2) {
-            fn_8014C1B8(obj, 0x10);
+            HSD_JObjSetFlagsAll(obj, 0x10);
         }
     }
     if (in->h1E >= 0) {
         obj = m->ents[in->h1E].obj;
-        fn_8014C3B8(obj, 0x10);
+        HSD_JObjClearFlagsAll(obj, 0x10);
         if (st < 2) {
-            fn_8014C1B8(obj, 0x10);
+            HSD_JObjSetFlagsAll(obj, 0x10);
         }
     }
     if (idx >= 0) {
@@ -361,7 +361,7 @@ void fn_800470E8(OwnA *o, InA *in, OutA *out) {
         f32 z;
         obj = m->ents[idx].obj;
         m->ents[idx].flags &= ~0x30000;
-        fn_8014C3B8(obj, 0x10);
+        HSD_JObjClearFlagsAll(obj, 0x10);
         p = m->ents[idx].pos;
         z = lbl_80200858;
         p[0] = z;
@@ -755,7 +755,7 @@ void fn_80048058(void) {
 }
 
 s32 fn_8004805C(Fn48764Ctx *arg0, s32 arg1) {
-    extern void fn_801615F4(void *, s32, void *);
+    extern void __assert(void *, s32, void *);
     extern char lbl_801FE128, lbl_801FE130;
     extern char *lbl_801FF54C;
     extern f32 lbl_80200858;
@@ -771,7 +771,7 @@ s32 fn_8004805C(Fn48764Ctx *arg0, s32 arg1) {
     }
     if ((o = arg0->ents[arg1].obj) != NULL) {
         if (o == NULL) {
-            fn_801615F4(&lbl_801FE128, 0x232, &lbl_801FE130);
+            __assert(&lbl_801FE128, 0x232, &lbl_801FE130);
         }
         flags = *(s32 *)(o + 0x14);
         ok = 0;
@@ -779,7 +779,7 @@ s32 fn_8004805C(Fn48764Ctx *arg0, s32 arg1) {
             ok = 1;
         }
         if (ok != 0) {
-            fn_8014D598(o);
+            HSD_JObjSetupMatrixSub(o);
         }
     }
     {
@@ -798,8 +798,8 @@ s32 fn_8004805C(Fn48764Ctx *arg0, s32 arg1) {
 }
 
 s32 fn_80048168(Fn48764Ctx *arg0, s32 arg1) {
-    extern void fn_8014C1B8(void *, s32);
-    extern void fn_8014C3B8(void *, s32);
+    extern void HSD_JObjSetFlagsAll(void *, s32);
+    extern void HSD_JObjClearFlagsAll(void *, s32);
     extern char *lbl_801FF54C;
     extern f32 lbl_80200858;
     f32 buf[16];
@@ -813,7 +813,7 @@ s32 fn_80048168(Fn48764Ctx *arg0, s32 arg1) {
     }
     if ((o = (EObj *)arg0->ents[arg1].obj) != NULL) {
         if (eobj_check2(o)) {
-            fn_8014D598(o);
+            HSD_JObjSetupMatrixSub(o);
         }
     }
     p = arg0->ents[arg1].obj + 0x44;
@@ -822,15 +822,15 @@ s32 fn_80048168(Fn48764Ctx *arg0, s32 arg1) {
         var_r30 = 1;
     }
     if (var_r30 != 0) {
-        fn_8014C1B8(arg0->ents[arg1].obj, 0x10);
+        HSD_JObjSetFlagsAll(arg0->ents[arg1].obj, 0x10);
     } else {
-        fn_8014C3B8(arg0->ents[arg1].obj, 0x10);
+        HSD_JObjClearFlagsAll(arg0->ents[arg1].obj, 0x10);
     }
     return var_r30;
 }
 
 s32 fn_80048284(Fn48764Ctx *arg0, s32 arg1, s32 arg2) {
-    extern void fn_801615F4(void *, s32, void *);
+    extern void __assert(void *, s32, void *);
     extern char lbl_801FE128, lbl_801FE130;
     extern char *lbl_801FF54C;
     extern s32 lbl_801FF548;
@@ -856,7 +856,7 @@ s32 fn_80048284(Fn48764Ctx *arg0, s32 arg1, s32 arg2) {
     }
     if ((o = arg0->ents[arg1].obj) != NULL) {
         if (o == NULL) {
-            fn_801615F4(&lbl_801FE128, 0x232, &lbl_801FE130);
+            __assert(&lbl_801FE128, 0x232, &lbl_801FE130);
         }
         flags = *(s32 *)(o + 0x14);
         ok = 0;
@@ -864,7 +864,7 @@ s32 fn_80048284(Fn48764Ctx *arg0, s32 arg1, s32 arg2) {
             ok = 1;
         }
         if (ok != 0) {
-            fn_8014D598(o);
+            HSD_JObjSetupMatrixSub(o);
         }
     }
     PSMTXConcat(lbl_801FF54C + 0x54, arg0->ents[arg1].obj + 0x44, &buf[3]);
@@ -907,8 +907,8 @@ s32 fn_80048284(Fn48764Ctx *arg0, s32 arg1, s32 arg2) {
 }
 
 s32 fn_800484EC(Fn48764Ctx *arg0, s32 arg1, s32 arg2) {
-    extern void fn_8014C1B8(void *, s32);
-    extern void fn_8014C3B8(void *, s32);
+    extern void HSD_JObjSetFlagsAll(void *, s32);
+    extern void HSD_JObjClearFlagsAll(void *, s32);
     extern char *lbl_801FF54C;
     extern s32 lbl_801FF548;
     extern f32 lbl_80200858;
@@ -929,7 +929,7 @@ s32 fn_800484EC(Fn48764Ctx *arg0, s32 arg1, s32 arg2) {
     }
     if ((o = (EObj *)arg0->ents[arg1].obj) != NULL) {
         if (eobj_check2(o)) {
-            fn_8014D598(o);
+            HSD_JObjSetupMatrixSub(o);
         }
     }
     PSMTXConcat(lbl_801FF54C + 0x54, arg0->ents[arg1].obj + 0x44, L.m);
@@ -964,16 +964,16 @@ s32 fn_800484EC(Fn48764Ctx *arg0, s32 arg1, s32 arg2) {
         }
     }
     if (var_r30 != 0) {
-        fn_8014C1B8(arg0->ents[arg1].obj, 0x10);
+        HSD_JObjSetFlagsAll(arg0->ents[arg1].obj, 0x10);
     } else {
-        fn_8014C3B8(arg0->ents[arg1].obj, 0x10);
+        HSD_JObjClearFlagsAll(arg0->ents[arg1].obj, 0x10);
     }
     return var_r30;
 }
 
 s32 fn_80048764(Fn48764Ctx *arg0, s32 arg1, s32 arg2, s32 arg3) {
-    extern void fn_8014C1B8(void *, s32);
-    extern void fn_8014C3B8(void *, s32);
+    extern void HSD_JObjSetFlagsAll(void *, s32);
+    extern void HSD_JObjClearFlagsAll(void *, s32);
     extern s32 lbl_801FF548;
     s32 var_r30 = 0;
     EObj *o;
@@ -986,7 +986,7 @@ s32 fn_80048764(Fn48764Ctx *arg0, s32 arg1, s32 arg2, s32 arg3) {
     }
     if ((o = (EObj *)arg0->ents[arg1].obj) != NULL) {
         if (eobj_check2(o)) {
-            fn_8014D598(o);
+            HSD_JObjSetupMatrixSub(o);
         }
     }
     d = (((((arg2 + 0x4000) << 16) >> 16) - lbl_801FF548) << 16) >> 16;
@@ -995,16 +995,16 @@ s32 fn_80048764(Fn48764Ctx *arg0, s32 arg1, s32 arg2, s32 arg3) {
         var_r30 = 1;
     }
     if (var_r30 != 0) {
-        fn_8014C1B8(arg0->ents[arg1].obj, 0x10);
+        HSD_JObjSetFlagsAll(arg0->ents[arg1].obj, 0x10);
     } else {
-        fn_8014C3B8(arg0->ents[arg1].obj, 0x10);
+        HSD_JObjClearFlagsAll(arg0->ents[arg1].obj, 0x10);
     }
     return var_r30;
 }
 
 s32 fn_8004886C(Fn48764Ctx *arg0, s32 arg1, s32 arg2, s32 arg3) {
-    extern void fn_8014C1B8(void *, s32);
-    extern void fn_8014C3B8(void *, s32);
+    extern void HSD_JObjSetFlagsAll(void *, s32);
+    extern void HSD_JObjClearFlagsAll(void *, s32);
     extern char *lbl_801FF54C;
     extern s32 lbl_801FF548;
     extern f32 lbl_801FF550;
@@ -1029,7 +1029,7 @@ s32 fn_8004886C(Fn48764Ctx *arg0, s32 arg1, s32 arg2, s32 arg3) {
     }
     if ((o = (EObj *)arg0->ents[arg1].obj) != NULL) {
         if (eobj_check2(o)) {
-            fn_8014D598(o);
+            HSD_JObjSetupMatrixSub(o);
         }
     }
     PSMTXConcat(lbl_801FF54C + 0x54, arg0->ents[arg1].obj + 0x44, L.m);
@@ -1075,12 +1075,12 @@ s32 fn_8004886C(Fn48764Ctx *arg0, s32 arg1, s32 arg2, s32 arg3) {
         }
     }
     if (var_r30 != 0 || var_r29 != 0) {
-        fn_8014C1B8(arg0->ents[arg1].obj, 0x10);
+        HSD_JObjSetFlagsAll(arg0->ents[arg1].obj, 0x10);
         if (!(arg3 & 1)) {
             *(u32 *)((u8 *)arg0->ents + arg1 * 0xB4) |= 0x10000;
         }
     } else {
-        fn_8014C3B8(arg0->ents[arg1].obj, 0x10);
+        HSD_JObjClearFlagsAll(arg0->ents[arg1].obj, 0x10);
         if (!(arg3 & 1)) {
             *(u32 *)((u8 *)arg0->ents + arg1 * 0xB4) |= 0x20000;
         }

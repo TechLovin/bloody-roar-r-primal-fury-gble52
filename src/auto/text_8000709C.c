@@ -40,40 +40,40 @@ extern s16 lbl_801AA188[];
 extern u8 lbl_801FAEA0[];
 void fn_8000709C(void) {
     void fn_80009A48();
-    void fn_801505FC();
-    void fn_8014FA00(void *);
+    void HSD_VISetBlack();
+    void HSD_VISetUserPostRetraceCallback(void *);
     extern char fn_800098EC[];
     fn_80009A48(0);
-    fn_801505FC(0);
-    fn_8014FA00(fn_800098EC);
+    HSD_VISetBlack(0);
+    HSD_VISetUserPostRetraceCallback(fn_800098EC);
     lbl_801FF340 = &lbl_801FF338;
 }
 
 void fn_800070DC(void) {
-    M2C_UNK fn_8014FA00(M2C_UNK);
-    fn_801505FC(1);
-    fn_8014FA00(0);
+    M2C_UNK HSD_VISetUserPostRetraceCallback(M2C_UNK);
+    HSD_VISetBlack(1);
+    HSD_VISetUserPostRetraceCallback(0);
 }
 
 u8 fn_80007108(void) {
-    s32 fn_801507F8();
-    void fn_80157650();
-    void fn_801576A8();
-    void fn_801577BC();
+    s32 HSD_PadGetRawQueueCount();
+    void HSD_PerfInitStat();
+    void HSD_PerfSetStartTime();
+    void HSD_PerfSetTotalTime();
     extern s16 lbl_801AA188[];
     u8 r;
 
     if (lbl_801AA188[0] != 0) {
-        fn_801577BC();
+        HSD_PerfSetTotalTime();
     }
     if (lbl_801AA188[0] != 0) {
-        fn_80157650();
+        HSD_PerfInitStat();
     }
     do {
-        r = fn_801507F8();
+        r = HSD_PadGetRawQueueCount();
     } while (r == 0);
     if (lbl_801AA188[0] != 0) {
-        fn_801576A8();
+        HSD_PerfSetStartTime();
     }
     return r;
 }
@@ -82,10 +82,10 @@ void fn_80007178(void) {
     s32 t = *(s32 *)(lbl_801A8D78 + 0x38);
     s32 fn_80150484();
     void fn_80007624();
-    void fn_8014F608();
+    void HSD_StartRender();
     void fn_80007628();
     void fn_8014F6A8();
-    void fn_80157744();
+    void HSD_PerfSetDrawTime();
     void fn_80150234();
     void fn_80008310();
     void fn_800A3E4C();
@@ -94,22 +94,22 @@ void fn_80007178(void) {
     if (fn_80150484() != 0) {
         lbl_801FF340 = &lbl_801FF33C;
         if (*(u16 *)(lbl_801FAEA0 + 8) <= 0x108 || lbl_801FAEA0[0x19] == 0) {
-            fn_8014F608(0);
+            HSD_StartRender(0);
             fn_80007628(0);
             fn_8014F6A8();
             if (lbl_801AA188[0] != 0) {
-                fn_80157744();
+                HSD_PerfSetDrawTime();
             }
         } else {
-            fn_8014F608(1);
+            HSD_StartRender(1);
             fn_80007628(0);
             fn_8014F6A8();
             fn_80150234(1);
-            fn_8014F608(2);
+            HSD_StartRender(2);
             fn_80007628(0);
             fn_8014F6A8();
             if (lbl_801AA188[0] != 0) {
-                fn_80157744();
+                HSD_PerfSetDrawTime();
             }
         }
         fn_80008310(0x19, 0x1E);
@@ -119,7 +119,7 @@ void fn_80007178(void) {
 }
 
 void fn_8000726C(void) {
-    void fn_801576D0();
+    void HSD_PerfSetCPUTime();
     s32 fn_80150484();
     void fn_801504D4();
     void fn_80150234();
@@ -127,7 +127,7 @@ void fn_8000726C(void) {
     extern s16 lbl_801AA188[];
     extern u8 lbl_801FAEA0[];
     if (lbl_801AA188[0] != 0) {
-        fn_801576D0();
+        HSD_PerfSetCPUTime();
     }
     if (fn_80150484() != 0) {
         if (*(u16 *)(lbl_801FAEA0 + 8) <= 0x108 || lbl_801FAEA0[0x19] == 0) {
@@ -143,16 +143,16 @@ void fn_8000726C(void) {
 }
 
 void fn_800072EC(void) {
-    void fn_801576D0();
+    void HSD_PerfSetCPUTime();
     s32 fn_80150484();
     void fn_801504D4();
     void fn_80150234();
     void fn_801502DC();
     void fn_80007624();
-    void fn_8014F608();
+    void HSD_StartRender();
     void fn_80007628();
     void fn_8014F6A8();
-    void fn_80157744();
+    void HSD_PerfSetDrawTime();
     void fn_80008310();
     void fn_800A3E4C();
     extern s16 lbl_801AA188[];
@@ -160,32 +160,32 @@ void fn_800072EC(void) {
     s32 *p = (s32 *)lbl_801A8D78;
     p[14]++;
     if (lbl_801AA188[0] != 0) {
-        fn_801576D0();
+        HSD_PerfSetCPUTime();
     }
     fn_80007624(0);
     if (fn_80150484() != 0) {
         lbl_801FF340 = &lbl_801FF33C;
         if (*(u16 *)(lbl_801FAEA0 + 8) <= 0x108 || lbl_801FAEA0[0x19] == 0) {
-            fn_8014F608(0);
+            HSD_StartRender(0);
             fn_80007628(0);
             fn_8014F6A8();
             if (lbl_801AA188[0] != 0) {
-                fn_80157744();
+                HSD_PerfSetDrawTime();
             }
             fn_80008310(0x19, 0x1E);
             fn_801504D4();
             fn_80150234(0);
             fn_801502DC();
         } else {
-            fn_8014F608(1);
+            HSD_StartRender(1);
             fn_80007628(0);
             fn_8014F6A8();
             fn_80150234(1);
-            fn_8014F608(2);
+            HSD_StartRender(2);
             fn_80007628(0);
             fn_8014F6A8();
             if (lbl_801AA188[0] != 0) {
-                fn_80157744();
+                HSD_PerfSetDrawTime();
             }
             fn_80008310(0x19, 0x1E);
             fn_801504D4();
@@ -198,19 +198,19 @@ void fn_800072EC(void) {
 }
 
 void fn_80007420(void) {
-    s32 fn_80145110();
-    void fn_801450D8(s32, s32);
-    void fn_80145064(s32, s32);
-    void fn_80144F78(s32, void *);
-    void fn_80144F24(s32, void *);
-    void fn_80145030(s32, f32, f32, f32, f32);
-    void fn_80144F5C(s32, s32, s32, s32, s32);
-    void fn_80143814(s32, f32 *);
-    void fn_8014373C(s32, f32 *);
-    void fn_80144888(s32, f32);
-    void fn_80144EEC(s32, f32);
-    void fn_80144F14(s32, f32);
-    void fn_801450B4(s32, f32, f32, f32, f32);
+    s32 HSD_CObjAlloc();
+    void HSD_CObjSetFlags(s32, s32);
+    void HSD_CObjSetProjectionType(s32, s32);
+    void HSD_CObjGetViewportf(s32, void *);
+    void HSD_CObjGetScissor(s32, void *);
+    void HSD_CObjSetViewportfx4(s32, f32, f32, f32, f32);
+    void HSD_CObjSetScissorx4(s32, s32, s32, s32, s32);
+    void HSD_CObjSetEyePosition(s32, f32 *);
+    void HSD_CObjSetInterest(s32, f32 *);
+    void HSD_CObjSetRoll(s32, f32);
+    void HSD_CObjSetNear(s32, f32);
+    void HSD_CObjSetFar(s32, f32);
+    void HSD_CObjSetOrtho(s32, f32, f32, f32, f32);
     void fn_80164D64(s32, s32, s32);
     void fn_801647FC(void *);
     void fn_800086DC(s32, s32);
@@ -227,26 +227,26 @@ void fn_80007420(void) {
     s32 o;
     f32 *p;
 
-    o = fn_80145110();
-    fn_801450D8(o, 0);
-    fn_80145064(o, 3);
-    fn_80144F78(o, sp1c);
-    fn_80144F24(o, sp14);
-    fn_80145030(o, lbl_80200150, lbl_80200154, lbl_80200150, lbl_80200158);
-    fn_80144F5C(o, 0, 0x280, 0, 0x1E0);
+    o = HSD_CObjAlloc();
+    HSD_CObjSetFlags(o, 0);
+    HSD_CObjSetProjectionType(o, 3);
+    HSD_CObjGetViewportf(o, sp1c);
+    HSD_CObjGetScissor(o, sp14);
+    HSD_CObjSetViewportfx4(o, lbl_80200150, lbl_80200154, lbl_80200150, lbl_80200158);
+    HSD_CObjSetScissorx4(o, 0, 0x280, 0, 0x1E0);
     p = v;
     p[0] = lbl_80200150;
     p[1] = lbl_80200150;
     p[2] = lbl_8020015C;
-    fn_80143814(o, p);
+    HSD_CObjSetEyePosition(o, p);
     p[0] = lbl_80200150;
     p[1] = lbl_80200150;
     p[2] = lbl_80200150;
-    fn_8014373C(o, p);
-    fn_80144888(o, lbl_80200150);
-    fn_80144EEC(o, lbl_80200160);
-    fn_80144F14(o, lbl_80200164);
-    fn_801450B4(o, lbl_80200150, lbl_80200158, lbl_80200150, lbl_80200154);
+    HSD_CObjSetInterest(o, p);
+    HSD_CObjSetRoll(o, lbl_80200150);
+    HSD_CObjSetNear(o, lbl_80200160);
+    HSD_CObjSetFar(o, lbl_80200164);
+    HSD_CObjSetOrtho(o, lbl_80200150, lbl_80200158, lbl_80200150, lbl_80200154);
     lbl_801FF470 = (void **)o;
     fn_80164D64(2, 1, 0);
     fn_801647FC(&fn_8000B380);
@@ -307,8 +307,8 @@ void fn_80007628(s32 arg0) {
 void fn_80007678(s32 arg0) {
     M2C_UNK fn_80007BB0(char *, s32, s32);
     M2C_UNK fn_80008EC4();
-    M2C_UNK fn_8014366C();
-    M2C_UNK fn_801450B4(void *, f32, f32, f32, f32);
+    M2C_UNK HSD_CObjEndCurrent();
+    M2C_UNK HSD_CObjSetOrtho(void *, f32, f32, f32, f32);
     M2C_UNK fn_801648A8();
     M2C_UNK fn_80164C90();
     extern s16 lbl_801AA188[];
@@ -332,21 +332,21 @@ void fn_80007678(s32 arg0) {
         var_r31 |= 2;
     }
     if (!(var_r31 & 1)) {
-        fn_801450B4(lbl_801FF470, lbl_80200168, lbl_8020016C, lbl_80200170, lbl_80200174);
-        fn_801434BC(lbl_801FF470);
+        HSD_CObjSetOrtho(lbl_801FF470, lbl_80200168, lbl_8020016C, lbl_80200170, lbl_80200174);
+        HSD_CObjSetCurrent(lbl_801FF470);
         fn_80164C90();
         fn_801648A8();
     }
     if (!(var_r31 & 2)) {
-        fn_801450B4(lbl_801FF470, lbl_80200150, lbl_80200158, lbl_80200150, lbl_80200154);
-        fn_801434BC(lbl_801FF470);
+        HSD_CObjSetOrtho(lbl_801FF470, lbl_80200150, lbl_80200158, lbl_80200150, lbl_80200154);
+        HSD_CObjSetCurrent(lbl_801FF470);
         fn_80007BB0(lbl_801A8760, 0x14, 0x1C6);
     }
     if (!(var_r31 & 4)) {
-        fn_801450B4(lbl_801FF470, lbl_80200150, lbl_80200158, lbl_80200150, lbl_80200154);
-        fn_801434BC(lbl_801FF470);
+        HSD_CObjSetOrtho(lbl_801FF470, lbl_80200150, lbl_80200158, lbl_80200150, lbl_80200154);
+        HSD_CObjSetCurrent(lbl_801FF470);
         fn_80008EC4();
-        fn_8014366C();
+        HSD_CObjEndCurrent();
     }
 }
 
@@ -561,12 +561,12 @@ void fn_80007BB0(char *arg0, s32 arg1, s32 arg2) {
     void GXBegin(s32, s32, s32);
     void GXLoadPosMtxImm(void *, s32);
     void GXSetCurrentMtx(s32);
-    void fn_8013CC18(s32);
-    void fn_8013CCF0(s32, s32);
-    void fn_8013CEDC(s32, s32);
-    void fn_8014428C(s32, void *);
-    s32 fn_80145108();
-    void fn_801472A8();
+    void HSD_SetupRenderMode(s32);
+    void HSD_StateSetLineWidth(s32, s32);
+    void HSD_StateSetPointSize(s32, s32);
+    void HSD_CObjGetViewingMtx(s32, void *);
+    s32 HSD_CObjGetCurrent();
+    void HSD_ClearVtxDesc();
     char sp14[0x30];
     u32 unit;
     Fn7BB0Node *n;
@@ -574,17 +574,17 @@ void fn_80007BB0(char *arg0, s32 arg1, s32 arg2) {
     u32 total;
     total = *(u32 *)(arg0 + 0x14);
     base = *(char **)(arg0 + 4);
-    fn_801472A8();
+    HSD_ClearVtxDesc();
     GXSetCurrentMtx(0);
-    fn_8014428C(fn_80145108(), sp14);
+    HSD_CObjGetViewingMtx(HSD_CObjGetCurrent(), sp14);
     GXLoadPosMtxImm(sp14, 0);
-    fn_8013CC18(0x68000002);
+    HSD_SetupRenderMode(0x68000002);
     GXSetVtxAttrFmt(0, 9, 0, 4, 0);
     GXSetVtxAttrFmt(0, 0xB, 1, 5, 0);
     GXSetVtxDesc(9, 1);
     GXSetVtxDesc(0xB, 1);
-    fn_8013CCF0(0x10, 5);
-    fn_8013CEDC(0x20, 5);
+    HSD_StateSetLineWidth(0x10, 5);
+    HSD_StateSetPointSize(0x20, 5);
     unit = total / 600;
     n = (Fn7BB0Node *)(arg0 + 4);
     do {

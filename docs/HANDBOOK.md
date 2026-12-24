@@ -71,6 +71,9 @@ evidence: a debug string, a library whose source is known, or behaviour that lea
 commit message. If nothing tells you what something is, leave it `fn_...` or `unkXX`. A wrong name is worse than
 an honest unknown: Gauntlet had to correct about 60 functions that carried a neighbour's name.
 
+When an original name is known, use it: that is the rule here, for files and functions. After renaming functions, update
+decomp.wtf's database too, or it lists them twice (`AGENTS.md`, pitfall P14).
+
 Mark anything that matches but is not proven with `GUESS`, so it can be found later.
 
 ### 2.4 Commits
@@ -85,7 +88,7 @@ One logical change per commit, with the build checked. Never commit anything fro
 | `0x800EBEF4–0x800F06AC` | Metrowerks runtime and C library | 1% |
 | `0x800F06AC–0x800F5998` | MetroTRK, the debugger stub | 1% |
 | `0x800F5998–0x8011E9C0` | Nintendo's Dolphin SDK | 11% |
-| `0x8011E9C0–0x801391C8` | a sound driver, probably MusyX | 7% |
+| `0x8011E9C0–0x801391C8` | the MusyX sound library | 7% |
 | `0x801391C8–0x801710F0` | HAL's sysdolphin library | 15% |
 | `0x801710F0–0x80178840` | a video decoder, probably HVQM4 | 2% |
 
@@ -99,6 +102,10 @@ SDK and GC/1.1p1 for MetroTRK. That raised the matched functions from 2456 to 29
 labels. A check of every matched function on 24 December 2026 found 23 with such mistakes, all fixed. Run
 `python tools/check_matches.py` after a build to find new ones. Only linking a file from source proves it right.
 
+**The sound driver is MusyX,** Factor 5's library. Its source is public (AxioDL/musyx, CC0 licence). Compiled as version
+1.5.0 with this project's compiler, 254 of the 324 functions come out identical, which gave every file and nearly every
+function its name.
+
 **The sound driver was built with C++ exceptions switched on.** Its files matched before, but could not be linked,
 because the exception tables were missing. One compiler flag fixed that.
 
@@ -107,13 +114,16 @@ because the exception tables were missing. One compiler flag fixed that.
 and long runs of functions have the same sizes in the same order as Melee's. The public Melee decompilation has
 source for it, but no licence was found there, so treat it as a reference and decide before copying anything.
 
-[`library_functions.tsv`](library_functions.tsv) lists 1152 identified functions. Rows marked `code` were compared
-instruction by instruction. Rows marked `size-run` are only candidates.
+The same test against Melee's source named 611 sysdolphin functions, and identified the SDK's host I/O code
+(`hio.c`, `mcc.c`, `fio.c`).
+
+[`library_functions.tsv`](library_functions.tsv) lists 1674 identified functions. Rows marked `code` are identical
+instruction by instruction, `near` almost identical, and `context` named by what calls them and what they call.
 
 ## 4. The plan
 
 1. **Give the libraries their own compiler settings.** Done; the video decoder's are not proven.
-2. **Import the shared libraries from Gauntlet.** Done. 46 functions in that range are left; `AGENTS.md` lists them.
+2. **Import the shared libraries from Gauntlet.** Done. 45 functions in that range are left; `AGENTS.md` lists them.
 3. **Split the game and sysdolphin into original files.** Done. Error checks give file names and approximate positions.
    Each original file also has its own pool of constants, so a repeated constant marks a boundary.
 4. **Keep matching the game code,** now in files of sensible size with shared headers.
@@ -127,6 +137,7 @@ The target tree:
 ```
 src/game/                    the game, under original file names where known
 src/sysdolphin/baselib/      HAL's library
+src/musyx/runtime/           the sound library
 src/dolphin/  src/MSL/  src/Runtime*/  src/TRK_MINNOW_DOLPHIN/
 include/                     one header per source file at the same path, plus SDK headers
 src/auto/                    whatever is not identified yet

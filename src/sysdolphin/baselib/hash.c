@@ -1,11 +1,11 @@
 /* 0x8015B374-0x8015B534. File name from an assert. */
 #include "common.h"
 
-extern void fn_801615F4(void *, int, void *);
-extern void fn_801615F4(void *, int, void *);
-extern void fn_801615F4(void *, int, void *);
-void fn_801615F4(void *, int, void *);
-void *fn_8015B374(void *arg0, u32 arg1, s32 arg2, void ***arg3) {
+extern void __assert(void *, int, void *);
+extern void __assert(void *, int, void *);
+extern void __assert(void *, int, void *);
+void __assert(void *, int, void *);
+void *HashSearchEntry(void *arg0, u32 arg1, s32 arg2, void ***arg3) {
     void **p;
     void **q;
     void **first;
@@ -35,16 +35,16 @@ void *fn_8015B374(void *arg0, u32 arg1, s32 arg2, void ***arg3) {
     return 0;
 }
 
-s32 fn_8015B474(void *arg0, s32 arg1, s32 *arg2) {
+s32 HSD_HashSearch(void *arg0, s32 arg1, s32 *arg2) {
     extern char lbl_801A77B0[];
     extern char lbl_801FF368;
     u32 idx;
     s32 *r;
     idx = ((u32 (*)(void *))(*(void ***)arg0)[0x3C / 4])(arg0);
     if (idx >= *(u32 *)((char *)arg0 + 8)) {
-        fn_801615F4(&lbl_801FF368, 0x71, lbl_801A77B0);
+        __assert(&lbl_801FF368, 0x71, lbl_801A77B0);
     }
-    r = (s32 *)fn_8015B374(arg0, idx, arg1, 0);
+    r = (s32 *)HashSearchEntry(arg0, idx, arg1, 0);
     if (arg2 != 0) {
         *arg2 = r != 0;
     }

@@ -31,19 +31,19 @@ static inline void DrawGlyph163(u8 *g, u8 *col, f32 px, f32 py) {
 
 typedef struct { u8 r, g, b, a; } Col801643D8;
 typedef struct { f32 t; u8 c[4]; } Key801643D8;
-void fn_8013CC18(s32 arg0);
-void fn_8013CCF0(u8 arg0, s32 arg1);
-void fn_8013CD54(s32 arg0);
-void fn_8013CEDC(u8 arg0, s32 arg1);
-void fn_8014428C(s32 arg0, s32 arg1);
-s32 fn_80145108(void);
-void fn_801472A8(void);
+void HSD_SetupRenderMode(s32 arg0);
+void HSD_StateSetLineWidth(u8 arg0, s32 arg1);
+void HSD_StateSetCullMode(s32 arg0);
+void HSD_StateSetPointSize(u8 arg0, s32 arg1);
+void HSD_CObjGetViewingMtx(s32 arg0, s32 arg1);
+s32 HSD_CObjGetCurrent(void);
+void HSD_ClearVtxDesc(void);
 extern void GXSetVtxDesc(s32, s32);
 extern void GXSetVtxAttrFmt(s32, s32, s32, s32, u8);
 extern void GXLoadPosMtxImm(s32, s32);
 extern void GXSetCurrentMtx(s32);
 extern void GXBegin(int, int, int);
-void fn_80163B40(u8 *arg0, f32 x, f32 y, f32 w, f32 h) {
+void DrawRectangle(u8 *arg0, f32 x, f32 y, f32 w, f32 h) {
     extern void GXBegin(int, int, int);
     f32 x2, y2;
     u8 r0, r4, r5, r6;
@@ -80,7 +80,7 @@ void fn_80163B40(u8 *arg0, f32 x, f32 y, f32 w, f32 h) {
     *(volatile u8 *)0xCC008000 = r6;
 }
 
-f32 fn_80163C24(int ch, u8 *col, f32 px, f32 py) {
+f32 DrawASCII(int ch, u8 *col, f32 px, f32 py) {
     int idx;
     s32 pad[4];
     if (ch >= '0' && ch <= '9') {
@@ -130,18 +130,18 @@ void fn_80163FC4(u8 arg0, f32 farg0, f32 farg1) {
     lbl_801FF3D8 = farg0;
     lbl_801FF3DC = farg1;
     lbl_801FF3E0 = arg0;
-    fn_801472A8();
+    HSD_ClearVtxDesc();
     GXSetCurrentMtx(0);
-    fn_8014428C(fn_80145108(), (s32)sp14);
+    HSD_CObjGetViewingMtx(HSD_CObjGetCurrent(), (s32)sp14);
     GXLoadPosMtxImm((s32)sp14, 0);
-    fn_8013CCF0(lbl_801FF3E0, 5);
-    fn_8013CEDC((lbl_801FF3E0 & 0x7F) << 1, 5);
-    fn_8013CC18(0x68000002);
+    HSD_StateSetLineWidth(lbl_801FF3E0, 5);
+    HSD_StateSetPointSize((lbl_801FF3E0 & 0x7F) << 1, 5);
+    HSD_SetupRenderMode(0x68000002);
     GXSetVtxAttrFmt(0, 9, 0, 4, 0);
     GXSetVtxAttrFmt(0, 0xB, 1, 5, 0);
     GXSetVtxDesc(9, 1);
     GXSetVtxDesc(0xB, 1);
-    fn_8013CD54(0);
+    HSD_StateSetCullMode(0);
 }
 
 #define HEXV(dst, ch)                                                              \
@@ -168,7 +168,7 @@ s32 fn_80164088(s8 *str, u8 *col, f32 x, f32 y) {
     for (i = 0; str[i] != 0; i++) {
         if (str[i] != '\\') {
             tmp = *(s32 *)col;
-            x += fn_80163C24(str[i], (void *)p, x, y);
+            x += DrawASCII(str[i], (void *)p, x, y);
         } else {
             i++;
             switch (str[i]) {

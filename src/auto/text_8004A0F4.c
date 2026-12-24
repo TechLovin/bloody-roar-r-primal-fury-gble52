@@ -3,18 +3,18 @@
 
 extern u8 lbl_8020000A;
 extern void fn_800135B4(void *, u32);
-extern s32 fn_801623A4(s32, s32, s32);
+extern s32 GObj_Create(s32, s32, s32);
 extern void fn_801631CC(s32, s32, s32);
-extern void fn_801628D4(s32, void *, s32, s32);
+extern void GObj_SetupGXLink(s32, void *, s32, s32);
 s32 *fn_80007F88(s32, void *, s32);
 extern s16 lbl_801AA1F8[];
 s32 *fn_80007F88(s32 arg0, void *arg1, s32 arg2);
 void fn_800085D0();
 void fn_800135B4(void *arg0, u32 arg1);
-void fn_80141FE4(void *, s32 *);
+void HSD_LObjSetPosition(void *, s32 *);
 extern void *fn_8004A0F4(u8 *, s32);
 extern s32 fn_80046868();
-extern void *fn_801444D8();
+extern void *HSD_CObjGetInvViewingMtxPtr();
 s32 fn_80046868();
 extern void fn_8004A41C(s32, s32);
 void *fn_8004A0F4(u8 *arg0, s32 arg1) {
@@ -78,7 +78,7 @@ void fn_8004A230(u8 *p) {
 s32 fn_8004A2DC(arg0, arg1) void *arg0; void *arg1; {
     extern f32 lbl_80200998;
     extern f32 lbl_8020099C;
-    extern void fn_8016247C(s32);
+    extern void HSD_GObjFree(s32);
     s32 *flags = (s32 *)arg1;
     f32 *p = (f32 *)arg1;
     f32 z;
@@ -100,7 +100,7 @@ s32 fn_8004A2DC(arg0, arg1) void *arg0; void *arg1; {
                 p[3] = z;
                 *flags |= 0x20;
                 *flags &= ~1;
-                fn_8016247C(*(s32 *)((char *)arg1 + 0x34));
+                HSD_GObjFree(*(s32 *)((char *)arg1 + 0x34));
                 return -1;
             }
         }
@@ -116,7 +116,7 @@ s32 fn_8004A2DC(arg0, arg1) void *arg0; void *arg1; {
                 p[3] = z;
                 *flags |= 0x20;
                 *flags &= ~1;
-                fn_8016247C(*(s32 *)((char *)arg1 + 0x34));
+                HSD_GObjFree(*(s32 *)((char *)arg1 + 0x34));
                 return -1;
             }
         }
@@ -124,7 +124,7 @@ s32 fn_8004A2DC(arg0, arg1) void *arg0; void *arg1; {
     return 1;
 }
 
-extern void *fn_801444D8(s32);
+extern void *HSD_CObjGetInvViewingMtxPtr(s32);
 extern f32 lbl_802009A0;
 extern f64 lbl_802009A8;
 void fn_8004A41C(s32 arg0, s32 arg1) {
@@ -150,12 +150,12 @@ void fn_8004A41C(s32 arg0, s32 arg1) {
         u32 fl = *(u32 *)(p + 0x58);
         if (fl & 1) {
             if (fl & 0x40) {
-                void *r = fn_801444D8(h);
+                void *r = HSD_CObjGetInvViewingMtxPtr(h);
                 v[0] = d * *(f32 *)(p + 0x68);
                 v[1] = d * *(f32 *)(p + 0x6C);
                 v[2] = d * *(f32 *)(p + 0x70);
                 PSMTXMultVec(r, v, v);
-                fn_80141FE4(*(void **)(p + 0x90), (s32 *)v);
+                HSD_LObjSetPosition(*(void **)(p + 0x90), (s32 *)v);
             }
             fn_8004A2DC(arg0, p + 0x58, arg1);
             if (!(*(u32 *)(p + 0x58) & 0x20)) {
@@ -177,16 +177,16 @@ void fn_8004A41C(s32 arg0, s32 arg1) {
                     b[3] = 0;
                 }
                 col = *(s32 *)b;
-                fn_80141FAC(*(void **)(p + 0x90), cp);
+                HSD_LObjSetColor(*(void **)(p + 0x90), cp);
             }
         }
     }
 }
 
 void *fn_8004A618(s32 arg0, u32 arg1, s32 arg2) {
-    extern s32 fn_801623A4(s32, s32, s32);
-    extern void fn_8016247C(s32);
-    extern void fn_801628D4(s32, void *, s32, s32);
+    extern s32 GObj_Create(s32, s32, s32);
+    extern void HSD_GObjFree(s32);
+    extern void GObj_SetupGXLink(s32, void *, s32, s32);
     extern void fn_801631CC(u8, u32);
     extern void fn_800135B4(void);
     extern u8 lbl_8020000A;
@@ -200,15 +200,15 @@ void *fn_8004A618(s32 arg0, u32 arg1, s32 arg2) {
     temp_r31 = arg2 * 0x3C;
     temp_r30 = (u8 *)(arg0 + temp_r31);
     if (*(u32 *)(temp_r30 + 0x58) & 1) {
-        fn_8016247C(*(s32 *)((u8 *)(arg0 + temp_r31) + 0x8C));
+        HSD_GObjFree(*(s32 *)((u8 *)(arg0 + temp_r31) + 0x8C));
     }
     if (arg1 == 0) {
         *(s32 *)(temp_r30 + 0x58) = 0;
         return 0;
     }
-    temp_r29 = fn_801623A4(0x6000, 0xA, 0x80);
+    temp_r29 = GObj_Create(0x6000, 0xA, 0x80);
     fn_801631CC(lbl_8020000A, arg1);
-    fn_801628D4(temp_r29, fn_800135B4, 0, 0x80);
+    GObj_SetupGXLink(temp_r29, fn_800135B4, 0, 0x80);
     *(s32 *)(temp_r30 + 0x58) = 0;
     temp_r4 = (u8 *)(arg0 + temp_r31);
     *(s16 *)(temp_r4 + 0x5C) = 0;

@@ -1,10 +1,10 @@
 /* 0x80161C7C-0x80162114. File name from an assert. */
 #include "common.h"
 
-extern void fn_801615F4(void *, int, void *);
-extern void fn_801615F4(void *, int, void *);
-extern void fn_801615F4(void *, int, void *);
-void *fn_80154220(void *);
+extern void __assert(void *, int, void *);
+extern void __assert(void *, int, void *);
+extern void __assert(void *, int, void *);
+void *HSD_ObjAlloc(void *);
 typedef struct Obj161F10 {
     u8 pad[0xC];
     u8 unkC;
@@ -22,12 +22,12 @@ struct Ty161 { u8 pad0[2]; u8 idx; u8 pad3[9]; Ty161 *parent; u8 pad10[8]; Nd161
 typedef struct Fl161 { u8 a:1; u8 b:1; u8 c:1; u8 rest:5; } Fl161;
 
 struct Nd161 { Nd161 *next0; Nd161 *next; Nd161 *prev; u8 lvl; u8 pad2[3]; Ty161 *type; };
-void fn_801615F4(void *, int, void *);
-void fn_80154378(void *, s32);
-void *fn_80154220(void *a0);
-void fn_80154378(void *a0, s32 a1);
-void fn_801615F4(void *a, int b, void *c);
-void fn_80161C7C(Nd161 *n) {
+void __assert(void *, int, void *);
+void HSD_ObjFree(void *, s32);
+void *HSD_ObjAlloc(void *a0);
+void HSD_ObjFree(void *a0, s32 a1);
+void __assert(void *a, int b, void *c);
+void HSD_GObjProc_QueueProc(Nd161 *n) {
     extern Fl161 lbl_801FC338[];
     extern u8 lbl_801FFFC8;
     extern Nd161 *lbl_801FFFF0;
@@ -86,7 +86,7 @@ done:
     }
 }
 
-void fn_80161DDC(Nd161 *n) {
+void HSD_GObjProc_UnqueueProc(Nd161 *n) {
     extern u8 lbl_801FC338[];
     extern u8 lbl_801FFFC8;
     extern Nd161 *lbl_801FFFF0;
@@ -115,10 +115,10 @@ void fn_80161DDC(Nd161 *n) {
     }
 }
 
-void fn_80161EA0(Nd161 *n) {
+void HSD_GObjProc_UnlinkProcFromGObj(Nd161 *n) {
     Ty161 *t = n->type;
     Nd161 *p;
-    fn_80161DDC(n);
+    HSD_GObjProc_UnqueueProc(n);
     if (t->head == n) {
         t->head = n->next0;
     } else {
@@ -128,20 +128,20 @@ void fn_80161EA0(Nd161 *n) {
     }
 }
 
-void *fn_80161F10(s32 arg0, s32 arg1, u8 arg2) {
+void *HSD_GObj_SetupProc(s32 arg0, s32 arg1, u8 arg2) {
     extern char lbl_801A7C30[];
     extern char lbl_801FC30C[];
     extern u8 lbl_801FF3C8;
     extern u8 lbl_801FFFC8;
-    extern void fn_80161C7C(void *, int);
+    extern void HSD_GObjProc_QueueProc(void *, int);
     s32 pad[2];
     char *file = lbl_801A7C30;
-    Obj161F10 *p = (Obj161F10 *)fn_80154220(lbl_801FC30C);
+    Obj161F10 *p = (Obj161F10 *)HSD_ObjAlloc(lbl_801FC30C);
     if (p == NULL) {
-        fn_801615F4(file, 0x1F, &lbl_801FF3C8);
+        __assert(file, 0x1F, &lbl_801FF3C8);
     }
     if (arg2 > (&lbl_801FFFC8)[2]) {
-        fn_801615F4(file, 0xD8, file + 0xC);
+        __assert(file, 0xD8, file + 0xC);
     }
     p->unkC = arg2;
     p->b = 0;
@@ -149,14 +149,14 @@ void *fn_80161F10(s32 arg0, s32 arg1, u8 arg2) {
     p->c = 3;
     p->x10 = arg0;
     p->x14 = arg1;
-    fn_80161C7C(p, 3);
+    HSD_GObjProc_QueueProc(p, 3);
     return p;
 }
 
 extern Fl161 lbl_801FC338[];
 extern u8 lbl_801FC30C[];
 extern Nd161 *lbl_801FFFF8;
-void fn_80161FDC(Nd161 *n) {
+void HSD_GObjProc_RemoveProc(Nd161 *n) {
     Ty161 *t;
     Nd161 *p;
     if (!lbl_801FC338[0].a && n == lbl_801FFFF8) {
@@ -164,7 +164,7 @@ void fn_80161FDC(Nd161 *n) {
         return;
     }
     t = n->type;
-    fn_80161DDC(n);
+    HSD_GObjProc_UnqueueProc(n);
     p = t->head;
     if (p == n) {
         t->head = n->next0;
@@ -172,12 +172,12 @@ void fn_80161FDC(Nd161 *n) {
         while (p->next0 != n) p = p->next0;
         p->next0 = n->next0;
     }
-    fn_80154378(lbl_801FC30C, (s32)n);
+    HSD_ObjFree(lbl_801FC30C, (s32)n);
 }
 
 #pragma push
 #pragma dont_inline on
-void fn_8016208C(Ty161 *t) {
+void HSD_GObjProc_RemoveAllProcs(Ty161 *t) {
     Nd161 *p = t->head;
     Nd161 *next;
     for (; p != NULL; p = next) {
@@ -185,8 +185,8 @@ void fn_8016208C(Ty161 *t) {
         if (!lbl_801FC338[0].a && p == lbl_801FFFF8) {
             lbl_801FC338[0].c = 1;
         } else {
-            fn_80161EA0(p);
-            fn_80154378(lbl_801FC30C, (s32)p);
+            HSD_GObjProc_UnlinkProcFromGObj(p);
+            HSD_ObjFree(lbl_801FC30C, (s32)p);
         }
     }
 }

@@ -1,7 +1,7 @@
 /* 0x8004A6F8-0x80051E30. Original file name unknown; boundaries from constant pools. */
 #include "common.h"
 
-extern u32 fn_80159278();
+extern u32 HSD_Rand();
 
 #define Q32(p, o) (*(s32 *)((u8 *)(p) + (o)))
 
@@ -72,7 +72,7 @@ typedef struct ObjA3 {
 extern s32 fn_80008924(const char *, ...);
 extern u8 lbl_801A8D78[];
 extern s16 lbl_801AA1F8[];
-extern void fn_801615F4(void *, int, void *);
+extern void __assert(void *, int, void *);
 extern s16 lbl_801AA188[];
 extern u8 lbl_801FAEA0[];
 void *memset(void *, int, unsigned long);
@@ -95,8 +95,8 @@ s32 fn_8000A720(s16 *arg0, s16 arg1, s16 arg2, s32 arg3);
 void fn_8000AB10(s32 unused, s32 a);
 typedef struct A4C328 { u8 p0[2]; u8 f2; u8 p3; u8 f4; u8 f5; u8 p6; u8 f7; u8 p8[8]; void *f10; u8 p14[8]; s32 f1C; s32 f20; s32 f24; s32 f28; } A4C328;
 typedef struct B4C328 { u8 p0[0x20]; s32 f20; s32 f24; s32 f28; u8 p2C[0xC]; s32 f38; } B4C328;
-extern void fn_8015B188(int, int, int);
-extern void fn_8014F708(void);
+extern void hsdDumpClassStat(int, int, int);
+extern void HSD_ObjDumpStat(void);
 extern void fn_800077F8(void *, s32);
 s32 fn_8000EDFC(u32 arg0, u32 arg1);
 void fn_8000FD54(s32 arg0);
@@ -124,8 +124,8 @@ void fn_800A76F0(s16, s16);
 void fn_800A6BB0(const char *);
 void fn_800A7A8C(u32);
 void *fn_8003CE54(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5, s32 arg6);
-extern u32 fn_80159278();
-extern u32 fn_80159278();
+extern u32 HSD_Rand();
+extern u32 HSD_Rand();
 s32 fn_8004A6F8(void) {
     extern void *fn_80007870(void *, s32);
     extern void fn_8004A748(void);
@@ -152,9 +152,9 @@ s16 fn_8004A748(void *arg0, void *arg1) {
     extern void fn_800086B4(void);
     extern void fn_8000FD54(s32);
     extern void fn_800101C0(s32);
-    extern void fn_8015B188(s32, s32, s32);
-    extern void fn_801615F4(void *, s32, void *);
-    extern void fn_8014F708(void);
+    extern void hsdDumpClassStat(s32, s32, s32);
+    extern void __assert(void *, s32, void *);
+    extern void HSD_ObjDumpStat(void);
     extern void fn_800077F8(void *, void *, void *);
     char *file = lbl_8017F578;
     s32 *a = arg0;
@@ -241,17 +241,17 @@ s16 fn_8004A748(void *arg0, void *arg1) {
                         ab[2] = 0;
                         break;
                     case 6:
-                        fn_8015B188(0, 1, 1);
+                        hsdDumpClassStat(0, 1, 1);
                         if (lbl_801FC30C == 0) {
-                            fn_801615F4(file, 0xCD, lbl_801FE138);
+                            __assert(file, 0xCD, lbl_801FE138);
                         }
                         if (lbl_801FC30C == 0) {
-                            fn_801615F4(file, 0xDD, lbl_801FE138);
+                            __assert(file, 0xDD, lbl_801FE138);
                         }
                         if (lbl_801FC30C == 0) {
-                            fn_801615F4(file, 0xED, lbl_801FE138);
+                            __assert(file, 0xED, lbl_801FE138);
                         }
-                        fn_8014F708();
+                        HSD_ObjDumpStat();
                         ab[2] = 0;
                         break;
                     default:
@@ -363,7 +363,7 @@ s32 fn_8004ACEC(u8 *arg0, u32 arg1) {
 
 extern s32 fn_8000A720(s16 *, s16, s16, s32);
 extern void fn_8000AB10(s32, s32);
-extern void fn_80150574(s32);
+extern void HSD_VISetConfigure(s32);
 s32 fn_8004AE6C(s16 *arg0, u16 arg1) {
     extern s32 lbl_8017F578[];
     extern u32 lbl_801A8C34[];
@@ -380,7 +380,7 @@ s32 fn_8004AE6C(s16 *arg0, u16 arg1) {
     case 1:
         if (!(lbl_801A8C34[9] & 0xF) && fn_8000A720(arg0 + 0x12, 0, 8, 1)) {
             *(s32 *)lbl_801AA0EC = arg0[0x12];
-            fn_80150574(s[arg0[0x12] + 0xA]);
+            HSD_VISetConfigure(s[arg0[0x12] + 0xA]);
         }
         break;
     case 0x101:
@@ -1740,7 +1740,7 @@ static inline s32 fn_80050A3C_has(s32 *o, s32 idx, s32 v) {
 }
 
 s32 fn_80050A3C(void *a0, s32 arg1, s32 arg2) {
-    extern u16 fn_80159278();
+    extern u16 HSD_Rand();
     extern u8 lbl_801AC030[];
     extern s16 lbl_8018025C[];
     s32 *arg0 = a0;
@@ -1763,7 +1763,7 @@ s32 fn_80050A3C(void *a0, s32 arg1, s32 arg2) {
         fn_8008F5E8(0x300, lbl_8018025C[r27], 0x7F00, 5);
     }
     if ((u8)((u32 *)arg0[6])[arg0[0x16 + arg1]] == 0) {
-        target = ((arg0[8] - 1) * (s32)fn_80159278()) / 65536 + 1;
+        target = ((arg0[8] - 1) * (s32)HSD_Rand()) / 65536 + 1;
         r27 = 0;
         cnt = 0;
         i = 0;
@@ -1893,7 +1893,7 @@ s32 fn_80050F90(Fn50F90Obj *obj, s32 idx) {
 
 s32 fn_80051174(s32 *arg0) {
     extern s32 lbl_801FE3D0;
-    extern u16 fn_80159278();
+    extern u16 HSD_Rand();
     s32 n;
     u32 *tbl;
     s32 i, cnt, target;
@@ -1904,7 +1904,7 @@ s32 fn_80051174(s32 *arg0) {
     }
     lbl_801FE3D0 = -1;
     if ((u8)((u32 *)arg0[5])[arg0[9]] == 0) {
-        target = ((arg0[7] - 1) * (s32)fn_80159278()) / 65536;
+        target = ((arg0[7] - 1) * (s32)HSD_Rand()) / 65536;
         lbl_801FE3D0 = 0;
         n = arg0[7];
         tbl = (u32 *)arg0[5];

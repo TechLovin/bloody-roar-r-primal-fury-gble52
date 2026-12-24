@@ -1,9 +1,68 @@
-/* dolphin/gx/GXTexture.c: 0x8011AF54-0x8011BCEC. Imported from Gauntlet Dark Legacy, source by sabishii-bit's decomp (dolphin/gx/GXTexture.c), names as in this project. */
+/* dolphin/gx/GXTexture.c: 0x8011AD30-0x8011BCEC. Imported from Gauntlet Dark Legacy, source by sabishii-bit's decomp (dolphin/gx/GXTexture.c), names as in this project. */
+#include "common.h"
 #include <string.h>
 #include <dolphin/gx.h>
-
 #include <__gx.h>
 
+u32 GXGetTexBufferSize(u16 width, u16 height, u32 format, u8 mipmap, u8 max_lod) {
+    u32 size;
+    u32 i;
+    s32 nx, ny;
+    switch (format) {
+    case 0: case 8: case 14: case 0x20: case 0x30:
+        nx = 3; ny = 3; break;
+    case 1: case 2: case 9: case 0x11: case 0x22: case 0x27: case 0x28: case 0x29: case 0x2A: case 0x39: case 0x3A:
+        nx = 3; ny = 2; break;
+    case 3: case 4: case 5: case 6: case 10: case 0x13: case 0x16: case 0x23: case 0x2B: case 0x2C: case 0x3C:
+        nx = 2; ny = 2; break;
+    default:
+        ny = 0; nx = 0; break;
+    }
+    if (format == 6 || format == 0x16) {
+        format = 64;
+    } else {
+        format = 32;
+    }
+    if (mipmap == 1) {
+        size = 0;
+        for (i = 0; i < max_lod; i++) {
+            int w = width, h = height;
+            size += format * (((w + (1 << nx) - 1) >> nx) * ((h + (1 << ny) - 1) >> ny));
+            if (width == 1 && height == 1) break;
+            width = (width > 1) ? (width >> 1) : 1;
+            height = (height > 1) ? (height >> 1) : 1;
+        }
+    } else {
+        size = format * (((width + (1 << nx) - 1) >> nx) * ((height + (1 << ny) - 1) >> ny));
+    }
+    return size;
+}
+
+void __GetImageTileCount(GXTexFmt arg0, u16 arg1, u16 arg2, u32 *arg3, u32 *arg4, u32 *arg5) {
+    s32 sw, sh;
+    switch (arg0) {
+    case 0: case 8: case 14: case 0x20: case 0x30:
+        sw = 3; sh = 3; break;
+    case 1: case 2: case 9: case 0x11: case 0x22: case 0x27: case 0x28: case 0x29: case 0x2A: case 0x39: case 0x3A:
+        sw = 3; sh = 2; break;
+    case 3: case 4: case 5: case 6: case 10: case 0x13: case 0x16: case 0x23: case 0x2B: case 0x2C: case 0x3C:
+        sw = 2; sh = 2; break;
+    default:
+        sh = 0; sw = 0; break;
+    }
+    if (arg1 == 0) {
+        arg1 = 1;
+    }
+    if (arg2 == 0) {
+        arg2 = 1;
+    }
+    *arg3 = (arg1 + (1 << sw) - 1) >> sw;
+    *arg4 = (arg2 + (1 << sh) - 1) >> sh;
+    *arg5 = (arg0 == 6 || arg0 == 0x16) ? 2 : 1;
+}
+
+#pragma push
+/* dolphin/gx/GXTexture.c: 0x8011AF54-0x8011BCEC. Imported from Gauntlet Dark Legacy, source by sabishii-bit's decomp (dolphin/gx/GXTexture.c), names as in this project. */
 // GXTexObj internal data
 typedef struct __GXTexObjInt_struct {
     u32 mode0;
@@ -17,7 +76,6 @@ typedef struct __GXTexObjInt_struct {
     u8 loadFmt;
     u8 flags;
 } __GXTexObjInt;
-
 // GXTexRegion internal data
 typedef struct __GXTexRegionInt_struct {
     u32 image1;
@@ -27,20 +85,17 @@ typedef struct __GXTexRegionInt_struct {
     u8 is32bMipmap;
     u8 isCached;
 } __GXTexRegionInt;
-
 // GXTlutObj internal data
 typedef struct __GXTlutObjInt_struct {
     u32 tlut;
     u32 loadTlut0;
     u16 numEntries;
 } __GXTlutObjInt;
-
 // GXTlutRegion internal data
 typedef struct __GXTlutRegionInt_struct {
     u32 loadTlut1;
     __GXTlutObjInt tlutObj;
 } __GXTlutRegionInt;
-
 u8 GXTexMode0Ids[8] = { 0x80, 0x81, 0x82, 0x83, 0xA0, 0xA1, 0xA2, 0xA3 };
 u8 GXTexMode1Ids[8] = { 0x84, 0x85, 0x86, 0x87, 0xA4, 0xA5, 0xA6, 0xA7 };
 u8 GXTexImage0Ids[8] = { 0x88, 0x89, 0x8A, 0x8B, 0xA8, 0xA9, 0xAA, 0xAB };
@@ -48,7 +103,6 @@ u8 GXTexImage1Ids[8] = { 0x8C, 0x8D, 0x8E, 0x8F, 0xAC, 0xAD, 0xAE, 0xAF };
 u8 GXTexImage2Ids[8] = { 0x90, 0x91, 0x92, 0x93, 0xB0, 0xB1, 0xB2, 0xB3 };
 u8 GXTexImage3Ids[8] = { 0x94, 0x95, 0x96, 0x97, 0xB4, 0xB5, 0xB6, 0xB7 };
 u8 GXTexTlutIds[8] = { 0x98, 0x99, 0x9A, 0x9B, 0xB8, 0xB9, 0xBA, 0xBB };
-
 void GXInitTexObj(GXTexObj* obj, void* image_ptr, u16 width, u16 height, GXTexFmt format, GXTexWrapMode wrap_s, GXTexWrapMode wrap_t, u8 mipmap)
 {
     u32 imageBase;
@@ -141,7 +195,6 @@ void GXInitTexObjCI(GXTexObj* obj, void* image_ptr, u16 width, u16 height, GXTex
 }
 
 static u8 GX2HWFiltConv[6] = { 0, 4, 1, 5, 2, 6 };
-
 void GXInitTexObjLOD(GXTexObj* obj, GXTexFilter min_filt, GXTexFilter mag_filt, f32 min_lod, f32 max_lod, f32 lod_bias, GXBool bias_clamp, GXBool do_edge_lod, GXAnisotropy max_aniso)
 {
     u8 lbias;
@@ -428,8 +481,8 @@ void __GXSetSUTexRegs(void)
         }
     }
 }
-#pragma dont_inline off
 
+#pragma dont_inline off
 void __GXSetTmemConfig(u32 arg0)
 {
     switch (arg0) {
@@ -504,3 +557,5 @@ void __GXSetTmemConfig(u32 arg0)
         break;
     }
 }
+
+#pragma pop

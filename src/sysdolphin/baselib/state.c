@@ -1,4 +1,4 @@
-/* 0x8013C7DC-0x8013D2A0. File name from function sizes that match Melee's sysdolphin. GUESS */
+/* 0x8013C7DC-0x8013D2A0. File name as in Melee's sysdolphin, whose compiled functions are identical (docs/library_functions.tsv). */
 #include "common.h"
 
 extern s32 lbl_801FFE6C;
@@ -26,28 +26,28 @@ typedef struct {
     u8 f58; u8 pad59[3];
     s32 f5C, pad60, f64, f68, f6C, f70;
 } S_8013D7D8;
-void fn_8013D738(void);
-s32 fn_8013D774(void);
-s32 fn_8013D77C(void);
-void fn_8013D7A8(void);
-void fn_8013D7D8(S_8013D7D8 *);
-void fn_8013DC68(void);
-void fn_8013C9F4(s32, s32);
-void fn_8013C7DC(s32);
-extern void fn_8013D320(void *);
-void fn_8013C7DC(s32 arg0) {
+void HSD_StateSetNumTexGens(void);
+s32 HSD_StateGetNumTevStages(void);
+s32 HSD_StateAssignTev(void);
+void HSD_StateSetNumTevStages(void);
+void HSD_SetupTevStage(S_8013D7D8 *);
+void HSD_SetTevRegAll(void);
+void HSD_SetupPEMode(s32, s32);
+void HSD_SetupChannelMode(s32);
+extern void HSD_SetupChannel(void *);
+void HSD_SetupChannelMode(s32 arg0) {
     extern u8 lbl_801A5990[];
     extern f32 lbl_801F9900[];
     extern s32 lbl_801FF080;
-    extern void fn_8013D64C(s32);
-    extern s32 fn_8014073C(void);
-    extern s32 fn_8014074C(void);
-    extern s32 fn_80140754(void);
-    extern s32 fn_8014075C(void);
-    extern u8 *fn_801407B0(s32);
-    extern u8 *fn_80140764(s32);
-    extern void fn_80140B18(u8 *, s32 *, f32);
-    extern void fn_80153CE0(u8 *, u8 *, u8 *);
+    extern void HSD_StateSetNumChans(s32);
+    extern s32 HSD_LObjGetLightMaskDiffuse(void);
+    extern s32 HSD_LObjGetLightMaskAlpha(void);
+    extern s32 HSD_LObjGetLightMaskSpecular(void);
+    extern s32 HSD_LObjGetNbActive(void);
+    extern u8 *HSD_LObjGetActiveByIndex(s32);
+    extern u8 *HSD_LObjGetActiveByID(s32);
+    extern void HSD_LObjSetup(u8 *, s32 *, f32);
+    extern void HSD_MulColor(u8 *, u8 *, u8 *);
     u8 *g = lbl_801A5990;
     s32 spC;
     s32 a, b, i, n;
@@ -61,39 +61,39 @@ void fn_8013C7DC(s32 arg0) {
     if (b == 0) b = a << 13;
     c = arg0 & 8;
     if (c != 0 || ((arg0 & 4) && (b & 0x4000))) {
-        fn_8013D64C(2);
+        HSD_StateSetNumChans(2);
     } else {
-        fn_8013D64C(1);
+        HSD_StateSetNumChans(1);
     }
     if (c != 0) {
-        *(s32 *)(g + 0x20) = fn_80140754();
-        fn_8013D320(g);
-        n = fn_8014075C();
+        *(s32 *)(g + 0x20) = HSD_LObjGetLightMaskSpecular();
+        HSD_SetupChannel(g);
+        n = HSD_LObjGetNbActive();
         for (i = 0; i < n; i++) {
-            p = fn_801407B0(i);
+            p = HSD_LObjGetActiveByIndex(i);
             if (p != 0) {
                 spC = *(s32 *)(p + 0x10);
-                fn_80140B18(p, &spC, lbl_801F9900[4]);
+                HSD_LObjSetup(p, &spC, lbl_801F9900[4]);
             }
         }
     }
     if (arg0 & 4) {
-        q = fn_80140764(0x100);
+        q = HSD_LObjGetActiveByID(0x100);
         if (q != 0 && (*(u16 *)(q + 8) & 4)) {
-            fn_80153CE0((u8 *)lbl_801F9900, q + 0x10, g + 0x3c);
+            HSD_MulColor((u8 *)lbl_801F9900, q + 0x10, g + 0x3c);
         } else {
             *(s32 *)(g + 0x3c) = lbl_801FF080;
         }
         *(s32 *)(g + 0x4c) = (a & 2) ? 1 : 0;
-        *(s32 *)(g + 0x50) = fn_8014073C();
-        fn_8013D320(g + 0x30);
+        *(s32 *)(g + 0x50) = HSD_LObjGetLightMaskDiffuse();
+        HSD_SetupChannel(g + 0x30);
         if (b & 0x4000) {
             *(s32 *)(g + 0x64) = 3;
-            fn_8013D320(g + 0x90);
+            HSD_SetupChannel(g + 0x90);
         } else {
             *(s32 *)(g + 0x64) = 2;
         }
-        *(s32 *)(g + 0x80) = fn_8014074C();
+        *(s32 *)(g + 0x80) = HSD_LObjGetLightMaskAlpha();
         if (q != 0 && (*(u16 *)(q + 8) & 0x10)) {
             v = q[0x13];
         } else {
@@ -107,48 +107,48 @@ void fn_8013C7DC(s32 arg0) {
             g[0x74] = 0;
             g[0x73] = v;
         }
-        fn_8013D320(g + 0x60);
+        HSD_SetupChannel(g + 0x60);
         return;
     }
     *(s32 *)(g + 0xdc) = (a & 2) ? 1 : 0;
-    fn_8013D320(g + 0xc0);
+    HSD_SetupChannel(g + 0xc0);
     *(s32 *)(g + 0x10c) = (b & 0x4000) ? 1 : 0;
-    fn_8013D320(g + 0xf0);
+    HSD_SetupChannel(g + 0xf0);
 }
 
-void fn_8013CD94(s32, s32, s32, s32);
-u8 fn_8013CE34(s32, s32, s32);
-void fn_8013CF40(s32, u8, s32, s32, u8);
-u8 fn_8013CFE8(s32);
-u8 fn_8013D03C(s32);
-u8 fn_8013D090(s32, u8);
-u8 fn_8013D108(s32);
-u8 fn_8013D15C(s32);
-void fn_8013C9F4(s32 arg0, s32 arg1_) {
+void HSD_StateSetBlendMode(s32, s32, s32, s32);
+u8 HSD_StateSetZMode(s32, s32, s32);
+void HSD_StateSetAlphaCompare(s32, u8, s32, s32, u8);
+u8 HSD_StateSetColorUpdate(s32);
+u8 HSD_StateSetAlphaUpdate(s32);
+u8 HSD_StateSetDstAlpha(s32, u8);
+u8 HSD_StateSetZCompLoc(s32);
+u8 HSD_StateSetDither(s32);
+void HSD_SetupPEMode(s32 arg0, s32 arg1_) {
     u8 *arg1 = (u8 *)arg1_;
     s32 r3;
     u8 r3b;
     s32 r4;
     if (arg1 != NULL) {
-        fn_8013CFE8(arg1[0] & 1);
-        fn_8013D03C(arg1[0] & 2);
-        fn_8013D090(arg1[0] & 4, arg1[3]);
-        fn_8013CD94(arg1[4], arg1[5], arg1[6], arg1[7]);
-        fn_8013CE34(arg1[0] & 0x10, arg1[8], arg1[0] & 0x20);
-        fn_8013D108(arg1[0] & 8);
-        fn_8013CF40(arg1[9], arg1[1], arg1[10], arg1[11], arg1[2]);
-        fn_8013D15C(arg1[0] & 0x40);
+        HSD_StateSetColorUpdate(arg1[0] & 1);
+        HSD_StateSetAlphaUpdate(arg1[0] & 2);
+        HSD_StateSetDstAlpha(arg1[0] & 4, arg1[3]);
+        HSD_StateSetBlendMode(arg1[4], arg1[5], arg1[6], arg1[7]);
+        HSD_StateSetZMode(arg1[0] & 0x10, arg1[8], arg1[0] & 0x20);
+        HSD_StateSetZCompLoc(arg1[0] & 8);
+        HSD_StateSetAlphaCompare(arg1[9], arg1[1], arg1[10], arg1[11], arg1[2]);
+        HSD_StateSetDither(arg1[0] & 0x40);
         return;
     }
-    fn_8013CFE8(1);
-    fn_8013D03C(0);
-    fn_8013D090(0, 0);
+    HSD_StateSetColorUpdate(1);
+    HSD_StateSetAlphaUpdate(0);
+    HSD_StateSetDstAlpha(0, 0);
     if (arg0 & 0x40000000) {
         r3 = 1;
     } else {
         r3 = 0;
     }
-    fn_8013CD94(r3, 4, 5, 0xF);
+    HSD_StateSetBlendMode(r3, 4, 5, 0xF);
     if (arg0 & 0x20000000) {
         r3b = 0;
     } else {
@@ -159,54 +159,54 @@ void fn_8013C9F4(s32 arg0, s32 arg1_) {
     } else {
         r4 = 3;
     }
-    fn_8013CE34(1, r4, r3b);
+    HSD_StateSetZMode(1, r4, r3b);
     if ((u32)(arg0 & 0x20000000) == 0 && (u32)(arg0 & 0x40000000) != 0) {
-        fn_8013D108(0);
-        fn_8013CF40(4, 0, 0, 4, 0);
+        HSD_StateSetZCompLoc(0);
+        HSD_StateSetAlphaCompare(4, 0, 0, 4, 0);
     } else {
-        fn_8013D108(1);
-        fn_8013CF40(7, 0, 0, 7, 0);
+        HSD_StateSetZCompLoc(1);
+        HSD_StateSetAlphaCompare(7, 0, 0, 7, 0);
     }
-    fn_8013D15C(0);
+    HSD_StateSetDither(0);
 }
 
-void fn_8013CB88(s32 arg0, s32 arg1) {
+void HSD_SetupRenderModeWithCustomPE(s32 arg0, s32 arg1) {
     S_8013D7D8 s;
-    if (fn_8013D774() == 0) {
+    if (HSD_StateGetNumTevStages() == 0) {
         s.f4 = 0;
-        s.f8 = fn_8013D77C();
+        s.f8 = HSD_StateAssignTev();
         s.fC = 0xFF;
         s.f10 = 0xFF;
         s.f14 = 4;
         s.f18 = 4;
-        fn_8013D7D8(&s);
+        HSD_SetupTevStage(&s);
     }
-    fn_8013C9F4(arg0, arg1);
-    fn_8013DC68();
-    fn_8013D7A8();
-    fn_8013D738();
-    fn_8013C7DC(arg0);
+    HSD_SetupPEMode(arg0, arg1);
+    HSD_SetTevRegAll();
+    HSD_StateSetNumTevStages();
+    HSD_StateSetNumTexGens();
+    HSD_SetupChannelMode(arg0);
 }
 
-void fn_8013CC18(s32 arg0) {
+void HSD_SetupRenderMode(s32 arg0) {
     S_8013D7D8 s;
-    if (fn_8013D774() == 0) {
+    if (HSD_StateGetNumTevStages() == 0) {
         s.f4 = 0;
-        s.f8 = fn_8013D77C();
+        s.f8 = HSD_StateAssignTev();
         s.fC = 0xFF;
         s.f10 = 0xFF;
         s.f14 = 4;
         s.f18 = 4;
-        fn_8013D7D8(&s);
+        HSD_SetupTevStage(&s);
     }
-    fn_8013C9F4(arg0, 0);
-    fn_8013DC68();
-    fn_8013D7A8();
-    fn_8013D738();
-    fn_8013C7DC(arg0);
+    HSD_SetupPEMode(arg0, 0);
+    HSD_SetTevRegAll();
+    HSD_StateSetNumTevStages();
+    HSD_StateSetNumTexGens();
+    HSD_SetupChannelMode(arg0);
 }
 
-void fn_8013CC9C(s32 *arg0, s32 *arg1, s32 *arg2, f32 farg0) {
+void HSD_SetMaterialColor(s32 *arg0, s32 *arg1, s32 *arg2, f32 farg0) {
     extern struct { s32 a; s32 b; s32 c; u8 d; } lbl_801F9900;
     extern f64 lbl_80201AD0;
     lbl_801F9900.a = *arg0;
@@ -215,12 +215,12 @@ void fn_8013CC9C(s32 *arg0, s32 *arg1, s32 *arg2, f32 farg0) {
     lbl_801F9900.d = lbl_80201AD0 * farg0;
 }
 
-void fn_8013CCE0(f32 farg0) {
+void HSD_SetMaterialShininess(f32 farg0) {
     extern f32 lbl_801F9900[];
     lbl_801F9900[4] = farg0;
 }
 
-void fn_8013CCF0(u8 arg0, s32 arg1) {
+void HSD_StateSetLineWidth(u8 arg0, s32 arg1) {
     extern void GXSetLineWidth(u8, s32);
     extern u8 lbl_801FFE58;
     extern s32 lbl_801FFE5C;
@@ -231,7 +231,7 @@ void fn_8013CCF0(u8 arg0, s32 arg1) {
     }
 }
 
-void fn_8013CD54(s32 arg0) {
+void HSD_StateSetCullMode(s32 arg0) {
     extern void GXSetCullMode(s32);
     extern s32 lbl_801FFE68;
     if (lbl_801FFE68 != arg0) {
@@ -240,7 +240,7 @@ void fn_8013CD54(s32 arg0) {
     }
 }
 
-void fn_8013CD94(s32 arg0, s32 arg1, s32 arg2, s32 arg3) {
+void HSD_StateSetBlendMode(s32 arg0, s32 arg1, s32 arg2, s32 arg3) {
     M2C_UNK GXSetBlendMode(s32, s32, s32, s32);
     extern s32 lbl_801FFE6C;
     extern s32 lbl_801FFE70;
@@ -255,7 +255,7 @@ void fn_8013CD94(s32 arg0, s32 arg1, s32 arg2, s32 arg3) {
     }
 }
 
-u8 fn_8013CE34(s32 arg0, s32 arg1, s32 arg2) {
+u8 HSD_StateSetZMode(s32 arg0, s32 arg1, s32 arg2) {
     u8 GXSetZMode(u8, s32, u8);
     u8 var_r31;
     u8 var_r30;
@@ -283,7 +283,7 @@ u8 fn_8013CE34(s32 arg0, s32 arg1, s32 arg2) {
     return var_r3;
 }
 
-void fn_8013CEDC(u8 arg0, s32 arg1) {
+void HSD_StateSetPointSize(u8 arg0, s32 arg1) {
     extern void GXSetPointSize(u8, s32);
     extern u8 lbl_801FFE60;
     extern s32 lbl_801FFE64;
@@ -294,7 +294,7 @@ void fn_8013CEDC(u8 arg0, s32 arg1) {
     }
 }
 
-void fn_8013CF40(s32 arg0, u8 arg1, s32 arg2, s32 arg3, u8 arg4) {
+void HSD_StateSetAlphaCompare(s32 arg0, u8 arg1, s32 arg2, s32 arg3, u8 arg4) {
     M2C_UNK GXSetAlphaCompare(s32, u8, s32, s32, u8);
     extern s32 lbl_801FFE88;
     extern u8 lbl_801FFE8C;
@@ -311,7 +311,7 @@ void fn_8013CF40(s32 arg0, u8 arg1, s32 arg2, s32 arg3, u8 arg4) {
     }
 }
 
-u8 fn_8013CFE8(s32 arg0) {
+u8 HSD_StateSetColorUpdate(s32 arg0) {
     u8 GXSetColorUpdate();
     extern u8 lbl_801FFE99;
     u8 var_r31;
@@ -330,7 +330,7 @@ u8 fn_8013CFE8(s32 arg0) {
     return var_r3;
 }
 
-u8 fn_8013D03C(s32 arg0) {
+u8 HSD_StateSetAlphaUpdate(s32 arg0) {
     u8 GXSetAlphaUpdate();
     extern u8 lbl_801FFE9A;
     u8 var_r31;
@@ -349,7 +349,7 @@ u8 fn_8013D03C(s32 arg0) {
     return var_r3;
 }
 
-u8 fn_8013D090(s32 arg0, u8 arg1) {
+u8 HSD_StateSetDstAlpha(s32 arg0, u8 arg1) {
     u8 GXSetDstAlpha(u8, u8);
     u8 var_r31;
     u8 var_r3;
@@ -368,7 +368,7 @@ u8 fn_8013D090(s32 arg0, u8 arg1) {
     return var_r3;
 }
 
-u8 fn_8013D108(s32 arg0) {
+u8 HSD_StateSetZCompLoc(s32 arg0) {
     u8 GXSetZCompLoc();
     extern u8 lbl_801FFE9D;
     u8 var_r31;
@@ -387,7 +387,7 @@ u8 fn_8013D108(s32 arg0) {
     return var_r3;
 }
 
-u8 fn_8013D15C(s32 arg0) {
+u8 HSD_StateSetDither(s32 arg0) {
     u8 GXSetDither();
     extern u8 lbl_801FFE9E;
     u8 var_r31;
@@ -406,7 +406,7 @@ u8 fn_8013D15C(s32 arg0) {
     return var_r3;
 }
 
-void fn_8013D1B0(void) {
+void _HSD_StateInvalidatePrimitive(void) {
     extern s8 lbl_801FFE58;
     extern s8 lbl_801FFE60;
     extern s32 lbl_801FFE68;
@@ -415,12 +415,12 @@ void fn_8013D1B0(void) {
     lbl_801FFE68 = -1;
 }
 
-void fn_8013D1C8(void) {
-    M2C_UNK fn_801472A8();
-    fn_801472A8();
+void _HSD_StateInvalidateVtxAttr(void) {
+    M2C_UNK HSD_ClearVtxDesc();
+    HSD_ClearVtxDesc();
 }
 
-void fn_8013D1E8(void) {
+void _HSD_StateInvalidateRenderMode(void) {
     lbl_801FFE6C = -1;
     lbl_801FFE70 = -1;
     lbl_801FFE74 = -1;
@@ -441,7 +441,7 @@ void fn_8013D1E8(void) {
     lbl_801FFE9E = 0xFF;
 }
 
-void fn_8013D240(s32 arg0) {
+void HSD_StateInvalidate(s32 arg0) {
     extern struct { s32 mask; void (*fn)(void); } lbl_801A5AB0[];
     int i = 0;
     s32 m;

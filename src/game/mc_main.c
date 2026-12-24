@@ -1164,7 +1164,7 @@ s32 fn_800BF1FC(s32 arg0) {
 typedef struct { u8 p[0x320]; u32 h[4]; u8 q[0x6C]; } Tbl80197A98;
 extern Tbl80197A98 lbl_80197A98;
 void fn_800BF6CC(s32 arg0, s32 arg1);
-s32 fn_800C52C8(void *arg0, s32 arg1);
+s32 TEXGet(void *arg0, s32 arg1);
 u32 fn_800BF208(s32 arg0) {
     s32 var_r4 = 0x1C0;
     switch (arg0 & 3) {
@@ -1206,7 +1206,7 @@ s32 fn_800BF280(u8 *arg0, s32 arg1) {
     case 1:
         fn_800BF6CC((s32)b + 0x330, 2);
         if (b->h[2] == 0) return 0;
-        r = (s32 **)fn_800C52C8((void *)b->h[k], 0);
+        r = (s32 **)TEXGet((void *)b->h[k], 0);
         if (r == 0) return 0;
         *(s32 *)(arg0 + 0x144) = (*r)[2];
         *(s32 *)(arg0 + 0x148) = 0;
@@ -1214,7 +1214,7 @@ s32 fn_800BF280(u8 *arg0, s32 arg1) {
     case 2:
         fn_800BF6CC((s32)b + 0x344, 2);
         if (b->h[2] == 0) return 0;
-        r = (s32 **)fn_800C52C8((void *)b->h[k], 0);
+        r = (s32 **)TEXGet((void *)b->h[k], 0);
         if (r == 0) return 0;
         *(s32 *)(arg0 + 0x144) = r[0][2];
         *(s32 *)(arg0 + 0x148) = r[1][2];
@@ -1222,7 +1222,7 @@ s32 fn_800BF280(u8 *arg0, s32 arg1) {
     case 3:
         fn_800BF6CC((s32)b + 0x358, 2);
         if (b->h[2] == 0) return 0;
-        r = (s32 **)fn_800C52C8((void *)b->h[k], 0);
+        r = (s32 **)TEXGet((void *)b->h[k], 0);
         if (r == 0) return 0;
         *(s32 *)(arg0 + 0x144) = (*r)[2];
         *(s32 *)(arg0 + 0x148) = 0;
@@ -1235,7 +1235,7 @@ s32 fn_800BF280(u8 *arg0, s32 arg1) {
         fn_800BF6CC((s32)b + 0x368, 3);
         if (b->h[3] == 0) return 0;
         *(s32 *)(arg0 + 0x140) = 1;
-        r = (s32 **)fn_800C52C8((void *)b->h[arg1], 0);
+        r = (s32 **)TEXGet((void *)b->h[arg1], 0);
         if (r == 0) return 0;
         *(s32 *)(arg0 + 0x14C) = (*r)[2];
         *(s32 *)(arg0 + 0x16C) = 0;
@@ -1245,7 +1245,7 @@ s32 fn_800BF280(u8 *arg0, s32 arg1) {
         if (b->h[3] == 0) return 0;
         *(s32 *)(arg0 + 0x140) = 8;
         for (i = 0; i < *(u32 *)(arg0 + 0x140); i++) {
-            r = (s32 **)fn_800C52C8((void *)((u32 (*)[1])b->h)[arg1][0], i);
+            r = (s32 **)TEXGet((void *)((u32 (*)[1])b->h)[arg1][0], i);
             if (r == 0) return 0;
             *(s32 *)(arg0 + 0x14C + i * 4) = (*r)[2];
         }
@@ -1256,7 +1256,7 @@ s32 fn_800BF280(u8 *arg0, s32 arg1) {
         if (b->h[3] == 0) return 0;
         *(s32 *)(arg0 + 0x140) = 4;
         for (i = 0; i < *(u32 *)(arg0 + 0x140); i++) {
-            r = (s32 **)fn_800C52C8((void *)((u32 (*)[1])b->h)[arg1][0], i);
+            r = (s32 **)TEXGet((void *)((u32 (*)[1])b->h)[arg1][0], i);
             if (r == 0) return 0;
             *(s32 *)(arg0 + 0x14C + i * 4) = (*r)[2];
         }
@@ -1275,7 +1275,7 @@ s32 fn_800BF5A8(u8 *arg0) {
     *(s32 *)(arg0 + 0x148) = z;
     fn_800BF6CC((s32)&lbl_80197A98 + 0x39C, k);
     if (b[200] == 0) return 0;
-    r = (s32 **)fn_800C52C8((void *)b[k + 200], 0);
+    r = (s32 **)TEXGet((void *)b[k + 200], 0);
     if (r == 0) return 0;
     k = 1;
     *(s32 *)(arg0 + 0x144) = (*r)[2];
@@ -1284,7 +1284,7 @@ s32 fn_800BF5A8(u8 *arg0) {
     if (b[201] == 0) return 0;
     *(s32 *)(arg0 + 0x140) = 8;
     for (i = 0; i < *(s32 *)(arg0 + 0x140); i++) {
-        r = (s32 **)fn_800C52C8((void *)b[k + 200], i);
+        r = (s32 **)TEXGet((void *)b[k + 200], i);
         if (r == 0) return 0;
         *(s32 *)(arg0 + 0x14C + i * 4) = (*r)[2];
     }
@@ -3520,7 +3520,7 @@ void fn_800C4480(s32 a, s32 b, s32 c) {
 extern char lbl_80198E6C[];
 extern char lbl_80198E78[];
 extern void OSPanic(char *, int, char *, ...);
-void fn_800C5158(RelocHdr2 *hdr) {
+void UnpackTexPalette(RelocHdr2 *hdr) {
     u16 i;
     if (hdr->magic != 0x20AF30) {
         OSPanic(lbl_80198E6C, 0x1008, lbl_80198E78);
@@ -3545,14 +3545,14 @@ void fn_800C5158(RelocHdr2 *hdr) {
 }
 
 void fn_800C5284(s32 *arg0, s32 arg1) {
-    void fn_800C5158(s32);
+    void UnpackTexPalette(s32);
     *arg0 = fn_8000BC78(arg1);
     if ((u32)*arg0 != 0) {
-        fn_800C5158(*arg0);
+        UnpackTexPalette(*arg0);
     }
 }
 
-s32 fn_800C52C8(void *arg0, s32 arg1) {
+s32 TEXGet(void *arg0, s32 arg1) {
     return M2C_FIELD(arg0, s32 *, 8) + (arg1 * 8);
 }
 

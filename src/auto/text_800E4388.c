@@ -16,7 +16,7 @@ extern f32 lbl_80201540;
 extern f64 lbl_80201548;
 extern f64 lbl_80201550;
 extern f64 lbl_80201558;
-extern u32 fn_80159278();
+extern u32 HSD_Rand();
 
 static inline f32 segLen_E61FC(FxSegA *a, s32 i) {
     f32 v[6];
@@ -158,8 +158,8 @@ typedef struct F7Rec { char pad[0xA8]; char *p; char pad2[0xB4 - 0xAC]; } F7Rec;
 typedef struct F7Src { char pad[0x38]; F7Rec *recs; } F7Src;
 typedef struct AllocNode { struct AllocNode *next; struct AllocNode *prev; s32 unk8; s32 unkC; } AllocNode;
 typedef struct Unk911F8 { struct Unk911F8 *prev; struct Unk911F8 *next; s32 a; u32 flags; s32 (*cb)(void); } Unk911F8;
-extern s32 fn_801623A4(s32, s32, s32);
-extern void fn_801628D4(s32, void *, s32, s32);
+extern s32 GObj_Create(s32, s32, s32);
+extern void GObj_SetupGXLink(s32, void *, s32, s32);
 extern char lbl_801A8760[];
 extern int fn_80007870();
 extern u8 lbl_801A8D78[];
@@ -173,13 +173,13 @@ s32 fn_800083D4(void);
 void fn_800085D0();
 extern void fn_800077F8(void *, s32);
 extern void fn_80013BC4(void);
-extern M2C_UNK fn_80163294(void *, s32, void *, void *);
+extern M2C_UNK GObj_InitUserData(void *, s32, void *, void *);
 void fn_80013BC4(void);
 void PSMTXIdentity(void *);
 extern void *memset(void *, int, u32);
 extern f32 PSVECMag(void *);
-extern u32 fn_80159278();
-extern u32 fn_80159278();
+extern u32 HSD_Rand();
+extern u32 HSD_Rand();
 f32 PSVECMag(void *);
 extern void fn_800C56D0(f32 *, f32 *);
 extern s32 fn_800911F8(s32 arg0, Unk911F8 *arg1, u32 arg2, s32 (*arg3)(void));
@@ -209,16 +209,16 @@ E4388 *fn_800E4388(s32 arg0, s32 *arg1, s32 arg2, u32 arg3, u32 arg4) {
     extern void fn_800E5914(void);
     extern s32 lbl_801FF858;
     extern f32 lbl_80201500;
-    extern s32 fn_801623A4(s32, s32, s32);
-    extern void fn_801628D4(s32, void *, s32, s32);
+    extern s32 GObj_Create(s32, s32, s32);
+    extern void GObj_SetupGXLink(s32, void *, s32, s32);
     s32 h;
     E4388 *p = (E4388 *)fn_80008064(0x10, (s32)fn_800E44B4, (AllocNode **)lbl_801FF858);
     if (p == NULL) {
         return NULL;
     }
-    h = fn_801623A4(0xA074, 0xA, 0);
-    fn_801628D4(h, (void *)fn_800E5254, 0x14, 0xFF);
-    fn_80163294((void *)h, 0x74, (void *)fn_800E5914, p);
+    h = GObj_Create(0xA074, 0xA, 0);
+    GObj_SetupGXLink(h, (void *)fn_800E5254, 0x14, 0xFF);
+    GObj_InitUserData((void *)h, 0x74, (void *)fn_800E5914, p);
     memset(p, 0, 0x90);
     p->unk4 = 1;
     p->unk8 = &p->unk4;
@@ -254,14 +254,14 @@ s32 fn_800E44B4(u8 *p, u32 flags) {
     u32 k;
     if (flags != 0) {
         if (flags & 1) {
-            fn_8016247C(*(void **)(p + 0x20));
+            HSD_GObjFree(*(void **)(p + 0x20));
             fn_800083D4();
             return 1;
         }
         if (flags & 0x800) {
             s32 *g = (s32 *)lbl_801A8D78;
             if (g[0x16] == 0x3E9) {
-                fn_8016247C(*(void **)(p + 0x20));
+                HSD_GObjFree(*(void **)(p + 0x20));
                 fn_800083D4();
                 return 1;
             }
@@ -331,13 +331,13 @@ s32 fn_800E44B4(u8 *p, u32 flags) {
         i++;
     }
     if (*(s16 *)(p + 0x84) == 0 && i == 0) {
-        fn_8016247C(*(void **)(p + 0x20));
+        HSD_GObjFree(*(void **)(p + 0x20));
     }
     return 0;
 }
 
 void *fn_800E4768(void *p0, void *p1, void *p2) {
-    extern s32 fn_80159278();
+    extern s32 HSD_Rand();
     extern void fn_800C540C(f32 *, s32, s32);
     extern void PSMTXMultVecSR(void *, f32 *, f32 *);
     extern void fn_800C56D0();
@@ -387,7 +387,7 @@ void *fn_800E4768(void *p0, void *p1, void *p2) {
     if (arg1 == 0) {
         s32 h = *(s16 *)arg2;
         s32 lo = h / 2;
-        t = lo + ((h - lo) * (u16)fn_80159278()) / 65536;
+        t = lo + ((h - lo) * (u16)HSD_Rand()) / 65536;
         if (t < 2) {
             t = 2;
         }
@@ -428,9 +428,9 @@ void *fn_800E4768(void *p0, void *p1, void *p2) {
         *(s16 *)(obj + 0x56) = 1;
         fn_800C56D0(obj + 0x24, arg0 + 0x6C, c5);
         {
-            s32 ang = (fn_80159278() << 16) / 65536;
+            s32 ang = (HSD_Rand() << 16) / 65536;
             s32 lo = *(s32 *)(arg0 + 0x78);
-            fn_800C540C(v, lo + ((*(s32 *)(arg0 + 0x7C) - lo) * (u16)fn_80159278()) / 65536, ang);
+            fn_800C540C(v, lo + ((*(s32 *)(arg0 + 0x7C) - lo) * (u16)HSD_Rand()) / 65536, ang);
         }
         PSMTXMultVecSR(obj + 0x24, v, v);
         fn_800C56D0(obj + 0x24, v);
@@ -438,7 +438,7 @@ void *fn_800E4768(void *p0, void *p1, void *p2) {
         s32 h = *(s16 *)arg2;
         s32 lo = h / 4;
         f32 f30, f31;
-        t = lo + ((h / 2 - lo) * (u16)fn_80159278()) / 65536;
+        t = lo + ((h / 2 - lo) * (u16)HSD_Rand()) / 65536;
         if (t < 2) {
             t = 2;
         }
@@ -446,10 +446,10 @@ void *fn_800E4768(void *p0, void *p1, void *p2) {
         *(s32 *)(obj + 0x58) = *(s32 *)(arg2 + 4);
         f31 = *(f32 *)(arg2 + 8);
         f30 = f31 * lbl_8020150C;
-        *(f32 *)(obj + 0x5C) = f30 + ((f31 - f30) * (f32)fn_80159278()) / lbl_80201510;
+        *(f32 *)(obj + 0x5C) = f30 + ((f31 - f30) * (f32)HSD_Rand()) / lbl_80201510;
         f30 = *(f32 *)(arg2 + 0xC);
         f31 = f30 * lbl_8020150C;
-        *(f32 *)(obj + 0x60) = f31 + ((f30 - f31) * (f32)fn_80159278()) / lbl_80201510;
+        *(f32 *)(obj + 0x60) = f31 + ((f30 - f31) * (f32)HSD_Rand()) / lbl_80201510;
         *(f32 *)(obj + 0x64) = lbl_80201514 * *(f32 *)(arg2 + 0x10);
         i = 0;
         while (i < *(s16 *)(obj + 0x54)) {
@@ -529,7 +529,7 @@ void fn_800E4BEC(void *arg0) {
 }
 
 void fn_800E4C50(s32 *p) {
-    extern s32 fn_80159278();
+    extern s32 HSD_Rand();
     extern void fn_800C540C(f32 *, s32, s32);
     extern void PSMTXMultVecSR(void *, f32 *, f32 *);
     extern f32 PSVECMag(f32 *);
@@ -554,11 +554,11 @@ void fn_800E4C50(s32 *p) {
             n30 = n31;
             n31 = (s32 **)n31[2];
         }
-        n = (((s32 *)q)[1] - 1) * (u16)fn_80159278() / 65536 + 1;
+        n = (((s32 *)q)[1] - 1) * (u16)HSD_Rand() / 65536 + 1;
         for (i = 0; i < n; i++) {
             a = *(f32 *)(d + 0x80);
-            b = -a + (a + a) * (f32)fn_80159278() / 65536.0f;
-            fn_800C540C(v24, (s32)(182.04444f * b), (s32)(182.04444f * (-180.0f + (360.0f * (f32)fn_80159278()) / 65536.0f)));
+            b = -a + (a + a) * (f32)HSD_Rand() / 65536.0f;
+            fn_800C540C(v24, (s32)(182.04444f * b), (s32)(182.04444f * (-180.0f + (360.0f * (f32)HSD_Rand()) / 65536.0f)));
             PSMTXMultVecSR(p + 9, v24, v18);
             len = PSVECMag(v18);
             if (0.0f != len) {
@@ -569,14 +569,14 @@ void fn_800E4C50(s32 *p) {
             }
             a = ((f32 *)q)[3];
             b = a * 0.5f;
-            sc = b + ((a - b) * (f32)fn_80159278()) / 65536.0f;
+            sc = b + ((a - b) * (f32)HSD_Rand()) / 65536.0f;
             v18[0] = v24[0] * sc;
             v18[1] = v24[1] * sc;
             v18[2] = v24[2] * sc;
             ((f32 *)*n31)[3] = ((f32 *)*n30)[3] + v18[0];
             ((f32 *)*n31)[4] = ((f32 *)*n30)[4] + v18[1];
             ((f32 *)*n31)[5] = ((f32 *)*n30)[5] + v18[2];
-            if ((f32)fn_80159278() / 65536.0f < ((f32 *)q)[4]) {
+            if ((f32)HSD_Rand() / 65536.0f < ((f32 *)q)[4]) {
                 fn_800E4768(d, p, q);
             }
             q[1]++;
@@ -622,7 +622,7 @@ void fn_800E5020(s32 arg0) {
     extern s32 lbl_801FEED4;
     extern void fn_80013BC4();
     extern void PSMTXIdentity(s32 *);
-    extern s32 fn_80145108();
+    extern s32 HSD_CObjGetCurrent();
     s32 sp14[12];
     s32 sp10;
     s32 spC;
@@ -660,7 +660,7 @@ void fn_800E5020(s32 arg0) {
     GXSetAlphaUpdate(0);
     PSMTXIdentity(sp14);
     GXLoadTexMtxImm(sp14, 0x1E, 1);
-    fn_8014428C(fn_80145108(), sp14);
+    HSD_CObjGetViewingMtx(HSD_CObjGetCurrent(), sp14);
     GXLoadPosMtxImm(sp14, 0);
     GXSetCurrentMtx(0);
     GXSetCullMode(0);
@@ -674,7 +674,7 @@ extern f32 lbl_80201508;
 void fn_800E5254(u8 *arg0, u32 arg1) {
     f32 v[3];
     u8 *p = *(u8 **)(arg0 + 0x2c);
-    u8 *g = (u8 *)fn_80145108();
+    u8 *g = (u8 *)HSD_CObjGetCurrent();
     if (arg1 == 2) {
         f32 *a, *b;
         u8 *n;
@@ -706,7 +706,7 @@ void fn_800E5254(u8 *arg0, u32 arg1) {
             fn_800E53D0(*(u32 *)n, v);
             n = *(u8 **)(n + 8);
         }
-        fn_8013D240(-1);
+        HSD_StateInvalidate(-1);
     }
 }
 
@@ -886,9 +886,9 @@ E59AC *fn_800E59AC(s32 *arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4) {
     if (p == NULL) {
         return NULL;
     }
-    h = fn_801623A4(0x8000, 0x1E, 0);
-    fn_801628D4(h, (void *)fn_800E6C6C, 0x14, 0xFF);
-    fn_80163294((void *)h, 0xA, (void *)fn_800E79A4, p);
+    h = GObj_Create(0x8000, 0x1E, 0);
+    GObj_SetupGXLink(h, (void *)fn_800E6C6C, 0x14, 0xFF);
+    GObj_InitUserData((void *)h, 0xA, (void *)fn_800E79A4, p);
     memset(p, 0, 0x70);
     p->unk0 = 0;
     head = &p->unk8;
@@ -944,8 +944,8 @@ s32 fn_800E5B4C(E5B4C_Obj *this, u32 arg1) {
     extern f32 lbl_8020152C;
     extern void fn_800083D4(void);
     extern void fn_800E5F70(void *);
-    extern u32 fn_80159278();
-    extern void fn_8016247C(void *);
+    extern u32 HSD_Rand();
+    extern void HSD_GObjFree(void *);
     extern void *memset(void *, int, unsigned long);
     E5B4C_Node *n;
     E5B4C_It *it;
@@ -995,7 +995,7 @@ s32 fn_800E5B4C(E5B4C_Obj *this, u32 arg1) {
             }
             a = this->f50;
             b = a * k;
-            it->f14 = b + ((a - b) * (f32)(s32)fn_80159278()) / d;
+            it->f14 = b + ((a - b) * (f32)(s32)HSD_Rand()) / d;
             n = n->next;
         }
         this->state = 1;
@@ -1015,7 +1015,7 @@ s32 fn_800E5B4C(E5B4C_Obj *this, u32 arg1) {
                         it->b = 0;
                         a = this->f50;
                         b = a * lbl_8020152C;
-                        it->f14 = b + ((a - b) * (f32)(s32)fn_80159278()) / lbl_80201510;
+                        it->f14 = b + ((a - b) * (f32)(s32)HSD_Rand()) / lbl_80201510;
                         z = lbl_80201504;
                         it->f18 = z;
                         it->i1C = 0;
@@ -1026,7 +1026,7 @@ s32 fn_800E5B4C(E5B4C_Obj *this, u32 arg1) {
                         *it->p38 = 0;
                         *it->p20 = z;
                         *it->p28 = z;
-                        *it->p24 = lbl_80201520 + (lbl_80201524 * (f32)(s32)fn_80159278()) / lbl_80201510;
+                        *it->p24 = lbl_80201520 + (lbl_80201524 * (f32)(s32)HSD_Rand()) / lbl_80201510;
                         break;
                     }
                     n = n->next;
@@ -1057,7 +1057,7 @@ s32 fn_800E5B4C(E5B4C_Obj *this, u32 arg1) {
     case 0xF0:
         this->state = 0xF1;
     case 0xF1:
-        fn_8016247C((void *)this->i14);
+        HSD_GObjFree((void *)this->i14);
         break;
     }
     return 0;
@@ -1069,7 +1069,7 @@ extern f32 lbl_8019B754[];
 extern f32 lbl_80201510;
 void fn_800E5F70(E5Owner *arg0) {
     extern s32 fn_800C5B7C(s32, u32);
-    extern s32 fn_80159278();
+    extern s32 HSD_Rand();
     extern void *fn_80007870(void *, s32);
     s16 *sp;
     s32 h;
@@ -1100,7 +1100,7 @@ void fn_800E5F70(E5Owner *arg0) {
         n->f28 = (u8 *)n->f24 + arg0->f48 * 4;
         n->f38 = (u8 *)n->f28 + arg0->f48 * 4;
         p = (u8 *)n->f38 + arg0->f48 * 2;
-        n->f24[0] = -180.0f + 360.0f * (f32)(s32)fn_80159278() / 65536.0f;
+        n->f24[0] = -180.0f + 360.0f * (f32)(s32)HSD_Rand() / 65536.0f;
         n->f30 = 1.0f;
         n->f3C = arg0->f48;
         n->f3E = 1;
@@ -1146,7 +1146,7 @@ void fn_800E61FC(FxSegA *a, FxSegB *b) {
         } else {
             f32 f = b->unk14;
             f32 g = f * lbl_8020152C;
-            t = g + ((f - g) * (f32)(s32)fn_80159278()) / lbl_80201510;
+            t = g + ((f - g) * (f32)(s32)HSD_Rand()) / lbl_80201510;
         }
         sum = t;
         while (t > d) {
@@ -1167,7 +1167,7 @@ void fn_800E61FC(FxSegA *a, FxSegB *b) {
         } else {
             f32 f = a->unk58;
             f32 g = f * lbl_8020152C;
-            lim = g + ((f - g) * (f32)(s32)fn_80159278()) / lbl_80201510;
+            lim = g + ((f - g) * (f32)(s32)HSD_Rand()) / lbl_80201510;
         }
         rem = lim;
         {
@@ -1216,9 +1216,9 @@ void fn_800E61FC(FxSegA *a, FxSegB *b) {
             } else {
                 f32 f = a->unk5C;
                 f32 g = f * half;
-                b->unk28[cur] += -g + ((f + g) * (f32)(s32)fn_80159278()) / k510;
+                b->unk28[cur] += -g + ((f + g) * (f32)(s32)HSD_Rand()) / k510;
                 y = (f32)(lbl_80201548 + lbl_80201558 / (f64)b->unk28[cur]);
-                b->unk24[cur] = b->unk24[b->unk40] + (-y + ((y + y) * (f32)(s32)fn_80159278()) / k510);
+                b->unk24[cur] = b->unk24[b->unk40] + (-y + ((y + y) * (f32)(s32)HSD_Rand()) / k510);
             }
             acc -= lim;
         }
@@ -1272,7 +1272,7 @@ void fn_800E6AA0(void) {
     GXSetAlphaUpdate(0);
     PSMTXIdentity(sp14);
     GXLoadTexMtxImm(sp14, 0x1E, 1);
-    fn_8014428C(fn_80145108(), sp14);
+    HSD_CObjGetViewingMtx(HSD_CObjGetCurrent(), sp14);
     GXLoadPosMtxImm(sp14, 0);
     GXSetCurrentMtx(0);
     GXSetCullMode(0);
@@ -1280,12 +1280,12 @@ void fn_800E6AA0(void) {
 }
 
 void fn_800E6C6C(u8 *arg0, u32 arg1) {
-    extern s32 fn_80145108();
+    extern s32 HSD_CObjGetCurrent();
     extern f32 PSVECMag(void *);
     extern void GXSetVtxDesc(s32, s32);
     extern void GXClearVtxDesc(void);
     extern void GXSetVtxAttrFmt(s32, s32, s32, s32, s32);
-    extern void fn_8013D240(s32);
+    extern void HSD_StateInvalidate(s32);
     extern void fn_800C9F8C(s32, s32, s32, s32);
     extern void fn_800E6AA0(void *);
     extern void fn_800E6E2C(void *, void *);
@@ -1295,7 +1295,7 @@ void fn_800E6C6C(u8 *arg0, u32 arg1) {
     u8 *g;
     f32 v[3];
     if (arg1 == 2) {
-        g = (u8 *)fn_80145108();
+        g = (u8 *)HSD_CObjGetCurrent();
         arg0 = *(u8 **)(arg0 + 0x2c);
         q = *(u8 **)(arg0 + 0x18);
         if (!(*(u32 *)(q + 0x128) & 2) && ((*(u32 *)arg0 & 0x20000) || *(u32 *)(arg0 + 0x20) == *(u32 *)(q + 0x108))) {
@@ -1333,7 +1333,7 @@ void fn_800E6C6C(u8 *arg0, u32 arg1) {
                 arg0 = *(u8 **)(arg0 + 8);
                 h = *(s16 **)arg0;
             }
-            fn_8013D240(-1);
+            HSD_StateInvalidate(-1);
         }
     }
 }

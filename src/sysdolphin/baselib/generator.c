@@ -2,19 +2,19 @@
 #include "common.h"
 
 extern f32 atan2(f32, f32);
-extern void fn_8014D598(void *);
+extern void HSD_JObjSetupMatrixSub(void *);
 extern char lbl_801FF42C;
 extern char lbl_801FF434;
 typedef struct { f32 x, y, z; } A2FC_V;
 typedef struct { u8 p0[4]; void *owner; f32 f8, fC, f10; } A2FC_P;
 typedef struct { u8 p0[0x14]; u32 flags; u8 p18[0x2C]; f32 f44, f48, f4C, f50, f54, f58, f5C, f60, f64, f68, f6C, f70; } A2FC_B;
 typedef struct { u8 p0[0x10]; A2FC_B *f10; u8 p14[2]; u16 f16; u8 p18[0xC]; f32 f24, f28, f2C, f30, f34, f38; u8 p3C[0x18]; A2FC_P *f54; u8 p58[8]; f32 f60, f64, f68; } A2FC_O;
-extern void fn_801615F4(void *, int, void *);
+extern void __assert(void *, int, void *);
 
 static inline s32 flg2FC(A2FC_B *o) {
     s32 r;
     if (o == 0) {
-        fn_801615F4(&lbl_801FF42C, 0x232, &lbl_801FF434);
+        __assert(&lbl_801FF42C, 0x232, &lbl_801FF434);
     }
     r = 0;
     if (!(o->flags & 0x800000) && (o->flags & 0x40)) {
@@ -23,11 +23,11 @@ static inline s32 flg2FC(A2FC_B *o) {
     return r;
 }
 
-extern void fn_801615F4(void *, int, void *);
-extern void fn_801615F4(void *, int, void *);
-extern s32 fn_80157BD0(s32);
+extern void __assert(void *, int, void *);
+extern void __assert(void *, int, void *);
+extern s32 HSD_MemAlloc(s32);
 typedef struct RefObj { u8 pad[4]; u16 refs; } RefObj;
-void fn_801615F4(void *, int, void *);
+void __assert(void *, int, void *);
 extern s16 lbl_80200056;
 extern u16 lbl_8020005C;
 extern s32 lbl_80200068;
@@ -66,33 +66,33 @@ struct RcObj {
 typedef struct VT58 { s32 pad0; void (*cb)(void *); } VT58;
 typedef struct Own { u8 pad0[0x50]; s32 cnt; u8 pad54[4]; VT58 *vt; } Own;
 typedef struct E2 { struct E2 *next; u32 flags; u8 pad8[0x11]; u8 id; u8 pad1a[2]; u16 x1c; u16 x1e; u8 pad20[0x68]; Own *own; void *x8c; } E2;
-void fn_80157B9C(void *);
+void HSD_Free(void *);
 typedef struct PoolNode {
     char pad0[4];
     struct PoolNode *unk4;
     int unk8;
     int unkC;
 } PoolNode;
-void fn_80157B9C(void *);
-void fn_8014BAC8(void *arg0);
-void fn_8014D598(void *arg0);
-extern void fn_8014D598(void *);
-extern void fn_8014D598(void *);
-int fn_80157948(void *arg0, int arg1);
-s32 fn_80157B10(s32 *arg0);
-void fn_80157B9C(void *arg0);
-s32 fn_80157BD0(s32 arg0);
-f32 fn_801592A8(void);
-void fn_801615F4(void *a, int b, void *c);
+void HSD_Free(void *);
+void HSD_JObjUnref(void *arg0);
+void HSD_JObjSetupMatrixSub(void *arg0);
+extern void HSD_JObjSetupMatrixSub(void *);
+extern void HSD_JObjSetupMatrixSub(void *);
+int HSD_SListAllocAndAppend(void *arg0, int arg1);
+s32 HSD_SListRemove(s32 *arg0);
+void HSD_Free(void *arg0);
+s32 HSD_MemAlloc(s32 arg0);
+f32 HSD_Randf(void);
+void __assert(void *a, int b, void *c);
 
 struct PoolNode *next;
 
 u8 pad[0x19];
 void fn_80165D98(void);
 void fn_80166074(E2 *arg0);
-void fn_8014D598(void *);
+void HSD_JObjSetupMatrixSub(void *);
 extern f32 atan2(f32, f32);
-u16 fn_80169FBC(void) {
+u16 psGetNewIDNum(void) {
     extern u16 lbl_801FF428;
     lbl_801FF428 += 1;
     if ((u16) lbl_801FF428 < 0x100U) {
@@ -108,7 +108,7 @@ void fn_80169FE4(s32 n) {
     lbl_8020007C = NULL;
     lbl_80200080 = NULL;
     while (i >= 0) {
-        p = (void **)fn_80157BD0(0x94);
+        p = (void **)HSD_MemAlloc(0x94);
         memset(p, 0, 0x94);
         if (p == NULL) {
             return;
@@ -126,7 +126,7 @@ void fn_80169FE4(s32 n) {
     lbl_80200078 = 0;
 }
 
-extern void fn_80157B9C(void *);
+extern void HSD_Free(void *);
 extern void fn_80165D98(void);
 extern void fn_8016A2A4(void);
 extern void fn_8016C370(int);
@@ -138,14 +138,14 @@ void fn_8016A07C(void) {
     p = lbl_80200080;
     while (p != NULL) {
         PoolObj *next = p->next;
-        fn_80157B9C(p);
+        HSD_Free(p);
         p = next;
     }
     lbl_80200080 = NULL;
     fn_8016C370(0);
 }
 
-s32 fn_80170838(struct RcObj *);
+s32 psRemoveGeneratorSRT(struct RcObj *);
 void *fn_8016A0D4(void *self, void *prev) {
     extern f32 lbl_80201F48;
     char *p = self;
@@ -174,13 +174,13 @@ void *fn_8016A0D4(void *self, void *prev) {
         *(void **)prev = *(void **)p;
     }
     if (*(u32 *)(p + 0x54) != 0) {
-        fn_80170838(self);
+        psRemoveGeneratorSRT(self);
     }
     *(void **)p = lbl_80200080;
     lbl_80200080 = p;
     lbl_8020005C -= 1;
     if (*(u32 *)(p + 0x10) != 0) {
-        fn_8014BAC8(*(void **)(p + 0x10));
+        HSD_JObjUnref(*(void **)(p + 0x10));
         *(u32 *)(p + 0x10) = 0;
     }
     return prev;
@@ -219,7 +219,7 @@ void fn_8016A2A4(void) {
         p = next;
     }
     while ((u32)lbl_80200074 != 0) {
-        lbl_80200074 = fn_80157B10((s32 *)lbl_80200074);
+        lbl_80200074 = HSD_SListRemove((s32 *)lbl_80200074);
     }
 }
 
@@ -236,7 +236,7 @@ void fn_8016A2FC(A2FC_O *o) {
         if ((b = o->f10) != 0) {
             if (b != 0) {
                 if (b == 0) {
-                    fn_801615F4(&lbl_801FF42C, 0x232, &lbl_801FF434);
+                    __assert(&lbl_801FF42C, 0x232, &lbl_801FF434);
                 }
                 fl = b->flags;
                 r = 0;
@@ -246,7 +246,7 @@ void fn_8016A2FC(A2FC_O *o) {
                     }
                 }
                 if (r != 0) {
-                    fn_8014D598(b);
+                    HSD_JObjSetupMatrixSub(b);
                 }
             }
             if ((o->f16 & 0x100) && o->f54 != 0) {
@@ -284,12 +284,12 @@ void fn_8016A2FC(A2FC_O *o) {
 }
 
 void *fn_8016A554(void) {
-    extern void *fn_80157BD0(int);
+    extern void *HSD_MemAlloc(int);
     extern u16 lbl_801FF428;
     void **n;
     void **q;
     if (lbl_80200080 == NULL) {
-        lbl_80200080 = fn_80157BD0(0x94);
+        lbl_80200080 = HSD_MemAlloc(0x94);
         memset(lbl_80200080, 0, 0x94);
     }
     n = (void **)lbl_80200080;
@@ -332,9 +332,9 @@ f32 fn_8016A668(void *arg)
     return 0.0f;
 }
 
-extern f32 fn_801592A8();
+extern f32 HSD_Randf();
 extern f32 fn_8016A668(void *);
-extern f32 fn_801592A8(void);
+extern f32 HSD_Randf(void);
 void fn_8016B984(u32 mask) {
     extern f32 lbl_80201F48;
     extern f32 lbl_80201F4C;
@@ -343,9 +343,9 @@ void fn_8016B984(u32 mask) {
     while ((u32)lbl_80200074 != 0) {
         char *o = *(char **)(lbl_80200074 + 4);
         fn_8016A2FC((A2FC_O *)o);
-        lbl_80200074 = fn_80157B10((s32 *)lbl_80200074);
+        lbl_80200074 = HSD_SListRemove((s32 *)lbl_80200074);
         if (*(void **)(o + 0x10) != NULL) {
-            fn_8014BAC8(*(void **)(o + 0x10));
+            HSD_JObjUnref(*(void **)(o + 0x10));
             *(void **)(o + 0x10) = NULL;
         }
     }
@@ -366,7 +366,7 @@ void fn_8016B984(u32 mask) {
                 if ((p = *(char **)(cur + 0x10)) != NULL) {
                     if (p != NULL) {
                         if (flg2FC((A2FC_B *)p) != 0) {
-                            fn_8014D598(p);
+                            HSD_JObjSetupMatrixSub(p);
                         }
                     }
                     if ((*(u16 *)(cur + 0x16) & 0x100) && *(char **)(cur + 0x54) != NULL) {
@@ -388,7 +388,7 @@ void fn_8016B984(u32 mask) {
                 if (s < zero) {
                     *(f32 *)(cur + 0xC) = *(f32 *)(cur + 0xC) - s;
                 } else {
-                    *(f32 *)(cur + 0xC) = *(f32 *)(cur + 8) * fn_801592A8() + *(f32 *)(cur + 0xC);
+                    *(f32 *)(cur + 0xC) = *(f32 *)(cur + 8) * HSD_Randf() + *(f32 *)(cur + 0xC);
                 }
             }
             if (*(f32 *)(cur + 0xC) >= lim) {
@@ -413,7 +413,7 @@ void fn_8016B984(u32 mask) {
 }
 
 extern void *fn_8016BC70();
-extern void fn_801615F4(void *, int, void *);
+extern void __assert(void *, int, void *);
 void *fn_8016BBD8(s32 a, s32 b, s32 c, RefObj *obj) {
     extern char lbl_801A83FC[];
     extern char lbl_801A8408[];
@@ -427,7 +427,7 @@ void *fn_8016BBD8(s32 a, s32 b, s32 c, RefObj *obj) {
             if (obj != NULL) {
                 obj->refs++;
                 if (obj->refs == 0xFFFF) {
-                    fn_801615F4(lbl_801A83FC, 0x5D, lbl_801A8408);
+                    __assert(lbl_801A83FC, 0x5D, lbl_801A8408);
                 }
             }
         }
@@ -451,8 +451,8 @@ void *fn_8016BC70(s32 a, s32 b, s32 c) {
     extern f32 lbl_80201FA0;
     extern f32 lbl_80201FA4;
     extern f32 atan2(f32, f32);
-    extern f32 fn_801592A8(void);
-    extern void fn_801706E8(void *, s32);
+    extern f32 HSD_Randf(void);
+    extern void psAddGeneratorAppSRT_begin(void *, s32);
     s32 pad[4];
     u8 *o;
     u8 ***pp;
@@ -501,7 +501,7 @@ void *fn_8016BC70(s32 a, s32 b, s32 c) {
             if (*(f32 *)(o + 8) < z) {
                 *(f32 *)(o + 0xc) = z;
             } else {
-                *(f32 *)(o + 0xc) = fn_801592A8();
+                *(f32 *)(o + 0xc) = HSD_Randf();
             }
         }
         {
@@ -617,7 +617,7 @@ void *fn_8016BC70(s32 a, s32 b, s32 c) {
         }
         if (*(u32 *)(o + 4) & 0x20000) {
             *(u16 *)(o + 0x16) |= 0x100;
-            fn_801706E8(o, 0);
+            psAddGeneratorAppSRT_begin(o, 0);
             if (*(u8 **)(o + 0x54) != 0) {
                 (*(u8 **)(o + 0x54))[0xa2] = 1;
                 *(u8 **)((*(u8 **)(o + 0x54)) + 4) = o;
@@ -628,7 +628,7 @@ void *fn_8016BC70(s32 a, s32 b, s32 c) {
 }
 
 extern void *fn_8016BC70();
-extern void fn_801615F4(void *, int, void *);
+extern void __assert(void *, int, void *);
 void *fn_8016C2C8(s32 a, s32 b, s32 c, RefObj *obj) {
     extern char lbl_801A83FC[];
     extern char lbl_801A8408[];
@@ -642,13 +642,13 @@ void *fn_8016C2C8(s32 a, s32 b, s32 c, RefObj *obj) {
             if (obj != NULL) {
                 obj->refs++;
                 if (obj->refs == 0xFFFF) {
-                    fn_801615F4(lbl_801A83FC, 0x5D, lbl_801A8408);
+                    __assert(lbl_801A83FC, 0x5D, lbl_801A8408);
                 }
             }
         }
     }
     *(u16 *)(r + 0x16) |= 0x200;
-    lbl_80200074 = fn_80157948((void *)lbl_80200074, (int)r);
+    lbl_80200074 = HSD_SListAllocAndAppend((void *)lbl_80200074, (int)r);
     return r;
 }
 
@@ -684,7 +684,7 @@ void fn_8016C370(int argi) {
         u16 *r = &lbl_80200070->refs;
         (*r)++;
         if (*r == 0xFFFF) {
-            fn_801615F4(lbl_801A83FC, 0x5D, lbl_801A8408);
+            __assert(lbl_801A83FC, 0x5D, lbl_801A8408);
         }
     }
     lbl_80200070 = arg;

@@ -1,14 +1,14 @@
 /* 0x801708F0-0x801710F0. File name from an assert. */
 #include "common.h"
 
-extern void fn_801615F4(void *, int, void *);
-extern void fn_801615F4(void *, int, void *);
-extern void fn_801615F4(void *, int, void *);
-extern s32 fn_80157BD0(s32);
+extern void __assert(void *, int, void *);
+extern void __assert(void *, int, void *);
+extern void __assert(void *, int, void *);
+extern s32 HSD_MemAlloc(s32);
 extern char lbl_801A84F0[];
 extern char lbl_801A8534[];
 extern s32 lbl_801FCDC8[];
-void fn_801615F4(void *, int, void *);
+void __assert(void *, int, void *);
 extern u16 lbl_80200058;
 extern u16 lbl_8020005E;
 extern void *lbl_802000E0;
@@ -25,24 +25,24 @@ typedef struct PoolObj {
     s16 unkA0;
     u8 unkA2;
 } PoolObj;
-void fn_80157B9C(void *);
+void HSD_Free(void *);
 typedef struct PoolNode {
     char pad0[4];
     struct PoolNode *unk4;
     int unk8;
     int unkC;
 } PoolNode;
-void fn_80157B9C(void *);
-void fn_80157B9C(void *arg0);
-s32 fn_80157BD0(s32 arg0);
-void fn_801615F4(void *a, int b, void *c);
+void HSD_Free(void *);
+void HSD_Free(void *arg0);
+s32 HSD_MemAlloc(s32 arg0);
+void __assert(void *a, int b, void *c);
 
 struct PoolNode *next;
 
 u8 pad[0x19];
-extern void fn_80157B9C(void *);
-extern void fn_801615F4(void *, int, void *);
-extern void fn_801615F4(void *, int, void *);
+extern void HSD_Free(void *);
+extern void __assert(void *, int, void *);
+extern void __assert(void *, int, void *);
 extern u32 lbl_801FCD48[];
 extern void *lbl_802000E0;
 s32 fn_801708F0(s32 n) {
@@ -66,7 +66,7 @@ s32 fn_801708F0(s32 n) {
     }
     lbl_802000E0 = NULL;
     for (j = n - 1; j >= 0; j--) {
-        p = (void **)fn_80157BD0(0x98);
+        p = (void **)HSD_MemAlloc(0x98);
         memset(p, 0, 0x98);
         if (p == NULL) {
             return -1;
@@ -88,7 +88,7 @@ void fn_801709F8(void) {
     p = lbl_802000E0;
     while (p != NULL) {
         PoolObj *next = p->next;
-        fn_80157B9C(p);
+        HSD_Free(p);
         p = next;
     }
     lbl_802000E0 = NULL;
@@ -98,7 +98,7 @@ void fn_801709F8(void) {
         p = (PoolObj *)*c;
         while (p != NULL) {
             PoolObj *next = p->next;
-            fn_80157B9C(p);
+            HSD_Free(p);
             p = next;
         }
         *c = 0;
@@ -113,7 +113,7 @@ void fn_801709F8(void) {
 void **fn_80170A94(void **arg0, s32 arg1) {
     void **n;
     if (lbl_802000E0 == NULL) {
-        lbl_802000E0 = (void *)fn_80157BD0(0x98);
+        lbl_802000E0 = (void *)HSD_MemAlloc(0x98);
         memset(lbl_802000E0, 0, 0x98);
     }
     n = lbl_802000E0;
@@ -146,12 +146,12 @@ void fn_80170B7C(u32 *arg0, u32 *arg1) {
     t[b[0x1d]] = 1;
     if (arg1 == NULL) {
         if ((u32 *)t[32 + b[0x1d]] != arg0) {
-            fn_801615F4(s, 0x8A, s + 0xC);
+            __assert(s, 0x8A, s + 0xC);
         }
         t[32 + b[0x1d]] = *arg0;
     } else {
         if ((u32 *)*arg1 != arg0) {
-            fn_801615F4(s, 0x8D, s + 0x30);
+            __assert(s, 0x8D, s + 0x30);
         }
         *arg1 = *arg0;
     }
@@ -166,14 +166,14 @@ s32 fn_80170C50(s32 arg0) {
         ok = 1;
     }
     if (ok == 0) {
-        fn_801615F4(lbl_801A84F0, 0x9A, lbl_801A8534);
+        __assert(lbl_801A84F0, 0x9A, lbl_801A8534);
     }
     return lbl_801FCDC8[arg0];
 }
 
 #pragma push
 #pragma dont_inline on
-SortNode *fn_80170CC0(s32 arg0, SortNode **arg1, SortNode **arg2) {
+SortNode *particleSort(s32 arg0, SortNode **arg1, SortNode **arg2) {
     s32 *t = (s32 *)lbl_801FCD48;
     s32 *q = t + arg0;
     SortBucket b[16];

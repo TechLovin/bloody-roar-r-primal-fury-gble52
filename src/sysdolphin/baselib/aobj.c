@@ -1,7 +1,7 @@
 /* 0x8013F4C8-0x8014070C. File name from an assert. */
 #include "common.h"
 
-extern void fn_8013F5B0();
+extern void HSD_AObjInterpretAnim();
 typedef struct N8013FD34 N8013FD34;
 
 struct N8013FD34 {
@@ -14,9 +14,9 @@ static inline int visible_8013FD34(N8013FD34 *n) {
     return 1;
 }
 
-extern void fn_801615F4(void *, int, void *);
-extern void fn_801615F4(void *, int, void *);
-extern void fn_8016164C(void *, s32, void *);
+extern void __assert(void *, int, void *);
+extern void __assert(void *, int, void *);
+extern void HSD_Panic(void *, s32, void *);
 typedef struct AnimCtl {
     u32 flags;
     f32 cur;
@@ -26,8 +26,8 @@ typedef struct AnimCtl {
     void *handle;
 } AnimCtl;
 extern f32 fn_8013F760(f32, f32);
-extern void fn_80145AE4(void *, s32, s32, f32);
-extern void fn_80146638(void *, s32, s32, f32);
+extern void HSD_FObjStopAnimAll(void *, s32, s32, f32);
+extern void HSD_FObjInterpretAnimAll(void *, s32, s32, f32);
 extern s32 lbl_801FFED4;
 extern s32 lbl_801FFED8;
 typedef struct __va_list_struct {
@@ -44,8 +44,8 @@ extern void *__va_arg(va_list, int);
 
 #define va_arg(ap, t) (*((t *)__va_arg(ap, _var_arg_typeof(t))))
 
-extern void fn_801615F4(void *, int, void *);
-void *fn_80154220(void *);
+extern void __assert(void *, int, void *);
+void *HSD_ObjAlloc(void *);
 typedef struct FBNode {
     u8 pad0[4];
     struct FBNode *next;
@@ -57,45 +57,45 @@ typedef struct FBNode {
     u8 pad1c[0x64 - 0x1C];
     void *f64;
 } FBNode;
-extern void fn_8013F9F8(void *, void *, s32, s32, s32, s32);
-extern s32 fn_8013F7BC(s32);
-void fn_801615F4(void *, int, void *);
-extern void fn_8016164C(void *, s32, void *);
+extern void callbackForeachFunc(void *, void *, s32, s32, s32, s32);
+extern s32 HSD_AObjLoadDesc(s32);
+void __assert(void *, int, void *);
+extern void HSD_Panic(void *, s32, void *);
 typedef struct Obj14167C { void *vt; u16 cnt; u16 pad; u16 pad8; u16 prio; } Obj14167C;
 typedef struct S13F7BC { u32 flags; f32 f4; void *p8; void *pC; } S13F7BC;
 typedef struct D13F7BC { u32 flags; u8 pad4[0x10]; void *p14; void *p18; } D13F7BC;
-void fn_8013F9C8(s32 arg0);
-void fn_8013F8EC(void *);
-void fn_801543A0(void *, int, int);
+void HSD_AObjFree(s32 arg0);
+void HSD_AObjRemove(void *);
+void HSD_ObjAllocInit(void *, int, int);
 typedef struct Obj8013F8EC {
     char pad[0x14];
     void *unk14;
     void *unk18;
 } Obj8013F8EC;
-void fn_8013F8EC(void *);
-void fn_8013F8EC(void *);
-void fn_8013F8EC();
-s32 fn_8013F7BC(s32);
-void fn_8013F570(void *, f32);
-void fn_8013F4C8(void) {
-    M2C_UNK fn_801543A0(void *, M2C_UNK, M2C_UNK);
+void HSD_AObjRemove(void *);
+void HSD_AObjRemove(void *);
+void HSD_AObjRemove();
+s32 HSD_AObjLoadDesc(s32);
+void HSD_AObjReqAnim(void *, f32);
+void HSD_AObjInitAllocData(void) {
+    M2C_UNK HSD_ObjAllocInit(void *, M2C_UNK, M2C_UNK);
     extern char lbl_801F99A0[];
-    fn_801543A0(lbl_801F99A0, 0x1C, 4);
+    HSD_ObjAllocInit(lbl_801F99A0, 0x1C, 4);
 }
 
-void *fn_8013F4F8(void) {
+void *HSD_AObjGetAllocData(void) {
     extern char lbl_801F99A0[];
     return lbl_801F99A0;
 }
 
-void fn_8013F504(void) {
+void HSD_AObjInitEndCallBack(void) {
     extern s32 lbl_801FFED4;
     extern s32 lbl_801FFED8;
     lbl_801FFED4 = 0;
     lbl_801FFED8 = 0;
 }
 
-void fn_8013F514(void) {
+void HSD_AObjInvokeCallBacks(void) {
     extern void *lbl_801FFED0;
     extern s32 lbl_801FFED4;
     extern s32 lbl_801FFED8;
@@ -109,19 +109,19 @@ void fn_8013F514(void) {
     }
 }
 
-void fn_8013F570(void *arg0, f32 farg0) {
-    M2C_UNK fn_80145A40(s32);
+void HSD_AObjReqAnim(void *arg0, f32 farg0) {
+    M2C_UNK HSD_FObjReqAnimAll(s32);
     if (arg0 != NULL) {
         M2C_FIELD(arg0, f32 *, 4) = farg0;
         M2C_FIELD(arg0, s32 *, 0) = (s32) ((M2C_FIELD(arg0, s32 *, 0) & 0xBFFFFFFF) | 0x08000000);
-        fn_80145A40(M2C_FIELD(arg0, s32 *, 0x14));
+        HSD_FObjReqAnimAll(M2C_FIELD(arg0, s32 *, 0x14));
     }
 }
 
-void fn_8013F5B0(s32 arg0, void *arg1, s32 arg2) {
-    extern void fn_80145A40(void *, f32);
-    extern void fn_80145AE4();
-    extern void fn_80146638();
+void HSD_AObjInterpretAnim(s32 arg0, void *arg1, s32 arg2) {
+    extern void HSD_FObjReqAnimAll(void *, f32);
+    extern void HSD_FObjStopAnimAll();
+    extern void HSD_FObjInterpretAnimAll();
     AnimCtl *p = (AnimCtl *)arg0;
     f32 delta;
     if (p != NULL && (p->flags & 0x40000000) == 0) {
@@ -134,9 +134,9 @@ void fn_8013F5B0(s32 arg0, void *arg1, s32 arg2) {
         }
         if ((p->flags & 0x20000000) && p->end <= p->cur) {
             if (p->start < p->end) {
-                fn_80145AE4(p->handle, arg1, arg2);
+                HSD_FObjStopAnimAll(p->handle, arg1, arg2);
                 p->cur = p->start + fn_8013F760(p->cur - p->start, p->end - p->start);
-                fn_80145A40(p->handle, p->cur);
+                HSD_FObjReqAnimAll(p->handle, p->cur);
             } else {
                 p->cur = p->end;
                 delta = 0.0f;
@@ -146,12 +146,12 @@ void fn_8013F5B0(s32 arg0, void *arg1, s32 arg2) {
             p->flags &= ~0x04000000;
         }
         if (p->flags & 0x10000000) {
-            fn_80146638(p->handle, arg1, 0);
+            HSD_FObjInterpretAnimAll(p->handle, arg1, 0);
         } else {
-            fn_80146638(p->handle, arg1, arg2);
+            HSD_FObjInterpretAnimAll(p->handle, arg1, arg2);
         }
         if (!(p->flags & 0x20000000) && p->end <= p->cur && p != NULL) {
-            fn_80145AE4(p->handle, arg1, arg2, p->speed);
+            HSD_FObjStopAnimAll(p->handle, arg1, arg2, p->speed);
             p->flags |= 0x40000000;
         }
         if (p->flags & 0x40000000) {
@@ -178,16 +178,16 @@ f32 fn_8013F760(f32 farg0, f32 farg1) {
 
 extern f32 lbl_80201AF0;
 extern u8 lbl_801A5EF0[], lbl_801A5EFC[];
-s32 fn_8013F7BC(s32 a0) {
-    extern void *fn_8013F95C(void);
-    extern void fn_801406EC(void *, f32);
-    extern void fn_801406FC(void *, f32);
-    extern void *fn_801466A8(void *);
-    extern void fn_8014595C(void *);
-    extern void fn_8014BAC8(void *);
-    extern void *fn_8014B7B0(void *);
-    extern void *fn_80156030(int, void *, int);
-    extern void fn_801615F4(void *, int, void *);
+s32 HSD_AObjLoadDesc(s32 a0) {
+    extern void *HSD_AObjAlloc(void);
+    extern void HSD_AObjSetRewindFrame(void *, f32);
+    extern void HSD_AObjSetEndFrame(void *, f32);
+    extern void *HSD_FObjLoadDesc(void *);
+    extern void HSD_FObjRemoveAll(void *);
+    extern void HSD_JObjUnref(void *);
+    extern void *HSD_JObjLoadJoint(void *);
+    extern void *HSD_IDGetDataFromTable(int, void *, int);
+    extern void __assert(void *, int, void *);
     S13F7BC *arg0 = (S13F7BC *)a0;
     D13F7BC *d;
     void *r;
@@ -195,37 +195,37 @@ s32 fn_8013F7BC(s32 a0) {
     u16 *p;
     u32 fl;
     if (arg0 != 0) {
-        d = fn_8013F95C();
+        d = HSD_AObjAlloc();
         fl = arg0->flags;
         if (d != 0) {
             d->flags = (fl & 0x30000000) | d->flags;
         }
-        fn_801406EC(d, lbl_80201AF0);
-        fn_801406FC(d, arg0->f4);
-        r = fn_801466A8(arg0->p8);
+        HSD_AObjSetRewindFrame(d, lbl_80201AF0);
+        HSD_AObjSetEndFrame(d, arg0->f4);
+        r = HSD_FObjLoadDesc(arg0->p8);
         if (d != 0) {
             if (d->p14 != 0) {
-                fn_8014595C(d->p14);
+                HSD_FObjRemoveAll(d->p14);
             }
             d->p14 = r;
         }
         if (arg0->pC != 0) {
-            res = fn_80156030(0, arg0->pC, 0);
+            res = HSD_IDGetDataFromTable(0, arg0->pC, 0);
             r = res;
             if (res != 0) {
                 if (res != 0) {
                     p = &res->cnt;
                     *p = *p + 1;
                     if (*p == 0xFFFF) {
-                        fn_801615F4(lbl_801A5EF0, 0x5D, lbl_801A5EFC);
+                        __assert(lbl_801A5EF0, 0x5D, lbl_801A5EFC);
                     }
                 }
             } else {
-                r = fn_8014B7B0(arg0->pC);
+                r = HSD_JObjLoadJoint(arg0->pC);
             }
             if (d != 0) {
                 if (d->p18 != 0) {
-                    fn_8014BAC8(d->p18);
+                    HSD_JObjUnref(d->p18);
                 }
                 d->p18 = r;
             }
@@ -235,35 +235,35 @@ s32 fn_8013F7BC(s32 a0) {
     return 0;
 }
 
-void fn_8013F8EC(Obj8013F8EC *arg0) {
-    void fn_8014595C(void *);
-    void fn_8014BAC8(void *);
+void HSD_AObjRemove(Obj8013F8EC *arg0) {
+    void HSD_FObjRemoveAll(void *);
+    void HSD_JObjUnref(void *);
     if (arg0 != NULL) {
         if (arg0 != NULL) {
             if (arg0->unk14 != NULL) {
-                fn_8014595C(arg0->unk14);
+                HSD_FObjRemoveAll(arg0->unk14);
             }
             arg0->unk14 = NULL;
         }
         if (arg0 != NULL) {
             if (arg0->unk18 != NULL) {
-                fn_8014BAC8(arg0->unk18);
+                HSD_JObjUnref(arg0->unk18);
             }
             arg0->unk18 = NULL;
         }
-        fn_8013F9C8((s32)arg0);
+        HSD_AObjFree((s32)arg0);
     }
 }
 
-void *fn_8013F95C(void) {
-    void *fn_80154220(void *);
+void *HSD_AObjAlloc(void) {
+    void *HSD_ObjAlloc(void *);
     extern char lbl_801F99A0[];
     extern M2C_UNK lbl_801FF0C0;
     extern M2C_UNK lbl_801FF0C8;
     extern f32 lbl_80201AF4;
-    void *p = fn_80154220(lbl_801F99A0);
+    void *p = HSD_ObjAlloc(lbl_801F99A0);
     if (p == NULL) {
-        fn_801615F4(&lbl_801FF0C0, 0x1E9, &lbl_801FF0C8);
+        __assert(&lbl_801FF0C0, 0x1E9, &lbl_801FF0C8);
     }
     memset(p, 0, 0x1C);
     *(s32 *)p = 0x40000000;
@@ -271,17 +271,17 @@ void *fn_8013F95C(void) {
     return p;
 }
 
-void fn_8013F9C8(s32 arg0) {
-    void fn_80154378(void *, s32);
+void HSD_AObjFree(s32 arg0) {
+    void HSD_ObjFree(void *, s32);
     extern char lbl_801F99A0[];
     if (arg0 != 0) {
-        fn_80154378(lbl_801F99A0, arg0);
+        HSD_ObjFree(lbl_801F99A0, arg0);
     }
 }
 
 #pragma push
 #pragma dont_inline off
-void fn_8013F9F8(void *a, void *b, s32 c, s32 fn, s32 idx, s32 args) {
+void callbackForeachFunc(void *a, void *b, s32 c, s32 fn, s32 idx, s32 args) {
     switch (idx) {
     case 0: ((void (*)(void *, void *, s32))fn)(a, b, c); break;
     case 1: ((void (*)(void *, void *, s32, f32))fn)(a, b, c, *(f32 *)args); break;
@@ -301,12 +301,12 @@ void fn_8013F9F8(void *a, void *b, s32 c, s32 fn, s32 idx, s32 args) {
 
 #pragma push
 #pragma dont_inline on
-void fn_8013FB14(void *arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4) {
-    void fn_8013F9F8(void *, void *, s32, s32, s32, s32);
+void TObjForeachAnim(void *arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4) {
+    void callbackForeachFunc(void *, void *, s32, s32, s32, s32);
     s32 f = arg1 & 0x400;
     while (arg0 != NULL) {
         if (f != 0 && *(void **)((char *)arg0 + 0x64) != NULL) {
-            fn_8013F9F8(*(void **)((char *)arg0 + 0x64), arg0, 0xB, arg2, arg3, arg4);
+            callbackForeachFunc(*(void **)((char *)arg0 + 0x64), arg0, 0xB, arg2, arg3, arg4);
         }
         arg0 = *(void **)((char *)arg0 + 8);
     }
@@ -315,11 +315,11 @@ void fn_8013FB14(void *arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4) {
 
 #pragma push
 #pragma dont_inline off
-void fn_8013FB88(void *arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4) {
+void RObjForeachAnim(void *arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4) {
     s32 f = arg1 & 0x200;
     while (arg0 != NULL) {
         if (f != 0 && *(void **)((char *)arg0 + 0x18) != NULL) {
-            fn_8013F9F8(*(void **)((char *)arg0 + 0x18), arg0, 0xA, arg2, arg3, arg4);
+            callbackForeachFunc(*(void **)((char *)arg0 + 0x18), arg0, 0xA, arg2, arg3, arg4);
         }
         arg0 = *(void **)arg0;
     }
@@ -328,7 +328,7 @@ void fn_8013FB88(void *arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4) {
 
 #pragma push
 #pragma dont_inline off
-void fn_8013FBFC(FBNode *node, s32 flags, s32 a, s32 b, s32 c) {
+void DObjForeachAnim(FBNode *node, s32 flags, s32 a, s32 b, s32 c) {
     s32 m4 = flags & 4;
     s32 m80 = flags & 0x80;
     s32 m400 = flags & 0x400;
@@ -336,21 +336,21 @@ void fn_8013FBFC(FBNode *node, s32 flags, s32 a, s32 b, s32 c) {
     FBNode *p;
     for (; node != NULL; node = node->next) {
         if (m4 != 0 && node->f10 != NULL) {
-            fn_8013F9F8(node->f10, node, 3, a, b, c);
+            callbackForeachFunc(node->f10, node, 3, a, b, c);
         }
         if ((p = node->child) != NULL) {
             if (m80 != 0 && p->f14 != NULL) {
-                fn_8013F9F8(p->f14, p, 8, a, b, c);
+                callbackForeachFunc(p->f14, p, 8, a, b, c);
             }
             for (p = p->child; p != NULL; p = p->child) {
                 if (m400 != 0 && p->f64 != NULL) {
-                    fn_8013F9F8(p->f64, p, 0xb, a, b, c);
+                    callbackForeachFunc(p->f64, p, 0xb, a, b, c);
                 }
             }
         }
         for (p = node->list; p != NULL; p = p->next) {
             if (m100 != 0 && p->f18 != NULL) {
-                fn_8013F9F8(p->f18, p, 9, a, b, c);
+                callbackForeachFunc(p->f18, p, 9, a, b, c);
             }
         }
     }
@@ -363,43 +363,43 @@ extern char lbl_801FF0C0, lbl_801FF0CC;
 
 #pragma push
 #pragma dont_inline off
-void fn_8013FD34(N8013FD34 *n, s32 a, s32 b, s32 c, s32 d) {
+void JObjForeachAnim(N8013FD34 *n, s32 a, s32 b, s32 c, s32 d) {
     N8013FD34 *p, *q, *r;
     s32 m, t, m4, m80, m100;
     N8013FD34 *s;
-    if (n == NULL) fn_801615F4(&lbl_801FF0C0, 0x2CB, &lbl_801FF0CC);
+    if (n == NULL) __assert(&lbl_801FF0C0, 0x2CB, &lbl_801FF0CC);
     m = a & 0x20;
-    if (m != 0 && n->p7C != NULL) fn_8013F9F8(n->p7C, n, 6, b, c, d);
+    if (m != 0 && n->p7C != NULL) callbackForeachFunc(n->p7C, n, 6, b, c, d);
     if (visible_8013FD34(n)) {
         m4 = a & 4;
         m80 = a & 0x80;
         m100 = a & 0x100;
         for (p = n->p18; p != NULL; p = p->p4) {
-            if (m4 != 0 && p->p10 != NULL) fn_8013F9F8(p->p10, p, 3, b, c, d);
+            if (m4 != 0 && p->p10 != NULL) callbackForeachFunc(p->p10, p, 3, b, c, d);
             if ((q = p->p8) != NULL) {
-                if (m80 != 0 && q->f14 != 0) fn_8013F9F8((void *)q->f14, q, 8, b, c, d);
-                fn_8013FB14(q->p8, a, b, c, d);
+                if (m80 != 0 && q->f14 != 0) callbackForeachFunc((void *)q->f14, q, 8, b, c, d);
+                TObjForeachAnim(q->p8, a, b, c, d);
             }
             for (q = p->pC; q != NULL; q = q->p4) {
-                if (m100 != 0 && q->p18 != NULL) fn_8013F9F8(q->p18, q, 9, b, c, d);
+                if (m100 != 0 && q->p18 != NULL) callbackForeachFunc(q->p18, q, 9, b, c, d);
             }
         }
     }
     t = a & 0x200;
     for (q = n->p80; q != NULL; q = q->p0) {
-        if (t != 0 && q->p18 != NULL) fn_8013F9F8(q->p18, q, 10, b, c, d);
+        if (t != 0 && q->p18 != NULL) callbackForeachFunc(q->p18, q, 10, b, c, d);
     }
     if (!(n->f14 & 0x1000)) {
         for (n = n->p10; n != NULL; n = n->p8) {
             r = n;
-            if (n == NULL) fn_801615F4(&lbl_801FF0C0, 0x2CB, &lbl_801FF0CC);
-            if (m != 0 && n->p7C != NULL) fn_8013F9F8(r->p7C, r, 6, b, c, d);
-            if (visible_8013FD34(n)) fn_8013FBFC((FBNode *)r->p18, a, b, c, d);
+            if (n == NULL) __assert(&lbl_801FF0C0, 0x2CB, &lbl_801FF0CC);
+            if (m != 0 && n->p7C != NULL) callbackForeachFunc(r->p7C, r, 6, b, c, d);
+            if (visible_8013FD34(n)) DObjForeachAnim((FBNode *)r->p18, a, b, c, d);
             for (q = n->p80; q != NULL; q = q->p0) {
-                if (t != 0 && q->p18 != NULL) fn_8013F9F8(q->p18, q, 10, b, c, d);
+                if (t != 0 && q->p18 != NULL) callbackForeachFunc(q->p18, q, 10, b, c, d);
             }
             if (!(n->f14 & 0x1000)) {
-                for (s = n->p10; s != NULL; s = s->p8) fn_8013FD34(s, a, b, c, d);
+                for (s = n->p10; s != NULL; s = s->p8) JObjForeachAnim(s, a, b, c, d);
             }
         }
     }
@@ -408,9 +408,9 @@ void fn_8013FD34(N8013FD34 *n, s32 a, s32 b, s32 c, s32 d) {
 
 #pragma push
 #pragma dont_inline off
-void fn_80140008(N8013FD34 *node, u32 mode, s32 flags, s32 b, u32 idx, ...) {
-    extern void fn_8016164C();
-    extern void fn_801615F4();
+void HSD_ForeachAnim(N8013FD34 *node, u32 mode, s32 flags, s32 b, u32 idx, ...) {
+    extern void HSD_Panic();
+    extern void __assert();
     va_list ap;
     union { f32 f; s32 i; } u;
     void *p, *q;
@@ -430,117 +430,117 @@ void fn_80140008(N8013FD34 *node, u32 mode, s32 flags, s32 b, u32 idx, ...) {
     case 0: case 4: case 8:
         break;
     default:
-        fn_8016164C(&lbl_801FF0C0, 0x33a, "unexpected argument format.\n");
+        HSD_Panic(&lbl_801FF0C0, 0x33a, "unexpected argument format.\n");
         break;
     }
     switch (mode) {
     case 6:
-        if (node == NULL) fn_801615F4(&lbl_801FF0C0, 0x2CB, &lbl_801FF0CC);
-        if ((flags & 0x20) && F8(node, 0x7C, void *) != NULL) fn_8013F9F8(F8(node, 0x7C, void *), node, 6, b, idx, (s32)&u);
-        if (visible_8013FD34(node)) fn_8013FBFC((void *)node->p18, flags, b, idx, (s32)&u);
+        if (node == NULL) __assert(&lbl_801FF0C0, 0x2CB, &lbl_801FF0CC);
+        if ((flags & 0x20) && F8(node, 0x7C, void *) != NULL) callbackForeachFunc(F8(node, 0x7C, void *), node, 6, b, idx, (s32)&u);
+        if (visible_8013FD34(node)) DObjForeachAnim((void *)node->p18, flags, b, idx, (s32)&u);
         m1 = flags & 0x200;
         for (q = node->p80; q != NULL; q = F8(q, 0, void *)) {
-            if (m1 != 0 && F8(q, 0x18, void *) != NULL) fn_8013F9F8(F8(q, 0x18, void *), q, 10, b, idx, (s32)&u);
+            if (m1 != 0 && F8(q, 0x18, void *) != NULL) callbackForeachFunc(F8(q, 0x18, void *), q, 10, b, idx, (s32)&u);
         }
         if (!(node->f14 & 0x1000)) {
-            for (p = node->p10; p != NULL; p = F8(p, 8, void *)) fn_8013FD34(p, flags, b, idx, (s32)&u);
+            for (p = node->p10; p != NULL; p = F8(p, 8, void *)) JObjForeachAnim(p, flags, b, idx, (s32)&u);
         }
         break;
     case 3:
         m1 = flags & 4; m2 = flags & 0x80; m3 = flags & 0x100;
         for (; node != NULL; node = F8(node, 4, void *)) {
-            if (m1 != 0 && F8(node, 0x10, void *) != NULL) fn_8013F9F8(F8(node, 0x10, void *), node, 3, b, idx, (s32)&u);
+            if (m1 != 0 && F8(node, 0x10, void *) != NULL) callbackForeachFunc(F8(node, 0x10, void *), node, 3, b, idx, (s32)&u);
             if ((q = F8(node, 8, void *)) != NULL) {
-                if (m2 != 0 && F8(q, 0x14, void *) != NULL) fn_8013F9F8(F8(q, 0x14, void *), q, 8, b, idx, (s32)&u);
-                fn_8013FB14(F8(q, 8, void *), flags, b, idx, (s32)&u);
+                if (m2 != 0 && F8(q, 0x14, void *) != NULL) callbackForeachFunc(F8(q, 0x14, void *), q, 8, b, idx, (s32)&u);
+                TObjForeachAnim(F8(q, 8, void *), flags, b, idx, (s32)&u);
             }
             for (q = F8(node, 0xC, void *); q != NULL; q = F8(q, 4, void *)) {
-                if (m3 != 0 && F8(q, 0x18, void *) != NULL) fn_8013F9F8(F8(q, 0x18, void *), q, 9, b, idx, (s32)&u);
+                if (m3 != 0 && F8(q, 0x18, void *) != NULL) callbackForeachFunc(F8(q, 0x18, void *), q, 9, b, idx, (s32)&u);
             }
         }
         break;
     case 8:
         if (node != NULL) {
-            if ((flags & 0x80) && F8(node, 0x14, void *) != NULL) fn_8013F9F8(F8(node, 0x14, void *), node, 8, b, idx, (s32)&u);
+            if ((flags & 0x80) && F8(node, 0x14, void *) != NULL) callbackForeachFunc(F8(node, 0x14, void *), node, 8, b, idx, (s32)&u);
             node = F8(node, 8, void *);
             m1 = flags & 0x400;
             for (; node != NULL; node = F8(node, 8, void *)) {
-                if (m1 != 0 && F8(node, 0x64, void *) != NULL) fn_8013F9F8(F8(node, 0x64, void *), node, 0xB, b, idx, (s32)&u);
+                if (m1 != 0 && F8(node, 0x64, void *) != NULL) callbackForeachFunc(F8(node, 0x64, void *), node, 0xB, b, idx, (s32)&u);
             }
         }
         break;
     case 9:
         m1 = flags & 0x100;
         for (; node != NULL; node = F8(node, 4, void *)) {
-            if (m1 != 0 && F8(node, 0x18, void *) != NULL) fn_8013F9F8(F8(node, 0x18, void *), node, 9, b, idx, (s32)&u);
+            if (m1 != 0 && F8(node, 0x18, void *) != NULL) callbackForeachFunc(F8(node, 0x18, void *), node, 9, b, idx, (s32)&u);
         }
         break;
     case 11:
         m1 = flags & 0x400;
         for (; node != NULL; node = F8(node, 8, void *)) {
-            if (m1 != 0 && F8(node, 0x64, void *) != NULL) fn_8013F9F8(F8(node, 0x64, void *), node, 0xB, b, idx, (s32)&u);
+            if (m1 != 0 && F8(node, 0x64, void *) != NULL) callbackForeachFunc(F8(node, 0x64, void *), node, 0xB, b, idx, (s32)&u);
         }
         break;
     case 7:
         m1 = flags & 0x40; m2 = flags & 0x800;
         for (; node != NULL; node = F8(node, 0xC, void *)) {
-            if (m1 != 0 && F8(node, 0x48, void *) != NULL) fn_8013F9F8(F8(node, 0x48, void *), node, 7, b, idx, (s32)&u);
+            if (m1 != 0 && F8(node, 0x48, void *) != NULL) callbackForeachFunc(F8(node, 0x48, void *), node, 7, b, idx, (s32)&u);
             if ((q = F8(node, 0x18, void *)) != NULL) {
-                if (m2 != 0 && F8(q, 0x18, void *) != NULL) fn_8013F9F8(F8(q, 0x18, void *), q, 0xC, b, idx, (s32)&u);
-                fn_8013FB88(F8(q, 0x1C, void *), flags, b, idx, (s32)&u);
+                if (m2 != 0 && F8(q, 0x18, void *) != NULL) callbackForeachFunc(F8(q, 0x18, void *), q, 0xC, b, idx, (s32)&u);
+                RObjForeachAnim(F8(q, 0x1C, void *), flags, b, idx, (s32)&u);
             }
             if ((q = F8(node, 0x1C, void *)) != NULL) {
-                if (m2 != 0 && F8(q, 0x18, void *) != NULL) fn_8013F9F8(F8(q, 0x18, void *), q, 0xC, b, idx, (s32)&u);
-                fn_8013FB88(F8(q, 0x1C, void *), flags, b, idx, (s32)&u);
+                if (m2 != 0 && F8(q, 0x18, void *) != NULL) callbackForeachFunc(F8(q, 0x18, void *), q, 0xC, b, idx, (s32)&u);
+                RObjForeachAnim(F8(q, 0x1C, void *), flags, b, idx, (s32)&u);
             }
         }
         break;
     case 2:
         if (node != NULL) {
-            if ((flags & 2) && F8(node, 0x84, void *) != NULL) fn_8013F9F8(F8(node, 0x84, void *), node, 2, b, idx, (s32)&u);
+            if ((flags & 2) && F8(node, 0x84, void *) != NULL) callbackForeachFunc(F8(node, 0x84, void *), node, 2, b, idx, (s32)&u);
             if ((q = F8(node, 0x24, void *)) != NULL) {
-                if ((flags & 0x800) && F8(q, 0x18, void *) != NULL) fn_8013F9F8(F8(q, 0x18, void *), q, 0xC, b, idx, (s32)&u);
-                fn_8013FB88(F8(q, 0x1C, void *), flags, b, idx, (s32)&u);
+                if ((flags & 0x800) && F8(q, 0x18, void *) != NULL) callbackForeachFunc(F8(q, 0x18, void *), q, 0xC, b, idx, (s32)&u);
+                RObjForeachAnim(F8(q, 0x1C, void *), flags, b, idx, (s32)&u);
             }
             if ((q = F8(node, 0x28, void *)) != NULL) {
-                if ((flags & 0x800) && F8(q, 0x18, void *) != NULL) fn_8013F9F8(F8(q, 0x18, void *), q, 0xC, b, idx, (s32)&u);
-                fn_8013FB88(F8(q, 0x1C, void *), flags, b, idx, (s32)&u);
+                if ((flags & 0x800) && F8(q, 0x18, void *) != NULL) callbackForeachFunc(F8(q, 0x18, void *), q, 0xC, b, idx, (s32)&u);
+                RObjForeachAnim(F8(q, 0x1C, void *), flags, b, idx, (s32)&u);
             }
         }
         break;
     case 10:
         m1 = flags & 0x200;
         for (; node != NULL; node = F8(node, 0, void *)) {
-            if (m1 != 0 && F8(node, 0x18, void *) != NULL) fn_8013F9F8(F8(node, 0x18, void *), node, 10, b, idx, (s32)&u);
+            if (m1 != 0 && F8(node, 0x18, void *) != NULL) callbackForeachFunc(F8(node, 0x18, void *), node, 10, b, idx, (s32)&u);
         }
         break;
     case 12:
         if (node != NULL) {
-            if ((flags & 0x800) && F8(node, 0x18, void *) != NULL) fn_8013F9F8(F8(node, 0x18, void *), node, 0xC, b, idx, (s32)&u);
+            if ((flags & 0x800) && F8(node, 0x18, void *) != NULL) callbackForeachFunc(F8(node, 0x18, void *), node, 0xC, b, idx, (s32)&u);
             node = F8(node, 0x1C, void *);
             m1 = flags & 0x200;
             for (; node != NULL; node = F8(node, 0, void *)) {
-                if (m1 != 0 && F8(node, 0x18, void *) != NULL) fn_8013F9F8(F8(node, 0x18, void *), node, 10, b, idx, (s32)&u);
+                if (m1 != 0 && F8(node, 0x18, void *) != NULL) callbackForeachFunc(F8(node, 0x18, void *), node, 10, b, idx, (s32)&u);
             }
         }
         break;
     case 5:
-        if ((flags & 0x10) && node != NULL && F8(node, 0x1C, void *) != NULL) fn_8013F9F8(F8(node, 0x1C, void *), node, 5, b, idx, (s32)&u);
+        if ((flags & 0x10) && node != NULL && F8(node, 0x1C, void *) != NULL) callbackForeachFunc(F8(node, 0x1C, void *), node, 5, b, idx, (s32)&u);
         break;
     default:
-        fn_8016164C(&lbl_801FF0C0, 0x35e, "unexpected type of object.\n");
+        HSD_Panic(&lbl_801FF0C0, 0x35e, "unexpected type of object.\n");
         break;
     }
 }
 #pragma pop
 
-void fn_801406EC(void *arg0, f32 farg0) {
+void HSD_AObjSetRewindFrame(void *arg0, f32 farg0) {
     if (arg0 != NULL) {
         M2C_FIELD(arg0, f32 *, 8) = farg0;
     }
 }
 
-void fn_801406FC(void *arg0, f32 farg0) {
+void HSD_AObjSetEndFrame(void *arg0, f32 farg0) {
     if (arg0 != NULL) {
         M2C_FIELD(arg0, f32 *, 0xC) = farg0;
     }

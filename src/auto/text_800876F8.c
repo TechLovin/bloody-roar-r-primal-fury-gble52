@@ -1,7 +1,7 @@
 /* 0x800876F8-0x800885B4. Original file name unknown; boundaries from constant pools. */
 #include "common.h"
 
-extern u32 fn_80159278();
+extern u32 HSD_Rand();
 s32 fn_800083E8(s32 n);
 s32 fn_800876F8();
 extern s32 fn_8001A3C4(s32, s32);
@@ -39,8 +39,8 @@ void fn_80051E30(s32);
 extern s32 fn_800083E8(s32);
 extern void *memset(void *, int, u32);
 void fn_8002E124(void *arg0, s32 arg1);
-extern u32 fn_80159278();
-extern u32 fn_80159278();
+extern u32 HSD_Rand();
+extern u32 HSD_Rand();
 void fn_80068DC8(s32);
 void fn_80051E30(s32 arg0);
 extern s32 fn_8000CAD4(s32);
@@ -58,12 +58,12 @@ s32 fn_800876F8() {
     extern void fn_8000709C(void);
     extern void fn_800A3C58(s32, s32);
     extern void fn_80087888(s32);
-    extern u8 fn_801507F8(void);
+    extern u8 HSD_PadGetRawQueueCount(void);
     extern void fn_80009DF8(void);
     extern s32 fn_8000AD80(void *);
     extern void fn_800083E8(s32);
     extern void fn_80008310(s32, s32);
-    extern void fn_80163388(void);
+    extern void HSD_GObj_RunProcs(void);
     extern void fn_80007108(void);
     extern void fn_800072EC(void);
     extern void fn_800082A8(void);
@@ -93,7 +93,7 @@ s32 fn_800876F8() {
     fn_80087888(9);
     cnt = (s32 *)(g + 0x3C);
     while (*res >= 0) {
-        *cnt = fn_801507F8();
+        *cnt = HSD_PadGetRawQueueCount();
         neg = -1;
         while ((u32)*cnt != 0) {
             fn_80009DF8();
@@ -102,7 +102,7 @@ s32 fn_800876F8() {
                 *res = neg;
             }
             fn_80008310(0, 5);
-            fn_80163388();
+            HSD_GObj_RunProcs();
             fn_80008310(5, 0x19);
             *cnt = *cnt - 1;
         }
@@ -114,7 +114,7 @@ s32 fn_800876F8() {
             *res = -1;
         }
         fn_80008310(0, 5);
-        fn_80163388();
+        HSD_GObj_RunProcs();
         fn_80008310(5, 0x19);
         fn_800072EC();
     }
@@ -157,10 +157,10 @@ void fn_80087888(u32 arg0) {
         fn_80051E30(0);
         break;
     case 4:
-        fn_8006BDA8(((u16)fn_80159278() * 3) / 65536);
+        fn_8006BDA8(((u16)HSD_Rand() * 3) / 65536);
         break;
     case 5:
-        fn_8002E124(0, ((u16)fn_80159278() * 4) / 65536);
+        fn_8002E124(0, ((u16)HSD_Rand() * 4) / 65536);
         break;
     case 6:
         fn_8005A654(0);

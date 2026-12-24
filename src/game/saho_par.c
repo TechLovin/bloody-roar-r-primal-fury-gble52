@@ -1,7 +1,7 @@
 /* 0x800C9390-0x800C9C24. Original file name, from an assert; boundaries from constant pools. */
 #include "common.h"
 
-extern u32 fn_80159278();
+extern u32 HSD_Rand();
 typedef struct PoolEnt { s32 a; f32 *p; f32 x, y, z; } PoolEnt;
 typedef struct Obj88 { u8 pad[0x10]; u8 *m10; } Obj88;
 typedef struct Obj90 { u8 pad0[0x20]; u8 *m20; u8 pad24[6]; u16 m2A; u8 pad2C[0x5C]; Obj88 *m88; u8 pad8c[4]; PoolEnt *m90; } Obj90;
@@ -12,7 +12,7 @@ typedef struct BndA { u8 p0[0x30]; f32 f30; u8 p34[0x10]; f32 f44; } BndA;
 typedef struct BndB { u8 p0[0x154]; f32 f154; } BndB;
 typedef struct BndD { u8 p0[0x28]; f32 *f28; } BndD;
 typedef struct BndC { u8 p0[0x20]; u8 *f20; u8 p24[0x64]; BndD *f88; u8 p8c[4]; f32 *f90; } BndC;
-extern s32 fn_801623A4(s32, s32, s32);
+extern s32 GObj_Create(s32, s32, s32);
 extern void fn_801631CC(s32, s32, s32);
 extern char lbl_801A8760[];
 extern int fn_80007870();
@@ -29,10 +29,10 @@ s32 *fn_80007F88(s32 arg0, void *arg1, s32 arg2);
 s32 fn_80008544(s32 arg0, s32 arg1, s32 arg2);
 void fn_800085D0();
 extern void fn_800077F8(void *, s32);
-extern M2C_UNK fn_80163294(void *, s32, void *, void *);
+extern M2C_UNK GObj_InitUserData(void *, s32, void *, void *);
 extern void *memset(void *, int, u32);
-extern u32 fn_80159278();
-extern u32 fn_80159278();
+extern u32 HSD_Rand();
+extern u32 HSD_Rand();
 extern u8 lbl_8020000B;
 extern void fn_800085D0();
 extern s32 *fn_80007F88(s32, void *, s32);
@@ -42,10 +42,10 @@ void fn_800C9390(s32 arg0, s32 arg1, s32 arg2) {
     extern char lbl_8019A860[];
     M2C_UNK fn_8016553C();
     M2C_UNK fn_80169FE4(s32);
-    M2C_UNK fn_8017050C(s32, s32);
+    M2C_UNK psInitAppSRT(s32, s32);
     M2C_UNK fn_80166184(void *);
-    M2C_UNK fn_8014F02C(void *);
-    M2C_UNK fn_8014D924(void *);
+    M2C_UNK HSD_JObjSetSPtclCallback(void *);
+    M2C_UNK HSD_JObjSetDPtclCallback(void *);
     M2C_UNK fn_8014D934(void *);
     M2C_UNK fn_8016C2C8();
     M2C_UNK fn_8016BBD8();
@@ -56,10 +56,10 @@ void fn_800C9390(s32 arg0, s32 arg1, s32 arg2) {
     lbl_801FF828 = 1;
     fn_8016553C();
     fn_80169FE4(arg1);
-    fn_8017050C(arg2, 0xA4);
+    psInitAppSRT(arg2, 0xA4);
     fn_80166184(lbl_8019A860);
-    fn_8014F02C(fn_8016C2C8);
-    fn_8014D924(fn_8016BBD8);
+    HSD_JObjSetSPtclCallback(fn_8016C2C8);
+    HSD_JObjSetDPtclCallback(fn_8016BBD8);
     fn_8014D934(fn_80165EF0);
     lbl_801FF82C = fn_80007F88(0x10, fn_800C9588, 0x14);
     memset(lbl_801FF82C, 0, 0x14);
@@ -69,11 +69,11 @@ void fn_800C9390(s32 arg0, s32 arg1, s32 arg2) {
 
 void fn_800C9458(char *arg0) {
     extern s32 lbl_801FF828;
-    extern void fn_8016C954(int, int);
+    extern void psDispParticles(int, int);
     if (lbl_801FF828 != 0 && (*(unsigned long long *)(arg0 + 0x20) & 0x40000000ULL) != 0) {
-        fn_8016C954(0xFFFF, 0);
-        fn_8016C954(0xFFFF, 1);
-        fn_8016C954(0xFFFF, 2);
+        psDispParticles(0xFFFF, 0);
+        psDispParticles(0xFFFF, 1);
+        psDispParticles(0xFFFF, 2);
     }
 }
 
@@ -295,10 +295,10 @@ s32 fn_800C98B0(u8 *arg0) {
 }
 
 s32 fn_800C99C0(f32 *arg0) {
-    u16 fn_80159278();
+    u16 HSD_Rand();
     extern f32 lbl_802013C0;
     if (arg0[0x44 / 4] < arg0[0x90 / 4]) {
-        if ((s32) (fn_80159278() * 0x64) / 65536 < 0x28) {
+        if ((s32) (HSD_Rand() * 0x64) / 65536 < 0x28) {
             *(s32 *)(lbl_801A8D78 + 0x54) = 0;
             *(s32 *)(lbl_801A8D78 + 0x58) = 0x17;
             *(f32 *)(lbl_801A8D78 + 0x464) = lbl_802013C0;
@@ -333,7 +333,7 @@ void fn_800C9AA4(void) {
     M2C_UNK fn_800C94D8();
     M2C_UNK fn_800C9D50();
     extern void *lbl_801FF830;
-    fn_8016247C(M2C_FIELD(lbl_801FF830, s32 *, 4));
+    HSD_GObjFree(M2C_FIELD(lbl_801FF830, s32 *, 4));
     fn_800C94D8();
     fn_800C9D50();
 }
@@ -346,41 +346,41 @@ void fn_800C9AD4(void) {
     s32 *a;
     s32 *b;
     s32 n;
-    void *fn_801623A4(s32, s32, s32);
-    s32 fn_80145544(void *);
+    void *GObj_Create(s32, s32, s32);
+    s32 HSD_CObjLoadDesc(void *);
     M2C_UNK fn_801631CC(void *, u8, s32);
-    M2C_UNK fn_80162AD4(void *, void *, s32);
+    M2C_UNK GObj_SetupGXLinkMax(void *, void *, s32);
     M2C_UNK fn_800C9B9C();
     M2C_UNK fn_800C9BF8();
     void *fn_80007870(void *, s32);
-    M2C_UNK fn_80163294(void *, s32, void *, void *);
+    M2C_UNK GObj_InitUserData(void *, s32, void *, void *);
     void *memset(void *, s32, u32);
-    a = fn_801623A4(0xA06E, 0xA, 0);
-    n = fn_80145544(lbl_8019A8F0);
+    a = GObj_Create(0xA06E, 0xA, 0);
+    n = HSD_CObjLoadDesc(lbl_8019A8F0);
     fn_801631CC(a, lbl_8020000B, n);
-    fn_80162AD4(a, fn_800C9B9C, 0xE);
+    GObj_SetupGXLinkMax(a, fn_800C9B9C, 0xE);
     a[9] = 0;
     a[8] = 0x1000;
     b = fn_80007870(lbl_801A8760, 8);
     memset(b, 0, 8);
     b[1] = (s32)a;
-    fn_80163294(a, 0x14, fn_800C9BF8, b);
+    GObj_InitUserData(a, 0x14, fn_800C9BF8, b);
     lbl_801FF830 = b;
 }
 
 void fn_800C9B9C(void *arg0) {
-    M2C_UNK fn_8013D240(M2C_UNK);
-    s32 fn_801434BC(s32);
-    M2C_UNK fn_8014366C();
+    M2C_UNK HSD_StateInvalidate(M2C_UNK);
+    s32 HSD_CObjSetCurrent(s32);
+    M2C_UNK HSD_CObjEndCurrent();
     M2C_UNK fn_8016351C(void *, M2C_UNK);
     s32 temp_r31;
     s32 pad[2];
 
     temp_r31 = M2C_FIELD(arg0, s32 *, 0x28);
-    fn_8013D240(-1);
-    if (fn_801434BC(temp_r31) != 0) {
+    HSD_StateInvalidate(-1);
+    if (HSD_CObjSetCurrent(temp_r31) != 0) {
         fn_8016351C(arg0, 7);
-        fn_8014366C();
+        HSD_CObjEndCurrent();
     }
 }
 

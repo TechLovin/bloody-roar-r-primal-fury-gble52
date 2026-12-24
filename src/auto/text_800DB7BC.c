@@ -2,7 +2,7 @@
 #include "common.h"
 
 extern f32 PSVECMag(void *);
-extern u32 fn_80159278();
+extern u32 HSD_Rand();
 
 #define FLD(p, o, t) (*(t *)((u8 *)(p) + (o)))
 
@@ -295,8 +295,8 @@ static inline void vadd3(f32 *r, f32 *a, f32 *b) {
     r[2] = a[2] + b[2];
 }
 
-extern s32 fn_801623A4(s32, s32, s32);
-extern void fn_801628D4(s32, void *, s32, s32);
+extern s32 GObj_Create(s32, s32, s32);
+extern void GObj_SetupGXLink(s32, void *, s32, s32);
 extern f32 *lbl_801FF46C;
 extern char lbl_801A8760[];
 extern int fn_80007870();
@@ -316,14 +316,14 @@ s32 fn_800083D4(void);
 void fn_800085D0();
 extern void fn_800077F8(void *, s32);
 extern void fn_80013BC4(void);
-extern M2C_UNK fn_80163294(void *, s32, void *, void *);
+extern M2C_UNK GObj_InitUserData(void *, s32, void *, void *);
 void fn_80013BC4(void);
 void PSMTXIdentity(void *);
 extern void *memset(void *, int, u32);
 extern int abs(int);
 extern f32 PSVECMag(void *);
-extern u32 fn_80159278();
-extern u32 fn_80159278();
+extern u32 HSD_Rand();
+extern u32 HSD_Rand();
 f32 PSVECMag(void *);
 extern s32 fn_80046868();
 s32 fn_80046868();
@@ -372,9 +372,9 @@ E7BC *fn_800DB7BC(s32 *arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4) {
     extern void fn_800DD494(void);
     extern s32 lbl_801FF870;
     extern f32 lbl_80201478;
-    extern s32 fn_801623A4(s32, s32, s32);
-    extern void fn_801628D4(s32, void *, s32, s32);
-    extern void fn_80163294(s32, s32, void *, void *);
+    extern s32 GObj_Create(s32, s32, s32);
+    extern void GObj_SetupGXLink(s32, void *, s32, s32);
+    extern void GObj_InitUserData(s32, s32, void *, void *);
     extern void *fn_80008064(s32, void *, s32);
     extern s32 fn_80007870(void *, s32);
     s32 h;
@@ -384,9 +384,9 @@ E7BC *fn_800DB7BC(s32 *arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4) {
     if (p == NULL) {
         return NULL;
     }
-    h = fn_801623A4(0x8000, 0x1E, 0);
-    fn_801628D4(h, (void *)fn_800DC09C, 0x14, 0xFF);
-    fn_80163294(h, 0x70, (void *)fn_800DD494, p);
+    h = GObj_Create(0x8000, 0x1E, 0);
+    GObj_SetupGXLink(h, (void *)fn_800DC09C, 0x14, 0xFF);
+    GObj_InitUserData(h, 0x70, (void *)fn_800DD494, p);
     memset(p, 0, 0x78);
     p->unk0 = arg2;
     p->unk4 = 0;
@@ -422,7 +422,7 @@ s32 fn_800DB918(DB918Obj *arg0, u32 arg1) {
     extern void fn_800083D4(void);
     extern void fn_800DBC2C(void *);
     extern void PSMTXMultVec(s32, void *, void *);
-    extern void fn_8016247C(s32);
+    extern void HSD_GObjFree(s32);
     #define G ((DB918Glob *)lbl_801A8D78)
     if (arg1 != 0) {
         u32 f;
@@ -502,7 +502,7 @@ s32 fn_800DB918(DB918Obj *arg0, u32 arg1) {
         }
         break;
     case 0xF1:
-        fn_8016247C(arg0->f10);
+        HSD_GObjFree(arg0->f10);
         break;
     }
     return 0;
@@ -599,7 +599,7 @@ void fn_800DBEA0(s32 arg0, s32 *arg1) {
     GXSetZCompLoc(1);
     GXSetColorUpdate(1);
     GXSetAlphaUpdate(0);
-    fn_8014428C(arg0, sp14);
+    HSD_CObjGetViewingMtx(arg0, sp14);
     GXLoadPosMtxImm(sp14, 0);
     GXSetCurrentMtx(0);
     GXSetCullMode(0);
@@ -614,11 +614,11 @@ void fn_800DC09C(void *arg0, u32 arg1) {
     M2C_UNK GXClearVtxDesc();
     M2C_UNK GXSetVtxAttrFmt(M2C_UNK, M2C_UNK, M2C_UNK, M2C_UNK, M2C_UNK);
     M2C_UNK GXSetCullMode(M2C_UNK);
-    s32 fn_80145108();
+    s32 HSD_CObjGetCurrent();
     s32 *p;
     s32 r30;
     p = *(s32 **)((char *)arg0 + 0x2C);
-    r30 = fn_80145108();
+    r30 = HSD_CObjGetCurrent();
     if (arg1 == 2 && p[1] != 0 && *(s16 *)((char *)p + 0x56) >= 1) {
         if (!(p[0] & 0x10000)) {
             if ((p[0] & 0x100000) && (*(s32 *)(p[2] + 0x128) & 2)) {
@@ -636,7 +636,7 @@ void fn_800DC09C(void *arg0, u32 arg1) {
                 fn_800DCA44(r30, p);
             }
             GXSetCullMode(2);
-            fn_8013D240(-1);
+            HSD_StateInvalidate(-1);
         }
     }
 }
@@ -1047,9 +1047,9 @@ void *fn_800DD4D4(void *arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5) 
     if (obj == NULL) {
         return NULL;
     }
-    temp = fn_801623A4(0x8000, 0x1E, 0);
-    fn_801628D4(temp, fn_800DDFD4, 0x14, 0xFF);
-    fn_80163294((void *)temp, 0x70, fn_800DE810, obj);
+    temp = GObj_Create(0x8000, 0x1E, 0);
+    GObj_SetupGXLink(temp, fn_800DDFD4, 0x14, 0xFF);
+    GObj_InitUserData((void *)temp, 0x70, fn_800DE810, obj);
     memset(obj, 0, 0x38);
     obj->flags = arg1;
     obj->unk4 = 0;
@@ -1092,7 +1092,7 @@ s32 fn_800DD67C(D67CObj *arg0, u32 arg1) {
     extern void fn_800083D4(void);
     extern void fn_800DDAB4(void *);
     extern void PSMTXMultVec(s32, void *, void *);
-    extern void fn_8016247C(s32);
+    extern void HSD_GObjFree(s32);
     D67CElem *e;
     s32 i;
     s16 c;
@@ -1196,7 +1196,7 @@ s32 fn_800DD67C(D67CObj *arg0, u32 arg1) {
         }
         break;
     case 0xF1:
-        fn_8016247C(arg0->f10);
+        HSD_GObjFree(arg0->f10);
         break;
     }
     return 0;
@@ -1274,8 +1274,8 @@ void fn_800DDCBC(s32 *arg0) {
     M2C_UNK GXLoadPosMtxImm(M2C_UNK *, M2C_UNK);
     M2C_UNK GXSetCurrentMtx(M2C_UNK);
     M2C_UNK GXLoadTexMtxImm(M2C_UNK *, M2C_UNK, M2C_UNK);
-    M2C_UNK fn_8014428C(M2C_UNK, M2C_UNK *);
-    M2C_UNK fn_80145108();
+    M2C_UNK HSD_CObjGetViewingMtx(M2C_UNK, M2C_UNK *);
+    M2C_UNK HSD_CObjGetCurrent();
     extern s32 lbl_801FEEA4;
     s32 sp10[12];
     s32 spC;
@@ -1332,7 +1332,7 @@ void fn_800DDCBC(s32 *arg0) {
     GXSetZCompLoc(1);
     GXSetColorUpdate(1);
     GXSetAlphaUpdate(0);
-    fn_8014428C(fn_80145108(), sp10);
+    HSD_CObjGetViewingMtx(HSD_CObjGetCurrent(), sp10);
     GXLoadPosMtxImm(sp10, 0);
     GXSetCurrentMtx(0);
     GXSetCullMode(0);
@@ -1376,7 +1376,7 @@ void fn_800DDFD4(void *arg0, u32 arg1) {
             fn_800DE148(temp_r31);
         }
         GXSetCullMode(2);
-        fn_8013D240(-1);
+        HSD_StateInvalidate(-1);
     }
 }
 
@@ -1419,8 +1419,8 @@ void fn_800DE148(O_DE148 *o) {
 void fn_800DE42C(u8 *arg0) {
     extern f32 lbl_80201478;
     extern f32 lbl_802014B8, lbl_802014BC;
-    extern void *fn_80145108(s32);
-    extern void fn_8014428C(void *, void *);
+    extern void *HSD_CObjGetCurrent(s32);
+    extern void HSD_CObjGetViewingMtx(void *, void *);
     extern void GXGetProjectionv(void *);
     extern void GXGetViewportv(void *);
     extern void GXBegin(u32, u32, u16);
@@ -1437,7 +1437,7 @@ void fn_800DE42C(u8 *arg0) {
     s32 i, j, k, idx;
     s32 c0, c1;
     f32 t;
-    fn_8014428C(fn_80145108(*(s32 *)(arg0 + 0x14)), m0);
+    HSD_CObjGetViewingMtx(HSD_CObjGetCurrent(*(s32 *)(arg0 + 0x14)), m0);
     GXGetProjectionv(m1);
     GXGetViewportv(m2);
     if (*(s16 *)(arg0 + 0x1C) == *(s16 *)(arg0 + 0x1A)) {
@@ -1518,10 +1518,10 @@ s32 *fn_800DE850(s32 arg0, s32 *arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5) {
     if (p == 0) {
         return 0;
     }
-    h = fn_801623A4(0x8000, 0x1E, 0);
-    fn_801628D4(h, fn_800DF9A4, 0x14, 0xFF);
+    h = GObj_Create(0x8000, 0x1E, 0);
+    GObj_SetupGXLink(h, fn_800DF9A4, 0x14, 0xFF);
     v = (s32)fn_80007870(lbl_801A8760, arg3 * 0x18 * arg4 * arg5);
-    fn_80163294((void *)h, 0x70, fn_800DFE70, p);
+    GObj_InitUserData((void *)h, 0x70, fn_800DFE70, p);
     memset(p, 0, 0x11C);
     p->f0 = 9;
     p->f4 = 0;
@@ -1557,7 +1557,7 @@ s32 fn_800DEB04(u8 *p, u32 flags) {
     extern void PSMTXMultVec(void *, void *, void *);
     extern f32 PSVECMag(void *);
     extern void fn_800DF0C0(void *);
-    extern void fn_8016247C(s32);
+    extern void HSD_GObjFree(s32);
     typedef struct O {
         u32 flags;
         s32 state;
@@ -1717,7 +1717,7 @@ s32 fn_800DEB04(u8 *p, u32 flags) {
         }
         break;
     case 0xF1:
-        fn_8016247C(o->id);
+        HSD_GObjFree(o->id);
         break;
     }
     return 0;
@@ -1889,7 +1889,7 @@ void fn_800DF6D4(s32 arg0, F9A4_Ctx *ctx) {
     extern s32 lbl_801FEEAC;
     extern void fn_80013BC4();
     extern void PSMTXIdentity(s32 *);
-    extern s32 fn_80145108();
+    extern s32 HSD_CObjGetCurrent();
     s32 *arg1 = (s32 *)ctx;
     s32 sp18[12];
     s32 sp14;
@@ -1938,7 +1938,7 @@ void fn_800DF6D4(s32 arg0, F9A4_Ctx *ctx) {
     GXSetAlphaUpdate(0);
     PSMTXIdentity(sp18);
     GXLoadTexMtxImm(sp18, 0x1E, 1);
-    fn_8014428C(fn_80145108(), sp18);
+    HSD_CObjGetViewingMtx(HSD_CObjGetCurrent(), sp18);
     GXLoadPosMtxImm(sp18, 0);
     GXSetCurrentMtx(0);
     GXSetCullMode(0);
@@ -1970,7 +1970,7 @@ void fn_800DF9A4(F9A4_Arg *arg0, u32 arg1) {
         GXSetVtxAttrFmt(0, 0xD, 1, 4, 0);
         fn_800DFACC(ctx);
         GXSetCullMode(2);
-        fn_8013D240(-1);
+        HSD_StateInvalidate(-1);
     }
 }
 
@@ -2041,9 +2041,9 @@ E0 *fn_800DFEB0(s32 *arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4) {
     extern s32 lbl_801FF864;
     extern f32 lbl_80201478;
     extern void *fn_80007870(void *, s32);
-    extern s32 fn_801623A4(s32, s32, s32);
-    extern void fn_801628D4(s32, void *, s32, s32);
-    extern void fn_80163294(void *, s32, void *, void *);
+    extern s32 GObj_Create(s32, s32, s32);
+    extern void GObj_SetupGXLink(s32, void *, s32, s32);
+    extern void GObj_InitUserData(void *, s32, void *, void *);
     extern void *memset(void *, int, unsigned long);
     E1 *n;
     s32 h;
@@ -2055,9 +2055,9 @@ E0 *fn_800DFEB0(s32 *arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4) {
     if (p == NULL) {
         return NULL;
     }
-    h = fn_801623A4(0x8000, 0x1E, 0);
-    fn_801628D4(h, (void *)fn_800E0790, 0x14, 0xFF);
-    fn_80163294((void *)h, 0x70, (void *)fn_800E0ED0, p);
+    h = GObj_Create(0x8000, 0x1E, 0);
+    GObj_SetupGXLink(h, (void *)fn_800E0790, 0x14, 0xFF);
+    GObj_InitUserData((void *)h, 0x70, (void *)fn_800E0ED0, p);
     n = (E1 *)fn_80007870(lbl_801A8760, (arg2 << 6) + arg2 * (arg4 * (arg3 * 0xC)));
     memset(p, 0, 0x48);
     p->unk8 = 1;
@@ -2105,7 +2105,7 @@ s32 fn_800E007C(E007CObj *arg0, u32 arg1) {
     extern void fn_800083D4(void);
     extern void fn_800E0348(void *, s32);
     extern void PSMTXMultVec(s32, void *, void *);
-    extern void fn_8016247C(s32);
+    extern void HSD_GObjFree(s32);
     E007CNode *n;
 
     if (arg1 != 0) {
@@ -2181,7 +2181,7 @@ s32 fn_800E007C(E007CObj *arg0, u32 arg1) {
         if (--arg0->f32 < 0) {
             arg0->state = 0xF1;
     case 0xF1:
-            fn_8016247C(arg0->f24);
+            HSD_GObjFree(arg0->f24);
         }
         break;
     }
@@ -2239,7 +2239,7 @@ void fn_800E0570(s32 arg0) {
     extern s32 lbl_801FEEB4;
     extern void fn_80013BC4();
     extern void PSMTXIdentity(s32 *);
-    extern s32 fn_80145108();
+    extern s32 HSD_CObjGetCurrent();
     s32 sp14[12];
     s32 sp10;
     s32 spC;
@@ -2276,7 +2276,7 @@ void fn_800E0570(s32 arg0) {
     GXSetAlphaUpdate(0);
     PSMTXIdentity(sp14);
     GXLoadTexMtxImm(sp14, 0x1E, 1);
-    fn_8014428C(fn_80145108(), sp14);
+    HSD_CObjGetViewingMtx(HSD_CObjGetCurrent(), sp14);
     GXLoadPosMtxImm(sp14, 0);
     GXSetCurrentMtx(0);
     GXSetCullMode(0);
@@ -2286,7 +2286,7 @@ void fn_800E0570(s32 arg0) {
 void fn_800E0790(u8 *arg0, u32 arg1) {
     extern f32 lbl_80201478;
     extern f32 lbl_8020147C;
-    s32 fn_80145108();
+    s32 HSD_CObjGetCurrent();
     void fn_800E0570(s32);
     void fn_800E0958(void *, s16 *, f32 *);
     f32 PSVECMag(void *);
@@ -2295,10 +2295,10 @@ void fn_800E0790(u8 *arg0, u32 arg1) {
     void GXSetVtxAttrFmt(s32, s32, s32, s32, s32);
     void GXSetTevOrder(s32, s32, s32, s32);
     void fn_800C9F8C(s32, s32, s32, s32);
-    void fn_8013D240(s32);
+    void HSD_StateInvalidate(s32);
     f32 v[3];
     u8 *p = *(u8 **)(arg0 + 0x2c);
-    u8 *g = (u8 *)fn_80145108();
+    u8 *g = (u8 *)HSD_CObjGetCurrent();
     if (arg1 == 2 && *(s32 *)(p + 4) >= 2) {
         f32 *a, *b;
         u8 *n;
@@ -2333,7 +2333,7 @@ void fn_800E0790(u8 *arg0, u32 arg1) {
                 fn_800E0958(p, e, v);
             }
         }
-        fn_8013D240(-1);
+        HSD_StateInvalidate(-1);
     }
 }
 
@@ -2453,9 +2453,9 @@ u8 *fn_800E0F10(s32 arg0, s32 arg1, u8 *arg2, s32 arg3, s32 arg4, s32 arg5) {
     if (p == NULL) {
         return NULL;
     }
-    h = fn_801623A4(0x8000, 0x1E, 0);
-    fn_801628D4(h, (void *)fn_800E1BA8, 0x14, 0xFF);
-    fn_80163294((void *)h, 0x70, (void *)fn_800E2334, p);
+    h = GObj_Create(0x8000, 0x1E, 0);
+    GObj_SetupGXLink(h, (void *)fn_800E1BA8, 0x14, 0xFF);
+    GObj_InitUserData((void *)h, 0x70, (void *)fn_800E2334, p);
     n = (E0F10_Node *)fn_80007870(lbl_801A8760, (arg3 << 6) + arg4 * (arg3 * 0xC));
     memset(p, 0, 0x58);
     p->unk8 = 1;
@@ -2503,7 +2503,7 @@ s32 fn_800E10D8(E10D8Obj *arg0, u32 arg1) {
     extern void fn_800083D4(void);
     extern void fn_800E1428(void *, void *);
     extern void PSMTXMultVec(s32, void *, void *);
-    extern void fn_8016247C(s32);
+    extern void HSD_GObjFree(s32);
 
     if (arg1 != 0) {
         if (arg1 & 1) {
@@ -2610,7 +2610,7 @@ s32 fn_800E10D8(E10D8Obj *arg0, u32 arg1) {
         }
         break;
     case 0xF1:
-        fn_8016247C(arg0->f30);
+        HSD_GObjFree(arg0->f30);
         break;
     }
     return 0;
@@ -2623,7 +2623,7 @@ void fn_800E1428(u8 *a, u8 *b) {
     extern void fn_800C5500();
     extern void fn_800C5380();
     extern void PSMTXMultVecSR();
-    extern s32 fn_80159278();
+    extern s32 HSD_Rand();
     f32 m10[12];
     f32 v40[3];
     f32 v4C[3];
@@ -2681,7 +2681,7 @@ void fn_800E1428(u8 *a, u8 *b) {
         len = PSVECMag(v4C);
         s = *(f32 *)(a + 0x50);
         k = s * lbl_80201480;
-        lim = k + ((s - k) * (f32)fn_80159278()) / lbl_802014CC;
+        lim = k + ((s - k) * (f32)HSD_Rand()) / lbl_802014CC;
         for (j = 0; len > lim; j++) {
             if (j == 0) {
                 r = PSVECMag(v4C);
@@ -2693,7 +2693,7 @@ void fn_800E1428(u8 *a, u8 *b) {
                 }
                 fn_800C5500(m10, v64);
             }
-            fn_800C5380(v4C, lbl_802014D0, lbl_802014D4 + (lbl_802014D8 * (f32)fn_80159278()) / lbl_802014CC);
+            fn_800C5380(v4C, lbl_802014D0, lbl_802014D4 + (lbl_802014D8 * (f32)HSD_Rand()) / lbl_802014CC);
             PSMTXMultVecSR(m10, v4C, v4C);
             r = PSVECMag(v4C);
             if (lbl_8020147C != r) {
@@ -2707,7 +2707,7 @@ void fn_800E1428(u8 *a, u8 *b) {
             v58[2] = v64[2] * lim;
             s = *(f32 *)(a + 0x54);
             len -= lim;
-            r = -s + (s + s) * (f32)fn_80159278() / lbl_802014CC;
+            r = -s + (s + s) * (f32)HSD_Rand() / lbl_802014CC;
             v4C[0] *= r;
             v4C[1] *= r;
             v4C[2] *= r;
@@ -2725,7 +2725,7 @@ void fn_800E1428(u8 *a, u8 *b) {
             s = *(f32 *)(a + 0x50);
             k = s * lbl_80201480;
             idx = (idx + 1) % *(s16 *)(a + 0x38);
-            lim = k + ((s - k) * (f32)fn_80159278()) / lbl_802014CC;
+            lim = k + ((s - k) * (f32)HSD_Rand()) / lbl_802014CC;
             if (*(s16 *)(b + 0x3C) < *(s16 *)(a + 0x38)) {
                 *(s16 *)(b + 0x3C) = *(s16 *)(b + 0x3C) + 1;
             }
@@ -2743,7 +2743,7 @@ void fn_800E1970(s32 *arg0) {
     extern s32 lbl_801FEEBC;
     extern void fn_80013BC4();
     extern void PSMTXIdentity(s32 *);
-    extern s32 fn_80145108();
+    extern s32 HSD_CObjGetCurrent();
     s32 sp14[12];
     s32 sp10;
     s32 spC;
@@ -2783,7 +2783,7 @@ void fn_800E1970(s32 *arg0) {
     GXSetAlphaUpdate(0);
     PSMTXIdentity(sp14);
     GXLoadTexMtxImm(sp14, 0x1E, 1);
-    fn_8014428C(fn_80145108(), sp14);
+    HSD_CObjGetViewingMtx(HSD_CObjGetCurrent(), sp14);
     GXLoadPosMtxImm(sp14, 0);
     GXSetCurrentMtx(0);
     GXSetCullMode(0);
@@ -2793,7 +2793,7 @@ void fn_800E1970(s32 *arg0) {
 void fn_800E1BA8(u8 *arg0, u32 arg1) {
     extern f32 lbl_80201478;
     extern f32 lbl_8020147C;
-    s32 fn_80145108();
+    s32 HSD_CObjGetCurrent();
     void fn_800E1970(void *);
     void fn_800E1D48(void *, u32, f32 *);
     f32 PSVECMag(void *);
@@ -2801,9 +2801,9 @@ void fn_800E1BA8(u8 *arg0, u32 arg1) {
     void GXSetVtxDesc(s32, s32);
     void GXSetVtxAttrFmt(s32, s32, s32, s32, s32);
     void fn_800C9F8C(s32, s32, s32, s32);
-    void fn_8013D240(s32);
+    void HSD_StateInvalidate(s32);
     f32 v[3];
-    u8 *g = (u8 *)fn_80145108();
+    u8 *g = (u8 *)HSD_CObjGetCurrent();
     arg0 = *(u8 **)(arg0 + 0x2c);
     if (arg1 == 2) {
         s32 st = *(s32 *)(arg0 + 4);
@@ -2839,7 +2839,7 @@ void fn_800E1BA8(u8 *arg0, u32 arg1) {
             for (; (t = *(u32 *)n) != 1; n = *(u8 **)(n + 8)) {
                 fn_800E1D48(arg0, t, v);
             }
-            fn_8013D240(-1);
+            HSD_StateInvalidate(-1);
             }
         }
     }
@@ -3211,11 +3211,11 @@ void *fn_800E2AB0(int arg0, int arg1, int arg2) {
     if (h == 0) {
         return 0;
     }
-    id = fn_801623A4(0xA073, 0x1E, 0);
-    fn_801628D4(id, (void *)fn_800E2E90, 0x2C, 0);
+    id = GObj_Create(0xA073, 0x1E, 0);
+    GObj_SetupGXLink(id, (void *)fn_800E2E90, 0x2C, 0);
     size = arg2 * 0x3C;
     n = (PoolNode *)fn_80007870(lbl_801A8760, size);
-    fn_80163294((void *)id, 0xA, (void *)fn_800E3D40, h);
+    GObj_InitUserData((void *)id, 0xA, (void *)fn_800E3D40, h);
     memset(h, 0, 0x40);
     memset(n, 0, size);
     h->a14 = arg0;
@@ -3273,7 +3273,7 @@ s32 fn_800E2D6C(u8 *obj, u32 arg1) {
         break;
     case 0xF0:
     case 0xF1:
-        fn_8016247C(*(s32 *)(obj + 0x18));
+        HSD_GObjFree(*(s32 *)(obj + 0x18));
         break;
     }
     return 0;
@@ -3302,7 +3302,7 @@ void fn_800E2E90(void *arg0, u32 arg1) {
     extern int fn_80006854(f32, f32);
     extern void fn_800E3B08(void *, f32 *, int);
     extern void fn_800E39F4(void *, f32 *);
-    extern void fn_8013D240(int);
+    extern void HSD_StateInvalidate(int);
     f32 p[3];
     f32 sp38[3];
     f32 sp2C[3];
@@ -3405,7 +3405,7 @@ void fn_800E2E90(void *arg0, u32 arg1) {
             fn_800E39F4(o, sp38);
             n = n->next;
         }
-        fn_8013D240(-1);
+        HSD_StateInvalidate(-1);
     }
 }
 
@@ -3423,7 +3423,7 @@ f32 fn_800E3468(char *arg0, f32 *arg1, char *arg2) {
     f32 len;
     s32 i;
     s32 ang;
-    fn_8014428C(arg2, m);
+    HSD_CObjGetViewingMtx(arg2, m);
     v[2] = lbl_8020147C;
     v[0] = lbl_8020147C;
     v[1] = *(f32 *)(arg0 + 0x3C);
@@ -3507,7 +3507,7 @@ void fn_800E383C(void) {
     GXSetAlphaUpdate(0);
     PSMTXIdentity(sp10);
     GXLoadTexMtxImm(sp10, 0x1E, 1);
-    fn_8014428C(fn_80145108(), sp10);
+    HSD_CObjGetViewingMtx(HSD_CObjGetCurrent(), sp10);
     GXLoadPosMtxImm(sp10, 0);
     GXSetCurrentMtx(0);
     GXSetCullMode(0);
@@ -3526,7 +3526,7 @@ static inline void fn_800E39F4_vtx(f32 x, f32 y, s16 h, int px, int py, f32 u, f
 
 void fn_800E39F4(s16 *arg0, f32 *arg1) {
     s16 h;
-    fn_80145108();
+    HSD_CObjGetCurrent();
     h = arg0[0x32 / 2] / 2;
     GXBegin(0x98, 0, 4);
     fn_800E39F4_vtx(arg1[0], arg1[1], h, 0, 0, lbl_8020147C, lbl_8020147C);
@@ -3539,7 +3539,7 @@ void fn_800E3B08(s16 *arg0, f32 *arg1, s32 arg2) {
     f32 s;
     f32 x, y;
     s32 a;
-    fn_80145108();
+    HSD_CObjGetCurrent();
     s = (f32)arg0[0x32 / 2] * lbl_80201480;
     GXBegin(0x98, 0, 4);
     x = arg1[0];
@@ -3575,17 +3575,17 @@ void *fn_800E3D80(s32 a, s32 b, s32 c) {
     extern void fn_800E4040(void);
     extern void fn_800E435C(void);
     void *fn_80007870(void *, s32);
-    s32 fn_801623A4(s32, s32, s32);
-    void fn_801628D4(s32, void *, s32, s32);
-    void fn_80163294(s32, s32, void *, void *);
+    s32 GObj_Create(s32, s32, s32);
+    void GObj_SetupGXLink(s32, void *, s32, s32);
+    void GObj_InitUserData(s32, s32, void *, void *);
     s32 h;
     s32 *p = fn_80007870(lbl_801A8760, 0x1C);
     if (p == 0) {
         return 0;
     }
-    h = fn_801623A4(0x8000, 0x1E, 0);
-    fn_801628D4(h, (void *)fn_800E4040, 0x14, 0xFF);
-    fn_80163294(h, 0x75, (void *)fn_800E435C, p);
+    h = GObj_Create(0x8000, 0x1E, 0);
+    GObj_SetupGXLink(h, (void *)fn_800E4040, 0x14, 0xFF);
+    GObj_InitUserData(h, 0x75, (void *)fn_800E435C, p);
     memset(p, 0, 0x1C);
     p[0] = a;
     p[1] = 0;
@@ -3648,10 +3648,10 @@ void fn_800E4040(void *arg0, u32 arg1) {
     extern void GXLoadPosMtxImm();
     extern void GXSetCurrentMtx();
     extern void GXLoadTexMtxImm();
-    extern void fn_8013D240();
-    extern void fn_8014428C();
+    extern void HSD_StateInvalidate();
+    extern void HSD_CObjGetViewingMtx();
     extern void fn_800C9F8C();
-    extern s32 fn_80145108();
+    extern s32 HSD_CObjGetCurrent();
     extern f32 lbl_80201478, lbl_8020147C, lbl_80201480;
     extern s32 lbl_802014FC;
     f32 v[9];
@@ -3667,7 +3667,7 @@ void fn_800E4040(void *arg0, u32 arg1) {
     s32 *o = *(s32 **)((char *)arg0 + 0x2C);
     s32 cam;
     sp54 = lbl_802014FC;
-    cam = fn_80145108();
+    cam = HSD_CObjGetCurrent();
     if (arg1 == 2) {
         fn_800E3E44(*(s32 *)o);
         GXClearVtxDesc();
@@ -3678,7 +3678,7 @@ void fn_800E4040(void *arg0, u32 arg1) {
         fn_800C9F8C(*(s32 *)(o[3] + 4), 0, 0, 0);
         PSMTXIdentity(m);
         GXLoadTexMtxImm(m, 0x1E, 1);
-        fn_8014428C(cam, m);
+        HSD_CObjGetViewingMtx(cam, m);
         GXLoadPosMtxImm(m, 0);
         GXSetCurrentMtx(0);
         p = (f32 *)o[4];
@@ -3730,7 +3730,7 @@ void fn_800E4040(void *arg0, u32 arg1) {
             W(x2 - a0); W(y2 - a1); W(z2 - a2);
             W(lbl_80201478); W(lbl_80201478);
         }
-        fn_8013D240(-1);
+        HSD_StateInvalidate(-1);
     }
 }
 

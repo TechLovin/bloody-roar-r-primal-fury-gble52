@@ -2,7 +2,7 @@
 #include "common.h"
 
 extern f32 PSVECMag(void *);
-extern u32 fn_80159278();
+extern u32 HSD_Rand();
 typedef struct { u32 flags; s16 a; s16 b; f32 c; f32 d; } SrcEnt;
 typedef struct { u32 w0; u32 w4; s32 w8; s32 wC; u8 pad[0x10]; f32 f20, f24, f28, f2C, f30, f34, f38, f3C; } DstEnt;
 extern f32 PSVECMag(void *);
@@ -70,7 +70,7 @@ extern char lbl_801A8760[];
 extern int fn_80007870();
 extern u8 lbl_801A8D78[];
 extern void PSMTXIdentity(void *);
-extern void fn_801615F4(void *, int, void *);
+extern void __assert(void *, int, void *);
 extern void PSMTXCopy(void *, void *);
 typedef struct EVt { u8 pad[0x40]; void *f40; } EVt;
 typedef struct EObj { EVt *vt; u8 pad4[0x10]; u32 f14; void *f18; u8 pad1C[0x68]; void *f84; } EObj;
@@ -88,8 +88,8 @@ void fn_80017030(u8 *arg0, u8 *arg1);
 f32 fn_80017730(LstHead *arg0);
 void *fn_80017C74(char *arg0, s32 arg1, s32 arg2, s32 arg3, LstHead *arg4);
 extern f32 PSVECMag(void *);
-extern u32 fn_80159278();
-extern u32 fn_80159278();
+extern u32 HSD_Rand();
+extern u32 HSD_Rand();
 f32 PSVECMag(void *);
 extern s32 fn_800911F8(s32 arg0, Unk911F8 *arg1, u32 arg2, s32 (*arg3)(void));
 void fn_80094694(EObj *o);
@@ -218,10 +218,10 @@ void fn_800B6F44(f32 *out, f32 x) {
 
 s32 fn_800B6F9C(B6F9C_Ctx *arg0, s32 arg1, s32 arg2) {
     extern void fn_801544DC(void *);
-    extern void fn_801544F4(void *, u32);
+    extern void HSD_RObjSetFlags(void *, u32);
     extern void fn_8015450C(void *, u32);
-    extern void fn_80155530(void *);
-    extern void fn_801615F4(void *, int, void *);
+    extern void HSD_RObjRemoveAll(void *);
+    extern void __assert(void *, int, void *);
     extern char lbl_801FED58;
     extern char lbl_801FED60;
     B6F9C_Obj *q;
@@ -238,7 +238,7 @@ s32 fn_800B6F9C(B6F9C_Ctx *arg0, s32 arg1, s32 arg2) {
     }
     if (p != NULL) {
         if (p == NULL) {
-            fn_801615F4(&lbl_801FED58, 0x193, &lbl_801FED60);
+            __assert(&lbl_801FED58, 0x193, &lbl_801FED60);
         }
         if ((q = p->obj) != NULL) {
             fn_801544DC(q);
@@ -250,12 +250,12 @@ s32 fn_800B6F9C(B6F9C_Ctx *arg0, s32 arg1, s32 arg2) {
             if (ok != 0) {
                 if (arg2 & 0x10) {
                     if (arg2 & 1) {
-                        fn_801544F4(q, 0x80000000);
+                        HSD_RObjSetFlags(q, 0x80000000);
                     } else {
                         fn_8015450C(q, 0x80000000);
                     }
                 } else {
-                    fn_80155530(q);
+                    HSD_RObjRemoveAll(q);
                     p->obj = NULL;
                 }
                 return 1;
@@ -491,7 +491,7 @@ u32 fn_800B76E4(s32 a0, u8 *a1) {
     u32 v;
     if (a0 != 0) {
         if (a0 == 0) {
-            fn_801615F4(&lbl_801FED58, 0x476, &lbl_801FED60);
+            __assert(&lbl_801FED58, 0x476, &lbl_801FED60);
         }
         fn_80094694((struct EObj *)a0);
         if ((u32)a0 == 0) {
@@ -1349,7 +1349,7 @@ void fn_800BB0CC(char *arg0, s32 arg1) {
 }
 
 void fn_800BB1A8(char *arg0, char *arg1) {
-    extern s32 fn_80159278();
+    extern s32 HSD_Rand();
     extern void fn_800BABCC(void *, void *, s32, s32);
     extern void *lbl_801FF778;
     extern f32 lbl_801FF77C;
@@ -1374,7 +1374,7 @@ void fn_800BB1A8(char *arg0, char *arg1) {
         } else {
             lbl_801FF77C = lbl_802011F8;
         }
-        r = ((s32)(u16)fn_80159278() * 16) / 65536;
+        r = ((s32)(u16)HSD_Rand() * 16) / 65536;
         if (r < 8) {
             zero = lbl_802011F8;
             scale = lbl_80201238;
@@ -1385,25 +1385,25 @@ void fn_800BB1A8(char *arg0, char *arg1) {
             for (; i < (*(s32 *)(arg1 + 4) + 1) * 4; i++) {
                 v = src[0];
                 if (v > zero) {
-                    d[0] = (src[0] * (f32)fn_80159278()) / scale;
+                    d[0] = (src[0] * (f32)HSD_Rand()) / scale;
                 } else if (v < zero) {
-                    d[0] = v + ((-v * (f32)fn_80159278()) / scale);
+                    d[0] = v + ((-v * (f32)HSD_Rand()) / scale);
                 } else {
                     d[0] = zero;
                 }
                 v = *p1;
                 if (v > zero) {
-                    d[1] = (*p1 * (f32)fn_80159278()) / scale;
+                    d[1] = (*p1 * (f32)HSD_Rand()) / scale;
                 } else if (v < zero) {
-                    d[1] = v + ((-v * (f32)fn_80159278()) / scale);
+                    d[1] = v + ((-v * (f32)HSD_Rand()) / scale);
                 } else {
                     d[1] = zero;
                 }
                 v = *p2;
                 if (v > zero) {
-                    d[2] = (*p2 * (f32)fn_80159278()) / scale;
+                    d[2] = (*p2 * (f32)HSD_Rand()) / scale;
                 } else if (v < zero) {
-                    d[2] = v + ((-v * (f32)fn_80159278()) / scale);
+                    d[2] = v + ((-v * (f32)HSD_Rand()) / scale);
                 } else {
                     d[2] = zero;
                 }
@@ -1415,7 +1415,7 @@ void fn_800BB1A8(char *arg0, char *arg1) {
         for (i = 0; i < *(s32 *)(arg0 + 0x34); i++) {
             if (*(u32 *)(c + 4) & 1) {
                 if (r < 8 && (*(u32 *)c & 1)) {
-                    *(s16 *)((short)c + 0x58) = *(s32 *)(arg1 + 4) * 4 + ((s32)((u16)fn_80159278() * 4) / 65536);
+                    *(s16 *)((short)c + 0x58) = *(s32 *)(arg1 + 4) * 4 + ((s32)((u16)HSD_Rand() * 4) / 65536);
                 }
                 fn_800BABCC(arg0, chan, s, i);
             }

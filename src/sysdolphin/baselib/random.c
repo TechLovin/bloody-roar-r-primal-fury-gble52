@@ -1,19 +1,19 @@
-/* 0x80159278-0x8015933C. File name from function sizes that match Melee's sysdolphin. GUESS */
+/* 0x80159278-0x8015933C. File name as in Melee's sysdolphin, whose compiled functions are identical (docs/library_functions.tsv). */
 #include "common.h"
 
-u32 fn_80159278(void) {
+u32 HSD_Rand(void) {
     extern u32 *lbl_801FF340;
     *lbl_801FF340 = (*lbl_801FF340 * 0x343FD) + 0x269EC3;
     return (u32) *lbl_801FF340 >> 0x10U;
 }
 
-f32 fn_801592A8(void) {
+f32 HSD_Randf(void) {
     extern u32 *lbl_801FF340;
     *lbl_801FF340 = (*lbl_801FF340 * 0x343FD) + 0x269EC3;
     return (f32)((u32)*lbl_801FF340 >> 16) / 65536.0f;
 }
 
-s32 fn_80159300(s32 arg0) {
+s32 HSD_Randi(s32 arg0) {
     extern u32 *lbl_801FF340;
     *lbl_801FF340 = (*lbl_801FF340 * 0x343FD) + 0x269EC3;
     return (arg0 * (s32)((u32)*lbl_801FF340 >> 16)) / 65536;

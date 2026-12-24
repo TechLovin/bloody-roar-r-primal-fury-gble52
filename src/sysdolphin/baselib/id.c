@@ -1,38 +1,38 @@
 /* 0x80155E18-0x801560B8. File name from an assert. */
 #include "common.h"
 
-extern void fn_801615F4(void *, int, void *);
-extern void fn_801615F4(void *, int, void *);
-extern void fn_801615F4(void *, int, void *);
-void *fn_80154220(void *);
-void fn_801615F4(void *, int, void *);
+extern void __assert(void *, int, void *);
+extern void __assert(void *, int, void *);
+extern void __assert(void *, int, void *);
+void *HSD_ObjAlloc(void *);
+void __assert(void *, int, void *);
 typedef struct N155 { struct N155 *next; unsigned key; int val; } N155;
-void fn_801543A0(void *, int, int);
-void fn_80154378(void *, s32);
-extern void fn_80155E84(struct N155 **, unsigned, int);
-void *fn_80156030(int, void *, int);
-void fn_80155F80(int, void *);
-void *fn_80154220(void *a0);
-void fn_80154378(void *a0, s32 a1);
-void fn_801543A0(void *arg0, int arg1, int arg2);
-void *fn_80155E18(void) {
+void HSD_ObjAllocInit(void *, int, int);
+void HSD_ObjFree(void *, s32);
+extern void HSD_IDInsertToTable(struct N155 **, unsigned, int);
+void *HSD_IDGetDataFromTable(int, void *, int);
+void HSD_IDRemoveByIDFromTable(int, void *);
+void *HSD_ObjAlloc(void *a0);
+void HSD_ObjFree(void *a0, s32 a1);
+void HSD_ObjAllocInit(void *arg0, int arg1, int arg2);
+void *HSD_IDGetAllocData(void) {
     extern char lbl_801FB3D0[];
     return lbl_801FB3D0;
 }
 
-void fn_80155E24(void) {
+void HSD_IDInitAllocData(void) {
     extern char lbl_801FB3D0[];
-    fn_801543A0(lbl_801FB3D0, 0xC, 4);
+    HSD_ObjAllocInit(lbl_801FB3D0, 0xC, 4);
 }
 
 extern char lbl_801FB3FC[];
 extern M2C_UNK lbl_801FF288;
 extern M2C_UNK lbl_801FF290;
-void fn_80155E54(void) {
+void HSD_IDSetup(void) {
     memset(lbl_801FB3FC, 0, 0x194);
 }
 
-void fn_80155E84(N155 **tab, unsigned key, int val) {
+void HSD_IDInsertToTable(N155 **tab, unsigned key, int val) {
     extern char lbl_801FB3D0[];
     N155 *n;
     N155 **slot;
@@ -50,9 +50,9 @@ void fn_80155E84(N155 **tab, unsigned key, int val) {
         n->val = val;
         return;
     }
-    nn = (N155 *)fn_80154220(lbl_801FB3D0);
+    nn = (N155 *)HSD_ObjAlloc(lbl_801FB3D0);
     if (nn == NULL) {
-        fn_801615F4(&lbl_801FF288, 0x43, &lbl_801FF290);
+        __assert(&lbl_801FF288, 0x43, &lbl_801FF290);
     }
     memset(nn, 0, 0xC);
     nn->key = key;
@@ -61,7 +61,7 @@ void fn_80155E84(N155 **tab, unsigned key, int val) {
     *slot = nn;
 }
 
-void fn_80155F80(int tabi, void *keyp) {
+void HSD_IDRemoveByIDFromTable(int tabi, void *keyp) {
     extern char lbl_801FB3D0[];
     N155 **tab = (N155 **)tabi;
     unsigned key = (unsigned)keyp;
@@ -81,7 +81,7 @@ void fn_80155F80(int tabi, void *keyp) {
             } else {
                 *slot = n->next;
             }
-            fn_80154378(lbl_801FB3D0, (s32)n);
+            HSD_ObjFree(lbl_801FB3D0, (s32)n);
             return;
         }
         prev = n;
@@ -89,7 +89,7 @@ void fn_80155F80(int tabi, void *keyp) {
     }
 }
 
-void *fn_80156030(int tabi, void *keyp, int found_) {
+void *HSD_IDGetDataFromTable(int tabi, void *keyp, int found_) {
     N155 **tab = (N155 **)tabi;
     unsigned key = (unsigned)keyp;
     s32 *found = (s32 *)found_;

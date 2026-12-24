@@ -95,7 +95,7 @@ s32 fn_800E7A18(u16 *arg0, u32 arg1) {
     extern s32 lbl_801FF87C;
     void *memset(void *, int, u32);
     void fn_800EA3D4(void *, int);
-    void fn_80126080(s32, u32, int, int, int);
+    void sndStreamARAMUpdate(s32, u32, int, int, int);
     u16 *buf;
     u32 off;
     u32 pad[4];
@@ -106,7 +106,7 @@ s32 fn_800E7A18(u16 *arg0, u32 arg1) {
     buf = arg0 + off;
     memset(buf, 0, 0x780);
     fn_800EA3D4(buf, 0x3C0);
-    fn_80126080(lbl_801FF87C, off, 0x3C0, 0, 0);
+    sndStreamARAMUpdate(lbl_801FF87C, off, 0x3C0, 0, 0);
     return 0;
 }
 
@@ -114,7 +114,7 @@ s32 fn_800E7AAC(u16 *arg0, u32 arg1) {
     extern s32 lbl_801FF880;
     void *memset(void *, int, u32);
     void fn_800EA64C(void *, int);
-    void fn_80126080(s32, u32, int, int, int);
+    void sndStreamARAMUpdate(s32, u32, int, int, int);
     u16 *buf;
     u32 off;
     u32 pad[4];
@@ -125,14 +125,14 @@ s32 fn_800E7AAC(u16 *arg0, u32 arg1) {
     buf = arg0 + off;
     memset(buf, 0, 0x780);
     fn_800EA64C(buf, 0x3C0);
-    fn_80126080(lbl_801FF880, off, 0x3C0, 0, 0);
+    sndStreamARAMUpdate(lbl_801FF880, off, 0x3C0, 0, 0);
     return 0;
 }
 
 extern void (*AIRegisterDMACallback(void *))();
 extern void VIWaitForRetrace(void);
-extern s32 fn_8012632C(s32, void *, s32, s32, s32, u8, s32, s32, s32, s32, s32, void *, s32, s32);
-extern void fn_80126784(s32, s32, u8, s32, s32, s32);
+extern s32 sndStreamAllocEx(s32, void *, s32, s32, s32, u8, s32, s32, s32, s32, s32, void *, s32, s32);
+extern void sndStreamMixParameterEx(s32, s32, u8, s32, s32, s32);
 void fn_800E7CE8(void);
 void fn_800E7B40(void) {
     extern s32 lbl_801FF87C, lbl_801FF880;
@@ -151,11 +151,11 @@ void fn_800E7B40(void) {
     memset(lbl_801FF884, 0, 0x9600);
     memset(lbl_801FF888, 0, 0x9600);
     if (lbl_801AA12C[3] != 0) { v1 = 0; v2 = 0x7F; } else { v1 = 0x40; v2 = 0x40; }
-    lbl_801FF87C = fn_8012632C(0xFF, lbl_801FF884, 0x4B00, 0xBB80, 0, v1, 0, 0, 0, 0, 0x20000, fn_800E7A18, 0, 0);
-    lbl_801FF880 = fn_8012632C(0xFF, lbl_801FF888, 0x4B00, 0xBB80, 0, v2, 0, 0, 0, 0, 0x20000, fn_800E7AAC, 1, 0);
+    lbl_801FF87C = sndStreamAllocEx(0xFF, lbl_801FF884, 0x4B00, 0xBB80, 0, v1, 0, 0, 0, 0, 0x20000, fn_800E7A18, 0, 0);
+    lbl_801FF880 = sndStreamAllocEx(0xFF, lbl_801FF888, 0x4B00, 0xBB80, 0, v2, 0, 0, 0, 0, 0x20000, fn_800E7AAC, 1, 0);
     for (i = 0; i < 8; i++) VIWaitForRetrace();
-    fn_80126784(lbl_801FF87C, 0x7F, v1, 0, 0, 0);
-    fn_80126784(lbl_801FF880, 0x7F, v2, 0, 0, 0);
+    sndStreamMixParameterEx(lbl_801FF87C, 0x7F, v1, 0, 0, 0);
+    sndStreamMixParameterEx(lbl_801FF880, 0x7F, v2, 0, 0, 0);
 }
 
 void fn_800E7CE8(void) {
@@ -187,12 +187,12 @@ s32 fn_800E7D4C(s32 arg0, s32 arg1, s32 arg2) {
     extern s32 lbl_801FF894;
     extern s32 lbl_801FF87C, lbl_801FF880, lbl_801FF884, lbl_801FF888, lbl_801FF88C;
     extern void fn_800098EC();
-    extern void fn_800A3C58(), fn_80007420(), fn_8000709C(), fn_801505FC(), fn_8008F00C();
-    extern void fn_80007108(), fn_80009DF8(), fn_8000D294(), fn_800072EC(), fn_8014FA00();
+    extern void fn_800A3C58(), fn_80007420(), fn_8000709C(), HSD_VISetBlack(), fn_8008F00C();
+    extern void fn_80007108(), fn_80009DF8(), fn_8000D294(), fn_800072EC(), HSD_VISetUserPostRetraceCallback();
     extern void fn_800EAD6C(), fn_800EAD30(), fn_800EADC0(), fn_800EB5AC(), VISetBlack();
     extern void fn_8000EA50(), fn_8000EBA0(), VISetNextFrameBuffer(), VIFlush(), VIWaitForRetrace();
-    extern void fn_8000B278(), fn_800EAD50(), fn_80008310(), fn_80163388(), fn_800EAE44();
-    extern void fn_8008F5E8(), fn_801269D8(), fn_800077F8(), AIRegisterDMACallback();
+    extern void fn_8000B278(), fn_800EAD50(), fn_80008310(), HSD_GObj_RunProcs(), fn_800EAE44();
+    extern void fn_8008F5E8(), sndStreamFree(), fn_800077F8(), AIRegisterDMACallback();
     extern void fn_8008E740(), fn_8008E7AC(), fn_800070DC(), fn_80007564(), fn_800A3EA8();
     extern void fn_800EB07C();
     extern s32 fn_8000D770(), fn_8000E92C(), fn_800EAA88(), fn_800EACF0();
@@ -226,7 +226,7 @@ s32 fn_800E7D4C(s32 arg0, s32 arg1, s32 arg2) {
         fn_80007420(0);
         fn_8000709C();
     }
-    fn_801505FC(1);
+    HSD_VISetBlack(1);
     off = arg0 << 7;
     ent = base + off;
     for (;;) {
@@ -239,8 +239,8 @@ s32 fn_800E7D4C(s32 arg0, s32 arg1, s32 arg2) {
         }
         fn_800072EC();
     }
-    fn_801505FC(0);
-    fn_8014FA00(fn_800E7D18);
+    HSD_VISetBlack(0);
+    HSD_VISetUserPostRetraceCallback(fn_800E7D18);
     stk[0] = *(s32 *)(lbl_801FAEA0 + 0x58);
     stk[1] = *(s32 *)(lbl_801FAEA0 + 0xB8);
     fn_800EB07C();
@@ -269,7 +269,7 @@ s32 fn_800E7D4C(s32 arg0, s32 arg1, s32 arg2) {
             fn_800EB5AC();
             if (fn_8000E92C() != 0) {
                 for (;;) {
-                    fn_801505FC(0);
+                    HSD_VISetBlack(0);
                     VISetBlack(0);
                     *(s32 *)(g + 0x3C) = 0;
                     fn_8000EA50(*(s32 *)(g + 0x136C), 0);
@@ -332,7 +332,7 @@ done:
             *(s32 *)(g + 0x3C) = 1;
             fn_80009DF8();
             fn_80008310(0, 5);
-            fn_80163388();
+            HSD_GObj_RunProcs();
             fn_80008310(5, 0x19);
             if (fn_800EACF0() == 2) {
                 fn_800EAE44();
@@ -360,8 +360,8 @@ done:
             }
             i++;
         }
-        fn_801269D8(lbl_801FF87C);
-        fn_801269D8(lbl_801FF880);
+        sndStreamFree(lbl_801FF87C);
+        sndStreamFree(lbl_801FF880);
         fn_800077F8(lbl_801A8760, lbl_801FF884);
         fn_800077F8(lbl_801A8760, lbl_801FF888);
         ints = OSDisableInterrupts();
@@ -370,13 +370,13 @@ done:
         fn_8008E740(-1);
         fn_8008E7AC(-1);
     }
-    fn_8014FA00(fn_800098EC);
+    HSD_VISetUserPostRetraceCallback(fn_800098EC);
     VIWaitForRetrace();
     fn_80007108();
     lbl_801FF894 |= 0x200;
     fn_80009DF8();
     fn_80008310(0, 5);
-    fn_80163388();
+    HSD_GObj_RunProcs();
     fn_80008310(5, 0x19);
     lbl_801FF894 = 0;
     for (i = 0; i < 4; i++) {
@@ -483,9 +483,9 @@ s32 fn_800E8448(void *arg0, s32 arg1) {
     extern u16 lbl_801FF890, lbl_801FF892;
     extern void fn_800098EC();
     extern void fn_800E7D18();
-    extern void fn_8008F00C(), fn_8014FA00(), VISetBlack(), fn_800E7B40(), fn_800EAD30();
+    extern void fn_8008F00C(), HSD_VISetUserPostRetraceCallback(), VISetBlack(), fn_800E7B40(), fn_800EAD30();
     extern void fn_800EADC0(), fn_800EAD50(), fn_800EAE44(), fn_800EB07C(), fn_800EAD6C();
-    extern void fn_801269D8(), fn_800077F8(), fn_8008E740(), fn_8008E7AC();
+    extern void sndStreamFree(), fn_800077F8(), fn_8008E740(), fn_8008E7AC();
     extern void AIRegisterDMACallback(s32);
     extern void fn_8008F5E8(), fn_80024D64(), fn_800085D0();
     extern s32 fn_8000D770(), fn_800EAA88(), fn_800EACF0(), fn_80007870();
@@ -536,7 +536,7 @@ s32 fn_800E8448(void *arg0, s32 arg1) {
         if (lbl_801FEEE4[1] == 0) {
             lbl_801FEEE4[1] = fn_80007870(lbl_801A8760, lbl_801FF892 * lbl_801FF890 + (lbl_801FF892 / 2) * (lbl_801FF890 / 2) * 2);
         }
-        fn_8014FA00(fn_800E7D18);
+        HSD_VISetUserPostRetraceCallback(fn_800E7D18);
         VISetBlack(0);
         p->c20 = 0;
         p->c24 = 0;
@@ -650,8 +650,8 @@ s32 fn_800E8448(void *arg0, s32 arg1) {
         }
         break;
     case 0xF0:
-        fn_801269D8(lbl_801FF87C);
-        fn_801269D8(lbl_801FF880);
+        sndStreamFree(lbl_801FF87C);
+        sndStreamFree(lbl_801FF880);
         fn_800077F8(lbl_801A8760, lbl_801FF884);
         fn_800077F8(lbl_801A8760, lbl_801FF888);
         gf = (u32 *)OSDisableInterrupts();
@@ -659,7 +659,7 @@ s32 fn_800E8448(void *arg0, s32 arg1) {
         OSRestoreInterrupts((u32)gf);
         fn_8008E740(-1);
         fn_8008E7AC(-1);
-        fn_8014FA00(fn_800098EC);
+        HSD_VISetUserPostRetraceCallback(fn_800098EC);
         if (lbl_801FEEE4[0] != 0) {
             fn_800077F8(lbl_801A8760, lbl_801FEEE4[0]);
             lbl_801FEEE4[0] = 0;
@@ -777,11 +777,11 @@ s32 fn_800E8D34() {
     extern void fn_80008310(s32, s32);
     extern void fn_80009DF8(void);
     extern void fn_8000D294(s32);
-    extern u8 fn_801507F8(void);
+    extern u8 HSD_PadGetRawQueueCount(void);
     extern void fn_800E8E4C(void *, s32);
     extern void fn_800A3C58(s32, s32);
     extern void fn_800A3EA8(void);
-    extern void fn_80163388(void);
+    extern void HSD_GObj_RunProcs(void);
     struct { s32 w[7]; s32 a; s32 tail[2]; } s;
     s32 pad;
 
@@ -793,11 +793,11 @@ s32 fn_800E8D34() {
     *(s32 *)(lbl_801A8D78 + 0x4C) = 0;
     *(s32 *)(lbl_801A8D78 + 0x50) = 0;
     while (*(s32 *)(lbl_801A8D78 + 0x4C) >= 0) {
-        *(s32 *)(lbl_801A8D78 + 0x3C) = fn_801507F8();
+        *(s32 *)(lbl_801A8D78 + 0x3C) = HSD_PadGetRawQueueCount();
         while (*(u32 *)(lbl_801A8D78 + 0x3C) != 0) {
             fn_80009DF8();
             fn_80008310(0, 5);
-            fn_80163388();
+            HSD_GObj_RunProcs();
             fn_80008310(5, 0x19);
             *(s32 *)(lbl_801A8D78 + 0x3C) = *(s32 *)(lbl_801A8D78 + 0x3C) - 1;
         }
@@ -807,7 +807,7 @@ s32 fn_800E8D34() {
         fn_80009DF8();
         fn_800E8E4C(&s, 0);
         fn_80008310(0, 5);
-        fn_80163388();
+        HSD_GObj_RunProcs();
         fn_80008310(5, 0x19);
         fn_800072EC();
     }

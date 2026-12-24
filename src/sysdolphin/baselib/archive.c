@@ -1,4 +1,4 @@
-/* 0x801588A4-0x80159278. File name from function sizes that match Melee's sysdolphin. GUESS */
+/* 0x801588A4-0x80159278. File name as in Melee's sysdolphin, whose compiled functions are identical (docs/library_functions.tsv). */
 #include "common.h"
 
 typedef struct BlobHdr {
@@ -38,7 +38,7 @@ typedef struct RelocFile {
 } RelocFile;
 typedef struct NodeFB0 { u8 pad0[0x34]; struct NodeFB0 *next; s32 name; } NodeFB0;
 typedef NodeFB0 *(*CreateFB0)(char *, void *);
-extern s32 fn_80157BD0(s32);
+extern s32 HSD_MemAlloc(s32);
 extern void *memcpy(void *, const void *, u32);
 typedef struct PoolEnt { s32 id; s32 off; } PoolEnt;
 typedef struct PoolA {
@@ -94,11 +94,11 @@ static inline s32 pool_id9100(Pool9100 *p, s32 name) {
     return 0;
 }
 
-void fn_80157B9C(void *);
-void fn_80157B9C(void *);
-void fn_80157B9C(void *arg0);
-s32 fn_80157BD0(s32 arg0);
-s32 fn_801588A4(RelocFile *f, u8 *data, u32 size) {
+void HSD_Free(void *);
+void HSD_Free(void *);
+void HSD_Free(void *arg0);
+s32 HSD_MemAlloc(s32 arg0);
+s32 HSD_ArchiveParse(RelocFile *f, u8 *data, u32 size) {
     u32 off;
     u32 i;
     u32 idx;
@@ -142,7 +142,7 @@ s32 fn_801588A4(RelocFile *f, u8 *data, u32 size) {
     return 0;
 }
 
-s32 fn_80158A14(PoolB *arg0, s32 arg1) {
+s32 HSD_ArchiveGetPublicAddress(PoolB *arg0, s32 arg1) {
     s32 strcmp(s32, s32);
     u32 i;
 
@@ -154,14 +154,14 @@ s32 fn_80158A14(PoolB *arg0, s32 arg1) {
     return 0;
 }
 
-s32 fn_80158AB8(PoolA *arg0, s32 arg1) {
+s32 HSD_ArchiveGetExtern(PoolA *arg0, s32 arg1) {
     if ((arg1 < 0) || (arg0->f10 <= (u32) arg1)) {
         return 0;
     }
     return arg0->f30 + arg0->f2C[arg1].off;
 }
 
-void fn_80158AF0(PoolA *arg0, s32 arg1, u32 arg2) {
+void HSD_ArchiveLocateExtern(PoolA *arg0, s32 arg1, u32 arg2) {
     s32 strcmp(s32, s32);
     u32 var_r29;
     u32 i;
@@ -200,7 +200,7 @@ void *fn_80158BB4(const char *name) {
         OSReport(lbl + 0x5C);
         return 0;
     }
-    h = (BlobHdr *)fn_80157BD0(0x44);
+    h = (BlobHdr *)HSD_MemAlloc(0x44);
     if (h) {
         memset(h, 0, 0x44);
         if (DVDReadPrio(fi, h, 0x20, 0, 2) != 0x20) {
@@ -213,7 +213,7 @@ void *fn_80158BB4(const char *name) {
         }
         len = h->f4;
         a = (len + 0x1F) & ~0x1F;
-        h->f20 = fn_80157BD0(a);
+        h->f20 = HSD_MemAlloc(a);
         if (h->f20) {
             h->f40 = 0;
             if (DVDReadPrio(fi, (void *)h->f20, a, 0x20, 2) < len) {
@@ -224,7 +224,7 @@ void *fn_80158BB4(const char *name) {
             if (h->n8) {
                 len = h->n8 * 4;
                 a = (len + 0x1F) & ~0x1F;
-                h->f24 = fn_80157BD0(a);
+                h->f24 = HSD_MemAlloc(a);
                 if (!h->f24) goto fail;
                 if (DVDReadPrio(fi, (void *)h->f24, a, off, 2) < len) {
                     OSReport(lbl + 0x110);
@@ -235,7 +235,7 @@ void *fn_80158BB4(const char *name) {
             if (h->nC) {
                 len = h->nC * 8;
                 a = (len + 0x1F) & ~0x1F;
-                h->f28 = fn_80157BD0(a);
+                h->f28 = HSD_MemAlloc(a);
                 if (!h->f28) goto fail;
                 if (DVDReadPrio(fi, (void *)h->f28, a, off, 2) < len) {
                     OSReport(lbl + 0x140);
@@ -246,7 +246,7 @@ void *fn_80158BB4(const char *name) {
             if (h->n10) {
                 len = h->n10 * 8;
                 a = (len + 0x1F) & ~0x1F;
-                h->f2C = fn_80157BD0(a);
+                h->f2C = HSD_MemAlloc(a);
                 if (!h->f2C) goto fail;
                 if (DVDReadPrio(fi, (void *)h->f2C, a, off, 2) < len) {
                     OSReport(lbl + 0x170);
@@ -257,7 +257,7 @@ void *fn_80158BB4(const char *name) {
             len = h->size - off;
             if (len) {
                 a = (len + 0x1F) & ~0x1F;
-                h->f30 = fn_80157BD0(a);
+                h->f30 = HSD_MemAlloc(a);
                 if (!h->f30) goto fail;
                 if (DVDReadPrio(fi, (void *)h->f30, a, off, 2) < len) {
                     OSReport(lbl + 0x1A0);
@@ -265,7 +265,7 @@ void *fn_80158BB4(const char *name) {
                 }
             }
             len = strlen(name);
-            h->f38 = fn_80157BD0(len + 1);
+            h->f38 = HSD_MemAlloc(len + 1);
             if (h->f38) {
                 memcpy((void *)h->f38, name, len + 1);
                 for (i = 0; i < h->n8; i++) {
@@ -287,14 +287,14 @@ void fn_80158EF0(void *arg0) {
     char *p = arg0;
     if (p != 0) {
         if (!(*(u32 *)(p + 0x3C) & 1)) {
-            if (*(void **)(p + 0x20) != 0) fn_80157B9C(*(void **)(p + 0x20));
-            if (*(void **)(p + 0x24) != 0) fn_80157B9C(*(void **)(p + 0x24));
-            if (*(void **)(p + 0x28) != 0) fn_80157B9C(*(void **)(p + 0x28));
-            if (*(void **)(p + 0x2C) != 0) fn_80157B9C(*(void **)(p + 0x2C));
-            if (*(void **)(p + 0x30) != 0) fn_80157B9C(*(void **)(p + 0x30));
-            if (*(void **)(p + 0x38) != 0) fn_80157B9C(*(void **)(p + 0x38));
+            if (*(void **)(p + 0x20) != 0) HSD_Free(*(void **)(p + 0x20));
+            if (*(void **)(p + 0x24) != 0) HSD_Free(*(void **)(p + 0x24));
+            if (*(void **)(p + 0x28) != 0) HSD_Free(*(void **)(p + 0x28));
+            if (*(void **)(p + 0x2C) != 0) HSD_Free(*(void **)(p + 0x2C));
+            if (*(void **)(p + 0x30) != 0) HSD_Free(*(void **)(p + 0x30));
+            if (*(void **)(p + 0x38) != 0) HSD_Free(*(void **)(p + 0x38));
         }
-        fn_80157B9C(arg0);
+        HSD_Free(arg0);
     }
 }
 
@@ -356,7 +356,7 @@ void fn_80158FB0(PoolA *arg0, NodeFB0 *head, CreateFB0 create, void *ctx) {
 }
 
 void fn_80159100(Pool9100 *arg0, Pool9100 *arg1) {
-    void fn_80158AF0(void *, s32, s32);
+    void HSD_ArchiveLocateExtern(void *, s32, s32);
     extern void strcpy();
     s32 res;
     char *c;
@@ -385,7 +385,7 @@ void fn_80159100(Pool9100 *arg0, Pool9100 *arg1) {
                         } else {
                             res = cur->f20;
                         }
-                        fn_80158AF0(arg0, name, res);
+                        HSD_ArchiveLocateExtern(arg0, name, res);
                     }
                 }
             }

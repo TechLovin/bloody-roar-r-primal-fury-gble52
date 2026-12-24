@@ -1,7 +1,7 @@
 /* 0x800D8D78-0x800DB7BC. Original file name unknown; boundaries from constant pools. */
 #include "common.h"
 
-extern u32 fn_80159278();
+extern u32 HSD_Rand();
 typedef struct E59AC_Node { struct E59AC_Node *unk0; struct E59AC_Node *unk4; void *unk8; void *unkC; } E59AC_Node;
 typedef struct E59AC {
     s32 unk0; s32 unk4; s32 unk8; E59AC_Node *unkC; E59AC_Node *unk10; s32 unk14; s32 *unk18; s32 unk1C;
@@ -44,8 +44,8 @@ s32 fn_80008544(s32 arg0, s32 arg1, s32 arg2);
 s32 fn_8001A3C4(s32 arg0, s32 arg1);
 extern s16 lbl_801AA12C[];
 extern s16 lbl_801AA188[];
-extern u32 fn_80159278();
-extern u32 fn_80159278();
+extern u32 HSD_Rand();
+extern u32 HSD_Rand();
 extern s32 fn_8001A3C4(s32, s32);
 extern s32 fn_800911F8(s32 arg0, Unk911F8 *arg1, u32 arg2, s32 (*arg3)(void));
 void fn_800C540C(f32 *out, s32 x, s32 y);
@@ -620,7 +620,7 @@ s32 *fn_800D9D7C(s32 unused, u8 *arg0, s32 *arg1) {
             v[1] = *(f32 *)(b + 0x1C);
             v[2] = *(f32 *)(b + 0x2C);
             base = *(f32 *)&p[3];
-            t = (f32)fn_80159278();
+            t = (f32)HSD_Rand();
             s = base + ((*(f32 *)&p[4] - base) * t) / lbl_80201460;
             v[0] = s * lbl_801FF46C[((ang + 2) >> 2) + 0x1000 & 0x3FFF] + v[0];
             v[1] = *(f32 *)(arg0 + 0x154);

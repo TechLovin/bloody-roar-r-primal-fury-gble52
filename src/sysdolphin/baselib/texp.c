@@ -8,7 +8,7 @@ extern f64 lbl_80201E28;
 extern void GXSetTevColor(s32, ClrC *);
 extern void GXSetTevKColor(s32, ClrC *);
 typedef struct Node8015 { int type; struct Node8015 *next; int f8; int fC; u8 f10; u8 pad[3]; int f14; } Node8015;
-void fn_8015AEB4(void *, int);
+void hsdFreeMemPiece(void *, int);
 
 #define unlink2_8015(pp, kind_) do { \
     Node8015 *next_ = n->next; \
@@ -16,36 +16,36 @@ void fn_8015AEB4(void *, int);
     else if ((u32)n + 0x10000 == 0xFFFF) kind_ = 2; \
     else if ((u32)n + 0x10000 == 0xFFFE) kind_ = 3; \
     switch (kind_) { \
-    case 1: fn_8015AEB4(n, 0x6C); break; \
-    case 4: fn_8015AEB4(n, 0x14); break; \
+    case 1: hsdFreeMemPiece(n, 0x6C); break; \
+    case 4: hsdFreeMemPiece(n, 0x14); break; \
     } \
     *(pp) = next_; \
 } while (0)
 
-extern void fn_801615F4(void *, int, void *);
+extern void __assert(void *, int, void *);
 typedef struct Pair { u8 st; u8 b; u8 pad[2]; void *ptr; } Pair;
 typedef struct Hold3 { u8 p0[0x20]; u8 g20; u8 g21; u8 p22[2]; Pair a; u8 p2C[0x18]; Pair b; } Hold3;
-extern void fn_801615F4(void *, int, void *);
+extern void __assert(void *, int, void *);
 typedef struct { u8 pad[0xC]; u8 type; u8 pad2; u8 a; u8 b; } CC78Slot;
 typedef struct { u8 cnt; u8 flag; } CC78Pair;
 typedef struct { u8 pad[0xC]; CC78Pair p[4]; } CC78Pairs;
 typedef struct { u8 pad[0x24C]; s32 a[4][4]; s32 b[4]; } CC78Tab;
 typedef struct { u8 s24; u8 pad; u8 s26; u8 pad2; CC78Slot *p; } CC78Ent;
 typedef struct { u8 pad[0x20]; u8 v; u8 pad2[3]; CC78Ent e[1]; } CC78Obj;
-extern void fn_8016164C(void *, s32, void *);
-extern void fn_801615F4(void *, int, void *);
+extern void HSD_Panic(void *, s32, void *);
+extern void __assert(void *, int, void *);
 typedef struct { u8 pad[0xE]; u8 a; u8 b; } E98Ent;
 typedef struct { u8 pad0[0x44]; u8 a; u8 pad; u8 b; u8 pad2; E98Ent *e; } E98Slot;
 typedef struct { u8 pad[0x21]; u8 v; u8 pad2[0x22]; E98Slot s[1]; } E98Obj;
 typedef struct { u8 pad[0xC]; u8 c[4][2]; } E98Q;
 typedef struct { u8 pad[0x29C]; u32 t[4][4]; } E98T;
 typedef struct Pair5CA4C { u8 pad0[0xC]; struct { u8 a; u8 b; } e[8]; } Pair5CA4C;
-void fn_801615F4(void *, int, void *);
-extern void fn_8016164C(void *, s32, void *);
-void fn_8015AEB4(void *, int);
-s32 fn_8015DDEC(void *, void *, void *);
-void fn_8015E090(void *);
-void *fn_8015B710(void *, int, int);
+void __assert(void *, int, void *);
+extern void HSD_Panic(void *, s32, void *);
+void hsdFreeMemPiece(void *, int);
+s32 HSD_TExpCompile(void *, void *, void *);
+void HSD_TExpFreeTevDesc(void *);
+void *HSD_TExpFreeList(void *, int, int);
 typedef struct {
     s32 pad0; u32 f4; s32 f8, fC, f10, f14, f18, f1C, f20, f24, f28, f2C, f30;
     u8 f34; u8 pad35[3];
@@ -53,11 +53,11 @@ typedef struct {
     u8 f58; u8 pad59[3];
     s32 f5C, pad60, f64, f68, f6C, f70;
 } S_8013D7D8;
-s32 fn_8013D9F8(u32);
-s32 fn_8013D77C(void);
-void fn_8013D7D8(S_8013D7D8 *);
-void fn_8015AEB4(void *, int);
-void fn_8013D240(s32 arg0);
+s32 HSD_Index2TevStage(u32);
+s32 HSD_StateAssignTev(void);
+void HSD_SetupTevStage(S_8013D7D8 *);
+void hsdFreeMemPiece(void *, int);
+void HSD_StateInvalidate(s32 arg0);
 extern s32 lbl_801A7A04[];
 extern s32 lbl_801FF370;
 extern s32 lbl_801FF378;
@@ -76,17 +76,17 @@ typedef struct S8015D458Dst {
     s32 f0, f4, f8; s32 fC, f10, f14, f18, f1C, f20, f24, f28, f2C, f30; u8 f34; u8 pad35[3]; s32 f38;
     s32 f3C, f40, f44, f48, f4C, f50, f54; u8 f58; u8 pad59[3]; s32 f5C, f60, f64, f68, f6C, f70, f74;
 } S8015D458Dst;
-s32 fn_8013D77C(void);
-void fn_8013D7D8(S_8013D7D8 *a);
-s32 fn_8013D9F8(u32 arg0);
-void fn_8015E090(void *);
-void fn_8015E090(void *);
+s32 HSD_StateAssignTev(void);
+void HSD_SetupTevStage(S_8013D7D8 *a);
+s32 HSD_Index2TevStage(u32 arg0);
+void HSD_TExpFreeTevDesc(void *);
+void HSD_TExpFreeTevDesc(void *);
 typedef struct N15B { s32 type; struct N15B *next; u32 key; u8 a; u8 b; u8 c; u8 d; u8 e; u8 f; } N15B;
-void fn_8013D240(s32);
-void fn_8013D240(s32);
-void *fn_8015ACF0(int arg0);
-void fn_8015AEB4(void *arg0, int arg1);
-s32 fn_8015B534(s32 *arg0) {
+void HSD_StateInvalidate(s32);
+void HSD_StateInvalidate(s32);
+void *hsdAllocMemPiece(int arg0);
+void hsdFreeMemPiece(void *arg0, int arg1);
+s32 HSD_TExpGetType(s32 *arg0) {
     if (arg0 == 0) {
         return 0;
     }
@@ -99,7 +99,7 @@ s32 fn_8015B534(s32 *arg0) {
     return *arg0;
 }
 
-void fn_8015B570(s32 *arg0, u8 arg1) {
+void HSD_TExpRef(s32 *arg0, u8 arg1) {
     s32 kind;
     if (arg0 == 0) {
         kind = 0;
@@ -166,7 +166,7 @@ typedef struct Owner5BDC {
     } \
 }
 
-void fn_8015B5F8(s32 *arg0, u8 arg1) {
+void HSD_TExpUnref(s32 *arg0, u8 arg1) {
     s32 kind;
     s32 i;
     u8 *p;
@@ -194,8 +194,8 @@ void fn_8015B5F8(s32 *arg0, u8 arg1) {
             i = 0;
             for (; i < 4; i++) {
                 p = (u8 *)arg0 + i * 8;
-                fn_8015B5F8(*(s32 **)(p + 0x28), *(u8 *)(p + 0x25));
-                fn_8015B5F8(*(s32 **)(p + 0x48), *(u8 *)(p + 0x45));
+                HSD_TExpUnref(*(s32 **)(p + 0x28), *(u8 *)(p + 0x25));
+                HSD_TExpUnref(*(s32 **)(p + 0x48), *(u8 *)(p + 0x45));
                 p += 8;
             }
         }
@@ -211,7 +211,7 @@ void fn_8015B5F8(s32 *arg0, u8 arg1) {
 }
 
 extern s32 lbl_801FF380;
-void *fn_8015B710(void *head, int type, int flag) {
+void *HSD_TExpFreeList(void *head, int type, int flag) {
     Node8015 **pp = (Node8015 **)&head;
     Node8015 *n;
     int kind;
@@ -227,7 +227,7 @@ void *fn_8015B710(void *head, int type, int flag) {
                     unlink2_8015(pp, kind);
                     break;
                 default:
-                    fn_801615F4(&lbl_801FF370, 0xDC, &lbl_801FF380);
+                    __assert(&lbl_801FF370, 0xDC, &lbl_801FF380);
                     goto adv1;
                 }
             } else {
@@ -242,8 +242,8 @@ adv1:
                 switch (q->type) {
                 case 1:
                     if (q->f8 == 0 && q->f8 == 0) {
-                        fn_8015B5F8((s32 *)q, 1);
-                        fn_8015B5F8((s32 *)q, 5);
+                        HSD_TExpUnref((s32 *)q, 1);
+                        HSD_TExpUnref((s32 *)q, 5);
                     }
                     break;
                 }
@@ -265,7 +265,7 @@ adv1:
                     } else goto adv2;
                     break;
                 default:
-                    fn_801615F4(&lbl_801FF370, 0x10C, &lbl_801FF380);
+                    __assert(&lbl_801FF370, 0x10C, &lbl_801FF380);
                     goto adv2;
                 }
             } else {
@@ -277,15 +277,15 @@ adv2:
     return head;
 }
 
-s32 *fn_8015BA30(s32 *arg0) {
+s32 *HSD_TExpTev(s32 *arg0) {
     s32 *p;
     s32 pad[4];
     if (arg0 == 0) {
-        fn_801615F4(&lbl_801FF370, 0x127, lbl_801A77C8);
+        __assert(&lbl_801FF370, 0x127, lbl_801A77C8);
     }
-    p = (s32 *)fn_8015ACF0(0x6C);
+    p = (s32 *)hsdAllocMemPiece(0x6C);
     if (p == 0) {
-        fn_801615F4(&lbl_801FF370, 0x3F, &lbl_801FF378);
+        __assert(&lbl_801FF370, 0x3F, &lbl_801FF378);
     }
     memset(p, 0xFF, 0x6C);
     p[0] = 1;
@@ -307,16 +307,16 @@ s32 *fn_8015BA30(s32 *arg0) {
 
 extern char lbl_801A77D4[];
 
-N15B *fn_8015BAF0(u32 key, s32 a, s32 b, N15B **head) {
+N15B *HSD_TExpCnst(u32 key, s32 a, s32 b, N15B **head) {
     N15B *p;
     s32 pad[2];
     if (head == 0) {
-        fn_801615F4(&lbl_801FF370, 0x16a, lbl_801A77C8);
+        __assert(&lbl_801FF370, 0x16a, lbl_801A77C8);
     }
     for (p = *head; p != 0; p = p->next) {
         if (p->type == 4 && p->key == key && p->a == a) {
             if (p->b != b) {
-                fn_801615F4(&lbl_801FF370, 0x171, lbl_801A77D4);
+                __assert(&lbl_801FF370, 0x171, lbl_801A77D4);
             }
             return p;
         }
@@ -324,9 +324,9 @@ N15B *fn_8015BAF0(u32 key, s32 a, s32 b, N15B **head) {
     if (a == 7) {
         return 0;
     }
-    p = (N15B *)fn_8015ACF0(0x14);
+    p = (N15B *)hsdAllocMemPiece(0x14);
     if (p == 0) {
-        fn_801615F4(&lbl_801FF370, 0x47, &lbl_801FF378);
+        __assert(&lbl_801FF370, 0x47, &lbl_801FF378);
     }
     p->type = 4;
     p->next = *head;
@@ -341,12 +341,12 @@ N15B *fn_8015BAF0(u32 key, s32 a, s32 b, N15B **head) {
     return p;
 }
 
-void fn_8015BC08(s32 *arg0, u32 arg1, s8 arg2, s8 arg3, u8 arg4) {
+void HSD_TExpColorOp(s32 *arg0, u32 arg1, s8 arg2, s8 arg3, u8 arg4) {
     s32 kind;
     u8 flag;
     s32 pad[2];
     if (arg0 == 0) {
-        fn_801615F4(&lbl_801FF370, 0x19A, &lbl_801FF378);
+        __assert(&lbl_801FF370, 0x19A, &lbl_801FF378);
     }
     if (arg0 == 0) {
         kind = 0;
@@ -358,7 +358,7 @@ void fn_8015BC08(s32 *arg0, u32 arg1, s8 arg2, s8 arg3, u8 arg4) {
         kind = *arg0;
     }
     if (kind != 1) {
-        fn_801615F4(&lbl_801FF370, 0x19B, lbl_801A77F0);
+        __assert(&lbl_801FF370, 0x19B, lbl_801A77F0);
     }
     ((u8 *)arg0)[0xD] = arg1;
     if (arg4 != 0) {
@@ -376,12 +376,12 @@ void fn_8015BC08(s32 *arg0, u32 arg1, s8 arg2, s8 arg3, u8 arg4) {
     }
 }
 
-void fn_8015BCE4(s32 *arg0, u32 arg1, s8 arg2, s8 arg3, u8 arg4) {
+void HSD_TExpAlphaOp(s32 *arg0, u32 arg1, s8 arg2, s8 arg3, u8 arg4) {
     s32 kind;
     u8 flag;
     s32 pad[2];
     if (arg0 == 0) {
-        fn_801615F4(&lbl_801FF370, 0x1B4, &lbl_801FF378);
+        __assert(&lbl_801FF370, 0x1B4, &lbl_801FF378);
     }
     if (arg0 == 0) {
         kind = 0;
@@ -393,7 +393,7 @@ void fn_8015BCE4(s32 *arg0, u32 arg1, s8 arg2, s8 arg3, u8 arg4) {
         kind = *arg0;
     }
     if (kind != 1) {
-        fn_801615F4(&lbl_801FF370, 0x1B5, lbl_801A77F0);
+        __assert(&lbl_801FF370, 0x1B5, lbl_801A77F0);
     }
     ((u8 *)arg0)[0x19] = arg1;
     if (arg4 != 0) {
@@ -411,7 +411,7 @@ void fn_8015BCE4(s32 *arg0, u32 arg1, s8 arg2, s8 arg3, u8 arg4) {
     }
 }
 
-void fn_8015BDC0(s32 *base, s32 type, s32 ptrv, s32 idx) {
+void HSD_TExpColorInSub(s32 *base, s32 type, s32 ptrv, s32 idx) {
     Owner5BDC *o = (Owner5BDC *)base;
     s32 *ptr = (s32 *)ptrv;
     u8 *tab = (u8 *)lbl_801A77C8;
@@ -451,13 +451,13 @@ void fn_8015BDC0(s32 *base, s32 type, s32 ptrv, s32 idx) {
         case 14: v = 2; break;
         case 15: v = 1; break;
         default:
-            fn_801615F4(&lbl_801FF370, 0x1F4, &lbl_801FF380);
+            __assert(&lbl_801FF370, 0x1F4, &lbl_801FF380);
             break;
         }
         if (o->sel20 == 0xFF) {
             o->sel20 = v;
         } else if (o->sel20 == (u8)v) {
-            fn_8016164C(&lbl_801FF370, 0x1F9, tab + 0x4C);
+            HSD_Panic(&lbl_801FF370, 0x1F9, tab + 0x4C);
         }
         s->kind = 6;
         break;
@@ -474,21 +474,21 @@ void fn_8015BDC0(s32 *base, s32 type, s32 ptrv, s32 idx) {
             ok = 1;
             if (type != 1 && type != 5) ok = 0;
             if (ok == 0) {
-                fn_801615F4(&lbl_801FF370, 0x209, tab + 0x74);
+                __assert(&lbl_801FF370, 0x209, tab + 0x74);
             }
             ok = 1;
             c = 1;
             if (idx != 3 && type == 1) c = 0;
             if (c == 0 && ((u8 *)ptr)[0xE] == 0) ok = 0;
             if (ok == 0) {
-                fn_801615F4(&lbl_801FF370, 0x20B, tab + 0x9C);
+                __assert(&lbl_801FF370, 0x20B, tab + 0x9C);
             }
             ok = 1;
             c = 1;
             if (idx != 3 && type == 5) c = 0;
             if (c == 0 && ((u8 *)ptr)[0x1A] == 0) ok = 0;
             if (ok == 0) {
-                fn_801615F4(&lbl_801FF370, 0x20C, tab + 0xD0);
+                __assert(&lbl_801FF370, 0x20C, tab + 0xD0);
             }
             {
                 s32 *q = o->slots[idx].ptr;
@@ -534,7 +534,7 @@ void fn_8015BDC0(s32 *base, s32 type, s32 ptrv, s32 idx) {
             case 4: o->slots[idx].state = 8; w = 3; break;
             case 5: o->slots[idx].state = 9; break;
             default:
-                fn_801615F4(&lbl_801FF370, 0x22F, &lbl_801FF380);
+                __assert(&lbl_801FF370, 0x22F, &lbl_801FF380);
                 break;
             }
             cur = o->sel1E;
@@ -544,7 +544,7 @@ void fn_8015BDC0(s32 *base, s32 type, s32 ptrv, s32 idx) {
                 s32 ok = 1;
                 if (w != 0xFF && cur != w) ok = 0;
                 if (ok == 0) {
-                    fn_801615F4(&lbl_801FF370, 0x234, tab + 0x100);
+                    __assert(&lbl_801FF370, 0x234, tab + 0x100);
                 }
             }
             break;
@@ -559,7 +559,7 @@ void fn_8015BDC0(s32 *base, s32 type, s32 ptrv, s32 idx) {
             case 4: o->slots[idx].state = 10; w = 3; break;
             case 5: o->slots[idx].state = 11; break;
             default:
-                fn_801615F4(&lbl_801FF370, 0x25F, &lbl_801FF380);
+                __assert(&lbl_801FF370, 0x25F, &lbl_801FF380);
                 break;
             }
             cur = o->sel1F;
@@ -569,25 +569,25 @@ void fn_8015BDC0(s32 *base, s32 type, s32 ptrv, s32 idx) {
                 s32 ok = 1;
                 if (w != 0xFF && cur != w) ok = 0;
                 if (ok == 0) {
-                    fn_801615F4(&lbl_801FF370, 0x264, tab + 0x130);
+                    __assert(&lbl_801FF370, 0x264, tab + 0x130);
                 }
             }
             break;
         }
         default:
-            fn_801615F4(&lbl_801FF370, 0x276, &lbl_801FF380);
+            __assert(&lbl_801FF370, 0x276, &lbl_801FF380);
             break;
         }
         break;
     }
-    fn_8015B5F8(old.ptr, old.type);
+    HSD_TExpUnref(old.ptr, old.type);
 }
 
-void fn_8015C39C(s32 *arg0, s32 a1, s32 a2, s32 a3, s32 a4, s32 a5, s32 a6, s32 a7, s32 a8) {
+void HSD_TExpColorIn(s32 *arg0, s32 a1, s32 a2, s32 a3, s32 a4, s32 a5, s32 a6, s32 a7, s32 a8) {
     s32 *p = arg0;
     s32 kind;
     if (p == 0) {
-        fn_801615F4(&lbl_801FF370, 0x2B5, &lbl_801FF378);
+        __assert(&lbl_801FF370, 0x2B5, &lbl_801FF378);
     }
     if (p == 0) {
         kind = 0;
@@ -599,15 +599,15 @@ void fn_8015C39C(s32 *arg0, s32 a1, s32 a2, s32 a3, s32 a4, s32 a5, s32 a6, s32 
         kind = *p;
     }
     if (kind != 1) {
-        fn_801615F4(&lbl_801FF370, 0x2B6, lbl_801A77F0);
+        __assert(&lbl_801FF370, 0x2B6, lbl_801A77F0);
     }
-    fn_8015BDC0(p, a1, a2, 0);
-    fn_8015BDC0(p, a3, a4, 1);
-    fn_8015BDC0(p, a5, a6, 2);
-    fn_8015BDC0(p, a7, a8, 3);
+    HSD_TExpColorInSub(p, a1, a2, 0);
+    HSD_TExpColorInSub(p, a3, a4, 1);
+    HSD_TExpColorInSub(p, a5, a6, 2);
+    HSD_TExpColorInSub(p, a7, a8, 3);
 }
 
-void fn_8015C49C(s32 *base, s32 type, s32 ptrv, s32 idx) {
+void HSD_TExpAlphaInSub(s32 *base, s32 type, s32 ptrv, s32 idx) {
     Owner8015 *o = (Owner8015 *)base;
     s32 *ptr = (s32 *)ptrv;
     Slot8015 old = o->slots[idx];
@@ -642,7 +642,7 @@ void fn_8015C49C(s32 *base, s32 type, s32 ptrv, s32 idx) {
         if (o->sel == 0xFF) {
             o->sel = v;
         } else if (o->sel != (u8)v) {
-            fn_801615F4(&lbl_801FF370, 0x2EE, tab + 0x17C);
+            __assert(&lbl_801FF370, 0x2EE, tab + 0x17C);
         }
         o->slots[idx].kind = 6;
         break;
@@ -658,56 +658,56 @@ void fn_8015C49C(s32 *base, s32 type, s32 ptrv, s32 idx) {
         case 1: {
             s32 ok;
             if (type != 5) {
-                fn_801615F4(&lbl_801FF370, 0x305, tab + 0x190);
+                __assert(&lbl_801FF370, 0x305, tab + 0x190);
             }
             ok = 1;
             if (idx != 3 && ((u8 *)ptr)[0x1A] == 0) {
                 ok = 0;
             }
             if (ok == 0) {
-                fn_801615F4(&lbl_801FF370, 0x306, tab + 0x1A0);
+                __assert(&lbl_801FF370, 0x306, tab + 0x1A0);
             }
             REF8015(&o->slots[idx]);
             break;
         }
         case 2:
             if (type != 5) {
-                fn_801615F4(&lbl_801FF370, 0x310, tab + 0x190);
+                __assert(&lbl_801FF370, 0x310, tab + 0x190);
             }
             o->slots[idx].state = 4;
             break;
         case 3:
             if (type != 5) {
-                fn_801615F4(&lbl_801FF370, 0x314, tab + 0x190);
+                __assert(&lbl_801FF370, 0x314, tab + 0x190);
             }
             o->slots[idx].state = 5;
             break;
         case 4: {
             s32 ok = ((u32)(type - 5) <= 1) ? 1 : 0;
             if (ok == 0) {
-                fn_801615F4(&lbl_801FF370, 0x30A, tab + 0x1C0);
+                __assert(&lbl_801FF370, 0x30A, tab + 0x1C0);
             }
             if (((u8 *)ptr)[0xC] != 6) {
-                fn_801615F4(&lbl_801FF370, 0x30B, tab + 0x1E4);
+                __assert(&lbl_801FF370, 0x30B, tab + 0x1E4);
             }
             o->slots[idx].type = 6;
             REF8015(&o->slots[idx]);
             break;
         }
         default:
-            fn_801615F4(&lbl_801FF370, 0x318, &lbl_801FF380);
+            __assert(&lbl_801FF370, 0x318, &lbl_801FF380);
             break;
         }
         break;
     }
-    fn_8015B5F8(old.ptr, old.type);
+    HSD_TExpUnref(old.ptr, old.type);
 }
 
-void fn_8015C888(s32 *arg0, s32 a1, s32 a2, s32 a3, s32 a4, s32 a5, s32 a6, s32 a7, s32 a8) {
+void HSD_TExpAlphaIn(s32 *arg0, s32 a1, s32 a2, s32 a3, s32 a4, s32 a5, s32 a6, s32 a7, s32 a8) {
     s32 *p = arg0;
     s32 kind;
     if (p == 0) {
-        fn_801615F4(&lbl_801FF370, 0x337, &lbl_801FF378);
+        __assert(&lbl_801FF370, 0x337, &lbl_801FF378);
     }
     if (p == 0) {
         kind = 0;
@@ -719,18 +719,18 @@ void fn_8015C888(s32 *arg0, s32 a1, s32 a2, s32 a3, s32 a4, s32 a5, s32 a6, s32 
         kind = *p;
     }
     if (kind != 1) {
-        fn_801615F4(&lbl_801FF370, 0x338, lbl_801A77F0);
+        __assert(&lbl_801FF370, 0x338, lbl_801A77F0);
     }
-    fn_8015C49C(p, a1, a2, 0);
-    fn_8015C49C(p, a3, a4, 1);
-    fn_8015C49C(p, a5, a6, 2);
-    fn_8015C49C(p, a7, a8, 3);
+    HSD_TExpAlphaInSub(p, a1, a2, 0);
+    HSD_TExpAlphaInSub(p, a3, a4, 1);
+    HSD_TExpAlphaInSub(p, a5, a6, 2);
+    HSD_TExpAlphaInSub(p, a7, a8, 3);
 }
 
-void fn_8015C988(s32 *arg0, s32 arg1, s32 arg2) {
+void HSD_TExpOrder(s32 *arg0, s32 arg1, s32 arg2) {
     s32 kind;
     if (arg0 == 0) {
-        fn_801615F4(&lbl_801FF370, 0x347, &lbl_801FF378);
+        __assert(&lbl_801FF370, 0x347, &lbl_801FF378);
     }
     if (arg0 == 0) {
         kind = 0;
@@ -742,7 +742,7 @@ void fn_8015C988(s32 *arg0, s32 arg1, s32 arg2) {
         kind = *arg0;
     }
     if (kind != 1) {
-        fn_801615F4(&lbl_801FF370, 0x348, lbl_801A77F0);
+        __assert(&lbl_801FF370, 0x348, lbl_801A77F0);
     }
     arg0[0x64 / 4] = arg1;
     if (arg2 == 0xFF) {
@@ -752,7 +752,7 @@ void fn_8015C988(s32 *arg0, s32 arg1, s32 arg2) {
     }
 }
 
-s32 fn_8015CA4C(u8 *arg0, s32 idx, Pair5CA4C *arg2) {
+s32 AssignColorReg(u8 *arg0, s32 idx, Pair5CA4C *arg2) {
     CC78Obj *obj = (CC78Obj *)arg0;
     s32 *tab = lbl_801A77C8;
     CC78Slot *slot = obj->e[idx].p;
@@ -795,7 +795,7 @@ s32 fn_8015CA4C(u8 *arg0, s32 idx, Pair5CA4C *arg2) {
     return -1;
 }
 
-s32 fn_8015CBAC(u8 *a, s32 idx, u8 *c) {
+s32 AssignAlphaReg(u8 *a, s32 idx, u8 *c) {
     u8 *e = a + idx * 8;
     u8 *t = *(u8 **)(e + 0x48);
     u8 k = t[0xE];
@@ -821,7 +821,7 @@ s32 fn_8015CBAC(u8 *a, s32 idx, u8 *c) {
     return -1;
 }
 
-s32 fn_8015CC78(CC78Obj *obj, s32 idx, CC78Pairs *pairs) {
+s32 AssignColorKonst(CC78Obj *obj, s32 idx, CC78Pairs *pairs) {
     CC78Tab *tab = (CC78Tab *)lbl_801A77C8;
     CC78Slot *slot = obj->e[idx].p;
     s32 i;
@@ -876,7 +876,7 @@ s32 fn_8015CC78(CC78Obj *obj, s32 idx, CC78Pairs *pairs) {
     return -1;
 }
 
-s32 fn_8015CE98(E98Obj *p, s32 idx, E98Q *q) {
+s32 AssignAlphaKonst(E98Obj *p, s32 idx, E98Q *q) {
     E98T *t = (E98T *)lbl_801A77C8;
     s32 off = idx * 8;
     E98Slot *s = (E98Slot *)((u8 *)p + off);
@@ -919,7 +919,7 @@ s32 fn_8015CE98(E98Obj *p, s32 idx, E98Q *q) {
     return -1;
 }
 
-s32 fn_8015CFF8(void *arg0, void *arg1) {
+s32 TExpAssignReg(void *arg0, void *arg1) {
     u8 *tab = (u8 *)lbl_801A77C8;
     u8 *p = arg0;
     s32 i;
@@ -930,9 +930,9 @@ s32 fn_8015CFF8(void *arg0, void *arg1) {
         if (p[0x20] != 0xFF) {
             for (i = 0, q = p; i < 4; i++, q += 8) {
                 if (q[0x24] == 4) {
-                    r = fn_8015CA4C(p, i, arg1);
+                    r = AssignColorReg(p, i, arg1);
                     if (r < 0) {
-                        if (r < 0) fn_801615F4(&lbl_801FF370, 0x47D, tab + 0x2DC);
+                        if (r < 0) __assert(&lbl_801FF370, 0x47D, tab + 0x2DC);
                         return r;
                     }
                 }
@@ -944,28 +944,28 @@ s32 fn_8015CFF8(void *arg0, void *arg1) {
             if (c != 0 && p[0xF] == 0) b = 1;
             if (b != 0 && p[0x10] == 0) a = 1;
             if (a != 0 && p[0x3C] == 4) {
-                if (fn_8015CA4C(p, 3, arg1) < 0) {
-                    r = fn_8015CC78((void *)p, 3, arg1);
+                if (AssignColorReg(p, 3, arg1) < 0) {
+                    r = AssignColorKonst((void *)p, 3, arg1);
                     if (r < 0) {
-                        if (r < 0) fn_801615F4(&lbl_801FF370, 0x489, tab + 0x2DC);
+                        if (r < 0) __assert(&lbl_801FF370, 0x489, tab + 0x2DC);
                         return r;
                     }
                 }
             } else {
                 for (i = 0, q = p; i < 4; i++, q += 8) {
-                    if (q[0x24] == 4 && fn_8015CC78((void *)p, i, arg1) < 0) {
-                        r = fn_8015CA4C(p, i, arg1);
+                    if (q[0x24] == 4 && AssignColorKonst((void *)p, i, arg1) < 0) {
+                        r = AssignColorReg(p, i, arg1);
                         if (r < 0) {
-                            if (r < 0) fn_801615F4(&lbl_801FF370, 0x496, tab + 0x2DC);
+                            if (r < 0) __assert(&lbl_801FF370, 0x496, tab + 0x2DC);
                             return r;
                         }
                     }
                 }
                 for (q = p + i * 8; i < 4; i++, q += 8) {
                     if (q[0x24] == 4) {
-                        r = fn_8015CA4C(p, i, arg1);
+                        r = AssignColorReg(p, i, arg1);
                         if (r < 0) {
-                            if (r < 0) fn_801615F4(&lbl_801FF370, 0x49F, tab + 0x2DC);
+                            if (r < 0) __assert(&lbl_801FF370, 0x49F, tab + 0x2DC);
                             return r;
                         }
                     }
@@ -977,9 +977,9 @@ s32 fn_8015CFF8(void *arg0, void *arg1) {
         if (p[0x21] != 0xFF) {
             for (i = 0, q = p; i < 4; i++, q += 8) {
                 if (q[0x44] == 4) {
-                    r = fn_8015CBAC(p, i, arg1);
+                    r = AssignAlphaReg(p, i, arg1);
                     if (r < 0) {
-                        if (r < 0) fn_801615F4(&lbl_801FF370, 0x4AF, tab + 0x2DC);
+                        if (r < 0) __assert(&lbl_801FF370, 0x4AF, tab + 0x2DC);
                         return r;
                     }
                 }
@@ -991,28 +991,28 @@ s32 fn_8015CFF8(void *arg0, void *arg1) {
             if (c != 0 && p[0x1B] == 0) b = 1;
             if (b != 0 && p[0x1C] == 0) a = 1;
             if (a != 0 && p[0x5C] == 4) {
-                if (fn_8015CBAC(p, 3, arg1) < 0) {
-                    r = fn_8015CE98((void *)p, 3, arg1);
+                if (AssignAlphaReg(p, 3, arg1) < 0) {
+                    r = AssignAlphaKonst((void *)p, 3, arg1);
                     if (r < 0) {
-                        if (r < 0) fn_801615F4(&lbl_801FF370, 0x4BB, tab + 0x2DC);
+                        if (r < 0) __assert(&lbl_801FF370, 0x4BB, tab + 0x2DC);
                         return r;
                     }
                 }
             } else {
                 for (i = 0, q = p; i < 4; i++, q += 8) {
-                    if (q[0x44] == 4 && fn_8015CE98((void *)p, i, arg1) < 0) {
-                        r = fn_8015CBAC(p, i, arg1);
+                    if (q[0x44] == 4 && AssignAlphaKonst((void *)p, i, arg1) < 0) {
+                        r = AssignAlphaReg(p, i, arg1);
                         if (r < 0) {
-                            if (r < 0) fn_801615F4(&lbl_801FF370, 0x4C8, tab + 0x2DC);
+                            if (r < 0) __assert(&lbl_801FF370, 0x4C8, tab + 0x2DC);
                             return r;
                         }
                     }
                 }
                 for (q = p + i * 8; i < 4; i++, q += 8) {
                     if (q[0x44] == 4) {
-                        r = fn_8015CBAC(p, i, arg1);
+                        r = AssignAlphaReg(p, i, arg1);
                         if (r < 0) {
-                            if (r < 0) fn_801615F4(&lbl_801FF370, 0x4D1, tab + 0x2DC);
+                            if (r < 0) __assert(&lbl_801FF370, 0x4D1, tab + 0x2DC);
                             return r;
                         }
                     }
@@ -1023,19 +1023,19 @@ s32 fn_8015CFF8(void *arg0, void *arg1) {
     return 0;
 }
 
-void fn_8015D458(void *src, void *dst, s32 *a2, s32 *a3) {
+void TExp2TevDesc(void *src, void *dst, s32 *a2, s32 *a3) {
     S8015D458Src *s = src;
     S8015D458Dst *d = dst;
     char *base = (char *)lbl_801A77C8;
     S8015D458Tbl *tb = (S8015D458Tbl *)base;
     s32 type;
-    if (s == NULL) fn_801615F4(&lbl_801FF370, 0x509, &lbl_801FF378);
-    if (d == NULL) fn_801615F4(&lbl_801FF370, 0x50A, &lbl_801FF384);
+    if (s == NULL) __assert(&lbl_801FF370, 0x509, &lbl_801FF378);
+    if (d == NULL) __assert(&lbl_801FF370, 0x50A, &lbl_801FF384);
     if (s == NULL) type = 0;
     else if ((u32)s + 0x10000 == 0xFFFF) type = 2;
     else if ((u32)s + 0x10000 == 0xFFFE) type = 3;
     else type = s->f0;
-    if (type != 1) fn_801615F4(&lbl_801FF370, 0x50B, base + 0x28);
+    if (type != 1) __assert(&lbl_801FF370, 0x50B, base + 0x28);
     d->f0 = 0;
     d->f4 = 1;
     d->f74 = s->f64;
@@ -1058,7 +1058,7 @@ void fn_8015D458(void *src, void *dst, s32 *a2, s32 *a3) {
         d->f2C = (s->f10 == 0xFF) ? 0 : s->f10;
         d->f30 = (s->fF == 0xFF) ? 0 : s->fF;
         d->f34 = (s->fE != 0) ? 1 : 0;
-        if (s->fC == 0xFF) fn_801615F4(&lbl_801FF370, 0x54A, base + 0x2F8);
+        if (s->fC == 0xFF) __assert(&lbl_801FF370, 0x54A, base + 0x2F8);
         d->f38 = tb->v[s->fC];
         if (d->f38 == 0) *a2 = 0;
     }
@@ -1075,14 +1075,14 @@ void fn_8015D458(void *src, void *dst, s32 *a2, s32 *a3) {
         d->f50 = (s->f1C == 0xFF) ? 0 : s->f1C;
         d->f54 = (s->f1B == 0xFF) ? 0 : s->f1B;
         d->f58 = (s->f1A != 0) ? 1 : 0;
-        if (s->f18 == 0xFF) fn_801615F4(&lbl_801FF370, 0x56E, base + 0x314);
+        if (s->f18 == 0xFF) __assert(&lbl_801FF370, 0x56E, base + 0x314);
         d->f5C = tb->v[s->f18];
         if (d->f5C == 0) *a3 = 0;
     }
     d->f60 = 0;
 }
 
-void fn_8015D860(s32 arg) {
+void HSD_TExpSetReg(s32 arg) {
     ClrNode *n = (ClrNode *)arg;
     ClrC out[8];
     u32 mask = 0;
@@ -1093,7 +1093,7 @@ void fn_8015D860(s32 arg) {
     f32 sf = lbl_80201E20;
     for (; n != 0; n = n->next) {
         u8 idx;
-        if (n->type != 4) fn_801615F4(&lbl_801FF370, 0x586, base + 0x34C);
+        if (n->type != 4) __assert(&lbl_801FF370, 0x586, base + 0x34C);
         idx = n->idx;
         if (idx >= 8) continue;
         mask |= 1 << idx;
@@ -1204,15 +1204,15 @@ void fn_8015D860(s32 arg) {
                 GXSetTevColor(((s32 *)(base + 0x330))[j], &d);
             }
         }
-        fn_8013D240(0x10);
+        HSD_StateInvalidate(0x10);
         GXPixModeSync();
     }
 }
 
-void fn_8015D860(s32);
-void fn_8015DD80(void *arg0, s32 arg1) {
+void HSD_TExpSetReg(s32);
+void HSD_TExpSetupTev(void *arg0, s32 arg1) {
     void **p = arg0;
-    fn_8015D860(arg1);
+    HSD_TExpSetReg(arg1);
     for (; p != 0; p = (void **)*p) {
         u8 *q = (u8 *)p;
         u8 *t = *(u8 **)(q + 0x74);
@@ -1220,21 +1220,21 @@ void fn_8015DD80(void *arg0, s32 arg1) {
             *(s32 *)(q + 0x10) = *(s32 *)(t + 0xC);
             *(s32 *)(q + 0xC) = *(s32 *)(*(u8 **)(q + 0x74) + 0xA4);
         }
-        fn_8013D77C();
-        fn_8013D7D8((void *)p);
+        HSD_StateAssignTev();
+        HSD_SetupTevStage((void *)p);
     }
 }
 
-extern s32 fn_80161278(s32);
-extern s32 fn_80161308(Hold3 *);
-extern s32 fn_8015CFF8(void *, void *);
-extern void fn_8015D458(void *, void *, s32 *, s32 *);
-extern s32 fn_8015E598(void *, void *);
-extern void fn_8015EB6C(s32, u8 *, u8 **, u8 *);
+extern s32 HSD_TExpSimplify(s32);
+extern s32 HSD_TExpSimplify2(Hold3 *);
+extern s32 TExpAssignReg(void *, void *);
+extern void TExp2TevDesc(void *, void *, s32 *, s32 *);
+extern s32 HSD_TExpMakeDag(void *, void *);
+extern void HSD_TExpSchedule(s32, u8 *, u8 **, u8 *);
 extern s32 lbl_801FF38C;
 extern u8 lbl_801A7AA4[];
 typedef struct F15DDEC_A { s32 w[0x140]; } F15DDEC_A;
-s32 fn_8015DDEC(void *arg0, void *arg1, void *arg2) {
+s32 HSD_TExpCompile(void *arg0, void *arg1, void *arg2) {
     u8 sp59C[0x2C];
     void *sp51C[32];
     F15DDEC_A sp1C;
@@ -1242,8 +1242,8 @@ s32 fn_8015DDEC(void *arg0, void *arg1, void *arg2) {
     void *node;
     s32 sp14 = 1;
     s32 sp18 = 1;
-    if (arg1 == NULL) fn_801615F4(&lbl_801FF370, 0x650, &lbl_801FF38C);
-    if (arg2 == NULL) fn_801615F4(&lbl_801FF370, 0x651, lbl_801A77C8);
+    if (arg1 == NULL) __assert(&lbl_801FF370, 0x650, &lbl_801FF38C);
+    if (arg2 == NULL) __assert(&lbl_801FF370, 0x651, lbl_801A77C8);
     memset(sp59C, 0, 0x2C);
     if (arg0 == NULL) k = 0;
     else if ((u32)arg0 == -1) k = 2;
@@ -1261,33 +1261,33 @@ s32 fn_8015DDEC(void *arg0, void *arg1, void *arg2) {
     case 1: *(s32 *)((u8 *)arg0 + 0x14) += 1; break;
     case 4: ((u8 *)arg0)[0x10] += 1; break;
     }
-    fn_80161278((s32)arg0);
-    n = fn_8015E598(arg0, &sp1C);
-    fn_8015EB6C(n, (u8 *)&sp1C, (u8 **)sp51C, sp59C);
+    HSD_TExpSimplify((s32)arg0);
+    n = HSD_TExpMakeDag(arg0, &sp1C);
+    HSD_TExpSchedule(n, (u8 *)&sp1C, (u8 **)sp51C, sp59C);
     for (i = 0; i < n; i++) {
-        if (fn_8015CFF8(sp51C[i], sp59C) < 0) fn_801615F4(&lbl_801FF370, 0x671, lbl_801A7AA4);
+        if (TExpAssignReg(sp51C[i], sp59C) < 0) __assert(&lbl_801FF370, 0x671, lbl_801A7AA4);
     }
-    for (i = n - 1; i >= 0; i--) fn_80161308(sp51C[i]);
-    n = fn_8015E598(arg0, &sp1C);
-    fn_8015EB6C(n, (u8 *)&sp1C, (u8 **)sp51C, sp59C);
+    for (i = n - 1; i >= 0; i--) HSD_TExpSimplify2(sp51C[i]);
+    n = HSD_TExpMakeDag(arg0, &sp1C);
+    HSD_TExpSchedule(n, (u8 *)&sp1C, (u8 **)sp51C, sp59C);
     *(void **)arg1 = NULL;
     for (i = 0; i < n; i++) {
-        node = (void *)fn_8015ACF0(0x78);
-        *(s32 *)((u8 *)node + 8) = fn_8013D9F8(i);
-        fn_8015D458(sp51C[n - i - 1], node, &sp14, &sp18);
+        node = (void *)hsdAllocMemPiece(0x78);
+        *(s32 *)((u8 *)node + 8) = HSD_Index2TevStage(i);
+        TExp2TevDesc(sp51C[n - i - 1], node, &sp14, &sp18);
         *(void **)node = *(void **)arg1;
         *(void **)arg1 = node;
     }
-    *(void **)arg2 = fn_8015B710(*(void **)arg2, 1, 1);
-    *(void **)arg2 = fn_8015B710(*(void **)arg2, 4, 0);
+    *(void **)arg2 = HSD_TExpFreeList(*(void **)arg2, 1, 1);
+    *(void **)arg2 = HSD_TExpFreeList(*(void **)arg2, 4, 0);
     return n;
 }
 
-void fn_8015E090(void *p) {
-    extern void fn_8015AEB4(void *, s32);
+void HSD_TExpFreeTevDesc(void *p) {
+    extern void hsdFreeMemPiece(void *, s32);
     while (p != NULL) {
         void *next = *(void **)p;
-        fn_8015AEB4(p, 0x78);
+        hsdFreeMemPiece(p, 0x78);
         p = next;
     }
 }

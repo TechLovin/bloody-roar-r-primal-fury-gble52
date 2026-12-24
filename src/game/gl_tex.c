@@ -3,7 +3,7 @@
 
 extern s32 fn_80008924(const char *, ...);
 extern void PSMTXIdentity(void *);
-extern void fn_801615F4(void *, int, void *);
+extern void __assert(void *, int, void *);
 s32 fn_80008924(const char *fmt, ...);
 void fn_8001AD14(u8 *);
 void PSMTXIdentity(void *);
@@ -63,10 +63,10 @@ void fn_8001A908(u32 **arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4) {
     extern void GXLoadPosMtxImm();
     extern void GXSetCurrentMtx();
     extern void GXLoadTexMtxImm();
-    extern void fn_8013D240();
-    extern void fn_8014428C();
-    extern void *fn_80145108();
-    extern void fn_801615F4();
+    extern void HSD_StateInvalidate();
+    extern void HSD_CObjGetViewingMtx();
+    extern void *HSD_CObjGetCurrent();
+    extern void __assert();
     extern f32 lbl_8017C480[];
     extern s32 lbl_801FD9E0;
     extern char lbl_801FD9E8[];
@@ -89,7 +89,7 @@ void fn_8001A908(u32 **arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4) {
     t[7] = lbl_80200320;
     DCFlushRange(t, 0x20);
     GXInvalidateVtxCache();
-    fn_8014428C(fn_80145108(), sp84);
+    HSD_CObjGetViewingMtx(HSD_CObjGetCurrent(), sp84);
     GXLoadPosMtxImm(sp84, 0);
     GXSetCurrentMtx(0);
     GXSetCullMode(0);
@@ -126,14 +126,14 @@ void fn_8001A908(u32 **arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4) {
         GXInitTexObjCI(sp58, o[6 + arg2], (u16)o[3], (u16)o[4], o[1], 0, 0, 0, 0);
     } else if (o[1] != 14) {
 bad:
-        fn_801615F4((char *)t + 0x2D0, 0x14A, lbl_801FD9E8);
+        __assert((char *)t + 0x2D0, 0x14A, lbl_801FD9E8);
     } else {
 small:
         GXInitTexObj(sp58, o[6 + arg2], (u16)o[3], (u16)o[4], 0, 0, 0);
     }
     GXLoadTexObj(sp58, 0);
     GXCallDisplayList((char *)t + 0x40, 0x20);
-    fn_8013D240(-1);
+    HSD_StateInvalidate(-1);
 }
 
 void fn_8001AD14(u8 *arg0) {
@@ -141,7 +141,7 @@ void fn_8001AD14(u8 *arg0) {
     if (arg0 != NULL) {
         for (i = 0; i < 2; i++) {
             if (*(u32 *)(arg0 + 0x110 + i * 4) != 0) {
-                fn_80157D6C(*(u32 *)(arg0 + 0x110 + i * 4));
+                HSD_ShadowRemove(*(u32 *)(arg0 + 0x110 + i * 4));
             }
         }
     }

@@ -3,7 +3,7 @@
 
 typedef struct E800410A0 { s16 w[6]; } E800410A0;
 typedef struct C800410A0 { u8 pad0[0x10]; s16 f10; u8 pad1[0x22]; s16 idx; u8 pad2[0x18]; s32 f50; u8 pad3[0x58]; E800410A0 e[1]; } C800410A0;
-extern u32 fn_80159278();
+extern u32 HSD_Rand();
 
 #define FN_CP(d, s, n) do { u32 _n = (n); void *_s = (s); memcpy((d), _s, _n); } while (0)
 
@@ -901,7 +901,7 @@ void fn_8003FD24(s32 arg0, s32 arg1) {
 
 extern s32 fn_8003F258(s32, s32);
 extern s32 fn_8003EAFC(s32, s32);
-extern u32 fn_80159278();
+extern u32 HSD_Rand();
 extern s16 lbl_8017F0F4[16];
 void fn_80040E70();
 void fn_8003FE3C(s32 arg0, s32 arg1) {
@@ -1384,13 +1384,13 @@ void fn_80040D18(void *arg) {
     }
 }
 
-extern u32 fn_80159278();
+extern u32 HSD_Rand();
 void fn_80040E70(s16 *arg0, s32 arg1) {
     s16 *p = arg0;
     s32 i;
     s32 pad[2];
     for (i = 0; i < arg1 - 1; i++) {
-        s32 r = i + (((s32)fn_80159278() >> 8) % (arg1 - i));
+        s32 r = i + (((s32)HSD_Rand() >> 8) % (arg1 - i));
         s16 t = *p;
         s16 *q = arg0 + r;
         *p = *q;

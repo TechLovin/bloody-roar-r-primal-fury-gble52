@@ -1,29 +1,29 @@
 /* 0x80156E5C-0x80157650. File name from an assert. */
 #include "common.h"
 
-extern void fn_801615F4(void *, int, void *);
-extern void fn_801615F4(void *, int, void *);
-extern void fn_8016164C(void *, s32, void *);
-extern void fn_801615F4(void *, int, void *);
-extern void fn_801572BC(u8 *a, u8 *b);
-void fn_801615F4(void *, int, void *);
+extern void __assert(void *, int, void *);
+extern void __assert(void *, int, void *);
+extern void HSD_Panic(void *, s32, void *);
+extern void __assert(void *, int, void *);
+extern void HSD_FogAdjInit(u8 *a, u8 *b);
+void __assert(void *, int, void *);
 extern void *memcpy(void *, const void *, u32);
-extern void fn_8016164C(void *, s32, void *);
-void fn_8013F8EC(void *);
+extern void HSD_Panic(void *, s32, void *);
+void HSD_AObjRemove(void *);
 typedef struct Obj8013F8EC {
     char pad[0x14];
     void *unk14;
     void *unk18;
 } Obj8013F8EC;
-void fn_8015A960(void *, void *, void *, void *, int, int);
-void fn_8013F8EC(void *);
-void fn_8013F8EC(void *);
-void fn_8013F8EC();
-void fn_8013F8EC(Obj8013F8EC *arg0);
-f32 fn_80144ED4(void *arg0);
-f32 fn_80144EFC(void *arg0);
-s32 fn_80145108(void);
-void fn_80156E5C(u8 *o) {
+void hsdInitClassInfo(void *, void *, void *, void *, int, int);
+void HSD_AObjRemove(void *);
+void HSD_AObjRemove(void *);
+void HSD_AObjRemove();
+void HSD_AObjRemove(Obj8013F8EC *arg0);
+f32 HSD_CObjGetNear(void *arg0);
+f32 HSD_CObjGetFar(void *arg0);
+s32 HSD_CObjGetCurrent(void);
+void HSD_FogSet(u8 *o) {
     extern s32 lbl_80201D80;
     extern f32 lbl_80201D84;
     extern f32 lbl_80201D88;
@@ -37,7 +37,7 @@ void fn_80156E5C(u8 *o) {
     extern void GXSetFogRangeAdj(u8, u16, void *);
     extern void GXGetProjectionv(f32 *);
     extern void GXGetViewportv(f32 *);
-    extern void fn_8016164C(void *, s32, void *);
+    extern void HSD_Panic(void *, s32, void *);
     extern s32 fn_80157338(void *);
     u8 sp88[0x18];
     f32 sp70[4];
@@ -59,14 +59,14 @@ void fn_80156E5C(u8 *o) {
         GXSetFog(0, &sp10, lbl_80201D84, lbl_80201D84, lbl_80201D84, lbl_80201D84);
         return;
     }
-    g = fn_80145108();
+    g = HSD_CObjGetCurrent();
     if (g == 0) {
-        fn_8016164C(&lbl_801FF2C0, 0x4F, lbl_801A6FF4);
+        HSD_Panic(&lbl_801FF2C0, 0x4F, lbl_801A6FF4);
     }
     pC = &spC;
     spC = *(s32 *)(o + 0x18);
-    f0 = fn_80144EFC((void *)g);
-    GXSetFog(*(s32 *)(o + 8), pC, *(f32 *)(o + 0x10), *(f32 *)(o + 0x14), fn_80144ED4((void *)g), f0);
+    f0 = HSD_CObjGetFar((void *)g);
+    GXSetFog(*(s32 *)(o + 8), pC, *(f32 *)(o + 0x10), *(f32 *)(o + 0x14), HSD_CObjGetNear((void *)g), f0);
     c = o != NULL ? *(u8 **)(o + (s32)0xC) : NULL;
     flags = fn_80157338(c);
     if (c != NULL && (flags & 7)) {
@@ -113,29 +113,29 @@ void fn_80156E5C(u8 *o) {
     GXSetFogRangeAdj(0, 0, NULL);
 }
 
-void *fn_8015711C(void *arg0) {
+void *HSD_FogLoadDesc(void *arg0) {
     extern char lbl_801A6F78[];
     extern char lbl_801FF2C0;
     extern char lbl_801FF2C8;
-    extern void *fn_8015B08C();
-    extern void *fn_8015723C(void *);
-    extern void fn_801571B0(void *, void *);
+    extern void *hsdNew();
+    extern void *HSD_FogAdjLoadDesc(void *);
+    extern void HSD_FogInit(void *, void *);
     s32 pad[2];
-    void *p = fn_8015B08C(lbl_801A6F78);
+    void *p = hsdNew(lbl_801A6F78);
     if (p == NULL) {
-        fn_801615F4(&lbl_801FF2C0, 0x98, &lbl_801FF2C8);
+        __assert(&lbl_801FF2C0, 0x98, &lbl_801FF2C8);
     }
     if (p == NULL) {
-        fn_801615F4(&lbl_801FF2C0, 0xA5, &lbl_801FF2C8);
+        __assert(&lbl_801FF2C0, 0xA5, &lbl_801FF2C8);
     }
-    fn_801571B0(p, arg0);
+    HSD_FogInit(p, arg0);
     if (*(void **)((u8 *)arg0 + 4) != NULL) {
-        *(void **)((u8 *)p + 0xC) = fn_8015723C(*(void **)((u8 *)arg0 + 4));
+        *(void **)((u8 *)p + 0xC) = HSD_FogAdjLoadDesc(*(void **)((u8 *)arg0 + 4));
     }
     return p;
 }
 
-void fn_801571B0(void *a, void *b) {
+void HSD_FogInit(void *a, void *b) {
     extern void GXGetViewportv(void *);
     u8 *d = a;
     u8 *s = b;
@@ -159,23 +159,23 @@ void fn_801571B0(void *a, void *b) {
     }
 }
 
-void *fn_8015723C(void *arg0) {
+void *HSD_FogAdjLoadDesc(void *arg0) {
     extern u8 lbl_801A6FB8[];
     extern char lbl_801FF2C0;
     extern char lbl_801FF2CC;
     s32 pad[2];
-    void *p = (void *)fn_8015B08C(lbl_801A6FB8);
+    void *p = (void *)hsdNew(lbl_801A6FB8);
     if (p == NULL) {
-        fn_801615F4(&lbl_801FF2C0, 0xE2, &lbl_801FF2CC);
+        __assert(&lbl_801FF2C0, 0xE2, &lbl_801FF2CC);
     }
     if (p == NULL) {
-        fn_801615F4(&lbl_801FF2C0, 0xF2, &lbl_801FF2CC);
+        __assert(&lbl_801FF2C0, 0xF2, &lbl_801FF2CC);
     }
-    fn_801572BC(p, arg0);
+    HSD_FogAdjInit(p, arg0);
     return p;
 }
 
-void fn_801572BC(u8 *a, u8 *b) {
+void HSD_FogAdjInit(u8 *a, u8 *b) {
     if (a != NULL) {
         if (b != NULL) {
             *(s32 *)(a + 8) = *(s32 *)b;
@@ -198,7 +198,7 @@ s32 fn_80157338(void *arg0) {
     return 0;
 }
 
-void fn_80157350(u8 *p, u32 id, f32 *v) {
+void FogUpdateFunc(u8 *p, u32 id, f32 *v) {
     extern f32 lbl_80201DA0;
     if (p != NULL) {
         switch (id) {
@@ -254,8 +254,8 @@ void fn_80157350(u8 *p, u32 id, f32 *v) {
     }
 }
 
-void fn_801574D4(void *arg0) {
-    M2C_UNK fn_8013F8EC(s32);
+void FogRelease(void *arg0) {
+    M2C_UNK HSD_AObjRemove(s32);
     extern char lbl_801A6F78[];
     void *self = arg0;
     s32 var_r0;
@@ -282,24 +282,24 @@ void fn_801574D4(void *arg0) {
             M2C_FIELD(temp_r4_3, M2C_UNK (**)(void *, void *), 0x34)(temp_r30, temp_r4_3);
         }
     }
-    fn_8013F8EC(M2C_FIELD(self, s32 *, 0x1C));
+    HSD_AObjRemove(M2C_FIELD(self, s32 *, 0x1C));
     M2C_FIELD(M2C_FIELD(lbl_801A6F78, void **, 0x14), M2C_UNK (**)(void *, void *), 0x30)(self, M2C_FIELD(lbl_801A6F78, void **, 0x14));
 }
 
-void fn_801575A8(void) {
+void FogInfoInit(void) {
     extern char lbl_801A6F78[];
     extern char lbl_801A71B0[];
     extern char lbl_801FF2D0[4];
-    void fn_8015A960(void *, void *, void *, void *, int, int);
-    void fn_80157350(void *);
-    fn_8015A960(lbl_801A6F78, lbl_801A71B0, lbl_801A6F78 + 0xF4, lbl_801FF2D0, 0x40, 0x20);
-    *(void **)(lbl_801A6F78 + 0x30) = fn_801574D4;
-    *(void **)(lbl_801A6F78 + 0x3C) = fn_80157350;
+    void hsdInitClassInfo(void *, void *, void *, void *, int, int);
+    void FogUpdateFunc(void *);
+    hsdInitClassInfo(lbl_801A6F78, lbl_801A71B0, lbl_801A6F78 + 0xF4, lbl_801FF2D0, 0x40, 0x20);
+    *(void **)(lbl_801A6F78 + 0x30) = FogRelease;
+    *(void **)(lbl_801A6F78 + 0x3C) = FogUpdateFunc;
 }
 
-void fn_8015760C(void) {
+void FogAdjInfoInit(void) {
     extern char lbl_801A6F78[];
     extern char lbl_801A71B0[];
-    void fn_8015A960(void *, void *, void *, void *, int, int);
-    fn_8015A960(lbl_801A6F78 + 0x40, lbl_801A71B0, lbl_801A6F78 + 0xF4, lbl_801A6F78 + 0x10C, 0x3C, 0x54);
+    void hsdInitClassInfo(void *, void *, void *, void *, int, int);
+    hsdInitClassInfo(lbl_801A6F78 + 0x40, lbl_801A71B0, lbl_801A6F78 + 0xF4, lbl_801A6F78 + 0x10C, 0x3C, 0x54);
 }

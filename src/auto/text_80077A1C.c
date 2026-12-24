@@ -65,8 +65,8 @@ u32 *fn_80078884(void *arg0, u8 *arg1, u32 *arg2) {
     u8 *fn_8000F478(u32 *, u32);
     u32 *fn_8006CC18(void *, u8 *, s32 **, u32 *);
     u32 *fn_8006CDC0(void *, u8 *, s32 **, void ***, u32 *);
-    void *fn_80145108(void);
-    void fn_801654D4(s32, void *, s32, s32, s32);
+    void *HSD_CObjGetCurrent(void);
+    void psInitDataBank(s32, void *, s32, s32, s32);
     void fn_80165D98(void);
     void fn_8016A2A4(void);
     void fn_8016C370(void *);
@@ -100,13 +100,13 @@ u32 *fn_80078884(void *arg0, u8 *arg1, u32 *arg2) {
     case 1:
         arg2 = fn_8006CDC0(arg0, arg1, &sp18, &sp14, arg2);
         q = (s32 *)*sp14;
-        fn_801654D4(*sp18, (void *)q[0], q[1], q[2], 0);
+        psInitDataBank(*sp18, (void *)q[0], q[1], q[2], 0);
         break;
     case 2:
         arg2 = fn_8006CC18(arg0, arg1, &sp18, arg2);
         q = (s32 *)*sp18;
         o = (void *)q[0];
-        fn_801654D4(*(u16 *)((u8 *)o + 2), o, q[1], q[2], 0);
+        psInitDataBank(*(u16 *)((u8 *)o + 2), o, q[1], q[2], 0);
         break;
     case 3:
         fn_80165D98();
@@ -116,7 +116,7 @@ u32 *fn_80078884(void *arg0, u8 *arg1, u32 *arg2) {
     case 4:
         if (arg2[1] != 0) {
             o = fn_80007870(lbl_801A8760, 0x8C);
-            memcpy(o, fn_80145108(), 0x8C);
+            memcpy(o, HSD_CObjGetCurrent(), 0x8C);
             memset(o, 0, 8);
             *(s32 *)((u8 *)o + 0x84) = 0;
             fn_8016C370(o);

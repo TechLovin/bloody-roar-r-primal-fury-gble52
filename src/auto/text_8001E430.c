@@ -1,7 +1,7 @@
 /* 0x8001E430-0x80022F58. Original file name unknown; boundaries from constant pools. */
 #include "common.h"
 
-extern u32 fn_80159278();
+extern u32 HSD_Rand();
 
 #define F5A4(t, o) (*(t *)(a + (o)))
 
@@ -1609,7 +1609,7 @@ void fn_80022CF8(u8 *arg0, s32 unused) {
 void *fn_80022DCC(s32 *arg0) {
     extern void fn_80036D40(void *, s32, s32, s32, s32, void *);
     extern void *fn_8006C780(void *, s32, s32);
-    extern u32 fn_80159278();
+    extern u32 HSD_Rand();
     extern char lbl_801FDE88;
     f64 sp10[0x20];
     s32 *p;
@@ -1626,7 +1626,7 @@ void *fn_80022DCC(s32 *arg0) {
         }
         ((s32 *)p[6])[0x1A] = (s32)arg0;
         arg0[0xF] = ((s32 *)p[6])[0x14];
-        ((s32 *)arg0[0xF])[4] = (s32)fn_80159278() >> 8;
+        ((s32 *)arg0[0xF])[4] = (s32)HSD_Rand() >> 8;
     }
     if (arg0[4] != 0) {
         arg0[0] |= 2;

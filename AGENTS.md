@@ -17,6 +17,7 @@ Rules and lessons come from the finished Gauntlet Dark Legacy project (`../gaunt
 | I7 | One logical change per commit. For a name, the message states the evidence. |
 | I8 | Do not commit `.decomp.wtf.json`, `.decomp-wtf/` or any agent configuration (they hold local paths and tokens). |
 | I9 | Matching is the goal, plausible source is the tiebreaker: between two forms that match, keep the one a programmer would have written. |
+| I10 | **Name what is known.** When the original name of a file or function is known, use it, for every file you touch, and update decomp.wtf's database as soon as it is safe (P14). The user asked for this on 2026-12-24. Known means: an assert string, code identical to a library whose source is public, or callers and callees that leave one candidate. Address names (`hsd_80391AC8`) and `_Unk` names from other projects are not original names. |
 
 ## 1. Before you edit: is the fleet running?
 
@@ -45,26 +46,28 @@ decomp.wtf helper agents edit `src/` and commit straight to `main`, often severa
 |---|---|---|---|
 | `0x80006680–0x800EBEF4` | game (Hudson/Eighting), 72 units listed in `docs/game_files.tsv`; `main` is at `0x8005A7A4` | GC/1.2.5 | same epilogue mix as GDL's 1.2.5 game code (80% / 20%); assert strings name eight of the files (§5 S3) |
 | `0x800EBEF4–0x800F06AC` | Metrowerks runtime and MSL: `src/Runtime*`, `src/MSL` | GC/1.2.5, `cflags_runtime` | functions identical to GDL's |
-| `0x800F06AC–0x800F10D0` | MSL float math: `powf` and tables (`GUESS`), `src/auto/text_800F06AC.c` | GC/1.2.5 | between `trigf.c` and MetroTRK |
+| `0x800F06AC–0x800F10D0` | MSL float math: `src/MSL/math.c` (`powf`, `logf`, `expf`; the file name is a `GUESS`) | GC/1.2.5 | `logf` identical to Melee's; `powf` and `expf` by their callers |
 | `0x800F10D0–0x800F5998` | MetroTRK: `src/TRK_MINNOW_DOLPHIN` | GC/1.1p1, `cflags_trk` | functions identical to GDL's |
-| `0x800F5998–0x8011E9C0` | Dolphin SDK: `src/dolphin`. No AX found | GC/1.2.5n, `cflags_dolphin` (`-fp_contract off`); SI/EXI `cflags_inline1` | functions identical to GDL's; `GXPixel.c` and `mtx.c` need `-fp_contract off`, nothing needs it on |
-| `0x801125C4–0x80116B30` | 66 functions inside the SDK range, not identified: `src/auto/text_801125C4.c` | GC/1.2.5n | most improved or matched with this version |
-| `0x8011EB90–0x801391C8` | sound driver, probably MusyX (`GUESS`) | GC/1.2.5, `cflags_sound` (`-Cpp_exceptions on`) | every framed function has an `extab` entry; with the flag 130+ units link byte for byte, without it none that has `extab` does |
+| `0x800F5998–0x8011E9C0` | Dolphin SDK: `src/dolphin`. No AX found | GC/1.2.5n, `cflags_dolphin` (`-fp_contract off`); SI/EXI `cflags_inline1` | functions identical to GDL's or to the SDK source in doldecomp/melee; `GXPixel.c` and `mtx.c` need `-fp_contract off`, nothing needs it on |
+| `0x801125C4–0x80116B30` | SDK host I/O: `dolphin/hio/hio.c`, `dolphin/mcc/mcc.c`, `dolphin/mcc/fio.c` | GC/1.2.5n | 65 of 66 functions identical to the source in doldecomp/melee |
+| `0x8011E9C0–0x801391C8` | MusyX sound library, version 1.5.0 or a little older: 25 files in `src/musyx/runtime` | GC/1.2.5, `cflags_sound` (`-Cpp_exceptions on`) | 254 of 324 functions identical to the public source (github.com/AxioDL/musyx, CC0) compiled as 1.5.0; newer versions match far fewer |
 | `0x801391C8–0x801710F0` | HAL sysdolphin (`HSD_*`), as in Super Smash Bros. Melee: 54 units listed in `docs/sysdolphin_files.tsv` | GC/1.2.5 | assert file names (`jobj.c`, `gobjproc.c`, ...); nine units link byte for byte with it, mixed epilogues rule out 1.2.5n |
 | `0x801710F0–0x8017882C` | video decoder, probably HVQM4 (`GUESS`): `src/auto/text_801710F0.c` | GC/1.2.5 likely | bit readers, own `.bss`, no sysdolphin calls; only `exhvqm4read.c` calls it |
 
 `configure.py` has one library per row above; the game and sysdolphin units share the `game` library (GC/1.2.5, `cflags_base`).
 
-`docs/library_functions.tsv` maps 1,152 functions to library names and files. Column `evidence`:
-- `code`: same instructions as a matched GDL function, relocations ignored. These are imported now.
-- `size-run`: part of a run of at least 3 functions with the same sizes, in the same order, as Melee's sysdolphin. A candidate only; check the body before renaming (I5).
+`docs/library_functions.tsv` maps 1,674 functions to library names and files. Column `evidence`:
+- `code`: same instructions as the library's source compiled with this project's compiler, relocations ignored (GDL, doldecomp/melee or MusyX). Where several functions share the same instructions, the position in the file or the callees decided.
+- `near`: at least 90% the same instructions, at the same position in the same file.
+- `context`: less alike, or no compiled source to compare; named by callers, callees, assert lines or position. Check these first if something looks wrong.
+All are applied in `symbols.txt` and the source. Functions the libraries' public sources know only by address keep `fn_`. The code itself comes from GDL (SDK, MSL, runtime, MetroTRK) or was written here; none was copied from Melee or MusyX.
 
 Where an assert string names a function's file, it agrees with the table in 113 of 114 cases. The exception: `0x800C5158` is GDL's `UnpackTexPalette` (`gc/texPalette.c`), but here it was compiled as part of `mc_main.c`.
 
 ## 4. Matching
 
 ### 4.1 Before writing C
-1. Look the address up in `docs/library_functions.tsv`. If it is `code`, it is already imported at `src/<library_file>`; do not re-derive it.
+1. Look the address up in `docs/library_functions.tsv`. For the SDK, MSL and runtime it is already imported at `src/<library_file>`. For MusyX, read the public source of that function first; it is CC0. For sysdolphin, use Melee's as a reference only (§5).
 2. Compilers and flags are set per range (§3). Do not add `scheduling` or `peephole` pragmas to imitate another compiler: on SDK functions they now make matches worse. Delete old ones first when you take a function.
 3. Read the notes on the function and its callers (decomp MCP `search_notes`). The same finding often applies to neighbours.
 
@@ -101,7 +104,7 @@ After about four compiles without improvement, release the function with a note:
 | ID | Task | Done when |
 |---|---|---|
 | S1 | Library compilers | done 2026-12-24 for runtime, MSL, MetroTRK, SDK, sound driver and sysdolphin; open: the video decoder |
-| S2 | Import libraries | done 2026-12-24 for all `code` rows. Open: the units in `src/auto/` between `0x800EBEF4` and `0x8011EB90` (below) |
+| S2 | Import libraries | done 2026-12-24 for GDL's functions; every library file has its name. Open: the leftovers below, and replacing unmatched MusyX functions with the public source |
 | S3 | Split the game and sysdolphin | done 2026-12-24 as far as the evidence goes (below) |
 | S4 | Leave `src/auto/` | every unit has a path from §6 |
 
@@ -111,16 +114,15 @@ After about four compiles without improvement, release the function with a note:
 
 | Unit | What it is |
 |---|---|
-| `text_800EF3C4`, `text_800EFEBC` | `__ieee754_pow` (99.6%), `pow` |
-| `text_800F8EF4`, `text_800F91F4` | with `dolphin/os/OSFont.c` they are one file, `OSFont.c` (`0x800F8EF4–0x800F9EAC`) |
-| `text_800FA72C` | `OSMessage.c`; only `OSInitMessageQueue` is left (99.5%) |
-| `text_8011A428`, `text_8011AD30` | the start of `GXLighting.c` and `GXTexture.c`; matched and linked, still with raw offsets |
-| `text_8011D704` | `GXStubs.c` (`__GXSetRange`) and `GXDisplayList.c` |
+| `MSL/e_pow.c` | `__ieee754_pow`, 99.6% |
+| `dolphin/os/OSFont.c`, `dolphin/os/OSMessage.c`, `dolphin/gx/GXDisplayList.c` | whole files now; a few functions left in each |
+| `dolphin/gx/GXLight.c`, `dolphin/gx/GXTexture.c` | whole and linked; their first functions still use raw offsets |
+| `dolphin/mcc/mcc.c`, `dolphin/mcc/fio.c` | written for this game, not imported |
 | in imported files | `DBQueryData`, `OSCheckActiveThreads`, `VIGetNextField`, `PSVECDistance`, `__GXSaveCPUFifoAux`, `GXSetTexCopyDst`, `GXProject`: written for this game, 91–99.99% |
 
 To link a finished unit: `Matching` in `configure.py`, then `ninja` must print `OK`. An imported file may hold functions this game lacks; the linker drops them.
 
-**Sound driver boundaries.** Units that load the same `.sdata2` constant belong to one file, for example `text_8012DEF4`/`8012E234`, `8012E324`/`8012E614`, `80132C10`/`80132CD4`/`801330B0`. Those units match but cannot link until they are merged and given their `.sdata2` range.
+**Sound library.** The ~150 pieces are merged into MusyX's 25 files (`synth_ac.c`, `synth_adsr.c`, `seq_api.c`, `snd_init.c` and `hw_memory.c` link). A linked piece inside a file that is not finished counts as unlinked now, so linked code went from 12.9% to 11.2%; no function got worse. To link a file, write its constants as literals and give it its `.sdata2` range (`synth_adsr.c` shows how). Conflicting `extern` types were moved into the functions; one shared struct per object should replace them. Five functions carry `#pragma auto_inline off`, with the reason.
 
 **S3 result, game.** `text_80006680.c` became 72 units. The constant pools require at least 71 boundaries and nothing contradicts them. `docs/game_files.tsv` has one row per unit; `start_choices` is how many start positions the evidence allows (1 = exact, `earliest_start`/`latest_start` give the range). Only 7 of the 71 starts are exact; the others were placed where the fewest shared variables and local calls cross.
 - Move a boundary, or split further, when new evidence says so: change `splits.txt` (with its `.sdata2` range), the source and the table together. A unit may still hold more than one original file.
@@ -129,8 +131,8 @@ To link a finished unit: `Matching` in `configure.py`, then `ninja` must print `
 - `#pragma X reset` undoes only the last setting of X, not all of them. Settings leaked through the old file this way; removing them raised 91 functions.
 - `fn_80023E8C` is inlined into another unit (`text_8003D61C.c` has a copy, marked `GUESS`), so it probably came from a header.
 
-**S3 result, sysdolphin.** `text_801391C8.c` became 55 units (`docs/sysdolphin_files.tsv`): 39 named by asserts, 10 by function sizes that match Melee's (marked `GUESS` in the file), 6 unnamed. The names and the constant pools are independent and never contradict each other. Of the 54 starts, 26 are exact and the rest have 2 to 9 choices, except three with `content` evidence only, placed by what the code does: `0x8016155C` (assert and panic code), `0x801616E4` and `0x801710F0`.
-- Library names in `library_functions.tsv` are not applied to the functions yet. Renaming them needs P14.
+**S3 result, sysdolphin.** `text_801391C8.c` became 55 units (`docs/sysdolphin_files.tsv`): 39 named by asserts, 11 by functions identical to Melee's in the file of that name, `gobj.c` by a `GUESS`, 4 unnamed. Every function that is identical to exactly one Melee function sits in the file Melee has it in; this moved four boundaries (`cobj.c`, `pobj.c`, `rumble.c`, `gobjobject.c`), each within its allowed range. The names and the constant pools are independent and never contradict each other. Of the 54 starts, 26 are exact and the rest have 2 to 9 choices, except three with `content` evidence only, placed by what the code does: `0x8016155C` (`debug.c`), `0x801616E4` and `0x801710F0`.
+- 611 functions carry Melee's names. The `gobj*` files are the weakest part: some names there may be the Melee project's own. 80391xxx-style names were not used.
 
 **S3 evidence for boundaries**, strongest first:
 1. Assert file names (`__FILE__`) and the functions using them. Game: `gl_tex.c`, `gl_shad.c` (`0x8001AF94`), `ochi_put.c`, `d_put.c` (`0x800A497C`), `mc_main.c` (`0x800C5158`), `saho_par.c`, `eft_main.c` (`0x800C9E4C`), `exhvqm4read.c` (`0x800EB2C0`). sysdolphin has 40.
@@ -147,6 +149,7 @@ sysdolphin source: doldecomp/melee publishes matching source for this library, b
 |---|---|
 | `src/game/<file>.c` | game files under their original names where asserts give them, else a descriptive name marked `GUESS` |
 | `src/sysdolphin/baselib/` | HAL sysdolphin, original file names |
+| `src/musyx/runtime/` | MusyX, original file names |
 | `src/dolphin/`, `src/MSL/`, `src/Runtime*/`, `src/TRK_MINNOW_DOLPHIN/` | libraries, same paths as GDL |
 | `include/<same path>.h` | one header per game file: prototypes, sized globals, its own structs |
 | `include/dolphin/`, `include/*.h` | SDK and C library headers, from GDL |
@@ -171,7 +174,8 @@ Headers from the start: GDL had to remove 4,987 pasted `extern` lines, and this 
 | P11 | MWCC ignores unknown `-opt` options silently | show that removing a flag changes the object |
 | P12 | Equal size is not identity | check body and callers before naming |
 | P13 | wibo opens files case-insensitively | after a case-only rename, delete the old object |
-| P14 | Renaming a function in `symbols.txt` leaves its old row in decomp.wtf's database (status `nosource`, same `vram`) if it has attempts, so "Check again" shows too many functions. Moving it to another file does not | with no claims open: back up `~/Decomp/.decomp/decomp.db`, then in one transaction move `attempts`, `notes` and the attempt count to the row with the new name and delete the old row. Done 2026-12-24 for 692 rows; the total must equal the report's |
+| P14 | decomp.wtf matches its rows by unit and symbol. A function renamed in `symbols.txt` gets a new row and its old row stays as `nosource` if it has attempts, so "Check again" shows too many functions | right after a rename lands and builds, before "Check again": agents stopped, no claims, back up `~/Decomp/.decomp/decomp.db` under a new name, then in one transaction update `name`, `unit`, `meta.symbol`, `meta.source` and the names inside `best_source`/`matched_source` of the existing rows, found by `vram`. Check that rows equal the report's functions and that attempts and notes are unchanged. Done 2026-12-24 for 1,015 names. If the duplicates already exist, move `attempts`, `notes` and the attempt count to the new row and delete the old one (692 rows, same day) |
+| P15 | A file in the wrong library of `configure.py` still builds, with another compiler: `mtlr`/`addi r1` order changes in every framed function | after moving a file, check its library |
 
 ## 8. Measurement
 
@@ -185,7 +189,7 @@ grep -rhoE '\blbl_[0-9A-F]{8}\b' src | sort -u | wc -l
 grep -rn GUESS src | wc -l
 ls src/auto | wc -l
 ```
-After both splits, 2026-12-24: 10,405 externs (each new unit repeats the ones it needs), 1,709 pragma lines by the command above (1,214 of them came with the MetroTRK source), 1,734 `M2C_*` uses, 17 `GUESS`, 358 units in `src/auto`; 2,987 of 3,938 functions and 41.1% of code matched, 12.9% linked (299 of 564 units). Left: 609 game functions, 195 sysdolphin and later, 101 sound driver, 46 in the library range.
+After the renames, 2026-12-24: 10,528 externs, 1,871 pragma lines by the command above (1,214 of them came with the MetroTRK source), 1,717 `M2C_*` uses, 68 units in `src/auto`; 2,987 of 3,938 functions and 41.1% of code matched, 11.2% linked (135 of 315 units). Left: 609 game functions, 195 sysdolphin and later, 102 sound, 45 in the library range.
 
 ## 9. After 100%
 

@@ -1,10 +1,10 @@
 /* 0x80162114-0x80162874. File name from an assert. */
 #include "common.h"
 
-extern void fn_801615F4(void *, int, void *);
-extern void fn_801615F4(void *, int, void *);
-extern void fn_801615F4(void *, int, void *);
-void *fn_80154220(void *);
+extern void __assert(void *, int, void *);
+extern void __assert(void *, int, void *);
+extern void __assert(void *, int, void *);
+void *HSD_ObjAlloc(void *);
 typedef struct Nd161 Nd161;
 typedef struct Ty161 Ty161;
 
@@ -41,22 +41,22 @@ typedef struct L568 {
     u8 pad4[9];
     u8 f;
 } L568;
-void fn_801615F4(void *, int, void *);
+void __assert(void *, int, void *);
 typedef struct Q170 {
     u16 id; u8 idx; u8 b3; u8 pri; u8 b5; u8 b6; u8 b7;
     struct Q170 *next; struct Q170 *prev;
     s32 x10, x14, x18, x1c, x20, x24, x28, x2c, x30;
 } Q170;
 typedef struct N163 { u16 id; u8 idx; u8 pad; struct N163 *next0; struct N163 *next; struct N163 *prev; } N163;
-void fn_80154378(void *, s32);
-void *fn_80154220(void *a0);
-void fn_80154378(void *a0, s32 a1);
-void fn_801615F4(void *a, int b, void *c);
-void fn_80161C7C(Nd161 *n);
-void fn_80161DDC(Nd161 *n);
+void HSD_ObjFree(void *, s32);
+void *HSD_ObjAlloc(void *a0);
+void HSD_ObjFree(void *a0, s32 a1);
+void __assert(void *a, int b, void *c);
+void HSD_GObjProc_QueueProc(Nd161 *n);
+void HSD_GObjProc_UnqueueProc(Nd161 *n);
 extern Fl161 lbl_801FC338[];
-void fn_8016208C(Ty161 *t);
-void fn_80162114(N163 *n, N163 *p) {
+void HSD_GObjProc_RemoveAllProcs(Ty161 *t);
+void GObj_PReorder(N163 *n, N163 *p) {
     extern N163 **lbl_801FFFE8;
     extern N163 **lbl_801FFFEC;
     u8 i = n->idx;
@@ -77,7 +77,7 @@ void fn_80162114(N163 *n, N163 *p) {
 
 #pragma push
 #pragma dont_inline on
-Q170 *fn_80162170(s32 arg0, s32 id, s32 idx, s32 pri, Q170 *ref) {
+Q170 *CreateGObj(s32 arg0, s32 id, s32 idx, s32 pri, Q170 *ref) {
     extern char lbl_801A7C68[];
     extern char lbl_801A7C74[];
     extern u8 lbl_801FC2E0[];
@@ -88,9 +88,9 @@ Q170 *fn_80162170(s32 arg0, s32 id, s32 idx, s32 pri, Q170 *ref) {
     Q170 *p;
     Q170 *t;
     if ((u8)idx > lbl_801FFFC8) {
-        fn_801615F4(lbl_801A7C68, 0xA8, lbl_801A7C74);
+        __assert(lbl_801A7C68, 0xA8, lbl_801A7C74);
     }
-    t = (Q170 *)fn_80154220(lbl_801FC2E0);
+    t = (Q170 *)HSD_ObjAlloc(lbl_801FC2E0);
     n = t;
     if (t == NULL) {
         return NULL;
@@ -117,7 +117,7 @@ Q170 *fn_80162170(s32 arg0, s32 id, s32 idx, s32 pri, Q170 *ref) {
         while (p != NULL && p->pri > n->pri) {
             p = p->prev;
         }
-        fn_80162114((void *)n, (void *)p);
+        GObj_PReorder((void *)n, (void *)p);
         break;
     case 1:
         p = lbl_801FFFEC[n->idx];
@@ -129,7 +129,7 @@ Q170 *fn_80162170(s32 arg0, s32 id, s32 idx, s32 pri, Q170 *ref) {
         } else {
             p = lbl_801FFFE8[n->idx];
         }
-        fn_80162114((void *)n, (void *)p);
+        GObj_PReorder((void *)n, (void *)p);
         break;
     case 2: {
         u8 i = n->idx;
@@ -171,38 +171,38 @@ Q170 *fn_80162170(s32 arg0, s32 id, s32 idx, s32 pri, Q170 *ref) {
 }
 #pragma pop
 
-void fn_801623A4(s32 arg0, s32 arg1, s32 arg2) {
-    fn_80162170(0, arg0, arg1, arg2, 0);
+void GObj_Create(s32 arg0, s32 arg1, s32 arg2) {
+    CreateGObj(0, arg0, arg1, arg2, 0);
 }
 
 void fn_801623DC(s32 arg0, s32 arg1, s32 arg2) {
-    fn_80162170(1, arg0, arg1, arg2, 0);
+    CreateGObj(1, arg0, arg1, arg2, 0);
 }
 
 void fn_80162414(s32 arg0, void *arg1) {
-    M2C_UNK fn_80162170(M2C_UNK, s32, u8, u8, void *);
-    fn_80162170(2, arg0, M2C_FIELD(arg1, u8 *, 2), M2C_FIELD(arg1, u8 *, 4), arg1);
+    M2C_UNK CreateGObj(M2C_UNK, s32, u8, u8, void *);
+    CreateGObj(2, arg0, M2C_FIELD(arg1, u8 *, 2), M2C_FIELD(arg1, u8 *, 4), arg1);
 }
 
 void fn_80162448(s32 arg0, void *arg1) {
-    fn_80162170(3, arg0, M2C_FIELD(arg1, u8 *, 2), M2C_FIELD(arg1, u8 *, 4), arg1);
+    CreateGObj(3, arg0, M2C_FIELD(arg1, u8 *, 2), M2C_FIELD(arg1, u8 *, 4), arg1);
 }
 
-void fn_8016247C(N163 *n) {
+void HSD_GObjFree(N163 *n) {
     extern N163 *lbl_801FFFDC;
     extern N163 **lbl_801FFFE8;
     extern N163 **lbl_801FFFEC;
     extern u8 lbl_801FC2E0[];
-    extern void fn_80163310();
+    extern void GObj_RemoveUserData();
     extern void fn_80163238();
     extern int fn_80162C3C();
     if (!lbl_801FC338[0].a && n == lbl_801FFFDC) {
         lbl_801FC338[0].b = 1;
         return;
     }
-    fn_80163310(n);
+    GObj_RemoveUserData(n);
     fn_80163238(n);
-    fn_8016208C((Ty161 *)n);
+    HSD_GObjProc_RemoveAllProcs((Ty161 *)n);
     if (n->pad != 0xFF) {
         fn_80162C3C(n);
     }
@@ -216,7 +216,7 @@ void fn_8016247C(N163 *n) {
     } else {
         lbl_801FFFE8[n->idx] = n->prev;
     }
-    fn_80154378(lbl_801FC2E0, (s32)n);
+    HSD_ObjFree(lbl_801FC2E0, (s32)n);
 }
 
 void fn_80162568(s32 arg0, Q568 *n, u8 idx, u8 pri, Q568 *ref) {
@@ -227,9 +227,9 @@ void fn_80162568(s32 arg0, Q568 *n, u8 idx, u8 pri, Q568 *ref) {
     extern Q568 **lbl_801FFFE8;
     extern Q568 **lbl_801FFFEC;
     extern s32 lbl_801FFFFC;
-    extern void fn_80161C7C(void *);
-    extern void fn_80161DDC(void *);
-    extern void fn_80162114(void *, void *);
+    extern void HSD_GObjProc_QueueProc(void *);
+    extern void HSD_GObjProc_UnqueueProc(void *);
+    extern void GObj_PReorder(void *, void *);
 #define FL ((Fl388 *)lbl_801FC338)
     s32 pad[2];
     L568 *head;
@@ -240,7 +240,7 @@ void fn_80162568(s32 arg0, Q568 *n, u8 idx, u8 pri, Q568 *ref) {
     s32 s;
 
     if (idx > lbl_801FFFC8) {
-        fn_801615F4(lbl_801A7C68, 0x19F, lbl_801A7C74);
+        __assert(lbl_801A7C68, 0x19F, lbl_801A7C74);
     }
     if (!FL->a && n == lbl_801FFFDC) {
         FL->d = 1;
@@ -253,7 +253,7 @@ void fn_80162568(s32 arg0, Q568 *n, u8 idx, u8 pri, Q568 *ref) {
     p = (L568 *)n->list;
     head = NULL;
     while (p != NULL) {
-        fn_80161DDC(p);
+        HSD_GObjProc_UnqueueProc(p);
         nx = p->next0;
         p->next0 = head;
         head = p;
@@ -278,7 +278,7 @@ void fn_80162568(s32 arg0, Q568 *n, u8 idx, u8 pri, Q568 *ref) {
         while (q != NULL && q->pri > n->pri) {
             q = q->prev;
         }
-        fn_80162114(n, q);
+        GObj_PReorder(n, q);
         break;
     }
     case 1: {
@@ -291,7 +291,7 @@ void fn_80162568(s32 arg0, Q568 *n, u8 idx, u8 pri, Q568 *ref) {
         } else {
             q = lbl_801FFFE8[n->idx];
         }
-        fn_80162114(n, q);
+        GObj_PReorder(n, q);
         break;
     }
     case 2: {
@@ -336,7 +336,7 @@ void fn_80162568(s32 arg0, Q568 *n, u8 idx, u8 pri, Q568 *ref) {
     p = head;
     while (p != NULL) {
         nx = p->next0;
-        fn_80161C7C(p);
+        HSD_GObjProc_QueueProc(p);
         if (((p->f >> 4) & 3) == old) {
             p->f = (p->f & ~0x30) | ((new_ << 4) & 0x30);
         }

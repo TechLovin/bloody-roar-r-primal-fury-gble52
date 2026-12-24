@@ -1,6 +1,5 @@
-/* 0x80151974-0x801522FC. File name from function sizes that match Melee's sysdolphin. GUESS */
+/* 0x80151BBC-0x801522FC. File name as in Melee's sysdolphin, whose compiled functions are identical (docs/library_functions.tsv). */
 #include "common.h"
-
 typedef struct { u8 b[0x34]; } S34_80151974;
 typedef struct { u8 b[0x44]; } S44_80151974;
 typedef struct SeqState {
@@ -18,7 +17,7 @@ typedef struct SeqState {
 } SeqState;
 extern u8 lbl_801FB2F0[];
 extern u8 lbl_801FB098[];
-extern void fn_80151BBC();
+extern void HSD_PadRumbleFree();
 typedef struct QNode {
     struct QNode *next;
     s32 unk4;
@@ -59,32 +58,14 @@ typedef struct E151 {
 } E151;
 extern u8 lbl_801FB098[];
 extern u8 lbl_801FB098[];
-extern void fn_80151FD4(void);
+extern void HSD_PadRumbleInterpret(void);
 extern S34_80151974 lbl_801A6CAC;
 extern S44_80151974 lbl_801A6C68;
 void PADInit(void);
-void fn_801520F8(u16, s32);
-void fn_80151974(u8 arg0, s32 arg1, u16 arg2, s32 arg3) {
-    u8 *g = lbl_801FB098;
-    S44_80151974 tmp;
-    s32 i;
-    *(S34_80151974 *)g = lbl_801A6CAC;
-    g[0] = arg0;
-    *(s32 *)(g + 8) = arg1;
-    fn_801520F8(arg2, arg3);
-    tmp = lbl_801A6C68;
-    for (i = 0; i < 4; i++) {
-        S44_80151974 *a = &((S44_80151974 *)(g + 0x34))[i];
-        S44_80151974 *b = &((S44_80151974 *)(g + 0x144))[i];
-        *a = tmp;
-        *b = tmp;
-    }
-    PADInit();
-}
-
+void HSD_PadRumbleInit(u16, s32);
 #pragma push
 #pragma dont_inline on
-void fn_80151BBC(QList *q, QNode *n) {
+void HSD_PadRumbleFree(QList *q, QNode *n) {
     QPool *pool = (QPool *)(lbl_801FB098 + 0x2C);
     QNode **pp = &q->head;
     while (*pp != n) {
@@ -96,8 +77,7 @@ void fn_80151BBC(QList *q, QNode *n) {
     pool->free = n;
 }
 #pragma pop
-
-void fn_80151C04(u8 arg0) {
+void HSD_PadRumbleRemove(u8 arg0) {
     QList *q = (QList *)(lbl_801FB2F0 + arg0 * 0xC);
     QPool *pool;
     QNode *next;
@@ -120,10 +100,9 @@ void fn_80151C04(u8 arg0) {
     }
     OSRestoreInterrupts(en);
 }
-
 #pragma push
 #pragma dont_inline off
-void fn_80151C9C(void) {
+void HSD_PadRumbleRemoveAll(void) {
     QList *q;
     s32 en;
     QNode *n;
@@ -135,15 +114,14 @@ void fn_80151C9C(void) {
         n = q->head;
         while (n != NULL) {
             next = n->next;
-            fn_80151BBC(q, n);
+            HSD_PadRumbleFree(q, n);
             n = next;
         }
         OSRestoreInterrupts(en);
     }
 }
 #pragma pop
-
-s32 fn_80151D14(u8 arg0, s32 arg1, s32 arg2, u8 arg3, s32 arg4) {
+s32 HSD_PadRumbleAdd(u8 arg0, s32 arg1, s32 arg2, u8 arg3, s32 arg4) {
     QPool *pool = (QPool *)(lbl_801FB098 + 0x2C);
     QList *q = (QList *)(lbl_801FB2F0 + arg0 * 0xC);
     s32 ret = 0;
@@ -175,14 +153,12 @@ s32 fn_80151D14(u8 arg0, s32 arg1, s32 arg2, u8 arg3, s32 arg4) {
     OSRestoreInterrupts();
     return ret;
 }
-
 void fn_80151E08(s16 arg0) {
     s32 en = OSDisableInterrupts();
     *(s16 *)(lbl_801FB098 + 0x2C) = arg0;
     OSRestoreInterrupts(en);
 }
-
-s32 fn_80151E44(SeqState *s, u8 *out) {
+s32 HSD_PadRumbleInterpret1(SeqState *s, u8 *out) {
     if (s->state == 1) {
         return 0;
     }
@@ -232,10 +208,9 @@ s32 fn_80151E44(SeqState *s, u8 *out) {
     }
     return 0;
 }
-
-void fn_80151FD4(void) {
+void HSD_PadRumbleInterpret(void) {
     extern void PADControlMotor(s32, s32);
-    extern s32 fn_80151E44(N151 *, u8 *);
+    extern s32 HSD_PadRumbleInterpret1(N151 *, u8 *);
     extern u8 lbl_801FB098[];
     extern u8 lbl_801FB2F0[];
     N151 **pool;
@@ -251,7 +226,7 @@ void fn_80151FD4(void) {
         e->prev = e->raw;
         for (n = e->list; n != NULL; n = next) {
             next = n->next;
-            if (fn_80151E44(n, &e->prev) != 0) {
+            if (HSD_PadRumbleInterpret1(n, &e->prev) != 0) {
                 q = (N151 *)&e->list;
                 while (q->next != n) {
                     q = q->next;
@@ -278,8 +253,7 @@ void fn_80151FD4(void) {
         }
     }
 }
-
-void fn_801520F8(u16 arg0, s32 arg1) {
+void HSD_PadRumbleInit(u16 arg0, s32 arg1) {
     QPool *pool = (QPool *)(lbl_801FB098 + 0x2C);
     QInit tmp;
     QInit *dst = (QInit *)lbl_801FB2F0;

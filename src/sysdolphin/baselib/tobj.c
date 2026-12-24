@@ -1,7 +1,7 @@
 /* 0x801398E0-0x8013C7DC. File name from an assert. */
 #include "common.h"
 
-extern void fn_8013F5B0();
+extern void HSD_AObjInterpretAnim();
 extern s32 *tbl;
 typedef struct Obj139AF4 {
     u8 pad0[0x18]; f32 f18; f32 f1C; f32 f20; f32 f24; f32 f28; f32 f2C; u8 pad30[4]; f32 f34; f32 f38;
@@ -10,16 +10,16 @@ typedef struct Obj139AF4 {
 } Obj139AF4;
 extern f32 lbl_80201AA0;
 extern char lbl_801A550C[];
-void fn_8015AEB4(void *, int);
+void hsdFreeMemPiece(void *, int);
 typedef struct TexInfo { u32 unk0; u32 unk4; s32 unk8; u16 unkC; } TexInfo;
 typedef struct DrawInfo { u32 unk0; u16 unk4; u16 unk6; s32 unk8; u32 unkC; f32 unk10; f32 unk14; } DrawInfo;
 typedef struct MatInfo { s32 unk0; f32 unk4; u8 unk8; u8 unk9; s32 unkC; } MatInfo;
 typedef struct DrawNode { u8 pad0[8]; struct DrawNode *next; s32 unkC; u8 pad10[0x30]; s32 unk40; s32 unk44; u8 pad48[0xC]; s32 unk54; DrawInfo *unk58; TexInfo *unk5C; MatInfo *unk60; u8 pad64[8]; TexInfo **unk6C; u8 unk70; } DrawNode;
-extern void fn_801615F4(void *, int, void *);
-extern void fn_801615F4(void *, int, void *);
+extern void __assert(void *, int, void *);
+extern void __assert(void *, int, void *);
 extern void PSMTXConcat(void *, void *, void *);
 extern void PSMTXScale(f32 m[3][4], f32 x, f32 y, f32 z);
-extern void fn_8016164C(void *, s32, void *);
+extern void HSD_Panic(void *, s32, void *);
 typedef struct S8013A1FC {
     char pad0[0x18];
     float f18, f1c, f20;
@@ -32,38 +32,38 @@ typedef struct S8013A1FC {
     char m74[0x30];
 } S8013A1FC;
 extern void OSReport(const char *, ...);
-extern void fn_801615F4(void *, int, void *);
+extern void __assert(void *, int, void *);
 typedef struct S9E0Src { struct S9E0Src *next; s32 f4; s32 f8; s32 fC; s32 *f10; u8 pad14[2]; u16 f16; } S9E0Src;
-extern s32 fn_8013F7BC(s32);
-extern void fn_8013C52C(u32);
-extern s32 fn_80157BD0(s32);
+extern s32 HSD_AObjLoadDesc(s32);
+extern void HSD_TlutRemove(u32);
+extern s32 HSD_MemAlloc(s32);
 typedef struct S9E0 { u8 pad0[0xC]; s32 fC; u8 pad10[0x64 - 0x10]; s32 f64; s32 f68; s32 *f6C; u8 f70; } S9E0;
 typedef struct N8013A6DC { u8 pad0[8]; struct N8013A6DC *next; s32 fC; s32 f10; s32 f14; u8 pad18[0x4C - 0x18]; u32 f4C; u8 pad50[0xA4 - 0x50]; s32 fA4; } N8013A6DC;
-extern s32 fn_8013C4D4(void);
-extern s32 fn_8013C558(void);
+extern s32 HSD_TlutAlloc(void);
+extern s32 HSD_TObjTevAlloc(void);
 typedef struct { s32 a; s32 b; } Pair8;
-void fn_801615F4(void *, int, void *);
+void __assert(void *, int, void *);
 extern void *memcpy(void *, const void *, u32);
-extern void fn_8016164C(void *, s32, void *);
+extern void HSD_Panic(void *, s32, void *);
 extern char lbl_801A54C0[];
 extern u32 lbl_801FFE50;
 extern u32 lbl_801FFE54;
-void fn_8015AEB4(void *, int);
-void fn_80157B9C(void *);
-void fn_8013F8EC(void *);
-void fn_80139AF4(Obj139AF4 *, int, f32 *);
+void hsdFreeMemPiece(void *, int);
+void HSD_Free(void *);
+void HSD_AObjRemove(void *);
+void TObjUpdateFunc(Obj139AF4 *, int, f32 *);
 typedef struct { u8 p0[4]; s32 f4, f8, fC; f32 f10, f14, f18; s32 f1C, f20, f24, f28, f2C, f30, f34, f38; u8 f3C, f3D; u8 p3E[2]; s32 f40; f32 f44; s32 f48, f4C, f50, f54, f58; } Src80139EC4;
 typedef struct { u8 p0[8]; s32 f8, fC, f10, f14; f32 f18, f1C, f20; u8 p24[4]; s32 f28, f2C, f30, f34, f38, f3C, f40, f44; u8 f48, f49; u8 p4A[2]; s32 f4C; f32 f50; s32 f54, f58, f5C, f60, f64; u8 p68[8]; u8 f70; u8 p71[0x37]; s32 fA8; } Dst80139EC4;
-s32 fn_80139EC4(Dst80139EC4 *, Src80139EC4 *);
+s32 TObjLoad(Dst80139EC4 *, Src80139EC4 *);
 
-void **fn_80139FEC(void **arg0);
-s32 fn_8013A084(void *arg0);
-s32 fn_8013A0D8(void *arg0);
+void **HSD_TObjLoadDesc(void **arg0);
+s32 HSD_TlutLoadDesc(void *arg0);
+s32 HSD_TObjTevLoadDesc(void *arg0);
 void fn_8014F6B4(s32 arg0);
-void fn_8013A1FC(S8013A1FC *p);
-void fn_8013B364(char *, int, int, int *, int *, int);
-void fn_8013C62C(void *);
-void fn_8013C6E8(void *);
+void MakeTextureMtx(S8013A1FC *p);
+void TObjMakeTExp(char *, int, int, int *, int *, int);
+void TObjRelease(void *);
+void TObjAmnesia(void *);
 typedef struct N8013B9C0 {
     char pad0[8];
     struct N8013B9C0 *next;
@@ -75,7 +75,7 @@ typedef struct N8013B9C0 {
     char pad50[0x54];
     s32 fA4;
 } N8013B9C0;
-s32 fn_8013B9C0(void *);
+s32 HSD_TObjAssignResources(void *);
 typedef struct Node8013A978 {
     char pad0[8];
     struct Node8013A978 *next;
@@ -102,11 +102,11 @@ typedef struct {
     u8 f58; u8 pad59[3];
     s32 f5C, pad60, f64, f68, f6C, f70;
 } S_8013D7D8;
-s32 fn_8013D77C(void);
-void fn_8013D7D8(S_8013D7D8 *);
-void fn_8015A960(void *, void *, void *, void *, int, int);
-void fn_8013F8EC(void *);
-void fn_801398E0(S9E0 *obj, S9E0Src *list) {
+s32 HSD_StateAssignTev(void);
+void HSD_SetupTevStage(S_8013D7D8 *);
+void hsdInitClassInfo(void *, void *, void *, void *, int, int);
+void HSD_AObjRemove(void *);
+void HSD_TObjAddAnim(S9E0 *obj, S9E0Src *list) {
     S9E0Src *src;
     s32 i;
     s32 j;
@@ -128,20 +128,20 @@ found:
         return;
     }
     if ((u32)obj->f64 != 0) {
-        fn_8013F8EC((void *)obj->f64);
+        HSD_AObjRemove((void *)obj->f64);
     }
-    obj->f64 = fn_8013F7BC(src->f8);
+    obj->f64 = HSD_AObjLoadDesc(src->f8);
     obj->f68 = src->fC;
     if (obj->f6C != NULL) {
         for (i = 0; (u32)obj->f6C[i] != 0; i++) {
-            fn_8013C52C(obj->f6C[i]);
+            HSD_TlutRemove(obj->f6C[i]);
         }
-        fn_80157B9C(obj->f6C);
+        HSD_Free(obj->f6C);
     }
     if (src->f16 != 0) {
-        obj->f6C = (s32 *)fn_80157BD0((src->f16 + 1) * 4);
+        obj->f6C = (s32 *)HSD_MemAlloc((src->f16 + 1) * 4);
         for (j = 0; j < src->f16; j++) {
-            obj->f6C[j] = fn_8013A084((void *)src->f10[j]);
+            obj->f6C[j] = HSD_TlutLoadDesc((void *)src->f10[j]);
         }
         obj->f6C[j] = 0;
     } else {
@@ -150,36 +150,36 @@ found:
     obj->f70 = 0xFF;
 }
 
-void fn_80139A28(s32 arg0, s32 arg1) {
+void HSD_TObjAddAnimAll(s32 arg0, s32 arg1) {
     u32 p;
     if ((u32)arg0 != 0) {
         for (p = arg0; p != 0; p = *(u32 *)(p + 8)) {
-            fn_801398E0((S9E0 *)p, (S9E0Src *)arg1);
+            HSD_TObjAddAnim((S9E0 *)p, (S9E0Src *)arg1);
         }
     }
 }
 
-void fn_80139A80(s32 a, s32 b, f32 farg0) {
-    extern void fn_8013F570(void *, f32);
+void HSD_TObjReqAnimAllByFlags(s32 a, s32 b, f32 farg0) {
+    extern void HSD_AObjReqAnim(void *, f32);
     u32 arg0 = a;
     u32 arg1 = b;
     u32 p;
     if (arg0 != 0) {
         for (p = arg0; p != 0; p = M2C_FIELD(p, u32 *, 8)) {
             if (p != 0 && (arg1 & 0x10) != 0) {
-                fn_8013F570(M2C_FIELD(p, void **, 0x64), farg0);
+                HSD_AObjReqAnim(M2C_FIELD(p, void **, 0x64), farg0);
             }
         }
     }
 }
 
-void fn_80139AF4(Obj139AF4 *obj, int idx, f32 *val) {
+void TObjUpdateFunc(Obj139AF4 *obj, int idx, f32 *val) {
     extern char lbl_801FF048;
     if (obj == 0) return;
     switch (idx) {
     case 1: {
         void **t;
-        if (obj->f68 == 0) fn_801615F4(&lbl_801FF048, 0x115, lbl_801A550C);
+        if (obj->f68 == 0) __assert(&lbl_801FF048, 0x115, lbl_801A550C);
         t = (void **)obj->f68;
         if (t[(s32)*val] != 0) {
             obj->f58 = (void **)t[(u32)*val];
@@ -215,20 +215,20 @@ void fn_80139AF4(Obj139AF4 *obj, int idx, f32 *val) {
     }
 }
 
-void fn_80139E68(void *arg0) {
-    extern void fn_8013F5B0(s32, void *, s32);
+void HSD_TObjAnimAll(void *arg0) {
+    extern void HSD_AObjInterpretAnim(s32, void *, s32);
     void *p;
     if (arg0 != NULL) {
         for (p = arg0; p != NULL; p = M2C_FIELD(p, void **, 8)) {
             if (p != NULL) {
-                fn_8013F5B0(M2C_FIELD(p, s32 *, 0x64), p, M2C_FIELD(M2C_FIELD(p, void **, 0), s32 *, 0x48));
+                HSD_AObjInterpretAnim(M2C_FIELD(p, s32 *, 0x64), p, M2C_FIELD(M2C_FIELD(p, void **, 0), s32 *, 0x48));
             }
         }
     }
 }
 
-s32 fn_80139EC4(Dst80139EC4 *arg0, Src80139EC4 *arg1) {
-    arg0->f8 = (s32)fn_80139FEC((void **)arg1->f4);
+s32 TObjLoad(Dst80139EC4 *arg0, Src80139EC4 *arg1) {
+    arg0->f8 = (s32)HSD_TObjLoadDesc((void **)arg1->f4);
     arg0->fC = arg1->f8;
     arg0->f10 = arg1->fC;
     arg0->f14 = 0x3C;
@@ -247,31 +247,31 @@ s32 fn_80139EC4(Dst80139EC4 *arg0, Src80139EC4 *arg1) {
     arg0->f50 = arg1->f44;
     arg0->f54 = arg1->f48;
     arg0->f58 = arg1->f4C;
-    arg0->f5C = fn_8013A084((void *)arg1->f50);
+    arg0->f5C = HSD_TlutLoadDesc((void *)arg1->f50);
     arg0->f60 = arg1->f54;
     arg0->f64 = 0;
     arg0->f4C |= 0x80000000;
     arg0->f70 = 0xFF;
-    arg0->fA8 = fn_8013A0D8((void *)arg1->f58);
+    arg0->fA8 = HSD_TObjTevLoadDesc((void *)arg1->f58);
     fn_8014F6B4(2);
     return 0;
 }
 
-void **fn_80139FEC(void **arg0) {
-    extern u32 fn_8015B148();
-    extern void **fn_8015B08C();
-    extern void *fn_8013C444(void);
-    extern void fn_801615F4(void *, int, void *);
+void **HSD_TObjLoadDesc(void **arg0) {
+    extern u32 hsdSearchClassInfo();
+    extern void **hsdNew();
+    extern void *HSD_TObjAlloc(void);
+    extern void __assert(void *, int, void *);
     extern char lbl_801FF048;
     extern char lbl_801FF050;
     void **var_r31;
     if (arg0 != NULL) {
-        if ((*arg0 == NULL) || (fn_8015B148(*arg0) == 0U)) {
-            var_r31 = fn_8013C444();
+        if ((*arg0 == NULL) || (hsdSearchClassInfo(*arg0) == 0U)) {
+            var_r31 = HSD_TObjAlloc();
         } else {
-            var_r31 = fn_8015B08C();
+            var_r31 = hsdNew();
             if (var_r31 == NULL) {
-                fn_801615F4(&lbl_801FF048, 0x1DE, &lbl_801FF050);
+                __assert(&lbl_801FF048, 0x1DE, &lbl_801FF050);
             }
         }
         ((void (*)(void *, void *))((void **)*var_r31)[0x40 / 4])(var_r31, arg0);
@@ -280,20 +280,20 @@ void **fn_80139FEC(void **arg0) {
     return NULL;
 }
 
-s32 fn_8013A084(void *arg0) {
+s32 HSD_TlutLoadDesc(void *arg0) {
     s32 r;
     if (arg0 != 0) {
-        r = fn_8013C4D4();
+        r = HSD_TlutAlloc();
         memcpy((void *)r, arg0, 0x10);
         return r;
     }
     return 0;
 }
 
-s32 fn_8013A0D8(void *arg0) {
+s32 HSD_TObjTevLoadDesc(void *arg0) {
     s32 r;
     if (arg0 != 0) {
-        r = fn_8013C558();
+        r = HSD_TObjTevAlloc();
         memcpy((void *)r, arg0, 0x20);
         return r;
     }
@@ -301,7 +301,7 @@ s32 fn_8013A0D8(void *arg0) {
 }
 
 extern char lbl_801A5580[];
-u32 *fn_8013A12C(u32 *arg0, u32 arg1) {
+u32 *_HSD_TObjGetCurrentByType(u32 *arg0, u32 arg1) {
     u32 *n;
     if (arg0 == NULL) {
         n = (u32 *)lbl_801FFE54;
@@ -317,7 +317,7 @@ u32 *fn_8013A12C(u32 *arg0, u32 arg1) {
     return NULL;
 }
 
-s32 fn_8013A168(u32 arg0) {
+s32 HSD_TexMapID2PTTexMtx(u32 arg0) {
     extern M2C_UNK lbl_801FF048;
     switch (arg0) {
     case 0: return 0x40;
@@ -329,19 +329,19 @@ s32 fn_8013A168(u32 arg0) {
     case 6: return 0x52;
     case 7: return 0x55;
     }
-    fn_8016164C(&lbl_801FF048, 0x249, lbl_801A5580);
+    HSD_Panic(&lbl_801FF048, 0x249, lbl_801A5580);
     return 0;
 }
 
-void fn_8013A1FC(S8013A1FC *p) {
+void MakeTextureMtx(S8013A1FC *p) {
     extern char lbl_801A55B8[];
     extern M2C_UNK lbl_801FF048;
     extern float lbl_80201AA4, lbl_80201AA8, lbl_80201AAC;
     extern void PSMTXConcat(void *, void *, void *);
     extern void PSMTXTrans(void *, float, float, float);
     extern void PSMTXScale(void *, float, float, float);
-    extern void fn_801536A0(void *, float *);
-    extern void fn_801615F4(void *, int, void *);
+    extern void HSD_MkRotationMtx(void *, float *);
+    extern void __assert(void *, int, void *);
     char sp30[0x40];
     float sp20[4];
     float sp14[3];
@@ -349,7 +349,7 @@ void fn_8013A1FC(S8013A1FC *p) {
     float a, b, c, d, e;
     int ok = 0;
     if (p->b48 != 0 && p->b49 != 0) ok = 1;
-    if (ok == 0) fn_801615F4(&lbl_801FF048, 0x258, lbl_801A55B8);
+    if (ok == 0) __assert(&lbl_801FF048, 0x258, lbl_801A55B8);
     if (__fabsf(p->f28) < lbl_80201AA4) a = lbl_80201AA8; else a = (float)p->b48 / p->f28;
     if (__fabsf(p->f2c) < lbl_80201AA4) b = lbl_80201AA8; else b = (float)p->b49 / p->f2c;
     c = p->f30;
@@ -359,22 +359,22 @@ void fn_8013A1FC(S8013A1FC *p) {
     e = -p->f34;
     if (p->i44 == 2) d = lbl_80201AAC / ((float)p->b49 / p->f2c); else d = lbl_80201AA8;
     PSMTXTrans(p->m74, e, -(p->f38 + d), p->f3c);
-    fn_801536A0(sp30, sp14);
+    HSD_MkRotationMtx(sp30, sp14);
     PSMTXConcat(sp30, p->m74, p->m74);
     PSMTXScale(sp30, a, b, c);
     PSMTXConcat(sp30, p->m74, p->m74);
 }
 
-void fn_8013A3B0(u8 *arg0) {
+void TObjSetupMtx(u8 *arg0) {
     extern void PSMTXConcat(void *, void *, void *);
     extern void PSMTXMultVecSR(void *, void *, void *);
     extern void PSVECNormalize(void *, void *);
     extern void GXLoadTexMtxImm();
-    extern void fn_80140A70(void *, void *);
-    extern void *fn_80141D4C();
-    extern void *fn_801442C0();
-    extern s32 fn_80145108(void);
-    extern void fn_801615F4();
+    extern void HSD_LObjGetLightVector(void *, void *);
+    extern void *HSD_LObjGetCurrentByType();
+    extern void *HSD_CObjGetInvViewingMtxPtrDirect();
+    extern s32 HSD_CObjGetCurrent(void);
+    extern void __assert();
     extern f32 lbl_801A55DC;
     extern f32 lbl_80201AA8, lbl_80201AAC, lbl_80201AB8, lbl_80201ABC, lbl_80201AC0;
     extern f64 lbl_80201AC8;
@@ -410,13 +410,13 @@ void fn_8013A3B0(u8 *arg0) {
             GXLoadTexMtxImm(m, *(s32 *)(self + 0x14), 0);
             return;
         case 2: {
-            void *a = fn_80141D4C(1);
+            void *a = HSD_LObjGetCurrentByType(1);
             if (a != NULL) {
-                u8 *b = (u8 *)fn_80145108();
+                u8 *b = (u8 *)HSD_CObjGetCurrent();
                 if (b == NULL) {
-                    fn_801615F4(&lbl_801FF048, 0x2B3, &lbl_801FF058);
+                    __assert(&lbl_801FF048, 0x2B3, &lbl_801FF058);
                 }
-                fn_80140A70(a, v);
+                HSD_LObjGetLightVector(a, v);
                 PSMTXMultVecSR(b + 0x54, v, v);
                 v[2] += lbl_80201AC0;
                 PSVECNormalize(v, p);
@@ -442,8 +442,8 @@ void fn_8013A3B0(u8 *arg0) {
             return;
         }
         case 3:
-            fn_80145108();
-            PSMTXConcat(self + 0x74, fn_801442C0(), s10);
+            HSD_CObjGetCurrent();
+            PSMTXConcat(self + 0x74, HSD_CObjGetInvViewingMtxPtrDirect(), s10);
             GXLoadTexMtxImm(s10, *(s32 *)(self + 0x14), 0);
             return;
         default:
@@ -458,10 +458,10 @@ void fn_8013A3B0(u8 *arg0) {
 }
 
 extern void GXSetTexCoordGen2(s32, s32, s32, s32, s32, s32);
-void fn_8013A6DC(N8013A6DC *p) {
+void HSD_TObjSetupTextureCoordGen(N8013A6DC *p) {
     extern void GXSetTexCoordGen2(s32, s32, s32, s32, s32, s32);
-    extern s32 fn_8013BF9C(u32);
-    extern s32 fn_8014073C(void);
+    extern s32 HSD_TexCoordID2TexGenSrc(u32);
+    extern s32 HSD_LObjGetLightMaskDiffuse(void);
     extern s32 lbl_801A560C[];
     s32 *tbl = lbl_801A560C;
     N8013A6DC *cur = p;
@@ -490,12 +490,12 @@ void fn_8013A6DC(N8013A6DC *p) {
                 }
                 break;
             }
-            bits = fn_8014073C();
+            bits = HSD_LObjGetLightMaskDiffuse();
             for (i = 0; i < 8; i++) {
                 if (bits & (1 << i)) break;
             }
             if (i >= 8) i = 0;
-            GXSetTexCoordGen2(cur->fA4 + 1, tbl[i], fn_8013BF9C(cur->fA4), 0x3C, 0, 0x7D);
+            GXSetTexCoordGen2(cur->fA4 + 1, tbl[i], HSD_TexCoordID2TexGenSrc(cur->fA4), 0x3C, 0, 0x7D);
         } else if ((flags & 0xF) == 4) {
             GXSetTexCoordGen2(cur->fA4, 0xA, cur->f10, 0x3C, 0, 0x7D);
         } else {
@@ -519,7 +519,7 @@ void fn_8013A6DC(N8013A6DC *p) {
     }
 }
 
-void fn_8013A978(Node8013A978 *node) {
+void HSD_TObjSetupVolatileTev(Node8013A978 *node) {
     extern char lbl_801A54C0[];
     Glob8013A978 *g = (Glob8013A978 *)lbl_801A54C0;
     for (; node != NULL; node = node->next) {
@@ -527,27 +527,27 @@ void fn_8013A978(Node8013A978 *node) {
             continue;
         }
         if (node->f4C & 0x01000000) {
-            *(s32 *)(lbl_801A54C0 + 0x1E8) = fn_8013D77C();
+            *(s32 *)(lbl_801A54C0 + 0x1E8) = HSD_StateAssignTev();
             *(s32 *)(lbl_801A54C0 + 0x1EC) = node->fA4;
             g->f1F0 = node->fC;
             *(s32 *)(lbl_801A54C0 + 0x1F8) = 0;
             *(s32 *)(lbl_801A54C0 + 0x21C) = 0;
             *(u8 *)(lbl_801A54C0 + 0x214) = 0;
-            fn_8013D7D8((S_8013D7D8 *)&g->f1E0);
-            *(s32 *)(lbl_801A54C0 + 0x1E8) = fn_8013D77C();
+            HSD_SetupTevStage((S_8013D7D8 *)&g->f1E0);
+            *(s32 *)(lbl_801A54C0 + 0x1E8) = HSD_StateAssignTev();
             *(s32 *)(lbl_801A54C0 + 0x1EC) = node->fA4 + 1;
             *(s32 *)(lbl_801A54C0 + 0x1F8) = 1;
             *(s32 *)(lbl_801A54C0 + 0x21C) = 1;
             *(u8 *)(lbl_801A54C0 + 0x214) = 1;
-            fn_8013D7D8((S_8013D7D8 *)&g->f1E0);
+            HSD_SetupTevStage((S_8013D7D8 *)&g->f1E0);
         }
         if (node->f4C & 0x100) {
             Node8013A978 *n = node;
             while (n != NULL && (n->f4C & 0xF) == 3) {
-                g->f174 = fn_8013D77C();
+                g->f174 = HSD_StateAssignTev();
                 g->f178 = n->fA4;
                 g->f17C = n->fC;
-                fn_8013D7D8((S_8013D7D8 *)&g->f16C);
+                HSD_SetupTevStage((S_8013D7D8 *)&g->f16C);
                 n = n->next;
             }
             return;
@@ -555,15 +555,15 @@ void fn_8013A978(Node8013A978 *node) {
     }
 }
 
-void fn_8013AA94(int a1, char *obj, int *out1, int *out2, int a5) {
-    extern int fn_8015BA30(int);
-    extern void fn_8015C988(int, void *, int);
-    extern int fn_8015BAF0(void *, int, int, int);
-    extern void fn_8015BC08(int, int, int, int, int);
-    extern void fn_8015BCE4(int, int, int, int, int);
-    extern void fn_8015C39C(int, int, int, int, int, int, int, int, int);
-    extern void fn_8015C888(int, int, int, int, int, int, int, int, int);
-    extern void fn_801615F4(void *, int, void *);
+void MakeColorGenTExp(int a1, char *obj, int *out1, int *out2, int a5) {
+    extern int HSD_TExpTev(int);
+    extern void HSD_TExpOrder(int, void *, int);
+    extern int HSD_TExpCnst(void *, int, int, int);
+    extern void HSD_TExpColorOp(int, int, int, int, int);
+    extern void HSD_TExpAlphaOp(int, int, int, int, int);
+    extern void HSD_TExpColorIn(int, int, int, int, int, int, int, int, int);
+    extern void HSD_TExpAlphaIn(int, int, int, int, int, int, int, int, int);
+    extern void __assert(void *, int, void *);
     extern char lbl_801FF048, lbl_801FF060;
     u8 *info;
     u8 *p;
@@ -603,17 +603,17 @@ void fn_8013AA94(int a1, char *obj, int *out1, int *out2, int a5) {
         }
         p++;
     }
-    if (has80) v80 = fn_8015BAF0(info + 0x10, 1, 0, a5);
-    if (has81) v81 = fn_8015BAF0(*(char **)(obj + 0xA8) + 0x10, 6, 0, a5);
-    if (has82) v82 = fn_8015BAF0(*(char **)(obj + 0xA8) + 0x11, 6, 0, a5);
-    if (has83) v83 = fn_8015BAF0(*(char **)(obj + 0xA8) + 0x12, 6, 0, a5);
-    if (has84) v84 = fn_8015BAF0(*(char **)(obj + 0xA8) + 0x13, 6, 0, a5);
-    if (has85) v85 = fn_8015BAF0(*(char **)(obj + 0xA8) + 0x14, 1, 0, a5);
-    if (has86) v86 = fn_8015BAF0(*(char **)(obj + 0xA8) + 0x17, 6, 0, a5);
-    if (has87) v87 = fn_8015BAF0(*(char **)(obj + 0xA8) + 0x18, 1, 0, a5);
-    if (has88) v88 = fn_8015BAF0(*(char **)(obj + 0xA8) + 0x1B, 6, 0, a5);
-    h = fn_8015BA30(a5);
-    fn_8015C988(h, obj, 0xFF);
+    if (has80) v80 = HSD_TExpCnst(info + 0x10, 1, 0, a5);
+    if (has81) v81 = HSD_TExpCnst(*(char **)(obj + 0xA8) + 0x10, 6, 0, a5);
+    if (has82) v82 = HSD_TExpCnst(*(char **)(obj + 0xA8) + 0x11, 6, 0, a5);
+    if (has83) v83 = HSD_TExpCnst(*(char **)(obj + 0xA8) + 0x12, 6, 0, a5);
+    if (has84) v84 = HSD_TExpCnst(*(char **)(obj + 0xA8) + 0x13, 6, 0, a5);
+    if (has85) v85 = HSD_TExpCnst(*(char **)(obj + 0xA8) + 0x14, 1, 0, a5);
+    if (has86) v86 = HSD_TExpCnst(*(char **)(obj + 0xA8) + 0x17, 6, 0, a5);
+    if (has87) v87 = HSD_TExpCnst(*(char **)(obj + 0xA8) + 0x18, 1, 0, a5);
+    if (has88) v88 = HSD_TExpCnst(*(char **)(obj + 0xA8) + 0x1B, 6, 0, a5);
+    h = HSD_TExpTev(a5);
+    HSD_TExpOrder(h, obj, 0xFF);
     if (*(u32 *)(info + 0x1C) & 0x40000000) {
         p = info + 8;
         for (i = 0; i < 4; i++) {
@@ -629,41 +629,41 @@ void fn_8013AA94(int a1, char *obj, int *out1, int *out2, int a5) {
             case 0x83: types[i] = 6; vals[i] = v83; break;
             case 0x84: types[i] = 6; vals[i] = v84; break;
             case 0x85:
-                h2 = fn_8015BA30(a5);
-                fn_8015C988(h2, 0, 0xFF);
-                fn_8015BC08(h2, 0, 0, 0, 1);
-                fn_8015C39C(h2, 7, 0, 7, 0, 7, 0, 1, v85);
+                h2 = HSD_TExpTev(a5);
+                HSD_TExpOrder(h2, 0, 0xFF);
+                HSD_TExpColorOp(h2, 0, 0, 0, 1);
+                HSD_TExpColorIn(h2, 7, 0, 7, 0, 7, 0, 1, v85);
                 types[i] = 1; vals[i] = h2;
                 break;
             case 0x86:
-                h2 = fn_8015BA30(a5);
-                fn_8015C988(h2, 0, 0xFF);
-                fn_8015BC08(h2, 0, 0, 0, 1);
-                fn_8015C39C(h2, 7, 0, 7, 0, 7, 0, 6, v86);
+                h2 = HSD_TExpTev(a5);
+                HSD_TExpOrder(h2, 0, 0xFF);
+                HSD_TExpColorOp(h2, 0, 0, 0, 1);
+                HSD_TExpColorIn(h2, 7, 0, 7, 0, 7, 0, 6, v86);
                 types[i] = 1; vals[i] = h2;
                 break;
             case 0x87:
-                h2 = fn_8015BA30(a5);
-                fn_8015C988(h2, 0, 0xFF);
-                fn_8015BC08(h2, 0, 0, 0, 1);
-                fn_8015C39C(h2, 7, 0, 7, 0, 7, 0, 1, v87);
+                h2 = HSD_TExpTev(a5);
+                HSD_TExpOrder(h2, 0, 0xFF);
+                HSD_TExpColorOp(h2, 0, 0, 0, 1);
+                HSD_TExpColorIn(h2, 7, 0, 7, 0, 7, 0, 1, v87);
                 types[i] = 1; vals[i] = h2;
                 break;
             case 0x88:
-                h2 = fn_8015BA30(a5);
-                fn_8015C988(h2, 0, 0xFF);
-                fn_8015BC08(h2, 0, 0, 0, 1);
-                fn_8015C39C(h2, 7, 0, 7, 0, 7, 0, 6, v88);
+                h2 = HSD_TExpTev(a5);
+                HSD_TExpOrder(h2, 0, 0xFF);
+                HSD_TExpColorOp(h2, 0, 0, 0, 1);
+                HSD_TExpColorIn(h2, 7, 0, 7, 0, 7, 0, 6, v88);
                 types[i] = 1; vals[i] = h2;
                 break;
             default:
-                fn_801615F4(&lbl_801FF048, 0x4B2, &lbl_801FF060);
+                __assert(&lbl_801FF048, 0x4B2, &lbl_801FF060);
                 break;
             }
             p++;
         }
-        fn_8015BC08(h, info[0], info[2], info[4], info[6]);
-        fn_8015C39C(h, types[0], vals[0], types[1], vals[1], types[2], vals[2], types[3], vals[3]);
+        HSD_TExpColorOp(h, info[0], info[2], info[4], info[6]);
+        HSD_TExpColorIn(h, types[0], vals[0], types[1], vals[1], types[2], vals[2], types[3], vals[3]);
         *out1 = h;
     }
     if (*(u32 *)(info + 0x1C) & 0x80000000) {
@@ -677,41 +677,41 @@ void fn_8013AA94(int a1, char *obj, int *out1, int *out2, int a5) {
             case 0x42: types2[i] = 6; vals2[i] = v83; break;
             case 0x43: types2[i] = 6; vals2[i] = v84; break;
             case 0x44:
-                h2 = fn_8015BA30(a5);
-                fn_8015C988(h2, 0, 0xFF);
-                fn_8015BCE4(h2, 0, 0, 0, 1);
-                fn_8015C888(h2, 7, 0, 7, 0, 7, 0, 6, v86);
+                h2 = HSD_TExpTev(a5);
+                HSD_TExpOrder(h2, 0, 0xFF);
+                HSD_TExpAlphaOp(h2, 0, 0, 0, 1);
+                HSD_TExpAlphaIn(h2, 7, 0, 7, 0, 7, 0, 6, v86);
                 types2[i] = 5; vals2[i] = h2;
                 break;
             case 0x45:
-                h2 = fn_8015BA30(a5);
-                fn_8015C988(h2, 0, 0xFF);
-                fn_8015BCE4(h2, 0, 0, 0, 1);
-                fn_8015C888(h2, 7, 0, 7, 0, 7, 0, 6, v88);
+                h2 = HSD_TExpTev(a5);
+                HSD_TExpOrder(h2, 0, 0xFF);
+                HSD_TExpAlphaOp(h2, 0, 0, 0, 1);
+                HSD_TExpAlphaIn(h2, 7, 0, 7, 0, 7, 0, 6, v88);
                 types2[i] = 5; vals2[i] = h2;
                 break;
             default:
-                fn_801615F4(&lbl_801FF048, 0x4FB, &lbl_801FF060);
+                __assert(&lbl_801FF048, 0x4FB, &lbl_801FF060);
                 break;
             }
             p++;
         }
-        fn_8015BCE4(h, info[1], info[3], info[5], info[7]);
-        fn_8015C888(h, types2[0], vals2[0], types2[1], vals2[1], types2[2], vals2[2], types2[3], vals2[3]);
+        HSD_TExpAlphaOp(h, info[1], info[3], info[5], info[7]);
+        HSD_TExpAlphaIn(h, types2[0], vals2[0], types2[1], vals2[1], types2[2], vals2[2], types2[3], vals2[3]);
         *out2 = h;
     }
 }
 
-void fn_8013B364(char *obj, int a1, int mask, int *out1, int *out2, int a5) {
-    extern int fn_8015BA30(int);
-    extern void fn_8013AA94(int, void *, int *, int *, int, int);
-    extern void fn_8015C988(int, void *, int);
-    extern int fn_8015BAF0(void *, int, int, int);
-    extern void fn_8015BC08(int, int, int, int, int);
-    extern void fn_8015BCE4(int, int, int, int, int);
-    extern void fn_8015C39C(int, int, int, int, int, int, int, int, int);
-    extern void fn_8015C888(int, int, int, int, int, int, int, int, int);
-    extern void fn_801615F4(void *, int, void *);
+void TObjMakeTExp(char *obj, int a1, int mask, int *out1, int *out2, int a5) {
+    extern int HSD_TExpTev(int);
+    extern void MakeColorGenTExp(int, void *, int *, int *, int, int);
+    extern void HSD_TExpOrder(int, void *, int);
+    extern int HSD_TExpCnst(void *, int, int, int);
+    extern void HSD_TExpColorOp(int, int, int, int, int);
+    extern void HSD_TExpAlphaOp(int, int, int, int, int);
+    extern void HSD_TExpColorIn(int, int, int, int, int, int, int, int, int);
+    extern void HSD_TExpAlphaIn(int, int, int, int, int, int, int, int, int);
+    extern void __assert(void *, int, void *);
     extern char lbl_801FF048, lbl_801FF060;
     int h;
     int flag;
@@ -723,97 +723,97 @@ void fn_8013B364(char *obj, int a1, int mask, int *out1, int *out2, int a5) {
     sp2C = -1;
     sp28 = -1;
     flag = m != 0;
-    h = fn_8015BA30(a5);
+    h = HSD_TExpTev(a5);
     if (*(char **)(obj + 0xA8) != 0 && (*(u32 *)(*(char **)(obj + 0xA8) + 0x1C) & 0xC0000000)) {
-        fn_8013AA94(a1, obj, &sp2C, &sp28, a5, flag);
+        MakeColorGenTExp(a1, obj, &sp2C, &sp28, a5, flag);
     }
-    fn_8015C988(h, obj, 0xFF);
+    HSD_TExpOrder(h, obj, 0xFF);
     switch (*(u32 *)(obj + 0x4C) & 0xF0000) {
     case 0x10000:
-        fn_8015BC08(h, 0, 0, 0, 1);
-        fn_8015C39C(h, 1, *out1, 1, sp2C, 5, sp28, 7, 0);
+        HSD_TExpColorOp(h, 0, 0, 0, 1);
+        HSD_TExpColorIn(h, 1, *out1, 1, sp2C, 5, sp28, 7, 0);
         break;
     case 0x20000:
-        fn_8015BC08(h, 0, 0, 0, 1);
-        fn_8015C39C(h, 1, *out1, 1, sp2C, 1, sp2C, 7, 0);
+        HSD_TExpColorOp(h, 0, 0, 0, 1);
+        HSD_TExpColorIn(h, 1, *out1, 1, sp2C, 1, sp2C, 7, 0);
         break;
     case 0x30000:
-        t = fn_8015BAF0(obj + 0x50, 6, 3, a5);
-        fn_8015BC08(h, 0, 0, 0, 1);
-        fn_8015C39C(h, 1, *out1, 1, sp2C, 6, t, 7, 0);
+        t = HSD_TExpCnst(obj + 0x50, 6, 3, a5);
+        HSD_TExpColorOp(h, 0, 0, 0, 1);
+        HSD_TExpColorIn(h, 1, *out1, 1, sp2C, 6, t, 7, 0);
         break;
     case 0x40000:
-        fn_8015BC08(h, 0, 0, 0, 1);
-        fn_8015C39C(h, 7, 0, 1, *out1, 1, sp2C, 7, 0);
+        HSD_TExpColorOp(h, 0, 0, 0, 1);
+        HSD_TExpColorIn(h, 7, 0, 1, *out1, 1, sp2C, 7, 0);
         break;
     case 0x50000:
-        fn_8015BC08(h, 0, 0, 0, 1);
-        fn_8015C39C(h, 7, 0, 7, 0, 7, 0, 1, sp2C);
+        HSD_TExpColorOp(h, 0, 0, 0, 1);
+        HSD_TExpColorIn(h, 7, 0, 7, 0, 7, 0, 1, sp2C);
         break;
     case 0x60000:
     case 0:
-        fn_8015BC08(h, 0, 0, 0, 1);
-        fn_8015C39C(h, 7, 0, 7, 0, 7, 0, 1, *out1);
+        HSD_TExpColorOp(h, 0, 0, 0, 1);
+        HSD_TExpColorIn(h, 7, 0, 7, 0, 7, 0, 1, *out1);
         break;
     case 0x70000:
-        fn_8015BC08(h, 0, 0, 0, 1);
-        fn_8015C39C(h, 1, sp2C, 7, 0, 7, 0, 1, *out1);
+        HSD_TExpColorOp(h, 0, 0, 0, 1);
+        HSD_TExpColorIn(h, 1, sp2C, 7, 0, 7, 0, 1, *out1);
         break;
     case 0x80000:
-        fn_8015BC08(h, 1, 0, 0, 1);
-        fn_8015C39C(h, 1, sp2C, 7, 0, 7, 0, 1, *out1);
+        HSD_TExpColorOp(h, 1, 0, 0, 1);
+        HSD_TExpColorIn(h, 1, sp2C, 7, 0, 7, 0, 1, *out1);
         break;
     default:
-        fn_801615F4(&lbl_801FF048, 0x567, &lbl_801FF060);
+        __assert(&lbl_801FF048, 0x567, &lbl_801FF060);
         break;
     }
     *out1 = h;
     if (flag == 0) {
         switch (*(u32 *)(obj + 0x4C) & 0xF00000) {
         case 0x100000:
-            fn_8015BCE4(h, 0, 0, 0, 1);
-            fn_8015C888(h, 5, *out2, 5, sp28, 5, sp28, 7, 0);
+            HSD_TExpAlphaOp(h, 0, 0, 0, 1);
+            HSD_TExpAlphaIn(h, 5, *out2, 5, sp28, 5, sp28, 7, 0);
             break;
         case 0x200000:
-            t = fn_8015BAF0(obj + 0x50, 6, 3, a5);
-            fn_8015BCE4(h, 0, 0, 0, 1);
-            fn_8015C888(h, 5, *out2, 5, sp28, 6, t, 7, 0);
+            t = HSD_TExpCnst(obj + 0x50, 6, 3, a5);
+            HSD_TExpAlphaOp(h, 0, 0, 0, 1);
+            HSD_TExpAlphaIn(h, 5, *out2, 5, sp28, 6, t, 7, 0);
             break;
         case 0x300000:
-            fn_8015BCE4(h, 0, 0, 0, 1);
-            fn_8015C888(h, 7, 0, 5, *out2, 5, sp28, 7, 0);
+            HSD_TExpAlphaOp(h, 0, 0, 0, 1);
+            HSD_TExpAlphaIn(h, 7, 0, 5, *out2, 5, sp28, 7, 0);
             break;
         case 0x400000:
-            fn_8015BCE4(h, 0, 0, 0, 1);
-            fn_8015C888(h, 7, 0, 7, 0, 7, 0, 5, sp28);
+            HSD_TExpAlphaOp(h, 0, 0, 0, 1);
+            HSD_TExpAlphaIn(h, 7, 0, 7, 0, 7, 0, 5, sp28);
             break;
         case 0x500000:
         case 0:
-            fn_8015BCE4(h, 0, 0, 0, 1);
-            fn_8015C888(h, 7, 0, 7, 0, 7, 0, 5, *out2);
+            HSD_TExpAlphaOp(h, 0, 0, 0, 1);
+            HSD_TExpAlphaIn(h, 7, 0, 7, 0, 7, 0, 5, *out2);
             break;
         case 0x600000:
-            fn_8015BCE4(h, 0, 0, 0, 1);
-            fn_8015C888(h, 5, sp28, 7, 0, 7, 0, 5, *out2);
+            HSD_TExpAlphaOp(h, 0, 0, 0, 1);
+            HSD_TExpAlphaIn(h, 5, sp28, 7, 0, 7, 0, 5, *out2);
             break;
         case 0x700000:
-            fn_8015BCE4(h, 1, 0, 0, 1);
-            fn_8015C888(h, 5, sp28, 7, 0, 7, 0, 5, *out2);
+            HSD_TExpAlphaOp(h, 1, 0, 0, 1);
+            HSD_TExpAlphaIn(h, 5, sp28, 7, 0, 7, 0, 5, *out2);
             break;
         default:
-            fn_801615F4(&lbl_801FF048, 0x5A1, &lbl_801FF060);
+            __assert(&lbl_801FF048, 0x5A1, &lbl_801FF060);
             break;
         }
         *out2 = h;
     }
 }
 
-s32 fn_8013B9C0(void *arg0) {
+s32 HSD_TObjAssignResources(void *arg0) {
     extern M2C_UNK lbl_801FF048;
     extern char lbl_801A5580[];
-    extern s32 fn_8013C2B0(u32);
-    extern s32 fn_8013C0B4(u32);
-    extern void fn_8016164C(void *, s32, void *);
+    extern s32 HSD_Index2TexMap(u32);
+    extern s32 HSD_Index2TexCoord(u32);
+    extern void HSD_Panic(void *, s32, void *);
     N8013B9C0 *head = arg0;
     N8013B9C0 *q4 = NULL;
     N8013B9C0 *q24 = NULL;
@@ -851,7 +851,7 @@ s32 fn_8013B9C0(void *arg0) {
             }
         } else if (a < limit) {
             s32 t;
-            p->fC = fn_8013C2B0(a++);
+            p->fC = HSD_Index2TexMap(a++);
             switch (p->fC) {
             case 0: p->f14 = 0x40; break;
             case 1: p->f14 = 0x43; break;
@@ -862,13 +862,13 @@ s32 fn_8013B9C0(void *arg0) {
             case 6: p->f14 = 0x52; break;
             case 7: p->f14 = 0x55; break;
             default:
-                fn_8016164C(&lbl_801FF048, 0x249, lbl_801A5580);
+                HSD_Panic(&lbl_801FF048, 0x249, lbl_801A5580);
                 p->f14 = 0;
                 break;
             }
             t = p->f4C & 0xF;
             if (t >= 1 && t < 4) {
-                p->fA4 = fn_8013C0B4(b++);
+                p->fA4 = HSD_Index2TexCoord(b++);
             }
         } else {
             p->fC = 0xFF;
@@ -876,32 +876,32 @@ s32 fn_8013B9C0(void *arg0) {
     }
     for (r = head; r != NULL; r = r->next) {
         if (r->fC != 0xFF && !(r->f4C & 0x1000000) && (r->f4C & 0xF) == 0) {
-            r->fA4 = fn_8013C0B4(b++);
+            r->fA4 = HSD_Index2TexCoord(b++);
         }
     }
     if (q24 != NULL) {
-        q24->fC = fn_8013C2B0(a++);
+        q24->fC = HSD_Index2TexMap(a++);
         q24->f14 = 0x39;
-        q24->fA4 = fn_8013C0B4(b);
+        q24->fA4 = HSD_Index2TexCoord(b);
         b += 2;
     }
     if (q4 != NULL) {
-        q4->fC = fn_8013C2B0(a);
-        q4->fA4 = fn_8013C0B4(b++);
+        q4->fC = HSD_Index2TexMap(a);
+        q4->fA4 = HSD_Index2TexCoord(b++);
     }
     return b;
 }
 
-void fn_8013BC20(DrawNode *node) {
+void HSD_TObjSetup(DrawNode *node) {
     extern char lbl_801FF048;
     extern char lbl_801FF060;
     extern char lbl_801FF064;
     extern u32 lbl_801FFE54;
-    extern s32 fn_8013B9C0(void *);
-    extern void fn_8013C0B4(s32);
-    extern void fn_8013D708(void);
-    extern void fn_8013A3B0(void *);
-    extern void fn_801615F4(void *, int, void *);
+    extern s32 HSD_TObjAssignResources(void *);
+    extern void HSD_Index2TexCoord(s32);
+    extern void HSD_StateRegisterTexGen(void);
+    extern void TObjSetupMtx(void *);
+    extern void __assert(void *, int, void *);
     extern void GXInitTlutObj(void *, u32, u32, u16);
     extern void GXLoadTlut(void *, s32);
     extern void GXInitTexObjCI(void *, u32, u16, u16, s32, s32, s32, s32, s32);
@@ -922,24 +922,24 @@ void fn_8013BC20(DrawNode *node) {
     s32 i;
     lbl_801FFE54 = (u32)node;
     if (node != 0) {
-        s32 n = fn_8013B9C0(node);
+        s32 n = HSD_TObjAssignResources(node);
         if (n > 0) {
-            fn_8013C0B4(n - 1);
-            fn_8013D708();
+            HSD_Index2TexCoord(n - 1);
+            HSD_StateRegisterTexGen();
         }
         for (; node != 0; node = node->next) {
             info = node->unk58;
             if (node->unkC == 0xFF) continue;
-            fn_8013A3B0(node);
-            if (info == 0) fn_801615F4(&lbl_801FF048, 0x635, base + 0x2A8);
-            if (info->unk0 == 0) fn_801615F4(&lbl_801FF048, 0x636, base + 0x2B4);
+            TObjSetupMtx(node);
+            if (info == 0) __assert(&lbl_801FF048, 0x635, base + 0x2A8);
+            if (info->unk0 == 0) __assert(&lbl_801FF048, 0x636, base + 0x2B4);
             mat = node->unk60 ? node->unk60 : (MatInfo *)(base + 0x298);
             flags = mat->unk0;
             switch (info->unk8) {
             case 8: case 9: case 10:
                 if (node->unk70 != 0xFF) tex = node->unk6C[node->unk70];
                 else tex = node->unk5C;
-                if (tex == 0) fn_801615F4(&lbl_801FF048, 0x646, &lbl_801FF064);
+                if (tex == 0) __assert(&lbl_801FF048, 0x646, &lbl_801FF064);
                 for (i = 0; i < count; i++) {
                     if (list[i]->unkC == tex->unkC) break;
                 }
@@ -962,7 +962,7 @@ void fn_8013BC20(DrawNode *node) {
                 GXInitTexObj(sp38, info->unk0, info->unk4, info->unk6, info->unk8, node->unk40, node->unk44, info->unkC != 0);
                 break;
             default:
-                fn_801615F4(&lbl_801FF048, 0x682, &lbl_801FF060);
+                __assert(&lbl_801FF048, 0x682, &lbl_801FF060);
                 break;
             }
             if (info->unkC == 0) flags &= 1;
@@ -972,10 +972,10 @@ void fn_8013BC20(DrawNode *node) {
     }
 }
 
-s32 fn_8013BF08(u32 arg0) {
+s32 HSD_TGTex2Index(u32 arg0) {
     extern M2C_UNK lbl_801FF048;
     extern M2C_UNK lbl_801FF060;
-    extern void fn_801615F4(M2C_UNK *, M2C_UNK, M2C_UNK *);
+    extern void __assert(M2C_UNK *, M2C_UNK, M2C_UNK *);
     switch (arg0) {
     case 4: return 0;
     case 5: return 1;
@@ -986,14 +986,14 @@ s32 fn_8013BF08(u32 arg0) {
     case 10: return 6;
     case 11: return 7;
     }
-    fn_801615F4(&lbl_801FF048, 0x6b0, &lbl_801FF060);
+    __assert(&lbl_801FF048, 0x6b0, &lbl_801FF060);
     return 4;
 }
 
-s32 fn_8013BF9C(u32 arg0) {
+s32 HSD_TexCoordID2TexGenSrc(u32 arg0) {
     extern M2C_UNK lbl_801FF048;
     extern M2C_UNK lbl_801FF060;
-    extern void fn_801615F4(M2C_UNK *, M2C_UNK, M2C_UNK *);
+    extern void __assert(M2C_UNK *, M2C_UNK, M2C_UNK *);
     switch (arg0) {
     case 0: return 12;
     case 1: return 13;
@@ -1004,14 +1004,14 @@ s32 fn_8013BF9C(u32 arg0) {
     case 6: return 18;
     case 7: break;
     }
-    fn_801615F4(&lbl_801FF048, 0x6d5, &lbl_801FF060);
+    __assert(&lbl_801FF048, 0x6d5, &lbl_801FF060);
     return 12;
 }
 
-s32 fn_8013C024(u32 arg0) {
+s32 HSD_TexCoord2Index(u32 arg0) {
     extern M2C_UNK lbl_801FF048;
     extern M2C_UNK lbl_801FF060;
-    extern void fn_801615F4(M2C_UNK *, M2C_UNK, M2C_UNK *);
+    extern void __assert(M2C_UNK *, M2C_UNK, M2C_UNK *);
     switch (arg0) {
     case 0: return 0;
     case 1: return 1;
@@ -1022,14 +1022,14 @@ s32 fn_8013C024(u32 arg0) {
     case 6: return 6;
     case 7: return 7;
     }
-    fn_801615F4(&lbl_801FF048, 0x6fb, &lbl_801FF060);
+    __assert(&lbl_801FF048, 0x6fb, &lbl_801FF060);
     return 0;
 }
 
-s32 fn_8013C0B4(u32 arg0) {
+s32 HSD_Index2TexCoord(u32 arg0) {
     extern M2C_UNK lbl_801FF048;
     extern M2C_UNK lbl_801FF060;
-    extern void fn_801615F4(M2C_UNK *, M2C_UNK, M2C_UNK *);
+    extern void __assert(M2C_UNK *, M2C_UNK, M2C_UNK *);
     switch (arg0) {
     case 0: return 0;
     case 1: return 1;
@@ -1040,14 +1040,14 @@ s32 fn_8013C0B4(u32 arg0) {
     case 6: return 6;
     case 7: return 7;
     }
-    fn_801615F4(&lbl_801FF048, 0x713, &lbl_801FF060);
+    __assert(&lbl_801FF048, 0x713, &lbl_801FF060);
     return 0;
 }
 
-s32 fn_8013C144(s32 arg0) {
+s32 HSD_TexMtx2Index(s32 arg0) {
     extern M2C_UNK lbl_801FF048;
     extern char lbl_801A580C[];
-    extern void fn_8016164C(M2C_UNK *, M2C_UNK, char *);
+    extern void HSD_Panic(M2C_UNK *, M2C_UNK, char *);
     switch (arg0) {
     case 30: return 0;
     case 33: return 1;
@@ -1062,16 +1062,16 @@ s32 fn_8013C144(s32 arg0) {
     case 60: return 10;
     case 31: break;
     }
-    fn_8016164C(&lbl_801FF048, 0x740, lbl_801A580C);
+    HSD_Panic(&lbl_801FF048, 0x740, lbl_801A580C);
     return -1;
 }
 
-s32 fn_8013C1F4(s32 arg0) {
+s32 HSD_Index2TexMtx(s32 arg0) {
     extern M2C_UNK lbl_801FF048;
     extern M2C_UNK lbl_801FF06C;
     extern char lbl_801A58AC[];
     extern void OSReport(char *, ...);
-    extern void fn_8016164C(M2C_UNK *, M2C_UNK, M2C_UNK *);
+    extern void HSD_Panic(M2C_UNK *, M2C_UNK, M2C_UNK *);
     switch ((u32)arg0) {
     case 0: return 30;
     case 1: return 33;
@@ -1086,15 +1086,15 @@ s32 fn_8013C1F4(s32 arg0) {
     case 10: return 60;
     default:
         OSReport(lbl_801A58AC);
-        fn_8016164C(&lbl_801FF048, 0x760, &lbl_801FF06C);
+        HSD_Panic(&lbl_801FF048, 0x760, &lbl_801FF06C);
         return 60;
     }
 }
 
-s32 fn_8013C2B0(u32 arg0) {
+s32 HSD_Index2TexMap(u32 arg0) {
     extern M2C_UNK lbl_801FF048;
     extern M2C_UNK lbl_801FF060;
-    extern void fn_801615F4(M2C_UNK *, M2C_UNK, M2C_UNK *);
+    extern void __assert(M2C_UNK *, M2C_UNK, M2C_UNK *);
     switch (arg0) {
     case 0: return 0;
     case 1: return 1;
@@ -1105,14 +1105,14 @@ s32 fn_8013C2B0(u32 arg0) {
     case 6: return 6;
     case 7: return 7;
     }
-    fn_801615F4(&lbl_801FF048, 0x786, &lbl_801FF060);
+    __assert(&lbl_801FF048, 0x786, &lbl_801FF060);
     return 0;
 }
 
-s32 fn_8013C340(u32 arg0) {
+s32 HSD_TexMap2Index(u32 arg0) {
     extern M2C_UNK lbl_801FF048;
     extern M2C_UNK lbl_801FF060;
-    extern void fn_801615F4(M2C_UNK *, M2C_UNK, M2C_UNK *);
+    extern void __assert(M2C_UNK *, M2C_UNK, M2C_UNK *);
     switch (arg0) {
     case 0: return 0;
     case 1: return 1;
@@ -1123,11 +1123,11 @@ s32 fn_8013C340(u32 arg0) {
     case 6: return 6;
     case 7: return 7;
     }
-    fn_801615F4(&lbl_801FF048, 0x79e, &lbl_801FF060);
+    __assert(&lbl_801FF048, 0x79e, &lbl_801FF060);
     return 0;
 }
 
-void fn_8013C3D0(void *arg0) {
+void HSD_TObjRemoveAll(void *arg0) {
     void *next;
     while (arg0 != NULL) {
         next = ((void **)arg0)[2];
@@ -1139,21 +1139,21 @@ void fn_8013C3D0(void *arg0) {
     }
 }
 
-void *fn_8013C444(void) {
-    extern void *fn_8015B08C();
-    extern void fn_801615F4(void *, int, void *);
+void *HSD_TObjAlloc(void) {
+    extern void *hsdNew();
+    extern void __assert(void *, int, void *);
     extern char lbl_801A54C0[];
     extern u32 lbl_801FFE50;
     extern char lbl_801FF048;
     extern char lbl_801FF070;
-    void *var_r31 = fn_8015B08C(lbl_801FFE50 ? (char *)lbl_801FFE50 : lbl_801A54C0);
+    void *var_r31 = hsdNew(lbl_801FFE50 ? (char *)lbl_801FFE50 : lbl_801A54C0);
     if (var_r31 == NULL) {
-        fn_801615F4(&lbl_801FF048, 0x803, &lbl_801FF070);
+        __assert(&lbl_801FF048, 0x803, &lbl_801FF070);
     }
     return var_r31;
 }
 
-void fn_8013C4A0(void **arg0) {
+void HSD_TObjFree(void **arg0) {
     void *temp_r4;
 
     if (arg0 != NULL) {
@@ -1162,80 +1162,80 @@ void fn_8013C4A0(void **arg0) {
     }
 }
 
-s32 fn_8013C4D4(void) {
-    s32 fn_8015ACF0(M2C_UNK);
+s32 HSD_TlutAlloc(void) {
+    s32 hsdAllocMemPiece(M2C_UNK);
     M2C_UNK memset(s32, M2C_UNK, M2C_UNK);
     extern M2C_UNK lbl_801FF048;
     extern M2C_UNK lbl_801FF064;
     s32 temp_r3;
 
-    temp_r3 = fn_8015ACF0(0x10);
+    temp_r3 = hsdAllocMemPiece(0x10);
     if (temp_r3 == 0) {
-        fn_801615F4(&lbl_801FF048, 0x820, &lbl_801FF064);
+        __assert(&lbl_801FF048, 0x820, &lbl_801FF064);
     }
     memset(temp_r3, 0, 0x10);
     return temp_r3;
 }
 
-void fn_8013C52C(u32 arg0) {
-    M2C_UNK fn_8015AEB4(M2C_UNK, M2C_UNK);
+void HSD_TlutRemove(u32 arg0) {
+    M2C_UNK hsdFreeMemPiece(M2C_UNK, M2C_UNK);
     if (arg0 != 0U) {
-        fn_8015AEB4(arg0, 0x10);
+        hsdFreeMemPiece(arg0, 0x10);
     }
 }
 
-s32 fn_8013C558(void) {
-    s32 fn_8015ACF0(M2C_UNK);
+s32 HSD_TObjTevAlloc(void) {
+    s32 hsdAllocMemPiece(M2C_UNK);
     M2C_UNK memset(s32, M2C_UNK, M2C_UNK);
     extern M2C_UNK lbl_801FF048;
     extern M2C_UNK lbl_801FF074;
     s32 temp_r3;
 
-    temp_r3 = fn_8015ACF0(0x20);
+    temp_r3 = hsdAllocMemPiece(0x20);
     if (temp_r3 == 0) {
-        fn_801615F4(&lbl_801FF048, 0x84B, &lbl_801FF074);
+        __assert(&lbl_801FF048, 0x84B, &lbl_801FF074);
     }
     memset(temp_r3, 0, 0x20);
     return temp_r3;
 }
 
-s32 fn_8013C5B0(void) {
-    s32 fn_8015ACF0(M2C_UNK);
+s32 HSD_ImageDescAlloc(void) {
+    s32 hsdAllocMemPiece(M2C_UNK);
     M2C_UNK memset(s32, M2C_UNK, M2C_UNK);
     extern M2C_UNK lbl_801FF048;
     extern M2C_UNK lbl_801FF078;
     s32 temp_r3;
 
-    temp_r3 = fn_8015ACF0(0x18);
+    temp_r3 = hsdAllocMemPiece(0x18);
     if (temp_r3 == 0) {
-        fn_801615F4(&lbl_801FF048, 0x876, &lbl_801FF078);
+        __assert(&lbl_801FF048, 0x876, &lbl_801FF078);
     }
     memset(temp_r3, 0, 0x18);
     return temp_r3;
 }
 
-void fn_8013C608(void *a) {
-    fn_8015AEB4(a, 0x18);
+void HSD_ImageDescFree(void *a) {
+    hsdFreeMemPiece(a, 0x18);
 }
 
-void fn_8013C62C(void *self) {
+void TObjRelease(void *self) {
     char *p = self;
     int i;
     void *v;
-    fn_8013F8EC(*(void **)(p + 0x64));
+    HSD_AObjRemove(*(void **)(p + 0x64));
     if (*(void **)(p + 0x5C) != 0) {
-        fn_8015AEB4(*(void **)(p + 0x5C), 0x10);
+        hsdFreeMemPiece(*(void **)(p + 0x5C), 0x10);
     }
     if (*(void **)(p + 0xA8) != 0) {
-        fn_8015AEB4(*(void **)(p + 0xA8), 0x20);
+        hsdFreeMemPiece(*(void **)(p + 0xA8), 0x20);
     }
     if (*(u32 *)(p + 0x6C) != 0) {
         for (i = 0; (v = *(void **)(*(char **)(p + 0x6C) + i)) != 0; i += 4) {
             if (v != 0) {
-                fn_8015AEB4(v, 0x10);
+                hsdFreeMemPiece(v, 0x10);
             }
         }
-        fn_80157B9C(*(void **)(p + 0x6C));
+        HSD_Free(*(void **)(p + 0x6C));
     }
     (*(void (**)(void *))(*(char **)(lbl_801A54C0 + 0x14) + 0x30))(self);
 }
@@ -1243,7 +1243,7 @@ void fn_8013C62C(void *self) {
 extern char lbl_801A54C0[];
 extern u32 lbl_801FFE50;
 extern u32 lbl_801FFE54;
-void fn_8013C6E8(void *self) {
+void TObjAmnesia(void *self) {
     if ((u32)self == lbl_801FFE50) {
         lbl_801FFE50 = 0;
     }
@@ -1253,14 +1253,14 @@ void fn_8013C6E8(void *self) {
     (*(void (**)(void *))(*(char **)(lbl_801A54C0 + 0x14) + 0x38))(self);
 }
 
-void fn_8013C748(void) {
+void TObjInfoInit(void) {
     extern char lbl_801A71B0[];
-    void fn_8015A960(void *, void *, void *, void *, int, int);
-    fn_8015A960(lbl_801A54C0, lbl_801A71B0, lbl_801A54C0 + 0x4A8, lbl_801A54C0 + 0x4C0, 0x4C, 0xAC);
-    *(void **)(lbl_801A54C0 + 0x30) = fn_8013C62C;
-    *(void **)(lbl_801A54C0 + 0x38) = fn_8013C6E8;
-    *(void **)(lbl_801A54C0 + 0x40) = fn_80139EC4;
-    *(void **)(lbl_801A54C0 + 0x44) = fn_8013B364;
-    *(void **)(lbl_801A54C0 + 0x3C) = fn_8013A1FC;
-    *(void **)(lbl_801A54C0 + 0x48) = fn_80139AF4;
+    void hsdInitClassInfo(void *, void *, void *, void *, int, int);
+    hsdInitClassInfo(lbl_801A54C0, lbl_801A71B0, lbl_801A54C0 + 0x4A8, lbl_801A54C0 + 0x4C0, 0x4C, 0xAC);
+    *(void **)(lbl_801A54C0 + 0x30) = TObjRelease;
+    *(void **)(lbl_801A54C0 + 0x38) = TObjAmnesia;
+    *(void **)(lbl_801A54C0 + 0x40) = TObjLoad;
+    *(void **)(lbl_801A54C0 + 0x44) = TObjMakeTExp;
+    *(void **)(lbl_801A54C0 + 0x3C) = MakeTextureMtx;
+    *(void **)(lbl_801A54C0 + 0x48) = TObjUpdateFunc;
 }

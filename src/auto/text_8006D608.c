@@ -1,7 +1,7 @@
 /* 0x8006D608-0x80072544. Original file name unknown; boundaries from constant pools. */
 #include "common.h"
 
-extern u32 fn_80159278();
+extern u32 HSD_Rand();
 
 #define VM_BASE (*(s32 *)(*(u8 **)((u8 *)a0 + 0x10) + 0x5C))
 
@@ -33,8 +33,8 @@ void fn_8002A064(u8 *arg0, void *arg1, u32 *arg2);
 extern s32 fn_800083E8(s32);
 extern void *memset(void *, int, u32);
 s32 sprintf(char *s, const char *fmt, ...);
-extern u32 fn_80159278();
-extern u32 fn_80159278();
+extern u32 HSD_Rand();
+extern u32 HSD_Rand();
 void *fn_8006C658(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
 void *fn_8006C6EC(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
 void *fn_8006C780(s32 arg0, s32 arg1, s32 arg2);
@@ -282,7 +282,7 @@ u32 *fn_8006E71C(void *a0, u8 *a1, u32 *p) {
     extern void fn_8002A064(void *, void *, u32 *);
     extern void fn_8006CB08(void *, char *);
     extern int sprintf(char *, char *, ...);
-    extern u32 fn_80159278(void);
+    extern u32 HSD_Rand(void);
     extern char lbl_8018599C[];
     s32 *a;
     s32 *b;
@@ -408,7 +408,7 @@ u32 *fn_8006E71C(void *a0, u8 *a1, u32 *p) {
         p = fn_8006CDC0(a0, a1, &a, &b, p);
         t = *(s32 **)(a1 + 0x5C);
         lo = *b;
-        *a = lo + (((*t - lo) * (u16)fn_80159278()) / 65536);
+        *a = lo + (((*t - lo) * (u16)HSD_Rand()) / 65536);
         *(s32 *)(a1 + 0x54) = *a;
         *(s32 **)(a1 + 0x5C) += 1;
         break;
@@ -422,7 +422,7 @@ u32 *fn_8006EDD4(void *a0, u8 *a1, u32 *p) {
     extern u32 *fn_8006CDC0(void *, void *, void *, void *, u32 *);
     extern void fn_8006CB08(void *, char *);
     extern int sprintf(char *, char *, ...);
-    extern u32 fn_80159278(void);
+    extern u32 HSD_Rand(void);
     extern char lbl_8018599C[];
     s8 *a;
     s8 *b;
@@ -552,7 +552,7 @@ u32 *fn_8006EDD4(void *a0, u8 *a1, u32 *p) {
         p = fn_8006CDC0(a0, a1, &a, &b, p);
         st = *(s32 **)(a1 + 0x5C);
         x = *b;
-        r = x + (((*st - x) * (u16)fn_80159278()) / 65536);
+        r = x + (((*st - x) * (u16)HSD_Rand()) / 65536);
         *a = r;
         *(s32 *)(a1 + 0x54) = *a;
         *(s32 **)(a1 + 0x5C) += 1;
@@ -702,7 +702,7 @@ u32 *fn_8006F51C(void *arg0, u8 *arg1, u32 *arg2) {
         arg2 = fn_8006CDC0(arg0, arg1, &a, &b, arg2);
         hi = *(s32 **)(arg1 + 0x5C);
         lo = *(s16 *)b;
-        r = lo + (((*hi - lo) * (u16)fn_80159278()) / 0x10000);
+        r = lo + (((*hi - lo) * (u16)HSD_Rand()) / 0x10000);
         *(s16 *)a = (s16)r;
         *(s32 *)(arg1 + 0x54) = *(s16 *)a;
         *(s32 *)(arg1 + 0x5C) += 4;
@@ -871,7 +871,7 @@ u32 *fn_800702D0(void *a0, u8 *a1, u32 *p) {
     extern int sprintf(char *, char *, ...);
     extern void fn_8006CB08(void *, char *);
     extern s32 fn_80006854(f32, f32);
-    extern s32 fn_80159278();
+    extern s32 HSD_Rand();
     extern char lbl_801FE6A8;
     extern f32 *lbl_801FF46C;
     extern f32 lbl_80200B88, lbl_80200BA0, lbl_80200BA4;
@@ -983,7 +983,7 @@ u32 *fn_800702D0(void *a0, u8 *a1, u32 *p) {
         f32 lo;
         p = fn_8006CDC0(a0, a1, &a, &b, p);
         lo = *b;
-        *a = lo + ((*q - lo) * (f32)fn_80159278()) / lbl_80200BA4;
+        *a = lo + ((*q - lo) * (f32)HSD_Rand()) / lbl_80200BA4;
         *(u8 **)(a1 + 0x5c) += 4;
         break;
     }

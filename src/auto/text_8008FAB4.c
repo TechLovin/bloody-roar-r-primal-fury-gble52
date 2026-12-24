@@ -64,7 +64,7 @@ s32 fn_8008FAE8() {
     extern void fn_8008FBD0(void *, s32);
     extern void fn_800A3C58(s32, s32);
     extern void fn_800A3EA8(void);
-    extern void fn_80163388(void);
+    extern void HSD_GObj_RunProcs(void);
     struct { s32 w[7]; s32 a; s32 tail[10]; } s;
     s32 pad;
 
@@ -82,7 +82,7 @@ s32 fn_8008FAE8() {
             fn_80009DF8();
             fn_8008FBD0(&s, 0);
             fn_80008310(0, 5);
-            fn_80163388();
+            HSD_GObj_RunProcs();
             fn_80008310(5, 0x19);
             *(s32 *)(lbl_801A8D78 + 0x3C) = *(s32 *)(lbl_801A8D78 + 0x3C) - 1;
         }

@@ -39,7 +39,7 @@ extern u8 lbl_801A8D78[];
 extern s16 lbl_801AA12C[];
 extern s16 lbl_801AA188[];
 s32 fn_80008544(s32 arg0, s32 arg1, s32 arg2);
-void fn_80141FE4(void *, s32 *);
+void HSD_LObjSetPosition(void *, s32 *);
 s32 fn_80013858(s32 arg0, s32 arg1);
 s32 fn_8001A3C4(s32 arg0, s32 arg1);
 extern void fn_8002B07C();
@@ -63,8 +63,8 @@ void fn_8002A980(void *arg0, f32 *arg1, s32 arg2, s32 arg3) {
     extern f32 lbl_80200464;
     extern s32 fn_80013858();
     extern void *fn_8004A618();
-    extern void fn_80141FCC();
-    extern void fn_80141FE4();
+    extern void HSD_LObjSetDistAttn();
+    extern void HSD_LObjSetPosition();
     s32 r30;
     s32 r29;
     s32 zero;
@@ -84,8 +84,8 @@ void fn_8002A980(void *arg0, f32 *arg1, s32 arg2, s32 arg3) {
         fn_80008544(0x10, 0x800, 1);
         r30 = *(s32 *)((u8 *)&lbl_801AAFF8 + 0x664);
         r29 = fn_80013858(0, 0);
-        fn_80141FE4(r29, arg1);
-        fn_80141FCC(r29, 3, lbl_8020044C, lbl_80200450);
+        HSD_LObjSetPosition(r29, arg1);
+        HSD_LObjSetDistAttn(r29, 3, lbl_8020044C, lbl_80200450);
         t = fn_8004A618(r30, r29, 0, 0);
         *(s32 *)(t + 0) = 1;
         *(s16 *)(t + 6) = zero;
@@ -107,8 +107,8 @@ void fn_8002AAB8(u8 *arg0, f32 *arg1, s32 arg2, s32 arg3, s32 arg4) {
     extern s16 lbl_801AA12C[];
     extern s16 lbl_801AA188[];
     extern s32 fn_80013858(s32, s32);
-    extern void fn_80141FE4(void *);
-    extern void fn_80141FCC(s32, s32, f32, f32);
+    extern void HSD_LObjSetPosition(void *);
+    extern void HSD_LObjSetDistAttn(s32, s32, f32, f32);
     extern u8 *fn_8004A618(s32, s32, s32, s32);
     extern void fn_800C5320(f32 *, s32, s32);
     extern u8 *fn_8016BC70(s32, s32, s32);
@@ -192,8 +192,8 @@ void fn_8002AAB8(u8 *arg0, f32 *arg1, s32 arg2, s32 arg3, s32 arg4) {
         }
         id = *(s32 *)((u8 *)&lbl_801AAFF8 + 0x664);
         h = fn_80013858(0, 0);
-        fn_80141FE4(arg1);
-        fn_80141FCC(h, 3, lbl_8020044C, lbl_80200450);
+        HSD_LObjSetPosition(arg1);
+        HSD_LObjSetDistAttn(h, 3, lbl_8020044C, lbl_80200450);
         t = fn_8004A618(id, h, 0, 0);
         *(s32 *)t = 1;
         *(s16 *)(t + 6) = 0;
@@ -219,8 +219,8 @@ void fn_8002AE2C(u8 *arg0, f32 *arg1, s32 arg2, s32 arg3) {
     extern void fn_80008544();
     extern s32 fn_80013858();
     extern void *fn_8004A618();
-    extern void fn_80141FCC();
-    extern void fn_80141FE4();
+    extern void HSD_LObjSetDistAttn();
+    extern void HSD_LObjSetPosition();
     extern void fn_800C5320(f32 *out, s32 x, s32 y);
     extern u8 *fn_8016BC70(s32, s32, s32);
     s32 r26;
@@ -261,8 +261,8 @@ void fn_8002AE2C(u8 *arg0, f32 *arg1, s32 arg2, s32 arg3) {
         } else {
             r26 = *(s32 *)((u8 *)&lbl_801AAFF8 + 0x664);
             r27 = fn_80013858(0, 0);
-            fn_80141FE4(r27, arg1);
-            fn_80141FCC(r27, 3, lbl_8020044C, lbl_80200450);
+            HSD_LObjSetPosition(r27, arg1);
+            HSD_LObjSetDistAttn(r27, 3, lbl_8020044C, lbl_80200450);
             t2 = fn_8004A618(r26, r27, 0, 0);
             *(s32 *)t2 = 1;
             *(s16 *)((u8 *)t2 + 6) = 0;
@@ -585,7 +585,7 @@ void fn_8002B90C(u8 *arg0, s32 arg1, s32 arg2, s32 arg3) {
     s32 fn_800C5B7C(s32, s32, s32);
     u8 *fn_800E2374(u8 *, s32, s32, s32);
     u8 *fn_8016BC70(s32, s32, s32);
-    s32 fn_801706E8(u8 *, s32);
+    s32 psAddGeneratorAppSRT_begin(u8 *, s32);
     s32 pad[2];
     s16 *e;
     u8 *r;
@@ -629,7 +629,7 @@ void fn_8002B90C(u8 *arg0, s32 arg1, s32 arg2, s32 arg3) {
                 u8 *q = fn_8016BC70(0, a, e[4]);
                 *(u8 **)(r + 0x5C) = q;
                 if (q != NULL) {
-                    *(s32 *)(r + 0x60) = fn_801706E8(*(u8 **)(r + 0x5C), 0);
+                    *(s32 *)(r + 0x60) = psAddGeneratorAppSRT_begin(*(u8 **)(r + 0x5C), 0);
                     *(u32 *)r |= 0x40000;
                 }
             }

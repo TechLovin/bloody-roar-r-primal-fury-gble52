@@ -1,9 +1,9 @@
 /* 0x8014DDDC-0x8014F034. File name from an assert. */
 #include "common.h"
 
-extern void fn_8014D598(void *);
-extern void fn_801615F4(void *, int, void *);
-extern void fn_801615F4(void *, int, void *);
+extern void HSD_JObjSetupMatrixSub(void *);
+extern void __assert(void *, int, void *);
+extern void __assert(void *, int, void *);
 extern void PSVECCrossProduct(void *, void *, void *);
 typedef struct EA20Obj EA20Obj;
 
@@ -33,18 +33,18 @@ f32 fn_8014E7E8(f32 d);
 extern void PSMTXConcat(void *, void *, void *);
 extern void PSMTXRotRad(void *, s32, f32);
 extern void PSMTXScale(f32 m[3][4], f32 x, f32 y, f32 z);
-extern void fn_8014DEA0(void *, f32 *, f32 *);
-extern void fn_8014E0CC(void *, f32 *, f32 *);
-extern void fn_8014E380(void *, f32 *, f32 *);
-extern void fn_8016164C(void *, s32, void *);
-extern void fn_801615F4(void *, int, void *);
-void *fn_80154220(void *);
-void fn_80140C74(s32);
-void fn_8014C688(void *);
-s32 fn_8014EC20(s32, s32, s32);
-void fn_8014EEB0(void);
+extern void mkVBillBoardMtx(void *, f32 *, f32 *);
+extern void mkHBillBoardMtx(void *, f32 *, f32 *);
+extern void mkBillBoardMtx(void *, f32 *, f32 *);
+extern void HSD_Panic(void *, s32, void *);
+extern void __assert(void *, int, void *);
+void *HSD_ObjAlloc(void *);
+void HSD_LObjSetupSpecularInit(s32);
+void HSD_JObjSetCurrent(void *);
+s32 zlist_sort(s32, s32, s32);
+void _HSD_ZListClear(void);
 typedef struct Obj58 { void **vt; struct Obj58 *next; u8 pad[0xC]; u32 flags; struct Obj58 *child; } Obj58;
-void fn_801615F4(void *, int, void *);
+void __assert(void *, int, void *);
 typedef struct N8014EF5C {
     struct N8014EF5C *next;
     u32 w;
@@ -54,45 +54,45 @@ typedef struct O8014EF5C {
     u32 flags;
     N8014EF5C *list;
 } O8014EF5C;
-extern void fn_8016164C(void *, s32, void *);
+extern void HSD_Panic(void *, s32, void *);
 typedef struct N8014EEB0 {
     u8 pad0[0x30];
     s32 f30;
     u8 pad34[0x10];
     struct N8014EEB0 *next;
 } N8014EEB0;
-void fn_801543A0(void *, int, int);
-void fn_801391C8(s32 arg0);
-void fn_8013CC18(s32 arg0);
-void fn_8013D768(void);
-void fn_80140C74(s32 arg);
+void HSD_ObjAllocInit(void *, int, int);
+void HSD_DObjSetCurrent(s32 arg0);
+void HSD_SetupRenderMode(s32 arg0);
+void HSD_StateInitTev(void);
+void HSD_LObjSetupSpecularInit(s32 arg);
 
 M2C_UNK PSMTXCopy(s32, s32);
-void *fn_80153BEC(void);
+void *HSD_MtxAlloc(void);
 extern void PSMTXInverse(void *, void *);
-s32 fn_80145108(void);
-void fn_80154378(void *, s32);
-void fn_801472A8(void);
+s32 HSD_CObjGetCurrent(void);
+void HSD_ObjFree(void *, s32);
+void HSD_ClearVtxDesc(void);
 extern void GXSetVtxDesc(s32, s32);
 extern void GXSetVtxAttrFmt(s32, s32, s32, s32, u8);
-void fn_80149098(s32 arg0, s32 arg1);
+void HSD_PObjClearMtxMark(s32 arg0, s32 arg1);
 extern void GXSetCurrentMtx(s32);
-void fn_8014C688(void *arg0);
-void fn_8014D598(void *arg0);
+void HSD_JObjSetCurrent(void *arg0);
+void HSD_JObjSetupMatrixSub(void *arg0);
 extern char lbl_801F9A38[];
-void fn_80153C38(s32);
-void fn_8014E624(u8 *, f32 *, f32 *);
-void fn_8014E958(Obj58 *, s32, s32, s32, u32);
-void fn_8014DDDC(void) {
-    fn_801543A0(lbl_801F9A38, 0x48, 4);
+void HSD_MtxFree(s32);
+void HSD_JObjMakePositionMtx(u8 *, f32 *, f32 *);
+void HSD_JObjDispSub(Obj58 *, s32, s32, s32, u32);
+void HSD_ZListInitAllocData(void) {
+    HSD_ObjAllocInit(lbl_801F9A38, 0x48, 4);
 }
 
-void fn_8014DE0C(s32 arg0, s32 arg1) {
-    fn_801472A8();
+void HSD_StateInitDirect(s32 arg0, s32 arg1) {
+    HSD_ClearVtxDesc();
     GXSetVtxAttrFmt(arg0, 9, 1, 4, 0);
     GXSetVtxAttrFmt(arg0, 0xB, 1, 5, 0);
-    fn_8013D768();
-    fn_8013CC18(arg1 | 0x28000000);
+    HSD_StateInitTev();
+    HSD_SetupRenderMode(arg1 | 0x28000000);
     GXSetVtxDesc(9, 1);
     GXSetVtxDesc(0xB, 1);
     GXSetCurrentMtx(0);
@@ -141,7 +141,7 @@ static inline f32 sqrt_inl_b(f32 d) {
     return d;
 }
 
-void fn_8014DEA0(void *arg0, f32 *arg1, f32 *arg2) {
+void mkVBillBoardMtx(void *arg0, f32 *arg1, f32 *arg2) {
     extern f32 lbl_801A69E0[];
     extern f32 PSVECMag(void *);
     extern void PSVECCrossProduct(void *, void *, void *);
@@ -180,7 +180,7 @@ void fn_8014DEA0(void *arg0, f32 *arg1, f32 *arg2) {
     arg2[11] = sp48[2];
 }
 
-void fn_8014E0CC(void *arg0, f32 *arg1, f32 *arg2) {
+void mkHBillBoardMtx(void *arg0, f32 *arg1, f32 *arg2) {
     extern f32 lbl_801A69EC[];
     extern f32 PSVECMag(void *);
     extern void PSVECCrossProduct(void *, void *, void *);
@@ -225,7 +225,7 @@ void fn_8014E0CC(void *arg0, f32 *arg1, f32 *arg2) {
     arg2[11] = z;
 }
 
-void fn_8014E380(void *arg0, f32 *arg1, f32 *arg2) {
+void mkBillBoardMtx(void *arg0, f32 *arg1, f32 *arg2) {
     extern f32 lbl_801A69E0[];
     extern f32 PSVECMag(void *);
     extern void PSVECCrossProduct(void *, void *, void *);
@@ -272,7 +272,7 @@ void fn_8014E380(void *arg0, f32 *arg1, f32 *arg2) {
     arg2[11] = sp24[2];
 }
 
-void fn_8014E624(u8 *arg0, f32 *arg1, f32 *arg2) {
+void HSD_JObjMakePositionMtx(u8 *arg0, f32 *arg1, f32 *arg2) {
     f32 m[12];
     f32 r[3][4];
     f32 q[12];
@@ -281,13 +281,13 @@ void fn_8014E624(u8 *arg0, f32 *arg1, f32 *arg2) {
         PSMTXConcat(arg1, (f32 *)(arg0 + 0x44), m);
         switch (*(u32 *)(arg0 + 0x14) & 0xE00) {
         case 0x200:
-            fn_8014E380(arg0, m, arg2);
+            mkBillBoardMtx(arg0, m, arg2);
             return;
         case 0x400:
-            fn_8014DEA0(arg0, m, arg2);
+            mkVBillBoardMtx(arg0, m, arg2);
             return;
         case 0x600:
-            fn_8014E0CC(arg0, m, arg2);
+            mkHBillBoardMtx(arg0, m, arg2);
             return;
         case 0x800:
             a = fn_8014E7E8(m[4] * m[4] + m[0] * m[0] + m[8] * m[8]);
@@ -300,7 +300,7 @@ void fn_8014E624(u8 *arg0, f32 *arg1, f32 *arg2) {
             PSMTXConcat(q, r, arg2);
             return;
         default:
-            fn_8016164C(lbl_801A6A04, 0x142, lbl_801A6A14);
+            HSD_Panic(lbl_801A6A04, 0x142, lbl_801A6A14);
             return;
         }
     } else {
@@ -328,11 +328,11 @@ extern char lbl_801A6A04[];
 extern u8 lbl_801FF18C;
 extern u8 lbl_801FF194;
 extern void PSMTXConcat(void *, void *, void *);
-extern void fn_80152BD8(void *, void *, void *);
+extern void HSD_MtxInverseConcat(void *, void *, void *);
 
-static inline char *fn_8014E84C_find(char *p) {
+static inline char *_HSD_mkEnvelopeModelNodeMtx_find(char *p) {
     if (p == 0) {
-        fn_801615F4(lbl_801A6A04, 0x156, &lbl_801FF18C);
+        __assert(lbl_801A6A04, 0x156, &lbl_801FF18C);
     }
     while (p != 0) {
         if (*(unsigned *)(p + 0x14) & 3) {
@@ -343,68 +343,68 @@ static inline char *fn_8014E84C_find(char *p) {
     return 0;
 }
 
-void *fn_8014E84C(char *a, void *b) {
+void *_HSD_mkEnvelopeModelNodeMtx(char *a, void *b) {
     char tmp[0x30];
     char *p;
     if (*(unsigned *)(a + 0x14) & 2) {
         return 0;
     }
-    p = fn_8014E84C_find(a);
+    p = _HSD_mkEnvelopeModelNodeMtx_find(a);
     if (p == 0) {
-        fn_801615F4(lbl_801A6A04, 0x1a6, &lbl_801FF194);
+        __assert(lbl_801A6A04, 0x1a6, &lbl_801FF194);
     }
     if (p == a) {
         PSMTXInverse(*(void **)(p + 0x78), b);
     } else if (*(unsigned *)(p + 0x14) & 2) {
-        fn_80152BD8(p + 0x44, a + 0x44, b);
+        HSD_MtxInverseConcat(p + 0x44, a + 0x44, b);
     } else {
         PSMTXConcat(p + 0x44, *(void **)(p + 0x78), tmp);
-        fn_80152BD8(tmp, a + 0x44, b);
+        HSD_MtxInverseConcat(tmp, a + 0x44, b);
     }
     return b;
 }
 
-extern void fn_8014D598(void *);
+extern void HSD_JObjSetupMatrixSub(void *);
 extern u8 lbl_801FF198;
 
-static inline void fn_8014EA20_check(EA20Obj *o) {
+static inline void HSD_JObjDispDObj_check(EA20Obj *o) {
     int r;
     if (o != 0) {
         if (o == 0) {
-            fn_801615F4(&lbl_801FF198, 0x232, &lbl_801FF18C);
+            __assert(&lbl_801FF198, 0x232, &lbl_801FF18C);
         }
         r = 0;
         if (!(o->flags & 0x800000) && (o->flags & 0x40)) {
             r = 1;
         }
         if (r) {
-            fn_8014D598(o);
+            HSD_JObjSetupMatrixSub(o);
         }
     }
 }
 
-void fn_8014E958(Obj58 *arg0, s32 arg1, s32 arg2, s32 arg3, u32 arg4) {
+void HSD_JObjDispSub(Obj58 *arg0, s32 arg1, s32 arg2, s32 arg3, u32 arg4) {
     Obj58 *p;
     s32 mask;
-    fn_8014C688(arg0);
+    HSD_JObjSetCurrent(arg0);
     mask = arg3 << 1;
     p = arg0;
     if (!(arg4 & 0x4000000) && (arg0->flags & 0x10000)) {
-        fn_80140C74(arg2);
-        fn_80149098(0, 0);
+        HSD_LObjSetupSpecularInit(arg2);
+        HSD_PObjClearMtxMark(0, 0);
         p = arg0->child;
     }
     for (; p != 0; p = p->next) {
         if (!(p->flags & 1) && (p->flags & mask)) {
-            fn_801391C8((s32)p);
+            HSD_DObjSetCurrent((s32)p);
             (*(void (**)(Obj58 *, s32, s32, u32))((u8 *)p->vt + 0x3C))(p, arg1, arg2, arg4);
         }
     }
-    fn_801391C8(0);
-    fn_8014C688(0);
+    HSD_DObjSetCurrent(0);
+    HSD_JObjSetCurrent(0);
 }
 
-void fn_8014EA20(EA20Obj *o, char *p, int a, int arg) {
+void HSD_JObjDispDObj(EA20Obj *o, char *p, int a, int arg) {
     extern char lbl_801F9A38[];
     extern s32 lbl_801FFF44, lbl_801FFF54, lbl_801FFF5C;
     extern void **lbl_801FF180, **lbl_801FF184, **lbl_801FF188;
@@ -413,9 +413,9 @@ void fn_8014EA20(EA20Obj *o, char *p, int a, int arg) {
     unsigned f = o->flags;
     unsigned m;
     if (!(f & 0x10) && (m = f & (a << 18))) {
-        fn_8014EA20_check(o);
+        HSD_JObjDispDObj_check(o);
         if (p == 0) {
-            p = (char *)fn_80145108() + 0x54;
+            p = (char *)HSD_CObjGetCurrent() + 0x54;
         }
         o->vt->f44(o, p, sp);
         if (m & 0x40000) {
@@ -429,13 +429,13 @@ void fn_8014EA20(EA20Obj *o, char *p, int a, int arg) {
                 o->vt->f48(o, p, sp, 2, arg);
             }
         } else if (m & 0x180000) {
-            EA20Node *n = fn_80154220(lbl_801F9A38);
+            EA20Node *n = HSD_ObjAlloc(lbl_801F9A38);
             s32 dst;
             memset((char *)n + 0x30, 0, 0x18);
             dst = (s32)n;
             PSMTXCopy((s32)sp, dst);
             if (p != 0) {
-                n->p30 = fn_80153BEC();
+                n->p30 = HSD_MtxAlloc();
                 PSMTXCopy((s32)p, (s32)n->p30);
             }
             n->p34 = o;
@@ -456,7 +456,7 @@ void fn_8014EA20(EA20Obj *o, char *p, int a, int arg) {
     }
 }
 
-s32 fn_8014EC20(s32 arg0, s32 arg1, s32 arg2) {
+s32 zlist_sort(s32 arg0, s32 arg1, s32 arg2) {
     s32 half;
     s32 i;
     u32 *tail;
@@ -477,8 +477,8 @@ s32 fn_8014EC20(s32 arg0, s32 arg1, s32 arg2) {
     for (i = 0; i < half; i++) {
         p = *(u32 *)(p + arg2);
     }
-    a = fn_8014EC20(arg0, half, arg2);
-    b = fn_8014EC20(p, rest, arg2);
+    a = zlist_sort(arg0, half, arg2);
+    b = zlist_sort(p, rest, arg2);
     arg0 = 0;
     tail = (u32 *)&arg0;
     while (a != 0 && b != 0) {
@@ -499,18 +499,18 @@ s32 fn_8014EC20(s32 arg0, s32 arg1, s32 arg2) {
     return arg0;
 }
 
-void fn_8014ED98(void) {
+void _HSD_ZListSort(void) {
     extern s32 lbl_801FFF48, lbl_801FFF50, lbl_801FFF54, lbl_801FFF58, lbl_801FFF5C;
     if (lbl_801FFF48 != 0) {
-        lbl_801FFF50 = fn_8014EC20(lbl_801FFF50, lbl_801FFF54, 0x3C);
-        lbl_801FFF58 = fn_8014EC20(lbl_801FFF58, lbl_801FFF5C, 0x40);
+        lbl_801FFF50 = zlist_sort(lbl_801FFF50, lbl_801FFF54, 0x3C);
+        lbl_801FFF58 = zlist_sort(lbl_801FFF58, lbl_801FFF5C, 0x40);
     }
 }
 
-void fn_8014EDE8(void) {
+void _HSD_ZListDisp(void) {
     extern s32 lbl_801FFF50, lbl_801FFF58;
     s32 pad[2];
-    u8 *base = (u8 *)fn_80145108() + 0x54;
+    u8 *base = (u8 *)HSD_CObjGetCurrent() + 0x54;
     u8 *p;
     u8 *q;
     for (p = *(u8 **)&lbl_801FFF50; p != 0; p = *(u8 **)(p + 0x3C)) {
@@ -519,14 +519,14 @@ void fn_8014EDE8(void) {
     for (q = *(u8 **)&lbl_801FFF58; q != 0; q = *(u8 **)(q + 0x40)) {
         (*(void (**)(void *, u8 *, u8 *, s32, s32))(**(u8 ***)(q + 0x34) + 0x48))(*(void **)(q + 0x34), *(u8 **)(q + 0x30) ? *(u8 **)(q + 0x30) : base, q, 2, *(s32 *)(q + 0x38));
     }
-    fn_8014EEB0();
+    _HSD_ZListClear();
 }
 
 #pragma push
 #pragma dont_inline off
-void fn_8014EEB0(void) {
-    extern void fn_80153C38(u32);
-    extern void fn_80154378(void *, void *);
+void _HSD_ZListClear(void) {
+    extern void HSD_MtxFree(u32);
+    extern void HSD_ObjFree(void *, void *);
     extern char lbl_801F9A38[];
     extern N8014EEB0 *lbl_801FFF4C;
     extern void *lbl_801FF180, *lbl_801FF184, *lbl_801FF188;
@@ -536,9 +536,9 @@ void fn_8014EEB0(void) {
     while (n != NULL) {
         next = n->next;
         if ((u32)n->f30 != 0) {
-            fn_80153C38(n->f30);
+            HSD_MtxFree(n->f30);
         }
-        fn_80154378(lbl_801F9A38, n);
+        HSD_ObjFree(lbl_801F9A38, n);
         n = next;
     }
     lbl_801FFF4C = NULL;
@@ -559,8 +559,8 @@ void fn_8014EF50(s32 arg0, s32 arg1) {
     lbl_801FFF48 = arg1;
 }
 
-void fn_8014EF5C(O8014EF5C *o) {
-    extern void fn_8014EA20(void *);
+void HSD_JObjDisp(O8014EF5C *o) {
+    extern void HSD_JObjDispDObj(void *);
     extern void (*lbl_801FFF40)(s32, u32, u32, void *);
     N8014EF5C *n;
     s32 ok;
@@ -572,7 +572,7 @@ void fn_8014EF5C(O8014EF5C *o) {
             ok = 1;
         }
         if (ok != 0) {
-            fn_8014EA20(o);
+            HSD_JObjDispDObj(o);
             return;
         }
         if (o->flags & 0x20) {
@@ -593,7 +593,7 @@ void fn_8014EF5C(O8014EF5C *o) {
     }
 }
 
-void fn_8014F02C(s32 arg0) {
+void HSD_JObjSetSPtclCallback(s32 arg0) {
     extern s32 lbl_801FFF40;
     lbl_801FFF40 = arg0;
 }

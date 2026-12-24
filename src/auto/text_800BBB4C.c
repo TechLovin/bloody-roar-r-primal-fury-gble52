@@ -3,11 +3,11 @@
 
 static inline s32 fn_800BBC24_a(void) {
     extern s32 lbl_801FF7AC;
-    extern s32 fn_8011591C();
+    extern s32 FIOQuery();
     if (lbl_801FF7AC == 0) {
         return 1;
     }
-    if (fn_8011591C() == 0) {
+    if (FIOQuery() == 0) {
         return 3;
     }
     return 0;
@@ -102,9 +102,9 @@ void fn_800BBC24(void) {
 }
 
 s32 fn_800BBC94(s32 arg0) {
-    extern s32 fn_80114328(s32, s32, void *);
-    extern void fn_80114694(void *);
-    extern void fn_801146EC(void);
+    extern s32 MCCInit(s32, s32, void *);
+    extern void MCCEnumDevices(void *);
+    extern void MCCGetLastError(void);
     extern s32 fn_800BBB4C(s32);
     extern s32 fn_800BBB58(s32);
     extern s32 lbl_801FF798;
@@ -121,7 +121,7 @@ s32 fn_800BBC94(s32 arg0) {
     var_r3 = arg0;
     if (var_r3 < 0) {
         lbl_801FF798 = -1;
-        fn_80114694(&fn_800BBB4C);
+        MCCEnumDevices(&fn_800BBB4C);
         var_r3 = lbl_801FF798;
         if (var_r3 < 0) {
             var_r3 = 0;
@@ -133,8 +133,8 @@ s32 fn_800BBC94(s32 arg0) {
     lbl_801FF7A8 = 0;
     lbl_801FF7A0 = 0;
     lbl_801FF7A4 = 0;
-    if (fn_80114328(lbl_801FF79C, 0, &fn_800BBB58) == 0) {
-        fn_801146EC();
+    if (MCCInit(lbl_801FF79C, 0, &fn_800BBB58) == 0) {
+        MCCGetLastError();
         return 0;
     }
     lbl_801FF7B0 = 1;
@@ -147,23 +147,23 @@ void fn_800BBD34(void) {
     extern s32 lbl_801FF7A4;
     extern s32 lbl_801FF7AC;
     extern s32 lbl_801FF7B0;
-    extern void fn_801145CC(void);
-    extern void fn_801158B0(void);
+    extern void MCCExit(void);
+    extern void FIOExit(void);
     lbl_801FF790 = 0;
     lbl_801FF7AC = 0;
     lbl_801FF7A0 = 0;
     lbl_801FF7A4 = 0;
-    fn_801158B0();
-    fn_801145CC();
+    FIOExit();
+    MCCExit();
     lbl_801FF7B0 = 0;
 }
 
 s32 fn_800BBD78(void) {
-    s32 fn_80114328(s32, M2C_UNK, void (*)(s32));
-    M2C_UNK fn_801145CC();
-    M2C_UNK fn_801146EC();
-    s32 fn_801157F4(s32, M2C_UNK, M2C_UNK);
-    M2C_UNK fn_801158B0();
+    s32 MCCInit(s32, M2C_UNK, void (*)(s32));
+    M2C_UNK MCCExit();
+    M2C_UNK MCCGetLastError();
+    s32 FIOInit(s32, M2C_UNK, M2C_UNK);
+    M2C_UNK FIOExit();
     extern s32 lbl_801B1DE0[];
     extern s32 lbl_801FF79C;
     extern s32 lbl_801FF7A0;
@@ -181,7 +181,7 @@ s32 fn_800BBD78(void) {
         lbl_801FF7A4 = (pos + 1) % 256;
         switch (cmd) {
         case 2:
-            if (lbl_801FF7B0 != 0 && fn_801157F4(lbl_801FF79C, 1, 10) != 0) {
+            if (lbl_801FF7B0 != 0 && FIOInit(lbl_801FF79C, 1, 10) != 0) {
                 lbl_801FF7AC = 1;
                 lbl_801FF7B8 = 0;
             }
@@ -191,11 +191,11 @@ s32 fn_800BBD78(void) {
                 lbl_801FF7AC = 0;
                 lbl_801FF7A0 = 0;
                 lbl_801FF7A4 = 0;
-                fn_801158B0();
-                fn_801145CC();
+                FIOExit();
+                MCCExit();
                 lbl_801FF7B0 = 0;
-                if (fn_80114328(lbl_801FF79C, 0, fn_800BBB58) == 0) {
-                    fn_801146EC();
+                if (MCCInit(lbl_801FF79C, 0, fn_800BBB58) == 0) {
+                    MCCGetLastError();
                     return 0;
                 }
                 lbl_801FF7B0 = 1;
@@ -228,11 +228,11 @@ s32 fn_800BBF08(char *arg0, void **arg1, u32 *arg2) {
     extern void fn_800077F8(void *, void *);
     extern void *fn_80007870(void *, s32);
     extern void fn_800BBB58(s32);
-    extern s32 fn_8011591C();
-    extern s32 fn_80115A3C(char *, s32);
-    extern void fn_80115B44(s32);
-    extern u32 fn_80115BF8(s32, void *, u32);
-    extern s32 fn_80115DA8(s32, void *);
+    extern s32 FIOQuery();
+    extern s32 FIOFopen(char *, s32);
+    extern void FIOFclose(s32);
+    extern u32 FIOFread(s32, void *, u32);
+    extern s32 FIOFstat(s32, void *);
     s32 start = 0;
     s32 fd;
     u32 size;
@@ -242,7 +242,7 @@ s32 fn_800BBF08(char *arg0, void **arg1, u32 *arg2) {
     *arg1 = (void *)start;
     if (lbl_801FF7AC == 0) {
         start = 1;
-    } else if (fn_8011591C() == 0) {
+    } else if (FIOQuery() == 0) {
         start = 3;
     }
     if (start != 0) {
@@ -260,11 +260,11 @@ s32 fn_800BBF08(char *arg0, void **arg1, u32 *arg2) {
         arg0++;
     }
     start = OSGetTick();
-    fd = fn_80115A3C(arg0, 1);
+    fd = FIOFopen(arg0, 1);
     if ((u32)(fd + 0x10000) == 0xFFFF) {
         return -1;
     }
-    if (fn_80115DA8(fd, &info) == 0) {
+    if (FIOFstat(fd, &info) == 0) {
         return -4;
     }
     if (info.f1c != 0) {
@@ -274,16 +274,16 @@ s32 fn_800BBF08(char *arg0, void **arg1, u32 *arg2) {
     p = fn_80007870(lbl_801A8760, (size + 0x1FFF) & ~0x1FFF);
     *arg1 = p;
     if (*arg1 == 0) {
-        fn_80115B44(fd);
+        FIOFclose(fd);
         return -2;
     }
-    if (size != fn_80115BF8(fd, *arg1, size)) {
-        fn_80115B44(fd);
+    if (size != FIOFread(fd, *arg1, size)) {
+        FIOFclose(fd);
         fn_800077F8(lbl_801A8760, *arg1);
         *arg1 = 0;
         return -3;
     }
-    fn_80115B44(fd);
+    FIOFclose(fd);
     {
         u32 t = OSGetTick() - start;
         u32 m = *(u32 *)0x800000F8 >> 2;
@@ -303,14 +303,14 @@ s32 fn_800BBF08(char *arg0, void **arg1, u32 *arg2) {
 s32 fn_800BC0C0(u8 *arg0, s32 arg1, u32 arg2, s32 arg3) {
     extern s32 lbl_801FED68;
     extern s32 lbl_801FF7AC;
-    extern s32 fn_8011591C();
+    extern s32 FIOQuery();
     extern void fn_800BBB58(s32);
-    extern s32 fn_80115A3C(u8 *, s32);
-    extern void fn_80115B44(s32);
-    extern u32 fn_80115CD0(s32, s32, u32);
-    extern u32 fn_80116078();
-    extern s32 fn_8011609C(s32, s32, u32);
-    extern s32 fn_80116178(u32 *);
+    extern s32 FIOFopen(u8 *, s32);
+    extern void FIOFclose(s32);
+    extern u32 FIOFwrite(s32, s32, u32);
+    extern u32 FIOGetAsyncBufferSize();
+    extern s32 FIOFwriteAsync(s32, s32, u32);
+    extern s32 FIOCheckAsyncDone(u32 *);
     extern void fn_800BBD78();
     u32 sp18;
     u32 i;
@@ -318,7 +318,7 @@ s32 fn_800BC0C0(u8 *arg0, s32 arg1, u32 arg2, s32 arg3) {
 
     if (lbl_801FF7AC == 0) {
         v = 1;
-    } else if (fn_8011591C() == 0) {
+    } else if (FIOQuery() == 0) {
         v = 3;
     } else {
         v = 0;
@@ -339,7 +339,7 @@ s32 fn_800BC0C0(u8 *arg0, s32 arg1, u32 arg2, s32 arg3) {
         if ((s32)*arg0 == 0x2F) {
             arg0++;
         }
-        lbl_801FED68 = fn_80115A3C(arg0, 0x203);
+        lbl_801FED68 = FIOFopen(arg0, 0x203);
         if ((u32)(lbl_801FED68 + 0x10000) == 0xFFFF) {
             return -1;
         }
@@ -349,8 +349,8 @@ s32 fn_800BC0C0(u8 *arg0, s32 arg1, u32 arg2, s32 arg3) {
         if ((u32)(lbl_801FED68 + 0x10000) == 0xFFFF) {
             return -1;
         }
-        if (arg2 != fn_80115CD0(lbl_801FED68, arg1, arg2)) {
-            fn_80115B44(lbl_801FED68);
+        if (arg2 != FIOFwrite(lbl_801FED68, arg1, arg2)) {
+            FIOFclose(lbl_801FED68);
             lbl_801FED68 = -1;
             return -3;
         }
@@ -359,22 +359,22 @@ s32 fn_800BC0C0(u8 *arg0, s32 arg1, u32 arg2, s32 arg3) {
         if ((u32)(lbl_801FED68 + 0x10000) == 0xFFFF) {
             return -1;
         }
-        if (arg2 > fn_80116078()) {
+        if (arg2 > FIOGetAsyncBufferSize()) {
             return -3;
         }
-        if (fn_8011609C(lbl_801FED68, arg1, arg2) == 1) {
-            for (i = 0; fn_80116178(&sp18) == 0; ) {
+        if (FIOFwriteAsync(lbl_801FED68, arg1, arg2) == 1) {
+            for (i = 0; FIOCheckAsyncDone(&sp18) == 0; ) {
                 fn_800BBD78();
                 i++;
                 if (i > 0x10000000) break;
             }
             if (sp18 != arg2) {
-                fn_80115B44(lbl_801FED68);
+                FIOFclose(lbl_801FED68);
                 lbl_801FED68 = -1;
                 return -3;
             }
         } else {
-            fn_80115B44(lbl_801FED68);
+            FIOFclose(lbl_801FED68);
             lbl_801FED68 = -1;
             return -3;
         }
@@ -383,7 +383,7 @@ s32 fn_800BC0C0(u8 *arg0, s32 arg1, u32 arg2, s32 arg3) {
         if ((u32)(lbl_801FED68 + 0x10000) == 0xFFFF) {
             return -1;
         }
-        fn_80115B44(lbl_801FED68);
+        FIOFclose(lbl_801FED68);
         break;
     }
     return 0;
@@ -501,14 +501,14 @@ BcNode *fn_800BC648(char *arg0, char *arg1, s32 arg2) {
     extern Ent *lbl_801FF794;
     extern s32 lbl_801FF7AC;
     extern BcNode *lbl_801FF7BC;
-    extern s32 fn_8011591C(void);
+    extern s32 FIOQuery(void);
     extern void fn_800BBB58(s32);
     extern char *strrchr(void *, s32);
     extern s32 strcmp(const char *, const char *);
     extern void strcat(void *, const char *);
     extern void strcpy(void *, const char *);
-    extern s32 fn_80115EA8(void *, void *);
-    extern s32 fn_80115FA0(void *);
+    extern s32 FIOFindFirst(void *, void *);
+    extern s32 FIOFindNext(void *);
     extern void *fn_80007870(void *, s32);
     extern void fn_800077F8(void *, void *);
     char sp18[0x80];
@@ -523,7 +523,7 @@ BcNode *fn_800BC648(char *arg0, char *arg1, s32 arg2) {
 
     if (lbl_801FF7AC == 0) {
         st = 1;
-    } else if (fn_8011591C() == 0) {
+    } else if (FIOQuery() == 0) {
         st = 3;
     } else {
         st = 0;
@@ -548,7 +548,7 @@ BcNode *fn_800BC648(char *arg0, char *arg1, s32 arg2) {
     strcpy(sp18, arg0);
     strcat(sp18, &lbl_801FED80);
     off = n * 0x124;
-    if (fn_80115EA8(sp18, (char *)lbl_801FF794 + off) == 1) {
+    if (FIOFindFirst(sp18, (char *)lbl_801FF794 + off) == 1) {
         if (arg1 != NULL && !(*(u32 *)lbl_801FF794 & 1)) {
             dot = strrchr((char *)lbl_801FF794 + (off + 0x24), 0x2E);
             if (dot != NULL && strcmp(dot + 1, arg1) == 0) {
@@ -558,7 +558,7 @@ BcNode *fn_800BC648(char *arg0, char *arg1, s32 arg2) {
             n = 1;
         }
         off = n * 0x124;
-        while (fn_80115FA0((char *)lbl_801FF794 + off) == 1) {
+        while (FIOFindNext((char *)lbl_801FF794 + off) == 1) {
             char *e = (char *)lbl_801FF794 + off;
             if (arg1 != NULL && !(*(u32 *)e & 1)) {
                 dot = strrchr(e + 0x24, 0x2E);

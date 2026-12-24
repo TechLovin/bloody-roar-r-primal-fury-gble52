@@ -1,7 +1,7 @@
 /* 0x80164754-0x80164C90. File name from function sizes that match Melee's sysdolphin. GUESS */
 #include "common.h"
 
-extern s32 fn_80157BD0(s32);
+extern s32 HSD_MemAlloc(s32);
 typedef struct { u8 r, g, b, a; } Col801643D8;
 typedef struct { f32 t; u8 c[4]; } Key801643D8;
 typedef struct ListNode80164 {
@@ -9,7 +9,7 @@ typedef struct ListNode80164 {
     u32 *data;
 } ListNode80164;
 extern ListNode80164 *lbl_80200010;
-extern ListNode80164 *fn_801579CC(ListNode80164 *, void *);
+extern ListNode80164 *HSD_SListAllocAndPrepend(ListNode80164 *, void *);
 extern void fn_80164754(u32 arg0, s32 arg1);
 typedef struct Pair801648A8 { s32 cnt; s32 val; } Pair801648A8;
 typedef struct Txt801648A8 {
@@ -21,15 +21,15 @@ typedef struct Obj801648A8 { void **vt; } Obj801648A8;
 typedef struct Lst801648A8 { struct Lst801648A8 *next; Obj801648A8 *obj; } Lst801648A8;
 extern u8 lbl_801FF3E8[4];
 typedef struct ObjF801648A8 { struct Txt801648A8 *(*f)(void *); } ObjF801648A8;
-void fn_80157B9C(void *);
-void fn_80157B9C(void *);
-int fn_80157948(void *arg0, int arg1);
+void HSD_Free(void *);
+void HSD_Free(void *);
+int HSD_SListAllocAndAppend(void *arg0, int arg1);
 
-ListNode80164 *fn_801579CC(ListNode80164 *arg0, void *arg1);
-s32 fn_80157B10(s32 *arg0);
-void fn_80157B9C(void *arg0);
-s32 fn_80157BD0(s32 arg0);
-void fn_80163B40(u8 *arg0, f32 x, f32 y, f32 w, f32 h);
+ListNode80164 *HSD_SListAllocAndPrepend(ListNode80164 *arg0, void *arg1);
+s32 HSD_SListRemove(s32 *arg0);
+void HSD_Free(void *arg0);
+s32 HSD_MemAlloc(s32 arg0);
+void DrawRectangle(u8 *arg0, f32 x, f32 y, f32 w, f32 h);
 void fn_80163FC4(u8 arg0, f32 farg0, f32 farg1);
 s32 fn_80164088(s8 *str, u8 *col, f32 x, f32 y);
 void fn_801643D8(Key801643D8 *p, f32 x0, f32 y0, f32 x1, f32 y1);
@@ -48,13 +48,13 @@ void fn_80164754(u32 arg0, s32 arg1) {
         }
         n = n->next;
     }
-    p = (u32 *)fn_80157BD0(8);
+    p = (u32 *)HSD_MemAlloc(8);
     p[0] = arg0;
     p[1] = arg1;
     if (prev != NULL) {
-        fn_80157948(prev, (int)p);
+        HSD_SListAllocAndAppend(prev, (int)p);
     } else {
-        lbl_80200010 = fn_801579CC(lbl_80200010, p);
+        lbl_80200010 = HSD_SListAllocAndPrepend(lbl_80200010, p);
     }
 }
 
@@ -70,11 +70,11 @@ void fn_80164820(u32 arg0) {
     while (n != NULL) {
         u32 *d = n->data;
         if (arg0 == d[0]) {
-            fn_80157B9C(d);
+            HSD_Free(d);
             if (prev != NULL) {
-                prev->next = (ListNode80164 *)fn_80157B10((s32 *)n);
+                prev->next = (ListNode80164 *)HSD_SListRemove((s32 *)n);
             } else {
-                lbl_80200010 = (ListNode80164 *)fn_80157B10((s32 *)n);
+                lbl_80200010 = (ListNode80164 *)HSD_SListRemove((s32 *)n);
             }
             return;
         }
@@ -127,7 +127,7 @@ void fn_801648A8(void) {
                 if (lbl_801FF3E8[3] != 0) {
                     fn_80163FC4(6, 10.0f, 10.0f);
                     sp1C = *(Col801643D8 *)lbl_801FF3E8;
-                    fn_80163B40((u8 *)q1C, -10.0f, 5.0f, 620.0f, 10.0f);
+                    DrawRectangle((u8 *)q1C, -10.0f, 5.0f, 620.0f, 10.0f);
                 }
                 first = 0;
             }
@@ -139,7 +139,7 @@ void fn_801648A8(void) {
                     col = 0;
                     if (lbl_801FF3E8[3] != 0) {
                         sp18 = *(Col801643D8 *)lbl_801FF3E8;
-                        fn_80163B40((u8 *)q18, -10.0f, 10.0f * y - 5.0f, 620.0f, 10.0f);
+                        DrawRectangle((u8 *)q18, -10.0f, 10.0f * y - 5.0f, 620.0f, 10.0f);
                     }
                 }
                 fn_80163FC4(6, 10.0f, 10.0f);
@@ -154,7 +154,7 @@ void fn_801648A8(void) {
                     y = y - 0.5;
                     if (lbl_801FF3E8[3] != 0) {
                         sp10 = *(Col801643D8 *)lbl_801FF3E8;
-                        fn_80163B40((u8 *)q10, -10.0f, 10.0f * y - 5.0f, 620.0f, 5.0f);
+                        DrawRectangle((u8 *)q10, -10.0f, 10.0f * y - 5.0f, 620.0f, 5.0f);
                     }
                 }
                 fn_80163FC4(0x18, 10.0f, 10.0f);
@@ -175,7 +175,7 @@ void fn_801648A8(void) {
                         y = y - 0.5;
                         if (lbl_801FF3E8[3] != 0) {
                             spC = *(Col801643D8 *)lbl_801FF3E8;
-                            fn_80163B40((u8 *)qC, -10.0f, 10.0f * y - 5.0f, 620.0f, 5.0f);
+                            DrawRectangle((u8 *)qC, -10.0f, 10.0f * y - 5.0f, 620.0f, 5.0f);
                         }
                     }
                     fn_80163FC4(0xC, 10.0f, 10.0f);

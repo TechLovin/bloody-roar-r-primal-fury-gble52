@@ -7,7 +7,7 @@ extern f64 lbl_802001E0;
 extern u8 lbl_8017B838[];
 extern u8 lbl_801A8990[];
 typedef struct Blk32 { s32 w[8]; } Blk32;
-void fn_80151974(s32, void *, s32, void *);
+void HSD_PadInit(s32, void *, s32, void *);
 void fn_80151E08(s32);
 void fn_80009920(u8 *arg0);
 void fn_80009A6C(void);
@@ -40,7 +40,7 @@ extern u8 lbl_801A8D78[];
 extern s16 lbl_801AA12C[];
 extern s16 lbl_801AA1F8[];
 extern void PSMTXIdentity(void *);
-extern void fn_80151D14();
+extern void HSD_PadRumbleAdd();
 void fn_8000A3D0(ObjA3 *);
 void fn_8000A6B0(ObjA3 *);
 void fn_8000A6E8(ObjA3 *);
@@ -51,7 +51,7 @@ void fn_800077F8();
 s32 fn_80008924(const char *fmt, ...);
 void fn_80008FE4(void);
 void fn_8000984C(void) {
-    fn_80151974(5, lbl_801A8990, 0xC, lbl_801A8990 + 0x104);
+    HSD_PadInit(5, lbl_801A8990, 0xC, lbl_801A8990 + 0x104);
     fn_80151E08(3);
     *(Blk32 *)(lbl_801A8990 + 0x284) = *(Blk32 *)lbl_8017B838;
     fn_80009920((u8 *)1);
@@ -60,10 +60,10 @@ void fn_8000984C(void) {
 }
 
 void fn_800098EC(void) {
-    extern void fn_80150834(s32, void *);
+    extern void HSD_PadRenewRawStatus(s32, void *);
     s32 v = *(s32 *)(lbl_801A8D78 + 0x30);
     *(s32 *)(lbl_801A8D78 + 0x30) = v + 1;
-    fn_80150834(v, lbl_801A8D78);
+    HSD_PadRenewRawStatus(v, lbl_801A8D78);
 }
 
 extern u8 lbl_8017B838[];
@@ -147,8 +147,8 @@ u8 *fn_80009974(u8 *arg0) {
 }
 
 void fn_80009A48() {
-    M2C_UNK fn_80150ADC(M2C_UNK);
-    fn_80150ADC(1);
+    M2C_UNK HSD_PadFlushQueue(M2C_UNK);
+    HSD_PadFlushQueue(1);
 }
 
 extern f32 lbl_802001D0;
@@ -315,8 +315,8 @@ void fn_80009DF8(void) {
     extern u8 lbl_801FB1DC[];
     extern void fn_8008F900(s32, void *);
     extern void fn_80008FE4(void);
-    extern void fn_801512F8(void);
-    extern void fn_801517D8(void);
+    extern void HSD_PadRenewMasterStatus(void);
+    extern void HSD_PadRenewCopyStatus(void);
     extern s32 OSGetResetSwitchState(void);
     u8 i;
     u8 *e;
@@ -327,8 +327,8 @@ void fn_80009DF8(void) {
     *(s32 *)(g + 0x34) = t + 1;
     fn_8008F900(t, in);
     fn_80008FE4();
-    fn_801512F8();
-    fn_801517D8();
+    HSD_PadRenewMasterStatus();
+    HSD_PadRenewCopyStatus();
     *(s32 *)(in + 0x2D0) = 0;
     *(s32 *)(in + 0x2C8) = 0;
     *(s32 *)(in + 0x2CC) = 0;
@@ -410,7 +410,7 @@ void fn_80009DF8(void) {
 #pragma pop
 
 extern char lbl_8017B818[];
-extern void fn_80151C04();
+extern void HSD_PadRumbleRemove();
 void fn_8000A130(char *arg0) {
     char *s = lbl_8017B818;
     fn_80008924(s + 0x60, *(s32 *)(arg0 + 0x24), *(s32 *)(arg0 + 0x28), *(s32 *)(arg0 + 0x2C), *(s32 *)(arg0 + 0x20), *(s32 *)(arg0 + 0x38));
@@ -422,18 +422,18 @@ void fn_8000A130(char *arg0) {
 void fn_8000A1C4(u8 arg0, s32 arg1) {
     switch (arg1) {
     case 3:
-        fn_80151D14(arg0, 0, 0xA, 0, &lbl_801FD868);
+        HSD_PadRumbleAdd(arg0, 0, 0xA, 0, &lbl_801FD868);
         break;
     case 2:
     case 0:
-        fn_80151C04(arg0);
+        HSD_PadRumbleRemove(arg0);
         break;
     }
 }
 
 void fn_8000A224(void) {
-    M2C_UNK fn_80151C9C();
-    fn_80151C9C();
+    M2C_UNK HSD_PadRumbleRemoveAll();
+    HSD_PadRumbleRemoveAll();
 }
 
 void fn_8000A244(s32 a, s32 b) {
@@ -441,16 +441,16 @@ void fn_8000A244(s32 a, s32 b) {
     if (lbl_801AA12C[a + 0x24] != 0) {
         switch (b) {
         case 0:
-            fn_80151D14((u8)a, 0, u, 0, &lbl_801FD868);
+            HSD_PadRumbleAdd((u8)a, 0, u, 0, &lbl_801FD868);
             break;
         case 1:
-            fn_80151D14((u8)a, 1, u, 0, &lbl_801FD870);
+            HSD_PadRumbleAdd((u8)a, 1, u, 0, &lbl_801FD870);
             break;
         case 2:
-            fn_80151D14((u8)a, 2, u, 0, &lbl_801FD878);
+            HSD_PadRumbleAdd((u8)a, 2, u, 0, &lbl_801FD878);
             break;
         case 3:
-            fn_80151D14((u8)a, 3, u, 0, &lbl_801FD880);
+            HSD_PadRumbleAdd((u8)a, 3, u, 0, &lbl_801FD880);
             break;
         }
     }
@@ -896,49 +896,49 @@ void fn_8000AFAC(void) {
     extern char GXNtsc480IntDf[];
     extern char lbl_801FC2E0[];
     extern struct { u8 pad[0x3C]; s32 f3c; } lbl_801AA0EC;
-    extern s32 fn_8014F808(s32, ...);
-    extern s32 *fn_8014F164(s32, void *);
-    extern void *fn_8014F37C(s32);
+    extern s32 HSD_SetInitParameter(s32, ...);
+    extern s32 *HSD_AllocateXFB(s32, void *);
+    extern void *HSD_AllocateFifo(s32);
     extern void GXInit(void *, s32);
-    extern void fn_8014F148(void);
-    extern void fn_8014F034(void);
+    extern void HSD_GXSetFifoObj(void);
+    extern void HSD_InitComponent(void);
     extern void fn_8014EF50(s32, s32);
     extern void fn_801638BC(void *);
-    extern void fn_801638D0(void *);
-    extern void *fn_80153FC0(void *, s32);
-    extern void *fn_8013F4F8(void);
-    extern void *fn_801458F8(void);
-    extern void *fn_80155E18(void);
-    extern void *fn_801578D4(void);
-    extern void *fn_80153C68(void);
-    extern void *fn_80153CA4(void);
-    extern void *fn_801544C4(void);
-    extern void *fn_801544D0(void);
-    extern void *fn_80157C30(void);
+    extern void HSD_GObjInit(void *);
+    extern void *HSD_ObjAllocAddFree(void *, s32);
+    extern void *HSD_AObjGetAllocData(void);
+    extern void *HSD_FObjGetAllocData(void);
+    extern void *HSD_IDGetAllocData(void);
+    extern void *HSD_SListGetAllocData(void);
+    extern void *HSD_VecGetAllocData(void);
+    extern void *HSD_MtxGetAllocData(void);
+    extern void *HSD_RObjGetAllocData(void);
+    extern void *HSD_RvalueObjGetAllocData(void);
+    extern void *HSD_ShadowGetAllocData(void);
     u8 sp[4];
     char *p = GXNtsc480IntDf;
-    fn_8014F808(0, 0x40000);
-    fn_8014F808(1, 2);
-    fn_8014F808(2, 2);
-    fn_8014F808(3, 0x80000);
-    fn_8014F808(4, p);
-    lbl_801AA0EC.f3c = *fn_8014F164(2, p);
-    GXInit(fn_8014F37C(0x40000), 0x40000);
-    fn_8014F148();
-    fn_8014F034();
+    HSD_SetInitParameter(0, 0x40000);
+    HSD_SetInitParameter(1, 2);
+    HSD_SetInitParameter(2, 2);
+    HSD_SetInitParameter(3, 0x80000);
+    HSD_SetInitParameter(4, p);
+    lbl_801AA0EC.f3c = *HSD_AllocateXFB(2, p);
+    GXInit(HSD_AllocateFifo(0x40000), 0x40000);
+    HSD_GXSetFifoObj();
+    HSD_InitComponent();
     fn_8014EF50(0, 0);
     fn_801638BC(sp);
     sp[0] = 0x3F;
     sp[2] = 3;
-    fn_801638D0(sp);
-    fn_80153FC0(lbl_801FC2E0, 0x226);
-    fn_80153FC0(fn_8013F4F8(), 0x28A);
-    fn_80153FC0(fn_801458F8(), 0xBB8);
-    fn_80153FC0(fn_80155E18(), 0x578);
-    fn_80153FC0(fn_801578D4(), 0xC1C);
-    fn_80153FC0(fn_80153C68(), 0x44C);
-    fn_80153FC0(fn_80153CA4(), 0x2BC);
-    fn_80153FC0(fn_801544C4(), 0xFA);
-    fn_80153FC0(fn_801544D0(), 0xC8);
-    fn_80153FC0(fn_80157C30(), 0xA);
+    HSD_GObjInit(sp);
+    HSD_ObjAllocAddFree(lbl_801FC2E0, 0x226);
+    HSD_ObjAllocAddFree(HSD_AObjGetAllocData(), 0x28A);
+    HSD_ObjAllocAddFree(HSD_FObjGetAllocData(), 0xBB8);
+    HSD_ObjAllocAddFree(HSD_IDGetAllocData(), 0x578);
+    HSD_ObjAllocAddFree(HSD_SListGetAllocData(), 0xC1C);
+    HSD_ObjAllocAddFree(HSD_VecGetAllocData(), 0x44C);
+    HSD_ObjAllocAddFree(HSD_MtxGetAllocData(), 0x2BC);
+    HSD_ObjAllocAddFree(HSD_RObjGetAllocData(), 0xFA);
+    HSD_ObjAllocAddFree(HSD_RvalueObjGetAllocData(), 0xC8);
+    HSD_ObjAllocAddFree(HSD_ShadowGetAllocData(), 0xA);
 }

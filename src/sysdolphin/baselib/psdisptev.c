@@ -1,4 +1,4 @@
-/* 0x8016FCF4-0x8017050C. File name from function sizes that match Melee's sysdolphin. GUESS */
+/* 0x8016FCF4-0x8017050C. File name as in Melee's sysdolphin, whose compiled functions are identical (docs/library_functions.tsv). */
 #include "common.h"
 
 void GXSetTevOp(s32, s32);
@@ -8,7 +8,7 @@ void GXSetTevColorOp(s32, s32, s32, s32, u8, s32);
 void GXSetTevAlphaOp(s32, s32, s32, s32, u8, s32);
 void GXSetTevSwapMode(s32, s32, s32);
 void GXSetTevOrder(s32, s32, s32, s32);
-void fn_8016FCF4(void) {
+void psSetupTevCommon(void) {
     M2C_UNK GXSetTevColorOp(M2C_UNK, M2C_UNK, M2C_UNK, M2C_UNK, M2C_UNK, M2C_UNK);
     M2C_UNK GXSetTevAlphaOp(M2C_UNK, M2C_UNK, M2C_UNK, M2C_UNK, M2C_UNK, M2C_UNK);
     M2C_UNK GXSetTevSwapMode(M2C_UNK, M2C_UNK, M2C_UNK);
@@ -27,12 +27,12 @@ void fn_8016FCF4(void) {
     GXSetTevSwapMode(2, 0, 0);
 }
 
-void fn_8016FE24(void) {
+void psSetupTevInvalidState(void) {
     extern s32 lbl_802000D0;
     lbl_802000D0 = -1;
 }
 
-void fn_8016FE30(int *arg0) {
+void psSetupTev(int *arg0) {
     extern s32 lbl_802000D0;
     extern void GXSetNumTevStages(int);
     extern void GXSetNumTexGens(int);

@@ -36,9 +36,9 @@ void fn_800A5F90(s8 a, s8 b, s8 c);
 void fn_800A600C(s16 arg0, s16 arg1);
 void fn_800A6038(s16 arg0, s16 arg1);
 void fn_800A6218(void);
-extern s32 fn_801623A4(s32, s32, s32);
+extern s32 GObj_Create(s32, s32, s32);
 extern void fn_801631CC(s32, s32, s32);
-extern void fn_801628D4(s32, void *, s32, s32);
+extern void GObj_SetupGXLink(s32, void *, s32, s32);
 extern s32 fn_8001A3C4(s32, s32);
 extern u32 lbl_801A8C34[];
 extern u8 lbl_80188450[];
@@ -64,7 +64,7 @@ void fn_800085D0();
 void fn_800087DC(s32 arg0, s32 arg1);
 s32 fn_80008924(const char *fmt, ...);
 extern void fn_800077F8(void *, s32);
-extern M2C_UNK fn_80163294(void *, s32, void *, void *);
+extern M2C_UNK GObj_InitUserData(void *, s32, void *, void *);
 void fn_800132CC(u8 *arg0);
 s32 fn_8001A3C4(s32 arg0, s32 arg1);
 extern u8 lbl_801A8C74[];
@@ -74,21 +74,21 @@ void PSVECSubtract(s32, void *, void *);
 void PSVECNormalize(void *, void *);
 f32 PSVECMag(void *);
 void PSVECScale(void *, void *, f32);
-extern f32 fn_80144C08();
-s32 fn_80145110();
-void fn_801450D8(s32, s32);
-void fn_80145064(s32, s32);
-void fn_80144F78(s32, void *);
-void fn_80144F24(s32, void *);
-void fn_80145030(s32, f32, f32, f32, f32);
-void fn_80144F5C(s32, s32, s32, s32, s32);
-void fn_80143814(s32, f32 *);
-void fn_8014373C(s32, f32 *);
-void fn_80144888(s32, f32);
-void fn_80144EEC(s32, f32);
-void fn_80144F14(s32, f32);
-void fn_801450B4(s32, f32, f32, f32, f32);
-void fn_80145074(s32, f32, f32);
+extern f32 HSD_CObjGetFov();
+s32 HSD_CObjAlloc();
+void HSD_CObjSetFlags(s32, s32);
+void HSD_CObjSetProjectionType(s32, s32);
+void HSD_CObjGetViewportf(s32, void *);
+void HSD_CObjGetScissor(s32, void *);
+void HSD_CObjSetViewportfx4(s32, f32, f32, f32, f32);
+void HSD_CObjSetScissorx4(s32, s32, s32, s32, s32);
+void HSD_CObjSetEyePosition(s32, f32 *);
+void HSD_CObjSetInterest(s32, f32 *);
+void HSD_CObjSetRoll(s32, f32);
+void HSD_CObjSetNear(s32, f32);
+void HSD_CObjSetFar(s32, f32);
+void HSD_CObjSetOrtho(s32, f32, f32, f32, f32);
+void HSD_CObjSetPerspective(s32, f32, f32);
 extern u8 lbl_8020000B;
 void fn_800132CC(u8 *);
 extern s32 fn_8001A3C4(s32, s32);
@@ -269,32 +269,32 @@ void fn_8008B5F0(void) {
     extern void fn_8008B824();
     extern void fn_8008C338();
     extern s32 fn_8008B6FC(void);
-    void *fn_801623A4(s32, s32, s32);
+    void *GObj_Create(s32, s32, s32);
     void fn_801631CC(void *, u8, s32);
-    void fn_80162AD4(void *, void *, s32);
-    void fn_80161F10(void *, void *, s32);
+    void GObj_SetupGXLinkMax(void *, void *, s32);
+    void HSD_GObj_SetupProc(void *, void *, s32);
     void *fn_80007870(void *, s32);
-    void fn_80163294(void *, s32, void *, void *);
-    void fn_801436D0(s32, f32 *);
-    void fn_801437A8(s32, f32 *);
+    void GObj_InitUserData(void *, s32, void *, void *);
+    void HSD_CObjGetInterest(s32, f32 *);
+    void HSD_CObjGetEyePosition(s32, f32 *);
     f32 fn_801446C4(s32);
-    f32 fn_80144C08(s32);
-    u8 *n = fn_801623A4(0, 0, 0x80);
+    f32 HSD_CObjGetFov(s32);
+    u8 *n = GObj_Create(0, 0, 0x80);
     s32 o = fn_8008B6FC();
     f32 *p;
     fn_801631CC(n, lbl_8020000B, o);
-    fn_80162AD4(n, fn_800132CC, 0xA);
+    GObj_SetupGXLinkMax(n, fn_800132CC, 0xA);
     *(s32 *)(n + 0x24) = 0x40100001;
     *(s32 *)(n + 0x20) = 0;
-    fn_80161F10(n, fn_8008B824, 0);
+    HSD_GObj_SetupProc(n, fn_8008B824, 0);
     p = fn_80007870(lbl_801A8760, 0x2C);
     memset(p, 0, 0x2C);
-    fn_801436D0(o, p + 5);
-    fn_801437A8(o, p + 2);
-    p[9] = fn_80144C08(o);
+    HSD_CObjGetInterest(o, p + 5);
+    HSD_CObjGetEyePosition(o, p + 2);
+    p[9] = HSD_CObjGetFov(o);
     p[10] = fn_801446C4(o);
     p[8] = lbl_80200DB0;
-    fn_80163294(n, 0, fn_8008C338, p);
+    GObj_InitUserData(n, 0, fn_8008C338, p);
 }
 
 s32 fn_8008B6FC(void) {
@@ -312,27 +312,27 @@ s32 fn_8008B6FC(void) {
     f32 *p;
     s32 o;
 
-    o = fn_80145110();
-    fn_801450D8(o, 0);
-    fn_80145064(o, 1);
-    fn_80144F78(o, sp14);
-    fn_80144F24(o, sp24);
-    fn_80145030(o, lbl_80200DB4, lbl_80200DB8, lbl_80200DB4, lbl_80200DBC);
-    fn_80144F5C(o, 0, 0x280, 0, 0x1E0);
+    o = HSD_CObjAlloc();
+    HSD_CObjSetFlags(o, 0);
+    HSD_CObjSetProjectionType(o, 1);
+    HSD_CObjGetViewportf(o, sp14);
+    HSD_CObjGetScissor(o, sp24);
+    HSD_CObjSetViewportfx4(o, lbl_80200DB4, lbl_80200DB8, lbl_80200DB4, lbl_80200DBC);
+    HSD_CObjSetScissorx4(o, 0, 0x280, 0, 0x1E0);
     p = v;
     p[0] = lbl_80200DB4;
     p[1] = lbl_80200DC0;
     p[2] = lbl_80200DC4;
-    fn_80143814(o, p);
+    HSD_CObjSetEyePosition(o, p);
     p[0] = lbl_80200DB4;
     p[1] = lbl_80200DC0;
     p[2] = lbl_80200DB4;
-    fn_8014373C(o, p);
-    fn_80144888(o, lbl_80200DB4);
-    fn_80144EEC(o, lbl_80200DB0);
-    fn_80144F14(o, lbl_80200DC8);
-    fn_801450B4(o, lbl_80200DB4, lbl_80200DBC, lbl_80200DB4, lbl_80200DB8);
-    fn_80145074(o, lbl_80200DC0, lbl_80200DCC);
+    HSD_CObjSetInterest(o, p);
+    HSD_CObjSetRoll(o, lbl_80200DB4);
+    HSD_CObjSetNear(o, lbl_80200DB0);
+    HSD_CObjSetFar(o, lbl_80200DC8);
+    HSD_CObjSetOrtho(o, lbl_80200DB4, lbl_80200DBC, lbl_80200DB4, lbl_80200DB8);
+    HSD_CObjSetPerspective(o, lbl_80200DC0, lbl_80200DCC);
     return o;
 }
 
@@ -605,11 +605,11 @@ void fn_8008C11C(s32 arg0) {
     PSVECMag(spC);
 }
 
-void fn_801437A8(s32, f32 *);
-void fn_801436D0(s32, f32 *);
+void HSD_CObjGetEyePosition(s32, f32 *);
+void HSD_CObjGetInterest(s32, f32 *);
 f32 fn_801446C4(s32);
-f32 fn_80144C08(s32);
-void fn_80144C2C(s32, f32);
+f32 HSD_CObjGetFov(s32);
+void HSD_CObjSetFov(s32, f32);
 void fn_8008C154(s32 o, f32 *p) {
     f32 v;
     f32 *dp;
@@ -618,7 +618,7 @@ void fn_8008C154(s32 o, f32 *p) {
     f32 d[3];
 
     dp = d;
-    fn_801437A8(o, a);
+    HSD_CObjGetEyePosition(o, a);
     dp[0] = p[2] - a[0];
     dp[1] = p[3] - a[1];
     dp[2] = p[4] - a[2];
@@ -628,8 +628,8 @@ void fn_8008C154(s32 o, f32 *p) {
     a[0] += dp[0];
     a[1] += dp[1];
     a[2] += dp[2];
-    fn_80143814(o, a);
-    fn_801436D0(o, b);
+    HSD_CObjSetEyePosition(o, a);
+    HSD_CObjGetInterest(o, b);
     dp[0] = p[5] - b[0];
     dp[1] = p[6] - b[1];
     dp[2] = p[7] - b[2];
@@ -639,17 +639,17 @@ void fn_8008C154(s32 o, f32 *p) {
     b[0] += dp[0];
     b[1] += dp[1];
     b[2] += dp[2];
-    fn_8014373C(o, b);
+    HSD_CObjSetInterest(o, b);
     v = fn_801446C4(o);
-    fn_80144888(o, p[8] * (p[10] - v) + v);
-    v = fn_80144C08(o);
-    fn_80144C2C(o, p[8] * (p[9] - v) + v);
+    HSD_CObjSetRoll(o, p[8] * (p[10] - v) + v);
+    v = HSD_CObjGetFov(o);
+    HSD_CObjSetFov(o, p[8] * (p[9] - v) + v);
 }
 
 void *fn_8008C304(void) {
     extern void **lbl_801FFFEC;
     while (*lbl_801FFFEC != 0) {
-        fn_8016247C();
+        HSD_GObjFree();
     }
     return *lbl_801FFFEC;
 }
@@ -661,14 +661,14 @@ void fn_8008C338(s32 arg0) {
 }
 
 void fn_8008C364(void) {
-    s32 fn_801623A4(s32, s32, s32);
-    void fn_801628D4(s32, void *, s32, s32);
-    void fn_80161F10(s32, void *, s32);
+    s32 GObj_Create(s32, s32, s32);
+    void GObj_SetupGXLink(s32, void *, s32, s32);
+    void HSD_GObj_SetupProc(s32, void *, s32);
     extern char fn_8008C3C8[];
     extern char fn_8008C3CC[];
-    s32 temp = fn_801623A4(0xA000, 0x28, 0x80);
-    fn_801628D4(temp, fn_8008C3CC, 0x1E, 0x80);
-    fn_80161F10(temp, fn_8008C3C8, 0);
+    s32 temp = GObj_Create(0xA000, 0x28, 0x80);
+    GObj_SetupGXLink(temp, fn_8008C3CC, 0x1E, 0x80);
+    HSD_GObj_SetupProc(temp, fn_8008C3C8, 0);
 }
 
 void fn_8008C3C8(void) {
@@ -682,16 +682,16 @@ void fn_8008C3CC(void) {
     extern f32 lbl_80200E20;
     extern f32 lbl_80200E24;
     extern f32 lbl_80200E28;
-    extern void fn_8013CE34(s32, s32, s32);
+    extern void HSD_StateSetZMode(s32, s32, s32);
     u8 sp14[0x30];
     s32 pad[3];
     s32 i;
     f32 lim, nlim, x;
     if (lbl_801FF608 > 10) {
-        fn_8014DE0C(0, 2);
-        fn_8014428C(fn_80145108(), (void *)sp14);
+        HSD_StateInitDirect(0, 2);
+        HSD_CObjGetViewingMtx(HSD_CObjGetCurrent(), (void *)sp14);
         GXLoadPosMtxImm(sp14, 0);
-        fn_8013CCF0(0xC, 5);
+        HSD_StateSetLineWidth(0xC, 5);
         GXBegin(0xA8, 0, 6);
         PV_80091CEC(lbl_80200E20, lbl_80200DB4, lbl_80200DB4, 0xFF, 0, 0, 0xFF)
         PV_80091CEC(lbl_80200E24, lbl_80200DB4, lbl_80200DB4, 0xFF, 0, 0, 0xFF)
@@ -699,11 +699,11 @@ void fn_8008C3CC(void) {
         PV_80091CEC(lbl_80200DB4, lbl_80200E24, lbl_80200DB4, 0, 0xFF, 0, 0xFF)
         PV_80091CEC(lbl_80200DB4, lbl_80200DB4, lbl_80200E20, 0, 0, 0xFF, 0xFF)
         PV_80091CEC(lbl_80200DB4, lbl_80200DB4, lbl_80200E24, 0, 0, 0xFF, 0xFF)
-        fn_8014DE0C(0, 2);
-        fn_8013CE34(1, 3, 1);
-        fn_8014428C(fn_80145108(), (void *)sp14);
+        HSD_StateInitDirect(0, 2);
+        HSD_StateSetZMode(1, 3, 1);
+        HSD_CObjGetViewingMtx(HSD_CObjGetCurrent(), (void *)sp14);
         GXLoadPosMtxImm(sp14, 0);
-        fn_8013CCF0(6, 5);
+        HSD_StateSetLineWidth(6, 5);
         GXBegin(0xA8, 0, 0x54);
         lim = lbl_80200E28;
         nlim = -lim;
@@ -720,7 +720,7 @@ void fn_8008C3CC(void) {
 void *fn_8008C608(void) {
     extern struct { u8 pad[0xA0]; void *unkA0; } *lbl_801FFFEC;
     while (lbl_801FFFEC->unkA0 != 0) {
-        fn_8016247C();
+        HSD_GObjFree();
     }
     return lbl_801FFFEC->unkA0;
 }

@@ -19,7 +19,7 @@ static inline void fl_push(s32 **head, s32 *n) {
 }
 
 extern f32 PSVECMag(void *);
-extern u32 fn_80159278();
+extern u32 HSD_Rand();
 
 #define EI(o) (*(s32 *)((char *)e + (o)))
 
@@ -64,7 +64,7 @@ typedef struct Unk911F8 { struct Unk911F8 *prev; struct Unk911F8 *next; s32 a; u
 extern char lbl_801AA480[];
 typedef struct GSt { s32 pad0[4]; s32 f10; u8 pad14[0x40]; s32 f54; } GSt;
 extern GSt lbl_801AAFF8;
-extern void fn_801628D4(s32, void *, s32, s32);
+extern void GObj_SetupGXLink(s32, void *, s32, s32);
 extern u32 lbl_801A8C34[];
 extern f32 *lbl_801FF46C;
 extern s32 fn_80008924(const char *, ...);
@@ -109,8 +109,8 @@ extern void fn_800358AC(void *, s32);
 
 #undef memcpy
 
-extern u32 fn_80159278();
-extern u32 fn_80159278();
+extern u32 HSD_Rand();
+extern u32 HSD_Rand();
 f32 PSVECMag(void *);
 extern s32 fn_80046868();
 s32 fn_80046868();
@@ -751,8 +751,8 @@ u32 *fn_800CBF98(s32 *a, s32 *b, u32 *p) {
     extern u32 *fn_800CBBE4(s32 *, u32 **, u32 *);
     extern u32 *fn_800CBD24(s32 *, u32 **, u32 **, u32 *);
     extern s16 lbl_801AA1F8[];
-    extern u32 fn_80159278();
-    extern void fn_801628D4(s32, void *, s32, s32);
+    extern u32 HSD_Rand();
+    extern void GObj_SetupGXLink(s32, void *, s32, s32);
     extern void fn_80012E54(void *, u32);
     u32 *x;
     u32 *y;
@@ -916,7 +916,7 @@ u32 *fn_800CBF98(s32 *a, s32 *b, u32 *p) {
     case 23:
         k = p[1];
         p += 2;
-        v = (k * (u16)fn_80159278()) / 65536;
+        v = (k * (u16)HSD_Rand()) / 65536;
         if (*(q = p + v) == 0) {
             p += k;
         } else {
@@ -936,7 +936,7 @@ u32 *fn_800CBF98(s32 *a, s32 *b, u32 *p) {
             n = v + 1;
         }
         do {
-            fn_801628D4(((s32 *)((u32 **)a)[13 + i][1])[11], (void *)fn_80012E54, hi, lo);
+            GObj_SetupGXLink(((s32 *)((u32 **)a)[13 + i][1])[11], (void *)fn_80012E54, hi, lo);
             i++;
         } while (i < n);
         p = r + 1;
@@ -1043,7 +1043,7 @@ u32 *fn_800CC7B0(u8 *arg0, u8 *arg1, u32 *arg2) {
             *(s32 *)(obj + 8) = *(s32 *)(arg0 + 8);
             *(s32 *)(obj + 0xC) = *(s32 *)(arg0 + 0xC);
             for (i = 0; i < *(s32 *)(obj + 0x54); i++) {
-                fn_801628D4(*(s32 *)(*(u8 **)(*(u8 **)(obj + i * 4 + 0x34) + 4) + 0x2C), (void *)fn_80012E54, 0x14, 0xF0);
+                GObj_SetupGXLink(*(s32 *)(*(u8 **)(*(u8 **)(obj + i * 4 + 0x34) + 4) + 0x2C), (void *)fn_80012E54, 0x14, 0xF0);
             }
         }
         *(u8 **)(arg1 + 0x5C) = obj;
@@ -1177,7 +1177,7 @@ u32 *fn_800CC9B4(void *unused, u8 *a1, u32 *p) {
         p = fn_800CBD24(a1, (u32 ***)&x, (u32 **)&y, p);
         p = fn_800CBBE4((s32 *)a1, (s32 **)&w, p);
         lo = *y;
-        *(u32 *)(a1 + 0x58) = (*x = lo + (((*w - lo) * (u16)fn_80159278()) >> 16));
+        *(u32 *)(a1 + 0x58) = (*x = lo + (((*w - lo) * (u16)HSD_Rand()) >> 16));
         break;
     }
     case 19:
@@ -1214,7 +1214,7 @@ u32 *fn_800CC9B4(void *unused, u8 *a1, u32 *p) {
 }
 
 u32 *fn_800CCF30(void *unused, u8 *a1, u32 *p) {
-    extern u16 fn_80159278();
+    extern u16 HSD_Rand();
     s16 *x;
     s16 *y;
     s16 *z;
@@ -1301,7 +1301,7 @@ u32 *fn_800CCF30(void *unused, u8 *a1, u32 *p) {
         p = fn_800CBD24(a1, (u32 ***)&x, (u32 **)&y, p);
         p = fn_800CBBE4((s32 *)a1, (s32 **)&w, p);
         lo = *y;
-        r = (s16)(lo + ((*w - lo) * fn_80159278()) / 65536);
+        r = (s16)(lo + ((*w - lo) * HSD_Rand()) / 65536);
         *x = r;
         *(s32 *)(a1 + 0x58) = r;
         break;
@@ -1441,7 +1441,7 @@ u32 *fn_800CD738(void *unused, s32 *ctx, u32 *ip) {
         ip = fn_800CBD24(ctx, (u32 ***)&a, (u32 **)&b, ip);
         ip = fn_800CBBE4(ctx, (s32 **)&c9, ip);
         lo = *b;
-        *a = lo + ((*c9 - lo) * (f32)(s32)fn_80159278()) / 65536.0f;
+        *a = lo + ((*c9 - lo) * (f32)(s32)HSD_Rand()) / 65536.0f;
         break;
     }
     case 10: {
@@ -1787,9 +1787,9 @@ u32 *fn_800D7DE4(void *unused, u8 *ctx, u32 *p) {
     extern s32 fn_8016BC70();
     extern s32 fn_8016BBD8();
     extern s32 fn_8016C2C8();
-    extern s32 fn_801706E8();
-    extern void fn_8016618C();
-    extern void fn_80165DF4();
+    extern s32 psAddGeneratorAppSRT_begin();
+    extern void psSetUserFunc();
+    extern void psSetPointJObj();
     extern void fn_80165FB4();
     extern void fn_800C9510();
     extern s32 fn_80165BC8();
@@ -1832,7 +1832,7 @@ u32 *fn_800D7DE4(void *unused, u8 *ctx, u32 *p) {
         break;
     case 2:
         q = fn_800CBBE4((s32 *)ctx, (s32 **)&a, p);
-        r = fn_801706E8(*a, (u8)*q);
+        r = psAddGeneratorAppSRT_begin(*a, (u8)*q);
         *(s32 *)(ctx + 0x5C) = r;
         p = q + 1;
         *(s32 *)(ctx + 0x58) = r;
@@ -1853,11 +1853,11 @@ u32 *fn_800D7DE4(void *unused, u8 *ctx, u32 *p) {
     case 5:
         p = fn_800CBD24(ctx, (u32 ***)&a, (u32 **)&b, p);
         x = *a;
-        fn_8016618C(x, lbl_8019A858[*b]);
+        psSetUserFunc(x, lbl_8019A858[*b]);
         break;
     case 6:
         p = fn_800CBD24(ctx, (u32 ***)&a, (u32 **)&b, p);
-        fn_80165DF4(*b, *a);
+        psSetPointJObj(*b, *a);
         break;
     case 7:
         fn_80165FB4();

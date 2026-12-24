@@ -1,7 +1,7 @@
-/* 0x8017050C-0x801708F0. File name from function sizes that match Melee's sysdolphin. GUESS */
+/* 0x8017050C-0x801708F0. File name as in Melee's sysdolphin, whose compiled functions are identical (docs/library_functions.tsv). */
 #include "common.h"
 
-extern s32 fn_80157BD0(s32);
+extern s32 HSD_MemAlloc(s32);
 extern u16 lbl_8020005A;
 extern void *lbl_802000D8;
 typedef struct PoolObj {
@@ -30,25 +30,25 @@ struct RcObj {
     u8 pad90[0xC];
     void (*dtor)(RcObj *);
 };
-void fn_80157B9C(void *);
+void HSD_Free(void *);
 typedef struct PoolNode {
     char pad0[4];
     struct PoolNode *unk4;
     int unk8;
     int unkC;
 } PoolNode;
-void fn_80157B9C(void *);
-void fn_80157B9C(void *arg0);
-s32 fn_80157BD0(s32 arg0);
+void HSD_Free(void *);
+void HSD_Free(void *arg0);
+s32 HSD_MemAlloc(s32 arg0);
 
 struct PoolNode *next;
-extern void fn_80157B9C(void *);
-s32 fn_80170838(struct RcObj *);
+extern void HSD_Free(void *);
+s32 psRemoveGeneratorSRT(struct RcObj *);
 extern u16 lbl_80200054;
 extern u16 lbl_802000DC;
 extern f32 lbl_80202000;
 extern f32 lbl_80202004;
-s32 fn_8017050C(s32 arg0, s32 arg1) {
+s32 psInitAppSRT(s32 arg0, s32 arg1) {
     s32 n = 0;
     PoolObj *p;
     lbl_8020005A = 0;
@@ -56,7 +56,7 @@ s32 fn_8017050C(s32 arg0, s32 arg1) {
     lbl_802000DC = arg1;
     lbl_802000D8 = NULL;
     while (n < arg0) {
-        p = (PoolObj *)fn_80157BD0(arg1);
+        p = (PoolObj *)HSD_MemAlloc(arg1);
         if (p == NULL) {
             return n;
         }
@@ -72,17 +72,17 @@ void fn_801705B0(void) {
     PoolObj *p = lbl_802000D8;
     while (p != NULL) {
         PoolObj *next = p->next;
-        fn_80157B9C(p);
+        HSD_Free(p);
         p = next;
     }
     lbl_802000D8 = NULL;
 }
 
-void fn_801705F8(s8 arg0, s16 arg1) {
+void psAddGeneratorAppSRT(s8 arg0, s16 arg1) {
     PoolObj *p;
     f32 v;
     if (lbl_802000D8 == NULL) {
-        lbl_802000D8 = (void *)fn_80157BD0(lbl_802000DC);
+        lbl_802000D8 = (void *)HSD_MemAlloc(lbl_802000DC);
         if (lbl_802000D8 != NULL) {
             memset(lbl_802000D8, 0, lbl_802000DC);
         }
@@ -110,14 +110,14 @@ void fn_801705F8(s8 arg0, s16 arg1) {
     }
 }
 
-void fn_801706E8(void *arg0, s32 arg1) {
-    s32 fn_801705F8(s32, u16);
-    M2C_FIELD(arg0, s32 *, 0x54) = fn_801705F8(arg1, M2C_FIELD(arg0, u16 *, 0x1C));
+void psAddGeneratorAppSRT_begin(void *arg0, s32 arg1) {
+    s32 psAddGeneratorAppSRT(s32, u16);
+    M2C_FIELD(arg0, s32 *, 0x54) = psAddGeneratorAppSRT(arg1, M2C_FIELD(arg0, u16 *, 0x1C));
 }
 
 extern u16 lbl_8020005A;
 extern void *lbl_802000D8;
-s32 fn_80170720(RcObj *arg0, RcObj *arg1) {
+s32 psAttachParticleAppSRT(RcObj *arg0, RcObj *arg1) {
     if ((arg1 == NULL) || (arg0 == NULL) || (arg0->unk8C != NULL)) {
         return -1;
     }
@@ -125,7 +125,7 @@ s32 fn_80170720(RcObj *arg0, RcObj *arg1) {
     return ++arg1->refs;
 }
 
-s32 fn_8017075C(RcObj *arg0, RcObj *arg1) {
+s32 psAttachGeneratorAppSRT(RcObj *arg0, RcObj *arg1) {
     if ((arg1 == NULL) || (arg0 == NULL) || (arg0->unk54 != NULL)) {
         return -1;
     }
@@ -133,7 +133,7 @@ s32 fn_8017075C(RcObj *arg0, RcObj *arg1) {
     return ++arg1->refs;
 }
 
-s32 fn_80170798(RcObj *arg0) {
+s32 psRemoveParticleAppSRT(RcObj *arg0) {
     RcObj *p;
     u32 r;
     if (arg0->unk8C == NULL) {
@@ -152,7 +152,7 @@ s32 fn_80170798(RcObj *arg0) {
     return r;
 }
 
-s32 fn_80170838(RcObj *arg0) {
+s32 psRemoveGeneratorSRT(RcObj *arg0) {
     RcObj *p;
     u32 r;
     if (arg0->unk54 == NULL) {

@@ -28,8 +28,8 @@ void fn_8000E9FC(void) {
 }
 
 void fn_8000EA2C(void) {
-    M2C_UNK fn_801505FC(M2C_UNK);
-    fn_801505FC(0);
+    M2C_UNK HSD_VISetBlack(M2C_UNK);
+    HSD_VISetBlack(0);
 }
 
 extern u8 lbl_8017BAC8[];

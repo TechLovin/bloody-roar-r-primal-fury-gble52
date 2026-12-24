@@ -2,10 +2,10 @@
 #include "common.h"
 
 typedef struct { u8 p0[4]; char *head; u8 p8[4]; s32 free; u8 p10[0x10]; u32 size; u32 align; } Pool3FC0;
-extern void fn_801615F4(void *, int, void *);
-extern void fn_801615F4(void *, int, void *);
-extern void fn_801615F4(void *, int, void *);
-void *fn_80154220(void *);
+extern void __assert(void *, int, void *);
+extern void __assert(void *, int, void *);
+extern void __assert(void *, int, void *);
+void *HSD_ObjAlloc(void *);
 typedef struct Pool80154220 {
     u32 limited : 1;
     u32 gated : 1;
@@ -18,9 +18,9 @@ typedef struct Pool80154220 {
     u32 thresh;
     u32 limit;
 } Pool80154220;
-extern s32 fn_80157BD0(s32);
-void fn_801615F4(void *, int, void *);
-void fn_801543A0(void *, int, int);
+extern s32 HSD_MemAlloc(s32);
+void __assert(void *, int, void *);
+void HSD_ObjAllocInit(void *, int, int);
 typedef struct PoolNode {
     char pad0[4];
     struct PoolNode *unk4;
@@ -36,10 +36,10 @@ typedef struct Pool {
     int unk24;
     struct Pool *unk28;
 } Pool;
-void fn_80154378(void *, s32);
-void fn_80153EAC(s32, s32);
-s32 fn_8014F5EC(void);
-void fn_80153EAC(s32 arg0, s32 arg1) {
+void HSD_ObjFree(void *, s32);
+void HSD_ObjSetHeap(s32, s32);
+s32 HSD_GetHeap(void);
+void HSD_ObjSetHeap(s32 arg0, s32 arg1) {
     extern s32 lbl_801A6D48[];
     lbl_801A6D48[1] = arg1;
     lbl_801A6D48[0] = arg1;
@@ -73,7 +73,7 @@ s32 fn_80153F2C(void) {
     if (lbl_801A6D48[0] != 0) {
         return lbl_801A6D48[3];
     }
-    fn_8014F5EC();
+    HSD_GetHeap();
     return OSCheckHeap();
 }
 
@@ -97,7 +97,7 @@ s32 fn_80153F94(void) {
     return sum;
 }
 
-u32 fn_80153FC0(void *p, u32 count) {
+u32 HSD_ObjAllocAddFree(void *p, u32 count) {
     extern char lbl_801FF250;
     Pool3FC0 *pool = p;
     u32 *g = lbl_801A6D48;
@@ -106,7 +106,7 @@ u32 fn_80153FC0(void *p, u32 count) {
     s32 i;
     u32 end, avail;
     if (pool == NULL) {
-        fn_801615F4(&g[4], 0xED, &lbl_801FF250);
+        __assert(&g[4], 0xED, &lbl_801FF250);
     }
     bytes = pool->size * count;
     if (g[0] != 0) {
@@ -127,7 +127,7 @@ u32 fn_80153FC0(void *p, u32 count) {
         *cur = (u32)blk + bytes;
         g[3] = end - *cur;
     } else {
-        blk = (char *)fn_80157BD0(bytes);
+        blk = (char *)HSD_MemAlloc(bytes);
         if (blk == NULL) {
             return 0;
         }
@@ -142,8 +142,8 @@ u32 fn_80153FC0(void *p, u32 count) {
     return count;
 }
 
-extern u32 fn_80153FC0(void *, u32);
-void *fn_80154220(void *a0) {
+extern u32 HSD_ObjAllocAddFree(void *, u32);
+void *HSD_ObjAlloc(void *a0) {
     Pool80154220 *arg0 = a0;
     u32 *g = lbl_801A6D48;
     u32 *p;
@@ -156,7 +156,7 @@ void *fn_80154220(void *a0) {
             if (g[0] != 0) {
                 v = g[3];
             } else {
-                fn_8014F5EC();
+                HSD_GetHeap();
                 v = OSCheckHeap();
             }
             if (v <= arg0->thresh) {
@@ -166,7 +166,7 @@ void *fn_80154220(void *a0) {
             if (g[0] != 0) {
                 v = g[3];
             } else {
-                fn_8014F5EC();
+                HSD_GetHeap();
                 v = OSCheckHeap();
             }
             if (v > arg0->thresh) {
@@ -178,7 +178,7 @@ void *fn_80154220(void *a0) {
         }
     }
     if (arg0->free == 0) {
-        fn_80153FC0(arg0, 1);
+        HSD_ObjAllocAddFree(arg0, 1);
         if (arg0->free == 0) {
             return NULL;
         }
@@ -193,7 +193,7 @@ void *fn_80154220(void *a0) {
     return p;
 }
 
-void fn_80154378(void *a0, s32 a1) {
+void HSD_ObjFree(void *a0, s32 a1) {
     PoolNode *arg0 = a0;
     PoolNode *arg1 = (PoolNode *)a1;
     *(PoolNode **)arg1 = arg0->unk4;
@@ -202,14 +202,14 @@ void fn_80154378(void *a0, s32 a1) {
     arg0->unk8 = arg0->unk8 - 1;
 }
 
-void fn_801543A0(void *arg0, int arg1, int arg2) {
+void HSD_ObjAllocInit(void *arg0, int arg1, int arg2) {
     extern char lbl_801A6D58[];
     extern char lbl_801FF250;
     extern char *lbl_801FFF88;
-    extern void fn_801615F4(void *, int, void *);
+    extern void __assert(void *, int, void *);
     Pool *q;
     if (arg0 == 0) {
-        fn_801615F4(lbl_801A6D58, 0x184, &lbl_801FF250);
+        __assert(lbl_801A6D58, 0x184, &lbl_801FF250);
     }
     if (arg0 != 0) {
         Pool **p = (Pool **)&lbl_801FFF88;

@@ -1,11 +1,11 @@
 /* 0x80157650-0x80157890. File name from an assert. */
 #include "common.h"
 
-extern void fn_801615F4(void *, int, void *);
-extern void fn_801615F4(void *, int, void *);
-extern void fn_801615F4(void *, int, void *);
-void fn_801615F4(void *, int, void *);
-void fn_80157650(void) {
+extern void __assert(void *, int, void *);
+extern void __assert(void *, int, void *);
+extern void __assert(void *, int, void *);
+void __assert(void *, int, void *);
+void HSD_PerfInitStat(void) {
     struct B90 { char b[0x90]; };
     extern struct B90 lbl_801A7090[];
     struct B90 *p = lbl_801A7090;
@@ -13,13 +13,13 @@ void fn_80157650(void) {
     memset((char *)p + 0x90, 0, 0x90);
 }
 
-void fn_801576A8(void) {
+void HSD_PerfSetStartTime(void) {
     extern long long OSGetTime();
     extern long long lbl_801FFFA0;
     lbl_801FFFA0 = OSGetTime();
 }
 
-void fn_801576D0(void) {
+void HSD_PerfSetCPUTime(void) {
     extern long long OSGetTime();
     extern float __cvt_sll_flt(long long);
     extern char lbl_801A7120[];
@@ -28,7 +28,7 @@ void fn_801576D0(void) {
     *(float *)lbl_801A7120 = __cvt_sll_flt(t - lbl_801FFFA0) / (float)((*(unsigned int *)0x800000F8 / 4) / 60);
 }
 
-void fn_80157744(void) {
+void HSD_PerfSetDrawTime(void) {
     extern long long OSGetTime();
     extern float __cvt_sll_flt(long long);
     extern char lbl_801A7120[];
@@ -37,7 +37,7 @@ void fn_80157744(void) {
     *(float *)(lbl_801A7120 + 4) = __cvt_sll_flt(t - lbl_801FFFA0) / (float)((*(unsigned int *)0x800000F8 / 4) / 60);
 }
 
-void fn_801577BC(void) {
+void HSD_PerfSetTotalTime(void) {
     extern long long OSGetTime();
     extern float __cvt_sll_flt(long long);
     extern char lbl_801A7120[];
@@ -46,12 +46,12 @@ void fn_801577BC(void) {
     *(float *)(lbl_801A7120 + 8) = __cvt_sll_flt(t - lbl_801FFFA0) / (float)((*(unsigned int *)0x800000F8 / 4) / 60);
 }
 
-void fn_80157834(int arg0) {
+void HSD_PerfCountEnvelopeBlending(int arg0) {
     extern char lbl_801A7120[];
     extern char lbl_801FF2D8;
     extern char lbl_801FF2E0;
     if (arg0 >= 0x20) {
-        fn_801615F4(&lbl_801FF2D8, 0xA4, &lbl_801FF2E0);
+        __assert(&lbl_801FF2D8, 0xA4, &lbl_801FF2E0);
     }
     ((int *)(lbl_801A7120 + 0x10))[arg0]++;
 }

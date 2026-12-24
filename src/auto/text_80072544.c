@@ -15,9 +15,9 @@ s32 fn_8008F5E8(s32, s32, s32, s32);
 extern u8 lbl_8020000A;
 extern void fn_800135B4(void *, u32);
 extern s32 fn_8001345C(void *, s32, s32);
-extern s32 fn_801623A4(s32, s32, s32);
+extern s32 GObj_Create(s32, s32, s32);
 extern void fn_801631CC(s32, s32, s32);
-extern void fn_801628D4(s32, void *, s32, s32);
+extern void GObj_SetupGXLink(s32, void *, s32, s32);
 extern s32 fn_8001A3C4(s32, s32);
 extern s32 fn_8000CAD4(s32);
 extern s32 fn_8000E06C(void *, s32);
@@ -83,7 +83,7 @@ s32 fn_8001345C(void *arg0, s32 arg1, s32 arg2);
 s32 fn_80013564(void);
 s32 fn_8001356C(void);
 void fn_800135B4(void *arg0, u32 arg1);
-void fn_80141FE4(void *, s32 *);
+void HSD_LObjSetPosition(void *, s32 *);
 s32 fn_80013784(void);
 void *fn_800137D8(void);
 s32 fn_80013858(s32 arg0, s32 arg1);
@@ -456,18 +456,18 @@ void *fn_80072DE0(u8 *arg0) {
 u32 *fn_80072E4C(void *a0, u8 *a1, u32 *p) {
     extern u32 *fn_8006CC18(void *, void *, s32 **, u32 *);
     extern u32 *fn_8006CDC0(void *, void *, s32 **, s32 **, u32 *);
-    extern s32 fn_801623A4(u16, s32, s32);
+    extern s32 GObj_Create(u16, s32, s32);
     extern s32 fn_801623DC(u16, s32, s32);
     extern s32 fn_80162448(u16, s32);
     extern s32 fn_80162414(u16, s32);
-    extern void fn_8016247C(s32);
+    extern void HSD_GObjFree(s32);
     extern void fn_801631CC(s32, u8, s32);
     extern s32 fn_80072DE0(s32, s32);
-    extern void fn_80162AD4(s32, s32, s32);
-    extern void fn_80162B3C(s32, s32, s32);
+    extern void GObj_SetupGXLinkMax(s32, s32, s32);
+    extern void GObj_SetupGXLinkMaxSorted(s32, s32, s32);
     extern void fn_80162BFC(s32, s32, s32);
     extern void fn_80162BBC(s32, s32, s32);
-    extern void fn_801628D4(s32, s32, s32, s32);
+    extern void GObj_SetupGXLink(s32, s32, s32, s32);
     extern void fn_80162990(s32, s32, s32, s32);
     extern void fn_80162A9C(s32, s32, s32);
     extern void fn_80162A64(s32, s32, s32);
@@ -492,7 +492,7 @@ u32 *fn_80072E4C(void *a0, u8 *a1, u32 *p) {
     case 0:
         p = fn_8006CC18(a0, a1, &a, p);
         w = *p;
-        r = fn_801623A4(*a, (w >> 16) & 0xFF, w & 0xFF);
+        r = GObj_Create(*a, (w >> 16) & 0xFF, w & 0xFF);
         *(s32 *)(a1 + 0x4C) = r;
         *(s32 *)(a1 + 0x54) = r;
         p++;
@@ -519,7 +519,7 @@ u32 *fn_80072E4C(void *a0, u8 *a1, u32 *p) {
         break;
     case 4:
         p = fn_8006CC18(a0, a1, &a, p);
-        fn_8016247C(*a);
+        HSD_GObjFree(*a);
         break;
     case 5:
         p = fn_8006CDC0(a0, a1, &a, &b, p);
@@ -541,14 +541,14 @@ u32 *fn_80072E4C(void *a0, u8 *a1, u32 *p) {
         p = fn_8006CC18(a0, a1, &a, p);
         w = *p;
         t = fn_80072DE0(*a, (s16)(w >> 16));
-        fn_80162AD4(*a, t, w & 0xFF);
+        GObj_SetupGXLinkMax(*a, t, w & 0xFF);
         p++;
         break;
     case 10:
         p = fn_8006CC18(a0, a1, &a, p);
         w = *p;
         t = fn_80072DE0(*a, (s16)(w >> 16));
-        fn_80162B3C(*a, t, w & 0xFF);
+        GObj_SetupGXLinkMaxSorted(*a, t, w & 0xFF);
         p++;
         break;
     case 11:
@@ -568,7 +568,7 @@ u32 *fn_80072E4C(void *a0, u8 *a1, u32 *p) {
         p = fn_8006CC18(a0, a1, &a, p);
         w = *p;
         t = fn_80072DE0(*a, c);
-        fn_801628D4(*a, t, (w >> 16) & 0xFF, w & 0xFF);
+        GObj_SetupGXLink(*a, t, (w >> 16) & 0xFF, w & 0xFF);
         p++;
         break;
     case 14:
@@ -1242,11 +1242,11 @@ u32 *fn_800762AC(void *a0, u8 *a1, u32 *p) {
         v[0] = 0.1 * o[4];
         v[1] = 0.1 * o[5];
         v[0] = 0.1 * o[6];
-        fn_80141FE4(*(void **)((u8 *)o + 0x38), (s32 *)v);
+        HSD_LObjSetPosition(*(void **)((u8 *)o + 0x38), (s32 *)v);
         break;
     case 29:
         p = fn_8006CC18(a0, a1, &a, p);
-        fn_80141FCC(*(s32 *)((u8 *)*a + 0x38), 3, (f32)(0.1 * ((f32 *)p)[0]), ((f32 *)p)[1]);
+        HSD_LObjSetDistAttn(*(s32 *)((u8 *)*a + 0x38), 3, (f32)(0.1 * ((f32 *)p)[0]), ((f32 *)p)[1]);
         p += 2;
         break;
     case 40:

@@ -10,7 +10,7 @@ extern u8 lbl_80200009;
 #define P48C78(p, o) (*(u8 **)((u8 *)(p) + (o)))
 
 extern f32 PSVECMag(void *);
-extern u32 fn_80159278();
+extern u32 HSD_Rand();
 extern f32 PSVECMag(void *);
 extern s32 fn_80048C78(void *, void *, s32);
 extern f32 PSVECMag(void *);
@@ -23,16 +23,16 @@ typedef struct F7ListA { s32 unk0; s32 unk4; F7NodeA *tail; s32 unkC; s32 unk10;
 s32 fn_800083E8(s32 n);
 s32 fn_8008F5E8(s32, s32, s32, s32);
 extern char lbl_801AA480[];
-extern s32 fn_801623A4(s32, s32, s32);
+extern s32 GObj_Create(s32, s32, s32);
 extern void fn_801631CC(s32, s32, s32);
-extern void fn_801628D4(s32, void *, s32, s32);
+extern void GObj_SetupGXLink(s32, void *, s32, s32);
 s32 *fn_80007F88(s32, void *, s32);
 extern u8 lbl_801A8D78[];
 extern s16 lbl_801AA1F8[];
 extern f32 lbl_802008A0;
 typedef struct { s32 pad[3]; s32 n; s32 pad2[3]; struct { u8 pad[0x38]; char *objs; } *g; } St49834;
-extern void fn_8014C11C(void *, int);
-extern void fn_8014C31C(void *, int);
+extern void HSD_JObjSetFlags(void *, int);
+extern void HSD_JObjClearFlags(void *, int);
 extern void PSMTXCopy(void *, void *);
 typedef struct EVt { u8 pad[0x40]; void *f40; } EVt;
 typedef struct EObj { EVt *vt; u8 pad4[0x10]; u32 f14; void *f18; u8 pad1C[0x68]; void *f84; } EObj;
@@ -58,8 +58,8 @@ f32 fn_80017730(LstHead *arg0);
 void *fn_80017C74(char *arg0, s32 arg1, s32 arg2, s32 arg3, LstHead *arg4);
 extern s32 fn_800083E8(s32);
 extern f32 PSVECMag(void *);
-extern u32 fn_80159278();
-extern u32 fn_80159278();
+extern u32 HSD_Rand();
+extern u32 HSD_Rand();
 f32 PSVECMag(void *);
 void fn_80047078(s32 arg0);
 void fn_80047678(void *arg0, s32 arg1);
@@ -101,9 +101,9 @@ s32 fn_80048C78(void *a0, void *a1, s32 arg2) {
     W48C78(o, 0) |= 0x20000;
     W48C78(o, 0) |= 0x20;
     if (W48C78(o, 0x2C) == 0) {
-        W48C78(o, 0x2C) = fn_801623A4(0x8000, 0x1E, 0x80);
+        W48C78(o, 0x2C) = GObj_Create(0x8000, 0x1E, 0x80);
         fn_801631CC(W48C78(o, 0x2C), lbl_80200009, W48C78(o, 0x30));
-        fn_801628D4(W48C78(o, 0x2C), (void *)fn_80012E54, 0x14, 0x80);
+        GObj_SetupGXLink(W48C78(o, 0x2C), (void *)fn_80012E54, 0x14, 0x80);
         fn_80012F8C((void *)W48C78(o, 0x2C), o);
     }
     W48C78(h, 0) = 0;
@@ -119,7 +119,7 @@ s32 fn_80048C78(void *a0, void *a1, s32 arg2) {
         owner = P48C78(arg0, 0x20);
     }
     idx = *(s16 *)(arg1 + 0xC);
-    fn_8014C3B8(P48C78(P48C78(h, 0x1c), 0x30), 0x10);
+    HSD_JObjClearFlagsAll(P48C78(P48C78(h, 0x1c), 0x30), 0x10);
     W48C78(h, 0xC) = W48C78(P48C78(h, 0x1c), 0x34);
     fn_8001729C((void *)(h + 0x24), (void *)(lbl_801AA480 + 0x18));
     fn_800172F4((void *)(h + 0x24), (void *)(lbl_801AA480 + 0x18));
@@ -142,7 +142,7 @@ s32 fn_80048C78(void *a0, void *a1, s32 arg2) {
         e = P48C78(P48C78(h, 0x1c), 0x38) + off;
         obj = P48C78(e, 0xA8);
         if (obj != NULL) {
-            fn_8014C31C(obj, 0x10);
+            HSD_JObjClearFlags(obj, 0x10);
             W48C78(e, 0) |= 4;
             F48C78(e, 4) = 0.0f;
             F48C78(e, 8) = 0.0f;
@@ -171,21 +171,21 @@ s32 fn_80048C78(void *a0, void *a1, s32 arg2) {
                 len = 1.0f;
             }
             if (arg2 == 3) {
-                F48C78(p26, 0xbe8) = -(f32)(0.1 + (s32)fn_80159278() / 32767.0);
-                F48C78(p26, 0xbec) = -(0.2 * len + (f32)(0.3 + (0.4 * (s32)fn_80159278()) / 32767.0));
-                F48C78(p26, 0xbf0) = -(0.5 * len + (f32)(0.6 + (0.7 * (s32)fn_80159278()) / 32767.0));
+                F48C78(p26, 0xbe8) = -(f32)(0.1 + (s32)HSD_Rand() / 32767.0);
+                F48C78(p26, 0xbec) = -(0.2 * len + (f32)(0.3 + (0.4 * (s32)HSD_Rand()) / 32767.0));
+                F48C78(p26, 0xbf0) = -(0.5 * len + (f32)(0.6 + (0.7 * (s32)HSD_Rand()) / 32767.0));
             } else if (arg2 < 3 && arg2 >= 0) {
-                F48C78(p26, 0xbe8) = -(f32)(0.8 + (0.9 * (s32)fn_80159278()) / 32767.0);
-                F48C78(p26, 0xbec) = -(1.1 * len + (f32)(1.2 + (1.3 * (s32)fn_80159278()) / 32767.0));
-                F48C78(p26, 0xbf0) = -(1.4 * len + (f32)(1.5 + (1.6 * (s32)fn_80159278()) / 32767.0));
+                F48C78(p26, 0xbe8) = -(f32)(0.8 + (0.9 * (s32)HSD_Rand()) / 32767.0);
+                F48C78(p26, 0xbec) = -(1.1 * len + (f32)(1.2 + (1.3 * (s32)HSD_Rand()) / 32767.0));
+                F48C78(p26, 0xbf0) = -(1.4 * len + (f32)(1.5 + (1.6 * (s32)HSD_Rand()) / 32767.0));
             }
             F48C78(p28, 0x8e8) = -(1.7 * (1.8 - len) + 1.9);
-            F48C78(p28, 0x968) = 0.5f + (0.25f * (s32)fn_80159278()) / 32767.0f;
-            F48C78(p28, 0x9e8) = 0.5f + (0.25f * (s32)fn_80159278()) / 32767.0f;
-            if (fn_80159278() & 1) {
+            F48C78(p28, 0x968) = 0.5f + (0.25f * (s32)HSD_Rand()) / 32767.0f;
+            F48C78(p28, 0x9e8) = 0.5f + (0.25f * (s32)HSD_Rand()) / 32767.0f;
+            if (HSD_Rand() & 1) {
                 F48C78(p28, 0x968) = -F48C78(p28, 0x968);
             }
-            if (fn_80159278() & 1) {
+            if (HSD_Rand() & 1) {
                 F48C78(p28, 0x9e8) = -F48C78(p28, 0x9e8);
             }
             W48C78(e, 0) |= 0x1c0;
@@ -198,9 +198,9 @@ s32 fn_80048C78(void *a0, void *a1, s32 arg2) {
 s32 fn_800492D4(char *arg0, u32 arg1) {
     extern f32 lbl_80200950, lbl_80200954, lbl_80200958, lbl_8020095C, lbl_80200960, lbl_80200964, lbl_80200968;
     extern u32 lbl_8019A858[];
-    extern void fn_8014C31C(void *, s32);
-    extern void fn_8014C11C(void *, s32);
-    extern void fn_8014C1B8(void *, s32);
+    extern void HSD_JObjClearFlags(void *, s32);
+    extern void HSD_JObjSetFlags(void *, s32);
+    extern void HSD_JObjSetFlagsAll(void *, s32);
     extern void *fn_80017C74(char *, s32, s32, s32, LstHead *);
     extern f32 fn_80017730(LstHead *);
     extern void PSMTXInverse(void *, void *);
@@ -210,7 +210,7 @@ s32 fn_800492D4(char *arg0, u32 arg1) {
     extern void fn_80047678(s32, s32);
     extern void fn_80047078(s32);
     extern void *fn_8016BC70(s32, s32, s32);
-    extern void fn_8016618C(s32, u32);
+    extern void psSetUserFunc(s32, u32);
     extern void fn_80008544(s32, s32, s32);
     extern void fn_800085D0(void *);
     extern void fn_80011750(void *);
@@ -272,7 +272,7 @@ s32 fn_800492D4(char *arg0, u32 arg1) {
                     ent = *(char **)(ent + 0x38) + i * 0xB4;
                     obj = *(char **)(ent + 0xA8);
                     if (obj != NULL) {
-                        fn_8014C31C(obj, 0x10);
+                        HSD_JObjClearFlags(obj, 0x10);
                         if (*(s32 *)(arg0 + 0x14) > 2 && fn_80017C74(arg0 + 0x24, j, 4, 0, (LstHead *)lst) != NULL) {
                             char *p;
                             for (p = *(char **)(base + 0x24); p != NULL; p = *(char **)(p + 0xC)) {
@@ -295,7 +295,7 @@ s32 fn_800492D4(char *arg0, u32 arg1) {
                                     *(f32 *)(e + 0x28) = *(f32 *)(obj + 0x60);
                                     *(f32 *)(e + 0x2C) = *(f32 *)(obj + 0x70);
                                     *(f32 *)(e + 8) = f9;
-                                    fn_8016618C((s32)e, tbl[1]);
+                                    psSetUserFunc((s32)e, tbl[1]);
                                     *(s32 *)(g + 0x54) = 0;
                                     *(s32 *)(g + 0x58) = 0x16;
                                     *(char **)(g + 0x864) = obj + 0x44;
@@ -337,12 +337,12 @@ s32 fn_800492D4(char *arg0, u32 arg1) {
                         n = *(s32 *)(arg0 + j * 4 + 0x868);
                         if (n > 4) {
                             if (n >= 8) {
-                                fn_8014C11C(obj, 0x10);
+                                HSD_JObjSetFlags(obj, 0x10);
                                 if (*(s32 *)(arg0 + 0x10) > 0x3C) {
                                     *(s32 *)(arg0 + 0x10) = 0x3C;
                                 }
                             } else if (*(s32 *)(arg0 + 0x14) & 1) {
-                                fn_8014C11C(obj, 0x10);
+                                HSD_JObjSetFlags(obj, 0x10);
                             }
                         }
                         if (*(s32 *)(arg0 + j * 4 + 0x868) < 0x3E8) {
@@ -368,7 +368,7 @@ s32 fn_800492D4(char *arg0, u32 arg1) {
         break;
     case 0xF0:
         if (*(char **)(arg0 + 0x1C) != NULL) {
-            fn_8014C1B8(*(void **)(*(char **)(arg0 + 0x1C) + 0x30), 0x10);
+            HSD_JObjSetFlagsAll(*(void **)(*(char **)(arg0 + 0x1C) + 0x30), 0x10);
             *(u32 *)*(char **)(arg0 + 0x1C) &= 0xFFFDFFFF;
         }
         *(s32 *)(arg0) = 0xF1;
@@ -389,9 +389,9 @@ s32 fn_80049834(St49834 *arg0, s32 arg1) {
         void *q = *(void **)(p + 0xA8);
         if (q != NULL) {
             if (arg1 != 0) {
-                fn_8014C11C(q, 0x10);
+                HSD_JObjSetFlags(q, 0x10);
             } else {
-                fn_8014C31C(q, 0x10);
+                HSD_JObjClearFlags(q, 0x10);
             }
             *(f32 *)(p + 4) = z;
             *(f32 *)(p + 8) = z;
@@ -526,12 +526,12 @@ s32 fn_800498EC(char *arg0, s32 *arg1, f32 *arg2) {
             part->rot.x = 0.0f;
             part->rot.y = 0.0f;
             part->rot.z = 0.0f;
-            work->unk968[n] = 0.1f + (1.9f * (f32)(s32)fn_80159278()) / 65536.0f;
-            work->unk9E8[n] = 0.1f + (1.9f * (f32)(s32)fn_80159278()) / 65536.0f;
-            if (fn_80159278() & 1) {
+            work->unk968[n] = 0.1f + (1.9f * (f32)(s32)HSD_Rand()) / 65536.0f;
+            work->unk9E8[n] = 0.1f + (1.9f * (f32)(s32)HSD_Rand()) / 65536.0f;
+            if (HSD_Rand() & 1) {
                 work->unk968[n] = -work->unk968[n];
             }
-            if (fn_80159278() & 1) {
+            if (HSD_Rand() & 1) {
                 work->unk9E8[n] = -work->unk9E8[n];
             }
             part->flags |= 0x1C0;
@@ -600,7 +600,7 @@ s32 fn_80049C80(u8 *arg0, u32 arg1) {
                 ent = *(u8 **)(*(u8 **)(arg0 + 0x1C) + 0x38) + i * 0xB4;
                 h = *(u32 *)(ent + 0xA8);
                 if (h != 0) {
-                    fn_8014C31C((void *)h, 0x10);
+                    HSD_JObjClearFlags((void *)h, 0x10);
                     if (**(u32 **)(arg0 + 0x18) & 0x10) {
                         if (*(s32 *)(arg0 + 0x14) > 0x1E) {
                             if (fn_80017C74((char *)arg0 + 0x24, idx, 4, 0, (void *)lst) != 0) {
@@ -628,7 +628,7 @@ s32 fn_80049C80(u8 *arg0, u32 arg1) {
                             any = 1;
                         }
                         if (*(s32 *)(p + 0x868) != 0 && (*(s32 *)(arg0 + 0x14) & 1)) {
-                            fn_8014C11C((void *)h, 0x10);
+                            HSD_JObjSetFlags((void *)h, 0x10);
                         }
                         *(f32 *)(ent + 0x34) = c0 * *(f32 *)(p + 0x968) + *(f32 *)(ent + 0x34);
                         *(f32 *)(ent + 0x3C) = c0 * *(f32 *)(p + 0x9E8) + *(f32 *)(ent + 0x3C);

@@ -1,7 +1,7 @@
 /* 0x80051E30-0x8005A7A4. Original file name unknown; boundaries from constant pools. */
 #include "common.h"
 
-extern u32 fn_80159278();
+extern u32 HSD_Rand();
 
 #define G51F ((s32 *)&lbl_801AAFF8)
 
@@ -62,10 +62,10 @@ extern u8 lbl_8020000A;
 extern char lbl_80180AFC[];
 extern void fn_800135B4(void *, u32);
 extern s32 fn_8001345C(void *, s32, s32);
-extern s32 fn_80142634(void *);
-extern s32 fn_801623A4(s32, s32, s32);
+extern s32 HSD_LObjLoadDesc(void *);
+extern s32 GObj_Create(s32, s32, s32);
 extern void fn_801631CC(s32, s32, s32);
-extern void fn_801628D4(s32, void *, s32, s32);
+extern void GObj_SetupGXLink(s32, void *, s32, s32);
 extern s32 fn_8001A3C4(s32, s32);
 extern u32 lbl_801A8C34[];
 extern s32 fn_8000CAD4(s32);
@@ -105,23 +105,23 @@ extern u8 lbl_801A8C74[];
 extern s32 fn_800083E8(s32);
 extern void *memset(void *, int, u32);
 void *fn_8003CE54(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5, s32 arg6);
-extern u32 fn_80159278();
+extern u32 HSD_Rand();
 void fn_80040014(void *arg, s32 arg1);
-extern u32 fn_80159278();
-s32 fn_80145110();
-void fn_801450D8(s32, s32);
-void fn_80145064(s32, s32);
-void fn_80144F78(s32, void *);
-void fn_80144F24(s32, void *);
-void fn_80145030(s32, f32, f32, f32, f32);
-void fn_80144F5C(s32, s32, s32, s32, s32);
-void fn_80143814(s32, f32 *);
-void fn_8014373C(s32, f32 *);
-void fn_80144888(s32, f32);
-void fn_80144EEC(s32, f32);
-void fn_80144F14(s32, f32);
-void fn_801450B4(s32, f32, f32, f32, f32);
-void fn_80145074(s32, f32, f32);
+extern u32 HSD_Rand();
+s32 HSD_CObjAlloc();
+void HSD_CObjSetFlags(s32, s32);
+void HSD_CObjSetProjectionType(s32, s32);
+void HSD_CObjGetViewportf(s32, void *);
+void HSD_CObjGetScissor(s32, void *);
+void HSD_CObjSetViewportfx4(s32, f32, f32, f32, f32);
+void HSD_CObjSetScissorx4(s32, s32, s32, s32, s32);
+void HSD_CObjSetEyePosition(s32, f32 *);
+void HSD_CObjSetInterest(s32, f32 *);
+void HSD_CObjSetRoll(s32, f32);
+void HSD_CObjSetNear(s32, f32);
+void HSD_CObjSetFar(s32, f32);
+void HSD_CObjSetOrtho(s32, f32, f32, f32, f32);
+void HSD_CObjSetPerspective(s32, f32, f32);
 void fn_80051E30(s32 arg0) {
     extern char lbl_80180428[];
     char *b = lbl_80180428;
@@ -476,7 +476,7 @@ void fn_80054064(char *a) {
 }
 
 s32 fn_800540F4(void *arg0, void *arg1, s32 arg2, s32 arg3) {
-    extern u16 fn_80159278();
+    extern u16 HSD_Rand();
     extern void fn_80040014(void *, s32);
     extern s32 lbl_802009E0;
     extern s32 lbl_802009E4;
@@ -496,7 +496,7 @@ s32 fn_800540F4(void *arg0, void *arg1, s32 arg2, s32 arg3) {
         r31 = 1;
         do {
             do {
-                idx = ((o->f20 - 2) * fn_80159278()) / 65536 + 1;
+                idx = ((o->f20 - 2) * HSD_Rand()) / 65536 + 1;
                 v = o->tbl[idx];
             } while ((v & 0xFF) == 0 || (v & 0xFF) == 0x12 || (v & 0x1000));
             found = 0;
@@ -736,7 +736,7 @@ s32 fn_8005470C(F5470Obj *obj, F5470Par *par, s32 idx, s32 unused) {
 
 s32 fn_80054B08(s32 *arg0) {
     extern s32 lbl_801FE418;
-    extern u16 fn_80159278();
+    extern u16 HSD_Rand();
     u32 *tbl = (u32 *)arg0[5];
     s32 idx;
     u32 v;
@@ -749,7 +749,7 @@ s32 fn_80054B08(s32 *arg0) {
         lbl_801FE418 = 0;
         do {
             do {
-                idx = ((arg0[7] - 2) * fn_80159278()) / 65536 + 1;
+                idx = ((arg0[7] - 2) * HSD_Rand()) / 65536 + 1;
                 v = ((u32 *)arg0[5])[idx];
             } while ((u8)v == 0);
         } while (v & 0x1000);
@@ -1212,8 +1212,8 @@ s32 fn_80056110(s32 *arg0) {
 }
 
 void fn_80056358(void) {
-    extern void *fn_801623A4(s32, s32, s32);
-    extern void fn_80162AD4(void *, void *, s32);
+    extern void *GObj_Create(s32, s32, s32);
+    extern void GObj_SetupGXLinkMax(void *, void *, s32);
     extern void fn_801631CC(s32 *, u8, s32);
     extern u8 lbl_8020000B;
     extern f32 lbl_802009E8;
@@ -1235,43 +1235,43 @@ void fn_80056358(void) {
     s32 *q;
     s32 pad[2];
 
-    q = (s32 *)fn_801623A4(0, 0, 0x80);
-    o = fn_80145110();
-    fn_801450D8(o, 0);
-    fn_80145064(o, 1);
-    fn_80144F78(o, sp18);
-    fn_80144F24(o, sp10);
-    fn_80145030(o, lbl_802009E8, lbl_802009EC, lbl_802009E8, lbl_802009F0);
-    fn_80144F5C(o, 0, 0x280, 0, 0x1E0);
+    q = (s32 *)GObj_Create(0, 0, 0x80);
+    o = HSD_CObjAlloc();
+    HSD_CObjSetFlags(o, 0);
+    HSD_CObjSetProjectionType(o, 1);
+    HSD_CObjGetViewportf(o, sp18);
+    HSD_CObjGetScissor(o, sp10);
+    HSD_CObjSetViewportfx4(o, lbl_802009E8, lbl_802009EC, lbl_802009E8, lbl_802009F0);
+    HSD_CObjSetScissorx4(o, 0, 0x280, 0, 0x1E0);
     p = v;
     p[0] = lbl_802009E8;
     p[1] = lbl_802009F4;
     p[2] = lbl_802009F8;
-    fn_80143814(o, p);
+    HSD_CObjSetEyePosition(o, p);
     p[0] = lbl_802009E8;
     p[1] = lbl_802009F4;
     p[2] = lbl_802009FC;
-    fn_8014373C(o, p);
-    fn_80144888(o, lbl_802009E8);
-    fn_80144EEC(o, lbl_80200A00);
-    fn_80144F14(o, lbl_80200A04);
-    fn_801450B4(o, lbl_802009E8, lbl_802009F0, lbl_802009E8, lbl_802009EC);
-    fn_80145074(o, lbl_80200A08, lbl_80200A0C);
+    HSD_CObjSetInterest(o, p);
+    HSD_CObjSetRoll(o, lbl_802009E8);
+    HSD_CObjSetNear(o, lbl_80200A00);
+    HSD_CObjSetFar(o, lbl_80200A04);
+    HSD_CObjSetOrtho(o, lbl_802009E8, lbl_802009F0, lbl_802009E8, lbl_802009EC);
+    HSD_CObjSetPerspective(o, lbl_80200A08, lbl_80200A0C);
     {
         s32 oo = o;
         u8 b = lbl_8020000B;
         fn_801631CC(q, b, oo);
     }
-    fn_80162AD4(q, fn_800132CC, 0xA);
+    GObj_SetupGXLinkMax(q, fn_800132CC, 0xA);
     q[9] = 0x40100401;
     q[8] = 0;
 }
 
 void fn_800564D4(void) {
-    M2C_UNK fn_8016247C();
+    M2C_UNK HSD_GObjFree();
     u32 fn_8016317C(M2C_UNK);
     if (fn_8016317C(0) != 0U) {
-        fn_8016247C();
+        HSD_GObjFree();
     }
 }
 
@@ -1286,15 +1286,15 @@ void fn_80056504(void *arg0) {
         for (i = 0;; i++) {
             r = fn_8001345C(arg0, i, 0);
             if (r == 0) break;
-            h = fn_801623A4(0x6000, 10, 0x80);
+            h = GObj_Create(0x6000, 10, 0x80);
             fn_801631CC(h, lbl_8020000A, r);
-            fn_801628D4(h, (void *)fn_800135B4, 0, 0x80);
+            GObj_SetupGXLink(h, (void *)fn_800135B4, 0, 0x80);
         }
     } else {
-        h2 = fn_801623A4(0x6000, 10, 0x80);
-        s = fn_80142634(lbl_80180AFC);
+        h2 = GObj_Create(0x6000, 10, 0x80);
+        s = HSD_LObjLoadDesc(lbl_80180AFC);
         fn_801631CC(h2, lbl_8020000A, s);
-        fn_801628D4(h2, (void *)fn_800135B4, 0, 0x80);
+        GObj_SetupGXLink(h2, (void *)fn_800135B4, 0, 0x80);
     }
 }
 
@@ -1819,7 +1819,7 @@ s32 fn_8005A23C(A23CSel *arg0, A23CObj *arg1) {
     s32 t;
 
     if (arg1->flags & 0x10) {
-        target = ((arg0->count - 1) * (s32)(u16)fn_80159278()) / 65536 + 1;
+        target = ((arg0->count - 1) * (s32)(u16)HSD_Rand()) / 65536 + 1;
         skip = 0;
         i = 0;
         while (1) {
@@ -1841,7 +1841,7 @@ s32 fn_8005A23C(A23CSel *arg0, A23CObj *arg1) {
         }
     }
     if (arg1->flags & 0x20) {
-        target = ((arg0->count - 1) * (s32)(u16)fn_80159278()) / 65536 + 1;
+        target = ((arg0->count - 1) * (s32)(u16)HSD_Rand()) / 65536 + 1;
         skip = 0;
         i = 0;
         while (1) {

@@ -1,4 +1,4 @@
-/* 0x801507F8-0x80151974. File name from function sizes that match Melee's sysdolphin. GUESS */
+/* 0x801507F8-0x80151BBC. File name as in Melee's sysdolphin, whose compiled functions are identical (docs/library_functions.tsv). */
 #include "common.h"
 
 typedef struct PadEnt150 {
@@ -37,9 +37,7 @@ typedef struct PadSlot {
     u8 b42;
 } PadSlot;
 extern u8 lbl_801FB098[];
-extern u8 lbl_801FB098[];
-extern u8 lbl_801FB098[];
-u8 fn_801507F8(void) {
+u8 HSD_PadGetRawQueueCount(void) {
     s32 en;
     u8 v;
     s32 pad[2];
@@ -49,19 +47,19 @@ u8 fn_801507F8(void) {
     return v;
 }
 
-extern void fn_80151FD4(void);
+extern void HSD_PadRumbleInterpret(void);
 extern s32 PADRead(PadSet150 *);
 extern void PADReset(u32);
 extern s32 OSGetResetSwitchState(void);
 extern u32 lbl_8017B380[4];
-void fn_80150834(void) {
+void HSD_PadRenewRawStatus(void) {
     PadSet150 cur;
     u8 spare[0x20];
     PadHist150 *h = (PadHist150 *)lbl_801FB098;
     PadSet150 *prev;
     u32 flags;
     int i;
-    fn_80151FD4();
+    HSD_PadRumbleInterpret();
     cur.extra = PADRead(&cur);
     prev = (PadSet150 *)((u8 *)h->buf + h->tail * 0x34);
     if (h->filled == h->count) {
@@ -112,7 +110,7 @@ skip:
     }
 }
 
-void fn_80150ADC(s32 arg0) {
+void HSD_PadFlushQueue(s32 arg0) {
     s32 en;
     s32 pad[4];
     u8 *p = lbl_801FB098;
@@ -153,7 +151,7 @@ void fn_80150ADC(s32 arg0) {
     OSRestoreInterrupts(en);
 }
 
-void fn_80150C20(u8 *arg0, u8 arg1, u8 arg2, u8 arg3) {
+void HSD_PadClampCheck1(u8 *arg0, u8 arg1, u8 arg2, u8 arg3) {
     u8 temp_r7;
 
     temp_r7 = *arg0;
@@ -173,7 +171,6 @@ extern f32 lbl_80201C58;
 extern f64 lbl_80201C60;
 extern f64 lbl_80201C68;
 extern f32 lbl_80201C70;
-
 static inline f32 rsqrt80150C68(f32 d) {
     volatile f32 y;
     if (d > lbl_80201C58) {
@@ -187,7 +184,7 @@ static inline f32 rsqrt80150C68(f32 d) {
     return d;
 }
 
-void fn_80150C68(u8 *arg0, u8 *arg1, u8 arg2, s8 arg3, s8 arg4) {
+void HSD_PadClampCheck3(u8 *arg0, u8 *arg1, u8 arg2, s8 arg3, s8 arg4) {
     f32 len = rsqrt80150C68((f32)(s8)*arg0 * (f32)(s8)*arg0 + (f32)(s8)*arg1 * (f32)(s8)*arg1);
     if (len < (f32)arg3) {
         *arg1 = 0;
@@ -205,10 +202,6 @@ void fn_80150C68(u8 *arg0, u8 *arg1, u8 arg2, s8 arg3, s8 arg4) {
     }
 }
 
-extern f32 lbl_80201C58;
-extern f64 lbl_80201C60;
-extern f64 lbl_80201C68;
-
 static inline f32 sqrt_150(f32 d) {
     volatile f32 y[2];
     if (d > lbl_80201C58) {
@@ -222,7 +215,7 @@ static inline f32 sqrt_150(f32 d) {
     return d;
 }
 
-void fn_80150FAC(s32 *arg0, s8 arg1, s8 arg2, s32 arg3, s32 arg4, s32 arg5, s32 arg6) {
+void HSD_PadADConvertCheck1(s32 *arg0, s8 arg1, s8 arg2, s32 arg3, s32 arg4, s32 arg5, s32 arg6) {
     extern u8 lbl_801FB098[];
     extern f32 lbl_80201C80;
     extern f32 lbl_80201C84;
@@ -266,7 +259,7 @@ void fn_80150FAC(s32 *arg0, s8 arg1, s8 arg2, s32 arg3, s32 arg4, s32 arg5, s32 
     }
 }
 
-void fn_8015123C(u8 *arg0) {
+void HSD_PadCrossDir(u8 *arg0) {
     u32 *flags = (u32 *)arg0;
     switch (lbl_801FB098[0x29]) {
     case 0:
@@ -301,7 +294,7 @@ void fn_8015123C(u8 *arg0) {
 
 #pragma push
 #pragma inline_depth(0)
-void fn_801512F8(void) {
+void HSD_PadRenewMasterStatus(void) {
     s32 pad[4];
     u32 *btn;
     u8 *d26;
@@ -344,20 +337,20 @@ void fn_801512F8(void) {
                 slot->b18[7] = src[9];
                 switch ((s32)g[0x1C]) {
                 case 0:
-                    fn_80150C68(&slot->b18[0], &slot->b18[1], g[0x1D], g[0x1F], g[0x1E]);
-                    fn_80150C68(&slot->b18[2], &slot->b18[3], g[0x1D], g[0x1F], g[0x1E]);
+                    HSD_PadClampCheck3(&slot->b18[0], &slot->b18[1], g[0x1D], g[0x1F], g[0x1E]);
+                    HSD_PadClampCheck3(&slot->b18[2], &slot->b18[3], g[0x1D], g[0x1F], g[0x1E]);
                     break;
                 default:
                     break;
                 }
-                fn_80150C20(&slot->b18[4], g[0x20], g[0x22], g[0x21]);
-                fn_80150C20(&slot->b18[5], g[0x20], g[0x22], g[0x21]);
-                fn_80150C20(&slot->b18[6], g[0x23], g[0x25], g[0x24]);
-                fn_80150C20(&slot->b18[7], g[0x23], g[0x25], g[0x24]);
+                HSD_PadClampCheck1(&slot->b18[4], g[0x20], g[0x22], g[0x21]);
+                HSD_PadClampCheck1(&slot->b18[5], g[0x20], g[0x22], g[0x21]);
+                HSD_PadClampCheck1(&slot->b18[6], g[0x23], g[0x25], g[0x24]);
+                HSD_PadClampCheck1(&slot->b18[7], g[0x23], g[0x25], g[0x24]);
                 switch ((s32)g[0x14]) {
                 case 0:
-                    fn_80150FAC((s32 *)slot, slot->b18[0], slot->b18[1], 0x10000, 0x20000, 0x40000, 0x80000);
-                    fn_80150FAC((s32 *)slot, slot->b18[2], slot->b18[3], 0x100000, 0x200000, 0x400000, 0x800000);
+                    HSD_PadADConvertCheck1((s32 *)slot, slot->b18[0], slot->b18[1], 0x10000, 0x20000, 0x40000, 0x80000);
+                    HSD_PadADConvertCheck1((s32 *)slot, slot->b18[2], slot->b18[3], 0x100000, 0x200000, 0x400000, 0x800000);
                     break;
                 default:
                     break;
@@ -370,7 +363,7 @@ void fn_801512F8(void) {
                 slot->f20[5] = (f32)slot->b18[5] / (f32)*d27;
                 slot->f20[6] = (f32)slot->b18[6] / (f32)*d28;
                 slot->f20[7] = (f32)slot->b18[7] / (f32)*d28;
-                fn_8015123C((u8 *)slot);
+                HSD_PadCrossDir((u8 *)slot);
             } else if ((s8)slot->b42 == -3) {
                 slot->b42 = 0;
             } else {
@@ -401,9 +394,9 @@ void fn_801512F8(void) {
     }
     OSRestoreInterrupts(en);
 }
-#pragma pop
 
-void fn_801517D8(void) {
+#pragma pop
+void HSD_PadRenewCopyStatus(void) {
     u8 *base = lbl_801FB098;
     PadSlot *src = (PadSlot *)(base + 0x34);
     PadSlot *dst = (PadSlot *)(base + 0x144);
@@ -452,3 +445,87 @@ void fn_801517D8(void) {
         }
     }
 }
+
+typedef struct { u8 b[0x34]; } S34_80151974;
+typedef struct { u8 b[0x44]; } S44_80151974;
+typedef struct SeqState {
+    u8 pad0[8];
+    u8 state;
+    u8 pad9;
+    u8 val;
+    u8 padB;
+    u16 loopCnt;
+    u16 runCnt;
+    s32 remain;
+    u8 *loopPtr;
+    u8 *cur;
+    u8 *start;
+} SeqState;
+extern u8 lbl_801FB2F0[];
+extern void HSD_PadRumbleFree();
+typedef struct QNode {
+    struct QNode *next;
+    s32 unk4;
+    u8 unk8;
+    u8 unk9;
+    u8 unkA;
+    u16 unkC;
+    u16 unkE;
+    s32 unk10;
+    s32 unk14;
+    s32 unk18;
+    s32 unk1C;
+} QNode;
+typedef struct QPool {
+    u16 max;
+    u16 pad;
+    QNode *free;
+} QPool;
+typedef struct QList {
+    u32 pad0;
+    u16 count;
+    u16 pad6;
+    QNode *head;
+} QList;
+typedef struct QInit { s32 a, b, c; } QInit;
+extern QInit lbl_801A6CE0;
+typedef struct N151 {
+    struct N151 *next;
+} N151;
+typedef struct E151 {
+    u8 cur;
+    u8 prev;
+    u8 raw;
+    u8 pad3;
+    u16 count;
+    u8 pad6[2];
+    N151 *list;
+} E151;
+extern S34_80151974 lbl_801A6CAC;
+extern S44_80151974 lbl_801A6C68;
+void PADInit(void);
+void HSD_PadRumbleInit(u16, s32);
+void HSD_PadInit(u8 arg0, s32 arg1, u16 arg2, s32 arg3) {
+    u8 *g = lbl_801FB098;
+    S44_80151974 tmp;
+    s32 i;
+    *(S34_80151974 *)g = lbl_801A6CAC;
+    g[0] = arg0;
+    *(s32 *)(g + 8) = arg1;
+    HSD_PadRumbleInit(arg2, arg3);
+    tmp = lbl_801A6C68;
+    for (i = 0; i < 4; i++) {
+        S44_80151974 *a = &((S44_80151974 *)(g + 0x34))[i];
+        S44_80151974 *b = &((S44_80151974 *)(g + 0x144))[i];
+        *a = tmp;
+        *b = tmp;
+    }
+    PADInit();
+}
+
+#pragma push
+#pragma dont_inline on
+#pragma pop
+#pragma push
+#pragma dont_inline off
+#pragma pop

@@ -67,7 +67,7 @@ extern char lbl_801A8760[];
 extern int fn_80007870();
 extern s32 fn_80008924(const char *, ...);
 extern u8 lbl_801A8D78[];
-extern void fn_801615F4(void *, int, void *);
+extern void __assert(void *, int, void *);
 extern u8 *lbl_801FF340;
 extern s16 lbl_801AA188[];
 u8 fn_80007108(void);
@@ -84,13 +84,13 @@ int fn_8000865C(void);
 s32 fn_80008924(const char *fmt, ...);
 void fn_80009DF8(void);
 void fn_8000A224(void);
-extern void fn_8015B188(int, int, int);
+extern void hsdDumpClassStat(int, int, int);
 extern void fn_80153EC8(void *, void *);
 extern void fn_80153EF8(void);
 extern void fn_80153F2C(void);
 extern void fn_80153F68(void);
 extern void fn_80153F94(void);
-extern void fn_8014F708(void);
+extern void HSD_ObjDumpStat(void);
 extern void fn_8000B7A4(void);
 extern void fn_8000D268(s32);
 extern void fn_8000E3CC(s32);
@@ -98,7 +98,7 @@ extern char lbl_8017B8B8[];
 extern char lbl_801FC2E0[];
 extern char lbl_801FD8B8;
 void fn_8000B108(s32 arg0) {
-    extern void fn_8014F5EC(void);
+    extern void HSD_GetHeap(void);
     extern int OSCheckHeap(void);
     char *p;
     s32 var_r30;
@@ -111,22 +111,22 @@ void fn_8000B108(s32 arg0) {
         var_r30 = lbl_801AA188[0];
     }
     if (var_r30 != 0) {
-        fn_8015B188(0, 1, 1);
+        hsdDumpClassStat(0, 1, 1);
         fn_80153EC8(sp10, spC);
         fn_80153EF8();
         fn_80153F2C();
         fn_80153F68();
         fn_80153F94();
         if (lbl_801FC2E0 == NULL) {
-            fn_801615F4(p + 0x78, 0xCD, &lbl_801FD8B8);
+            __assert(p + 0x78, 0xCD, &lbl_801FD8B8);
         }
         if (lbl_801FC2E0 == NULL) {
-            fn_801615F4(p + 0x78, 0xDD, &lbl_801FD8B8);
+            __assert(p + 0x78, 0xDD, &lbl_801FD8B8);
         }
         if (lbl_801FC2E0 == NULL) {
-            fn_801615F4(p + 0x78, 0xED, &lbl_801FD8B8);
+            __assert(p + 0x78, 0xED, &lbl_801FD8B8);
         }
-        fn_8014F708();
+        HSD_ObjDumpStat();
         fn_8000B7A4();
         if (var_r30 > 2) {
             fn_80007A84(lbl_801A8760);
@@ -134,7 +134,7 @@ void fn_8000B108(s32 arg0) {
         fn_8000D268(0);
         fn_8000E3CC(0);
     }
-    fn_8014F5EC();
+    HSD_GetHeap();
     if (OSCheckHeap() > 0) {
         fn_80007B64((s32)lbl_801A8760);
         fn_80007B18(lbl_801A8760);
@@ -146,11 +146,11 @@ void fn_8000B22C(void) {
     M2C_UNK OSResetSystem(M2C_UNK, M2C_UNK, M2C_UNK);
     M2C_UNK fn_80007108();
     M2C_UNK fn_800072EC();
-    M2C_UNK fn_8014F9A8(M2C_UNK);
+    M2C_UNK HSD_VISetUserPreRetraceCallback(M2C_UNK);
     fn_8000A224();
-    fn_8014F9A8(0);
-    fn_8014FA00(0);
-    fn_801505FC(1);
+    HSD_VISetUserPreRetraceCallback(0);
+    HSD_VISetUserPostRetraceCallback(0);
+    HSD_VISetBlack(1);
     fn_800072EC();
     fn_80007108();
     fn_800072EC();
@@ -170,9 +170,9 @@ void fn_8000B278(void) {
         fn_8008F00C();
         if (fn_8000D724() == 0 && OSGetResetSwitchState() == 0) {
             fn_8000A224();
-            fn_8014F9A8(0);
-            fn_8014FA00(0);
-            fn_801505FC(1);
+            HSD_VISetUserPreRetraceCallback(0);
+            HSD_VISetUserPostRetraceCallback(0);
+            HSD_VISetBlack(1);
             fn_800072EC();
             fn_80007108();
             fn_800072EC();
@@ -201,7 +201,7 @@ void *fn_8000B380(void) {
     extern f32 lbl_80200234;
     extern f32 lbl_80200238;
     extern u32 *fn_8014F5F4();
-    extern void fn_8014F5EC();
+    extern void HSD_GetHeap();
     extern u32 OSCheckHeap();
     Col8B380 sp8;
     f32 temp_f1;
@@ -217,7 +217,7 @@ void *fn_8000B380(void) {
         return 0;
     }
     temp_r31 = fn_8014F5F4();
-    fn_8014F5EC();
+    HSD_GetHeap();
     temp_r3 = OSCheckHeap();
     temp_r9 = (u32)(temp_r31[0] + 0xFFFFF) >> 20;
     if (temp_r9 == 0) {
@@ -265,7 +265,7 @@ void fn_8000B5C8(void) {
     extern char lbl_8017B8B8[];
     extern s32 __OSCurrHeap;
     extern u32 *fn_8014F5F4(void);
-    extern void fn_8014F5EC(void);
+    extern void HSD_GetHeap(void);
     extern u32 OSCheckHeap(void);
     extern s32 OSAllocFromHeap(s32, s32);
     extern void OSFreeToHeap(s32, s32);
@@ -278,7 +278,7 @@ void fn_8000B5C8(void) {
     u32 v;
     if (lbl_801AA188[0] > 1) {
         p = fn_8014F5F4();
-        fn_8014F5EC();
+        HSD_GetHeap();
         total = OSCheckHeap();
         v = p[0] >> 10;
         if (v > 99999) v = 99999;
@@ -316,12 +316,12 @@ void fn_8000B5C8(void) {
 void fn_8000B7A4(void) {
     extern void fn_8000C134(void);
     extern void OSCheckHeap(void);
-    extern void fn_8014F5EC(void);
+    extern void HSD_GetHeap(void);
     extern void fn_8014F5F4(void);
     extern s16 lbl_801AA188[];
     if (lbl_801AA188[0] > 1) {
         fn_8014F5F4();
-        fn_8014F5EC();
+        HSD_GetHeap();
         OSCheckHeap();
         fn_8000C134();
     }
@@ -625,7 +625,7 @@ s32 fn_8000BE30(char *arg0) {
     extern u32 fn_8000CEC0(char *, s32);
     extern u32 fn_8000E5AC(char *, s32);
     extern s32 fn_8000C010();
-    extern s32 fn_801616E4();
+    extern s32 HSD_AudioMalloc();
     extern char lbl_8017BA34[];
     extern s16 lbl_801FF4A0;
     s32 r;
@@ -633,7 +633,7 @@ s32 fn_8000BE30(char *arg0) {
     if (fn_8000C010() == 0) {
         return 0;
     }
-    r = fn_801616E4();
+    r = HSD_AudioMalloc();
     if (r == 0) {
         return 0;
     }
@@ -746,7 +746,7 @@ u32 fn_8000C010(s32 arg0) {
 extern s32 DVDConvertPathToEntrynum();
 extern s32 DVDFastOpen(s32, void *);
 extern void DVDClose(void *, s32);
-extern void *fn_8014F5EC();
+extern void *HSD_GetHeap();
 extern void OSFreeToHeap(void *, void *);
 u32 fn_8000C0CC(s32 arg0) {
     FileInfoTmp info;
@@ -771,9 +771,9 @@ s32 fn_8000C134(void) {
 #pragma push
 #pragma dont_inline on
 s32 fn_8000C13C(s32 arg0) {
-    extern void *fn_8014F5EC();
+    extern void *HSD_GetHeap();
     extern s32 OSAllocFromHeap(void *, s32);
-    s32 r = OSAllocFromHeap(fn_8014F5EC(), arg0);
+    s32 r = OSAllocFromHeap(HSD_GetHeap(), arg0);
     lbl_801FF4A4++;
     return r;
 }
@@ -783,7 +783,7 @@ s32 fn_8000C13C(s32 arg0) {
 #pragma dont_inline on
 void fn_8000C17C(void *arg0) {
     lbl_801FF4A4 -= 1;
-    OSFreeToHeap(fn_8014F5EC(), arg0);
+    OSFreeToHeap(HSD_GetHeap(), arg0);
 }
 #pragma pop
 

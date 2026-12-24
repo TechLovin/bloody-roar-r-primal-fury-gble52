@@ -1,7 +1,7 @@
 /* 0x8002FD08-0x800315DC. Original file name unknown; boundaries from constant pools. */
 #include "common.h"
 
-extern u32 fn_80159278();
+extern u32 HSD_Rand();
 
 #define GS ((s32 *)&lbl_801AAFF8)
 
@@ -436,7 +436,7 @@ s32 fn_80030608(s32 *p, s32 arg1) {
 }
 
 s32 fn_80030AFC(u8 *arg0) {
-    s32 fn_80159278();
+    s32 HSD_Rand();
     s32 pad[2];
     u8 *p1 = *(u8 **)((u8 *)&lbl_801AAFF8 + 0x668);
     u8 *p2 = *(u8 **)((u8 *)&lbl_801AAFF8 + 0x66C);
@@ -445,7 +445,7 @@ s32 fn_80030AFC(u8 *arg0) {
     if (*(s32 *)(arg0 + 0x18) < 0) {
         s32 f = *(s32 *)arg0;
         if (f & 0x80000) {
-            if (fn_80159278() & 0x100) {
+            if (HSD_Rand() & 0x100) {
                 (*(s32 *)(p1 + 0x24))++;
             } else {
                 (*(s32 *)(p2 + 0x24))++;

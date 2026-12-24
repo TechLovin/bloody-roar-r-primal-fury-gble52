@@ -38,27 +38,27 @@ static inline f32 asin_801531F0(f32 x) {
     return asinf(x);
 }
 
-extern void fn_801615F4(void *, int, void *);
-extern void fn_801615F4(void *, int, void *);
+extern void __assert(void *, int, void *);
+extern void __assert(void *, int, void *);
 extern void PSVECScale(void *, void *, f32);
 extern f32 PSVECDotProduct(void *, void *);
 extern void PSVECCrossProduct(void *, void *, void *);
 extern void PSMTXConcat(void *, void *, void *);
 extern void PSMTXScale(f32 m[3][4], f32 x, f32 y, f32 z);
-extern void fn_801615F4(void *, int, void *);
-void *fn_80154220(void *);
-void fn_801615F4(void *, int, void *);
-void fn_801543A0(void *, int, int);
+extern void __assert(void *, int, void *);
+void *HSD_ObjAlloc(void *);
+void __assert(void *, int, void *);
+void HSD_ObjAllocInit(void *, int, int);
 
 M2C_UNK PSMTXCopy(s32, s32);
-void *fn_80153BEC(void);
-void fn_80154378(void *, s32);
-extern void fn_80153014(s32, void *);
-void fn_80153BBC(s32);
-void fn_80153C38(s32);
+void *HSD_MtxAlloc(void);
+void HSD_ObjFree(void *, s32);
+extern void HSD_MtxInverseTranspose(s32, void *);
+void HSD_VecFree(s32);
+void HSD_MtxFree(s32);
 extern void PSMTXConcat(void *, void *, void *);
-extern void fn_80152BD8(void *, void *, void *);
-void fn_80152BD8(void *A, void *B, void *C) {
+extern void HSD_MtxInverseConcat(void *, void *, void *);
+void HSD_MtxInverseConcat(void *A, void *B, void *C) {
     extern f32 lbl_80201CF0;
     extern f32 lbl_80201CF4;
     extern void PSMTXCopy(void *, void *);
@@ -130,7 +130,7 @@ void fn_80152BD8(void *A, void *B, void *C) {
     }
 }
 
-void fn_80153014(s32 arg0, void *arg1) {
+void HSD_MtxInverseTranspose(s32 arg0, void *arg1) {
     extern f32 lbl_80201CF0;
     extern f32 lbl_80201CF4;
     f32 sp10[12];
@@ -160,7 +160,7 @@ void fn_80153014(s32 arg0, void *arg1) {
     }
 }
 
-void fn_801531F0(f32 *m, f32 *out) {
+void HSD_MtxGetRotation(f32 *m, f32 *out) {
     f32 cos(f32);
     f32 lx, ly, lz;
     lx = sqrt_80143A90(m[0] * m[0] + m[4] * m[4] + m[8] * m[8]);
@@ -186,13 +186,13 @@ void fn_801531F0(f32 *m, f32 *out) {
     out[2] = 0.0f;
 }
 
-void fn_801534EC(void *arg0, void *arg1) {
+void HSD_MtxGetTranslate(void *arg0, void *arg1) {
     M2C_FIELD(arg1, f32 *, 0) = (f32) M2C_FIELD(arg0, f32 *, 0xC);
     M2C_FIELD(arg1, f32 *, 4) = (f32) M2C_FIELD(arg0, f32 *, 0x1C);
     M2C_FIELD(arg1, f32 *, 8) = (f32) M2C_FIELD(arg0, f32 *, 0x2C);
 }
 
-void fn_80153508(f32 *arg0, f32 *arg1) {
+void HSD_MtxGetScale(f32 *arg0, f32 *arg1) {
     extern void PSVECSubtract(void *, void *, void *);
     extern void PSVECScale(void *, void *);
     extern void PSVECNormalize(void *, void *);
@@ -243,7 +243,7 @@ void fn_80153508(f32 *arg0, f32 *arg1) {
 f32 cos(f32);
 f32 sin(f32);
 extern f32 lbl_80201CF0;
-void fn_801536A0(f32 *dst, f32 *ang) {
+void HSD_MkRotationMtx(f32 *dst, f32 *ang) {
     f32 sx = sin(ang[0]);
     f32 cx = cos(ang[0]);
     f32 sy = sin(ang[1]);
@@ -268,7 +268,7 @@ void fn_801536A0(f32 *dst, f32 *ang) {
     dst[11] = zero;
 }
 
-void fn_801537B0(void *arg0, void *arg1, void *arg2, void *arg3, void *arg4) {
+void HSD_MtxSRT(void *arg0, void *arg1, void *arg2, void *arg3, void *arg4) {
     extern f32 cos(f32);
     extern f32 sin(f32);
     extern f64 lbl_80201D28;
@@ -318,7 +318,7 @@ extern void PSMTXTrans(f32 m[3][4], f32 x, f32 y, f32 z);
 extern void PSMTXScale(f32 m[3][4], f32 x, f32 y, f32 z);
 extern void PSMTXQuat(f32 m[3][4], void *q);
 extern f64 lbl_80201D28;
-void fn_8015399C(f32 *dst, f32 *scale, void *quat, f32 *trans, f32 *div) {
+void HSD_MtxSRTQuat(f32 *dst, f32 *scale, void *quat, f32 *trans, f32 *div) {
     f32 m[3][4];
     PSMTXScale((void *)dst, scale[0], scale[1], scale[2]);
     if (div != 0) {
@@ -335,7 +335,7 @@ void fn_8015399C(f32 *dst, f32 *scale, void *quat, f32 *trans, f32 *div) {
     PSMTXConcat(m, dst, dst);
 }
 
-void fn_80153AAC(f32 *a, f32 *b, f32 *c, f32 t) {
+void HSD_MtxScaledAdd(f32 *a, f32 *b, f32 *c, f32 t) {
     c[0] = t * a[0] + b[0];
     c[5] = t * a[5] + b[5];
     c[1] = t * a[1] + b[1];
@@ -350,63 +350,63 @@ void fn_80153AAC(f32 *a, f32 *b, f32 *c, f32 t) {
     *(c + 11) = t * a[11] + b[11];
 }
 
-void *fn_80153B70(void) {
-    void *fn_80154220(void *);
+void *HSD_VecAlloc(void) {
+    void *HSD_ObjAlloc(void *);
     extern char lbl_801FB320[];
     extern M2C_UNK lbl_801FF230;
     extern M2C_UNK lbl_801FF238;
-    void *p = fn_80154220(lbl_801FB320);
+    void *p = HSD_ObjAlloc(lbl_801FB320);
     if (p == NULL) {
-        fn_801615F4(&lbl_801FF230, 0x325, &lbl_801FF238);
+        __assert(&lbl_801FF230, 0x325, &lbl_801FF238);
     }
     return p;
 }
 
-void fn_80153BBC(s32 arg0) {
-    void fn_80154378(void *, s32);
+void HSD_VecFree(s32 arg0) {
+    void HSD_ObjFree(void *, s32);
     extern char lbl_801FB320[];
     if (arg0 != 0) {
-        fn_80154378(lbl_801FB320, arg0);
+        HSD_ObjFree(lbl_801FB320, arg0);
     }
 }
 
-void *fn_80153BEC(void) {
-    void *fn_80154220(void *);
+void *HSD_MtxAlloc(void) {
+    void *HSD_ObjAlloc(void *);
     extern char lbl_801FB34C[];
     extern M2C_UNK lbl_801FF230;
     extern M2C_UNK lbl_801FF23C;
-    void *p = fn_80154220(lbl_801FB34C);
+    void *p = HSD_ObjAlloc(lbl_801FB34C);
     if (p == NULL) {
-        fn_801615F4(&lbl_801FF230, 0x344, &lbl_801FF23C);
+        __assert(&lbl_801FF230, 0x344, &lbl_801FF23C);
     }
     return p;
 }
 
-void fn_80153C38(s32 arg0) {
-    void fn_80154378(void *, s32);
+void HSD_MtxFree(s32 arg0) {
+    void HSD_ObjFree(void *, s32);
     extern char lbl_801FB34C[];
     if (arg0 != 0) {
-        fn_80154378(lbl_801FB34C, arg0);
+        HSD_ObjFree(lbl_801FB34C, arg0);
     }
 }
 
-void *fn_80153C68(void) {
+void *HSD_VecGetAllocData(void) {
     extern char lbl_801FB320[];
     return lbl_801FB320;
 }
 
-void fn_80153C74(void) {
+void HSD_VecInitAllocData(void) {
     extern char lbl_801FB320[];
-    fn_801543A0(lbl_801FB320, 0xC, 4);
+    HSD_ObjAllocInit(lbl_801FB320, 0xC, 4);
 }
 
-void *fn_80153CA4(void) {
+void *HSD_MtxGetAllocData(void) {
     extern char lbl_801FB34C[];
     return lbl_801FB34C;
 }
 
-void fn_80153CB0(void) {
+void HSD_MtxInitAllocData(void) {
     extern char lbl_801FB34C[];
-    void fn_801543A0(void *, int, int);
-    fn_801543A0(lbl_801FB34C, 0x30, 4);
+    void HSD_ObjAllocInit(void *, int, int);
+    HSD_ObjAllocInit(lbl_801FB34C, 0x30, 4);
 }

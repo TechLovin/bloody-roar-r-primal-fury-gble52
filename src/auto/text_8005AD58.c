@@ -2,7 +2,7 @@
 #include "common.h"
 
 extern s32 fn_800C045C(s32);
-extern u32 fn_80159278();
+extern u32 HSD_Rand();
 extern void fn_800A76F0(s16, s16);
 extern void fn_800A73DC(u32);
 s32 fn_800083E8(s32 n);
@@ -63,8 +63,8 @@ void fn_800A76F0(s16, s16);
 void fn_800A6BB0(const char *);
 void fn_800A7A8C(u32);
 void *fn_8003CE54(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5, s32 arg6);
-extern u32 fn_80159278();
-extern u32 fn_80159278();
+extern u32 HSD_Rand();
+extern u32 HSD_Rand();
 extern s32 fn_8000E06C(void *, s32);
 s32 fn_8005AD58(u8 *arg0, u16 arg1) {
     switch (arg1) {
@@ -235,8 +235,8 @@ s32 fn_8005B840(s32 arg0) {
     extern void fn_8000EDFC(s32, s32);
     extern void fn_800A3C58(s32, s32);
     extern void fn_800A3EA8(void);
-    extern u8 fn_801507F8(void);
-    extern void fn_80163388(void);
+    extern u8 HSD_PadGetRawQueueCount(void);
+    extern void HSD_GObj_RunProcs(void);
     s32 *a;
     u32 *c;
 
@@ -257,11 +257,11 @@ s32 fn_8005B840(s32 arg0) {
     *(s32 *)(lbl_801A8D78 + 0x50) = 0;
     c = (u32 *)(lbl_801A8D78 + 0x3C);
     while (*a >= 0) {
-        *c = fn_801507F8();
+        *c = HSD_PadGetRawQueueCount();
         while (*c != 0) {
             fn_80009DF8();
             fn_80008310(0, 5);
-            fn_80163388();
+            HSD_GObj_RunProcs();
             fn_80008310(5, 0x19);
             *c = *c - 1;
         }
@@ -271,7 +271,7 @@ s32 fn_8005B840(s32 arg0) {
         *c = 0;
         fn_80009DF8();
         fn_80008310(0, 5);
-        fn_80163388();
+        HSD_GObj_RunProcs();
         fn_80008310(5, 0x19);
         fn_8000726C();
         fn_800083E8(8);
@@ -313,24 +313,24 @@ s32 fn_8005B9A8(s32 *p, u32 arg1) {
         *(s32 *)((u8 *)&lbl_801AAFF8 + 0x10) = 1;
         *(s32 *)((u8 *)&lbl_801AAFF8 + 0x14) = 3;
         *(s32 *)((u8 *)&lbl_801AAFF8 + 0x50) = 0xFF;
-        s0 = a.v[(u32)((u16)fn_80159278() * 7) >> 16];
-        fn_80159278();
-        s1 = b.v[(u32)((u16)fn_80159278() * 12) >> 16];
-        s2 = b.v[(u32)((u16)fn_80159278() * 12) >> 16];
-        t = ((u16)fn_80159278() << 6) / 0x10000;
+        s0 = a.v[(u32)((u16)HSD_Rand() * 7) >> 16];
+        HSD_Rand();
+        s1 = b.v[(u32)((u16)HSD_Rand() * 12) >> 16];
+        s2 = b.v[(u32)((u16)HSD_Rand() * 12) >> 16];
+        t = ((u16)HSD_Rand() << 6) / 0x10000;
         if (t == 1 && (*(u32 *)((u8 *)lbl_801AA12C + 0x24) & 4)) s1 = 7;
         if (t == 2 && (*(u32 *)((u8 *)lbl_801AA12C + 0x24) & 8)) s1 = 4;
         if (t == 3 && (*(u32 *)((u8 *)lbl_801AA12C + 0x24) & 1)) s1 = 9;
         if (t == 4 && (*(u32 *)((u8 *)lbl_801AA12C + 0x24) & 2)) s1 = 0xF;
         if (t == 5 && (*(u32 *)((u8 *)lbl_801AA12C + 0x24) & 0x10)) s1 = 5;
-        t = ((u16)fn_80159278() << 6) / 0x10000;
+        t = ((u16)HSD_Rand() << 6) / 0x10000;
         if (t == 6 && (*(u32 *)((u8 *)lbl_801AA12C + 0x24) & 4)) s2 = 7;
         if (t == 7 && (*(u32 *)((u8 *)lbl_801AA12C + 0x24) & 8)) s2 = 4;
         if (t == 8 && (*(u32 *)((u8 *)lbl_801AA12C + 0x24) & 1)) s2 = 9;
         if (t == 9 && (*(u32 *)((u8 *)lbl_801AA12C + 0x24) & 2)) s2 = 0xF;
         if (t == 10 && (*(u32 *)((u8 *)lbl_801AA12C + 0x24) & 0x10)) s2 = 5;
         while (s1 == s2) {
-            s2 = b.v[(u32)((u16)fn_80159278() * 12) >> 16];
+            s2 = b.v[(u32)((u16)HSD_Rand() * 12) >> 16];
         }
         fn_8002354C(s0, s1, 0, s2, 1, 2);
         fn_8002FBC8(0);
@@ -411,10 +411,10 @@ s32 fn_8005BEE8(s32 arg0) {
     extern s32 *fn_80007F88(s32, void *, s32);
     extern void fn_8006BDA8(s32);
     extern s32 fn_800E8ADC(void);
-    extern u8 fn_801507F8(void);
+    extern u8 HSD_PadGetRawQueueCount(void);
     extern void fn_80009DF8(void);
     extern void fn_80008310(s32, s32);
-    extern void fn_80163388(void);
+    extern void HSD_GObj_RunProcs(void);
     extern void fn_80007108(void);
     extern void fn_8000D294(s32);
     extern void fn_80007178(void);
@@ -455,11 +455,11 @@ s32 fn_8005BEE8(s32 arg0) {
     *(s32 *)(g + 0x50) = 0;
     while (*res >= 0) {
         if (fn_800E8ADC() == 0) {
-            *cnt = fn_801507F8();
+            *cnt = HSD_PadGetRawQueueCount();
             while ((u32)*cnt != 0) {
                 fn_80009DF8();
                 fn_80008310(0, 5);
-                fn_80163388();
+                HSD_GObj_RunProcs();
                 fn_80008310(5, 0x19);
                 *cnt = *cnt - 1;
             }
@@ -470,7 +470,7 @@ s32 fn_8005BEE8(s32 arg0) {
         *(s32 *)(g + 0x3C) = 0;
         fn_80009DF8();
         fn_80008310(0, 5);
-        fn_80163388();
+        HSD_GObj_RunProcs();
         fn_80008310(5, 0x19);
         fn_8000726C();
         fn_800083E8(8);
@@ -495,10 +495,10 @@ s32 fn_8005C084(s32 arg0) {
     extern void fn_8000709C(void);
     extern void fn_800245C0(s32, s32);
     extern s32 fn_800E8ADC(void);
-    extern u8 fn_801507F8(void);
+    extern u8 HSD_PadGetRawQueueCount(void);
     extern void fn_80009DF8(void);
     extern void fn_80008310(s32, s32);
-    extern void fn_80163388(void);
+    extern void HSD_GObj_RunProcs(void);
     extern void fn_80007108(void);
     extern void fn_8000D294(s32);
     extern void fn_80007178(void);
@@ -540,11 +540,11 @@ s32 fn_8005C084(s32 arg0) {
     *(s32 *)(g + 0x50) = 0;
     while (*res >= 0) {
         if (fn_800E8ADC() == 0) {
-            *cnt = fn_801507F8();
+            *cnt = HSD_PadGetRawQueueCount();
             while (*cnt != 0) {
                 fn_80009DF8();
                 fn_80008310(0, 5);
-                fn_80163388();
+                HSD_GObj_RunProcs();
                 fn_80008310(5, 0x19);
                 *cnt = *cnt - 1;
             }
@@ -555,7 +555,7 @@ s32 fn_8005C084(s32 arg0) {
         *(u32 *)(g + 0x3C) = 0;
         fn_80009DF8();
         fn_80008310(0, 5);
-        fn_80163388();
+        HSD_GObj_RunProcs();
         fn_80008310(5, 0x19);
         fn_8000726C();
         fn_800083E8(8);

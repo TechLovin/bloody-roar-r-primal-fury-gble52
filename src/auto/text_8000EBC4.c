@@ -313,7 +313,7 @@ void *fn_8000F478(s32 arg0, s32 flags) {
     extern char *strchr(const char *, int);
     extern void strcat(void *, void *);
     extern void *fn_8000FCBC(void *, u32);
-    extern void *fn_80158A14(void *, void *);
+    extern void *HSD_ArchiveGetPublicAddress(void *, void *);
     extern void fn_8000FF1C(void *);
     extern s32 fn_8000BF08(void *);
     extern void *fn_8000FEEC(void *, u32);
@@ -407,7 +407,7 @@ done:
         if (a == NULL) {
             return NULL;
         }
-        b = fn_80158A14(a, lbl_8017C090);
+        b = HSD_ArchiveGetPublicAddress(a, lbl_8017C090);
         if (b == NULL) {
             fn_8000FF1C(a);
             return NULL;
@@ -531,8 +531,8 @@ done:
 }
 
 extern void *fn_8001000C(s32, u32);
-extern void *fn_80158AB8(void *, s32);
-extern void fn_80158AF0(void *, void *, s32);
+extern void *HSD_ArchiveGetExtern(void *, s32);
+extern void HSD_ArchiveLocateExtern(void *, void *, s32);
 extern void fn_80158BB4(void);
 extern void fn_80158FB0(void *, s32, void *, s32);
 extern void fn_80159100(void *, s32);
@@ -551,9 +551,9 @@ void *fn_8000FCBC(s32 a, u32 flags) {
     fn_80159100(p, 0);
     i = 0;
     for (;;) {
-        q = fn_80158AB8(p, i);
+        q = HSD_ArchiveGetExtern(p, i);
         if (q == 0) break;
-        fn_80158AF0(p, q, 0);
+        HSD_ArchiveLocateExtern(p, q, 0);
         i++;
     }
     return p;
@@ -650,7 +650,7 @@ void *fn_8001000C(s32 arg0, u32 arg1) {
     extern u32 fn_8000BB98();
     extern u32 fn_8000BC78();
     extern void *fn_8000790C();
-    extern s32 fn_801588A4();
+    extern s32 HSD_ArchiveParse();
     extern void *memcpy(void *, const void *, unsigned long);
     u32 var_r31;
     u32 var_r3;
@@ -667,7 +667,7 @@ void *fn_8001000C(s32 arg0, u32 arg1) {
         return NULL;
     }
     memcpy((void *)arg1, (void *)var_r3, 0x20);
-    if (fn_801588A4(arg1, var_r3, *(s32 *)var_r31) != 0) {
+    if (HSD_ArchiveParse(arg1, var_r3, *(s32 *)var_r31) != 0) {
         fn_800077F8(lbl_801A8760, arg1);
         fn_800077F8(lbl_801A8760, var_r3);
         return NULL;
