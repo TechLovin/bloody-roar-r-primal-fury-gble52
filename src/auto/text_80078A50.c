@@ -96,7 +96,7 @@ u32 *fn_80078A50(void *a0, u8 *a1, u32 *p) {
     extern void fn_800A711C(s32, s32, s32);
     extern void fn_800A71CC(s32, s32);
     extern void fn_800A7268(s32);
-    extern void fn_800A72F0(s32, s32 *, s32, s32 *);
+    extern void fn_800A72F0();
     extern void fn_800A73DC(s32);
     extern void fn_800A7480(s32, s32, s32);
     extern void fn_800A7530(s32);
@@ -110,7 +110,7 @@ u32 *fn_80078A50(void *a0, u8 *a1, u32 *p) {
     extern void fn_800A7A8C(s32);
     extern void fn_800A7B30(s32);
     extern void fn_800A7BD4(s32, s32, s32, s32);
-    extern void fn_800A7CE0(s32, s32, s32);
+    extern void fn_800A7CE0(s32, s16, s16);
     extern void fn_800A7DD0(s32, s32);
     extern void fn_800A7EA4(s32, s32);
     extern void fn_800A7F78(s32, s32);
@@ -155,7 +155,8 @@ u32 *fn_80078A50(void *a0, u8 *a1, u32 *p) {
         break;
     case 5:
         p = fn_8006CDC0(a0, a1, &a, &b, p);
-        fn_800A72F0((s8)(*(s32 **)(a1 + 0x5C))[1], a, (*(s32 **)(a1 + 0x5C))[0], b);
+        t = *(s32 **)(a1 + 0x5C);
+        fn_800A72F0(t[1], a, t[0], b);
         *(s32 **)(a1 + 0x5C) += 2;
         break;
     case 6:
@@ -227,7 +228,8 @@ u32 *fn_80078A50(void *a0, u8 *a1, u32 *p) {
         break;
     case 21:
         p = fn_8006CDC0(a0, a1, &a, &b, p);
-        fn_800A7CE0(*(*(s32 **)(a1 + 0x5C)), (s16)*a, (s16)*b);
+        t = *(s32 **)(a1 + 0x5C);
+        fn_800A7CE0(*t, *a, *b);
         *(s32 **)(a1 + 0x5C) += 1;
         break;
     case 22:
@@ -278,16 +280,16 @@ u32 *fn_80078A50(void *a0, u8 *a1, u32 *p) {
             fn_800A78D8((s8)q[1]);
         } else {
             fn_800A76F0((u16)q[0], (u16)q[1]);
-            fn_800A711C((u8)q[2], (u8)q[3], (s8)q[4]);
-            fn_800A73DC(q[5]);
-            fn_800A7B30(q[6]);
-            if ((u32)*a != 0) {
-                fn_800A6CD8(q[7], q[8]);
-            } else {
-                fn_800A6B0C((u32)&q[7]);
-            }
-            fn_800A7A8C(~q[6]);
         }
+        fn_800A711C((u8)q[2], (u8)q[3], (s8)q[4]);
+        fn_800A73DC(q[5]);
+        fn_800A7B30(q[6]);
+        if ((u32)*a != 0) {
+            fn_800A6CD8(q[7], q[8]);
+        } else {
+            fn_800A6B0C((u32)&q[7]);
+        }
+        fn_800A7A8C(~q[6]);
         p++;
         break;
     }
