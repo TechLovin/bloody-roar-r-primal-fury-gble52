@@ -328,34 +328,6 @@ static inline u32 FObjLoadWait(HSD_FObj *fobj) {
     HSD_FObjSetState(fobj, 2);
     return 2;
 }
-static inline u32 FObjAnimCON(HSD_FObj *fobj) {
-    u32 st = HSD_FObjGetState(fobj);
-
-    HSD_ASSERT(0x17F, st == FOBJ_LOAD_DATA0 || st == FOBJ_LOAD_DATA);
-    fobj->p0 = fobj->p1;
-    fobj->p1 = parseFloat(&fobj->ad, fobj->frac_value);
-    if (fobj->op_intrp != 5) {
-        fobj->d0 = fobj->d1;
-        fobj->d1 = 0.0f;
-    }
-    st = st == FOBJ_LOAD_DATA0 ? 3 : 4;
-    HSD_FObjSetState(fobj, st);
-    return st;
-}
-static inline u32 FObjAnimLIN(HSD_FObj *fobj) {
-    u32 st = HSD_FObjGetState(fobj);
-
-    HSD_ASSERT(0x193, st == FOBJ_LOAD_DATA0 || st == FOBJ_LOAD_DATA);
-    fobj->p0 = fobj->p1;
-    fobj->p1 = parseFloat(&fobj->ad, fobj->frac_value);
-    if (fobj->op_intrp != 5) {
-        fobj->d0 = fobj->d1;
-        fobj->d1 = 0.0f;
-    }
-    st = st == FOBJ_LOAD_DATA0 ? 3 : 4;
-    HSD_FObjSetState(fobj, st);
-    return st;
-}
 static inline u32 FObjAnimSPL0(HSD_FObj *fobj) {
     u32 st = HSD_FObjGetState(fobj);
 
