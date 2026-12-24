@@ -170,20 +170,9 @@ void fn_80009DF8(void);
 s32 fn_8001D3D4(s32 arg0);
 typedef EntryList80026 Set80026;
 
-/* debug parameter editor state, as the separate objects it consists of */
+/* debug parameter editor state (lbl_801AB6B0) */
 typedef St80026 EditState;
-typedef struct EditOutput { u8 edited[256]; s32 wait; u8 *text; } EditOutput;
 static EditState editState;
-static u32 editEntries[256];
-static EditOutput editOutput;
-
-static inline s32 editIsCurrent(u8 *arg0) {
-    u8 *p = *(u8 **)(*(u8 **)(arg0 + 0x10) + 0x38);
-    if ((editState.fC & 0x80) && p != 0 && editState.f8 == *(s32 *)(p + 4)) {
-        return 1;
-    }
-    return 0;
-}
 
 static inline s32 stateIsSelected(EditState *s, u8 *arg0) {
     u8 *p = *(u8 **)(*(u8 **)(arg0 + 0x10) + 0x38);
