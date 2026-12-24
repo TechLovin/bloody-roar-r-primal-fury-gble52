@@ -1231,7 +1231,6 @@ void HSD_TExpSetupTev(void *arg0, s32 arg1) {
 
 extern s32 HSD_TExpSimplify(s32);
 extern s32 HSD_TExpSimplify2(Hold3 *);
-extern s32 TExpAssignReg(void *, void *);
 extern void TExp2TevDesc(void *, void *, s32 *, s32 *);
 extern s32 HSD_TExpMakeDag(void *, void *);
 extern void HSD_TExpSchedule(s32, u8 *, u8 **, u8 *);
