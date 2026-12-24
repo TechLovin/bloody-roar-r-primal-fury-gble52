@@ -2976,15 +2976,17 @@ s32 fn_80068E2C(u8 *arg0, s32 arg1) {
     return 0;
 }
 
-/* same as closeMenu() for the two-player menu: player i leaves through the last item */
-static inline void closeMenu2P(SelMenu2P *menu, s32 i) {
-    SelB *item = menu->items[i][12];
-    s32 frame;
-    item->f4 &= ~0x8000;
-    frame = menu->f104;
+static inline void setItemFrame(SelB *item, s32 frame) {
     item->f14 = frame;
     item->f10 = frame;
     item->f18 = 0;
+}
+
+/* same as closeMenu() for the two-player menu: player i leaves through the last item */
+static inline void closeMenu2P(SelMenu2P *menu, s32 i) {
+    SelB *item = menu->items[i][12];
+    item->f4 &= ~0x8000;
+    setItemFrame(item, menu->f104);
     menu->flags |= 2;
     menu->wait[0] = 0x18;
     menu->wait[1] = 0x18;
