@@ -40814,7 +40814,7 @@ s32 fn_80068578(void *a0, s32 arg1) {
 
     switch (arg1) {
     case 0:
-        fn_80067748(a0);
+        fn_80067748(a0, arg1);
         for (i = 0, n = 0; i < 11; i++) {
             v = *(s32 *)(arg0 + 0x9C) + i;
             if (v > 10) v -= 11;
