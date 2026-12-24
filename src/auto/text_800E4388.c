@@ -222,6 +222,10 @@ static inline f32 randRange_E4C50(f32 hi, f32 lo) {
     return lo + ((hi - lo) * (f32)(s32)HSD_Rand()) / 65536.0f;
 }
 
+static inline int randRangeInt_E4C50(int hi, int lo) {
+    return lo + ((hi - lo) * (u16)HSD_Rand()) / 65536;
+}
+
 static inline void vecAdd_E4C50(BoltVec *a, BoltVec *b, BoltVec *out) {
     out->x = a->x + b->x;
     out->y = a->y + b->y;
@@ -597,13 +601,12 @@ void fn_800E4BEC(void *arg0) {
     *h = ent;
 }
 
-void fn_800E4C50(void *arg0) {
+void fn_800E4C50(Bolt *bolt) {
     extern void PSMTXMultVecSR(void *, void *, void *);
     BoltPoint *pt;
     BoltPoint *prev;
-    u8 *owner = ((Bolt *)arg0)->owner;
-    BoltParam *param = &((Bolt *)arg0)->param;
-    Bolt *bolt = arg0;
+    u8 *owner = bolt->owner;
+    BoltParam *param = &bolt->param;
     int i, n;
     BoltVec dir;
     BoltVec v;
@@ -636,13 +639,14 @@ void fn_800E4C50(void *arg0) {
                 bolt->fade = bolt->alpha / (f32)*(s16 *)(owner + 0x8A);
                 return;
             }
-            advancePoints_E4C50(&pt, &prev, 1);
+            prev = pt;
+            pt = pt->next;
         }
         break;
     case 0xF0:
         bolt->alpha -= bolt->fade;
         if (bolt->alpha <= 0.0f) {
-            fn_800E4BEC(bolt);
+            releaseBolt_E4C50((void **)bolt);
         }
         break;
     }
