@@ -4425,7 +4425,7 @@ extern u8 lbl_8017B400[];
 #define GXColor4u8_(R, G, B, A) do { u8 _r, _g, _b, _a; _a = (A); _b = (B); _g = (G); _r = (R); \
     GXWGFifoF.u8 = _r; GXWGFifoF.u8 = _g; GXWGFifoF.u8 = _b; GXWGFifoF.u8 = _a; } while (0)
 f32 fn_800090CC(int c, int *col, void *o, f32 x, f32 y) {
-    int i = 0;
+    int i;
     u8 *cp = (u8 *)col;
     f32 *of = (f32 *)o;
     int idx;
@@ -4474,6 +4474,7 @@ f32 fn_800090CC(int c, int *col, void *o, f32 x, f32 y) {
         }
     }
     g = lbl_8017B400 + idx * 13;
+    i = 0;
     while (i < 0x29 && g[i] != 0xFF) {
         u8 a = g[i++];
         u8 b = g[i++];
@@ -37534,6 +37535,58 @@ s32 fn_8005A768(void *arg0) {
 
 extern u32 OSGetTick();
 typedef s32 (*MainFn1)(s32);
+static inline void mainResume(u8 *g, s32 *state) {
+    extern void fn_80037284(s32);
+    extern void fn_80095E40(s32);
+    extern void fn_80009974(s32);
+    extern void fn_8009E680(s32);
+    extern void fn_800C5ED8(s32);
+    extern void fn_800876F8(s32);
+    extern void fn_800384B0(s32);
+    extern void fn_80095BF8(s32);
+    extern void fn_8008FAE8(s32);
+    extern void fn_800E8D34(s32);
+    switch (*(u32 *)(g + 0x48)) {
+    case 0:
+        fn_80037284(0);
+        fn_80037284(1);
+        fn_80095E40(0);
+        fn_80009974(0);
+        break;
+    case 1:
+        fn_8009E680(0);
+        break;
+    case 2:
+        fn_800C5ED8(0);
+        break;
+    case 4:
+        fn_800876F8(0);
+        break;
+    case 6:
+        fn_800384B0(0);
+        fn_80095BF8(0);
+        break;
+    case 7:
+        fn_800384B0(1);
+        fn_80095BF8(1);
+        break;
+    case 8:
+        fn_800384B0(2);
+        fn_80095BF8(3);
+        break;
+    case 9:
+        fn_80037284(0);
+        fn_80037284(1);
+        fn_80095E40(0x10);
+        fn_80009974(0);
+        break;
+    case 10:
+        fn_8008FAE8(0);
+        fn_800E8D34(0);
+        *state = 0;
+        break;
+    }
+}
 #pragma inline_depth(0)
 void main(void) {
     s32 *state;
@@ -63347,8 +63400,10 @@ void fn_800B86AC(char *arg0, char *arg1, s32 arg2, f32 *arg3) {
     extern f32 lbl_802012B4;
     s16 *p;
     char *q;
+    char *m;
     s32 i;
     s32 found;
+    f32 pad[2];
     f32 v[4];
     f32 w[4];
     f32 k;
@@ -63371,11 +63426,11 @@ void fn_800B86AC(char *arg0, char *arg1, s32 arg2, f32 *arg3) {
                         f32 *g;
                         fn_80017730((LstHead *)q);
                         g = (f32 *)(lbl_801A8D78 + 0xF60);
-                        q = (char *)lbl_801A8D78 + 0xC60;
+                        m = (char *)lbl_801A8D78 + 0xC60;
                         w[0] = g[0] * lbl_80201200;
                         w[1] = g[1] * lbl_80201200;
                         w[2] = g[2] * lbl_80201200;
-                        fn_800B0BC8(v, q, w);
+                        fn_800B0BC8(v, m, w);
                         len = fn_80103BF4(v);
                         if (lbl_802011F8 != len) {
                             len = lbl_80201200 / len;
@@ -63398,7 +63453,7 @@ void fn_800B86AC(char *arg0, char *arg1, s32 arg2, f32 *arg3) {
                         w[1] = tbl[a & 0x3FFF] * tbl[(b + 0x1000) & 0x3FFF];
                         w[2] = tbl[a & 0x3FFF] * tbl[b & 0x3FFF];
                         w[3] = v[3];
-                        fn_800B0BC8(w, q, w);
+                        fn_800B0BC8(w, m, w);
                         w[0] *= k;
                         w[1] *= k;
                         w[2] *= k;
