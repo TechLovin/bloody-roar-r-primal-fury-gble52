@@ -14,12 +14,6 @@ typedef struct SelA {
     u8 pad50[0xD8]; s32 f128; s32 f12C; u32 f130; s32 f134; s32 f138; s32 f13C; s32 f140; s32 f144;
 } SelA;
 
-/* GUESS: inlined twice in fn_80062E38 */
-s32 fn_8008F5E8(s32, s32, s32, s32);
-static inline void playCharSound(s32 cmd, s32 id) {
-    fn_8008F5E8(cmd, id, 0, 0);
-}
-
 #define GS ((s32 *)&lbl_801AAFF8)
 
 #define RT ((s32 *)lbl_801AC6B0)
