@@ -323,6 +323,7 @@ static inline u32 *applyTexState(u32 *q, u32 *d, u32 alt) {
         fn_800A6150(d + 13);
     }
     fn_800A6218();
+    return q + 1;
 }
 
 u32 *fn_80079284(void *a0, u8 *a1, u32 *p) {
