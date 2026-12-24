@@ -294,7 +294,7 @@ static inline void drawGlyph(Glyph *glyph, S8Vec2 *uv) {
     int i;
     for (i = 0; i < 4; i++) {
         GXPosition2s8_(glyph->pos[i].x, glyph->pos[i].y);
-        GXColor1u32_(glyph->color);
+        GXWGFifoF.u32 = glyph->color;
         GXTexCoord2s8_(uv[i].x, uv[i].y);
     }
 }
