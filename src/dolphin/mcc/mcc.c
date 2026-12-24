@@ -65,13 +65,6 @@ extern void cb(s32, s32);
 extern void* __OSSetInterruptHandler(s16, void*);
 extern s32 strlen(char *);
 extern volatile u32 __PIRegs[] : 0xCC003000;
-static inline s32 IsValidChannel(s32 chID) {
-    if (chID <= 0 || chID >= 0x10) {
-        lbl_801FFC08 = 0xE;
-        return 0;
-    }
-    return 1;
-}
 static inline s32 IsChannelOpened(s32 chID) {
     Slot801D1120 *info;
     if (chID <= 0 || chID >= 0x10) {
@@ -867,16 +860,16 @@ s32 MCCSetChannelEventMask(s32 arg0, u16 arg1) {
     Slot801D1120 *info;
     if (lbl_801FFC0C == 0) {
         lbl_801FFC08 = 1;
-    } else if (arg0 <= 0 || arg0 >= 0x10) {
-        lbl_801FFC08 = 0xE;
-    } else if (LoadChannelInfo(base) == 0) {
-        lbl_801FFC08 = 0xB;
-    } else if (!IsChannelOpened(arg0)) {
-        lbl_801FFC08 = 0x12;
-    } else {
-        info = &base[arg0];
-        ret = info->pad8;
-        info->pad8 = arg1;
+    } else if (IsValidChannel(arg0)) {
+        if (LoadChannelInfo(base) == 0) {
+            lbl_801FFC08 = 0xB;
+        } else if (!IsChannelOpened(arg0)) {
+            lbl_801FFC08 = 0x12;
+        } else {
+            info = &base[arg0];
+            ret = info->pad8;
+            info->pad8 = arg1;
+        }
     }
     return ret;
 }
