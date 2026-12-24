@@ -14026,7 +14026,7 @@ static inline f32 splineLength80152800(f32 *p, f32 a, f32 b) {
     fb = splineSpeed80152800(p, b);
     return (step * (sum + fa + fb)) / 3.0f;
 }
-#pragma inline_depth(1)
+#pragma inline_depth(smart)
 f32 fn_80152800(SplineData *s, f32 x) {
     s32 i;
     f32 *k;
