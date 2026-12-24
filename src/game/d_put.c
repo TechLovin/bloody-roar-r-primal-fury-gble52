@@ -271,18 +271,18 @@ static inline void GXColor1u32_(u32 clr) {
 }
 
 typedef struct GlyphQuad {
-    u8 pos[8];
+    s8 pos[8];
     u32 color;
 } GlyphQuad;
 
-static inline void GXPosition2u8_(u32 x, u32 y) {
-    GXWGFifoF.u8 = x;
-    GXWGFifoF.u8 = y;
+static inline void GXPosition2s8_(const s8 x, const s8 y) {
+    GXWGFifoF.s8 = x;
+    GXWGFifoF.s8 = y;
 }
 
-static inline void GXTexCoord2u8_(u32 s, u32 t) {
-    GXWGFifoF.u8 = s;
-    GXWGFifoF.u8 = t;
+static inline void GXTexCoord2s8_(const s8 s, const s8 t) {
+    GXWGFifoF.s8 = s;
+    GXWGFifoF.s8 = t;
 }
 
 static inline void GXTexCoord2f32_(f32 s, f32 t) {
