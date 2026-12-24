@@ -7,7 +7,12 @@ extern u32 HSD_Rand();
 
 #define D51F ((s32 *)lbl_801A8D78)
 
-static s32 lbl_801AC170[0x58];
+static s32 lbl_801AC170[4];
+static s32 lbl_801AC180[4];
+static s32 lbl_801AC190[4][9];
+static s32 lbl_801AC220[4][9];
+static s32 lbl_801AC2B0[4];
+static s32 lbl_801AC2C0[4];
 
 typedef struct { u8 pad[0x18]; s32 *list; } Fn52580Obj;
 typedef struct A23CSlot { u8 pad0[0xE9]; u8 unkE9; } A23CSlot;
@@ -550,15 +555,15 @@ static inline void applyPlayerSel(PlayerSel *sel) {
 }
 
 s32 fn_800540F4(F5470Obj *obj, F5470Par *par, s32 slot, s32 color) {
+#define PICKS ((S540F4 *)lbl_801AC170)
     extern u16 HSD_Rand();
     extern s32 lbl_802009E0;
     extern s32 lbl_802009E4;
-    extern s32 lbl_801AC170[];
     extern char lbl_80180428[];
     s32 idx, i, j, v;
-    S540F4 *s = (S540F4 *)lbl_801AC170;
     char *b = lbl_80180428;
     s32 sp[2];
+    PlayerSel *sel;
     u32 random = 0;
 
     sp[0] = lbl_802009E0;
@@ -619,21 +624,22 @@ s32 fn_800540F4(F5470Obj *obj, F5470Par *par, s32 slot, s32 color) {
             }
         }
         if (random) {
-            s->f20[slot][obj->unk78[slot]] = 0;
+            PICKS->f20[slot][obj->unk78[slot]] = 0;
         } else {
-            s->f20[slot][obj->unk78[slot]] = v;
+            PICKS->f20[slot][obj->unk78[slot]] = v;
         }
-        s->fB0[slot][obj->unk78[slot]] = color;
-        *(s32 *)((u8 *)&lbl_801AAFF8 + slot * 0x170 + obj->unk78[slot] * 4 + 0x108) = v;
-        *(s32 *)((u8 *)&lbl_801AAFF8 + slot * 0x170 + obj->unk78[slot] * 4 + 0x12C) = color;
+        PICKS->fB0[slot][obj->unk78[slot]] = color;
+        sel = &PLAYER_SEL[slot];
+        sel->unk108[obj->unk78[slot]] = v;
+        sel->unk12C[obj->unk78[slot]] = color;
         obj->unk88[slot][obj->unk78[slot]] = obj->unk58[slot];
         obj->unk118[slot][obj->unk78[slot]] = color;
         obj->unk78[slot]++;
-        PLAYER_SEL[slot].unkAE = v;
-        fn_80040014(&PLAYER_SEL[slot].unkA4, 0);
+        sel->unkAE = v;
+        fn_80040014(&sel->unkA4, 0);
         if (obj->unk78[slot] >= G540->f58) {
             if (obj->flags[slot] & 0x10) {
-                PLAYER_SEL[slot].unkA4 |= 0x40;
+                sel->unkA4 |= 0x40;
             }
             if (obj->unk34 < 0) {
                 obj->unk34 = slot;
@@ -644,21 +650,21 @@ s32 fn_800540F4(F5470Obj *obj, F5470Par *par, s32 slot, s32 color) {
         } else {
             if (random) {
                 obj->unk58[slot] = 0;
-                s->f20[slot][obj->unk78[slot]] = 0;
+                PICKS->f20[slot][obj->unk78[slot]] = 0;
             } else {
-                s->f20[slot][obj->unk78[slot]] = v;
+                PICKS->f20[slot][obj->unk78[slot]] = v;
             }
             obj->unk10++;
         }
     } else {
         if (random) {
-            s->f0[slot] = 0;
-            s->f150[slot] = v;
+            PICKS->f0[slot] = 0;
+            PICKS->f150[slot] = v;
         } else {
-            s->f0[slot] = v;
-            s->f150[slot] = 0;
+            PICKS->f0[slot] = v;
+            PICKS->f150[slot] = 0;
         }
-        s->f10[slot] = color;
+        PICKS->f10[slot] = color;
         fn_8008F5E8(0x300, 1, 0x7F00, 0);
         if (!(obj->unk0 & 8)) {
             if (slot == 0) {
@@ -688,6 +694,7 @@ s32 fn_800540F4(F5470Obj *obj, F5470Par *par, s32 slot, s32 color) {
         }
     }
     return 1;
+#undef PICKS
 }
 
 extern s32 fn_80057A80(void *, void *, s32, s32);
@@ -1450,7 +1457,7 @@ void fn_8005664C(u8 *arg0) {
         lbl_801AC2D0[i].y += 8.5f - 0.5f * COS_DEG(180.0f + (225.0f + step * i));
         lbl_801AC2D0[i].z += -19.0f - 0.0f * COS_DEG(180.0f + (90.0f + step * i));
         lbl_801AC3B4[i].x = 7.5f * SIN_DEG(45.0f + step * i);
-        lbl_801AC3B4[i].y = 0.0f * SIN_DEG(step * i);
+        lbl_801AC3B4[i].y = SIN_DEG(step * i) * 0.0f;
         lbl_801AC3B4[i].z = 13.0f * SIN_DEG(90.0f + step * i);
         lbl_801AC3B4[i].x += -9.5f - 0.0f * COS_DEG(180.0f + (45.0f + step * i));
         lbl_801AC3B4[i].y += 4.5f - 1.0f * COS_DEG(step * i);
@@ -1624,19 +1631,20 @@ static inline void turnRightRing(A53DAC *obj, Par57A80 *par, Vec5664C *ring, s32
     }
 }
 
+#pragma push
+#pragma opt_lifetimes off
 s32 fn_80057A80(void *a0, void *a1, s32 slot, s32 pad) {
     A53DAC *obj = a0;
     Par57A80 *par = a1;
-    Ring5664C *w = (Ring5664C *)lbl_801AC170;
-    u8 *chars = (u8 *)lbl_80178B48;
     Vec5664C *ring;
+    u8 *chars = (u8 *)lbl_80178B48;
     Icon57A80 *icon;
-    s32 sel, idx;
+    s32 sel, idx, i, n;
 
     if (par->unk148 & 1) {
-        ring = w->rings[1];
+        ring = ((Ring5664C *)lbl_801AC170)->rings[1];
     } else {
-        ring = w->rings[0];
+        ring = ((Ring5664C *)lbl_801AC170)->rings[0];
     }
     if (slot == par->unk154) {
         sel = obj->f58[slot];
@@ -1655,7 +1663,6 @@ s32 fn_80057A80(void *a0, void *a1, s32 slot, s32 pad) {
             par->unk148 &= ~0x4000000;
         }
         if (par->unk148 & 1) {
-            s32 i, n;
             for (i = 0, n = 0; i < 19; i++, n++) {
                 idx = sel + i;
                 if (idx >= 19) {
@@ -1668,7 +1675,6 @@ s32 fn_80057A80(void *a0, void *a1, s32 slot, s32 pad) {
                 }
             }
         } else {
-            s32 i, n;
             for (i = 0, n = 0; i < 19; i++, n++) {
                 idx = sel - i;
                 if (idx < 0) {
@@ -1720,7 +1726,6 @@ s32 fn_80057A80(void *a0, void *a1, s32 slot, s32 pad) {
             par->unk148 &= ~0x8000000;
         }
         if (par->unk148 & 1) {
-            s32 i, n;
             for (i = 0, n = 0; i < 19; i++, n++) {
                 idx = sel + i;
                 if (idx >= 19) {
@@ -1733,7 +1738,6 @@ s32 fn_80057A80(void *a0, void *a1, s32 slot, s32 pad) {
                 }
             }
         } else {
-            s32 i, n;
             for (i = 0, n = 0; i < 19; i++, n++) {
                 idx = sel - i;
                 if (idx < 0) {
@@ -1781,7 +1785,7 @@ s32 fn_80057A80(void *a0, void *a1, s32 slot, s32 pad) {
     fn_800083E8(0x40000);
     return 0;
 }
-
+#pragma pop
 void fn_80058130(void *arg0, void *arg1, s32 arg2) {
 }
 
