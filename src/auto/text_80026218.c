@@ -1778,7 +1778,7 @@ void fn_8002970C(u8 *arg0, void *arg1, u32 *arg2) {
             appendText80026(s, buf);
             return;
         }
-        r = searchEntry80026((u32 *)s, arg2);
+        r = searchEntry80026(s, arg2);
         if (r != 0) {
             if (r > 0) {
                 switch (t) {
