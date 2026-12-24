@@ -297,14 +297,18 @@ typedef struct HuffTree {
 
 static inline s32 BitReader_GetBit(BitReader *r) {
     s32 n = r->bits;
+    u32 v;
     u32 bit;
     if (n < 0) {
         u32 *p = r->ptr;
         n = 31;
         r->ptr = p + 1;
-        r->cache = *p;
+        v = *p;
+        r->cache = v;
+    } else {
+        v = r->cache;
     }
-    bit = r->cache >> n;
+    bit = v >> n;
     r->bits = n - 1;
     return bit & 1;
 }
@@ -2250,10 +2254,10 @@ void fn_80178410(u8 *src, s16 *dst, s32 channels, u32 first, u32 count, u8 *stat
     AdpcmState *st = (AdpcmState *)state;
     s16 *buf;
     s16 *end;
-    s32 index;
-    s32 pred;
-    s32 step;
     s32 diff;
+    s32 pred;
+    s32 index;
+    s32 step;
     u8 code;
 
     if (src == NULL) return;
@@ -2279,10 +2283,10 @@ void fn_80178410(u8 *src, s16 *dst, s32 channels, u32 first, u32 count, u8 *stat
         while (count != 0) {
             code = *src;
             ADPCM_DECODE_NIBBLE(&st[0], code >> 4);
-            dst[1] = st[0].pred;
+            dst[1] = (s16)pred;
             ADPCM_DECODE_NIBBLE(&st[1], code & 0xF);
             src++;
-            dst[0] = st[1].pred;
+            dst[0] = (s16)pred;
             dst += 2;
             if (dst >= end) dst = buf;
             count--;
@@ -2307,14 +2311,14 @@ void fn_80178410(u8 *src, s16 *dst, s32 channels, u32 first, u32 count, u8 *stat
     }
     while (count != 0) {
         ADPCM_DECODE_NIBBLE(st, ((u32)st >> 4) & 0xF);
-        dst[1] = st->pred;
-        dst[0] = st->pred;
+        dst[1] = (s16)pred;
+        dst[0] = (s16)pred;
         dst += 2;
         if (dst >= end) dst = buf;
         ADPCM_DECODE_NIBBLE(st, (u32)st & 0xF);
         src++;
-        dst[3] = st->pred;
-        dst[2] = st->pred;
+        dst[3] = (s16)pred;
+        dst[2] = (s16)pred;
         dst += 2;
         if (dst >= end) dst = buf;
         count -= 2;
