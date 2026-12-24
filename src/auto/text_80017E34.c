@@ -235,11 +235,9 @@ s32 fn_800182F0(u8 *a, u8 *b, f32 *out) {
     extern void PSMTXMultVec(void *, f32 *, f32 *);
     extern void PSMTXMultVecSR(void *, f32 *, f32 *);
     extern f32 PSVECMag(void *);
-    typedef struct { f32 v[3]; } V3;
     f32 p[4];
     f32 e[4];
-    V3 c;
-    f32 padc;
+    f32 c[4];
     f32 d[4];
     f32 n[4];
     f32 m[12];
@@ -292,7 +290,7 @@ s32 fn_800182F0(u8 *a, u8 *b, f32 *out) {
         goto have;
     }
     cnt = 0;
-    c = *(V3 *)p;
+    V3_98_copy((V3_98 *)c, (V3_98 *)p);
     if (flags & 0x20000) {
         if (p[0] <= *(f32 *)(b + 0x20) - r29) return 0;
         if (p[0] < *(f32 *)(b + 0x20)) {
@@ -311,7 +309,7 @@ s32 fn_800182F0(u8 *a, u8 *b, f32 *out) {
     }
     cnt = 1;
     e[0] = lbl_802002F8;
-    c.v[0] = lbl_802002F8;
+    c[0] = lbl_802002F8;
 xdone:
     if (flags & 0x100000) {
         if (p[1] <= *(f32 *)(b + 0x24) - r29) return 0;
@@ -331,7 +329,7 @@ xdone:
     }
     cnt += 1;
     e[1] = lbl_802002F8;
-    c.v[1] = lbl_802002F8;
+    c[1] = lbl_802002F8;
 ydone:
     if (flags & 0x10000) {
         if (p[2] < *(f32 *)(b + 0x28)) {
@@ -350,11 +348,9 @@ ydone:
     }
     cnt += 1;
     e[2] = lbl_802002F8;
-    c.v[2] = lbl_802002F8;
+    c[2] = lbl_802002F8;
 zdone:
-    e[0] = c.v[0] - e[0];
-    e[1] = c.v[1] - e[1];
-    e[2] = c.v[2] - e[2];
+    V3_98_sub((V3_98 *)e, (V3_98 *)c, (V3_98 *)e);
     if ((r30 = PSVECMag(e)) >= r29) return 0;
 have:
     r31 = lbl_80200300;
@@ -370,19 +366,15 @@ have:
         }
         r31 = r30;
     } else {
-        d[0] = *(f32 *)(b + 0x20) - p[0];
-        d[1] = *(f32 *)(b + 0x24) - p[1];
-        d[2] = *(f32 *)(b + 0x28) - p[2];
-        n[0] = p[0] - *(f32 *)(b + 0x30);
-        n[1] = p[1] - *(f32 *)(b + 0x34);
-        n[2] = p[2] - *(f32 *)(b + 0x38);
+        V3_98_sub((V3_98 *)d, (V3_98 *)(b + 0x20), (V3_98 *)p);
+        V3_98_sub((V3_98 *)n, (V3_98 *)p, (V3_98 *)(b + 0x30));
         if (*(f32 *)(b + 0x20) != *(f32 *)(b + 0x30) && *(f32 *)(b + 0x28) != *(f32 *)(b + 0x38)) {
             if (flags & 0x100000) {
                 r31 = d[1];
                 sel = 0x4000000;
             }
-            if ((flags & 0x200000) && n[1] < r31) {
-                r31 = n[1];
+            if ((flags & 0x200000) && (r30 = n[1]) < r31) {
+                r31 = r30;
                 sel = 0x8000000;
             }
         }
@@ -842,66 +834,179 @@ s32 fn_80019234(u8 *a, u8 *b, f32 *out) {
 }
 
 s32 fn_80019AC0(u8 *a, u8 *b, f32 *out) {
-    extern f32 lbl_802002F8;
-    extern f32 lbl_80200304;
     extern void PSMTXInverse(void *, f32 *);
-    extern void PSMTXMultVec(void *, f32 *, f32 *);
     extern void PSMTXMultVecSR(void *, f32 *, f32 *);
+    ColObj *ca = (ColObj *)a;
+    ColObj *cb = (ColObj *)b;
     f32 P[4];
     f32 Q[4];
     f32 m[12];
     u32 flags;
-    s32 r31 = 0;
-    s32 r30 = 0;
-    f32 *ay = (f32 *)(a + 0x34);
-    f32 *az = (f32 *)(a + 0x38);
+    s32 hit = 0;
+    s32 miss = 0;
+    s32 n;
+    f32 x, y, z;
 
-    P[0] = *(f32 *)(a + 0x20);
-    P[1] = *(f32 *)(a + 0x24);
-    P[2] = *(f32 *)(a + 0x28);
-    Q[0] = *(f32 *)(a + 0x30);
-    Q[1] = *(f32 *)(a + 0x34);
-    Q[2] = *(f32 *)(a + 0x38);
-    PSMTXMultVec(*(void **)(a + 4), P, P);
-    if (*(u32 *)a & 0x10000000) {
-        *(f32 *)(a + 0x30) = P[0];
-        *ay = P[1];
-        *az = P[2];
-    } else if (*(void **)(a + 0xC) != NULL && !(*(u32 *)a & 0x20000000)) {
-        PSMTXMultVec(*(void **)(a + 0xC), Q, Q);
+    V3_98_copy((V3_98 *)P, (V3_98 *)&ca->pos);
+    V3_98_copy((V3_98 *)Q, (V3_98 *)&ca->end);
+    V3_98_transform((V3_98 *)P, ca->mtx, (V3_98 *)P);
+    if (ca->flags & 0x10000000) {
+        V3_98_copy((V3_98 *)&ca->end, (V3_98 *)P);
+    } else if (ca->endMtx != NULL && !(ca->flags & 0x20000000)) {
+        V3_98_transform((V3_98 *)Q, ca->endMtx, (V3_98 *)Q);
     } else {
-        PSMTXMultVec(*(void **)(a + 4), Q, Q);
+        V3_98_transform((V3_98 *)Q, ca->mtx, (V3_98 *)Q);
     }
-    if (*(u8 **)(b + 4) != NULL) {
-        P[0] = P[0] - *(f32 *)(*(u8 **)(b + 4) + 0xC);
-        P[1] = P[1] - *(f32 *)(*(u8 **)(b + 4) + 0x1C);
-        P[2] = P[2] - *(f32 *)(*(u8 **)(b + 4) + 0x2C);
-        Q[0] = Q[0] - *(f32 *)(*(u8 **)(b + 4) + 0xC);
-        Q[1] = Q[1] - *(f32 *)(*(u8 **)(b + 4) + 0x1C);
-        Q[2] = Q[2] - *(f32 *)(*(u8 **)(b + 4) + 0x2C);
-        PSMTXInverse(*(void **)(b + 4), m);
+    if (cb->mtx != NULL) {
+        P[0] -= ((f32 *)cb->mtx)[3];
+        P[1] -= ((f32 *)cb->mtx)[7];
+        P[2] -= ((f32 *)cb->mtx)[11];
+        Q[0] -= ((f32 *)cb->mtx)[3];
+        Q[1] -= ((f32 *)cb->mtx)[7];
+        Q[2] -= ((f32 *)cb->mtx)[11];
+        PSMTXInverse(cb->mtx, m);
         PSMTXMultVecSR(m, P, P);
         PSMTXMultVecSR(m, Q, Q);
     }
-    flags = *(u32 *)b;
-    SEG_FACE(0x100000, 0x4000000, 1, 0, 2, 0x24, 0x20, 0x30, 0x28, 0x38, >=, 1, 0, 2)
-    SEG_FACE(0x200000, 0x8000000, 1, 0, 2, 0x34, 0x20, 0x30, 0x28, 0x38, <=, 1, 0, 2)
-    SEG_FACE(0x10000, 0x400000, 2, 0, 1, 0x28, 0x20, 0x30, 0x24, 0x34, >=, 2, 0, 1)
-    SEG_FACE(0x40000, 0x1000000, 2, 0, 1, 0x38, 0x20, 0x30, 0x24, 0x34, <=, 2, 0, 1)
-    SEG_FACE(0x20000, 0x800000, 0, 1, 2, 0x20, 0x24, 0x34, 0x28, 0x38, >=, 0, 1, 2)
-    SEG_FACE(0x80000, 0x2000000, 0, 1, 2, 0x30, 0x24, 0x34, 0x28, 0x38, <=, 0, 1, 2)
-    if (*(f32 *)(a + 0x2C) != lbl_802002F8 && r31 == 0 && r30 == 0) {
+    flags = cb->flags;
+    if (flags & 0x100000) {
+        if (ca->radius) {
+            n = 0;
+            if (P[1] >= cb->pos[1]) n = 1;
+            if (Q[1] >= cb->pos[1]) n++;
+            if (n == 0) {
+                miss = 1;
+                goto face2;
+            }
+            if (n == 2) goto face2;
+        }
+        x = P[0] + (Q[0] - P[0]) * ((cb->pos[1] - P[1]) / (Q[1] - P[1]));
+        z = P[2] + (Q[2] - P[2]) * ((cb->pos[1] - P[1]) / (Q[1] - P[1]));
+        if (x >= cb->pos[0] && x <= cb->end[0] && z >= cb->pos[2] && z <= cb->end[2]) {
+            out[0] = x;
+            out[1] = cb->pos[1];
+            out[2] = z;
+            hit |= 0x4000000;
+        }
+    }
+face2:
+    if (flags & 0x200000) {
+        if (ca->radius) {
+            n = 0;
+            if (P[1] <= cb->end[1]) n = 1;
+            if (Q[1] <= cb->end[1]) n++;
+            if (n == 0) {
+                miss = 1;
+                goto face3;
+            }
+            if (n == 2) goto face3;
+        }
+        x = P[0] + (Q[0] - P[0]) * ((cb->end[1] - P[1]) / (Q[1] - P[1]));
+        z = P[2] + (Q[2] - P[2]) * ((cb->end[1] - P[1]) / (Q[1] - P[1]));
+        if (x >= cb->pos[0] && x <= cb->end[0] && z >= cb->pos[2] && z <= cb->end[2]) {
+            out[0] = x;
+            out[1] = cb->end[1];
+            out[2] = z;
+            hit |= 0x8000000;
+        }
+    }
+face3:
+    if (flags & 0x10000) {
+        if (ca->radius) {
+            n = 0;
+            if (P[2] >= cb->pos[2]) n = 1;
+            if (Q[2] >= cb->pos[2]) n++;
+            if (n == 0) {
+                miss = 1;
+                goto face4;
+            }
+            if (n == 2) goto face4;
+        }
+        x = P[0] + (Q[0] - P[0]) * ((cb->pos[2] - P[2]) / (Q[2] - P[2]));
+        y = P[1] + (Q[1] - P[1]) * ((cb->pos[2] - P[2]) / (Q[2] - P[2]));
+        if (x >= cb->pos[0] && x <= cb->end[0] && y >= cb->pos[1] && y <= cb->end[1]) {
+            out[0] = x;
+            out[1] = y;
+            out[2] = cb->pos[2];
+            hit |= 0x400000;
+        }
+    }
+face4:
+    if (flags & 0x40000) {
+        if (ca->radius) {
+            n = 0;
+            if (P[2] <= cb->end[2]) n = 1;
+            if (Q[2] <= cb->end[2]) n++;
+            if (n == 0) {
+                miss = 1;
+                goto face5;
+            }
+            if (n == 2) goto face5;
+        }
+        x = P[0] + (Q[0] - P[0]) * ((cb->end[2] - P[2]) / (Q[2] - P[2]));
+        y = P[1] + (Q[1] - P[1]) * ((cb->end[2] - P[2]) / (Q[2] - P[2]));
+        if (x >= cb->pos[0] && x <= cb->end[0] && y >= cb->pos[1] && y <= cb->end[1]) {
+            out[0] = x;
+            out[1] = y;
+            out[2] = cb->end[2];
+            hit |= 0x1000000;
+        }
+    }
+face5:
+    if (flags & 0x20000) {
+        if (ca->radius) {
+            n = 0;
+            if (P[0] >= cb->pos[0]) n = 1;
+            if (Q[0] >= cb->pos[0]) n++;
+            if (n == 0) {
+                miss = 1;
+                goto face6;
+            }
+            if (n == 2) goto face6;
+        }
+        y = P[1] + (Q[1] - P[1]) * ((cb->pos[0] - P[0]) / (Q[0] - P[0]));
+        z = P[2] + (Q[2] - P[2]) * ((cb->pos[0] - P[0]) / (Q[0] - P[0]));
+        if (y >= cb->pos[1] && y <= cb->end[1] && z >= cb->pos[2] && z <= cb->end[2]) {
+            out[0] = cb->pos[0];
+            out[1] = y;
+            out[2] = z;
+            hit |= 0x800000;
+        }
+    }
+face6:
+    if (flags & 0x80000) {
+        if (ca->radius) {
+            n = 0;
+            if (P[0] <= cb->end[0]) n = 1;
+            if (Q[0] <= cb->end[0]) n++;
+            if (n == 0) {
+                miss = 1;
+                goto done;
+            }
+            if (n == 2) goto done;
+        }
+        y = P[1] + (Q[1] - P[1]) * ((cb->end[0] - P[0]) / (Q[0] - P[0]));
+        z = P[2] + (Q[2] - P[2]) * ((cb->end[0] - P[0]) / (Q[0] - P[0]));
+        if (y >= cb->pos[1] && y <= cb->end[1] && z >= cb->pos[2] && z <= cb->end[2]) {
+            out[0] = cb->end[0];
+            out[1] = y;
+            out[2] = z;
+            hit |= 0x2000000;
+        }
+    }
+done:
+    if (ca->radius && hit == 0 && miss == 0) {
         return 0;
     }
-    if (*(u8 **)(b + 4) != NULL) {
-        PSMTXMultVecSR(*(void **)(b + 4), out, out);
-        out[0] += *(f32 *)(*(u8 **)(b + 4) + 0xC);
-        out[1] += *(f32 *)(*(u8 **)(b + 4) + 0x1C);
-        out[2] += *(f32 *)(*(u8 **)(b + 4) + 0x2C);
+    if (cb->mtx != NULL) {
+        PSMTXMultVecSR(cb->mtx, out, out);
+        out[0] += ((f32 *)cb->mtx)[3];
+        out[1] += ((f32 *)cb->mtx)[7];
+        out[2] += ((f32 *)cb->mtx)[11];
     }
-    *(u32 *)b = *(u32 *)b & 0xF03FFFFF;
-    *(u32 *)b = *(u32 *)b | r31;
-    out[3] = lbl_80200304;
+    cb->flags &= 0xF03FFFFF;
+    cb->flags |= hit;
+    out[3] = 1.0f;
     return 1;
 }
 
