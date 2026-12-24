@@ -913,7 +913,6 @@ void HSD_TObjSetup(DrawNode *node) {
     extern char lbl_801FF060;
     extern char lbl_801FF064;
     extern u32 lbl_801FFE54;
-    extern s32 HSD_TObjAssignResources(void *);
     extern void HSD_Index2TexCoord(s32);
     extern void HSD_StateRegisterTexGen(void);
     extern void TObjSetupMtx(void *);
