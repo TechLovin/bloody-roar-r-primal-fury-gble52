@@ -1882,8 +1882,7 @@ static inline void setMCDownBlk(Fn176Plane *planes) {
     for (i = 0; i < 3; i++) {
         Fn176Plane *plane = &planes[i];
         plane->rowPos += plane->rowPosStep;
-        plane->rowBuf += plane->rowBufStep * 2;
-        plane->buf = plane->rowBuf;
+        plane->buf = plane->rowBuf += plane->rowBufStep * 2;
     }
 }
 
