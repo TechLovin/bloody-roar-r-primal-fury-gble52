@@ -525,9 +525,8 @@ static inline HSD_LObj *get_active_by_index(HSD_LObj **active_lights, s32 i) {
 static inline void activate_light(HSD_LObj **active_lights, HSD_LObj *lobj) {
     extern s32 lbl_801FFEE8;
     extern s32 HSD_Index2LightID(u32);
-    u32 type = lobj->flags & 3;
     s32 idx;
-    if (type == 0) {
+    if (get_light_type(lobj) == 0) {
         idx = 8;
         if (active_lights[8] != NULL) {
             return;
