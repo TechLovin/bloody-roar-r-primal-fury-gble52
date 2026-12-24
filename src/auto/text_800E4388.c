@@ -242,36 +242,34 @@ static inline void advancePoints_E4C50(BoltPoint **pt, BoltPoint **prev, int cou
     }
 }
 
+/* Give an object (its pool link sits just before it) back to its pool. */
+static inline void poolFree_E4C50(void **pool, void *obj) {
+    void **ent = (void **)obj - 1;
+    *ent = *pool;
+    *pool = ent;
+}
+
 /* Unlink a bolt and all of its points and free them. */
 static inline void releaseBolt_E4C50(void **bolt) {
     extern void **lbl_801FF850;
     extern void **lbl_801FF854;
     void **e;
     void **prev;
-    void **ent;
     void **next;
-    void **h;
-    void **n;
-    n = (void **)bolt[8];
+    void **n = (void **)bolt[8];
     while ((e = (void **)n[0]) != (void **)1) {
         prev = (void **)e[1];
         next = (void **)e[2];
-        ent = e - 1;
         prev[2] = next;
         next[1] = prev;
-        h = lbl_801FF854;
-        ent[0] = *h;
-        *h = ent;
+        poolFree_E4C50(lbl_801FF854, e);
         n = (void **)n[2];
     }
     prev = (void **)bolt[2];
     next = (void **)bolt[3];
-    ent = bolt - 1;
     prev[2] = next;
     next[1] = prev;
-    h = lbl_801FF850;
-    ent[0] = *h;
-    *h = ent;
+    poolFree_E4C50(lbl_801FF850, bolt);
 }
 
 E4388 *fn_800E4388(s32 arg0, s32 *arg1, s32 arg2, u32 arg3, u32 arg4) {
@@ -609,7 +607,7 @@ void fn_800E4C50(void *arg0) {
     int i, n;
     BoltVec dir;
     BoltVec v;
-    f32 max, val, len;
+    f32 range, ang, length, len;
 
     switch (bolt->state) {
     case 0:
@@ -619,23 +617,21 @@ void fn_800E4C50(void *arg0) {
         advancePoints_E4C50(&pt, &prev, param->count);
         n = (param->step - 1) * (u16)HSD_Rand() / 65536 + 1;
         for (i = 0; i < n; i++) {
-            max = *(f32 *)(owner + 0x80);
-            val = -max + ((max + max) * (f32)(s32)HSD_Rand()) / 65536.0f;
-            fn_800C540C(&dir.x, (s32)(182.04444f * val), (s32)(182.04444f * randRange_E4C50(-180.0f, 180.0f)));
+            range = *(f32 *)(owner + 0x80);
+            ang = randRange_E4C50(range, -range);
+            fn_800C540C(&dir.x, (s32)(182.04444f * ang), (s32)(182.04444f * randRange_E4C50(180.0f, -180.0f)));
             PSMTXMultVecSR(bolt->mtx, &dir, &v);
             len = PSVECMag(&v);
             if (0.0f != len) {
                 vecScale_E4C50(&v, &dir, 1.0f / len);
             }
-            max = param->length;
-            val = max * 0.5f;
-            vecScale_E4C50(&dir, &v, val + ((max - val) * (f32)(s32)HSD_Rand()) / 65536.0f);
+            length = param->length;
+            vecScale_E4C50(&dir, &v, randRange_E4C50(length, length * 0.5f));
             vecAdd_E4C50(&prev->self->pos, &v, &pt->self->pos);
             if ((f32)(s32)HSD_Rand() / 65536.0f < param->branchRate) {
                 fn_800E4768(owner, bolt, param);
             }
-            param->count++;
-            if (param->count >= param->max) {
+            if (++param->count >= param->max) {
                 bolt->state = 0xF0;
                 bolt->fade = bolt->alpha / (f32)*(s16 *)(owner + 0x8A);
                 return;
@@ -646,7 +642,7 @@ void fn_800E4C50(void *arg0) {
     case 0xF0:
         bolt->alpha -= bolt->fade;
         if (bolt->alpha <= 0.0f) {
-            releaseBolt_E4C50((void **)bolt);
+            fn_800E4BEC(bolt);
         }
         break;
     }
