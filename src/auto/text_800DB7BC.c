@@ -41,16 +41,6 @@ static inline void fn_800E1D48_scale(Vec_E1D48 *v, f32 s, Vec_E1D48 *o) {
     o->z = v->z * s;
 }
 
-static inline Col800DD07C Trail_GetColor(char *trail) {
-    return *(Col800DD07C *)(trail + 0x4C);
-}
-
-static inline void Trail_VecSet(Vec_E1D48 *o, f32 x, f32 y, f32 z) {
-    o->x = x;
-    o->y = y;
-    o->z = z;
-}
-
 static inline void Trail_VecSub(Vec_E1D48 *a, Vec_E1D48 *b, Vec_E1D48 *o) {
     o->x = a->x - b->x;
     o->y = a->y - b->y;
