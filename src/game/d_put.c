@@ -3651,14 +3651,10 @@ void fn_800AC108(void *verts, void *colors, void *uv, void *rot, void *scale, u1
                     o->active = 0;
                     return;
                 }
-                o->uv[0] = ((f32 *)uv)[0];
-                o->uv[1] = ((f32 *)uv)[1];
-                o->uv[2] = ((f32 *)uv)[2];
-                o->uv[3] = ((f32 *)uv)[3];
-                o->uv[4] = ((f32 *)uv)[4];
-                o->uv[5] = ((f32 *)uv)[5];
-                o->uv[6] = ((f32 *)uv)[6];
-                o->uv[7] = ((f32 *)uv)[7];
+                for (i = 0; i < 4; i++) {
+                    o->uv[i * 2] = ((f32 *)uv)[i * 2];
+                    o->uv[i * 2 + 1] = ((f32 *)uv)[i * 2 + 1];
+                }
             } else {
                 o->uv = NULL;
             }
@@ -3698,157 +3694,90 @@ void fn_800AC108(void *verts, void *colors, void *uv, void *rot, void *scale, u1
     }
 }
 
-void fn_800AC820(a0, a1, a2, a3, a4, a5, a6, a7, a8)
-    void *a0; void *a1; s32 a2; s32 a3; s32 a4; u16 a5; u32 a6; s32 a7; u16 a8;
-{
-    extern Pool800AB8D0 lbl_801AEEC0;
-    extern Q800AB8D0 *lbl_801FF70C;
-    extern u8 *fn_800AB49C();
-    f32 *arg2 = (f32 *)a2;
-    Pool800AB8D0 *p;
-    u32 *curp;
-    u8 *o;
+void fn_800AC820(void *verts, void *colors, void *uv, void *rot, void *scale, u16 count, u32 tex, s32 arg7, u16 flags) {
+    extern void *fn_800AB49C();
+    EffMesh *o;
     u32 i;
-    u32 cur, end;
-    s32 pad[9];
-    curp = &lbl_801AEEC0.cur;
-    p = &lbl_801AEEC0;
     o = fn_800AB49C(5);
     if (o != NULL) {
-        if (a8 & 0x200) {
-            cur = *curp;
-            end = cur + a5 * 12;
-            if (end - p->start > 0x40000) {
-                cur = 0;
-            } else {
-                *curp = end;
-                p->used = *curp - p->start;
-            }
-            *(u32 *)(o + 8) = cur;
-            if (*(u32 *)(o + 8) == 0) {
-                o[6] = 0;
+        if (flags & 0x200) {
+            o->pos = EffHeapTake(count * 12);
+            if (o->pos == NULL) {
+                o->active = 0;
                 return;
             }
-            for (i = 0; i < a5; i++) {
-                (*(f32 **)(o + 8))[i * 3] = ((f32 *)a0)[i * 3];
-                (*(f32 **)(o + 8))[i * 3 + 1] = ((f32 *)a0)[i * 3 + 1];
-                (*(f32 **)(o + 8))[i * 3 + 2] = ((f32 *)a0)[i * 3 + 2];
+            for (i = 0; i < count; i++) {
+                o->pos[i * 3] = ((f32 *)verts)[i * 3];
+                o->pos[i * 3 + 1] = ((f32 *)verts)[i * 3 + 1];
+                o->pos[i * 3 + 2] = ((f32 *)verts)[i * 3 + 2];
             }
-            if (!(a8 & 0x100)) {
-                cur = *curp;
-                end = cur + a5 * 4;
-                if (end - p->start > 0x40000) {
-                    cur = 0;
-                } else {
-                    *curp = end;
-                    p->used = *curp - p->start;
-                }
-                *(u32 *)(o + 0xC) = cur;
-                if (*(u32 *)(o + 0xC) == 0) {
-                    o[6] = 0;
+            if (!(flags & 0x100)) {
+                o->colors = EffHeapTake(count * 4);
+                if (o->colors == NULL) {
+                    o->active = 0;
                     return;
                 }
-                for (i = 0; i < a5; i++) {
-                    (*(u32 **)(o + 0xC))[i] = ((u32 *)a1)[i];
+                for (i = 0; i < count; i++) {
+                    o->colors[i] = ((u32 *)colors)[i];
                 }
             } else {
-                *(void **)(o + 0xC) = a1;
+                o->colors = colors;
             }
-            if (arg2 != NULL) {
-                cur = *curp;
-                end = cur + 0x20;
-                if (end - p->start > 0x40000) {
-                    cur = 0;
-                } else {
-                    *curp = end;
-                    p->used = *curp - p->start;
-                }
-                *(u32 *)(o + 0x10) = cur;
-                if (*(u32 *)(o + 0x10) == 0) {
-                    o[6] = 0;
+            if (uv != NULL) {
+                o->uv = EffHeapTake(0x20);
+                if (o->uv == NULL) {
+                    o->active = 0;
                     return;
                 }
-                (*(f32 **)(o + 0x10))[0] = arg2[0];
-                (*(f32 **)(o + 0x10))[1] = arg2[1];
-                (*(f32 **)(o + 0x10))[2] = arg2[2];
-                (*(f32 **)(o + 0x10))[3] = arg2[3];
-                (*(f32 **)(o + 0x10))[4] = arg2[4];
-                (*(f32 **)(o + 0x10))[5] = arg2[5];
-                (*(f32 **)(o + 0x10))[6] = arg2[6];
-                (*(f32 **)(o + 0x10))[7] = arg2[7];
+                o->uv[0] = ((f32 *)uv)[0];
+                o->uv[1] = ((f32 *)uv)[1];
+                o->uv[2] = ((f32 *)uv)[2];
+                o->uv[3] = ((f32 *)uv)[3];
+                o->uv[4] = ((f32 *)uv)[4];
+                o->uv[5] = ((f32 *)uv)[5];
+                o->uv[6] = ((f32 *)uv)[6];
+                o->uv[7] = ((f32 *)uv)[7];
             } else {
-                *(u32 *)(o + 0x10) = 0;
+                o->uv = NULL;
             }
-            if (a3 != 0) {
-                cur = *curp;
-                end = cur + 0x10;
-                if (end - p->start > 0x40000) {
-                    cur = 0;
-                } else {
-                    *curp = end;
-                    p->used = *curp - p->start;
-                }
-                *(u32 *)(o + 0x1C) = cur;
-                if (*(u32 *)(o + 0x1C) == 0) {
-                    o[6] = 0;
+            if (rot != NULL) {
+                o->rot = EffHeapTake(0x10);
+                if (o->rot == NULL) {
+                    o->active = 0;
                     return;
                 }
-                (*(f32 **)(o + 0x1C))[0] = ((f32 *)a3)[0];
-                (*(f32 **)(o + 0x1C))[1] = ((f32 *)a3)[1];
-                (*(f32 **)(o + 0x1C))[2] = ((f32 *)a3)[2];
-                (*(f32 **)(o + 0x1C))[3] = ((f32 *)a3)[3];
+                o->rot[0] = ((f32 *)rot)[0];
+                o->rot[1] = ((f32 *)rot)[1];
+                o->rot[2] = ((f32 *)rot)[2];
+                o->rot[3] = ((f32 *)rot)[3];
             } else {
-                *(u32 *)(o + 0x1C) = 0;
+                o->rot = NULL;
             }
-            if (a4 != 0) {
-                cur = *curp;
-                end = cur + 0xC;
-                if (end - p->start > 0x40000) {
-                    cur = 0;
-                } else {
-                    *curp = end;
-                    p->used = *curp - p->start;
-                }
-                *(u32 *)(o + 0x20) = cur;
-                if (*(u32 *)(o + 0x20) == 0) {
-                    o[6] = 0;
+            if (scale != NULL) {
+                o->scale = EffHeapTake(0xC);
+                if (o->scale == NULL) {
+                    o->active = 0;
                     return;
                 }
-                (*(f32 **)(o + 0x20))[0] = ((f32 *)a4)[0];
-                (*(f32 **)(o + 0x20))[1] = ((f32 *)a4)[1];
-                (*(f32 **)(o + 0x20))[2] = ((f32 *)a4)[2];
+                o->scale[0] = ((f32 *)scale)[0];
+                o->scale[1] = ((f32 *)scale)[1];
+                o->scale[2] = ((f32 *)scale)[2];
             } else {
-                *(u32 *)(o + 0x20) = 0;
+                o->scale = NULL;
             }
         } else {
-            *(void **)(o + 8) = a0;
-            *(void **)(o + 0xC) = a1;
-            *(s32 *)(o + 0x10) = a2;
-            *(s32 *)(o + 0x1C) = a3;
-            *(s32 *)(o + 0x20) = a4;
+            o->pos = verts;
+            o->colors = colors;
+            o->uv = uv;
+            o->rot = rot;
+            o->scale = scale;
         }
-        *(u16 *)(o + 0x14) = a5;
-        *(u16 *)(o + 0x16) = a6;
-        *(s32 *)(o + 0x18) = a7;
-        *(u16 *)(o + 4) = a8;
-        o[7] = a6 >> 24;
-        if (lbl_801FF70C != NULL && o != NULL) {
-            if (lbl_801FF70C->flags & 1) {
-                if (lbl_801FF70C->shead != NULL) {
-                    *(u8 **)lbl_801FF70C->stail = o;
-                    lbl_801FF70C->stail = (Obj800AB8D0 *)o;
-                } else {
-                    lbl_801FF70C->stail = (Obj800AB8D0 *)o;
-                    lbl_801FF70C->shead = (Obj800AB8D0 *)o;
-                }
-            } else if (lbl_801FF70C->head != NULL) {
-                *(u8 **)lbl_801FF70C->tail = o;
-                lbl_801FF70C->tail = (Obj800AB8D0 *)o;
-            } else {
-                lbl_801FF70C->tail = (Obj800AB8D0 *)o;
-                lbl_801FF70C->head = (Obj800AB8D0 *)o;
-            }
-        }
+        o->count = count;
+        o->h16 = tex;
+        o->w18 = arg7;
+        o->flags = flags;
+        o->hi = tex >> 24;
+        Q800AB8D0_append((Obj800AB8D0 *)o);
     }
 }
 
@@ -5135,7 +5064,6 @@ f32 fn_800B0598(u8 *arg0, s8 arg1, s8 arg2, u32 arg3, f32 *arg4) {
     extern S800B0598 *lbl_801FF710;
     extern u8 *lbl_801FF718;
     S800B0598 s;
-    S800B0598 *ctx;
     s32 tmp;
     s32 more;
     S800B0598 *saved;
@@ -5150,7 +5078,6 @@ f32 fn_800B0598(u8 *arg0, s8 arg1, s8 arg2, u32 arg3, f32 *arg4) {
     }
     more = 1;
     maxW = maxH = z = 0.0f;
-    ctx = &s;
     s.a = 0;
     s.b = 0;
     s.flags = arg3;
@@ -5160,12 +5087,12 @@ f32 fn_800B0598(u8 *arg0, s8 arg1, s8 arg2, u32 arg3, f32 *arg4) {
     s.i40 = 0;
     s.i44 = 0;
     s.i48 = 0;
+    saved = lbl_801FF710;
+    lbl_801FF710 = &s;
     s.c4C = arg1;
     s.c4D = arg2;
-    saved = lbl_801FF710;
     s.c4E = 0;
     s.c4F = 0;
-    lbl_801FF710 = ctx;
     ratio = (f32) s.c4C / (f32) *(u16 *)(lbl_801FF718 + 0xC);
     while (*arg0 != 0 && more != 0) {
         if (maxW < s.w) {
