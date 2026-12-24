@@ -1894,7 +1894,7 @@ void fn_80176504(BasisCtx *ctx, In34 *mcplanes) {
                 u8 bottom = blocks[idx + line].type & 0x77 ? value : blocks[idx + line].value;
                 InterpolatedBlock(table, dst, stride, value, top, bottom, left, right);
             } else if (type == 1) {
-                OneBasisBlock(ctx, table, dst, stride, block->value, type, plane);
+                SingleBasisBlock(ctx, table, dst, stride, block->value, plane);
             } else if (type == 6) {
                 RawBlock(ctx, dst, stride, plane);
             } else {
