@@ -306,7 +306,7 @@ enum {
     FOBJ_LOAD_DATA = 2,
     FOBJ_LOAD_WAIT = 3
 };
-static inline u32 FObjLoadWait(HSD_FObj *fobj) {
+static u32 FObjLoadWait(HSD_FObj *fobj) {
     u32 st = HSD_FObjGetState(fobj);
     u32 wait;
     s32 shift;
