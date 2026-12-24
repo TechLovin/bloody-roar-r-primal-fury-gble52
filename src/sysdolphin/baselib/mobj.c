@@ -30,6 +30,16 @@ typedef struct N8013EE44 {
     char pad1[0x4C];
     u32 unk58;
 } N8013EE44;
+typedef struct MObj8013EE44 {
+    void **vt;
+    u32 rendermode;
+    N8013EE44 *tobj;
+    void *mat;
+    void *pe;
+    void *aobj;
+    void *tevdesc;
+    void *texp;
+} MObj8013EE44;
 s32 HSD_TObjAssignResources(void *);
 s32 HSD_TExpCompile(void *, void *, void *);
 void HSD_TExpFreeTevDesc(void *);
@@ -376,14 +386,16 @@ void HSD_MObjCompileTev(void *self) {
     N8013EE44 *head;
     void *r;
     if (p != 0) {
-        void *a = *(void **)(p + 0x18);
-        if (a != 0) {
-            HSD_TExpFreeTevDesc(a);
+        void *tevdesc;
+        void *texp;
+        tevdesc = *(void **)(p + 0x18);
+        if (tevdesc != 0) {
+            HSD_TExpFreeTevDesc(tevdesc);
             *(u32 *)(p + 0x18) = 0;
         }
-        a = *(void **)(p + 0x1C);
-        if (a != 0) {
-            HSD_TExpFreeList(a, 7, 1);
+        texp = *(void **)(p + 0x1C);
+        if (texp != 0) {
+            HSD_TExpFreeList(texp, 7, 1);
             *(u32 *)(p + 0x1C) = 0;
         }
         head = *(N8013EE44 **)(p + 8);
