@@ -1782,11 +1782,10 @@ u32 *fn_800D4BCC(u8 *arg0, u8 *arg1, u32 *arg2) {
     }
     case 4: {
         s32 i, end;
-        u32 n;
+        s32 n;
         q = fn_800CBD24(arg1, (u32 ***)&sp1C, (u32 **)&sp18, arg2);
-        n = *sp1C;
-        i = n;
-        if ((s32)n < 0) {
+        i = n = *sp1C;
+        if (n < 0) {
             end = obj->count;
             i = 0;
         } else {
