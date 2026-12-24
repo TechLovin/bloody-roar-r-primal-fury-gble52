@@ -1783,10 +1783,20 @@ static inline f32 ik_rsqrtf(f32 x) {
     return x;
 }
 
-static inline f32 ik_sqrtf(f32 sq) {
-    f32 len = ik_rsqrtf(sq);
-    return sq * len;
-}
+/* len = 1 / sqrt(sq); same steps as ik_rsqrtf, working on len in place */
+#define IK_RSQRTF(len, sq)                                                        \
+    {                                                                             \
+        len = lbl_80201BE8 / (lbl_80201C04 + (sq));                               \
+        if (len > lbl_80201BD8) {                                                 \
+            volatile f32 y;                                                       \
+            f64 guess = __frsqrte((f64) len);                                     \
+            guess = lbl_80201BF0 * guess * (lbl_80201C08 - guess * guess * len); \
+            guess = lbl_80201BF0 * guess * (lbl_80201C08 - guess * guess * len); \
+            guess = lbl_80201BF0 * guess * (lbl_80201C08 - guess * guess * len); \
+            y = (f32) (len * guess);                                              \
+            len = y;                                                              \
+        }                                                                         \
+    }
 
 void resolveIKJoint1(IKJObj *jobj) {
     extern void PSMTXMultVec(void *, void *, void *);
@@ -1813,6 +1823,9 @@ void resolveIKJoint1(IKJObj *jobj) {
     V3_8014D028 up;
     V3_8014D028 side;
     f32 rot[3][4];
+    volatile f32 tmp;
+    f64 guess;
+    f32 d;
     f32 len0;
     f32 len1 = 0.0f;
     f32 rotate;
@@ -1822,7 +1835,6 @@ void resolveIKJoint1(IKJObj *jobj) {
     f32 xSq;
     f32 ySq;
     f32 x;
-    f32 y;
     f32 zLen;
     f32 yLen;
     f32 xLen;
@@ -1903,23 +1915,30 @@ void resolveIKJoint1(IKJObj *jobj) {
             ySq = 0.0f;
         }
         xSq = (sq0 - ySq) / distSq;
-        x = ik_rsqrtf(xSq);
-        x = xSq * x;
-        y = ySq;
-        y *= ik_rsqrtf(ySq);
+        x = ik_sqrtf(xSq);
+        d = lbl_80201BE8 / (lbl_80201C04 + ySq);
+        if (d > lbl_80201BD8) {
+            guess = __frsqrte((f64) d);
+            guess = lbl_80201BF0 * guess * (lbl_80201C08 - guess * guess * d);
+            guess = lbl_80201BF0 * guess * (lbl_80201C08 - guess * guess * d);
+            guess = lbl_80201BF0 * guess * (lbl_80201C08 - guess * guess * d);
+            tmp = (f32) (d * guess);
+            d = tmp;
+        }
+        len1 = ySq * d;
     } else {
         x = 0.0f;
-        y = len0;
+        len1 = len0;
     }
     if (flip) {
-        y = -y;
+        len1 = -len1;
     }
     if (sq1 - ySq < distSq) {
         PSVECScale(&dir, &xAxis, x);
     } else {
         PSVECScale(&dir, &xAxis, -x);
     }
-    PSVECScale(&yAxis, &up, y);
+    PSVECScale(&yAxis, &up, len1);
     PSVECAdd(&xAxis, &up, &xAxis);
     xLen = ik_rsqrtf(PSVECDotProduct(&xAxis, &xAxis));
     PSVECScale(&xAxis, &xAxis, xLen);
