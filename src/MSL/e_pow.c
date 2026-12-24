@@ -7,6 +7,14 @@
 
 f32 fabs(f32 x);
 extern f64 lbl_8017A5B8[];
+
+static const f64 bp[] = { 1.0, 1.5 };
+static const f64 dp_h[] = { 0.0, 5.84962487220764160156e-01 };
+static const f64 dp_l[] = { 0.0, 1.35003920212974897128e-08 };
+
+#define huge 1.0e300
+#define tiny 1.0e-300
+
 extern s32 lbl_801FF908;
 f64 fn_800F06AC(f64 x);
 
