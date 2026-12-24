@@ -388,11 +388,11 @@ static inline s32 BitReader_GetBit(BitReader *r) {
 
 #define BITREADER_DECODE_TREE(out, r) \
     do { \
+        s32 idx_; \
         HuffTree *tree_ = (HuffTree *)(r)->tree; \
-        s32 idx_ = tree_->root; \
+        idx_ = tree_->root; \
         while (idx_ >= 0x100) { \
-            s32 bit_ = BitReader_GetBit(r); \
-            idx_ = tree_->child[bit_][idx_]; \
+            idx_ = tree_->child[BitReader_GetBit(r)][idx_]; \
         } \
         (out) = tree_->child[0][idx_]; \
     } while (0)
@@ -2370,12 +2370,12 @@ void fn_80177E80(u8 **arg0, u8 *arg1, s32 arg2, s32 arg3, s32 arg4) {
     SETUP(0x40, 0x6220);
     SETUP(0x44, 0x6248);
     SETUP(0x48, 0x6234);
-    BitReader_ReadTree((BitReader *)(ctx + 0x618c), 0, 0);
-    BitReader_ReadTree((BitReader *)(ctx + 0x61b4), 0, 0);
-    BitReader_ReadTree((BitReader *)(ctx + 0x60d8), 1, arg1[0]);
-    BitReader_ReadTree((BitReader *)(ctx + 0x6150), 0, 2);
-    BitReader_ReadTree((BitReader *)(ctx + 0x620c), 1, 0);
-    BitReader_ReadTree((BitReader *)(ctx + 0x6248), 0, 0);
+    BitReader_ReadTree(ctx + 0x618c, 0, 0);
+    BitReader_ReadTree(ctx + 0x61b4, 0, 0);
+    BitReader_ReadTree(ctx + 0x60d8, 1, arg1[0]);
+    BitReader_ReadTree(ctx + 0x6150, 0, 2);
+    BitReader_ReadTree(ctx + 0x620c, 1, 0);
+    BitReader_ReadTree(ctx + 0x6248, 0, 0);
     *(s32 *)(ctx + 0x6cc8) = 0x7f << arg1[0];
     *(s32 *)(ctx + 0x6ccc) = -0x80 << arg1[0];
     fn_80177004(arg0, arg2, arg3, arg4);
@@ -2385,7 +2385,6 @@ void fn_80178410(u8 *src, s16 *dst, s32 channels, u32 first, u32 count, u8 *stat
     AdpcmState *st = (AdpcmState *)state;
     s16 *buf;
     s16 *end;
-    s16 sample;
     u8 code;
 
     if (src == NULL) return;
@@ -2429,22 +2428,17 @@ void fn_80178410(u8 *src, s16 *dst, s32 channels, u32 first, u32 count, u8 *stat
         src += 2;
         st->pred = (a << 8) | (b & 0x80);
         st->index = b & 0x7F;
-        dst[1] = st->pred;
-        dst[0] = st->pred;
+        dst[0] = dst[1] = st->pred;
         dst += 2;
         if (dst >= end) dst = buf;
         count--;
     }
     while (count != 0) {
-        sample = AdpcmDecodeHigh(st, (u32)st);
-        dst[1] = sample;
-        dst[0] = sample;
+        dst[0] = dst[1] = AdpcmDecodeHigh(st, (u32)st);
         dst += 2;
         if (dst >= end) dst = buf;
-        sample = AdpcmDecodeLow(st, (u32)st);
+        dst[2] = dst[3] = AdpcmDecodeLow(st, (u32)st);
         src++;
-        dst[3] = sample;
-        dst[2] = sample;
         dst += 2;
         if (dst >= end) dst = buf;
         count -= 2;
