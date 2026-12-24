@@ -449,10 +449,10 @@ extern void fn_8002B90C();
 extern void fn_8002B7C0();
 extern s32 fn_800321F8();
 extern void fn_8002AFE4();
-static inline void spawnEffectByType(u8 *a, s32 b, s32 x, s32 y, s32 z, s32 c) {
+static inline BOOL spawnEffectByType(u8 *a, s32 b, s32 x, s32 y, s32 z, s32 c) {
     switch (F5A4(s32, 0x7F4)) {
     case -1:
-        return;
+        return FALSE;
     case 6:
         switch (b) {
         case 10: fn_8002B07C(a, 10, x, y, z, c); break;
@@ -514,63 +514,7 @@ void fn_8001CAB4(u8 *a, s32 b, s32 c) {
     else y = (F5A4(s32, 0x7FC) << 8) / F5A4(s32, 0x218);
     if (F5A4(s32, 0x800) < 0) z = 4;
     else z = (F5A4(s32, 0x800) << 8) / F5A4(s32, 0x218);
-    switch (F5A4(s32, 0x7F4)) {
-    case -1:
-        switch (b) {
-        default:
-            break;
-        }
-        break;
-    case 6:
-        switch (b) {
-        case 10: fn_8002B07C(a, 10, x, y, z, c); break;
-        case 14: fn_8002B07C(a, 14, x, y, z, c); break;
-        case 17: fn_8002B07C(a, 17, x, y, z, c); break;
-        case 20: fn_8002B07C(a, 20, x, y, z, c); break;
-        }
-        break;
-    case 2:
-    case 3:
-        switch (b) {
-        case 10: fn_8002B2E4(a, 10, x, y, z, c); break;
-        case 14: fn_8002B2E4(a, 14, x, y, z, c); break;
-        case 17: fn_8002B2E4(a, 45, x, y, z, c); break;
-        case 20: fn_8002B2E4(a, 51, x, y, z, c); break;
-        }
-        break;
-    case 4:
-        switch (b) {
-        case 10: fn_8002B50C(a, 10, x, y, z, c); break;
-        case 14: fn_8002B50C(a, 14, x, y, z, c); break;
-        case 17: fn_8002B50C(a, 45, x, y, z, c); break;
-        case 20: fn_8002B50C(a, 51, x, y, z, c); break;
-        }
-        break;
-    case 1:
-        switch (b) {
-        case 10: fn_8002B688(a, 10, x, y, z, c); break;
-        case 14: fn_8002B688(a, 14, x, y, z, c); break;
-        case 17: fn_8002B688(a, 45, x, y, z, c); break;
-        case 20: fn_8002B688(a, 51, x, y, z, c); break;
-        }
-        break;
-    case 7:
-        switch (b) {
-        case 10: fn_8002B90C(a, 10, x, y, z, c); break;
-        case 14: fn_8002B90C(a, 14, x, y, z, c); break;
-        case 17: fn_8002B90C(a, 45, x, y, z, c); break;
-        case 20: fn_8002B90C(a, 51, x, y, z, c); break;
-        }
-        break;
-    case 5:
-        switch (b) {
-        case 10: fn_8002B7C0(a, 10, x, y, z, c); break;
-        case 14: fn_8002B7C0(a, 14, x, y, z, c); break;
-        case 17: fn_8002B7C0(a, 45, x, y, z, c); break;
-        case 20: fn_8002B7C0(a, 51, x, y, z, c); break;
-        }
-        break;
-    }
+    spawnEffectByType(a, b, x, y, z, c);
     if (F5A4(u32, 0x818) & 0x40000) F5A4(u32, 0x12C) |= 0x20000;
     if (F5A4(u32, 0x818) & 0x400000) {
         if (fn_800321F8(a, 16) || fn_800321F8(a, 17) || fn_800321F8(a, 19) || fn_800321F8(a, 20))
