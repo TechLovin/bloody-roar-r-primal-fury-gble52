@@ -183,8 +183,6 @@ void HSD_MtxGetScale(f32 *arg0, f32 *arg1) {
     extern f32 PSVECMag(void *);
     extern f32 PSVECDotProduct(void *, void *);
     extern void PSVECCrossProduct(void *, void *, void *);
-    extern f64 lbl_80201D18;
-    extern f64 lbl_80201D20;
     f32 e[3];
     f32 a[3];
     f32 b[3];
@@ -216,11 +214,10 @@ void HSD_MtxGetScale(f32 *arg0, f32 *arg1) {
     arg1[2] = PSVECMag(c);
     PSVECNormalize(c, c);
     PSVECCrossProduct(b, c, d);
-    if (PSVECDotProduct(a, d) < lbl_80201D18) {
-        f64 s = lbl_80201D20;
-        arg1[0] = arg1[0] * s;
-        arg1[1] = arg1[1] * s;
-        arg1[2] = arg1[2] * s;
+    if (PSVECDotProduct(a, d) < 0.0) {
+        arg1[0] *= -1.0;
+        arg1[1] *= -1.0;
+        arg1[2] *= -1.0;
     }
 }
 
