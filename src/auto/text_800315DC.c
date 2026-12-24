@@ -756,6 +756,16 @@ static inline void BtlVec_Scale(BtlVec *src, BtlVec *dst, f32 scale) {
     dst->z = src->z * scale;
 }
 
+static inline void BtlVec_Add(BtlVec *a, BtlVec *b, BtlVec *dst) {
+    dst->x = a->x + b->x;
+    dst->y = a->y + b->y;
+    dst->z = a->z + b->z;
+}
+
+static inline f32 BtlVec_Dot(BtlVec *a, BtlVec *b) {
+    return a->x * b->x + a->y * b->y + a->z * b->z;
+}
+
 static inline void BtlVec_Normalize(BtlVec *v) {
     f32 len = PSVECMag(v);
     if (0.0f != len) {
@@ -1251,142 +1261,117 @@ s32 fn_80034B90(void *arg, f32 *v) {
 }
 
 s32 fn_8003534C(void *arg) {
-    extern f32 lbl_80200530, lbl_80200534, lbl_80200538, lbl_80200550, lbl_80200554, lbl_80200558, lbl_80200584, lbl_802005EC, lbl_802005F0;
-    extern f64 lbl_80200540, lbl_80200548, lbl_802005E0;
     extern u32 fn_80017C74(void *, s32, s32, s32, void *);
     extern void fn_80017730(void *);
-    extern s32 fn_80006BA0(f32 *);
-    extern void fn_800125D4(void *, f32 *);
+    extern s32 fn_80006BA0(void *);
+    extern void fn_800125D4(void *, void *);
     extern void fn_80012B20(void *);
-    extern f32 PSVECMag(void *);
-    extern s32 fn_8008F5E8(s32, s32, s32, s32);
-    extern u8 lbl_801A8D78[];
-    extern char lbl_801AA480[];
-    extern f32 *lbl_801FF46C;
     u8 *p = arg;
-    f32 a[9];
-    f32 len;
-    f32 *dir;
     u8 *g;
-    void *buf;
+    char *lists;
+    char *list;
     u8 *q;
+    u32 *state;
+    BtlVec *hit;
+    BtlVec dir;
+    BtlVec v[2];
+    f32 best;
+    f32 len;
     s32 idx;
-    f32 c22, c23, c26, c27, c28;
-    f64 c24, c25, c30;
-    s32 pad[8];
+    s32 i;
 
     if (p == NULL) {
         return 0;
     }
     g = lbl_801A8D78;
-    len = lbl_80200534;
-    a[6] = len;
-    a[7] = len;
-    buf = lbl_801AA480 + 0x18;
-    dir = (f32 *)(g + 0xF60);
-    a[8] = len;
-    a[0] = len;
-    a[1] = len;
-    a[2] = len;
-    c22 = lbl_80200530;
-    c23 = lbl_80200538;
-    c24 = lbl_80200540;
-    c25 = lbl_80200548;
-    c26 = lbl_80200550;
-    c27 = lbl_80200554;
-    c28 = lbl_80200558;
-    c30 = lbl_802005E0;
-    *(u32 *)(*(u8 **)(*(u8 **)(p + 0x150) + 0x3C)) &= ~1;
-    if (fn_80017C74(*(void **)(p + 0x150), 0, 4, 0, buf) != 0) {
-        fn_80017730(buf);
-        if (!(*(u32 *)p & 0x400000)) {
-            if (**(u32 **)(g + 0x864) & 4) {
-                *(u32 *)p |= 0x400000;
-                *(u32 *)p |= 0x800;
-                switch (*(u32 *)(p + 0x130) & 0xC) {
-                case 8:
-                    *(s32 *)(p + 0x228) = 0x59;
-                    break;
-                case 4:
-                    *(s32 *)(p + 0x228) = 0x58;
-                    break;
+    lists = lbl_801AA480;
+    best = 0.0f;
+    dir.x = 0.0f;
+    dir.y = 0.0f;
+    dir.z = 0.0f;
+    v[0].x = 0.0f;
+    v[0].y = 0.0f;
+    v[0].z = 0.0f;
+    list = lists + 0x18;
+    hit = (BtlVec *)(g + 0xF60);
+    for (i = 0; i < 1; i++) {
+        *(u32 *)(*(u8 **)(*(u8 **)(p + 0x150) + 0x3C) + (i << 6)) &= ~1;
+        if (fn_80017C74(*(void **)(p + 0x150), i, 4, 0, list) != 0) {
+            fn_80017730(list);
+            state = *(u32 **)(g + 0x864);
+            if (!(*(u32 *)p & 0x400000)) {
+                if (*state & 4) {
+                    *(u32 *)p |= 0x400000;
+                    *(u32 *)p |= 0x800;
+                    switch (*(u32 *)(p + 0x130) & 0xC) {
+                    case 8:
+                        *(s32 *)(p + 0x228) = 0x59;
+                        break;
+                    case 4:
+                        *(s32 *)(p + 0x228) = 0x58;
+                        break;
+                    }
+                    q = *(u8 **)(p + 0x38);
+                    idx = (((0x41 - *(s16 *)(q + 0x144)) * 0x7400) / 64 + 2) >> 2;
+                    *(f32 *)(p + 0x1D8) = 0.9375f;
+                    *(f32 *)(p + 0x1D4) = 0.0f;
+                    *(f32 *)(p + 0x1C0) = -0.048828125f;
+                    *(f32 *)(p + 0x1BC) = 1.015625 * -lbl_801FF46C[(idx + 0x1000) & 0x3FFF];
+                    *(f32 *)(p + 0x1C8) = 0.390625 * -lbl_801FF46C[idx & 0x3FFF];
+                    if ((*(u32 *)(q + 0x20) & 0xF0) && (*(u32 *)(q + 0x12C) & 0x480000)) {
+                        *(f32 *)(p + 0x1BC) = 320.0f * *(f32 *)(p + 0x1BC) / 256.0f;
+                    }
+                    *(f32 *)(p + 0x1BC) = (4800.0f * *(f32 *)(p + 0x1BC)) / (f32)(*(s32 *)(p + 0x81C) + 0xFA0);
+                    *(f32 *)(p + 0x1C8) = (4800.0f * *(f32 *)(p + 0x1C8)) / (f32)(*(s32 *)(p + 0x81C) + 0xFA0);
+                    fn_8008F5E8(0x300, 0x11B, 0x7F00, 5);
+                    fn_8008F5E8(0x300, 0x40B, 0x7F00, 1);
+                    fn_8008F5E8(0x303, 0x40B, 0x7F00, 0x3C);
                 }
-                q = *(u8 **)(p + 0x38);
-                *(f32 *)(p + 0x1D8) = c22;
-                *(f32 *)(p + 0x1D4) = len;
-                *(f32 *)(p + 0x1C0) = c23;
-                idx = (((0x41 - *(s16 *)(q + 0x144)) * 0x7400) / 64 + 2) >> 2;
-                *(f32 *)(p + 0x1BC) = c24 * -*(f32 *)((char *)lbl_801FF46C + (((idx + 0x1000) * 4) & 0xFFFC));
-                *(f32 *)(p + 0x1C8) = c25 * -*(f32 *)((char *)lbl_801FF46C + ((idx * 4) & 0xFFFC));
-                if ((*(u32 *)(q + 0x20) & 0xF0) && (*(u32 *)(q + 0x12C) & 0x480000)) {
-                    *(f32 *)(p + 0x1BC) = c26 * *(f32 *)(p + 0x1BC) * c27;
-                }
-                *(f32 *)(p + 0x1BC) = (c28 * *(f32 *)(p + 0x1BC)) / (f32)(*(s32 *)(p + 0x81C) + 0xFA0);
-                *(f32 *)(p + 0x1C8) = (c28 * *(f32 *)(p + 0x1C8)) / (f32)(*(s32 *)(p + 0x81C) + 0xFA0);
-                fn_8008F5E8(0x300, 0x11B, 0x7F00, 5);
-                fn_8008F5E8(0x300, 0x40B, 0x7F00, 1);
-                fn_8008F5E8(0x303, 0x40B, 0x7F00, 0x3C);
+            } else if (!(*(u32 *)(p + 0x124) & 0x40000)) {
+                *(u32 *)p &= ~0x400000;
             }
-        } else if (!(*(u32 *)(p + 0x124) & 0x40000)) {
-            *(u32 *)p &= ~0x400000;
-        }
-        if (!(__fabs(dir[0]) < c30) || !(__fabs(dir[2]) < c30)) {
-            dir[1] = len;
-            {
-                f32 l = PSVECMag(dir);
-                if (len < l) {
-                    len = l;
-                    a[0] = dir[0];
-                    a[1] = dir[1];
-                    a[2] = dir[2];
+            if (!(__fabs(hit->x) < 0.001f) || !(__fabs(*(f32 *)(g + 0xF68)) < 0.001f)) {
+                *(f32 *)(g + 0xF64) = 0.0f;
+                len = PSVECMag(hit);
+                if (best < len) {
+                    best = len;
+                    v[0].x = hit->x;
+                    v[0].y = hit->y;
+                    v[0].z = hit->z;
                 }
             }
         }
     }
-    if (lbl_80200534 != len) {
+    if (0.0f != best) {
         *(u32 *)(p + 0x134) |= 1;
-        a[6] += a[0];
-        a[7] += a[1];
-        a[8] += a[2];
-        {
-            f32 l = PSVECMag(a + 6);
-            if (lbl_80200534 != l) {
-                l = lbl_80200584 / l;
-                *(f32 *)(p + 0x168) = a[6] * l;
-                *(f32 *)(p + 0x16C) = a[7] * l;
-                *(f32 *)(p + 0x170) = a[8] * l;
-            }
+        dir.x += v[0].x;
+        dir.y += v[0].y;
+        dir.z += v[0].z;
+        len = PSVECMag(&dir);
+        if (0.0f != len) {
+            BtlVec_Scale(&dir, (BtlVec *)(p + 0x168), 1.0f / len);
         }
-        *(f32 *)(p + 0x158) = a[6];
-        *(f32 *)(p + 0x15C) = a[7];
-        *(f32 *)(p + 0x160) = a[8];
-        a[0] = *(f32 *)(p + 0x168) * lbl_802005EC;
-        a[1] = *(f32 *)(p + 0x16C) * lbl_802005EC;
-        a[2] = *(f32 *)(p + 0x170) * lbl_802005EC;
-        *(f32 *)(p + 0x158) += a[0];
-        *(f32 *)(p + 0x15C) += a[1];
-        *(f32 *)(p + 0x160) += a[2];
+        *(f32 *)(p + 0x158) = dir.x;
+        *(f32 *)(p + 0x15C) = dir.y;
+        *(f32 *)(p + 0x160) = dir.z;
+        BtlVec_Scale((BtlVec *)(p + 0x168), &v[0], -2.0f);
+        *(f32 *)(p + 0x158) += v[0].x;
+        *(f32 *)(p + 0x15C) += v[0].y;
+        *(f32 *)(p + 0x160) += v[0].z;
         *(f32 *)(p + 0x158) += *(f32 *)(*(u8 **)(*(u8 **)(*(u8 **)(p + 0x108) + 0x38) + 0x2C4) + 0x50);
         *(f32 *)(p + 0x15C) += *(f32 *)(*(u8 **)(*(u8 **)(*(u8 **)(p + 0x108) + 0x38) + 0x2C4) + 0x60);
         *(f32 *)(p + 0x160) += *(f32 *)(*(u8 **)(*(u8 **)(*(u8 **)(p + 0x108) + 0x38) + 0x2C4) + 0x70);
-        if (!(__fabs(*(f32 *)(p + 0x1FC)) < lbl_802005E0) || !(__fabs(*(f32 *)(p + 0x204)) < lbl_802005E0)) {
-            f32 l;
-            a[3] = *(f32 *)(p + 0x1FC);
-            a[4] = lbl_80200534;
-            a[5] = *(f32 *)(p + 0x204);
-            l = PSVECMag(a + 3);
-            if (lbl_80200534 != l) {
-                l = lbl_80200584 / l;
-                a[3] *= l;
-                a[4] *= l;
-                a[5] *= l;
-            }
-            if (a[3] * *(f32 *)(p + 0x168) + a[4] * *(f32 *)(p + 0x16C) + a[5] * *(f32 *)(p + 0x170) < lbl_802005F0) {
+        if (!(__fabs(*(f32 *)(p + 0x1FC)) < 0.001f) || !(__fabs(*(f32 *)(p + 0x204)) < 0.001f)) {
+            v[1].x = *(f32 *)(p + 0x1FC);
+            v[1].y = 0.0f;
+            v[1].z = *(f32 *)(p + 0x204);
+            BtlVec_Normalize(&v[1]);
+            if (v[1].x * *(f32 *)(p + 0x168) + v[1].y * *(f32 *)(p + 0x16C) + v[1].z * *(f32 *)(p + 0x170) < -0.2f) {
                 *(u32 *)(p + 0x124) |= 0x1000000;
             }
-            *(s32 *)(p + 0x178) = (s16)(fn_80006BA0((f32 *)(p + 0x168)) + 0x8000 - fn_80006BA0(a + 3));
+            *(s32 *)(p + 0x178) = (s16)(fn_80006BA0(p + 0x168) + 0x8000 - fn_80006BA0(&v[1]));
         }
-        fn_800125D4(*(void **)(p + 0x108), a + 6);
+        fn_800125D4(*(void **)(p + 0x108), &dir);
         fn_80012B20(*(void **)(p + 0x108));
         return 1;
     }
