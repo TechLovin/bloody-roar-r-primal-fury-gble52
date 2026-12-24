@@ -938,22 +938,6 @@ static inline void slot_refresh(char *o) {
     fn_80011B38_upd(o, s, m);
 }
 
-static inline void slot_apply_root(char *o) {
-    char *s = *(char **)(o + 0x38);
-    char *m = *(char **)(s + 0xA8);
-    slot_concat(o, s, m);
-}
-
-static inline void slot_rebuild(char *o) {
-    char *s;
-    char *m;
-    **(u32 **)(o + 0x38) &= ~0x1D0;
-    s = *(char **)(o + 0x38);
-    m = *(char **)(s + 0xA8);
-    fn_80010A64(m, s, *(char **)(s + 0xA4) + 0xCC);
-    slot_concat(o, s, m);
-}
-
 static inline f32 tbl_sin(s32 angle) {
     return lbl_801FF46C[((angle + 2) >> 2) & 0x3FFF];
 }
@@ -1033,16 +1017,7 @@ void fn_80011B38(char *o, int angle) {
         *(f32 *)(o + 0xA8) += x - *(f32 *)(m + 0x50);
         *(f32 *)(o + 0xB8) += y - *(f32 *)(m + 0x60);
         *(f32 *)(o + 0xC8) += z - *(f32 *)(m + 0x70);
-        {
-            int i = 0;
-            char *s2;
-            char *m2;
-            **(u32 **)(o + 0x38) &= ~0x1D0;
-            s2 = *(char **)(o + 0x38);
-            m2 = *(char **)(s2 + 0xA8);
-            fn_80010A64(m2, &((ESlot *)s2)[i], *(char **)(s2 + 0xA4) + 0xCC);
-            fn_80011B38_upd(o, s2, m2);
-        }
+        slot_refresh(o);
     } else {
         f32 sn = tbl_sin(-angle);
         f32 cs = tbl_cos(-angle);
@@ -1064,30 +1039,29 @@ void fn_80011B38(char *o, int angle) {
         *(f32 *)(o + 0xA8) += y - *(f32 *)(m + 0x60);
         *(f32 *)(o + 0xB8) += z - *(f32 *)(m + 0x70);
         {
-            int i;
             char *s2;
             char *m2;
+            char *src;
             **(u32 **)(o + 0x38) &= ~0x1D0;
-            for (i = 0; i < 1; i++) {
-                s2 = (char *)&(*(ESlot **)(o + 0x38))[i];
-                m2 = *(char **)(s2 + 0xA8);
-                fn_80010A64(m2, s2, *(char **)(s2 + 0xA4) + 0xCC);
-                fn_80011B38_upd(o, s2, m2);
-            }
+            s2 = *(char **)(o + 0x38);
+            m2 = *(char **)(s2 + 0xA8);
+            src = *(char **)(s2 + 0xA4);
+            fn_80010A64(m2, s2, src + 0xCC);
+            fn_80011B38_upd(o, s2, m2);
         }
     }
 }
 
 void fn_80011F5C(char *o, s32 angle) {
+    char *m2;
+    char *s2;
     V3_8001295C pos;
     f32 sn, cs;
     s32 rev;
     s32 idx;
-    char *m;
-    char *s;
+    char *s = *(char **)(o + 0x38);
+    char *m = *(char **)(s + 0xA8);
 
-    s = *(char **)(o + 0x38);
-    m = *(char **)(s + 0xA8);
     if (!(*(u32 *)s & 0x10)) {
         fn_80010A64(m, s, *(char **)(s + 0xA4) + 0xCC);
         slot_concat(o, s, m);
@@ -1097,8 +1071,6 @@ void fn_80011F5C(char *o, s32 angle) {
     pos.z = *(f32 *)(m + 0x70);
     if (*(u32 *)o & 0x400) {
         f32 rot[3][4];
-        char *root;
-        char *joint;
         idx = ((rev = -angle) + 2) >> 2;
         sn = lbl_801FF46C[idx & 0x3FFF];
         cs = lbl_801FF46C[(idx + 0x1000) & 0x3FFF];
@@ -1115,21 +1087,19 @@ void fn_80011F5C(char *o, s32 angle) {
         rot[2][2] = cs;
         rot[2][3] = 0.0f;
         PSMTXConcat(o + 0x9C, rot, o + 0x9C);
-        s = *(char **)(o + 0x38);
-        root = *(char **)(s + 0xA8);
-        slot_concat(o, s, root);
+        s2 = *(char **)(o + 0x38);
+        m2 = *(char **)(s2 + 0xA8);
+        slot_concat(o, s2, m2);
         *(f32 *)(o + 0xA8) += pos.x - *(f32 *)(m + 0x50);
         *(f32 *)(o + 0xB8) += pos.y - *(f32 *)(m + 0x60);
         *(f32 *)(o + 0xC8) += pos.z - *(f32 *)(m + 0x70);
         **(u32 **)(o + 0x38) &= ~0x1D0;
-        s = *(char **)(o + 0x38);
-        joint = *(char **)(s + 0xA8);
-        fn_80010A64(joint, s, *(char **)(s + 0xA4) + 0xCC);
-        slot_concat(o, s, joint);
+        s2 = *(char **)(o + 0x38);
+        m2 = *(char **)(s2 + 0xA8);
+        fn_80010A64(m2, s2, *(char **)(s2 + 0xA4) + 0xCC);
+        slot_concat(o, s2, m2);
     } else {
         f32 rot[3][4];
-        char *root;
-        char *joint;
         idx = ((rev = -angle) + 2) >> 2;
         sn = lbl_801FF46C[idx & 0x3FFF];
         cs = lbl_801FF46C[(idx + 0x1000) & 0x3FFF];
@@ -1146,17 +1116,17 @@ void fn_80011F5C(char *o, s32 angle) {
         rot[2][2] = cs;
         rot[2][3] = 0.0f;
         PSMTXConcat(o + 0x9C, rot, o + 0x9C);
-        s = *(char **)(o + 0x38);
-        root = *(char **)(s + 0xA8);
-        slot_concat(o, s, root);
+        s2 = *(char **)(o + 0x38);
+        m2 = *(char **)(s2 + 0xA8);
+        slot_concat(o, s2, m2);
         *(f32 *)(o + 0xC8) += pos.x - *(f32 *)(m + 0x50);
         *(f32 *)(o + 0xA8) += pos.y - *(f32 *)(m + 0x60);
         *(f32 *)(o + 0xB8) += pos.z - *(f32 *)(m + 0x70);
         **(u32 **)(o + 0x38) &= ~0x1D0;
-        s = *(char **)(o + 0x38);
-        joint = *(char **)(s + 0xA8);
-        fn_80010A64(joint, s, *(char **)(s + 0xA4) + 0xCC);
-        slot_concat(o, s, joint);
+        s2 = *(char **)(o + 0x38);
+        m2 = *(char **)(s2 + 0xA8);
+        fn_80010A64(m2, s2, *(char **)(s2 + 0xA4) + 0xCC);
+        slot_concat(o, s2, m2);
     }
 }
 
