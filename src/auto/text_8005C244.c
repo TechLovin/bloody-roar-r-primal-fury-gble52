@@ -169,6 +169,7 @@ static inline s32 placeSlots(O65 **items, s32 sel, Lbl80178CE8 *tbl) {
             o->f4 |= 0x10000;
         }
     }
+    return 0;
 }
 
 extern s16 lbl_801AA188[];
