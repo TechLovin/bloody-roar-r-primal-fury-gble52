@@ -2033,6 +2033,41 @@ u32 *fn_800D80D4(u8 *arg0, u8 *arg1, u32 *arg2) {
     return arg2;
 }
 
+typedef struct D8Eye { u8 pad0[0xC]; D4Vec pos; } D8Eye;
+typedef struct D8Camera { u8 pad0[0x24]; D8Eye *eye; D8Eye *interest; u8 pad2C[0x28]; f32 mtx[3][4]; } D8Camera;
+typedef struct D8Trail {
+    u8 pad0[0x38];
+    D4Vec pos; u8 pad44[8];
+    u8 color0[4]; u8 color1[4];
+    u8 pad54[0xC];
+    s32 *unk60; s32 pad64; f32 unk68; f32 unk6C; s32 pad70; s32 unk74;
+} D8Trail;
+typedef struct D8Bolt {
+    u8 pad0[0x14];
+    s32 unk14; f32 unk18; f32 unk1C; u8 pad20[0xC];
+    s16 unk2C; s32 unk30; f32 unk34; f32 unk38; f32 unk3C; u8 pad40[0x40];
+    f32 unk80; s16 unk84; s16 unk86; s16 pad88; s16 unk8A; s16 unk8C;
+} D8Bolt;
+
+static inline void d8_vec_sub(D4Vec *a, D4Vec *b, D4Vec *out) {
+    out->x = a->x - b->x;
+    out->y = a->y - b->y;
+    out->z = a->z - b->z;
+}
+
+static inline void d8_vec_scale(D4Vec *in, D4Vec *out, f32 s) {
+    out->x = in->x * s;
+    out->y = in->y * s;
+    out->z = in->z * s;
+}
+
+static inline void d8_vec_normalize(D4Vec *in, D4Vec *out) {
+    f32 len = PSVECMag(in);
+    if (0.0f != len) {
+        d8_vec_scale(in, out, 1.0f / len);
+    }
+}
+
 u32 *fn_800D8660(u8 *arg0, u8 *arg1, u32 *arg2) {
     return arg2;
 }
