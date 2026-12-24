@@ -1789,8 +1789,9 @@ static inline u32 getBit(BitReader *r) {
     } else {
         value = r->cache;
     }
-    result = (value >> bit) & 1;
+    result = value >> bit;
     r->bits = bit - 1;
+    result &= 1;
     return result;
 }
 
