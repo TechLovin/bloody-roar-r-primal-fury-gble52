@@ -2206,6 +2206,7 @@ static inline s32 loadOptions(void) {
     cp8003F018(0x12, &lbl_801AC6B0[0x1F], &lbl_801AC724[0x1F]);
     cp8003F018(0x12, &lbl_801AC6B0[0x28], &lbl_801AC724[0x28]);
     cp8003F018(0x12, &lbl_801AC6B0[0x31], &lbl_801AC724[0x31]);
+    return 0;
 }
 
 #pragma push
