@@ -4425,17 +4425,18 @@ extern u8 lbl_8017B400[];
 #define GXColor4u8_(R, G, B, A) do { u8 _r, _g, _b, _a; _a = (A); _b = (B); _g = (G); _r = (R); \
     GXWGFifoF.u8 = _r; GXWGFifoF.u8 = _g; GXWGFifoF.u8 = _b; GXWGFifoF.u8 = _a; } while (0)
 f32 fn_800090CC(int c, int *col, void *o, f32 x, f32 y) {
+    u8 *g;
+    int i = 0;
     u8 *cp = (u8 *)col;
     f32 *of = (f32 *)o;
-    int i;
-    u8 *g;
+    int idx;
     s32 pad[4];
     if (c >= '0' && c <= '9') {
-        i = c - '0';
+        idx = c - '0';
     } else if (c >= 'A' && c <= 'Z') {
-        i = c - 'A' + 10;
+        idx = c - 'A' + 10;
     } else if (c >= 'a' && c <= 'z') {
-        i = c - 'a' + 10;
+        idx = c - 'a' + 10;
     } else {
         switch (c) {
         case '.':
@@ -4450,20 +4451,20 @@ f32 fn_800090CC(int c, int *col, void *o, f32 x, f32 y) {
             GXPosition2f32_(0.45 * of[5] + x, 0.6 * of[6] + y);
             GXColor4u8_(cp[0], cp[1], cp[2], cp[3]);
             return of[5];
-        case '-': i = 0x24; break;
-        case '<': i = 0x25; break;
-        case '=': i = 0x26; break;
-        case '>': i = 0x27; break;
-        case '/': i = 0x28; break;
-        case '(': i = 0x29; break;
-        case ')': i = 0x2A; break;
-        case ',': i = 0x2B; break;
-        case '?': i = 0x2C; break;
-        case '+': i = 0x2D; break;
-        case '$': i = 0x2E; break;
-        case '*': i = 0x2F; break;
-        case '[': i = 0x30; break;
-        case '~': i = 0x31; break;
+        case '-': idx = 0x24; break;
+        case '<': idx = 0x25; break;
+        case '=': idx = 0x26; break;
+        case '>': idx = 0x27; break;
+        case '/': idx = 0x28; break;
+        case '(': idx = 0x29; break;
+        case ')': idx = 0x2A; break;
+        case ',': idx = 0x2B; break;
+        case '?': idx = 0x2C; break;
+        case '+': idx = 0x2D; break;
+        case '$': idx = 0x2E; break;
+        case '*': idx = 0x2F; break;
+        case '[': idx = 0x30; break;
+        case '~': idx = 0x31; break;
         case '%': case '&': case '\'':
         case ';': case '@': case '\\': case ']': case '^': case '_': case '`':
         case '{': case '|': case '}':
@@ -4472,8 +4473,7 @@ f32 fn_800090CC(int c, int *col, void *o, f32 x, f32 y) {
         default: return of[5];
         }
     }
-    g = lbl_8017B400 + i * 13;
-    i = 0;
+    g = lbl_8017B400 + idx * 13;
     while (i < 0x29 && g[i] != 0xFF) {
         u8 a = g[i++];
         u8 b = g[i++];
@@ -37600,8 +37600,7 @@ static inline void mainResume(u8 *g, s32 *state) {
         break;
     }
 }
-#pragma inline_depth(1)
-#pragma auto_inline off
+#pragma inline_depth(0)
 void main(void) {
     s32 *state;
     u8 *g;
