@@ -136,20 +136,13 @@ s32 HSD_VISetUserPostRetraceCallback(s32 arg0) {
 }
 
 void HSD_VIPreRetraceCB(void *arg0) {
-    HSD_VIInfo *info;
-    s32 next;
     s32 idx;
     s32 flush = 0;
     s32 renew = 0;
 
-    next = HSD_VISearchXFBByStatus(&HSD_VIData, 6);
-    if (next != -1) {
-        info = (HSD_VIInfo *)((u8 *)&HSD_VIData + next * 0x60);
-        VISetNextFrameBuffer((s32)info->xfb[0].buffer);
-        if (HSD_VIData.xfb[next].vi_all.chg_flag) {
-            VIConfigure(&info->xfb[0].vi_all.vi.rmode);
-            VISetBlack(info->xfb[0].vi_all.vi.black);
-        }
+    idx = HSD_VISearchXFBByStatus(&HSD_VIData, 6);
+    if (idx != -1) {
+        HSD_VISetXFBConfigure(idx);
         flush = 1;
         renew = 1;
     } else if (HSD_VIData.nb_xfb == 1 && HSD_VIData.efb.status == 1) {
