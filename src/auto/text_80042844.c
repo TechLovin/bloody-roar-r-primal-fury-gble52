@@ -1482,7 +1482,9 @@ static inline s32 camCheckJoint(CamModel *model, s32 idx) {
 }
 
 static inline CamJoint *camGetJoint(CamModel *model, s32 idx) {
-    return (CamJoint *)((u8 *)model->joints + idx * sizeof(CamJoint));
+    CamJoint *joint = model->joints;
+    joint += idx;
+    return joint;
 }
 
 static inline f32 *camJointMtx(CamJoint *joint) {
@@ -1527,17 +1529,15 @@ void fn_80045ED8(f32 *out, CamTarget *a, s32 ia, s32 ib, s32 flag) {
     b = a->other;
     if (a != NULL && ia >= 0) {
         CamModel *model = a->model;
-        CamJoint *joint;
-        ra = camCheckJoint(model, ia);
-        joint = &model->joints[ra];
-        ma = joint->jobj->mtx;
+        ia = camCheckJoint(model, ia);
+        ma = camJointMtx(camGetJoint(model, ia));
+        ra = ia;
     }
     if (b != NULL && ib >= 0) {
         CamModel *model = b->model;
-        CamJoint *joint;
-        rb = camCheckJoint(model, ib);
-        joint = &model->joints[rb];
-        mb = joint->jobj->mtx;
+        ib = camCheckJoint(model, ib);
+        mb = camJointMtx(camGetJoint(model, ib));
+        rb = ib;
     }
     if (ra >= 0 && rb >= 0) {
         out[3] = 0.5f * (ma[3] - mb[3]) + mb[3];
