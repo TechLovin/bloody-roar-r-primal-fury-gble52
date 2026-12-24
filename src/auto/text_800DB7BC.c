@@ -388,6 +388,16 @@ void fn_800C9E4C(void *arg0, S9E4C *arg1, s32 arg2, s32 arg3);
 void fn_800C9F8C(s32 a0, s32 arg1, s32 arg2, s32 arg3);
 void fn_800CA0D8(char *a, char *b, f32 *c);
 extern void GXPeekZ(u16, u16, u32 *);
+
+/* sine table lookups, 0x10000 = one turn */
+static inline f32 tblSin(s32 ang) {
+    return lbl_801FF46C[((ang + 2) >> 2) & 0x3FFF];
+}
+
+static inline f32 tblCos(s32 ang) {
+    return lbl_801FF46C[(((ang + 2) >> 2) + 0x1000) & 0x3FFF];
+}
+
 s32 fn_800CA2F4(char *p, f32 *c, u32 arg2);
 extern void *fn_800E2AB0();
 extern void *fn_800DD4D4(void *, s32, s32, s32, s32, s32);
@@ -1515,13 +1525,13 @@ void fn_800DE42C(O_DE148 *o) {
                 a0 = n0->a * o->alpha;
                 a1 = n1->a * o->alpha;
             }
-            GXPosition3f32(pp0[0], pp0[1], pp0[2]);
+            GXPosition3f32(p0[0], pp0[1], pp0[2]);
             GXColor4u8(n0->r, n0->g, n0->b, a0);
-            GXProject(p0[0], pp0[1], pp0[2], view, proj, vp, &sx, &sy, &sz);
+            GXProject(pp0[0], pp0[1], pp0[2], view, proj, vp, &sx, &sy, &sz);
             GXTexCoord2f32(sx / 640.0f, sy / 480.0f);
-            GXPosition3f32(pp1[0], pp1[1], pp1[2]);
+            GXPosition3f32(p1[0], pp1[1], pp1[2]);
             GXColor4u8(n1->r, n1->g, n1->b, a1);
-            GXProject(p1[0], pp1[1], pp1[2], view, proj, vp, &sx, &sy, &sz);
+            GXProject(pp1[0], pp1[1], pp1[2], view, proj, vp, &sx, &sy, &sz);
             GXTexCoord2f32(sx / 640.0f, sy / 480.0f);
             idx = (idx + 1) % o->mod;
         }
