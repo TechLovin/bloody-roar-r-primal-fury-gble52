@@ -100,7 +100,8 @@ s32 HSD_TExpGetType(s32 *arg0) {
 }
 
 void HSD_TExpRef(s32 *arg0, u8 arg1) {
-    switch (HSD_TExpGetType(arg0)) {
+    s32 kind = HSD_TExpGetType(arg0);
+    switch (kind) {
     case 1:
         if (arg1 == 1) {
             arg0[2] = arg0[2] + 1;
@@ -597,12 +598,10 @@ void HSD_TExpColorIn(s32 *arg0, s32 a1, s32 a2, s32 a3, s32 a4, s32 a5, s32 a6, 
 }
 
 void HSD_TExpAlphaInSub(s32 *base, s32 type, s32 ptrv, s32 idx) {
-    u8 *tab = (u8 *)lbl_801A77C8;
     Owner8015 *o = (Owner8015 *)base;
     s32 *ptr = (s32 *)ptrv;
     Slot8015 old = o->slots[idx];
-    s32 v;
-    s32 ok;
+    u8 v;
 
     o->slots[idx].type = type;
     o->slots[idx].ptr = ptr;
@@ -629,8 +628,8 @@ void HSD_TExpAlphaInSub(s32 *base, s32 type, s32 ptrv, s32 idx) {
         }
         if (o->sel == 0xFF) {
             o->sel = v;
-        } else if (o->sel != (u8)v) {
-            __assert(&lbl_801FF370, 0x2EE, tab + 0x17C);
+        } else {
+            (o->sel == v) ? ((void)0) : __assert(&lbl_801FF370, 0x2EE, "tev->kasel == ksel");
         }
         o->slots[idx].kind = 6;
         break;
@@ -643,42 +642,22 @@ void HSD_TExpAlphaInSub(s32 *base, s32 type, s32 ptrv, s32 idx) {
             o->slots[idx].state = 7;
             break;
         case 1:
-            if (type != 5) {
-                __assert(&lbl_801FF370, 0x305, tab + 0x190);
-            }
-            ok = 1;
-            if (idx != 3 && ((u8 *)ptr)[0x1A] == 0) {
-                ok = 0;
-            }
-            if (ok == 0) {
-                __assert(&lbl_801FF370, 0x306, tab + 0x1A0);
-            }
+            (type == 5) ? ((void)0) : __assert(&lbl_801FF370, 0x305, "sel == HSD_TE_A");
+            (idx == 3 || ((u8 *)ptr)[0x1A]) ? ((void)0) : __assert(&lbl_801FF370, 0x306, "idx == 3 || exp->tev.a_clamp");
             HSD_TExpRef(o->slots[idx].ptr, o->slots[idx].type);
             break;
         case 4:
-            ok = 1;
-            if (type != 5 && type != 6) {
-                ok = 0;
-            }
-            if (ok == 0) {
-                __assert(&lbl_801FF370, 0x30A, tab + 0x1C0);
-            }
-            if (((u8 *)ptr)[0xC] != 6) {
-                __assert(&lbl_801FF370, 0x30B, tab + 0x1E4);
-            }
+            (type == 5 || type == 6) ? ((void)0) : __assert(&lbl_801FF370, 0x30A, "sel == HSD_TE_A || sel == HSD_TE_X");
+            (((u8 *)ptr)[0xC] == 6) ? ((void)0) : __assert(&lbl_801FF370, 0x30B, "exp->cnst.comp == HSD_TE_X");
             o->slots[idx].type = 6;
             HSD_TExpRef(o->slots[idx].ptr, o->slots[idx].type);
             break;
         case 2:
-            if (type != 5) {
-                __assert(&lbl_801FF370, 0x310, tab + 0x190);
-            }
+            (type == 5) ? ((void)0) : __assert(&lbl_801FF370, 0x310, "sel == HSD_TE_A");
             o->slots[idx].state = 4;
             break;
         case 3:
-            if (type != 5) {
-                __assert(&lbl_801FF370, 0x314, tab + 0x190);
-            }
+            (type == 5) ? ((void)0) : __assert(&lbl_801FF370, 0x314, "sel == HSD_TE_A");
             o->slots[idx].state = 5;
             break;
         default:
