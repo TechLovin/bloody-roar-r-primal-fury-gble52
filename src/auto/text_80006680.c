@@ -1,6 +1,11 @@
 /* Functions from 0x80006680 to 0x800EBFE8, found by decomp-toolkit. */
 #include "common.h"
 
+typedef struct G8003 {
+    s32 e[5][0x34];
+    s32 t[16];
+} G8003;
+
 typedef struct Slot8004 {
     u32 flags;
     s16 a;
@@ -26446,9 +26451,9 @@ void fn_8003AA6C(u8 *arg0) {
     extern void fn_800415A8(void *);
     extern void fn_800415C4(void *);
     s32 pad[4];
-    s16 *h = (s16 *)arg0;
-    h[0x36C / 2] = 0;
-    h[0x36E / 2] = 0;
+    u8 *p = arg0;
+    *(s16 *)(arg0 + 0x36C) = 0;
+    *(s16 *)(p + 0x36E) = 0;
     *(s16 *)(arg0 + 0x370) = 0;
     *(s16 *)(arg0 + 0x372) = 0;
     *(s16 *)(arg0 + 0x374) = 0;
@@ -27514,15 +27519,13 @@ void *fn_8003CD00(void *arg, s32 arg1) {
     extern void *memset(void *, int, u32);
     extern s32 lbl_801FE110;
     u8 sp10[0x100];
-    s32 a1 = arg1;
     u8 *r31;
     u8 *r30;
-    s16 *arg0 = arg;
-    fn_80036D40(sp10, 1, arg0[5], 0, 0, &lbl_801FE110);
-    if (arg0[5] == 0) {
+    fn_80036D40(sp10, 1, *(s16 *)((u8 *)arg + 0xA), 0, 0, &lbl_801FE110);
+    if (*(s16 *)((u8 *)arg + 0xA) == 0) {
         return NULL;
     }
-    switch (arg0[2]) {
+    switch (*(s16 *)((u8 *)arg + 4)) {
     case 0:
         fn_8000F094(0x04002000);
         break;
@@ -27543,9 +27546,9 @@ void *fn_8003CD00(void *arg, s32 arg1) {
     }
     r31 = *(u8 **)(*(u8 **)(r30 + 0x18) + 0x50);
     memset(r31, 0, 0x82C);
-    ((u8 **)((u8 *)&lbl_801AAFF8 + 0x668))[arg0[2]] = r31;
-    *(u8 **)((u8 *)arg0 + 0x28) = r31;
-    fn_8003CC08(r31, arg0, r30, a1);
+    ((u8 **)((u8 *)&lbl_801AAFF8 + 0x668))[*(s16 *)((u8 *)arg + 4)] = r31;
+    *(u8 **)((u8 *)arg + 0x28) = r31;
+    fn_8003CC08(r31, arg, r30, arg1);
     return r30;
 }
 
@@ -29125,7 +29128,7 @@ void fn_8004082C(void *arg) {
     u8 *p;
     s16 *q;
     s32 i;
-    s16 *e;
+    u8 *e;
 
     if (g[0x10] == 0) {
         g[0x10] = 2;
@@ -29144,8 +29147,8 @@ void fn_8004082C(void *arg) {
             *(s16 *)(p + 0xB0) = 9;
             *(s16 *)(p + 0xB2) = 4;
         } else {
-            e = t + ((u32)i % 7);
-            *(s16 *)(p + 0xB0) = e[8];
+            e = (u8 *)t + ((u32)i % 7) * 2;
+            *(s16 *)(p + 0xB0) = *(s16 *)(e + 0x10);
             *(s16 *)(p + 0xB2) = *q;
         }
         p += 0xC;
@@ -37449,9 +37452,9 @@ void main(void) {
 }
 #pragma inline_depth(smart)
 void fn_8005AB14(Fn8005AB14Obj *arg0) {
-    s16 b = 3;
-    s16 a = 0x64;
-    s16 c = 2;
+    s32 b = 3;
+    s32 a = 0x64;
+    s32 c = 2;
     arg0->unk0 = 0;
     arg0->unk1 = 0;
     arg0->unk2 = 0;
@@ -39015,9 +39018,11 @@ s32 fn_80060B00(SelMenuA *a, SelMenuB *b, void *c) {
     if (a != NULL) {
         SelInner *p = (SelInner *)&a->items[0];
         ColorItem **list = &p->items[10];
-        s32 start = *(s16 *)(tbl + a->page * 4 + 0xD34);
-        s32 end = *(s16 *)(tbl + a->page * 4 + 0xD36);
-        if (a->page == 0) {
+        s32 pg = a->page;
+        s32 start, end;
+        start = *(s16 *)(tbl + pg * 4 + 0xD34);
+        end = *(s16 *)(tbl + pg * 4 + 0xD36);
+        if (pg == 0) {
             list = p->items;
         }
         for (j = start; j < end; j++) {
@@ -65235,25 +65240,21 @@ s32 fn_800BE570(s32 arg0, s32 arg1, s32 arg2) {
     extern s32 lbl_801FF7D4;
     extern s32 lbl_801FF7E8;
     extern s32 lbl_801FF7F8;
-    s32 var_r24;
-    s32 var_r25;
     s32 *temp_r26;
     u32 *temp_r27;
-    s32 *temp_r28;
-    s32 *temp_r29;
+    s32 var_r24;
+    s32 var_r25;
     s32 var_r3;
     u8 *temp_r30;
 
     temp_r30 = lbl_801C62B8 + arg0 * 0x14;
-    temp_r29 = &lbl_801FF7D4 + arg0;
-    temp_r28 = &lbl_801FF7E8 + arg0;
+    var_r24 = 0x7FFFFFFF;
     temp_r27 = &lbl_801FF7C8 + arg0;
     temp_r26 = &lbl_801FF7F8 + arg0;
-    var_r24 = 0x7FFFFFFF;
     var_r25 = 1;
     do {
         if (var_r25 != 0) {
-            var_r3 = fn_801115F4(arg0, arg1, arg2 * *temp_r29, temp_r30, 0);
+            var_r3 = fn_801115F4(arg0, arg1, arg2 * *(&lbl_801FF7D4 + arg0), temp_r30, 0);
         } else {
             var_r3 = fn_8010D228(arg0);
         }
@@ -65265,7 +65266,7 @@ s32 fn_800BE570(s32 arg0, s32 arg1, s32 arg2) {
                 var_r25 = 0;
             } else {
                 var_r24 = 0;
-                *temp_r28 = *(s32 *)(temp_r30 + 4);
+                *(&lbl_801FF7E8 + arg0) = *(s32 *)(temp_r30 + 4);
                 *temp_r27 |= 4;
             }
             *temp_r26 = 0;
@@ -65275,13 +65276,10 @@ s32 fn_800BE570(s32 arg0, s32 arg1, s32 arg2) {
             break;
         case -5:
             *temp_r27 |= 0x10;
-            *temp_r26 = 1;
-            var_r24 = 0;
-            break;
+        default:
         case -3:
         case -12:
         case -128:
-        default:
             *temp_r26 = 1;
             var_r24 = 0;
             break;
