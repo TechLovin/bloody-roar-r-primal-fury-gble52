@@ -1334,14 +1334,12 @@ static inline void releaseCardTextures(void) {
     }
 }
 
-#pragma auto_inline on
 void fn_800BF718(void) {
     s32 i;
     for (i = 2; i < 4; i++) {
         fn_800C52D8(&cardTextures[i], i);
     }
 }
-#pragma auto_inline off
 
 int fn_800BF774(s32 arg0) {
     extern char lbl_801A8760[];
