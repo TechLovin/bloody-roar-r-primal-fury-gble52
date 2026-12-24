@@ -22044,40 +22044,36 @@ s32 fn_8002EE2C(EE2CCtx *arg0, s32 arg1) {
     char *tbl = lbl_8017E350;
     EE2CEnt *o;
     s32 i;
+    s32 k;
     s32 v;
-    s32 *x;
-    f32 *y;
 
     arg0->a->fDC = ((s32 *)(tbl + 0x4C))[arg1];
     arg0->b->fDC = ((s32 *)(tbl + 0x98))[arg0->fF4];
     arg0->c->fDC = ((s32 *)(tbl + 0x88))[arg1];
     o = arg0->d;
     o->fDC = (s32)fn_8002EA9C(arg0, arg1);
-    x = t->x;
-    y = t->y;
     for (i = 0; i < 0x17; i++) {
         s32 idx = arg0->start + i;
         if (idx > 0x2C) {
             idx -= 0x2D;
         }
-        o = arg0->list[i];
-        o->f4C = (o->f64 * i - o->f64) << 16;
-        o->f5C = 0;
-        o->f60 = x[i];
-        o->fF0 = 1.0f;
-        o->fF4 = y[i];
-        o->fE0 = t->col[idx].r;
-        o->fE8 = t->col[idx].g;
-        o->fE9 = t->col[idx].b;
-        o->fEA = t->col[idx].a;
-        o->f38 = 0x32;
-        o->f28 = 0x32;
-        o->flags8 |= 0x14;
-        o->f1C = 0x32;
-        if (o->fE9 == 0xFF) {
-            o->flags4 |= 0x10000;
+        arg0->list[i]->f4C = (arg0->list[i]->f64 * i - arg0->list[i]->f64) << 16;
+        arg0->list[i]->f5C = 0;
+        arg0->list[i]->f60 = t->x[i];
+        arg0->list[i]->fF0 = 1.0f;
+        arg0->list[i]->fF4 = t->y[i];
+        arg0->list[i]->fE0 = t->col[idx].r;
+        arg0->list[i]->fE8 = t->col[idx].g;
+        arg0->list[i]->fE9 = t->col[idx].b;
+        arg0->list[i]->fEA = t->col[idx].a;
+        arg0->list[i]->f38 = 0x32;
+        arg0->list[i]->f28 = 0x32;
+        arg0->list[i]->flags8 |= 0x14;
+        arg0->list[i]->f1C = 0x32;
+        if (arg0->list[i]->fE9 == 0xFF) {
+            arg0->list[i]->flags4 |= 0x10000;
         } else {
-            o->flags4 &= ~0x10000;
+            arg0->list[i]->flags4 &= ~0x10000;
         }
     }
     o = arg0->g;
@@ -22087,11 +22083,11 @@ s32 fn_8002EE2C(EE2CCtx *arg0, s32 arg1) {
     o = arg0->i;
     v = o->f64 * 2;
     o->f4C = (v + v / 2 + o->f64 + 0x20) << 16;
-    for (i = 0; i < 3; i++) {
+    for (k = 0; k < 3; k++) {
         s32 w;
-        o = arg0->j[i];
-        w = (i == arg0->fF8) ? -1 : -0xE0;
-        v = o->f64 * i;
+        o = arg0->j[k];
+        w = (k == arg0->fF8) ? -1 : -0xE0;
+        v = o->f64 * k;
         o->f4C = (v + v / 2 + o->f64 + 0x20) << 16;
         o->f60 = w;
         o->f28 = 0x32;
@@ -30427,7 +30423,6 @@ void fn_800430E8(s32 arg0) {
         fn_80103B34((void *)(arg0 + 0xA4), sp8C, (void *)(arg0 + 0xA4));
     }
 }
-#pragma opt_common_subs reset
 void fn_80043614(f32 *out, f32 *a, f32 *b, s32 t0, s32 t1, s32 mode, s32 t)
 {
     f32 u;
@@ -51779,15 +51774,15 @@ void fn_8009483C(u8 *arg0) {
     }
     if (*(u32 *)(obj + 0xAC) != 0 && *(s16 *)(obj + 0xC4) != 0) {
         u8 *t = (u8 *)fn_8016317C(0);
-        u8 *q = *(u8 **)(obj + 0xAC);
+        struct EObj *q = *(struct EObj **)(obj + 0xAC);
         u8 *r = *(u8 **)(t + 0x2C);
-        if (q == NULL) {
+        if (!q) {
             fn_801615F4(&lbl_801FEAF8, 0x476, &lbl_801FEB00);
         }
-        fn_80094694((struct EObj *)q);
-        *(f32 *)(r + 0x14) = *(f32 *)(q + 0x50);
-        *(f32 *)(r + 0x18) = *(f32 *)(q + 0x60);
-        *(f32 *)(r + 0x1C) = *(f32 *)(q + 0x70);
+        fn_80094694(q);
+        *(f32 *)(r + 0x14) = *(f32 *)((u8 *)q + 0x50);
+        *(f32 *)(r + 0x18) = *(f32 *)((u8 *)q + 0x60);
+        *(f32 *)(r + 0x1C) = *(f32 *)((u8 *)q + 0x70);
     }
 }
 #pragma dont_inline reset
@@ -52403,8 +52398,8 @@ s32 fn_80095E40(u32 arg0) {
     }
     fn_80007420(0);
     fn_8000709C();
-    fn_8002354C(*&lbl_801AA188[0x32 / 2], lbl_801AA188[0x36 / 2], lbl_801AA188[0x3E / 2], lbl_801AA188[0x38 / 2], lbl_801AA188[0x40 / 2], 2);
-    *(s32 *)((u8 *)&lbl_801AAFF8 + 0x44) = *(s16 *)((u8 *)lbl_801AA188 + 0x32);
+    fn_8002354C(lbl_801AA188[0x32 / 2], lbl_801AA188[0x36 / 2], lbl_801AA188[0x3E / 2], lbl_801AA188[0x38 / 2], lbl_801AA188[0x40 / 2], 2);
+    *(s32 *)((u8 *)&lbl_801AAFF8 + 0x44) = lbl_801AA188[0x32 / 2];
     fn_8002FBC8(0);
     fn_8003CE54(0, lbl_801AA188[0x4E / 2], lbl_801AA188[0x36 / 2], lbl_801AA188[0x3E / 2], lbl_801AA188[0xC / 2], lbl_801AA188[0x46 / 2], 0);
     fn_8003CE54(1, lbl_801AA188[0x50 / 2], lbl_801AA188[0x38 / 2], lbl_801AA188[0x40 / 2], lbl_801AA188[0xE / 2], lbl_801AA188[0x48 / 2], 0);
