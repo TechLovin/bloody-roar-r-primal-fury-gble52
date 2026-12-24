@@ -481,6 +481,36 @@ s32 fn_8000BB90(void) {
     return 0;
 }
 
+/* Loads the file `name` into `buf` and returns `buf` (shared by the allocating loaders below). */
+static inline s32 loadFileTo(s32 name, s32 buf) {
+    extern void fn_8000B310(const char *, ...);
+    extern u32 fn_8000B9A4(s32, s32);
+    extern u32 fn_8000C844(s32, s32);
+    extern u32 fn_8000CEC0(s32, s32);
+    extern u32 fn_8000E5AC(s32, s32);
+    extern char lbl_8017BA34[];
+    extern s16 lbl_801FF4A0;
+
+    if (fn_8000E5AC(name, buf) != 0) {
+        return buf;
+    }
+    if (fn_8000CEC0(name, buf) != 0) {
+        return buf;
+    }
+    switch (lbl_801FF4A0) {
+    case 0:
+        fn_8000B9A4(name, buf);
+        break;
+    case 1:
+        fn_8000C844(name, buf);
+        break;
+    default:
+        fn_8000B310(lbl_8017BA34);
+        break;
+    }
+    return buf;
+}
+
 s32 fn_8000BB98(s32 arg0) {
     extern s32 fn_80007870(void *, s32);
     extern void fn_8000B310(const char *, ...);
@@ -580,42 +610,21 @@ s32 fn_8000BC78(s32 arg0) {
 }
 
 s32 fn_8000BD58(s32 arg0) {
-    extern void fn_8000B310(const char *, ...);
-    extern void fn_8000B9A4(s32, s32);
     extern s32 fn_8000C010();
     extern s32 fn_8000C13C();
-    extern void fn_8000C844(s32, s32);
-    extern u32 fn_8000CEC0(s32, s32);
-    extern u32 fn_8000E5AC(s32, s32);
-    extern char lbl_8017BA34[];
-    extern s16 lbl_801FF4A0;
-    s32 temp_r3;
+    s32 size;
+    s32 buf;
 
-    if (fn_8000C010() == 0) {
+    size = fn_8000C010();
+    if (size == 0) {
         return 0;
     }
-    temp_r3 = fn_8000C13C();
-    if (temp_r3 == 0) {
+    buf = fn_8000C13C();
+    if (buf == 0) {
         return 0;
     }
-    if (fn_8000E5AC(arg0, temp_r3) != 0U) {
-        return temp_r3;
-    }
-    if (fn_8000CEC0(arg0, temp_r3) != 0U) {
-        return temp_r3;
-    }
-    switch (lbl_801FF4A0) {
-    case 0:
-        fn_8000B9A4(arg0, temp_r3);
-        break;
-    case 1:
-        fn_8000C844(arg0, temp_r3);
-        break;
-    default:
-        fn_8000B310(lbl_8017BA34);
-        break;
-    }
-    return temp_r3;
+    size = fn_8000B8F8(arg0, buf);
+    return buf;
 }
 
 s32 fn_8000BE30(char *arg0) {
