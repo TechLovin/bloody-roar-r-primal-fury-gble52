@@ -472,6 +472,10 @@ static inline void getJointPos(char *obj, s32 idx, F2V *v) {
     v->z = m[2][3];
 }
 
+static inline f32 getJointY(char *obj, s32 idx) {
+    return *(f32 *)((*(Joint **)(obj + 0x38))[idx].jobj + 0x60);
+}
+
 static inline void sendEvent(char *p, s32 arg) {
     u8 *work = lbl_801A8D78;
     *(s32 *)(work + 0x60) = 12;
@@ -488,7 +492,6 @@ s32 fn_8001B978(char *p) {
     s32 was;
     s32 ok = 3;
     u32 old0;
-    F2V *pos;
     f32 best;
     f32 out;
     F2V v;
@@ -511,10 +514,7 @@ s32 fn_8001B978(char *p) {
     } else {
         best = out;
     }
-    pos = (F2V *)(p + 0x17C);
-    v.x = pos->x;
-    v.y = pos->y;
-    v.z = pos->z;
+    getObjPos(p, &v);
     v.y += 10.0;
     res = fn_800474AC(&v, &out, 1);
     if (!(res & 1)) {
