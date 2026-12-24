@@ -272,15 +272,14 @@ void fn_800415EC(CmdPlayer *p, int arg1) {
     }
 }
 
-extern char lbl_8017F380[], lbl_8017F398[], lbl_8017F3B0[];
 void fn_80041C20(char *arg0) {
-    fn_80008924(lbl_8017F380, *(s32 *)(arg0 + 0x500), *(s16 *)(arg0 + 0x504), *(s16 *)(arg0 + 0x506));
+    fn_80008924("SPATK(%04X,%02X,%d)\n", *(s32 *)(arg0 + 0x500), *(s16 *)(arg0 + 0x504), *(s16 *)(arg0 + 0x506));
 }
 
 void fn_80041C5C(char *arg0) {
-    fn_80008924(lbl_8017F398, *(s32 *)(arg0 + 0x7E8), *(s16 *)(arg0 + 0x7EC), *(s16 *)(arg0 + 0x7EE));
+    fn_80008924("JPATK(%04X,%02X,%d)\n", *(s32 *)(arg0 + 0x7E8), *(s16 *)(arg0 + 0x7EC), *(s16 *)(arg0 + 0x7EE));
 }
 
 void fn_80041C98(char *arg0) {
-    fn_80008924(lbl_8017F3B0, *(s32 *)(arg0 + 0x7D8), *(s16 *)(arg0 + 0x7DC), *(s16 *)(arg0 + 0x7DE), *(s32 *)(arg0 + 0x2B0));
+    fn_80008924("THROW(%04X,%02X,%d) CNT%x\n", *(s32 *)(arg0 + 0x7D8), *(s16 *)(arg0 + 0x7DC), *(s16 *)(arg0 + 0x7DE), *(s32 *)(arg0 + 0x2B0));
 }
