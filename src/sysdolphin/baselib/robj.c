@@ -323,40 +323,32 @@ void HSD_RObjAddAnimAll(N801546C0 *a, N801546C0 *b) {
 }
 
 s32 HSD_RObjGetGlobalPosition(void *arg0, s32 id, void *arg2) {
-    extern void HSD_JObjSetupMatrixSub(void *);
     extern V154BD4 lbl_8017B390[];
-    extern f32 lbl_80201D38;
-    N7BC *list = arg0;
-    V154BD4 *out = arg2;
-    V154BD4 v;
+    extern M2C_UNK lbl_801FF258;
+    extern char lbl_801A6D68[];
+    V154BD4 v = lbl_8017B390[0];
     N7BC *p;
     s32 n = 0;
-    v = lbl_8017B390[0];
-    if (list == NULL) {
+    if (arg0 == NULL) {
         return 0;
     }
-    for (p = list; p != NULL; p = p->next) {
+    for (p = arg0; p != NULL; p = p->next) {
         if (n7bcIsType(p) && n7bcIsActive(p) && id == n7bcId(p)) {
-            N14C1B8 *o;
-            O154BD4 *q;
-            o = n7bcObj(p);
-            if (o != NULL) {
-                if (n7bcChk(o)) {
-                    HSD_JObjSetupMatrixSub(o);
-                }
+            if (p->obj == NULL) {
+                __assert(&lbl_801FF258, 0x1F2, lbl_801A6D68);
             }
-            q = (O154BD4 *)p->obj;
+            n7bcSetupMatrix(p->obj);
             n++;
-            v.x += q->x;
-            v.y += q->y;
-            v.z += q->z;
+            v.x += ((O154BD4 *)p->obj)->x;
+            v.y += ((O154BD4 *)p->obj)->y;
+            v.z += ((O154BD4 *)p->obj)->z;
         }
     }
     if (n != 0) {
-        f32 s = lbl_80201D38 / (f32)n;
-        out->x = s * v.x;
-        out->y = s * v.y;
-        out->z = s * v.z;
+        f32 s = 1.0f / (f32)n;
+        ((V154BD4 *)arg2)->x = s * v.x;
+        ((V154BD4 *)arg2)->y = s * v.y;
+        ((V154BD4 *)arg2)->z = s * v.z;
     }
     return n;
 }
