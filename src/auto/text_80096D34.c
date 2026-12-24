@@ -496,7 +496,6 @@ void *fn_80097778(u64 arg0, u32 arg2) {
     s32 h;
     u8 *e;
     s32 r30;
-    s32 type;
     h = GObj_Create(0, 0, 0x80);
     r30 = fn_800B3660((char *)&c, (s32)&a, (s32)&b);
     fn_801631CC(h, lbl_8020000B, r30);
@@ -506,7 +505,7 @@ void *fn_80097778(u64 arg0, u32 arg2) {
         e = fn_8009EE9C(5, h, r30);
     }
     if (arg2 & 0x80000000) {
-        *(s16 *)(e + 4) = (s16)((arg2 & 0xFFFF00) >> 8);
+        *(s16 *)(e + 4) = Camera_GetFlagID(arg2);
     } else {
         lbl_801FF69C++;
         *(s16 *)(e + 4) = lbl_801FF69C;
@@ -516,8 +515,7 @@ void *fn_80097778(u64 arg0, u32 arg2) {
     if (arg2 & 0x40000000) {
         *(u16 *)(e + 6) |= 2;
     }
-    type = arg2 & 0xFF;
-    switch (type) {
+    switch ((u8)arg2) {
     case 1:
         HSD_GObj_SetupProc(h, fn_8009727C, 0);
         break;
