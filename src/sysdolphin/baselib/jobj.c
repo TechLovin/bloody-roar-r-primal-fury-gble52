@@ -262,18 +262,6 @@ extern void HSD_Panic(void *, s32, void *);
 extern void HSD_JObjSetMtxDirtySub(void *);
 typedef struct Nd { u8 pad0[8]; struct Nd *next; struct Nd *parent; struct Nd *child; u32 flags; s32 val; } Nd;
 void HSD_AObjRemove(void *);
-typedef struct N8014A620 {
-    struct N8014A620 *f0;
-    struct N8014A620 *f4;
-    struct N8014A620 *f8;
-    s32 fC;
-    struct N8014A620 *f10;
-    s32 f14;
-    s32 f18;
-    char pad1C[0x60];
-    u32 f7C;
-    s32 f80;
-} N8014A620;
 
 typedef struct Obj8013F8EC {
     char pad[0x14];
