@@ -11,14 +11,6 @@ extern s32 fn_80122474();
 extern s32 fn_8012C568(u16, u8, s32, s32, s32, s32, u8, s32, u8, u8, u16, u16, u8, u8, u8, s32);
 extern s32 fn_8012CD60(void *);
 extern u8 *lbl_801FFCE8;
-static inline s32 clampPan80122088(s32 v) {
-    if (v < 0) {
-        return 0;
-    } else if (v > 0x7F) {
-        return 0x7F;
-    }
-    return v;
-}
 static inline u32 chk80122088(s32 nt, s32 a7, u8 p8) {
     u32 r;
     if (fn_801352B8(a7, p8) != 0) {
@@ -32,31 +24,26 @@ static inline u32 chk80122088(s32 nt, s32 a7, u8 p8) {
 s32 fn_80122088(u16 a0, s16 a1, s32 a2, s32 a3, u32 a4, u8 a5, u8 a6, s32 a7, u8 p8, u8 pC, u16 p10, u16 p14, u8 p18, u8 p1C, s32 p20) {
     u16 cnt;
     Ent80122088 *e;
-    u32 res = 0xFFFFFFFF;
-    u32 prev;
-    u32 r;
-    s32 nt;
-    s32 t;
-    s32 pan;
-    u8 v;
+    s32 res = -1;
+    s32 prev;
     e = fn_80128BB4(a0, &cnt);
     if (e != NULL) {
         for (; cnt != 0; e++, cnt--) {
             if (e->id != 0xFFFF && e->b2 <= (a4 & 0x7F) && e->b3 >= (a4 & 0x7F)) {
-                t = (a4 & 0x7F) + e->b4;
-                if (t > 0x7F) nt = 0x7F;
-                else if (t < 0) nt = 0;
-                else nt = t;
+                s32 nt, pan;
+                u8 v;
+                nt = (a4 & 0x7F) + e->b4;
+                if (nt > 0x7F) nt = 0x7F;
+                else if (nt < 0) nt = 0;
                 if (!(e->id & 0xC000)) {
-                    r = chk80122088(nt, a7, p8);
-                    if (r != 0xFFFFFFFF) return r;
+                    s32 r = chk80122088(nt, a7, p8);
+                    if ((u32)r != 0xFFFFFFFF) return r;
                 }
                 if (!(e->b8 & 0x80)) {
-                    t = e->b8 - 0x40;
-                    t += a6;
-                    if (t < 0) pan = 0;
-                    else if (t > 0x7F) pan = 0x7F;
-                    else pan = t;
+                    pan = e->b8 - 0x40;
+                    pan += a6;
+                    if (pan < 0) pan = 0;
+                    else if (pan > 0x7F) pan = 0x7F;
                 } else {
                     pan = 0x80;
                 }
@@ -65,14 +52,14 @@ s32 fn_80122088(u16 a0, s16 a1, s32 a2, s32 a3, u32 a4, u8 a5, u8 a6, s32 a7, u8
                 a1 = (a1 > 0xFF) ? 0xFF : (a1 < 0) ? 0 : a1;
                 switch (e->id & 0xC000) {
                 case 0:
-                    if (res == 0xFFFFFFFF) {
+                    if ((u32)res == 0xFFFFFFFF) {
                         prev = fn_8012C568(e->id, a1, a2, a3, nt | (a4 & 0x80), v, pan, a7, p8, pC, p10, p14, 0, p18, p1C, p20);
-                        if (prev != 0xFFFFFFFF) {
+                        if ((u32)prev != 0xFFFFFFFF) {
                             res = fn_8012CD60(lbl_801FFCE8 + (u8)prev * 0x408);
                         }
                     } else {
-                        r = fn_8012C568(e->id, a1, a2, a3, nt | (a4 & 0x80), v, pan, a7, p8, pC, p10, p14, 0, p18, p1C, p20);
-                        if (r != 0xFFFFFFFF) {
+                        s32 r = fn_8012C568(e->id, a1, a2, a3, nt | (a4 & 0x80), v, pan, a7, p8, pC, p10, p14, 0, p18, p1C, p20);
+                        if ((u32)r != 0xFFFFFFFF) {
                             *(s32 *)(lbl_801FFCE8 + (u8)prev * 0x408 + 0xEC) = r;
                             *(s32 *)(lbl_801FFCE8 + (u8)r * 0x408 + 0xF0) = prev;
                             prev = r;
@@ -80,14 +67,14 @@ s32 fn_80122088(u16 a0, s16 a1, s32 a2, s32 a3, u32 a4, u8 a5, u8 a6, s32 a7, u8
                     }
                     break;
                 case 0x4000:
-                    if (res == 0xFFFFFFFF) {
+                    if ((u32)res == 0xFFFFFFFF) {
                         prev = fn_80122474(e->id, a1, a2, a3, nt | (a4 & 0x80), v, pan, a7, p8, pC, p10, p14, 0, p18, p1C, p20);
-                        if (prev != 0xFFFFFFFF) {
+                        if ((u32)prev != 0xFFFFFFFF) {
                             res = fn_8012CD60(lbl_801FFCE8 + (u8)prev * 0x408);
                         }
                     } else {
-                        r = fn_80122474(e->id, a1, a2, a3, nt | (a4 & 0x80), v, pan, a7, p8, pC, p10, p14, 0, p18, p1C, p20);
-                        if (r != 0xFFFFFFFF) {
+                        s32 r = fn_80122474(e->id, a1, a2, a3, nt | (a4 & 0x80), v, pan, a7, p8, pC, p10, p14, 0, p18, p1C, p20);
+                        if ((u32)r != 0xFFFFFFFF) {
                             *(s32 *)(lbl_801FFCE8 + (u8)prev * 0x408 + 0xEC) = r;
                             *(s32 *)(lbl_801FFCE8 + (u8)r * 0x408 + 0xF0) = prev;
                             prev = r;
