@@ -184,41 +184,6 @@ typedef struct Q800AB8D0 {
     Obj800AB8D0 *shead;
     Obj800AB8D0 *stail;
 } Q800AB8D0;
-typedef struct Args800AB8D0 {
-    f32 *v8;
-    u16 count;
-    u8 unk7;
-    u16 flags;
-    u32 fl;
-} Args800AB8D0;
-
-static inline u32 *fn_800AB8D0_alloc(u32 size) {
-    extern Pool800AB8D0 lbl_801AEEC0;
-    u32 cur = lbl_801AEEC0.cur;
-    u32 end = cur + size;
-    if (end - lbl_801AEEC0.start > 0x40000) {
-        return 0;
-    }
-    lbl_801AEEC0.cur = end;
-    lbl_801AEEC0.used = lbl_801AEEC0.cur - lbl_801AEEC0.start;
-    return (u32 *)cur;
-}
-
-static inline u32 Pool800AB8D0_used(Pool800AB8D0 *p, u32 end) {
-    return end - p->start;
-}
-
-static inline void *Pool800AB8D0_alloc(Pool800AB8D0 *p, u32 *curp, u32 size) {
-    u32 cur = *curp;
-    u32 end = cur + size;
-    if (Pool800AB8D0_used(p, end) > 0x40000) {
-        return NULL;
-    }
-    *curp = end;
-    p->used = Pool800AB8D0_used(p, *curp);
-    return (void *)cur;
-}
-
 static inline void *EffHeapTake(u32 size) {
     u8 *base = sEffHeap.base;
     u8 *cur = sEffHeap.cur;
