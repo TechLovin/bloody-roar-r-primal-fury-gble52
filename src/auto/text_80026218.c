@@ -1783,7 +1783,7 @@ found:;
 }
 
 void fn_8002A064(u8 *arg0, void *arg1, u32 *arg2) {
-    extern u8 lbl_801AB6B0[];
+    extern St80026 lbl_801AB6B0;
     u32 *fn_8006CDC0(void *, void *, s32 **, s32 **, u32 *);
     void fn_8002A130(s32 *, s32, u8, u32 *);
     s32 *sp18;
@@ -1791,8 +1791,8 @@ void fn_8002A064(u8 *arg0, void *arg1, u32 *arg2) {
     u8 *p = *(u8 **)(*(u8 **)(arg0 + 0x10) + 0x38);
     s32 ok;
     u8 op;
-    if ((*(u32 *)(lbl_801AB6B0 + 0xC) & 1) && p != 0 && *(s32 *)(lbl_801AB6B0 + 8) == *(s32 *)(p + 4)
-        && ((*(u32 *)(lbl_801AB6B0 + 0xC) & 0x20) || *(s32 *)(p + 0x230) == *(s32 *)(lbl_801AB6B0 + 0x10))) {
+    if ((lbl_801AB6B0.fC & 1) && p != 0 && lbl_801AB6B0.f8 == *(s32 *)(p + 4)
+        && ((lbl_801AB6B0.fC & 0x20) || *(s32 *)(p + 0x230) == lbl_801AB6B0.f10)) {
         ok = 1;
     } else {
         ok = 0;
