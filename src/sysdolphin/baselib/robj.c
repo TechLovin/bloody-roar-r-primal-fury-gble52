@@ -16,23 +16,6 @@ extern void PSVECScale(void *, void *, f32);
 extern f32 PSVECDotProduct(void *, void *);
 extern void PSVECCrossProduct(void *, void *, void *);
 
-static inline f32 rsqrt_inl4(f32 d) {
-    volatile f32 y;
-    f64 r;
-    f32 out;
-    if (d > lbl_80201D4C) {
-        r = __frsqrte(d);
-        r = lbl_80201D30 * r * (lbl_80201D50 - ((f64) d * (r * r)));
-        r = lbl_80201D30 * r * (lbl_80201D50 - ((f64) d * (r * r)));
-        r = lbl_80201D30 * r * (lbl_80201D50 - ((f64) d * (r * r)));
-        y = (f32) ((f64) d * r);
-        out = y;
-    } else {
-        out = d;
-    }
-    return out;
-}
-
 /* 1 / sqrt(x), guarded against x == 0 */
 static inline f32 robj_rsqrtf(f32 x) {
     volatile f32 y;
