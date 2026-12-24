@@ -72,6 +72,18 @@ static inline void Trail_VecCross(Vec_E1D48 *a, Vec_E1D48 *b, Vec_E1D48 *o) {
     o->z = z;
 }
 
+static inline void Trail_MtxSetAxes(f32 (*m)[4], Vec_E1D48 *x, Vec_E1D48 *y, Vec_E1D48 *z) {
+    m[0][0] = x->x;
+    m[1][0] = x->y;
+    m[2][0] = x->z;
+    m[0][1] = y->x;
+    m[1][1] = y->y;
+    m[2][1] = y->z;
+    m[0][2] = z->x;
+    m[1][2] = z->y;
+    m[2][2] = z->z;
+}
+
 static inline void Trail_VecCopy(Vec_E1D48 *a, Vec_E1D48 *o) {
     o->x = a->x;
     o->y = a->y;
@@ -1005,18 +1017,15 @@ void fn_800DD07C(char *arg0, char *arg1, f32 farg0, f32 farg1) {
     s32 idx;
     f32 step;
     f32 ang;
-    Vec_E1D48 *pup;
-    Vec_E1D48 *pp;
+    Vec_E1D48 *pup = &up;
+    Vec_E1D48 *pp = &p;
 
     if (!(*(u32 *)arg1 & 0x20000)) {
         colA = *(Col800DD07C *)(arg1 + 0x4C);
         colB = *(Col800DD07C *)(arg1 + 0x50);
     } else {
-        Col800DD07C both = *(Col800DD07C *)(arg1 + 0x4C);
-        colA = both;
-        colB = both;
+        colB = colA = Trail_GetColor(arg1);
     }
-    pup = &up;
     if (*(u32 *)arg1 & 0x80000) {
         up.x = 0.0f;
         up.y = 1.0f;
@@ -1031,7 +1040,6 @@ void fn_800DD07C(char *arg0, char *arg1, f32 farg0, f32 farg1) {
     } else {
         prev = *(s16 *)(arg1 + 0x54) - 1;
     }
-    pp = &p;
     Trail_VecCopy(&(*(Vec_E1D48 **)(arg1 + 0x44))[*(s16 *)(arg1 + 0x58)], pp);
     Trail_VecSub(pp, &(*(Vec_E1D48 **)(arg1 + 0x44))[prev], &v);
     Trail_VecNormalize(&v, &out);
@@ -1046,10 +1054,12 @@ void fn_800DD07C(char *arg0, char *arg1, f32 farg0, f32 farg1) {
     m[0][2] = pup->x;
     m[1][2] = pup->y;
     m[2][2] = pup->z;
-    ang = -90.0f;
     step = 180.0f / n;
+    ang = -90.0f;
     GXBegin(0xA0, 0, n + 2);
-    GXPosition3f32(pp->x, pp->y, pp->z);
+    GXWGFifoF.f32 = p.x;
+    GXWGFifoF.f32 = p.y;
+    GXWGFifoF.f32 = p.z;
     GXColor4u8(colA.r, colA.g, colA.b, farg0);
     for (i = 0; i <= n; i++) {
         idx = ((s32)(182.04444885253906f * ang) + 2) >> 2;
