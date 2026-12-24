@@ -299,7 +299,7 @@ s32 fn_800492D4(ShardWork *work, u32 arg1) {
     extern void *fn_80017C74(char *, s32, s32, s32, LstHead *);
     extern f32 fn_80017730(LstHead *);
     extern void PSMTXInverse(void *, void *);
-    extern void PSMTXMultVecSR(void *, f32 *, f32 *);
+    extern void PSMTXMultVecSR(void *, ShardVec *, ShardVec *);
     extern void fn_80006D40(f32 *, f32 *, f32);
     extern void fn_80047678(s32, s32);
     extern void fn_80047078(s32);
@@ -308,16 +308,16 @@ s32 fn_800492D4(ShardWork *work, u32 arg1) {
     extern void fn_80008544(s32, s32, s32);
     extern void fn_800085D0(void *);
     extern void fn_80011750(void *);
+    s32 state;
     f32 mtx[3][4];
-    f32 w[3];
-    f32 v[3];
+    ShardVec push;
+    ShardVec dir;
     u8 *first;
     ShardPart *part;
     s32 i;
     s32 n;
     u8 *bone;
     u32 flags;
-    s32 state;
 
     if (arg1 != 0) {
         if (arg1 & 1) {
@@ -336,6 +336,9 @@ s32 fn_800492D4(ShardWork *work, u32 arg1) {
         work->state++;
     case 1:
         if (lbl_801AA1F8[0] == 0) {
+            ShardHitWork *hitWork;
+            ShardGame *game;
+
             work->timer--;
             if (work->timer <= 0) {
                 work->state = 0xF0;
@@ -345,17 +348,19 @@ s32 fn_800492D4(ShardWork *work, u32 arg1) {
             if (first == NULL) {
                 break;
             }
+            hitWork = (ShardHitWork *)lbl_801AA480;
+            game = (ShardGame *)lbl_801A8D78;
             for (i = 1; i < work->num; i++) {
                 flags = 0;
                 part = &work->model->parts[i];
                 bone = part->bone;
                 if (bone != NULL) {
                     HSD_JObjClearFlags(bone, 0x10);
-                    if (work->frame > 2 && fn_80017C74((char *)work->node, n, 4, 0, (LstHead *)&((ShardHitWork *)lbl_801AA480)->unk18) != NULL) {
+                    if (work->frame > 2 && fn_80017C74((char *)work->node, n, 4, 0, (LstHead *)(lbl_801AA480 + 0x18)) != NULL) {
                         ShardHit *hit;
                         ShardEntry *entry;
                         s32 k;
-                        for (hit = ((ShardHitWork *)lbl_801AA480)->hits; hit != NULL; hit = hit->next) {
+                        for (hit = hitWork->hits; hit != NULL; hit = hit->next) {
                             entry = hit->entries;
                             for (k = 0; k < hit->num; k++, entry++) {
                                 if ((entry->flags & 3) == 0 && 0.0f != entry->unk1C) {
@@ -364,23 +369,16 @@ s32 fn_800492D4(ShardWork *work, u32 arg1) {
                             }
                         }
                         if (!isLandingHit(flags)) {
-                            f32 len;
-                            fn_80017730((LstHead *)&((ShardHitWork *)lbl_801AA480)->unk18);
+                            fn_80017730((LstHead *)(lbl_801AA480 + 0x18));
                             PSMTXInverse(first + 0x44, mtx);
-                            len = PSVECMag(((ShardGame *)lbl_801A8D78)->unkF60);
-                            if (0.0f != len) {
-                                len = 1.0f / len;
-                                v[0] = ((ShardGame *)lbl_801A8D78)->unkF60[0] * len;
-                                v[1] = ((ShardGame *)lbl_801A8D78)->unkF60[1] * len;
-                                v[2] = ((ShardGame *)lbl_801A8D78)->unkF60[2] * len;
-                            }
-                            PSMTXMultVecSR(mtx, ((ShardGame *)lbl_801A8D78)->unkF60, w);
-                            PSMTXMultVecSR(mtx, v, v);
-                            fn_80006D40(&work->vel[n].x, v, 0.2f);
-                            part->pos.x += w[0];
-                            part->pos.y += w[1];
-                            part->pos.z += w[2];
-                            if (v[1] > 0.8f) {
+                            normalizeVec(&dir, (ShardVec *)(lbl_801A8D78 + 0xF60));
+                            PSMTXMultVecSR(mtx, (ShardVec *)(lbl_801A8D78 + 0xF60), &push);
+                            PSMTXMultVecSR(mtx, &dir, &dir);
+                            fn_80006D40(&work->vel[n].x, &dir.x, 0.2f);
+                            part->pos.x += push.x;
+                            part->pos.y += push.y;
+                            part->pos.z += push.z;
+                            if (dir.y > 0.8f) {
                                 if ((n == 1 || n == 4) && work->bounces[n] < 4) {
                                     fn_80047678(work->unk20, 3);
                                 }
@@ -397,11 +395,11 @@ s32 fn_800492D4(ShardWork *work, u32 arg1) {
                             *(f32 *)(e + 0x2C) = *(f32 *)(bone + 0x70);
                             *(f32 *)(e + 8) = -6.0f;
                             psSetUserFunc((s32)e, lbl_8019A858[1]);
-                            ((ShardGame *)lbl_801A8D78)->unk54 = 0;
-                            ((ShardGame *)lbl_801A8D78)->unk58 = 0x16;
-                            ((ShardGame *)lbl_801A8D78)->unk864 = bone + 0x44;
-                            ((ShardGame *)lbl_801A8D78)->unk64 = 3;
-                            ((ShardGame *)lbl_801A8D78)->unk468 = 1.4f;
+                            game->unk54 = 0;
+                            game->unk58 = 0x16;
+                            game->unk864 = bone + 0x44;
+                            game->unk64 = 3;
+                            game->unk468 = 1.4f;
                             fn_80008544(0x10, 0x800, 1);
                             if (n == 1 || n == 4) {
                                 fn_80047078(5);
