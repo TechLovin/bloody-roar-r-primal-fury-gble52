@@ -2476,14 +2476,14 @@ s32 fn_80067748(void) {
     BAR_Y(9) = 0x1330000;
     BAR_Y(10) = 0x1400000;
     lbl_801FF58C = 11;
-    flags = *(u32 *)(0x801AA12C + 0x2c);
+    flags = *(u32 *)((u8 *)lbl_801AA12C + 0x2c);
     if (!(flags & 1)) {
         removeMenuRow();
     }
     if (!(flags & 2)) {
         removeMenuRow();
     }
-    if (*(u32 *)(0x801AA12C + 0x28) == 0) {
+    if (*(u32 *)((u8 *)lbl_801AA12C + 0x28) == 0) {
         removeMenuRow();
     }
     return 0;
