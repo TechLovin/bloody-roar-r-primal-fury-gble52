@@ -1075,12 +1075,13 @@ static inline void debugCam_pan(DebugCam *cam, f32 dx, f32 dy) {
     f32 tanf(f32);
     V3_92294 right;
     V3_92294 up;
+    f32 dist;
     f32 scale;
     if (0.0f != dx || 0.0f != dy) {
         debugCam_getRight(cam, &right);
         fn_80091F30((s32)cam, &up);
-        scale = debugCam_getDistance(cam);
-        scale = 0.03f * (2.0f * (scale * tanf(0.01745329238474369f * cam->fov * 0.5f)));
+        dist = debugCam_getDistance(cam);
+        scale = 0.03f * (2.0f * (dist * tanf(0.01745329238474369f * cam->fov * 0.5f)));
         PSVECScale(&right, &right, scale * -dx);
         PSVECScale(&up, &up, scale * dy);
         PSVECAdd(&cam->interest, &right, &cam->interest);
