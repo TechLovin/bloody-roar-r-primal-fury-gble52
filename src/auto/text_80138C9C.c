@@ -13,7 +13,7 @@ extern f32 lbl_80201A98;
 void fn_80138600(void *, void *, f32, f32);
 void fn_80138790(void *, Obj80138C9C *, s32);
 
-#pragma scheduling off
+#pragma optimization_level 1
 void fn_80138C9C(void *arg0, void *arg1, void *arg2, Obj80138C9C *arg3) {
     u8 i;
     f32 k5C = lbl_80201A5C;
@@ -37,4 +37,4 @@ void fn_80138C9C(void *arg0, void *arg1, void *arg2, Obj80138C9C *arg3) {
         }
     }
 }
-#pragma scheduling reset
+#pragma optimization_level reset

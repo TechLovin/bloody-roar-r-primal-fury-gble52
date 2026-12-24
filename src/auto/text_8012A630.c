@@ -42,7 +42,6 @@ void fn_8012A630(u8 *arg0, u32 *arg1) {
     u32 w4 = arg1[1];
     u32 val = get_8012A630(arg0, (w4 >> 8) & 0x1F);
     u32 w0 = arg1[0];
-    u32 v2 = val;
     if ((u8)(w0 >> 8) == 0) {
         u32 key = w0 >> 16;
         if (key != 0xFFFF) {
@@ -51,13 +50,13 @@ void fn_8012A630(u8 *arg0, u32 *arg1) {
             for (; i < lbl_801E19D8[0x210]; i++, off += 0x408) {
                 u8 *e = lbl_801FFCE8 + off;
                 if (*(u32 *)(e + 0x34) != 0 && key == *(u16 *)(e + 0x102)) {
-                    push_8012A630(fn_8012CE70(*(u32 *)(*(u8 **)(e + 0xF8) + 8)), v2);
+                    push_8012A630(fn_8012CE70(*(u32 *)(*(u8 **)(e + 0xF8) + 8)), val);
                 }
             }
         } else if (lbl_801FFCEC != 0) {
             lbl_801FFCEC(*(u32 *)(*(u8 **)(arg0 + 0xF8) + 8));
         }
     } else {
-        push_8012A630(fn_8012CE70(get_8012A630(arg0, w4 & 0x1F)), v2);
+        push_8012A630(fn_8012CE70(get_8012A630(arg0, w4 & 0x1F)), val);
     }
 }

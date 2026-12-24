@@ -22,16 +22,16 @@ extern void fn_8012419C(s32, u8, u16);
 extern u8 lbl_801FFCC4[8];
 
 s32 fn_80124F10(s32 a, s32 b, s32 c, s32 d, u8 count, ...) {
-    __va_list_struct ap;
     s32 h;
     u8 i;
+    __va_list_struct ap;
     fn_80137D80();
     h = fn_80123EB0(a, b, c, d, lbl_801FFCC4[(u8)d * 2 + 1]);
     if ((u32)(h + 0x10000) != 0xFFFF && count != 0) {
         __builtin_va_info(&ap);
         for (i = 0; i < count; i++) {
-            u8 type = *(s32 *)__va_arg(&ap, 1);
-            u32 val = *(s32 *)__va_arg(&ap, 1);
+            u8 type = *(u32 *)__va_arg(&ap, 1);
+            u32 val = *(u32 *)__va_arg(&ap, 1);
             if (type < 0x40 || type == 0x80 || type == 0x84) {
                 fn_8012419C(h, type, (u16)val);
             } else {

@@ -23,7 +23,8 @@ static inline void fn_8012F5A4_clr(void **p, u32 n) {
     memset(*p, 0, n);
     DCFlushRangeNoSync(*p, n);
 }
-#pragma peephole off
+#pragma peephole reset
+#pragma scheduling on
 void fn_8012F5A4(u8 arg0, s8 arg1, s32 arg2) {
     fn_8012F5A4_Ent *e;
     void **p;
@@ -57,4 +58,5 @@ void fn_8012F5A4(u8 arg0, s8 arg1, s32 arg2) {
     e->fb0 = 0;
     e->fac = 0;
 }
-#pragma peephole reset
+#pragma scheduling reset
+#pragma peephole off

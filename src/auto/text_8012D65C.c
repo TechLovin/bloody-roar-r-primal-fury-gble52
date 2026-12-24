@@ -21,8 +21,9 @@ void fn_8012D65C(void) {
     u32 i;
     u32 j;
     u32 k;
+    u8 n = lbl_801E19D8[0x210];
     lbl_801EE588.head[0] = 0;
-    for (i = 0; i < lbl_801E19D8[0x210]; i++) {
+    for (i = 0; i < n; i++) {
         lbl_801EE588.link[i].a = i - 1;
         lbl_801EE588.link[i].b = i + 1;
         lbl_801EE588.link[i].c = 1;

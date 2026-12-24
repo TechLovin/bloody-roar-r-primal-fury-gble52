@@ -61,12 +61,12 @@ void fn_80136EB8(void *, u32, u32, u8, u32, u32);
 s32 fn_80136F80(u8);
 void fn_8012562C(void) {
     StreamEntry *e;
+    u32 newPos;
+    u32 i;
     u32 total;
     u32 n;
     u32 start;
     u32 end;
-    u32 newPos;
-    u32 i;
     f32 f30;
     f32 f31;
 
@@ -75,9 +75,9 @@ void fn_8012562C(void) {
         return;
     }
     lbl_801FFD00 = lbl_801FFD01;
-    e = lbl_801E2730;
-    f31 = lbl_80201944;
     f30 = lbl_80201940;
+    f31 = lbl_80201944;
+    e = lbl_801E2730;
     for (i = 0; i < lbl_801E19D8.count; i++, e++) {
         switch (e->state) {
         case 1: {

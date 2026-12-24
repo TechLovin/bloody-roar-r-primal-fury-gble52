@@ -32,15 +32,15 @@ extern f32 lbl_802019E0, lbl_80201A04, lbl_80201A1C, lbl_80201A20;
 extern s32 fn_80123EB0(u16, s32, s32, u8, s32);
 extern void fn_80133748(Fn133Obj *, f32, f32, f32, f32, f32);
 
+#pragma peephole off
 void fn_80133CB4(void) {
-    Fn133Entry *e;
+    Fn133Entry *e = lbl_801F0278;
     s32 i;
     f32 a, b, c, d;
     b = lbl_802019E0;
     a = lbl_80201A04;
     c = lbl_80201A20;
     d = lbl_80201A1C;
-    e = lbl_801F0278;
     for (i = 0; i < lbl_801FFDEA; e++, i++) {
         Fn133Node *n;
         for (n = e->head; n != NULL; n = n->next) {
@@ -84,4 +84,4 @@ blk:
         }
     }
 }
-#pragma scheduling reset
+#pragma peephole reset

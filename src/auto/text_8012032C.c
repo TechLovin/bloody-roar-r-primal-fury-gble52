@@ -37,8 +37,10 @@ static inline s32 lookup(u32 h) {
 void fn_8012032C(Req *r, s32 *out, u8 flag) {
     register u8 *tbl = lbl_801D3DD8;
     Spawn sp;
+    s32 pad[2];
     u8 *e;
     s32 idx;
+    s32 res;
     idx = lookup(r->f0);
     if (r->f26 & 4) {
         e = tbl + idx * 0x1868;
@@ -83,7 +85,7 @@ void fn_8012032C(Req *r, s32 *out, u8 flag) {
                     }
                 }
                 if (r->f26 & 0x20) {
-                    register u8 s = r->f24;
+                    u16 s = r->f24;
                     unsigned i = fn_8011EE88(r->f8);
                     if (!(i & 0x80000000)) {
                         e = tbl + i * 0x1868;
@@ -136,9 +138,10 @@ void fn_8012032C(Req *r, s32 *out, u8 flag) {
     sp.e = r->f18;
     sp.g = 0;
     if (flag) {
-        *out = fn_8012F07C(r->f14, r->f16, r->f10, &sp, 1, r->f19);
-        if (*out + 0x10000 != -1U && (r->f26 & 0x80)) {
-            s32 i = fn_8011EE88(*out);
+        res = fn_8012F07C(r->f14, r->f16, r->f10, &sp, 1, r->f19);
+        *out = res;
+        if (res + 0x10000 != -1U && (r->f26 & 0x80)) {
+            unsigned i = fn_8011EE88(*out);
             if (i + 0x10000 != -1U) {
                 if (!(i & 0x80000000)) {
                     e = tbl + i * 0x1868;

@@ -18,6 +18,7 @@ extern void fn_8012E048(void);
 extern void fn_80136488(void *);
 extern void fn_80124820();
 void fn_80124884(s32 arg0, u32 arg1) {
+    s32 pad[6];
     char *base = lbl_801E1618;
     s32 off = 0;
     s32 size = arg1 * 0x408;

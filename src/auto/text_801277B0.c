@@ -10,8 +10,7 @@ extern void fn_80137D80();
 extern void fn_80137D48(void);
 s32 fn_801277B0(u16 arg0, s32 arg1) {
     Tbl *t = (Tbl *)lbl_801E3F30;
-    s32 i, j;
-    u16 n;
+    s32 i, n, j;
     Ent *p;
     fn_80137D80();
     n = lbl_801FFD0A;
@@ -23,7 +22,7 @@ s32 fn_801277B0(u16 arg0, s32 arg1) {
     }
     if (i < n) {
         if (arg0 != t->ent[i].id) {
-            if (n < 0x800) {
+            if (lbl_801FFD0A < 0x800) {
                 j = n - 1;
                 p = (Ent *)((char *)t + j * 8);
                 for (p = p + 0xC0; j >= i; j--, p--) {
@@ -40,7 +39,7 @@ s32 fn_801277B0(u16 arg0, s32 arg1) {
             return 0;
         }
     } else {
-        if (n < 0x800) {
+        if (lbl_801FFD0A < 0x800) {
             lbl_801FFD0A++;
         } else {
             fn_80137D48();

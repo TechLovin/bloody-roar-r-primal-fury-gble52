@@ -37,7 +37,11 @@ int fn_80138F80(T* t) {
     t->buf[2] = fn_80137DF8(t->w[2] * 0x280);
     p0 = t->buf[0]; p1 = t->buf[1]; p2 = t->buf[2];
     for (i = 0; i < t->w[0] * 0xA0; i++) *p0++ = 0;
-    for (j = 0, a = j; j < t->w[1] * 0xA0; j++) *p1++ = a;
-    for (k = 0, b = k; k < t->w[2] * 0xA0; k++) *p2++ = b;
+    j = 0;
+    a = j;
+    for (; j < t->w[1] * 0xA0; j++) *p1++ = a;
+    k = 0;
+    b = k;
+    for (; k < t->w[2] * 0xA0; k++) *p2++ = b;
     return 1;
 }

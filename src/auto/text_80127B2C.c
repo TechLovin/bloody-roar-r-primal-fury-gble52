@@ -49,8 +49,8 @@ s32 fn_80127B2C(Ent80127B2C *ents, s32 arg) {
                 }
                 e++;
             }
-            g = &base[lbl_801FFD08];
-            g->ents = ents;
+            g = base + lbl_801FFD08;
+            ((Grp80127B2C *)((char *)base + lbl_801FFD08 * 12))->ents = ents;
             g->count = n;
             g->arg = arg;
             lbl_801FFD08++;

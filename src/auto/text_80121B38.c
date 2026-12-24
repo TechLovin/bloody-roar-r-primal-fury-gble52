@@ -28,15 +28,15 @@ void fn_80121B38(void) {
             e->prev = 0;
         } else {
             e[-1].next = e;
-            e->prev = ((Pools *)((u8 *)p + (i - 1) * 0x1868))->ents;
+            e->prev = (HEnt *)((u8 *)p + (i - 1) * 0x1868 + 0x1400);
         }
         e->idx = i;
         e->state = 0;
+        e++;
         f[0] = 0xFFFF; f[1] = 0xFFFF; f[2] = 0xFFFF; f[3] = 0xFFFF;
         f[4] = 0xFFFF; f[5] = 0xFFFF; f[6] = 0xFFFF; f[7] = 0xFFFF;
         f[8] = 0xFFFF; f[9] = 0xFFFF; f[10] = 0xFFFF; f[11] = 0xFFFF;
         f[12] = 0xFFFF; f[13] = 0xFFFF; f[14] = 0xFFFF; f[15] = 0xFFFF;
-        e++;
         f += 16;
     }
     p->ents[i - 1].next = 0;

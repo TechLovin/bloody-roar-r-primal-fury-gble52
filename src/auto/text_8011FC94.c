@@ -14,19 +14,18 @@ extern void fn_8011E9C0(HEnt *);
 
 void fn_8011FC94(u32 arg0) {
     HTab *tbl = (HTab *)lbl_801D3DD8;
-    u32 k = arg0 & 0x7FFFFFFF;
-    HNode *p;
-    s32 h;
     u32 i;
     LNode *n;
     HEnt *q;
     HEnt *e;
     LNode *m;
+    HNode *p;
+    s32 h;
     for (p = lbl_801FFCBC; p != 0; p = p->next) {
-        if (p->key == k) { h = p->idx | (arg0 & 0x80000000); goto found; }
+        if (p->key == (arg0 & 0x7FFFFFFF)) { h = p->idx | (arg0 & 0x80000000); goto found; }
     }
     for (p = lbl_801FFCB8; p != 0; p = p->next) {
-        if (p->key == k) { h = p->idx | (arg0 & 0x80000000); goto found; }
+        if (p->key == (arg0 & 0x7FFFFFFF)) { h = p->idx | (arg0 & 0x80000000); goto found; }
     }
     h = -1;
 found:

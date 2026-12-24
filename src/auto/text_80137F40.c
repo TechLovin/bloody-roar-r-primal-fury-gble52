@@ -49,11 +49,7 @@ s32 fn_80137F40(Reverb *rv, f32 f0, f32 f1, f32 f2, f32 f3, f32 f4, f32 f5) {
     u8 i;
     u8 j;
     u8 k;
-    s32 n;
-    s32 *tp;
-    s32 *tq;
-    Delay *d;
-    f32 *g;
+    s32 pad[2];
     f32 z;
     f32 s;
     if (f0 < 0.0f || f0 > 1.0f || f1 < 0.01f || f1 > 10.0f || f2 < 0.0f || f2 > 1.0f ||
@@ -63,30 +59,16 @@ s32 fn_80137F40(Reverb *rv, f32 f0, f32 f1, f32 f2, f32 f3, f32 f4, f32 f5) {
     memset(rv, 0, 0x1C4);
     z = 0.0f;
     s = 32000.0f * f1;
-    n = 0;
-    tp = lbl_801A5380;
     for (i = 0; i < 3; i++) {
-        tq = lbl_801A5380;
-        d = &rv->b[n];
-        g = &rv->g[n];
         for (j = 0; j < 3; j++) {
-            DelayInit(d, *tq);
-            *g = fn_800F073C(10.0f, (f32)(*tq * -3) / s);
-            tq++;
-            g++;
-            d++;
+            DelayInit(&rv->b[i * 3 + j], lbl_801A5380[j]);
+            rv->g[i * 3 + j] = fn_800F073C(10.0f, (f32)(lbl_801A5380[j] * -3) / s);
         }
-        tq = lbl_801A5380;
-        d = &rv->a[n];
         for (j = 0; j < 2; j++) {
-            DelayInit(d, tq[3]);
-            tq++;
-            d++;
+            DelayInit(&rv->a[i * 3 + j], lbl_801A5380[j + 3]);
         }
-        DelayInit(&rv->a[n + 2], tp[5]);
+        DelayInit(&rv->a[i * 3 + 2], lbl_801A5380[i + 5]);
         rv->h[i] = z;
-        n += 3;
-        tp++;
     }
     rv->f168 = f0;
     rv->f19c = f2;

@@ -12,9 +12,10 @@ extern f32 lbl_80201954;
 extern f32 lbl_80201958;
 void fn_801298BC(u8 *arg0, u32 *arg1) {
     u8 *tbl;
-    u16 buf[8];
+    u16 buf[6];
     u16 h;
     s32 c, d;
+    s32 pad[2];
 
     tbl = fn_80128AE4((u16)(arg1[0] >> 8));
     if (tbl != NULL) {

@@ -8,8 +8,9 @@ extern u8 lbl_801FFDF0;
 void fn_801320EC(u8*);
 extern u8 *lbl_801FFDC4;
 void fn_801320EC(u8 *);
-void fn_801368B8(s32 arg0, s32 arg1, s32 arg2) {
-    lbl_801FFDC4[arg0 * 0xF0 + 0xD4] = lbl_801FFDF0;
-    fn_801320EC(lbl_801FFDC4 + arg0 * 0xF0);
+void fn_801368B8(s32 arg0) {
+    s32 off = arg0 * 0xF0;
+    (lbl_801FFDC4 + off)[0xD4] = lbl_801FFDF0;
+    fn_801320EC(lbl_801FFDC4 + off);
 }
 

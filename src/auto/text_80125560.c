@@ -9,18 +9,17 @@ extern Ent lbl_801E2730[];
 extern u8 lbl_801FFD00;
 extern u8 lbl_801FFD01;
 extern s32 lbl_801FFD04;
+#pragma peephole off
 void fn_80125560(void) {
     int i;
     lbl_801FFD00 = 0;
     lbl_801FFD01 = 3;
-    i = 0;
-    while (i < lbl_801E19D8.count) {
+    for (i = 0; i < lbl_801E19D8.count; i++) {
         lbl_801E2730[i].flag = 0;
-        i++;
     }
     lbl_801FFD04 = 0;
 }
-
+#pragma peephole reset
 void fn_80125628(void) {
 
 }

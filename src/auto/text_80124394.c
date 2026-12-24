@@ -45,6 +45,7 @@ static inline void snd_set(SndEnt *e, f32 v, f32 zero, f32 one, u32 frames, s8 a
     lbl_801FFCE0 |= 1 << (i);
 
 void fn_80124394(u8 arg0, u16 arg1, u8 arg2, s8 arg3, s32 arg4) {
+    s32 pad[2];
     u32 sp14 = arg1;
     u8 *base = lbl_801E1618;
     u32 i;

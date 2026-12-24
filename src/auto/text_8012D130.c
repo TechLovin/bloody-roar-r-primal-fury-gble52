@@ -36,7 +36,7 @@ extern u8 lbl_801FFD81;
 s32 fn_8012D130(u8 arg0, u8 arg1, u16 arg2, u8 arg3) {
     Tbl *tbl = (Tbl *)lbl_801EE588;
     s32 best, cnt;
-    u32 flag;
+    u32 flag, fl;
     u16 n;
     u8 e;
     Ent *p;
@@ -44,10 +44,12 @@ s32 fn_8012D130(u8 arg0, u8 arg1, u16 arg2, u8 arg3) {
     if (arg3 != 0) {
         flag = 0;
         if (lbl_801FFD7F >= lbl_801E19D8[0x212] && lbl_801E19D8[0x210] > lbl_801E19D8[0x212]) flag = 1;
+        fl = flag;
         if (lbl_801E19D8[0x212] <= arg1) goto l40;
     } else {
         flag = 0;
         if (lbl_801FFD7E >= lbl_801E19D8[0x211] && lbl_801E19D8[0x210] > lbl_801E19D8[0x211]) flag = 1;
+        fl = flag;
         if (lbl_801E19D8[0x211] <= arg1) goto l40;
     }
     n = lbl_801FFD7C;
@@ -59,7 +61,7 @@ s32 fn_8012D130(u8 arg0, u8 arg1, u16 arg2, u8 arg3) {
             p = &((Ent *)lbl_801FFCE8)[e];
             if (p->used == 0 && p->id == arg2) {
                 cnt++;
-                if (flag == 0 || arg3 == p->kind) {
+                if (fl == 0 || arg3 == p->kind) {
                     if (((p->f118 & 2) ^ 0 | ((p->f114 & 0) ^ 0)) == 0) {
                         if (best != -1) {
                             if (p->pri < ((Ent *)lbl_801FFCE8)[best].pri) best = e;
@@ -86,7 +88,7 @@ s32 fn_8012D130(u8 arg0, u8 arg1, u16 arg2, u8 arg3) {
     goto l64;
 l40:
     best = -1;
-    if (lbl_801FFD81 != 0xFF && flag == 0) {
+    if (lbl_801FFD81 != 0xFF && fl == 0) {
         best = lbl_801FFD81;
     } else {
         n = lbl_801FFD7C;
@@ -95,7 +97,7 @@ l40:
             e = tbl->head[n];
             while (e != 0xFF) {
                 p = &((Ent *)lbl_801FFCE8)[e];
-                if (p->used == 0 && (flag == 0 || arg3 == p->kind)) {
+                if (p->used == 0 && (fl == 0 || arg3 == p->kind)) {
                     if (((p->f118 & 2) ^ 0 | ((p->f114 & 0) ^ 0)) == 0) {
                         if (best != -1) {
                             if (((Ent *)lbl_801FFCE8)[best].pri > p->pri) best = e;

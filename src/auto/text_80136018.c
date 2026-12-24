@@ -22,5 +22,4 @@ void fn_80136018(u8 *arg0, s32 arg1, s16 arg2) {
     if ((t >= 0xA2 || t < 0xA0) && (a = arg0[0x121]) != 0xFF) {
         fn_80134AFC(arg1, a, arg0[0x122], v);
     }
-    return;
 }

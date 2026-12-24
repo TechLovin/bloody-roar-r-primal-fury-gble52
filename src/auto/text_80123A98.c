@@ -15,7 +15,8 @@ void fn_80123A98(Node **arg0, void (*arg1)()) {
     while (p != NULL) {
         next = p->next;
         p->unk9 = 0xFF;
-        if (lbl_801FFCE8[p->unk8 * 0x408 + 0x11C] == 0) {
+        p = (Node *)p->unk8;
+        if (lbl_801FFCE8[(u32)p * 0x408 + 0x11C] == 0) {
             arg1();
         }
         p = next;

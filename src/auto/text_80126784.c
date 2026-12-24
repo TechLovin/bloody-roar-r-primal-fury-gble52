@@ -39,9 +39,7 @@ void fn_80126784(u32 arg0, u8 arg1, u8 arg2, u8 arg3, u8 arg4, u8 arg5) {
     idx = find6784(arg0);
     if ((u32)(idx + 0x10000) != 0xFFFF) {
         u8 *base = (u8 *)s;
-        s32 off = idx * 0x60;
-        Slot6784 *e = (Slot6784 *)(base + off);
-        u8 *q;
+        Slot6784 *e = (Slot6784 *)(base + idx * 0x60);
         e->f55 = arg1;
         e->f56 = arg2;
         e->f57 = arg3;
@@ -50,9 +48,12 @@ void fn_80126784(u32 arg0, u8 arg1, u8 arg2, u8 arg3, u8 arg4, u8 arg5) {
         if (e->used == 2) {
             fn_80136A48(e->p48, 0, arg2 << 16, arg3 << 16, lbl_80201944 * arg1, lbl_80201944 * arg4, lbl_80201944 * arg5, lbl_80201944);
         }
-        q = base + 0x5C;
-        if ((u32)(*(s32 *)(q + off) + 0x10000) != 0xFFFF) {
-            fn_80126784(*(u32 *)(q + idx * 0x60), arg1, arg2, arg3, arg4, arg5);
+        {
+            u8 *q = base + 0x5C;
+            s32 nx = *(s32 *)(q + (u32)(idx * 0x60));
+            if ((u32)(nx + 0x10000) != 0xFFFF) {
+                fn_80126784(*(u32 *)(q + idx * 0x60), arg1, arg2, arg3, arg4, arg5);
+            }
         }
     }
     fn_80137D48();

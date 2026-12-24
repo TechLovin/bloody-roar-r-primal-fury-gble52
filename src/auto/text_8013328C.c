@@ -49,17 +49,18 @@ static inline f32 my_sqrtf(f32 x) {
 
 void fn_8013328C(u8 *o, f32 *a1, f32 *a2, f32 *a3, f32 *a4, f32 *a5) {
     f32 sp48[3];
-    s32 pad[14];
-    f32 sumA, sumB, sumC;
     f32 Z, One, H;
     f64 C1, C2;
+    f32 sumA, sumB, sumC;
     u32 n = 0;
     NodeB *p;
     Z = lbl_802019E0;
-    sumC = Z; sumB = sumC; sumA = sumB;
+    sumC = Z;
     *a1 = Z;
     One = lbl_80201A04;
+    sumB = sumC;
     *a2 = One;
+    sumA = sumB;
     p = lbl_801FFDD8;
     H = lbl_80201A10;
     C1 = lbl_802019F8;

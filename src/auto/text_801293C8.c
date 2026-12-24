@@ -41,9 +41,9 @@ void fn_801293C8(O801293C8 *obj, u32 *msg) {
     if (v->cur >= v->max) {
         v->cur = v->max - 1;
     }
-    fn_801364A4((u8)obj->f_F4, id, v, (obj->f_118 & 0x100) == 0,
+    fn_801364A4((u8)obj->f_F4, id, v, flagsClear(obj->f_118, 0x100, obj->f_118, 0),
                 (obj->f_110 >> 15) | (obj->f_10C << 24),
-                (obj->f_114 & 0x800) == 0, obj->f_197);
+                flagsClear(obj->f_114, 0x800, obj->f_118, 0), obj->f_197);
     obj->f_128 = v->w0;
     obj->f_124 = v->w4;
     if (obj->f_12C != -0x10000) {

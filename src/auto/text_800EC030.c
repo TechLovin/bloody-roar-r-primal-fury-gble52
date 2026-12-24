@@ -26,24 +26,46 @@ int __register_fragment(int a, int b) {
 }
 #pragma pop
 extern double lbl_8017A308[3];
-u32 fn_800EC0A0(double d) {
-    u32 r = 0;
-    double t;
-    if (d < lbl_8017A308[0]) return 0;
-    if (d >= lbl_8017A308[1]) return -1;
-    t = d;
-    if (d >= lbl_8017A308[2]) t = d - lbl_8017A308[2];
-    r = (s32)t;
-    if (d >= lbl_8017A308[2]) r += 0x80000000;
-    return r;
+extern double lbl_8017A308[];
+s32 fn_800EC0A0(f32 farg0) {
+    f32 var_f2;
+    s32 temp_cr0_lt;
+    s32 var_r3;
+
+    var_r3 = 0;
+    temp_cr0_lt = farg0 < (f32) M2C_FIELD(&lbl_8017A308, f64 *, 0);
+    M2C_ERROR(/* "fcmpu $cr6, $f1, $f3" is not supported, the first arg is not $cr0 */);
+    if (temp_cr0_lt == 0) {
+        var_r3 = -1;
+        if (temp_cr0_lt != 0) {
+            M2C_ERROR(/* "fcmpu $cr7, $f1, $f4" is not supported, the first arg is not $cr0 */);
+            var_f2 = farg0;
+            if (temp_cr0_lt == 0) {
+                var_f2 = (f32) ((f64) farg0 - M2C_FIELD(&lbl_8017A308, f64 *, 0x10));
+            }
+            var_r3 = (s32) var_f2;
+            if (temp_cr0_lt == 0) {
+                var_r3 += 0x80000000;
+            }
+        }
+    }
+    return var_r3;
 }
 
 unsigned long long __div2u(unsigned long long a, unsigned long long b) {
     return a / b;
 }
 
+long long fn_800EC1E8(long long a, long long b) {
+    return a / b;
+}
+
 unsigned long long __mod2u(unsigned long long a, unsigned long long b) {
     return a % b;
+}
+
+long long fn_800EC404(long long a, long long b) {
+    return a / b;
 }
 
 s32 fn_800EC510(s32 arg0, u32 arg1, s32 arg2) {
@@ -94,5 +116,5 @@ long long fn_800EC634(double d) {
 }
 
 extern int _SDA2_BASE_;
-int GetR2__Fv_800EC700(void) { return (int)&_SDA2_BASE_; }
+int GetR2__Fv_800EC700(void) { register int r = (int)&_SDA2_BASE_; return r; }
 

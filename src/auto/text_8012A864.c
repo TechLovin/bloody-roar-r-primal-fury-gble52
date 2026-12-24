@@ -8,7 +8,7 @@ extern void fn_8012BFE4();
 extern void fn_8012DAF4(s32);
 
 void fn_8012A864(char *arg0, u32 *arg1) {
-    s32 off;
+    u32 off;
     u32 i;
     u32 v;
     u8 id;

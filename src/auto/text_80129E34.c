@@ -17,8 +17,8 @@ u32 fn_80129E34(u32 arg0, u16 arg1) {
             frac = arg0 & 0xFFFF;
             if (idx < 0x7F) {
                 a = tbl[idx];
-                b = tbl[idx + 1];
-                arg0 = frac * (b - a) + (a << 16);
+                b = (tbl + idx)[1];
+                arg0 = (a << 16) + frac * (b - a);
             } else {
                 arg0 = tbl[idx] << 16;
             }

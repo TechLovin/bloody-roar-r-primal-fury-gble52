@@ -19,10 +19,11 @@ void fn_80123B98(s32);
 void fn_80133EA0(void);
 void fn_8012562C(void);
 void fn_80136234(void) {
-    u8 i;
-    u8 j;
+    s32 d, c, b, a;
     s32 off;
-    s32 a, b, c, d;
+    u8 j;
+    u8 i;
+    s32 pad[2];
     if (lbl_801FFCC0 != 0) {
         fn_80125E98();
         fn_80137DB8();

@@ -9,20 +9,23 @@ void fn_801350D0(u8 arg0, u8 *arg1, u8 *arg2) {
     u8 src = *(u32 *)(arg2 + 0xF4);
     if (arg0 < 0x40) {
         u8 i = arg0 & 0x1F;
+        u8 (*t)[0x86] = (u8 (*)[0x86])(base + 0x43E0);
         (base + dst * 0x86 + i)[0x43C0] = (base + src * 0x86 + i)[0x43C0];
-        (base + 0x43E0)[dst * 0x86 + i] = (base + 0x43E0)[src * 0x86 + i];
+        t[dst][i] = t[src][i];
         return;
     }
     if ((u8)(arg0 - 0x80) <= 1) {
         u8 i = arg0 & 0xFE;
+        u8 (*t)[0x86] = (u8 (*)[0x86])(base + 0x43C1);
         (base + dst * 0x86 + i)[0x43C0] = (base + src * 0x86 + i)[0x43C0];
-        (base + 0x43C1)[dst * 0x86 + i] = (base + 0x43C1)[src * 0x86 + i];
+        t[dst][i] = t[src][i];
         return;
     }
     if ((u8)(arg0 - 0x84) <= 1) {
         u8 i = arg0 & 0xFE;
+        u8 (*t)[0x86] = (u8 (*)[0x86])(base + 0x43C1);
         (base + dst * 0x86 + i)[0x43C0] = (base + src * 0x86 + i)[0x43C0];
-        (base + 0x43C1)[dst * 0x86 + i] = (base + 0x43C1)[src * 0x86 + i];
+        t[dst][i] = t[src][i];
         return;
     }
     (base + dst * 0x86 + arg0)[0x43C0] = (base + src * 0x86 + arg0)[0x43C0];

@@ -9,15 +9,14 @@ extern void fn_80137D80(void);
 extern void fn_80137D48(void);
 
 s32 fn_80127C98(Item *arg0) {
-    Slot *tbl = lbl_801E3F30;
+    Slot *tbl;
     s32 i;
     Slot *s;
     Item *p;
     s32 j;
     s32 k;
     Item *q;
-    Item *it;
-    s = tbl;
+    s = tbl = lbl_801E3F30;
     for (i = 0; i < lbl_801FFD08 && s->items != arg0; s++, i++) {
     }
     if (i != lbl_801FFD08) {
@@ -37,11 +36,10 @@ s32 fn_80127C98(Item *arg0) {
                     if (s->items == arg0) {
                         continue;
                     }
-                    it = s->items;
-                    q = it;
+                    q = s->items;
                     for (k = 0; k < s->cnt; q++, k++) {
                         if (p->a == q->a && q->b == 0xFFFF) {
-                            it[k].b = 0;
+                            s->items[k].b = 0;
                             break;
                         }
                     }

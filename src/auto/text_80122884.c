@@ -27,3 +27,27 @@ u32 fn_80136468(s32);
 s16 fn_801360D0(u16, u32, u32);
 void fn_8013691C(s32, u16);
 void fn_80123878(void *, s32, s32);
+
+void fn_80122884(s32 arg0) {
+    Chan *c = (Chan *)((u8 *)lbl_801FFCE8 + arg0 * 0x408);
+    if (fn_80136468(arg0) != 0 || c->t34 != 0) {
+        u32 dt; u32 r30;
+        s32 i;
+        c->t24 = lbl_801FFCF8;
+        dt = lbl_801FFCFC - c->t28;
+        c->t28 = lbl_801FFCFC;
+        for (i = 0; i < 2; i++) {
+            if (c->lfo[i].b != 0) {
+                c->lfo[i].a += dt;
+                c->lfo[i].pos = fn_801360D0((u16)(((c->lfo[i].a % c->lfo[i].b) * 16) / (c->lfo[i].b >> 8)), c->lfo[i].a, c->lfo[i].b);
+            }
+        }
+        r30 = 0;
+        fn_80123878(c, 0, 0xF00);
+        fn_8013691C(arg0, (u16)r30);
+    }
+    if (c->a8 != 0) {
+        c->a8 = 0;
+        c->w218 = 0x1fff;
+    }
+}

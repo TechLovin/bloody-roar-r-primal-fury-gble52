@@ -14,7 +14,7 @@ void fn_8012972C(Unk8012972C *p) {
     u32 y = p->b & 0xFFFFFF;
     u32 a = p->a;
     u32 x = a & 0xFFFFFF;
-    u32 r, q;
+    u32 q, r;
     s32 k, j, v;
     if (x == y) {
         p->c = a >> 24;

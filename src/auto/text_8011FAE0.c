@@ -16,7 +16,7 @@ void fn_8011FAE0(u32 arg0) {
     s32 h;
     u32 i;
     LNode *n;
-    char *q;
+    HEnt *q;
     HEnt *e;
     LNode *m;
     for (p = lbl_801FFCBC; p != 0; p = p->next) {
@@ -36,11 +36,12 @@ found:
         if (e->next != 0) e->next->prev = e->prev;
         if ((e->next = (HEnt *)lbl_801FFCB8) != 0) ((HEnt *)lbl_801FFCB8)->prev = e;
         e->prev = (HEnt *)(i = 0);
-        q = (char *)(lbl_801FFCB8 = (HNode *)e);
+        q = e;
+        lbl_801FFCB8 = (HNode *)e;
         e->state = 2;
         for (; i < 2; i++) {
-            for (n = *(LNode **)(q + 0xE64); n != 0; n = n->next) fn_8012DB94(n->id);
-            q += 4;
+            for (n = *(LNode **)((char *)q + 0xE64); n != 0; n = n->next) fn_8012DB94(n->id);
+            q = (HEnt *)((char *)q + 4);
         }
         for (m = e->list2; m != 0; m = m->next) fn_8012DB94(m->id);
         fn_8011E9C0(e);
