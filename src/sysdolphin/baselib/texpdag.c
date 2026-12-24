@@ -1046,11 +1046,11 @@ s32 SimplifyByMerge(s32 param_1)
                         }
                         MergeTexChan(tev, src);
                         for (i = 0; i < 4; i++) {
-                            exp = tev->a_in[i].exp;
-                            sel = tev->a_in[i].sel;
+                            void *old = tev->a_in[i].exp;
+                            u8 old_sel = tev->a_in[i].sel;
                             tev->a_in[i] = src->a_in[i];
                             HSD_TExpRef(tev->a_in[i].exp, tev->a_in[i].sel);
-                            HSD_TExpUnref(exp, sel);
+                            HSD_TExpUnref(old, old_sel);
                         }
                     }
                 } else {
