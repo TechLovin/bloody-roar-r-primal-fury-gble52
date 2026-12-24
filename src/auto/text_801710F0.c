@@ -1570,7 +1570,11 @@ s32 sel;
     s32 k, m;
     u8 *t;
 
-    avg = getNestAverage(ctx, w, cnt - 1, nest, nestStride, plane);
+    if ((u8)(cnt - 1) == 1) {
+        avg = getNestBlock(ctx, w, nest, nestStride, plane);
+    } else {
+        avg = sumNestBlocks(ctx, w, cnt - 1, nest, nestStride, plane);
+    }
     lbl_801A85A8[sel](q, &b, &c, src, stride);
     shift = ctx[0x6CD0];
     lo = *(s32 *)(ctx + 0x6CCC);
@@ -1848,27 +1852,20 @@ static inline void MultiBasisBlock(BasisCtx *ctx, u8 *table, u8 *dst, s32 stride
     PUT_BASIS_ROW(12)
 }
 
-/* Add the block's average to its basis sum */
-static inline void PutBasisBlock(u8 *dst, s32 stride, s32 *sum, s32 dc, s32 shift) {
-    dst[0] = lbl_801FCE08[((sum[0] + dc) >> shift) + 0x80];
-    dst[1] = lbl_801FCE08[((sum[1] + dc) >> shift) + 0x80];
-    dst[2] = lbl_801FCE08[((sum[2] + dc) >> shift) + 0x80];
-    dst[3] = lbl_801FCE08[((sum[3] + dc) >> shift) + 0x80];
+/* 4x4 block made of one basis from the nest */
+static inline void SingleBasisBlock(BasisCtx *ctx, u8 *table, u8 *dst, s32 stride, s32 value, s32 plane) {
+    s32 sum[16];
+    s32 dc;
+    u8 shift = ctx->dcShift;
+
+    dc = (value << shift) - fn_80172448(ctx, sum, ctx->nest, ctx->nestStride, plane);
+    PUT_BASIS_ROW(0)
     dst += stride;
-    dst[0] = lbl_801FCE08[((sum[4] + dc) >> shift) + 0x80];
-    dst[1] = lbl_801FCE08[((sum[5] + dc) >> shift) + 0x80];
-    dst[2] = lbl_801FCE08[((sum[6] + dc) >> shift) + 0x80];
-    dst[3] = lbl_801FCE08[((sum[7] + dc) >> shift) + 0x80];
+    PUT_BASIS_ROW(4)
     dst += stride;
-    dst[0] = lbl_801FCE08[((sum[8] + dc) >> shift) + 0x80];
-    dst[1] = lbl_801FCE08[((sum[9] + dc) >> shift) + 0x80];
-    dst[2] = lbl_801FCE08[((sum[10] + dc) >> shift) + 0x80];
-    dst[3] = lbl_801FCE08[((sum[11] + dc) >> shift) + 0x80];
+    PUT_BASIS_ROW(8)
     dst += stride;
-    dst[0] = lbl_801FCE08[((sum[12] + dc) >> shift) + 0x80];
-    dst[1] = lbl_801FCE08[((sum[13] + dc) >> shift) + 0x80];
-    dst[2] = lbl_801FCE08[((sum[14] + dc) >> shift) + 0x80];
-    dst[3] = lbl_801FCE08[((sum[15] + dc) >> shift) + 0x80];
+    PUT_BASIS_ROW(12)
 }
 
 void fn_80176504(BasisCtx *ctx, In34 *mcplanes) {
