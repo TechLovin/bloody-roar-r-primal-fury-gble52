@@ -597,12 +597,12 @@ void fn_8003C6A4(Player8003B800 *p) {
             return;
         }
         if (g->fC == 0) {
-            if (!(padTrigger8003B800(idx) & 0x1100)) {
+            if (!(lbl_801A8C74[idx].f28 & 0x1100)) {
                 return;
             }
             fn_8002306C((u8 *)lbl_801AA12C);
         } else {
-            if (!(padTrigger8003B800(idx) & 0x1000)) {
+            if (!(lbl_801A8C74[idx].f28 & 0x1000)) {
                 return;
             }
         }
@@ -687,7 +687,7 @@ void fn_8003C6A4(Player8003B800 *p) {
         if (g->f0 & 1) {
             break;
         }
-        fl = padTrigger8003B800(idx);
+        fl = lbl_801A8C74[idx].f28;
         if (fl & 0x100) {
             p->f18 = p->f18 / 0x72 * 0x72;
         }
