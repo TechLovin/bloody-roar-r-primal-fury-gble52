@@ -297,21 +297,27 @@ void _hsdClassInfoInit(void) {
     *(void **)(lbl_801A7620 + 0x38) = _hsdClassAmnesia;
 }
 
-static inline void *hsdClassAlloc(void *info) {
-    if (!(((Cls8015B08C *)info)->f4 & 1)) {
-        ((Cls8015B08C *)info)->f0();
-    }
-    return ((Cls8015B08C *)info)->f28(info);
-}
-
-int hsdNew(Cls8015B08C *self) {
-    extern void ClassInfoInit(void *);
-    void *obj;
+static inline void *hsdClassAlloc(Cls8015B08C *self) {
+    void *obj = self;
     if (!(self->f4 & 1)) {
         self->f0();
     }
-    obj = (void *)((char *)self + 0);
     obj = self->f28(obj);
+    return obj;
+}
+
+static inline BOOL hsdClassInit(Cls8015B08C *self, void *obj) {
+    extern void ClassInfoInit(void *);
+    ClassInfoInit(self);
+    memset(obj, 0, self->f10);
+    *(void **)obj = self;
+    return self->f2C(obj);
+}
+
+int hsdNew(void *info) {
+    extern void ClassInfoInit(void *);
+    Cls8015B08C *self = info;
+    void *obj = hsdClassAlloc(self);
     if (obj == NULL) {
         return 0;
     }
