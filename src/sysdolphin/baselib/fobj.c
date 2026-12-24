@@ -379,9 +379,7 @@ static inline u32 FObjAnimSPL(HSD_FObj *fobj) {
 static inline u32 FObjAnimSLP(HSD_FObj *fobj) {
     u32 st = HSD_FObjGetState(fobj);
 
-    if (!(st == 1 || st == 2)) {
-        __assert("fobj.c", 0x1CC, "st == FOBJ_LOAD_DATA0 || st == FOBJ_LOAD_DATA");
-    }
+    HSD_ASSERT(0x1CC, st == FOBJ_LOAD_DATA0 || st == FOBJ_LOAD_DATA);
     fobj->d0 = fobj->d1;
     fobj->d1 = parseFloat(&fobj->ad, fobj->frac_slope);
     return HSD_FObjGetState(fobj);
