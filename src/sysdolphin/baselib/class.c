@@ -94,6 +94,12 @@ void OSReport_PrintSpaces(s32 n) {
     }
 }
 
+/* Strings of a memory piece dump function that the original linker stripped. */
+char memPieceNullFmt[] = "entry %d <null>\n";
+char memPieceNullRangeFmt[] = "entry %d - %d <null>\n";
+char memPieceEntryFmt[] = "entry %d(%d)";
+char memPieceStatFmt[] = "  nb_alloc %d nb_free %d\n";
+
 char *GetMemoryEntry(s32 arg0) {
     s32 sz;
     void *p;
