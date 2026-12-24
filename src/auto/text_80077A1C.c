@@ -77,6 +77,12 @@ static inline void mtxGetColumn(f32 (*mtx)[4], int col, Vec77A1C *v) {
     v->z = mtx[2][col];
 }
 
+static inline void mtxSetColumn(f32 (*mtx)[4], int col, Vec77A1C *v) {
+    mtx[0][col] = v->x;
+    mtx[1][col] = v->y;
+    mtx[2][col] = v->z;
+}
+
 static inline void vecScale(Vec77A1C *v, f32 s) {
     v->x *= s;
     v->y *= s;
@@ -96,29 +102,100 @@ static inline void vecSet(Vec77A1C *v, f32 x, f32 y, f32 z) {
 }
 
 u32 *fn_80077A1C(void *a, void *b, u32 *c) {
-    f32 *p54;
-    f32 *p50;
-    u32 *r;
+    extern f32 (*fn_800C5B7C(void *, void *, s32))[4];
+    extern void fn_800123B8(void *, f32 *);
+    extern void fn_80011750(void *);
+    s32 *p54;
+    s32 *p50;
+    Vec77A1C pos;
+    s32 *p3C;
+    Vec77A1C dir;
+    Vec77A1C base;
+    Model77A1C *model;
+    Model77A1C *src;
+    DObj77A1C *dobj;
+    void *mat;
+    f32 *m;
+    f32 *v;
+    u32 i;
+    u32 n;
+
     switch ((*c >> 16) & 0xFF) {
     case 0:
-        r = fn_8006CDC0(a, b, (s32 **)&p54, (s32 **)&p50, c);
-        p54[*r] = p50[0];
-        p54[*r + 4] = p50[1];
-        p54[*r + 8] = p50[2];
-        return r + 1;
+        c = fn_8006CDC0(a, b, &p54, &p50, c);
+        v = (f32 *)p50;
+        m = (f32 *)p54 + *c++;
+        m[0] = v[0];
+        m[4] = v[1];
+        m[8] = v[2];
+        break;
     case 1:
-        r = fn_8006CDC0(a, b, (s32 **)&p54, (s32 **)&p50, c);
-        p50[0] = p54[*r];
-        p50[1] = p54[*r + 4];
-        p50[2] = p54[*r + 8];
-        return r + 1;
+        c = fn_8006CDC0(a, b, &p54, &p50, c);
+        m = (f32 *)p54 + *c++;
+        v = (f32 *)p50;
+        v[0] = m[0];
+        v[1] = m[4];
+        v[2] = m[8];
+        break;
     case 2:
-        r = fn_8006CDC0(a, b, (s32 **)&p54, (s32 **)&p50, c);
-        fn_800C56D0(p54, p50);
-        return r;
-    default:
-        return c;
+        c = fn_8006CDC0(a, b, &p54, &p50, c);
+        fn_800C56D0((f32 *)p54, (f32 *)p50);
+        break;
+    case 3:
+        c = fn_8006CC18(a, b, &p54, c);
+        dobj = ((Model77A1C *)*p54)->parts[c[0]].dobj;
+        n = c[1];
+        for (i = 0; i < n && dobj != NULL; i++) {
+            dobj = dobj->next;
+        }
+        mat = dobj->mobj->mat;
+        if (mat != NULL) {
+            *(void **)((u8 *)b + 0x4C) = mat;
+            *(void **)((u8 *)b + 0x54) = mat;
+        } else {
+            *(s32 *)((u8 *)b + 0x4C) = 0;
+            *(s32 *)((u8 *)b + 0x54) = 0;
+        }
+        c += 2;
+        break;
+    case 4:
+        c = fn_8006CDC0(a, b, &p54, &p50, c);
+        model = (Model77A1C *)*p54;
+        *(void **)((u8 *)b + 0x54) = *(void **)((u8 *)b + 0x4C) = fn_800C5B7C(model, model->unk3C, *p50);
+        mtxGetColumn(*(f32 (**)[4])((u8 *)b + 0x4C), 3, &pos);
+        mtxGetColumn(fn_800C5B7C(model, model->unk3C, 6), 3, &pos);
+        mtxGetColumn(fn_800C5B7C(model, model->unk3C, 3), 3, &pos);
+        mtxGetColumn(fn_800C5B7C(model, model->unk3C, 0), 3, &pos);
+        mtxGetColumn(fn_800C5B7C(model, model->unk3C, 0x11), 3, &pos);
+        break;
+    case 5:
+        c = fn_8006CDC0(a, b, &p54, &p50, c);
+        c = fn_8006CC18(a, b, &p3C, c);
+        src = (Model77A1C *)*p54;
+        model = (Model77A1C *)*p50;
+        mtxGetColumn(model->parts->jobj->mtx, 1, &dir);
+        vecScale(&dir, -*(f32 *)p3C);
+        mtxGetColumn(src->parts->jobj->mtx, 3, &base);
+        vecAdd(&dir, &base);
+        fn_800123B8(model, &dir.x);
+        fn_80011750(model);
+        break;
+    case 6:
+        c = fn_8006CC18(a, b, &p54, c);
+        model = ((Model77A1C *)*p54)->unk78;
+        if (c[0] & 0x40) {
+            vecSet(&model->parts[c[1]].unk4, 0.0f, 0.0f, 0.0f);
+        }
+        if (c[0] & 0x80) {
+            vecSet(&model->parts[c[1]].unk14, 1.0f, 1.0f, 1.0f);
+        }
+        if (c[0] & 0x100) {
+            vecSet(&model->parts[c[1]].unk34, 0.0f, 0.0f, 0.0f);
+        }
+        c += 2;
+        break;
     }
+    return c;
 }
 
 u32 *fn_80077E88(void *a, void *b, u32 *c)
