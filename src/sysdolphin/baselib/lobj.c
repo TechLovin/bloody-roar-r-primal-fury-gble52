@@ -909,6 +909,44 @@ s32 HSD_Index2LightID(u32 arg0) {
     default: return 0;
     }
 }
+#define HSD_OBJ_NOREF ((u16) -1)
+
+typedef struct HSD_Obj HSD_Obj;
+
+typedef struct HSD_ObjInfo {
+    /* 0x00 */ u8 pad0[0x30];
+    /* 0x30 */ void (*release)(HSD_Obj *);
+    /* 0x34 */ void (*destroy)(HSD_Obj *);
+} HSD_ObjInfo;
+
+struct HSD_Obj {
+    /* 0x00 */ HSD_ObjInfo *class_info;
+    /* 0x04 */ u16 ref_count;
+};
+
+static inline BOOL ref_DEC(void *o) {
+    BOOL ret;
+    if ((ret = (((HSD_Obj *) o)->ref_count == HSD_OBJ_NOREF))) {
+        return ret;
+    }
+    return ((HSD_Obj *) o)->ref_count-- == 0;
+}
+
+static inline void hsdDelete(void *o) {
+    if (o != NULL) {
+        ((HSD_Obj *) o)->class_info->release(o);
+        ((HSD_Obj *) o)->class_info->destroy(o);
+    }
+}
+
+static inline void HSD_LObjUnref(HSD_LObj *lobj) {
+    if (lobj != NULL) {
+        if (ref_DEC(lobj)) {
+            hsdDelete(lobj);
+        }
+    }
+}
+
 void HSD_LObjRemoveAll(void **arg0) {
     void HSD_LObjDeleteCurrent(void *);
     u16 lim = 0xFFFF;
