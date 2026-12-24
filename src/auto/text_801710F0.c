@@ -2078,8 +2078,14 @@ static inline void MCPlanes_SetTop(Fn176Plane *planes) {
 
 static inline void MCPlanes_SetRef(Fn176Plane *planes, s32 ref) {
     s32 i;
-    for (i = 0; i < 3; i++) {
-        planes[i].ref = planes[i].refs[ref];
+    if (ref == 0) {
+        for (i = 0; i < 3; i++) {
+            planes[i].ref = planes[i].refs[0];
+        }
+    } else {
+        for (i = 0; i < 3; i++) {
+            planes[i].ref = planes[i].refs[1];
+        }
     }
 }
 
