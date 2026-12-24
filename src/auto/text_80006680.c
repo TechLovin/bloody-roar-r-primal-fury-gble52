@@ -3028,7 +3028,7 @@ void fn_80006718(void) {
     extern s16 *lbl_801FF468;
     extern f32 lbl_80200100, lbl_80200104, lbl_80200108, lbl_8020010C, lbl_80200110;
     int i;
-    f32 a, b, c, d, e;
+    f32 e, d, c, b, a;
     lbl_801FF46C = fn_80007870(lbl_801A8760, 0x10000);
     lbl_801FF468 = fn_80007870(lbl_801A8760, 0x1002);
     a = lbl_80200100; b = lbl_80200104; c = lbl_80200108;
@@ -3369,7 +3369,7 @@ void fn_80007420(void) {
     void fn_80145030(s32, f32, f32, f32, f32);
     void fn_80144F5C(s32, s32, s32, s32, s32);
     void fn_80143814(s32, f32 *);
-    void fn_8014373C(void *, void *);
+    void fn_8014373C(s32, f32 *);
     void fn_80144888(s32, f32);
     void fn_80144EEC(s32, f32);
     void fn_80144F14(s32, f32);
@@ -3389,6 +3389,8 @@ void fn_80007420(void) {
     u8 sp8[12];
     s32 o;
     f32 *p;
+    f32 *q;
+    s32 o2;
 
     o = fn_80145110();
     fn_801450D8(o, 0);
@@ -3405,7 +3407,9 @@ void fn_80007420(void) {
     p[0] = lbl_80200150;
     p[1] = lbl_80200150;
     p[2] = lbl_80200150;
-    fn_8014373C((void *)o, p);
+    o2 = o;
+    q = p;
+    fn_8014373C(o2, q);
     fn_80144888(o, lbl_80200150);
     fn_80144EEC(o, lbl_80200160);
     fn_80144F14(o, lbl_80200164);
@@ -9471,7 +9475,6 @@ s32 fn_800127A4(void *arg0) {
     }
     return fn_80006854(*(f32 *)(q + 0x6C), *(f32 *)(q + 0x4C));
 }
-#pragma dont_inline reset
 
 void fn_80012874(void *arg0, f32 *arg1) {
     u8 *a = arg0;
@@ -33240,37 +33243,39 @@ s32 fn_8004A2DC(arg0, arg1) void *arg0; void *arg1; {
     extern void fn_8016247C(s32);
     s32 *flags = (s32 *)arg1;
     f32 *p = (f32 *)arg1;
+    f32 z;
     f32 v;
     if (!(*flags & 1)) {
         return 0;
     }
     v = p[3];
-    if (v < lbl_80200998) {
+    z = lbl_80200998;
+    if (v < z) {
         p[2] = p[2] + v;
-        if (p[2] <= lbl_80200998) {
-            p[2] = lbl_80200998;
+        if (p[2] <= z) {
+            p[2] = z;
             if (*flags & 2) {
                 p[3] = -p[3];
             } else if (*flags & 4) {
                 p[2] = lbl_8020099C;
             } else {
-                p[3] = lbl_80200998;
+                p[3] = z;
                 *flags |= 0x20;
                 *flags &= ~1;
                 fn_8016247C(*(s32 *)((char *)arg1 + 0x34));
                 return -1;
             }
         }
-    } else if (v > lbl_80200998) {
+    } else if (v > z) {
         p[2] = p[2] + v;
         if (p[2] >= lbl_8020099C) {
             p[2] = lbl_8020099C;
             if (*flags & 2) {
                 p[3] = -p[3];
             } else if (*flags & 4) {
-                p[2] = lbl_80200998;
+                p[2] = z;
             } else {
-                p[3] = lbl_80200998;
+                p[3] = z;
                 *flags |= 0x20;
                 *flags &= ~1;
                 fn_8016247C(*(s32 *)((char *)arg1 + 0x34));
@@ -65230,21 +65235,25 @@ s32 fn_800BE570(s32 arg0, s32 arg1, s32 arg2) {
     extern s32 lbl_801FF7D4;
     extern s32 lbl_801FF7E8;
     extern s32 lbl_801FF7F8;
-    s32 *temp_r26;
-    u32 *temp_r27;
     s32 var_r24;
     s32 var_r25;
+    s32 *temp_r26;
+    u32 *temp_r27;
+    s32 *temp_r28;
+    s32 *temp_r29;
     s32 var_r3;
     u8 *temp_r30;
 
     temp_r30 = lbl_801C62B8 + arg0 * 0x14;
-    var_r24 = 0x7FFFFFFF;
+    temp_r29 = &lbl_801FF7D4 + arg0;
+    temp_r28 = &lbl_801FF7E8 + arg0;
     temp_r27 = &lbl_801FF7C8 + arg0;
     temp_r26 = &lbl_801FF7F8 + arg0;
+    var_r24 = 0x7FFFFFFF;
     var_r25 = 1;
     do {
         if (var_r25 != 0) {
-            var_r3 = fn_801115F4(arg0, arg1, arg2 * *(&lbl_801FF7D4 + arg0), temp_r30, 0);
+            var_r3 = fn_801115F4(arg0, arg1, arg2 * *temp_r29, temp_r30, 0);
         } else {
             var_r3 = fn_8010D228(arg0);
         }
@@ -65256,7 +65265,7 @@ s32 fn_800BE570(s32 arg0, s32 arg1, s32 arg2) {
                 var_r25 = 0;
             } else {
                 var_r24 = 0;
-                *(&lbl_801FF7E8 + arg0) = *(s32 *)(temp_r30 + 4);
+                *temp_r28 = *(s32 *)(temp_r30 + 4);
                 *temp_r27 |= 4;
             }
             *temp_r26 = 0;
@@ -65266,10 +65275,13 @@ s32 fn_800BE570(s32 arg0, s32 arg1, s32 arg2) {
             break;
         case -5:
             *temp_r27 |= 0x10;
-        default:
+            *temp_r26 = 1;
+            var_r24 = 0;
+            break;
         case -3:
         case -12:
         case -128:
+        default:
             *temp_r26 = 1;
             var_r24 = 0;
             break;
