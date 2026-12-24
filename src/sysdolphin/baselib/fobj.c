@@ -394,7 +394,6 @@ static inline u32 FObjLoadData(HSD_FObj *fobj) {
     }
     return 0;
 }
-#pragma push
 void HSD_FObjInterpretAnim(void *arg0, s32 arg1, s32 arg2, f32 rate) {
     typedef void (*UpdateFunc)(s32, u8, f32 *);
     HSD_FObj *fobj = arg0;
