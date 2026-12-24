@@ -1998,8 +1998,8 @@ static inline void joinPlayers_800512BC(s32 *arg0) {
     extern s32 lbl_801AC040[];
     s32 i;
     for (i = 0; i < lbl_801AAFF8.f54; i++) {
-        u8 *g = (u8 *)&lbl_801AAFF8 + i * 0x170;
-        if ((*(u16 *)(g + 0xA4) & 1) && (arg0[14 + i] & 2) && *(s16 *)(g + 0xAA) == 2) {
+        if ((*(u16 *)((u8 *)&lbl_801AAFF8 + i * 0x170 + 0xA4) & 1) && (arg0[14 + i] & 2)
+            && *(s16 *)((u8 *)&lbl_801AAFF8 + i * 0x170 + 0xAA) == 2) {
             arg0[14 + i] = 1;
             arg0[18 + i] = 0;
             arg0[22 + i] = findChara_800512BC(arg0, lbl_801AC030[i]);
