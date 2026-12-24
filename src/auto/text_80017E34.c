@@ -24,7 +24,6 @@ static inline void V3_98_transform(V3_98 *r, void *mtx, V3_98 *a) { PSMTXMultVec
 static inline void Vec4_set(f32 *v, f32 x, f32 y, f32 z, f32 w) { v[0] = x; v[1] = y; v[2] = z; v[3] = w; }
 
 extern f32 PSVECSquareMag(f32 *);
-static inline f32 V3_98_sqmag(V3_98 *a) { return PSVECSquareMag((f32 *)a); }
 
 #define SEG_FACE(flag, bit, A, B, C, plo, blo, bhi, clo, chi, CMP, OA, OB, OC) \
     if (flags & (flag)) { \
