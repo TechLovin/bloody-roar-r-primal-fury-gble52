@@ -523,6 +523,16 @@ static inline void fx_mtx_add_pos(f32 (*m)[4], FxVec *v) {
 }
 
 /* unlink a finished entry from its list and give it back to the free list */
+static inline void release_entry(s32 *e) {
+    s32 **prev = (s32 **) e[2];
+    s32 **next = (s32 **) e[3];
+    s32 **head;
+    prev[2] = (s32 *) next;
+    next[1] = (s32 *) prev;
+    head = lbl_801FF83C;
+    push_free(head, e);
+}
+
 static inline void release_entry_l(s32 *e) {
     s32 **prev = (s32 **) e[2];
     s32 **next = (s32 **) e[3];
@@ -538,73 +548,94 @@ void fn_800CB28C(void *arg0)
     s32 *node;
     for (node = *(s32 **)((char *)arg0 + 8); (e = (s32 *)node[0]) != (s32 *)1; node = (s32 *)node[2]) {
         switch (*(s16 *)e) {
-        case 0:
-            fx_vec_add(EP(0x1C), (FxVec *)&EF(0x10));
-            if ((EI(0x20) -= 1) == 0) release_entry_l(e);
-            break;
-        case 1:
-            *(s32 *)EP(0x14) += EI(0x10);
-            if ((EI(0x18) -= 1) == 0) release_entry_l(e);
-            break;
-        case 2:
-            *(f32 *)EP(0x14) += EF(0x10);
-            if ((EI(0x18) -= 1) == 0) release_entry_l(e);
-            break;
-        case 3:
-            *(s32 *)EP(0x18) += EI(0x10);
-            EI(0x10) += EI(0x14);
-            if ((EI(0x1C) -= 1) == 0) release_entry_l(e);
-            break;
-        case 4:
-            *(f32 *)EP(0x18) += EF(0x10);
-            EF(0x10) += EF(0x14);
-            if ((EI(0x1C) -= 1) == 0) release_entry_l(e);
-            break;
-        case 5:
-            fx_vec_add(EP(0x28), (FxVec *)&EF(0x10));
-            fx_vec_add((FxVec *)&EF(0x10), (FxVec *)&EF(0x1C));
-            if ((EI(0x2C) -= 1) == 0) release_entry_l(e);
-            break;
-        case 6: {
-            u8 *q;
-            fx_color_add((FxColor *)&EF(0x10), (FxColor *)&EF(0x20));
-            q = (u8 *)EP(0x30);
-            q[0] = (s32)EF(0x10); q[1] = (s32)EF(0x14);
-            q[2] = (s32)EF(0x18); q[3] = (s32)EF(0x1C);
-            if ((EI(0x34) -= 1) == 0) release_entry_l(e);
+        case 0: {
+            FxAnimVec *a = (FxAnimVec *)e;
+            fx_vec_add(a->target, &a->vel);
+            if (--a->time == 0) release_entry_l(e);
             break;
         }
-        case 7:
-            EI(0x20) += EI(0x24);
-            EI(0x24) += EI(0x28);
-            ((f32 *)EP(0x2C))[3] = EF(0x1C) * lbl_801FF46C[(((EI(0x20) + 2) >> 2) + 0x1000) & 0x3FFF] + EF(0x10);
-            ((f32 *)EP(0x2C))[11] = EF(0x1C) * *(f32 *)((char *)lbl_801FF46C + ((EI(0x20) + 2) & 0xFFFC)) + EF(0x18);
-            if ((EI(0x30) -= 1) == 0) release_entry_l(e);
+        case 1: {
+            FxAnimInt *a = (FxAnimInt *)e;
+            *a->target += a->vel;
+            if (--a->time == 0) release_entry_l(e);
             break;
-        case 8:
-            fx_mtx_add_pos(EP(0x28), (FxVec *)&EF(0x10));
-            fx_vec_add((FxVec *)&EF(0x10), (FxVec *)&EF(0x1C));
-            if ((EI(0x2C) -= 1) == 0) release_entry_l(e);
+        }
+        case 2: {
+            FxAnimFloat *a = (FxAnimFloat *)e;
+            *a->target += a->vel;
+            if (--a->time == 0) release_entry_l(e);
             break;
+        }
+        case 3: {
+            FxAnimIntAccel *a = (FxAnimIntAccel *)e;
+            *a->target += a->vel;
+            a->vel += a->accel;
+            if (--a->time == 0) release_entry_l(e);
+            break;
+        }
+        case 4: {
+            FxAnimFloatAccel *a = (FxAnimFloatAccel *)e;
+            *a->target += a->vel;
+            a->vel += a->accel;
+            if (--a->time == 0) release_entry_l(e);
+            break;
+        }
+        case 5: {
+            FxAnimVecAccel *a = (FxAnimVecAccel *)e;
+            fx_vec_add(a->target, &a->vel);
+            fx_vec_add(&a->vel, &a->accel);
+            if (--a->time == 0) release_entry_l(e);
+            break;
+        }
+        case 6: {
+            FxAnimColor *a = (FxAnimColor *)e;
+            u8 *color;
+            fx_color_add(&a->cur, &a->vel);
+            color = a->target;
+            color[0] = (s32)a->cur.r;
+            color[1] = (s32)a->cur.g;
+            color[2] = (s32)a->cur.b;
+            color[3] = (s32)a->cur.a;
+            if (--a->time == 0) release_entry_l(e);
+            break;
+        }
+        case 7: {
+            FxAnimCircle *a = (FxAnimCircle *)e;
+            a->angle += a->speed;
+            a->speed += a->accel;
+            a->target[0][3] = a->radius * lbl_801FF46C[(((a->angle + 2) >> 2) + 0x1000) & 0x3FFF] + a->center.x;
+            a->target[2][3] = a->radius * *(f32 *)((char *)lbl_801FF46C + ((a->angle + 2) & 0xFFFC)) + a->center.z;
+            if (--a->time == 0) release_entry_l(e);
+            break;
+        }
+        case 8: {
+            FxAnimPos *a = (FxAnimPos *)e;
+            fx_mtx_add_pos(a->target, &a->vel);
+            fx_vec_add(&a->vel, &a->accel);
+            if (--a->time == 0) release_entry_l(e);
+            break;
+        }
         case 9: {
+            FxAnimBounce *a = (FxAnimBounce *)e;
             f32 *y;
-            fx_mtx_add_pos(EP(0x40), (FxVec *)&EF(0x28));
-            fx_vec_add((FxVec *)&EF(0x28), (FxVec *)&EF(0x34));
-            EF(0x2C) -= EF(0x20);
-            y = (f32 *)EP(0x40) + 7;
-            if (*y - EF(0x18) < EF(0x1C)) {
-                *y = EF(0x1C) + EF(0x18);
-                if (EF(0x2C) < 0.0f) {
+            fx_mtx_add_pos(a->target, &a->vel);
+            fx_vec_add(&a->vel, &a->accel);
+            a->vel.y -= a->gravity;
+            y = &a->target[1][3];
+            if (*y - a->offset < a->floor) {
+                *y = a->floor + a->offset;
+                if (a->vel.y < 0.0f) {
                     u32 *pc;
-                    EF(0x2C) *= -EF(0x24);
-                    pc = EP(0x14);
-                    while (pc != NULL) {
-                        FxScript *script = EP(0x10);
-                        pc = (*(FxOp *)(lbl_8019A980 + (*pc >> 22 & 0x3FC)))(*(FxOwner **)script->pad54, script, pc);
+                    a->vel.y *= -a->bounce;
+                    pc = a->pc;
+                    if (pc != NULL) {
+                        do {
+                            pc = (*(FxOp *)(lbl_8019A980 + (*pc >> 22 & 0x3FC)))(*(FxOwner **)a->script->pad54, a->script, pc);
+                        } while (pc != NULL);
                     }
                 }
             }
-            if ((EI(0x44) -= 1) == 0) release_entry_l(e);
+            if (--a->time == 0) release_entry_l(e);
             break;
         }
         }
