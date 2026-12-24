@@ -1857,22 +1857,26 @@ static inline s32 d8_flags120_active(D8Fighter *p) {
     return ret;
 }
 
+static inline s32 d8_flags124_active(D8Fighter *p) {
+    s32 ret = 1;
+    if ((p->flags124 & 0x80) && !(p->flags124 & 0x80000000)) {
+        ret = 0;
+    }
+    return ret;
+}
+
+static inline s32 d8_is_active(D8Fighter *p) {
+    s32 ret = 0;
+    if (d8_flags120_active(p) && d8_flags124_active(p)) {
+        ret = 1;
+    }
+    return ret;
+}
+
 static inline u32 d8_is_hittable(D8Fighter *p) {
     u32 ret = 1;
-    if (!(p->flags120 & 0x40000)) {
-        s32 active = 0;
-        if (d8_flags120_active(p)) {
-            s32 open = 1;
-            if ((p->flags124 & 0x80) && !(p->flags124 & 0x80000000)) {
-                open = 0;
-            }
-            if (open) {
-                active = 1;
-            }
-        }
-        if (!active) {
-            ret = 0;
-        }
+    if (!(p->flags120 & 0x40000) && !d8_is_active(p)) {
+        ret = 0;
     }
     return ret;
 }
