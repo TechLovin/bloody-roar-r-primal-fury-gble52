@@ -32,6 +32,20 @@ void HSD_IDSetup(void) {
     memset(lbl_801FB3FC, 0, 0x194);
 }
 
+static inline N155 *IDEntryAlloc(void) {
+    extern char lbl_801FB3D0[];
+    N155 *entry = (N155 *)HSD_ObjAlloc(lbl_801FB3D0);
+    if (entry == NULL) {
+        __assert(&lbl_801FF288, 0x43, &lbl_801FF290);
+    }
+    memset(entry, 0, 0xC);
+    return entry;
+}
+
+static inline unsigned IDHash(unsigned key) {
+    return key % 0x65;
+}
+
 void HSD_IDInsertToTable(N155 **tab, unsigned key, int val) {
     extern char lbl_801FB3D0[];
     N155 *n;
