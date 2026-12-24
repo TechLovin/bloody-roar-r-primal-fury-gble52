@@ -2089,7 +2089,6 @@ void fn_80177004(void *arg0, s32 arg1, s32 arg2, s32 arg3) {
 #pragma pop
 
 void fn_80177440(void) {
-    M2C_UNK fn_801710F0();
     fn_801710F0();
 }
 
