@@ -903,12 +903,6 @@ static inline f32 sqrtf_800B86AC(f32 x) {
     return x;
 }
 
-/* fn_80006854's angle, scaled as in fn_800B6EF8. */
-static inline f32 scaledAngle(f32 x, f32 y) {
-    extern f32 lbl_80201288;
-    return lbl_80201288 * (f32)fn_80006854(x, y);
-}
-
 void fn_800B86AC(char *arg0, char *arg1, s32 arg2, f32 *arg3) {
     extern void *fn_80017C74(char *, s32, s32, s32, LstHead *);
     extern f32 fn_80017730(LstHead *);
@@ -928,7 +922,8 @@ void fn_800B86AC(char *arg0, char *arg1, s32 arg2, f32 *arg3) {
     char *m;
     s32 i;
     s32 found;
-    f32 pad[2];
+    s32 xi;
+    s32 yi;
     f32 v[4];
     f32 w[4];
     f32 k;
@@ -939,8 +934,8 @@ void fn_800B86AC(char *arg0, char *arg1, s32 arg2, f32 *arg3) {
     s32 b;
     f32 dy;
     f32 sb;
-    f32 sa;
     f32 ca;
+    f32 sa;
 
     if (*(u32 *)(arg0 + 0x104) != 0 && (*(u32 *)(arg1 + 4) & 0x40000000)) {
         flags = *(u32 *)(lbl_801FF778 + 0x120);
@@ -976,8 +971,10 @@ void fn_800B86AC(char *arg0, char *arg1, s32 arg2, f32 *arg3) {
                     if (!(*(u32 *)(arg1 + 4) & 0x20000000)) {
                         v[1] = *(f32 *)(arg1 + 0x54);
                     }
-                    a = ((s32)(lbl_8020128C * v[0]) + 2) >> 2;
-                    b = ((s32)(lbl_8020128C * v[1]) + 2) >> 2;
+                    xi = (s32)(lbl_8020128C * v[0]);
+                    yi = (s32)(lbl_8020128C * v[1]);
+                    a = (xi + 2) >> 2;
+                    b = (yi + 2) >> 2;
                     sa = lbl_801FF46C[a & 0x3FFF];
                     ca = lbl_801FF46C[(a + 0x1000) & 0x3FFF];
                     dy = sa * lbl_801FF46C[(b + 0x1000) & 0x3FFF];
