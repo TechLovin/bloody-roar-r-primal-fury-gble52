@@ -492,19 +492,19 @@ s32 SimplifyThis(s32 arg0) {
         ic = -1; id = -1; ia = -1; ib = -1;
         for (i = 0; i < 4; i++) {
             switch (s->A[i].a) {
-            case 3: ic = i; break;
-            case 2: ia = i; break;
+            case 2: ic = i; break;
+            case 3: ia = i; break;
             }
             switch (s->B[i].a) {
-            case 3: id = i; break;
-            case 2: ib = i; break;
+            case 2: id = i; break;
+            case 3: ib = i; break;
             }
         }
-        if (ia == -1 && ib == -1) {
+        if (ic == -1 && id == -1) {
             s->f64 = 0;
             s->f1e = 0xff;
         }
-        if (ic == -1 && id == -1) {
+        if (ia == -1 && ib == -1) {
             s->f68 = 0xff;
             s->f1f = 0xff;
         }
