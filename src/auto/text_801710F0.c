@@ -66,26 +66,6 @@ typedef struct Fn7F8Src {
     u8 a;
     u8 b;
 } Fn7F8Src;
-extern s32 lbl_801A85B8[];
-extern s32 *tbl;
-
-#define ADPCM_STEP(PRED, IDX, NIB) \
-    do { \
-        s32 step_ = (tbl + 0x10)[(IDX)]; \
-        s32 diff_ = step_ >> 3; \
-        s32 pred_ = (PRED); \
-        s32 idx_; \
-        if ((NIB) & 1) diff_ += step_ >> 2; \
-        if ((NIB) & 2) diff_ += step_ >> 1; \
-        if ((NIB) & 4) diff_ += step_; \
-        if ((NIB) & 8) { pred_ -= diff_; if (pred_ < -0x8000) pred_ = -0x8000; } \
-        else { pred_ += diff_; if (pred_ > 0x7FFF) pred_ = 0x7FFF; } \
-        idx_ = (IDX) + tbl[(NIB) & 0xF]; \
-        if (idx_ < 0) idx_ = 0; else if (idx_ > 0x58) idx_ = 0x58; \
-        (PRED) = pred_; \
-        (IDX) = idx_; \
-    } while (0)
-
 /* IMA ADPCM channel state and tables */
 typedef struct AdpcmState {
     u8 *src;
