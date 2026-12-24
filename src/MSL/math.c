@@ -70,17 +70,19 @@ static inline int p_class(float x) {
 #pragma push
 #pragma always_inline on
 static inline float log2_inline(float x, const float *tbl) {
-    union { float f; unsigned u; int s; } c, b, a;
+    union Log2Bits { float f; unsigned u; int s; } a, b;
     struct Log2Coef { float a, b; } t;
-    int e, i;
+    union Log2Bits c;
+    int e, i, m;
     float d;
     a.f = x;
     t = *(struct Log2Coef *)&lbl_80201758;
     e = (a.u >> 23) - 0x80;
     i = (a.u >> 16) & 0x7F;
+    m = a.s & 0x7FFFFF;
     if ((a.u & 0xFFFF) != 0) {
-        c.s = (a.s & 0x7FFFFF) | 0x3F800000;
         b.s = (a.s & 0x7F0000) | 0x3F800000;
+        c.s = m | 0x3F800000;
         if (a.s & 0x8000) {
             i += 1;
             b.s += 0x10000;
@@ -140,33 +142,32 @@ f64 fn_800F06AC(f64 x) {
 }
 
 float powf(float x, float y) {
-    int c;
+    const float *tbl = lbl_8017ADC8;
     if (x > lbl_80201768) {
-        return p_exp2(y * p_log2(x));
+        return exp2_inline(y * log2_inline(x, tbl), tbl);
     }
     if (x < lbl_80201768) {
         if (y - (float)(int)y != lbl_80201768) return lbl_80201764;
         if (((int)y % 2) != 0) {
-            return -p_exp2(y * p_log2(-x));
+            return -exp2_inline(y * log2_inline(-x, tbl), tbl);
         }
-        return p_exp2(y * p_log2(-x));
+        return exp2_inline(y * log2_inline(-x, tbl), tbl);
     }
     if (p_class(x) == 1) return x;
-    c = p_class(y);
-    if (c != 3) {
-        if (c < 3) {
-            if (c < 1) return lbl_80201768;
-            return lbl_80201764;
+    switch (p_class(y)) {
+    case 3:
+        return lbl_80201778;
+    case 1:
+    case 2:
+        return lbl_80201764;
+    case 4:
+    case 5:
+        if (y < lbl_80201768) {
+            if (lbl_8020177C == x) return -lbl_80201760;
+            return lbl_80201760;
         }
-        if (c < 6) {
-            if (y < lbl_80201768) {
-                if (lbl_8020177C == x) return -lbl_80201760;
-                return lbl_80201760;
-            }
-        }
-        return lbl_80201768;
     }
-    return lbl_80201778;
+    return lbl_80201768;
 }
 
 f32 expf(f32 x) {
