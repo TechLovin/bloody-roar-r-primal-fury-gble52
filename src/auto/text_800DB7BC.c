@@ -277,12 +277,6 @@ static inline void GXTexCoord2f32(f32 s, f32 t) {
     GXWGFifoF.f32 = s; GXWGFifoF.f32 = t;
 }
 
-static inline void trail_vtx(struct V3 *buf, s32 idx, u8 alpha, f32 s, f32 t) {
-    GXPosition3f32(((f32 *)buf)[idx * 3], ((f32 *)buf)[idx * 3 + 1], ((f32 *)buf)[idx * 3 + 2]);
-    GXColor4u8(0, 0, 0, alpha);
-    GXTexCoord2f32(s, t);
-}
-
 #define PV_80091CEC(x, y, z, r, g, b, a) \
     GXWGFifoF.f32 = x; GXWGFifoF.f32 = y; GXWGFifoF.f32 = z; \
     GXWGFifoF.u8 = r; GXWGFifoF.u8 = g; GXWGFifoF.u8 = b; GXWGFifoF.u8 = a;
