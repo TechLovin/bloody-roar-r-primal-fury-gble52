@@ -204,6 +204,22 @@ typedef struct V3 { f32 x, y, z; } V3;
 typedef struct S800A58DC { u16 unk0; s16 unk2; void *unk4; void *unk8; f32 unkC; f32 unk10; s32 unk14; s32 unk18; s32 unk1C; s32 unk20; s32 unk24; s32 unk28; s32 unk2C; s32 unk30; s32 unk34; s32 unk38; s32 unk3C; s32 unk40; s32 unk44; s32 unk48; } S800A58DC;
 typedef struct IdTable800A { u16 cap; u16 count; u32 *vals; u16 *ids; } IdTable800A;
 
+static inline u32 IdTable800A_find(IdTable800A *t, u16 id) {
+    u32 ret = 0;
+    u16 *p;
+    u32 i;
+    if (id != 0) {
+        p = t->ids;
+        for (i = 0; i < t->count; p++, i++) {
+            if (id == *p) {
+                ret = t->vals[i];
+                break;
+            }
+        }
+    }
+    return ret;
+}
+
 extern f32 *lbl_801FF46C;
 
 static inline f32 sinDeg(s32 deg) {
@@ -3511,50 +3527,46 @@ void fn_800AB7C4(f32 *p, f32 *q, s32 arg2, s32 arg3, s8 arg4, s32 arg5) {
     }
 }
 
-void fn_800AB8D0(void *a0, void *a1, s32 a2, s32 a3, s32 a4) {
+void fn_800AB8D0(f32 *verts, u32 *colors, u16 count, u8 type, u16 flags) {
+    extern Pool800AB8D0 lbl_801AEEC0;
     extern Q800AB8D0 *lbl_801FF70C;
     extern Obj800AB8D0 *fn_800AB49C();
-    Args800AB8D0 a;
-    u32 *arg1 = a1;
+    Pool800AB8D0 *pool = &lbl_801AEEC0;
     Obj800AB8D0 *o;
     u32 i;
-    a.v8 = a0;
-    a.count = a2;
-    a.unk7 = a3;
-    a.flags = a4;
     o = fn_800AB49C(2);
     if (o != NULL) {
-        a.fl = a.flags;
-        if (a.flags & 0x200) {
-            o->v8 = (f32 *)fn_800AB8D0_alloc(a.count * 12);
+        if (flags & 0x200) {
+            u32 n = count;
+            o->v8 = Pool800AB8D0_alloc(pool, n * 12);
             if (o->v8 == NULL) {
                 o->active = 0;
                 return;
             }
-            for (i = 0; i < a.count; i++) {
-                o->v8[i * 3] = a.v8[i * 3];
-                o->v8[i * 3 + 1] = a.v8[i * 3 + 1];
-                o->v8[i * 3 + 2] = a.v8[i * 3 + 2];
+            for (i = 0; i < n; i++) {
+                o->v8[i * 3] = verts[i * 3];
+                o->v8[i * 3 + 1] = verts[i * 3 + 1];
+                o->v8[i * 3 + 2] = verts[i * 3 + 2];
             }
-            if (!(a.fl & 0x100)) {
-                o->vC = fn_800AB8D0_alloc(a.count * 4);
+            if (!(flags & 0x100)) {
+                o->vC = Pool800AB8D0_alloc(pool, n * 4);
                 if (o->vC == NULL) {
                     o->active = 0;
                     return;
                 }
-                for (i = 0; i < a.count; i++) {
-                    o->vC[i] = arg1[i];
+                for (i = 0; i < n; i++) {
+                    o->vC[i] = colors[i];
                 }
             } else {
-                o->vC = arg1;
+                o->vC = colors;
             }
         } else {
-            o->v8 = a.v8;
-            o->vC = arg1;
+            o->v8 = verts;
+            o->vC = colors;
         }
-        o->count = a.count;
-        o->unk7 = a.unk7;
-        o->flags = a.flags;
+        o->count = count;
+        o->unk7 = type;
+        o->flags = flags;
         if (lbl_801FF70C != NULL && o != NULL) {
             if (lbl_801FF70C->flags & 1) {
                 if (lbl_801FF70C->shead != NULL) {
