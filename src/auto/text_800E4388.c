@@ -981,11 +981,10 @@ s32 fn_800E5B4C(E5B4C_Obj *this, u32 arg1) {
     extern s16 lbl_801AA1F8[];
     extern void fn_800083D4(void);
     extern void fn_800E5F70(void *);
+    extern void fn_800E61FC(void *, void *);
     extern u32 HSD_Rand();
     extern void HSD_GObjFree(void *);
     extern void *memset(void *, int, unsigned long);
-    E5B4C_Node *n;
-    E5B4C_It *it;
     s32 i;
     if (arg1 != 0) {
         if (arg1 & 1) {
@@ -1019,49 +1018,64 @@ s32 fn_800E5B4C(E5B4C_Obj *this, u32 arg1) {
         }
     }
     switch (this->state) {
-    case 0:
+    case 0: {
+        E5B4C_It *it;
+        E5B4C_Node *n;
         fn_800E5F70(this);
-        n = this->list;
-        while ((it = n->it) != (E5B4C_It *)1) {
+        for (n = this->list; (it = n->it) != (E5B4C_It *)1; n = n->next) {
+            f32 max, min;
             if (this->flags & 0x10000) {
                 it->a = 0;
             }
-            it->f14 = randRange_E4C50(this->f50, this->f50 * 0.5f);
-            n = n->next;
+            max = this->f50;
+            min = max / 2.0f;
+            it->f14 = min + ((max - min) * (f32)(s32)HSD_Rand()) / 65536.0f;
         }
         this->state = 1;
         break;
+    }
     case 1: {
-        s32 cnt;
+        E5B4C_It *it;
+        E5B4C_Node *n;
         memset(this->buf, 0, this->n44 * 4);
         if (this->flags & 0x10000) {
             if (++this->s66 > this->s64) {
-                n = this->list;
-                while ((it = n->it) != (E5B4C_It *)1) {
-                    if (it->a == 0) {
+                /* Restart the first idle segment. */
+                E5B4C_It *idle;
+                E5B4C_Node *node;
+                for (node = this->list; (idle = node->it) != (E5B4C_It *)1; node = node->next) {
+                    if (idle->a == 0) {
+                        f32 max, min;
                         this->s66 = 0;
-                        it->a = 1;
-                        it->b = 0;
-                        it->f14 = randRange_E4C50(this->f50, this->f50 * 0.5f);
-                        it->f18 = 0.0f;
-                        it->i1C = 0;
-                        it->f2C = 0.0f;
-                        it->f30 = 1.0f;
-                        it->s3E = 1;
-                        it->s40 = 0;
-                        *it->p38 = 0;
-                        *it->p20 = 0.0f;
-                        *it->p28 = 0.0f;
-                        *it->p24 = randRange_E4C50(180.0f, -180.0f);
+                        idle->a = 1;
+                        idle->b = 0;
+                        max = this->f50;
+                        min = max / 2.0f;
+                        idle->f14 = min + ((max - min) * (f32)(s32)HSD_Rand()) / 65536.0f;
+                        idle->f18 = 0.0f;
+                        idle->i1C = 0;
+                        idle->f2C = 0.0f;
+                        idle->f30 = 1.0f;
+                        idle->s3E = 1;
+                        idle->s40 = 0;
+                        *idle->p38 = 0;
+                        *idle->p20 = 0.0f;
+                        *idle->p28 = 0.0f;
+                        *idle->p24 = -180.0f + (360.0f * (f32)(s32)HSD_Rand()) / 65536.0f;
                         break;
                     }
-                    n = n->next;
                 }
             }
         }
-        cnt = E5B4C_UpdateAll(this);
+        i = 0;
+        for (n = this->list; (it = n->it) != (E5B4C_It *)1; n = n->next) {
+            if (it->a != 0) {
+                fn_800E61FC(this, it);
+                i++;
+            }
+        }
         if (!(this->flags & 0x10000)) {
-            if (cnt == 0) {
+            if (i == 0) {
                 this->state = 0xF0;
             }
         } else if (this->u68 != 0) {
@@ -1071,16 +1085,28 @@ s32 fn_800E5B4C(E5B4C_Obj *this, u32 arg1) {
         }
         break;
     }
-    case 2:
+    case 2: {
+        E5B4C_It *it;
+        E5B4C_Node *n;
         for (i = 0; i < this->n44; i++) {
             this->buf[i] = 0.0f;
         }
-        if (E5B4C_UpdateAll(this) == 0) {
-            this->state = 0xF0;
+        i = 0;
+        for (n = this->list; (it = n->it) != (E5B4C_It *)1; n = n->next) {
+            if (it->a != 0) {
+                fn_800E61FC(this, it);
+                i++;
+            }
         }
-        break;
+        if (i != 0) {
+            break;
+        }
+        this->state = 0xF0;
+    }
+        /* fallthrough */
     case 0xF0:
         this->state = 0xF1;
+        /* fallthrough */
     case 0xF1:
         HSD_GObjFree((void *)this->i14);
         break;
