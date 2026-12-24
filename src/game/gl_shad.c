@@ -473,10 +473,10 @@ static inline void getJointPos(char *obj, s32 idx, F2V *v) {
 }
 
 static inline void sendEvent(char *p, s32 arg) {
-    s32 *event = (s32 *)(lbl_801A8D78 + 0x60);
-    event[0] = 12;
-    event[1] = arg;
-    event[2] = *(s32 *)(p + 4);
+    u8 *work = lbl_801A8D78;
+    *(s32 *)(work + 0x60) = 12;
+    *(s32 *)(work + 0x64) = arg;
+    *(s32 *)(work + 0x68) = *(s32 *)(p + 4);
     fn_800083E8(0x200);
 }
 
