@@ -1813,6 +1813,26 @@ void fn_800508A0(s32 *arg0) {
     }
 }
 
+static inline s32 SelectIsTaken(Fn50F90Obj *obj, s32 idx, s32 cursor) {
+    s32 i;
+    for (i = 0; i < obj->unk78[idx]; i++) {
+        if (obj->unk88[idx][i] == cursor) {
+            return 1;
+        }
+    }
+    return 0;
+}
+
+static inline s32 SelectFindCursor(Fn50F90Obj *obj, s32 id) {
+    s32 i;
+    for (i = 0; i < 18; i++) {
+        if (id == (obj->unk18[i] & 0xFF)) {
+            return i;
+        }
+    }
+    return 0;
+}
+
 static inline s32 fn_80050A3C_has(s32 *o, s32 idx, s32 v) {
     s32 *p = (s32 *)((u8 *)o + idx * 0x24);
     s32 n = *(s32 *)((u8 *)o + idx * 4 + 0x78);
