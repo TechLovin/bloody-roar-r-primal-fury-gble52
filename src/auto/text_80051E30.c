@@ -852,6 +852,197 @@ s32 fn_80054C10(void *arg0, s32 idx) {
     }
 }
 
+s32 fn_80054CF8(void *arg0, void *arg1, s32 arg2) {
+    extern char lbl_80180428[];
+    extern s32 lbl_801FE41C;
+    extern s32 lbl_801FE420;
+    extern s32 lbl_801FE424;
+    extern s32 lbl_801FE45C;
+    MenuSprites *menu = arg1;
+    char *b = lbl_80180428;
+    s32 x;
+    s32 y;
+    s32 gap;
+    MenuSprite *p;
+    u32 color;
+    u32 color1;
+    u32 color2;
+    s32 left;
+    s32 right;
+
+    if (menu->flags & 1) {
+        x = 0x140;
+        y = 0x12C;
+        gap = 0;
+    } else if (menu->flags & 2) {
+        x = 0xA0;
+        y = 0xC2;
+        gap = 8;
+    } else {
+        x = 0x1D0;
+        y = 0xC2;
+        gap = 8;
+    }
+    switch (arg2) {
+    case 10:
+        p = menu->label[0];
+        p->x = (x - p->w * 9) << 16;
+        MENU_SPRITE_ROW(p, 0);
+        p->color0 = 0xFF802000;
+        p->color1 = 0xFF8020FF;
+        p->unk28 = 0x28;
+        p->unk8 |= 4;
+        p->text = lbl_801FE420;
+
+        p = menu->arrow[0];
+        p->x = (x + p->w) << 16;
+        p->w = -p->w;
+        if (menu->flags & 1) {
+            p->h = 0x14;
+        } else {
+            p->h = 0x18;
+        }
+        p->color0 = 0xFF8020FF;
+        p->text = lbl_801FE45C;
+        p->unk4 |= 0x10000;
+
+        p = menu->arrow[1];
+        p->x = (x + p->w * 9) << 16;
+        if (menu->flags & 1) {
+            p->h = 0x14;
+        } else {
+            p->h = 0x18;
+        }
+        p->color0 = 0xFF8020FF;
+        p->text = lbl_801FE45C;
+        p->unk4 |= 0x10000;
+        break;
+    case 20:
+        p = menu->label[0];
+        p->color0 = 0xFFFFFFFF;
+        p->color1 = 0x808080FF;
+        p->unk28 = 0x1E;
+        p->unk8 |= 4;
+        break;
+    case 11:
+        if (fn_80054C10(menu, 1)) {
+            color = 0x808080FF;
+        } else {
+            color = 0x202020FF;
+        }
+        p = menu->label[1];
+        p->x = (x - p->w * 9) << 16;
+        MENU_SPRITE_ROW(p, 1);
+        p->color0 = color - 0xFF;
+        p->color1 = color;
+        p->unk28 = 0x28;
+        p->unk8 |= 4;
+        p->text = ((s32 *)(b + 0x294))[*(s32 *)((u8 *)arg0 + 0x24)];
+        break;
+    case 1:
+        p = menu->label[1];
+        p->text = ((s32 *)(b + 0x294))[*(s32 *)((u8 *)arg0 + 0x24)];
+        break;
+    case 12:
+        if (fn_80054C10(menu, 2)) {
+            color = 0x808080FF;
+            color1 = 0xFF4040FF;
+            color2 = 0x4040FFFF;
+            switch (lbl_801FE41C) {
+            case 0: break;
+            case 1: *(s16 *)((u8 *)&lbl_801AAFF8 + 0xd0) = 0x46; *(s16 *)((u8 *)&lbl_801AAFF8 + 0x240) = 0x82; break;
+            case 2: *(s16 *)((u8 *)&lbl_801AAFF8 + 0xd0) = 0x50; *(s16 *)((u8 *)&lbl_801AAFF8 + 0x240) = 0x78; break;
+            case 3: *(s16 *)((u8 *)&lbl_801AAFF8 + 0xd0) = 0x5a; *(s16 *)((u8 *)&lbl_801AAFF8 + 0x240) = 0x6e; break;
+            case 4: *(s16 *)((u8 *)&lbl_801AAFF8 + 0xd0) = 0x64; *(s16 *)((u8 *)&lbl_801AAFF8 + 0x240) = 0x64; break;
+            case 5: *(s16 *)((u8 *)&lbl_801AAFF8 + 0xd0) = 0x6e; *(s16 *)((u8 *)&lbl_801AAFF8 + 0x240) = 0x5a; break;
+            case 6: *(s16 *)((u8 *)&lbl_801AAFF8 + 0xd0) = 0x78; *(s16 *)((u8 *)&lbl_801AAFF8 + 0x240) = 0x50; break;
+            case 7: *(s16 *)((u8 *)&lbl_801AAFF8 + 0xd0) = 0x82; *(s16 *)((u8 *)&lbl_801AAFF8 + 0x240) = 0x46; break;
+            }
+        } else {
+            color = 0x202020FF;
+            color1 = 0x202020FF;
+            color2 = 0x202020FF;
+        }
+        p = menu->label[2];
+        p->x = (x - p->w * 9) << 16;
+        MENU_SPRITE_ROW(p, 2);
+        p->color0 = color - 0xFF;
+        p->color1 = color;
+        p->unk28 = 0x28;
+        p->unk8 |= 4;
+        p->text = lbl_801FE424;
+
+        left = lbl_801FE41C;
+        right = 8 - left;
+        p = menu->gauge[0];
+        p->x = (x + p->w) << 16;
+        MENU_SPRITE_ROW(p, 2);
+        p->color0 = color1 - 0xFF;
+        p->color1 = color1;
+        p->unk28 = 0x28;
+        p->unk8 |= 4;
+        p->text = ((s32 *)(b + 0x3C4))[left];
+
+        p = menu->gauge[1];
+        p->x = (x + (p->w * left + p->w)) << 16;
+        MENU_SPRITE_ROW(p, 2);
+        p->color0 = color2 - 0xFF;
+        p->color1 = color2;
+        p->unk28 = 0x28;
+        p->unk8 |= 4;
+        p->text = ((s32 *)(b + 0x3C4))[right];
+        break;
+    case 2:
+        left = lbl_801FE41C;
+        right = 8 - left;
+        p = menu->gauge[0];
+        p->text = ((s32 *)(b + 0x3C4))[left];
+        p = menu->gauge[1];
+        p->x = (x + (p->w * left + p->w)) << 16;
+        p->text = ((s32 *)(b + 0x3C4))[right];
+        break;
+    case 13:
+        if (fn_80054C10(menu, 3)) {
+            color = 0x808080FF;
+        } else {
+            color = 0x202020FF;
+        }
+        p = menu->label[3];
+        p->x = (x - p->w * 9) << 16;
+        MENU_SPRITE_ROW(p, 3);
+        p->color0 = color - 0xFF;
+        p->color1 = color;
+        p->unk28 = 0x28;
+        p->unk8 |= 4;
+        p->text = ((s32 *)(b + 0x320))[*(s32 *)((u8 *)&lbl_801AAFF8 + 0x60)];
+        break;
+    case 3:
+        p = menu->label[3];
+        p->text = ((s32 *)(b + 0x320))[*(s32 *)((u8 *)&lbl_801AAFF8 + 0x60)];
+        break;
+    case 14:
+        if (fn_80054C10(menu, 4)) {
+            color = 0x808080FF;
+        } else {
+            color = 0x202020FF;
+        }
+        p = menu->label[4];
+        p->x = (x - p->w * 9) << 16;
+        MENU_SPRITE_ROW(p, 4);
+        p->color0 = color - 0xFF;
+        p->color1 = color;
+        p->unk28 = 0x28;
+        p->unk8 |= 4;
+        p->text = ((s32 *)(b + 0x334))[lbl_801AAFF8.f58];
+        break;
+    case 4:
+        p = menu->label[4];
+        p->text = ((s32 *)(b + 0x334))[lbl_801AAFF8.f58];
+        break;
+    }
+    return 0;
+}
+
 extern s32 lbl_801FE41C;
 extern int fn_8005A0A0();
 typedef struct { u8 pad0[0x14]; u32 *tab; s32 pad18; s32 cnt; s32 pad20; s32 idx; } S55558;
@@ -1602,8 +1793,6 @@ static inline void turnRightRing(A53DAC *obj, Par57A80 *par, Vec5664C *ring, s32
     }
 }
 
-#pragma push
-#pragma opt_lifetimes off
 s32 fn_80057A80(void *a0, void *a1, s32 slot, s32 pad) {
     A53DAC *obj = a0;
     Par57A80 *par = a1;
