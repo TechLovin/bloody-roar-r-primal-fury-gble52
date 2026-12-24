@@ -82,12 +82,6 @@ typedef struct _HSD_VIInfo {
     } perf;
 } HSD_VIInfo;
 
-/* lbl_801F9AA0: the copy buffer for mode 2, then the video state (lbl_801FAEA0). */
-typedef struct _HSD_VIWork {
-    u8 garbage[0x1400];
-    HSD_VIInfo info;
-} HSD_VIWork;
-
 static u8 garbage[0x1400];    /* lbl_801F9AA0 */
 static HSD_VIInfo HSD_VIData; /* lbl_801FAEA0 */
 
