@@ -20127,7 +20127,6 @@ void fn_8002AAB8(u8 *arg0, f32 *arg1, s32 arg2, s32 arg3, s32 arg4) {
     extern f32 lbl_80200480, lbl_80200484;
     f32 *p1, *p2;
     f32 *q, *q1, *q2;
-    s32 frames = arg4;
     u8 *o;
     u8 *t;
     s32 st;
@@ -20147,7 +20146,7 @@ void fn_8002AAB8(u8 *arg0, f32 *arg1, s32 arg2, s32 arg3, s32 arg4) {
         fn_800C5320(q, arg3 - 0x4000, arg2 + 0x4000);
         if (*(u32 *)(*(u8 **)(arg0 + 0x38) + 0x12C) & 0x20000) {
             *(f32 *)(g + 0x460) = lbl_80200468;
-            v = lbl_8020046C * (f32)frames;
+            v = lbl_8020046C * (f32)arg4;
             v = v < lbl_8020044C ? lbl_8020044C : (v > lbl_80200470 ? lbl_80200470 : v);
             *(s32 *)(lbl_801A8D78 + 0x60) = (s32)v;
             *(s32 *)(lbl_801A8D78 + 0x860) = 0;
@@ -20155,8 +20154,8 @@ void fn_8002AAB8(u8 *arg0, f32 *arg1, s32 arg2, s32 arg3, s32 arg4) {
             *(s32 *)(lbl_801A8D78 + 0x58) = 5;
             fn_80008544(0x10, 0x800, 1);
         } else {
-            *(f32 *)(g + 0x460) = -(lbl_80200478 * (f32)frames + lbl_80200474);
-            *(s32 *)(g + 0x60) = frames;
+            *(f32 *)(g + 0x460) = -(lbl_80200478 * (f32)arg4 + lbl_80200474);
+            *(s32 *)(g + 0x60) = arg4;
             *(s32 *)(g + 0x860) = 0;
             *(s32 *)(g + 0x54) = 0;
             *(s32 *)(g + 0x58) = 0;
@@ -30364,7 +30363,7 @@ void fn_800430E8(s32 arg0) {
     f32 fn_80103BF4(void *);
     void fn_80103C50(void *, void *, void *);
     f32 spC4[3], spB4[4], spA8[3], sp9C[3], sp8C[4], sp80[3], sp74[3], sp68[3], sp5C[3], sp50[3], sp44[3], sp38[3], sp2C[3], sp20[3];
-    f32 pad[5];
+    f32 pad[3];
     f32 a, d, b;
     u32 flags;
     if (!(*(u32 *)arg0 & 0x20)) {
@@ -64538,7 +64537,8 @@ s32 fn_800BC2DC(char *arg0, s32 arg1, s32 arg2) {
                         if (node != lbl_801FF790) {
                         up:
                             fn_800EF0E8(buf, node->name);
-                            *fn_800EEEDC(buf, 0x2F) = 0;
+                            c = fn_800EEEDC(buf, 0x2F);
+                            *c = 0;
                             c = fn_800EEEDC(buf, 0x2F);
                             if (c != NULL) {
                                 c[1] = 0;
