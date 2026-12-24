@@ -293,23 +293,24 @@ void HSD_PadCrossDir(u8 *arg0) {
 }
 
 static inline void HSD_PadClamp(PadSlot *mp) {
-    PadHist150 *p = (PadHist150 *)lbl_801FB098;
-    switch (lbl_801FB098[0x1C]) {
+    u8 *p = lbl_801FB098;
+    switch (p[0x1C]) {
     case 0:
-        HSD_PadClampCheck3(&mp->b18[0], &mp->b18[1], lbl_801FB098[0x1D], lbl_801FB098[0x1F], lbl_801FB098[0x1E]);
-        HSD_PadClampCheck3(&mp->b18[2], &mp->b18[3], lbl_801FB098[0x1D], lbl_801FB098[0x1F], lbl_801FB098[0x1E]);
+        HSD_PadClampCheck3(&mp->b18[0], &mp->b18[1], p[0x1D], p[0x1F], p[0x1E]);
+        HSD_PadClampCheck3(&mp->b18[2], &mp->b18[3], p[0x1D], p[0x1F], p[0x1E]);
         break;
     default:
         break;
     }
-    HSD_PadClampCheck1(&mp->b18[4], lbl_801FB098[0x20], lbl_801FB098[0x22], lbl_801FB098[0x21]);
-    HSD_PadClampCheck1(&mp->b18[5], lbl_801FB098[0x20], lbl_801FB098[0x22], lbl_801FB098[0x21]);
-    HSD_PadClampCheck1(&mp->b18[6], lbl_801FB098[0x23], lbl_801FB098[0x25], lbl_801FB098[0x24]);
-    HSD_PadClampCheck1(&mp->b18[7], lbl_801FB098[0x23], lbl_801FB098[0x25], lbl_801FB098[0x24]);
+    HSD_PadClampCheck1(&mp->b18[4], p[0x20], p[0x22], p[0x21]);
+    HSD_PadClampCheck1(&mp->b18[5], p[0x20], p[0x22], p[0x21]);
+    HSD_PadClampCheck1(&mp->b18[6], p[0x23], p[0x25], p[0x24]);
+    HSD_PadClampCheck1(&mp->b18[7], p[0x23], p[0x25], p[0x24]);
 }
 
 static inline void HSD_PadADConvert(PadSlot *mp) {
-    switch (lbl_801FB098[0x14]) {
+    u8 *p = lbl_801FB098;
+    switch (p[0x14]) {
     case 0:
         HSD_PadADConvertCheck1((s32 *)mp, mp->b18[0], mp->b18[1], 0x10000, 0x20000, 0x40000, 0x80000);
         HSD_PadADConvertCheck1((s32 *)mp, mp->b18[2], mp->b18[3], 0x100000, 0x200000, 0x400000, 0x800000);
@@ -340,14 +341,13 @@ void HSD_PadRenewMasterStatus(void) {
     s32 flags;
     int i;
     s32 en;
-    s32 pad[2];
     en = OSDisableInterrupts();
     if (h->filled != 0) {
-        PadSet150 *q = &h->buf[h->head];
-        flags = q->extra;
+        src = h->buf[h->head].e;
+        flags = h->buf[h->head].extra;
         h->head = (h->head + 1) % h->count;
         h->filled--;
-        for (i = 0, src = q->e; i < 4; i++, slot = (PadSlot *)((u8 *)slot + 0x44), src++) {
+        for (i = 0; i < 4; i++, slot = (PadSlot *)((u8 *)slot + 0x44), src++) {
             slot->prev = slot->cur;
             slot->b42 = src->axis;
             slot->pad40[1] = (flags & lbl_8017B380[i]) ? 1 : 0;
@@ -361,34 +361,9 @@ void HSD_PadRenewMasterStatus(void) {
                 slot->b18[5] = src->pad2[5];
                 slot->b18[6] = src->pad2[6];
                 slot->b18[7] = src->pad2[7];
-                switch ((s32)g[0x1C]) {
-                case 0:
-                    HSD_PadClampCheck3(&slot->b18[0], &slot->b18[1], g[0x1D], g[0x1F], g[0x1E]);
-                    HSD_PadClampCheck3(&slot->b18[2], &slot->b18[3], g[0x1D], g[0x1F], g[0x1E]);
-                    break;
-                default:
-                    break;
-                }
-                HSD_PadClampCheck1(&slot->b18[4], g[0x20], g[0x22], g[0x21]);
-                HSD_PadClampCheck1(&slot->b18[5], g[0x20], g[0x22], g[0x21]);
-                HSD_PadClampCheck1(&slot->b18[6], g[0x23], g[0x25], g[0x24]);
-                HSD_PadClampCheck1(&slot->b18[7], g[0x23], g[0x25], g[0x24]);
-                switch ((s32)g[0x14]) {
-                case 0:
-                    HSD_PadADConvertCheck1((s32 *)slot, slot->b18[0], slot->b18[1], 0x10000, 0x20000, 0x40000, 0x80000);
-                    HSD_PadADConvertCheck1((s32 *)slot, slot->b18[2], slot->b18[3], 0x100000, 0x200000, 0x400000, 0x800000);
-                    break;
-                default:
-                    break;
-                }
-                slot->f20[0] = (f32)(s8)slot->b18[0] / (s8)lbl_801FB098[0x26];
-                slot->f20[1] = (f32)(s8)slot->b18[1] / (s8)lbl_801FB098[0x26];
-                slot->f20[2] = (f32)(s8)slot->b18[2] / (s8)lbl_801FB098[0x26];
-                slot->f20[3] = (f32)(s8)slot->b18[3] / (s8)lbl_801FB098[0x26];
-                slot->f20[4] = (f32)slot->b18[4] / lbl_801FB098[0x27];
-                slot->f20[5] = (f32)slot->b18[5] / lbl_801FB098[0x27];
-                slot->f20[6] = (f32)slot->b18[6] / lbl_801FB098[0x28];
-                slot->f20[7] = (f32)slot->b18[7] / lbl_801FB098[0x28];
+                HSD_PadClamp(slot);
+                HSD_PadADConvert(slot);
+                HSD_PadScale(slot);
                 HSD_PadCrossDir((u8 *)slot);
             } else if ((s8)slot->b42 == -3) {
                 slot->b42 = 0;
