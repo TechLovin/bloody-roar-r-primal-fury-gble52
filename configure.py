@@ -408,7 +408,7 @@ config.libs = [
             Object(NonMatching, "sysdolphin/baselib/video.c"),
             Object(NonMatching, "sysdolphin/baselib/controller.c"),
             Object(NonMatching, "sysdolphin/baselib/rumble.c"),
-            Object(NonMatching, "sysdolphin/baselib/spline.c"),
+            Object(Matching, "sysdolphin/baselib/spline.c"),
             Object(NonMatching, "sysdolphin/baselib/mtx.c"),
             Object(Matching, "sysdolphin/baselib/util.c"),
             Object(NonMatching, "sysdolphin/baselib/objalloc.c"),
