@@ -1841,9 +1841,9 @@ void fn_800A6CD8(s32 arg0, s32 arg1) {
     extern SndBuf711 *lbl_801FF710;
     u32 t;
     u32 n;
-    u32 c;
     s32 k;
     u32 w;
+    u32 i;
     if (*(u32 *)(lbl_801A8D78 + 0x3C) == 0 && lbl_801FF710 != NULL && lbl_801FF710->cur != NULL) {
         *lbl_801FF710->cur++ = 0x82;
         t = arg0;
@@ -1856,16 +1856,11 @@ void fn_800A6CD8(s32 arg0, s32 arg1) {
         } while (t != 0);
         if ((w = arg1 & 0xF) != 0) {
             *lbl_801FF710->cur++ = w;
-            c = w;
-            if (arg1 & 0x10) {
-                while (c != 0) {
+            for (i = 0; i != w; i++) {
+                if (arg1 & 0x10) {
                     *lbl_801FF710->cur++ = 0x30;
-                    c--;
-                }
-            } else {
-                while (c != 0) {
+                } else {
                     *lbl_801FF710->cur++ = 0x20;
-                    c--;
                 }
             }
             if (n > w) {
@@ -1879,12 +1874,10 @@ void fn_800A6CD8(s32 arg0, s32 arg1) {
             lbl_801FF710->cur += n;
         }
         k = 1;
-        c = n;
-        while (c != 0) {
+        for (i = 0; i != n; i++) {
             lbl_801FF710->cur[-k] = arg0 % 10 + 0x30;
             arg0 /= 10;
             k++;
-            c--;
         }
         *lbl_801FF710->cur++ = 0;
         if (*(u32 *)(lbl_801A8D78 + 0x3C) == 0 && lbl_801FF710 != NULL) {
