@@ -1243,7 +1243,7 @@ void fn_800406B0(void *arg) {
 void fn_8004082C(void *arg) {
     void fn_80040E70();
     R_8004082C *arg0 = arg;
-    s16 *t = lbl_8017F0A0;
+    s16 *t = (s16 *)&lbl_8017F0A0;
     s32 *g = (s32 *)&lbl_801AAFF8;
     u8 *p;
     s16 *q;
