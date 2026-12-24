@@ -239,33 +239,9 @@ extern s16 lbl_801AA188[];
 extern u32 *(*lbl_8019AF10[])(void *, s32, u32 *);
 extern u8 lbl_80200009;
 
-#define VM_BASE (*(s32 *)(*(u8 **)((u8 *)a + 0x10) + 0x5C))
-
 static inline u32 *scriptPtr(void *vm, u32 offset) {
     return (u32 *)(*(s32 *)(*(u8 **)((u8 *)vm + 0x10) + 0x5C) + offset);
 }
-
-static inline void setResult(u8 *state, s32 value) {
-    *(s32 *)(state + 0x4C) = value;
-    *(s32 *)(state + 0x54) = value;
-}
-
-static inline u32 *skipString(u32 *p) {
-    while (1) {
-        u32 w = *p;
-        if ((w & 0xFF000000) && (w & 0xFF0000) && (w & 0xFF00) && (w & 0xFF)) {
-            p++;
-        } else {
-            break;
-        }
-    }
-    return p + 1;
-}
-
-typedef struct Operand77E88 {
-    u32 hi : 16;
-    u32 lo : 16;
-} Operand77E88;
 
 typedef struct Obj77E88 {
     u32 flags;
