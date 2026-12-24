@@ -65,6 +65,14 @@ static inline s32 isSelected80026(St80026 *s, u8 *arg0) {
     return 0;
 }
 
+static inline s32 isCurrent80026(St80026 *s, u8 *arg0) {
+    u8 *p = *(u8 **)(*(u8 **)(arg0 + 0x10) + 0x38);
+    if ((s->fC & 0x80) && p != 0 && s->f8 == *(s32 *)(p + 4)) {
+        return 1;
+    }
+    return 0;
+}
+
 static inline s32 searchEntry80026(St80026 *s, u32 *arg0) {
     extern s32 lbl_801FDE9C;
     s32 i;
