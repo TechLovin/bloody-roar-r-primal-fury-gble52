@@ -1004,12 +1004,12 @@ s32 fn_8000C9C8(u32 *arg0) {
     return *head;
 }
 
-extern s32 fn_8000CCF4();
-extern s32 fn_8000BB98(s32);
-extern s32 fn_80007DA8(void *, s32);
-extern s32 fn_8000CB28(s32, s32, s32, s32);
-extern void fn_800077F8(void *, s32);
 s32 fn_8000CA2C(s32 arg0, s32 arg1) {
+    extern s32 fn_8000CCF4();
+    extern s32 fn_8000BB98(s32);
+    extern s32 fn_80007DA8(void *, s32);
+    extern s32 fn_8000CB28(s32, s32, s32, s32);
+    extern void fn_800077F8(void *, s32);
     s32 res;
     s32 blk;
     u32 r;
