@@ -1872,7 +1872,7 @@ static inline s32 decodeSOvfSym(BitReader *r, s32 min, s32 max) {
 
 static inline void initMCBproc(BitReader *r, s32 *proc, s32 *count) {
     if (r->ptr != NULL) {
-        *proc = BitReader_GetBit(r);
+        BITREADER_GETBIT(*proc, r);
         *count = decodeUOvfSym(r, 0xFF);
     }
 }
