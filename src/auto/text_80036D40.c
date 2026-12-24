@@ -232,8 +232,7 @@ s32 fn_80037284(s32 arg0) {
 extern s32 fn_80037794(void *arg0, u16 arg1);
 extern s32 fn_80037E70(u8 *arg0, u16 arg1);
 s32 fn_80037358(Fn37358Obj *arg0, u32 arg1) {
-    extern void fn_8000A300(Fn37358Obj *, void *, s32);
-    extern void fn_8000A33C();
+    void *p = arg0;
     if (arg1 != 0) {
         return 0;
     }
@@ -241,9 +240,9 @@ s32 fn_80037358(Fn37358Obj *arg0, u32 arg1) {
     case 0:
         arg0->f24 = 0;
         if (arg0->f20 == 0) {
-            fn_8000A300(arg0, (void *)fn_80037794, 0xC);
+            fn_8000A300(p, (s32)fn_80037794, 0xC);
         } else {
-            fn_8000A300(arg0, (void *)fn_80037E70, 0x10);
+            fn_8000A300(p, (s32)fn_80037E70, 0x10);
         }
         O_(0x28) = A_(0x36);
         O_(0x2A) = A_(0x3E);
@@ -290,9 +289,9 @@ s32 fn_80037358(Fn37358Obj *arg0, u32 arg1) {
         break;
     case 1:
         if (arg0->f20 == 0) {
-            fn_8000A33C();
+            fn_8000A33C(p);
         } else {
-            fn_8000A33C();
+            fn_8000A33C(p);
         }
         if (lbl_801A8C34[10] & 0x1000) {
             fn_8008F5E8(0x300, 6, 0x7F00, 0);
