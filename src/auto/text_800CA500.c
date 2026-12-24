@@ -1565,6 +1565,13 @@ static inline void fx_vec_normalize(FxVec *in, FxVec *out) {
     }
 }
 
+static inline void fx_vec_random_dir(FxVec *out) {
+    out->x = -1.0f + (2.0f * (f32)(s32)HSD_Rand()) / 65536.0f;
+    out->y = -1.0f + (2.0f * (f32)(s32)HSD_Rand()) / 65536.0f;
+    out->z = -1.0f + (2.0f * (f32)(s32)HSD_Rand()) / 65536.0f;
+    fx_vec_normalize(out, out);
+}
+
 static inline void fx_vec_lerp(FxVec *a, FxVec *b, FxVec *out, f32 t) {
     out->x = t * (b->x - a->x) + a->x;
     out->y = t * (b->y - a->y) + a->y;
@@ -1602,29 +1609,151 @@ u32 *fn_800CDC48(void *unused, void *ctx, u32 *p) {
     return p;
 }
 
-u32 *fn_800CDD30(void *a, void *b, u32 *c) {
-    f32 *o;
-    f32 *t;
-    u32 *r;
-    switch ((*c >> 8) & 0xFFFFFF) {
+u32 *fn_800CDD30(void *unused, void *ctx, u32 *p) {
+    extern u32 *fn_800CBBE4();
+    extern u32 *fn_800CBD24();
+    extern void fn_800C540C(FxVec *, s32, s32);
+    extern void fn_800C546C(FxVec *, s32, s32);
+    extern void fn_80006DDC(FxVec *, FxVec *);
+    extern void fn_80006EF4(FxVec *, FxVec *);
+    extern void fn_80006D40(FxVec *, FxVec *, f32);
+    FxVec *a;
+    FxVec *b;
+    FxVec *c3;
+    FxVec *c4;
+    FxVec *c5;
+    f32 *c6;
+    f32 *c7;
+    FxVec *c12;
+    f32 *t12;
+    FxVec *c15;
+    f32 *c17;
+    FxVec *c18;
+    switch ((*p >> 16) & 0xFF) {
     case 0:
-        c = (u32 *)fn_800CBBE4(b, (void *)&o, c);
+        p = fn_800CBBE4(ctx, &a, p);
         break;
     case 1:
-        c = (u32 *)fn_800CBD24(b, (void *)&o, (void *)&t, c);
-        o[0] = t[0];
-        o[1] = t[1];
-        o[2] = t[2];
+        p = fn_800CBD24(ctx, &a, &b, p);
+        fx_vec_copy(a, b);
         break;
     case 2:
-        r = (u32 *)fn_800CBBE4(b, (void *)&o, c);
-        c = r + 3;
-        o[0] = ((f32 *)r)[0];
-        o[1] = ((f32 *)r)[1];
-        o[2] = ((f32 *)r)[2];
+        p = fn_800CBBE4(ctx, &a, p);
+        fx_vec_copy(a, (FxVec *)p);
+        p += 3;
+        break;
+    case 3:
+        p = fn_800CBD24(ctx, &a, &b, p);
+        p = fn_800CBBE4(ctx, &c3, p);
+        fx_vec_sum(b, c3, a);
+        break;
+    case 4:
+        p = fn_800CBD24(ctx, &a, &b, p);
+        p = fn_800CBBE4(ctx, &c4, p);
+        fx_vec_sub(b, c4, a);
+        break;
+    case 5:
+        p = fn_800CBD24(ctx, &a, &b, p);
+        p = fn_800CBBE4(ctx, &c5, p);
+        fx_vec_mul(b, c5, a);
+        break;
+    case 6:
+        p = fn_800CBD24(ctx, &a, &b, p);
+        p = fn_800CBBE4(ctx, &c6, p);
+        fx_vec_scale(b, a, 1.0f / *c6);
+        break;
+    case 7:
+        p = fn_800CBD24(ctx, &a, &b, p);
+        p = fn_800CBBE4(ctx, &c7, p);
+        fx_vec_scale(b, a, *c7);
+        break;
+    case 8:
+        p = fn_800CBD24(ctx, &a, &b, p);
+        fx_vec_scale(b, a, -1.0f);
+        break;
+    case 9:
+        p = fn_800CBD24(ctx, &a, &b, p);
+        b->x += 0.00001f;
+        fx_vec_normalize(b, a);
+        break;
+    case 10: {
+        f32 *angle = (f32 *)fn_800CBBE4(ctx, &a, p);
+        fn_800C540C(a, (s32)(182.04445f * angle[0]), (s32)(182.04445f * angle[1]));
+        p = (u32 *)(angle + 2);
         break;
     }
-    return c;
+    case 11: {
+        f32 *range = (f32 *)fn_800CBBE4(ctx, &a, p);
+        s32 y = (s32)(182.04445f * ((360.0f * (f32)(s32)HSD_Rand()) / 65536.0f));
+        f32 lo = range[0];
+        fn_800C540C(a, (s32)(182.04445f * (lo + ((range[1] - lo) * (f32)(s32)HSD_Rand()) / 65536.0f)), y);
+        p = (u32 *)(range + 2);
+        break;
+    }
+    case 12:
+        p = fn_800CBD24(ctx, &a, &b, p);
+        p = fn_800CBBE4(ctx, &c12, p);
+        p = fn_800CBBE4(ctx, &t12, p);
+        fx_vec_lerp(c12, b, a, *t12);
+        break;
+    case 13:
+        p = fn_800CBD24(ctx, &a, &b, p);
+        fn_80006DDC(a, b);
+        break;
+    case 14: {
+        FxVec *v;
+        p = fn_800CBBE4(ctx, &a, p);
+        v = a;
+        v->x = -1.0f + (2.0f * (f32)(s32)HSD_Rand()) / 65536.0f;
+        v->y = -1.0f + (2.0f * (f32)(s32)HSD_Rand()) / 65536.0f;
+        v->z = -1.0f + (2.0f * (f32)(s32)HSD_Rand()) / 65536.0f;
+        fx_vec_normalize(v, v);
+        break;
+    }
+    case 15:
+        p = fn_800CBD24(ctx, &a, &b, p);
+        p = fn_800CBBE4(ctx, &c15, p);
+        fx_vec_copy(a, b);
+        fn_80006D40(a, c15, *(f32 *)p);
+        p++;
+        break;
+    case 16:
+        p = fn_800CBD24(ctx, &a, &b, p);
+        *(f32 *)a = PSVECMag(b);
+        break;
+    case 17: {
+        s32 type;
+        p = fn_800CBD24(ctx, &a, &b, p);
+        type = *p++;
+        p = fn_800CBBE4(ctx, &c17, p);
+        switch (type) {
+        case 0:
+            fn_800C546C(a, (s32)(182.04445f * *(f32 *)b), (s32)(182.04445f * *c17));
+            break;
+        case 1:
+            fn_800C540C(a, (s32)(182.04445f * *(f32 *)b), (s32)(182.04445f * *c17));
+            break;
+        }
+        break;
+    }
+    case 18: {
+        FxVec diff;
+        p = fn_800CBD24(ctx, &a, &b, p);
+        p = fn_800CBBE4(ctx, &c18, p);
+        fx_vec_sub(b, c18, &diff);
+        *(f32 *)a = PSVECMag(&diff);
+        break;
+    }
+    case 19:
+        p = fn_800CBD24(ctx, &a, &b, p);
+        fn_80006DDC(a, b);
+        break;
+    case 20:
+        p = fn_800CBD24(ctx, &a, &b, p);
+        fn_80006EF4(a, b);
+        break;
+    }
+    return p;
 }
 
 u32 *fn_800CE5D4(void *unused, void *ctx, u32 *p) {
