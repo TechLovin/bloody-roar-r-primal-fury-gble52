@@ -8,8 +8,15 @@ typedef struct HudCtr {
     HudIcon *a; HudIcon *b; HudIcon *c; s32 unkC; s32 unk10; s32 unk14; s32 unk18; s32 unk1C;
     s32 unk20; s32 unk24; s32 unk28; s32 unk2C; s32 unk30; s32 unk34; s32 unk38; s32 unk3C; s32 unk40;
 } HudCtr;
-typedef struct HudSrc { u8 pad0[0x120]; u32 unk120; u32 unk124; u8 pad128[0x1c]; s16 unk144; s16 unk146; u8 pad148[0x10c]; s32 unk254; } HudSrc;
-typedef struct HudSelf { u8 pad0[4]; u32 flags; HudSrc *x; HudSrc *y; u8 pad10[0xa8]; HudCtr c1; } HudSelf;
+typedef struct HudSrc { u8 pad0[0x120]; u32 unk120; u32 unk124; u8 pad128[0x1c]; s16 unk144; s16 unk146; u8 pad148[0xf8]; s32 unk240; s32 unk244; u8 pad248[8]; s32 unk250; s32 unk254; } HudSrc;
+typedef struct HudBar {
+    u8 pad0[8]; s32 unk8; u8 padC[0x18]; s32 unk24; u8 pad28[0x14]; s32 unk3C; s32 unk40; u8 pad44[8];
+    s32 unk4C; s32 unk50; u8 pad54[4]; s32 unk58; u8 pad5C[8]; s32 unk64; s32 unk68; u8 pad6C[4]; s32 unk70;
+    u8 pad74[0x20]; f32 unk94; u8 pad98[0x14]; f32 unkAC; u8 padB0[4]; f32 unkB4; f32 unkB8; f32 unkBC; f32 unkC0;
+    f32 unkC4; f32 unkC8; f32 unkCC; f32 unkD0;
+} HudBar;
+typedef struct HudGauge { HudBar *a; HudBar *b; HudBar *c; s32 unkC; } HudGauge;
+typedef struct HudSelf { u8 pad0[4]; u32 flags; HudSrc *x; HudSrc *y; HudGauge g0; HudGauge g1; u8 pad30[0x88]; HudCtr c1; } HudSelf;
 
 #define G51F ((s32 *)&lbl_801AAFF8)
 
