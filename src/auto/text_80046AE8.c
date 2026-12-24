@@ -147,8 +147,8 @@ void fn_80046BA8(u32 *p) {
     p[20] = 0;
 }
 
-static inline BOOL isNearZero80047BEC(f32 x) {
-    return __fabs(x) < 0.01f;
+static inline f64 fabs80047BEC(f64 x) {
+    return __fabs(x);
 }
 
 typedef struct Entry46D0C {
@@ -641,7 +641,7 @@ void fn_80047BEC(u8 *o, s32 arg1) {
                     e->f24 *= -0.8f;
                     *py *= -0.8f;
                     *pz *= -0.8f;
-                    if (fabs80047BEC(e->f24) < 0.01f && fabs80047BEC(e->f28) < 0.01f && fabs80047BEC(e->f2C) < 0.01f) {
+                    if (isNearZero80047BEC(e->f24) && isNearZero80047BEC(e->f28) && isNearZero80047BEC(e->f2C)) {
                         e->flags &= ~1;
                         e->f24 = 0.0f;
                         *py = 0.0f;
