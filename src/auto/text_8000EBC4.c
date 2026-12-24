@@ -321,6 +321,10 @@ static inline PEnt *findEntry(const char *name) {
     return NULL;
 }
 
+static inline u32 getFileTypes(u32 flags) {
+    return flags & 0x1F;
+}
+
 static inline void setExtension(char *path, const char *name, char *newExt) {
     extern char *strchr(const char *, int);
     extern void strcat(void *, void *);
@@ -334,8 +338,6 @@ static inline void setExtension(char *path, const char *name, char *newExt) {
 }
 
 void *fn_8000F478(s32 arg0, s32 flags) {
-    extern char *strchr(const char *, int);
-    extern void strcat(void *, void *);
     extern void *fn_8000FCBC(void *, u32);
     extern void *HSD_ArchiveGetPublicAddress(void *, void *);
     extern void fn_8000FF1C(void *);
@@ -347,208 +349,135 @@ void *fn_8000F478(s32 arg0, s32 flags) {
     extern void fn_80016C24(void *);
     extern void fn_8001A3FC(void *, s32);
     extern void fn_800077F8(void *, void *);
-    extern char lbl_8017C090[];
-    extern char lbl_801FD8D0[4], lbl_801FD8D8[4], lbl_801FD8E0[4], lbl_801FD8E4[4], lbl_801FD8EC[4];
-    extern char lbl_801FD8F4[4], lbl_801FD8FC[4], lbl_801FD904[4], lbl_801FD90C[4];
-    union { s64 al; char c[0x100]; } u;
+    char path[0x100];
     PEnt *ent = NULL;
-    s32 cnt;
-    PNode *n;
-    PEnt *found;
-    u32 low;
-    char *ext;
-    void *a;
-    void *b;
-    u32 *t;
-    s32 i;
+    u32 bits;
 
     flags |= lbl_801AA428.unk0;
     if (flags & 1) {
-        strcpy(u.c, (u32 *)arg0);
-        ext = strchr(u.c, 0x2E);
-        if (ext != NULL && *ext == 0x2E) {
-            *ext = 0;
-        }
-        strcat(u.c, lbl_801FD8D0);
+        setExtension(path, (const char *)arg0, ".dat");
     }
     if (flags & 2) {
-        strcpy(u.c, (u32 *)arg0);
-        ext = strchr(u.c, 0x2E);
-        if (ext != NULL && *ext == 0x2E) {
-            *ext = 0;
-        }
-        strcat(u.c, lbl_801FD8D8);
+        setExtension(path, (const char *)arg0, ".mot");
     }
     if (flags & 4) {
-        strcpy(u.c, (u32 *)arg0);
-        ext = strchr(u.c, 0x2E);
-        if (ext != NULL && *ext == 0x2E) {
-            *ext = 0;
-        }
-        strcat(u.c, lbl_801FD8E0);
+        setExtension(path, (const char *)arg0, "ptl");
     }
     if (flags & 8) {
-        strcpy(u.c, (u32 *)arg0);
-        ext = strchr(u.c, 0x2E);
-        if (ext != NULL && *ext == 0x2E) {
-            *ext = 0;
-        }
-        strcat(u.c, lbl_801FD8E4);
+        setExtension(path, (const char *)arg0, ".txg");
     }
     if (flags & 0x10) {
-        strcpy(u.c, (u32 *)arg0);
-        ext = strchr(u.c, 0x2E);
-        if (ext != NULL && *ext == 0x2E) {
-            *ext = 0;
-        }
-        strcat(u.c, lbl_801FD8EC);
+        setExtension(path, (const char *)arg0, ".seq");
     }
-    low = flags & 0x1F;
-    if (low == 0) {
-        strcpy(u.c, (u32 *)arg0);
+    bits = flags & 0x1F;
+    if (bits == 0) {
+        strcpy(path, (u32 *)arg0);
     }
     if (!(flags & 0x2000)) {
-        n = lbl_801AA428.unk14;
-        while ((u32)(found = (PEnt *)n->item) != 1) {
-            if (fn_8000F288(found->name, (s32)u.c) == 0) {
-                goto done;
-            }
-            n = n->next;
-        }
-        found = NULL;
-done:
-        ent = found;
-        if (found != NULL) {
-            return found;
+        ent = findEntry(path);
+        if (ent != NULL) {
+            return ent;
         }
     }
-    if (low == 0) {
+    if (bits == 0) {
         flags |= fn_8000F2E0((u8 *)arg0);
     }
     if (flags & 1) {
-        u32 f800 = flags & 0x800;
-        a = fn_8000FCBC(u.c, f800);
-        if (a == NULL) {
+        void *archive;
+        void *scene;
+        bits = flags & 0x800;
+        archive = fn_8000FCBC(path, bits);
+        if (archive == NULL) {
             return NULL;
         }
-        b = HSD_ArchiveGetPublicAddress(a, lbl_8017C090);
-        if (b == NULL) {
-            fn_8000FF1C(a);
+        scene = HSD_ArchiveGetPublicAddress(archive, "scene_data");
+        if (scene == NULL) {
+            fn_8000FF1C(archive);
             return NULL;
         }
-        ent = fn_8000F0A8(u.c);
-        ent->unk24 = (u32)a;
-        ent->unk28 = (u32)b;
+        ent = fn_8000F0A8(path);
+        ent->unk24 = (u32)archive;
+        ent->unk28 = (u32)scene;
         ent->unk0 = flags;
         ent->unk2C = 0;
-        strcpy(u.c, (u32 *)arg0);
-        ext = strchr(u.c, 0x2E);
-        if (ext != NULL && *ext == 0x2E) {
-            *ext = 0;
-        }
-        strcat(u.c, lbl_801FD8F4);
-        if (fn_8000BF08(u.c) == 0) {
-            cnt = 0;
-            ent->unk2C = (u32)fn_8000FEEC(u.c, f800);
+        setExtension(path, (const char *)arg0, ".jcv");
+        if (fn_8000BF08(path) == 0) {
+            s32 cnt = 0;
+            s32 i;
+            ent->unk2C = (u32)fn_8000FEEC(path, bits);
             while (((u32 *)ent->unk2C)[cnt] != 0) {
                 ((u32 *)ent->unk2C)[cnt] += ent->unk2C;
                 cnt++;
             }
             for (i = 0; i < cnt; i++) {
-                t = ((u32 **)ent->unk2C)[i];
-                t[0] += ent->unk2C;
-                t[1] += ent->unk2C;
+                ((u32 **)ent->unk2C)[i][0] += ent->unk2C;
+                ((u32 **)ent->unk2C)[i][1] += ent->unk2C;
             }
         }
         GXInvalidateVtxCache();
         GXInvalidateTexAll();
     }
     if (flags & 2) {
-        a = fn_8000FEEC(u.c, flags & 0x800);
-        if (a == NULL) {
+        void *mot = fn_8000FEEC(path, flags & 0x800);
+        if (mot == NULL) {
             return NULL;
         }
-        fn_80016C24(a);
-        ent = fn_8000F0A8(u.c);
-        ent->unk30 = (u32)a;
+        fn_80016C24(mot);
+        ent = fn_8000F0A8(path);
+        ent->unk30 = (u32)mot;
         ent->unk0 = flags;
     }
     if (flags & 4) {
-        u32 f800 = flags & 0x800;
-        u32 *r = fn_8000FEA8(0x10, f800);
-        if (r == NULL) {
+        u32 heap = flags & 0x800;
+        u32 *ptl = fn_8000FEA8(0x10, heap);
+        if (ptl == NULL) {
             return NULL;
         }
-        strcpy(u.c, (u32 *)arg0);
-        ext = strchr(u.c, 0x2E);
-        if (ext != NULL && *ext == 0x2E) {
-            *ext = 0;
-        }
-        strcat(u.c, lbl_801FD8FC);
-        r[0] = (u32)fn_8000FEEC(u.c, f800);
-        if (r[0] == 0) {
-            fn_800077F8(lbl_801A8760, r);
+        setExtension(path, (const char *)arg0, ".ptl");
+        ptl[0] = (u32)fn_8000FEEC(path, heap);
+        if (ptl[0] == 0) {
+            fn_800077F8(lbl_801A8760, ptl);
             return NULL;
         }
-        strcpy(u.c, (u32 *)arg0);
-        ext = strchr(u.c, 0x2E);
-        if (ext != NULL && *ext == 0x2E) {
-            *ext = 0;
-        }
-        strcat(u.c, lbl_801FD8E4);
-        r[1] = (u32)fn_8000FEEC(u.c, f800);
-        if (r[1] == 0) {
-            fn_800077F8(lbl_801A8760, (void *)r[0]);
-            fn_800077F8(lbl_801A8760, r);
+        setExtension(path, (const char *)arg0, ".txg");
+        ptl[1] = (u32)fn_8000FEEC(path, heap);
+        if (ptl[1] == 0) {
+            fn_800077F8(lbl_801A8760, (void *)ptl[0]);
+            fn_800077F8(lbl_801A8760, ptl);
             return NULL;
         }
-        strcpy(u.c, (u32 *)arg0);
-        ext = strchr(u.c, 0x2E);
-        if (ext != NULL && *ext == 0x2E) {
-            *ext = 0;
-        }
-        strcat(u.c, lbl_801FD904);
-        r[2] = (u32)fn_8000FEEC(u.c, f800);
-        if (r[2] == 0) {
-            fn_800077F8(lbl_801A8760, (void *)r[0]);
-            fn_800077F8(lbl_801A8760, (void *)r[1]);
-            fn_800077F8(lbl_801A8760, r);
+        setExtension(path, (const char *)arg0, ".ref");
+        ptl[2] = (u32)fn_8000FEEC(path, heap);
+        if (ptl[2] == 0) {
+            fn_800077F8(lbl_801A8760, (void *)ptl[0]);
+            fn_800077F8(lbl_801A8760, (void *)ptl[1]);
+            fn_800077F8(lbl_801A8760, ptl);
             return NULL;
         }
-        strcpy(u.c, (u32 *)arg0);
-        ext = strchr(u.c, 0x2E);
-        if (ext != NULL && *ext == 0x2E) {
-            *ext = 0;
-        }
-        strcat(u.c, lbl_801FD90C);
-        r[3] = (u32)fn_8000FEEC(u.c, f800);
-        strcpy(u.c, (u32 *)arg0);
-        ext = strchr(u.c, 0x2E);
-        if (ext != NULL && *ext == 0x2E) {
-            *ext = 0;
-        }
-        strcat(u.c, lbl_801FD8FC);
-        ent = fn_8000F0A8(u.c);
-        ent->unk34 = (u32)r;
+        setExtension(path, (const char *)arg0, ".txf");
+        ptl[3] = (u32)fn_8000FEEC(path, heap);
+        setExtension(path, (const char *)arg0, ".ptl");
+        ent = fn_8000F0A8(path);
+        ent->unk34 = (u32)ptl;
         ent->unk0 = flags;
     }
     if (flags & 8) {
-        a = fn_8000FEEC(u.c, flags & 0x800);
-        if (a == NULL) {
+        void *txg = fn_8000FEEC(path, flags & 0x800);
+        if (txg == NULL) {
             return NULL;
         }
-        ent = fn_8000F0A8(u.c);
-        ent->unk38 = (u32)a;
+        ent = fn_8000F0A8(path);
+        ent->unk38 = (u32)txg;
         fn_8001A3FC((void *)ent->unk38, 0);
         ent->unk0 = flags;
     }
     if (flags & 0x10) {
-        a = fn_8000FEEC(u.c, flags & 0x800);
-        if (a == NULL) {
+        void *seq = fn_8000FEEC(path, flags & 0x800);
+        if (seq == NULL) {
             return NULL;
         }
-        ent = fn_8000F0A8(u.c);
-        ent->unk3C = (u32)a;
+        ent = fn_8000F0A8(path);
+        ent->unk3C = (u32)seq;
         ent->unk0 = flags;
     }
     return ent;
