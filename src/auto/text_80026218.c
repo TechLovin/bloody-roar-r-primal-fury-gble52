@@ -20,47 +20,6 @@ static inline s32 chk80029284(St80026 *s, u32 *in10) {
     return r;
 }
 
-static inline s32 isTarget80026(u8 *arg0) {
-    extern St80026 lbl_801AB6B0;
-    St80026 *s = &lbl_801AB6B0;
-    u8 *p = *(u8 **)(*(u8 **)(arg0 + 0x10) + 0x38);
-    if ((s->fC & 1) && p != 0 && s->f8 == *(s32 *)(p + 4)
-        && ((s->fC & 0x20) || *(s32 *)(p + 0x230) == s->f10)) {
-        return 1;
-    }
-    return 0;
-}
-
-static inline s32 findEntry80026(u32 *arg0) {
-    extern St80026 lbl_801AB6B0;
-    extern s32 lbl_801FDE9C;
-    St80026 *s = &lbl_801AB6B0;
-    s32 i;
-    if (lbl_801FDE9C >= 0 && (s->fC & 2)) {
-        s->fC |= 4;
-        for (i = 0; i < s->f18; i++) {
-            if (((u32 *)s->w)[i] == (u32)arg0) {
-                return i + 1;
-            }
-        }
-        return -1;
-    }
-    return 0;
-}
-
-static inline void addText80026(char *buf) {
-    extern St80026 lbl_801AB6B0;
-    extern void strcat(u8 *, char *);
-    extern void strcpy(u8 *, char *);
-    St80026 *s = &lbl_801AB6B0;
-    if (s->f520 < 0) {
-        s->f520 = 0;
-        strcpy(s->f524, buf);
-    } else {
-        strcat(s->f524, buf);
-    }
-}
-
 static inline s32 isEditTarget(St80026 *s, u8 *arg0) {
     u8 *p = *(u8 **)(*(u8 **)(arg0 + 0x10) + 0x38);
     if ((s->fC & 1) && p != 0 && s->f8 == *(s32 *)(p + 4)
