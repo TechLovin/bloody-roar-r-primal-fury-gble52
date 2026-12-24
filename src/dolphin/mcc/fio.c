@@ -10,8 +10,12 @@ extern s32 EXILock(s32, u32, u32);
 extern s32 EXIUnlock(s32);
 extern u32 __OSUnmaskInterrupts(u32);
 typedef struct OSCtx { u32 gpr[32]; u32 cr, lr, ctr, xer; double fpr[32]; u32 fpscr_pad, fpscr; u32 srr0, srr1; u16 mode, state; u32 gqr[8]; } OSCtx;
-#define FIO_SWAP16(n) ((u16) ((((u16) (n) << 8) & 0xFF00) | (((u16) (n) & 0xFF00) >> 8)))
-#define FIO_SWAP32(n) (FIO_SWAP16((n) >> 16) | (FIO_SWAP16(n) << 16))
+static inline u16 fioSwap16(u16 n) {
+    s32 hi = n & 0xFF00;
+    s32 lo = n & 0xFF;
+    return (lo << 8) | (hi >> 8);
+}
+#define FIO_SWAP32(n) (fioSwap16((n) >> 16) | (fioSwap16(n) << 16))
 typedef struct FIOPacketHeader {
     u32 length;
     u16 result;
@@ -714,20 +718,13 @@ s32 fioPacketRead(s32 arg0, s32 arg1, s32 arg2, s32 arg3) {
 s32 fioPacketWrite(s32 arg0, s32 arg1, s32 arg2, s32 arg3) {
     extern s32 fioPacketSendPacket();
     extern s32 fioPacketResultWrite(s32, s32);
-    extern struct { s32 a; s16 b; s16 c; s32 d; s32 e; s32 f; s32 g; } lbl_801D1340;
     extern s32 lbl_801FFC30;
     extern s32 lbl_801FFC44;
-    extern s32 lbl_801FFC48;
-    s32 pad[14];
-    pad[0] = 0;
-    lbl_801FFC48 += 1;
-    lbl_801D1340.d = 6;
-    lbl_801D1340.e = lbl_801FFC48;
-    lbl_801D1340.a = 0x1C;
-    lbl_801D1340.b = 0;
-    lbl_801D1340.c = 0x120;
-    lbl_801D1340.f = arg0;
-    lbl_801D1340.g = arg2;
+    s32 *data;
+
+    data = (s32 *)fioPacketMakeHeader(6, 0xC, 0);
+    data[0] = arg0;
+    data[1] = arg2;
     if (fioPacketSendPacket(1, 0) != 0) {
         lbl_801FFC30 = 0;
         if (arg3 == 0) {
