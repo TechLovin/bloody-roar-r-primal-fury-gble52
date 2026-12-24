@@ -32676,14 +32676,12 @@ s32 fn_80048764(Fn48764Ctx *arg0, s32 arg1, s32 arg2, s32 arg3) {
 }
 
 #pragma opt_common_subs reset
-#pragma opt_propagation off
 s32 fn_8004886C(Fn48764Ctx *arg0, s32 arg1, s32 arg2, s32 arg3) {
     extern void fn_8014C1B8(void *, s32);
     extern void fn_8014C3B8(void *, s32);
     extern char *lbl_801FF54C;
     extern s32 lbl_801FF548;
     extern f32 lbl_801FF550;
-    extern f32 lbl_80200858;
     extern f32 lbl_80200894;
     extern f32 lbl_80200898;
     extern s32 fn_80006BA0(void *);
@@ -32727,7 +32725,7 @@ s32 fn_8004886C(Fn48764Ctx *arg0, s32 arg1, s32 arg2, s32 arg3) {
             L.vec[0] -= L.v[0];
             L.vec[1] -= L.v[1];
             L.vec[2] -= L.v[2];
-            len = fn_80103BF4(L.vec);
+            len = fn_80103BF4(&L.vec[0]);
             if (0.0f != len) {
                 len = lbl_80200894 / len;
                 L.vec[0] *= len;
@@ -32739,7 +32737,7 @@ s32 fn_8004886C(Fn48764Ctx *arg0, s32 arg1, s32 arg2, s32 arg3) {
             L.vec[0] = *(f32 *)(arg0->ents[arg1].obj + 0x4C);
             L.vec[1] = *(f32 *)(arg0->ents[arg1].obj + 0x5C);
             L.vec[2] = *(f32 *)(arg0->ents[arg1].obj + 0x6C);
-            d = ((-fn_80006BA0((u8 *)&L + 0xC) - 0x4000) << 16) >> 16;
+            d = ((-fn_80006BA0(L.vec) - 0x4000) << 16) >> 16;
         }
         d = ((d - lbl_801FF548) << 16) >> 16;
         if (((d ^ (d >> 31)) - (d >> 31)) < arg2) {
@@ -32762,7 +32760,6 @@ s32 fn_8004886C(Fn48764Ctx *arg0, s32 arg1, s32 arg2, s32 arg3) {
     }
     return var_r29;
 }
-#pragma opt_propagation reset
 void fn_80048BA8(void *arg0) {
     s32 i;
     u8 *p = 0;
@@ -36195,6 +36192,9 @@ s32 fn_800540F4(void *arg0, void *arg1, s32 arg2, s32 arg3) {
 extern s32 fn_80057A80(void *, void *, s32, s32);
 extern s32 fn_800540F4(void *, void *, s32, s32);
 extern void fn_80058DC4(void *, void *, s32);
+static inline Fn50F90Ent *fn_8005470C_ent(s32 i) {
+    return &((Fn50F90Ent *)lbl_801A8C74)[i];
+}
 s32 fn_8005470C(F5470Obj *obj, F5470Par *par, s32 idx, s32 unused) {
     s32 pad2[4];
     s32 r31, r30;
