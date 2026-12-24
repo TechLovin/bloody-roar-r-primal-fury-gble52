@@ -1491,33 +1491,6 @@ static inline f32 ik_rsqrtf(f32 x) {
     return x;
 }
 
-static inline void vec_normalize(V3_8014D028 *src, V3_8014D028 *dst) {
-    f32 mag = lbl_80201BE8 / (lbl_80201C04 + PSVECDotProduct(src, src));
-    mag = ik_sqrtf(mag);
-    PSVECScale(src, dst, mag);
-}
-
-static inline f32 vec_normalize_len(V3_8014D028 *src, V3_8014D028 *dst) {
-    volatile f32 y;
-    f64 guess;
-    f32 mag = lbl_80201BE8 / (lbl_80201C04 + PSVECDotProduct(src, src));
-    if (mag > lbl_80201BD8) {
-        guess = __frsqrte((f64) mag);
-        guess = lbl_80201BF0 * guess * (lbl_80201C08 - guess * guess * mag);
-        guess = lbl_80201BF0 * guess * (lbl_80201C08 - guess * guess * mag);
-        guess = lbl_80201BF0 * guess * (lbl_80201C08 - guess * guess * mag);
-        y = (f32) (mag * guess);
-        mag = y;
-    }
-    PSVECScale(src, dst, mag);
-    return mag;
-}
-
-static inline void vec_normalize_to(V3_8014D028 *src, V3_8014D028 *dst) {
-    f32 len = ik_rsqrtf(PSVECDotProduct(src, src));
-    PSVECScale(src, dst, len);
-}
-
 void resolveIKJoint1(void *arg0) {
     extern void PSMTXMultVec(void *, void *, void *);
     extern void PSVECAdd(void *, void *, void *);
