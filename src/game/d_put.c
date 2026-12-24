@@ -72,49 +72,6 @@ static EffQueue sEffQueue;
 static u32 sEffFonts[6];
 static EffHeap sEffHeap;
 
-static inline u8 *EffHeapBump(u8 *base, u8 **curp, u32 size) {
-    u8 *cur = *curp;
-    u8 *end = cur + size;
-    if ((u32)(end - base) > 0x40000) {
-        return NULL;
-    }
-    *curp = end;
-    sEffHeap.used = *curp - sEffHeap.base;
-    return cur;
-}
-
-static inline void *EffHeapAlloc(u32 size) {
-    return EffHeapBump(sEffHeap.base, &sEffHeap.cur, size);
-}
-
-static inline void *EffHeapAllocA(EffHeap *heap, u32 size) {
-    u8 *base = sEffHeap.base;
-    u8 **curp;
-    u8 *cur;
-    u8 *end;
-    if ((u32)((end = (cur = *(curp = &sEffHeap.cur)) + size) - base) > 0x40000) {
-        return NULL;
-    }
-    sEffHeap.cur = end;
-    sEffHeap.used = sEffHeap.cur - sEffHeap.base;
-    return cur;
-}
-
-static inline void *EffHeapAllocB(EffHeap *heap, u32 size) {
-    u8 **curp;
-    u8 *cur;
-    u8 *end;
-    cur = *(curp = &sEffHeap.cur);
-    end = cur + size;
-    if ((u32)(end - sEffHeap.base) > 0x40000) {
-        cur = NULL;
-    } else {
-        *curp = end;
-        sEffHeap.used = *curp - sEffHeap.base;
-    }
-    return cur;
-}
-
 static inline void *EffHeapReserve(u32 size) {
     u8 *base = sEffHeap.base;
     u8 **curp;
