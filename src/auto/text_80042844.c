@@ -418,10 +418,12 @@ static inline f32 camGetViewHeight(Camera430E8 *cam) {
 
 /* Move the eye towards the point looked at. */
 static inline void camDolly(Camera430E8 *cam, f32 amount) {
+    f32 dist;
     CamVec dir;
     if (0.0f != amount) {
         camGetDir(cam, &dir);
-        PSVECScale(&dir, &dir, camGetDistance(cam) * (1.0f - 0.1f * amount));
+        dist = camGetDistance(cam);
+        PSVECScale(&dir, &dir, dist * (1.0f - 0.1f * amount));
         PSVECSubtract((s32)&cam->at, &dir, &cam->eye);
     }
 }
@@ -447,110 +449,41 @@ static inline void camPan(Camera430E8 *cam, f32 x, f32 y) {
 
 #pragma push
 void fn_800430E8(s32 arg0) {
-    extern u8 lbl_801A8C74[];
-    extern f32 lbl_80200708, lbl_8020070C, lbl_8020074C, lbl_80200750, lbl_80200754, lbl_80200758, lbl_8020075C, lbl_80200760, lbl_80200764;
-    extern f64 lbl_80200728;
-    void fn_80042988(s32, void *);
     void fn_80042B80(s32, f32, f32);
-    f32 tanf(f32);
-    void PSVECAdd(void *, void *, void *);
-    void PSVECSubtract(s32, void *, void *);
-    void PSVECScale(void *, void *, f32);
-    void PSVECNormalize(void *, void *);
-    f32 PSVECMag(void *);
-    void PSVECCrossProduct(void *, void *, void *);
-    f32 spC4[3], spB4[4], spA8[3], sp9C[3], sp8C[4], sp80[3], sp74[3], sp68[3], sp5C[3], sp50[3], sp44[3], sp38[3], sp2C[3], sp20[3];
-    f32 pad[5];
-    f32 a, d, b;
-    f32 t;
-    u32 flags;
-    if (!(*(u32 *)arg0 & 0x20)) {
-        t = CG(0x50);
-        if (lbl_8020070C != t) {
-            *(s32 *)(arg0 + 0x94) += (s32)(lbl_80200754 * (lbl_80200758 * -t)) * 2;
-            if (*(s32 *)(arg0 + 0x94) < 0x444) {
-                *(s32 *)(arg0 + 0x94) = 0x444;
+    Camera430E8 *cam = (Camera430E8 *)arg0;
+    f32 x, y;
+    u32 buttons;
+
+    if (!(cam->flags & 0x20)) {
+        if (0.0f != CAM_PADS[1].stickY) {
+            cam->fov += (s32)(182.04444885253906f * (0.5f * -CAM_PADS[1].stickY)) * 2;
+            if (cam->fov < 0x444) {
+                cam->fov = 0x444;
             }
-            if (*(s32 *)(arg0 + 0x94) > 0xE38E) {
-                *(s32 *)(arg0 + 0x94) = 0xE38E;
+            if (cam->fov > 0xE38E) {
+                cam->fov = 0xE38E;
             }
         }
     } else {
-        fn_80042B80(arg0, CG(0x4C), CG(0x50));
-        a = CG(0x58) - CG(0x54);
-        if (lbl_8020070C != a) {
-            PSVECSubtract(arg0 + 0xB0, (void *)(arg0 + 0xA4), spC4);
-            PSVECNormalize(spC4, spC4);
-            PSVECSubtract(arg0 + 0xB0, (void *)(arg0 + 0xA4), sp74);
-            b = PSVECMag(sp74);
-            PSVECScale(spC4, spC4, b * (lbl_80200708 - (lbl_80200750 * a)));
-            PSVECSubtract(arg0 + 0xB0, spC4, (void *)(arg0 + 0xA4));
-        }
-        b = lbl_8020070C;
-        d = b;
-        flags = CGI(0x64);
-        if (flags & 8) d += lbl_80200728;
-        if (flags & 4) d -= lbl_80200728;
-        if (flags & 1) b -= lbl_80200728;
-        if (flags & 2) b += lbl_80200728;
-        if ((lbl_8020070C != b) || (lbl_8020070C != d)) {
-            PSVECSubtract(arg0 + 0xB0, (void *)(arg0 + 0xA4), sp68);
-            PSVECNormalize(sp68, sp68);
-            fn_80042988(arg0, sp5C);
-            PSVECCrossProduct(sp5C, sp68, spA8);
-            PSVECNormalize(spA8, spA8);
-            fn_80042988(arg0, spB4);
-            PSVECSubtract(arg0 + 0xB0, (void *)(arg0 + 0xA4), sp50);
-            a = PSVECMag(sp50);
-            t = (f32)(*(s32 *)(arg0 + 0x94) / 2);
-            t = lbl_80200764 * t;
-            t = lbl_8020074C * t;
-            a = lbl_8020075C * (lbl_80200760 * (a * tanf(t * lbl_80200758)));
-            PSVECScale(spA8, spA8, a * -b);
-            PSVECScale(spB4, spB4, a * d);
-            PSVECAdd((void *)(arg0 + 0xB0), spA8, (void *)(arg0 + 0xB0));
-            PSVECAdd((void *)(arg0 + 0xB0), spB4, (void *)(arg0 + 0xB0));
-            PSVECAdd((void *)(arg0 + 0xA4), spA8, (void *)(arg0 + 0xA4));
-            PSVECAdd((void *)(arg0 + 0xA4), spB4, (void *)(arg0 + 0xA4));
-        }
+        fn_80042B80(arg0, CAM_PADS[1].stickX, CAM_PADS[1].stickY);
+        camDolly(cam, CAM_PADS[1].triggerR - CAM_PADS[1].triggerL);
+        x = y = 0.0f;
+        buttons = CAM_PADS[1].buttons;
+        if (buttons & 8) y += 0.5;
+        if (buttons & 4) y -= 0.5;
+        if (buttons & 1) x -= 0.5;
+        if (buttons & 2) x += 0.5;
+        camPan(cam, x, y);
     }
-    fn_80042B80(arg0, CG(0xC), CG(0x10));
-    a = CG(0x18) - CG(0x14);
-    if (lbl_8020070C != a) {
-        PSVECSubtract(arg0 + 0xB0, (void *)(arg0 + 0xA4), sp9C);
-        PSVECNormalize(sp9C, sp9C);
-        PSVECSubtract(arg0 + 0xB0, (void *)(arg0 + 0xA4), sp44);
-        b = PSVECMag(sp44);
-        PSVECScale(sp9C, sp9C, b * (lbl_80200708 - (lbl_80200750 * a)));
-        PSVECSubtract(arg0 + 0xB0, sp9C, (void *)(arg0 + 0xA4));
-    }
-    d = lbl_8020070C;
-    b = d;
-    flags = CGI(0x24);
-    if (flags & 8) b += lbl_80200728;
-    if (flags & 4) b -= lbl_80200728;
-    if (flags & 1) d -= lbl_80200728;
-    if (flags & 2) d += lbl_80200728;
-    if ((lbl_8020070C != d) || (lbl_8020070C != b)) {
-        PSVECSubtract(arg0 + 0xB0, (void *)(arg0 + 0xA4), sp38);
-        PSVECNormalize(sp38, sp38);
-        fn_80042988(arg0, sp2C);
-        PSVECCrossProduct(sp2C, sp38, sp80);
-        PSVECNormalize(sp80, sp80);
-        fn_80042988(arg0, sp8C);
-        PSVECSubtract(arg0 + 0xB0, (void *)(arg0 + 0xA4), sp20);
-        a = PSVECMag(sp20);
-        t = (f32)(*(s32 *)(arg0 + 0x94) / 2);
-        t = lbl_80200764 * t;
-        t = lbl_8020074C * t;
-        a = lbl_8020075C * (lbl_80200760 * (a * tanf(t * lbl_80200758)));
-        PSVECScale(sp80, sp80, a * -d);
-        PSVECScale(sp8C, sp8C, a * b);
-        PSVECAdd((void *)(arg0 + 0xB0), sp80, (void *)(arg0 + 0xB0));
-        PSVECAdd((void *)(arg0 + 0xB0), sp8C, (void *)(arg0 + 0xB0));
-        PSVECAdd((void *)(arg0 + 0xA4), sp80, (void *)(arg0 + 0xA4));
-        PSVECAdd((void *)(arg0 + 0xA4), sp8C, (void *)(arg0 + 0xA4));
-    }
+    fn_80042B80(arg0, CAM_PADS[0].stickX, CAM_PADS[0].stickY);
+    camDolly(cam, CAM_PADS[0].triggerR - CAM_PADS[0].triggerL);
+    x = y = 0.0f;
+    buttons = CAM_PADS[0].buttons;
+    if (buttons & 8) y += 0.5;
+    if (buttons & 4) y -= 0.5;
+    if (buttons & 1) x -= 0.5;
+    if (buttons & 2) x += 0.5;
+    camPan(cam, x, y);
 }
 #pragma pop
 
