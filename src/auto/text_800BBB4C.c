@@ -495,14 +495,11 @@ s32 fn_800BC2DC(char *arg0, s32 arg1, s32 arg2) {
 }
 
 BcNode *fn_800BC648(char *arg0, char *arg1, s32 arg2) {
-    typedef struct { char d[0x124]; } Ent;
+    typedef struct { u32 flags; char pad4[0x20]; char name[0x100]; } Ent;
     extern char lbl_801A8760[];
     extern char lbl_801FED74, lbl_801FED78, lbl_801FED7C, lbl_801FED80;
     extern Ent *lbl_801FF794;
-    extern s32 lbl_801FF7AC;
     extern BcNode *lbl_801FF7BC;
-    extern s32 FIOQuery(void);
-    extern void fn_800BBB58(s32);
     extern char *strrchr(void *, s32);
     extern s32 strcmp(const char *, const char *);
     extern void strcat(void *, const char *);
@@ -511,32 +508,14 @@ BcNode *fn_800BC648(char *arg0, char *arg1, s32 arg2) {
     extern s32 FIOFindNext(void *);
     extern void *fn_80007870(void *, s32);
     extern void fn_800077F8(void *, void *);
-    char sp18[0x80];
-    BcNode *r30 = NULL;
-    s32 n = 0;
+    char path[0x80];
+    BcNode *node = NULL;
     Ent *ents;
+    s32 n = 0;
     char *dot;
-    s32 st;
-    s32 off;
     s32 i;
-    s32 k;
 
-    if (lbl_801FF7AC == 0) {
-        st = 1;
-    } else if (FIOQuery() == 0) {
-        st = 3;
-    } else {
-        st = 0;
-    }
-    if (st != 0) {
-        if (st != 1) {
-            fn_800BBB58(1);
-        }
-        st = 1;
-    } else {
-        st = 0;
-    }
-    if (st != 0) {
+    if (fn_800BBC24_b(fn_800BBC24_a()) != 0) {
         return NULL;
     }
     if (arg2 == 0) {
@@ -545,57 +524,54 @@ BcNode *fn_800BC648(char *arg0, char *arg1, s32 arg2) {
             lbl_801FF794 = fn_80007870(lbl_801A8760, 0x12400);
         }
     }
-    strcpy(sp18, arg0);
-    strcat(sp18, &lbl_801FED80);
-    off = n * 0x124;
-    if (FIOFindFirst(sp18, (char *)lbl_801FF794 + off) == 1) {
-        if (arg1 != NULL && !(*(u32 *)lbl_801FF794 & 1)) {
-            dot = strrchr((char *)lbl_801FF794 + (off + 0x24), 0x2E);
+    strcpy(path, arg0);
+    strcat(path, &lbl_801FED80);
+    if (FIOFindFirst(path, &lbl_801FF794[n]) == 1) {
+        if (arg1 != NULL && !(lbl_801FF794->flags & 1)) {
+            dot = strrchr(lbl_801FF794[n].name, '.');
             if (dot != NULL && strcmp(dot + 1, arg1) == 0) {
-                n = 1;
+                n++;
             }
         } else {
-            n = 1;
+            n++;
         }
-        off = n * 0x124;
-        while (FIOFindNext((char *)lbl_801FF794 + off) == 1) {
-            char *e = (char *)lbl_801FF794 + off;
-            if (arg1 != NULL && !(*(u32 *)e & 1)) {
-                dot = strrchr(e + 0x24, 0x2E);
+        while (FIOFindNext(&lbl_801FF794[n]) == 1) {
+            if (arg1 != NULL && !(lbl_801FF794[n].flags & 1)) {
+                dot = strrchr(lbl_801FF794[n].name, '.');
                 if (dot != NULL && strcmp(dot + 1, arg1) == 0) {
                     n++;
-                    off += 0x124;
                 }
             } else {
                 n++;
-                off += 0x124;
             }
-            if (n >= 0x100) break;
+            if (n >= 0x100) {
+                break;
+            }
         }
-        r30 = fn_80007870(lbl_801A8760, 0x80);
-        ents = fn_80007870(lbl_801A8760, n * 0x124);
-        if (ents != NULL && r30 != NULL) {
-            r30->next = NULL;
-            r30->entries = (char *)ents;
-            r30->count = n;
-            r30->sel = 0;
-            strcpy(r30->name, arg0);
+        node = fn_80007870(lbl_801A8760, 0x80);
+        ents = fn_80007870(lbl_801A8760, n * sizeof(Ent));
+        if (ents != NULL && node != NULL) {
+            node->next = NULL;
+            node->entries = (char *)ents;
+            node->count = n;
+            node->sel = 0;
+            strcpy(node->name, arg0);
             for (i = 0; i < n; i++) {
                 ents[i] = lbl_801FF794[i];
             }
             if (lbl_801FF7BC == NULL) {
-                lbl_801FF7BC = r30;
+                lbl_801FF7BC = node;
             }
-            for (k = 0; k < n; k++) {
-                if ((*(u32 *)ents & 1) && strcmp((char *)ents + 0x24, &lbl_801FED74) != 0
-                    && strcmp((char *)ents + 0x24, &lbl_801FED78) != 0) {
-                    BcNode *t;
-                    strcpy(sp18, arg0);
-                    strcat(sp18, (char *)ents + 0x24);
-                    strcat(sp18, &lbl_801FED7C);
-                    t = fn_800BC648(sp18, arg1, 1);
-                    lbl_801FF7BC->next = t;
-                    lbl_801FF7BC = t;
+            for (i = 0; i < n; i++) {
+                if ((ents->flags & 1) && strcmp(ents->name, &lbl_801FED74) != 0
+                    && strcmp(ents->name, &lbl_801FED78) != 0) {
+                    BcNode *child;
+                    strcpy(path, arg0);
+                    strcat(path, ents->name);
+                    strcat(path, &lbl_801FED7C);
+                    child = fn_800BC648(path, arg1, 1);
+                    lbl_801FF7BC->next = child;
+                    lbl_801FF7BC = child;
                 }
                 ents++;
             }
@@ -603,13 +579,13 @@ BcNode *fn_800BC648(char *arg0, char *arg1, s32 arg2) {
             if (ents != NULL) {
                 fn_800077F8(lbl_801A8760, ents);
             }
-            if (r30 != NULL) {
-                fn_800077F8(lbl_801A8760, r30);
+            if (node != NULL) {
+                fn_800077F8(lbl_801A8760, node);
             }
-            r30 = NULL;
+            node = NULL;
         }
     }
-    return r30;
+    return node;
 }
 
 void fn_800BCB94(void) {
