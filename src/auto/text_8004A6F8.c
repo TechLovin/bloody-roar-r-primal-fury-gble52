@@ -39,7 +39,7 @@ typedef struct Fn50F90Obj {
     u8 pad4[0xC];
     s32 unk10;
     u8 pad14[4];
-    u32 *unk18;
+    s32 *unk18;
     u8 pad1C[4];
     s32 unk20;
     u8 pad24[0x10];
@@ -1844,41 +1844,40 @@ static inline s32 fn_80050A3C_has(s32 *o, s32 idx, s32 v) {
     return 0;
 }
 
-s32 fn_80050A3C(void *a0, s32 arg1, s32 arg2) {
+s32 fn_80050A3C(Fn50F90Obj *obj, s32 idx, s32 color) {
     extern u16 HSD_Rand();
-    extern u8 lbl_801AC030[];
+    extern SelectSave lbl_801AC030;
     extern s16 lbl_8018025C[];
-    s32 *arg0 = a0;
-    u8 *c0 = lbl_801AC030;
-    s32 r27 = -1;
-    s32 r26 = arg2;
-    s32 i, cnt, target, v;
-    if (((u32 *)arg0[6])[arg0[0x16 + arg1]] & 0x1000) {
+    SelectSave *save = &lbl_801AC030;
+    s32 id = -1;
+    s32 i, cnt, target;
+    s32 chr;
+
+    if (obj->unk18[obj->unk58[idx]] & 0x1000) {
         fn_8008F5E8(0x300, 3, 0x7F00, 0);
         return 0;
     }
-    if (arg0[0xE + arg1] & 0x10) {
-        if (fn_80050A3C_has(arg0, arg1, arg0[0x16 + arg1])) {
+    if (obj->flags[idx] & 0x10) {
+        if (SelectIsTaken(obj, idx, obj->unk58[idx])) {
             fn_8008F5E8(0x300, 3, 0x7F00, 0);
             return 0;
         }
     }
     fn_8008F5E8(0x300, 1, 0x7F00, 0);
-    if (!(arg0[0] & 8)) {
-        fn_8008F5E8(0x300, lbl_8018025C[r27], 0x7F00, 5);
+    if (!(obj->unk0 & 8)) {
+        fn_8008F5E8(0x300, lbl_8018025C[id], 0x7F00, 5);
     }
-    if ((u8)((u32 *)arg0[6])[arg0[0x16 + arg1]] == 0) {
-        target = ((arg0[8] - 1) * (s32)HSD_Rand()) / 65536 + 1;
-        r27 = 0;
+    if ((obj->unk18[obj->unk58[idx]] & 0xFF) == 0) {
+        target = ((obj->unk20 - 1) * (s32)HSD_Rand()) / 65536 + 1;
+        id = 0;
         cnt = 0;
         i = 0;
         for (;;) {
-            if (i >= arg0[8]) i = 0;
-            v = ((u32 *)arg0[6])[i];
-            if ((u8)v != 0 && !(v & 0x1000)) {
-                if (!fn_80050A3C_has(arg0, arg1, i)) {
+            if (i >= obj->unk20) i = 0;
+            if ((obj->unk18[i] & 0xFF) != 0 && !(obj->unk18[i] & 0x1000)) {
+                if (!SelectIsTaken(obj, idx, i)) {
                     if (cnt == target) {
-                        arg0[0x16 + arg1] = i;
+                        obj->unk58[idx] = i;
                         break;
                     }
                     cnt++;
@@ -1887,60 +1886,54 @@ s32 fn_80050A3C(void *a0, s32 arg1, s32 arg2) {
             i++;
         }
     }
-    if (r27 < 0) {
-        r27 = (u8)((u32 *)arg0[6])[arg0[0x16 + arg1]];
+    if (id < 0) {
+        id = obj->unk18[obj->unk58[idx]] & 0xFF;
     }
-    if (arg0[0xE + arg1] & 0x10) {
-        u8 *c = c0 + arg1 * 0x24;
-        s32 *a = arg0 + arg1 * 9;
-        u8 *gg = (u8 *)&lbl_801AAFF8 + arg1 * 0x170;
-        *(s32 *)(c + 0x20 + arg0[0x1E + arg1] * 4) = r27;
-        a[0x22 + arg0[0x1E + arg1]] = (u8)((u32 *)arg0[6])[arg0[0x16 + arg1]];
-        a[0x46 + arg0[0x1E + arg1]] = r26;
-        *(s32 *)(gg + 0x108 + arg0[0x1E + arg1] * 4) = (u8)((u32 *)arg0[6])[arg0[0x16 + arg1]];
-        *(s32 *)(gg + 0x12C + arg0[0x1E + arg1] * 4) = r26;
-        arg0[0x1E + arg1]++;
-        if (arg0[0x1E + arg1] >= *(s32 *)((u8 *)&lbl_801AAFF8 + 0x58)) {
-            *(u16 *)(gg + 0xA4) |= 0x40;
-            if (arg0[0xD] < 0) arg0[0xD] = arg1;
-            arg0[0x12 + arg1] = 1;
-        } else {
-            s32 *t = (s32 *)arg0[6];
-            s32 j;
-            for (j = 0; j < 18; j++) {
-                if (*(s32 *)(c + 0x20 + arg0[0x1E + arg1] * 4) == (u8)t[j]) goto fnd;
+    if (obj->flags[idx] & 0x10) {
+        save->unk20[idx][obj->unk78[idx]] = id;
+        obj->unk88[idx][obj->unk78[idx]] = obj->unk18[obj->unk58[idx]] & 0xFF;
+        obj->unk118[idx][obj->unk78[idx]] = color;
+        lbl_801AAFF8.players[idx].f64[obj->unk78[idx]] = obj->unk18[obj->unk58[idx]] & 0xFF;
+        lbl_801AAFF8.players[idx].f88[obj->unk78[idx]] = color;
+        obj->unk78[idx]++;
+        if (obj->unk78[idx] >= lbl_801AAFF8.f58) {
+            lbl_801AAFF8.players[idx].flags |= 0x40;
+            if (obj->unk34 < 0) {
+                obj->unk34 = idx;
             }
-            j = 0;
-            fnd:
-            arg0[0x16 + arg1] = j;
-            arg0[0x1A + arg1] = *(s32 *)(c + 0xB0 + arg0[0x1E + arg1] * 4);
-            arg0[4]++;
+            obj->unk48[idx] = 1;
+        } else {
+            obj->unk58[idx] = SelectFindCursor(obj, save->unk20[idx][obj->unk78[idx]]);
+            obj->unk68[idx] = save->unkB0[idx][obj->unk78[idx]];
+            obj->unk10++;
         }
         return 1;
     }
-    *(s32 *)(c0 + arg1 * 4) = r27;
-    v = (u8)((u32 *)arg0[6])[arg0[0x16 + arg1]];
-    {
-        s32 *p = arg0;
-        for (i = *(s32 *)((u8 *)&lbl_801AAFF8 + 0x54); i > 0; i--, p++) {
-            if (p[0xE] != 0 && p[0x12] > 0 && v == (u8)((u32 *)arg0[6])[p[0x16]] && p[0x1A] == r26) {
-                if (r26 == 0) r26++; else r26 = 0;
-                break;
+    save->unk0[idx] = id;
+    chr = obj->unk18[obj->unk58[idx]] & 0xFF;
+    for (i = 0; i < lbl_801AAFF8.f54; i++) {
+        if (obj->flags[i] != 0 && obj->unk48[i] > 0 && chr == (obj->unk18[obj->unk58[i]] & 0xFF) && obj->unk68[i] == color) {
+            if (color == 0) {
+                color++;
+            } else {
+                color = 0;
             }
+            break;
         }
     }
-    if (arg0[0xD] < 0) arg0[0xD] = arg1;
-    arg0[0x1A + arg1] = r26;
-    arg0[0x12 + arg1] = 1;
-    if (arg0[0xE + arg1] & 4) {
-        *(s32 *)((u8 *)&lbl_801AAFF8 + 0x30) = v;
-        *(s32 *)((u8 *)&lbl_801AAFF8 + 0x34) = r26;
+    if (obj->unk34 < 0) {
+        obj->unk34 = idx;
+    }
+    obj->unk68[idx] = color;
+    obj->unk48[idx] = 1;
+    if (obj->flags[idx] & 4) {
+        lbl_801AAFF8.f30 = chr;
+        lbl_801AAFF8.f34 = color;
     } else {
-        u8 *e = (u8 *)&lbl_801AAFF8 + arg1 * 0x170;
-        *(u16 *)(e + 0xA4) |= 0x40;
-        fn_800220C8(e + 0xA4, 0);
-        *(s16 *)(e + 0xAE) = v;
-        *(s16 *)(e + 0xB0) = r26;
+        lbl_801AAFF8.players[idx].flags |= 0x40;
+        fn_800220C8(&lbl_801AAFF8.players[idx], 0);
+        lbl_801AAFF8.players[idx].fA = chr;
+        lbl_801AAFF8.players[idx].fC = color;
     }
     return 1;
 }
