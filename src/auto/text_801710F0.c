@@ -1703,23 +1703,26 @@ void fn_8017630C(Ctx *arg0, In34 *arg1, s32 arg2, s32 arg3) {
 
 /* 4x4 block interpolated from its own value and its four neighbours */
 static inline void WeightedBlock(u8 *dst, s32 stride, u8 value, u8 top, u8 bottom, u8 left, u8 right) {
-    s32 tmb = top - bottom;
-    s32 lmr = left - right;
-    s32 vph = tmb + lmr;
-    s32 vmh = tmb - lmr;
-    s32 c8 = value * 8 + 4;
-    s32 c2 = value * 2;
-    s32 tpl = (top + left) - c2;
-    s32 tml = top - left;
-    s32 tpr = (top + right) - c2;
-    s32 tmr = top - right;
-    s32 sumTop = c8 + vph;
-    s32 difTop = c8 + vmh;
-    s32 bpr = (bottom + right) - c2;
-    s32 bpl = (left + bottom) - c2;
-    s32 sumBottom;
-    s32 difBottom;
+    s32 vph, vmh;
+    s32 tpl, tpr;
+    s32 c8, c2;
+    s32 tml, tmr;
+    s32 bpr, bpl;
+    s32 sumTop, difTop;
+    s32 sumBottom, difBottom;
 
+    vph = (top - bottom) + (left - right);
+    vmh = (top - bottom) - (left - right);
+    c8 = value * 8 + 4;
+    c2 = value * 2;
+    tpl = (top + left) - c2;
+    tml = top - left;
+    tpr = (top + right) - c2;
+    tmr = top - right;
+    sumTop = c8 + vph;
+    difTop = c8 + vmh;
+    bpr = (bottom + right) - c2;
+    bpl = (left + bottom) - c2;
     dst[0] = lbl_801FCE08[((sumTop + tpl) >> 3) + 0x80];
     dst[1] = lbl_801FCE08[((sumTop + tml) >> 3) + 0x80];
     dst[2] = lbl_801FCE08[((difTop + tmr) >> 3) + 0x80];
@@ -1797,7 +1800,7 @@ void fn_80176504(BasisCtx *ctx, In34 *mcplanes) {
         s32 line = pl->fC;
         s32 count = pl->f34;
         for (i = 0; i < count; i++) {
-            s32 idx = *blockIdx++;
+            u16 idx = *blockIdx++;
             BlockData *block = &blocks[idx];
             u8 *dst = (u8 *)mcplanes[plane].f14 + *offsets++;
             u8 type = block->type & 0xF;
