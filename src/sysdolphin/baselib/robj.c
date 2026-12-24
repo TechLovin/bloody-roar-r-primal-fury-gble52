@@ -448,7 +448,13 @@ static inline N7BC *robj_getByType(N7BC *list, u32 type, u32 id) {
     }
     for (robj = list; robj != NULL; robj = robj->next) {
         u32 flags = n7bcFlags(robj);
-        if (n7bcIsActive(robj) && (flags & 0x70000000) == type) {
+        s32 active;
+        if (flags & 0x80000000) {
+            active = 1;
+        } else {
+            active = 0;
+        }
+        if (active != 0 && (flags & 0x70000000) == type) {
             if (id == 0 || id == (flags & 0x0FFFFFFF)) {
                 return robj;
             }
