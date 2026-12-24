@@ -387,7 +387,7 @@ extern void fn_80165BC8(s32, s32, s32);
 void fn_800C9E4C(void *arg0, S9E4C *arg1, s32 arg2, s32 arg3);
 void fn_800C9F8C(s32 a0, s32 arg1, s32 arg2, s32 arg3);
 void fn_800CA0D8(char *a, char *b, f32 *c);
-extern void GXPeekZ(u32, u32, u32 *);
+extern void GXPeekZ(u16, u16, u32 *);
 s32 fn_800CA2F4(char *p, f32 *c, u32 arg2);
 extern void *fn_800E2AB0();
 extern void *fn_800DD4D4(void *, s32, s32, s32, s32, s32);
@@ -1450,13 +1450,14 @@ void fn_800DE148(O_DE148 *o) {
     }
 }
 
+void GXProject(f32 x, f32 y, f32 z, f32 mtx[3][4], f32 *pm, f32 *vp, f32 *sx, f32 *sy, f32 *sz);
 void fn_800DE42C(O_DE148 *o) {
     extern void *HSD_CObjGetCurrent(void);
     extern void HSD_CObjGetViewingMtx(void *, void *);
     extern void GXGetProjectionv(void *);
     extern void GXGetViewportv(void *);
-    V3_DE148 p0;
-    V3_DE148 p1;
+    f32 p0[3];
+    f32 p1[3];
     f32 view[3][4];
     f32 proj[16];
     f32 vp[16];
@@ -1471,8 +1472,8 @@ void fn_800DE42C(O_DE148 *o) {
     s32 i;
     s32 j;
     f32 t;
-    V3_DE148 *pp0;
-    V3_DE148 *pp1;
+    f32 *pp0;
+    f32 *pp1;
 
     base = &o->e[o->sel];
     HSD_CObjGetViewingMtx(HSD_CObjGetCurrent(), view);
@@ -1489,22 +1490,24 @@ void fn_800DE42C(O_DE148 *o) {
         idx = start;
         GXBegin(0x98, 0, o->n * 2);
         for (j = 0; j < o->n; j++) {
+            V3_DE148 *d;
+            V3_DE148 *c;
             V3_DE148 *b;
             V3_DE148 *a;
             t = 1.0 - (f32)j / (f32)(o->n - 1);
             t *= 1.0f - o->t;
-            pp0 = &p0;
+            pp0 = p0;
             a = &n0->v[idx];
             b = &base->v[idx];
-            pp0->x = t * (b->x - a->x) + a->x;
-            pp0->y = t * (b->y - a->y) + a->y;
-            pp0->z = t * (b->z - a->z) + a->z;
-            pp1 = &p1;
-            a = &n1->v[idx];
-            b = &base->v[idx];
-            pp1->x = t * (b->x - a->x) + a->x;
-            pp1->y = t * (b->y - a->y) + a->y;
-            pp1->z = t * (b->z - a->z) + a->z;
+            pp0[0] = t * (b->x - a->x) + a->x;
+            pp0[1] = t * (b->y - a->y) + a->y;
+            pp0[2] = t * (b->z - a->z) + a->z;
+            pp1 = p1;
+            c = &n1->v[idx];
+            d = &base->v[idx];
+            pp1[0] = t * (d->x - c->x) + c->x;
+            pp1[1] = t * (d->y - c->y) + c->y;
+            pp1[2] = t * (d->z - c->z) + c->z;
             if (*(u32 *)o & 0x20000) {
                 a0 = o->alpha * (n0->a * ((f32)j / (f32)(o->n - 1)));
                 a1 = o->alpha * (n1->a * ((f32)j / (f32)(o->n - 1)));
@@ -1512,13 +1515,13 @@ void fn_800DE42C(O_DE148 *o) {
                 a0 = n0->a * o->alpha;
                 a1 = n1->a * o->alpha;
             }
-            GXPosition3f32(pp0->x, pp0->y, pp0->z);
+            GXPosition3f32(pp0[0], pp0[1], pp0[2]);
             GXColor4u8(n0->r, n0->g, n0->b, a0);
-            GXProject(view, proj, vp, &sx, &sy, &sz, pp0->x, pp0->y, pp0->z);
+            GXProject(p0[0], pp0[1], pp0[2], view, proj, vp, &sx, &sy, &sz);
             GXTexCoord2f32(sx / 640.0f, sy / 480.0f);
-            GXPosition3f32(pp1->x, pp1->y, pp1->z);
+            GXPosition3f32(pp1[0], pp1[1], pp1[2]);
             GXColor4u8(n1->r, n1->g, n1->b, a1);
-            GXProject(view, proj, vp, &sx, &sy, &sz, pp1->x, pp1->y, pp1->z);
+            GXProject(p1[0], pp1[1], pp1[2], view, proj, vp, &sx, &sy, &sz);
             GXTexCoord2f32(sx / 640.0f, sy / 480.0f);
             idx = (idx + 1) % o->mod;
         }
@@ -2005,7 +2008,6 @@ void fn_800DF9A4(F9A4_Arg *arg0, u32 arg1) {
 }
 
 void fn_800DFACC(F9A4_Ctx *ctx) {
-    s32 k;
     u8 c0, c1;
     s32 i, j, idx, next;
 
@@ -2024,13 +2026,13 @@ void fn_800DFACC(F9A4_Ctx *ctx) {
         }
     }
     GXSetTevOrder(0, 0, 0, 4);
-    for (k = 0; k < ctx->unk100; k++) {
+    for (i = 0; i < ctx->unk100; i++) {
         GXBegin(0x98, 0, 4);
-        trail_vtx(&ctx->seg[k].buf0[idx], c0, 1.0f, 1.0f);
-        trail_vtx(&ctx->seg[k].buf1[idx], 0, 1.0f, 0.0f);
+        trail_vtx(&ctx->seg[i].buf0[idx], c0, 1.0f, 1.0f);
+        trail_vtx(&ctx->seg[i].buf1[idx], 0, 1.0f, 0.0f);
         next = (idx + 1) % ctx->unk102;
-        trail_vtx(&ctx->seg[k].buf0[next], c1, 0.0f, 1.0f);
-        trail_vtx(&ctx->seg[k].buf1[next], 0, 0.0f, 0.0f);
+        trail_vtx(&ctx->seg[i].buf0[next], c1, 0.0f, 1.0f);
+        trail_vtx(&ctx->seg[i].buf1[next], 0, 0.0f, 0.0f);
     }
 }
 
@@ -3423,16 +3425,23 @@ extern f32 lbl_802014F8;
 f32 fn_800E3468(char *arg0, f32 *arg1, char *arg2) {
     f32 m[3][4];
     f32 v[3];
+    s16 x;
+    s16 y;
+    u32 z;
     s16 px;
     s16 py;
-    u32 z;
-    f32 res = 1.0f;
-    s32 x = *(f32 *)(arg0 + 0x30);
-    s32 y = *(f32 *)(arg0 + 0x34);
-    u32 ref = 16777215.0f * *(f32 *)(arg0 + 0x38);
-    f32 len;
+    s32 k;
+    s32 i;
     s32 ang;
+    u32 ref;
+    f32 len;
+    f32 res;
+    f32 r;
 
+    res = 1.0f;
+    x = *(f32 *)(arg0 + 0x30);
+    y = *(f32 *)(arg0 + 0x34);
+    ref = 16777215.0f * *(f32 *)(arg0 + 0x38);
     HSD_CObjGetViewingMtx(arg2, m);
     v[0] = v[2] = 0.0f;
     v[1] = *(f32 *)(arg0 + 0x3C);
@@ -3449,35 +3458,30 @@ f32 fn_800E3468(char *arg0, f32 *arg1, char *arg2) {
     if (z < ref && __abs((s32)(z - ref)) > 1000) {
         res -= 0.1f;
     }
-    {
-        f32 r = len / 2.0f;
-        s16 sx = x;
-        s16 sy = y;
-        s32 i;
-        for (i = 0, ang = 0x2000; i < 4; i++, ang += 0x4000) {
-            s32 k = (ang + 2) >> 2;
-            px = sx + (s16)(r * lbl_801FF46C[(k + 0x1000) & 0x3FFF]);
-            py = sy + (s16)(r * lbl_801FF46C[k & 0x3FFF]);
-            if (px < *(f32 *)(arg2 + 0xC) || px > *(f32 *)(arg2 + 0x10) || py < *(f32 *)(arg2 + 0x14) || py > *(f32 *)(arg2 + 0x18)) {
+    r = len / 2.0f;
+    for (i = 0, ang = 0x2000; i < 4; i++, ang += 0x4000) {
+        k = (ang + 2) >> 2;
+        px = x + (s16)(r * lbl_801FF46C[(k + 0x1000) & 0x3FFF]);
+        py = y + (s16)(r * lbl_801FF46C[k & 0x3FFF]);
+        if (px < *(f32 *)(arg2 + 0xC) || px > *(f32 *)(arg2 + 0x10) || py < *(f32 *)(arg2 + 0x14) || py > *(f32 *)(arg2 + 0x18)) {
+            res -= 0.075f;
+        } else {
+            GXPeekZ(px, py, &z);
+            if (z < ref && __abs((s32)(z - ref)) > 1000) {
                 res -= 0.075f;
-            } else {
-                GXPeekZ(px, py, &z);
-                if (z < ref && __abs((s32)(z - ref)) > 1000) {
-                    res -= 0.075f;
-                }
             }
         }
-        for (i = 0, ang = 0; i < 8; i++, ang += 0x2000) {
-            s32 k = (ang + 2) >> 2;
-            px = sx + (s16)(len * lbl_801FF46C[(k + 0x1000) & 0x3FFF]);
-            py = sy + (s16)(len * lbl_801FF46C[k & 0x3FFF]);
-            if (px < *(f32 *)(arg2 + 0xC) || px > *(f32 *)(arg2 + 0x10) || py < *(f32 *)(arg2 + 0x14) || py > *(f32 *)(arg2 + 0x18)) {
+    }
+    for (i = 0, ang = 0; i < 8; i++, ang += 0x2000) {
+        k = (ang + 2) >> 2;
+        px = x + (s16)(len * lbl_801FF46C[(k + 0x1000) & 0x3FFF]);
+        py = y + (s16)(len * lbl_801FF46C[k & 0x3FFF]);
+        if (px < *(f32 *)(arg2 + 0xC) || px > *(f32 *)(arg2 + 0x10) || py < *(f32 *)(arg2 + 0x14) || py > *(f32 *)(arg2 + 0x18)) {
+            res -= 0.075f;
+        } else {
+            GXPeekZ(px, py, &z);
+            if (z < ref && __abs((s32)(z - ref)) > 1000) {
                 res -= 0.075f;
-            } else {
-                GXPeekZ(px, py, &z);
-                if (z < ref && __abs((s32)(z - ref)) > 1000) {
-                    res -= 0.075f;
-                }
             }
         }
     }
