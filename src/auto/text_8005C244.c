@@ -2193,10 +2193,6 @@ static inline void loadOptions(void) {
 
 #pragma push
 #pragma opt_propagation off
-s16 lbl_801AC6DC[4][9];
-s16 lbl_801AC6B0[0x3A];
-s16 lbl_801AC724[0x3A];
-s16 lbl_801AC750[4][9];
 s32 fn_80067020(u8 *arg0, void *arg1) {
     u8 *p = arg0 + 0xac;
     u8 *q;
