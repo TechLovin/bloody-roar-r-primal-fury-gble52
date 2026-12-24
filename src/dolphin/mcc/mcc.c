@@ -808,7 +808,6 @@ s32 MCCGetChannelInfo(s32 arg0, u32 arg1) {
 }
 s32 MCCGetConnectionStatus(s32 arg0, s32 *arg1) {
     extern s32 lbl_801FFC0C;
-    extern u16 lbl_801FFC18;
     extern s32 MCCGetChannelInfo(s32 id, u8 *buf);
     struct { u8 pad[8]; u8 buf[8]; } s;
     if (lbl_801FFC0C == 0) {
