@@ -586,6 +586,19 @@ extern volatile GXWGPipeF GXWGFifoF : 0xCC008000;
     GXWGFifoF.f32 = _px; GXWGFifoF.f32 = _py; } while (0)
 #define GXCol163_(R, G, B, A) do { u8 _r, _g, _b, _a; _a = (A); _b = (B); _g = (G); _r = (R); \
     GXWGFifoF.u8 = _r; GXWGFifoF.u8 = _g; GXWGFifoF.u8 = _b; GXWGFifoF.u8 = _a; } while (0)
+extern void fn_80119668(int, int, int);
+static inline void DrawGlyph163(u8 *g, u8 *col, f32 px, f32 py) {
+    int i = 0;
+    while (i < 41 && g[i] != 0xFF) {
+        u8 a = g[i++];
+        u8 b = g[i++];
+        fn_80119668(0xA8, 0, 2);
+        GXPos163_(lbl_801FF3D8 * (0.11f * (f32)(a >> 4)) + px, lbl_801FF3DC * (0.11f * (f32)(a & 15)) + py);
+        GXCol163_(col[0], col[1], col[2], col[3]);
+        GXPos163_(lbl_801FF3D8 * (0.11f * (f32)(b >> 4)) + px, lbl_801FF3DC * (0.11f * (f32)(b & 15)) + py);
+        GXCol163_(col[0], col[1], col[2], col[3]);
+    }
+}
 typedef struct V3_148 { f32 x, y, z; } V3_148;
 typedef struct RcObj636FC { void **vtbl; u16 cnt; } RcObj636FC;
 static inline int dec_ref_801636FC(RcObj636FC *o) {
