@@ -106,9 +106,8 @@ static inline s32 isSelected80026(St80026 *s, u8 *arg0) {
     return 0;
 }
 
-static inline s32 searchEntry80026(void *state, u32 *arg0) {
+static inline s32 searchEntry80026(St80026 *s, u32 *arg0) {
     extern s32 lbl_801FDE9C;
-    St80026 *s = state;
     s32 i;
     if (lbl_801FDE9C >= 0 && (s->fC & 2)) {
         s->fC |= 4;
