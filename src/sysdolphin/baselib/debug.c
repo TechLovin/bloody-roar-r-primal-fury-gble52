@@ -12,7 +12,7 @@ extern char lbl_801FF3A8;
 
 #pragma push
 #pragma dont_inline on
-#pragma scheduling off
+#pragma peephole off
 void __assert(void *a, int b, void *c) {
     extern void OSReport(const char *, ...);
     extern char lbl_801A7BE8[];
