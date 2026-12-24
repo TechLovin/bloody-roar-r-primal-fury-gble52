@@ -279,12 +279,16 @@ typedef struct HSD_Fog {
     /* 0x1C */ Obj8013F8EC *aobj;
 } HSD_Fog;
 
-static inline BOOL ref_DEC(HSD_Obj *o) {
+static inline BOOL ref_CNT_DEC(u16 *ref_count) {
     BOOL ret;
-    if ((ret = (o->ref_count == 0xFFFF))) {
+    if ((ret = (*ref_count == 0xFFFF))) {
         return ret;
     }
-    return o->ref_count-- == 0;
+    return (*ref_count)-- == 0;
+}
+
+static inline BOOL ref_DEC(HSD_Obj *o) {
+    return ref_CNT_DEC(&o->ref_count);
 }
 
 static inline void hsdDelete(HSD_Obj *o) {
@@ -302,36 +306,13 @@ static inline void HSD_FogAdjUnref(HSD_Obj *adj) {
     }
 }
 
-void FogRelease(void *arg0) {
-    M2C_UNK HSD_AObjRemove(s32);
-    extern char lbl_801A6F78[];
-    void *self = arg0;
-    s32 var_r0;
-    u16 temp_r4;
-    void *temp_r4_2;
-    void *temp_r4_3;
-    void *temp_r30;
+void FogRelease(HSD_Obj *o) {
+    extern HSD_ObjInfo lbl_801A6F78;
+    HSD_Fog *fog = (HSD_Fog *)o;
 
-    if ((temp_r30 = M2C_FIELD(self, void **, 0xC)) != NULL) {
-        temp_r4 = M2C_FIELD(temp_r30, u16 *, 4);
-        var_r0 = temp_r4 == 0xFFFF;
-        switch (var_r0) {
-        case 0:
-            M2C_FIELD(temp_r30, u16 *, 4) = (u16) (temp_r4 - 1);
-            var_r0 = temp_r4 == 0;
-            break;
-        default:
-            break;
-        }
-        if ((var_r0 != 0) && (temp_r30 != NULL)) {
-            temp_r4_2 = M2C_FIELD(temp_r30, void **, 0);
-            M2C_FIELD(temp_r4_2, M2C_UNK (**)(void *, void *), 0x30)(temp_r30, temp_r4_2);
-            temp_r4_3 = M2C_FIELD(temp_r30, void **, 0);
-            M2C_FIELD(temp_r4_3, M2C_UNK (**)(void *, void *), 0x34)(temp_r30, temp_r4_3);
-        }
-    }
-    HSD_AObjRemove(M2C_FIELD(self, s32 *, 0x1C));
-    M2C_FIELD(M2C_FIELD(lbl_801A6F78, void **, 0x14), M2C_UNK (**)(void *, void *), 0x30)(self, M2C_FIELD(lbl_801A6F78, void **, 0x14));
+    HSD_FogAdjUnref(fog->fog_adj);
+    HSD_AObjRemove(fog->aobj);
+    lbl_801A6F78.parent->release(o);
 }
 
 void FogInfoInit(void) {
