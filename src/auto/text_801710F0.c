@@ -2014,8 +2014,8 @@ static inline s32 BitReader_AddMotion(s32 mv, BitReader *r, s32 bits) {
 }
 
 static inline void BitReader_UpdateMotion(s32 *mv, BitReader *r, u8 bits) {
-    HuffTree *tree = (HuffTree *)r->tree;
     s32 limit = 1 << (bits + 5);
+    HuffTree *tree = (HuffTree *)r->tree;
     s32 idx = tree->root;
     s32 delta;
     s32 i;
