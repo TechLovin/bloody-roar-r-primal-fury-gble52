@@ -3058,7 +3058,7 @@ void fn_80006D40(f32 *v, f32 *w, f32 k) {
     extern f32 lbl_80200120, lbl_80200138, lbl_8020013C;
     f32 *py = v + 1;
     f32 *pz = v + 2;
-    f32 dot = w[1] * py[0] + w[0] * v[0] + w[2] * pz[0];
+    f32 dot = w[1] * v[1] + w[0] * v[0] + w[2] * v[2];
     f32 t;
     if (dot >= lbl_80200120) {
         return;
@@ -3617,16 +3617,20 @@ static inline s32 fn_80007A84_count(char *arg0) {
 }
 
 void fn_80007A84(void *arg0) {
-    AllocNode *head = (AllocNode *)((char *)arg0 + 4);
     AllocNode *n = (AllocNode *)((char *)arg0 + 4);
+    AllocNode *head = n;
+    AllocNode *next;
     s32 cnt = 0;
     do {
-        s32 t = n->unkC;
-        AllocNode *next = n->next;
-        if (t != 1 && t < 1) {
-            if (t == 0) {
-                cnt++;
-            }
+        next = n->next;
+        switch (n->unkC) {
+        case 0:
+            cnt++;
+            break;
+        case 1:
+            break;
+        default:
+            break;
         }
         n = next;
     } while (n != head);
@@ -3941,13 +3945,17 @@ s32 fn_80008468(s32 arg0, s32 arg1) {
     s32 pad[2];
     r = -1;
     lbl_801FF478 = 0;
-    for (p = (Node *)&lbl_801A8778; ; p = next) {
+    p = (Node *)&lbl_801A8778;
+    for (;;) {
+        void *o;
         next = p->next;
         if (((ObjA3 *)p)->f8 != NULL) {
-            r = ((s32 (*)(void *, s32))((ObjA3 *)p)->f8)((char *)p + 0x10, arg0);
+            o = (char *)p + 0x10;
+            r = ((s32 (*)(void *, s32))((ObjA3 *)p)->f8)(o, arg0);
             if (arg1 != 0 && lbl_801FF478 >= arg1) break;
         }
         if (next == (Node *)&lbl_801A8778) break;
+        p = next;
     }
     return r;
 }
@@ -6552,10 +6560,12 @@ s32 fn_8000CD90(s32 arg) {
             s = len + s;
             s -= 0xF;
         }
-        if (fn_800EEF54((s32)n, s) != 0) {
-            continue;
+        switch (fn_800EEF54((s32)n, s)) {
+        case 0:
+            goto done;
+        default:
+            break;
         }
-        goto done;
     }
     e = 0;
 done:
@@ -6573,8 +6583,7 @@ u32 fn_8000CE28(char *name) {
     char *e;
     s32 len;
     s32 pad[2];
-    p = *(char ***)(lbl_801AA3C0 + 0x18);
-    while ((e = *p) != (char *)1) {
+    for (p = *(char ***)(lbl_801AA3C0 + 0x18); (e = *p) != (char *)1; p = (char **)p[2]) {
         s = (s32)name;
         n = e + 0x1C;
         len = strlen((char *)s);
@@ -6585,7 +6594,6 @@ u32 fn_8000CE28(char *name) {
         if (fn_800EEF54((s32)n, s) == 0) {
             goto done;
         }
-        p = (char **)p[2];
     }
     e = 0;
 done:
@@ -56361,12 +56369,10 @@ s32 fn_800A5A24(u32 arg0, u16 arg1) {
     IdTable800A *t = &lbl_801AEEC0;
     u32 i;
     u16 *p;
-    u16 n;
     if (arg0 != 0 && arg1 != 0) {
-        if (t->count < t->cap) {
-            n = t->count;
+        if (t->cap > t->count) {
             p = t->ids;
-            for (i = 0; i < n; i++, p++) {
+            for (i = 0; i < t->count; i++, p++) {
                 if (arg1 == *p) return 2;
             }
             t->vals[i] = arg0;
@@ -57007,17 +57013,19 @@ void fn_800A6B0C(u32 arg0) {
     extern u8 lbl_801A8D78[];
     extern u8 *lbl_801FF710;
     u8 *q;
+    u8 *q2;
     if (*(u32 *)(lbl_801A8D78 + 0x3C) == 0 && lbl_801FF710 != NULL) {
         q = *(u8 **)(lbl_801FF710 + 0x2C);
         if (q != NULL) {
             *(u8 **)(lbl_801FF710 + 0x2C) = q + 1;
             *q = 0x81;
-            q = *(u8 **)(lbl_801FF710 + 0x2C);
-            q[3] = arg0;
-            q[2] = arg0 >> 8;
-            q[1] = arg0 >> 16;
-            q[0] = arg0 >> 24;
-            *(u8 **)(lbl_801FF710 + 0x2C) = q + 4;
+            q2 = *(u8 **)(lbl_801FF710 + 0x2C);
+            *(u32 *)q2 = 0;
+            q2[3] = arg0;
+            q2[2] = arg0 >> 8;
+            q2[1] = arg0 >> 16;
+            q2[0] = arg0 >> 24;
+            *(u8 **)(lbl_801FF710 + 0x2C) = q2 + 4;
             if (*(u32 *)(lbl_801A8D78 + 0x3C) == 0 && lbl_801FF710 != NULL) {
                 q = *(u8 **)(lbl_801FF710 + 0x2C);
                 if (q != NULL) {
@@ -61202,7 +61210,6 @@ void fn_800B1B6C(u32 arg0, f32 farg0, f32 farg1, f32 farg2) {
     LblEnt *q;
     if (lbl_801FF76C != NULL && arg0 < 4U && !(lbl_801FF76C->flags & 0x800)) {
         lbl_801FF76C->unk4 &= ~(1 << arg0);
-        q = &lbl_801FF76C->e[arg0];
         lbl_801FF76C->e[arg0].v3 = farg0;
         lbl_801FF76C->e[arg0].v2 = farg1;
         lbl_801FF76C->e[arg0].v0 = farg2;
