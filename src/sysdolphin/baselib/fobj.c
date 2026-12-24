@@ -77,12 +77,6 @@ void HSD_FObjInitAllocData(void) {
     void HSD_ObjAllocInit(void *, int, int);
     HSD_ObjAllocInit(lbl_801F99F8, 0x30, 4);
 }
-void HSD_FObjRemove(u32 arg0) {
-    M2C_UNK HSD_FObjFree();
-    if (arg0 != 0U) {
-        HSD_FObjFree();
-    }
-}
 typedef struct HSD_FObj {
     struct HSD_FObj *next;
     u8 *ad;
@@ -112,10 +106,16 @@ typedef struct HSD_FObjDesc {
     u8 frac_slope;
     u8 *ad;
 } HSD_FObjDesc;
+void HSD_FObjFree(HSD_FObj *fobj);
+void HSD_FObjRemove(HSD_FObj *fobj) {
+    if (fobj != NULL) {
+        HSD_FObjFree(fobj);
+    }
+}
 void HSD_FObjRemoveAll(HSD_FObj *fobj) {
     if (fobj != NULL) {
         HSD_FObjRemoveAll(fobj->next);
-        HSD_FObjRemove((u32)fobj);
+        HSD_FObjRemove(fobj);
     }
 }
 u32 HSD_FObjSetState(HSD_FObj *fobj, u32 state) {
