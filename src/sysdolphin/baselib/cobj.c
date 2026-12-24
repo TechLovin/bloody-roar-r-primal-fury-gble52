@@ -245,6 +245,9 @@ static inline s32 chk144210(F144210 *o) {
     }
     return t;
 }
+static inline s32 wobjIsDirty(F144210 *wobj) {
+    return wobj != NULL && (wobj->flags & 2);
+}
 
 typedef struct { s32 w[4]; } Q4_80144F78;
 typedef struct { s32 w[2]; } Q2_80144F40;
@@ -897,19 +900,9 @@ void HSD_CObjSetMtxDirty(void *arg0) {
 #pragma push
 #pragma dont_inline off
 s32 HSD_CObjMtxIsDirty(void *arg0) {
-    s32 ret = 1;
-    s32 ok = 1;
-    if (!(*(u32 *)((char *)arg0 + 8) & 0x40000000)) {
-        if (chk144210(*(F144210 **)((char *)arg0 + 0x24)) == 0) {
-            ok = 0;
-        }
-    }
-    if (ok == 0) {
-        if (chk144210(*(F144210 **)((char *)arg0 + 0x28)) == 0) {
-            ret = 0;
-        }
-    }
-    return ret;
+    return (*(u32 *)((char *)arg0 + 8) & 0x40000000) ||
+           chk144210(*(F144210 **)((char *)arg0 + 0x24)) ||
+           chk144210(*(F144210 **)((char *)arg0 + 0x28));
 }
 
 #pragma pop
