@@ -2195,28 +2195,17 @@ static inline void saveButtonConfig(s32 player) {
     memcpy(&lbl_801AC724[0x16 + player * 9], &lbl_801AC6B0[0x16 + player * 9], 0x12);
 }
 
-typedef struct MenuSettings {
-    s16 values[0x16];
-} MenuSettings;
-typedef struct ButtonConfig {
-    s16 buttons[9];
-} ButtonConfig;
-typedef struct MenuOptions {
-    MenuSettings settings;
-    ButtonConfig configs[4];
-} MenuOptions;
-
 static inline void loadOptions(void) {
-    s32 i;
     fn_8005CD64(1);
     fn_8005CD64(2);
     fn_8005CD64(3);
     fn_8005CD64(4);
     fn_8005CD64(5);
-    ((MenuOptions *)lbl_801AC724)->settings = ((MenuOptions *)lbl_801AC6B0)->settings;
-    for (i = 0; i < 4; i++) {
-        ((MenuOptions *)lbl_801AC724)->configs[i] = ((MenuOptions *)lbl_801AC6B0)->configs[i];
-    }
+    memcpy(lbl_801AC724, lbl_801AC6B0, 0x2C);
+    saveButtonConfig(0);
+    saveButtonConfig(1);
+    saveButtonConfig(2);
+    saveButtonConfig(3);
 }
 
 #pragma push
