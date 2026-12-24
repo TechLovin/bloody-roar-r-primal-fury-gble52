@@ -113,8 +113,6 @@ void HSD_MtxInverseConcat(f32 *m, f32 *b, f32 *o) {
 }
 
 void HSD_MtxInverseTranspose(s32 arg0, void *arg1) {
-    extern f32 lbl_80201CF0;
-    extern f32 lbl_80201CF4;
     f32 sp10[12];
     f32 *m = (f32 *)arg0;
     f32 *o = (f32 *)arg1;
@@ -123,12 +121,12 @@ void HSD_MtxInverseTranspose(s32 arg0, void *arg1) {
 
     det = m[10] * (m[0] * m[5]) + m[8] * (m[1] * m[6]) + m[9] * (m[2] * m[4])
         - m[2] * (m[8] * m[5]) - m[10] * (m[4] * m[1]) - m[6] * (m[0] * m[9]);
-    if (lbl_80201CF0 != det) {
+    if (0.0f != det) {
         if (m == o) {
             PSMTXCopy(arg0, (s32)sp10);
             m = sp10;
         }
-        inv = lbl_80201CF4 / det;
+        inv = 1.0f / det;
         o[0] = inv * (m[5] * m[10] - m[9] * m[6]);
         o[4] = inv * -(m[1] * m[10] - m[9] * m[2]);
         o[8] = inv * (m[1] * m[6] - m[5] * m[2]);
@@ -138,7 +136,7 @@ void HSD_MtxInverseTranspose(s32 arg0, void *arg1) {
         o[2] = inv * (m[4] * m[9] - m[8] * m[5]);
         o[6] = inv * -(m[0] * m[9] - m[8] * m[1]);
         o[10] = inv * (m[0] * m[5] - m[4] * m[1]);
-        o[11] = o[7] = o[3] = lbl_80201CF0;
+        o[11] = o[7] = o[3] = 0.0f;
     }
 }
 
