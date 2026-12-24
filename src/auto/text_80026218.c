@@ -74,10 +74,10 @@ static inline s32 findEditEntry(St80026 *s, u32 *arg0) {
     extern s32 lbl_801FDE9C;
     s32 i;
     if (lbl_801FDE9C >= 0 && (s->fC & 2)) {
-        u32 addr = (u32)arg0;
+        u32 *q = (u32 *)s;
         s->fC |= 4;
-        for (i = 0; i < s->f18; i++) {
-            if (((u32 *)s->w)[i] == addr) {
+        for (i = 0; i < s->f18; i++, q++) {
+            if (q[8] == (u32)arg0) {
                 return i + 1;
             }
         }
@@ -1665,16 +1665,26 @@ void fn_8002970C(u8 *arg0, void *arg1, u32 *arg2) {
     extern char lbl_801FDEE0;
     extern int sprintf(char *, char *, ...);
     extern void strcpy(char *, char *);
-    char *f = lbl_8017D658;
+    St80026 *s = &lbl_801AB6B0;
+    s32 *fl = &s->fC;
     char buf[0x80];
     char nameA[16];
     char nameB[16];
-    u8 *p = *(u8 **)(*(u8 **)(arg0 + 0x10) + 0x38);
+    u8 *p;
     s32 a, b;
+    s32 ok;
     s32 r;
     s8 t;
+    char *f = lbl_8017D658;
 
-    if (isTarget80026(arg0)) {
+    p = *(u8 **)(*(u8 **)(arg0 + 0x10) + 0x38);
+    if ((s->fC & 1) && p != 0 && s->f8 == *(s32 *)(p + 4)
+        && ((s->fC & 0x20) || *(s32 *)(p + 0x230) == s->f10)) {
+        ok = 1;
+    } else {
+        ok = 0;
+    }
+    if (ok) {
         t = arg2[0] >> 8;
         if (*(u32 *)(p + 0x20) & 0xF) {
             a = 1;
@@ -1692,7 +1702,7 @@ void fn_8002970C(u8 *arg0, void *arg1, u32 *arg2) {
             strcpy(nameB, &lbl_801FDEE0);
         }
         fn_800263C0();
-        if (lbl_801AB6B0.fC & 0x30) {
+        if (*fl & 0x30) {
             switch (t) {
             case 0:
                 if (a) sprintf(buf, f + 0x674, nameA);
