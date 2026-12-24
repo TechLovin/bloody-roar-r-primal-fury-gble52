@@ -458,7 +458,7 @@ void TObjSetupMtx(u8 *arg0) {
                 GXLoadTexMtxImm(q, *(s32 *)(self + 0x14), 0);
                 return;
             }
-            GXLoadTexMtxImm(&lbl_801A55DC, *(s32 *)(self + 0x14), 0);
+            GXLoadTexMtxImm(no_highlight_mtx, *(s32 *)(self + 0x14), 0);
             return;
         }
         case 3:
