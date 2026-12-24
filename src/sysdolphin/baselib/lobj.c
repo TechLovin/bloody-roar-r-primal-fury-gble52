@@ -331,44 +331,40 @@ void HSD_LObjSetupSpecularInit(s32 arg) {
     extern void PSVECSubtract(void *, void *, void *);
     extern void PSVECAdd(void *, void *, void *);
     extern void GXInitLightDir(void *, f32, f32, f32);
-    extern s32 lbl_801FFEE8;
-    f32 *arg0 = (f32 *)arg;
-    f32 sp30[3];
-    f32 sp24[3];
-    f32 sp18[3];
-    f32 spC[3];
-    s32 n;
-    u8 *o;
+    f32 *pmtx = (f32 *)arg;
     s32 i;
-    sp24[0] = arg0[3];
-    sp24[1] = arg0[7];
-    sp24[2] = arg0[11];
-    PSVECNormalize(sp24, sp30);
-    n = lbl_801FFEE8;
-    for (i = 0; i < n; i++) {
-        if (i >= 0 && i < 8) {
-            o = (u8 *)lbl_801F99D0[i];
-        } else {
-            o = NULL;
-        }
-        if (*(s32 *)(o + 0x90) != 0) {
-            switch (*(u16 *)(o + 8) & 3) {
+    s32 num;
+    HSD_LObj *lobj;
+    f32 ncdir[3];
+    f32 cdir[3];
+    f32 half[3];
+    f32 ldir[3];
+
+    cdir[0] = pmtx[3];
+    cdir[1] = pmtx[7];
+    cdir[2] = pmtx[11];
+    PSVECNormalize(cdir, ncdir);
+    num = HSD_LObjGetNbActive();
+    for (i = 0; i < num; i++) {
+        lobj = HSD_LObjGetActiveByIndex(i);
+        if (lobj->spec_id != 0) {
+            switch (lobj->flags & 3) {
             case 2:
             case 3:
-                PSVECSubtract(sp24, o + 0x3C, spC);
-                PSVECNormalize(spC, spC);
-                PSVECAdd(spC, sp30, sp18);
+                PSVECSubtract(cdir, lobj->lvec, ldir);
+                PSVECNormalize(ldir, ldir);
+                PSVECAdd(ldir, ncdir, half);
                 break;
             case 1:
-                PSVECAdd(o + 0x3C, sp30, sp18);
+                PSVECAdd(lobj->lvec, ncdir, half);
                 break;
             default:
                 __assert(&lbl_801FF0D0, 0x26B, &lbl_801FF0D8);
                 break;
             }
-            PSVECNormalize(sp18, sp18);
-            GXInitLightDir(o + 0x94, sp18[0], sp18[1], sp18[2]);
-            *(u16 *)(o + 8) |= 0x100;
+            PSVECNormalize(half, half);
+            GXInitLightDir(lobj->spec_lightobj, half[0], half[1], half[2]);
+            lobj->flags |= 0x100;
         }
     }
 }
@@ -790,15 +786,11 @@ void HSD_LObjSetCurrentAll(void *arg0) {
     extern LNode14167C *lbl_801FFEE4;
     extern LNode14167C *HSD_SListRemove(LNode14167C *);
     extern s32 lbl_801FFEE8;
-    s32 pad[2];
     s32 r;
     register u16 v;
     Obj14167C *obj;
     u16 *cp;
-    int i;
-    for (i = 0; i < 9; i++) {
-        lbl_801F99D0[i] = 0;
-    }
+    clear_active_lights(lbl_801F99D0);
     lbl_801FFEE8 = 0;
     while (lbl_801FFEE4) {
         if ((obj = (Obj14167C *)lbl_801FFEE4->data) != NULL) {
