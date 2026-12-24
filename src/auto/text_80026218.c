@@ -400,8 +400,8 @@ void fn_80026758(u8 *arg0, s32 arg1, u32 *arg2) {
             a0 = a;
             b0 = b;
             sel = 0;
-            e = editAddEntry(arg2);
-            orig = packAtkTouch(a0, b0);
+            e = (u8 *)&editState + ((s32 (*)(u32 *))fn_80026218)(arg2);
+            orig = packAtkTouch(a, b);
             while (chk80029284(s, &lbl_801A8C34[10])) {
                 fn_8000885C(0x10, 0x60, 0);
                 fn_80008910(9.0f, 12.0f);
@@ -719,8 +719,8 @@ void fn_80027820(u8 *arg0, void *arg1, u32 *arg2) {
     f = lbl_8017D658;
     if (stateIsSelected(s, arg0)) {
         kind = frameCmdType(arg2);
-        a = (s16)(arg2[1] >> 16);
-        b = (s16)arg2[1];
+        a = frameCmdFrom(arg2);
+        b = frameCmdTo(arg2);
         fn_800263C0();
         if (editState.fC & 0x30) {
             switch (kind) {
@@ -1739,21 +1739,6 @@ void fn_8002A064(u8 *arg0, void *arg1, u32 *arg2) {
     }
 }
 
-/* move a cursor back or forward, wrapping around at max */
-static inline void cursorBack(s32 *cursor, s32 step, s32 max) {
-    *cursor -= step;
-    if (*cursor < 0) {
-        *cursor += max;
-    }
-}
-
-static inline void cursorForward(s32 *cursor, s32 step, s32 max) {
-    *cursor += step;
-    if (*cursor >= max) {
-        *cursor -= max;
-    }
-}
-
 void fn_8002A130(s32 *arg0, u32 mask, u32 op, u32 *arg3) {
     extern char lbl_8017D658[];
     extern char lbl_801FDEE8;
@@ -1858,15 +1843,9 @@ void fn_8002A130(s32 *arg0, u32 mask, u32 op, u32 *arg3) {
             fn_80008910(lbl_80200420, lbl_80200424);
             fn_800088F4(0xFF, 0xFF, 0xFF, 0xFF);
             if (lbl_801A8C34[8] & 8) {
-                sel -= 8;
-                if (sel < 0) {
-                    sel += 32;
-                }
+                cursorBack(&sel, 8, 32);
             } else if (lbl_801A8C34[8] & 4) {
-                sel += 8;
-                if (sel >= 32) {
-                    sel -= 32;
-                }
+                cursorForward(&sel, 8, 32);
             } else {
                 fn_800B1894(&sel, 1, 32);
             }
@@ -1907,7 +1886,7 @@ void fn_8002A130(s32 *arg0, u32 mask, u32 op, u32 *arg3) {
             }
             switch (op) {
             case 2:
-                if (isEdited(e)) {
+                if (e[0x420] & 1) {
                     fn_80008924(f + 0xABC, origBuf);
                 } else {
                     fn_80008924(f + 0xACC, origBuf);
@@ -1915,7 +1894,7 @@ void fn_8002A130(s32 *arg0, u32 mask, u32 op, u32 *arg3) {
                 fn_80008924(f + 0xA1C, buf);
                 break;
             case 14:
-                if (isEdited(e)) {
+                if (e[0x420] & 1) {
                     fn_80008924(f + 0xABC, origBuf);
                 } else {
                     fn_80008924(f + 0xACC, origBuf);
@@ -1923,7 +1902,7 @@ void fn_8002A130(s32 *arg0, u32 mask, u32 op, u32 *arg3) {
                 fn_80008924(f + 0xA2C, buf);
                 break;
             case 4:
-                if (isEdited(e)) {
+                if (e[0x420] & 1) {
                     fn_80008924(f + 0xABC, origBuf);
                 } else {
                     fn_80008924(f + 0xACC, origBuf);
@@ -1931,7 +1910,7 @@ void fn_8002A130(s32 *arg0, u32 mask, u32 op, u32 *arg3) {
                 fn_80008924(f + 0xA3C, buf);
                 break;
             case 15:
-                if (isEdited(e)) {
+                if (e[0x420] & 1) {
                     fn_80008924(f + 0xABC, origBuf);
                 } else {
                     fn_80008924(f + 0xACC, origBuf);
@@ -1939,7 +1918,7 @@ void fn_8002A130(s32 *arg0, u32 mask, u32 op, u32 *arg3) {
                 fn_80008924(f + 0xA4C, buf);
                 break;
             case 13:
-                if (isEdited(e)) {
+                if (e[0x420] & 1) {
                     fn_80008924(f + 0xABC, origBuf);
                 } else {
                     fn_80008924(f + 0xACC, origBuf);
