@@ -306,13 +306,17 @@ void _hsdClassInfoInit(void) {
     void _hsdClassInit(void);
     void _hsdClassRelease(void);
     void _hsdClassDestroy(void *);
-    hsdInitClassInfo(lbl_801A7620, 0, lbl_801A7620 + 0x114, lbl_801A7620 + 0x12C, 0x3C, 4);
-    *(void **)(lbl_801A7620 + 0x28) = _hsdClassAlloc;
-    *(void **)(lbl_801A7620 + 0x2C) = _hsdClassInit;
-    *(void **)(lbl_801A7620 + 0x30) = _hsdClassRelease;
-    *(void **)(lbl_801A7620 + 0x34) = _hsdClassDestroy;
-    *(void **)(lbl_801A7620 + 0x38) = _hsdClassAmnesia;
+    hsdInitClassInfo(&hsdClass, 0, "sysdolphin_base_library", "hsd_class", 0x3C, 4);
+    hsdClass.methods[0] = _hsdClassAlloc;
+    hsdClass.methods[1] = _hsdClassInit;
+    hsdClass.methods[2] = _hsdClassRelease;
+    hsdClass.methods[3] = _hsdClassDestroy;
+    hsdClass.methods[4] = _hsdClassAmnesia;
 }
+
+/* Hash table names used by a class registration function that the original linker stripped. */
+char classInfoHashEntryName[] = "class_info";
+char classInfoHashName[] = "info_hash";
 
 static inline void *hsdClassAlloc(Cls8015B08C *self) {
     void *obj = self;
