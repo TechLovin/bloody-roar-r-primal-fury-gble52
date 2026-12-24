@@ -162,6 +162,14 @@ static inline void subVec(ShardVec *dst, ShardVec *src) {
     dst->z -= src->z;
 }
 
+static inline f32 limitDist(f32 dist, f32 limit) {
+    f32 result = dist;
+    if (dist > 40.0) {
+        result = limit;
+    }
+    return result;
+}
+
 static inline f32 limitShardDist(f32 dist) {
     f32 result = dist;
     if (dist > 40.0) {
@@ -278,9 +286,7 @@ s32 fn_80048C78(ShardOwner *owner, ShardParam *param, s32 type) {
             work->vel[n].x = 0.0f;
             work->vel[n].y = 0.0f;
             work->vel[n].z = 0.0f;
-            if (len > 40.0) {
-                len = 30.0f;
-            }
+            len = limitShardDist(len);
             initShardVel(work, n, type, len);
             work->gravity[n] = -(0.05 + (0.5 / 30.0) * (30.0 - len));
             work->rotX[n] = 2.0f + (3.0f * (f32)(s32)HSD_Rand()) / 65536.0f;
