@@ -179,6 +179,7 @@ u32 OSLoadFont(u8 *fontData, u8 *temp) {
     s32 num;
     s32 row;
     s32 column;
+    s32 x;
     s32 y;
     u8 *src;
 
@@ -203,11 +204,12 @@ u32 OSLoadFont(u8 *fontData, u8 *temp) {
             column *= lbl_801FF970->w10;
             imageSrc = (u8 *)lbl_801FF970 + lbl_801FF970->w24;
             imageSrc += (sheet * lbl_801FF970->w14) >> 1;
+            x = 0;
             for (y = 4; y < 8; y++) {
                 src = imageSrc + (((lbl_801FF970->w1E / 8) * 32) / 2) * ((row + y) / 8);
-                src += (column / 8) * 16;
+                src += ((column + x) / 8) * 16;
                 src += ((row + y) % 8) * 2;
-                src += (column % 8) / 4;
+                src += ((column + x) % 8) / 4;
                 *(u16 *)src = image[y - 4];
                 DCStoreRange(src, 2);
             }
