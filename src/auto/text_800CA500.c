@@ -869,7 +869,12 @@ u32 *fn_800CBF98(FxOwner *a, FxScript *b, u32 *p) {
         b->pc = NULL;
         b->handler = NULL;
         b->loopStart = NULL;
-        if (fxFirstIdle(a) == 0) {
+        for (i = n = 0; i < a->scriptCount; i++) {
+            if (a->scripts[i]->pc != NULL) {
+                n++;
+            }
+        }
+        if (n == 0) {
             a->state = 0xF0;
         }
         p = NULL;
@@ -1873,6 +1878,17 @@ typedef struct D8Fighter {
     u8 pad1D4[0xAC];
     s32 unk280;
 } D8Fighter;
+
+static inline D8Hit *d8_hit_alloc(s32 **head) {
+    s32 *n = *head;
+    if (n == NULL) {
+        n = NULL;
+    } else {
+        *head = (s32 *)*n;
+        n++;
+    }
+    return (D8Hit *)n;
+}
 
 static inline void d8_hit_clear(D8Hit *hit) {
     hit->unk8 = 0;
