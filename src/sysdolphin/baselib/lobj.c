@@ -595,16 +595,6 @@ static inline void setup_diffuse_lightobj(HSD_LObj *lobj) {
         lbl_801FFEF8 |= lobj->id;
     }
 }
-static inline void load_active_lights(HSD_LObj **slot, int nb_active) {
-    extern void HSD_LObjSetup(HSD_LObj *, GXColor, f32);
-    HSD_LObj *lobj;
-    int i;
-    for (i = 0; i < nb_active; slot++, i++) {
-        if ((lobj = get_light_in_slot(slot, i)) != NULL) {
-            HSD_LObjSetup(lobj, lobj->color, lobj->shininess);
-        }
-    }
-}
 void HSD_LObjSetupInit(u8 *cobj) {
     typedef struct LightList { struct LightList *next; HSD_LObj *data; } LightList;
     extern LightList *lbl_801FFEE4;
@@ -618,9 +608,9 @@ void HSD_LObjSetupInit(u8 *cobj) {
     void *vmtx = cobj + 0x54;
     int num = 0;
     LightList *list;
-    int nb_active;
     int i;
     HSD_LObj **slot;
+    int nb_active;
     HSD_LObj *active;
 
     lbl_801FFEEC = 0;
@@ -660,7 +650,7 @@ void HSD_LObjSetupInit(u8 *cobj) {
             }
         }
     }
-    if (HSD_LObjGetActiveByID(0x100) == NULL) {
+    if (get_active_by_id(active_lights, 0x100) == NULL) {
         for (; list != NULL; list = list->next) {
             HSD_LObj *lobj = list->data;
             if (lobj != NULL && !(lobj->flags & 0x20) && get_light_type(lobj) == 0 && (lobj->flags & 0x14)) {
