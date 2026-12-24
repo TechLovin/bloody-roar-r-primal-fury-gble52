@@ -102,6 +102,10 @@ typedef struct S800B0598 {
     s8 c4D;
     s8 c4E;
     s8 c4F;
+    u8 c50;
+    u8 c51;
+    u8 c52;
+    u8 c53;
 } S800B0598;
 extern f32 cos(f32);
 extern f32 sin(f32);
