@@ -1707,14 +1707,14 @@ static inline void WeightedBlock(u8 *dst, s32 stride, u8 value, u8 top, u8 botto
     s32 lmr = left - right;
     s32 vph = tmb + lmr;
     s32 vmh = tmb - lmr;
-    s32 c2 = value * 2;
     s32 c8 = value * 8 + 4;
+    s32 c2 = value * 2;
     s32 tpl = (top + left) - c2;
-    s32 tpr = (top + right) - c2;
-    s32 bpr = (bottom + right) - c2;
-    s32 bpl = (bottom + left) - c2;
     s32 tml = top - left;
+    s32 tpr = (top + right) - c2;
     s32 tmr = top - right;
+    s32 bpr = (bottom + right) - c2;
+    s32 bpl = (left + bottom) - c2;
     s32 bml = bottom - left;
     s32 bmr = bottom - right;
 
@@ -1782,20 +1782,20 @@ static inline void PutBasisBlock(u8 *dst, s32 stride, s32 *sum, s32 dc, s32 shif
 
 void fn_80176504(BasisCtx *ctx, In34 *mcplanes) {
     s32 plane;
-    s32 i;
 
     for (plane = 0; plane < 3; plane++) {
-        BlockData *blocks = (BlockData *)mcplanes[plane].f8;
         Pl38 *pl = &ctx->pl[plane];
         u16 *blockIdx = pl->f10;
-        s32 stride = pl->f28;
         s32 *offsets = pl->f18;
+        s32 i;
+        BlockData *blocks = (BlockData *)mcplanes[plane].f8;
+        s32 stride = pl->f28;
         s32 line = pl->fC;
         s32 count = pl->f34;
         for (i = 0; i < count; i++) {
             s32 idx = *blockIdx++;
             BlockData *block = &blocks[idx];
-            u8 *dst = (u8 *)(mcplanes[plane].f14 + *offsets++);
+            u8 *dst = (u8 *)mcplanes[plane].f14 + *offsets++;
             u8 type = block->type & 0xF;
             if (type == 0) {
                 u8 value = block->value;
