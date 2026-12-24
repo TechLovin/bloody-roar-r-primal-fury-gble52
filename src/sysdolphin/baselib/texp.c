@@ -136,6 +136,17 @@ typedef struct Owner5BDC {
     Slot8015 slots[4];
 } Owner5BDC;
 
+typedef struct TevRefs8015 {
+    s32 type;
+    struct TevRefs8015 *next;
+    s32 c_ref;
+    u8 padC[8];
+    s32 a_ref;
+    u8 pad18[0x24 - 0x18];
+    Slot8015 c_in[4];
+    Slot8015 a_in[4];
+} TevRefs8015;
+
 #define KIND8015(out, p) \
     if ((p) == 0) { out = 0; } \
     else if ((u32)(p) + 0x10000 == 0xFFFF) { out = 2; } \
