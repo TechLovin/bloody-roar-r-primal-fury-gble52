@@ -462,8 +462,6 @@ static inline void getVtxColor(HSD_Particle *p, GXColor *color) {
         (p)->appsrt->frame = lbl_801FF440;                                                                  \
     }
 
-#define updateAppSRT(p, tmp, scl) UPDATE_APPSRT(p, tmp, *(scl))
-
 #define COLOR_RGB_NE(c0, c1) ((c0).r != (c1).r || (c0).g != (c1).g || (c0).b != (c1).b)
 #define COLOR_NE(c0, c1) (COLOR_RGB_NE(c0, c1) || (c0).a != (c1).a)
 
