@@ -473,25 +473,6 @@ void fn_80054064(char *a) {
     }
 }
 
-typedef struct O540F4 {
-    u32 f0;
-    u8 pad4[0xC];
-    s32 f10;
-    u8 pad14[4];
-    s32 *tbl;
-    u8 pad1C[4];
-    s32 f20;
-    u8 pad24[0x10];
-    s32 f34;
-    s32 f38[4];
-    s32 f48[4];
-    s32 f58[4];
-    s32 f68[4];
-    s32 f78[4];
-    s32 f88[4][9];
-    s32 f118[4][9];
-} O540F4;
-
 typedef struct Pl540F4 {
     u16 f0;
     u8 pad2[8];
