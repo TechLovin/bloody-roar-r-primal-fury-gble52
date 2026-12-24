@@ -21036,9 +21036,10 @@ void fn_80163B40(u8 *arg0, f32 x, f32 y, f32 w, f32 h) {
 }
 
 f32 fn_80163C24(int ch, s32 *col, f32 px, f32 py) {
+    u8 *g;
+    int i = 0;
     u8 *cp = (u8 *)col;
     int idx;
-    u8 *g;
     s32 pad[4];
     if (ch >= '0' && ch <= '9') {
         idx = ch - '0';
@@ -21076,17 +21077,14 @@ f32 fn_80163C24(int ch, s32 *col, f32 px, f32 py) {
         }
     }
     g = lbl_801A7DD0[idx];
-    {
-        int i = 0;
-        while (i < 41 && g[i] != 0xFF) {
-            u8 a = g[i++];
-            u8 b = g[i++];
-            fn_80119668(0xA8, 0, 2);
-            GXPos163_(lbl_801FF3D8 * (0.11f * (f32)(a >> 4)) + px, lbl_801FF3DC * (0.11f * (f32)(a & 15)) + py);
-            GXCol163_(cp[0], cp[1], cp[2], cp[3]);
-            GXPos163_(lbl_801FF3D8 * (0.11f * (f32)(b >> 4)) + px, lbl_801FF3DC * (0.11f * (f32)(b & 15)) + py);
-            GXCol163_(cp[0], cp[1], cp[2], cp[3]);
-        }
+    for (i = 0; i < 41 && g[i] != 0xFF;) {
+        u8 a = g[i++];
+        u8 b = g[i++];
+        fn_80119668(0xA8, 0, 2);
+        GXPos163_(lbl_801FF3D8 * (0.11f * (f32)(a >> 4)) + px, lbl_801FF3DC * (0.11f * (f32)(a & 15)) + py);
+        GXCol163_(cp[0], cp[1], cp[2], cp[3]);
+        GXPos163_(lbl_801FF3D8 * (0.11f * (f32)(b >> 4)) + px, lbl_801FF3DC * (0.11f * (f32)(b & 15)) + py);
+        GXCol163_(cp[0], cp[1], cp[2], cp[3]);
     }
     return lbl_801FF3D8;
 }
@@ -23812,30 +23810,11 @@ s32 fn_80171C90(BitReader *r) {
     return tree->a[idx];
 }
 
-static inline void fn_80171D00_split(s32 len, s32 size, s32 *cnt, s32 *mirror, s32 *pad) {
-    s32 n = len;
-
-    if (len < size) {
-        *mirror = size - n;
-        if (*mirror > n) {
-            *mirror = n;
-        }
-        *cnt = n;
-        *pad = size - (n + *mirror);
-    } else {
-        *cnt = size;
-        *pad = 0;
-        *mirror = 0;
-    }
-}
-
 #pragma push
 #pragma dont_inline off
 #pragma always_inline on
 void fn_80171D00(u8 *ctx, s32 x, s32 y) {
     s32 stride = *(u16 *)(ctx + 0xC);
-    s32 a = *(u16 *)(ctx + 8);
-    s32 b = *(u16 *)(ctx + 0xA);
     u8 *src = *(u8 **)(ctx + 4) + (x + y * stride) * 2;
     u8 *row;
     u8 *s;
@@ -23844,13 +23823,35 @@ void fn_80171D00(u8 *ctx, s32 x, s32 y) {
     s32 cnt;
     s32 mirror;
     s32 pad;
+    u8 *dst;
+    s32 rowPad;
     s32 rowCnt;
     s32 rowMirror;
-    s32 rowPad;
-    u8 *dst;
 
-    fn_80171D00_split(a, *(u16 *)(ctx + 0x625C), &cnt, &mirror, &pad);
-    fn_80171D00_split(b, *(u16 *)(ctx + 0x625E), &rowCnt, &rowMirror, &rowPad);
+    if (*(u16 *)(ctx + 8) < *(u16 *)(ctx + 0x625C)) {
+        cnt = *(u16 *)(ctx + 8);
+        mirror = *(u16 *)(ctx + 0x625C) - cnt;
+        if (mirror > cnt) {
+            mirror = cnt;
+        }
+        pad = *(u16 *)(ctx + 0x625C) - (cnt + mirror);
+    } else {
+        cnt = *(u16 *)(ctx + 0x625C);
+        pad = 0;
+        mirror = 0;
+    }
+    if (*(u16 *)(ctx + 0xA) < *(u16 *)(ctx + 0x625E)) {
+        rowCnt = *(u16 *)(ctx + 0xA);
+        rowMirror = *(u16 *)(ctx + 0x625E) - rowCnt;
+        if (rowMirror > rowCnt) {
+            rowMirror = rowCnt;
+        }
+        rowPad = *(u16 *)(ctx + 0x625E) - (rowCnt + rowMirror);
+    } else {
+        rowCnt = *(u16 *)(ctx + 0x625E);
+        rowPad = 0;
+        rowMirror = 0;
+    }
     dst = ctx + 0x6261;
     for (rows = rowCnt; rows > 0; rows--) {
         s = src;
