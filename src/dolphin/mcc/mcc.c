@@ -144,8 +144,8 @@ s32 MCCStreamWrite(s32 arg0, u8 *arg1, u32 arg2) {
         } else {
             lbl_801D1120[arg0].unk10 = 0;
             if (MCCGetChannelInfo(arg0, sp14) != 0) {
-                *(u32 *)((u8 *)lbl_801D1120 + 0x180) = n;
-                if (MCCWrite(arg0, 0, (u8 *)lbl_801D1120 + 0x180, 0x20, 0) != 0) {
+                lbl_801D12A0[0] = n;
+                if (MCCWrite(arg0, 0, lbl_801D12A0, 0x20, 0) != 0) {
                     if (WaitAMinute(5, &lbl_801D1120[arg0].unkC, 1) == 0) {
                         lbl_801FFC08 = 2;
                     } else {
