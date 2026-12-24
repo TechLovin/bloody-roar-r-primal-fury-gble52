@@ -164,12 +164,6 @@ char *GetMemoryEntry(s32 arg0) {
     return lbl_801FFFA8[arg0];
 }
 
-/* Index of the entry for what is left of a new block after a piece of entry idx. */
-static inline s32 restIndex(s32 idx) {
-    s32 rest = lbl_801FFFAC - idx;
-    return rest - 2;
-}
-
 void *hsdAllocMemPiece(int arg0) {
     int idx = (arg0 + 31) / 32 - 1;
     PoolHdr *a = (PoolHdr *)GetMemoryEntry(idx);
@@ -177,7 +171,6 @@ void *hsdAllocMemPiece(int arg0) {
     PoolHdr *c;
     void **q;
     void **e;
-    int rest;
     if (a == 0) {
         return 0;
     }
@@ -206,8 +199,7 @@ void *hsdAllocMemPiece(int arg0) {
             return q;
         }
     }
-    rest = lbl_801FFFAC - idx;
-    idx = rest - 2;
+    idx = restIndex(idx);
     if (idx >= 0) {
         c = (PoolHdr *)GetMemoryEntry(idx);
         if (c == 0) {
