@@ -117,9 +117,30 @@ void fn_8000A33C(ObjA3 *o);
 s32 fn_8000A720(s16 *arg0, s16 arg1, s16 arg2, s32 arg3);
 void fn_8000AB10(s32 unused, s32 a);
 typedef struct A4C328 { u8 p0[2]; u8 f2; u8 p3; u8 f4; u8 f5; u8 p6; u8 f7; u8 p8[8]; void *f10; u8 p14[8]; s32 f1C; s32 f20; s32 f24; s32 f28; } A4C328;
-typedef struct B4C328 { u8 p0[0x20]; s32 f20; s32 f24; s32 f28; u8 p2C[0xC]; s32 f38; } B4C328;
+typedef struct B4C328 { u8 p0[0x20]; s32 f20; s32 f24; s32 f28; u8 p2C[0xC]; s32 f38; s32 f3C; } B4C328;
 extern void hsdDumpClassStat(int, int, int);
 extern void HSD_ObjDumpStat(void);
+
+/* objalloc.h */
+typedef struct ObjAllocData4A748 { u32 flags; void *freehead; u32 used; u32 free; u32 peak; } ObjAllocData4A748;
+static inline u32 ObjAllocGetUsing_8004A748(ObjAllocData4A748 *data) {
+    if (data == NULL) {
+        __assert("objalloc.h", 0xCD, "data");
+    }
+    return data->used;
+}
+static inline u32 ObjAllocGetFreed_8004A748(ObjAllocData4A748 *data) {
+    if (data == NULL) {
+        __assert("objalloc.h", 0xDD, "data");
+    }
+    return data->free;
+}
+static inline u32 ObjAllocGetPeak_8004A748(ObjAllocData4A748 *data) {
+    if (data == NULL) {
+        __assert("objalloc.h", 0xED, "data");
+    }
+    return data->peak;
+}
 extern void fn_800077F8(void *, s32);
 s32 fn_8000EDFC(u32 arg0, u32 arg1);
 void fn_8000FD54(s32 arg0);
@@ -1692,19 +1713,16 @@ s32 fn_8005082C(void) {
 }
 
 s32 fn_80050834(void) {
-    s32 r;
     switch (lbl_801AAFF8.f10) {
     case 2:
-        r = fn_800249A8(0);
-        break;
     case 5:
-        r = fn_800249A8(0);
-        break;
     case 6:
-        r = fn_800249A8(0);
-        break;
+        if (fn_800249A8(0)) {
+            return 0;
+        }
+        return 1;
     case 9:
-        r = 0;
+        fn_8005082C();
         break;
     case 0:
     case 1:
@@ -1712,20 +1730,13 @@ s32 fn_80050834(void) {
     case 11:
     case 12:
     case 13:
-        r = 0;
+        fn_8005082C();
         break;
     case 3:
     case 4:
     case 7:
     case 8:
-        r = 0;
         break;
-    default:
-        r = 0;
-        break;
-    }
-    if (r) {
-        return 0;
     }
     return 1;
 }
@@ -2022,41 +2033,18 @@ static inline s32 selectStage_800512BC(s32 *arg0) {
 s32 fn_800512BC(s32 *arg0, s32 arg1) {
     extern s32 lbl_801AC030[];
     extern s32 lbl_801AC040[];
-    s32 i, j, cnt;
-    s32 *g;
-    s32 r;
-    arg0[0] &= ~1;
-    if (lbl_801AAFF8.f10 == 2 && *(s32 *)((u8 *)&lbl_801AAFF8 + 0x48) != 0) {
-        r = 0;
-    } else {
-        arg0[0] |= 1;
-        if (lbl_801A8C34[10] & 0x10) {
-            fn_8008F5E8(0x300, 5, 0x7F00, 0);
-            arg0[0] |= 2;
-            r = -1;
-        } else {
-            r = 0;
-        }
-    }
-    if (r != 0) {
+    s32 i;
+    s32 cnt;
+    if (checkCancel_800512BC(arg0) != 0) {
         return -1;
     }
-    g = (s32 *)&lbl_801AAFF8;
-    for (i = 0; i < lbl_801AAFF8.f54; i++, g += 0x5C) {
-        if ((*(u16 *)((u8 *)g + 0xA4) & 1) && (arg0[i + 0x38 / 4] & 2) && *(s16 *)((u8 *)g + 0xAA) == 2) {
-            s32 key;
-            arg0[i + 0x38 / 4] = 1;
-            arg0[i + 0x48 / 4] = 0;
-            key = lbl_801AC030[i];
-            for (j = 0; j < 18; j++) {
-                if (key == (u8)((s32 *)arg0[0x18 / 4])[j]) {
-                    goto found;
-                }
-            }
-            j = 0;
-found:
-            arg0[i + 0x58 / 4] = j;
-            arg0[i + 0x68 / 4] = lbl_801AC040[i];
+    for (i = 0; i < lbl_801AAFF8.f54; i++) {
+        u8 *g = (u8 *)&lbl_801AAFF8 + i * 0x170;
+        if ((*(u16 *)(g + 0xA4) & 1) && (arg0[14 + i] & 2) && *(s16 *)(g + 0xAA) == 2) {
+            arg0[14 + i] = 1;
+            arg0[18 + i] = 0;
+            arg0[22 + i] = findChara_800512BC(arg0, lbl_801AC030[i]);
+            arg0[26 + i] = lbl_801AC040[i];
         }
     }
     switch (arg0[2]) {
@@ -2072,52 +2060,19 @@ found:
             fn_800508A0(arg0);
         }
         if (arg0[4] == 0) {
-            s32 ok;
-            ((u32 *)&lbl_801AAFF8)[0] |= 1;
-            switch (lbl_801AAFF8.f10) {
-            case 2:
-            case 5:
-            case 6:
-                ok = fn_800249A8(0) == 0;
-                break;
-            default:
-                ok = 1;
-                break;
-            }
-            if (ok) {
+            *(u32 *)&lbl_801AAFF8 |= 1;
+            if (fn_80050834() != 0) {
                 arg0[2]++;
             } else {
                 arg0[2] = 0xF0;
             }
         }
         break;
-    case 1: {
-        u8 *e = (u8 *)lbl_801A8C74 + 0x20;
-        s32 ok;
-        if (*(u32 *)(e + (arg0[0x34 / 4] << 6)) & 0x10008) {
-            fn_8008F5E8(0x300, 0, 0x7F00, 0);
-            arg0[0x24 / 4]--;
-        }
-        if (*(u32 *)(e + (arg0[0x34 / 4] << 6)) & 0x20004) {
-            fn_8008F5E8(0x300, 0, 0x7F00, 0);
-            arg0[0x24 / 4]++;
-        }
-        if (arg0[0x24 / 4] < 0) {
-            arg0[0x24 / 4] = arg0[0x1C / 4] - 1;
-        }
-        if (arg0[0x24 / 4] >= arg0[0x1C / 4]) {
-            arg0[0x24 / 4] = 0;
-        }
-        if ((*(u32 *)((u8 *)lbl_801A8C74 + (arg0[0x34 / 4] << 6) + 0x28) & 0x300) && fn_80051174(arg0) != 0) {
-            ok = 1;
-        } else {
-            ok = 0;
-        }
-        if (ok > 0) {
+    case 1:
+        if (selectStage_800512BC(arg0) > 0) {
             arg0[2] = 0xF0;
         }
         break;
-    }
     case 0xF0:
         return 0;
     }
