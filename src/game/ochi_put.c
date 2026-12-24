@@ -1083,9 +1083,9 @@ static inline void debugCam_roll(DebugCam *cam, f32 amount) {
     }
 }
 
-/* Half the field of view, in radians. */
-static inline f32 debugCam_getHalfFov(DebugCam *cam) {
-    return 0.01745329238474369f * cam->fov * 0.5f;
+/* Field of view in radians. */
+static inline f32 debugCam_getFovRad(DebugCam *cam) {
+    return 0.01745329238474369f * cam->fov;
 }
 
 /* Move the eye and the interest parallel to the screen. */
@@ -1100,7 +1100,7 @@ static inline void debugCam_track(DebugCam *cam, f32 dx, f32 dy) {
         debugCam_getRight(cam, &right);
         fn_80091F30((s32)cam, &up);
         dist = debugCam_getDistance(cam);
-        scale = 0.03f * (2.0f * (dist * tanf(debugCam_getHalfFov(cam))));
+        scale = 0.03f * (2.0f * (dist * tanf(0.5f * debugCam_getFovRad(cam))));
         PSVECScale(&right, &right, scale * -dx);
         PSVECScale(&up, &up, scale * dy);
         PSVECAdd(&cam->interest, &right, &cam->interest);
