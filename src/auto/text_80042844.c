@@ -404,9 +404,9 @@ static inline void camGetRight(Camera430E8 *cam, CamVec *right) {
     PSVECNormalize(right, right);
 }
 
-/* Field of view in degrees. */
-static inline f32 camGetFov(Camera430E8 *cam) {
-    return 0.0054931640625f * (f32)(cam->fov / 2);
+/* Field of view in radians. */
+static inline f32 camGetFovRad(Camera430E8 *cam) {
+    return 0.017453292f * (0.0054931640625f * (f32)(cam->fov / 2));
 }
 
 static inline s32 camDegToAngle(f32 deg) {
@@ -454,9 +454,8 @@ void fn_800430E8(Camera430E8 *cam) {
     void fn_80042B80(s32, f32, f32);
 
     if (!(cam->flags & 0x20)) {
-        f32 zoom = CAM_PADS[1].stickY;
-        if (0.0f != zoom) {
-            cam->fov += (s32)(182.04444885253906f * (0.5f * -zoom)) * 2;
+        if (0.0f != CAM_PADS[1].stickY) {
+            cam->fov += camDegToAngle(0.5f * -CAM_PADS[1].stickY) * 2;
             if (cam->fov < 0x444) {
                 cam->fov = 0x444;
             }
