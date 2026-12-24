@@ -243,8 +243,8 @@ f64 __ieee754_pow(f64 x, f64 y) {
     p_l = (y - y1) * t1 + y * t2;
     p_h = y1 * t1;
     z = p_l + p_h;
-    i = __LO(z);
     j = __HI(z);
+    i = __LO(z);
     if (j >= 0x40900000) {
         if (((j - 0x40900000) | i) != 0) {
             return s * huge * huge;
