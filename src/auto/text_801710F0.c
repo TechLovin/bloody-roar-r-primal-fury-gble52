@@ -1419,6 +1419,7 @@ void fn_80174E4C(PlaneA *arg0, PlaneB *arg1, s32 arg2, s32 arg3) {
 }
 
 void fn_80174F20(u8* src, u8* dst, s32 a, s32 b) {
+    u8* buf;
     u8 v = (b << 5) | (a << 4);
     u16* ip;
     s32 i;
@@ -1426,8 +1427,8 @@ void fn_80174F20(u8* src, u8* dst, s32 a, s32 b) {
     if (a == 1) {
         for (i = 0; i < 3; i++) {
             s32 n = src[0x34];
-            u8* buf = *(u8**)(dst + 8);
             ip = (u16*)(src + 0x10);
+            buf = *(u8**)(dst + 8);
             for (j = 0; j < n; j++) {
                 buf[*ip++ * 2 + 1] = v;
             }
@@ -1439,7 +1440,7 @@ void fn_80174F20(u8* src, u8* dst, s32 a, s32 b) {
             BitReader* r0 = (BitReader*)(src + 0x618C);
             BitReader* r1 = (BitReader*)(src + 0x61B4);
             s32 n = src[0x34];
-            u8* buf = *(u8**)(dst + 8);
+            buf = *(u8**)(dst + 8);
             for (j = 0; j < n; j++) {
                 u16 idx = ((u16*)(src + 0x10))[j];
                 if (*(s32*)dst == 0) {
@@ -1956,7 +1957,8 @@ static inline s32 getMCBproc(BitReader *r, s32 *proc, s32 *count) {
 
 static inline s32 getMCBtype(BitReader *r, s32 *type, s32 *count) {
     if (*count == 0) {
-        s32 bit = BitReader_GetBit(r);
+        s32 bit;
+        BITREADER_GETBIT(bit, r);
         *type = lbl_8017B3E8[bit][*type];
         decodeRun(r, count);
     }
