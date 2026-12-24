@@ -91,11 +91,6 @@ static PObjDesc98 sGridPObjDesc = { NULL, NULL, sGridVtxDesc, 0, 0, NULL, NULL }
 
 extern GridVtx *lbl_801FF6BC;
 
-/* Distance of the n-th grid line from the edge of the ground grid. */
-static inline f32 gridOffset(s32 n) {
-    return 100.0f * n;
-}
-
 static inline void GXPosition3f32_(f32 x, f32 y, f32 z) {
     GXWGFifoF.f32 = x;
     GXWGFifoF.f32 = y;
@@ -860,7 +855,6 @@ void fn_80098540(s32 arg0, s32 arg1) {
     void DCFlushRange(void *, s32);
     void DCInvalidateRange(void *, s32);
     s32 j, i, k, n;
-    f32 x, z;
 
     switch (arg0) {
     case 0: case 1: case 2: case 4: case 5:
@@ -874,16 +868,16 @@ void fn_80098540(s32 arg0, s32 arg1) {
         n = 0;
         k = 0;
         for (i = 0; i < 0x65; i++) {
-            for (j = 0; j < 0x65; j++, k++, n += 3) {
-                z = -(100.0f * i - 5000.0f);
-                x = 100.0f * j + -5000.0f;
-                lbl_801FF6BC[k].x = x;
+            for (j = 0; j < 0x65; j++) {
+                lbl_801FF6BC[k].x = gridOffset(j) + -5000.0f;
                 lbl_801FF6BC[k].y = 0.0f;
-                lbl_801FF6BC[k].z = z;
+                lbl_801FF6BC[k].z = -(gridOffset(i) - 5000.0f);
                 lbl_801FF6C0[n] = 0;
                 lbl_801FF6C0[n + 1] = 1;
                 lbl_801FF6C0[n + 2] = 0;
                 lbl_801FF6C4[k] = arg1;
+                n += 3;
+                k++;
             }
         }
         sGridVtxDesc[0].vertex = lbl_801FF6BC;
