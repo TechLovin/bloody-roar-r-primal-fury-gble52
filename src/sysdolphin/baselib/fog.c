@@ -136,7 +136,7 @@ void *HSD_FogLoadDesc(void *arg0) {
 }
 
 void HSD_FogInit(void *a, void *b) {
-    extern void GXGetViewportv(void *);
+    extern void GXGetViewportv(f32 *);
     u8 *d = a;
     u8 *s = b;
     u8 tmp[0x10];
