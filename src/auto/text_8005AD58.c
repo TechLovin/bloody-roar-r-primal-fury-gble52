@@ -224,7 +224,7 @@ s32 fn_8005AD58(u8 *arg0, u16 arg1) {
         for (i = 0; i < 4; i++) {
             fn_8000A130((char *)lbl_801A8C74[i]);
         }
-        getCalendarTime(&td);
+        OSTicksToCalendarTime(OSGetTime(), &td);
         fn_80008924("%4d/%2d/%2d(%d) %2d:%2d:%2d %3d%3d\n", td.year, td.mon + 1, td.mday, td.wday, td.hour, td.min, td.sec, td.msec, td.usec);
         break;
     default:
