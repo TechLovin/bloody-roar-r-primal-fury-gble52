@@ -671,7 +671,7 @@ static inline void dispFormAppSRT(HSD_Particle *p, u32 *form) {
     f32 sy;
     f32 angle;
 
-    updateAppSRT(p, m, &scale);
+    UPDATE_APPSRT(p, m, scale);
     PSMTXCopy(p->appsrt->mmtx, m);
     x = m[0][0] * p->pos.x + m[0][1] * p->pos.y + m[0][2] * p->pos.z + m[0][3];
     y = m[1][0] * p->pos.x + m[1][1] * p->pos.y + m[1][2] * p->pos.z + m[1][3];
