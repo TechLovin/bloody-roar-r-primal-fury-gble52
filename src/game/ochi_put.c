@@ -1095,14 +1095,14 @@ static inline void debugCam_track(DebugCam *cam, f32 dx, f32 dy) {
     V3_92294 right;
     V3_92294 up;
     f32 dist;
-    f32 viewHeight;
+    f32 tangent;
     f32 scale;
     if (0.0f != dx || 0.0f != dy) {
         debugCam_getRight(cam, &right);
         fn_80091F30((s32)cam, &up);
         dist = debugCam_getDistance(cam);
-        viewHeight = 2.0f * (dist * debugCam_getTanHalfFov(cam));
-        scale = 0.03f * viewHeight;
+        tangent = debugCam_getTanHalfFov(cam);
+        scale = 0.03f * (2.0f * (dist * tangent));
         PSVECScale(&right, &right, scale * -dx);
         PSVECScale(&up, &up, scale * dy);
         PSVECAdd(&cam->interest, &right, &cam->interest);
@@ -1120,7 +1120,6 @@ void fn_80092444(s32 arg0) {
     void HSD_CObjGetEyeVector(s32, void *);
     DebugCam *cam;
     s32 cobj;
-    f32 trigger;
 #define STICK_X (*(f32 *)(lbl_801A8C74 + 0xC))
 #define STICK_Y (*(f32 *)(lbl_801A8C74 + 0x10))
     cam = *(DebugCam **)(arg0 + 0x2C);
@@ -1136,8 +1135,7 @@ void fn_80092444(s32 arg0) {
         break;
     case 1:
         fn_8009210C((s32)cam, STICK_X, STICK_Y);
-        trigger = debugCam_getTrigger();
-        debugCam_dolly(cam, trigger);
+        debugCam_dolly(cam, *(f32 *)(lbl_801A8C74 + 0x18) - *(f32 *)(lbl_801A8C74 + 0x14));
         break;
     case 2:
         debugCam_track(cam, STICK_X, STICK_Y);
