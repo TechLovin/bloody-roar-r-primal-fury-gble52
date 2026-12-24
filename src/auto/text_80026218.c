@@ -97,7 +97,8 @@ static inline void addEditText(St80026 *s, char *buf) {
     }
 }
 
-static inline s32 isSelected80026(St80026 *s, u8 *p) {
+static inline s32 isSelected80026(St80026 *s, u8 *arg0) {
+    u8 *p = *(u8 **)(*(u8 **)(arg0 + 0x10) + 0x38);
     if ((s->fC & 1) && p != 0 && s->f8 == *(s32 *)(p + 4)
         && ((s->fC & 0x20) || *(s32 *)(p + 0x230) == s->f10)) {
         return 1;
@@ -1706,19 +1707,12 @@ void fn_8002970C(u8 *arg0, void *arg1, u32 *arg2) {
     char nameB[16];
     u8 *p;
     s32 a, b;
-    s32 ok;
     s32 r;
     s8 t;
     char *f = lbl_8017D658;
 
     p = *(u8 **)(*(u8 **)(arg0 + 0x10) + 0x38);
-    if ((s->fC & 1) && p != 0 && s->f8 == *(s32 *)(p + 4)
-        && ((s->fC & 0x20) || *(s32 *)(p + 0x230) == s->f10)) {
-        ok = 1;
-    } else {
-        ok = 0;
-    }
-    if (ok) {
+    if (isSelected80026(s, p)) {
         t = arg2[0] >> 8;
         if (*(u32 *)(p + 0x20) & 0xF) {
             a = 1;
@@ -1764,10 +1758,10 @@ void fn_8002970C(u8 *arg0, void *arg1, u32 *arg2) {
                 sprintf(buf, f + 0x710);
                 break;
             }
-            addText80026(buf);
+            appendText80026(s, buf);
             return;
         }
-        r = findEntry80026(arg2);
+        r = searchEntry80026(s, arg2);
         if (r != 0) {
             if (r > 0) {
                 switch (t) {
@@ -1807,10 +1801,10 @@ void fn_80029AC0(u8 *arg0, void *arg1, u32 *arg2) {
     St80026 *s = &lbl_801AB6B0;
     s32 *fl = &s->fC;
     char *f = lbl_8017D658;
-    char buf[0x80];
     s32 r;
     s32 t;
     s32 x, y;
+    char buf[0x80];
     if (isEditTarget(s, arg0)) {
         t = (s8)(arg2[0] >> 8);
         x = (s16)(arg2[1] >> 16);
