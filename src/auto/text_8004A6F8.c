@@ -1692,36 +1692,40 @@ s32 fn_8005082C(void) {
 }
 
 s32 fn_80050834(void) {
+    s32 r;
     switch (lbl_801AAFF8.f10) {
-    case 0:
-        break;
-    case 1:
-        break;
-    case 3:
-        break;
-    case 4:
-        break;
     case 2:
-    case 5:
-    case 6:
-        if (fn_800249A8(0)) {
-            return 0;
-        }
-        return 1;
-    case 7:
+        r = fn_800249A8(0);
         break;
-    case 8:
+    case 5:
+        r = fn_800249A8(0);
+        break;
+    case 6:
+        r = fn_800249A8(0);
         break;
     case 9:
+        r = 0;
         break;
+    case 0:
+    case 1:
     case 10:
-        break;
     case 11:
-        break;
     case 12:
-        break;
     case 13:
+        r = 0;
         break;
+    case 3:
+    case 4:
+    case 7:
+    case 8:
+        r = 0;
+        break;
+    default:
+        r = 0;
+        break;
+    }
+    if (r) {
+        return 0;
     }
     return 1;
 }
@@ -1969,6 +1973,50 @@ s32 fn_80051174(s32 *arg0) {
     fn_8008F5E8(0x300, 1, 0x7F00, 0);
     arg0[10] = arg0[10] + 1;
     return 1;
+}
+
+static inline s32 checkCancel_800512BC(s32 *arg0) {
+    arg0[0] &= ~1;
+    if (lbl_801AAFF8.f10 == 2 && *(s32 *)((u8 *)&lbl_801AAFF8 + 0x48) != 0) {
+        return 0;
+    }
+    arg0[0] |= 1;
+    if (lbl_801A8C34[10] & 0x10) {
+        fn_8008F5E8(0x300, 5, 0x7F00, 0);
+        arg0[0] |= 2;
+        return -1;
+    }
+    return 0;
+}
+
+static inline s32 findChara_800512BC(s32 *arg0, s32 chara) {
+    s32 i;
+    for (i = 0; i < 18; i++) {
+        if (chara != (u8)((s32 *)arg0[6])[i]) continue;
+        return i;
+    }
+    return 0;
+}
+
+static inline s32 selectStage_800512BC(s32 *arg0) {
+    if (((Fn50F90Ent *)lbl_801A8C74)[arg0[13]].unk20 & 0x10008) {
+        fn_8008F5E8(0x300, 0, 0x7F00, 0);
+        arg0[9]--;
+    }
+    if (((Fn50F90Ent *)lbl_801A8C74)[arg0[13]].unk20 & 0x20004) {
+        fn_8008F5E8(0x300, 0, 0x7F00, 0);
+        arg0[9]++;
+    }
+    if (arg0[9] < 0) {
+        arg0[9] = arg0[7] - 1;
+    }
+    if (arg0[9] >= arg0[7]) {
+        arg0[9] = 0;
+    }
+    if ((((Fn50F90Ent *)lbl_801A8C74)[arg0[13]].unk28 & 0x300) && fn_80051174(arg0) != 0) {
+        return 1;
+    }
+    return 0;
 }
 
 s32 fn_800512BC(s32 *arg0, s32 arg1) {
