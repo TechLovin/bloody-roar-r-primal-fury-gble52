@@ -315,7 +315,7 @@ static inline void vec3Cross_E53D0(f32 *a, f32 *b, f32 *out) {
 
 /* Texture length covered by a segment len widths long. */
 static inline f32 texLength_E53D0(f32 len) {
-    return 0.4f * (0.4f * len);
+    return 0.4f * len;
 }
 
 static inline f32 clampf_E53D0(f32 v, f32 lo, f32 hi) {
@@ -867,6 +867,7 @@ void fn_800E53D0(Bolt *bolt, BoltVec *dir) {
     f32 width;
     f32 s0;
     f32 s1;
+    f32 len;
     u8 alpha;
     s32 i;
     s32 side;
@@ -900,10 +901,9 @@ void fn_800E53D0(Bolt *bolt, BoltVec *dir) {
         pr->y += *py;
         pr->z += *pz;
         if (!(side++ & 1)) {
-            f32 len = PSVECMag(&delta) / width;
+            len = texLength_E53D0(PSVECMag(&delta) / width);
             s0 = *(f32 *)(owner + 0x18);
-            s1 = 0.4f * (0.4f * len);
-            s1 = s0 + (s1 < 0.0f ? 0.0f : s1 > 0.4f ? 0.4f : s1);
+            s1 = s0 + (0.4f * len < 0.0f ? 0.0f : 0.4f * len > 0.4f ? 0.4f : 0.4f * len);
         }
         GXPosition3s16_E53D0(16.0f * left.x, 16.0f * left.y, 16.0f * left.z);
         GXColor4u8_E53D0(0, 0, 0, alpha);
@@ -922,10 +922,10 @@ void fn_800E53D0(Bolt *bolt, BoltVec *dir) {
     vecScale_E4C50(pn, pr, -param->unk8);
     vecAdd_E4C50(pl, &pt->pos, pl);
     vecAdd_E4C50(pr, &pt->pos, pr);
-    GXPosition3s16_E53D0(16.0f * left.x, 16.0f * left.y, 16.0f * left.z);
+    GXPosition3s16_E53D0(16.0f * pl->x, 16.0f * pl->y, 16.0f * pl->z);
     GXColor4u8_E53D0(0, 0, 0, 0);
     GXTexCoord2f32_E53D0(s0, 0.0f);
-    GXPosition3s16_E53D0(16.0f * right.x, 16.0f * right.y, 16.0f * right.z);
+    GXPosition3s16_E53D0(16.0f * pr->x, 16.0f * pr->y, 16.0f * right.z);
     GXColor4u8_E53D0(0, 0, 0, 0);
     GXTexCoord2f32_E53D0(s0, 1.0f);
 }
