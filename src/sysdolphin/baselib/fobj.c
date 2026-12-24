@@ -365,7 +365,7 @@ static u32 FObjAnimKEY(HSD_FObj *fobj) {
     fobj->flags |= 0x40;
     return HSD_FObjSetState(fobj, st == 1 ? 3 : 4);
 }
-static inline u32 FObjLoadData(HSD_FObj *fobj) {
+static u32 FObjLoadData(HSD_FObj *fobj) {
     u32 st;
 
     if ((u32)(fobj->ad - fobj->ad_head) >= fobj->length) {
