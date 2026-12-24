@@ -51,14 +51,14 @@ void HSD_InitComponent(void) {
         s32 a;
         u8 b;
         s32 c;
-        s32 d;
+        struct Color { u8 r, g, b, a; } d;
         s32 e;
         u8 f, g, h;
     } cfg;
     s32 pad;
+    static const struct Color black = { 0, 0, 0, 0 };
     extern s32 lbl_801F9A68[];
     extern struct Base *lbl_801FF1A4;
-    extern s32 lbl_80201C38;
     extern s32 lbl_801FFF74;
     void HSD_OSInit();
     void HSD_VIInit(void *, s32, s32, s32);
@@ -74,7 +74,7 @@ void HSD_InitComponent(void) {
     cfg.a = 1;
     cfg.b = 1;
     cfg.c = 0;
-    cfg.d = lbl_80201C38;
+    cfg.d = black;
     cfg.e = 0xFFFFFF;
     cfg.f = 1;
     cfg.g = 1;
