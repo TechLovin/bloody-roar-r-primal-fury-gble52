@@ -634,15 +634,18 @@ extern s32 fn_800540F4(void *, void *, s32, s32);
 extern void fn_80058DC4(void *, void *, s32);
 /* Input words of one entry in the pad table. */
 static inline u32 padEntry_unk20(s32 i) {
-    return ((Fn50F90Ent *)lbl_801A8C74)[i].unk20;
+    Fn50F90Ent *table = (Fn50F90Ent *)lbl_801A8C74;
+    return table[i].unk20;
 }
 
 static inline u32 padEntry_unk24(s32 i) {
-    return ((Fn50F90Ent *)lbl_801A8C74)[i].unk24;
+    Fn50F90Ent *table = (Fn50F90Ent *)lbl_801A8C74;
+    return table[i].unk24;
 }
 
 static inline u32 padEntry_unk28(s32 i) {
-    return ((Fn50F90Ent *)lbl_801A8C74)[i].unk28;
+    Fn50F90Ent *table = (Fn50F90Ent *)lbl_801A8C74;
+    return table[i].unk28;
 }
 
 /* Moves unk58[idx] to the previous or next usable entry; the buttons depend on the side. */
@@ -692,9 +695,7 @@ static inline void moveCursor(F5470Obj *obj, F5470Par *par, s32 idx, s32 port) {
 }
 
 s32 fn_8005470C(F5470Obj *obj, F5470Par *par, s32 idx, s32 unused) {
-    s32 prev, next;
     s32 i = idx;
-    u32 pad;
     if (obj->flags[idx] == 0) {
         return -1;
     }
@@ -724,45 +725,7 @@ s32 fn_8005470C(F5470Obj *obj, F5470Par *par, s32 idx, s32 unused) {
     } else if (idx == par->unk158 && par->unk170 != 0) {
         par->unk170--;
     } else {
-        if (idx == par->unk154) {
-            if (par->unk148 & 1) {
-                prev = 0x50009;
-                next = 0xA0006;
-            } else {
-                prev = 0x60005;
-                next = 0x9000A;
-            }
-        } else if (idx == par->unk158) {
-            if (par->unk148 & 1) {
-                prev = 0x9000A;
-                next = 0x60005;
-            } else {
-                prev = 0xA0006;
-                next = 0x50009;
-            }
-        }
-        pad = padEntry_unk20(i);
-        if (prev & pad) {
-            fn_8008F5E8(0x300, 0, 0x7F00, 0);
-            do {
-                obj->unk58[idx]--;
-                if (obj->unk58[idx] < 0) {
-                    obj->unk58[idx] = obj->unk20 - 1;
-                }
-            } while (obj->unk18[obj->unk58[idx]] & 0x1000);
-            fn_80057A80(obj, par, idx, prev);
-            fn_80053DAC((A53DAC *)obj, (B53DAC *)par, idx);
-        } else if (next & pad) {
-            fn_8008F5E8(0x300, 0, 0x7F00, 0);
-            do {
-                obj->unk58[idx]++;
-                if (obj->unk58[idx] >= obj->unk20) {
-                    obj->unk58[idx] = 0;
-                }
-            } while (obj->unk18[obj->unk58[idx]] & 0x1000);
-            fn_80057A80(obj, par, idx, next);
-            fn_80053DAC((A53DAC *)obj, (B53DAC *)par, idx);
-        }
+        moveCursor(obj, par, idx, i);
     }
     if ((idx == par->unk154 && (par->unk148 & 0x400)) || (idx == par->unk158 && (par->unk148 & 0x800))) {
     } else {
