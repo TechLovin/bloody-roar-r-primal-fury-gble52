@@ -133,9 +133,10 @@ s32 fn_80163504(s32 arg0) {
 void fn_8016351C(char *arg0, u32 arg1) {
     void *old;
     s32 off;
+    s32 i;
     u64 bits;
     Node8016360C *o;
-    s32 i;
+
     i = 0;
     while (arg1 != 0) {
         if (arg1 & 1) {
@@ -155,7 +156,7 @@ void fn_8016351C(char *arg0, u32 arg1) {
                     }
                 }
                 off += 4;
-                bits = __shr2u(bits, 1);
+                bits >>= 1;
             }
         }
         arg1 >>= 1;
