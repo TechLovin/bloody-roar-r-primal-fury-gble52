@@ -2471,14 +2471,14 @@ s32 fn_80067748(void) {
     BAR_Y(9) = 0x1330000;
     BAR_Y(10) = 0x1400000;
     lbl_801FF58C = 11;
-    flags = *(u32 *)((u8 *)lbl_801AA12C + 0x2c);
+    flags = *(u32 *)(0x801AA12C + 0x2c);
     if (!(flags & 1)) {
         removeMenuRow();
     }
     if (!(flags & 2)) {
         removeMenuRow();
     }
-    if (*(u32 *)((u8 *)lbl_801AA12C + 0x28) == 0) {
+    if (*(u32 *)(0x801AA12C + 0x28) == 0) {
         removeMenuRow();
     }
     return 0;
@@ -2993,10 +2993,8 @@ static inline void closeMenu2P(SelMenu2P *menu, s32 i) {
 s32 fn_80068E90(SelMenu2P *menu, void *arg1) {
     u32 masks[2] = { 4, 8 };
     s32 i;
+    s32 sel;
     for (i = 0; i < 2; i++) {
-        u32 held;
-        u32 pressed;
-        s32 sel;
         if (lbl_801AAFF8.f10 != 0 && !(lbl_801AAFF8.players[i].f4C & 2) && lbl_801AAFF8.f668[i]->f10 != 0x1E) {
             if (menu->flags & masks[i]) {
                 menu->cursor[i]->fE4 = 5;
@@ -3025,8 +3023,7 @@ s32 fn_80068E90(SelMenu2P *menu, void *arg1) {
             return 0;
         }
         if (menu->lock[i] == 0) {
-            held = PLAYER_INPUT[i].f20;
-            if (held & 0x10008) {
+            if (PLAYER_INPUT[i].f20 & 0x10008) {
                 do {
                     menu->sel[i]--;
                     if (menu->sel[i] < 2) {
@@ -3036,7 +3033,7 @@ s32 fn_80068E90(SelMenu2P *menu, void *arg1) {
                 fn_80060B00(0, (SelMenuB *)menu, arg1);
                 fn_8005EF58(0, (s32)menu, 2, i);
                 fn_8005E2F4(0, (s32)menu, 1, i);
-            } else if (held & 0x20004) {
+            } else if (PLAYER_INPUT[i].f20 & 0x20004) {
                 do {
                     menu->sel[i]++;
                     if (menu->sel[i] > 12) {
@@ -3046,14 +3043,14 @@ s32 fn_80068E90(SelMenu2P *menu, void *arg1) {
                 fn_80060B00(0, (SelMenuB *)menu, arg1);
                 fn_8005EF58(0, (s32)menu, 2, i);
                 fn_8005E2F4(0, (s32)menu, 1, i);
-            } else if (held & 0x40001) {
+            } else if (PLAYER_INPUT[i].f20 & 0x40001) {
                 if (fn_8005FA34(0, (s32)menu, arg1, -1, i) != 0) {
                     fn_8005EF58(0, (s32)menu, 3, i);
                     if (menu->sel[i] != 10) {
                         fn_8005E2F4(0, (s32)menu, 1, i);
                     }
                 }
-            } else if (held & 0x80002) {
+            } else if (PLAYER_INPUT[i].f20 & 0x80002) {
                 if (fn_8005FA34(0, (s32)menu, arg1, 1, i) != 0) {
                     fn_8005EF58(0, (s32)menu, 4, i);
                     if (menu->sel[i] != 10) {
@@ -3064,25 +3061,14 @@ s32 fn_80068E90(SelMenu2P *menu, void *arg1) {
         } else {
             menu->lock[i]--;
         }
-        pressed = PLAYER_INPUT[i].f28;
-        if (pressed & 0x200) {
-            SelB *item;
-            s32 frame;
+        if (PLAYER_INPUT[i].f28 & 0x200) {
             fn_8008F5E8(0x300, 5, 0x7F00, 0);
             menu->sel[i] = 12;
             fn_80060B00(0, (SelMenuB *)menu, arg1);
             fn_8005EF58(0, (s32)menu, 2, i);
             fn_8005E2F4(0, (s32)menu, 1, i);
-            item = menu->items[i][12];
-            item->f4 &= ~0x8000;
-            frame = menu->f104;
-            item->f14 = frame;
-            item->f10 = frame;
-            item->f18 = 0;
-            menu->flags |= 2;
-            menu->wait[0] = 0x18;
-            menu->wait[1] = 0x18;
-        } else if (pressed & 0x500) {
+            closeMenu2P(menu, i);
+        } else if (PLAYER_INPUT[i].f28 & 0x500) {
             sel = menu->sel[i];
             switch (sel) {
             case 11: {
@@ -3100,21 +3086,10 @@ s32 fn_80068E90(SelMenu2P *menu, void *arg1) {
                 menu->wait[i] = 6;
                 break;
             }
-            case 12: {
-                SelB *item;
-                s32 frame;
+            case 12:
                 fn_8008F5E8(0x300, 6, 0x7F00, 0);
-                item = menu->items[i][12];
-                item->f4 &= ~0x8000;
-                frame = menu->f104;
-                item->f14 = frame;
-                item->f10 = frame;
-                item->f18 = 0;
-                menu->flags |= 2;
-                menu->wait[0] = 0x18;
-                menu->wait[1] = 0x18;
+                closeMenu2P(menu, i);
                 return 1;
-            }
             }
         }
     }
