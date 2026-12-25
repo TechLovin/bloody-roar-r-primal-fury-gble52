@@ -1016,32 +1016,32 @@ void chrUpdateMotion(u32 *arg0) {
 
 void chrUpdateModel(void *p, s32 arg1) {
     typedef struct F3D3A4 {
-        char pad0[4]; s32 unk4; char pad8[0x100]; u32 *unk108; char pad10C[0x1C]; u32 unk128; char pad12C[8]; u32 unk134;
+        char pad0[4]; s32 index; char pad8[0x100]; u32 *model; char pad10C[0x1C]; u32 moveSetFlags; char pad12C[8]; u32 effectFlags;
     } F3D3A4;
     extern void moveStoreDelta();
     F3D3A4 *arg0 = p;
     s16 var_r4;
     if (arg1 == 0) {
-        modelUpdate((void *)arg0->unk108);
+        modelUpdate((void *)arg0->model);
         moveStoreDelta(p, 0);
         chrEnableCollision(p, 0);
     } else {
-        *arg0->unk108 &= ~1;
+        *arg0->model &= ~1;
         var_r4 = 0;
-        switch (arg0->unk4) {
+        switch (arg0->index) {
         case 0: var_r4 = dbgOptions[0x14 / 2]; break;
         case 1: var_r4 = dbgOptions[0x16 / 2]; break;
         case 2: var_r4 = dbgOptions[0x18 / 2]; break;
         case 3: var_r4 = dbgOptions[0x1A / 2]; break;
         }
         if (!(var_r4 & 1)) {
-            *arg0->unk108 |= 1;
+            *arg0->model |= 1;
         }
-        if (arg0->unk128 & 2) {
-            *arg0->unk108 |= 1;
+        if (arg0->moveSetFlags & 2) {
+            *arg0->model |= 1;
         }
-        if (arg0->unk134 & 0x400) {
-            *arg0->unk108 |= 1;
+        if (arg0->effectFlags & 0x400) {
+            *arg0->model |= 1;
         }
     }
 }

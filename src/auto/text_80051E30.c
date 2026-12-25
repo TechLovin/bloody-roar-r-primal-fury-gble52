@@ -79,7 +79,7 @@ void spriteCurSetSize(s16 arg0, s16 arg1);
 void spriteCurClear(void);
 typedef struct SelectLoader { s32 flags; s32 unk_4; s32 state; F5470Obj *source; F5470Par *parent; s32 chr[4]; s32 color[4]; s32 unk_34[4]; s32 step[4]; s32 unk_54[4]; s32 script[4]; } SelectLoader;
 typedef struct GStPlayer { u16 flags; u8 pad2[4]; s16 state; u8 pad8[2]; s16 chr; s16 color; u8 padE[0xE]; s32 chrFlags; u8 pad20[0x44]; s32 members[9]; s32 memberColors[9]; u8 padAC[0xC4]; } GStPlayer;
-typedef struct GStChar { u8 pad0[0x128]; u32 f128; } GStChar;
+typedef struct GStChar { u8 pad0[0x128]; u32 moveSetFlags; } GStChar;
 typedef struct GSt { s32 pad0[4]; s32 mode; u8 pad14[0x1C]; s32 cpuChr; s32 cpuColor; u8 pad38[0x10]; s32 rematchCount; u8 pad4C[8]; s32 playerMax; s32 winsNeeded; u8 pad5C[0x48]; GStPlayer players[4]; s32 *fight; GStChar *chrs[4]; } GSt;
 extern GSt gameWork;
 typedef struct A53DAC { u8 pad0[0x18]; s32 *tbl; u8 pad1C[8]; s32 stage; u8 pad28[0xC]; s32 decider; s32 playerFlags[8]; s32 cursor[4]; s32 color[4]; s32 memberCount[4]; s32 members[4][9]; s32 memberColors[4][9]; } A53DAC;
@@ -270,7 +270,7 @@ s32 selectPreviewTask(SelectLoader *loader, u32 flag) {
                         loader->step[i]++;
                         lbl_801AC2B0[i] = a;
                     } else if (gameWork.chrs[i] != 0) {
-                        gameWork.chrs[i]->f128 &= ~2;
+                        gameWork.chrs[i]->moveSetFlags &= ~2;
                     }
                     break;
                 case 1:
@@ -322,7 +322,7 @@ s32 selectPreviewTask(SelectLoader *loader, u32 flag) {
                     break;
                 case 7:
                     if (loader->chr[i] == (s32)(source->chars[source->cursor[i]] & 0xFF)) {
-                        gameWork.chrs[i]->f128 &= ~2;
+                        gameWork.chrs[i]->moveSetFlags &= ~2;
                     }
                     if (i == parent->leftPlayer) {
                         parent->flags &= ~0x400;
@@ -2386,7 +2386,7 @@ s32 selectMoveLeft(A53DAC *obj, Par57A80 *par, s32 slot, s32 pad) {
             icon->image = chars[sel + 0x14];
         }
         if (gameWork.chrs[slot] != 0) {
-            gameWork.chrs[slot]->f128 |= 2;
+            gameWork.chrs[slot]->moveSetFlags |= 2;
         }
         if (pad & 0x40001) {
             par->flags |= 0x40000;
@@ -2471,7 +2471,7 @@ s32 selectMoveLeft(A53DAC *obj, Par57A80 *par, s32 slot, s32 pad) {
             icon->image = chars[sel + 0x14];
         }
         if (gameWork.chrs[slot] != 0) {
-            gameWork.chrs[slot]->f128 |= 2;
+            gameWork.chrs[slot]->moveSetFlags |= 2;
         }
         if (pad & 0x40001) {
             par->flags |= 0x100000;

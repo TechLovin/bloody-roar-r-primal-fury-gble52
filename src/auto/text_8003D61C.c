@@ -2,8 +2,8 @@
 #include "common.h"
 
 typedef struct D8A4_Sub { u8 pad0[0x28]; u32 unk28; } D8A4_Sub;
-typedef struct D8A4_Part { u32 unk0; u8 pad4[4]; void *unk8; u8 *unkC; u8 *unk10; u8 *unk14; u8 pad18[0x18]; } D8A4_Part;
-typedef struct D8A4_Work { u8 pad0[4]; s32 unk4; u8 pad8[0x24]; D8A4_Sub *unk2C; u8 pad30[0x18]; D8A4_Part parts[4]; u8 pad108[0x40]; u8 *unk148; } D8A4_Work;
+typedef struct D8A4_Part { u32 model; u8 pad4[4]; void *formData; u8 *hitSetA; u8 *hitSetB; u8 *bodySet; u8 pad18[0x18]; } D8A4_Part;
+typedef struct D8A4_Work { u8 pad0[4]; s32 index; u8 pad8[0x24]; D8A4_Sub *unk2C; u8 pad30[0x18]; D8A4_Part parts[4]; u8 pad108[0x40]; u8 *unk148; } D8A4_Work;
 typedef struct D8A4_List { u8 pad0[0x18]; } D8A4_List;
 extern char btlHitWork[];
 typedef struct GSt { s32 pad0[4]; s32 mode; u8 pad14[0x40]; s32 playerMax; } GSt;
@@ -130,29 +130,29 @@ void chrFree(D8A4_Work *obj) {
     void boneFree(u8 *);
     void modelFreeTree(u32);
     int i;
-    if (obj->parts[0].unk0 == obj->parts[3].unk0) {
-        obj->parts[3].unk0 = 0;
-        obj->parts[3].unk8 = 0;
-        obj->parts[3].unkC = 0;
-        obj->parts[3].unk10 = 0;
-        obj->parts[3].unk14 = 0;
+    if (obj->parts[0].model == obj->parts[3].model) {
+        obj->parts[3].model = 0;
+        obj->parts[3].formData = 0;
+        obj->parts[3].hitSetA = 0;
+        obj->parts[3].hitSetB = 0;
+        obj->parts[3].bodySet = 0;
     }
     for (i = 0; i < 4; i++) {
-        if (obj->parts[i].unk0 != 0) {
-            boneFree((u8 *)obj->parts[i].unk0);
-            modelFreeTree(obj->parts[i].unk0);
+        if (obj->parts[i].model != 0) {
+            boneFree((u8 *)obj->parts[i].model);
+            modelFreeTree(obj->parts[i].model);
         }
-        if (obj->parts[i].unk8 != 0) {
-            heapFree(mainHeap, obj->parts[i].unk8);
+        if (obj->parts[i].formData != 0) {
+            heapFree(mainHeap, obj->parts[i].formData);
         }
-        if (obj->parts[i].unkC != 0) {
-            colSetFree(obj->parts[i].unkC, (u8 *)&((D8A4_List *)btlHitWork)[2]);
+        if (obj->parts[i].hitSetA != 0) {
+            colSetFree(obj->parts[i].hitSetA, (u8 *)&((D8A4_List *)btlHitWork)[2]);
         }
-        if (obj->parts[i].unk10 != 0) {
-            colSetFree(obj->parts[i].unk10, (u8 *)&((D8A4_List *)btlHitWork)[2]);
+        if (obj->parts[i].hitSetB != 0) {
+            colSetFree(obj->parts[i].hitSetB, (u8 *)&((D8A4_List *)btlHitWork)[2]);
         }
-        if (obj->parts[i].unk14 != 0) {
-            colSetFree(obj->parts[i].unk14, (u8 *)&((D8A4_List *)btlHitWork)[0]);
+        if (obj->parts[i].bodySet != 0) {
+            colSetFree(obj->parts[i].bodySet, (u8 *)&((D8A4_List *)btlHitWork)[0]);
         }
     }
     fn_80034204(obj);
@@ -162,7 +162,7 @@ void chrFree(D8A4_Work *obj) {
     if (obj->unk2C != 0) {
         obj->unk2C->unk28 = 0;
     }
-    ((u32 *)((u8 *)&gameWork + 0x668))[obj->unk4] = 0;
+    ((u32 *)((u8 *)&gameWork + 0x668))[obj->index] = 0;
 }
 
 /* gameGetChr (another file) is expanded in place here, so it was probably an inline in a header. GUESS */

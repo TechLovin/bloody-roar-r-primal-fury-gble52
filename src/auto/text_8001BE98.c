@@ -11,12 +11,12 @@ void chrClearSpAtk(u8 *);
 extern f32 lbl_80200380;
 extern f32 lbl_80200384;
 extern f32 lbl_80200390;
-typedef struct Own8001C { u8 pad0[0x120]; u32 f120; u8 pad124[0x10]; u32 f134; } Own8001C;
-typedef struct Chr8001C { u8 pad0[4]; s32 f4; u8 pad8[0x30]; Own8001C *f38; u8 pad3C[4]; struct { u8 pad[0x18]; u32 f18; u32 f1C; } *f40; u8 pad44[0xC8]; u32 *f10C; u8 pad110[0x24]; u32 f134; u8 pad138[4]; s32 f13C; u8 pad140[0x12C]; s32 f26C; s32 f270; s32 f274; s32 f278; u8 pad27C[4]; s32 f280; u8 pad284[0x590]; s32 f814; } Chr8001C;
+typedef struct Own8001C { u8 pad0[0x120]; u32 actionFlags; u8 pad124[0x10]; u32 effectFlags; } Own8001C;
+typedef struct Chr8001C { u8 pad0[4]; s32 index; u8 pad8[0x30]; Own8001C *enemy; u8 pad3C[4]; struct { u8 pad[0x18]; u32 f18; u32 f1C; } *voices; u8 pad44[0xC8]; u32 *motion; u8 pad110[0x24]; u32 effectFlags; u8 pad138[4]; s32 attackActive; u8 pad140[0x12C]; s32 attackEnd; s32 attackDelay; s32 attackAfter; s32 attackDir; u8 pad27C[4]; s32 attackAngle; u8 pad284[0x590]; s32 attackVoiceTime; } Chr8001C;
 void fn_8002B078();
 void chrDisableAttack(void *);
 typedef struct Ent8001BF44 {
-    u32 f0; u8 pad4[0x1C]; s32 f20; u8 pad24[0xFC]; u32 f120; u32 f124; u32 f128; u8 pad12C[8]; u32 f134; u8 pad138[4]; s32 f13C; s32 f140; u8 pad144[0x70]; f32 f1B4; f32 f1B8; u8 pad1BC[0x60]; s32 f21C; s32 f220; u8 pad224[4]; s32 f228; u8 pad22C[4]; s32 f230; u8 pad234[4]; s32 f238; u8 pad23C[0x2C]; s32 f268; s32 f26C; s32 f270; s32 f274; u8 pad278[0x14]; s32 f28C; s32 f290;
+    u32 chrState; u8 pad4[0x1C]; s32 form; u8 pad24[0xFC]; u32 actionFlags; u32 stateFlags; u32 moveSetFlags; u8 pad12C[8]; u32 effectFlags; u8 pad138[4]; s32 attackActive; s32 damageActive; u8 pad144[0x70]; f32 moveSpeed; f32 moveAccel; u8 pad1BC[0x60]; s32 action; s32 oldAction; u8 pad224[4]; s32 pendingAction; u8 pad22C[4]; s32 attack; u8 pad234[4]; s32 actionTime; u8 pad23C[0x2C]; s32 attackTime; s32 attackEnd; s32 attackDelay; s32 attackAfter; u8 pad278[0x14]; s32 reversalDelay; s32 reversalTime;
 } Ent8001BF44;
 typedef struct Slot8001C1B8 { char pad[0x34]; s32 a, b, c, d; } Slot8001C1B8;
 typedef struct Glob8001C1B8 { char pad[0x664]; Slot8001C1B8 *slot; } Glob8001C1B8;
@@ -64,47 +64,47 @@ void chrDecideAction(void *arg0) {
 void chrClearMotionRate();
 s32 chrStartAction(Ent8001BF44 *o) {
     f32 z;
-    if (o->f20 / 16 != 3 || !(o->f120 & 0x1000000)) {
-        if (o->f0 & 0x800) {
-            o->f0 &= ~0x800;
-            o->f21C = o->f228;
+    if (o->form / 16 != 3 || !(o->actionFlags & 0x1000000)) {
+        if (o->chrState & 0x800) {
+            o->chrState &= ~0x800;
+            o->action = o->pendingAction;
         }
-        if ((o->f0 & 0x1000) && (o->f124 & 0x10000000)) {
-            o->f0 &= ~0x1000;
-            o->f21C = o->f228;
+        if ((o->chrState & 0x1000) && (o->stateFlags & 0x10000000)) {
+            o->chrState &= ~0x1000;
+            o->action = o->pendingAction;
         }
     }
-    if (o->f21C < 0) {
+    if (o->action < 0) {
         return 0;
     }
-    if (o->f21C != o->f220) {
-        if (o->f21C >= 0x90) {
-            o->f124 &= 0xEFFFBFFC;
-            o->f230 = (o->f21C - 0x90) & 0xFFF;
+    if (o->action != o->oldAction) {
+        if (o->action >= 0x90) {
+            o->stateFlags &= 0xEFFFBFFC;
+            o->attack = (o->action - 0x90) & 0xFFF;
         }
-        o->f124 &= 0xFFFC7FC7;
-        o->f128 &= 0x91CFFE2E;
-        o->f134 &= ~0x2010;
-        if (o->f21C >= 0x2000) {
-            o->f128 |= 0x100;
-            o->f21C -= 0x2000;
-        } else if (o->f21C >= 0x1000) {
-            o->f128 |= 0x10000000;
+        o->stateFlags &= 0xFFFC7FC7;
+        o->moveSetFlags &= 0x91CFFE2E;
+        o->effectFlags &= ~0x2010;
+        if (o->action >= 0x2000) {
+            o->moveSetFlags |= 0x100;
+            o->action -= 0x2000;
+        } else if (o->action >= 0x1000) {
+            o->moveSetFlags |= 0x10000000;
         }
         chrClearMotionRate(o, 0);
         z = 0.0f;
-        o->f1B4 = z;
-        o->f1B8 = z;
-        o->f13C = -1;
-        o->f274 = -1;
+        o->moveSpeed = z;
+        o->moveAccel = z;
+        o->attackActive = -1;
+        o->attackAfter = -1;
         chrDisableAttack(o);
-        o->f140 = 0;
-        o->f270 = 0;
-        o->f26C = 0;
-        o->f268 = 0;
-        o->f238 = 0;
-        o->f28C = 0;
-        o->f290 = -1;
+        o->damageActive = 0;
+        o->attackDelay = 0;
+        o->attackEnd = 0;
+        o->attackTime = 0;
+        o->actionTime = 0;
+        o->reversalDelay = 0;
+        o->reversalTime = -1;
         return 1;
     }
     return 0;
@@ -147,7 +147,7 @@ void fn_8001C1B8(void *arg0, s32 arg1, s32 arg2) {
 s32 fn_8001C210(Chr8001C *o) {
     Slot8001C1B8 **p = &((Glob8001C1B8 *)&gameWork)->slot;
     (*p)->a = 0x15;
-    (*p)->b = o->f4;
+    (*p)->b = o->index;
     taskSendAll(0x100);
     return (*p)->a;
 }
@@ -171,24 +171,24 @@ extern f32 lbl_80200390;
 
 typedef struct Anim8001BE98 {
     u8 pad0[0xC];
-    f32 unkC;
+    f32 time;
     u8 pad10[0xC];
-    struct Anim8001BE98 *unk1C;
+    struct Anim8001BE98 *end;
 } Anim8001BE98;
 
 typedef struct Chr8001C294 {
     u8 pad0[0x38];
-    struct Chr8001C294 *unk38;
+    struct Chr8001C294 *enemy;
     u8 pad3C[0xD0];
-    Anim8001BE98 *unk10C;
-    f32 unk110;
-    f32 unk114;
-    f32 unk118;
+    Anim8001BE98 *motion;
+    f32 rateFrom;
+    f32 rateTo;
+    f32 rateScale;
     u8 pad11C[8];
-    u32 unk124;
+    u32 stateFlags;
     u8 pad128[0x164];
-    s32 unk28C;
-    s32 unk290;
+    s32 reversalDelay;
+    s32 reversalTime;
 } Chr8001C294;
 
 /* Seconds to the nearest frame. */
@@ -211,22 +211,22 @@ static inline s32 timeToFrame(f32 time) {
 
 void chrSyncMotionToEnemy(Chr8001C294 *chr, s32 arg1) {
     s32 length, frames;
-    Chr8001C294 *enemy = chr->unk38;
-    Anim8001BE98 *anim = chr->unk10C;
-    Anim8001BE98 *enemyAnim = enemy->unk10C;
+    Chr8001C294 *enemy = chr->enemy;
+    Anim8001BE98 *anim = chr->motion;
+    Anim8001BE98 *enemyAnim = enemy->motion;
 
-    if (enemy->unk290 >= 0) {
-        chr->unk124 |= 0x10;
-        enemy = chr->unk38;
-        length = enemy->unk290;
+    if (enemy->reversalTime >= 0) {
+        chr->stateFlags |= 0x10;
+        enemy = chr->enemy;
+        length = enemy->reversalTime;
         frames = length;
         if (length == 0) {
-            frames = timeToFrame(enemyAnim->unk1C->unkC) - timeToFrame(enemyAnim->unkC) + 1;
+            frames = timeToFrame(enemyAnim->end->time) - timeToFrame(enemyAnim->time) + 1;
         }
-        frames += enemy->unk28C + arg1;
-        chr->unk110 = anim->unkC;
-        chr->unk114 = anim->unk1C->unkC;
-        chr->unk118 = (chr->unk114 - chr->unk110) / ((f32)frames / 60.0f);
+        frames += enemy->reversalDelay + arg1;
+        chr->rateFrom = anim->time;
+        chr->rateTo = anim->end->time;
+        chr->rateScale = (chr->rateTo - chr->rateFrom) / ((f32)frames / 60.0f);
     }
 }
 
@@ -397,42 +397,42 @@ void chrSetAttackPower(u8 *p, s32 mode, s32 a, s32 b) {
 }
 
 void chrSetAttackAngle(Chr8001C *o, s32 a, s32 b) {
-    o->f280 = a;
-    if (*o->f10C & 4) {
-        o->f278 = (-b << 16) >> 16;
+    o->attackAngle = a;
+    if (*o->motion & 4) {
+        o->attackDir = (-b << 16) >> 16;
     } else {
-        o->f278 = (b << 16) >> 16;
+        o->attackDir = (b << 16) >> 16;
     }
 }
 
 void chrSetAttackTime(Chr8001C *o, s32 a, s32 b, s32 c) {
     Own8001C *p;
-    o->f13C = -1;
+    o->attackActive = -1;
     chrDisableAttack(o);
     if (a == 0) {
-        o->f274 = 0;
+        o->attackAfter = 0;
     } else {
-        o->f274 = -1;
+        o->attackAfter = -1;
     }
     if (b < 0) {
         fn_8002B078(o);
-        o->f270 = -1;
+        o->attackDelay = -1;
     } else {
-        o->f270 = b << 8;
-        if (o->f270 == 0) {
-            o->f134 |= 0x800;
-            p = o->f38;
-            if (!(p->f120 & 0x400000) || !(p->f120 & 0x10000000) || !(p->f134 & 0x20)) {
-                o->f13C = 0;
+        o->attackDelay = b << 8;
+        if (o->attackDelay == 0) {
+            o->effectFlags |= 0x800;
+            p = o->enemy;
+            if (!(p->actionFlags & 0x400000) || !(p->actionFlags & 0x10000000) || !(p->effectFlags & 0x20)) {
+                o->attackActive = 0;
             }
         }
     }
     if (c < 0) {
-        o->f26C = -1;
+        o->attackEnd = -1;
     } else {
-        o->f26C = c << 8;
+        o->attackEnd = c << 8;
     }
-    o->f814 = o->f270;
+    o->attackVoiceTime = o->attackDelay;
 }
 
 void chrClearTrail(void *arg0) {
@@ -607,17 +607,17 @@ s32 fn_8001D0BC(void *arg0) {
 
 void chrPlayHyperVoice(Chr8001C *o) {
     s32 v;
-    v = o->f40->f18;
+    v = o->voices->f18;
     if ((v & 0xF00) == 0x200) {
-        sndRequest(0x308, v + (o->f4 << 8), 0x7F00, 0);
+        sndRequest(0x308, v + (o->index << 8), 0x7F00, 0);
     } else {
-        sndRequest(0x308, o->f40->f18, 0x7F00, 0);
+        sndRequest(0x308, o->voices->f18, 0x7F00, 0);
     }
-    v = o->f40->f1C;
+    v = o->voices->f1C;
     if ((v & 0xF00) == 0x200) {
-        sndRequest(0x308, v + (o->f4 << 8), 0x7F00, 0x14);
+        sndRequest(0x308, v + (o->index << 8), 0x7F00, 0x14);
     } else {
-        sndRequest(0x308, o->f40->f1C, 0x7F00, 0x14);
+        sndRequest(0x308, o->voices->f1C, 0x7F00, 0x14);
     }
 }
 
@@ -789,9 +789,9 @@ typedef struct ComboHit8001D684 {
     s16 start;
     s16 active;
     s16 recover;
-    s16 unk6;
+    s16 stun;
     s16 total;
-    s16 unkA;
+    s16 power;
 } ComboHit8001D684;
 
 typedef struct ComboLog8001D684 {
@@ -803,22 +803,22 @@ typedef Anim8001BE98 Anim8001D684;
 
 typedef struct Chr8001D684 {
     u8 pad0[4];
-    s32 unk4;
+    s32 index;
     u8 pad8[0x100];
-    void *unk108;
-    Anim8001D684 *unk10C;
+    void *model;
+    Anim8001D684 *motion;
     u8 pad110[0x10];
-    u32 unk120;
+    u32 actionFlags;
     u8 pad124[8];
-    u32 unk12C;
+    u32 attackFlags;
     u8 pad130[0x13C];
-    s32 unk26C;
-    s32 unk270;
-    s32 unk274;
+    s32 attackEnd;
+    s32 attackDelay;
+    s32 attackAfter;
     u8 pad278[4];
-    s32 unk27C;
+    s32 attackPower;
     u8 pad280[4];
-    s32 unk284;
+    s32 attackStun;
 } Chr8001D684;
 
 typedef struct Pad8001D684 {
@@ -909,8 +909,8 @@ static inline void printComboHit(ComboHit8001D684 *hit, s16 *page, int i, int *s
     int length; /* frames of the previous hit from its active part on */
 
     if (!(*page & 1)) {
-        *a = hit->unkA;
-        b = hit->unk6;
+        *a = hit->power;
+        b = hit->stun;
         if (b == *a) {
             dbgPrintf("(%2d.#4%2d#3.#1%2d#3)#4%2d#3    ", hit->start, hit->active, hit->recover, b);
         } else {
@@ -920,12 +920,12 @@ static inline void printComboHit(ComboHit8001D684 *hit, s16 *page, int i, int *s
         dbgPrintf("(%2d.#4%2d#3.#2%2d#3)", hit->start, hit->active, hit->total);
         if (i != 0 && (length = hit[-1].active + hit[-1].total) - 1 + hit->start < stun) {
             (*streak)++;
-            if (hit->unk6 != 0) {
-                b = hit->unk6 * DAMAGE_SCALE(*streak) / 10;
+            if (hit->stun != 0) {
+                b = hit->stun * DAMAGE_SCALE(*streak) / 10;
                 if (b == 0) {
                     b = 1;
                 }
-                *a = hit->unkA * DAMAGE_SCALE(*streak) / 10;
+                *a = hit->power * DAMAGE_SCALE(*streak) / 10;
                 if (*a == 0) {
                     *a = 1;
                 }
@@ -939,11 +939,11 @@ static inline void printComboHit(ComboHit8001D684 *hit, s16 *page, int i, int *s
             }
         } else if (i != 0 && hit[-1].active > 1 && hit[-1].total + hit->start < stun) {
             (*streak)++;
-            b = hit->unk6 * DAMAGE_SCALE(*streak) / 10;
+            b = hit->stun * DAMAGE_SCALE(*streak) / 10;
             if (b == 0) {
                 b = 1;
             }
-            *a = hit->unkA * DAMAGE_SCALE(*streak) / 10;
+            *a = hit->power * DAMAGE_SCALE(*streak) / 10;
             if (*a == 0) {
                 *a = 1;
             }
@@ -953,8 +953,8 @@ static inline void printComboHit(ComboHit8001D684 *hit, s16 *page, int i, int *s
                 dbgPrintf("#1%2d#3(%2d)", *a, b);
             }
         } else {
-            *a = hit->unkA;
-            b = hit->unk6;
+            *a = hit->power;
+            b = hit->stun;
             *streak = 0;
             if (b == *a) {
                 dbgPrintf("#4%2d    ", b);
@@ -979,12 +979,12 @@ void chrPrintCombo(void *arg0, s32 unused) {
     int n;
     s32 start, active;
     s16 state;
-    int id = chr->unk4;
+    int id = chr->index;
     s16 *mode;
     int power, stun, damage;
     s32 w, h;
 
-    if (chr->unk108 != NULL && chr->unk10C != NULL && chr->unk10C->unk1C != NULL) {
+    if (chr->model != NULL && chr->motion != NULL && chr->motion->end != NULL) {
         if (pauseState[0] != 0 && (padStates[id].pressed & 0x800)) {
             comboPage[id]++;
         }
@@ -993,7 +993,7 @@ void chrPrintCombo(void *arg0, s32 unused) {
         }
         mode = &comboMode[id];
         state = *mode;
-        if (state >= 0 && ((chr->unk274 == -1 && (chr->unk270 != 0 || chr->unk26C != 0)) || chr->unk274 == 0)) {
+        if (state >= 0 && ((chr->attackAfter == -1 && (chr->attackDelay != 0 || chr->attackEnd != 0)) || chr->attackAfter == 0)) {
             if (state == 0) {
                 comboCount[id].last = 0;
                 n = 0;
@@ -1002,22 +1002,22 @@ void chrPrintCombo(void *arg0, s32 unused) {
             } else {
                 n = comboCount[id].last;
             }
-            start = comboHits[id][n].start = chr->unk270 / 256;
-            active = comboHits[id][n].active = chr->unk26C / 256 - start;
+            start = comboHits[id][n].start = chr->attackDelay / 256;
+            active = comboHits[id][n].active = chr->attackEnd / 256 - start;
             if (state == 2) {
                 comboHits[id][n].total = comboHits[id][n].recover =
-                    timeToFrame(chr->unk10C->unk1C->unkC) - timeToFrame(chr->unk10C->unkC) - start - active;
+                    timeToFrame(chr->motion->end->time) - timeToFrame(chr->motion->time) - start - active;
                 comboHits[id][n - 1].total = comboHits[id][n - 1].recover -= active + (comboHits[id][n].recover + start);
             } else {
-                comboHits[id][n].total = comboHits[id][n].recover = timeToFrame(chr->unk10C->unk1C->unkC) - start - active;
+                comboHits[id][n].total = comboHits[id][n].recover = timeToFrame(chr->motion->end->time) - start - active;
                 if (n != 0) {
                     comboHits[id][n - 1].total = comboCount[id].wait - comboHits[id][n - 1].start - comboHits[id][n - 1].active;
                 }
             }
             comboCount[id].wait = 0;
-            comboHits[id][n].unkA = (s16)chr->unk27C;
-            comboHits[id][n].unk6 = (s16)chr->unk284;
-            comboFlags[id][n] = chr->unk12C;
+            comboHits[id][n].power = (s16)chr->attackPower;
+            comboHits[id][n].stun = (s16)chr->attackStun;
+            comboFlags[id][n] = chr->attackFlags;
         }
         dbgPrintf("  H  J  K Pw(  ) NG(BG) DM CT\n");
         sum = 0;
@@ -1026,8 +1026,8 @@ void chrPrintCombo(void *arg0, s32 unused) {
         for (i = 0; i <= comboCount[id].last; i++) {
             printComboHit(&comboHits[id][i], &comboPage[id], i, &streak, stun, &damage, &power);
             sum += damage;
-            w = comboHits[id][i].unk6 / 2 + 5;
-            h = comboHits[id][i].unk6 * 4 / 4 + 9;
+            w = comboHits[id][i].stun / 2 + 5;
+            h = comboHits[id][i].stun * 4 / 4 + 9;
             if (w < 10) {
                 w = 10;
             }
@@ -1042,7 +1042,7 @@ void chrPrintCombo(void *arg0, s32 unused) {
             }
             dbgPrintf(" %2d(%2d)", w, h);
             if (!(comboPage[id] & 1)) {
-                power = comboHits[id][i].unk6;
+                power = comboHits[id][i].stun;
             }
             w = power * 128 / 128 + 6;
             if (w < 16) {
@@ -1060,10 +1060,10 @@ void chrPrintCombo(void *arg0, s32 unused) {
             dbgPrintf("\n");
         }
         dbgPrintf("         %3d\n", sum);
-        if (!(chr->unk120 & 0x80000000)) {
+        if (!(chr->actionFlags & 0x80000000)) {
             *mode = 0;
-        } else if (chr->unk270 == 0 && chr->unk26C == 0) {
-            if (chr->unk274 == -1) {
+        } else if (chr->attackDelay == 0 && chr->attackEnd == 0) {
+            if (chr->attackAfter == -1) {
                 *mode = 2;
             } else {
                 *mode = 1;

@@ -9,16 +9,16 @@ extern u32 HSD_Rand();
 
 typedef struct FnSub30 { char pad0[0x18]; void *unk18; } FnSub30;
 typedef struct FnObj {
-    char pad0[0x20]; u32 unk20; char pad24[0xC]; FnSub30 *unk30;
-    char pad34[0x48 - 0x34]; void *unk48;
-    char pad4C[4]; void *unk50;
-    char pad54[0x78 - 0x54]; void *unk78;
-    char pad7C[4]; void *unk80;
-    char pad84[0xD8 - 0x84]; void *unkD8;
-    char padDC[4]; void *unkE0;
-    char padE4[0x108 - 0xE4]; void *unk108;
+    char pad0[0x20]; u32 form; char pad24[0xC]; FnSub30 *script;
+    char pad34[0x48 - 0x34]; void *model0;
+    char pad4C[4]; void *formData0;
+    char pad54[0x78 - 0x54]; void *model1;
+    char pad7C[4]; void *formData1;
+    char pad84[0xD8 - 0x84]; void *model3;
+    char padDC[4]; void *formData3;
+    char padE4[0x108 - 0xE4]; void *model;
     char pad10C[0x148 - 0x10C]; void *unk148;
-    void *unk14C; void *unk150;
+    void *hitSetB; void *bodySet;
 } FnObj;
 typedef struct FnSub2C { char pad0[0xC]; FnSub30 *unkC; char pad10[0x38 - 0x10]; s32 unk38; void *unk3C; s32 unk40; void *unk44; void *unk48; void *unk4C; } FnSub2C;
 typedef struct FnA { char pad0[0x668]; FnObj *unk668; FnObj *unk66C; } FnA;
@@ -28,8 +28,8 @@ typedef struct FnD { char pad0[0x440]; struct { char pad[0x2C]; FnSub2C *unk2C; 
 extern void *memcpy(void *, const void *, unsigned long);
 typedef struct S8003F018Sub { u8 pad0[0x18]; void *f18; } S8003F018Sub;
 typedef struct S8003F018Src {
-    u8 pad0[0x30]; S8003F018Sub *f30; u8 pad34[0x14]; void *f48; u8 pad4c[4]; void *f50;
-    u8 pad54[0x24]; void *f78; u8 pad7c[4]; void *f80; u8 pad84[0x54]; void *fd8; u8 padDC[4]; void *fe0;
+    u8 pad0[0x30]; S8003F018Sub *script; u8 pad34[0x14]; void *model0; u8 pad4c[4]; void *formData0;
+    u8 pad54[0x24]; void *model1; u8 pad7c[4]; void *formData1; u8 pad84[0x54]; void *model3; u8 padDC[4]; void *formData3;
     u8 pade4[0x64]; void *f148;
 } S8003F018Src;
 typedef struct S8003F018Dst {
@@ -59,7 +59,7 @@ void chrClearThrow(void *);
 void chrClearJpAtk(void *);
 void chrClearSpAtk(u8 *);
 void seSetModelSounds(s32 arg0);
-typedef struct { u8 pad0[0x48]; void *p48; u8 pad1[0x2C]; void *p78; u8 pad2[0x2C]; void *pA8; u8 pad3[0x2C]; void *pD8; } FnObjA;
+typedef struct { u8 pad0[0x48]; void *model0; u8 pad1[0x2C]; void *model1; u8 pad2[0x2C]; void *model2; u8 pad3[0x2C]; void *model3; } FnObjA;
 typedef struct { u8 pad0[0x10]; void *p10; void *p14; void *p18; void *p1C; void *p20; void *p24; u8 pad1[0x84]; f32 fAC; } FnObjB;
 typedef struct { u8 pad[0xA0]; struct { u32 v, b, c; } ent[1]; } R_8004082C;
 typedef struct E40EF0 { s32 a; s16 b[4]; } E40EF0;
@@ -74,21 +74,21 @@ typedef struct GSt { s32 pad0[4]; s32 mode; u8 pad14[0x40]; s32 playerMax; } GSt
 extern GSt gameWork;
 typedef struct S8003E6FCSrc {
     u8 pad0[0x20];
-    u32 f20;
+    u32 form;
     u8 pad24[0x24];
-    u32 f48;
+    u32 model0;
     u8 pad4C[4];
-    u32 f50;
+    u32 formData0;
     u8 pad54[0x24];
-    u32 f78;
+    u32 model1;
     u8 pad7C[4];
-    u32 f80;
+    u32 formData1;
     u8 pad84[0x54];
-    u32 fd8;
+    u32 model3;
     u8 padDC[4];
-    u32 fe0;
+    u32 formData3;
     u8 pade4[0x24];
-    u32 f108;
+    u32 model;
     u8 pad10C[0x3C];
     u32 f148;
 } S8003E6FCSrc;
@@ -485,33 +485,33 @@ void replaySaveState(s32 idx, s32 a, s32 unused, s32 b) {
     *(s16 *)((u8 *)e + 4) = a;
     *(s16 *)((u8 *)e + 6) = *(s32 *)(*(u8 **)(replayCtrl + 0x30) + 0x10);
     CPR(e[3], *(void **)(*(u8 **)((u8 *)p0 + 0x30) + 0x18), (void *)e[2]);
-    if ((p0->f20 & 0xF) == 0) {
-        CPR(e[7], (void *)p0->f48, (void *)e[4]);
-        CPR(e[13], (void *)p0->f50, (void *)e[10]);
-    } else if (p0->f108 == p0->f48) {
-        CPR(e[7], (void *)p0->f48, (void *)e[4]);
-        CPR(e[13], (void *)p0->f50, (void *)e[10]);
-    } else if (p0->f108 == p0->f78) {
-        CPR(e[8], (void *)p0->f78, (void *)e[5]);
-        CPR(e[14], (void *)p0->f80, (void *)e[11]);
+    if ((p0->form & 0xF) == 0) {
+        CPR(e[7], (void *)p0->model0, (void *)e[4]);
+        CPR(e[13], (void *)p0->formData0, (void *)e[10]);
+    } else if (p0->model == p0->model0) {
+        CPR(e[7], (void *)p0->model0, (void *)e[4]);
+        CPR(e[13], (void *)p0->formData0, (void *)e[10]);
+    } else if (p0->model == p0->model1) {
+        CPR(e[8], (void *)p0->model1, (void *)e[5]);
+        CPR(e[14], (void *)p0->formData1, (void *)e[11]);
     } else {
-        CPR(e[9], (void *)p0->fd8, (void *)e[6]);
-        CPR(e[15], (void *)p0->fe0, (void *)e[12]);
+        CPR(e[9], (void *)p0->model3, (void *)e[6]);
+        CPR(e[15], (void *)p0->formData3, (void *)e[12]);
     }
     CPR(e[19], (void *)p0->f148, (void *)e[16]);
     CPR(e[23], *(void **)(*(u8 **)((u8 *)p1 + 0x30) + 0x18), (void *)e[22]);
-    if ((p1->f20 & 0xF) == 0) {
-        CPR(e[27], (void *)p1->f48, (void *)e[24]);
-        CPR(e[33], (void *)p1->f50, (void *)e[30]);
-    } else if (p1->f108 == p1->f48) {
-        CPR(e[27], (void *)p1->f48, (void *)e[24]);
-        CPR(e[33], (void *)p1->f50, (void *)e[30]);
-    } else if (p1->f108 == p1->f78) {
-        CPR(e[28], (void *)p1->f78, (void *)e[25]);
-        CPR(e[34], (void *)p1->f80, (void *)e[31]);
+    if ((p1->form & 0xF) == 0) {
+        CPR(e[27], (void *)p1->model0, (void *)e[24]);
+        CPR(e[33], (void *)p1->formData0, (void *)e[30]);
+    } else if (p1->model == p1->model0) {
+        CPR(e[27], (void *)p1->model0, (void *)e[24]);
+        CPR(e[33], (void *)p1->formData0, (void *)e[30]);
+    } else if (p1->model == p1->model1) {
+        CPR(e[28], (void *)p1->model1, (void *)e[25]);
+        CPR(e[34], (void *)p1->formData1, (void *)e[31]);
     } else {
-        CPR(e[29], (void *)p1->fd8, (void *)e[26]);
-        CPR(e[35], (void *)p1->fe0, (void *)e[32]);
+        CPR(e[29], (void *)p1->model3, (void *)e[26]);
+        CPR(e[35], (void *)p1->formData3, (void *)e[32]);
     }
     CPR(e[39], (void *)p1->f148, (void *)e[36]);
     if (q != 0) {
@@ -530,17 +530,17 @@ void replaySaveState(s32 idx, s32 a, s32 unused, s32 b) {
 void replayUpdateModels(FnObjA *a, FnObjA *b, FnObjB *c) {
     seSetModelSounds(-1);
     if (a != NULL) {
-        if (a->p48 != NULL) modelUpdateAll(a->p48);
-        if (a->p78 != NULL) modelUpdateAll(a->p78);
-        if (a->pA8 != NULL) modelUpdateAll(a->pA8);
-        if (a->pD8 != NULL) modelUpdateAll(a->pD8);
+        if (a->model0 != NULL) modelUpdateAll(a->model0);
+        if (a->model1 != NULL) modelUpdateAll(a->model1);
+        if (a->model2 != NULL) modelUpdateAll(a->model2);
+        if (a->model3 != NULL) modelUpdateAll(a->model3);
         chrUpdateModel(a, 0);
     }
     if (b != NULL) {
-        if (b->p48 != NULL) modelUpdateAll(b->p48);
-        if (b->p78 != NULL) modelUpdateAll(b->p78);
-        if (b->pA8 != NULL) modelUpdateAll(b->pA8);
-        if (b->pD8 != NULL) modelUpdateAll(b->pD8);
+        if (b->model0 != NULL) modelUpdateAll(b->model0);
+        if (b->model1 != NULL) modelUpdateAll(b->model1);
+        if (b->model2 != NULL) modelUpdateAll(b->model2);
+        if (b->model3 != NULL) modelUpdateAll(b->model3);
         chrUpdateModel(b, 0);
     }
     if (c != NULL) {
@@ -566,80 +566,80 @@ s32 replayLoadState(s32 idx, s32 unused) {
     FnSub2C *c = ((FnD *)replayData)->unk440->unk2C;
     FnC *p = (FnC *)((char *)replayData + 0x410);
 
-    if (a->unk14C) colSetEnable((s32)a->unk14C, 0);
-    if (a->unk150) colSetEnable((s32)a->unk150, 0);
-    CPR(e->unkC, e->unk8, a->unk30->unk18);
-    if ((a->unk20 & 0xF) == 0) {
-        CPR(e->unk1C, e->unk10, a->unk48);
-        CPR(e->unk34, e->unk28, a->unk50);
-        CPR(e->unk20, tbl[3].unk14, a->unk78);
-        CPR(e->unk38, tbl[3].unk2C, a->unk80);
-        if (a->unkD8 && a->unk48 != a->unkD8) {
-            CPR(e->unk24, tbl[3].unk18, a->unkD8);
-            CPR(e->unk3C, tbl[3].unk30, a->unkE0);
+    if (a->hitSetB) colSetEnable((s32)a->hitSetB, 0);
+    if (a->bodySet) colSetEnable((s32)a->bodySet, 0);
+    CPR(e->unkC, e->unk8, a->script->unk18);
+    if ((a->form & 0xF) == 0) {
+        CPR(e->unk1C, e->unk10, a->model0);
+        CPR(e->unk34, e->unk28, a->formData0);
+        CPR(e->unk20, tbl[3].unk14, a->model1);
+        CPR(e->unk38, tbl[3].unk2C, a->formData1);
+        if (a->model3 && a->model0 != a->model3) {
+            CPR(e->unk24, tbl[3].unk18, a->model3);
+            CPR(e->unk3C, tbl[3].unk30, a->formData3);
         }
-    } else if (a->unk108 == a->unk48) {
-        CPR(e->unk1C, e->unk10, a->unk48);
-        CPR(e->unk34, e->unk28, a->unk50);
-        CPR(e->unk20, tbl[3].unk14, a->unk78);
-        CPR(e->unk38, tbl[3].unk2C, a->unk80);
-    } else if (a->unk108 == a->unk78) {
-        CPR(e->unk1C, tbl[3].unk10, a->unk48);
-        CPR(e->unk34, tbl[3].unk28, a->unk50);
-        CPR(e->unk20, e->unk14, a->unk78);
-        CPR(e->unk38, e->unk2C, a->unk80);
-        if (a->unkD8 && a->unk48 != a->unkD8) {
-            CPR(e->unk24, tbl[3].unk18, a->unkD8);
-            CPR(e->unk3C, tbl[3].unk30, a->unkE0);
+    } else if (a->model == a->model0) {
+        CPR(e->unk1C, e->unk10, a->model0);
+        CPR(e->unk34, e->unk28, a->formData0);
+        CPR(e->unk20, tbl[3].unk14, a->model1);
+        CPR(e->unk38, tbl[3].unk2C, a->formData1);
+    } else if (a->model == a->model1) {
+        CPR(e->unk1C, tbl[3].unk10, a->model0);
+        CPR(e->unk34, tbl[3].unk28, a->formData0);
+        CPR(e->unk20, e->unk14, a->model1);
+        CPR(e->unk38, e->unk2C, a->formData1);
+        if (a->model3 && a->model0 != a->model3) {
+            CPR(e->unk24, tbl[3].unk18, a->model3);
+            CPR(e->unk3C, tbl[3].unk30, a->formData3);
         }
     } else {
-        CPR(e->unk1C, tbl[3].unk10, a->unk48);
-        CPR(e->unk34, tbl[3].unk28, a->unk50);
-        CPR(e->unk20, tbl[3].unk14, a->unk78);
-        CPR(e->unk38, tbl[3].unk2C, a->unk80);
-        CPR(e->unk24, e->unk18, a->unkD8);
-        CPR(e->unk3C, e->unk30, a->unkE0);
+        CPR(e->unk1C, tbl[3].unk10, a->model0);
+        CPR(e->unk34, tbl[3].unk28, a->formData0);
+        CPR(e->unk20, tbl[3].unk14, a->model1);
+        CPR(e->unk38, tbl[3].unk2C, a->formData1);
+        CPR(e->unk24, e->unk18, a->model3);
+        CPR(e->unk3C, e->unk30, a->formData3);
     }
     CPR(e->unk4C, e->unk40, a->unk148);
-    if (a->unk14C) colSetEnable((s32)a->unk14C, 1);
-    if (a->unk150) colSetEnable((s32)a->unk150, 1);
-    if (b->unk14C) colSetEnable((s32)b->unk14C, 0);
-    if (b->unk150) colSetEnable((s32)b->unk150, 0);
-    CPR(e->unk5C, e->unk58, b->unk30->unk18);
-    if ((b->unk20 & 0xF) == 0) {
-        CPR(e->unk6C, e->unk60, b->unk48);
-        CPR(e->unk84, e->unk78, b->unk50);
-        CPR(e->unk70, tbl[3].unk64, b->unk78);
-        CPR(e->unk88, tbl[3].unk7C, b->unk80);
-        if (b->unkD8 && b->unk48 != b->unkD8) {
-            CPR(e->unk74, tbl[3].unk68, b->unkD8);
-            CPR(e->unk8C, tbl[3].unk80, b->unkE0);
+    if (a->hitSetB) colSetEnable((s32)a->hitSetB, 1);
+    if (a->bodySet) colSetEnable((s32)a->bodySet, 1);
+    if (b->hitSetB) colSetEnable((s32)b->hitSetB, 0);
+    if (b->bodySet) colSetEnable((s32)b->bodySet, 0);
+    CPR(e->unk5C, e->unk58, b->script->unk18);
+    if ((b->form & 0xF) == 0) {
+        CPR(e->unk6C, e->unk60, b->model0);
+        CPR(e->unk84, e->unk78, b->formData0);
+        CPR(e->unk70, tbl[3].unk64, b->model1);
+        CPR(e->unk88, tbl[3].unk7C, b->formData1);
+        if (b->model3 && b->model0 != b->model3) {
+            CPR(e->unk74, tbl[3].unk68, b->model3);
+            CPR(e->unk8C, tbl[3].unk80, b->formData3);
         }
-    } else if (b->unk108 == b->unk48) {
-        CPR(e->unk6C, e->unk60, b->unk48);
-        CPR(e->unk84, e->unk78, b->unk50);
-        CPR(e->unk70, tbl[3].unk64, b->unk78);
-        CPR(e->unk88, tbl[3].unk7C, b->unk80);
-    } else if (b->unk108 == b->unk78) {
-        CPR(e->unk6C, tbl[3].unk60, b->unk48);
-        CPR(e->unk84, tbl[3].unk78, b->unk50);
-        CPR(e->unk70, e->unk64, b->unk78);
-        CPR(e->unk88, e->unk7C, b->unk80);
-        if (b->unkD8 && b->unk48 != b->unkD8) {
-            CPR(e->unk74, tbl[3].unk68, b->unkD8);
-            CPR(e->unk8C, tbl[3].unk80, b->unkE0);
+    } else if (b->model == b->model0) {
+        CPR(e->unk6C, e->unk60, b->model0);
+        CPR(e->unk84, e->unk78, b->formData0);
+        CPR(e->unk70, tbl[3].unk64, b->model1);
+        CPR(e->unk88, tbl[3].unk7C, b->formData1);
+    } else if (b->model == b->model1) {
+        CPR(e->unk6C, tbl[3].unk60, b->model0);
+        CPR(e->unk84, tbl[3].unk78, b->formData0);
+        CPR(e->unk70, e->unk64, b->model1);
+        CPR(e->unk88, e->unk7C, b->formData1);
+        if (b->model3 && b->model0 != b->model3) {
+            CPR(e->unk74, tbl[3].unk68, b->model3);
+            CPR(e->unk8C, tbl[3].unk80, b->formData3);
         }
     } else {
-        CPR(e->unk6C, tbl[3].unk60, b->unk48);
-        CPR(e->unk84, tbl[3].unk78, b->unk50);
-        CPR(e->unk70, tbl[3].unk64, b->unk78);
-        CPR(e->unk88, tbl[3].unk7C, b->unk80);
-        CPR(e->unk74, e->unk68, b->unkD8);
-        CPR(e->unk8C, e->unk80, b->unkE0);
+        CPR(e->unk6C, tbl[3].unk60, b->model0);
+        CPR(e->unk84, tbl[3].unk78, b->formData0);
+        CPR(e->unk70, tbl[3].unk64, b->model1);
+        CPR(e->unk88, tbl[3].unk7C, b->formData1);
+        CPR(e->unk74, e->unk68, b->model3);
+        CPR(e->unk8C, e->unk80, b->formData3);
     }
     CPR(e->unk9C, e->unk90, b->unk148);
-    if (b->unk14C) colSetEnable((s32)b->unk14C, 1);
-    if (b->unk150) colSetEnable((s32)b->unk150, 1);
+    if (b->hitSetB) colSetEnable((s32)b->hitSetB, 1);
+    if (b->bodySet) colSetEnable((s32)b->bodySet, 1);
     if (c) {
         CPR(e->unkAC, e->unkA8, c->unkC->unk18);
         CPR(e->unkB8, e->unkB0, c->unk3C);
@@ -663,28 +663,28 @@ void replaySaveAll(s32 idx, s32 a, s32 unused, s32 b) {
     e->f0 = b;
     e->f4 = a;
     e->f6 = *(s32 *)(RP(replayCtrl, 0x30) + 0x10);
-    CPR(e->fc, p0->f30->f18, e->f8);
-    CPR(e->f1c, p0->f48, e->f10);
-    CPR(e->f20, p0->f78, e->f14);
-    if (p0->fd8 != 0 && p0->fd8 != p0->f48) {
-        CPR(e->f24, p0->fd8, e->f18);
+    CPR(e->fc, p0->script->f18, e->f8);
+    CPR(e->f1c, p0->model0, e->f10);
+    CPR(e->f20, p0->model1, e->f14);
+    if (p0->model3 != 0 && p0->model3 != p0->model0) {
+        CPR(e->f24, p0->model3, e->f18);
     }
-    CPR(e->f34, p0->f50, e->f28);
-    CPR(e->f38, p0->f80, e->f2c);
-    if (p0->fe0 != 0 && p0->fe0 != p0->f50) {
-        CPR(e->f3c, p0->fe0, e->f30);
+    CPR(e->f34, p0->formData0, e->f28);
+    CPR(e->f38, p0->formData1, e->f2c);
+    if (p0->formData3 != 0 && p0->formData3 != p0->formData0) {
+        CPR(e->f3c, p0->formData3, e->f30);
     }
     CPR(e->f4c, p0->f148, e->f40);
-    CPR(e->f5c, p1->f30->f18, e->f58);
-    CPR(e->f6c, p1->f48, e->f60);
-    CPR(e->f70, p1->f78, e->f64);
-    if (p1->fd8 != 0 && p1->fd8 != p1->f48) {
-        CPR(e->f74, p1->fd8, e->f68);
+    CPR(e->f5c, p1->script->f18, e->f58);
+    CPR(e->f6c, p1->model0, e->f60);
+    CPR(e->f70, p1->model1, e->f64);
+    if (p1->model3 != 0 && p1->model3 != p1->model0) {
+        CPR(e->f74, p1->model3, e->f68);
     }
-    CPR(e->f84, p1->f50, e->f78);
-    CPR(e->f88, p1->f80, e->f7c);
-    if (p1->fe0 != 0 && p1->fe0 != p1->f50) {
-        CPR(e->f8c, p1->fe0, e->f80);
+    CPR(e->f84, p1->formData0, e->f78);
+    CPR(e->f88, p1->formData1, e->f7c);
+    if (p1->formData3 != 0 && p1->formData3 != p1->formData0) {
+        CPR(e->f8c, p1->formData3, e->f80);
     }
     CPR(e->f9c, p1->f148, e->f90);
     if (q != 0) {
@@ -703,30 +703,30 @@ s32 replayLoadAll(s32 arg0, s32 arg1) {
     FnObj *a = ((FnA *)&gameWork)->unk668;
     FnSub2C *c = ((FnD *)replayData)->unk440->unk2C;
     FnC *p = (FnC *)((char *)replayData + 0x410);
-    if (a->unk14C) colSetEnable((s32)a->unk14C, 0);
-    if (a->unk150) colSetEnable((s32)a->unk150, 0);
-    FN_CP(a->unk30->unk18, e->unk8, e->unkC);
-    FN_CP(a->unk48, e->unk10, e->unk1C);
-    FN_CP(a->unk78, e->unk14, e->unk20);
-    if (a->unkD8 && a->unkD8 != a->unk48) FN_CP(a->unkD8, e->unk18, e->unk24);
-    FN_CP(a->unk50, e->unk28, e->unk34);
-    FN_CP(a->unk80, e->unk2C, e->unk38);
-    if (a->unkE0 && a->unkE0 != a->unk50) FN_CP(a->unkE0, e->unk30, e->unk3C);
+    if (a->hitSetB) colSetEnable((s32)a->hitSetB, 0);
+    if (a->bodySet) colSetEnable((s32)a->bodySet, 0);
+    FN_CP(a->script->unk18, e->unk8, e->unkC);
+    FN_CP(a->model0, e->unk10, e->unk1C);
+    FN_CP(a->model1, e->unk14, e->unk20);
+    if (a->model3 && a->model3 != a->model0) FN_CP(a->model3, e->unk18, e->unk24);
+    FN_CP(a->formData0, e->unk28, e->unk34);
+    FN_CP(a->formData1, e->unk2C, e->unk38);
+    if (a->formData3 && a->formData3 != a->formData0) FN_CP(a->formData3, e->unk30, e->unk3C);
     FN_CP(a->unk148, e->unk40, e->unk4C);
-    if (a->unk14C) colSetEnable((s32)a->unk14C, 1);
-    if (a->unk150) colSetEnable((s32)a->unk150, 1);
-    if (b->unk14C) colSetEnable((s32)b->unk14C, 0);
-    if (b->unk150) colSetEnable((s32)b->unk150, 0);
-    FN_CP(b->unk30->unk18, e->unk58, e->unk5C);
-    FN_CP(b->unk48, e->unk60, e->unk6C);
-    FN_CP(b->unk78, e->unk64, e->unk70);
-    if (b->unkD8 && b->unkD8 != b->unk48) FN_CP(b->unkD8, e->unk68, e->unk74);
-    FN_CP(b->unk50, e->unk78, e->unk84);
-    FN_CP(b->unk80, e->unk7C, e->unk88);
-    if (b->unkE0 && b->unkE0 != b->unk50) FN_CP(b->unkE0, e->unk80, e->unk8C);
+    if (a->hitSetB) colSetEnable((s32)a->hitSetB, 1);
+    if (a->bodySet) colSetEnable((s32)a->bodySet, 1);
+    if (b->hitSetB) colSetEnable((s32)b->hitSetB, 0);
+    if (b->bodySet) colSetEnable((s32)b->bodySet, 0);
+    FN_CP(b->script->unk18, e->unk58, e->unk5C);
+    FN_CP(b->model0, e->unk60, e->unk6C);
+    FN_CP(b->model1, e->unk64, e->unk70);
+    if (b->model3 && b->model3 != b->model0) FN_CP(b->model3, e->unk68, e->unk74);
+    FN_CP(b->formData0, e->unk78, e->unk84);
+    FN_CP(b->formData1, e->unk7C, e->unk88);
+    if (b->formData3 && b->formData3 != b->formData0) FN_CP(b->formData3, e->unk80, e->unk8C);
     FN_CP(b->unk148, e->unk90, e->unk9C);
-    if (b->unk14C) colSetEnable((s32)b->unk14C, 1);
-    if (b->unk150) colSetEnable((s32)b->unk150, 1);
+    if (b->hitSetB) colSetEnable((s32)b->hitSetB, 1);
+    if (b->bodySet) colSetEnable((s32)b->bodySet, 1);
     if (c) {
         FN_CP(c->unkC->unk18, e->unkA8, e->unkAC);
         FN_CP(c->unk3C, e->unkB0, e->unkB8);
@@ -754,31 +754,31 @@ s32 replayAlloc(void) {
         e = &tbl[i];
         e->unk4 = -1;
         if (e->unk8 == NULL) {
-            e->unkC = heapGetBlockSize(mainHeap, (s32)a->unk30->unk18);
+            e->unkC = heapGetBlockSize(mainHeap, (s32)a->script->unk18);
             e->unk8 = heapAllocEnd(mainHeap, e->unkC);
         }
         if (e->unk10 == NULL) {
-            e->unk1C = heapGetBlockSize(mainHeap, (s32)a->unk48);
+            e->unk1C = heapGetBlockSize(mainHeap, (s32)a->model0);
             e->unk10 = heapAllocEnd(mainHeap, e->unk1C);
         }
         if (e->unk14 == NULL) {
-            e->unk20 = heapGetBlockSize(mainHeap, (s32)a->unk78);
+            e->unk20 = heapGetBlockSize(mainHeap, (s32)a->model1);
             e->unk14 = heapAllocEnd(mainHeap, e->unk20);
         }
-        if (e->unk18 == NULL && a->unkD8 != NULL && a->unkD8 != a->unk48) {
-            e->unk24 = heapGetBlockSize(mainHeap, (s32)a->unkD8);
+        if (e->unk18 == NULL && a->model3 != NULL && a->model3 != a->model0) {
+            e->unk24 = heapGetBlockSize(mainHeap, (s32)a->model3);
             e->unk18 = heapAllocEnd(mainHeap, e->unk24);
         }
         if (e->unk28 == NULL) {
-            e->unk34 = heapGetBlockSize(mainHeap, (s32)a->unk50);
+            e->unk34 = heapGetBlockSize(mainHeap, (s32)a->formData0);
             e->unk28 = heapAllocEnd(mainHeap, e->unk34);
         }
         if (e->unk2C == NULL) {
-            e->unk38 = heapGetBlockSize(mainHeap, (s32)a->unk80);
+            e->unk38 = heapGetBlockSize(mainHeap, (s32)a->formData1);
             e->unk2C = heapAllocEnd(mainHeap, e->unk38);
         }
-        if (e->unk30 == NULL && a->unkE0 != NULL && a->unkE0 != a->unk50) {
-            e->unk3C = heapGetBlockSize(mainHeap, (s32)a->unkE0);
+        if (e->unk30 == NULL && a->formData3 != NULL && a->formData3 != a->formData0) {
+            e->unk3C = heapGetBlockSize(mainHeap, (s32)a->formData3);
             e->unk30 = heapAllocEnd(mainHeap, e->unk3C);
         }
         if (e->unk40 == NULL) {
@@ -786,31 +786,31 @@ s32 replayAlloc(void) {
             e->unk40 = heapAllocEnd(mainHeap, e->unk4C);
         }
         if (e->unk58 == NULL) {
-            e->unk5C = heapGetBlockSize(mainHeap, (s32)b->unk30->unk18);
+            e->unk5C = heapGetBlockSize(mainHeap, (s32)b->script->unk18);
             e->unk58 = heapAllocEnd(mainHeap, e->unk5C);
         }
         if (e->unk60 == NULL) {
-            e->unk6C = heapGetBlockSize(mainHeap, (s32)b->unk48);
+            e->unk6C = heapGetBlockSize(mainHeap, (s32)b->model0);
             e->unk60 = heapAllocEnd(mainHeap, e->unk6C);
         }
         if (e->unk64 == NULL) {
-            e->unk70 = heapGetBlockSize(mainHeap, (s32)b->unk78);
+            e->unk70 = heapGetBlockSize(mainHeap, (s32)b->model1);
             e->unk64 = heapAllocEnd(mainHeap, e->unk70);
         }
-        if (e->unk68 == NULL && b->unkD8 != NULL && b->unkD8 != b->unk48) {
-            e->unk74 = heapGetBlockSize(mainHeap, (s32)b->unkD8);
+        if (e->unk68 == NULL && b->model3 != NULL && b->model3 != b->model0) {
+            e->unk74 = heapGetBlockSize(mainHeap, (s32)b->model3);
             e->unk68 = heapAllocEnd(mainHeap, e->unk74);
         }
         if (e->unk78 == NULL) {
-            e->unk84 = heapGetBlockSize(mainHeap, (s32)b->unk50);
+            e->unk84 = heapGetBlockSize(mainHeap, (s32)b->formData0);
             e->unk78 = heapAllocEnd(mainHeap, e->unk84);
         }
         if (e->unk7C == NULL) {
-            e->unk88 = heapGetBlockSize(mainHeap, (s32)b->unk80);
+            e->unk88 = heapGetBlockSize(mainHeap, (s32)b->formData1);
             e->unk7C = heapAllocEnd(mainHeap, e->unk88);
         }
-        if (e->unk80 == NULL && b->unkE0 != NULL && b->unkE0 != b->unk50) {
-            e->unk8C = heapGetBlockSize(mainHeap, (s32)b->unkE0);
+        if (e->unk80 == NULL && b->formData3 != NULL && b->formData3 != b->formData0) {
+            e->unk8C = heapGetBlockSize(mainHeap, (s32)b->formData3);
             e->unk80 = heapAllocEnd(mainHeap, e->unk8C);
         }
         if (e->unk90 == NULL) {

@@ -54,22 +54,22 @@ typedef struct ScrPlayer {
     struct ScrPlayer *opponent;
     u8 pad3C[0xCC];
     ScrModel *model;
-    u32 *unk10C;
+    u32 *motion;
     u8 pad110[0x34];
-    s16 unk144;
-    s16 unk146;
+    s16 hitCount;
+    s16 addedHits;
     u8 pad148[0xC];
-    f32 unk154;
+    f32 groundY;
     u8 pad158[0x44];
-    s32 unk19C;
+    s32 angleDiff;
     u8 pad1A0[0xA0];
-    s32 unk240;
-    s32 unk244;
+    s32 damage;
+    s32 fixedDamage;
     u8 pad248[8];
-    s32 unk250;
+    s32 maxLife;
     u8 pad254[8];
-    s32 unk25C;
-    s32 unk260;
+    s32 lastDamage;
+    s32 beast;
 } ScrPlayer;
 
 typedef struct ScrOwner {
@@ -416,7 +416,7 @@ u32 *scrOpFade(ScrVm *vm, ScrThread *thread, u32 *p) {
         p += 2;
         break;
     case 0x40:
-        other->unk146 += (u16)w;
+        other->addedHits += (u16)w;
         p += 1;
         break;
     case 0x80:
@@ -426,13 +426,13 @@ u32 *scrOpFade(ScrVm *vm, ScrThread *thread, u32 *p) {
         break;
     case 0x81:
         if ((u8)w) {
-            if (*other->unk10C & 4) {
+            if (*other->motion & 4) {
                 thread->result = 1;
             } else {
                 thread->result = 0;
             }
         } else {
-            if (*self->unk10C & 4) {
+            if (*self->motion & 4) {
                 thread->result = 1;
             } else {
                 thread->result = 0;
@@ -490,13 +490,13 @@ u32 *scrOpFade(ScrVm *vm, ScrThread *thread, u32 *p) {
         break;
     case 0xC0:
         if ((u8)w) {
-            if (scrAbs(0.0054931640625f * other->unk19C) > 90.0f) {
+            if (scrAbs(0.0054931640625f * other->angleDiff) > 90.0f) {
                 thread->result = 1;
             } else {
                 thread->result = 0;
             }
         } else {
-            if (scrAbs(0.0054931640625f * self->unk19C) > 90.0f) {
+            if (scrAbs(0.0054931640625f * self->angleDiff) > 90.0f) {
                 thread->result = 1;
             } else {
                 thread->result = 0;
@@ -511,10 +511,10 @@ u32 *scrOpFade(ScrVm *vm, ScrThread *thread, u32 *p) {
         f64 range;
         if (F8) {
             model = other->model;
-            base = other->unk154;
+            base = other->groundY;
         } else {
             model = self->model;
-            base = self->unk154;
+            base = self->groundY;
         }
         p = scrGetOperand(vm, thread, &a, p);
         diff = *(f32 *)(jobjGetMtx(model->joints[3].unkA8) + 0x1C) - base;
@@ -536,13 +536,13 @@ u32 *scrOpFade(ScrVm *vm, ScrThread *thread, u32 *p) {
         } else {
             target = self;
         }
-        if (target->unk244 < target->unk240) {
+        if (target->fixedDamage < target->damage) {
             if (rate == 0) {
-                rate = (target->unk260 * 4 + 0x3BFF) * 100 / 153590;
+                rate = (target->beast * 4 + 0x3BFF) * 100 / 153590;
             }
-            target->unk240 -= target->unk250 * rate / 100;
-            if (target->unk244 > target->unk240) {
-                target->unk240 = target->unk244;
+            target->damage -= target->maxLife * rate / 100;
+            if (target->fixedDamage > target->damage) {
+                target->damage = target->fixedDamage;
             }
         }
         p += 1;
@@ -552,13 +552,13 @@ u32 *scrOpFade(ScrVm *vm, ScrThread *thread, u32 *p) {
         f32 dmg;
         s32 n;
         if ((s8)(s8)(w >> 8)) {
-            dmg = other->unk25C;
+            dmg = other->lastDamage;
         } else {
-            dmg = self->unk25C;
+            dmg = self->lastDamage;
         }
         dmg *= 1.3f;
         n = dmg;
-        if (other->unk144 + other->unk146 < 2) {
+        if (other->hitCount + other->addedHits < 2) {
             scrAttackPower[self->index] = n;
         } else {
             scrAttackPower[self->index] += n;

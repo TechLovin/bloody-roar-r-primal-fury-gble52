@@ -124,7 +124,7 @@ void spriteCurClear(void);
 s32 movieGetState(void);
 typedef struct Obj6C { s32 f0, f4, f8, fC; void *f10; char *f14; char *f18; } Obj6C;
 typedef struct GStPlayer { u8 pad0[0x4C]; u16 flags; u8 pad4E[0x170 - 0x4E]; } GStPlayer;
-typedef struct GStObj { u8 pad0[0x10]; s32 f10; } GStObj;
+typedef struct GStObj { u8 pad0[0x10]; s32 control; } GStObj;
 typedef struct GSt {
     s32 pad0[4]; s32 mode; u8 pad14[0x40]; s32 playerMax;
     GStPlayer players[2]; /* start is a GUESS, stride 0x170 is not */
@@ -4335,7 +4335,7 @@ s32 padConfigUpdate(SelMenu2P *menu, void *arg1) {
     s32 i;
     s32 sel;
     for (i = 0; i < 2; i++) {
-        if (gameWork.mode != 0 && !(gameWork.players[i].flags & 2) && gameWork.chrs[i]->f10 != 0x1E) {
+        if (gameWork.mode != 0 && !(gameWork.players[i].flags & 2) && gameWork.chrs[i]->control != 0x1E) {
             if (menu->flags & masks[i]) {
                 menu->cursor[i]->layer = 5;
                 menu->flags &= ~masks[i];

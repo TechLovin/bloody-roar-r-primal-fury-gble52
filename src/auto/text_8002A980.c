@@ -28,8 +28,8 @@ typedef struct F2B2E4Obj {
     char pad0[0x18];
     s32 cls;
     char pad1C[0xEC];
-    s32 f108;
-    s32 f10C;
+    s32 model;
+    s32 motion;
 } F2B2E4Obj;
 void fn_8002B078();
 typedef struct GSt { s32 pad0[4]; s32 mode; u8 pad14[0x40]; s32 playerMax; } GSt;
@@ -372,7 +372,7 @@ void chrTrailClaw(F2B2E4Obj *arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4) {
     extern F2B2E4Tbl lbl_8019BCA0[];
     extern F2B2E4Tbl lbl_8019BF28[];
     s32 h = txgLoad(fxTrailTexNames + arg0->cls * 16, 0);
-    s32 x = modelGetMappedJointMtx(arg0->f10C, arg0->f108, arg1);
+    s32 x = modelGetMappedJointMtx(arg0->motion, arg0->model, arg1);
     F2B2E4Fx *r;
     F2B2E4V3 *s;
     f32 k;

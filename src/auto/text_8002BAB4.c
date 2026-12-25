@@ -8,7 +8,7 @@ typedef struct HudCtr {
     HudIcon *a; HudIcon *b; HudIcon *c; s32 unkC; s32 unk10; s32 unk14; s32 unk18; s32 unk1C;
     s32 unk20; s32 unk24; s32 unk28; s32 unk2C; s32 unk30; s32 unk34; s32 unk38; s32 unk3C; s32 unk40;
 } HudCtr;
-typedef struct HudSrc { u8 pad0[0x20]; s32 unk20; u8 pad24[0xfc]; u32 unk120; u32 unk124; u8 pad128[0x1c]; s16 unk144; s16 unk146; u8 pad148[0xf8]; s32 unk240; s32 unk244; u8 pad248[8]; s32 unk250; s32 unk254; u8 pad258[8]; s32 unk260; } HudSrc;
+typedef struct HudSrc { u8 pad0[0x20]; s32 form; u8 pad24[0xfc]; u32 actionFlags; u32 stateFlags; u8 pad128[0x1c]; s16 hitCount; s16 addedHits; u8 pad148[0xf8]; s32 damage; s32 fixedDamage; u8 pad248[8]; s32 maxLife; s32 pendingDamage; u8 pad258[8]; s32 beast; } HudSrc;
 typedef struct HudBar {
     u8 pad0[4]; u32 flags; s32 animFlags; u8 padC[4]; s32 cmdStart; s32 cmd; s32 wait; u8 pad1C[8]; s32 posTime; u8 pad28[0x14]; s32 sizeTime; s32 uvTime; u8 pad44[8];
     s32 x; s32 destX; u8 pad54[4]; s32 destY; u8 pad5C[8]; s32 w; s32 destW; u8 pad6C[4]; s32 destH;
@@ -176,13 +176,13 @@ void lifeDamage(char *arg0, s32 arg1);
 
 static inline void hudUpdate(HudSelf *self, HudSrc *A, HudSrc *B, HudCtr *p, u32 flag)
 {
-    s32 hp = B->unk144 + B->unk146;
-    if (A->unk254 > 0) {
-        p->unk2C = A->unk254;
-        p->unk3C = p->unk3C + A->unk254;
+    s32 hp = B->hitCount + B->addedHits;
+    if (A->pendingDamage > 0) {
+        p->unk2C = A->pendingDamage;
+        p->unk3C = p->unk3C + A->pendingDamage;
         p->unk40 = 60;
     }
-    if (A->unk124 & 0x20000000) {
+    if (A->stateFlags & 0x20000000) {
         if (hp > 1) {
             HudIcon *i;
             s32 t;
@@ -227,14 +227,14 @@ static inline void hudUpdate(HudSelf *self, HudSrc *A, HudSrc *B, HudCtr *p, u32
                 if (hp > m) m = hp;
                 p->unk24 = m;
             }
-            if (A->unk254 > 0) {
-                p->unk34 += A->unk254;
+            if (A->pendingDamage > 0) {
+                p->unk34 += A->pendingDamage;
                 p->unk38 = (p->unk34 > p->unk38) ? p->unk34 : p->unk38;
             }
             p->unk40 = 60;
         } else if (hp == 1) {
-            if (A->unk254 > 0) {
-                p->unk34 = A->unk254;
+            if (A->pendingDamage > 0) {
+                p->unk34 = A->pendingDamage;
                 p->unk38 = (p->unk34 > p->unk38) ? p->unk34 : p->unk38;
             }
             p->unk40 = 60;
@@ -261,7 +261,7 @@ static inline void hudUpdate(HudSelf *self, HudSrc *A, HudSrc *B, HudCtr *p, u32
     }
     p->unk28 = hp;
     if (G51F[4] == 4) {
-        if (B->unk120 & 0x40000000) p->unk40 = 60;
+        if (B->actionFlags & 0x40000000) p->unk40 = 60;
         if (p->unk40 != 0) p->unk40--;
         if (p->unk40 == 0) lifeDamage((char *)A, 0xC8);
     }
@@ -351,33 +351,33 @@ void hudUpdateLife(void *arg) {
         HudBar *a = p->a;
         HudBar *b = p->b;
         HudBar *c = p->c;
-        s32 hp = B->unk144 + B->unk146;
+        s32 hp = B->hitCount + B->addedHits;
         f32 t;
         f32 x;
 
-        if (A->unk240 != -1) {
-            if (p->damage != A->unk240) {
-                t = BE_SC(A->unk240, A->unk250);
+        if (A->damage != -1) {
+            if (p->damage != A->damage) {
+                t = BE_SC(A->damage, A->maxLife);
                 x = 240.0f - 2.4f * (100.0f * t);
                 a->u0 = a->u3 = t;
                 a->w = x;
                 a->x = (0x107 - (s32)x) << 16;
-                p->damage = A->unk240;
+                p->damage = A->damage;
             }
-            t = BE_SC(A->unk244, A->unk250);
+            t = BE_SC(A->fixedDamage, A->maxLife);
             x = 240.0f - 2.4f * (100.0f * t);
             c->u0 = c->u3 = t;
             c->w = x;
             c->x = (0x107 - (s32)x) << 16;
             if (hp == 0) {
                 if (*(s32 *)(*(u8 **)((u8 *)&gameWork + 0x664) + 8) == 1) {
-                    t = BE_SC(A->unk240, A->unk250);
+                    t = BE_SC(A->damage, A->maxLife);
                     x = 240.0f - 2.4f * (100.0f * t);
                     b->u0 = b->u3 = t;
                     b->w = x;
                     b->x = (0x107 - (s32)x) << 16;
                 } else {
-                    t = BE_SC(A->unk240, A->unk250);
+                    t = BE_SC(A->damage, A->maxLife);
                     x = 240.0f - 2.4f * (100.0f * t);
                     b->destU0 = b->destU3 = t;
                     b->destU1 = b->destU2 = b->destV2 = b->destV3 = 1.0f;
@@ -406,33 +406,33 @@ void hudUpdateLife(void *arg) {
         HudBar *a = p->a;
         HudBar *b = p->b;
         HudBar *c = p->c;
-        s32 hp = B->unk144 + B->unk146;
+        s32 hp = B->hitCount + B->addedHits;
         f32 t;
         f32 x;
 
-        if (A->unk240 != -1) {
-            if (p->damage != A->unk240) {
-                t = BE_SC(A->unk240, A->unk250);
+        if (A->damage != -1) {
+            if (p->damage != A->damage) {
+                t = BE_SC(A->damage, A->maxLife);
                 x = 2.4f * (100.0f * t) + -240.0f;
                 a->u0 = a->u3 = t;
                 a->w = x;
                 a->x = (0x179 - (s32)x) << 16;
-                p->damage = A->unk240;
+                p->damage = A->damage;
             }
-            t = BE_SC(A->unk244, A->unk250);
+            t = BE_SC(A->fixedDamage, A->maxLife);
             x = 2.4f * (100.0f * t) + -240.0f;
             c->u0 = c->u3 = t;
             c->w = x;
             c->x = (0x179 - (s32)x) << 16;
             if (hp == 0) {
                 if (*(s32 *)(*(u8 **)((u8 *)&gameWork + 0x664) + 8) == 1) {
-                    t = BE_SC(A->unk240, A->unk250);
+                    t = BE_SC(A->damage, A->maxLife);
                     x = 2.4f * (100.0f * t) + -240.0f;
                     b->u0 = b->u3 = t;
                     b->w = x;
                     b->x = (0x179 - (s32)x) << 16;
                 } else {
-                    t = BE_SC(A->unk240, A->unk250);
+                    t = BE_SC(A->damage, A->maxLife);
                     x = 2.4f * (100.0f * t) + -240.0f;
                     b->destU0 = b->destU3 = t;
                     b->destU1 = b->destU2 = b->destV2 = b->destV3 = 1.0f;
@@ -467,25 +467,25 @@ void hudUpdateBeast(void *arg) {
         f32 x;
 
         if (!(self->flags & 0x10)) {
-            if (A->unk20 != 0) {
-                t = (1.0f / 15359.0f) * (f32)A->unk260;
+            if (A->form != 0) {
+                t = (1.0f / 15359.0f) * (f32)A->beast;
                 x = 1.2f * (100.0f * t);
                 bar->u0 = bar->u3 = 1.0f - t;
                 bar->w = x;
                 bar->x = (0x8F - (s32)x) << 16;
-                if (A->unk20 == 0x31 && !(self->flags & 8)) {
+                if (A->form == 0x31 && !(self->flags & 8)) {
                     HUD_SET_ICON_ANIM(p->b, p->unk18);
                     HUD_SET_ANIM(bar, p->unk1C);
                     self->flags |= 8;
-                } else if (A->unk20 == 0x21 && !(self->flags & 4)) {
+                } else if (A->form == 0x21 && !(self->flags & 4)) {
                     HUD_SET_ICON_ANIM(p->b, p->unk18);
                     HUD_SET_ICON_ANIM(p->c, p->unk24);
                     HUD_SET_ANIM(bar, p->unk40);
                     self->flags |= 4;
                 }
             } else {
-                if (A->unk260 <= 0x1E00) {
-                    t = BE_SC(A->unk260, 7680);
+                if (A->beast <= 0x1E00) {
+                    t = BE_SC(A->beast, 7680);
                     x = 1.2f * (100.0f * t);
                     bar->u0 = bar->u3 = 1.0f - t;
                     bar->w = x;
@@ -495,8 +495,8 @@ void hudUpdateBeast(void *arg) {
                         HUD_SET_ANIM(bar, p->unk34);
                         self->flags &= ~3;
                     }
-                } else if (A->unk260 < 0x3BFF) {
-                    t = (1.0f / 7679.0f) * (f32)(A->unk260 - 0x1E00);
+                } else if (A->beast < 0x3BFF) {
+                    t = (1.0f / 7679.0f) * (f32)(A->beast - 0x1E00);
                     x = 1.2f * (100.0f * t);
                     bar->u0 = bar->u3 = 1.0f - t;
                     bar->w = x;
@@ -541,25 +541,25 @@ void hudUpdateBeast(void *arg) {
         f32 x;
 
         if (!(self->flags & 0x400)) {
-            if (A->unk20 != 0) {
-                t = (1.0f / 15359.0f) * (f32)A->unk260;
+            if (A->form != 0) {
+                t = (1.0f / 15359.0f) * (f32)A->beast;
                 x = -1.2f * (100.0f * t);
                 bar->u0 = bar->u3 = 1.0 - t;
                 bar->w = x;
                 bar->x = (0x1F1 - (s32)x) << 16;
-                if (A->unk20 == 0x31 && !(self->flags & 0x200)) {
+                if (A->form == 0x31 && !(self->flags & 0x200)) {
                     HUD_SET_ICON_ANIM(p->b, p->unk18);
                     HUD_SET_ANIM(bar, p->unk1C);
                     self->flags |= 0x200;
-                } else if (A->unk20 == 0x21 && !(self->flags & 0x100)) {
+                } else if (A->form == 0x21 && !(self->flags & 0x100)) {
                     HUD_SET_ICON_ANIM(p->b, p->unk18);
                     HUD_SET_ICON_ANIM(p->c, p->unk24);
                     HUD_SET_ANIM(bar, p->unk40);
                     self->flags |= 0x100;
                 }
             } else {
-                if (A->unk260 <= 0x1E00) {
-                    t = BE_SC(A->unk260, 7680);
+                if (A->beast <= 0x1E00) {
+                    t = BE_SC(A->beast, 7680);
                     x = -1.2f * (100.0f * t);
                     bar->u0 = bar->u3 = 1.0 - t;
                     bar->w = x;
@@ -569,8 +569,8 @@ void hudUpdateBeast(void *arg) {
                         HUD_SET_ANIM(bar, p->unk34);
                         self->flags &= ~0xC0;
                     }
-                } else if (A->unk260 < 0x3BFF) {
-                    t = (1.0f / 7679.0f) * (f32)(A->unk260 - 0x1E00);
+                } else if (A->beast < 0x3BFF) {
+                    t = (1.0f / 7679.0f) * (f32)(A->beast - 0x1E00);
                     x = -1.2f * (100.0f * t);
                     bar->u0 = bar->u3 = 1.0 - t;
                     bar->w = x;

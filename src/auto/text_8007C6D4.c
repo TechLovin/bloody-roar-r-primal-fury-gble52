@@ -120,24 +120,24 @@ typedef struct ScrChr {
     u32 flags;
     s32 player;
     u8 pad8[0x10 - 0x8];
-    s32 unk10;
+    s32 control;
     u8 pad14[0x20 - 0x14];
     s32 stance;
     u8 pad24[0x30 - 0x24];
-    ScrObj *unk30;
+    ScrObj *script;
     u8 pad34[0x38 - 0x34];
     struct ScrChr *enemy;
     u8 pad3C[0x108 - 0x3C];
     ScrModel *model;
     ScrAnim *anim;
     u8 pad110[0x11C - 0x110];
-    u32 flags11C;
-    u32 flags120;
-    u32 flags124;
-    u32 flags128;
-    u32 flags12C;
-    u32 flags130;
-    u32 flags134;
+    u32 chrFlags;
+    u32 actionFlags;
+    u32 stateFlags;
+    u32 moveSetFlags;
+    u32 attackFlags;
+    u32 damageFlags;
+    u32 effectFlags;
     u32 flags138;
     u8 pad13C[0x150 - 0x13C];
     ScrEffect *effect;
@@ -150,72 +150,72 @@ typedef struct ScrChr {
     u8 pad188[0x18C - 0x188];
     s32 angle;
     s32 modelAngle;
-    s32 enemyAngle;
-    f32 enemyDist;
+    s32 centerAngle;
+    f32 centerDist;
     s32 angleDiff;
     u8 pad1A0[0x1A4 - 0x1A0];
-    f32 unk1A4;
+    f32 enemyDist;
     u8 pad1A8[0x1AC - 0x1A8];
-    u32 unk1AC;
-    s32 unk1B0;
-    f32 unk1B4;
-    f32 unk1B8;
-    f32 unk1BC;
-    f32 unk1C0;
-    s32 unk1C4;
-    f32 unk1C8;
+    u32 moveFlags;
+    s32 moveDir;
+    f32 moveSpeed;
+    f32 moveAccel;
+    f32 speedY;
+    f32 accelY;
+    s32 jumpDir;
+    f32 jumpSpeed;
     u8 pad1CC[0x1D0 - 0x1CC];
-    s32 unk1D0;
-    f32 unk1D4;
-    f32 unk1D8;
-    s32 unk1DC;
+    s32 damageDir;
+    f32 damageSpeed;
+    f32 damageBrake;
+    s32 turnDir;
     u8 pad1E0[0x1E8 - 0x1E0];
-    s32 unk1E8;
+    s32 turnTime;
     u8 pad1EC[0x218 - 0x1EC];
-    s32 unk218;
-    s32 unk21C;
+    s32 rate;
+    s32 action;
     u8 pad220[0x240 - 0x220];
-    s32 unk240;
+    s32 damage;
     u8 pad244[0x250 - 0x244];
-    s32 unk250;
-    s32 unk254;
-    s32 unk258;
-    s32 unk25C;
+    s32 maxLife;
+    s32 pendingDamage;
+    s32 addedDamage;
+    s32 lastDamage;
     u8 pad260[0x264 - 0x260];
-    s32 unk264;
+    s32 pendingBeast;
     u8 pad268[0x26C - 0x268];
-    s32 unk26C;
-    s32 unk270;
-    s32 unk274;
+    s32 attackEnd;
+    s32 attackDelay;
+    s32 attackAfter;
     u8 pad278[0x27C - 0x278];
-    s32 unk27C;
+    s32 attackPower;
     u8 pad280[0x294 - 0x280];
-    s32 unk294;
-    s32 unk298;
-    s32 unk29C;
-    s32 unk2A0;
+    s32 guardTime;
+    s32 downTime;
+    s32 damageTime;
+    s32 ukemiTime;
     s32 unk2A4;
-    s32 unk2A8;
-    s32 unk2AC;
-    s32 unk2B0;
+    s32 getTime;
+    s32 leverTime;
+    s32 throwTime;
     u8 pad2B4[0x790 - 0x2B4];
     s16 unk790[0x22];
-    s16 unk7D4;
+    s16 comboCount;
     u8 pad7D6[0x7F4 - 0x7D6];
     s32 unk7F4;
     s32 unk7F8;
     s32 unk7FC;
     s32 unk800;
-    s32 unk804;
-    s32 unk808;
-    s32 unk80C;
-    s32 unk810;
-    s32 unk814;
-    u32 unk818;
-    s32 unk81C;
+    s32 voice;
+    s32 voiceTime;
+    s32 damageVoice;
+    s32 attackVoice;
+    s32 attackVoiceTime;
+    u32 formFlags;
+    s32 weight;
     u8 pad820[0x824 - 0x820];
-    s32 unk824;
-    s32 unk828;
+    s32 attackScale;
+    s32 damageScale;
 } ScrChr;
 
 typedef struct ScrData {
@@ -476,7 +476,7 @@ u32 *scrOpAttack(ScrOwner *owner, ScrThread *thread, u32 *p) {
         p = scrGetOperand(owner, thread, &obj, p);
         chr = *obj;
         owner->data->unk8 |= 0x10;
-        chr->unk30->unk18->unk5C = chr->enemy->unk30->unk28;
+        chr->script->unk18->unk5C = chr->enemy->script->unk28;
         break;
     }
     case 16:
@@ -618,9 +618,9 @@ u32 *scrOpAttack(ScrOwner *owner, ScrThread *thread, u32 *p) {
         ScrChr *chr;
         p = scrGetTwoOperands(owner, thread, &obj, &arg, p);
         chr = *obj;
-        chr->unk10 = *arg;
+        chr->control = *arg;
         sysWork.unk60 = 0;
-        sysWork.unk64 = chr->unk10;
+        sysWork.unk64 = chr->control;
         sysWork.unk68 = 0;
         taskSendAll(0x8000);
         break;
@@ -1097,45 +1097,45 @@ static inline void scrCmdTurn(ScrChr *chr, s32 mode, s32 dir, s32 val) {
     int angle = val * 16;
     int speed;
 
-    chr->unk1AC &= ~4;
+    chr->moveFlags &= ~4;
     if (mode == 0) {
         speed = scrTurnAngle(chr, chr->angleDiff);
         if (dir == 0) {
             if (__abs(speed) >= angle) {
                 speed = 0;
             } else {
-                speed = angle / (chr->unk218 * 0xB60 / 256);
+                speed = angle / (chr->rate * 0xB60 / 256);
             }
         } else {
             if (__abs(speed) <= angle) {
                 speed = 0;
             } else {
-                speed = angle / (chr->unk218 * 0xB60 / 256);
+                speed = angle / (chr->rate * 0xB60 / 256);
             }
         }
     } else {
         speed = mode & 0x7F;
         if (mode & 0x80) {
-            chr->unk1AC |= 4;
+            chr->moveFlags |= 4;
         }
     }
-    chr->unk1DC = angle;
-    chr->unk1E8 = speed << 8;
+    chr->turnDir = angle;
+    chr->turnTime = speed << 8;
     if (dir == 0) {
-        chr->flags124 &= ~0x08000000;
+        chr->stateFlags &= ~0x08000000;
     } else {
-        chr->flags124 |= 0x08000000;
+        chr->stateFlags |= 0x08000000;
     }
     if (speed != 0) {
-        chr->flags124 |= 0x20000;
+        chr->stateFlags |= 0x20000;
     } else {
-        chr->flags124 &= ~0x20000;
+        chr->stateFlags &= ~0x20000;
     }
 }
 
 /* An angle relative to the direction of the enemy. */
 static inline s32 scrEnemyAngle(ScrChr *chr, s32 angle) {
-    return chr->modelAngle + chr->enemyAngle + angle;
+    return chr->modelAngle + chr->centerAngle + angle;
 }
 
 /* Whether a command works on the enemy. */
@@ -1182,7 +1182,7 @@ static inline void scrSetModelAngle(ScrChr *chr, s32 angle) {
 }
 
 static inline s32 scrIsWaiting(ScrChr *t) {
-    return (t->flags120 & 0x80000000) && t->unk270 == 0;
+    return (t->actionFlags & 0x80000000) && t->attackDelay == 0;
 }
 
 u32 *scrOpAction(ScrOwner *owner, ScrThread *thread, u32 *p) {
@@ -1347,22 +1347,22 @@ u32 *scrOpAction(ScrOwner *owner, ScrThread *thread, u32 *p) {
         p++;
         switch (scrGetArg(cmd)) {
         case 0:
-            if (chr->flags124 & 0x80) p = NULL;
+            if (chr->stateFlags & 0x80) p = NULL;
             break;
         case 1:
-            if (chr->enemy->flags124 & 0x80) p = NULL;
+            if (chr->enemy->stateFlags & 0x80) p = NULL;
             break;
         case 2:
-            if (!(chr->flags124 & 0x28) && !(chr->anim->flags & 2)) p = NULL;
+            if (!(chr->stateFlags & 0x28) && !(chr->anim->flags & 2)) p = NULL;
             break;
         case 3:
             if (!(chr->groundY - chr->model->node->joint->mtx[1][3] <= 9.0 + chr->groundY)) p = NULL;
             break;
         case 4:
-            if (chr->unk2AC != 0 && !(chr->anim->flags & 2)) p = NULL;
+            if (chr->leverTime != 0 && !(chr->anim->flags & 2)) p = NULL;
             break;
         case 5:
-            if (!(chr->flags124 & 0x28) && chr->unk274 <= 0) p = NULL;
+            if (!(chr->stateFlags & 0x28) && chr->attackAfter <= 0) p = NULL;
             break;
         }
         break;
@@ -1479,16 +1479,16 @@ u32 *scrOpAction(ScrOwner *owner, ScrThread *thread, u32 *p) {
             scrSetModelAngle(chr, chr->modelAngle + chr->angleDiff - angle);
             break;
         case 4:
-            scrSetModelAngle(chr, chr->unk1D0 + 0x8000 - angle);
+            scrSetModelAngle(chr, chr->damageDir + 0x8000 - angle);
             break;
         case 5:
-            scrSetModelAngle(chr, chr->modelAngle + chr->enemyAngle - angle);
+            scrSetModelAngle(chr, chr->modelAngle + chr->centerAngle - angle);
             break;
         case 6:
             scrSetModelAngle(chr, -0x4000 + vecGetYaw(chr->dir) + angle);
             break;
         case 7:
-            if (!(chr->flags124 & 0x100000)) {
+            if (!(chr->stateFlags & 0x100000)) {
                 s32 angleDiff = chr->angleDiff;
                 s32 modelAngle = chr->modelAngle;
                 if (angleDiff < -angle) {
@@ -1507,7 +1507,7 @@ u32 *scrOpAction(ScrOwner *owner, ScrThread *thread, u32 *p) {
             pos[2] = chr->model->node->joint->mtx[2][3];
             modelSetPos(chr->model, pos);
             modelGetPos(chr->model, chr->pos);
-            scrSetModelAngle(chr, chr->unk1D0 + 0x8000 - angle);
+            scrSetModelAngle(chr, chr->damageDir + 0x8000 - angle);
             break;
         case 10:
             target = chr->angle - angle;
@@ -1537,21 +1537,21 @@ u32 *scrOpAction(ScrOwner *owner, ScrThread *thread, u32 *p) {
         s32 val = SCR_HI(p[1]);
         switch (op) {
         case 0:
-            if (chr->unk298 >= 0) {
-                chr->unk298 = val << 8;
+            if (chr->downTime >= 0) {
+                chr->downTime = val << 8;
             }
             break;
         case 1:
-            chr->unk2A8 = val << 8;
+            chr->getTime = val << 8;
             break;
         case 2:
-            chr->unk2AC = val << 8;
+            chr->leverTime = val << 8;
             break;
         case 3:
-            chr->unk2A0 = val << 8;
+            chr->ukemiTime = val << 8;
             break;
         case 4:
-            chr->unk2B0 = val << 8;
+            chr->throwTime = val << 8;
             break;
         }
         p += 2;
@@ -1563,69 +1563,69 @@ u32 *scrOpAction(ScrOwner *owner, ScrThread *thread, u32 *p) {
         val = SCR_HI(p[1]);
         switch (op) {
         case 0:
-            chr->unk2A0 += 0x200;
-            if (chr->unk240 + chr->unk254 <= chr->unk250) {
+            chr->ukemiTime += 0x200;
+            if (chr->damage + chr->pendingDamage <= chr->maxLife) {
                 s32 add;
-                if (chr->unk254 != 0) {
-                    chr->unk25C = chr->unk254;
+                if (chr->pendingDamage != 0) {
+                    chr->lastDamage = chr->pendingDamage;
                 }
-                add = __abs(chr->unk25C) * 3 / 10;
-                if (chr->unk298 >= 0) {
-                    chr->unk298 += add << 8;
+                add = __abs(chr->lastDamage) * 3 / 10;
+                if (chr->downTime >= 0) {
+                    chr->downTime += add << 8;
                 }
-                chr->unk254 += add;
-                if (chr->unk240 + chr->unk254 > chr->unk250) {
-                    chr->unk254 = chr->unk250 - chr->unk240;
+                chr->pendingDamage += add;
+                if (chr->damage + chr->pendingDamage > chr->maxLife) {
+                    chr->pendingDamage = chr->maxLife - chr->damage;
                 }
             }
             break;
         case 1:
-            if (chr->unk240 + chr->unk254 <= chr->unk250) {
+            if (chr->damage + chr->pendingDamage <= chr->maxLife) {
                 s32 add;
-                if (chr->unk254 != 0) {
-                    chr->unk25C = chr->unk254;
+                if (chr->pendingDamage != 0) {
+                    chr->lastDamage = chr->pendingDamage;
                 }
-                add = __abs(chr->unk25C) / 10;
-                if (chr->unk298 >= 0) {
-                    chr->unk298 += add << 8;
+                add = __abs(chr->lastDamage) / 10;
+                if (chr->downTime >= 0) {
+                    chr->downTime += add << 8;
                 }
-                chr->unk254 += add;
-                if (chr->unk240 + chr->unk254 > chr->unk250) {
-                    chr->unk254 = chr->unk250 - chr->unk240;
+                chr->pendingDamage += add;
+                if (chr->damage + chr->pendingDamage > chr->maxLife) {
+                    chr->pendingDamage = chr->maxLife - chr->damage;
                 }
             }
             break;
         case 2:
-            val = enemy->unk27C * val;
-            val = val * enemy->unk824 / 256;
-            val = val * chr->unk828 / 256;
-            val += chr->unk258;
-            chr->unk258 = val & 0x7F;
+            val = enemy->attackPower * val;
+            val = val * enemy->attackScale / 256;
+            val = val * chr->damageScale / 256;
+            val += chr->addedDamage;
+            chr->addedDamage = val & 0x7F;
             val >>= 7;
-            if (chr->unk298 >= 0) {
-                chr->unk298 = val << 8;
+            if (chr->downTime >= 0) {
+                chr->downTime = val << 8;
             }
-            chr->unk2A0 = 0;
-            chr->unk254 += val;
-            if (!(enemy->stance & 0xF0) && !(chr->flags134 & 0x8000)) {
-                enemy->unk264 += val * 60 / 2;
+            chr->ukemiTime = 0;
+            chr->pendingDamage += val;
+            if (!(enemy->stance & 0xF0) && !(chr->effectFlags & 0x8000)) {
+                enemy->pendingBeast += val * 60 / 2;
             }
             if (!(chr->stance & 0xF0)) {
-                chr->unk264 += val * 60 / 3;
+                chr->pendingBeast += val * 60 / 3;
             } else {
-                chr->unk264 -= val * 120;
+                chr->pendingBeast -= val * 120;
             }
-            if (enemy->unk818 & 0x80000) {
+            if (enemy->formFlags & 0x80000) {
                 lifeDamage(enemy, val / 3);
             }
             break;
         case 3:
-            if (chr->unk298 >= 0) {
-                chr->unk298 = val << 8;
+            if (chr->downTime >= 0) {
+                chr->downTime = val << 8;
             }
-            chr->unk2A0 = 0;
-            chr->unk254 += val;
-            if (enemy->unk818 & 0x80000) {
+            chr->ukemiTime = 0;
+            chr->pendingDamage += val;
+            if (enemy->formFlags & 0x80000) {
                 lifeDamage(enemy, val / 3);
             }
             break;
@@ -1643,30 +1643,30 @@ u32 *scrOpAction(ScrOwner *owner, ScrThread *thread, u32 *p) {
         s32 val = SCR_HI(p[1]);
         switch (op) {
         case 0:
-            chr->unk1D4 = chr->unk1D4 * val / 128.0f;
+            chr->damageSpeed = chr->damageSpeed * val / 128.0f;
             break;
         case 1:
-            enemy->unk1D4 = enemy->unk1D4 * val / 128.0f;
+            enemy->damageSpeed = enemy->damageSpeed * val / 128.0f;
             break;
         case 2:
-            chr->unk1D0 = chr->modelAngle + val * 16;
+            chr->damageDir = chr->modelAngle + val * 16;
             break;
         case 3:
-            chr->unk1D0 = chr->modelAngle + chr->enemyAngle + val * 16;
+            chr->damageDir = chr->modelAngle + chr->centerAngle + val * 16;
             break;
         case 4:
-            chr->unk1D8 = val / 128.0f;
-            chr->unk1D4 += scrAbs(chr->unk1C8);
-            chr->unk1C8 = 0.0f;
+            chr->damageBrake = val / 128.0f;
+            chr->damageSpeed += scrAbs(chr->jumpSpeed);
+            chr->jumpSpeed = 0.0f;
             break;
         case 5:
-            chr->unk1D8 = val / 128.0f;
+            chr->damageBrake = val / 128.0f;
             break;
         case 6:
-            chr->unk1D4 = chr->enemyDist * val / 128.0f;
+            chr->damageSpeed = chr->centerDist * val / 128.0f;
             break;
         case 7:
-            chr->unk1D4 = chr->enemyDist / val;
+            chr->damageSpeed = chr->centerDist / val;
             break;
         }
         p += 2;
@@ -1685,10 +1685,10 @@ u32 *scrOpAction(ScrOwner *owner, ScrThread *thread, u32 *p) {
             thread->cond = TO_FIXED(SCR_POS(-val) - t->pos[1]);
             break;
         case 1:
-            thread->cond = TO_FIXED(SCR_SPEED(-val) - t->unk1BC);
+            thread->cond = TO_FIXED(SCR_SPEED(-val) - t->speedY);
             break;
         case 2:
-            thread->cond = t->unk21C - val;
+            thread->cond = t->action - val;
             break;
         case 3:
             thread->cond = t->anim->id - val;
@@ -1697,16 +1697,16 @@ u32 *scrOpAction(ScrOwner *owner, ScrThread *thread, u32 *p) {
             thread->cond = *(s32 *)(*(u8 **)((u8 *)&gameWork + 0x664) + 0x18) - val;
             break;
         case 6:
-            thread->cond = TO_FIXED(t->unk1C8 - SCR_SPEED(val));
+            thread->cond = TO_FIXED(t->jumpSpeed - SCR_SPEED(val));
             break;
         case 7:
             thread->cond = t->anim->flags & 4;
             break;
         case 8:
-            thread->cond = t->unk2AC - val;
+            thread->cond = t->leverTime - val;
             break;
         case 9:
-            thread->cond = TO_FIXED(t->unk1A4 - SCR_POS(val));
+            thread->cond = TO_FIXED(t->enemyDist - SCR_POS(val));
             break;
         }
         p += 2;
@@ -1722,36 +1722,36 @@ u32 *scrOpAction(ScrOwner *owner, ScrThread *thread, u32 *p) {
         switch (op) {
         case 0:
             thread->cond = 0;
-            if ((t->flags124 & 0x80000000) || !(t->model->node->joint->mtx[1][3] > 25.0 + chr->groundY)) {
-                if (t->flags124 & 0x1000000) {
+            if ((t->stateFlags & 0x80000000) || !(t->model->node->joint->mtx[1][3] > 25.0 + chr->groundY)) {
+                if (t->stateFlags & 0x1000000) {
                     thread->cond = 1;
                 }
             }
             break;
         case 1:
             thread->cond = 0;
-            if ((t->flags124 & 0x80000000) || !(t->model->node->joint->mtx[1][3] > 25.0 + chr->groundY)) {
-                if (t->flags124 & 0x1000000) {
+            if ((t->stateFlags & 0x80000000) || !(t->model->node->joint->mtx[1][3] > 25.0 + chr->groundY)) {
+                if (t->stateFlags & 0x1000000) {
                     thread->cond = 1;
                 }
             }
             break;
         case 2:
-            thread->cond = (t->flags120 & 0x80000000) && t->unk270 != 0;
+            thread->cond = (t->actionFlags & 0x80000000) && t->attackDelay != 0;
             break;
         case 3:
-            thread->cond = scrIsWaiting(t) && t->unk26C != 0;
+            thread->cond = scrIsWaiting(t) && t->attackEnd != 0;
             break;
         case 4:
-            thread->cond = (t->flags120 & 0x80000000) && t->unk274 > 0;
+            thread->cond = (t->actionFlags & 0x80000000) && t->attackAfter > 0;
             break;
         case 5:
-            thread->cond = !(t->flags120 & 0x800) && (t->flags120 & 0x8030000);
+            thread->cond = !(t->actionFlags & 0x800) && (t->actionFlags & 0x8030000);
             break;
         case 6:
-            if (chr->flags124 & 0x28) {
+            if (chr->stateFlags & 0x28) {
                 thread->cond = 1;
-            } else if (chr->unk274 > 0) {
+            } else if (chr->attackAfter > 0) {
                 thread->cond = 1;
             } else {
                 thread->cond = 0;
@@ -1778,7 +1778,7 @@ u32 *scrOpAction(ScrOwner *owner, ScrThread *thread, u32 *p) {
         }
         break;
     case 19:
-        chr->unk790[chr->unk7D4] = scrGetArg(cmd);
+        chr->unk790[chr->comboCount] = scrGetArg(cmd);
         p++;
         break;
     case 20: {
@@ -1787,55 +1787,55 @@ u32 *scrOpAction(ScrOwner *owner, ScrThread *thread, u32 *p) {
         s32 lo = SCR_LO(p[1]);
         switch (op) {
         case 0:
-            chr->unk1B0 = hi * 16;
-            chr->unk1B4 = SCR_SPEED(lo);
+            chr->moveDir = hi * 16;
+            chr->moveSpeed = SCR_SPEED(lo);
             break;
         case 1:
-            chr->unk1C4 = hi * 16;
-            chr->unk1C8 = SCR_SPEED(lo);
+            chr->jumpDir = hi * 16;
+            chr->jumpSpeed = SCR_SPEED(lo);
             break;
         case 2:
-            chr->unk1BC = -SCR_SPEED(hi);
-            chr->unk1C0 = -SCR_SPEED(lo);
+            chr->speedY = -SCR_SPEED(hi);
+            chr->accelY = -SCR_SPEED(lo);
             break;
         case 3:
-            chr->unk1B8 = SCR_SPEED(hi);
+            chr->moveAccel = SCR_SPEED(hi);
             break;
         case 4:
-            chr->unk1C4 = chr->angleDiff;
-            if (chr->unk1A4 > SCR_POS(hi)) {
-                chr->unk1C8 = SCR_POS(hi) / lo;
+            chr->jumpDir = chr->angleDiff;
+            if (chr->enemyDist > SCR_POS(hi)) {
+                chr->jumpSpeed = SCR_POS(hi) / lo;
             } else {
-                chr->unk1C8 = chr->unk1A4 / lo;
+                chr->jumpSpeed = chr->enemyDist / lo;
             }
             break;
         case 5:
-            chr->unk1C4 = ((chr->enemyAngle + hi * 16) << 16) >> 16;
-            chr->unk1C8 = SCR_SPEED(lo);
+            chr->jumpDir = ((chr->centerAngle + hi * 16) << 16) >> 16;
+            chr->jumpSpeed = SCR_SPEED(lo);
             break;
         case 6:
-            chr->unk1C4 = hi * 16;
+            chr->jumpDir = hi * 16;
             break;
         case 7:
-            chr->unk1C0 = -SCR_SPEED(hi);
+            chr->accelY = -SCR_SPEED(hi);
             break;
         case 8:
-            chr->unk1C8 += SCR_SPEED(hi);
+            chr->jumpSpeed += SCR_SPEED(hi);
             break;
         case 9:
-            chr->unk1C8 += SCR_SPEED(hi);
-            if (chr->unk1C8 > 1.25) {
-                chr->unk1C8 = 1.25f;
-            } else if (chr->unk1C8 < -0.390625) {
-                chr->unk1C8 = -0.390625f;
+            chr->jumpSpeed += SCR_SPEED(hi);
+            if (chr->jumpSpeed > 1.25) {
+                chr->jumpSpeed = 1.25f;
+            } else if (chr->jumpSpeed < -0.390625) {
+                chr->jumpSpeed = -0.390625f;
             }
             break;
         case 10:
-            chr->unk1C8 = chr->unk1C8 * hi / 128.0f;
+            chr->jumpSpeed = chr->jumpSpeed * hi / 128.0f;
             break;
         case 11:
-            chr->unk1B0 = chr->angleDiff + hi * 16;
-            chr->unk1B4 = SCR_SPEED(lo);
+            chr->moveDir = chr->angleDiff + hi * 16;
+            chr->moveSpeed = SCR_SPEED(lo);
             break;
         }
         p += 2;
@@ -1863,7 +1863,7 @@ u32 *scrOpAction(ScrOwner *owner, ScrThread *thread, u32 *p) {
             chr->anim->endTime = motKeyToTime(chr->anim, val + 1);
             break;
         case 2:
-            n = chr->unk294;
+            n = chr->guardTime;
             chrSetMotionRate(chr, n, chr->anim->time, scrNextTime(chr));
             break;
         case 3:
@@ -1872,20 +1872,20 @@ u32 *scrOpAction(ScrOwner *owner, ScrThread *thread, u32 *p) {
             chrSetMotionRateAdd(chr, val, motKeyToTime(chr->anim, frame + 1), time);
             break;
         case 4:
-            n = chr->unk1D4 / 200.0f + val;
+            n = chr->damageSpeed / 200.0f + val;
             if (n > 15) {
                 n = 15;
             }
             chrSetMotionRate(chr, n, chr->anim->time, scrNextTime(chr));
             break;
         case 5:
-            n = chr->unk29C;
+            n = chr->damageTime;
             frame = scrAnimFrame(chr);
             time = motKeyToTime(chr->anim, frame + 2);
             chrSetMotionRateAdd(chr, n, motKeyToTime(chr->anim, frame + 1), time);
             break;
         case 6:
-            n = chr->unk294;
+            n = chr->guardTime;
             frame = scrAnimFrame(chr);
             time = motKeyToTime(chr->anim, frame + 2);
             chrSetMotionRateAdd(chr, n, motKeyToTime(chr->anim, frame + 1), time);
@@ -1954,11 +1954,11 @@ u32 *scrOpAction(ScrOwner *owner, ScrThread *thread, u32 *p) {
             PLAY_VOICE(t, hi, 0);
             break;
         case 1:
-            switch (t->unk80C) {
+            switch (t->damageVoice) {
             case -1:
                 break;
             case 0x100:
-                switch (t->flags130 & 0x70) {
+                switch (t->damageFlags & 0x70) {
                 case 0x10:
                     sndRequest(0x300, 0x100, 0x7F00, 0);
                     break;
@@ -1971,7 +1971,7 @@ u32 *scrOpAction(ScrOwner *owner, ScrThread *thread, u32 *p) {
                 }
                 break;
             case 0x10B:
-                switch (t->flags130 & 0x70) {
+                switch (t->damageFlags & 0x70) {
                 case 0x10:
                     sndRequest(0x300, 0x10B, 0x7F00, 0);
                     break;
@@ -1984,18 +1984,18 @@ u32 *scrOpAction(ScrOwner *owner, ScrThread *thread, u32 *p) {
                 }
                 break;
             default:
-                PLAY_VOICE(t, t->unk80C, 0);
+                PLAY_VOICE(t, t->damageVoice, 0);
                 break;
             }
             break;
         case 2:
-            t->enemy->unk80C = hi;
+            t->enemy->damageVoice = hi;
             break;
         case 3:
-            t->unk810 = hi;
+            t->attackVoice = hi;
             break;
         case 4:
-            t->unk814 = lo << 8;
+            t->attackVoiceTime = lo << 8;
             break;
         case 5:
             if (chr->flags & 0x80000) {
@@ -2008,7 +2008,7 @@ u32 *scrOpAction(ScrOwner *owner, ScrThread *thread, u32 *p) {
             }
             break;
         case 7:
-            if (chr->flags124 & 0x80000) {
+            if (chr->stateFlags & 0x80000) {
                 stageShake(hi + 3);
             } else {
                 stageShake(hi + 1);
@@ -2026,7 +2026,7 @@ u32 *scrOpAction(ScrOwner *owner, ScrThread *thread, u32 *p) {
             }
             break;
         case 9:
-            if (chr->flags124 & 0x80000) {
+            if (chr->stateFlags & 0x80000) {
                 f32(*mtx)[4] = chr->model->node->joint->mtx;
                 if (mtx[1][3] > 30.0 + stageGetGroundY(0)) break;
             }
@@ -2040,14 +2040,14 @@ u32 *scrOpAction(ScrOwner *owner, ScrThread *thread, u32 *p) {
             }
             break;
         case 10:
-            PLAY_VOICE(t, hi, (lo << 8) / chr->unk218);
+            PLAY_VOICE(t, hi, (lo << 8) / chr->rate);
             break;
         case 11:
-            if (!(chr->flags128 & 2)) {
+            if (!(chr->moveSetFlags & 2)) {
                 id = chrMapVoice(t, hi);
                 if (id >= 0) {
-                    t->unk804 = id;
-                    t->unk808 = lo << 8;
+                    t->voice = id;
+                    t->voiceTime = lo << 8;
                 }
             }
             break;
@@ -2058,17 +2058,17 @@ u32 *scrOpAction(ScrOwner *owner, ScrThread *thread, u32 *p) {
         s32 op = scrGetSignedArg(cmd);
         s32 val = SCR_HI(p[1]);
         p += 2;
-        if (!(chr->flags128 & 2)) {
+        if (!(chr->moveSetFlags & 2)) {
             switch (op) {
             case 0:
                 fightCamShake(val, -1);
                 break;
             case 1:
-                if (!(chr->flags124 & 0x80000)) {
+                if (!(chr->stateFlags & 0x80000)) {
                     *chr->effect->flags &= ~1;
                     if (colTestShape(chr->effect, 0, 0x1000, 0, btlHitWork + 0x18) != NULL) {
                         sysWork.unk60 = 1;
-                        sysWork.unk64 = chr->unk81C / 50;
+                        sysWork.unk64 = chr->weight / 50;
                         sysWork.unk68 = 2;
                         if (sysWork.unk64 < 5) {
                             sysWork.unk64 = 5;
@@ -2078,17 +2078,17 @@ u32 *scrOpAction(ScrOwner *owner, ScrThread *thread, u32 *p) {
                 }
                 break;
             case 2:
-                fightCamShake(chr->unk81C / 2, -1);
-                fn_800470B0(chr->unk81C / 2, -1);
+                fightCamShake(chr->weight / 2, -1);
+                fn_800470B0(chr->weight / 2, -1);
                 break;
             case 3:
-                fightCamShake(chr->unk81C / 16, -1);
-                fn_800470B0(chr->unk81C / 16, -1);
+                fightCamShake(chr->weight / 16, -1);
+                fn_800470B0(chr->weight / 16, -1);
                 break;
             case 4:
-                if (!(chr->flags124 & 0x80000)) {
-                    fightCamShake(chr->unk81C, -1);
-                    fn_800470B0(chr->unk81C, -1);
+                if (!(chr->stateFlags & 0x80000)) {
+                    fightCamShake(chr->weight, -1);
+                    fn_800470B0(chr->weight, -1);
                 }
                 if ((!(chr->flags & 0x20000) && (chr->flags & 0x40000)) || (chr->flags & 0x80000)) {
                     stageShake(4);
@@ -2154,13 +2154,13 @@ u32 *scrOpAction(ScrOwner *owner, ScrThread *thread, u32 *p) {
             break;
         }
         switch (op) {
-        SCR_FLAG_OPS(0, flags120)
-        SCR_FLAG_OPS(6, flags128)
-        SCR_FLAG_OPS(12, flags124)
-        SCR_FLAG_OPS(18, flags12C)
-        SCR_FLAG_OPS(24, flags130)
-        SCR_FLAG_OPS(30, flags134)
-        SCR_FLAG_OPS(36, flags11C)
+        SCR_FLAG_OPS(0, actionFlags)
+        SCR_FLAG_OPS(6, moveSetFlags)
+        SCR_FLAG_OPS(12, stateFlags)
+        SCR_FLAG_OPS(18, attackFlags)
+        SCR_FLAG_OPS(24, damageFlags)
+        SCR_FLAG_OPS(30, effectFlags)
+        SCR_FLAG_OPS(36, chrFlags)
         SCR_FLAG_OPS(42, flags138)
         }
         break;

@@ -1,14 +1,14 @@
 /* 0x800813F0-0x800876F8. Original file name unknown; boundaries from constant pools. */
 #include "common.h"
 
-typedef struct B87130_E { u32 f0; u32 f4; u8 p8[3]; u8 fB; u8 pC[8]; s32 f14; u8 p18[2]; s16 f1A; } B87130_E;
+typedef struct B87130_E { u32 cpuFlags; u32 autoFlags; u8 p8[3]; u8 escapeCount; u8 pC[8]; s32 keys; u8 p18[2]; s16 frames; } B87130_E;
 typedef struct B87130_O {
-    s32 f0; s32 f4; u8 p8[0x18]; s32 f20; u8 p24[0x14]; struct B87130_O *f38; struct B87130_E *f3C;
-    u8 p40[0xDC]; u32 f11C; u32 f120; u32 f124; u32 f128; u32 f12C; u32 f130; u32 f134;
-    u8 p138[0xC]; s16 f144; s16 f146; u8 p148[0x54]; s32 f19C; u8 p1A0[4]; f32 f1A4; f32 f1A8; u8 p1AC[0x6C];
-    s32 f218; s32 f21C; u8 p220[0x10]; s32 f230; u8 p234[0xC]; s32 f240; u8 p244[0xC]; s32 f250; u8 p254[0xC]; s32 f260;
-    u8 p264[4]; s32 f268; s32 f26C; s32 f270; s32 f274; u8 p278[4]; s32 f27C; u8 p280[0x18]; s32 f298; u8 p29C[4]; s32 f2A0;
-    u8 p2A4[8]; s32 f2AC; s32 f2B0; u8 p2B4[0xBA]; u16 f36E;
+    s32 chrState; s32 index; u8 p8[0x18]; s32 form; u8 p24[0x14]; struct B87130_O *enemy; struct B87130_E *cpu;
+    u8 p40[0xDC]; u32 chrFlags; u32 actionFlags; u32 stateFlags; u32 moveSetFlags; u32 attackFlags; u32 damageFlags; u32 effectFlags;
+    u8 p138[0xC]; s16 hitCount; s16 addedHits; u8 p148[0x54]; s32 angleDiff; u8 p1A0[4]; f32 enemyDist; f32 heightDiff; u8 p1AC[0x6C];
+    s32 rate; s32 action; u8 p220[0x10]; s32 attack; u8 p234[0xC]; s32 damage; u8 p244[0xC]; s32 maxLife; u8 p254[0xC]; s32 beast;
+    u8 p264[4]; s32 attackTime; s32 attackEnd; s32 attackDelay; s32 attackAfter; u8 p278[4]; s32 attackPower; u8 p280[0x18]; s32 downTime; u8 p29C[4]; s32 ukemiTime;
+    u8 p2A4[8]; s32 leverTime; s32 throwTime; u8 p2B4[0xBA]; u16 padHeld;
 } B87130_O;
 typedef struct B87130_A { u8 p0[0x10]; struct { u8 p[0x38]; B87130_O *o; u8 p3C[0x20]; u32 f5C; u8 p60[0xB8]; u32 f118; } *f10; B87130_E *f14; } B87130_A;
 /* Script thread: f54 is the last condition result, f5C its return stack. */
@@ -16,15 +16,15 @@ typedef struct SeqTask { u8 p0[8]; s32 f8; u8 pC[0x40]; s32 f4C; s32 f50; s32 f5
 /* One branch of a random or level choice: weight in bits 8-15, target offset. */
 typedef struct SeqBranch { u32 weight; u32 ofs; } SeqBranch;
 typedef struct SeqBuf { u32 f0; void *f4; s32 f8; } SeqBuf;
-typedef struct GSt664 { u8 pad0[0x1C]; s32 f1C; } GSt664;
+typedef struct GSt664 { u8 pad0[0x1C]; s32 difficulty; } GSt664;
 typedef struct GSt { s32 pad0[4]; s32 mode; u8 pad14[0x40]; s32 playerMax; u8 pad58[0x60C]; GSt664 *fight; } GSt;
 extern GSt gameWork;
 /* Debug menu state, set up by testMenuInit and drawn by its callback. */
 typedef struct DbgMenu {
     u8 p0[8]; s16 x; s16 y; s32 fC; u32 page; u32 flags; s32 value; s32 col; s32 row; u8 p24[0x60];
-    f32 *f84; u8 p88[0xC]; u8 *bytes; s16 *shorts; void *params; f32 *floats; void (*draw)(int);
+    f32 *range; u8 p88[0xC]; u8 *bytes; s16 *shorts; void *params; f32 *floats; void (*draw)(int);
 } DbgMenu;
-typedef struct S836 { u32 f0; u32 f4; s16 f8; u8 fA; u8 padB[9]; u32 f14; s16 f18; s16 f1A; s16 f1C; s16 f1E; s16 f20; s16 f22; u16 f24; u8 pad26[0xA]; f32 *f30; s16 *f34; u8 *f38; u8 *f3c; u8 *f40; u8 *f44; u8 *f48; u8 *f4c; u8 *f50; u8 *f54; u8 *f58; SeqBuf f5C; } S836;
+typedef struct S836 { u32 cpuFlags; u32 autoFlags; s16 state; u8 guardCount; u8 padB[9]; u32 keys; s16 keyTime; s16 frames; s16 waitTime; s16 waitHalf; s16 enemyAct; s16 rangeKind; u16 tableFlags; u8 pad26[0xA]; f32 *range; s16 *waitTable; u8 *reactTable; u8 *guardTable; u8 *hguardTable; u8 *ukemiTable; u8 *escapeTable; u8 *fescapeTable; u8 *leverTable; u8 *throwTable; u8 *ukemiAtkTable; SeqBuf keyRec; } S836;
 typedef struct LcgObj { s32 pad0[4]; s32 seed; } LcgObj;
 extern s16 pauseState[];
 extern u32 padAll[];
@@ -97,25 +97,25 @@ static inline u32 *seqGetAddr(B87130_A *ctx, u32 ofs) {
         bonus = 0;                                  \
         break;                                      \
     case 4:                                         \
-        bonus = gameWork.fight->f1C >> 6;        \
+        bonus = gameWork.fight->difficulty >> 6;        \
         break;                                      \
     case 8:                                         \
-        bonus = gameWork.fight->f1C >> 5;        \
+        bonus = gameWork.fight->difficulty >> 5;        \
         break;                                      \
     case 0x10:                                      \
-        bonus = gameWork.fight->f1C >> 4;        \
+        bonus = gameWork.fight->difficulty >> 4;        \
         break;                                      \
     }
 
 /* Keys the character's own input flags stand for. */
 static inline s32 cpuGetInputBits(B87130_O *p) {
     s32 bits = 0;
-    if (p->f130 & 0x400000) {
+    if (p->damageFlags & 0x400000) {
         bits = 0x200;
-        if (p->f130 & 1) bits |= 1;
-        if (p->f130 & 2) bits |= 2;
-        if (p->f130 & 4) bits |= 4;
-        if (p->f130 & 8) bits |= 8;
+        if (p->damageFlags & 1) bits |= 1;
+        if (p->damageFlags & 2) bits |= 2;
+        if (p->damageFlags & 4) bits |= 4;
+        if (p->damageFlags & 8) bits |= 8;
     }
     return bits;
 }
@@ -127,8 +127,8 @@ u32 *cpuRunOp(B87130_A *ctx, SeqTask *task, u32 *p) {
     u32 op = *p;
     S836 *e = (S836 *)ctx->f14;
     B87130_O *me = ctx->f10->o;
-    B87130_O *you = me->f38;
-    SeqBuf *buf = &e->f5C;
+    B87130_O *you = me->enemy;
+    SeqBuf *buf = &e->keyRec;
     s32 *val;
     s32 *arg;
     u32 bits;
@@ -186,7 +186,7 @@ u32 *cpuRunOp(B87130_A *ctx, SeqTask *task, u32 *p) {
         int i;
         p++;
         for (i = 0; i < n; i++) {
-            if (gameWork.fight->f1C <= SEQ_ARG(p[i * 2])) {
+            if (gameWork.fight->difficulty <= SEQ_ARG(p[i * 2])) {
                 if (p[i * 2 + 1] != 0) {
                     p = SEQ_ADDR(p[i * 2 + 1]);
                 } else {
@@ -284,7 +284,7 @@ u32 *cpuRunOp(B87130_A *ctx, SeqTask *task, u32 *p) {
         p++;
         SEQ_PUSH(&((SeqBranch *)p)[n]);
         for (i = 0; i < n; i++) {
-            if (gameWork.fight->f1C <= SEQ_ARG(p[i * 2])) {
+            if (gameWork.fight->difficulty <= SEQ_ARG(p[i * 2])) {
                 if (p[i * 2 + 1] != 0) {
                     p = SEQ_ADDR(p[i * 2 + 1]);
                 } else {
@@ -331,150 +331,150 @@ u32 *cpuRunOp(B87130_A *ctx, SeqTask *task, u32 *p) {
 
     /* hold keys for a time, then change them */
     case 0x20:
-        if (e->f18 == 0) {
-            e->f18 = (s16)p[1] + 1;
+        if (e->keyTime == 0) {
+            e->keyTime = (s16)p[1] + 1;
         }
-        if (--e->f18 <= 0) {
-            e->f18 = 0;
+        if (--e->keyTime <= 0) {
+            e->keyTime = 0;
             p += 2;
         } else {
-            e->f14 |= (s16)(p[1] >> 16);
+            e->keys |= (s16)(p[1] >> 16);
             p = NULL;
         }
         break;
     case 0x21:
-        if (e->f18 == 0) {
-            e->f18 = (s16)p[1] + 1;
-            e->f0 &= ~2;
+        if (e->keyTime == 0) {
+            e->keyTime = (s16)p[1] + 1;
+            e->cpuFlags &= ~2;
         }
-        if (me->f124 & 0x02000000) {
-            e->fA++;
+        if (me->stateFlags & 0x02000000) {
+            e->guardCount++;
         }
-        if (me->f120 & 0x10000000) {
-            bits = e->f14 | (s16)(p[1] >> 16);
-            if (me->f120 & 0x10) {
+        if (me->actionFlags & 0x10000000) {
+            bits = e->keys | (s16)(p[1] >> 16);
+            if (me->actionFlags & 0x10) {
                 bits |= 8;
             }
-            e->f14 = bits;
+            e->keys = bits;
             p = NULL;
-        } else if (--e->f18 <= 0) {
-            e->f0 &= ~2;
-            e->f18 = 0;
+        } else if (--e->keyTime <= 0) {
+            e->cpuFlags &= ~2;
+            e->keyTime = 0;
             p += 2;
         } else {
-            bits = e->f14 | (s16)(p[1] >> 16);
-            if (!(e->f0 & 2) && !(me->f124 & 0x400) && !(you->f124 & 0x400) && !(you->f12C & 0x20000)
-                && (you->f120 & 0x80000000) && me->f1A4 < 40.0 && you->f270 <= you->f218 && you->f270 >= 0) {
+            bits = e->keys | (s16)(p[1] >> 16);
+            if (!(e->cpuFlags & 2) && !(me->stateFlags & 0x400) && !(you->stateFlags & 0x400) && !(you->attackFlags & 0x20000)
+                && (you->actionFlags & 0x80000000) && me->enemyDist < 40.0 && you->attackDelay <= you->rate && you->attackDelay >= 0) {
                 int r = lcgNext((LcgObj *)e) & 0xFF;
                 if ((s32)cpuGetRate(e, 1) > r) {
-                    e->f0 |= 2;
+                    e->cpuFlags |= 2;
                 }
             }
-            if (e->f0 & 2) {
-                if (you->f26C != 0) {
+            if (e->cpuFlags & 2) {
+                if (you->attackEnd != 0) {
                     bits &= ~0x71;
-                    if (you->f12C & 0x80) {
+                    if (you->attackFlags & 0x80) {
                         bits &= ~8;
-                    } else if (you->f12C & 0x40) {
+                    } else if (you->attackFlags & 0x40) {
                         bits |= 8;
                     }
                 } else {
-                    e->f0 &= ~2;
+                    e->cpuFlags &= ~2;
                 }
             }
-            e->f14 = bits;
+            e->keys = bits;
             p = NULL;
         }
         break;
     case 0x22:
-        if (e->f18 == 0) {
-            int lack = 0x100 - gameWork.fight->f1C;
+        if (e->keyTime == 0) {
+            int lack = 0x100 - gameWork.fight->difficulty;
             int r = lcgNext((LcgObj *)e) & 0xFF;
             r += lcgNext((LcgObj *)e) & 0xFF;
             r += lcgNext((LcgObj *)e) & 0xFF;
-            e->f18 = lack * r / 0x2000 + 1;
+            e->keyTime = lack * r / 0x2000 + 1;
         }
-        if (--e->f18 <= 0) {
-            e->f18 = 0;
+        if (--e->keyTime <= 0) {
+            e->keyTime = 0;
             p += 2;
         } else {
-            e->f14 |= (s16)(p[1] >> 16);
+            e->keys |= (s16)(p[1] >> 16);
             p = NULL;
         }
         break;
     case 0x23:
-        e->f14 = (u16)op;
+        e->keys = (u16)op;
         p++;
         break;
     case 0x24:
-        e->f14 &= ~(u16)op;
+        e->keys &= ~(u16)op;
         p++;
         break;
     case 0x25:
-        e->f14 |= (u16)op;
+        e->keys |= (u16)op;
         p++;
         break;
     case 0x26:
-        e->f14 &= (u16)op;
+        e->keys &= (u16)op;
         p++;
         break;
     case 0x27:
-        if ((me->f120 & 0x8000) || (me->f1A4 > 40.0 && !(you->f12C & 0x02000000))) {
+        if ((me->actionFlags & 0x8000) || (me->enemyDist > 40.0 && !(you->attackFlags & 0x02000000))) {
             p++;
             break;
         }
-        if (!(you->f120 & 0x80000000)) {
+        if (!(you->actionFlags & 0x80000000)) {
             p++;
             break;
         }
-        if (you->f26C == 0 && you->f274 >= 0) {
+        if (you->attackEnd == 0 && you->attackAfter >= 0) {
             p++;
             break;
         }
         p = NULL;
-        if (me->f124 & 0x40000000) {
-            if (you->f270 <= you->f218 * 2 && me->f1A4 < 35.0
-                && (you->f270 > 0 || (you->f274 < 0 && !(you->f268 & (you->f218 * 4)))) && you->f27C != 0) {
-                e->f14 |= 0x200;
+        if (me->stateFlags & 0x40000000) {
+            if (you->attackDelay <= you->rate * 2 && me->enemyDist < 35.0
+                && (you->attackDelay > 0 || (you->attackAfter < 0 && !(you->attackTime & (you->rate * 4)))) && you->attackPower != 0) {
+                e->keys |= 0x200;
             }
-        } else if (you->f270 <= you->f218 * 2 && you->f27C != 0) {
-            e->f14 = 0x200;
+        } else if (you->attackDelay <= you->rate * 2 && you->attackPower != 0) {
+            e->keys = 0x200;
         }
         break;
 
     /* wait: a fixed time, at random, by level, by distance */
     case 0x30:
-        if (e->f18 == 0) {
-            e->f18 = (u16)op + 1;
+        if (e->keyTime == 0) {
+            e->keyTime = (u16)op + 1;
         }
-        if (--e->f18 <= 0) {
-            e->f18 = 0;
+        if (--e->keyTime <= 0) {
+            e->keyTime = 0;
             p++;
         } else {
             p = NULL;
         }
         break;
     case 0x31:
-        if (e->f18 == 0) {
-            e->f18 = ((lcgNext((LcgObj *)e) & 0xFF) * SEQ_ARG(op) >> 8) + 1;
+        if (e->keyTime == 0) {
+            e->keyTime = ((lcgNext((LcgObj *)e) & 0xFF) * SEQ_ARG(op) >> 8) + 1;
         }
-        if (--e->f18 <= 0) {
-            e->f18 = 0;
+        if (--e->keyTime <= 0) {
+            e->keyTime = 0;
             p++;
         } else {
             p = NULL;
         }
         break;
     case 0x32:
-        if (e->f18 == 0) {
-            int lack = 0x100 - gameWork.fight->f1C;
+        if (e->keyTime == 0) {
+            int lack = 0x100 - gameWork.fight->difficulty;
             int r = lcgNext((LcgObj *)e) & 0xFF;
             r += lcgNext((LcgObj *)e) & 0xFF;
             r += lcgNext((LcgObj *)e) & 0xFF;
-            e->f18 = lack * r / 0x2000 + 1;
+            e->keyTime = lack * r / 0x2000 + 1;
         }
-        if (--e->f18 <= 0) {
-            e->f18 = 0;
+        if (--e->keyTime <= 0) {
+            e->keyTime = 0;
             p++;
         } else {
             p = NULL;
@@ -484,7 +484,7 @@ u32 *cpuRunOp(B87130_A *ctx, SeqTask *task, u32 *p) {
         f32 dist;
         p = scrGetOperand(ctx, task, &arg, p);
         dist = 0.1 * *(f32 *)arg;
-        if ((you->f120 & 0x800) && dist + me->f1A8 > 0.0001f) {
+        if ((you->actionFlags & 0x800) && dist + me->heightDiff > 0.0001f) {
             p = NULL;
         }
         break;
@@ -493,17 +493,17 @@ u32 *cpuRunOp(B87130_A *ctx, SeqTask *task, u32 *p) {
         f32 dist;
         p = scrGetOperand(ctx, task, &arg, p);
         dist = 0.1 * *(f32 *)arg;
-        if ((you->f120 & 0x800) && -me->f1A8 - dist > 0.0001f) {
+        if ((you->actionFlags & 0x800) && -me->heightDiff - dist > 0.0001f) {
             p = NULL;
         }
         break;
     }
     case 0x35:
-        if (e->f18 == 0) {
-            e->f18 = (s16)((((gameWork.fight->f1C >> 4) * (lcgNext((LcgObj *)e) & 0xF)) >> 4) * SEQ_ARG(op) >> 4);
+        if (e->keyTime == 0) {
+            e->keyTime = (s16)((((gameWork.fight->difficulty >> 4) * (lcgNext((LcgObj *)e) & 0xF)) >> 4) * SEQ_ARG(op) >> 4);
         }
-        if (--e->f18 <= 0) {
-            e->f18 = 0;
+        if (--e->keyTime <= 0) {
+            e->keyTime = 0;
             p++;
         } else {
             p = NULL;
@@ -513,31 +513,31 @@ u32 *cpuRunOp(B87130_A *ctx, SeqTask *task, u32 *p) {
     /* wait while the condition holds: own state, then the opponent's */
     case 0x40:
         p++;
-        if ((me->f120 & 0x80000000) && (me->f270 != 0 || me->f26C == 0)) {
+        if ((me->actionFlags & 0x80000000) && (me->attackDelay != 0 || me->attackEnd == 0)) {
             p = NULL;
         }
         break;
     case 0x41:
         p++;
-        if ((me->f120 & 0x80000000) && me->f274 <= 0) {
+        if ((me->actionFlags & 0x80000000) && me->attackAfter <= 0) {
             p = NULL;
         }
         break;
     case 0x42:
         p++;
-        if (me->f120 & 0x80000000) {
+        if (me->actionFlags & 0x80000000) {
             p = NULL;
         }
         break;
     case 0x43:
         p++;
-        if ((me->f120 & 0x80000000) && (me->f134 & 0x01000000)) {
+        if ((me->actionFlags & 0x80000000) && (me->effectFlags & 0x01000000)) {
             p = NULL;
         }
         break;
     case 0x44:
         p++;
-        if ((me->f120 & 0x80000000) && !(me->f134 & 0x4000)) {
+        if ((me->actionFlags & 0x80000000) && !(me->effectFlags & 0x4000)) {
             p = NULL;
         }
         break;
@@ -545,62 +545,62 @@ u32 *cpuRunOp(B87130_A *ctx, SeqTask *task, u32 *p) {
         s32 id;
         p++;
         id = *p & 0xFFFF;
-        if ((me->f120 & 0x80000000) && me->f230 != id) {
+        if ((me->actionFlags & 0x80000000) && me->attack != id) {
             p = NULL;
         }
         break;
     }
     case 0x46:
         p++;
-        if ((me->f120 & 0x800) && !(me->f124 & 0x100)) {
+        if ((me->actionFlags & 0x800) && !(me->stateFlags & 0x100)) {
             p = NULL;
         }
         break;
     case 0x47:
         p++;
-        if (me->f120 & 0x8000) {
+        if (me->actionFlags & 0x8000) {
             p = NULL;
         }
         break;
     case 0x48:
         p++;
-        if (me->f120 & 0x400000) {
+        if (me->actionFlags & 0x400000) {
             p = NULL;
         }
         break;
     case 0x49:
         p++;
-        if (!(me->f124 & 0x4000)) {
+        if (!(me->stateFlags & 0x4000)) {
             p = NULL;
         }
         break;
     case 0x50:
         p++;
-        if ((you->f120 & 0x80000000) && (you->f270 != 0 || you->f26C == 0)) {
+        if ((you->actionFlags & 0x80000000) && (you->attackDelay != 0 || you->attackEnd == 0)) {
             p = NULL;
         }
         break;
     case 0x51:
         p++;
-        if ((you->f120 & 0x80000000) && you->f274 <= 0) {
+        if ((you->actionFlags & 0x80000000) && you->attackAfter <= 0) {
             p = NULL;
         }
         break;
     case 0x52:
         p++;
-        if (you->f120 & 0x80000000) {
+        if (you->actionFlags & 0x80000000) {
             p = NULL;
         }
         break;
     case 0x53:
         p++;
-        if ((you->f120 & 0x80000000) && (you->f134 & 0x01000000)) {
+        if ((you->actionFlags & 0x80000000) && (you->effectFlags & 0x01000000)) {
             p = NULL;
         }
         break;
     case 0x54:
         p++;
-        if ((you->f120 & 0x80000000) && !(you->f134 & 0x4000)) {
+        if ((you->actionFlags & 0x80000000) && !(you->effectFlags & 0x4000)) {
             p = NULL;
         }
         break;
@@ -608,99 +608,99 @@ u32 *cpuRunOp(B87130_A *ctx, SeqTask *task, u32 *p) {
         s32 id;
         p++;
         id = *p & 0xFFFF;
-        if ((you->f120 & 0x80000000) && you->f230 != id) {
+        if ((you->actionFlags & 0x80000000) && you->attack != id) {
             p = NULL;
         }
         break;
     }
     case 0x56:
         p++;
-        if ((you->f120 & 0x800) && !(you->f124 & 0x100)) {
+        if ((you->actionFlags & 0x800) && !(you->stateFlags & 0x100)) {
             p = NULL;
         }
         break;
     case 0x57:
         p++;
-        if (you->f120 & 0x8000) {
+        if (you->actionFlags & 0x8000) {
             p = NULL;
         }
         break;
     case 0x58:
         p++;
-        if (you->f120 & 0x400000) {
+        if (you->actionFlags & 0x400000) {
             p = NULL;
         }
         break;
     case 0x59:
         p++;
-        if (!(you->f124 & 0x4000)) {
+        if (!(you->stateFlags & 0x4000)) {
             p = NULL;
         }
         break;
 
     /* test own state */
     case 0x80:
-        task->f54 = me->f120 & 0x8000;
+        task->f54 = me->actionFlags & 0x8000;
         p++;
         break;
     case 0x81:
-        if (!(me->f120 & 0x400000)) {
-            task->f54 = me->f120 & 0x10000000;
+        if (!(me->actionFlags & 0x400000)) {
+            task->f54 = me->actionFlags & 0x10000000;
         } else {
             task->f54 = 0;
         }
         p++;
         break;
     case 0x82:
-        task->f54 = me->f120 & 0x800;
+        task->f54 = me->actionFlags & 0x800;
         p++;
         break;
     case 0x83:
-        task->f54 = !(me->f120 & 0x800);
+        task->f54 = !(me->actionFlags & 0x800);
         p++;
         break;
     case 0x84:
-        task->f54 = me->f120 & 0x80000000;
+        task->f54 = me->actionFlags & 0x80000000;
         p++;
         break;
     case 0x85:
-        task->f54 = (me->f120 & 0x80000000) && me->f270 != 0;
+        task->f54 = (me->actionFlags & 0x80000000) && me->attackDelay != 0;
         p++;
         break;
     case 0x86:
-        task->f54 = (me->f120 & 0x80000000) && me->f270 == 0 && me->f26C != 0;
+        task->f54 = (me->actionFlags & 0x80000000) && me->attackDelay == 0 && me->attackEnd != 0;
         p++;
         break;
     case 0x87:
-        task->f54 = (me->f120 & 0x80000000) && me->f274 > 0;
+        task->f54 = (me->actionFlags & 0x80000000) && me->attackAfter > 0;
         p++;
         break;
     case 0x88:
-        task->f54 = me->f20;
+        task->f54 = me->form;
         p++;
         break;
     case 0x89:
-        task->f54 = (me->f120 & 0x80000000) && (me->f134 & 0x01000000);
+        task->f54 = (me->actionFlags & 0x80000000) && (me->effectFlags & 0x01000000);
         p++;
         break;
     case 0x8A:
-        task->f54 = (me->f120 & 0x80000000) && (me->f134 & 0x02000000);
+        task->f54 = (me->actionFlags & 0x80000000) && (me->effectFlags & 0x02000000);
         p++;
         break;
     case 0x8B:
-        task->f54 = me->f120 & 1;
+        task->f54 = me->actionFlags & 1;
         p++;
         break;
     case 0x8C:
-        task->f54 = me->f120 & 0x10;
+        task->f54 = me->actionFlags & 0x10;
         p++;
         break;
     case 0x8D:
-        task->f54 = me->f120 & 0x20;
+        task->f54 = me->actionFlags & 0x20;
         p++;
         break;
     case 0x8E:
-        task->f54 = !(me->f120 & 0x80000000) || me->f274 > 0;
+        task->f54 = !(me->actionFlags & 0x80000000) || me->attackAfter > 0;
         p++;
         break;
     case 0x8F:
@@ -708,40 +708,40 @@ u32 *cpuRunOp(B87130_A *ctx, SeqTask *task, u32 *p) {
         p++;
         break;
     case 0x90:
-        task->f54 = (me->f120 & 0x80000000) && me->f270 > 0 && !(me->f124 & 0x40080)
-            && (me->f12C & 0x40000000) && (me->f12C & 0x2000);
+        task->f54 = (me->actionFlags & 0x80000000) && me->attackDelay > 0 && !(me->stateFlags & 0x40080)
+            && (me->attackFlags & 0x40000000) && (me->attackFlags & 0x2000);
         p++;
         break;
     case 0x91:
-        task->f54 = me->f120 & 0x30000;
+        task->f54 = me->actionFlags & 0x30000;
         p++;
         break;
     case 0x92:
-        task->f54 = me->f124 & 0x400000;
+        task->f54 = me->stateFlags & 0x400000;
         p++;
         break;
     case 0x93:
-        task->f54 = me->f124 & 0x100000;
+        task->f54 = me->stateFlags & 0x100000;
         p++;
         break;
     case 0x94:
-        task->f54 = me->f124 & 0x40000;
+        task->f54 = me->stateFlags & 0x40000;
         p++;
         break;
     case 0x95:
-        task->f54 = (me->f120 & 0x80000000) && (me->f134 & 0x4000);
+        task->f54 = (me->actionFlags & 0x80000000) && (me->effectFlags & 0x4000);
         p++;
         break;
     case 0x96:
-        task->f54 = me->f124 & 0x100;
+        task->f54 = me->stateFlags & 0x100;
         p++;
         break;
     case 0x97:
-        task->f54 = me->f124 & 0x400;
+        task->f54 = me->stateFlags & 0x400;
         p++;
         break;
     case 0x98:
-        if ((me->f120 & 0x02000000) && (me->f130 & 0x80000) && (me->f120 & 0x8000) && me->f2A0 <= 0) {
+        if ((me->actionFlags & 0x02000000) && (me->damageFlags & 0x80000) && (me->actionFlags & 0x8000) && me->ukemiTime <= 0) {
             task->f54 = 1;
         } else {
             task->f54 = 0;
@@ -749,85 +749,85 @@ u32 *cpuRunOp(B87130_A *ctx, SeqTask *task, u32 *p) {
         p++;
         break;
     case 0x99:
-        task->f54 = (me->f120 & 0x80000000) && (me->f120 & 0x80000);
+        task->f54 = (me->actionFlags & 0x80000000) && (me->actionFlags & 0x80000);
         p++;
         break;
     case 0x9A:
-        task->f54 = me->f120 & 0x400000;
+        task->f54 = me->actionFlags & 0x400000;
         p++;
         break;
     case 0x9B:
-        task->f54 = me->f0 & 0x4000;
+        task->f54 = me->chrState & 0x4000;
         p++;
         break;
     case 0x9C:
-        task->f54 = me->f124 & 0x4000;
+        task->f54 = me->stateFlags & 0x4000;
         p++;
         break;
 
     /* test the opponent's state */
     case 0xA0:
-        task->f54 = you->f120 & 0x8000;
+        task->f54 = you->actionFlags & 0x8000;
         p++;
         break;
     case 0xA1:
-        if (!(you->f120 & 0x400000)) {
-            task->f54 = you->f120 & 0x10000000;
+        if (!(you->actionFlags & 0x400000)) {
+            task->f54 = you->actionFlags & 0x10000000;
         } else {
             task->f54 = 0;
         }
         p++;
         break;
     case 0xA2:
-        task->f54 = you->f120 & 0x800;
+        task->f54 = you->actionFlags & 0x800;
         p++;
         break;
     case 0xA3:
-        task->f54 = !(you->f120 & 0x800);
+        task->f54 = !(you->actionFlags & 0x800);
         p++;
         break;
     case 0xA4:
-        task->f54 = you->f120 & 0x80000000;
+        task->f54 = you->actionFlags & 0x80000000;
         p++;
         break;
     case 0xA5:
-        task->f54 = (you->f120 & 0x80000000) && you->f270 != 0;
+        task->f54 = (you->actionFlags & 0x80000000) && you->attackDelay != 0;
         p++;
         break;
     case 0xA6:
-        task->f54 = (you->f120 & 0x80000000) && you->f270 == 0 && you->f26C != 0;
+        task->f54 = (you->actionFlags & 0x80000000) && you->attackDelay == 0 && you->attackEnd != 0;
         p++;
         break;
     case 0xA7:
-        task->f54 = (you->f120 & 0x80000000) && you->f274 > 0;
+        task->f54 = (you->actionFlags & 0x80000000) && you->attackAfter > 0;
         p++;
         break;
     case 0xA8:
-        task->f54 = you->f20;
+        task->f54 = you->form;
         p++;
         break;
     case 0xA9:
-        task->f54 = (you->f120 & 0x80000000) && (you->f134 & 0x01000000);
+        task->f54 = (you->actionFlags & 0x80000000) && (you->effectFlags & 0x01000000);
         p++;
         break;
     case 0xAA:
-        task->f54 = (you->f120 & 0x80000000) && (you->f134 & 0x02000000);
+        task->f54 = (you->actionFlags & 0x80000000) && (you->effectFlags & 0x02000000);
         p++;
         break;
     case 0xAB:
-        task->f54 = you->f120 & 1;
+        task->f54 = you->actionFlags & 1;
         p++;
         break;
     case 0xAC:
-        task->f54 = you->f120 & 0x10;
+        task->f54 = you->actionFlags & 0x10;
         p++;
         break;
     case 0xAD:
-        task->f54 = you->f120 & 0x20;
+        task->f54 = you->actionFlags & 0x20;
         p++;
         break;
     case 0xAE:
-        task->f54 = !(you->f120 & 0x80000000) || you->f274 > 0;
+        task->f54 = !(you->actionFlags & 0x80000000) || you->attackAfter > 0;
         p++;
         break;
     case 0xAF:
@@ -835,40 +835,40 @@ u32 *cpuRunOp(B87130_A *ctx, SeqTask *task, u32 *p) {
         p++;
         break;
     case 0xB0:
-        task->f54 = (you->f120 & 0x80000000) && you->f270 > 0 && !(you->f124 & 0x40080)
-            && (you->f12C & 0x40000000) && (you->f12C & 0x2000);
+        task->f54 = (you->actionFlags & 0x80000000) && you->attackDelay > 0 && !(you->stateFlags & 0x40080)
+            && (you->attackFlags & 0x40000000) && (you->attackFlags & 0x2000);
         p++;
         break;
     case 0xB1:
-        task->f54 = you->f120 & 0x30000;
+        task->f54 = you->actionFlags & 0x30000;
         p++;
         break;
     case 0xB2:
-        task->f54 = you->f124 & 0x400000;
+        task->f54 = you->stateFlags & 0x400000;
         p++;
         break;
     case 0xB3:
-        task->f54 = you->f124 & 0x100000;
+        task->f54 = you->stateFlags & 0x100000;
         p++;
         break;
     case 0xB4:
-        task->f54 = you->f124 & 0x40000;
+        task->f54 = you->stateFlags & 0x40000;
         p++;
         break;
     case 0xB5:
-        task->f54 = (you->f120 & 0x80000000) && (you->f134 & 0x4000);
+        task->f54 = (you->actionFlags & 0x80000000) && (you->effectFlags & 0x4000);
         p++;
         break;
     case 0xB6:
-        task->f54 = you->f124 & 0x100;
+        task->f54 = you->stateFlags & 0x100;
         p++;
         break;
     case 0xB7:
-        task->f54 = you->f124 & 0x400;
+        task->f54 = you->stateFlags & 0x400;
         p++;
         break;
     case 0xB8:
-        if ((you->f120 & 0x02000000) && (you->f130 & 0x80000) && (you->f120 & 0x8000) && you->f2A0 <= 0) {
+        if ((you->actionFlags & 0x02000000) && (you->damageFlags & 0x80000) && (you->actionFlags & 0x8000) && you->ukemiTime <= 0) {
             task->f54 = 1;
         } else {
             task->f54 = 0;
@@ -876,19 +876,19 @@ u32 *cpuRunOp(B87130_A *ctx, SeqTask *task, u32 *p) {
         p++;
         break;
     case 0xB9:
-        task->f54 = (you->f120 & 0x80000000) && (you->f120 & 0x80000);
+        task->f54 = (you->actionFlags & 0x80000000) && (you->actionFlags & 0x80000);
         p++;
         break;
     case 0xBA:
-        task->f54 = you->f120 & 0x400000;
+        task->f54 = you->actionFlags & 0x400000;
         p++;
         break;
     case 0xBB:
-        task->f54 = you->f0 & 0x4000;
+        task->f54 = you->chrState & 0x4000;
         p++;
         break;
     case 0xBC:
-        task->f54 = you->f124 & 0x4000;
+        task->f54 = you->stateFlags & 0x4000;
         p++;
         break;
 
@@ -897,9 +897,9 @@ u32 *cpuRunOp(B87130_A *ctx, SeqTask *task, u32 *p) {
         f32 dist;
         p = scrGetOperand(ctx, task, &arg, p);
         dist = 0.1 * *(f32 *)arg;
-        if (me->f1A4 - dist > 0.0001f) {
+        if (me->enemyDist - dist > 0.0001f) {
             task->f54 = 1;
-        } else if (dist - me->f1A4 > 0.0001f) {
+        } else if (dist - me->enemyDist > 0.0001f) {
             task->f54 = -1;
         } else {
             task->f54 = 0;
@@ -907,36 +907,36 @@ u32 *cpuRunOp(B87130_A *ctx, SeqTask *task, u32 *p) {
         break;
     }
     case 0xC1:
-        if (e->f0 & 0x10) {
-            if (!(e->f0 & 8)) {
-                e->f0 |= 8;
+        if (e->cpuFlags & 0x10) {
+            if (!(e->cpuFlags & 8)) {
+                e->cpuFlags |= 8;
                 task->f54 = 1;
             } else {
-                e->f0 &= ~8;
+                e->cpuFlags &= ~8;
                 task->f54 = -1;
             }
-            e->f0 &= ~0x10;
+            e->cpuFlags &= ~0x10;
         } else {
             task->f54 = 0;
         }
         p++;
         break;
     case 0xC2:
-        e->f0 |= 0x10;
-        e->f8 = 0;
+        e->cpuFlags |= 0x10;
+        e->state = 0;
         p++;
         break;
     case 0xC3:
-        task->f54 = seqGetArg(op) - gameWork.fight->f1C;
+        task->f54 = seqGetArg(op) - gameWork.fight->difficulty;
         p++;
         break;
     case 0xC4: {
         f32 dist;
         p = scrGetOperand(ctx, task, &arg, p);
         dist = 0.1 * *(f32 *)arg;
-        if (-me->f1A8 - dist > 0.0001f) {
+        if (-me->heightDiff - dist > 0.0001f) {
             task->f54 = 1;
-        } else if (dist + me->f1A8 > 0.0001f) {
+        } else if (dist + me->heightDiff > 0.0001f) {
             task->f54 = -1;
         } else {
             task->f54 = 0;
@@ -959,9 +959,9 @@ u32 *cpuRunOp(B87130_A *ctx, SeqTask *task, u32 *p) {
         break;
     }
     case 0xC6:
-        if (__abs(me->f19C) < (s32)(182.04445f * (*p & 0xFFFF))) {
+        if (__abs(me->angleDiff) < (s32)(182.04445f * (*p & 0xFFFF))) {
             task->f54 = -1;
-        } else if (__abs(me->f19C) > (s32)(182.04445f * (*p & 0xFFFF))) {
+        } else if (__abs(me->angleDiff) > (s32)(182.04445f * (*p & 0xFFFF))) {
             task->f54 = 1;
         } else {
             task->f54 = 0;
@@ -970,49 +970,49 @@ u32 *cpuRunOp(B87130_A *ctx, SeqTask *task, u32 *p) {
         break;
     case 0xD0: {
         int n = (u16)op;
-        task->f54 = me->f144 + me->f146 - n;
+        task->f54 = me->hitCount + me->addedHits - n;
         p++;
         break;
     }
     case 0xD1: {
         int n = (u16)op;
-        task->f54 = (s32)(100.0f * me->f260 / 15359.0f) - n;
+        task->f54 = (s32)(100.0f * me->beast / 15359.0f) - n;
         p++;
         break;
     }
     case 0xD2: {
         int n = (u16)op;
-        task->f54 = (me->f120 & 0x80000000) && me->f230 == n;
+        task->f54 = (me->actionFlags & 0x80000000) && me->attack == n;
         p++;
         break;
     }
     case 0xD3: {
         int n = (u16)op;
-        task->f54 = 100 - (s32)(100.0f * me->f240 / me->f250) - n;
+        task->f54 = 100 - (s32)(100.0f * me->damage / me->maxLife) - n;
         p++;
         break;
     }
     case 0xD8: {
         int n = (u16)op;
-        task->f54 = you->f144 + you->f146 - n;
+        task->f54 = you->hitCount + you->addedHits - n;
         p++;
         break;
     }
     case 0xD9: {
         int n = (u16)op;
-        task->f54 = (s32)(100.0f * you->f260 / 15359.0f) - n;
+        task->f54 = (s32)(100.0f * you->beast / 15359.0f) - n;
         p++;
         break;
     }
     case 0xDA: {
         int n = (u16)op;
-        task->f54 = (you->f120 & 0x80000000) && you->f230 == n;
+        task->f54 = (you->actionFlags & 0x80000000) && you->attack == n;
         p++;
         break;
     }
     case 0xDB: {
         int n = (u16)op;
-        task->f54 = 100 - (s32)(100.0f * you->f240 / you->f250) - n;
+        task->f54 = 100 - (s32)(100.0f * you->damage / you->maxLife) - n;
         p++;
         break;
     }
@@ -1041,14 +1041,14 @@ u32 *cpuRunOp(B87130_A *ctx, SeqTask *task, u32 *p) {
         s32 bits = keyRecRead(buf) & 0xFFFF;
         if (*p & 0xFF) {
             if (bits != 0xFFFF) {
-                e->f14 |= bits;
+                e->keys |= bits;
                 task->f54 = 0;
             } else {
                 task->f54 = 1;
             }
             p++;
         } else if (bits != 0xFFFF) {
-            e->f14 |= bits;
+            e->keys |= bits;
             p = NULL;
         } else {
             p++;
@@ -1081,9 +1081,9 @@ u32 *cpuRunOp(B87130_A *ctx, SeqTask *task, u32 *p) {
         } else if ((u8)op != 0) {
             keyRecFinish(buf);
         } else if (SEQ_ARG(op) != 0) {
-            task->f54 = keyRecWrite(buf, you->f36E);
+            task->f54 = keyRecWrite(buf, you->padHeld);
         } else {
-            task->f54 = keyRecWrite(buf, me->f36E);
+            task->f54 = keyRecWrite(buf, me->padHeld);
         }
         p++;
         break;
@@ -1104,15 +1104,15 @@ u32 *cpuRunOp(B87130_A *ctx, SeqTask *task, u32 *p) {
         break;
     }
     case 0xEC: {
-        B87130_E *other = you->f3C;
+        B87130_E *other = you->cpu;
         if (other != NULL) {
             if (SEQ_ARG(op) != 0) {
-                e->f14 = inputMapMirror(me, me, e->f14);
+                e->keys = inputMapMirror(me, me, e->keys);
             } else {
-                e->f14 = inputMapMirror(you, me, other->f14);
+                e->keys = inputMapMirror(you, me, other->keys);
             }
             if (*p & 0xFF) {
-                other->f0 |= 0x40000;
+                other->cpuFlags |= 0x40000;
             }
         }
         p++;
@@ -1187,39 +1187,39 @@ void cpuInitTables(void *unused, void **p) {
 void *cpuGetRate(S836 *a, s32 mode) {
     switch (mode) {
     case 1:
-        if (a->f24 & 1) { if (a->f0 & 0x2000) return (void *)0xFF; return 0; }
-        return (void *)a->f38[*(s32 *)(*(u8 **)((u8 *)&gameWork + 0x664) + 0x1c) >> 4];
+        if (a->tableFlags & 1) { if (a->cpuFlags & 0x2000) return (void *)0xFF; return 0; }
+        return (void *)a->reactTable[*(s32 *)(*(u8 **)((u8 *)&gameWork + 0x664) + 0x1c) >> 4];
     case 2:
-        if (a->f24 & 2) { if (a->f0 & 0x2000) return (void *)0xFF; return 0; }
-        return (void *)a->f3c[*(s32 *)(*(u8 **)((u8 *)&gameWork + 0x664) + 0x1c) >> 4];
+        if (a->tableFlags & 2) { if (a->cpuFlags & 0x2000) return (void *)0xFF; return 0; }
+        return (void *)a->guardTable[*(s32 *)(*(u8 **)((u8 *)&gameWork + 0x664) + 0x1c) >> 4];
     case 4:
-        if (a->f24 & 4) { if (a->f0 & 0x2000) return (void *)0xFF; return 0; }
-        return (void *)a->f40[*(s32 *)(*(u8 **)((u8 *)&gameWork + 0x664) + 0x1c) >> 4];
+        if (a->tableFlags & 4) { if (a->cpuFlags & 0x2000) return (void *)0xFF; return 0; }
+        return (void *)a->hguardTable[*(s32 *)(*(u8 **)((u8 *)&gameWork + 0x664) + 0x1c) >> 4];
     case 8:
-        if (a->f24 & 8) { if (a->f0 & 0x2000) return (void *)0xFF; return 0; }
-        return (void *)a->f44[*(s32 *)(*(u8 **)((u8 *)&gameWork + 0x664) + 0x1c) >> 4];
+        if (a->tableFlags & 8) { if (a->cpuFlags & 0x2000) return (void *)0xFF; return 0; }
+        return (void *)a->ukemiTable[*(s32 *)(*(u8 **)((u8 *)&gameWork + 0x664) + 0x1c) >> 4];
     case 0x10:
-        if (a->f24 & 0x10) { if (a->f0 & 0x2000) return (void *)0xFF; return 0; }
-        return (void *)a->f48[*(s32 *)(*(u8 **)((u8 *)&gameWork + 0x664) + 0x1c) >> 4];
+        if (a->tableFlags & 0x10) { if (a->cpuFlags & 0x2000) return (void *)0xFF; return 0; }
+        return (void *)a->escapeTable[*(s32 *)(*(u8 **)((u8 *)&gameWork + 0x664) + 0x1c) >> 4];
     case 0x20:
-        if (a->f24 & 0x20) { if (a->f0 & 0x2000) return (void *)0xFF; return 0; }
-        return (void *)a->f4c[*(s32 *)(*(u8 **)((u8 *)&gameWork + 0x664) + 0x1c) >> 4];
+        if (a->tableFlags & 0x20) { if (a->cpuFlags & 0x2000) return (void *)0xFF; return 0; }
+        return (void *)a->fescapeTable[*(s32 *)(*(u8 **)((u8 *)&gameWork + 0x664) + 0x1c) >> 4];
     case 0x40:
-        if (a->f24 & 0x40) { if (a->f0 & 0x2000) return (void *)0xFF; return 0; }
-        return (void *)a->f50[*(s32 *)(*(u8 **)((u8 *)&gameWork + 0x664) + 0x1c) >> 4];
+        if (a->tableFlags & 0x40) { if (a->cpuFlags & 0x2000) return (void *)0xFF; return 0; }
+        return (void *)a->leverTable[*(s32 *)(*(u8 **)((u8 *)&gameWork + 0x664) + 0x1c) >> 4];
     case 0x80:
-        if (a->f24 & 0x80) { if (a->f0 & 0x2000) return (void *)0xFF; return 0; }
-        return (void *)a->f54[*(s32 *)(*(u8 **)((u8 *)&gameWork + 0x664) + 0x1c) >> 4];
+        if (a->tableFlags & 0x80) { if (a->cpuFlags & 0x2000) return (void *)0xFF; return 0; }
+        return (void *)a->throwTable[*(s32 *)(*(u8 **)((u8 *)&gameWork + 0x664) + 0x1c) >> 4];
     case 0x100:
-        if (a->f24 & 0x100) { if (a->f0 & 0x2000) return (void *)0xFF; return 0; }
-        return (void *)a->f58[*(s32 *)(*(u8 **)((u8 *)&gameWork + 0x664) + 0x1c) >> 4];
+        if (a->tableFlags & 0x100) { if (a->cpuFlags & 0x2000) return (void *)0xFF; return 0; }
+        return (void *)a->ukemiAtkTable[*(s32 *)(*(u8 **)((u8 *)&gameWork + 0x664) + 0x1c) >> 4];
     }
     return a;
 }
 
 void cpuDecide(B87130_A *ctx, SeqTask *task) {
     B87130_O *me = ctx->f10->o;
-    B87130_O *you = me->f38;
+    B87130_O *you = me->enemy;
     S836 *e = (S836 *)ctx->f14;
     CpuTables *tbl = (CpuTables *)jumptable_80186C28;
     s32 *acts;
@@ -1232,56 +1232,56 @@ void cpuDecide(B87130_A *ctx, SeqTask *task) {
     if (pauseState[0] != 0) {
         return;
     }
-    if (me->f128 & 0x80018000) {
-        e->f1A = 0;
-        e->f0 &= ~0x80;
-        if (e->f0 & 8) {
-            e->f0 |= 0x10;
+    if (me->moveSetFlags & 0x80018000) {
+        e->frames = 0;
+        e->cpuFlags &= ~0x80;
+        if (e->cpuFlags & 8) {
+            e->cpuFlags |= 0x10;
         }
-        e->f8 = 0;
-        e->f14 = 0;
+        e->state = 0;
+        e->keys = 0;
         return;
     }
     keys = 0;
-    switch (e->f8) {
+    switch (e->state) {
     case 0:
         {
-            WaitRange *wait = (WaitRange *)e->f34;
-            int level = gameWork.fight->f1C >> 4;
+            WaitRange *wait = (WaitRange *)e->waitTable;
+            int level = gameWork.fight->difficulty >> 4;
             int min = wait[level].min;
             i = min + (wait[level].max - min + 1) * (u8)lcgNext((LcgObj *)e) / 256;
-            e->f1C = i;
+            e->waitTime = i;
         }
-        e->f1E = e->f1C >> 1;
-        e->f0 &= ~0x102;
-        e->f0 |= 1;
-        e->f20 = -1;
-        e->f8 = 1;
+        e->waitHalf = e->waitTime >> 1;
+        e->cpuFlags &= ~0x102;
+        e->cpuFlags |= 1;
+        e->enemyAct = -1;
+        e->state = 1;
     case 1:
-        flags = me->f120;
+        flags = me->actionFlags;
         if (flags & 0xC0000000) {
             break;
         }
         if ((flags & 0x10000000) && !(flags & 0x400000)) {
-            if ((you->f120 & 0x80000000) && you->f270 <= you->f218 * 5 && you->f270 >= 0) {
+            if ((you->actionFlags & 0x80000000) && you->attackDelay <= you->rate * 5 && you->attackDelay >= 0) {
                 r = (u8)lcgNext((LcgObj *)e);
                 if ((s32)cpuGetRate(e, 1) > r) {
                     goto guard;
                 }
             }
-            if (me->f120 & 0x10) {
+            if (me->actionFlags & 0x10) {
                 keys = 8;
             }
             break;
         }
         if (flags & 0x8000) {
-            e->fA = 0;
+            e->guardCount = 0;
             hit = 0;
-            e->f0 &= ~0x40;
-            if (!(you->f120 & 0x20000000) && me->f2B0 > 0) {
-                if (!(e->f0 & 0x80)) {
+            e->cpuFlags &= ~0x40;
+            if (!(you->actionFlags & 0x20000000) && me->throwTime > 0) {
+                if (!(e->cpuFlags & 0x80)) {
                     hit = 1;
-                } else if (you->f21C == 0x186) {
+                } else if (you->action == 0x186) {
                     r = (u8)lcgNext((LcgObj *)e);
                     if ((s32)cpuGetRate(e, 0x80) / 2 > r) {
                         hit = 1;
@@ -1293,50 +1293,50 @@ void cpuDecide(B87130_A *ctx, SeqTask *task) {
                     }
                 }
             }
-            if ((flags & 0x100000) && (me->f134 & 0x10)) {
+            if ((flags & 0x100000) && (me->effectFlags & 0x10)) {
                 r = (u8)lcgNext((LcgObj *)e);
                 if ((s32)cpuGetRate(e, 0x80) > r) {
                     keys = 0x30;
                     break;
                 }
             }
-            if (hit && !(e->f0 & 0x8000)) {
-                e->f0 |= 0x80;
-                if ((e->f0 & 0x30000) == 0x30000) {
-                    e->f0 &= ~0x30000;
+            if (hit && !(e->cpuFlags & 0x8000)) {
+                e->cpuFlags |= 0x80;
+                if ((e->cpuFlags & 0x30000) == 0x30000) {
+                    e->cpuFlags &= ~0x30000;
                 } else {
-                    e->f0 |= 0x30000;
+                    e->cpuFlags |= 0x30000;
                     keys = cpuGetInputBits(me);
                     break;
                 }
             }
-            e->f20 = 0;
+            e->enemyAct = 0;
             goto act;
         }
-        if (e->f0 & 0x8000) {
-            e->f0 &= ~0x8000;
+        if (e->cpuFlags & 0x8000) {
+            e->cpuFlags &= ~0x8000;
         }
-        if ((flags & 0x800) && (me->f124 & 0x40000)) {
-            if ((you->f120 & 0x80000000) && you->f274 <= 0) {
+        if ((flags & 0x800) && (me->stateFlags & 0x40000)) {
+            if ((you->actionFlags & 0x80000000) && you->attackAfter <= 0) {
                 r = (u8)lcgNext((LcgObj *)e);
                 if ((s32)cpuGetRate(e, 2) > r) {
                     goto guard;
                 }
             }
-            if (me->f11C & 1) {
+            if (me->chrFlags & 1) {
                 keys = 0x80;
             } else {
                 keys = 0x82;
             }
-            if (me->f1A8 < 17.0 && me->f1A8 > 0.5 && me->f1A4 < 20.0) {
+            if (me->heightDiff < 17.0 && me->heightDiff > 0.5 && me->enemyDist < 20.0) {
                 r = (u8)lcgNext((LcgObj *)e);
                 if ((s32)cpuGetRate(e, 0x100) > r) {
-                    if (me->f20 != 0) {
+                    if (me->form != 0) {
                         keys = tbl->wakeKeys[lcgNext((LcgObj *)e) & 7];
                     } else {
                         keys = tbl->wakeKeys[lcgNext((LcgObj *)e) & 3];
                     }
-                    if ((me->f124 & 0x400000) && (keys & 1)) {
+                    if ((me->stateFlags & 0x400000) && (keys & 1)) {
                         keys &= ~1;
                         keys |= 2;
                     }
@@ -1344,36 +1344,36 @@ void cpuDecide(B87130_A *ctx, SeqTask *task) {
             }
             break;
         }
-        if (me->f124 & 0x02000000) {
-            e->fA++;
+        if (me->stateFlags & 0x02000000) {
+            e->guardCount++;
         }
-        i = __abs(me->f19C);
+        i = __abs(me->angleDiff);
         if (i > 0x6000) {
-            e->f20 = 1;
+            e->enemyAct = 1;
             goto act;
         }
         if (i > 0x2000) {
-            e->f20 = 2;
+            e->enemyAct = 2;
             goto act;
         }
-        if (e->f1C == 0 || --e->f1C <= 0) {
-            e->f20 = 3;
+        if (e->waitTime == 0 || --e->waitTime <= 0) {
+            e->enemyAct = 3;
             goto act;
         }
-        if ((you->f120 & 0x80000000) && ((you->f12C & 0x02000000) || me->f1A4 < 40.0)) {
-            if (!(you->f12C & 2) && you->f274 <= 0) {
+        if ((you->actionFlags & 0x80000000) && ((you->attackFlags & 0x02000000) || me->enemyDist < 40.0)) {
+            if (!(you->attackFlags & 2) && you->attackAfter <= 0) {
                 r = (u8)lcgNext((LcgObj *)e);
                 if ((s32)cpuGetRate(e, 1) <= r) {
                     goto no_action;
                 }
                 r = (u8)lcgNext((LcgObj *)e);
-                if ((s32)cpuGetRate(e, 2) > r && (!(you->f124 & 0x400) || (you->f120 & 0x80000))) {
+                if ((s32)cpuGetRate(e, 2) > r && (!(you->stateFlags & 0x400) || (you->actionFlags & 0x80000))) {
                     goto guard;
                 }
-                e->f20 = 4;
+                e->enemyAct = 4;
                 goto act;
             }
-            e->f20 = 5;
+            e->enemyAct = 5;
             goto act;
         }
         acts = tbl->actFlags;
@@ -1382,34 +1382,34 @@ void cpuDecide(B87130_A *ctx, SeqTask *task) {
             int n;
             for (n = 6; n < 25; n++) {
                 mask = acts[n];
-                if (mask == (s32)(mask & you->f120)) {
-                    e->f20 = n;
+                if (mask == (s32)(mask & you->actionFlags)) {
+                    e->enemyAct = n;
                     goto found;
                 }
             }
         }
-        if (me->f120 & 0x10) {
+        if (me->actionFlags & 0x10) {
             keys = 8;
         }
-        e->f20 = -1;
+        e->enemyAct = -1;
         break;
 
     no_action:
-        e->f8 = 2;
+        e->state = 2;
     case 2:
-        if ((you->f120 & 0x8000) || you->f26C == 0) {
-            e->f8 = 0;
+        if ((you->actionFlags & 0x8000) || you->attackEnd == 0) {
+            e->state = 0;
             break;
         }
-        if (me->f124 & 0x40000) {
-            e->f0 &= ~1;
+        if (me->stateFlags & 0x40000) {
+            e->cpuFlags &= ~1;
             break;
         }
-        e->f0 &= ~1;
-        if (me->f1A4 < 40.0 && (you->f12C & 0x80) && !(you->f124 & 0x40000)) {
-            if (me->f120 & 0x10) {
+        e->cpuFlags &= ~1;
+        if (me->enemyDist < 40.0 && (you->attackFlags & 0x80) && !(you->stateFlags & 0x40000)) {
+            if (me->actionFlags & 0x10) {
                 keys = 8;
-            } else if (you->f270 < you->f218 * 14 && you->f270 > you->f218 * 5) {
+            } else if (you->attackDelay < you->rate * 14 && you->attackDelay > you->rate * 5) {
                 r = (u8)lcgNext((LcgObj *)e);
                 if (r < 0x10) {
                     keys = 8;
@@ -1419,295 +1419,295 @@ void cpuDecide(B87130_A *ctx, SeqTask *task) {
         break;
 
     guard:
-        e->f8 = 3;
-        e->f0 &= ~0x400;
-        e->f1C = 0;
+        e->state = 3;
+        e->cpuFlags &= ~0x400;
+        e->waitTime = 0;
     case 3:
-        if (me->f124 & 0x02000000) {
-            e->fA++;
-            if (e->f0 & 0x400) {
+        if (me->stateFlags & 0x02000000) {
+            e->guardCount++;
+            if (e->cpuFlags & 0x400) {
                 keys = 8;
             } else {
                 keys = 0;
             }
-            e->f1C = 0;
-        } else if (me->f124 & 0x40000000) {
-            if ((me->f120 & 0x400000) && you->f270 <= you->f218 * 2 && me->f1A4 < 35.0
-                && (you->f270 > 0 || (you->f274 < 0 && !(you->f268 & (you->f218 * 4))))) {
-                if (me->f124 & 0x80) {
+            e->waitTime = 0;
+        } else if (me->stateFlags & 0x40000000) {
+            if ((me->actionFlags & 0x400000) && you->attackDelay <= you->rate * 2 && me->enemyDist < 35.0
+                && (you->attackDelay > 0 || (you->attackAfter < 0 && !(you->attackTime & (you->rate * 4))))) {
+                if (me->stateFlags & 0x80) {
                     r = (u8)lcgNext((LcgObj *)e);
-                    if ((s32)cpuGetRate(e, 0x20) > r && you->f27C != 0) {
+                    if ((s32)cpuGetRate(e, 0x20) > r && you->attackPower != 0) {
                         keys = 0x200;
                     }
                 } else {
                     r = (u8)lcgNext((LcgObj *)e);
-                    if ((s32)cpuGetRate(e, 0x10) > r && you->f27C != 0) {
+                    if ((s32)cpuGetRate(e, 0x10) > r && you->attackPower != 0) {
                         keys = 0x200;
                     }
                 }
             }
-            if ((you->f12C & 0x20000) && me->f1A4 < 40.0) {
+            if ((you->attackFlags & 0x20000) && me->enemyDist < 40.0) {
                 r = (u8)lcgNext((LcgObj *)e);
-                if ((s32)cpuGetRate(e, 4) > r && you->f270 <= you->f218 * 2) {
-                    if (me->f11C & 1) {
+                if ((s32)cpuGetRate(e, 4) > r && you->attackDelay <= you->rate * 2) {
+                    if (me->chrFlags & 1) {
                         keys |= 0x80;
                     } else {
                         keys |= 0x82;
                     }
                 }
             }
-            if (keys == 0 && (e->f0 & 0x400)) {
+            if (keys == 0 && (e->cpuFlags & 0x400)) {
                 keys = 8;
             }
         } else {
-            if (you->f270 <= you->f218 * 2 && me->f1A4 < 35.0) {
-                if (me->f124 & 0x80) {
+            if (you->attackDelay <= you->rate * 2 && me->enemyDist < 35.0) {
+                if (me->stateFlags & 0x80) {
                     r = (u8)lcgNext((LcgObj *)e);
-                    if ((s32)cpuGetRate(e, 0x20) > r && you->f27C != 0) {
+                    if ((s32)cpuGetRate(e, 0x20) > r && you->attackPower != 0) {
                         keys = 0x200;
                     }
-                } else if (!(e->f0 & 0x400) || (you->f12C & 0xC0)) {
+                } else if (!(e->cpuFlags & 0x400) || (you->attackFlags & 0xC0)) {
                     r = (u8)lcgNext((LcgObj *)e);
-                    if ((s32)cpuGetRate(e, 0x10) > r && you->f27C != 0) {
+                    if ((s32)cpuGetRate(e, 0x10) > r && you->attackPower != 0) {
                         keys = 0x200;
                     }
                 }
             }
-            if (e->f0 & 0x400) {
+            if (e->cpuFlags & 0x400) {
                 keys |= 8;
-            } else if (me->f1A4 < 40.0 && !(you->f12C & 0x80) && !(me->f120 & 0x10)) {
-                if (you->f12C & 0x40) {
-                    if (you->f270 < you->f218 * 10) {
-                        e->f0 |= 0x400;
+            } else if (me->enemyDist < 40.0 && !(you->attackFlags & 0x80) && !(me->actionFlags & 0x10)) {
+                if (you->attackFlags & 0x40) {
+                    if (you->attackDelay < you->rate * 10) {
+                        e->cpuFlags |= 0x400;
                         keys = 0x208;
                     }
-                } else if (you->f270 > you->f218 * 5) {
-                    if (gameWork.fight->f1C / 12 > (u8)lcgNext((LcgObj *)e)) {
-                        e->f0 |= 0x400;
+                } else if (you->attackDelay > you->rate * 5) {
+                    if (gameWork.fight->difficulty / 12 > (u8)lcgNext((LcgObj *)e)) {
+                        e->cpuFlags |= 0x400;
                         keys = 0x208;
                     }
                 }
             }
-            if (e->f0 & 0x100) {
+            if (e->cpuFlags & 0x100) {
             guard_throw:
-                if (you->f270 <= you->f218 * 2) {
-                    if (me->f11C & 1) {
+                if (you->attackDelay <= you->rate * 2) {
+                    if (me->chrFlags & 1) {
                         keys |= 0x80;
                     } else {
                         keys |= 0x82;
                     }
                 }
-            } else if ((you->f12C & 0x20000) && you->f270 >= 0) {
+            } else if ((you->attackFlags & 0x20000) && you->attackDelay >= 0) {
                 r = (u8)lcgNext((LcgObj *)e);
-                if ((s32)cpuGetRate(e, 4) > r && ((you->f12C & 0x02000000) || me->f1A4 < 40.0)) {
-                    e->f0 |= 0x100;
+                if ((s32)cpuGetRate(e, 4) > r && ((you->attackFlags & 0x02000000) || me->enemyDist < 40.0)) {
+                    e->cpuFlags |= 0x100;
                     goto guard_throw;
                 }
             }
         }
-        if (e->f0 & 0x20) {
-            if (e->f0 & 0x40) {
+        if (e->cpuFlags & 0x20) {
+            if (e->cpuFlags & 0x40) {
                 r = (u8)lcgNext((LcgObj *)e);
-                if ((e->fA - 5) * 3 > r) {
+                if ((e->guardCount - 5) * 3 > r) {
                     goto no_action;
                 }
-            } else if (e->fA > 5) {
-                e->f0 |= 0x40;
+            } else if (e->guardCount > 5) {
+                e->cpuFlags |= 0x40;
             }
         }
-        if ((me->f120 & 0x8000) || (me->f124 & 0x400) || (me->f1A4 > 40.0 && !(you->f12C & 0x02000000))
-            || (you->f12C & 2)) {
-            e->f8 = 0;
+        if ((me->actionFlags & 0x8000) || (me->stateFlags & 0x400) || (me->enemyDist > 40.0 && !(you->attackFlags & 0x02000000))
+            || (you->attackFlags & 2)) {
+            e->state = 0;
             break;
         }
-        if ((you->f124 & 0x400) && !(you->f120 & 0x80000000) && !(you->f120 & 0x80000)) {
-            e->f8 = 0;
+        if ((you->stateFlags & 0x400) && !(you->actionFlags & 0x80000000) && !(you->actionFlags & 0x80000)) {
+            e->state = 0;
             break;
         }
-        if (!(you->f120 & 0x80000000)) {
-            e->f8 = 0;
+        if (!(you->actionFlags & 0x80000000)) {
+            e->state = 0;
             break;
         }
-        if (e->f0 & 0x1000) {
-            if (you->f26C == 0 && you->f274 >= 0) {
-                e->f8 = 0;
+        if (e->cpuFlags & 0x1000) {
+            if (you->attackEnd == 0 && you->attackAfter >= 0) {
+                e->state = 0;
             }
-        } else if (you->f26C == 0 && (!(keys & 8) || you->f274 >= 0)) {
-            e->f8 = 0;
+        } else if (you->attackEnd == 0 && (!(keys & 8) || you->attackAfter >= 0)) {
+            e->state = 0;
         }
         break;
 
     found:
-        if (e->f1C > e->f1E) {
-            if (me->f120 & 0x10) {
+        if (e->waitTime > e->waitHalf) {
+            if (me->actionFlags & 0x10) {
                 keys = 8;
             }
-            e->f20 = -1;
-            e->f8 = 1;
+            e->enemyAct = -1;
+            e->state = 1;
             break;
         }
     act:
-        if (e->f20 == -1) {
-            e->f8 = 0;
+        if (e->enemyAct == -1) {
+            e->state = 0;
         }
         for (i = 0; i < 3; i++) {
-            if (e->f30[i] > me->f1A4) {
+            if (e->range[i] > me->enemyDist) {
                 break;
             }
         }
-        e->f22 = i;
+        e->rangeKind = i;
         {
-            int lack = 0x100 - gameWork.fight->f1C;
+            int lack = 0x100 - gameWork.fight->difficulty;
             int sum = lcgNext((LcgObj *)e) & 0xFF;
             sum += lcgNext((LcgObj *)e) & 0xFF;
-            e->f1C = lack * sum / 0x2000;
+            e->waitTime = lack * sum / 0x2000;
         }
-        e->f0 &= ~0x102;
-        e->f8 = 4;
+        e->cpuFlags &= ~0x102;
+        e->state = 4;
     case 4:
-        if (!(you->f12C & 2) && (you->f120 & 0x80000000) && !(me->f124 & 0x400) && you->f274 <= 0) {
-            e->f0 |= 1;
-            if (e->f0 & 2) {
-                if (!(me->f120 & 0x10) && !(you->f12C & 0x80) && (you->f12C & 0x40)) {
+        if (!(you->attackFlags & 2) && (you->actionFlags & 0x80000000) && !(me->stateFlags & 0x400) && you->attackAfter <= 0) {
+            e->cpuFlags |= 1;
+            if (e->cpuFlags & 2) {
+                if (!(me->actionFlags & 0x10) && !(you->attackFlags & 0x80) && (you->attackFlags & 0x40)) {
                     keys = 0x208;
                 }
-                if (e->f0 & 0x100) {
+                if (e->cpuFlags & 0x100) {
                 act_throw:
-                    if (me->f11C & 1) {
+                    if (me->chrFlags & 1) {
                         keys |= 0x80;
                     } else {
                         keys |= 0x82;
                     }
-                } else if ((you->f12C & 0x20000) && you->f270 >= 0) {
+                } else if ((you->attackFlags & 0x20000) && you->attackDelay >= 0) {
                     r = (u8)lcgNext((LcgObj *)e);
                     if ((s32)cpuGetRate(e, 4) > r) {
-                        e->f0 |= 0x100;
+                        e->cpuFlags |= 0x100;
                         goto act_throw;
                     }
                 }
             } else {
                 r = (u8)lcgNext((LcgObj *)e);
                 if ((s32)cpuGetRate(e, 1) > r) {
-                    if (me->f1A4 < e->f30[1]) {
-                        e->f0 |= 2;
+                    if (me->enemyDist < e->range[1]) {
+                        e->cpuFlags |= 2;
                     }
                 } else {
-                    e->f0 &= ~1;
+                    e->cpuFlags &= ~1;
                 }
             }
-            if (me->f120 & 0x10) {
+            if (me->actionFlags & 0x10) {
                 keys |= 8;
             }
         }
-        if (me->f124 & 0x02000000) {
-            e->fA++;
+        if (me->stateFlags & 0x02000000) {
+            e->guardCount++;
         }
-        if (me->f120 & 0x8000) {
-            if (me->f120 & 0x30000) {
+        if (me->actionFlags & 0x8000) {
+            if (me->actionFlags & 0x30000) {
                 goto down;
             }
-            if ((me->f120 & 0x100000) && (you->f120 & 0x40000000)) {
-                e->f8 = 0;
+            if ((me->actionFlags & 0x100000) && (you->actionFlags & 0x40000000)) {
+                e->state = 0;
                 break;
             }
-            if (me->f2AC > 0) {
-                e->f8 = 7;
-                e->f1C = 0;
+            if (me->leverTime > 0) {
+                e->state = 7;
+                e->waitTime = 0;
                 break;
             }
         }
-        if ((me->f124 & 0x20000000) && !(me->f120 & 0x8000)) {
-            e->f8 = 0;
+        if ((me->stateFlags & 0x20000000) && !(me->actionFlags & 0x8000)) {
+            e->state = 0;
             break;
         }
-        if (e->f1C != 0) {
-            e->f1C--;
+        if (e->waitTime != 0) {
+            e->waitTime--;
             break;
         }
-        if (e->f0 & 0x200) {
-            e->f8 = 0;
+        if (e->cpuFlags & 0x200) {
+            e->state = 0;
             break;
         }
-        task->f8 = e->f22 + e->f20 * 4;
-        e->f0 &= ~0x10A;
-        e->f0 |= 0x10;
-        e->f8 = 5;
+        task->f8 = e->rangeKind + e->enemyAct * 4;
+        e->cpuFlags &= ~0x10A;
+        e->cpuFlags |= 0x10;
+        e->state = 5;
         break;
 
     case 5:
         if (ctx->f10->f118 == 0) {
-            e->f8 = 0;
+            e->state = 0;
         }
-        if ((you->f120 & 0x80000000) && !(me->f124 & 0x400) && !(you->f124 & 0x400) && you->f274 <= 0) {
+        if ((you->actionFlags & 0x80000000) && !(me->stateFlags & 0x400) && !(you->stateFlags & 0x400) && you->attackAfter <= 0) {
             r = (u8)lcgNext((LcgObj *)e);
-            if ((s32)cpuGetRate(e, 1) > r && e->f20 == 3 && !(me->f120 & 0x10000000) && me->f1A4 < e->f30[1]) {
+            if ((s32)cpuGetRate(e, 1) > r && e->enemyAct == 3 && !(me->actionFlags & 0x10000000) && me->enemyDist < e->range[1]) {
                 r = (u8)lcgNext((LcgObj *)e);
                 if ((s32)cpuGetRate(e, 2) > r) {
-                    e->f0 |= 0x10;
+                    e->cpuFlags |= 0x10;
                     goto guard;
                 }
             }
         }
-        if (me->f124 & 0x02000000) {
-            e->fA++;
+        if (me->stateFlags & 0x02000000) {
+            e->guardCount++;
         }
-        if (me->f120 & 0x8000) {
-            if (me->f120 & 0x30000) {
-                e->f0 |= 0x10;
+        if (me->actionFlags & 0x8000) {
+            if (me->actionFlags & 0x30000) {
+                e->cpuFlags |= 0x10;
                 goto down;
             }
-            if ((me->f120 & 0x100000) && (you->f120 & 0x40000000)) {
-                e->f0 |= 0x10;
-                e->f8 = 0;
+            if ((me->actionFlags & 0x100000) && (you->actionFlags & 0x40000000)) {
+                e->cpuFlags |= 0x10;
+                e->state = 0;
                 break;
             }
-            if (me->f2AC > 0) {
-                e->f0 |= 0x10;
-                e->f8 = 7;
-                e->f1C = 0;
+            if (me->leverTime > 0) {
+                e->cpuFlags |= 0x10;
+                e->state = 7;
+                e->waitTime = 0;
                 break;
             }
         }
-        if ((me->f124 & 0x20000000) && !(me->f120 & 0x8000)) {
-            e->f0 |= 0x10;
-            e->f8 = 0;
+        if ((me->stateFlags & 0x20000000) && !(me->actionFlags & 0x8000)) {
+            e->cpuFlags |= 0x10;
+            e->state = 0;
         }
         break;
 
     down:
-        e->fA = 0;
-        e->f0 &= ~0x40;
-        e->f8 = 6;
+        e->guardCount = 0;
+        e->cpuFlags &= ~0x40;
+        e->state = 6;
         r = (u8)lcgNext((LcgObj *)e);
         if (r < 0x20) {
-            e->f0 |= 4;
+            e->cpuFlags |= 4;
         } else {
-            e->f0 &= ~4;
+            e->cpuFlags &= ~4;
         }
     case 6:
-        if ((me->f120 & 0x02000000) && (me->f130 & 0x80000)) {
-            e->f8 = 8;
-            e->f1C = 0;
+        if ((me->actionFlags & 0x02000000) && (me->damageFlags & 0x80000)) {
+            e->state = 8;
+            e->waitTime = 0;
             break;
         }
-        if (!(me->f120 & 0x30000)) {
-            if (me->f1A4 < 40.0) {
+        if (!(me->actionFlags & 0x30000)) {
+            if (me->enemyDist < 40.0) {
                 r = (u8)lcgNext((LcgObj *)e);
                 if (r < 0xC0) {
-                    e->f20 = 4;
+                    e->enemyAct = 4;
                     goto act;
                 }
             }
-            e->f8 = 0;
+            e->state = 0;
             break;
         }
-        if (me->f120 & 0x40000) {
+        if (me->actionFlags & 0x40000) {
             break;
         }
-        if (me->f298 < 0) {
+        if (me->downTime < 0) {
             break;
         }
-        if (me->f298 == 0) {
+        if (me->downTime == 0) {
             r = (u8)lcgNext((LcgObj *)e);
             if (r < 0x20) {
                 keys = 1;
@@ -1720,11 +1720,11 @@ void cpuDecide(B87130_A *ctx, SeqTask *task) {
             }
         } else {
             r = (u8)lcgNext((LcgObj *)e);
-            if ((e->f0 & 4) && me->f1A4 < 40.0) {
-                if ((gameWork.fight->f1C + 0x80) / 2 > r) {
+            if ((e->cpuFlags & 4) && me->enemyDist < 40.0) {
+                if ((gameWork.fight->difficulty + 0x80) / 2 > r) {
                     keys = 0x20;
                 }
-            } else if ((gameWork.fight->f1C + 0x20) / 2 > r) {
+            } else if ((gameWork.fight->difficulty + 0x20) / 2 > r) {
                 if (r & 1) {
                     keys = 2;
                 } else {
@@ -1735,64 +1735,64 @@ void cpuDecide(B87130_A *ctx, SeqTask *task) {
         break;
 
     case 7:
-        if (me->f2AC == 0 || !(me->f120 & 0x8000)) {
-            e->f8 = 0;
+        if (me->leverTime == 0 || !(me->actionFlags & 0x8000)) {
+            e->state = 0;
             keys = 0x280;
             break;
         }
-        switch (e->f1C) {
+        switch (e->waitTime) {
         case 0:
             r = (u8)lcgNext((LcgObj *)e);
             if ((s32)cpuGetRate(e, 0x40) < r) {
                 break;
             }
         case 1:
-            if (e->f0 & 0x4000) {
+            if (e->cpuFlags & 0x4000) {
                 keys = 0x82;
             } else {
                 keys = 0x88;
             }
-            e->f0 ^= 0x4000;
+            e->cpuFlags ^= 0x4000;
             break;
         default:
             r = (u8)lcgNext((LcgObj *)e);
             if (r < 0x40) {
-                e->f1C = 1;
+                e->waitTime = 1;
             } else {
-                e->f1C = 0;
+                e->waitTime = 0;
             }
             break;
         }
         break;
 
     case 8:
-        if (!(me->f120 & 0x02000000)) {
-            e->f8 = 0;
+        if (!(me->actionFlags & 0x02000000)) {
+            e->state = 0;
             break;
         }
-        if ((me->f120 & 0x8000) && me->f2A0 <= 0) {
+        if ((me->actionFlags & 0x8000) && me->ukemiTime <= 0) {
             r = (u8)lcgNext((LcgObj *)e);
             if ((s32)cpuGetRate(e, 8) > r
-                && (!(you->f120 & 0x80000000) || you->f270 > you->f218 * 5 || you->f274 > you->f218 * 32)) {
+                && (!(you->actionFlags & 0x80000000) || you->attackDelay > you->rate * 5 || you->attackAfter > you->rate * 32)) {
                 keys = tbl->airKeys[lcgNext((LcgObj *)e) & 7];
-                e->f8 = 0;
+                e->state = 0;
             }
         }
         break;
     }
-    if ((!(e->f0 & 0x80) && e->f1A > 90) || gameWork.fight->f1C < 0xC0) {
-        e->f0 |= 0x80;
+    if ((!(e->cpuFlags & 0x80) && e->frames > 90) || gameWork.fight->difficulty < 0xC0) {
+        e->cpuFlags |= 0x80;
     }
-    if (e->f0 & 1) {
+    if (e->cpuFlags & 1) {
         keys |= 0x400;
     }
-    if (e->f4 & 1) {
+    if (e->autoFlags & 1) {
         keys &= ~0x480;
-    } else if (e->f4 & 2) {
+    } else if (e->autoFlags & 2) {
         keys &= ~0x80;
     }
-    e->f14 = keys;
-    e->f1A++;
+    e->keys = keys;
+    e->frames++;
 }
 
 void cpuDebugDraw(B87130_A *arg0, s32 arg1, s32 arg2) {
@@ -1802,36 +1802,36 @@ void cpuDebugDraw(B87130_A *arg0, s32 arg1, s32 arg2) {
     s32 i;
     s32 cur;
 
-    if (((cpuDebugFlags & 0x10) && o->f4 == 0) || ((cpuDebugFlags & 0x1000) && o->f4 != 0)) {
+    if (((cpuDebugFlags & 0x10) && o->index == 0) || ((cpuDebugFlags & 0x1000) && o->index != 0)) {
         cpuDebugMenuRun(arg0, arg1);
         cpuDebugFlags &= ~0x1010;
     } else {
-        if (o->f4 == 0 && (padAll[9] & 0x800) && (padAll[10] & 0x200)) {
+        if (o->index == 0 && (padAll[9] & 0x800) && (padAll[10] & 0x200)) {
             if (cpuDebugFlags & 2) {
                 cpuDebugFlags ^= 1;
             }
             cpuDebugFlags ^= 2;
         }
-        if (o->f4 != 0 && (padAll[9] & 0x800) && (padAll[10] & 0x400)) {
+        if (o->index != 0 && (padAll[9] & 0x800) && (padAll[10] & 0x400)) {
             if (cpuDebugFlags & 0x200) {
                 cpuDebugFlags ^= 0x100;
             }
             cpuDebugFlags ^= 0x200;
         }
     }
-    if (((cpuDebugFlags & 1) && o->f4 == 0) || ((cpuDebugFlags & 0x100) && o->f4 != 0)) {
-        dbgSetPos(o->f4 * 0x140 + 8, 0xF0, 0);
+    if (((cpuDebugFlags & 1) && o->index == 0) || ((cpuDebugFlags & 0x100) && o->index != 0)) {
+        dbgSetPos(o->index * 0x140 + 8, 0xF0, 0);
         dbgSetCharSize(9.0f, 12.0f);
         dbgSetColor(0xFF, 0xFF, 0, 0xFF);
         dbgPrintf("RANGE :");
         dbgSetColor(0xFF, 0xFF, 0xFF, 0xFF);
-        dbgPrintf(text + 0x5CC, e->f30[0], e->f30[1], e->f30[2]);
+        dbgPrintf(text + 0x5CC, e->range[0], e->range[1], e->range[2]);
 
-        cur = gameWork.fight->f1C >> 4;
+        cur = gameWork.fight->difficulty >> 4;
         dbgPrintf(text + 0x5E0);
         for (i = 0; i < 0x10; i++) {
-            if (e->f24 & 1) {
-                if (e->f0 & 0x2000) {
+            if (e->tableFlags & 1) {
+                if (e->cpuFlags & 0x2000) {
                     dbgSetColor(0xFF, 0, 0, 0xFF);
                 } else {
                     dbgSetColor(0, 0xFF, 0, 0xFF);
@@ -1844,15 +1844,15 @@ void cpuDebugDraw(B87130_A *arg0, s32 arg1, s32 arg2) {
             if (i != 0 && i % 8 == 0) {
                 dbgPrintf(text + 0x5EC);
             }
-            dbgPrintf("%2x:", e->f38[i]);
+            dbgPrintf("%2x:", e->reactTable[i]);
         }
         dbgSetColor(0xFF, 0xFF, 0xFF, 0xFF);
         dbgPrintf("\n");
 
         dbgPrintf(text + 0x5F8);
         for (i = 0; i < 0x10; i++) {
-            if (e->f24 & 2) {
-                if (e->f0 & 0x2000) {
+            if (e->tableFlags & 2) {
+                if (e->cpuFlags & 0x2000) {
                     dbgSetColor(0xFF, 0, 0, 0xFF);
                 } else {
                     dbgSetColor(0, 0xFF, 0, 0xFF);
@@ -1865,15 +1865,15 @@ void cpuDebugDraw(B87130_A *arg0, s32 arg1, s32 arg2) {
             if (i != 0 && i % 8 == 0) {
                 dbgPrintf(text + 0x5EC);
             }
-            dbgPrintf("%2x:", e->f3c[i]);
+            dbgPrintf("%2x:", e->guardTable[i]);
         }
         dbgSetColor(0xFF, 0xFF, 0xFF, 0xFF);
         dbgPrintf("\n");
 
         dbgPrintf(text + 0x604);
         for (i = 0; i < 0x10; i++) {
-            if (e->f24 & 4) {
-                if (e->f0 & 0x2000) {
+            if (e->tableFlags & 4) {
+                if (e->cpuFlags & 0x2000) {
                     dbgSetColor(0xFF, 0, 0, 0xFF);
                 } else {
                     dbgSetColor(0, 0xFF, 0, 0xFF);
@@ -1886,42 +1886,42 @@ void cpuDebugDraw(B87130_A *arg0, s32 arg1, s32 arg2) {
             if (i != 0 && i % 8 == 0) {
                 dbgPrintf(text + 0x5EC);
             }
-            dbgPrintf("%2x:", e->f40[i]);
+            dbgPrintf("%2x:", e->hguardTable[i]);
         }
         dbgSetColor(0xFF, 0xFF, 0xFF, 0xFF);
         dbgPrintf("\n");
 
-        switch (e->f8) {
+        switch (e->state) {
         case 0:
             dbgPrintf("WAIT_I\n");
             break;
         case 1:
             dbgPrintf(" WAIT :");
             dbgSetColor(0xFF, 0xFF, 0, 0xFF);
-            dbgPrintf("%d", e->f1C);
+            dbgPrintf("%d", e->waitTime);
             dbgSetColor(0xFF, 0xFF, 0xFF, 0xFF);
-            dbgPrintf("(%d)\n", e->f1E);
+            dbgPrintf("(%d)\n", e->waitHalf);
             break;
         case 2:
             dbgPrintf("NOACTI\n");
             break;
         case 3:
             dbgPrintf("GUARD:");
-            if (e->f0 & 0x20) {
+            if (e->cpuFlags & 0x20) {
                 dbgPrintf("FG:");
             }
-            if (e->f0 & 0x40) {
+            if (e->cpuFlags & 0x40) {
                 dbgSetColor(0xFF, 0, 0, 0xFF);
             } else {
                 dbgSetColor(0xFF, 0xFF, 0, 0xFF);
             }
-            dbgPrintf("%d", e->fA);
+            dbgPrintf("%d", e->guardCount);
             dbgSetColor(0xFF, 0xFF, 0xFF, 0xFF);
             dbgPrintf(text + 0x610);
-            cur = gameWork.fight->f1C >> 4;
+            cur = gameWork.fight->difficulty >> 4;
             for (i = 0; i < 0x10; i++) {
-                if ((!(o->f124 & 0x80) && (e->f24 & 0x10)) || ((o->f124 & 0x80) && (e->f24 & 0x20))) {
-                    if (e->f0 & 0x2000) {
+                if ((!(o->stateFlags & 0x80) && (e->tableFlags & 0x10)) || ((o->stateFlags & 0x80) && (e->tableFlags & 0x20))) {
+                    if (e->cpuFlags & 0x2000) {
                         dbgSetColor(0xFF, 0, 0, 0xFF);
                     } else {
                         dbgSetColor(0, 0xFF, 0, 0xFF);
@@ -1934,10 +1934,10 @@ void cpuDebugDraw(B87130_A *arg0, s32 arg1, s32 arg2) {
                 if (i != 0 && i % 8 == 0) {
                     dbgPrintf(text + 0x5EC);
                 }
-                if (o->f124 & 0x80) {
-                    dbgPrintf("%2x:", e->f4c[i]);
+                if (o->stateFlags & 0x80) {
+                    dbgPrintf("%2x:", e->fescapeTable[i]);
                 } else {
-                    dbgPrintf("%2x:", e->f48[i]);
+                    dbgPrintf("%2x:", e->escapeTable[i]);
                 }
             }
             dbgSetColor(0xFF, 0xFF, 0xFF, 0xFF);
@@ -1946,13 +1946,13 @@ void cpuDebugDraw(B87130_A *arg0, s32 arg1, s32 arg2) {
         case 4:
             dbgPrintf(text + 0x61C);
             dbgSetColor(0xFF, 0xFF, 0, 0xFF);
-            dbgPrintf("%d:", e->f1C);
+            dbgPrintf("%d:", e->waitTime);
             goto print_action;
         case 5:
             dbgPrintf(" ACTI :");
             dbgSetColor(0xFF, 0xFF, 0, 0xFF);
         print_action:
-            switch (e->f20) {
+            switch (e->enemyAct) {
             case 0: dbgPrintf("MY_DMG"); break;
             case 1: dbgPrintf("E_BACK"); break;
             case 2: dbgPrintf("E_YOKO"); break;
@@ -1980,7 +1980,7 @@ void cpuDebugDraw(B87130_A *arg0, s32 arg1, s32 arg2) {
             case 24: dbgPrintf(" TURN "); break;
             }
             dbgSetColor(0xFF, 0xFF, 0xFF, 0xFF);
-            switch (e->f22) {
+            switch (e->rangeKind) {
             case 0: dbgPrintf(":SHOR\n"); break;
             case 1: dbgPrintf(":MIDL\n"); break;
             case 2: dbgPrintf(":LONG\n"); break;
@@ -1993,11 +1993,11 @@ void cpuDebugDraw(B87130_A *arg0, s32 arg1, s32 arg2) {
         case 7:
             dbgPrintf(" YORO :");
             dbgSetColor(0xFF, 0xFF, 0, 0xFF);
-            dbgPrintf("%d\n", o->f2AC);
+            dbgPrintf("%d\n", o->leverTime);
             dbgPrintf(text + 0x628);
             for (i = 0; i < 0x10; i++) {
-                if (e->f24 & 0x40) {
-                    if (e->f0 & 0x2000) {
+                if (e->tableFlags & 0x40) {
+                    if (e->cpuFlags & 0x2000) {
                         dbgSetColor(0xFF, 0, 0, 0xFF);
                     } else {
                         dbgSetColor(0, 0xFF, 0, 0xFF);
@@ -2010,7 +2010,7 @@ void cpuDebugDraw(B87130_A *arg0, s32 arg1, s32 arg2) {
                 if (i != 0 && i % 8 == 0) {
                     dbgPrintf(text + 0x5EC);
                 }
-                dbgPrintf("%2x:", e->f50[i]);
+                dbgPrintf("%2x:", e->leverTable[i]);
             }
             dbgSetColor(0xFF, 0xFF, 0xFF, 0xFF);
             dbgPrintf("\n");
@@ -2020,8 +2020,8 @@ void cpuDebugDraw(B87130_A *arg0, s32 arg1, s32 arg2) {
             dbgSetColor(0xFF, 0xFF, 0, 0xFF);
             dbgPrintf(text + 0x634);
             for (i = 0; i < 0x10; i++) {
-                if (e->f24 & 8) {
-                    if (e->f0 & 0x2000) {
+                if (e->tableFlags & 8) {
+                    if (e->cpuFlags & 0x2000) {
                         dbgSetColor(0xFF, 0, 0, 0xFF);
                     } else {
                         dbgSetColor(0, 0xFF, 0, 0xFF);
@@ -2034,25 +2034,25 @@ void cpuDebugDraw(B87130_A *arg0, s32 arg1, s32 arg2) {
                 if (i != 0 && i % 8 == 0) {
                     dbgPrintf(text + 0x5EC);
                 }
-                dbgPrintf("%2x:", e->f44[i]);
+                dbgPrintf("%2x:", e->ukemiTable[i]);
             }
             dbgSetColor(0xFF, 0xFF, 0xFF, 0xFF);
             dbgPrintf("\n");
             break;
         }
         dbgSetColor(0xFF, 0xFF, 0xFF, 0xFF);
-        if (((cpuDebugFlags & 2) && o->f4 == 0) || ((cpuDebugFlags & 0x200) && o->f4 != 0)) {
-            e->f14 &= ~0x480;
+        if (((cpuDebugFlags & 2) && o->index == 0) || ((cpuDebugFlags & 0x200) && o->index != 0)) {
+            e->keys &= ~0x480;
             dbgPrintf(text + 0x640);
         }
         dbgSetCharSize(12.0f, 12.0f);
         dbgSetPos(0, 0, 1);
     }
     if (pauseState[0] != 0) {
-        if (o->f4 != 0 && !(cpuDebugFlags & 0x10) && (padAll[9] & 0x100) && (padAll[10] & 0x400)) {
+        if (o->index != 0 && !(cpuDebugFlags & 0x10) && (padAll[9] & 0x100) && (padAll[10] & 0x400)) {
             cpuDebugFlags ^= 0x1000;
         }
-        if (o->f4 == 0 && !(cpuDebugFlags & 0x1000) && (padAll[9] & 0x100) && (padAll[10] & 0x200)) {
+        if (o->index == 0 && !(cpuDebugFlags & 0x1000) && (padAll[9] & 0x100) && (padAll[10] & 0x200)) {
             cpuDebugFlags ^= 0x10;
         }
     }
@@ -2122,7 +2122,7 @@ void cpuDebugMenuDraw(DbgMenu *m)
                             } else {
                                 dbgSetColor(0xFF, 0xFF, 0xFF, 0xFF);
                             }
-                        } else if (gameWork.fight->f1C >> 4 == i) {
+                        } else if (gameWork.fight->difficulty >> 4 == i) {
                             dbgSetColor(0xFF, 0xFF, 0, 0xFF);
                         } else {
                             dbgSetColor(0xFF, 0xFF, 0xFF, 0xFF);
@@ -2135,7 +2135,7 @@ void cpuDebugMenuDraw(DbgMenu *m)
                             } else {
                                 dbgSetColor(0xFF, 0xFF, 0xFF, 0xFF);
                             }
-                        } else if (gameWork.fight->f1C >> 4 == i) {
+                        } else if (gameWork.fight->difficulty >> 4 == i) {
                             dbgSetColor(0xFF, 0xFF, 0, 0xFF);
                         } else {
                             dbgSetColor(0xFF, 0xFF, 0xFF, 0xFF);
@@ -2185,7 +2185,7 @@ void cpuDebugMenuDraw(DbgMenu *m)
                         } else {
                             dbgSetColor(0xFF, 0xFF, 0xFF, 0xFF);
                         }
-                    } else if (gameWork.fight->f1C >> 4 == i) {
+                    } else if (gameWork.fight->difficulty >> 4 == i) {
                         dbgSetColor(0xFF, 0xFF, 0, 0xFF);
                     } else {
                         dbgSetColor(0xFF, 0xFF, 0xFF, 0xFF);
@@ -2198,7 +2198,7 @@ void cpuDebugMenuDraw(DbgMenu *m)
                         } else {
                             dbgSetColor(0xFF, 0xFF, 0xFF, 0xFF);
                         }
-                    } else if (gameWork.fight->f1C >> 4 == i) {
+                    } else if (gameWork.fight->difficulty >> 4 == i) {
                         dbgSetColor(0xFF, 0xFF, 0, 0xFF);
                     } else {
                         dbgSetColor(0xFF, 0xFF, 0xFF, 0xFF);
@@ -2453,7 +2453,7 @@ static inline void DbgMenu_update(DbgMenu *m, S836 *e) {
     } else {
         switch (m->page) {
         case 0:
-            m->floats = e->f30;
+            m->floats = e->range;
             padToggleFlagOnPress(&m->flags, 0x100, 2);
             if (m->flags & 2) {
                 m->value = m->floats[m->col];
@@ -2466,7 +2466,7 @@ static inline void DbgMenu_update(DbgMenu *m, S836 *e) {
             }
             break;
         case 1:
-            m->shorts = e->f34;
+            m->shorts = e->waitTable;
             padToggleFlagOnPress(&m->flags, 0x100, 2);
             if (m->flags & 2) {
                 m->value = ((s16 (*)[2])m->shorts)[m->row][m->col];
@@ -2480,31 +2480,31 @@ static inline void DbgMenu_update(DbgMenu *m, S836 *e) {
             }
             break;
         case 2:
-            m->bytes = e->f38;
+            m->bytes = e->reactTable;
             goto edit_bytes;
         case 3:
-            m->bytes = e->f3c;
+            m->bytes = e->guardTable;
             goto edit_bytes;
         case 4:
-            m->bytes = e->f40;
+            m->bytes = e->hguardTable;
             goto edit_bytes;
         case 5:
-            m->bytes = e->f44;
+            m->bytes = e->ukemiTable;
             goto edit_bytes;
         case 6:
-            m->bytes = e->f48;
+            m->bytes = e->escapeTable;
             goto edit_bytes;
         case 7:
-            m->bytes = e->f4c;
+            m->bytes = e->fescapeTable;
             goto edit_bytes;
         case 8:
-            m->bytes = e->f50;
+            m->bytes = e->leverTable;
             goto edit_bytes;
         case 9:
-            m->bytes = e->f54;
+            m->bytes = e->throwTable;
             goto edit_bytes;
         case 10:
-            m->bytes = e->f58;
+            m->bytes = e->ukemiAtkTable;
         edit_bytes:
             padToggleFlagOnPress(&m->flags, 0x100, 2);
             if (m->flags & 2) {
@@ -2530,11 +2530,11 @@ static inline void DbgMenu_update(DbgMenu *m, S836 *e) {
             m->params = e;
             if (padSetFlagOnPress(&m->flags, 0x100, 2) != 0) {
                 switch (m->value) {
-                case 0: e->f0 ^= 0x200; break;
-                case 1: e->f0 ^= 0x20; break;
-                case 2: e->f0 ^= 0x800; break;
-                case 3: e->f0 ^= 0x1000; break;
-                case 4: e->f0 ^= 0x2000; break;
+                case 0: e->cpuFlags ^= 0x200; break;
+                case 1: e->cpuFlags ^= 0x20; break;
+                case 2: e->cpuFlags ^= 0x800; break;
+                case 3: e->cpuFlags ^= 0x1000; break;
+                case 4: e->cpuFlags ^= 0x2000; break;
                 }
                 m->flags &= ~2;
             }
@@ -2542,18 +2542,18 @@ static inline void DbgMenu_update(DbgMenu *m, S836 *e) {
             padClearFlagOnPress(&m->flags, 0x200, 1);
             break;
         case 12:
-            m->shorts = (s16 *)&e->f24;
+            m->shorts = (s16 *)&e->tableFlags;
             if (padSetFlagOnPress(&m->flags, 0x100, 2) != 0) {
                 switch (m->value) {
-                case 0: e->f24 ^= 1; break;
-                case 1: e->f24 ^= 2; break;
-                case 2: e->f24 ^= 4; break;
-                case 3: e->f24 ^= 8; break;
-                case 4: e->f24 ^= 0x10; break;
-                case 5: e->f24 ^= 0x20; break;
-                case 6: e->f24 ^= 0x40; break;
-                case 7: e->f24 ^= 0x80; break;
-                case 8: e->f24 ^= 0x100; break;
+                case 0: e->tableFlags ^= 1; break;
+                case 1: e->tableFlags ^= 2; break;
+                case 2: e->tableFlags ^= 4; break;
+                case 3: e->tableFlags ^= 8; break;
+                case 4: e->tableFlags ^= 0x10; break;
+                case 5: e->tableFlags ^= 0x20; break;
+                case 6: e->tableFlags ^= 0x40; break;
+                case 7: e->tableFlags ^= 0x80; break;
+                case 8: e->tableFlags ^= 0x100; break;
                 }
                 m->flags &= ~2;
             }
@@ -2561,9 +2561,9 @@ static inline void DbgMenu_update(DbgMenu *m, S836 *e) {
             padClearFlagOnPress(&m->flags, 0x200, 1);
             break;
         case 13:
-            m->value = gameWork.fight->f1C;
+            m->value = gameWork.fight->difficulty;
             padAdjustWrapH(&m->value, 1, 0x100);
-            gameWork.fight->f1C = m->value;
+            gameWork.fight->difficulty = m->value;
             padClearFlagOnPress(&m->flags, 0x300, 1);
             break;
         case 14:
@@ -2594,11 +2594,11 @@ s32 cpuDebugMenuRun(B87130_A *arg0) {
     DbgMenu *m = &menu;
     B87130_O *o = arg0->f10->o;
     S836 *e = (S836 *)arg0->f14;
-    s32 side = o->f4;
+    s32 side = o->index;
     s32 x = side * 0x140 + 8;
 
     testMenuInit(m, cpuDebugMenuDraw, x, 0x3C);
-    m->f84 = e->f30;
+    m->range = e->range;
     while (1) {
         DbgMenu_update(m, e);
         frameDraw();
@@ -2617,155 +2617,155 @@ void cpuMakeKeys(B87130_A *arg0, s32 arg1, s32 arg2) {
     extern f64 lbl_80200D38;
     extern f64 lbl_80200D50;
     B87130_O *p = arg0->f10->o;
-    B87130_O *c = p->f38;
+    B87130_O *c = p->enemy;
     B87130_E *e = arg0->f14;
     s32 var;
     s32 cnt;
     s32 cond;
     if (pauseState[0] == 0) {
         if (arg2 != 0) {
-            var = e->f14;
+            var = e->keys;
         } else {
             var = 0;
         }
-        if (!(p->f120 & 0xC0000000)) {
-            if ((c->f36E & 0x1A00) == 0x1A00) {
-                var |= inputMapMirror(c, p, c->f3C->f14) & 3;
+        if (!(p->actionFlags & 0xC0000000)) {
+            if ((c->padHeld & 0x1A00) == 0x1A00) {
+                var |= inputMapMirror(c, p, c->cpu->keys) & 3;
             }
-            if (p->f120 & 0x8000) {
-                if (!(p->f120 & 0x08000000) && (p->f120 & 0x30000) && (e->f4 & 0x40)) {
-                    if (e->f1A & 1) {
+            if (p->actionFlags & 0x8000) {
+                if (!(p->actionFlags & 0x08000000) && (p->actionFlags & 0x30000) && (e->autoFlags & 0x40)) {
+                    if (e->frames & 1) {
                         var = 0x20;
                     }
-                    e->f4 |= 0x20000000;
+                    e->autoFlags |= 0x20000000;
                     goto end;
-                } else if ((e->f4 & 4) && p->f2AC > 0) {
-                    if (e->f0 & 0x4000) {
+                } else if ((e->autoFlags & 4) && p->leverTime > 0) {
+                    if (e->cpuFlags & 0x4000) {
                         var = 0x82;
                     } else {
                         var = 0x88;
                     }
-                    e->f0 ^= 0x4000;
-                    e->f4 |= 0x20000000;
+                    e->cpuFlags ^= 0x4000;
+                    e->autoFlags |= 0x20000000;
                     goto end;
-                } else if (e->f4 & 0x3800) {
-                    cnt = (e->f4 >> 11) & 7;
-                    if (!(c->f120 & 0x20000000) && p->f2B0 == 0x800) {
-                        e->fB++;
+                } else if (e->autoFlags & 0x3800) {
+                    cnt = (e->autoFlags >> 11) & 7;
+                    if (!(c->actionFlags & 0x20000000) && p->throwTime == 0x800) {
+                        e->escapeCount++;
                         if (cnt == 5) {
                             cond = ((lcgNext((LcgObj *)e) & 0xFF) < 0x40) ? 1 : 0;
                         } else {
-                            cond = (cnt <= e->fB) ? 1 : 0;
+                            cond = (cnt <= e->escapeCount) ? 1 : 0;
                         }
                         if (cond != 0) {
-                            e->fB = 0;
+                            e->escapeCount = 0;
                             var = cpuGetInputBits(p);
-                            e->f4 |= 0x20000000;
+                            e->autoFlags |= 0x20000000;
                             goto end;
                         }
                     }
-                    if (p->f120 & 0x100000) {
-                        if (p->f134 & 0x10) {
-                            if (!(e->f4 & 0x40000000)) {
-                                e->fB++;
-                                e->f4 |= 0x40000000;
+                    if (p->actionFlags & 0x100000) {
+                        if (p->effectFlags & 0x10) {
+                            if (!(e->autoFlags & 0x40000000)) {
+                                e->escapeCount++;
+                                e->autoFlags |= 0x40000000;
                                 if (cnt == 5) {
                                     cond = ((lcgNext((LcgObj *)e) & 0xFF) < 0x80) ? 1 : 0;
                                 } else {
-                                    cond = (cnt <= e->fB) ? 1 : 0;
+                                    cond = (cnt <= e->escapeCount) ? 1 : 0;
                                 }
                                 if (cond != 0) {
-                                    e->fB = 0;
+                                    e->escapeCount = 0;
                                     var = 0x30;
-                                    e->f4 |= 0x20000000;
+                                    e->autoFlags |= 0x20000000;
                                     goto end;
                                 }
                             }
-                        } else if (e->f4 & 0x40000000) {
-                            e->f4 &= 0xBFFFFFFF;
+                        } else if (e->autoFlags & 0x40000000) {
+                            e->autoFlags &= 0xBFFFFFFF;
                         }
                     }
-                } else if (e->fB != 0) {
-                    e->fB = 0;
+                } else if (e->escapeCount != 0) {
+                    e->escapeCount = 0;
                 }
             }
-            if ((c->f120 & 0x80000000) && (c->f12C & 0x20000) && c->f270 <= c->f218 * 2 && c->f274 <= 0) {
-                if (p->f11C & 1) {
+            if ((c->actionFlags & 0x80000000) && (c->attackFlags & 0x20000) && c->attackDelay <= c->rate * 2 && c->attackAfter <= 0) {
+                if (p->chrFlags & 1) {
                     var |= 0x80;
                 } else {
                     var |= 0x82;
                 }
             }
         }
-        if (e->f4 & 0xC000) {
-            switch (e->f4 & 0xC000) {
+        if (e->autoFlags & 0xC000) {
+            switch (e->autoFlags & 0xC000) {
             case 0x4000:
-                if (c->f20 == 0) gaugeAdd((u8 *)c, 0x1E0);
+                if (c->form == 0) gaugeAdd((u8 *)c, 0x1E0);
                 break;
             case 0x8000:
-                if (p->f20 == 0) gaugeAdd((u8 *)p, 0x1E0);
+                if (p->form == 0) gaugeAdd((u8 *)p, 0x1E0);
                 break;
             case 0xC000:
-                if (p->f20 == 0) gaugeAdd((u8 *)p, 0x1E0);
-                if (c->f20 == 0) gaugeAdd((u8 *)c, 0x1E0);
+                if (p->form == 0) gaugeAdd((u8 *)p, 0x1E0);
+                if (c->form == 0) gaugeAdd((u8 *)c, 0x1E0);
                 break;
             }
         }
-        if (e->f4 & 8) {
-            if (e->f4 & 0x10000) {
-                if (p->f20 / 16 != 3 && (e->f1A & 1)) {
+        if (e->autoFlags & 8) {
+            if (e->autoFlags & 0x10000) {
+                if (p->form / 16 != 3 && (e->frames & 1)) {
                     var |= 0x2000;
                 }
-            } else if (p->f20 == 0 && gaugeIsReady(p, 0) != 0 && (e->f1A & 1)) {
+            } else if (p->form == 0 && gaugeIsReady(p, 0) != 0 && (e->frames & 1)) {
                 var |= 0x40;
             }
         }
-        if (e->f4 & 0x10) {
-            if (e->f4 & 0x20) {
-                if (!(p->f130 & 0x20000000)) {
-                    p->f130 |= 0x20000000;
+        if (e->autoFlags & 0x10) {
+            if (e->autoFlags & 0x20) {
+                if (!(p->damageFlags & 0x20000000)) {
+                    p->damageFlags |= 0x20000000;
                 }
             } else {
-                if (p->f130 & 0x20000000) {
-                    p->f130 &= 0xDFFFFFFF;
+                if (p->damageFlags & 0x20000000) {
+                    p->damageFlags &= 0xDFFFFFFF;
                 }
-                if (!(p->f130 & 0x10000000)) {
-                    p->f130 |= 0x10000000;
+                if (!(p->damageFlags & 0x10000000)) {
+                    p->damageFlags |= 0x10000000;
                 }
             }
-        } else if (p->f130 & 0x30000000) {
-            p->f130 &= 0xCFFFFFFF;
+        } else if (p->damageFlags & 0x30000000) {
+            p->damageFlags &= 0xCFFFFFFF;
         }
-        if (e->f4 & 0x380) {
-            s32 lvl = (e->f4 >> 7) & 7;
-            if ((p->f124 & 0x40000) && c->f144 >= lvl) {
-                if ((p->f120 & 0x02000000) && (p->f120 & 0x8000) && p->f2A0 <= 0) {
-                    e->f4 |= 0x80000000;
+        if (e->autoFlags & 0x380) {
+            s32 lvl = (e->autoFlags >> 7) & 7;
+            if ((p->stateFlags & 0x40000) && c->hitCount >= lvl) {
+                if ((p->actionFlags & 0x02000000) && (p->actionFlags & 0x8000) && p->ukemiTime <= 0) {
+                    e->autoFlags |= 0x80000000;
                     var |= 0x30;
                 }
             }
-            if ((e->f4 & ((1 << 31) | (1 << 10))) == ((1 << 31) | (1 << 10))) {
-                if (p->f1A8 > lbl_80200D38) {
-                    if (p->f1A8 < lbl_80200D50 && (p->f124 & 0x4000)) {
-                        if (p->f20 != 0) {
+            if ((e->autoFlags & ((1 << 31) | (1 << 10))) == ((1 << 31) | (1 << 10))) {
+                if (p->heightDiff > lbl_80200D38) {
+                    if (p->heightDiff < lbl_80200D50 && (p->stateFlags & 0x4000)) {
+                        if (p->form != 0) {
                             var = cpuKeyTable[lcgNext((LcgObj *)e) & 7];
                         } else {
                             var = cpuKeyTable[lcgNext((LcgObj *)e) & 3];
                         }
                     }
                 } else {
-                    e->f4 &= 0x7FFFFFFF;
+                    e->autoFlags &= 0x7FFFFFFF;
                 }
             }
         }
         var |= 0x400;
-        if (e->f4 & 1) {
+        if (e->autoFlags & 1) {
             var &= ~0x480;
-        } else if ((e->f4 & 2) && !(var & 0x200)) {
+        } else if ((e->autoFlags & 2) && !(var & 0x200)) {
             var &= ~0x80;
         }
 end:
-        e->f14 = var;
-        e->f1A++;
+        e->keys = var;
+        e->frames++;
     }
 }

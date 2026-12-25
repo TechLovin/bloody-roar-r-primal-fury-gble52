@@ -38,7 +38,7 @@ extern f32 PSVECMag(void *);
 extern f32 PSVECMag(void *);
 extern void PSMTXConcat(void *, void *, void *);
 extern f32 PSVECMag(void *);
-typedef struct BtlObj { u8 pad0[0x38]; struct BtlObj *other; u8 pad3C[0xE4]; u32 flags120; u32 flags124; u8 pad128[4]; u32 flags12C; s32 unk130; u8 pad134[0x10]; s16 unk144; s16 unk146; u8 pad148[0x134]; s32 unk27C; } BtlObj;
+typedef struct BtlObj { u8 pad0[0x38]; struct BtlObj *other; u8 pad3C[0xE4]; u32 actionFlags; u32 stateFlags; u8 pad128[4]; u32 attackFlags; s32 damageFlags; u8 pad134[0x10]; s16 hitCount; s16 addedHits; u8 pad148[0x134]; s32 attackPower; } BtlObj;
 extern void fightCamShake(s32, s32);
 extern void *hitMarkCreate(s32, f32 *, f32 *, f32, f32, f32);
 
@@ -82,8 +82,8 @@ typedef struct F7Ent {
 typedef struct F7Set { char pad[0x34]; s32 count; char *tbl; F7Ent *ents; } F7Set;
 typedef struct F7JObj { u8 pad0[0x44]; f32 mtx[12]; } F7JObj;
 typedef struct F7Joint { u8 pad0[0xA8]; F7JObj *jobj; u8 padAC[8]; } F7Joint;
-typedef struct { char pad[0x12C]; u32 f12C; } Unk31AF4A;
-typedef struct { char pad0[0x120]; u32 f120; u32 f124; char pad1[0x8]; u32 f130; char pad2[0x138]; s32 f26C; s32 f270; } Unk31AF4B;
+typedef struct { char pad[0x12C]; u32 attackFlags; } Unk31AF4A;
+typedef struct { char pad0[0x120]; u32 actionFlags; u32 stateFlags; char pad1[0x8]; u32 damageFlags; char pad2[0x138]; s32 attackEnd; s32 attackDelay; } Unk31AF4B;
 s32 taskSendAll(s32 n);
 s32 sndRequest(s32, s32, s32, s32);
 extern char btlHitWork[];
@@ -152,125 +152,125 @@ static inline f32 Btl_Cos(s32 angle) {
 /* The fighter fields that resolving a hit reads and writes. */
 typedef struct Fighter {
     /* 0x000 */ u8 pad0[0x20];
-    /* 0x020 */ u32 flags20;
+    /* 0x020 */ u32 form;
     /* 0x024 */ u8 pad24[0x4C];
-    /* 0x070 */ s32 unk70;
+    /* 0x070 */ s32 damageScale0;
     /* 0x074 */ u8 pad74[0xA8];
-    /* 0x11C */ u32 flags11C;
-    /* 0x120 */ u32 flags120;
-    /* 0x124 */ u32 flags124;
-    /* 0x128 */ u32 flags128;
-    /* 0x12C */ u32 flags12C;
-    /* 0x130 */ u32 flags130;
-    /* 0x134 */ u32 flags134;
+    /* 0x11C */ u32 chrFlags;
+    /* 0x120 */ u32 actionFlags;
+    /* 0x124 */ u32 stateFlags;
+    /* 0x128 */ u32 moveSetFlags;
+    /* 0x12C */ u32 attackFlags;
+    /* 0x130 */ u32 damageFlags;
+    /* 0x134 */ u32 effectFlags;
     /* 0x138 */ u8 pad138[4];
-    /* 0x13C */ s32 unk13C;
-    /* 0x140 */ s32 unk140;
-    /* 0x144 */ s16 unk144;
-    /* 0x146 */ s16 unk146;
+    /* 0x13C */ s32 attackActive;
+    /* 0x140 */ s32 damageActive;
+    /* 0x144 */ s16 hitCount;
+    /* 0x146 */ s16 addedHits;
     /* 0x148 */ F7Set *hitSet;
     /* 0x14C */ u8 pad14C[0x44];
-    /* 0x190 */ s32 unk190;
+    /* 0x190 */ s32 modelAngle;
     /* 0x194 */ u8 pad194[8];
-    /* 0x19C */ s32 unk19C;
+    /* 0x19C */ s32 angleDiff;
     /* 0x1A0 */ u8 pad1A0[4];
-    /* 0x1A4 */ f32 unk1A4;
+    /* 0x1A4 */ f32 enemyDist;
     /* 0x1A8 */ u8 pad1A8[0x14];
-    /* 0x1BC */ f32 unk1BC;
-    /* 0x1C0 */ f32 unk1C0;
+    /* 0x1BC */ f32 speedY;
+    /* 0x1C0 */ f32 accelY;
     /* 0x1C4 */ u8 pad1C4[4];
-    /* 0x1C8 */ f32 unk1C8;
+    /* 0x1C8 */ f32 jumpSpeed;
     /* 0x1CC */ u8 pad1CC[4];
-    /* 0x1D0 */ s32 unk1D0;
-    /* 0x1D4 */ f32 unk1D4;
-    /* 0x1D8 */ f32 unk1D8;
+    /* 0x1D0 */ s32 damageDir;
+    /* 0x1D4 */ f32 damageSpeed;
+    /* 0x1D8 */ f32 damageBrake;
     /* 0x1DC */ u8 pad1DC[0x78];
-    /* 0x254 */ s32 unk254;
+    /* 0x254 */ s32 pendingDamage;
     /* 0x258 */ u8 pad258[0xC];
-    /* 0x264 */ s32 unk264;
+    /* 0x264 */ s32 pendingBeast;
     /* 0x268 */ u8 pad268[0x10];
-    /* 0x278 */ s32 unk278;
-    /* 0x27C */ s32 unk27C;
-    /* 0x280 */ s32 unk280;
-    /* 0x284 */ s32 unk284;
-    /* 0x288 */ s32 unk288;
+    /* 0x278 */ s32 attackDir;
+    /* 0x27C */ s32 attackPower;
+    /* 0x280 */ s32 attackAngle;
+    /* 0x284 */ s32 attackStun;
+    /* 0x288 */ s32 comboDecay;
     /* 0x28C */ u8 pad28C[8];
-    /* 0x294 */ s32 unk294;
-    /* 0x298 */ s32 unk298;
-    /* 0x29C */ s32 unk29C;
-    /* 0x2A0 */ s32 unk2A0;
+    /* 0x294 */ s32 guardTime;
+    /* 0x298 */ s32 downTime;
+    /* 0x29C */ s32 damageTime;
+    /* 0x2A0 */ s32 ukemiTime;
     /* 0x2A4 */ u8 pad2A4[0xCA];
-    /* 0x36E */ u16 unk36E;
+    /* 0x36E */ u16 padHeld;
     /* 0x370 */ u8 pad370[0x4A8];
-    /* 0x818 */ u32 flags818;
-    /* 0x81C */ s32 unk81C;
+    /* 0x818 */ u32 formFlags;
+    /* 0x81C */ s32 weight;
     /* 0x820 */ u8 pad820[4];
-    /* 0x824 */ s32 unk824;
-    /* 0x828 */ s32 unk828;
+    /* 0x824 */ s32 attackScale;
+    /* 0x828 */ s32 damageScale;
 } Fighter;
 
 void hitSpeedUki(Fighter *a, Fighter *b) {
-    s32 angle = __abs(a->unk280);
+    s32 angle = __abs(a->attackAngle);
     angle &= 0xFFFF;
     angle = angle * 6 / 8 + 0x2000;
-    angle = angle * (0x41 - a->unk144) / 64;
-    b->unk1D8 = 0.9375f;
-    b->unk1D4 = 0.0f;
-    b->unk1C0 = -0.048828125f;
-    b->unk1BC = 1.015625 * -sinTable[(((angle + 2) >> 2) + 0x1000) & 0x3FFF];
-    b->unk1C8 = 0.390625 * -sinTable[((angle + 2) >> 2) & 0x3FFF];
-    if ((a->flags20 & 0xF0) && (a->flags12C & 0x480000)) {
-        b->unk1BC = 320.0f * b->unk1BC / 256.0f;
+    angle = angle * (0x41 - a->hitCount) / 64;
+    b->damageBrake = 0.9375f;
+    b->damageSpeed = 0.0f;
+    b->accelY = -0.048828125f;
+    b->speedY = 1.015625 * -sinTable[(((angle + 2) >> 2) + 0x1000) & 0x3FFF];
+    b->jumpSpeed = 0.390625 * -sinTable[((angle + 2) >> 2) & 0x3FFF];
+    if ((a->form & 0xF0) && (a->attackFlags & 0x480000)) {
+        b->speedY = 320.0f * b->speedY / 256.0f;
     }
-    b->unk1BC = (4800.0f * b->unk1BC) / (f32)(b->unk81C + 0xFA0);
-    b->unk1C8 = (4800.0f * b->unk1C8) / (f32)(b->unk81C + 0xFA0);
+    b->speedY = (4800.0f * b->speedY) / (f32)(b->weight + 0xFA0);
+    b->jumpSpeed = (4800.0f * b->jumpSpeed) / (f32)(b->weight + 0xFA0);
 }
 
 void hitSpeedKoro(Fighter *a, Fighter *b) {
     s32 idx;
-    s32 angle = __abs(a->unk280);
+    s32 angle = __abs(a->attackAngle);
     angle &= 0xFFFF;
     idx = angle / 2 + 0x4000;
-    idx = idx * (0x41 - a->unk144) / 64;
-    b->unk1D8 = 0.9375f;
-    b->unk1D4 = 0.0f;
-    b->unk1C0 = -0.048828125f;
+    idx = idx * (0x41 - a->hitCount) / 64;
+    b->damageBrake = 0.9375f;
+    b->damageSpeed = 0.0f;
+    b->accelY = -0.048828125f;
     idx = (idx + 2) >> 2;
-    b->unk1BC = 0.625 * -sinTable[(idx + 0x1000) & 0x3FFF];
-    b->unk1BC = (4800.0f * b->unk1BC) / (f32)(b->unk81C + 0xFA0);
-    b->unk1C8 = 0.0f;
+    b->speedY = 0.625 * -sinTable[(idx + 0x1000) & 0x3FFF];
+    b->speedY = (4800.0f * b->speedY) / (f32)(b->weight + 0xFA0);
+    b->jumpSpeed = 0.0f;
 }
 
 void hitSpeedButt(Fighter *a, Fighter *b) {
-    s32 angle = __abs(a->unk280);
+    s32 angle = __abs(a->attackAngle);
     angle &= 0xFFFF;
     angle /= 4;
     angle += 0x3000;
-    b->unk1D8 = 0.9375f;
-    b->unk1D4 = 0.0f;
-    b->unk1C0 = -0.048828125f;
-    b->unk1BC = 1.25 * -sinTable[(u16)(((angle + 2) >> 2) + 0x1000) & 0x3FFF];
-    b->unk1C8 = 2.5 * -sinTable[(u16)((angle + 2) >> 2) & 0x3FFF];
-    if (a->flags20 & 0xF0) {
-        b->unk1C8 = b->unk1C8 - 2.5;
+    b->damageBrake = 0.9375f;
+    b->damageSpeed = 0.0f;
+    b->accelY = -0.048828125f;
+    b->speedY = 1.25 * -sinTable[(u16)(((angle + 2) >> 2) + 0x1000) & 0x3FFF];
+    b->jumpSpeed = 2.5 * -sinTable[(u16)((angle + 2) >> 2) & 0x3FFF];
+    if (a->form & 0xF0) {
+        b->jumpSpeed = b->jumpSpeed - 2.5;
     }
-    b->unk1BC = (4800.0f * b->unk1BC) / (f32)(b->unk81C + 0xFA0);
-    b->unk1C8 = (4800.0f * b->unk1C8) / (f32)(b->unk81C + 0xFA0);
+    b->speedY = (4800.0f * b->speedY) / (f32)(b->weight + 0xFA0);
+    b->jumpSpeed = (4800.0f * b->jumpSpeed) / (f32)(b->weight + 0xFA0);
 }
 
 void hitSpeedTata(Fighter *a, Fighter *b) {
     u32 idx;
-    s32 angle = __abs(a->unk280);
+    s32 angle = __abs(a->attackAngle);
     angle &= 0xFFFF;
     angle /= 4;
-    b->unk1D8 = 0.9375f;
-    b->unk1D4 = 0.0f;
-    b->unk1C0 = -0.048828125f;
+    b->damageBrake = 0.9375f;
+    b->damageSpeed = 0.0f;
+    b->accelY = -0.048828125f;
     idx = (angle + 2) >> 2;
-    b->unk1BC = 1.25 * -sinTable[(idx + 0x1000) & 0x3FFF];
-    b->unk1C8 = 1.25 * -sinTable[idx & 0x3FFF];
-    b->unk1BC = (4800.0f * b->unk1BC) / (f32)(b->unk81C + 0xFA0);
-    b->unk1C8 = (4800.0f * b->unk1C8) / (f32)(b->unk81C + 0xFA0);
+    b->speedY = 1.25 * -sinTable[(idx + 0x1000) & 0x3FFF];
+    b->jumpSpeed = 1.25 * -sinTable[idx & 0x3FFF];
+    b->speedY = (4800.0f * b->speedY) / (f32)(b->weight + 0xFA0);
+    b->jumpSpeed = (4800.0f * b->jumpSpeed) / (f32)(b->weight + 0xFA0);
 }
 
 s32 hitGetDirection(void *arg0, void *arg1) {
@@ -308,30 +308,30 @@ s32 hitGetDirection(void *arg0, void *arg1) {
 }
 
 s32 hitGetDamageScale(Unk31AF4A *arg0, Unk31AF4B *arg1) {
-    u32 temp_r5 = arg1->f130;
+    u32 temp_r5 = arg1->damageFlags;
     s32 var_r6 = 0x80;
     u32 temp_r3;
-    u32 temp_r7 = arg0->f12C;
-    if ((temp_r5 & 0x20000000) || (!(arg1->f124 & 0x20000000) && (temp_r5 & 0x10000000))) {
+    u32 temp_r7 = arg0->attackFlags;
+    if ((temp_r5 & 0x20000000) || (!(arg1->stateFlags & 0x20000000) && (temp_r5 & 0x10000000))) {
         var_r6 = 0x99;
-        arg1->f130 |= 0x08000000;
+        arg1->damageFlags |= 0x08000000;
     }
-    if (arg1->f120 & 0x80000000) {
-        if (arg1->f270 != 0) {
+    if (arg1->actionFlags & 0x80000000) {
+        if (arg1->attackDelay != 0) {
             var_r6 = (var_r6 * 0x99) / 128;
-            arg1->f130 |= 0x08000000;
-        } else if (arg1->f26C != 0) {
+            arg1->damageFlags |= 0x08000000;
+        } else if (arg1->attackEnd != 0) {
             var_r6 = (var_r6 * 0x99) / 128;
-            arg1->f130 |= 0x08000000;
+            arg1->damageFlags |= 0x08000000;
         } else {
             var_r6 = (var_r6 << 7) / 128;
         }
     }
-    temp_r3 = arg1->f120;
+    temp_r3 = arg1->actionFlags;
     if ((temp_r3 & 0x20) && (temp_r7 & 0x40) && !(temp_r3 & 0x10)) {
         return (var_r6 << 8) / 128;
     }
-    if (arg1->f130 & 2) {
+    if (arg1->damageFlags & 2) {
         return (var_r6 * 0x99) / 128;
     }
     if (temp_r3 & 8) {
@@ -692,12 +692,12 @@ s32 hitApply(Fighter *a, Fighter *b, s32 scale, u32 hit, f32 *hitPos) {
     s32 launch = 0;
     s32 ret;
 
-    if (a->flags818 & 0x4000) {
+    if (a->formFlags & 0x4000) {
         launch = 1;
     }
-    react = b->flags130;
-    attack = a->flags12C;
-    if ((a->flags818 & 0x100000) && (attack & 0x480000)) {
+    react = b->damageFlags;
+    attack = a->attackFlags;
+    if ((a->formFlags & 0x100000) && (attack & 0x480000)) {
         attack &= ~0x400000;
         attack |= 0x80000;
         launch = 1;
@@ -706,32 +706,32 @@ s32 hitApply(Fighter *a, Fighter *b, s32 scale, u32 hit, f32 *hitPos) {
         attack |= 0x200020;
     }
     if ((hit & 0xF) == 4) {
-        a->unk27C = a->unk27C * (3000.0 - a->unk1A4) / 2000.0;
-        if (a->unk27C >= 20) {
+        a->attackPower = a->attackPower * (3000.0 - a->enemyDist) / 2000.0;
+        if (a->attackPower >= 20) {
             attack |= 0x1000000;
         }
     }
-    damage = a->unk27C * scale / 128;
-    power = a->unk284 * scale / 128;
-    if (a->flags818 & 0x800000) {
-        if (a->unk13C == 0 || a->unk13C == -2) {
-            a->unk13C = -2;
+    damage = a->attackPower * scale / 128;
+    power = a->attackStun * scale / 128;
+    if (a->formFlags & 0x800000) {
+        if (a->attackActive == 0 || a->attackActive == -2) {
+            a->attackActive = -2;
         }
-        if (a->unk144 > 0) {
+        if (a->hitCount > 0) {
             damage = damage / 4;
         } else {
             damage = damage * 3 / 4;
         }
     } else {
-        a->unk13C = -1;
+        a->attackActive = -1;
     }
-    if (a->flags818 & 0x1000) {
+    if (a->formFlags & 0x1000) {
         power *= 2;
     }
-    if ((a->flags818 & 0x2000) && (b->flags120 & 0x800)) {
+    if ((a->formFlags & 0x2000) && (b->actionFlags & 0x800)) {
         power *= 2;
     }
-    if (a->flags818 & 0x400000) {
+    if (a->formFlags & 0x400000) {
         if (hitHasJoint(a, 0x10) || hitHasJoint(a, 0x11) || hitHasJoint(a, 0x13) || hitHasJoint(a, 0x14)) {
             damage = damage * 7 / 4;
         }
@@ -745,56 +745,56 @@ s32 hitApply(Fighter *a, Fighter *b, s32 scale, u32 hit, f32 *hitPos) {
     }
     result = 0;
     guard = 0;
-    if (!(attack & 0x4000) && (b->flags124 & 1)) {
+    if (!(attack & 0x4000) && (b->stateFlags & 1)) {
         if (attack & 0x40) {
-            if (b->flags124 & 0x80) {
-                if (!(b->flags124 & 0x40000000)) {
+            if (b->stateFlags & 0x80) {
+                if (!(b->stateFlags & 0x40000000)) {
                     guard = 0x42000000;
                 }
-            } else if (b->flags120 & 0x10) {
+            } else if (b->actionFlags & 0x10) {
                 guard = 0x42000000;
-            } else if (!(b->flags120 & 0x20)) {
-                if ((b->flags120 & 1) && (attack & 0x80)) {
+            } else if (!(b->actionFlags & 0x20)) {
+                if ((b->actionFlags & 1) && (attack & 0x80)) {
                     guard = 0x42000000;
-                } else if ((b->flags120 & 0x800000) && (b->unk36E & 8)) {
+                } else if ((b->actionFlags & 0x800000) && (b->padHeld & 8)) {
                     guard = 0x42000000;
-                    b->flags120 &= ~1;
-                    b->flags120 |= 0x10;
+                    b->actionFlags &= ~1;
+                    b->actionFlags |= 0x10;
                 }
             }
         } else if (attack & 0x80) {
-            if (b->flags124 & 0x80) {
-                if (!(b->flags124 & 0x40000000)) {
+            if (b->stateFlags & 0x80) {
+                if (!(b->stateFlags & 0x40000000)) {
                     guard = 0x42000000;
                 }
-            } else if (!(b->flags120 & 0x20)) {
-                if (b->flags120 & 1) {
+            } else if (!(b->actionFlags & 0x20)) {
+                if (b->actionFlags & 1) {
                     guard = 0x42000000;
-                } else if ((b->flags120 & 0x800000) && !(b->unk36E & 8)) {
+                } else if ((b->actionFlags & 0x800000) && !(b->padHeld & 8)) {
                     guard = 0x42000000;
-                    b->flags120 &= ~0x10;
-                    b->flags120 |= 1;
+                    b->actionFlags &= ~0x10;
+                    b->actionFlags |= 1;
                 }
             }
         } else if (attack & 0x100) {
-            if (b->flags124 & 0x80) {
-                if (!(b->flags124 & 0x40000000)) {
+            if (b->stateFlags & 0x80) {
+                if (!(b->stateFlags & 0x40000000)) {
                     guard = 0x42000000;
                 }
-            } else if (!(b->flags120 & 0x20)) {
-                if (b->flags120 & 1) {
+            } else if (!(b->actionFlags & 0x20)) {
+                if (b->actionFlags & 1) {
                     guard = 0x42000000;
-                } else if ((b->flags120 & 0x800000) && !(b->unk36E & 8)) {
+                } else if ((b->actionFlags & 0x800000) && !(b->padHeld & 8)) {
                     guard = 0x42000000;
-                    b->flags120 &= ~0x10;
-                    b->flags120 |= 1;
+                    b->actionFlags &= ~0x10;
+                    b->actionFlags |= 1;
                 }
             }
         }
-        if ((b->flags124 & 2) && (guard & 0x2000000)) {
+        if ((b->stateFlags & 2) && (guard & 0x2000000)) {
             guard |= 4;
         }
-        if ((b->flags818 & 0x8000) && !(guard & 4)) {
+        if ((b->formFlags & 0x8000) && !(guard & 4)) {
             attack &= ~0x20000;
         }
     }
@@ -808,15 +808,15 @@ s32 hitApply(Fighter *a, Fighter *b, s32 scale, u32 hit, f32 *hitPos) {
         guard &= ~0x42000000;
     }
     if (guard == 0) {
-        if (b->flags124 & 0x20000000) {
-            if (a->unk144 < 0xFF) {
-                a->unk144++;
+        if (b->stateFlags & 0x20000000) {
+            if (a->hitCount < 0xFF) {
+                a->hitCount++;
             }
         } else {
-            a->unk144 = 1;
+            a->hitCount = 1;
         }
-        if (a->unk144 > 1) {
-            s32 decay = a->unk288;
+        if (a->hitCount > 1) {
+            s32 decay = a->comboDecay;
             if (decay > 80) {
                 decay = 80;
             }
@@ -825,21 +825,21 @@ s32 hitApply(Fighter *a, Fighter *b, s32 scale, u32 hit, f32 *hitPos) {
             }
             power = power * (100 - decay) / 100;
             damage = damage * (100 - decay) / 100;
-            a->unk288 += power;
+            a->comboDecay += power;
         } else {
-            a->unk288 = a->unk27C;
+            a->comboDecay = a->attackPower;
         }
-        b->unk1D4 = 0.1 * (100.0f * ((f32)(power * 0x60 + 0x800) / 32768.0f));
+        b->damageSpeed = 0.1 * (100.0f * ((f32)(power * 0x60 + 0x800) / 32768.0f));
         guard = 0x24000000;
-        damage = damage * a->unk824 / 256;
-        if (a->flags818 & 0x10000) {
-            damage = damage * b->unk70 / 256;
+        damage = damage * a->attackScale / 256;
+        if (a->formFlags & 0x10000) {
+            damage = damage * b->damageScale0 / 256;
         } else {
-            damage = damage * b->unk828 / 256;
+            damage = damage * b->damageScale / 256;
         }
-        if ((b->flags124 & 0x20000000) && ((b->flags120 & 0x100) || (react & 0x80000000))) {
+        if ((b->stateFlags & 0x20000000) && ((b->actionFlags & 0x100) || (react & 0x80000000))) {
             damage /= 2;
-        } else if (!(b->flags120 & 0x800) && (b->flags120 & 0x8030000) && !(a->flags12C & 0x1000)) {
+        } else if (!(b->actionFlags & 0x800) && (b->actionFlags & 0x8030000) && !(a->attackFlags & 0x1000)) {
             damage = damage * 3 / 4;
         }
         if (power < 1) {
@@ -849,32 +849,32 @@ s32 hitApply(Fighter *a, Fighter *b, s32 scale, u32 hit, f32 *hitPos) {
             damage = 1;
         }
         fightCamShake(power * 3 / 4, 4);
-        b->unk254 = damage;
-        if (a->flags818 & 0x80000) {
+        b->pendingDamage = damage;
+        if (a->formFlags & 0x80000) {
             lifeDamage((char *)a, damage / 3);
         }
-        b->unk29C = power + 6;
+        b->damageTime = power + 6;
         react &= ~0x70;
-        if (b->unk29C < 16) {
-            b->unk29C = 16;
+        if (b->damageTime < 16) {
+            b->damageTime = 16;
         }
-        b->unk2A0 = (b->unk29C - 5) << 8;
-        if (b->unk29C > 26) {
-            b->unk29C -= 26;
+        b->ukemiTime = (b->damageTime - 5) << 8;
+        if (b->damageTime > 26) {
+            b->damageTime -= 26;
             react |= 0x40;
-        } else if (b->unk29C > 21) {
-            b->unk29C -= 21;
+        } else if (b->damageTime > 21) {
+            b->damageTime -= 21;
             react |= 0x20;
         } else {
-            b->unk29C -= 16;
+            b->damageTime -= 16;
             react |= 0x10;
         }
-        if (!(b->flags120 & 0x800) && (b->flags120 & 0x8030000)) {
+        if (!(b->actionFlags & 0x800) && (b->actionFlags & 0x8030000)) {
             react |= 0x200080;
-        } else if ((b->flags120 & 0x800) || (b->flags124 & 0x40000)) {
+        } else if ((b->actionFlags & 0x800) || (b->stateFlags & 0x40000)) {
             react &= ~0x100000;
             if (attack & 0x80000) {
-                if (b->flags120 & 0x80) {
+                if (b->actionFlags & 0x80) {
                     react |= 0x80880;
                 } else {
                     react |= 0x80180;
@@ -892,9 +892,9 @@ s32 hitApply(Fighter *a, Fighter *b, s32 scale, u32 hit, f32 *hitPos) {
             } else {
                 react |= 0x80880;
             }
-        } else if ((b->flags120 & 0x100) || (react & 0x80000000) || launch != 0) {
-            b->unk1BC = 0.0f;
-            b->unk1C0 = 0.0f;
+        } else if ((b->actionFlags & 0x100) || (react & 0x80000000) || launch != 0) {
+            b->speedY = 0.0f;
+            b->accelY = 0.0f;
             if (attack & 0x80000) {
                 react |= 0x80180;
             } else if (attack & 0x400000) {
@@ -909,8 +909,8 @@ s32 hitApply(Fighter *a, Fighter *b, s32 scale, u32 hit, f32 *hitPos) {
                 react |= 0x80880;
             }
         } else {
-            b->unk1BC = 0.0f;
-            b->unk1C0 = 0.0f;
+            b->speedY = 0.0f;
+            b->accelY = 0.0f;
             if (attack & 0x80000) {
                 if (attack & 0x10000) {
                     if (react & 0x8000000) {
@@ -991,100 +991,100 @@ s32 hitApply(Fighter *a, Fighter *b, s32 scale, u32 hit, f32 *hitPos) {
                 } else {
                     react |= 0x1080;
                 }
-            } else if ((attack & 0x1000) && (b->flags120 & 0x30000) && !(b->flags124 & 0x80)) {
+            } else if ((attack & 0x1000) && (b->actionFlags & 0x30000) && !(b->stateFlags & 0x80)) {
                 react |= 0x200080;
             }
         }
         if (react & 0x100000) {
             react &= ~0x86D80;
         }
-        b->unk1D0 = ((a->unk190 + a->unk19C) << 16) >> 16;
+        b->damageDir = ((a->modelAngle + a->angleDiff) << 16) >> 16;
         if ((react & 0x80080) == 0x80080) {
-            if (a->unk280 == 0) {
-                a->unk280 = 0x4000;
+            if (a->attackAngle == 0) {
+                a->attackAngle = 0x4000;
             } else {
-                b->unk1D0 = ((a->unk190 + a->unk278) << 16) >> 16;
+                b->damageDir = ((a->modelAngle + a->attackDir) << 16) >> 16;
             }
         }
-        if (b->unk298 >= 0) {
+        if (b->downTime >= 0) {
             if (react & 0x200000) {
-                b->unk298 /= 2;
+                b->downTime /= 2;
             } else {
-                b->unk298 += power << 8;
-                if (b->unk298 > 0x12C00) {
-                    b->unk298 = 0x12C00;
+                b->downTime += power << 8;
+                if (b->downTime > 0x12C00) {
+                    b->downTime = 0x12C00;
                 }
             }
         }
-        if (!(a->flags20 & 0xF0) && !(a->flags134 & 0x8000)) {
-            a->unk264 += a->unk27C * 60 / 2;
+        if (!(a->form & 0xF0) && !(a->effectFlags & 0x8000)) {
+            a->pendingBeast += a->attackPower * 60 / 2;
         }
-        if (!(b->flags20 & 0xF0)) {
-            b->unk264 += b->unk254 * 60 / 3;
+        if (!(b->form & 0xF0)) {
+            b->pendingBeast += b->pendingDamage * 60 / 3;
         } else {
-            b->unk264 -= b->unk254 * 120;
+            b->pendingBeast -= b->pendingDamage * 120;
         }
         ret = 3;
         if (react & 0x100000) {
-            hitEffectGuard(b, hitPos, b->unk1D0, a->unk280, power);
+            hitEffectGuard(b, hitPos, b->damageDir, a->attackAngle, power);
         } else {
-            hitEffectCreate(b, hitPos, b->unk1D0, a->unk280, power);
+            hitEffectCreate(b, hitPos, b->damageDir, a->attackAngle, power);
         }
         result |= 8;
     } else {
-        b->unk1D0 = ((a->unk190 + a->unk19C) << 16) >> 16;
-        if (a->unk280 == 0) {
-            a->unk280 = 0x4000;
+        b->damageDir = ((a->modelAngle + a->angleDiff) << 16) >> 16;
+        if (a->attackAngle == 0) {
+            a->attackAngle = 0x4000;
         }
-        if (b->flags124 & 0x40000000) {
-            if (a->unk144 < 0xFF) {
-                a->unk144++;
+        if (b->stateFlags & 0x40000000) {
+            if (a->hitCount < 0xFF) {
+                a->hitCount++;
             }
         } else {
-            a->unk144 = 1;
+            a->hitCount = 1;
         }
-        b->unk1D4 = 0.1 * (100.0f * ((f32)(power * 0x60 + 0x800) / 32768.0f));
+        b->damageSpeed = 0.1 * (100.0f * ((f32)(power * 0x60 + 0x800) / 32768.0f));
         if (attack & 0x20000) {
             fightCamShake(power * 3 / 2, 4);
         }
-        if (a->flags20 & 0xF0) {
-            if (a->flags818 & 0x20000) {
-                b->unk254 = -damage * 5 / 10;
+        if (a->form & 0xF0) {
+            if (a->formFlags & 0x20000) {
+                b->pendingDamage = -damage * 5 / 10;
             } else {
-                b->unk254 = -damage / 10;
+                b->pendingDamage = -damage / 10;
             }
         }
         if (guard & 4) {
-            b->unk294 = power * 4 / 4 + 9;
-            chrRumble(b, 0, b->unk294 / 2 + 5);
-            if (b->unk294 < 13) {
-                b->unk294 = 13;
-            } else if (b->unk294 > 120) {
-                b->unk294 = 120;
+            b->guardTime = power * 4 / 4 + 9;
+            chrRumble(b, 0, b->guardTime / 2 + 5);
+            if (b->guardTime < 13) {
+                b->guardTime = 13;
+            } else if (b->guardTime > 120) {
+                b->guardTime = 120;
             }
-            b->unk294 -= 12;
+            b->guardTime -= 12;
         } else {
-            b->unk294 = power / 2 + 5;
-            chrRumble(b, 0, b->unk294 / 2 + 5);
-            if (b->unk294 < 10) {
-                b->unk294 = 10;
-            } else if (b->unk294 > 24) {
-                b->unk294 = 24;
+            b->guardTime = power / 2 + 5;
+            chrRumble(b, 0, b->guardTime / 2 + 5);
+            if (b->guardTime < 10) {
+                b->guardTime = 10;
+            } else if (b->guardTime > 24) {
+                b->guardTime = 24;
             }
-            b->unk294 -= 2;
+            b->guardTime -= 2;
         }
-        b->unk2A0 = 0;
-        if (!(b->flags20 & 0xF0)) {
-            b->unk264 += a->unk27C * 60 / 8;
+        b->ukemiTime = 0;
+        if (!(b->form & 0xF0)) {
+            b->pendingBeast += a->attackPower * 60 / 8;
         } else {
-            b->unk264 -= a->unk27C * 60 / 8;
+            b->pendingBeast -= a->attackPower * 60 / 8;
         }
-        if (b->flags120 & 0x800) {
-            b->unk1BC = 0.205078125f;
-            b->unk1C0 = -0.068359375f;
-            b->unk1BC = 1000.0f * b->unk1BC / (f32)b->unk81C;
-            if (a->flags20 & 0xF0) {
-                b->unk1BC = 3.0f * b->unk1BC / 2.0f;
+        if (b->actionFlags & 0x800) {
+            b->speedY = 0.205078125f;
+            b->accelY = -0.068359375f;
+            b->speedY = 1000.0f * b->speedY / (f32)b->weight;
+            if (a->form & 0xF0) {
+                b->speedY = 3.0f * b->speedY / 2.0f;
             }
         }
         ret = 2;
@@ -1097,14 +1097,14 @@ s32 hitApply(Fighter *a, Fighter *b, s32 scale, u32 hit, f32 *hitPos) {
             react |= 0x10;
         }
         if (react & 0x80000) {
-            fn_8002AFE0(b, hitPos, b->unk1D0, a->unk280, power);
+            fn_8002AFE0(b, hitPos, b->damageDir, a->attackAngle, power);
         } else {
-            hitEffectSpark(b, hitPos, b->unk1D0, a->unk280, power);
+            hitEffectSpark(b, hitPos, b->damageDir, a->attackAngle, power);
         }
         result |= 0x20;
     }
-    if (0.0f != b->unk1D4) {
-        b->unk1D8 = 0.8125f;
+    if (0.0f != b->damageSpeed) {
+        b->damageBrake = 0.8125f;
     }
     if ((react & 0x100) || ((react & 0x800) && (react & 0x80000))) {
         hitSpeedUki(a, b);
@@ -1115,29 +1115,29 @@ s32 hitApply(Fighter *a, Fighter *b, s32 scale, u32 hit, f32 *hitPos) {
     } else if ((react & 0x4000) && (react & 0x80000)) {
         hitSpeedTata(a, b);
     }
-    if (b->flags11C & 4) {
-        b->unk1D4 *= 0.5f;
-        b->unk1C8 *= 0.5f;
+    if (b->chrFlags & 4) {
+        b->damageSpeed *= 0.5f;
+        b->jumpSpeed *= 0.5f;
     }
-    if (0.0f != b->unk1D4) {
-        if (b->unk1D4 < 0.0f) {
-            b->unk1D4 = 0.0f;
+    if (0.0f != b->damageSpeed) {
+        if (b->damageSpeed < 0.0f) {
+            b->damageSpeed = 0.0f;
         }
-        b->unk1D4 = 500.0f * b->unk1D4 / (f32)b->unk81C;
-        if (b->unk1D4 > 7.5) {
-            b->unk1D4 = 7.5f;
+        b->damageSpeed = 500.0f * b->damageSpeed / (f32)b->weight;
+        if (b->damageSpeed > 7.5) {
+            b->damageSpeed = 7.5f;
         }
     }
     if ((attack & 0x20000000) && (guard & 0x4000000)) {
         react |= 0x8000;
-        b->unk1D4 = 0.0f;
+        b->damageSpeed = 0.0f;
     }
-    if (a->unk280 < -0xB6 && a->unk280 > -0x7F49 && (guard & 0x4000000)) {
-        b->unk1C8 *= -1.0f;
+    if (a->attackAngle < -0xB6 && a->attackAngle > -0x7F49 && (guard & 0x4000000)) {
+        b->jumpSpeed *= -1.0f;
     }
-    b->flags130 = react;
-    b->flags124 = (b->flags124 & ~0x6000000) | guard;
-    a->flags124 |= result;
+    b->damageFlags = react;
+    b->stateFlags = (b->stateFlags & ~0x6000000) | guard;
+    a->stateFlags |= result;
     return ret;
 }
 
@@ -1183,22 +1183,22 @@ extern s32 wallPushRingOut(void *);
 #define U32_(p, o) (*(u32 *)((u8 *)(p) + (o)))
 
 typedef struct BtlObjC {
-    u32 flags0;
+    u32 chrState;
     u8 pad4[0x34];
     struct BtlObjC *other;
     u8 pad3C[0xCC];
-    u8 *unk108;
+    u8 *model;
     u8 pad10C[0x14];
-    u32 flags120;
-    u32 flags124;
+    u32 actionFlags;
+    u32 stateFlags;
     u8 pad128[0xC];
-    u32 flags134;
+    u32 effectFlags;
     u8 pad138[0x6C];
-    f32 unk1A4;
+    f32 enemyDist;
   } BtlObjC;
 
 static inline s32 fn_pairTest(BtlObjC *x, BtlObjC *y) {
-    return (x->flags120 & 0x40000000) && (y->flags120 & 0x100000);
+    return (x->actionFlags & 0x40000000) && (y->actionFlags & 0x100000);
 }
 
 static inline void vec_scale(f32 *dst, f32 *src, f32 scale) {
@@ -1345,17 +1345,17 @@ typedef struct BtlObjD {
     u8 pad0[0x38];
     struct BtlObjD *other;
     u8 pad3C[0xCC];
-    u8 *unk108;
+    u8 *model;
     u8 pad10C[0x14];
-    u32 flags120;
-    u32 flags124;
-    u32 flags128;
+    u32 actionFlags;
+    u32 stateFlags;
+    u32 moveSetFlags;
     u8 pad12C[0x24];
-    u8 *unk150;
+    u8 *bodySet;
     u8 pad154[0x28];
     f32 pos[3];
     u8 pad188[0x694];
-    s32 unk81C;
+    s32 weight;
 } BtlObjD;
 void chrInitHit(void *arg0) {
     f32 stageGetGroundY(M2C_UNK);
@@ -1390,43 +1390,43 @@ s32 hitUpdate(void *arg0_, s32 arg1) {
     BtlObj *arg0 = arg0_;
 
     other = arg0->other;
-    if (arg0->flags120 & 0x10000000) {
-        arg0->flags124 |= 0x40000000;
+    if (arg0->actionFlags & 0x10000000) {
+        arg0->stateFlags |= 0x40000000;
     }
-    if (other->flags120 & 0x10000000) {
-        other->flags124 |= 0x40000000;
+    if (other->actionFlags & 0x10000000) {
+        other->stateFlags |= 0x40000000;
     }
-    if (arg0->flags120 & 0x800000) {
-        arg0->flags124 |= 0x2002;
+    if (arg0->actionFlags & 0x800000) {
+        arg0->stateFlags |= 0x2002;
     }
-    if (other->flags120 & 0x800000) {
-        other->flags124 |= 0x2002;
+    if (other->actionFlags & 0x800000) {
+        other->stateFlags |= 0x2002;
     }
     hitUpdatePositions((u8 *)arg0, 0);
     hitUpdatePositions((u8 *)other, 0);
     var_r27 = hitIsPossible((u8 *)arg0, (u8 *)other);
     var_r26 = hitIsPossible((u8 *)other, (u8 *)arg0);
     if (var_r27 != 0) {
-        other->unk130 = hitGetDirection(arg0, other);
+        other->damageFlags = hitGetDirection(arg0, other);
         var_r29 = hitGetDamageScale((void *)arg0, (void *)other);
-        var_r31 = (arg0->unk27C * var_r29) / 128;
+        var_r31 = (arg0->attackPower * var_r29) / 128;
         var_r27 = hitTest((u8 *)arg0, (u8 *)other, sp20);
     }
     if (var_r26 != 0) {
-        arg0->unk130 = hitGetDirection(other, arg0);
+        arg0->damageFlags = hitGetDirection(other, arg0);
         var_r28 = hitGetDamageScale((void *)other, (void *)arg0);
-        var_r30 = (other->unk27C * var_r28) / 128;
+        var_r30 = (other->attackPower * var_r28) / 128;
         var_r26 = hitTest((u8 *)other, (u8 *)arg0, sp10);
     }
     if (var_r27 != 0 && var_r26 != 0) {
-        if (arg0->flags12C & 0x20000) {
-            if (other->flags12C & 0x20000) {
+        if (arg0->attackFlags & 0x20000) {
+            if (other->attackFlags & 0x20000) {
                 var_r26 = 0;
                 var_r27 = 0;
             } else {
                 var_r26 = 0;
             }
-        } else if (other->flags12C & 0x20000) {
+        } else if (other->attackFlags & 0x20000) {
             var_r27 = 0;
         } else {
             var_r26 = 0;
@@ -1451,33 +1451,33 @@ s32 hitUpdate(void *arg0_, s32 arg1) {
     if (var_r26 != 0) {
         hitApply((void *)other, (void *)arg0, var_r28, var_r26, sp10);
     }
-    if (!(arg0->flags120 & 0x48000)) {
-        if (!(arg0->flags124 & 0x04000000)) {
-            arg0->flags124 &= 0xDFFFFFFF;
+    if (!(arg0->actionFlags & 0x48000)) {
+        if (!(arg0->stateFlags & 0x04000000)) {
+            arg0->stateFlags &= 0xDFFFFFFF;
         }
     }
-    if (!(arg0->flags120 & 0x10000000)) {
-        if (!(arg0->flags124 & 0x02000000)) {
-            arg0->flags124 &= 0xBFFFDFFF;
+    if (!(arg0->actionFlags & 0x10000000)) {
+        if (!(arg0->stateFlags & 0x02000000)) {
+            arg0->stateFlags &= 0xBFFFDFFF;
         }
     }
-    if (!(other->flags120 & 0x48000)) {
-        if (!(other->flags124 & 0x04000000)) {
-            other->flags124 &= 0xDFFFFFFF;
+    if (!(other->actionFlags & 0x48000)) {
+        if (!(other->stateFlags & 0x04000000)) {
+            other->stateFlags &= 0xDFFFFFFF;
         }
     }
-    if (!(other->flags120 & 0x10000000)) {
-        if (!(other->flags124 & 0x02000000)) {
-            other->flags124 &= 0xBFFFDFFF;
+    if (!(other->actionFlags & 0x10000000)) {
+        if (!(other->stateFlags & 0x02000000)) {
+            other->stateFlags &= 0xBFFFDFFF;
         }
     }
-    if (!(arg0->flags124 & 0x60000000)) {
-        other->unk144 = 0;
-        other->unk146 = 0;
+    if (!(arg0->stateFlags & 0x60000000)) {
+        other->hitCount = 0;
+        other->addedHits = 0;
     }
-    if (!(other->flags124 & 0x60000000)) {
-        arg0->unk144 = 0;
-        arg0->unk146 = 0;
+    if (!(other->stateFlags & 0x60000000)) {
+        arg0->hitCount = 0;
+        arg0->addedHits = 0;
     }
     return 1;
 }
@@ -1539,37 +1539,37 @@ void bodyPushApart(void *a_, s32 arg1) {
     if (o == 0) {
         return;
     }
-    a->flags124 &= 0xFF7FFFFF;
-    o->flags124 &= 0xFF7FFFFF;
-    if ((a->flags128 & 0x200000) || (o->flags128 & 0x200000)) {
+    a->stateFlags &= 0xFF7FFFFF;
+    o->stateFlags &= 0xFF7FFFFF;
+    if ((a->moveSetFlags & 0x200000) || (o->moveSetFlags & 0x200000)) {
         return;
     }
-    if ((a->flags128 & 2) || (o->flags128 & 2)) {
+    if ((a->moveSetFlags & 2) || (o->moveSetFlags & 2)) {
         return;
     }
-    if (((a->flags120 & 0x30000) && !(a->flags120 & 0x8000000))
-        || ((o->flags120 & 0x30000) && !(o->flags120 & 0x8000000))) {
-        for (i = 6; i < *(s32 *)(a->unk150 + 0x34); i++) {
-            U32_(*(u8 **)(a->unk150 + 0x3C), i * 0x40) &= ~1;
+    if (((a->actionFlags & 0x30000) && !(a->actionFlags & 0x8000000))
+        || ((o->actionFlags & 0x30000) && !(o->actionFlags & 0x8000000))) {
+        for (i = 6; i < *(s32 *)(a->bodySet + 0x34); i++) {
+            U32_(*(u8 **)(a->bodySet + 0x3C), i * 0x40) &= ~1;
         }
-        for (i = 6; i < *(s32 *)(o->unk150 + 0x34); i++) {
-            U32_(*(u8 **)(o->unk150 + 0x3C), i * 0x40) &= ~1;
+        for (i = 6; i < *(s32 *)(o->bodySet + 0x34); i++) {
+            U32_(*(u8 **)(o->bodySet + 0x3C), i * 0x40) &= ~1;
         }
     } else {
-        U32_(*(u8 **)(a->unk150 + 0x3C), 0x140) |= 1;
-        U32_(*(u8 **)(o->unk150 + 0x3C), 0x140) |= 1;
+        U32_(*(u8 **)(a->bodySet + 0x3C), 0x140) |= 1;
+        U32_(*(u8 **)(o->bodySet + 0x3C), 0x140) |= 1;
     }
     wo = wa = 0.0f;
-    if ((a->flags124 & 0x8000) || (o->flags124 & 0x8000)) {
-        if (a->flags124 & 0x8000) {
+    if ((a->stateFlags & 0x8000) || (o->stateFlags & 0x8000)) {
+        if (a->stateFlags & 0x8000) {
             wa = 1.0f;
         }
-        if (o->flags124 & 0x8000) {
+        if (o->stateFlags & 0x8000) {
             wo = 1.0f;
         }
     } else {
-        wa = a->unk81C;
-        wo = o->unk81C;
+        wa = a->weight;
+        wo = o->weight;
     }
     total = wo + wa;
     dist = bodyFindOverlap(a, 0);
@@ -1577,32 +1577,32 @@ void bodyPushApart(void *a_, s32 arg1) {
         v[0] = a->pos[0] - o->pos[0];
         v[1] = a->pos[1] - o->pos[1];
         v[2] = a->pos[2] - o->pos[2];
-        if (((a->flags120 & 0x80000) || (o->flags120 & 0x80000))
+        if (((a->actionFlags & 0x80000) || (o->actionFlags & 0x80000))
             && (0.0f != v[0] || 0.0f != v[2])) {
             v[1] = 0.0f;
             BtlVec_Normalize((BtlVec *)v);
             pushVec((BtlVec *)u, (BtlVec *)v, dist, wo, total);
             pushVec((BtlVec *)w, (BtlVec *)v, -dist, wa, total);
         } else {
-            v[0] = F32_(*(u8 **)(*(u8 **)(a->unk108 + 0x38) + 0xA8), 0x6C);
+            v[0] = F32_(*(u8 **)(*(u8 **)(a->model + 0x38) + 0xA8), 0x6C);
             v[1] = 0.0f;
-            v[2] = -F32_(*(u8 **)(*(u8 **)(a->unk108 + 0x38) + 0xA8), 0x4C);
-            if (a->flags124 & 0x400000) {
+            v[2] = -F32_(*(u8 **)(*(u8 **)(a->model + 0x38) + 0xA8), 0x4C);
+            if (a->stateFlags & 0x400000) {
                 wo *= -1.0f;
             }
             pushVec((BtlVec *)u, (BtlVec *)v, dist, wo, total);
-            v[0] = F32_(*(u8 **)(*(u8 **)(o->unk108 + 0x38) + 0xA8), 0x6C);
+            v[0] = F32_(*(u8 **)(*(u8 **)(o->model + 0x38) + 0xA8), 0x6C);
             v[1] = 0.0f;
-            v[2] = -F32_(*(u8 **)(*(u8 **)(o->unk108 + 0x38) + 0xA8), 0x4C);
-            if (o->flags124 & 0x400000) {
+            v[2] = -F32_(*(u8 **)(*(u8 **)(o->model + 0x38) + 0xA8), 0x4C);
+            if (o->stateFlags & 0x400000) {
                 wa *= -1.0f;
             }
             pushVec((BtlVec *)w, (BtlVec *)v, dist, wa, total);
         }
-        modelMove(a->unk108, u);
-        modelMove(o->unk108, w);
-        modelShiftJoints((char *)a->unk108);
-        modelShiftJoints((char *)o->unk108);
+        modelMove(a->model, u);
+        modelMove(o->model, w);
+        modelShiftJoints((char *)a->model);
+        modelShiftJoints((char *)o->model);
     }
 }
 
@@ -1886,10 +1886,10 @@ void wallUpdate(void *a_, s32 arg1) {
     BtlObjC *a = a_;
 
     b = a->other;
-    a->flags124 &= ~0x1000000;
-    a->flags134 &= ~7;
-    b->flags124 &= ~0x1000000;
-    b->flags134 &= ~7;
+    a->stateFlags &= ~0x1000000;
+    a->effectFlags &= ~7;
+    b->stateFlags &= ~0x1000000;
+    b->effectFlags &= ~7;
     if (*(u32 *)(*(u8 **)((u8 *)&gameWork + 0x664) + 0x2C) != 0) {
         r31 = 0;
         r30 = 0;
@@ -1899,12 +1899,12 @@ void wallUpdate(void *a_, s32 arg1) {
         v2[0] = 0.0f;
         v2[1] = 0.0f;
         v2[2] = 0.0f;
-        if (a->flags124 & 0x80000) {
+        if (a->stateFlags & 0x80000) {
             wallPushRingOut(a);
         } else {
             r31 = wallPush(a, v1);
         }
-        if (b->flags124 & 0x80000) {
+        if (b->stateFlags & 0x80000) {
             wallPushRingOut(b);
         } else {
             r30 = wallPush(b, v2);
@@ -1914,29 +1914,29 @@ void wallUpdate(void *a_, s32 arg1) {
                 v1[0] += v2[0];
                 v1[1] += v2[1];
                 v1[2] += v2[2];
-                modelMove(a->unk108, v1);
-                modelShiftJoints((char *)a->unk108);
-                modelMove(b->unk108, v1);
-                modelShiftJoints((char *)b->unk108);
+                modelMove(a->model, v1);
+                modelShiftJoints((char *)a->model);
+                modelMove(b->model, v1);
+                modelShiftJoints((char *)b->model);
                 return;
             }
             r3 = 0;
-            if (a->unk1A4 < 20.0) {
+            if (a->enemyDist < 20.0) {
                 if (r31 != 0) {
                     r3 = 1;
-                    if (!(a->flags120 & 0x8000) && !(a->flags124 & 0x800000)) {
+                    if (!(a->actionFlags & 0x8000) && !(a->stateFlags & 0x800000)) {
                         r3 = 0;
                     }
-                    if (r3 != 0 && (a->flags0 & 0x8000) && (b->flags0 & 0x10000)) {
+                    if (r3 != 0 && (a->chrState & 0x8000) && (b->chrState & 0x10000)) {
                         r3 = 0;
                     }
                 }
                 if (r30 != 0) {
                     r3 = 1;
-                    if (!(b->flags120 & 0x8000) && !(b->flags124 & 0x800000)) {
+                    if (!(b->actionFlags & 0x8000) && !(b->stateFlags & 0x800000)) {
                         r3 = 0;
                     }
-                    if (r3 != 0 && (b->flags0 & 0x8000) && (a->flags0 & 0x10000)) {
+                    if (r3 != 0 && (b->chrState & 0x8000) && (a->chrState & 0x10000)) {
                         r3 = 0;
                     }
                 }
@@ -1952,36 +1952,36 @@ void wallUpdate(void *a_, s32 arg1) {
                     v2[1] = 0.0f;
                     v2[2] = 0.0f;
                 }
-                if (a->flags120 & 0x8000) {
-                    modelMove(a->unk108, v1);
-                    modelShiftJoints((char *)a->unk108);
+                if (a->actionFlags & 0x8000) {
+                    modelMove(a->model, v1);
+                    modelShiftJoints((char *)a->model);
                 } else {
                     vec_scale(tmp, v2, 0.75f);
                     tmp[0] += v1[0];
                     tmp[1] += v1[1];
                     tmp[2] += v1[2];
-                    modelMove(a->unk108, tmp);
-                    modelShiftJoints((char *)a->unk108);
+                    modelMove(a->model, tmp);
+                    modelShiftJoints((char *)a->model);
                 }
-                if (b->flags120 & 0x8000) {
-                    modelMove(b->unk108, v2);
-                    modelShiftJoints((char *)b->unk108);
+                if (b->actionFlags & 0x8000) {
+                    modelMove(b->model, v2);
+                    modelShiftJoints((char *)b->model);
                 } else {
                     vec_scale(tmp, v1, 0.75f);
                     tmp[0] += v2[0];
                     tmp[1] += v2[1];
                     tmp[2] += v2[2];
-                    modelMove(b->unk108, tmp);
-                    modelShiftJoints((char *)b->unk108);
+                    modelMove(b->model, tmp);
+                    modelShiftJoints((char *)b->model);
                 }
             } else {
                 if (r31 != 0) {
-                    modelMove(a->unk108, v1);
-                    modelShiftJoints((char *)a->unk108);
+                    modelMove(a->model, v1);
+                    modelShiftJoints((char *)a->model);
                 }
                 if (r30 != 0) {
-                    modelMove(b->unk108, v2);
-                    modelShiftJoints((char *)b->unk108);
+                    modelMove(b->model, v2);
+                    modelShiftJoints((char *)b->model);
                 }
             }
         }

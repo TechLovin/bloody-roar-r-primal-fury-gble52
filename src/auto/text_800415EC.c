@@ -25,10 +25,10 @@ typedef struct CmdState {
 
 typedef struct CmdEntry {
     /* 0x00 */ u32 flags;
-    /* 0x04 */ s16 unk4;
-    /* 0x06 */ s16 unk6;
+    /* 0x04 */ s16 priority;
+    /* 0x06 */ s16 time;
     /* 0x08 */ s16 limit;
-    /* 0x0C */ f32 unkC;
+    /* 0x0C */ f32 dist;
     /* 0x10 */ s32 steps;
 } CmdEntry;
 
@@ -49,37 +49,37 @@ typedef struct CmdOwner {
 
 typedef struct CmdPlayer {
     /* 0x000 */ u8 pad0[0x20];
-    /* 0x020 */ u32 unk20;
+    /* 0x020 */ u32 form;
     /* 0x024 */ u8 pad24[0xC];
-    /* 0x030 */ CmdOwner *unk30;
+    /* 0x030 */ CmdOwner *script;
     /* 0x034 */ u8 pad34[4];
-    /* 0x038 */ struct CmdPlayer *unk38;
+    /* 0x038 */ struct CmdPlayer *enemy;
     /* 0x03C */ u8 pad3C[0xE0];
-    /* 0x11C */ u32 unk11C;
-    /* 0x120 */ u32 unk120;
-    /* 0x124 */ u32 unk124;
+    /* 0x11C */ u32 chrFlags;
+    /* 0x120 */ u32 actionFlags;
+    /* 0x124 */ u32 stateFlags;
     /* 0x128 */ u8 pad128[0x246];
-    /* 0x36E */ u16 unk36E;
-    /* 0x370 */ u16 unk370;
+    /* 0x36E */ u16 padHeld;
+    /* 0x370 */ u16 padPressed;
     /* 0x372 */ u8 pad372[4];
-    /* 0x376 */ u16 unk376;
-    /* 0x378 */ u16 unk378;
-    /* 0x37A */ u16 unk37A;
+    /* 0x376 */ u16 padRecent;
+    /* 0x378 */ u16 padRepeat;
+    /* 0x37A */ u16 padHolding;
     /* 0x37C */ CmdState cmdStates[48];
     /* 0x4FC */ CmdEntry *cmds;
-    /* 0x500 */ u32 unk500;
-    /* 0x504 */ s16 unk504;
-    /* 0x506 */ s16 unk506;
+    /* 0x500 */ u32 spAtkFlags;
+    /* 0x504 */ s16 spAtkPriority;
+    /* 0x506 */ s16 spAtkTime;
     /* 0x508 */ u8 pad508[0x2D0];
-    /* 0x7D8 */ u32 unk7D8;
-    /* 0x7DC */ s16 unk7DC;
-    /* 0x7DE */ s16 unk7DE;
-    /* 0x7E0 */ f32 unk7E0;
-    /* 0x7E4 */ s16 unk7E4;
-    /* 0x7E8 */ u32 unk7E8;
-    /* 0x7EC */ s16 unk7EC;
-    /* 0x7EE */ s16 unk7EE;
-    /* 0x7F0 */ f32 unk7F0;
+    /* 0x7D8 */ u32 throwFlags;
+    /* 0x7DC */ s16 throwPriority;
+    /* 0x7DE */ s16 throwInputTime;
+    /* 0x7E0 */ f32 throwDist;
+    /* 0x7E4 */ s16 throwIndex;
+    /* 0x7E8 */ u32 jpAtkFlags;
+    /* 0x7EC */ s16 jpAtkPriority;
+    /* 0x7EE */ s16 jpAtkTime;
+    /* 0x7F0 */ f32 jpAtkDist;
 } CmdPlayer;
 
 typedef struct CmdGame {
@@ -99,8 +99,8 @@ void spAtkUpdate(CmdPlayer *p, int arg1) {
     s32 offset;
 
     if (e == NULL) return;
-    if (p->unk38 == NULL) return;
-    if (p->unk120 & 0x8000) return;
+    if (p->enemy == NULL) return;
+    if (p->actionFlags & 0x8000) return;
 
     for (i = 0; i < 48; i++, s++, e++) {
         if (e->flags == 0) break;
@@ -109,7 +109,7 @@ void spAtkUpdate(CmdPlayer *p, int arg1) {
         idx = s->step - 1;
         if (idx < 0) idx = 0;
         offset = e->steps + idx * sizeof(CmdStep);
-        vm = &p->unk30->vm;
+        vm = &p->script->vm;
         if (offset == 0) {
             n = NULL;
         } else {
@@ -119,10 +119,10 @@ void spAtkUpdate(CmdPlayer *p, int arg1) {
         case 0:
             s->step = 0;
             if (e->flags & 0x80000) {
-                if (p->unk20 & 0xF0) goto accept;
+                if (p->form & 0xF0) goto accept;
                 continue;
             }
-            if ((e->flags & 0x40) && !(p->unk20 & 0xF0)) {
+            if ((e->flags & 0x40) && !(p->form & 0xF0)) {
                 if (e->flags & 0x80) continue;
                 if (gaugeIsReady(p, 0) == 0) continue;
             }
@@ -130,114 +130,114 @@ void spAtkUpdate(CmdPlayer *p, int arg1) {
             if (e->flags & 0x80) {
                 if ((e->flags & 0x3000) != 0x3000) {
                     if (e->flags & 0x1000) {
-                        if (p->unk38->unk124 & 0x400000) continue;
+                        if (p->enemy->stateFlags & 0x400000) continue;
                         if (e->flags & 0x200000) {
-                            if ((e->flags & 0x200) && !(p->unk38->unk120 & 1)) continue;
-                            if ((e->flags & 0x400) && !(p->unk38->unk120 & 0x30)) continue;
+                            if ((e->flags & 0x200) && !(p->enemy->actionFlags & 1)) continue;
+                            if ((e->flags & 0x400) && !(p->enemy->actionFlags & 0x30)) continue;
                         }
                     }
                     if (e->flags & 0x2000) {
-                        if (!(p->unk38->unk124 & 0x400000)) continue;
+                        if (!(p->enemy->stateFlags & 0x400000)) continue;
                         if (e->flags & 0x200000) {
-                            if ((e->flags & 0x200) && !(p->unk38->unk120 & 1)) continue;
-                            if ((e->flags & 0x400) && !(p->unk38->unk120 & 0x30)) continue;
+                            if ((e->flags & 0x200) && !(p->enemy->actionFlags & 1)) continue;
+                            if ((e->flags & 0x400) && !(p->enemy->actionFlags & 0x30)) continue;
                         }
                     }
                 }
-                if (p->unk120 & 0x800) continue;
-                if (p->unk7D8 & 0x8000) continue;
-                if (p->unk7E4 >= i) continue;
-                p->unk7D8 = e->flags;
-                p->unk7DC = e->unk4;
-                p->unk7DE = e->unk6;
-                p->unk7E0 = 0.1 * e->unkC;
-                p->unk7E4 = i;
+                if (p->actionFlags & 0x800) continue;
+                if (p->throwFlags & 0x8000) continue;
+                if (p->throwIndex >= i) continue;
+                p->throwFlags = e->flags;
+                p->throwPriority = e->priority;
+                p->throwInputTime = e->time;
+                p->throwDist = 0.1 * e->dist;
+                p->throwIndex = i;
             } else if (e->flags & 0x100) {
-                if (!(p->unk120 & 0x800)) continue;
-                if (p->unk7D8 & 0x8000) continue;
-                if (p->unk7E4 >= i) continue;
-                p->unk7D8 = e->flags;
-                p->unk7DC = e->unk4;
-                p->unk7DE = e->unk6;
-                p->unk7E0 = 0.1 * e->unkC;
-                p->unk7E4 = i;
+                if (!(p->actionFlags & 0x800)) continue;
+                if (p->throwFlags & 0x8000) continue;
+                if (p->throwIndex >= i) continue;
+                p->throwFlags = e->flags;
+                p->throwPriority = e->priority;
+                p->throwInputTime = e->time;
+                p->throwDist = 0.1 * e->dist;
+                p->throwIndex = i;
             } else if (e->flags & 0x10000) {
-                if (!(p->unk120 & 0x1000)) continue;
+                if (!(p->actionFlags & 0x1000)) continue;
                 if (e->flags & 0x20000) {
-                    if (p->unk120 & 0x2800) continue;
-                    if (p->unk7EC >= e->unk4) continue;
-                    p->unk7E8 = e->flags;
-                    p->unk7EC = e->unk4;
-                    p->unk7EE = e->unk6;
-                    p->unk7F0 = 0.1 * -e->unkC;
-                    if (p->unk11C & 0x20) {
-                        p->unk7F0 *= 0.5f;
-                    } else if (p->unk11C & 0x40) {
-                        p->unk7F0 = 7.0f * p->unk7F0 / 8.0f;
+                    if (p->actionFlags & 0x2800) continue;
+                    if (p->jpAtkPriority >= e->priority) continue;
+                    p->jpAtkFlags = e->flags;
+                    p->jpAtkPriority = e->priority;
+                    p->jpAtkTime = e->time;
+                    p->jpAtkDist = 0.1 * -e->dist;
+                    if (p->chrFlags & 0x20) {
+                        p->jpAtkDist *= 0.5f;
+                    } else if (p->chrFlags & 0x40) {
+                        p->jpAtkDist = 7.0f * p->jpAtkDist / 8.0f;
                     }
                 } else if (e->flags & 0x40000) {
-                    if (!(p->unk120 & 0x2000)) continue;
-                    if (p->unk120 & 0x80000010) continue;
-                    if (p->unk7EC >= e->unk4) continue;
-                    p->unk7E8 = e->flags;
-                    p->unk7EC = e->unk4;
-                    p->unk7EE = e->unk6;
-                    p->unk7F0 = 0.1 * -e->unkC;
-                    if (p->unk11C & 0x20) {
-                        p->unk7F0 *= 0.5f;
-                    } else if (p->unk11C & 0x40) {
-                        p->unk7F0 = 7.0f * p->unk7F0 / 8.0f;
+                    if (!(p->actionFlags & 0x2000)) continue;
+                    if (p->actionFlags & 0x80000010) continue;
+                    if (p->jpAtkPriority >= e->priority) continue;
+                    p->jpAtkFlags = e->flags;
+                    p->jpAtkPriority = e->priority;
+                    p->jpAtkTime = e->time;
+                    p->jpAtkDist = 0.1 * -e->dist;
+                    if (p->chrFlags & 0x20) {
+                        p->jpAtkDist *= 0.5f;
+                    } else if (p->chrFlags & 0x40) {
+                        p->jpAtkDist = 7.0f * p->jpAtkDist / 8.0f;
                     }
                 } else {
-                    if (!(p->unk120 & 0x800)) continue;
-                    if (p->unk7EC >= e->unk4) continue;
-                    p->unk7E8 = e->flags;
-                    p->unk7EC = e->unk4;
-                    p->unk7EE = e->unk6;
-                    p->unk7F0 = 0.1 * -e->unkC;
-                    if (p->unk11C & 0x20) {
-                        p->unk7F0 *= 0.5f;
-                    } else if (p->unk11C & 0x40) {
-                        p->unk7F0 = 7.0f * p->unk7F0 / 8.0f;
+                    if (!(p->actionFlags & 0x800)) continue;
+                    if (p->jpAtkPriority >= e->priority) continue;
+                    p->jpAtkFlags = e->flags;
+                    p->jpAtkPriority = e->priority;
+                    p->jpAtkTime = e->time;
+                    p->jpAtkDist = 0.1 * -e->dist;
+                    if (p->chrFlags & 0x20) {
+                        p->jpAtkDist *= 0.5f;
+                    } else if (p->chrFlags & 0x40) {
+                        p->jpAtkDist = 7.0f * p->jpAtkDist / 8.0f;
                     }
                 }
             } else {
-                if (p->unk504 >= e->unk4) continue;
-                p->unk500 = e->flags;
-                p->unk504 = e->unk4;
-                p->unk506 = e->unk6;
+                if (p->spAtkPriority >= e->priority) continue;
+                p->spAtkFlags = e->flags;
+                p->spAtkPriority = e->priority;
+                p->spAtkTime = e->time;
             }
             continue;
         case 1:
-            inp = p->unk36E;
+            inp = p->padHeld;
             break;
         case 2:
-            inp = p->unk370;
+            inp = p->padPressed;
             break;
         case 3:
-            inp = p->unk376;
+            inp = p->padRecent;
             break;
         case 4:
-            inp = p->unk37A;
+            inp = p->padHolding;
             break;
         case 5:
-            inp = p->unk378;
+            inp = p->padRepeat;
             break;
         case 6:
-            inp = (p->unk36E & 0xF) | (p->unk370 & 0x270);
+            inp = (p->padHeld & 0xF) | (p->padPressed & 0x270);
             break;
         case 7:
-            inp = (p->unk36E & 0xF) | (p->unk370 & 0x270);
+            inp = (p->padHeld & 0xF) | (p->padPressed & 0x270);
             if (inp & 0x200) break;
             goto fail;
         case 8:
-            inp = (p->unk36E & 0xF) | (p->unk376 & 0x270);
+            inp = (p->padHeld & 0xF) | (p->padRecent & 0x270);
             break;
         case 9:
-            inp = (p->unk36E & 0x4F) | (p->unk370 & 0x230);
+            inp = (p->padHeld & 0x4F) | (p->padPressed & 0x230);
             break;
         }
-        if (!(p->unk20 & 0xF0) && gaugeIsReady(p, 0) == 0) {
+        if (!(p->form & 0xF0) && gaugeIsReady(p, 0) == 0) {
             inp &= ~0x40;
         }
         if (n->value == (inp & n->mask)) {

@@ -4,14 +4,14 @@
 extern f32 PSVECMag(void *);
 extern f32 PSVECMag(void *);
 extern f32 PSVECMag(void *);
-typedef struct Fn3999CTgt { char pad0[0x120]; s32 f120; char pad124[0x4]; s32 f128; } Fn3999CTgt;
+typedef struct Fn3999CTgt { char pad0[0x120]; s32 actionFlags; char pad124[0x4]; s32 moveSetFlags; } Fn3999CTgt;
 typedef struct Fn3999CInfo { char pad0[0x30]; f32 f30; } Fn3999CInfo;
 typedef struct Fn3999CMid { char pad0[0x38]; Fn3999CInfo *f38; } Fn3999CMid;
 typedef struct Fn3999C {
-    char pad0[0x38]; Fn3999CTgt *f38; char pad3C[0xCC];
-    Fn3999CMid *f108; char pad10C[0x18]; s32 f124; s32 f128; char pad12C[0x70];
-    s32 f19C; char pad1A0[0xC]; s32 f1AC; char pad1B0[0x2C]; s32 f1DC; char pad1E0[8];
-    s32 f1E8; char pad1EC[0x20]; s32 f20C; char pad210[8]; s32 f218;
+    char pad0[0x38]; Fn3999CTgt *enemy; char pad3C[0xCC];
+    Fn3999CMid *model; char pad10C[0x18]; s32 stateFlags; s32 moveSetFlags; char pad12C[0x70];
+    s32 angleDiff; char pad1A0[0xC]; s32 moveFlags; char pad1B0[0x2C]; s32 turnDir; char pad1E0[8];
+    s32 turnTime; char pad1EC[0x20]; s32 turnDelta; char pad210[8]; s32 rate;
 } Fn3999C;
 extern f32 PSVECMag(void *);
 extern f32 PSVECDistance(f32 *, f32 *);
@@ -71,9 +71,9 @@ typedef struct F3A254Sub { char pad[0x2C4]; char *unk2C4; } F3A254Sub;
 typedef struct F3A254Obj {
     char pad0[0x38]; F3A254Sub *unk38; char pad3C[0x6C]; f32 a8; char padAC[0xC]; f32 b8; char padBC[0xC]; f32 c8;
 } F3A254Obj;
-typedef struct F3A254Peer { char pad[0x108]; F3A254Obj *unk108; } F3A254Peer;
+typedef struct F3A254Peer { char pad[0x108]; F3A254Obj *model; } F3A254Peer;
 typedef struct F3A254 {
-    char pad0[0x38]; F3A254Peer *unk38; char pad3C[0xCC]; F3A254Obj *unk108; char pad10C[0x28]; s32 unk134;
+    char pad0[0x38]; F3A254Peer *enemy; char pad3C[0xCC]; F3A254Obj *model; char pad10C[0x28]; s32 effectFlags;
 } F3A254;
 void moveApply(s32 arg0) {
     modelMove(*(void **)(arg0 + 0x108), (f32 *)(arg0 + 0x1EC));
@@ -268,44 +268,44 @@ void moveUpdateTurn(void *arg0, s32 arg1) {
     s32 lim;
     Fn3999CTgt *obj;
 
-    ang = p->f19C;
-    p->f124 &= 0xFFAFFBFF;
+    ang = p->angleDiff;
+    p->stateFlags &= 0xFFAFFBFF;
     out = 0;
     if (__abs(ang) > 0x4000) {
-        p->f124 |= 0x400000;
+        p->stateFlags |= 0x400000;
     }
-    ang = ((p->f19C - (s32) (182.04445f * p->f108->f38->f30)) << 16) >> 16;
+    ang = ((p->angleDiff - (s32) (182.04445f * p->model->f38->f30)) << 16) >> 16;
     if (__abs(ang) > 0x3555) {
-        p->f124 |= 0x400;
+        p->stateFlags |= 0x400;
     }
     if (__abs(ang) > 0x5555) {
-        p->f124 |= 0x100000;
+        p->stateFlags |= 0x100000;
     }
-    obj = p->f38;
+    obj = p->enemy;
     if (obj != NULL) {
-        if (!(obj->f128 & 0x04000000)) {
-            if (p->f124 & 0x20000) {
-                lim = (p->f218 * 0xB60) / 256;
-                if (p->f124 & 0x08000000) {
-                    if (__abs(ang) > p->f1DC || (p->f1AC & 4)) {
+        if (!(obj->moveSetFlags & 0x04000000)) {
+            if (p->stateFlags & 0x20000) {
+                lim = (p->rate * 0xB60) / 256;
+                if (p->stateFlags & 0x08000000) {
+                    if (__abs(ang) > p->turnDir || (p->moveFlags & 4)) {
                         ang = ((ang - 0x8000) << 16) >> 16;
                         out = (ang < -lim) ? -lim : ((ang > lim) ? lim : ang);
                     }
                 } else {
-                    if (__abs(ang) < p->f1DC || (p->f1AC & 4)) {
+                    if (__abs(ang) < p->turnDir || (p->moveFlags & 4)) {
                         out = clampAngle(ang, lim);
                     }
                 }
-            } else if (p->f128 & 0x02000000) {
-                lim = (p->f218 * 0x222) / 256;
+            } else if (p->moveSetFlags & 0x02000000) {
+                lim = (p->rate * 0x222) / 256;
                 if (__abs(ang) <= 0x2AAA) {
                     out = (ang < -lim) ? -lim : ((ang > lim) ? lim : ang);
                 } else if (__abs(ang) >= 0x5555) {
                     ang = ((ang - 0x8000) << 16) >> 16;
                     out = (ang < -lim) ? -lim : ((ang > lim) ? lim : ang);
                 }
-            } else if ((p->f128 & 0x08000000) && (obj->f120 & 0x02000000)) {
-                lim = (p->f218 * 0x5B0) / 256;
+            } else if ((p->moveSetFlags & 0x08000000) && (obj->actionFlags & 0x02000000)) {
+                lim = (p->rate * 0x5B0) / 256;
                 if (__abs(ang) <= 0x2AAA) {
                     out = (ang < -lim) ? -lim : ((ang > lim) ? lim : ang);
                 } else if (__abs(ang) >= 0x5555) {
@@ -314,16 +314,16 @@ void moveUpdateTurn(void *arg0, s32 arg1) {
                 }
             }
         }
-        if (p->f1E8 != 0) {
-            p->f1E8 -= p->f218;
-            if (p->f1E8 <= 0) {
-                p->f1E8 = 0;
-                p->f124 &= ~0x20000;
+        if (p->turnTime != 0) {
+            p->turnTime -= p->rate;
+            if (p->turnTime <= 0) {
+                p->turnTime = 0;
+                p->stateFlags &= ~0x20000;
             }
         }
         if (out != 0) {
-            p->f20C = out;
-            p->f1AC |= 2;
+            p->turnDelta = out;
+            p->moveFlags |= 2;
         }
     }
 }
@@ -468,23 +468,23 @@ void moveSnapToEnemy(F3A254 *arg0) {
     f32 t[3];
     F3A254Tbl *p;
     s32 f;
-    if (arg0->unk134 & 0x60000) {
-        arg0->unk134 &= 0xFFFDFFFF;
-        v[0] = arg0->unk38->unk108->c8 - arg0->unk108->c8;
-        v[1] = arg0->unk38->unk108->a8 - arg0->unk108->a8;
-        v[2] = arg0->unk38->unk108->b8 - arg0->unk108->b8;
-        modelMove(arg0->unk108, v);
-        modelShiftJoints((char *)arg0->unk108);
+    if (arg0->effectFlags & 0x60000) {
+        arg0->effectFlags &= 0xFFFDFFFF;
+        v[0] = arg0->enemy->model->c8 - arg0->model->c8;
+        v[1] = arg0->enemy->model->a8 - arg0->model->a8;
+        v[2] = arg0->enemy->model->b8 - arg0->model->b8;
+        modelMove(arg0->model, v);
+        modelShiftJoints((char *)arg0->model);
     }
-    f = arg0->unk134;
+    f = arg0->effectFlags;
     if (f & 0x80) {
-        p = (F3A254Tbl *)(arg0->unk38->unk108->unk38->unk2C4 + 0x44);
-        arg0->unk134 = f & 0xFFFFFF7F;
-        w[0] = p->c - arg0->unk108->c8;
-        w[2] = p->x2c - arg0->unk108->b8;
+        p = (F3A254Tbl *)(arg0->enemy->model->unk38->unk2C4 + 0x44);
+        arg0->effectFlags = f & 0xFFFFFF7F;
+        w[0] = p->c - arg0->model->c8;
+        w[2] = p->x2c - arg0->model->b8;
         w[1] = 0.0f;
-        modelMove(arg0->unk108, w);
-        modelShiftJoints((char *)arg0->unk108);
+        modelMove(arg0->model, w);
+        modelShiftJoints((char *)arg0->model);
     }
 }
 

@@ -7,7 +7,7 @@ extern u32 HSD_Rand();
 
 extern void *memcpy(void *, const void *, unsigned long);
 extern void *memcpy(void *, const void *, u32);
-typedef struct S1FCFC { u8 pad0[0x120]; u32 unk120; u32 unk124; u8 pad128[0xC]; u32 unk134; u8 pad138[0xE0]; s32 unk218; u8 pad21C[0x7C]; s32 unk298; u8 pad29C[0xD2]; u16 unk36E; u16 unk370; u16 pad372; u16 pad374; u16 unk376; } S1FCFC;
+typedef struct S1FCFC { u8 pad0[0x120]; u32 actionFlags; u32 stateFlags; u8 pad128[0xC]; u32 effectFlags; u8 pad138[0xE0]; s32 rate; u8 pad21C[0x7C]; s32 downTime; u8 pad29C[0xD2]; u16 padHeld; u16 padPressed; u16 pad372; u16 pad374; u16 padRecent; } S1FCFC;
 extern s32 chrNextAction, chrNextCommand, lbl_801FF520;
 void chrSetForm(void *, s32);
 void chrClearThrow(void *);
@@ -782,29 +782,29 @@ s32 chrChooseUki(u8 *p, s32 arg1) {
 
 s32 chrChooseGetUp(S1FCFC *arg0, s32 arg1) {
     s32 var_r5;
-    if (arg0->unk120 & 0x08000000) {
+    if (arg0->actionFlags & 0x08000000) {
         return chrNextAction;
     }
-    arg0->unk124 |= 0x8000;
-    if (arg0->unk298 > 0) {
-        arg0->unk298 = arg0->unk298 - arg0->unk218;
-        if (arg0->unk298 < 0) {
-            arg0->unk298 = 0;
+    arg0->stateFlags |= 0x8000;
+    if (arg0->downTime > 0) {
+        arg0->downTime = arg0->downTime - arg0->rate;
+        if (arg0->downTime < 0) {
+            arg0->downTime = 0;
         }
-        if (arg0->unk370 & 0x7F) {
-            if (arg0->unk298 != 0) {
-                arg0->unk298 = arg0->unk298 - arg0->unk218;
+        if (arg0->padPressed & 0x7F) {
+            if (arg0->downTime != 0) {
+                arg0->downTime = arg0->downTime - arg0->rate;
             }
-            if (arg0->unk298 < 0) {
-                arg0->unk298 = 0;
+            if (arg0->downTime < 0) {
+                arg0->downTime = 0;
             }
         }
-        if ((arg0->unk298 < 0xF00) && (arg0->unk376 & 0x20)) {
-            arg0->unk134 |= 0x10000;
+        if ((arg0->downTime < 0xF00) && (arg0->padRecent & 0x20)) {
+            arg0->effectFlags |= 0x10000;
         }
-    } else if (arg0->unk298 == 0) {
+    } else if (arg0->downTime == 0) {
         var_r5 = lbl_801FF520;
-        if (arg0->unk36E & 0x100) {
+        if (arg0->padHeld & 0x100) {
             var_r5 = lbl_801FF520 & ~0xC;
             if (lbl_801FF520 & 4) {
                 var_r5 |= 8;
@@ -813,8 +813,8 @@ s32 chrChooseGetUp(S1FCFC *arg0, s32 arg1) {
                 var_r5 |= 4;
             }
         }
-        if (arg0->unk120 & 0x20000) {
-            if (arg0->unk134 & 0x10000) {
+        if (arg0->actionFlags & 0x20000) {
+            if (arg0->effectFlags & 0x10000) {
                 chrNextCommand = 0x1E;
             } else {
                 switch (var_r5) {
@@ -825,7 +825,7 @@ s32 chrChooseGetUp(S1FCFC *arg0, s32 arg1) {
                 default: chrNextAction = 0x71; break;
                 }
             }
-        } else if (arg0->unk134 & 0x10000) {
+        } else if (arg0->effectFlags & 0x10000) {
             chrNextCommand = 0x1F;
         } else {
             switch (var_r5) {
@@ -2004,38 +2004,38 @@ typedef struct CmdOwner {
 
 typedef struct CmdObj {
     u8 pad0[0x20];
-    u32 unk20;
+    u32 form;
     u8 pad24[0xC];
-    CmdOwner *unk30;
+    CmdOwner *script;
     u8 pad34[0xEC];
-    u32 unk120;
-    u32 unk124;
-    u32 unk128;
+    u32 actionFlags;
+    u32 stateFlags;
+    u32 moveSetFlags;
     u8 pad12C[8];
-    u32 unk134;
+    u32 effectFlags;
     u8 pad138[0xF8];
-    s32 unk230;
+    s32 attack;
     u8 pad234[0x40];
-    s32 unk274;
+    s32 attackAfter;
     u8 pad278[4];
-    s32 unk27C;
+    s32 attackPower;
     u8 pad280[0xEE];
-    u16 unk36E;
-    u16 unk370;
+    u16 padHeld;
+    u16 padPressed;
     u8 pad372[4];
-    u16 unk376;
-    u16 unk378;
-    u16 unk37A;
+    u16 padRecent;
+    u16 padRepeat;
+    u16 padHolding;
     u8 pad37C[0x18C];
     CmdState cmd[64];
-    u32 *script;
+    u32 *cmdScript;
     u8 pad78C[4];
-    s16 unk790;
+    s16 comboPower;
     s16 history[16];
     s16 values[16];
-    s16 unk7D2;
-    s16 unk7D4;
-    s16 unk7D6;
+    s16 comboStep;
+    s16 comboCount;
+    s16 bufferedStep;
 } CmdObj;
 
 
@@ -2060,26 +2060,26 @@ void cmdUpdate(void *arg0, int arg1) {
     st = obj->cmd;
     best = -1;
     value = 0;
-    script = obj->script;
+    script = obj->cmdScript;
     clear = 0;
-    if (script != NULL && !(obj->unk128 & 0x40000)) {
-        if (!(obj->unk124 & 0x40) && obj->unk7D6 < 0) {
-            obj->unk790 = 0;
-            obj->unk7D2 = 0;
-            obj->unk7D4 = 0;
+    if (script != NULL && !(obj->moveSetFlags & 0x40000)) {
+        if (!(obj->stateFlags & 0x40) && obj->bufferedStep < 0) {
+            obj->comboPower = 0;
+            obj->comboStep = 0;
+            obj->comboCount = 0;
         }
-        obj->unk134 &= ~0x03000000;
-        input = obj->unk230;
-        if (obj->unk7D6 >= 0) {
-            obj->unk134 |= 0x01000000;
-            input = obj->history[obj->unk7D6];
+        obj->effectFlags &= ~0x03000000;
+        input = obj->attack;
+        if (obj->bufferedStep >= 0) {
+            obj->effectFlags |= 0x01000000;
+            input = obj->history[obj->bufferedStep];
         }
         cur = input;
         for (i = 0; i < 64; i++) {
             if (*script == 0) {
                 break;
             }
-            vm = &obj->unk30->vm;
+            vm = &obj->script->vm;
             if (*script == 0) {
                 p = NULL;
             } else {
@@ -2092,7 +2092,7 @@ void cmdUpdate(void *arg0, int arg1) {
                 clear = 1;
                 break;
             case 1:
-                if (obj->unk120 & 0x80000000) {
+                if (obj->actionFlags & 0x80000000) {
                     v = p[st->pos + 1];
                     if (v & 0x4000) {
                         n = (v & 0xFFF) + 1;
@@ -2103,7 +2103,7 @@ void cmdUpdate(void *arg0, int arg1) {
                     }
                     for (; k < n; k++) {
                         v = p[st->pos + 1 + k];
-                        if ((!(v & 0x1000) || (obj->unk7D2 == obj->unk7D4 && !(obj->unk124 & 0x40))) &&
+                        if ((!(v & 0x1000) || (obj->comboStep == obj->comboCount && !(obj->stateFlags & 0x40))) &&
                             cur == (v & 0xFFF)) {
                             st->input = v;
                             st->limit = -1;
@@ -2117,17 +2117,17 @@ void cmdUpdate(void *arg0, int arg1) {
                 st->pos = 0;
                 break;
             case 2:
-                if (obj->unk120 & 0x80000000) {
+                if (obj->actionFlags & 0x80000000) {
                     if ((st->input & 0xFFF) != cur) {
                         st->pos = 0;
                         break;
                     }
                     if (st->input & 0x1000) {
-                        if (obj->unk7D2 != obj->unk7D4) {
+                        if (obj->comboStep != obj->comboCount) {
                             st->pos = 0;
                             break;
                         }
-                        if (obj->unk124 & 0x40) {
+                        if (obj->stateFlags & 0x40) {
                             st->pos = 0;
                             break;
                         }
@@ -2136,44 +2136,44 @@ void cmdUpdate(void *arg0, int arg1) {
                     st->pos = 0;
                     break;
                 }
-                if (st->limit >= 0 && obj->unk7D6 < 0 && st->limit < obj->unk274) {
+                if (st->limit >= 0 && obj->bufferedStep < 0 && st->limit < obj->attackAfter) {
                     break;
                 }
-                obj->unk134 |= 0x02000000;
+                obj->effectFlags |= 0x02000000;
                 switch (p[st->pos + 2]) {
                 case 0:
                 case 1:
-                    mask = obj->unk36E;
+                    mask = obj->padHeld;
                     break;
                 case 2:
-                    mask = obj->unk370;
+                    mask = obj->padPressed;
                     break;
                 case 3:
-                    mask = obj->unk376;
+                    mask = obj->padRecent;
                     break;
                 case 4:
-                    mask = obj->unk37A;
+                    mask = obj->padHolding;
                     break;
                 case 5:
-                    mask = obj->unk378;
+                    mask = obj->padRepeat;
                     break;
                 case 6:
-                    mask = (obj->unk36E & 0xF) | (obj->unk370 & 0x270);
+                    mask = (obj->padHeld & 0xF) | (obj->padPressed & 0x270);
                     break;
                 case 7:
-                    mask = (obj->unk36E & 0xF) | (obj->unk370 & 0x270);
+                    mask = (obj->padHeld & 0xF) | (obj->padPressed & 0x270);
                     if (mask & 0x200) {
                         break;
                     }
                     goto next;
                 case 8:
-                    mask = (obj->unk36E & 0xF) | (obj->unk376 & 0x270);
+                    mask = (obj->padHeld & 0xF) | (obj->padRecent & 0x270);
                     break;
                 case 9:
-                    mask = (obj->unk36E & 0x4F) | (obj->unk370 & 0x230);
+                    mask = (obj->padHeld & 0x4F) | (obj->padPressed & 0x230);
                     break;
                 }
-                if (!(obj->unk20 & 0xF0) && gaugeIsReady(obj, 0) == 0) {
+                if (!(obj->form & 0xF0) && gaugeIsReady(obj, 0) == 0) {
                     mask &= ~0x40;
                 }
                 if ((mask & p[st->pos + 3]) != p[st->pos + 4]) {
@@ -2190,7 +2190,7 @@ void cmdUpdate(void *arg0, int arg1) {
                 v = p[st->pos + 1];
                 clear = 0;
                 if ((s16)v & 0x2000) {
-                    for (k = 0; k < obj->unk7D4; k++) {
+                    for (k = 0; k < obj->comboCount; k++) {
                         if (((s16)v & 0xFFF) == obj->history[k]) {
                             st->pos = 0;
                             goto next;
@@ -2226,13 +2226,13 @@ void cmdUpdate(void *arg0, int arg1) {
             }
         }
         if (best >= 0) {
-            if (!(obj->unk124 & 0x40) && obj->unk7D6 < 0) {
-                obj->unk790 = (s16)obj->unk27C;
+            if (!(obj->stateFlags & 0x40) && obj->bufferedStep < 0) {
+                obj->comboPower = (s16)obj->attackPower;
             }
-            obj->history[obj->unk7D4] = best;
-            obj->values[obj->unk7D4] = value;
-            obj->unk7D6 = obj->unk7D4;
-            obj->unk7D4 = (obj->unk7D4 + 1) % 16;
+            obj->history[obj->comboCount] = best;
+            obj->values[obj->comboCount] = value;
+            obj->bufferedStep = obj->comboCount;
+            obj->comboCount = (obj->comboCount + 1) % 16;
         }
     }
 }
