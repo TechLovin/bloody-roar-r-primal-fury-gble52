@@ -121,7 +121,7 @@ void spriteCurSetTex(s8 a, s8 b, s8 c);
 void spriteCurSetPos(s16 arg0, s16 arg1);
 void spriteCurSetSize(s16 arg0, s16 arg1);
 void spriteCurClear(void);
-s32 fn_800E8ADC(void);
+s32 movieGetState(void);
 typedef struct Obj6C { s32 f0, f4, f8, fC; void *f10; char *f14; char *f18; } Obj6C;
 typedef struct GStPlayer { u8 pad0[0x4C]; u16 f4C; u8 pad4E[0x170 - 0x4E]; } GStPlayer;
 typedef struct GStObj { u8 pad0[0x10]; s32 f10; } GStObj;
@@ -288,7 +288,7 @@ extern u8 lbl_801AA6A0[];
 extern s16 lbl_801AA12C[];
 extern s16 lbl_801AA188[];
 void *memcpy(void *, const void *, unsigned long);
-extern void *fn_800E8C14(s32, s32);
+extern void *movieStart(s32, s32);
 extern u8 lbl_801A8C74[];
 extern s32 taskSendAll(s32);
 s32 sprintf(char *s, const char *fmt, ...);
@@ -3646,7 +3646,7 @@ s32 fn_80067020(u8 *arg0, void *arg1) {
 }
 
 s32 fn_80067460(void) {
-    if (fn_800E8ADC() == 0) {
+    if (movieGetState() == 0) {
         spriteBegin(0x69, 5);
         spriteCurSetTex(0xB, 0, 0);
         spriteCurSetPos(0x80, 0x1AC);
@@ -4781,7 +4781,7 @@ s32 fn_8006A7F4(u8 *arg0, void *arg1) {
     extern s32 lbl_801FF590;
     extern s16 lbl_801FF588;
     extern const s16 lbl_801798D0[];
-    extern s32 fn_800E8B4C(void);
+    extern s32 movieGetFlags(void);
     u8 *p = arg0 + 0xac;
     u8 *q;
     s32 v;
@@ -4793,7 +4793,7 @@ s32 fn_8006A7F4(u8 *arg0, void *arg1) {
     if (lbl_801FF590 != 0) {
         lbl_801FF590 -= 1;
     }
-    if (fn_800E8B4C() & 0x200) {
+    if (movieGetFlags() & 0x200) {
         taskSendAll(0x80000000);
         sndRequest(0x203, 0xA, 0, 0);
         sndRequest(0x200, 0xA, 0, 0);
@@ -4801,7 +4801,7 @@ s32 fn_8006A7F4(u8 *arg0, void *arg1) {
         lbl_801FF590 = 0x14;
         return 1;
     }
-    switch (fn_800E8ADC()) {
+    switch (movieGetState()) {
     case 2:
         return 1;
     case 1:
@@ -4877,7 +4877,7 @@ s32 fn_8006A7F4(u8 *arg0, void *arg1) {
             } else if (lbl_801A8C34[10] & 0x400) {
                 switch (*(s32 *)(p + 0x134)) {
                 case 1:
-                    if (lbl_801FF590 == 0 && fn_800E8C14(lbl_801798D0[lbl_801FF588], 3) != 0) {
+                    if (lbl_801FF590 == 0 && movieStart(lbl_801798D0[lbl_801FF588], 3) != 0) {
                         fn_8008F00C();
                         sndRequest(0x300, 6, 0x7F00, 0);
                         taskSendAll(0x40000000);

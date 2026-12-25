@@ -1,4 +1,4 @@
-/* 0x801710F0-0x8017882C. File name unknown. */
+/* 0x801710F0-0x8017882C. Hudson HVQM4 video decoder (function names in docs/game_functions.tsv); file name unknown. */
 #include "common.h"
 
 #define GX1(M1, M2, n, o) v[n] = p[o]; M1 |= 1 << p[o]; M2 |= 0x80000000 >> p[o];
@@ -18,7 +18,7 @@ typedef struct S8 { s32 x0, x1; P8 p[3]; } S8;
     s32 n_ = *(s32 *)(t_ + 4); \
     s32 lim_ = 1 << ((sh) + 5); \
     s32 r_, k_; \
-    while (n_ >= 0x100) { n_ = *(s32 *)(t_ + 8 + n_ * 4 + (fn_80171C50((c) + rdo) << 11)); } \
+    while (n_ >= 0x100) { n_ = *(s32 *)(t_ + 8 + n_ * 4 + (getBit((c) + rdo) << 11)); } \
     r_ = *(s32 *)(t_ + 8 + n_ * 4) << (sh); \
     for (k_ = (sh) - 1; k_ >= 0; k_--) { \
         s32 b_ = *(s32 *)((c) + rdo + 0xc); u32 w_; \
@@ -146,7 +146,7 @@ static inline s16 AdpcmDecodeLow(AdpcmState *st, u8 code) {
     return sample;
 }
 
-/* Lookup tables filled by fn_801710F0: pixel clamp, basis scale and reciprocals */
+/* Lookup tables filled by hvqm4InitTables: pixel clamp, basis scale and reciprocals */
 u8 lbl_801FCE08[0x200];
 u32 lbl_801FD008[16];
 s32 lbl_801FD048[512];
@@ -175,8 +175,8 @@ typedef struct {
     u16 stride;
     u8 pad[0x38 - 0xE];
 } Fn171B14Ch;
-s32 fn_80171C50(void *);
-s32 fn_80171C90(BitReader *);
+s32 getBit(void *);
+s32 decodeHuff(BitReader *);
 typedef struct HTree {
     s32 count;
     s32 root;
@@ -315,7 +315,7 @@ typedef struct PoolNode {
 extern void (*lbl_801A8598[4])(s32, s32, s32, s32);
 extern void (*lbl_801A85A8[])(s32 *, s32 *, s32 *, s32, s32);
 extern s32 lbl_801FD048[];
-extern s32 fn_80175DD8(u8 *ctx, u8 *out, s32 *acc, u8 *base, s32 stride, s32 idx);
+extern s32 GetMCAotBasis(u8 *ctx, u8 *out, s32 *acc, u8 *base, s32 stride, s32 idx);
 typedef struct { u8 pad0[0x8]; u8 *f8; u8 pad1[0x8]; s32 f14; s32 f18; u8 pad2[0x18]; } In34;
 typedef struct { u8 pad0[0xC]; u16 fC; u16 fE; u16 f10[4]; s32 f18[4]; u16 f28; u8 pad2[6]; u8 f30; u8 f31; u8 pad3[2]; u8 f34; u8 pad4[3]; } Pl38;
 typedef struct { Pl38 pl[3]; u8 pad[0x618C - 3 * 0x38]; BitReader typeReaders[2]; BitReader runReaders[2]; s32 *f61DC; u8 pad61E0[0x620C - 0x61E0]; BitReader mvReaderX; BitReader mvReaderY; u8 pad6234[0x6CD2 - 0x6234]; u8 mvBitsX[2]; u8 mvBitsY[2]; } Ctx;
@@ -344,7 +344,7 @@ typedef struct BlockData {
 
 
 
-void fn_801710F0(void) {
+void hvqm4InitTables(void) {
     u8 *tables = lbl_801FCE08;
     u8 *clip = tables;
     int i;
@@ -363,7 +363,7 @@ void fn_801710F0(void) {
     }
 }
 
-void fn_80171450(void **arg0, s32 arg1, u8 arg2, u8 arg3) {
+void setHVQPlaneDesc(void **arg0, s32 arg1, u8 arg2, u8 arg3) {
     Fn171450Ent *e = (Fn171450Ent *)((u8 *)arg0[0] + arg1 * 0x38);
     Fn171450Src *s = (Fn171450Src *)arg0;
     u16 t;
@@ -392,7 +392,7 @@ void fn_80171450(void **arg0, s32 arg1, u8 arg2, u8 arg3) {
     e->u20 = v + 4;
 }
 
-s32 fn_8017156C(BitReader *r) {
+s32 getByte(BitReader *r) {
     u32 v;
     s32 n = r->bits;
     if (n >= 7) {
@@ -413,7 +413,7 @@ s32 fn_8017156C(BitReader *r) {
 
 extern s32 lbl_802000E8;
 extern s32 lbl_802000EC;
-inline s32 fn_801715D0(s32 *t, void *arg1) {
+inline s32 _readTree(s32 *t, void *arg1) {
     HuffTree *tree = (HuffTree *)t;
     BitReader *r = arg1;
     s32 pos;
@@ -432,11 +432,11 @@ inline s32 fn_801715D0(s32 *t, void *arg1) {
     r->bits = n - 1;
     if (bit) {
         pos = tree->count++;
-        tree->child[0][pos] = fn_801715D0((s32 *)tree, arg1);
-        tree->child[1][pos] = fn_801715D0((s32 *)tree, arg1);
+        tree->child[0][pos] = _readTree((s32 *)tree, arg1);
+        tree->child[1][pos] = _readTree((s32 *)tree, arg1);
         return pos;
     }
-    leaf = fn_8017156C(arg1);
+    leaf = getByte(arg1);
     value = leaf;
     if (lbl_802000E8 != 0 && leaf > 0x7F) {
         value -= 0x100;
@@ -447,7 +447,7 @@ inline s32 fn_801715D0(s32 *t, void *arg1) {
 
 #pragma push
 #pragma inline_depth(4)
-void fn_80171860(char *arg0) {
+void Ipic_BasisNumDec(char *arg0) {
     {
         s32 j;
         s32 run;
@@ -537,7 +537,7 @@ static inline s32 BitReader_DecodeTree(BitReader *r) {
     s32 idx = tree->root;
 
     while (idx >= 0x100) {
-        idx = tree->child[fn_80171C50(&r->ptr)][idx];
+        idx = tree->child[getBit(&r->ptr)][idx];
     }
     return tree->child[0][idx];
 }
@@ -548,7 +548,7 @@ static inline s32 BitReader_DecodeOverflow(BitReader *r, s32 min, s32 max) {
     s32 value;
 
     do {
-        sum += value = fn_80171C90(r);
+        sum += value = decodeHuff(r);
     } while (min >= value || value >= max);
     return sum;
 }
@@ -566,7 +566,7 @@ static inline s32 DcCtx_GetDelta(DcCtx *ctx, s32 plane, s32 *run) {
     return 0;
 }
 
-void fn_80171B14(u8 *base) {
+void IpicDcvDec(u8 *base) {
     s32 stride;
     BlockData *dst;
     BlockData *src;
@@ -608,7 +608,7 @@ void fn_80171B14(u8 *base) {
     }
 }
 
-inline s32 fn_80171C50(void *arg0) {
+inline s32 getBit(void *arg0) {
     BitReader *r = arg0;
     u32 v;
     s32 n = r->bits;
@@ -623,13 +623,13 @@ inline s32 fn_80171C50(void *arg0) {
     return v;
 }
 
-inline s32 fn_80171C90(BitReader *r) {
+inline s32 decodeHuff(BitReader *r) {
     HuffTree *tree = (HuffTree *)r->tree;
     void *reader = r;
     s32 idx = tree->root;
 
     while (idx >= 0x100) {
-        idx = tree->child[fn_80171C50(reader)][idx];
+        idx = tree->child[getBit(reader)][idx];
     }
     return tree->child[0][idx];
 }
@@ -649,7 +649,7 @@ static inline void splitNest(s32 size, s32 nestSize, s32 *count, s32 *mirror, s3
     }
 }
 
-void fn_80171D00(u8 *base, s32 x, s32 y) {
+void MakeNest(u8 *base, s32 x, s32 y) {
     BasisCtx *ctx = (BasisCtx *)base;
     Fn171B14Ch *plane = (Fn171B14Ch *)base;
     s32 stride = plane->stride;
@@ -773,7 +773,7 @@ typedef struct BlockCursor {
     u8 prevValue;
 } BlockCursor;
 
-void fn_801720A4(u8 *arg0, u8 *dst, s32 stride, u8 *arg3) {
+void ipicWeightImBlock(u8 *arg0, u8 *dst, s32 stride, u8 *arg3) {
     BlockCursor *st = (BlockCursor *)arg3;
     u8 value = st->cur.value;
     u8 top = st->above->type & 0x77 ? value : st->above->value;
@@ -784,8 +784,8 @@ void fn_801720A4(u8 *arg0, u8 *dst, s32 stride, u8 *arg3) {
 }
 
 extern u8 lbl_801FCE08[];
-extern s32 fn_80172448();
-void fn_80172294(u8 *arg0, u8 *dst, s32 stride, u8 *arg3) {
+extern s32 GetAot1();
+void ipicAot1Block(u8 *arg0, u8 *dst, s32 stride, u8 *arg3) {
     s32 sp[16];
     s32 a;
     u8 *p;
@@ -793,7 +793,7 @@ void fn_80172294(u8 *arg0, u8 *dst, s32 stride, u8 *arg3) {
     s32 w = *(s32 *)arg3;
     u8 b = arg3[0x12];
     u8 shift = arg0[0x6CD0];
-    a = (b << shift) - fn_80172448(arg0, sp, arg0 + 0x6261, *(u16 *)(arg0 + 0x625C), w);
+    a = (b << shift) - GetAot1(arg0, sp, arg0 + 0x6261, *(u16 *)(arg0 + 0x625C), w);
     t = lbl_801FCE08 + 0x80;
     p = dst;
     p[0] = t[(sp[0] + a) >> shift]; p[1] = t[(sp[1] + a) >> shift]; p[2] = t[(sp[2] + a) >> shift]; p[3] = t[(sp[3] + a) >> shift];
@@ -814,7 +814,7 @@ static inline u8 *BasisCtx_Entry(BasisCtx *ctx, s32 offset) {
 #pragma push
 #pragma global_optimizer off
 #pragma dont_inline on
-s32 fn_80172448(BasisCtx *ctx, s32 *out, u8 *base, s32 stride, s32 idx) {
+s32 GetAot1(BasisCtx *ctx, s32 *out, u8 *base, s32 stride, s32 idx) {
     u8 buf[16];
     u8 *c16 = (u8 *)ctx + idx * 16;
     u32 hi, lo;
@@ -866,7 +866,7 @@ s32 fn_80172448(BasisCtx *ctx, s32 *out, u8 *base, s32 stride, s32 idx) {
     rd = &ctx->dc[idx];
     n = *(s32 *)(tree + 4);
     while (n >= 0x100) {
-        node = tree + (fn_80171C50(rd) << 11);
+        node = tree + (getBit(rd) << 11);
         node += n * 4;
         n = *(s32 *)(node + 8);
     }
@@ -948,7 +948,7 @@ static inline s32 ReadNextBasis(BasisCtx *ctx, u8 *buf, s32 *sum, u8 *base, s32 
     rd = &ctx->dc[idx];
     n = *(s32 *)(tree + 4);
     while (n >= 0x100) {
-        node = tree + (fn_80171C50(rd) << 11);
+        node = tree + (getBit(rd) << 11);
         node += n * 4;
         n = *(s32 *)(node + 8);
     }
@@ -962,8 +962,8 @@ static inline s32 ReadNextBasis(BasisCtx *ctx, u8 *buf, s32 *sum, u8 *base, s32 
     }
 }
 
-extern s32 fn_80172B8C(u8 *, s32 *, u8, u8 *, s32, s32);
-void fn_801729D0(u8 *arg0, u8 *dst, s32 stride, u8 *arg3) {
+extern s32 GetAotSum(u8 *, s32 *, u8, u8 *, s32, s32);
+void ipicAotSumBlock(u8 *arg0, u8 *dst, s32 stride, u8 *arg3) {
     s32 sp[16];
     s32 a;
     u8 *p;
@@ -972,7 +972,7 @@ void fn_801729D0(u8 *arg0, u8 *dst, s32 stride, u8 *arg3) {
     u8 b = arg3[0x12];
     u8 c = arg3[0x13];
     u8 shift = arg0[0x6CD0];
-    a = (b << shift) - fn_80172B8C(arg0, sp, c, arg0 + 0x6261, *(u16 *)(arg0 + 0x625C), w);
+    a = (b << shift) - GetAotSum(arg0, sp, c, arg0 + 0x6261, *(u16 *)(arg0 + 0x625C), w);
     t = lbl_801FCE08 + 0x80;
     p = dst;
     p[0] = t[(sp[0] + a) >> shift]; p[1] = t[(sp[1] + a) >> shift]; p[2] = t[(sp[2] + a) >> shift]; p[3] = t[(sp[3] + a) >> shift];
@@ -988,7 +988,7 @@ void fn_801729D0(u8 *arg0, u8 *dst, s32 stride, u8 *arg3) {
 #pragma push
 #pragma global_optimizer off
 #pragma auto_inline off
-s32 fn_80172B8C(u8 *arg0, s32 *out, u8 count, u8 *base, s32 stride, s32 idx) {
+s32 GetAotSum(u8 *arg0, s32 *out, u8 count, u8 *base, s32 stride, s32 idx) {
     BasisCtx *ctx = (BasisCtx *)arg0;
     u8 buf[16];
     s32 m;
@@ -1034,8 +1034,8 @@ s32 fn_80172B8C(u8 *arg0, s32 *out, u8 count, u8 *base, s32 stride, s32 idx) {
     return (out[0] + (out[1] + out[2] + out[3] + out[4] + out[5] + out[6] + out[7] + out[8] + out[9] + out[10] + out[11] + out[12] + out[13] + out[14] + out[15])) >> 4;
 }
 #pragma pop
-extern s32 fn_80171C50(void *);
-void fn_801736F8(u8 *base, u8 *dst, s32 stride, u8 *st) {
+extern s32 getBit(void *);
+void ipicOrgBlock(u8 *base, u8 *dst, s32 stride, u8 *st) {
     u32 d, c, b, a;
     u32 **pp = (u32 **)(base + *(s32 *)st * 16 + 0x61DC);
     u32 *src = *pp;
@@ -1066,8 +1066,8 @@ typedef struct {
 } Fn80173784St;
 typedef void (*Fn80173784Fn)(void *, u8 *, s32, void *);
 extern Fn80173784Fn lbl_801A8558[];
-void fn_80173784(void *a, u8 *dst, s32 stride, void *st, s32 w);
-void fn_8017374C(s32 a, u8 *dst, s32 stride, u8 *st) {
+void IpicLineDec(void *a, u8 *dst, s32 stride, void *st, s32 w);
+void ipicDcBlock(s32 a, u8 *dst, s32 stride, u8 *st) {
     u8 *p = dst + stride;
     u32 v = st[0x12];
     u32 x = (v << 24) | (v << 16) | (v << 8) | v;
@@ -1080,7 +1080,7 @@ void fn_8017374C(s32 a, u8 *dst, s32 stride, u8 *st) {
     st[0x14] = v;
 }
 
-void fn_80173784(void *a, u8 *dst, s32 stride, void *p, s32 w) {
+void IpicLineDec(void *a, u8 *dst, s32 stride, void *p, s32 w) {
     s32 n = w - 1;
     Fn80173784St *st = p;
     u16 *q;
@@ -1107,7 +1107,7 @@ void fn_80173784(void *a, u8 *dst, s32 stride, void *p, s32 w) {
     st->fC += 4;
 }
 
-void fn_801738C0(u8 *base, s32 idx, u8 *dst) {
+void IpicPlaneDec(u8 *base, s32 idx, u8 *dst) {
     Fn80173784St st;
     E801738C0 *e = (E801738C0 *)(base + idx * sizeof(E801738C0));
     s32 *plane = &e->p;
@@ -1121,18 +1121,18 @@ void fn_801738C0(u8 *base, s32 idx, u8 *dst) {
     st.fC = (s32)((u16 *)(st.f8 = (u16 *)(st.f4 = *plane)) + c);
     step = width;
     step *= 4;
-    fn_80173784(base, dst, w, &st, h);
+    IpicLineDec(base, dst, w, &st, h);
     dst += step;
     st.f4 = *plane;
     for (i = e->rows - 2; i > 0; i--) {
-        fn_80173784(base, dst, w, &st, h);
+        IpicLineDec(base, dst, w, &st, h);
         dst += step;
     }
     st.fC = (s32)st.f8;
-    fn_80173784(base, dst, w, &st, h);
+    IpicLineDec(base, dst, w, &st, h);
 }
 
-void fn_8017399C(u8 *s, u8 *d, s32 a, s32 b, s32 c) {
+void initMCHandler(u8 *s, u8 *d, s32 a, s32 b, s32 c) {
     s32 i;
     for (i = 0; i < 3; i++) {
         *(s32 *)(d + 0) = 0;
@@ -1153,7 +1153,7 @@ void fn_8017399C(u8 *s, u8 *d, s32 a, s32 b, s32 c) {
     }
 }
 
-void fn_80173A28(u8 *arg0, s32 arg1, u8 *arg2, s32 arg3) {
+void _MotionComp_00(u8 *arg0, s32 arg1, u8 *arg2, s32 arg3) {
     s32 i;
     for (i = 0; i < 4; i++) {
         *(s32 *)arg0 = *(s32 *)arg2;
@@ -1162,7 +1162,7 @@ void fn_80173A28(u8 *arg0, s32 arg1, u8 *arg2, s32 arg3) {
     }
 }
 
-void fn_80173A64(u8 *dst, s32 dstStride, u8 *src, s32 srcStride) {
+void _MotionComp_01(u8 *dst, s32 dstStride, u8 *src, s32 srcStride) {
     u8 *a;
     u8 *b = src + srcStride;
     a = b;
@@ -1187,7 +1187,7 @@ void fn_80173A64(u8 *dst, s32 dstStride, u8 *src, s32 srcStride) {
     dst[3] = (a[3] + b[3] + 1) >> 1;
 }
 
-void fn_80173C10(u8 *dst, s32 dstStride, u8 *src, s32 srcStride) {
+void _MotionComp_10(u8 *dst, s32 dstStride, u8 *src, s32 srcStride) {
     u32 t, m;
     t = src[1] + 1;
     dst[0] = (u32)(src[0] + t) >> 1;
@@ -1225,7 +1225,7 @@ void fn_80173C10(u8 *dst, s32 dstStride, u8 *src, s32 srcStride) {
     dst[3] = (u32)(src[4] + t) >> 1;
 }
 
-void fn_80173D5C(u8 *dst, s32 dstStride, u8 *src, s32 srcStride) {
+void _MotionComp_11(u8 *dst, s32 dstStride, u8 *src, s32 srcStride) {
     u8 *s1;
     u8 *next = src + srcStride;
     u8 *dst1 = dst + dstStride;
@@ -1255,7 +1255,7 @@ void fn_80173D5C(u8 *dst, s32 dstStride, u8 *src, s32 srcStride) {
     dst1[3] = (s1[3] + s1[4] + next[3] + next[4] + 2) >> 2;
 }
 
-void fn_80174008(s32* out, s32* avg, s32* range, u8* src, s32 stride) {
+void motionCompStats00(s32* out, s32* avg, s32* range, u8* src, s32 stride) {
     s32 sum;
     s32 mn;
     s32 mx;
@@ -1284,7 +1284,7 @@ void fn_80174008(s32* out, s32* avg, s32* range, u8* src, s32 stride) {
     *range = mx - mn;
 }
 
-void fn_80174290(s32* out, s32* avg, s32* range, u8* a, s32 stride) {
+void motionCompStats10(s32* out, s32* avg, s32* range, u8* a, s32 stride) {
     s32 sum;
     s32 mn;
     s32 mx;
@@ -1313,7 +1313,7 @@ void fn_80174290(s32* out, s32* avg, s32* range, u8* a, s32 stride) {
     *range = mx - mn;
 }
 
-void fn_80174614(s32* out, s32* avg, s32* range, u8* a, s32 stride) {
+void motionCompStats01(s32* out, s32* avg, s32* range, u8* a, s32 stride) {
     s32 sum;
     s32 mn;
     s32 mx;
@@ -1343,7 +1343,7 @@ void fn_80174614(s32* out, s32* avg, s32* range, u8* a, s32 stride) {
     *range = mx - mn;
 }
 
-void fn_801749A8(s32* out, s32* avg, s32* range, u8* a, s32 stride) {
+void motionCompStats11(s32* out, s32* avg, s32* range, u8* a, s32 stride) {
     s32 sum;
     s32 mn;
     s32 mx;
@@ -1396,7 +1396,7 @@ static inline s32 MotionCompSource(PlaneA *a, PlaneB *b, s32 x, s32 y) {
 }
 
 
-void fn_80174E4C(PlaneA *planes, PlaneB *mcplanes, s32 dx, s32 dy) {
+void MotionComp(PlaneA *planes, PlaneB *mcplanes, s32 dx, s32 dy) {
     MotionCompFunc *fn = (MotionCompFunc *)&lbl_801A8598[((dx & 1) << 1) | (dy & 1)];
     s32 plane;
 
@@ -1419,7 +1419,7 @@ void fn_80174E4C(PlaneA *planes, PlaneB *mcplanes, s32 dx, s32 dy) {
 
 #pragma push
 #pragma inline_depth(4)
-void fn_80174F20(u8* src, u8* dst, s32 a, s32 b) {
+void decode_PB_cc(u8* src, u8* dst, s32 a, s32 b) {
     u8* buf;
     u8 v = (b << 5) | (a << 4);
     u16* ip;
@@ -1492,7 +1492,7 @@ void fn_80174F20(u8* src, u8* dst, s32 a, s32 b) {
 #pragma pop
 #pragma push
 #pragma auto_inline off
-void fn_8017533C(DcCtx *ctx, u8 *dst, s32 src, s32 stride, s32 unused1, u16 unused2, s32 plane, s32 sel) {
+void prediAotBlock0(DcCtx *ctx, u8 *dst, s32 src, s32 stride, s32 unused1, u16 unused2, s32 plane, s32 sel) {
     s32 q[16];
     s32 b;
     s32 c;
@@ -1554,7 +1554,7 @@ static inline s32 ReadNestSingle(u8 *ctx, s32 *out, u8 *nest, s32 stride, s32 pl
     u8 buf[16];
     s32 sum;
     s32 val;
-    s32 r = fn_80175DD8(ctx, buf, &acc, nest, stride, plane);
+    s32 r = GetMCAotBasis(ctx, buf, &acc, nest, stride, plane);
     val = r * buf[0]; out[0] = val; sum = val;
     val = r * buf[1]; out[1] = val; sum += val;
     val = r * buf[2]; out[2] = val; sum += val;
@@ -1578,10 +1578,10 @@ static inline s32 ReadNestSingle(u8 *ctx, s32 *out, u8 *nest, s32 stride, s32 pl
 static inline s32 ReadNestMulti(u8 *ctx, s32 *out, u8 count, u8 *nest, s32 stride, s32 plane) {
     s32 acc = 0;
     u8 buf[16];
-    s32 r = fn_80175DD8(ctx, buf, &acc, nest, stride, plane);
+    s32 r = GetMCAotBasis(ctx, buf, &acc, nest, stride, plane);
     NEST_WEIGHT_OUT(=)
     while (--count != 0) {
-        r = fn_80175DD8(ctx, buf, &acc, nest, stride, plane);
+        r = GetMCAotBasis(ctx, buf, &acc, nest, stride, plane);
         NEST_WEIGHT_OUT(+=)
     }
     return (out[0] + out[1] + out[2] + out[3] + out[4] + out[5] + out[6] + out[7] + out[8] + out[9] + out[10] + out[11] + out[12] + out[13] + out[14] + out[15]) >> 4;
@@ -1589,7 +1589,7 @@ static inline s32 ReadNestMulti(u8 *ctx, s32 *out, u8 count, u8 *nest, s32 strid
 
 #pragma push
 #pragma auto_inline off
-void fn_8017564C(DcCtx *ctx, u8 *dst, s32 src, s32 stride, s32 cnt, u8 *nest, s32 nestStride, s32 plane, s32 sel) {
+void PrediAotBlock(DcCtx *ctx, u8 *dst, s32 src, s32 stride, s32 cnt, u8 *nest, s32 nestStride, s32 plane, s32 sel) {
     s32 w[16];
     s32 q[16];
     s32 b;
@@ -1638,7 +1638,7 @@ extern u32 lbl_801FD008[];
 
 #pragma push
 #pragma global_optimizer off
-s32 fn_80175DD8(u8 *ctx, u8 *out, s32 *acc, u8 *base, s32 stride, s32 idx) {
+s32 GetMCAotBasis(u8 *ctx, u8 *out, s32 *acc, u8 *base, s32 stride, s32 idx) {
     u8 *c16 = ctx + idx * 16;
     s32 step;
     unsigned short v;
@@ -1742,7 +1742,7 @@ static inline void RawBlock(BasisCtx *ctx, u8 *dst, s32 stride, s32 plane) {
     *stream = src + 4;
 }
 
-void fn_8017630C(BasisCtx *ctx, In34 *mcplanes, s32 dx, s32 dy) {
+void MCBlockDecMCNest(BasisCtx *ctx, In34 *mcplanes, s32 dx, s32 dy) {
     In34 *mcplane = mcplanes;
     Pl38 *pl = ctx->pl;
     s32 i;
@@ -1777,7 +1777,7 @@ void fn_8017630C(BasisCtx *ctx, In34 *mcplanes, s32 dx, s32 dy) {
                 s32 off = *offsets++;
                 u8 *dst = (u8 *)mcplane->f14 + off;
                 s32 src = base + off;
-                fn_8017533C((void *)ctx, dst, src, pl->f28, nest, ctx->pl[0].f28, plane, sel);
+                prediAotBlock0((void *)ctx, dst, src, pl->f28, nest, ctx->pl[0].f28, plane, sel);
             } else if (type == 6) {
                 s32 off = *offsets++;
                 u8 *dst = (u8 *)mcplane->f14 + off;
@@ -1786,7 +1786,7 @@ void fn_8017630C(BasisCtx *ctx, In34 *mcplanes, s32 dx, s32 dy) {
                 s32 off = *offsets++;
                 u8 *dst = (u8 *)mcplane->f14 + off;
                 s32 src = base + off;
-                fn_8017564C((void *)ctx, dst, src, pl->f28, type, (u8 *)nest, ctx->pl[0].f28, plane, sel);
+                PrediAotBlock((void *)ctx, dst, src, pl->f28, type, (u8 *)nest, ctx->pl[0].f28, plane, sel);
             }
         }
         mcplane++;
@@ -1806,7 +1806,7 @@ static inline void MultiBasisBlock(BasisCtx *ctx, u8 *table, u8 *dst, s32 stride
     s32 dc;
     u8 shift = ctx->dcShift;
 
-    dc = (value << shift) - fn_80172B8C((u8 *)ctx, sum, count, ctx->nest, ctx->nestStride, plane);
+    dc = (value << shift) - GetAotSum((u8 *)ctx, sum, count, ctx->nest, ctx->nestStride, plane);
     PUT_BASIS_ROW(0)
     dst += stride;
     PUT_BASIS_ROW(4)
@@ -1822,7 +1822,7 @@ static inline void SingleBasisBlock(BasisCtx *ctx, u8 *table, u8 *dst, s32 strid
     s32 dc;
     u8 shift = ctx->dcShift;
 
-    dc = (value << shift) - fn_80172448(ctx, sum, ctx->nest, ctx->nestStride, plane);
+    dc = (value << shift) - GetAot1(ctx, sum, ctx->nest, ctx->nestStride, plane);
     PUT_BASIS_ROW(0)
     dst += stride;
     PUT_BASIS_ROW(4)
@@ -1832,7 +1832,7 @@ static inline void SingleBasisBlock(BasisCtx *ctx, u8 *table, u8 *dst, s32 strid
     PUT_BASIS_ROW(12)
 }
 
-void fn_80176504(BasisCtx *ctx, In34 *mcplanes) {
+void MCBlockDecDCNest(BasisCtx *ctx, In34 *mcplanes) {
     u8 *table = lbl_801FCE08;
     s32 plane;
 
@@ -1884,7 +1884,7 @@ static inline void decodeRun(BitReader *r, s32 *count) {
     s32 value;
     *count = 0;
     do {
-        value = fn_80171C90(r);
+        value = decodeHuff(r);
         *count += value;
     } while (value >= 0xFF);
 }
@@ -1893,13 +1893,13 @@ static inline s32 decodeSOvfSym(BitReader *r, s32 min, s32 max) {
     s32 sum = 0;
     s32 value;
     do {
-        value = fn_80171C90(r);
+        value = decodeHuff(r);
         sum += value;
     } while (min >= value || value >= max);
     return sum;
 }
 
-static inline u32 getBit(BitReader *r) {
+static inline u32 getBitInline(BitReader *r) {
     u32 value;
     s32 bit = r->bits;
     s32 next;
@@ -1973,7 +1973,7 @@ static inline void decodePBdc(Fn176State *state, Fn176Plane *planes) {
     }
 }
 
-void fn_80176BD4(Fn176Ctx **arg0, Fn176Plane *planes) {
+void spread_PB_descMap(Fn176Ctx **arg0, Fn176Plane *planes) {
     Fn176State *state = (Fn176State *)*arg0;
     s32 type;
     s32 proc;
@@ -1983,28 +1983,28 @@ void fn_80176BD4(Fn176Ctx **arg0, Fn176Plane *planes) {
     s32 y;
 
     if (state->procReader.ptr != NULL) {
-        proc = getBit(&state->procReader);
+        proc = getBitInline(&state->procReader);
         initRun(&state->procReader, &procCount);
     }
     if (state->typeReader.ptr != NULL) {
-        type = getBit(&state->typeReader) << 1;
-        type |= getBit(&state->typeReader);
+        type = getBitInline(&state->typeReader) << 1;
+        type |= getBitInline(&state->typeReader);
         initRun(&state->typeReader, &typeCount);
     }
     for (y = 0; y < ((Fn176Ctx *)arg0)->h; y += 8) {
         setMCTop(planes);
         for (x = 0; x < ((Fn176Ctx *)arg0)->w; x += 8) {
             if (typeCount == 0) {
-                type = lbl_8017B3E8[getBit(&state->typeReader)][type];
+                type = lbl_8017B3E8[getBitInline(&state->typeReader)][type];
                 initRun(&state->typeReader, &typeCount);
             }
             typeCount--;
             if (type == 0) {
                 decodePBdc(state, planes);
-                fn_80174F20((u8 *)state, (u8 *)planes, 0, type);
+                decode_PB_cc((u8 *)state, (u8 *)planes, 0, type);
             } else {
                 resetMCDC(planes);
-                fn_80174F20((u8 *)state, (u8 *)planes, getMCBproc(&state->procReader, &proc, &procCount), type);
+                decode_PB_cc((u8 *)state, (u8 *)planes, getMCBproc(&state->procReader, &proc, &procCount), type);
             }
             setMCNextBlk(planes);
         }
@@ -2050,7 +2050,7 @@ static inline void MCPlanes_SetTarget(Fn176Plane *planes, s32 ref) {
 
 /* A symbol gives the high bits, the residual bits follow; wraps to +-limit. */
 static inline void addMVDelta(s32 *mv, BitReader *r, s32 bits) {
-    s32 delta = fn_80171C90(r) << bits;
+    s32 delta = decodeHuff(r) << bits;
     s32 i;
 
     for (i = bits - 1; i >= 0; i--) {
@@ -2072,7 +2072,7 @@ static inline void getMVector(s32 *mv, BitReader *r, s32 residualBits) {
 
 #pragma push
 #pragma inline_depth(3)
-void fn_80177004(void *arg0, s32 arg1, s32 arg2, s32 arg3) {
+void BpicPlaneDec(void *arg0, s32 arg1, s32 arg2, s32 arg3) {
     Ctx *ctx = *(Ctx **)arg0;
     s32 mvx, mvy;
     s32 ref;
@@ -2081,8 +2081,8 @@ void fn_80177004(void *arg0, s32 arg1, s32 arg2, s32 arg3) {
     s32 i;
     Fn176Plane planes[3];
 
-    fn_8017399C((void *)ctx, (void *)planes, arg1, arg2, arg3);
-    fn_80176BD4(arg0, planes);
+    initMCHandler((void *)ctx, (void *)planes, arg1, arg2, arg3);
+    spread_PB_descMap(arg0, planes);
     pos = arg1;
     for (i = 0; i < 3; i++) {
         planes[i].rowPos = pos;
@@ -2096,7 +2096,7 @@ void fn_80177004(void *arg0, s32 arg1, s32 arg2, s32 arg3) {
             u8 type = planes[0].buf[1];
             s32 refType = (type >> 5) & 3;
             if (refType == 0) {
-                fn_80176504((void *)ctx, (void *)planes);
+                MCBlockDecDCNest((void *)ctx, (void *)planes);
             } else {
                 s32 newRef = refType - 1;
                 if (newRef != ref) {
@@ -2108,9 +2108,9 @@ void fn_80177004(void *arg0, s32 arg1, s32 arg2, s32 arg3) {
                 getMVector(&mvx, &ctx->mvReaderX, ctx->mvBitsX[ref]);
                 getMVector(&mvy, &ctx->mvReaderY, ctx->mvBitsY[ref]);
                 if (!((type >> 4) & 1)) {
-                    fn_8017630C((void *)ctx, (void *)planes, (x << 1) + mvx, (y << 1) + mvy);
+                    MCBlockDecMCNest((void *)ctx, (void *)planes, (x << 1) + mvx, (y << 1) + mvy);
                 } else {
-                    fn_80174E4C((void *)ctx, (void *)planes, (x << 1) + mvx, (y << 1) + mvy);
+                    MotionComp((void *)ctx, (void *)planes, (x << 1) + mvx, (y << 1) + mvy);
                 }
             }
             MCPlanes_NextBlock(planes);
@@ -2119,18 +2119,18 @@ void fn_80177004(void *arg0, s32 arg1, s32 arg2, s32 arg3) {
     }
 }
 #pragma pop
-void fn_80177440(void) {
-    fn_801710F0();
+void HVQM4InitDecoder(void) {
+    hvqm4InitTables();
 }
 
-void fn_80177460(void *arg0, void *arg1) {
+void HVQM4InitSeqObj(void *arg0, void *arg1) {
     M2C_FIELD(arg0, u16 *, 4) = (u16) M2C_FIELD(arg1, u16 *, 0);
     M2C_FIELD(arg0, u16 *, 6) = (u16) M2C_FIELD(arg1, u16 *, 2);
     M2C_FIELD(arg0, u8 *, 8) = (u8) M2C_FIELD(arg1, u8 *, 4);
     M2C_FIELD(arg0, u8 *, 9) = (u8) M2C_FIELD(arg1, u8 *, 5);
 }
 
-s32 fn_80177484(void *arg0) {
+s32 HVQM4BuffSize(void *arg0) {
     s32 var_r4;
     s32 var_r5;
     s32 temp_r6;
@@ -2170,16 +2170,16 @@ static inline void setBorder(BlockData *block) {
     block->type = 0xFF;
 }
 
-void fn_80171450(void **arg0, s32 arg1, u8 arg2, u8 arg3);
-void fn_801774F8(Fn7F8Src *arg0, u8 *arg1) {
+void setHVQPlaneDesc(void **arg0, s32 arg1, u8 arg2, u8 arg3);
+void HVQM4SetBuffer(Fn7F8Src *arg0, u8 *arg1) {
     BasisCtx *ctx = (BasisCtx *)arg1;
     BlockData *end;
     s32 i;
 
     arg0->dst = arg1;
-    fn_80171450((void **)arg0, 0, 1, 1);
-    fn_80171450((void **)arg0, 1, arg0->a, arg0->b);
-    fn_80171450((void **)arg0, 2, arg0->a, arg0->b);
+    setHVQPlaneDesc((void **)arg0, 0, 1, 1);
+    setHVQPlaneDesc((void **)arg0, 1, arg0->a, arg0->b);
+    setHVQPlaneDesc((void **)arg0, 2, arg0->a, arg0->b);
     if (ctx->landscape = (arg0->w >= arg0->h)) {
         ctx->nestStride = 70;
         ctx->nestHeight = 38;
@@ -2232,13 +2232,13 @@ static inline void BitReader_ReadTree(BitReader *reader, s32 isSigned, s32 scale
     tree->count = 0x100;
     r = reader;
     if (r->unk4 != 0) {
-        tree->root = fn_801715D0((s32 *)tree, r);
+        tree->root = _readTree((s32 *)tree, r);
     } else {
         tree->root = 0;
     }
 }
 
-void fn_8017795C(u8 **arg0, u8 *arg1, u8 *arg2) {
+void HVQM4DecodeIpic(u8 **arg0, u8 *arg1, u8 *arg2) {
     u8 *ctx = *arg0;
     u32 hdr = (u32)arg1 + 0x48;
     Fn171450Ent *planes;
@@ -2267,23 +2267,23 @@ void fn_8017795C(u8 **arg0, u8 *arg1, u8 *arg2) {
     BitReader_ReadTree((BitReader *)(ctx + 0x6150), 0, 2);
     *(s32 *)(ctx + 0x6CC8) = 0x7F << arg1[0];
     *(s32 *)(ctx + 0x6CCC) = -0x80 << arg1[0];
-    fn_80171860((char *)ctx);
-    fn_80171B14(ctx);
-    fn_80171D00(ctx, *(u16 *)(arg1 + 4), *(u16 *)(arg1 + 6));
+    Ipic_BasisNumDec((char *)ctx);
+    IpicDcvDec(ctx);
+    MakeNest(ctx, *(u16 *)(arg1 + 4), *(u16 *)(arg1 + 6));
     planes = (Fn171450Ent *)ctx;
     for (i = 0; i < 3; i++) {
-        fn_801738C0(ctx, i, arg2);
+        IpicPlaneDec(ctx, i, arg2);
         arg2 += planes[i].u2C;
     }
 }
 
-void fn_80177E5C(s32 arg0, s32 arg1, s32 arg2, s32 arg3) {
-    M2C_UNK fn_80177E80(s32, s32, s32, s32, s32);
-    fn_80177E80(arg0, arg1, arg2, arg3, arg2);
+void HVQM4DecodePpic(s32 arg0, s32 arg1, s32 arg2, s32 arg3) {
+    M2C_UNK HVQM4DecodeBpic(s32, s32, s32, s32, s32);
+    HVQM4DecodeBpic(arg0, arg1, arg2, arg3, arg2);
 }
 
-extern void fn_80177004(void *, s32, s32, s32);
-void fn_80177E80(u8 **arg0, u8 *arg1, s32 arg2, s32 arg3, s32 arg4) {
+extern void BpicPlaneDec(void *, s32, s32, s32);
+void HVQM4DecodeBpic(u8 **arg0, u8 *arg1, s32 arg2, s32 arg3, s32 arg4) {
     u8 *ctx = *arg0;
     u32 hdr = (u32)arg1 + 0x4c;
     ctx[0x6cd0] = arg1[1];
@@ -2317,10 +2317,10 @@ void fn_80177E80(u8 **arg0, u8 *arg1, s32 arg2, s32 arg3, s32 arg4) {
     BitReader_ReadTree((BitReader *)(ctx + 0x6248), 0, 0);
     *(s32 *)(ctx + 0x6cc8) = 0x7f << arg1[0];
     *(s32 *)(ctx + 0x6ccc) = -0x80 << arg1[0];
-    fn_80177004(arg0, arg2, arg3, arg4);
+    BpicPlaneDec(arg0, arg2, arg3, arg4);
 }
 
-void fn_80178410(u8 *src, s16 *dst, s32 channels, u32 first, u32 count, u8 *state) {
+void hvqm4DecodeAudio(u8 *src, s16 *dst, s32 channels, u32 first, u32 count, u8 *state) {
     AdpcmState *st = (AdpcmState *)state;
     s16 *buf;
     s16 *end;

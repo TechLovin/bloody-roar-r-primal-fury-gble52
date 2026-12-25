@@ -18,7 +18,7 @@ void fn_8005ACF0(void *arg0);
 void fn_8005AB14(Fn8005AB14Obj *arg0);
 extern char lbl_801AA480[];
 extern s32 lbl_801FF580;
-extern s32 fn_800E7D4C(s32, s32, s32);
+extern s32 moviePlay(s32, s32, s32);
 extern s32 fn_8009E680(s32);
 s32 fn_8005B840(s32 arg0);
 s32 fn_8005BEE8(s32 arg0);
@@ -26,7 +26,7 @@ s32 fn_8005C084(s32 arg0);
 s32 fn_800C5ED8();
 s32 fn_800876F8();
 s32 fn_8008FAE8();
-s32 fn_800E8D34();
+s32 movieMenuRun();
 s32 fn_80095BF8(s32 arg0);
 s32 fn_80095E40(u32 arg0);
 s32 fn_8008E274(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
@@ -105,8 +105,8 @@ void main(void) {
     p[6] = 1;
     p[7] = 1;
     fn_8005B840(0);
-    fn_800E7D4C(0x17, 1, 0);
-    fn_800E7D4C(0, 1, 0);
+    moviePlay(0x17, 1, 0);
+    moviePlay(0, 1, 0);
     fn_80022F58(0);
     fn_80022F58(1);
     g = lbl_801A8D78;
@@ -125,12 +125,12 @@ void main(void) {
         case 2:
             lbl_801FF580 ^= 1;
             if (lbl_801FF580 != 0) {
-                if (fn_800E7D4C(0x12, 2, 0) > 0) {
+                if (moviePlay(0x12, 2, 0) > 0) {
                     *state = 3;
                     break;
                 }
             } else {
-                if (fn_800E7D4C(0x13, 2, 0) > 0) {
+                if (moviePlay(0x13, 2, 0) > 0) {
                     *state = 3;
                     break;
                 }
@@ -188,7 +188,7 @@ void main(void) {
                 break;
             case 10:
                 fn_8008FAE8(0);
-                fn_800E8D34(0);
+                movieMenuRun(0);
                 break;
             }
             *state = 0;

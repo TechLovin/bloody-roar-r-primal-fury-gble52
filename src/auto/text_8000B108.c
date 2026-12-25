@@ -717,5 +717,5 @@ extern s32 fcacheAdd(s32);
 void discErrorBegin(void);
 void discErrorEnd(void);
 void fn_8008FAB4(void);
-void fn_800E8B54(void);
+void movieCheckDiscError(void);
 

@@ -10,7 +10,7 @@ s32 taskSendAll(s32 n);
 s32 fn_8005B840(s32 arg0);
 s32 fn_8005BEE8(s32 arg0);
 s32 fn_8005C084(s32 arg0);
-s32 fn_800E8ADC(void);
+s32 movieGetState(void);
 extern u8 lbl_80180DC8[];
 extern char lbl_801FE530;
 typedef struct DebugMenu {
@@ -578,7 +578,7 @@ s32 fn_8005BEE8(s32 arg0) {
     extern void fn_8005B9A8(void);
     extern s32 *taskCreate(s32, void *, s32);
     extern void fn_8006BDA8(s32);
-    extern s32 fn_800E8ADC(void);
+    extern s32 movieGetState(void);
     extern u8 HSD_PadGetRawQueueCount(void);
     extern void padUpdate(void);
     extern void taskRunLists(s32, s32);
@@ -616,7 +616,7 @@ s32 fn_8005BEE8(s32 arg0) {
     ((SysWork *)lbl_801A8D78)->result = 0;
     ((SysWork *)lbl_801A8D78)->unk50 = 0;
     while (((SysWork *)lbl_801A8D78)->result >= 0) {
-        if (fn_800E8ADC() == 0) {
+        if (movieGetState() == 0) {
             ((SysWork *)lbl_801A8D78)->padCount = HSD_PadGetRawQueueCount();
             while (((SysWork *)lbl_801A8D78)->padCount != 0) {
                 padUpdate();
@@ -656,7 +656,7 @@ s32 fn_8005C084(s32 arg0) {
     extern void fn_8000AC94(s32);
     extern void frameLoopBegin(void);
     extern void fn_800245C0(s32, s32);
-    extern s32 fn_800E8ADC(void);
+    extern s32 movieGetState(void);
     extern u8 HSD_PadGetRawQueueCount(void);
     extern void padUpdate(void);
     extern void taskRunLists(s32, s32);
@@ -697,7 +697,7 @@ s32 fn_8005C084(s32 arg0) {
     ((SysWork *)lbl_801A8D78)->result = 0;
     ((SysWork *)lbl_801A8D78)->unk50 = 0;
     while (((SysWork *)lbl_801A8D78)->result >= 0) {
-        if (fn_800E8ADC() == 0) {
+        if (movieGetState() == 0) {
             ((SysWork *)lbl_801A8D78)->padCount = HSD_PadGetRawQueueCount();
             while (((SysWork *)lbl_801A8D78)->padCount != 0) {
                 padUpdate();

@@ -30,10 +30,10 @@ static char lbl_801CC6A0[0x20];
 static void *lbl_801CC6C0[0x10];
 static char lbl_801CC700[0x20];
 static void *lbl_801CC720[0x10];
-s32 fn_800EB5F4(u8 *arg0, s32 arg1);
-void fn_8017795C(void *, s32 *, s32);
-void fn_80177E5C(void *, s32 *, s32, s32);
-void fn_80177E80(void *, s32 *, s32, s32, s32);
+s32 hvqmRead(u8 *arg0, s32 arg1);
+void HVQM4DecodeIpic(void *, s32 *, s32);
+void HVQM4DecodePpic(void *, s32 *, s32, s32);
+void HVQM4DecodeBpic(void *, s32 *, s32, s32, s32);
 typedef struct Slot800E9174 { s32 *unk0; s32 unk4; s32 unk8; u16 unkC; } Slot800E9174;
 typedef struct { u32 a; u32 pos; s32 state; u32 pad; } Ent800EA;
 typedef struct {
@@ -147,13 +147,13 @@ extern void strcpy(void *, u32 *);
 extern s32 fn_800911F8(s32 arg0, Unk911F8 *arg1, u32 arg2, s32 (*arg3)(void));
 extern void OSPanic(char *, int, char *, ...);
 extern void *memset(void *, int, unsigned long);
-s32 fn_800EACF0(void);
+s32 hvqmGetState(void);
 
 #pragma push
 #pragma inline_depth(1000)
 #pragma opt_strength_reduction on
 #pragma auto_inline on
-s32 fn_800E9068(u8 *a, u8 *b, u32 n) {
+s32 hvqmGetFreeFrame(u8 *a, u8 *b, u32 n) {
     extern int OSDisableInterrupts(void);
     extern void OSRestoreInterrupts(int);
     Slot800E9174 **list = (Slot800E9174 **)b;
@@ -225,7 +225,7 @@ static inline s32 samplesToBytes(s32 samples) {
 }
 
 /* Is there room for `samples` samples plus one 0x3C0-byte block of silence? */
-static inline s32 fn_800E9328_room(R9328 *arg0, s32 samples) {
+static inline s32 hvqmAudioHasRoom(R9328 *arg0, s32 samples) {
     u8 *a = arg0->m108;
     if ((a < READ_POS(arg0) && (u32)(READ_POS(arg0) - a) > samplesToBytes(samples) + 0x3C0) ||
         (a > READ_POS(arg0) && (u32)((arg0->m110 + (READ_POS(arg0) - arg0->m104)) - a) > samplesToBytes(samples) + 0x3C0)) {
@@ -234,7 +234,7 @@ static inline s32 fn_800E9328_room(R9328 *arg0, s32 samples) {
     return 0;
 }
 
-void fn_800E9174(u8 *arg0, u16 arg1, s32 arg2) {
+void hvqmDecodeVideo(u8 *arg0, u16 arg1, s32 arg2) {
     s32 sp14;
     Slot800E9174 **list;
     Slot800E9174 *s;
@@ -243,12 +243,12 @@ void fn_800E9174(u8 *arg0, u16 arg1, s32 arg2) {
     s32 base;
     s32 idx;
 
-    fn_800EB5F4(*(u8 **)(arg0 + 0x100), arg2);
+    hvqmRead(*(u8 **)(arg0 + 0x100), arg2);
     p = *(s32 **)(arg0 + 0x100);
     list = *(Slot800E9174 ***)(arg0 + 0xF4);
     base = *p;
     data = p + 1;
-    while ((idx = fn_800E9068(arg0, (u8 *)list, *(u32 *)(arg0 + 0x118))) < 0) {
+    while ((idx = hvqmGetFreeFrame(arg0, (u8 *)list, *(u32 *)(arg0 + 0x118))) < 0) {
         OSReceiveMessage(lbl_801CC700, &sp14, 1);
     }
     switch (arg1) {
@@ -258,7 +258,7 @@ void fn_800E9174(u8 *arg0, u16 arg1, s32 arg2) {
         list[0] = list[1];
         list[1] = s;
         s->unk8 = 0;
-        fn_8017795C(arg0 + 0xA0, data, (s32)s->unk0);
+        HVQM4DecodeIpic(arg0 + 0xA0, data, (s32)s->unk0);
         s->unk4 = base + *(s32 *)(arg0 + 0x114);
         s->unkC = *(u16 *)(arg0 + 0x15A);
         s->unk8 = 1;
@@ -269,7 +269,7 @@ void fn_800E9174(u8 *arg0, u16 arg1, s32 arg2) {
         list[0] = list[1];
         list[1] = s;
         s->unk8 = 0;
-        fn_80177E5C(arg0 + 0xA0, data, (s32)s->unk0, (s32)list[0]->unk0);
+        HVQM4DecodePpic(arg0 + 0xA0, data, (s32)s->unk0, (s32)list[0]->unk0);
         s->unk4 = base + *(s32 *)(arg0 + 0x114);
         s->unkC = *(u16 *)(arg0 + 0x15A);
         s->unk8 = 1;
@@ -277,7 +277,7 @@ void fn_800E9174(u8 *arg0, u16 arg1, s32 arg2) {
     case 0x30:
         s = list[idx];
         s->unk8 = 0;
-        fn_80177E80(arg0 + 0xA0, data, (s32)s->unk0, (s32)list[0]->unk0, (s32)list[1]->unk0);
+        HVQM4DecodeBpic(arg0 + 0xA0, data, (s32)s->unk0, (s32)list[0]->unk0, (s32)list[1]->unk0);
         s->unk4 = base + *(s32 *)(arg0 + 0x114);
         s->unkC = *(u16 *)(arg0 + 0x15A);
         s->unk8 = 1;
@@ -286,7 +286,7 @@ void fn_800E9174(u8 *arg0, u16 arg1, s32 arg2) {
     *(s32 *)(arg0 + 0x124) += 1;
 }
 
-void fn_800E9328(R9328 *arg0, u16 arg1, s32 arg2) {
+void hvqmDecodeAudio(R9328 *arg0, u16 arg1, s32 arg2) {
     s32 msg;
     s32 *data;
     s32 samples;
@@ -295,13 +295,13 @@ void fn_800E9328(R9328 *arg0, u16 arg1, s32 arg2) {
     s32 rem;
     s32 i;
 
-    fn_800EB5F4((u8 *)arg0->m100, arg2);
+    hvqmRead((u8 *)arg0->m100, arg2);
     samples = *arg0->m100;
     data = arg0->m100 + 1;
-    while (fn_800E9328_room(arg0, samples) == 0) {
+    while (hvqmAudioHasRoom(arg0, samples) == 0) {
         OSReceiveMessage(lbl_801CC700, &msg, 1);
     }
-    fn_80178410(data, arg0->m108, arg0->m3C, arg1, samples, (u8 *)arg0 + 0xC0);
+    hvqm4DecodeAudio(data, arg0->m108, arg0->m3C, arg1, samples, (u8 *)arg0 + 0xC0);
     cur = arg0->ent[arg0->m3C].p;
     if (arg0->m128 + 1 == arg0->m6C && arg0->m120 + 1 >= arg0->m18) {
         rem = 0x3C0 - (cur - arg0->m104) % 0x3C0;
@@ -330,14 +330,14 @@ void fn_800E9328(R9328 *arg0, u16 arg1, s32 arg2) {
     arg0->m128++;
 }
 
-void fn_800E959C(void) {
+void hvqmDecodeThread(void) {
     extern u8 *lbl_801FF8B8;
     extern u8 lbl_801CA390[];
     void OSSendMessage();
     void OSReceiveMessage();
-    void fn_800EB5F4();
-    void fn_800E9174();
-    void fn_800E9328();
+    void hvqmRead();
+    void hvqmDecodeVideo();
+    void hvqmDecodeAudio();
     u8 *b = lbl_801CA390;
     u8 *p = lbl_801FF8B8;
     s32 sp;
@@ -348,26 +348,26 @@ void fn_800E959C(void) {
         case 4: {
             u16 t = *(u16 *)(p + 0x15A);
             *(u16 *)(p + 0x15A) = t + 1;
-            fn_800EB5F4(p, 0x44, t);
+            hvqmRead(p, 0x44, t);
             *(s32 *)(p + 0x114) = 0;
             *(u32 *)(p + 0x120) = 0;
             *(u32 *)(p + 0x124) = 0;
             *(u32 *)(p + 0x128) = 0;
         }
         case 5:
-            fn_800EB5F4(p + 0x60, 0x14);
+            hvqmRead(p + 0x60, 0x14);
         case 6:
             break;
         default:
             continue;
         }
-        fn_800EB5F4(p + 0x80, 8);
+        hvqmRead(p + 0x80, 8);
         switch (*(u16 *)(p + 0x80)) {
         case 1:
-            fn_800E9174(p, *(u16 *)(p + 0x82), *(s32 *)(p + 0x84));
+            hvqmDecodeVideo(p, *(u16 *)(p + 0x82), *(s32 *)(p + 0x84));
             break;
         case 0:
-            fn_800E9328(p, *(u16 *)(p + 0x82), *(s32 *)(p + 0x84));
+            hvqmDecodeAudio(p, *(u16 *)(p + 0x82), *(s32 *)(p + 0x84));
             break;
         }
         if (*(u32 *)(p + 0x124) == *(u32 *)(p + 0x68) && *(u32 *)(p + 0x128) == *(u32 *)(p + 0x6C)) {
@@ -386,13 +386,13 @@ void fn_800E959C(void) {
     }
 }
 
-void fn_800E9718(void) {
+void hvqmDecodeWake(void) {
     extern char lbl_801CC700[];
     void OSSendMessage(char *, s32, s32);
     OSSendMessage(lbl_801CC700, 1, 0);
 }
 
-s32 fn_800E9748() {
+s32 hvqmDecodeStop() {
     extern char lbl_801A8760[];
     extern char lbl_801CC6A0[];
     extern char lbl_801CC700[];
@@ -411,17 +411,17 @@ s32 fn_800E9748() {
     return 1;
 }
 
-u8 *fn_800E97DC(u8 *p, u32 n) {
+u8 *hvqmDecodeStart(u8 *p, u32 n) {
     extern char lbl_801A8760[];
-    extern void fn_800E959C();
+    extern void hvqmDecodeThread();
     extern void *heapAlloc(void *, s32);
-    extern void fn_800EB5F4(void *, s32);
+    extern void hvqmRead(void *, s32);
     extern s32 OSReceiveMessage(void *, void *, s32);
     extern s32 OSCreateThread(void *, void *, s32, void *, s32, s32, s32);
     extern void OSResumeThread(void *);
-    extern void fn_80177460(void *, void *);
-    extern s32 fn_80177484(void *);
-    extern void fn_801774F8(void *, s32, s32);
+    extern void HVQM4InitSeqObj(void *, void *);
+    extern s32 HVQM4BuffSize(void *);
+    extern void HVQM4SetBuffer(void *, s32, s32);
     extern void *memset(void *, int, u32);
     u8 sp10[4];
     u32 c, total, d, size;
@@ -429,8 +429,8 @@ u8 *fn_800E97DC(u8 *p, u32 n) {
     u32 i;
 
     *(u16 *)(p + 0x15A) = 0;
-    fn_800EB5F4(p, 0x44);
-    fn_80177460(p + 0xA0, p + 0x34);
+    hvqmRead(p, 0x44);
+    HVQM4InitSeqObj(p + 0xA0, p + 0x34);
     switch (*(s32 *)(p + 0x40)) {
     case 0x7D1C:
     case 0:
@@ -471,7 +471,7 @@ u8 *fn_800E97DC(u8 *p, u32 n) {
     total += d;
     total += size;
     total += ROUND_UP_32(*(u32 *)(p + 0x130) * 0x10);
-    total += ROUND_UP_32(fn_80177484(p + 0xA0));
+    total += ROUND_UP_32(HVQM4BuffSize(p + 0xA0));
     *(void **)(p + 0xF0) = heapAlloc(lbl_801A8760, total);
     if (*(u32 *)(p + 0xF0) == 0) {
         return NULL;
@@ -497,25 +497,25 @@ u8 *fn_800E97DC(u8 *p, u32 n) {
     *(u32 *)(p + 0xF8) = *(u32 *)(p + 0x110);
     *(u16 *)(p + 0x15E) = 0;
     *(u16 *)(p + 0x160) = 0;
-    fn_801774F8(p + 0xA0, *(u32 *)(p + 0xF8) + ROUND_UP_32(*(u32 *)(p + 0x130) * 0x10), *(u32 *)(p + 0xF8));
+    HVQM4SetBuffer(p + 0xA0, *(u32 *)(p + 0xF8) + ROUND_UP_32(*(u32 *)(p + 0x130) * 0x10), *(u32 *)(p + 0xF8));
     while (OSReceiveMessage(lbl_801CC6A0, sp10, 0) != 0) {
     }
     while (OSReceiveMessage(lbl_801CC700, sp10, 0) != 0) {
     }
-    if (OSCreateThread(lbl_801CA390, fn_800E959C, 0, lbl_801CA6A0 + 0x2000, 0x2000, 0x18, 1) == 0) {
+    if (OSCreateThread(lbl_801CA390, hvqmDecodeThread, 0, lbl_801CA6A0 + 0x2000, 0x2000, 0x18, 1) == 0) {
         return NULL;
     }
     OSResumeThread(lbl_801CA390);
     return lbl_801CA390;
 }
 
-void fn_800E9CDC(void) {
+void hvqmDecodeInit(void) {
     void OSInitMessageQueue(void *, void *, int);
     OSInitMessageQueue(lbl_801CC6A0, lbl_801CC6C0, 0x10);
     OSInitMessageQueue(lbl_801CC700, lbl_801CC720, 0x10);
 }
 
-s32 fn_800E9D28(RingBuf *arg0, u32 arg1) {
+s32 hvqmAudioCheck(RingBuf *arg0, u32 arg1) {
     extern u32 lbl_801FF89C;
     s32 var_r4;
     u16 temp_r6;
@@ -546,7 +546,7 @@ s32 fn_800E9D28(RingBuf *arg0, u32 arg1) {
     return 0;
 }
 
-s32 fn_800E9E00(FnObj800E9E00* obj, u32 arg1) {
+s32 hvqmCheckFrame(FnObj800E9E00* obj, u32 arg1) {
     u32 count = obj->unk12C;
     u32 i;
     if (!(obj->unk162 & 8) && !(obj->unk164 & 0x1E) && arg1 >= obj->unk1C) {
@@ -586,7 +586,7 @@ s32 fn_800E9E00(FnObj800E9E00* obj, u32 arg1) {
     return 3;
 }
 
-void fn_800E9F80(R9328 *arg0, RingOut *arg1) {
+void hvqmAudioGetTime(R9328 *arg0, RingOut *arg1) {
     R9328Ent *e = &arg0->mF8[arg0->m160];
     u8 *pos;
     u8 *cur;
@@ -610,7 +610,7 @@ void fn_800E9F80(R9328 *arg0, RingOut *arg1) {
     }
 }
 
-void fn_800EA028(RingBuf *arg0, u32 arg1) {
+void hvqmAudioFill(RingBuf *arg0, u32 arg1) {
     extern void **lbl_801FF89C;
     extern void **lbl_801FF8A0;
     extern u16 lbl_801FF8B0;
@@ -643,7 +643,7 @@ void fn_800EA028(RingBuf *arg0, u32 arg1) {
         if (v > 0x7FFF) v = 0x7FFF; else if (v < -0x8000) v = -0x8000;
         *dst++ = v;
     }
-    fn_800E9F80((R9328 *)arg0, (RingOut *)node);
+    hvqmAudioGetTime((R9328 *)arg0, (RingOut *)node);
     q_push(&lbl_801FF8A0, node);
     arg0->unk10C += arg1;
     if (arg0->unk10C >= arg0->unk110) {
@@ -651,7 +651,7 @@ void fn_800EA028(RingBuf *arg0, u32 arg1) {
     }
 }
 
-s32 fn_800EA258(Obj800EA *o, s32 arg1, u32 arg2) {
+s32 hvqmShowFrame(Obj800EA *o, s32 arg1, u32 arg2) {
     u32 n;
     s32 i;
     Ent800EA *e;
@@ -689,7 +689,7 @@ s32 fn_800EA258(Obj800EA *o, s32 arg1, u32 arg2) {
     return 0;
 }
 
-void fn_800EA3D4(s16 *arg0, u32 arg1) {
+void hvqmAudioCopyLeft(s16 *arg0, u32 arg1) {
     extern void **lbl_801FF8A0;
     extern void **lbl_801FF8A8;
     extern void **lbl_801FF8AC;
@@ -731,7 +731,7 @@ void fn_800EA3D4(s16 *arg0, u32 arg1) {
     OSRestoreInterrupts(intr);
 }
 
-void fn_800EA64C(s16 *arg0, u32 arg1) {
+void hvqmAudioCopyRight(s16 *arg0, u32 arg1) {
     extern void **lbl_801FF8A0;
     extern void **lbl_801FF8A8;
     extern void **lbl_801FF8AC;
@@ -773,7 +773,7 @@ void fn_800EA64C(s16 *arg0, u32 arg1) {
     OSRestoreInterrupts(intr);
 }
 
-void fn_800EA8C4(void) {
+void hvqmAudioStartBlocks(void) {
     extern void *lbl_801FF8A4;
     extern void *lbl_801FF8A8;
     extern u32 lbl_801FF8B8;
@@ -785,7 +785,7 @@ void fn_800EA8C4(void) {
     }
 }
 
-void fn_800EA968(void) {
+void hvqmAudioFreeBlock(void) {
     extern void *lbl_801FF89C;
     extern void *lbl_801FF8A4;
     extern u32 lbl_801FF8B8;
@@ -798,7 +798,7 @@ void fn_800EA968(void) {
     }
 }
 
-void fn_800EAA08(void) {
+void hvqmRetrace(void) {
     extern u8 *lbl_801FF8B8;
     extern u8 *lbl_801FF8A4;
     u8 *r = lbl_801FF8B8;
@@ -814,10 +814,10 @@ void fn_800EAA08(void) {
     }
 }
 
-s32 fn_800EAA88(s32 arg0) {
+s32 hvqmUpdate(s32 arg0) {
     extern u8 *lbl_801FF8B8;
     extern u32 VIGetNextField();
-    extern void fn_800E9718(void);
+    extern void hvqmDecodeWake(void);
     Unk800EAA88 *p;
     s32 r;
     u32 v;
@@ -847,11 +847,11 @@ s32 fn_800EAA88(s32 arg0) {
             }
             break;
         }
-        r = fn_800E9E00((FnObj800E9E00 *)p, v);
+        r = hvqmCheckFrame((FnObj800E9E00 *)p, v);
         if (r != 0) {
             if (p->unk162 & 8) {
-                while (fn_800E9D28((RingBuf *)p, 0x3C0) == 1) {
-                    fn_800EA028((RingBuf *)p, 0x3C0);
+                while (hvqmAudioCheck((RingBuf *)p, 0x3C0) == 1) {
+                    hvqmAudioFill((RingBuf *)p, 0x3C0);
                 }
             }
             switch (r) {
@@ -860,15 +860,15 @@ s32 fn_800EAA88(s32 arg0) {
             case 2:
                 switch (p->unk162 & 0x70) {
                 case 0x10:
-                    if (VIGetNextField() == 1) ret = fn_800EA258((Obj800EA *)p, arg0, v);
+                    if (VIGetNextField() == 1) ret = hvqmShowFrame((Obj800EA *)p, arg0, v);
                     else ret = 2;
                     break;
                 case 0x30:
-                    if (VIGetNextField() == 0) ret = fn_800EA258((Obj800EA *)p, arg0, v);
+                    if (VIGetNextField() == 0) ret = hvqmShowFrame((Obj800EA *)p, arg0, v);
                     else ret = 2;
                     break;
                 default:
-                    ret = fn_800EA258((Obj800EA *)p, arg0, v);
+                    ret = hvqmShowFrame((Obj800EA *)p, arg0, v);
                     break;
                 }
                 break;
@@ -877,12 +877,12 @@ s32 fn_800EAA88(s32 arg0) {
                 break;
             }
         }
-        fn_800E9718();
+        hvqmDecodeWake();
     }
     return ret;
 }
 
-s32 fn_800EACF0(void) {
+s32 hvqmGetState(void) {
     extern u8 *lbl_801FF8B8;
     u16 t;
     if (lbl_801FF8B8 == NULL) {
@@ -898,7 +898,7 @@ s32 fn_800EACF0(void) {
     return 0;
 }
 
-void fn_800EAD30(void) {
+void hvqmResume(void) {
     extern u8 *lbl_801FF8B8;
     u8 *p = lbl_801FF8B8;
     if (p != NULL) {
@@ -906,7 +906,7 @@ void fn_800EAD30(void) {
     }
 }
 
-void fn_800EAD50(void) {
+void hvqmPause(void) {
     extern u8 *lbl_801FF8B8;
     if (lbl_801FF8B8 != NULL) {
         *(u16 *)(lbl_801FF8B8 + 0x164) |= 0x22;
@@ -921,7 +921,7 @@ void fn_800EAD6C(void) {
     }
 }
 
-s32 fn_800EAD88(void) {
+s32 hvqmGetWidth(void) {
     extern u8 *lbl_801FF8B8;
     u8 *p = lbl_801FF8B8;
     if (p == NULL) {
@@ -930,7 +930,7 @@ s32 fn_800EAD88(void) {
     return *(u16 *)(p + 0x150);
 }
 
-s32 fn_800EADA4(void) {
+s32 hvqmGetHeight(void) {
     extern u8 *lbl_801FF8B8;
     if (lbl_801FF8B8 == NULL) {
         return -1;
@@ -940,7 +940,7 @@ s32 fn_800EADA4(void) {
 
 #pragma push
 #pragma opt_common_subs off
-void fn_800EADC0(f32 farg0, f32 farg1) {
+void hvqmSetVolume(f32 farg0, f32 farg1) {
     extern s16 lbl_801FF8B0;
     extern s16 lbl_801FF8B2;
 
@@ -959,13 +959,13 @@ void fn_800EADC0(f32 farg0, f32 farg1) {
 }
 #pragma pop
 
-s32 fn_800EAE44(void) {
+s32 hvqmClose(void) {
     extern u8 *lbl_801FF8B8;
     extern char lbl_801A8760[];
-    s32 fn_800EB6F4(s32);
+    s32 hvqmReadStop(s32);
     void heapFree(void *, void *);
-    extern s32 fn_800E9748(s32);
-    if (lbl_801FF8B8 != NULL && fn_800E9748(*(s32 *)(lbl_801FF8B8 + 0x168)) != 0 && fn_800EB6F4(*(s32 *)(lbl_801FF8B8 + 0x16C)) != 0) {
+    extern s32 hvqmDecodeStop(s32);
+    if (lbl_801FF8B8 != NULL && hvqmDecodeStop(*(s32 *)(lbl_801FF8B8 + 0x168)) != 0 && hvqmReadStop(*(s32 *)(lbl_801FF8B8 + 0x16C)) != 0) {
         heapFree(lbl_801A8760, lbl_801FF8B8);
         lbl_801FF8B8 = NULL;
         return 1;
@@ -973,13 +973,13 @@ s32 fn_800EAE44(void) {
     return 0;
 }
 
-void *fn_800EAEB4(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5) {
+void *hvqmOpen(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5) {
     extern void heapFree(void *, void *);
     extern void *heapAlloc(void *, s32);
-    extern u32 fn_800E97DC(void *, s32);
-    extern void fn_800EB6F4(u32);
-    extern u32 fn_800EB77C(void *, s32, s32, s32);
-    extern void fn_80177440();
+    extern u32 hvqmDecodeStart(void *, s32);
+    extern void hvqmReadStop(u32);
+    extern u32 hvqmReadStart(void *, s32, s32, s32);
+    extern void HVQM4InitDecoder();
     extern char lbl_801A8760[];
     extern void **lbl_801FF898;
     extern void **lbl_801FF89C;
@@ -992,7 +992,7 @@ void *fn_800EAEB4(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5) {
     void **node;
     int i;
 
-    fn_80177440();
+    HVQM4InitDecoder();
     if (lbl_801FF8B8 != NULL) {
         return NULL;
     }
@@ -1018,33 +1018,33 @@ void *fn_800EAEB4(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5) {
     *(s32 *)(p + 0xFC) = arg4;
     *(u16 *)(p + 0x162) = arg5;
     *(u16 *)(p + 0x164) = 0x2B;
-    *(u32 *)(p + 0x16C) = fn_800EB77C(p, arg0, arg1, arg2);
+    *(u32 *)(p + 0x16C) = hvqmReadStart(p, arg0, arg1, arg2);
     if (*(u32 *)(p + 0x16C) == 0) {
         heapFree(lbl_801A8760, p);
         lbl_801FF8B8 = NULL;
         return NULL;
     }
-    *(u32 *)(p + 0x168) = fn_800E97DC(p, arg3);
+    *(u32 *)(p + 0x168) = hvqmDecodeStart(p, arg3);
     if (*(u32 *)(p + 0x168) == 0) {
-        fn_800EB6F4(*(u32 *)(p + 0x16C));
+        hvqmReadStop(*(u32 *)(p + 0x16C));
         heapFree(lbl_801A8760, p);
         lbl_801FF8B8 = NULL;
         return NULL;
     }
     *(s16 *)(p + 0x15C) = 0;
-    fn_800EADC0(1.0f, 1.0f);
+    hvqmSetVolume(1.0f, 1.0f);
     return p;
 }
 
-void fn_800EB07C(void) {
-    M2C_UNK fn_800E9CDC();
-    M2C_UNK fn_800EB8EC();
+void hvqmInit(void) {
+    M2C_UNK hvqmDecodeInit();
+    M2C_UNK hvqmReadInit();
     extern s32 lbl_801FF898;
     extern s32 lbl_801FF8B8;
     lbl_801FF8B8 = 0;
     lbl_801FF898 = 0;
-    fn_800EB8EC();
-    fn_800E9CDC();
+    hvqmReadInit();
+    hvqmDecodeInit();
 }
 
 extern void DCStoreRange(void *, s32);

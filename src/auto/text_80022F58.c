@@ -517,7 +517,7 @@ extern void fn_8002E124(void *, s32);
 extern void fn_8003E098();
 extern s32 fn_800244C8(void);
 extern void fn_800B1C18(s16);
-extern void *fn_800E8C14(s32, s32);
+extern void *movieStart(s32, s32);
 extern void fn_80024750(s32);
 extern char lbl_801FDE90;
 s32 fn_800242F0();
@@ -663,7 +663,7 @@ s32 fn_800241CC(s32 unused) {
     switch (sel->fA) {
     case 1: case 2: case 3: case 4: case 6: case 7: case 8:
     case 10: case 11: case 12: case 13: case 14: case 16: case 17:
-        fn_800E8C14(0x14, v | 0x100);
+        movieStart(0x14, v | 0x100);
         break;
     default:
         return 0;
@@ -694,10 +694,10 @@ s32 fn_800242F0(s32 arg0) {
     switch (sel->fA) {
     case 1: case 2: case 3: case 4: case 6: case 7: case 8:
     case 10: case 11: case 12: case 13: case 14: case 16: case 17:
-        fn_800E8C14(0x15, v | 0x100);
+        movieStart(0x15, v | 0x100);
         break;
     default:
-        fn_800E8C14(0x16, v | 0x100);
+        movieStart(0x16, v | 0x100);
         break;
     }
     return 1;
@@ -728,7 +728,7 @@ s32 fn_800243D0(s32 unused) {
     switch (sel->fA) {
     case 1: case 2: case 3: case 4: case 6: case 7: case 8:
     case 10: case 11: case 12: case 13: case 14: case 16: case 17:
-        fn_800E8C14(sel->fA, v | 0x100);
+        movieStart(sel->fA, v | 0x100);
         break;
     default:
         fn_800242F0(v);

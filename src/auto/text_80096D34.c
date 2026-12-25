@@ -241,7 +241,7 @@ extern s16 lbl_801AA12C[];
 extern s16 lbl_801AA188[];
 void fn_8002306C(u8 *arg0);
 void fn_80023140(u8 *arg0);
-extern void *fn_800E8C14(s32, s32);
+extern void *movieStart(s32, s32);
 extern void fn_8002FBC8(void);
 extern void *fn_8003CE54(s32, s32, s32, s32, s32, s32, s32);
 extern void fn_8002FBC8();
@@ -3138,9 +3138,9 @@ s32 fn_8009E198(void) {
 s32 fn_8009E1A0(s32 *arg0, u32 arg1) {
     extern char lbl_80196078[];
     extern char lbl_80196088[];
-    extern s32 fn_800EACF0();
-    extern void *fn_800E82B4(s32);
-    extern void fn_800E8C14(s32, s32);
+    extern s32 hvqmGetState();
+    extern void *movieGetInfo(s32);
+    extern void movieStart(s32, s32);
     extern void fn_8008F00C();
     extern void taskDelete(void *);
     void *r;
@@ -3158,14 +3158,14 @@ s32 fn_8009E1A0(s32 *arg0, u32 arg1) {
         arg0[0] = arg0[0] + 1;
     case 1:
         if (lbl_801AA1F8[0] == 0) {
-            if (fn_800EACF0() == 5) {
+            if (hvqmGetState() == 5) {
                 if (lbl_801A8C34[8] & 0x40001) {
                     arg0[6] = arg0[6] - 1;
                 } else if (lbl_801A8C34[8] & 0x80002) {
                     arg0[6] = arg0[6] + 1;
                 } else if (lbl_801A8C34[10] & 0x100) {
-                    if (fn_800E82B4(arg0[6]) != 0) {
-                        fn_800E8C14(arg0[6], 0);
+                    if (movieGetInfo(arg0[6]) != 0) {
+                        movieStart(arg0[6], 0);
                     }
                 } else if (lbl_801A8C34[10] & 0x400) {
                     sndRequest(0x203, arg0[6], 0, 0);
@@ -3180,7 +3180,7 @@ s32 fn_8009E1A0(s32 *arg0, u32 arg1) {
         }
         dbgSetPos(0x10, 0x168, 0);
         dbgPrintf(lbl_80196078, arg0[6]);
-        r = fn_800E82B4(arg0[6]);
+        r = movieGetInfo(arg0[6]);
         if (r != 0) {
             dbgPrintf(lbl_80196088, r);
         }

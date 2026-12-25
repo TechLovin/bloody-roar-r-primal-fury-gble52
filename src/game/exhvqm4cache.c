@@ -1,4 +1,4 @@
-/* 0x800EB0AC-0x800EBEF4. HVQM4 read thread and its buffers. The assert in fn_800EB2C0 names this part
+/* 0x800EB0AC-0x800EBEF4. HVQM4 read thread and its buffers. The assert in hvqmReadThread names this part
  * exhvqm4read.c; the start comes from its own .bss block (lbl_801CC760). */
 #include "common.h"
 
@@ -32,7 +32,7 @@ static void *lbl_801CDA90[0x10];
 static char lbl_801CDAD0[0x18];
 static char lbl_801CDAE8[0x40];
 
-void fn_800EB0AC(s32 arg0) {
+void hvqmReadDone(s32 arg0) {
     extern char lbl_801CDA70[];
     void OSSendMessage(char *, s32, s32);
     if (arg0 == -1) {
@@ -42,7 +42,7 @@ void fn_800EB0AC(s32 arg0) {
     }
 }
 
-s32 fn_800EB0FC(void *dst, s32 off, s32 size) {
+s32 hvqmReadCopy(void *dst, s32 off, s32 size) {
     extern char lbl_801CC760[];
     extern u8 *lbl_801FF8B8;
     extern u32 lbl_801FF8C8;
@@ -71,7 +71,7 @@ s32 fn_800EB0FC(void *dst, s32 off, s32 size) {
     return 0;
 }
 
-s32 fn_800EB1D4(s32 arg0) {
+s32 hvqmReadRelease(s32 arg0) {
     extern char lbl_801CC760[];
     extern u8 *lbl_801FF8B8;
     extern u32 lbl_801FF8C8;
@@ -101,7 +101,7 @@ s32 fn_800EB1D4(s32 arg0) {
     return 0;
 }
 
-void fn_800EB2C0(void) {
+void hvqmReadThread(void) {
     extern char lbl_801CC760[];
     extern char lbl_8019E298[];
     extern char lbl_8019E2A8[];
@@ -114,7 +114,7 @@ void fn_800EB2C0(void) {
     extern s32 lbl_801FF8D4;
     extern s32 lbl_801FF8DC;
     extern u8 *lbl_801FF8E0;
-    extern void fn_800EB0AC();
+    extern void hvqmReadDone();
     void OSPanic(char *, int, char *, ...);
     void OSSendMessage();
     s32 OSReceiveMessage(void *, void *, s32);
@@ -166,7 +166,7 @@ void fn_800EB2C0(void) {
             e = findBuffer(0);
             if (e != 0) {
                 r25 = r27 < lbl_801FF8C4 ? r27 : lbl_801FF8C4;
-                DVDReadAsyncPrio(lbl_801FF8E0, *(s32 *)e, r25, r26, fn_800EB0AC, 2);
+                DVDReadAsyncPrio(lbl_801FF8E0, *(s32 *)e, r25, r26, hvqmReadDone, 2);
                 *(s32 *)(e + 8) = r26;
                 *(u16 *)(e + 0x10) = 1;
                 *(u16 *)(e + 0x12) = *(u16 *)(p + 0x158);
@@ -206,7 +206,7 @@ void fn_800EB2C0(void) {
     }
 }
 
-s32 fn_800EB5AC(void) {
+s32 hvqmReadGetStatus(void) {
     s32 DVDGetCommandBlockStatus(void *);
     extern u32 lbl_801FF8CC;
     extern void *lbl_801FF8E0;
@@ -219,7 +219,7 @@ s32 fn_800EB5AC(void) {
     return -1;
 }
 
-s32 fn_800EB5F4(u8 *arg0, s32 arg1) {
+s32 hvqmRead(u8 *arg0, s32 arg1) {
     extern char lbl_801CC760[];
     extern u8 *lbl_801FF8B8;
     extern u32 lbl_801FF8C8;
@@ -253,7 +253,7 @@ s32 fn_800EB5F4(u8 *arg0, s32 arg1) {
     left = arg1;
     off = lbl_801FF8D4;
     while (1) {
-        n = fn_800EB0FC(arg0, off, left);
+        n = hvqmReadCopy(arg0, off, left);
         if (n == 0) continue;
         left -= n;
         off += n;
@@ -263,11 +263,11 @@ s32 fn_800EB5F4(u8 *arg0, s32 arg1) {
     off = lbl_801FF8D4;
     lbl_801FF8D8 = off;
     lbl_801FF8D4 = off + arg1;
-    fn_800EB1D4(arg1);
+    hvqmReadRelease(arg1);
     return arg1;
 }
 
-s32 fn_800EB6F4(void) {
+s32 hvqmReadStop(void) {
     extern char lbl_801A8760[];
     extern char lbl_801CDA70[];
     extern u32 lbl_801FF8B8;
@@ -292,7 +292,7 @@ s32 fn_800EB6F4(void) {
     return 1;
 }
 
-void *fn_800EB77C(void *arg0, s32 arg1, s32 arg2, s32 arg3) {
+void *hvqmReadStart(void *arg0, s32 arg1, s32 arg2, s32 arg3) {
     extern void heapFree(void *, u32);
     extern void *heapAlloc(void *, s32);
     extern void strcpy(void *, s32);
@@ -300,7 +300,7 @@ void *fn_800EB77C(void *arg0, s32 arg1, s32 arg2, s32 arg3) {
     extern s32 OSCreateThread(void *, void *, s32, void *, s32, s32, s32);
     extern void OSResumeThread(void *);
     extern s32 DVDOpen(s32, s32);
-    extern void fn_800EB2C0(void);
+    extern void hvqmReadThread(void);
     extern char lbl_801A8760[];
     extern u32 lbl_801FF8C0;
     extern s32 lbl_801FF8C4;
@@ -337,7 +337,7 @@ void *fn_800EB77C(void *arg0, s32 arg1, s32 arg2, s32 arg3) {
     }
     *(s16 *)((char *)arg0 + 0x158) = 0;
     lbl_801FF8CC = 0;
-    if (OSCreateThread(lbl_801CC760, fn_800EB2C0, arg1, lbl_801CCA70 + sizeof(lbl_801CCA70), sizeof(lbl_801CCA70), 8, 1) == 0) {
+    if (OSCreateThread(lbl_801CC760, hvqmReadThread, arg1, lbl_801CCA70 + sizeof(lbl_801CCA70), sizeof(lbl_801CCA70), 8, 1) == 0) {
         heapFree(lbl_801A8760, lbl_801FF8C0);
         lbl_801FF8E0 = 0;
         lbl_801FF8D0 = 0;
@@ -348,7 +348,7 @@ void *fn_800EB77C(void *arg0, s32 arg1, s32 arg2, s32 arg3) {
     return lbl_801CC760;
 }
 
-void fn_800EB8EC(void) {
+void hvqmReadInit(void) {
     void OSInitMessageQueue(void *, void *, s32);
     void OSInitMutex(void *);
     extern char lbl_801CC760[];
@@ -362,7 +362,7 @@ void fn_800EB8EC(void) {
     OSInitMutex(lbl_801CC760 + 0x1370);
 }
 
-void fn_800EB940(char *arg0, u8 *arg1, u8 *arg2) {
+void hvqmDrawXFB(char *arg0, u8 *arg1, u8 *arg2) {
     u32 *dst;
     u8 *y0;
     u8 *y1;
@@ -410,7 +410,7 @@ void fn_800EB940(char *arg0, u8 *arg1, u8 *arg2) {
     DCStoreRange(arg2, 0x96000);
 }
 
-void fn_800EBB0C(char *arg0, u8 *arg1, u8 *arg2) {
+void hvqmDrawTexture(char *arg0, u8 *arg1, u8 *arg2) {
     s32 w = *(u16 *)(arg0 + 0x150);
     s32 h = *(u16 *)(arg0 + 0x152);
     s32 q;

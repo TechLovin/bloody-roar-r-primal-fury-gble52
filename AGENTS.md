@@ -53,7 +53,7 @@ decomp.wtf helper agents edit `src/` and commit straight to `main`, often severa
 | `0x801125C4–0x80116B30` | SDK host I/O: `dolphin/hio/hio.c`, `dolphin/mcc/mcc.c`, `dolphin/mcc/fio.c` | GC/1.2.5n | 65 of 66 functions identical to the source in doldecomp/melee |
 | `0x8011E9C0–0x801391C8` | MusyX sound library, 1.5 Patch 1 with some later fixes: `src/musyx/runtime`, 26 files, all linked (`docs/musyx.md`) | GC/1.2.5, `cflags_sound` (`-Cpp_exceptions on`, `-fp_contract off`) | links byte for byte from the public source (github.com/AxioDL/musyx, CC0) |
 | `0x801391C8–0x801710F0` | HAL sysdolphin (`HSD_*`), as in Super Smash Bros. Melee: 54 units listed in `docs/sysdolphin_files.tsv` | GC/1.2.5 | assert file names (`jobj.c`, `gobjproc.c`, ...); nine units link byte for byte with it, mixed epilogues rule out 1.2.5n |
-| `0x801710F0–0x8017882C` | video decoder, probably HVQM4 (`GUESS`): `src/auto/text_801710F0.c` | GC/1.2.5n | `fn_801774F8` and `fn_8017795C` match only with its epilogue order, no function gets worse; bit readers, own `.bss`, no sysdolphin calls; only `exhvqm4read.c` calls it |
+| `0x801710F0–0x8017882C` | Hudson's HVQM4 video decoder: `src/auto/text_801710F0.c`; 31 functions have their original names | GC/1.2.5n | `fn_801774F8` and `fn_8017795C` match only with its epilogue order, no function gets worse; same functions as the public decoder github.com/Tilka/hvqm4 (LGPL: names used, no code copied), which lists the library's symbols; only the movie player calls it |
 
 `configure.py` has one library per row above; the game, sysdolphin and video decoder units share the `game` library (GC/1.2.5, `cflags_base`), where the decoder sets its own `mw_version`.
 
@@ -63,7 +63,7 @@ decomp.wtf helper agents edit `src/` and commit straight to `main`, often severa
 - `context`: less alike, or no compiled source to compare; named by callers, callees, assert lines or position. Check these first if something looks wrong.
 All are applied in `symbols.txt` and the source. Functions the libraries' public sources know only by address keep `fn_`. The code itself comes from GDL (SDK, MSL, runtime, MetroTRK) or was written here; MusyX is the public CC0 source; none was copied from Melee.
 
-`docs/game_functions.tsv` lists the game functions named so far, with the old symbol and the evidence. The names are descriptive (`GUESS`: the originals are not known), in camelCase with the subsystem first (`taskCreate`, `sndRequest`). Exceptions: `F_SetMode`, `F_Load`, `F_LoadSize`, `F_IsFile` and `F_GetLength` are original names, from their error strings. Add a row for each new one.
+`docs/game_functions.tsv` lists the game functions named so far, with the old symbol and the evidence. The names are descriptive (`GUESS`: the originals are not known), in camelCase with the subsystem first (`taskCreate`, `sndRequest`). Exceptions: `F_SetMode`, `F_Load`, `F_LoadSize`, `F_IsFile` and `F_GetLength` are original names, from their error strings; so are the 31 HVQM4 decoder names marked in the table. Add a row for each new one.
 
 Where an assert string names a function's file, it agrees with the table in 113 of 114 cases. The exception: `0x800C5158` is GDL's `UnpackTexPalette` (`gc/texPalette.c`), but here it was compiled as part of `mc_main.c`.
 

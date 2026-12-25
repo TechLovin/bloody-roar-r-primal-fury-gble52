@@ -4,13 +4,13 @@
 extern void spriteCurSetColor(s32);
 typedef struct Unk911F8 { struct Unk911F8 *prev; struct Unk911F8 *next; s32 a; u32 flags; s32 (*cb)(void); } Unk911F8;
 s32 sndRequest(s32, s32, s32, s32);
-extern s32 fn_800E7D4C(s32, s32, s32);
-s32 fn_800E8D34();
+extern s32 moviePlay(s32, s32, s32);
+s32 movieMenuRun();
 void spriteBeginCentered(s16 arg0, s32 arg1);
 void spriteCurSetPos(s16 arg0, s16 arg1);
 void spriteCurSetSize(s16 arg0, s16 arg1);
 void spriteCurClear(void);
-s32 fn_800E8ADC(void);
+s32 movieGetState(void);
 int OSDisableInterrupts();
 int OSRestoreInterrupts();
 extern char lbl_801A8760[];
@@ -53,14 +53,14 @@ s32 menuAdjustValue(s16 *arg0, s16 arg1, s16 arg2, s32 arg3);
 void sysCheckReset(void);
 extern void heapFree(void *, s32);
 void discErrorEnd(void);
-void fn_800E8B54(void);
+void movieCheckDiscError(void);
 s32 fileUpdate(void);
 s32 fileReqLoadSize(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
 u32 discErrorCheck(s32 arg0);
 void discErrorPrint(s32 arg0, s32 arg1);
 void discErrorEnd(void);
 extern s16 lbl_801AA12C[];
-extern void *fn_800E8C14(s32, s32);
+extern void *movieStart(s32, s32);
 extern u8 lbl_801A8C74[];
 void fn_80024D64(s32 arg0);
 extern void *memset(void *, int, u32);
@@ -88,10 +88,10 @@ void spriteCurSetSize(s16 arg0, s16 arg1);
 void spriteCurSetColor(s32 arg0);
 void spriteCurClear(void);
 extern void *memset(void *, int, unsigned long);
-s32 fn_800E7A18(u16 *arg0, u32 arg1) {
+s32 movieAudioStreamLeft(u16 *arg0, u32 arg1) {
     extern s32 lbl_801FF87C;
     void *memset(void *, int, u32);
-    void fn_800EA3D4(void *, int);
+    void hvqmAudioCopyLeft(void *, int);
     void sndStreamARAMUpdate(s32, u32, int, int, int);
     u16 *buf;
     u32 off;
@@ -102,15 +102,15 @@ s32 fn_800E7A18(u16 *arg0, u32 arg1) {
     }
     buf = arg0 + off;
     memset(buf, 0, 0x780);
-    fn_800EA3D4(buf, 0x3C0);
+    hvqmAudioCopyLeft(buf, 0x3C0);
     sndStreamARAMUpdate(lbl_801FF87C, off, 0x3C0, 0, 0);
     return 0;
 }
 
-s32 fn_800E7AAC(u16 *arg0, u32 arg1) {
+s32 movieAudioStreamRight(u16 *arg0, u32 arg1) {
     extern s32 lbl_801FF880;
     void *memset(void *, int, u32);
-    void fn_800EA64C(void *, int);
+    void hvqmAudioCopyRight(void *, int);
     void sndStreamARAMUpdate(s32, u32, int, int, int);
     u16 *buf;
     u32 off;
@@ -121,7 +121,7 @@ s32 fn_800E7AAC(u16 *arg0, u32 arg1) {
     }
     buf = arg0 + off;
     memset(buf, 0, 0x780);
-    fn_800EA64C(buf, 0x3C0);
+    hvqmAudioCopyRight(buf, 0x3C0);
     sndStreamARAMUpdate(lbl_801FF880, off, 0x3C0, 0, 0);
     return 0;
 }
@@ -130,8 +130,8 @@ extern void (*AIRegisterDMACallback(void *))();
 extern void VIWaitForRetrace(void);
 extern s32 sndStreamAllocEx(s32, void *, s32, s32, s32, u8, s32, s32, s32, s32, s32, void *, s32, s32);
 extern void sndStreamMixParameterEx(s32, s32, u8, s32, s32, s32);
-void fn_800E7CE8(void);
-void fn_800E7B40(void) {
+void movieAudioDMACallback(void);
+void movieAudioInit(void) {
     extern s32 lbl_801FF87C, lbl_801FF880;
     extern void (*lbl_801FF88C)();
     extern void *lbl_801FF884, *lbl_801FF888;
@@ -141,33 +141,33 @@ void fn_800E7B40(void) {
     s32 v2, v1;
     s32 i;
     ints = OSDisableInterrupts();
-    lbl_801FF88C = AIRegisterDMACallback(fn_800E7CE8);
+    lbl_801FF88C = AIRegisterDMACallback(movieAudioDMACallback);
     OSRestoreInterrupts(ints);
     lbl_801FF884 = (void *)heapAlloc(lbl_801A8760, 0x9600);
     lbl_801FF888 = (void *)heapAlloc(lbl_801A8760, 0x9600);
     memset(lbl_801FF884, 0, 0x9600);
     memset(lbl_801FF888, 0, 0x9600);
     if (lbl_801AA12C[3] != 0) { v1 = 0; v2 = 0x7F; } else { v1 = 0x40; v2 = 0x40; }
-    lbl_801FF87C = sndStreamAllocEx(0xFF, lbl_801FF884, 0x4B00, 0xBB80, 0, v1, 0, 0, 0, 0, 0x20000, fn_800E7A18, 0, 0);
-    lbl_801FF880 = sndStreamAllocEx(0xFF, lbl_801FF888, 0x4B00, 0xBB80, 0, v2, 0, 0, 0, 0, 0x20000, fn_800E7AAC, 1, 0);
+    lbl_801FF87C = sndStreamAllocEx(0xFF, lbl_801FF884, 0x4B00, 0xBB80, 0, v1, 0, 0, 0, 0, 0x20000, movieAudioStreamLeft, 0, 0);
+    lbl_801FF880 = sndStreamAllocEx(0xFF, lbl_801FF888, 0x4B00, 0xBB80, 0, v2, 0, 0, 0, 0, 0x20000, movieAudioStreamRight, 1, 0);
     for (i = 0; i < 8; i++) VIWaitForRetrace();
     sndStreamMixParameterEx(lbl_801FF87C, 0x7F, v1, 0, 0, 0);
     sndStreamMixParameterEx(lbl_801FF880, 0x7F, v2, 0, 0, 0);
 }
 
-void fn_800E7CE8(void) {
-    M2C_UNK fn_800EA8C4();
-    M2C_UNK fn_800EA968();
+void movieAudioDMACallback(void) {
+    M2C_UNK hvqmAudioStartBlocks();
+    M2C_UNK hvqmAudioFreeBlock();
     extern M2C_UNK (*lbl_801FF88C)();
-    fn_800EA968();
+    hvqmAudioFreeBlock();
     lbl_801FF88C();
-    fn_800EA8C4();
+    hvqmAudioStartBlocks();
 }
 
-void fn_800E7D18(s32 arg0) {
+void movieRetraceCallback(s32 arg0) {
     M2C_UNK padRetraceCallback(s32);
-    M2C_UNK fn_800EAA08();
-    fn_800EAA08();
+    M2C_UNK hvqmRetrace();
+    hvqmRetrace();
     padRetraceCallback(arg0);
 }
 
@@ -182,71 +182,71 @@ typedef struct MovieInfo {
     s32 unk7C;
 } MovieInfo;
 
-void fn_800EB940(char *arg0, u8 *arg1, u8 *arg2);
-void fn_800EBB0C(char *arg0, u8 *arg1, u8 *arg2);
+void hvqmDrawXFB(char *arg0, u8 *arg1, u8 *arg2);
+void hvqmDrawTexture(char *arg0, u8 *arg1, u8 *arg2);
 
 /* The 30 movies, twice: the second half uses the other callback. */
 MovieInfo lbl_8019C438[60] = {
-    { "movie/HUDSON_CI_NGC100S0308_33367.H4M", 0x18000, 0x10, 0xC, fn_800EB940, 0x10, 1, 2 },
-    { "movie/alicesnd.h4m", 0x18000, 0x10, 0xC, fn_800EB940, 0x10, 1, 2 },
-    { "movie/bakusnd.h4m", 0x18000, 0x10, 0xC, fn_800EB940, 0x10, 1, 2 },
-    { "movie/bususnd.h4m", 0x18000, 0x10, 0xC, fn_800EB940, 0x10, 1, 2 },
-    { "movie/crosnd.h4m", 0x18000, 0x10, 0xC, fn_800EB940, 0x10, 1, 2 },
-    { "movie/ronsnd.h4m", 0x18000, 0x10, 0xC, fn_800EB940, 0x10, 1, 2 },
-    { "movie/gadosnd.h4m", 0x18000, 0x10, 0xC, fn_800EB940, 0x10, 1, 2 },
-    { "movie/ganesnd.h4m", 0x18000, 0x10, 0xC, fn_800EB940, 0x10, 1, 2 },
-    { "movie/jensnd.h4m", 0x18000, 0x10, 0xC, fn_800EB940, 0x10, 1, 2 },
-    { "movie/ronsnd.h4m", 0x18000, 0x10, 0xC, fn_800EB940, 0x10, 1, 2 },
-    { "movie/ronsnd.h4m", 0x18000, 0x10, 0xC, fn_800EB940, 0x10, 1, 2 },
-    { "movie/shinasnd.h4m", 0x18000, 0x10, 0xC, fn_800EB940, 0x10, 1, 2 },
-    { "movie/sronsnd.h4m", 0x18000, 0x10, 0xC, fn_800EB940, 0x10, 1, 2 },
-    { "movie/stunsnd.h4m", 0x18000, 0x10, 0xC, fn_800EB940, 0x10, 1, 2 },
-    { "movie/urisnd.h4m", 0x18000, 0x10, 0xC, fn_800EB940, 0x10, 1, 2 },
-    { "movie/ronsnd.h4m", 0x18000, 0x10, 0xC, fn_800EB940, 0x10, 1, 2 },
-    { "movie/xionsnd.h4m", 0x18000, 0x10, 0xC, fn_800EB940, 0x10, 1, 2 },
-    { "movie/yugosnd.h4m", 0x18000, 0x10, 0xC, fn_800EB940, 0x10, 1, 2 },
-    { "movie/opsnd.h4m", 0x18000, 0x10, 0xC, fn_800EB940, 0x10, 1, 2 },
-    { "movie/opsnd.h4m", 0x18000, 0x10, 0xC, fn_800EB940, 0x10, 1, 2 },
-    { "movie/plsnd.h4m", 0x18000, 0x10, 0xC, fn_800EB940, 0x10, 1, 2 },
-    { "movie/end-rsnd.h4m", 0x18000, 0x10, 0xC, fn_800EB940, 0x10, 1, 2 },
-    { "movie/end-rsnd.h4m", 0x18000, 0x10, 0xC, fn_800EB940, 0x10, 1, 2 },
-    { "movie/ci-atvisnd.h4m", 0x18000, 0x10, 0xC, fn_800EB940, 0x10, 1, 2 },
-    { "movie/ronsnd.h4m", 0x18000, 0x10, 0xC, fn_800EB940, 0x10, 1, 2 },
-    { "movie/ronsnd.h4m", 0x18000, 0x10, 0xC, fn_800EB940, 0x10, 1, 2 },
-    { "movie/ronsnd.h4m", 0x18000, 0x10, 0xC, fn_800EB940, 0x10, 1, 2 },
-    { "movie/ronsnd.h4m", 0x18000, 0x10, 0xC, fn_800EB940, 0x10, 1, 2 },
-    { "movie/ronsnd.h4m", 0x18000, 0x10, 0xC, fn_800EB940, 0x10, 1, 2 },
-    { "movie/ronsnd.h4m", 0x18000, 0x10, 0xC, fn_800EB940, 0x10, 1, 2 },
-    { "movie/HUDSON_CI_NGC100S0308_33367.H4M", 0x18000, 0x10, 0xC, fn_800EBB0C, 0x10, 1, 2 },
-    { "movie/alicesnd.h4m", 0x18000, 0x10, 0xC, fn_800EBB0C, 0x10, 1, 2 },
-    { "movie/bakusnd.h4m", 0x18000, 0x10, 0xC, fn_800EBB0C, 0x10, 1, 2 },
-    { "movie/bususnd.h4m", 0x18000, 0x10, 0xC, fn_800EBB0C, 0x10, 1, 2 },
-    { "movie/crosnd.h4m", 0x18000, 0x10, 0xC, fn_800EBB0C, 0x10, 1, 2 },
-    { "movie/ronsnd.h4m", 0x18000, 0x10, 0xC, fn_800EBB0C, 0x10, 1, 2 },
-    { "movie/gadosnd.h4m", 0x18000, 0x10, 0xC, fn_800EBB0C, 0x10, 1, 2 },
-    { "movie/ganesnd.h4m", 0x18000, 0x10, 0xC, fn_800EBB0C, 0x10, 1, 2 },
-    { "movie/jensnd.h4m", 0x18000, 0x10, 0xC, fn_800EBB0C, 0x10, 1, 2 },
-    { "movie/ronsnd.h4m", 0x18000, 0x10, 0xC, fn_800EBB0C, 0x10, 1, 2 },
-    { "movie/ronsnd.h4m", 0x18000, 0x10, 0xC, fn_800EBB0C, 0x10, 1, 2 },
-    { "movie/shinasnd.h4m", 0x18000, 0x10, 0xC, fn_800EBB0C, 0x10, 1, 2 },
-    { "movie/sronsnd.h4m", 0x18000, 0x10, 0xC, fn_800EBB0C, 0x10, 1, 2 },
-    { "movie/stunsnd.h4m", 0x18000, 0x10, 0xC, fn_800EBB0C, 0x10, 1, 2 },
-    { "movie/urisnd.h4m", 0x18000, 0x10, 0xC, fn_800EBB0C, 0x10, 1, 2 },
-    { "movie/ronsnd.h4m", 0x18000, 0x10, 0xC, fn_800EBB0C, 0x10, 1, 2 },
-    { "movie/xionsnd.h4m", 0x18000, 0x10, 0xC, fn_800EBB0C, 0x10, 1, 2 },
-    { "movie/yugosnd.h4m", 0x18000, 0x10, 0xC, fn_800EBB0C, 0x10, 1, 2 },
-    { "movie/opsnd.h4m", 0x18000, 0x10, 0xC, fn_800EBB0C, 0x10, 1, 2 },
-    { "movie/opsnd.h4m", 0x18000, 0x10, 0xC, fn_800EBB0C, 0x10, 1, 2 },
-    { "movie/plsnd.h4m", 0x18000, 0x10, 0xC, fn_800EBB0C, 0x10, 1, 2 },
-    { "movie/end-rsnd.h4m", 0x18000, 0x10, 0xC, fn_800EBB0C, 0x10, 1, 2 },
-    { "movie/end-rsnd.h4m", 0x18000, 0x10, 0xC, fn_800EBB0C, 0x10, 1, 2 },
-    { "movie/ci-atvisnd.h4m", 0x18000, 0x10, 0xC, fn_800EBB0C, 0x10, 1, 2 },
-    { "movie/ronsnd.h4m", 0x18000, 0x10, 0xC, fn_800EBB0C, 0x10, 1, 2 },
-    { "movie/ronsnd.h4m", 0x18000, 0x10, 0xC, fn_800EBB0C, 0x10, 1, 2 },
-    { "movie/ronsnd.h4m", 0x18000, 0x10, 0xC, fn_800EBB0C, 0x10, 1, 2 },
-    { "movie/ronsnd.h4m", 0x18000, 0x10, 0xC, fn_800EBB0C, 0x10, 1, 2 },
-    { "movie/ronsnd.h4m", 0x18000, 0x10, 0xC, fn_800EBB0C, 0x10, 1, 2 },
-    { "movie/ronsnd.h4m", 0x18000, 0x10, 0xC, fn_800EBB0C, 0x10, 1, 2 },
+    { "movie/HUDSON_CI_NGC100S0308_33367.H4M", 0x18000, 0x10, 0xC, hvqmDrawXFB, 0x10, 1, 2 },
+    { "movie/alicesnd.h4m", 0x18000, 0x10, 0xC, hvqmDrawXFB, 0x10, 1, 2 },
+    { "movie/bakusnd.h4m", 0x18000, 0x10, 0xC, hvqmDrawXFB, 0x10, 1, 2 },
+    { "movie/bususnd.h4m", 0x18000, 0x10, 0xC, hvqmDrawXFB, 0x10, 1, 2 },
+    { "movie/crosnd.h4m", 0x18000, 0x10, 0xC, hvqmDrawXFB, 0x10, 1, 2 },
+    { "movie/ronsnd.h4m", 0x18000, 0x10, 0xC, hvqmDrawXFB, 0x10, 1, 2 },
+    { "movie/gadosnd.h4m", 0x18000, 0x10, 0xC, hvqmDrawXFB, 0x10, 1, 2 },
+    { "movie/ganesnd.h4m", 0x18000, 0x10, 0xC, hvqmDrawXFB, 0x10, 1, 2 },
+    { "movie/jensnd.h4m", 0x18000, 0x10, 0xC, hvqmDrawXFB, 0x10, 1, 2 },
+    { "movie/ronsnd.h4m", 0x18000, 0x10, 0xC, hvqmDrawXFB, 0x10, 1, 2 },
+    { "movie/ronsnd.h4m", 0x18000, 0x10, 0xC, hvqmDrawXFB, 0x10, 1, 2 },
+    { "movie/shinasnd.h4m", 0x18000, 0x10, 0xC, hvqmDrawXFB, 0x10, 1, 2 },
+    { "movie/sronsnd.h4m", 0x18000, 0x10, 0xC, hvqmDrawXFB, 0x10, 1, 2 },
+    { "movie/stunsnd.h4m", 0x18000, 0x10, 0xC, hvqmDrawXFB, 0x10, 1, 2 },
+    { "movie/urisnd.h4m", 0x18000, 0x10, 0xC, hvqmDrawXFB, 0x10, 1, 2 },
+    { "movie/ronsnd.h4m", 0x18000, 0x10, 0xC, hvqmDrawXFB, 0x10, 1, 2 },
+    { "movie/xionsnd.h4m", 0x18000, 0x10, 0xC, hvqmDrawXFB, 0x10, 1, 2 },
+    { "movie/yugosnd.h4m", 0x18000, 0x10, 0xC, hvqmDrawXFB, 0x10, 1, 2 },
+    { "movie/opsnd.h4m", 0x18000, 0x10, 0xC, hvqmDrawXFB, 0x10, 1, 2 },
+    { "movie/opsnd.h4m", 0x18000, 0x10, 0xC, hvqmDrawXFB, 0x10, 1, 2 },
+    { "movie/plsnd.h4m", 0x18000, 0x10, 0xC, hvqmDrawXFB, 0x10, 1, 2 },
+    { "movie/end-rsnd.h4m", 0x18000, 0x10, 0xC, hvqmDrawXFB, 0x10, 1, 2 },
+    { "movie/end-rsnd.h4m", 0x18000, 0x10, 0xC, hvqmDrawXFB, 0x10, 1, 2 },
+    { "movie/ci-atvisnd.h4m", 0x18000, 0x10, 0xC, hvqmDrawXFB, 0x10, 1, 2 },
+    { "movie/ronsnd.h4m", 0x18000, 0x10, 0xC, hvqmDrawXFB, 0x10, 1, 2 },
+    { "movie/ronsnd.h4m", 0x18000, 0x10, 0xC, hvqmDrawXFB, 0x10, 1, 2 },
+    { "movie/ronsnd.h4m", 0x18000, 0x10, 0xC, hvqmDrawXFB, 0x10, 1, 2 },
+    { "movie/ronsnd.h4m", 0x18000, 0x10, 0xC, hvqmDrawXFB, 0x10, 1, 2 },
+    { "movie/ronsnd.h4m", 0x18000, 0x10, 0xC, hvqmDrawXFB, 0x10, 1, 2 },
+    { "movie/ronsnd.h4m", 0x18000, 0x10, 0xC, hvqmDrawXFB, 0x10, 1, 2 },
+    { "movie/HUDSON_CI_NGC100S0308_33367.H4M", 0x18000, 0x10, 0xC, hvqmDrawTexture, 0x10, 1, 2 },
+    { "movie/alicesnd.h4m", 0x18000, 0x10, 0xC, hvqmDrawTexture, 0x10, 1, 2 },
+    { "movie/bakusnd.h4m", 0x18000, 0x10, 0xC, hvqmDrawTexture, 0x10, 1, 2 },
+    { "movie/bususnd.h4m", 0x18000, 0x10, 0xC, hvqmDrawTexture, 0x10, 1, 2 },
+    { "movie/crosnd.h4m", 0x18000, 0x10, 0xC, hvqmDrawTexture, 0x10, 1, 2 },
+    { "movie/ronsnd.h4m", 0x18000, 0x10, 0xC, hvqmDrawTexture, 0x10, 1, 2 },
+    { "movie/gadosnd.h4m", 0x18000, 0x10, 0xC, hvqmDrawTexture, 0x10, 1, 2 },
+    { "movie/ganesnd.h4m", 0x18000, 0x10, 0xC, hvqmDrawTexture, 0x10, 1, 2 },
+    { "movie/jensnd.h4m", 0x18000, 0x10, 0xC, hvqmDrawTexture, 0x10, 1, 2 },
+    { "movie/ronsnd.h4m", 0x18000, 0x10, 0xC, hvqmDrawTexture, 0x10, 1, 2 },
+    { "movie/ronsnd.h4m", 0x18000, 0x10, 0xC, hvqmDrawTexture, 0x10, 1, 2 },
+    { "movie/shinasnd.h4m", 0x18000, 0x10, 0xC, hvqmDrawTexture, 0x10, 1, 2 },
+    { "movie/sronsnd.h4m", 0x18000, 0x10, 0xC, hvqmDrawTexture, 0x10, 1, 2 },
+    { "movie/stunsnd.h4m", 0x18000, 0x10, 0xC, hvqmDrawTexture, 0x10, 1, 2 },
+    { "movie/urisnd.h4m", 0x18000, 0x10, 0xC, hvqmDrawTexture, 0x10, 1, 2 },
+    { "movie/ronsnd.h4m", 0x18000, 0x10, 0xC, hvqmDrawTexture, 0x10, 1, 2 },
+    { "movie/xionsnd.h4m", 0x18000, 0x10, 0xC, hvqmDrawTexture, 0x10, 1, 2 },
+    { "movie/yugosnd.h4m", 0x18000, 0x10, 0xC, hvqmDrawTexture, 0x10, 1, 2 },
+    { "movie/opsnd.h4m", 0x18000, 0x10, 0xC, hvqmDrawTexture, 0x10, 1, 2 },
+    { "movie/opsnd.h4m", 0x18000, 0x10, 0xC, hvqmDrawTexture, 0x10, 1, 2 },
+    { "movie/plsnd.h4m", 0x18000, 0x10, 0xC, hvqmDrawTexture, 0x10, 1, 2 },
+    { "movie/end-rsnd.h4m", 0x18000, 0x10, 0xC, hvqmDrawTexture, 0x10, 1, 2 },
+    { "movie/end-rsnd.h4m", 0x18000, 0x10, 0xC, hvqmDrawTexture, 0x10, 1, 2 },
+    { "movie/ci-atvisnd.h4m", 0x18000, 0x10, 0xC, hvqmDrawTexture, 0x10, 1, 2 },
+    { "movie/ronsnd.h4m", 0x18000, 0x10, 0xC, hvqmDrawTexture, 0x10, 1, 2 },
+    { "movie/ronsnd.h4m", 0x18000, 0x10, 0xC, hvqmDrawTexture, 0x10, 1, 2 },
+    { "movie/ronsnd.h4m", 0x18000, 0x10, 0xC, hvqmDrawTexture, 0x10, 1, 2 },
+    { "movie/ronsnd.h4m", 0x18000, 0x10, 0xC, hvqmDrawTexture, 0x10, 1, 2 },
+    { "movie/ronsnd.h4m", 0x18000, 0x10, 0xC, hvqmDrawTexture, 0x10, 1, 2 },
+    { "movie/ronsnd.h4m", 0x18000, 0x10, 0xC, hvqmDrawTexture, 0x10, 1, 2 },
 };
 
 typedef struct SysWork {
@@ -281,7 +281,7 @@ static inline s32 currentBuffer(s32 *fb) {
     return fb[lbl_801FF894];
 }
 
-/* Undoes fn_800E7B40: frees the streams and their buffers, restores the DMA callback. */
+/* Undoes movieAudioInit: frees the streams and their buffers, restores the DMA callback. */
 static inline void stopMovieAudio(void) {
     extern s32 lbl_801FF87C, lbl_801FF880, lbl_801FF884, lbl_801FF888, lbl_801FF88C;
     extern void sndStreamFree();
@@ -300,14 +300,14 @@ static inline void stopMovieAudio(void) {
 
 /* Pauses or resumes the movie while the system is halted. */
 static inline void updateMoviePause(u32 *flags) {
-    extern s32 fn_800EACF0();
-    extern void fn_800EAD50();
+    extern s32 hvqmGetState();
+    extern void hvqmPause();
 
     *flags |= 4;
     if (*flags & 0x10) {
-        if (fn_800EACF0() == 0) {
-            fn_800EAD50();
-        } else if (fn_800EACF0() == 1 || fn_800EACF0() == 2) {
+        if (hvqmGetState() == 0) {
+            hvqmPause();
+        } else if (hvqmGetState() == 1 || hvqmGetState() == 2) {
             *flags &= ~4;
         }
     }
@@ -336,7 +336,7 @@ static inline void waitMovieFile(char *name) {
 #define MOVIE_REPORT (void)
 
 /* Plays a movie; returns 1 if the player skipped it. */
-s32 fn_800E7D4C(s32 arg0, s32 arg1, s32 arg2) {
+s32 moviePlay(s32 arg0, s32 arg1, s32 arg2) {
     extern u8 lbl_801FAEA0[];
     extern SysWork lbl_801A8D78;
     extern PadInput lbl_801A8C34[];
@@ -344,10 +344,10 @@ s32 fn_800E7D4C(s32 arg0, s32 arg1, s32 arg2) {
     extern s32 lbl_801FF894;
     extern void HSD_VISetBlack(), VISetBlack(), VISetNextFrameBuffer(), VIFlush(), HSD_GObj_RunProcs();
     extern void HSD_VISetUserPostRetraceCallback(), frameInit();
-    extern void fn_800EAD6C(), fn_800EAD30(), fn_800EADC0(), fn_800EB07C(), fn_800EB5AC();
-    extern void fn_800EAD50(), fn_800EAE44(), sndStreamFree();
-    extern s32 fn_800EACF0(), discErrorCheck(), fn_800EAA88();
-    extern void *fn_800EAEB4();
+    extern void fn_800EAD6C(), hvqmResume(), hvqmSetVolume(), hvqmInit(), hvqmReadGetStatus();
+    extern void hvqmPause(), hvqmClose(), sndStreamFree();
+    extern s32 hvqmGetState(), discErrorCheck(), hvqmUpdate();
+    extern void *hvqmOpen();
     s32 flip;
     s32 drops;
     s32 started;
@@ -367,35 +367,35 @@ s32 fn_800E7D4C(s32 arg0, s32 arg1, s32 arg2) {
     movie = &lbl_8019C438[arg0];
     waitMovieFile(movie->name);
     HSD_VISetBlack(0);
-    HSD_VISetUserPostRetraceCallback(fn_800E7D18);
+    HSD_VISetUserPostRetraceCallback(movieRetraceCallback);
     for (i = 0; i < 2; i++) {
         fb[i] = *(s32 *)(lbl_801FAEA0 + i * 0x60 + 0x58);
     }
-    fn_800EB07C();
+    hvqmInit();
     started = 0;
-    if (fn_800EAEB4(movie->name, lbl_8019C438[arg0].unk64, lbl_8019C438[arg0].unk68, lbl_8019C438[arg0].unk6C, lbl_8019C438[arg0].unk70, lbl_8019C438[arg0].unk74) == NULL) {
+    if (hvqmOpen(movie->name, lbl_8019C438[arg0].unk64, lbl_8019C438[arg0].unk68, lbl_8019C438[arg0].unk6C, lbl_8019C438[arg0].unk70, lbl_8019C438[arg0].unk74) == NULL) {
         /* GUESS: a report compiled out of the release build; without it the guard's lone branch goes. */
         MOVIE_REPORT(movie->name);
         goto end;
     }
     flip = lbl_8019C438[(int)arg0].unk78;
-    fn_800E7B40();
+    movieAudioInit();
     drops = 0;
     lbl_801FEEE4[1] = 0;
     lbl_801FEEE4[0] = 0;
     fn_800EAD6C();
-    fn_800EAD30();
+    hvqmResume();
     {
         f32 t = (((f32)lbl_801FEEE0 / 100.0f) * (f32)lbl_801AA12C[6]) / 100.0f;
-        fn_800EADC0(t, t);
+        hvqmSetVolume(t, t);
     }
     lbl_801FF894 = 0;
     for (;;) {
         s32 result;
 
         fn_8008F00C();
-        result = fn_800EAA88(currentBuffer(fb));
-        fn_800EB5AC();
+        result = hvqmUpdate(currentBuffer(fb));
+        hvqmReadGetStatus();
         if (discErrorCheck() != 0) {
             do {
                 HSD_VISetBlack(0);
@@ -406,14 +406,14 @@ s32 fn_800E7D4C(s32 arg0, s32 arg1, s32 arg2) {
                 frameWait();
                 padUpdate();
                 if (!(lbl_801A8D78.flags & 2)) {
-                    fn_800EB5AC();
+                    hvqmReadGetStatus();
                     discErrorCheck();
                     lbl_801A8D78.flags |= 4;
                     if (lbl_801A8D78.flags & 0x10) {
-                        if (fn_800EACF0() == 0) {
-                            fn_800EAD50();
+                        if (hvqmGetState() == 0) {
+                            hvqmPause();
                             goto resume;
-                        } else if (fn_800EACF0() == 1 || fn_800EACF0() == 2) {
+                        } else if (hvqmGetState() == 1 || hvqmGetState() == 2) {
                             lbl_801A8D78.flags &= ~4;
                             goto resume;
                         }
@@ -455,24 +455,24 @@ s32 fn_800E7D4C(s32 arg0, s32 arg1, s32 arg2) {
         taskRunLists(0, 5);
         HSD_GObj_RunProcs();
         taskRunLists(5, 0x19);
-        if (fn_800EACF0() == 2) {
-            fn_800EAE44();
+        if (hvqmGetState() == 2) {
+            hvqmClose();
             break;
         }
         if (frame > 10) {
             switch (arg1) {
             case 0:
                 if (lbl_801A8C34[0].pressed & 0x100) {
-                    if (fn_800EACF0() == 0) {
-                        fn_800EAD50();
-                    } else if (fn_800EACF0() == 1) {
-                        fn_800EAD30();
+                    if (hvqmGetState() == 0) {
+                        hvqmPause();
+                    } else if (hvqmGetState() == 1) {
+                        hvqmResume();
                         started = 0;
                     }
                 }
                 if (lbl_801A8C34[0].pressed & 0x1000) {
                     sndRequest(0x300, 6, 0x7F00, 0);
-                    fn_800EAE44();
+                    hvqmClose();
                     skipped = 1;
                     goto stop;
                 }
@@ -483,7 +483,7 @@ s32 fn_800E7D4C(s32 arg0, s32 arg1, s32 arg2) {
                 PadInput *pad = lbl_801A8C34;
                 if (pad->pressed & 0x1000) {
                     sndRequest(0x300, 6, 0x7F00, 0);
-                    fn_800EAE44();
+                    hvqmClose();
                     skipped = 1;
                     goto stop;
                 }
@@ -521,23 +521,23 @@ end:
 extern u8 lbl_801A8D78[];
 extern u32 lbl_801A8C34[];
 
-void *fn_800E828C(void) {
+void *movieGetFrame(void) {
     extern void *lbl_801FEEE4[2];
     extern s32 lbl_801FF894;
     return lbl_801FEEE4[(lbl_801FF894 ^ 1) & 1];
 }
 
-u16 fn_800E82A4(void) {
+u16 movieGetWidth(void) {
     extern u16 lbl_801FF892;
     return lbl_801FF892;
 }
 
-u16 fn_800E82AC(void) {
+u16 movieGetHeight(void) {
     extern u16 lbl_801FF890;
     return lbl_801FF890;
 }
 
-void *fn_800E82B4(s32 arg0) {
+void *movieGetInfo(s32 arg0) {
     extern MovieInfo lbl_8019C438[];
     if (arg0 < 0 || arg0 >= 0x3C) {
         return NULL;
@@ -545,9 +545,9 @@ void *fn_800E82B4(s32 arg0) {
     return &lbl_8019C438[arg0];
 }
 
-s32 fn_800E82E0(s32 *arg0, u32 arg1) {
+s32 movieDrawTask(s32 *arg0, u32 arg1) {
     extern s32 lbl_801FF894;
-    s32 fn_800EACF0();
+    s32 hvqmGetState();
     s32 r;
     if (arg1 != 0) {
         if (arg1 & 1) {
@@ -565,7 +565,7 @@ s32 fn_800E82E0(s32 *arg0, u32 arg1) {
         arg0[0] = arg0[0] + 1;
         break;
     case 1:
-        r = fn_800EACF0();
+        r = hvqmGetState();
         if (r != 2 && r != 5 && (lbl_801FF894 & 0x100)) {
             if (lbl_801AA1F8[0] == 0) {
                 arg0[7] = arg0[7] + 1;
@@ -592,7 +592,7 @@ s32 fn_800E82E0(s32 *arg0, u32 arg1) {
     return 0;
 }
 
-s32 fn_800E8448(void *arg0, s32 arg1) {
+s32 moviePlayTask(void *arg0, s32 arg1) {
     typedef struct S { s32 state; u32 flags; s16 h; s16 pad; s32 pad2[3]; s32 idx; s32 pad3; s32 c20; s32 c24; } S;
     typedef struct E { s32 w[32]; } E;
     extern MovieInfo lbl_8019C438[];
@@ -610,15 +610,15 @@ s32 fn_800E8448(void *arg0, s32 arg1) {
     extern s32 lbl_801FF88C;
     extern u16 lbl_801FF890, lbl_801FF892;
     extern void padRetraceCallback();
-    extern void fn_800E7D18();
-    extern void fn_8008F00C(), HSD_VISetUserPostRetraceCallback(), VISetBlack(), fn_800E7B40(), fn_800EAD30();
-    extern void fn_800EADC0(), fn_800EAD50(), fn_800EAE44(), fn_800EB07C(), fn_800EAD6C();
+    extern void movieRetraceCallback();
+    extern void fn_8008F00C(), HSD_VISetUserPostRetraceCallback(), VISetBlack(), movieAudioInit(), hvqmResume();
+    extern void hvqmSetVolume(), hvqmPause(), hvqmClose(), hvqmInit(), fn_800EAD6C();
     extern void sndStreamFree(), heapFree(), fn_8008E740(), fn_8008E7AC();
     extern void AIRegisterDMACallback(s32);
     extern void sndRequest(), fn_80024D64(), taskDelete();
-    extern s32 fileReqLoadSize(), fn_800EAA88(), fn_800EACF0(), heapAlloc();
-    extern void *fn_800EAEB4();
-    extern u16 fn_800EAD88(), fn_800EADA4();
+    extern s32 fileReqLoadSize(), hvqmUpdate(), hvqmGetState(), heapAlloc();
+    extern void *hvqmOpen();
+    extern u16 hvqmGetWidth(), hvqmGetHeight();
     extern u32 OSDisableInterrupts(void);
     extern void OSRestoreInterrupts(u32);
     S *p = (S *)arg0;
@@ -647,33 +647,33 @@ s32 fn_800E8448(void *arg0, s32 arg1) {
             p->state = -1;
             break;
         }
-        fn_800EB07C();
+        hvqmInit();
         e = base + p->idx;
-        if (fn_800EAEB4(e, e->w[0x19], e->w[0x1A], e->w[0x1B], e->w[0x1C], e->w[0x1D]) == 0) {
+        if (hvqmOpen(e, e->w[0x19], e->w[0x1A], e->w[0x1B], e->w[0x1C], e->w[0x1D]) == 0) {
             p->state = -1;
             break;
         }
         p->state = 0xB;
     case 0xB:
         fn_800EAD6C();
-        lbl_801FF892 = fn_800EAD88();
-        lbl_801FF890 = fn_800EADA4();
+        lbl_801FF892 = hvqmGetWidth();
+        lbl_801FF890 = hvqmGetHeight();
         if (lbl_801FEEE4[0] == 0) {
             lbl_801FEEE4[0] = heapAlloc(lbl_801A8760, lbl_801FF892 * lbl_801FF890 + (lbl_801FF892 / 2) * (lbl_801FF890 / 2) * 2);
         }
         if (lbl_801FEEE4[1] == 0) {
             lbl_801FEEE4[1] = heapAlloc(lbl_801A8760, lbl_801FF892 * lbl_801FF890 + (lbl_801FF892 / 2) * (lbl_801FF890 / 2) * 2);
         }
-        HSD_VISetUserPostRetraceCallback(fn_800E7D18);
+        HSD_VISetUserPostRetraceCallback(movieRetraceCallback);
         VISetBlack(0);
         p->c20 = 0;
         p->c24 = 0;
         lbl_801FF894 = 0;
-        fn_800E7B40();
-        fn_800EAD30();
+        movieAudioInit();
+        hvqmResume();
         {
             f32 t = (((f32)lbl_801FEEE0 / 100.0f) * (f32)lbl_801AA12C[6]) / 100.0f;
-            fn_800EADC0(t, t);
+            hvqmSetVolume(t, t);
         }
         p->h = base[p->idx].w[0x1B];
         p->state++;
@@ -686,13 +686,13 @@ s32 fn_800E8448(void *arg0, s32 arg1) {
         gf = (u32 *)(lbl_801A8D78 + 0x1370);
         *gf |= 4;
         if (*gf & 0x10) {
-            if (fn_800EACF0() == 0) {
-                fn_800EAD50();
-            } else if (fn_800EACF0() == 1 || fn_800EACF0() == 2) {
+            if (hvqmGetState() == 0) {
+                hvqmPause();
+            } else if (hvqmGetState() == 1 || hvqmGetState() == 2) {
                 *gf &= ~4;
             }
         }
-        switch (fn_800EAA88(lbl_801FEEE4[lbl_801FF894 & 1])) {
+        switch (hvqmUpdate(lbl_801FEEE4[lbl_801FF894 & 1])) {
         case 1:
             if (!(lbl_801FF894 & 0x100)) {
                 lbl_801FF894 |= 0x100;
@@ -710,7 +710,7 @@ s32 fn_800E8448(void *arg0, s32 arg1) {
             p->c20++;
             break;
         }
-        if (fn_800EACF0() == 2) {
+        if (hvqmGetState() == 2) {
             p->state = 0xF0;
             break;
         }
@@ -718,11 +718,11 @@ s32 fn_800E8448(void *arg0, s32 arg1) {
             switch ((u8)p->flags) {
             default:
                 if (lbl_801AA1F8[0] == 0) {
-                    if (fn_800EACF0() == 1) {
-                        fn_800EAD30();
+                    if (hvqmGetState() == 1) {
+                        hvqmResume();
                     }
-                } else if (fn_800EACF0() == 0 && p->c24 > 10 && !(p->c24 & 1)) {
-                    fn_800EAD50();
+                } else if (hvqmGetState() == 0 && p->c24 > 10 && !(p->c24 & 1)) {
+                    hvqmPause();
                 }
                 if (lbl_801A8C34[10] & 0x200) {
                     p->state = 0xF0;
@@ -745,10 +745,10 @@ s32 fn_800E8448(void *arg0, s32 arg1) {
             case 4: {
                 u32 *q = &lbl_801A8C34[10];
                 if (*q & 0x1000) {
-                    if (fn_800EACF0() == 1) {
-                        fn_800EAD30();
-                    } else if (fn_800EACF0() == 0 && p->c24 > 10 && !(p->c24 & 1)) {
-                        fn_800EAD50();
+                    if (hvqmGetState() == 1) {
+                        hvqmResume();
+                    } else if (hvqmGetState() == 0 && p->c24 > 10 && !(p->c24 & 1)) {
+                        hvqmPause();
                     }
                 }
                 if (*q & 0x200) {
@@ -773,7 +773,7 @@ s32 fn_800E8448(void *arg0, s32 arg1) {
                 break;
             }
         }
-        if (fn_800EACF0() == 0) {
+        if (hvqmGetState() == 0) {
             p->c24++;
         }
         break;
@@ -796,7 +796,7 @@ s32 fn_800E8448(void *arg0, s32 arg1) {
             heapFree(lbl_801A8760, lbl_801FEEE4[1]);
             lbl_801FEEE4[1] = 0;
         }
-        fn_800EAE44();
+        hvqmClose();
         p->state = 0xF1;
     case 0xF1:
         if (!(lbl_801FF894 & 0x200)) {
@@ -815,49 +815,49 @@ s32 fn_800E8448(void *arg0, s32 arg1) {
     return 0;
 }
 
-s32 fn_800E8ADC(void) {
-    s32 fn_800EACF0();
-    if (fn_800EACF0() == 5) {
+s32 movieGetState(void) {
+    s32 hvqmGetState();
+    if (hvqmGetState() == 5) {
         return 0;
     }
-    if (fn_800EACF0() == 0) {
+    if (hvqmGetState() == 0) {
         return 1;
     }
-    if (fn_800EACF0() == 1) {
+    if (hvqmGetState() == 1) {
         return -1;
     }
-    if (fn_800EACF0() == 2) {
+    if (hvqmGetState() == 2) {
         return 2;
     }
     return 0;
 }
 
-s32 fn_800E8B4C(void) {
+s32 movieGetFlags(void) {
     extern s32 lbl_801FF894;
     return lbl_801FF894;
 }
 
-void fn_800E8B54(void) {
-    s32 fn_800EACF0();
-    void fn_800EAD50();
-    void fn_800EB5AC();
+void movieCheckDiscError(void) {
+    s32 hvqmGetState();
+    void hvqmPause();
+    void hvqmReadGetStatus();
     s32 discErrorCheck();
-    if (fn_800E8ADC() != 0 && (fn_800EB5AC(), discErrorCheck() != 0) && (*(u32 *)(lbl_801A8D78 + 0x1370) & 0x10)) {
-        if (fn_800EACF0() == 0) {
-            fn_800EAD50();
+    if (movieGetState() != 0 && (hvqmReadGetStatus(), discErrorCheck() != 0) && (*(u32 *)(lbl_801A8D78 + 0x1370) & 0x10)) {
+        if (hvqmGetState() == 0) {
+            hvqmPause();
             return;
         }
-        if (fn_800EACF0() != 1) {
-            fn_800EACF0();
+        if (hvqmGetState() != 1) {
+            hvqmGetState();
         }
     }
 }
 
 void *taskFind(u32);
-s32 fn_800EACF0(void);
-extern s32 fn_800E82E0(s32 *, u32);
-extern s32 fn_800E8448(void *, s32);
-void *fn_800E8C14(s32 arg0, s32 arg1) {
+s32 hvqmGetState(void);
+extern s32 movieDrawTask(s32 *, u32);
+extern s32 moviePlayTask(void *, s32);
+void *movieStart(s32 arg0, s32 arg1) {
     s32 *var_r31 = NULL;
     s32 var_r0;
     s32 *temp_r3;
@@ -865,28 +865,28 @@ void *fn_800E8C14(s32 arg0, s32 arg1) {
     if (arg0 < 0x1E) {
         arg0 += 0x1E;
     }
-    if (taskFind((u32)fn_800E8448) != 0) {
+    if (taskFind((u32)moviePlayTask) != 0) {
         return NULL;
     }
-    if (fn_800EACF0() == 5) {
+    if (hvqmGetState() == 5) {
         var_r0 = 0;
-    } else if (fn_800EACF0() == 0) {
+    } else if (hvqmGetState() == 0) {
         var_r0 = 1;
-    } else if (fn_800EACF0() == 1) {
+    } else if (hvqmGetState() == 1) {
         var_r0 = -1;
-    } else if (fn_800EACF0() == 2) {
+    } else if (hvqmGetState() == 2) {
         var_r0 = 2;
     } else {
         var_r0 = 0;
     }
     if (var_r0 == 0) {
         if (!(arg0 & 0x100)) {
-            temp_r3 = taskCreate(0x13, fn_800E82E0, 0x38);
+            temp_r3 = taskCreate(0x13, movieDrawTask, 0x38);
             temp_r3[0] = 0;
             temp_r3[1] = 0;
             temp_r3[6] = 0;
         }
-        temp_r3 = taskCreate(0, fn_800E8448, 0x38);
+        temp_r3 = taskCreate(0, moviePlayTask, 0x38);
         temp_r3[0] = 0;
         var_r31 = temp_r3;
         temp_r3[1] = arg1;
@@ -895,7 +895,7 @@ void *fn_800E8C14(s32 arg0, s32 arg1) {
     return var_r31;
 }
 
-s32 fn_800E8D34() {
+s32 movieMenuRun() {
     extern s32 frameWait();
     extern void frameInit(s32);
     extern void frameLoopBegin(void);
@@ -906,7 +906,7 @@ s32 fn_800E8D34() {
     extern void padUpdate(void);
     extern void fileUpdate(s32);
     extern u8 HSD_PadGetRawQueueCount(void);
-    extern void fn_800E8E4C(void *, s32);
+    extern void movieMenuUpdate(void *, s32);
     extern void fn_800A3C58(s32, s32);
     extern void drawExit(void);
     extern void HSD_GObj_RunProcs(void);
@@ -933,7 +933,7 @@ s32 fn_800E8D34() {
         fileUpdate(0);
         *(s32 *)(lbl_801A8D78 + 0x3C) = 0;
         padUpdate();
-        fn_800E8E4C(&s, 0);
+        movieMenuUpdate(&s, 0);
         taskRunLists(0, 5);
         HSD_GObj_RunProcs();
         taskRunLists(5, 0x19);
@@ -945,9 +945,9 @@ s32 fn_800E8D34() {
     return *(s32 *)(lbl_801A8D78 + 0x4C);
 }
 
-s32 fn_800E8E4C(u8 *arg0, u32 arg1) {
+s32 movieMenuUpdate(u8 *arg0, u32 arg1) {
     extern u32 lbl_801A8C34[];
-    extern void fn_800E8F4C(void);
+    extern void movieMenuProc(void);
     void fn_8008F00C();
     s32 sndRequest(s32, s32, s32, s32);
     if (arg1 != 0) {
@@ -957,7 +957,7 @@ s32 fn_800E8E4C(u8 *arg0, u32 arg1) {
     case 0:
         *(s32 *)(arg0 + 0x20) = 0;
         fn_8008F00C();
-        fn_8000A300(arg0, (s32)fn_800E8F4C, 1);
+        fn_8000A300(arg0, (s32)movieMenuProc, 1);
         *(s16 *)(arg0 + 0x24) = 0;
         *(s32 *)(arg0 + 0x1C) = *(s32 *)(arg0 + 0x1C) + 1;
         break;
@@ -984,11 +984,11 @@ typedef struct Arg800E8F4C { u8 pad[0x24]; s16 id; } Arg800E8F4C;
 #pragma inline_depth(1000)
 #pragma opt_strength_reduction on
 #pragma auto_inline on
-s32 fn_800E8F4C(Arg800E8F4C *arg0, u16 arg1) {
+s32 movieMenuProc(Arg800E8F4C *arg0, u16 arg1) {
     extern char lbl_801FEEF0[8];
     extern void dbgPrintf(char *, ...);
     extern void menuAdjustValue(void *, s32, s32, s32);
-    extern s32 fn_800E7D4C(s32, s32, s32);
+    extern s32 moviePlay(s32, s32, s32);
     extern s32 sndRequest(s32, s32, s32, s32);
     extern void fn_8008F00C(void);
     s32 pad[2];
@@ -1001,7 +1001,7 @@ s32 fn_800E8F4C(Arg800E8F4C *arg0, u16 arg1) {
     case 1:
         menuAdjustValue(&arg0->id, 0, 0x63, 1);
         if (lbl_801A8C34[10] & 0x100) {
-            fn_800E7D4C(arg0->id, 0, 1);
+            moviePlay(arg0->id, 0, 1);
         }
         if (lbl_801A8C34[10] & 0x400) {
             sndRequest(0x203, arg0->id, 0, 0);

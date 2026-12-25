@@ -157,7 +157,7 @@ s32 fileUpdate(void) {
     s32 pad[2];
     fileReqTask(lbl_801AA414, 0);
     fn_8008FAB4();
-    fn_800E8B54();
+    movieCheckDiscError();
     g = lbl_801A8D78;
     flags = (u32 *)(g + 0x1370);
     if (*(u32 *)(g + 0x1370) & 1) {
@@ -173,7 +173,7 @@ s32 fileUpdate(void) {
                 fileReqTask(lbl_801AA414, 0);
                 fn_8008F900();
                 fn_8008FAB4();
-                fn_800E8B54();
+                movieCheckDiscError();
             }
         } while (*flags & 0xC3);
         discErrorEnd();

@@ -339,3 +339,105 @@ address	symbol	old_symbol	evidence
 0x800C5B7C	modelGetMappedJointMtx	fn_800C5B7C	maps a joint number through the model's table and returns the matrix (JObj + 0x44) of that joint
 0x800CBBE4	fxGetOperand	fn_800CBBE4	decodes one operand of an effect script command to a pointer, returns the next word
 0x800CBD24	fxGetTwoOperands	fn_800CBD24	the same for two operands
+0x800E7A18	movieAudioStreamLeft	fn_800E7A18	sound stream callback, fills the stream with hvqmAudioCopyLeft
+0x800E7AAC	movieAudioStreamRight	fn_800E7AAC	sound stream callback, fills the stream with hvqmAudioCopyRight
+0x800E7B40	movieAudioInit	fn_800E7B40	allocates the two sound streams and hooks the audio DMA callback
+0x800E7CE8	movieAudioDMACallback	fn_800E7CE8	frees the played audio block, calls the old callback, starts the next blocks
+0x800E7D18	movieRetraceCallback	fn_800E7D18	calls hvqmRetrace and padRetraceCallback after each retrace
+0x800E7D4C	moviePlay	fn_800E7D4C	plays a movie to its end, returns 1 when the player skipped it
+0x800E828C	movieGetFrame	fn_800E828C	returns the decoded picture that is shown, for a texture
+0x800E82A4	movieGetWidth	fn_800E82A4	returns the width set from hvqmGetWidth
+0x800E82AC	movieGetHeight	fn_800E82AC	returns the height set from hvqmGetHeight
+0x800E82B4	movieGetInfo	fn_800E82B4	returns an entry of the table of 60 movies, whose names are movie/*.h4m
+0x800E82E0	movieDrawTask	fn_800E82E0	task that draws the movie as a sprite
+0x800E8448	moviePlayTask	fn_800E8448	task that opens, updates and closes a movie
+0x800E8ADC	movieGetState	fn_800E8ADC	0 none, 1 playing, -1 paused, 2 ended
+0x800E8B4C	movieGetFlags	fn_800E8B4C	returns the movie's flags: current buffer, picture ready, just ended
+0x800E8B54	movieCheckDiscError	fn_800E8B54	pauses the movie on a disc error; fileUpdate calls it
+0x800E8C14	movieStart	fn_800E8C14	creates moviePlayTask and movieDrawTask unless a movie is open
+0x800E8D34	movieMenuRun	fn_800E8D34	main loop of the debug screen "MOVIE MENU"
+0x800E8E4C	movieMenuUpdate	fn_800E8E4C	state machine of the debug screen "MOVIE MENU"
+0x800E8F4C	movieMenuProc	fn_800E8F4C	menu callback that prints "MOVIE MENU" and plays the chosen movie
+0x800E9068	hvqmGetFreeFrame	fn_800E9068	marks old pictures free and returns the index of a free one
+0x800E9174	hvqmDecodeVideo	fn_800E9174	reads a picture and calls HVQM4DecodeIpic, Ppic or Bpic by frame type
+0x800E9328	hvqmDecodeAudio	fn_800E9328	reads an audio frame and decodes it into the ring buffer
+0x800E959C	hvqmDecodeThread	fn_800E959C	thread that reads frame headers and decodes video and audio
+0x800E9718	hvqmDecodeWake	fn_800E9718	sends the message the decode thread waits for when its buffers are full
+0x800E9748	hvqmDecodeStop	fn_800E9748	cancels the decode thread and frees its buffers
+0x800E97DC	hvqmDecodeStart	fn_800E97DC	reads the header, allocates the buffers and starts the decode thread
+0x800E9CDC	hvqmDecodeInit	fn_800E9CDC	initialises the decode thread's two message queues
+0x800E9D28	hvqmAudioCheck	fn_800E9D28	returns 1 when a block can be taken from the ring buffer
+0x800E9E00	hvqmCheckFrame	fn_800E9E00	decides whether the picture of a time is ready to be shown
+0x800E9F80	hvqmAudioGetTime	fn_800E9F80	finds which picture a block of audio belongs to
+0x800EA028	hvqmAudioFill	fn_800EA028	copies a block out of the ring buffer with the volume applied
+0x800EA258	hvqmShowFrame	fn_800EA258	converts the picture of a time with the output callback
+0x800EA3D4	hvqmAudioCopyLeft	fn_800EA3D4	copies the second sample of each pair, which is the left channel
+0x800EA64C	hvqmAudioCopyRight	fn_800EA64C	copies the first sample of each pair, which is the right channel
+0x800EA8C4	hvqmAudioStartBlocks	fn_800EA8C4	moves the copied blocks to the list of playing ones
+0x800EA968	hvqmAudioFreeBlock	fn_800EA968	moves a played block to the free list
+0x800EAA08	hvqmRetrace	fn_800EAA08	keeps the retrace time and the picture number from the playing audio
+0x800EAA88	hvqmUpdate	fn_800EAA88	once a frame: picks the picture for the time, fills the audio, shows the picture
+0x800EACF0	hvqmGetState	fn_800EACF0	0 playing, 1 paused, 2 ended, 5 no movie open
+0x800EAD30	hvqmResume	fn_800EAD30	clears the flags for which hvqmGetState returns paused
+0x800EAD50	hvqmPause	fn_800EAD50	sets the flags for which hvqmGetState returns paused
+0x800EAD88	hvqmGetWidth	fn_800EAD88	returns the picture width, -1 without a movie
+0x800EADA4	hvqmGetHeight	fn_800EADA4	returns the picture height, -1 without a movie
+0x800EADC0	hvqmSetVolume	fn_800EADC0	sets the left and right volume, 0.0 to 2.0
+0x800EAE44	hvqmClose	fn_800EAE44	stops the decode and read threads and frees the player
+0x800EAEB4	hvqmOpen	fn_800EAEB4	allocates the player and starts the read and decode threads for a file
+0x800EB07C	hvqmInit	fn_800EB07C	clears the player and calls hvqmReadInit and hvqmDecodeInit
+0x800EB0AC	hvqmReadDone	fn_800EB0AC	DVDReadAsyncPrio callback, sends the result to the read thread
+0x800EB0FC	hvqmReadCopy	fn_800EB0FC	copies bytes out of the read buffers
+0x800EB1D4	hvqmReadRelease	fn_800EB1D4	frees a read buffer that has been used up
+0x800EB2C0	hvqmReadThread	fn_800EB2C0	thread that fills the buffers with DVDReadAsyncPrio; its assert names exhvqm4read.c
+0x800EB5AC	hvqmReadGetStatus	fn_800EB5AC	returns DVDGetCommandBlockStatus of the movie file, -1 without one
+0x800EB5F4	hvqmRead	fn_800EB5F4	reads the next bytes of the movie, waiting for the read thread
+0x800EB6F4	hvqmReadStop	fn_800EB6F4	cancels the read thread, closes the file and frees the buffers
+0x800EB77C	hvqmReadStart	fn_800EB77C	allocates the read buffers, opens the file and starts the read thread
+0x800EB8EC	hvqmReadInit	fn_800EB8EC	initialises the read thread's message queue and mutex
+0x800EB940	hvqmDrawXFB	fn_800EB940	output callback: writes a picture to the 640 pixel wide frame buffer as YUYV
+0x800EBB0C	hvqmDrawTexture	fn_800EBB0C	output callback: writes a picture as an I8 and an IA8 texture
+0x801710F0	hvqm4InitTables	fn_801710F0	fills the clamp and division tables of the video decoder
+0x80171450	setHVQPlaneDesc	fn_80171450	same code as setHVQPlaneDesc in the public HVQM4 decoder github.com/Tilka/hvqm4; not in its list of original symbols, so possibly its own name (GUESS)
+0x8017156C	getByte	fn_8017156C	original name from the symbols of Hudson's HVQM4 library, listed in the public decoder github.com/Tilka/hvqm4 (names only): reads 8 bits
+0x801715D0	_readTree	fn_801715D0	original name from the symbols of Hudson's HVQM4 library, listed in the public decoder github.com/Tilka/hvqm4 (names only): recursive Huffman tree reader
+0x80171860	Ipic_BasisNumDec	fn_80171860	original name from the symbols of Hudson's HVQM4 library, listed in the public decoder github.com/Tilka/hvqm4 (names only): decodes the block types of the three planes
+0x80171B14	IpicDcvDec	fn_80171B14	original name from the symbols of Hudson's HVQM4 library, listed in the public decoder github.com/Tilka/hvqm4 (names only): decodes the block DC values
+0x80171C50	getBit	fn_80171C50	original name from the symbols of Hudson's HVQM4 library, listed in the public decoder github.com/Tilka/hvqm4 (names only): reads one bit
+0x80171C90	decodeHuff	fn_80171C90	original name from the symbols of Hudson's HVQM4 library, listed in the public decoder github.com/Tilka/hvqm4 (names only): decodes one Huffman symbol
+0x80171D00	MakeNest	fn_80171D00	original name from the symbols of Hudson's HVQM4 library, listed in the public decoder github.com/Tilka/hvqm4 (names only): fills the nest and mirrors its edges
+0x801720A4	ipicWeightImBlock	fn_801720A4	IpicLineDec's table entry for blocks interpolated from their neighbours (WeightImBlock in the original)
+0x80172294	ipicAot1Block	fn_80172294	IpicLineDec's table entry for blocks of one basis, calls GetAot1
+0x80172448	GetAot1	fn_80172448	original name from the symbols of Hudson's HVQM4 library, listed in the public decoder github.com/Tilka/hvqm4 (names only): one basis from the nest, returns its average
+0x801729D0	ipicAotSumBlock	fn_801729D0	IpicLineDec's table entry for blocks of several bases, calls GetAotSum
+0x80172B8C	GetAotSum	fn_80172B8C	original name from the symbols of Hudson's HVQM4 library, listed in the public decoder github.com/Tilka/hvqm4 (names only): sum of several bases, returns its average
+0x801736F8	ipicOrgBlock	fn_801736F8	IpicLineDec's table entry for blocks stored as they are (OrgBlock in the original)
+0x8017374C	ipicDcBlock	fn_8017374C	IpicLineDec's table entry for blocks of one value (dcBlock in the original)
+0x80173784	IpicLineDec	fn_80173784	original name from the symbols of Hudson's HVQM4 library, listed in the public decoder github.com/Tilka/hvqm4 (names only): decodes one line of blocks
+0x801738C0	IpicPlaneDec	fn_801738C0	original name from the symbols of Hudson's HVQM4 library, listed in the public decoder github.com/Tilka/hvqm4 (names only): decodes one plane line by line
+0x8017399C	initMCHandler	fn_8017399C	original name from the symbols of Hudson's HVQM4 library, listed in the public decoder github.com/Tilka/hvqm4 (names only): fills the three motion compensation planes
+0x80173A28	_MotionComp_00	fn_80173A28	original name from the symbols of Hudson's HVQM4 library, listed in the public decoder github.com/Tilka/hvqm4 (names only): copies a 4x4 block
+0x80173A64	_MotionComp_01	fn_80173A64	original name from the symbols of Hudson's HVQM4 library, listed in the public decoder github.com/Tilka/hvqm4 (names only): 4x4 block half a pixel down
+0x80173C10	_MotionComp_10	fn_80173C10	original name from the symbols of Hudson's HVQM4 library, listed in the public decoder github.com/Tilka/hvqm4 (names only): 4x4 block half a pixel right
+0x80173D5C	_MotionComp_11	fn_80173D5C	original name from the symbols of Hudson's HVQM4 library, listed in the public decoder github.com/Tilka/hvqm4 (names only): 4x4 block half a pixel right and down
+0x80174008	motionCompStats00	fn_80174008	_MotionComp_00 into words, with the block's average and range for PrediAotBlock
+0x80174290	motionCompStats10	fn_80174290	_MotionComp_10 into words, with the block's average and range for PrediAotBlock
+0x80174614	motionCompStats01	fn_80174614	_MotionComp_01 into words, with the block's average and range for PrediAotBlock
+0x801749A8	motionCompStats11	fn_801749A8	_MotionComp_11 into words, with the block's average and range for PrediAotBlock
+0x80174E4C	MotionComp	fn_80174E4C	original name from the symbols of Hudson's HVQM4 library, listed in the public decoder github.com/Tilka/hvqm4 (names only): motion compensation of a macroblock's three planes
+0x80174F20	decode_PB_cc	fn_80174F20	original name from the symbols of Hudson's HVQM4 library, listed in the public decoder github.com/Tilka/hvqm4 (names only): decodes the block types of a macroblock
+0x8017533C	prediAotBlock0	fn_8017533C	PrediAotBlock for blocks without a basis from the nest
+0x8017564C	PrediAotBlock	fn_8017564C	original name from the symbols of Hudson's HVQM4 library, listed in the public decoder github.com/Tilka/hvqm4 (names only): motion compensated block plus bases from the nest
+0x80175DD8	GetMCAotBasis	fn_80175DD8	original name from the symbols of Hudson's HVQM4 library, listed in the public decoder github.com/Tilka/hvqm4 (names only): reads one basis and returns its factor
+0x8017630C	MCBlockDecMCNest	fn_8017630C	original name from the symbols of Hudson's HVQM4 library, listed in the public decoder github.com/Tilka/hvqm4 (names only): macroblock with the nest from the reference picture
+0x80176504	MCBlockDecDCNest	fn_80176504	original name from the symbols of Hudson's HVQM4 library, listed in the public decoder github.com/Tilka/hvqm4 (names only): macroblock with the nest of DC values
+0x80176BD4	spread_PB_descMap	fn_80176BD4	original name from the symbols of Hudson's HVQM4 library, listed in the public decoder github.com/Tilka/hvqm4 (names only): spreads types and DC values over the blocks
+0x80177004	BpicPlaneDec	fn_80177004	original name from the symbols of Hudson's HVQM4 library, listed in the public decoder github.com/Tilka/hvqm4 (names only): decodes a B picture's macroblocks
+0x80177440	HVQM4InitDecoder	fn_80177440	original name from the symbols of Hudson's HVQM4 library, listed in the public decoder github.com/Tilka/hvqm4 (names only): only fills the tables; the player calls it first
+0x80177460	HVQM4InitSeqObj	fn_80177460	original name from the symbols of Hudson's HVQM4 library, listed in the public decoder github.com/Tilka/hvqm4 (names only): copies the size and sampling from the file header
+0x80177484	HVQM4BuffSize	fn_80177484	original name from the symbols of Hudson's HVQM4 library, listed in the public decoder github.com/Tilka/hvqm4 (names only): size of the work buffer
+0x801774F8	HVQM4SetBuffer	fn_801774F8	original name from the symbols of Hudson's HVQM4 library, listed in the public decoder github.com/Tilka/hvqm4 (names only): lays out the work buffer and its borders
+0x8017795C	HVQM4DecodeIpic	fn_8017795C	original name from the symbols of Hudson's HVQM4 library, listed in the public decoder github.com/Tilka/hvqm4 (names only): the player calls it for frame type 0x10
+0x80177E5C	HVQM4DecodePpic	fn_80177E5C	original name from the symbols of Hudson's HVQM4 library, listed in the public decoder github.com/Tilka/hvqm4 (names only): frame type 0x20; HVQM4DecodeBpic with the present picture as future
+0x80177E80	HVQM4DecodeBpic	fn_80177E80	original name from the symbols of Hudson's HVQM4 library, listed in the public decoder github.com/Tilka/hvqm4 (names only): frame type 0x30
+0x80178410	hvqm4DecodeAudio	fn_80178410	IMA ADPCM decoder for mono and stereo; the player's audio frames go through it
