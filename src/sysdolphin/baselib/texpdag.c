@@ -290,10 +290,6 @@ void fn_8015EA38(s32 n, u32 *src, u32 *dst) {
     } while (changed != 0);
 }
 
-void fn_8015EB68(void) {
-
-}
-
 extern u8 lbl_801A7B30[];
 typedef struct TExpRes8015 {
     u8 pad0[0x14];

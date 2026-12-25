@@ -34,7 +34,7 @@ start	end	functions	unit	name_evidence	start_choices	earliest_start	latest_start
 0x8015A92C	0x8015B374	15	sysdolphin/baselib/class.c	assert	1	fn_8015A92C	fn_8015A92C	names+padding+pool
 0x8015B374	0x8015B534	2	sysdolphin/baselib/hash.c	assert	1	fn_8015B374	fn_8015B374	names+padding+pool
 0x8015B534	0x8015E0D0	23	sysdolphin/baselib/texp.c	assert	1	fn_8015B534	fn_8015B534	names+pool
-0x8015E0D0	0x8016155C	15	sysdolphin/baselib/texpdag.c	assert	1	fn_8015E0D0	fn_8015E0D0	names+padding+pool
+0x8015E0D0	0x8016155C	14	sysdolphin/baselib/texpdag.c	assert	1	fn_8015E0D0	fn_8015E0D0	names+padding+pool
 0x8016155C	0x801616E4	3	sysdolphin/baselib/debug.c	code	-	-	-	content
 0x801616E4	0x80161C7C	8	sysdolphin/baselib/audio.c	assert	-	-	-	content
 0x80161C7C	0x80162114	6	sysdolphin/baselib/gobjproc.c	assert	4	fn_80161C7C	fn_80161F10	names+pool
