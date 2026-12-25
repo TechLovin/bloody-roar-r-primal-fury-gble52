@@ -62,7 +62,6 @@ typedef struct BcNode {
     s16 sel;
     char name[1];
 } BcNode;
-typedef struct Unk911F8 { struct Unk911F8 *prev; struct Unk911F8 *next; s32 a; u32 flags; s32 (*cb)(void); } Unk911F8;
 typedef struct FNode { struct FNode *next; void *data; } FNode;
 s32 hostEnumCallback(s32 arg0) {
     hostDevice = arg0;

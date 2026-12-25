@@ -14,10 +14,6 @@
 #include "game/gl_shad.h"
 #include "sysdolphin/baselib/random.h"
 #include "auto/text_8000984C.h"
-extern f32 lbl_80200380;
-extern f32 lbl_80200384;
-extern f32 lbl_80200390;
-
 
 #define F5A4(t, o) (*(t *)(a + (o)))
 
@@ -145,11 +141,7 @@ void chrSetReversalTime(void *arg0, s32 arg1) {
     M2C_FIELD(arg0, s32 *, 0x290) = (s32) (arg1 << 8);
 }
 
-
-
-
 /* Seconds to the nearest frame. */
-#define SEC_TO_FRAME(t) ((60.0f * (t) > 0.0f) ? (s32)(60.0f * (t) + 0.5f) : (s32)(60.0f * (t) - 0.5f))
 
 /* The frame an animation is on at the given time. */
 static inline s32 timeToFrame(f32 time) {
@@ -743,10 +735,6 @@ typedef struct ComboHit8001D684 {
     s16 power;
 } ComboHit8001D684;
 
-typedef struct ComboLog8001D684 {
-    ComboHit8001D684 hits[2][11];
-    u32 flags[2][11];
-} ComboLog8001D684;
 
 typedef Anim8001BE98 Anim8001D684;
 
@@ -772,7 +760,6 @@ typedef struct Chr8001D684 {
 
 
 /* Number of the last frame when a stretch has n frames. */
-#define LAST_FRAME(n) ((n) - 1 < 0 ? 0 : (n) - 1)
 
 /* Tenths of the damage left after n linked hits, at least one. */
 #define DAMAGE_SCALE(n) (10 - ((n) >= 9 ? 9 : (n)))

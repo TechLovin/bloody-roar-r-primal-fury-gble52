@@ -27,75 +27,7 @@ extern s32 lbl_801FF0F8;
 extern s32 lbl_801FF100;
 extern u16 HSD_VIData[];
 
-typedef struct RcObj142200 { void **vt; u16 cnt; } RcObj142200;
-typedef struct Dst142200 {
-    u8 pad0[8]; u16 flags; u16 pad0A; u8 pad0C[4]; s32 i10; u8 pad14[4];
-    RcObj142200 *objA; RcObj142200 *objB; f32 f20; f32 f24; f32 f28; f32 f2C; f32 f30; f32 f34;
-} Dst142200;
-typedef struct Src142200 {
-    u8 pad0[8]; u16 flags; u16 flagsA; s32 i0C; s32 i10; s32 i14; f32 *vals;
-} Src142200;
-#define REL_SET2(self, fld, nv) \
-    do { \
-        RcObj142200 *o_; \
-        u16 v_; \
-        u16 *cp_; \
-        s32 r_; \
-        if ((self) != NULL) { \
-            if ((o_ = (self)->fld) != NULL) { \
-                cp_ = &o_->cnt; \
-                v_ = *cp_; \
-                                                  r_ = ((u16)0xFFFF == v_); \
-                  switch (r_) { \
-                  case 0: \
-                      *cp_ = v_ - 1; \
-                      r_ = (v_ == 0); \
-                      break; \
-                  default: \
-                      break; \
-                  } \
-                  if (r_ != 0 && o_ != NULL) { \
-                      (*(void (**)(void *))((u8 *)o_->vt + 0x30))(o_); \
-                    (*(void (**)(void *))((u8 *)o_->vt + 0x34))(o_); \
-                } \
-            } \
-            (self)->fld = (nv); \
-        } \
-    } while (0)
-extern s32 *tbl;
-struct Vec12_80140DBC { s32 a, b, c; };
-extern M2C_UNK lbl_801FF0D0;
-extern M2C_UNK lbl_801FF0D8;
-typedef struct Obj141EDC_070C Obj141EDC_070C;
-struct Obj141EDC_070C {
-    void **vtbl;
-    u16 cnt;
-    u16 pad;
-    s32 unk8;
-    Obj141EDC_070C *next;
-};
-typedef struct LNode141D4C {
-    struct LNode141D4C *next;
-    struct { u8 pad[8]; u16 flags; } *data;
-} LNode141D4C;
-typedef struct LNode14179C {
-    u8 pad[0xC];
-    struct LNode14179C *next;
-} LNode14179C;
-typedef struct Obj14167C { void *vt; u16 cnt; u16 pad; u16 pad8; u16 prio; } Obj14167C;
-typedef struct LNode14167C { struct LNode14167C *next; struct { u8 pad[0xA]; u16 prio; } *data; } LNode14167C;
-static inline u8 prio14167C(Obj14167C *p) {
-    extern u8 lbl_801FF0DC;
-    extern u8 lbl_801FF0E4;
-    if (p == 0) {
-        __assert(&lbl_801FF0DC, 0x164, &lbl_801FF0E4);
-    }
-    return p->prio;
-}
 
-extern s32 lobjActive[];
-extern u32 lobjDefaultClass;
-extern u32 lobjCurrentList;
 void CObjUpdateFunc(void *obj, u32 cmd, f32 *val) {
     f32 v[3];
     void *o = obj;

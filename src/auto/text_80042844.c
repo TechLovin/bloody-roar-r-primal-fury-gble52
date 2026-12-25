@@ -20,16 +20,6 @@
 extern char jumptable_8017F3D0[];
 extern f32 lbl_80200708;
 extern f32 lbl_8020070C;
-extern f32 lbl_80200710;
-extern f32 lbl_80200750;
-
-extern f64 lbl_80200728;
-extern f64 lbl_80200730;
-
-#define CG(o) M2C_FIELD((u8 *)padStates, f32 *, o)
-
-#define CGI(o) M2C_FIELD((u8 *)padStates, u32 *, o)
-
 
 static inline void fightCamGetTargetMtx_norm(Vec_E1D48 *v) {
     f32 l = PSVECMag((Vec *) v);
@@ -40,13 +30,6 @@ static inline void fightCamGetTargetMtx_norm(Vec_E1D48 *v) {
         v->z *= l;
     }
 }
-
-static inline void fightCamGetTargetMtx_cross(Vec_E1D48 *a, Vec_E1D48 *b, Vec_E1D48 *o) {
-    o->x = a->y * b->z - a->z * b->y;
-    o->y = a->z * b->x - a->x * b->z;
-    o->z = a->x * b->y - a->y * b->x;
-}
-
 
 #define F43(o) (*(f32 *)(p + (o)))
 
@@ -60,7 +43,6 @@ typedef struct Fn4463C {
     char pad3C[0xC];
     s32 i48;
 } Fn4463C;
-extern f32 lbl_80200714;
 void fightCamInit(s32 *p) {
     f32 *f = (f32 *)p;
     p[0] = 0;
@@ -629,10 +611,6 @@ void fightCamDebugDraw(CamDebug *cam, s32 arg1) {
 
 s32 fightCamCheckTargets(Fn4463C *a, char *b, char *c) {
     extern void fightCamReset(void *, s32);
-    extern f32 lbl_80200758;
-    extern f32 lbl_80200760;
-    extern f32 lbl_8020076C;
-    extern f32 lbl_80200770;
     if (b == NULL) {
         return 0;
     }
@@ -1135,7 +1113,6 @@ void fightCamApplyZoom(void *arg0, void *arg1, void *arg2, s32 arg3, s32 arg4, f
     HSD_CObjSetFov(arg0, farg0 * (0.0054931640625f * (arg4 / 2) - t) + t);
 }
 
-extern f32 lbl_80200834;
 void fightCamApplyAll(char *p, char *q) {
     f32 f = *(f32 *)(p + 0x54);
     f32 s;
@@ -1199,7 +1176,6 @@ void fightCamPrint(u8 *arg0, s32 unused1) {
 #pragma pop
 
 void fightCamShake(s32 arg0, s32 arg1) {
-    extern f64 lbl_80200838;
     s32 v = arg0;
     f32 z;
     f32 *p;
@@ -1371,11 +1347,6 @@ void fightCamGetTargetMtx(f32 *out, CamTarget *a, s32 ia, s32 ib, s32 flag) {
     }
 }
 
-extern f32 lbl_80200844;
-extern f32 lbl_80200848;
-extern f32 lbl_8020084C;
-extern f32 lbl_80200850;
-extern f32 lbl_80200854;
 s32 mirrorCamInit(void) {
     u8 sp24[12];
     u8 sp14[16];

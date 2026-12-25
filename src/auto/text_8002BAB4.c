@@ -97,19 +97,9 @@ void *hudCreate(s32 arg0, s32 arg1) {
     return NULL;
 }
 
-#define SETV(o, v) do { u8 *_o = (o); s32 _v; FLD(_o, 4, u32) &= ~0x8000; _v = (v); FLD(_o, 0x14, s32) = _v; FLD(_o, 0x10, s32) = _v; FLD(_o, 0x18, s32) = 0; } while (0)
 
 #define CHK5(o) if (*(s32 *)(*(u8 **)((u8 *)&gameWork + 0x664) + 8) != 5) FLD(o, 4, u32) &= ~0x10000
 
-extern f32 lbl_802004B0;
-extern f32 lbl_802004BC;
-extern f32 lbl_802004C0;
-extern f32 lbl_802004D0;
-extern f32 lbl_802004D4;
-extern f32 lbl_802004D8;
-extern f32 lbl_802004DC;
-extern f32 lbl_802004E0;
-extern f64 lbl_802004E8;
 s32 hudTask(s32 *arg0, u32 arg1) {
     s32 v = *(s32 *)(*(u8 **)((u8 *)&gameWork + 0x664) + 8);
     if (arg1 != 0) {

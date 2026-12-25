@@ -21,12 +21,6 @@ typedef struct PoolObj {
     s16 unkA0;
     u8 unkA2;
 } PoolObj;
-typedef struct PoolNode {
-    char pad0[4];
-    struct PoolNode *unk4;
-    int unk8;
-    int unkC;
-} PoolNode;
 
 static u32 psListChanged[16];
 static u32 lbl_801FCD88[16];

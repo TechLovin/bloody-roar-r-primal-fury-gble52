@@ -23,12 +23,10 @@
 #include "auto/text_80006680.h"
 #include "string.h"
 
-
 static inline void cp8003F018(u32 n, void *src, void *dst) {
     memcpy(dst, src, n);
 }
 
-typedef struct D8A4_Obj { u8 pad0[4]; s32 unk4; u8 pad8[0x24]; D8A4_Sub *unk2C; u8 pad30[0x18]; u32 unk48; u8 pad4C[0x8C]; u32 unkD8; u8 padDC[4]; u32 unkE0, unkE4, unkE8, unkEC; u8 padF0[0x58]; void *unk148; } D8A4_Obj;
 
 #define memcpy(d, s, n) cp8003F018(n, s, d)
 

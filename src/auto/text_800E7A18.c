@@ -30,7 +30,6 @@ extern u16 movieHeight;
 extern u16 movieWidth;
 extern u32 movieFrameBuffers[2];
 
-typedef struct Unk911F8 { struct Unk911F8 *prev; struct Unk911F8 *next; s32 a; u32 flags; s32 (*cb)(void); } Unk911F8;
 s32 movieAudioStreamLeft(u16 *arg0, u32 arg1) {
     void sndStreamARAMUpdate(s32, u32, int, int, int);
     u16 *buf;
@@ -173,8 +172,6 @@ MovieInfo movieInfos[60] = {
     { "movie/ronsnd.h4m", 0x18000, 0x10, 0xC, hvqmDrawTexture, 0x10, 1, 2 },
     { "movie/ronsnd.h4m", 0x18000, 0x10, 0xC, hvqmDrawTexture, 0x10, 1, 2 },
 };
-
-
 
 static inline s32 currentBuffer(s32 *fb) {
     return fb[movieFlags];

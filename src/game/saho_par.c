@@ -27,7 +27,6 @@ typedef struct ParVec { f32 x, y, z; } ParVec;
 typedef struct FollowEnt { s32 time; f32 (*mtx)[4]; ParVec pos; } FollowEnt;
 typedef struct Obj88 { u8 pad[0x10]; u8 *m10; } Obj88;
 typedef struct Obj90 { u8 pad0[0x20]; u8 *m20; u8 pad24[6]; u16 m2A; u8 pad2C[0x14]; ParVec pos; u8 pad4C[0x3C]; Obj88 *m88; u8 pad8c[4]; PoolEnt *m90; } Obj90;
-extern f32 lbl_802013A8;
 typedef struct BndA { u8 p0[0x30]; f32 f30; u8 p34[0x10]; f32 f44; } BndA;
 typedef struct BndB { u8 p0[0x154]; f32 f154; } BndB;
 typedef struct BndD { u8 p0[0x28]; f32 *f28; } BndD;
@@ -226,7 +225,6 @@ s32 parBounceGround1(BndA *a) {
     return 0;
 }
 
-extern f32 lbl_802013A8;
 s32 parBounceGround2(BndA *a) {
     BndB *p = *(BndB **)((char *)&gameWork + 0x66c);
     f32 v;

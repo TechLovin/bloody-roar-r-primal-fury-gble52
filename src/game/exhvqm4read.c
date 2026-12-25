@@ -8,11 +8,6 @@
 #include "game/hvqm_player.h"
 #include "auto/text_8000709C.h"
 
-
-static inline void cp8003F018(u32 n, void *src, void *dst) {
-    memcpy(dst, src, n);
-}
-
 #define ROUND_UP_32(x) (((x) + 0x1F) & ~0x1F)
 
 /* First read buffer in the given state. */

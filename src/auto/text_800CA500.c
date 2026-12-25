@@ -44,13 +44,6 @@ static inline void fl_push(s32 **head, s32 *n) {
     *head = n;
 }
 
-
-#define EI(o) (*(s32 *)((char *)e + (o)))
-
-#define EF(o) (*(f32 *)((char *)e + (o)))
-
-#define EP(o) (*(void **)((char *)e + (o)))
-
 typedef struct D7DE4Obj { u8 pad0[0x20]; u8 *f20; } D7DE4Obj;
 
 
@@ -142,11 +135,6 @@ static inline void fx_mtx_rot(f32 deg, f32 (*m)[4], char axis) {
 
 /* default part matrix, followed by the opcode handlers (indexed by the top byte of an op) */
 typedef struct FxTables { f32 mtx[4][4]; FxOp ops[18]; } FxTables;
-
-
-
-typedef struct AllocNode800CA500 { struct AllocNode800CA500 *next; struct AllocNode800CA500 *prev; s32 unk8; s32 unkC; } AllocNode800CA500;
-typedef struct Unk911F8 { struct Unk911F8 *prev; struct Unk911F8 *next; s32 a; u32 flags; s32 (*cb)(void); } Unk911F8;
 
 #define memcpy(d, s, n) cp8003F018(n, s, d)
 
@@ -939,7 +927,6 @@ u32 *fxOpDebug(void *a, void *ctx, u32 *p) {
     extern u32 *fxGetOperand(s32 *, s32 **, u32 *);
     extern void *camGetCObj();
     extern char lbl_801FEE98;
-    extern char lbl_8019AA88[];
     FxCObj *cobj;
     s32 *o1;
     u32 *o2;
@@ -2356,7 +2343,6 @@ u32 *fxOpModel(FxOwner *obj, FxScript *ctx, u32 *p) {
     return p;
 }
 
-extern f32 lbl_80201408;
 typedef FxVec D4Vec;
 typedef struct D4Vec4 { f32 x, y, z, w; } D4Vec4;
 /* material and texture values an effect can animate */
@@ -2514,19 +2500,6 @@ static inline void d4_mtx_add_col(f32 (*m)[4], s32 col, D4Vec *v) {
     m[0][col] += v->x;
     m[1][col] += v->y;
     m[2][col] += v->z;
-}
-
-
-static inline D4Dobj *d4_joint_get_dobj(D4Joint *joint, u32 index) {
-    D4Dobj *dobj = joint->dobj;
-    u32 i;
-    for (i = 0; i < index && dobj != NULL; i++) {
-        dobj = dobj->next;
-    }
-    if (dobj == NULL) {
-        *(s32 *)1 = 0;
-    }
-    return dobj;
 }
 
 u32 *fxOpPart(D4Obj *obj, s32 *ctx, u32 *p) {

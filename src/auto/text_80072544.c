@@ -27,12 +27,9 @@
 #include "sysdolphin/baselib/gobjplink.h"
 #include "sysdolphin/baselib/jobj.h"
 
-
 static inline void cp8003F018(u32 n, void *src, void *dst) {
     memcpy(dst, src, n);
 }
-
-
 
 #define memcpy(d, s, n) cp8003F018(n, s, d)
 
@@ -339,9 +336,6 @@ static inline s32 getCommandArg(u32 *p) {
     return (s8)(*p >> 8);
 }
 
-static inline s16 getOperandLo(u32 word) {
-    return word;
-}
 
 u32 *scrOpGObj(void *a0, u8 *a1, u32 *p) {
     extern s32 GObj_Create(u16, u8, u8);
@@ -708,51 +702,6 @@ static inline void opGetJointB0(ScriptTask *task, s32 *a, s32 *b) {
     } else { \
         dst = (number); \
     } \
-}
-
-/* number, or -1 when the model doesn't have that joint */
-static inline s32 modelFindJoint(Model *model, s32 number) {
-    s16 *table = model->jointTable;
-    s32 result;
-    if (table == NULL) {
-        result = -1;
-    } else if (*table <= 0) {
-        result = -1;
-    } else if (number >= *table) {
-        result = -1;
-    } else {
-        result = number;
-    }
-    return result;
-}
-
-/* the model's joint number for the animation's */
-static inline s32 animMapJoint(ModelAnim *anim, int number) {
-    s16 *map;
-    if (anim->flags & 4) {
-        map = anim->jointMapFlip;
-    } else {
-        map = anim->jointMap;
-    }
-    if (number < *map) {
-        return map[number + 1];
-    }
-    return number;
-}
-
-/* number, or -1 when the animation's model doesn't have that joint */
-static inline s32 animFindJoint(ModelAnim *anim, int number) {
-    s16 *table = anim->model->jointTable;
-    if (table == NULL) {
-        return -1;
-    }
-    if (*table <= 0) {
-        return -1;
-    }
-    if (number >= *table) {
-        return -1;
-    }
-    return number;
 }
 
 u32 *scrOpModel(void *a0, u8 *a1, u32 *p) {

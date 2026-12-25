@@ -5,10 +5,6 @@
 #include "auto/text_800B083C.h"
 #include "dolphin/mtx.h"
 
-typedef struct Ctx2FE4 { s32 state; s32 unk4; s16 sel; s16 pad; } Ctx2FE4;
-
-#define C ((Ctx2FE4 *)ctx)
-
 typedef struct { f32 x, y, z; } V3_98;
 
 static inline void V3_98_sub(V3_98 *r, V3_98 *a, V3_98 *b) { r->x = a->x - b->x; r->y = a->y - b->y; r->z = a->z - b->z; }
@@ -26,8 +22,6 @@ static inline void Vec3_set(f32 *v, f32 x, f32 y, f32 z) { v[0] = x; v[1] = y; v
 
 static inline void Vec4_set(f32 *v, f32 x, f32 y, f32 z, f32 w) { v[0] = x; v[1] = y; v[2] = z; v[3] = w; }
 
-
-
 typedef struct ColObj {
     u32 flags;
     void *mtx;
@@ -41,7 +35,6 @@ typedef struct ColObj {
     u8 pad3C[4];
 } ColObj;
 typedef struct ColList { u8 pad0[0x34]; s32 count; u8 pad38[4]; ColObj *objs; } ColList;
-typedef struct V3 { f32 x, y, z; } V3;
 extern void colProjectPointSide();
 s32 colTestSet(void *list_, s32 arg1, s32 *a2) {
     ColList *arg0 = (ColList *)list_;

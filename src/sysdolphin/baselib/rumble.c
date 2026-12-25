@@ -3,8 +3,6 @@
 #include "sysdolphin/baselib/rumble.h"
 #include "dolphin/pad.h"
 extern u8 HSD_PadLibData[];
-typedef struct { u8 b[0x34]; } S34_80151974;
-typedef struct { u8 b[0x44]; } S44_80151974;
 typedef struct SeqState {
     u8 pad0[8];
     u8 state;
@@ -37,8 +35,6 @@ typedef struct E151 {
     u8 pad6[2];
     N151 *list;
 } E151;
-extern S34_80151974 lbl_801A6CAC;
-extern S44_80151974 lbl_801A6C68;
 #pragma push
 #pragma dont_inline on
 void HSD_PadRumbleFree(QList *q, QNode *n) {

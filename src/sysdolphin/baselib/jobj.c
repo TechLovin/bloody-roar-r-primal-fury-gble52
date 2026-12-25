@@ -19,8 +19,6 @@
 extern char hsdJObj[];
 extern char lbl_801A67E8[];
 extern char lbl_801A681C[];
-extern f32 lbl_80201BD8;
-extern f32 lbl_80201BE8;
 extern s32 jobjCurrent;
 extern s32 jobjUserCallbacks;
 extern s32 lbl_801FF148;
@@ -37,18 +35,7 @@ static inline int chk8014C0CC(void *o) {
     return 1;
 }
 
-static inline u8 *findChild8014C83C(u8 *self, u32 kind) {
-    u8 *n;
-    for (n = *(u8 **) (self + 0x10); n != NULL; n = *(u8 **) (n + 8)) {
-        if ((*(u32 *) (n + 0x14) & 0x600000) == kind) {
-            return n;
-        }
-    }
-    return NULL;
-}
 
-extern f32 lbl_80201C18;
-extern f32 lbl_80201C1C;
 extern u8 lbl_8017B300[];
 extern M2C_UNK lbl_801FF174;
 extern M2C_UNK lbl_801FF178;
@@ -106,9 +93,6 @@ static inline void **make8014B558(u32 *p, void *owner) {
 typedef struct { u8 p0[0x44]; f32 f44; u8 p48[8]; f32 f50; f32 f54; u8 p58[8]; f32 f60; f32 f64; u8 p68[8]; f32 f70; f32 *scl; u8 p78[8]; s32 robj; } O8014D598b;
 typedef struct { u8 p0[0x50]; void (*update)(s32, s32, void *); } V8014D598;
 typedef struct { V8014D598 *vt; u8 p4[8]; O8014D598b *parent; u8 p10[4]; u32 flags; u8 p18[0x38]; f32 f50; u8 p54[0xC]; f32 f60; u8 p64[0xC]; f32 f70; u8 p74[0xC]; u32 robj; } O8014D598;
-extern f64 lbl_80201BF0;
-extern f32 lbl_80201C04;
-extern f64 lbl_80201C08;
 
 static inline s32 chk8014D598(O8014D598 *o) {
     s32 t = 0;
@@ -117,8 +101,6 @@ static inline s32 chk8014D598(O8014D598 *o) {
     }
     return t;
 }
-
-
 
 static inline int chk14C1B8(N14C1B8 *o) {
     if (o == NULL) {
@@ -1566,7 +1548,6 @@ static inline void ik_rsqrtf_to(f32 x, f32 *out) {
 }
 
 void resolveIKJoint1(IKJObj *jobj) {
-    extern f32 lbl_80201C00;
     extern u8 lbl_8017B2E8[];
     extern u8 lbl_8017B2F4[];
     V3_8014D028 scale;

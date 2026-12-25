@@ -30,11 +30,6 @@ typedef struct HitTimer { u8 pad0[0x60]; s32 active; s32 time; s32 unk68; } HitT
 #define PLAYER_IS_INVINCIBLE(p) \
     ((*(u32 *)((p) + 0x120) & 0x40000) || ((PLAYER_IS_DOWN(p) && PLAYER_IS_OPEN(p)) != 0))
 
-static inline void vec_blendXYZ(f32 *x, f32 *y, f32 *z, f32 *from, f32 t) {
-    *x = t * (*x - from[0]) + from[0];
-    *y = t * (*y - from[1]) + from[1];
-    *z = t * (*z - from[2]) + from[2];
-}
 
 static inline void vec_scaleXYZ(f32 *x, f32 *y, f32 *z, f32 scale) {
     *x = *x * scale;
@@ -79,9 +74,6 @@ typedef struct F7Joint { u8 pad0[0xA8]; F7JObj *jobj; u8 padAC[8]; } F7Joint;
 typedef struct { char pad[0x12C]; u32 attackFlags; } Unk31AF4A;
 typedef struct { char pad0[0x120]; u32 actionFlags; u32 stateFlags; char pad1[0x8]; u32 damageFlags; char pad2[0x138]; s32 attackEnd; s32 attackDelay; } Unk31AF4B;
 
-static inline F7Ent800315DC *getHitEnt(u8 *obj, s32 i) {
-    return &(*(F7Set800315DC **)(obj + 0x148))->ents[i];
-}
 
 static inline f32 getHitBlend(F7Ent800315DC *e) {
     return e->blend;
@@ -1147,25 +1139,12 @@ static inline f32 Btl_GetRootZ(u8 *p) {
     return (*(f32 **)(*(u8 **)(*(u8 **)(p + 0x108) + 0x38) + 0x2C4))[0x1C];
 }
 
-static inline BtlHitInfo *Btl_GetHitInfo(void) {
-    return (BtlHitInfo *)&sysWork;
-}
-
-static inline LstHead *Btl_GetHits(void) {
-    return &((BtlHitWork *)btlHitWork)->hits;
-}
-
 static inline void BtlVec_Add(BtlVec *a, BtlVec *b, BtlVec *dst) {
     dst->x = a->x + b->x;
     dst->y = a->y + b->y;
     dst->z = a->z + b->z;
 }
 
-static inline void BtlVec_Set(BtlVec *v, f32 x, f32 y, f32 z) {
-    v->x = x;
-    v->y = y;
-    v->z = z;
-}
 
 static inline f32 BtlVec_Length(BtlVec *v) {
     return PSVECMag((Vec *) v);

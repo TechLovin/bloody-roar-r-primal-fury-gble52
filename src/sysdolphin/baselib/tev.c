@@ -14,8 +14,6 @@ extern s32 tevMatReload[2];
 extern u8 lbl_801FF088;
 extern u8 lbl_801FF090;
 
-extern s32 lbl_801A5AF0[];
-typedef struct { s32 a; s32 b; } Pair8;
 typedef struct { s32 a; s32 b; s32 flag; } Ent12;
 typedef struct _HSD_Chan {
     struct _HSD_Chan *next;

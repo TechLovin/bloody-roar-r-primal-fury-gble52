@@ -28,7 +28,6 @@ typedef struct Dst142200 {
 typedef struct Src142200 {
     u8 pad0[8]; u16 flags; u16 attnflags; GXColor color; s32 position; s32 interest; f32 *vals;
 } Src142200;
-extern s32 *tbl;
 struct Vec12_80140DBC { s32 a, b, c; };
 extern M2C_UNK lbl_801FF0D8;
 typedef struct LNode141D4C {
@@ -352,8 +351,6 @@ void setup_spec_lightobj(u8 *self, void *arg1, s32 arg2) {
     }
 }
 void setup_point_lightobj(u8 *arg0, void *arg1) {
-    extern f32 lbl_80201B0C;
-    extern f32 lbl_80201B10;
     extern void GXInitLightAttn(void *, f32, f32, f32, f32, f32, f32);
     extern void GXInitLightSpot(void *, s32, f32);
     extern void GXInitLightDistAttn(void *, s32, f32, f32);
@@ -433,19 +430,6 @@ static inline void clear_active_lights(HSD_LObj **active_lights) {
 }
 static inline u32 get_light_type(HSD_LObj *lobj) {
     return lobj->flags & 3;
-}
-static inline HSD_LObj *get_active_by_id(HSD_LObj **active_lights, s32 id) {
-    s32 i = HSD_LightID2Index(id);
-    if (i >= 0 && i < 9) {
-        return active_lights[i];
-    }
-    return NULL;
-}
-static inline HSD_LObj *get_light_in_slot(HSD_LObj **slot, s32 i) {
-    if (i >= 0 && i < 8) {
-        return *slot;
-    }
-    return NULL;
 }
 static inline void activate_light(HSD_LObj **active_lights, HSD_LObj *lobj) {
     s32 idx;

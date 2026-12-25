@@ -35,7 +35,6 @@ typedef struct RelocA { u8 pad0[8]; u32 ptr; u8 padC[0x17]; u8 flag; } RelocA;
 typedef struct RelocB { u8 pad0[2]; u8 flag; u8 pad3[5]; u32 ptr; } RelocB;
 typedef struct RelocPair { RelocA *a; RelocB *b; } RelocPair;
 typedef struct RelocHdr2 { u32 magic; u32 count; RelocPair *table; } RelocHdr2;
-typedef struct Unk911F8 { struct Unk911F8 *prev; struct Unk911F8 *next; s32 a; u32 flags; s32 (*cb)(void); } Unk911F8;
 
 #define memcpy(d, s, n) cp8003F018(n, s, d)
 

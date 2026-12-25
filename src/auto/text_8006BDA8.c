@@ -16,186 +16,19 @@
 #include "auto/text_8000984C.h"
 #include "auto/text_8004A6F8.h"
 #include "string.h"
-extern u8 saveData[];
 
-typedef struct { u16 f[25]; } Rec64130;
-typedef struct O65 { u8 pad0[4]; u32 flags; u32 animFlags; u8 pad0C[0x18]; s32 posTime; s32 colorTime; u8 pad2C[0x10]; s32 sizeTime; s32 uvTime; u8 pad44[8]; s32 x; s32 destX; s32 y; s32 destY; s32 color; s32 destColor; s32 w; s32 destW; s32 h; s32 destH; u8 pad74[0x40]; f32 destU0; f32 destV0; f32 destU1; f32 destV1; f32 destU2; f32 destV2; f32 destU3; f32 destV3; u8 padD4[8]; char *text; u8 padE0[9]; u8 image; } O65;
 /* per-character record: wins[n] counts the wins against character n */
-typedef struct CharRecord { u16 unk0[7]; u16 wins[18]; } CharRecord;
 /* one row of a ranking table (rankingGetEntry) */
-typedef struct RankEntry { char name[8]; s32 unk8; s32 time; s32 unk10; s32 unk14; s16 chr; s16 unk1A; } RankEntry;
 /* text at lbl_80181170: line buffers, then the character names */
-typedef struct RecordText {
-    u8 pad0[0x3260]; char *lines[1][23]; char *ranks[10]; char *unk32E4[24]; char *names[18]; union { char *cells[18][36]; char cellText[18][18][8]; };
-    char tableTitleFmt[0x10]; char tableRowFmt[0xC];
-    char usageTitleFmt[0x24]; char usageHeadFmt[0x24]; char usageRowFmt[0x1C];
-    char titleFmt[0x28]; char rowFmt[0x24]; char timeFmt[0x24];
-} RecordText;
-typedef struct B65 { u8 pad0[0x28]; O65 *a28[23]; u8 pad84[8]; O65 *a8C[18]; O65 *aD4[18]; u8 pad11C[8]; O65 *a124; u8 pad128[0xC]; s32 f134; u8 pad138[8]; s32 f140; u8 pad144[4]; O65 *a148[18][18]; } B65;
-
-#define FLD(p, o, t) (*(t *)((u8 *)(p) + (o)))
-
-typedef struct SelA {
-    u8 pad0[0x38]; SelB *f38; SelB *f3C; u8 pad40[4]; SelB *f44; SelB *f48; SelB *f4C;
-    u8 pad50[0xD8]; s32 f128; s32 f12C; u32 f130; s32 f134; s32 f138; s32 f13C; s32 f140; s32 f144;
-} SelA;
-
-#define GS ((s32 *)&gameWork)
-
-#define RT ((s32 *)menuWork)
-
-
-#define S69984_SETUP(e) do { (e)->unk58 = ((e)->unk6C * 4 + 0x1e0) << 16; (e)->unk24 = 20; (e)->flags |= 0x2000000; } while (0)
-
-typedef struct Menu69DF4 {
-    char pad0[0x28];
-    Item60 *items[23];
-    char pad84[0x134 - 0x84];
-    s32 sel134;
-} Menu69DF4;
 
 static inline void cp8003F018(u32 n, void *src, void *dst) {
     memcpy(dst, src, n);
 }
 
-typedef struct O67554 { u8 pad0[4]; u32 unk4; u32 unk8; u8 padC[0xC]; s32 unk18; u8 pad1C[0x40]; u32 unk5C; u8 pad60[0x2C]; f32 unk8C; u8 pad90[0x60]; f32 unkF0; } O67554;
-typedef struct P67554 { u8 pad0[0x2C]; O67554 *objs[8]; O67554 *unk4C; O67554 *unk50; O67554 *unk54; O67554 *unk58; u8 pad5C[0x44]; s32 unkA0; } P67554;
-extern f32 lbl_80200B44;
-extern f32 lbl_80200B58;
-typedef struct PageRange {
-    s16 start, end;
-} PageRange;
-typedef struct Lbl80178CE8 {
-    s16 charOrder[24];
-    s16 voices[33][50];
-    u8 padD14[0x20];
-    PageRange ranges[10];
-    u8 unkD5C[20];
-    u8 unkD70[20];
-    s32 rowPos[18];
-    s32 unkDCC[18];
-    u8 rowShow[18];
-} Lbl80178CE8;
-extern Lbl80178CE8 lbl_80178CE8;
-typedef struct ColorItem {
-    u8 pad[0x5C];
-    u32 color;
-} ColorItem;
-typedef struct SelMenuA {
-    u8 pad_00[0xAC];
-    ColorItem *items[0x4D];
-    s32 sel;
-    s32 unk_1E4;
-    s32 page;
-} SelMenuA;
-typedef struct SelInner {
-    ColorItem *items[0x4D];
-    s32 sel;
-} SelInner;
-typedef struct SelMenuB {
-    ColorItem *items[0x43];
-    s32 page;
-    s32 sel[2];
-} SelMenuB;
-typedef struct Obj6C { s32 f0, f4, f8, fC; void *f10; char *f14; char *f18; } Obj6C;
 /* one entry per player */
-#define PLAYER_INPUT padStates
 /* two-player menu: same object as SelMenuB, one item list and cursor per player */
-typedef struct F68E90Pair { u32 a, b; } F68E90Pair;
-extern F68E90Pair lbl_80200B5C;
-extern u8 lbl_80181170[];
-extern u8 lbl_8018508C[];
 
-typedef struct Unlocks12C { u8 pad0[0x24]; u32 unlockedChrs; } Unlocks12C;
-#define UNLOCKS (((Unlocks12C *)optionData)->unlockedChrs)
 /* slot 5 is never listed; 4, 7, 9 and 14 only once their bit is set */
-#define SLOT_HIDDEN(i, f) (((i) == 4 && !((f) & 8)) || (i) == 5 || ((i) == 7 && !((f) & 4)) || ((i) == 9 && !((f) & 1)) || ((i) == 14 && !((f) & 2)))
-
-/* GUESS: inlined in statsMoveMatrix */
-static inline s32 prevVisibleSlot(s32 sel, u32 flags) {
-    do {
-        sel--;
-        if (sel < 0) {
-            sel = 17;
-        }
-    } while (sel <= 0 || SLOT_HIDDEN(sel, flags));
-    return sel;
-}
-
-/* trade the records of characters a and b; slot 0 is unused and serves as the temporary */
-static inline void swapRecords(CharRecord *rec, int a, int b) {
-    int i;
-    u16 t;
-    memcpy(&rec[0], &rec[a], 0x32);
-    memcpy(&rec[a], &rec[b], 0x32);
-    memcpy(&rec[b], &rec[0], 0x32);
-    for (i = 0; i < 18; i++) {
-        t = rec[i].wins[a];
-        rec[i].wins[a] = rec[i].wins[b];
-        rec[i].wins[b] = t;
-    }
-}
-
-/* set an item's text and show it */
-static inline void setItemText(O65 *o, char *str) {
-    o->text = str;
-    o->flags &= ~0x10000;
-}
-
-
-
-static inline s32 wrapSlot(s32 sel) {
-    if (sel >= 18) {
-        sel = 0;
-    }
-    return sel;
-}
-
-/* GUESS: inlined twice in statsMoveMatrix */
-static inline s32 placeSlots(O65 **items, s32 first, Lbl80178CE8 *tbl) {
-    s32 sel;
-    s32 k;
-    u8 *show;
-    s32 *alpha;
-    s32 *pos;
-    sel = first;
-    pos = tbl->rowPos;
-    alpha = tbl->unkDCC;
-    show = tbl->rowShow;
-    for (k = 0; k < 18; k++, pos++, alpha++, show++, sel++) {
-        O65 *o;
-        sel = wrapSlot(sel);
-        if (sel == 0 || SLOT_HIDDEN(sel, UNLOCKS)) continue;
-        o = items[sel];
-        o->destX = *pos;
-        o->destY = o->y;
-        o->destColor = (o->color & ~0xFF) + *alpha;
-        o->posTime = o->colorTime = 4;
-        o->animFlags |= 6;
-        if (*show != 0) {
-            o->flags &= ~0x10000;
-        } else {
-            o->flags |= 0x10000;
-        }
-    }
-    return 0;
-}
-
-
-/* one line of a time ranking: rank, name, character, minutes, seconds, hundredths */
-static inline void formatRankTime(RecordText *text, char **line, char **rank, RankEntry *e) {
-    int min, sec, frac;
-    frac = e->time % 60 * 100 / 60;
-    sec = e->time / 60;
-    min = sec / 60;
-    sec = sec % 60;
-    if (min > 99) {
-        frac = 99;
-        min = 99;
-        sec = 59;
-    }
-    sprintf(*line, text->timeFmt, *rank, e->name, chrNames[e->chr], min, sec, frac);
-}
 
 #define memcpy(d, s, n) cp8003F018(n, s, d)
 

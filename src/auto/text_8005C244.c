@@ -23,7 +23,6 @@ extern s32 menuBarAlpha[];
 extern s32 menuTextAlpha[];
 extern u8 saveData[];
 
-typedef struct { u16 f[25]; } Rec64130;
 typedef struct O65 { u8 pad0[4]; u32 flags; u32 animFlags; u8 pad0C[0x18]; s32 posTime; s32 colorTime; u8 pad2C[0x10]; s32 sizeTime; s32 uvTime; u8 pad44[8]; s32 x; s32 destX; s32 y; s32 destY; s32 color; s32 destColor; s32 w; s32 destW; s32 h; s32 destH; u8 pad74[0x40]; f32 destU0; f32 destV0; f32 destU1; f32 destV1; f32 destU2; f32 destV2; f32 destU3; f32 destV3; u8 padD4[8]; char *text; u8 padE0[9]; u8 image; } O65;
 /* per-character record: wins[n] counts the wins against character n */
 typedef struct CharRecord { u16 unk0[7]; u16 wins[18]; } CharRecord;
@@ -66,8 +65,6 @@ static inline void cp8003F018(u32 n, void *src, void *dst) {
 
 typedef struct O67554 { u8 pad0[4]; u32 flags; u32 animFlags; u8 padC[0xC]; s32 wait; u8 pad1C[0x40]; u32 color; u8 pad60[0x2C]; f32 rotZ; u8 pad90[0x60]; f32 scale; } O67554;
 typedef struct Q67554 { u8 pad0[0x2C]; O67554 *objs[2][4]; O67554 *unk4C[2]; O67554 *unk54; O67554 *unk58; u8 pad5C[0x44]; s32 unkA0; } Q67554;
-extern f32 lbl_80200B44;
-extern f32 lbl_80200B58;
 typedef struct PageRange {
     s16 start, end;
 } PageRange;
@@ -112,8 +109,6 @@ typedef struct Obj6C { s32 f0, f4, f8, fC; void *f10; char *f14; char *f18; } Ob
 /* one entry per player */
 #define PLAYER_INPUT padStates
 /* two-player menu: same object as SelMenuB, one item list and cursor per player */
-typedef struct F68E90Pair { u32 a, b; } F68E90Pair;
-extern F68E90Pair lbl_80200B5C;
 s32 padConfigHide();
 extern u8 lbl_80181170[];
 extern u8 lbl_8018508C[];
@@ -149,8 +144,6 @@ static inline void setItemText(O65 *o, char *str) {
     o->text = str;
     o->flags &= ~0x10000;
 }
-
-
 
 static inline s32 prevSlot(s32 sel) {
     sel--;
@@ -241,14 +234,6 @@ static inline void formatRankWins(RecordText *text, char **line, char **rank, Ra
 #define TEXT_NAMES(text) ((char **)((u8 *)(text) + 0x3344))
 #define TEXT_CELLS(text) ((char (*)[18][8])((u8 *)(text) + 0x338C))
 
-/* one line of a time ranking: rank, name, character, time (99'59"99 at most) */
-static inline void formatRankTime(RecordText *text, int i, RankEntry *e, int min, int sec, int frac) {
-    if (min > 99) {
-        min = frac = 99;
-        sec = 59;
-    }
-    sprintf(TEXT_LINES(text)[i], text->timeFmt, TEXT_RANKS(text)[i], e->name, chrNames[e->chr], min, sec, frac);
-}
 
 /* let an item slide in from below the screen to its position */
 #define SLIDE_IN(o) do { (o)->destY = (o)->y; (o)->y = ((o)->h * 4 + 0x1E0) << 16; (o)->posTime = 0x14; (o)->animFlags |= 0x02000000; } while (0)
@@ -280,25 +265,6 @@ static inline void showRankRow(B65 *b, Lbl80178CE8 *tbl, RecordText *text, int i
     }
 }
 
-/* the same for the row b points at, without sliding in */
-static inline void showNextRankRow(B65 *b, Lbl80178CE8 *tbl, RecordText *text, int i, int chr) {
-    O65 *o;
-    o = b->a28[4];
-    o->w = 0x10;
-    o->h = 0x10;
-    o->x = 0x400000;
-    o->destX = o->x;
-    o->y = (i * 0x20 + 0x77) << 16;
-    o->color = -1;
-    o->text = TEXT_LINES(text)[i];
-    o->flags &= ~0x10000;
-    o = b->aD4[0];
-    o->image = ((CharIcon *)tbl->unkD5C)[chr].frame;
-    o->x = 0x1800000;
-    o->y = (i * 0x20 + 0x6F) << 16;
-    o->color = -1;
-    o->flags &= ~0x10000;
-}
 
 #define memcpy(d, s, n) cp8003F018(n, s, d)
 

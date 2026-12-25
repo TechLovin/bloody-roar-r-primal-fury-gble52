@@ -78,14 +78,6 @@ typedef struct BoneEnt {
     u8 padAC[8];
 } BoneEnt;
 
-static inline f32 wrapAngle(f32 a) {
-    if (a < -180.0f) {
-        a += 360.0f;
-    } else if (a > 180.0f) {
-        a -= 360.0f;
-    }
-    return a;
-}
 
 static inline void wrapAngleP(f32 *a) {
     if (*a < -180.0f) {
@@ -130,26 +122,9 @@ static inline f32 limitCmdRot(f32 a, BoneCmd *cmd) {
 
 #define randRangeInt(lo, hi) ((lo) + ((hi) - (lo)) * (u16)HSD_Rand() / 65536)
 
-typedef struct Unk911F8 { struct Unk911F8 *prev; struct Unk911F8 *next; s32 a; u32 flags; s32 (*cb)(void); } Unk911F8;
 typedef struct Chan80 { s32 a; s32 b; char pad[0x78]; } Chan80;
 typedef struct EVt { u8 pad[0x40]; void *f40; } EVt;
 typedef struct EObj { EVt *vt; u8 pad4[0x10]; u32 flags; void *dobj; u8 pad1C[0x68]; void *id; } EObj;
-
-
-/* vector from the bone to its target joint, or to the camera when it has none */
-static inline void boneLookVec(BoneEnt *q, BoneSlot *p, f32 *v, f32 *w) {
-    extern void *camGetCObj(s32); /* used differently here than in its header */
-    extern void HSD_CObjGetEyePosition(void *, void *); /* used differently here than in its header */
-    if (!(boneOptions & 1) && p->target != 0) {
-        mtxGetTrans((void *)jobjGetMtx(q->jobj), v);
-        mtxGetTrans((void *)jobjGetMtx(p->target), w);
-        Vec3Sub((Vec3F *)v, (Vec3F *)w, (Vec3F *)v);
-    } else {
-        mtxGetTrans((void *)jobjGetMtx(q->jobj), v);
-        HSD_CObjGetEyePosition(camGetCObj(0), w);
-        Vec3Sub((Vec3F *)v, (Vec3F *)w, (Vec3F *)v);
-    }
-}
 
 void boneRunCommands(BoneModel *model, BoneSlot *bones, BoneEnt *ents, s32 idx) {
     extern void *camGetCObj(s32); /* used differently here than in its header */
@@ -2068,10 +2043,6 @@ void boneKeepAboveGround(u8 *arg0, u8 *arg1, f32 *arg2) {
     }
 }
 
-extern f32 lbl_8020123C;
-extern f32 lbl_802012C4;
-extern f32 lbl_802012C8;
-extern f32 lbl_802012CC;
 typedef struct B8CBC_Cfg {
     u32 flags;
     f32 unk4;
@@ -2438,8 +2409,6 @@ void boneLimitAngles(B8CBC_Bone *p, void *bones, s32 idx, void *dirs) {
 }
 
 extern f32 lbl_80197558[4];
-extern f32 lbl_802012E0;
-extern f32 lbl_802012E4;
 
 /* the current bone's direction in the work area */
 #define BONE_DIR ((f32 *)((u8 *)&sysWork + 0xFE0))

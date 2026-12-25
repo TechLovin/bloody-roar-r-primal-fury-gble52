@@ -66,7 +66,6 @@ extern s32 testFrameCount;
 extern u8 HSD_VIData[];
 extern u8 lbl_801ADDE8[];
 
-extern f32 lbl_80200FB4;
 extern f32 lbl_80200FB8;
 typedef struct {
     s32 state, flags, timer, fadeSpeed, alpha, flashTime;
@@ -167,14 +166,12 @@ static inline void GXColor1u32_(u32 c) {
     GXWGFifoF.u32 = c;
 }
 
-typedef struct { s32 w; } Word13858;
 
 /* head of HSD_LObj (sysdolphin/baselib/lobj.c) */
 typedef struct HSD_LObj {
     /* 0x00 */ u8 pad00[0xC];
     /* 0x0C */ struct HSD_LObj *next;
 } HSD_LObj;
-typedef struct Unk911F8 { struct Unk911F8 *prev; struct Unk911F8 *next; s32 a; u32 flags; s32 (*cb)(void); } Unk911F8;
 typedef struct St80026 { s32 f0; s32 f4; s32 f8; s32 fC; s32 f10; s32 f14; s32 f18; s32 f1C; s32 w[16][16]; u8 b[16][16]; s32 f520; u8 *f524; } St80026;
 /* CARDStat (dolphin/card/CARDStat.h); card.h conflicts with the prototypes in this file */
 typedef struct CardStat98 {

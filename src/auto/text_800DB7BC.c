@@ -20,17 +20,8 @@
 #include "sysdolphin/baselib/gobjgxlink.h"
 #include "sysdolphin/baselib/particle.h"
 
-
 #define FLD(p, o, t) (*(t *)((u8 *)(p) + (o)))
 
-typedef struct { f32 x, y, z; } V3F;
-
-#define W32_(v) (*(volatile f32 *)0xCC008000 = (v))
-
-#define W8_(v) (*(volatile u8 *)0xCC008000 = (v))
-
-extern f32 lbl_80201478;
-extern f32 lbl_8020147C;
 typedef struct { u8 r, g, b, a; } Col800DD07C;
 typedef struct { f32 x, y, z; } Vec_E1D48;
 
@@ -55,8 +46,6 @@ static inline void Trail_VecCross(Vec_E1D48 *a, Vec_E1D48 *b, Vec_E1D48 *o) {
     o->z = z;
 }
 
-
-
 static inline f32 Trail_VecDot(Vec_E1D48 *a, Vec_E1D48 *b) {
     return a->x * b->x + a->y * b->y + a->z * b->z;
 }
@@ -67,11 +56,6 @@ static inline void Trail_VecCopy(Vec_E1D48 *a, Vec_E1D48 *o) {
     o->z = a->z;
 }
 
-static inline void Trail_VecSet(Vec_E1D48 *o, f32 x, f32 y, f32 z) {
-    o->x = x;
-    o->y = y;
-    o->z = z;
-}
 
 static inline void Trail_MtxGetTranslate(f32 (*mtx)[4], Vec_E1D48 *o) {
     o->x = mtx[0][3];
@@ -85,15 +69,6 @@ static inline void Trail_VecScale(Vec_E1D48 *v, Vec_E1D48 *o, f32 s) {
     o->z = v->z * s;
 }
 
-static inline void fxTrailDrawTip_norm(f32 *v, f32 *o) {
-    f32 l = PSVECMag((Vec *) v);
-    if (0.0f != l) {
-        l = 1.0f / l;
-        o[0] = v[0] * l;
-        o[1] = v[1] * l;
-        o[2] = v[2] * l;
-    }
-}
 
 typedef struct E10D8Item {
     char pad0[0x10];
@@ -281,7 +256,6 @@ typedef struct Fn800DD4D4Obj {
     f32 alpha;
     s32 fadeTime;
 } Fn800DD4D4Obj;
-extern f32 lbl_80201478;
 typedef struct E0F10_Node { struct E0F10_Node *self; s32 unk4; struct E0F10_Node *unk8; struct E0F10 *effect; u8 pad10[0x28]; struct E0F10_Node *points; u8 pad3C[4]; } E0F10_Node;
 typedef struct E0F10 {
     u32 flags; s32 state; s32 unk8; s32 *unkC; E0F10_Node *unk10; s32 unk14; u8 pad18[0xC];
@@ -300,21 +274,7 @@ typedef struct F9A4_Ctx {
 typedef struct F9A4_Arg { char pad[0x2c]; F9A4_Ctx *unk2C; } F9A4_Arg;
 typedef union { u8 u8; u16 u16; s16 s16; u32 u32; f32 f32; } GXWGPipeF;
 extern volatile GXWGPipeF GXWGFifoF : 0xCC008000;
-extern f32 lbl_8020147C;
-extern f32 lbl_802014C4;
 
-#define F_(p, o) (*(f32 *)((u8 *)(p) + (o)))
-
-#define W32_(v) (*(volatile f32 *)0xCC008000 = (v))
-
-#define W8_(v) (*(volatile u8 *)0xCC008000 = (v))
-
-
-
-
-#define PV_80091CEC(x, y, z, r, g, b, a) \
-    GXWGFifoF.f32 = x; GXWGFifoF.f32 = y; GXWGFifoF.f32 = z; \
-    GXWGFifoF.u8 = r; GXWGFifoF.u8 = g; GXWGFifoF.u8 = b; GXWGFifoF.u8 = a;
 typedef struct { f32 x, y, z; } V3_DE148;
 typedef struct { u8 pad[0x2c]; V3_DE148 *v; u8 r, g, b, a; } S_DE148;
 typedef struct { u8 pad[0x14]; S_DE148 *e; s16 cnt; s16 mod; s16 n; s16 cur; u8 pad2[2]; s16 sel; u8 pad3[8]; f32 t; f32 alpha; } O_DE148;
@@ -343,21 +303,6 @@ typedef struct Trail800D { u32 flags; u8 pad4[0x10]; f32 cur[3]; f32 prev[3]; s3
 typedef struct Trail800E { u8 pad0[0x10]; void *obj; f32 pos[3]; f32 cur[3]; f32 prev[3]; V3 *buf; s16 count; s16 head; } Trail800E;
 typedef struct SpriteTex { s32 unk0; void *tobj; } SpriteTex;
 typedef struct Sprite800E { u32 flags; s32 unk4; s32 unk8; SpriteTex *tex; f32 (*mtx)[4]; f32 size; f32 alpha; } Sprite800E;
-typedef struct Unk911F8 { struct Unk911F8 *prev; struct Unk911F8 *next; s32 a; u32 flags; s32 (*cb)(void); } Unk911F8;
-static inline void vscale3(f32 *r, f32 *a, f32 s) {
-    r[0] = a[0] * s;
-    r[1] = a[1] * s;
-    r[2] = a[2] * s;
-}
-
-static inline void vadd3(f32 *r, f32 *a, f32 *b) {
-    r[0] = a[0] + b[0];
-    r[1] = a[1] + b[1];
-    r[2] = a[2] + b[2];
-}
-
-extern int abs(int);
-
 
 static inline E7BC *E7BC_setBuffers(E7BC *p, s32 items) {
     s32 end = items;
@@ -369,7 +314,6 @@ static inline E7BC *E7BC_setBuffers(E7BC *p, s32 items) {
 
 E7BC *fxTrailCreate(s32 *arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4) {
     extern void fxTrailTask(void);
-    extern f32 lbl_80201478;
     s32 h;
     f32 z;
     s32 pad[6];
@@ -778,9 +722,6 @@ void fxTrailDrawSingle(char *arg0, TrailStrip *strip) {
     }
 }
 
-extern f32 lbl_802014A0;
-extern f32 lbl_802014A4;
-extern f32 lbl_802014A8;
 void fxTrailDrawTip(char *arg0, char *arg1, f32 farg0, f32 farg1) {
     Col800DD07C colA;
     Col800DD07C colB;
@@ -1650,7 +1591,6 @@ void fxTrailClawFree(char *arg0) {
 
 E0 *fxTrailGlowCreate(s32 *arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4) {
     extern void fxTrailGlowTask(void);
-    extern f32 lbl_80201478;
     E1 *n;
     s32 h;
     E0 *p;
@@ -1789,7 +1729,6 @@ s32 fxTrailGlowTask(E007CObj *arg0, u32 arg1) {
     return 0;
 }
 
-extern f32 lbl_80201480;
 void fxTrailGlowAddPoint(Spline800E *a, Trail800E *b) {
     s32 i, idx;
     void *mtx;
@@ -1868,8 +1807,6 @@ void fxTrailGlowSetupGX(s32 arg0) {
 }
 
 void fxTrailGlowGXProc(u8 *arg0, u32 arg1) {
-    extern f32 lbl_80201478;
-    extern f32 lbl_8020147C;
     s32 HSD_CObjGetCurrent();
     void fxTrailGlowDraw(void *, s16 *, f32 *);
     f32 v[3];
@@ -2331,8 +2268,6 @@ typedef struct RibbonTrail {
     s16 head;
 } RibbonTrail;
 
-
-
 /* Texture length covered by a segment len widths long. */
 static inline f32 Ribbon_TexLength(f32 len) {
     return 0.4f * len;
@@ -2673,13 +2608,6 @@ s32 fxFlareTask(u8 *obj, u32 arg1) {
     return 0;
 }
 
-extern f32 lbl_80201478;
-extern f32 lbl_8020147C;
-extern f32 lbl_80201480;
-extern f32 lbl_802014DC;
-extern f32 lbl_802014E0;
-extern f32 lbl_802014E8;
-extern f32 lbl_802014EC;
 void fxFlareGXProc(void *arg0, u32 arg1) {
     extern s32 camGetCObj(); /* used differently here than in its header */
     typedef struct B { u8 p0[0xC]; f32 x0, x1, y0, y1; u8 p1[8]; u8 *a; u8 *b; } B;
@@ -2800,9 +2728,6 @@ void fxFlareGXProc(void *arg0, u32 arg1) {
     }
 }
 
-extern f32 lbl_802014F0;
-extern f32 lbl_802014F4;
-extern f32 lbl_802014F8;
 f32 fxFlareGetVisible(char *arg0, f32 *arg1, char *arg2) {
     f32 m[3][4];
     f32 v[3];
@@ -2898,8 +2823,6 @@ void fxFlareSetupGX(void) {
     fogOff();
 }
 
-extern f32 lbl_80201478;
-extern f32 lbl_8020147C;
 
 void fxFlareDrawPart(s16 *arg0, f32 *arg1) {
     u8 *cobj = (u8 *)HSD_CObjGetCurrent();

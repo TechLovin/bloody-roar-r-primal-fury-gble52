@@ -63,7 +63,6 @@ typedef struct TevColor915 { u8 r, g, b, a; } TevColor915;
 static f32 put_vtx[4][2] = { { -5.0f, 10.0f }, { 5.0f, 10.0f }, { 5.0f, 0.0f }, { -5.0f, 0.0f } };
 static f32 put_tex[4][2] = { { 0.0f, 0.0f }, { 1.0f, 0.0f }, { 1.0f, 1.0f }, { 0.0f, 1.0f } };
 static u8 put_dlist[0x30] = { 0x80, 0x00, 0x04, 0x00, 0x00, 0x01, 0x01, 0x02, 0x02, 0x03, 0x03 };
-extern char lbl_80188DE0[];
 extern TevColor915 lbl_801FEAF0;
 extern char lbl_801FEAF4;
 typedef struct Obj94B6C {
@@ -160,8 +159,6 @@ typedef struct F92E04Sub { u32 flags; u8 pad4[0x3C]; } F92E04Sub;
 typedef struct F92E04B { u8 pad0[0x1C]; f32 f1C; u8 pad20[8]; f32 f28; u8 pad2C[4]; void *f30; F92E04Sub *f34; } F92E04B;
 typedef struct F92E04A { u8 pad0[0x14]; u32 flags; u8 pad18[8]; f32 rotY; u8 pad24[0x18]; f32 f3C; } F92E04A;
 typedef struct F92E04 { u8 pad0[0x28]; F92E04A *a; F92E04B *b; } F92E04;
-
-
 
 void viewDrawTexture(F915Obj *obj) {
     f32 vmtx[3][4];
@@ -790,7 +787,6 @@ void viewModelLoad(void *arg0, s32 arg1, s32 arg2) {
     extern char lbl_801FEB14;
     extern char lbl_801FEB18;
     extern char lbl_801FEB1C;
-    extern char lbl_80188F84[];
     V3_92294 pos;
     char name[0x100];
     s32 i, end;

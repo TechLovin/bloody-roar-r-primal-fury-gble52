@@ -14,14 +14,6 @@ extern f32 lbl_80201EF4;
 #include "math.h"
 #include "sysdolphin/baselib/psappsrt.h"
 
-extern f32 lbl_80201EF0;
-extern f32 lbl_80201EF8;
-extern f32 lbl_80201EFC;
-extern f64 lbl_80201F00;
-extern f64 lbl_80201F08;
-extern f64 lbl_80201F10;
-extern f64 lbl_80201F18;
-
 typedef struct HSD_JObj {
     void *class_info;
     u16 ref_count;
@@ -41,12 +33,6 @@ typedef struct HSD_JObj {
 extern HSD_JObj *psPointJObjs[8];
 extern char lbl_801A838C[];
 extern char lbl_801FF420;
-typedef struct PoolNode {
-    char pad0[4];
-    struct PoolNode *unk4;
-    int unk8;
-    int unkC;
-} PoolNode;
 
 static inline E2 *psNextParticle(E2 *pp) {
     return pp->next;
@@ -281,14 +267,6 @@ static inline u8 *psReadFloat(u8 *list) {
     return list;
 }
 
-static inline u8 *psReadFloatTo(u8 *list, f32 *value) {
-    psReadBuffer.b[0] = *list++;
-    psReadBuffer.b[1] = *list++;
-    psReadBuffer.b[2] = *list++;
-    psReadBuffer.b[3] = *list++;
-    *value = psReadBuffer.f;
-    return list;
-}
 
 /* A frame count takes one byte, or two when its top bit is set. */
 static inline u8 *psReadCount(u8 *list, u16 *count) {
@@ -380,23 +358,6 @@ static inline void psTurnToJObj(HSD_Particle *pp, HSD_JObj *jobj) {
     pp->vel.z = dz * speed;
 }
 
-/* Takes the particle out of its joint's space. */
-static inline void psLeaveJObj(HSD_Particle *pp) {
-    if (pp->appsrt != NULL && pp->appsrt->billboard == 0) {
-        psUpdateParticleJObj(pp->appsrt->gp);
-        HSD_MtxSRT((f32 *) pp->appsrt->mtx, (f32 *) &pp->appsrt->scale, pp->appsrt->rot, (f32 *) &pp->appsrt->translate, NULL);
-        pp->pos.x = pp->appsrt->mtx[0][3] +
-                    (pp->appsrt->mtx[0][0] * pp->pos.x + pp->appsrt->mtx[0][1] * pp->pos.y +
-                     pp->appsrt->mtx[0][2] * pp->pos.z);
-        pp->pos.y = pp->appsrt->mtx[1][3] +
-                    (pp->appsrt->mtx[1][0] * pp->pos.x + pp->appsrt->mtx[1][1] * pp->pos.y +
-                     pp->appsrt->mtx[1][2] * pp->pos.z);
-        pp->pos.z = pp->appsrt->mtx[2][3] +
-                    (pp->appsrt->mtx[2][0] * pp->pos.x + pp->appsrt->mtx[2][1] * pp->pos.y +
-                     pp->appsrt->mtx[2][2] * pp->pos.z);
-        psRemoveParticleAppSRT((RcObj *) pp);
-    }
-}
 
 /* Turns on texturing if the particle's current texture exists. */
 static inline void psCheckTexture(HSD_Particle *pp) {

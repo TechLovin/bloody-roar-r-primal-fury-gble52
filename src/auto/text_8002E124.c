@@ -15,8 +15,6 @@
 #include "game/d_put.h"
 #include "stdio.h"
 #include "auto/text_8000984C.h"
-extern f32 lbl_802004F4;
-extern f32 lbl_802004F8;
 extern s32 nameEntryCur;
 extern u8 lbl_801788C8[];
 
@@ -48,7 +46,6 @@ typedef struct UnkD {
 } UnkD;
 typedef struct F164Ctx { u8 pad0[0x10]; u8 *ents[0x17]; u8 pad6C[0xC4 - 0x6C]; u8 *pC4; u8 *pC8; u8 padCC[0xD8 - 0xCC]; s32 start; s32 firstSlot; u8 padE0[4]; s32 fE4; } F164Ctx;
 typedef struct TblEnt8C { u8 pad[0x30]; u8 a, b, c, d; } TblEnt8C;
-extern char lbl_8017E350[];
 void *nameEntryCreate(void *arg0, s32 arg1) {
     s32 t;
     u8 *p;

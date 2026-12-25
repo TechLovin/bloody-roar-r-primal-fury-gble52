@@ -8,23 +8,6 @@
 
 #define ROUND_UP_32(x) (((x) + 0x1F) & ~0x1F)
 
-typedef struct BlobHdr {
-    u32 size;
-    u32 f4;
-    u32 n8;
-    u32 nC;
-    u32 n10;
-    u32 f14[3];
-    u32 f20;
-    u32 f24;
-    u32 f28;
-    u32 f2C;
-    u32 f30;
-    u32 f34;
-    u32 f38;
-    u32 f3C;
-    u32 f40;
-} BlobHdr;
 extern char lbl_801A73B0[];
 
 static inline s32 pool_name9100(Pool9100 *p, u32 i) {

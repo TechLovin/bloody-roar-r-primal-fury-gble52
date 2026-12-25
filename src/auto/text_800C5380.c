@@ -48,13 +48,6 @@ static inline void fl_push(s32 **head, s32 *n) {
     *head = n;
 }
 
-static inline void unlink_node_85D0(void **p)
-{
-    void **next = (void **)p[0];
-    void **prev = (void **)p[1];
-    prev[0] = next;
-    next[1] = prev;
-}
 
 typedef struct C91Item { u32 flags; u8 pad4[0x34]; void *arg; void (*func)(void *); } C91Item;
 typedef struct C91Node { C91Item *item; void *unk4; struct C91Node *next; } C91Node;
@@ -98,29 +91,8 @@ static inline void *gobj_get_user_data(u8 *gobj) {
 typedef union { u8 u8; u16 u16; u32 u32; s8 s8; f32 f32; } GXWGPipeF;
 extern volatile GXWGPipeF GXWGFifoF : 0xCC008000;
 
-
-
-
-
-
-#define PV_80091CEC(x, y, z, r, g, b, a) \
-    GXWGFifoF.f32 = x; GXWGFifoF.f32 = y; GXWGFifoF.f32 = z; \
-    GXWGFifoF.u8 = r; GXWGFifoF.u8 = g; GXWGFifoF.u8 = b; GXWGFifoF.u8 = a;
 typedef struct { u8 pad0[0x98]; f32 f98; f32 f9C; f32 fA0; f32 fA4; f32 fA8; f32 fAC; } S7358B;
-extern char lbl_801FD918;
-extern char lbl_801FD920;
 
-static inline s32 eobj_check(EObj800C5380 *o) {
-    s32 r;
-    if (o == NULL) {
-        __assert(&lbl_801FD918, 0x232, &lbl_801FD920);
-    }
-    r = 0;
-    if (!(o->flags & 0x800000) && (o->flags & 0x40)) {
-        r = 1;
-    }
-    return r;
-}
 
 extern char lbl_801FEE00;
 extern char lbl_801FEE08;
@@ -204,10 +176,6 @@ typedef struct JointViewer {
     f32 axis[4];
 } JointViewer;
 
-typedef struct JointViewerText {
-    char pad0[0xA5C];
-    char kinds[4][12];
-} JointViewerText;
 
 void vecFromPolarDeg(f32 *out, f32 x, f32 y) {
     s32 xi = (s32)(lbl_80201300 * x);
@@ -1066,7 +1034,6 @@ void fxViewToolsCreate(void) {
 }
 
 void fxViewFileCreate(void) {
-    extern char lbl_80199848[];
     extern char lbl_801FEE38;
     s32 fxViewFileUpdate();
     char *p = (char *) heapAlloc((Blk **) mainHeap, 0x2D0);
@@ -1797,9 +1764,6 @@ void fxViewModelDraw(void *arg0, s32 arg1) {
     HSD_StateInvalidate(-1);
 }
 
-extern char lbl_8019A04C[];
-extern char lbl_8019A060[];
-extern char lbl_8019A078[];
 extern char lbl_80199908[];
 void fxViewModelFree(s32 *arg0) {
     modelFreeTree(*arg0);

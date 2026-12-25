@@ -15,13 +15,8 @@ extern char lbl_801FF098;
 extern char lbl_801FF0A0;
 extern s32 mobjToonTObj;
 
-typedef struct TexInfoMobj { u32 unk0; u32 unk4; s32 unk8; u16 unkC; } TexInfoMobj;
-typedef struct DrawInfoMobj { u32 unk0; u16 unk4; u16 unk6; s32 unk8; u32 unkC; f32 unk10; f32 unk14; } DrawInfoMobj;
-typedef struct MatInfoMobj { s32 unk0; f32 unk4; u8 unk8; u8 unk9; s32 unkC; } MatInfoMobj;
-typedef struct DrawNodeMobj { u8 pad0[8]; struct DrawNodeMobj *next; s32 unkC; u8 pad10[0x30]; s32 unk40; s32 unk44; u8 pad48[0xC]; s32 unk54; DrawInfoMobj *unk58; TexInfoMobj *unk5C; MatInfoMobj *unk60; u8 pad64[8]; TexInfoMobj **unk6C; u8 unk70; } DrawNodeMobj;
 typedef struct { u8 b[12]; f32 f; } FnE0C8A;
 typedef struct { u8 pad[0xC]; FnE0C8A *a; u8 *b; } FnE0C8Obj;
-typedef struct N8013A6DCMobj { u8 pad0[8]; struct N8013A6DCMobj *next; s32 fC; s32 f10; s32 f14; u8 pad18[0x4C - 0x18]; u32 f4C; u8 pad50[0xA4 - 0x50]; s32 fA4; } N8013A6DCMobj;
 typedef struct N8013EFDC { u8 pad0[8]; struct N8013EFDC *next; u8 pad0C[0x58 - 0xC]; u32 imagedesc; } N8013EFDC;
 typedef struct { s32 ambient; s32 diffuse; s32 specular; f32 alpha; f32 shininess; } B8013EFDC;
 typedef struct { void **vt; u32 flags; N8013EFDC *list; B8013EFDC *blk; s32 pe; } O8013EFDC;
@@ -42,15 +37,6 @@ typedef struct MObj8013EE44 {
     void *tevdesc;
     void *texp;
 } MObj8013EE44;
-typedef struct Node8013A978Mobj {
-    char pad0[8];
-    struct Node8013A978Mobj *next;
-    s32 fC;
-    char pad10[0x3C];
-    u32 f4C;
-    char pad50[0x54];
-    s32 fA4;
-} Node8013A978Mobj;
 
 void HSD_MObjSetCurrent(s32 arg0) {
     extern s32 mobjCurrent;

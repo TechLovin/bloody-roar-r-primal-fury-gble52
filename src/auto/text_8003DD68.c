@@ -64,13 +64,11 @@ static inline void cp8003F018r(void *dst, void *src, u32 n) {
 
 #define CPR(n, s, d) cp8003F018r(d, s, n)
 
-#define RW(p, o) (*(u32 *)((u8 *)(p) + (o)))
 
 #define RP(p, o) (*(u8 **)((u8 *)(p) + (o)))
 
 typedef struct { u8 pad0[0x48]; void *model0; u8 pad1[0x2C]; void *model1; u8 pad2[0x2C]; void *model2; u8 pad3[0x2C]; void *model3; } FnObjA;
 typedef struct { u8 pad0[0x10]; void *model0; void *model1; void *model2; void *model3; void *model4; void *model5; u8 pad1[0x84]; f32 animFrame; } FnObjB;
-typedef struct { u8 pad[0xA0]; struct { u32 v, b, c; } ent[1]; } R_8004082C;
 typedef struct E40EF0 { s32 a; s16 b[4]; } E40EF0;
 typedef struct O40EF0 { u8 pad[0xac]; E40EF0 e[8]; } O40EF0;
 extern void opponentsInitTeamBattle();
@@ -95,9 +93,7 @@ typedef struct S8003E6FCSrc {
     u32 hitSetA;
 } S8003E6FCSrc;
 typedef struct GMode { u8 pad0[0x10]; s32 mode; u8 pad14[0x2C]; s32 opponentCount; u8 pad44[0x18]; s32 f5C; u8 pad60[0x14]; s32 f74[16]; u8 padB4[0x5D8]; s32 debugOn; } GMode;
-typedef struct StageTbl { s16 a[8]; s16 b[8]; s16 c[12]; s16 d[14]; s16 e[16]; s16 f[12]; s16 g[12]; s16 h[12]; s16 i[12]; } StageTbl;
 typedef struct PadSys { u8 pad0[0x28]; u32 unlocks2; } PadSys;
-extern StageTbl lbl_8017F0A0;
 static s16 sTbl_8017F0A0[7] = { 1, 2, 3, 4, 5, 6, 7 };
 static s16 sTbl_8017F0B0[8] = { 1, 2, 3, 4, 5, 6, 7, 8 };
 static s16 sTbl_8017F0C0[12] = { 17, 13, 16, 11, 10, 12, 3, 6, 1, 2, 8, 14 };
@@ -298,8 +294,6 @@ typedef struct {
     E3E358Entry entries[5];
     E3E358Ctrl ctrl; /* 0x410 */
 } E3E358Work;
-
-
 
 void replayInit(s32 *arg0, s32 arg1) {
     extern E3E358Work replayData;
@@ -934,7 +928,6 @@ void replayStart(s32 arg0, s32 arg1) {
     padFlush(0);
 }
 
-extern s16 lbl_8017F0F4[16];
 
 E3E358Entry replayData[5];
 E3E358Ctrl replayCtrl;

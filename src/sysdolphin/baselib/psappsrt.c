@@ -18,12 +18,6 @@ typedef struct PoolObj {
     u8 unkA2;
 } PoolObj;
 
-typedef struct PoolNode {
-    char pad0[4];
-    struct PoolNode *unk4;
-    int unk8;
-    int unkC;
-} PoolNode;
 
 extern u16 psAppSRTPeak;
 extern u16 psAppSRTSize;

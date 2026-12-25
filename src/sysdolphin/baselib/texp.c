@@ -9,8 +9,6 @@
 #include "sysdolphin/baselib/texpdag.h"
 #include "dolphin/gx.h"
 
-extern f32 lbl_80201E20;
-extern f64 lbl_80201E28;
 #define CLAMP_U8(v) ((v) > 0xFF ? 0xFF : (v) < 0 ? 0 : (v))
 typedef struct Node8015 { int type; struct Node8015 *next; int c_ref; int c_dst; u8 c_scale; u8 pad[3]; int a_ref; } Node8015;
 
@@ -26,26 +24,20 @@ typedef struct Node8015 { int type; struct Node8015 *next; int c_ref; int c_dst;
     *(pp) = next_; \
 } while (0)
 
-typedef struct Pair { u8 st; u8 b; u8 pad[2]; void *ptr; } Pair;
-typedef struct Hold3 { u8 p0[0x20]; u8 g20; u8 g21; u8 p22[2]; Pair a; u8 p2C[0x18]; Pair b; } Hold3;
 typedef struct { u8 pad[0xC]; u8 type; u8 pad2; u8 a; u8 b; } CC78Slot;
 typedef struct { u8 cnt; u8 flag; } CC78Pair;
 typedef struct { u8 pad[0xC]; CC78Pair p[4]; } CC78Pairs;
-typedef struct { u8 pad[0x24C]; s32 a[4][4]; s32 b[4]; } CC78Tab;
 typedef struct { u8 type; u8 pad; u8 arg; u8 pad2; CC78Slot *p; } CC78Ent;
 typedef struct { u8 pad[0x20]; u8 v; u8 pad2[3]; CC78Ent e[1]; } CC78Obj;
 typedef struct { u8 pad[0xE]; u8 a; u8 b; } E98Ent;
 typedef struct { u8 a; u8 pad; u8 b; u8 pad2; E98Ent *e; } E98Slot;
 typedef struct { u8 pad[0x21]; u8 v; u8 pad2[0x22]; E98Slot s[1]; } E98Obj;
-typedef struct { u8 pad[0x29C]; u32 t[4][4]; } E98T;
 typedef struct Pair5CA4C { u8 pad0[0xC]; struct { u8 a; u8 b; } e[8]; } Pair5CA4C;
-extern s32 lbl_801A7A04[];
 extern s32 lbl_801FF370;
 extern s32 lbl_801FF378;
 extern s32 lbl_801A77F0[];
 extern s32 lbl_801A77C8[];
 extern s32 lbl_801FF384;
-typedef struct S8015D458Tbl { char pad[0x2E8]; s32 v[1]; } S8015D458Tbl;
 typedef struct S8015D458Src {
     s32 f0; u8 pad4[4]; s32 c_ref; u8 c_dst; u8 c_op; u8 c_clamp; u8 c_bias; u8 c_scale; u8 pad11[3]; s32 a_ref;
     u8 a_dst; u8 a_op; u8 a_clamp; u8 a_bias; u8 a_scale; u8 pad1D; u8 tex_swap; u8 ras_swap; u8 kcsel; u8 kasel; u8 pad22[4];
@@ -265,7 +257,6 @@ s32 *HSD_TExpTev(s32 *arg0) {
     return p;
 }
 
-extern char lbl_801A77D4[];
 
 N15B *HSD_TExpCnst(u32 key, s32 a, s32 b, N15B **head) {
     N15B *p;
@@ -826,10 +817,6 @@ typedef struct HSD_TETev {
     HSD_TEArg a_in[4];
 } HSD_TETev;
 
-typedef union HSD_TExp {
-    s32 type;
-    HSD_TETev tev;
-} HSD_TExp;
 
 static inline s32 IsThroughColor(HSD_TETev *tev) {
     return tev->c_op == 0 && tev->c_in[0].sel == 7 && tev->c_in[1].sel == 7 && tev->c_bias == 0 && tev->c_scale == 0;

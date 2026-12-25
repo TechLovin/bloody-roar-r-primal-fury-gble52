@@ -28,9 +28,6 @@ extern s32 lbl_80180CA8[];
 extern s32 selectOption;
 extern s32 selectStage;
 
-
-#define G51F ((s32 *)&gameWork)
-
 #define D51F ((s32 *)&sysWork)
 
 static s32 selectChrs[4];
@@ -95,7 +92,6 @@ typedef struct A53DAC { u8 pad0[0x18]; s32 *tbl; u8 pad1C[8]; s32 stage; u8 pad2
 typedef struct P53DAC { s32 state; u32 flags; } P53DAC;
 typedef struct B53DAC { u8 pad0[0x138]; P53DAC *f138; P53DAC *f13C; u8 pad140[8]; u32 flags; u8 pad14C[8]; s32 leftPlayer; s32 rightPlayer; } B53DAC;
 extern s32 lbl_80178B48[];
-typedef struct E54 { u8 pad0[0x38]; u32 f38; u8 pad3C[0xc]; s32 f48; } E54;
 extern char lbl_80180AFC[];
 char *selectCreate(s32 arg0) {
     char *b = lbl_80180428;
@@ -1495,16 +1491,6 @@ s32 selectDrawHelp(s32 *arg0) {
 }
 
 void selectCamCreate(void) {
-    extern f32 lbl_802009E8;
-    extern f32 lbl_802009EC;
-    extern f32 lbl_802009F0;
-    extern f32 lbl_802009F4;
-    extern f32 lbl_802009F8;
-    extern f32 lbl_802009FC;
-    extern f32 lbl_80200A00;
-    extern f32 lbl_80200A04;
-    extern f32 lbl_80200A08;
-    extern f32 lbl_80200A0C;
     f32 v[3];
     u8 sp18[16];
     u8 sp10[8];
@@ -1598,12 +1584,6 @@ void selectClearWork(char *a) {
 }
 
 typedef struct Vec5664C { f32 x, y, z; } Vec5664C;
-typedef struct Ring5664C {
-    s32 ids[4];
-    u8 pad10[0x150];
-    Vec5664C rings[4][19];
-    u32 colors[19];
-} Ring5664C;
 
 static Vec5664C selectRingPosOne[19];
 static Vec5664C selectRingPosTwo[19];

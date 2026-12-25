@@ -7,25 +7,14 @@
 #include "dolphin/vi.h"
 extern u8 lbl_801F9AA0[];
 
-extern u8 lbl_801FF228;
-extern u8 lbl_801A6BE0[];
 extern s32 viPerfCount;
 extern s32 viPerfRenew;
 
-static inline s32 fa58_find(u8 *e, s32 v) {
-    s32 i;
-    for (i = 0; i < 3; i++) {
-        if (*(s32 *)(e + 0x5C) == v) return i;
-        e += 0x60;
-    }
-    return -1;
-}
 
 typedef struct { u8 pad[0x5C]; s32 state; } Ent5C;
 typedef struct { u8 pad[0x1400]; Ent5C ent[3]; u8 pad2[0x1578 - 0x1400 - 3 * 0x60]; s32 f1578; u8 f157C[0x60]; } G5C;
 
 #include "dolphin/gx/GXStruct.h"
-
 
 typedef struct _HSD_VIStatusAll {
     HSD_VIStatus vi;
@@ -225,8 +214,6 @@ s32 HSD_VIGetXFBDrawEnable(void) {
     return idx;
 }
 
-extern char lbl_801A6BEC[];
-extern f32 lbl_80201C48;
 
 #pragma push
 #pragma dont_inline on

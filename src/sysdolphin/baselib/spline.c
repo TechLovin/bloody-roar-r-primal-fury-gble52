@@ -3,13 +3,6 @@
 #include "sysdolphin/baselib/displayfunc.h"
 #include "sysdolphin/baselib/spline.h"
 
-extern f32 lbl_80201CB8;
-extern f32 lbl_80201CBC;
-extern f32 lbl_80201CC0;
-extern f32 lbl_80201CC4;
-extern f32 lbl_80201CC8;
-extern f32 lbl_80201CCC;
-extern f32 lbl_80201CD0;
 typedef struct SplineVec {
     f32 x;
     f32 y;

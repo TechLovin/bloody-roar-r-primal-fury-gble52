@@ -17,7 +17,6 @@
 #include "dolphin/mtx.h"
 #include "string.h"
 #include "sysdolphin/baselib/gobj.h"
-extern f32 lbl_802011B8;
 extern s32 *gobjPLinkHeads;
 extern s32 jobjCountDObjs;
 extern s32 jobjCountJoints;
@@ -32,7 +31,6 @@ static inline f32 absBits(f32 x) {
     return x;
 }
 
-extern f32 lbl_802011BC;
 typedef struct { u8 pad0[4]; f32 stickX, stickY, subStickX, subStickY, analogL, analogR; u8 pad1c[8]; u32 held; u8 pad28[0x2C]; f32 f54, f58; } Blk_801A8C74;
 
 static inline f32 fabs_bits(f32 v) {
@@ -40,7 +38,6 @@ static inline f32 fabs_bits(f32 v) {
     return v;
 }
 
-typedef struct Unk911F8 { struct Unk911F8 *prev; struct Unk911F8 *next; s32 a; u32 flags; s32 (*cb)(void); } Unk911F8;
 typedef struct LblObj { s32 state; s16 active; u16 flags; u16 unk8; u8 done; u8 layer; s16 delay; u16 hold; LblEnt e[4]; } LblObj;
 void vecZero(f32 *v) {
     v[0] = v[1] = v[2] = 0.0f;
@@ -190,10 +187,6 @@ void mtxMultVec(f32 *out, void *a, f32 *v) {
     PSMTXMultVec(a, (Vec *) v, (Vec *) out);
 }
 
-static inline f32 fn_abs_f32(f32 a) {
-    *(u32 *)&a &= 0x7FFFFFFF;
-    return a;
-}
 
 void mtxMultVecSR(f32 *out, f32 *m, f32 *v) {
     f32 t[12];

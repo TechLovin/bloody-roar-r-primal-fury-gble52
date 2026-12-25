@@ -8,8 +8,6 @@
 #include "dolphin/mtx.h"
 #include "auto/text_8000984C.h"
 extern char lbl_8017EBA8[];
-extern f32 lbl_80200660;
-extern f32 lbl_80200680;
 extern u8 saveData[];
 
 typedef struct Fn3999CTgt { char pad0[0x120]; s32 actionFlags; char pad124[0x4]; s32 moveSetFlags; } Fn3999CTgt;
@@ -68,7 +66,6 @@ void moveStoreDelta(void *arg0) {
     *(f32 *)((char *)arg0 + 0x204) = v[2] - *(f32 *)((char *)arg0 + 0x184);
 }
 
-extern f64 lbl_80200678;
 typedef struct { f32 x, y, z; } V3_394;
 
 static inline void V3_394_sub(V3_394 *r, V3_394 *a, V3_394 *b) { r->x = a->x - b->x; r->y = a->y - b->y; r->z = a->z - b->z; }
@@ -175,16 +172,7 @@ static inline void flattenPoints(f32 *a, f32 *b) {
     b[1] = ground;
 }
 
-/* The character's opponent, or NULL when it has no model. */
-static inline u8 *getOpponent(u8 *chr) {
-    u8 *p = *(u8 **)(chr + 0x38);
-    if (p != NULL && *(u32 *)(p + 0x108) == 0) {
-        p = NULL;
-    }
-    return p;
-}
 
-extern f32 lbl_80200684;
 void moveUpdateTarget(void *self, int unused) {
     f32 a[3];
     f32 b[3];
@@ -363,9 +351,6 @@ void moveUpdateJump(void *arg0) {
 }
 
 void moveCheckLanding(u8 *arg0, s32 arg1) {
-    extern f64 lbl_80200688;
-    extern f64 lbl_80200690;
-    extern f32 lbl_802006B8;
     union { f64 d[2]; f32 f[4]; } sp;
     f32 f2, f3, f4, f31;
 

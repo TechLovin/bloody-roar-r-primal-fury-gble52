@@ -22,12 +22,10 @@
 #include "sysdolphin/baselib/gobjgxlink.h"
 extern char lbl_801885FC[];
 extern char lbl_8018863C[];
-extern f32 lbl_80200DB0;
 extern f32 lbl_80200DB4;
 extern f32 lbl_80200DC0;
 extern f32 lbl_80200DE8;
 extern f32 lbl_80200E24;
-extern f32 lbl_80200E44;
 extern f32 versusTestChr1Angle;
 extern f32 versusTestChr1H;
 extern f32 versusTestChr1RotX;
@@ -66,26 +64,15 @@ extern f32 versusTestPlate2W;
 extern f32 versusTestPlate2X;
 extern f32 versusTestPlate2Y;
 extern f32 versusTestPlate2Z;
-extern f64 lbl_80200E10;
-extern f64 lbl_80200E18;
 extern s32 versusTestGridFrame;
 extern u8 lbl_80188450[];
 
-extern f32 lbl_80200DF4;
-extern f32 lbl_80200E50;
-extern f32 lbl_80200E54;
 typedef union { u8 u8; u16 u16; u32 u32; f32 f32; } GXWGPipeF;
 extern volatile GXWGPipeF GXWGFifoF : 0xCC008000;
 
 #define PV_80091CEC(x, y, z, r, g, b, a) \
     GXWGFifoF.f32 = x; GXWGFifoF.f32 = y; GXWGFifoF.f32 = z; \
     GXWGFifoF.u8 = r; GXWGFifoF.u8 = g; GXWGFifoF.u8 = b; GXWGFifoF.u8 = a;
-extern f32 lbl_80200E48;
-extern f32 lbl_80200E4C;
-extern f32 lbl_80200DE0;
-extern f32 lbl_80200E38;
-extern f32 lbl_80200E3C;
-extern f32 lbl_80200E40;
 
 static inline void vecScale_8008C154(f32 *v, f32 s) {
     v[0] *= s;
@@ -95,7 +82,6 @@ static inline void vecScale_8008C154(f32 *v, f32 s) {
 
 /* Sine table lookups, angle in degrees. */
 #define SIN_DEG(deg) (sinTable[(((s32)(182.04445f * (deg)) + 2) >> 2) & 0x3FFF])
-#define COS_DEG(deg) (sinTable[((((s32)(182.04445f * (deg)) + 2) >> 2) + 0x1000) & 0x3FFF])
 
 typedef struct DebugCamVec {
     f32 x, y, z;
@@ -887,9 +873,6 @@ void versusTestEditPlate2(void) {
     dbgPrintf(lbl_801885FC, versusTestPlate2W, versusTestPlate2H);
 }
 
-extern f32 lbl_80200E58;
-extern f32 lbl_80200E5C;
-extern f32 lbl_80200E60;
 void versusTestDrawChr(s32 arg0) {
     f32 pos[18][3];
     f32 dy[18];
@@ -1073,7 +1056,6 @@ typedef struct Work80188450 {
 
 
 void versusTestDrawBack(s32 arg0) {
-    extern f32 lbl_80200E68;
     Work80188450 *work = (Work80188450 *)lbl_80188450;
     s32 j;
     s32 i;

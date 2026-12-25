@@ -13,7 +13,6 @@ extern s32 fxModelPool;
 extern s32 fxScriptPool;
 extern s32 fxSparkPool;
 
-typedef struct Unk911F8 { struct Unk911F8 *prev; struct Unk911F8 *next; s32 a; u32 flags; s32 (*cb)(void); } Unk911F8;
 s32 poolCreate(s32 arg0, s32 arg1);
 void fxPoolInit(void) {
     s32 poolCreate(M2C_UNK, M2C_UNK);

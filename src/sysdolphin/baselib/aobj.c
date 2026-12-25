@@ -148,7 +148,6 @@ f32 aobjFmod(f32 x, f32 m) {
     return x - m * (f32)i;
 }
 
-extern f32 lbl_80201AF0;
 extern u8 lbl_801A5EF0[];
 extern u8 lbl_801A5EFC[];
 
@@ -227,7 +226,6 @@ void HSD_AObjRemove(Obj8013F8EC *arg0) {
 
 void *HSD_AObjAlloc(void) {
     extern M2C_UNK lbl_801FF0C8;
-    extern f32 lbl_80201AF4;
     void *p = HSD_ObjAlloc(aobjAllocData);
     if (p == NULL) {
         __assert(&lbl_801FF0C0, 0x1E9, &lbl_801FF0C8);

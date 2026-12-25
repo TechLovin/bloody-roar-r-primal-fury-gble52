@@ -5,7 +5,6 @@
 #include "sysdolphin/baselib/texpdag.h"
 extern u8 lbl_801A7B30[];
 
-extern u8 lbl_801FF398[];
 typedef struct E8015 {
     u8 pad0[0x24];
     struct { u8 flag; u8 p[3]; void *ptr; } a[4];

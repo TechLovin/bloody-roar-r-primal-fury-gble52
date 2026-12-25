@@ -39,35 +39,11 @@ static inline s32 chk80029284(St80026 *s, u32 *in10) {
     return r;
 }
 
-static inline s32 isSelected80026(St80026 *s, u8 *arg0) {
-    u8 *p = *(u8 **)(*(u8 **)(arg0 + 0x10) + 0x38);
-    if ((s->flags & 1) && p != 0 && s->chrIndex == *(s32 *)(p + 4)
-        && ((s->flags & 0x20) || *(s32 *)(p + 0x230) == s->attack)) {
-        return 1;
-    }
-    return 0;
-}
 
 static inline s32 isCurrent80026(St80026 *s, u8 *arg0) {
     u8 *p = *(u8 **)(*(u8 **)(arg0 + 0x10) + 0x38);
     if ((s->flags & 0x80) && p != 0 && s->chrIndex == *(s32 *)(p + 4)) {
         return 1;
-    }
-    return 0;
-}
-
-typedef struct EntryList80026 { s32 pad[6]; s32 n; s32 pad2; u32 a[1]; } EntryList80026;
-
-static inline s32 searchEntry80026(St80026 *s, u32 *arg0) {
-    s32 i;
-    if (editFoundIndex >= 0 && (s->flags & 2)) {
-        s->flags |= 4;
-        for (i = 0; i < s->keyCount; i++) {
-            if ((u32)s->w[0][i] == (u32)arg0) {
-                return i + 1;
-            }
-        }
-        return -1;
     }
     return 0;
 }
@@ -81,7 +57,6 @@ static inline void appendText80026(St80026 *s, char *buf) {
     }
 }
 
-typedef EntryList80026 Set80026;
 
 /* debug parameter editor state (editWork) */
 typedef St80026 EditState;

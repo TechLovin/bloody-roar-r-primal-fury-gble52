@@ -3,41 +3,7 @@
 #include "auto/text_801710F0.h"
 extern u32 hvqm4DivTable[];
 
-#define GX1(M1, M2, n, o) v[n] = p[o]; M1 |= 1 << p[o]; M2 |= 0x80000000 >> p[o];
-
-#define GROWA(M1, M2, r) GX1(M1, M2, r*4+0, 0) GX1(M1, M2, r*4+1, 1) GX1(M1, M2, r*4+2, 2) GX1(M1, M2, r*4+3, 3)
-
-#define GROWB(M1, M2, r) GX1(M1, M2, r*4+0, 0) GX1(M1, M2, r*4+1, 2) GX1(M1, M2, r*4+2, 4) GX1(M1, M2, r*4+3, 6)
-
-typedef struct P8 { u8 *a; u8 *b; s32 c, d, e, f, g; u16 h; u16 pad; s32 i, j, k; s32 t0, t1; } P8;
-
-#define SP ((void *)&T.s)
-
-typedef struct S8 { s32 x0, x1; P8 p[3]; } S8;
-
-#define DEC(c, tabo, rdo, outv, sh) { \
-    u8 *t_ = *(u8 **)((c) + tabo); \
-    s32 n_ = *(s32 *)(t_ + 4); \
-    s32 lim_ = 1 << ((sh) + 5); \
-    s32 r_, k_; \
-    while (n_ >= 0x100) { n_ = *(s32 *)(t_ + 8 + n_ * 4 + (getBit((c) + rdo) << 11)); } \
-    r_ = *(s32 *)(t_ + 8 + n_ * 4) << (sh); \
-    for (k_ = (sh) - 1; k_ >= 0; k_--) { \
-        s32 b_ = *(s32 *)((c) + rdo + 0xc); u32 w_; \
-        if (b_ < 0) { u32 *p_ = *(u32 **)((c) + rdo); b_ = 31; *(u32 **)((c) + rdo) = p_ + 4; w_ = *p_; *(u32 *)((c) + rdo + 8) = w_; } \
-        else w_ = *(u32 *)((c) + rdo + 8); \
-        *(s32 *)((c) + rdo + 0xc) = b_ - 1; \
-        r_ += ((w_ >> b_) & 1) << k_; \
-    } \
-    outv += r_; \
-    if (outv >= lim_) outv -= lim_ * 2; else if (outv < -lim_) outv += lim_ * 2; }
-
-
 #define NIB(o, off) { u32 t = (src[off] >> 4) & 0xF; out[o] = t; lo |= 1 << t; hi |= 0x80000000U >> t; }
-
-#define ROW1(r) NIB(r, 0) NIB(r + 1, 1) NIB(r + 2, 2) NIB(r + 3, 3) src += step;
-
-#define ROW2(r) NIB(r, 0) NIB(r + 1, 2) NIB(r + 2, 4) NIB(r + 3, 6) src += step;
 
 /* Reads one row of four basis pixels, `s` apart, tracking the lowest and highest value seen. */
 #define BASIS_PX(o, off) t = src[off]; buf[o] = t; lo |= 1 << t; hi |= 0x80000000U >> t;
@@ -177,12 +143,6 @@ typedef struct {
     u8 pad[0x38 - 0xE];
 } Fn171B14Ch;
 s32 decodeHuff(BitReader *);
-typedef struct HTree {
-    s32 count;
-    s32 root;
-    s32 a[512];
-    s32 b[512];
-} HTree;
 typedef struct Fn176Plane {
     s32 run;
     s32 val;
@@ -204,45 +164,6 @@ typedef struct Fn176Ctx {
     u16 h;
 } Fn176Ctx;
 extern s32 lbl_8017B3E8[2][3];
-
-#define BITREADER_GETBIT(out, r) \
-    do { \
-        s32 n_ = (r)->bits; \
-        u32 v_; \
-        if (n_ < 0) { \
-            u32 *p_ = (r)->ptr; \
-            n_ = 31; \
-            (r)->ptr = p_ + 1; \
-            v_ = *p_; \
-            (r)->cache = v_; \
-        } else { \
-            v_ = (r)->cache; \
-        } \
-        (r)->bits = n_ - 1; \
-        (out) = (v_ >> n_) & 1; \
-    } while (0)
-
-#define BITREADER_DECODE(out, r) \
-    do { \
-        char *tree_ = (char *)(r)->tree; \
-        s32 idx_ = *(s32 *)(tree_ + 4); \
-        while (idx_ >= 0x100) { \
-            s32 n_ = (r)->bits; \
-            u32 v_; \
-            if (n_ < 0) { \
-                u32 *p_ = (r)->ptr; \
-                n_ = 31; \
-                (r)->ptr = p_ + 1; \
-                v_ = *p_; \
-                (r)->cache = v_; \
-            } else { \
-                v_ = (r)->cache; \
-            } \
-            (r)->bits = n_ - 1; \
-            idx_ = *(s32 *)(tree_ + (((v_ >> n_) & 1) << 11) + idx_ * 4 + 8); \
-        } \
-        (out) = *(s32 *)(tree_ + idx_ * 4 + 8); \
-    } while (0)
 
 typedef struct HuffTree {
     s32 count;
@@ -267,18 +188,6 @@ static inline s32 BitReader_GetBit(BitReader *r) {
     return v;
 }
 
-#define BITREADER_DECODE_TREE(out, r) \
-    do { \
-        BitReader *rd_ = (r); \
-        s32 idx_; \
-        HuffTree *tree_ = (HuffTree *)rd_->tree; \
-        idx_ = tree_->root; \
-        while (idx_ >= 0x100) { \
-            s32 bit_ = BitReader_GetBit(rd_); \
-            idx_ = tree_->child[bit_][idx_]; \
-        } \
-        (out) = tree_->child[0][idx_]; \
-    } while (0)
 
 static inline s32 BitReader_DecodeSymbol(BitReader *r) {
     HuffTree *tree = (HuffTree *)r->tree;
@@ -306,12 +215,6 @@ typedef struct E801738C0 {
     u16 w;
     u8 pad2[0x38 - 0x2a];
 } E801738C0;
-typedef struct PoolNode {
-    char pad0[4];
-    struct PoolNode *unk4;
-    int unk8;
-    int unkC;
-} PoolNode;
 extern void (*motionCompFuncs[4])(s32, s32, s32, s32);
 extern void (*lbl_801A85A8[])(s32 *, s32 *, s32 *, s32, s32);
 extern s32 hvqm4McdivTable[];
@@ -341,9 +244,6 @@ typedef struct BlockData {
     u8 value;
     u8 type;
 } BlockData;
-
-
-
 
 void hvqm4InitTables(void) {
     u8 *tables = hvqm4ClipTable;
@@ -635,20 +535,6 @@ inline s32 decodeHuff(BitReader *r) {
     return tree->child[0][idx];
 }
 
-/* A picture smaller than the nest is mirrored at its far edge. */
-static inline void splitNest(s32 size, s32 nestSize, s32 *count, s32 *mirror, s32 *pad) {
-    if (size < nestSize) {
-        *count = size;
-        if ((*mirror = nestSize - size) > size) {
-            *mirror = size;
-        }
-        *pad = nestSize - (size + *mirror);
-    } else {
-        *count = nestSize;
-        *pad = 0;
-        *mirror = 0;
-    }
-}
 
 void MakeNest(u8 *base, s32 x, s32 y) {
     BasisCtx *ctx = (BasisCtx *)base;
@@ -807,10 +693,6 @@ void ipicAot1Block(u8 *arg0, u8 *dst, s32 stride, u8 *arg3) {
     arg3[0x14] = arg3[0x10];
 }
 
-/* Base for reading a per-plane table entry: the context moved on by the entry's offset in its table. */
-static inline u8 *BasisCtx_Entry(BasisCtx *ctx, s32 offset) {
-    return (u8 *)ctx + offset;
-}
 
 #pragma push
 #pragma dont_inline on
@@ -1383,14 +1265,6 @@ typedef void (*MotionCompFunc)(u8 *dst, u32 dstStride, u8 *src, u32 srcStride);
 static inline void MotionCompBlock(MotionCompFunc *fn, u8 *dst, u8 *src, u32 dstStride, u32 srcStride) {
     (*fn)(dst, dstStride, src, srcStride);
 }
-
-/* Address of the half-pel position (x, y) in a plane's reference picture */
-static inline s32 MotionCompSource(PlaneA *a, PlaneB *b, s32 x, s32 y) {
-    s32 px = x >> (a->shx + 1);
-    s32 py = y >> (a->shy + 1);
-    return px + (py * a->stride + b->src);
-}
-
 
 void MotionComp(PlaneA *planes, PlaneB *mcplanes, s32 dx, s32 dy) {
     MotionCompFunc *fn = (MotionCompFunc *)&motionCompFuncs[((dx & 1) << 1) | (dy & 1)];

@@ -27,8 +27,6 @@
 extern char lbl_80196940[];
 extern f32 lbl_8020114C;
 extern f32 lbl_80201160;
-extern f32 lbl_802011A0;
-extern f32 lbl_802011A4;
 extern s32 romFontGlyphSize;
 extern s32 textRomFlags;
 extern s32 textRomTexture;
@@ -63,14 +61,6 @@ typedef struct {
     f32 ry;
     f32 rz;
 } SprObj;
-
-#define FIFO_S16 (*(volatile s16 *)0xCC008000)
-
-#define FIFO_U32 (*(volatile u32 *)0xCC008000)
-
-#define FIFO_F32 (*(volatile f32 *)0xCC008000)
-
-#define W8_(v) (*(volatile u8 *)0xCC008000 = (v))
 
 typedef struct EffNode { struct EffNode *next; u16 flags; u8 active; u8 hi; f32 pos[3]; u32 *dataA; f32 *dataB; f32 f1C; f32 f20; u8 count; u16 tex; s32 w28; } EffNode;
 
@@ -131,7 +121,6 @@ typedef struct EffList { u32 flags; EffNode *head0; EffNode *tail0; EffNode *hea
 typedef struct { s16 r, g, b, a; } T8_800A;
 typedef struct { u8 r, g, b, a; } T4_800A;
 
-typedef struct { s32 a; s32 b; } fn_800A561C_S;
 typedef struct S800B0598 {
     s32 a;
     s32 b;
@@ -194,12 +183,6 @@ typedef struct Obj800AB8D0 {
     u32 *colors;
     u16 count;
 } Obj800AB8D0;
-typedef struct Pool800AB8D0 {
-    u8 pad[0x64];
-    u32 start;
-    u32 cur;
-    u32 used;
-} Pool800AB8D0;
 typedef struct Q800AB8D0 {
     u32 flags;
     Obj800AB8D0 *head;
@@ -253,7 +236,6 @@ static inline void Q800AB8D0_append(Obj800AB8D0 *o) {
     }
 }
 
-typedef struct Pool800A5C { u8 pad[0xC]; u8 *head[8]; u8 **tail[8]; u8 pad4C[0x18]; u8 *start; u8 *cur; s32 used; s32 count; } Pool800A5C;
 typedef struct Ent800A5C { void *next; s16 flags; u8 b; u8 texFlags; s16 x; s16 y; s16 z; s16 id; s16 w; s16 h; s32 color; s32 uv; u8 d1C; u8 idx; u8 image; u8 palette; f32 scale; f32 rx; f32 ry; f32 rz; } Ent800A5C;
 
 typedef union { s8 s8; u8 u8; u16 u16; s16 s16; u32 u32; f32 f32; } GXWGPipeF;
@@ -270,7 +252,6 @@ static inline void GXPosition3f32_(f32 x, f32 y, f32 z) {
     GXWGFifoF.f32 = z;
 }
 
-#define W8_(v) (*(volatile u8 *)0xCC008000 = (v))
 
 typedef struct Unk800A5 { u8 pad0[4]; u16 flags; u8 pad6[0x17]; s8 idx; s8 image; s8 palette; } Unk800A5;
 typedef struct V3 { f32 x, y, z; } V3;
@@ -348,16 +329,6 @@ static inline void GXTexCoord2u8_(const u8 s, const u8 t) {
     GXWGFifoF.u8 = t;
 }
 
-static inline void drawGlyph(Glyph *glyph, S8Vec2 *uv) {
-    int i;
-    u32 color;
-    for (i = 0; i < 4; i++) {
-        GXPosition2s8_(glyph->pos[i].x, glyph->pos[i].y);
-        color = glyph->color;
-        GXColor1u32_(color);
-        GXTexCoord2s8_(uv[i].x, uv[i].y);
-    }
-}
 
 static inline void drawQuad(S8Vec2 *pos, u32 *color, U8Vec2 *uv) {
     int i;
@@ -442,7 +413,6 @@ static inline void effPutColor(u32 **colors, u16 flags) {
     }
 }
 
-typedef struct Unk911F8 { struct Unk911F8 *prev; struct Unk911F8 *next; s32 a; u32 flags; s32 (*cb)(void); } Unk911F8;
 typedef struct UnkObj800A6 { u8 pad[0x14]; u32 color; } UnkObj800A6;
 /* a text object: its state and the command buffer it is written to */
 typedef S800B0598 SndBuf711;
@@ -700,14 +670,6 @@ void texSetTevYuv(void) {
 }
 
 extern u8 texRippleData[];
-extern f32 lbl_80201140;
-extern f32 lbl_80201144;
-extern f32 lbl_80201148;
-extern f32 lbl_80201164;
-extern f32 lbl_80201168;
-extern f32 lbl_8020116C;
-extern f64 lbl_80201150;
-extern f64 lbl_80201158;
 void texMakeRipple(u8 arg0, f32 farg0, f32 farg1, f32 farg2, f32 farg3) {
     s32 y, x;
     for (y = 0; y < 60; y++) {
@@ -746,8 +708,6 @@ void texSetIndirect(s32 arg0) {
     extern char lbl_801AEEC0[];
     extern f32 texRipplePhase;
     extern u32 texRippleBack;
-    extern f32 lbl_80201178;
-    extern f32 lbl_8020117C;
     extern void texMakeRipple(s32, f32, f32, f32, f32);
     extern void GXInitTexObj(void *, s32, u16, u16, u16, s32, s32, s32);
     extern void GXInitTexObjLOD(void *, s32, s32, s32, s32, s32, f32, f32, f32);
@@ -3156,7 +3116,6 @@ s32 drawCamCreate(s32 arg0) {
     return (s32)h;
 }
 
-typedef struct Pool800AA { u8 pad[0x64]; u8 *start; u8 *cur; s32 used; s32 count; } Pool800AA;
 typedef struct Hdr800AA { u8 pad[0xC]; u8 *head; u8 **tail; } Hdr800AA;
 typedef struct Ent800AA { u8 *next; s16 flags; u8 b; u8 texFlags; s16 x; s16 y; s16 z; s16 id; s16 w; s16 h; s32 color; s32 uv; u8 d1C; u8 idx; u8 image; u8 palette; f32 scale; f32 rx; f32 ry; f32 rz; } Ent800AA;
 void spriteListReset(void) {
@@ -4151,8 +4110,6 @@ void primDrawCircle(u8 *arg0, void *arg1, u8 arg2) {
     }
 }
 
-extern f32 lbl_8020118C;
-extern f32 lbl_8020119C;
 void primDrawDisc(u8 *arg0, void *arg1) {
     f32 spE0[3][4];
     f32 spB0[3][4];
@@ -4580,8 +4537,6 @@ void dbgDrawTriangle(s32 unused, void *arg1, void *arg2, f32 a, f32 b) {
     primAddTriStrip(v, arg2, 0, 0, 0, 3, 0, 0, k);
 }
 
-extern f64 lbl_802011A8;
-extern f32 lbl_802011B0;
 void dbgDrawDisc(s32 a0, void *a1, s32 a2, s32 a3, f32 off) {
     f32 mtx[14];
     V3 v[18];

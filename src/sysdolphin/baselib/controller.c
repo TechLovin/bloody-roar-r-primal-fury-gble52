@@ -440,46 +440,8 @@ void HSD_PadRenewCopyStatus(void) {
 
 typedef struct { u8 b[0x34]; } S34_80151974;
 typedef struct { u8 b[0x44]; } S44_80151974;
-typedef struct SeqState {
-    u8 pad0[8];
-    u8 state;
-    u8 pad9;
-    u8 val;
-    u8 padB;
-    u16 loopCnt;
-    u16 runCnt;
-    s32 remain;
-    u8 *loopPtr;
-    u8 *cur;
-    u8 *start;
-} SeqState;
-extern u8 padRumbleLists[];
-typedef struct QPool {
-    u16 max;
-    u16 pad;
-    QNode *free;
-} QPool;
-typedef struct QInit { s32 a, b, c; } QInit;
-extern QInit lbl_801A6CE0;
-typedef struct N151 {
-    struct N151 *next;
-} N151;
-typedef struct E151 {
-    u8 cur;
-    u8 prev;
-    u8 raw;
-    u8 pad3;
-    u16 count;
-    u8 pad6[2];
-    N151 *list;
-} E151;
 extern S34_80151974 lbl_801A6CAC;
 extern S44_80151974 lbl_801A6C68;
-typedef struct PadLib {
-    S34_80151974 info;
-    S44_80151974 master[4]; /* 0x34 */
-    S44_80151974 copy[4];   /* 0x144 */
-} PadLib;
 u8 HSD_PadLibData[0x34];
 S44_80151974 HSD_PadMasterStatus[4]; /* master status */
 S44_80151974 HSD_PadCopyStatus[4]; /* copy status */

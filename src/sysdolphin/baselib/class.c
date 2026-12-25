@@ -42,10 +42,6 @@ void ClassInfoInit(void *arg0) {
     }
 }
 
-extern u8 lbl_801FF358;
-extern char lbl_801A7728[];
-extern char lbl_801A765C[];
-extern char lbl_801A7694[];
 void hsdInitClassInfo(void *arg0, void *arg1, void *a, void *b, int w, int h) {
     F8015 *parent = arg1;
     F8015 *self = arg0;

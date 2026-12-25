@@ -7,15 +7,6 @@ extern char lbl_801A7CA0[];
 extern char lbl_801A7CB0[];
 typedef struct N163 { u16 id; u8 idx; u8 pad; struct N163 *next0; struct N163 *next; struct N163 *prev; } N163;
 typedef struct N162 { u16 id; u8 pad; u8 idx; int a; int b; int c; struct N162 *next; struct N162 *prev; } N162;
-typedef struct N162C {
-    u8 pad0[3];
-    u8 b3;
-    u8 pad4;
-    u8 b5;
-    u8 pad6[10];
-    struct N162C *next;
-    struct N162C *prev;
-} N162C;
 void GObj_GXReorder(void *arg0, s32 arg1) {
     extern u8 *gobjGXLinkTails;
     N162 *n = arg0;

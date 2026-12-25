@@ -23,14 +23,11 @@ extern s32 lbl_801FF060;
 extern u32 tobjCurrentList;
 extern u32 tobjDefaultClass;
 
-extern s32 *tbl;
 typedef struct Obj139AF4 {
     u8 pad0[0x18]; f32 rotX; f32 rotY; f32 rotZ; f32 f24; f32 scaleX; f32 scaleY; u8 pad30[4]; f32 transX; f32 transY;
     u8 pad3C[0x10]; u32 flags; f32 blending; u8 pad54[4]; void **imagedesc; u8 pad5C[4]; f32 *lod; u8 pad64[4];
     void **imagetbl; u8 *tluttbl; u8 tlut_no; u8 pad71[0x37]; u8 *tev;
 } Obj139AF4;
-extern f32 lbl_80201AA0;
-extern char lbl_801A550C[];
 typedef struct S8013A1FC {
     char pad0[0x18];
     float rotX, rotY, rotZ;
@@ -51,16 +48,6 @@ typedef struct { u8 p0[8]; s32 next, id, src, mtxid; f32 rotX, rotY, rotZ; u8 p2
 s32 TObjLoad(Dst80139EC4 *, Src80139EC4 *);
 
 void MakeTextureMtx(S8013A1FC *p);
-typedef struct Glob8013A978 {
-    char pad0[0x16C];
-    s32 f16C, f170, f174, f178, f17C;
-    char pad180[0x60];
-    s32 f1E0, f1E4, f1E8, f1EC, f1F0, f1F4, f1F8;
-    char pad1FC[0x18];
-    u8 f214;
-    char pad215[7];
-    s32 f21C;
-} Glob8013A978;
 typedef struct TObjTev {
     u8 color_op, alpha_op, color_bias, alpha_bias, color_scale, alpha_scale, color_clamp, alpha_clamp;
     u8 color_in[4];
@@ -92,14 +79,6 @@ typedef struct HSD_CObj {
     u8 pad0[0x54];
     f32 view_mtx[3][4];
 } HSD_CObj;
-
-static inline void makeReflectionRow(f32 *dst, f32 *src) {
-    dst[0] = 0.5f * src[0];
-    dst[1] = -0.5f * src[1];
-    dst[2] = 0.0f;
-    dst[3] = 0.5f * src[0] + 0.5f * src[1] + src[2] + src[3];
-}
-
 
 static inline void *HSD_CObjGetViewingMtxPtrDirect(HSD_CObj *cobj) {
     return cobj->view_mtx;
@@ -289,7 +268,6 @@ s32 HSD_TObjTevLoadDesc(void *arg0) {
     return 0;
 }
 
-extern char lbl_801A5580[];
 u32 *_HSD_TObjGetCurrentByType(u32 *arg0, u32 arg1) {
     u32 *n;
     if (arg0 == NULL) {
@@ -322,10 +300,6 @@ s32 HSD_TexMapID2PTTexMtx(s32 arg0) {
 }
 
 void MakeTextureMtx(S8013A1FC *p) {
-    extern char lbl_801A55B8[];
-    extern float lbl_80201AA4;
-    extern float lbl_80201AA8;
-    extern float lbl_80201AAC;
     char sp30[0x40];
     float sp20[4];
     float sp14[3];

@@ -43,7 +43,6 @@ static inline int hexnib(u8 c) {
     return 0;
 }
 
-typedef struct { char pad[0x18]; f32 lh; } A2_9420;
 s32 dbgDrawString(char *str, GXColor col, Ent8D70 *e);
 
 static inline void resetText(void) {

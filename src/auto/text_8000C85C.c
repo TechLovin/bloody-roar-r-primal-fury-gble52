@@ -21,29 +21,6 @@ extern s32 aramFileBase;
 extern u32 aramFileAreaSize;
 extern volatile s32 aramFileBusy;
 
-typedef struct { u8 r, g, b, a; } Col8B380;
-
-#define LZ_GETBIT(bit) \
-    do { \
-        if (mask == 0x8000) { \
-            mask = (*src++ << 8) | 0x80; \
-        } \
-        bit = mask & 0x8000; \
-        mask <<= 1; \
-    } while (0)
-
-static inline s32 *pool_get(s32 **fl) {
-    s32 *n = *fl;
-    s32 *r;
-    if (n == 0) {
-        r = 0;
-    } else {
-        r = n + 1;
-        *fl = (s32 *)*n;
-    }
-    return r;
-}
-
 typedef struct {
     char gpr;
     char fpr;
@@ -52,49 +29,10 @@ typedef struct {
     char *reg_save_area;
 } VaList[1];
 
-#define va_start_(ap, fmt) __builtin_va_info(&ap)
 
-typedef struct { u8 pad[0x34]; u32 length; u8 pad2[4]; } FileInfoTmp;
-typedef struct {
-    s16 unk0;
-    s16 unk2;
-    s16 unk4;
-    s32 *unk8;
-    s32 unkC;
-    s32 unk10;
-    s32 unk14;
-} Unk801AA3A8;
-extern Unk801AA3A8 fileCache;
 typedef struct PNode { u32 *item; void *unk4; struct PNode *next; } PNode;
-typedef struct FileReq {
-    u32 flags;
-    PNode node;
-    u32 unk10;
-    u32 state;
-    u8 unk18[0x4C];
-    char name[0x40];
-} FileReq;
-typedef struct FileReqList {
-    s16 count;
-    s16 max;
-    u32 **pool;
-    PNode head;
-    FileReq *unk14;
-    u32 unk18;
-    u32 unk1C;
-    u32 unk20;
-    u32 unk24;
-} FileReqList;
 typedef struct PHead2 { u32 a[3]; u32 unkC; u32 b[2]; PNode *unk18; } PHead2;
-typedef struct { char pad0[0x14]; u32 f14; char pad18[8]; } E20;
-typedef struct { s32 f0; s32 f4; E20 *f8; } E4;
-typedef struct { s32 f0; E4 *f4; char pad8[0x80]; } E88;
-typedef struct { u8 pad0[0x14]; u32 f14; u32 f18; u32 f1c; } E5AC;
-extern E88 *packTable;
-extern E88 *packFound;
 s32 poolCreate(s32 arg0, s32 arg1);
-extern char lbl_8017B8B8[];
-extern char lbl_801FD8B8;
 
 void aramFileSetArea(s32 arg0, s32 arg1) {
     aramFileBase = arg0;

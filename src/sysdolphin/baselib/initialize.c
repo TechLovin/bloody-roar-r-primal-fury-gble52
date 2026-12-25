@@ -48,7 +48,6 @@ extern void *__va_arg(va_list, int);
 
 #define va_end(ap) ((void)0)
 
-typedef struct { u8 p0[0xc]; s32 fC; s32 f10; s32 f14; s32 f18; s32 f1C; } St801F9A68;
 typedef struct { u8 p0[8]; u16 xfbHeight; u8 pA[6]; u16 viHeight; u8 p12[6]; u8 field_rendering; u8 aa; } St801FAEA0;
 typedef struct HSD_MemReport {
     u32 total;
@@ -159,8 +158,6 @@ u32 HSD_AllocateFifo(s32 arg0) {
 }
 
 extern s32 lbl_801FF1BC;
-extern f32 lbl_80201C3C;
-extern f32 lbl_80201C40;
 void HSD_GXInit(void) {
     u8 spC[0x40];
     s32 i;

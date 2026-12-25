@@ -17,14 +17,9 @@ extern char lbl_801A6D68[];
 extern char lbl_801FF258;
 extern char robjAllocData[];
 extern char rvalueAllocData[];
-extern f32 lbl_80201D38;
-extern f32 lbl_80201D48;
-extern f32 lbl_80201D4C;
-extern f64 lbl_80201D30;
 extern s32 lbl_801FF260;
 extern s32 lbl_801FF268;
 
-extern f64 lbl_80201D50;
 
 /* 1 / sqrt(x), guarded against x == 0 */
 static inline f32 robj_rsqrtf(f32 x) {
@@ -110,20 +105,6 @@ static inline f32 sqrt_154(f32 d) {
         return y;
     }
     return d;
-}
-
-typedef struct Nd154 { struct Nd154 *parent; u32 flags; u8 *obj; } Nd154;
-
-static inline Nd154 *find154(Nd154 *p) {
-    while (p != NULL) {
-        u32 f = p->flags;
-        int a = (f & 0x80000000) ? 1 : 0;
-        if (a != 0 && (f & 0x70000000) == 0x10000000 && (f & 0xFFFFFFF) == 4) {
-            return p;
-        }
-        p = p->parent;
-    }
-    return NULL;
 }
 
 typedef struct R155 { u16 pad; u16 pad2; u16 pad3; u16 cnt; } R155;
@@ -564,7 +545,6 @@ void HSD_RObjResolveRefsAll(u32 arg0, s32 arg1) {
     }
 }
 
-extern f32 lbl_80201D58;
 u32 HSD_RObjLoadDesc(s32 a0) {
     extern char lbl_801A6DF8[];
     N801553 *arg0 = (N801553 *)a0;

@@ -19,16 +19,6 @@ typedef struct {
     f32 d;
     f32 e;
 } Fn145DDC;
-typedef struct N8014683C {
-    s32 unk0;
-    struct N8014683C *next;
-    s32 pad[4];
-    void *unk18;
-} N8014683C;
-typedef struct M8014683C {
-    struct M8014683C *next;
-    s32 unk4;
-} M8014683C;
 void *HSD_FObjGetAllocData(void) {
     return fobjAllocData;
 }

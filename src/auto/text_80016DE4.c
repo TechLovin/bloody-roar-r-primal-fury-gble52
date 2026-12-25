@@ -8,12 +8,10 @@
 #include "auto/text_80006680.h"
 #include "auto/text_8000709C.h"
 #include "auto/text_80016DE4.h"
-extern f32 lbl_802002D0;
 
 typedef struct { f32 a, b, c, d; } V4_17;
 typedef struct { f32 x, y, z; } V3_17;
 
-extern f32 lbl_802002D4;
 /* collision shape: same 0x40 bytes as F7Ent, seen by the debug drawing */
 typedef struct ColShape {
     u32 flags;
@@ -366,7 +364,6 @@ f32 colFindDeepest(LstHead *arg0, void *arg1) {
     return best;
 }
 
-extern f32 lbl_802002D8;
 f32 colSumPush(LstHead *arg0) {
     f32 d[4];
     struct { u8 pad[0x860]; Node17 *grp; Sub17 *slot; u8 pad868[0x6F8]; f32 sum[4]; } *g = (void *)&sysWork;

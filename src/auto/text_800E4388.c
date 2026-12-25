@@ -16,8 +16,6 @@
 #include "game/eft_main.h"
 #include "string.h"
 #include "sysdolphin/baselib/gobjgxlink.h"
-extern f32 lbl_80201504;
-extern f32 lbl_80201508;
 extern s32 **fxSparkPool;
 
 typedef struct FxSegA {
@@ -32,15 +30,6 @@ typedef struct E5B4C_Node { E5B4C_It *it; u8 p[4]; struct E5B4C_Node *next; } E5
 typedef struct E5B4C_Obj0 { u8 p[0x108]; u32 v108; } E5B4C_Obj0;
 typedef struct E5B4C_Obj { u32 flags; s32 state; u8 p0[8]; E5B4C_Node *list; s32 gobj; E5B4C_Obj0 *o18; s32 targetNo; u32 ownerModel; u8 p1[0x1C]; f32 *buf; s16 n44; u8 p2[10]; f32 maxSpeed; u8 p3[0x10]; s16 interval; s16 timer; u32 u68; u32 u6c; } E5B4C_Obj;
 typedef struct E5B4C_G { u8 p[0x54]; s32 msgTarget; u32 msg; } E5B4C_G;
-
-#define FIFO_S16 (*(volatile s16 *)0xCC008000)
-
-typedef struct Pt_E53D0 { u8 pad[0xC]; f32 x, y, z; } Pt_E53D0;
-typedef struct Node_E53D0 { Pt_E53D0 *p; u32 pad; struct Node_E53D0 *next; } Node_E53D0;
-
-#define W32_(v) (*(volatile f32 *)0xCC008000 = (v))
-
-#define W8_(v) (*(volatile u8 *)0xCC008000 = (v))
 
 void *fxBoltAddBranch();
 typedef struct E5Node {
@@ -92,12 +81,6 @@ typedef struct E5Owner {
     u8 pad4A[2];
     s16 *f4C;
 } E5Owner;
-
-#define W32_(v) (*(volatile f32 *)0xCC008000 = (v))
-
-#define W8_(v) (*(volatile u8 *)0xCC008000 = (v))
-
-typedef struct Unk911F8 { struct Unk911F8 *prev; struct Unk911F8 *next; s32 a; u32 flags; s32 (*cb)(void); } Unk911F8;
 
 typedef struct BoltVec { f32 x, y, z; } BoltVec;
 typedef struct BoltPoint { struct BoltPoint *self; struct BoltPoint *prev; struct BoltPoint *next; BoltVec pos; } BoltPoint;
@@ -355,7 +338,6 @@ static inline void releaseBolt_E4C50(void **bolt) {
 }
 
 E4388 *fxBoltCreate(s32 arg0, s32 *arg1, s32 arg2, u32 arg3, u32 arg4) {
-    extern f32 lbl_80201500;
     s32 h;
     E4388 *p = (E4388 *)taskCreateFromPool(0x10, (s32)fxBoltTask, (AllocNode **)fxBoltTaskPool);
     if (p == NULL) {
@@ -755,10 +737,6 @@ void fxBoltGXProc(u8 *arg0, u32 arg1) {
     }
 }
 
-extern f32 lbl_80201530;
-extern f32 lbl_80201534;
-extern f32 lbl_80201538;
-extern f32 lbl_8020153C;
 void fxBoltDraw(Bolt *bolt, BoltVec *dir) {
     u8 *owner = bolt->owner;
     BoltParam *param = &bolt->param;
@@ -1028,7 +1006,6 @@ s32 fxSparkTask(E5B4C_Obj *this, u32 arg1) {
 extern f32 lbl_8019B4CC[];
 extern f32 lbl_8019B514[];
 extern f32 lbl_8019B754[];
-extern f32 lbl_80201510;
 
 void fxSparkInitPath(E5Owner *arg0) {
     E5List *it;

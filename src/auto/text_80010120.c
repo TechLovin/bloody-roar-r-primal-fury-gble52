@@ -155,11 +155,6 @@ static inline s32 eobj_check(EObj *o) {
     return r;
 }
 
-static inline void eobj_set_mtx_dirty(EObj *o) {
-    if (o != NULL && !eobj_check(o)) {
-        HSD_JObjSetMtxDirtySub(o);
-    }
-}
 
 void modelListInit(void) {
     modelList.count = 0;

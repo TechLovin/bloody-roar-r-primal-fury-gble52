@@ -47,7 +47,6 @@ typedef struct Node8016360C {
     void (*cb)(struct Node8016360C *, s32);
 } Node8016360C;
 extern void *gobjDrawCurrent;
-extern u64 __shr2u(u64, s32);
 typedef struct LNode { struct LNode *next; u8 val; } LNode;
 extern Fl161 gobjRunState[];
 extern Nd161 *gobjProcRunning;

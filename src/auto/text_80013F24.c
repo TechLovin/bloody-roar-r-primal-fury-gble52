@@ -8,9 +8,6 @@
 extern char lbl_801FD92C;
 extern f32 lbl_802002A0;
 
-
-#define AN_ZERO(p) do { (p)->w0 = 0; (p)->w4 = 0; (p)->f8 = z; (p)->pC = 0; (p)->fn20 = 0; (p)->n24 = 0; } while (0)
-
 #define AN_COPY(d, s) do { (d)->w0 = (s)->w0; (d)->f10[0] = (s)->f10[0]; (d)->f10[1] = (s)->f10[1]; (d)->f10[2] = (s)->f10[2]; (d)->f10[3] = (s)->f10[3]; } while (0)
 
 
@@ -95,8 +92,6 @@ static inline void V3Normalize_80015538(V3_8001295C *v) {
     }
 }
 
-typedef struct { s32 hdr; u8 *ents; u8 *srcs; u8 pad[0x20]; s32 n; } EntList;
-extern f32 lbl_802002C4;
 extern f32 lbl_8017C1B4[];
 extern u32 lbl_8017C3EC[];
 extern char lbl_801FD9D4;
@@ -852,7 +847,6 @@ s32 motUpdate(ArObj *o) {
     }
     return 1;
 }
-extern f32 lbl_802002C0;
 void motLerpKey(f32 *out, void *arg1, s32 idx, f32 t) {
     f32 *times = *(f32 **)((u8 *)arg1 + 0x10);
     u16 *keys = (u16 *)(*(u8 **)((u8 *)arg1 + 0x14) + idx * 8);

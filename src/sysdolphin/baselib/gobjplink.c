@@ -9,7 +9,6 @@
 #include "sysdolphin/baselib/gobjgxlink.h"
 #include "sysdolphin/baselib/gobjproc.h"
 
-
 typedef struct Fl161 { u8 a:1; u8 b:1; u8 c:1; u8 rest:5; } Fl161;
 typedef struct Fl388 {
     u8 a:1;
@@ -25,11 +24,6 @@ typedef struct Fl388 {
     s32 ref;
 } Fl388;
 
-typedef struct L568 {
-    struct L568 *next0;
-    u8 pad4[9];
-    u8 f;
-} L568;
 typedef struct GObjProc568 {
     struct GObjProc568 *next0;
     u8 pad4[9];

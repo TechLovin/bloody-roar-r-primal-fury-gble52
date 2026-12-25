@@ -35,23 +35,6 @@ extern u32 pobjShapePositionsMax;
 extern u8 *pobjArrayDesc;
 extern u8 *pobjVtxDesc;
 
-typedef struct {
-    u8 pad0[0x10];
-    u8 flags;
-    u8 pad11;
-    u8 mode;
-    u8 id;
-    u8 pad14[6];
-    u16 count;
-    f32 a;
-    f32 b;
-    f32 c;
-    f32 d;
-    f32 e;
-} Fn145DDC;
-typedef struct CpySrc { struct CpySrc *child; s32 f4; f32 f8; u8 c, d, e, padF; s32 f10; } CpySrc;
-typedef struct CpyDst { struct CpyDst *child; s32 pad4; s32 f8; s32 fC; u8 f10; u8 pad11[2]; u8 f13, f14, f15; u8 pad16[2]; s16 f18; } CpyDst;
-extern f32 lbl_80201B78;
 #pragma push
 #pragma dont_inline on
 #pragma pop
@@ -133,7 +116,6 @@ typedef struct FnNode {
     u16 size;
     u8* data;
 } FnNode;
-typedef struct { u32 a; u32 b; u32 c; u32 d; } G9A28;
 typedef struct {
     u8 pad[0x14];
     u32 flags;
@@ -742,7 +724,6 @@ void get_shape_nbt_xyz(void *arg0, int arg1, int arg2, f32 *arg3) {
     }
 }
 
-extern char lbl_801A6478[];
 typedef struct F48848Obj {
     u16 flags;
     u16 cols;
@@ -754,9 +735,6 @@ typedef struct F48848Obj {
     union { f32 t; f32 *w; } u;
 } F48848Obj;
 
-static inline int nextShapeIndex(F48848Obj *o, int idx) {
-    return idx + 1 < o->cols - 1 ? idx + 1 : o->cols - 1;
-}
 void interpretShapeAnimDisplayList(GXVtxDesc148 *desc, f32 *pos, f32 *nrm) {
     int k;
     u8 *p;
@@ -1142,8 +1120,6 @@ typedef struct PObj {
     } u;
     void *aobj;
 } PObj;
-
-
 
 static inline void HSD_PerfCountMtxLoad(int count) {
     perfStat[3] += count;

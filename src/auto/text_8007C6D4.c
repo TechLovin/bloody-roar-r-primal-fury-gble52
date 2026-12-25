@@ -22,10 +22,6 @@
 #include "dolphin/mtx.h"
 #include "auto/text_80016DE4.h"
 
-typedef struct ArE8007C6D4 { u32 flags; s16 f4; s16 pad6; s16 f8; s16 fA; u8 padC[0xA]; s16 f16; s16 f18; u8 pad1A[6]; s16 f20; u8 pad22[2]; f32 f24, f28, f2C; u32 pad30; } ArE8007C6D4;
-typedef struct ArT8007C6D4 { u8 pad[0x3C]; f32 *p3C; } ArT8007C6D4;
-typedef struct ArO8007C6D4 { u32 flags; u8 pad4[0x3C]; s32 count; ArE8007C6D4 *ents; u8 pad48[4]; ArT8007C6D4 *t4C; } ArO8007C6D4;
-typedef struct { char pad[0xA8]; char *obj; char pad2[8]; } Fn48764Ent8007C6D4;
 s32 replayAlloc(void);
 
 typedef struct ScrJoint {
@@ -211,8 +207,6 @@ typedef struct ScrThread {
 #define SCR_POS(v) (0.1 * (100.0f * ((f32)(v) / 256.0f)))
 #define SCR_SPEED(v) (0.1 * (100.0f * ((f32)(v) / 32768.0f)))
 #define TO_FIXED(v) ((s32)(10.0 * (1.0 / 0.1f) * (v)))
-
-
 
 /* Colors of an effect: the first point, then the rest of the trail. */
 u32 scrDiscColors[18];

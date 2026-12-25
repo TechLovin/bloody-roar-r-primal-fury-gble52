@@ -11,22 +11,12 @@
 #include "auto/text_80006680.h"
 #include "auto/text_8000709C.h"
 
-
 static inline void cp8003F018(u32 n, void *src, void *dst) {
     memcpy(dst, src, n);
 }
 
 #define ROUND_UP_32(x) (((x) + 0x1F) & ~0x1F)
 
-/* First read buffer in the given state. */
-static inline u8 *findBuffer(u16 state) {
-    u8 *e = (u8 *) hvqmReadBlocks;
-    u32 i;
-    for (i = 0; i < hvqmReadBlockCount; i++, e += 0x14) {
-        if (*(u16 *)(e + 0x10) == state) return e;
-    }
-    return 0;
-}
 
 /* Read thread, its stack and its two message queues with their buffers. */
 static u8 hvqmDecodeOSThread[0x310];
@@ -67,9 +57,6 @@ typedef struct FnObj800E9E00 {
     u8 pad150[0x162 - 0x150]; u16 flags; u16 state;
 } FnObj800E9E00;
 extern s32 hvqmStartDelay;
-typedef struct Unk911F8 { struct Unk911F8 *prev; struct Unk911F8 *next; s32 a; u32 flags; s32 (*cb)(void); } Unk911F8;
-extern f32 lbl_80201578;
-extern f32 lbl_8020157C;
 
 static inline void *q_pop(void **head) {
     void **n;

@@ -16,7 +16,6 @@
 
 typedef struct { u8 pad[0xA8]; u8 *p; u8 pad2[8]; } E_DAA08;
 typedef struct { u8 pad[0x38]; E_DAA08 *e; } B_DAA08;
-typedef struct Unk911F8 { struct Unk911F8 *prev; struct Unk911F8 *next; s32 a; u32 flags; s32 (*cb)(void); } Unk911F8;
 extern void (*fxStartFuncs[])(s32, s32, s32);
 
 typedef struct EffVec {

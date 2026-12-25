@@ -32,10 +32,6 @@ typedef struct EOwner8003B800 { u32 flags; u8 pad4[0x2C]; void *f30; s32 count; 
 
 struct EOwner8003B800;
 typedef struct Game8003B800 { s32 flags; u8 pad4[8]; s32 phase; s32 mode; u8 pad14[0x90]; Player8003B800 players[4]; } Game8003B800;
-typedef struct F3A254Peer8003B800 { char pad[0x108]; F3A254Obj *unk108; } F3A254Peer8003B800;
-typedef struct F3A2548003B800 {
-    char pad0[0x38]; F3A254Peer8003B800 *unk38; char pad3C[0xCC]; F3A254Obj *unk108; char pad10C[0x28]; s32 unk134;
-} F3A2548003B800;
 void playerStartGame(void *arg0, int arg1) {
     char *p = arg0;
     *(s32 *)(p + 0x14) = 0;

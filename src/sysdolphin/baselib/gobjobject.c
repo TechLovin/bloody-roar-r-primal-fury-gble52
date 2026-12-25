@@ -4,28 +4,6 @@
 #include "sysdolphin/baselib/gobjobject.h"
 #include "sysdolphin/baselib/gobj.h"
 
-typedef struct N8016 {
-    u8 pad0[3];
-    u8 b3;
-    u8 pad4;
-    u8 b5;
-    u8 pad6[0xA];
-    struct N8016 *prev;
-    struct N8016 *next;
-    s32 x18;
-    s32 x1C;
-} N8016;
-typedef struct N164 { u8 pad0[3]; u8 idx; u8 pad4; u8 prio; u8 pad6[0xE]; struct N164 *link; u32 pad18; s32 val; } N164;
-typedef struct N162 { u16 id; u8 pad; u8 idx; int a; int b; int c; struct N162 *next; struct N162 *prev; } N162;
-typedef struct N162C {
-    u8 pad0[3];
-    u8 b3;
-    u8 pad4;
-    u8 b5;
-    u8 pad6[10];
-    struct N162C *next;
-    struct N162C *prev;
-} N162C;
 extern N163 **gobjPLinkHeads;
 N163 *gobjFindInLink(u16 id, u8 idx) {
     extern N163 **gobjPLinkHeads;

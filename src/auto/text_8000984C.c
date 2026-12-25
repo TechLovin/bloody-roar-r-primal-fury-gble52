@@ -24,9 +24,6 @@
 #include "sysdolphin/baselib/gobjplink.h"
 #include "string.h"
 #include "auto/text_8000709C.h"
-extern f32 lbl_802001D0;
-extern f64 lbl_802001D8;
-extern f64 lbl_802001E0;
 extern u8 *padConfigCur;
 extern u8 *padConfigDefault;
 extern u8 HSD_PadLibData[];

@@ -14,7 +14,6 @@
 #include "dolphin/dvd.h"
 #include "auto/text_800E7A18.h"
 
-typedef struct Unk911F8 { struct Unk911F8 *prev; struct Unk911F8 *next; s32 a; u32 flags; s32 (*cb)(void); } Unk911F8;
 void bgmCheckDiscError(void) {
     if (DTKGetState() != 0U) {
         DTKGetCurrentTrack();
@@ -85,8 +84,6 @@ static inline void loadBank(SoundMenu *menu, char *name, s32 bankNo, s32 kind) {
     menu->loadedBanks++;
     packClose(file);
 }
-
-
 
 static inline void setMovieVolume(s32 volume) {
     movieVolume = volume;

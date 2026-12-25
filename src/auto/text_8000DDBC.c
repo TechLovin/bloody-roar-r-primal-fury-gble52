@@ -18,7 +18,6 @@
 extern char lbl_801FD8C0;
 extern s32 packCount;
 
-typedef struct { u8 r, g, b, a; } Col8B380;
 
 #define LZ_GETBIT(bit) \
     do { \
@@ -29,17 +28,6 @@ typedef struct { u8 r, g, b, a; } Col8B380;
         mask <<= 1; \
     } while (0)
 
-static inline s32 *pool_get(s32 **fl) {
-    s32 *n = *fl;
-    s32 *r;
-    if (n == 0) {
-        r = 0;
-    } else {
-        r = n + 1;
-        *fl = (s32 *)*n;
-    }
-    return r;
-}
 
 typedef struct {
     char gpr;
@@ -49,30 +37,13 @@ typedef struct {
     char *reg_save_area;
 } VaList[1];
 
-#define va_start_(ap, fmt) __builtin_va_info(&ap)
 
-typedef struct { u8 pad[0x34]; u32 length; u8 pad2[4]; } FileInfoTmp;
-typedef struct {
-    s16 unk0;
-    s16 unk2;
-    s16 unk4;
-    s32 *unk8;
-    s32 unkC;
-    s32 unk10;
-    s32 unk14;
-} Unk801AA3A8;
-extern Unk801AA3A8 fileCache;
-typedef struct PNode { u32 *item; void *unk4; struct PNode *next; } PNode;
-typedef struct PHead2 { u32 a[3]; u32 unkC; u32 b[2]; PNode *unk18; } PHead2;
 typedef struct { char pad0[0x14]; u32 offset; char pad18[8]; } E20;
 typedef struct { s32 f0; s32 count; E20 *entries; } E4;
 typedef struct { s32 flags; E4 *archive; char pad8[0x80]; } E88;
 typedef struct { u8 pad0[0x14]; u32 offset; u32 packedSize; u32 size; } E5AC;
 extern E88 *packTable;
 extern E88 *packFound;
-s32 poolCreate(s32 arg0, s32 arg1);
-extern char lbl_8017B8B8[];
-extern char lbl_801FD8B8;
 
 void packInit(s32 n) {
     s32 i;
