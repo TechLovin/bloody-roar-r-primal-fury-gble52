@@ -54,7 +54,7 @@ start	end	functions	unit	start_choices	earliest_start	latest_start	evidence
 0x8008B190	0x8008DFB4	36	auto/text_8008B190.c	5	fn_8008AF5C	fn_8008B284	pool+padding
 0x8008DFB4	0x8008FAB4	30	auto/text_8008DFB4.c	7	fn_8008DFB4	fn_8008E4C8	pool+padding
 0x8008FAB4	0x80090D44	4	auto/text_8008FAB4.c	17	fn_8008F00C	fn_8008FD74	pool+padding
-0x80090D44	0x80096184	47	game/ochi_put.c	7	fn_80090D44	fn_80091120	pool+padding
+0x800915B8	0x80096184	32	game/ochi_put.c	1	fn_800915B8	fn_800915B8	linked neighbour
 0x80096184	0x80096D34	2	auto/text_80096184.c	3	fn_80095E40	fn_80096314	pool
 0x80096D34	0x800A3C58	63	auto/text_80096D34.c	2	fn_80096D34	fn_80096D9C	pool
 0x800A3C58	0x800B083C	147	game/d_put.c	7	fn_800A3B80	fn_800A4460	pool+padding

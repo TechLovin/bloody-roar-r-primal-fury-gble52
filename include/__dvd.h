@@ -11,10 +11,6 @@ extern "C" {
 #endif
 
 BOOL DVDPrepareStreamAbsAsync(DVDCommandBlock* block, u32 length, u32 offset, DVDCBCallback callback);
-BOOL DVDCancelStreamAsync(DVDCommandBlock* block, DVDCBCallback callback);
-BOOL DVDStopStreamAtEndAsync(DVDCommandBlock* block, DVDCBCallback callback);
-BOOL DVDGetStreamErrorStatusAsync(DVDCommandBlock* block, DVDCBCallback callback);
-BOOL DVDGetStreamPlayAddrAsync(DVDCommandBlock* block, DVDCBCallback callback);
 
 #define DVD_COMMAND_READ 1
 #define DVD_COMMAND_SEEK 2

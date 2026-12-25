@@ -656,6 +656,12 @@ config.libs = [
         ],
     ),
     DolphinLib(
+        "dolphin_dtk",
+        [
+            Object(Matching, "dolphin/dtk/dtk.c"),
+        ],
+    ),
+    DolphinLib(
         "dolphin_ar",
         [
             Object(Matching, "dolphin/ar/ar.c"),

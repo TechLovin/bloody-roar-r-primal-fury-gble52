@@ -67,7 +67,7 @@ All are applied in `symbols.txt` and the source. Functions the libraries' public
 
 Where an assert string names a function's file, it agrees with the table in 113 of 114 cases. The exception: `0x800C5158` is GDL's `UnpackTexPalette` (`gc/texPalette.c`), but here it was compiled as part of `mc_main.c`.
 
-`0x80090D44–0x800915B8` is the SDK's disc music library, `dolphin/dtk/dtk.c` (15 functions; the string `__DTKCallbackForStop()` and the same order and structure as in github.com/doldecomp/dolsdk2001). It still sits at the start of `game/ochi_put.c` and needs its own unit.
+`0x80090D44–0x800915B8` is the SDK's disc music library, `dolphin/dtk/dtk.c` (15 functions; the string `__DTKCallbackForStop()` and the same order and structure as in github.com/doldecomp/dolsdk2001). It is its own unit now and links from source (compiled with 1.2.5n like the rest of the SDK); it lies between two game files, outside the SDK's range.
 
 ## 4. Matching
 
@@ -129,7 +129,7 @@ To link a finished unit: `Matching` in `configure.py`, then `ninja` must print `
 
 **Sound library.** Finished: MusyX's public source (CC0) replaced the decompiled functions, all 322 match and all 26 files with source link, with their `.data`, `.bss`, `.sdata*` and `.sbss` ranges and original variable names. Version, differences and the parts written here: `docs/musyx.md`. Two "functions" of the old count (`0x80125628`, `0x80137724`) were the last `blr` of `streamInit` and `InitStreamBuffers`. Lessons: pairing the relocations of a matched function with the original's gives the address of every variable, and so the file's data ranges; `.sbss` and `.bss` follow the definitions in reverse, initialised ones first; a data section may be shorter in the DOL than in our object, because the linker drops unused constants.
 
-**S3 result, game.** `text_80006680.c` became 72 units; `exhvqm4read.c` was later split in two (`hvqm_player.c`, a `GUESS` name, at `0x800E9068`; `exhvqm4read.c` at `0x800EB0AC`). The constant pools require at least 71 boundaries and nothing contradicts them. `docs/game_files.tsv` has one row per unit; `start_choices` is how many start positions the evidence allows (1 = exact, `earliest_start`/`latest_start` give the range). Only 7 of the 71 starts are exact; the others were placed where the fewest shared variables and local calls cross.
+**S3 result, game.** `text_80006680.c` became 72 units; `exhvqm4read.c` was later split in two (`hvqm_player.c`, a `GUESS` name, at `0x800E9068`; `exhvqm4read.c` at `0x800EB0AC`), and the SDK's `dtk.c` was taken out of the start of `ochi_put.c`. The constant pools require at least 71 boundaries and nothing contradicts them. `docs/game_files.tsv` has one row per unit; `start_choices` is how many start positions the evidence allows (1 = exact, `earliest_start`/`latest_start` give the range). Only 7 of the first 71 starts are exact; the others were placed where the fewest shared variables and local calls cross.
 - Move a boundary, or split further, when new evidence says so: change `splits.txt` (with its `.sdata2` range), the source and the table together. A unit may still hold more than one original file.
 - Named by asserts: `src/game/` `gl_tex.c`, `gl_shad.c`, `ochi_put.c`, `d_put.c`, `mc_main.c`, `saho_par.c`, `eft_main.c`, `exhvqm4read.c`. The rest are `src/auto/text_<start>.c`.
 - Each unit has its `.sdata2` range. `.data`, `.sdata`, `.rodata` and `.bss` are not divided yet; a unit that emits its own jump table or strings needs its range before it can link (`text_8000E92C.c` shows how).

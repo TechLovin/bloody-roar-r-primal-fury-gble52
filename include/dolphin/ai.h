@@ -17,6 +17,9 @@ typedef void (*AIDCallback)(void);
 #define AI_SAMPLERATE_48KHZ 1
 
 AIDCallback AIRegisterDMACallback(AIDCallback callback);
+AISCallback AIRegisterStreamCallback(AISCallback callback);
+void AIResetStreamSampleCount(void);
+void AISetStreamTrigger(u32 trigger);
 void AIInitDMA(u32 start_addr, u32 length);
 void AIStartDMA(void);
 void AISetStreamPlayState(u32 state);
