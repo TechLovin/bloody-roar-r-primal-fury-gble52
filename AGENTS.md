@@ -108,6 +108,21 @@ Pragmas, `pad` locals, `volatile` casts, `(void)x;` and `M2C_*` macros are allow
 ### 4.4 Stopping
 After about four compiles without improvement, release the function with a note: best score, what differs, what was tried, what is untried. No note claims "impossible"; many GDL notes that did were wrong.
 
+### 4.5 The functions still open (2026-12-25)
+All other 3,928 functions match. None of these is a compiler or flag question: every GC compiler version, the usual flags and C++ were tried, and nothing beats GC/1.2.5 with the current flags. In all but `psDispParticles` only the choice of registers differs.
+
+| Function | Unit | % | What differs | Tried without success |
+|---|---|---|---|---|
+| `aramFileAdd` | `text_8000C85C.c` | 99.47 | `offset` and `src` swap r25/r26 | assigning `aramFiles.pos` in the function itself and `void *src = buf` give the right registers, but one copy too many |
+| `editAttackFlags` | `text_80026218.c` | 99.41 | r3/r4 swap | about 2,600 forms |
+| `cpuRunOp` | `text_800813F0.c` | 99.64 | `op` should be in r27 and `e` in r28 | an inline getter for `e` fixes the registers but drops the copy `lwz r5; addi r28,r5,0` |
+| `viewSpeedTest` | `text_80096184.c` | 99.95 | last loop's limit and `j` swap r31/r29 | about 5,000 forms |
+| `fxOpAnim` | `text_800CA500.c` | 99.94 | case 17: r16, r17 and the temporaries are assigned in another order, 34 rows | about 1,900 forms |
+| `GetAotSum` | `text_801710F0.c` | 99.86 | registers, 20 rows | an 18-row form exists, but only with raw offsets and a pragma; not used (I9) |
+| `psDispParticles` | `sysdolphin/baselib/psdisp.c` | 99.64 | right instruction count; order of the rotation in `dispForm`, and stack slots | the original loads `rot[0][1]`, `rot[1][1]`, `rot[2][1]` first and does all six products with y before the others |
+
+Inline `asm` in a function turns off MWCC's global optimizer for all of it. That is what the original did in the video decoder (`cntlzw`) and in the SDK's fast casts (`OSFastCast`), so the `asm` there is not a trick.
+
 ## 5. Structural tasks (fleet stopped)
 
 | ID | Task | Done when |
@@ -119,15 +134,7 @@ After about four compiles without improvement, release the function with a note:
 
 **S1/S2 result.** 2,456 → 2,985 functions and 491,884 → 626,212 bytes matched; 289 of 438 units linked from source. 1.2.5n was chosen because all 451 framed SDK functions checked have its `mtlr`/`addi r1` order.
 
-**S2 leftovers**, with their real file where known:
-
-| Unit | What it is |
-|---|---|
-| `MSL/e_pow.c` | `__ieee754_pow`, 99.6% |
-| `dolphin/os/OSFont.c`, `dolphin/os/OSMessage.c`, `dolphin/gx/GXDisplayList.c` | whole files now; a few functions left in each |
-| `dolphin/gx/GXLight.c`, `dolphin/gx/GXTexture.c` | whole and linked; their first functions still use raw offsets |
-| `dolphin/mcc/mcc.c`, `dolphin/mcc/fio.c` | written for this game, not imported |
-| in imported files | `DBQueryData`, `OSCheckActiveThreads`, `VIGetNextField`, `__GXSaveCPUFifoAux`, `GXSetTexCopyDst`, `GXProject`: written for this game, 91–99.99% |
+**S2 leftovers:** none; every library function matches. Not linked yet: `MSL/e_pow.c`, `MSL/math.c`, `OdemuExi2/DebuggerDriver.c`, `os/OSFont.c`, `os/OSThread.c`, `vi/vi.c`, `mcc/mcc.c`, `gx/GXFrameBuf.c`, `gx/GXDisplayList.c`, `gx/GXTransform.c` and MusyX's `dsp_import.c`. `gx/GXLight.c` and `gx/GXTexture.c` are linked, but their first functions still use raw offsets.
 
 To link a finished unit: `Matching` in `configure.py`, then `ninja` must print `OK`. An imported file may hold functions this game lacks; the linker drops them.
 
@@ -198,7 +205,7 @@ grep -rhoE '\blbl_[0-9A-F]{8}\b' src | sort -u | wc -l
 grep -rn GUESS src | wc -l
 ls src/auto | wc -l
 ```
-After the MusyX import, 2026-12-24: 9,644 externs, 1,755 pragma lines by the command above (1,214 of them came with the MetroTRK source), 1,622 `M2C_*` uses, 68 units in `src/auto`; 3,087 of 3,936 functions and 45.8% of code matched, 18.1% linked (156 of 319 units). Left: 609 game functions, 195 sysdolphin and later, 45 in the library range.
+2026-12-25: 9,029 externs, 1,653 pragma lines by the command above (1,214 of them came with the MetroTRK source), 1,475 `M2C_*` uses, 73 units in `src/auto`; 3,928 of 3,935 functions and 97.4% of code matched, 26.7% linked (189 of 329 units). Left: the seven functions in §4.5.
 
 ## 9. After 100%
 
