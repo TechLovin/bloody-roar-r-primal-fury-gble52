@@ -402,17 +402,17 @@ s32 fn_80087A98(s32 *arg0, u32 arg1) {
             mtx[0][3] = 0.0f;
             mtx[1][3] = -32.0f;
             mtx[2][3] = 32.0f;
-            fn_800AEDB8(NULL, mtx, 3.0f);
+            fn_800AEDB8(NULL, mtx, 1.0f);
             fn_800AF0DC(0, mtx, min, max, 0xFFFFFFFF, 0x1C0000);
         }
         {
             f32 centre[3] = {0.0f, 32.0f, 32.0f};
-            fn_800ACF38(centre, 0xFFFFFFFF, 10, 6, 0x216, 16.0f);
+            fn_800ACF38(centre, 0xFFFFFFFF, 10, 6, 0x216, 3.0f);
             fn_800AEFC4(NULL, centre, -0x80, 1.0f);
             fn_800AF63C(0, centre, -1, 16.0f);
         }
         {
-            f32 pos[3] = {0.0f, 32.0f, 0.0f};
+            f32 pos[3] = {0.0f, 64.0f, 0.0f};
             f32 size[2] = {2.0f, 2.0f};
             u32 colors[8] = {
                 0xFF0000FF, 0x00FF00FF, 0x0000FFFF, 0xFF0000FF, 0x00FF00FF, 0x0000FFFF, 0xFF0000FF, 0x00FF00FF,

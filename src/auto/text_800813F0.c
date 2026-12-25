@@ -2417,7 +2417,7 @@ void fn_80085A34(DbgMenu *m)
             case 12: fn_80008924(text + 0x770); break;
             case 13: fn_80008924("DIFFIC\n"); break;
             case 14: fn_80008924("FILE\n"); break;
-            case 15: fn_80008924("\n"); break;
+            case 15: fn_80008924("EXIT\n"); break;
             }
         }
     }
