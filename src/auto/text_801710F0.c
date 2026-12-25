@@ -315,7 +315,6 @@ typedef struct PoolNode {
 extern void (*motionCompFuncs[4])(s32, s32, s32, s32);
 extern void (*lbl_801A85A8[])(s32 *, s32 *, s32 *, s32, s32);
 extern s32 hvqm4McdivTable[];
-extern s32 GetMCAotBasis(u8 *ctx, u8 *out, s32 *acc, u8 *base, s32 stride, s32 idx);
 typedef struct { u8 pad0[0x8]; u8 *f8; u8 pad1[0x8]; s32 f14; s32 f18; u8 pad2[0x18]; } In34;
 typedef struct { u8 pad0[0xC]; u16 fC; u16 fE; u16 f10[4]; s32 f18[4]; u16 f28; u8 pad2[6]; u8 f30; u8 f31; u8 pad3[2]; u8 f34; u8 pad4[3]; } Pl38;
 typedef struct { Pl38 pl[3]; u8 pad[0x618C - 3 * 0x38]; BitReader typeReaders[2]; BitReader runReaders[2]; s32 *f61DC; u8 pad61E0[0x620C - 0x61E0]; BitReader mvReaderX; BitReader mvReaderY; u8 pad6234[0x6CD2 - 0x6234]; u8 mvBitsX[2]; u8 mvBitsY[2]; } Ctx;
@@ -335,6 +334,8 @@ typedef struct BasisCtx {
     u8 nest[0x6CD0 - 0x6261];
     u8 dcShift;
 } BasisCtx;
+s32 GetMCAotBasis(BasisCtx *ctx, u8 *out, s32 *acc, u8 *base, s32 stride, s32 idx);
+s32 GetAotSum(BasisCtx *ctx, s32 *out, u8 count, u8 *base, s32 stride, s32 idx);
 
 typedef struct BlockData {
     u8 value;
@@ -812,12 +813,11 @@ static inline u8 *BasisCtx_Entry(BasisCtx *ctx, s32 offset) {
 }
 
 #pragma push
-#pragma global_optimizer off
 #pragma dont_inline on
 s32 GetAot1(BasisCtx *ctx, s32 *out, u8 *base, s32 stride, s32 idx) {
     u8 buf[16];
     u8 *c16 = (u8 *)ctx + idx * 16;
-    u32 hi, lo;
+    register u32 hi, lo;
     u32 t;
     s32 step;
     u8 *src;
@@ -825,12 +825,12 @@ s32 GetAot1(BasisCtx *ctx, s32 *out, u8 *base, s32 stride, s32 idx) {
     u16 flag;
     u16 code;
     s32 row, x;
-    s32 b, a;
+    s32 b;
+    register s32 a;
+    register s32 z;
     s32 n;
     BitReader *rd;
-    u8 *tree;
-    u8 *tab;
-    u8 *node;
+    HuffTree *tree;
     s32 dc, val, m, s;
 
     t = *(*(u8 **)(c16 + 0x61DC))++;
@@ -859,19 +859,18 @@ s32 GetAot1(BasisCtx *ctx, s32 *out, u8 *base, s32 stride, s32 idx) {
         BASIS_ROW(8, 2) src += step;
         BASIS_ROW(12, 2)
     }
-    a = __cntlzw(hi);
-    b = 31 - __cntlzw(lo);
-    tab = (u8 *)ctx + idx * 0x14;
-    tree = *(u8 **)(tab + 0x6160);
-    rd = &ctx->dc[idx];
-    n = *(s32 *)(tree + 4);
-    while (n >= 0x100) {
-        node = tree + (getBit(rd) << 11);
-        node += n * 4;
-        n = *(s32 *)(node + 8);
+    asm {
+        cntlzw a, hi
+        cntlzw z, lo
     }
-    node = tree + n * 4;
-    dc = *(s32 *)(node + 8);
+    b = 31 - z;
+    tree = (HuffTree *)ctx->dc[idx].tree;
+    rd = &ctx->dc[idx];
+    n = tree->root;
+    while (n >= 0x100) {
+        n = tree->child[getBit(rd)][n];
+    }
+    dc = tree->child[0][n];
     code = v;
     if (v & 0x8000) {
         m = (dc + ((code >> 13) & 3)) * -(s32)hvqm4DivTable[b - a];
@@ -900,23 +899,26 @@ s32 GetAot1(BasisCtx *ctx, s32 *out, u8 *base, s32 stride, s32 idx) {
 /* Reads the next 4x4 basis of a plane from the nest into buf, adds its scale to *sum and returns the
  * factor for its pixels. */
 static inline s32 ReadNextBasis(BasisCtx *ctx, u8 *buf, s32 *sum, u8 *base, s32 stride, s32 idx) {
-    u8 *tab;
+    u16 flag;
+    HuffTree *tree;
+    BitReader *rd;
     u8 *src;
+    register s32 z;
+    s32 n;
+    register s32 a;
+    s32 b;
+    u32 v;
     s32 step;
     u32 t;
-    u32 lo, hi;
-    u16 flag;
-    u16 code;
+    register u32 lo, hi;
+    u8 *c16;
     s32 x, row;
-    s32 a, b;
-    u8 *tree;
-    BitReader *rd;
-    u32 v;
-    s32 n;
-    u8 *node;
+    s32 dc;
+    u16 code;
 
-    v = *(*(u8 **)(BasisCtx_Entry(ctx, idx * 16) + 0x61DC))++ << 8;
-    v |= *(*(u8 **)(BasisCtx_Entry(ctx, idx * 16) + 0x61DC))++;
+    c16 = (u8 *)ctx + idx * 16;
+    v = *(*(u8 **)(c16 + 0x61DC))++ << 8;
+    v |= *(*(u8 **)(c16 + 0x61DC))++;
     if (ctx->landscape != 0) {
         row = (((u16)v >> 6) & 0x1F) * stride;
         step = stride << (((u16)v >> 12) & 1);
@@ -941,19 +943,19 @@ static inline s32 ReadNextBasis(BasisCtx *ctx, u8 *buf, s32 *sum, u8 *base, s32 
         BASIS_ROW(8, 2) src += step;
         BASIS_ROW(12, 2)
     }
-    b = 31 - __cntlzw(lo);
-    a = __cntlzw(hi);
-    tab = BasisCtx_Entry(ctx, idx * 0x14);
-    tree = *(u8 **)(tab + 0x6160);
-    rd = &ctx->dc[idx];
-    n = *(s32 *)(tree + 4);
-    while (n >= 0x100) {
-        node = tree + (getBit(rd) << 11);
-        node += n * 4;
-        n = *(s32 *)(node + 8);
+    asm {
+        cntlzw a, hi
+        cntlzw z, lo
     }
-    node = tree + n * 4;
-    *sum += *(s32 *)(node + 8);
+    b = 31 - z;
+    rd = &ctx->dc[idx];
+    tree = (HuffTree *)ctx->dc[idx].tree;
+    n = tree->root;
+    while (n >= 0x100) {
+        n = tree->child[getBit(rd)][n];
+    }
+    dc = tree->child[0][n];
+    *sum += dc;
     code = v;
     if (v & 0x8000) {
         return (*sum + ((code >> 13) & 3)) * -(s32)hvqm4DivTable[b - a];
@@ -962,7 +964,6 @@ static inline s32 ReadNextBasis(BasisCtx *ctx, u8 *buf, s32 *sum, u8 *base, s32 
     }
 }
 
-extern s32 GetAotSum(u8 *, s32 *, u8, u8 *, s32, s32);
 void ipicAotSumBlock(u8 *arg0, u8 *dst, s32 stride, u8 *arg3) {
     s32 sp[16];
     s32 a;
@@ -972,7 +973,7 @@ void ipicAotSumBlock(u8 *arg0, u8 *dst, s32 stride, u8 *arg3) {
     u8 b = arg3[0x12];
     u8 c = arg3[0x13];
     u8 shift = arg0[0x6CD0];
-    a = (b << shift) - GetAotSum(arg0, sp, c, arg0 + 0x6261, *(u16 *)(arg0 + 0x625C), w);
+    a = (b << shift) - GetAotSum((BasisCtx *)arg0, sp, c, arg0 + 0x6261, *(u16 *)(arg0 + 0x625C), w);
     t = hvqm4ClipTable + 0x80;
     p = dst;
     p[0] = t[(sp[0] + a) >> shift]; p[1] = t[(sp[1] + a) >> shift]; p[2] = t[(sp[2] + a) >> shift]; p[3] = t[(sp[3] + a) >> shift];
@@ -986,10 +987,8 @@ void ipicAotSumBlock(u8 *arg0, u8 *dst, s32 stride, u8 *arg3) {
 }
 
 #pragma push
-#pragma global_optimizer off
 #pragma auto_inline off
-s32 GetAotSum(u8 *arg0, s32 *out, u8 count, u8 *base, s32 stride, s32 idx) {
-    BasisCtx *ctx = (BasisCtx *)arg0;
+s32 GetAotSum(BasisCtx *ctx, s32 *out, u8 count, u8 *base, s32 stride, s32 idx) {
     u8 buf[16];
     s32 m;
     s32 sum;
@@ -1031,7 +1030,7 @@ s32 GetAotSum(u8 *arg0, s32 *out, u8 count, u8 *base, s32 stride, s32 idx) {
         out[14] += m * buf[14];
         out[15] += m * buf[15];
     }
-    return (out[0] + (out[1] + out[2] + out[3] + out[4] + out[5] + out[6] + out[7] + out[8] + out[9] + out[10] + out[11] + out[12] + out[13] + out[14] + out[15])) >> 4;
+    return (out[0] + out[1] + out[2] + out[3] + out[4] + out[5] + out[6] + out[7] + out[8] + out[9] + out[10] + out[11] + out[12] + out[13] + out[14] + out[15]) >> 4;
 }
 #pragma pop
 extern s32 getBit(void *);
@@ -1554,7 +1553,7 @@ static inline s32 ReadNestSingle(u8 *ctx, s32 *out, u8 *nest, s32 stride, s32 pl
     u8 buf[16];
     s32 sum;
     s32 val;
-    s32 r = GetMCAotBasis(ctx, buf, &acc, nest, stride, plane);
+    s32 r = GetMCAotBasis((BasisCtx *)ctx, buf, &acc, nest, stride, plane);
     val = r * buf[0]; out[0] = val; sum = val;
     val = r * buf[1]; out[1] = val; sum += val;
     val = r * buf[2]; out[2] = val; sum += val;
@@ -1578,10 +1577,10 @@ static inline s32 ReadNestSingle(u8 *ctx, s32 *out, u8 *nest, s32 stride, s32 pl
 static inline s32 ReadNestMulti(u8 *ctx, s32 *out, u8 count, u8 *nest, s32 stride, s32 plane) {
     s32 acc = 0;
     u8 buf[16];
-    s32 r = GetMCAotBasis(ctx, buf, &acc, nest, stride, plane);
+    s32 r = GetMCAotBasis((BasisCtx *)ctx, buf, &acc, nest, stride, plane);
     NEST_WEIGHT_OUT(=)
     while (--count != 0) {
-        r = GetMCAotBasis(ctx, buf, &acc, nest, stride, plane);
+        r = GetMCAotBasis((BasisCtx *)ctx, buf, &acc, nest, stride, plane);
         NEST_WEIGHT_OUT(+=)
     }
     return (out[0] + out[1] + out[2] + out[3] + out[4] + out[5] + out[6] + out[7] + out[8] + out[9] + out[10] + out[11] + out[12] + out[13] + out[14] + out[15]) >> 4;
@@ -1636,34 +1635,29 @@ void PrediAotBlock(DcCtx *ctx, u8 *dst, s32 src, s32 stride, s32 cnt, u8 *nest, 
 
 extern u32 hvqm4DivTable[];
 
-#pragma push
-#pragma global_optimizer off
-s32 GetMCAotBasis(u8 *ctx, u8 *out, s32 *acc, u8 *base, s32 stride, s32 idx) {
-    u8 *c16 = ctx + idx * 16;
+s32 GetMCAotBasis(BasisCtx *ctx, u8 *out, s32 *acc, u8 *base, s32 stride, s32 idx) {
+    s32 n;
     s32 step;
     unsigned short v;
-    u8 t;
-    u32 hi, lo;
-    u8 *src;
-    u16 flag;
+    register s32 a;
+    s32 dc;
     u16 code;
-    s32 row, x;
-    u32 sum;
-    s32 n;
     BitReader *rd;
-    s32 a;
-    u8 *tree;
+    u32 value;
+    u8 t;
+    register s32 z;
+    register u32 hi, lo;
+    HuffTree *tree;
     s32 bit;
     s32 b;
-    u32 value;
-    s32 offset;
-    u8 *tab;
-    u8 *node;
-    u8 *leaf;
+    u8 *c16 = (u8 *)ctx + idx * 16;
+    s32 row, x;
+    u8 *src;
+    u16 flag;
 
     t = *(*(u8 **)(c16 + 0x61DC))++;
     v = (t << 8) | *(*(u8 **)(c16 + 0x61DC))++;
-    if (((BasisCtx *)ctx)->landscape != 0) {
+    if (ctx->landscape != 0) {
         row = ((v >> 6) & 0x1F) * stride;
         step = stride << ((v >> 12) & 1);
         x = v & 0x3F;
@@ -1687,14 +1681,14 @@ s32 GetMCAotBasis(u8 *ctx, u8 *out, s32 *acc, u8 *base, s32 stride, s32 idx) {
         NEST_ROW(8, 2) src += step;
         NEST_ROW(12, 2)
     }
-    b = 31 - __cntlzw(lo);
-    a = __cntlzw(hi);
-    offset = idx * 0x14;
-    tab = ctx + offset;
-    tree = *(u8 **)(tab + 0x6160);
-    offset += 0x6150;
-    rd = (BitReader *)(ctx + offset);
-    n = *(s32 *)(tree + 4);
+    asm {
+        cntlzw a, hi
+        cntlzw z, lo
+    }
+    tree = (HuffTree *)ctx->dc[idx].tree;
+    b = 31 - z;
+    rd = &ctx->dc[idx];
+    n = tree->root;
     while (n >= 0x100) {
         bit = rd->bits;
         if (bit < 0) {
@@ -1705,15 +1699,10 @@ s32 GetMCAotBasis(u8 *ctx, u8 *out, s32 *acc, u8 *base, s32 stride, s32 idx) {
         }
         value = (value >> bit) & 1;
         rd->bits = bit - 1;
-        node = tree + (value << 11);
-        node += n * 4;
-        n = *(s32 *)(node + 8);
+        n = tree->child[value][n];
     }
-    sum = *acc;
-    leaf = tree + n * 4;
-    n = *(s32 *)(leaf + 8);
-    sum += n;
-    *acc = sum;
+    dc = tree->child[0][n];
+    *acc += dc;
     code = v;
     if (v & 0x8000) {
         return (*acc + ((code >> 13) & 3)) * -(s32)hvqm4DivTable[b - a];
@@ -1721,7 +1710,6 @@ s32 GetMCAotBasis(u8 *ctx, u8 *out, s32 *acc, u8 *base, s32 stride, s32 idx) {
         return (*acc + ((code >> 13) & 3)) * (s32)hvqm4DivTable[b - a];
     }
 }
-#pragma pop
 
 /* 4x4 block stored as is */
 static inline void RawBlock(BasisCtx *ctx, u8 *dst, s32 stride, s32 plane) {
@@ -1806,7 +1794,7 @@ static inline void MultiBasisBlock(BasisCtx *ctx, u8 *table, u8 *dst, s32 stride
     s32 dc;
     u8 shift = ctx->dcShift;
 
-    dc = (value << shift) - GetAotSum((u8 *)ctx, sum, count, ctx->nest, ctx->nestStride, plane);
+    dc = (value << shift) - GetAotSum(ctx, sum, count, ctx->nest, ctx->nestStride, plane);
     PUT_BASIS_ROW(0)
     dst += stride;
     PUT_BASIS_ROW(4)
